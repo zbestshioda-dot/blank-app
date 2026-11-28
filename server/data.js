@@ -1267,6 +1267,28 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
   }
 }
 
+// ================================================================= street life, round 5 (new prop art): wheelie bins beside the shops,
+// traffic cones round the buildings closed for renovation, bikes parked by the school, kegs at the bar door. Nothing is solid
+// (no path is blocked) and each piece only goes on a free tile, so everything older stays exactly where it was.
+{
+  const free = (x, y) => '.c'.includes(get(Math.floor(x), Math.floor(y - .5)) || '#') && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.1) && !STATIONS.some(q => Math.hypot(q.x - x, q.y - y) < 1.6);
+  const put = (sp, x, y) => { if (free(x, y)) { PROPS.push({ s: sp, x, y }); return true; } return false; };
+  const town = BUILDINGS.filter(b => (!b.area || b.area === 'town') && b.house === undefined && !/^vh/.test(b.id) && b.x < TOWN.x + TOWN.w);
+  let i = 0;
+  for (const b of town) {
+    if (b.renov) { for (const [dx, dy] of [[-.6, .6], [b.w + .6, .6], [-.6, -b.h / 2], [b.w + .6, -b.h / 2]]) put('i_cone', b.x + dx, b.y + b.h + dy); continue; }
+    if (b.deco || b.w < 4) continue;
+    const sx = (i++ % 2) ? b.x - .55 : b.x + b.w + .55, y = b.y + b.h - .3;   // bins tucked against a side wall, not in front of the door
+    if (free(sx, y) && free(sx, y - .8)) { put('i_bin_yellow', sx, y - .8); PROPS.push({ s: 'i_bin_blue', x: sx, y }); }
+  }
+  const at = id => BUILDINGS.find(b => b.id === id);
+  { const b = at('school'); if (b) for (let k = 0; k < 3; k++) put('i_bike', b.x + b.w + .9, b.y + b.h - .4 - k * .9); }
+  { const b = at('bar'); if (b) { put('br_barrel2', b.x - .5, b.y + b.h + .1); put('br_barrel', b.x - .5, b.y + b.h - .7); } }
+  { const b = at('inn'); if (b) put('i_plant', b.x + .5, b.y + b.h + .2); }
+  { const b = at('flower'); if (b) { put('i_vase', b.x - .4, b.y + b.h + .1); put('i_watering', b.x + b.w + .5, b.y + b.h + .1); } }
+  { const b = at('coop'); if (b) put('i_rice_sack', b.x - .5, b.y + b.h + .1); }
+}
+
 // ================================================================= time
 // One in-game day lasts 24 real minutes. Nights pass twice as fast as days:
 // 05:00-20:00 (15 game hours) take 19.5 real minutes, 20:00-05:00 (9 game hours) take 4.5 real minutes.
