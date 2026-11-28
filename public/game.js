@@ -7131,6 +7131,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-28zs', d: '28 พ.ย.', items: ['🚑 รถพยาบาล รถเมล์ รถตำรวจ และรถสปอร์ตแดงที่วิ่งในเมืองโฉมใหม่ ครบทั้งด้านข้าง หน้า และหลัง'] },
   { v: '2026-11-28zr', d: '28 พ.ย.', items: ['🛋️ ของแต่งบ้านและของในร้านโฉมใหม่กว่า 250 ชิ้น เตียง โซฟา ตู้ ครัว เบเกอรี่ คอนโด ฟาร์ม ตุ๊กตา แหวน', '🚗 รถทุกคันโฉมใหม่! วาดใหม่ครบ 22 คัน ดูได้ทั้งด้านข้าง หน้า หลัง', '🏪 ร้านสะดวกซื้อสาขาซอยใต้ หน้าร้านใหม่ เข้ากับเมืองมากขึ้น'] },
   { v: '2026-11-28zp', d: '28 พ.ย.', items: ['🐟 ปลาทั้ง 117 ชนิด ผลผลิตในไร่ มอนสเตอร์ ตุ๊กตา ของในร้าน บาร์ ห้องสมุด ตู้เกม วาดใหม่หมด (ไม่หนักเครื่องขึ้น)', '🎵 เพลงหน้าล็อกอินเล่นต่อเป็นเพลงกลางวัน', '🏙️ เมืองมีชีวิตขึ้น: ถังขยะข้างร้าน กรวยรอบตึกที่ปิดซ่อม จักรยานจอดหน้าโรงเรียน ถังเบียร์หน้าบาร์'] },
   { v: '2026-11-28zo', d: '28 พ.ย.', items: ['🏙️ ตึกทั้งเมืองโฉมใหม่! วาดใหม่ 41 หลัง ตั้งแต่มหาลัย ธนาคาร ไปจนถึงคาสิโนและสวนสนุก', '🏠 บ้าน 6 แบบสวยขึ้น (บ้านที่มีอยู่แล้วเปลี่ยนให้เอง)', '🏪 ร้านสะดวกซื้อทั้ง 4 สาขาเปลี่ยนเป็นสีม่วงเหลืองของเมืองเรา', '🌳 ของตกแต่งในเมือง ต้นไม้ ร้านค้า คาสิโน วาดใหม่กว่า 190 ชิ้น (ไม่หนักเครื่องขึ้น)'] },
@@ -9745,10 +9746,10 @@ fetch('assets/pets.json?v=4').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v40').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v41').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v40';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v41';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -9760,7 +9761,7 @@ function bldPump() {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
     bldBusy++; const done = ok => { bldBusy--; if (ok) e.ok = true; else e.bad = true; bldPump(); };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=6`;
+    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=7`;
   }
 }
 function bldImg(name) {
@@ -10166,13 +10167,13 @@ const ROUTES = [
 ];
 // sprites per kind: side view (faces left, mirrored for right), front (coming toward you), back (driving away)
 const VEH = {
-  red:    { faceR: 1, side: 'v_red_side', front: ['car_red', .45], back: 'v_red_back', len: 1.9, v: 3.2 },
+  red:    { faceR: 1, side: 'v_red_side', front: 'v_red_front', back: 'v_red_back', len: 1.9, v: 3.2 },
   blue:   { faceR: 1, side: 'v_blue_side', front: ['car_blue', .45], back: 'v_blue_back', len: 1.9, v: 3.0 },
   taxi:   { faceR: 1, side: 'v_taxi_side', front: ['taxi', .41], back: 'v_taxi_back', len: 1.9, v: 3.4 },
   yellow: { faceR: 1, side: 'v_yellow_side', front: 'v_yellow_front', back: 'v_yellow_back', len: 1.9, v: 3.1 },
-  police: { faceR: 1, side: 'v_police_side', front: 'v_police_front', back: ['w_police_b', .69], len: 1.9, v: 3.3 },
-  amb:    { side: 'v_amb_side', front: 'v_amb_back', back: 'v_amb_back', len: 2.3, v: 6, deep: 1.2 },
-  bus:    { side: 'v_bus_side', front: 'v_bus_front', back: 'v_bus_back', len: 3.8, v: 2.4, deep: 1.7 },
+  police: { faceR: 1, side: 'v_police_side', front: 'v_police_front', back: 'v_police_back', len: 1.9, v: 3.3 },
+  amb:    { faceR: 1, side: 'v_amb_side', front: 'v_amb_front', back: 'v_amb_back', len: 2.3, v: 6, deep: 1.2 },
+  bus:    { faceR: 1, side: 'v_bus_side', front: 'v_bus_front', back: 'v_bus_back', len: 3.8, v: 2.4, deep: 1.7 },
 };
 const FLEET = [['bus', 'red', 'taxi', 'blue', 'yellow', 'police', 'red', 'taxi', 'bus', 'blue', 'yellow', 'taxi', 'red', 'blue'], ['taxi', 'red', 'blue'], ['yellow', 'red', 'blue']];
 let traffic = [], trafT = 0, taxiFx = null;   // taxiFx: the cab you called, driving up to you / away after the drop

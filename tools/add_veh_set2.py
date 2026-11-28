@@ -16,8 +16,8 @@ WIDTH = {'heli': 190, 'heli2': 200}   # side width in atlas px (others keep thei
 GHOST = {2: (888, 576, 1206, 888)}     # a faded copy of the cafe racer next to its front view: erased (x0, y0, x1, y1)
 DBG = sys.argv[1] if len(sys.argv) > 1 else None
 
-def sheet(n):
-    a = np.asarray(Image.open(os.path.join(ROOT, 'tools', 'sheets', f'veh2_{n}.jpg')).convert('RGB')).astype(int)
+def sheet(n, name=None):
+    a = np.asarray(Image.open(os.path.join(ROOT, 'tools', 'sheets', name or f'veh2_{n}.jpg')).convert('RGB')).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     bg = (g < np.minimum(r, b) * .6) & (np.minimum(r, b) > 110) & (np.abs(r - b) < 90)
     fg = ndimage.binary_opening(~bg, iterations=1)
