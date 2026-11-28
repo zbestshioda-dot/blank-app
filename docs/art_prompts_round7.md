@@ -129,3 +129,58 @@ Pixel art game prop sprite sheet, 4x4 grid (16 objects), solid flat magenta #FF0
 ```
 Pixel art game prop sprite sheet, 3x4 grid (9 objects), solid flat magenta #FF00FF background, cozy top-down life-sim RPG style, 1px dark brown outline, soft warm colours, flat shading with one highlight and one shadow, each object centred in its own cell with lots of space between, no text, no labels, no shadow. Objects in order: 1. wall shelf; 2. x-ray light box; 3. yoga; 4. arch; 5. bonsai; 6. lamp; 7. piano; 8. rocker; 9. aquarium tank.
 ```
+
+# Round 7b: farm animals and vehicles
+
+## Farm animals — sheet `tools/sheets/anim7.jpg`
+```
+Pixel art farm animal sprite sheet, 3 rows x 6 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style, 1px dark brown outline, soft warm colours, chibi cute proportions, every animal seen from the SIDE facing RIGHT, same size in every frame of a row, feet on the same ground line, lots of space between frames, no text, no labels, no shadow. Row 1 white hen: 5 walking frames (legs stepping, head bobbing) then 1 frame pecking the ground. Row 2 pink pig: 5 walking frames then 1 frame lying asleep. Row 3 black-and-white dairy cow: 4 walking frames, 1 frame head down eating grass, last cell empty.
+```
+
+## Player vehicles (w_) — `tools/sheets/veh7_<n>.jpg`, 4 per sheet
+**veh7_1** (escoot, vespa, cub, delivery)
+```
+Pixel art vehicle sprite sheet, 4 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. electric kick scooter; 2. classic retro scooter, mint green; 3. small step-through motorbike with front basket; 4. food delivery scooter with a big box on the back.
+```
+
+**veh7_2** (dirt, cafe, cruiser, sport)
+```
+Pixel art vehicle sprite sheet, 4 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. off-road dirt bike; 2. retro cafe racer motorbike; 3. low chopper cruiser motorbike; 4. sport bike with fairing.
+```
+
+**veh7_3** (mini, sedan, pickup, van)
+```
+Pixel art vehicle sprite sheet, 4 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. small cute hatchback car; 2. family sedan car; 3. pickup truck; 4. minivan.
+```
+
+**veh7_4** (suv, sports, taxi, police)
+```
+Pixel art vehicle sprite sheet, 4 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. SUV; 2. red sports car; 3. city taxi car, pink and green; 4. police car, blue and white with roof lights.
+```
+
+**veh7_5** (lambo, mclaren, phantom, porsche)
+```
+Pixel art vehicle sprite sheet, 4 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. wedge-shaped yellow supercar; 2. orange low supercar with curved roof; 3. long black luxury limousine sedan; 4. silver round-nosed sports coupe.
+```
+
+**veh7_6** (jag, spider, heli, heli2)
+```
+Pixel art vehicle sprite sheet, 4 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. dark green classic luxury coupe; 2. red open-top convertible roadster; 3. small yellow helicopter; 4. big blue rescue helicopter.
+```
+
+**veh7_7** (sleigh)
+```
+Pixel art vehicle sprite sheet, 1 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. Christmas sleigh with gold trim.
+```
+
+## Street traffic cars (v_) — `tools/sheets/traffic7_<n>.jpg`
+**traffic7_1** (amb, blue, bus, police)
+```
+Pixel art vehicle sprite sheet, 4 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. ambulance van, white with red stripe; 2. small blue city car; 3. long city bus, cream and orange; 4. police car.
+```
+
+**traffic7_2** (red, taxi, yellow)
+```
+Pixel art vehicle sprite sheet, 3 rows x 3 columns, solid flat magenta #FF00FF background, cozy top-down life-sim RPG style (3/4 view from slightly above), 1px dark outline, soft warm colours, flat shading with one highlight and one shadow. Each ROW is one vehicle seen 3 ways: column 1 = side view facing RIGHT, column 2 = front view, column 3 = back view. Same scale for all three views of a row, wheels on the same ground line, lots of empty space between pictures, no driver, no text, no labels, no shadow. Rows: 1. small red city car; 2. taxi car; 3. small yellow city car.
+```
+
