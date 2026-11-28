@@ -1751,8 +1751,18 @@ let TS = 40, VW = 0, VH = 0, DPR = 1;
 let ECO = TOUCH_UI; try { const v = localStorage.getItem('lt_eco'); if (v !== null) ECO = v === '1'; } catch { }
 // the mouse wheel zooms the town in and out (computers); kept between visits
 let zoomMul = 1; try { zoomMul = clamp(+localStorage.getItem('lt_zoom') || 1, .7, 1.6); } catch { }
+// 📱 sharpness: phones draw at 2x too (1.5x was stretched ~2x by the browser: everything looked soft); a phone that
+// can't keep ~22 fps at 2x drops to 1.5x by itself and remembers it
+let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow') === '1'; } catch { }
+let dwN = 0, dwS = 0;
+function dprWatch(dt) {
+  if (!ECO || DPR_LOW || DPR <= 1.5 || document.hidden || performance.now() < 15e3) return;
+  dwN++; dwS += dt; if (dwS < 6) return;
+  const fps = dwN / dwS; dwN = dwS = 0;
+  if (fps < 22) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow', '1'); } catch { } resize(); }
+}
 function resize() {
-  DPR = Math.min(ECO ? 1.5 : 2, window.devicePixelRatio || 1);
+  DPR = Math.min(ECO && DPR_LOW ? 1.5 : 2, window.devicePixelRatio || 1);
   VW = innerWidth; VH = innerHeight;
   cv.width = VW * DPR; cv.height = VH * DPR;
   TS = Math.round(clamp(Math.min(VW, VH) / 9.5, 34, 54) * zoomMul);   // whole pixels: tile seams stay put while scrolling
@@ -2162,7 +2172,7 @@ function frame(t) {
   if (ECO && (idle ? t - frameT < 30 : t - frameT < 14)) return; frameT = t;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
   dlgTick();
   if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); if (placing && !atHome) endPlace(); }
-  const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt;   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
+  const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
   // my own movement uses a smoothed frame time: a single slow frame (a hiccup on a phone) is spread out instead of jumping
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
   mdtS += (dt - mdtS) * .2; const mdt = Math.min(dt, mdtS * 1.35 + .004);
@@ -5293,7 +5303,7 @@ const FN = {
   toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); paintMute(); refreshPanel(true); },
   names() { const L = ['all', 'name', 'none']; NAME_MODE = L[(L.indexOf(NAME_MODE) + 1) % 3]; try { localStorage.setItem('lt_names', NAME_MODE); } catch { } refreshPanel(true); toast(NAME_TXT[NAME_MODE], '🏷️'); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
-  eco() { ECO = !ECO; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
+  eco() { ECO = !ECO; DPR_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
   heal(m, root) { send({ t: 'req', kind: 'heal', to: m.to, fee: +root.querySelector('#feeIn').value || 0 }); closePanel(); },
   addContact(m, root) { const ph = String(m.phone || root.querySelector('#phIn').value).replace(/\D/g, ''); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'contact_add', phone: ph }); },
@@ -7121,6 +7131,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-28zn', d: '28 พ.ย.', items: ['🧑 มือถือ: ตัวละคร ชื่อบนหัว และทุกอย่างในเมืองคมชัดขึ้นทั้งจอ', '⚡ เครื่องที่ช้าจะสลับเป็นโหมดเบาให้เองอัตโนมัติ ไม่กระตุก'] },
   { v: '2026-11-28zm', d: '28 พ.ย.', items: ['🛵 มือถือ: รถทุกคัน (รวมสกู๊ตเตอร์ รถเรืองแสง) คมชัดแล้ว'] },
   { v: '2026-11-28zl', d: '28 พ.ย.', items: ['🌳 มือถือ: ต้นไม้ รถ ม้านั่ง ของแต่งเมือง สัตว์ในฟาร์ม และพืชผล คมชัดแล้ว', '⚡ โหลดภาพคมทีละนิดเฉพาะที่อยู่ใกล้ ไม่ทำให้เกมกระตุก'] },
   { v: '2026-11-28zk', d: '28 พ.ย.', items: ['🏠 ร้านและอาคารคมชัดบนมือถือทุกรุ่น รวม iPhone (โหลดเฉพาะอาคารที่อยู่ใกล้ ไม่กินแรม)'] },
