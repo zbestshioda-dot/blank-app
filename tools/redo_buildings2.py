@@ -23,8 +23,8 @@ PICK = {
 
 PICK3 = {'b_market2': 0, 'b_library': 1, 'h_cottage3': 2, 'h_cottage2': 3}
 
-def cut(path, dil):
-    a = np.asarray(Image.open(path).convert('RGB')).astype(int)
+def cut(path, dil, prep=None):
+    a = np.asarray((prep(path) if prep else Image.open(path)).convert('RGB')).astype(int)
     bgc = np.median(np.concatenate([a[:20, :20].reshape(-1, 3), a[-20:, -20:].reshape(-1, 3), a[:20, -20:].reshape(-1, 3)]), axis=0)
     dist = np.sqrt(((a - bgc) ** 2).sum(-1)); bg = dist < 70
     bg |= (a[..., 0] - a[..., 1] > 90) & (a[..., 2] - a[..., 1] > 60)

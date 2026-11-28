@@ -18,10 +18,27 @@ PICK = {1: ['b_school2', 'b_bank2', 'b_police2', 'b_fire2', 'b_hospital2', 'b_li
         7: ['b_fortune', 'b_parkgate', 'b_pavilion', 'b_chipkiosk', 'b_slotstall'],
         8: ['h_cottage1', 'h_gable_red', 'h_cottage3', 'h_cottage2', 'h_gable_blue', 'h_cottage4']}
 
+# sheet 5: the convenience stores came with a real brand's logo and colours: blank the logo, recolour the stripes
+LOGO = [(470, 310, 546, 405), (1307, 262, 1386, 362), (1545, 88, 1620, 170), (2070, 283, 2154, 380), (363, 1170, 442, 1258)]
+RECOLOR = [(120, 290, 900, 500), (140, 590, 890, 640), (1030, 60, 1650, 400), (1090, 590, 1620, 640), (1760, 100, 2320, 720), (180, 1165, 630, 1265), (488, 1372, 532, 1428)]
+def clean5(path):
+    import colorsys
+    im = Image.open(path).convert('RGB'); a = np.asarray(im).astype(float) / 255
+    for x0, y0, x1, y1 in RECOLOR:
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                h, s, v = colorsys.rgb_to_hsv(*a[y, x]); hd = h * 360
+                if v < .25 or s < (.2 if 100 <= hd <= 170 else .45): continue
+                if 100 <= hd <= 170: a[y, x] = colorsys.hsv_to_rgb(270 / 360, min(s, .55), v)      # green -> purple
+                elif 15 <= hd < 45 and v > .7: a[y, x] = colorsys.hsv_to_rgb(48 / 360, s, v)      # orange -> yellow
+                elif (hd < 12 or hd > 345) and v > .5: a[y, x] = colorsys.hsv_to_rgb(212 / 360, s, v)   # red -> blue
+    for x0, y0, x1, y1 in LOGO: a[y0:y1, x0:x1] = .97
+    return Image.fromarray((a * 255).astype(np.uint8))
+
 def main(preview=None):
     data = json.load(open(JS)); atlas = Image.open(IMG).convert('RGBA'); S = data['sprites']; pieces = []
     for n, names in PICK.items():
-        objs = cut(SH(f'bld4_{n}.jpg'), 12)
+        objs = cut(SH(f'bld4_{n}.jpg'), 12, clean5 if n == 5 else None)
         assert len(objs) == len(names), (n, len(objs), [o.size for o in objs])
         for name, im in zip(names, objs):
             w = S[name][2]; pieces.append((name, im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)))
