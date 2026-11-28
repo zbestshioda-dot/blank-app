@@ -4344,7 +4344,7 @@ function act(a, m) {
     case 'dealer.buy': case 'dealer.sell': {   // the car showroom
       const v = D.VEHICLES[m.v]; if (!v) return;
       const own = (a.vehicles || []).includes(m.v);
-      if (v.hidden && !own) return toast(a, 'รุ่นนี้เลิกขายแล้ว', '🚗', false);
+      if ((v.hidden || v.admin && !isAdmin(a)) && !own) return toast(a, 'รุ่นนี้เลิกขายแล้ว', '🚗', false);
       if (v.locked && !own && m.a === 'buy') return toast(a, '🔒 รุ่นนี้ยังไม่เปิดขาย รอติดตามเร็วๆ นี้', '🚁', false);
       if (m.a === 'sell') {
         if (!own) return; if (v.gem) return toast(a, 'รถพิเศษ (เพชร) ขายคืนไม่ได้', '💎', false);

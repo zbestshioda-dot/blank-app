@@ -1977,11 +1977,11 @@ const VEHICLES = {   // bought at the car showroom; ride outdoors (🛵 button) 
   mclaren: { name: 'ไฮเปอร์คาร์ส้มสายฟ้า', icon: '🏎️', gem: 350, speed: 2.25, kind: 'car', license: 'driving', aura: '#ffa12e' },
   phantom: { name: 'แฟนธอมดำ', icon: '🏎️', gem: 400, speed: 2.25, kind: 'car', license: 'driving', aura: '#a46bff' },
   porsche: { name: 'คลาสสิกเงินยวง', icon: '🚗', gem: 450, speed: 2.2, kind: 'car', license: 'driving', aura: '#cfe3ff' },
-  jag:     { name: 'โรดสเตอร์เขียวมรกต', icon: '🚗', gem: 500, speed: 2.2, kind: 'car', license: 'driving', aura: '#3fe08a' },
-  spider:  { name: 'สไปเดอร์ขาวทองคำ', icon: '🏎️', gem: 650, speed: 2.3, kind: 'car', license: 'driving', aura: '#ffd34d' },
+  jag:     { name: 'คลาสสิกเขียวมรกต', icon: '🚗', gem: 500, speed: 2.2, kind: 'car', license: 'driving', aura: '#3fe08a' },
+  spider:  { name: 'ซูเปอร์คาร์เหลืองทองคำ', icon: '🏎️', gem: 650, speed: 2.3, kind: 'car', license: 'driving', aura: '#ffd34d' },
   sleigh:  { name: 'รถเลื่อนซานต้า', icon: '🛷', gem: 600, speed: 1.6, kind: 'moto', aura: '#ff4d4d', until: XMAS_END },   // 🎄 limited, no licence needed
-  heli:    { name: 'เฮลิคอปเตอร์ส่วนตัว', icon: '🚁', locked: 1, gem: 10000, speed: 2.4, kind: 'heli', license: 'driving', aura: '#7fd3ff', fly: 1 },
-  heli2:   { name: 'เฮลิคอปเตอร์กู้ภัยแดง', icon: '🚁', gem: 2000, speed: 2.6, kind: 'heli', license: 'driving', aura: '#ff6a8a', fly: 1, hidden: 1 },   // no longer sold (owners keep it)
+  heli:    { name: 'เฮลิคอปเตอร์ส่วนตัว', icon: '🚁', admin: 1, gem: 10000, speed: 2.4, kind: 'heli', license: 'driving', aura: '#ffd34d', fly: 1 },   // admin: only admins see / buy it
+  heli2:   { name: 'เฮลิคอปเตอร์ VIP น้ำเงิน', icon: '🚁', admin: 1, gem: 2000, speed: 2.6, kind: 'heli', license: 'driving', aura: '#6aa8ff', fly: 1 },
   police:  { name: 'รถสายตรวจ', icon: '🚓', price: 150000, speed: 1.9, kind: 'car', license: 'driving', job: 'police' },
 };
 const TOOL_PRICES = [4000, 15000, 50000];

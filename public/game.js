@@ -242,7 +242,7 @@ const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' ? 's'
 const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atlas.tile * TS : TS; };
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
 // some top views only have one picture for both directions: flip it so the nose points the way you drive
-const VEH_FLIP_B = new Set(['heli2', 'jag']), VEH_FLIP_F = new Set(['heli']);   // _B: the picture has the nose down; _F: nose up
+const VEH_FLIP_B = new Set([]), VEH_FLIP_F = new Set([]);   // _B: the picture has the nose down; _F: nose up
 function drawVeh(key, view, faceLeft, px, py, glow) {
   const flipY = view === 'back' && VEH_FLIP_B.has(key) || view === 'front' && VEH_FLIP_F.has(key);
   const s = flipY || view === 'back' && VEH_FLIP_F.has(key) ? vehSpr(key, 'front') : vehSpr(key, view); if (!s || !atlasImg) return;
@@ -7131,6 +7131,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-28zq', d: '28 พ.ย.', items: ['🚗 รถทุกคันโฉมใหม่! วาดใหม่ครบ 22 คัน ทั้งมอไซค์ รถเก๋ง ซูเปอร์คาร์ ดูได้ทั้งด้านข้าง หน้า หลัง'] },
   { v: '2026-11-28zp', d: '28 พ.ย.', items: ['🐟 ปลาทั้ง 117 ชนิด ผลผลิตในไร่ มอนสเตอร์ ตุ๊กตา ของในร้าน บาร์ ห้องสมุด ตู้เกม วาดใหม่หมด (ไม่หนักเครื่องขึ้น)', '🎵 เพลงหน้าล็อกอินเล่นต่อเป็นเพลงกลางวัน', '🏙️ เมืองมีชีวิตขึ้น: ถังขยะข้างร้าน กรวยรอบตึกที่ปิดซ่อม จักรยานจอดหน้าโรงเรียน ถังเบียร์หน้าบาร์'] },
   { v: '2026-11-28zo', d: '28 พ.ย.', items: ['🏙️ ตึกทั้งเมืองโฉมใหม่! วาดใหม่ 41 หลัง ตั้งแต่มหาลัย ธนาคาร ไปจนถึงคาสิโนและสวนสนุก', '🏠 บ้าน 6 แบบสวยขึ้น (บ้านที่มีอยู่แล้วเปลี่ยนให้เอง)', '🏪 ร้านสะดวกซื้อทั้ง 4 สาขาเปลี่ยนเป็นสีม่วงเหลืองของเมืองเรา', '🌳 ของตกแต่งในเมือง ต้นไม้ ร้านค้า คาสิโน วาดใหม่กว่า 190 ชิ้น (ไม่หนักเครื่องขึ้น)'] },
   { v: '2026-11-28zn', d: '28 พ.ย.', items: ['🧑 มือถือ: ตัวละคร ชื่อบนหัว และทุกอย่างในเมืองคมชัดขึ้นทั้งจอ', '⚡ เครื่องที่ช้าจะสลับเป็นโหมดเบาให้เองอัตโนมัติ ไม่กระตุก'] },
@@ -9059,7 +9060,7 @@ function renderPanel(p) {
       const drive = !hasDL ? itemRowRaw('🪪', 'สอบใบขับขี่', `ค่าสอบ ${money(dl.price)} · ตอบคำถามจราจร 3 ข้อ ต้องถูกทุกข้อ · ต้องต่ออายุทุกปีในเกม (${money(dl.renew)})`, B('📝 สอบ', { t: 'act', st, a: 'dtest' }, 'good'))
         : itemRowRaw('🪪', `ใบขับขี่ ${licExp('driving') ? '<span class="tag" style="background:var(--bad)">หมดอายุ</span>' : ''}`, licExp('driving') ? 'หมดอายุแล้ว — ต่ออายุเพื่อทำงานไรเดอร์ต่อ' : `ใช้ได้อีก ${leftD} วันในเกม (1 ปี = 60 วันในเกม = 1 วันจริง)`, B(`ต่ออายุ ${money(dl.renew)}`, { t: 'act', st, a: 'renew' }, licExp('driving') ? 'primary' : '', !licExp('driving') && leftD > 60));
       const tab = ['car', 'gem'].includes(p.vtab) ? p.vtab : 'moto', lic = (me.licenses || []).includes('driving'), mine = me.vehicles || [];
-      const cards = Object.entries(G.shop.vehicles).filter(([k, v]) => (!v.hidden && (!v.until || Date.now() + clockOff < v.until) || (me.vehicles || []).includes(k)) && (tab === 'gem' ? !!v.gem : v.kind === tab && !v.gem) && (!v.job || v.job === me.career)).sort((a, b) => (a[1].gem || a[1].price) - (b[1].gem || b[1].price)).map(([key, v]) => {
+      const cards = Object.entries(G.shop.vehicles).filter(([k, v]) => (!v.hidden && (!v.admin || me.admin) && (!v.until || Date.now() + clockOff < v.until) || (me.vehicles || []).includes(k)) && (tab === 'gem' ? !!v.gem : v.kind === tab && !v.gem) && (!v.job || v.job === me.career)).sort((a, b) => (a[1].gem || a[1].price) - (b[1].gem || b[1].price)).map(([key, v]) => {
         const has = mine.includes(key), on = me.ride === key, need = v.license && !lic, cost = v.gem ? `💎${v.gem.toLocaleString()}` : money(v.price), afford = v.gem ? me.gemInf || (me.gems || 0) >= v.gem : me.money >= v.price;
         const btn = has ? `<div class="col2">${B(on ? '✓ ใช้อยู่' : `${v.icon} ขี่`, { t: 'ride', v: key, on: 1 }, on ? 'primary' : 'good', on)}${v.gem ? '' : B(`ขาย ${money(Math.round(v.price * .6))}`, { t: 'act', st, a: 'sell', v: key }, 'warn')}</div>` : v.locked ? B('🔒 เร็วๆ นี้', { t: 'act', st, a: 'buy', v: key }, '', true) : B(need ? '🪪 ต้องมีใบขับขี่' : cost, { t: 'act', st, a: 'buy', v: key }, need ? '' : v.gem ? 'primary' : 'good', need || !afford);
         return `<div class="look fcard vcard ${has ? 'on' : ''}"><canvas class="vfit" data-spr="w_${key}_s" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small><em>ความเร็ว ×${v.speed}${v.license ? '' : ' · ไม่ต้องมีใบขับขี่'}${v.job ? ' · เฉพาะตำรวจ' : ''}${v.aura ? ' · ✨ออร่า' : ''}${v.fly ? ' · บินข้ามทุกอย่าง' : ''}</em>${v.until && !has ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; }).join('');
@@ -9744,10 +9745,10 @@ fetch('assets/pets.json?v=4').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v38').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v39').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v38';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v39';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
