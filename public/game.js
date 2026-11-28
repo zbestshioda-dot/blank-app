@@ -250,8 +250,9 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
   ctx.save(); ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
   if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
-    const pad = Math.ceil(TS * .6), c = glowGet(`veh|${key}|${s[0]},${s[1]}|${glow}`, w, h, pad, g => {
-      g.shadowColor = glow; g.shadowBlur = TS * .4; g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, w, h); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, w, h);
+    const vk = `w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk);
+    const pad = Math.ceil(TS * .6), c = glowGet(`veh|${key}|${s[0]},${s[1]}|${glow}|${bi ? 1 : 0}`, w, h, pad, g => {   // redrawn once the sharp picture is in
+      g.shadowColor = glow; g.shadowBlur = TS * .4; for (let i = 0; i < 2; i++) bi ? g.drawImage(bi, 0, 0, w, h) : g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, w, h);
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
   } else aDraw(`w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, s, Math.round(-w / 2), Math.round(-h), w, h);
@@ -7120,6 +7121,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-28zm', d: '28 พ.ย.', items: ['🛵 มือถือ: รถทุกคัน (รวมสกู๊ตเตอร์ รถเรืองแสง) คมชัดแล้ว'] },
   { v: '2026-11-28zl', d: '28 พ.ย.', items: ['🌳 มือถือ: ต้นไม้ รถ ม้านั่ง ของแต่งเมือง สัตว์ในฟาร์ม และพืชผล คมชัดแล้ว', '⚡ โหลดภาพคมทีละนิดเฉพาะที่อยู่ใกล้ ไม่ทำให้เกมกระตุก'] },
   { v: '2026-11-28zk', d: '28 พ.ย.', items: ['🏠 ร้านและอาคารคมชัดบนมือถือทุกรุ่น รวม iPhone (โหลดเฉพาะอาคารที่อยู่ใกล้ ไม่กินแรม)'] },
   { v: '2026-11-28zj', d: '28 พ.ย.', items: ['🏠 มือถือ Android: ร้านและอาคารคมชัดแล้ว ไม่เบลอ', '📱 จอมือถือโล่งขึ้น: ปุ่มวิ่ง/พัก/อิโมจิ รวมไว้ในปุ่ม ⋯ แถบพลังย่อเหลือ 2 แถว', '💬 แชทหุบเองถ้าไม่ได้แตะ 15 วินาที'] },
@@ -9736,7 +9738,7 @@ fetch('assets/atlas.json?v=v34').then(r => r.json()).then(j => {
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
-const SHARP_OK = (name, s) => s[2] * s[3] >= 400 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (40x40+ full size)
+const SHARP_OK = (name, s) => s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 setInterval(() => bldT++, 1000);
 function bldPump() {
