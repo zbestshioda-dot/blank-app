@@ -119,7 +119,7 @@ const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) chCac
 const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // one small image per outfit sheet (public/assets/pchar/, tools/split_pchar.py), loaded the first time someone wears it:
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
-const CH_V = 'b15', chSheets = {};
+const CH_V = 'b16', chSheets = {};
 function chSheet(g) {
   let e = chSheets[g]; if (e) return e.ok ? e.im : null;
   e = chSheets[g] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; if (g === '_base' || g === 'f') chBoot(); }; e.im.onerror = () => setTimeout(() => { delete chSheets[g]; }, 5000);
@@ -183,7 +183,7 @@ function femOutfitFrame(sheet, step, lk) {
 const OUTFIT_SHEET = { rancher: 'farmer', bartender: 'tuxedo', templeboy: 'scout', teacher: 'scout', undertaker: 'tuxedo', mechanic: 'tracksuit', thug: 'hoodie', photographer: 'student', detective: 'detective', courier: 'rider', cashier: 'merchant', doctor: 'doctor', police: 'police', farmer: 'farmer', chef: 'chef', merchant: 'merchant', office: 'office', fisher: 'fisher', fishing: 'fisher', rider: 'rider', beggar: 'beggar', thief: 'thief',
   pajama: 'pajama', tracksuit: 'tracksuit', hoodie: 'hoodie', cowboy: 'cowboy', devil: 'devil', pilot: 'pilot', magician: 'magician', thai: 'thai', tuxedo: 'tuxedo', admin: 'admin',
   student: 'student', scout: 'scout', songkran: 'songkran', lanna: 'lanna', phasin: 'phasin', muaythai: 'muaythai', bunny: 'bunny', chinese: 'chinese', lukthung: 'lukthung', chakri: 'chakri', angel: 'angel', santa: 'santa',
-  tigerpj: 'tigerpj', photog: 'photog', scrubs: 'scrubs', raincoat: 'raincoat', explorer: 'explorer', catsuit: 'catsuit', chicken: 'chicken', surf: 'surf', hiphop: 'hiphop', thairoyal: 'thairoyal', martial: 'martial', knight: 'knight', fortune: 'fortune', dino: 'dino', tanktop: 'tanktop', bear: 'bear', panda: 'panda', cathood: 'cathood', kitsune: 'kitsune', swim: 'swim', maid: 'maid', coat: 'coat', racer: 'racer', winter: 'winter', loykrathong: 'loykrathong', wedding: 'wedding', passdec: 'passdec' };   // women's versions are the 'f' + name sheets
+  tigerpj: 'tigerpj', pigpj: 'pigpj', alien: 'alien', alien2: 'alien2', reaper: 'reaper', photog: 'photog', scrubs: 'scrubs', raincoat: 'raincoat', explorer: 'explorer', catsuit: 'catsuit', chicken: 'chicken', surf: 'surf', hiphop: 'hiphop', thairoyal: 'thairoyal', martial: 'martial', knight: 'knight', fortune: 'fortune', dino: 'dino', tanktop: 'tanktop', bear: 'bear', panda: 'panda', cathood: 'cathood', kitsune: 'kitsune', swim: 'swim', maid: 'maid', coat: 'coat', racer: 'racer', winter: 'winter', loykrathong: 'loykrathong', wedding: 'wedding', passdec: 'passdec' };   // women's versions are the 'f' + name sheets
 const ofName = o => o ? (me?.gender === 'f' && o.nf ? o.nf : o.name) : '';
 const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1', 'up0', 'up1'], side: ['left0', 'left1', 'left0', 'left2'] };
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)
@@ -6555,11 +6555,11 @@ function nevParty(rk, dt) {   // 🎂 a townsperson's birthday today: the place 
 function nevTick() {
   const m = G && me && P.get(myId), r = m && roomOf(m.x, m.y), rk = r?.rk || null;
   if (rk === nevRoom) return; nevRoom = rk;
-  if (!rk || !me.date || msQ || panel || dlgQ || !$('#tut')?.classList.contains('hidden') || Date.now() - nevT < 6 * 60000) return;
+  if (!rk || !me.date || msQ || panel || dlgQ || !$('#tut')?.classList.contains('hidden') || Date.now() - nevT < 25 * 60000) return;   // at most one scene every 25 real minutes
   if (!FOLKS) return send({ t: 'folks' }), nevRoom = null;   // load the townsfolk first, try again next tick
-  const dt = me.date, day = `${dt.year}-${dt.month}-${dt.day}`;
+  const dt = me.date, day = new Date().toDateString();   // each scene once per real day (a game day is only a few hours)
   const ev = (NEV_PARTY.includes(rk) && nevParty(rk, dt)) || NEV.filter(e => e.rk === rk && nevHourOk(e.h) && !nevSeen(e.id + '_' + day)).sort(() => Math.random() - .5)[0];
-  if (!ev || nevSeen(ev.id + '_' + day) || (!ev.id.startsWith('bd_') && Math.random() > .7)) return;
+  if (!ev || nevSeen(ev.id + '_' + day) || (!ev.id.startsWith('bd_') && Math.random() > .3)) return;
   nevMark(ev.id + '_' + day); nevT = Date.now(); if (ev.id.startsWith('bd_')) try { localStorage.setItem('nevbd_' + ev.id.slice(3), 1); } catch { }
   setTimeout(() => { if (msQ || panel || dlgQ) return; FX.play('chime'); msShow({ title: ev.t, side: 1, lines: ev.L.map(([s, x]) => s ? { s, nm: msNm(s), x } : { x }) }); }, 900);
 }
@@ -7199,6 +7199,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29pig1', d: '29 พ.ย.', items: ['🐷 ชุดนอนน้องหมูใหม่ (ชาย/หญิง) ที่ร้านแฟชั่น 29,999', '🎭 ฉากชาวเมืองในร้านขึ้นน้อยลง (ไม่เกิน 1 ครั้งต่อ 25 นาที และแต่ละฉากวันละครั้ง)'] },
   { v: '2026-11-29deco3', d: '29 พ.ย.', items: ['🏠 พื้นห้องใหม่ 11 แบบ ซื้อไปปูบ้านได้ (ไม้วอลนัท ปาร์เก้ก้างปลา พรมแดงลายทอง พรมนีออน ฯลฯ) และร้านต่างๆ เปลี่ยนพื้นใหม่ไม่ซ้ำกัน', '🪷 ทะเลสาบมีดอกบัว ช่วงลอยกระทงมีกระทงกับโคมลอยส่องแสงตอนกลางคืน', '🎨 ภาพวาดบนกำแพงอิฐ 3 จุด และป้ายบอกทางที่ลานกลางเมืองกับหน้าสวนสนุก'] },
   { v: '2026-11-29monk1', d: '29 พ.ย.', items: ['🙏 อาชีพพระมีภารกิจแล้ว 20 เรื่อง (ทำวัตร เยี่ยมคนป่วย ให้พรร้านใหม่ เทศน์ที่ตลาด ฯลฯ) รับได้ทั้งวัน เลเวลขึ้นทันอาชีพอื่น', '📿 บิณฑบาตตอนเช้ายังมีเหมือนเดิม'] },
   { v: '2026-11-29map2', d: '29 พ.ย.', items: ['✨ กลางคืนลานกลางเมืองมีไฟประดับหลากสีห้อยระย้า และมีหิ่งห้อยในสวนกับรอบทะเลสาบ', '🗼 ปลายสะพานปลามีประภาคารส่องแสง หน้าคาสิโนกับบาร์มีป้ายนีออน', '🌴 ถนนราชการมีต้นปาล์มกระถาง หน้าร้านค้ามีป้ายตั้ง กระถางดอกไม้ และโต๊ะ'] },
