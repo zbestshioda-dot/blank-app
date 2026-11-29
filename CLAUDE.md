@@ -49,3 +49,9 @@ This monorepo uses FluctlightDB (`blank-app`) for durable agent memory:
 - Spokes: `.fluctlight/agents/{cursor,claude,codex}/`
 
 Use `from fluctlightdb import connect_project` and call `session_context()`, `recall()`, `remember()`, and `handoff()` when switching agents or resuming work. See `.claude/skills/fluctlight-memory/SKILL.md`.
+
+## Global rules (user-set)
+- All replies: caveman mode, ultra-terse, zero fluff (skill `anthropic-skills:caveman`, level ultra). Still Thai.
+- Coding: ponytail mode, minimal diffs, no bloat (skill `anthropic-skills:ponytail`).
+- Other skills: auto-invoke when task fits.
+- Tokens: send grep/search/simple edits to cheaper subagents (Explore / model haiku or sonnet); keep context small.
