@@ -28,6 +28,19 @@ function report(o, a, t, oIsAdmin = false) {   // -> { ok:false, dup:true } | { 
   if (o.reps.length >= REPORT_MUTE && !(o.muteTo > t) && !oIsAdmin) { o.muteTo = t + MUTE_MS; return { ok: true, muted: true }; }
   return { ok: true, muted: false };
 }
+// 🛡️ helpers (ผู้ช่วยดูแล): read reports, mute, kick. Never money, saves or god mode.
+const MOD_MUTE_MAX = 24 * 60;   // minutes
+const isMod = (a, mods) => !!a?.login && (mods || []).includes(lc(a));
+function toggleMod(mods, login) {   // -> true if login is now a helper
+  const l = String(login).toLowerCase(), i = mods.indexOf(l);
+  if (i >= 0) { mods.splice(i, 1); return false; }
+  mods.push(l); return true;
+}
+function modMute(x, t, min) {   // min 0 = unmute; -> minutes set
+  const m = Math.max(0, Math.min(MOD_MUTE_MAX, Math.round(+min || 0)));
+  x.muteTo = m ? t + m * 60e3 : 0; return m;
+}
+const modTarget = (x, a, staff) => !x ? 'ไม่พบผู้เล่นนี้' : x === a ? 'ทำกับตัวเองไม่ได้' : staff(x) ? 'ทำกับทีมงานไม่ได้' : '';   // '' = ok
 const muteLeft = (a, t) => a.muteTo > t ? Math.ceil((a.muteTo - t) / 60000) : 0;   // minutes left (0 = can talk)
 
-module.exports = { BADW, mask, blocks, toggleBlock, report, muteLeft, BLOCK_MAX, REPORT_MUTE, MUTE_MS };
+module.exports = { isMod, toggleMod, modMute, modTarget, MOD_MUTE_MAX, BADW, mask, blocks, toggleBlock, report, muteLeft, BLOCK_MAX, REPORT_MUTE, MUTE_MS };

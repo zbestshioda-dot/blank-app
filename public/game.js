@@ -968,6 +968,7 @@ function handle(m) {
     case 'call_fee': if (call) { call.mins = m.mins; call.paid = m.paid; if (panel?.kind === 'phone') refreshPanel(true); } break;
     case 'dtest': showDriveTest(m); break;
     case 'emo': { const s = P.get(m.id); if (s) { s.emo = m.e; s.emoT = performance.now() + 4200; } if (m.id !== myId) FX.play('pop'); break; }
+    case 'modreps': modReps = m.list; if (panel?.kind === 'mod') refreshPanel(true); break;
     case 'bugs': bugList = m.list; bugErrs = m.errs || []; if (panel?.kind === 'god') refreshPanel(true); break;
     case 'astats': aStats = m.s; if (panel?.kind === 'astats') refreshPanel(true); else openPanel({ kind: 'astats' }); break;
     case 'reset': try { localStorage.removeItem('lt_tut2'); } catch { } guide = null; setTimeout(() => showTut(0), 600); break;
@@ -5372,11 +5373,16 @@ const FN = {
   godRefund(m, root) { const sel = root.querySelector('#godRf_' + m.login), id = sel?.value; if (!id) return; if (!confirm(`คืน "${sel.selectedOptions[0].textContent}" ให้ ${m.login}?\nชุดจะถูกเอาออกจากตู้ และคืนเงิน/เพชร`)) return; send({ t: 'god', op: 'refundoutfit', login: m.login, id }); setTimeout(() => FN.godFind?.(m, root), 600); },
   godCard(m, root) { if (!confirm(`ส่งบัตรรายเดือน 30 วัน${m.gems ? ' + เพชรทันที' : ''} ให้ ${m.login}?`)) return; send({ t: 'god', op: 'givecard', login: m.login, gems: m.gems ? 1 : 0 }); setTimeout(() => FN.godFind(m, root), 600); },
   godBan(m, root) { const days = +(root.querySelector('#godBanD_' + m.login)?.value || 0), why = root.querySelector('#godBanW_' + m.login)?.value || ''; if (!confirm(`แบน ${m.login} ${days ? days + ' วัน' : 'ถาวร'}?${why ? '\nเหตุผล: ' + why : ''}`)) return; send({ t: 'god', op: 'ban', login: m.login, days, why }); },
+  godMod(m) { if (confirm(m.on ? `ถอด ${m.login} จากผู้ช่วยดูแล?` : `ตั้ง ${m.login} เป็น 🛡️ ผู้ช่วยดูแล?\nทำได้: ดูรายงานผู้เล่น ปิดเสียง เตะออก 10 นาที (แตะเงิน/God mode ไม่ได้)`)) { send({ t: 'god', op: 'mod', login: m.login }); send({ t: 'god', op: 'find', q: m.login }); } },
+  modMute(m) { const v = prompt(`🔇 ปิดแชท+จดหมาย ${m.n} กี่นาที? (0 = เปิดคืน, สูงสุด 1440)`, '30'); if (v != null && v !== '') send({ t: 'mod', op: 'mute', ...(m.login ? { login: m.login } : { id: m.to }), min: +v || 0 }); },
+  modKick(m) { const why = prompt(`👢 เตะ ${m.n} ออกจากเกม 10 นาที\nเหตุผล (ผู้เล่นจะเห็น):`); if (why != null) send({ t: 'mod', op: 'kick', ...(m.login ? { login: m.login } : { id: m.to }), why }); },
+  modReload() { modReps = null; send({ t: 'mod', op: 'reps' }); },
+  modDone(m) { send({ t: 'mod', op: 'done', bt: m.bt, login: m.login }); },
   godUnban(m) { if (confirm(`ปลดแบน ${m.login}?`)) send({ t: 'god', op: 'unban', login: m.login }); },
   godPin(m, root) { const pin = root.querySelector('#godPin_' + m.login)?.value || ''; if (!confirm(`ตั้ง PIN ใหม่ให้ ${m.login} เป็น ${pin}?`)) return; send({ t: 'god', op: 'setpin', login: m.login, pin }); },
   godName(m, root) { send({ t: 'god', op: 'rename', name: root.querySelector('#godName')?.value || '' }); },
 };
-let bugList = null, bugErrs = [];
+let bugList = null, bugErrs = [], modReps = null;
 // quest givers: every quest comes from a townsperson with a painted portrait (public/assets/portraits.*)
 const QUEST_GIVER = {
   job_rancher: { f: 'rancher_m', name: 'ลุงทุ่ง (ฟาร์มปศุสัตว์)', ask: 'ไก่ หมู วัว หิวกันหมดแล้ว มาช่วยลุงเลี้ยงหน่อยหลาน', thx: 'ขยันจริงหลาน ลุงภูมิใจ!' },
@@ -6896,6 +6902,7 @@ function godFindHtml() {
     <small>💰 ${money(x.money)} · 🏦 ${money(x.bank)} · 💎 ${x.gems} · 💼 ${esc(x.career)}${x.house ? ` · 🏠 บ้าน #${x.house}` : ''}${x.sus?.rows?.length ? `<br>🛡️ <b style="color:${x.sus.score >= 20 ? 'var(--bad)' : 'inherit'}">จับตา 24 ชม. (คะแนน ${x.sus.score})</b>: ${x.sus.rows.map(([k, n]) => `${esc(k)} ×${n}`).join(' · ')}` : ''}${x.alts?.length ? `<br>🔗 บัญชีที่อาจเป็นคนเดียวกัน: ${x.alts.map(o => `<b${o.ban ? ' style="color:var(--bad)"' : ''}>${esc(o.name || o.login)}</b> (${esc(o.login)} · ${o.how}${o.ban ? ' · 🚫 แบนอยู่' : ''})`).join(', ')}` : ''}${x.en ? `<br>⚡ พลังงานตอนนี้ ${x.en.now} · 1 ชม.ล่าสุด: ${x.en.rows.length ? x.en.rows.map(([k, d, n]) => `${esc(k.replace(/^-/, ''))} ${d > 0 ? '+' : ''}${d} (${n})`).join(' · ') : 'ยังไม่มีข้อมูล'}` : ''}${x.doc ? `<br>${x.doc.bot ? '🤖 <b style="color:var(--bad)">หมอ: เหมือนบอท</b>' : x.doc.sus ? '🚩 <b style="color:var(--bad)">หมอ: น่าสงสัย</b>' : '🩺 หมอ'} ${x.doc.n} เคสล่าสุด · ถูก ${x.doc.acc}% · ตอบหลังตรวจเสร็จเฉลี่ย ${(x.doc.med / 1000).toFixed(1)} วิ · จังหวะคลาด ±${((x.doc.sd ?? 0) / 1000).toFixed(2)} วิ ${x.doc.sd == null ? '' : x.doc.sd < 150 ? '(เท่ากันผิดปกติ)' : '(ไม่เท่ากัน แบบคน)'}` : ''}<br>📱 ${esc(String(x.phone || '—'))} · เข้าเกม ${x.days} วัน · ${x.gmail ? 'ผูก Google แล้ว' : 'ไม่ได้ผูก Google'}<br>สมัคร ${d(x.created)} · ออนไลน์ล่าสุด ${x.on ? 'ตอนนี้' : x.last ? d(x.last) : esc(x.lastDay || '—')}</small></div>
     ${x.ban ? `<div class="jobbox" style="margin-top:4px">🚫 <b style="color:var(--bad)">ถูกแบน${x.ban.until ? ' ถึง ' + new Date(x.ban.until).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : 'ถาวร'}</b>${x.ban.why ? ' · ' + esc(x.ban.why) : ''} <small>(โดย ${esc(x.ban.by || '')})</small> ${B('✅ ปลดแบน', { fn: 'godUnban', login: x.login }, 'good')}</div>`
       : `<div class="rowf" style="margin-top:4px"><select id="godBanD_${esc(x.login)}"><option value="1">1 วัน</option><option value="3">3 วัน</option><option value="7">7 วัน</option><option value="30">30 วัน</option><option value="0">ถาวร</option></select><input id="godBanW_${esc(x.login)}" maxlength="80" placeholder="เหตุผลการแบน">${B('🚫 แบน', { fn: 'godBan', login: x.login }, 'warn')}</div>`}
+    <div style="margin-top:4px">${B(x.mod ? '🛡️ ถอดผู้ช่วยดูแล' : '🛡️ ตั้งเป็นผู้ช่วยดูแล', { fn: 'godMod', login: x.login, on: x.mod ? 1 : 0 }, x.mod ? 'warn' : '')}</div>
     <div class="rowf" style="margin-top:4px"><input id="godPin_${esc(x.login)}" type="text" inputmode="numeric" maxlength="8" placeholder="PIN ใหม่ 4–8 หลัก">${B('🔑 ตั้ง PIN', { fn: 'godPin', login: x.login }, 'warn')}</div>
     <div class="rowf" style="margin-top:4px"><input id="godGem_${esc(x.login)}" type="text" inputmode="numeric" maxlength="7" placeholder="💎 จำนวน (ติดลบ = หัก)"><input id="godGemW_${esc(x.login)}" type="text" maxlength="80" placeholder="เหตุผล (ผู้เล่นเห็น)">${B('💎 ส่งเพชร', { fn: 'godGem', login: x.login }, 'good')}</div><div class="rowf" style="margin-top:4px"><input id="godCash_${esc(x.login)}" type="text" inputmode="numeric" maxlength="9" placeholder="💰 เงิน (ติดลบ = หัก) ใช้ช่องเหตุผลด้านบน">${B('💰 ส่งเงิน', { fn: 'godCash', login: x.login }, 'good')}</div>${B('💸 ดูประวัติการเงิน', { fn: 'godLedger', login: x.login })}<div class="grid2" style="margin-top:4px">${B('💳 ให้บัตรรายเดือน + 💎', { fn: 'godCard', login: x.login, gems: 1 }, 'good')}${B('💳 ต่อบัตรอย่างเดียว', { fn: 'godCard', login: x.login })}</div>${x.cardTo ? `<small>💳 บัตรรายเดือนใช้ได้ถึง ${d(x.cardTo)}</small>` : ''}${x.buys?.length ? `<div class="rowf" style="margin-top:4px"><select id="godRf_${esc(x.login)}">${x.buys.map(([k, n, p, g]) => `<option value="${esc(k)}">${esc(n)} · ${g ? '💎' + g : money(p)}</option>`).join('')}</select>${B('↩️ คืนชุด+คืนเงิน', { fn: 'godRefund', login: x.login }, 'warn')}</div>` : ''}</div>`).join('')}</div>`;
 }
@@ -7154,6 +7161,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29mods', d: '29 พ.ย.', items: ['🛡️ มียศใหม่ "ผู้ช่วยดูแล": ช่วยแอดมินตรวจรายงานผู้เล่น ปิดเสียงคนพูดไม่ดี และเตะคนก่อกวนออก 10 นาที', '🔒 ผู้ช่วยดูแลแตะเรื่องเงิน เพชร หรือ God mode ไม่ได้ เรื่องเงินยังเป็นของแอดมินเท่านั้น'] },
   { v: '2026-11-29pinsafe', d: '29 พ.ย.', items: ['🔒 บัญชีปลอดภัยขึ้น: ใส่ PIN ผิดเกิน 3 ครั้ง บัญชีจะล็อกนานขึ้นเรื่อยๆ (สูงสุด 1 วัน) กันคนสุ่มเดา PIN', '🛡️ ถ้ามีคนใส่ PIN บัญชีคุณผิด เกมจะแจ้งเตือนคุณ · ผูก Google ที่ ⚙️ ตั้งค่า เข้าเกมได้เสมอแม้ PIN ถูกล็อก', '🔐 เก็บ PIN แบบเข้ารหัสแข็งแรงขึ้น'] },
   { v: '2026-11-29mini', d: '29 พ.ย.', items: ['🗺️ มินิแมพใหญ่ขึ้น คมชัดขึ้น จุดตัวเราเล็กลงไม่บังแผนที่ ชื่อแผนที่อ่านง่ายขึ้น'] },
   { v: '2026-11-29passdec', d: '29 พ.ย.', items: ['❄️ พาสเมือง ธ.ค. ขั้น 30 (พรีเมียม) ได้ชุดเทศกาลหิมะ เสื้อโค้ทน้ำเงินขนฟู ผ้าพันคอแดง มีทั้งชายและหญิง ไม่มีขายที่อื่น'] },
@@ -9437,6 +9445,7 @@ function renderPanel(p) {
         <div class="sub">${far ? '⚠️ อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน' : 'อยู่ใกล้พอที่จะติดต่อกันได้'}</div>
         ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && job('police') ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
         <div class="grid2" style="margin-bottom:6px">${B((me.blk || []).includes(o.name) ? '🔓 เลิกบล็อก' : '🔇 บล็อก', { fn: 'block', to: o.id, n: o.name })}${B('🚩 รายงาน', { fn: 'report', to: o.id, n: o.name }, 'bad')}</div>
+        ${me.mod && !o.adm ? `<div class="grid2" style="margin-bottom:6px">${B('🛡️🔇 ปิดเสียง', { fn: 'modMute', to: o.id, n: o.name }, 'warn')}${B('🛡️👢 เตะออก', { fn: 'modKick', to: o.id, n: o.name }, 'bad')}</div>` : ''}
         <div class="grid2">${B('🤝 แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, 'primary', far)}${B(known ? '📇 มีเบอร์แล้ว' : '📱 ขอเบอร์', { t: 'req', kind: 'phone', to: o.id }, 'good', far || known)}</div>
         ${o.jl || me.jail ? '' : `<div class="grid2" style="margin-top:6px">${B('👛 ล้วงกระเป๋า', { t: 'crime', k: 'pick', id: o.id }, 'bad', far)}${B('👊 ทำร้าย', { t: 'crime', k: 'hit', id: o.id }, 'bad', far)}</div><div class="sub">😈 ทำผิด = ค่าความดีลด + ติดหมายจับ ⭐ ตำรวจจับเข้าคุก</div>`}
         ${o.veh && G.shop.vehicles[o.veh] && G.shop.vehicles[o.veh].kind !== 'heli' && o.veh !== 'escoot' ? `<div class="jobbox">${G.shop.vehicles[o.veh].kind === 'moto' ? '🛵' : '🚗'} ${esc(o.name)} กำลังขี่${esc(G.shop.vehicles[o.veh].name)}${B(me.pass === o.id ? '🚶 ลงรถ' : G.shop.vehicles[o.veh].kind === 'moto' ? '🛵 ขอซ้อนท้าย' : '🚗 ขอขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'good', far && me.pass !== o.id)}</div>` : ''}
@@ -9500,6 +9509,13 @@ function renderPanel(p) {
       return `<h2>👑 God mode</h2><div class="tabs" style="flex-wrap:wrap">${GT.map(([k, l]) => B(l, { fn: 'godTab', tab: k }, godTab === k ? 'primary' : '')).join('')}</div>
         ${tab}`;
     }
+    case 'mod': {                                    // 🛡️ helpers: player reports, mute, kick (no money / god mode)
+      if (!me.mod) return '';
+      if (!modReps) send({ t: 'mod', op: 'reps' });
+      const L = (modReps || []).map(b => `<div class="bugItem"${b.done ? ' style="opacity:.55"' : ''}><b>${esc(b.by)}</b> <small>${new Date(b.t).toLocaleString('th-TH')}${b.done ? ' · ✅ ดูแล้ว' + (b.by2 ? ' (' + esc(b.by2) + ')' : '') : ''}</small><div>${esc(b.text)}</div><small>📍 ${esc(b.where || '')}</small>
+        <div class="grid2" style="margin-top:4px">${B('🔇 ปิดเสียง', { fn: 'modMute', login: b.rep, n: b.rep }, 'warn')}${B('👢 เตะ 10 นาที', { fn: 'modKick', login: b.rep, n: b.rep }, 'bad')}</div>${b.done ? '' : B('✅ ตรวจแล้ว', { fn: 'modDone', bt: b.t, login: b.login }, 'good')}</div>`).join('');
+      return `<h2>🛡️ ผู้ช่วยดูแล</h2><div class="sub">ดูรายงานผู้เล่น · ปิดเสียง · เตะออก 10 นาที · เรื่องเงิน/เติมเพชร/แบนถาวร ส่งต่อแอดมิน</div>${B('🔄 โหลดใหม่', { fn: 'modReload' })}${L || '<div class="sub">ยังไม่มีรายงาน 🎉</div>'}`;
+    }
     case 'more': {                                   // everything that is not an everyday button
       const tile = (kind, icon, label, sub, badge) => `<button class="moreTile" data-m='${JSON.stringify({ fn: 'open', kind })}'><b>${icon}</b><span>${label}${badge ? ' <i class="dot"></i>' : ''}</span><small>${sub}</small></button>`;
       return `<h2>⋯ เมนูเพิ่มเติม</h2><div class="moreGrid">
@@ -9510,6 +9526,7 @@ function renderPanel(p) {
         ${tile('help', '❔', 'วิธีเล่น', 'ปุ่มและระบบต่างๆ')}
         ${tile('settings', '⚙️', 'ตั้งค่า', 'เสียง · จอ · รีเซ็ต')}
         ${tile('bug', '🐞', 'แจ้งบัค', 'ส่งถึงทีมงาน')}
+        ${me.mod ? tile('mod', '🛡️', 'ผู้ช่วยดูแล', 'รายงานผู้เล่น · ปิดเสียง · เตะ') : ''}
         ${me.admin ? tile('god', '👑', 'God mode', 'แอดมินเท่านั้น') : ''}
       </div>`;
     }

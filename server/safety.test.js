@@ -43,3 +43,16 @@ T('report: old reports (over an hour) do not count; admins are never muted', () 
   const adm = P('adm'); S.report(adm, P('r1'), t, true); S.report(adm, P('r2'), t, true);
   assert.equal(S.report(adm, P('r3'), t, true).muted, false);
 });
+T('mods: toggle by login, case-insensitive; mute capped; staff cannot be targeted', () => {
+  const mods = [];
+  assert.equal(S.toggleMod(mods, 'Helper'), true); assert.equal(S.isMod(P('HELPER'), mods), true);
+  assert.equal(S.isMod(P('x'), mods), false); assert.equal(S.isMod(null, mods), false);
+  assert.equal(S.toggleMod(mods, 'helper'), false); assert.equal(mods.length, 0);
+  const x = P('troll'), t = 1e12;
+  assert.equal(S.modMute(x, t, 30), 30); assert.equal(S.muteLeft(x, t), 30);
+  assert.equal(S.modMute(x, t, 99999), S.MOD_MUTE_MAX);
+  assert.equal(S.modMute(x, t, 0), 0); assert.equal(S.muteLeft(x, t), 0);
+  const me = P('me'), staff = o => o.login === 'adm';
+  assert.equal(S.modTarget(x, me, staff), ''); assert.ok(S.modTarget(me, me, staff));
+  assert.ok(S.modTarget(P('adm'), me, staff)); assert.ok(S.modTarget(null, me, staff));
+});
