@@ -2,6 +2,7 @@
 // Player storage. Uses Postgres when DATABASE_URL is set (survives redeploys),
 // otherwise falls back to a local JSON file.
 const fs = require('fs');
+const zlib = require('zlib');
 const path = require('path');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
@@ -58,5 +59,44 @@ async function save(records, all, full) {
 }
 const cache = new Map(); let fullAt = 0;
 
+// 🗄️ daily backups: one gzipped copy of every record per Thai day, the newest BK_KEEP kept (Postgres table `backups`, or DATA_DIR/backups/)
+const BK_KEEP = 7, BK_DIR = path.join(DATA_DIR, 'backups'), bkFile = day => path.join(BK_DIR, `players-${day}.json.gz`);
+const okDay = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d));
+let bkTable = false;
+async function bkInit() { if (pool && !bkTable) { await pool.query('CREATE TABLE IF NOT EXISTS backups (day text PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), n int NOT NULL, data bytea NOT NULL)'); bkTable = true; } }
+async function hasBackup(day) {
+  if (pool) { await bkInit(); return (await pool.query('SELECT 1 FROM backups WHERE day = $1', [day])).rowCount > 0; }
+  return fs.existsSync(bkFile(day));
+}
+async function backup(day, rows) {   // first copy of the day wins (a later call the same day does nothing)
+  if (!okDay(day)) throw new Error('bad day ' + day);
+  const buf = await new Promise((res, rej) => zlib.gzip(JSON.stringify(rows), (e, b) => e ? rej(e) : res(b)));
+  if (pool) {
+    await bkInit();
+    await pool.query('INSERT INTO backups (day, n, data) VALUES ($1, $2, $3) ON CONFLICT (day) DO NOTHING', [day, rows.length, buf]);
+    await pool.query(`DELETE FROM backups WHERE day NOT IN (SELECT day FROM backups ORDER BY day DESC LIMIT ${BK_KEEP})`);
+  } else {
+    await fs.promises.mkdir(BK_DIR, { recursive: true });
+    if (!fs.existsSync(bkFile(day))) { await fs.promises.writeFile(bkFile(day) + '.tmp', buf); await fs.promises.rename(bkFile(day) + '.tmp', bkFile(day)); }
+    const old = (await fs.promises.readdir(BK_DIR)).filter(f => /^players-\d{4}-\d{2}-\d{2}\.json\.gz$/.test(f)).sort().reverse().slice(BK_KEEP);
+    for (const f of old) await fs.promises.unlink(path.join(BK_DIR, f)).catch(() => {});
+  }
+  return buf.length;
+}
+async function listBackups() {   // newest first: [{ day, n, mb }]
+  if (pool) { await bkInit(); return (await pool.query('SELECT day, n, length(data) AS b FROM backups ORDER BY day DESC')).rows.map(r => ({ day: r.day, n: r.n, mb: +(r.b / 1e6).toFixed(1) })); }
+  if (!fs.existsSync(BK_DIR)) return [];
+  return (await fs.promises.readdir(BK_DIR)).filter(f => /^players-.*\.json\.gz$/.test(f)).sort().reverse()
+    .map(f => ({ day: f.slice(8, 18), n: null, mb: +(fs.statSync(path.join(BK_DIR, f)).size / 1e6).toFixed(1) }));
+}
+async function readBackup(day) {   // every record of that day's copy, or null
+  if (!okDay(day)) return null;
+  let buf;
+  if (pool) { await bkInit(); const r = await pool.query('SELECT data FROM backups WHERE day = $1', [day]); buf = r.rows[0]?.data; }
+  else if (fs.existsSync(bkFile(day))) buf = await fs.promises.readFile(bkFile(day));
+  if (!buf) return null;
+  return JSON.parse(await new Promise((res, rej) => zlib.gunzip(buf, (e, b) => e ? rej(e) : res(b.toString('utf8')))));
+}
+
 async function close() { if (pool) await pool.end().catch(() => {}); }
-module.exports = { init, loadAll, save, close };
+module.exports = { init, loadAll, save, close, backup, hasBackup, listBackups, readBackup };

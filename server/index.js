@@ -65,7 +65,8 @@ const reqs = new Map();                     // pending requests (trade / heal / 
 let nextId = 1, dirty = false;
 
 // ------------------------------------------------------------------ helpers
-const now = () => Date.now();
+const CLOCK_SHIFT = process.env.FLY_APP_NAME ? 0 : +process.env.TEST_CLOCK_SHIFT || 0;   // 🧪 tests only: move the server's clock (ignored on fly)
+const now = () => Date.now() + CLOCK_SHIFT;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rint = (a, b) => Math.floor(rnd(a, b + 1));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2152,7 +2153,7 @@ async function load() {
   const rows = await store.loadAll();
   const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
-  if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog;
+  if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
@@ -2245,12 +2246,16 @@ function hydrate(r) {
   return a;
 }
 let saving = false;
+const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
+function metaRec() {
+  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, lotto, znDone, payOrders, fishRecs, auc, proj, coop, paperLogs, spon, nm, econLog };
+}
 async function save(force) {
   if ((!dirty && !force) || saving) return;
   saving = true; dirty = false;
-  const rec = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
+  const rec = recOf;
   const changed = [...accounts.values()].filter(a => a.ws || a.sd); changed.forEach(fixMoney);
-  const meta = { login: '__meta', savedAt: now(), vapid: vapidKeys, onLog, useLog, xmasPush, bugs, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, lotto, znDone, payOrders, fishRecs, auc, proj, coop, paperLogs, spon, nm, econLog }, wroteBugs = bugsDirty; bugsDirty = false;
+  const meta = metaRec(), wroteBugs = bugsDirty; bugsDirty = false;
   try {
     await store.save(changed.map(rec).concat(wroteBugs ? [meta] : []), () => [...accounts.values()].map(rec).concat([meta]), force);
     changed.forEach(a => { if (!a.ws) a.sd = false; });
@@ -6272,6 +6277,7 @@ function onMessage0(ws, raw) {
     case 'kick': return fbKick(a, m);
     case 'chat': {                          // local chat: only people near you see it (bubble over your head)
       const raw = cleanText(m.text, 120), text = clean(m.text, 120); if (!text) return;
+      if (isAdmin(a) && /^\/(backup|restore)\b/.test(raw)) return adminBackupCmd(a, raw);
       if (isAdmin(a) && /^all(\s|$)/i.test(text)) {   // admin: "all <text>" replaces the ticker notice for everyone, "all" alone restores the CBT notice
         announceText = text.slice(3).trim();
         broadcast({ t: 'announce', text: announceText }); bugsDirty = true; dirty = true;   // kept across restarts
@@ -7414,7 +7420,7 @@ async function payVerify(ref, src) {
     if (r.dup && Object.values(payOrders).some(x => x.st === 'paid' && x.slip === r.transRef)) { o.why = 'สลิปนี้เคยใช้เติมไปแล้ว'; gdirty(); return; }
     if (r.dup) console.log('pay slip dup but unused here, continuing', ref, r.transRef);   // Slip2Go remembered our own earlier check
     if (r.amount + 0.001 < o.thb) { o.why = `ยอดในสลิป ฿${r.amount} ไม่ถึงราคา ฿${o.thb}`; o.st = 'review'; o.slip = r.transRef; gdirty(); return; }
-    if (!r.when || r.when < o.t - 10 * 60e3) { o.why = 'สลิปนี้โอนก่อนกดสั่งซื้อ ใช้ได้เฉพาะสลิปที่โอนหลังสั่งซื้อ'; gdirty(); return; }
+    if (!r.when || r.when < o.t - 10 * 60e3) { o.why = r.when ? 'สลิปนี้โอนก่อนกดสั่งซื้อ' : 'อ่านเวลาในสลิปไม่ได้'; o.st = 'review'; o.slip = r.transRef; o.paidAmt = r.amount; gdirty(); console.log('pay slip time', ref, r.when); return; }   // real money: an admin checks it (was a dead end for the player)
     o.slip = r.transRef; o.paidAmt = r.amount;
     if (r.recvOk !== true) { o.st = 'review'; o.why = r.recvOk === false ? 'ชื่อผู้รับเงินในสลิปไม่ตรงกับบัญชีของเกม' : 'รอแอดมินตรวจชื่อผู้รับในสลิป (ยังไม่ได้ตั้ง SLIP_RECEIVER)'; gdirty(); console.log('pay slip review', ref, o.why, JSON.stringify(r.raw?.data?.receiver || {}).slice(0, 300)); return; }
     payCredit(o, 'slip');
@@ -7592,9 +7598,44 @@ process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
 process.on('uncaughtException', e => console.error('[uncaught]', e?.stack || e));
 process.on('unhandledRejection', e => console.error('[unhandled promise]', e?.stack || e));
 
+// ------------------------------------------------------------------ 🗄️ daily backup (7 days kept) + restoring one player
+let bkDay = '', rsUndo = {};
+async function dailyBackup(boot) {
+  const d = dayKey(); if (bkDay === d) return;
+  if (!boot && new Date(now() + 7 * 3600e3).getUTCHours() < 4) return;   // the daily copy is taken after 04:00 Thai time (quiet), or on boot if today's is missing
+  try {
+    if (await store.hasBackup(d)) { bkDay = d; return; }
+    const rows = [...accounts.values()].map(recOf).concat([metaRec()]);
+    const size = await store.backup(d, rows); bkDay = d;
+    console.log(`[backup] ${d}: ${rows.length} records, ${(size / 1e6).toFixed(1)} MB`);
+  } catch (e) { console.error('backup failed:', e.message); }
+}
+async function adminBackupCmd(a, text) {   // admin chat: "/backup" lists the copies · "/restore <id> <YYYY-MM-DD>" puts one player back · "/restore <id> undo"
+  const [cmd, who, day] = text.trim().split(/\s+/);
+  if (cmd === '/backup') {
+    const L = await store.listBackups().catch(e => { toast(a, 'อ่านรายการสำรองไม่ได้: ' + e.message, '🗄️', false); return null; }); if (!L) return;
+    return sysMail(a, `🗄️ ข้อมูลสำรอง (เก็บ 7 วันล่าสุด)\n\n${L.length ? L.map(b => `• ${b.day}${b.n ? ` · ${b.n} บัญชี` : ''} · ${b.mb} MB`).join('\n') : 'ยังไม่มี'}\n\nกู้ผู้เล่นคนเดียว: พิมพ์ในแชท /restore <ไอดี> <วันที่>\nเช่น /restore somchai ${L[0]?.day || dayKey()}\nย้อนการกู้: /restore <ไอดี> undo`) || toast(a, 'ส่งรายการสำรองไปที่จดหมายแล้ว ✉️', '🗄️');
+  }
+  const l = String(who || '').toLowerCase(); if (!l) return toast(a, 'ใช้: /restore <ไอดี> <YYYY-MM-DD> หรือ /restore <ไอดี> undo', '🗄️', false);
+  let r;
+  if (day === 'undo') { r = rsUndo[l]?.rec; if (!r) return toast(a, 'ไม่มีการกู้ของไอดีนี้ให้ย้อน', '🗄️', false); }
+  else { const rows = await store.readBackup(day).catch(() => null); if (!rows) return toast(a, `ไม่มีข้อมูลสำรองวันที่ ${day} (พิมพ์ /backup ดูรายการ)`, '🗄️', false);
+    r = rows.find(x => x && String(x.login || '').toLowerCase() === l); if (!r) return toast(a, `ไม่พบไอดี ${l} ในสำรองวันที่ ${day}`, '🗄️', false); }
+  const x = accounts.get(l);
+  if (x?.ws) { send(x, { t: 'kicked', msg: 'แอดมินกำลังกู้ข้อมูลตัวละครให้ เข้าเกมใหม่ได้เลย' }); try { x.ws.close(); } catch { } detach(x); }
+  if (x && day !== 'undo') { rsUndo[l] = { t: now(), rec: JSON.parse(JSON.stringify(recOf(x))) }; gdirty(); }
+  const h = hydrate(JSON.parse(JSON.stringify(r)));
+  if (x) { for (const k of SAVE_KEYS) x[k] = h[k]; x.sd = true; } else { accounts.set(l, h); h.sd = true; }   // same object: houses, phone book, gangs keep pointing at it
+  if (day === 'undo') delete rsUndo[l];
+  dirty = true; await save(true);
+  console.log(`[restore] ${a.login} restored ${l} from ${day}`);
+  return toast(a, `กู้ ${l} ${day === 'undo' ? 'กลับเป็นก่อนกู้' : 'จากสำรองวันที่ ' + day} แล้ว · เงิน ${money((x || h).money)}${day === 'undo' ? '' : ` · ย้อนได้ด้วย /restore ${l} undo`}`, '🗄️');
+}
+
 async function main() {
   await store.init();
   await load();
+  setTimeout(() => dailyBackup(true), 30e3); setInterval(() => dailyBackup(false), 15 * 60e3).unref?.();   // 🗄️
   for (let i = Math.min(botCap, rint(3, 6)); i > 0; i--) botJoin(true);   // only as many as are still left
   try { const h = require('perf_hooks').monitorEventLoopDelay({ resolution: 20 }); h.enable();
     setInterval(() => { const p = h.percentile(99) / 1e6, mx = h.max / 1e6; if (mx > 250) console.warn(`event loop stall: p99 ${p.toFixed(0)}ms max ${mx.toFixed(0)}ms · online ${online.size}`); h.reset(); }, 60e3).unref?.(); } catch { }
