@@ -82,13 +82,11 @@ const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% ·
 const jobPay = a => 1 + 0.06 * (lvl(a) - 1);            // every level pays 6% more
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
-// 🤬 rude words in anything one player shows another (chat, mail, calls, trade chat) become ***
-const BADW = /ควย|เหี้ย(?!ม)|สัส|เย็ด|(?<!เ)หี(?![บ่้๊๋])|แตด|ระยำ|จัญไร|ตอแหล|อีดอก|ส้นตีน|ชาติหมา|(ไอ้|อี)สัตว์|f+u+c+k+|f[*.]ck|sh[i1]t|b[i1]tch|cunt|asshole|motherf\w*/gi;
-const clean = (s, n) => cleanText(s, n).replace(BADW, w => '*'.repeat([...w].length));
-// 🔇 o blocked a: o no longer hears a or gets a's mail, calls, requests, and a cannot rob or hit o (admins are never blocked)
-const blocks = (o, a) => !!o?.blk?.length && !isAdmin(a) && o.blk.some(x => x.l === String(a.login).toLowerCase());
+const SF = require('./safety');   // 🛡️ rude-word mask, block list, reports (rules + tests live there)
+const clean = (s, n) => SF.mask(cleanText(s, n));
+const blocks = (o, a) => SF.blocks(o, a, isAdmin);   // o blocked a
 const recentChat = new Map();   // login -> the last few things they said (raw), attached to reports as evidence
-const muted = a => a.muteTo > now() ? toast(a, `🔇 แชทและจดหมายของคุณถูกปิดชั่วคราว (โดนผู้เล่นหลายคนรายงาน) อีก ${Math.ceil((a.muteTo - now()) / 60000)} นาที`, '🔇', false) || true : false;
+const muted = a => SF.muteLeft(a, now()) ? toast(a, `🔇 แชทและจดหมายของคุณถูกปิดชั่วคราว (โดนผู้เล่นหลายคนรายงาน) อีก ${SF.muteLeft(a, now())} นาที`, '🔇', false) || true : false;
 const hourNow = () => D.hourAt(now());
 const hhmm = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
 const areaId = a => D.areaAt(a.x, a.y)?.id;
@@ -823,17 +821,20 @@ function onlineStats() {
 // a.lastDid = the last thing someone did, so the stats can show what quitters were doing just before they stopped coming.
 let useLog = {};   // dayNum -> { key: [uses, [logins]] }
 const USE_SKIP = new Set(['act', 'p', 'ping', 'look', 'info', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
+const stKey = st => { if (st.type === 'exit') return null; const sl = String(st.label || st.type).replace(/\s*#?\d+$/, ''); return st.type === 'door' ? '🚪 เข้า' + sl : `${st.icon || '📍'} ${sl}`; };
 function useMark(a, m) {
   if (!a.login || isAdmin(a) || typeof m.t !== 'string') return;
-  const st = (m.t === 'act' || m.t === 'enter') && ST[m.st], sl = st && `${st.icon || '📍'} ${String(st.label || st.type).replace(/\s*#?\d+$/, '')}`;
-  const k = st ? (st.type === 'door' ? '🚪 เข้า' + sl.replace(/^\S+ /, '') : st.type === 'exit' ? null : sl) : m.t === 'act' || USE_SKIP.has(m.t) ? null : m.t.slice(0, 20); if (!k) return;
+  const st = (m.t === 'act' || m.t === 'enter') && ST[m.st];
+  const k = st ? stKey(st) : m.t === 'act' || USE_SKIP.has(m.t) ? null : m.t.slice(0, 20); if (!k) return;
   const d = dayNum(), L = useLog[d] || (useLog[d] = {}), e = L[k] || (L[k] = [0, []]), l = lk(a);
   if (!L.__t) { L.__t = 1; for (const x of Object.keys(useLog)) if (+x < d - 13) delete useLog[x]; }   // a new day: drop the oldest
   e[0]++; if (!e[1].includes(l)) e[1].push(l);
   if (a.lastDid !== k) { a.lastDid = k; a.sd = true; }
 }
-const USE_NAME = (() => { const n = { chat: '💬 แชท', mail: '✉️ จดหมาย', trade_offer: '🤝 แลกของ', req: '🙋 ขอ/ชวนผู้เล่น', ride: '🛵 ขี่รถ', gang: '🏴 แก๊ง', folks: '🏘️ ชาวเมือง', folktalk: '🏘️ คุยชาวเมือง', folkdo: '🏘️ ทำกิจกรรมชาวเมือง', folkgift: '🎁 ให้ของชาวเมือง', folklove: '💘 จีบชาวเมือง', pay: '💎 เติมเงิน', mission: '📜 ภารกิจ', story: '📖 เนื้อเรื่อง', mayor: '🏛️ นายกเมือง', lotto: '🎟️ หวย', idea: '📘 โพสต์ไลฟ์บุ๊ก', hplace: '🛋️ จัดบ้าน', decor: '🛋️ แต่งบ้าน', yfarm: '🌱 สวนหลังบ้าน', minigame: '🎮 มินิเกม', fair: '🎡 งานวัด', pet: '🐶 สัตว์เลี้ยง', order: '🍱 สั่งอาหาร', taxi: '🚕 เรียกแท็กซี่', call: '📞 โทร', crime: '😈 ล้วง/ทำร้าย', auc: '🔨 ประมูล', donate: '🙏 บริจาค', block: '🔇 บล็อก', report: '🚩 รายงาน', homevisit: '🏡 ไปบ้านเพื่อน', coop: '🤝 เควสต์ร่วม', rb: '🏍️ แข่งรถ', quizans: '❓ ตอบควิซ', resign: '👋 ลาออก', ms: '🎬 ฉากเรื่องราว' };
-  return k => n[k] || k; })();
+const USE_N = { chat: '💬 แชท', mail: '✉️ จดหมาย', trade_offer: '🤝 แลกของ', req: '🙋 ขอ/ชวนผู้เล่น', ride: '🛵 ขี่รถ', gang: '🏴 แก๊ง', folks: '🏘️ ชาวเมือง', folktalk: '🏘️ คุยชาวเมือง', folkdo: '🏘️ ทำกิจกรรมชาวเมือง', folkgift: '🎁 ให้ของชาวเมือง', folklove: '💘 จีบชาวเมือง', pay: '💎 เติมเงิน', mission: '📜 ภารกิจ', story: '📖 เนื้อเรื่อง', mayor: '🏛️ นายกเมือง', lotto: '🎟️ หวย', idea: '📘 โพสต์ไลฟ์บุ๊ก', hplace: '🛋️ จัดบ้าน', decor: '🛋️ แต่งบ้าน', yfarm: '🌱 สวนหลังบ้าน', minigame: '🎮 มินิเกม', fair: '🎡 งานวัด', pet: '🐶 สัตว์เลี้ยง', order: '🍱 สั่งอาหาร', taxi: '🚕 เรียกแท็กซี่', call: '📞 โทร', crime: '😈 ล้วง/ทำร้าย', auc: '🔨 ประมูล', donate: '🙏 บริจาค', block: '🔇 บล็อก', report: '🚩 รายงาน', homevisit: '🏡 ไปบ้านเพื่อน', coop: '🤝 เควสต์ร่วม', rb: '🏍️ แข่งรถ', quizans: '❓ ตอบควิซ', resign: '👋 ลาออก', ms: '🎬 ฉากเรื่องราว' };
+const USE_NAME = k => USE_N[k] || k;
+// every system that could show up, so the ones nobody touched are listed too (houses' own doors are left out: too many)
+const USE_ALL = () => [...new Set([...Object.keys(USE_N), ...D.STATIONS.filter(x => x.house === undefined).map(stKey).filter(Boolean)])];
 function useStats(W) {
   const today = dayNum(), days = Object.keys(useLog).map(Number).filter(d => d >= today - 6), tot = {};
   for (const d of days) for (const [k, e] of Object.entries(useLog[d])) { if (k === '__t') continue; const t = tot[k] || (tot[k] = [0, new Set()]); t[0] += e[0]; for (const l of e[1]) t[1].add(l); }
@@ -842,7 +843,8 @@ function useStats(W) {
   const Q = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && !x.ws && (x.seen || []).some(d => d >= today - 29) && Math.max(...(x.seen || [0])) <= today - 3), last = {};
   for (const x of Q) { const k = USE_NAME(x.lastDid || '?'); last[k] = (last[k] || 0) + 1; }
   const bucket = (f, cuts) => cuts.map(([lo, hi, name]) => [name, Q.filter(x => { const v = f(x); return v >= lo && v <= hi; }).length]);
-  return { days: days.length, use: use.slice(0, 40), quitN: Q.length, quitLast: Object.entries(last).sort((x, y) => y[1] - x[1]).slice(0, 12),
+  const seenK = new Set(Object.keys(tot)), zero = USE_ALL().filter(k => !seenK.has(k)).map(USE_NAME).sort();
+  return { days: days.length, use: use.slice(0, 60), zero, quitN: Q.length, quitLast: Object.entries(last).sort((x, y) => y[1] - x[1]).slice(0, 12),
     quitDays: bucket(x => (x.seen || []).length || 1, [[1, 1, 'เล่นวันเดียว'], [2, 3, '2–3 วัน'], [4, 7, '4–7 วัน'], [8, 1e9, '8 วันขึ้นไป']]),
     quitMin: bucket(x => x.playMin || 0, [[0, 9, 'ไม่ถึง 10 นาที'], [10, 29, '10–29 นาที'], [30, 119, '30 นาที–2 ชม.'], [120, 599, '2–10 ชม.'], [600, 1e9, '10 ชม. ขึ้นไป']]),
     quitLv: bucket(x => lvl(x), [[1, 2, 'Lv.1–2'], [3, 5, 'Lv.3–5'], [6, 10, 'Lv.6–10'], [11, 1e9, 'Lv.11+']]) };
@@ -6837,11 +6839,8 @@ function blockOp(a, m) {
   if (m.op === 'off') { const x = a.blk[+m.i]; if (!x) return; a.blk.splice(+m.i, 1); markMe(a); return toast(a, `เลิกบล็อก ${accounts.get(x.l)?.name || x.n} แล้ว`, '🔓'); }
   const o = playerById(+m.id); if (!o || o === a) return;
   if (isAdmin(o)) return toast(a, 'บล็อกแอดมินไม่ได้ ถ้ามีปัญหากด 🚩 รายงาน', '🚫', false);
-  const i = a.blk.findIndex(x => x.l === lk(o));
-  if (i >= 0) { a.blk.splice(i, 1); toast(a, `เลิกบล็อก ${o.name} แล้ว`, '🔓'); }
+  if (!SF.toggleBlock(a, o)) toast(a, `เลิกบล็อก ${o.name} แล้ว`, '🔓');
   else {
-    if (a.blk.length >= 100) a.blk.shift();
-    a.blk.push({ l: lk(o), n: o.name });
     if (a.trade && (a.trade.a === o || a.trade.b === o)) tradeClose(a.trade, 'ยกเลิกการแลกเปลี่ยน');
     toast(a, `🔇 บล็อก ${o.name} แล้ว · ไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้ (เลิกบล็อกได้ที่ ⚙️ ตั้งค่า)`, '🔇');
   }
@@ -6850,18 +6849,16 @@ function blockOp(a, m) {
 function reportPlayer(a, m) {
   const o = playerById(+m.id); if (!o || o === a) return;
   const why = cleanText(m.why, 200); if (why.length < 2) return toast(a, 'บอกเหตุผลสั้นๆ ด้วยนะ', '🚩', false);
-  o.reps = (o.reps || []).filter(r => now() - r.t < 3600e3);
-  if (o.reps.some(r => r.l === lk(a))) return toast(a, `รายงาน ${o.name} ไปแล้ว แอดมินจะตรวจสอบให้`, '🚩', false);
+  if (o.reps?.some(r => r.l === lk(a) && now() - r.t < 3600e3)) return toast(a, `รายงาน ${o.name} ไปแล้ว แอดมินจะตรวจสอบให้`, '🚩', false);
   if (!cd(a, 'report', 30000)) return;
-  o.reps.push({ l: lk(a), t: now() });
+  const R = SF.report(o, a, now(), isAdmin(o));
   const said = (recentChat.get(lk(o)) || []).map(c => `"${c}"`).join(' · ') || '-', area = D.areaAt(o.x, o.y);
   bugs.push({ t: now(), by: a.name, login: a.login, rep: o.login, text: `🚩 รายงานผู้เล่น ${o.name} (ไอดี ${o.login}) · เหตุผล: ${why} · แชทล่าสุดของเขา: ${said}`, where: `${area?.name || area?.label || '?'} (${o.x.toFixed(1)}, ${o.y.toFixed(1)})`, build: BUILD });
   if (bugs.length > 300) bugs = bugs.slice(-300);
   bugsDirty = true; dirty = true; markMe(o);
   console.log(`[report] ${a.name} -> ${o.name}: ${why}`);
   for (const x of online.values()) if (isAdmin(x) && x !== a) toast(x, `🚩 ${a.name} รายงาน ${o.name}: ${why}`, '🚩');
-  if (o.reps.length >= 3 && !(o.muteTo > now()) && !isAdmin(o)) {   // 3 different people within an hour: chat and mail off for 30 minutes, no admin needed
-    o.muteTo = now() + 30 * 60e3;
+  if (R.muted) {   // 3 different people within an hour: chat and mail off for 30 minutes, no admin needed
     toast(o, '🔇 มีผู้เล่นหลายคนรายงานคุณ แชทและจดหมายถูกปิด 30 นาที', '🔇', false);
   }
   toast(a, `ส่งรายงาน ${o.name} ให้แอดมินแล้ว ขอบคุณที่ช่วยดูแลเมือง · ไม่อยากเจอเขาอีกกด 🔇 บล็อก`, '🚩');

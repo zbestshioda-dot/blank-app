@@ -5975,10 +5975,13 @@ function aStatsHtml() {
 function asUse(U, wN) {
   if (!U) return '';
   const bar = (label, n, of, col, extra = '') => { const p = of ? Math.round(n / of * 100) : 0; return `<div class="asBar"><span>${esc(label)}</span><i><u style="width:${Math.min(100, p)}%;background:${col}"></u></i><b>${n}${extra}</b></div>`; };
-  const use = U.use.length ? U.use.map(([n, u, c]) => bar(n, u, wN || U.use[0][1], '#8fb3ff', ` คน · ${c.toLocaleString()} ครั้ง`)).join('') : '<div class="sub">เริ่มเก็บตั้งแต่อัปเดตนี้ รอข้อมูลสักวัน</div>';
+  const low = u => wN >= 20 && u / wN < .05;   // used by under 5% of this week's players: a candidate to hide or merge
+  const use = U.use.length ? U.use.map(([n, u, c]) => bar((low(u) ? '🔻 ' : '') + n, u, wN || U.use[0][1], low(u) ? '#f2a35c' : '#8fb3ff', ` คน · ${c.toLocaleString()} ครั้ง`)).join('') : '<div class="sub">เริ่มเก็บตั้งแต่อัปเดตนี้ รอข้อมูลสักวัน</div>';
   const q = rows => rows.map(([n, v]) => bar(n, v, U.quitN, '#f27b6b', U.quitN ? ` · ${Math.round(v / U.quitN * 100)}%` : '')).join('');
   return `<div class="secT">🧭 ระบบไหนมีคนใช้จริง (${U.days || 0} วันล่าสุด)</div><div class="sub">นับจากการกดใช้จริง · ตัวเลขแรก = จำนวนคน (เทียบกับคนที่เข้าเล่นใน 7 วัน) · ครั้ง = กดทั้งหมด</div>
     <details class="sub" open><summary>ดู ${U.use.length} อันดับ</summary>${use}</details>
+    <div class="sub">🔻 = ใช้ไม่ถึง 5% ของคนที่เข้าเล่นสัปดาห์นี้ (ควรซ่อนหรือรวมกับอย่างอื่น) · ต้องมีคนเล่นอย่างน้อย 20 คนถึงจะตัดสิน</div>
+    ${U.days >= 7 && U.zero?.length ? `<details class="sub"><summary>💤 ไม่มีใครใช้เลย 7 วัน: ${U.zero.length} อย่าง</summary>${U.zero.map(esc).join(' · ')}</details>` : U.zero ? `<div class="sub">💤 รายการ "ไม่มีใครใช้เลย" จะขึ้นเมื่อเก็บข้อมูลครบ 7 วัน (ตอนนี้ ${U.days || 0} วัน)</div>` : ''}
     <div class="secT">🚪 คนที่เลิกเล่น (หายไป 3 วันขึ้นไป ใน 30 วัน): ${U.quitN} คน</div>
     ${U.quitN ? `<div class="sub">ทำอะไรเป็นอย่างสุดท้ายก่อนหาย (เริ่มเก็บตั้งแต่อัปเดตนี้ คนเก่าจะขึ้นเป็น ?)</div>${q(U.quitLast)}
     <div class="sub" style="margin-top:6px">เล่นไปกี่วันก่อนเลิก</div>${q(U.quitDays)}
@@ -7150,6 +7153,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29zero', d: '29 พ.ย.', items: ['📊 (แอดมิน) หน้าวัดผลบอกระบบที่ใช้น้อย 🔻 และระบบที่ไม่มีใครใช้เลย 💤 ไว้ตัดสินใจซ่อนหรือรวม'] },
   { v: '2026-11-29passlate', d: '29 พ.ย.', items: ['🎟️ ซื้อพาสเมืองช่วง 3 วันสุดท้ายของเดือน ได้พาสเดือนหน้าด้วยฟรี ไม่ต้องกลัวซื้อแล้วหมดเร็ว'] },
   { v: '2026-11-29paysafe', d: '29 พ.ย.', items: ['💎 เติมเงิน: ถ้าระบบอ่านเวลาในสลิปไม่ได้ หรือสลิปโอนก่อนกดสั่ง จะส่งให้แอดมินตรวจแทนการปฏิเสธ จ่ายแล้วต้องได้ของ', '🗄️ เซฟสำรองข้อมูลผู้เล่นทุกวัน เก็บย้อนหลัง 7 วัน'] },
   { v: '2026-11-29sleigh', d: '29 พ.ย.', items: ['🛷 รถเลื่อนซานต้ากับเรนเดียร์ย้ายไปอยู่ทางเดินริมถนนข้างลานกลางเมือง (แทนกระถางดอกไม้) ไม่โดนตึกบังแล้ว'] },

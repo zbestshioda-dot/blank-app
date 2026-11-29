@@ -9,6 +9,14 @@
 - Character sprites: the game loads `public/assets/pchar/<sheet>.webp` (one per outfit). After any change to `pchar.webp` (add_fashion.py, dye_masks.py, …) run `python3 tools/split_pchar.py` and bump `CH_V` in `public/game.js`.
 - Room interiors are laid out in slots in declaration order; buildings added later use `late` (1, 2, …) so existing rooms keep their place.
 
+## Code structure rules (user-set)
+- **Split `server/index.js` gradually.** Whenever a task changes a part of it, move that part into its own `server/<part>.js`
+  (rules as plain functions, pass in what they need) with `server/<part>.test.js`; index.js keeps only the glue (toasts, sends, saving).
+  One part per task, never a big rewrite. Done so far: `safety.js` (word filter, block, report).
+- Tests: `npm test` runs every `server/*.test.js` + `tools/*.test.js` (`server/pay.test.js` boots the real server against a fake Slip2Go, ~1.5 min).
+  Run it before pushing anything that touches money, saves or a moved part.
+- **Hide / merge systems only from numbers**, never by guess: God mode → 📊 วัดผล → 🧭 (🔻 = under 5% of the week's players, 💤 = nobody in 7 days).
+
 ## How to work with this user (save tokens, keep quality)
 - Reply in short, plain Thai: the answer first, then at most 3–5 bullets. No jargon; if a command is needed, give it in one block with one line saying what it does.
 - Don't ask before small, obvious fixes: just do them, test, commit, push, then report in a few lines.

@@ -4,7 +4,8 @@
   "description": "เมืองชีวิตนี้เลือกได้ — เกมใช้ชีวิตเลือกอาชีพ มัลติเพลเยอร์เรียลไทม์บนเบราว์เซอร์",
   "main": "server/index.js",
   "scripts": {
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "test": "for f in server/*.test.js tools/*.test.js; do echo \"== $f\"; node \"$f\" || exit 1; done"
   },
   "engines": {
     "node": ">=18"

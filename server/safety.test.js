@@ -1,0 +1,45 @@
+'use strict';
+// node server/safety.test.js — rude-word mask, block list, reports + auto-mute (no server needed)
+const assert = require('node:assert/strict');
+const S = require('./safety');
+const T = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { console.log('FAIL', name, '\n', e.message); process.exitCode = 1; } };
+const P = login => ({ login, name: login.toUpperCase() });
+
+T('mask: rude words become stars, same length', () => {
+  assert.equal(S.mask('ไอ้ควย สวัสดี'), 'ไอ้*** สวัสดี');
+  assert.equal(S.mask('ไอ้เหี้ย'), 'ไอ้*****');
+  assert.equal(S.mask('fuck you'), '**** you');
+  assert.equal(S.mask('FUCKKK'), '******');
+  assert.equal(S.mask('อีหี'), 'อี**');
+});
+T('mask: ordinary words that contain them stay', () => {
+  for (const w of ['หีบสมบัติ', 'เหี้ยมโหด', 'ขายควาย', 'ร้านสัตว์เลี้ยง', 'ใบไม้เหี่ยว', 'ผู้หญิง', 'shiitake']) assert.equal(S.mask(w), w, w);
+});
+T('block: toggles on and off, by login (a rename does not escape it)', () => {
+  const a = P('a'), o = P('Bob');
+  assert.equal(S.toggleBlock(a, o), true); assert.equal(S.blocks(a, o), true);
+  o.name = 'NEWNAME'; assert.equal(S.blocks(a, o), true);
+  assert.equal(S.toggleBlock(a, o), false); assert.equal(S.blocks(a, o), false);
+});
+T('block: admins are never blocked; the list keeps the newest 100', () => {
+  const a = P('a'), adm = P('adm'); S.toggleBlock(a, adm);
+  assert.equal(S.blocks(a, adm, x => x.login === 'adm'), false);
+  for (let i = 0; i < 120; i++) S.toggleBlock(a, P('p' + i));
+  assert.equal(a.blk.length, S.BLOCK_MAX); assert.equal(a.blk[a.blk.length - 1].l, 'p119');
+});
+T('report: one per reporter per hour; 3 different reporters = muted 30 min', () => {
+  const o = P('troll'), t = 1e12;
+  assert.deepEqual(S.report(o, P('r1'), t), { ok: true, muted: false });
+  assert.deepEqual(S.report(o, P('r1'), t + 1000), { ok: false, dup: true });
+  assert.equal(S.report(o, P('r2'), t + 2000).muted, false);
+  assert.equal(S.report(o, P('r3'), t + 3000).muted, true);
+  assert.equal(S.muteLeft(o, t + 3000), 30);
+  assert.equal(S.muteLeft(o, t + 3000 + S.MUTE_MS), 0);
+});
+T('report: old reports (over an hour) do not count; admins are never muted', () => {
+  const o = P('x'), t = 1e12;
+  S.report(o, P('r1'), t); S.report(o, P('r2'), t);
+  assert.equal(S.report(o, P('r3'), t + 3600e3 + 1).muted, false);
+  const adm = P('adm'); S.report(adm, P('r1'), t, true); S.report(adm, P('r2'), t, true);
+  assert.equal(S.report(adm, P('r3'), t, true).muted, false);
+});
