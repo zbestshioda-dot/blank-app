@@ -122,9 +122,12 @@ window.FX = (() => {
     zing() { noise(0.35, { freq: 4200, q: 6, vol: 0.06, sweep: 2200 }); tone(1300, 0.3, { type: 'sawtooth', vol: 0.02, slide: 700 }); },
     snap() { noise(0.06, { filter: 'highpass', freq: 3000, vol: 0.3 }); tone(900, 0.12, { type: 'square', vol: 0.06, slide: 120, at: 0.02 }); },
     landfish() { noise(0.5, { filter: 'lowpass', freq: 2600, sweep: 300, vol: 0.28 }); [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, 0.22, { type: 'triangle', vol: 0.12, at: 0.18 + i * 0.07 })); },
+    open() { if (busy()) return; ranat(T(9), 0, .3); noise(0.08, { freq: 1600, sweep: 3200, q: 0.8, vol: 0.05 }); },   // menu opens: soft wooden tap + paper swish
+    close() { if (busy()) return; ranat(T(5), 0, .22); noise(0.07, { freq: 2600, sweep: 1200, q: 0.8, vol: 0.04 }); },
     whoosh() { noise(0.25, { freq: 400, sweep: 2500, q: 0.7, vol: 0.12 }); },
   };
-  function play(name, arg) { if (!st.sfx) return; ensure(); try { SFX[name] && SFX[name](arg); } catch { } }
+  let lastT = -1, prevT = -1; const busy = () => ac && ac.currentTime - prevT < 0.12;   // menu sounds stay quiet when a button sound just played
+  function play(name, arg) { if (!st.sfx) return; ensure(); prevT = lastT; lastT = ac ? ac.currentTime : -1; try { SFX[name] && SFX[name](arg); } catch { } }
 
   // ------------------------------------------------------------------ background music
   // gentle generative tune: a 4-chord pad loop with random pentatonic plucks

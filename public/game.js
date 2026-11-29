@@ -4759,10 +4759,11 @@ function openPanel(p) {
   if (p.kind === 'chat') p.sig = 'x';
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
+  if (!panel) FX.play('open');
   panel = p; panelSig = ''; panelOpenT = performance.now(); $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && (p.gtab || 'items') === 'items'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
-function closePanel() { panel = null; $('#panel').classList.add('hidden'); }
+function closePanel() { if (panel) FX.play('close'); panel = null; $('#panel').classList.add('hidden'); }
 // phones: when the keyboard closes the browser can leave the whole page pushed up; put it back
 addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) { if (scrollY || document.documentElement.scrollTop) scrollTo(0, 0); } }, 80));
 // a finger on the panel (tap or scroll): hold redraws until it lifts, so taps are not lost and lists do not jump back
@@ -7250,6 +7251,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30sfx1', d: '30 พ.ย.', items: ['🔊 เปิด/ปิดเมนูมีเสียงระนาดเบาๆ แล้ว'] },
   { v: '2026-11-30ui2', d: '30 พ.ย.', items: ['💎 เติมเงินได้ที่ปุ่ม + ข้างเพชร · 🎟️ พาสเมืองย้ายไปอยู่ในปุ่ม 🎉 กิจกรรม'] },
   { v: '2026-11-30ui1', d: '30 พ.ย.', items: ['📱 หน้าจอมือถือโล่งขึ้น: ปุ่มเรียงใต้แผนที่ กิจกรรมรวมในปุ่ม 🎉 เควสต์เป็นปุ่มเล็ก 📜 ปุ่มขี่รถอยู่ใน ⋯ เพิ่มเติม', '🎒 กระเป๋ากับ ✏️ หน้าแก้ไขโชว์ใช้ง่ายขึ้น: แตะเลือกได้เลย แบ่งแท็บชัดเจน', '📲 มือถือในเกมมีช่องค้นหาแอป นาฬิกาเล็กลง เห็นแอปมากขึ้น'] },
   { v: '2026-11-30name1', d: '30 พ.ย.', items: ['🏙️ เมืองของเรามีชื่อเป็นทางการแล้ว: Lifetown ชีวิตนี้เลือกได้ (คาสิโน วัด แท็กซี่ หนังสือพิมพ์ ใช้ชื่อใหม่หมด)'] },
