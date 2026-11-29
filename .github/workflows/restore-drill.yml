@@ -1,0 +1,33 @@
+# 🧯 Restore drill: takes the newest "Backup players" copy, decrypts it and checks it is a whole town.
+# Read only: the live game is never touched. The repo is public, so the log shows only counts, never player details.
+name: Restore drill
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 20 * * 0'   # every Monday 03:43 Bangkok, half an hour after that night's backup
+permissions:
+  actions: read
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download the newest backup
+        run: |
+          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow backup.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          [ -n "$id" ] || { echo "::error::no successful backup run"; exit 1; }
+          gh run download "$id" -R "$GITHUB_REPOSITORY" -D bk
+          echo "backup run $id: $(gh run view "$id" -R "$GITHUB_REPOSITORY" --json createdAt -q .createdAt)"
+      - name: Decrypt and check
+        run: |
+          f=$(find bk -name 'players.json.gz.enc' | head -1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:FLY_API_TOKEN -in "$f" | gunzip > players.json
+          jq -e 'type == "array"' players.json > /dev/null
+          n=$(jq '[.[] | select(.name)] | length' players.json)
+          meta=$(jq '[.[] | select(.login == "__meta")] | length' players.json)
+          money=$(jq '[.[] | select(.name) | (.money // 0) + (.bank // 0)] | add | floor' players.json)
+          echo "players: $n · town record: $meta · money in town: $money · size: $(du -h players.json | cut -f1)"
+          [ "$n" -gt 100 ] && [ "$meta" = "1" ] || { echo "::error::backup is not a whole town"; exit 1; }
+          echo "✅ the backup opens and holds the whole town"
