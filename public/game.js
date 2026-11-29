@@ -9158,7 +9158,7 @@ function renderPanel(p) {
         const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length, [ic, ...nm] = l.split(' ');
           return B(`<span>${ic}</span><small>${nm.join(' ')}</small>${n ? `<i>${n}</i>` : ''}`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
         const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot${it.rar ? ' r' + it.rar : ''}${id === sel ? ' on' : ''}`); }).join('')
-          + '<span class="bslot empty"></span>'.repeat(Math.max(0, 20 - list.length) || (5 - list.length % 5) % 5);
+          + '<span class="bslot empty"></span>'.repeat((5 - list.length % 5) % 5);
         const CATNM = { use: 'กิน/ใช้ได้', fish: 'ปลา', crop: 'ผลผลิต', goods: 'ของทั่วไป' };
         let det = '<div class="sub">เลือกของในช่องเพื่อดูรายละเอียด</div>';
         if (sel) { const it = G.items[sel], q = me.inv[sel];
@@ -9166,7 +9166,7 @@ function renderPanel(p) {
           det = `<div class="bdHead">${itemIco(sel, 84, 64)}<div><b>${esc(it.name)}</b>${rarTag(sel)}<small>${CATNM[catOf(sel)]} · มี ${q.toLocaleString()} ชิ้น</small></div></div>
             <div class="bdRows"><span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}</div>
             ${it.desc ? `<div class="sub">${esc(it.desc)}</div>` : ''}${it.egg ? '<div class="sub">ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)</div>' : ''}
-            <div class="bdAct">${act}${B(STARS.has(sel) ? '⭐ เลิกติดดาว' : '☆ ติดดาว (ขึ้นก่อนเสมอ)', { fn: 'star', item: sel })}${B('📍 ไปขายที่ตลาด', { fn: 'guide', key: 'market' })}</div>`; }
+            <div class="bdAct">${act}${B(STARS.has(sel) ? '⭐ เลิกติดดาว' : '☆ ติดดาว', { fn: 'star', item: sel })}${B('📍 ไปขายที่ตลาด', { fn: 'guide', key: 'market' })}</div>`; }
         const sorts = [['cat', 'หมวด'], ['value', 'มูลค่า'], ['qty', 'จำนวน'], ['name', 'ชื่อ']].map(([k, l]) => B(l, { fn: 'qtab', set: { gsort: k } }, sort === k ? 'primary' : '')).join('');
         const fu = (me.furniture || []).filter(k => k !== 'sbed' && G.shop.furniture[fbase(k)] && !G.shop.furniture[fbase(k)].field), fg = fu.filter(k => G.shop.furniture[fbase(k)].cat === 'garden').length;
         // home storage sits at the bottom of the category column, like a category of its own
@@ -9452,16 +9452,16 @@ function renderPanel(p) {
       const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, g: me.gender, lk: me.look || {} };
       const myAch = G.ach.filter(a => !a.nt && (me.ach || []).includes(a.id)).sort((x, y) => (y.r || 1) - (x.r || 1));
       if (p.showEd) {
-        const pick = (on, inner, m) => `<div class="look ${on ? 'on' : ''}">${inner}${B(on ? 'โชว์อยู่ ✓' : 'โชว์', { t: 'show', ...m }, on ? 'primary' : 'good', on)}</div>`;
-        const ofs = ['', ...(me.outfits || [])].map(id => pick(sh.of === id, `<canvas data-of="${id}" width="72" height="96"></canvas><small>${id ? esc(ofName(G.outfitDefs[id]) || id) : 'ชุดปกติ'}</small>`, { of: id })).join('');
-        const pets = ['', ...(me.pets || []).filter(id => G.pets[id])].map(id => pick(sh.pet === id, id ? `<canvas data-pet="${id}" width="72" height="72"></canvas><small>${G.pets[id].icon} ${esc(me.pnames?.[id] || G.pets[id].name)}</small>` : '<div class="shNone">🚫</div><small>ไม่โชว์</small>', { pet: id })).join('');
-        const cars = ['', ...(me.vehicles || []).filter(k => G.shop.vehicles[k])].map(k => pick(sh.car === k, k ? `<canvas class="vfit" data-spr="w_${k}_s" width="110" height="64"></canvas><small>${G.shop.vehicles[k].icon} ${esc(G.shop.vehicles[k].name)}</small>` : '<div class="shNone">🚫</div><small>ไม่โชว์</small>', { car: k })).join('');
+        // tabs (one category at a time), small tiles you tap directly, the preview stays on top while you pick
+        const tab = p.shTab || 'of', tile = (on, inner, m) => `<div class="shTile ${on ? 'on' : ''}" data-m='${JSON.stringify({ t: 'show', ...m })}'>${inner}</div>`;
+        const none = '<div class="shNone">🚫</div><small>ไม่โชว์</small>';
+        const grid = tab === 'of' ? ['', ...(me.outfits || [])].map(id => tile(sh.of === id, `<canvas data-of="${id}" width="72" height="96"></canvas><small>${id ? esc(ofName(G.outfitDefs[id]) || id) : 'ชุดปกติ'}</small>`, { of: id }))
+          : tab === 'pet' ? ['', ...(me.pets || []).filter(id => G.pets[id])].map(id => tile(sh.pet === id, id ? `<canvas data-pet="${id}" width="72" height="72"></canvas><small>${esc(me.pnames?.[id] || G.pets[id].name)}</small>` : none, { pet: id }))
+          : tab === 'car' ? ['', ...(me.vehicles || []).filter(k => G.shop.vehicles[k])].map(k => tile(sh.car === k, k ? `<canvas class="vfit" data-spr="w_${k}_s" width="110" height="64"></canvas><small>${esc(G.shop.vehicles[k].name)}</small>` : none, { car: k })) : null;
         const achs = myAch.map(a => { const on = sh.ach.includes(a.id); return `<div class="item ${on ? 'done' : ''}"><div class="em">🏅</div><div class="nm">${titleHtml(a.title, a.r || 1)}</div>${B(on ? 'โชว์อยู่ ✓' : 'โชว์', { fn: 'showAch', id: a.id }, on ? 'primary' : 'good')}</div>`; }).join('');
-        return `<h2>${B('‹ กลับ', { fn: 'showEd' })} ✏️ แก้ไขหน้าโชว์</h2>${showCv(shCv)}
-          <div class="secT">👕 ชุด</div><div class="looks">${ofs}</div>
-          <div class="secT">🐾 สัตว์เลี้ยง</div><div class="looks">${pets}</div>
-          <div class="secT">🚗 รถ</div><div class="looks">${cars}</div>
-          <div class="secT">🏅 ความสำเร็จที่โชว์ (${sh.ach.length}/3)</div><div class="list">${achs || '<div class="sub">ยังไม่มีความสำเร็จ</div>'}</div>${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'showEd' })}`;
+        const tabs = [['of', '👕 ชุด'], ['pet', '🐾 สัตว์'], ['car', '🚗 รถ'], ['ach', `🏅 ความสำเร็จ ${sh.ach.length}/3`]].map(([k, l]) => B(l, { fn: 'mtab', set: { shTab: k } }, tab === k ? 'primary' : '')).join('');
+        return `<h2>${B('‹ กลับ', { fn: 'showEd' })} ✏️ แก้ไขหน้าโชว์</h2><div class="shTop">${showCv(shCv, 240, 120)}<div class="tabs shTabs">${tabs}</div></div>
+          ${grid ? `<div class="sub">แตะเพื่อเลือก · อันที่มีกรอบทองคืออันที่โชว์อยู่</div><div class="shGrid">${grid.join('')}</div>` : `<div class="list">${achs || '<div class="sub">ยังไม่มีความสำเร็จ</div>'}</div>`}`;
       }
       const top3 = (sh.ach.length ? sh.ach.map(id => myAch.find(a => a.id === id)).filter(Boolean) : myAch).slice(0, 3);
       return `<h2>🪪 ข้อมูลผู้เล่น</h2>
