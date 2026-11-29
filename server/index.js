@@ -728,20 +728,22 @@ function santaGift(a) {
   sysMail(a, `🎄 ถึง ${a.name} ชาวเมืองที่รัก\n\nขอบคุณจากใจที่เลือกมาใช้ชีวิตอยู่ในเมืองเล็กๆ แห่งนี้ ทุกก้าวที่คุณเดิน ทุกงานที่คุณทำ ทุกคำทักทายที่คุณมอบให้เพื่อนบ้าน คือสิ่งที่ทำให้เมืองนี้มีชีวิต\n\nปีนี้เมืองของเราเติบโตขึ้นได้ก็เพราะมีคุณอยู่ด้วย เราจึงขอมอบ ชุดซานต้า ชุดพิเศษที่มีเฉพาะชาวเมืองรุ่นแรกเท่านั้น เป็นของขวัญแทนคำขอบคุณ\n\nขอให้ปีใหม่นี้ของคุณเต็มไปด้วยรอยยิ้ม ความสุข และเรื่องดีๆ ทั้งในเมืองนี้และในชีวิตจริง แล้วมาสร้างความทรงจำด้วยกันต่อนะ ❤️\n\nสวัสดีปีใหม่ 2570 🎁\nด้วยรัก จากทีมงานเมืองชีวิตนี้เลือกได้`, { outfit: 'santa' });
 }
 // a mystery egg: hatches into a pet you do not have yet (rarer ones less often)
-function hatchEgg(a) {
-  if (!(a.inv.petegg > 0)) return;
-  addItem(a, 'petegg', -1);
-  return givePet(a);
+// tiers: 1 any normal pet · 2 rarity 3+ · 3 rarity 4+ · 4 the space pets; nothing left to hatch = diamonds back (more for the dearer eggs)
+const EGG_POOL = { 1: p => !p.gem && !p.adm, 2: p => !p.gem && !p.adm && p.rar >= 3, 3: p => !p.adm && p.rar >= 4, 4: p => p.space }, EGG_BACK = { 1: 30, 2: 60, 3: 80, 4: 150 };
+function hatchEgg(a, id = 'petegg') {
+  const tier = D.ITEMS[id]?.egg; if (!tier || !(a.inv[id] > 0)) return;
+  addItem(a, id, -1);
+  return givePet(a, EGG_POOL[tier], EGG_BACK[tier], tier);
 }
 // a random pet the player does not have yet (rarer ones less often): added, called out and celebrated; all owned = 💎30
-function givePet(a) {
-  const pool = Object.entries(D.PETS).filter(([k, p]) => !p.gem && !(a.pets || []).includes(k));   // 💎 aura pets are never in eggs
-  if (!pool.length) { a.gems = (a.gems || 0) + 30; markMe(a); toast(a, 'คุณมีสัตว์เลี้ยงครบทุกตัวแล้ว! ไข่กลายเป็น 💎30', '💎'); return null; }
+function givePet(a, ok = EGG_POOL[1], back = 30, egg = 1) {
+  const pool = Object.entries(D.PETS).filter(([k, p]) => ok(p) && !(a.pets || []).includes(k));   // 💎 aura pets and 👽 admin pets are never in normal eggs
+  if (!pool.length) { a.gems = (a.gems || 0) + back; markMe(a); toast(a, `คุณมีสัตว์เลี้ยงในไข่ใบนี้ครบแล้ว! ไข่กลายเป็น 💎${back}`, '💎'); return null; }
   const W = { 1: 50, 2: 25, 3: 12, 4: 5, 5: 1.5 }, tot = pool.reduce((t, [, p]) => t + (W[p.rar] || 1), 0);
   let r = Math.random() * tot, id = pool[0][0];
   for (const [k, p] of pool) { r -= W[p.rar] || 1; if (r <= 0) { id = k; break; } }
   const P = D.PETS[id]; a.pets = [...(a.pets || []), id]; a.pet = id; markMe(a); sendRoster(); joy(a, 8 + P.rar * 3);
-  send(a, { t: 'hatch', id, rar: P.rar });
+  send(a, { t: 'hatch', id, rar: P.rar, egg });
   if (P.rar >= 4) feed(`🥚 ${a.name} ฟักไข่ได้ ${P.icon}${P.name} สุดหายาก!`);
   toast(a, `🐣 ไข่ฟักแล้ว! ได้ ${P.icon}${P.name} มาเลี้ยง เดินตามคุณอยู่`, '🐣');
   return id;
@@ -2159,7 +2161,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['down1129', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['down1129', 'admEggs', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -4152,7 +4154,7 @@ function act(a, m) {
       return toast(a, `🙏 ปล่อย ${it.icon}${it.name} คืนสระบัว ได้บุญ +${mins} นาที${vg > 0 ? ` · ความดี +${vg}` : ' · ความดีวันนี้เต็มแล้ว'} · โชคปลาหายากดีขึ้น (เหลือ ${Math.ceil((a.merit - t) / 60e3)} นาที)`, '🙏');
     }
     case 'petshop.buy': {                                  // adopt a pet at a pet shop (kept forever) and bring it out
-      m.id = m.pet; const P = D.PETS[m.id]; if (!P) return;
+      m.id = m.pet; const P = D.PETS[m.id]; if (!P || P.adm) return;
       if (P.until && now() >= P.until && !(a.pets || []).includes(m.id)) return toast(a, 'หมดเขตขายแล้ว (ของรุ่นจำกัด)', '🎄', false);
       a.pets = a.pets || [];
       if (a.pets.includes(m.id)) return toast(a, `คุณมี${P.name}แล้ว`, 'ℹ️', false);
@@ -6062,7 +6064,12 @@ function login(ws, m, pre) {
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street
   if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; }
-  if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];   // 👽 admin-only outfits (try-outs before they go on sale)   // 🎣 newcomers start at the lake's edge, rod in hand (after the intro)
+  if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];
+  if (isAdmin(a)) {   // 👽 admin-only pets and vehicles, and one of each new egg once (to try the hatching before eggs go on sale)
+    for (const [id, p] of Object.entries(D.PETS)) if (p.adm && !(a.pets || []).includes(id)) a.pets = [...(a.pets || []), id];
+    for (const [id, v] of Object.entries(D.VEHICLES)) if (v.adm && !(a.vehicles || []).includes(id)) a.vehicles = [...(a.vehicles || []), id];
+    if (!a.admEggs) { a.admEggs = 1; for (const id of ['petegg2', 'petegg3', 'petegg4']) addItem(a, id, 1); }
+  }   // 👽 admin-only outfits (try-outs before they go on sale)   // 🎣 newcomers start at the lake's edge, rod in hand (after the intro)
   if (a.down && a.down.kind === 'hosp') { a.down = null; a.health = Math.max(a.health, 25); a.x = ROOM.r_hospital.spawn.x; a.y = ROOM.r_hospital.spawn.y; }
   a.afk = false; a.fixId = 0; a.mvb = moveCap(a);
   online.set(a.id, a); seenOn(a, ws);
@@ -6473,7 +6480,7 @@ function onMessage0(ws, raw) {
     }
     case 'enter': return enterRoom(a, m);
     case 'exit': return exitRoom(a);
-    case 'use': return m.item === 'petegg' ? (cd(a, 'use', 600) && hatchEgg(a)) : useItem(a, m.item);
+    case 'use': return D.ITEMS[m.item]?.egg ? (cd(a, 'use', 600) && hatchEgg(a, m.item)) : useItem(a, m.item);
     case 'nbev': { if (NBM.CLIENT_EV.includes(m.k)) NBM.mark(a, m.k, now()); return; }
     case 'nb.eggname': {                   // 🥚 name the newcomer's egg (the pet keeps the name)
       const e = NBM.isV2(a) && a.nb.egg; if (!e || e.h) return;

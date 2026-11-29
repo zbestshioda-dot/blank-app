@@ -1622,7 +1622,9 @@ const ITEMS = {
   umbrella: { name: 'ร่มกันฝน', icon: '☂️', kind: 'goods', base: 180, umb: 1 },   // sold only by the umbrella man who walks into the square when it rains · kept in the bag: opens by itself when it rains outdoors, keeps you dry (no cold from the rain)
   choco:  { name: 'กล่องช็อกโกแลตวาเลนไทน์', icon: '🍫', kind: 'goods', base: 80, eat: { hunger: 10, happy: 12 } },   // 💘 from the Valentine's mail
   bento:  { name: 'ข้าวกล่องเวฟ', icon: '🍱', kind: 'goods', base: 55, eat: { hunger: 32, energy: 4 } },
-  petegg: { name: 'ไข่สัตว์เลี้ยงปริศนา', icon: '🥚', kind: 'goods', base: 0, egg: 1 },   // from inviting friends: open it in the bag to hatch a random pet
+  petegg: { name: 'ไข่สัตว์เลี้ยงปริศนา', icon: '🥚', spr: 'i_egg1', kind: 'goods', base: 0, egg: 1 },
+  petegg2: { name: 'ไข่หายาก', icon: '💚', spr: 'i_egg2', kind: 'goods', base: 0, egg: 2 }, petegg3: { name: 'ไข่เอพิก', icon: '💜', spr: 'i_egg3', kind: 'goods', base: 0, egg: 3 },
+  petegg4: { name: 'ไข่อวกาศ', icon: '🌌', spr: 'i_egg4', kind: 'goods', base: 0, egg: 4 },   // 🔒 tiers 2-4 are not sold anywhere yet (admins get one each to try)   // from inviting friends: open it in the bag to hatch a random pet
   popcorn: { name: 'ป๊อปคอร์นคาราเมล', icon: '🍿', kind: 'goods', base: 45, eat: { hunger: 8, happy: 5 } },
   meatball: { name: 'ลูกชิ้นปิ้ง', icon: '🍢', kind: 'goods', base: 25, eat: { hunger: 10, happy: 3 } },
   sausage: { name: 'ไส้กรอกอีสาน', icon: '🌭', kind: 'goods', base: 30, eat: { hunger: 12, happy: 3 } },
@@ -1824,6 +1826,11 @@ const PETS = {
   galaxypanda: { name: 'แพนด้ากาแล็กซี', icon: '🐼', gem: 700, aura: '#6a3cff', rar: 5, desc: 'ออร่าม่วงเข้ม ตัวดำเต็มไปด้วยดวงดาว' },
   icedragon:   { name: 'มังกรน้ำแข็ง', icon: '🐲', gem: 800, aura: '#e0f7ff', rar: 5, desc: 'ออร่าขาวน้ำแข็ง เขาคริสตัล' },
   reindeer:    { name: 'เรนเดียร์จมูกแดง', icon: '🦌', gem: 400, aura: '#ff4d4d', rar: 5, desc: '🎄 จมูกแดงเรืองแสง กระดิ่งทองกรุ๊งกริ๊ง · ขายถึง 31 ธ.ค. เท่านั้น', until: XMAS_END },
+  // 👽 space pets: admin-only for now (adm: never in the shop or in normal eggs; only the space egg 🌌 hatches them)
+  alienblob:   { name: 'เอเลี่ยนตาเดียว', icon: '👽', rar: 5, aura: '#7dff6a', adm: 1, space: 1, desc: 'ก้อนวุ้นเขียวตาโต เดินดุ๊กดิ๊ก' },
+  spacecat:    { name: 'แมวกาแล็กซี', icon: '🐈', rar: 5, aura: '#b25cff', adm: 1, space: 1, desc: 'ขนเต็มไปด้วยดาว หางเรืองแสง' },
+  robodog:     { name: 'หมาหุ่นยนต์', icon: '🤖', rar: 5, aura: '#4fe3ff', adm: 1, space: 1, desc: 'ตาไฟฟ้า เท้ามีไอพ่นจิ๋ว' },
+  moonjelly:   { name: 'แมงกะพรุนจันทรา', icon: '🪼', rar: 5, aura: '#9fd8ff', adm: 1, space: 1, desc: 'ลอยละล่องเรืองแสงสีฟ้า' },
   rainbowunicorn:{ name: 'ยูนิคอร์นสายรุ้ง', icon: '🦄', gem: 999, aura: 'rainbow', rar: 5, desc: 'ออร่าสายรุ้งเปลี่ยนสี สุดยอดตำนาน!' },
 };
 // which water a spot fishes in: the sea along the east coast, the river in the farm, any other water is "lake" (the lake, ponds)
@@ -2032,6 +2039,7 @@ const VEHICLES = {   // bought at the car showroom; ride outdoors (🛵 button) 
   spider:  { name: 'สไปเดอร์ขาวทองคำ', icon: '🏎️', gem: 650, speed: 2.3, kind: 'car', license: 'driving', aura: '#ffd34d' },
   sleigh:  { name: 'รถเลื่อนซานต้า', icon: '🛷', gem: 600, speed: 1.6, kind: 'moto', aura: '#ff4d4d', until: XMAS_END },   // 🎄 limited, no licence needed
   heli:    { name: 'เฮลิคอปเตอร์ส่วนตัว', icon: '🚁', admin: 1, gem: 10000, speed: 2.4, kind: 'heli', license: 'driving', aura: '#ffd34d', fly: 1 },   // admin: only admins see / buy it
+  ufo:     { name: 'ยาน UFO', icon: '🛸', hidden: 1, adm: 1, speed: 2.6, kind: 'heli', aura: '#7dffb0', fly: 1 },   // 👽 admin-only for now (given at login, never sold)
   heli2:   { name: 'เฮลิคอปเตอร์ VIP น้ำเงิน', icon: '🚁', admin: 1, gem: 2000, speed: 2.6, kind: 'heli', license: 'driving', aura: '#6aa8ff', fly: 1 },
   police:  { name: 'รถสายตรวจ', icon: '🚓', price: 150000, speed: 1.9, kind: 'car', license: 'driving', job: 'police' },
 };

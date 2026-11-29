@@ -50,6 +50,11 @@ for k, ids in (('e', ['starpanda', 'moonpanda', 'crystalfox', 'holopeng', 'runet
         b = PETS[24 + r]; PETS.append((pid, k) + b[2:])
 # 🎄 limited pets drawn one direction per row (row 0 down, row 1 side, row 3 up): the row is a (down, up, side) tuple
 PETS.append(('reindeer', 'g', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [R, R, L, R], .95))
+# 👽 space pets (admin-only for now): same one-direction-per-row layout; the jellyfish sheet has 6 columns (side 0 and 3 face left)
+PETS += [('alienblob', 'h', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], R, .7),
+         ('spacecat', 'i', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], R, .85),
+         ('robodog', 'j', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], R, .9),
+         ('moonjelly', 'k', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [1, 2, 4, 5], R, .8)]
 def load(path):
     im = Image.open(path).convert('RGB'); a = np.asarray(im).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -73,7 +78,7 @@ def colboxes(sub):
         if xs.max() - xs.min() >= 25: out.append((xs.min(), xs.max() + 1))
     return out
 sheets = {}
-for k in 'abcdefg':
+for k in 'abcdefghijk':
     im, bg, fg = load(os.path.join(SH, f'pets_{k}.jpg'))
     bs = bands(fg)
     sheets[k] = (im, bg, fg, bs)
