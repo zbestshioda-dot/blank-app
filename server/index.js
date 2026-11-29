@@ -82,7 +82,8 @@ const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% ·
 const jobPay = a => 1 + 0.06 * (lvl(a) - 1);            // every level pays 6% more
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
-const SF = require('./safety');   // 🛡️ rude-word mask, block list, reports (rules + tests live there)
+const SF = require('./safety');
+const VT = require('./vote');   // 🗳️ mayor vote rules (1 vote per device, real players only)   // 🛡️ rude-word mask, block list, reports (rules + tests live there)
 const PIN = require('./auth');   // 🔒 PIN hashing (scrypt) + growing lock-out after wrong PINs (rules + tests live there)
 const clean = (s, n) => SF.mask(cleanText(s, n));
 const blocks = (o, a) => SF.blocks(o, a, isAdmin);
@@ -1790,11 +1791,11 @@ function repFrom(a, key, n) {
 }
 const cycleKey = () => String(Math.floor(Date.parse(weekKey()) / 604800e3 / MAYOR.weeks));
 const isMayor = a => !!mayor && mayor.l === lk(a);
-const votesOf = c => Object.keys(c.v).length;
+const voteCount = () => VT.count(elect.c, l => accounts.get(l), now());
 function mayorRoll() {
   const cy = cycleKey(); if (elect.cy === cy) return;
   if (elect.cy) {                                   // the last election just ended
-    const old = mayor, win = Object.entries(elect.c).map(([l, c]) => ({ l, n: c.n, t: c.t, vt: votesOf(c), s: votesOf(c) * 10 + c.rep }))
+    const vc = voteCount(), old = mayor, win = Object.entries(elect.c).map(([l, c]) => ({ l, n: c.n, t: c.t, vt: vc[l], s: vc[l] * 10 + c.rep }))
       .filter(c => c.vt > 0 && !(old && c.l === old.l && (old.terms || 1) >= MAYOR.maxTerms)).sort((x, y) => y.s - x.s || x.t - y.t)[0];
     if (win) {
       const o = accounts.get(win.l);
@@ -1810,7 +1811,7 @@ function mayorRoll() {
 setInterval(() => { try { mayorRoll(); } catch (e) { console.error('mayorRoll', e); } }, 60e3).unref?.();
 function mayorView(a) {
   mayorRoll(); const me = lk(a), d = dayKey(), tw = Math.floor(Date.parse(weekKey()) / 604800e3), dow = (new Date(now() + 7 * 3600e3).getUTCDay() + 6) % 7;
-  const cands = Object.entries(elect.c).map(([l, c]) => ({ l, n: c.n, v: votesOf(c), rep: c.rep, s: votesOf(c) * 10 + c.rep })).sort((x, y) => y.s - x.s);
+  const vc = voteCount(), cands = Object.entries(elect.c).map(([l, c]) => ({ l, n: c.n, v: vc[l], rep: c.rep, s: vc[l] * 10 + c.rep })).sort((x, y) => y.s - x.s);
   const mc = elect.c[me];
   return { t: 'mayor', my: me, cur: mayor ? { l: mayor.l, n: mayor.n, pol: mayor.pol, terms: mayor.terms, ann: mayor.ann } : null, isMe: isMayor(a) ? 1 : 0, left: (MAYOR.weeks - (tw % MAYOR.weeks)) * 7 - dow, cands,
     voted: Object.entries(elect.c).find(([, c]) => c.v[me])?.[0] || '', run: mc ? { rep: mc.rep, left: Math.max(0, MAYOR.campDay - (mc.rd?.d === d ? mc.rd.n : 0)), act: mc.ad?.d === d ? mc.ad.n : 0, actMax: REP_DAY } : null,
@@ -1838,7 +1839,8 @@ function mayorOp(a, m) {
     if (!c) return toast(a, 'ไม่พบผู้สมัครคนนี้', '🗳️', false);
     if (l === me) return toast(a, 'โหวตให้ตัวเองไม่ได้', '🗳️', false);
     if (Object.values(elect.c).some(x => x.v[me])) return toast(a, 'คุณโหวตไปแล้วในรอบนี้', '🗳️', false);
-    c.v[me] = 1; gdirty(); toast(a, `โหวตให้ ${c.n} แล้ว`, '🗳️');
+    const vb = VT.voteBlock(elect.c, l, a, x => accounts.get(x), now()); if (vb) return toast(a, vb, '🗳️', false);
+    c.v[me] = now(); gdirty(); toast(a, `โหวตให้ ${c.n} แล้ว`, '🗳️');
   } else if (op === 'claim') {
     if (mayor?.pol !== 'care') return toast(a, 'ตอนนี้ไม่มีนโยบายเบี้ยเมือง', '🎁', false);
     if (a.mpd === d) return toast(a, 'วันนี้รับเบี้ยเมืองไปแล้ว', '🎁', false);
