@@ -209,7 +209,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   for (const y of [24, 41, 58, 71, 85]) prop('rock', 100.8, y);
   prop('i_ball', 100.2, 37.6, false); prop('i_lantern', 96.6, 61.2, false); prop('bench2', 98.6, 59.2, false);
   prop('parasol', 99, 30); prop('parasol2', 99, 40); prop('deckchair', 98.6, 46); prop('deckchair', 99.8, 46); prop('palm', 98.7, 22); prop('palm_small', 98.5, 52); prop('palm', 99, 70);
-  prop('foodtruck', 89, 74.6); prop('tent', 60, 70); prop('campfire', 63, 70.5, false);
+  prop('foodtruck', 89, 74.6); for (let x = 87; x <= 90; x++) for (const y of [73, 74]) if (get(x, y) === '.') set(x, y, ',');   // parked on a paved lay-by off the pavement, not on the lawn prop('tent', 60, 70); prop('campfire', 63, 70.5, false);
   prop('o_flowercart', 18.5, 29.95, false);
   prop('crate', 20.6, 55.5); prop('barrel', 29.5, 55.5);   // the kiosk was removed: the fish stall stands in its place
   prop('cartstall', 41, 55);
@@ -2708,7 +2708,7 @@ const RARITY = [null, { name: 'ธรรมดา', col: '#e8e8e8' }, { name: '�
   take(59, 56.9);                                                                                              // (taken out)
   bench('wood', 'f', 62.6, 44.4, take(62.6, 44.2)); bench('wood', 'f', 74.6, 45.8, take(74.6, 45.6)); take(72, 47); bench('stone', 'f', 80.5, 41.4, take(80.5, 41.2)); take(86.5, 40);   // east park
   bench('stone', 'b', 86, 59.6, take(86, 59.3));                                                              // looking out over the pond
-  bench('stone', 'r', 98.4, 61, take(98.6, 59.2));                                                            // on the beach, facing the sea
+  bench('wood', 'f', 98.5, 59.6, take(98.6, 59.2));                                                           // on the beach (front view: the side view read as a grey post)
   for (const [x, y] of [[9.5, 65.9], [10.5, 72.9], [15.5, 76.9], [20.5, 77.9], [24.5, 78.9], [42.5, 68.9]]) take(x, y);   // the lake gets its own set:
   bench('wood', 'r', 8.2, 69.2); bench('wood', 'l', 43.8, 69.6);                                              // west and east shores facing the water
   bench('wood', 'b', 21.5, 80.4); bench('wood', 'b', 30.5, 80.4);                                             // south shore, looking north over it
