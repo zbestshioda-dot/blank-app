@@ -1744,6 +1744,20 @@ STATIONS.push({ id: 'proj_box', type: 'proj', label: 'กล่องระด�
     if (TREES.some(t => Math.abs(t[0] - x) + Math.abs(t[1] - y) < 4) || PROPS.some(q => Math.hypot(q.x - x - .5, q.y - y - .5) < 2.4) || STATIONS.some(q => Math.hypot(q.x - x - .5, q.y - y - .5) < 3)) continue;
     set(x, y, 'T'); TREES.push([x, y, KINDS[h % KINDS.length]]);
   }
+  // round 9: every town road gets its kerb - plain grass touching a road becomes pavement (then the corners where two pavements
+  // meet), shrubs on those tiles go; lamps and posts beside a pavement stand on a paved pad (drawn as pavement), not on bare ground
+  const isPave = c => c === ',' || c === 'o';
+  const onTown = (x, y) => x < TOWN.x + TOWN.w && y < 130 && areaAt(x + .5, y + .5)?.id === 'town';
+  const newPave = new Set();
+  for (let y = 0; y < 130; y++) for (let x = 0; x < TOWN.x + TOWN.w; x++) if (get(x, y) === '.' && onTown(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => get(x + a, y + b) === '=')) newPave.add(y * 1000 + x);
+  for (const k of newPave) set(k % 1000, Math.floor(k / 1000), ',');
+  for (let y = 0; y < 130; y++) for (let x = 0; x < TOWN.x + TOWN.w; x++) if (get(x, y) === '.' && onTown(x, y) && (isPave(get(x - 1, y)) || isPave(get(x + 1, y))) && (isPave(get(x, y - 1)) || isPave(get(x, y + 1)))) {
+    let road = false; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (get(x + a, y + b) === '=') road = true;
+    if (road) { set(x, y, ','); newPave.add(y * 1000 + x); }
+  }
+  for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (/bush|hedge|flowerbed|flowerbox|tuft|o_grass/.test(q.s) && newPave.has(Math.floor(q.y - .5) * 1000 + Math.floor(q.x))) PROPS.splice(i, 1); }
+  for (const q of PROPS) if (/lamp|trafficlight|postbox|signpost|sign_walk|hydrant/.test(q.s)) { const x = Math.floor(q.x), y = Math.floor(q.y - .5);
+    if (get(x, y) === 'g' && onTown(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => get(x + a, y + b) === ',')) set(x, y, 'o'); }
   if (ATLAS.sprites.xt_spirit) for (const id of ['bank', 'hospital', 'condo', 'office', 'police', 'school', 'inn', 'gas', 'fire']) {
     const b = BUILDINGS.find(q => q.id === id); if (!b) continue;
     for (const [x, y] of [[b.x - .7, b.y + b.h + .2], [b.x + b.w + .7, b.y + b.h + .2], [b.x - .7, b.y + b.h - .8], [b.x + b.w + .7, b.y + b.h - .8], [b.x + .6, b.y + b.h + .9], [b.x + b.w - .6, b.y + b.h + .9]]) {

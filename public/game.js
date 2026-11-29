@@ -7252,6 +7252,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30kerb9', d: '30 พ.ย.', items: ['🚶 <b>ฟุตบาทครบทุกถนน</b> เก็บจุดที่ทางเท้าขาด หัวมุมถนนต่อกันเนียนแล้ว', '💡 เสาไฟ ป้าย ตู้ไปรษณีย์ ยืนบนทางเท้าแล้ว ไม่ลอยบนพื้นหญ้า/พื้นหาย'] },
   { v: '2026-11-30town8', d: '30 พ.ย.', items: ['🛕 <b>เมืองสวยขึ้นแบบเมืองไทยจริง</b> มีศาลพระภูมิหน้าโรงพยาบาล ตึกออฟฟิศ สถานีตำรวจ โรงเรียน ธนาคาร ปั๊ม', '🌳 ลานหญ้าโล่งๆ ปลูกต้นไม้ร่มรื่นเพิ่ม (ไม่บังทางเดิน)', '🏪 ตลาดกลางรับซื้อของที่วางขายช้าลง: ครบ <b>6 ชั่วโมง</b> (เดิม 2) ผู้เล่นมีเวลาซื้อกันเองมากขึ้น'] },
   { v: '2026-11-30jingle1', d: '30 พ.ย.', items: ['🎵 เพลงประจำเมือง "ชี-วิต-นี้-เลือก-ได้" ดังตอนเข้าเมืองและตอนเลเวลอัป'] },
   { v: '2026-11-30sfx2', d: '30 พ.ย.', items: ['🔊 เปิด/ปิดเมนูมีเสียงระนาดเบาๆ แล้ว', '🎁 ได้ของขวัญ · 🙏 ทำบุญ · 🔑 ได้กุญแจ · 🏡 บ้าน · 💍 แต่งงาน · 🩺 ตรวจโรค มีเสียงแล้ว'] },
@@ -10130,7 +10131,8 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.26 * day; g.drawImage(bakeBuf, 0, 0); g.restore();
 }
 function drawTile(ch, tx, ty, px, py, tm) {
-  if (ch === 'B' || ch === 'T' || ch === 'o' && !roomGrid[ty * G.map.w + tx]) ch = under(tx, ty);
+  if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n.includes(c)) || under(tx, ty); }   // a post on a pavement keeps the pavement under it (not the road beside it)
+  if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
   const S = Math.ceil(TS) + 1;
