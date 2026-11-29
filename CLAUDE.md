@@ -55,4 +55,4 @@ Use `from fluctlightdb import connect_project` and call `session_context()`, `re
 - Coding: ponytail mode, minimal diffs, no bloat (skill `anthropic-skills:ponytail`).
 - Other skills: auto-invoke when task fits.
 - Tokens: send grep/search/simple edits to cheaper subagents (Explore / model haiku or sonnet); keep context small.
-- Token skills, use auto: `save-tokens` (always first), caveman, ponytail (+ audit/debt/gain/review), strategic-compact (long sessions), karpathy-guidelines (coding).
+- Token skills, use auto: `save-tokens` (always first), `jump` (code tasks: tools/recent.sh, tools/map.sh), caveman, ponytail (+ audit/debt/gain/review), strategic-compact (long sessions), karpathy-guidelines (coding).
