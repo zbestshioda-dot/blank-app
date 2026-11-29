@@ -1303,6 +1303,17 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
   { const b = at('coop'); if (b) put('i_rice_sack', b.x - .5, b.y + b.h + .1); }
 }
 
+// ================================================================= way-finding, round 6: the far corners show from afar - a lit walk
+// down the avenue to the amusement park, lamps and flowers at the gym and the 2nd pet shop, lanterns by the bar. Nothing solid, free grass only.
+{
+  const free = (x, y) => get(Math.floor(x), Math.floor(y - .5)) === '.' && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.2) && !STATIONS.some(q => Math.hypot(q.x - x, q.y - y) < 1.5) && !TREES.some(t => Math.hypot(t[0] + .5 - x, t[1] + .5 - y) < 1.4);
+  const put = (s, x, y) => free(x, y) && PROPS.push({ s, x, y });
+  for (let y = 80; y <= 88; y += 3) { put('o_lantern', 47.5, y + .95); put('o_lantern', 52.5, y + .95); }
+  for (let y = 81; y <= 87; y += 3) { put('o_flowerbed', 46.5, y + .9); put('o_flowerbed', 53.5, y + .9); }
+  for (const id of ['gym1', 'pet2']) { const b = BUILDINGS.find(q => q.id === id); if (!b) continue; const y = b.y + b.h + .9;
+    put('o_lampball', b.x - .6, y); put('o_lampball', b.x + b.w + .6, y); put('o_flowerbed', b.x + 1, y); put('o_flowerbed', b.x + b.w - 1, y); }
+  { const b = BUILDINGS.find(q => q.id === 'bar'); if (b) for (const dx of [-1.6, b.w + 1]) put('o_lantern', b.x + dx, b.y + b.h - .1); }
+}
 // ================================================================= time
 // One in-game day lasts 24 real minutes. Nights pass twice as fast as days:
 // 05:00-20:00 (15 game hours) take 19.5 real minutes, 20:00-05:00 (9 game hours) take 4.5 real minutes.
