@@ -7198,6 +7198,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29map2', d: '29 พ.ย.', items: ['✨ กลางคืนลานกลางเมืองมีไฟประดับหลากสีห้อยระย้า และมีหิ่งห้อยในสวนกับรอบทะเลสาบ', '🗼 ปลายสะพานปลามีประภาคารส่องแสง หน้าคาสิโนกับบาร์มีป้ายนีออน', '🌴 ถนนราชการมีต้นปาล์มกระถาง หน้าร้านค้ามีป้ายตั้ง กระถางดอกไม้ และโต๊ะ'] },
   { v: '2026-11-29map1', d: '29 พ.ย.', items: ['🏮 ทางไปสวนสนุกมีโคมไฟกับกระบะดอกไม้เรียงสองข้างทาง เดินกลางคืนสวยขึ้น', '💡 หน้าฟิตเนสกับร้านสัตว์เลี้ยงสาขา 2 มีเสาไฟกับดอกไม้ มองเห็นจากไกลแล้ว', '🍸 หน้าบาร์ชิลล์ราตรีมีโคมไฟแขวนเพิ่ม'] },
   { v: '2026-11-29gfx1', d: '29 พ.ย.', items: ['🌤️ มือถือเห็นเงาตึกและต้นไม้แล้ว (เงาหมุนตามเวลาของวัน) และเกมลื่นขึ้นทั้งกลางวัน เย็น กลางคืน', '💡 แสงไฟถนน ไฟร้าน ไฟรถ และท้องฟ้าเย็น/กลางคืน วาดแบบใหม่ เบาเครื่องขึ้นมาก หน้าตาเหมือนเดิม', '🔋 โหมดประหยัดแบตมี 2 ขั้น: เครื่องที่ยังช้าอยู่จะลดเอฟเฟกต์เล็ก ๆ (หมอก หิ่งห้อย แสงลำ) ให้เองอัตโนมัติ'] },
   { v: '2026-11-29econ1', d: '29 พ.ย.', items: ['💰 ปรับเศรษฐกิจกันเงินเฟ้อ: รางวัลเงินเมื่อสนิทชาวเมืองขึ้นระดับใหม่เป็น 300 / 800 / 2,000 / 4,000 / 6,000 / 10,000 LC (ที่ได้ไปแล้วไม่หาย)', '📈 หุ้น: ค่าธรรมเนียม 1% · ขายได้กำไรเสียภาษี 15% ของกำไร (ขาดทุนไม่เสีย)', '🎮 มินิเกมอาชีพทุกเกมได้เงินสูงสุดเกมละ 4,000 LC ต่อวัน (EXP อาชีพยังขึ้นตามปกติ)'] },
@@ -10513,6 +10514,27 @@ function drawLights(X, Y, dark) {
     const fl = FX_LOW ? 1 : 1 + Math.sin(tn / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(tn / 61 + p.x) * .025;   // a lamp breathes a little (brighter/dimmer)
     glowAt(lampI, px, py, dark * 1.2 * fl);
     glowAt(poolI, px, py + TS * 1.5, dark * .45);   // the pool of light on the ground
+  }
+  for (const p of G.props) if (p.s === 'xb_lighthouse' || p.neon) {   // the lighthouse lamp turns slowly, neon signs buzz pink
+    const px = p.x * TS + X, py = (p.y - (p.z || 0) - (p.neon ? .5 : 1.75 * (p.sc || 1))) * TS + Y;
+    if (p.neon) glow(px, py, TS * 1.6, '255,90,200', dark * (FX_LOW ? .8 : .7 + Math.sin(tn / 90) * .1));
+    else glow(px, py, TS * (2.4 + (FX_LOW ? 0 : Math.sin(tn / 900) * .8)), '255,240,180', dark * 1.1);
+  }
+  if (drawArea?.id === 'town') {
+    // string lights over the town square: bulbs on sagging wires, warm white / pink / blue / green
+    const cols = ['255,236,170', '255,150,200', '150,200,255', '170,255,170'], bI = cols.map(c => glowImg(c, TS * .32));
+    for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 39.5, 57.5, 39.5], [42.5, 24.5, 57.5, 39.5], [57.5, 24.5, 42.5, 39.5]]) {
+      const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / .8);
+      for (let i = 0; i <= n; i++) { const t = i / n, px = (x0 + (x1 - x0) * t) * TS + X, py = (y0 + (y1 - y0) * t - 2.2 + Math.sin(Math.PI * t) * .9) * TS + Y;
+        if (px > -50 && py > -50 && px < VW + 50 && py < VH + 50) glowAt(bI[i % 4], px, py, dark * (FX_LOW ? 1 : .85 + Math.sin(tn / 400 + i) * .15)); }
+    }
+    // fireflies drift over the east park and round the lake
+    if (!FX_LOW) { const fI = glowImg('200,255,120', TS * .22);
+      for (const [zx, zy, zw, zh, zs] of [[56, 34, 36, 22, 1], [6, 56, 40, 24, 2]]) for (let i = 0; i < 28; i++) {
+        const h = Math.sin(i * 12.9898 + zs * 78.233) * 43758.5453, r = h - Math.floor(h), r2 = (h * 7.13) - Math.floor(h * 7.13);
+        const fx = zx + r * zw + Math.sin(tn / 2300 + i) * 1.2, fy = zy + r2 * zh + Math.cos(tn / 1900 + i * 1.7) * .9, a = Math.max(0, Math.sin(tn / 650 + i * 2.3));
+        const px = fx * TS + X, py = fy * TS + Y; if (a > .05 && px > -20 && py > -20 && px < VW + 20 && py < VH + 20) glowAt(fI, px, py, dark * a);
+      } }
   }
   ctx.restore();
 }
