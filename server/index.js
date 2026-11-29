@@ -2088,14 +2088,17 @@ function need(a, career) {
   }
   return true;
 }
+// 🎊 promotions = office titles reached (Lv.2 … CEO); counted from the level, so a jump of several levels or work past CEO still counts
+const promoSync = a => { if (a.xp?.office) stat(a, 'promo', Math.min(lvl(a, 'office'), D.OFFICE_TITLES.length) - 1, true); };
 function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
   if (!c || c === 'none' || !D.CAREERS[c]) return;
   const before = lvl(a, c), g = c === 'office' ? n : n * xpGain(before);
   a.xp[c] = +((a.xp[c] || 0) + g).toFixed(3); markMe(a);
+  if (c === 'office') promoSync(a);
   if (c !== 'office' && lvl(a, c) > (a.stats?.['lv_' + c] || 0)) stat(a, 'lv_' + c, lvl(a, c), true);
   if (c !== a.career) { if (lvl(a, c) > before) toast(a, `🎉 เลเวลอาชีพ${D.CAREERS[c].name}อัปเป็น Lv.${lvl(a, c)}!`, '🎉'); return; }
   if (c === 'office' && lvl(a) > before && lvl(a) <= D.OFFICE_TITLES.length) {   // 🎊 promotion, whatever gave the XP (shift, mission, typing game)
-    const ti = D.OFFICE_TITLES[lvl(a) - 1]; stat(a, 'promo'); feed(`🎊 ${a.name} ได้เลื่อนตำแหน่งเป็น${ti}`); toast(a, `🎊 ได้เลื่อนตำแหน่งเป็น${ti}! เงินเดือนขึ้น`, '🎊');
+    const ti = D.OFFICE_TITLES[lvl(a) - 1]; feed(`🎊 ${a.name} ได้เลื่อนตำแหน่งเป็น${ti}`); toast(a, `🎊 ได้เลื่อนตำแหน่งเป็น${ti}! เงินเดือนขึ้น`, '🎊');
   }
   if (lvl(a) > before) offerStarter(a, 'lv');
   if (c !== 'office' && lvl(a) > before) { toast(a, `🎉 เลเวลอาชีพ${D.CAREERS[c].name}อัปเป็น Lv.${lvl(a)}! ได้เงินจากงานเพิ่มเป็น +${Math.round((jobPay(a) - 1) * 100)}%`, '⭐'); if (lvl(a) % 5 === 0) feed(`⭐ ${a.name} เลเวล${D.CAREERS[c].name}ถึง Lv.${lvl(a)}`); }
@@ -6059,7 +6062,8 @@ function login(ws, m, pre) {
   meSend(a, true); send(a, worldView());
   send(a, { t: 'mypic', pic: a.pic || '' }); send(a, projView(a)); send(a, { t: 'mail', list: a.mail || [] }); send(a, ev7View(a)); send(a, lkView(a)); send(a, fcView(a)); send(a, folksView(a)); { const t = now(); send(a, { t: 'lkfl', list: lkFloats.filter(f => t - f.k < 300e3).map(f => ({ ...f, age: t - f.k })) }); }
   if (daily) send(a, { t: 'daily', ...daily });
-  setTimeout(() => a.ws === ws && nbDaily(a), 4000);   // 🥚 the egg hatches / the day-2 gift arrives once the phone is connected (so the hatch card shows)
+  setTimeout(() => a.ws === ws && nbDaily(a), 4000);
+  setTimeout(() => a.ws === ws && promoSync(a), 4500);   // older saves: promotions missed by the old count   // 🥚 the egg hatches / the day-2 gift arrives once the phone is connected (so the hatch card shows)
   if (!a.rod && a.career === 'none' && !NBM.isV2(a)) setTimeout(() => a.ws === ws && toast(a, `💡 ยังไม่มีเงิน? ซื้อเบ็ด ${money(D.FISHING.rod)} กับน้าเล็กที่สมาคมประมง แล้วตกปลาขาย — วิธีหาเงินที่ง่ายที่สุดสำหรับมือใหม่!`, '🎣'), 6000);
   sendRoster();
   if (!hidden(a)) feed(`👋 ${a.name} เข้าเมือง`);
