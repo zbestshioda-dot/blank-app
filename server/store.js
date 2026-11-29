@@ -32,7 +32,8 @@ async function importFromPg() {
 }
 async function init() {
   if (FILE_MODE && URL && !fs.existsSync(FILE)) await importFromPg();
-  if (!URL || FILE_MODE) { console.log('storage: local file (' + FILE + ')' + (URL ? ' — STORAGE=file, Postgres no longer used' : ' — set DATABASE_URL for permanent storage')); return; }
+  if (FILE_MODE && !fs.existsSync(FILE) && !fs.existsSync(SEED)) throw new Error(`no players file at ${FILE}: not starting with an empty town (restore a backup onto the volume first)`);
+  if (!URL || FILE_MODE) { console.log('storage: local file (' + FILE + ')' + (URL ? ' — STORAGE=file, Postgres no longer used' : FILE_MODE ? ' — on the volume' : ' — set DATABASE_URL for permanent storage')); return; }
   const { Pool } = require('pg');
   const local = /localhost|127\.0\.0\.1/.test(URL);
   pool = new Pool({ connectionString: URL, ssl: local ? false : { rejectUnauthorized: false }, max: 3 });
