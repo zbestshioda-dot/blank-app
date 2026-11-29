@@ -119,7 +119,7 @@ const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) chCac
 const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // one small image per outfit sheet (public/assets/pchar/, tools/split_pchar.py), loaded the first time someone wears it:
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
-const CH_V = 'b13', chSheets = {};
+const CH_V = 'b14', chSheets = {};
 function chSheet(g) {
   let e = chSheets[g]; if (e) return e.ok ? e.im : null;
   e = chSheets[g] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; if (g === '_base' || g === 'f') chBoot(); }; e.im.onerror = () => setTimeout(() => { delete chSheets[g]; }, 5000);
@@ -188,7 +188,7 @@ const ofName = o => o ? (me?.gender === 'f' && o.nf ? o.nf : o.name) : '';
 const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1', 'up0', 'up1'], side: ['left0', 'left1', 'left0', 'left2'] };
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)
 function drawAura(px, py, H, t, front, gold) {
-  const fox = gold === 'fox'; if (fox) gold = false;   // 🦊 nine-tail fox: the violet aura with pink-magenta sparks
+  const fox = gold === 'fox'; if (fox) gold = false;   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
   const cy = py - H * .45, angel = gold === 'angel', fairy = gold === 'fairy', soft = angel || fairy;   // 😇 angel: white-gold light, halo and falling feathers · 🧚 fairy: pink-lilac glitter
   ctx.save();
   if (!front) {
@@ -196,10 +196,10 @@ function drawAura(px, py, H, t, front, gold) {
     if (angel) { g.addColorStop(0, 'rgba(255,252,230,.7)'); g.addColorStop(.55, 'rgba(255,236,170,.34)'); g.addColorStop(1, 'rgba(255,220,120,0)'); }
     else if (fairy) { g.addColorStop(0, 'rgba(255,214,242,.7)'); g.addColorStop(.55, 'rgba(238,160,255,.34)'); g.addColorStop(1, 'rgba(200,100,255,0)'); }
     else if (gold) { g.addColorStop(0, 'rgba(255,236,150,.7)'); g.addColorStop(.55, 'rgba(255,190,50,.38)'); g.addColorStop(1, 'rgba(200,120,0,0)'); }
-    else if (fox) { g.addColorStop(0, 'rgba(225,150,255,.75)'); g.addColorStop(.55, 'rgba(160,60,235,.45)'); g.addColorStop(1, 'rgba(90,0,140,0)'); }
+    else if (fox) { g.addColorStop(0, 'rgba(255,190,232,.6)'); g.addColorStop(.55, 'rgba(255,120,200,.32)'); g.addColorStop(1, 'rgba(255,90,180,0)'); }
     else { g.addColorStop(0, 'rgba(200,130,255,.75)'); g.addColorStop(.55, 'rgba(130,50,235,.42)'); g.addColorStop(1, 'rgba(60,0,120,0)'); }
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, r * .78, r, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = angel ? `rgba(255,248,200,${.45 + Math.sin(t / 300) * .2})` : fairy ? `rgba(255,190,240,${.45 + Math.sin(t / 300) * .2})` : gold ? `rgba(255,220,120,${.4 + Math.sin(t / 300) * .2})` : `rgba(214,170,255,${.35 + Math.sin(t / 300) * .2})`; ctx.lineWidth = 2;
+    ctx.strokeStyle = angel ? `rgba(255,248,200,${.45 + Math.sin(t / 300) * .2})` : fairy ? `rgba(255,190,240,${.45 + Math.sin(t / 300) * .2})` : gold ? `rgba(255,220,120,${.4 + Math.sin(t / 300) * .2})` : fox ? `rgba(255,170,225,${.4 + Math.sin(t / 300) * .2})` : `rgba(214,170,255,${.35 + Math.sin(t / 300) * .2})`; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(px, py - 2, H * .36 * pul, H * .11 * pul, 0, 0, 7); ctx.stroke();
   }
   ctx.globalCompositeOperation = 'lighter';
@@ -207,7 +207,7 @@ function drawAura(px, py, H, t, front, gold) {
     const a = t / 900 + i * Math.PI * 2 / 9, z = Math.sin(a);
     if ((z > 0) !== front) continue;
     const rise = ((t / 1600 + i * .37) % 1), x = px + Math.cos(a) * H * .38, y = py - H * (.08 + rise * .85), s = (1.6 + z * .8) * (1 - rise * .5) * H / 60;
-    ctx.fillStyle = `hsla(${angel ? 46 + i * 3 : fairy ? 300 + i * 8 : gold ? 42 + i * 2 : fox ? 285 + i * 6 : 270 + i * 9},100%,${(soft ? 82 : 70) + z * 8}%,${.85 * (1 - rise)})`;
+    ctx.fillStyle = `hsla(${angel ? 46 + i * 3 : fairy ? 300 + i * 8 : gold ? 42 + i * 2 : fox ? 320 + i * 4 : 270 + i * 9},100%,${(soft ? 82 : 70) + z * 8}%,${.85 * (1 - rise)})`;
     ctx.beginPath(); ctx.arc(x, y, Math.max(1.5, s * 2.2), 0, 7); ctx.fill();
   }
   if (front && angel) {                                                          // a glowing halo over the head and a few feathers drifting down
@@ -218,6 +218,15 @@ function drawAura(px, py, H, t, front, gold) {
     ctx.fillStyle = 'rgba(255,255,255,.9)';
     for (let i = 0; i < 5; i++) { const f = (t / 3200 + i * .21) % 1, fx = px + Math.sin(t / 900 + i * 2) * H * .4 + (i - 2) * H * .1, fy = py - H * (.95 - f * .9);
       ctx.save(); ctx.translate(fx, fy); ctx.rotate(Math.sin(t / 500 + i) * .8); ctx.globalAlpha = .85 * (1 - f); ctx.beginPath(); ctx.ellipse(0, 0, Math.max(1, H * .025), Math.max(2, H * .06), 0, 0, 7); ctx.fill(); ctx.restore(); }
+  }
+  if (fox) {                                                                     // 🦊 pink smoke: soft puffs curling up from the feet, swelling and fading
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 8; i++) {
+      const u = (t / 2600 + i / 8) % 1, side = i % 2 ? 1 : -1; if ((i % 4 < 2) !== front) continue;   // half behind the body, half in front
+      const x = px + side * H * (.18 + u * .22) + Math.sin(t / 700 + i * 1.7) * H * .06, y = py - H * (.02 + u * .8), r = H * (.07 + u * .16);
+      ctx.fillStyle = `rgba(255,${150 + (i * 13) % 60},${215 + (i * 7) % 30},${(front ? .3 : .42) * Math.sin(u * Math.PI)})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.arc(x + r * .6, y - r * .3, r * .7, 0, 7); ctx.arc(x - r * .55, y - r * .2, r * .6, 0, 7); ctx.fill();
+    }
   }
   if (front && fairy) {                                                          // twinkling stars around her
     for (let i = 0; i < 6; i++) { const a = t / 1100 + i * 1.05, tw = .5 + .5 * Math.sin(t / 220 + i * 2), x = px + Math.cos(a) * H * .45, y = py - H * (.25 + (i % 3) * .28) + Math.sin(a * 1.3) * H * .06, r = Math.max(1.5, H * .04) * (.6 + tw * .8);
@@ -796,7 +805,7 @@ function handle(m) {
       { let tutDone = false; try { tutDone = !!localStorage.getItem('lt_tut2'); } catch { } tutPending = !!(m.isNew || !tutDone); }
       $('#topupBtn').classList.toggle('hidden', !m.pay); $('#topupBtn').onclick = () => FN.openTopup(); $('#passBtn').onclick = () => FN.openPass();
       if (tutPending) setTimeout(() => me && (m.isNew ? showStory(0) : showTut(0)), 400);   // 📖 brand-new characters get the opening story first
-      else { setTimeout(lkBanner, 1300); if (m.pay?.on && !payBackRef) setTimeout(payBanner, 1600); setTimeout(() => me && checkNews(), 900); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
+      else { setTimeout(lkBanner, 1300); setTimeout(foxBanner, 2600); if (m.pay?.on && !payBackRef) setTimeout(payBanner, 1600); setTimeout(() => me && checkNews(), 900); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
       break;
     case 'me': { if (!me) { try { const rc = localStorage.getItem('ltRef'); if (rc) { localStorage.removeItem('ltRef'); setTimeout(() => send({ t: 'refuse', code: rc }), 2500); } } catch { } }
@@ -4758,6 +4767,11 @@ function socHead(k) {
 }
 const fbInfo = new Map();   // 📘 lifebook profile cards by post id
 const DETX = new Set();   // 🕵️ suspects crossed out on the case board (this device only)
+const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas (data-of = outfit id, data-og = gender)
+    const sh = OUTFIT_SHEET[c.dataset.of], fs = sh && (c.dataset.og || me.gender) === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
+    if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }   // its outfit sheet is still loading: draw it once it is there
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
+  });
 function bindPanel(root) {
   // 🛍️ a list of things to buy shows as a grid of cards (mail, contacts and other lists stay as rows)
   root.querySelectorAll('.list').forEach(l => { const its = [...l.children].filter(c => c.classList.contains('item'));
@@ -4839,11 +4853,7 @@ function bindPanel(root) {
   if (root.querySelector('canvas[data-pp]')) ppStart();
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
   root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
-  root.querySelectorAll('[data-of]').forEach(c => whenChars(function draw() {
-    const sh = OUTFIT_SHEET[c.dataset.of], fs = sh && (c.dataset.og || me.gender) === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
-    if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }   // its outfit sheet is still loading: draw it once it is there
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
-  }));
+  root.querySelectorAll('[data-of]').forEach(drawOfCv);
   const ms = root.querySelector('#mSearch'); if (ms) ms.oninput = () => { panel.q = ms.value; refreshPanel(true); }; const mq = root.querySelector('#mqIn'); if (mq) mq.oninput = () => { panel.mq = mq.value; refreshPanel(true); };
 }
 // ------------------------------------------------------------------ 🎪 the temple fair: stalls and lights drawn from assets/fair.webp, and the
@@ -6721,6 +6731,30 @@ const ppStart = () => whenChars(() => { if (!ppRaf) ppRaf = requestAnimationFram
 const hasAngel = () => (me?.outfits || []).includes('angel'), vipOnC = () => (me?.vipT || 0) > Date.now() + clockOff;
 // banner shown after entering the game (once a day at most if the player ticks "not today"); the ✕ closes it
 // 🏮 the festival poster after entering the game, once a day while the event runs ("coming soon" until the night itself)
+// 🦊 nine-tail outfit launch sale: 💎800 until o.sale, then o.full (the server's price follows the same clock)
+const ofSale = o => !!(o?.sale && Date.now() + clockOff < o.sale);
+const ofGems = o => o.full && !ofSale(o) ? o.full : o.gems;
+function foxBox(pop) {
+  const o = G.outfitDefs?.kitsune; if (!ofSale(o) || (me.outfits || []).includes('kitsune')) return '';
+  const d = Math.max(1, Math.ceil((o.sale - Date.now() - clockOff) / 864e5));
+  return `<div class="foxBan">${pop ? '<button class="pbX" title="ปิด">✕</button>' : ''}<div class="foxSmoke"></div><canvas data-of="kitsune" width="72" height="96"></canvas><canvas data-of="kitsune" data-og="${me.gender === 'f' ? 'm' : 'f'}" width="72" height="96"></canvas>
+    <div class="foxTx"><b>🦊 ชุดจิ้งจอกเก้าหาง</b><small>ออร่าควันชมพูลอยรอบตัว · มีทั้งชายและหญิง</small><div class="foxPr">ราคาเปิดตัว <b>💎${o.gems}</b> <s>💎${o.full.toLocaleString()}</s></div><small>เหลืออีก ${d} วัน · ซื้อที่ร้านแฟชั่น 👗</small></div>
+    ${pop ? '<button class="primary big foxGo">👗 ไปร้านแฟชั่น</button>' : B(`💎${o.gems} ซื้อเลย`, { t: 'act', st: 'fashion', a: 'outfit', id: 'kitsune' }, 'primary', (me.gems || 0) < o.gems)}</div>`;
+}
+function foxBanner() {   // once a day while the sale runs
+  if (nbQuiet() || !me || $('#foxPop')) return;
+  const html = foxBox(true); if (!html) return;
+  const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); let seen = ''; try { seen = localStorage.getItem('lt_foxban') || ''; } catch { }
+  if (seen === day) return;
+  if ($('#lkBan') || $('#payBan') || $('#dailyWrap')?.offsetParent || !$('#tut')?.classList.contains('hidden') && $('#tut')?.offsetParent) return void setTimeout(foxBanner, 2500);
+  try { localStorage.setItem('lt_foxban', day); } catch { }
+  const el = document.createElement('div'); el.id = 'foxPop'; el.innerHTML = html;
+  const close = () => el.remove();
+  el.querySelector('.pbX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
+  el.querySelector('.foxGo').onclick = () => { close(); const s = STN('fashion'); if (s) { toast('👗 กำลังเดินไปร้านแฟชั่น...', '🦊'); walkTo(s.x, s.y); } };
+  el.querySelectorAll('[data-of]').forEach(drawOfCv);
+  document.body.appendChild(el); FX.play('chime');
+}
 function lkBanner() {
   if (nbQuiet()) return;   // newcomer's first day: one thing at a time
   if (!me || !lkOnC() || $('#lkBan')) return;
@@ -7132,6 +7166,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29foxsale', d: '29 พ.ย.', items: ['🦊 ชุดจิ้งจอกเก้าหาง (ชาย/หญิง) มาแล้ว! ออร่าควันชมพูลอยรอบตัว ราคาเปิดตัว 💎800 ถึง 5 ธ.ค. (หลังจากนั้น 💎1,200) ซื้อที่ร้านแฟชั่น'] },
   { v: '2026-11-29tapplayer', d: '29 พ.ย.', items: ['👆 เอาปุ่มข้อมูล/เพิ่มเพื่อนบนหัวออกแล้ว แตะที่ตัวผู้เล่นเพื่อดูข้อมูลและกด ➕ เพิ่มเพื่อน แทน'] },
   { v: '2026-11-29petbike', d: '29 พ.ย.', items: ['🐶 สัตว์เลี้ยงนั่งซ้อนท้ายมอเตอร์ไซค์ได้แล้ว (ตอนเบาะหลังว่าง) ลงรถแล้วมันกระโดดลงมาเดินตามต่อ', '🎵 เพลงกลางวันแบบมีแต่เมโลดี้กลับมาแล้ว (หน้าล็อกอินยังเป็นเพลงเดิม)', '💡 ย้ายเสาไฟหน้าร้านเบเกอรี่ที่ขวางถนนขึ้นไปบนสนามหญ้า'] },
   { v: '2026-11-29mayormod', d: '29 พ.ย.', items: ['🏛️ ตั้งแต่วาระหน้า นายกเมืองได้สิทธิ์ 🛡️ ผู้ช่วยดูแล (ดูรายงาน เตะ ปิดเสียง) ตลอดวาระ ถ้าเตะหรือปิดเสียงมั่ว สิทธิ์จะถูกถอดทันที'] },
@@ -9254,13 +9289,13 @@ function renderPanel(p) {
       const ft = 'outfit';   // the shop sells whole outfits only (shirts and trousers are gone)
       return `<h2>👗 ร้านแฟชั่น</h2><div class="sub">${hoursTxt('fashion')} · ขายชุดพิเศษใส่ทั้งตัว แต่งตัวใหม่แล้วมีความสุขเพิ่ม · ชุดที่ซื้อแล้วถอด/ใส่ได้ฟรีตลอด · ย้อมผมที่ร้านทำผม 💈</div>
         ${ft !== 'outfit' ? sec(ft, ft === 'shirt' ? '👕 เสื้อ' : '👖 กางเกง') : `
-        <div class="sub" style="margin-top:10px"><b>👗 ชุดพิเศษ</b> · ใส่ทับทั้งตัว (แทนชุดอาชีพด้วย) · ซื้อครั้งเดียว ถอด/ใส่ได้ตลอด</div>${(() => { const CT = [['casual', '👕 ลำลอง'], ['thai', '🇹🇭 ไทย & เทศกาล'], ['costume', '🎭 คอสตูม']], oc = CT.some(c => c[0] === p.oc) ? p.oc : 'casual';
+        ${foxBox()}<div class="sub" style="margin-top:10px"><b>👗 ชุดพิเศษ</b> · ใส่ทับทั้งตัว (แทนชุดอาชีพด้วย) · ซื้อครั้งเดียว ถอด/ใส่ได้ตลอด</div>${(() => { const CT = [['casual', '👕 ลำลอง'], ['thai', '🇹🇭 ไทย & เทศกาล'], ['costume', '🎭 คอสตูม']], oc = CT.some(c => c[0] === p.oc) ? p.oc : 'casual';
           const ok = ([id, o]) => (o.price || o.gems) && !o.nosale && (!o.g || o.g === me.gender || (me.outfits || []).includes(id));
           const tabs = `<div class="tabs ftabs">${CT.map(([k, l]) => { const n = Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === k).length; return B(`${l} <i class="tcnt">${n}</i>`, { fn: 'qtab', set: { oc: k } }, oc === k ? 'primary' : ''); }).join('')}</div>`;
-          const cost = o => o.gems ? 1e12 + o.gems : o.price;
+          const cost = o => o.gems ? 1e12 + ofGems(o) : o.price;
           return tabs + `<div class="looks">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([, x], [, y]) => oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y)).map(([id, o]) => {
           const has = (me.outfits || []).includes(id), on = me.outfit === id;
-          return `<div class="look ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? `💎${o.gems}` : money(o.price), { t: 'act', st, a: 'outfit', id }, '')}</div>`;
+          return `<div class="look ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
         }).join('')}</div>`; })()}`}`;
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';

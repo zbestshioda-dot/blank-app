@@ -2380,6 +2380,7 @@ const NPC_LINES = ['วันนี้อากาศดีจังเลย', 
   'ค่าไฟเดือนนี้แพงจัง', 'ไปนั่งเล่นที่จัตุรัสกัน', 'หมอที่โรงพยาบาลเก่งมาก', 'อยากได้บ้านในหมู่บ้านจัดสรรจัง', 'ข้าวโพดปีนี้หวานมาก', 'สวัสดีจ้า', 'วันนี้ทำงานเหนื่อยมาก'];
 
 // outfits you can wear instead of your job's clothes (rewards)
+const FOX_SALE = Date.parse('2026-12-05T23:59:59+07:00');   // 🦊 nine-tail outfit launch price ends
 const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ตกปลาจนถึงเลเวลสูงสุด' },
   // sold at the fashion shop (price = how fancy / rare the outfit is)
   pajama:    { name: 'ชุดนอนหมีน้อย', how: 'ซื้อที่ร้านแฟชั่น', price: 10000 },
@@ -2432,7 +2433,7 @@ const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ต
   panda:     { name: 'ชุดแพนด้าตัวกลม', how: 'ซื้อที่ร้านแฟชั่น', gems: 120 },
   cathood:   { name: 'ชุดฮู้ดแมวพาสเทล', how: 'ซื้อที่ร้านแฟชั่น', gems: 150 },
   wedding:   { name: 'ชุดเจ้าบ่าว', nf: 'ชุดเจ้าสาว', how: 'ได้ฟรีตอนแต่งงาน หรือซื้อที่ร้านแฟชั่น', gems: 150 },
-  kitsune:   { name: 'ชุดจิ้งจอกเก้าหาง', nf: 'ชุดจิ้งจอกเก้าหางสาว', how: 'เร็วๆ นี้ (ยังไม่เปิดขาย)' },   // locked for now: not in OUTFIT_CAT, so no shop slot
+  kitsune:   { name: 'ชุดจิ้งจอกเก้าหาง', nf: 'ชุดจิ้งจอกเก้าหางสาว', how: 'ซื้อที่ร้านแฟชั่น (ออร่าควันชมพู)', get gems() { return Date.now() < FOX_SALE ? 800 : 1200; }, full: 1200, sale: FOX_SALE },   // 🦊 launch sale: 💎800 for 7 days, then 💎1,200
   bus99:     { name: 'ชุดคนขับรถเมล์สาย 99', nf: 'ชุดคนขับรถเมล์สาย 99 สาว', how: 'สะสมตั๋วรถเมล์สาย 99 ครบ 12 ใบ (ไม่มีขาย)' },
   winter:    { name: 'ชุดไหมพรมกันหนาว', nf: 'ชุดไหมพรมกันหนาวสาว', how: 'กิจกรรมล็อกอิน 7 วัน (แจกฟรี ไม่มีขาย)' } };
 // 🎁 a login event: log in on 7 different days between start and end; each day unlocks the next reward, day 7 is the outfit
@@ -2458,7 +2459,7 @@ const DYE_WHITE = ['catsuit', 'chicken', 'knight'];   // white / silver cloth al
 // shop tabs
 const OUTFIT_CAT = { casual: ['pajama', 'tracksuit', 'hoodie', 'student', 'scout', 'tigerpj', 'scrubs', 'photog', 'raincoat', 'explorer', 'surf', 'hiphop', 'swim', 'coat', 'racer', 'tanktop'],
   thai: ['songkran', 'lanna', 'phasin', 'muaythai', 'lukthung', 'chinese', 'chakri', 'thai', 'thairoyal'],
-  costume: ['bunny', 'catsuit', 'chicken', 'devil', 'cowboy', 'pilot', 'tuxedo', 'magician', 'martial', 'knight', 'fortune', 'maid', 'dino', 'bear', 'panda', 'cathood', 'wedding'] };
+  costume: ['bunny', 'catsuit', 'chicken', 'devil', 'cowboy', 'pilot', 'tuxedo', 'magician', 'martial', 'knight', 'fortune', 'maid', 'dino', 'bear', 'panda', 'cathood', 'wedding', 'kitsune'] };
 for (const [c, ids] of Object.entries(OUTFIT_CAT)) for (const id of ids) OUTFITS[id].cat = c;
 for (const [base, ds] of Object.entries(DYE_SETS)) for (const d of ds) { const o = OUTFITS[base], [cn, hue] = DYES[d];
   OUTFITS[`${base}_${d}`] = { ...o, name: `${o.name} (สี${cn})`, ...(o.nf ? { nf: `${o.nf} (สี${cn})` } : {}), base, hue, cat: 'dye', nosale: 1, ...(DYE_WHITE.includes(base) ? { wt: 1 } : {}) }; }

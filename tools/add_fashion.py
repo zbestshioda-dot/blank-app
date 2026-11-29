@@ -39,6 +39,7 @@ def faces_right(rgb, m):
 SHEET_FIX = {'racer': {'frames': {'down2': (0, 0), 'left2': (2, 0)}, 'pink': 1},   # (the 3rd front / side cells carry another shirt with a beer logo)
              'fracer': {'frames': {'down2': (0, 0)}, 'pink': 1},
              'fwinter': {'green': 1},
+             'kitsune': {'frames': {'down1': (0, 1), 'down2': (0, 1)}},   # (the two front cells carry the tails on opposite sides)
              'rider': {'frames': {'down1': (0, 2)}}}   # (one front cell has the polo shirt instead of the jacket)   # (the hat / coat come out purple in some cells, green in others)
 
 def greenify(im):

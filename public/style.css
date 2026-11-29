@@ -2324,3 +2324,17 @@ body.tui #thumbs.more #runBtn:not(.hidden),body.tui #thumbs.more #restBtn:not(.h
 body.tui #thumbs.more #runBtn{bottom:158px!important}body.tui #thumbs.more #restBtn{bottom:216px!important}body.tui #thumbs.more #emoBtn{bottom:274px!important}body.tui #thumbs.more #godBtn{bottom:332px!important}
 body.tui #card.v2 .bars{grid-template-columns:1fr 1fr!important;column-gap:8px!important;row-gap:3px!important;padding:4px 7px!important}
 body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
+/* 🦊 nine-tail outfit launch banner (fashion shop + once-a-day pop-up) */
+.foxBan{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:10px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#7a1030,#c2185b 55%,#ff8ac4);border:3px solid #ffd27a;box-shadow:0 0 18px rgba(255,120,200,.55)}
+.foxBan canvas{width:54px;height:72px;image-rendering:pixelated;position:relative;z-index:1;filter:drop-shadow(0 0 6px rgba(255,170,230,.9))}
+.foxBan .foxTx{flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.foxBan .foxTx b{font-size:17px}.foxBan small{opacity:.92}
+.foxBan .foxPr{font-size:15px}.foxBan .foxPr b{color:#fff36b;font-size:19px}.foxBan s{opacity:.7}
+.foxBan>button:not(.pbX){position:relative;z-index:1;width:100%}
+.foxSmoke{position:absolute;inset:-20%;background:radial-gradient(circle at 20% 80%,rgba(255,190,235,.55),transparent 40%),radial-gradient(circle at 60% 30%,rgba(255,160,220,.4),transparent 45%),radial-gradient(circle at 90% 90%,rgba(255,220,245,.45),transparent 40%);animation:foxSm 6s ease-in-out infinite alternate}
+@keyframes foxSm{to{transform:translate(6%,-8%) scale(1.15)}}
+#foxPop{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(30,6,24,.6);padding:12px}
+#foxPop .foxBan{width:min(460px,94vw);padding:16px 14px 14px;animation:lkIn .4s ease-out}
+#foxPop .foxBan canvas{width:84px;height:112px}
+#foxPop .pbX{position:absolute;top:6px;right:6px;z-index:2}
+#foxPop .foxTx{padding-right:34px}.foxBan s{white-space:nowrap}
