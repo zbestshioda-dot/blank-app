@@ -577,6 +577,18 @@ const LAYOUT = {
     ['cz_carpet', 8, 7.2, false], ['cz_carpet', 8, 10.2, false], ['cz_roulette', 4.0, 6.8], ['cz_bj', 12.0, 6.8], ['cz_hilo', 4.0, 9.9], ['cz_poker', 12.2, 9.9],
     ['cz_palm', 1.3, 7.2], ['cz_palm', 14.7, 7.2], ['cz_armchair', 1.4, 11.0], ['cz_armchair', 14.6, 11.0], ['cz_rope', 6.3, 11.4, false], ['cz_rope', 9.7, 11.4, false], ['cz_chips', 6.6, 3.0, false]],
 };
+// 🪴 extra decor so rooms feel lived-in (all walk-through: never blocks a path or a job spot)
+const DECO = {
+  school: [['f_window', 9.0, 1.1, false], ['f_rug_red', 7, 6.4, false], ['f_plant2', 1.6, 9.0, false]],
+  hospital: [['f_window', 12.6, 1.1, false], ['f_vase', 3.8, 10.8, false], ['f_plant2', 15.0, 9.0, false]],
+  police: [['f_window', 3.4, 1.1, false], ['f_rug_red', 7, 6.2, false], ['f_plant2', 6.0, 9.0, false]],
+  toolshop: [['f_rug_round', 7, 6.2, false], ['f_plant2', 6.4, 9.0, false]],
+  dealer: [['f_rug_red', 7, 6.9, false], ['f_window', 2.8, 1.1, false], ['f_plant2', 12.8, 6.0, false]],
+  restaurant: [['f_rug_red', 7, 7.2, false], ['f_window', 2.4, 1.1, false], ['f_plant2', 12.6, 9.0, false], ['f_vase', 1.5, 9.0, false]],
+  warehouse: [['f_window', 7, 0.9, false]],
+  bank: [['f_plant2', 6.0, 9.0, false], ['f_vase', 8.0, 9.0, false]],
+};
+for (const k in DECO) LAYOUT[k].push(...DECO[k]);
 const BRS = { br_neon: 'ad_neon', br_shelf: 'f_wine_rack', br_counter: 'cz_bar', br_fridge: 'x_drinkfridge', br_tap: 'i_bottles', br_stool: 'x_barstool', br_stage: 'cz_carpet', br_speaker: 'x_flamp',
   br_mic: 'f_guitar', br_table: 'f_round_table', br_pool: 'x_pool', br_dart: 'x_dart', br_sofa: 'f_sofa_red', br_lamp: 'f_floorlamp', br_barrel: 'barrel', br_barrel2: 'barrel' };
 for (const e of LAYOUT.bar) if (!ATLAS.sprites[e[0]]) e[0] = BRS[e[0]];
