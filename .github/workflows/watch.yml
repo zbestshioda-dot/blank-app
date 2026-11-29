@@ -1,0 +1,22 @@
+# 👀 Is the game up? Every 15 minutes GitHub asks /healthz. If the game is down or showing the maintenance page
+# (database / players file missing) for 3 checks in a row (~2 min, so a deploy restart does not count), this run fails
+# and GitHub e-mails the repo owner about the failed run.
+name: Watch the game
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+concurrency: watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check https://newlifetownth.fly.dev/healthz
+        run: |
+          for i in 1 2 3; do
+            body=$(curl -s --max-time 20 https://newlifetownth.fly.dev/healthz || true)
+            [ "$body" = "ok" ] && { echo "game is up"; exit 0; }
+            echo "try $i: got '${body:-no answer}'"; sleep 50
+          done
+          echo "::error::the game is DOWN or in maintenance (players file / database missing). Check fly.io logs."
+          exit 1
