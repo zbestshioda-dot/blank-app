@@ -2142,7 +2142,7 @@ function worth(a) {
 // ------------------------------------------------------------------ persistence
 function hashPin(pin, salt) { return crypto.createHash('sha256').update(salt + ':' + pin).digest('hex'); }
 const PET_LEASH = 800;
-const SAVE_KEYS = ['lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'riderBike', 'policeCar', 'gsub', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -7319,7 +7319,11 @@ const passOn = () => now() >= D.PASS.from;   // 🎟️ the first season starts 
 const passEnd = () => { const [y, m] = passSeason().split('-').map(Number); return Date.UTC(y, m, 1) - 7 * 3600e3; };
 function passOf(a) { const s = passSeason(); if (a.tpass?.s !== s) a.tpass = { s, p: 0, f: [], g: [] }; return a.tpass; }
 const passTier = a => Math.min(D.PASS.tiers, Math.floor(passOf(a).p / D.PASS.pts));
-const passPrem = a => a.tpassP === passSeason();
+const passPrem = a => a.tpassP === passSeason() || a.tpassN === passSeason();
+// 🎟️ bought in the last 3 days of a month: next month's premium comes with it (59 baht must never buy only a few hours)
+const passNext = () => { const [y, m] = passSeason().split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
+const passLate = () => passEnd() - now() < 3 * 864e5;
+const passCanBuy = a => !passPrem(a) || passLate() && a.tpassN !== passNext();
 const passView = a => { const P = passOf(a); return { t: 'tpass', s: P.s, p: P.p, f: P.f, g: P.g, prem: passPrem(a) ? 1 : 0, end: passEnd(), pts: D.PASS.pts, free: D.PASS.free, premR: D.PASS.prem, of: D.PASS.outfit[P.s] || '', ofG: D.PASS.ofGems, thb: D.PASS.thb, pay: PAY.ON ? 1 : 0, from: passOn() ? 0 : D.PASS.from }; };
 function passPt(a) {
   if (!passOn()) return;
@@ -7369,7 +7373,7 @@ const PAY_TTL = 24 * 3600e3;
 function payMine(a) { const l = lk(a); return Object.values(payOrders).filter(o => o.l === l && o.st !== 'exp').sort((x, y) => y.t - x.t).slice(0, 10).map(o => ({ ref: o.ref, pack: o.pack, gems: o.gems, bonus: o.bonus || 0, thb: o.thb, m: o.m, t: o.t, st: o.st, why: o.st === 'review' ? o.why || '' : '', ...(o.st === 'new' && o.m === 'slip' ? { qr: PAY.promptPayQR(o.thb) } : {}) })); }
 function payView(a) {
   return { t: 'pay', on: PAY.ON ? 1 : 0, sb: 0, packs: PAY.PACKS, first: a.paidG ? 0 : 1, bonus: PAY.FIRST_BONUS, methods: {}, banks: {}, my: payMine(a), gems: a.gems || 0,
-    vipT: a.vipT || 0, stBuy: a.stBuy ? 1 : 0, tpOn: passOn() ? 1 : 0, prem: passPrem(a) ? 1 : 0, hasAngel: (a.outfits || []).includes('angel') ? 1 : 0, to: PAY.NAME, pp: PAY.ppShow() };
+    vipT: a.vipT || 0, stBuy: a.stBuy ? 1 : 0, tpOn: passOn() ? 1 : 0, prem: passCanBuy(a) ? 0 : 1, pLate: passLate() ? 1 : 0, hasAngel: (a.outfits || []).includes('angel') ? 1 : 0, to: PAY.NAME, pp: PAY.ppShow() };
 }
 function payOp(a, m) {
   if (m.op === 'view') return send(a, payView(a));
@@ -7396,7 +7400,7 @@ function payOp(a, m) {
   if (m.to && (!g || g === a || !(a.contacts || []).some(c => c.p === g.phone))) return toast(a, 'ส่งของขวัญได้เฉพาะเพื่อนในรายชื่อโทรศัพท์', '🎁', false);
   if (pk.kind === 'starter' && (g || a.stBuy)) return toast(a, g ? 'แพ็กมือใหม่ซื้อให้เพื่อนไม่ได้' : 'คุณซื้อแพ็กมือใหม่ไปแล้ว (ซื้อได้ครั้งเดียว)', '🎁', false);
   if (pk.kind === 'pass' && !passOn()) return toast(a, 'พาสเมืองเริ่ม 1 ธ.ค. นี้ รอซื้อวันนั้นนะ', '🎟️', false);
-  if (!g && pk.kind === 'pass' && passPrem(a)) return toast(a, 'คุณมีพาสเมืองเดือนนี้แล้ว', '🎟️', false);
+  if (!g && pk.kind === 'pass' && !passCanBuy(a)) return toast(a, passLate() ? 'คุณมีพาสเมืองเดือนนี้และเดือนหน้าแล้ว' : 'คุณมีพาสเมืองเดือนนี้แล้ว', '🎟️', false);
   if (!g && pk.kind === 'outfit' && (a.outfits || []).includes(pk.of)) return toast(a, 'คุณมีชุดนี้แล้ว', '👗', false);
   const l = lk(a), t = now(), to = g ? lk(g) : undefined;
   const same = Object.values(payOrders).find(o => o.l === l && o.st === 'new' && o.pack === pk.id && o.to === to && t - o.t < 30 * 60e3);
@@ -7435,8 +7439,13 @@ function payCredit(o, by) {
     got = `บัตรรายเดือน 30 วัน + 💎${pk.gems} ทันที · กดรับ 💎${pk.daily} ทุกวันได้ถึง ${new Date(x.card.until + 7 * 3600e3).toISOString().slice(0, 10)}`;
   } else if (pk.kind === 'pass') {           // 🎟️ this month's premium track (already had it → diamonds instead)
     o.bonus = 0;
-    if (passPrem(x)) { x.gems = (x.gems || 0) + D.PASS.refund; o.gave = { gems: D.PASS.refund }; got = `💎${D.PASS.refund} (มีพาสเมืองเดือนนี้อยู่แล้ว)`; }
-    else { x.tpassP = passSeason(); o.gave = { pass: x.tpassP }; got = `พาสเมืองพรีเมียมเดือนนี้ (รับรางวัลย้อนหลังได้ทุกขั้นที่ปุ่ม 🎟️)`; }
+    if (!passCanBuy(x)) { x.gems = (x.gems || 0) + D.PASS.refund; o.gave = { gems: D.PASS.refund }; got = `💎${D.PASS.refund} (มีพาสเมืองอยู่แล้ว)`; }
+    else {
+      const late = passLate(), had = passPrem(x); o.gave = {};
+      if (!had) { x.tpassP = passSeason(); o.gave.pass = x.tpassP; }
+      if (late) { x.tpassN = passNext(); o.gave.next = x.tpassN; }
+      got = had ? `พาสเมืองพรีเมียมเดือนหน้า (${x.tpassN})` : `พาสเมืองพรีเมียมเดือนนี้${late ? ` + เดือนหน้า (${x.tpassN}) ฟรี เพราะซื้อช่วง 3 วันสุดท้ายของเดือน` : ''} (รับรางวัลย้อนหลังได้ทุกขั้นที่ปุ่ม 🎟️)`;
+    }
   } else if (pk.kind === 'starter') {        // 🎁 one-time starter pack
     o.bonus = 0; x.stBuy = 1; x.gems = (x.gems || 0) + pk.gems; addItem(x, 'petegg', pk.eggs); o.gave = { gems: pk.gems, eggs: pk.eggs, st: 1 };
     got = `💎${pk.gems} + 🥚 ไข่สัตว์เลี้ยง x${pk.eggs} (เปิดไข่ได้ในกระเป๋า 🎒)`;
@@ -7470,6 +7479,7 @@ function payRevoke(o, by) {
     if (gave.card && x.card) { x.card.until = Math.max(0, x.card.until - gave.card); what = 'บัตรรายเดือน 30 วัน + '; }
     if (gave.vip) { x.vipT = Math.max(0, (x.vipT || 0) - gave.vip); if (x.vipT <= now()) { x.vipT = 0; if (x.title === D.PAY_TITLE.id) x.title = ''; } what = 'ฉายาผู้สนับสนุน 30 วัน'; }
     if (gave.pass && x.tpassP === gave.pass) { x.tpassP = ''; what = 'พาสเมืองพรีเมียม'; }
+    if (gave.next && x.tpassN === gave.next) { x.tpassN = ''; what = (what ? what + ' + ' : '') + 'พาสเดือนหน้า'; }
     if (gave.st) { x.stBuy = 0; if (gave.eggs) addItem(x, 'petegg', -Math.min(gave.eggs, x.inv?.petegg || 0)); what = 'แพ็กมือใหม่ + '; }
     if (gave.of) { x.outfits = (x.outfits || []).filter(i => i !== gave.of); if (x.outfit === gave.of) x.outfit = ''; what = 'ชุดเทวดา/นางฟ้า'; }
     if (gave.gems) { const had = x.gems || 0; x.gems = Math.max(0, had - gave.gems); if (gave.fb) x.paidG = 0; what = `💎${gave.gems}` + (had < gave.gems ? ` (มีเหลือ 💎${had} จึงหักได้เท่านั้น)` : ''); }

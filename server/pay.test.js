@@ -129,6 +129,24 @@ const Q = s => 'QR-TEST-0000000000-' + s;   // the game wants 20+ printable char
       assert.ok(restored < after, `restore did not change gems (${restored})`); assert.equal(undone, after);
     });
     A.close(); await stop();
+
+    // ---- last 3 days of the month: next month's pass comes with it
+    const prem = async w => { w.got = []; send(w, { t: 'tpass', op: 'view' }); await sleep(600); return last(w, 'tpass')?.prem; };
+    await boot(Date.parse('2026-12-30T12:00:00+07:00') - Date.now());
+    A = await join('paya1'); let D = await join('payd1');
+    await T('late month: someone with this month\'s pass can buy next month\'s', async () => {
+      const o = await pay(A, await buy(A, 'tpass'), slip(Q('A30'), 59)); assert.equal(o?.st, 'paid', JSON.stringify(o));
+      assert.equal(await buy(A, 'tpass'), undefined, 'a third pass should be refused');
+    });
+    await T('late month: a new buyer gets this month + next month', async () => {
+      const o = await pay(D, await buy(D, 'tpass'), slip(Q('D30'), 59)); assert.equal(o?.st, 'paid'); assert.equal(await prem(D), 1);
+      send(D, { t: 'mailget' }); await sleep(500); assert.ok(last(D, 'mail')?.list?.some(x => /เดือนหน้า \(2027-01\)/.test(x.text)), 'receipt does not mention next month');
+    });
+    A.close(); D.close(); await stop();
+    await boot(Date.parse('2027-01-02T12:00:00+07:00') - Date.now());
+    A = await join('paya1'); D = await join('payd1');
+    await T('new month: both still have premium in January', async () => { assert.equal(await prem(A), 1); assert.equal(await prem(D), 1); });
+    A.close(); D.close(); await stop();
   } catch (e) { fails++; console.log('FAIL (crash)', e.stack); try { await stop(); } catch { } }
   mock.close(); fs.rmSync(DIR, { recursive: true, force: true });
   const errs = log.split('\n').filter(l => /\[msg\]|\[tick\]|uncaught|TypeError|ReferenceError/.test(l));

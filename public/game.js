@@ -6791,7 +6791,7 @@ function topupHtml() {
   const vipLeft = R.vipT > Date.now() + clockOff ? Math.ceil((R.vipT - Date.now() - clockOff) / 86400e3) : 0;
   const card = p => { const on = p.id === paySel.pack, ok = avail(p), bon = !p.kind && R.first ? Math.round(p.gems * R.bonus) : 0;
     const head = p.kind === 'card' ? `<b style="font-size:15px">💳 บัตรรายเดือน</b><b style="font-size:17px">รวม 💎${p.total}</b><small>💎${p.gems} ทันที + 💎${p.daily}/วัน × ${p.days} วัน<br>ถ้าซื้อเพชรแยก ~${p.worth} LC · <b style="color:var(--good)">คุ้มกว่า 4 เท่า!</b>${me.card ? `<br>✅ มีอยู่ เหลือ ${Math.ceil((me.card.until - Date.now() - clockOff) / 864e5)} วัน (ซื้อเพิ่มต่ออายุ)` : ''}</small>`
-      : p.kind === 'pass' ? `<b style="font-size:26px">🎟️</b><b style="font-size:15px">👑 พาสเมืองพรีเมียม</b><small>${!R.tpOn ? '⏳ เริ่ม 1 ธ.ค.' : R.prem && !paySel.to ? '✅ มีแล้วเดือนนี้' : 'รางวัล 30 ขั้น · 💎350+ ไข่ 4 ใบ · รับย้อนหลังได้'}</small>`
+      : p.kind === 'pass' ? `<b style="font-size:26px">🎟️</b><b style="font-size:15px">👑 พาสเมืองพรีเมียม</b><small>${!R.tpOn ? '⏳ เริ่ม 1 ธ.ค.' : R.prem && !paySel.to ? '✅ มีแล้วเดือนนี้' : R.pLate ? '🎁 ซื้อช่วงนี้ได้พาสเดือนหน้าด้วย!' : 'รางวัล 30 ขั้น · 💎350+ ไข่ 4 ใบ · รับย้อนหลังได้'}</small>`
       : p.kind === 'starter' ? `<b style="font-size:26px">🎁</b><b style="font-size:15px">แพ็กมือใหม่</b><small>${R.stBuy ? '✅ ซื้อไปแล้ว' : `💎${p.gems} + 🥚×${p.eggs} · ครั้งเดียว`}</small>`
       : p.kind === 'title' ? `<canvas class="ppCv" data-pp="title"></canvas><b style="font-size:15px">💖 ฉายาพิเศษ</b><div>${titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8)}</div><small>30 วัน · สีวิ้งวับ${vipLeft ? ` · เหลือ ${vipLeft} วัน (ต่ออายุได้)` : ''}</small>`
       : p.kind === 'outfit' ? `<canvas class="ppCv" data-pp="angel"></canvas><b style="font-size:15px">😇 ${esc(ofn)}</b><small>${ok ? 'ชุดพิเศษ + ออร่า · ไม่มีขายในร้าน' : '✅ คุณมีชุดนี้แล้ว'}</small>`
@@ -7150,6 +7150,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29passlate', d: '29 พ.ย.', items: ['🎟️ ซื้อพาสเมืองช่วง 3 วันสุดท้ายของเดือน ได้พาสเดือนหน้าด้วยฟรี ไม่ต้องกลัวซื้อแล้วหมดเร็ว'] },
   { v: '2026-11-29paysafe', d: '29 พ.ย.', items: ['💎 เติมเงิน: ถ้าระบบอ่านเวลาในสลิปไม่ได้ หรือสลิปโอนก่อนกดสั่ง จะส่งให้แอดมินตรวจแทนการปฏิเสธ จ่ายแล้วต้องได้ของ', '🗄️ เซฟสำรองข้อมูลผู้เล่นทุกวัน เก็บย้อนหลัง 7 วัน'] },
   { v: '2026-11-29sleigh', d: '29 พ.ย.', items: ['🛷 รถเลื่อนซานต้ากับเรนเดียร์ย้ายไปอยู่ทางเดินริมถนนข้างลานกลางเมือง (แทนกระถางดอกไม้) ไม่โดนตึกบังแล้ว'] },
   { v: '2026-11-29use', d: '29 พ.ย.', items: ['📊 (แอดมิน) หน้าวัดผลเพิ่ม: ระบบไหนมีคนใช้จริงกี่คน/กี่ครั้ง และคนที่เลิกเล่นทำอะไรเป็นอย่างสุดท้าย เล่นกี่วัน กี่นาที เลเวลเท่าไหร่'] },
