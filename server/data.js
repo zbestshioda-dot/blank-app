@@ -1332,7 +1332,7 @@ const STOCKS = [
   { id: 'FUEL', name: 'พลังงานไทย', icon: '⛽', base: 150, vol: 0.004, desc: 'ปั๊มน้ำมันและพลังงาน' },
   { id: 'MOON', name: 'มูนคอยน์', icon: '🚀', base: 12, vol: 0.025, vol2: 0.015, desc: 'เสี่ยงสูงมาก ขึ้นลงทีละหลายสิบ%' },
 ];
-const STOCK = { candleMs: 30000, epoch: Date.UTC(2026, 10, 1), fee: 0.005, feeMin: 5, keep: 240 };
+const STOCK = { candleMs: 30000, epoch: Date.UTC(2026, 10, 1), fee: 0.01, feeMin: 5, keep: 240 };
 // the 24-hour store: what it stocks and its shelf mark-up over the base price
 const PSHOP = { items: ['popcorn', 'cottoncandy', 'icecream', 'soda', 'hotdog', 'balloon', 'parkplush'], markup: 1 };   // the amusement park's snack bar & souvenirs
 const TSHOP = { items: ['offering', 'malai', 'amulet', 'khaotom', 'kanomthai', 'namlamyai', 'water'], markup: 1 };
@@ -1359,13 +1359,13 @@ const BALLOONS = {
   gold: { name: 'ลูกโป่งทองคำ', c: '#e8b830', price: 0, gems: 5, sh: 's' },
 };
 const JOBGAMES = {
-  spot:  { career: 'police', name: 'จับผิดภาพหาโจร', icon: '🔍', energy: 5, cd: 25, min: 10, max: 5, per: 8, rate: .5 },
-  shoot: { career: 'police', name: 'ซ้อมยิงเป้า', icon: '🎯', energy: 4, cd: 25, min: 20, max: 30, per: 1.4, rate: 1.6 },
-  cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 15, min: 20, max: 10, per: 5.5, rate: .4 },
+  spot:  { career: 'police', name: 'จับผิดภาพหาโจร', icon: '🔍', energy: 5, cd: 25, min: 10, max: 5, per: 8, rate: .5, dayCap: 4000 },
+  shoot: { career: 'police', name: 'ซ้อมยิงเป้า', icon: '🎯', energy: 4, cd: 25, min: 20, max: 30, per: 1.4, rate: 1.6, dayCap: 4000 },
+  cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 15, min: 20, max: 10, per: 5.5, rate: .4, dayCap: 4000 },
   type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 20, min: 10, max: 12, per: 6, rate: .5, dayCap: 4000 },   // capped: with no cap office paid ~33k/day vs ~1.4k for police (29 Nov stats)
-  stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 15, min: 20, max: 24, per: 2.6, rate: 1.2 },
-  vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 20, min: 20, max: 30, per: 2.2, rate: 1.3 },
-  mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 15, min: 15, max: 12, per: 6.5, rate: .5 },
+  stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 15, min: 20, max: 24, per: 2.6, rate: 1.2, dayCap: 4000 },
+  vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 20, min: 20, max: 30, per: 2.2, rate: 1.3, dayCap: 4000 },
+  mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 15, min: 15, max: 12, per: 6.5, rate: .5, dayCap: 4000 },
   slice: { career: '', name: 'หั่นผักผลไม้', icon: '🔪', energy: 5, cd: 18, min: 10, max: 70, per: 1.5, rate: 2.5, dayCap: 3000 },   // anyone, at the big kitchen; capped per day
 };
 // the police "find the thief" case: like the lost dog, but drive out to where the red-named thief was seen and catch him
@@ -2356,7 +2356,7 @@ const FOLK = {
 };
 // friendship with the townsfolk: points -> level (0 stranger … 4 like family); rewards the first time each level is reached
 const FOLK_LV = [0, 3, 10, 25, 50, 75, 100], FOLK_LVN = ['คนแปลกหน้า', 'คนรู้จัก', 'เพื่อน', 'เพื่อนสนิท', 'เหมือนครอบครัว', 'คนพิเศษ', 'คนสำคัญที่สุด'];   // 10 hearts = 100 points (1 heart = 10)
-const FOLK_REWARD = [0, 300, 1000, 3000, 8000, 12000, 20000];
+const FOLK_REWARD = [0, 300, 800, 2000, 4000, 6000, 10000];   // halved 29 Nov (was 300/1000/3000/8000/12000/20000 = 44,300 a townsperson x 50: the biggest non-job money source)
 const NPC_NAMES = ['ป้าสมศรี', 'ลุงมี', 'น้องเมย์', 'พี่ต้น', 'ยายจันทร์', 'ตาเหลือง', 'น้าแดง', 'พี่ฝน', 'น้องบอส', 'ป้าแจ๋ว', 'ลุงชัย', 'พี่นก'];
 
 // ================================================================= achievements -> titles shown over your head

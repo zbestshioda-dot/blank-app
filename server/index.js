@@ -11,7 +11,8 @@ const store = require('./store');
 const Q = require('./quests');
 const CR = require('./craft');
 const HM = require('./homes');
-const NBM = require('./newbie');   // 🌱 newcomer (v2) rules: event log, egg, day-2 gift, first fish
+const NBM = require('./newbie');
+const SK = require('./stocks');   // 📈 stock trade rules (fee, profit tax)   // 🌱 newcomer (v2) rules: event log, egg, day-2 gift, first fish
 const AU = require('./auction');
 const { docFlag } = require('./doc');
 const MR = require('./marry');
@@ -2341,19 +2342,19 @@ function stockTrade(a, m) {
   const s = mkt.find(x => x.id === m.id); if (!s) return;
   const p = stockPrice(s.id), q = Math.floor(+m.qty);
   if (!(q > 0) || q > 100000) return toast(a, 'ใส่จำนวนหุ้นให้ถูกต้อง', '📈', false);
-  const gross = p * q, fee = Math.max(D.STOCK.feeMin, Math.round(gross * D.STOCK.fee));
   a.stocks = { ...(a.stocks || {}) }; const cur = a.stocks[s.id] || [0, 0];
   if (m.op === 'buy') {
+    const { gross, fee, total } = SK.buyCost(p, q, D.STOCK);
     if ((cur[0] + q) * p > STOCK_CAP) return toast(a, `ถือหุ้นตัวเดียวได้ไม่เกิน ${money(STOCK_CAP)} (ซื้อ ${s.id} เพิ่มได้อีก ${Math.max(0, Math.floor(STOCK_CAP / p) - cur[0]).toLocaleString()} หุ้น)`, '📈', false);
-    if (!pay(a, Math.ceil(gross) + fee)) return;
+    if (!pay(a, total)) return;
     a.stocks[s.id] = [cur[0] + q, +((cur[0] * cur[1] + gross) / (cur[0] + q)).toFixed(4)]; stat(a, 'trades');
-    toast(a, `ซื้อ ${s.icon}${s.id} ${q.toLocaleString()} หุ้น @${p.toFixed(2)} รวม ${money(Math.ceil(gross) + fee)} (ค่าธรรมเนียม ${money(fee)})`, '📈');
+    toast(a, `ซื้อ ${s.icon}${s.id} ${q.toLocaleString()} หุ้น @${p.toFixed(2)} รวม ${money(total)} (ค่าธรรมเนียม ${money(fee)})`, '📈');
   } else {
     if (cur[0] < q) return toast(a, `มี ${s.id} แค่ ${cur[0].toLocaleString()} หุ้น`, '📉', false);
-    const get = Math.floor(gross) - fee, pl = Math.round(gross - q * cur[1]) - fee;
-    a.money += get; if (cur[0] - q > 0) a.stocks[s.id] = [cur[0] - q, cur[1]]; else delete a.stocks[s.id]; stat(a, 'trades');
+    const { get, pl, tax } = SK.sellPay(p, q, cur, D.STOCK);
+    a.money += get + tax; if (tax) { a.money -= tax; ledAdd(a, -tax, '🧾 ภาษีกำไรหุ้น'); } if (cur[0] - q > 0) a.stocks[s.id] = [cur[0] - q, cur[1]]; else delete a.stocks[s.id]; stat(a, 'trades');
     if (pl >= 5000) feed(`📈 ${a.name} ขายหุ้น ${s.id} กำไร ${money(pl)}!`);
-    toast(a, `ขาย ${s.icon}${s.id} ${q.toLocaleString()} หุ้น @${p.toFixed(2)} ได้ ${money(get)} · ${pl >= 0 ? 'กำไร' : 'ขาดทุน'} ${money(Math.abs(pl))}`, pl >= 0 ? '💹' : '📉');
+    toast(a, `ขาย ${s.icon}${s.id} ${q.toLocaleString()} หุ้น @${p.toFixed(2)} ได้ ${money(get)} · ${pl >= 0 ? 'กำไร' : 'ขาดทุน'} ${money(Math.abs(pl))}${tax ? ` (หักภาษีกำไร 15% แล้ว ${money(tax)})` : ''}`, pl >= 0 ? '💹' : '📉');
   }
   markMe(a); dirty = true;
 }

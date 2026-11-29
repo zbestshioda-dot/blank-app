@@ -2319,7 +2319,12 @@ requestAnimationFrame(frame);
 
 // ------------------------------------------------------------------ drawing
 const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
+// 📏 renderer profiler (tools/play.js --bench): off unless a bench turns it on. pfm('x') charges the time since the last
+// mark to 'x'; with PF.flush the canvas is read back first, so the drawing really happens inside the step it belongs to.
+const PF = { on: false, flush: true, t: {}, n: 0, last: 0 };
+const pfm = k => { if (!PF.on) return; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); const n = performance.now(); PF.t[k] = (PF.t[k] || 0) + n - PF.last; PF.last = n; };
 function draw(t) {
+  if (PF.on) { PF.n++; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); PF.last = performance.now(); }
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
   const c = camera(), X = Math.round(-c.x * DPR) / DPR, Y = Math.round(-c.y * DPR) / DPR;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -2353,6 +2358,7 @@ function draw(t) {
   }
   if (myRoom) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if ('io'.includes(G.map.tiles[ty][tx])) for (let d = 0; d < 4; d++) if (tileAt(tx + SIDES[d][0], ty + SIDES[d][1]) === '#') edgeDraw('curbShadow', d, tx * TS + X, ty * TS + Y);
   if (A?.id === 'town' && pitchOnScreen(G.football.pitch, X, Y)) drawPitch(X, Y);
+  pfm('ground');
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const night = nightLevel();
   for (const s of G.stations) {
@@ -2410,7 +2416,9 @@ function draw(t) {
   if (A?.id === 'town') { stepTraffic(); for (const c of traffic) if (vis(c.x, c.y, 4)) ents.push([c.y + halfY(c), 5, c]); }
   if (myRoom?.rk === 'hospital') (wd?.beds || []).forEach((b, i) => { if (b && b[5]) { const s = STN('bed' + i); ents.push([s.y + .3, 4, npcPatient(b, s)]); } });
   ents.sort((a, b) => a[0] - b[0]);
+  pfm('list');
   if (!myRoom && !ECO) drawCastShadows(ents, X, Y, night);
+  pfm('shadows');
   drawZDecals(X, Y, t, A);
   for (const [, k, e] of ents) {
     if (k === 0) drawBuildingSprite(e, X, Y);
@@ -2440,6 +2448,7 @@ function draw(t) {
     else if (k === 41) e.draw(X, Y, t);
     else drawPlayer(e, X, Y, t);
   }
+  pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) drawYardLocks(A, X, Y, t);
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) drawBuildingSign(b, X, Y);
@@ -2473,6 +2482,7 @@ function draw(t) {
     ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(gx * TS + X, gy * TS + Y, TS * .32 * pr, TS * .16 * pr, 0, 0, 7); ctx.stroke(); ctx.restore();
   }
   if (myRoom) drawRoomLabels(myRoom, X, Y, t);
+  pfm('signs+fx');
   if (!myRoom) drawSunlight(t, night);
   else {                                   // indoors: warm lamp light from the middle of the room, darker corners
     const r = myRoom, cx = (r.x + r.w / 2) * TS + X, cy = (r.y + r.h / 2) * TS + Y, R0 = Math.max(r.w, r.h) * TS * .62;
@@ -2481,18 +2491,23 @@ function draw(t) {
     ctx.fillStyle = gl; ctx.fillRect(r.x * TS + X, r.y * TS + Y, r.w * TS, r.h * TS);
   }
   if (myRoom?.rk === 'bar') drawBarFx(myRoom, X, Y, t);
+  pfm('sunlight');
   if (!myRoom) { drawRain(t); drawAtmos(t, night, A); }
+  pfm('atmos');
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
   if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); if (!myRoom) drawLights(X, Y, dark); }
+  pfm('night+lights');
   if (!myRoom) drawZTint(t);
   drawHeads(X, Y);
   if (myRoom && myRoom.rk === 'office' && dark > 0) sign(`💡 ไฟปิดแล้ว (เลิกงาน ${hhmm(G.shift.ot)})`, VW / 2, VH * .2, { size: 14 });
   // short fade through black when you go through a door or a gate
   const fp = (performance.now() - fadeT) / 350;
   if (fp < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - fp})`; ctx.fillRect(0, 0, VW, VH); }
+  pfm('heads');
   if (!ECO || t - (window.__miniT || 0) > 250) { window.__miniT = t; drawMini(); }
+  pfm('minimap');
 }
 // 🍸 the night bar's show lights: the room is dimmed, coloured spotlights sweep the floor, a mirror ball throws sparkles and
 // laser fans shoot from the stage. Everything pulses faster while someone sings. Closed (daytime): just the dim room.
@@ -7022,7 +7037,7 @@ function stockPanel(p, st) {
   const maxBuy = Math.max(0, Math.floor((me.money - G.stockFee[1]) / (price * (1 + G.stockFee[0]))));
   const pl = hold ? (price - hold[1]) * hold[0] : 0;
   const ranges = [[30, '15 นาที'], [60, '30 นาที'], [120, '1 ชม.'], [240, '2 ชม.']].map(([k, l]) => B(l, { fn: 'qtab', set: { sn: k } }, n === k ? 'primary' : '')).join('');
-  return `<div class="sub">เปิดตามเวลาธนาคาร · ราคาเปลี่ยนทุก 30 วินาที · ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% (ขั้นต่ำ ${money(G.stockFee[1])}) · ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</div>
+  return `<div class="sub">เปิดตามเวลาธนาคาร · ราคาเปลี่ยนทุก 30 วินาที · ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% (ขั้นต่ำ ${money(G.stockFee[1])}) · ขายได้กำไรเสียภาษี 15% ของกำไร · ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</div>
     <div class="jobbox">💼 พอร์ตของคุณ มูลค่า <b>${money(Math.round(port.v))}</b>${port.c ? ` · ${port.v - port.c >= 0 ? 'กำไร' : 'ขาดทุน'} <b style="color:${port.v - port.c >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(port.v - port.c)))}</b> (${((port.v / port.c - 1) * 100).toFixed(1)}%)` : ' · ยังไม่มีหุ้น'}</div>
     <div class="skList">${list}</div>
     <div class="skHead"><div>${meta.icon} <b>${row[0]}</b> ${esc(meta.name)}<small>${esc(meta.desc)}</small></div><div class="skBig">${price.toFixed(2)}<small>${pct(row[2])} <i>24 ชม.เกม</i></small></div></div>
@@ -7174,6 +7189,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29econ1', d: '29 พ.ย.', items: ['💰 ปรับเศรษฐกิจกันเงินเฟ้อ: รางวัลเงินเมื่อสนิทชาวเมืองขึ้นระดับใหม่เป็น 300 / 800 / 2,000 / 4,000 / 6,000 / 10,000 LC (ที่ได้ไปแล้วไม่หาย)', '📈 หุ้น: ค่าธรรมเนียม 1% · ขายได้กำไรเสียภาษี 15% ของกำไร (ขาดทุนไม่เสีย)', '🎮 มินิเกมอาชีพทุกเกมได้เงินสูงสุดเกมละ 4,000 LC ต่อวัน (EXP อาชีพยังขึ้นตามปกติ)'] },
   { v: '2026-11-29xpcap', d: '29 พ.ย.', items: ['⭐ แก้ EXP อาชีพไม่ขึ้น: มินิเกมพิมพ์เอกสารที่ได้เงินครบ 4,000 LC แล้ว ยังได้ EXP อาชีพตามปกติ'] },
   { v: '2026-11-29sorryfix', d: '29 พ.ย.', items: ['🛠️ แก้จดหมายชดเชยเซิร์ฟล่มที่ส่งซ้ำทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ต: จากนี้ได้คนละ 1 ครั้ง (ฉบับที่ยังไม่กดรับจะถูกลบ)'] },
   { v: '2026-11-29savelag', d: '29 พ.ย.', items: ['⚡ แก้อาการเกมกระตุกทุก ๆ 5 นาที: ตอนเซิร์ฟเวอร์บันทึกข้อมูลทุกคน จะทยอยบันทึกทีละน้อยแทนทำรวดเดียว'] },
@@ -11685,6 +11701,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
+window.__lt = { PF, get eco() { return ECO; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
