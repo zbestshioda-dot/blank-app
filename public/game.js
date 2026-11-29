@@ -825,6 +825,7 @@ function handle(m) {
     case 'init':
       if (G && G.build && m.build !== G.build) $('#updBar').classList.remove('hidden');
       if (restartAt) { restartAt = 0; restartBar(false); toast('อัปเดตเสร็จแล้ว เล่นต่อได้เลย', '✨'); }     // a new version was deployed
+      if (!G) setTimeout(() => FX.play('jingle', .8), 400);   // 🎵 town hook once per visit
       G = m; myId = m.id; setTimeout(joyFixShow, 0); if (isPwa()) setTimeout(() => me?.nb?.done && send({ t: 'nb.pwa', on: 1 }), 5000); /* 📲 home-screen 💎50 */ setTimeout(pushRefresh, 4000); pushAskAt = Date.now() + 4 * 60e3; adsInit(); P.clear(); buildAreas(); chCache.clear(); buildStaff(); fixId = 0; afkSent = false; running = false; $('#actBtn').classList.remove('run'); $('#runBtn').classList.remove('on'); lastInput = performance.now();
       creds = m.relog ? { name: m.relog.name, tok: m.relog.tok } : creds.tok ? { name: creds.name, tok: creds.tok } : { name: creds.name, pin: creds.pin }; localStorage.setItem('lt_creds', JSON.stringify(creds)); if (gPendLink) { const gc = gPendLink; gPendLink = null; setTimeout(() => send({ t: 'glink', google: gc }), 500); } promo.stop(); gMode = 'link';
       $('#login').classList.add('hidden'); $('#hud').classList.remove('hidden'); document.body.classList.add('inGame');
@@ -7251,6 +7252,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30jingle1', d: '30 พ.ย.', items: ['🎵 เพลงประจำเมือง "ชี-วิต-นี้-เลือก-ได้" ดังตอนเข้าเมืองและตอนเลเวลอัป'] },
   { v: '2026-11-30sfx2', d: '30 พ.ย.', items: ['🔊 เปิด/ปิดเมนูมีเสียงระนาดเบาๆ แล้ว', '🎁 ได้ของขวัญ · 🙏 ทำบุญ · 🔑 ได้กุญแจ · 🏡 บ้าน · 💍 แต่งงาน · 🩺 ตรวจโรค มีเสียงแล้ว'] },
   { v: '2026-11-30ui2', d: '30 พ.ย.', items: ['💎 เติมเงินได้ที่ปุ่ม + ข้างเพชร · 🎟️ พาสเมืองย้ายไปอยู่ในปุ่ม 🎉 กิจกรรม'] },
   { v: '2026-11-30ui1', d: '30 พ.ย.', items: ['📱 หน้าจอมือถือโล่งขึ้น: ปุ่มเรียงใต้แผนที่ กิจกรรมรวมในปุ่ม 🎉 เควสต์เป็นปุ่มเล็ก 📜 ปุ่มขี่รถอยู่ใน ⋯ เพิ่มเติม', '🎒 กระเป๋ากับ ✏️ หน้าแก้ไขโชว์ใช้ง่ายขึ้น: แตะเลือกได้เลย แบ่งแท็บชัดเจน', '📲 มือถือในเกมมีช่องค้นหาแอป นาฬิกาเล็กลง เห็นแอปมากขึ้น'] },

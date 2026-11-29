@@ -81,7 +81,12 @@ window.FX = (() => {
       noise(0.05, { freq: kind === '=' || kind === ',' ? 2600 : 900, q: 1.5, vol: kind === 's' ? 0.05 : 0.035 });
     },
     // the game's signature motif "ติง ติง ตะ-ติ๊ง แล้วกรอ": same 4 notes every level-up / quest / achievement so players learn it
-    levelup() { [T(2), T(4), T(7), T(9)].forEach((f, i) => ranat(f, i * (i === 3 ? 0.1 : 0.085))); roll(T(14), 0.38, 8); tone(T(14), 0.9, { vol: 0.06, at: 0.4, attack: 0.05 }); },
+    // 🎵 Lifetown signature: 5 ranat notes sung like "ชี-วิต-นี้-เลือก-ได้" (rises, dips, lands high), then a กรอ roll. Same hook on entering town and every level-up.
+    jingle(k = 1) {
+      [[4, 0], [7, .13], [9, .26], [7, .46], [11, .6]].forEach(([n, at], i) => { ranat(T(n), at, k * (i === 4 ? 1.15 : .9)); ranat(T(n) / 2, at, k * .35); });
+      roll(T(14), 0.74, 8, k * .8); tone(T(11), 1.1, { vol: 0.07 * k, at: 0.6, attack: 0.04 }); tone(T(4) / 2, 1.2, { vol: 0.06 * k, at: 0.6, attack: 0.05 });
+    },
+    levelup() { SFX.jingle(); },
     chime() { [T(4), T(7), T(11)].forEach((f, i) => ranat(f, i * 0.09, .8)); },
     bell(k = 1) {   // big temple bell: low gong with slow-beating partials and a long tail (k: loudness, <1 = far away)
       [[98, .3], [196.5, .16], [262, .1], [331, .07], [494, .04]].forEach(([f, v]) => { tone(f, 4.2, { vol: v * k, attack: 0.004 }); tone(f * 1.006, 3.6, { vol: v * .5 * k, attack: 0.004 }); });
