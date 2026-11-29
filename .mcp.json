@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "token-savior": {
+      "command": "uvx",
+      "args": ["-q", "--from", "token-savior[mcp]==1.0.0", "--with", "mcp<2", "token-savior"],
+      "env": {
+        "WORKSPACE_ROOTS": "${CLAUDE_PROJECT_DIR:-.}",
+        "TOKEN_SAVIOR_CLIENT": "claude-code"
+      }
+    }
+  }
+}
