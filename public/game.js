@@ -187,8 +187,23 @@ const OUTFIT_SHEET = { rancher: 'farmer', bartender: 'tuxedo', templeboy: 'scout
 const ofName = o => o ? (me?.gender === 'f' && o.nf ? o.nf : o.name) : '';
 const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1', 'up0', 'up1'], side: ['left0', 'left1', 'left0', 'left2'] };
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)
+// 👽 the aliens fire light out of their eyes for a moment every few seconds: down at the camera from the front, ahead from the side
+function eyeBeams(px, py, H, t, sx, hue) {
+  const c = t % 4200; if (c > 1500) return; const a = Math.sin(c / 1500 * Math.PI), ey = py - H * .74, L = TS * 3.2;
+  const eyes = sx ? [[px + sx * H * .1, ey]] : [[px - H * .085, ey], [px + H * .085, ey]];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const [x, y] of eyes) {
+    const x2 = x + sx * L, y2 = y + (sx ? TS * .25 : L), g = ctx.createLinearGradient(x, y, x2, y2);
+    g.addColorStop(0, `hsla(${hue},100%,85%,${.95 * a})`); g.addColorStop(.4, `hsla(${hue},100%,60%,${.55 * a})`); g.addColorStop(1, `hsla(${hue},100%,50%,0)`);
+    const w = H * .05, nx = sx ? 0 : 1, ny = sx ? 1 : 0;   // the beam widens as it goes
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - nx * w * .4, y - ny * w * .4); ctx.lineTo(x2 - nx * w * 3, y2 - ny * w * 3); ctx.lineTo(x2 + nx * w * 3, y2 + ny * w * 3); ctx.lineTo(x + nx * w * .4, y + ny * w * .4); ctx.fill();
+    const r = ctx.createRadialGradient(x, y, 0, x, y, H * .12); r.addColorStop(0, `hsla(${hue},100%,92%,${a})`); r.addColorStop(1, `hsla(${hue},100%,60%,0)`);
+    ctx.fillStyle = r; ctx.beginPath(); ctx.arc(x, y, H * .12, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawAura(px, py, H, t, front, gold) {
-  const fox = gold === 'fox', reap = gold === 'reaper'; if (fox || reap) gold = false;   // 💀 reaper: a blood-red glow, red embers and dark red smoke   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
+  const fox = gold === 'fox', reap = gold === 'reaper', al = gold === 'alien' ? 112 : gold === 'alien2' ? 282 : null; if (fox || reap || al != null) gold = false;   // 👽 aliens glow in their own colour (al = hue)   // 💀 reaper: a blood-red glow, red embers and dark red smoke   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
   const cy = py - H * .45, angel = gold === 'angel', fairy = gold === 'fairy', soft = angel || fairy;   // 😇 angel: white-gold light, halo and falling feathers · 🧚 fairy: pink-lilac glitter
   ctx.save();
   if (!front) {
@@ -196,11 +211,12 @@ function drawAura(px, py, H, t, front, gold) {
     if (angel) { g.addColorStop(0, 'rgba(255,252,230,.7)'); g.addColorStop(.55, 'rgba(255,236,170,.34)'); g.addColorStop(1, 'rgba(255,220,120,0)'); }
     else if (fairy) { g.addColorStop(0, 'rgba(255,214,242,.7)'); g.addColorStop(.55, 'rgba(238,160,255,.34)'); g.addColorStop(1, 'rgba(200,100,255,0)'); }
     else if (gold) { g.addColorStop(0, 'rgba(255,236,150,.7)'); g.addColorStop(.55, 'rgba(255,190,50,.38)'); g.addColorStop(1, 'rgba(200,120,0,0)'); }
+    else if (al != null) { g.addColorStop(0, `hsla(${al},100%,72%,.7)`); g.addColorStop(.55, `hsla(${al},95%,55%,.38)`); g.addColorStop(1, `hsla(${al},90%,40%,0)`); }
     else if (reap) { g.addColorStop(0, 'rgba(255,90,70,.75)'); g.addColorStop(.55, 'rgba(220,20,30,.45)'); g.addColorStop(1, 'rgba(120,0,0,0)'); }
     else if (fox) { g.addColorStop(0, 'rgba(255,190,232,.6)'); g.addColorStop(.55, 'rgba(255,120,200,.32)'); g.addColorStop(1, 'rgba(255,90,180,0)'); }
     else { g.addColorStop(0, 'rgba(200,130,255,.75)'); g.addColorStop(.55, 'rgba(130,50,235,.42)'); g.addColorStop(1, 'rgba(60,0,120,0)'); }
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, r * .78, r, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = angel ? `rgba(255,248,200,${.45 + Math.sin(t / 300) * .2})` : fairy ? `rgba(255,190,240,${.45 + Math.sin(t / 300) * .2})` : gold ? `rgba(255,220,120,${.4 + Math.sin(t / 300) * .2})` : reap ? `rgba(255,60,50,${.5 + Math.sin(t / 300) * .2})` : fox ? `rgba(255,170,225,${.4 + Math.sin(t / 300) * .2})` : `rgba(214,170,255,${.35 + Math.sin(t / 300) * .2})`; ctx.lineWidth = 2;
+    ctx.strokeStyle = angel ? `rgba(255,248,200,${.45 + Math.sin(t / 300) * .2})` : fairy ? `rgba(255,190,240,${.45 + Math.sin(t / 300) * .2})` : gold ? `rgba(255,220,120,${.4 + Math.sin(t / 300) * .2})` : reap ? `rgba(255,60,50,${.5 + Math.sin(t / 300) * .2})` : al != null ? `hsla(${al},100%,65%,${.5 + Math.sin(t / 300) * .2})` : fox ? `rgba(255,170,225,${.4 + Math.sin(t / 300) * .2})` : `rgba(214,170,255,${.35 + Math.sin(t / 300) * .2})`; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(px, py - 2, H * .36 * pul, H * .11 * pul, 0, 0, 7); ctx.stroke();
   }
   ctx.globalCompositeOperation = 'lighter';
@@ -208,7 +224,7 @@ function drawAura(px, py, H, t, front, gold) {
     const a = t / 900 + i * Math.PI * 2 / 9, z = Math.sin(a);
     if ((z > 0) !== front) continue;
     const rise = ((t / 1600 + i * .37) % 1), x = px + Math.cos(a) * H * .38, y = py - H * (.08 + rise * .85), s = (1.6 + z * .8) * (1 - rise * .5) * H / 60;
-    ctx.fillStyle = `hsla(${angel ? 46 + i * 3 : fairy ? 300 + i * 8 : gold ? 42 + i * 2 : reap ? (i * 4) % 20 : fox ? 320 + i * 4 : 270 + i * 9},100%,${(soft ? 82 : 70) + z * 8}%,${.85 * (1 - rise)})`;
+    ctx.fillStyle = `hsla(${angel ? 46 + i * 3 : fairy ? 300 + i * 8 : gold ? 42 + i * 2 : reap ? (i * 4) % 20 : al != null ? al + i * 3 : fox ? 320 + i * 4 : 270 + i * 9},100%,${(soft ? 82 : 70) + z * 8}%,${.85 * (1 - rise)})`;
     ctx.beginPath(); ctx.arc(x, y, Math.max(1.5, s * 2.2), 0, 7); ctx.fill();
   }
   if (front && angel) {                                                          // a glowing halo over the head and a few feathers drifting down
@@ -3642,7 +3658,7 @@ function drawPlayer(p, X, Y, t) {
     [...P.values()].filter(o => o.ps === p.id).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
   }
-  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'reaper') && !lying, gold = p.of === 'angel' ? (p.g === 'f' ? 'fairy' : 'angel') : p.of === 'kitsune' ? 'fox' : p.of === 'reaper' ? 'reaper' : p.of === 'thai', now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
+  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying, gold = p.of === 'angel' ? (p.g === 'f' ? 'fairy' : 'angel') : p.of === 'kitsune' ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : p.of === 'thai', now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
   ctx.save();
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
@@ -3654,6 +3670,7 @@ function drawPlayer(p, X, Y, t) {
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (aura) drawAura(px, py, H, now0, true, gold);
+  if ((p.of === 'alien' || p.of === 'alien2') && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
   const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
   if (umb) drawUmbrella(px, py - H * .97 - bob + (sitting ? H * .19 : 0), H, p.id, now0);   // ☂️ in the rain (the name tag moves up above it)
   const mine = p.id === myId, top = lying ? py0 - TS * .9 : py - H * .97 - bob + (sitting ? H * .19 : 0);
