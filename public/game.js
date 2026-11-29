@@ -7251,7 +7251,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-11-30sfx1', d: '30 พ.ย.', items: ['🔊 เปิด/ปิดเมนูมีเสียงระนาดเบาๆ แล้ว'] },
+  { v: '2026-11-30sfx2', d: '30 พ.ย.', items: ['🔊 เปิด/ปิดเมนูมีเสียงระนาดเบาๆ แล้ว', '🎁 ได้ของขวัญ · 🙏 ทำบุญ · 🔑 ได้กุญแจ · 🏡 บ้าน · 💍 แต่งงาน · 🩺 ตรวจโรค มีเสียงแล้ว'] },
   { v: '2026-11-30ui2', d: '30 พ.ย.', items: ['💎 เติมเงินได้ที่ปุ่ม + ข้างเพชร · 🎟️ พาสเมืองย้ายไปอยู่ในปุ่ม 🎉 กิจกรรม'] },
   { v: '2026-11-30ui1', d: '30 พ.ย.', items: ['📱 หน้าจอมือถือโล่งขึ้น: ปุ่มเรียงใต้แผนที่ กิจกรรมรวมในปุ่ม 🎉 เควสต์เป็นปุ่มเล็ก 📜 ปุ่มขี่รถอยู่ใน ⋯ เพิ่มเติม', '🎒 กระเป๋ากับ ✏️ หน้าแก้ไขโชว์ใช้ง่ายขึ้น: แตะเลือกได้เลย แบ่งแท็บชัดเจน', '📲 มือถือในเกมมีช่องค้นหาแอป นาฬิกาเล็กลง เห็นแอปมากขึ้น'] },
   { v: '2026-11-30name1', d: '30 พ.ย.', items: ['🏙️ เมืองของเรามีชื่อเป็นทางการแล้ว: Lifetown ชีวิตนี้เลือกได้ (คาสิโน วัด แท็กซี่ หนังสือพิมพ์ ใช้ชื่อใหม่หมด)'] },
@@ -11337,7 +11337,7 @@ function onMeDiff(a, b) {
   if (!a.down && b.down) { FX.play('fail'); closePanel(); }
   if (a.down && !b.down) FX.play('heal');
 }
-const ICON_SFX = { '🍳': 'sizzle', '🍛': 'munch', '🍜': 'munch', '🍲': 'munch', '🥗': 'munch', '😴': 'sleep', '😌': 'sleep', '🏥': 'heal', '💉': 'heal', '💓': 'heal', '🎓': 'levelup', '🌱': 'pop', '📦': 'pop', '🔔': 'ding', '🛵': 'notice' };
+const ICON_SFX = { '🍳': 'sizzle', '🍛': 'munch', '🍜': 'munch', '🍲': 'munch', '🥗': 'munch', '😴': 'sleep', '😌': 'sleep', '🏥': 'heal', '💉': 'heal', '💓': 'heal', '🎓': 'levelup', '🌱': 'pop', '📦': 'pop', '🔔': 'ding', '🛵': 'notice', '🎁': 'chime', '🎉': 'chime', '🏡': 'chime', '💍': 'chime', '💞': 'chime', '🙏': 'pray', '🔑': 'ding', '📖': 'ding', '🪪': 'ding', '🔎': 'notice', '🩺': 'heal' };
 function toastSfx(m) { if (!m.ok) return FX.play('fail'); if (ICON_SFX[m.icon]) FX.play(ICON_SFX[m.icon]); }
 // the float lands 2-3 tiles out, in the direction with the most open water
 let castT = 0;
