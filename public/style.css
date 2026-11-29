@@ -2338,3 +2338,10 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 #foxPop .foxBan canvas{width:84px;height:112px}
 #foxPop .pbX{position:absolute;top:6px;right:6px;z-index:2}
 #foxPop .foxTx{padding-right:34px}.foxBan s{white-space:nowrap}
+/* 🏷️ market sell tab: compact cards, tap one to open the sell sheet stuck to the bottom of the panel */
+.sellCard{cursor:pointer}.sellCard .item{padding:5px 8px}.sellCard.on .item{border-color:#e0a020;background:#fff6d8}
+.sellCard .em canvas{width:40px;height:30px}.sellGo{font-size:22px;color:var(--mut);padding:0 4px}.npcP{color:var(--mut);font-size:.9em}
+.sellSheet{position:sticky;bottom:-2px;z-index:3;margin:8px -4px 0;padding:10px 10px 12px;background:#fffaf0;border:3px solid #e0a020;border-radius:16px 16px 10px 10px;box-shadow:0 -6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
+.ssHead{display:flex;align-items:center;gap:8px}.ssHead b{font-size:1.05em}.ssHead small{color:var(--mut);flex:1;min-width:0}.ssHead .ssX{padding:4px 10px}
+.ssRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ssRow>span{width:62px;font-weight:600}.ssRow input{width:84px;flex:1;min-width:64px;text-align:center}
+.ssRow button{padding:6px 9px}.ssGo{display:grid;grid-template-columns:1fr;gap:6px}.ssGo button{width:100%}

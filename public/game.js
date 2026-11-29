@@ -5322,6 +5322,9 @@ const FN = {
   soilStore() { const h = wd?.houses?.[me.house]; if (!h) return; for (const k of me.furniture || []) if (G.shop.furniture[fbase(k)]?.tile && furnPos(h, k)) send({ t: 'hplace', k, store: 1 }); },
   stock(m, root) { const q = m.qty || Math.floor(+root.querySelector('#skQty')?.value || 0); if (!(q > 0)) return toast('ใส่จำนวนหุ้น', '📈', false); send(m.st ? { t: 'act', st: m.st, a: 'stock', op: m.op, id: m.id, qty: q } : { t: 'stock', op: m.op, id: m.id, qty: q }); },   // from the phone: no bank needed
   callMin() { closePanel(); toast('ย่อสายไว้แล้ว แตะแถบ 📞 ด้านบนเพื่อเปิด', '📞'); },
+  lpAdj(m, root) { const i = root.querySelector('#lp_' + m.id); if (i) i.value = Math.max(1, Math.round(m.set || (+i.value || 0) * m.k)); },
+  lqAdj(m, root) { const i = root.querySelector('#lq_' + m.id); if (i) i.value = Math.max(1, Math.min(m.max, m.set || (+i.value || 0) + m.d)); },
+  npcSell(m, root) { const q = Math.max(1, Math.min(m.max, Math.floor(+root.querySelector('#lq_' + m.item)?.value || 0))); send({ t: 'act', st: m.st, a: 'sell', item: m.item, qty: q }); },
   list(m, root) {
     const v = Math.floor(+root.querySelector('#lp_' + m.item).value || 0), qi = root.querySelector('#lq_' + m.item);
     const qty = m.qty || Math.max(1, Math.min(m.max || 1, Math.floor(+qi?.value || 0)));   // qty 0 = the amount typed in the box
@@ -7224,6 +7227,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30mkt1', d: '30 พ.ย.', items: ['🏪 หน้าขายของในตลาดใหม่ อ่านง่ายขึ้น: แตะของที่จะขาย แล้วเลือกราคา (−10% / ราคาตลาด / +10%) กับจำนวนในแผงด้านล่าง', '🥚 ไข่สัตว์เลี้ยงไม่โผล่ในหน้าขายแล้ว (ขายไม่ได้อยู่แล้ว)'] },
   { v: '2026-11-29town2', d: '29 พ.ย.', items: ['🙏 อาชีพพระมีภารกิจ 20 เรื่อง รับได้ทั้งวัน เลเวลขึ้นทันอาชีพอื่นแล้ว', '🐷 ชุดนอนน้องหมูใหม่ (ชาย/หญิง) ที่ร้านแฟชั่น 29,999', '🏠 พื้นห้องใหม่ 11 แบบ ซื้อไปปูบ้านได้', '✨ เมืองสวยขึ้นตอนกลางคืน: ไฟประดับที่ลาน หิ่งห้อย ประภาคาร ดอกบัวในทะเลสาบ', '🎭 ฉากชาวเมืองในร้านขึ้นน้อยลง'] },
   { v: '2026-11-29map1', d: '29 พ.ย.', items: ['🏮 ทางไปสวนสนุกมีโคมไฟกับกระบะดอกไม้เรียงสองข้างทาง เดินกลางคืนสวยขึ้น', '💡 หน้าฟิตเนสกับร้านสัตว์เลี้ยงสาขา 2 มีเสาไฟกับดอกไม้ มองเห็นจากไกลแล้ว', '🍸 หน้าบาร์ชิลล์ราตรีมีโคมไฟแขวนเพิ่ม'] },
   { v: '2026-11-29gfx1', d: '29 พ.ย.', items: ['🌤️ มือถือเห็นเงาตึกและต้นไม้แล้ว (เงาหมุนตามเวลาของวัน) และเกมลื่นขึ้นทั้งกลางวัน เย็น กลางคืน', '💡 แสงไฟถนน ไฟร้าน ไฟรถ และท้องฟ้าเย็น/กลางคืน วาดแบบใหม่ เบาเครื่องขึ้นมาก หน้าตาเหมือนเดิม', '🔋 โหมดประหยัดแบตมี 2 ขั้น: เครื่องที่ยังช้าอยู่จะลดเอฟเฟกต์เล็ก ๆ (หมอก หิ่งห้อย แสงลำ) ให้เองอัตโนมัติ'] },
@@ -8824,13 +8828,17 @@ function renderPanel(p) {
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {
-        const inv = Object.entries(me.inv).filter(([id, q]) => q > 0 && match(id));
-        body = inv.map(([id, q]) => {
-          const it = G.items[id], m2 = { ...(mk[id] || {}), ...(me.npcp?.[id] ? { npc: me.npcp[id] } : {}) }, sug = m2.n ? Math.max(1, m2.best - 1) : Math.round(m2.ref || it.base);
-          return itemRow(id, '', `มี ${q} · ราคาตลาด ~${money(m2.ref || it.base)} · ผู้เล่นขายถูกสุด ${m2.n ? money(m2.best) : '—'} · <span style="color:var(--bad)">NPC รับซื้อแค่ ${money(m2.npc || 0)}</span>`) +
-            `<div class="rowf" style="margin:-2px 0 6px"><input id="lp_${id}" type="number" min="1" value="${sug}" style="width:90px"> <span class="sub" style="margin:0">LC/ชิ้น</span>${q > 1 ? `<input id="lq_${id}" type="number" inputmode="numeric" min="1" max="${q}" value="${Math.ceil(q / 2)}" style="width:60px" title="จำนวนที่จะวาง"> <span class="sub" style="margin:0">ชิ้น</span>${B('วางตามจำนวน', { fn: 'list', st, item: id, qty: 0, max: q })}` : ''}${B('วาง 1', { fn: 'list', st, item: id, qty: 1 })}${B(`วางหมด ${q}`, { fn: 'list', st, item: id, qty: q }, 'good')}${B(`NPC ${money((m2.npc || 0) * q)}`, { t: 'act', st, a: 'sell', item: id, qty: 'all' })}</div>`;
-        }).join('');
-        body = `<div class="sub">💡 <b>วางขายให้ผู้เล่น</b>ได้ราคาดีกว่ามาก (ตลาดหัก 5% · ขายได้แม้ออฟไลน์) · ขาย NPC ได้เงินทันทีแต่ราคาต่ำมาก</div>${search}${cats}${body || '<div class="sub">ไม่มีของที่ตรงกับตัวกรอง</div>'}`;
+        const inv = Object.entries(me.inv).filter(([id, q]) => q > 0 && match(id) && !G.items[id].egg && G.items[id].base > 0);   // eggs and no-price things cannot be sold
+        const ref = id => { const m2 = mk[id] || {}; return Math.round(m2.ref || G.items[id].base); }, npcOf = id => me.npcp?.[id] || mk[id]?.npc || 0;
+        body = inv.sort((x, y) => ref(y[0]) * y[1] - ref(x[0]) * x[1]).map(([id, q]) => `<div class="sellCard${p.sel === id ? ' on' : ''}" data-m='${JSON.stringify({ fn: 'mtab', set: { sel: p.sel === id ? '' : id } })}'>` +
+          itemRow(id, '<span class="sellGo">›</span>', `มี <b>${q}</b> · ตลาด ~<b>${money(ref(id))}</b> <span class="npcP">· NPC ${money(npcOf(id))}</span>`) + '</div>').join('');
+        const sid = p.sel && me.inv[p.sel] > 0 && G.items[p.sel] ? p.sel : '', sq = sid ? me.inv[sid] : 0, m3 = mk[sid] || {};
+        const sug = sid ? (m3.n ? Math.max(1, m3.best - 1) : ref(sid)) : 0;
+        const sheet = sid ? `<div class="sellSheet"><div class="ssHead">${itemIco(sid, 44, 34)} <b>${esc(G.items[sid].name)}</b> <small>มี ${sq} ชิ้น${m3.n ? ` · ผู้เล่นขายถูกสุด ${money(m3.best)}` : ''}</small>${B('✕', { fn: 'mtab', set: { sel: '' } }, 'ssX')}</div>
+          <div class="ssRow"><span>ราคา/ชิ้น</span>${B('−10%', { fn: 'lpAdj', id: sid, k: .9 })}<input id="lp_${sid}" type="number" inputmode="numeric" min="1" value="${sug}">${B('+10%', { fn: 'lpAdj', id: sid, k: 1.1 })}${B('ราคาตลาด', { fn: 'lpAdj', id: sid, set: ref(sid) })}</div>
+          <div class="ssRow"><span>จำนวน</span>${B('−', { fn: 'lqAdj', id: sid, d: -1, max: sq })}<input id="lq_${sid}" type="number" inputmode="numeric" min="1" max="${sq}" value="${sq}">${B('+', { fn: 'lqAdj', id: sid, d: 1, max: sq })}${B('ทั้งหมด', { fn: 'lqAdj', id: sid, set: sq, max: sq })}</div>
+          <div class="ssGo">${B('🏷️ วางขายให้ผู้เล่น', { fn: 'list', st, item: sid, qty: 0, max: sq }, 'good big')}${B(`💰 ขาย NPC ทันที (ชิ้นละ ${money(npcOf(sid))})`, { fn: 'npcSell', st, item: sid, max: sq }, 'big')}</div></div>` : '';
+        body = `<div class="sub">💡 <b>วางขายให้ผู้เล่น</b>ได้ราคาดีกว่ามาก (ตลาดหัก 5% · ขายได้แม้ออฟไลน์) · ขาย NPC ได้เงินทันทีแต่ราคาต่ำมาก</div>${search}${cats}<div class="list">${body || '<div class="sub">ไม่มีของที่ตรงกับตัวกรอง</div>'}</div>${sheet}`;
       } else {
         body = (me.listings || []).map(L => itemRow(L.item, B('เก็บคืน', { t: 'act', st, a: 'unlist', id: L.id }, 'warn'), `${L.qty} ชิ้น · ${money(L.price)}/ชิ้น`)).join('') || '<div class="sub">ยังไม่ได้วางขายอะไร</div>';
         body = `<div class="list">${body}</div>`;
@@ -11828,6 +11836,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
+window.__lt = { PF, openPanel, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();

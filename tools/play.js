@@ -1,5 +1,5 @@
 'use strict';
-// node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms]
+// node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms] [--js "code run in the page"]
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--cpu 4] slow the CPU down 4x like a phone
 // Boots the game on a scratch data dir (never /data), makes a test account, optionally edits its save
@@ -50,7 +50,7 @@ const BENCH = secs => new Promise(done => {
     const set = arg('set', '');
     if (set) {   // edit the save while the server is down
       const f = path.join(DIR, 'players.json'), all = JSON.parse(fs.readFileSync(f)), a = all.find(x => x.login === LOGIN);
-      for (const kv of String(set).split(',')) { const [k, v] = kv.split('='); a[k] = v === '' ? '' : v[0] === '[' ? v.slice(1, -1).split('|').filter(Boolean) : isNaN(+v) ? v : +v; }
+      for (const kv of String(set).split(',')) { const [k, v] = kv.split('='); a[k] = v === '' ? '' : v[0] === '{' ? JSON.parse(v.replace(/;/g, ',')) : v[0] === '[' ? v.slice(1, -1).split('|').filter(Boolean) : isNaN(+v) ? v : +v; }   // {"a":1;"b":2} = an object (; for commas)
       if (!set.includes('created=')) a.created = 1;   // an "old" account (crimes and similar need 1 day)
       fs.writeFileSync(f, JSON.stringify(all));
     }
@@ -70,6 +70,7 @@ const BENCH = secs => new Promise(done => {
       await p.waitForTimeout(500);
     }
     await p.waitForTimeout(+arg('wait', 1000));
+    if (arg('js')) { await p.evaluate(String(arg('js'))).catch(e => errs.push('js: ' + e.message)); await p.waitForTimeout(800); }   // --js "code": run in the page before the screenshot (open a panel, ...)
     await p.screenshot({ path: OUT });
     if (arg('bench')) console.log('bench: ' + JSON.stringify(await p.evaluate(BENCH, +arg('bench'))));
     console.log(`screenshot: ${OUT}\ndata dir: ${DIR}\npage errors: ${errs.length ? '\n  ' + errs.join('\n  ') : 'none'}`);
