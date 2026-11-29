@@ -3876,7 +3876,7 @@ function act(a, m) {
       markMe(a); return toast(a, `🔥 ออเดอร์เข้า! ${D.ITEMS[r.id].icon}${D.ITEMS[r.id].name} ภายใน ${Math.round(limit / 1000)} วินาที — เริ่มที่ 🧺 ตู้วัตถุดิบ`, '🍳');
     }
     case 'kitchen.serve': {
-      const c = a.cook; if (!c || c.hand !== 'plate') return toast(a, 'ยังไม่มีจานพร้อมเสิร์ฟ', 'ℹ️', false);
+      const c = a.cook; if (!c || c.hand !== 'plate') return toast(a, !c ? 'ยังไม่มีออเดอร์' : c.plated ? 'ไปยกจานที่ 🍽️ โต๊ะจัดจานก่อน แล้วค่อยมาเสิร์ฟ' : 'ยังไม่มีจานพร้อมเสิร์ฟ · ทำครบทุกอย่างแล้ววางที่ 🍽️ โต๊ะจัดจาน', 'ℹ️', false);
       a.cook = null;
       const it = D.ITEMS[c.rid], left = Math.max(0, (c.until - now()) / c.limit), extra = Math.random() < 0.2 * tier(a, 'chef') + (left > .5 ? .1 : 0) ? 1 : 0;
       const tip = Math.round(CHEF_MARGIN * .5 * left * jobPay(a));   // a small tip (was 35% of the dish's price: cooking paid far more than other jobs)

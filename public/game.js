@@ -2153,7 +2153,7 @@ function onAction() {
   if (near.type === 'rgate') { if (t < actCd) return; actCd = t + 800; return doAct(near.id, 'use'); }
   if (near.type === 'rbarn') { if (me.career !== 'rancher' && !me.admin) return toast('ต้องเป็นคนเลี้ยงสัตว์ก่อน · คุยกับลุงทุ่งที่สำนักงานฟาร์มเพื่อสมัครงาน', '🐄', false); if (t < actCd) return; actCd = t + 1200; return doAct(near.id, 'use'); }
   if (/^k(pantry|board|pan|pot|grill|plate)$/.test(near.type)) { if (t < actCd) return; actCd = t + 250; return doAct(near.id, 'use'); }   // cooking battle stations
-  if (near.type === 'kitchen' && me.cook?.hand === 'plate') return doAct(near.id, 'serve');
+  if (near.type === 'kitchen' && me.cook) { if (t < actCd) return; actCd = t + 400; return doAct(near.id, 'serve'); }   // the server decides (the client copy can lag right after picking up the plate)
   if (near.type === 'pier') {                                         // fishing is all on the big button: cast, strike, (hold to reel), lift
     if (!me.cast) { if (t < actCd) return; actCd = t + 900; if (nbFishHelp()) setTimeout(() => toastNow('เหวี่ยงแล้ว! รอทุ่นจม… แล้วกดปุ่มใหญ่', '🎣'), 400); return doAct(near.id, 'cast'); }
     if (me.cast.state === 'fight') return fightPress();
@@ -2753,7 +2753,7 @@ function cookCue(st) {
   const c = me.cook; if (!c) return ['🍳', st.label];
   const held = typeof c.hand === 'number' && c.hand >= 0 ? c.comps[c.hand] : null, where = st.type.slice(1), nx = held?.ops[held.k];
   const AT = { board: 'chop', pan: 'fry', pot: 'boil', grill: 'grill' };
-  if (st.type === 'kitchen') return c.hand === 'plate' ? ['🛎️', 'เสิร์ฟ!'] : ['📋', 'ดูออเดอร์'];
+  if (st.type === 'kitchen') return c.hand === 'plate' ? ['🛎️', 'เสิร์ฟ!'] : c.plated ? ['🍽️', 'ยกจานที่โต๊ะจัดจาน'] : ['📋', 'ยังไม่เสร็จ'];
   if (where === 'pantry') return held ? ['↩️', 'วางคืน'] : c.comps.some(x => x.at === 'pantry') ? ['🧺', 'หยิบวัตถุดิบ'] : ['🧺', 'หยิบครบแล้ว'];
   if (where === 'plate') return held ? (held.k >= held.ops.length ? ['🍽️', 'วางจัดจาน'] : ['⚠️', 'ยังไม่พร้อม']) : c.plated ? ['🍽️', 'ยกจาน'] : ['🍽️', 'โต๊ะจัดจาน'];
   if (held) return AT[where] === nx ? [OPN[nx][0], `วางเพื่อ${OPN[nx][1]}`] : ['⚠️', nx ? `ต้อง${OPN[nx][1]}ที่อื่น` : 'ไปจัดจาน'];
@@ -7166,6 +7166,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29kserve', d: '29 พ.ย.', items: ['🛎️ แก้ครัวใหญ่: กดเสิร์ฟที่เคาน์เตอร์ติดทุกครั้งแล้ว (เดิมบางทีเด้งหน้ารับออเดอร์แทน)'] },
   { v: '2026-11-29fairvote', d: '29 พ.ย.', items: ['🗳️ เลือกตั้งนายกยุติธรรมขึ้น: 1 เครื่อง 1 เสียง · บัญชีต้องสมัครมาเกิน 7 วันและเล่นจริงรวม 60 นาทีขึ้นไปจึงโหวตได้ · โหวตจากเครื่องเดียวกับผู้สมัครไม่นับ'] },
   { v: '2026-11-29promofix', d: '29 พ.ย.', items: ['🎊 แก้เควสต์ «ผู้จัดการไฟแรง»: นับจากตำแหน่งที่ได้จริง (ถึงผู้จัดการ = สำเร็จ) ใครเลเวลพนักงานบริษัทเกินแล้วจะได้เองตอนเข้าเกม'] },
   { v: '2026-11-29foxsale', d: '29 พ.ย.', items: ['🦊 ชุดจิ้งจอกเก้าหาง (ชาย/หญิง) มาแล้ว! ออร่าควันชมพูลอยรอบตัว ราคาเปิดตัว 💎800 ถึง 5 ธ.ค. (หลังจากนั้น 💎1,200) ซื้อที่ร้านแฟชั่น'] },
