@@ -1060,7 +1060,14 @@ if (TOUCH_UI) {
   document.body.classList.add('tui');
   let cbT = 0; const kick = () => { clearTimeout(cbT); cbT = setTimeout(() => { if (cbFolded) return; if (document.activeElement?.id === 'cbIn') kick(); else foldChat(true); }, 15000); };
   $('#chatBox').addEventListener('pointerdown', kick); $('#cbIn').addEventListener('input', kick); $('#cbOpen').addEventListener('click', kick); kick();
-  const TH = $('#thumbs'), MORE = ['runBtn', 'restBtn', 'emoBtn', 'godBtn'];
+  const TH = $('#thumbs'), MORE = ['runBtn', 'restBtn', 'emoBtn', 'godBtn', 'rideBtn'];   // (phones: the ride button sits under ⋯ unless you are riding)
+  { // 🎉 phones: the event tiles fold into one button (the count = how many are on now)
+    const tb = $('#topBar'), ev = document.createElement('button'); ev.className = 'tile'; ev.id = 'evBtn'; ev.type = 'button'; ev.title = 'กิจกรรม'; ev.innerHTML = '<b class="q">🎉</b><em></em>';
+    $('#tbRow').after(ev); ev.onclick = () => { FX.play('click'); tb.classList.toggle('evOpen'); };
+    tb.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t && t !== ev && !t.closest('#tbRow')) tb.classList.remove('evOpen'); });
+    setInterval(() => { const n = [...tb.children].filter(c => c.classList.contains('tile') && c !== ev && !c.classList.contains('hidden') && !c.classList.contains('nbHide')).length; ev.querySelector('em').textContent = n || ''; ev.classList.toggle('hidden', !n); }, 1000);
+  }
+  $('#qBox').addEventListener('click', e => { if ($('#qBox').classList.contains('nb') || !matchMedia('(max-width:600px) and (orientation:portrait)').matches || e.target.closest('#jobLine')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // phones: the quest chip opens the quest list
   $('#moreBtn').onclick = () => { FX.play('click'); TH.classList.toggle('more'); };
   for (const id of MORE) $('#' + id)?.addEventListener('click', () => setTimeout(() => TH.classList.remove('more'), 400));
   setInterval(() => $('#moreBtn').classList.toggle('hidden', !MORE.some(id => { const b = $('#' + id); return b && !b.classList.contains('hidden'); })), 1000);
