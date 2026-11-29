@@ -4921,6 +4921,7 @@ function cookTick(a, t, dt) {
 }
 // ---- job missions (server/missions.js): a short story per career played out in town, step by step
 const MIS = require('./missions');
+const POSNET = require('./posnet'), posSt = POSNET.make();
 // reachable town tiles from (x, y): [x, y, steps] with min..max steps of walking and at least minE straight-line distance
 function reachFrom(x0, y0, min, max, minE = 0) {
   const A = D.AREAS.find(r => r.id === 'town'), sx = Math.floor(x0), sy = Math.floor(y0), out = [];
@@ -7300,10 +7301,9 @@ function tick() {
   const ps = [];
   for (const a of online.values()) if (a.moved) { a.moved = false; ps.push([a.id, +a.x.toFixed(2), +a.y.toFixed(2), a.f]); }
     if (online.size) { botTick(t); npcTick(dt, ps); }
-  if (ps.length) {
-    const hid = new Set([...online.values()].filter(hidden).map(a => a.id));
-    if (!hid.size) broadcast({ t: 'ps', p: ps });
-    else { const pub = JSON.stringify({ t: 'ps', p: ps.filter(q => !hid.has(q[0])) }); for (const o of online.values()) if (o.ws.readyState === 1) o.ws.send(hid.has(o.id) ? JSON.stringify({ t: 'ps', p: ps.filter(q => !hid.has(q[0]) || q[0] === o.id) }) : pub); }
+  {   // 📡 nearby moves every tick, far ones batched every 2 s (server/posnet.js)
+    const hid = new Set([...online.values()].filter(hidden).map(a => a.id)), view = POSNET.frame(posSt, ps, t, hid), str = new Map();
+    for (const o of online.values()) if (o.ws?.readyState === 1) { const sp = o.specOn && online.get(o.specOn), p = view(isAdmin(o) ? { id: o.id, all: 1 } : sp ? { id: o.id, x: sp.x, y: sp.y } : o); if (!p.length) continue; let j = str.get(p); if (!j) str.set(p, j = JSON.stringify({ t: 'ps', p })); o.ws.send(j); }
   }
 
   if (t > wdAt) { wdAt = t + 1000; wdDelta(t); }

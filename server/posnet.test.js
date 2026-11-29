@@ -1,0 +1,20 @@
+'use strict';
+const assert = require('assert'), N = require('./posnet');
+const st = N.make(), none = new Set();
+const me = { id: 1, x: 10, y: 10 }, far = { id: 2, x: 200, y: 10 }, adm = { id: 3, x: 500, y: 500, all: 1 };
+const mv = [[1, 10, 10, 'r'], [2, 200, 10, 'l'], [4, 15, 12, 'r']];
+let v = N.frame(st, mv, 5000, none);   // first call is a batch tick
+assert.strictEqual(v(me).length, 3, 'batch: everyone');
+v = N.frame(st, mv, 5100, none);
+assert.deepStrictEqual(v(me).map(q => q[0]), [1, 4], 'near only');
+assert.deepStrictEqual(v(far).map(q => q[0]), [2], 'the far one sees itself');
+assert.strictEqual(v(adm).length, 3, 'admin sees all');
+v = N.frame(st, [[2, 201, 10, 'l']], 5200, none);
+assert.strictEqual(v(me).length, 0);
+v = N.frame(st, [], 7100, none);
+const b = v(me); assert.deepStrictEqual(b.map(q => q[0]).sort(), [1, 2, 4], 'batch catches up the far player');
+assert.strictEqual(b.find(q => q[0] === 2)[1], 201, 'with the latest spot');
+v = N.frame(st, [], 7200, none); assert.strictEqual(v(me).length, 0, 'batch cleared');
+v = N.frame(st, [[4, 11, 11, 'r']], 7300, new Set([4]));
+assert.strictEqual(v(me).length, 0, 'hidden stays hidden'); assert.strictEqual(v({ id: 4, x: 11, y: 11 }).length, 1, 'but sees itself');
+console.log('posnet ok');
