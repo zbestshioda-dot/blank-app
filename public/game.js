@@ -2297,7 +2297,6 @@ function frame(t) {
   if (panel?.st && (!near || near.id !== panel.st)) closePanel();
   if (panel?.kind === 'player' && !P.get(panel.pid)) closePanel();
   draw(t);
-  nearBtns(t);
 }
 requestAnimationFrame(frame);
 
@@ -4404,49 +4403,12 @@ function staffGreet(n) {
   const t = performance.now(); if (t - n.greetT < 20000) return;
   n.greetT = t; if (n.his) n.cur = n.his[Math.floor(Math.random() * n.his.length)]; n.bubble = n.line(me).trim(); n.bt = t + 5000;
 }
-// two quick buttons over the nearest other player's head (within reach): view their profile / add them as a friend
-let nbFor = null, nbSig = '';
-function nearBtns(t) {
-  const el = $('#nearBtns'), m = myId != null && P.get(myId);
-  let best = null, bd = 2.6;
-  if (m && !panel && !me?.down) for (const p of P.values()) {
-    if (p.id === myId || p.npc || p.bot || p.tagT !== t) continue;      // only players drawn on screen this frame
-    const d = Math.hypot(p.x - m.x, p.y - m.y);
-    if (d < bd) { bd = d; best = p; }
-  }
-  if (!best) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); nbFor = null; return; }
-  const friend = (me.friends || []).some(f => f.n === best.name) || (me.contacts || []).some(c => c.n === best.name);
-  const sig = best.id + '|' + friend;
-  if (sig !== nbSig) {
-    nbSig = sig;
-    el.innerHTML = friend ? '<button data-nb="info">👤 ข้อมูล</button>' : `<button data-nb="info">👤 ข้อมูล</button><button data-nb="add" class="${friend ? 'done' : 'add'}" ${friend ? 'disabled' : ''}>${friend ? '✓ เพื่อนกันแล้ว' : '➕ เพิ่มเพื่อน'}</button>`;
-  }
-  nbFor = best.id;
-  el.style.fontSize = Math.round(TS * .27) + 'px';   // same text size as the name tag
-  el.style.transform = `translate(${Math.round(best.tagX)}px,${Math.round(best.tagY)}px) translate(-50%,-100%)`;
-  el.classList.remove('hidden');
-}
-function initNearBtns() {
-  const el = $('#nearBtns');
-  const stop = e => e.stopPropagation();
-  ['pointerdown', 'touchstart', 'mousedown'].forEach(k => el.addEventListener(k, stop, { passive: true }));
-  el.addEventListener('click', e => {
-    e.stopPropagation();
-    const b = e.target.closest('button'); if (!b || nbFor == null) return;
-    const o = P.get(nbFor); if (!o) return;
-    FX.play('click');
-    if (b.dataset.nb === 'info') openPanel({ kind: 'player', pid: o.id });
-    else if (b.dataset.nb === 'add' && !b.disabled) { send({ t: 'req', kind: 'phone', to: o.id }); b.disabled = true; b.textContent = '⏳ ส่งคำขอแล้ว'; }
-  });
-}
-initNearBtns();
 $('#keyHint').onclick = () => { FX.play('click'); openPanel({ kind: 'keys' }); };
 let NAME_MODE = 'all'; try { NAME_MODE = localStorage.getItem('lt_names') || 'all'; } catch { }
 const NAME_TXT = { all: '🏷️ ป้ายเหนือหัว: แสดงทั้งหมด', name: '🏷️ ป้ายเหนือหัว: แค่ชื่อ', none: '🏷️ ป้ายเหนือหัว: ซ่อนหมด' };
 function nameAndBubble(p, px, top, mine, t = performance.now()) {
   if (p._disg) return;   // 🎭 a disguised human shows no name and no chat
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
-  if (!p.npc && !mine) { p.tagX = px; p.tagY = top - TS * ((p.title ? .8 : .46) + (p.gg ? .16 : 0)); p.tagT = t; }
   if (NAME_MODE === 'none' && !p.red) return chatOnly(p, px, top - TS * .22, t);   // player setting: characters only (chat still shows)
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };
   const icon = p.red ? '🦹' : p.umb ? '☂️' : p.keeper ? p.icon : p.c === 'waiter' ? '🍽️' : p.staff || p.wk ? CAREER_ICON(p.c) || '💬' : p.npc ? '🏘️' : CAREER_ICON(p.c);
@@ -7170,6 +7132,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29tapplayer', d: '29 พ.ย.', items: ['👆 เอาปุ่มข้อมูล/เพิ่มเพื่อนบนหัวออกแล้ว แตะที่ตัวผู้เล่นเพื่อดูข้อมูลและกด ➕ เพิ่มเพื่อน แทน'] },
   { v: '2026-11-29petbike', d: '29 พ.ย.', items: ['🐶 สัตว์เลี้ยงนั่งซ้อนท้ายมอเตอร์ไซค์ได้แล้ว (ตอนเบาะหลังว่าง) ลงรถแล้วมันกระโดดลงมาเดินตามต่อ', '🎵 เพลงกลางวันแบบมีแต่เมโลดี้กลับมาแล้ว (หน้าล็อกอินยังเป็นเพลงเดิม)', '💡 ย้ายเสาไฟหน้าร้านเบเกอรี่ที่ขวางถนนขึ้นไปบนสนามหญ้า'] },
   { v: '2026-11-29mayormod', d: '29 พ.ย.', items: ['🏛️ ตั้งแต่วาระหน้า นายกเมืองได้สิทธิ์ 🛡️ ผู้ช่วยดูแล (ดูรายงาน เตะ ปิดเสียง) ตลอดวาระ ถ้าเตะหรือปิดเสียงมั่ว สิทธิ์จะถูกถอดทันที'] },
   { v: '2026-11-29modtitle', d: '29 พ.ย.', items: ['🛡️ ผู้ช่วยดูแลได้ฉายาพิเศษ «ผู้ดูแลหมู่บ้าน» ลอยบนหัว (เปลี่ยนได้ที่เมนูฉายา) ถ้าพ้นตำแหน่ง ฉายาจะหายไปด้วย'] },
@@ -8314,7 +8277,7 @@ const NEWS = [
     '🗑️ <b>วิ่งเก็บขยะไม่แลค</b> ไม่วาดเมืองซ้อนข้างหลังตอนวิ่ง · ปัดเปลี่ยนเลน/กระโดดติดทันทีไม่ต้องรอยกนิ้ว'] },
   { v: '2026-11-16w', d: '16 พ.ย. (รอบ 23)', items: ['💬 ตัวเลขผู้เล่นที่ออนไลน์ย้ายจากการ์ดสถานะไปอยู่ท้ายแถบแท็บในกล่องแชท แตะเพื่อดูรายชื่อคนที่ออนไลน์'] },
   { v: '2026-11-16v', d: '16 พ.ย. (รอบ 22)', items: [
-    '👥 เดินเข้าใกล้ผู้เล่นคนอื่น จะมีปุ่ม <b>ข้อมูล</b> และ <b>เพิ่มเพื่อน</b> ขึ้นเหนือชื่อเขา',
+    '👥 แตะที่ตัวผู้เล่นคนอื่น เพื่อดู <b>ข้อมูล</b> และ <b>เพิ่มเพื่อน</b>',
     '🚁 แก้บั๊ก<b>เฮลิคอปเตอร์โดนดึงกลับ</b>ตอนบินข้ามตึก',
     '💻 <b>เล่นบนคอมง่ายขึ้น</b> คลิกพื้นเพื่อเดิน · กดเมาส์ค้างเดินตามเมาส์ · ล้อเมาส์ซูม · M แผนที่ · Q เควสต์ · กด H ดูปุ่มลัดทั้งหมด',
     '👆 แก้บั๊กแตะตัวผู้เล่นคนอื่นแล้วโปรไฟล์ไม่เปิด',
@@ -9459,7 +9422,7 @@ function renderPanel(p) {
         ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && job('police') ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
         <div class="grid2" style="margin-bottom:6px">${B((me.blk || []).includes(o.name) ? '🔓 เลิกบล็อก' : '🔇 บล็อก', { fn: 'block', to: o.id, n: o.name })}${B('🚩 รายงาน', { fn: 'report', to: o.id, n: o.name }, 'bad')}</div>
         ${me.mod && !o.adm ? `<div class="grid2" style="margin-bottom:6px">${B('🛡️🔇 ปิดเสียง', { fn: 'modMute', to: o.id, n: o.name }, 'warn')}${B('🛡️👢 เตะออก', { fn: 'modKick', to: o.id, n: o.name }, 'bad')}</div>` : ''}
-        <div class="grid2">${B('🤝 แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, 'primary', far)}${B(known ? '📇 มีเบอร์แล้ว' : '📱 ขอเบอร์', { t: 'req', kind: 'phone', to: o.id }, 'good', far || known)}</div>
+        <div class="grid2">${B('🤝 แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, 'primary', far)}${B(known ? '✓ เพื่อนกันแล้ว' : '➕ เพิ่มเพื่อน', { t: 'req', kind: 'phone', to: o.id }, 'good', far || known)}</div>
         ${o.jl || me.jail ? '' : `<div class="grid2" style="margin-top:6px">${B('👛 ล้วงกระเป๋า', { t: 'crime', k: 'pick', id: o.id }, 'bad', far)}${B('👊 ทำร้าย', { t: 'crime', k: 'hit', id: o.id }, 'bad', far)}</div><div class="sub">😈 ทำผิด = ค่าความดีลด + ติดหมายจับ ⭐ ตำรวจจับเข้าคุก</div>`}
         ${o.veh && G.shop.vehicles[o.veh] && G.shop.vehicles[o.veh].kind !== 'heli' && o.veh !== 'escoot' ? `<div class="jobbox">${G.shop.vehicles[o.veh].kind === 'moto' ? '🛵' : '🚗'} ${esc(o.name)} กำลังขี่${esc(G.shop.vehicles[o.veh].name)}${B(me.pass === o.id ? '🚶 ลงรถ' : G.shop.vehicles[o.veh].kind === 'moto' ? '🛵 ขอซ้อนท้าย' : '🚗 ขอขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'good', far && me.pass !== o.id)}</div>` : ''}
         ${job('doctor') ? `<div class="rowf" style="margin-top:8px">ค่ารักษา ${fee} ${B('💉 เสนอปฐมพยาบาล', { fn: 'heal', to: o.id }, 'good', far)}</div>` : ''}
