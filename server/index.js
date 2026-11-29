@@ -4575,10 +4575,13 @@ function jobGame(a, m) {
     if (J.dayCap) {   // side gigs anyone can play: capped per real day so they never beat a real job
       const d = new Date(now() + 7 * 3600e3).toISOString().slice(0, 10), u = a.jgDay?.d === d ? a.jgDay : (a.jgDay = { d, paid: 0 }), f = J.career ? 'p_' + k : 'paid';   // career games: own bucket each
       pay = Math.max(0, Math.min(pay, J.dayCap - (u[f] || 0))); u[f] = (u[f] || 0) + pay; a.sd = true;
-      if (!pay) toast(a, `วันนี้ได้เงินจาก${J.name}ครบ ${money(J.dayCap)} แล้ว พรุ่งนี้มาใหม่ ${J.career ? '(เข้ากะทำงานยังได้ค่าแรงตามปกติ)' : '(ไปทำอาชีพหลักได้เงินมากกว่า)'}`, J.icon, false);
+      if (!pay && !J.career) toast(a, `วันนี้ได้เงินจาก${J.name}ครบ ${money(J.dayCap)} แล้ว พรุ่งนี้มาใหม่ ${J.career ? '(เข้ากะทำงานยังได้ค่าแรงตามปกติ)' : '(ไปทำอาชีพหลักได้เงินมากกว่า)'}`, J.icon, false);
     }
-    if (pay > 0) { earn(a, pay); addXp(a, score >= J.max * .5 ? 1 : .5); joy(a, score >= J.max * .7 ? 4 : 1); if (J.career) { quest(a, 'work'); if (J.career !== 'office') quest(a, 'job_' + J.career); } }
+    const capped = !pay && score > 0 && !!J.career;   // a job's own game past its daily money cap: still job EXP, just no money
+    if (pay > 0 || capped) { if (pay > 0) earn(a, pay); addXp(a, score >= J.max * .5 ? 1 : .5); joy(a, score >= J.max * .7 ? 4 : 1); if (J.career) { quest(a, 'work'); if (J.career !== 'office') quest(a, 'job_' + J.career); } }
     markMe(a);
+    if (capped) return toast(a, `${J.icon} ${J.name}: ได้ ${score} คะแนน · EXP อาชีพขึ้นตามปกติ (เงินจากเกมนี้วันนี้ครบ ${money(J.dayCap)} แล้ว)`, J.icon);
+    if (!pay && score > 0) return;   // side gig past its cap: the cap toast above already said so
     return toast(a, pay > 0 ? `${J.icon} ${J.name}: ได้ ${score} คะแนน · ค่าแรง ${money(pay)}` : `${J.icon} ${J.name}: รอบนี้ยังไม่ได้คะแนน ลองใหม่นะ`, J.icon, pay > 0);
   }
 }
