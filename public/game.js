@@ -5339,7 +5339,7 @@ const FN = {
   },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
   phMap() { closePanel(); mapZoom = 1; openMap(); },
-  phClose() { closePanel(); },
+  phClose() { phQ = ''; closePanel(); },
   bugReply(m) { const t = prompt('ข้อความที่จะส่งถึงกล่องจดหมายผู้เล่น (เว้นว่าง = ข้อความมาตรฐาน "แก้ไขเรียบร้อยแล้ว")', ''); if (t === null) return; send({ t: 'god', op: 'bugreply', bt: m.bt, login: m.login, text: t.trim() }); },
   fbGroup() { if (!FB_GROUP) return toast('กลุ่มเฟสบุ๊คกำลังจะมาเร็วๆ นี้', '👥', false); try { window.open(FB_GROUP, '_blank', 'noopener'); } catch { location.href = FB_GROUP; } },
   soilStore() { const h = wd?.houses?.[me.house]; if (!h) return; for (const k of me.furniture || []) if (G.shop.furniture[fbase(k)]?.tile && furnPos(h, k)) send({ t: 'hplace', k, store: 1 }); },
@@ -9799,11 +9799,23 @@ document.addEventListener('pointerdown', e => { const el = e.pointerType === 'mo
 document.addEventListener('pointermove', e => { if (!phDrag || !(e.buttons & 1)) return; const dx = e.clientX - phDrag.x; if (Math.abs(dx) > 8) { phDrag.mv = 1; phDrag.el.style.scrollSnapType = 'none'; phDrag.el.scrollLeft = phDrag.sl - dx; } });
 document.addEventListener('pointerup', e => { if (!phDrag) return; const { el, x, mv } = phDrag; phDrag = null; if (!mv) return; el.style.scrollSnapType = ''; const dx = e.clientX - x; phGo(el, phPg + (dx < -40 ? 1 : dx > 40 ? -1 : 0)); addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); });
 document.addEventListener('scroll', e => { const el = e.target; if (!el.classList?.contains('phPages')) return; phPg = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); el.parentNode.querySelectorAll('.phDots i').forEach((d, i) => d.classList.toggle('on', i === phPg)); }, true);
+// 🔍 phone app search: all pages become one grid of the apps whose name matches
+let phQ = '';
+document.addEventListener('input', e => { if (e.target.classList?.contains('phSearch')) { phQ = e.target.value; phFind(phQ); } });
+function phFind(q) {
+  const el = document.querySelector('.phPages'); if (!el) return; q = q.trim().toLowerCase();
+  el.classList.toggle('srch', !!q); el.parentNode.classList.toggle('srching', !!q);
+  let n = 0; el.querySelectorAll('.phApp').forEach(b => { const ok = !q || b.textContent.toLowerCase().includes(q); b.style.display = ok ? '' : 'none'; n += ok; });
+  let no = el.querySelector('.phNone'); if (q && !n) { if (!no) { no = document.createElement('div'); no.className = 'phNone'; el.appendChild(no); } no.textContent = 'ไม่พบแอปชื่อ "' + q + '"'; } else no?.remove();
+}
+setInterval(() => { const b = document.querySelector('.phScr.home .evBan'); if (!b || b.matches(':hover') || b.children.length < 2) return; const w = b.clientWidth, n = Math.round(b.scrollLeft / Math.max(1, w)) + 1; b.scrollTo({ left: n >= b.children.length ? 0 : n * w, behavior: 'smooth' }); }, 5000);   // the event cards rotate
 function phonePanel(p) {
   const tab = p.tab || (call ? 'call' : 'home');
   const dt = me?.date, clock = hhmm(hourNow());
   const status = `<div class="phStat"><b>${clock}</b><span>📶 🔋</span></div>`;
   if (tab === 'home') {
+    const hint0 = (() => { try { if (localStorage.getItem('lt_phHint')) return ''; localStorage.setItem('lt_phHint', 1); } catch { } return '<div class="phHint">👆 ปัดซ้าย-ขวา เพื่อดูแอปอื่น</div>'; })();   // the swipe tip shows once
+    if (phQ) setTimeout(() => phFind(phQ), 0);   // the panel redraws now and then: keep the search
     const badge = k => (k === 'call' && call) || (k === 'mail' && (me.mailN || 0) > 0) || (k === 'bills' && (me.bills || []).length) || (k === 'ach' && achTodo().length) ? '<em></em>' : '';
     const app = ([l, m, i, bk]) => `<button class="phApp" data-m="${esc(JSON.stringify(m))}"><i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>${badge(bk)}<small>${l}</small></button>`;
     const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-m="${esc(JSON.stringify(m))}"><i style="background:${bg}">${e}</i>${l === 'lifebook' && lbUnread() ? '<em></em>' : ''}<small>${l}</small></button>`;
@@ -9815,7 +9827,7 @@ function phonePanel(p) {
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
-    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock"><b>${clock}</b><small>${dt ? `${dt.day} ${G.months[dt.month]}` : ''}</small></div>${evBanners()}<div class="phPages">${pages}</div><div class="phDots">${dots}</div><div class="phHint">👆 ปัดซ้าย-ขวา (คอม: หมุนล้อเมาส์ / ลาก / กดจุด) เพื่อดูแอปอื่น</div><button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
+    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? `${dt.day} ${G.months[dt.month]}` : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}">${evBanners()}<div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
   }
   let body = '';
   if (tab === 'contacts') {
