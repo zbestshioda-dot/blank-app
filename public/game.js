@@ -4644,12 +4644,13 @@ function drawMini() {
   const m = P.get(myId); if (!m) return;
   const mapId = mapOf(areaOf(m.x, m.y)?.id), A = AREA[mapId], base = miniBase[mapId]; if (!base) return;
   // a window that follows you (the town grew too big to show whole): 70 x 52 tiles around you, clamped to the map
-  const MW = 140, MH = 104, mini = $('#mini'); if (mini.width !== MW || mini.height !== MH) { mini.width = MW; mini.height = MH; }
-  const g = mini.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1b2a1e'; g.fillRect(0, 0, MW, MH);
+  // drawn at the screen's pixel density (max 2x) so it stays sharp on phones
+  const R = Math.min(2, Math.max(1, Math.round(devicePixelRatio || 1))), MW = 140, MH = 104, mini = $('#mini'); if (mini.width !== MW * R || mini.height !== MH * R) { mini.width = MW * R; mini.height = MH * R; }
+  const g = mini.getContext('2d'); g.setTransform(R, 0, 0, R, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#1b2a1e'; g.fillRect(0, 0, MW, MH);
   let mmK = 1;   // 🐺 a sniffing wolf sees the whole town shrunk into the minimap (dots stay big)
-  if (WW.ph === 'on' && wwSniffing() && mapId === 'town') { mmK = Math.min(MW / base.width, MH / base.height); g.setTransform(mmK, 0, 0, mmK, (MW - base.width * mmK) / 2, (MH - base.height * mmK) / 2); }
+  if (WW.ph === 'on' && wwSniffing() && mapId === 'town') { mmK = Math.min(MW / base.width, MH / base.height); g.setTransform(mmK * R, 0, 0, mmK * R, (MW - base.width * mmK) / 2 * R, (MH - base.height * mmK) / 2 * R); }
   else { const q = outPos(m.rx, m.ry), fit = (c, size, view) => size <= view ? (size - view) / 2 : clamp(c - view / 2, 0, size - view);
-    const ox = Math.round(fit((q.x - A.x) * 2, base.width, MW)), oy = Math.round(fit((q.y - A.y) * 2, base.height, MH)); g.setTransform(1, 0, 0, 1, -ox, -oy); }
+    const ox = Math.round(fit((q.x - A.x) * 2, base.width, MW)), oy = Math.round(fit((q.y - A.y) * 2, base.height, MH)); g.setTransform(R, 0, 0, R, -ox * R, -oy * R); }
   g.drawImage(base, 0, 0);
   const tNow = performance.now();
   const wwOnMap = WW.ph === 'on', sniff = wwSniffing(), wolfMe = wwIsWolf();
@@ -4685,9 +4686,9 @@ function drawMini() {
   { const q = PETST.get(myId); if (q && mapOf(areaOf(q.x, q.y)?.id) === mapId) { const mx = (q.x - A.x) * 2, my = (q.y - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(mx, my, 4.5, 0, 7); g.fill(); g.fillStyle = '#ff7eb0'; g.beginPath(); g.arc(mx, my, 3, 0, 7); g.fill(); } }   // your pet: a pink dot
   { // you: drawn last, bigger, with a pulsing ring so you can always find yourself
     const q = outPos(m.rx, m.ry), mx = (q.x - A.x) * 2, my = (q.y - A.y) * 2, k = (performance.now() % 1200) / 1200;
-    g.strokeStyle = `rgba(255,230,60,${1 - k})`; g.lineWidth = 4; g.beginPath(); g.arc(mx, my, 9 + k * 16, 0, 7); g.stroke();
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(mx, my, 9, 0, 7); g.fill();
-    g.fillStyle = '#ff2a10'; g.beginPath(); g.arc(mx, my, 6.5, 0, 7); g.fill();
+    g.strokeStyle = `rgba(255,230,60,${1 - k})`; g.lineWidth = 2.5; g.beginPath(); g.arc(mx, my, 6 + k * 11, 0, 7); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(mx, my, 6, 0, 7); g.fill();
+    g.fillStyle = '#ff2a10'; g.beginPath(); g.arc(mx, my, 4.2, 0, 7); g.fill();
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
   $('#miniName').textContent = `🗺️ ${A.yard && wd?.houses?.[A.house]?.[0] ? 'บ้าน' + wd.houses[A.house][0] : A.name}`;
@@ -7153,6 +7154,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29mini', d: '29 พ.ย.', items: ['🗺️ มินิแมพใหญ่ขึ้น คมชัดขึ้น จุดตัวเราเล็กลงไม่บังแผนที่ ชื่อแผนที่อ่านง่ายขึ้น'] },
   { v: '2026-11-29passdec', d: '29 พ.ย.', items: ['❄️ พาสเมือง ธ.ค. ขั้น 30 (พรีเมียม) ได้ชุดเทศกาลหิมะ เสื้อโค้ทน้ำเงินขนฟู ผ้าพันคอแดง มีทั้งชายและหญิง ไม่มีขายที่อื่น'] },
   { v: '2026-11-29posnet', d: '29 พ.ย.', items: ['📡 เมืองลื่นขึ้นตอนคนเยอะ: ส่งตำแหน่งเต็มสปีดเฉพาะคนที่อยู่ใกล้ คนไกลอัปเดตบนแผนที่ทุก 2 วินาที (เน็ตมือถือใช้น้อยลงมาก)'] },
   { v: '2026-11-29watchdog', d: '29 พ.ย.', items: ['🩺 เซิร์ฟดูแลตัวเองดีขึ้น: ถ้าค้างจะรีสตาร์ทเองภายในไม่ถึงนาที แอดมินรู้ทันทีเมื่อมี error ซ้ำๆ จะได้แก้ไว'] },
