@@ -2278,7 +2278,7 @@ async function save(force) {
   const changed = [...accounts.values()].filter(a => a.ws || a.sd); changed.forEach(fixMoney);
   const meta = metaRec(), wroteBugs = bugsDirty; bugsDirty = false;
   try {
-    await store.save(changed.map(rec).concat(wroteBugs ? [meta] : []), () => [...accounts.values()].map(rec).concat([meta]), force);
+    await store.save(changed.map(rec).concat(wroteBugs ? [meta] : []), function* () { for (const a of [...accounts.values()]) yield rec(a); yield meta; }, force);   // lazy: the store encodes a few at a time
     changed.forEach(a => { if (!a.ws) a.sd = false; });
   } catch (e) { dirty = true; if (wroteBugs) bugsDirty = true; console.error('save failed:', e.message); }
   saving = false;

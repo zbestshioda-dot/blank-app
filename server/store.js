@@ -67,13 +67,20 @@ async function save(records, all, full) {
   // file mode: keep each player's JSON text cached and only re-encode the ones that changed, then write without blocking
   // the game (encoding every player at once froze the server for a moment every save = lag for everyone).
   // Everything is re-encoded from scratch every few minutes in case something changed an offline player quietly.
-  const t = Date.now();
+  // The full re-encode and the write both go in small pieces with a pause between them (one big block of 1,400+ players
+  // stalled every game loop for a moment = everyone felt a hitch every 5 minutes / every save).
+  const t = Date.now(), key = r => String(r.login || r.name).toLowerCase(), yieldNow = () => new Promise(r => setImmediate(r));
   if (full || !cache.size || t - fullAt > 5 * 60e3) {
-    cache.clear(); fullAt = t;
-    for (const r of (typeof all === 'function' ? all() : all)) cache.set(String(r.login || r.name).toLowerCase(), JSON.stringify(r));
-  } else for (const r of records) cache.set(String(r.login || r.name).toLowerCase(), JSON.stringify(r));
+    const fresh = new Map(); let n = 0; fullAt = t;
+    for (const r of (typeof all === 'function' ? all() : all)) { fresh.set(key(r), JSON.stringify(r)); if (++n % 100 === 0) await yieldNow(); }
+    cache.clear(); for (const [k, v] of fresh) cache.set(k, v);
+  } else for (const r of records) cache.set(key(r), JSON.stringify(r));
   await fs.promises.mkdir(DATA_DIR, { recursive: true });
-  await fs.promises.writeFile(FILE + '.tmp', '[' + [...cache.values()].join(',') + ']');
+  const fh = await fs.promises.open(FILE + '.tmp', 'w'), vals = [...cache.values()];
+  try {
+    for (let i = 0; i < vals.length; i += 200) await fh.write((i ? ',' : '[') + vals.slice(i, i + 200).join(','));
+    await fh.write(vals.length ? ']' : '[]'); await fh.sync?.();
+  } finally { await fh.close(); }
   await fs.promises.rename(FILE + '.tmp', FILE);
 }
 const cache = new Map(); let fullAt = 0;
