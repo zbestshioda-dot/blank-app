@@ -747,7 +747,7 @@ const promo = (() => {
   let wantSound = false; try { wantSound = localStorage.getItem('lt_snd') === '1'; } catch { }
   const off = () => login.classList.remove('hasVid');
   const label = () => { snd.textContent = v.muted ? '🔇' : '🔊'; $('#sndHint')?.classList.toggle('hidden', !v.muted); };
-  const EVBAN = Date.now() < Date.parse('2026-11-30T23:59:59+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/login_town.webp?v=1';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
+  const EVBAN = Date.now() < Date.parse('2026-11-30T00:00:00+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/login_town.webp?v=1';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
   if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="townLogo"><div><b>Lifetown ชีวิตนี้เลือกได้</b><small>LIFE TOWN · เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
   else if (lite) { v.removeAttribute('autoplay'); login.classList.add('posterOnly'); }
   else {
@@ -7252,6 +7252,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30lkend', d: '30 พ.ย.', items: ['🏮 เทศกาลลอยกระทงจบแล้ว หน้าเข้าเกมกลับเป็นภาพเมืองตามปกติ ขอบคุณทุกคนที่มาลอยกระทงด้วยกัน 🙏'] },
   { v: '2026-11-30truck11', d: '30 พ.ย.', items: ['🚚 ฟู้ดทรัคข้างฟาร์มจอดบนลานปูนริมฟุตบาทแล้ว ไม่จอดทับสนามหญ้า', '🪑 ม้านั่งริมหาดเปลี่ยนเป็นม้านั่งไม้หันหน้า ดูชัดขึ้น นั่งได้ 2 คนเหมือนเดิม'] },
   { v: '2026-11-30tidy10', d: '30 พ.ย.', items: ['🧹 เก็บรายละเอียดทั้งเมือง: เอาเสาไฟที่ตั้งซ้อนกัน 2 ต้นออก · อุดหลุมหญ้ากลางลานปูนในสวนสนุก'] },
   { v: '2026-11-30kerb9', d: '30 พ.ย.', items: ['🚶 <b>ฟุตบาทครบทุกถนน</b> เก็บจุดที่ทางเท้าขาด หัวมุมถนนต่อกันเนียนแล้ว', '💡 เสาไฟ ป้าย ตู้ไปรษณีย์ ยืนบนทางเท้าแล้ว ไม่ลอยบนพื้นหญ้า/พื้นหาย'] },

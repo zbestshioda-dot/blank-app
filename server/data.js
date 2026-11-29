@@ -1200,7 +1200,7 @@ const PARK_ARCH = { x: 46, y: 94.6 };
 }
 // 🏮 Loy Krathong 2569 (the festival night is Tue 24 Nov 2569): float a krathong at the lake landing, release a sky lantern at the
 // temple. Floating on 3 different days during the event gives the Thai festival outfit; the festival day pays double.
-const LK = { id: 'lk2569', start: Date.parse('2026-11-21T00:00:00+07:00'), end: Date.parse('2026-11-30T23:59:59+07:00'), day: '2026-11-24', need: 3, outfit: 'loykrathong',
+const LK = { id: 'lk2569', start: Date.parse('2026-11-21T00:00:00+07:00'), end: Date.parse('2026-11-30T00:00:00+07:00'), day: '2026-11-24', need: 3, outfit: 'loykrathong',
   kinds: { leaf: { name: 'กระทงใบตอง', price: 40, sp: 'kr_leaf' }, bread: { name: 'กระทงขนมปัง (ปลากินได้)', price: 40, sp: 'kr_bread' }, lotus: { name: 'กระทงดอกบัว', price: 120, sp: 'kr_lotus' } },
   daily: 3, sky: 30,   // rewarded floats per day; sky lantern price (the first one on the festival day is free)
   deco: [['lights', 26.5, 57.7, 1.7], ['lanna', 19.5, 57.4, 1.5], ['lanna', 22.5, 57.4, 1.5], ['lanna', 30.5, 57.4, 1.5], ['lanna', 33.5, 57.4, 1.5],
