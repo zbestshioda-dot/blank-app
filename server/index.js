@@ -83,6 +83,7 @@ const jobPay = a => 1 + 0.06 * (lvl(a) - 1);            // every level pays 6% m
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
 const SF = require('./safety');   // 🛡️ rude-word mask, block list, reports (rules + tests live there)
+const PIN = require('./auth');   // 🔒 PIN hashing (scrypt) + growing lock-out after wrong PINs (rules + tests live there)
 const clean = (s, n) => SF.mask(cleanText(s, n));
 const blocks = (o, a) => SF.blocks(o, a, isAdmin);   // o blocked a
 const recentChat = new Map();   // login -> the last few things they said (raw), attached to reports as evidence
@@ -2142,12 +2143,11 @@ function worth(a) {
 }
 
 // ------------------------------------------------------------------ persistence
-function hashPin(pin, salt) { return crypto.createHash('sha256').update(salt + ':' + pin).digest('hex'); }
 const PET_LEASH = 800;
 const SAVE_KEYS = ['lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
-  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'riderBike', 'policeCar', 'gsub', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
+  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
@@ -5995,17 +5995,13 @@ function login(ws, m, pre) {
   const pin = String(m.pin ?? '');
   if (!pre && !/^\d{4,8}$/.test(pin)) return fail(ws, 'PIN ต้องเป็นตัวเลข 4-8 หลัก');
   const lname = name.toLowerCase(), t = now();
-  const lock = loginFails.get('n:' + lname), ipLock = loginFails.get('i:' + ws.ip);
-  if (!pre && lock && lock.until > t) return fail(ws, `ใส่ PIN ผิดหลายครั้ง ลองใหม่ในอีก ${Math.ceil((lock.until - t) / 60000)} นาที`);
+  const ipLock = loginFails.get('i:' + ws.ip);
   if (!pre && ipLock && ipLock.until > t) return fail(ws, `ลองเข้าสู่ระบบผิดบ่อยเกินไป ลองใหม่ในอีก ${Math.ceil((ipLock.until - t) / 60000)} นาที`);
   let a = pre || accounts.get(lname), isNew = false;
   if (a) {
-    if (!pre && hashPin(pin, a.salt) !== a.hash) {
-      loginFail('n:' + lname, 5, 5 * 60000); loginFail('i:' + ws.ip, 15, 10 * 60000);
-      return fail(ws, 'ID นี้มีคนใช้แล้ว หรือ PIN ไม่ถูกต้อง');
-    }
+    if (!pre) return pinLogin(ws, m, a, pin);   // checked off the main thread (scrypt), then back here with pre = a
     if (a.ban && (!a.ban.until || a.ban.until > now())) return fail(ws, `บัญชีนี้ถูกระงับ${a.ban.until ? ' ถึง ' + new Date(a.ban.until).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' }) : 'ถาวร'}${a.ban.why ? ' · เหตุผล: ' + a.ban.why : ''} · ติดต่อแอดมินหากคิดว่าผิดพลาด`);
-    loginFails.delete('n:' + lname);
+    if (a.pinLock) { a.pinLock = null; a.sd = true; }   // the owner got in (PIN or Google): the lock-out starts over
     if (a.ws) { send(a, { t: 'kicked', msg: 'มีการเข้าสู่ระบบจากที่อื่น' }); a.ws.close(); detach(a); }
   } else {
     // a brand-new ID: the client first shows the one-time character creator, then logs in again with create:1
@@ -6017,7 +6013,7 @@ function login(ws, m, pre) {
     if (impersonates(cname)) return send({ ws }, { t: 'loginfail', msg: 'ห้ามตั้งชื่อเลียนแบบแอดมินหรือทีมงาน ลองชื่ออื่นนะ', create: 1 });
     const salt = crypto.randomBytes(8).toString('hex');
     const sh = D.SHIRTS.includes(m.shirt) ? m.shirt : 'white';
-    a = hydrate({ v: VERSION, login: name, name: cname, salt, hash: hashPin(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
+    a = hydrate({ v: VERSION, login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
       look: { hair: 'brown', shirt: sh, pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
     accounts.set(lname, a); isNew = true; a.nb = NBM.start(now());
     a.rods = ['bamboo']; a.rodEq = 'bamboo'; a.rod = 1; a.nb.p[0] = 1;   // 🎣 rod in hand from the start (spawn: NB_SPAWN below)
@@ -6035,7 +6031,7 @@ function login(ws, m, pre) {
     a.garden = null; a.money += back; a.sd = true;
     setTimeout(() => a.ws === ws && toast(a, `ไร่ชานเมืองปิดแล้ว คืนค่าสวนของคุณเต็มจำนวน ${money(back)} 💰`, '🌾'), 6000);
   }
-  const daily = dailyLogin(a); ev7Mark(a);
+  const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws);
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street
@@ -6061,6 +6057,46 @@ function login(ws, m, pre) {
   if (!a.rod && a.career === 'none' && !NBM.isV2(a)) setTimeout(() => a.ws === ws && toast(a, `💡 ยังไม่มีเงิน? ซื้อเบ็ด ${money(D.FISHING.rod)} กับน้าเล็กที่สมาคมประมง แล้วตกปลาขาย — วิธีหาเงินที่ง่ายที่สุดสำหรับมือใหม่!`, '🎣'), 6000);
   sendRoster();
   if (!hidden(a)) feed(`👋 ${a.name} เข้าเมือง`);
+}
+// 🔒 a PIN login: refused while locked; wrong PIN = a longer lock each time + the owner is told; right PIN = log in
+function pinLogin(ws, m, a, pin) {
+  const left = PIN.lockLeft(a.pinLock, now()), g = a.gsub ? ' · หรือกด "เข้าสู่ระบบด้วย Google"' : '';
+  if (left) return fail(ws, `ใส่ PIN ผิดหลายครั้ง บัญชีนี้ล็อกไว้ ลองใหม่ในอีก ${PIN.waitText(left)}${g}`);
+  if (a._pinBusy) return fail(ws, 'กำลังตรวจสอบ PIN อยู่ ลองใหม่อีกครั้ง');
+  a._pinBusy = true;
+  PIN.checkPin(pin, a).then(ok => {
+    a._pinBusy = false;
+    if (!ok) {
+      const t = now(); a.pinLock = PIN.addFail(a.pinLock, t); a.sd = true; dirty = true;
+      loginFail('i:' + ws.ip, 15, 10 * 60000);
+      if (a.ws) toast(a, `⚠️ มีคนพยายามเข้าบัญชีคุณด้วย PIN ผิด${a.gsub ? '' : ' · แนะนำผูก Google ที่ ⚙️ ตั้งค่า'}`, '🛡️', false);
+      else {
+        a.pinBad = { n: (a.pinBad?.n || 0) + 1, t };
+        if (a.pinBad.n === 1 || a.pinBad.n % 10 === 0) PUSH.send(a, '🛡️ มีคนพยายามเข้าบัญชีคุณ', `ใส่ PIN ผิด ${a.pinBad.n} ครั้ง · ถ้าไม่ใช่คุณ เข้าเกมแล้วผูกบัญชี Google`, { tag: 'pinbad' });
+      }
+      const wait = PIN.lockLeft(a.pinLock, t);
+      return fail(ws, `ID นี้มีคนใช้แล้ว หรือ PIN ไม่ถูกต้อง${wait ? ` · ลองใหม่ได้ในอีก ${PIN.waitText(wait)}${g}` : ''}`);
+    }
+    if (PIN.needsUpgrade(a.hash)) { const h0 = a.hash; PIN.hashPin(pin, a.salt).then(h => { if (a.hash === h0) { a.hash = h; a.sd = true; dirty = true; } }).catch(() => { }); }
+    if (ws.readyState === 1) login(ws, m, a);
+  }).catch(e => { a._pinBusy = false; console.error('pin check', e); fail(ws, 'เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง'); });
+}
+// on login: tell the owner about wrong PINs while they were away; nudge players who paid to link Google
+function pinWarn(a, ws) {
+  if (a.pinBad?.n) { const b = a.pinBad; a.pinBad = null; a.sd = true; setTimeout(() => a.ws === ws && toast(a, PIN.warnText(b, !!a.gsub), '🛡️', false), 5000); }
+  else if (a.paidN && !a.gsub && GOOGLE_ID && dayKey() !== a.gNudge) {
+    a.gNudge = dayKey();
+    setTimeout(() => a.ws === ws && toast(a, '🔑 บัญชีคุณมีเพชร/พาสที่ซื้อด้วยเงินจริง ผูกบัญชี Google ที่ ⚙️ ตั้งค่า กันคนเดา PIN และเข้าเกมได้แม้ลืม PIN', '🛡️'), 6000);
+  }
+}
+// old fast sha256 hashes → wrapped in scrypt, one at a time in the background (a leaked database no longer gives PINs away)
+async function pinUpgradeAll() {
+  let n = 0;
+  for (const a of [...accounts.values()]) {
+    if (!PIN.isOld(a.hash)) continue;
+    const h0 = a.hash; try { const w = await PIN.wrapOld(h0, a.salt); if (a.hash === h0) { a.hash = w; a.sd = true; dirty = true; n++; } } catch (e) { console.error('pin upgrade', a.login, e.message); }
+  }
+  if (n) console.log(`[pin] upgraded ${n} old PIN hashes to scrypt`);
 }
 function fail(ws, msg) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'loginfail', msg })); } catch { } }
 
@@ -6955,7 +6991,7 @@ function godAct(a, m) {
     const x = accounts.get(String(m.login || '').toLowerCase()), pin = String(m.pin || '');
     if (!x) return toast(a, 'ไม่พบไอดีนี้', '🔎', false);
     if (!/^\d{4,8}$/.test(pin)) return toast(a, 'PIN ใหม่ต้องเป็นตัวเลข 4–8 หลัก', '🔒', false);
-    x.hash = hashPin(pin, x.salt); x.sd = true; dirty = true;
+    x.hash = PIN.hashPinSync(pin, x.salt); x.pinLock = null; x.sd = true; dirty = true;
     return toast(a, `ตั้ง PIN ใหม่ให้ ${x.login} แล้ว แจ้งผู้เล่นให้เปลี่ยนเองอีกครั้งหลังเข้าเกม`, '🔑');
   }
   if (m.op === 'fishcomp') {                // 🏆 start a fishing contest now (15 min), or end the running one (prizes go out)
@@ -7028,7 +7064,11 @@ function godAct(a, m) {
 
 // ------------------------------------------------------------------ start over: wipe the character's progress (keeps ID, PIN, name, phone number, looks)
 function resetChar(a, m) {
-  if (hashPin(String(m.pin ?? ''), a.salt) !== a.hash) return toast(a, 'PIN ไม่ถูกต้อง ยังไม่ได้รีเซ็ต', '🔒', false);
+  if (a._pinBusy) return; a._pinBusy = true;
+  PIN.checkPin(m.pin, a).then(ok => { a._pinBusy = false; if (!ok) return toast(a, 'PIN ไม่ถูกต้อง ยังไม่ได้รีเซ็ต', '🔒', false); if (a.ws) resetCharNow(a, m); })
+    .catch(() => { a._pinBusy = false; });
+}
+function resetCharNow(a, m) {
   if (a.trade) tradeClose(a.trade, `${a.name} รีเซ็ตตัวละคร`);
   if (a.call) endCall(a, 'วางสาย');
   standUp(a);
@@ -7463,7 +7503,7 @@ function payCredit(o, by) {
   if (o.to) {
     sysMail(x, `🎁 คุณได้รับของขวัญจาก ${b.name}!\n\nได้รับ ${got}\n\nอย่าลืมขอบคุณเพื่อนนะ 💖`);
     sysMail(b, `🎁 ส่งของขวัญสำเร็จ!\n\n${o.tn || x.name} ได้รับ ${got.replace(/ \(ใส่ให้แล้ว.*\)$/, '')}\nยอดชำระ ฿${o.thb} · รายการ ${o.ref}\n\nขอบคุณที่สนับสนุนเมืองของเรานะ 💖`);
-  } else sysMail(x, `💖 ชำระเงินสำเร็จ!\n\nได้รับ ${got}\nยอดชำระ ฿${o.thb} · รายการ ${o.ref}\n\nขอบคุณที่สนับสนุนเมืองของเรานะ 💖`);
+  } else sysMail(x, `💖 ชำระเงินสำเร็จ!\n\nได้รับ ${got}\nยอดชำระ ฿${o.thb} · รายการ ${o.ref}\n\nขอบคุณที่สนับสนุนเมืองของเรานะ 💖${x.gsub ? '' : '\n\n🔑 แนะนำ: ผูกบัญชี Google ที่ ⚙️ ตั้งค่า กันคนเดา PIN และเข้าเกมได้แม้ลืม PIN'}`);
   for (const y of new Set([x, b])) if (y.ws) { markMe(y); sendRoster(); send(y, payView(y)); }
 }
 // ↩️ take back what an order gave (a test payment, a refund or a chargeback) and mark it void; unpaid orders are just cancelled
@@ -7657,7 +7697,7 @@ async function main() {
     setInterval(() => Atomics.store(hb, 0, Math.floor(Date.now() / 1000) % 2e9), 1000).unref?.();
     Atomics.store(hb, 0, Math.floor(Date.now() / 1000) % 2e9);
     new Worker(`const { workerData: hb } = require('worker_threads'); setInterval(() => { if (Math.floor(Date.now() / 1000) % 2e9 - Atomics.load(hb, 0) > 30) { require('fs').writeSync(2, '[watchdog] game loop frozen 30s, restarting\\n'); process.kill(process.pid, 'SIGKILL'); } }, 5000);`, { eval: true, workerData: hb }).unref(); }
-  setTimeout(() => dailyBackup(true), 30e3); setInterval(() => dailyBackup(false), 15 * 60e3).unref?.();   // 🗄️
+  setTimeout(() => dailyBackup(true), 30e3); setTimeout(() => pinUpgradeAll(), +process.env.PIN_UPGRADE_MS || 90e3);   // 🔒 after the first backup setInterval(() => dailyBackup(false), 15 * 60e3).unref?.();   // 🗄️
   for (let i = Math.min(botCap, rint(3, 6)); i > 0; i--) botJoin(true);   // only as many as are still left
   try { const h = require('perf_hooks').monitorEventLoopDelay({ resolution: 20 }); h.enable();
     setInterval(() => { const p = h.percentile(99) / 1e6, mx = h.max / 1e6; if (mx > 250) console.warn(`event loop stall: p99 ${p.toFixed(0)}ms max ${mx.toFixed(0)}ms · online ${online.size}`); h.reset(); }, 60e3).unref?.(); } catch { }
