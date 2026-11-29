@@ -3870,7 +3870,7 @@ function act(a, m) {
       a.cook = null;
       const it = D.ITEMS[c.rid], left = Math.max(0, (c.until - now()) / c.limit), extra = Math.random() < 0.2 * tier(a, 'chef') + (left > .5 ? .1 : 0) ? 1 : 0;
       const tip = Math.round(CHEF_MARGIN * .5 * left * jobPay(a));   // a small tip (was 35% of the dish's price: cooking paid far more than other jobs)
-      addItem(a, c.rid, 1 + extra); quest(a, 'cook'); stat(a, 'cooked', 1 + extra); if (tip > 0) earn(a, tip); markMe(a);
+      addItem(a, c.rid, 1 + extra); if (a.career === 'chef' || allJobs(a)) addXp(a, 1, 'chef'); quest(a, 'cook'); stat(a, 'cooked', 1 + extra); if (tip > 0) earn(a, tip); markMe(a);
       if (Math.random() < 0.02) infect(a, 'injury');
       send(a, { t: 'kfx', kind: 'serve' });
       return toast(a, `🛎️ เสิร์ฟ ${it.icon}${it.name} สำเร็จ! เหลือเวลา ${Math.round(left * 100)}%${extra ? ' · ทำไว ได้เพิ่มอีก 1 จาน!' : ''}${tip ? ` · ทิป ${money(tip)}` : ''}`, '🍳');
