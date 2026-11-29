@@ -1,5 +1,7 @@
 # Notes for Claude
 
+**Every reply: short Thai, key point only (skill `short-reply`).**
+
 - Every time you ship an update to the game, add a short Thai summary entry at the top of `NEWS` in `public/game.js`
   (new `v` id + date + one line per change, biggest first: the update pop-up shows only the top 3). Players see it once after the update, and under ⚙️ → 🆕 อัปเดต.
   The `v` id must be NEW (never reused anywhere in NEWS, or the pop-up never shows): check with `node tools/news.test.js`.
