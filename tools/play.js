@@ -31,7 +31,7 @@ function makeAccount() {   // the character creator flow over the socket
     const set = arg('set', '');
     if (set) {   // edit the save while the server is down
       const f = path.join(DIR, 'players.json'), all = JSON.parse(fs.readFileSync(f)), a = all.find(x => x.login === LOGIN);
-      for (const kv of String(set).split(',')) { const [k, v] = kv.split('='); a[k] = v === '' ? '' : isNaN(+v) ? v : +v; }
+      for (const kv of String(set).split(',')) { const [k, v] = kv.split('='); a[k] = v === '' ? '' : v[0] === '[' ? v.slice(1, -1).split('|').filter(Boolean) : isNaN(+v) ? v : +v; }
       if (!set.includes('created=')) a.created = 1;   // an "old" account (crimes and similar need 1 day)
       fs.writeFileSync(f, JSON.stringify(all));
     }

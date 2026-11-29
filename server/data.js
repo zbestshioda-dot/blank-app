@@ -1139,7 +1139,7 @@ const PARK_ARCH = { x: 46, y: 94.6 };
     for (let y = fy - 1; y <= fy + 2; y++) for (let x = bk.x - 2; x <= bk.x + bk.w + 1; x++) if (get(x, y) === 'T') { clearTree(x, y); set(x, y, '.'); }
     keep(PROPS, q => !(q.x > bk.x - 2.5 && q.x < bk.x + bk.w + 2 && q.y > fy - .2 && q.y < fy + 3) || q.s === 'manhole');
     prop('x_cafeset', bk.x - .3, fy + 2.2); prop('x_cafeset', bk.x + bk.w + .3, fy + 2.2);
-    prop('o_lampball', bk.x - 2.2, fy + .6); prop('o_topiary', bk.x + bk.w + 1, fy + .4, false); }
+    prop('o_lampball', bk.x - .6, fy - .05); prop('o_topiary', bk.x + bk.w + 1, fy + .4, false); }
   // 🏢 Life Condo's forecourt: brick paving like the square it opens onto, hedge cubes beside the entrance, lamps at the corners,
   //    flower planters at the front corners, a parked bicycle; the sakura and pines that stood here moved to either side of the tower
   { const c = BUILDINGS.find(b => b.id === 'condo');

@@ -258,6 +258,13 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
   } else aDraw(`w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, s, Math.round(-w / 2), Math.round(-h), w, h);
   ctx.restore();
 }
+const petOnBike = p => { const v = p.pt && p.veh && G.shop?.vehicles?.[p.veh]; return !!(v && v.kind === 'moto' && p.veh !== 'escoot' && p.veh !== 'sleigh' && !p.pose && !roomOf(p.x, p.y)) && ![...P.values()].some(o => o.ps === p.id); };
+function drawPetSeat(q, x, y, view, faceLeft) {   // a pet sitting on the bike's back seat (first frame of its walk sheet)
+  const meta = PET_AT?.pets[q.id]; if (!meta || !petImg) return;
+  const C = PET_AT.cell, size = TS * .82 * meta.sz, g = view === 'back' ? 1 : view === 'side' ? 2 : 0, bob = Math.sin(performance.now() / 160) * TS * .015;
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y + bob)); if (view === 'side' && faceLeft !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
+  ctx.drawImage(petImg, g * 4 * C, meta.row * C, C, C, -size / 2, -size, size, size); ctx.restore();
+}
 function drawRide(p, v, px, py, k, view, dir) {
   const faceLeft = dir === 'left', t = performance.now();
   if (v.kind === 'heli') py -= TS * (1.2 + Math.sin(t / 420) * .12);           // hovering above its shadow
@@ -282,10 +289,11 @@ function drawRide(p, v, px, py, k, view, dir) {
   const wl = p.whlT && t < p.whlT ? Math.sin((1 - (p.whlT - t) / 1400) * Math.PI) : 0;   // a wheelie: the front wheel up for a moment
   ctx.save();
   if (wl) { if (view === 'side') { const rx = px + back * TS * .55; ctx.translate(rx, py); ctx.rotate(back * wl * .5); ctx.translate(-rx, -py); } else ctx.translate(0, -wl * TS * .25); }
-  const pilAt = () => pil && drawCharTo(ctx, pil, px + (view === 'side' ? back * TS * .44 : 0), py - lift - TS * (view === 'side' ? .04 : .12), k, view, 0, faceLeft);
-  if (view !== 'back') pilAt();
+  const pq = !pil && petOnBike(p) && PETST.get(p.id);   // 🐶 an empty back seat: your pet rides along
+  const pilAt = () => pil ? drawCharTo(ctx, pil, px + (view === 'side' ? back * TS * .44 : 0), py - lift - TS * (view === 'side' ? .04 : .12), k, view, 0, faceLeft) : pq && drawPetSeat(pq, px + (view === 'side' ? back * TS * .62 : 0), py - lift - TS * (view === 'side' ? .06 : .1), view, faceLeft);
+  if (view !== 'back' && !(pq && view === 'side')) pilAt();
   drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? TS * .12 : -TS * .12) : 0), py - lift, k, view, 0, faceLeft);
-  if (view === 'back') pilAt();
+  if (view === 'back' || pq && view === 'side') pilAt();   // a pet on the rack shows behind the rider's back
   drawVeh(p.veh, view, faceLeft, px, py, v.aura);                                 // the bike in front hides the legs (💎 specials with their glow)
   ctx.restore();
 }
@@ -1421,8 +1429,8 @@ function bgmLoad(k, ac) {
 }
 function bgmTick() {
   const ac = FX.ctx(); if (!ac || ac.state !== 'running') return;   // audio starts after the first tap
-  const inGame = !!(G && me), want = !FX.opts.music || $('#introOv video') ? null : !inGame ? 'login' : (h => h >= 6 && h < 18.5 ? 'login' : 'night')(hourNow());   // the login track also plays by day (one buffer, keeps playing on entering)
-  for (const k of ['login', 'night']) {
+  const inGame = !!(G && me), want = !FX.opts.music || $('#introOv video') ? null : !inGame ? 'login' : (h => h >= 6 && h < 18.5 ? 'day' : 'night')(hourNow());   // day: the melody-only track (back by request)
+  for (const k of ['login', 'day', 'night']) {
     const target = k === want ? BGM.vol : 0;
     if (target > 0 && !BGM.src[k]) {
       if (!BGM.buf[k]) { bgmLoad(k, ac); continue; }
@@ -2371,7 +2379,7 @@ function draw(t) {
     const rs = p.pose === 'fun' && p.fn ? STN('ride_' + String(p.fn).split(':')[0]) : null;   // riders are drawn with their ride (in front of it; behind the shooting counter)
     ents.push([rs ? (rs.k === 'shooting' ? (RIDE_IMG() ? rideBottom(rs) + .4 : rs.cy - rs.h / 2 + .4) : rs.k === 'bumper' || rs.k === 'pool' ? p.ry + .3 : rideBottom(rs) + .2) : p.ry + .3 + (p.veh && G.shop?.vehicles?.[p.veh]?.fly && !roomOf(p.x, p.y) ? 1e5 : 0), 4, p]);
   }   // helicopters fly over the roofs
-  for (const p of P.values()) { const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && !roomOf(p.x, p.y)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
+  for (const p of P.values()) { const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
   { const q = lostDog(); if (q && vis(q.x, q.y, 3)) ents.push([q.y + .3, 6, q]); }
   { const q = thiefNpc(); if (q && vis(q.rx, q.ry, 3)) ents.push([q.ry + .3, 4, q]); }
   misEnts(ents, vis); detEnts(ents, vis);
@@ -3140,6 +3148,7 @@ function stepPets(dt) {
       q = { id: p.pt, owner: p.id, x: p.rx - .7, y: p.ry + .1, trail: [head], area, view: 'down', flip: false, phase: 0, moving: false, hop: 0, big: 1, hopDur: 420, idleAt: now0 + 2500 };
       PETST.set(p.id, q); petPlay(q, false); q.big = 1.5; if (p.id === myId) FX.play('pet', [PET_VOICE[q.id] || 'squeak', .8]); if (vis0(q)) { FX.burst(q.x, q.y - .4, '#ffe27a', 10); FX.play('pop'); }
     }
+    if (petOnBike(p)) { q.x = p.rx - .6; q.y = p.ry + .1; q.trail = [head]; q.area = area; q.moving = false; continue; }   // riding on the bike: it hops off beside you
     const last = q.trail[q.trail.length - 1];
     const wet = nearPoolW(p.rx, p.ry);                               // owner in the park pool: the pet waits on the deck, never jumps in
     if (area !== q.area || !wet && petDist(head, last) > 3) { q.area = area; q.trail = [head]; q.x = p.rx - .6; q.y = p.ry + .1; if (wet) { q.x = G.pool.x0 - 1; q.y = G.pool.y1 + 1; q.trail = [[q.x, q.y]]; } }   // door / teleport: it comes along
@@ -7161,6 +7170,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29petbike', d: '29 พ.ย.', items: ['🐶 สัตว์เลี้ยงนั่งซ้อนท้ายมอเตอร์ไซค์ได้แล้ว (ตอนเบาะหลังว่าง) ลงรถแล้วมันกระโดดลงมาเดินตามต่อ', '🎵 เพลงกลางวันแบบมีแต่เมโลดี้กลับมาแล้ว (หน้าล็อกอินยังเป็นเพลงเดิม)', '💡 ย้ายเสาไฟหน้าร้านเบเกอรี่ที่ขวางถนนขึ้นไปบนสนามหญ้า'] },
   { v: '2026-11-29mayormod', d: '29 พ.ย.', items: ['🏛️ ตั้งแต่วาระหน้า นายกเมืองได้สิทธิ์ 🛡️ ผู้ช่วยดูแล (ดูรายงาน เตะ ปิดเสียง) ตลอดวาระ ถ้าเตะหรือปิดเสียงมั่ว สิทธิ์จะถูกถอดทันที'] },
   { v: '2026-11-29modtitle', d: '29 พ.ย.', items: ['🛡️ ผู้ช่วยดูแลได้ฉายาพิเศษ «ผู้ดูแลหมู่บ้าน» ลอยบนหัว (เปลี่ยนได้ที่เมนูฉายา) ถ้าพ้นตำแหน่ง ฉายาจะหายไปด้วย'] },
   { v: '2026-11-29chefxp', d: '29 พ.ย.', items: ['🍳 เชฟทำอาหารเสิร์ฟที่ครัวได้ EXP อาชีพเชฟกลับมาแล้ว (อาชีพอื่นยังไม่ได้ EXP จากครัว)'] },
