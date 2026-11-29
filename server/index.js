@@ -1927,7 +1927,7 @@ const NB = [
   { id: 'chat', ev: 'chat', n: 1, text: 'ทักทายเพื่อนในแชท', money: 100 },
   { id: 'buy', ev: 'buy', n: 1, text: 'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)', go: 'cstore3', gems: 5 },
   { id: 'eggname', ev: 'eggname', n: 1, text: 'ตั้งชื่อไข่สัตว์เลี้ยง', gems: 5 },
-  { id: 'eggpet', ev: 'eggpet', n: 1, text: 'ลูบไข่ 1 ครั้ง', gems: 5 },
+  { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก (ร้านสะดวกซื้อรับคนไม่ต้องมีวุฒิ)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
 ];
 const NB_END = { gems: 10, item: 'petegg' };
 function nbEv(a, ev, n = 1) {
@@ -1944,6 +1944,10 @@ function nbEv(a, ev, n = 1) {
   });
   if (!changed) return;
   if (NBM.eggDue(a)) { S.egg = { d: dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); send(a, { t: 'nbegg', at: S.egg.at }); }   // 🥚 hatches in 30 min – 2 h
+  nbCheckDone(a);
+}
+function nbCheckDone(a) {
+  const S = a.nb; if (!S || S.done) return;
   if (NB.every((st, i) => (S.p[i] || 0) >= st.n) && NBM.isV2(a)) {
     S.done = now(); a.gems = (a.gems || 0) + NB_END.gems;
     toast(a, `🎉 ผ่านภารกิจมือใหม่ครบแล้ว! ได้ 💎${NB_END.gems} · 🥚 ไข่ใกล้ฟักแล้ว`, '🎉'); send(a, { t: 'nbdone' });
@@ -2813,7 +2817,7 @@ function apply(a, career) {
   else a.jobChanges = [now() - 86400e3 + 1000];             // the very first job does not count against you
   if (a.career === 'rider' && career !== 'rider') riderBikeTake(a);
   if (a.career === 'police' && career !== 'police') policeCarTake(a);
-  standUp(a); a.career = career; a.cast = null;
+  standUp(a); a.career = career; a.cast = null; nbEv(a, 'job'); NBM.mark(a, 'job', now());
   if (career === 'rider') riderBikeGive(a);
   if (career === 'police') policeCarGive(a);
   markMe(a); sendRoster();
@@ -4567,9 +4571,9 @@ function jobGame(a, m) {
     const score = Math.max(0, Math.min(J.max, Math.floor(+m.score) || 0, Math.ceil(secs * J.rate) + 1));
     let pay = Math.round(score * J.per * (J.career ? jobPay(a) * (1 + boost(a, J.career) || 1) : 1));
     if (J.dayCap) {   // side gigs anyone can play: capped per real day so they never beat a real job
-      const d = new Date(now() + 7 * 3600e3).toISOString().slice(0, 10), u = a.jgDay?.d === d ? a.jgDay : (a.jgDay = { d, paid: 0 });
-      pay = Math.max(0, Math.min(pay, J.dayCap - u.paid)); u.paid += pay; a.sd = true;
-      if (!pay) toast(a, `วันนี้ได้เงินจาก${J.name}ครบ ${money(J.dayCap)} แล้ว พรุ่งนี้มาใหม่ (ไปทำอาชีพหลักได้เงินมากกว่า)`, J.icon, false);
+      const d = new Date(now() + 7 * 3600e3).toISOString().slice(0, 10), u = a.jgDay?.d === d ? a.jgDay : (a.jgDay = { d, paid: 0 }), f = J.career ? 'p_' + k : 'paid';   // career games: own bucket each
+      pay = Math.max(0, Math.min(pay, J.dayCap - (u[f] || 0))); u[f] = (u[f] || 0) + pay; a.sd = true;
+      if (!pay) toast(a, `วันนี้ได้เงินจาก${J.name}ครบ ${money(J.dayCap)} แล้ว พรุ่งนี้มาใหม่ ${J.career ? '(เข้ากะทำงานยังได้ค่าแรงตามปกติ)' : '(ไปทำอาชีพหลักได้เงินมากกว่า)'}`, J.icon, false);
     }
     if (pay > 0) { earn(a, pay); addXp(a, score >= J.max * .5 ? 1 : .5); joy(a, score >= J.max * .7 ? 4 : 1); if (J.career) { quest(a, 'work'); if (J.career !== 'office') quest(a, 'job_' + J.career); } }
     markMe(a);
@@ -6032,9 +6036,9 @@ function login(ws, m, pre) {
     a = hydrate({ v: VERSION, created: now(), login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
       look: { hair: 'brown', shirt: sh, pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
     accounts.set(lname, a); isNew = true; a.nb = NBM.start(now());
-    a.rods = ['bamboo']; a.rodEq = 'bamboo'; a.rod = 1; a.nb.p[0] = 1;   // 🎣 rod in hand from the start (spawn: NB_SPAWN below)
+    a.rods = ['bamboo']; a.rodEq = 'bamboo'; a.rod = 1; a.nb.p[0] = 1; NBM.mark(a, 's0', now());   // 🎣 rod in hand from the start (spawn: NB_SPAWN below)
   }
-  Q.ensure(a); santaGift(a); achSweep(a);
+  Q.ensure(a); santaGift(a); achSweep(a); if (a.career && a.career !== 'none') nbEv(a, 'job');   // 🌱 already has a job: the 'first job' step counts
   if (a.career && a.career !== 'none' && !D.CAREERS[a.career]) {   // a career that has been closed
     const was = a.career; a.career = 'none'; a.cook = null;
     const msg = was === 'farmer' ? 'อาชีพเกษตรกรปิดแล้ว คุณกลับมาว่างงาน เลือกอาชีพใหม่ได้เลย · ตอนนี้ทุกคนปลูกผักในสวนบ้านได้ (ร้านเฟอร์นิเจอร์ › สวน › แปลงดิน) 🌱'

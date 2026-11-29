@@ -1362,7 +1362,7 @@ const JOBGAMES = {
   spot:  { career: 'police', name: 'จับผิดภาพหาโจร', icon: '🔍', energy: 5, cd: 25, min: 10, max: 5, per: 8, rate: .5 },
   shoot: { career: 'police', name: 'ซ้อมยิงเป้า', icon: '🎯', energy: 4, cd: 25, min: 20, max: 30, per: 1.4, rate: 1.6 },
   cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 15, min: 20, max: 10, per: 5.5, rate: .4 },
-  type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 20, min: 10, max: 12, per: 6, rate: .5 },
+  type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 20, min: 10, max: 12, per: 6, rate: .5, dayCap: 4000 },   // capped: with no cap office paid ~33k/day vs ~1.4k for police (29 Nov stats)
   stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 15, min: 20, max: 24, per: 2.6, rate: 1.2 },
   vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 20, min: 20, max: 30, per: 2.2, rate: 1.3 },
   mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 15, min: 15, max: 12, per: 6.5, rate: .5 },
@@ -1992,7 +1992,8 @@ const VEHICLES = {   // bought at the car showroom; ride outdoors (🛵 button) 
   phantom: { name: 'แฟนธอมดำ', icon: '🏎️', gem: 400, speed: 2.25, kind: 'car', license: 'driving', aura: '#a46bff' },
   porsche: { name: 'คลาสสิกเงินยวง', icon: '🚗', gem: 450, speed: 2.2, kind: 'car', license: 'driving', aura: '#cfe3ff' },
   jag:     { name: 'คลาสสิกเขียวมรกต', icon: '🚗', gem: 500, speed: 2.2, kind: 'car', license: 'driving', aura: '#3fe08a' },
-  spider:  { name: 'ซูเปอร์คาร์เหลืองทองคำ', icon: '🏎️', gem: 650, speed: 2.3, kind: 'car', license: 'driving', aura: '#ffd34d' },
+  limo:    { name: 'ลีมูซีนดำ', icon: '🚘', gem: 550, speed: 2.2, kind: 'car', license: 'driving', aura: '#e8d9a8' },
+  spider:  { name: 'สไปเดอร์ขาวทองคำ', icon: '🏎️', gem: 650, speed: 2.3, kind: 'car', license: 'driving', aura: '#ffd34d' },
   sleigh:  { name: 'รถเลื่อนซานต้า', icon: '🛷', gem: 600, speed: 1.6, kind: 'moto', aura: '#ff4d4d', until: XMAS_END },   // 🎄 limited, no licence needed
   heli:    { name: 'เฮลิคอปเตอร์ส่วนตัว', icon: '🚁', admin: 1, gem: 10000, speed: 2.4, kind: 'heli', license: 'driving', aura: '#ffd34d', fly: 1 },   // admin: only admins see / buy it
   heli2:   { name: 'เฮลิคอปเตอร์ VIP น้ำเงิน', icon: '🚁', admin: 1, gem: 2000, speed: 2.6, kind: 'heli', license: 'driving', aura: '#6aa8ff', fly: 1 },

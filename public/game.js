@@ -1271,17 +1271,25 @@ const nbEggWaiting = () => nbDay1() && !!me.nb.egg && !me.nb.egg.h;
 // 🖼️ newcomer + festival art (tools/add_nb_icons.py → assets/nb)
 const NB_ART_V = 1;
 const nbImg = (n, px, cls = '') => `<img class="nbI ${cls}" src="assets/nb/${n}.webp?v=${NB_ART_V}" alt="" style="width:${px}px;height:${px}px">`;
-function nbTomorrowCard(tmr) {
-  const d = document.createElement('div'); d.className = 'hatchPop nbCard';
-  d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><span>${nbImg('egg', 30)} ไข่สัตว์เลี้ยงของคุณจะฟักพรุ่งนี้</span><span>${nbImg('gift', 30)} ของขวัญวันที่ 2 ในจดหมาย</span>${tmr ? `<span>${nbImg('coin', 30)} โบนัสเข้าเกม ${money(tmr)}</span>` : ''}<button class="primary">โอเค! พรุ่งนี้เจอกัน</button></div>`;
+function nbTomorrowCard() {
+  try { localStorage.setItem('lt_nbcard', '1'); } catch { }
+  const e = me.nb?.egg, tmr = me.login?.tomorrow || 0, d = document.createElement('div'); d.className = 'hatchPop nbCard';
+  const egg = e && !e.h ? `ไข่ของคุณฟักใน ${e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'เร็วๆ นี้'}` : 'ตกปลา 3 ตัว + ขายปลา = ได้ไข่สัตว์เลี้ยง';
+  d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><span>${nbImg('gift', 30)} พรุ่งนี้เข้าเกม รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี</b> + ${money(500)}</span><span>${nbImg('egg', 30)} ${egg}</span>${tmr ? `<span>${nbImg('coin', 30)} โบนัสเข้าเกม ${money(tmr)}</span>` : ''}<button class="primary">โอเค! พรุ่งนี้เจอกัน</button></div>`;
   d.onclick = () => { d.remove(); };
   document.body.appendChild(d); FX.play('chime');
   if (nbTomorrowCard.sent !== 1) { nbTomorrowCard.sent = 1; send({ t: 'nbev', k: 'card' }); }
 }
+// 🌙 show the tomorrow card early (5 min in, or once the egg is earned): only half the newcomers stayed long enough to see it at the end
+setInterval(() => {
+  if (!nbDay1() || nbTomorrowCard.sent || panel || me.cast || $('.hatchPop') || !$('#tut')?.classList.contains('hidden')) return;
+  try { if (localStorage.getItem('lt_nbcard')) return void (nbTomorrowCard.sent = 1); } catch { }
+  if (Date.now() + clockOff - (me.nb.t0 || 0) >= 5 * 60e3 || me.nb.egg) nbTomorrowCard();
+}, 15000);
 // ---- NB_HUD start (pure: tools/hud.test.js reads this block)
 // a v2 newcomer's first day: which HUD buttons show. ['cur', k] = from when step k is the current one (or done);
 // ['done', k] = once step k is done; 'end' = after the whole path. Anything not listed is always shown.
-const NB_N = [1, 3, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, fish ×3, sell, chat, buy, egg name, egg pat)
+const NB_N = [1, 3, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, fish ×3, sell, chat, buy, egg name, first job)
 const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], cbOpen: ['cur', 3], emoBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end' };
 function hudVisible(id, p, done) {
   const r = NB_HUD[id]; if (!r || done) return true;
@@ -7166,6 +7174,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29limo', d: '29 พ.ย.', items: ['🚘 รถใหม่ «ลีมูซีนดำ» 💎550 · แฟนธอมดำกับสไปเดอร์ขาวทองคำกลับมาเป็นโฉมเดิมแล้ว', '🌱 มือใหม่: ภารกิจข้อสุดท้ายเปลี่ยนเป็น «สมัครงานแรก» (+300 LC) แทนลูบไข่ · การ์ด «พรุ่งนี้รอคุณอยู่» ขึ้นเร็วขึ้น', '⌨️ มินิเกมพิมพ์เอกสาร (พนักงานบริษัท) ได้เงินสูงสุดวันละ 4,000 LC · เข้ากะทำงานยังได้ค่าแรงตามปกติ'] },
   { v: '2026-11-29sorry', d: '29 พ.ย.', items: ['🙏 ขอโทษที่เซิร์ฟเวอร์ล่ม: ส่งของชดเชย 💎50 + 2,000 LC ให้ทุกคนแล้ว กดรับที่ ✉️ จดหมาย (ภายใน 3 ธ.ค.)'] },
   { v: '2026-11-29kserve', d: '29 พ.ย.', items: ['🛎️ แก้ครัวใหญ่: กดเสิร์ฟที่เคาน์เตอร์ติดทุกครั้งแล้ว (เดิมบางทีเด้งหน้ารับออเดอร์แทน)'] },
   { v: '2026-11-29fairvote', d: '29 พ.ย.', items: ['🗳️ เลือกตั้งนายกยุติธรรมขึ้น: 1 เครื่อง 1 เสียง · บัญชีต้องสมัครมาเกิน 7 วันและเล่นจริงรวม 60 นาทีขึ้นไปจึงโหวตได้ · โหวตจากเครื่องเดียวกับผู้สมัครไม่นับ'] },
@@ -9816,10 +9825,10 @@ fetch('assets/pets.json?v=4').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v42').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v43').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v42';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v43';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -9831,7 +9840,7 @@ function bldPump() {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
     bldBusy++; const done = ok => { bldBusy--; if (ok) e.ok = true; else e.bad = true; bldPump(); };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=8`;
+    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=9`;
   }
 }
 function bldImg(name) {
