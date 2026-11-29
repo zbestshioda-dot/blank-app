@@ -2428,7 +2428,8 @@ function draw(t) {
   drawZDecals(X, Y, t, A);
   for (const [, k, e] of ents) {
     if (k === 0) drawBuildingSprite(e, X, Y);
-    else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1); }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
+    else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1);if (e.txt) { ctx.save(); ctx.font = `bold ${Math.round(TS * .26)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
+      e.txt.split('|').forEach((l, i, ls) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * .32) * TS + Y)); ctx.restore(); } }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
     else if (k === 2) { const tr = e, sw = Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006, bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
@@ -7198,6 +7199,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29deco3', d: '29 พ.ย.', items: ['🏠 พื้นห้องใหม่ 11 แบบ ซื้อไปปูบ้านได้ (ไม้วอลนัท ปาร์เก้ก้างปลา พรมแดงลายทอง พรมนีออน ฯลฯ) และร้านต่างๆ เปลี่ยนพื้นใหม่ไม่ซ้ำกัน', '🪷 ทะเลสาบมีดอกบัว ช่วงลอยกระทงมีกระทงกับโคมลอยส่องแสงตอนกลางคืน', '🎨 ภาพวาดบนกำแพงอิฐ 3 จุด และป้ายบอกทางที่ลานกลางเมืองกับหน้าสวนสนุก'] },
   { v: '2026-11-29monk1', d: '29 พ.ย.', items: ['🙏 อาชีพพระมีภารกิจแล้ว 20 เรื่อง (ทำวัตร เยี่ยมคนป่วย ให้พรร้านใหม่ เทศน์ที่ตลาด ฯลฯ) รับได้ทั้งวัน เลเวลขึ้นทันอาชีพอื่น', '📿 บิณฑบาตตอนเช้ายังมีเหมือนเดิม'] },
   { v: '2026-11-29map2', d: '29 พ.ย.', items: ['✨ กลางคืนลานกลางเมืองมีไฟประดับหลากสีห้อยระย้า และมีหิ่งห้อยในสวนกับรอบทะเลสาบ', '🗼 ปลายสะพานปลามีประภาคารส่องแสง หน้าคาสิโนกับบาร์มีป้ายนีออน', '🌴 ถนนราชการมีต้นปาล์มกระถาง หน้าร้านค้ามีป้ายตั้ง กระถางดอกไม้ และโต๊ะ'] },
   { v: '2026-11-29map1', d: '29 พ.ย.', items: ['🏮 ทางไปสวนสนุกมีโคมไฟกับกระบะดอกไม้เรียงสองข้างทาง เดินกลางคืนสวยขึ้น', '💡 หน้าฟิตเนสกับร้านสัตว์เลี้ยงสาขา 2 มีเสาไฟกับดอกไม้ มองเห็นจากไกลแล้ว', '🍸 หน้าบาร์ชิลล์ราตรีมีโคมไฟแขวนเพิ่ม'] },
@@ -9857,10 +9859,10 @@ fetch('assets/pets.json?v=4').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v43').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v44').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v43';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v44';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -9887,7 +9889,7 @@ function aDraw(name, s, dx, dy, dw, dh) {
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // 📱 with the half atlas, the ground/floor textures come from a small full-size sheet so lawns and floors stay sharp
-if (HALF_ATLAS) fetch('assets/atlas_tex.json?v=v38').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=v38'; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+if (HALF_ATLAS) fetch('assets/atlas_tex.json?v=v39').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=v39'; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
@@ -9975,7 +9977,8 @@ function wallPat(w, px, py, S, tx) {          // brick / wood plank / damask tex
   ctx.restore();
 }
 const FLOOR = { condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', police: 'fl_concrete', office: 'fl_carpet_blue', market: 'fl_beige', warehouse: 'fl_concrete', rider: 'fl_stone', dealer: 'fl_white', toolshop: 'fl_concrete',
-  restaurant: 'fl_checker', kitchen: 'fl_bluecheck', hospital: 'fl_mint', school: 'fl_tatami', bank: 'fl_marble', house: 'fl_wood', cstore: 'fl_white', petshop: 'fl_wood' };
+  restaurant: 'fl_checker', kitchen: 'fl_bluecheck', hospital: 'fl_mint', school: 'fl_tatami', bank: 'fl_marble', house: 'fl_wood', cstore: 'fl_white', petshop: 'fl_yellow',
+  bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate' };
 const WALL = { condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
   restaurant: '#e9cfa4', kitchen: '#f3f3f3', hospital: '#e6f1f6', school: '#cfe0c4', bank: '#efe2bb', house: '#ecd2b2', cstore: '#e4efe9', petshop: '#f6e6c8' };
 function under(tx, ty) {
@@ -10252,7 +10255,7 @@ addEventListener('pagehide', () => { try { ws?.close(); } catch { } });   // tab
 addEventListener('pageshow', e => { if (e.persisted) { gfxRecover(); if (wantLogin && (!ws || ws.readyState > 1)) connect(); } });
 cv.addEventListener('contextrestored', gfxRecover);
 const FLAT = /^(f_rug|flowerbed|fl_|g_|pond|grass_tuft|manhole|puddle|tuft)/;
-const GROUND_PROP = /^(manhole|puddle|tuft|grass_tuft|rp_mud)$/;
+const GROUND_PROP = /^(manhole|puddle|tuft|grass_tuft|rp_mud|w_lotus2?|w_krathong|w_lantern)$/;
 function drawCastShadows(ents, X, Y, night) {
   const sa = silhouettes(); if (!sa) return;
   const day = 1 - night / 0.55; if (day < 0.05) return;
@@ -10516,6 +10519,7 @@ function drawLights(X, Y, dark) {
     glowAt(lampI, px, py, dark * 1.2 * fl);
     glowAt(poolI, px, py + TS * 1.5, dark * .45);   // the pool of light on the ground
   }
+  for (const p of G.props) if ((p.s === 'w_krathong' || p.s === 'w_lantern') && !(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (FX_LOW ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
   for (const p of G.props) if (p.s === 'xb_lighthouse' || p.neon) {   // the lighthouse lamp turns slowly, neon signs buzz pink
     const px = p.x * TS + X, py = (p.y - (p.z || 0) - (p.neon ? .5 : 1.75 * (p.sc || 1))) * TS + Y;
     if (p.neon) glow(px, py, TS * 1.6, '255,90,200', dark * (FX_LOW ? .8 : .7 + Math.sin(tn / 90) * .1));

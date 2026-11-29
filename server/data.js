@@ -296,7 +296,10 @@ const HOME_TIERS = [
 const HOME_FLOORS = {
   fl_wood: { name: 'พื้นไม้สัก', price: 0 }, fl_beige: { name: 'กระเบื้องครีม', price: 2500 }, fl_white: { name: 'กระเบื้องขาว', price: 2500 }, fl_tatami: { name: 'เสื่อทาทามิ', price: 3500 },
   fl_mint: { name: 'กระเบื้องมิ้นท์', price: 3500 }, fl_checker: { name: 'ลายหมากรุก', price: 4500 }, fl_bluecheck: { name: 'ตารางฟ้า', price: 4500 }, fl_carpet_blue: { name: 'พรมน้ำเงิน', price: 6000 },
-  fl_stone: { name: 'หินธรรมชาติ', price: 7000 }, fl_concrete: { name: 'ปูนขัดมันลอฟท์', price: 7000 }, fl_marble: { name: 'หินอ่อนหรู', price: 15000 } };
+  fl_stone: { name: 'หินธรรมชาติ', price: 7000 }, fl_concrete: { name: 'ปูนขัดมันลอฟท์', price: 7000 }, fl_marble: { name: 'หินอ่อนหรู', price: 15000 },
+  fl_oak: { name: 'ไม้โอ๊กอ่อน', price: 4000 }, fl_yellow: { name: 'กระเบื้องเหลือง', price: 4000 }, fl_pinkcheck: { name: 'ตารางชมพูหวาน', price: 5000 }, fl_terracotta: { name: 'กระเบื้องดินเผา', price: 5000 },
+  fl_diamond: { name: 'ข้าวหลามตัดขาวดำ', price: 6000 }, fl_herring: { name: 'ปาร์เก้ก้างปลา', price: 8000 }, fl_walnut: { name: 'ไม้วอลนัทเข้ม', price: 8000 }, fl_teak: { name: 'ไม้แดงขัดเงา', price: 9000 },
+  fl_slate: { name: 'หินกาบเทา', price: 9000 }, fl_casino: { name: 'พรมแดงลายทอง', price: 12000 }, fl_neon: { name: 'พรมนีออนกลางคืน', price: 12000 } };
 const HOME_WALLS = {
   cream: { name: 'ครีมอบอุ่น', c: '#ecd2b2', price: 0 }, white: { name: 'ขาวมินิมอล', c: '#f1efe9', price: 1500 }, pink: { name: 'ชมพูพาสเทล', c: '#f6d6e4', price: 2500 },
   sky: { name: 'ฟ้าสดใส', c: '#c9def0', price: 2500 }, mint: { name: 'เขียวมิ้นท์', c: '#cfe8d8', price: 2500 }, lemon: { name: 'เหลืองมะนาว', c: '#f6ecb0', price: 2500 },
@@ -1321,6 +1324,19 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
   const side = (id, sp, l) => { const b = at(id); if (b) for (const x of l ? [b.x + .6, b.x - .9, b.x + b.w - .6] : [b.x + b.w - .6, b.x + b.w + .9, b.x + .6]) if (put2(sp, x, b.y + b.h + .9)) break; };   // the pavement by the shop's corner, clear of its door
   side('flower', 'o_lplanter', 1); side('flower', 'o_hangbasket', 0); side('fashion', 'o_aboard', 0); side('barber', 'o_aboard', 1); side('restaurant', 'o_woodtable', 1);
   side('furnshop', 'o_planter', 0); side('market', 'o_flowercart', 1); side('bakery', 'o_aboard', 1); side('toolshop', 'o_lplanter', 0);
+  // signs that say where things are, murals on short brick walls, lotus on the lake (krathong and lanterns in the festival weeks)
+  if (ATLAS.sprites.o_signpost4) {
+    for (const [x, y] of [[44.6, 41.9], [55.4, 41.9], [41.4, 38.9]]) if (put2('o_signpost4', x, y)) { Object.assign(PROPS[PROPS.length - 1], { sc: .6, txt: 'สวนสนุก ↓|ทะเลสาบ ↙|ยิม ↗|วัด ↑', ty: 1.55 }); break; }
+    if (put2('o_signboard', 54.6, 88.9)) Object.assign(PROPS[PROPS.length - 1], { sc: .65, txt: 'สวนสนุก|↓', ty: 1.45 });
+    { const b = at('gym1'); if (b && put2('o_signarrow', b.x - 1.8, b.y + b.h + 2.9)) Object.assign(PROPS[PROPS.length - 1], { sc: .8, txt: 'ฟิตเนส', ty: 1.0 }); }
+    for (const [x, y, s] of [[69, 38, 'o_mural_sea'], [6, 56, 'o_mural_flower'], [88, 101, 'o_mural_cat']]) {
+      let ok = true; for (let i = 0; i < 5; i++) if (get(x + i, y) !== '.') ok = false;
+      if (ok) { for (let i = 0; i < 5; i++) set(x + i, y, 'g'); PROPS.push({ s, x: x + 2.5, y: y + 1 }); }   // a solid short wall
+    }
+    const wet = (x, y) => get(Math.floor(x), Math.floor(y - .3)) === 'w';
+    for (const [x, y, s] of [[12, 66, 'w_lotus'], [16.5, 72, 'w_lotus2'], [24, 74.5, 'w_lotus'], [36, 72, 'w_lotus2'], [40, 66.5, 'w_lotus'], [28.5, 70, 'w_lotus2'], [17, 65, 'w_lotus'], [77, 53, 'w_lotus'], [83, 55.5, 'w_lotus2']]) if (wet(x, y)) PROPS.push({ s, x, y });
+    for (const [x, y, s] of [[22.5, 68, 'w_krathong'], [27, 66, 'w_krathong'], [31, 73, 'w_lantern'], [35, 67, 'w_krathong'], [19.5, 70.5, 'w_lantern'], [26, 71, 'w_lantern']]) if (wet(x, y)) PROPS.push({ s, x, y, until: LK.end });
+  }
   for (const id of ['casino', 'bar']) { const b = at(id); if (b && ATLAS.sprites.ad_neon) PROPS.push({ s: 'ad_neon', x: b.x + 1.1, y: b.y + b.h + .05, z: 1.3, sc: .55, neon: 1 }); }   // neon signs on the night strip
 }
 // ================================================================= time
