@@ -18,7 +18,8 @@ description: Max token saving for every task in this repo. Use always, at task s
 - Smallest diff that works (ponytail). No refactors, no extras, no comments unless needed.
 - Batch independent tool calls in one turn.
 - One test run; rerun only the failing part.
-- Long session → `/compact` keep: goal, files touched, open issues.
+- Long session → strategic-compact skill, then `/compact` keep: goal, files touched, open issues.
+- Coding → karpathy-guidelines + ponytail. Load deferred tools only when needed.
 
 ## Reply
 - Caveman ultra, Thai. Answer first, ≤3 bullets. No recap of what tools showed.
