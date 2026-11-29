@@ -1,10 +1,10 @@
-# Deploys the game to fly.io on every push to this branch.
+# Deploys the game to fly.io on every push to main.
 # Player saves are on the fly volume `data` (/data); they were copied once from Postgres (DATABASE_URL) on 29 Nov.
 # Needs the repo secret FLY_API_TOKEN (fly.io → app → Tokens → New Token). Without it the job is skipped.
 name: Deploy to fly.io
 on:
   push:
-    branches: [claude/career-choice-multiplayer-game-jk4pzj]
+    branches: [main]   # push checked work to main = live (any account / session)
   workflow_dispatch:
 concurrency: fly-deploy
 jobs:

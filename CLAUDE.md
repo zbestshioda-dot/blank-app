@@ -23,9 +23,11 @@
 - Read code narrowly: `grep -n` for the spot, then `sed -n` a small range. Never read all of `public/game.js` or `server/index.js` (thousands of lines).
 - The user uploads files through the GitHub web page: `git pull` first every session.
 - Before saying something is missing, check the code and `NEWS` — it may already be done.
-- Live site is fly.io app `newlifetownth`. **Every push to the session branch deploys itself** (GitHub Action `.github/workflows/fly-deploy.yml`, ~2 min;
-  check the run with the GitHub MCP `actions_list`). The Fly dashboard has no deploy button. Push only checked work.
+- Live site is fly.io app `newlifetownth`. **Every push to `main` deploys itself** (GitHub Action `.github/workflows/fly-deploy.yml`, ~2 min;
+  check the run with the GitHub MCP `actions_list`). Work on the session branch; when the work is checked (and tests pass where needed),
+  push it to `main` as well (standing permission, fast-forward only, never force) and confirm the run succeeded. The Fly dashboard has no deploy button.
   Player data lives on the fly volume `data` at `/data` (STORAGE=file; 1,420 players imported from the old Neon Postgres on 29 Nov; fly snapshots it daily).
+  Off-site: `.github/workflows/backup.yml` keeps a daily encrypted copy (key = FLY_API_TOKEN secret) as an Actions artifact for 30 days. The repo is public: never commit player data.
 - Model hint: at the start of a task, if it clearly fits a cheaper or stronger model, say so in one Thai line
   (Haiku = text/number tweaks; Sonnet = normal updates; Opus = big client+server features, lag, hard bugs, player data; Fable = only when Opus got stuck).
 - Skills are chosen automatically: the user will just describe the job in Thai, never type `/...`. Pick the matching skill yourself

@@ -1,0 +1,31 @@
+# 🗄️ Off-site copy of every player, once a day, kept 30 days as an Actions artifact.
+# The repo is public, so the file is encrypted (AES-256) with the FLY_API_TOKEN secret: it can only be opened inside
+# this repo's Actions (run "Restore backup" style steps with the same secret), never by someone who downloads it.
+name: Backup players
+on:
+  schedule:
+    - cron: '13 20 * * *'   # 03:13 Bangkok
+  workflow_dispatch:
+concurrency: backup
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Download players.json from the server
+        run: |
+          flyctl ssh sftp get /data/players.json players.json -a newlifetownth
+          n=$(jq '[.[] | select(.name)] | length' players.json); echo "players: $n"
+          [ "$n" -gt 100 ] || { echo "::error::only $n players in the file - not keeping it"; exit 1; }
+      - name: Encrypt
+        run: |
+          gzip -9 players.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:FLY_API_TOKEN -in players.json.gz -out players.json.gz.enc
+          rm players.json.gz; ls -l players.json.gz.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: players-${{ github.run_id }}
+          path: players.json.gz.enc
+          retention-days: 30
