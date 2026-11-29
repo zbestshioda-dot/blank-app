@@ -1756,6 +1756,11 @@ STATIONS.push({ id: 'proj_box', type: 'proj', label: 'กล่องระด�
     if (road) { set(x, y, ','); newPave.add(y * 1000 + x); }
   }
   for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (/bush|hedge|flowerbed|flowerbox|tuft|o_grass/.test(q.s) && newPave.has(Math.floor(q.y - .5) * 1000 + Math.floor(q.x))) PROPS.splice(i, 1); }
+  for (let y = 0; y < 130; y++) for (let x = 0; x < TOWN.x + TOWN.w; x++) if (get(x, y) === '.' && onTown(x, y)) {   // single grass holes inside a paved area
+    const n = [get(x - 1, y), get(x + 1, y), get(x, y - 1), get(x, y + 1)].filter(c => ',ck'.includes(c || '#'));
+    if (n.length >= 3) set(x, y, n.sort((a, b) => n.filter(c => c === b).length - n.filter(c => c === a).length)[0]);
+  }
+  for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (/lamp|lantern/.test(q.s) && !q.until && q.x < TOWN.x + TOWN.w && PROPS.some((o, j) => j < i && /lamp|lantern/.test(o.s) && !o.until && Math.hypot(o.x - q.x, o.y - q.y) < 1.6)) { PROPS.splice(i, 1); const x = Math.floor(q.x), y = Math.floor(q.y - .5); if (get(x, y) === 'g' && !PROPS.some(o => Math.floor(o.x) === x && Math.floor(o.y - .5) === y)) set(x, y, '.'); } }   // two lamps side by side: keep one
   for (const q of PROPS) if (/lamp|trafficlight|postbox|signpost|sign_walk|hydrant/.test(q.s)) { const x = Math.floor(q.x), y = Math.floor(q.y - .5);
     if (get(x, y) === 'g' && onTown(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => get(x + a, y + b) === ',')) set(x, y, 'o'); }
   if (ATLAS.sprites.xt_spirit) for (const id of ['bank', 'hospital', 'condo', 'office', 'police', 'school', 'inn', 'gas', 'fire']) {

@@ -2,6 +2,7 @@
 // node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms] [--js "code run in the page"]
 //   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
+//   [--tour "x,y|x,y"] one screenshot per spot (camera only, OUT_t1..) · [--noui] hide the HUD · [--size 1600x900]
 //   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--cpu 4] slow the CPU down 4x like a phone
 // Boots the game on a scratch data dir (never /data), makes a test account, optionally edits its save
 // (e.g. --set career=police,virtue=1000,x=26.5,y=50.6), logs in with a real browser, clears the
@@ -56,7 +57,7 @@ const BENCH = secs => new Promise(done => {
       fs.writeFileSync(f, JSON.stringify(all));
     }
     await boot();
-    const b = await chromium.launch(), ctx = await b.newContext(arg('phone') ? { ...devices['Pixel 7'] } : { viewport: { width: 1100, height: 650 }, deviceScaleFactor: 1 });
+    const b = await chromium.launch(), ctx = await b.newContext(arg('phone') ? { ...devices['Pixel 7'] } : { viewport: { width: +String(arg('size', '1100x650')).split('x')[0], height: +String(arg('size', '1100x650')).split('x')[1] }, deviceScaleFactor: 1 });
     const p = await ctx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     if (arg('eco') != null) await p.addInitScript(v => { try { localStorage.setItem('lt_eco', v); } catch { } }, String(arg('eco')));
@@ -80,6 +81,8 @@ const BENCH = secs => new Promise(done => {
       for (let i = 1; i <= shots; i++) { await p.waitForTimeout(150); await p.screenshot({ path: OUT.replace(/\.png$/, `_${i}.png`) }); }
       await p.waitForTimeout(Math.max(0, +ms - shots * 150)); await p.keyboard.up(key);
     }
+    if (arg('noui')) await p.addStyleTag({ content: 'body > *:not(canvas):not(#game):not(#wrap) { visibility: hidden !important }' });
+    for (const [i, xy] of String(arg('tour', '')).split('|').filter(Boolean).entries()) { await p.evaluate(v => { window.__camAt = v; }, xy.split(',').map(Number)); await p.waitForTimeout(900); await p.screenshot({ path: OUT.replace(/\.png$/, `_t${i + 1}.png`) }); }
     await p.screenshot({ path: OUT });
     if (arg('bench')) console.log('bench: ' + JSON.stringify(await p.evaluate(BENCH, +arg('bench'))));
     console.log(`screenshot: ${OUT}\ndata dir: ${DIR}\npage errors: ${errs.length ? '\n  ' + errs.join('\n  ') : 'none'}`);
