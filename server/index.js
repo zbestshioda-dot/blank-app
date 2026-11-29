@@ -2244,6 +2244,9 @@ function hydrate(r) {
     a.nanGem = 1; a.gems = (a.gems || 0) + 100; a.sd = true; console.log('nan gems', a.login);
     sysMail(a, '💎 ขอโทษที่ทำให้เงินหายนะ เมืองส่งเพชรชดเชยให้ 💎100');
   }
+  if (!a.down1129 && a.login && a.login !== '__meta' && !(r.created > Date.parse('2026-11-29T13:20:00Z')) && now() < Date.parse('2026-12-02T17:00:00Z')) {   // 🙏 sorry gift for the 29 Nov server outage (once, claim in ✉️)
+    a.down1129 = 1; sysMail(a, '🙏 ขอโทษที่เซิร์ฟเวอร์ล่มเมื่อ 29 พ.ย. เมืองส่งของชดเชยให้ 💎50 + 2,000 LC กดรับได้เลย', { gems: 50, money: 2000 });
+  }
   if (!a.login) a.login = a.name;                    // older saves: the name was the login ID
   // fixed character names for special accounts (login ID -> character name)
   const RENAME = isAdmin(a) && !a.god?.renamed && String(a.login).toLowerCase() === 'james2324' ? ADMIN_NAME : null;
@@ -6026,7 +6029,7 @@ function login(ws, m, pre) {
     if (impersonates(cname)) return send({ ws }, { t: 'loginfail', msg: 'ห้ามตั้งชื่อเลียนแบบแอดมินหรือทีมงาน ลองชื่ออื่นนะ', create: 1 });
     const salt = crypto.randomBytes(8).toString('hex');
     const sh = D.SHIRTS.includes(m.shirt) ? m.shirt : 'white';
-    a = hydrate({ v: VERSION, login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
+    a = hydrate({ v: VERSION, created: now(), login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
       look: { hair: 'brown', shirt: sh, pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
     accounts.set(lname, a); isNew = true; a.nb = NBM.start(now());
     a.rods = ['bamboo']; a.rodEq = 'bamboo'; a.rod = 1; a.nb.p[0] = 1;   // 🎣 rod in hand from the start (spawn: NB_SPAWN below)
