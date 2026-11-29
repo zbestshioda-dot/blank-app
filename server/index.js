@@ -818,6 +818,34 @@ function onlineStats() {
   }
   return { avg: H.map(x => x.c ? +(x.s / x.c).toFixed(1) : null), max: H.map(x => x.c ? x.max : null), top, days: Object.entries(days).slice(-14), since: onLog[0]?.[0] || 0 };
 }
+// 🧭 what players really do each day: every action counted (uses + how many different players), last 14 days, saved with the town.
+// a.lastDid = the last thing someone did, so the stats can show what quitters were doing just before they stopped coming.
+let useLog = {};   // dayNum -> { key: [uses, [logins]] }
+const USE_SKIP = new Set(['act', 'p', 'ping', 'look', 'info', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
+function useMark(a, m) {
+  if (!a.login || isAdmin(a) || typeof m.t !== 'string') return;
+  const st = (m.t === 'act' || m.t === 'enter') && ST[m.st], sl = st && `${st.icon || '📍'} ${String(st.label || st.type).replace(/\s*#?\d+$/, '')}`;
+  const k = st ? (st.type === 'door' ? '🚪 เข้า' + sl.replace(/^\S+ /, '') : st.type === 'exit' ? null : sl) : m.t === 'act' || USE_SKIP.has(m.t) ? null : m.t.slice(0, 20); if (!k) return;
+  const d = dayNum(), L = useLog[d] || (useLog[d] = {}), e = L[k] || (L[k] = [0, []]), l = lk(a);
+  if (!L.__t) { L.__t = 1; for (const x of Object.keys(useLog)) if (+x < d - 13) delete useLog[x]; }   // a new day: drop the oldest
+  e[0]++; if (!e[1].includes(l)) e[1].push(l);
+  if (a.lastDid !== k) { a.lastDid = k; a.sd = true; }
+}
+const USE_NAME = (() => { const n = { chat: '💬 แชท', mail: '✉️ จดหมาย', trade_offer: '🤝 แลกของ', req: '🙋 ขอ/ชวนผู้เล่น', ride: '🛵 ขี่รถ', gang: '🏴 แก๊ง', folks: '🏘️ ชาวเมือง', folktalk: '🏘️ คุยชาวเมือง', folkdo: '🏘️ ทำกิจกรรมชาวเมือง', folkgift: '🎁 ให้ของชาวเมือง', folklove: '💘 จีบชาวเมือง', pay: '💎 เติมเงิน', mission: '📜 ภารกิจ', story: '📖 เนื้อเรื่อง', mayor: '🏛️ นายกเมือง', lotto: '🎟️ หวย', idea: '📘 โพสต์ไลฟ์บุ๊ก', hplace: '🛋️ จัดบ้าน', decor: '🛋️ แต่งบ้าน', yfarm: '🌱 สวนหลังบ้าน', minigame: '🎮 มินิเกม', fair: '🎡 งานวัด', pet: '🐶 สัตว์เลี้ยง', order: '🍱 สั่งอาหาร', taxi: '🚕 เรียกแท็กซี่', call: '📞 โทร', crime: '😈 ล้วง/ทำร้าย', auc: '🔨 ประมูล', donate: '🙏 บริจาค', block: '🔇 บล็อก', report: '🚩 รายงาน', homevisit: '🏡 ไปบ้านเพื่อน', coop: '🤝 เควสต์ร่วม', rb: '🏍️ แข่งรถ', quizans: '❓ ตอบควิซ', resign: '👋 ลาออก', ms: '🎬 ฉากเรื่องราว' };
+  return k => n[k] || k; })();
+function useStats(W) {
+  const today = dayNum(), days = Object.keys(useLog).map(Number).filter(d => d >= today - 6), tot = {};
+  for (const d of days) for (const [k, e] of Object.entries(useLog[d])) { if (k === '__t') continue; const t = tot[k] || (tot[k] = [0, new Set()]); t[0] += e[0]; for (const l of e[1]) t[1].add(l); }
+  const use = Object.entries(tot).map(([k, [n, u]]) => [USE_NAME(k), u.size, n]).sort((x, y) => y[1] - x[1] || y[2] - x[2]);
+  // quitters: played some time in the last 30 days, then nothing for 3+ days
+  const Q = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && !x.ws && (x.seen || []).some(d => d >= today - 29) && Math.max(...(x.seen || [0])) <= today - 3), last = {};
+  for (const x of Q) { const k = USE_NAME(x.lastDid || '?'); last[k] = (last[k] || 0) + 1; }
+  const bucket = (f, cuts) => cuts.map(([lo, hi, name]) => [name, Q.filter(x => { const v = f(x); return v >= lo && v <= hi; }).length]);
+  return { days: days.length, use: use.slice(0, 40), quitN: Q.length, quitLast: Object.entries(last).sort((x, y) => y[1] - x[1]).slice(0, 12),
+    quitDays: bucket(x => (x.seen || []).length || 1, [[1, 1, 'เล่นวันเดียว'], [2, 3, '2–3 วัน'], [4, 7, '4–7 วัน'], [8, 1e9, '8 วันขึ้นไป']]),
+    quitMin: bucket(x => x.playMin || 0, [[0, 9, 'ไม่ถึง 10 นาที'], [10, 29, '10–29 นาที'], [30, 119, '30 นาที–2 ชม.'], [120, 599, '2–10 ชม.'], [600, 1e9, '10 ชม. ขึ้นไป']]),
+    quitLv: bucket(x => lvl(x), [[1, 2, 'Lv.1–2'], [3, 5, 'Lv.3–5'], [6, 10, 'Lv.6–10'], [11, 1e9, 'Lv.11+']]) };
+}
 function adminStats() {
   const today = dayNum(), N = 30, d0 = today - N + 1, idx = d => d - d0;
   const S = { d0, today, newN: Array(N).fill(0), active: Array(N).fill(0), d1: Array(N).fill(null), d7: Array(N).fill(null), thb: Array(N).fill(0), payers: Array(N).fill(0) };
@@ -857,7 +885,7 @@ function adminStats() {
     const top = o => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 12);
     S.eco = { days: ks.map(k => { const E = econLog[k], t = o => Object.values(o).reduce((x, y) => x + y, 0); return { k, in: t(E.in), out: t(E.out), sup: E.sup ?? null }; }),
       src: top(sum({}, 'in')), sink: top(sum({}, 'out')), car: top(sum({}, 'car')).map(([c, v]) => [D.CAREERS[c]?.name || c, v, nC[c] || 0]) }; }
-  S.on = onlineStats(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length;
+  S.on = onlineStats(); S.use = useStats(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length;
   return S;
 }
 // every minute: count real play (moved in the last 2 minutes) and pay the inviter once the friend reaches REF.needMin
@@ -2113,7 +2141,7 @@ function worth(a) {
 // ------------------------------------------------------------------ persistence
 function hashPin(pin, salt) { return crypto.createHash('sha256').update(salt + ':' + pin).digest('hex'); }
 const PET_LEASH = 800;
-const SAVE_KEYS = ['ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'riderBike', 'policeCar', 'gsub', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -2124,7 +2152,7 @@ async function load() {
   const rows = await store.loadAll();
   const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
-  if (Array.isArray(meta?.onLog)) onLog = meta.onLog;
+  if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
@@ -2222,7 +2250,7 @@ async function save(force) {
   saving = true; dirty = false;
   const rec = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
   const changed = [...accounts.values()].filter(a => a.ws || a.sd); changed.forEach(fixMoney);
-  const meta = { login: '__meta', savedAt: now(), vapid: vapidKeys, onLog, xmasPush, bugs, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, lotto, znDone, payOrders, fishRecs, auc, proj, coop, paperLogs, spon, nm, econLog }, wroteBugs = bugsDirty; bugsDirty = false;
+  const meta = { login: '__meta', savedAt: now(), vapid: vapidKeys, onLog, useLog, xmasPush, bugs, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, lotto, znDone, payOrders, fishRecs, auc, proj, coop, paperLogs, spon, nm, econLog }, wroteBugs = bugsDirty; bugsDirty = false;
   try {
     await store.save(changed.map(rec).concat(wroteBugs ? [meta] : []), () => [...accounts.values()].map(rec).concat([meta]), force);
     changed.forEach(a => { if (!a.ws) a.sd = false; });
@@ -6235,7 +6263,7 @@ function onMessage0(ws, raw) {
   const a = ws.acct;
   if (m.t === 'login') { if (!a) login(ws, m); return; }
   if (!a || a.ws !== ws) return;
-  godTop(a);
+  godTop(a); useMark(a, m);
   if (m.t === 'act' && !isAdmin(a)) { botBeat(a); if (GD.run(a, now())) { sus(a, 'marathon'); hcSend(a, 'run'); }
     else if (!a.hc && now() - (a.hcOk || 0) > 20 * 60e3 && now() - (a.hcWatchT || 0) > 20 * 60e3 && susSum(a).score >= 10) { a.hcWatchT = now(); hcSend(a, 'watch'); } }   // watched accounts are asked more often
   a.ledCtx = ledLabel(a, m);

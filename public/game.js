@@ -5967,8 +5967,23 @@ function aStatsHtml() {
     ${asChart(S, [{ name: 'D1 กลับมาวันถัดไป', v: S.d1 }, { name: 'D7 ยังเล่นหลัง 7 วัน', v: S.d7 }], { type: 'line', max: 100, pct: 1, fmt: v => v + '%', title: '🔁 การกลับมาเล่น', sub: 'แยกตามวันที่สมัคร: กี่ % ของคนใหม่วันนั้นกลับมาเล่นอีก' })}
     ${asChart(S, [{ name: 'รายได้', v: S.thb }], { title: '💎 รายได้จากการเติมเงินต่อวัน', sub: `จ่ายเงินแล้ว 30 วัน ${sum(S.payers)} ครั้ง-คน`, fmt: v => money(v) })}
     ${asExtra(S)}
+    ${asUse(S.use, S.wN)}
     ${asEco(S.eco)}
     ${tbl}`;
+}
+// 🧭 what people really did (last 7 days) and what quitters were doing just before they stopped
+function asUse(U, wN) {
+  if (!U) return '';
+  const bar = (label, n, of, col, extra = '') => { const p = of ? Math.round(n / of * 100) : 0; return `<div class="asBar"><span>${esc(label)}</span><i><u style="width:${Math.min(100, p)}%;background:${col}"></u></i><b>${n}${extra}</b></div>`; };
+  const use = U.use.length ? U.use.map(([n, u, c]) => bar(n, u, wN || U.use[0][1], '#8fb3ff', ` คน · ${c.toLocaleString()} ครั้ง`)).join('') : '<div class="sub">เริ่มเก็บตั้งแต่อัปเดตนี้ รอข้อมูลสักวัน</div>';
+  const q = rows => rows.map(([n, v]) => bar(n, v, U.quitN, '#f27b6b', U.quitN ? ` · ${Math.round(v / U.quitN * 100)}%` : '')).join('');
+  return `<div class="secT">🧭 ระบบไหนมีคนใช้จริง (${U.days || 0} วันล่าสุด)</div><div class="sub">นับจากการกดใช้จริง · ตัวเลขแรก = จำนวนคน (เทียบกับคนที่เข้าเล่นใน 7 วัน) · ครั้ง = กดทั้งหมด</div>
+    <details class="sub" open><summary>ดู ${U.use.length} อันดับ</summary>${use}</details>
+    <div class="secT">🚪 คนที่เลิกเล่น (หายไป 3 วันขึ้นไป ใน 30 วัน): ${U.quitN} คน</div>
+    ${U.quitN ? `<div class="sub">ทำอะไรเป็นอย่างสุดท้ายก่อนหาย (เริ่มเก็บตั้งแต่อัปเดตนี้ คนเก่าจะขึ้นเป็น ?)</div>${q(U.quitLast)}
+    <div class="sub" style="margin-top:6px">เล่นไปกี่วันก่อนเลิก</div>${q(U.quitDays)}
+    <div class="sub" style="margin-top:6px">เล่นไปนานแค่ไหนรวม</div>${q(U.quitMin)}
+    <div class="sub" style="margin-top:6px">เลเวลตอนเลิก</div>${q(U.quitLv)}` : ''}`;
 }
 // 💰 money in / out of town (last 7 real days)
 function asEco(E) {
@@ -7135,6 +7150,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29use', d: '29 พ.ย.', items: ['📊 (แอดมิน) หน้าวัดผลเพิ่ม: ระบบไหนมีคนใช้จริงกี่คน/กี่ครั้ง และคนที่เลิกเล่นทำอะไรเป็นอย่างสุดท้าย เล่นกี่วัน กี่นาที เลเวลเท่าไหร่'] },
   { v: '2026-11-29safe', d: '29 พ.ย.', items: ['🔇 บล็อกผู้เล่นได้แล้ว! แตะที่ตัวคนนั้น → 🔇 บล็อก: ไม่เห็นแชท ไม่ได้รับจดหมาย/สาย/คำขอ และเขาล้วงกระเป๋าหรือทำร้ายคุณไม่ได้', '🚩 ปุ่มรายงานผู้เล่น ส่งถึงแอดมินพร้อมแชทล่าสุดเป็นหลักฐาน · โดนรายงาน 3 คนใน 1 ชม. ปิดแชท 30 นาทีอัตโนมัติ', '🤬 คำหยาบในแชท จดหมาย และโทรศัพท์ จะกลายเป็น *** อัตโนมัติ'] },
   { v: '2026-11-29love', d: '29 พ.ย.', items: ['💘 กด "สารภาพรัก" ชาวเมืองจะถามยืนยันก่อนแล้ว ไม่เผลอกดโดนอีก'] },
   { v: '2026-11-29int', d: '29 พ.ย.', items: ['🏥 ในอาคารแต่งใหม่ ร.พ. โรงเรียน สถานีตำรวจ ร้านอาหาร ธนาคาร โชว์รูม ฯลฯ มีหน้าต่าง พรม ต้นไม้ ดูอบอุ่นขึ้น', '🪑 ของในอาคารรูปเก่า 11 ชิ้นเปลี่ยนเป็นรูปใหม่ (นาฬิกา โต๊ะตำรวจ ราวเสื้อ ตู้เซฟ ฯลฯ) รวมของที่ซื้อไว้ในบ้านด้วย'] },
