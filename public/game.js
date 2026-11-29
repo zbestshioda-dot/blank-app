@@ -3225,16 +3225,19 @@ function stepPets(dt) {
     }
     if (nearPoolW(tgt[0], tgt[1])) tgt = [q.x, q.y];
     const dx = tgt[0] - q.x, dy = tgt[1] - q.y, d = Math.hypot(dx, dy);
+    // speed eases up and down (no rubber-band jerks); walking starts / stops with a little slack so it does not flicker
+    const want = d > .05 ? Math.min(d * 4 + .5, 7.5) : 0; q.v = (q.v || 0) + (want - (q.v || 0)) * Math.min(1, dt * 7);
     let step = 0;
-    if (d > .05) { const sp = Math.min(d * 6.5 + .6, 8.5); step = Math.min(d, sp * dt); q.x += dx / d * step; q.y += dy / d * step; }
-    q.moving = step / Math.max(dt, .001) > .8;
+    if (d > .02) { step = Math.min(d, q.v * dt); q.x += dx / d * step; q.y += dy / d * step; }
+    const spd = step / Math.max(dt, .001); q.moving = q.moving ? spd > .3 : spd > .9;
     if (q.moving) {
-      q.spd = step / Math.max(dt, .001); q.phase += Math.min(step * 2.4, dt * 8); q.idleAt = now0 + 2500 + Math.random() * 3500;
-      if (Math.abs(dx) > Math.abs(dy) * 1.1) { q.view = 'side'; q.flip = dx < 0; } else q.view = dy < 0 ? 'up' : 'down';
+      q.spd = spd; q.phase += step * 2; q.idleAt = now0 + 2500 + Math.random() * 3500;
+      const side = q.view === 'side' ? Math.abs(dx) > Math.abs(dy) * .7 : Math.abs(dx) > Math.abs(dy) * 1.4;   // turning needs a clear change of direction
+      if (side) { if (Math.abs(dx) > .03) q.flip = dx < 0; q.view = 'side'; } else if (Math.abs(dy) > .03) q.view = dy < 0 ? 'up' : 'down';
     } else {
       q.phase = 0;
       if (now0 > q.idleAt) { q.idleAt = now0 + 2500 + Math.random() * 4500; petPlay(q, false); q.big = .7 + Math.random() * .5; if (Math.random() < .25) FX.float(q.x, q.y - .9, '♪', '#ffd9ea', .4); }
-      if (now0 - (q.movedAt || 0) > 700) q.view = 'down';
+      if (now0 - (q.movedAt || 0) > 1800) q.view = 'down';   // stands the way it walked for a moment, then looks at you
     }
     if (q.moving) q.movedAt = now0;
     q.owner = p.id;
@@ -3242,7 +3245,8 @@ function stepPets(dt) {
   for (const id of [...PETST.keys()]) if (!P.has(id)) PETST.delete(id);
 }
 const vis0 = q => areaOf(q.x, q.y)?.id === areaOf(P.get(myId)?.x, P.get(myId)?.y)?.id;
-const PET_FACE_L = new Set(['rabbit']);   // side frames drawn facing left (the rest face right)
+const PET_FACE_L = new Set(['rabbit']);
+const PET_HOP = new Set(['rabbit', 'lop', 'chick', 'alienblob']), PET_FLOAT = new Set(['moonjelly', 'robodog']);   // side frames drawn facing left (the rest face right)
 function drawPet(q, X, Y, t) {
   if (!PET_AT || !petImg) return;
   const meta = PET_AT.pets[q.id]; if (!meta) return;
@@ -3254,7 +3258,9 @@ function drawPet(q, X, Y, t) {
     h = Math.sin(u * Math.PI) * TS * .55 * q.big;
     sy = u > .8 ? 1 - .14 * Math.sin((u - .8) / .2 * Math.PI) : 1 + .08 * Math.sin(u * Math.PI); sx = 2 - sy;
   }
-  else if (q.moving) { const b = Math.abs(Math.sin(q.phase * Math.PI)); h = b * TS * .2 * (q.spd > 4.5 ? .35 : 1); sy = 1 - .08 * Math.max(0, .25 - b) * 4; sx = 2 - sy; }
+  else if (PET_FLOAT.has(q.id)) h = TS * (.18 + Math.sin(now0 / 380 + q.x) * .05);                // 🪼 floaters drift above the ground
+  else if (q.moving && PET_HOP.has(q.id)) { const b = Math.abs(Math.sin(q.phase * Math.PI)); h = b * TS * .16; sy = 1 - .08 * Math.max(0, .25 - b) * 4; sx = 2 - sy; }   // 🐰 hoppers hop
+  else if (q.moving) { const b = Math.abs(Math.sin(q.phase * Math.PI)); h = b * TS * .035; }        // walkers: a small bob, legs do the rest
   else { const br = Math.sin(now0 / 420 + q.x * 3); sy = 1 + br * .02; sx = 2 - sy; }                // breathing
   const px = Math.round(q.x * TS + X), py = Math.round(q.y * TS + Y + TS * .32);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; const shr = 1 - Math.min(.45, h / (TS * .9));
@@ -7227,6 +7233,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30pet1', d: '30 พ.ย.', items: ['🐾 สัตว์เลี้ยงเดินตามเป็นธรรมชาติขึ้น: หมาแมวเดินโยกเบาๆ ไม่เด้งทุกก้าว กระต่ายกับลูกเจี๊ยบกระโดด ความเร็วนุ่มขึ้น ไม่หันวูบวาบ'] },
   { v: '2026-11-30mkt2', d: '30 พ.ย.', items: ['🏆 ใครได้ฉายาจากการแข่งขันหลายอัน (บ้านสวย เศรษฐี ราชาตกปลา ฯลฯ) เลือกเองได้แล้วว่าจะโชว์อันไหน ที่หน้าเปลี่ยนฉายา', '🏪 หน้าขายของในตลาดใหม่ อ่านง่ายขึ้น: แตะของที่จะขาย แล้วเลือกราคา (−10% / ราคาตลาด / +10%) กับจำนวนในแผงด้านล่าง', '🥚 ไข่สัตว์เลี้ยงไม่โผล่ในหน้าขายแล้ว (ขายไม่ได้อยู่แล้ว)'] },
   { v: '2026-11-29town2', d: '29 พ.ย.', items: ['🙏 อาชีพพระมีภารกิจ 20 เรื่อง รับได้ทั้งวัน เลเวลขึ้นทันอาชีพอื่นแล้ว', '🐷 ชุดนอนน้องหมูใหม่ (ชาย/หญิง) ที่ร้านแฟชั่น 29,999', '🏠 พื้นห้องใหม่ 11 แบบ ซื้อไปปูบ้านได้', '✨ เมืองสวยขึ้นตอนกลางคืน: ไฟประดับที่ลาน หิ่งห้อย ประภาคาร ดอกบัวในทะเลสาบ', '🎭 ฉากชาวเมืองในร้านขึ้นน้อยลง'] },
   { v: '2026-11-29map1', d: '29 พ.ย.', items: ['🏮 ทางไปสวนสนุกมีโคมไฟกับกระบะดอกไม้เรียงสองข้างทาง เดินกลางคืนสวยขึ้น', '💡 หน้าฟิตเนสกับร้านสัตว์เลี้ยงสาขา 2 มีเสาไฟกับดอกไม้ มองเห็นจากไกลแล้ว', '🍸 หน้าบาร์ชิลล์ราตรีมีโคมไฟแขวนเพิ่ม'] },

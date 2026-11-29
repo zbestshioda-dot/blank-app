@@ -1,5 +1,6 @@
 'use strict';
 // node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms] [--js "code run in the page"]
+//   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--cpu 4] slow the CPU down 4x like a phone
 // Boots the game on a scratch data dir (never /data), makes a test account, optionally edits its save
@@ -71,6 +72,14 @@ const BENCH = secs => new Promise(done => {
     }
     await p.waitForTimeout(+arg('wait', 1000));
     if (arg('js')) { await p.evaluate(String(arg('js'))).catch(e => errs.push('js: ' + e.message)); await p.waitForTimeout(800); }   // --js "code": run in the page before the screenshot (open a panel, ...)
+    // trusted input (the game ignores synthetic clicks as anti-bot): --click "sel1|sel2" taps each in turn; --hold "ArrowRight:1500" holds keys
+    for (const sel of String(arg('click', '')).split('|').filter(Boolean)) { if (!await p.locator(sel).first().isVisible().catch(() => false)) { console.log('click: not on screen ' + sel); continue; } await p.locator(sel).first().click({ timeout: 3000 }).catch(e => errs.push('click ' + sel + ': ' + e.message.split('\n')[0])); await p.waitForTimeout(600); }
+    const shots = +arg('shots', 0);   // --shots 6: also saves OUT_1..6 every 150 ms while the keys are held (to judge motion)
+    for (const kv of String(arg('hold', '')).split('|').filter(Boolean)) {
+      const [key, ms] = kv.split(':'); await p.keyboard.down(key);
+      for (let i = 1; i <= shots; i++) { await p.waitForTimeout(150); await p.screenshot({ path: OUT.replace(/\.png$/, `_${i}.png`) }); }
+      await p.waitForTimeout(Math.max(0, +ms - shots * 150)); await p.keyboard.up(key);
+    }
     await p.screenshot({ path: OUT });
     if (arg('bench')) console.log('bench: ' + JSON.stringify(await p.evaluate(BENCH, +arg('bench'))));
     console.log(`screenshot: ${OUT}\ndata dir: ${DIR}\npage errors: ${errs.length ? '\n  ' + errs.join('\n  ') : 'none'}`);
