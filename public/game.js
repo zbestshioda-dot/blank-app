@@ -1060,10 +1060,10 @@ if (TOUCH_UI) {
   document.body.classList.add('tui');
   let cbT = 0; const kick = () => { clearTimeout(cbT); cbT = setTimeout(() => { if (cbFolded) return; if (document.activeElement?.id === 'cbIn') kick(); else foldChat(true); }, 15000); };
   $('#chatBox').addEventListener('pointerdown', kick); $('#cbIn').addEventListener('input', kick); $('#cbOpen').addEventListener('click', kick); kick();
-  const TH = $('#thumbs'), MORE = ['runBtn', 'restBtn', 'emoBtn', 'godBtn', 'rideBtn'];   // (phones: the ride button sits under ⋯ unless you are riding)
+  const TH = $('#thumbs'), MORE = ['runBtn', 'restBtn', 'emoBtn', 'rideBtn'];   // (phones: the ride button sits under ⋯ unless you are riding)
   { // 🎉 phones: the event tiles fold into one button (the count = how many are on now)
     const tb = $('#topBar'), ev = document.createElement('button'); ev.className = 'tile'; ev.id = 'evBtn'; ev.type = 'button'; ev.title = 'กิจกรรม'; ev.innerHTML = '<b class="q">🎉</b><em></em>';
-    $('#tbRow').after(ev); ev.onclick = () => { FX.play('click'); tb.classList.toggle('evOpen'); };
+    $('#tbRow').after(ev); ev.after($('#passBtn'));   /* the town pass joins the events */ ev.onclick = () => { FX.play('click'); tb.classList.toggle('evOpen'); };
     tb.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t && t !== ev && !t.closest('#tbRow')) tb.classList.remove('evOpen'); });
     setInterval(() => { const n = [...tb.children].filter(c => c.classList.contains('tile') && c !== ev && !c.classList.contains('hidden') && !c.classList.contains('nbHide')).length; ev.querySelector('em').textContent = n || ''; ev.classList.toggle('hidden', !n); }, 1000);
   }
@@ -7250,6 +7250,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30ui2', d: '30 พ.ย.', items: ['💎 เติมเงินได้ที่ปุ่ม + ข้างเพชร · 🎟️ พาสเมืองย้ายไปอยู่ในปุ่ม 🎉 กิจกรรม'] },
   { v: '2026-11-30ui1', d: '30 พ.ย.', items: ['📱 หน้าจอมือถือโล่งขึ้น: ปุ่มเรียงใต้แผนที่ กิจกรรมรวมในปุ่ม 🎉 เควสต์เป็นปุ่มเล็ก 📜 ปุ่มขี่รถอยู่ใน ⋯ เพิ่มเติม', '🎒 กระเป๋ากับ ✏️ หน้าแก้ไขโชว์ใช้ง่ายขึ้น: แตะเลือกได้เลย แบ่งแท็บชัดเจน', '📲 มือถือในเกมมีช่องค้นหาแอป นาฬิกาเล็กลง เห็นแอปมากขึ้น'] },
   { v: '2026-11-30name1', d: '30 พ.ย.', items: ['🏙️ เมืองของเรามีชื่อเป็นทางการแล้ว: Lifetown ชีวิตนี้เลือกได้ (คาสิโน วัด แท็กซี่ หนังสือพิมพ์ ใช้ชื่อใหม่หมด)'] },
   { v: '2026-11-30pet1', d: '30 พ.ย.', items: ['🐾 สัตว์เลี้ยงเดินตามเป็นธรรมชาติขึ้น: หมาแมวเดินโยกเบาๆ ไม่เด้งทุกก้าว กระต่ายกับลูกเจี๊ยบกระโดด ความเร็วนุ่มขึ้น ไม่หันวูบวาบ'] },
@@ -11783,6 +11784,9 @@ function mgStop() { clearInterval(MG.timer); MG.timer = 0; MG.cur = null; if (JG
 function mgClose() { mgStop(); $('#mg').classList.add('hidden'); }
 $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
+{ const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
+{ const g = $('#meGems'), b = document.createElement('button'); b.id = 'gemPlus'; b.type = 'button'; b.title = 'เติมเงิน'; b.textContent = '+'; g.after(b);   // 💎+ tops up
+  b.onclick = e => { e.stopPropagation(); FX.play('click'); FN.openTopup(); }; setInterval(() => b.classList.toggle('hidden', $('#topupBtn').classList.contains('hidden')), 1000); }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }

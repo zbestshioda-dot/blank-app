@@ -2319,7 +2319,7 @@ body.noHud #spiritBtn{visibility:hidden}
 #moreBtn{display:none}
 body.tui #moreBtn:not(.hidden){display:flex;right:19px!important;bottom:100px!important;width:50px!important;height:50px!important}
 body.tui #thumbs.more #moreBtn{background:linear-gradient(#5fc46a,#2f8a3a)!important}
-body.tui #runBtn,body.tui #restBtn,body.tui #emoBtn,body.tui #godBtn{display:none!important}
+body.tui #runBtn,body.tui #restBtn,body.tui #emoBtn{display:none!important}
 body.tui #thumbs.more #runBtn:not(.hidden),body.tui #thumbs.more #restBtn:not(.hidden),body.tui #thumbs.more #emoBtn:not(.hidden),body.tui #thumbs.more #godBtn:not(.hidden){display:flex!important;right:19px!important;width:50px!important;height:50px!important;animation:none}
 body.tui #thumbs.more #runBtn{bottom:158px!important}body.tui #thumbs.more #restBtn{bottom:216px!important}body.tui #thumbs.more #emoBtn{bottom:274px!important}body.tui #thumbs.more #godBtn{bottom:332px!important}
 body.tui #card.v2 .bars{grid-template-columns:1fr 1fr!important;column-gap:8px!important;row-gap:3px!important;padding:4px 7px!important}
@@ -2389,3 +2389,11 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 .phPages.srch .phPage,.phPages.srch .phApps{display:contents}.phPages.srch .phSec{display:none}
 .srching .evBan,.srching .phDots{display:none}
 .phNone{grid-column:1/-1;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:20px 0}
+/* 👑 God button: floating under the chat / mail, draggable · 💎+ top-up next to the gems (the top-up tile goes) */
+#godBtn{position:fixed!important;left:calc(8px + env(safe-area-inset-left));top:calc(250px + env(safe-area-inset-top));right:auto!important;bottom:auto!important;z-index:45;width:46px!important;height:46px!important;border-radius:50%;border:3px solid var(--k-ink,#3e2414);background:radial-gradient(circle at 50% 28%,#fff6c0,#ffd34d 52%,#d99a10);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 0 var(--k-ink,#3e2414)}
+#godBtn span{font-size:20px;line-height:1}#godBtn small{font-size:9px;font-weight:700}
+#godBtn:not(.hidden){display:flex!important}
+#godBtn.hidden,body.noHud #godBtn,body:has(#login:not(.hidden)) #godBtn{display:none!important}
+#topupBtn{display:none!important}
+#gemPlus{min-height:0;width:18px;height:18px;padding:0;margin-left:3px;border-radius:50%;border:2px solid #fff;background:#3fae6e;color:#fff;font:800 14px/1 var(--ui);display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+#gemPlus.hidden{display:none}
