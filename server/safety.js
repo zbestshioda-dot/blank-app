@@ -41,6 +41,12 @@ function modMute(x, t, min) {   // min 0 = unmute; -> minutes set
   x.muteTo = m ? t + m * 60e3 : 0; return m;
 }
 const modTarget = (x, a, staff) => !x ? 'ไม่พบผู้เล่นนี้' : x === a ? 'ทำกับตัวเองไม่ได้' : staff(x) ? 'ทำกับทีมงานไม่ได้' : '';   // '' = ok
+// 🏛️ the mayor helps as a helper for the term; too many kicks/mutes in an hour = rights taken away at once
+const MAYOR_MOD_MAX = 5, MAYOR_MOD_WIN = 3600e3;
+function modSpam(log, t) {   // log: times of the mayor's kicks/mutes (kept trimmed); -> true if this one is over the limit
+  while (log.length && log[0] <= t - MAYOR_MOD_WIN) log.shift();
+  log.push(t); return log.length > MAYOR_MOD_MAX;
+}
 const muteLeft = (a, t) => a.muteTo > t ? Math.ceil((a.muteTo - t) / 60000) : 0;   // minutes left (0 = can talk)
 
-module.exports = { isMod, toggleMod, modMute, modTarget, MOD_MUTE_MAX, BADW, mask, blocks, toggleBlock, report, muteLeft, BLOCK_MAX, REPORT_MUTE, MUTE_MS };
+module.exports = { modSpam, MAYOR_MOD_MAX, isMod, toggleMod, modMute, modTarget, MOD_MUTE_MAX, BADW, mask, blocks, toggleBlock, report, muteLeft, BLOCK_MAX, REPORT_MUTE, MUTE_MS };

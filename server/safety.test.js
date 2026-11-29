@@ -43,6 +43,12 @@ T('report: old reports (over an hour) do not count; admins are never muted', () 
   const adm = P('adm'); S.report(adm, P('r1'), t, true); S.report(adm, P('r2'), t, true);
   assert.equal(S.report(adm, P('r3'), t, true).muted, false);
 });
+T('mayor helper: over 5 kicks/mutes in an hour trips, old ones drop off', () => {
+  const log = [], t = 1e12;
+  for (let i = 0; i < S.MAYOR_MOD_MAX; i++) assert.equal(S.modSpam(log, t + i), false);
+  assert.equal(S.modSpam(log, t + 10), true);
+  const l2 = [t, t + 1, t + 2, t + 3, t + 4]; assert.equal(S.modSpam(l2, t + 3600e3 + 5), false); assert.equal(l2.length, 1);
+});
 T('mods: toggle by login, case-insensitive; mute capped; staff cannot be targeted', () => {
   const mods = [];
   assert.equal(S.toggleMod(mods, 'Helper'), true); assert.equal(S.isMod(P('HELPER'), mods), true);

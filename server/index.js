@@ -87,7 +87,8 @@ const PIN = require('./auth');   // 🔒 PIN hashing (scrypt) + growing lock-out
 const clean = (s, n) => SF.mask(cleanText(s, n));
 const blocks = (o, a) => SF.blocks(o, a, isAdmin);
 let mods = [];   // 🛡️ helper logins (ผู้ช่วยดูแล), set by the admin in god mode, kept in meta
-const isMod = a => isAdmin(a) || SF.isMod(a, mods);   // o blocked a
+const mayorMod = a => !!mayor?.mod && !mayor.modOff && isMayor(a);   // 🏛️ mayors elected from now on help as helpers for their term
+const isMod = a => isAdmin(a) || SF.isMod(a, mods) || mayorMod(a);   // o blocked a
 const recentChat = new Map();   // login -> the last few things they said (raw), attached to reports as evidence
 const muted = a => SF.muteLeft(a, now()) ? toast(a, `🔇 แชทและจดหมายของคุณถูกปิดชั่วคราว (โดนผู้เล่นหลายคนรายงาน) อีก ${SF.muteLeft(a, now())} นาที`, '🔇', false) || true : false;
 const hourNow = () => D.hourAt(now());
@@ -1797,10 +1798,11 @@ function mayorRoll() {
       .filter(c => c.vt > 0 && !(old && c.l === old.l && (old.terms || 1) >= MAYOR.maxTerms)).sort((x, y) => y.s - x.s || x.t - y.t)[0];
     if (win) {
       const o = accounts.get(win.l);
-      mayor = { l: win.l, n: o?.name || win.n, pol: '', terms: old && old.l === win.l ? (old.terms || 1) + 1 : 1, at: now(), ann: '', annD: '', salD: '' };
+      mayor = { l: win.l, n: o?.name || win.n, pol: '', terms: old && old.l === win.l ? (old.terms || 1) + 1 : 1, at: now(), ann: '', annD: '', salD: '', mod: 1, ml: [] };
+      for (const l of [old?.l, win.l]) { const x = l && accounts.get(l); if (x?.ws) markMe(x); }   // helper rights move with the seat
       feed(`🏛️ ผลเลือกตั้ง: ${mayor.n} ได้เป็นนายกเมืองคนใหม่ ด้วย ${win.vt} คะแนนเสียง!`);
-      if (o?.ws) toast(o, 'คุณได้เป็นนายกเมือง! เปิดแอป 🏛️ เลือกนโยบายและรับเงินเดือนได้เลย', '🏛️');
-    } else if (old) { mayor = null; feed('🏛️ สิ้นสุดวาระนายกเมือง ไม่มีผู้ชนะการเลือกตั้งรอบนี้ ตำแหน่งว่างลง'); }
+      if (o?.ws) toast(o, `คุณได้เป็นนายกเมือง! เปิดแอป 🏛️ เลือกนโยบายและรับเงินเดือนได้เลย · ได้สิทธิ์ 🛡️ ผู้ช่วยดูแลตลอดวาระ (เตะ/ปิดเสียงมั่วเกิน ${SF.MAYOR_MOD_MAX} ครั้ง/ชม. สิทธิ์ถูกถอดทันที)`, '🏛️');
+    } else if (old) { mayor = null; feed('🏛️ สิ้นสุดวาระนายกเมือง ไม่มีผู้ชนะการเลือกตั้งรอบนี้ ตำแหน่งว่างลง'); const x = accounts.get(old.l); if (x?.ws) markMe(x); }
     sendRoster();
   }
   elect = { cy, c: {} }; gdirty();
@@ -6914,6 +6916,10 @@ function modAct(a, m) {
   if (m.op === 'done') { const b = bugs.find(x => x.rep && x.t === +m.bt && x.login === m.login); if (b) { b.done = 1; b.by2 = a.login; bugsDirty = true; dirty = true; } return send(a, { t: 'modreps', list: modReps() }); }
   const x = m.id != null ? playerById(+m.id) : accounts.get(String(m.login || '').toLowerCase()), bad = SF.modTarget(x, a, isMod);
   if (bad) return toast(a, bad, '🛡️', false);
+  if ((m.op === 'kick' || m.op === 'mute' && +m.min > 0) && mayorMod(a) && !isAdmin(a) && !SF.isMod(a, mods) && SF.modSpam(mayor.ml = mayor.ml || [], now())) {
+    mayor.modOff = 1; gdirty(); markMe(a); console.log(`[mod] mayor ${a.login} lost helper rights: too many kicks/mutes`);
+    return toast(a, `เตะ/ปิดเสียงเกิน ${SF.MAYOR_MOD_MAX} ครั้งใน 1 ชั่วโมง สิทธิ์ผู้ช่วยดูแลของนายกถูกถอดแล้วจนจบวาระ`, '🛡️', false);
+  }
   if (m.op === 'mute') {
     const min = SF.modMute(x, now(), m.min); x.sd = true; dirty = true;
     if (x.ws) toast(x, min ? `🔇 ทีมงานปิดแชทและจดหมายของคุณ ${min} นาที` : '🔊 ทีมงานเปิดแชทให้คุณแล้ว', '🔇', false);
@@ -6942,7 +6948,7 @@ function godAct(a, m) {
     const hits = m.list ? m.list.map(l => accounts.get(l)).filter(Boolean) : [...accounts.values()].filter(x => x.login && (x.login.toLowerCase().includes(q) || (x.name || '').toLowerCase().includes(q) || String(x.phone || '') === q))
       .sort((x, y) => (x.login.toLowerCase() === q ? -1 : 0) - (y.login.toLowerCase() === q ? -1 : 0)).slice(0, 15);
     return send(a, { t: 'godfind', q, list: hits.map(x => ({ cardTo: x.card?.until > now() ? x.card.until : 0, buys: (x.outfits || []).filter(k => D.OUTFITS[k] && (D.OUTFITS[k].price || D.OUTFITS[k].gems)).map(k => [k, D.OUTFITS[k].name, D.OUTFITS[k].price || 0, D.OUTFITS[k].gems || 0]), login: x.login, name: x.name, phone: x.phone, money: x.money, bank: x.bank || 0, gems: x.gems || 0, career: D.CAREERS[x.career]?.name || 'ว่างงาน',
-      on: !!x.ws, mod: SF.isMod(x, mods) ? 1 : 0, last: x.ws ? 0 : x.lastOff || 0, created: x.created || 0, days: x.loginDays || 0, lastDay: x.lastLogin || '', gmail: x.gmail ? 1 : 0, house: x.house >= 0 ? x.house + 1 : 0, doc: docFlag(x), en: enSum(x), sus: susSum(x), alts: altsOf(x), ban: x.ban && (!x.ban.until || x.ban.until > now()) ? x.ban : null })) });
+      on: !!x.ws, mod: SF.isMod(x, mods) || mayorMod(x) ? 1 : 0, last: x.ws ? 0 : x.lastOff || 0, created: x.created || 0, days: x.loginDays || 0, lastDay: x.lastLogin || '', gmail: x.gmail ? 1 : 0, house: x.house >= 0 ? x.house + 1 : 0, doc: docFlag(x), en: enSum(x), sus: susSum(x), alts: altsOf(x), ban: x.ban && (!x.ban.until || x.ban.until > now()) ? x.ban : null })) });
   }
   if (m.op === 'ledger') {                  // a player's money history (support)
     const x = accounts.get(String(m.login || '').toLowerCase()); if (!x) return toast(a, 'ไม่พบไอดีนี้', '🔎', false);
@@ -7017,6 +7023,7 @@ function godAct(a, m) {
   }
   if (m.op === 'mod') {                     // 🛡️ make a player a helper (or take it back)
     const x = accounts.get(String(m.login || '').toLowerCase()); if (!x) return toast(a, 'ไม่พบไอดีนี้', '🔎', false);
+    if (mayorMod(x) && !SF.isMod(x, mods)) { mayor.modOff = 1; gdirty(); if (x.ws) markMe(x); return toast(a, `ถอดสิทธิ์ผู้ช่วยดูแลของนายก ${x.login} แล้ว (จนจบวาระ)`, '🛡️'); }
     const on = SF.toggleMod(mods, x.login); dirty = true; x.sd = true;
     if (on) x.title = 'mod'; else if (x.title === 'mod') x.title = '';   // 🛡️ the helper title comes and goes with the job (no announcement)
     if (x.ws) markMe(x); sendRoster();
