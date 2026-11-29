@@ -1,5 +1,7 @@
 # Notes for Claude
 
+The town is **Lifetown**, Thai name **ชีวิตนี้เลือกได้** (use these names in anything players read).
+
 **Every reply: short Thai, key point only (skill `short-reply`).**
 
 - Every time you ship an update to the game, add a short Thai summary entry at the top of `NEWS` in `public/game.js`

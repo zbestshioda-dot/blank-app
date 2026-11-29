@@ -1,10 +1,10 @@
-// © เมืองชีวิตนี้เลือกได้ (Life Town) — newlifetownth.fly.dev · สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปเผยแพร่ซ้ำโดยไม่ได้รับอนุญาต
+// © Lifetown ชีวิตนี้เลือกได้ — newlifetownth.fly.dev · สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปเผยแพร่ซ้ำโดยไม่ได้รับอนุญาต
 'use strict';
 const TOUCH_UI = matchMedia('(pointer: coarse)').matches;
 (() => {
 // 🔒 runs only on our own site: a copy on another domain shows where the real game is instead
 if (!/^(newlifetownth\.fly\.dev|localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-  document.body.innerHTML = '<div style="font:16px sans-serif;text-align:center;padding:40px 16px;color:#333;background:#fff8ec;min-height:100vh">เกมนี้เล่นได้ที่เว็บทางการเท่านั้น<br><br><a href="https://newlifetownth.fly.dev" style="font-size:20px">newlifetownth.fly.dev</a><br><br><small>© เมืองชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์</small></div>';
+  document.body.innerHTML = '<div style="font:16px sans-serif;text-align:center;padding:40px 16px;color:#333;background:#fff8ec;min-height:100vh">เกมนี้เล่นได้ที่เว็บทางการเท่านั้น<br><br><a href="https://newlifetownth.fly.dev" style="font-size:20px">newlifetownth.fly.dev</a><br><br><small>© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์</small></div>';
   return;
 }
 const $ = s => document.querySelector(s);
@@ -291,6 +291,15 @@ function drawPetSeat(q, x, y, view, faceLeft) {   // a pet sitting on the bike's
   ctx.save(); ctx.translate(Math.round(x), Math.round(y + bob)); if (view === 'side' && faceLeft !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
   ctx.drawImage(petImg, g * 4 * C, meta.row * C, C, C, -size / 2, -size, size, size); ctx.restore();
 }
+// 🛸 the pilot sits in the UFO's glass dome: the upper body shows through the glass (clipped to the dome), a soft glass sheen on top
+function ufoPilot(p, px, py, k, view, faceLeft) {
+  const sp = vehSpr('ufo', view); if (!sp) return;
+  const w = sp[2] / atlas.tile * TS, h = sp[3] / atlas.tile * TS, top = py + TS * .06 - h, cy = top + h * .2, rx = w * .17, ry = h * .17;
+  ctx.save(); ctx.beginPath(); ctx.ellipse(px, cy, rx, ry, 0, 0, 7); ctx.clip();
+  drawCharTo(ctx, p, px, top + h * .42, k * .8, view === 'side' ? 'side' : view, 0, faceLeft); ctx.restore();
+  ctx.save(); const g = ctx.createLinearGradient(px - rx, cy - ry, px + rx, cy + ry); g.addColorStop(0, 'rgba(225,240,255,.38)'); g.addColorStop(.5, 'rgba(190,215,255,.12)'); g.addColorStop(1, 'rgba(170,150,255,.22)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.restore();
+}
 function drawRide(p, v, px, py, k, view, dir) {
   const faceLeft = dir === 'left', t = performance.now();
   if (v.kind === 'heli') py -= TS * (1.2 + Math.sin(t / 420) * .12);           // hovering above its shadow
@@ -301,6 +310,7 @@ function drawRide(p, v, px, py, k, view, dir) {
     for (let i = 0; i < 7; i++) { const ph = (t / 1400 + i / 7) % 1, x = px + Math.sin(i * 2.4 + t / 900) * w * .48, y = py - h * (.1 + ph * .9);
       ctx.fillStyle = v.aura; ctx.globalAlpha = .9 * (1 - ph); ctx.beginPath(); ctx.arc(x, y, Math.max(1.2, TS * .06 * (1 - ph * .5)), 0, 7); ctx.fill(); }
     ctx.restore();
+    if (p.veh === 'ufo') ufoPilot(p, px, py, k, view, faceLeft);
     if (v.kind !== 'moto') return;
   }
   if (v.kind !== 'moto') return drawVeh(p.veh, view, faceLeft, px, py);          // in a car you only see the car
@@ -564,8 +574,8 @@ paintSw();
 if (creds) { $('#inName').value = creds.name; $('#inPin').value = creds.pin; }
 // share the game with friends (login screen + settings)
 async function shareGame() {
-  const url = 'https://is.gd/newlifetown', text = 'มาเล่น "เมืองชีวิตนี้เลือกได้" ด้วยกัน! เกมใช้ชีวิตออนไลน์ หางาน หาเงิน ซื้อบ้าน ตกปลา เล่นบนมือถือได้เลย';
-  try { if (navigator.share) { await navigator.share({ title: 'เมืองชีวิตนี้เลือกได้', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const url = 'https://is.gd/newlifetown', text = 'มาเล่น "Lifetown ชีวิตนี้เลือกได้" ด้วยกัน! เกมใช้ชีวิตออนไลน์ หางาน หาเงิน ซื้อบ้าน ตกปลา เล่นบนมือถือได้เลย';
+  try { if (navigator.share) { await navigator.share({ title: 'Lifetown ชีวิตนี้เลือกได้', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย!', '📋'); }
   catch { prompt('คัดลอกลิงก์นี้ส่งให้เพื่อน:', url); }
 }
@@ -738,7 +748,7 @@ const promo = (() => {
   const off = () => login.classList.remove('hasVid');
   const label = () => { snd.textContent = v.muted ? '🔇' : '🔊'; $('#sndHint')?.classList.toggle('hidden', !v.muted); };
   const EVBAN = Date.now() < Date.parse('2026-11-30T23:59:59+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/login_town.webp?v=1';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
-  if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="townLogo"><div><b>เมืองชีวิตนี้เลือกได้</b><small>LIFE TOWN · เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
+  if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="townLogo"><div><b>Lifetown ชีวิตนี้เลือกได้</b><small>LIFE TOWN · เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
   else if (lite) { v.removeAttribute('autoplay'); login.classList.add('posterOnly'); }
   else {
     v.src = 'assets/ui/login_promo.mp4?v=3'; v.addEventListener('error', off); v.play().catch(() => { });
@@ -4819,8 +4829,8 @@ function lbNotiHtml() {
 function socHead(k) {
   const t = (l, kk, on) => `<button class="${on ? 'on' : ''}" data-m='{"fn":"social","k":"${kk}"}'>${l}</button>`;
   const sub = k === 'ideas' || k === 'bug' || k === 'gidea' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}${t('🐞 แจ้งบัค', 'bug', k === 'bug')}</div>` : '';
-  const grp = k === 'career' ? `<div class="fbGrp"><b>💼 กลุ่มหางาน เมืองชีวิต</b><small>🌐 กลุ่มสาธารณะ · เลือกอาชีพที่ใช่ แล้วไปสมัครที่สถานที่ทำงานได้เลย</small></div>` : '';
-  return `<div class="socHead"><b>lifebook</b><small>โซเชียลของเมืองชีวิต</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
+  const grp = k === 'career' ? `<div class="fbGrp"><b>💼 กลุ่มหางาน Lifetown</b><small>🌐 กลุ่มสาธารณะ · เลือกอาชีพที่ใช่ แล้วไปสมัครที่สถานที่ทำงานได้เลย</small></div>` : '';
+  return `<div class="socHead"><b>lifebook</b><small>โซเชียลของ Lifetown</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
 }
 const fbInfo = new Map();   // 📘 lifebook profile cards by post id
 const DETX = new Set();   // 🕵️ suspects crossed out on the case board (this device only)
@@ -5278,8 +5288,8 @@ const FN = {
   wallSet(m) { PWALL = m.c >= 0 ? { c: m.c } : null; wallSave(); refreshPanel(true); },
   morder(m, root) { const tip = Math.floor(+root.querySelector('#tipIn')?.value || 0); panel.tip = tip; send({ t: 'morder', item: m.item, qty: m.qty, tip }); },
   openInvite() { send({ t: 'refcode' }); openPanel({ kind: 'invite' }); },
-  refShare() { const R = window.__ref; if (!R) return; const url = location.origin + '/?ref=' + R.code, text = `มาเล่นเมืองชีวิตนี้เลือกได้ด้วยกัน! ใช้โค้ด ${R.code} รับไข่สัตว์เลี้ยงฟรี 🥚`;
-    if (navigator.share) navigator.share({ title: 'เมืองชีวิตนี้เลือกได้', text, url }).catch(() => { }); else { try { navigator.clipboard.writeText(text + ' ' + url); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย', '📋'); } catch { prompt('คัดลอกลิงก์นี้', url); } } },
+  refShare() { const R = window.__ref; if (!R) return; const url = location.origin + '/?ref=' + R.code, text = `มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน! ใช้โค้ด ${R.code} รับไข่สัตว์เลี้ยงฟรี 🥚`;
+    if (navigator.share) navigator.share({ title: 'Lifetown ชีวิตนี้เลือกได้', text, url }).catch(() => { }); else { try { navigator.clipboard.writeText(text + ' ' + url); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย', '📋'); } catch { prompt('คัดลอกลิงก์นี้', url); } } },
   fbCopy(m) {
     const t = fbText(m.n), done = () => { try { localStorage.setItem('lt_fbpost', NEWS[0].v); } catch { } toast('คัดลอกแล้ว ไปวางในกลุ่มเฟสได้เลย', '📣'); };
     navigator.clipboard?.writeText(t).then(done, () => { const a = $('#fbTxt'); if (a) { a.select(); document.execCommand('copy'); } done(); }) || (() => { const a = $('#fbTxt'); a?.select(); document.execCommand('copy'); done(); })();
@@ -5798,7 +5808,7 @@ function paperPanel() {
   const [y, mo, d] = p.d.split('-'), date = `${+d}/${+mo}/${+y + 543}`;
   const news = p.items.length ? p.items.slice().reverse().map(x => `<div class="npItem">${esc(x)}</div>`).join('') : '<div class="sub">เมื่อวานเมืองเงียบสงบ... วันนี้มาสร้างข่าวกันเถอะ!</div>';
   const rich = p.rich.length ? p.rich.map((r, i) => `${['🥇', '🥈', '🥉'][i]} <b>${esc(r[0])}</b> ${money(r[1])}`).join('<br>') : '-';
-  return `<div class="npPaper"><div class="npHead"><b>หนังสือพิมพ์เมืองชีวิต</b><small>ฉบับวันที่ ${date} · ราคา 0 LC</small></div>
+  return `<div class="npPaper"><div class="npHead"><b>หนังสือพิมพ์ Lifetown</b><small>ฉบับวันที่ ${date} · ราคา 0 LC</small></div>
     <div class="secT">📢 ข่าวเมื่อวาน</div>${news}
     <div class="npCols"><div><div class="secT">💰 รวยที่สุดในเมือง</div><div class="npItem">${rich}</div></div>
     <div><div class="secT">🎂 วันเกิดวันนี้</div><div class="npItem">${p.bday.length ? p.bday.map(esc).join(', ') + '<br><small>ให้ของขวัญวันนี้ได้ความสนิท x2</small>' : 'ไม่มีใครเกิดวันนี้'}</div></div></div>
@@ -6077,7 +6087,7 @@ function czHtml(k, st) {
   const tally = `<div class="sub">เงินในมือ <b>${money(me.money)}</b> · วันนี้${net >= 0 ? 'ได้' : 'เสีย'} <b style="color:${net >= 0 ? 'var(--ok)' : 'var(--bad)'}">${money(Math.abs(net))}</b> (เสียได้ไม่เกิน ${money(C.dayLoss)}/วัน)</div>`;
   if (k === 'casino') {
     const go = (id, l) => B(l, { fn: 'czGo', st: id }, 'primary');
-    return `<h2>🎰 คาสิโนเมืองชีวิต</h2>${tally}<div class="jobbox">เล่นด้วยเงินในเกมเท่านั้น (ไม่ใช้เพชร ไม่แลกเป็นเงินจริง) · แทงครั้งละ ${money(C.min)}–${money(C.max)} · ได้เกิน ${money(C.announce)} ประกาศทั้งเมือง!</div>
+    return `<h2>🎰 คาสิโน Lifetown</h2>${tally}<div class="jobbox">เล่นด้วยเงินในเกมเท่านั้น (ไม่ใช้เพชร ไม่แลกเป็นเงินจริง) · แทงครั้งละ ${money(C.min)}–${money(C.max)} · ได้เกิน ${money(C.announce)} ประกาศทั้งเมือง!</div>
       <div class="grid2">${go('cz_slots', '🎰 สล็อต')}${go('cz_hilot', '🎲 ไฮโล')}${go('cz_roul', '🎡 รูเล็ต')}${go('cz_bjt', '🃏 แบล็กแจ็ก')}</div>
       <div class="sub" style="margin-top:8px">เดินไปที่โต๊ะ/ตู้แล้วกดปุ่มใช้งานก็เล่นได้เหมือนกัน · เล่นแต่พอดี เจ้ามือได้เปรียบเสมอนะ 😉</div>`;
   }
@@ -6317,7 +6327,7 @@ async function shareCard(o) {
   const c = document.createElement('canvas'); c.width = c.height = 1080; const g = c.getContext('2d'), T = shareText(o);
   const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, T.bg[0]); gr.addColorStop(1, T.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1080);
   const rg = g.createRadialGradient(540, 520, 40, 540, 520, 460); rg.addColorStop(0, 'rgba(255,240,180,.55)'); rg.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = rg; g.fillRect(0, 0, 1080, 1080);
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Mitr, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('เมืองชีวิตนี้เลือกได้', 540, 92); g.globalAlpha = 1;
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Mitr, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้เลือกได้', 540, 92); g.globalAlpha = 1;
   g.font = "700 78px Mitr, 'Noto Sans Thai', sans-serif"; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(T.title, 540, 200, 1000); g.fillText(T.title, 540, 200, 1000);
   g.font = "400 38px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#ffeec2'; g.fillText(T.sub, 540, 262, 1000);
   const sp = o.k === 'fish' && atlas?.sprites[G.items[o.item].spr];
@@ -6335,7 +6345,7 @@ async function shareCard(o) {
 async function shareOpen() {
   const o = shareCur; if (!o) return;
   const c = await shareCard(o), url = c.toDataURL('image/png'), blob = await new Promise(r => c.toBlob(r, 'image/png')), T = shareText(o), link = shareLink();
-  const file = blob && new File([blob], 'lifetown.png', { type: 'image/png' }), text = `${T.title} ${T.sub} · มาเล่นเมืองชีวิตนี้เลือกได้ด้วยกัน`;
+  const file = blob && new File([blob], 'lifetown.png', { type: 'image/png' }), text = `${T.title} ${T.sub} · มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน`;
   const canFile = !!(file && navigator.canShare?.({ files: [file] }));
   document.querySelector('.shareBox')?.remove();
   const d = document.createElement('div'); d.className = 'shareBox';
@@ -7233,6 +7243,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30name1', d: '30 พ.ย.', items: ['🏙️ เมืองของเรามีชื่อเป็นทางการแล้ว: Lifetown ชีวิตนี้เลือกได้ (คาสิโน วัด แท็กซี่ หนังสือพิมพ์ ใช้ชื่อใหม่หมด)'] },
   { v: '2026-11-30pet1', d: '30 พ.ย.', items: ['🐾 สัตว์เลี้ยงเดินตามเป็นธรรมชาติขึ้น: หมาแมวเดินโยกเบาๆ ไม่เด้งทุกก้าว กระต่ายกับลูกเจี๊ยบกระโดด ความเร็วนุ่มขึ้น ไม่หันวูบวาบ'] },
   { v: '2026-11-30mkt2', d: '30 พ.ย.', items: ['🏆 ใครได้ฉายาจากการแข่งขันหลายอัน (บ้านสวย เศรษฐี ราชาตกปลา ฯลฯ) เลือกเองได้แล้วว่าจะโชว์อันไหน ที่หน้าเปลี่ยนฉายา', '🏪 หน้าขายของในตลาดใหม่ อ่านง่ายขึ้น: แตะของที่จะขาย แล้วเลือกราคา (−10% / ราคาตลาด / +10%) กับจำนวนในแผงด้านล่าง', '🥚 ไข่สัตว์เลี้ยงไม่โผล่ในหน้าขายแล้ว (ขายไม่ได้อยู่แล้ว)'] },
   { v: '2026-11-29town2', d: '29 พ.ย.', items: ['🙏 อาชีพพระมีภารกิจ 20 เรื่อง รับได้ทั้งวัน เลเวลขึ้นทันอาชีพอื่นแล้ว', '🐷 ชุดนอนน้องหมูใหม่ (ชาย/หญิง) ที่ร้านแฟชั่น 29,999', '🏠 พื้นห้องใหม่ 11 แบบ ซื้อไปปูบ้านได้', '✨ เมืองสวยขึ้นตอนกลางคืน: ไฟประดับที่ลาน หิ่งห้อย ประภาคาร ดอกบัวในทะเลสาบ', '🎭 ฉากชาวเมืองในร้านขึ้นน้อยลง'] },
@@ -7941,7 +7952,7 @@ const NEWS = [
     '🎄 <b>ของรุ่นจำกัดคริสต์มาส</b> ขายถึง 31 ธ.ค. เท่านั้น: 🦌 เรนเดียร์จมูกแดง (💎400) ที่ร้านสัตว์เลี้ยง · 🛷 รถเลื่อนซานต้า (💎600 ไม่ต้องมีใบขับขี่) ที่โชว์รูมรถ · ใส่ชุดซานต้าคู่กันเท่สุด!',
   ] },
   { v: '2026-11-23as', d: '21 พ.ย.', items: [
-    '🎰 <b>คาสิโนเมืองชีวิตเปิดแล้ว!</b> ตึกใหม่หัวลานจัตุรัส (ทิศเหนือ) · สล็อต 🎰 ไฮโล 🎲 รูเล็ต 🎡 แบล็กแจ็ก 🃏 · เล่นด้วยเงินในเกมเท่านั้น แทงครั้งละ 10 LC–5,000 · ได้เกิน 20,000 LC ประกาศทั้งเมือง!',
+    '🎰 <b>คาสิโน Lifetown เปิดแล้ว!</b> ตึกใหม่หัวลานจัตุรัส (ทิศเหนือ) · สล็อต 🎰 ไฮโล 🎲 รูเล็ต 🎡 แบล็กแจ็ก 🃏 · เล่นด้วยเงินในเกมเท่านั้น แทงครั้งละ 10 LC–5,000 · ได้เกิน 20,000 LC ประกาศทั้งเมือง!',
     '📞 ตู้โทรศัพท์หน้าลานจัตุรัสย้ายไปมุมตะวันตก',
   ] },
   { v: '2026-11-23aq', d: '21 พ.ย.', items: [
@@ -8325,7 +8336,7 @@ const NEWS = [
     '🧧 ของใหม่ที่ร้านค้าวัด: ผ้ายันต์นำโชค พกติดตัวไว้ ไหว้พระแล้วได้พรนานขึ้น 2 เท่า',
   ] },
   { v: '2026-11-19a', d: '19 พ.ย. (รอบ 38)', items: [
-    '🛕 แผนที่ใหม่! <b>วัดเมืองชีวิต</b> ทางเข้าอยู่สุดขอบเมืองฝั่งซ้าย (ตรงกลาง) หรือนั่งแท็กซี่ไปก็ได้',
+    '🛕 แผนที่ใหม่! <b>วัด Lifetown</b> ทางเข้าอยู่สุดขอบเมืองฝั่งซ้าย (ตรงกลาง) หรือนั่งแท็กซี่ไปก็ได้',
     '🏯 ในวัดมีโบสถ์ เจดีย์ทององค์ใหญ่ ศาลาโล่งให้นั่งเล่น ลานดินทราย และร้านค้าวัด (ชุดธูปเทียน พวงมาลัย ข้าวต้มมัด ขนมไทย น้ำลำไย)',
     '🙏 ไหว้พระในโบสถ์ ได้รับพร 20 นาที รายได้ทุกอย่าง +5% · เขย่าเซียมซีหน้าโบสถ์ · ตีระฆังได้ทุกคน เสียงดังทั้งวัด 🔔',
     '🧡 อาชีพใหม่ <b>พระ</b> สมัครกับหลวงพ่อเย็นที่หน้าโบสถ์ · ตื่นเช้าออกบิณฑบาต 05:00–10:00 เดินรับบาตรตามจุดสีทองในเมืองแล้วกลับวัดรับปัจจัย',
@@ -8544,8 +8555,8 @@ const fbClean = h => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&
 function fbNewCount() { let v = ''; try { v = localStorage.getItem('lt_fbpost') || ''; } catch { } const i = NEWS.findIndex(n => n.v === v); return i < 0 ? 1 : Math.max(1, i); }
 function fbText(n) {
   const L = NEWS.slice(0, n);
-  return [`🆕 อัปเดตเกม Life Town เมืองชีวิตนี้เลือกได้! (${L[0].d.replace(/\s*\(.*\)/, '')})`, '',
-    ...L.flatMap(x => x.items.map(t => '• ' + fbClean(t))), '', `🎮 เล่นฟรีบนมือถือ/คอม ไม่ต้องโหลด: ${location.origin}`, '#LifeTown #เกมมือถือ #เกมออนไลน์'].join('\n');
+  return [`🆕 อัปเดตเกม Lifetown ชีวิตนี้เลือกได้! (${L[0].d.replace(/\s*\(.*\)/, '')})`, '',
+    ...L.flatMap(x => x.items.map(t => '• ' + fbClean(t))), '', `🎮 เล่นฟรีบนมือถือ/คอม ไม่ต้องโหลด: ${location.origin}`, '#Lifetown #เกมมือถือ #เกมออนไลน์'].join('\n');
 }
 // the pop-up after an update shows only the top 3 lines (put the big ones first in NEWS); ⚙️ → 🆕 shows everything
 function newsHtml(p) {
@@ -9804,7 +9815,7 @@ function phonePanel(p) {
     const onl = new Set((me.friends || []).filter(f => f.on).map(f => f.p));
     const fav = new Set((me.friends || []).filter(f => f.fav).map(f => f.p)), list = (me.contacts || []).slice().sort((x, y) => fav.has(y.p) - fav.has(x.p) || onl.has(y.p) - onl.has(x.p));
     const rows = list.map(c => itemRowRaw(onl.has(c.p) ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(c.n)}`, c.p, `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}${B('🗑️', { fn: 'delContact', phone: c.p, n: c.n })}</div>`)).join('');
-    const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่เมืองชีวิต</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
+    const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่ Lifetown</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
     body = `<div class="jobbox">📱 เบอร์ของคุณ: <b style="font-size:18px;letter-spacing:2px">${me.phone}</b><div class="sub">บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</div></div>
       <div class="rowf" style="margin:8px 0 0">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}</div>
       <div class="rowf" style="margin:10px 0"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์เพื่อน 6 หลัก">${B('บันทึก', { fn: 'addContact' }, 'good')}</div>
@@ -9817,7 +9828,7 @@ function phonePanel(p) {
       const fee = d => { const t = OUT[d.id] || d; return Math.round(T.base + Math.hypot(here.x - t.x, here.y - t.y) * T.perTile + (area !== 'town' ? T.far : 0) + (OUT[d.id] ? T.far : 0)); };
       const rows = T.dest.filter(d => Math.hypot(me.x - d.x, me.y - d.y) >= 3).map(d => [d, fee(d)]).sort((x, y) => x[1] - y[1])
         .map(([d, f]) => itemRowRaw(d.icon, esc(d.label), `ค่าโดยสาร <b style="color:var(--acc)">${money(f)}</b>`, B('🚕 ไป', { fn: 'taxiGo', dest: d.id }, 'good', inRoom || me.money < f))).join('');
-      body = `<div class="jobbox">🚕 <b>แท็กซี่เมืองชีวิต</b> · โทร <b style="letter-spacing:1px">${T.phone.replace(/(\d{3})(\d{3})/, '$1-$2')}</b><div class="sub">${inRoom ? '🚪 ออกไปรอริมถนนข้างนอกก่อน แล้วค่อยเรียกรถ' : 'เลือกปลายทาง แท็กซี่จะมารับถึงที่แล้วพาไปส่งหน้าประตู · ยิ่งไกลยิ่งแพง'}</div></div><div class="list">${rows}</div>`;
+      body = `<div class="jobbox">🚕 <b>แท็กซี่ Lifetown</b> · โทร <b style="letter-spacing:1px">${T.phone.replace(/(\d{3})(\d{3})/, '$1-$2')}</b><div class="sub">${inRoom ? '🚪 ออกไปรอริมถนนข้างนอกก่อน แล้วค่อยเรียกรถ' : 'เลือกปลายทาง แท็กซี่จะมารับถึงที่แล้วพาไปส่งหน้าประตู · ยิ่งไกลยิ่งแพง'}</div></div><div class="list">${rows}</div>`;
     }
   } else if (tab === 'call') {
     if (!call) body = '<div class="sub">ยังไม่มีสาย — โทรหาเพื่อนจากแท็บรายชื่อ (เพื่อนต้องออนไลน์)</div>';
@@ -9843,7 +9854,7 @@ function phonePanel(p) {
   } else if (tab === 'rider') body = riderJobs();
   else if (tab === 'bills') body = billsBox();
   else if (tab === 'fish') body = fishBook();
-  else if (tab === 'support') body = `<div class="phSup"><div class="big">💖</div><b>สนับสนุนเมืองชีวิตนี้เลือกได้</b><small>ขอบคุณที่เล่นด้วยกันนะครับ ทุกการสนับสนุนช่วยให้เซิร์ฟเวอร์เปิดต่อและมีอัปเดตใหม่ๆ</small>
+  else if (tab === 'support') body = `<div class="phSup"><div class="big">💖</div><b>สนับสนุน Lifetown ชีวิตนี้เลือกได้</b><small>ขอบคุณที่เล่นด้วยกันนะครับ ทุกการสนับสนุนช่วยให้เซิร์ฟเวอร์เปิดต่อและมีอัปเดตใหม่ๆ</small>
     <div class="qrBox"><img src="assets/ui/support_qr.png?v=1" alt="QR สนับสนุน" onerror="this.parentNode.classList.add('none')"><span>QR สนับสนุนเร็วๆ นี้</span></div>
     <a class="qrSave" href="assets/ui/support_qr.png?v=1" download="lifetown-support-qr.png">📥 บันทึกรูป QR</a><small class="qrHint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</small>
     <div class="by">ผู้จัดทำ<br><b>นาย วราวุฒิ สีเสือ</b></div></div>`;
@@ -9898,10 +9909,10 @@ fetch('assets/pets.json?v=5').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v45').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v46').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v45';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v46';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -9913,7 +9924,7 @@ function bldPump() {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
     bldBusy++; const done = ok => { bldBusy--; if (ok) e.ok = true; else e.bad = true; bldPump(); };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=9`;
+    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=10`;
   }
 }
 function bldImg(name) {
@@ -9928,7 +9939,7 @@ function aDraw(name, s, dx, dy, dw, dh) {
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // 📱 with the half atlas, the ground/floor textures come from a small full-size sheet so lawns and floors stay sharp
-if (HALF_ATLAS) fetch('assets/atlas_tex.json?v=v40').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=v40'; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+if (HALF_ATLAS) fetch('assets/atlas_tex.json?v=v41').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=v41'; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
@@ -10775,7 +10786,7 @@ let tutStep = 0, tutPending = false, pendingDaily = null, tutFull = false;
 // 📖 opening story: a few talking faces right after the character is made, then the usual tutorial
 let storyStep = -1;
 const STORY = () => { const n = `<b>${esc(me?.name || 'คุณ')}</b>`; return [
-  ['office_f', 'พี่ฟ้า', `"${n} ชื่อเพราะจัง! ยินดีต้อนรับสู่<b>เมืองชีวิตนี้เลือกได้</b>นะ<br>ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน"`],
+  ['office_f', 'พี่ฟ้า', `"${n} ชื่อเพราะจัง! ยินดีต้อนรับสู่<b>Lifetown ชีวิตนี้เลือกได้</b>นะ<br>ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน"`],
   ['office_f', 'พี่ฟ้า', `"หมอบอกว่าน้องกระแทกหัว เลย<b>จำอะไรไม่ค่อยได้</b> ไม่ต้องห่วงนะ<br>ในกระเป๋ามีเงิน <b>${money(me?.money || 0)}</b> พอตั้งตัวได้"`],
   ['office_f', 'พี่ฟ้า', `"เขาลือกันว่าใครเจอ<b>ที่ลับ 5 แห่ง</b>ในเมือง<br>จะรู้ความจริงว่าตัวเองมาที่นี่ได้ยังไง..."`],
   ['office_f', 'พี่ฟ้า', `"ก่อนอื่นต้องมีเงินกินข้าว! พี่พามาส่ง<b>ริมทะเลสาบ</b> แล้วนะ นี่<b>เบ็ด</b>ให้ยืม 🎣<br>เห็น<b>เงาปลาเรืองแสง</b>ตรงหน้าไหม? กดปุ่มใหญ่เหวี่ยงเบ็ดเลย!<br>สงสัยอะไร พี่ยืน<b>ข้างน้ำพุกลางเมือง</b> มาถามได้ตลอดเลย!"`],

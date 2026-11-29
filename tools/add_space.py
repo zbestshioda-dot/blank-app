@@ -28,6 +28,9 @@ def cells(name, rows, cols):
 def items():
     ufo = list(cells('veh_ufo.jpg', 1, 3)); k = 190 / ufo[0].width        # as wide as the helicopter's side view
     ufo[0] = ufo[0].transpose(Image.FLIP_LEFT_RIGHT)   # side views face left in the atlas (the game mirrors them)
+    for i, im in enumerate(ufo):   # the tractor beam (greenish, under the saucer) lets the ground show through
+        a = np.asarray(im).copy(); y0 = int(a.shape[0] * .58); b = a[y0:].astype(int)
+        beam = (b[..., 1] > b[..., 0] + 15) & (b[..., 3] > 0); a[y0:, :, 3] = np.where(beam, 105, a[y0:, :, 3]); ufo[i] = Image.fromarray(a)
     for suf, im in zip('sfb', ufo): yield f'w_ufo_{suf}', im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     eggs = list(cells('eggs.jpg', 2, 4)); k = TILE * 1.6 / max(e.height for e in eggs[:4])
     for i, im in enumerate(eggs): yield (f'i_egg{i + 1}' if i < 4 else f'egg_h{i - 3}'), im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
@@ -36,7 +39,7 @@ def main():
     atlas = Image.open(IMG).convert('RGBA'); data = json.load(open(JS))
     x, y, rowh = 0, data['size'][1] + 2, 0; placed = []
     for name, im in items():
-        if name in data['sprites']: continue
+        if name in data['sprites'] and not name.startswith('w_ufo_'): continue   # the UFO is re-cut (see-through beam)
         if x + im.width > atlas.width: x, y, rowh = 0, y + rowh + 2, 0
         placed.append((name, x, y, im)); x += im.width + 2; rowh = max(rowh, im.height)
     out = Image.new('RGBA', (atlas.width, y + rowh)); out.paste(atlas, (0, 0))

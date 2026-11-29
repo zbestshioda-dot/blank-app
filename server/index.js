@@ -702,13 +702,13 @@ function festTick() {
   if (v?.id === 'newyear') { const y = new Date(t + BKK).getUTCFullYear(), mid = Date.parse(`${y}-01-01T00:00:00+07:00`);
     if (t >= mid && t - mid < 10 * 60e3 && nyShown !== mid) {   // midnight: the whole town's fireworks, three waves
       nyShown = mid; feed(`🎆 สวัสดีปีใหม่ ${y + 543}! พลุทั้งเมืองที่ลานน้ำพุ`);
-      [0, 6000, 13000].forEach((d, i) => setTimeout(() => { for (const o of online.values()) send(o, { t: 'fw', k: i === 2 ? 'l' : 'm', n: 'เมือง Life Town' }); }, d));
+      [0, 6000, 13000].forEach((d, i) => setTimeout(() => { for (const o of online.values()) send(o, { t: 'fw', k: i === 2 ? 'l' : 'm', n: 'เมือง Lifetown' }); }, d));
     } }
   for (const o of online.values()) festGive(o);
 }
 setInterval(() => { try { festTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
 function sysMail(o, text, gift) {
-  o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🏙️ เมือง Life Town', text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])].slice(0, 50);
+  o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🏙️ เมือง Lifetown', text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])].slice(0, 50);
   o.sd = true; dirty = true;
   if (o.ws) { markMe(o); send(o, { t: 'mail', list: o.mail }); toast(o, '📬 มีจดหมายใหม่ เปิดอ่านที่ ✉️', '📬'); }
 }
@@ -729,7 +729,7 @@ const SANTA_END = Date.parse('2027-01-01T00:00:00+07:00');
 function santaGift(a) {
   if (a.santa || (a.created || 0) >= SANTA_END || !a.login || a.login === '__meta') return;
   a.santa = 1;
-  sysMail(a, `🎄 ถึง ${a.name} ชาวเมืองที่รัก\n\nขอบคุณจากใจที่เลือกมาใช้ชีวิตอยู่ในเมืองเล็กๆ แห่งนี้ ทุกก้าวที่คุณเดิน ทุกงานที่คุณทำ ทุกคำทักทายที่คุณมอบให้เพื่อนบ้าน คือสิ่งที่ทำให้เมืองนี้มีชีวิต\n\nปีนี้เมืองของเราเติบโตขึ้นได้ก็เพราะมีคุณอยู่ด้วย เราจึงขอมอบ ชุดซานต้า ชุดพิเศษที่มีเฉพาะชาวเมืองรุ่นแรกเท่านั้น เป็นของขวัญแทนคำขอบคุณ\n\nขอให้ปีใหม่นี้ของคุณเต็มไปด้วยรอยยิ้ม ความสุข และเรื่องดีๆ ทั้งในเมืองนี้และในชีวิตจริง แล้วมาสร้างความทรงจำด้วยกันต่อนะ ❤️\n\nสวัสดีปีใหม่ 2570 🎁\nด้วยรัก จากทีมงานเมืองชีวิตนี้เลือกได้`, { outfit: 'santa' });
+  sysMail(a, `🎄 ถึง ${a.name} ชาวเมืองที่รัก\n\nขอบคุณจากใจที่เลือกมาใช้ชีวิตอยู่ในเมืองเล็กๆ แห่งนี้ ทุกก้าวที่คุณเดิน ทุกงานที่คุณทำ ทุกคำทักทายที่คุณมอบให้เพื่อนบ้าน คือสิ่งที่ทำให้เมืองนี้มีชีวิต\n\nปีนี้เมืองของเราเติบโตขึ้นได้ก็เพราะมีคุณอยู่ด้วย เราจึงขอมอบ ชุดซานต้า ชุดพิเศษที่มีเฉพาะชาวเมืองรุ่นแรกเท่านั้น เป็นของขวัญแทนคำขอบคุณ\n\nขอให้ปีใหม่นี้ของคุณเต็มไปด้วยรอยยิ้ม ความสุข และเรื่องดีๆ ทั้งในเมืองนี้และในชีวิตจริง แล้วมาสร้างความทรงจำด้วยกันต่อนะ ❤️\n\nสวัสดีปีใหม่ 2570 🎁\nด้วยรัก จากทีมงาน Lifetown ชีวิตนี้เลือกได้`, { outfit: 'santa' });
 }
 // a mystery egg: hatches into a pet you do not have yet (rarer ones less often)
 // tiers: 1 any normal pet · 2 rarity 3+ · 3 rarity 4+ · 4 the space pets; nothing left to hatch = diamonds back (more for the dearer eggs)
@@ -2473,7 +2473,7 @@ const TAXI = { phone: '888888', base: 35, perTile: 1.6, far: 40, wait: 3500 };
 const TAXI_DEST = [
   ...D.STATIONS.filter(s => s.type === 'door' && s.area === 'town' && s.house === undefined && !s.renov).map(s => ({ id: s.id, label: s.label, icon: s.icon, x: s.x, y: s.y + .9 })),
   { id: 'park', label: 'สวนสนุก', icon: '🎡', ...D.GATES.park_in },
-  { id: 'temple', label: 'วัดเมืองชีวิต', icon: '🛕', ...D.GATES.temple_in },
+  { id: 'temple', label: 'วัด Lifetown', icon: '🛕', ...D.GATES.temple_in },
   { id: 'field', label: 'สนามฟุตบอล', icon: '⚽', ...D.GATES.field_in },
   { id: 'housing', label: 'หมู่บ้านจัดสรร', icon: '🏘️', ...D.GATES.housing_in },
   { id: 'square', label: 'จัตุรัสกลางเมือง', icon: '⛲', x: 50, y: 34.5 },
@@ -2501,7 +2501,7 @@ function taxiCall(a, m) {
     if (a.down) { a.money += fee; markMe(a); return toast(a, 'เรียกแท็กซี่ไม่สำเร็จ คืนเงินแล้ว', '🚕', false); }
     teleport(a, d.x, d.y);
     send(a, { t: 'taxi', phase: 'drop', x: d.x, y: d.y });
-    toast(a, `🚕 ถึง${d.label}แล้ว ขอบคุณที่ใช้บริการแท็กซี่เมืองชีวิตครับ`, '🚕');
+    toast(a, `🚕 ถึง${d.label}แล้ว ขอบคุณที่ใช้บริการแท็กซี่ Lifetown ครับ`, '🚕');
   }, TAXI.wait);
 }
 function deliveryFee(x, y) {
@@ -3924,7 +3924,7 @@ function act(a, m) {
     case 'library.read': {                 // 📚 the town library: read a book for a little happiness (once per 10 minutes)
       if (!cd(a, 'libread', 10 * 60e3, true)) return toast(a, 'เพิ่งอ่านจบไปเล่มหนึ่ง พักสายตาก่อน แล้วค่อยมายืมเล่มใหม่นะ', '📚', false);
       joy(a, 6); markMe(a);
-      return toast(a, `📖 อ่าน "${pick(['เชอร์ล็อก โฮมส์ ฉบับภาษาไทย', 'ตำนานเมืองชีวิตนี้เลือกได้', 'คู่มือตกปลาฉบับน้าเล็ก', 'สูตรอาหารของเชฟหมี', 'นิทานก่อนนอน 100 เรื่อง', 'ปริศนาฆาตกรรมในหมู่บ้าน', 'ประวัติศาสตร์วัดประจำเมือง', 'บันทึกคดีผู้กองเดช'])}" จบแล้ว ใจฟูขึ้น สุข +6`, '📚');
+      return toast(a, `📖 อ่าน "${pick(['เชอร์ล็อก โฮมส์ ฉบับภาษาไทย', 'ตำนาน Lifetown ชีวิตนี้เลือกได้', 'คู่มือตกปลาฉบับน้าเล็ก', 'สูตรอาหารของเชฟหมี', 'นิทานก่อนนอน 100 เรื่อง', 'ปริศนาฆาตกรรมในหมู่บ้าน', 'ประวัติศาสตร์วัดประจำเมือง', 'บันทึกคดีผู้กองเดช'])}" จบแล้ว ใจฟูขึ้น สุข +6`, '📚');
     }
     case 'school.ptest': return startTest(a, 'policeExam', s);
     case 'school.answer': case 'dealer.answer': {
@@ -7129,7 +7129,7 @@ function godAct(a, m) {
     const o = accounts.get(String(b.login || '').toLowerCase()) || [...accounts.values()].find(x => x.login === b.login || x.name === b.by);
     if (!o) return toast(a, `ไม่พบผู้เล่น ${b.by}`, '🐞', false);
     const text = cleanText(m.text, 500) || `🛠️ บัคที่คุณแจ้งมา "${b.text.slice(0, 80)}${b.text.length > 80 ? '…' : ''}" ทีมงานแก้ไขเรียบร้อยแล้วครับ ขอบคุณมากที่ช่วยแจ้งนะครับ 🙏`;
-    o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🛠️ ทีมงาน Life Town', text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
+    o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🛠️ ทีมงาน Lifetown', text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
     markMe(o); dirty = true; send(o, { t: 'mail', list: o.mail }); if (o.ws) toast(o, '📬 จดหมายใหม่จากทีมงาน: บัคที่คุณแจ้งแก้แล้ว', '📬');
     b.done = 1; bugsDirty = true;
     toast(a, `ส่งจดหมายแจ้ง ${o.name} แล้ว`, '✅'); return send(a, { t: 'bugs', list: bugs.slice(-60).reverse() });
@@ -7779,13 +7779,13 @@ async function main() {
     setInterval(() => { const p = h.percentile(99) / 1e6, mx = h.max / 1e6; if (mx > 250) console.warn(`event loop stall: p99 ${p.toFixed(0)}ms max ${mx.toFixed(0)}ms · online ${online.size}`); h.reset(); }, 60e3).unref?.(); } catch { }
   let slowLog = 0;   // ⏱️ lag hunting: say in the Fly logs when one tick takes too long (at most once a minute)
   setInterval(() => { const t0 = Date.now(); try { tick(); } catch (e) { logErr('tick', e); } const ms = Date.now() - t0; if (ms > 60 && t0 > slowLog) { slowLog = t0 + 60e3; console.warn(`slow tick ${ms}ms · online ${online.size}`); } }, TICK);
-  server.listen(PORT, () => console.log(`Life Town running on http://localhost:${PORT}`));
+  server.listen(PORT, () => console.log(`Lifetown running on http://localhost:${PORT}`));
 }
 // 🚧 the player database refused us (quota used up, down): show a maintenance page instead of a blank screen, nothing is
 // loaded or saved, and retry with a clean restart every 3 minutes (a crash loop made fly give up on the machine)
 function maintenance(e, until = 0) {
   const msg = until ? `<h2>ปิดปรับปรุงถึง ${new Date(until + 7 * 3600e3).toISOString().slice(11, 16)} น.</h2><p>กำลังย้ายบ้านให้ข้อมูลผู้เล่น ข้อมูลทุกคนยังอยู่ครบ<br>เปิดแล้วเข้าเล่นต่อได้เลย 🙏</p>` : '<h2>ปิดปรับปรุงชั่วคราว</h2><p>ฐานข้อมูลผู้เล่นมีปัญหา ข้อมูลทุกคนยังอยู่ครบ<br>กำลังแก้ไข ลองเข้าใหม่อีกสักครู่นะ 🙏</p>';
-  const html = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>เมืองชีวิตนี้เลือกได้</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d2a5e;color:#fff;font:18px sans-serif;text-align:center;padding:20px"><div><div style="font-size:64px">🚧</div>' + msg + '</div><script>setTimeout(()=>location.reload(),60000)</script>';
+  const html = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Lifetown ชีวิตนี้เลือกได้</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d2a5e;color:#fff;font:18px sans-serif;text-align:center;padding:20px"><div><div style="font-size:64px">🚧</div>' + msg + '</div><script>setTimeout(()=>location.reload(),60000)</script>';
   require('http').createServer((q, r) => { r.writeHead(q.url === '/healthz' ? 200 : 503, { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '60' }); r.end(q.url === '/healthz' ? 'maintenance' : html); })
     .listen(PORT, () => console.error(`[maintenance] database unavailable (${e.code || ''} ${e.message}); maintenance page on :${PORT}, retrying in 3 min`));
   setTimeout(() => process.exit(1), until ? Math.max(1e3, until - Date.now()) : 180e3);   // exit = fly starts it again, this time for real

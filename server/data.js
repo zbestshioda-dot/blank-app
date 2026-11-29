@@ -20,7 +20,7 @@ const RANCH = { x0: 63, y0: 59, x1: 88, y1: 71, gate: [73, 75],
   // rancher work at each barn: feed (energy), wait `sec`, then collect `n` of `item` (+1 every 4 job levels)
   work: { chicken: { item: 'r_egg', n: 3, sec: 60, feed: 'โปรยข้าวโพดให้ไก่', got: 'เก็บไข่' }, pig: { item: 'r_pork', n: 1, sec: 150, feed: 'เทอาหารลงรางให้หมู', got: 'ได้เนื้อหมู' },
     cow: { item: 'r_milk', n: 2, sec: 90, feed: 'ให้หญ้าแห้งวัว', got: 'รีดนมวัว', extra: ['r_beef', 1] } } };   // extra: a second product from the same barn
-const TEMPLE = { id: 'temple', kind: 'map', name: 'วัดเมืองชีวิต', x: 184, y: 52, w: 44, h: 32 };   // the temple grounds, under the housing estate
+const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, y: 52, w: 44, h: 32 };   // the temple grounds, under the housing estate
 // 🎄 limited Christmas items (reindeer, sleigh) and their showcase in the square: until the end of 31 Dec 2569 (Bangkok)
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
@@ -126,7 +126,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   B('fishstall', 'b_fishstall', 24, 55, { label: 'ร้านขายปลา', icon: '🐟', deco: true });      // the club's fish counter         // the fishing club's hut by the lake
   B('fashion', 'b_boutique', 6, 30, { label: 'ร้านแฟชั่น', icon: '👕', st: 'fashion' });
   // 🎰 the casino: the landmark at the head of the town square (north side, east of the north road); its door opens onto the square
-  B('casino', 'b_casino', 52, 24, { label: 'คาสิโนเมืองชีวิต', icon: '🎰', st: 'casino', layout: 'casino', late: 4 });
+  B('casino', 'b_casino', 52, 24, { label: 'คาสิโน Lifetown', icon: '🎰', st: 'casino', layout: 'casino', late: 4 });
 
   // villagers' homes scattered around town (scenery) so it reads as a lived-in village
   const HS = ['h_cottage1', 'h_gable_red', 'h_cottage3', 'h_cottage2', 'h_gable_blue', 'h_cottage4'];
@@ -2489,11 +2489,11 @@ const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ต
 // for each year (the eve of Chinese New Year). days = how long it runs. Gifts: once per festival (gift) or once per day (daily).
 const FESTS = [
   { id: 'newyear', name: 'ปีใหม่', icon: '🎆', from: '12-31', days: 3, text: 'สวัสดีปีใหม่! เที่ยงคืนมีพลุทั้งเมืองที่ลานน้ำพุ · รับของขวัญปีใหม่ในจดหมาย',
-    gift: { money: 2027, gems: 10 }, mail: '🎆 สวัสดีปีใหม่จากเมือง Life Town!\n\nขอให้ปีนี้รวย สุขภาพดี และสนุกกับการใช้ชีวิตในเมืองนะ ของขวัญปีใหม่อยู่ในจดหมายนี้แล้ว' },
+    gift: { money: 2027, gems: 10 }, mail: '🎆 สวัสดีปีใหม่จากเมือง Lifetown!\n\nขอให้ปีนี้รวย สุขภาพดี และสนุกกับการใช้ชีวิตในเมืองนะ ของขวัญปีใหม่อยู่ในจดหมายนี้แล้ว' },
   { id: 'cny', name: 'ตรุษจีน', icon: '🧧', lunar: { 2027: '02-05', 2028: '01-25', 2029: '02-12', 2030: '02-02', 2031: '01-22', 2032: '02-10', 2033: '01-30' }, days: 4,
     text: 'ซินเจียยู่อี่ ซินนี้ฮวดไช้! รับอั่งเปาทุกวันช่วงตรุษจีน (ดูในจดหมาย)', daily: 'angpao' },
   { id: 'valentine', name: 'วาเลนไทน์', icon: '💘', from: '02-13', days: 3, text: 'อยู่ใกล้เพื่อนสนิทหรือคู่รัก ความสนิทและความรักขึ้นเร็ว 2 เท่า · รับช็อกโกแลตในจดหมาย',
-    gift: { items: { choco: 2 } }, mail: '💘 สุขสันต์วันวาเลนไทน์จากเมือง Life Town!\n\nช่วง 13–15 ก.พ. อยู่ใกล้เพื่อนสนิทหรือคู่รัก ความสนิทและความรักขึ้นเร็วเป็น 2 เท่า\nช็อกโกแลต 2 กล่องในจดหมายนี้ กินเองหรือแลกให้คนพิเศษก็ได้นะ', love: 2 },
+    gift: { items: { choco: 2 } }, mail: '💘 สุขสันต์วันวาเลนไทน์จากเมือง Lifetown!\n\nช่วง 13–15 ก.พ. อยู่ใกล้เพื่อนสนิทหรือคู่รัก ความสนิทและความรักขึ้นเร็วเป็น 2 เท่า\nช็อกโกแลต 2 กล่องในจดหมายนี้ กินเองหรือแลกให้คนพิเศษก็ได้นะ', love: 2 },
 ];
 const ANGPAO = [[88, 40], [168, 30], [288, 18], [888, 9], [8888, 1]];   // [baht, weight]; plus a small chance of 💎8
 const EV7 = { id: 'winter26', title: 'ล็อกอิน 7 วัน รับชุดกันหนาวฟรี', start: Date.parse('2026-11-21T00:00:00+07:00'), end: Date.parse('2026-12-14T23:59:59+07:00'),
