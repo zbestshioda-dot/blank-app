@@ -23,7 +23,9 @@
 - Read code narrowly: `grep -n` for the spot, then `sed -n` a small range. Never read all of `public/game.js` or `server/index.js` (thousands of lines).
 - The user uploads files through the GitHub web page: `git pull` first every session.
 - Before saying something is missing, check the code and `NEWS` — it may already be done.
-- Live site is fly.io app `newlifetownth`; it only updates when someone runs `fly deploy`. Player data must stay on the volume (`/data`) or in Postgres.
+- Live site is fly.io app `newlifetownth`. The user deploys **from the phone**: Fly dashboard → Deployments → Deploy, which builds GitHub **main**.
+  Work on the session branch; when the user says "ขึ้นเว็บ" (or deploy), run check, then push the branch to `main` (standing permission), and tell them to press Deploy.
+  Player data lives on the fly volume `/data` (STORAGE=file; imported once from the old Neon Postgres, which ran out of quota on 29 Nov).
 - Model hint: at the start of a task, if it clearly fits a cheaper or stronger model, say so in one Thai line
   (Haiku = text/number tweaks; Sonnet = normal updates; Opus = big client+server features, lag, hard bugs, player data; Fable = only when Opus got stuck).
 - Skills are chosen automatically: the user will just describe the job in Thai, never type `/...`. Pick the matching skill yourself
