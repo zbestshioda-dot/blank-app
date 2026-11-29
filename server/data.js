@@ -165,8 +165,8 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   prop('o_roses', 43.6, 25.95, false); prop('o_tulips', 45.4, 25.95, false);   // (the north-east pair went with the old fence: the casino forecourt is there now)
   if (Date.now() < XMAS_END) {   // 🎄 the Christmas showcase on the south-west lawn, beside the spawn point (the client stops drawing it after XMAS_END)
     const put = (s, x, y, sc, solid) => { PROPS.push({ s, x, y, sc, until: XMAS_END }); if (solid) set(Math.floor(x), Math.floor(y - .5), 'o'); };
-    put('i_gift2', 44.2, 37.5, .8); put('i_gift1', 45.6, 37.45, .85); put('w_sleigh_s', 45.1, 38.95, .85, true); set(44, 38, 'o'); set(46, 38, 'o');
-    STATIONS.push({ id: 'xmas_show', type: 'xmasshow', label: 'ของรุ่นจำกัดคริสต์มาส', icon: '🎄', x: 47.6, y: 38.3, r: 1.9, area: 'town', until: XMAS_END });
+    put('i_gift2', 44.2, 36.75, .8); put('i_gift1', 45.6, 36.7, .85); put('w_sleigh_s', 45.1, 37.9, .85, true); set(44, 37, 'o'); set(46, 37, 'o');   // a tile up: the south convenience store's roof covered it
+    STATIONS.push({ id: 'xmas_show', type: 'xmasshow', label: 'ของรุ่นจำกัดคริสต์มาส', icon: '🎄', x: 47.6, y: 37.6, r: 1.9, area: 'town', until: XMAS_END });
   } else prop('o_flowerbed', 44.6, 38.6);
   prop('o_flowerbed', 55.4, 38.6);                           // flower beds in the south lawns
   if (Date.now() >= XMAS_END) prop('o_topiary', 46.4, 37.95, false); prop('o_topiary', 53.6, 37.95, false);
