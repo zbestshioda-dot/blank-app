@@ -173,4 +173,3 @@ seed/
 .fluctlight/agents/
 .fluctlight/**/.brain.lock
 .fluctlight/.handoffs.lock
-.token-savior-cache.json
