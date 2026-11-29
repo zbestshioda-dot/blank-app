@@ -159,15 +159,16 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   fenceRow('fence_white', 42, 47, 39.95); fenceRow('fence_white', 53, 58, 39.95);
   fenceRow('hedge_flower', 42, 47, 28.95); fenceRow('hedge_flower', 53, 58, 28.95);          // flowering hedges facing the plaza
   fenceRow('hedge_flower', 42, 47, 36.95); fenceRow('hedge_flower', 53, 58, 36.95);
-  for (const x of [46.4, 53.6]) { prop('o_hedgecube', x, 26.95); prop('o_hedgecube', x, 27.95); if (x > 50 || Date.now() >= XMAS_END) prop('o_hedgecube', x, 38.95); }   // hedge posts down the walkway side (🎄 the south-west one steps aside for the Christmas showcase)
+  for (const x of [46.4, 53.6]) { prop('o_hedgecube', x, 26.95); prop('o_hedgecube', x, 27.95); prop('o_hedgecube', x, 38.95); }   // hedge posts down the walkway side
   for (const x of [42.5, 57.5]) { prop('bush', x, 26.4); prop('bush2', x, 27.95); prop('bush2', x, 38.95); }                         // bushes along the street side
   prop('tree_pink', 44.5, 27.6); prop('tree_oak', 46.5, 22.6);                                 // shade trees: the north-east one moved out of the casino doorway to the roadside north-west of the square
   prop('o_roses', 43.6, 25.95, false); prop('o_tulips', 45.4, 25.95, false);   // (the north-east pair went with the old fence: the casino forecourt is there now)
-  if (Date.now() < XMAS_END) {   // 🎄 the Christmas showcase on the south-west lawn, beside the spawn point (the client stops drawing it after XMAS_END)
+  if (Date.now() < XMAS_END) {   // 🎄 the Christmas showcase on the sidewalk east of the square, in place of a flower bed (the client stops drawing it after XMAS_END)
     const put = (s, x, y, sc, solid) => { PROPS.push({ s, x, y, sc, until: XMAS_END }); if (solid) set(Math.floor(x), Math.floor(y - .5), 'o'); };
-    put('i_gift2', 44.2, 36.75, .8); put('i_gift1', 45.6, 36.7, .85); put('w_sleigh_s', 45.1, 37.9, .85, true); set(44, 37, 'o'); set(46, 37, 'o');   // a tile up: the south convenience store's roof covered it
-    STATIONS.push({ id: 'xmas_show', type: 'xmasshow', label: 'ของรุ่นจำกัดคริสต์มาส', icon: '🎄', x: 47.6, y: 37.6, r: 1.9, area: 'town', until: XMAS_END });
-  } else prop('o_flowerbed', 44.6, 38.6);
+    put('i_gift2', 60.0, 35.3, .8); put('i_gift1', 61.9, 35.4, .85); put('w_sleigh_s', 60.9, 36.0, .85, true); set(60, 35, 'o'); set(61, 35, 'o');   // the flower bed at (60.5, 36) steps aside (its row skips taken spots)
+    STATIONS.push({ id: 'xmas_show', type: 'xmasshow', label: 'ของรุ่นจำกัดคริสต์มาส', icon: '🎄', x: 60.6, y: 36.7, r: 1.9, area: 'town', until: XMAS_END });
+  }
+  prop('o_flowerbed', 44.6, 38.6);
   prop('o_flowerbed', 55.4, 38.6);                           // flower beds in the south lawns
   if (Date.now() >= XMAS_END) prop('o_topiary', 46.4, 37.95, false); prop('o_topiary', 53.6, 37.95, false);
   // the plaza: lamps at its four corners, benches facing the fountain, planters at the walkway mouths

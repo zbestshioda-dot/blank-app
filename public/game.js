@@ -6066,7 +6066,7 @@ function czHtml(k, st) {
   return '';
 }
 // 🎄 Christmas limited items: the showcase in the square (a reindeer in front of the sleigh), its panel, and a once-a-day popup
-const XMAS_DEER = { id: 'reindeer', x: 43.25, y: 37.6, hop: -1e9, hopDur: 1, big: 1, moving: false, view: 'side', flip: true, owner: 0 };
+const XMAS_DEER = { id: 'reindeer', x: 59.0, y: 36.0, hop: -1e9, hopDur: 1, big: 1, moving: false, view: 'side', flip: true, owner: 0 };
 const xmasLeft = () => Math.max(0, Math.ceil(((G?.xmasEnd || 0) - Date.now() - clockOff) / 864e5));
 function xmasHtml() {
   const left = xmasLeft(); if (!left) return '<h2>🎄 ของรุ่นจำกัดคริสต์มาส</h2><div class="sub">หมดเขตขายแล้ว แล้วพบกันใหม่เทศกาลหน้า!</div>';
@@ -7150,7 +7150,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-11-29sleigh', d: '29 พ.ย.', items: ['🛷 ย้ายรถเลื่อนซานต้ากับเรนเดียร์ขึ้นมาบนสนามหญ้า ไม่โดนตึกร้านสะดวกซื้อบังแล้ว'] },
+  { v: '2026-11-29sleigh', d: '29 พ.ย.', items: ['🛷 รถเลื่อนซานต้ากับเรนเดียร์ย้ายไปอยู่ทางเดินริมถนนข้างลานกลางเมือง (แทนกระถางดอกไม้) ไม่โดนตึกบังแล้ว'] },
   { v: '2026-11-29use', d: '29 พ.ย.', items: ['📊 (แอดมิน) หน้าวัดผลเพิ่ม: ระบบไหนมีคนใช้จริงกี่คน/กี่ครั้ง และคนที่เลิกเล่นทำอะไรเป็นอย่างสุดท้าย เล่นกี่วัน กี่นาที เลเวลเท่าไหร่'] },
   { v: '2026-11-29safe', d: '29 พ.ย.', items: ['🔇 บล็อกผู้เล่นได้แล้ว! แตะที่ตัวคนนั้น → 🔇 บล็อก: ไม่เห็นแชท ไม่ได้รับจดหมาย/สาย/คำขอ และเขาล้วงกระเป๋าหรือทำร้ายคุณไม่ได้', '🚩 ปุ่มรายงานผู้เล่น ส่งถึงแอดมินพร้อมแชทล่าสุดเป็นหลักฐาน · โดนรายงาน 3 คนใน 1 ชม. ปิดแชท 30 นาทีอัตโนมัติ', '🤬 คำหยาบในแชท จดหมาย และโทรศัพท์ จะกลายเป็น *** อัตโนมัติ'] },
   { v: '2026-11-29love', d: '29 พ.ย.', items: ['💘 กด "สารภาพรัก" ชาวเมืองจะถามยืนยันก่อนแล้ว ไม่เผลอกดโดนอีก'] },
