@@ -5,7 +5,7 @@ description: Max token saving for every task in this repo. Use always, at task s
 # save-tokens
 
 ## Read
-- `grep -n` first, then `sed -n A,Bp` ≤60 lines. Never cat big files (game.js, server/index.js).
+- `jump` skill first (tools/map.sh), then `grep -n`, then `sed -n A,Bp` ≤60 lines. Never cat big files (game.js, server/index.js).
 - Never re-read a file already in context or just edited.
 - Broad search (>3 greps) → Explore subagent, model haiku; take only its conclusion.
 - Pipe noisy output: `| tail -20`, `| head -30`, `-q` flags, `--jq`.
