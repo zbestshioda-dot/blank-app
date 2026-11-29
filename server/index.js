@@ -166,8 +166,9 @@ function cardClaim(a) {
   a.card.last = d; a.gems = (a.gems || 0) + C.daily; a.sd = true; markMe(a);
   return toast(a, `💳 รับเพชรบัตรรายเดือนวันนี้ +💎${C.daily} · เหลืออีก ${Math.ceil((a.card.until - now()) / 864e5)} วัน`, '💎');
 }
-const titleDef = id => D.ACHIEVEMENTS.find(x => x.id === id) || D.LUX_TITLES.find(x => x.id === id) || (id === 'vip' ? D.PAY_TITLE : null);
-const myTitle = a => a.title === 'vip' && !vipOn(a) ? null : titleDef(a.title);   // the supporter title disappears when it runs out
+const MOD_TITLE = { id: 'mod', title: '🛡️ ผู้ดูแลหมู่บ้าน', r: 6 };   // only while the player is a helper
+const titleDef = id => D.ACHIEVEMENTS.find(x => x.id === id) || D.LUX_TITLES.find(x => x.id === id) || (id === 'vip' ? D.PAY_TITLE : id === 'mod' ? MOD_TITLE : null);
+const myTitle = a => a.title === 'vip' && !vipOn(a) || a.title === 'mod' && !SF.isMod(a, mods) ? null : titleDef(a.title);   // the supporter title disappears when it runs out
 const fcKing = a => (a.fcKing || 0) > now();
 const cpKing = a => (a.cpKing || 0) > now();
 const dgKing = a => (a.dgKing || 0) > now();
@@ -6780,7 +6781,7 @@ function onMessage0(ws, raw) {
     }
 
 
-    case 'title': { if (!m.id || (a.ach || []).includes(m.id) && !titleDef(m.id)?.nt || (a.luxT || []).includes(m.id) || m.id === 'vip' && vipOn(a)) { a.title = m.id || ''; markMe(a); sendRoster(); } return; }
+    case 'title': { if (!m.id || (a.ach || []).includes(m.id) && !titleDef(m.id)?.nt || (a.luxT || []).includes(m.id) || m.id === 'vip' && vipOn(a) || m.id === 'mod' && SF.isMod(a, mods)) { a.title = m.id || ''; markMe(a); sendRoster(); } return; }
     case 'luxbuy': {
       const T = D.LUX_TITLES.find(x => x.id === m.id); if (!T || (a.luxT || []).includes(T.id) || !cd(a, 'luxbuy', 1500, true)) return;
       if (!pay(a, T.price)) return;
@@ -7016,7 +7017,9 @@ function godAct(a, m) {
   }
   if (m.op === 'mod') {                     // 🛡️ make a player a helper (or take it back)
     const x = accounts.get(String(m.login || '').toLowerCase()); if (!x) return toast(a, 'ไม่พบไอดีนี้', '🔎', false);
-    const on = SF.toggleMod(mods, x.login); dirty = true; if (x.ws) markMe(x);
+    const on = SF.toggleMod(mods, x.login); dirty = true; x.sd = true;
+    if (on) x.title = 'mod'; else if (x.title === 'mod') x.title = '';   // 🛡️ the helper title comes and goes with the job (no announcement)
+    if (x.ws) markMe(x); sendRoster();
     return toast(a, on ? `ตั้ง ${x.login} เป็น 🛡️ ผู้ช่วยดูแลแล้ว` : `ถอด ${x.login} จากผู้ช่วยดูแลแล้ว`, '🛡️');
   }
   if (m.op === 'setpin') {                  // give a player a new PIN (they asked support for help logging in)
