@@ -7751,5 +7751,13 @@ async function main() {
   setInterval(() => { const t0 = Date.now(); try { tick(); } catch (e) { logErr('tick', e); } const ms = Date.now() - t0; if (ms > 60 && t0 > slowLog) { slowLog = t0 + 60e3; console.warn(`slow tick ${ms}ms · online ${online.size}`); } }, TICK);
   server.listen(PORT, () => console.log(`Life Town running on http://localhost:${PORT}`));
 }
-if (require.main === module) main().catch(e => { console.error('fatal:', e); process.exit(1); });
+// 🚧 the player database refused us (quota used up, down): show a maintenance page instead of a blank screen, nothing is
+// loaded or saved, and retry with a clean restart every 3 minutes (a crash loop made fly give up on the machine)
+function maintenance(e) {
+  const html = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>เมืองชีวิตนี้เลือกได้</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d2a5e;color:#fff;font:18px sans-serif;text-align:center;padding:20px"><div><div style="font-size:64px">🚧</div><h2>ปิดปรับปรุงชั่วคราว</h2><p>ฐานข้อมูลผู้เล่นมีปัญหา ข้อมูลทุกคนยังอยู่ครบ<br>กำลังแก้ไข ลองเข้าใหม่อีกสักครู่นะ 🙏</p></div><script>setTimeout(()=>location.reload(),60000)</script>';
+  require('http').createServer((q, r) => { r.writeHead(q.url === '/healthz' ? 200 : 503, { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '60' }); r.end(q.url === '/healthz' ? 'maintenance' : html); })
+    .listen(PORT, () => console.error(`[maintenance] database unavailable (${e.code || ''} ${e.message}); maintenance page on :${PORT}, retrying in 3 min`));
+  setTimeout(() => process.exit(1), 180e3);
+}
+if (require.main === module) main().catch(e => { console.error('fatal:', e); if (!accounts.size && (e.code || /ECONN|timeout|quota|terminated/i.test(e.message))) maintenance(e); else process.exit(1); });
 module.exports = { server };
