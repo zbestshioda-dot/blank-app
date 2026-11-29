@@ -1782,12 +1782,17 @@ let zoomMul = 1; try { zoomMul = clamp(+localStorage.getItem('lt_zoom') || 1, .7
 // 📱 sharpness: phones draw at 2x too (1.5x was stretched ~2x by the browser: everything looked soft); a phone that
 // can't keep ~22 fps at 2x drops to 1.5x by itself and remembers it
 let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow') === '1'; } catch { }
+// battery saver level 2 (only phones that are still slow after the 1.5x step): no light shafts, mist, fireflies, birds or
+// lamp flicker. Shadows, the day/night sky and the night lights stay: they are cheap pictures now. Remembered per phone.
+let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
 let dwN = 0, dwS = 0;
 function dprWatch(dt) {
-  if (!ECO || DPR_LOW || DPR <= 1.5 || document.hidden || performance.now() < 15e3) return;
-  dwN++; dwS += dt; if (dwS < 6) return;
+  if (!ECO || FX_LOW || document.hidden || performance.now() < 15e3) return;
+  const step1 = !DPR_LOW && DPR > 1.5;
+  dwN++; dwS += dt; if (dwS < (step1 ? 6 : 10)) return;
   const fps = dwN / dwS; dwN = dwS = 0;
-  if (fps < 22) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow', '1'); } catch { } resize(); }
+  if (step1) { if (fps < 22) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow', '1'); } catch { } resize(); } return; }
+  if (fps < 20 && performance.now() > 30e3) { FX_LOW = true; try { localStorage.setItem('lt_fxlow', '1'); } catch { } }
 }
 function resize() {
   DPR = Math.min(ECO && DPR_LOW ? 1.5 : 2, window.devicePixelRatio || 1);
@@ -2349,7 +2354,8 @@ function draw(t) {
     }
   }
   if (A && !myRoom && atlasImg) {
-    const k = TS + '|' + DPR; if (k !== gKey) { gKey = k; gCache.clear(); }
+    const k = TS + '|' + DPR; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
+    gSun = sunKey(A); gBuilt = 0;
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') drawTile('w', tx, ty, tx * TS + X, ty * TS + Y, tm);
     for (let cy = Math.floor(y0 / GCH); cy <= Math.floor(y1 / GCH); cy++) for (let cx = Math.floor(x0 / GCH); cx <= Math.floor(x1 / GCH); cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
   } else {
@@ -2483,7 +2489,7 @@ function draw(t) {
   }
   if (myRoom) drawRoomLabels(myRoom, X, Y, t);
   pfm('signs+fx');
-  if (!myRoom) drawSunlight(t, night);
+  if (!myRoom) drawShafts(t, night);
   else {                                   // indoors: warm lamp light from the middle of the room, darker corners
     const r = myRoom, cx = (r.x + r.w / 2) * TS + X, cy = (r.y + r.h / 2) * TS + Y, R0 = Math.max(r.w, r.h) * TS * .62;
     const gl = ctx.createRadialGradient(cx, cy - TS, TS, cx, cy, R0);
@@ -2497,8 +2503,11 @@ function draw(t) {
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
-  if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); if (!myRoom) drawLights(X, Y, dark); }
-  pfm('night+lights');
+  if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
+  else if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); }
+  pfm('sky');
+  if (dark > 0.01 && !myRoom) drawLights(X, Y, dark);
+  pfm('lights');
   if (!myRoom) drawZTint(t);
   drawHeads(X, Y);
   if (myRoom && myRoom.rk === 'office' && dark > 0) sign(`💡 ไฟปิดแล้ว (เลิกงาน ${hhmm(G.shift.ot)})`, VW / 2, VH * .2, { size: 14 });
@@ -5311,7 +5320,7 @@ const FN = {
   toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); paintMute(); refreshPanel(true); },
   names() { const L = ['all', 'name', 'none']; NAME_MODE = L[(L.indexOf(NAME_MODE) + 1) % 3]; try { localStorage.setItem('lt_names', NAME_MODE); } catch { } refreshPanel(true); toast(NAME_TXT[NAME_MODE], '🏷️'); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
-  eco() { ECO = !ECO; DPR_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
+  eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow'); localStorage.removeItem('lt_fxlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
   report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน ล้วงกระเป๋าซ้ำๆ โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
   block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },
@@ -7189,6 +7198,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29gfx1', d: '29 พ.ย.', items: ['🌤️ มือถือเห็นเงาตึกและต้นไม้แล้ว (เงาหมุนตามเวลาของวัน) และเกมลื่นขึ้นทั้งกลางวัน เย็น กลางคืน', '💡 แสงไฟถนน ไฟร้าน ไฟรถ และท้องฟ้าเย็น/กลางคืน วาดแบบใหม่ เบาเครื่องขึ้นมาก หน้าตาเหมือนเดิม', '🔋 โหมดประหยัดแบตมี 2 ขั้น: เครื่องที่ยังช้าอยู่จะลดเอฟเฟกต์เล็ก ๆ (หมอก หิ่งห้อย แสงลำ) ให้เองอัตโนมัติ'] },
   { v: '2026-11-29econ1', d: '29 พ.ย.', items: ['💰 ปรับเศรษฐกิจกันเงินเฟ้อ: รางวัลเงินเมื่อสนิทชาวเมืองขึ้นระดับใหม่เป็น 300 / 800 / 2,000 / 4,000 / 6,000 / 10,000 LC (ที่ได้ไปแล้วไม่หาย)', '📈 หุ้น: ค่าธรรมเนียม 1% · ขายได้กำไรเสียภาษี 15% ของกำไร (ขาดทุนไม่เสีย)', '🎮 มินิเกมอาชีพทุกเกมได้เงินสูงสุดเกมละ 4,000 LC ต่อวัน (EXP อาชีพยังขึ้นตามปกติ)'] },
   { v: '2026-11-29xpcap', d: '29 พ.ย.', items: ['⭐ แก้ EXP อาชีพไม่ขึ้น: มินิเกมพิมพ์เอกสารที่ได้เงินครบ 4,000 LC แล้ว ยังได้ EXP อาชีพตามปกติ'] },
   { v: '2026-11-29sorryfix', d: '29 พ.ย.', items: ['🛠️ แก้จดหมายชดเชยเซิร์ฟล่มที่ส่งซ้ำทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ต: จากนี้ได้คนละ 1 ครั้ง (ฉบับที่ยังไม่กดรับจะถูกลบ)'] },
@@ -9577,7 +9587,7 @@ function renderPanel(p) {
       const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
       return `<h2>⚙️ ตั้งค่า</h2>
         <div class="secT">🏷️ ป้ายเหนือหัว</div><div class="grid2">${B(NAME_TXT[NAME_MODE], { fn: 'names' }, NAME_MODE === 'all' ? '' : 'good')}</div><div class="sub">แตะเพื่อสลับ: แสดงทั้งหมด → แค่ชื่อ → ซ่อนหมด (เหลือแต่ตัวละครกับข้อความแชท) · ตั้งแค่ในเครื่องนี้</div>
-        <div class="secT">🕹️ ปุ่มเดิน (จอยสติ๊ก)</div><div class="grid2">${B(JOYFIX ? '🕹️ จอยอยู่กับที่: เปิด' : '🕹️ จอยอยู่กับที่: ปิด (ลอยตามนิ้ว)', { fn: 'joyfix' }, JOYFIX ? 'good' : '')}</div><div class="secT">🔋 เครื่องร้อน / แบตหมดไว</div><div class="grid2">${B(ECO ? '🔋 โหมดประหยัดแบต: เปิด' : '🔋 โหมดประหยัดแบต: ปิด', { fn: 'eco' }, ECO ? 'good' : '')}</div><div class="sub">เปิดไว้ = เดินลื่น 60 เฟรม แต่ตอนยืนเฉยๆ ลดเหลือ 30 ให้เครื่องเย็น (เปิดอยู่แล้วบนมือถือ)</div>
+        <div class="secT">🕹️ ปุ่มเดิน (จอยสติ๊ก)</div><div class="grid2">${B(JOYFIX ? '🕹️ จอยอยู่กับที่: เปิด' : '🕹️ จอยอยู่กับที่: ปิด (ลอยตามนิ้ว)', { fn: 'joyfix' }, JOYFIX ? 'good' : '')}</div><div class="secT">🔋 เครื่องร้อน / แบตหมดไว</div><div class="grid2">${B(ECO ? (FX_LOW ? '🔋 โหมดประหยัดแบต: เปิด (ขั้นสูงสุด)' : '🔋 โหมดประหยัดแบต: เปิด') : '🔋 โหมดประหยัดแบต: ปิด', { fn: 'eco' }, ECO ? 'good' : '')}</div><div class="sub">เปิดไว้ = เดินลื่น 60 เฟรม แต่ตอนยืนเฉยๆ ลดเหลือ 30 ให้เครื่องเย็น (เปิดอยู่แล้วบนมือถือ)</div>
         <div class="secT">🔔 แจ้งเตือนบนมือถือ/คอม</div><div class="grid2">${B(pushState() === 'on' ? '🔔 แจ้งเตือน: เปิดอยู่' : '🔕 เปิดแจ้งเตือน', { fn: 'pushOn' }, pushState() === 'on' ? 'good' : 'primary')}</div><div class="sub">เตือนตอนซอมบี้/หมาป่าบุก มีคนคอมเมนต์ใน lifebook หรือสตรีคใกล้หาย (ไม่เกินวันละ 4 ครั้ง)${/iP(hone|ad|od)/.test(navigator.userAgent) ? ' · iPhone: ต้องเพิ่มเกมไปที่หน้าจอโฮมก่อน (ปุ่มแชร์ ⬆️ → เพิ่มไปยังหน้าจอโฮม)' : ''}</div>
         <div class="secT">🔊 เสียง</div><div class="grid2">${B(FX.opts.sfx ? '🔊 เสียงเอฟเฟกต์: เปิด' : '🔇 เสียงเอฟเฟกต์: ปิด', { fn: 'toggle', k: 'sfx' }, FX.opts.sfx ? 'good' : '')}${B(FX.opts.music ? '🎵 เพลง: เปิด' : '🎵 เพลง: ปิด', { fn: 'toggle', k: 'music' }, FX.opts.music ? 'good' : '')}</div>
         <div class="secT">⛶ หน้าจอ</div><div class="grid2">${B(fsOn ? '↙️ ออกจากเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, fsOn ? '' : 'primary', !canFs)}${B('🔄 เต็มจอ + แนวนอน', { fn: 'fs', mode: 'landscape' }, 'good', !canFs)}</div>
@@ -9988,9 +9998,18 @@ function textW(text) {
 }
 // the ground outdoors never changes: bake it into 8x8-tile chunks once and blit those (water stays live for its ripples)
 const GCH = 8; const gCache = new Map(); let gKey = '';
+// 🌤️ cast shadows of buildings, trees and props are painted into the ground pieces once per quarter game-hour (the sun
+// moves slowly), so they cost nothing per frame and phones get them too. People and cars keep live shadows (computers).
+// A piece made for an older sun position is still shown while at most 2 new pieces are drawn per frame (no hitch).
+let gSun = '', gBuilt = 0; const gLast = new Map();
+const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2, 0, 0.55);
+function sunKey(A) { const h = Math.round(hourNow() * 4) / 4; return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
 function groundChunk(A, cx, cy) {
-  const key = A.id + ':' + cx + ',' + cy; let c = gCache.get(key);
+  const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
   if (c) { gCache.delete(key); gCache.set(key, c); return c; }
+  const old = gLast.get(cell), oc = old && gCache.get(old);
+  if (oc && gBuilt >= 2) return oc;   // the sun moved: keep the last piece a moment, a couple are redrawn each frame
+  gBuilt++;
   c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * DPR);
   const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
   const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
@@ -9999,8 +10018,34 @@ function groundChunk(A, cx, cy) {
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w') drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
   } finally { ctx = mainCtx; }
+  if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
+  if (oc) { gCache.delete(old); oc.width = oc.height = 0; }
+  gLast.set(cell, key);
   gCache.set(key, c); if (gCache.size > (IOS ? 24 : 36)) { const k0 = gCache.keys().next().value, o = gCache.get(k0); gCache.delete(k0); o.width = o.height = 0; }   // (shrinking frees the pixels right away on iOS)
   return c;
+}
+let bakeBuf = null;
+function bakeShadows(g, W, A, tx0, ty0, h) {
+  const sa = silhouettes(); if (!sa) return;
+  const off = clamp((h - 12) / 6, -1.2, 1.2), k = 0.45 - off * 0.75, d = 0.32 + Math.abs(off) * 0.28, day = 1 - nightAt(h) / 0.55;   // same sun as the live shadows had
+  if (!bakeBuf) bakeBuf = document.createElement('canvas');
+  if (bakeBuf.width !== W) bakeBuf.width = bakeBuf.height = W;
+  const b = bakeBuf.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, W); b.imageSmoothingEnabled = false;
+  const inA = (x, y) => x >= A.x && x <= A.x + A.w && y >= A.y && y <= A.y + A.h + .5;
+  const near = (x, y) => x > tx0 - 16 && x < tx0 + GCH + 16 && y > ty0 - 1 && y < ty0 + GCH + 9;   // a long shadow reaches ~12 tiles sideways and ~8 down
+  let n = 0;
+  const one = (name, cx, by) => {
+    if (!near(cx, by) || !inA(cx, by)) return;
+    const s = atlas.sprites[name]; if (!s || FLAT.test(name)) return;
+    const w = s[2] / atlas.tile * TS, hh = s[3] / atlas.tile * TS; if (hh < TS * .7) return;
+    b.setTransform(DPR, 0, -k * DPR, -d * DPR, (cx - tx0) * TS * DPR, (by - ty0) * TS * DPR);
+    b.drawImage(sa, s[0], s[1], s[2], s[3], -w / 2, -hh, w, hh); n++;
+  };
+  for (const e of G.map.buildings) one(e.sprite, e.x + e.w / 2, e.y + e.h + .02);
+  for (const p of G.props) if (!p.z && !p.until && !p.open && !p.rg && !GROUND_PROP.test(p.s)) one(p.s, p.x, p.y);   // props that come and go keep no shadow
+  for (const tr of G.trees) one(tr[2], tr[0] + .5, tr[1] + 1.05);
+  if (!n) return;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.26 * day; g.drawImage(bakeBuf, 0, 0); g.restore();
 }
 function drawTile(ch, tx, ty, px, py, tm) {
   if (ch === 'B' || ch === 'T' || ch === 'o' && !roomGrid[ty * G.map.w + tx]) ch = under(tx, ty);
@@ -10190,7 +10235,7 @@ function silhouettes() {
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
-  chCache.clear(); DYE = new WeakMap(); gCache.clear(); shadowAtlas = null; shadowBuf = null;
+  chCache.clear(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); shadowAtlas = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
@@ -10222,11 +10267,8 @@ function drawCastShadows(ents, X, Y, night) {
     g.setTransform(DPR, 0, -k * DPR, -d * DPR, ox, oy);
     g.drawImage(sa, s[0], s[1], s[2], s[3], -w / 2, -hh, w, hh);   // the sprite's top is sheared down and sideways, away from its base
   };
-  for (const [, kind, e] of ents) {
-    if (kind === 0) one(e.sprite, e.x + e.w / 2, e.y + e.h + .02);
-    else if (kind === 1 && !e.z) one(e.s, e.x, e.y);
-    else if (kind === 2) one(e[2], e[0] + .5, e[1] + 1.05);
-    else if (kind === 5) { const [n, sc] = carSprite(e); one(n, e.x, e.y + halfY(e), sc); }
+  for (const [, kind, e] of ents) {   // buildings, trees and props are baked into the ground (groundChunk)
+    if (kind === 5) { const [n, sc] = carSprite(e); one(n, e.x, e.y + halfY(e), sc); }
     else if (kind === 4 && e.rx != null) {          // people: a body-shaped blob
       g.setTransform(DPR, 0, -k * DPR, -d * DPR, ((e.rx) * TS + X) * DPR, ((e.ry + .32) * TS + Y) * DPR);
       g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, -TS * .55, TS * .2, TS * .55, 0, 0, 7); g.fill();
@@ -10234,28 +10276,74 @@ function drawCastShadows(ents, X, Y, night) {
   }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.26 * day; ctx.drawImage(shadowBuf, 0, 0); ctx.restore();
 }
-// warm sunlight from the top-left, golden at dawn/dusk, with a soft vignette and slow light shafts
-function drawSunlight(t, night) {
-  const day = 1 - night / 0.55; if (day < 0.05) return;
-  const h = hourNow(), gold = clamp(Math.abs(h - 12) / 6, 0, 1);
-  const warm = ctx.createLinearGradient(0, 0, VW, VH);
-  warm.addColorStop(0, `rgba(255,${226 - gold * 40},${150 - gold * 60},${(.16 + gold * .14) * day})`);
-  warm.addColorStop(.55, 'rgba(255,220,150,0)');
-  warm.addColorStop(1, `rgba(60,30,80,${.12 * day})`);
-  ctx.fillStyle = warm; ctx.fillRect(0, 0, VW, VH);
+// 🌅 the sky over the town as ONE picture: warm sunlight from the top-left (golden at dawn/dusk), the soft vignette, the
+// dusk/dawn glow, the moonlit night vignette and the night darkness. These were 4-5 screen-size gradients redrawn every
+// frame (the slowest thing on phones); now they are painted together at screen size and copied 1:1 (stretching a small
+// picture was slow on weak phones), and only painted again when what they show changes by a visible step (~2.5%).
+// Layering them first gives the same colours.
+let skyCv = null, skyKey = '';
+function skyLayer(night, dark, rain) {
+  const h = hourNow(), W = Math.ceil(VW * DPR), H = Math.ceil(VH * DPR), q = v => Math.round(v * 40);
+  const day = 1 - night / 0.55, gold = clamp(Math.abs(h - 12) / 6, 0, 1);
+  const dusk = clamp(1 - Math.abs(h - 18) / 1.6, 0, 1), dawn = clamp(1 - Math.abs(h - 6.2) / 1.3, 0, 1);
+  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark)].join();
+  if (key === skyKey && skyCv) return skyCv;
+  skyKey = key; if (!skyCv) skyCv = document.createElement('canvas');
+  if (skyCv.width !== W || skyCv.height !== H) { skyCv.width = W; skyCv.height = H; }
+  const g = skyCv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (day >= 0.05) {
+    const warm = g.createLinearGradient(0, 0, VW, VH);
+    warm.addColorStop(0, `rgba(255,${226 - gold * 40},${150 - gold * 60},${(.16 + gold * .14) * day})`);
+    warm.addColorStop(.55, 'rgba(255,220,150,0)');
+    warm.addColorStop(1, `rgba(60,30,80,${.12 * day})`);
+    g.fillStyle = warm; g.fillRect(0, 0, VW, VH);
+    const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .35, VW / 2, VH / 2, Math.hypot(VW, VH) * .62);
+    v.addColorStop(0, 'rgba(20,10,0,0)'); v.addColorStop(1, `rgba(20,10,0,${.32 * day + .1})`);
+    g.fillStyle = v; g.fillRect(0, 0, VW, VH);
+  }
+  // dusk (16.5-19.5) glows orange-pink along the horizon; dawn (5-7.5) is peach and cool
+  if ((dusk > .02 || dawn > .02) && !rain) {
+    const gr = g.createLinearGradient(0, 0, 0, VH), a = Math.max(dusk, dawn);
+    if (dusk >= dawn) { gr.addColorStop(0, `rgba(120,60,150,${.28 * a})`); gr.addColorStop(.55, `rgba(255,120,80,${.20 * a})`); gr.addColorStop(1, `rgba(255,170,90,${.36 * a})`); }
+    else { gr.addColorStop(0, `rgba(255,170,150,${.14 * a})`); gr.addColorStop(.6, `rgba(255,214,170,${.10 * a})`); gr.addColorStop(1, `rgba(120,150,210,${.16 * a})`); }
+    g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
+  }
+  // deep night: cool moonlight vignette so the middle of the screen stays readable
+  if (night > .25) { const k = (night - .25) / .3, v = g.createRadialGradient(VW / 2, VH * .55, Math.min(VW, VH) * .25, VW / 2, VH * .55, Math.hypot(VW, VH) * .6); v.addColorStop(0, 'rgba(60,90,180,0)'); v.addColorStop(1, `rgba(4,8,30,${.32 * k})`); g.fillStyle = v; g.fillRect(0, 0, VW, VH); }
+  if (dark > 0.01) { g.fillStyle = `rgba(8,12,48,${dark})`; g.fillRect(0, 0, VW, VH); }
+  return skyCv;
+}
+function drawSky(night, dark, rain) {
+  const c = skyLayer(night, dark, rain);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
+}
+// slow light shafts in the daytime (a few thin shapes, drawn live: they drift)
+function drawShafts(t, night) {
+  const day = 1 - night / 0.55; if (day < 0.05 || FX_LOW) return;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const ph = t / 9000;
-  for (let i = 0; i < 4; i++) {            // light shafts
+  for (let i = 0; i < 4; i++) {
     const x = ((i * .31 + ph * .05) % 1.2 - .1) * VW * 1.3, w = VW * (.06 + .04 * Math.sin(ph + i * 2));
     const a = (.035 + .02 * Math.sin(ph * 2 + i)) * day;
     ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#ffe2a8';
     ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + w, -10); ctx.lineTo(x + w + VH * .9, VH + 10); ctx.lineTo(x + VH * .9, VH + 10); ctx.fill();
   }
   ctx.restore();
-  const v = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .35, VW / 2, VH / 2, Math.hypot(VW, VH) * .62);
-  v.addColorStop(0, 'rgba(20,10,0,0)'); v.addColorStop(1, `rgba(20,10,0,${.32 * day + .1})`);
-  ctx.fillStyle = v; ctx.fillRect(0, 0, VW, VH);
 }
+// 💡 soft glows painted once per colour and size (in screen pixels) and copied 1:1: a lamp, a lit window or a firefly is
+// one plain copy instead of a new gradient every frame. Stops are [position, alpha (brightest = 1), colour if not the main one].
+const lightImgs = new Map();
+function glowImg(rgb, rx, ry = rx, stops = [[0, 1], [1, 0]]) {
+  const w = Math.max(2, Math.round(rx * 2 * DPR)), h = Math.max(2, Math.round(ry * 2 * DPR)), key = rgb + w + 'x' + h + JSON.stringify(stops);
+  let c = lightImgs.get(key); if (c) return c;
+  if (lightImgs.size > 80) lightImgs.clear();   // sizes change with the zoom
+  c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.scale(w / 2, h / 2); const gr = g.createRadialGradient(1, 1, 0, 1, 1, 1);
+  for (const [p, a, col] of stops) gr.addColorStop(p, `rgba(${col || rgb},${a})`);
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 2); lightImgs.set(key, c); return c;
+}
+// draw a glow centred on (px, py) in screen units (placed in whole device pixels; callers wrap it in save/restore)
+const glowAt = (img, px, py, a) => { if (a <= 0.003) return; ctx.globalAlpha = Math.min(1, a); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img, Math.round(px * DPR - img.width / 2), Math.round(py * DPR - img.height / 2)); };
 // ---- traffic: cars and buses drive on the left (Thai roads) along fixed routes, turn at corners, keep their distance,
 // take turns at crossings and stop for people. Cosmetic only: they never block anyone.
 const ROUTES = [
@@ -10410,24 +10498,22 @@ function drawSirens(X, Y) {
   ctx.restore();
 }
 function drawLights(X, Y, dark) {
-  ctx.globalCompositeOperation = 'lighter';
-  const glow = (px, py, r, col) => { if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) return; const g = ctx.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(px - r, py - r, r * 2, r * 2); };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const glow = (px, py, r, rgb, a) => { if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) return; glowAt(glowImg(rgb, r), px, py, a); };
   // shop doors spill warm light onto the street while they are open
-  for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) glow((b.x + b.w / 2) * TS + X, (b.y + b.h) * TS + Y, TS * 2.2, `rgba(255,190,110,${dark * .75})`);
+  for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) glow((b.x + b.w / 2) * TS + X, (b.y + b.h) * TS + Y, TS * 2.2, '255,190,110', dark * .75);
   // homes with someone living in them have lit windows
-  for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, `rgba(255,210,130,${dark * .6})`);
+  for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, '255,210,130', dark * .6);
   // cars: headlights ahead, red tail lights behind
-  if (drawArea?.id === 'town') for (const c of traffic) { const px = c.x * TS + X, py = c.y * TS + Y, fx = c.dx * (halfX(c) + .9), fy = c.dy * (halfY(c) + .9); glow(px + fx * TS, py + fy * TS, TS * 1.5, `rgba(255,245,200,${dark * .85})`); glow(px - c.dx * halfX(c) * TS, py - c.dy * halfY(c) * TS, TS * .7, `rgba(255,50,30,${dark * .55})`); }
+  if (drawArea?.id === 'town') for (const c of traffic) { const px = c.x * TS + X, py = c.y * TS + Y, fx = c.dx * (halfX(c) + .9), fy = c.dy * (halfY(c) + .9); glow(px + fx * TS, py + fy * TS, TS * 1.5, '255,245,200', dark * .85); glow(px - c.dx * halfX(c) * TS, py - c.dy * halfY(c) * TS, TS * .7, '255,50,30', dark * .55); }
+  const lampI = glowImg('255,236,170', TS * 2.6, TS * 2.6, [[0, 1], [.18, .85 / 1.2, '255,208,120'], [1, 0, '255,190,100']]), poolI = glowImg('255,200,120', TS * 1.7, TS * 1.7 * .55), tn = performance.now();
   for (const p of G.props) if (/^(lamp|o_lamp|o_lantern)/.test(p.s)) {
     const px = p.x * TS + X, py = (p.y - (p.s === 'o_lantern' ? .8 : p.s === 'o_lampball' ? 1.15 : 1.6)) * TS + Y; if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) continue;
-    const fl = 1 + Math.sin(performance.now() / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(performance.now() / 61 + p.x) * .025, R = TS * 2.6 * fl;   // a lamp breathes a little
-    const g = ctx.createRadialGradient(px, py, 0, px, py, R);
-    g.addColorStop(0, `rgba(255,236,170,${dark * 1.2})`); g.addColorStop(.18, `rgba(255,208,120,${dark * .85})`); g.addColorStop(1, 'rgba(255,190,100,0)');
-    ctx.fillStyle = g; ctx.fillRect(px - R, py - R, R * 2, R * 2);
-    const pool = ctx.createRadialGradient(px, py + TS * 1.5, 0, px, py + TS * 1.5, TS * 1.7); pool.addColorStop(0, `rgba(255,200,120,${dark * .45})`); pool.addColorStop(1, 'rgba(255,200,120,0)');   // the pool of light on the ground
-    ctx.save(); ctx.translate(0, py + TS * 1.5); ctx.scale(1, .55); ctx.translate(0, -(py + TS * 1.5)); ctx.fillStyle = pool; ctx.fillRect(px - TS * 1.7, py - TS * .2, TS * 3.4, TS * 3.4); ctx.restore();
+    const fl = FX_LOW ? 1 : 1 + Math.sin(tn / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(tn / 61 + p.x) * .025;   // a lamp breathes a little (brighter/dimmer)
+    glowAt(lampI, px, py, dark * 1.2 * fl);
+    glowAt(poolI, px, py + TS * 1.5, dark * .45);   // the pool of light on the ground
   }
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
 }
 
 // ------------------------------------------------------------------ navigation across maps
@@ -10926,39 +11012,29 @@ const ATM = { fly: null, leaf: null, rip: [] };
 function drawAtmos(t, night, A) {
   if (!A) return;
   const h = hourNow(), rain = wd?.ev?.id === 'rain';
-  // dusk (16.5-19.5) glows orange-pink along the horizon; dawn (5-7.5) is peach and cool
-  const dusk = clamp(1 - Math.abs(h - 18) / 1.6, 0, 1), dawn = clamp(1 - Math.abs(h - 6.2) / 1.3, 0, 1);
-  if ((dusk > .02 || dawn > .02) && !rain) {
-    const g = ctx.createLinearGradient(0, 0, 0, VH), a = Math.max(dusk, dawn);
-    if (dusk >= dawn) { g.addColorStop(0, `rgba(120,60,150,${.28 * a})`); g.addColorStop(.55, `rgba(255,120,80,${.20 * a})`); g.addColorStop(1, `rgba(255,170,90,${.36 * a})`); }
-    else { g.addColorStop(0, `rgba(255,170,150,${.14 * a})`); g.addColorStop(.6, `rgba(255,214,170,${.10 * a})`); g.addColorStop(1, `rgba(120,150,210,${.16 * a})`); }
-    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-  }
-  // deep night: cool moonlight vignette so the middle of the screen stays readable
-  if (night > .25) { const k = (night - .25) / .3, v = ctx.createRadialGradient(VW / 2, VH * .55, Math.min(VW, VH) * .25, VW / 2, VH * .55, Math.hypot(VW, VH) * .6); v.addColorStop(0, 'rgba(60,90,180,0)'); v.addColorStop(1, `rgba(4,8,30,${.32 * k})`); ctx.fillStyle = v; ctx.fillRect(0, 0, VW, VH); }
+  // (the dusk/dawn glow and the moonlit vignette are part of the sky picture: drawSky)
   // morning mist: slow pale bands drifting across, gone by 8:30
   const mist = clamp(1 - Math.max(0, h - 5) / 3.4, 0, 1) * (h < 9 && h > 4.2 ? 1 : 0) + (rain ? .35 : 0);
-  if (mist > .03) {
-    ctx.save();
+  if (mist > .03 && !FX_LOW) {
+    ctx.save(); const im = glowImg('235,240,250', VW * .54, VH * .22);
     for (let i = 0; i < 4; i++) {
       const x = ((t / (26000 + i * 7000) + i * .27) % 1.4 - .2) * VW * 1.4 - VW * .2, y = VH * (.18 + i * .22) + Math.sin(t / 5000 + i) * 14, w = VW * .9, hh = VH * .22;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, w * .6); g.addColorStop(0, `rgba(235,240,250,${.2 * mist})`); g.addColorStop(1, 'rgba(235,240,250,0)');
-      ctx.translate(0, y); ctx.scale(1, hh / (w * .6)); ctx.translate(0, -y); ctx.fillStyle = g; ctx.fillRect(x - w, y - w, w * 2, w * 2); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      glowAt(im, x, y, .2 * mist);
     }
     ctx.restore();
   }
   // fireflies: only on grassy maps at night
-  if (night > .3 && !rain && (A.id === 'park' || A.id === 'temple' || A.id === 'farm' || A.id === 'housing' || A.id === 'town')) {
+  if (night > .3 && !rain && !FX_LOW && (A.id === 'park' || A.id === 'temple' || A.id === 'farm' || A.id === 'housing' || A.id === 'town')) {
     if (!ATM.fly) ATM.fly = Array.from({ length: ECO ? 14 : 24 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .4 + Math.random() * .8]);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const im = glowImg('210,255,140', 9);
     for (const f of ATM.fly) {
       const x = (f[0] + Math.sin(t / 3100 * f[3] + f[2]) * .06) * VW, y = (f[1] + Math.cos(t / 2300 * f[3] + f[2]) * .05) * VH, tw = .5 + .5 * Math.sin(t / 420 * f[3] + f[2]);
-      const g = ctx.createRadialGradient(x, y, 0, x, y, 9); g.addColorStop(0, `rgba(210,255,140,${.8 * tw})`); g.addColorStop(1, 'rgba(210,255,140,0)'); ctx.fillStyle = g; ctx.fillRect(x - 9, y - 9, 18, 18);
+      glowAt(im, x, y, .8 * tw);
     }
     ctx.restore();
   }
   // a small flock crosses the sky now and then (daytime, open maps)
-  if (night < .3 && !rain && (A.id === 'town' || A.id === 'park' || A.id === 'farm' || A.id === 'housing')) {
+  if (night < .3 && !rain && !FX_LOW && (A.id === 'town' || A.id === 'park' || A.id === 'farm' || A.id === 'housing')) {
     const per = 38000, ph = (t % per) / per;
     if (ph < .32) {
       const q = ph / .32, fx = -60 + q * (VW + 120), fy = VH * (.12 + .06 * Math.sin(q * 3)), flap = t / 110;
@@ -11701,6 +11777,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, get eco() { return ECO; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
+window.__lt = { PF, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();

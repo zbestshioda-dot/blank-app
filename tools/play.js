@@ -30,18 +30,17 @@ function makeAccount() {   // the character creator flow over the socket
 // 📏 renderer bench (runs in the page): wraps the big drawing steps with timers. Part times flush the canvas after each
 // step (so the drawing really happens inside the timer); 'frame' and 'fps' are measured without that, the way players see it.
 const BENCH = secs => new Promise(done => {
-  const parts = ['drawCastShadows', 'drawSunlight', 'drawAtmos', 'drawLights', 'drawRain', 'drawZDecals', 'drawMini', 'drawHeads', 'drawSkyFx'].filter(n => typeof window[n] === 'function');
-  const T = {}, flushCtx = document.getElementById('cv').getContext('2d'), flush = () => flushCtx.getImageData(0, 0, 1, 1);
-  let mode = 'parts', n = 0;
-  for (const k of parts) { const f = window[k]; T[k] = 0; window[k] = function () { if (mode !== 'parts') return f.apply(this, arguments); flush(); const t0 = performance.now(); const r = f.apply(this, arguments); flush(); T[k] += performance.now() - t0; return r; }; }
-  const d0 = window.draw; let dT = 0; window.draw = function (t) { if (mode === 'parts') flush(); const t0 = performance.now(); d0(t); if (mode === 'parts') flush(); dT += performance.now() - t0; n++; };
-  const t0 = performance.now(); let fr = 0, gaps = [], last = 0;
-  const tick = t => { if (mode === 'fps') { if (last) gaps.push(t - last); last = t; fr++; }
-    if (performance.now() - t0 < secs * 500) return requestAnimationFrame(tick);
-    if (mode === 'parts') { const out = { frames: n, drawMs: +(dT / n).toFixed(2) }; for (const k of parts) out[k] = +(T[k] / n).toFixed(2); window.__bp = out; mode = 'fps'; n = 0; dT = 0; return requestAnimationFrame(tick); }
+  const PF = window.__lt.PF, t0 = performance.now(); let gaps = [], last = 0;
+  PF.on = true; PF.flush = true; PF.t = {}; PF.n = 0;
+  const tick = t => {
+    if (!PF.flush) { if (last) gaps.push(t - last); last = t; }
+    if (PF.flush && performance.now() - t0 > secs * 500) {   // half the time: per-part costs (canvas flushed between parts)
+      const n = PF.n || 1; window.__bp = Object.fromEntries(Object.entries(PF.t).map(([k, v]) => [k, +(v / n).toFixed(2)])); window.__bp.frames = PF.n;
+      PF.flush = false; PF.t = {}; PF.n = 0;
+    }
     if (performance.now() - t0 < secs * 1000) return requestAnimationFrame(tick);
-    gaps.sort((a, b) => a - b);
-    done({ parts: window.__bp, frameMs: +(dT / n).toFixed(2), fps: +(1000 * gaps.length / gaps.reduce((a, b) => a + b, 0)).toFixed(1), slowFrameMs: +(gaps[Math.floor(gaps.length * .95)] || 0).toFixed(1), eco: typeof ECO !== 'undefined' ? ECO : null });
+    PF.on = false; gaps.sort((a, b) => a - b); const n = PF.n || 1, tot = Object.values(PF.t).reduce((a, b) => a + b, 0) / n;
+    done({ parts: window.__bp, drawMs: +tot.toFixed(2), fps: +(1000 * gaps.length / gaps.reduce((a, b) => a + b, 0)).toFixed(1), slow95: +(gaps[Math.floor(gaps.length * .95)] || 0).toFixed(1), eco: window.__lt.eco, dpr: window.__lt.dpr });
   };
   requestAnimationFrame(tick);
 });
