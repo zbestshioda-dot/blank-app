@@ -12,7 +12,7 @@ const DEFS = {
   // every other career gets its own money quest too (counted where that job pays: missions, mini-games, alms rounds...)
   job_police: { cat: 'career', career: 'police', text: 'ทำงานตำรวจสำเร็จ (ภารกิจ/ตามหมา/จับโจร/มินิเกม) {n} ครั้ง', n: [3, 5], per: 90 },
   job_beggar: { cat: 'career', career: 'beggar', text: 'ทำงานขอทานสำเร็จ (ภารกิจ/วิ่งเก็บขยะ) {n} ครั้ง', n: [3, 5], per: 60 },
-  job_monk: { cat: 'career', career: 'monk', text: 'รับบาตรจากญาติโยมตอนบิณฑบาต {n} จุด', n: [4, 8], per: 50 },
+  job_monk: { cat: 'career', career: 'monk', text: 'รับบาตรหรือทำกิจสงฆ์ {n} ครั้ง', n: [4, 8], per: 50 },
   job_cashier: { cat: 'career', career: 'cashier', text: 'ทำงานแคชเชียร์ (คิดเงินทอน/เติมของ) {n} รอบ', n: [3, 6], per: 60 },
   job_templeboy: { cat: 'career', career: 'templeboy', text: 'ทำภารกิจเด็กวัดสำเร็จ {n} ครั้ง', n: [2, 4], per: 100 },
   job_undertaker: { cat: 'career', career: 'undertaker', text: 'ทำภารกิจสัปเหร่อสำเร็จ {n} ครั้ง', n: [2, 4], per: 120 },
@@ -129,7 +129,7 @@ const WDEFS = {
   deliver: { cat: 'career', career: 'rider',    text: 'ส่งอาหารสำเร็จ {n} ออเดอร์', n: [20, 30], per: 110 },
   job_police: { cat: 'career', career: 'police', text: 'ทำงานตำรวจสำเร็จ (ภารกิจ/ตามหมา/จับโจร/มินิเกม) {n} ครั้ง', n: [20, 30], per: 180 },
   job_beggar: { cat: 'career', career: 'beggar', text: 'ทำงานขอทานสำเร็จ (ภารกิจ/วิ่งเก็บขยะ) {n} ครั้ง', n: [18, 25], per: 120 },
-  job_monk: { cat: 'career', career: 'monk', text: 'รับบาตรจากญาติโยมตอนบิณฑบาต {n} จุด', n: [20, 30], per: 90 },
+  job_monk: { cat: 'career', career: 'monk', text: 'รับบาตรหรือทำกิจสงฆ์ {n} ครั้ง', n: [20, 30], per: 90 },
   job_cashier: { cat: 'career', career: 'cashier', text: 'ทำงานแคชเชียร์ (คิดเงินทอน/เติมของ) {n} รอบ', n: [20, 30], per: 110 },
   job_templeboy: { cat: 'career', career: 'templeboy', text: 'ทำภารกิจเด็กวัดสำเร็จ {n} ครั้ง', n: [12, 18], per: 200 },
   job_undertaker: { cat: 'career', career: 'undertaker', text: 'ทำภารกิจสัปเหร่อสำเร็จ {n} ครั้ง', n: [12, 18], per: 220 },
