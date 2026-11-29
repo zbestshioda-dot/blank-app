@@ -188,7 +188,7 @@ const ofName = o => o ? (me?.gender === 'f' && o.nf ? o.nf : o.name) : '';
 const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1', 'up0', 'up1'], side: ['left0', 'left1', 'left0', 'left2'] };
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)
 function drawAura(px, py, H, t, front, gold) {
-  const fox = gold === 'fox'; if (fox) gold = false;   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
+  const fox = gold === 'fox', reap = gold === 'reaper'; if (fox || reap) gold = false;   // 💀 reaper: a blood-red glow, red embers and dark red smoke   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
   const cy = py - H * .45, angel = gold === 'angel', fairy = gold === 'fairy', soft = angel || fairy;   // 😇 angel: white-gold light, halo and falling feathers · 🧚 fairy: pink-lilac glitter
   ctx.save();
   if (!front) {
@@ -196,10 +196,11 @@ function drawAura(px, py, H, t, front, gold) {
     if (angel) { g.addColorStop(0, 'rgba(255,252,230,.7)'); g.addColorStop(.55, 'rgba(255,236,170,.34)'); g.addColorStop(1, 'rgba(255,220,120,0)'); }
     else if (fairy) { g.addColorStop(0, 'rgba(255,214,242,.7)'); g.addColorStop(.55, 'rgba(238,160,255,.34)'); g.addColorStop(1, 'rgba(200,100,255,0)'); }
     else if (gold) { g.addColorStop(0, 'rgba(255,236,150,.7)'); g.addColorStop(.55, 'rgba(255,190,50,.38)'); g.addColorStop(1, 'rgba(200,120,0,0)'); }
+    else if (reap) { g.addColorStop(0, 'rgba(255,90,70,.75)'); g.addColorStop(.55, 'rgba(220,20,30,.45)'); g.addColorStop(1, 'rgba(120,0,0,0)'); }
     else if (fox) { g.addColorStop(0, 'rgba(255,190,232,.6)'); g.addColorStop(.55, 'rgba(255,120,200,.32)'); g.addColorStop(1, 'rgba(255,90,180,0)'); }
     else { g.addColorStop(0, 'rgba(200,130,255,.75)'); g.addColorStop(.55, 'rgba(130,50,235,.42)'); g.addColorStop(1, 'rgba(60,0,120,0)'); }
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, r * .78, r, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = angel ? `rgba(255,248,200,${.45 + Math.sin(t / 300) * .2})` : fairy ? `rgba(255,190,240,${.45 + Math.sin(t / 300) * .2})` : gold ? `rgba(255,220,120,${.4 + Math.sin(t / 300) * .2})` : fox ? `rgba(255,170,225,${.4 + Math.sin(t / 300) * .2})` : `rgba(214,170,255,${.35 + Math.sin(t / 300) * .2})`; ctx.lineWidth = 2;
+    ctx.strokeStyle = angel ? `rgba(255,248,200,${.45 + Math.sin(t / 300) * .2})` : fairy ? `rgba(255,190,240,${.45 + Math.sin(t / 300) * .2})` : gold ? `rgba(255,220,120,${.4 + Math.sin(t / 300) * .2})` : reap ? `rgba(255,60,50,${.5 + Math.sin(t / 300) * .2})` : fox ? `rgba(255,170,225,${.4 + Math.sin(t / 300) * .2})` : `rgba(214,170,255,${.35 + Math.sin(t / 300) * .2})`; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(px, py - 2, H * .36 * pul, H * .11 * pul, 0, 0, 7); ctx.stroke();
   }
   ctx.globalCompositeOperation = 'lighter';
@@ -207,7 +208,7 @@ function drawAura(px, py, H, t, front, gold) {
     const a = t / 900 + i * Math.PI * 2 / 9, z = Math.sin(a);
     if ((z > 0) !== front) continue;
     const rise = ((t / 1600 + i * .37) % 1), x = px + Math.cos(a) * H * .38, y = py - H * (.08 + rise * .85), s = (1.6 + z * .8) * (1 - rise * .5) * H / 60;
-    ctx.fillStyle = `hsla(${angel ? 46 + i * 3 : fairy ? 300 + i * 8 : gold ? 42 + i * 2 : fox ? 320 + i * 4 : 270 + i * 9},100%,${(soft ? 82 : 70) + z * 8}%,${.85 * (1 - rise)})`;
+    ctx.fillStyle = `hsla(${angel ? 46 + i * 3 : fairy ? 300 + i * 8 : gold ? 42 + i * 2 : reap ? (i * 4) % 20 : fox ? 320 + i * 4 : 270 + i * 9},100%,${(soft ? 82 : 70) + z * 8}%,${.85 * (1 - rise)})`;
     ctx.beginPath(); ctx.arc(x, y, Math.max(1.5, s * 2.2), 0, 7); ctx.fill();
   }
   if (front && angel) {                                                          // a glowing halo over the head and a few feathers drifting down
@@ -219,12 +220,12 @@ function drawAura(px, py, H, t, front, gold) {
     for (let i = 0; i < 5; i++) { const f = (t / 3200 + i * .21) % 1, fx = px + Math.sin(t / 900 + i * 2) * H * .4 + (i - 2) * H * .1, fy = py - H * (.95 - f * .9);
       ctx.save(); ctx.translate(fx, fy); ctx.rotate(Math.sin(t / 500 + i) * .8); ctx.globalAlpha = .85 * (1 - f); ctx.beginPath(); ctx.ellipse(0, 0, Math.max(1, H * .025), Math.max(2, H * .06), 0, 0, 7); ctx.fill(); ctx.restore(); }
   }
-  if (fox) {                                                                     // 🦊 pink smoke: soft puffs curling up from the feet, swelling and fading
+  if (fox || reap) {                                                             // 🦊 pink smoke (💀 dark red for the reaper): soft puffs curling up from the feet, swelling and fading
     ctx.globalCompositeOperation = 'source-over';
     for (let i = 0; i < 8; i++) {
       const u = (t / 2600 + i / 8) % 1, side = i % 2 ? 1 : -1; if ((i % 4 < 2) !== front) continue;   // half behind the body, half in front
       const x = px + side * H * (.18 + u * .22) + Math.sin(t / 700 + i * 1.7) * H * .06, y = py - H * (.02 + u * .8), r = H * (.07 + u * .16);
-      ctx.fillStyle = `rgba(255,${150 + (i * 13) % 60},${215 + (i * 7) % 30},${(front ? .3 : .42) * Math.sin(u * Math.PI)})`;
+      ctx.fillStyle = reap ? `rgba(${150 + (i * 13) % 60},10,20,${(front ? .3 : .45) * Math.sin(u * Math.PI)})` : `rgba(255,${150 + (i * 13) % 60},${215 + (i * 7) % 30},${(front ? .3 : .42) * Math.sin(u * Math.PI)})`;
       ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.arc(x + r * .6, y - r * .3, r * .7, 0, 7); ctx.arc(x - r * .55, y - r * .2, r * .6, 0, 7); ctx.fill();
     }
   }
@@ -3641,7 +3642,7 @@ function drawPlayer(p, X, Y, t) {
     [...P.values()].filter(o => o.ps === p.id).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
   }
-  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune') && !lying, gold = p.of === 'angel' ? (p.g === 'f' ? 'fairy' : 'angel') : p.of === 'kitsune' ? 'fox' : p.of === 'thai', now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
+  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'reaper') && !lying, gold = p.of === 'angel' ? (p.g === 'f' ? 'fairy' : 'angel') : p.of === 'kitsune' ? 'fox' : p.of === 'reaper' ? 'reaper' : p.of === 'thai', now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
   ctx.save();
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
@@ -7199,10 +7200,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-11-29pig1', d: '29 พ.ย.', items: ['🐷 ชุดนอนน้องหมูใหม่ (ชาย/หญิง) ที่ร้านแฟชั่น 29,999', '🎭 ฉากชาวเมืองในร้านขึ้นน้อยลง (ไม่เกิน 1 ครั้งต่อ 25 นาที และแต่ละฉากวันละครั้ง)'] },
-  { v: '2026-11-29deco3', d: '29 พ.ย.', items: ['🏠 พื้นห้องใหม่ 11 แบบ ซื้อไปปูบ้านได้ (ไม้วอลนัท ปาร์เก้ก้างปลา พรมแดงลายทอง พรมนีออน ฯลฯ) และร้านต่างๆ เปลี่ยนพื้นใหม่ไม่ซ้ำกัน', '🪷 ทะเลสาบมีดอกบัว ช่วงลอยกระทงมีกระทงกับโคมลอยส่องแสงตอนกลางคืน', '🎨 ภาพวาดบนกำแพงอิฐ 3 จุด และป้ายบอกทางที่ลานกลางเมืองกับหน้าสวนสนุก'] },
-  { v: '2026-11-29monk1', d: '29 พ.ย.', items: ['🙏 อาชีพพระมีภารกิจแล้ว 20 เรื่อง (ทำวัตร เยี่ยมคนป่วย ให้พรร้านใหม่ เทศน์ที่ตลาด ฯลฯ) รับได้ทั้งวัน เลเวลขึ้นทันอาชีพอื่น', '📿 บิณฑบาตตอนเช้ายังมีเหมือนเดิม'] },
-  { v: '2026-11-29map2', d: '29 พ.ย.', items: ['✨ กลางคืนลานกลางเมืองมีไฟประดับหลากสีห้อยระย้า และมีหิ่งห้อยในสวนกับรอบทะเลสาบ', '🗼 ปลายสะพานปลามีประภาคารส่องแสง หน้าคาสิโนกับบาร์มีป้ายนีออน', '🌴 ถนนราชการมีต้นปาล์มกระถาง หน้าร้านค้ามีป้ายตั้ง กระถางดอกไม้ และโต๊ะ'] },
+  { v: '2026-11-29town2', d: '29 พ.ย.', items: ['🙏 อาชีพพระมีภารกิจ 20 เรื่อง รับได้ทั้งวัน เลเวลขึ้นทันอาชีพอื่นแล้ว', '🐷 ชุดนอนน้องหมูใหม่ (ชาย/หญิง) ที่ร้านแฟชั่น 29,999', '🏠 พื้นห้องใหม่ 11 แบบ ซื้อไปปูบ้านได้', '✨ เมืองสวยขึ้นตอนกลางคืน: ไฟประดับที่ลาน หิ่งห้อย ประภาคาร ดอกบัวในทะเลสาบ', '🎭 ฉากชาวเมืองในร้านขึ้นน้อยลง'] },
   { v: '2026-11-29map1', d: '29 พ.ย.', items: ['🏮 ทางไปสวนสนุกมีโคมไฟกับกระบะดอกไม้เรียงสองข้างทาง เดินกลางคืนสวยขึ้น', '💡 หน้าฟิตเนสกับร้านสัตว์เลี้ยงสาขา 2 มีเสาไฟกับดอกไม้ มองเห็นจากไกลแล้ว', '🍸 หน้าบาร์ชิลล์ราตรีมีโคมไฟแขวนเพิ่ม'] },
   { v: '2026-11-29gfx1', d: '29 พ.ย.', items: ['🌤️ มือถือเห็นเงาตึกและต้นไม้แล้ว (เงาหมุนตามเวลาของวัน) และเกมลื่นขึ้นทั้งกลางวัน เย็น กลางคืน', '💡 แสงไฟถนน ไฟร้าน ไฟรถ และท้องฟ้าเย็น/กลางคืน วาดแบบใหม่ เบาเครื่องขึ้นมาก หน้าตาเหมือนเดิม', '🔋 โหมดประหยัดแบตมี 2 ขั้น: เครื่องที่ยังช้าอยู่จะลดเอฟเฟกต์เล็ก ๆ (หมอก หิ่งห้อย แสงลำ) ให้เองอัตโนมัติ'] },
   { v: '2026-11-29econ1', d: '29 พ.ย.', items: ['💰 ปรับเศรษฐกิจกันเงินเฟ้อ: รางวัลเงินเมื่อสนิทชาวเมืองขึ้นระดับใหม่เป็น 300 / 800 / 2,000 / 4,000 / 6,000 / 10,000 LC (ที่ได้ไปแล้วไม่หาย)', '📈 หุ้น: ค่าธรรมเนียม 1% · ขายได้กำไรเสียภาษี 15% ของกำไร (ขาดทุนไม่เสีย)', '🎮 มินิเกมอาชีพทุกเกมได้เงินสูงสุดเกมละ 4,000 LC ต่อวัน (EXP อาชีพยังขึ้นตามปกติ)'] },
