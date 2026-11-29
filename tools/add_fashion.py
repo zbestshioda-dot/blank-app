@@ -39,7 +39,7 @@ def faces_right(rgb, m):
 SHEET_FIX = {'racer': {'frames': {'down2': (0, 0), 'left2': (2, 0)}, 'pink': 1},   # (the 3rd front / side cells carry another shirt with a beer logo)
              'fracer': {'frames': {'down2': (0, 0)}, 'pink': 1},
              'fwinter': {'green': 1},
-             'kitsune': {'frames': {'down1': (0, 1), 'down2': (0, 1)}},   # (the two front cells carry the tails on opposite sides)
+             'kitsune': {'noshadow': 1, 'solo': 1},   # (a grey ground shadow under the feet, cut into the row below)
              'rider': {'frames': {'down1': (0, 2)}}}   # (one front cell has the polo shirt instead of the jacket)   # (the hat / coat come out purple in some cells, green in others)
 
 def greenify(im):
@@ -64,14 +64,21 @@ def cut(src, grid=(3, 3), names=None, k=None):
     if fix.get('pink'): im = pinkify(im)
     if fix.get('green'): im = greenify(im)
     bg = np.median(np.concatenate([im[:20, :20].reshape(-1, 3), im[-20:, -20:].reshape(-1, 3), im[:20, -20:].reshape(-1, 3)]), 0)
+    if fix.get('noshadow'):   # the drop shadow: a bit darker than the background, same hue -> background
+        r, g, b = im[..., 0], im[..., 1], im[..., 2]
+        sh = (r > 150) & (r < bg[0] - 15) & (g < bg[1] - 15) & (r - g > 20) & (r - g < 55) & (np.abs(g - b) < 22)
+        foot = (np.arange(H)[:, None] % (H // 3)) > H // 3 * .92   # only the strip at foot level of each row (the cream fur higher up keeps its shading)
+        im[sh & foot] = bg.astype(int)
     fg = np.sqrt(((im - bg) ** 2).sum(2)) > 38
     fg = ndi.binary_opening(fg, iterations=2)
     out = {}
     for fname, (ry, cx) in (names or {**FRAMES, **fix.get('frames', {})}).items():
         y0, y1, x0, x1 = ry * H // grid[0], (ry + 1) * H // grid[0], cx * W // grid[1], (cx + 1) * W // grid[1]
-        win = fg[y0:y1, x0:x1]; lab, n = ndi.label(win)
+        win = fg[y0:y1, x0:x1].copy()
+        if fix.get('solo'): win[:int((y1 - y0) * .025)] = False   # the row above's feet / shadow edge poking in at the top
+        lab, n = ndi.label(win)
         sz = ndi.sum(win, lab, range(1, n + 1)); big = sz.max()
-        m = np.isin(lab, [i + 1 for i, s in enumerate(sz) if s > big * .04])
+        m = np.isin(lab, [i + 1 for i, s in enumerate(sz) if s > big * (.5 if fix.get('solo') else .04)])   # solo: the figure only (no slivers of the row above)
         m = ndi.binary_fill_holes(ndi.binary_closing(m, iterations=3))
         ys, xs = np.where(m); sub = im[y0:y1, x0:x1][ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         mm = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
