@@ -7252,6 +7252,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30town8', d: '30 พ.ย.', items: ['🛕 <b>เมืองสวยขึ้นแบบเมืองไทยจริง</b> มีศาลพระภูมิหน้าโรงพยาบาล ตึกออฟฟิศ สถานีตำรวจ โรงเรียน ธนาคาร ปั๊ม', '🌳 ลานหญ้าโล่งๆ ปลูกต้นไม้ร่มรื่นเพิ่ม (ไม่บังทางเดิน)', '🏪 ตลาดกลางรับซื้อของที่วางขายช้าลง: ครบ <b>6 ชั่วโมง</b> (เดิม 2) ผู้เล่นมีเวลาซื้อกันเองมากขึ้น'] },
   { v: '2026-11-30jingle1', d: '30 พ.ย.', items: ['🎵 เพลงประจำเมือง "ชี-วิต-นี้-เลือก-ได้" ดังตอนเข้าเมืองและตอนเลเวลอัป'] },
   { v: '2026-11-30sfx2', d: '30 พ.ย.', items: ['🔊 เปิด/ปิดเมนูมีเสียงระนาดเบาๆ แล้ว', '🎁 ได้ของขวัญ · 🙏 ทำบุญ · 🔑 ได้กุญแจ · 🏡 บ้าน · 💍 แต่งงาน · 🩺 ตรวจโรค มีเสียงแล้ว'] },
   { v: '2026-11-30ui2', d: '30 พ.ย.', items: ['💎 เติมเงินได้ที่ปุ่ม + ข้างเพชร · 🎟️ พาสเมืองย้ายไปอยู่ในปุ่ม 🎉 กิจกรรม'] },
@@ -8875,7 +8876,7 @@ function renderPanel(p) {
         body = `<div class="list">${body}</div>`;
       }
       const pick = (me.jobs || []).some(j => j.mine && j.state === 'taken' && j.src === 'market') ? `<div class="jobbox ok">🛵 มีของต้องรับไปส่ง ${B('📦 รับของจากตลาด', { t: 'act', st, a: 'pickup' }, 'primary')}</div>` : '';
-      return `<h2>🏪 ตลาดกลาง</h2><div class="sub">${hoursTxt('market')} · ของที่วางขายครบ 2 ชั่วโมงแล้วยังไม่มีคนซื้อ ตลาดจะรับซื้อให้ที่ 40% ของราคาตลาด (ขายให้ผู้เล่นด้วยกันได้ราคาดีกว่า)</div>${pick}${tabs}${body}`;
+      return `<h2>🏪 ตลาดกลาง</h2><div class="sub">${hoursTxt('market')} · ของที่วางขายครบ 6 ชั่วโมงแล้วยังไม่มีคนซื้อ ตลาดจะรับซื้อให้ที่ 40% ของราคาตลาด (ขายให้ผู้เล่นด้วยกันได้ราคาดีกว่า)</div>${pick}${tabs}${body}`;
     }
     case 'fortune': {   // 🔮 tarot tent: pick a topic (3 face-down cards), one card a day; the new card flips over once
       const F = G.fortuneCfg, T = G.tarot || {}, ids = Object.keys(T), f = me.fortune;

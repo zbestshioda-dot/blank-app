@@ -781,7 +781,7 @@ function refUse(a, code) {
   markMe(a); toast(a, `ใช้โค้ดของ ${o.name} แล้ว! ไปรับไข่ที่จดหมาย ✉️`, '🎟️');
 }
 // ------------------------------------------------------------------ market: unsold listings are bought by the town at a fair price
-const LIST_AUTO = 2 * 3600e3, LIST_AUTO_RATE = 0.4;   // after 2 hours on the stall, at 40% of the market price
+const LIST_AUTO = 6 * 3600e3, LIST_AUTO_RATE = 0.4;   // after 6 hours on the stall, at 40% of the market price
 function listingsTick() {
   const t = now();
   for (const o of accounts.values()) {
@@ -800,8 +800,8 @@ function listingsTick() {
     if (!n) continue;
     o.listings = keep; o.sd = true; dirty = true; wdAt = 0;
     const got = Math.floor(total); credit(o, got); stat(o, 'psold', n);
-    if (o.ws) { quest(o, 'sell', n); toast(o, `🏪 ของที่วางขายครบ 2 ชั่วโมง ตลาดรับซื้อให้ ${n} ชิ้น ได้ ${money(got)}`, '💰'); markMe(o); }
-    else { sysMail(o, `🏪 ของที่คุณวางขายไว้ครบ 2 ชั่วโมงแล้ว ตลาดกลางรับซื้อให้ ${n} ชิ้น (40% ของราคาตลาด) ได้เงิน ${money(got)} เข้ากระเป๋าแล้ว`); }
+    if (o.ws) { quest(o, 'sell', n); toast(o, `🏪 ของที่วางขายครบ 6 ชั่วโมง ตลาดรับซื้อให้ ${n} ชิ้น ได้ ${money(got)}`, '💰'); markMe(o); }
+    else { sysMail(o, `🏪 ของที่คุณวางขายไว้ครบ 6 ชั่วโมงแล้ว ตลาดกลางรับซื้อให้ ${n} ชิ้น (40% ของราคาตลาด) ได้เงิน ${money(got)} เข้ากระเป๋าแล้ว`); }
   }
 }
 // 📊 which Thai calendar days each player was in town (for the admin stats: active players, retention); last 120 days kept

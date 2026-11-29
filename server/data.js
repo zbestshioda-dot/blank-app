@@ -1730,6 +1730,26 @@ const PROJ_PLACE = {
   clock: { cx: 44.6, by: 30.5, w: 3.6, solid: [[43, 29, 46, 29]], hide: [42.6, 28.5, 46.6, 30.6], fade: 1 },   // replaces the bench at the top of the fountain plaza (hide: props/seats in this box go away)
 };
 STATIONS.push({ id: 'proj_box', type: 'proj', label: 'กล่องระดมทุนสร้างเมือง', icon: '🏗️', x: 52.5, y: 38.5, r: 1.6, area: 'town' });
+// ================================================================= real-town look, round 8: the bare lawns get groves of shade trees
+// (only deep inside a lawn, 2 tiles clear of every path, prop, station and project site, so no walk is blocked), and the big
+// buildings get a Thai spirit house (ศาลพระภูมิ) by their front corner, like every real office, bank and hospital has
+{
+  const lawn = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (!'.T'.includes(get(x + dx, y + dy) || '#')) return false; return get(x, y) === '.'; };
+  const proj = (x, y) => Object.values(PROJ_PLACE).some(p => (p.solid || p.walk || []).some(([a, b, c, d]) => x >= a - 3 && x <= c + 3 && y >= b - 3 && y <= d + 3));
+  const rch = (x, y) => x >= RANCH.x0 - 2 && x <= RANCH.x1 + 2 && y >= RANCH.y0 - 2 && y <= RANCH.y1 + 4;
+  const KINDS = ['tree', 'tree2', 'tree3', 'tree_oak', 'tree4', 'tree_twin', 'bush2'];
+  for (let y = 3; y < 88; y++) for (let x = 3; x < 92; x++) {
+    const h = (x * 73 + y * 151) % 97;
+    if (h < 40 || !lawn(x, y) || proj(x, y) || rch(x, y)) continue;   // ~60% of the spots that qualify: groves, not a grid
+    if (TREES.some(t => Math.abs(t[0] - x) + Math.abs(t[1] - y) < 4) || PROPS.some(q => Math.hypot(q.x - x - .5, q.y - y - .5) < 2.4) || STATIONS.some(q => Math.hypot(q.x - x - .5, q.y - y - .5) < 3)) continue;
+    set(x, y, 'T'); TREES.push([x, y, KINDS[h % KINDS.length]]);
+  }
+  if (ATLAS.sprites.xt_spirit) for (const id of ['bank', 'hospital', 'condo', 'office', 'police', 'school', 'inn', 'gas', 'fire']) {
+    const b = BUILDINGS.find(q => q.id === id); if (!b) continue;
+    for (const [x, y] of [[b.x - .7, b.y + b.h + .2], [b.x + b.w + .7, b.y + b.h + .2], [b.x - .7, b.y + b.h - .8], [b.x + b.w + .7, b.y + b.h - .8], [b.x + .6, b.y + b.h + .9], [b.x + b.w - .6, b.y + b.h + .9]]) {
+      if ('.,'.includes(get(Math.floor(x), Math.floor(y - .5)) || '#') && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.2) && !STATIONS.some(q => Math.hypot(q.x - x, q.y - y) < 1.6)) { PROPS.push({ s: 'xt_spirit', x, y, sc: .75 }); break; } }
+  }
+}
 const AUC_LOTS = ['auc_arch', 'auc_piano', 'auc_bonsai', 'auc_tank', 'auc_rocker', 'auc_lamp'];   // 🏆 weekly auction order
 // 🎆 fireworks over the fountain square, bought with baht (a money sink everyone in town sees). n bursts over dur seconds
 const FIREWORKS = { s: { name: 'ดอกเล็ก', price: 500, n: 4, dur: 3 }, m: { name: 'ชุดใหญ่', price: 5000, n: 12, dur: 7 }, l: { name: 'มหาพลุ', price: 50000, n: 40, dur: 15 } };
