@@ -36,7 +36,8 @@ def faces_right(rgb, m):
 
 # per-sheet fixes for generated sheets that are not consistent: 'frames' re-points a frame to another cell (r, c),
 # 'pink' recolours a bright blue shirt to the pink of the front frames (so the shirt does not change colour as they walk)
-SHEET_FIX = {'racer': {'frames': {'down2': (0, 0), 'left2': (2, 0)}, 'pink': 1},   # (the 3rd front / side cells carry another shirt with a beer logo)
+SHEET_FIX = {'reaper': {'frames': {'down2': (0, 0)}, 'solo': 1},   # the 3rd front cell holds the scythe across the body (a different pose); solo drops a sliver of the next cell
+             'racer': {'frames': {'down2': (0, 0), 'left2': (2, 0)}, 'pink': 1},   # (the 3rd front / side cells carry another shirt with a beer logo)
              'fracer': {'frames': {'down2': (0, 0)}, 'pink': 1},
              'fwinter': {'green': 1},
              'kitsune': {'noshadow': 1, 'solo': 1},   # (a grey ground shadow under the feet, cut into the row below)
