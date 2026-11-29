@@ -13,6 +13,14 @@ primary_region = 'sin'
   auto_start_machines = true
   min_machines_running = 1
 
+  # 🩺 fly asks /healthz every 15 s; a server that stops answering is marked bad and restarted
+  [[http_service.checks]]
+    grace_period = '30s'
+    interval = '15s'
+    timeout = '5s'
+    method = 'GET'
+    path = '/healthz'
+
 [[vm]]
   memory = '1gb'
   cpu_kind = 'shared'

@@ -6258,7 +6258,7 @@ function pathClear(x0, y0, x1, y1) {
 
 // 🛟 one bad message must never take the whole town down (a throw here used to crash the process: everyone disconnected and lost what wasn't saved yet)
 let errLog = 0;
-function logErr(where, e, extra) { if (Date.now() - errLog < 2000) return; errLog = Date.now(); console.error(`[${where}] ${extra || ''}`, e?.stack || e); }
+function logErr(where, e, extra) { alertNote([`[${where}]`, e]); if (Date.now() - errLog < 2000) return; errLog = Date.now(); console.error(`[${where}] ${extra || ''}`, e?.stack || e); }
 function onMessage(ws, raw) {
   const a = ws.acct; if (a && a.ws === ws) ledSweep(a, 'อื่นๆ');
   try { onMessage0(ws, raw); } catch (e) { logErr('msg', e, String(raw).slice(0, 120)); }
@@ -7009,7 +7009,7 @@ function godAct(a, m) {
   else if (m.op === 'doors') { a.god.doors = !a.god.doors; toast(a, a.god.doors ? 'God mode: เข้าได้ทุกอาคาร แม้ปิดแล้ว' : 'ปิด: เข้าได้ทุกอาคาร', '🚪'); }
   else if (m.op === 'plain') { a.god.plain = !a.god.plain; toast(a, a.god.plain ? 'ป้ายชื่อบนหัวเป็นแบบธรรมดาแล้ว (ไม่มีสีแอดมิน)' : 'ป้ายชื่อแอดมินบนหัวกลับมาแล้ว', '👑'); }
   else if (m.op === 'invis') { a.god.invis = !a.god.invis; toast(a, a.god.invis ? 'God mode: ล่องหน คนอื่นมองไม่เห็นคุณ' : 'ปิดล่องหน คนอื่นเห็นคุณแล้ว', '👻'); }
-  else if (m.op === 'bugs') return send(a, { t: 'bugs', list: bugs.slice(-60).reverse() });
+  else if (m.op === 'bugs') return send(a, { t: 'bugs', list: bugs.slice(-60).reverse(), errs: ALERT.list(errGroups) });
   else if (m.op === 'stats') return send(a, { t: 'astats', s: adminStats() });
   else if (m.op === 'bugreply') {   // tell the player who reported a bug that it is fixed (a letter in their mailbox)
     const b = bugs.find(x => x.t === +m.bt && (x.login || '') === (m.login || '')); if (!b) return toast(a, 'ไม่พบรายงานนี้แล้ว', '🐞', false);
@@ -7602,8 +7602,18 @@ async function shutdown() {
 }
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
 // 🛟 anything else that throws: log it and keep the town running (Fly logs show the line to fix)
-process.on('uncaughtException', e => console.error('[uncaught]', e?.stack || e));
-process.on('unhandledRejection', e => console.error('[unhandled promise]', e?.stack || e));
+process.on('uncaughtException', e => console.error('[uncaught]', e));
+process.on('unhandledRejection', e => console.error('[unhandled promise]', e));
+// 🚨 errors that repeat → online admins (toast) + Discord (fly secrets set DISCORD_WEBHOOK=...) + God mode 🐞 tab
+const ALERT = require('./alert'), errGroups = ALERT.make(), DISCORD = process.env.DISCORD_WEBHOOK || '';
+function alertNote(args) {
+  try {
+    const r = ALERT.note(errGroups, args, Date.now()); if (!r) return;
+    for (const o of online.values()) if (isAdmin(o)) toast(o, ALERT.text(r).split('\n')[0].slice(0, 160), '🚨', false);
+    if (DISCORD) fetch(DISCORD, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: ALERT.text(r).slice(0, 1900) }) }).catch(() => {});
+  } catch { }
+}
+{ const ce = console.error; console.error = (...x) => { ce(...x); alertNote(x); }; }
 
 // ------------------------------------------------------------------ 🗄️ daily backup (7 days kept) + restoring one player
 let bkDay = '', rsUndo = {};
@@ -7642,6 +7652,11 @@ async function adminBackupCmd(a, text) {   // admin chat: "/backup" lists the co
 async function main() {
   await store.init();
   await load();
+  // 🐕 watchdog: if the game loop freezes for 30 s (endless loop, deadlock) a side thread kills the process so fly restarts it
+  if (process.env.WATCHDOG !== '0') { const { Worker } = require('worker_threads'), hb = new Int32Array(new SharedArrayBuffer(4));
+    setInterval(() => Atomics.store(hb, 0, Math.floor(Date.now() / 1000) % 2e9), 1000).unref?.();
+    Atomics.store(hb, 0, Math.floor(Date.now() / 1000) % 2e9);
+    new Worker(`const { workerData: hb } = require('worker_threads'); setInterval(() => { if (Math.floor(Date.now() / 1000) % 2e9 - Atomics.load(hb, 0) > 30) { require('fs').writeSync(2, '[watchdog] game loop frozen 30s, restarting\\n'); process.kill(process.pid, 'SIGKILL'); } }, 5000);`, { eval: true, workerData: hb }).unref(); }
   setTimeout(() => dailyBackup(true), 30e3); setInterval(() => dailyBackup(false), 15 * 60e3).unref?.();   // 🗄️
   for (let i = Math.min(botCap, rint(3, 6)); i > 0; i--) botJoin(true);   // only as many as are still left
   try { const h = require('perf_hooks').monitorEventLoopDelay({ resolution: 20 }); h.enable();

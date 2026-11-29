@@ -1,0 +1,16 @@
+'use strict';
+const assert = require('assert'), A = require('./alert');
+const g = A.make(), e = new Error('boom'), M = 60e3;
+assert.strictEqual(A.note(g, ['plain text'], 0), null, 'no Error → ignored');
+assert.ok(A.note(g, ['[tick]', e], 0), 'first one is reported');
+for (let i = 2; i <= 4; i++) assert.strictEqual(A.note(g, ['[tick]', e], i), null, 'repeats under 5 stay quiet');
+assert.strictEqual(A.note(g, ['[tick]', e], 5), null, '5th inside 10 min: quiet');
+assert.ok(A.note(g, ['[tick]', e], 11 * M), 'after 10 min at 6 hits: reported (step 5)');
+assert.strictEqual(A.note(g, ['[tick]', e], 30 * M), null, 'no new step → quiet');
+assert.ok(A.note(g, ['[msg]', e], 31 * M), 'other place = other group');
+const l = A.list(g);
+assert.strictEqual(l.length, 2); assert.strictEqual(l[0].where, '[msg]'); assert.strictEqual(l[1].n, 7);
+assert.ok(/ซ้ำ 7/.test(A.text(g.get('[tick]|boom'))));
+for (let i = 0; i < 150; i++) A.note(g, ['x' + i, e], 40 * M + i);
+assert.ok(g.size <= 100, 'memory capped');
+console.log('alert ok');

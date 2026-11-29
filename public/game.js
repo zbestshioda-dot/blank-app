@@ -968,7 +968,7 @@ function handle(m) {
     case 'call_fee': if (call) { call.mins = m.mins; call.paid = m.paid; if (panel?.kind === 'phone') refreshPanel(true); } break;
     case 'dtest': showDriveTest(m); break;
     case 'emo': { const s = P.get(m.id); if (s) { s.emo = m.e; s.emoT = performance.now() + 4200; } if (m.id !== myId) FX.play('pop'); break; }
-    case 'bugs': bugList = m.list; if (panel?.kind === 'god') refreshPanel(true); break;
+    case 'bugs': bugList = m.list; bugErrs = m.errs || []; if (panel?.kind === 'god') refreshPanel(true); break;
     case 'astats': aStats = m.s; if (panel?.kind === 'astats') refreshPanel(true); else openPanel({ kind: 'astats' }); break;
     case 'reset': try { localStorage.removeItem('lt_tut2'); } catch { } guide = null; setTimeout(() => showTut(0), 600); break;
     case 'crave': FX.play('ding'); break;
@@ -5375,7 +5375,7 @@ const FN = {
   godPin(m, root) { const pin = root.querySelector('#godPin_' + m.login)?.value || ''; if (!confirm(`ตั้ง PIN ใหม่ให้ ${m.login} เป็น ${pin}?`)) return; send({ t: 'god', op: 'setpin', login: m.login, pin }); },
   godName(m, root) { send({ t: 'god', op: 'rename', name: root.querySelector('#godName')?.value || '' }); },
 };
-let bugList = null;
+let bugList = null, bugErrs = [];
 // quest givers: every quest comes from a townsperson with a painted portrait (public/assets/portraits.*)
 const QUEST_GIVER = {
   job_rancher: { f: 'rancher_m', name: 'ลุงทุ่ง (ฟาร์มปศุสัตว์)', ask: 'ไก่ หมู วัว หิวกันหมดแล้ว มาช่วยลุงเลี้ยงหน่อยหลาน', thx: 'ขยันจริงหลาน ลุงภูมิใจ!' },
@@ -7153,6 +7153,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29watchdog', d: '29 พ.ย.', items: ['🩺 เซิร์ฟดูแลตัวเองดีขึ้น: ถ้าค้างจะรีสตาร์ทเองภายในไม่ถึงนาที แอดมินรู้ทันทีเมื่อมี error ซ้ำๆ จะได้แก้ไว'] },
   { v: '2026-11-29zero', d: '29 พ.ย.', items: ['📊 (แอดมิน) หน้าวัดผลบอกระบบที่ใช้น้อย 🔻 และระบบที่ไม่มีใครใช้เลย 💤 ไว้ตัดสินใจซ่อนหรือรวม'] },
   { v: '2026-11-29passlate', d: '29 พ.ย.', items: ['🎟️ ซื้อพาสเมืองช่วง 3 วันสุดท้ายของเดือน ได้พาสเดือนหน้าด้วยฟรี ไม่ต้องกลัวซื้อแล้วหมดเร็ว'] },
   { v: '2026-11-29paysafe', d: '29 พ.ย.', items: ['💎 เติมเงิน: ถ้าระบบอ่านเวลาในสลิปไม่ได้ หรือสลิปโอนก่อนกดสั่ง จะส่งให้แอดมินตรวจแทนการปฏิเสธ จ่ายแล้วต้องได้ของ', '🗄️ เซฟสำรองข้อมูลผู้เล่นทุกวัน เก็บย้อนหลัง 7 วัน'] },
@@ -9489,7 +9490,7 @@ function renderPanel(p) {
         admin: `<div class="secT">📊 วัดผล</div>${B('📊 กราฟผู้เล่น / การกลับมาเล่น / รายได้', { fn: 'god', op: 'stats' }, 'primary')}
           <div class="secT">💎 เติมเงินจริง</div>${B('💎 ดูรายการเติมเงิน / ยอดขาย', { fn: 'openPayAdmin' }, 'primary')}
           <div class="secT">🔎 ค้นหาผู้เล่น ${B('🚩 ผู้เล่นน่าสงสัย', { fn: 'godSus' }, 'warn')}</div><div class="rowf"><input id="godFind" maxlength="20" placeholder="ไอดี / ชื่อในเกม / เบอร์">${B('ค้นหา', { fn: 'godFind' }, 'primary')}</div>${godFindHtml()}`,
-        bug: `<div class="grid2">${B('📥 โหลดรายงาน', { fn: 'god', op: 'bugs' })}${B('🗑️ ล้างทั้งหมด', { fn: 'god', op: 'bugclear' }, 'warn', !bugList?.length)}</div>${bl || '<div class="sub">กด 📥 โหลดรายงาน เพื่อดูรายการ</div>'}`,
+        bug: `${bugErrs.length ? `<h3>🚨 error ของเซิร์ฟ (${bugErrs.length})</h3>` + bugErrs.map(r => `<div class="bugItem"><b>×${r.n}</b> [${esc(r.where)}] ${esc(r.msg)}<small>${esc(r.stack)}<br>ล่าสุด ${new Date(r.last).toLocaleString('th-TH')}</small></div>`).join('') : ''}<div class="grid2">${B('📥 โหลดรายงาน', { fn: 'god', op: 'bugs' })}${B('🗑️ ล้างทั้งหมด', { fn: 'god', op: 'bugclear' }, 'warn', !bugList?.length)}</div>${bl || '<div class="sub">กด 📥 โหลดรายงาน เพื่อดูรายการ</div>'}`,
       }[godTab] || '';
       return `<h2>👑 God mode</h2><div class="tabs" style="flex-wrap:wrap">${GT.map(([k, l]) => B(l, { fn: 'godTab', tab: k }, godTab === k ? 'primary' : '')).join('')}</div>
         ${tab}`;
