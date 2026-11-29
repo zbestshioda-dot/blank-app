@@ -1,5 +1,5 @@
 # Deploys the game to fly.io on every push to this branch.
-# Player saves are in Postgres (DATABASE_URL secret on fly.io), so a deploy never touches them.
+# Player saves are on the fly volume `data` (/data); they were copied once from Postgres (DATABASE_URL) on 29 Nov.
 # Needs the repo secret FLY_API_TOKEN (fly.io → app → Tokens → New Token). Without it the job is skipped.
 name: Deploy to fly.io
 on:
@@ -28,6 +28,14 @@ jobs:
             vol=${row%,*}; m=${row#*,}
             if [ -n "$m" ]; then flyctl machine stop "$m"; flyctl machine destroy "$m" --force; fi   # stop first so the game saves
             flyctl volumes destroy "$vol" --yes
+          done
+      - name: Players live on the data volume (once): create it, replace the machine that has none
+        if: steps.tok.outputs.ok
+        run: |
+          set -e
+          if [ "$(flyctl volumes list --json | jq '[.[] | select(.name=="data")] | length')" = "0" ]; then flyctl volumes create data --size 1 --region sin --yes; fi
+          for m in $(flyctl machines list --json | jq -r '.[] | select(((.config.mounts // []) | length) == 0) | .id'); do
+            flyctl machine stop "$m"; flyctl machine destroy "$m" --force   # stop first so the game saves to Postgres; the new machine copies it onto the volume
           done
       - name: Deploy
         if: steps.tok.outputs.ok
