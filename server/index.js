@@ -81,6 +81,13 @@ const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% ·
 const jobPay = a => 1 + 0.06 * (lvl(a) - 1);            // every level pays 6% more
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
+// 🤬 rude words in anything one player shows another (chat, mail, calls, trade chat) become ***
+const BADW = /ควย|เหี้ย(?!ม)|สัส|เย็ด|(?<!เ)หี(?![บ่้๊๋])|แตด|ระยำ|จัญไร|ตอแหล|อีดอก|ส้นตีน|ชาติหมา|(ไอ้|อี)สัตว์|f+u+c+k+|f[*.]ck|sh[i1]t|b[i1]tch|cunt|asshole|motherf\w*/gi;
+const clean = (s, n) => cleanText(s, n).replace(BADW, w => '*'.repeat([...w].length));
+// 🔇 o blocked a: o no longer hears a or gets a's mail, calls, requests, and a cannot rob or hit o (admins are never blocked)
+const blocks = (o, a) => !!o?.blk?.length && !isAdmin(a) && o.blk.some(x => x.l === String(a.login).toLowerCase());
+const recentChat = new Map();   // login -> the last few things they said (raw), attached to reports as evidence
+const muted = a => a.muteTo > now() ? toast(a, `🔇 แชทและจดหมายของคุณถูกปิดชั่วคราว (โดนผู้เล่นหลายคนรายงาน) อีก ${Math.ceil((a.muteTo - now()) / 60000)} นาที`, '🔇', false) || true : false;
 const hourNow = () => D.hourAt(now());
 const hhmm = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
 const areaId = a => D.areaAt(a.x, a.y)?.id;
@@ -3362,6 +3369,7 @@ function crimeAct(a, m) {
   if (inJail(a) || a.down) return toast(a, 'ตอนนี้ทำไม่ได้', '🚫', false);
   if (!nearP(a, o)) return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false);
   if (godLock(o) || inJail(o) || o.down) return toast(a, 'ตอนนี้ทำกับคนนี้ไม่ได้', '🚫', false);
+  if (blocks(o, a)) return toast(a, `${o.name} บล็อกคุณไว้ ทำอะไรเขาไม่ได้`, '🚫', false);
   if (now() - (o.created || 0) < 24 * 3600e3) return toast(a, 'คนนี้เพิ่งมาเมืองไม่ถึงวัน ทำร้ายมือใหม่ไม่ได้', '🛡️', false);
   if (now() - (a.created || 0) < 24 * 3600e3) return toast(a, 'มาเมืองไม่ถึงวัน ยังทำผิดไม่ได้นะ 😇', '🛡️', false);
   if (!cd(a, 'crime', C.cd)) return;
@@ -4530,6 +4538,7 @@ function request(a, m, far = false) {   // far: a phone request from the lifeboo
   if (bn) { if (dist(a, bn) > 6) return toast(a, 'เดินเข้าไปใกล้ผู้เล่นคนนั้นก่อน', '⚠️', false); botSay(bn, pick(['ขอโทษนะ ตอนนี้ไม่ว่าง 🙏', 'ไว้ทีหลังนะ กำลังทำงานอยู่', 'ยังไม่สะดวกอะ'])); return toast(a, `${bn.name} ปฏิเสธคำขอ (ไม่ว่าง)`, '🙅', false); }
   const o = far ? playerById(m.to) : nearPlayer(a, m.to, 6);
   if (!o) return toast(a, 'เดินเข้าไปใกล้ผู้เล่นคนนั้นก่อน', '⚠️', false);
+  if (blocks(o, a)) return toast(a, `${o.name} ไม่รับคำขอจากคุณ`, '🚫', false);
   if (m.kind === 'trade') {
     if (a.trade || o.trade) return toast(a, 'ฝ่ายใดฝ่ายหนึ่งกำลังแลกเปลี่ยนอยู่', '⚠️', false);
   } else if (m.kind === 'heal') {
@@ -4619,6 +4628,7 @@ function phoneAct(a, m) {
     if (a.down) return toast(a, 'คุณหมดสติอยู่ โทรไม่ได้', '📵', false);
     const o = byPhone.get(String(m.phone));
     if (!o || !o.ws) return toast(a, 'เลขหมายที่ท่านเรียก ไม่สามารถติดต่อได้ในขณะนี้ (ออฟไลน์)', '📵', false);
+    if (blocks(o, a)) return toast(a, 'เลขหมายที่ท่านเรียก ไม่สามารถติดต่อได้ในขณะนี้', '📵', false);
     if (a.call || o.call) return toast(a, 'สายไม่ว่าง', '📵', false);
     for (const r of reqs.values()) if (r.kind === 'call' && (r.from === a || r.to === o)) return toast(a, 'กำลังโทรอยู่...', '📞', false);
     const id = nextId++;
@@ -4629,7 +4639,7 @@ function phoneAct(a, m) {
   }
   if (m.t === 'call_msg') {
     const c = a.call; if (!c) return;
-    const text = cleanText(m.text, 120); if (!text || !cd(a, 'chat', 600, true)) return;
+    const text = clean(m.text, 120); if (!text || !cd(a, 'chat', 600, true)) return;
     send(a, { t: 'call_msg', me: true, text }); send(c.peer, { t: 'call_msg', me: false, name: a.name, text });
     return;
   }
@@ -5833,7 +5843,7 @@ function meView(a) {
   const myOrders = [...orders.values()].filter(o => o.cust === a).map(orderView);
   const jobs = isRider ? [...orders.values()].filter(o => o.state === 'open' || o.rider === a).map(o => ({ ...orderView(o), mine: o.rider === a, custId: o.cust?.id || 0 })) : [];
   return {
-    t: 'me', condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
+    t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: a.contacts || [],
     tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
@@ -6233,32 +6243,34 @@ function onMessage0(ws, raw) {
     case 'p': return move(a, m);
     case 'kick': return fbKick(a, m);
     case 'chat': {                          // local chat: only people near you see it (bubble over your head)
-      const text = cleanText(m.text, 120); if (!text) return;
+      const raw = cleanText(m.text, 120), text = clean(m.text, 120); if (!text) return;
       if (isAdmin(a) && /^all(\s|$)/i.test(text)) {   // admin: "all <text>" replaces the ticker notice for everyone, "all" alone restores the CBT notice
         announceText = text.slice(3).trim();
         broadcast({ t: 'announce', text: announceText }); bugsDirty = true; dirty = true;   // kept across restarts
         return toast(a, announceText ? 'ตั้งประกาศแถบด้านบนให้ทุกคนแล้ว' : 'กลับไปใช้ประกาศ CBT เดิมแล้ว', '📢');
       }
+      if (!isAdmin(a) && muted(a)) return;
+      { const r = recentChat.get(lk(a)) || []; r.push(raw); if (r.length > 8) r.shift(); recentChat.set(lk(a), r); }
       if (m.ch === 'gang') {                  // gang chat: only members read it (orange), kept per gang
         const g = gangOf(a); if (!g) return toast(a, 'คุณยังไม่มีแก๊ง เข้าร่วมหรือตั้งแก๊งได้ในแอป 🏴', '🏴', false);
         if (!cd(a, 'gchat', 1200)) return;
         const gm = { t: 'chat', g: 1, gn: g.name, id: a.id, name: a.name, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
         g.chat = [...(g.chat || []), gm].slice(-30); gdirty();
-        for (const o of online.values()) if (o.gang === g.id && g.mem[lk(o)]) send(o, gm);
+        for (const o of online.values()) if (o.gang === g.id && g.mem[lk(o)] && !blocks(o, a)) send(o, gm);
         return quest(a, 'chat');
       }
       if (m.ch === 'world') {                 // town-wide chat: everyone reads it in the chat box, no bubble over the head
         if (!cd(a, 'wchat', 3000)) return;
         const wm = { t: 'chat', w: 1, id: a.id, name: a.name, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
         chatLog.push(wm); if (chatLog.length > 40) chatLog.shift();
-        broadcast(wm); botHear(a, text, true); nbWelcomeChat(a);
+        for (const o of online.values()) if (!blocks(o, a)) send(o, wm); botHear(a, text, true); nbWelcomeChat(a);
         return quest(a, 'chat');            // the chat box has no 'near' tab now, so town chat counts for the chat quests
       }
       if (!cd(a, 'chat', 800)) return;
       const msg = { t: 'chat', id: a.id, name: a.name, av: a.avatar, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
       const here = areaId(a);
       let heard = 0;
-      for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14) { send(o, msg); if (o !== a) heard++; }
+      for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
       const nb = bots().filter(n => n.area === here && dist(n, a) <= 14).length; heard += nb; botHear(a, text, false);
       if (!heard) toast(a, 'ไม่มีใครอยู่ใกล้พอจะได้ยิน (โทรหาเพื่อนได้ใน 📱)', '💬', false);
       else if (cd(a, 'chatjoy', 20000, true)) joy(a, 2);
@@ -6437,6 +6449,8 @@ function onMessage0(ws, raw) {
       a.show = sh; markMe(a); return;
     }
     case 'bug': return bugReport(a, m);
+    case 'block': return blockOp(a, m);
+    case 'report': return reportPlayer(a, m);
     case 'crime': return crimeAct(a, m);
     case 'arrest': return arrestAct(a, m);
     case 'bail': return bailAct(a, m);
@@ -6705,7 +6719,7 @@ function onMessage0(ws, raw) {
     case 'req_ans': return answerReq(a, m);
     case 'trade_offer': return tradeOffer(a, m);
     case 'trade_chat': {                    // chatting inside the trade window
-      const tr = a.trade, text = cleanText(m.text, 120); if (!tr || !text || !cd(a, 'tchat', 600, true)) return;
+      const tr = a.trade, text = clean(m.text, 120); if (!tr || !text || !cd(a, 'tchat', 600, true)) return;
       for (const p of [tr.a, tr.b]) send(p, { t: 'tchat', name: a.name, mine: p === a, text });
       return;
     }
@@ -6733,7 +6747,8 @@ function onMessage0(ws, raw) {
       return request(a, { kind: 'phone', to: o.id }, true);
     }
     case 'mail': {                          // letters: reach anyone, online or not
-      const text = cleanText(m.text, 500), to = cleanText(m.to, 16);
+      const text = clean(m.text, 500), to = cleanText(m.to, 16);
+      if (!isAdmin(a) && muted(a)) return;
       if (!text || !to) return toast(a, 'ใส่ชื่อผู้รับและข้อความ', '✉️', false);
       const bm = bots().find(x => x.name === to);
       if (bm) { if (!cd(a, 'mail', 5000)) return; stat(a, 'mails'); if (Math.random() < .6) setTimeout(() => { if (!a.ws) return; a.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: bm.name, text: pick(['ได้รับจดหมายแล้วนะ ขอบคุณที่ทักมา 😊', 'สวัสดีครับ ไว้เจอกันในเมืองนะ', 'ขอบคุณจ้า ว่างๆ ไปตกปลาด้วยกัน']), t: now(), read: 0 }, ...(a.mail || [])].slice(0, 50); markMe(a); send(a, { t: 'mail', list: a.mail }); toast(a, `📬 จดหมายใหม่จาก ${bm.name}`, '📬'); }, rnd(20, 60) * 1000); send(a, { t: 'mailsent', to: bm.name }); return toast(a, `ส่งข้อความถึง ${bm.name} แล้ว`, '✅'); }
@@ -6741,6 +6756,7 @@ function onMessage0(ws, raw) {
       if (!o) return toast(a, `ไม่พบผู้เล่นชื่อ "${to}"`, '✉️', false);
       if (o === a) return toast(a, 'ส่งจดหมายถึงตัวเองไม่ได้', '✉️', false);
       if (!cd(a, 'mail', 5000)) return;
+      if (blocks(o, a)) return toast(a, `ส่งข้อความถึง ${o.name} แล้ว`, '✅');   // blocked: looks sent, never arrives
       o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: a.name, text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
       markMe(o); stat(a, 'mails'); dirty = true; send(o, { t: 'mail', list: o.mail });
       if (o.ws) toast(o, `📬 จดหมายใหม่จาก ${a.name}`, '📬');
@@ -6778,6 +6794,43 @@ function bugReport(a, m) {
   console.log(`[bug] ${a.name}: ${text}`);
   for (const o of online.values()) if (isAdmin(o) && o !== a) toast(o, `🐞 แจ้งบัคใหม่จาก ${a.name}`, '🐞');
   toast(a, 'ส่งรายงานบัคแล้ว ขอบคุณมากที่ช่วยกันทำให้เกมดีขึ้น 🙏', '🐞');
+}
+
+// ------------------------------------------------------------------ 🔇 block · 🚩 report (players protect themselves without waiting for an admin)
+function blockOp(a, m) {
+  if (!cd(a, 'block', 800, true)) return;
+  a.blk = a.blk || [];
+  if (m.op === 'off') { const x = a.blk[+m.i]; if (!x) return; a.blk.splice(+m.i, 1); markMe(a); return toast(a, `เลิกบล็อก ${accounts.get(x.l)?.name || x.n} แล้ว`, '🔓'); }
+  const o = playerById(+m.id); if (!o || o === a) return;
+  if (isAdmin(o)) return toast(a, 'บล็อกแอดมินไม่ได้ ถ้ามีปัญหากด 🚩 รายงาน', '🚫', false);
+  const i = a.blk.findIndex(x => x.l === lk(o));
+  if (i >= 0) { a.blk.splice(i, 1); toast(a, `เลิกบล็อก ${o.name} แล้ว`, '🔓'); }
+  else {
+    if (a.blk.length >= 100) a.blk.shift();
+    a.blk.push({ l: lk(o), n: o.name });
+    if (a.trade && (a.trade.a === o || a.trade.b === o)) tradeClose(a.trade, 'ยกเลิกการแลกเปลี่ยน');
+    toast(a, `🔇 บล็อก ${o.name} แล้ว · ไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้ (เลิกบล็อกได้ที่ ⚙️ ตั้งค่า)`, '🔇');
+  }
+  markMe(a);
+}
+function reportPlayer(a, m) {
+  const o = playerById(+m.id); if (!o || o === a) return;
+  const why = cleanText(m.why, 200); if (why.length < 2) return toast(a, 'บอกเหตุผลสั้นๆ ด้วยนะ', '🚩', false);
+  o.reps = (o.reps || []).filter(r => now() - r.t < 3600e3);
+  if (o.reps.some(r => r.l === lk(a))) return toast(a, `รายงาน ${o.name} ไปแล้ว แอดมินจะตรวจสอบให้`, '🚩', false);
+  if (!cd(a, 'report', 30000)) return;
+  o.reps.push({ l: lk(a), t: now() });
+  const said = (recentChat.get(lk(o)) || []).map(c => `"${c}"`).join(' · ') || '-', area = D.areaAt(o.x, o.y);
+  bugs.push({ t: now(), by: a.name, login: a.login, rep: o.login, text: `🚩 รายงานผู้เล่น ${o.name} (ไอดี ${o.login}) · เหตุผล: ${why} · แชทล่าสุดของเขา: ${said}`, where: `${area?.name || area?.label || '?'} (${o.x.toFixed(1)}, ${o.y.toFixed(1)})`, build: BUILD });
+  if (bugs.length > 300) bugs = bugs.slice(-300);
+  bugsDirty = true; dirty = true; markMe(o);
+  console.log(`[report] ${a.name} -> ${o.name}: ${why}`);
+  for (const x of online.values()) if (isAdmin(x) && x !== a) toast(x, `🚩 ${a.name} รายงาน ${o.name}: ${why}`, '🚩');
+  if (o.reps.length >= 3 && !(o.muteTo > now()) && !isAdmin(o)) {   // 3 different people within an hour: chat and mail off for 30 minutes, no admin needed
+    o.muteTo = now() + 30 * 60e3;
+    toast(o, '🔇 มีผู้เล่นหลายคนรายงานคุณ แชทและจดหมายถูกปิด 30 นาที', '🔇', false);
+  }
+  toast(a, `ส่งรายงาน ${o.name} ให้แอดมินแล้ว ขอบคุณที่ช่วยดูแลเมือง · ไม่อยากเจอเขาอีกกด 🔇 บล็อก`, '🚩');
 }
 
 // ------------------------------------------------------------------ god mode (admins only)

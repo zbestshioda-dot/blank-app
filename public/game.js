@@ -910,6 +910,7 @@ function handle(m) {
     case 'info': infoCache.set(m.id, m); if (panel?.kind === 'player' && panel.pid === m.id) refreshPanel(true); break;
     case 'tchat': tradeChat.push(m); if (tradeChat.length > 30) tradeChat.shift(); paintTradeChat(); if (!m.mine) FX.play('pop'); break;
     case 'chat': {
+      if (blkd(m)) break;
       chatLog.push(m); if (chatLog.length > 60) chatLog.shift();
       paintChatBox(m);
       const s = P.get(m.id); if (s && !m.sys && !m.g) {   // world chat floats over the head too
@@ -993,7 +994,8 @@ function handle(m) {
 // ---- the chat box under the status card: tabs, foldable, type straight into it
 let cbTab = 'all', cbFolded = false, cbUnread = 0;
 try { const v = localStorage.getItem('lt_cb'); cbFolded = v === '1' || v === null && matchMedia('(max-width:600px) and (orientation:portrait)').matches; } catch { }   // phones start with the chat folded: the town stays visible
-const cbShow = m => cbTab === 'all' ? true : (cbTab === 'sys' ? m.sys : cbTab === 'world' ? m.w : cbTab === 'gang' ? m.g : !m.sys && !m.w && !m.g);
+const blkd = m => !m.sys && (me?.blk || []).includes(m.name);   // 🔇 someone you blocked: their old lines stay hidden too
+const cbShow = m => blkd(m) ? false : cbTab === 'all' ? true : (cbTab === 'sys' ? m.sys : cbTab === 'world' ? m.w : cbTab === 'gang' ? m.g : !m.sys && !m.w && !m.g);
 function paintChatBox(added) {
   const box = $('#cbMsgs'); if (!box) return;
   box.innerHTML = chatLog.filter(cbShow).slice(-40).map(m => m.sys ? `<div class="sys">• ${esc(m.text)}</div>`
@@ -5305,6 +5307,8 @@ const FN = {
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
   eco() { ECO = !ECO; DPR_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
+  report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน ล้วงกระเป๋าซ้ำๆ โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
+  block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },
   heal(m, root) { send({ t: 'req', kind: 'heal', to: m.to, fee: +root.querySelector('#feeIn').value || 0 }); closePanel(); },
   addContact(m, root) { const ph = String(m.phone || root.querySelector('#phIn').value).replace(/\D/g, ''); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'contact_add', phone: ph }); },
   taxiGo(m) { send({ t: 'taxi', dest: m.dest }); closePanel(); },
@@ -6628,7 +6632,7 @@ function worldOk(ch) {
   if (left > 0) { toast(`แชทโลกส่งได้ทุก 3 วินาที · รออีก ${left} วินาที แล้วกดส่งใหม่ได้เลย (ข้อความยังอยู่ในช่องพิมพ์)`, '💬', false); return false; }
   worldAt = Date.now(); return true;
 }
-const chatHtml = () => chatLog.filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}"><b${m.adm ? ' class="admN"' : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');
+const chatHtml = () => chatLog.filter(m => !blkd(m)).filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}"><b${m.adm ? ' class="admN"' : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');
 // ---- profile photo, titles by rarity, mail
 let myPic = '', mailList = [], tradeChat = [];
 const infoCache = new Map();
@@ -7131,6 +7135,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-29safe', d: '29 พ.ย.', items: ['🔇 บล็อกผู้เล่นได้แล้ว! แตะที่ตัวคนนั้น → 🔇 บล็อก: ไม่เห็นแชท ไม่ได้รับจดหมาย/สาย/คำขอ และเขาล้วงกระเป๋าหรือทำร้ายคุณไม่ได้', '🚩 ปุ่มรายงานผู้เล่น ส่งถึงแอดมินพร้อมแชทล่าสุดเป็นหลักฐาน · โดนรายงาน 3 คนใน 1 ชม. ปิดแชท 30 นาทีอัตโนมัติ', '🤬 คำหยาบในแชท จดหมาย และโทรศัพท์ จะกลายเป็น *** อัตโนมัติ'] },
   { v: '2026-11-29love', d: '29 พ.ย.', items: ['💘 กด "สารภาพรัก" ชาวเมืองจะถามยืนยันก่อนแล้ว ไม่เผลอกดโดนอีก'] },
   { v: '2026-11-29int', d: '29 พ.ย.', items: ['🏥 ในอาคารแต่งใหม่ ร.พ. โรงเรียน สถานีตำรวจ ร้านอาหาร ธนาคาร โชว์รูม ฯลฯ มีหน้าต่าง พรม ต้นไม้ ดูอบอุ่นขึ้น', '🪑 ของในอาคารรูปเก่า 11 ชิ้นเปลี่ยนเป็นรูปใหม่ (นาฬิกา โต๊ะตำรวจ ราวเสื้อ ตู้เซฟ ฯลฯ) รวมของที่ซื้อไว้ในบ้านด้วย'] },
   { v: '2026-11-28zs', d: '28 พ.ย.', items: ['🚑 รถพยาบาล รถเมล์ รถตำรวจ และรถสปอร์ตแดงที่วิ่งในเมืองโฉมใหม่ ครบทั้งด้านข้าง หน้า และหลัง'] },
@@ -9402,6 +9407,7 @@ function renderPanel(p) {
         <div class="grid2" style="margin-bottom:6px">${B('✉️ ส่งจดหมาย', { fn: 'open', kind: 'mail', set: { to: o.name } })}</div>
         <div class="sub">${far ? '⚠️ อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน' : 'อยู่ใกล้พอที่จะติดต่อกันได้'}</div>
         ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && job('police') ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
+        <div class="grid2" style="margin-bottom:6px">${B((me.blk || []).includes(o.name) ? '🔓 เลิกบล็อก' : '🔇 บล็อก', { fn: 'block', to: o.id, n: o.name })}${B('🚩 รายงาน', { fn: 'report', to: o.id, n: o.name }, 'bad')}</div>
         <div class="grid2">${B('🤝 แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, 'primary', far)}${B(known ? '📇 มีเบอร์แล้ว' : '📱 ขอเบอร์', { t: 'req', kind: 'phone', to: o.id }, 'good', far || known)}</div>
         ${o.jl || me.jail ? '' : `<div class="grid2" style="margin-top:6px">${B('👛 ล้วงกระเป๋า', { t: 'crime', k: 'pick', id: o.id }, 'bad', far)}${B('👊 ทำร้าย', { t: 'crime', k: 'hit', id: o.id }, 'bad', far)}</div><div class="sub">😈 ทำผิด = ค่าความดีลด + ติดหมายจับ ⭐ ตำรวจจับเข้าคุก</div>`}
         ${o.veh && G.shop.vehicles[o.veh] && G.shop.vehicles[o.veh].kind !== 'heli' && o.veh !== 'escoot' ? `<div class="jobbox">${G.shop.vehicles[o.veh].kind === 'moto' ? '🛵' : '🚗'} ${esc(o.name)} กำลังขี่${esc(G.shop.vehicles[o.veh].name)}${B(me.pass === o.id ? '🚶 ลงรถ' : G.shop.vehicles[o.veh].kind === 'moto' ? '🛵 ขอซ้อนท้าย' : '🚗 ขอขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'good', far && me.pass !== o.id)}</div>` : ''}
@@ -9488,6 +9494,7 @@ function renderPanel(p) {
         <div class="secT">⛶ หน้าจอ</div><div class="grid2">${B(fsOn ? '↙️ ออกจากเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, fsOn ? '' : 'primary', !canFs)}${B('🔄 เต็มจอ + แนวนอน', { fn: 'fs', mode: 'landscape' }, 'good', !canFs)}</div>
         ${canFs ? '' : '<div class="sub">iPhone/iPad: กดแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดเกมจากไอคอนจะเต็มจอ</div>'}
         ${G.gid ? `<div class="secT">🔑 บัญชี Google</div>${me.gmail ? `<div class="jobbox ok">✅ ผูกกับ <b>${esc(me.gmail)}</b> แล้ว · เข้าเกมด้วยปุ่ม Google ได้เลย${B('ยกเลิกการผูก', { t: 'glink', off: 1 })}</div>` : `<div class="sub">ผูกไว้แล้วเข้าเกมด้วย Google ได้ ไม่ต้องจำ ID/PIN · ย้ายเครื่องก็เข้าได้</div>${B('🔑 ผูกบัญชี Google', { fn: 'gLink' }, 'primary big')}`}` : ''}
+        <div class="secT">🔇 คนที่บล็อก</div>${(me.blk || []).length ? me.blk.map((n, i) => `<div class="rowf">${esc(n)} ${B('🔓 เลิกบล็อก', { t: 'block', op: 'off', i })}</div>`).join('') : '<div class="sub">ยังไม่ได้บล็อกใคร · แตะที่ตัวผู้เล่นแล้วกด 🔇 บล็อก หรือ 🚩 รายงาน ได้</div>'}
         ${me.admin ? `<div class="secT">👑 แอดมิน</div>${B('👑 เปิด God mode', { fn: 'open', kind: 'god' }, 'primary big')}` : ''}
         <div class="secT" style="color:var(--bad)">♻️ รีเซ็ตตัวละคร (เริ่มใหม่)</div>
         <div class="sub">ล้างเงิน ของ บ้าน สวน งาน วุฒิ และความสำเร็จทั้งหมด เริ่มใหม่ที่จัตุรัส (ID, PIN, ชื่อ, เบอร์โทร และรายชื่อเพื่อนยังอยู่)</div>
