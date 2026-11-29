@@ -7252,6 +7252,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30gemplus0', d: '30 พ.ย.', items: ['💎 เอาปุ่ม + ข้างจำนวนเพชรออก เติมเพชรที่ปุ่มรูปเพชรข้างมือถือ'] },
   { v: '2026-11-30gemtile', d: '30 พ.ย.', items: ['💎 ปุ่มเติมเพชรรูปเพชรข้างมือถือกลับมาแล้ว (ปุ่ม + ข้างจำนวนเพชรยังกดได้เหมือนเดิม)'] },
   { v: '2026-11-30lkend', d: '30 พ.ย.', items: ['🏮 เทศกาลลอยกระทงจบแล้ว หน้าเข้าเกมกลับเป็นภาพเมืองตามปกติ ขอบคุณทุกคนที่มาลอยกระทงด้วยกัน 🙏'] },
   { v: '2026-11-30truck11', d: '30 พ.ย.', items: ['🚚 ฟู้ดทรัคข้างฟาร์มจอดบนลานปูนริมฟุตบาทแล้ว ไม่จอดทับสนามหญ้า', '🪑 ม้านั่งริมหาดเปลี่ยนเป็นม้านั่งไม้หันหน้า ดูชัดขึ้น นั่งได้ 2 คนเหมือนเดิม'] },
@@ -11796,8 +11797,6 @@ function mgClose() { mgStop(); $('#mg').classList.add('hidden'); }
 $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
 { const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
-{ const g = $('#meGems'), b = document.createElement('button'); b.id = 'gemPlus'; b.type = 'button'; b.title = 'เติมเงิน'; b.textContent = '+'; g.after(b);   // 💎+ tops up
-  b.onclick = e => { e.stopPropagation(); FX.play('click'); FN.openTopup(); }; setInterval(() => b.classList.toggle('hidden', $('#topupBtn').classList.contains('hidden')), 1000); }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
