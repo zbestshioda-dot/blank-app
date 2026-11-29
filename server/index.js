@@ -2184,7 +2184,7 @@ async function load() {
     a.houseSale = 0; a.houseRent = 0;
     byPhone.set(a.phone, a);
   }
-  console.log(`loaded ${accounts.size} players`);
+  loaded = true; console.log(`loaded ${accounts.size} players`);
   for (const a of accounts.values()) santaGift(a);
 }
 function newPhone() { let p; do p = String(rint(100000, 999999)); while (byPhone.has(p)); return p; }
@@ -2260,7 +2260,9 @@ const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
   return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, lotto, znDone, payOrders, fishRecs, auc, proj, coop, paperLogs, spon, nm, econLog };
 }
+let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
+  if (!loaded) return;
   if ((!dirty && !force) || saving) return;
   saving = true; dirty = false;
   const rec = recOf;
@@ -7759,5 +7761,5 @@ function maintenance(e) {
     .listen(PORT, () => console.error(`[maintenance] database unavailable (${e.code || ''} ${e.message}); maintenance page on :${PORT}, retrying in 3 min`));
   setTimeout(() => process.exit(1), 180e3);
 }
-if (require.main === module) main().catch(e => { console.error('fatal:', e); if (!accounts.size && (e.code || /ECONN|timeout|quota|terminated/i.test(e.message))) maintenance(e); else process.exit(1); });
+if (require.main === module) main().catch(e => { console.error('fatal:', e); if (!accounts.size && (e.code || /ECONN|timeout|quota|terminated|no players/i.test(e.message))) maintenance(e); else process.exit(1); });
 module.exports = { server };

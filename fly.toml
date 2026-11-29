@@ -25,3 +25,12 @@ primary_region = 'sin'
   memory = '1gb'
   cpu_kind = 'shared'
   cpus = 1
+
+# 💾 players live on this volume (create once: fly volumes create data --size 1 --region sin -a newlifetownth)
+[mounts]
+  source = 'data'
+  destination = '/data'
+
+[env]
+  DATA_DIR = '/data'
+  STORAGE = 'file'

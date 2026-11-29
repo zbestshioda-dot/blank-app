@@ -13,8 +13,26 @@ const SEED = path.join(__dirname, '..', 'seed', 'players.json');
 const URL = process.env.DATABASE_URL;
 let pool = null;
 
+// STORAGE=file: keep every player on the volume (DATA_DIR) even when DATABASE_URL is still set. The first boot without a save
+// file copies every record out of Postgres once (read only), writes it to the volume, then never talks to Postgres again.
+// If that copy fails or comes back empty the server refuses to start: it never opens with an empty town.
+const FILE_MODE = process.env.STORAGE === 'file';
+async function importFromPg() {
+  const { Pool } = require('pg');
+  const p = new Pool({ connectionString: URL, ssl: /localhost|127\.0\.0\.1/.test(URL) ? false : { rejectUnauthorized: false }, max: 1 });
+  try {
+    const rows = (await p.query('SELECT data FROM players')).rows.map(x => x.data);
+    if (!rows.some(r => r && r.name)) throw new Error('Postgres returned no players: not starting with an empty town');
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const txt = JSON.stringify(rows);
+    fs.writeFileSync(path.join(DATA_DIR, 'players.pg-import.json'), txt);   // the untouched copy, kept beside the live file
+    fs.writeFileSync(FILE + '.tmp', txt); fs.renameSync(FILE + '.tmp', FILE);
+    console.log(`storage: imported ${rows.length} records from Postgres into ${FILE}`);
+  } finally { await p.end().catch(() => {}); }
+}
 async function init() {
-  if (!URL) { console.log('storage: local file (' + FILE + ') — set DATABASE_URL for permanent storage'); return; }
+  if (FILE_MODE && URL && !fs.existsSync(FILE)) await importFromPg();
+  if (!URL || FILE_MODE) { console.log('storage: local file (' + FILE + ')' + (URL ? ' — STORAGE=file, Postgres no longer used' : ' — set DATABASE_URL for permanent storage')); return; }
   const { Pool } = require('pg');
   const local = /localhost|127\.0\.0\.1/.test(URL);
   pool = new Pool({ connectionString: URL, ssl: local ? false : { rejectUnauthorized: false }, max: 3 });
