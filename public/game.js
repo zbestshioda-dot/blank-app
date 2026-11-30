@@ -7254,6 +7254,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30jg13', d: '30 พ.ย.', items: ['🎮 <b>มินิเกมอาชีพสนุกขึ้น</b> ยิงเป้ามีเป้าทอง ⭐+3 และเป้าไวขึ้นเรื่อยๆ · จับผิดภาพหาโจร 8 ภาพ ฝูงชนเยอะขึ้น จับไว +2 วิ', '⚡ เติมของ/เติมตู้น้ำ มีคอมโบ ทำไวต่อเนื่อง 5 ครั้ง +1 คะแนน +2 วิ · ทอนเงินถูกติดกัน 🔥 ได้เวลาเพิ่ม · ผสมเหล้าเสิร์ฟไวได้ทิป', '🧺 ภารกิจอาชีพที่แค่เดินไปยืนรอ มีขั้น "เก็บของที่ต้องใช้" เพิ่ม (กว่า 80 ภารกิจ)'] },
   { v: '2026-11-30play12', d: '30 พ.ย.', items: ['💪 <b>ภารกิจอาชีพขั้น "ทำงานตรงจุด" แตะปุ่มใหญ่รัวๆ เร่งงานได้</b> เสร็จไวขึ้นถึง 3 เท่า (ยืนรอเฉยๆ ก็ยังได้)', '⌨️ เกมพิมพ์เอกสาร (พนักงานบริษัท) บนมือถือ เปลี่ยนเป็นแตะคำเรียงตามต้นแบบ ไม่ต้องพิมพ์ไทยบนคีย์บอร์ดแล้ว (มีคำหลอก 2 คำ)', '🎮 เล่นมินิเกม ป้ายแจ้งเตือนย้ายขึ้นบนสุด ปุ่ม 👁 ซ่อนไป ไม่บังปุ่มเกมแล้ว'] },
   { v: '2026-11-30gemplus0', d: '30 พ.ย.', items: ['💎 เอาปุ่ม + ข้างจำนวนเพชรออก เติมเพชรที่ปุ่มรูปเพชรข้างมือถือ'] },
   { v: '2026-11-30gemtile', d: '30 พ.ย.', items: ['💎 ปุ่มเติมเพชรรูปเพชรข้างมือถือกลับมาแล้ว (ปุ่ม + ข้างจำนวนเพชรยังกดได้เหมือนเดิม)'] },
@@ -11534,6 +11535,10 @@ function jgOpen(k, seed) {
   ({ spot: jgSpot, shoot: jgShoot, cash: jgCash, slice: jgSlice, type: jgType, stock: jgStock, vend: jgVend, mix: jgMix })[k]?.(g);
 }
 const jgPick = (g, a) => a[Math.floor(g.r() * a.length)];
+function jgCombo(g) {   // quick hands chain: each hit within 1.6 s of the last adds to the combo; every 5 in a row = +1 point and +2 s
+  const t = performance.now(); g.cb = t - (g.cbT || 0) < 1600 ? (g.cb || 0) + 1 : 1; g.cbT = t;
+  if (g.cb % 5 === 0) { g.score++; g.end += 2000; FX.play('levelup'); toast(`⚡ คอมโบ x${g.cb}! +1 คะแนน +2 วิ`, '⚡'); }
+}
 
 // 🔍 spot the difference: the same crowd twice; in the right picture one person is someone else - that's the thief
 function jgSpot(g) {
@@ -11541,14 +11546,15 @@ function jgSpot(g) {
   g.round = 0;
   const next = () => {
     if (JG.cur !== g) return;
-    if (g.round >= 5) { g.endWhy = 'จับโจรครบทุกภาพ เก่งมาก!'; return jgFinish(g); }
-    const n = 20, L = Array.from({ length: n }, () => jgPick(g, CROWD)), i = Math.floor(g.r() * n), R = L.slice();
+    if (g.round >= 8) { g.endWhy = 'จับโจรครบทุกภาพ เก่งมาก!'; return jgFinish(g); }
+    const n = g.round < 3 ? 16 : g.round < 6 ? 20 : 24, L = Array.from({ length: n }, () => jgPick(g, CROWD)), i = Math.floor(g.r() * n), R = L.slice();
     do R[i] = jgPick(g, CROWD); while (R[i] === L[i]);
     const grid = (a, side) => `<div class="jgGrid">${a.map((e, j) => `<button data-s="${side}" data-j="${j}">${e}</button>`).join('')}</div>`;
-    $('#mgBody').innerHTML = jgHead(g, ` · ภาพ ${g.round + 1}/5`) + `<div class="sub">แตะคนที่ <b>ต่างจากภาพซ้าย</b> ในภาพขวา = โจรปลอมตัว! (แตะผิด -4 วิ)</div><div class="jgPair">${grid(L, 'l')}${grid(R, 'r')}</div>`;
+    $('#mgBody').innerHTML = jgHead(g, ` · ภาพ ${g.round + 1}/8`) + `<div class="sub">แตะคนที่ <b>ต่างจากภาพซ้าย</b> ในภาพขวา = โจรปลอมตัว! (แตะผิด -4 วิ)</div><div class="jgPair">${grid(L, 'l')}${grid(R, 'r')}</div>`;
+    g.shown = performance.now();
     $('#mgBody').querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
       const ok = b.dataset.s === 'r' && +b.dataset.j === i;
-      if (ok) { b.classList.add('ok'); g.score++; g.round++; jgScore(g); FX.play('ding'); setTimeout(next, 350); }
+      if (ok) { b.classList.add('ok'); g.score++; g.round++; jgScore(g); FX.play('ding'); const q = performance.now() - (g.shown || 0) < 4000; if (q) { g.end += 2000; toast('⚡ จับไว! +2 วิ', '🔍'); } setTimeout(next, 350); }
       else { b.classList.add('bad'); g.end -= 4000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); }
     });
   };
@@ -11557,7 +11563,7 @@ function jgSpot(g) {
 
 // 🎯 target practice: targets pop up, tap them; cardboard citizens must not be shot
 function jgShoot(g) {
-  $('#mgBody').innerHTML = jgHead(g) + `<div class="sub">แตะเป้า 🎯 ให้ไว (+1) · ห้ามยิงป้ายพลเมือง 🙋 (-2)</div><canvas id="jgC" class="jgCan" width="400" height="300"></canvas>`;
+  $('#mgBody').innerHTML = jgHead(g) + `<div class="sub">แตะเป้า 🎯 ให้ไว (+1) · เป้าทอง ⭐ (+3) · ห้ามยิงป้ายพลเมือง 🙋 (-2) · ยิ่งนานเป้ายิ่งไว</div><canvas id="jgC" class="jgCan" width="400" height="300"></canvas>`;
   const c = $('#jgC'), x = c.getContext('2d'), T = [], fx = [];
   let spawn = 0, last = performance.now(), aim = null;
   const hit = e => {
@@ -11565,6 +11571,7 @@ function jgShoot(g) {
     FX.play('chop');
     for (let i = T.length - 1; i >= 0; i--) { const t = T[i]; if (Math.hypot(px - t.x, py - t.y) < t.r) { T.splice(i, 1);
       if (t.civ) { g.score = Math.max(0, g.score - 2); FX.play('fail'); fx.push([t.x, t.y, '-2', '#ff5a4a', performance.now()]); if (navigator.vibrate) navigator.vibrate(60); }
+      else if (t.gold) { g.score += 3; FX.play('coin'); fx.push([t.x, t.y, '⭐ +3', '#ffd700', performance.now()]); }
       else { g.score++; FX.play('ding'); fx.push([t.x, t.y, '+1', '#ffe14d', performance.now()]); }
       jgScore(g); return; } }
   };
@@ -11572,7 +11579,7 @@ function jgShoot(g) {
   const loop = now => {
     if (JG.cur !== g) return;
     const dt = Math.min(.05, (now - last) / 1000); last = now; spawn -= dt;
-    if (spawn <= 0) { spawn = .45 + g.r() * .45; T.push({ x: 40 + g.r() * 320, y: 50 + g.r() * 210, r: 26, civ: g.r() < .22, born: now, life: 1100 + g.r() * 700 }); }
+    if (spawn <= 0) { spawn = .45 + g.r() * .45; const el = (now - g.t0) / 1000, gold = g.r() < .08; T.push({ x: 40 + g.r() * 320, y: 50 + g.r() * 210, r: gold ? 20 : 26, civ: !gold && g.r() < .22, gold, born: now, life: (gold ? 800 : 1100 + g.r() * 700) * Math.max(.6, 1 - el / 60) }); }
     x.fillStyle = '#5b3a22'; x.fillRect(0, 0, 400, 300); x.fillStyle = '#7a5130'; for (let i = 0; i < 400; i += 50) x.fillRect(i, 0, 3, 300);
     x.fillStyle = '#c9a26a'; x.fillRect(0, 270, 400, 30);
     for (let i = T.length - 1; i >= 0; i--) {
@@ -11580,7 +11587,7 @@ function jgShoot(g) {
       const s = Math.min(1, age / 150, (t.life - age) / 150);
       x.save(); x.translate(t.x, t.y); x.scale(1, s);
       if (t.civ) { x.font = '44px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🙋', 0, 0); }
-      else for (const [rr, col] of [[26, '#fff'], [20, '#e53b2c'], [13, '#fff'], [6, '#e53b2c']]) { x.fillStyle = col; x.beginPath(); x.arc(0, 0, rr, 0, 7); x.fill(); }
+      else for (const [rr, col] of t.gold ? [[20, '#fff6c0'], [15, '#ffc800'], [9, '#fff6c0'], [4, '#ffc800']] : [[26, '#fff'], [20, '#e53b2c'], [13, '#fff'], [6, '#e53b2c']]) { x.fillStyle = col; x.beginPath(); x.arc(0, 0, rr, 0, 7); x.fill(); }
       x.restore();
     }
     for (let i = fx.length - 1; i >= 0; i--) { const [fx0, fy, tx, col, t0] = fx[i], k = (now - t0) / 600; if (k > 1) { fx.splice(i, 1); continue; } x.globalAlpha = 1 - k; x.fillStyle = col; x.font = '700 22px sans-serif'; x.textAlign = 'center'; x.fillText(tx, fx0, fy - 30 * k); x.globalAlpha = 1; }
@@ -11598,7 +11605,7 @@ function jgMix(g) {
     if (JG.cur !== g) return;
     if (g.score >= 12) { g.endWhy = 'เสิร์ฟครบ 12 ออเดอร์ ลูกค้าติดใจ!'; return jgFinish(g); }
     const [name, icon, need] = jgPick(g, R), shelf = SH.slice().sort(() => g.r() - .5), face = jgPick(g, ['🧑', '👩', '👨', '🧔', '👱', '👵', '🧕']);
-    let got = 0;
+    let got = 0; const t0 = performance.now();
     const paint = () => {
       $('#mgBody').innerHTML = jgHead(g, ` · ออเดอร์ ${g.score + 1}/12`) + `<div class="sub">${face} ขอ <b>${icon} ${esc(name)}</b> หนึ่งแก้ว!</div>
         <div style="text-align:center;font-size:26px;margin:6px 0">${need.map((e, i) => `<span style="opacity:${i < got ? 1 : .35};margin:0 4px">${i < got ? '✅' : ''}${e}</span>`).join('➜')}</div>
@@ -11606,7 +11613,7 @@ function jgMix(g) {
         <div class="jgGrid">${shelf.map(e => `<button data-e="${e}">${e}</button>`).join('')}</div>`;
       $('#mgBody').querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
         if (JG.cur !== g) return;
-        if (b.dataset.e === need[got]) { got++; FX.play('ding'); if (got >= need.length) { g.score++; jgScore(g); FX.play('levelup'); return setTimeout(next, 300); } paint(); }
+        if (b.dataset.e === need[got]) { got++; FX.play('ding'); if (got >= need.length) { g.score++; const tip = performance.now() - t0 < 5000; if (tip) { g.end += 3000; toast('💰 เสิร์ฟไว ลูกค้าให้ทิป! +3 วิ', '🍸'); } jgScore(g); FX.play('levelup'); return setTimeout(next, 300); } paint(); }
         else { got = 0; g.end -= 3000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); paint(); }
       });
     };
@@ -11629,8 +11636,8 @@ function jgCash(g) {
       <div class="bill">${items.map(i => `<div><span>${i[0]} ${i[1]}</span><b>${i[2]} LC</b></div>`).join('')}<div class="paid"><span>ลูกค้าจ่าย</span><b>💵 ${paid} LC</b></div></div></div>
       <div class="sub">ต้องทอนเงินเท่าไหร่? (ตอบผิด -5 วิ)</div><div class="mgAns">${[...opts].sort(() => g.r() - .5).map(v => `<button data-v="${v}">${v} LC</button>`).join('')}</div>`;
     $('#mgBody').querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
-      if (+b.dataset.v === ans) { b.classList.add('ok'); g.score++; jgScore(g); FX.play('coin'); setTimeout(next, 300); }
-      else { b.classList.add('bad'); g.end -= 5000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); }
+      if (+b.dataset.v === ans) { b.classList.add('ok'); g.score++; g.st = (g.st || 0) + 1; g.end += g.st % 3 ? 1500 : 4500; if (!(g.st % 3)) toast(`🔥 ทอนถูก ${g.st} คนติด! +3 วิ`, '🧾'); jgScore(g); FX.play('coin'); setTimeout(next, 300); }
+      else { b.classList.add('bad'); g.st = 0; g.end -= 5000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); }
     });
   };
   jgClock(g, 60); next();
@@ -11773,8 +11780,8 @@ function jgStock(g) {
       <div class="jgBoxIt">📦 ลังสินค้า → <b>${cur}</b></div>`;
     $('#mgBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
       const [i, j] = b.dataset.s.split('_').map(Number), s = slots[i][j]; if (s.full) return;
-      if (s.ic === cur) { s.full = true; cur = null; g.score++; jgScore(g); FX.play('coin'); draw(); }
-      else { b.classList.add('bad'); g.end -= 3000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
+      if (s.ic === cur) { s.full = true; cur = null; g.score++; jgCombo(g); jgScore(g); FX.play('coin'); draw(); }
+      else { b.classList.add('bad'); g.cb = 0; g.end -= 3000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
     });
   };
   fresh(); jgClock(g, 45); draw();
@@ -11794,8 +11801,8 @@ function jgVend(g) {
     $('#mgBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { hold = b.dataset.d; FX.play('click'); draw(); });
     $('#mgBody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
       const c = cols[+b.dataset.c]; if (!hold) return;
-      if (c.d === hold && c.c < 5) { c.c++; g.score++; jgScore(g); FX.play('coin'); if (c.c >= 5 || !cols.some(x => x.d === hold && x.c < 5)) hold = null; draw(); }
-      else { b.classList.add('bad'); g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
+      if (c.d === hold && c.c < 5) { c.c++; g.score++; jgCombo(g); jgScore(g); FX.play('coin'); if (c.c >= 5 || !cols.some(x => x.d === hold && x.c < 5)) hold = null; draw(); }
+      else { b.classList.add('bad'); g.cb = 0; g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
     });
   };
   fresh(); jgClock(g, 50); draw();

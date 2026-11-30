@@ -443,4 +443,11 @@ M.monk = [
   ['นั่งสมาธิใต้ต้นไม้', '🧘', 'พระต้องฝึกจิตทุกวัน วันนี้ไปนั่งสมาธิในสวนที่สงบ', [['go', 'far', 'หาที่สงบในสวน'], ['work', 'near', 15, '🧘', 'นั่งสมาธิ']]],
 ];
 PAY.monk = .9;
+// 🧺 missions that were only "walk there, then stand and wait" get a hands-on step before the work: gather what the job needs,
+// scattered around the work spot (playtest: those were the dullest missions; ~1 in 3)
+for (const L of Object.values(M)) for (const m of L) {
+  const st = m[3]; if (!st.every(s => s[0] === 'go' || s[0] === 'work')) continue;
+  const w = st.findIndex(s => s[0] === 'work'); if (w < 0) continue;
+  st.splice(w, 0, ['collect', st[w][1], 3, st[w][3] || m[1], `เก็บ ${st[w][3] || m[1]} ที่ต้องใช้แถวนี้ให้ครบ 3 ชิ้น`]);
+}
 module.exports = { M, PLACES, PAY };
