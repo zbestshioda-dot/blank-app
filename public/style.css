@@ -1308,6 +1308,7 @@ body.placing #talkBtn,body.placing #emoBtn,body.placing #homeBtn,body.placing #g
 .notice.bad{border-color:#e0574a;background:rgba(70,18,10,.85)}
 .notice+.notice{opacity:.7}
 body:has(#fishCue:not(.hidden)) #notices{top:28%}
+body:has(#mg:not(.hidden)) #notices{top:calc(env(safe-area-inset-top) + 6px)!important;transform:translate(-50%,0)!important}   /* a mini-game is open: notices go to the top edge, off its buttons */
 @keyframes ncIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes ncLife{0%,88%{opacity:1}100%{opacity:0}}
 
@@ -2296,6 +2297,7 @@ body.msw #hud,body.msw #topBar,body.msw #topRight{opacity:0;pointer-events:none;
 /* 📸 photo mode (👁️): hide every overlay, keep only the town and the toggle */
 #eyeBtn{touch-action:none;position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 200px);z-index:46;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;font-size:17px;line-height:1;background:rgba(20,16,12,.55);border:1px solid rgba(255,255,255,.35);box-shadow:none}
 #login:not(.hidden)~#eyeBtn,body:has(#login:not(.hidden)) #eyeBtn{display:none}
+body:has(#mg:not(.hidden)) #eyeBtn,body:has(#panel:not(.hidden)) #eyeBtn{display:none}   /* not over a mini-game or a panel (it sat on the timer) */
 body.noHud>*:not(#cv):not(#eyeBtn):not(script){visibility:hidden!important}
 body.noHud #eyeBtn{opacity:.75}
 #jailBar.wd{display:block;border-color:#e8b923;background:rgba(120,20,20,.9);text-align:center}

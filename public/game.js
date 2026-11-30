@@ -2130,6 +2130,7 @@ let near = null, actCd = 0;
 function findNear() {
   const m = P.get(myId); if (!m || !G || me?.down) return null;
   const here = areaOf(m.x, m.y)?.id;
+  { const c = me?.mis?.cur; if (c?.k === 'work' && here === 'town' && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: c.icon || '💪', label: `${c.label} · แตะรัวๆ เร่งงาน!`, x: c.x, y: c.y }; }   // 💪 a job on the spot: tapping speeds it up (standing still still works)
   let best = null, bd = 1e9;
   for (const s of G.stations) {
     if (s.until && Date.now() + clockOff >= s.until) continue;
@@ -2189,6 +2190,7 @@ function onAction() {
   if (near.type === 'gate' && near.renov && !master) return toast('ไร่ชานเมืองปิดปรับปรุงชั่วคราว 🚧', '🚧', false);
   if (near.type === 'gate') { if (t < actCd) return; actCd = t + 1300; return doAct(near.id, 'go'); }
   if (near.type === 'deliver') return send({ t: 'order_deliver', id: near.oid });
+  if (near.type === 'misboost') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'boost' }); }
   if (near.type === 'seat') return doAct(near.id, 'sit');
   if (near.type === 'wbell') { if (t < actCd) return; actCd = t + 600; bellT = performance.now(); return doAct(near.id, 'ring'); }
   if (near.type === 'siamsi') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'shake'); }
@@ -7252,6 +7254,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30play12', d: '30 พ.ย.', items: ['💪 <b>ภารกิจอาชีพขั้น "ทำงานตรงจุด" แตะปุ่มใหญ่รัวๆ เร่งงานได้</b> เสร็จไวขึ้นถึง 3 เท่า (ยืนรอเฉยๆ ก็ยังได้)', '⌨️ เกมพิมพ์เอกสาร (พนักงานบริษัท) บนมือถือ เปลี่ยนเป็นแตะคำเรียงตามต้นแบบ ไม่ต้องพิมพ์ไทยบนคีย์บอร์ดแล้ว (มีคำหลอก 2 คำ)', '🎮 เล่นมินิเกม ป้ายแจ้งเตือนย้ายขึ้นบนสุด ปุ่ม 👁 ซ่อนไป ไม่บังปุ่มเกมแล้ว'] },
   { v: '2026-11-30gemplus0', d: '30 พ.ย.', items: ['💎 เอาปุ่ม + ข้างจำนวนเพชรออก เติมเพชรที่ปุ่มรูปเพชรข้างมือถือ'] },
   { v: '2026-11-30gemtile', d: '30 พ.ย.', items: ['💎 ปุ่มเติมเพชรรูปเพชรข้างมือถือกลับมาแล้ว (ปุ่ม + ข้างจำนวนเพชรยังกดได้เหมือนเดิม)'] },
   { v: '2026-11-30lkend', d: '30 พ.ย.', items: ['🏮 เทศกาลลอยกระทงจบแล้ว หน้าเข้าเกมกลับเป็นภาพเมืองตามปกติ ขอบคุณทุกคนที่มาลอยกระทงด้วยกัน 🙏'] },
@@ -11720,6 +11723,7 @@ function jgType(g) {
     if (JG.cur !== g) return;
     if (g.score >= 12) { g.endWhy = 'พิมพ์ครบ 12 บรรทัด เป๊ะทุกตัว!'; return jgFinish(g); }
     want = jgPick(g, T)();
+    if (JG_TILES) return tiles();
     $('#mgBody').innerHTML = jgHead(g, ` · บรรทัด ${g.score + 1}/12`) + `<div class="jgDoc"><small>📄 ต้นแบบ</small><b>${esc(want)}</b></div>
       <div class="sub">🖥️ พิมพ์ให้ตรงต้นแบบทุกตัวอักษร (ถูกแล้วไปบรรทัดต่อไปเอง)</div><input id="jgIn" class="jgIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์ตรงนี้...">
       <div class="grid2" style="margin-top:6px">${B('⏭️ ข้าม (-5 วิ)', { fn: 'jgTypeSkip' })}</div>`;
@@ -11731,9 +11735,30 @@ function jgType(g) {
       if (ok) { g.score++; jgScore(g); FX.play('coin'); inp.disabled = true; inp.classList.add('ok'); setTimeout(next, 250); }
     };
   };
+  // 📱 phones: typing Thai on a phone keyboard was a chore, so the line comes as word tiles (plus 2 decoys) to tap in order
+  const words = t => { const seg = window.Intl?.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(t)].map(x => x.segment) : t.split(/(\s+)/), out = [];
+    for (const w of seg) { if (!w.trim()) { if (out.length) out[out.length - 1] += w; continue; } out.push(w); }
+    while (out.length > 6) { let k = 0; for (let i = 1; i < out.length - 1; i++) if (out[i].length + out[i + 1].length < out[k].length + out[k + 1].length) k = i; out.splice(k, 2, out[k] + out[k + 1]); }
+    return out; };
+  const tiles = () => {
+    const need = words(want), decoy = words(jgPick(g, T)()).filter(w => !need.includes(w)).slice(0, 2), deck = [...need, ...decoy].map((w, i) => [w, i]).sort(() => g.r() - .5);
+    let got = 0;
+    const paint = () => {
+      $('#mgBody').innerHTML = jgHead(g, ` · บรรทัด ${g.score + 1}/12`) + `<div class="jgDoc"><small>📄 ต้นแบบ</small><b>${esc(want)}</b></div>
+        <div class="jgDoc" style="min-height:30px"><small>🖥️ หน้าจอ</small><b>${esc(need.slice(0, got).join('')) || '<span style="opacity:.4">แตะคำเรียงตามต้นแบบ</span>'}</b></div>
+        <div class="sub">แตะคำเรียงจากซ้ายไปขวา · มีคำหลอกปนมา 2 คำ (ผิด -2 วิ)</div><div class="mgAns">${deck.map(([w, i]) => `<button data-i="${i}" ${i < need.length && i < got ? 'disabled style="opacity:.25"' : ''}>${esc(w.trim())}</button>`).join('')}</div>`;
+      $('#mgBody').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+        if (JG.cur !== g) return; const i = +b.dataset.i;
+        if (i === got || i < need.length && need[i] === need[got]) { got++; FX.play('ding'); if (got >= need.length) { g.score++; jgScore(g); FX.play('coin'); return setTimeout(next, 250); } paint(); }
+        else { b.classList.add('bad'); g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
+      });
+    };
+    paint();
+  };
   FN.jgTypeSkip = () => { if (JG.cur !== g) return; g.end -= 5000; FX.play('fail'); next(); };
   jgClock(g, 75); next();
 }
+const JG_TILES = matchMedia('(pointer: coarse)').matches;   // touch screens get the word tiles in the office typing game
 // 📦 convenience store: take items out of the box one by one and put each on the empty spot of the shelf that shows it
 function jgStock(g) {
   const ROWS = [['🥤 เครื่องดื่ม', ['🥤', '🧃', '🥛', '💧']], ['🍪 ขนม', ['🍪', '🍫', '🍬', '🥨']], ['🧴 ของใช้', ['🧴', '🧻', '🧼', '🪥']]];

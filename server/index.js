@@ -9,6 +9,7 @@ const { WebSocketServer } = require('ws');
 const D = require('./data');
 const store = require('./store');
 const Q = require('./quests');
+const MISBOOST = require('./misboost');
 const CR = require('./craft');
 const HM = require('./homes');
 const NBM = require('./newbie');
@@ -5202,6 +5203,10 @@ function detAct(a, m) {
   }
 }
 function misAct(a, m) {
+  if (m.op === 'boost') {   // 💪 tapping on a work step speeds it up (rules: server/misboost.js)
+    const c = a.mis?.cur, p = !a.down && areaId(a) === 'town' && c ? MISBOOST.boost(c, Math.hypot(a.x - c.x, a.y - c.y)) : null;
+    if (p != null && cd(a, 'misboost', 190, true)) c.prog = p; return;
+  }
   if (m.op === 'start') {
     const car = allJobs(a) && MIS.M[m.car] ? m.car : a.career;
     if (!car || car === 'none' || !MIS.M[car]) return toast(a, 'ต้องมีอาชีพก่อน ถึงจะรับภารกิจได้', 'ℹ️', false);
