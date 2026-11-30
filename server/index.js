@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 const D = require('./data');
+const { turnOf } = require('./furnrot');
 const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
@@ -6831,7 +6832,7 @@ function onMessage0(ws, raw) {
           }
         } else if (fl < 1 || fl > 1 + (a.hlv || 0) || !(x >= .7 && x <= 13.3 && y >= 1.2 && y <= 9.5)) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
         if (k === 'sbed' && fl !== 1) return toast(a, 'เตียงประจำบ้านวางได้เฉพาะชั้น 1', '🛏️', false);
-        a.fpos[k] = [fl, Math.round(x * 20) / 20, Math.round(y * 20) / 20, m.flip ? 1 : 0];
+        a.fpos[k] = [fl, Math.round(x * 20) / 20, Math.round(y * 20) / 20, turnOf(fd, m.flip)];
         if (k === 'sbed') syncBed(a);
       }
       markMe(a); wdAt = 0; return;

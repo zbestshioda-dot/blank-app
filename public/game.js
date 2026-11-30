@@ -7336,6 +7336,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30living1', d: '30 พ.ย.', items: ['🛋️ <b>ร้านเฟอร์นิเจอร์มีชุดห้องนั่งเล่นใหม่ 20 ชิ้น</b> โซฟา อาร์มแชร์ โต๊ะยาว ตู้ไม้ พรม โคมไฟ ต้นไม้', '🔄 ชิ้นที่มีป้าย 🔄 <b>หมุนได้ 4 ทิศจริง</b> (หน้า ข้าง หลัง) ตอนจัดบ้านกดปุ่ม 🔄 หมุน', '💎 ชิ้นหมุนได้เป็นของพรีเมียม ราคาสูง สูงสุด 45,000'] },
   { v: '2026-11-30drunk35', d: '30 พ.ย.', items: ['🍺 <b>ดื่มที่บาร์แล้วเมาจริง!</b> มีป้าย 🍺มึนๆ / 🥴เมาหนัก บอกเวลาจนสร่าง · จอโยก ขอบจอแดงเรื่อ เดินเซ', '😵 คนเมาสะอึก "ฮึก!" ให้ทุกคนเห็น (แก้บั๊กที่ท่าทางเมาไม่เคยขึ้นเลย)', '💧 อยากสร่างเร็ว: น้ำเปล่า/กาแฟดำที่บาร์'] },
   { v: '2026-11-30snowpad34', d: '30 พ.ย.', items: ['❄️ แก้พื้นหิมะแหว่งเป็นช่องสี่เหลี่ยมใต้เสาไฟ: เสาไฟขยับขึ้นไปยืนบนฟุตบาทแล้ว'] },
   { v: '2026-11-30ham33', d: '30 พ.ย.', items: ['☰ <b>เมนูสามขีดครบขึ้น</b>: รางวัล อันดับ เลือกตั้ง ตู้เสื้อผ้า จุดพลุ สมุดปลา ย้ายมาอยู่ในเมนู ☰ แล้ว', '📱 มือถือรวมแอปไว้หน้าเดียว ไม่ต้องปัดหาอีก'] },
@@ -10047,10 +10048,10 @@ fetch('assets/pets.json?v=5').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v46').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v47').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v46';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v47';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -11000,6 +11001,8 @@ function buildAreas() {
 // where a piece stands: [floor, x, y] in room tiles; [0] = put away; unplaced old pieces keep their default spot on floor 1
 const fbase = k => String(k).split('#')[0];   // partition pieces are owned many times over: wdoor, wdoor#2 ...
 const furnSpr = k => FURN_SPRITE[k] || G?.shop?.furniture?.[fbase(k)]?.spr;
+// 🔄 turned furniture: [sprite, mirror]. Pieces with views (FURNITURE.rot = [front, side, back?]) turn 4 ways: front, side, back, other side
+const furnView = (k, f) => { const R = G?.shop?.furniture?.[fbase(k)]?.rot; f = +f || 0; if (!R) return [furnSpr(k), !!f]; return [R[f & 1 ? 1 : f === 2 && R[2] ? 2 : 0], f === 3 || f === 2 && !R[2]]; };
 const furnPos = (h, k) => { const p = h[7]?.[k]; if (p) return p[0] ? p : null; return FURN_POS[k] ? [1, FURN_POS[k][0], FURN_POS[k][1]] : null; };
 // ---- arranging your home: pick a piece, tap the floor to move it, then confirm
 let placing = null, picking = false, decoBack = false, myFurnHit = [];
@@ -11067,11 +11070,11 @@ function startPlace(k) {
     return placeBar(k);
   }
   if (r.yard) {                                  // out in the yard
-    placing = { flip: !!furnPos(wd.houses[r.house], k)?.[3], k, house: r.house, fl: 9, bx: [.7, r.w - .7, 1.5, r.h - .8], x: clamp(Math.round((m.x - r.x) * 2) / 2, .7, r.w - .7), y: clamp(Math.round((m.y - r.y - .8) * 2) / 2, 1.5, r.h - .8) };
+    placing = { flip: +furnPos(wd.houses[r.house], k)?.[3] || 0, k, house: r.house, fl: 9, bx: [.7, r.w - .7, 1.5, r.h - .8], x: clamp(Math.round((m.x - r.x) * 2) / 2, .7, r.w - .7), y: clamp(Math.round((m.y - r.y - .8) * 2) / 2, 1.5, r.h - .8) };
     return placeBar(k);
   }
   const vw = G.shop.furniture[fbase(k)]?.vwall || 0, y0 = vw ? vw + 1 : 1.2;   // a vertical wall's top must stay inside the room
-  placing = { flip: !!furnPos(wd.houses[r.house], k)?.[3], k, house: r.house, fl: r.floor || 1, bx: [.7, 13.3, y0, 9.5], x: clamp(Math.round((m.x - r.x) * 2) / 2, 1, 13), y: clamp(Math.round((m.y - r.y - .6) * 2) / 2, Math.max(1.5, y0), 9.3) };
+  placing = { flip: +furnPos(wd.houses[r.house], k)?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [.7, 13.3, y0, 9.5], x: clamp(Math.round((m.x - r.x) * 2) / 2, 1, 13), y: clamp(Math.round((m.y - r.y - .6) * 2) / 2, Math.max(1.5, y0), 9.3) };
   placeBar(k);
 }
 function placeBar(k) {
@@ -11087,7 +11090,7 @@ function placeBar(k) {
   $('#placeBar').innerHTML = `<b>${f.icon} ${esc(f.name)}</b><small>แตะพื้นเพื่อเลื่อน · ✓ วาง · ✕ ยกเลิก · 🔄 หมุน · 📦 เก็บ</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
   $('#placeBar').classList.remove('hidden');
   $('#placeBar').querySelectorAll('[data-nud]').forEach(b => b.onclick = () => { const d = [[-.25, 0], [0, -.25], [0, .25], [.25, 0]][+b.dataset.nud]; placing.x = clamp(placing.x + d[0], placing.bx[0], placing.bx[1]); placing.y = clamp(placing.y + d[1], placing.bx[2], placing.bx[3]); layoutFurniture(); });
-  $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send({ t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip ? 1 : 0 }); endPlace(); FX.play('click'); };
+  $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send({ t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip }); endPlace(); FX.play('click'); };
   $('#plStore').onclick = () => { send({ t: 'hplace', k, store: 1 }); endPlace(); };
   $('#plX').onclick = () => endPlace();
   decoTray(); layoutFurniture();
@@ -11107,7 +11110,7 @@ function placeMode(on) {
   send({ t: 'decor', on: !!on });   // stats hold still while you decorate
 }
 for (const id of Object.keys(PLACE_BTN)) $('#' + id).addEventListener('click', e => { if (!placing && !picking) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); PLACE_BTN[id][2](); }, true);
-$('#actBtn').addEventListener('pointerdown', e => { if (picking) { e.stopImmediatePropagation(); e.preventDefault(); return; } if (!placing) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); placing.flip = !placing.flip; layoutFurniture(); }, true);
+$('#actBtn').addEventListener('pointerdown', e => { if (picking) { e.stopImmediatePropagation(); e.preventDefault(); return; } if (!placing) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); placing.flip = G.shop.furniture[fbase(placing.k)]?.rot ? (placing.flip + 1) % 4 : placing.flip ? 0 : 1; layoutFurniture(); }, true);
 $('#actBtn').addEventListener('pointerup', e => { if (placing || picking) { e.stopImmediatePropagation(); } }, true);
 function nextSoil(skip) {                       // the next soil tile still in storage
   const h = wd?.houses?.[me.house]; if (!h) return null;
@@ -11128,7 +11131,7 @@ function placeTap(wx, wy) {
 const FLATF = sp => /rug|mat|carpet/.test(sp || '');
 function placeBad() {
   if (!placing || placing.brush) return '';
-  const f = G.shop.furniture[fbase(placing.k)], sp = furnSpr(placing.k), a = atlas?.sprites?.[sp]; if (!f || !a) return '';
+  const f = G.shop.furniture[fbase(placing.k)], sp = furnView(placing.k, placing.flip)[0], a = atlas?.sprites?.[sp]; if (!f || !a) return '';
   const hw = a[2] / atlas.tile / 2 - .12, isWall = f.cat === 'wall', h = wd?.houses?.[placing.house]; if (!h) return '';
   if (placing.fl !== 9) { const r = AREA[`r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')]; if (r && (placing.x - hw < 1 - .05 || placing.x + hw > r.w - 1 + .05)) return 'วางทะลุกำแพงไม่ได้ ขยับเข้ามาในห้องอีกนิด'; }
   if (FLATF(sp)) return '';
@@ -11136,8 +11139,8 @@ function placeBad() {
     return h[2].some(k => k !== placing.k && furnPos(h, k)?.[0] === 9 && (G.shop.furniture[fbase(k)]?.tile || G.shop.furniture[fbase(k)]?.sprk) && Math.floor(furnPos(h, k)[1]) === cx && Math.round(furnPos(h, k)[2]) - 1 === cy) ? 'ช่องนี้มีแปลงดินหรือสปริงเกลอร์อยู่แล้ว' : ''; }
   for (const k of h[2]) {
     if (k === placing.k) continue; const g = G.shop.furniture[fbase(k)], p = furnPos(h, k); if (!g || !p || p[0] !== placing.fl) continue;
-    if ((g.cat === 'wall') === isWall || FLATF(furnSpr(k))) continue;          // walls may meet walls; rugs lie under anything
-    const b = atlas?.sprites?.[furnSpr(k)]; if (!b) continue; const ow = b[2] / atlas.tile / 2 - .12;
+    const gs = furnView(k, p[3])[0]; if ((g.cat === 'wall') === isWall || FLATF(gs)) continue;          // walls may meet walls; rugs lie under anything
+    const b = atlas?.sprites?.[gs]; if (!b) continue; const ow = b[2] / atlas.tile / 2 - .12;
     if (Math.abs(p[1] - placing.x) < hw + ow && Math.abs(placing.y - p[2]) < .6) return isWall ? `ผนังทะลุ${g.name}ไม่ได้ ย้ายของออกก่อนหรือวางที่อื่น` : 'วางทะลุกำแพงไม่ได้ ขยับออกจากผนังกั้นห้องก่อน';
   }
   return '';
@@ -11232,11 +11235,11 @@ function layoutFurniture() {
       for (const k of h[2]) {
         const aqn = AQ_SLOTS[fbase(k)] || 0, aqf = aqn ? (h[15] || []).slice(aqi, aqi += aqn) : null;
         if (placing && placing.house === r.house && placing.k === k) continue;   // the piece being moved is drawn at the cursor
-        const pos = furnPos(h, k), sp = furnSpr(k); if (!(pos && pos[0] === fl && sp)) continue;
-        roomFurniture.push([sp, r.x + pos[1], r.y + pos[2], G.shop.furniture[fbase(k)]?.glow || null, aqf?.length ? { aq: aqf } : null, pos[3]]); hitAdd(r, k, sp, pos);
+        const pos = furnPos(h, k), [sp, fm] = furnView(k, pos?.[3]); if (!(pos && pos[0] === fl && sp)) continue;
+        roomFurniture.push([sp, r.x + pos[1], r.y + pos[2], G.shop.furniture[fbase(k)]?.glow || null, aqf?.length ? { aq: aqf } : null, fm]); hitAdd(r, k, sp, pos);
         addWall(G.shop.furniture[fbase(k)], sp, r.x + pos[1], r.y + pos[2]);
       }
-      if (placing && placing.house === r.house && placing.fl === fl) roomFurniture.push([furnSpr(placing.k), r.x + placing.x, r.y + placing.y, 'ghost', null, placing.flip]);
+      if (placing && placing.house === r.house && placing.fl === fl) { const [gs, gm] = furnView(placing.k, placing.flip); roomFurniture.push([gs, r.x + placing.x, r.y + placing.y, 'ghost', null, gm]); }
     }
   }
 }
