@@ -1,6 +1,6 @@
 'use strict';
 // node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms] [--js "code run in the page"]
-//   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide · [--steps "c:css|d:a>b|t:x,y|w:ms|s:name"] in order · [--after "js"] print a value at the end
+//   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide · [--steps "c:css|d:a>b|t:x,y|k:Key:ms|w:ms|s:name"] in order · [--after "js"] print a value at the end
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--tour "x,y|x,y"] one screenshot per spot (camera only, OUT_t1..) · [--noui] hide the HUD · [--size 1600x900]
 //   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--cpu 4] slow the CPU down 4x like a phone
@@ -87,6 +87,7 @@ const BENCH = secs => new Promise(done => {
     for (const st of String(arg('steps', '')).split('|').filter(Boolean)) {
       const [k, v] = [st[0], st.slice(2)];
       if (k === 'c') await p.locator(v).first().click().catch(e => console.log('steps: ' + e.message.split('\n')[0])); else if (k === 'd') await drag(v);
+      else if (k === 'k') { const [key, ms] = v.split(':'); await p.keyboard.down(key); await p.waitForTimeout(+ms); await p.keyboard.up(key); }   // k:ArrowRight:800 hold a key
       else if (k === 't') { const [x, y] = v.split(',').map(Number); await p.mouse.click(x, y); } else if (k === 'w') await p.waitForTimeout(+v);
       else if (k === 's') await p.screenshot({ path: OUT.replace(/\.png$/, `_${v}.png`) });
       await p.waitForTimeout(400);
