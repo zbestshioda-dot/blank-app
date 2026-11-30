@@ -2054,10 +2054,10 @@ function sus(a, kind) {
   while (L.length && t - L[0][0] > 7 * 86400e3) L.shift(); if (L.length > 400) L.shift(); a.sd = true;
   autoBan(a, kind);
 }
-function susSum(a) {   // the last 24 h: counts per kind and a weighted score (a few speed/far hits are normal lag)
+function susSum(a) {   // the last 24 h: counts per kind and a weighted score (a few speed/far/wall hits are normal lag)
   const by = {}; for (const [t, k, n] of a.susL || []) if (now() - t < 86400e3) by[k] = (by[k] || 0) + n;
   const df = docFlag(a); if (df?.sus) by.doc = 1; if (df?.bot) by.docbot = 1;
-  const score = Object.entries(by).reduce((s0, [k, n]) => s0 + (SUS_W[k] || 1) * (k === 'speed' || k === 'far' ? Math.max(0, n - 20) : n), 0);
+  const score = Object.entries(by).reduce((s0, [k, n]) => s0 + (SUS_W[k] || 1) * (k === 'speed' || k === 'far' || k === 'wall' ? Math.max(0, n - 20) : n), 0);
   return { score, rows: Object.entries(by).map(([k, n]) => [SUS_NM[k] || k, n]) };
 }
 // robot timing: a person never taps at exactly the same rhythm; 15 actions in a row with almost no jitter is a script
