@@ -1780,7 +1780,7 @@ const COOK = { chop: 2.5, fry: 3, boil: 5, grill: 4, window: { boil: 20, grill: 
 // the same on average as before (river ~38, lake ~56, sea ~72), so more species never means more money.
 const FISH = {
   river: [['sfish', 48], ['carp', 26], ['catfish', 24], ['tilapia', 10], ['snakehead', 4], ['eel', 3], ['guppy', 2.5], ['goldfish', 1], ['koi', 0.2], ['goldenfish', 0.02]],
-  lake:  [['sfish', 34], ['carp', 20], ['tilapia', 24], ['snakehead', 9], ['seabass', 4], ['trout', 4], ['guppy', 3], ['goldfish', 2], ['salmon', 1.2], ['koi', 0.45], ['chest', 0.1], ['goldenfish', 0.03]],
+  lake:  [['sfish', 34], ['carp', 20], ['catfish', 16], ['tilapia', 24], ['snakehead', 9], ['seabass', 4], ['trout', 4], ['guppy', 3], ['goldfish', 2], ['salmon', 1.2], ['koi', 0.45], ['chest', 0.1], ['goldenfish', 0.03]],
   temple:[['sfish', 30], ['carp', 22], ['tilapia', 16], ['goldfish', 3], ['tp_tapian', 9], ['tp_lotus', 6], ['tp_merit', 1.6], ['tp_turtle', 1.2], ['tp_koi', 0.35], ['tp_naga', 0.03]],
   sea:   [['sardine', 26], ['mackerel', 18], ['herring', 14], ['shrimp', 9], ['crab', 6], ['squid', 9], ['puffer', 3], ['snapper', 3], ['seabass', 4],
           ['clownfish', 1.2], ['angelfish', 1.2], ['octopus', 1.2], ['grouper', 1.2], ['tuna', 1.6], ['stingray', 0.8], ['lionfish', 0.3], ['seahorse', 0.25], ['swordfish', 0.25], ['hammerhead', 0.2], ['shark', 0.35], ['chest', 0.15], ['goldenfish', 0.025]],
