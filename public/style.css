@@ -2474,3 +2474,4 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 #msCut:not([data-ch="99"]) .ms99{display:none}
 #msCut[data-ch="99"]>:is(.msTitle,.msSkip,.msBar){z-index:1}#msCut[data-ch="99"]>.msBox{position:relative;z-index:1}
 #msCut[data-ch="99"] .msBox{background:rgba(5,10,12,.82);border-color:#3a6a6a}
+.tomeC{padding:0;background:none;border:0;box-shadow:none;min-height:0}

@@ -2758,6 +2758,8 @@ const RARITY = [null, { name: 'ธรรมดา', col: '#e8e8e8' }, { name: '�
 }
 // trash bins beggars can dig through (one station in front of each bin in town)
 PROPS.filter(p => /bin/.test(p.s) && areaAt(p.x, p.y)?.id === 'town').forEach((p, i) => STATIONS.push({ id: 'trash' + i, type: 'trash', label: 'ถังขยะ', icon: '🗑️', x: p.x, y: p.y + .7, r: 1.1, area: 'town' }));
+// 📕 the 10 secret tomes (server/tomes.js) wait beside these doors; invisible until you stand on one
+require('./tomes').TOMES.forEach((t, n) => { const d = STATIONS.find(s => s.id === 'door_' + t.bld || s.id === t.bld); if (d) STATIONS.push({ id: 'tome' + n, type: 'tome', n, label: 'มีบางอย่างซ่อนอยู่', icon: '✨', x: +(d.x + t.dx).toFixed(2), y: +(d.y + (t.dy || 0)).toFixed(2), r: .9, area: d.area || 'town' }); });
 // ================================================================= job staff: an NPC at every place that hires (and the rod seller)
 // Each gets its own talk spot next to the place's counter, so talking to staff and using the place are separate.
 {

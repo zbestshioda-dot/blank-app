@@ -2276,6 +2276,7 @@ function onAction() {
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'detc') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'clue', i: near.i }); }
   if (near.type === 'note') return dialog({ name: near.label, face: null, lines: [near.text], choices: [{ label: '👌 โอเค', fn: dialogClose }] });   // a plain readable sign
+  if (near.type === 'tome') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'take'); }   // 📕 a secret tome
   if (near.type === 'wish' || near.type === 'secret') { if (t < actCd) return; actCd = t + 900; return doAct(near.id, near.type === 'wish' ? 'toss' : 'read'); }
   if (panel?.st === near.id) { closePanel(); return; }
   if (dlgQ) { dlgTap(); return; }
@@ -2567,7 +2568,7 @@ function draw(t) {
     const px = s.x * TS + X, py = s.y * TS + Y;
     if (px < -60 || py < -60 || px > VW + 60 || py > VH + 60) continue;
     const isNear = near && near.id === s.id;
-    if (/^(door|exit|bed|hbed|chair|seat|staff|sdesk|trash|wish|secret|note|gym|rgate|ranch)$/.test(s.type) && !isNear) continue;
+    if (/^(door|exit|bed|hbed|chair|seat|staff|sdesk|trash|wish|secret|tome|note|gym|rgate|ranch)$/.test(s.type) && !isNear) continue;
     if ((s.type === 'lk' || s.type === 'lksky') && !lkOnC()) continue;
     if (s.until && Date.now() + clockOff >= s.until) continue;
     if (s.type === 'door' && s.house !== undefined) continue;
@@ -5353,6 +5354,7 @@ const FN = {
   openHomes() { send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
   homeVisit: m => { send({ t: 'homevisit', id: m.id }); closePanel(); },
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
+  tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .9)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
   jOpen(m) { if (panel) { panel.open = m.id; refreshPanel(true); } },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
   folkTab(m) { if (panel) { panel.tab = m.tab; refreshPanel(true); } },
@@ -6040,6 +6042,16 @@ const FOLK_HI = {
   folk_m4: ['หือ... สวัสดีหลาน', 'อ้าว ไอ้หนู{n} มานั่งด้วยกันสิ', '{n} มาพอดี ตามีเรื่องสมัยก่อนจะเล่า', '{n}~ เดี๋ยวตาให้ดูพระเครื่ององค์โปรด', '{n}! หลานรักของตา! ตาดีใจทุกครั้งที่เห็นหน้า'],
   folk_m5: ['สวัสดีครับ! (กำลังเคี้ยวขนม)', 'พี่{n}! กินขนมไหมครับ', 'พี่{n}! ผมได้เกรดสามวิชาเลขด้วย!', 'พี่{n}~ ช่วยติวการบ้านหน่อยได้ไหม นะๆๆ', 'พี่{n}! ฮีโร่ของผม! โตขึ้นผมจะเท่แบบพี่'],
 };
+// 📕 secret tomes (public/assets/tomes.webp: 10 covers 96x112, then 6 open pages 192x120)
+const tomeImg = (k, i, z = 1) => { const c = k === 'c', w = (c ? 96 : 192) * z, h = (c ? 112 : 120) * z;
+  return `<span style="display:inline-block;vertical-align:middle;width:${w}px;height:${h}px;background:url(assets/tomes.webp?v=1) no-repeat ${-(c ? i * 96 : (i % 6) * 192) * z}px ${c ? 0 : -112 * z}px/${1152 * z}px ${232 * z}px;image-rendering:pixelated"></span>`; };
+const tomePage = T => `<div style="text-align:center;margin-top:6px">${tomeImg('p', T.n, 1.4)}</div><div class="jobbox">📜 <i>"${esc(T.clue)}"</i><br><small>มุมกระดาษมีคำเขียนจางๆ: <b>${esc(T.code)}</b></small></div>`;
+function tomeBoard() {
+  const got = me.tome || [], F = me.tomeF || {}, open = me.tomeOpen || 2;
+  const cell = n => { const T = got.find(o => o.n === n), f = F[n];
+    return `<div style="text-align:center;width:62px">${T ? B(tomeImg('c', n, .6), { fn: 'tomeRead', n }, 'tomeC') : `<span style="display:inline-block;width:58px;height:67px;line-height:67px;background:#0003;border-radius:6px;font-size:22px">${n < open ? '❔' : '🔒'}</span>`}<small style="display:block;line-height:1.1">${f ? '🥇' + esc(f.n) : n < open ? '' : 'เร็วๆ นี้'}</small></div>`; };
+  return `<div class="jobbox">📕 <b>ตำราลับ 10 เล่มหายไปจากหอสมุด</b> (${got.length}/10)<div class="sub">${got.length ? 'แตะปกเพื่ออ่านหน้าลับอีกครั้ง' : 'ข่าวลือว่า... เล่มแรกจะตื่นตอนที่ทั้งเมืองหลับ ใกล้ๆ ประตูหอสมุดนี่เอง'} · ปลดเพิ่มสัปดาห์ละเล่ม · 🥇 = คนแรกของเมืองที่เจอ</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${Array.from({ length: 10 }, (_, n) => cell(n)).join('')}</div></div>`;
+}
 // easter eggs: coin in the fountain, a secret sign, the disguised mayor, the legendary fish
 function eggFx(m) {
   document.querySelectorAll('#reqs .req.egg').forEach(e => e.remove());
@@ -6052,6 +6064,15 @@ function eggFx(m) {
   } else if (m.k === 'secret') {
     FX.play('chime'); FX.burst(x, y - .6, '#9be7ff', 22); FX.ring(x, y, '#ffffff', 900, 1.6);
     pop(`🪧 <b>"คุณเจอที่ลับแล้ว!"</b><br>ได้ 💎${m.gems} · เจอแล้ว ${m.n}/5 จุด${m.frame ? `<br><br>🖼️ <b>เจอครบทุกจุด! ได้กรอบพิเศษ "${esc(m.frame)}"</b> ใส่ได้ที่โปรไฟล์ → กรอบรูป` : ''}`, [['เยี่ยม!', 'good', () => { }]], 10000);
+  } else if (m.k === 'tome') {           // 📕 a secret tome: its page + the riddle for the next one + a cheat code
+    FX.play('levelup'); for (let i = 0; i < 4; i++) setTimeout(() => { FX.burst(x, y - .6, ['#ff4d6d', '#5ad1ff', '#7dff8a', '#c08bff'][i], 24); FX.ring(x, y, '#ffe58a', 1000, 2); }, i * 200);
+    const T = { n: m.n, name: m.name, clue: m.clue, code: m.code };
+    pop(`${tomeImg('c', m.n, .9)} <b>ได้ตำราลับ "${esc(T.name)}"</b> (${m.got}/10) · 💎${m.gems}${m.first ? '<br>🥇 <b>คุณคือคนแรกของเมืองที่เจอเล่มนี้!</b>' : ''}<br>${tomePage(T)}${m.done ? '<br>🧠 <b>ไขครบทั้ง 10 เล่มแล้ว!</b>' : ''}`, [['📖 เก็บไว้', 'good', () => { }]], 30000);
+  } else if (m.k === 'cheat') {          // 🎮 a cheat code typed in chat: emoji rain only you see
+    const e = ['👁️', '🌀', '⚛️', '🟢', '🐟', '💀', '🕷️', '🔮', '🟣', '🧠'][m.n] || '✨';
+    FX.play(m.again ? 'pop' : 'chime');
+    if (!m.again) for (let i = 0; i < 24; i++) setTimeout(() => FX.float(x + (Math.random() - .5) * 6, y - 1 - Math.random() * 2, e, '#fff', .7), i * 90);
+    toastNow(m.again ? 'สูตรนี้ใช้วันนี้ไปแล้ว พรุ่งนี้ลองใหม่' : '🎮 สูตรโกงทำงาน!', e);
   } else if (m.k === 'mayor') {
     closePanel(); FX.play(m.again ? 'pop' : 'levelup');
     if (!m.again) { FX.burst(x, y - .6, '#ffd34d', 30); FX.ring(x, y, '#ffd34d', 1000, 2); }
@@ -7382,6 +7403,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30tome1', d: '30 พ.ย.', items: ['📕 ตำราลับ 10 เล่มหายไปจากหอสมุด! ซ่อนอยู่ทั่วเมือง ตื่นเฉพาะเวลาที่ใช่ · เล่มแรกตื่นตอนทั้งเมืองหลับ', '🥇 คนแรกที่เจอแต่ละเล่ม ชื่อติดบอร์ดหอสมุดตลอดไป · ปลดเพิ่มสัปดาห์ละเล่ม', '🎮 ในตำรามีสูตรลับ ลองพิมพ์ในแชทดู...'] },
   { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix12', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix11', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
@@ -9282,7 +9304,7 @@ function renderPanel(p) {
         ${B('🏳️ ส่งคดีคืน', { t: 'det', op: 'quit' }, 'warn')}`;
     }
     case 'library': {
-      return `<h2>📚 หอสมุดเมือง</h2><div class="sub">${hoursTxt('library')} · เงียบๆ หน่อยนะ มีคนอ่านหนังสืออยู่</div>
+      return `<h2>📚 หอสมุดเมือง</h2>${tomeBoard()}<div class="sub">${hoursTxt('library')} · เงียบๆ หน่อยนะ มีคนอ่านหนังสืออยู่</div>
         <div class="jobbox">📖 <b>ยืมหนังสืออ่าน</b> นั่งอ่านเงียบๆ ช่วยให้ใจสงบ (สุข +6 · อ่านได้ทุก 10 นาที)<br>${B('📖 อ่านหนังสือ', { t: 'act', st, a: 'read' }, 'primary big')}</div>
         <div class="jobbox">🕵️ <b>สำนักงานนักสืบ</b> อยู่มุมขวาของหอสมุด · คุยกับ<b>ผู้กองเดช</b>เพื่อสมัครเป็นนักสืบเอกชนหรือรับคดี</div>
         <div class="sub">🪑 มุมอ่านหนังสือด้านล่าง: นั่งพักที่โซฟาหรืออาร์มแชร์ได้</div>`;
