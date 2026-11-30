@@ -37,6 +37,18 @@ ITEMS = [
     ('xl_sofab', 2.2, [(1512, 28, 1853, 232)]),
     ('xl_sofao', 2.2, [(942, 3, 1273, 228)]),
 ]
+# 🔨 craft-only pieces (workshop recipes, server/data.js CRAFTS) cut later from the same sheet: python3 tools/add_living_furn.py craft
+CRAFT = [
+    ('xl_cushion', 1.0, [(130, 240, 243, 332)]),
+    ('xl_stool', 0.7, [(710, 1372, 810, 1490)]),
+    ('xl_roundtable', 0.9, [(818, 1342, 935, 1490)]),
+    ('xl_cabinet', 1.6, [(935, 948, 1168, 1150)]),
+    ('xl_curtain', 1.6, [(360, 1062, 585, 1225)]),
+    ('xl_redarm', 1.2, [(1305, 3, 1505, 345)]),
+    ('xl_sidetable', 1.4, [(940, 295, 1160, 575)]),
+    ('xl_greenchair', 0.7, [(365, 1310, 465, 1490)]),
+    ('xl_woodart', 0.7, [(825, 255, 930, 430)]),
+]
 VIEWS = ['', '_s', '_b']
 
 def cut(sheet, box):
@@ -47,11 +59,11 @@ def cut(sheet, box):
     keep = ndimage.binary_fill_holes(keep) & fg | keep
     im = Image.fromarray(np.dstack([a, np.where(keep & fg, 255, 0)]).astype(np.uint8)); return im.crop(im.getbbox())
 
-def main():
+def main(items=ITEMS):
     sheet = np.asarray(Image.open(SHEET).convert('RGB')).astype(int)
     atlas = Image.open(IMG).convert('RGBA'); data = json.load(open(JS))
     x, y, rowh, placed = 0, data['size'][1] + 2, 0, []
-    for name, wt, boxes in ITEMS:
+    for name, wt, boxes in items:
         ims = [cut(sheet, b) for b in boxes]; k = wt * TILE / ims[0].width
         for v, im in zip(VIEWS, ims):
             im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
@@ -66,7 +78,7 @@ def main():
 if __name__ == '__main__':
     if '--preview' in sys.argv:          # only draw the cuts on green, atlas untouched
         sheet = np.asarray(Image.open(SHEET).convert('RGB')).astype(int); ims = []
-        for name, wt, boxes in ITEMS:
+        for name, wt, boxes in (CRAFT if 'craft' in sys.argv else ITEMS):
             c = [cut(sheet, b) for b in boxes]; k = wt * TILE * 2 / c[0].width
             ims += [i.resize((round(i.width * k), round(i.height * k))) for i in c]
         W = 1400; pv = Image.new('RGBA', (W, 1600), (90, 140, 90, 255)); x = y = rh = 0
@@ -74,4 +86,4 @@ if __name__ == '__main__':
             if x + i.width > W: x, y, rh = 0, y + rh + 8, 0
             pv.alpha_composite(i, (x, y)); x += i.width + 8; rh = max(rh, i.height)
         pv.crop((0, 0, W, y + rh)).save(sys.argv[-1])
-    else: main()
+    else: main(CRAFT if 'craft' in sys.argv else ITEMS)

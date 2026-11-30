@@ -1831,6 +1831,7 @@ addEventListener('keydown', e => {
   if (K(e) === 'm') { if ($('#mapView').classList.contains('hidden')) { mapZoom = 1; openMap(); } else $('#mapX').click(); }
   if (K(e) === 'q') openPanel({ kind: 'quests' });
   if (K(e) === 'h' || K(e) === '?') openPanel({ kind: 'keys' });
+  if (K(e) === 'v') $('#eyeBtn')?.click();   // 👁️ hide / show every button (photo mode)
   if (K(e) === 'p') openPanel({ kind: 'phone' });
   if (K(e) === 'r') $('#restBtn').click();
   if (K(e) === 'f') talk();
@@ -7381,6 +7382,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔨 <b>โรงช่างคราฟมีของใหม่ 9 ชิ้น</b> เบาะรองนั่ง สตูล โต๊ะกลมคลุมผ้า ตู้ม่านลายดาว โซฟาเบาะลายแดง ฯลฯ · ใช้ผ้า🧵 กับไม้🪵 เป็นหลัก (ผ้าได้ตอนทำงานเข้ากะ)'] },
   { v: '2026-11-30fix12', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix11', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix10', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
@@ -8937,7 +8939,7 @@ function craftHtml(st) {
     const need = Object.entries(r.in).map(([k, q]) => `<span style="${(inv[k] || 0) >= q ? '' : 'color:#e05555'}">${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)} ${inv[k] || 0}/${q}</span>`).join(' · ');
     return `<div class="item"><div class="em">${f.icon}</div><div class="nm"><b>${esc(f.name)}</b>${f.glow ? ' ✨ <small>ตำนาน เรืองแสง</small>' : ''}${r.season ? ' <small>🎄 เฉพาะธันวาคม</small>' : ''}<small>ความสบาย +${f.comfort} · ${need}</small></div>${own.includes(r.id) ? '<small>✅ มีแล้ว</small>' : B('🔨 คราฟ', { t: 'act', st, a: 'make', rid: r.id }, 'primary', !ok)}</div>`;
   }).join('');
-  return `<h2>🔨 โรงช่างคราฟ</h2><div class="sub">ของที่นี่ร้านไหนก็ไม่มีขาย · วัตถุดิบ 🪵🧵🐚💠 ได้ระหว่างตกปลา เก็บผัก และทำงาน · 💎 ชิ้นส่วนเพชรซื้อที่นี่หรือได้จากอันดับ 1–3 แข่งตกปลา · ของที่คราฟส่งไปบ้าน (ยังไม่มีบ้านก็เก็บไว้ให้)</div><div class="list">${rows}</div>
+  return `<h2>🔨 โรงช่างคราฟ</h2><div class="sub">ของที่นี่ร้านไหนก็ไม่มีขาย · 🧵ผ้า 🪵ไม้ ได้ตอนทำภารกิจอาชีพเสร็จ (ทุกอาชีพ) · 🪵ไม้ได้ตอนเก็บผักด้วย · 🐚เปลือกหอยได้ตอนตกปลา · 💠คริสตัลได้ทุกทาง (ยาก) · 💎 ชิ้นส่วนเพชรซื้อที่นี่หรือได้จากอันดับ 1–3 แข่งตกปลา · ของที่คราฟส่งไปบ้าน (ยังไม่มีบ้านก็เก็บไว้ให้)</div><div class="list">${rows}</div>
     <div class="grid2" style="margin-top:8px">${B(`💎 ชิ้นส่วนเพชร x1 (💎${G.shardGems})`, { t: 'act', st, a: 'shard', n: 1 }, '', (me.gems || 0) < G.shardGems)}${B(`💎 x5 (💎${G.shardGems * 5})`, { t: 'act', st, a: 'shard', n: 5 }, '', (me.gems || 0) < G.shardGems * 5)}</div>`;
 }
 function renderPanel(p) {
@@ -9696,7 +9698,7 @@ function renderPanel(p) {
       return `<h2>⌨️ เล่นบนคอม</h2><div class="sub">ใช้ได้ทั้งคีย์บอร์ดและเมาส์ · กด <kbd>H</kbd> เพื่อเปิดหน้านี้อีกครั้ง</div><div class="keyGrid">
         ${K('W A S D', 'เดิน (หรือปุ่มลูกศร)')}${K('Shift', 'กดค้างเพื่อวิ่ง')}${K('E Space', 'ใช้งาน / เข้าอาคาร / ดึงเบ็ด')}${K('F', 'คุยกับคนใกล้ๆ')}
         ${K('R', 'นั่งพัก')}${K('Enter T', 'พิมพ์แชท')}${K('B I', 'กระเป๋า')}${K('P', 'มือถือ')}
-        ${K('M', 'แผนที่')}${K('Q', 'เควสต์')}${K('Esc', 'ปิดหน้าต่าง')}${K('H', 'คีย์ลัด (หน้านี้)')}
+        ${K('M', 'แผนที่')}${K('Q', 'เควสต์')}${K('Esc', 'ปิดหน้าต่าง')}${K('H', 'คีย์ลัด (หน้านี้)')}${K('V', '👁️ ซ่อน/แสดงปุ่มทั้งหมด (ถ่ายรูป)')}
         ${K('🖱️คลิก', 'คลิกพื้นเพื่อเดินไปตรงนั้น · คลิกคนเพื่อดูข้อมูล')}${K('🖱️กดค้าง', 'เดินตามเมาส์')}${K('🖱️ล้อ', 'ซูมเข้า/ออก')}</div>`;
     }
     case 'help':
@@ -10109,10 +10111,10 @@ fetch('assets/pets.json?v=5').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v47').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v48').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v47';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v48';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in

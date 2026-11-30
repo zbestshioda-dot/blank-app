@@ -1694,6 +1694,16 @@ const CRAFTS = [
   { id: 'cr_bonsai', in: { wood: 5, crystal: 2, tomato: 5 } },
   { id: 'cr_tank',   in: { shell: 10, crystal: 4, koi: 1 } },
   { id: 'cr_arch',   in: { wood: 20, crystal: 6, gshard: 3 } },   // legend: glows
+  // 🧵 30 Nov: cloth-and-wood pieces (art: tools/sheets/living_furn.jpg, tools/add_living_furn.py craft)
+  { id: 'cr_cushion', in: { cloth: 4 } },
+  { id: 'cr_stool',   in: { wood: 3, cloth: 3 } },
+  { id: 'cr_rtable',  in: { wood: 4, cloth: 6 } },
+  { id: 'cr_gchair',  in: { wood: 4, cloth: 5 } },
+  { id: 'cr_woodart', in: { wood: 6, crystal: 1 } },
+  { id: 'cr_stable',  in: { wood: 10 } },
+  { id: 'cr_curtain', in: { cloth: 12, wood: 4, crystal: 1 } },
+  { id: 'cr_cabinet', in: { wood: 14, shell: 4 } },
+  { id: 'cr_redarm',  in: { wood: 6, cloth: 14, crystal: 2 } },
   // 🎄 Christmas: December only (season = Thai calendar month)
   { id: 'xm_tree',    in: { snow: 15, wood: 6 }, season: 12 },
   { id: 'xm_snowman', in: { snow: 25, cloth: 3 }, season: 12 },
@@ -1703,7 +1713,7 @@ const CRAFTS = [
   { id: 'xm_globe',   in: { snow: 30, crystal: 4, gshard: 2 }, season: 12 },   // legend: glows
 ];
 // chance per stat event (one roll per material)
-const MAT_DROPS = { fish: [['shell', .12], ['crystal', .03], ['snow', .15, 12]], harvest: [['wood', .25], ['crystal', .03], ['snow', .15, 12]], shifts: [['wood', .3], ['cloth', .25], ['crystal', .03], ['snow', .2, 12]] };   // [id, chance, only in this month]
+const MAT_DROPS = { fish: [['shell', .12], ['crystal', .03], ['snow', .15, 12]], harvest: [['wood', .25], ['crystal', .03], ['snow', .15, 12]], shifts: [['wood', .3], ['cloth', .25], ['crystal', .03], ['snow', .2, 12]], jobmis: [['cloth', .35], ['wood', .3], ['crystal', .02], ['snow', .15, 12]] };   // jobmis: any job's mission done (shifts = office only)   // [id, chance, only in this month]
 const SHARD_GEMS = 20;
 // 🗝️ treasure cave: a ticket per run, a few runs a day; ancient coins 🪙 buy help for the next run
 const DUNGEON = { ticket: 300, perDay: 4, prize: [30, 20, 10],
@@ -2310,6 +2320,15 @@ const FURNITURE = {
   cr_shelf:   { name: 'ชั้นโชว์เปลือกหอย', icon: '🐚', price: 0, comfort: 3, cat: 'fun', spr: 'xc_shelf', craft: 1 },
   cr_bonsai:  { name: 'บอนไซคริสตัล', icon: '🌳', price: 0, comfort: 4, cat: 'garden', spr: 'xc_bonsai', craft: 1 },
   cr_tank:    { name: 'ตู้ปลามุกคริสตัล', icon: '🐠', price: 0, comfort: 5, cat: 'fun', spr: 'xc_tank', craft: 1 },
+  cr_cushion: { name: 'เบาะรองนั่งผ้าฝ้าย', icon: '🟦', price: 0, comfort: 1, cat: 'fun', spr: 'xl_cushion', craft: 1 },
+  cr_stool:   { name: 'สตูลบุนวม', icon: '🪑', price: 0, comfort: 1, cat: 'fun', spr: 'xl_stool', craft: 1 },
+  cr_rtable:  { name: 'โต๊ะกลมคลุมผ้า', icon: '🔵', price: 0, comfort: 2, cat: 'fun', spr: 'xl_roundtable', craft: 1 },
+  cr_gchair:  { name: 'เก้าอี้บุผ้ากำมะหยี่เขียว', icon: '🪑', price: 0, comfort: 2, cat: 'fun', spr: 'xl_greenchair', craft: 1 },
+  cr_woodart: { name: 'ภาพไม้ลายคลื่น', icon: '🖼️', price: 0, comfort: 2, cat: 'fun', spr: 'xl_woodart', craft: 1 },
+  cr_stable:  { name: 'โต๊ะไม้ระแนง', icon: '🪵', price: 0, comfort: 2, cat: 'fun', spr: 'xl_sidetable', craft: 1 },
+  cr_curtain: { name: 'ตู้ม่านลายดาว', icon: '🌌', price: 0, comfort: 3, cat: 'fun', spr: 'xl_curtain', craft: 1 },
+  cr_cabinet: { name: 'ตู้ไม้ลายวงกลม', icon: '🗄️', price: 0, comfort: 3, cat: 'fun', spr: 'xl_cabinet', craft: 1 },
+  cr_redarm:  { name: 'โซฟาเบาะลายแดง', icon: '🛋️', price: 0, comfort: 4, cat: 'fun', spr: 'xl_redarm', craft: 1 },
   cr_arch:    { name: 'ซุ้มประตูเพชรเรืองแสง', icon: '✨', price: 0, comfort: 6, cat: 'garden', spr: 'xc_arch', craft: 1, glow: '#7ff5ff' },
   // 👑 one-of-a-kind pieces sold only in the weekly auction (one owner in the whole town); craft: 1 keeps them out of every shop
   // 🗝️ treasure-cave coin shop (🪙 ancient coins, not baht): one of each
