@@ -4211,6 +4211,7 @@ function act(a, m) {
       const r = TM.take(a, s.n, { h: hourNow(), rain: ev('rain'), dow: TM.thaiDow(now()) }, now(), tomeFirst);
       if (r.err) return toast(a, `✨ ${r.err}`, r.have ? '📕' : '✨', false);
       a.gems = (a.gems || 0) + TM.GEMS + (r.done ? TM.DONE_GEMS : 0); stat(a, 'tomes', a.tome.length, true); joy(a, 8);
+      if (r.done) { a.frames = a.frames || []; if (!a.frames.includes(TM.DONE_FRAME)) a.frames.push(TM.DONE_FRAME); a.frame = TM.DONE_FRAME; }
       if (r.first) { bugsDirty = true; dirty = true; for (const p of online.values()) if (p !== a) toast(p, `📕 ${a.name} เป็นคนแรกที่เจอตำราลับเล่มที่ ${s.n + 1}!`, '🥇'); }
       const T = TM.TOMES[s.n];
       feed(r.done ? `🧠📕 ${a.name} ไขตำราลับครบทั้ง 10 เล่ม!` : r.first ? `📕✨ ${a.name} เป็นคนแรกของเมืองที่เจอตำรา "${T.name}"!` : `📕 ${a.name} เจอตำราลับเล่มที่ ${s.n + 1}`);

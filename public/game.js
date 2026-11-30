@@ -6069,7 +6069,7 @@ function eggFx(m) {
   } else if (m.k === 'tome') {           // 📕 a secret tome: its page + the riddle for the next one + a cheat code
     FX.play('levelup'); for (let i = 0; i < 4; i++) setTimeout(() => { FX.burst(x, y - .6, ['#ff4d6d', '#5ad1ff', '#7dff8a', '#c08bff'][i], 24); FX.ring(x, y, '#ffe58a', 1000, 2); }, i * 200);
     const T = { n: m.n, name: m.name, clue: m.clue, code: m.code };
-    pop(`${tomeImg('c', m.n, .45)} <b>ได้ตำราลับ "${esc(T.name)}"</b> (${m.got}/10) · 💎${m.gems}${m.first ? '<br>🥇 <b>คุณคือคนแรกของเมืองที่เจอเล่มนี้!</b>' : ''}<br>${tomePage(T)}${m.done ? '<br>🧠 <b>ไขครบทั้ง 10 เล่มแล้ว!</b>' : ''}`, [['📖 เก็บไว้', 'good', () => { }]], 30000);
+    pop(`${tomeImg('c', m.n, .45)} <b>ได้ตำราลับ "${esc(T.name)}"</b> (${m.got}/10) · 💎${m.gems}${m.first ? '<br>🥇 <b>คุณคือคนแรกของเมืองที่เจอเล่มนี้!</b>' : ''}<br>${tomePage(T)}${m.done ? '<br>🧠 <b>ไขครบทั้ง 10 เล่มแล้ว!</b><br>🕸️ ได้กรอบ <b>ใยแมงมุม</b> (ใส่ให้แล้ว) + ฉายา <b>«ผู้ไขตำราทั้งสิบ»</b>' : ''}`, [['📖 เก็บไว้', 'good', () => { }]], 30000);
   } else if (m.k === 'cheat') {          // 🎮 a cheat code typed in chat: emoji rain only you see
     const e = ['👁️', '🌀', '⚛️', '🟢', '🐟', '💀', '🕷️', '🔮', '🟣', '🧠'][m.n] || '✨';
     FX.play(m.again ? 'pop' : 'chime');
@@ -6896,7 +6896,7 @@ function paintPortrait() {
 }
 // a profile frame drawn over a photo of size ~ sz/1.6 centred in the same box (the frame's hole sits on the centre)
 let FRAMES_AT = null;
-fetch('assets/frames.json?v=2').then(r => r.json()).then(j => { FRAMES_AT = j; if (me) paintPortrait(); }).catch(() => { });
+fetch('assets/frames.json?v=3').then(r => r.json()).then(j => { FRAMES_AT = j; if (me) paintPortrait(); }).catch(() => { });
 function frameHtml(id, sz, fit = true) {
   if (!FRAMES_AT || id < 0) return '';
   const [hx, hy] = FRAMES_AT.holes[id] || [.5, .5], c = FRAMES_AT.cols, sp = id >= 24, sz0 = sz;
@@ -7163,7 +7163,7 @@ function econHtml() {   // today's pump board and the economy mood (stats panel)
 function frameRows() {
   const own = me.frames || [], cur = me.frame ?? -1, pic = myPic || facePng();
   const card = f => { const has = own.includes(f.id), on = cur === f.id;
-    const btn = f.locked && !has ? (me.admin ? B(on ? 'ใส่อยู่ ✓' : '👑 ลองใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? 'primary' : '') : `<small>🔒 ${f.id === 30 ? 'ที่ลับครบ 5 จุด' : 'เร็วๆ นี้'}</small>`)
+    const btn = f.locked && !has ? (me.admin ? B(on ? 'ใส่อยู่ ✓' : '👑 ลองใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? 'primary' : '') : `<small>🔒 ${f.id === 30 ? 'ที่ลับครบ 5 จุด' : f.id === 36 ? 'ตำราลับครบ 10 เล่ม' : 'เร็วๆ นี้'}</small>`)
       : has ? B(on ? 'ถอด' : 'ใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? '' : 'good') : f.gem ? B(`💎${f.gem}`, { t: 'frame', op: 'buy', id: f.id }, 'primary', (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'frame', op: 'buy', id: f.id }, 'good', me.money < f.price);
     return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}" alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
   const sec = (t, list) => `<div class="secT">${t}</div><div class="frmGrid">${list.map(card).join('')}</div>`;
@@ -7409,6 +7409,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30web36', d: '30 พ.ย.', items: ['🕸️ <b>กรอบใยแมงมุม</b> กรอบพิเศษเรืองแสงม่วง-แดง ได้เมื่อไขตำราลับครบ 10 เล่มเท่านั้น', '🏅 ไขครบได้ฉายาในตำนาน «ผู้ไขตำราทั้งสิบ» + 💎100'] },
   { v: '2026-11-30dlgx', d: '30 พ.ย.', items: ['💬 คุยกับชาวเมือง: แตะที่ไหนก็ได้นอกกล่องข้อความ เพื่อออกจากบทสนทนาได้ทันที'] },
   { v: '2026-11-30bugimg', d: '30 พ.ย.', items: ['🐞 แก้แล้ว: แจ้งบัคแบบแนบรูปส่งไม่ไป (กดแล้วเงียบ) ตอนนี้ส่งได้แล้ว ขอบคุณที่แจ้งกันมานะ'] },
   { v: '2026-11-30tome3', d: '30 พ.ย.', items: ['📕 ชาวเมืองเริ่มลือกันเรื่องตำราที่หายไป... ลองเข้าหอสมุด บาร์ หรือร้านเบเกอรี่ดู', '🥇 ใครเจอตำราเป็นคนแรก ทั้งเมืองจะได้รู้ทันที', '✉️ มีจดหมายลึกลับส่งถึงบางคน...'] },

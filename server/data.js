@@ -1822,6 +1822,7 @@ const FRAMES = [
   ['หัวใจ', 2500], ['แมวเหมียว', 3000], ['กระต่ายโบว์', 3000], ['น้องหมา', 3000], ['ลูกกวาด', 3500], ['ป่าเห็ด', 3500],
   ['มงกุฎราชา', 20000, 1, 1], ['ปีกเทวดา', 15000, 1, 1], ['ปีศาจ', 15000, 1, 1], ['เปลวเพลิง', 15000, 1, 1], ['คริสตัลน้ำแข็ง', 15000, 1, 1], ['สายฟ้า', 0, 1],
   ['กาแล็กซี', 0, 1], ['สายรุ้ง', 12000, 1, 1], ['นีออน', 12000, 1, 1], ['ลายไทย', 0, 1], ['ดอกบัว', 0, 1], ['สายน้ำ', 0, 1],
+  ['ใยแมงมุม', 0, 1],   // 36: reward for all 10 secret tomes
 ].map(([name, price, special, open], id) => ({ id, name, price, special: !!special, locked: !!special && !open }));   // 4th flag: a special frame that is on sale
 // 💎 four of the plainer special frames are sold for gems (the rest stay locked)
 for (const f of FRAMES) if (['สายฟ้า', 'ดอกบัว', 'สายน้ำ', 'ลายไทย'].includes(f.name)) { f.locked = false; f.gem = 50; }
@@ -2608,6 +2609,7 @@ const ACHIEVEMENTS = [
   { id: 'bus99_12', r: 7, c: null, stat: 'bus99', n: 12, title: 'ผู้โดยสารคนที่ 13', desc: 'สะสมตั๋วรถเมล์สาย 99 ครบทั้ง 12 ใบ' },
   { id: 'egg_legend', r: 7, c: null, stat: 'legendfish', n: 1, title: 'ผู้พิชิตตำนาน', desc: 'ตกปลาในตำนานได้', secret: 1 },
   { id: 'egg_explore', r: 4, c: null, stat: 'secrets', n: 1, title: 'นักสำรวจ', desc: 'เจอที่ลับในเมือง', secret: 1 },
+  { id: 'tome10', r: 7, c: null, stat: 'tomes', n: 10, title: 'ผู้ไขตำราทั้งสิบ', desc: 'ไขตำราลับครบ 10 เล่ม', secret: 1 },
   { id: 'egg_explore5', r: 5, c: null, stat: 'secrets', n: 5, title: 'นักสำรวจตัวจริง', desc: 'เจอที่ลับครบทั้ง 5 จุด', secret: 1 },
   { id: 'egg_mayor', r: 4, c: null, stat: 'mayorfound', n: 1, title: 'ตาเหยี่ยว', desc: 'จับได้ว่านายกฯ ปลอมตัวมาเดินเล่น', secret: 1 },
   { id: 'egg_wish', r: 3, c: null, stat: 'wishwin', n: 1, title: 'ดวงเฮง', desc: 'โยนเหรียญที่น้ำพุแล้วได้เงินก้อน', secret: 1 },

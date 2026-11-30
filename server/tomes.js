@@ -2,7 +2,7 @@
 // They must be found in order; the page of tome n holds the riddle for tome n+1 and one cheat code (typed in chat).
 // One more tome unlocks each week (2 at launch). The first finder of each tome is kept forever on the library board.
 const WEEK = 7 * 864e5, START = Date.UTC(2026, 10, 29, 17);   // Mon 30 Nov 2026, 00:00 Thai time
-const GEMS = 5, DONE_GEMS = 100;
+const GEMS = 5, DONE_GEMS = 100, DONE_FRAME = 36;   // all 10: 💎100 + the spider-web frame (+ title tome10)
 const inH = (h, a, b) => (a <= b ? h >= a && h < b : h >= a || h < b);   // game hour window, may wrap midnight
 // bld = the building whose door it waits beside (dx tiles along the road); ok(a, c) with c = { h: game hour, rain, dow: Thai weekday 0=Sun }
 const TOMES = [
@@ -50,4 +50,4 @@ function cheat(a, text, day) {
   if (u.u.includes(n)) return { n, again: 1 };
   u.u.push(n); return { n };
 }
-module.exports = { TOMES, GEMS, DONE_GEMS, START, WEEK, inH, open, thaiDow, take, cheat };
+module.exports = { TOMES, GEMS, DONE_GEMS, DONE_FRAME, START, WEEK, inH, open, thaiDow, take, cheat };
