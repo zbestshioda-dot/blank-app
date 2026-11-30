@@ -2453,3 +2453,5 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 .revBars .rl{width:84px;flex:none;white-space:nowrap}.revBars .rt{flex:1;height:10px;background:rgba(0,0,0,.15);border-radius:6px;overflow:hidden}
 .revBars .rf{display:block;height:100%;background:linear-gradient(90deg,#ffb43c,#ffd770)}.revBars .rn{width:28px;text-align:right;font-weight:700}
 .revBars .mine .rl{font-weight:700;color:#e07b00}.revBars small{display:block;font-size:11px;opacity:.75;margin-top:3px}
+#decoTray.store{justify-content:center;border-style:dashed;background:rgba(60,30,14,.92)}
+#decoTray .dtStore{flex:1;display:flex;align-items:center;justify-content:center;min-height:58px;color:#ffd770;font-weight:700;font-size:14px;cursor:pointer;text-align:center}

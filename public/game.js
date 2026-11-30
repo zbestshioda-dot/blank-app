@@ -1904,6 +1904,8 @@ cv.addEventListener('pointermove', e => {
 const fDragEnd = e => {
   if (!fDrag || fDrag.id !== e.pointerId) return;
   const d = fDrag; fDrag = null; e.stopImmediatePropagation();
+  const tr = $('#decoTray'), tb = tr && !tr.classList.contains('hidden') && tr.getBoundingClientRect();
+  if (d.moved && placing && !placing.brush && tb && e.clientY >= tb.top - 10 && e.clientX >= tb.left && e.clientX <= tb.right) return $('#plStore')?.click();   // dropped on the tray: put away
   if (d.moved && placing && !placing.brush && (d.drop || !placeBad())) $('#plOk')?.click();   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
 };
 cv.addEventListener('pointerup', fDragEnd, true); cv.addEventListener('pointercancel', fDragEnd, true);
@@ -7332,6 +7334,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30store31', d: '30 พ.ย.', items: ['📦 <b>เก็บเฟอร์นิเจอร์ง่ายขึ้น</b>: แตะของในบ้านเพื่อยก แถบล่างจะเปลี่ยนเป็นช่องใหญ่ "เก็บเข้าคลัง" แตะ หรือลากของมาปล่อยตรงนั้นได้เลย'] },
   { v: '2026-11-30newsall30', d: '30 พ.ย.', items: ['📜 อ่านอัปเดตย้อนหลังได้ครบทุกครั้งแล้ว: ⚙️ → 🆕 อัปเดต → กด "ดูย้อนหลังเพิ่ม" (แยกตามวัน)'] },
   { v: '2026-11-30review29', d: '30 พ.ย.', items: ['📝 <b>รีวิวจากแอดมิน</b>: เวลาแอดมินถามความเห็น (เช่น ระบบใหม่เป็นยังไง) จะมีป๊อปอัปให้โหวต 1–4 แล้วดูผลโหวตของทุกคนได้เลย'] },
   { v: '2026-11-30deco28', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้น</b>: กด 🏠 ในบ้าน แถบคลังของขึ้นด้านล่าง ลากของจากแถบเข้าห้องได้เลย', '✋ ลากของแล้วปล่อย = วางทันที (ไม่ต้องกด ✓) · มีเส้นตารางรอบของที่ถืออยู่ ขึ้นสีแดงถ้าวางตรงนั้นไม่ได้', '🛸 UFO ตอนบินขึ้นเห็นแค่พนักเบาะ ไม่เห็นหลังคนขับ'] },
@@ -11014,7 +11017,12 @@ function startPick() {
 function decoTray() {
   let el = $('#decoTray'); if (!el) { el = document.createElement('div'); el.id = 'decoTray'; el.className = 'hidden'; document.body.appendChild(el); }
   const h = wd?.houses?.[me?.house], m = P.get(myId), r = m && areaOf(m.x, m.y);
-  if (!picking || !h || !r) { el.classList.add('hidden'); return; }
+  if (!(picking || placing && !placing.brush) || !h || !r) { el.classList.add('hidden'); return; }
+  el.classList.toggle('store', !picking);
+  if (!picking) {   // a piece in hand: the tray becomes one big "put away" target (tap it, or drag the piece onto it)
+    el.innerHTML = `<div class="dtStore">📦 แตะ หรือลากของมาปล่อยตรงนี้ = เก็บเข้าคลัง</div>`; el.classList.remove('hidden');
+    el.querySelector('.dtStore').onclick = () => { FX.play('click'); $('#plStore')?.click(); }; return;
+  }
   const yard = !!r.yard, groups = new Map();
   for (const k of new Set(me.furniture || [])) { const f = G.shop.furniture[fbase(k)]; if (!f || furnPos(h, k) || (f.tile && !yard)) continue; const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
   const fits = b => (G.shop.furniture[b].cat === 'garden') === yard;
@@ -11080,9 +11088,9 @@ function placeBar(k) {
   $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send({ t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip ? 1 : 0 }); endPlace(); FX.play('click'); };
   $('#plStore').onclick = () => { send({ t: 'hplace', k, store: 1 }); endPlace(); };
   $('#plX').onclick = () => endPlace();
-  layoutFurniture();
+  decoTray(); layoutFurniture();
 }
-function endPlace() { placing = null; $('#placeBar').classList.add('hidden'); placeMode(false); layoutFurniture(); if (decoBack) startPick(); }
+function endPlace() { placing = null; $('#decoTray')?.classList.add('hidden'); $('#placeBar').classList.add('hidden'); placeMode(false); layoutFurniture(); if (decoBack) startPick(); }
 // while arranging: the big buttons bottom-right turn into the tools (✓ instead of run, ✕ instead of rest, 🔄 on the action button, 📦 instead of the bag)
 const PLACE_BTN = { runBtn: ['✓', 'วาง', () => $('#plOk')?.click()], restBtn: ['✕', 'ยกเลิก', () => $('#plX')?.click()], bagBtn: ['📦', 'เก็บ', () => $('#plStore')?.click()] };
 function placeMode(on) {
