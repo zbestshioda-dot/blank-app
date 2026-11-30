@@ -2396,3 +2396,4 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 #godBtn span{font-size:20px;line-height:1}#godBtn small{font-size:9px;font-weight:700}
 #godBtn:not(.hidden){display:flex!important}
 #godBtn.hidden,body.noHud #godBtn,body:has(#login:not(.hidden)) #godBtn{display:none!important}
+#actBtn.beatOn{transform:scale(1.12);box-shadow:0 0 0 6px rgba(255,214,90,.75),0 0 22px rgba(255,200,60,.9)!important;transition:transform .06s}

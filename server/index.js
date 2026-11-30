@@ -10,6 +10,7 @@ const D = require('./data');
 const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
+const GYMBEAT = require('./gymbeat');
 const CR = require('./craft');
 const HM = require('./homes');
 const NBM = require('./newbie');
@@ -3996,7 +3997,7 @@ function act(a, m) {
         toast(a, `ซื้อบัตรฟิตเนสรายวัน ${money(D.GYM_PASS.price)} แล้ว เล่นได้ทุกเครื่อง ${D.GYM_PASS.hours} ชม.`, '🎫');
       }
       standUp(a); gymUsers[s.idx] = a; a.gym = { idx: s.idx, k: s.k, acc: 0 }; a.pose = 'gym'; place(a, s.x, s.y); sendRoster(); markMe(a);
-      return toast(a, `${M.icon} ${M.name}: ${M.desc} · เดินหรือกดอีกครั้งเพื่อหยุด`, M.icon);
+      return toast(a, `${M.icon} ${M.name}: ${M.desc} · กดปุ่มใหญ่ตามจังหวะ ได้ความสุขเพิ่ม · เดินออกเพื่อหยุด`, M.icon);
     }
     case 'sdesk.sit': {
       const id = a.enrolled; if (!id || !D.LICENSES[id]) return toast(a, 'ต้องลงทะเบียนเรียนที่เคาน์เตอร์มหาวิทยาลัยก่อน', '🎓', false);
@@ -6724,6 +6725,7 @@ function onMessage0(ws, raw) {
     }
     case 'decor': { a.decor = m.on && inOwnHome(a) ? 1 : 0; return; }
     case 'mission': return misAct(a, m);
+    case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(100, a.health + g.health); } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
     case 'det': return detAct(a, m);
     case 'wwskill': return wwSkill(a, m);
     case 'rb': return rbAct(a, m);

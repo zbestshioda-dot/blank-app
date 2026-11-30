@@ -2130,6 +2130,7 @@ let near = null, actCd = 0;
 function findNear() {
   const m = P.get(myId); if (!m || !G || me?.down) return null;
   const here = areaOf(m.x, m.y)?.id;
+  if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 3 ? `🔥 คอมโบ ${gymBeat.n}` : 'กดตามจังหวะ!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === 'town' && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: c.icon || '💪', label: `${c.label} · แตะรัวๆ เร่งงาน!`, x: c.x, y: c.y }; }   // 💪 a job on the spot: tapping speeds it up (standing still still works)
   let best = null, bd = 1e9;
   for (const s of G.stations) {
@@ -2169,6 +2170,11 @@ function findNear() {
 }
 const onBike = () => { const m = P.get(myId), v = me?.ride && G.shop?.vehicles?.[me.ride]; return !!(v && v.kind === 'moto' && me.ride !== 'escoot' && m && !roomOf(m.x, m.y) && !me.pose); };
 let nbGlowDone = false;
+const gymBeat = { n: 0 };
+(function gymPulse() {   // the button pulses on every 800 ms beat (performance.now() % 800 ≈ 0), the same clock the tap is judged by
+  const b = $('#actBtn'); if (b && me?.pose === 'gym') { b.classList.add('beatOn'); setTimeout(() => b.classList.remove('beatOn'), 160); } else gymBeat.n = 0;
+  setTimeout(gymPulse, 800 - performance.now() % 800);
+})();
 function onAction() {
   if (!nbGlowDone && near && (near.id === 'water' || STAFF_AT[near.id])) { nbGlowDone = true; $('#actBtn').classList.remove('nbGlow'); }
   if (driving() || swimming()) return send({ t: 'rideoff' });
@@ -2190,6 +2196,12 @@ function onAction() {
   if (near.type === 'gate' && near.renov && !master) return toast('ไร่ชานเมืองปิดปรับปรุงชั่วคราว 🚧', '🚧', false);
   if (near.type === 'gate') { if (t < actCd) return; actCd = t + 1300; return doAct(near.id, 'go'); }
   if (near.type === 'deliver') return send({ t: 'order_deliver', id: near.oid });
+  if (near.type === 'gymbeat') {   // on the beat (±170 ms of the 800 ms pulse): a hit, the combo grows; off the beat: the combo resets
+    const ph = performance.now() % 800, hit = Math.min(ph, 800 - ph) < 170;
+    if (!hit) { gymBeat.n = 0; FX.play('click'); return; }
+    gymBeat.n++; FX.play(gymBeat.n % 10 ? 'ding' : 'levelup'); if (navigator.vibrate) navigator.vibrate(15); if (!(gymBeat.n % 10)) toast(`💪 ตรงจังหวะ ${gymBeat.n} ครั้งติด! เยี่ยมมาก`, '💪');
+    return send({ t: 'gymbeat' });
+  }
   if (near.type === 'misboost') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'boost' }); }
   if (near.type === 'seat') return doAct(near.id, 'sit');
   if (near.type === 'wbell') { if (t < actCd) return; actCd = t + 600; bellT = performance.now(); return doAct(near.id, 'ring'); }
@@ -7254,6 +7266,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30gym16', d: '30 พ.ย.', items: ['🏋️ <b>ยิมมีจังหวะแล้ว!</b> ขึ้นเครื่องแล้วปุ่มใหญ่จะเต้นตามจังหวะ กดให้ตรงจังหวะ ได้ความสุขกับสุขภาพเพิ่ม ตรงติดกัน 10 ครั้ง 💪 · เดินออกจากเครื่องเพื่อหยุด'] },
   { v: '2026-11-30mg15', d: '30 พ.ย.', items: ['🧮 เกมฆ่าเวลาในบริษัท: คิดเลขเร็วยากขึ้นตามคะแนน · ตอบถูกติดกัน 4 ข้อ 🔥 +3 วิ (คิดเลข/เคลียร์อีเมล) · จับคู่แฟ้มได้แอบดูการ์ดทั้งหมดก่อน 1.5 วิ', '🔎 ภารกิจอาชีพที่เดินอย่างเดียว มีขั้นหาของระหว่างทาง (ภารกิจไหนๆ ก็ไม่ใช่แค่เดินแล้ว)'] },
   { v: '2026-11-30q14', d: '30 พ.ย.', items: ['📜 เควสประจำวันแบบใหม่ 2 แบบ: 🎮 เล่นมินิเกม (ยิงเป้า หั่นผัก ตู้เกม ฯลฯ) และ 🗣️ คุยกับชาวเมือง'] },
   { v: '2026-11-30jg13', d: '30 พ.ย.', items: ['🎮 <b>มินิเกมอาชีพสนุกขึ้น</b> ยิงเป้ามีเป้าทอง ⭐+3 และเป้าไวขึ้นเรื่อยๆ · จับผิดภาพหาโจร 8 ภาพ ฝูงชนเยอะขึ้น จับไว +2 วิ', '⚡ เติมของ/เติมตู้น้ำ มีคอมโบ ทำไวต่อเนื่อง 5 ครั้ง +1 คะแนน +2 วิ · ทอนเงินถูกติดกัน 🔥 ได้เวลาเพิ่ม · ผสมเหล้าเสิร์ฟไวได้ทิป', '🧺 ภารกิจอาชีพที่แค่เดินไปยืนรอ มีขั้น "เก็บของที่ต้องใช้" เพิ่ม (กว่า 80 ภารกิจ)'] },
