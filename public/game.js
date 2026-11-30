@@ -296,7 +296,14 @@ function ufoPilot(p, px, py, k, view, faceLeft) {
   const sp = vehSpr('ufo', view); if (!sp) return;
   const w = sp[2] / atlas.tile * TS, h = sp[3] / atlas.tile * TS, top = py + TS * .06 - h, cy = top + h * .2, rx = w * .17, ry = h * .17;
   ctx.save(); ctx.beginPath(); ctx.ellipse(px, cy, rx, ry, 0, 0, 7); ctx.clip();
-  drawCharTo(ctx, p, px, top + h * .42, k * .8, view === 'side' ? 'side' : view, 0, faceLeft); ctx.restore();
+  if (view === 'back') {   // flying up: the pilot's seat back hides them, only the seat shows
+    const sw = rx * 1.3, sh = ry * 1.1, sx = px - sw / 2, sy = cy - ry * .2, rr = sw * .32;
+    const sg = ctx.createLinearGradient(sx, 0, sx + sw, 0); sg.addColorStop(0, '#3a2f5c'); sg.addColorStop(.5, '#6b5aa6'); sg.addColorStop(1, '#3a2f5c');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, [rr, rr, 2, 2]); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,14,40,.8)'; ctx.lineWidth = Math.max(1, TS * .025); ctx.stroke();
+    ctx.strokeStyle = 'rgba(200,190,255,.45)'; ctx.lineWidth = Math.max(1, TS * .015); ctx.beginPath(); ctx.moveTo(px, sy + sh * .18); ctx.lineTo(px, sy + sh); ctx.stroke();
+  } else drawCharTo(ctx, p, px, top + h * .42, k * .8, view === 'side' ? 'side' : view, 0, faceLeft);
+  ctx.restore();
   ctx.save(); const g = ctx.createLinearGradient(px - rx, cy - ry, px + rx, cy + ry); g.addColorStop(0, 'rgba(225,240,255,.38)'); g.addColorStop(.5, 'rgba(190,215,255,.12)'); g.addColorStop(1, 'rgba(170,150,255,.22)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.restore();
 }
@@ -1892,7 +1899,7 @@ cv.addEventListener('pointermove', e => {
 const fDragEnd = e => {
   if (!fDrag || fDrag.id !== e.pointerId) return;
   const d = fDrag; fDrag = null; e.stopImmediatePropagation();
-  if (d.drop && d.moved && placing) $('#plOk')?.click();   // dragged out of the room view and let go: put it down there
+  if (d.moved && placing && !placing.brush && (d.drop || !placeBad())) $('#plOk')?.click();   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
 };
 cv.addEventListener('pointerup', fDragEnd, true); cv.addEventListener('pointercancel', fDragEnd, true);
 cv.addEventListener('pointermove', e => {
@@ -2508,7 +2515,7 @@ function draw(t) {
     else if (k === 2) { const tr = e, sw = Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006, bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
-      else if (e[3] === 'ghost') { const bad = !!placeBad(); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
+      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); }   // ✨ legend crafted pieces glow
         sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
@@ -6312,6 +6319,16 @@ function eggCrack(tier, done) {
   [1, 2, 3, 4].forEach((n, i) => setTimeout(() => { c.dataset.spr = 'egg_h' + n; bindSpr(d); FX.play(n === 4 ? 'chime' : 'pop'); }, 450 + i * 450));
   setTimeout(() => { d.remove(); done(); }, 2500);
 }
+// 📐 while arranging: a faint grid round the piece in hand (fades out 3 tiles away), like the build grid in cozy decorating games
+function decoGrid(wx, wy, X, Y, bad) {
+  const cx = Math.floor(wx), cy = Math.floor(wy), R = 3; ctx.save(); ctx.lineWidth = 1;
+  for (let i = -R; i <= R + 1; i++) for (const v of [0, 1]) {
+    const a = .65 * (1 - Math.abs(i - .5) / (R + 1)); if (a <= 0) continue; ctx.strokeStyle = bad ? `rgba(255,90,90,${a})` : `rgba(214,160,40,${a})`; ctx.beginPath();
+    if (v) { const x = (cx + i) * TS + X; ctx.moveTo(x, (cy - R) * TS + Y); ctx.lineTo(x, (cy + R + 1) * TS + Y); } else { const y = (cy + i) * TS + Y; ctx.moveTo((cx - R) * TS + X, y); ctx.lineTo((cx + R + 1) * TS + X, y); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function bindSpr(root) {
   root.querySelectorAll('[data-spr]').forEach(c => { const draw = () => { const sp = atlas?.sprites?.[c.dataset.spr]; if (!sp || !atlasImg) return setTimeout(draw, 300);
     const fish = c.classList.contains('fspr'), fit = c.classList.contains('vfit'), g = c.getContext('2d'), k = fish ? Math.min((c.width - 2) / sp[2], (c.height - 2) / sp[3]) : fit ? Math.min((c.width - 20) / sp[2], (c.height - 14) / sp[3]) : Math.min((c.width - 8) / sp[2], (c.height - 6) / sp[3], 1.6);
@@ -7292,6 +7309,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30deco28', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้น</b>: กด 🏠 ในบ้าน แถบคลังของขึ้นด้านล่าง ลากของจากแถบเข้าห้องได้เลย', '✋ ลากของแล้วปล่อย = วางทันที (ไม่ต้องกด ✓) · มีเส้นตารางรอบของที่ถืออยู่ ขึ้นสีแดงถ้าวางตรงนั้นไม่ได้', '🛸 UFO ตอนบินขึ้นเห็นแค่พนักเบาะ ไม่เห็นหลังคนขับ'] },
   { v: '2026-11-30frameall27', d: '30 พ.ย.', items: ['🖼️ <b>เปิดขายกรอบพิเศษทุกแบบ</b>: มงกุฎราชา 20,000 · ปีกเทวดา ปีศาจ เปลวเพลิง คริสตัลน้ำแข็ง 15,000 LC (กาแล็กซียังเป็นรางวัลที่ลับครบ 5 จุด)'] },
   { v: '2026-11-30ksign26', d: '30 พ.ย.', items: ['🪧 เดินเข้าที่ไหน ชื่อสถานที่เด้งขึ้นกลางจอตัวใหญ่ สไตล์ป้ายเกม', '🎉 เลเวลอัป เควสต์สำเร็จ ปลดล็อกความสำเร็จ มีป้ายฉลองตัวใหญ่กลางจอ', '🔤 หัวเมนูและโลโก้หน้าโหลดใช้ตัวหนังสือแบบป้ายเกม ขอบหนา มีมิติ'] },
   { v: '2026-11-30loadart24', d: '30 พ.ย.', items: ['🌅 หน้าโหลดภาพใหม่ทั้งเมือง มีชีวิตชีวา: เมฆลอย ลูกโป่งแกว่ง น้ำในบ่อกระเพื่อม โคมไฟวิบวับ', '🛵 สกู๊ตเตอร์บนถนนมีควันพ่นออกท่อ', '📱 จัดหน้าโหลดใหม่ให้เห็นเมืองเต็มตา ทั้งมือถือแนวตั้งและแนวนอน'] },
@@ -10957,13 +10975,31 @@ function startPick() {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);
   closePanel(); picking = true; decoBack = true; placeMode(true);
-  $('#placeBar').innerHTML = `<b>✋ ลากของเพื่อย้าย</b><small>✓ เสร็จ · 📦 คลัง</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
+  $('#placeBar').innerHTML = `<b>✋ ลากของเพื่อย้าย</b><small>ของใหม่: ลากจากแถบคลังด้านล่างเข้าห้อง · ✓ เสร็จ</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
   $('#placeBar').classList.remove('hidden'); $('#placeBar').classList.add('pick');   // a small hint that fades away
+  decoTray(); setTimeout(decoTray, 600);   // again once the server has the last piece down
   $('#plOk').onclick = $('#plX').onclick = () => endPick();
   $('#plStore').onclick = () => { endPick(); openPanel({ kind: 'homedeco' }); };
   layoutFurniture();
 }
-function endPick() { $('#placeBar').classList.remove('pick'); picking = false; decoBack = false; $('#placeBar').classList.add('hidden'); placeMode(false); layoutFurniture(); }
+// 📦 the storage tray along the bottom while arranging: tap a piece to hold it, or drag it straight into the room
+function decoTray() {
+  let el = $('#decoTray'); if (!el) { el = document.createElement('div'); el.id = 'decoTray'; el.className = 'hidden'; document.body.appendChild(el); }
+  const h = wd?.houses?.[me?.house], m = P.get(myId), r = m && areaOf(m.x, m.y);
+  if (!picking || !h || !r) { el.classList.add('hidden'); return; }
+  const yard = !!r.yard, groups = new Map();
+  for (const k of new Set(me.furniture || [])) { const f = G.shop.furniture[fbase(k)]; if (!f || furnPos(h, k) || (f.tile && !yard)) continue; const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
+  const fits = b => (G.shop.furniture[b].cat === 'garden') === yard;
+  const list = [...groups].sort((a, b) => fits(b[0]) - fits(a[0]));
+  el.innerHTML = `<b>📦 คลัง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
+    : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่ร้านเฟอร์นิเจอร์</span>');
+  el.classList.remove('hidden'); bindSpr(el);
+  el.querySelectorAll('.dtc').forEach(c => c.onpointerdown = e => {
+    e.preventDefault(); FX.play('click'); startPlace(c.dataset.k); if (!placing || placing.brush) return;
+    fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: false }; try { cv.setPointerCapture(e.pointerId); } catch { }
+  });
+}
+function endPick() { $('#placeBar').classList.remove('pick'); picking = false; $('#decoTray')?.classList.add('hidden'); decoBack = false; $('#placeBar').classList.add('hidden'); placeMode(false); layoutFurniture(); }
 function pickTap(wx, wy) {
   const m = P.get(myId), r = m && areaOf(m.x, m.y); if (!r) return;
   const fl = r.yard ? 9 : r.floor || 1;
@@ -10978,7 +11014,7 @@ function pickTap(wx, wy) {
 function startPlace(k) {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);
-  closePanel(); picking = false; decoBack = true;   // after this piece: back to tap-to-move
+  closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');   // after this piece: back to tap-to-move
   if (r.yard && G.shop.furniture[fbase(k)]?.tile && furnPos(wd.houses[r.house], k)) {   // a soil tile already in the yard: pick it up and move it to another cell (or 📦 put it away)
     const p0 = furnPos(wd.houses[r.house], k);
     placing = { k, house: r.house, fl: 9, cell: true, bx: [.5, r.w - .5, 1, r.h - .5], x: Math.floor(p0[1]) + .5, y: Math.round(p0[2]) };
