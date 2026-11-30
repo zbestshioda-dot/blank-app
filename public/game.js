@@ -2568,7 +2568,7 @@ function draw(t) {
     const px = s.x * TS + X, py = s.y * TS + Y;
     if (px < -60 || py < -60 || px > VW + 60 || py > VH + 60) continue;
     const isNear = near && near.id === s.id;
-    if (/^(door|exit|bed|hbed|chair|seat|staff|sdesk|trash|wish|secret|tome|note|gym|rgate|ranch)$/.test(s.type) && !isNear) continue;
+    if (/^(door|exit|bed|hbed|chair|seat|staff|sdesk|trash|wish|secret|tome|note|gym|rgate|ranch)$/.test(s.type) && !isNear && !(s.type === 'tome' && s.n === 0 && !me?.tome?.length && (() => { const o = P.get(myId); return o && Math.hypot(o.x - s.x, o.y - s.y) < 3; })())) continue;
     if ((s.type === 'lk' || s.type === 'lksky') && !lkOnC()) continue;
     if (s.until && Date.now() + clockOff >= s.until) continue;
     if (s.type === 'door' && s.house !== undefined) continue;
@@ -5354,7 +5354,7 @@ const FN = {
   openHomes() { send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
   homeVisit: m => { send({ t: 'homevisit', id: m.id }); closePanel(); },
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
-  tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .9)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
+  tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .45)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
   jOpen(m) { if (panel) { panel.open = m.id; refreshPanel(true); } },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
   folkTab(m) { if (panel) { panel.tab = m.tab; refreshPanel(true); } },
@@ -6045,7 +6045,7 @@ const FOLK_HI = {
 // 📕 secret tomes (public/assets/tomes.webp: 10 covers 96x112, then 6 open pages 192x120)
 const tomeImg = (k, i, z = 1) => { const c = k === 'c', w = (c ? 96 : 192) * z, h = (c ? 112 : 120) * z;
   return `<span style="display:inline-block;vertical-align:middle;width:${w}px;height:${h}px;background:url(assets/tomes.webp?v=1) no-repeat ${-(c ? i * 96 : (i % 6) * 192) * z}px ${c ? 0 : -112 * z}px/${1152 * z}px ${232 * z}px;image-rendering:pixelated"></span>`; };
-const tomePage = T => `<div style="text-align:center;margin-top:6px">${tomeImg('p', T.n, 1.4)}</div><div class="jobbox">📜 <i>"${esc(T.clue)}"</i><br><small>มุมกระดาษมีคำเขียนจางๆ: <b>${esc(T.code)}</b></small></div>`;
+const tomePage = T => `<div style="text-align:center;margin-top:4px">${tomeImg('p', T.n, Math.max(.8, Math.min(1.3, (innerWidth - 110) / 192)))}</div><div class="jobbox">📜 <i>"${esc(T.clue)}"</i><br><small>มุมกระดาษมีคำเขียนจางๆ: <b>${esc(T.code)}</b></small></div>`;
 function tomeBoard() {
   const got = me.tome || [], F = me.tomeF || {}, open = me.tomeOpen || 2;
   const cell = n => { const T = got.find(o => o.n === n), f = F[n];
@@ -6067,7 +6067,7 @@ function eggFx(m) {
   } else if (m.k === 'tome') {           // 📕 a secret tome: its page + the riddle for the next one + a cheat code
     FX.play('levelup'); for (let i = 0; i < 4; i++) setTimeout(() => { FX.burst(x, y - .6, ['#ff4d6d', '#5ad1ff', '#7dff8a', '#c08bff'][i], 24); FX.ring(x, y, '#ffe58a', 1000, 2); }, i * 200);
     const T = { n: m.n, name: m.name, clue: m.clue, code: m.code };
-    pop(`${tomeImg('c', m.n, .9)} <b>ได้ตำราลับ "${esc(T.name)}"</b> (${m.got}/10) · 💎${m.gems}${m.first ? '<br>🥇 <b>คุณคือคนแรกของเมืองที่เจอเล่มนี้!</b>' : ''}<br>${tomePage(T)}${m.done ? '<br>🧠 <b>ไขครบทั้ง 10 เล่มแล้ว!</b>' : ''}`, [['📖 เก็บไว้', 'good', () => { }]], 30000);
+    pop(`${tomeImg('c', m.n, .45)} <b>ได้ตำราลับ "${esc(T.name)}"</b> (${m.got}/10) · 💎${m.gems}${m.first ? '<br>🥇 <b>คุณคือคนแรกของเมืองที่เจอเล่มนี้!</b>' : ''}<br>${tomePage(T)}${m.done ? '<br>🧠 <b>ไขครบทั้ง 10 เล่มแล้ว!</b>' : ''}`, [['📖 เก็บไว้', 'good', () => { }]], 30000);
   } else if (m.k === 'cheat') {          // 🎮 a cheat code typed in chat: emoji rain only you see
     const e = ['👁️', '🌀', '⚛️', '🟢', '🐟', '💀', '🕷️', '🔮', '🟣', '🧠'][m.n] || '✨';
     FX.play(m.again ? 'pop' : 'chime');
@@ -7403,6 +7403,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30tome2', d: '30 พ.ย.', items: ['📕 ตำราเล่มแรกหาง่ายขึ้น: ตื่นช่วง 4 ทุ่ม–ตี 5 และมีประกายวิบวับให้เห็นเมื่อเดินเข้าใกล้', '📕 เล่ม 2 ตื่นตอนฝนตกหรือตอนกลางคืนก็ได้', '📱 หน้าตำราพอดีจอมือถือแล้ว'] },
   { v: '2026-11-30tome1', d: '30 พ.ย.', items: ['📕 ตำราลับ 10 เล่มหายไปจากหอสมุด! ซ่อนอยู่ทั่วเมือง ตื่นเฉพาะเวลาที่ใช่ · เล่มแรกตื่นตอนทั้งเมืองหลับ', '🥇 คนแรกที่เจอแต่ละเล่ม ชื่อติดบอร์ดหอสมุดตลอดไป · ปลดเพิ่มสัปดาห์ละเล่ม', '🎮 ในตำรามีสูตรลับ ลองพิมพ์ในแชทดู...'] },
   { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix12', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },

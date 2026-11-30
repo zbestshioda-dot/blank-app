@@ -6,9 +6,9 @@ const GEMS = 5, DONE_GEMS = 100;
 const inH = (h, a, b) => (a <= b ? h >= a && h < b : h >= a || h < b);   // game hour window, may wrap midnight
 // bld = the building whose door it waits beside (dx tiles along the road); ok(a, c) with c = { h: game hour, rain, dow: Thai weekday 0=Sun }
 const TOMES = [
-  { bld: 'inn', dx: -2.5, name: 'ดวงตาที่ไม่เคยหลับ', ok: (a, c) => inH(c.h, 1, 4), no: 'ตำรากำลังหลับ... รอให้ทั้งเมืองหลับก่อน',
-    clue: 'ดวงตาสีฟ้าจะลืมตาเมื่อฟ้าร้องไห้ ณ ที่ที่ผู้คนโยนความหวังลงน้ำ', code: 'NOSLEEP' },
-  { bld: 'wish', dx: 3.5, dy: .8, name: 'ตาแห่งพายุ', ok: (a, c) => c.rain, no: 'ดวงตาสีฟ้ายังปิดอยู่... ฟ้ายังไม่ร้องไห้',
+  { bld: 'inn', dx: -2.5, name: 'ดวงตาที่ไม่เคยหลับ', ok: (a, c) => inH(c.h, 22, 5), no: 'ตำรากำลังหลับ... รอให้ทั้งเมืองหลับก่อน (ช่วงดึก)',
+    clue: 'ดวงตาสีฟ้าจะลืมตาเมื่อฟ้าร้องไห้หรือฟ้ามืด ณ ที่ที่ผู้คนโยนความหวังลงน้ำ', code: 'NOSLEEP' },
+  { bld: 'wish', dx: 3.5, dy: .8, name: 'ตาแห่งพายุ', ok: (a, c) => c.rain || inH(c.h, 19, 7), no: 'ดวงตาสีฟ้ายังปิดอยู่... ฟ้ายังสว่างและไม่ร้องไห้',
     clue: 'อะตอมตื่นก่อนอาจารย์ ตอนไก่ขันแรก หน้าประตูแห่งความรู้', code: 'BIGBANG' },
   { bld: 'school', dx: 2.5, name: 'กฎของสสาร', ok: (a, c) => inH(c.h, 5, 7), no: 'อะตอมยังหลับอยู่... มาก่อนอาจารย์สิ',
     clue: 'วงจรจะติดได้ก็ต่อเมื่อเชื่อมครบห้ามุมเมือง แล้วไปรอที่หอคอยแห่งเทคโนโลยี', code: 'GREENWIRE' },

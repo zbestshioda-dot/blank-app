@@ -6,7 +6,7 @@ const T = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { c
 const t0 = M.START + 3600e3, c = (o = {}) => ({ h: 2, rain: false, dow: 1, ...o });
 T('10 tomes, unique codes', () => { assert.equal(M.TOMES.length, 10); assert.equal(new Set(M.TOMES.map(x => x.code)).size, 10); });
 T('weekly unlock: 2, then +1 a week, max 10', () => { assert.equal(M.open(M.START - 1e9), 2); assert.equal(M.open(t0), 2); assert.equal(M.open(M.START + M.WEEK), 3); assert.equal(M.open(M.START + 50 * M.WEEK), 10); });
-T('hour window wraps midnight', () => { assert.ok(M.inH(23.8, 23.5, 1)); assert.ok(M.inH(.5, 23.5, 1)); assert.ok(!M.inH(1.2, 23.5, 1)); assert.ok(M.inH(2, 1, 4)); });
+T('hour window wraps midnight', () => { assert.ok(M.inH(23.8, 23.5, 1)); assert.ok(M.inH(.5, 23.5, 1)); assert.ok(!M.inH(1.2, 23.5, 1)); assert.ok(M.inH(2, 22, 5)); assert.ok(!M.inH(12, 22, 5)); });
 T('first tome only at night, first finder kept', () => {
   const a = { name: 'A' }, b = { name: 'B' }, f = {};
   assert.ok(M.take(a, 0, c({ h: 10 }), t0, f).err);
@@ -17,6 +17,7 @@ T('first tome only at night, first finder kept', () => {
 T('in order + locked weeks', () => {
   const a = { name: 'A' }, f = {};
   assert.ok(M.take(a, 1, c({ rain: true }), t0, f).err);            // needs tome 0 first
+  assert.ok(M.take(Object.assign({}, a, { tome: [0] }), 1, c({ h: 12 }), t0, {}).err);   // day + dry: asleep
   M.take(a, 0, c(), t0, f); assert.ok(M.take(a, 1, c({ rain: true }), t0, f).ok);
   assert.match(M.take(a, 2, c({ h: 6 }), t0, f).err, /สัปดาห์หน้า/);   // week 1: only 2 awake
   assert.ok(M.take(a, 2, c({ h: 6 }), M.START + M.WEEK, f).ok);
