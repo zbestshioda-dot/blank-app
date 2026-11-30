@@ -640,6 +640,20 @@ function hudDelta(k, v, el, min) {
   el.appendChild(b); setTimeout(() => b.remove(), 1300);
 }
 let busyT = 0;
+// ---- big game-sign text (Chonburi, white, thick navy rim): place names when you arrive, level up, quest done, achievements
+function kBanner(text, sub, cls = '') {
+  document.querySelector('.kBan')?.remove();
+  const d = document.createElement('div'); d.className = 'kBan ' + cls; d.innerHTML = `<b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
+}
+const PB = { id: null, t: 0 };
+function placeBan(now) {   // walked or warped into another place -> its name, big, for a moment (silent the first time after login)
+  if (now - PB.t < 300 || !G || !me) return; PB.t = now;
+  const s = P.get(myId); if (!s) return;
+  const A = G.areas.find(r => r.in && s.x >= r.x && s.x < r.x + r.w && s.y >= r.y && s.y < r.y + r.h) || areaOf(s.x, s.y);
+  if (!A || A.id === PB.id) return; const first = !PB.id; PB.id = A.id; if (first || !A.name) return;
+  kBanner(A.yard && wd?.houses?.[A.house]?.[0] ? 'บ้าน' + wd.houses[A.house][0] : A.name, '', 'place');
+}
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
 const LD = { on: false, t0: 0, shown: 0, tip: 0 };
 const LD_TIPS = ['💡 มือใหม่ซื้อเบ็ดกับน้าเล็กไปตกปลาขาย หาเงินง่ายที่สุด', '🛕 วัดอยู่บนสนามหญ้าใต้บ่อน้ำกลางเมือง ไหว้พระได้พรรายได้ +5%', '🎡 สวนสนุกเล่นเครื่องเล่นแล้วพลังงานกับความสุขเพิ่ม',
@@ -1024,11 +1038,13 @@ function handle(m) {
     case 'astats': aStats = m.s; if (panel?.kind === 'astats') refreshPanel(true); else openPanel({ kind: 'astats' }); break;
     case 'reset': try { localStorage.removeItem('lt_tut2'); } catch { } guide = null; setTimeout(() => showTut(0), 600); break;
     case 'crave': FX.play('ding'); break;
-    case 'ach': FX.play('levelup'); { const s = P.get(myId); if (s) { FX.burst(s.x, s.y, '#ffd34d', 24); FX.ring(s.x, s.y, '#ffd34d', 900, 1.6); } } break;
+    case 'ach': FX.play('levelup'); { const a = G.ach?.find(x => x.id === m.id); if (a) kBanner('🏅 ' + a.title, 'ปลดล็อกความสำเร็จ', 'gold'); }
+    { const s = P.get(myId); if (s) { FX.burst(s.x, s.y, '#ffd34d', 24); FX.ring(s.x, s.y, '#ffd34d', 900, 1.6); } } break;
     case 'daily': if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
     case 'quest': {
       const s = P.get(myId);
       if ((m.kind === 'done' || m.kind === 'wdone') && QUEST_GIVER[m.type]) questPop(m.type, m.text, QUEST_GIVER[m.type].thx, m.reward);
+      if (m.kind === 'done' || m.kind === 'wdone') kBanner('เควสต์สำเร็จ!', m.text, 'gold');
       if (m.kind === 'wdone') { toast(`เควสต์รายสัปดาห์สำเร็จ: ${m.text} · รางวัล ${money(m.reward)}`, '🗓️'); FX.play('levelup'); break; }
       if (m.kind === 'wall') { toast(`ทำเควสต์รายสัปดาห์ครบทั้งหมด! โบนัส ${money(m.reward)} 🎉`, '🗓️'); FX.play('chime'); if (s) FX.burst(s.x, s.y, '#7fd3ff', 30); break; }
       if (m.kind === 'done') { toast(`เควสต์สำเร็จ: ${m.text} · รางวัล ${money(m.reward)}`, '📜'); FX.play('levelup'); if (s) { FX.ring(s.x, s.y, '#ffd34d', 900, 1.4); FX.float(s.x, s.y - .7, 'เควสต์สำเร็จ!', '#ffd34d', .5); } }
@@ -2258,7 +2274,7 @@ let homeBtnT = 0;
 let frameT = 0, FDT = 1 / 60, liveT = 0, mdtS = 1 / 60;
 const camS = { x: 0, y: 0, on: false };
 function frame(t) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); placeBan(t);
   // battery saver: full 60 fps while you walk, touch or anything moves near you; 30 fps only when standing idle
   const idle = performance.now() - Math.max(lastInput, liveT) > 1500 && !joy;
   if (ECO && (idle ? t - frameT < 30 : t - frameT < 14)) return; frameT = t;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
@@ -7276,6 +7292,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30ksign26', d: '30 พ.ย.', items: ['🪧 เดินเข้าที่ไหน ชื่อสถานที่เด้งขึ้นกลางจอตัวใหญ่ สไตล์ป้ายเกม', '🎉 เลเวลอัป เควสต์สำเร็จ ปลดล็อกความสำเร็จ มีป้ายฉลองตัวใหญ่กลางจอ', '🔤 หัวเมนูและโลโก้หน้าโหลดใช้ตัวหนังสือแบบป้ายเกม ขอบหนา มีมิติ'] },
   { v: '2026-11-30loadart24', d: '30 พ.ย.', items: ['🌅 หน้าโหลดภาพใหม่ทั้งเมือง มีชีวิตชีวา: เมฆลอย ลูกโป่งแกว่ง น้ำในบ่อกระเพื่อม โคมไฟวิบวับ', '🛵 สกู๊ตเตอร์บนถนนมีควันพ่นออกท่อ', '📱 จัดหน้าโหลดใหม่ให้เห็นเมืองเต็มตา ทั้งมือถือแนวตั้งและแนวนอน'] },
   { v: '2026-11-30load23', d: '30 พ.ย.', items: ['🎈 หน้าโหลดเล่นได้แล้ว: แตะลูกโป่งให้แตก นับคะแนนระหว่างรอ', '🛵 รถมอเตอร์ไซค์บนแถบโหลดหันหน้าถูกทาง (วาดใหม่ เหมือนกันทุกเครื่อง)', '📯 แตะคนขี่รถ = กระโดด+บีบแตร'] },
   { v: '2026-11-30snack22', d: '30 พ.ย.', items: ['🧋 งานวัดจบแล้ว แต่ <b>ชาเย็น ขนมครก ไส้กรอกอีสาน ลูกชิ้นปิ้ง</b> และขนมงานวัดอื่นๆ ยังซื้อได้ที่ <b>ร้านขนม & ของฝากสวนสนุก</b> 🍿 ส่งเควสให้ชาวเมืองได้ตามเดิม'] },
@@ -11374,7 +11391,7 @@ function onMeDiff(a, b) {
   const gained = [];
   for (const [k, q] of Object.entries(b.inv)) { const d = q - (a.inv[k] || 0); if (d > 0) gained.push(`+${d}${G.items[k].icon}`); }
   if (gained.length) { FX.play('pop'); FX.float(x - .3, y - .4, gained.join(' '), '#ffffff', .5); FX.burst(x, y, '#ffffff', 6); FX.sparkle(x, y - .4, '#ffffff', 5); }
-  if (b.career === a.career && b.lv > a.lv) { FX.play('levelup'); FX.ring(x, y, '#ffd34d', 900, 1.6); FX.float(x, y - .6, `LEVEL UP! Lv.${b.lv}`, '#ffd34d', .55); FX.burst(x, y, '#ffd34d', 20); FX.column(x, y); FX.sparkle(x, y - .6, '#ffffff', 18, 1.4); flashScreen('255,235,170', .3); }
+  if (b.career === a.career && b.lv > a.lv) { FX.play('levelup'); FX.ring(x, y, '#ffd34d', 900, 1.6); FX.float(x, y - .6, `LEVEL UP! Lv.${b.lv}`, '#ffd34d', .55); kBanner('LEVEL UP!', `Lv.${b.lv}`, 'gold'); FX.burst(x, y, '#ffd34d', 20); FX.column(x, y); FX.sparkle(x, y - .6, '#ffffff', 18, 1.4); flashScreen('255,235,170', .3); }
   if (a.energy < (b.eCap || 100) - .5 && b.energy >= (b.eCap || 100)) toast('พลังงานเต็มแล้ว!', '⚡');
   if (b.energy - a.energy >= 8) FX.float(x + .5, y + .2, `+${Math.round(b.energy - a.energy)}⚡`, '#f2c94c', .34);
   if (b.health - a.health >= 8) { FX.float(x - .5, y + .2, `+${Math.round(b.health - a.health)}❤️`, '#ff8a8a', .34); FX.ring(x, y, '#8fe3a6', 700, 1); }
@@ -11956,6 +11973,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, openPanel, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
+window.__lt = { PF, openPanel, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
