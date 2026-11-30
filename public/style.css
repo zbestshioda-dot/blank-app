@@ -864,7 +864,7 @@ body.hasEvent #topBar{top:146px!important}
 /* ---- login v3: promo video. Phone: full-screen video + bottom dock. Desktop: video in a phone frame beside the form ---- */
 #promo{display:none}
 #login.hasVid{background:#120c07}
-#login.hasVid::before{background:url(assets/ui/login_promo_poster.webp) center/cover no-repeat;filter:blur(26px) brightness(.55) saturate(1.3);animation:none;transform:scale(1.15)}
+#login.hasVid::before{background:url(assets/ui/load_h.webp?v=2) center/cover no-repeat;filter:blur(26px) brightness(.55) saturate(1.3);animation:none;transform:scale(1.15)}
 #login.hasVid::after{background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0),rgba(0,0,0,.55) 90%)}
 #login.hasVid #promo{display:block}
 #login.hasVid #loginHero,#login.hasVid #petals{display:none}
@@ -917,7 +917,7 @@ body.hasEvent #topBar{top:146px!important}
 }
 
 /* ---- captions on the promo video (the clip itself carries no text) ---- */
-.promoPhone{container-type:inline-size}
+.promoPhone{container-type:size}
 .pcap{position:absolute;left:0;right:0;text-align:center;color:#fff;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .35s,transform .35s;pointer-events:none;padding:0 6%}
 .pcap.on{opacity:1;transform:none}
 .pcap.top{top:9%}.pcap.brand{top:37%}
@@ -1221,9 +1221,9 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;border
 .siamsi .ssText { margin-top: 6px; font-size: 13.5px; line-height: 1.45; background: #fff6dc; color: #5a3d10; border: 1px dashed #d4a93c; border-radius: 8px; padding: 6px 8px; }
 
 /* loading screen: from pressing "enter the city" until the town is drawn - the town picture, the badge with the game's name, a progress bar */
-#loadScr{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#8fd0ff;font-family:'Mitr','Noto Sans Thai',sans-serif;transition:opacity .4s}
+#loadScr{position:fixed;inset:0;container-type:size;z-index:9000;overflow:hidden;background:#8fd0ff;font-family:'Mitr','Noto Sans Thai',sans-serif;transition:opacity .4s}
 #loadScr.hidden{display:none}#loadScr.out{opacity:0;pointer-events:none}
-.ldBg{position:absolute;left:50%;width:max(100vw,66.4vh);height:max(118vh,177.7vw);background:url(assets/ui/load_v.webp?v=2) 0 0/100% 100% no-repeat;transform:translateX(-50%);top:-18vh;transform-origin:50% 0;animation:ldPan 18s ease-in-out infinite alternate}
+.ldBg{position:absolute;left:50%;width:max(100cqw,66.4cqh);height:max(118cqh,177.7cqw);background:url(assets/ui/load_v.webp?v=2) 0 0/100% 100% no-repeat;transform:translateX(-50%);top:-18cqh;transform-origin:50% 0;animation:ldPan 18s ease-in-out infinite alternate}
 @keyframes ldPan{from{transform:translateX(-50%) scale(1.02)}to{transform:translateX(-50%) scale(1.07) translateY(-1.5%)}}
 .ldAni{position:absolute;inset:0;overflow:hidden}.ldAni>*{position:absolute;pointer-events:none}.ldH{display:none}
 .ldCloud{left:0;width:27%;aspect-ratio:255/77;background:url(assets/ui/load_cloud.webp?v=1) 0 0/100% 100%;image-rendering:pixelated;opacity:.95;transform:scale(var(--s));animation:ldDrift 40s linear infinite}
@@ -1252,9 +1252,11 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;border
 @keyframes ldStripe{to{background-position:23px 0}}
 .ldRow{margin-top:8px;font-size:15px;color:#5a3412;font-weight:700;text-align:center}
 .ldTip{margin-top:4px;font-size:12.5px;line-height:1.5;color:#6b4a2a;text-align:center;min-height:20px}
+@container (min-aspect-ratio:1/1){   /* the town scene sizes to its box: the loading screen or the login poster */
+  .ldBg{top:50%;width:max(100cqw,177.7cqh);height:max(100cqh,56.28cqw);background-image:url(assets/ui/load_h.webp?v=2);transform:translate(-50%,-50%);transform-origin:50% 50%;animation-name:ldPanH}.ldV{display:none}.ldH{display:block}
+}
+@keyframes ldPanH{from{transform:translate(-50%,-50%) scale(1.02)}to{transform:translate(-50%,-50%) scale(1.06)}}
 @media (min-aspect-ratio:1/1){
-  .ldBg{top:50%;width:max(100vw,177.7vh);height:max(100vh,56.28vw);background-image:url(assets/ui/load_h.webp?v=2);transform:translate(-50%,-50%);transform-origin:50% 50%;animation-name:ldPanH}.ldV{display:none}.ldH{display:block}
-  @keyframes ldPanH{from{transform:translate(-50%,-50%) scale(1.02)}to{transform:translate(-50%,-50%) scale(1.06)}}
   .ldLogo{--w:min(36vw,330px,52vh);top:3vh}
   .ldCard{bottom:4vh;left:auto;right:2vw;transform:none;width:min(40vw,460px);animation:none}
 }
