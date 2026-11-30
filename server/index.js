@@ -11,6 +11,7 @@ const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const GYMBEAT = require('./gymbeat');
+const KEEPER = require('./keeper');
 const CR = require('./craft');
 const HM = require('./homes');
 const NBM = require('./newbie');
@@ -7187,7 +7188,7 @@ fbCentre();
 const fbPlayers = () => [...online.values()].filter(o => !o.down && zoneId(o) === 'field');
 const fbNear = o => areaId(o) === 'town' && Math.abs(o.x - (FBP.x + FBP.w / 2)) < 30 && Math.abs(o.y - (FBP.y + FBP.h / 2)) < 22;   // close enough to see the pitch
 function fbSend(extra) {
-  const m = JSON.stringify({ t: 'ball', x: +FB.x.toFixed(2), y: +FB.y.toFixed(2), vx: +FB.vx.toFixed(2), vy: +FB.vy.toFixed(2), sc: FB.sc, ...extra });
+  const m = JSON.stringify({ t: 'ball', x: +FB.x.toFixed(2), y: +FB.y.toFixed(2), vx: +FB.vx.toFixed(2), vy: +FB.vy.toFixed(2), sc: FB.sc, gk: FB.gk ? FB.gk.map(v => +v.toFixed(2)) : 0, ...extra });
   for (const o of online.values()) if (o.ws.readyState === 1 && fbNear(o)) o.ws.send(m);
 }
 function fbTick(t, dt) {
@@ -7207,7 +7208,13 @@ function fbTick(t, dt) {
         fbTouch(a);
       }
     }
-    const n = 4; for (let i = 0; i < n; i++) { FB.x += FB.vx * dt / n; FB.y += FB.vy * dt / n; if (fbEdges()) break; }
+    const cy = FBP.y + FBP.h / 2, gkOn = ps.length <= KEEPER.MAX_PLAYERS;   // 🧤 NPC keepers come out when 2 or fewer play (rules: server/keeper.js)
+    if (gkOn) { const o = FB.gk || [cy, cy]; FB.gk = o.map(y => KEEPER.step(y, FB, cy, FB_GOAL, dt)); if (FB.gk.some((y, i) => Math.abs(y - o[i]) > .01)) FB.moved = true; } else if (FB.gk) { FB.gk = null; FB.moved = true; }
+    const n = 4; for (let i = 0; i < n; i++) {
+      FB.x += FB.vx * dt / n; FB.y += FB.vy * dt / n;
+      if (FB.gk && [0, 1].some(sd => KEEPER.save(sd, FB.gk[sd], FB, FBP))) { FB.last = null; fbSend({ save: 1 }); continue; }
+      if (fbEdges()) break;
+    }
     const f = Math.exp(-1.1 * dt); FB.vx *= f; FB.vy *= f;
     if (Math.hypot(FB.vx, FB.vy) < .08) FB.vx = FB.vy = 0;
     if (FB.vx || FB.vy) FB.moved = true;

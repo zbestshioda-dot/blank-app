@@ -2045,7 +2045,8 @@ function fbLoad() {
 }
 function fbMsg(m) {
   const b = FBALL || (FBALL = { rx: m.x, ry: m.y, rot: 0 });
-  Object.assign(b, { x: m.x, y: m.y, vx: m.vx, vy: m.vy, t0: performance.now(), sc: m.sc });
+  Object.assign(b, { x: m.x, y: m.y, vx: m.vx, vy: m.vy, t0: performance.now(), sc: m.sc, gk: m.gk || null });
+  if (m.save) { FX.play('pop'); FX.float(m.x, m.y - 1.2, '🧤 เซฟ!', '#ffe27a', .8); }
   if (Math.hypot(b.rx - m.x, b.ry - m.y) > 3) { b.rx = m.x; b.ry = m.y; }
   if (m.kick) FX.play(m.kick === myId ? 'pop' : 'click');
   if (m.goal !== undefined) {
@@ -2083,6 +2084,7 @@ function fbEnts(ents, vis) {
   const P0 = G.football.pitch, cy = P0.y + P0.h / 2, gh = G.football.goalH / 2;
   for (const d of G.football.deco) if (vis(d[1], d[2], 8)) ents.push([d[0] === 'stands' ? G.football.standTop - .2 : d[2], 15, { k: 'deco', s: d[0], x: d[1], y: d[2] }]);
   ents.push([cy + gh, 15, { k: 'goal', side: 0 }], [cy + gh, 15, { k: 'goal', side: 1 }]);
+  if (FBALL?.gk) FBALL.gk.forEach((y, sd) => { const x = sd ? P0.x + P0.w - .5 : P0.x + .5; if (vis(x, y, 2)) ents.push([y + .3, 15, { k: 'keeper', sd, x, y }]); });   // 🧤 NPC keepers
   if (FBALL) { fbStep(Math.min(.1, (performance.now() - (FBALL.ft || performance.now())) / 1000)); FBALL.ft = performance.now(); if (vis(FBALL.rx, FBALL.ry, 2)) ents.push([FBALL.ry + .05, 15, { k: 'ball' }]); }
 }
 function fbSpr(name, x, y, X, Y, sc = 1) {
@@ -2090,7 +2092,9 @@ function fbSpr(name, x, y, X, Y, sc = 1) {
   const w = s[4] * TS * sc, h = w * s[3] / s[2], px = Math.round(x * TS + X - w / 2), py = Math.round(y * TS + Y - h);
   ctx.drawImage(FBIMG, s[0], s[1], s[2], s[3], px, py, Math.round(w), Math.round(h)); return { px, py, w, h };
 }
+const FB_KEEPER = [{ g: 'm', of: '', lk: { hair: 'black', shirt: '#2f6fd6', pants: '#1d2b44' }, dz: [] }, { g: 'm', of: '', lk: { hair: 'brown', shirt: '#e0559a', pants: '#3a1d33' }, dz: [] }];
 function drawFb(e, X, Y, t) {
+  if (e.k === 'keeper') { const k = TS * 1.55 / CH_ATLAS.h, px = e.x * TS + X, py = (e.y + .3) * TS + Y; drawCharTo(ctx, FB_KEEPER[e.sd], px, py, k, 'side', Math.floor(t / 160) % 4, !!e.sd); ctx.font = `${Math.round(TS * .34)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🧤', px, py - TS * 1.6); return; }
   if (e.k === 'deco') {
     const r = fbSpr(e.s, e.x, e.y, X, Y); if (!r || e.s !== 'score') return;
     const sc = FBALL?.sc || [0, 0], cx = r.px + r.w / 2, cy = r.py + r.h * .32;
@@ -7266,6 +7270,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30gk17', d: '30 พ.ย.', items: ['🧤 <b>สนามฟุตบอลมีผู้รักษาประตูแล้ว!</b> ตอนในสนามมีคนเล่นไม่เกิน 2 คน ผู้รักษาประตูฝั่งฟ้า-ชมพูออกมาเฝ้าประตู เล่นคนเดียวก็สนุก ยิงมุมถึงจะเข้า'] },
   { v: '2026-11-30gym16', d: '30 พ.ย.', items: ['🏋️ <b>ยิมมีจังหวะแล้ว!</b> ขึ้นเครื่องแล้วปุ่มใหญ่จะเต้นตามจังหวะ กดให้ตรงจังหวะ ได้ความสุขกับสุขภาพเพิ่ม ตรงติดกัน 10 ครั้ง 💪 · เดินออกจากเครื่องเพื่อหยุด'] },
   { v: '2026-11-30mg15', d: '30 พ.ย.', items: ['🧮 เกมฆ่าเวลาในบริษัท: คิดเลขเร็วยากขึ้นตามคะแนน · ตอบถูกติดกัน 4 ข้อ 🔥 +3 วิ (คิดเลข/เคลียร์อีเมล) · จับคู่แฟ้มได้แอบดูการ์ดทั้งหมดก่อน 1.5 วิ', '🔎 ภารกิจอาชีพที่เดินอย่างเดียว มีขั้นหาของระหว่างทาง (ภารกิจไหนๆ ก็ไม่ใช่แค่เดินแล้ว)'] },
   { v: '2026-11-30q14', d: '30 พ.ย.', items: ['📜 เควสประจำวันแบบใหม่ 2 แบบ: 🎮 เล่นมินิเกม (ยิงเป้า หั่นผัก ตู้เกม ฯลฯ) และ 🗣️ คุยกับชาวเมือง'] },
