@@ -52,7 +52,7 @@ const BENCH = secs => new Promise(done => {
     const set = arg('set', '');
     if (set) {   // edit the save while the server is down
       const f = path.join(DIR, 'players.json'), all = JSON.parse(fs.readFileSync(f)), a = all.find(x => x.login === LOGIN);
-      for (const kv of String(set).split(',')) { const [k, v] = kv.split('='); a[k] = v === '' ? '' : v[0] === '{' ? JSON.parse(v.replace(/;/g, ',')) : v[0] === '[' ? v.slice(1, -1).split('|').filter(Boolean) : isNaN(+v) ? v : +v; }   // {"a":1;"b":2} = an object (; for commas)
+      for (const kv of String(set).split(',')) { const [k, v] = kv.split('='); a[k] = v === '' ? '' : v[0] === '{' ? JSON.parse(v.replace(/;/g, ',')) : v[0] === '[' ? v.slice(1, -1).split('|').filter(Boolean).map(x => isNaN(+x) ? x : +x) : isNaN(+v) ? v : +v; }   // {"a":1;"b":2} = an object (; for commas)
       if (!set.includes('created=')) a.created = 1;   // an "old" account (crimes and similar need 1 day)
       fs.writeFileSync(f, JSON.stringify(all));
     }

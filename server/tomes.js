@@ -27,8 +27,9 @@ const TOMES = [
   { bld: 'inn', dx: 2.5, name: 'สมองของเมือง', ok: (a, c) => inH(c.h, 12, 13), no: 'สมองยังไม่ตื่น... ตะวันยังไม่อยู่กลางหัว',
     clue: 'บันทึกหน้าสุดท้าย: "รถบัส 99 ไม่ได้หายไปเพราะอุบัติเหตุ..." ที่เหลือถูกฉีกออก', code: 'LIFETOWN' },
 ];
-const open = t => Math.min(TOMES.length, 2 + Math.max(0, Math.floor((t - START) / WEEK)));   // how many tomes are awake this week
-const thaiDow = t => new Date(t + 7 * 36e5).getUTCDay();
+const TEST_WK = +process.env.TOME_WEEKS || 0;   // testing aid: pretend N weeks have passed (never set on the live server)
+const open = t => Math.min(TOMES.length, 2 + Math.max(0, Math.floor((t - START) / WEEK) + TEST_WK));   // how many tomes are awake this week
+const thaiDow = t => process.env.TOME_DOW ? +process.env.TOME_DOW : new Date(t + 7 * 36e5).getUTCDay();   // TOME_DOW: testing aid
 const CODES = Object.fromEntries(TOMES.map((x, n) => [x.code, n]));
 // try to take tome n: returns { err } or { ok, first } (and updates got + firsts)
 function take(a, n, c, t, firsts) {
