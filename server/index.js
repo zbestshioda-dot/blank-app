@@ -83,7 +83,7 @@ const xpNeed = L => Math.round(10 + 4 * Math.pow(L - 1, 1.4));
 function jobXp(xp) { let L = 1; xp = +xp || 0; while (L < JOB_MAX && xp >= xpNeed(L)) { xp -= xpNeed(L); L++; } return { L, cur: xp, need: xpNeed(L) }; }
 const lvl = (a, c = a.career) => c === 'office' ? 1 + Math.floor((a.xp[c] || 0) / 3) : jobXp(a.xp[c] || 0).L;
 const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% · Lv10 58% · Lv20 40%
-const jobPay = a => 1 + 0.06 * (lvl(a) - 1);            // every level pays 6% more
+const jobPay = a => 1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0).L : lvl(a)) - 1);   // every level pays 6% more (office: on the normal job-level curve; its title ladder runs 1 level per 3 shifts and made pay run away)
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
 const SF = require('./safety');
@@ -2304,7 +2304,7 @@ let stockI = 0;                                         // index of the last fin
 const STOCK_V2 = Math.floor((Date.parse('2026-11-23T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs);   // candles from here on use the calmer model
 // a slow wandering level under the fair value: a new random target every 12 hours, eased into
 const stockLevel = (i, si, vol) => { const K = 1440, k = Math.floor(i / K), f = (1 - Math.cos(Math.PI * (i / K - k))) / 2, r = j => (sHash(j, si * 17 + 9) - 0.5) * 2 * vol * 25; return r(k) * (1 - f) + r(k + 1) * f; };
-const STOCK_CAP = 150000;   // most a player may have in one stock (at today's price): the market is a side bet, not a money press
+const STOCK_CAP = 150000, STOCK_V3 = Math.floor((Date.parse('2026-12-02T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs), STOCK_SALT = SK.salt(process.env.DATA_DIR || path.join(__dirname, '..', 'data'));   // v3: secret noise from 2 Dec   // most a player may have in one stock (at today's price): the market is a side bet, not a money press
 function stockCandle(i, bias) {
   for (let si = 0; si < mkt.length; si++) {
     // v2 (from STOCK_V2): the fair value used to be the same big, regular wave for every stock (even the 'stable' bank swung ±35%
@@ -2316,7 +2316,7 @@ function stockCandle(i, bias) {
     const trend = (sHash(Math.floor(i / 160), si * 13 + 3) - 0.5) * vol * 0.35, pull = v2 ? 0.0006 : 0.004;
     const o = Math.exp(s.lp); let hi = o, lo = o;
     for (let k = 0; k < 5; k++) {
-      s.lp += pull * (fair - s.lp) + (trend + (bias?.[si] || 0)) / 5 + vol / 2.236 * sGauss(i * 5 + k, si * 101);
+      s.lp += pull * (fair - s.lp) + (trend + (bias?.[si] || 0)) / 5 + vol / 2.236 * sGauss(i * 5 + k, si * 101 + (i >= STOCK_V3 ? STOCK_SALT : 0));
       const p = Math.exp(s.lp); hi = Math.max(hi, p); lo = Math.min(lo, p);
     }
     if (sHash(i, si * 31 + 5) < 0.003) { s.lp += (sHash(i, si * 31 + 6) < 0.5 ? -1 : 1) * vol * (4 + 4 * sHash(i, si * 31 + 7)); const p = Math.exp(s.lp); hi = Math.max(hi, p); lo = Math.min(lo, p); }   // news
@@ -4584,7 +4584,7 @@ function jobGame(a, m) {
     let pay = Math.round(score * J.per * (J.career ? jobPay(a) * (1 + boost(a, J.career) || 1) : 1));
     if (J.dayCap) {   // side gigs anyone can play: capped per real day so they never beat a real job
       const d = new Date(now() + 7 * 3600e3).toISOString().slice(0, 10), u = a.jgDay?.d === d ? a.jgDay : (a.jgDay = { d, paid: 0 }), f = J.career ? 'p_' + k : 'paid';   // career games: own bucket each
-      pay = Math.max(0, Math.min(pay, J.dayCap - (u[f] || 0))); u[f] = (u[f] || 0) + pay; a.sd = true;
+      pay = Math.max(0, Math.min(pay, J.dayCap * (J.career ? jobPay(a) : 1) - (u[f] || 0)));   // a career's own games: the cap grows with job level u[f] = (u[f] || 0) + pay; a.sd = true;
       if (!pay && !J.career) toast(a, `วันนี้ได้เงินจาก${J.name}ครบ ${money(J.dayCap)} แล้ว พรุ่งนี้มาใหม่ ${J.career ? '(เข้ากะทำงานยังได้ค่าแรงตามปกติ)' : '(ไปทำอาชีพหลักได้เงินมากกว่า)'}`, J.icon, false);
     }
     if (score > 0) quest(a, 'play');

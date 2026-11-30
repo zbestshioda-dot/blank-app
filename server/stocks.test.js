@@ -19,4 +19,6 @@ T('sell at a loss: no tax', () => {
 T('sell at break-even after fee: no tax', () => {
   assert.equal(K.sellPay(101, 100, [100, 100], S).tax, 0);   // +100 gross gain, -101 fee
 });
+T('salt: made once, the same number every time after', () => { const os = require('os'), fs = require('fs'), path = require('path'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'salt-')); const a = K.salt(d), b = K.salt(d); assert.ok(a > 0); assert.equal(a, b); });
+T('salt: an unwritable place gives 0 (old prices)', () => assert.equal(K.salt('/proc/nope/nope'), 0));
 console.log(`stocks.test: ${n} passed`);

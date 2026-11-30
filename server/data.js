@@ -18,8 +18,8 @@ const RANCH = { x0: 63, y0: 59, x1: 88, y1: 71, gate: [73, 75],
   barns: [{ k: 'chicken', x: 67.5, label: 'เล้าไก่', icon: '🐔' }, { k: 'pig', x: 75.5, label: 'คอกหมู', icon: '🐷' }, { k: 'cow', x: 83.5, label: 'โรงวัว', icon: '🐄' }],
   pens: [{ k: 'chicken', n: 8, x0: 64.6, y0: 64.9, x1: 71, y1: 70.3 }, { k: 'pig', n: 4, x0: 72.3, y0: 65.3, x1: 78.8, y1: 70.2 }, { k: 'cow', n: 3, x0: 79.8, y0: 65.4, x1: 86.6, y1: 70.2 }],
   // rancher work at each barn: feed (energy), wait `sec`, then collect `n` of `item` (+1 every 4 job levels)
-  work: { chicken: { item: 'r_egg', n: 3, sec: 60, feed: 'โปรยข้าวโพดให้ไก่', got: 'เก็บไข่' }, pig: { item: 'r_pork', n: 1, sec: 150, feed: 'เทอาหารลงรางให้หมู', got: 'ได้เนื้อหมู' },
-    cow: { item: 'r_milk', n: 2, sec: 90, feed: 'ให้หญ้าแห้งวัว', got: 'รีดนมวัว', extra: ['r_beef', 1] } } };   // extra: a second product from the same barn
+  work: { chicken: { item: 'r_egg', n: 4, sec: 60, feed: 'โปรยข้าวโพดให้ไก่', got: 'เก็บไข่' }, pig: { item: 'r_pork', n: 1, sec: 150, feed: 'เทอาหารลงรางให้หมู', got: 'ได้เนื้อหมู' },
+    cow: { item: 'r_milk', n: 3, sec: 90, feed: 'ให้หญ้าแห้งวัว', got: 'รีดนมวัว', extra: ['r_beef', 1] } } };   // extra: a second product from the same barn
 const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, y: 52, w: 44, h: 32 };   // the temple grounds, under the housing estate
 // 🎄 limited Christmas items (reindeer, sleigh) and their showcase in the square: until the end of 31 Dec 2569 (Bangkok)
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
@@ -1381,7 +1381,7 @@ const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25
 // doctors are paid for every game hour they spend inside the hospital during their shift
 const DOCTOR = { start: 8, end: 20, wage: [88, 98, 110, 125, 140, 158, 178] };   // (old shift pay, kept for reference)
 // ICU cases: pay per case by level, x (0.6 + 0.6 * score); a new case is ready this long after the last one
-const ICU = { pay: [55, 62, 70, 80, 90, 104, 120], next: 45000, energy: 6,
+const ICU = { pay: [55, 60, 65, 70, 76, 83, 90], next: 45000, energy: 6,
   cpr: { n: 20, bpm: [100, 110, 120] }, surgery: { steps: 5 },
   patients: ['คุณสมชาย (หัวใจหยุดเต้น)', 'ป้าบุญมี (หมดสติกลางตลาด)', 'น้องปิ่น (อุบัติเหตุจักรยาน)', 'ลุงเหม (ไส้ติ่งแตก)', 'พี่ก้อง (ถูกรถชน)', 'คุณยายทองคำ (หัวใจวาย)', 'หนุ่มนักวิ่ง (ล้มหมดสติ)', 'ช่างไฟ (ไฟดูด)'] };   // above office: needs a degree + licence
 // lost-dog cases for police: find the dog before the time runs out; pay = base + perMin x the minutes the search took (x a speed bonus when found early)
@@ -1416,7 +1416,7 @@ const GHOST = { n: 6, pay: 300, shamanMul: 1.6, respawn: 45e3, cd: 1500,
     ['bread', 'ผีนักเรียน', 'ตอนมีชีวิตไม่เคยได้กินขนมปังตอนพักเที่ยงเลย'], ['fried_rice', 'ผีพ่อค้าเก่า', 'คิดถึงข้าวผัดร้านประจำ ช่วยหามาให้ที'],
     ['grilled_fish', 'ผีชาวประมง', 'ขอปลาเผาสักตัว แล้วข้าจะไปสงบ'], ['tilapia', 'ผีแมวเหมียว', 'เมี้ยว... (อยากกินปลานิล)'], ['carp', 'ผีลุงตกปลา', 'ทั้งชีวิตตกปลาไนไม่เคยได้ ช่วยเอามาให้ดูที']] };
 const JAIL = { perStar: 120e3, bail: 800, reward: 250, xp: 1, npcAfter: 60e3, npcMax: 3 * 60e3, work: { cut: 20e3, virtue: 5, cd: 8000 } };
-const THIEFQ = { energy: 6, next: 30000, base: 110, perMin: 100, names: ['ไอ้เสือดำ', 'ไอ้โจ๊ก', 'เจ้ามืด', 'ไอ้ตี๋มือไว', 'เจ้าหน้ากาก', 'ไอ้ปลาไหล', 'เจ้าจิ้งจก'], stole: ['กระเป๋าสตางค์', 'มือถือ', 'สร้อยทอง', 'กล้องถ่ายรูป', 'จักรยาน', 'นาฬิกาหรู'] };
+const THIEFQ = { energy: 6, next: 30000, base: 85, perMin: 80, names: ['ไอ้เสือดำ', 'ไอ้โจ๊ก', 'เจ้ามืด', 'ไอ้ตี๋มือไว', 'เจ้าหน้ากาก', 'ไอ้ปลาไหล', 'เจ้าจิ้งจก'], stole: ['กระเป๋าสตางค์', 'มือถือ', 'สร้อยทอง', 'กล้องถ่ายรูป', 'จักรยาน', 'นาฬิกาหรู'] };
 const DOGQ = { next: 27000, energy: 5, base: 70, perMin: 90, early: .25, minSteps: 40, maxSteps: 150,
   dogs: ['shiba', 'golden', 'corgi', 'pug', 'husky', 'dalmatian', 'poodle', 'pom', 'chihuahua'],
   names: ['โมจิ', 'ถุงเงิน', 'ทองดี', 'บราวนี่', 'ข้าวปั้น', 'ลัคกี้', 'มะลิ', 'ซุปเปอร์', 'โบว์', 'หมูกรอบ', 'ลาเต้', 'ขาวจั๊วะ'],

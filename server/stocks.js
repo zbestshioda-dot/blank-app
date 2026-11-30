@@ -14,4 +14,9 @@ function sellPay(p, q, cur, S) {
   return { gross, fee, tax, get: Math.floor(gross) - fee - tax, pl: pl0 - tax };
 }
 
-module.exports = { PROFIT_TAX, feeOf, buyCost, sellPay };
+// the market's secret: a random number kept on the data volume, made once. Mixed into each candle's noise from the cutover on,
+// so nobody can work out future prices from the (public) code. Same number every restart, so the replayed history never changes.
+function salt(dir, fs = require('fs'), path = require('path')) {
+  try { const f = path.join(dir, 'stock_salt'); if (!fs.existsSync(f)) fs.writeFileSync(f, String(1 + Math.floor(Math.random() * 1e9))); return (+fs.readFileSync(f, 'utf8') | 0) || 0; } catch { return 0; }
+}
+module.exports = { PROFIT_TAX, feeOf, buyCost, sellPay, salt };
