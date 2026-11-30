@@ -2093,6 +2093,7 @@ const TOOLS = {
   chef:     { name: 'ชุดมีดเชฟ', icon: '🔪', fx: ['โอกาสได้อาหารเพิ่ม 20%', 'โอกาสได้อาหารเพิ่ม 40%', 'โอกาสได้อาหารเพิ่ม 60%'] },
   rider:    { name: 'กล่องเก็บความร้อน', icon: '📦', up: [0, .1, .2, .35], fx: ['ค่าส่ง +10%', 'ค่าส่ง +20%', 'ค่าส่ง +35%'] },
 };
+for (const t of Object.values(TOOLS)) if (!t.up && t.fx) t.fx = t.fx.map((f, i) => `${f} · ภารกิจ/มินิเกมอาชีพ +${[15, 30, 50][i]}%`);   // these tools also give the default mission/job-game pay boost (BOOST in index.js): say so
 const FURNITURE = {
   // gift: only from the 30-day login rewards (never sold in the shop); you keep them even without a house
   bookcase: { name: 'ตู้หนังสือหายาก', icon: '📚', price: 20000, comfort: 3, gift: 1 },
