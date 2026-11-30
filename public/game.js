@@ -1892,7 +1892,7 @@ const decoXY = e => { const c = camera(); return [(e.clientX + c.x) / TS, (e.cli
 cv.addEventListener('pointerdown', e => {
   if (!G || !me || !(placing || picking) || e.button > 0) return;
   const [wx, wy] = decoXY(e);
-  if (picking) { const k0 = placing; pickTap(wx, wy); if (!placing || placing === k0) return; fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: true }; }
+  if (picking) { const k0 = placing; pickTap(wx, wy); if (!placing || placing === k0) return; fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: true, g: [wx, wy, placing.x, placing.y] }; }
   else if (!placing.brush) { fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: false }; placeTap(wx, wy); }
   else return;
   cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); e.preventDefault();
@@ -1900,15 +1900,17 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!fDrag || fDrag.id !== e.pointerId || !placing) return;
   if (Math.hypot(e.clientX - fDrag.x, e.clientY - fDrag.y) > 6) fDrag.moved = true;
-  if (fDrag.moved) { const [wx, wy] = decoXY(e); placeTap(wx, wy); }
+  if (fDrag.moved) { const [wx, wy] = decoXY(e), g = fDrag.g;
+    if (g && !placing.cell) { placing.x = clamp(Math.round((g[2] + wx - g[0]) * 4) / 4, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.round((g[3] + wy - g[1]) * 4) / 4, placing.bx[2], placing.bx[3]); layoutFurniture(); }
+    else placeTap(wx, wy); }
   e.stopImmediatePropagation();
 }, true);
 const fDragEnd = e => {
   if (!fDrag || fDrag.id !== e.pointerId) return;
   const d = fDrag; fDrag = null; e.stopImmediatePropagation();
-  const tr = $('#decoTray'), tb = tr && !tr.classList.contains('hidden') && tr.getBoundingClientRect();
-  if (d.moved && placing && !placing.brush && tb && e.clientY >= tb.top - 10 && e.clientX >= tb.left && e.clientX <= tb.right) return $('#plStore')?.click();   // dropped on the tray: put away
-  if (d.moved && placing && !placing.brush && (d.drop || !placeBad())) $('#plOk')?.click();   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
+  const tb = $('#decoTray:not(.hidden) .dtSt')?.getBoundingClientRect();
+  if (d.moved && placing && !placing.brush && tb && e.clientY >= tb.top - 10 && e.clientX >= tb.left - 10 && e.clientX <= tb.right + 10) return $('#plStore')?.click();   // dropped on 📦: put away
+  if (d.moved && placing && !placing.brush && !d.tray && (d.drop || !placeBad())) $('#plOk')?.click();   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
 };
 cv.addEventListener('pointerup', fDragEnd, true); cv.addEventListener('pointercancel', fDragEnd, true);
 cv.addEventListener('pointermove', e => {
@@ -7336,6 +7338,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30deco2', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้นบนมือถือ</b>: ถือของอยู่จะมีปุ่มใหญ่ ✓ วาง · 🔄 หมุน · 📦 เก็บ · ✕ ยกเลิก (เดิมมือถือไม่มีปุ่ม ✓)', '🔄 ลากของใหม่จากคลังขึ้นมาแล้วยังถืออยู่ หมุนก่อนวางได้ · แตะของในห้อง = เลือกมาหมุน/เก็บ ของไม่กระโดดไปที่ตัวละครแล้ว', '👀 ระหว่างจัดบ้าน ซ่อนกรอบภารกิจ จอย แชท ไม่บังห้อง · ป้ายคำแนะนำย้ายลงไปไว้เหนือแถบคลัง'] },
   { v: '2026-11-30tray1', d: '30 พ.ย.', items: ['📦 แถบคลังตอนจัดบ้าน <b>ปัดซ้าย-ขวาเพื่อเลื่อนดูของได้แล้ว</b> · ลากขึ้นหรือแตะ = หยิบมาวาง'] },
   { v: '2026-11-30fbook1', d: '30 พ.ย.', items: ['🐟 แก้ปุ่ม <b>สมุดปลา</b> ในเมนู ☰ กดแล้วไม่ขึ้น ตอนนี้เปิดได้แล้ว'] },
   { v: '2026-11-30catfish1', d: '30 พ.ย.', items: ['🐟 <b>ปลาดุกตกได้ที่ทะเลสาบและบ่อตกปลาแล้ว</b> (เดิมมีแค่แม่น้ำในไร่ ซึ่งยังปิดปรับปรุง) เควสต์ที่ขอปลาดุกทำได้แล้ว'] },
@@ -11015,7 +11018,7 @@ function startPick() {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);
   closePanel(); picking = true; decoBack = true; placeMode(true);
-  $('#placeBar').innerHTML = `<b>✋ ลากของเพื่อย้าย</b><small>ของใหม่: ลากจากแถบคลังด้านล่างเข้าห้อง · ✓ เสร็จ</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
+  $('#placeBar').innerHTML = `<b>✋ จัดบ้าน</b><small>ลากของในห้อง = ย้าย · แตะของ = เลือก (หมุน/เก็บ) · ของใหม่: ลากขึ้นจากแถบคลัง</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
   $('#placeBar').classList.remove('hidden'); $('#placeBar').classList.add('pick');   // a small hint that fades away
   decoTray(); setTimeout(decoTray, 600);   // again once the server has the last piece down
   $('#plOk').onclick = $('#plX').onclick = () => endPick();
@@ -11023,31 +11026,34 @@ function startPick() {
   layoutFurniture();
 }
 // 📦 the storage tray along the bottom while arranging: tap a piece to hold it, or drag it straight into the room
+let trayTouch = false;
 function decoTray() {
   let el = $('#decoTray'); if (!el) { el = document.createElement('div'); el.id = 'decoTray'; el.className = 'hidden'; document.body.appendChild(el); }
   const h = wd?.houses?.[me?.house], m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (!(picking || placing && !placing.brush) || !h || !r) { el.classList.add('hidden'); return; }
   el.classList.toggle('store', !picking);
-  if (!picking) {   // a piece in hand: the tray becomes one big "put away" target (tap it, or drag the piece onto it)
-    el.innerHTML = `<div class="dtStore">📦 แตะ หรือลากของมาปล่อยตรงนี้ = เก็บเข้าคลัง</div>`; el.classList.remove('hidden');
-    el.querySelector('.dtStore').onclick = () => { FX.play('click'); $('#plStore')?.click(); }; return;
+  if (!picking) {   // a piece in hand: one row of big buttons (drag the piece onto 📦 to put it away)
+    el.dataset.h = ""; el.innerHTML = `<button class="dtA ok" data-a="plOk">✓<small>วาง</small></button>${G.shop.furniture[fbase(placing.k)]?.rot ? '<button class="dtA" data-a="rot">🔄<small>หมุน 4 ทิศ</small></button>' : '<button class="dtA" data-a="rot">↔️<small>กลับด้าน</small></button>'}<button class="dtA dtSt" data-a="plStore">📦<small>เก็บ</small></button><button class="dtA" data-a="plX">✕<small>ยกเลิก</small></button>`;
+    el.classList.remove('hidden');
+    el.querySelectorAll('.dtA').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.a === 'rot') rotHeld(); else $('#' + b.dataset.a)?.click(); }); return;
   }
   const yard = !!r.yard, groups = new Map();
   for (const k of new Set(me.furniture || [])) { const f = G.shop.furniture[fbase(k)]; if (!f || furnPos(h, k) || (f.tile && !yard)) continue; const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
   const fits = b => (G.shop.furniture[b].cat === 'garden') === yard;
   const list = [...groups].sort((a, b) => fits(b[0]) - fits(a[0]));
-  el.innerHTML = `<b>📦 คลัง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
+  const html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 คลัง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
     : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่ร้านเฟอร์นิเจอร์</span>');
-  el.classList.remove('hidden'); bindSpr(el);
+  el.classList.remove('hidden'); if (trayTouch || el.innerHTML && el.dataset.h === html) return;   // same list, or a finger on it: keep it (and its scroll)
+  el.dataset.h = html; el.innerHTML = html; bindSpr(el); el.querySelector('.dtDone').onclick = () => { FX.play('click'); endPick(); };
   // swipe sideways = scroll the tray; drag up (or tap) = pick the piece up
   el.querySelectorAll('.dtc').forEach(c => c.onpointerdown = e => {
-    e.preventDefault(); const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, s0 = el.scrollLeft; let mode = '';
+    e.preventDefault(); const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, s0 = el.scrollLeft; let mode = ''; trayTouch = true;
     try { c.setPointerCapture(id); } catch { }
-    const end = () => { c.onpointermove = c.onpointerup = c.onpointercancel = null; };
+    const end = () => { c.onpointermove = c.onpointerup = c.onpointercancel = null; trayTouch = false; };
     const go = drag => { end(); FX.play('click'); startPlace(c.dataset.k); if (!drag || !placing || placing.brush) return;
-      fDrag = { id, x: x0, y: y0, moved: false, drop: false }; try { cv.setPointerCapture(id); } catch { } };
+      fDrag = { id, x: x0, y: y0, moved: false, drop: false, tray: 1 }; try { cv.setPointerCapture(id); } catch { } };
     c.onpointermove = ev => { if (ev.pointerId !== id) return; const dx = ev.clientX - x0, dy = ev.clientY - y0;
-      if (!mode && Math.hypot(dx, dy) > 8) mode = Math.abs(dx) > Math.abs(dy) ? 'scroll' : 'drag';
+      if (!mode && Math.hypot(dx, dy) > 8) mode = Math.abs(dx) > Math.abs(dy) * 2 ? 'scroll' : 'drag';   // only a flat sideways swipe scrolls
       if (mode === 'scroll') el.scrollLeft = s0 - dx; else if (mode === 'drag') go(true); };
     c.onpointerup = ev => { if (ev.pointerId === id) { if (mode) end(); else go(false); } };
     c.onpointercancel = end;
@@ -11083,11 +11089,13 @@ function startPlace(k) {
     return placeBar(k);
   }
   if (r.yard) {                                  // out in the yard
-    placing = { flip: +furnPos(wd.houses[r.house], k)?.[3] || 0, k, house: r.house, fl: 9, bx: [.7, r.w - .7, 1.5, r.h - .8], x: clamp(Math.round((m.x - r.x) * 2) / 2, .7, r.w - .7), y: clamp(Math.round((m.y - r.y - .8) * 2) / 2, 1.5, r.h - .8) };
+    const p0 = furnPos(wd.houses[r.house], k), here = p0 && p0[0] === 9;
+    placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: 9, bx: [.7, r.w - .7, 1.5, r.h - .8], x: here ? p0[1] : clamp(Math.round((m.x - r.x) * 2) / 2, .7, r.w - .7), y: here ? p0[2] : clamp(Math.round((m.y - r.y - .8) * 2) / 2, 1.5, r.h - .8) };
     return placeBar(k);
   }
   const vw = G.shop.furniture[fbase(k)]?.vwall || 0, y0 = vw ? vw + 1 : 1.2;   // a vertical wall's top must stay inside the room
-  placing = { flip: +furnPos(wd.houses[r.house], k)?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [.7, 13.3, y0, 9.5], x: clamp(Math.round((m.x - r.x) * 2) / 2, 1, 13), y: clamp(Math.round((m.y - r.y - .6) * 2) / 2, Math.max(1.5, y0), 9.3) };
+  const p0 = furnPos(wd.houses[r.house], k), here = p0 && p0[0] === (r.floor || 1);   // a piece already in this room starts where it stands
+  placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [.7, 13.3, y0, 9.5], x: here ? p0[1] : clamp(Math.round((m.x - r.x) * 2) / 2, 1, 13), y: here ? p0[2] : clamp(Math.round((m.y - r.y - .6) * 2) / 2, Math.max(1.5, y0), 9.3) };
   placeBar(k);
 }
 function placeBar(k) {
@@ -11100,7 +11108,7 @@ function placeBar(k) {
     layoutFurniture(); return;
   }
   placeMode(true);
-  $('#placeBar').innerHTML = `<b>${f.icon} ${esc(f.name)}</b><small>แตะพื้นเพื่อเลื่อน · ✓ วาง · ✕ ยกเลิก · 🔄 หมุน · 📦 เก็บ</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
+  $('#placeBar').innerHTML = `<b>${f.icon} ${esc(f.name)}</b><small>ลากหรือแตะพื้นเพื่อเลื่อน แล้วกด ✓ วาง</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
   $('#placeBar').classList.remove('hidden');
   $('#placeBar').querySelectorAll('[data-nud]').forEach(b => b.onclick = () => { const d = [[-.25, 0], [0, -.25], [0, .25], [.25, 0]][+b.dataset.nud]; placing.x = clamp(placing.x + d[0], placing.bx[0], placing.bx[1]); placing.y = clamp(placing.y + d[1], placing.bx[2], placing.bx[3]); layoutFurniture(); });
   $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send({ t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip }); endPlace(); FX.play('click'); };
@@ -11123,7 +11131,8 @@ function placeMode(on) {
   send({ t: 'decor', on: !!on });   // stats hold still while you decorate
 }
 for (const id of Object.keys(PLACE_BTN)) $('#' + id).addEventListener('click', e => { if (!placing && !picking) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); PLACE_BTN[id][2](); }, true);
-$('#actBtn').addEventListener('pointerdown', e => { if (picking) { e.stopImmediatePropagation(); e.preventDefault(); return; } if (!placing) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); placing.flip = G.shop.furniture[fbase(placing.k)]?.rot ? (placing.flip + 1) % 4 : placing.flip ? 0 : 1; layoutFurniture(); }, true);
+$('#actBtn').addEventListener('pointerdown', e => { if (picking) { e.stopImmediatePropagation(); e.preventDefault(); return; } if (!placing) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); rotHeld(); }, true);
+function rotHeld() { if (!placing || placing.brush) return; placing.flip = G.shop.furniture[fbase(placing.k)]?.rot ? (placing.flip + 1) % 4 : placing.flip ? 0 : 1; layoutFurniture(); }
 $('#actBtn').addEventListener('pointerup', e => { if (placing || picking) { e.stopImmediatePropagation(); } }, true);
 function nextSoil(skip) {                       // the next soil tile still in storage
   const h = wd?.houses?.[me.house]; if (!h) return null;

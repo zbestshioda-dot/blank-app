@@ -1,6 +1,6 @@
 'use strict';
 // node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms] [--js "code run in the page"]
-//   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide · [--after "js"] print a value at the end
+//   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide · [--steps "c:css|d:a>b|t:x,y|w:ms|s:name"] in order · [--after "js"] print a value at the end
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--tour "x,y|x,y"] one screenshot per spot (camera only, OUT_t1..) · [--noui] hide the HUD · [--size 1600x900]
 //   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--cpu 4] slow the CPU down 4x like a phone
@@ -75,11 +75,21 @@ const BENCH = secs => new Promise(done => {
     if (arg('js')) { await p.evaluate(String(arg('js'))).catch(e => errs.push('js: ' + e.message)); await p.waitForTimeout(800); }   // --js "code": run in the page before the screenshot (open a panel, ...)
     // trusted input (the game ignores synthetic clicks as anti-bot): --click "sel1|sel2" taps each in turn; --hold "ArrowRight:1500" holds keys
     for (const sel of String(arg('click', '')).split('|').filter(Boolean)) { if (!await p.locator(sel).first().isVisible().catch(() => false)) { console.log('click: not on screen ' + sel); continue; } await p.locator(sel).first().click({ timeout: 3000 }).catch(e => errs.push('click ' + sel + ': ' + e.message.split('\n')[0])); await p.waitForTimeout(600); }
-    for (const kv of String(arg('drag', '')).split('|').filter(Boolean)) {   // --drag "css:dx:dy" press on it, slide by dx,dy (real touch-like drag)
-      const [sel, dx, dy] = kv.split(':'), bb = await p.locator(sel).first().boundingBox().catch(() => null); if (!bb) { console.log('drag: not on screen ' + sel); continue; }
-      const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; await p.mouse.move(x, y); await p.mouse.down();
+    const drag = async kv => {   // "css:dx:dy" press on it and slide by dx,dy · "a>b" slide from a's centre to b's centre
+      let [sel, dx, dy] = kv.split(':'); const [from, to] = sel.split('>'), box = async c => p.locator(c).first().boundingBox().catch(() => null), bb = await box(from); if (!bb) return console.log('drag: not on screen ' + from);
+      const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; if (to) { const tb = await box(to); dx = tb.x + tb.width / 2 - x; dy = tb.y + tb.height / 2 - y; }
+      await p.mouse.move(x, y); await p.mouse.down();
       for (let i = 1; i <= 10; i++) { await p.mouse.move(x + dx * i / 10, y + dy * i / 10); await p.waitForTimeout(30); }
       await p.mouse.up(); await p.waitForTimeout(500);
+    };
+    for (const kv of String(arg('drag', '')).split('|').filter(Boolean)) await drag(kv);
+    // --steps "c:css|d:a>b|t:x,y|w:600|s:name" in order: c = tap, d = drag, t = tap at screen x,y, w = wait ms, s = screenshot OUT_name.png
+    for (const st of String(arg('steps', '')).split('|').filter(Boolean)) {
+      const [k, v] = [st[0], st.slice(2)];
+      if (k === 'c') await p.locator(v).first().click().catch(e => console.log('steps: ' + e.message.split('\n')[0])); else if (k === 'd') await drag(v);
+      else if (k === 't') { const [x, y] = v.split(',').map(Number); await p.mouse.click(x, y); } else if (k === 'w') await p.waitForTimeout(+v);
+      else if (k === 's') await p.screenshot({ path: OUT.replace(/\.png$/, `_${v}.png`) });
+      await p.waitForTimeout(400);
     }
     if (arg('after')) console.log('after: ' + JSON.stringify(await p.evaluate(String(arg('after'))).catch(e => 'js: ' + e.message)));   // --after "code": print a value after the taps
     const shots = +arg('shots', 0);   // --shots 6: also saves OUT_1..6 every 150 ms while the keys are held (to judge motion)

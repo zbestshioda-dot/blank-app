@@ -2459,3 +2459,12 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 .revBars .mine .rl{font-weight:700;color:#e07b00}.revBars small{display:block;font-size:11px;opacity:.75;margin-top:3px}
 #decoTray.store{justify-content:center;border-style:dashed;background:rgba(60,30,14,.92)}
 #decoTray .dtStore{flex:1;display:flex;align-items:center;justify-content:center;min-height:58px;color:#ffd770;font-weight:700;font-size:14px;cursor:pointer;text-align:center}
+/* 🛋️ decorating on phones: big action buttons in the tray, nothing else covering the room, hint just above the tray */
+#decoTray .dtA{flex:none;min-width:58px;border:0;border-radius:12px;background:#fbecd2;color:#5a3a1e;font-size:22px;font-weight:700;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+#decoTray .dtA small{font-size:11px;line-height:1.1}
+#decoTray .dtA.ok{background:#5bbf5b;color:#fff}
+#decoTray:not(.store) .dtDone{position:sticky;left:0;z-index:1;box-shadow:4px 0 6px rgba(0,0,0,.35)}
+#decoTray.store{justify-content:space-around;border-style:solid}
+body.placing :is(#qBox,#mailFab,#stick,#chatBox,#cbOpen,#reqs,#misChip,#eventBar,#ticker,#notices,#keyHint){display:none!important}
+body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+@media (max-width:600px){#decoTray .dtA{min-width:46px;font-size:19px;padding:3px 4px}#decoTray .dtA small{font-size:10px}#decoTray.store{gap:4px;padding:5px}}
