@@ -5000,6 +5000,7 @@ function misBuild(a, car, force) {
   a.misRecent = [...a.misRecent, idx].slice(-6);
   const [title, icon, story, raw] = list[idx];
   const out = D.roomAt(a.x, a.y)?.outside; let prev = out ? { x: out.x, y: out.y } : { x: a.x, y: a.y };
+  if (D.areaAt(prev.x, prev.y)?.id === 'temple' && ST.gate_temple) prev = { x: ST.gate_temple.x, y: ST.gate_temple.y };   // plan the town steps from the temple gate
   let est = 40; const steps = [];
   for (const r of raw) {
     const k = r[0], pl = misPlace(r[1], prev), st = { k, x: pl.x, y: pl.y };
@@ -5222,7 +5223,7 @@ function misAct(a, m) {
     }
     if ((a.misNext || 0) > now() && !(isAdmin(a) && a.god?.nocd)) return toast(a, `ยังไม่มีงานใหม่ รออีก ${Math.ceil((a.misNext - now()) / 1000)} วินาที`, '⏳', false);
     const out = D.roomAt(a.x, a.y)?.outside, where = out ? D.areaAt(out.x, out.y)?.id : areaId(a);
-    if (where !== 'town') return toast(a, 'ภารกิจอาชีพทำในตัวเมือง กลับเข้าเมืองก่อนนะ', '🏙️', false);
+    if (where !== 'town' && where !== 'temple') return toast(a, 'ภารกิจอาชีพทำในตัวเมือง กลับเข้าเมืองก่อนนะ', '🏙️', false);   // 🙏 monks / temple boys get their missions inside the temple grounds
     if (a.down) return;
     if (!spend(a, 5)) return;
     a.mis = misBuild(a, car, isAdmin(a) && m.idx != null ? +m.idx : null); markMe(a);
