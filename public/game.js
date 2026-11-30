@@ -7332,6 +7332,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30newsall30', d: '30 พ.ย.', items: ['📜 อ่านอัปเดตย้อนหลังได้ครบทุกครั้งแล้ว: ⚙️ → 🆕 อัปเดต → กด "ดูย้อนหลังเพิ่ม" (แยกตามวัน)'] },
   { v: '2026-11-30review29', d: '30 พ.ย.', items: ['📝 <b>รีวิวจากแอดมิน</b>: เวลาแอดมินถามความเห็น (เช่น ระบบใหม่เป็นยังไง) จะมีป๊อปอัปให้โหวต 1–4 แล้วดูผลโหวตของทุกคนได้เลย'] },
   { v: '2026-11-30deco28', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้น</b>: กด 🏠 ในบ้าน แถบคลังของขึ้นด้านล่าง ลากของจากแถบเข้าห้องได้เลย', '✋ ลากของแล้วปล่อย = วางทันที (ไม่ต้องกด ✓) · มีเส้นตารางรอบของที่ถืออยู่ ขึ้นสีแดงถ้าวางตรงนั้นไม่ได้', '🛸 UFO ตอนบินขึ้นเห็นแค่พนักเบาะ ไม่เห็นหลังคนขับ'] },
   { v: '2026-11-30frameall27', d: '30 พ.ย.', items: ['🖼️ <b>เปิดขายกรอบพิเศษทุกแบบ</b>: มงกุฎราชา 20,000 · ปีกเทวดา ปีศาจ เปลวเพลิง คริสตัลน้ำแข็ง 15,000 LC (กาแล็กซียังเป็นรางวัลที่ลับครบ 5 จุด)'] },
@@ -8682,7 +8683,9 @@ function newsHtml(p) {
     return `<h2>🆕 มีอะไรใหม่</h2><ul style="margin:4px 0 0;padding-left:20px;line-height:1.7;font-size:15px">${L.slice(0, 3).map(t => `<li>${t}</li>`).join('')}</ul>`
       + (more > 0 ? `<div class="sub" style="margin-top:8px">และอีก ${more} อย่าง</div>` : '') + `<div style="margin-top:10px">${B('📜 ดูอัปเดตทั้งหมด', { fn: 'open', kind: 'news' })}</div>`;
   }
-  return `<h2>🆕 อัปเดตล่าสุด</h2>` + NEWS.slice(0, 5).map((n, i) => `<div class="sub" style="margin-top:${i ? 12 : 4}px"><b>${n.d}</b></div><ul style="margin:4px 0 0;padding-left:20px;line-height:1.7;font-size:14px">${n.items.map(t => `<li>${t}</li>`).join('')}</ul>`).join('');
+  const N = p.n || 15, L = NEWS.slice(0, N);   // newest first, grouped by day · "older" loads 30 more (the whole history is kept)
+  return `<h2>🆕 อัปเดตล่าสุด</h2>` + L.map((n, i) => `${i && L[i - 1].d === n.d ? '' : `<div class="sub" style="margin-top:${i ? 12 : 4}px"><b>📅 ${n.d}</b></div>`}<ul style="margin:4px 0 0;padding-left:20px;line-height:1.7;font-size:14px">${n.items.map(t => `<li>${t}</li>`).join('')}</ul>`).join('')
+    + (NEWS.length > N ? `<div style="margin-top:10px">${B(`📜 ดูย้อนหลังเพิ่ม (เหลืออีก ${NEWS.length - N} ครั้ง)`, { fn: 'qtab', set: { n: N + 30 } })}</div>` : '');
 }
 // the news pops up only while the player is idle: it used to open the moment a farm/shop panel closed and swallow the next tap
 let newsDone = false, lastTapT = 0;
