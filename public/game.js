@@ -7336,6 +7336,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30fbook1', d: '30 พ.ย.', items: ['🐟 แก้ปุ่ม <b>สมุดปลา</b> ในเมนู ☰ กดแล้วไม่ขึ้น ตอนนี้เปิดได้แล้ว'] },
   { v: '2026-11-30catfish1', d: '30 พ.ย.', items: ['🐟 <b>ปลาดุกตกได้ที่ทะเลสาบและบ่อตกปลาแล้ว</b> (เดิมมีแค่แม่น้ำในไร่ ซึ่งยังปิดปรับปรุง) เควสต์ที่ขอปลาดุกทำได้แล้ว'] },
   { v: '2026-11-30monkq1', d: '30 พ.ย.', items: ['🙏 แก้พระรับภารกิจไม่ได้ (ขึ้นว่าต้องกลับเข้าเมือง ทั้งที่ยืนคุยกับ NPC ในวัด) รับได้ปกติแล้ว'] },
   { v: '2026-11-30living1', d: '30 พ.ย.', items: ['🛋️ <b>ร้านเฟอร์นิเจอร์มีชุดห้องนั่งเล่นใหม่ 20 ชิ้น</b> โซฟา อาร์มแชร์ โต๊ะยาว ตู้ไม้ พรม โคมไฟ ต้นไม้', '🔄 ชิ้นที่มีป้าย 🔄 <b>หมุนได้ 4 ทิศจริง</b> (หน้า ข้าง หลัง) ตอนจัดบ้านกดปุ่ม 🔄 หมุน', '💎 ชิ้นหมุนได้เป็นของพรีเมียม ราคาสูง สูงสุด 45,000'] },
@@ -9899,7 +9900,7 @@ function hamToggle(on) {
   const el = $('#hamMenu'), b = $('#hamBtn'); if (!el || !b) return;
   on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return;
   const all = {}; for (const a of PH_MORE) all[a[0]] = [a[1], a[2]]; for (const a of PH_APPS) all[a[0]] = [HAM_IC[a[0]] || '📱', a[1]];
-  const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } } };
+  const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'สมุดปลา': { fn: 'open', kind: 'phone', set: { tab: 'fish' } } };   // phone tabs: open the phone on that tab
   el.innerHTML = HAM.filter(n => all[n]).map(n => `<button data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i>${n}</button>`).join('');
   const r = b.getBoundingClientRect(); el.style.top = r.top + 'px'; el.style.right = Math.max(6, innerWidth - r.left + 6) + 'px';
 }
