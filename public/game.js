@@ -655,9 +655,9 @@ function loadTick() {
   const tot = steps.reduce((a, s) => a + s[2], 0), done = steps.reduce((a, s) => a + (s[1] ? s[2] : 0), 0), cur = steps.find(s => !s[1]);
   const goal = done / tot, el = (performance.now() - LD.t0) / 1000, creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
   LD.shown = Math.max(LD.shown, Math.min(.99, goal + creep)); if (!cur) LD.shown = 1;
-  $('#ldFill').style.width = (LD.shown * 100).toFixed(0) + '%'; $('#ldPct').textContent = Math.floor(LD.shown * 100) + '%';
+  $('#ldFill').style.width = (LD.shown * 100).toFixed(0) + '%'; $('#ldPct').textContent = Math.floor(LD.shown * 100) + '%'; { const r = $('#ldRider'); if (r) r.style.left = (LD.shown * 100).toFixed(1) + '%'; }   // 🛵 rides along the bar to the home
   $('#ldMsg').textContent = cur ? `กำลัง${cur[0]}...` : 'พร้อมแล้ว!';
-  if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); $('#ldTip').textContent = LD_TIPS[(LD.tip * 3) % LD_TIPS.length]; }
+  if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); const tp = $('#ldTip'); tp.textContent = LD_TIPS[(LD.tip * 3) % LD_TIPS.length]; tp.classList.remove('in'); void tp.offsetWidth; tp.classList.add('in'); }
   if (!cur && me) return setTimeout(() => loadScr(false), 250);
   setTimeout(loadTick, 120);
 }
@@ -7270,6 +7270,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30load19', d: '30 พ.ย.', items: ['🛵 หน้ารอโหลดมีชีวิตชีวาขึ้น: รถสกู๊ตเตอร์วิ่งตามหลอดโหลดกลับบ้าน 🏡 ลูกโป่ง โคมไฟ ปลา ลอยขึ้นฟ้า เคล็ดลับเปลี่ยนแบบค่อยๆ ขึ้น'] },
   { v: '2026-11-30story18', d: '30 พ.ย.', items: ['📖 เควสเนื้อเรื่อง 15 บทที่เดิมเดินไปดูเฉยๆ ตอนนี้มีบทพูดของตัวละครต่อท้าย (เวรดึก พายุ โต๊ะเสร็จ ยื่นเรื่อง ฯลฯ)', '✏️ แก้เนื้อเรื่องที่ขัดกัน (นักสืบตามคดี 30 ปี เจ๊แอน 30 ปี กล่องพัสดุ) และคำผิดในเควส'] },
   { v: '2026-11-30gk17', d: '30 พ.ย.', items: ['🧤 <b>สนามฟุตบอลมีผู้รักษาประตูแล้ว!</b> ตอนในสนามมีคนเล่นไม่เกิน 2 คน ผู้รักษาประตูฝั่งฟ้า-ชมพูออกมาเฝ้าประตู เล่นคนเดียวก็สนุก ยิงมุมถึงจะเข้า'] },
   { v: '2026-11-30gym16', d: '30 พ.ย.', items: ['🏋️ <b>ยิมมีจังหวะแล้ว!</b> ขึ้นเครื่องแล้วปุ่มใหญ่จะเต้นตามจังหวะ กดให้ตรงจังหวะ ได้ความสุขกับสุขภาพเพิ่ม ตรงติดกัน 10 ครั้ง 💪 · เดินออกจากเครื่องเพื่อหยุด'] },
