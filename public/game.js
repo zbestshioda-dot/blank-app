@@ -2220,11 +2220,15 @@ const gymBeat = { n: 0 };
   setTimeout(gymPulse, 800 - performance.now() % 800);
 })();
 const busNear = () => { const m = P.get(myId); return !!(BUS?.on && m && Date.now() + clockOff < BUS.until && Math.hypot(m.x - BUS.x, m.y - BUS.y) < 4); };
+// 📜 standing by something the town built (not the bridge you walk on): its plaque with the builders' names
+const projNear = () => { const m = P.get(myId); if (!m || !PROJ?.done?.length || areaOf(m.x, m.y)?.id !== 'town') return null;
+  return PROJ.done.find(d => { const L = G.projPlace?.[d.id]; return L && d.id !== 'bridge13' && Math.abs(m.x - L.cx) < L.w / 2 + .8 && m.y > L.by - 3.2 && m.y < L.by + 1.6; }) || null; };
 function onAction() {
   if (!nbGlowDone && near && (near.id === 'water' || STAFF_AT[near.id])) { nbGlowDone = true; $('#actBtn').classList.remove('nbGlow'); }
   if (driving() || swimming()) return send({ t: 'rideoff' });
   if (me.pass) return send({ t: 'hopoff' });
   if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
+  if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
@@ -2393,6 +2397,7 @@ function frame(t) {
   else if (picking) { ab.classList.add('idle'); actIco('✋'); ACT_LBL.v = 'แตะของ'; }
   else if (busNear()) { ab.classList.remove('idle', 'closed'); actIco('🚌'); ACT_LBL.v = 'ขึ้นรถสาย 99'; }
   else if (TT.p = talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
+  else if (!near && projNear()) { ab.classList.remove('idle', 'closed'); actIco('📜'); ACT_LBL.v = 'อ่านป้าย'; }
   else if (near) {
     ab.classList.remove('idle'); let ico = near.icon;
     const closed = near.type === 'door' && near.house === undefined && (near.renov || !isOpen(near.bld));
@@ -7341,6 +7346,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30fix11', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix10', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix9', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30deco2', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้นบนมือถือ</b>: ถือของอยู่จะมีปุ่มใหญ่ ✓ วาง · 🔄 หมุน · 📦 เก็บ · ✕ ยกเลิก (เดิมมือถือไม่มีปุ่ม ✓)', '🔄 ลากของใหม่จากคลังขึ้นมาแล้วยังถืออยู่ หมุนก่อนวางได้ · แตะของในห้อง = เลือกมาหมุน/เก็บ ของไม่กระโดดไปที่ตัวละครแล้ว', '👀 ระหว่างจัดบ้าน ซ่อนกรอบภารกิจ จอย แชท ไม่บังห้อง · ป้ายคำแนะนำย้ายลงไปไว้เหนือแถบคลัง'] },
@@ -9506,6 +9512,13 @@ function renderPanel(p) {
     case 'homes': return homesPanel();
     case 'folks': return folksPanel();
     case 'proj': return projPanel(p);
+    case 'projsign': {   // 📜 the plaque on a finished building
+      const d = PROJ?.done?.find(x => x.id === p.id); if (!d) return '<h2>📜 ป้าย</h2>';
+      const u = PROJ.use?.find(x => x.id === d.id), when = d.t ? new Date(d.t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      return `<h2>${d.icon} ${esc(d.name)}</h2><div class="sub">ชาวเมืองช่วยกันสร้าง${when ? ` · เสร็จ ${when}` : ''}</div>
+        <h3 style="margin:10px 0 4px">🏅 ผู้สร้างหลัก (ชื่อสลักบนป้าย)</h3>${d.top.length ? d.top.map((n, i) => `<div class="sub" style="margin:3px 0;font-size:15px">${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} <b>${esc(n)}</b></div>`).join('') : '<div class="sub">-</div>'}
+        <div class="rowf" style="margin-top:12px;gap:6px;flex-wrap:wrap">${u ? B(u.used ? `${u.label} ✅` : u.label, { t: 'proj', op: 'use', id: u.id }, u.used ? '' : 'good', !!u.used) : ''}${B('🏗️ ดูโปรเจกต์ทั้งหมด', { fn: 'open', kind: 'proj' })}</div>`;
+    }
     case 'storylog': return storyLogPanel(p);
     case 'ms': return msPanel();
     case 'n3': return n3Panel();
