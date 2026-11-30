@@ -2468,3 +2468,9 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 body.placing :is(#qBox,#mailFab,#stick,#chatBox,#cbOpen,#reqs,#misChip,#eventBar,#ticker,#notices,#keyHint){display:none!important}
 body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
 @media (max-width:600px){#decoTray .dtA{min-width:46px;font-size:19px;padding:3px 4px}#decoTray .dtA small{font-size:10px}#decoTray.store{gap:4px;padding:5px}}
+/* 👻 bus 99 ride: the animated interior sits behind the text */
+#msCut[data-ch="99"]{background:#050a0c}
+#msCut .ms99{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none}
+#msCut:not([data-ch="99"]) .ms99{display:none}
+#msCut[data-ch="99"]>:is(.msTitle,.msSkip,.msBar){z-index:1}#msCut[data-ch="99"]>.msBox{position:relative;z-index:1}
+#msCut[data-ch="99"] .msBox{background:rgba(5,10,12,.82);border-color:#3a6a6a}

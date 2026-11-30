@@ -5943,11 +5943,46 @@ const PAX_V = 1, paxFace = (i, px) => `<i class="dlgPic" style="display:block;wi
 function busRide(m) {
   if (m.mine) BUS = { ...(BUS || {}), mine: m.mine };
   const P = PAX99[m.seat] || PAX99[1], n = (m.mine || []).length;
-  FX.play('levelup'); msShow({ title: '🚌 รถเมล์สาย 99', side: 1, lines: [{ x: 'ประตูรถเปิดเอง... ไม่มีคนขับ ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17' },
+  FX.play('creak'); msShow({ title: '🚌 รถเมล์สาย 99', side: 1, bus99: 1, lines: [{ x: 'ประตูรถเปิดเอง... ไม่มีคนขับ ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17' },
     { x: m.isNew ? `ผู้โดยสารเบาะที่ ${m.seat + 1} หันมามองคุณ... ${P.i} <b>${P.n}</b>` : `${P.i} ${P.n} พยักหน้าให้คุณเหมือนคนรู้จักกันมานาน` },
     ...(m.isNew ? P.l : [P.l[P.l.length - 1]]).map((x, k) => x.startsWith('"') ? { s: 'pax', nm: P.n, pf: paxFace(m.seat, 72), x } : { x }),
     { x: 'พริบตาเดียว คุณยืนอยู่ที่ป้ายคนเดียว รถเมล์หายไปแล้ว' },
     { x: (m.isNew ? `🎫 ได้ตั๋วของ${P.n} (${n}/12) · ` : '') + `🎁 💎${m.gems} + 🧧 ผ้ายันต์นำโชค` + (m.full ? `<br>🎉 ครบ 12 ใบ! ได้อีก 💎${m.full} + ฉายา "ผู้โดยสารคนที่ 13" + 👮 ชุดคนขับรถเมล์สาย 99 (ใส่ให้แล้ว)` : '') }] });
+}
+// 👻 inside bus 99: a dark pixel bus interior behind the story text (flickering light, see-through passengers, the stopped clock)
+function bus99Bg(ov) {
+  let c = ov.querySelector('.ms99'); if (!c) { c = document.createElement('canvas'); c.className = 'ms99'; ov.prepend(c); }
+  const W = 120, H = Math.round(W * innerHeight / innerWidth); c.width = W; c.height = H; const g = c.getContext('2d'), vx = W / 2, vy = H * .36;
+  const seats = []; for (let r = 0; r < 5; r++) for (const sd of [-1, 1]) seats.push({ r, sd, ghost: Math.random() < .55, ph: Math.random() * 7 });
+  const drops = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, 2 + Math.random() * 3]);
+  let dark = 0, next = performance.now() + 3000;
+  const loop = t => {
+    if (ov.classList.contains('hidden') || ov.dataset.ch !== '99') return;
+    if (t > next) { dark = t + 120 + Math.random() * 200; next = t + 3500 + Math.random() * 5000; if (Math.random() < .5) FX.play('creak'); }
+    const flick = t < dark ? 0 : Math.random() < .06 ? .3 : .75 + Math.sin(t / 90) * .05, bump = Math.sin(t / 260) * .6 * (Math.sin(t / 1700) > .7);
+    g.setTransform(1, 0, 0, 1, 0, Math.round(bump)); g.fillStyle = '#050a0c'; g.fillRect(0, -2, W, H + 4);
+    for (const sd of [-1, 1]) {   // windows: night, rain, streetlights going by
+      const x0 = sd < 0 ? 0 : W * .72, w = W * .28; g.fillStyle = '#0b1630'; g.fillRect(x0, H * .12, w, H * .3);
+      const lx = ((t / 9) % (H * 1.4)) - H * .2; g.fillStyle = `rgba(255,210,120,${.18 * flick + .05})`; g.fillRect(x0, H * .12 + (lx % (H * .3)), w, 3);
+      g.fillStyle = 'rgba(150,180,220,.35)'; for (const d of drops) if (d[0] >= x0 && d[0] < x0 + w) g.fillRect(d[0], H * .12 + d[1] % (H * .3), 1, d[2]);
+    }
+    for (const d of drops) d[1] += 1.8;
+    g.fillStyle = `rgba(120,255,200,${.05 + .12 * flick})`; g.beginPath(); g.moveTo(vx - 6, vy); g.lineTo(vx + 6, vy); g.lineTo(W * .75, H); g.lineTo(W * .25, H); g.fill();   // the aisle under the tube light
+    g.fillStyle = `rgba(200,255,230,${flick})`; g.fillRect(vx - 14, H * .2, 28, 2);   // ceiling tube
+    for (const S of seats.slice().sort((a, b) => b.r - a.r)) {   // seats in rows toward the back, far ones first
+      const k = 1 - S.r * .17, x = vx + S.sd * (10 + 34 * k), y = vy + 6 + H * .52 * k, sw = 22 * k, sh = 16 * k;
+      g.fillStyle = `rgb(${20 + 30 * flick},${40 + 40 * flick},${45 + 35 * flick})`; g.fillRect(x - sw / 2, y - sh, sw, sh);
+      if (S.ghost) {
+        const a = (.25 + .2 * Math.sin(t / 700 + S.ph)) * (t < dark ? 1.8 : 1); g.fillStyle = `rgba(190,230,255,${a})`;
+        g.beginPath(); g.arc(x, y - sh - 5 * k, 4.5 * k, 0, 7); g.fill(); g.fillRect(x - 6 * k, y - sh - 1 * k, 12 * k, 6 * k);
+        if (Math.sin(t / 1300 + S.ph * 3) > .93) { g.fillStyle = `rgba(255,60,60,${a * 2})`; g.fillRect(x - 2 * k, y - sh - 6 * k, 1, 1); g.fillRect(x + 1.5 * k, y - sh - 6 * k, 1, 1); }   // it turns to look at you
+      }
+    }
+    g.fillStyle = '#000'; g.fillRect(vx - 13, H * .24, 26, 10); g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.fillStyle = (t / 600 | 0) % 2 ? '#ff3b3b' : '#6a0d0d'; g.fillText('03:17', vx, H * .24 + 8);   // the bus clock, stopped
+    const v = g.createRadialGradient(vx, H * .45, H * .15, vx, H * .45, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = v; g.fillRect(0, -2, W, H + 4);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 }
 function bus99Panel() {
   const mine = BUS?.mine || [], rows = PAX99.map((P, i) => mine.includes(i)
@@ -6641,7 +6676,7 @@ function msShow(q) {
     document.body.appendChild(ov);
     ov.onclick = e => { if (e.target.closest('.msOpts button')) return; if (e.target.closest('.msSkip')) { msQ.i = msQ.lines.length - 1; msQ.typed = 1; return msLine(); } msTap(); };
   }
-  ov.classList.remove('hidden'); ov.dataset.ch = q.side ? 'ev' : MSV?.ch ?? 0;
+  ov.classList.remove('hidden'); ov.dataset.ch = q.bus99 ? '99' : q.side ? 'ev' : MSV?.ch ?? 0; if (q.bus99) bus99Bg(ov);
   const w = q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
   msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
@@ -7346,6 +7381,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30fix12', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix11', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix10', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix9', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
