@@ -7382,7 +7382,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔨 <b>โรงช่างคราฟมีของใหม่ 9 ชิ้น</b> เบาะรองนั่ง สตูล โต๊ะกลมคลุมผ้า ตู้ม่านลายดาว โซฟาเบาะลายแดง ฯลฯ · ใช้ผ้า🧵 กับไม้🪵 เป็นหลัก (ผ้าได้ตอนทำงานเข้ากะ)'] },
+  { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix12', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix11', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix10', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
