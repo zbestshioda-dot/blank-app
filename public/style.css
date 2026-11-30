@@ -1258,7 +1258,7 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;border
 @keyframes ldPanH{from{transform:translate(-50%,-50%) scale(1.02)}to{transform:translate(-50%,-50%) scale(1.06)}}
 @media (min-aspect-ratio:1/1){
   .ldLogo{--w:min(36vw,330px,52vh);top:3vh}
-  .ldCard{bottom:4vh;left:auto;right:2vw;transform:none;width:min(40vw,460px);animation:none}
+  .ldCard{bottom:7vh;width:min(56vw,520px)}
 }
 
 /* tactile buttons: a quick squish on press, springy release */
