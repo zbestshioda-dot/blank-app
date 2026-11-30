@@ -5777,6 +5777,8 @@ function dialog(opts) {
   dlgRender();
 }
 function dialogClose() { dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
+// tap anywhere outside the talk box = leave the conversation (long choice lists hid the ✕); that tap does nothing else
+addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); dialogClose(); }, true);
 function dlgRender() {
   const d = $('#dlg'); if (!d || !dlgQ) return;
   const line = dlgQ.lines[dlgQ.i] || '', last = dlgQ.i >= dlgQ.lines.length - 1, done = dlgQ.shown >= line.length;
@@ -7407,6 +7409,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30dlgx', d: '30 พ.ย.', items: ['💬 คุยกับชาวเมือง: แตะที่ไหนก็ได้นอกกล่องข้อความ เพื่อออกจากบทสนทนาได้ทันที'] },
   { v: '2026-11-30bugimg', d: '30 พ.ย.', items: ['🐞 แก้แล้ว: แจ้งบัคแบบแนบรูปส่งไม่ไป (กดแล้วเงียบ) ตอนนี้ส่งได้แล้ว ขอบคุณที่แจ้งกันมานะ'] },
   { v: '2026-11-30tome3', d: '30 พ.ย.', items: ['📕 ชาวเมืองเริ่มลือกันเรื่องตำราที่หายไป... ลองเข้าหอสมุด บาร์ หรือร้านเบเกอรี่ดู', '🥇 ใครเจอตำราเป็นคนแรก ทั้งเมืองจะได้รู้ทันที', '✉️ มีจดหมายลึกลับส่งถึงบางคน...'] },
   { v: '2026-11-30tome2', d: '30 พ.ย.', items: ['📕 ตำราเล่มแรกหาง่ายขึ้น: ตื่นช่วง 4 ทุ่ม–ตี 5 และมีประกายวิบวับให้เห็นเมื่อเดินเข้าใกล้', '📕 เล่ม 2 ตื่นตอนฝนตกหรือตอนกลางคืนก็ได้', '📱 หน้าตำราพอดีจอมือถือแล้ว'] },
