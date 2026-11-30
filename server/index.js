@@ -87,6 +87,7 @@ const jobPay = a => 1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0)
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
 const SF = require('./safety');
+const RV = require('./review');   // 📝 admin reviews: players vote 1–4
 const VT = require('./vote');   // 🗳️ mayor vote rules (1 vote per device, real players only)   // 🛡️ rude-word mask, block list, reports (rules + tests live there)
 const PIN = require('./auth');   // 🔒 PIN hashing (scrypt) + growing lock-out after wrong PINs (rules + tests live there)
 const clean = (s, n) => SF.mask(cleanText(s, n));
@@ -1696,7 +1697,7 @@ function lbNote(o, icon, text) {
 // the people who saved this player's number (their friends list on lifebook)
 const friendsOf = a => a.phone ? [...accounts.values()].filter(o => o !== a && (o.contacts || []).some(c => c.p === a.phone)) : [];
 // ------------------------------------------------------------------ idea board (phone app): players post game ideas, like and comment
-let ideas = [], ideaSeq = 1;
+let ideas = [], ideaSeq = 1, reviews = [];
 const IDEA_CATS = ['job', 'build', 'event', 'item', 'game', 'other'];
 function ideaView(a, sort) {
   const me = lk(a), gi = sort === 'gidea', vote = x => Object.keys(x.lk).length - Object.keys(x.dl || {}).length;
@@ -2177,7 +2178,7 @@ const SAVE_KEYS = ['down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass'
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -2279,7 +2280,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, lotto, znDone, payOrders, fishRecs, auc, proj, coop, paperLogs, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, lotto, znDone, payOrders, fishRecs, auc, proj, coop, paperLogs, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -6088,6 +6089,7 @@ function login(ws, m, pre) {
   dirty = true;
   if (isNew) { nbArrivals.push({ id: a.id, name: a.name, t: now(), by: new Set() }); feed(`🎉 ${a.name} เพิ่งย้ายมาเมืองนี้ครั้งแรก! ทักทายในแชทโลกหน่อย 👋`); }
   setTimeout(() => a.ws === ws && billUp(a), 1500);
+  setTimeout(() => { const p = a.ws === ws && RV.pending(reviews, lk(a)); if (p) send(a, { t: 'review', op: 'ask', p: RV.view(p, lk(a)) }); }, 9000);   // 📝 an open review you have not voted on
   send(a, {
     t: 'init', id: a.id, parkArch: D.PARK_ARCH, relog: pre && a.stok ? { name: a.login, tok: a.stok } : null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot'), areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
@@ -6430,6 +6432,17 @@ function onMessage0(ws, raw) {
     }
     case 'lkv': { if (!cd(a, 'lkv', 600, true)) return; return send(a, lkView(a)); }
     case 'ev7': { if (!cd(a, 'ev7', 600, true)) return; ev7Mark(a); if (m.op === 'claim') return ev7Claim(a); return send(a, ev7View(a)); }   // (view also counts today for players who stayed online past midnight)
+    case 'review': {   // 📝 vote 1–4 on the admin's question · the admin asks / closes / lists
+      if (!cd(a, 'review', 400, true)) return;
+      const p = reviews.find(x => x.id === +m.id);
+      if (m.op === 'vote') { const e = RV.vote(p, lk(a), m.n); if (e) return toast(a, e, '📝', false); dirty = true; return send(a, { t: 'review', op: 'res', p: RV.view(p, lk(a)) }); }
+      if (!isAdmin(a)) return;
+      if (m.op === 'new') { const id = Math.max(0, ...reviews.map(x => x.id)) + 1, r = RV.make(reviews, m.q, id, now()); if (typeof r === 'string') return toast(a, r, '📝', false);
+        dirty = true; for (const o of online.values()) send(o, { t: 'review', op: 'ask', p: RV.view(r, lk(o)) }); toast(a, 'ส่งคำถามให้ผู้เล่นทุกคนแล้ว', '📝'); }
+      else if (m.op === 'close' && p) { p.open = !p.open; dirty = true; }
+      else if (m.op === 'del' && p) { reviews = reviews.filter(x => x !== p); dirty = true; }
+      return send(a, { t: 'review', op: 'list', list: [...reviews].reverse().map(x => RV.view(x, lk(a))) });
+    }
     case 'idea': { if (!cd(a, 'idea', 300, true)) return; if (m.op === 'list') return ideaView(a, m.sort); return ideaOp(a, m); }
     case 'mayor': { if (a.down) return; if (!cd(a, 'mayor', 400, true)) return; return mayorOp(a, m); }
     case 'pay': { if (!cd(a, 'pay', 800, true)) return; return payOp(a, m); }
