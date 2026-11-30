@@ -1803,13 +1803,13 @@ const RODS = {
   dragon: { name: 'เบ็ดมังกรทะเลลึก', icon: '🐉', price: 250000, zone: 0.44, luck: 3.2, junk: 0.12, desc: 'เบ็ดในตำนาน ปลามหากาพย์-ตำนานกินเบ็ดบ่อยที่สุด' },
 };
 const ROD_ORDER = Object.keys(RODS);
-// profile frames (public/assets/frames.webp, in this order): 12 metal & gem rings, 12 cute ones, 12 special ones (rainbow and neon are on sale, the rest locked for now)
+// profile frames (public/assets/frames.webp, in this order): 12 metal & gem rings, 12 cute ones, 12 special ones (all on sale except กาแล็กซี = reward for the 5 secret places)
 const FRAMES = [
   ['กรอบไม้', 300], ['กรอบไม้หมุด', 600], ['กรอบเงิน', 1500], ['กรอบทอง', 3000], ['กรอบแพลทินัม', 5000], ['แหวนเพชร', 12000],
   ['แหวนทับทิม', 6000], ['แหวนมรกต', 6000], ['แหวนไพลิน', 6000], ['แหวนอเมทิสต์', 7000], ['สร้อยไข่มุก', 8000], ['ออบซิเดียน', 9000],
   ['ซากุระ', 2000], ['ทานตะวัน', 2000], ['เถาวัลย์ดอกไม้', 2500], ['ปุยเมฆ', 2500], ['ออร่าชมพู', 3000], ['ราตรีดาว', 3500],
   ['หัวใจ', 2500], ['แมวเหมียว', 3000], ['กระต่ายโบว์', 3000], ['น้องหมา', 3000], ['ลูกกวาด', 3500], ['ป่าเห็ด', 3500],
-  ['มงกุฎราชา', 0, 1], ['ปีกเทวดา', 0, 1], ['ปีศาจ', 0, 1], ['เปลวเพลิง', 0, 1], ['คริสตัลน้ำแข็ง', 0, 1], ['สายฟ้า', 0, 1],
+  ['มงกุฎราชา', 20000, 1, 1], ['ปีกเทวดา', 15000, 1, 1], ['ปีศาจ', 15000, 1, 1], ['เปลวเพลิง', 15000, 1, 1], ['คริสตัลน้ำแข็ง', 15000, 1, 1], ['สายฟ้า', 0, 1],
   ['กาแล็กซี', 0, 1], ['สายรุ้ง', 12000, 1, 1], ['นีออน', 12000, 1, 1], ['ลายไทย', 0, 1], ['ดอกบัว', 0, 1], ['สายน้ำ', 0, 1],
 ].map(([name, price, special, open], id) => ({ id, name, price, special: !!special, locked: !!special && !open }));   // 4th flag: a special frame that is on sale
 // 💎 four of the plainer special frames are sold for gems (the rest stay locked)

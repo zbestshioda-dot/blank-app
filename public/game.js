@@ -7046,11 +7046,11 @@ function econHtml() {   // today's pump board and the economy mood (stats panel)
 function frameRows() {
   const own = me.frames || [], cur = me.frame ?? -1, pic = myPic || facePng();
   const card = f => { const has = own.includes(f.id), on = cur === f.id;
-    const btn = f.locked && !has ? (me.admin ? B(on ? 'ใส่อยู่ ✓' : '👑 ลองใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? 'primary' : '') : '<small>🔒 เร็วๆ นี้</small>')
+    const btn = f.locked && !has ? (me.admin ? B(on ? 'ใส่อยู่ ✓' : '👑 ลองใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? 'primary' : '') : `<small>🔒 ${f.id === 30 ? 'ที่ลับครบ 5 จุด' : 'เร็วๆ นี้'}</small>`)
       : has ? B(on ? 'ถอด' : 'ใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? '' : 'good') : f.gem ? B(`💎${f.gem}`, { t: 'frame', op: 'buy', id: f.id }, 'primary', (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'frame', op: 'buy', id: f.id }, 'good', me.money < f.price);
     return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}" alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
   const sec = (t, list) => `<div class="secT">${t}</div><div class="frmGrid">${list.map(card).join('')}</div>`;
-  return sec('💍 กรอบโลหะและอัญมณี', G.frameDefs.slice(0, 12)) + sec('🌸 กรอบน่ารัก', G.frameDefs.slice(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · สายรุ้งกับนีออนวางขายแล้ว)', G.frameDefs.slice(24));
+  return sec('💍 กรอบโลหะและอัญมณี', G.frameDefs.slice(0, 12)) + sec('🌸 กรอบน่ารัก', G.frameDefs.slice(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · กาแล็กซีได้จากที่ลับครบ 5 จุด)', G.frameDefs.slice(24));
 }
 const RAR = ['', 'ธรรมดา', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'พิเศษ', 'ในตำนาน', 'ผู้สนับสนุน'];
 const RAR_COL = ['#ffd34d', '#e8e8e8', '#7be07b', '#62b8ff', '#d08cff', '#ffb43c', '#ffd34d', '#ff6bd6', '#ff9be6'];
@@ -7292,6 +7292,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30frameall27', d: '30 พ.ย.', items: ['🖼️ <b>เปิดขายกรอบพิเศษทุกแบบ</b>: มงกุฎราชา 20,000 · ปีกเทวดา ปีศาจ เปลวเพลิง คริสตัลน้ำแข็ง 15,000 LC (กาแล็กซียังเป็นรางวัลที่ลับครบ 5 จุด)'] },
   { v: '2026-11-30ksign26', d: '30 พ.ย.', items: ['🪧 เดินเข้าที่ไหน ชื่อสถานที่เด้งขึ้นกลางจอตัวใหญ่ สไตล์ป้ายเกม', '🎉 เลเวลอัป เควสต์สำเร็จ ปลดล็อกความสำเร็จ มีป้ายฉลองตัวใหญ่กลางจอ', '🔤 หัวเมนูและโลโก้หน้าโหลดใช้ตัวหนังสือแบบป้ายเกม ขอบหนา มีมิติ'] },
   { v: '2026-11-30loadart24', d: '30 พ.ย.', items: ['🌅 หน้าโหลดภาพใหม่ทั้งเมือง มีชีวิตชีวา: เมฆลอย ลูกโป่งแกว่ง น้ำในบ่อกระเพื่อม โคมไฟวิบวับ', '🛵 สกู๊ตเตอร์บนถนนมีควันพ่นออกท่อ', '📱 จัดหน้าโหลดใหม่ให้เห็นเมืองเต็มตา ทั้งมือถือแนวตั้งและแนวนอน'] },
   { v: '2026-11-30load23', d: '30 พ.ย.', items: ['🎈 หน้าโหลดเล่นได้แล้ว: แตะลูกโป่งให้แตก นับคะแนนระหว่างรอ', '🛵 รถมอเตอร์ไซค์บนแถบโหลดหันหน้าถูกทาง (วาดใหม่ เหมือนกันทุกเครื่อง)', '📯 แตะคนขี่รถ = กระโดด+บีบแตร'] },
