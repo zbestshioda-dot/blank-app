@@ -7336,6 +7336,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30tray1', d: '30 พ.ย.', items: ['📦 แถบคลังตอนจัดบ้าน <b>ปัดซ้าย-ขวาเพื่อเลื่อนดูของได้แล้ว</b> · ลากขึ้นหรือแตะ = หยิบมาวาง'] },
   { v: '2026-11-30fbook1', d: '30 พ.ย.', items: ['🐟 แก้ปุ่ม <b>สมุดปลา</b> ในเมนู ☰ กดแล้วไม่ขึ้น ตอนนี้เปิดได้แล้ว'] },
   { v: '2026-11-30catfish1', d: '30 พ.ย.', items: ['🐟 <b>ปลาดุกตกได้ที่ทะเลสาบและบ่อตกปลาแล้ว</b> (เดิมมีแค่แม่น้ำในไร่ ซึ่งยังปิดปรับปรุง) เควสต์ที่ขอปลาดุกทำได้แล้ว'] },
   { v: '2026-11-30monkq1', d: '30 พ.ย.', items: ['🙏 แก้พระรับภารกิจไม่ได้ (ขึ้นว่าต้องกลับเข้าเมือง ทั้งที่ยืนคุยกับ NPC ในวัด) รับได้ปกติแล้ว'] },
@@ -11038,9 +11039,18 @@ function decoTray() {
   el.innerHTML = `<b>📦 คลัง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
     : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่ร้านเฟอร์นิเจอร์</span>');
   el.classList.remove('hidden'); bindSpr(el);
+  // swipe sideways = scroll the tray; drag up (or tap) = pick the piece up
   el.querySelectorAll('.dtc').forEach(c => c.onpointerdown = e => {
-    e.preventDefault(); FX.play('click'); startPlace(c.dataset.k); if (!placing || placing.brush) return;
-    fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: false }; try { cv.setPointerCapture(e.pointerId); } catch { }
+    e.preventDefault(); const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, s0 = el.scrollLeft; let mode = '';
+    try { c.setPointerCapture(id); } catch { }
+    const end = () => { c.onpointermove = c.onpointerup = c.onpointercancel = null; };
+    const go = drag => { end(); FX.play('click'); startPlace(c.dataset.k); if (!drag || !placing || placing.brush) return;
+      fDrag = { id, x: x0, y: y0, moved: false, drop: false }; try { cv.setPointerCapture(id); } catch { } };
+    c.onpointermove = ev => { if (ev.pointerId !== id) return; const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (!mode && Math.hypot(dx, dy) > 8) mode = Math.abs(dx) > Math.abs(dy) ? 'scroll' : 'drag';
+      if (mode === 'scroll') el.scrollLeft = s0 - dx; else if (mode === 'drag') go(true); };
+    c.onpointerup = ev => { if (ev.pointerId === id) { if (mode) end(); else go(false); } };
+    c.onpointercancel = end;
   });
 }
 function endPick() { $('#placeBar').classList.remove('pick'); picking = false; $('#decoTray')?.classList.add('hidden'); decoBack = false; $('#placeBar').classList.add('hidden'); placeMode(false); layoutFurniture(); }
