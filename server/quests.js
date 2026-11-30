@@ -28,7 +28,9 @@ const DEFS = {
   eat:     { cat: 'social', text: 'กินอาหาร {n} ครั้ง', n: [2, 4], per: 40 },
   sit:     { cat: 'social', text: 'นั่งเล่นที่จัตุรัสกลางเมือง {n} ครั้ง', n: [1, 2], per: 60 },
   ranchfood: { cat: 'social', text: 'กินของจากฟาร์ม (นมสด ไข่เจียว กะเพราหมู พุดดิ้งนม สเต็ก น้ำตกเนื้อ ข้าวผัดหมู) {n} ครั้ง', n: [1, 2], per: 80 },
+  folk:    { cat: 'social', text: 'คุยกับชาวเมือง (NPC) {n} คน', n: [2, 4], per: 50 },
   // general
+  play:    { cat: 'general', text: 'เล่นมินิเกม (ยิงเป้า หั่นผัก ตู้เกม ฯลฯ) {n} รอบ', n: [2, 4], per: 60 },
   sell:    { cat: 'general', text: 'ขายของ {n} ชิ้น', n: [5, 15], per: 15 },
   earn:    { cat: 'general', text: 'หาเงินให้ได้ {n} LC', n: [800, 2000], step: 100, per: 0.1 },
 };

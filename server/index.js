@@ -2999,7 +2999,7 @@ function plushGot(a, id) {
   }
 }
 function arcEnd(a, g, m) {
-  const secs = (now() - g.t) / 1000;
+  const secs = (now() - g.t) / 1000; if (secs > 3) quest(a, 'play');
   if (g.k === 'claw') {                 // m.score = index of the toy under the claw (-1: missed), m.x = where the claw dropped (0..1)
     const i = Math.floor(+m.score), t = g.toys[i], x = +m.x;
     const ok = t && g.hold[i] && Number.isFinite(x) && Math.abs(x - t.x) <= D.ARCADE.claw.aim && secs >= 2 && secs < 120;
@@ -4585,6 +4585,7 @@ function jobGame(a, m) {
       pay = Math.max(0, Math.min(pay, J.dayCap - (u[f] || 0))); u[f] = (u[f] || 0) + pay; a.sd = true;
       if (!pay && !J.career) toast(a, `วันนี้ได้เงินจาก${J.name}ครบ ${money(J.dayCap)} แล้ว พรุ่งนี้มาใหม่ ${J.career ? '(เข้ากะทำงานยังได้ค่าแรงตามปกติ)' : '(ไปทำอาชีพหลักได้เงินมากกว่า)'}`, J.icon, false);
     }
+    if (score > 0) quest(a, 'play');
     const capped = !pay && score > 0 && !!J.career;   // a job's own game past its daily money cap: still job EXP, just no money
     if (pay > 0 || capped) { if (pay > 0) earn(a, pay); addXp(a, score >= J.max * .5 ? 1 : .5); joy(a, score >= J.max * .7 ? 4 : 1); if (J.career) { quest(a, 'work'); if (J.career !== 'office') quest(a, 'job_' + J.career); } }
     markMe(a);
