@@ -1121,7 +1121,6 @@ const PARK_ARCH = { x: 46, y: 94.6 };
   rect(51, 55, 12, 7, 'k');
   PROPS.push({ s: 'o_fountain', x: 56.5, y: 60.2 }); rect(55, 58, 4, 2, 'o');
   prop('cartstall', 62.2, 58.1); rect(61, 57, 3, 1, 'o');
-  prop('busstop', 53.4, 65, false);   // 🚌 where bus 99 stops on its one night a week (server BUS99), so players can find it
   for (const [x, y] of [[57, 62], [57, 63], [59, 63]]) { keep(TREES, t => !(t[0] === x && t[1] === y)); set(x, y, '.'); }   // open the square's south side
   STATIONS.push({ id: 'pshop_sq', type: 'pshop', label: 'รถไอติม & ขนม ลานน้ำพุ', icon: '🍦', x: 62.2, y: 58.8, r: 1.6, area: 'town' });
   for (const [x, y] of [[52.6, 58.2], [52.6, 61.2]]) { prop('o_bench', x, y, false); STATIONS.push({ id: 'seat_fq' + y, type: 'seat', label: 'ม้านั่งลานน้ำพุ', icon: '🪑', x, y: y + .2, r: .7, area: 'town' }); }
@@ -1725,7 +1724,7 @@ PROPS.push({ s: 'o_noticeboard', x: 52.5, y: 38.6 });   // the box stands by a n
 // where each finished project stands: cx / by = bottom centre in tiles, w = width in tiles; solid = its base,
 // walk = water that becomes a walkway (the bridge links the two fishing piers)
 const PROJ_PLACE = {
-  memorial: { cx: 56, by: 65.3, w: 4.5, solid: [[54, 64, 57, 65]], hide: [52, 64, 58, 66] },   // hide: the plain bus 99 shelter goes when the memorial stands
+  memorial: { cx: 56, by: 65.3, w: 4.5, solid: [[54, 64, 57, 65]] },
   bridge13: { cx: 26.5, by: 63.7, w: 13, walk: [[22, 61, 30, 62]] },
   wheel: { cx: 61, by: 53.6, w: 7, solid: [[58, 52, 64, 53]] },
   clock: { cx: 44.6, by: 30.5, w: 3.6, solid: [[43, 29, 46, 29]], hide: [42.6, 28.5, 46.6, 30.6], fade: 1 },   // replaces the bench at the top of the fountain plaza (hide: props/seats in this box go away)

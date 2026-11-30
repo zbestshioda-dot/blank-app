@@ -2219,10 +2219,12 @@ const gymBeat = { n: 0 };
   const b = $('#actBtn'); if (b && me?.pose === 'gym') { b.classList.add('beatOn'); setTimeout(() => b.classList.remove('beatOn'), 160); } else gymBeat.n = 0;
   setTimeout(gymPulse, 800 - performance.now() % 800);
 })();
+const busNear = () => { const m = P.get(myId); return !!(BUS?.on && m && Date.now() + clockOff < BUS.until && Math.hypot(m.x - BUS.x, m.y - BUS.y) < 4); };
 function onAction() {
   if (!nbGlowDone && near && (near.id === 'water' || STAFF_AT[near.id])) { nbGlowDone = true; $('#actBtn').classList.remove('nbGlow'); }
   if (driving() || swimming()) return send({ t: 'rideoff' });
   if (me.pass) return send({ t: 'hopoff' });
+  if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
@@ -2389,6 +2391,7 @@ function frame(t) {
   if (wwIsWolf()) { const cd = wwCdLeft('summon'); ab.classList.remove('closed'); ab.classList.toggle('idle', cd > 0); actIco('📯'); ACT_LBL.v = cd ? `สมุน ${cd} วิ` : 'เรียกสมุน'; }
   else if (placing) { ab.classList.remove('idle', 'closed'); actIco('🔄'); ACT_LBL.v = 'หมุน'; }
   else if (picking) { ab.classList.add('idle'); actIco('✋'); ACT_LBL.v = 'แตะของ'; }
+  else if (busNear()) { ab.classList.remove('idle', 'closed'); actIco('🚌'); ACT_LBL.v = 'ขึ้นรถสาย 99'; }
   else if (TT.p = talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
   else if (near) {
     ab.classList.remove('idle'); let ico = near.icon;
@@ -7338,6 +7341,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30fix10', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30fix9', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
   { v: '2026-11-30deco2', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้นบนมือถือ</b>: ถือของอยู่จะมีปุ่มใหญ่ ✓ วาง · 🔄 หมุน · 📦 เก็บ · ✕ ยกเลิก (เดิมมือถือไม่มีปุ่ม ✓)', '🔄 ลากของใหม่จากคลังขึ้นมาแล้วยังถืออยู่ หมุนก่อนวางได้ · แตะของในห้อง = เลือกมาหมุน/เก็บ ของไม่กระโดดไปที่ตัวละครแล้ว', '👀 ระหว่างจัดบ้าน ซ่อนกรอบภารกิจ จอย แชท ไม่บังห้อง · ป้ายคำแนะนำย้ายลงไปไว้เหนือแถบคลัง'] },
   { v: '2026-11-30tray1', d: '30 พ.ย.', items: ['📦 แถบคลังตอนจัดบ้าน <b>ปัดซ้าย-ขวาเพื่อเลื่อนดูของได้แล้ว</b> · ลากขึ้นหรือแตะ = หยิบมาวาง'] },
