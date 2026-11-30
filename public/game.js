@@ -6732,6 +6732,10 @@ function msTap() {
 }
 // 🎭 townsfolk scenes: walk into a place and sometimes catch the locals living their lives (once per scene per game day)
 const NEV = [
+  // 📕 rumours about the secret tomes: only for players who have not found one yet (nt)
+  { id: 'tome_lib', rk: 'inn', nt: 1, t: 'ชั้นหนังสือที่ว่างเปล่า', L: [[0, 'ชั้นหนังสือแถวหลังมีช่องว่างเรียงกันสิบช่อง ฝุ่นยังไม่ทันจับ'], ['d_detective', 'ผมสืบมาสามคืนแล้ว ตำราสิบเล่มหายไปพร้อมกันในคืนเดียว'], ['d_detective', 'แปลกตรงที่... ยามบอกว่าเห็นแสงวิบวับหน้าประตูหอสมุด ตอนดึกๆ'], ['d_detective', '{n} ถ้าคุณนอนดึก ลองไปยืนดูหน้าประตูหอสมุดสิ']] },
+  { id: 'tome_bar', rk: 'bar', nt: 1, h: [18, 4], t: 'หนังสือลอยได้', L: [['d_bartender', 'เมื่อคืนมีลูกค้าเมามาเล่าว่าเห็นหนังสือลอยได้หน้าหอสมุด'], ['d_thug', 'ฮ่าๆ หนังสือลอยได้ เจ๊แอนเชื่อเหรอ'], ['d_bartender', 'ก็เขาจ่ายค่าเหล้าเป็นหน้ากระดาษเก่าๆ มีรูปตาวาดอยู่น่ะสิ'], ['d_bartender', '{n} อยากดูไหม... อ้าว มันหายไปตั้งแต่เช้าแล้วนี่']] },
+  { id: 'tome_bake', rk: 'bakery', nt: 1, h: [6, 12], t: 'พี่ภูมิหน้าซีด', L: [['d_cstore2', 'หาว... เมื่อคืนผมไปอ่านหนังสือที่หอสมุดจนเขาปิด'], ['mprang', 'พี่ภูมิเจออะไรมาหรือเปล่า หน้าซีดเชียว'], ['d_cstore2', 'ตอนเดินกลับดึกๆ มีประกายวิบวับข้างประตูหอสมุด... ผมกลัวเลยวิ่งหนี'], ['d_cstore2', '{n} อย่าบอกใครนะ ผมว่ามันเหมือนรอใครสักคนอยู่']] },
   { id: 'bar1', rk: 'bar', h: [18, 4], t: 'คืนนี้ที่บาร์', L: [[0, 'แสงไฟสลัว เพลงลูกทุ่งเปิดเบาๆ กลิ่นมะนาวกับน้ำแข็ง'], ['dam', 'เจ๊แอน ขออีกแก้วนะ วันนี้โดนลูกค้าด่าทั้งวันเลย'], ['d_bartender', 'แก้วที่สามแล้วนะดำ... เอาน้ำเปล่าไปก่อน แล้วเล่ามาซิ'], ['dam', 'เฮ้อ... อ้าว {n} มาพอดี! นั่งๆ วันนี้พี่เลี้ยงน้ำอัดลม 555']] },
   { id: 'bar2', rk: 'bar', h: [20, 3], t: 'ไมค์ทองคำ', L: [['d_thug', 'เจ๊แอน! เปิดคาราโอเกะหน่อย คืนนี้เสี่ยจะร้อง!'], ['d_bartender', 'เสี่ยร้องทีไรลูกค้าหนีทุกที...'], ['d_thug', '♪ ตะวันลับฟ้า~ ♪'], [0, 'ทั้งร้านเงียบกริบ มีแค่เสียงจิ้งหรีดกับเสียงเสี่ย'], ['d_bartender', '{n} ช่วยตบมือหน่อยเถอะ ไม่งั้นเขาร้องอีกสิบเพลง']] },
   { id: 'rest1', rk: 'restaurant', h: [11, 14], t: 'ศึกน้ำพริก', L: [['d_restaurant', 'เชฟหมี! น้ำพริกตาแดงของฉันเผ็ดกำลังดีย่ะ!'], ['d_chef', 'ป้าแดงครับ ลูกค้าน้ำตาไหลไปสามโต๊ะแล้ว'], ['d_restaurant', 'นั่นน้ำตาแห่งความอร่อย!'], ['d_chef', '...งั้นให้ {n} ชิมตัดสินเลยครับ'], [0, 'ทั้งสองหันมามองคุณพร้อมกัน ช้อนในมือสั่นนิดๆ']] },
@@ -6762,7 +6766,7 @@ function nevTick() {
   if (!rk || !me.date || msQ || panel || dlgQ || !$('#tut')?.classList.contains('hidden') || Date.now() - nevT < 25 * 60000) return;   // at most one scene every 25 real minutes
   if (!FOLKS) return send({ t: 'folks' }), nevRoom = null;   // load the townsfolk first, try again next tick
   const dt = me.date, day = new Date().toDateString();   // each scene once per real day (a game day is only a few hours)
-  const ev = (NEV_PARTY.includes(rk) && nevParty(rk, dt)) || NEV.filter(e => e.rk === rk && nevHourOk(e.h) && !nevSeen(e.id + '_' + day)).sort(() => Math.random() - .5)[0];
+  const ev = (NEV_PARTY.includes(rk) && nevParty(rk, dt)) || NEV.filter(e => e.rk === rk && (!e.nt || !me.tome?.length) && nevHourOk(e.h) && !nevSeen(e.id + '_' + day)).sort(() => Math.random() - .5)[0];
   if (!ev || nevSeen(ev.id + '_' + day) || (!ev.id.startsWith('bd_') && Math.random() > .3)) return;
   nevMark(ev.id + '_' + day); nevT = Date.now(); if (ev.id.startsWith('bd_')) try { localStorage.setItem('nevbd_' + ev.id.slice(3), 1); } catch { }
   setTimeout(() => { if (msQ || panel || dlgQ) return; FX.play('chime'); msShow({ title: ev.t, side: 1, lines: ev.L.map(([s, x]) => s ? { s, nm: msNm(s), x } : { x }) }); }, 900);
@@ -7403,6 +7407,8 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30bugimg', d: '30 พ.ย.', items: ['🐞 แก้แล้ว: แจ้งบัคแบบแนบรูปส่งไม่ไป (กดแล้วเงียบ) ตอนนี้ส่งได้แล้ว ขอบคุณที่แจ้งกันมานะ'] },
+  { v: '2026-11-30tome3', d: '30 พ.ย.', items: ['📕 ชาวเมืองเริ่มลือกันเรื่องตำราที่หายไป... ลองเข้าหอสมุด บาร์ หรือร้านเบเกอรี่ดู', '🥇 ใครเจอตำราเป็นคนแรก ทั้งเมืองจะได้รู้ทันที', '✉️ มีจดหมายลึกลับส่งถึงบางคน...'] },
   { v: '2026-11-30tome2', d: '30 พ.ย.', items: ['📕 ตำราเล่มแรกหาง่ายขึ้น: ตื่นช่วง 4 ทุ่ม–ตี 5 และมีประกายวิบวับให้เห็นเมื่อเดินเข้าใกล้', '📕 เล่ม 2 ตื่นตอนฝนตกหรือตอนกลางคืนก็ได้', '📱 หน้าตำราพอดีจอมือถือแล้ว'] },
   { v: '2026-11-30tome1', d: '30 พ.ย.', items: ['📕 ตำราลับ 10 เล่มหายไปจากหอสมุด! ซ่อนอยู่ทั่วเมือง ตื่นเฉพาะเวลาที่ใช่ · เล่มแรกตื่นตอนทั้งเมืองหลับ', '🥇 คนแรกที่เจอแต่ละเล่ม ชื่อติดบอร์ดหอสมุดตลอดไป · ปลดเพิ่มสัปดาห์ละเล่ม', '🎮 ในตำรามีสูตรลับ ลองพิมพ์ในแชทดู...'] },
   { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },

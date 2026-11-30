@@ -712,8 +712,8 @@ function festTick() {
   for (const o of online.values()) festGive(o);
 }
 setInterval(() => { try { festTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
-function sysMail(o, text, gift) {
-  o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🏙️ เมือง Lifetown', text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])].slice(0, 50);
+function sysMail(o, text, gift, from = '🏙️ เมือง Lifetown') {
+  o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from, text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])].slice(0, 50);
   o.sd = true; dirty = true;
   if (o.ws) { markMe(o); send(o, { t: 'mail', list: o.mail }); toast(o, '📬 มีจดหมายใหม่ เปิดอ่านที่ ✉️', '📬'); }
 }
@@ -2173,13 +2173,13 @@ const PET_LEASH = 800;
 const SAVE_KEYS = ['down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
-  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
+  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -2281,7 +2281,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, lotto, znDone, payOrders, fishRecs, tomeFirst, auc, proj, coop, paperLogs, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, lotto, znDone, payOrders, fishRecs, tomeFirst, tomeAnn, auc, proj, coop, paperLogs, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -3223,7 +3223,14 @@ function storyAdv(a, m) {
 // 📕 main story (server/mainstory.js): a.ms = this run's progress (the only thing a new run resets) · a.endings = collected endings (kept forever)
 const MS = require('./mainstory');
 const TM = require('./tomes');
-let tomeFirst = {};   // 📕 first finder of each secret tome: { n: { n: name, t } } (kept in __meta)
+let tomeFirst = {}, tomeAnn = null;   // tomeAnn: how many tomes were awake at the last town announcement
+// 📕 a mystery letter for players 3+ days old who never found a tome (once)
+function tomeMail(a) {
+  if (a.tomeMail || (a.tome || []).length || !a.created || now() - a.created < 3 * 864e5) return;
+  a.tomeMail = 1; setTimeout(() => sysMail(a, '✉️ (ลายมือเอียงๆ หมึกสีแดง)\n"ดวงตาที่ไม่เคยหลับ รอคุณอยู่ที่ประตูหอสมุด\nมันลืมตาเฉพาะตอนที่ทั้งเมืองหลับ\nอย่าบอกใครว่าได้จดหมายนี้"', null, '❔ ไม่ทราบผู้ส่ง'), 8000);
+}
+// 📕 each week one more tome wakes: tell the whole town
+setInterval(() => { try { const o = TM.open(now()); if (tomeAnn == null) { tomeAnn = o; bugsDirty = true; dirty = true; } else if (o > tomeAnn) { tomeAnn = o; bugsDirty = true; dirty = true; const msg = `📕 ตำราลับเล่มที่ ${o} ตื่นแล้ว... ใครจะเป็นคนแรกของเมือง?`; feed(msg); for (const p of online.values()) toast(p, msg, '📕'); } } catch (e) { console.error('tomeAnn', e); } }, 60e3).unref?.();   // 📕 first finder of each secret tome: { n: { n: name, t } } (kept in __meta)
 const msOf = a => a.ms || (a.ms = MS.fresh(1));
 const msSeen = a => Object.keys(a.endings || {}).length;
 const msName = id => (FOLK_DEF[id]?.name || '').replace(/\s*\(.*$/, '');
@@ -4204,7 +4211,7 @@ function act(a, m) {
       const r = TM.take(a, s.n, { h: hourNow(), rain: ev('rain'), dow: TM.thaiDow(now()) }, now(), tomeFirst);
       if (r.err) return toast(a, `✨ ${r.err}`, r.have ? '📕' : '✨', false);
       a.gems = (a.gems || 0) + TM.GEMS + (r.done ? TM.DONE_GEMS : 0); stat(a, 'tomes', a.tome.length, true); joy(a, 8);
-      if (r.first) { bugsDirty = true; dirty = true; }
+      if (r.first) { bugsDirty = true; dirty = true; for (const p of online.values()) if (p !== a) toast(p, `📕 ${a.name} เป็นคนแรกที่เจอตำราลับเล่มที่ ${s.n + 1}!`, '🥇'); }
       const T = TM.TOMES[s.n];
       feed(r.done ? `🧠📕 ${a.name} ไขตำราลับครบทั้ง 10 เล่ม!` : r.first ? `📕✨ ${a.name} เป็นคนแรกของเมืองที่เจอตำรา "${T.name}"!` : `📕 ${a.name} เจอตำราลับเล่มที่ ${s.n + 1}`);
       markMe(a); send(a, { t: 'egg', k: 'tome', n: s.n, name: T.name, clue: T.clue, code: T.code, got: a.tome.length, gems: TM.GEMS + (r.done ? TM.DONE_GEMS : 0), first: r.first ? 1 : 0, done: r.done ? 1 : 0 });
@@ -6087,7 +6094,7 @@ function login(ws, m, pre) {
     a.garden = null; a.money += back; a.sd = true;
     setTimeout(() => a.ws === ws && toast(a, `ไร่ชานเมืองปิดแล้ว คืนค่าสวนของคุณเต็มจำนวน ${money(back)} 💰`, '🌾'), 6000);
   }
-  const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws);
+  const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a);
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street
@@ -7736,7 +7743,7 @@ wss.on('connection', (ws, req) => {
     if (t - winStart > 1000) { winStart = t; count = 0; }
     if (++count > 60) { if (count === 61 && ws.acct) sus(ws.acct, 'flood'); return; }
     const str = raw.toString();
-    if (str.length > 4096 && !str.startsWith('{"t":"pic"') && !str.startsWith('{"t":"idea","op":"post"')) return;   // only a profile photo may be large
+    if (str.length > 4096 && !str.startsWith('{"t":"pic"') && !str.startsWith('{"t":"idea","op":"post"') && !str.startsWith('{"t":"bug"')) return;   // only messages that carry a photo may be large (profile, LifeBook post, bug report)
     onMessage(ws, str);
   });
   ws.on('close', () => { if (ws.acct && ws.acct.ws === ws) detach(ws.acct); });
