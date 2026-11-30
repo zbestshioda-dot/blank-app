@@ -649,6 +649,12 @@ function loadScr(on) {
   if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); $('#ldTip').textContent = LD_TIPS[Math.floor(Math.random() * LD_TIPS.length)]; loadTick(); }
   else if (LD.on) { LD.on = false; el.classList.add('out'); setTimeout(() => { if (!LD.on) el.classList.add('hidden'); }, 380); }
 }
+{ let n = 0; const fx = $('.ldFx'), sc = $('#ldScore'), rd = $('#ldRider');   // tap the floating balloons (and honk the rider) while waiting
+  fx && fx.addEventListener('pointerdown', e => { const i = e.target.closest('i'); if (!i || i.classList.contains('pop')) return; i.classList.add('pop'); n++;
+    const b = document.createElement('b'); b.className = 'ldBoom'; b.textContent = n % 10 ? '💥+1' : '🎉+' + n; b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px'; $('#loadScr').appendChild(b); setTimeout(() => b.remove(), 650);
+    sc.textContent = `💥 แตกไป ${n} ลูก` + (n >= 20 ? ' เก่งมาก!' : ''); try { FX.ensure(); FX.play(n % 10 ? 'pop' : 'levelup'); } catch (_) {} });
+  fx && fx.addEventListener('animationiteration', e => e.target.classList.remove('pop'));
+  rd && rd.addEventListener('pointerdown', () => { rd.classList.remove('hop'); void rd.getBoundingClientRect(); rd.classList.add('hop'); try { FX.ensure(); FX.play('ding'); } catch (_) {} }); }
 function loadTick() {
   if (!LD.on) return;
   const steps = [['เชื่อมต่อเซิร์ฟเวอร์', ws && ws.readyState === 1, 1], ['เข้าสู่ระบบ', !!G, 1], ['โหลดภาพเมือง', !!atlasImg, 4], ['โหลดตัวละคร', !!chImg, 2], ['โหลดไอคอน', !!PXI.map, 1]];
@@ -7270,6 +7276,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30load23', d: '30 พ.ย.', items: ['🎈 หน้าโหลดเล่นได้แล้ว: แตะลูกโป่งให้แตก นับคะแนนระหว่างรอ', '🛵 รถมอเตอร์ไซค์บนแถบโหลดหันหน้าถูกทาง (วาดใหม่ เหมือนกันทุกเครื่อง)', '📯 แตะคนขี่รถ = กระโดด+บีบแตร'] },
   { v: '2026-11-30snack22', d: '30 พ.ย.', items: ['🧋 งานวัดจบแล้ว แต่ <b>ชาเย็น ขนมครก ไส้กรอกอีสาน ลูกชิ้นปิ้ง</b> และขนมงานวัดอื่นๆ ยังซื้อได้ที่ <b>ร้านขนม & ของฝากสวนสนุก</b> 🍿 ส่งเควสให้ชาวเมืองได้ตามเดิม'] },
   { v: '2026-11-30tool21', d: '30 พ.ย.', items: ['🔧 คำอธิบายอุปกรณ์อาชีพ (ชุดสูท จอบ รถเข็น ป้ายขอทาน มีดเชฟ) บอกครบแล้วว่าเพิ่มค่าจ้างภารกิจ/มินิเกมอาชีพ +15/30/50% ด้วย'] },
   { v: '2026-11-30bal20', d: '30 พ.ย.', items: ['⚖️ <b>ปรับสมดุลรายได้อาชีพ</b> คนเลี้ยงสัตว์ได้ไข่ +1 นม +1 ต่อรอบ · แคชเชียร์เพดานเงินมินิเกมต่อวันเพิ่มตามเลเวล · หมอเคส ICU เลเวลสูง และตำรวจจับโจร ค่าตอบแทนลดลงเล็กน้อยให้ใกล้อาชีพอื่น', '🏢 พนักงานบริษัท: ค่าแรงขึ้นตามเลเวลอาชีพแบบเดียวกับอาชีพอื่น (เดิมพุ่งไม่มีเพดาน) ตำแหน่งยังขึ้นตามเดิม', '📈 ตลาดหุ้นตั้งแต่ 2 ธ.ค. ราคาสุ่มแบบลับ เดาล่วงหน้าไม่ได้แล้ว'] },
