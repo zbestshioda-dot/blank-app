@@ -7254,6 +7254,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-11-30mg15', d: '30 พ.ย.', items: ['🧮 เกมฆ่าเวลาในบริษัท: คิดเลขเร็วยากขึ้นตามคะแนน · ตอบถูกติดกัน 4 ข้อ 🔥 +3 วิ (คิดเลข/เคลียร์อีเมล) · จับคู่แฟ้มได้แอบดูการ์ดทั้งหมดก่อน 1.5 วิ', '🔎 ภารกิจอาชีพที่เดินอย่างเดียว มีขั้นหาของระหว่างทาง (ภารกิจไหนๆ ก็ไม่ใช่แค่เดินแล้ว)'] },
   { v: '2026-11-30q14', d: '30 พ.ย.', items: ['📜 เควสประจำวันแบบใหม่ 2 แบบ: 🎮 เล่นมินิเกม (ยิงเป้า หั่นผัก ตู้เกม ฯลฯ) และ 🗣️ คุยกับชาวเมือง'] },
   { v: '2026-11-30jg13', d: '30 พ.ย.', items: ['🎮 <b>มินิเกมอาชีพสนุกขึ้น</b> ยิงเป้ามีเป้าทอง ⭐+3 และเป้าไวขึ้นเรื่อยๆ · จับผิดภาพหาโจร 8 ภาพ ฝูงชนเยอะขึ้น จับไว +2 วิ', '⚡ เติมของ/เติมตู้น้ำ มีคอมโบ ทำไวต่อเนื่อง 5 ครั้ง +1 คะแนน +2 วิ · ทอนเงินถูกติดกัน 🔥 ได้เวลาเพิ่ม · ผสมเหล้าเสิร์ฟไวได้ทิป', '🧺 ภารกิจอาชีพที่แค่เดินไปยืนรอ มีขั้น "เก็บของที่ต้องใช้" เพิ่ม (กว่า 80 ภารกิจ)'] },
   { v: '2026-11-30play12', d: '30 พ.ย.', items: ['💪 <b>ภารกิจอาชีพขั้น "ทำงานตรงจุด" แตะปุ่มใหญ่รัวๆ เร่งงานได้</b> เสร็จไวขึ้นถึง 3 เท่า (ยืนรอเฉยๆ ก็ยังได้)', '⌨️ เกมพิมพ์เอกสาร (พนักงานบริษัท) บนมือถือ เปลี่ยนเป็นแตะคำเรียงตามต้นแบบ ไม่ต้องพิมพ์ไทยบนคีย์บอร์ดแล้ว (มีคำหลอก 2 คำ)', '🎮 เล่นมินิเกม ป้ายแจ้งเตือนย้ายขึ้นบนสุด ปุ่ม 👁 ซ่อนไป ไม่บังปุ่มเกมแล้ว'] },
@@ -11864,15 +11865,15 @@ function mgStart(key) {
   mgStop(); $('#mg').classList.remove('hidden');
   if (key === 'math') mgTimed('math', 30, g => {
     const op = ['+', '-', '×'][Math.floor(Math.random() * 3)];
-    let a = 2 + Math.floor(Math.random() * 18), b = 2 + Math.floor(Math.random() * 12);
+    const lv = Math.min(3, Math.floor(g.score / 5)); let a = 2 + Math.floor(Math.random() * (18 + lv * 20)), b = 2 + Math.floor(Math.random() * (12 + lv * 8));   // harder every 5 right answers
     if (op === '-' && b > a) [a, b] = [b, a];
-    if (op === '×') { a = 2 + Math.floor(Math.random() * 10); b = 2 + Math.floor(Math.random() * 9); }
+    if (op === '×') { a = 2 + Math.floor(Math.random() * (10 + lv * 3)); b = 2 + Math.floor(Math.random() * 9); }
     const ans = op === '+' ? a + b : op === '-' ? a - b : a * b;
     const opts = new Set([ans]); while (opts.size < 4) opts.add(Math.max(0, ans + Math.floor(Math.random() * 11) - 5));
     $('#mgBody').innerHTML = mgHead(g, 'คิดเลขเร็ว') + `<div class="mgQ">${a} ${op} ${b} = ?</div><div class="mgAns">${[...opts].sort(() => Math.random() - .5).map(v => `<button data-v="${v}">${v}</button>`).join('')}</div>`;
     $('#mgBody').querySelectorAll('[data-v]').forEach(bt => bt.onclick = () => {
       const ok = +bt.dataset.v === ans; bt.classList.add(ok ? 'ok' : 'bad'); FX.play(ok ? 'ding' : 'click');
-      if (ok) g.score++; else g.end -= 2000;
+      if (ok) { g.score++; mgStreak(g); } else { g.end -= 2000; g.st = 0; }
       setTimeout(() => MG.cur === g && g.next(), ok ? 150 : 350);
     });
   });
@@ -11886,7 +11887,7 @@ function mgStart(key) {
       $('#mgBody').innerHTML = mgHead(g, 'เคลียร์อีเมล') + `<div class="mgMail"><small>จาก: ${esc(from)}</small><b>${esc(subj)}</b></div><div class="mgAns"><button data-s="0">📥 งาน</button><button data-s="1">🗑️ ขยะ</button></div>`;
       $('#mgBody').querySelectorAll('[data-s]').forEach(bt => bt.onclick = () => {
         const ok = (bt.dataset.s === '1') === spam; bt.classList.add(ok ? 'ok' : 'bad'); FX.play(ok ? 'ding' : 'click');
-        if (ok) g.score++; else g.end -= 2000;
+        if (ok) { g.score++; mgStreak(g); } else { g.end -= 2000; g.st = 0; }
         setTimeout(() => MG.cur === g && g.next(), ok ? 120 : 350);
       });
     });
@@ -11909,9 +11910,11 @@ function mgStart(key) {
         draw();
       });
     };
-    draw(); MG.timer = setInterval(() => { const t = $('#mgBody .tm'); if (t && MG.cur === g) t.textContent = '⏱ ' + Math.floor((performance.now() - g.t0) / 1000); }, 1000);
+    g.lock = true; deck.forEach((_, i) => g.open.push(i)); draw(); setTimeout(() => { if (MG.cur !== g) return; g.open = []; g.lock = false; g.t0 = performance.now(); draw(); }, 1500);   // a quick peek at every card first
+    MG.timer = setInterval(() => { const t = $('#mgBody .tm'); if (t && MG.cur === g) t.textContent = '⏱ ' + Math.floor((performance.now() - g.t0) / 1000); }, 1000);
   }
 }
+function mgStreak(g) { g.st = (g.st || 0) + 1; if (g.st % 4 === 0) { g.end += 3000; FX.play('coin'); toast(`🔥 ถูกติดกัน ${g.st} ข้อ! +3 วิ`, '🔥'); } }
 function mgEnd(key, score) {
   mgStop(); const best = mgBest(key), rec = score > best; mgSetBest(key, score);
   send({ t: 'minigame', game: key, score });

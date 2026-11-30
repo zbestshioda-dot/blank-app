@@ -447,7 +447,8 @@ PAY.monk = .9;
 // scattered around the work spot (playtest: those were the dullest missions; ~1 in 3)
 for (const L of Object.values(M)) for (const m of L) {
   const st = m[3]; if (!st.every(s => s[0] === 'go' || s[0] === 'work')) continue;
-  const w = st.findIndex(s => s[0] === 'work'); if (w < 0) continue;
+  const w = st.findIndex(s => s[0] === 'work');
+  if (w < 0) { if (st.length > 1) st.splice(st.length - 1, 0, ['find', st[st.length - 2][1], m[1], `หา ${m[1]} ที่ต้องเอาไปด้วย (ตกอยู่แถวนี้)`]); continue; }   // walk-only: a quick search on the way
   st.splice(w, 0, ['collect', st[w][1], 3, st[w][3] || m[1], `เก็บ ${st[w][3] || m[1]} ที่ต้องใช้แถวนี้ให้ครบ 3 ชิ้น`]);
 }
 module.exports = { M, PLACES, PAY };
