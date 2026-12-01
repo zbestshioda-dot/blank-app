@@ -2503,8 +2503,10 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 #login.townPic.saved #loginForm:not(.open) .lfApps button+*,#login.townPic.saved #loginForm:not(.open) .lfApps{color:var(--k-ink);text-shadow:none}
 #login.townPic.saved #loginForm:not(.open) .lfApps button span:not(.pxi){color:var(--k-ink);text-shadow:none}
 /* 🌤️ the login town picture had no depth next to the loading screen: slow pan + zoom, drifting clouds, warm sun rays, a soft vignette */
-#login.townPic .promoPhone{animation:tpPan 26s ease-in-out infinite alternate;background-size:auto 106%!important}
+#login.townPic .promoPhone{animation:tpPan 26s ease-in-out infinite alternate;background-size:cover!important}
 @keyframes tpPan{from{background-position:42% 0}to{background-position:58% 8%}}
 .tpDepth{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}.tpDepth .ldCloud{position:absolute;width:38%}
 .tpDepth b{position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 18%,rgba(255,220,140,.35),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 45%,transparent 55%,rgba(30,15,5,.45));mix-blend-mode:normal}
 @media(prefers-reduced-motion:reduce){#login.townPic .promoPhone{animation:none}}
+body:not(.noHud) #eyeBtn{display:none!important}   /* 👁️ lives in the ☰ menu now; it shows only to bring the buttons back */
+#ticker{cursor:pointer;pointer-events:auto}

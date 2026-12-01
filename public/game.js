@@ -774,8 +774,8 @@ const promo = (() => {
   let wantSound = false; try { wantSound = localStorage.getItem('lt_snd') === '1'; } catch { }
   const off = () => login.classList.remove('hasVid');
   const label = () => { snd.textContent = v.muted ? '🔇' : '🔊'; $('#sndHint')?.classList.toggle('hidden', !v.muted); };
-  const EVBAN = Date.now() < Date.parse('2026-11-30T00:00:00+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/login_town.webp?v=2';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
-  if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="tpDepth" aria-hidden="true"><i class="ldCloud" style="top:3%;animation-delay:-6s;--s:.9"></i><i class="ldCloud" style="top:10%;animation-delay:-22s;--s:.7"></i><b></b></div><div class="townLogo"><div><img class="lgImg" src="assets/ui/logo.webp?v=1" alt="Lifetown"><b>ชีวิตนี้เลือกได้</b><small>เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
+  const EVBAN = Date.now() < Date.parse('2026-11-30T00:00:00+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/load_v.webp?v=2';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
+  if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town|load_v/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="tpDepth" aria-hidden="true"><i class="ldCloud" style="top:3%;animation-delay:-6s;--s:.9"></i><i class="ldCloud" style="top:10%;animation-delay:-22s;--s:.7"></i><b></b></div><div class="townLogo"><div><img class="lgImg" src="assets/ui/logo.webp?v=1" alt="Lifetown"><b>ชีวิตนี้เลือกได้</b><small>เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
   else if (lite) { v.removeAttribute('autoplay'); login.classList.add('posterOnly'); }
   else {
     v.src = 'assets/ui/login_promo.mp4?v=3'; v.addEventListener('error', off); v.play().catch(() => { });
@@ -1104,7 +1104,7 @@ if (TOUCH_UI) {
     const tb = $('#topBar'), ev = document.createElement('button'); ev.className = 'tile'; ev.id = 'evBtn'; ev.type = 'button'; ev.title = 'กิจกรรม'; ev.innerHTML = '<b class="q">🎉</b><em></em>';
     $('#tbRow').after(ev); ev.after($('#passBtn'));   /* the town pass joins the events */ ev.onclick = () => { FX.play('click'); tb.classList.toggle('evOpen'); };
     tb.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t && t !== ev && !t.closest('#tbRow')) tb.classList.remove('evOpen'); });
-    setInterval(() => { const n = [...tb.children].filter(c => c.classList.contains('tile') && c !== ev && !c.classList.contains('hidden') && !c.classList.contains('nbHide')).length; ev.querySelector('em').textContent = n || ''; ev.classList.toggle('hidden', !n); }, 1000);
+    setInterval(() => { const n = [...tb.children].filter(c => c.classList.contains('tile') && c !== ev && !c.classList.contains('hidden') && !c.classList.contains('nbHide')).length; ev.querySelector('em').textContent = n || ''; ev.classList.toggle('hidden', !n); if (nbHudShown && nbHudShown.evBtn === false) ev.classList.add('nbHide'); }, 1000);
   }
   $('#qBox').addEventListener('click', e => { if ($('#qBox').classList.contains('nb') || !matchMedia('(max-width:600px) and (orientation:portrait)').matches || e.target.closest('#jobLine')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // phones: the quest chip opens the quest list
   $('#moreBtn').onclick = () => { FX.play('click'); TH.classList.toggle('more'); };
@@ -1363,7 +1363,7 @@ setInterval(() => {
 // a v2 newcomer's first day: which HUD buttons show. ['cur', k] = from when step k is the current one (or done);
 // ['done', k] = once step k is done; 'end' = after the whole path. Anything not listed is always shown.
 const NB_N = [1, 3, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, fish ×3, sell, chat, buy, egg name, first job)
-const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], cbOpen: ['cur', 3], emoBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end' };
+const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], cbOpen: ['cur', 3], emoBtn: 'end', evBtn: 'end', eyeBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end' };
 function hudVisible(id, p, done) {
   const r = NB_HUD[id]; if (!r || done) return true;
   if (r === 'end') return false;
@@ -1792,8 +1792,9 @@ $('#emoBtn').onclick = () => { FX.play('click'); $('#emoPick').classList.toggle(
 // the admin's announcement scrolls across the top now and then (nothing to show = no ticker)
 const TICKER_DEFAULT = '';
 let tickerAnn = '';
-function setTicker(text) { tickerAnn = text || ''; $('#ticker').firstElementChild.textContent = tickerAnn ? '📢 ' + tickerAnn : TICKER_DEFAULT; }
-function showTicker() { const t = $('#ticker'); if (!G || !tickerAnn) return; t.classList.remove('hidden'); const sp = t.firstElementChild; sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = ''; setTimeout(() => t.classList.add('hidden'), 16500); }
+function setTicker(text) { if ((text || '') !== tickerAnn) showTicker.n = 0; tickerAnn = text || ''; const t = [...tickerAnn]; $('#ticker').firstElementChild.textContent = tickerAnn ? '📢 ' + (t.length > 40 ? t.slice(0, 38).join('') + '… แตะอ่าน' : tickerAnn) : TICKER_DEFAULT; }   // short: a long line was cut mid-sentence
+$('#ticker').onclick = () => { if (tickerAnn) popup(`📢 ${esc(tickerAnn)}`, [['👌 โอเค', 'primary', () => { }]]); };
+function showTicker() { const t = $('#ticker'); if (!G || !tickerAnn || (showTicker.n = (showTicker.n || 0) + 1) > 2) return; /* each announcement runs twice, then stays quiet */ t.classList.remove('hidden'); const sp = t.firstElementChild; sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = ''; setTimeout(() => t.classList.add('hidden'), 16500); }
 setTimeout(showTicker, 8000); setInterval(showTicker, 180000);
 // away from the keyboard: no touch / key for 2 minutes = "ไม่อยู่"
 let lastInput = performance.now(), afkSent = false;
@@ -5650,6 +5651,7 @@ const FN = {
   spGo: () => { send({ t: 'spgo' }); closePanel(); }, spHome: () => { send({ t: 'sphome' }); closePanel(); },
   spDivAsk: () => { WEDDIV = true; refreshPanel(true); }, spDiv: () => { WEDDIV = false; send({ t: 'spdiv' }); },
   openCal() { send({ t: 'cal' }); openPanel({ kind: 'cal' }); },
+  photoMode() { $('#eyeBtn')?.click(); toast('โหมดถ่ายรูป: แตะ 🙈 มุมจอเพื่อแสดงปุ่มกลับมา', '📷'); },
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
   aucWBid(m, root) { send({ t: 'aucbid', amt: +(root.querySelector('#aucWAmt')?.value || 0) }); },
   openFw() { openPanel({ kind: 'fw' }); },
@@ -7715,6 +7717,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01hudtidy', d: '1 ธ.ค.', items: ['🌞 หน้าเข้าเกมเป็นภาพเมืองกลางวัน สีเข้ากับในเกม', '📷 ปุ่มโหมดถ่ายรูป (👁️) ย้ายเข้าเมนู ☰ หมวดระบบ · มือใหม่วันแรกเห็นปุ่มน้อยลง', '📢 ประกาศวิ่งด้านบนสั้นลง ขึ้น 2 รอบแล้วหยุด แตะเพื่ออ่านเต็ม'] },
   { v: '2026-12-01logindepth', d: '1 ธ.ค.', items: ['🌤️ หน้าเข้าเกมมีมิติขึ้น: ภาพเมืองค่อย ๆ ซูม เมฆลอย แสงแดดส่อง'] },
   { v: '2026-12-01loginsharp', d: '1 ธ.ค.', items: ['🖼️ ภาพเมืองหน้าเข้าเกมคมชัดและสีสดขึ้น'] },
   { v: '2026-12-01tapplay', d: '1 ธ.ค.', items: ['👋 หน้าเข้าเกม: ปุ่ม "แตะเพื่อเล่น" เป็นปุ่มเหลืองบนการ์ดครีม อ่านชัดขึ้น'] },
@@ -10324,18 +10327,18 @@ const PH_APPS = [
 const PH_MORE = [['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['จุดพลุ', '🎆', { fn: 'openFw' }, 0, 'linear-gradient(#3b2a6e,#e0508a)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
   ['กลุ่มเฟสบุ๊ค', '👥', { fn: 'fbGroup' }, 0, 'linear-gradient(#7fb0ff,#1877f2)'], ['สนับสนุน', '💖', { fn: 'qtab', set: { tab: 'support' } }, 0, 'linear-gradient(#ffd0e4,#f06b9c)'],
   ['ตู้เสื้อผ้า', '👗', { fn: 'open', kind: 'bag', set: { gtab: 'wear' } }, 0, 'linear-gradient(#ffe0f0,#c95fa0)'],
-  ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'],
+  ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'], ['โหมดถ่ายรูป', '📷', { fn: 'photoMode' }, 0, 'linear-gradient(#e0e6f0,#7a8aa8)'],
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
   ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'ชาวเมือง', 'การเงิน', 'บิล', 'หุ้น', 'ลอตเตอรี่', 'ตั๋วสาย 99', 'ดูโฆษณา', 'วอลเปเปอร์', 'เรื่องเล่า', 'บทช่วยสอน', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
-const HAM = ['กิจกรรม', 'รางวัล', 'อันดับ', 'เลือกตั้ง', 'ตู้เสื้อผ้า', 'จุดพลุ', 'สมุดปลา', 'คู่รัก', 'แก๊ง', 'สัตว์เลี้ยง', 'ชวนเพื่อน', 'อัปเดต', 'ตั้งค่า', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'แจ้งบั๊ก'];
+const HAM = ['กิจกรรม', 'รางวัล', 'อันดับ', 'เลือกตั้ง', 'ตู้เสื้อผ้า', 'จุดพลุ', 'สมุดปลา', 'คู่รัก', 'แก๊ง', 'สัตว์เลี้ยง', 'ชวนเพื่อน', 'อัปเดต', 'ตั้งค่า', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'แจ้งบั๊ก', 'โหมดถ่ายรูป'];
 const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', ...HAM]);
 const HAM_IC = { 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // ☰ grouped by kind; the player can long-press and drag to rearrange (kept in this browser only)
 const HAM_GRP = [['🎮 เล่น', ['กิจกรรม', 'จุดพลุ', 'สมุดปลา', 'สัตว์เลี้ยง', 'ตู้เสื้อผ้า']], ['👥 สังคม', ['คู่รัก', 'แก๊ง', 'ชวนเพื่อน', 'กลุ่มเฟสบุ๊ค', 'เลือกตั้ง']],
-  ['🏆 ผลงาน', ['รางวัล', 'อันดับ']], ['⚙️ ระบบ', ['อัปเดต', 'ตั้งค่า', 'แจ้งบั๊ก', 'สนับสนุน']]];
+  ['🏆 ผลงาน', ['รางวัล', 'อันดับ']], ['⚙️ ระบบ', ['อัปเดต', 'ตั้งค่า', 'แจ้งบั๊ก', 'สนับสนุน', 'โหมดถ่ายรูป']]];
 const hamSaved = () => { try { return JSON.parse(localStorage.getItem('lt_ham') || 'null'); } catch { return null; } };
 function hamOrder() {   // the saved order, minus anything gone; new buttons go to their default group
   const sv = hamSaved(), ok = Array.isArray(sv) && sv.every(x => Array.isArray(x) && Array.isArray(x[1])), seen = new Set();
