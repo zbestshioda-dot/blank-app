@@ -2536,7 +2536,7 @@ function draw(t) {
   if (A?.id === 'town' && pitchOnScreen(G.football.pitch, X, Y)) drawPitch(X, Y);
   pfm('ground');
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const night = nightLevel();
+  const night = nightLevel(), doorCols = [];
   for (const s of G.stations) {
     if (!inside(s.x, s.y)) continue;
     const px = s.x * TS + X, py = s.y * TS + Y;
@@ -2545,15 +2545,15 @@ function draw(t) {
     const isNear = near && near.id === s.id;
     if (s.type === 'door' || s.type === 'exit') {   // 🚪 a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.type === 'door' && s.house === undefined && !isOpen(s.bld) || s.renov) continue;
-      const a = (isNear ? .75 : .42) + Math.sin(t / 380) * .12, gr = ctx.createRadialGradient(px, py, 0, px, py, TS * .95);
-      gr.addColorStop(0, `rgba(255,50,40,${a})`); gr.addColorStop(.55, `rgba(255,40,30,${a * .45})`); gr.addColorStop(1, 'rgba(255,40,30,0)');
-      ctx.save(); ctx.fillStyle = gr; ctx.translate(px, py); ctx.scale(1, .5); ctx.translate(-px, -py); ctx.beginPath(); ctx.arc(px, py, TS * .95, 0, 7); ctx.fill(); ctx.restore(); continue;
+      const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
+      doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a, hh }]);   // the column is sorted with buildings/people so a wall can't hide it
+      ctx.fillStyle = `rgba(255,60,110,${a * .35})`; ctx.strokeStyle = `rgba(255,90,130,${Math.min(1, a)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke(); continue;
     }
     if (isNear) { ctx.fillStyle = 'rgba(255,201,77,.35)'; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, TS * .85, TS * .4, 0, 0, 7); ctx.fill(); ctx.stroke(); }
   }
   if (near?.type === 'umb') { const u = near.npc, px = (u.rx ?? u.x) * TS + X, py = (u.ry ?? u.y) * TS + Y, pr = 1 + Math.sin(t / 220) * .06; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .05, TS * .75 * pr, TS * .38 * pr, 0, 0, 7); ctx.stroke(); }
   if (near?.type === 'deliver') { const px = near.x * TS + X, py = near.y * TS + Y; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .2, TS * .9, TS * .45, 0, 0, 7); ctx.stroke(); }
-  const ents = [];
+  const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
   for (const p of G.props) if (vis(p.x, p.y, 4) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p)) ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
@@ -3300,6 +3300,9 @@ function drawMisThing(e, X, Y, t) {
     ctx.fillStyle = 'rgba(255,214,90,.15)'; ctx.fill();
     ctx.font = `${Math.round(TS * .5)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(e.icon, px, py - TS * .3 + Math.sin(t / 250) * 3);
     if (p > 0) { ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(px, py - TS * 1.1, TS * .3, 0, 7); ctx.stroke(); ctx.strokeStyle = '#7fe08a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px, py - TS * 1.1, TS * .3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p / sec)); ctx.stroke(); }
+  } else if (e.k === 'dcol') {
+    const rx = TS * .62, ry = TS * .3, g = ctx.createLinearGradient(0, py - e.hh, 0, py); g.addColorStop(0, 'rgba(255,30,80,0)'); g.addColorStop(.6, `rgba(255,30,80,${e.a * .35})`); g.addColorStop(1, `rgba(255,30,80,${e.a * .75})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(px - rx, py - e.hh); ctx.lineTo(px - rx, py); ctx.ellipse(px, py, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(px + rx, py - e.hh); ctx.fill();
   } else if (e.k === 'beacon') {
     const g = ctx.createLinearGradient(0, py - TS * 3, 0, py); g.addColorStop(0, 'rgba(255,220,90,0)'); g.addColorStop(1, 'rgba(255,220,90,.45)');
     ctx.fillStyle = g; ctx.fillRect(px - TS * .35, py - TS * 3, TS * .7, TS * 3);
@@ -7845,6 +7848,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01gtadoor', d: '1 ธ.ค.', items: ['🚪 ทางเข้าตึกขึ้นเสาแสงชมพูแดงแบบ GTA เห็นชัดจากไกล'] },
   { v: '2026-12-01spui', d: '1 ธ.ค.', items: ['⚙️ God mode ประวัติการเงิน ความสำเร็จ และเมนูอื่นๆ หน้าตาเหมือนหน้าตั้งค่า: กล่องนุ่มๆ ปุ่มมน สวิตช์เปิด/ปิด'] },
   { v: '2026-12-01crook', d: '1 ธ.ค.', items: ['🦹 ล้วงกระเป๋า/ทำร้าย = กลายเป็นโจร ใส่ชุดโจร ชื่อแดง ใครก็จับได้ (ได้ค่าปรับ 300 × ดาว) ติดคุกแล้วเงินที่ล้วงคืนเจ้าของเต็มจำนวน', '👮 โจร: ร้านไม่ขาย ชาวเมืองพูดถากถาง · รับเควสทำความดีชดเชยที่สถานีตำรวจ เก็บขยะตามถัง จนความดีกลับมาเป็น 0 ชุดโจรกับชื่อแดงหายไป', '🛍️ ทุกร้าน + สัตว์เลี้ยง/รถในมือถือ เป็นแบบวงกลมเหมือนกันหมด', '🗑️ กระเป๋า: ปุ่มทิ้งของแทนไปขาย · ☂️ ลุงชัยเลือกสีร่มได้'] },
   { v: '2026-12-01spic', d: '1 ธ.ค.', items: ['📷 หน้าโชว์ใส่รูปพื้นหลังจากอัลบั้มเองได้ (✏️ แก้ไขหน้าโชว์ → พื้นหลัง → รูปของฉัน)', '🛍️ ร้านค้าเป็นวงกลมสีเหลืองส้ม ของลดราคาเป็นสีแดง'] },
