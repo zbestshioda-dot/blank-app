@@ -4065,7 +4065,7 @@ function drawRideImg(s, X, Y, t, used) {
 // ------------------------------------------------------------------ 🛕 the temple: painted sprites (assets/temple.webp), shapes as a fallback
 let WJ = null, WIMG = null;
 let watAsked = false;   // loaded the first time the temple (or its front in town) comes into view
-function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=4').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = 'assets/temple.webp?v=4'; }).catch(() => { watAsked = false; }); }
+function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=5').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = 'assets/temple.webp?v=5'; }).catch(() => { watAsked = false; }); }
 function wdraw(n, cx, by, wT, alpha = 1) { const r = WJ?.s[n]; if (!r) return false; const w = wT * TS, h = w * r[3] / r[2]; ctx.globalAlpha = alpha; ctx.drawImage(WIMG, r[0], r[1], r[2], r[3], cx - w / 2, by - h, w, h); ctx.globalAlpha = 1; return true; }
 const monkFr = {};
 function monkFrame(name) {   // the monk's own walk frames (same cell and feet point as the player sprites)
@@ -4075,7 +4075,7 @@ function monkFrame(name) {   // the monk's own walk frames (same cell and feet p
   c = document.createElement('canvas'); c.width = 126; c.height = 96; c.getContext('2d').drawImage(WIMG, r[0] + i * 126, r[1], 126, 96, 0, 0, 126, 96);
   return monkFr[name] = c;
 }
-const WAT_SPR = { bot: [7.6, .15], chedi: [7.4, .7], sala: [11.6, 1.1], shop: [7.6, .8], bell: [4.4, .6] };   // drawn width (tiles), bottom below the footprint
+const WAT_SPR = { bot: [7.6, .15], chedi: [5.2, .3], sala: [11.6, 1.1], shop: [5.6, .3], bell: [3.3, .3] };   // 🛕 chedi / shop / bell: the new front-view art (chedi2 …)   // drawn width (tiles), bottom below the footprint
 // life in the temple: monks walking their rounds, lotus on the pond, incense smoke before the hall, bodhi leaves drifting down
 const WATM = [];
 function watMonks(A, dt) {
@@ -4632,7 +4632,7 @@ function drawWat(s, X, Y, t) {
   if (WIMG && WAT_SPR[s.k]) {
     const [wT, dy] = WAT_SPR[s.k], sw = s.k === 'bell' ? Math.max(0, 1 - (performance.now() - bellT) / 1600) : 0;
     ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(cx + u * .2, by + dy * u - u * .25, wT * u * .42, u * .55, 0, 0, 7); ctx.fill();
-    wdraw(s.k, cx + Math.sin(performance.now() / 45) * sw * u * .06, by + dy * u, wT);
+    wdraw(WJ.s[s.k + '2'] ? s.k + '2' : s.k, cx + Math.sin(performance.now() / 45) * sw * u * .06, by + dy * u, wT);
     ctx.restore(); return;
   }
   if (s.k === 'bot') {                       // the ordination hall
@@ -5688,6 +5688,7 @@ const B = (label, m, cls = '', dis = false) => `<button class="${cls}" data-m="$
 const FN = {
   aucBid(m) { const v = +($('#aucAmt')?.value || 0); send({ t: 'act', st: m.st, a: 'bid', amt: v }); },
   openPets() { openPanel({ kind: 'pets' }); },
+  tsel(m) { panel.tsel = m.id; FX.play('click'); refreshPanel(true); },
   titles: () => { panel.titles = !panel.titles; panel.frames = false; refreshPanel(true); const b = document.querySelector('#panelBody'); if (b) b.scrollTop = 0; },
   frames: () => { panel.frames = !panel.frames; panel.titles = false; refreshPanel(true); const b = document.querySelector('#panelBody'); if (b) b.scrollTop = 0; },
   showEd: () => { panel.showEd = !panel.showEd; panel.titles = panel.frames = false; refreshPanel(true); const b = document.querySelector('#panelBody'); if (b) b.scrollTop = 0; },
@@ -7722,6 +7723,16 @@ function rewardsPanel() {
     <div class="secT">🏅 ความสำเร็จ ${(me.ach || []).length}/${G.ach.length}</div>
     ${B(todo.length ? `🎁 รับรางวัลความสำเร็จ (${todo.length})` : 'ดูความสำเร็จทั้งหมด', { fn: 'open', kind: 'achv' }, todo.length ? 'primary' : '')}`;
 }
+// 🏅 titles as a grid of coloured name tags (colour = rarity, 🔒 = not yet), tap one: it shows big on top with how to get it
+function achGrid() {
+  const L = G.ach.filter(a => !a.nt), mine = me.ach || [], got = L.filter(a => mine.includes(a.id)).length;
+  const sel = L.find(a => a.id === panel.tsel) || L.find(a => a.id === me.title) || L.find(a => mine.includes(a.id)) || L[0]; if (!sel) return '';
+  const has = mine.includes(sel.id), on = me.title === sel.id, c = sel.c ? G.careers[sel.c] : null, prog = Math.min(sel.n, me.stats?.[sel.stat] || 0);
+  const chips = L.sort((x, y) => !mine.includes(x.id) - !mine.includes(y.id) || (x.r || 1) - (y.r || 1)).map(a => `<button class="tchip q${a.r || 1}${mine.includes(a.id) ? '' : ' lock'}${a === sel ? ' sel' : ''}${me.title === a.id ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'tsel', id: a.id }))}">${esc(a.title)}</button>`).join('');
+  return `<div class="secT">🏅 ฉายาจากความสำเร็จ <span class="tcount">${got}/${L.length}</span></div><div class="tprevBox"><div class="tprev q${sel.r || 1}${has ? '' : ' lock'}"><i class="tpin"></i>${esc(sel.title)}</div>
+    <div class="sub" style="text-align:center"><span class="rtag r${sel.r || 1}">${RAR[sel.r || 1]}</span>${c ? ` <span class="tag">${c.icon} ${c.name}</span>` : ''}<br>${sel.desc}<br><b>${prog.toLocaleString()}/${sel.n.toLocaleString()}</b></div>
+    ${has ? B(on ? 'ใช้อยู่ ✓ (แตะเพื่อถอด)' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : sel.id }, on ? 'primary big' : 'good big') : B('ยังไม่ได้รับ', { fn: 'tsel', id: sel.id }, 'big', true)}</div><div class="tgrid">${chips}</div>`;
+}
 function achRows() {
   const has = id => (me.ach || []).includes(id) ? 0 : 1;   // unlocked titles first, then by rarity
   return G.ach.filter(a => !a.nt).sort((x, y) => has(x.id) - has(y.id) || (x.r || 1) - (y.r || 1)).map(a => {
@@ -7807,6 +7818,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01wat2', d: '1 ธ.ค.', items: ['🛕 วัด: เจดีย์ หอระฆัง ร้านค้าวัด รูปใหม่', '🛍️ ร้านเฟอร์นิเจอร์ ต้นไม้ แฟชั่น สัตว์เลี้ยง: ของเป็นวงกลม ราคาใต้รูป แท็บหมวดอยู่ล่าง', '🏅 เปลี่ยนฉายาแบบใหม่: ป้ายสีตามความหายาก แตะดูวิธีได้', '⚙️ หน้าตั้งค่าใหม่: ปุ่มเปิด/ปิดแบบสวิตช์'] },
   { v: '2026-12-01showbg', d: '1 ธ.ค.', items: ['🖼️ หน้าโชว์ตัวละครเลือกพื้นหลังได้ 12 แบบ (✏️ แก้ไขหน้าโชว์ → พื้นหลัง)', '🏙️ อยู่หมู่บ้าน/วัด มีปุ่มกลับเข้าเมืองใต้มือถือ กดแล้วกลับเลย', '📕 ตำราลับซ่อนจนกว่าจะถึงเวลาของมัน และย้ายที่ใหม่ทุกวันในเกม', '🧹 เอาพรมคาสิโน เกมยิงเป้า ต้นไม้ในทะเลออก · ม้านั่ง+รูปปั้นแมวย้ายไปริมทะเลสาบ · มินิมาร์ทสวนสนุกใหญ่เท่าสาขาอื่น'] },
   { v: '2026-12-01xmasbuy', d: '1 ธ.ค.', items: ['🛷 รถเลื่อน + 🦌 เรนเดียร์: มีป้ายบอก กดซื้อที่มุมโชว์ริมถนนได้เลย (ไม่ขายในร้านแล้ว)', '🚪 ทางเข้าร้านมีแสงแดงเรือง เห็นง่ายว่าเข้าได้ · เข้าร้านมีชื่อร้านขึ้นกลางจอ', '🎫 ซื้อลอตเตอรี่ใช้ปุ่มใหญ่แทน ไม่มีปุ่มกลางจอเกะกะ', '📱 พับ/กางจอแล้วชื่อไม่หาย มินิแมพไม่ดำ', '🐄 ฟาร์มปศุสัตว์อยู่ในแผนที่แล้ว · 🍸 ร้านเหล้าเปิดเพลงเต็ม', '🧹 เอากระบองเพชรร้านต้นไม้ กระเป๋าในมหาลัย ตู้ในหอสมุดออก · ฝาท่อกลับเป็นแบบเก่า · เสี่ยเสือไม่ยืนซ้อนเจ๊ศรี · พื้นใต้เสาไฟหมู่บ้านไม่เป็นถนนแล้ว'] },
   { v: '2026-12-01phdrag', d: '1 ธ.ค.', items: ['📱 ลากแอปในมือถือ: ไอคอนลอยตามนิ้วแล้ว เหมือนมือถือจริง'] },
@@ -9801,7 +9813,7 @@ function renderPanel(p) {
       const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
         : me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';
       if (shopMode) return `<h2>🐾 ${esc(STN(p.st)?.label || 'ร้านสัตว์เลี้ยง')}</h2>${leashRow}<div class="sub">${hoursTxt('petshop')} · รับเลี้ยงแล้วเรียกออกมาเดินตามได้ที่เมนู 🐾 สัตว์เลี้ยง · เลี้ยงได้ทีละ 1 ตัว · มี ${have.length}/${ids.length} ตัว</div>
-        <div class="looks">${ids.map(card).join('')}</div>`;
+        <div class="looks rshop">${ids.map(card).join('')}</div>`;
       return `<h2>🐾 สัตว์เลี้ยง</h2><div class="sub">${me.pet ? `ตอนนี้ ${G.pets[me.pet].icon} <b>${esc(G.pets[me.pet].name)}</b> เดินตามคุณอยู่ · แตะที่ตัวมันเพื่อเล่นด้วย` : 'เรียกสัตว์เลี้ยงออกมาเดินตามคุณได้ (รับเลี้ยงเพิ่มที่ร้านสัตว์เลี้ยง 🐾 ถนนเหนือ)'} · เลี้ยงได้ทีละ 1 ตัว</div>
         ${mine.length ? leashRow : ''}
         ${mine.length ? `<div class="secT">💖 สัตว์เลี้ยงของฉัน (${mine.length})</div><div class="looks">${mine.map(card).join('')}</div>` : ''}
@@ -10008,13 +10020,13 @@ function renderPanel(p) {
         const cards = Object.entries(defs).sort((a, b) => a[1].price - b[1].price).map(([id, d]) => { const has = !d.price || mine.includes(id);
           return `<div class="look fcard ${has ? 'on' : ''}">${styleThumb(fl, id)}<small>${esc(d.name)}</small><em>${fl ? 'พื้นทั้งชั้น' : 'วอลเปเปอร์ผนังหลัง'}</em>${has ? `<span class="tag">${d.price ? 'มีแล้ว ✓' : 'ฟรี ✓'}</span>` : B(money(d.price), { t: 'act', st, a: 'buy', [fl ? 'hfloor' : 'hwall']: id }, own ? 'good' : '', !own || me.money < d.price)}</div>`; }).join('');
         return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ${fl ? 'พื้นบ้าน' : 'วอลเปเปอร์'}ซื้อครั้งเดียว ใช้ได้ทุกชั้น · เปลี่ยนได้ที่ 🛋️ จัดบ้าน › แท็บ 🟫 พื้น/ผนัง</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อน</div>'}
-          <div class="tabs ftabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k } }, tab === k ? 'primary' : '')).join('')}</div><div class="looks">${cards}</div>`;
+          <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
       }
       const list = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft && (f.cat || 'basic') === tab).sort((a, b) => !!a[1].gem - !!b[1].gem || a[1].price - b[1].price);   // 💎 pieces last
       const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
         return `<div class="look fcard ${has ? 'on' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><em>${f.multi ? (cnt ? `มีแล้ว ${cnt} ชิ้น` : f.solid ? 'กั้นทางเดิน' : 'เดินผ่านได้') : f.comfort ? `ความสบาย +${f.comfort}` : 'ของแต่ง'}</em>${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
       return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ซื้อแล้วส่งเข้าคลังที่บ้าน จัดวางเองด้วยปุ่ม 🛋️ จัดบ้าน · ความสบายรวมสูงสุด ⭐30${own ? ` · บ้านเลขที่ ${me.house + 1} ความสบาย ⭐ <b>${me.comfort}</b>` : ''}</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อเฟอร์นิเจอร์ได้</div>'}
-        <div class="tabs ftabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k } }, tab === k ? 'primary' : '')).join('')}</div><div class="looks">${cards}</div>`;
+        <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
     }
     case 'plantshop': {
       const own = !!me.hown, cats = [['garden', '🌳 ต้นไม้ & สวน'], ['indoor', '🪴 ต้นไม้ในบ้าน']];
@@ -10023,7 +10035,7 @@ function renderPanel(p) {
       const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
         return `<div class="look fcard ${has ? 'on' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><em>${f.multi ? (cnt ? `มีแล้ว ${cnt} ชิ้น` : f.solid ? 'กั้นทางเดิน' : 'เดินผ่านได้') : f.comfort ? `ความสบาย +${f.comfort}` : 'ของแต่ง'}</em>${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
       return `<h2>🌳 ร้านต้นไม้</h2><div class="sub">${hoursTxt('flower')} · ต้นไม้ใหญ่ พุ่มไม้ ดอกไม้ และไม้ประดับ ซื้อแล้วส่งเข้าคลังที่บ้าน วางเองด้วยปุ่ม 🛋️ จัดบ้าน · 🌱 อยากปลูกผัก? ซื้อ 🟫 แปลงดิน ที่ร้านเฟอร์นิเจอร์ (แท็บสวน)</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อต้นไม้ได้</div>'}
-        <div class="tabs ftabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ptab: k } }, tab === k ? 'primary' : '')).join('')}</div><div class="looks">${cards}</div>`;
+        <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ptab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
     }
     case 'fishcomp': return fishCompPanel();
     case 'cal': return calHtml();
@@ -10068,10 +10080,10 @@ function renderPanel(p) {
           const ok = ([id, o]) => (o.price || o.gems) && !o.nosale && (!o.g || o.g === me.gender || (me.outfits || []).includes(id));
           const tabs = `<div class="tabs ftabs">${CT.map(([k, l]) => { const n = Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === k).length; return B(`${l} <i class="tcnt">${n}</i>`, { fn: 'qtab', set: { oc: k } }, oc === k ? 'primary' : ''); }).join('')}</div>`;
           const cost = o => o.gems ? 1e12 + ofGems(o) : o.price;
-          return tabs + `<div class="looks">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([, x], [, y]) => oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y)).map(([id, o]) => {
+          return `<div class="looks rshop">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([, x], [, y]) => oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y)).map(([id, o]) => {
           const has = (me.outfits || []).includes(id), on = me.outfit === id;
           return `<div class="look ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
-        }).join('')}</div>`; })()}`}`;
+        }).join('')}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
     case 'police': return `<h2>👮 สถานีตำรวจ</h2><div class="sub">เปิด 24 ชม. · ตำรวจรับเคสตามจับโจร 🚨 เคสหมาหาย 🐕 เล่นจับผิดภาพหาโจร 🔍 และซ้อมยิงเป้า 🎯 · ได้รถสายตรวจขับฟรี · ต้องจบ ม.6 และสอบนายสิบตำรวจที่มหาวิทยาลัย</div>${staffHint('police')}${job('police') ? dogBox(st) : ''}${jailList()}`;
@@ -10123,11 +10135,11 @@ function renderPanel(p) {
       const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title) || (me.title === 'vip' && me.vipT > Date.now() + clockOff ? G.payTitle : me.title === 'mod' && me.mod ? { id: 'mod', title: '🛡️ ผู้ดูแลหมู่บ้าน', r: 6 } : null), got = (me.ach || []).length;
       // changing the title or the frame opens its own page with a back button
       if (p.titles) return `<h2>${B('‹ กลับ', { fn: 'titles' })} 🏅 เปลี่ยนฉายา</h2><div class="sub">สีบอกความหายาก: ${[1, 2, 3, 4, 5].map(r => `<span class="rtag r${r}">${RAR[r]}</span>`).join('')}</div>
-        <div class="sub">ตั้งฉายาที่ปลดล็อกแล้วให้ลอยบนหัว ทุกคนในเมืองเห็น · ที่ปลดล็อกแล้วอยู่ด้านบน</div>${me.kings?.length ? `<div class="secT">🏆 ฉายาจากการแข่งขัน (เลือกอันที่จะโชว์)</div><div class="list">${[...me.kings, ['none', '🏅 ใช้ฉายาปกติของฉันแทน']].map(([k, t], i) => { const on = me.kpick === k || !me.kpick && i === 0 || me.kpick && k !== 'none' && !me.kings.some(([x]) => x === me.kpick) && i === 0;
+        <div class="sub">ตั้งฉายาที่ปลดล็อกแล้วให้ลอยบนหัว ทุกคนในเมืองเห็น · แตะป้ายเพื่อดูวิธีได้</div>${achGrid()}${me.kings?.length ? `<div class="secT">🏆 ฉายาจากการแข่งขัน (เลือกอันที่จะโชว์)</div><div class="list">${[...me.kings, ['none', '🏅 ใช้ฉายาปกติของฉันแทน']].map(([k, t], i) => { const on = me.kpick === k || !me.kpick && i === 0 || me.kpick && k !== 'none' && !me.kings.some(([x]) => x === me.kpick) && i === 0;
           return `<div class="item ${on ? 'done' : ''}"><div class="nm">${esc(t)}</div>${on ? '<span class="tag">✅ ใช้อยู่</span>' : B('ใช้', { t: 'ktitle', k }, 'primary')}</div>`; }).join('')}</div>` : ''}${me.mod && !me.admin ? (() => { const on = me.title === 'mod'; return `<div class="secT">🛡️ ฉายาผู้ช่วยดูแล</div><div class="list"><div class="item done"><div class="em">🛡️</div><div class="nm">${titleHtml('🛡️ ผู้ดูแลหมู่บ้าน', 6)}<span class="rtag r6">${RAR[6]}</span><small>ใช้ได้ตลอดที่เป็นผู้ช่วยดูแล</small></div>${B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : 'mod' }, on ? 'primary' : 'good')}</div></div>`; })() : ''}${(() => { const T = G.payTitle; if (!T) return ''; const has = me.vipT > Date.now() + clockOff, on = me.title === T.id; const left = has ? Math.ceil((me.vipT - Date.now() - clockOff) / 86400e3) : 0;
           return `<div class="secT">💖 ฉายาผู้สนับสนุน</div><div class="list"><div class="item ${has ? 'done' : ''}"><div class="em">💖</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r8">${RAR[8]}</span><small>${has ? `เหลืออีก ${left} วัน` : 'ได้จากแพ็กเติมเงิน ฿49 (30 วัน)'}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : G.pay ? B('ดูแพ็ก', { fn: 'openTopup' }) : ''}</div></div>`; })()}<div class="secT">👑 ฉายาเศรษฐี (ซื้อด้วยเงิน)</div><div class="list">${(G.lux || []).map(T => { const has = (me.luxT || []).includes(T.id), on = me.title === T.id;
           return `<div class="item ${has ? 'done' : ''}"><div class="em">👑</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r${T.r}">${RAR[T.r] || ''}</span><small>${has ? 'เป็นเจ้าของแล้ว' : money(T.price)}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : B(`ซื้อ ${money(T.price)}`, { t: 'luxbuy', id: T.id }, '', me.money < T.price)}</div>`; }).join('')}</div>
-        <div class="list">${achRows()}</div>${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'titles' })}`;
+        ${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'titles' })}`;
       if (p.frames) return `<h2>${B('‹ กลับ', { fn: 'frames' })} 🖼️ กรอบรูป</h2>${frameRows()}${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'frames' })}`;
       const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, g: me.gender, lk: me.look || {} };
       const myAch = G.ach.filter(a => !a.nt && (me.ach || []).includes(a.id)).sort((x, y) => (y.r || 1) - (x.r || 1));
@@ -10323,24 +10335,26 @@ function renderPanel(p) {
         ${me.admin ? tile('god', '👑', 'God mode', 'แอดมินเท่านั้น') : ''}
       </div>`;
     }
-    case 'settings': {
+    case 'settings': {   // ⚙️ two cards: switches (pill toggles) on the left, account & links on the right
       const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
-      return `<h2>⚙️ ตั้งค่า</h2>
-        <div class="secT">🏷️ ป้ายเหนือหัว</div><div class="grid2">${B(NAME_TXT[NAME_MODE], { fn: 'names' }, NAME_MODE === 'all' ? '' : 'good')}</div><div class="sub">แตะเพื่อสลับ: แสดงทั้งหมด → แค่ชื่อ → ซ่อนหมด (เหลือแต่ตัวละครกับข้อความแชท) · ตั้งแค่ในเครื่องนี้</div>
-        <div class="secT">🕹️ ปุ่มเดิน (จอยสติ๊ก)</div><div class="grid2">${B(JOYFIX ? '🕹️ จอยอยู่กับที่: เปิด' : '🕹️ จอยอยู่กับที่: ปิด (ลอยตามนิ้ว)', { fn: 'joyfix' }, JOYFIX ? 'good' : '')}</div><div class="secT">🔋 เครื่องร้อน / แบตหมดไว</div><div class="grid2">${B(ECO ? (FX_LOW ? '🔋 โหมดประหยัดแบต: เปิด (ขั้นสูงสุด)' : '🔋 โหมดประหยัดแบต: เปิด') : '🔋 โหมดประหยัดแบต: ปิด', { fn: 'eco' }, ECO ? 'good' : '')}</div><div class="sub">เปิดไว้ = เดินลื่น 60 เฟรม แต่ตอนยืนเฉยๆ ลดเหลือ 30 ให้เครื่องเย็น (เปิดอยู่แล้วบนมือถือ)</div>
-        <div class="secT">🔔 แจ้งเตือนบนมือถือ/คอม</div><div class="grid2">${B(pushState() === 'on' ? '🔔 แจ้งเตือน: เปิดอยู่' : '🔕 เปิดแจ้งเตือน', { fn: 'pushOn' }, pushState() === 'on' ? 'good' : 'primary')}</div><div class="sub">เตือนตอนซอมบี้/หมาป่าบุก มีคนคอมเมนต์ใน lifebook หรือสตรีคใกล้หาย (ไม่เกินวันละ 4 ครั้ง)${/iP(hone|ad|od)/.test(navigator.userAgent) ? ' · iPhone: ต้องเพิ่มเกมไปที่หน้าจอโฮมก่อน (ปุ่มแชร์ ⬆️ → เพิ่มไปยังหน้าจอโฮม)' : ''}</div>
-        <div class="secT">🔊 เสียง</div><div class="grid2">${B(FX.opts.sfx ? '🔊 เสียงเอฟเฟกต์: เปิด' : '🔇 เสียงเอฟเฟกต์: ปิด', { fn: 'toggle', k: 'sfx' }, FX.opts.sfx ? 'good' : '')}${B(FX.opts.music ? '🎵 เพลง: เปิด' : '🎵 เพลง: ปิด', { fn: 'toggle', k: 'music' }, FX.opts.music ? 'good' : '')}</div>
-        <div class="secT">⛶ หน้าจอ</div><div class="grid2">${B(fsOn ? '↙️ ออกจากเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, fsOn ? '' : 'primary', !canFs)}${B('🔄 เต็มจอ + แนวนอน', { fn: 'fs', mode: 'landscape' }, 'good', !canFs)}</div>
-        <div class="secT">🖼️ วอลเปเปอร์มือถือ</div>${B('🖼️ เปลี่ยนวอลเปเปอร์', { fn: 'open', kind: 'phone', set: { tab: 'wall' } })}
+      const tg = (label, on, m, sub = '') => `<div class="srow"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${B(on ? 'เปิด' : 'ปิด', m, 'tgl' + (on ? ' on' : ''))}</div>`;
+      return `<h2>⚙️ ตั้งค่าเกม</h2><div class="sgrid"><div class="scard">
+        ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}
+        ${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
+        ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}
+        <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>
+        <div class="spills">${B(fsOn ? '↙️ ออกเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, 'spill', !canFs)}${B('🔄 แนวนอน', { fn: 'fs', mode: 'landscape' }, 'spill', !canFs)}${B('🖼️ วอลเปเปอร์', { fn: 'open', kind: 'phone', set: { tab: 'wall' } }, 'spill')}</div>
         ${canFs ? '' : '<div class="sub">iPhone/iPad: กดแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดเกมจากไอคอนจะเต็มจอ</div>'}
-        ${G.gid ? `<div class="secT">🔑 บัญชี Google</div>${me.gmail ? `<div class="jobbox ok">✅ ผูกกับ <b>${esc(me.gmail)}</b> แล้ว · เข้าเกมด้วยปุ่ม Google ได้เลย${B('ยกเลิกการผูก', { t: 'glink', off: 1 })}</div>` : `<div class="sub">ผูกไว้แล้วเข้าเกมด้วย Google ได้ ไม่ต้องจำ ID/PIN · ย้ายเครื่องก็เข้าได้</div>${B('🔑 ผูกบัญชี Google', { fn: 'gLink' }, 'primary big')}`}` : ''}
-        <div class="secT">🔇 คนที่บล็อก</div>${(me.blk || []).length ? me.blk.map((n, i) => `<div class="rowf">${esc(n)} ${B('🔓 เลิกบล็อก', { t: 'block', op: 'off', i })}</div>`).join('') : '<div class="sub">ยังไม่ได้บล็อกใคร · แตะที่ตัวผู้เล่นแล้วกด 🔇 บล็อก หรือ 🚩 รายงาน ได้</div>'}
+      </div><div class="scard">
+        <div class="srow"><span><b>🪪 ชื่อในเกม</b></span><b>${esc(me.name || '')}</b></div>
+        ${G.gid ? (me.gmail ? `<div class="srow"><span><b>🔑 Google</b></span>${B('ผูกแล้ว ✓ · ยกเลิก', { t: 'glink', off: 1 }, 'spill ok')}</div><div class="sub">${esc(me.gmail)}</div>` : `<div class="srow"><span><b>🔑 Google</b><small>ย้ายเครื่องก็เข้าได้</small></span>${B('ผูกบัญชี Google', { fn: 'gLink' }, 'spill')}</div>`) : ''}
+        <div class="secT">🔇 คนที่บล็อก</div>${(me.blk || []).length ? me.blk.map((n, i) => `<div class="srow"><span>${esc(n)}</span>${B('🔓 เลิกบล็อก', { t: 'block', op: 'off', i }, 'spill')}</div>`).join('') : '<div class="sub">ยังไม่ได้บล็อกใคร · แตะที่ตัวผู้เล่นแล้วกด 🔇 บล็อก หรือ 🚩 รายงาน ได้</div>'}
         ${me.admin ? `<div class="secT">👑 แอดมิน</div>${B('👑 เปิด God mode', { fn: 'open', kind: 'god' }, 'primary big')}` : ''}
-        <div class="secT" style="color:var(--bad)">♻️ รีเซ็ตตัวละคร (เริ่มใหม่)</div>
+        <details class="sreset"><summary>♻️ รีเซ็ตตัวละคร (เริ่มใหม่)</summary>
         <div class="sub">ล้างเงิน ของ บ้าน สวน งาน วุฒิ และความสำเร็จทั้งหมด เริ่มใหม่ที่จัตุรัส (ID, PIN, ชื่อ, เบอร์โทร และรายชื่อเพื่อนยังอยู่)</div>
         <div class="grid2"><input id="resetPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN ของคุณ"><input id="resetOk" placeholder='พิมพ์ "รีเซ็ต"'></div>
-        ${B('♻️ รีเซ็ตตัวละคร', { fn: 'reset' }, 'warn big')}
-        ${B('🚪 ออกจากระบบ', { fn: 'logout' }, 'big')}`;
+        ${B('♻️ รีเซ็ตตัวละคร', { fn: 'reset' }, 'warn big')}</details>
+        ${B('🚪 ออกจากระบบ', { fn: 'logout' }, 'spill wide')}</div></div>`;
     }
   }
   return '';
