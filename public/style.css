@@ -1327,6 +1327,7 @@ body.placing #talkBtn,body.placing #emoBtn,body.placing #homeBtn,body.placing #g
 .notice+.notice{opacity:.7}
 body:has(#fishCue:not(.hidden)) #notices{top:28%}
 body:has(#mg:not(.hidden)) #notices{top:calc(env(safe-area-inset-top) + 6px)!important;transform:translate(-50%,0)!important}   /* a mini-game is open: notices go to the top edge, off its buttons */
+body:has(#dlg:not(.hidden)) #notices{top:calc(env(safe-area-inset-top) + 70px)!important;transform:translate(-50%,0)!important}   /* 💬 talk box open: notices go up top, never behind the portrait */
 @keyframes ncIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes ncLife{0%,88%{opacity:1}100%{opacity:0}}
 
