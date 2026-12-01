@@ -1515,13 +1515,13 @@ setInterval(() => { try { if (online.size || zn) znTick(); } catch (e) { console
 const HG = require('./haunt'), HGC = HG.CFG;
 const FORT = require('./fortune');   // 🔮 real-life horoscope by birth weekday
 const hgRuns = new Array(D.HAUNT.n).fill(null);
-let hgQ = [], hgQT = 0, hgScanT = 0, hgCallT = 0;
+let hgQ = [], hgQT = 0, hgSolo = new Map(), hgScanT = 0, hgCallT = 0;
 const hgRun = a => a && a.hgI != null ? hgRuns[a.hgI] : null;
 const hgFrozen = a => !!hgRun(a)?.down[a.id];
 const hgPos = (a, inst) => { const r = D.areaAt(a.x, a.y); return r?.rk === 'haunt' && r.hi === inst ? { id: a.id, room: r.hk, x: a.x - r.x, y: a.y - r.y } : { id: a.id, room: -1, x: 0, y: 0 }; };
 const hgDayN = a => a.hgd?.d === dayKey() ? a.hgd.n : 0;
 const hgNear = a => areaId(a) === 'temple' && Math.hypot(a.x - D.HAUNT.entry.x, a.y - D.HAUNT.entry.y) < 4;
-const hgLobby = a => ({ t: 'hglob', q: hgQ.map(id => online.get(id)?.name || '?'), inQ: hgQ.includes(a.id) ? 1 : 0, fee: HGC.fee, win: HGC.win, perDay: HGC.perDay, n: hgDayN(a),
+const hgLobby = a => ({ t: 'hglob', q: hgQ.map(id => online.get(id)?.name || '?'), inQ: hgQ.includes(a.id) ? 1 : 0, left: hgQT && hgQ.includes(a.id) ? Math.max(0, hgQT - now()) : 0, sl: hgSolo.has(a.id) ? Math.max(0, hgSolo.get(a.id) - now()) : 0, fee: HGC.fee, win: HGC.win, perDay: HGC.perDay, n: hgDayN(a),
   free: hgRuns.filter(r => !r).length, wins: a.hgw || 0, best: a.hgBest || 0, soloWin: HGC.soloWin, mins: HGC.ms / 60e3 });
 const hgLobbyAll = () => { for (const id of hgQ) { const o = online.get(id); if (o) send(o, hgLobby(o)); } };
 function hgOut(a) { a.hgI = null; a.hgLast = ''; teleport(a, D.HAUNT.entry.x, D.HAUNT.entry.y); send(a, { t: 'hg', on: 0 }); }
@@ -1578,14 +1578,15 @@ function hgEscape(a, run) {
 }
 function hgLobbyAct(a, m) {
   if (m.a === 'view') return send(a, hgLobby(a));
+  if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.delete(a.id); if (hgQ.length < 2) hgQT = 0; hgLobbyAll(); return send(a, hgLobby(a)); }   // ❌ cancel before the countdown ends
   if (ww || zn) return toast(a, 'คืนนี้วุ่นวายเกินไป บ้านผีสิงปิดก่อน', '🏚️', false);
-  if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgLobbyAll(); return send(a, hgLobby(a)); }
-  if (a.hgI != null || !cd(a, 'hgq', 800, true)) return;
+  if (a.hgI != null || hgSolo.has(a.id) || !cd(a, 'hgq', 800, true)) return;
   if (m.a === 'solo' && hgDayN(a) >= HGC.perDay && !isAdmin(a)) return toast(a, `วันนี้เล่นบ้านผีสิงครบ ${HGC.perDay} รอบแล้ว พรุ่งนี้มาใหม่นะ`, '🏚️', false);
-  if (m.a === 'solo') { if (!hgStart([a.id], now())) toast(a, 'บ้านผีสิงเต็มทุกหลัง รอสักครู่นะ', '🏚️', false); return; }
+  if (m.a === 'solo') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.set(a.id, now() + HG.WAIT.solo); return send(a, hgLobby(a)); }   // ⏳ a short countdown first (can cancel)
   if (m.a === 'queue') {
     if (a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
     if (!hgQ.includes(a.id)) hgQ.push(a.id);
+    hgQT = HG.qDue(hgQ.length, hgQT, now());
     if (hgQ.length < HGC.max && now() > hgCallT) {   // 📣 call the town (at most every 2 min)
       hgCallT = now() + 120e3; feed(`👻 ${a.name} รอเพื่อนเข้าบ้านผีสิงที่วัด (${hgQ.length}/${HGC.max})`);
       for (const o of online.values()) if (o !== a && o.hgI == null && !hgQ.includes(o.id)) send(o, { t: 'hgcall', name: a.name, n: hgQ.length });
@@ -1620,8 +1621,9 @@ function hgAct(a, s) {
 function hgTick() {
   const t = now();
   hgQ = hgQ.filter(id => { const o = online.get(id); return o && o.hgI == null && !inJail(o); });
-  if (hgQ.length < 2) hgQT = 0; else if (!hgQT) hgQT = t;
-  if (hgQ.length >= HGC.max || hgQT && t - hgQT > 12e3) { const ids = hgQ.splice(0, HGC.max); hgQT = 0; if (!hgStart(ids, t)) hgQ.unshift(...ids); hgLobbyAll(); }
+  { const d = HG.qDue(hgQ.length, hgQT, t); if (d !== hgQT) { hgQT = d; hgLobbyAll(); } }
+  if (hgQT && t >= hgQT) { const ids = hgQ.splice(0, HGC.max); hgQT = 0; if (!hgStart(ids, t)) { hgQ.unshift(...ids); hgQT = t + 3e3; } hgLobbyAll(); }
+  for (const [id, at] of hgSolo) if (t >= at) { hgSolo.delete(id); const o = online.get(id); if (o && o.hgI == null && !hgStart([id], t)) toast(o, 'บ้านผีสิงเต็มทุกหลัง รอสักครู่นะ', '🏚️', false); }
   if (t > hgScanT) {   // someone in a house they are not playing (came back after a restart, a teleport...): put them outside
     hgScanT = t + 2000;
     for (const o of online.values()) { const r = D.areaAt(o.x, o.y); if (r?.rk === 'haunt' && (o.hgI !== r.hi || !hgRuns[r.hi]?.ids.includes(o.id))) { o.hgI = null; hgOut(o); } }

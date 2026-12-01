@@ -160,5 +160,8 @@ function view(run, room, t) {
     down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, slow: CFG.slow, mod: run.mod || 'none', ward: Object.keys(run.ward || {}).map(Number), doors: run.edges.flatMap(([a, b, k]) => [[a, ROOMS[SLOTS[b][0]], k], [b, ROOMS[SLOTS[a][0]], k < 0 || SLOTS[b][0] === room ? -1 : k]]).filter(d => SLOTS[d[0]][0] === room).map(([sl, n, k]) => [sl, n, k, k >= 0 && has(run, 'k' + k) ? 1 : 0]), black: [run.black, run.black + CFG.blackMs], shrine: SHRINE, cand: CANDLES, it: ITEMS };
 }
 
-module.exports = { MODS, ROOMS, SHRINE, SLOTS, EXIT, CANDLES, SPOTS, ITEMS, RITE, GHOSTS, CFG, layout, reach, keyRoom,
+// ⏳ a team countdown: starts once 2 are queued, fixed from then on, gone when fewer than 2 are left
+const WAIT = { team: 10e3, solo: 5e3 };
+const qDue = (n, due, t) => n < 2 ? 0 : due || t + WAIT.team;
+module.exports = { WAIT, qDue, MODS, ROOMS, SHRINE, SLOTS, EXIT, CANDLES, SPOTS, ITEMS, RITE, GHOSTS, CFG, layout, reach, keyRoom,
   newRun, door, pick, touch, revive, riteStep, exit, leave, over, reward, warpRoom, view, keys, riteGot, live, standing };

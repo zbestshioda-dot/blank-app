@@ -93,3 +93,7 @@ T('a team of 3 meets one more ghost; the blackout falls mid-round', () => {
   assert.equal(H.newRun([1, 2], 0).ghosts.length, H.CFG.ghosts); assert.equal(H.newRun([1, 2, 3], 0).ghosts.length, Math.min(5, H.CFG.ghosts + 1));
   const run = H.newRun([1, 2], 0); assert.ok(run.black > H.CFG.ms * .3 && run.black < H.CFG.ms * .65);
 });
+T('the queue counts down once 2 are in, and stops when one leaves', () => {
+  assert.equal(H.qDue(1, 0, 100), 0); const d = H.qDue(2, 0, 100); assert.equal(d, 100 + H.WAIT.team);
+  assert.equal(H.qDue(3, d, 5000), d); assert.equal(H.qDue(1, d, 5000), 0);
+});

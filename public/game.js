@@ -4410,6 +4410,7 @@ setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd frig
 }, 250);
 function hgMsg(m) {
   if (m.t === 'hglob') { HGL = m; m._t = Date.now(); if (panel?.st === 'haunt') refreshPanel(true); return; }
+  if (HGL) HGL.inQ = HGL.sl = HGL.left = 0;   // the game started: the wait banner goes
   if (m.t === 'hgend') {
     FX.play(m.won ? 'levelup' : 'fail');
     if (m.won) { const me0 = P.get(myId); setTimeout(() => { const p = P.get(myId) || me0; if (p) { FX.column(p.x, p.y); FX.sparkle(p.x, p.y - .6, '#ffe28a', 18, 1.6); FX.burst(p.x, p.y - .5, '#c9a2ff', 16); } FX.play('chime'); }, 350); if (navigator.vibrate) navigator.vibrate([40, 60, 40]); }   // 🎉 out alive
@@ -4433,9 +4434,17 @@ function hgCall(m) {
   document.getElementById('hgCallB')?.remove();
   const b = document.createElement('button'); b.id = 'hgCallB'; b.textContent = '👻 ไปบ้านผีสิง';
   b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:4;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
-  b.textContent = '👻 เข้าคิวเลย (พาไปเอง)'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบทีมจะพาเข้าบ้านผีสิงทันที (ยกเลิกได้ที่หน้าบ้าน)', '🏚️'); };
+  b.textContent = '👻 เข้าคิวเลย (พาไปเอง)'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบ 2 คนนับถอยหลังแล้วพาเข้าบ้าน (กด ❌ ยกเลิกได้)', '🏚️'); };
   document.body.appendChild(b); setTimeout(() => b.remove(), 45000);
 }
+// ⏳ waiting to go in: a countdown with a cancel button, wherever you are in town
+setInterval(() => {
+  const L = HGL, ms = L ? (L.sl || L.left) - (Date.now() - L._t) : 0, on = L && (L.inQ || L.sl) && !hgIn();
+  let b = document.getElementById('hgWait'); if (!on) return b?.remove();
+  if (!b) { b = document.createElement('div'); b.id = 'hgWait'; b.innerHTML = '<span></span><button type="button">❌ ยกเลิก</button>'; b.querySelector('button').onclick = () => { FX.play('click'); send({ t: 'haunt', op: 'unq' }); }; document.body.appendChild(b); }
+  const t = L.sl || L.left ? `👻 เข้าบ้านผีสิงใน ${Math.max(0, Math.ceil(ms / 1000))} วิ` : `👻 รอเพื่อนเข้าบ้านผีสิง (${L.q.length}/3)`;
+  if (b.firstChild.textContent !== t) b.firstChild.textContent = t;
+}, 250);
 function hgHtml(st) {
   const L = HGL; if (!L || Date.now() - L._t > 5000) send({ t: 'act', st, a: 'view' });
   if (!L) return '<h2>🏚️ บ้านผีสิง</h2><div class="sub">กำลังโหลด...</div>';
@@ -4443,9 +4452,9 @@ function hgHtml(st) {
   return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><img src="assets/haunt_banner.webp?v=1" alt="" style="width:100%;border-radius:10px;image-rendering:pixelated;margin:4px 0">
     <div class="sub">🗝️ หากุญแจ 3 + ของทำพิธี 4 → 🕯️ ทุกคนยืนบนเทียนในห้องตั้งศพ → 🚪 หนีออกประตูหน้า · ${L.mins} นาที</div>
     <div class="jobbox">😱 โดนจับ = ขวัญหนี ให้เพื่อนมาผูกข้อมือ · 📜 เจอผ้ายันต์กันจับได้ 1 ครั้ง · 🙏 ห้องตั้งศพผีเข้าไม่ได้<br>💰 ทีม ${money(L.win[0])}–${money(L.win[1])} (ค่าเข้า ${money(L.fee)}) · คนเดียว ${money(L.soloWin?.[0] || 0)}–${money(L.soloWin?.[1] || 0)} ฟรี · วันละ ${L.perDay} รอบ (${L.n}/${L.perDay})${L.best ? `<br>⏱️ สถิติทีมของคุณ ${mm(L.best)} นาที` : ''}</div>
-    <div class="sub">คิว: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนรอ 12 วิ · บ้านว่าง ${L.free}/3</div>
-    ${L.inQ ? B('❌ ออกจากคิว', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big')}
-    ${B('🕯️ เล่นคนเดียว', { t: 'act', st, a: 'solo' })}${B(hgNoScare() ? '😱 เปิดจั๊มสแกร์' : '🙈 ปิดจั๊มสแกร์', { fn: 'hgNoScare' })}${L.wins ? `<div class="sub">🏆 หนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
+    <div class="sub">คิว: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนนับถอยหลัง 10 วิ · บ้านว่าง ${L.free}/3</div>
+    ${L.inQ || L.sl ? B('❌ ยกเลิก', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big') + B('🕯️ เล่นคนเดียว', { t: 'act', st, a: 'solo' })}
+    ${B(hgNoScare() ? '😱 เปิดจั๊มสแกร์' : '🙈 ปิดจั๊มสแกร์', { fn: 'hgNoScare' })}${L.wins ? `<div class="sub">🏆 หนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
 }
 function spiritBtn() {   // a talk button when you stand by a ghost (seers) or by the black shaman (virtue -1000)
   const m = P.get(myId); let b = $('#spiritBtn'), act = null;
@@ -7753,6 +7762,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01hgwait', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิง: นับถอยหลังก่อนเข้า กด ❌ ยกเลิกได้ถ้ายังไม่เริ่ม (ทั้งเล่นคนเดียวและเล่นกับเพื่อน)'] },
   { v: '2026-12-01phone4', d: '1 ธ.ค.', items: ['📱 แอปในมือถือแตะค้างแล้วลากย้ายที่ได้ เหมือนมือถือจริง', '📲 กิจกรรม ชาวเมือง คู่รัก แก๊ง ตู้เสื้อผ้า สัตว์เลี้ยง สมุดปลา รางวัล ย้ายเข้ามือถือแล้ว', '🏮 ตลาดนัด: เดินไปที่แผงแล้วกดปุ่มใหญ่ (เอาปุ่มบนจอออก) · ปุ่มเมนูเป็น ☰'] },
   { v: '2026-12-01flash3', d: '1 ธ.ค.', items: ['📱 แก้จอ Android กระพริบดำ/ขาวแวบๆ', '💎 ปุ่มเพชรกลับมาข้างมือถือ', '🎉 ปุ่มเมนูเปลี่ยนเป็น 🎉 ปุ่มกิจกรรมเป็น ⭐'] },
   { v: '2026-12-01menu2', d: '1 ธ.ค.', items: ['🎆 เมนูใหม่เป็นไอคอนพลุ: ข้างในเป็นไอคอน แตะค้างแล้วลากจัดเองได้', '🎫 คนขายลอตเตอรี่เดินขายรอบน้ำพุกลางเมือง เดินไปใกล้ ๆ แล้วกดซื้อได้เลย', '📌 หนังสือพิมพ์ + อันดับ ย้ายไปบอร์ดที่ศาลาประชาคม และมีอันดับตามอาชีพแล้ว', '💎 แตะเพชร: พาสเมือง สนับสนุน เติมเพชร', '📱 มือถือ: ตั้งค่า + แจ้งบั๊ก อยู่ในมือถือ · วอลเปเปอร์อยู่ในตั้งค่า · กลุ่มเฟสบุ๊คอยู่ใน lifebook', '👁️ ปุ่มตาโหมดถ่ายรูปกลับมา ลากย้ายได้', '📱 จอแนวนอน: ปุ่มในกล่องคุย NPC ไม่ตกขอบจอแล้ว'] },
