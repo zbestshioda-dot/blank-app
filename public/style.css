@@ -2177,7 +2177,7 @@ body.dlgOn #hud,body.dlgOn #nearBtns,body.dlgOn #keyHint,body.dlgOn #placeBar,bo
 #dlg .dlgPix{width:96px;height:96px}
 #dlg .dlgText{height:100%;overflow-y:auto;padding-right:6px}
 #dlg .dlgNext{right:16px;bottom:8px}
-#dlg .dlgBody:has(.dlgCh:not(:empty)) .dlgText{display:none}
+#dlg .dlgBody:has(.dlgCh:not(:empty)) .dlgText,#dlg.hasCh .dlgText{display:none}
 #dlg .dlgCh{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;margin:0;height:100%;overflow-y:auto;align-content:start}
 #dlg .dlgCh button{width:100%;margin:0!important;padding:4px 6px!important;font-size:13px!important;line-height:1.25!important;min-height:36px!important;height:auto!important;white-space:normal!important;overflow:visible!important}
 @media(min-width:601px){#dlg{height:200px}#dlg .dlgCh{grid-template-columns:1fr 1fr 1fr}}
@@ -2508,7 +2508,7 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 .tpDepth{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}.tpDepth .ldCloud{position:absolute;width:38%}
 .tpDepth b{position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 18%,rgba(255,220,140,.35),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 45%,transparent 55%,rgba(30,15,5,.45));mix-blend-mode:normal}
 @media(prefers-reduced-motion:reduce){#login.townPic .promoPhone{animation:none}}
-body:not(.noHud) #eyeBtn{display:none!important}   /* 👁️ lives in the ☰ menu now; it shows only to bring the buttons back */
+/* 👁️ photo mode: back as a draggable eye button (1 Dec) */
 #ticker{cursor:pointer;pointer-events:auto}
 /* login: same logo as the loading screen; the form floats on the town picture with no frame */
 .lgTown{z-index:2;pointer-events:none;top:calc(5vh + env(safe-area-inset-top))}.lgTown img{box-shadow:none!important;border-radius:0!important;aspect-ratio:auto!important}
@@ -2521,3 +2521,13 @@ body:not(.noHud) #eyeBtn{display:none!important}   /* 👁️ lives in the ☰ m
   #login.townPic #loginForm #startBtn,#login.townPic #loginForm #startBtn *,#login.townPic #loginForm .lfApps span:not(.pxi){color:#fff!important;opacity:1!important;text-shadow:0 2px 0 #1d2340,2px 0 0 #1d2340,-2px 0 0 #1d2340,0 -2px 0 #1d2340,0 3px 8px rgba(0,0,0,.6)!important}
   #login.townPic #loginForm #startBtn b{font-size:30px}
 }
+/* 🎆 menu: an icon grid, long-press + drag to rearrange */
+#hamMenu{grid-template-columns:repeat(4,64px)!important;gap:6px!important;padding:8px!important;max-width:none!important}
+#hamMenu button{flex-direction:column;justify-content:center;gap:2px!important;width:64px;height:66px;padding:4px 2px!important;text-align:center!important;white-space:normal!important;font-size:10.5px!important;line-height:1.1}
+#hamMenu button i{font-size:28px!important;line-height:1}
+#hamMenu button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hamMenu .hamTip{grid-column:1/-1}
+#passBtn,#topupBtn,#evBtn+#passBtn{display:none!important}   /* 🎟️ pass + 💎 top-up live behind the 💎 count now */
+#meGems{cursor:pointer}
+#meGems.tpHas{animation:tuGlow 1.6s ease-in-out infinite;border-radius:8px}
+#paperBtn{display:none!important}   /* 📰 the paper is on the board at the town hall now */

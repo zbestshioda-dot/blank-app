@@ -6112,7 +6112,7 @@ function meView(a) {
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
 // (it used to be the whole thing, houses and furniture included, every second: lots of data and a hitch on phones)
 // market prices drift a baht at a time every second: those go out every 15 s; new or sold listings (best price / count) at once
-const wdSent = {}; let wdBeat = 0, lbCache = null, lbAt = 0, mkAt = 0;
+const wdSent = {}; let wdBeat = 0, lbCache = null, lbAt = 0, lbcCache = {}, lbcAt = -1, mkAt = 0;
 function wdDelta(t) {
   const v = worldView(), out = { t: 'wd', d: 1, now: v.now }; let n = 0;
   for (const k in v) {
@@ -6128,6 +6128,9 @@ function worldView() {
   const lb = lbAt > t && lbCache ? lbCache : (lbAt = t + 15000, lbCache = [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ name: a.name, av: a.avatar, c: a.career, w: Math.round(worth(a)), on: !!a.ws && !hidden(a), ti: titleOf(a) }))
     .concat((ghostLook(), ghosts).map(g => ({ name: g.n, c: g.c, w: Math.round(g.w), on: 0, ti: ghostTi(g) })))
     .sort((x, y) => y.w - x.w).slice(0, 10));
+  if (lbAt !== lbcAt) { lbcAt = lbAt; const by = {};   // 💼 top 3 of each career, by level then experience (refreshed with the rich list)
+    for (const a of accounts.values()) if (!isAdmin(a) && a.career && a.career !== 'none' && D.CAREERS[a.career]) (by[a.career] ||= []).push({ name: a.name, lv: lvl(a), x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a) ? 1 : 0 });
+    lbcCache = Object.fromEntries(Object.entries(by).map(([c, L]) => [c, L.sort((p, q) => q.lv - p.lv || q.x - p.x).slice(0, 3).map(({ name, lv, on }) => ({ name, lv, on }))])); }
   return {
     t: 'wd', now: t, toff: D.TIME_OFF, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length + bots().length, mk: marketView(),   // (admins never count as online)
     stock: Object.fromEntries(Object.entries(stock).map(([k, v]) => [k, Math.floor(v)])),
@@ -6136,7 +6139,7 @@ function worldView() {
     houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 600) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? h.hown.style : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : []]),
     chairs: chairs.map(c => c ? c.name : ''),
     condo: condoUnits.map(o => o ? [o.name, o.condo?.style || 'min', o.condo?.no || ''] : 0),
-    ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, sk: stockView(), fo: fishOrders,
+    ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, lbc: lbcCache, sk: stockView(), fo: fishOrders,
   };
 }
 function marketView() {

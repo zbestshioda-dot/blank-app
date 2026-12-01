@@ -858,7 +858,7 @@ function handle(m) {
       $('#login').classList.add('hidden'); $('#hud').classList.remove('hidden'); document.body.classList.add('inGame');
       chatLog.length = 0; m.chat.forEach(c => chatLog.push(c)); setTimeout(() => paintChatBox(), 0);
       { let tutDone = false; try { tutDone = !!localStorage.getItem('lt_tut2'); } catch { } tutPending = !!(m.isNew || !tutDone); }
-      $('#topupBtn').classList.toggle('hidden', !m.pay); $('#topupBtn').onclick = () => FN.openTopup(); $('#passBtn').onclick = () => FN.openPass();
+      $('#topupBtn').classList.toggle('hidden', !m.pay); $('#topupBtn').onclick = () => FN.openTopup(); $('#passBtn').onclick = () => FN.openPass(); $('#meGems').onclick = e => { e.stopPropagation(); FX.play('click'); openPanel({ kind: 'gems' }); };
       if (tutPending) setTimeout(() => me && (m.isNew ? showStory(0) : showTut(0)), 400);   // 📖 brand-new characters get the opening story first
       else { setTimeout(lkBanner, 1300); setTimeout(foxBanner, 2600); if (m.pay?.on && !payBackRef) setTimeout(payBanner, 1600); setTimeout(() => me && checkNews(), 900); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
@@ -1703,7 +1703,6 @@ function calHtml() {
     [wk, row('🏆', 'ประมูลประจำสัปดาห์', C.auc ? `${esc(C.auc.name)} · ${C.auc.bid ? `${money(C.auc.bid)} โดย ${esc(C.auc.by)}` : 'ยังไม่มีคนเสนอ'} · ปิด${left(C.weekEnd)}` : 'ของชุดนี้ขายหมดแล้ว', B('ดู', { fn: 'openAuc' }))],
     [wk, row('🏡', 'ประกวดบ้านสวย', `${C.home ? `นำอยู่: ${esc(C.home.n)} ❤️ ${C.home.hearts}` : 'ยังไม่มีใครได้หัวใจ'} · ตัดสิน${left(C.weekEnd)}`, B('ดู', { fn: 'openHomes' }))],
     [C.lotto - Date.now() < 3600e3, row('🎟️', 'หวยเมือง', `ออก${left(C.lotto)}`)],
-    [0, row('🎆', 'จุดพลุที่ลานน้ำพุ', 'จุดได้ตลอด ทุกคนในเมืองเห็น', B('จุด', { fn: 'openFw' }))],
     [C.xmas, row('🔨', 'โรงช่างคราฟ', C.xmas ? '🎄 เดือนนี้มีเกล็ดหิมะ ❄️ + สูตรคริสต์มาส!' : 'ลานหญ้าตรงข้ามธนาคาร · 🎄 สูตรคริสต์มาสเปิด 1 ธ.ค.')],
   ];
   const now = rows.filter(r => r[0]).map(r => r[1]).join(''), rest = rows.filter(r => !r[0]).map(r => r[1]).join('');
@@ -2608,7 +2607,7 @@ function draw(t) {
     else if (k === 15) drawFb(e, X, Y, t);
     else if (k === 17) drawLk(e, X, Y, t);
     else if (k === 18) drawFair(e, X, Y, t);
-    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else drawWatFx(e, X, Y, t); }
+    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
     else drawPlayer(e, X, Y, t);
   }
@@ -4155,6 +4154,32 @@ function shamanStep(dt) {
   const st = Math.min(d, .7 * dt); s.x += dx / d * st; s.y += dy / d * st; s.walk += dt * 6;
   s.f = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2);   // 0 down, 1 right, 2 up, 3 left
 }
+// 🎫 the lottery seller: walks the cobbles of the square, calls out now and then; stand by her to buy a ticket
+const LTS_IMG = new Image(); LTS_IMG.src = 'assets/lotto_seller.webp?v=1';
+const LTS = { x: 67.6, y: 52.8, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, next: 3, near: 0,
+  path: [[67.6, 52.8], [74.5, 52.8], [74.5, 57.7], [80, 57.7], [74.5, 57.7], [74.5, 52.8]] };
+const LTS_CALL = ['ลอตเตอรี่จ้า งวดนี้เลขสวย!', 'เลขเด็ดมาแล้วจ้า~', 'ซื้อสักใบไหมจ๊ะ ลุ้นรวยกัน', 'ใบละนิดเดียว ฝันใหญ่ได้เลย', 'หวยเมืองออกเร็ว ๆ นี้นะ!'];
+function lottoStep(dt) {
+  const s = LTS, me0 = P.get(myId), near = me0 && Math.hypot(me0.rx - s.x, me0.ry - s.y) < 2.2, now = performance.now() / 1000;
+  if (near && !s.near) { s.say = 'สวัสดีจ้า ดูเลขก่อนได้นะ'; s.st = now + 3; }
+  s.near = near; if ((s.next -= dt) <= 0) { s.say = LTS_CALL[Math.floor(Math.random() * LTS_CALL.length)]; s.st = now + 3.5; s.next = 10 + Math.random() * 10; }
+  if (near) { s.f = 0; return; }   // stops and shows her tickets
+  if (s.wait > 0) { s.wait -= dt; return; }
+  const [tx, ty] = s.path[s.i], dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
+  if (d < .05) { s.i = (s.i + 1) % s.path.length; if (Math.random() < .4) s.wait = 2 + Math.random() * 3; return; }
+  const st = Math.min(d, .6 * dt); s.x += dx / d * st; s.y += dy / d * st; s.walk += dt * 6;
+  s.f = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2);
+}
+function drawLotto(X, Y, t) {
+  const s = LTS, u = TS, px = s.x * u + X, py = (s.y + .3) * u + Y, h = u * 1.7, w = h * 96 / 112;
+  if (!LTS_IMG.complete || !LTS_IMG.naturalWidth) return;
+  const row = [0, 2, 1, 2][s.f], still = s.wait > 0 || s.near, col = still ? (row === 0 && s.near ? 1 : 0) : row === 0 ? [0, 2][Math.floor(s.walk / 2) % 2] : [0, 1, 2, 1][Math.floor(s.walk) % 4];
+  ctx.save(); ctx.translate(px, py); if (s.f === 3) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(LTS_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.restore();
+  const nm = '🎫 คนขายลอตเตอรี่', fs = Math.max(10, Math.round(u * .26)); ctx.font = `bold ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const nw = textW(nm) + 14, ny = py - h - fs * .2; ctx.fillStyle = 'rgba(40,30,10,.78)'; ctx.beginPath(); ctx.roundRect(px - nw / 2, ny - fs * .75, nw, fs * 1.5, fs * .75); ctx.fill(); ctx.fillStyle = '#ffe27a'; ctx.fillText(nm, px, ny + 1);
+  if (s.say && performance.now() / 1000 < s.st) chatOnly({ bubble: s.say, bt: performance.now() + 1 }, px, py - h - u * .55, t);
+}
 // 👻 wandering ghosts (the server only sends them to a brahmin or a shaman): a floating sheet that drifts round its spot
 let GHOSTS = [];
 const GHOST_IMG = new Image(); GHOST_IMG.src = 'assets/ghost_w.png?v=1';
@@ -4422,6 +4447,7 @@ function spiritBtn() {   // a talk button when you stand by a ghost (seers) or b
   if (m && me) {
     const g = GHOSTS.find(g => areaOf(m.x, m.y)?.id !== undefined && Math.hypot(m.rx - g.x, m.ry - g.y) < 2.4);
     if (g) act = ['👻 คุยกับผี', () => openPanel({ kind: 'ghostw', gid: g.id })];
+    else if (LTS.near && areaOf(m.x, m.y)?.id === 'town') act = ['🎫 ซื้อลอตเตอรี่', () => FN.openLotto()];
     else if ((me.virtue || 0) <= -1000 && me.career !== 'shaman' && Math.hypot(m.rx - SHM.x, m.ry - SHM.y) < 2.6 && areaOf(m.x, m.y)?.id === 'town') act = ['🧿 คุยกับหมอผี', () => openPanel({ kind: 'shamanjoin' })];
   }
   if (!act) { if (b) b.classList.add('hidden'); return; }
@@ -4465,6 +4491,7 @@ function crowdEnts(A, ents, vis) {
       if (vis(c.x, c.y, 2)) ents.push([c.y + .2, 14, { fx: 'critter', c }]);
     }
     shamanStep(dt); if (vis(SHM.x, SHM.y, 3)) ents.push([SHM.y + .3, 14, { fx: 'shaman' }]);
+    lottoStep(dt); if (vis(LTS.x, LTS.y, 3)) ents.push([LTS.y + .3, 14, { fx: 'lotto' }]);
   }
   for (const g of GHOSTS) if (g.area === A.id && vis(g.x, g.y, 2)) ents.push([g.y + .3, 14, { fx: 'ghostw', g }]);
   spiritBtn();
@@ -5208,7 +5235,7 @@ function lbNotiHtml() {
 }
 function socHead(k) {
   const t = (l, kk, on) => `<button class="${on ? 'on' : ''}" data-m='{"fn":"social","k":"${kk}"}'>${l}</button>`;
-  const sub = k === 'ideas' || k === 'bug' || k === 'gidea' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}</div>` : '';
+  const sub = k === 'ideas' || k === 'bug' || k === 'gidea' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}<button data-m='{"fn":"fbGroup"}'>👥 กลุ่มเฟสบุ๊ค</button></div>` : '';
   const grp = k === 'career' ? `<div class="fbGrp"><b>💼 กลุ่มหางาน Lifetown</b><small>🌐 กลุ่มสาธารณะ · เลือกอาชีพที่ใช่ แล้วไปสมัครที่สถานที่ทำงานได้เลย</small></div>` : '';
   return `<div class="socHead"><b>lifebook</b><small>โซเชียลของ Lifetown</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
 }
@@ -5655,6 +5682,7 @@ const FN = {
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
   aucWBid(m, root) { send({ t: 'aucbid', amt: +(root.querySelector('#aucWAmt')?.value || 0) }); },
   openFw() { openPanel({ kind: 'fw' }); },
+  paper() { send({ t: 'xtra' }); openPanel({ kind: 'paper' }); },
   fw: m => { send({ t: 'fw', k: m.k }); closePanel(); },
   openHomes() { send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
   homeVisit: m => { send({ t: 'homevisit', id: m.id }); closePanel(); },
@@ -6078,6 +6106,7 @@ function dialog(opts) {
   if (!d) { d = document.createElement('div'); d.id = 'dlg'; document.body.appendChild(d); d.onclick = e => { if (e.target.closest('button')) return; dlgTap(); }; }
   d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div><button class="dlgX">✕</button>`;
   d.querySelector('.dlgX').onclick = () => dialogClose();
+  d.classList.remove('hasCh');
   d.classList.remove('hidden'); document.body.classList.add('dlgOn');
   const c = d.querySelector('[data-dlg]');
   if (c) whenChars(() => { const n = STAFF.find(x => x.id === c.dataset.dlg) || (c.dataset.dlg === 'misnpc' ? MISNPC : null) || P.get(+c.dataset.dlg); if (!n) return; const g = c.getContext('2d'); g.clearRect(0, 0, 84, 84); drawCharTo(g, n, 42, 150, 150 / CH_ATLAS.h, 'front', 0); });
@@ -6095,7 +6124,7 @@ function dlgRender() {
   d.querySelector('.dlgNext').style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
   const ch = d.querySelector('.dlgCh');
   if (done && last && dlgQ.menu && !ch.dataset.on) {   // the menu waits for one more tap after the last line: the talk reads as a clean text box first
-    ch.dataset.on = 1;
+    ch.dataset.on = 1; d.classList.add('hasCh');   // old iPhones have no :has(): the class hides the text so the buttons fit
     const list = dlgQ.choices?.length ? dlgQ.choices : [{ label: '👋 ลาก่อน', fn: () => dialogClose() }];
     ch.innerHTML = list.map((c, k) => `<button data-k="${k}" class="${c.cls || ''}">${esc(c.label)}</button>`).join('');
     ch.querySelectorAll('button').forEach(b => b.onclick = () => { FX.play('click'); const c = list[+b.dataset.k]; c.fn ? c.fn() : dialogClose(); });
@@ -7421,7 +7450,7 @@ function offerPop(m) {
   el.querySelector('.pbGo').onclick = () => { close(); paySel.pack = pk.id; paySel.to = ''; FN.openTopup(); };
   document.body.appendChild(el); FX.play('chime');
 }
-setInterval(() => { const b = $('#passBtn'); if (!b || !me) return; const n = Math.max(0, me.tp || 0); b.classList.toggle('tpHas', n > 0); const s = b.querySelector('s'); if (s) s.textContent = n > 9 ? '9+' : n || ''; }, 1500);
+setInterval(() => { const b = $('#passBtn'); if (!b || !me) return; const n = Math.max(0, me.tp || 0); b.classList.toggle('tpHas', n > 0); $('#meGems')?.classList.toggle('tpHas', n > 0); const s = b.querySelector('s'); if (s) s.textContent = n > 9 ? '9+' : n || ''; }, 1500);
 function payAdminHtml() {
   const R = payAdm, back = B('‹ กลับ', { fn: 'open', kind: 'god' }) + ' ';
   if (!R) return `<h2>${back}💎 รายการเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
@@ -7720,6 +7749,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01menu2', d: '1 ธ.ค.', items: ['🎆 เมนูใหม่เป็นไอคอนพลุ: ข้างในเป็นไอคอน แตะค้างแล้วลากจัดเองได้', '🎫 คนขายลอตเตอรี่เดินขายที่จัตุรัส เดินไปใกล้ ๆ แล้วกดซื้อได้เลย', '📌 หนังสือพิมพ์ + อันดับ ย้ายไปบอร์ดที่ศาลาประชาคม และมีอันดับตามอาชีพแล้ว', '💎 แตะเพชร: พาสเมือง สนับสนุน เติมเพชร', '📱 มือถือ: ตั้งค่า + แจ้งบั๊ก อยู่ในมือถือ · วอลเปเปอร์อยู่ในตั้งค่า · กลุ่มเฟสบุ๊คอยู่ใน lifebook', '👁️ ปุ่มตาโหมดถ่ายรูปกลับมา ลากย้ายได้', '📱 จอแนวนอน: ปุ่มในกล่องคุย NPC ไม่ตกขอบจอแล้ว'] },
   { v: '2026-12-01loginlogo2', d: '1 ธ.ค.', items: ['🏡 หน้าเข้าเกมใช้โลโก้เดียวกับหน้าโหลด เอากรอบด้านล่างและปุ่มเหลืองออก เห็นภาพเมืองเต็ม ๆ'] },
   { v: '2026-12-01hgteamnocap', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิงแบบทีม ชนะได้เงินรางวัลทุกรอบ ไม่จำกัดต่อวันแล้ว'] },
   { v: '2026-12-01pop1', d: '1 ธ.ค.', items: ['🪟 เข้าเกมแล้วมีหน้าต่างเด้งแค่ 1 อันต่อครั้ง (หนังสือพิมพ์ ของขวัญ ข่าวอัปเดต ของคริสต์มาส ผลัดกันขึ้น) ไม่ซ้อนกันแล้ว'] },
@@ -9975,7 +10005,7 @@ function renderPanel(p) {
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
     case 'police': return `<h2>👮 สถานีตำรวจ</h2><div class="sub">เปิด 24 ชม. · ตำรวจรับเคสตามจับโจร 🚨 เคสหมาหาย 🐕 เล่นจับผิดภาพหาโจร 🔍 และซ้อมยิงเป้า 🎯 · ได้รถสายตรวจขับฟรี · ต้องจบ ม.6 และสอบนายสิบตำรวจที่มหาวิทยาลัย</div>${staffHint('police')}${job('police') ? dogBox(st) : ''}${jailList()}`;
-    case 'square': return `<h2>📋 ศาลาประชาคม</h2><div class="sub">${hoursTxt('square')} · สมัครเป็นขอทานได้ที่นี่ (เงินสด+ฝากไม่เกิน 2,000 LC) · หาเงินโดย<b>วิ่งเก็บขยะ</b>ที่ถังขยะ หรือนั่งขอทาน (ปุ่ม 🥣) · มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</div>${staffHint('beggar')}`;
+    case 'square': return `<h2>📋 ศาลาประชาคม</h2><div class="secT">📌 บอร์ดประกาศ</div><div class="grid2">${B('📰 หนังสือพิมพ์เมือง', { fn: 'paper' }, 'primary big')}${B('🏆 อันดับ', { fn: 'open', kind: 'rank' }, 'big')}</div><div class="sub">${hoursTxt('square')} · สมัครเป็นขอทานได้ที่นี่ (เงินสด+ฝากไม่เกิน 2,000 LC) · หาเงินโดย<b>วิ่งเก็บขยะ</b>ที่ถังขยะ หรือนั่งขอทาน (ปุ่ม 🥣) · มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</div>${staffHint('beggar')}`;
     case 'ride': {
       const S = STN(st), R = G.rides?.[S?.k]; if (!R) return '';
       const mine = P.get(myId), on = mine?.pose === 'fun' && String(mine.fn).startsWith(S.k + ':'), n = ridersOf(S.k).size;
@@ -10016,6 +10046,7 @@ function renderPanel(p) {
     case 'ach':
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();
+    case 'gems': return `<h2>💎 เพชร</h2><div class="sub">มีอยู่ ${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')} เม็ด</div><div class="grid2">${B(`🎟️ พาสเมือง${me.tp > 0 ? ` (${me.tp})` : ''}`, { fn: 'openPass' }, 'primary big')}${B('💖 สนับสนุน', { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'big')}${G.pay ? B('💎 เติมเพชร', { fn: 'openTopup' }, 'good big') : ''}</div>`;
     case 'topup': return topupHtml().replace('</h2>', '</h2>' + gemSwapBox());
     case 'payadmin': return me.admin ? payAdminHtml() : '';
     case 'profile': {
@@ -10068,7 +10099,10 @@ function renderPanel(p) {
       const R = G.rich || [], n0 = Date.now() + clockOff, d0 = new Date(n0 + 7 * 3600e3), end = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - 7 * 3600e3 + (7 - (d0.getUTCDay() + 6) % 7) * 864e5;   // next Monday 00:00 (Thai time)
       const left = Math.max(0, end - n0), dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 3600e3);
       const prize = R.length ? `<div class="jobbox">🎁 <b>รางวัลประจำสัปดาห์</b> (แจกทุกวันจันทร์ 00:00 ทางจดหมาย ✉️ · อีก ${dd ? dd + ' วัน ' : ''}${hh} ชม.)<br>🥇 💎${R[0]} + ฉายา 💰 เศรษฐีอันดับ 1 ของเมือง 7 วัน · 🥈 💎${R[1]} · 🥉 💎${R[2]} · อันดับ 4–${R.length} 💎${R[3]}</div>` : '';
-      return `<h2>🏆 อันดับเศรษฐี</h2>${prize}<div class="sub">นับเงินสด + เงินฝาก + ทรัพย์สิน · วัดอันดับตอนแจกรางวัล</div><div class="list">${rows}</div>`;
+      const tabs = `<div class="tabs">${B('💰 เศรษฐี', { fn: 'open', kind: 'rank' }, p.rt ? '' : 'primary')}${B('💼 อาชีพ', { fn: 'open', kind: 'rank', set: { rt: 'job' } }, p.rt ? 'primary' : '')}</div>`;
+      if (p.rt === 'job') { const C = wd?.lbc || {};
+        return `<h2>🏆 อันดับอาชีพ</h2>${tabs}<div class="sub">3 อันดับแรกของแต่ละอาชีพ · ดูจากเลเวลงาน</div>${Object.keys(G.careers).filter(c => C[c]?.length).map(c => `<div class="secT">${CAREER_ICON(c)} ${esc(G.careers[c].name || c)}</div><div class="list">${C[c].map((r, i) => itemRowRaw(['🥇', '🥈', '🥉'][i], `${esc(r.name)}${r.on ? ' 🟢' : ''}`, '', `<b>Lv.${r.lv}</b>`)).join('')}</div>`).join('') || '<div class="sub">ยังไม่มีข้อมูล</div>'}`; }
+      return `<h2>🏆 อันดับเศรษฐี</h2>${tabs}${prize}<div class="sub">นับเงินสด + เงินฝาก + ทรัพย์สิน · วัดอันดับตอนแจกรางวัล</div><div class="list">${rows}</div>`;
     }
     case 'chat':
       return `<h2>💬 แชท</h2><div class="tabs">${B('💬 รวม', { fn: 'chatTab', tab: 'all' }, chatTab === 'all' ? 'primary' : '')}${B('🌐 แชทโลก', { fn: 'chatTab', tab: 'world' }, chatTab === 'world' ? 'primary' : '')}${B('👥 คนใกล้ๆ', { fn: 'chatTab', tab: 'near' }, chatTab === 'near' ? 'primary' : '')}</div>
@@ -10226,6 +10260,7 @@ function renderPanel(p) {
         <div class="secT">🔔 แจ้งเตือนบนมือถือ/คอม</div><div class="grid2">${B(pushState() === 'on' ? '🔔 แจ้งเตือน: เปิดอยู่' : '🔕 เปิดแจ้งเตือน', { fn: 'pushOn' }, pushState() === 'on' ? 'good' : 'primary')}</div><div class="sub">เตือนตอนซอมบี้/หมาป่าบุก มีคนคอมเมนต์ใน lifebook หรือสตรีคใกล้หาย (ไม่เกินวันละ 4 ครั้ง)${/iP(hone|ad|od)/.test(navigator.userAgent) ? ' · iPhone: ต้องเพิ่มเกมไปที่หน้าจอโฮมก่อน (ปุ่มแชร์ ⬆️ → เพิ่มไปยังหน้าจอโฮม)' : ''}</div>
         <div class="secT">🔊 เสียง</div><div class="grid2">${B(FX.opts.sfx ? '🔊 เสียงเอฟเฟกต์: เปิด' : '🔇 เสียงเอฟเฟกต์: ปิด', { fn: 'toggle', k: 'sfx' }, FX.opts.sfx ? 'good' : '')}${B(FX.opts.music ? '🎵 เพลง: เปิด' : '🎵 เพลง: ปิด', { fn: 'toggle', k: 'music' }, FX.opts.music ? 'good' : '')}</div>
         <div class="secT">⛶ หน้าจอ</div><div class="grid2">${B(fsOn ? '↙️ ออกจากเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, fsOn ? '' : 'primary', !canFs)}${B('🔄 เต็มจอ + แนวนอน', { fn: 'fs', mode: 'landscape' }, 'good', !canFs)}</div>
+        <div class="secT">🖼️ วอลเปเปอร์มือถือ</div>${B('🖼️ เปลี่ยนวอลเปเปอร์', { fn: 'open', kind: 'phone', set: { tab: 'wall' } })}
         ${canFs ? '' : '<div class="sub">iPhone/iPad: กดแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดเกมจากไอคอนจะเต็มจอ</div>'}
         ${G.gid ? `<div class="secT">🔑 บัญชี Google</div>${me.gmail ? `<div class="jobbox ok">✅ ผูกกับ <b>${esc(me.gmail)}</b> แล้ว · เข้าเกมด้วยปุ่ม Google ได้เลย${B('ยกเลิกการผูก', { t: 'glink', off: 1 })}</div>` : `<div class="sub">ผูกไว้แล้วเข้าเกมด้วย Google ได้ ไม่ต้องจำ ID/PIN · ย้ายเครื่องก็เข้าได้</div>${B('🔑 ผูกบัญชี Google', { fn: 'gLink' }, 'primary big')}`}` : ''}
         <div class="secT">🔇 คนที่บล็อก</div>${(me.blk || []).length ? me.blk.map((n, i) => `<div class="rowf">${esc(n)} ${B('🔓 เลิกบล็อก', { t: 'block', op: 'off', i })}</div>`).join('') : '<div class="sub">ยังไม่ได้บล็อกใคร · แตะที่ตัวผู้เล่นแล้วกด 🔇 บล็อก หรือ 🚩 รายงาน ได้</div>'}
@@ -10338,22 +10373,14 @@ const PH_MORE = [['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
-  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'ชาวเมือง', 'การเงิน', 'บิล', 'หุ้น', 'ลอตเตอรี่', 'ตั๋วสาย 99', 'ดูโฆษณา', 'วอลเปเปอร์', 'เรื่องเล่า', 'บทช่วยสอน', 'God']]];
+  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'การเงิน', 'บิล', 'หุ้น', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
-const HAM = ['กิจกรรม', 'รางวัล', 'อันดับ', 'เลือกตั้ง', 'ตู้เสื้อผ้า', 'จุดพลุ', 'สมุดปลา', 'คู่รัก', 'แก๊ง', 'สัตว์เลี้ยง', 'ชวนเพื่อน', 'อัปเดต', 'ตั้งค่า', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'แจ้งบั๊ก', 'โหมดถ่ายรูป'];
-const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', ...HAM]);
+const HAM = ['กิจกรรม', 'อัปเดต', 'คู่รัก', 'ชาวเมือง', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'ตั๋วสาย 99', 'เรื่องเล่า', 'รางวัล', 'เลือกตั้ง', 'ชวนเพื่อน'];
+const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'จุดพลุ', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const HAM_IC = { 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
-// ☰ grouped by kind; the player can long-press and drag to rearrange (kept in this browser only)
-const HAM_GRP = [['🎮 เล่น', ['กิจกรรม', 'จุดพลุ', 'สมุดปลา', 'สัตว์เลี้ยง', 'ตู้เสื้อผ้า']], ['👥 สังคม', ['คู่รัก', 'แก๊ง', 'ชวนเพื่อน', 'กลุ่มเฟสบุ๊ค', 'เลือกตั้ง']],
-  ['🏆 ผลงาน', ['รางวัล', 'อันดับ']], ['⚙️ ระบบ', ['อัปเดต', 'ตั้งค่า', 'แจ้งบั๊ก', 'สนับสนุน', 'โหมดถ่ายรูป']]];
-const hamSaved = () => { try { return JSON.parse(localStorage.getItem('lt_ham') || 'null'); } catch { return null; } };
-function hamOrder() {   // the saved order, minus anything gone; new buttons go to their default group
-  const sv = hamSaved(), ok = Array.isArray(sv) && sv.every(x => Array.isArray(x) && Array.isArray(x[1])), seen = new Set();
-  const G0 = ok ? HAM_GRP.map(([g]) => [g, (sv.find(x => x[0] === g)?.[1] || []).filter(n => HAM.includes(n) && !seen.has(n) && seen.add(n))]) : HAM_GRP.map(([g, L]) => [g, L.slice()]);
-  if (ok) for (const [g, L] of HAM_GRP) for (const n of L) if (!seen.has(n)) { seen.add(n); G0.find(x => x[0] === g)[1].push(n); }
-  const rest = HAM.filter(n => !G0.some(x => x[1].includes(n))); if (rest.length) G0[G0.length - 1][1].push(...rest);
-  return G0;
-}
+// 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
+const hamSaved = () => { try { const v = JSON.parse(localStorage.getItem('lt_ham2') || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } };
+const hamOrder = () => { const sv = (hamSaved() || []).filter(n => HAM.includes(n)); return [...new Set([...sv, ...HAM])]; };
 let hamDrag = null, hamDragged = 0;
 addEventListener('touchmove', e => { if (hamDrag) e.preventDefault(); }, { passive: false });   // while dragging a ☰ button the menu must not scroll
 function hamDragInit(el) {
@@ -10362,15 +10389,14 @@ function hamDragInit(el) {
     const x0 = e.clientX, y0 = e.clientY, sc = el.scrollTop, t = setTimeout(() => { hamDrag = { btn }; btn.classList.add('drag'); navigator.vibrate?.(20); }, 350);
     const move = ev => {
       if (!hamDrag) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8 || el.scrollTop !== sc) clearTimeout(t); return; }
-      ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#hamMenu button[data-n], #hamMenu .hamG');
+      ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#hamMenu button[data-n]');
       if (!o || o === btn) return;
-      if (o.classList.contains('hamG')) o.after(btn); else { const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn); }
+      const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn);
     };
     const up = () => {
       clearTimeout(t); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       if (!hamDrag) return; hamDrag.btn.classList.remove('drag'); hamDrag = null; hamDragged = Date.now();
-      const out = []; for (const c of el.children) { if (c.classList.contains('hamG')) out.push([c.dataset.g, []]); else if (c.dataset.n && out.length) out[out.length - 1][1].push(c.dataset.n); }
-      try { localStorage.setItem('lt_ham', JSON.stringify(out)); } catch { }
+      try { localStorage.setItem('lt_ham2', JSON.stringify([...el.querySelectorAll('button[data-n]')].map(c => c.dataset.n))); } catch { }
     };
     addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
@@ -10380,14 +10406,14 @@ function hamToggle(on) {
   on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return;
   const all = {}; for (const a of PH_MORE) all[a[0]] = [a[1], a[2]]; for (const a of PH_APPS) all[a[0]] = [HAM_IC[a[0]] || '📱', a[1]];
   const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'สมุดปลา': { fn: 'open', kind: 'phone', set: { tab: 'fish' } } };   // phone tabs: open the phone on that tab
-  el.innerHTML = hamOrder().filter(([, L]) => L.some(n => all[n])).map(([g, L]) => `<div class="hamG" data-g="${esc(g)}">${g}</div>` + L.filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i>${n}</button>`).join('')).join('')
+  el.innerHTML = hamOrder().filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i><span>${n}</span></button>`).join('')
     + `<div class="hamTip">✋ แตะค้างแล้วลาก เพื่อจัดเอง${hamSaved() ? ' · <u data-hreset="1">คืนค่าเดิม</u>' : ''}</div>`;
   hamDragInit(el);
   const r = b.getBoundingClientRect(); el.style.top = r.top + 'px'; el.style.right = Math.max(6, innerWidth - r.left + 6) + 'px';
 }
 document.addEventListener('click', e => {
   if (e.target.closest?.('#hamBtn')) { FX.play('click'); return hamToggle(); }
-  if (e.target.closest?.('#hamMenu [data-hreset]')) { try { localStorage.removeItem('lt_ham'); } catch { } return hamToggle(true); }
+  if (e.target.closest?.('#hamMenu [data-hreset]')) { try { localStorage.removeItem('lt_ham2'); } catch { } return hamToggle(true); }
   if (Date.now() - hamDragged < 400 && e.target.closest?.('#hamMenu')) return;   // the tap that ended a drag
   const h = e.target.closest?.('#hamMenu [data-h]');
   if (h) { FX.play('click'); hamToggle(false); const m = JSON.parse(h.dataset.h); return m.fn ? FN[m.fn](m, document) : openPanel(m); }
