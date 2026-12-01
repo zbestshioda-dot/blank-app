@@ -963,7 +963,7 @@ function handle(m) {
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
-    case 'hgdash': FX.play('groan'); if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
+    case 'hgdash': hgSnd('sting', .7) || FX.play('groan'); if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -4299,7 +4299,7 @@ const hgNoScare = () => { try { return localStorage.getItem('lt_noscare') === '1
 function hgScare() {
   if (navigator.vibrate) navigator.vibrate([90, 40, 160]);
   if (hgNoScare()) return FX.play('bang');
-  FX.play('scream');
+  hgSnd('scream', .8) || FX.play('scream');
   const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#05060f;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:hgScare .55s ease-out forwards';
   d.innerHTML = '<img src="assets/haunt_scare.webp?v=1" alt="" style="width:min(92vw,92vh);image-rendering:pixelated">'; document.body.appendChild(d); setTimeout(() => d.remove(), 600);
 }
@@ -4321,7 +4321,7 @@ setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd frig
   const g = [...P.values()].filter(p => p.hg && roomOf(p.x, p.y) === r).map(p => Math.hypot(p.x - m.x, p.y - m.y)).sort((a, b) => a - b)[0];
   hgNear = g < 3 ? (3 - g) / 3 * .22 : 0;
   hgRealTick(t, m, r);
-  if (HG_SFX.laugh1 === undefined) for (const k of ['laugh1', 'laugh2', 'steel', 'hooves', 'creak', 'knock', 'door']) hgSnd(k, 0);   // warm the cache
+  if (HG_SFX.laugh1 === undefined) for (const k of ['laugh1', 'laugh2', 'steel', 'hooves', 'creak', 'knock', 'door', 'scream', 'sting', 'hit', 'bone', 'whisper']) hgSnd(k, 0);   // warm the cache
   if (!hgStaticT) hgStaticT = t - 10e3;
   else if (t > hgStaticT + 18e3 && Math.random() < .03) { const d = 250 + Math.random() * 700; hgStaticA = .3 + Math.random() * .35; hgStaticT = t + d; FX.play('static', d / 1000); }   // ~every 18-30 s
   if (g < 4.5 && t > hgBeat) { hgBeat = t + (g < 2.2 ? 420 : 800); FX.play('heart'); }
@@ -4332,6 +4332,7 @@ setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd frig
     if (k === 0) { hgFlick = t + 900; FX.play('creak'); toast('🔦 ไฟฉายวูบดับ…', '😨', false); }
     else if (k === 1 && Math.random() < .5) { hgSnd('knock', .75) || FX.play('bang'); if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 30]); toast('🚪 ก๊อก ๆ ๆ … มีคนเคาะประตูจากอีกฝั่ง', '😨', false); }
     else if (k === 1) { hgSnd('steel', .6) || FX.play('bang'); if (navigator.vibrate) navigator.vibrate(60); toast('🚪 ปัง! ประตูที่ไหนสักแห่งปิดเอง', '😨', false); }
+    else if (Math.random() < .3) { hgSnd('whisper', .6) || FX.play('giggle'); toast('😨 มีเสียงกระซิบข้างหูคุณ…', '😨', false); }
     else if (Math.random() < .5) { hgSnd(Math.random() < .5 ? 'laugh1' : 'laugh2', .55) || FX.play('giggle'); toast('😨 เสียงหัวเราะดังมาจากที่ไหนสักแห่ง…', '😨', false); }
     else { hgSnd('hooves', .5) || FX.play('creak'); toast('🐎 เสียงเกวียนวิ่งผ่านหน้าบ้าน… ตอนกลางดึกแบบนี้?', '😨', false); }
   }
@@ -4347,8 +4348,8 @@ function hgMsg(m) {
   }
   const o = HGV; HGV = m.on ? m : null;
   if (o && HGV) {
-    if (HGV.keys > o.keys || HGV.rite > o.rite) FX.play('levelup');
-    if (hgDown(myId) && !o.down?.includes(myId)) { FX.play('fail'); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
+    if (HGV.keys > o.keys || HGV.rite > o.rite) hgSnd('hit', .7) || FX.play('levelup');
+    if (hgDown(myId) && !o.down?.includes(myId)) { hgSnd('bone', .8) || FX.play('fail'); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
     if (HGV.ph === 'escape' && o.ph !== 'escape') FX.play('alarm');
   }
   hgBar();
@@ -7673,6 +7674,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt12', d: '1 ธ.ค.', items: ['🔊 บ้านผีสิงเสียงใหม่: โดนผีจับมีเสียงกรีดร้องจริง · เก็บของ / ขวัญหนี / ผีพุ่ง มีเสียงใหม่', '👂 บางทีจะได้ยินเสียงกระซิบข้างหู…'] },
   { v: '2026-12-01hgcap2', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิง: เล่นคนเดียวได้วันละ 3 รอบ · เล่นเป็นทีมได้ไม่จำกัด (เงินรางวัลวันละ 3 รอบเหมือนเดิม)'] },
   { v: '2026-12-01praewgift', d: '1 ธ.ค.', items: ['🎁 <b>ให้ของขวัญคุณแพรว (นิติบุคคลคอนโด) ได้แล้ว</b> เป็นเพื่อนกับเธอแยกจากคุณแพรวที่บริษัท'] },
   { v: '2026-12-01haunt11', d: '1 ธ.ค.', items: ['👻 เข้าคิวบ้านผีสิงได้จากทุกที่ในเมือง ครบทีมพาเข้าบ้านให้เอง', '🌙 ทุกรอบสุ่มคืนพิเศษ: ไฟฉายอ่อน / ผีหิว (เงิน +25%) / มีผ้ายันต์แน่นอน · ป้ายบอกชื่อห้องบนทุกประตู', '🪵 พื้นไม้สักเก่า · ข้อความในบ้านย้ายไปด้านบน ไม่บังตัวละคร'] },
