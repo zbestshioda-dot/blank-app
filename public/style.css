@@ -1398,7 +1398,7 @@ body:has(#dlg:not(.hidden)) #notices{top:calc(env(safe-area-inset-top) + 70px)!i
 #payBan .pbNo{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;margin-top:8px;opacity:.85}#payBan .pbNo input{width:auto}
 /* HUD: the job EXP line has no x/y numbers, and starts right of the name badge with a little air above */
 #card.v2 #jx em{display:none!important}
-#card.v2 #jx{margin:4px 0 0 22px}
+#card.v2 #jx{margin:4px 0 0 0}
 #card.v2 #jx label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* HUD v2: no numbers on the stat bars, no crown before the name; the whole card sits in from the screen edge (room for the
    name badge, which is wider than the portrait) and is a little narrower, with a gap between the portrait and the bars */
@@ -2408,7 +2408,7 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
   #eyeBtn{top:calc(env(safe-area-inset-top) + 222px)!important;right:calc(48px + env(safe-area-inset-right))!important}
   #qBox:not(.nb){width:auto!important;display:inline-flex;padding:3px 8px!important;cursor:pointer}
   #qBox:not(.nb) #qList,#qBox:not(.nb) #msLine,#qBox:not(.nb) #coopLine,#qBox:not(.nb) #cardToggle{display:none!important}
-  #qBox:not(.nb) .qHead span{font-size:0}#qBox:not(.nb) .qHead span::before{content:'📜';font-size:16px}
+  #qBox:not(.nb) .qHead span{display:none}#qBox:not(.nb) .qHead::before{content:'📜';font-size:16px}   /* (not font-size:0: Android's minimum font size still drew the old 📜 under it) */
   #qBox:not(.nb) .qHead{gap:4px}#qBox:not(.nb) #qCount{font-size:13px;font-weight:700}
   #thumbs:not(.more) #rideBtn:not(.on){display:none!important}
 }
