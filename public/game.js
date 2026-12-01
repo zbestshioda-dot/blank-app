@@ -775,7 +775,7 @@ const promo = (() => {
   const off = () => login.classList.remove('hasVid');
   const label = () => { snd.textContent = v.muted ? '🔇' : '🔊'; $('#sndHint')?.classList.toggle('hidden', !v.muted); };
   const EVBAN = Date.now() < Date.parse('2026-11-30T00:00:00+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/login_town.webp?v=1';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
-  if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="townLogo"><div><b>Lifetown ชีวิตนี้เลือกได้</b><small>LIFE TOWN · เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
+  if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="townLogo"><div><b>Lifetown<br><span style="white-space:nowrap">ชีวิตนี้เลือกได้</span></b><small>LIFE TOWN · เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
   else if (lite) { v.removeAttribute('autoplay'); login.classList.add('posterOnly'); }
   else {
     v.src = 'assets/ui/login_promo.mp4?v=3'; v.addEventListener('error', off); v.play().catch(() => { });
@@ -7711,6 +7711,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01shopwall', d: '1 ธ.ค.', items: ['🧱 ผนังในร้านไม่ซ้ำกันแล้ว: ร้านเฟอร์ฯ ร้านต้นไม้ โรงแรม = ไม้ระแนง · บาร์ ยิม คุก = อิฐ · คาสิโน ร้านตัดผม = ลายผ้า · สีของแต่ละร้านเอง'] },
   { v: '2026-12-01tomerand', d: '1 ธ.ค.', items: ['📕 ตำราลับย้ายที่ซ่อนแบบสุ่มทุกวัน (ยังอยู่แถวตึกตามคำใบ้) · เล่มที่ยังไม่ปลด หรือยังไม่ถึงคิวของคุณ จะไม่โผล่ให้เห็นแล้ว'] },
   { v: '2026-12-01hamgrp', d: '1 ธ.ค.', items: ['☰ เมนูจัดเป็นหมวดแล้ว: เล่น · สังคม · ผลงาน · ระบบ หาง่ายขึ้น', '✋ แตะค้างที่ปุ่มในเมนู ☰ แล้วลาก เพื่อจัดเรียงเองได้'] },
   { v: '2026-12-01bugham', d: '1 ธ.ค.', items: ['🐞 ปุ่มแจ้งบั๊กย้ายออกมาไว้ในเมนู ☰ แล้ว หาง่าย ไม่ต้องเข้า lifebook'] },
@@ -10635,7 +10636,10 @@ const FLOOR = { condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', 
   restaurant: 'fl_checker', kitchen: 'fl_bluecheck', hospital: 'fl_mint', school: 'fl_tatami', bank: 'fl_marble', house: 'fl_wood', cstore: 'fl_white', petshop: 'fl_yellow',
   bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate' };
 const WALL = { condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
-  restaurant: '#e9cfa4', kitchen: '#f3f3f3', hospital: '#e6f1f6', school: '#cfe0c4', bank: '#efe2bb', house: '#ecd2b2', cstore: '#e4efe9', petshop: '#f6e6c8' };
+  restaurant: '#e9cfa4', kitchen: '#f3f3f3', hospital: '#e6f1f6', school: '#cfe0c4', bank: '#efe2bb', house: '#ecd2b2', cstore: '#e4efe9', petshop: '#f6e6c8',
+  furnshop: '#d9c2a0', barber: '#d7ebef', plantshop: '#cfe3bf', casino: '#6a2233', arcade: '#2f2a5c', inn: '#e8d4b0', bar: '#7a4630', bakery: '#fbe1dc', gym: '#a3acb4', jail: '#8c9096' };
+// every shop its own wall texture too (they all looked like the same plain grey wall)
+const WALL_PAT = { furnshop: 'plank', plantshop: 'plank', inn: 'plank', toolshop: 'plank', bar: 'brick', gym: 'brick', jail: 'brick', warehouse: 'brick', restaurant: 'brick', casino: 'damask', bank: 'damask', fashion: 'damask', barber: 'damask', condo: 'damask' };
 function under(tx, ty) {
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) { const c = tileAt(tx + dx, ty + dy); if (',=kmspc'.includes(c)) return c; }
   return '.';
@@ -10769,7 +10773,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
         ctx.fillStyle = shade(c, .12); ctx.fillRect(px, py + TS * .58, S, Math.max(2, TS * .05));
         ctx.fillStyle = shade(c, -.45); ctx.fillRect(px, py + TS * .88, S, TS * .12);
         ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(px, py, S, Math.max(2, TS * .06));
-        if (hw?.pat) wallPat(hw, px, py, S, tx);
+        if (hw?.pat) wallPat(hw, px, py, S, tx); else if (!hw && WALL_PAT[rm.rk]) wallPat({ c, pat: WALL_PAT[rm.rk] }, px, py, S, tx);
       } else if (rm) {
         // side and front walls: one solid wall with a wooden trim where it meets the floor
         ctx.fillStyle = '#3a2b24'; ctx.fillRect(px, py, S, S);
