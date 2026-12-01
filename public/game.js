@@ -4247,6 +4247,9 @@ function drawHaunt(r, X, Y, t) {
   hgStatic(t);
   if (HGV.ph === 'rite') sign(`🕯️ กำลังทำพิธี… ยืนนิ่งๆ ${Math.min(100, Math.round((Date.now() + clockOff - HGV.riteT) / HGV.riteMs * 100))}%`, VW / 2, VH * .28, { size: 16, bg: 'rgba(90,50,10,.9)' });
 }
+// 🎮 in the haunted house only the play buttons stay on screen (stick, big button, run, give up); messages (toasts) still show
+{ const st = document.createElement('style'); st.textContent = 'body.hgPlay #card,body.hgPlay #topRight,body.hgPlay #topBar,body.hgPlay #ticker,body.hgPlay #updBar,body.hgPlay #eventBar,body.hgPlay #feed,body.hgPlay #log,body.hgPlay #chatBox,body.hgPlay #cbOpen,body.hgPlay #mailFab,body.hgPlay #reqs,body.hgPlay #callChip,body.hgPlay #dogChip,body.hgPlay #misChip,body.hgPlay #eyeBtn,body.hgPlay #keyHint,body.hgPlay #godBtn,body.hgPlay #bagBtn,body.hgPlay #talkBtn,body.hgPlay #likeBtn,body.hgPlay #restBtn,body.hgPlay #emoBtn,body.hgPlay #moreBtn,body.hgPlay #mgBtn,body.hgPlay #rideBtn,body.hgPlay #homeBtn,body.hgPlay #begBtn,body.hgPlay #hgCallB,body.hgPlay .hudFab{display:none!important}'; document.head.appendChild(st); }
+setInterval(() => { const on = hgIn(); if (document.body.classList.contains('hgPlay') !== on) document.body.classList.toggle('hgPlay', on); }, 300);
 function hgBar() {   // just the give-up button now (time and counts float over your head, the house map sits above it)
   let el = $('#hgBar');
   if (!HGV?.on) { el?.remove(); return; }
@@ -7668,7 +7671,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว ไม่บังจอ', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
+  { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว · จอโล่ง เหลือแค่ปุ่มเล่น', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
   { v: '2026-12-01haunt9', d: '1 ธ.ค.', items: ['🪵 ผนังในบ้านผีสิงเป็นไม้สักเก่าแล้ว', '💨 ผีในบ้านผีสิงพุ่งใส่ได้เมื่อเข้าใกล้ ได้ยินเสียงก่อนนิดเดียว · ทีมครบ 3 คนเจอผี 3 ตัว', '📜 บางรอบมีผ้ายันต์ซ่อนอยู่ กันผีจับได้ 1 ครั้ง · กลางรอบมีไฟดับทั้งบ้าน 25 วิ', '🕯️ เล่นคนเดียวได้เงินแล้ว (120–180 LC) · มีสถิติเวลาหนีเร็วสุดของทีม'] },
   { v: '2026-12-01haunt8', d: '1 ธ.ค.', items: ['👻 มีคนรอเข้าบ้านผีสิง ทั้งเมืองจะเห็นประกาศพร้อมปุ่ม "ไปบ้านผีสิง" เดินไปให้เอง · มีหมุด 🏚️ บนแผนที่วัด', '🤫 อยู่ในบ้านผีสิงจะไม่มีป๊อปอัปอื่นเด้งกวน (ข่าว บทพูด ร้านอีเวนต์ เช็กคนจริง) รอจนออกมาก่อน', '🎉 หนีรอดมีฉากฉลอง · ประตูที่มีกุญแจแล้วเปลี่ยนจาก 🔒 เป็น 🚪'] },
   { v: '2026-12-01haunt7', d: '1 ธ.ค.', items: ['📺 บ้านผีสิง: จอซ่าเหมือนทีวีเก่าโผล่มาแบบสุ่ม และซ่าเบา ๆ ตอนผีอยู่ติดตัว', '⏱️ เวลาในบ้านผีสิงเป็น 9 นาที · โดนจับตอนเล่นคนเดียวเสียเวลา 30 วิ'] },
