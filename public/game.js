@@ -4239,20 +4239,54 @@ function drawHaunt(r, X, Y, t) {
   const fs = Math.max(11, Math.round(u * .26));
   for (const p of P.values()) if (hgDown(p.id) && roomOf(p.x, p.y) === r) { const [x, y] = at(p.rx, p.ry - 1.9); sign(p.id === myId ? '😱 ขวัญหนี! รอเพื่อน' : '😱 ขวัญหนี · ไปผูกข้อมือ', x, y, { size: fs, bg: 'rgba(120,20,40,.88)' }); }
   drawHgReal(r, X, Y, t);
+  hgMapLearn(r); drawHgMap(r);
+  if (m) {   // ⏱️ time + counts float over your head
+    const sec = Math.max(0, Math.ceil((HGV.end - Date.now() - clockOff) / 1000)), [hx, hy] = at(m.rx, m.ry - 2.15);
+    sign(`⏱${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} 🗝️${HGV.keys}/3 🕯️${HGV.rite}/${HGV.need}${HGV.ward?.includes(myId) ? ' 📜' : ''}${HGV.ph === 'escape' ? ' 🚪วิ่ง!' : HGV.rite >= HGV.need && HGV.keys >= 3 && HGV.ph === 'hunt' ? ' 🙏ห้องศพ' : ''}`, hx, hy, { size: Math.max(11, Math.round(TS * .26)), bg: sec < 60 ? 'rgba(140,20,30,.9)' : 'rgba(20,8,24,.82)' });
+  }
   hgStatic(t);
   if (HGV.ph === 'rite') sign(`🕯️ กำลังทำพิธี… ยืนนิ่งๆ ${Math.min(100, Math.round((Date.now() + clockOff - HGV.riteT) / HGV.riteMs * 100))}%`, VW / 2, VH * .28, { size: 16, bg: 'rgba(90,50,10,.9)' });
 }
-function hgBar() {
+function hgBar() {   // just the give-up button now (time and counts float over your head, the house map sits above it)
   let el = $('#hgBar');
   if (!HGV?.on) { el?.remove(); return; }
-  const ph = innerWidth < 700 || innerHeight < 560;   // phones: one small pill under the player, clear of the HUD and the joystick
-  if (!el) { el = document.createElement('div'); el.id = 'hgBar'; document.body.appendChild(el); }
-  el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:4;background:rgba(20,8,24,.82);color:#f3e6ff;border:1px solid #6b3a7a;border-radius:999px;display:flex;gap:7px;align-items:center;white-space:nowrap;pointer-events:auto;'
-    + (ph ? 'bottom:calc(env(safe-area-inset-bottom) + 112px);padding:3px 4px 3px 10px;font:600 12px Mitr,sans-serif' : 'top:calc(env(safe-area-inset-top) + 54px);padding:5px 6px 5px 12px;font:600 13px Mitr,sans-serif');
-  const s = Math.max(0, Math.ceil((HGV.end - Date.now() - clockOff) / 1000)), got = (HGV.got || []).filter(k => k[0] !== 'k').map(k => HGV.it?.[k]?.[1] || '').join('');
-  const hint = HGV.ph === 'escape' ? (ph ? '🚪 วิ่งออก!' : '🚪 วิ่งออกประตูหน้าบ้าน!') : HGV.ph === 'rite' ? '🕯️ ยืนนิ่ง!' : HGV.rite >= HGV.need && HGV.keys >= 3 ? (ph ? '🙏 ไปห้องศพ' : '🙏 ไปห้องตั้งศพ ยืนบนเทียนคนละเล่ม') : (ph ? '' : '🔦 หากุญแจ + ของทำพิธี');
-  el.innerHTML = `<span style="color:${s < 60 ? '#ff6b6b' : '#fff'}">⏱${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span><span>🗝️${HGV.keys}/3</span><span>🕯️${HGV.rite}/${HGV.need}</span>${got && !ph ? `<span>${got}</span>` : ''}${HGV.ward?.includes(myId) ? '<span title="ผ้ายันต์">📜</span>' : ''}${hgBlack() ? '<span>🔦❌</span>' : ''}${hint ? `<small>${hint}</small>` : ''}<button id="hgQuit" title="ยอมแพ้" style="background:#5a2030;color:#fff;border:0;border-radius:999px;padding:${ph ? '2px 7px' : '3px 9px'};font:inherit">🏃${ph ? '' : ' ยอมแพ้'}</button>`;
-  $('#hgQuit').onclick = () => { if (confirm('ยอมแพ้ หนีออกจากบ้านผีสิง?')) send({ t: 'haunt', op: 'quit' }); };
+  if (!el) { el = document.createElement('button'); el.id = 'hgBar'; el.title = 'ยอมแพ้'; el.textContent = '🏃';
+    el.onclick = () => { if (confirm('ยอมแพ้ หนีออกจากบ้านผีสิง?')) send({ t: 'haunt', op: 'quit' }); }; document.body.appendChild(el); }
+  const ph = hgPh();
+  el.style.cssText = 'position:fixed;z-index:4;background:#5a2030;color:#fff;border:1px solid #b06ad0;border-radius:999px;width:34px;height:34px;font:16px sans-serif;padding:0;'
+    + (ph ? 'left:calc(50% + 70px);bottom:calc(env(safe-area-inset-bottom) + 118px)' : 'left:calc(50% + 84px);top:calc(env(safe-area-inset-top) + 58px)');
+}
+const hgPh = () => innerWidth < 700 || innerHeight < 560;
+// 🗺️ the house map: rooms you have been in (and the ones you have seen a door to), laid out from the hall by door direction
+const HG_MAP = { run: 0, edges: {}, seen: {}, items: {} };
+function hgMapLearn(r) {
+  if (HG_MAP.run !== HGV.end) Object.assign(HG_MAP, { run: HGV.end, edges: {}, seen: {}, items: {} });
+  const names = hgNames(), k = r.hk; HG_MAP.seen[k] = 1; HG_MAP.items[k] = (HGV.here || []).length;
+  for (const [sl, nm, key, have] of HGV.doors || []) {
+    const st = G.stations.find(s => s.type === 'hdoor' && s.i === sl && s.area === r.id); if (!st) continue;
+    const dx = st.x - r.x, dy = st.y - r.y, dir = dy < 3 ? [0, -1] : dy > 7 ? [0, 1] : dx < 3 ? [-1, 0] : [1, 0], to = names.indexOf(nm);
+    HG_MAP.edges[k + '>' + to] = { a: k, b: to, dir, lock: key >= 0 && !have };
+  }
+}
+let HG_NAMES = null;
+const hgNames = () => HG_NAMES || (HG_NAMES = [0, 1, 2, 3, 4, 5].map(k => (G.areas.find(a => a.rk === 'haunt' && a.hk === k)?.label || '').replace(/^.*·\s*/, '')));
+function drawHgMap(r) {
+  const pos = { 0: [0, 0] }, q = [0], E = Object.values(HG_MAP.edges);
+  while (q.length) { const k = q.shift(); for (const e of E) { const [o, d, sg] = e.a === k ? [e.b, e.dir, 1] : e.b === k ? [e.a, e.dir, -1] : []; if (o == null || pos[o]) continue;
+    let p = [pos[k][0] + d[0] * sg, pos[k][1] + d[1] * sg]; if (Object.values(pos).some(v => v[0] === p[0] && v[1] === p[1])) p = [p[0] + (d[0] ? 0 : 1), p[1] + (d[1] ? 0 : 1)]; pos[o] = p; q.push(o); } }
+  const ks = Object.keys(pos).map(Number), xs = ks.map(k => pos[k][0]), ys = ks.map(k => pos[k][1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+  const cw = 30, chh = 20, gap = 8, w = (Math.max(...xs) - x0 + 1) * (cw + gap) - gap, h = (Math.max(...ys) - y0 + 1) * (chh + gap) - gap;
+  const ph = hgPh(), ox = VW / 2 - w / 2 - (ph ? 8 : 0), oy = ph ? VH - 118 - 40 - h : 58 + 42;
+  const at = k => [ox + (pos[k][0] - x0) * (cw + gap), oy + (pos[k][1] - y0) * (chh + gap)];
+  ctx.save(); ctx.fillStyle = 'rgba(15,6,20,.7)'; ctx.beginPath(); ctx.roundRect(ox - 6, oy - 6, w + 12, h + 12, 8); ctx.fill();
+  for (const e of E) { if (!pos[e.a] || !pos[e.b]) continue; const [ax, ay] = at(e.a), [bx, by] = at(e.b);
+    ctx.strokeStyle = e.lock ? '#d0566b' : '#c9a2ff'; ctx.lineWidth = 2; ctx.setLineDash(e.lock ? [3, 3] : []); ctx.beginPath(); ctx.moveTo(ax + cw / 2, ay + chh / 2); ctx.lineTo(bx + cw / 2, by + chh / 2); ctx.stroke(); }
+  ctx.setLineDash([]); ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const k of ks) { const [x, y] = at(k), cur = k === r.hk, seen = HG_MAP.seen[k];
+    ctx.fillStyle = cur ? '#f2c14e' : seen ? '#6b4a7a' : 'rgba(60,40,70,.6)'; ctx.strokeStyle = cur ? '#fff' : '#c9a2ff'; ctx.lineWidth = cur ? 2 : 1;
+    ctx.beginPath(); ctx.roundRect(x, y, cw, chh, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillText(k === HGV.shrine ? '🕯️' : k === 0 ? '🚪' : !seen ? '?' : HG_MAP.items[k] ? '✨' : '', x + cw / 2, y + chh / 2 + 1); }
+  ctx.restore();
 }
 setInterval(hgBar, 1000);
 // 😱 jump-scares (off with the 🙈 button at the house's door): a face when a ghost catches you, small frights now and then, a heartbeat when one is close
@@ -7633,7 +7667,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ ห้องไหนต่อกับห้องไหน กุญแจไหนเปิดห้องไหน ไม่ซ้ำเดิม (บางรอบมีประตูลับ)', '🔊 เสียงหลอนของจริง: หัวเราะแหลม ๆ เหล็กครูด เสียงเกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
+  { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว ไม่บังจอ', '🔊 เสียงหลอนของจริง: หัวเราะแหลม ๆ เหล็กครูด เสียงเกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
   { v: '2026-12-01haunt9', d: '1 ธ.ค.', items: ['🪵 ผนังในบ้านผีสิงเป็นไม้สักเก่าแล้ว', '💨 ผีในบ้านผีสิงพุ่งใส่ได้เมื่อเข้าใกล้ ได้ยินเสียงก่อนนิดเดียว · ทีมครบ 3 คนเจอผี 3 ตัว', '📜 บางรอบมีผ้ายันต์ซ่อนอยู่ กันผีจับได้ 1 ครั้ง · กลางรอบมีไฟดับทั้งบ้าน 25 วิ', '🕯️ เล่นคนเดียวได้เงินแล้ว (120–180 LC) · มีสถิติเวลาหนีเร็วสุดของทีม'] },
   { v: '2026-12-01haunt8', d: '1 ธ.ค.', items: ['👻 มีคนรอเข้าบ้านผีสิง ทั้งเมืองจะเห็นประกาศพร้อมปุ่ม "ไปบ้านผีสิง" เดินไปให้เอง · มีหมุด 🏚️ บนแผนที่วัด', '🤫 อยู่ในบ้านผีสิงจะไม่มีป๊อปอัปอื่นเด้งกวน (ข่าว บทพูด ร้านอีเวนต์ เช็กคนจริง) รอจนออกมาก่อน', '🎉 หนีรอดมีฉากฉลอง · ประตูที่มีกุญแจแล้วเปลี่ยนจาก 🔒 เป็น 🚪'] },
   { v: '2026-12-01haunt7', d: '1 ธ.ค.', items: ['📺 บ้านผีสิง: จอซ่าเหมือนทีวีเก่าโผล่มาแบบสุ่ม และซ่าเบา ๆ ตอนผีอยู่ติดตัว', '⏱️ เวลาในบ้านผีสิงเป็น 9 นาที · โดนจับตอนเล่นคนเดียวเสียเวลา 30 วิ'] },
