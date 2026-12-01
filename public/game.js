@@ -7710,6 +7710,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01snowreal', d: '1 ธ.ค.', items: ['❄️ หิมะในเมืองตามฤดูจริงแล้ว: มีแค่หน้าหนาว ธ.ค.–ก.พ. เดือนอื่นเป็นสนามหญ้าเขียว'] },
   { v: '2026-12-01phclean', d: '1 ธ.ค.', items: ['📱 จอมือถือโล่งขึ้น: กล่องภารกิจมือใหม่โชว์แค่ข้อที่ต้องทำ (เรื่องหลัก/เป้าทั้งเมือง ซ่อนไว้ แตะหัวข้อเพื่อดูทั้งหมด)'] },
   { v: '2026-12-01dlgnote', d: '1 ธ.ค.', items: ['💬 คุยกับชาวเมือง: แจ้งเตือน "💞 +1" ย้ายขึ้นด้านบน ไม่ซ่อนหลังรูปตัวละครแล้ว'] },
   { v: '2026-12-01itimtxt', d: '1 ธ.ค.', items: ['🔤 ตัวหนังสือในเมืองทั้งหมด (ป้าย ชื่อ ตัวเลข) ใช้ฟอนต์ Itim อ่านง่ายเหมือนเมนู และวาดเป็นภาพครั้งเดียวแล้วใช้ซ้ำ ลื่นขึ้นบนมือถือ'] },
@@ -10508,7 +10509,7 @@ if (HALF_ATLAS) fetch('assets/atlas_tex.json?v=v41').then(r => r.json()).then(j 
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
-const SNOW = true;
+const SNOW = [12, 1, 2].includes(new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1);   // real Thai cool season (Dec–Feb, Bangkok time)
 function snowAtlas(im, j) {
   try {
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
