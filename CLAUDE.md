@@ -29,7 +29,7 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
 - Before saying something is missing, check the code and `NEWS` — it may already be done.
 - Live site is fly.io app `newlifetownth`. **Every push to `main` deploys itself** (GitHub Action `.github/workflows/fly-deploy.yml`, ~2 min;
   check the run with the GitHub MCP `actions_list`). Work on the session branch; when the work is checked (and tests pass where needed),
-  push it to `main` as well (standing permission, fast-forward only, never force) and confirm the run succeeded. The Fly dashboard has no deploy button.
+  **do NOT push to `main` until the user says so (user-set 1 Dec)**; when told, push fast-forward only, never force, and confirm the run succeeded. The Fly dashboard has no deploy button.
   Player data lives on the fly volume `data` at `/data` (STORAGE=file; 1,420 players imported from the old Neon Postgres on 29 Nov; fly snapshots it daily).
   Off-site: `.github/workflows/backup.yml` keeps a daily encrypted copy (key = FLY_API_TOKEN secret) as an Actions artifact for 30 days; `restore-drill.yml` (weekly + by hand) proves the newest one decrypts and holds the whole town. The repo is public: never commit player data or print it in Action logs.
 - Model hint: at the start of a task, if it clearly fits a cheaper or stronger model, say so in one Thai line
