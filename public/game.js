@@ -1850,6 +1850,41 @@ document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test
 document.addEventListener('focusout', keysUp);
 
 const cv = $('#cv'), mainCtx = cv.getContext('2d'); let ctx = mainCtx;   // ctx is swapped to an offscreen canvas while ground chunks are baked
+// 🔤 bitmap text: every canvas text uses Itim (the UI font), and on the town canvas each text is turned into a picture once
+// and reused (same look on every phone, cheaper than drawing letters every frame). Emoji keep their own font.
+const TXT = new Map(), TXT_SEEN = new Map();
+(() => {
+  const P = CanvasRenderingContext2D.prototype, fd = Object.getOwnPropertyDescriptor(P, 'font'), fm = new Map();
+  Object.defineProperty(P, 'font', { configurable: true, get: fd.get, set(v) {
+    let f = fm.get(v); if (f === undefined) { f = /sans-serif|monospace/.test(v) && !/Emoji|ItimUI/.test(v) ? String(v).replace(/(\d(?:\.\d+)?px\s+)/, "$1'ItimUI',") : v; if (fm.size < 500) fm.set(v, f); }
+    fd.set.call(this, f);
+  } });
+  try { document.fonts.load("16px 'ItimUI'", 'กa').then(() => TXT.clear()); document.fonts.addEventListener('loadingdone', () => TXT.clear()); } catch { }
+  const nFill = P.fillText, nStroke = P.strokeText, tmp = document.createElement('canvas').getContext('2d');
+  const draw = (c, stroke, s, x, y, mw) => {
+    const st = stroke ? c.strokeStyle : c.fillStyle;
+    if (typeof st !== 'string' || s === '' || s == null || mw !== undefined) return false;
+    const m = c.getTransform(), sc = Math.round(Math.hypot(m.a, m.b) * 20) / 20; if (!sc) return false;
+    const k = `${stroke ? 's' + c.lineWidth + c.lineJoin : 'f'}|${c.font}|${st}|${c.textAlign}|${c.textBaseline}|${sc}|${s}`;
+    let im = TXT.get(k);
+    if (!im) {
+      const n = (TXT_SEEN.get(k) || 0) + 1; if (n < 2) { if (TXT_SEEN.size > 3000) TXT_SEEN.clear(); TXT_SEEN.set(k, n); return false; }   // texts that change every frame stay live
+      TXT_SEEN.delete(k);
+      tmp.font = c.font; tmp.textAlign = c.textAlign; tmp.textBaseline = c.textBaseline; const t = tmp.measureText(s);
+      const pad = 2 + (stroke ? c.lineWidth / 2 : 0), l = t.actualBoundingBoxLeft + pad, a = t.actualBoundingBoxAscent + pad;
+      const w = l + t.actualBoundingBoxRight + pad, h = a + t.actualBoundingBoxDescent + pad; if (!(w > 0 && h > 0) || w * sc > 4096) return false;
+      im = document.createElement('canvas'); im.width = Math.ceil(w * sc); im.height = Math.ceil(h * sc); im.l = l; im.a = a; im.w = w; im.h = h;
+      const g = im.getContext('2d'); g.scale(sc, sc); g.font = c.font; g.textAlign = c.textAlign; g.textBaseline = c.textBaseline;
+      if (stroke) { g.strokeStyle = st; g.lineWidth = c.lineWidth; g.lineJoin = c.lineJoin; nStroke.call(g, s, l, a); } else { g.fillStyle = st; nFill.call(g, s, l, a); }
+      if (TXT.size > 800) TXT.delete(TXT.keys().next().value);
+      TXT.set(k, im);
+    }
+    const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; c.drawImage(im, x - im.l, y - im.a, im.w, im.h); c.imageSmoothingEnabled = sm;
+    return true;
+  };
+  mainCtx.fillText = function (s, x, y, mw) { if (!draw(this, false, s, x, y, mw)) nFill.apply(this, arguments); };
+  mainCtx.strokeText = function (s, x, y, mw) { if (!draw(this, true, s, x, y, mw)) nStroke.apply(this, arguments); };
+})();
 let TS = 40, VW = 0, VH = 0, DPR = 1;
 // battery saver (on by default on phones): 30 frames a second, a lighter canvas, no cast shadows, a slower minimap. Phones ran hot at 60 fps.
 let ECO = TOUCH_UI; try { const v = localStorage.getItem('lt_eco'); if (v !== null) ECO = v === '1'; } catch { }
@@ -7675,6 +7710,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01itimtxt', d: '1 ธ.ค.', items: ['🔤 ตัวหนังสือในเมืองทั้งหมด (ป้าย ชื่อ ตัวเลข) ใช้ฟอนต์ Itim อ่านง่ายเหมือนเมนู และวาดเป็นภาพครั้งเดียวแล้วใช้ซ้ำ ลื่นขึ้นบนมือถือ'] },
   { v: '2026-12-01haunt16', d: '1 ธ.ค.', items: ['📱 บ้านผีสิงจอแนวนอน: แผนที่บ้านย้ายไปมุมขวาบน ไม่บังตัวละคร', '🔑 ข้อความเจอของไม่ซ้ำไอคอน', '🚪 ปุ่มประตูบอกชื่อห้องเต็ม ๆ ไม่โดนตัด'] },
   { v: '2026-12-01haunt11', d: '1 ธ.ค.', items: ['👻 เข้าคิวบ้านผีสิงได้จากทุกที่ในเมือง ครบทีมพาเข้าบ้านให้เอง', '🌙 ทุกรอบสุ่มคืนพิเศษ: ไฟฉายอ่อน / ผีหิว (เงิน +25%) / มีผ้ายันต์แน่นอน · ป้ายบอกชื่อห้องบนทุกประตู', '🪵 พื้นไม้สักเก่า · ข้อความในบ้านย้ายไปด้านบน ไม่บังตัวละคร'] },
   { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว · จอโล่ง เหลือแค่ปุ่มเล่น', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
