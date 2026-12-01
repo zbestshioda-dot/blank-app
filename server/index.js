@@ -1599,7 +1599,7 @@ function hgOp(a, m) {
   const run = hgRun(a); if (!run || !cd(a, 'hgop', 300, true)) return;
   const ps = run.ids.map(id => online.get(id)).filter(Boolean).map(o => hgPos(o, a.hgI)), me = ps.find(p => p.id === a.id);
   if (m.op === 'quit') { HG.leave(run, a.id); hgOut(a); return toast(a, '🏃 หนีออกจากบ้านผีสิงแล้ว (ยอมแพ้)', '🏚️', false); }
-  if (m.op === 'pick') { const it = HG.pick(run, me); if (!it) return; const [nm0, ic] = HG.ITEMS[it.k], nm = it.k[0] === 'k' ? `${nm0} (เปิด${HG.keyRoom(run, +it.k[1])})` : nm0; for (const id of run.ids) { const o = online.get(id); if (o) toast(o, `${ic} ${o === a ? 'คุณ' : a.name} เจอ${nm}!`, ic); } a.hgLast = ''; return; }
+  if (m.op === 'pick') { const it = HG.pick(run, me); if (!it) return; const [nm0, ic] = HG.ITEMS[it.k], nm = it.k[0] === 'k' ? `${nm0} (เปิด${HG.keyRoom(run, +it.k[1])})` : nm0; for (const id of run.ids) { const o = online.get(id); if (o) toast(o, `${o === a ? 'คุณ' : a.name} เจอ${nm}!`, ic); } a.hgLast = ''; return; }
   if (m.op === 'revive') { const id = HG.revive(run, me, ps, now()); if (id == null) return; const o = online.get(id); if (o) { toast(o, `🧶 ${a.name} ผูกข้อมือเรียกขวัญให้แล้ว ลุกได้!`, '🙏'); place(o, o.x, o.y, true); } return toast(a, `🧶 ผูกข้อมือเรียกขวัญให้ ${o?.name || 'เพื่อน'} แล้ว`, '🙏'); }
 }
 function hgAct(a, s) {

@@ -4281,7 +4281,7 @@ function drawHgMap(r) {
     let p = [pos[k][0] + d[0] * sg, pos[k][1] + d[1] * sg]; if (Object.values(pos).some(v => v[0] === p[0] && v[1] === p[1])) p = [p[0] + (d[0] ? 0 : 1), p[1] + (d[1] ? 0 : 1)]; pos[o] = p; q.push(o); } }
   const ks = Object.keys(pos).map(Number), xs = ks.map(k => pos[k][0]), ys = ks.map(k => pos[k][1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
   const cw = 30, chh = 20, gap = 8, w = (Math.max(...xs) - x0 + 1) * (cw + gap) - gap, h = (Math.max(...ys) - y0 + 1) * (chh + gap) - gap;
-  const ph = hgPh(), ox = VW / 2 - w / 2 - (ph ? 8 : 0), oy = ph ? VH - 118 - 40 - h : 58 + 42;
+  const ph = hgPh(), land = ph && innerWidth > innerHeight, ox = land ? VW - w - 22 : VW / 2 - w / 2 - (ph ? 8 : 0), oy = land ? 22 : ph ? VH - 118 - 40 - h : 58 + 42;
   const at = k => [ox + (pos[k][0] - x0) * (cw + gap), oy + (pos[k][1] - y0) * (chh + gap)];
   ctx.save(); ctx.fillStyle = 'rgba(15,6,20,.7)'; ctx.beginPath(); ctx.roundRect(ox - 6, oy - 6, w + 12, h + 12, 8); ctx.fill();
   for (const e of E) { if (!pos[e.a] || !pos[e.b]) continue; const [ax, ay] = at(e.a), [bx, by] = at(e.b);
@@ -7675,6 +7675,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt15', d: '1 ธ.ค.', items: ['📱 บ้านผีสิงจอแนวนอน: แผนที่บ้านย้ายไปมุมขวาบน ไม่บังตัวละคร', '🔑 ข้อความเจอของไม่ซ้ำไอคอน'] },
   { v: '2026-12-01haunt11', d: '1 ธ.ค.', items: ['👻 เข้าคิวบ้านผีสิงได้จากทุกที่ในเมือง ครบทีมพาเข้าบ้านให้เอง', '🌙 ทุกรอบสุ่มคืนพิเศษ: ไฟฉายอ่อน / ผีหิว (เงิน +25%) / มีผ้ายันต์แน่นอน · ป้ายบอกชื่อห้องบนทุกประตู', '🪵 พื้นไม้สักเก่า · ข้อความในบ้านย้ายไปด้านบน ไม่บังตัวละคร'] },
   { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว · จอโล่ง เหลือแค่ปุ่มเล่น', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
   { v: '2026-12-01fortune', d: '1 ธ.ค.', items: ['🔮 แม่หมอจันทราดูดวงชีวิตจริงแล้ว: เลือกวันเกิดจริงของคุณ แล้วแม่หมอทำนายนิสัย การเงิน การงาน ความรัก ตามตำราไทย + สีมงคล/สีกาลกิณี'] },
