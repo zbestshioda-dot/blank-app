@@ -22,7 +22,8 @@ const { docFlag } = require('./doc');
 const MR = require('./marry');
 const DG = require('./dungeon');   // 🗝️ the treasure cave   // 💞 closeness, proposals, marriage, divorce
 const GD = require('./guard');   // 🤖 "are you a person?" checks against auto-play tools
-const hcSend = (a, why) => { const q = GD.ask(a, why, now()); if (q) { send(a, { t: 'hc', ...q, sec: 90 }); toast(a, '🙋 ช่วยแตะปุ่มยืนยันว่าเป็นคนจริงก่อนนะ (ป้องกันโปรแกรมช่วยเล่น)', '🤖'); } };   // 🩺 doctor answer-timing flags (sus / bot)   // 🏆 weekly one-of-a-kind auction   // 🏡 house contest (hearts, weekly prizes)   // 🔨 crafting rules (drops, recipes, gem shards)
+const hcSend = (a, why) => { if (a.hgI != null) return;   // 🏚️ not in the middle of the haunted house: the next action after it asks
+  const q = GD.ask(a, why, now()); if (q) { send(a, { t: 'hc', ...q, sec: 90 }); toast(a, '🙋 ช่วยแตะปุ่มยืนยันว่าเป็นคนจริงก่อนนะ (ป้องกันโปรแกรมช่วยเล่น)', '🤖'); } };   // 🩺 doctor answer-timing flags (sus / bot)   // 🏆 weekly one-of-a-kind auction   // 🏡 house contest (hearts, weekly prizes)   // 🔨 crafting rules (drops, recipes, gem shards)
 const PUSH = require('./push');
 let vapidKeys = null;
 const PAY = require('./pay');
@@ -1512,7 +1513,7 @@ setInterval(() => { try { if (online.size || zn) znTick(); } catch (e) { console
 // Ghosts are npcs (n.hg = kind) moved by npcTick; this glue keeps the queue, starts runs, pays and sends the state.
 const HG = require('./haunt'), HGC = HG.CFG;
 const hgRuns = new Array(D.HAUNT.n).fill(null);
-let hgQ = [], hgQT = 0, hgScanT = 0;
+let hgQ = [], hgQT = 0, hgScanT = 0, hgCallT = 0;
 const hgRun = a => a && a.hgI != null ? hgRuns[a.hgI] : null;
 const hgFrozen = a => !!hgRun(a)?.down[a.id];
 const hgPos = (a, inst) => { const r = D.areaAt(a.x, a.y); return r?.rk === 'haunt' && r.hi === inst ? { id: a.id, room: r.hk, x: a.x - r.x, y: a.y - r.y } : { id: a.id, room: -1, x: 0, y: 0 }; };
@@ -1579,6 +1580,10 @@ function hgLobbyAct(a, m) {
   if (m.a === 'queue') {
     if (a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
     if (!hgQ.includes(a.id)) hgQ.push(a.id);
+    if (hgQ.length < HGC.max && now() > hgCallT) {   // 📣 call the town (at most every 2 min)
+      hgCallT = now() + 120e3; feed(`👻 ${a.name} รอเพื่อนเข้าบ้านผีสิงที่วัด (${hgQ.length}/${HGC.max})`);
+      for (const o of online.values()) if (o !== a && o.hgI == null && !hgQ.includes(o.id)) send(o, { t: 'hgcall', name: a.name, n: hgQ.length });
+    }
     for (const id of hgQ) { const o = online.get(id); if (o && o !== a) toast(o, `👻 ${a.name} เข้าคิวบ้านผีสิงแล้ว (${hgQ.length}/${HGC.max})`, '🏚️'); }
     hgLobbyAll();
   }

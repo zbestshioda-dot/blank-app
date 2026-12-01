@@ -962,6 +962,7 @@ function handle(m) {
     case 'zn': case 'zspawn': case 'zdie': znMsg(m); break;
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
+    case 'hgcall': hgCall(m); break;
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -2587,7 +2588,7 @@ function draw(t) {
     if (s.type === 'craft') sign('🔨 โรงช่างคราฟ ✨', px + TS * .5, py - TS * 3 + Math.sin(t / 500) * 3, { size: TS * .5, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     ctx.font = `${Math.round(TS * (isNear ? .7 : .55))}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff';
-    ctx.fillText(s.type === 'door' ? '🚪' : s.icon, px, py - TS * (s.type === 'lot' || s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3);
+    ctx.fillText(s.type === 'door' ? '🚪' : s.type === 'hdoor' && s.icon === '🔒' && hgKeyFor(s) ? '🚪' : s.icon, px, py - TS * (s.type === 'lot' || s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3);
     if (s.type === 'gate') sign(`${s.icon} ${s.label}`, px, py - TS * 1.8, { size: TS * .3, bg: 'rgba(40,90,150,.92)' });
   }
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
@@ -4256,7 +4257,8 @@ function hgMsg(m) {
   if (m.t === 'hglob') { HGL = m; m._t = Date.now(); if (panel?.st === 'haunt') refreshPanel(true); return; }
   if (m.t === 'hgend') {
     FX.play(m.won ? 'levelup' : 'fail');
-    znCard(m.won ? `<b>🏚️ หนีรอดออกมาได้!</b><p>${m.solo ? 'โหมดฝึก (ไม่ได้เงิน)' : m.got ? `ได้ ${money(m.got)}${m.perfect ? ' (ไม่มีใครขวัญหนี +20%)' : ''}` : m.cap ? 'วันนี้รับเงินครบแล้ว' : ''}</p>`
+    if (m.won) { const me0 = P.get(myId); setTimeout(() => { const p = P.get(myId) || me0; if (p) { FX.column(p.x, p.y); FX.sparkle(p.x, p.y - .6, '#ffe28a', 18, 1.6); FX.burst(p.x, p.y - .5, '#c9a2ff', 16); } FX.play('chime'); }, 350); if (navigator.vibrate) navigator.vibrate([40, 60, 40]); }   // 🎉 out alive
+    znCard(m.won ? `<img src="assets/haunt_banner.webp?v=1" alt=""><b>🏚️ หนีรอดออกมาได้!</b><p>${m.solo ? 'โหมดฝึก (ไม่ได้เงิน)' : m.got ? `ได้ ${money(m.got)}${m.perfect ? ' (ไม่มีใครขวัญหนี +20%)' : ''}` : m.cap ? 'วันนี้รับเงินครบแล้ว' : ''}</p>`
       : `<b>💀 ผีชนะ…</b><p>${m.why === 'time' ? 'หมดเวลา' : 'ขวัญหนีกันหมดทีม'}${m.got ? ` · ค่าปลอบใจ ${money(m.got)}` : ''}</p>`, 'banner', 4500);
     return;
   }
@@ -4267,6 +4269,17 @@ function hgMsg(m) {
     if (HGV.ph === 'escape' && o.ph !== 'escape') FX.play('alarm');
   }
   hgBar();
+}
+const hgKeyFor = s => { const d = HGV?.on && { 2: 0, 3: 1, 4: 2 }[s.i]; return d !== undefined && d !== false && HGV.got?.includes('k' + d); };   // doors 2-4 need keys 0-2
+// 👻 someone is waiting at the haunted house: a short call with a button that walks you there
+function hgCall(m) {
+  if (hgIn()) return;
+  FX.play('giggle'); toast(`👻 ${m.name} รอเพื่อนเข้าบ้านผีสิงที่วัด (${m.n}/3)`, '🏚️');
+  document.getElementById('hgCallB')?.remove();
+  const b = document.createElement('button'); b.id = 'hgCallB'; b.textContent = '👻 ไปบ้านผีสิง';
+  b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:4;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+  b.onclick = () => { FX.play('click'); b.remove(); setGuide('haunt', false, true); };
+  document.body.appendChild(b); setTimeout(() => b.remove(), 45000);
 }
 function hgHtml(st) {
   const L = HGL; if (!L || Date.now() - L._t > 5000) send({ t: 'act', st, a: 'view' });
@@ -5922,6 +5935,7 @@ const PICS_COLS = 10, PICS_ROWS = 6;
 const picPos = (k, b) => { const i = Math.max(0, PICS_ORDER.indexOf(k)); return `background-size:${PICS_COLS * b}px ${PICS_ROWS * b}px;background-position:-${(i % PICS_COLS) * b}px -${Math.floor(i / PICS_COLS) * b}px`; };
 const picOf = name => PICS[String(name || '').trim()] || PICS[String(name || '').replace(/\s*\(.*$/, '').trim()];
 function dialog(opts) {
+  if (hgIn() && !opts.hg) return void setTimeout(() => dialog(opts), 4000);   // 🏚️ nothing pops up in the haunted house: it waits until you are out
   closePanel();
   const pk = picOf(opts.name);
   if (pk) opts = { ...opts, face: 'pic:' + pk, faces: null, ani: null, lines: opts.lines && opts.lines.map(unmood) };   // a painted picture replaces the anime / pixel face
@@ -6052,7 +6066,7 @@ const BUS_IMG = new Image(), NM_IMG = new Image(), NM_SPOT = { x: 50.6, y: 28.2 
 const xtraSeen = k => { try { return localStorage.getItem(k); } catch { return 1; } }, xtraMark = k => { try { localStorage.setItem(k, 1); } catch { } };
 function xtraQueue() {   // show today's gift, then the paper, once each, when nothing else is on screen
   clearTimeout(xtraT); xtraT = setTimeout(() => {
-    if (!me || panel || dlgQ || msQ || !$('#tut')?.classList.contains('hidden') || $('.hatchPop')) return xtraQueue();
+    if (!me || panel || dlgQ || msQ || hgIn() || !$('#tut')?.classList.contains('hidden') || $('.hatchPop')) return xtraQueue();
     if (N3V && !N3V.got.includes(N3V.day)) return N3V.day > 0 || !nbActive() ? openPanel({ kind: 'n3' }) : xtraQueue();   // day 1: after the starter path
     if (PAPER && !nbActive() && (PAPER.items.length || PAPER.rich.length) && !xtraSeen('paper_' + PAPER.d)) { xtraMark('paper_' + PAPER.d); return openPanel({ kind: 'paper' }); }
   }, 2500);
@@ -6455,7 +6469,7 @@ function xmasHtml() {
 }
 setTimeout(function xmasDaily() {
   setTimeout(xmasDaily, 30000);
-  if (!me || !G || panel || tutPending || nbActive() || !xmasLeft() || document.querySelector('#daily')?.offsetParent || document.querySelector('#tut:not(.hidden)')) return;
+  if (!me || !G || panel || tutPending || nbActive() || hgIn() || !xmasLeft() || document.querySelector('#daily')?.offsetParent || document.querySelector('#tut:not(.hidden)')) return;
   if ((me.pets || []).includes('reindeer') && (me.vehicles || []).includes('sleigh')) return;
   const d = new Date(Date.now() + clockOff + 7 * 3600e3).toISOString().slice(0, 10);
   try { if (localStorage.getItem('ltXmasDay') === d) return; localStorage.setItem('ltXmasDay', d); } catch { return; }
@@ -7574,6 +7588,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt8', d: '1 ธ.ค.', items: ['👻 มีคนรอเข้าบ้านผีสิง ทั้งเมืองจะเห็นประกาศพร้อมปุ่ม "ไปบ้านผีสิง" เดินไปให้เอง · มีหมุด 🏚️ บนแผนที่วัด', '🤫 อยู่ในบ้านผีสิงจะไม่มีป๊อปอัปอื่นเด้งกวน (ข่าว บทพูด ร้านอีเวนต์ เช็กคนจริง) รอจนออกมาก่อน', '🎉 หนีรอดมีฉากฉลอง · ประตูที่มีกุญแจแล้วเปลี่ยนจาก 🔒 เป็น 🚪'] },
   { v: '2026-12-01haunt7', d: '1 ธ.ค.', items: ['📺 บ้านผีสิง: จอซ่าเหมือนทีวีเก่าโผล่มาแบบสุ่ม และซ่าเบา ๆ ตอนผีอยู่ติดตัว', '⏱️ เวลาในบ้านผีสิงเป็น 9 นาที · โดนจับตอนเล่นคนเดียวเสียเวลา 30 วิ'] },
   { v: '2026-12-01haunt6', d: '1 ธ.ค.', items: ['🔴 ผีในบ้านผีสิงตาแดงเรืองแสง ตรงตาทุกตัวทุกท่า เห็นชัดแม้ในความมืด'] },
   { v: '2026-12-01haunt5', d: '1 ธ.ค.', items: ['🎵 บ้านผีสิงมีเพลงประกอบของตัวเองแล้ว: ระนาดเพี้ยน ๆ กับเสียงลมหวีด และฆ้องวัดไกล ๆ'] },
@@ -11111,7 +11126,7 @@ function openMap(mapId, keepScroll) {
   const places = [], dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   // buildings as clean blocks
   for (const b of G.map.buildings) {
-    if (b.x < A.x || b.x >= A.x + A.w) continue;
+    if (b.x < A.x || b.x >= A.x + A.w || b.y < A.y || b.y >= A.y + A.h) continue;   // (the estate's houses sit above the temple: same columns)
     const [bx, by] = L(b.x, b.y), mineHouse = b.house !== undefined && (me.house === b.house || me.rent?.idx === b.house);
     g.fillStyle = b.renov ? '#d9a21f' : b.deco ? '#b9a48f' : b.house !== undefined ? (mineHouse ? '#f2b636' : '#d98f6a') : isOpen(b.id) ? '#4d5b7a' : '#7a4a4a';
     g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1;
@@ -11128,6 +11143,7 @@ function openMap(mapId, keepScroll) {
     const [x, y] = L(s.x, s.y);
     places.push({ key: s.id, icon: s.icon, label: s.type === 'lot' ? (me.garden?.lot === s.lot ? 'สวนของฉัน' : `สวนว่าง #${s.lot + 1}`) : s.label, sub: s.renov ? '🚧 ปิดปรับปรุงชั่วคราว' : s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, hl: me.garden?.lot === s.lot, kind: s.type === 'gate' ? 'gate' : 'spot' });
   }
+  if (mapId === 'temple') { const s = STN('haunt'); if (s) { const [x, y] = L(s.x, s.y); places.push({ key: 'haunt', icon: '🏚️', label: 'บ้านผีสิง', sub: 'เล่นกับเพื่อน 2–3 คน · หาของทำพิธีแล้วหนีออกมา', x, y, kind: 'spot' }); } }
   if (mapId === 'town') { const [x, y] = L(50, 32); places.push({ key: 'seatb43.6', icon: '⛲', label: 'จัตุรัสกลางเมือง', sub: 'นั่งเล่น พูดคุย', x, y, kind: 'spot' }); }
   if (mapId === 'town') {   // the south district and the fountain square
     const pin = (key, icon, label, sub, tx, ty, kind = 'spot') => { const [x, y] = L(tx, ty); places.push({ key, icon, label, sub, x, y, kind }); };
@@ -12338,6 +12354,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, openPanel, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
+window.__lt = { PF, openPanel, openMap, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
