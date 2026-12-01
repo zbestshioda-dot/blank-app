@@ -6805,7 +6805,7 @@ function rodRows(st) {
     const r = G.rods[k], own = have.includes(k), on = me.rodEq === k;
     const stats = `ตวัดง่าย/สายเหนียว ${Math.round(r.zone * 100)}% · โชคปลาหายาก x${r.luck} · ขยะ ${Math.round(r.junk * 100)}%`;
     const btn = own ? B(on ? 'ถืออยู่ ✓' : 'ถือเบ็ดนี้', { t: 'rod', id: k }, on ? 'primary' : 'good', on) : B(money(r.price), { t: 'act', st, a: 'rod', rod: k }, 'good', me.money < r.price);
-    return itemRowRaw(r.icon, `${!own && !have.length && k === G.rodOrder[0] ? '<i class="rib">แนะนำ</i>' : ''}${esc(r.name)}${on ? ' <span class="tag">ในมือ</span>' : ''}`, `${esc(r.desc)} · ${stats}`, btn);
+    return itemRowRaw(rodIco(k, 44), `${!own && !have.length && k === G.rodOrder[0] ? '<i class="rib">แนะนำ</i>' : ''}${esc(r.name)}${on ? ' <span class="tag">ในมือ</span>' : ''}`, `${esc(r.desc)} · ${stats}`, btn);
   }).join('') || '<div class="sub">ยังไม่มีเบ็ด · ซื้อได้กับน้าเล็กที่สมาคมประมง</div>';
 }
 // fishing anywhere: standing at the water's edge with a rod makes a fishing spot right where you are
@@ -7304,6 +7304,7 @@ function catchPop(id, first, kg, pb) {
 const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; return it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); };
 const rarTag = id => { const r = G.items[id]?.rar; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
 const itemRow = (id, right, sub = '') => { const it = G.items[id]; return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
+const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
 const eatText = e => [e.hunger && `อิ่ม+${e.hunger}`, e.energy && `⚡+${e.energy}`, e.health && `❤️+${e.health}`, e.happy && `😊+${e.happy}`].filter(Boolean).join(' ');
 let chatTab = 'all', worldAt = 0, godTab = 'quick';
@@ -7864,6 +7865,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-02rodIco', d: '2 ธ.ค.', items: ['🎣 เบ็ดทั้ง 6 แบบมีรูปไอคอนใหม่ ทั้งในร้านน้าเล็กและในกระเป๋า'] },
   { v: '2026-12-02bagGear', d: '2 ธ.ค.', items: ['🎒 เบ็ดตกปลาและอุปกรณ์อาชีพเป็นไอเท็มในกระเป๋าแล้ว (หมวด ทั้งหมด และ กิน/ใช้) แตะดูรายละเอียด/เปลี่ยนเบ็ดได้', '🧹 เอาแท็บ 📋 ข้อมูลออก กระเป๋าเหลือหน้าเดียว'] },
   { v: '2026-12-01vpass', d: '1 ธ.ค.', items: ['🎟️ พาสเมืองโฉมใหม่! แถบรางวัลเลื่อนข้าง พรีเมียมบน ฟรีล่าง มีการ์ดใหญ่โชว์รางวัลขั้นถัดไป', '🌌 ฉากท้องฟ้ากาแล็กซี่ ตราพาสทอง และน้องชุดหิมะประจำเดือน', '👑 หน้าเปิดพาสพรีเมียมแบบการ์ด เทียบฟรี/พรีเมียม ซื้อหรือส่งของขวัญให้เพื่อนได้'] },
   { v: '2026-12-02hud', d: '2 ธ.ค.', items: ['🗣️ จุดคุยกับคนในเมือง/พนักงานร้าน มีเสาแสงแบบเดียวกับทางเข้า', '🏪 ชื่อร้านตอนเข้าใช้ตัวอักษรใหญ่แบบเดียวกับชื่อเมือง และตัดชื่อให้สั้น ไม่บังปุ่ม', '📢 ป้ายประกาศเมืองย้ายขึ้นไปบนสุด · ปุ่มสีส้มตัวหนังสือเข้มขึ้น เห็นชัด · ฝาท่อเป็นวงรี · เอาบ้านไม้สมาคมประมง (ของตกแต่ง) ออก'] },
@@ -9877,7 +9879,7 @@ function renderPanel(p) {
       const catOf = id => { const it = G.items[id]; return it.eat || it.egg ? 'use' : it.kind === 'fish' ? 'fish' : it.kind === 'crop' ? 'crop' : 'goods'; };
       const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0), gcat = CATS.some(c => c[0] === p.gcat) ? p.gcat : 'all', gtab = p.gtab === 'wear' ? 'wear' : 'items';
       const gear = [...(me.rods || []).filter(k => G.rods?.[k]).map(k => 'rod:' + k), ...Object.entries(me.tools || {}).filter(([c, t]) => t > 0 && G.shop.tools[c]).map(([c]) => 'tool:' + c)];   // 🎣🛠️ rods + career tools sit in the bag as items
-      const gInfo = g => { const [k, id] = g.split(':'); if (k === 'rod') return { icon: G.rods[id].icon, name: G.rods[id].name, n: me.rodEq === id ? '✋' : '' }; const d = G.shop.tools[id], t = me.tools[id]; return { icon: d.icon, name: d.name, n: '★'.repeat(t), t, d }; };
+      const gInfo = g => { const [k, id] = g.split(':'); if (k === 'rod') return { icon: rodIco(id, 48), big: rodIco(id, 72), name: G.rods[id].name, n: me.rodEq === id ? '✋' : '' }; const d = G.shop.tools[id], t = me.tools[id]; return { icon: d.icon, name: d.name, n: '★'.repeat(t), t, d }; };
       const ord = { use: 0, fish: 1, crop: 2, goods: 3 };
       const shown = ents.filter(([id]) => gcat === 'all' || catOf(id) === gcat).sort((a, b) => ord[catOf(a[0])] - ord[catOf(b[0])] || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]);
       const ctabs = `<div class="tabs ftabs">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { gcat: k } }, gcat === k ? 'primary' : ''); }).join('')}</div>`;
@@ -9897,7 +9899,7 @@ function renderPanel(p) {
         const CATNM = { use: 'กิน/ใช้ได้', fish: 'ปลา', crop: 'ผลผลิต', goods: 'ของทั่วไป' };
         let det = '<div class="sub">เลือกของในช่องเพื่อดูรายละเอียด</div>';
         if (sel && gear.includes(sel)) { const o = gInfo(sel), rod = sel.startsWith('rod:') && G.rods[sel.slice(4)];
-          det = `<div class="bdHead"><b style="font-size:56px">${o.icon}</b><div><b>${esc(o.name)}</b><small>${rod ? 'เบ็ดตกปลา' + (o.n ? ' · ถืออยู่' : '') : 'อุปกรณ์อาชีพ ' + '★'.repeat(o.t) + '☆'.repeat(3 - o.t)}</small></div></div>
+          det = `<div class="bdHead"><b style="font-size:56px">${o.big || o.icon}</b><div><b>${esc(o.name)}</b><small>${rod ? 'เบ็ดตกปลา' + (o.n ? ' · ถืออยู่' : '') : 'อุปกรณ์อาชีพ ' + '★'.repeat(o.t) + '☆'.repeat(3 - o.t)}</small></div></div>
             <div class="sub">${rod ? `${esc(rod.desc)} · ตวัดง่าย/สายเหนียว ${Math.round(rod.zone * 100)}% · โชคปลาหายาก x${rod.luck} · ขยะ ${Math.round(rod.junk * 100)}%` : esc(o.d.fx[o.t - 1] || '')}</div>
             <div class="bdAct">${rod ? B(o.n ? 'ถืออยู่ ✓' : '🎣 ถือเบ็ดนี้', { t: 'rod', id: sel.slice(4) }, o.n ? 'primary big' : 'good big', !!o.n) : ''}</div>`; }
         else if (sel) { const it = G.items[sel], q = me.inv[sel];
@@ -9979,7 +9981,7 @@ function renderPanel(p) {
       const here = pool.filter(([id]) => id && G.items[id].rar), got = here.filter(([id]) => me.fishdex?.[id]).length;
       const fishes = `${here.length} ชนิด (ตกได้แล้ว ${got}) ` + [1, 2, 3, 4, 5].map(r => [r, here.filter(([id]) => G.items[id].rar === r).length]).filter(([, n]) => n).map(([r, n]) => `<span class="rtag r${r}">${G.fishRarity[r]} ${n}</span>`).join('') + ' · ดูรายชื่อในแอปสมุดปลาในมือถือ';
       const rod = G.rods[me.rodEq];
-      const head = `<h2>🎣 ${esc(s.label)}</h2><div class="sub">${rod ? `ในมือ: ${rod.icon} <b>${esc(rod.name)}</b> (เปลี่ยนได้ที่ร้านน้าเล็ก) · ` : ''}ปลาแถวนี้: ${fishes} · ตกปลา Lv.${me.fishLv}${me.fishLv >= G.fishing.maxLv ? ' (สูงสุด)' : ` (${me.fishXp % G.fishing.xpPerLv}/${G.fishing.xpPerLv})`}</div>`;
+      const head = `<h2>🎣 ${esc(s.label)}</h2><div class="sub">${rod ? `ในมือ: ${rodIco(me.rodEq, 22)} <b>${esc(rod.name)}</b> (เปลี่ยนได้ที่ร้านน้าเล็ก) · ` : ''}ปลาแถวนี้: ${fishes} · ตกปลา Lv.${me.fishLv}${me.fishLv >= G.fishing.maxLv ? ' (สูงสุด)' : ` (${me.fishXp % G.fishing.xpPerLv}/${G.fishing.xpPerLv})`}</div>`;
       if (!me.rod) return `${head}<div class="jobbox">🎣 ต้องมี<b>เบ็ดตกปลา</b>ก่อน ซื้อได้กับน้าเล็กที่สมาคมประมง (${money(G.fishing.rod)}) · ใครก็ตกปลาได้ ไม่ต้องสมัครงาน${B('📍 ไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'good big')}</div>`;
       let btn;
       if (!c) btn = B('🎣 เหวี่ยงเบ็ด (⚡8)', { t: 'act', st, a: 'cast' }, 'primary big');

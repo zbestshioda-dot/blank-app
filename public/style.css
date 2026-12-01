@@ -2617,3 +2617,5 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
   body.hasEvent #hud{padding-top:calc(30px + env(safe-area-inset-top))!important}
   body.hasEvent #card,body.hasEvent #topRight{top:calc(34px + env(safe-area-inset-top))!important}
 }
+.rodI{image-rendering:pixelated;vertical-align:middle}
+.bslot .rodI{filter:drop-shadow(0 0 2px #fffa)}
