@@ -2194,7 +2194,7 @@ function findNear() {
     const d = Math.hypot(s.x - m.x, s.y - m.y);
     if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
   }
-  if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: `ประตูไป${d[1]}`, icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
+  if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: d[1], icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
   if (me?.case && here === 'town') {   // 🕵️ question a suspect / pick up a clue
     me.case.sus.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (d <= 2 && d < bd) { bd = d; best = { id: 'dets' + i, type: 'dets', i, icon: '🗣️', label: `สอบปากคำ ${q.name}`, x: q.x, y: q.y, r: 2, area: here }; } });
     me.case.clues.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (!q.found && d <= 2.4 && d < bd + .5) { bd = d; best = { id: 'detc' + i, type: 'detc', i, icon: '🔎', label: 'ตรวจเบาะแส', x: q.x, y: q.y, r: 2.4, area: here }; } });
@@ -7675,7 +7675,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-01haunt15', d: '1 ธ.ค.', items: ['📱 บ้านผีสิงจอแนวนอน: แผนที่บ้านย้ายไปมุมขวาบน ไม่บังตัวละคร', '🔑 ข้อความเจอของไม่ซ้ำไอคอน'] },
+  { v: '2026-12-01haunt16', d: '1 ธ.ค.', items: ['📱 บ้านผีสิงจอแนวนอน: แผนที่บ้านย้ายไปมุมขวาบน ไม่บังตัวละคร', '🔑 ข้อความเจอของไม่ซ้ำไอคอน', '🚪 ปุ่มประตูบอกชื่อห้องเต็ม ๆ ไม่โดนตัด'] },
   { v: '2026-12-01haunt11', d: '1 ธ.ค.', items: ['👻 เข้าคิวบ้านผีสิงได้จากทุกที่ในเมือง ครบทีมพาเข้าบ้านให้เอง', '🌙 ทุกรอบสุ่มคืนพิเศษ: ไฟฉายอ่อน / ผีหิว (เงิน +25%) / มีผ้ายันต์แน่นอน · ป้ายบอกชื่อห้องบนทุกประตู', '🪵 พื้นไม้สักเก่า · ข้อความในบ้านย้ายไปด้านบน ไม่บังตัวละคร'] },
   { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว · จอโล่ง เหลือแค่ปุ่มเล่น', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
   { v: '2026-12-01fortune', d: '1 ธ.ค.', items: ['🔮 แม่หมอจันทราดูดวงชีวิตจริงแล้ว: เลือกวันเกิดจริงของคุณ แล้วแม่หมอทำนายนิสัย การเงิน การงาน ความรัก ตามตำราไทย + สีมงคล/สีกาลกิณี'] },
