@@ -2590,6 +2590,7 @@ function draw(t) {
   drawZDecals(X, Y, t, A);
   for (const [, k, e] of ents) {
     if (k === 0) drawBuildingSprite(e, X, Y);
+    else if (k === 1 && e.s === 'trafficlight') drawTL(e, X, Y);
     else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1);if (e.txt) { ctx.save(); ctx.font = `bold ${Math.round(TS * .26)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       e.txt.split('|').forEach((l, i, ls) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * .32) * TS + Y)); ctx.restore(); } }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
     else if (k === 2) { const tr = e, sw = Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006, bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
@@ -2772,6 +2773,18 @@ function drawYardCrop(e, X, Y, t) {
   else { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(px - TS * .85, py + TS * .8, TS * 1.7, 4); ctx.fillStyle = '#9be15d'; ctx.fillRect(px - TS * .85, py + TS * .8, TS * 1.7 * prog, 4); }
 }
 // a sprinkler: the ghost shows the cells it reaches; a placed one sprays a ring of droplets now and then
+// 🚦 a crisp pixel traffic light drawn in code (the old sprite was a blurry 15 px stick); red → green → yellow, the lights at one crossing in step
+function drawTL(e, X, Y) {
+  const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y), R = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + px * u, y + py * u, w * u, h * u); };
+  R(-2.5, -1, 5, 1.5, 'rgba(0,0,0,.25)');                       // foot shadow
+  R(-1.5, -20, 3, 20, '#1d2229'); R(-.8, -20, 1, 19.5, '#59636e');   // the pole
+  R(-3, -1.5, 6, 1.5, '#1d2229');                                // its base
+  R(-4, -33, 8, 15, '#1d2229'); R(-3, -32, 6, 13, '#353c46');    // the box
+  const ph = ((Date.now() + clockOff) / 1000 + Math.floor(e.x / 12) * 7) % 14, on = ph < 6 ? 0 : ph < 12 ? 2 : 1;
+  [['#ff4a3d', '#5a1d1a'], ['#ffc531', '#5a4614'], ['#43e06a', '#17502a']].forEach(([lit, off], i) => {
+    const cy = -30.5 + i * 4; R(-2, cy, 4, 3, i === on ? lit : off); if (i === on) { R(-1.4, cy + .4, 1.2, 1, 'rgba(255,255,255,.7)'); ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = lit; ctx.beginPath(); ctx.arc(x, y + (cy + 1.5) * u, 4.5 * u, 0, 7); ctx.fill(); ctx.restore(); }
+  });
+}
 function drawSprinkler(e, X, Y, t) {
   const r = e[4].spk, cx = Math.floor(e[1]), cy = Math.round(e[2]) - 1, x0 = (cx - r) * TS + X, y0 = (cy - r) * TS + Y, w = (2 * r + 1) * TS;
   if (e[4].ghost) { ctx.fillStyle = 'rgba(90,170,255,.18)'; ctx.fillRect(x0, y0, w, w); ctx.strokeStyle = 'rgba(120,200,255,.8)'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(x0, y0, w, w); ctx.setLineDash([]); return; }
@@ -7763,6 +7776,8 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01tlight', d: '1 ธ.ค.', items: ['🚦 ไฟจราจรวาดใหม่ คมชัด มีไฟแดง-เหลือง-เขียวเปลี่ยนจริง'] },
+  { v: '2026-12-01lampfloor', d: '1 ธ.ค.', items: ['🏮 พื้นใต้โคมไฟ/เสาไฟริมทางไม่เป็นก้อนหินเทาแล้ว ใช้พื้นเดียวกับรอบๆ'] },
   { v: '2026-12-01qpill', d: '1 ธ.ค.', items: ['📜 ปุ่มเควสต์ 0/3 ไม่มีไอคอนซ้อนกันแล้ว (Android)', '📊 แถบ EXP อาชีพขยับซ้าย ตัวหนังสือไม่หาย'] },
   { v: '2026-12-01eyefree', d: '1 ธ.ค.', items: ['👁️ ปุ่มตาลากไปไว้ตรงไหนก็ได้ (ขึ้น-ลงได้แล้ว)', '🏃 ป้าย "วิ่ง" ไม่หลบหลังปุ่มเพิ่มเติมแล้ว', '📅 แบนเนอร์กิจกรรมมีจุดบอกว่าปัดดูได้ · เอาแบนเนอร์ออกจากหน้ามือถือ'] },
   { v: '2026-12-01hgwait', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิง: นับถอยหลังก่อนเข้า กด ❌ ยกเลิกได้ถ้ายังไม่เริ่ม (ทั้งเล่นคนเดียวและเล่นกับเพื่อน)'] },
@@ -10778,7 +10793,7 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.26 * day; g.drawImage(bakeBuf, 0, 0); g.restore();
 }
 function drawTile(ch, tx, ty, px, py, tm) {
-  if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n.includes(c)) || under(tx, ty); }   // a post on a pavement keeps the pavement under it (not the road beside it)
+  if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n[0] === c && n[1] === c || n[2] === c && n[3] === c) || (n.some(c => ',kcp'.includes(c)) && (() => { const g = n.filter(c => 'ms.f'.includes(c)), k = c => g.filter(x => x === c).length; return g.sort((x, y) => k(y) - k(x))[0]; })()) || [...',kcp'].find(c => n.includes(c)) || under(tx, ty); }   // a post inside a pavement keeps it (not the road beside it); a post at its edge stands on the ground (no stone square under temple lamps)
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
