@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      BUG_TOKEN: ${{ secrets.BUG_TOKEN }}   # optional: opens /api/bugs for the "แก้บัค" skill (same value saved as the Claude session's credential)
     steps:
       - name: Check token
         id: tok
@@ -37,6 +38,9 @@ jobs:
           for m in $(flyctl machines list --json | jq -r '.[] | select(((.config.mounts // []) | length) == 0) | .id'); do
             flyctl machine stop "$m"; flyctl machine destroy "$m" --force   # stop first so the game saves to Postgres; the new machine copies it onto the volume
           done
+      - name: Bug report API token (repo secret BUG_TOKEN, optional)
+        if: steps.tok.outputs.ok && env.BUG_TOKEN != ''
+        run: flyctl secrets set BUG_TOKEN="$BUG_TOKEN" --stage
       - name: Deploy
         if: steps.tok.outputs.ok
         # One machine only: the town lives in one server's memory, a second machine would split players into two towns.

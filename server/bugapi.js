@@ -1,0 +1,36 @@
+'use strict';
+// 🐞 bug reports over HTTP for the dev tool (skill "แก้บัค"): GET /api/bugs lists the open reports, GET /api/bugs/img?t=&login= one screenshot,
+// POST /api/bugs/done {t, login, text?} marks one fixed and mails the reporter. Needs header "Authorization: Bearer <BUG_TOKEN>";
+// without a BUG_TOKEN (20+ chars) on the server the whole API answers 404.
+const crypto = require('crypto');
+const authed = (req, token) => {
+  if (!token || token.length < 20) return false;
+  const got = Buffer.from(String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')), want = Buffer.from(token);
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+};
+const open = bugs => bugs.filter(b => !b.done && !b.rep).slice(-60).map(({ img, ...b }) => ({ ...b, img: img ? 1 : 0 }));
+const find = (bugs, t, login) => bugs.find(x => x.t === +t && (x.login || '') === (login || ''));
+// handle(req, res, url, { token, bugs: () => list, done: (bug, text) => result string or null }) → true when the request was ours
+function handle(req, res, url, o) {
+  if (!url.startsWith('/api/bugs')) return false;
+  const out = (code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
+  if (!authed(req, o.token)) { out(404, { err: 'not found' }); return true; }
+  const q = new URL(req.url, 'http://x').searchParams, bugs = o.bugs();
+  if (url === '/api/bugs' && req.method === 'GET') { out(200, open(bugs)); return true; }
+  if (url === '/api/bugs/img' && req.method === 'GET') {
+    const mt = /^data:(image\/\w+);base64,(.*)$/.exec(find(bugs, q.get('t'), q.get('login'))?.img || '');
+    if (!mt) out(404, { err: 'no image' }); else out(200, Buffer.from(mt[2], 'base64'), mt[1]);
+    return true;
+  }
+  if (url === '/api/bugs/done' && req.method === 'POST') {
+    let body = ''; req.on('data', c => { body += c; if (body.length > 4096) req.destroy(); });
+    req.on('end', () => {
+      let m = {}; try { m = JSON.parse(body); } catch { }
+      const b = find(bugs, m.t, m.login); if (!b) return out(404, { err: 'no such report' });
+      out(200, { ok: 1, mail: o.done(b, String(m.text || '')) || '' });
+    });
+    return true;
+  }
+  out(404, { err: 'not found' }); return true;
+}
+module.exports = { authed, open, find, handle };

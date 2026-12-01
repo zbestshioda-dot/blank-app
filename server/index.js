@@ -11,6 +11,7 @@ const { turnOf } = require('./furnrot');
 const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
+const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const KEEPER = require('./keeper');
 const CR = require('./craft');
@@ -7111,6 +7112,14 @@ const EMOJIS = ['😀', '😂', '😍', '😎', '😭', '😡', '👍', '👋', 
 
 // ------------------------------------------------------------------ bug reports (kept with the saves; admins read them in god mode)
 let bugs = [], bugsDirty = false;
+function bugFixed(b, txt) {   // 🛠️ a report is fixed: mark it done and mail the player who sent it (returns them, or null)
+  b.done = 1; bugsDirty = true; dirty = true;
+  const o = accounts.get(String(b.login || '').toLowerCase()) || [...accounts.values()].find(x => x.login === b.login || x.name === b.by); if (!o) return null;
+  const text = cleanText(txt, 500) || `🛠️ บัคที่คุณแจ้งมา "${b.text.slice(0, 80)}${b.text.length > 80 ? '…' : ''}" ทีมงานแก้ไขเรียบร้อยแล้วครับ ขอบคุณมากที่ช่วยแจ้งนะครับ 🙏`;
+  o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🛠️ ทีมงาน Lifetown', text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
+  markMe(o); send(o, { t: 'mail', list: o.mail }); if (o.ws) toast(o, '📬 จดหมายใหม่จากทีมงาน: บัคที่คุณแจ้งแก้แล้ว', '📬');
+  return o;
+}
 function bugReport(a, m) {
   const text = cleanText(m.text, 600); if (text.length < 5) return toast(a, 'เขียนรายละเอียดอีกนิด (อย่างน้อย 5 ตัวอักษร)', '🐞', false);
   if (!cd(a, 'bug', 60000)) return;
@@ -7342,12 +7351,7 @@ function godAct(a, m) {
   else if (m.op === 'stats') return send(a, { t: 'astats', s: adminStats() });
   else if (m.op === 'bugreply') {   // tell the player who reported a bug that it is fixed (a letter in their mailbox)
     const b = bugs.find(x => x.t === +m.bt && (x.login || '') === (m.login || '')); if (!b) return toast(a, 'ไม่พบรายงานนี้แล้ว', '🐞', false);
-    const o = accounts.get(String(b.login || '').toLowerCase()) || [...accounts.values()].find(x => x.login === b.login || x.name === b.by);
-    if (!o) return toast(a, `ไม่พบผู้เล่น ${b.by}`, '🐞', false);
-    const text = cleanText(m.text, 500) || `🛠️ บัคที่คุณแจ้งมา "${b.text.slice(0, 80)}${b.text.length > 80 ? '…' : ''}" ทีมงานแก้ไขเรียบร้อยแล้วครับ ขอบคุณมากที่ช่วยแจ้งนะครับ 🙏`;
-    o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🛠️ ทีมงาน Lifetown', text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
-    markMe(o); dirty = true; send(o, { t: 'mail', list: o.mail }); if (o.ws) toast(o, '📬 จดหมายใหม่จากทีมงาน: บัคที่คุณแจ้งแก้แล้ว', '📬');
-    b.done = 1; bugsDirty = true;
+    const o = bugFixed(b, m.text); if (!o) return toast(a, `ไม่พบผู้เล่น ${b.by}`, '🐞', false);
     toast(a, `ส่งจดหมายแจ้ง ${o.name} แล้ว`, '✅'); return send(a, { t: 'bugs', list: bugs.slice(-60).reverse() });
   }
   else if (m.op === 'bugclear') { bugs = []; bugsDirty = true; dirty = true; return send(a, { t: 'bugs', list: [] }); }
@@ -7870,6 +7874,7 @@ const server = http.createServer((req, res) => {
     if (!mt) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': mt[1], 'Cache-Control': 'public, max-age=86400' }); return res.end(Buffer.from(mt[2], 'base64'));
   }
+  if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
   const file = path.normalize(path.join(PUBLIC, url === '/' ? 'index.html' : url));
