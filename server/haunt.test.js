@@ -66,7 +66,7 @@ T('lose on time or when all are frozen', () => {
   const r2 = H.newRun([1, 2], 0); r2.down = { 1: 1, 2: 1 }; assert.equal(H.over(r2, 1), 'lose');
 });
 T('rewards: perfect bonus, daily cap, solo pays a little', () => {
-  const run = H.newRun([1, 2], 0);
+  const run = H.newRun([1, 2], 0); run.mod = 'none';
   assert.equal(H.reward(run, true, 0, () => 0), Math.round(H.CFG.win[0] * H.CFG.perfect));
   run.caught = 1; assert.equal(H.reward(run, true, 0, () => 0), H.CFG.win[0]);
   assert.equal(H.reward(run, true, H.CFG.perDay), 0); assert.equal(H.reward(run, false, 0), H.CFG.lose);

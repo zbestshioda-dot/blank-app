@@ -1527,7 +1527,7 @@ function hgStart(ids, t) {
   const inst = hgRuns.findIndex(r => !r); if (inst < 0) return false;
   const solo = ids.length < 2, go = [];
   for (const id of ids) {
-    const a = online.get(id); if (!a || a.hgI != null || !hgNear(a) || a.down) continue;
+    const a = online.get(id); if (!a || a.hgI != null || a.down || inJail(a)) continue;   // (queued from anywhere: they are brought in)
     if (!solo && !pay(a, HGC.fee)) continue;
     go.push(a);
   }
@@ -1537,9 +1537,10 @@ function hgStart(ids, t) {
   const R = D.HAUNT.rooms[inst];
   run.names = Object.fromEntries(go.map(a => [a.id, a.name]));
   go.forEach((a, i) => { a.hgI = inst; a.hgLast = ''; teleport(a, R[0].x + 5.5 + i * 1.5, R[0].y + 7); toast(a, run.solo ? '🏚️ เล่นคนเดียว: หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วไปห้องตั้งศพ' : `🏚️ เข้าบ้านผีสิงแล้ว! หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วทุกคนยืนบนเทียนในห้องตั้งศพพร้อมกัน`, '👻'); });
+  if (HG.MODS[run.mod]) for (const a of go) toast(a, HG.MODS[run.mod], '🌙');
   run.ghosts.forEach((k, i) => {
     const G0 = HG.GHOSTS[k], r = R[3 + i % 2], sp = HG.SPOTS[r.hk][0];   // they start in the locked rooms and come looking after warpMs
-    const z = { id: znId(), hg: k, hgI: inst, name: G0.name, area: r.id, x: r.x + sp[0], y: r.y + sp[1], f: 2, path: [], wait: 4, speed: G0.speed, zt: 0, g: 'm', look: {}, warpT: t + HGC.warpMs };
+    const z = { id: znId(), hg: k, hgI: inst, name: G0.name, area: r.id, x: r.x + sp[0], y: r.y + sp[1], f: 2, path: [], wait: 4, speed: G0.speed * (run.mod === 'fast' ? 1.15 : 1), zt: 0, g: 'm', look: {}, warpT: t + HGC.warpMs };
     z.next = () => hgGoal(z); z.stay = () => .2; npcs.push(z);
   });
   npcRosterDirty = true;
@@ -1591,6 +1592,7 @@ function hgLobbyAct(a, m) {
   }
 }
 function hgOp(a, m) {
+  if (m.op === 'queue' || m.op === 'unq') return hgLobbyAct(a, { a: m.op });   // 👻 join (or leave) the queue from anywhere in town
   const run = hgRun(a); if (!run || !cd(a, 'hgop', 300, true)) return;
   const ps = run.ids.map(id => online.get(id)).filter(Boolean).map(o => hgPos(o, a.hgI)), me = ps.find(p => p.id === a.id);
   if (m.op === 'quit') { HG.leave(run, a.id); hgOut(a); return toast(a, '🏃 หนีออกจากบ้านผีสิงแล้ว (ยอมแพ้)', '🏚️', false); }
@@ -1614,7 +1616,7 @@ function hgAct(a, s) {
 }
 function hgTick() {
   const t = now();
-  hgQ = hgQ.filter(id => { const o = online.get(id); return o && o.hgI == null && hgNear(o); });
+  hgQ = hgQ.filter(id => { const o = online.get(id); return o && o.hgI == null && !inJail(o); });
   if (hgQ.length < 2) hgQT = 0; else if (!hgQT) hgQT = t;
   if (hgQ.length >= HGC.max || hgQT && t - hgQT > 12e3) { const ids = hgQ.splice(0, HGC.max); hgQT = 0; if (!hgStart(ids, t)) hgQ.unshift(...ids); hgLobbyAll(); }
   if (t > hgScanT) {   // someone in a house they are not playing (came back after a restart, a teleport...): put them outside

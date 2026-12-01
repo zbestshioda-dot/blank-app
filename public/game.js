@@ -4166,6 +4166,7 @@ function hgSnd(k, vol = .7) {
   const b = HG_SFX[k]; if (!b) { if (b === undefined) { HG_SFX[k] = 0; fetch(`assets/sfx/haunt_${k}.mp3?v=1`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(x => ac.decodeAudioData(x)).then(d => { HG_SFX[k] = d; }).catch(() => { }); } return false; }
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(ac.destination); s.start(); return true;
 }
+const HG_FLOOR = new Image(); HG_FLOOR.src = 'assets/haunt_floor.webp?v=1';
 const HG_WALL = new Image(); HG_WALL.src = 'assets/haunt_wall.webp?v=1';
 // 👤 the "real" ghost: some rounds (3 in 10), once, a pale grainy figure stands in a far corner of your room — only you see it,
 // it shows in the static and the lightning, and it is gone if you walk up to it. No rules, no reward: just something to talk about.
@@ -4229,7 +4230,7 @@ function drawHaunt(r, X, Y, t) {
   g.globalCompositeOperation = 'destination-out';
   const hole = (wx, wy, rr) => { const [x0, y0] = at(wx, wy), x = x0 / 2, y = y0 / 2, R = rr * u / 2, gr = g.createRadialGradient(x, y, R * .3, x, y, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); };
   const bo = hgBlack();
-  if (m) { const fl = Date.now() < hgFlick; hole(m.rx, m.ry - .4, fl ? (Math.random() < .5 ? .6 : 1.6) : (bo ? 2 : 3.6) + Math.sin(t / 70) * .06); }
+  if (m) { const fl = Date.now() < hgFlick; hole(m.rx, m.ry - .4, fl ? (Math.random() < .5 ? .6 : 1.6) : (bo ? 2 : 3.6) * (HGV.mod === 'dim' ? .75 : 1) + Math.sin(t / 70) * .06); }
   for (const p of P.values()) if (p.id !== myId && HGV.ids?.includes(p.id) && roomOf(p.x, p.y) === r) hole(p.rx, p.ry - .4, bo ? 1.2 : 2);
   if (r.hk === HGV.shrine) for (const [cx, cy] of HGV.cand || []) hole(r.x + cx, r.y + cy - .4, 1.7);
   ctx.drawImage(c, 0, 0, VW, VH);
@@ -4239,6 +4240,7 @@ function drawHaunt(r, X, Y, t) {
   const fs = Math.max(11, Math.round(u * .26));
   for (const p of P.values()) if (hgDown(p.id) && roomOf(p.x, p.y) === r) { const [x, y] = at(p.rx, p.ry - 1.9); sign(p.id === myId ? '😱 ขวัญหนี! รอเพื่อน' : '😱 ขวัญหนี · ไปผูกข้อมือ', x, y, { size: fs, bg: 'rgba(120,20,40,.88)' }); }
   drawHgReal(r, X, Y, t);
+  for (const s of G.stations) if (s.type === 'hdoor' && s.area === r.id) { const d = hgDoor(s); if (!d) continue; const [x, y] = at(s.x, s.y - 1.05); sign((d[2] >= 0 && !d[3] ? '🔒 ' : '') + d[1], x, y, { size: Math.max(9, Math.round(TS * .2)), bg: 'rgba(30,15,35,.7)' }); }   // 🚪 every door says where it goes
   hgMapLearn(r); drawHgMap(r);
   if (m) {   // ⏱️ time + counts float over your head
     const sec = Math.max(0, Math.ceil((HGV.end - Date.now() - clockOff) / 1000)), [hx, hy] = at(m.rx, m.ry - 2.15);
@@ -4248,7 +4250,7 @@ function drawHaunt(r, X, Y, t) {
   if (HGV.ph === 'rite') sign(`🕯️ กำลังทำพิธี… ยืนนิ่งๆ ${Math.min(100, Math.round((Date.now() + clockOff - HGV.riteT) / HGV.riteMs * 100))}%`, VW / 2, VH * .28, { size: 16, bg: 'rgba(90,50,10,.9)' });
 }
 // 🎮 in the haunted house only the play buttons stay on screen (stick, big button, run, give up); messages (toasts) still show
-{ const st = document.createElement('style'); st.textContent = 'body.hgPlay #card,body.hgPlay #topRight,body.hgPlay #topBar,body.hgPlay #ticker,body.hgPlay #updBar,body.hgPlay #eventBar,body.hgPlay #feed,body.hgPlay #log,body.hgPlay #chatBox,body.hgPlay #cbOpen,body.hgPlay #mailFab,body.hgPlay #reqs,body.hgPlay #callChip,body.hgPlay #dogChip,body.hgPlay #misChip,body.hgPlay #eyeBtn,body.hgPlay #keyHint,body.hgPlay #godBtn,body.hgPlay #bagBtn,body.hgPlay #talkBtn,body.hgPlay #likeBtn,body.hgPlay #restBtn,body.hgPlay #emoBtn,body.hgPlay #moreBtn,body.hgPlay #mgBtn,body.hgPlay #rideBtn,body.hgPlay #homeBtn,body.hgPlay #begBtn,body.hgPlay #hgCallB,body.hgPlay .hudFab{display:none!important}'; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.textContent = 'body.hgPlay #card,body.hgPlay #topRight,body.hgPlay #topBar,body.hgPlay #ticker,body.hgPlay #updBar,body.hgPlay #eventBar,body.hgPlay #feed,body.hgPlay #log,body.hgPlay #chatBox,body.hgPlay #cbOpen,body.hgPlay #mailFab,body.hgPlay #reqs,body.hgPlay #callChip,body.hgPlay #dogChip,body.hgPlay #misChip,body.hgPlay #eyeBtn,body.hgPlay #keyHint,body.hgPlay #godBtn,body.hgPlay #bagBtn,body.hgPlay #talkBtn,body.hgPlay #likeBtn,body.hgPlay #restBtn,body.hgPlay #emoBtn,body.hgPlay #moreBtn,body.hgPlay #mgBtn,body.hgPlay #rideBtn,body.hgPlay #homeBtn,body.hgPlay #begBtn,body.hgPlay #hgCallB,body.hgPlay .hudFab{display:none!important}body.hgPlay #notices{top:calc(env(safe-area-inset-top) + 56px)!important;transform:translate(-50%,0) scale(.85)!important;transform-origin:top center;opacity:.9}body.hgPlay #toasts{top:calc(env(safe-area-inset-top) + 10px)!important;bottom:auto!important;opacity:.88;transform:translateX(-50%) scale(.85)!important;transform-origin:top center}'; document.head.appendChild(st); }
 setInterval(() => { const on = hgIn(); if (document.body.classList.contains('hgPlay') !== on) document.body.classList.toggle('hgPlay', on); }, 300);
 function hgBar() {   // just the give-up button now (time and counts float over your head, the house map sits above it)
   let el = $('#hgBar');
@@ -4257,7 +4259,7 @@ function hgBar() {   // just the give-up button now (time and counts float over 
     el.onclick = () => { if (confirm('ยอมแพ้ หนีออกจากบ้านผีสิง?')) send({ t: 'haunt', op: 'quit' }); }; document.body.appendChild(el); }
   const ph = hgPh();
   el.style.cssText = 'position:fixed;z-index:4;background:#5a2030;color:#fff;border:1px solid #b06ad0;border-radius:999px;width:34px;height:34px;font:16px sans-serif;padding:0;'
-    + (ph ? 'left:calc(50% + 70px);bottom:calc(env(safe-area-inset-bottom) + 118px)' : 'left:calc(50% + 84px);top:calc(env(safe-area-inset-top) + 58px)');
+    + 'left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 12px)';   // a corner of its own, far from the map and the stick
 }
 const hgPh = () => innerWidth < 700 || innerHeight < 560;
 // 🗺️ the house map: rooms you have been in (and the ones you have seen a door to), laid out from the hall by door direction
@@ -4359,7 +4361,7 @@ function hgCall(m) {
   document.getElementById('hgCallB')?.remove();
   const b = document.createElement('button'); b.id = 'hgCallB'; b.textContent = '👻 ไปบ้านผีสิง';
   b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:4;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
-  b.onclick = () => { FX.play('click'); b.remove(); setGuide('haunt', false, true); };
+  b.textContent = '👻 เข้าคิวเลย (พาไปเอง)'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบทีมจะพาเข้าบ้านผีสิงทันที (ยกเลิกได้ที่หน้าบ้าน)', '🏚️'); };
   document.body.appendChild(b); setTimeout(() => b.remove(), 45000);
 }
 function hgHtml(st) {
@@ -7671,6 +7673,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt11', d: '1 ธ.ค.', items: ['👻 เข้าคิวบ้านผีสิงได้จากทุกที่ในเมือง ครบทีมพาเข้าบ้านให้เอง', '🌙 ทุกรอบสุ่มคืนพิเศษ: ไฟฉายอ่อน / ผีหิว (เงิน +25%) / มีผ้ายันต์แน่นอน · ป้ายบอกชื่อห้องบนทุกประตู', '🪵 พื้นไม้สักเก่า · ข้อความในบ้านย้ายไปด้านบน ไม่บังตัวละคร'] },
   { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว · จอโล่ง เหลือแค่ปุ่มเล่น', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
   { v: '2026-12-01haunt9', d: '1 ธ.ค.', items: ['🪵 ผนังในบ้านผีสิงเป็นไม้สักเก่าแล้ว', '💨 ผีในบ้านผีสิงพุ่งใส่ได้เมื่อเข้าใกล้ ได้ยินเสียงก่อนนิดเดียว · ทีมครบ 3 คนเจอผี 3 ตัว', '📜 บางรอบมีผ้ายันต์ซ่อนอยู่ กันผีจับได้ 1 ครั้ง · กลางรอบมีไฟดับทั้งบ้าน 25 วิ', '🕯️ เล่นคนเดียวได้เงินแล้ว (120–180 LC) · มีสถิติเวลาหนีเร็วสุดของทีม'] },
   { v: '2026-12-01haunt8', d: '1 ธ.ค.', items: ['👻 มีคนรอเข้าบ้านผีสิง ทั้งเมืองจะเห็นประกาศพร้อมปุ่ม "ไปบ้านผีสิง" เดินไปให้เอง · มีหมุด 🏚️ บนแผนที่วัด', '🤫 อยู่ในบ้านผีสิงจะไม่มีป๊อปอัปอื่นเด้งกวน (ข่าว บทพูด ร้านอีเวนต์ เช็กคนจริง) รอจนออกมาก่อน', '🎉 หนีรอดมีฉากฉลอง · ประตูที่มีกุญแจแล้วเปลี่ยนจาก 🔒 เป็น 🚪'] },
@@ -10654,7 +10657,8 @@ function drawTile(ch, tx, ty, px, py, tm) {
       if (',.sk'.includes(tileAt(tx, ty - 1))) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(px, py, S, Math.max(2, TS / 12)); }
       return;
     }
-    case 'i': { const rm = roomGrid[ty * G.map.w + tx]; if (!tex((rm?.rk === 'house' && houseStyle(rm)[0]) || FLOOR[rm?.rk] || 'fl_wood', tx, ty, px, py)) { ctx.fillStyle = '#b89a78'; ctx.fillRect(px, py, S, S); } return; }
+    case 'i': { const rm = roomGrid[ty * G.map.w + tx]; if (rm?.rk === 'haunt' && HG_FLOOR.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_FLOOR, (tx % 2) * 48, (ty % 2) * 48, 48, 48, px, py, S, S); return; }
+      if (!tex((rm?.rk === 'house' && houseStyle(rm)[0]) || FLOOR[rm?.rk] || 'fl_wood', tx, ty, px, py)) { ctx.fillStyle = '#b89a78'; ctx.fillRect(px, py, S, S); } return; }
     case 'D': { tex('fl_wood', tx, ty, px, py); ctx.fillStyle = 'rgba(160,40,40,.55)'; ctx.fillRect(px + 2, py + TS * .2, TS - 4, TS * .6); return; }
     case '#': {
       const rm = roomGrid[ty * G.map.w + tx];

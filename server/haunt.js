@@ -21,6 +21,8 @@ const ITEMS = {
   yant: ['ผ้ายันต์ (กันผีจับได้ 1 ครั้ง)', '📜'], incense: ['ธูป 3 ดอก', '🧧'], thread: ['สายสิญจน์', '🧶'], water: ['ขันน้ำมนต์', '🥣'], photo: ['รูปถ่ายเจ้าของบ้าน', '🖼️'],
 };
 const RITE = ['incense', 'thread', 'water', 'photo'];
+// 🌙 the night's twist (one per round, shown at the start): dim = weak flashlights, fast = quicker ghosts but +25% pay, bless = a talisman always lies somewhere
+const MODS = { none: '', dim: '🔦 คืนนี้ถ่านไฟฉายใกล้หมด แสงสั้นลง', fast: '💨 คืนนี้ผีหิวโหย เร็วขึ้น (ได้เงิน +25%)', bless: '📜 คืนนี้มีผ้ายันต์ซ่อนอยู่แน่นอน' };
 const GHOSTS = {
   krasue: { name: 'กระสือ', speed: 2.0, r: .7 }, pop: { name: 'ผีปอบ', speed: 1.85, r: .75 }, nang: { name: 'ผีนางชุดไทย', speed: 1.75, r: .8 },
   kuman: { name: 'กุมารทอง', speed: 2.15, r: .6 }, pret: { name: 'เปรต', speed: 1.55, r: 1 },   // (players walk 3 x slow = 2.4 tiles/s in here)
@@ -63,10 +65,11 @@ function newRun(ids, t, r = Math.random) {
       const k = pickOf(r, next)[2]; put('k' + k, R); have.add(k);
     } }
   for (const k of RITE) put(k, [0, 1, 2, 3, 4]);
-  if (r() < CFG.yantP) put('yant', [0, 1, 2, 3, 4]);   // 📜 sometimes a talisman lies somewhere: it saves whoever picks it up from one grab
+  const mod = pickOf(r, ['none', 'none', 'dim', 'fast', 'bless']);
+  if (mod === 'bless' || r() < CFG.yantP) put('yant', [0, 1, 2, 3, 4]);   // 📜 sometimes a talisman lies somewhere: it saves whoever picks it up from one grab
   const kinds = Object.keys(GHOSTS), g = [], ng = Math.min(kinds.length, CFG.ghosts + (ids.length >= 3 ? 1 : 0));   // a full team of 3 meets one more ghost
   while (g.length < ng) { const k = pickOf(r, kinds); if (!g.includes(k)) g.push(k); }
-  return { edges, ids: [...ids], solo: ids.length < 2, t0: t, end: t + CFG.ms, items, ghosts: g, down: {}, out: [], ph: 'hunt', riteT: 0, caught: 0, ward: {},
+  return { mod, edges, ids: [...ids], solo: ids.length < 2, t0: t, end: t + CFG.ms, items, ghosts: g, down: {}, out: [], ph: 'hunt', riteT: 0, caught: 0, ward: {},
     black: t + CFG.ms * (CFG.black[0] + r() * (CFG.black[1] - CFG.black[0])) };   // 🔦 one blackout somewhere in the middle of the round
 }
 const has = (run, k) => run.items.some(i => i.k === k && i.got);
@@ -142,7 +145,7 @@ function reward(run, won, n, r = Math.random) {
   if (!won) return run.solo ? 0 : CFG.lose;
   if (n >= CFG.perDay) return 0;
   const W = run.solo ? CFG.soloWin : CFG.win, base = W[0] + Math.floor(r() * (W[1] - W[0] + 1));   // practising alone pays a little (same 3 a day)
-  return Math.round(base * (run.caught ? 1 : CFG.perfect));
+  return Math.round(base * (run.caught ? 1 : CFG.perfect) * (run.mod === 'fast' ? 1.25 : 1));
 }
 // a ghost with nobody to chase moves to a room where someone is (never the shrine); once the door is open they all wait in the hall
 function warpRoom(run, ps, r = Math.random) {
@@ -154,8 +157,8 @@ function warpRoom(run, ps, r = Math.random) {
 function view(run, room, t) {
   return { ph: run.ph, end: run.end, left: Math.max(0, run.end - t), keys: keys(run), rite: riteGot(run), need: RITE.length, solo: run.solo ? 1 : 0,
     got: run.items.filter(i => i.got).map(i => i.k), here: run.items.filter(i => !i.got && i.room === room).map(i => [i.k, i.x, i.y]),
-    down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, slow: CFG.slow, ward: Object.keys(run.ward || {}).map(Number), doors: run.edges.flatMap(([a, b, k]) => [[a, ROOMS[SLOTS[b][0]], k], [b, ROOMS[SLOTS[a][0]], k < 0 || SLOTS[b][0] === room ? -1 : k]]).filter(d => SLOTS[d[0]][0] === room).map(([sl, n, k]) => [sl, n, k, k >= 0 && has(run, 'k' + k) ? 1 : 0]), black: [run.black, run.black + CFG.blackMs], shrine: SHRINE, cand: CANDLES, it: ITEMS };
+    down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, slow: CFG.slow, mod: run.mod || 'none', ward: Object.keys(run.ward || {}).map(Number), doors: run.edges.flatMap(([a, b, k]) => [[a, ROOMS[SLOTS[b][0]], k], [b, ROOMS[SLOTS[a][0]], k < 0 || SLOTS[b][0] === room ? -1 : k]]).filter(d => SLOTS[d[0]][0] === room).map(([sl, n, k]) => [sl, n, k, k >= 0 && has(run, 'k' + k) ? 1 : 0]), black: [run.black, run.black + CFG.blackMs], shrine: SHRINE, cand: CANDLES, it: ITEMS };
 }
 
-module.exports = { ROOMS, SHRINE, SLOTS, EXIT, CANDLES, SPOTS, ITEMS, RITE, GHOSTS, CFG, layout, reach, keyRoom,
+module.exports = { MODS, ROOMS, SHRINE, SLOTS, EXIT, CANDLES, SPOTS, ITEMS, RITE, GHOSTS, CFG, layout, reach, keyRoom,
   newRun, door, pick, touch, revive, riteStep, exit, leave, over, reward, warpRoom, view, keys, riteGot, live, standing };
