@@ -4135,6 +4135,8 @@ const hgDown = id => !!HGV?.on && !!HGV.down?.includes(id);
 const HG_IT = new Image(); HG_IT.src = 'assets/haunt_items.png?v=1';   // 9 icons, 64 px each: 3 keys, incense, thread, holy water, photo, candle, talisman
 const HG_IT_I = { k0: 0, k1: 1, k2: 2, incense: 3, thread: 4, water: 5, photo: 6 };
 const hgIcon = (i, x, y, sz) => { if (!HG_IT.naturalWidth) return false; ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_IT, i * 64, 0, 64, 64, x - sz / 2, y - sz / 2, sz, sz); return true; };
+// 👁️ where each painted ghost's eyes are, per frame (fractions of the frame; measured from public/assets/haunt_<kind>.png)
+const HG_EYES = {"krasue":[[[0.42,0.32],[0.63,0.32]],[[0.42,0.302],[0.63,0.302]],[[0.42,0.32],[0.63,0.32]]],"pop":[[[0.3,0.29],[0.47,0.29]],[[0.3,0.29],[0.47,0.29]],[[0.3,0.29],[0.47,0.29]]],"nang":[[[0.55,0.365]],[[0.56,0.216]],[[0.55,0.365]]],"kuman":[[[0.41,0.41],[0.64,0.41]],[[0.428,0.321],[0.658,0.321]],[[0.446,0.41],[0.676,0.41]]],"pret":[[[0.42,0.11],[0.59,0.11]],[[0.42,0.11],[0.59,0.11]],[[0.518,0.199],[0.688,0.199]]]};
 function drawHGhost(p, X, Y, t, fade = 1) {
   const u = TS, k = Math.abs(p.id) * 1.3, px = p.rx * u + X, py = p.ry * u + Y - u * (.2 + Math.sin(t / 380 + k) * .08), L = HG_LOOK[p.hg] || ['', 1];
   const own = HG_IMG[p.hg]?.naturalWidth ? HG_IMG[p.hg] : null, img = own || (GHOST_IMG.naturalWidth ? GHOST_IMG : null);
@@ -4143,6 +4145,11 @@ function drawHGhost(p, X, Y, t, fade = 1) {
   if (img) {
     const fw = img.naturalWidth / 3, fh = img.naturalHeight, gh = u * 1.6 * L[1], gw = gh * fw / fh, fr = [0, 1, 2, 1][Math.floor(t / 220 + k) % 4];
     if (!own) ctx.filter = L[0]; ctx.drawImage(img, fr * fw, 0, fw, fh, px - gw / 2, py - gh + u * .3, gw, gh); ctx.filter = 'none';
+    const E = own && HG_EYES[p.hg]?.[fr];
+    if (E) { ctx.globalAlpha = .75 + Math.sin(t / 170 + k) * .25; ctx.globalCompositeOperation = 'lighter';   // 🔴 glowing red eyes, bright even in the dark
+      for (const [ex, ey] of E) { const x = px - gw / 2 + ex * gw, y = py - gh + u * .3 + ey * gh, r = gw * .045, gr = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
+        gr.addColorStop(0, 'rgba(255,80,60,1)'); gr.addColorStop(.35, 'rgba(255,20,20,.7)'); gr.addColorStop(1, 'rgba(255,0,0,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, 7); ctx.fill(); }
+      ctx.globalCompositeOperation = 'source-over'; }
   } else { ctx.fillStyle = '#dfe8ff'; ctx.beginPath(); ctx.arc(px, py - u * .6, u * .4 * L[1], 0, 7); ctx.fill(); }
   ctx.restore();
   ctx.strokeStyle = `rgba(255,40,60,${.35 + Math.sin(t / 200) * .2})`; ctx.lineWidth = Math.max(2, u * .05); ctx.beginPath(); ctx.ellipse(p.rx * u + X, p.ry * u + Y, u * .5, u * .18, 0, 0, 7); ctx.stroke();
@@ -7547,6 +7554,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt6', d: '1 ธ.ค.', items: ['🔴 ผีในบ้านผีสิงตาแดงเรืองแสง ตรงตาทุกตัวทุกท่า เห็นชัดแม้ในความมืด'] },
   { v: '2026-12-01haunt5', d: '1 ธ.ค.', items: ['🎵 บ้านผีสิงมีเพลงประกอบของตัวเองแล้ว: ระนาดเพี้ยน ๆ กับเสียงลมหวีด และฆ้องวัดไกล ๆ'] },
   { v: '2026-12-01haunt4', d: '1 ธ.ค.', items: ['🗝️ บ้านผีสิง: กุญแจ ธูป สายสิญจน์ น้ำมนต์ รูปถ่าย และเทียน มีรูปวาดจริงแล้ว', '👻 ในความมืดเห็นเงาผีจาง ๆ ตรงตัวจริง (เลิกใช้จุดตาแดงที่ไม่ตรงหน้า)', '⏳ ผีเริ่มจากห้องที่ล็อกไว้ มีเวลาตั้งตัวช่วงแรกก่อนผีออกมาหา'] },
   { v: '2026-12-01haunt3', d: '1 ธ.ค.', items: ['👣 <b>บ้านผีสิงโหดขึ้น</b> ผีที่อยู่ใกล้จะตามคุณข้ามประตูมาด้วย หนีเข้าห้องเฉย ๆ ไม่รอดแล้ว', '🌧️ ฝนตก ฟ้าผ่าแลบให้เห็นทั้งห้องแวบหนึ่ง และเสียงสวดแว่ว ๆ ในบ้าน · ห้องในบ้านมีของมากขึ้น', '📱 แถบเวลา/กุญแจในบ้านผีสิงเล็กลง ย้ายไปไว้ใต้ตัวละคร ไม่บังจอแล้ว'] },
