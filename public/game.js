@@ -452,7 +452,7 @@ let EXPR = null;
 { const im = new Image(); fetch('assets/faces.json?v=2').then(r => r.json()).then(j => { im.onload = () => { EXPR = { ...j, im }; }; im.src = 'assets/faces.webp?v=2'; }).catch(() => { }); }
 const EMO_FACE = { '😀': 'happy', '😂': 'laugh', '😍': 'love', '❤️': 'love', '😎': 'wink', '😭': 'cry', '😡': 'angry', '😱': 'surprised', '💤': 'sleepy', '🎉': 'laugh', '👍': 'happy', '👋': 'happy', '🙏': 'happy', '🔥': 'angry', '🤔': 'shy' };
 function exprOf(p) {
-  if (!p || p.zb) return '';
+  if (!p || p.zb || p.hg) return '';
   if (p.face && performance.now() < (p.faceT || 0)) return p.face;
   if (p.emo && performance.now() < p.emoT && EMO_FACE[p.emo]) return EMO_FACE[p.emo];
   const pose = p.pose;
@@ -880,7 +880,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', wwm: p.wwm || 0, fid: p.fid || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -960,6 +960,7 @@ function handle(m) {
     case 'egg': eggFx(m); break;
     case 'amb': ambStart(m); break;
     case 'zn': case 'zspawn': case 'zdie': znMsg(m); break;
+    case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -1972,7 +1973,7 @@ function onTap(sx, sy) {
   }
   let hit = null, hd = .8;
   for (const p of P.values()) {
-    if (p.id === myId || p.zb || areaOf(p.x, p.y)?.id !== here) continue;
+    if (p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.rx - wx, (p.ry - .35) - wy); if (d < hd) { hd = d; hit = p; }
   }
   if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
@@ -2048,7 +2049,7 @@ function nearestPerson(r = 3) {
   const m = P.get(myId); if (!m) return null; const here = areaOf(m.x, m.y)?.id;
   let best = null, bd = r;
   for (const p of P.values()) {
-    if (p.id === myId || p.zb || areaOf(p.x, p.y)?.id !== here) continue;
+    if (p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
   }
   return best;
@@ -2059,7 +2060,7 @@ function talkTarget() {
   const m = P.get(myId); if (!m || me?.cast || me?.pass || driving() || swimming() || placing || picking) return null;
   const here = areaOf(m.x, m.y)?.id; let best = null, bd = 2.3;
   for (const p of P.values()) {
-    if (!p.npc || p.bot || p.zb || p.id === myId || areaOf(p.x, p.y)?.id !== here) continue;
+    if (!p.npc || p.bot || p.zb || p.hg || p.id === myId || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
   }
   if (!best || near && (near.type !== 'pier' || bd > 1.3)) return null;   // a counter, door, bed or job in reach always wins (it stole the button in shops and the hospital); by the water only someone right beside you
@@ -2177,6 +2178,11 @@ function findNear() {
   const here = areaOf(m.x, m.y)?.id;
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 3 ? `🔥 คอมโบ ${gymBeat.n}` : 'กดตามจังหวะ!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === 'town' && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: c.icon || '💪', label: `${c.label} · แตะรัวๆ เร่งงาน!`, x: c.x, y: c.y }; }   // 💪 a job on the spot: tapping speeds it up (standing still still works)
+  if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
+    const r = roomOf(m.x, m.y);
+    for (const p of P.values()) if (p.id !== myId && hgDown(p.id) && Math.hypot(p.x - m.x, p.y - m.y) < 1.5) return { id: 'hrev', type: 'hrev', icon: '🧶', label: 'ผูกข้อมือเรียกขวัญ', x: p.x, y: p.y };
+    for (const [k, ix, iy] of HGV.here || []) if (Math.hypot(r.x + ix - m.x, r.y + iy - m.y) < 1.2) return { id: 'hpick', type: 'hpick', icon: HGV.it?.[k]?.[1] || '✋', label: 'เก็บ' + (HGV.it?.[k]?.[0] || ''), x: r.x + ix, y: r.y + iy };
+  }
   let best = null, bd = 1e9;
   for (const s of G.stations) {
     if (s.until && Date.now() + clockOff >= s.until) continue;
@@ -2254,6 +2260,8 @@ function onAction() {
     return send({ t: 'gymbeat' });
   }
   if (near.type === 'misboost') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'boost' }); }
+  if (near.type === 'hpick' || near.type === 'hrev') { if (t < actCd) return; actCd = t + 350; FX.play('pop'); return send({ t: 'haunt', op: near.type === 'hpick' ? 'pick' : 'revive' }); }
+  if (near.type === 'hdoor' || near.type === 'hexit') { if (t < actCd) return; actCd = t + 700; return doAct(near.id, 'go'); }
   if (near.type === 'seat') return doAct(near.id, 'sit');
   if (near.type === 'wbell') { if (t < actCd) return; actCd = t + 600; bellT = performance.now(); return doAct(near.id, 'ring'); }
   if (near.type === 'siamsi') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'shake'); }
@@ -2327,6 +2335,7 @@ function frame(t) {
       if ((dx || dy) && performance.now() > downHintAt) { downHintAt = performance.now() + 4000; toast(me.down.kind === 'jail' ? 'ติดคุกอยู่ เดินไม่ได้ รอพ้นโทษ' : me.down.kind === 'hosp' ? 'คุณหมดสติอยู่บนเตียง เดินไม่ได้ · รอเจ้าหน้าที่รักษาให้ฟื้น (ดูเวลาด้านล่าง)' : 'หิวจนหมดแรง เดินไม่ได้ · กินอะไรสักอย่างเพื่อฟื้น', '🛏️', false); }
       dx = 0; dy = 0;
     }
+    if (hgDown(myId)) { dx = 0; dy = 0; }   // 😱 frozen by a ghost in the haunted house
     if (driving()) {                          // bumper cars: touching another car bounces you both apart
       const now0 = performance.now(), s = STN('ride_bumper');
       if (now0 > bump.until) {
@@ -2614,6 +2623,7 @@ function draw(t) {
   pfm('lights');
   if (!myRoom) drawZTint(t);
   drawHeads(X, Y);
+  if (myRoom?.rk === 'haunt') drawHaunt(myRoom, X, Y, t);
   if (myRoom && myRoom.rk === 'office' && dark > 0) sign(`💡 ไฟปิดแล้ว (เลิกงาน ${hhmm(G.shift.ot)})`, VW / 2, VH * .2, { size: 14 });
   // short fade through black when you go through a door or a gate
   const fp = (performance.now() - fadeT) / 350;
@@ -3716,6 +3726,7 @@ function drawPlayer(p, X, Y, t) {
     return;
   }
   if (p.zb) return drawZombie(p, X, Y, t);
+  if (p.hg) return drawHGhost(p, X, Y, t);
   if (p.wwm || WW.ph === 'on' && WW.wolves?.includes(p.id)) return drawWolf(p, X, Y, t, p.id === WW.wolf ? 1.05 : p.wwm ? .78 : .9);
   if (!chImg) return drawPlayerPixel(p, X, Y, t);
   const snap = v => Math.round(v * DPR) / DPR;
@@ -4113,6 +4124,91 @@ function drawGhostW(g, X, Y, t) {
   for (let i = 3; i >= 0; i--) ctx.quadraticCurveTo(px - w / 2 + (i + .5) * w / 4, py + (i % 2 ? -u * .12 : u * .12) * Math.sin(t / 300 + i), px - w / 2 + i * w / 4, py);
   ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#334'; ctx.beginPath(); ctx.arc(px - w * .17, py - h * .62, u * .06, 0, 7); ctx.arc(px + w * .17, py - h * .62, u * .06, 0, 7); ctx.fill(); ctx.restore();
   const fs = Math.max(10, Math.round(u * .24)); sign(`👻 ${g.name}`, px, py - h - fs * .6, { size: fs, bg: 'rgba(60,80,120,.8)' });
+}
+// 🏚️ บ้านผีสิง (server: hgTick, rules in server/haunt.js): the team's state, the dark with flashlights, the ghosts, things on the floor, the candles
+let HGV = null, HGL = null;
+const HG_IMG = {}; for (const k of ['krasue', 'pop', 'nang', 'kuman', 'pret']) { const i = new Image(); i.src = `assets/haunt_${k}.png?v=1`; HG_IMG[k] = i; }   // painted ghosts (1 row x 3 frames) when they exist, else the town ghost tinted
+const HG_LOOK = { krasue: ['hue-rotate(-60deg) saturate(3)', 1], pop: ['grayscale(1) brightness(.7)', 1.05], nang: ['hue-rotate(160deg) saturate(1.6)', 1.1], kuman: ['sepia(1) saturate(5) brightness(1.1)', .75], pret: ['grayscale(.5) hue-rotate(70deg) brightness(.8)', 1.4] };
+const hgIn = () => { const m = P.get(myId); return !!(HGV?.on && m && roomOf(m.x, m.y)?.rk === 'haunt'); };
+const hgDown = id => !!HGV?.on && !!HGV.down?.includes(id);
+function drawHGhost(p, X, Y, t) {
+  const u = TS, k = Math.abs(p.id) * 1.3, px = p.rx * u + X, py = p.ry * u + Y - u * (.2 + Math.sin(t / 380 + k) * .08), L = HG_LOOK[p.hg] || ['', 1];
+  const own = HG_IMG[p.hg]?.naturalWidth ? HG_IMG[p.hg] : null, img = own || (GHOST_IMG.naturalWidth ? GHOST_IMG : null);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(p.rx * u + X, p.ry * u + Y, u * .34, u * .12, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.globalAlpha = .85 + Math.sin(t / 500 + k) * .1; ctx.imageSmoothingEnabled = false;
+  if (img) {
+    const fw = img.naturalWidth / 3, fh = img.naturalHeight, gh = u * 1.6 * L[1], gw = gh * fw / fh, fr = [0, 1, 2, 1][Math.floor(t / 220 + k) % 4];
+    if (!own) ctx.filter = L[0]; ctx.drawImage(img, fr * fw, 0, fw, fh, px - gw / 2, py - gh + u * .3, gw, gh); ctx.filter = 'none';
+  } else { ctx.fillStyle = '#dfe8ff'; ctx.beginPath(); ctx.arc(px, py - u * .6, u * .4 * L[1], 0, 7); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = `rgba(255,40,60,${.35 + Math.sin(t / 200) * .2})`; ctx.lineWidth = Math.max(2, u * .05); ctx.beginPath(); ctx.ellipse(p.rx * u + X, p.ry * u + Y, u * .5, u * .18, 0, 0, 7); ctx.stroke();
+}
+const HG_DARK = document.createElement('canvas');
+function drawHaunt(r, X, Y, t) {
+  if (!HGV?.on) return;
+  const u = TS, m = P.get(myId), at = (wx, wy) => [wx * u + X, wy * u + Y];
+  if (r.hk === HGV.shrine) for (const [cx, cy] of HGV.cand || []) {   // 🕯️ the three candles
+    const [x, y] = at(r.x + cx, r.y + cy), f = Math.sin(t / 80 + cx) * u * .03;
+    ctx.fillStyle = 'rgba(255,200,90,.25)'; ctx.beginPath(); ctx.ellipse(x, y, u * .45, u * .16, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f3ecd6'; ctx.fillRect(x - u * .09, y - u * .5, u * .18, u * .5);
+    ctx.fillStyle = '#ffb53a'; ctx.beginPath(); ctx.ellipse(x + f, y - u * .62, u * .07, u * .13, 0, 0, 7); ctx.fill();
+  }
+  for (const [id, ix, iy] of HGV.here || []) {   // things lying on the floor
+    const [x, y] = at(r.x + ix, r.y + iy), b = Math.sin(t / 300 + ix) * u * .06, ic = HGV.it?.[id]?.[1] || '❔';
+    ctx.fillStyle = 'rgba(255,230,140,.22)'; ctx.beginPath(); ctx.arc(x, y - u * .3, u * .42, 0, 7); ctx.fill();
+    ctx.font = `${Math.round(u * .55)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ic, x, y - u * .3 + b);
+  }
+  // the dark: one small canvas, holes cut for your flashlight, your friends' lights and the candles
+  const c = HG_DARK, w = Math.ceil(VW / 2), h = Math.ceil(VH / 2); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(3,4,14,.95)'; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-out';
+  const hole = (wx, wy, rr) => { const [x0, y0] = at(wx, wy), x = x0 / 2, y = y0 / 2, R = rr * u / 2, gr = g.createRadialGradient(x, y, R * .3, x, y, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); };
+  if (m) hole(m.rx, m.ry - .4, 3.6 + Math.sin(t / 70) * .06);
+  for (const p of P.values()) if (p.id !== myId && HGV.ids?.includes(p.id) && roomOf(p.x, p.y) === r) hole(p.rx, p.ry - .4, 2);
+  if (r.hk === HGV.shrine) for (const [cx, cy] of HGV.cand || []) hole(r.x + cx, r.y + cy - .4, 1.7);
+  ctx.drawImage(c, 0, 0, VW, VH);
+  for (const p of P.values()) if (p.hg && roomOf(p.x, p.y) === r) {   // ghosts' eyes glow through the dark
+    const [x, y] = at(p.rx, p.ry - 1.05); ctx.fillStyle = `rgba(255,50,50,${.55 + Math.sin(t / 150) * .3})`;
+    ctx.beginPath(); ctx.arc(x - u * .1, y, u * .05, 0, 7); ctx.arc(x + u * .1, y, u * .05, 0, 7); ctx.fill();
+  }
+  const fs = Math.max(11, Math.round(u * .26));
+  for (const p of P.values()) if (hgDown(p.id) && roomOf(p.x, p.y) === r) { const [x, y] = at(p.rx, p.ry - 1.9); sign(p.id === myId ? '😱 ขวัญหนี! รอเพื่อน' : '😱 ขวัญหนี · ไปผูกข้อมือ', x, y, { size: fs, bg: 'rgba(120,20,40,.88)' }); }
+  if (HGV.ph === 'rite') sign(`🕯️ กำลังทำพิธี… ยืนนิ่งๆ ${Math.min(100, Math.round((Date.now() + clockOff - HGV.riteT) / HGV.riteMs * 100))}%`, VW / 2, VH * .28, { size: 16, bg: 'rgba(90,50,10,.9)' });
+}
+function hgBar() {
+  let el = $('#hgBar');
+  if (!HGV?.on) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'hgBar'; el.style.cssText = (innerWidth < 700 ? 'position:fixed;bottom:calc(env(safe-area-inset-bottom) + 200px);font-size:12px;' : 'position:fixed;top:calc(env(safe-area-inset-top) + 54px);') + 'left:50%;transform:translateX(-50%);z-index:60;background:rgba(20,8,24,.88);color:#f3e6ff;border:1px solid #6b3a7a;border-radius:12px;padding:6px 10px;font:600 13px Mitr,sans-serif;display:flex;gap:8px;align-items:center;max-width:94vw;flex-wrap:wrap;justify-content:center'; document.body.appendChild(el); }
+  const s = Math.max(0, Math.ceil((HGV.end - Date.now() - clockOff) / 1000)), got = (HGV.got || []).map(k => HGV.it?.[k]?.[1] || '').join('');
+  const hint = HGV.ph === 'escape' ? '🚪 วิ่งออกประตูหน้าบ้าน!' : HGV.ph === 'rite' ? '🕯️ ยืนนิ่งบนเทียน!' : HGV.rite >= HGV.need ? '🙏 ไปห้องพระ ยืนบนเทียนคนละเล่ม' : '🔦 หากุญแจ + ของทำพิธี';
+  el.innerHTML = `<span style="color:${s < 60 ? '#ff6b6b' : '#fff'}">⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span><span>🗝️ ${HGV.keys}/3</span><span>🕯️ ${HGV.rite}/${HGV.need}</span><span>${got}</span><small>${hint}</small><button id="hgQuit" style="background:#5a2030;color:#fff;border:0;border-radius:8px;padding:3px 8px">🏃 ยอมแพ้</button>`;
+  $('#hgQuit').onclick = () => { if (confirm('ยอมแพ้ หนีออกจากบ้านผีสิง?')) send({ t: 'haunt', op: 'quit' }); };
+}
+setInterval(hgBar, 1000);
+function hgMsg(m) {
+  if (m.t === 'hglob') { HGL = m; m._t = Date.now(); if (panel?.st === 'haunt') refreshPanel(true); return; }
+  if (m.t === 'hgend') {
+    FX.play(m.won ? 'levelup' : 'fail');
+    znCard(m.won ? `<b>🏚️ หนีรอดออกมาได้!</b><p>${m.solo ? 'โหมดฝึก (ไม่ได้เงิน)' : m.got ? `ได้ ${money(m.got)}${m.perfect ? ' (ไม่มีใครขวัญหนี +20%)' : ''}` : m.cap ? 'วันนี้รับเงินครบแล้ว' : ''}</p>`
+      : `<b>💀 ผีชนะ…</b><p>${m.why === 'time' ? 'หมดเวลา' : 'ขวัญหนีกันหมดทีม'}${m.got ? ` · ค่าปลอบใจ ${money(m.got)}` : ''}</p>`, 'banner', 4500);
+    return;
+  }
+  const o = HGV; HGV = m.on ? m : null;
+  if (o && HGV) {
+    if (HGV.keys > o.keys || HGV.rite > o.rite) FX.play('levelup');
+    if (hgDown(myId) && !o.down?.includes(myId)) { FX.play('fail'); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
+    if (HGV.ph === 'escape' && o.ph !== 'escape') FX.play('alarm');
+  }
+  hgBar();
+}
+function hgHtml(st) {
+  const L = HGL; if (!L || Date.now() - L._t > 5000) send({ t: 'act', st, a: 'view' });
+  if (!L) return '<h2>🏚️ บ้านผีสิง</h2><div class="sub">กำลังโหลด...</div>';
+  return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><div class="sub">เข้าไปกับเพื่อน 2–3 คน หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง (ธูป สายสิญจน์ น้ำมนต์ รูปถ่าย) แล้วทุกคนยืนบนเทียนในห้องพระพร้อมกัน ประตูหน้าบ้านจะเปิดให้หนีออก · เวลา ${L.mins} นาที</div>
+    <div class="jobbox">👻 โดนผีจับ = ขวัญหนี ขยับไม่ได้ ให้เพื่อนเดินมาผูกข้อมือ<br>🙏 ห้องพระ ผีเข้าไม่ได้<br>💰 ค่าธูปเทียน ${money(L.fee)} · หนีรอดได้ ${money(L.win[0])}–${money(L.win[1])} (ไม่มีใครขวัญหนี +20%) · รับเงินได้ ${L.perDay} รอบ/วัน (วันนี้ ${L.n}/${L.perDay})</div>
+    <div class="sub">คิวตอนนี้: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คน รอ 12 วิ แล้วเข้าเลย · บ้านว่าง ${L.free}/3</div>
+    ${L.inQ ? B('❌ ออกจากคิว', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big')}
+    ${B('🕯️ ฝึกเล่นคนเดียว (ไม่ได้เงิน)', { t: 'act', st, a: 'solo' })}${L.wins ? `<div class="sub">🏆 คุณหนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
 }
 function spiritBtn() {   // a talk button when you stand by a ghost (seers) or by the black shaman (virtue -1000)
   const m = P.get(myId); let b = $('#spiritBtn'), act = null;
@@ -7410,6 +7506,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงเปิดแล้ว!</b> เรือนไม้ร้างมุมล่างซ้ายในวัด ชวนเพื่อน 2–3 คน หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วหนีออกมาให้ได้', '👻 ระวังกระสือ ปอบ กุมารทอง… โดนจับแล้วให้เพื่อนเดินมาผูกข้อมือเรียกขวัญ', '🕯️ หนีรอดได้ 400–600 LC (3 รอบ/วัน) · ฝึกเล่นคนเดียวได้ (ไม่ได้เงิน)'] },
   { v: '2026-12-01endimg', d: '1 ธ.ค.', items: ['🖼️ <b>ฉากจบทั้ง 6 แบบ</b> มีภาพวาดของตัวเองแล้ว · ดูซ้ำได้ในสมุดฉากจบ 📕'] },
   { v: '2026-11-30web36', d: '30 พ.ย.', items: ['🕸️ <b>กรอบใยแมงมุม</b> กรอบพิเศษเรืองแสงม่วง-แดง ได้เมื่อไขตำราลับครบ 10 เล่มเท่านั้น', '🏅 ไขครบได้ฉายาในตำนาน «ผู้ไขตำราทั้งสิบ» + 💎100'] },
   { v: '2026-11-30dlgx', d: '30 พ.ย.', items: ['💬 คุยกับชาวเมือง: แตะที่ไหนก็ได้นอกกล่องข้อความ เพื่อออกจากบทสนทนาได้ทันที'] },
@@ -9217,6 +9314,7 @@ function renderPanel(p) {
       if (b) return `<h2>🛏️ เตียงนี้มีคนไข้แล้ว</h2><div class="sub">${esc(b[0])} นอนรอหมออยู่</div>`;
       return `<h2>🛏️ เตียงคนไข้</h2><div class="sub">นอนรอให้หมอผู้เล่นมาวินิจฉัยและรักษา (ถูกกว่าเคาน์เตอร์มาก)</div>${B('🛏️ นอนรอหมอ', { t: 'act', st, a: 'lie' }, 'primary big')}`;
     }
+    case 'haunt': return hgHtml(st);
     case 'hstair': {
       const s = STN(st), h = wd?.houses?.[s.idx], lv = h?.[8] || 0, to = s.down ? s.fl - 1 : s.fl + 1, mine = me.house === s.idx;
       if (s.down) return `<h2>🪜 ${esc(s.label)}</h2>${B(`⬇️ ลงไปชั้น ${to}`, { t: 'act', st, a: 'go' }, 'primary big')}${mine ? B('🛋️ จัดบ้าน', { fn: 'open', kind: 'homedeco' }) : ''}`;

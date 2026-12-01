@@ -1508,6 +1508,147 @@ function znTick() {
   if (t % 5000 < 250) znSendAll();
 }
 setInterval(() => { try { if (online.size || zn) znTick(); } catch (e) { console.error('znTick', e); } }, 250).unref?.();
+// ------------------------------------------------------------------ 🏚️ บ้านผีสิง: 1–3 players, 3 copies of the house (rules: server/haunt.js)
+// Ghosts are npcs (n.hg = kind) moved by npcTick; this glue keeps the queue, starts runs, pays and sends the state.
+const HG = require('./haunt'), HGC = HG.CFG;
+const hgRuns = new Array(D.HAUNT.n).fill(null);
+let hgQ = [], hgQT = 0, hgScanT = 0;
+const hgRun = a => a && a.hgI != null ? hgRuns[a.hgI] : null;
+const hgFrozen = a => !!hgRun(a)?.down[a.id];
+const hgPos = (a, inst) => { const r = D.areaAt(a.x, a.y); return r?.rk === 'haunt' && r.hi === inst ? { id: a.id, room: r.hk, x: a.x - r.x, y: a.y - r.y } : { id: a.id, room: -1, x: 0, y: 0 }; };
+const hgDayN = a => a.hgd?.d === dayKey() ? a.hgd.n : 0;
+const hgNear = a => areaId(a) === 'temple' && Math.hypot(a.x - D.HAUNT.entry.x, a.y - D.HAUNT.entry.y) < 4;
+const hgLobby = a => ({ t: 'hglob', q: hgQ.map(id => online.get(id)?.name || '?'), inQ: hgQ.includes(a.id) ? 1 : 0, fee: HGC.fee, win: HGC.win, perDay: HGC.perDay, n: hgDayN(a),
+  free: hgRuns.filter(r => !r).length, wins: a.hgw || 0, mins: HGC.ms / 60e3 });
+const hgLobbyAll = () => { for (const id of hgQ) { const o = online.get(id); if (o) send(o, hgLobby(o)); } };
+function hgOut(a) { a.hgI = null; a.hgLast = ''; teleport(a, D.HAUNT.entry.x, D.HAUNT.entry.y); send(a, { t: 'hg', on: 0 }); }
+function hgStart(ids, t) {
+  const inst = hgRuns.findIndex(r => !r); if (inst < 0) return false;
+  const solo = ids.length < 2, go = [];
+  for (const id of ids) {
+    const a = online.get(id); if (!a || a.hgI != null || !hgNear(a) || a.down) continue;
+    if (!solo && !pay(a, HGC.fee)) continue;
+    go.push(a);
+  }
+  if (!go.length) return true;
+  const run = hgRuns[inst] = HG.newRun(go.map(a => a.id), t); run.solo = solo || go.length < 2;
+  const R = D.HAUNT.rooms[inst];
+  run.names = Object.fromEntries(go.map(a => [a.id, a.name]));
+  go.forEach((a, i) => { a.hgI = inst; a.hgLast = ''; teleport(a, R[0].x + 5.5 + i * 1.5, R[0].y + 7); toast(a, run.solo ? '🏚️ โหมดฝึกคนเดียว (ไม่ได้เงิน) หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วไปห้องพระ' : `🏚️ เข้าบ้านผีสิงแล้ว! หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วทุกคนยืนบนเทียนในห้องพระพร้อมกัน`, '👻'); });
+  run.ghosts.forEach((k, i) => {
+    const G0 = HG.GHOSTS[k], r = R[1 + i % 2], sp = HG.SPOTS[r.hk][0];
+    const z = { id: znId(), hg: k, hgI: inst, name: G0.name, area: r.id, x: r.x + sp[0], y: r.y + sp[1], f: 2, path: [], wait: 4, speed: G0.speed, zt: 0, g: 'm', look: {}, warpT: t + HGC.warpMs };
+    z.next = () => hgGoal(z); z.stay = () => .2; npcs.push(z);
+  });
+  npcRosterDirty = true;
+  return true;
+}
+function hgGoal(z) {
+  const run = hgRuns[z.hgI]; if (!run) return null;
+  let best = null, bd = 1e9;
+  for (const id of run.ids) { const o = online.get(id); if (!o || run.down[id] || run.out.includes(id) || areaId(o) !== z.area) continue; const d = Math.hypot(o.x - z.x, o.y - z.y); if (d < bd) { bd = d; best = o; } }
+  z.tgt = best; if (best) return [best.x, best.y];
+  const [x, y] = pick(walkableIn(z.area)); return [x + .5, y + .5];
+}
+function hgEnd(inst, res) {
+  const run = hgRuns[inst]; if (!run) return; run.ph = 'over'; hgRuns[inst] = null;
+  for (let i = npcs.length - 1; i >= 0; i--) if (npcs[i].hg && npcs[i].hgI === inst) npcs.splice(i, 1);
+  npcRosterDirty = true;
+  for (const id of run.ids) {
+    const a = online.get(id); if (!a || run.out.includes(id)) continue;
+    const got = HG.reward(run, false, 0); if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
+    hgOut(a); send(a, { t: 'hgend', won: 0, got, why: Date.now() >= run.end ? 'time' : 'all' });
+    toast(a, `💀 ${Date.now() >= run.end ? 'หมดเวลา' : 'ขวัญหนีกันหมดทีม'}… ผีไล่ออกมาจากบ้าน${got ? ` (ได้ค่าปลอบใจ ${money(got)})` : ''}`, '👻', false);
+  }
+  if (res === 'win' && run.out.length && !run.solo) feed(`🏚️ ${run.out.map(id => run.names?.[id]).filter(Boolean).join(', ')} ทำพิธีไล่ผีสำเร็จ หนีออกจากบ้านผีสิงได้!`);
+}
+function hgEscape(a, run) {
+  const n = hgDayN(a), got = HG.reward(run, true, n);
+  if (!run.solo) { a.hgd = { d: dayKey(), n: n + 1 }; a.hgw = (a.hgw || 0) + 1; }
+  if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
+  joy(a, 8); a.sd = true; dirty = true; markMe(a);
+  hgOut(a); send(a, { t: 'hgend', won: 1, got, perfect: run.caught ? 0 : 1, cap: !run.solo && n >= HGC.perDay ? 1 : 0, solo: run.solo ? 1 : 0 });
+}
+function hgLobbyAct(a, m) {
+  if (m.a === 'view') return send(a, hgLobby(a));
+  if (ww || zn) return toast(a, 'คืนนี้วุ่นวายเกินไป บ้านผีสิงปิดก่อน', '🏚️', false);
+  if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgLobbyAll(); return send(a, hgLobby(a)); }
+  if (a.hgI != null || !cd(a, 'hgq', 800, true)) return;
+  if (m.a === 'solo') { if (!hgStart([a.id], now())) toast(a, 'บ้านผีสิงเต็มทุกหลัง รอสักครู่นะ', '🏚️', false); return; }
+  if (m.a === 'queue') {
+    if (a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
+    if (!hgQ.includes(a.id)) hgQ.push(a.id);
+    for (const id of hgQ) { const o = online.get(id); if (o && o !== a) toast(o, `👻 ${a.name} เข้าคิวบ้านผีสิงแล้ว (${hgQ.length}/${HGC.max})`, '🏚️'); }
+    hgLobbyAll();
+  }
+}
+function hgOp(a, m) {
+  const run = hgRun(a); if (!run || !cd(a, 'hgop', 300, true)) return;
+  const ps = run.ids.map(id => online.get(id)).filter(Boolean).map(o => hgPos(o, a.hgI)), me = ps.find(p => p.id === a.id);
+  if (m.op === 'quit') { HG.leave(run, a.id); hgOut(a); return toast(a, '🏃 หนีออกจากบ้านผีสิงแล้ว (ยอมแพ้)', '🏚️', false); }
+  if (m.op === 'pick') { const it = HG.pick(run, me); if (!it) return; const [nm, ic] = HG.ITEMS[it.k]; for (const id of run.ids) { const o = online.get(id); if (o) toast(o, `${ic} ${o === a ? 'คุณ' : a.name} เจอ${nm}!`, ic); } a.hgLast = ''; return; }
+  if (m.op === 'revive') { const id = HG.revive(run, me, ps); if (id == null) return; const o = online.get(id); if (o) { toast(o, `🧶 ${a.name} ผูกข้อมือเรียกขวัญให้แล้ว ลุกได้!`, '🙏'); place(o, o.x, o.y, true); } return toast(a, `🧶 ผูกข้อมือเรียกขวัญให้ ${o?.name || 'เพื่อน'} แล้ว`, '🙏'); }
+}
+function hgAct(a, s) {
+  const run = hgRun(a); if (!run) { hgOut(a); return; }
+  if (run.down[a.id] || !cd(a, 'door', 600, true)) return;
+  const p = hgPos(a, a.hgI);
+  if (s.type === 'hexit') {
+    if (run.ph !== 'escape') return toast(a, '🚪 ประตูปิดตาย… ต้องทำพิธีในห้องพระให้สำเร็จก่อน', '👻', false);
+    if (HG.exit(run, p)) hgEscape(a, run); return;
+  }
+  const d = HG.door(run, s.i, p.room); if (!d) return;
+  if (d.need != null) return toast(a, `🔒 ประตูล็อก ต้องใช้${HG.ITEMS['k' + d.need][0]}`, '🗝️', false);
+  const r = D.HAUNT.rooms[a.hgI][d.room], [dx, dy] = d.y < 3 ? [0, 1.2] : d.y > 7 ? [0, -1.2] : d.x < 3 ? [1.2, 0] : [-1.2, 0];
+  teleport(a, r.x + d.x + dx, r.y + d.y + dy);
+}
+function hgTick() {
+  const t = now();
+  hgQ = hgQ.filter(id => { const o = online.get(id); return o && o.hgI == null && hgNear(o); });
+  if (hgQ.length < 2) hgQT = 0; else if (!hgQT) hgQT = t;
+  if (hgQ.length >= HGC.max || hgQT && t - hgQT > 12e3) { const ids = hgQ.splice(0, HGC.max); hgQT = 0; if (!hgStart(ids, t)) hgQ.unshift(...ids); hgLobbyAll(); }
+  if (t > hgScanT) {   // someone in a house they are not playing (came back after a restart, a teleport...): put them outside
+    hgScanT = t + 2000;
+    for (const o of online.values()) { const r = D.areaAt(o.x, o.y); if (r?.rk === 'haunt' && (o.hgI !== r.hi || !hgRuns[r.hi]?.ids.includes(o.id))) { o.hgI = null; hgOut(o); } }
+  }
+  hgRuns.forEach((run, inst) => {
+    if (!run) return;
+    for (const id of [...run.ids]) { const o = online.get(id); if (!o || o.hgI !== inst || hgPos(o, inst).room < 0) { HG.leave(run, id); if (o && o.hgI === inst) o.hgI = null; } }
+    const ps = run.ids.map(id => online.get(id)).filter(Boolean).map(o => hgPos(o, inst)), R = D.HAUNT.rooms[inst];
+    const gs = npcs.filter(n => n.hg && n.hgI === inst), gp = gs.map(z => { const r = ROOM[z.area]; return { z, room: r.hk, x: z.x - r.x, y: z.y - r.y, r: HG.GHOSTS[z.hg].r }; });
+    for (const g of gp) {
+      const z = g.z;
+      if (z.wait > 0) continue;
+      if (t > z.zt) { z.zt = t + 600; z.path = []; }
+      if (t > z.warpT && !ps.some(p => p.room === g.room && !run.down[p.id])) {
+        z.warpT = t + HGC.warpMs; const k = HG.warpRoom(run, ps);
+        if (k >= 0 && k !== g.room) { const r = R[k], sp = pick(HG.SPOTS[k] || [[7, 3]]); z.area = r.id; z.x = r.x + sp[0]; z.y = r.y + sp[1]; z.path = []; z.wait = 1.2;
+          for (const p of ps) if (p.room === k) { const o = online.get(p.id); if (o) toast(o, '🥶 รู้สึกเย็นวาบ… มีอะไรบางอย่างเข้ามาในห้อง', '👻', false); } }
+      }
+    }
+    for (const id of HG.touch(run, gp, ps, t)) {
+      const g = gp.find(q => q.room === ps.find(p => p.id === id)?.room); if (g) { g.z.wait = HGC.stunMs / 1000; g.z.path = []; }
+      if (run.solo) {   // practising alone: no friend to revive you, so the ghost throws you back to the hall and takes 45 s
+        delete run.down[id]; run.end -= 45e3; const o = online.get(id); if (g) { const r = R[1 + Math.floor(Math.random() * 2)], sp = pick(HG.SPOTS[r.hk]); Object.assign(g.z, { area: r.id, x: r.x + sp[0], y: r.y + sp[1], path: [], wait: 3 }); }
+        if (o) { teleport(o, R[0].x + 7, R[0].y + 6.5); toast(o, `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ถูกเหวี่ยงกลับโถงหน้าบ้าน (เวลา -45 วิ)`, '👻', false); }
+        continue;
+      }
+      for (const o2 of run.ids.map(i => online.get(i)).filter(Boolean)) toast(o2, o2.id === id ? `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ขวัญหนี… รอเพื่อนมาผูกข้อมือ` : `😱 ${online.get(id)?.name} ขวัญหนี! ไปผูกข้อมือเรียกขวัญให้เร็ว`, '👻', false);
+    }
+    const rt = HG.riteStep(run, ps, t);
+    if (rt === 'done') {
+      for (const g of gp) { const sp = pick(HG.SPOTS[0]); g.z.area = R[0].id; g.z.x = R[0].x + sp[0]; g.z.y = R[0].y + sp[1]; g.z.path = []; g.z.wait = 2; g.z.speed *= HGC.escapeMul; }
+      for (const id of run.ids) { const o = online.get(id); if (o) toast(o, '🔔 พิธีสำเร็จ! ประตูหน้าบ้านเปิดแล้ว… แต่ผีทั้งหมดรออยู่ที่โถง วิ่งออกไปให้ได้!', '🚪'); }
+    }
+    const end = HG.over(run, t); if (end) return hgEnd(inst, end);
+    for (const id of run.ids) {
+      const o = online.get(id); if (!o) continue;
+      const v = { t: 'hg', on: 1, ...HG.view(run, hgPos(o, inst).room, t) }, sig = JSON.stringify({ ...v, left: 0 });
+      if (sig !== o.hgLast || t - (o.hgSent || 0) > 5000) { o.hgLast = sig; o.hgSent = t; send(o, v); }
+    }
+  });
+}
+setInterval(() => { try { if (online.size) hgTick(); } catch (e) { console.error('hgTick', e); } }, 250).unref?.();
 // ------------------------------------------------------------------ 🐺 WEREWOLF NIGHT: on the full-moon night (Bangkok) at 21:00
 // one random player in town turns into the werewolf (the host) and hunts the others. Whoever gets bitten turns into a minion wolf and
 // hunts too. Wolves have skills: 👃 sniff (humans show red on their minimap + an arrow), ⚡ sprint, 📯 summon two AI minions.
@@ -2175,7 +2316,7 @@ const SAVE_KEYS = ['down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass'
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
-  'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
+  'hgd', 'hgw', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
@@ -3553,6 +3694,8 @@ function act(a, m) {
     if ((a.virtue || 0) < 1000) return toast(a, 'ต้องมีค่าความดีถึง 1000 ก่อน', '🔱', false);
     return apply(a, 'brahmin');
   }
+  if (s.type === 'hdoor' || s.type === 'hexit') return hgAct(a, s);
+  if (s.type === 'haunt') return hgLobbyAct(a, m);
   if (s.type === 'jailwork' || inJail(a)) {   // 🔒 in jail: folding laundry is the only work (cuts the sentence)
     if (!inJail(a) || s.type !== 'jailwork') return toast(a, inJail(a) ? 'อยู่ในคุก ทำอย่างอื่นไม่ได้จนกว่าจะพ้นโทษ' : 'ไม่ได้ติดคุก', '🔒', false);
     if (!cd(a, 'jailwork', D.JAIL.work.cd)) return;
@@ -5887,7 +6030,7 @@ function npcTick(dt, ps) {
   }
 }
 const npcVisible = n => (!n.worker || n.on) && !n.away;
-const npcInfo = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
+const npcInfo = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
   of: n.c && D.CAREERS[n.c] ? n.c : '', wk: n.worker ? 1 : 0, desc: n.worker?.desc || '', ...(n.fid ? { fid: n.fid } : {}) });
 // what you are wearing: a reward outfit you picked, else your job's clothes (unless hidden)
 function showOf(a) {                       // what the profile shows off (defaults: the outfit, pet and car in use)
@@ -6329,7 +6472,7 @@ function move(a, m) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   // moves sent before the client saw our last correction are stale: drop them quietly instead of correcting again
   if ((+m.fx || 0) < (a.fixId || 0)) return;
-  if (a.down) return place(a, a.x, a.y);
+  if (a.down || hgFrozen(a)) return place(a, a.x, a.y);
   if (a.pass) return;                                       // a passenger goes where the driver goes
   const t = now(), dt = Math.min(4, (t - a.lastPosT) / 1000);
   a.lastPosT = t;
@@ -6385,6 +6528,7 @@ function onMessage0(ws, raw) {
   a.ledCtx = ledLabel(a, m);
   switch (m.t) {
     case 'p': return move(a, m);
+    case 'haunt': return hgOp(a, m);
     case 'kick': return fbKick(a, m);
     case 'chat': {                          // local chat: only people near you see it (bubble over your head)
       const raw = cleanText(m.text, 120), text = clean(m.text, 120); if (!text) return;

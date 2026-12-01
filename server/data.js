@@ -25,7 +25,8 @@ const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, 
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
 const YX0 = RX0 + 10 * 18 + 4;                           // home yards (one per house) start here: 4 per row
-const W = YX0 + 4 * 34, H = 172;   // (125 -> 172: room for the floors and yards of houses 13-24)   // rows 90+ : the town's south district (amusement park + football ground)                          // 6 columns of interiors + 4 columns of upstairs floors (house expansions) + the yards
+const W = YX0 + 4 * 34, H = 215;   // (172 -> 215: three rows for the haunted house's copies)
+//   // (125 -> 172: room for the floors and yards of houses 13-24)   // rows 90+ : the town's south district (amusement park + football ground)                          // 6 columns of interiors + 4 columns of upstairs floors (house expansions) + the yards
 
 // ---------------------------------------------------------------- grid helpers
 // tile codes: . grass  = road  , sidewalk  c cobble path  k plaza bricks  w water  p pier/bridge
@@ -765,6 +766,40 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
     }
   }
 }
+// 🏚️ บ้านผีสิง: 3 copies of the house (one per team), each a row of 6 rooms under everything else; you only get in and
+// between rooms through the house's own doors (stations), never by walking. Rules: server/haunt.js
+const HAUNT = { n: 3, y0: 173, rooms: [], entry: { x: TEMPLE.x + 7.5, y: TEMPLE.y + 30.4 } };
+{ const HR = require('./haunt');
+  const FURN = [
+    [['f_mirror', 2.2, 2.4], ['xt_lamp', 4.8, 2.2], ['f_clock', 9.5, 1.3, false], ['xt_jar', 11.8, 2.4], ['f_rug_red', 7, 6, false]],
+    [['xt_daybed', 2.5, 5.6], ['xt_cabinet', 10.5, 2.4], ['f_pictures', 7, 1.2, false], ['f_rug_round', 7.5, 5.8, false], ['xt_cushion', 5.5, 5.2, false]],
+    [['f_shelf_jars', 2.5, 2.2], ['f_stove', 6.5, 2.4], ['f_stove_pot', 7.9, 2.4], ['o_woodtable', 9.2, 5.6], ['xt_jar', 2, 7.6]],
+    [['cs_bed_thai', 3, 3], ['xt_cabinet', 8.5, 2.4], ['xt_jar', 12, 5.4], ['f_rug_blue', 7.5, 6.4, false]],
+    [['barrel', 5, 2.4], ['crate', 9, 2.4], ['barrel2', 12.2, 5.4], ['x_crate', 5, 6.2]],
+    [['xt_spirit', 7, 2.6], ['xt_lamp', 4.5, 2.3], ['xt_lamp', 9.5, 2.3], ['xt_cushion', 7, 6.8, false]]];
+  for (let h = 0; h < HAUNT.n; h++) {
+    const set6 = [];
+    for (let k = 0; k < 6; k++) {
+      const RW = 14, RH = 10, rx = RX0 + k * 18, ry = HAUNT.y0 + h * 14;
+      rect(rx, ry, RW, RH, '#'); rect(rx + 1, ry + 1, RW - 2, RH - 2, 'i');
+      const room = { id: `r_haunt${h}_${k}`, kind: 'room', bld: 'haunt', rk: 'haunt', hi: h, hk: k, label: `บ้านผีสิง · ${HR.ROOMS[k]}`, icon: '🏚️', area: 'temple',
+        x: rx, y: ry, w: RW, h: RH, spawn: { x: rx + 7, y: ry + 7.4 }, exit: { x: -99, y: -99 }, outside: HAUNT.entry, doorPt: null, hours: null };
+      room.furniture = FURN[k].map(([s, x, y]) => [s, rx + x, ry + y]);
+      for (const [s, x, y, solid] of FURN[k]) {
+        if (solid === false || SOFT.test(s) || !ATLAS.sprites[s]) continue;
+        const w = SPR(s).w, row = ry + Math.floor(y - 0.45);
+        for (let i = Math.floor(rx + x - w / 2 + 0.3); i <= Math.floor(rx + x + w / 2 - 0.3); i++) if (get(i, row) === 'i') set(i, row, 'o');
+      }
+      ROOMS.push(room); set6.push(room);
+    }
+    HR.DOORS.forEach((d, i) => [0, 1].forEach(side => {
+      const r = set6[side ? d[3] : d[0]], x = side ? d[4] : d[1], y = side ? d[5] : d[2], to = HR.ROOMS[side ? d[0] : d[3]];
+      STATIONS.push({ id: `hd${h}_${i}_${side}`, type: 'hdoor', i, label: `ประตูไป${to}`, icon: d[6] >= 0 && !side ? '🔒' : '🚪', x: r.x + x, y: r.y + y, r: 1.3, area: r.id });
+    }));
+    STATIONS.push({ id: `hx${h}`, type: 'hexit', label: 'ประตูหน้าบ้าน', icon: '🚪', x: set6[0].x + HR.EXIT[1], y: set6[0].y + HR.EXIT[2], r: 1.3, area: set6[0].id });
+    HAUNT.rooms.push(set6);
+  }
+}
 // ================================================================= home yards
 // Every house stands in its own big private yard (Hay Day style): the door on the estate street leads into the yard,
 // the house's own door in the yard leads inside. The yard is 3x3 zones; the middle column (house, lawn, gate) is open
@@ -1250,6 +1285,12 @@ if (FAIR.on) {
   deco('f_lights', 4.5, 7.6, 2.4); deco('f_lights', 9, 7.6, 2.4); deco('f_lights', 4.5, 12.6, 2.4); deco('f_lights', 9, 12.6, 2.4);
   for (const [x, y] of [[1.6, 1.9], [12.4, 1.9]]) { deco('f_pole', x, y); set(X + Math.floor(x), Y + Math.floor(y - .5), 'o'); }
   deco('f_balloons', 4.2, 13.2); deco('f_speaker', 12.4, 12.6); deco('f_teddy', 8.7, 13.4); deco('f_bin', 1.6, 12.6);
+}
+{
+  // the way in: the old stilt house in the temple's south-west lawn
+  PROPS.push({ s: 'b_stilthouse', x: HAUNT.entry.x, y: TEMPLE.y + 29.7, sc: .55 });
+  rect(Math.floor(HAUNT.entry.x) - 1, TEMPLE.y + 28, 3, 2, 'o');
+  STATIONS.push({ id: 'haunt', type: 'haunt', label: 'บ้านผีสิง (เรือนไม้ร้าง)', icon: '🏚️', x: HAUNT.entry.x, y: HAUNT.entry.y, r: 1.7, area: 'temple' });
 }
 const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, ...ROOMS, ...YARDS];
 const areaAt = (x, y) => AREAS.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) || null;
@@ -2836,7 +2877,7 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
   }
 }
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL,
+module.exports = { HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,
