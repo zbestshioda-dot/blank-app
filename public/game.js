@@ -5590,6 +5590,7 @@ const FN = {
   mailSend: () => { const to = $('#mailTo').value.trim(), text = $('#mailText').value.trim(); if (!to || !text) return toast('ใส่ชื่อผู้รับและข้อความ', '✉️', false); send({ t: 'mail', to, text }); },   // the text stays until the server confirms (mailsent)
   mailReply: m => { panel.to = m.to; refreshPanel(true); $('#mailText')?.focus(); },
   mtab(m) { Object.assign(panel, m.set); refreshPanel(true); },
+  fbd(m) { panel.bd = m.d; try { localStorage.lt_bd = m.d; } catch {} refreshPanel(true); },
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
   qtab(m) { Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && (panel.gtab || 'items') === 'items'); refreshPanel(true); },
@@ -7674,6 +7675,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01fortune', d: '1 ธ.ค.', items: ['🔮 แม่หมอจันทราดูดวงชีวิตจริงแล้ว: เลือกวันเกิดจริงของคุณ แล้วแม่หมอทำนายนิสัย การเงิน การงาน ความรัก ตามตำราไทย + สีมงคล/สีกาลกิณี'] },
   { v: '2026-12-01haunt14', d: '1 ธ.ค.', items: ['👻 บ้านผีสิงคนเดียว: โดนเหวี่ยงกลับโถงหน้าบ้านแล้ว ไม่มีผีรออยู่ในโถง'] },
   { v: '2026-12-01haunt13', d: '1 ธ.ค.', items: ['🐛 บ้านผีสิงคนเดียว: โดนผีจับแล้วมีเวลาหนี 5 วิ ไม่โดนจับซ้ำทันที (เดิมเสีย 60 วิในพริบตา)', '🔇 ผี 2 ตัวพุ่งพร้อมกัน เสียงไม่ซ้อนกันแล้ว'] },
   { v: '2026-12-01haunt12', d: '1 ธ.ค.', items: ['🔊 บ้านผีสิงเสียงใหม่: โดนผีจับมีเสียงกรีดร้องจริง · เก็บของ / ขวัญหนี / ผีพุ่ง มีเสียงใหม่', '👂 บางทีจะได้ยินเสียงกระซิบข้างหู…'] },
@@ -9374,10 +9376,12 @@ function renderPanel(p) {
         .tglow{animation:tglow 2.4s ease-in-out infinite}@keyframes tglow{50%{box-shadow:0 0 22px #b07cff}}</style>`;
       const head = `<h2>🔮 เต็นท์แม่หมอจันทรา</h2>`;
       if (!f || !T[f.id]) {
-        const poor = me.money < F.price;
-        const picks = Object.entries(F.topics).map(([k, [ic, nm]]) => `<button class="tpk" data-m="${esc(JSON.stringify({ t: 'act', st, a: 'read', topic: k }))}" ${poor ? 'disabled' : ''}>
+        const poor = me.money < F.price; let bd = panel.bd; if (bd == null) try { bd = localStorage.lt_bd; } catch {} bd = bd == null || bd === '' ? -1 : +bd;
+        const days = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((n, i) => B(n, { fn: 'fbd', d: i }, bd === i ? 'primary' : '')).join('');
+        const picks = Object.entries(F.topics).map(([k, [ic, nm]]) => `<button class="tpk" data-m="${esc(JSON.stringify({ t: 'act', st, a: 'read', topic: k, bd }))}" ${poor || bd < 0 ? 'disabled' : ''}>
           <div class="tcd tbk tglow"><span style="font-size:30px;margin-bottom:10px">${ic}</span></div><b>${nm}</b></button>`).join('');
         return `${css}${head}<div class="jobbox" style="font-style:italic">"ตั้งจิตให้มั่น นึกถึงเรื่องที่อยากรู้... แล้วเลือกไพ่ใบที่ใจเรียกหา"<br><small>— แม่หมอจันทรา</small></div>
+          <div class="sub" style="text-align:center;margin-top:8px">🎂 คุณเกิดวันอะไร (ชีวิตจริง)? แม่หมอจะดูดวงชีวิตจริงให้</div><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${days}</div>
           <div style="display:flex;gap:6px;margin:10px 0">${picks}</div>
           <div class="sub" style="text-align:center">ค่าดูดวง ${money(F.price)} · วันละครั้ง · ถ้าได้ไพ่ดี แม่หมอแถมโชค ${money(F.bonus)}${poor ? '<br>⚠️ เงินไม่พอ' : ''}</div>`;
       }
@@ -9387,9 +9391,9 @@ function renderPanel(p) {
         <div class="${fresh ? 'tfl' : ''}" style="perspective:600px;margin:10px auto"><div class="tcd" style="width:120px;height:152px;background:url(assets/tarot.webp) -${ids.indexOf(f.id) * 120}px 0/${ids.length * 120}px 152px;image-rendering:pixelated;${f.r ? 'transform:rotate(180deg)' : ''}"></div></div>
         <b style="font-size:15px">${esc(t.n)}</b>${f.r ? '<div class="sub">(ไพ่กลับหัว)</div>' : ''}
         <div style="display:inline-block;margin:6px 0;padding:2px 10px;border-radius:99px;background:${omen[1]};color:#fff;font-size:12px">${omen[0]}</div>
-        ${f.sees?.length ? `<div class="jobbox" style="text-align:left;line-height:1.6"><b>🔮 แม่หมอมองเห็นว่า...</b>${f.sees.map(x => `<div style="margin-top:4px">• ${esc(x)}</div>`).join('')}</div>` : ''}
+        ${f.sees?.length ? `<div class="jobbox" style="text-align:left;line-height:1.6"><b>🔮 แม่หมอมองเห็นชีวิตจริงของคุณ...</b>${f.sees.map(x => `<div style="margin-top:4px">• ${esc(x)}</div>`).join('')}</div>` : ''}
         <div class="jobbox" style="font-size:15px;line-height:1.6"><b>🃏 ไพ่บอกว่า</b><br>"${esc(t[f.r ? 'rev' : 'up'][f.topic] || '')}"<br><small>— แม่หมอจันทรา</small></div>
-        ${f.luck ? `<div class="sub">🍀 เลขนำโชควันนี้ <b>${f.luck.num}</b> · สีมงคล <b>${esc(f.luck.col)}</b></div>` : ''}</div>
+        ${f.luck ? `<div class="sub">🍀 เลขนำโชควันนี้ <b>${f.luck.num}</b> · สีมงคล <b>${esc(f.luck.col)}</b>${f.luck.avoid ? ` · เลี่ยงสี <b>${esc(f.luck.avoid)}</b>` : ''}</div>` : ''}</div>
         ${f.paid ? `<div class="jobbox ok">🍀 ไพ่ดี! แม่หมอแถมโชคให้ ${money(f.paid)}</div>` : ''}<div class="sub" style="text-align:center">พรุ่งนี้มาเปิดไพ่ใหม่ได้อีกนะ</div>`;
     }
     case 'pshop': {
