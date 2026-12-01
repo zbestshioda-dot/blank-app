@@ -774,7 +774,7 @@ const promo = (() => {
   let wantSound = false; try { wantSound = localStorage.getItem('lt_snd') === '1'; } catch { }
   const off = () => login.classList.remove('hasVid');
   const label = () => { snd.textContent = v.muted ? '🔇' : '🔊'; $('#sndHint')?.classList.toggle('hidden', !v.muted); };
-  const EVBAN = Date.now() < Date.parse('2026-11-30T00:00:00+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/login_town.webp?v=1';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
+  const EVBAN = Date.now() < Date.parse('2026-11-30T00:00:00+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/login_town.webp?v=2';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
   if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="townLogo"><div><img class="lgImg" src="assets/ui/logo.webp?v=1" alt="Lifetown"><b>ชีวิตนี้เลือกได้</b><small>เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
   else if (lite) { v.removeAttribute('autoplay'); login.classList.add('posterOnly'); }
   else {
@@ -7715,6 +7715,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01loginsharp', d: '1 ธ.ค.', items: ['🖼️ ภาพเมืองหน้าเข้าเกมคมชัดและสีสดขึ้น'] },
   { v: '2026-12-01tapplay', d: '1 ธ.ค.', items: ['👋 หน้าเข้าเกม: ปุ่ม "แตะเพื่อเล่น" เป็นปุ่มเหลืองบนการ์ดครีม อ่านชัดขึ้น'] },
   { v: '2026-12-01logo', d: '1 ธ.ค.', items: ['🏙️ <b>โลโก้ใหม่ของ Lifetown ชีวิตนี้เลือกได้!</b> เห็นได้ที่หน้าเข้าเกม หน้าโหลด และไอคอนแอป'] },
   { v: '2026-12-01calnow', d: '1 ธ.ค.', items: ['📅 หน้ากิจกรรมสั้นลง: โชว์แค่ที่กำลังเกิด/ใกล้เริ่ม ที่เหลือพับไว้ใน "กิจกรรมอื่น"', '🌱 มือใหม่: คำแนะนำขึ้นทีละอัน (ป้าย "ลากเพื่อเดิน" มาตอนต้องเดินจริง ไม่ซ้อนกับตอนตกปลา)'] },
