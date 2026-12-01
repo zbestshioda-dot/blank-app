@@ -1209,6 +1209,8 @@ function siamsiPop(m) {   // fortune sticks: a shaking cylinder, then the stick 
   const c = { 'ดีมาก': '#2f9e44', 'ดี': '#3b8ed0', 'ปานกลาง': '#c9851a' }[m.luck] || '#555';
   popup(`<div class="siamsi"><div class="ssTube">🥢</div><div class="ssNo">เซียมซีใบที่ <b>${m.n}</b></div><div class="ssLuck" style="background:${c}">${esc(m.luck)}</div><div class="ssText">${esc(m.text)}</div></div>`, [['🙏 สาธุ', 'good', () => { }]], 30000);
 }
+// ⚙️ menus drawn like the settings page: rows inside soft cards, round pill buttons
+const SP_KINDS = new Set(['settings', 'god', 'ledger', 'achv', 'rewards', 'news', 'friends', 'journal', 'cal', 'rank', 'tpass', 'gems', 'keys', 'storylog', 'bills', 'homes', 'folks', 'proj', 'paper', 'fishrecs', 'ms']);
 function popup(html, buttons, ms = 20000) {
   const d = document.createElement('div'); d.className = 'req';
   d.innerHTML = `<div>${html}</div><div class="btns"></div>`;
@@ -5206,7 +5208,7 @@ function openPanel(p) {
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
   if (!panel) FX.play('open');
-  panel = p; panelSig = ''; panelOpenT = performance.now(); $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && (p.gtab || 'items') === 'items'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
+  panel = p; panelSig = ''; panelOpenT = performance.now(); $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && (p.gtab || 'items') === 'items'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
 function closePanel() { if (panel) FX.play('close'); panel = null; $('#panel').classList.add('hidden'); }
@@ -5332,6 +5334,7 @@ function bindPanel(root) {
   root.querySelectorAll('[data-detacc]').forEach(b => b.onclick = () => { const q = me.case?.sus[+b.dataset.detacc]; if (q) popup(`👉 ชี้ตัว <b>${esc(q.name)}</b> เป็นคนร้าย?<br><small>ถ้าผิด คนร้ายตัวจริงจะหนีไป</small>`, [['👉 ชี้ตัวเลย', 'warn', () => { DETX.clear(); closePanel(); send({ t: 'det', op: 'accuse', i: +b.dataset.detacc }); }], ['ยังก่อน', 'good', () => { }]], 15000); });
   root.querySelectorAll('img.phZoom').forEach(i => { i.style.cursor = 'zoom-in'; i.onclick = () => zoomPic(i.src); });
   { const ti = root.querySelector('#tipIn'); if (ti) ti.oninput = () => { if (panel) panel.tip = Math.max(0, Math.min(500, Math.floor(+ti.value) || 0)); }; }   // keep the tip through panel redraws
+  if (root.closest?.('#panel.sp') || $('#panel')?.classList.contains('sp')) root.querySelectorAll('.setRow button, .srow button').forEach(b => { const t = b.textContent.trim(); if (!/^(เปิด|ปิด)(อยู่)?$/.test(t)) return; b.classList.add('tgl'); b.classList.toggle('on', t.startsWith('เปิด')); b.textContent = t.startsWith('เปิด') ? 'เปิด' : 'ปิด'; });   // ⚙️ on/off buttons become switches
   root.querySelectorAll('[data-m]').forEach(b => { b.onpointerdown = () => { b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 260); }; });   // pressed look at once, before the server answers
   root.querySelectorAll('.look:not(.dcard)').forEach(c => {         // shop cards: a tap anywhere on the card presses its only button (the buttons are small on phones)
     const bs = [...c.querySelectorAll('[data-m]')]; if (bs.length !== 1 || bs[0].disabled) return;
@@ -7842,6 +7845,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01spui', d: '1 ธ.ค.', items: ['⚙️ God mode ประวัติการเงิน ความสำเร็จ และเมนูอื่นๆ หน้าตาเหมือนหน้าตั้งค่า: กล่องนุ่มๆ ปุ่มมน สวิตช์เปิด/ปิด'] },
   { v: '2026-12-01crook', d: '1 ธ.ค.', items: ['🦹 ล้วงกระเป๋า/ทำร้าย = กลายเป็นโจร ใส่ชุดโจร ชื่อแดง ใครก็จับได้ (ได้ค่าปรับ 300 × ดาว) ติดคุกแล้วเงินที่ล้วงคืนเจ้าของเต็มจำนวน', '👮 โจร: ร้านไม่ขาย ชาวเมืองพูดถากถาง · รับเควสทำความดีชดเชยที่สถานีตำรวจ เก็บขยะตามถัง จนความดีกลับมาเป็น 0 ชุดโจรกับชื่อแดงหายไป', '🛍️ ทุกร้าน + สัตว์เลี้ยง/รถในมือถือ เป็นแบบวงกลมเหมือนกันหมด', '🗑️ กระเป๋า: ปุ่มทิ้งของแทนไปขาย · ☂️ ลุงชัยเลือกสีร่มได้'] },
   { v: '2026-12-01spic', d: '1 ธ.ค.', items: ['📷 หน้าโชว์ใส่รูปพื้นหลังจากอัลบั้มเองได้ (✏️ แก้ไขหน้าโชว์ → พื้นหลัง → รูปของฉัน)', '🛍️ ร้านค้าเป็นวงกลมสีเหลืองส้ม ของลดราคาเป็นสีแดง'] },
   { v: '2026-12-01wat2', d: '1 ธ.ค.', items: ['🛕 วัด: เจดีย์ หอระฆัง ร้านค้าวัด รูปใหม่', '🛍️ ร้านเฟอร์นิเจอร์ ต้นไม้ แฟชั่น สัตว์เลี้ยง: ของเป็นวงกลม ราคาใต้รูป แท็บหมวดอยู่ล่าง', '🏅 เปลี่ยนฉายาแบบใหม่: ป้ายสีตามความหายาก แตะดูวิธีได้', '⚙️ หน้าตั้งค่าใหม่: ปุ่มเปิด/ปิดแบบสวิตช์'] },
