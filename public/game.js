@@ -775,7 +775,7 @@ const promo = (() => {
   const off = () => login.classList.remove('hasVid');
   const label = () => { snd.textContent = v.muted ? '🔇' : '🔊'; $('#sndHint')?.classList.toggle('hidden', !v.muted); };
   const EVBAN = Date.now() < Date.parse('2026-11-30T00:00:00+07:00') ? 'assets/lkbanner_tall.webp?v=1' : 'assets/ui/load_v.webp?v=2';   // 🏮 festival weeks: the event poster; otherwise the town picture (a still loads far faster than the video for a first visit)
-  if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town|load_v/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="tpDepth" aria-hidden="true"><i class="ldCloud" style="top:3%;animation-delay:-6s;--s:.9"></i><i class="ldCloud" style="top:10%;animation-delay:-22s;--s:.7"></i><b></b></div><div class="townLogo"><div><img class="lgImg" src="assets/ui/logo.webp?v=1" alt="Lifetown"><b>ชีวิตนี้เลือกได้</b><small>เกมใช้ชีวิตออนไลน์</small></div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
+  if (EVBAN) { v.removeAttribute('autoplay'); v.removeAttribute('poster'); v.style.display = 'none'; login.classList.add('posterOnly', 'evBan'); $('#promoPhone').style.background = `#0b1230 url(${EVBAN}) center/cover`; if (/login_town|load_v/.test(EVBAN)) { login.classList.add('townPic'); $('#promoPhone').insertAdjacentHTML('beforeend', '<div class="tpDepth" aria-hidden="true"><i class="ldCloud" style="top:3%;animation-delay:-6s;--s:.9"></i><i class="ldCloud" style="top:10%;animation-delay:-22s;--s:.7"></i><b></b></div><div class="ldLogo nl lgTown"><img src="assets/ui/logo.webp?v=1" alt="Lifetown"><div class="ldName">ชีวิตนี้เลือกได้</div></div>'); } snd.style.display = 'none'; $('#sndHint')?.classList.add('hidden'); }
   else if (lite) { v.removeAttribute('autoplay'); login.classList.add('posterOnly'); }
   else {
     v.src = 'assets/ui/login_promo.mp4?v=3'; v.addEventListener('error', off); v.play().catch(() => { });
@@ -7720,6 +7720,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01loginlogo', d: '1 ธ.ค.', items: ['🏡 หน้าเข้าเกมใช้โลโก้เดียวกับหน้าโหลด และเอากรอบด้านล่างออก เห็นภาพเมืองเต็ม ๆ'] },
   { v: '2026-12-01hgteamnocap', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิงแบบทีม ชนะได้เงินรางวัลทุกรอบ ไม่จำกัดต่อวันแล้ว'] },
   { v: '2026-12-01pop1', d: '1 ธ.ค.', items: ['🪟 เข้าเกมแล้วมีหน้าต่างเด้งแค่ 1 อันต่อครั้ง (หนังสือพิมพ์ ของขวัญ ข่าวอัปเดต ของคริสต์มาส ผลัดกันขึ้น) ไม่ซ้อนกันแล้ว'] },
   { v: '2026-12-01hudtidy', d: '1 ธ.ค.', items: ['🌞 หน้าเข้าเกมเป็นภาพเมืองกลางวัน สีเข้ากับในเกม', '📷 ปุ่มโหมดถ่ายรูป (👁️) ย้ายเข้าเมนู ☰ หมวดระบบ · มือใหม่วันแรกเห็นปุ่มน้อยลง', '📢 ประกาศวิ่งด้านบนสั้นลง ขึ้น 2 รอบแล้วหยุด แตะเพื่ออ่านเต็ม'] },

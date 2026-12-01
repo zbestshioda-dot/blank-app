@@ -2510,3 +2510,9 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 @media(prefers-reduced-motion:reduce){#login.townPic .promoPhone{animation:none}}
 body:not(.noHud) #eyeBtn{display:none!important}   /* 👁️ lives in the ☰ menu now; it shows only to bring the buttons back */
 #ticker{cursor:pointer;pointer-events:auto}
+/* login: same logo as the loading screen; the form floats on the town picture with no frame */
+.lgTown{z-index:2;pointer-events:none;top:calc(5vh + env(safe-area-inset-top))}.lgTown img{box-shadow:none!important;border-radius:0!important;aspect-ratio:auto!important}
+@media(max-width:860px){
+  #login.townPic #loginForm,#login.townPic.saved #loginForm:not(.open){background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;backdrop-filter:none!important;filter:none!important;outline:0!important}
+  #login.townPic #loginForm .linkBtn,#login.townPic.saved #loginForm:not(.open) .linkBtn,#login.townPic #loginForm .lfCopy,#login.townPic #loginForm .lfFoot,#login.townPic #loginForm .hint{color:#fff!important;opacity:1!important;text-shadow:0 1px 0 #1d2340,1px 0 0 #1d2340,-1px 0 0 #1d2340,0 -1px 0 #1d2340,0 2px 6px rgba(0,0,0,.6)!important}
+}
