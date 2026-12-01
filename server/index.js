@@ -1580,7 +1580,7 @@ function hgLobbyAct(a, m) {
   if (ww || zn) return toast(a, 'คืนนี้วุ่นวายเกินไป บ้านผีสิงปิดก่อน', '🏚️', false);
   if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgLobbyAll(); return send(a, hgLobby(a)); }
   if (a.hgI != null || !cd(a, 'hgq', 800, true)) return;
-  if (hgDayN(a) >= HGC.perDay) return toast(a, `วันนี้เล่นบ้านผีสิงครบ ${HGC.perDay} รอบแล้ว พรุ่งนี้มาใหม่นะ`, '🏚️', false);
+  if (m.a === 'solo' && hgDayN(a) >= HGC.perDay && !isAdmin(a)) return toast(a, `วันนี้เล่นบ้านผีสิงครบ ${HGC.perDay} รอบแล้ว พรุ่งนี้มาใหม่นะ`, '🏚️', false);
   if (m.a === 'solo') { if (!hgStart([a.id], now())) toast(a, 'บ้านผีสิงเต็มทุกหลัง รอสักครู่นะ', '🏚️', false); return; }
   if (m.a === 'queue') {
     if (a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
