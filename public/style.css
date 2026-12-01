@@ -2310,7 +2310,7 @@ body.msw #hud,body.msw #topBar,body.msw #topRight{opacity:0;pointer-events:none;
 #hamMenu{position:fixed;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;max-width:min(300px,calc(100vw - 80px));background:#fff8ec;border:2px solid #3e2414;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:auto}
 #hamMenu.hidden{display:none}
 #hamMenu{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}body:has(#hamMenu:not(.hidden)) #eyeBtn{visibility:hidden}#hamMenu .hamG{grid-column:1/-1;font-size:12px;font-weight:800;color:#8a5a2b;padding:4px 2px 0}#hamMenu .hamG:first-child{padding-top:0}
-#hamMenu button.drag{opacity:.6;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.3)}#hamMenu .hamTip{grid-column:1/-1;font-size:11px;color:#8a6d4b;text-align:center;padding-top:2px}#hamMenu .hamTip u{cursor:pointer;color:#c0482b}
+#hamMenu button.drag{transition:none;opacity:.9;transform:scale(1.06);pointer-events:none;position:relative;z-index:9;box-shadow:0 4px 10px rgba(0,0,0,.3)}#hamMenu .hamTip{grid-column:1/-1;font-size:11px;color:#8a6d4b;text-align:center;padding-top:2px}#hamMenu .hamTip u{cursor:pointer;color:#c0482b}
 #hamMenu button{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;border:1.5px solid #c9a77a;background:#fff;color:#3e2414;font-size:13px;font-weight:700;text-align:left;white-space:nowrap}
 #hamMenu button i{font-style:normal;font-size:18px}
 
@@ -2531,7 +2531,7 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 #meGems{cursor:pointer}
 #meGems.tpHas{animation:tuGlow 1.6s ease-in-out infinite;border-radius:8px}
 #paperBtn{display:none!important}   /* 📰 the paper is on the board at the town hall now */
-.phApp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.phApp.drag{opacity:.6;transform:scale(1.12)}   /* ✋ long-press + drag to move a phone app */
+.phApp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.phApp.drag{transition:none;opacity:.9;transform:scale(1.15);pointer-events:none;position:relative;z-index:9;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}   /* ✋ long-press + drag to move a phone app */
 #hgWait{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:5px 6px 5px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap}
 #hgWait button{background:#fff;color:#3b1240;border:0;border-radius:999px;padding:4px 10px;font:700 13px Mitr,sans-serif}
 .evDots{display:flex;justify-content:center;gap:6px;margin:-4px 0 8px}.evDots i{width:7px;height:7px;border-radius:50%;background:#c9b49a;transition:.2s}.evDots i.on{width:18px;border-radius:4px;background:#8a5a2b}   /* ● swipe dots under the event banner */

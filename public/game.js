@@ -7778,6 +7778,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01phdrag', d: '1 ธ.ค.', items: ['📱 ลากแอปในมือถือ: ไอคอนลอยตามนิ้วแล้ว เหมือนมือถือจริง'] },
   { v: '2026-12-01sqsign', d: '1 ธ.ค.', items: ['📋 บอร์ดหน้าศาลาประชาคมมีป้ายชื่อ "ประกาศเมือง" แล้ว'] },
   { v: '2026-12-01nostar', d: '1 ธ.ค.', items: ['⭐ เอาปุ่มดาวออก: 7 วัน ข่าวเมือง รถสาย 99 เทศกาล ย้ายไปอยู่ใน ☰ เมนู', '🚌 ตั๋วสาย 99 ย้ายเข้ามือถือ'] },
   { v: '2026-12-01tlight', d: '1 ธ.ค.', items: ['🚦 ไฟจราจรวาดใหม่ คมชัด มีไฟแดง-เหลือง-เขียวเปลี่ยนจริง'] },
@@ -10428,12 +10429,13 @@ function hamDragInit(el, key = 'lt_ham2') {   // also the 📱 phone home screen
     const move = ev => {
       if (!hamDrag) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8 || el.scrollTop !== sc) clearTimeout(t); return; }
       ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('button[data-n]');
-      if (!o || o === btn || !el.contains(o)) return;
-      const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn);
+      if (o && o !== btn && el.contains(o)) { const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn); }
+      btn.style.transform = ''; const b = btn.getBoundingClientRect();   // the icon rides under the finger, like a real phone
+      btn.style.transform = `translate(${ev.clientX - b.left - b.width / 2}px,${ev.clientY - b.top - b.height / 2}px) scale(1.15)`;
     };
     const up = () => {
       clearTimeout(t); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-      if (!hamDrag) return; hamDrag.btn.classList.remove('drag'); hamDrag = null; hamDragged = Date.now();
+      if (!hamDrag) return; hamDrag.btn.classList.remove('drag'); hamDrag.btn.style.transform = ''; hamDrag = null; hamDragged = Date.now();
       try { localStorage.setItem(key, JSON.stringify([...el.querySelectorAll('button[data-n]')].map(c => c.dataset.n))); } catch { }
     };
     addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
