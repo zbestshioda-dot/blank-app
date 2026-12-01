@@ -1101,7 +1101,7 @@ if (TOUCH_UI) {
   $('#chatBox').addEventListener('pointerdown', kick); $('#cbIn').addEventListener('input', kick); $('#cbOpen').addEventListener('click', kick); kick();
   const TH = $('#thumbs'), MORE = ['runBtn', 'restBtn', 'emoBtn', 'rideBtn'];   // (phones: the ride button sits under ⋯ unless you are riding)
   { // 🎉 phones: the event tiles fold into one button (the count = how many are on now)
-    const tb = $('#topBar'), ev = document.createElement('button'); ev.className = 'tile'; ev.id = 'evBtn'; ev.type = 'button'; ev.title = 'กิจกรรม'; ev.innerHTML = '<b class="q">🎆</b><em></em>';
+    const tb = $('#topBar'), ev = document.createElement('button'); ev.className = 'tile'; ev.id = 'evBtn'; ev.type = 'button'; ev.title = 'กิจกรรม'; ev.innerHTML = '<b class="q">⭐</b><em></em>';
     $('#tbRow').after(ev); ev.after($('#passBtn'));   /* the town pass joins the events */ ev.onclick = () => { FX.play('click'); tb.classList.toggle('evOpen'); };
     tb.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t && t !== ev && !t.closest('#tbRow')) tb.classList.remove('evOpen'); });
     setInterval(() => { const n = [...tb.children].filter(c => c.classList.contains('tile') && c !== ev && !c.classList.contains('hidden') && !c.classList.contains('nbHide')).length; ev.querySelector('em').textContent = n || ''; ev.classList.toggle('hidden', !n); if (nbHudShown && nbHudShown.evBtn === false) ev.classList.add('nbHide'); }, 1000);
@@ -7751,7 +7751,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-01flash3', d: '1 ธ.ค.', items: ['📱 แก้จอ Android กระพริบดำ/ขาวแวบๆ', '💎 ปุ่มเพชรกลับมาข้างมือถือ', '🎉 ปุ่มเมนูเปลี่ยนเป็นไอคอน 🎉'] },
+  { v: '2026-12-01flash3', d: '1 ธ.ค.', items: ['📱 แก้จอ Android กระพริบดำ/ขาวแวบๆ', '💎 ปุ่มเพชรกลับมาข้างมือถือ', '🎉 ปุ่มเมนูเปลี่ยนเป็น 🎉 ปุ่มกิจกรรมเป็น ⭐'] },
   { v: '2026-12-01menu2', d: '1 ธ.ค.', items: ['🎆 เมนูใหม่เป็นไอคอนพลุ: ข้างในเป็นไอคอน แตะค้างแล้วลากจัดเองได้', '🎫 คนขายลอตเตอรี่เดินขายรอบน้ำพุกลางเมือง เดินไปใกล้ ๆ แล้วกดซื้อได้เลย', '📌 หนังสือพิมพ์ + อันดับ ย้ายไปบอร์ดที่ศาลาประชาคม และมีอันดับตามอาชีพแล้ว', '💎 แตะเพชร: พาสเมือง สนับสนุน เติมเพชร', '📱 มือถือ: ตั้งค่า + แจ้งบั๊ก อยู่ในมือถือ · วอลเปเปอร์อยู่ในตั้งค่า · กลุ่มเฟสบุ๊คอยู่ใน lifebook', '👁️ ปุ่มตาโหมดถ่ายรูปกลับมา ลากย้ายได้', '📱 จอแนวนอน: ปุ่มในกล่องคุย NPC ไม่ตกขอบจอแล้ว'] },
   { v: '2026-12-01loginlogo2', d: '1 ธ.ค.', items: ['🏡 หน้าเข้าเกมใช้โลโก้เดียวกับหน้าโหลด เอากรอบด้านล่างและปุ่มเหลืองออก เห็นภาพเมืองเต็ม ๆ'] },
   { v: '2026-12-01hgteamnocap', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิงแบบทีม ชนะได้เงินรางวัลทุกรอบ ไม่จำกัดต่อวันแล้ว'] },
