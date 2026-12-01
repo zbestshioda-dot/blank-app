@@ -69,7 +69,7 @@ T('rewards: perfect bonus, daily cap, solo pays a little', () => {
   const run = H.newRun([1, 2], 0); run.mod = 'none';
   assert.equal(H.reward(run, true, 0, () => 0), Math.round(H.CFG.win[0] * H.CFG.perfect));
   run.caught = 1; assert.equal(H.reward(run, true, 0, () => 0), H.CFG.win[0]);
-  assert.equal(H.reward(run, true, H.CFG.perDay), 0); assert.equal(H.reward(run, false, 0), H.CFG.lose);
+  assert.ok(H.reward(run, true, H.CFG.perDay) > 0); assert.equal(H.reward(run, false, 0), H.CFG.lose);
   const so = H.reward(H.newRun([1], 0), true, 0); assert.ok(so >= H.CFG.soloWin[0] && so <= H.CFG.soloWin[1] * H.CFG.perfect);
   assert.equal(H.reward(H.newRun([1], 0), false, 0), 0); assert.equal(H.reward(H.newRun([1], 0), true, H.CFG.perDay), 0);
 });
