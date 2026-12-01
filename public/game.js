@@ -2636,6 +2636,7 @@ function draw(t) {
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
     if (s.type === 'proj') sign(`🏗️ สร้างเมืองด้วยกัน${PROJ?.cur ? ` · ${Math.floor(PROJ.cur.got / PROJ.cur.goal * 100)}%` : ''}`, px, py - TS * 2.6 + Math.sin(t / 500) * 3, { size: TS * .42, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' });   // big floating sign over the donation box
     if (s.type === 'craft') sign('🔨 โรงช่างคราฟ ✨', px + TS * .5, py - TS * 3 + Math.sin(t / 500) * 3, { size: TS * .5, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
+    if (s.type === 'square') { sign('📋 ประกาศเมือง', px, py - TS * 1.7 + Math.sin(t / 380 + s.x) * 3, { size: TS * .34, bg: 'rgba(120,75,35,.95)', border: '#ffd77a' }); continue; }   // the town notice board: a named sign, not a bare emoji
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     ctx.font = `${Math.round(TS * (isNear ? .7 : .55))}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff';
     ctx.fillText(s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon, px, py - TS * (s.type === 'lot' || s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3);
@@ -7777,6 +7778,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01sqsign', d: '1 ธ.ค.', items: ['📋 บอร์ดหน้าศาลาประชาคมมีป้ายชื่อ "ประกาศเมือง" แล้ว'] },
   { v: '2026-12-01nostar', d: '1 ธ.ค.', items: ['⭐ เอาปุ่มดาวออก: 7 วัน ข่าวเมือง รถสาย 99 เทศกาล ย้ายไปอยู่ใน ☰ เมนู', '🚌 ตั๋วสาย 99 ย้ายเข้ามือถือ'] },
   { v: '2026-12-01tlight', d: '1 ธ.ค.', items: ['🚦 ไฟจราจรวาดใหม่ คมชัด มีไฟแดง-เหลือง-เขียวเปลี่ยนจริง'] },
   { v: '2026-12-01lampfloor', d: '1 ธ.ค.', items: ['🏮 พื้นใต้โคมไฟ/เสาไฟริมทางไม่เป็นก้อนหินเทาแล้ว ใช้พื้นเดียวกับรอบๆ'] },
