@@ -103,6 +103,7 @@ window.FX = (() => {
     bang() { noise(0.3, { filter: 'lowpass', freq: 700, sweep: 120, vol: 0.4 }); tone(70, 0.25, { type: 'square', vol: 0.12, slide: 40 }); },
     thunder() { noise(2.4, { filter: 'lowpass', freq: 380, sweep: 90, vol: 0.5, attack: 0.05 }); tone(42, 1.8, { type: 'sine', vol: 0.18, slide: 30, at: 0.1 }); },
     chant() { [110, 138.6, 165].forEach((f, i) => tone(f, 3.4, { type: 'sine', vol: 0.045, attack: 1.1, at: i * 0.05 })); tone(55, 3.6, { type: 'triangle', vol: 0.05, attack: 1.2 }); },
+    static(d = .5) { noise(d, { filter: 'highpass', freq: 1800, vol: 0.09 }); noise(d, { filter: 'bandpass', freq: 600, vol: 0.05 }); },
     giggle() { for (let i = 0; i < 4; i++) tone(900 + i * 60 + Math.random() * 80, 0.08, { type: 'triangle', vol: 0.05, slide: 1100, at: i * 0.11 }); },
     zbite() { noise(0.18, { filter: 'lowpass', freq: 1800, sweep: 400, vol: 0.3 }); tone(160, 0.35, { type: 'square', vol: 0.08, slide: 60, at: 0.05 }); },
     splash() { noise(0.45, { filter: 'lowpass', freq: 2500, sweep: 250, vol: 0.3 }); tone(300, 0.15, { vol: 0.08, slide: 120 }); },

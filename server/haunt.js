@@ -23,11 +23,11 @@ const ITEMS = {
 const KEY_ROOMS = [[1, 2], [1, 2, 3], [3, 4]];   // each key lies where it can be reached before the door it opens
 const RITE = ['incense', 'thread', 'water', 'photo'];
 const GHOSTS = {
-  krasue: { name: 'กระสือ', speed: 2.5, r: .7 }, pop: { name: 'ผีปอบ', speed: 2.3, r: .75 }, nang: { name: 'ผีนางชุดไทย', speed: 2.2, r: .8 },
-  kuman: { name: 'กุมารทอง', speed: 2.7, r: .6 }, pret: { name: 'เปรต', speed: 1.9, r: 1 },
+  krasue: { name: 'กระสือ', speed: 2.0, r: .7 }, pop: { name: 'ผีปอบ', speed: 1.85, r: .75 }, nang: { name: 'ผีนางชุดไทย', speed: 1.75, r: .8 },
+  kuman: { name: 'กุมารทอง', speed: 2.15, r: .6 }, pret: { name: 'เปรต', speed: 1.55, r: 1 },   // (players walk 3 x slow = 2.4 tiles/s in here)
 };
-const CFG = { fee: 100, win: [400, 600], perfect: 1.2, lose: 50, perDay: 3, ms: 8 * 60e3, max: 3, pickR: 1.2, reviveR: 1.5, candleR: .85, exitR: 1.2,
-  riteMs: 3000, stunMs: 2500, safeMs: 2500, followR: 6, followMs: 1800, warpMs: 22000, escapeMul: 1.2, ghosts: Math.min(5, +(process.env.HG_GHOSTS ?? 2)) };   // HG_GHOSTS: only for test servers
+const CFG = { fee: 100, win: [400, 600], perfect: 1.2, lose: 50, perDay: 3, ms: 9 * 60e3, max: 3, pickR: 1.2, reviveR: 1.5, candleR: .85, exitR: 1.2,
+  riteMs: 3000, stunMs: 2500, safeMs: 2500, followR: 6, followMs: 1800, warpMs: 25000, escapeMul: 1.1, slow: .8, soloHit: 30e3, ghosts: Math.min(5, +(process.env.HG_GHOSTS ?? 2)) };   // HG_GHOSTS: only for test servers
 
 const pickOf = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const D2 = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
@@ -130,7 +130,7 @@ function warpRoom(run, ps, r = Math.random) {
 function view(run, room, t) {
   return { ph: run.ph, end: run.end, left: Math.max(0, run.end - t), keys: keys(run), rite: riteGot(run), need: RITE.length, solo: run.solo ? 1 : 0,
     got: run.items.filter(i => i.got).map(i => i.k), here: run.items.filter(i => !i.got && i.room === room).map(i => [i.k, i.x, i.y]),
-    down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, shrine: SHRINE, cand: CANDLES, it: ITEMS };
+    down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, slow: CFG.slow, shrine: SHRINE, cand: CANDLES, it: ITEMS };
 }
 
 module.exports = { ROOMS, SHRINE, DOORS, EXIT, CANDLES, SPOTS, ITEMS, KEY_ROOMS, RITE, GHOSTS, CFG,

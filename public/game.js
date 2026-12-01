@@ -2357,7 +2357,7 @@ function frame(t) {
       if (l > 1) { dx /= l; dy /= l; }
       { const dl = dkLv(m); if (dl && !driving()) { const a0 = Math.sin(performance.now() / 380) * (dl === 2 ? .6 : .22), c0 = Math.cos(a0), s0 = Math.sin(a0); [dx, dy] = [dx * c0 - dy * s0, dx * s0 + dy * c0]; } }   // 🥴 drunk: the path weaves
       if (running && (!canRun() || me.run === false && performance.now() - runSetT > 1500)) setRun(false);
-      const rv = me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null, sp = G.speed * (me.speedBase || me.speed || 1) * (rv ? rv.speed : running ? G.run.mul : 1) * mdt;
+      const rv = me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null, sp = G.speed * (me.speedBase || me.speed || 1) * (rv ? rv.speed : running ? G.run.mul : 1) * (HGV?.on && hgIn() ? HGV.slow || 1 : 1) * mdt;
       // round to what we send so client and server always agree
       const r2 = v => Math.round(v * 100) / 100;
       const swim = swimming(), inPool0 = nearPoolW(m.x, m.y), ar0 = rv?.fly ? areaOf(m.x, m.y) : null, stuck = !ar0 && !swim && blockedAt(m.x, m.y), free0 = (x, y) => stuck && !solid(x, y) ? true : ar0 ? x > ar0.x + .6 && y > ar0.y + .8 && x < ar0.x + ar0.w - .6 && y < ar0.y + ar0.h - .4 : !blockedAt(x, y);   // helicopters fly over everything, but stay on this map
@@ -4155,6 +4155,22 @@ function drawHGhost(p, X, Y, t, fade = 1) {
   ctx.strokeStyle = `rgba(255,40,60,${.35 + Math.sin(t / 200) * .2})`; ctx.lineWidth = Math.max(2, u * .05); ctx.beginPath(); ctx.ellipse(p.rx * u + X, p.ry * u + Y, u * .5, u * .18, 0, 0, 7); ctx.stroke();
 }
 const HG_DARK = document.createElement('canvas');
+// 📺 old-TV static: now and then (and faintly while a ghost is right next to you) the picture fills with snow and rolling bars
+const HG_SN = document.createElement('canvas'); HG_SN.width = 160; HG_SN.height = 96;
+let hgStaticT = 0, hgStaticA = 0, hgNear = 0;
+function hgStatic(t) {
+  const now = Date.now(), on = now < hgStaticT, a = on ? hgStaticA : hgNear;
+  if (a < .03) return;
+  const g = HG_SN.getContext('2d'), im = g.createImageData(160, 96), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_SN, 0, 0, VW, VH);
+  ctx.globalAlpha = a * .6; ctx.fillStyle = '#000'; for (let y = (t / 6) % 4; y < VH; y += 4) ctx.fillRect(0, y, VW, 1.5);   // scanlines
+  const by = (t / 3) % (VH + 80) - 40; ctx.globalAlpha = a * .5; ctx.fillStyle = '#fff'; ctx.fillRect(0, by, VW, 14 + Math.random() * 20);   // the rolling band
+  if (on && Math.random() < .3) { ctx.globalAlpha = a * .8; ctx.fillRect(0, Math.random() * VH, VW, 2 + Math.random() * 5); }   // a torn line
+  ctx.restore();
+}
+
 function drawHaunt(r, X, Y, t) {
   if (!HGV?.on) return;
   const u = TS, m = P.get(myId), at = (wx, wy) => [wx * u + X, wy * u + Y];
@@ -4183,6 +4199,7 @@ function drawHaunt(r, X, Y, t) {
 
   const fs = Math.max(11, Math.round(u * .26));
   for (const p of P.values()) if (hgDown(p.id) && roomOf(p.x, p.y) === r) { const [x, y] = at(p.rx, p.ry - 1.9); sign(p.id === myId ? '😱 ขวัญหนี! รอเพื่อน' : '😱 ขวัญหนี · ไปผูกข้อมือ', x, y, { size: fs, bg: 'rgba(120,20,40,.88)' }); }
+  hgStatic(t);
   if (HGV.ph === 'rite') sign(`🕯️ กำลังทำพิธี… ยืนนิ่งๆ ${Math.min(100, Math.round((Date.now() + clockOff - HGV.riteT) / HGV.riteMs * 100))}%`, VW / 2, VH * .28, { size: 16, bg: 'rgba(90,50,10,.9)' });
 }
 function hgBar() {
@@ -4219,9 +4236,12 @@ setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd frig
     if (t0 > hgThunder) { hgThunder = t0 + 25e3 + Math.random() * 35e3; hgFlash = t0 + 160; FX.play('thunder'); }
     if (inH && t0 > hgChant) { hgChant = t0 + 9e3 + Math.random() * 7e3; FX.play('chant'); }
   }
-  if (!inH) { hgNextFright = 0; return; }
+  if (!inH) { hgNextFright = 0; hgNear = 0; return; }
   const m = P.get(myId), r = roomOf(m.x, m.y), t = Date.now();
   const g = [...P.values()].filter(p => p.hg && roomOf(p.x, p.y) === r).map(p => Math.hypot(p.x - m.x, p.y - m.y)).sort((a, b) => a - b)[0];
+  hgNear = g < 3 ? (3 - g) / 3 * .22 : 0;
+  if (!hgStaticT) hgStaticT = t - 10e3;
+  else if (t > hgStaticT + 18e3 && Math.random() < .03) { const d = 250 + Math.random() * 700; hgStaticA = .3 + Math.random() * .35; hgStaticT = t + d; FX.play('static', d / 1000); }   // ~every 18-30 s
   if (g < 4.5 && t > hgBeat) { hgBeat = t + (g < 2.2 ? 420 : 800); FX.play('heart'); }
   if (!hgNextFright) hgNextFright = t + 25e3 + Math.random() * 30e3;
   if (t > hgNextFright && HGV.ph === 'hunt') {
@@ -7554,6 +7574,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt7', d: '1 ธ.ค.', items: ['📺 บ้านผีสิง: จอซ่าเหมือนทีวีเก่าโผล่มาแบบสุ่ม และซ่าเบา ๆ ตอนผีอยู่ติดตัว', '⏱️ เวลาในบ้านผีสิงเป็น 9 นาที · โดนจับตอนเล่นคนเดียวเสียเวลา 30 วิ'] },
   { v: '2026-12-01haunt6', d: '1 ธ.ค.', items: ['🔴 ผีในบ้านผีสิงตาแดงเรืองแสง ตรงตาทุกตัวทุกท่า เห็นชัดแม้ในความมืด'] },
   { v: '2026-12-01haunt5', d: '1 ธ.ค.', items: ['🎵 บ้านผีสิงมีเพลงประกอบของตัวเองแล้ว: ระนาดเพี้ยน ๆ กับเสียงลมหวีด และฆ้องวัดไกล ๆ'] },
   { v: '2026-12-01haunt4', d: '1 ธ.ค.', items: ['🗝️ บ้านผีสิง: กุญแจ ธูป สายสิญจน์ น้ำมนต์ รูปถ่าย และเทียน มีรูปวาดจริงแล้ว', '👻 ในความมืดเห็นเงาผีจาง ๆ ตรงตัวจริง (เลิกใช้จุดตาแดงที่ไม่ตรงหน้า)', '⏳ ผีเริ่มจากห้องที่ล็อกไว้ มีเวลาตั้งตัวช่วงแรกก่อนผีออกมาหา'] },

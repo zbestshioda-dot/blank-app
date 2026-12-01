@@ -1641,8 +1641,8 @@ function hgTick() {
       const g = gp.find(q => q.room === ps.find(p => p.id === id)?.room); if (g) { g.z.wait = HGC.stunMs / 1000; g.z.path = []; }
       { const o = online.get(id); if (o) send(o, { t: 'hgscare' }); }
       if (run.solo) {   // practising alone: no friend to revive you, so the ghost throws you back to the hall and takes 45 s
-        delete run.down[id]; run.end -= 45e3; const o = online.get(id); if (g) { const r = R[1 + Math.floor(Math.random() * 2)], sp = pick(HG.SPOTS[r.hk]); Object.assign(g.z, { area: r.id, x: r.x + sp[0], y: r.y + sp[1], path: [], wait: 3 }); }
-        if (o) { teleport(o, R[0].x + 7, R[0].y + 6.5); toast(o, `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ถูกเหวี่ยงกลับโถงหน้าบ้าน (เวลา -45 วิ)`, '👻', false); }
+        delete run.down[id]; run.end -= HGC.soloHit; const o = online.get(id); if (g) { const r = R[1 + Math.floor(Math.random() * 2)], sp = pick(HG.SPOTS[r.hk]); Object.assign(g.z, { area: r.id, x: r.x + sp[0], y: r.y + sp[1], path: [], wait: 3 }); }
+        if (o) { teleport(o, R[0].x + 7, R[0].y + 6.5); toast(o, `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ถูกเหวี่ยงกลับโถงหน้าบ้าน (เวลา -${HGC.soloHit / 1000} วิ)`, '👻', false); }
         continue;
       }
       for (const o2 of run.ids.map(i => online.get(i)).filter(Boolean)) toast(o2, o2.id === id ? `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ขวัญหนี… รอเพื่อนมาผูกข้อมือ` : `😱 ${online.get(id)?.name} ขวัญหนี! ไปผูกข้อมือเรียกขวัญให้เร็ว`, '👻', false);
@@ -2075,7 +2075,7 @@ function aqAct(a, m) {
 const godSpeed = a => isAdmin(a) && a.god?.speed > 1 ? Math.min(5, a.god.speed) : 1;
 const hidden = a => isAdmin(a) && !!a.god?.invis;     // god mode: invisible to everyone else
 const riding = a => a.ride && (a.vehicles || []).includes(a.ride) && !a.pose && !a.down && D.areaAt(a.x, a.y)?.kind !== 'room' ? D.VEHICLES[a.ride] : null;
-const speedOf = a => dzProd(a, 'speed') * godSpeed(a) * (riding(a)?.speed || 1) * wwSpeed(a);   // (🐺 werewolves are faster)   // riding a vehicle outdoors
+const speedOf = a => dzProd(a, 'speed') * godSpeed(a) * (riding(a)?.speed || 1) * wwSpeed(a) * (a.hgI != null ? HGC.slow : 1);   // (🏚️ slower in the dark haunted house)   // (🐺 werewolves are faster)   // riding a vehicle outdoors
 const runMul = a => a.run && a.energy > D.RUN.minEnergy ? D.RUN.mul : 1;
 const moveCap = a => Math.max(2.5, SPEED * speedOf(a) * D.RUN.mul * 1.35 * 4);   // up to ~4 s of walking can arrive in one burst (mobile networks stall)
 function accrue(a) {
