@@ -7595,7 +7595,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-01haunt9', d: '1 ธ.ค.', items: ['💨 ผีในบ้านผีสิงพุ่งใส่ได้เมื่อเข้าใกล้ ได้ยินเสียงก่อนนิดเดียว · ทีมครบ 3 คนเจอผี 3 ตัว', '📜 บางรอบมีผ้ายันต์ซ่อนอยู่ กันผีจับได้ 1 ครั้ง · กลางรอบมีไฟดับทั้งบ้าน 25 วิ', '🕯️ เล่นคนเดียวได้เงินแล้ว (120–180 LC) · มีสถิติเวลาหนีเร็วสุดของทีม'] },
+  { v: '2026-12-01haunt9', d: '1 ธ.ค.', items: ['🪵 ผนังในบ้านผีสิงเป็นไม้สักเก่าแล้ว', '💨 ผีในบ้านผีสิงพุ่งใส่ได้เมื่อเข้าใกล้ ได้ยินเสียงก่อนนิดเดียว · ทีมครบ 3 คนเจอผี 3 ตัว', '📜 บางรอบมีผ้ายันต์ซ่อนอยู่ กันผีจับได้ 1 ครั้ง · กลางรอบมีไฟดับทั้งบ้าน 25 วิ', '🕯️ เล่นคนเดียวได้เงินแล้ว (120–180 LC) · มีสถิติเวลาหนีเร็วสุดของทีม'] },
   { v: '2026-12-01haunt8', d: '1 ธ.ค.', items: ['👻 มีคนรอเข้าบ้านผีสิง ทั้งเมืองจะเห็นประกาศพร้อมปุ่ม "ไปบ้านผีสิง" เดินไปให้เอง · มีหมุด 🏚️ บนแผนที่วัด', '🤫 อยู่ในบ้านผีสิงจะไม่มีป๊อปอัปอื่นเด้งกวน (ข่าว บทพูด ร้านอีเวนต์ เช็กคนจริง) รอจนออกมาก่อน', '🎉 หนีรอดมีฉากฉลอง · ประตูที่มีกุญแจแล้วเปลี่ยนจาก 🔒 เป็น 🚪'] },
   { v: '2026-12-01haunt7', d: '1 ธ.ค.', items: ['📺 บ้านผีสิง: จอซ่าเหมือนทีวีเก่าโผล่มาแบบสุ่ม และซ่าเบา ๆ ตอนผีอยู่ติดตัว', '⏱️ เวลาในบ้านผีสิงเป็น 9 นาที · โดนจับตอนเล่นคนเดียวเสียเวลา 30 วิ'] },
   { v: '2026-12-01haunt6', d: '1 ธ.ค.', items: ['🔴 ผีในบ้านผีสิงตาแดงเรืองแสง ตรงตาทุกตัวทุกท่า เห็นชัดแม้ในความมืด'] },
@@ -10583,7 +10583,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
       const rm = roomGrid[ty * G.map.w + tx];
       if (rm && ty === rm.y && tx > rm.x && tx < rm.x + rm.w - 1) {
         // back wall: wallpaper with a faint pattern, a chair rail, a darker wainscot and a skirting board
-        const hw = rm.rk === 'house' ? G.shop.hwalls?.[houseStyle(rm)[1]] : null, c = hw?.c || WALL[rm.rk] || '#dddddd';
+        const hw = rm.rk === 'house' ? G.shop.hwalls?.[houseStyle(rm)[1]] : rm.rk === 'haunt' ? { c: '#5b3f2c', pat: 'plank' } : null, c = hw?.c || WALL[rm.rk] || '#dddddd';   // 🏚️ the haunted house: old dark teak planks
         // the back wall stands taller than one tile: an upper band (with a cornice) above the room
         ctx.fillStyle = shade(c, .05); ctx.fillRect(px, py - TS, S, S);
         ctx.fillStyle = 'rgba(255,255,255,.10)'; for (let i = 0; i < 4; i++) ctx.fillRect(px + i * TS / 4 + TS / 8 - 1, py - TS + TS * .2, 2, TS * .8);
