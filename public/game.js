@@ -1625,8 +1625,9 @@ $('#panel').addEventListener('pointerdown', e => { if (e.target === $('#panel'))
 function evBanners() {
   const mo = new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1;
   const list = [...(mo === 11 || mo === 12 ? [['xmas', 'openCal']] : []), ['auc', 'openAuc'], ['home', 'openHomes'], ['fish', 'openCal']];
-  return `<div class="evBan">${list.map(([k, fn]) => `<img src="assets/ev_${k}.webp?v=1" alt="" data-m='{"fn":"${fn}"}'>`).join('')}</div>`;
+  return `<div class="evBan">${list.map(([k, fn]) => `<img src="assets/ev_${k}.webp?v=1" alt="" data-m='{"fn":"${fn}"}'>`).join('')}</div><div class="evDots">${list.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>`;
 }
+document.addEventListener('scroll', e => { const b = e.target; if (!b.classList?.contains('evBan')) return; const i = Math.round(b.scrollLeft / (b.clientWidth + 8)); b.nextElementSibling?.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i)); }, true);   // ● the dots under the banner follow the swipe
 setInterval(() => { const b = document.querySelector('.evBan'); if (!b || b.matches(':hover') || b._touch > Date.now()) return; const n = Math.round(b.scrollLeft / b.clientWidth) + 1; b.scrollTo({ left: n * b.clientWidth >= b.scrollWidth - 2 ? 0 : n * b.clientWidth, behavior: 'smooth' }); }, 4500);
 document.addEventListener('touchstart', e => { const b = e.target.closest?.('.evBan'); if (b) b._touch = Date.now() + 8000; }, { passive: true });
 // 🗝️ treasure cave: everything is decided on the server; this only draws the run and sends the choices
@@ -7751,7 +7752,7 @@ function jailList() {
 function makeDrag(e, key) {
   if (!e || e._drag) return; e._drag = 1;
   let drag = null; e._moved = false;
-  const put = (x, y) => { x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); Object.assign(e.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' }); return [x, y]; };
+  const put = (x, y) => { x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); for (const [k, v] of Object.entries({ left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' })) e.style.setProperty(k, v, 'important'); return [x, y]; };   // (important: beats the phone layout's fixed top/right)
   try { const v = JSON.parse(localStorage.getItem(key) || 'null'); if (v) requestAnimationFrame(() => put(v[0], v[1])); } catch { }
   e.style.touchAction = 'none';
   e.addEventListener('pointerdown', ev => { const r = e.getBoundingClientRect(); drag = [ev.clientX - r.left, ev.clientY - r.top, ev.clientX, ev.clientY]; e._moved = false; try { e.setPointerCapture(ev.pointerId); } catch { } });
@@ -7762,6 +7763,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01eyefree', d: '1 ธ.ค.', items: ['👁️ ปุ่มตาลากไปไว้ตรงไหนก็ได้ (ขึ้น-ลงได้แล้ว)', '🏃 ป้าย "วิ่ง" ไม่หลบหลังปุ่มเพิ่มเติมแล้ว', '📅 แบนเนอร์กิจกรรมมีจุดบอกว่าปัดดูได้ · เอาแบนเนอร์ออกจากหน้ามือถือ'] },
   { v: '2026-12-01hgwait', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิง: นับถอยหลังก่อนเข้า กด ❌ ยกเลิกได้ถ้ายังไม่เริ่ม (ทั้งเล่นคนเดียวและเล่นกับเพื่อน)'] },
   { v: '2026-12-01phone4', d: '1 ธ.ค.', items: ['📱 แอปในมือถือแตะค้างแล้วลากย้ายที่ได้ เหมือนมือถือจริง', '📲 กิจกรรม ชาวเมือง คู่รัก แก๊ง ตู้เสื้อผ้า สัตว์เลี้ยง สมุดปลา รางวัล ย้ายเข้ามือถือแล้ว', '🏮 ตลาดนัด: เดินไปที่แผงแล้วกดปุ่มใหญ่ (เอาปุ่มบนจอออก) · ปุ่มเมนูเป็น ☰'] },
   { v: '2026-12-01flash3', d: '1 ธ.ค.', items: ['📱 แก้จอ Android กระพริบดำ/ขาวแวบๆ', '💎 ปุ่มเพชรกลับมาข้างมือถือ', '🎉 ปุ่มเมนูเปลี่ยนเป็น 🎉 ปุ่มกิจกรรมเป็น ⭐'] },
@@ -10476,7 +10478,7 @@ function phonePanel(p) {
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
-    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? `วันที่ ${dt.day}` : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}">${evBanners()}<div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
+    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? `วันที่ ${dt.day}` : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}"><div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
   }
   let body = '';
   if (tab === 'contacts') {
