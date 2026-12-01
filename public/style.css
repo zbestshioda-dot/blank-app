@@ -2480,3 +2480,6 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 #msCut[data-ch="99"]>:is(.msTitle,.msSkip,.msBar){z-index:1}#msCut[data-ch="99"]>.msBox{position:relative;z-index:1}
 #msCut[data-ch="99"] .msBox{background:rgba(5,10,12,.82);border-color:#3a6a6a}
 .tomeC{padding:0;background:none;border:0;box-shadow:none;min-height:0}
+
+#msCut.endBg{background-color:#0a0c14;background-size:100% auto;background-position:center 22%;background-repeat:no-repeat}@media (min-aspect-ratio:4/3){#msCut.endBg{background-size:cover;background-position:center}}#msCut.endBg .msBox{background:rgba(10,12,20,.8)}
+.msEnd img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:4px}

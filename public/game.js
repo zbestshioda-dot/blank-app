@@ -6632,7 +6632,7 @@ function msPanel() {
     : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : ''}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
   const cur = v.end ? `<div class="msNow"><b>🏁 จบรอบที่ ${v.run} แล้ว</b><small>อยากรู้ว่าถ้าเลือกต่างไปจะเป็นยังไง? เริ่มรอบใหม่ได้เลย เงิน บ้าน อาชีพ ไอเทม และความสนิทยังอยู่ครบ</small>${B(`🔁 เริ่มเนื้อเรื่องรอบที่ ${v.run + 1}`, { fn: 'msNew' }, 'primary')}</div>`
     : `<div class="msNow"><b>บทที่ ${v.ch + 1} "${esc(v.chs[v.ch])}" · ขั้น ${v.si + 1}/${v.sn}</b><small>${esc(msHint(st))}</small>${f && !st.nav && st.k !== 'choice' && f.doing ? `<small>📌 ตอนนี้${esc(msNm(st.npc))}: ${esc(f.doing)}</small>` : ''}<div class="rowf" style="margin-top:6px">${act}</div></div>`;
-  const ends = v.endings.map(e => `<div class="msEnd ${e.name ? 'got' : ''}"><i>${e.name ? e.icon : '❔'}</i><b>${e.tag}</b><small>${e.name ? esc(e.name) + ` · รอบ ${e.run}` : esc('คำใบ้: ' + e.hint)}</small></div>`).join('');
+  const ends = v.endings.map(e => `<div class="msEnd ${e.name ? 'got' : ''}">${e.name ? `<img src="/assets/end/${e.k}.webp" alt="" loading="lazy">` : '<i>❔</i>'}<b>${e.tag}</b><small>${e.name ? esc(e.name) + ` · รอบ ${e.run}` : esc('คำใบ้: ' + e.hint)}</small></div>`).join('');
   const bonds = v.b.filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<span class="msBond">${esc(msNm(id) || id)} ${n > 0 ? '❤️'.repeat(Math.min(5, Math.ceil(n / 2))) : '💔'}${v.love === id ? ' 💘' : ''}</span>`).join('');
   const mem = v.log.length ? v.log.map(([c, t]) => `<div class="msMem">บท ${c + 1}: ${esc(t)}</div>`).join('') : '<small>ยังไม่ได้ตัดสินใจอะไร</small>';
   return `<h2>📕 สาย 99 ไม่เคยถึงปลายทาง</h2><div class="sub">เรื่องหลักของคุณเอง · รอบที่ ${v.run} · 🧩 ความจริง ${v.clues}/5 · ทุกการเลือกมีผลกับคนในเมืองและฉากจบ</div>
@@ -6701,7 +6701,8 @@ function msShow(q) {
     ov.onclick = e => { if (e.target.closest('.msOpts button')) return; if (e.target.closest('.msSkip')) { msQ.i = msQ.lines.length - 1; msQ.typed = 1; return msLine(); } msTap(); };
   }
   ov.classList.remove('hidden'); ov.dataset.ch = q.bus99 ? '99' : q.side ? 'ev' : MSV?.ch ?? 0; if (q.bus99) bus99Bg(ov);
-  const w = q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
+  ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : ''; ov.classList.toggle('endBg', !!q.end);   // 🖼️ painted ending scene
+  const w = !q.end && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
   msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
 }
@@ -7409,6 +7410,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01endimg', d: '1 ธ.ค.', items: ['🖼️ <b>ฉากจบทั้ง 6 แบบ</b> มีภาพวาดของตัวเองแล้ว · ดูซ้ำได้ในสมุดฉากจบ 📕'] },
   { v: '2026-11-30web36', d: '30 พ.ย.', items: ['🕸️ <b>กรอบใยแมงมุม</b> กรอบพิเศษเรืองแสงม่วง-แดง ได้เมื่อไขตำราลับครบ 10 เล่มเท่านั้น', '🏅 ไขครบได้ฉายาในตำนาน «ผู้ไขตำราทั้งสิบ» + 💎100'] },
   { v: '2026-11-30dlgx', d: '30 พ.ย.', items: ['💬 คุยกับชาวเมือง: แตะที่ไหนก็ได้นอกกล่องข้อความ เพื่อออกจากบทสนทนาได้ทันที'] },
   { v: '2026-11-30bugimg', d: '30 พ.ย.', items: ['🐞 แก้แล้ว: แจ้งบัคแบบแนบรูปส่งไม่ไป (กดแล้วเงียบ) ตอนนี้ส่งได้แล้ว ขอบคุณที่แจ้งกันมานะ'] },
@@ -12163,6 +12165,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, openPanel, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
+window.__lt = { PF, openPanel, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; } };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
