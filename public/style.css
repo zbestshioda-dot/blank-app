@@ -2527,7 +2527,7 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 #hamMenu button i{font-size:28px!important;line-height:1}
 #hamMenu button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hamMenu .hamTip{grid-column:1/-1}
-#passBtn,#topupBtn,#evBtn+#passBtn{display:none!important}   /* 🎟️ pass + 💎 top-up live behind the 💎 count now */
+#passBtn,#evBtn+#passBtn{display:none!important}   /* 🎟️ pass + 💎 top-up live behind the 💎 count now */
 #meGems{cursor:pointer}
 #meGems.tpHas{animation:tuGlow 1.6s ease-in-out infinite;border-radius:8px}
 #paperBtn{display:none!important}   /* 📰 the paper is on the board at the town hall now */
