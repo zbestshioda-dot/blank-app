@@ -9101,6 +9101,10 @@ function lottoPanel() {
     ${last}<small style="opacity:.7">เล่นแต่พอดี เงินในเกมเท่านั้น</small>`;
 }
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
+// 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
+document.addEventListener('click', e => { const im = e.target.closest?.('img.zoomImg'); if (!im) return; e.preventDefault(); e.stopPropagation();
+  const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
+  o.innerHTML = `<img src="${im.src}" alt="" style="max-width:96vw;max-height:92vh;border-radius:8px">`; o.onclick = () => o.remove(); document.body.appendChild(o); }, true);
 const setBugPrev = () => { const e = $('#bugPrev'); if (!e) return; e.innerHTML = bugPrev(); const x = e.querySelector('button'); if (x) x.onclick = () => { bugImg = ''; setBugPrev(); }; };
 const bugPrev = () => bugImg ? `<div class="fbPrev"><img src="${bugImg}" alt="">${B('✖', { fn: 'bugClr' })}</div>` : '';
 const fbAv = n => `<span class="fbAv" style="background:hsl(${[...String(n)].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) % 360} 60% 52%)">${esc([...String(n)][0] || '?')}</span>`;
@@ -10087,7 +10091,7 @@ function renderPanel(p) {
     case 'god': {
       if (!me.admin) return '';
       const g = me.god || {};
-      const bl = bugList ? (bugList.length ? bugList.map(b => `<div class="bugItem">${esc(b.text)}<small>${esc(b.by)} · ${esc(b.where)} · ${new Date(b.t).toLocaleString('th-TH')}${b.img ? `<br><a href="${b.img}" target="_blank"><img src="${b.img}" alt="" style="max-width:100%;max-height:220px;border-radius:8px;margin-top:4px"></a>` : ''}${b.st ? `<br><code style="font-size:10px;opacity:.7">${esc(b.st)}</code>` : ''}</small>${b.done ? '<small style="color:var(--ok)">✅ แจ้งผู้เล่นแล้ว</small>' : B('✅ ตอบกลับว่าแก้แล้ว', { fn: 'bugReply', bt: b.t, login: b.login || '' }, 'good')}</div>`).join('') : '<div class="sub">ไม่มีรายงานบัค</div>') : '';
+      const bl = bugList ? (bugList.length ? bugList.map(b => `<div class="bugItem">${esc(b.text)}<small>${esc(b.by)} · ${esc(b.where)} · ${new Date(b.t).toLocaleString('th-TH')}${b.img ? `<br><img class="zoomImg" src="${b.img}" alt="" style="max-width:100%;max-height:220px;border-radius:8px;margin-top:4px;cursor:zoom-in">` : ''}${b.st ? `<br><code style="font-size:10px;opacity:.7">${esc(b.st)}</code>` : ''}</small>${b.done ? '<small style="color:var(--ok)">✅ แจ้งผู้เล่นแล้ว</small>' : B('✅ ตอบกลับว่าแก้แล้ว', { fn: 'bugReply', bt: b.t, login: b.login || '' }, 'good')}</div>`).join('') : '<div class="sub">ไม่มีรายงานบัค</div>') : '';
       const GT = [['quick', '⚡ ด่วน'], ['me', '🧍 ตัวฉัน'], ['look', '👀 หน้าตา'], ['event', '🎉 อีเวนต์'], ['admin', '📊 จัดการ'], ['review', '📝 รีวิว'], ['bug', `🐞 บัค${bugList?.length ? ` (${bugList.length})` : ''}`]];
       const tab = {
         quick: `<div class="grid2">${B('💯 สเตตัสเต็ม', { fn: 'god', op: 'fill' }, 'primary')}${B('💰 เงิน 999,999', { fn: 'god', op: 'money' }, 'primary')}</div><div class="grid2" style="margin-top:6px">${B('💎 เพชร +1,000', { fn: 'god', op: 'gems' }, 'primary')}</div>
