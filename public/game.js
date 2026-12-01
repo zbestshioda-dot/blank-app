@@ -5248,6 +5248,7 @@ function refreshPanel(force) {
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
   if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }
+  if (panel.kind === 'tpass' && !keepSc.length) { const sc = body.querySelector('.vpScroll'), c = sc?.querySelector('.vpCol:not(.on)') || sc?.lastElementChild; if (c) sc.scrollLeft = c.offsetLeft - sc.offsetLeft - 60; }
   for (const id of ['chatMsgs', 'callMsgs']) { const cm = document.getElementById(id); if (cm) cm.scrollTop = cm.scrollHeight; }
 }
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
@@ -5880,8 +5881,10 @@ const FN = {
   shareGo() { shareOpen(); },
   godMoney(m, root) { const v = Math.floor(+(root.querySelector('#godMoney')?.value || 0)); if (!(v > 0) && m.op !== 'setmoney') return toast('ใส่จำนวนเงิน', '💰', false); send({ t: 'god', op: m.op || 'addmoney', v }); root.querySelector('#godMoney').value = ''; },
   openTopup() { payRes = null; send({ t: 'pay', op: 'view' }); openPanel({ kind: 'topup' }); },
-  openPass() { send({ t: 'tpass', op: 'view' }); openPanel({ kind: 'tpass' }); },
+  openPass() { passShop = false; send({ t: 'tpass', op: 'view' }); openPanel({ kind: 'tpass' }); },
   passBuy() { paySel.pack = 'tpass'; paySel.to = ''; FN.openTopup(); },
+  passGift() { paySel.pack = 'tpass'; FN.openTopup(); },
+  passTab(m) { passShop = !!m.v; FX.play('click'); refreshPanel(true); },
   payPack(m) { paySel.pack = m.id; refreshPanel(true); },
   payMethod(m) { paySel.m = m.id; refreshPanel(true); },
   payBuy(m, root) {
@@ -7510,24 +7513,36 @@ function topupHtml() {
     <small style="opacity:.75">ตรวจสลิปอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
     ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}`;
 }
-// 🎟️ Town Pass panel: 30 tiers a month, free row + premium row; 🎁 starter-pack pop-up
-let passRes = null;
+// 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
+let passRes = null, passShop = false;
+const passIco = (r, of) => r.outfit ? (of ? ['🎽', 'ชุดพิเศษ'] : ['💎', r.gems || 0]) : r.eggs ? ['🥚', '×' + r.eggs] : r.gems ? ['💎', r.gems] : ['💰', r.money >= 1000 ? r.money / 1000 + 'k' : r.money];
+function passShopHtml(R, back) {
+  const sum = (a, k) => a.reduce((s, r) => s + (r[k] || 0), 0), pG = sum(R.premR, 'gems'), pE = sum(R.premR, 'eggs'), pM = sum(R.premR, 'money');
+  const ic = (a, n) => a.map((r, i) => [r, i + 1]).filter(([r]) => r.outfit || r.eggs || r.gems >= 20).slice(-n).reverse().map(([r, t]) => { const [e, q] = passIco(r, R.of); return `<i><b>${e}</b><small>${q}</small><u>${t}</u></i>`; }).join('');
+  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2><div class="vp vpShop">
+    <div class="vpCard"><span class="vpBadge">🆓</span><h3>พาสฟรี</h3><ul><li>💎 เพชรรวม ${sum(R.free, 'gems')}</li><li>🥚 ไข่สัตว์เลี้ยง ${sum(R.free, 'eggs')} ใบ</li><li>💰 เงินรวม ${money(sum(R.free, 'money'))}</li><li>⭐ เล่น 1 นาที = 1 แต้ม</li></ul><div class="vpIcs">${ic(R.free, 3)}</div><div class="vpPrice">ฟรี</div><button disabled>✅ มีแล้ว</button></div>
+    <div class="vpCard gold"><span class="vpBadge">👑</span><h3>พาสพรีเมียม</h3><ul>${R.of ? '<li>🎽 ชุดพิเศษประจำเดือน (ไม่มีขายที่อื่น)</li>' : ''}<li>💎 เพชรรวม ${pG}+</li><li>🥚 ไข่สัตว์เลี้ยง ${pE} ใบ</li><li>💰 เงินรวม ${money(pM)}</li><li>🔥 รับย้อนหลังได้${back > 0 ? `ทันที ${back} ช่อง` : ''}</li></ul><div class="vpIcs">${ic(R.premR, 6)}</div>
+      <div class="vpPrice">฿${R.thb}</div>${R.prem ? '<button disabled>✅ มีแล้วเดือนนี้</button>' : ''}<div class="vpBtns">${B('🎁 ส่งของขวัญ', { fn: 'passGift' }, 'vpGift', !R.pay)}${R.prem ? '' : B('ซื้อ', { fn: 'passBuy' }, 'vpBuy', !R.pay)}</div></div>
+    </div>${B('‹ กลับไปหน้ารางวัล', { fn: 'passTab', v: 0 })}`;
+}
 function passHtml() {
   const R = passRes; if (!R) return `<h2>🎟️ พาสเมือง</h2><div class="sub">กำลังโหลด…</div>`;
   if (R.from) { const d = Math.max(0, Math.ceil((R.from - Date.now() - clockOff) / 864e5)); return `<h2>🎟️ พาสเมือง</h2><div class="jobbox" style="text-align:center"><b style="font-size:18px">🎉 เริ่ม 1 ธ.ค. นี้!${d ? ` (อีก ${d} วัน)` : ''}</b><br><small>เล่นเก็บแต้มรับรางวัล 30 ขั้น ทั้งสายฟรีและสายพรีเมียม 👑<br>รางวัลรวม 💎350+ ไข่สัตว์เลี้ยง เงิน และชุดพิเศษประจำเดือน</small></div>`; }
   const N = R.free.length, tier = Math.min(N, Math.floor(R.p / R.pts)), days = Math.max(0, Math.ceil((R.end - Date.now() - clockOff) / 864e5));
   const back = tier - R.g.length, can = tier - R.f.length + (R.prem ? back : 0);
-  const txt = r => [r.money ? money(r.money) : '', r.gems ? `💎${r.gems}` : '', r.eggs ? `🥚x${r.eggs}` : '', r.outfit ? (R.of ? '🎽ชุดพิเศษ' : `💎${R.ofG}`) : ''].filter(Boolean).join(' ');
-  const cell = (tr, t) => { const r = (tr === 'g' ? R.premR : R.free)[t - 1], got = R[tr].includes(t), lock = tr === 'g' && !R.prem;
-    return !got && !lock && t <= tier ? `<button class="tpC ok" data-m="${esc(JSON.stringify({ t: 'tpass', op: 'claim', n: t, tr }))}"><small>${txt(r)}</small><b>รับ</b></button>`
-      : `<div class="tpC${got ? ' got' : ''}${lock ? ' lock' : ''}${r.outfit || r.eggs ? ' big' : ''}"><small>${got ? '✅ ' : lock ? '🔒 ' : ''}${txt(r)}</small></div>`; };
-  let rows = ''; for (let t = 1; t <= N; t++) rows += `<div class="tpR${t <= tier ? ' on' : ''}"><b class="tpN">${t}</b>${cell('f', t)}${cell('g', t)}</div>`;
-  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2>
-    <div class="sub">เล่นจริง 1 นาที = 1 แต้ม · ทุก ${R.pts} แต้มขึ้น 1 ขั้น · เหลือ ${days} วัน (รีเซ็ตทุกต้นเดือน)</div>
-    <div class="tpBar"><i style="width:${tier >= N ? 100 : Math.round(R.p % R.pts / R.pts * 100)}%"></i><span>ขั้น ${tier}/${N}${tier < N ? ` · ${R.p % R.pts}/${R.pts}` : ' · ครบแล้ว!'}</span></div>
-    ${can ? B(`🎁 รับทั้งหมด (${can})`, { t: 'tpass', op: 'claim', n: 'all', tr: 'f' }, 'primary') + (R.prem && back ? ' ' + B('💎 รับพรีเมียมทั้งหมด', { t: 'tpass', op: 'claim', n: 'all', tr: 'g' }, 'primary') : '') : ''}
-    ${!R.prem && R.pay ? `<div class="jobbox tpBuy"><b>👑 ปลดล็อกพาสพรีเมียม ฿${R.thb}</b><br><small>ได้ 💎${R.premR.reduce((s, r) => s + (r.gems || 0), 0)}+ ไข่สัตว์เลี้ยง 4 ใบ เงินอีกเพียบ${R.of ? ' และชุดพิเศษประจำเดือน' : ''}${back > 0 ? `<br>🔥 ซื้อตอนนี้รับย้อนหลังได้ทันที ${back} ช่อง!` : ''}</small><br>${B(`👑 ปลดล็อก ฿${R.thb}`, { fn: 'passBuy' }, 'primary big')}</div>` : R.prem ? '<div class="sub">👑 คุณมีพาสพรีเมียมเดือนนี้แล้ว</div>' : ''}
-    <div class="tpR tpH"><b class="tpN">ขั้น</b><b>🆓 ฟรี</b><b>👑 พรีเมียม</b></div><div class="tpL">${rows}</div>`;
+  if (passShop) return passShopHtml(R, back);
+  const cell = (tr, t) => { const r = (tr === 'g' ? R.premR : R.free)[t - 1], got = R[tr].includes(t), lock = tr === 'g' && !R.prem, [e, q] = passIco(r, R.of);
+    const in_ = `<b>${e}</b><small>${q}</small>${got ? '<u>✅</u>' : lock ? '<u>🔒</u>' : ''}`;
+    return !got && !lock && t <= tier ? `<button class="vpC ok" data-m="${esc(JSON.stringify({ t: 'tpass', op: 'claim', n: t, tr }))}">${in_}<em>รับ</em></button>` : `<div class="vpC${got ? ' got' : ''}${lock ? ' lock' : ''}">${in_}</div>`; };
+  let cols = ''; for (let t = 1; t <= N; t++) cols += `<div class="vpCol${t <= tier ? ' on' : ''}${t % 10 ? '' : ' ms'}" data-t="${t}"><b class="vpN">${t}</b>${cell('g', t)}${cell('f', t)}</div>`;
+  const mt = Math.min(N, Math.ceil((tier + 1) / 10) * 10);
+  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2><div class="vp">
+    <div class="vpTop"><b class="vpEm">${tier}</b><div class="vpInfo"><small>⏳ เหลือ ${days} วัน · เล่น 1 นาที = 1 แต้ม</small><div class="vpBar"><i style="width:${tier >= N ? 100 : Math.round(R.p % R.pts / R.pts * 100)}%"></i></div></div><small class="vpPts">${tier < N ? `⭐ ${R.p % R.pts}/${R.pts}` : '🏆 ครบ!'}</small></div>
+    <div class="vpTrack"><div class="vpSide"><div class="vpLab g"><b>👑</b><small>พรีเมียม${R.prem ? '' : ' 🔒'}</small></div><div class="vpLab f"><b>🆓</b><small>ฟรี</small></div></div>
+      <div class="vpScroll">${cols}</div>
+      <div class="vpCol vpMile"><b class="vpN">${mt}</b>${cell('g', mt)}${cell('f', mt)}</div></div>
+    <div class="vpBot">${can ? B(`🎁 รับทั้งหมด (${can})`, { t: 'tpass', op: 'claim', n: 'all', tr: 'f' }, 'primary') + (R.prem && back ? ' ' + B('💎 รับพรีเมียมทั้งหมด', { t: 'tpass', op: 'claim', n: 'all', tr: 'g' }, 'primary') : '') : '<span></span>'}
+      ${B(R.prem ? '👑 พรีเมียมแล้ว' : '👑 เปิดพาสพรีเมียม', { fn: 'passTab', v: 1 }, 'vpOpen')}</div></div>`;
 }
 function offerPop(m) {
   if ($('#payBan') || panel?.kind === 'topup') return;
@@ -7849,6 +7864,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01vpass', d: '1 ธ.ค.', items: ['🎟️ พาสเมืองโฉมใหม่! แถบรางวัลเลื่อนข้าง พรีเมียมบน ฟรีล่าง มีการ์ดใหญ่โชว์รางวัลขั้นถัดไป', '👑 หน้าเปิดพาสพรีเมียมแบบการ์ด เทียบฟรี/พรีเมียม ซื้อหรือส่งของขวัญให้เพื่อนได้'] },
   { v: '2026-12-02hud', d: '2 ธ.ค.', items: ['🗣️ จุดคุยกับคนในเมือง/พนักงานร้าน มีเสาแสงแบบเดียวกับทางเข้า', '🏪 ชื่อร้านตอนเข้าใช้ตัวอักษรใหญ่แบบเดียวกับชื่อเมือง และตัดชื่อให้สั้น ไม่บังปุ่ม', '📢 ป้ายประกาศเมืองย้ายขึ้นไปบนสุด · ปุ่มสีส้มตัวหนังสือเข้มขึ้น เห็นชัด · ฝาท่อเป็นวงรี · เอาบ้านไม้สมาคมประมง (ของตกแต่ง) ออก'] },
   { v: '2026-12-01gtadoor', d: '1 ธ.ค.', items: ['🚪 ทางเข้าตึกขึ้นเสาแสงชมพูแดงแบบ GTA เห็นชัดจากไกล'] },
   { v: '2026-12-01spui', d: '1 ธ.ค.', items: ['⚙️ God mode ประวัติการเงิน ความสำเร็จ และเมนูอื่นๆ หน้าตาเหมือนหน้าตั้งค่า: กล่องนุ่มๆ ปุ่มมน สวิตช์เปิด/ปิด'] },
