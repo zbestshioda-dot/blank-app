@@ -7710,6 +7710,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01hamgrp', d: '1 ธ.ค.', items: ['☰ เมนูจัดเป็นหมวดแล้ว: เล่น · สังคม · ผลงาน · ระบบ หาง่ายขึ้น', '✋ แตะค้างที่ปุ่มในเมนู ☰ แล้วลาก เพื่อจัดเรียงเองได้'] },
   { v: '2026-12-01bugham', d: '1 ธ.ค.', items: ['🐞 ปุ่มแจ้งบั๊กย้ายออกมาไว้ในเมนู ☰ แล้ว หาง่าย ไม่ต้องเข้า lifebook'] },
   { v: '2026-12-01mktqty', d: '1 ธ.ค.', items: ['🐛 ตลาดกลาง: เลือกจำนวน/ราคาที่จะขายแล้ว ไม่เด้งกลับเป็น "ทั้งหมด" เองอีก'] },
   { v: '2026-12-01dateday', d: '1 ธ.ค.', items: ['📅 นาฬิกามุมจอโชว์แค่ "วันที่" ไม่มีชื่อเดือนแล้ว ไม่ขัดกับฤดูในเมือง'] },
@@ -10320,16 +10321,52 @@ const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' r
 const HAM = ['กิจกรรม', 'รางวัล', 'อันดับ', 'เลือกตั้ง', 'ตู้เสื้อผ้า', 'จุดพลุ', 'สมุดปลา', 'คู่รัก', 'แก๊ง', 'สัตว์เลี้ยง', 'ชวนเพื่อน', 'อัปเดต', 'ตั้งค่า', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'แจ้งบั๊ก'];
 const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', ...HAM]);
 const HAM_IC = { 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
+// ☰ grouped by kind; the player can long-press and drag to rearrange (kept in this browser only)
+const HAM_GRP = [['🎮 เล่น', ['กิจกรรม', 'จุดพลุ', 'สมุดปลา', 'สัตว์เลี้ยง', 'ตู้เสื้อผ้า']], ['👥 สังคม', ['คู่รัก', 'แก๊ง', 'ชวนเพื่อน', 'กลุ่มเฟสบุ๊ค', 'เลือกตั้ง']],
+  ['🏆 ผลงาน', ['รางวัล', 'อันดับ']], ['⚙️ ระบบ', ['อัปเดต', 'ตั้งค่า', 'แจ้งบั๊ก', 'สนับสนุน']]];
+const hamSaved = () => { try { return JSON.parse(localStorage.getItem('lt_ham') || 'null'); } catch { return null; } };
+function hamOrder() {   // the saved order, minus anything gone; new buttons go to their default group
+  const sv = hamSaved(), ok = Array.isArray(sv) && sv.every(x => Array.isArray(x) && Array.isArray(x[1])), seen = new Set();
+  const G0 = ok ? HAM_GRP.map(([g]) => [g, (sv.find(x => x[0] === g)?.[1] || []).filter(n => HAM.includes(n) && !seen.has(n) && seen.add(n))]) : HAM_GRP.map(([g, L]) => [g, L.slice()]);
+  if (ok) for (const [g, L] of HAM_GRP) for (const n of L) if (!seen.has(n)) { seen.add(n); G0.find(x => x[0] === g)[1].push(n); }
+  const rest = HAM.filter(n => !G0.some(x => x[1].includes(n))); if (rest.length) G0[G0.length - 1][1].push(...rest);
+  return G0;
+}
+let hamDrag = null, hamDragged = 0;
+addEventListener('touchmove', e => { if (hamDrag) e.preventDefault(); }, { passive: false });   // while dragging a ☰ button the menu must not scroll
+function hamDragInit(el) {
+  el.onpointerdown = e => {
+    const btn = e.target.closest('button[data-n]'); if (!btn) return;
+    const x0 = e.clientX, y0 = e.clientY, sc = el.scrollTop, t = setTimeout(() => { hamDrag = { btn }; btn.classList.add('drag'); navigator.vibrate?.(20); }, 350);
+    const move = ev => {
+      if (!hamDrag) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8 || el.scrollTop !== sc) clearTimeout(t); return; }
+      ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#hamMenu button[data-n], #hamMenu .hamG');
+      if (!o || o === btn) return;
+      if (o.classList.contains('hamG')) o.after(btn); else { const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn); }
+    };
+    const up = () => {
+      clearTimeout(t); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!hamDrag) return; hamDrag.btn.classList.remove('drag'); hamDrag = null; hamDragged = Date.now();
+      const out = []; for (const c of el.children) { if (c.classList.contains('hamG')) out.push([c.dataset.g, []]); else if (c.dataset.n && out.length) out[out.length - 1][1].push(c.dataset.n); }
+      try { localStorage.setItem('lt_ham', JSON.stringify(out)); } catch { }
+    };
+    addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  };
+}
 function hamToggle(on) {
   const el = $('#hamMenu'), b = $('#hamBtn'); if (!el || !b) return;
   on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return;
   const all = {}; for (const a of PH_MORE) all[a[0]] = [a[1], a[2]]; for (const a of PH_APPS) all[a[0]] = [HAM_IC[a[0]] || '📱', a[1]];
   const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'สมุดปลา': { fn: 'open', kind: 'phone', set: { tab: 'fish' } } };   // phone tabs: open the phone on that tab
-  el.innerHTML = HAM.filter(n => all[n]).map(n => `<button data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i>${n}</button>`).join('');
+  el.innerHTML = hamOrder().filter(([, L]) => L.some(n => all[n])).map(([g, L]) => `<div class="hamG" data-g="${esc(g)}">${g}</div>` + L.filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i>${n}</button>`).join('')).join('')
+    + `<div class="hamTip">✋ แตะค้างแล้วลาก เพื่อจัดเอง${hamSaved() ? ' · <u data-hreset="1">คืนค่าเดิม</u>' : ''}</div>`;
+  hamDragInit(el);
   const r = b.getBoundingClientRect(); el.style.top = r.top + 'px'; el.style.right = Math.max(6, innerWidth - r.left + 6) + 'px';
 }
 document.addEventListener('click', e => {
   if (e.target.closest?.('#hamBtn')) { FX.play('click'); return hamToggle(); }
+  if (e.target.closest?.('#hamMenu [data-hreset]')) { try { localStorage.removeItem('lt_ham'); } catch { } return hamToggle(true); }
+  if (Date.now() - hamDragged < 400 && e.target.closest?.('#hamMenu')) return;   // the tap that ended a drag
   const h = e.target.closest?.('#hamMenu [data-h]');
   if (h) { FX.play('click'); hamToggle(false); const m = JSON.parse(h.dataset.h); return m.fn ? FN[m.fn](m, document) : openPanel(m); }
   if (!e.target.closest?.('#hamMenu')) hamToggle(false);

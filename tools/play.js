@@ -1,6 +1,6 @@
 'use strict';
 // node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms] [--js "code run in the page"]
-//   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide · [--steps "c:css|d:a>b|t:x,y|k:Key:ms|w:ms|s:name"] in order · [--after "js"] print a value at the end
+//   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide ("~css..." long-press first) · [--steps "c:css|d:a>b|t:x,y|k:Key:ms|w:ms|s:name"] in order · [--after "js"] print a value at the end
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--tour "x,y|x,y"] one screenshot per spot (camera only, OUT_t1..) · [--noui] hide the HUD · [--size 1600x900]
 //   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--cpu 4] slow the CPU down 4x like a phone
@@ -76,9 +76,10 @@ const BENCH = secs => new Promise(done => {
     // trusted input (the game ignores synthetic clicks as anti-bot): --click "sel1|sel2" taps each in turn; --hold "ArrowRight:1500" holds keys
     for (const sel of String(arg('click', '')).split('|').filter(Boolean)) { if (!await p.locator(sel).first().isVisible().catch(() => false)) { console.log('click: not on screen ' + sel); continue; } await p.locator(sel).first().click({ timeout: 3000 }).catch(e => errs.push('click ' + sel + ': ' + e.message.split('\n')[0])); await p.waitForTimeout(600); }
     const drag = async kv => {   // "css:dx:dy" press on it and slide by dx,dy · "a>b" slide from a's centre to b's centre
+      const hold = kv[0] === '~'; if (hold) kv = kv.slice(1);
       let [sel, dx, dy] = kv.split(':'); const [from, to] = sel.split('>'), box = async c => p.locator(c).first().boundingBox().catch(() => null), bb = await box(from); if (!bb) return console.log('drag: not on screen ' + from);
       const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; if (to) { const tb = await box(to); dx = tb.x + tb.width / 2 - x; dy = tb.y + tb.height / 2 - y; }
-      await p.mouse.move(x, y); await p.mouse.down();
+      await p.mouse.move(x, y); await p.mouse.down(); if (hold) await p.waitForTimeout(500);   // "~a>b" = long-press first
       for (let i = 1; i <= 10; i++) { await p.mouse.move(x + dx * i / 10, y + dy * i / 10); await p.waitForTimeout(30); }
       await p.mouse.up(); await p.waitForTimeout(500);
     };
