@@ -2221,6 +2221,7 @@ function findNear() {
     for (const p of P.values()) if (p.id !== myId && hgDown(p.id) && Math.hypot(p.x - m.x, p.y - m.y) < 1.5) return { id: 'hrev', type: 'hrev', icon: '🧶', label: 'ผูกข้อมือเรียกขวัญ', x: p.x, y: p.y };
     for (const [k, ix, iy] of HGV.here || []) if (Math.hypot(r.x + ix - m.x, r.y + iy - m.y) < 1.2) return { id: 'hpick', type: 'hpick', icon: HGV.it?.[k]?.[1] || '✋', label: 'เก็บ' + (HGV.it?.[k]?.[0] || ''), x: r.x + ix, y: r.y + iy };
   }
+  { const ta = me?.tomeAt; for (const s of G.stations) if (s.type === 'tome') { const on = ta && ta[0] === s.n; s.x = on ? ta[1] : -99; s.y = on ? ta[2] : -99; } }   // 📕 only your next tome, at today's random spot (the rest stay hidden)
   let best = null, bd = 1e9;
   for (const s of G.stations) {
     if (s.until && Date.now() + clockOff >= s.until) continue;
@@ -7710,6 +7711,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01tomerand', d: '1 ธ.ค.', items: ['📕 ตำราลับย้ายที่ซ่อนแบบสุ่มทุกวัน (ยังอยู่แถวตึกตามคำใบ้) · เล่มที่ยังไม่ปลด หรือยังไม่ถึงคิวของคุณ จะไม่โผล่ให้เห็นแล้ว'] },
   { v: '2026-12-01hamgrp', d: '1 ธ.ค.', items: ['☰ เมนูจัดเป็นหมวดแล้ว: เล่น · สังคม · ผลงาน · ระบบ หาง่ายขึ้น', '✋ แตะค้างที่ปุ่มในเมนู ☰ แล้วลาก เพื่อจัดเรียงเองได้'] },
   { v: '2026-12-01bugham', d: '1 ธ.ค.', items: ['🐞 ปุ่มแจ้งบั๊กย้ายออกมาไว้ในเมนู ☰ แล้ว หาง่าย ไม่ต้องเข้า lifebook'] },
   { v: '2026-12-01mktqty', d: '1 ธ.ค.', items: ['🐛 ตลาดกลาง: เลือกจำนวน/ราคาที่จะขายแล้ว ไม่เด้งกลับเป็น "ทั้งหมด" เองอีก'] },

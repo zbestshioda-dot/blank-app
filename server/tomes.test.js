@@ -29,3 +29,9 @@ T('cheat: needs the tome, once a day', () => {
   assert.ok(M.cheat(a, 'NOSLEEP', 5).again); assert.ok(!M.cheat(a, 'NOSLEEP', 6).again);
   assert.equal(M.cheat(a, 'hello', 6), null);
 });
+T('random spot: only free spots near the building, away from others, same all day, moves between days', () => {
+  const free = (x, y) => !(x > 10.5 && x < 11.5), c = M.spotCands(10, 5, free, [{ x: 7, y: 5.2 }]);
+  assert.ok(c.length > 5); assert.ok(c.every(([x, y]) => free(x, y) && Math.abs(x - 10) >= 1.5 && Math.hypot(x - 7, y - 5.2) >= 1.4));
+  assert.equal(M.pick(c.length, '2026-12-01', 3, 's'), M.pick(c.length, '2026-12-01', 3, 's'));
+  const days = new Set(Array.from({ length: 20 }, (_, i) => M.pick(c.length, '2026-12-' + (i + 10), 3, 's'))); assert.ok(days.size > 3);
+});

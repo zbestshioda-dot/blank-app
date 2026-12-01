@@ -50,4 +50,12 @@ function cheat(a, text, day) {
   if (u.u.includes(n)) return { n, again: 1 };
   u.u.push(n); return { n };
 }
-module.exports = { TOMES, GEMS, DONE_GEMS, DONE_FRAME, START, WEEK, inH, open, thaiDow, take, cheat };
+// 🎲 where a tome hides today: around its building's front (the riddle still names the building), a new spot every Thai day.
+// cands(n) = the free spots near that building; salt = a secret per server, so the public code cannot tell the spot
+function spotCands(bx, by, free, others) {
+  const c = [];
+  for (let dx = -4.5; dx <= 4.5; dx += 1) for (const dy of [.2, .8, 1.4]) { const x = +(bx + dx).toFixed(2), y = +(by + dy).toFixed(2); if (Math.abs(dx) >= 1.5 && free(x, y) && !others.some(o => Math.hypot(o.x - x, o.y - y) < 1.4)) c.push([x, y]); }
+  return c;
+}
+const pick = (len, day, n, salt) => { let h = 2166136261; for (const ch of `${day}|${n}|${salt}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) % len; };
+module.exports = { spotCands, pick, TOMES, GEMS, DONE_GEMS, DONE_FRAME, START, WEEK, inH, open, thaiDow, take, cheat };
