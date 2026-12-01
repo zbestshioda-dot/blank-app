@@ -1520,7 +1520,7 @@ function bgmLoad(k, ac) {
 }
 function bgmTick() {
   const ac = FX.ctx(); if (!ac || ac.state !== 'running') return;   // audio starts after the first tap
-  const inGame = !!(G && me), want = !FX.opts.music || $('#introOv video') ? null : !inGame ? 'login' : hgIn() ? (BGM.raw.haunt === 0 ? null : 'haunt') : (h => h >= 6 && h < 18.5 ? 'day' : 'night')(hourNow());   // day: the melody-only track (back by request)
+  const inGame = !!(G && me), want = !FX.opts.music || $('#introOv video') ? null : !inGame ? 'login' : hgIn() ? (BGM.raw.haunt === 0 ? null : 'haunt') : (m => m && roomOf(m.x, m.y)?.rk === 'bar')(P.get(myId)) ? 'login' : (h => h >= 6 && h < 18.5 ? 'day' : 'night')(hourNow());   // day: the melody-only track (back by request) · 🍸 the bar: the full song
   for (const k of ['login', 'day', 'night', 'haunt']) {
     const target = k === want ? BGM.vol : 0;
     if (target > 0 && !BGM.src[k]) {
@@ -1918,7 +1918,7 @@ function resize() {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cvNew = true; }
   TS = Math.round(clamp(Math.min(VW, VH) / 9.5, 34, 54) * zoomMul);   // whole pixels: tile seams stay put while scrolling
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { const fold = Math.abs(innerWidth - VW) > 80; resize(); if (fold) gfxRecover(); }); resize();   // 📱 folding / unfolding a phone can wipe cached pictures (names, minimap): redraw them
 cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); zoomMul = clamp(zoomMul * (e.deltaY < 0 ? 1.1 : 1 / 1.1), .7, 1.6); try { localStorage.setItem('lt_zoom', zoomMul.toFixed(2)); } catch { } resize(); }, { passive: false });
 
 let down = null, mouseHold = null, lastPtrMouse = false;
@@ -2274,6 +2274,7 @@ const gymBeat = { n: 0 };
   setTimeout(gymPulse, 800 - performance.now() % 800);
 })();
 const nmNear = () => { const m = P.get(myId); return !!(NMV?.open && m && Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y) < 3); };   // 🏮 tap the big button at the stall
+const ltsNear = () => { const m = P.get(myId); return !!(LTS.near && m && areaOf(m.x, m.y)?.id === 'town'); };
 const busNear = () => { const m = P.get(myId); return !!(BUS?.on && m && Date.now() + clockOff < BUS.until && Math.hypot(m.x - BUS.x, m.y - BUS.y) < 4); };
 // 📜 standing by something the town built (not the bridge you walk on): its plaque with the builders' names
 const projNear = () => { const m = P.get(myId); if (!m || !PROJ?.done?.length || areaOf(m.x, m.y)?.id !== 'town') return null;
@@ -2286,6 +2287,7 @@ function onAction() {
   if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
   if (nmNear()) { send({ t: 'nm', op: 'view' }); return openPanel({ kind: 'nightmkt' }); }   // 🏮 at the night-market stall
+  if (!near && ltsNear()) return FN.openLotto();   // 🎫 by the lottery seller: the big button (the pop-up button was in the way)
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
   if (near.type === 'ball') return fbKick();
@@ -2458,6 +2460,7 @@ function frame(t) {
   else if (busNear()) { ab.classList.remove('idle', 'closed'); actIco('🚌'); ACT_LBL.v = 'ขึ้นรถสาย 99'; }
   else if (TT.p = talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
   else if (nmNear()) { ab.classList.remove('idle', 'closed'); actIco('🏮'); ACT_LBL.v = 'ตลาดนัด'; }
+  else if (!near && ltsNear()) { ab.classList.remove('idle', 'closed'); actIco('🎫'); ACT_LBL.v = 'ซื้อลอตเตอรี่'; }
   else if (!near && projNear()) { ab.classList.remove('idle', 'closed'); actIco('📜'); ACT_LBL.v = 'อ่านป้าย'; }
   else if (near) {
     ab.classList.remove('idle'); let ico = near.icon;
@@ -2535,6 +2538,12 @@ function draw(t) {
     if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
     if (s.type === 'gplot') { drawPlot(s, px, py, t); continue; }
     const isNear = near && near.id === s.id;
+    if (s.type === 'door' || s.type === 'exit') {   // 🚪 a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
+      if (s.type === 'door' && s.house === undefined && !isOpen(s.bld) || s.renov) continue;
+      const a = (isNear ? .75 : .42) + Math.sin(t / 380) * .12, gr = ctx.createRadialGradient(px, py, 0, px, py, TS * .95);
+      gr.addColorStop(0, `rgba(255,50,40,${a})`); gr.addColorStop(.55, `rgba(255,40,30,${a * .45})`); gr.addColorStop(1, 'rgba(255,40,30,0)');
+      ctx.save(); ctx.fillStyle = gr; ctx.translate(px, py); ctx.scale(1, .5); ctx.translate(-px, -py); ctx.beginPath(); ctx.arc(px, py, TS * .95, 0, 7); ctx.fill(); ctx.restore(); continue;
+    }
     if (isNear) { ctx.fillStyle = 'rgba(255,201,77,.35)'; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, TS * .85, TS * .4, 0, 0, 7); ctx.fill(); ctx.stroke(); }
   }
   if (near?.type === 'umb') { const u = near.npc, px = (u.rx ?? u.x) * TS + X, py = (u.ry ?? u.y) * TS + Y, pr = 1 + Math.sin(t / 220) * .06; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .05, TS * .75 * pr, TS * .38 * pr, 0, 0, 7); ctx.stroke(); }
@@ -2601,7 +2610,7 @@ function draw(t) {
         sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
     else if (k === 5) drawCar(e, X, Y);
-    else if (k === 6) drawPet(e, X, Y, t);
+    else if (k === 6) { drawPet(e, X, Y, t); if (e === XMAS_DEER) xmasSign(X, Y, t); }
     else if (k === 7) drawMisThing(e, X, Y, t);
     else if (k === 8) drawRideThing(e, X, Y, t);
     else if (k === 9) { const b2 = rideBottom(e), H0 = rH('car_base', RG.car.w); rdraw('car_roof', e.cx * TS + X, (b2 - H0 + .45) * TS + Y, RG.car.roofW, .5, .93, false, Math.sin(t / 900) * .012); }
@@ -4476,7 +4485,6 @@ function spiritBtn() {   // a talk button when you stand by a ghost (seers) or b
   if (m && me) {
     const g = GHOSTS.find(g => areaOf(m.x, m.y)?.id !== undefined && Math.hypot(m.rx - g.x, m.ry - g.y) < 2.4);
     if (g) act = ['👻 คุยกับผี', () => openPanel({ kind: 'ghostw', gid: g.id })];
-    else if (LTS.near && areaOf(m.x, m.y)?.id === 'town') act = ['🎫 ซื้อลอตเตอรี่', () => FN.openLotto()];
     else if ((me.virtue || 0) <= -1000 && me.career !== 'shaman' && Math.hypot(m.rx - SHM.x, m.ry - SHM.y) < 2.6 && areaOf(m.x, m.y)?.id === 'town') act = ['🧿 คุยกับหมอผี', () => openPanel({ kind: 'shamanjoin' })];
   }
   if (!act) { if (b) b.classList.add('hidden'); return; }
@@ -6647,13 +6655,22 @@ function czHtml(k, st) {
 }
 // 🎄 Christmas limited items: the showcase in the square (a reindeer in front of the sleigh), its panel, and a once-a-day popup
 const XMAS_DEER = { id: 'reindeer', x: 59.0, y: 36.0, hop: -1e9, hopDur: 1, big: 1, moving: false, view: 'side', flip: true, owner: 0 };
+function xmasSign(X, Y, t) {   // 🎄 a sign over the showcase: players did not know it is for sale here
+  const cx = 60.2 * TS + X, cy = 34.2 * TS + Y + Math.sin(t / 400) * TS * .06, fs = Math.max(11, Math.round(TS * .3)), tx = '🎄 ขายที่นี่! เดินมาแตะซื้อได้เลย';
+  ctx.save(); ctx.font = `600 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(tx).width + fs * 1.4, h = fs * 1.9;
+  ctx.fillStyle = '#c62f2f'; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - fs * .4, cy + h / 2); ctx.lineTo(cx, cy + h / 2 + fs * .5); ctx.lineTo(cx + fs * .4, cy + h / 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(tx, cx, cy + 1); ctx.restore();
+}
 const xmasLeft = () => Math.max(0, Math.ceil(((G?.xmasEnd || 0) - Date.now() - clockOff) / 864e5));
 function xmasHtml() {
   const left = xmasLeft(); if (!left) return '<h2>🎄 ของรุ่นจำกัดคริสต์มาส</h2><div class="sub">หมดเขตขายแล้ว แล้วพบกันใหม่เทศกาลหน้า!</div>';
   const pt = G.pets.reindeer, v = G.shop.vehicles.sleigh, hasP = (me.pets || []).includes('reindeer'), hasV = (me.vehicles || []).includes('sleigh');
-  const card = (cv, name, gem, has, go, where) => `<div class="look fcard ${has ? 'on' : ''}">${cv}<small>${name}</small><em>💎${gem}</em>${has ? '<span class="tag">มีแล้ว ✓</span>' : B(`พาไป${where}`, { fn: 'xmasGo', key: go }, 'primary')}</div>`;
+  const sh = G.stations.find(x => x.id === 'xmas_show'), near = sh && areaOf(me.x, me.y)?.id === sh.area && Math.hypot(me.x - sh.x, me.y - sh.y) < sh.r + .8;
+  const card = (cv, name, gem, has, go) => `<div class="look fcard ${has ? 'on' : ''}">${cv}<small>${name}</small><em>💎${gem}</em>${has ? '<span class="tag">มีแล้ว ✓</span>' : near ? B(`💎${gem} ซื้อเลย`, { t: 'act', st: 'xmas_show', a: 'buy', ...go }, 'primary', !me.gemInf && (me.gems || 0) < gem) : B('📍 พาไปซื้อที่มุมโชว์', { fn: 'xmasGo', key: 'xmas_show' }, 'primary')}</div>`;
   return `<h2>🎄 ของรุ่นจำกัดคริสต์มาส</h2><div class="jobbox" style="text-align:center">⏰ ขายถึง <b>31 ธ.ค.</b> เท่านั้น · เหลืออีก <b>${left} วัน</b><br><small>หลังจากนั้นเลิกขายถาวร (คนที่ซื้อไปแล้วได้เก็บไว้ตลอด)</small></div>
-    <div class="looks">${card(`<canvas data-pet="reindeer" width="84" height="84"></canvas>`, `${pt.icon} ${esc(pt.name)}`, pt.gem, hasP, 'petshop1', 'ร้านสัตว์เลี้ยง')}${card(`<canvas class="vfit" data-spr="w_sleigh_s" width="150" height="84"></canvas>`, `${v.icon} ${esc(v.name)} · ไม่ต้องมีใบขับขี่`, v.gem, hasV, 'dealer', 'โชว์รูมรถ')}</div>
+    <div class="looks">${card(`<canvas data-pet="reindeer" width="84" height="84"></canvas>`, `${pt.icon} ${esc(pt.name)}`, pt.gem, hasP, { pet: 'reindeer' })}${card(`<canvas class="vfit" data-spr="w_sleigh_s" width="150" height="84"></canvas>`, `${v.icon} ${esc(v.name)} · ไม่ต้องมีใบขับขี่`, v.gem, hasV, { v: 'sleigh' })}</div>
     <div class="sub">💡 ใส่ 🎅 ชุดซานต้า (ของขวัญปีใหม่ในจดหมาย) ขี่รถเลื่อน จูงเรนเดียร์ ครบชุดเท่สุดในเมือง!${(me.gems || 0) < pt.gem ? ' · เพชรไม่พอ? 💳 บัตรรายเดือนคุ้มสุด' : ''}</div>`;
 }
 setTimeout(function xmasDaily() {
@@ -7778,6 +7795,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01xmasbuy', d: '1 ธ.ค.', items: ['🛷 รถเลื่อน + 🦌 เรนเดียร์: มีป้ายบอก กดซื้อที่มุมโชว์ริมถนนได้เลย (ไม่ขายในร้านแล้ว)', '🚪 ทางเข้าร้านมีแสงแดงเรือง เห็นง่ายว่าเข้าได้ · เข้าร้านมีชื่อร้านขึ้นกลางจอ', '🎫 ซื้อลอตเตอรี่ใช้ปุ่มใหญ่แทน ไม่มีปุ่มกลางจอเกะกะ', '📱 พับ/กางจอแล้วชื่อไม่หาย มินิแมพไม่ดำ', '🐄 ฟาร์มปศุสัตว์อยู่ในแผนที่แล้ว · 🍸 ร้านเหล้าเปิดเพลงเต็ม', '🧹 เอากระบองเพชรร้านต้นไม้ กระเป๋าในมหาลัย ตู้ในหอสมุดออก · ฝาท่อกลับเป็นแบบเก่า · เสี่ยเสือไม่ยืนซ้อนเจ๊ศรี · พื้นใต้เสาไฟหมู่บ้านไม่เป็นถนนแล้ว'] },
   { v: '2026-12-01phdrag', d: '1 ธ.ค.', items: ['📱 ลากแอปในมือถือ: ไอคอนลอยตามนิ้วแล้ว เหมือนมือถือจริง'] },
   { v: '2026-12-01sqsign', d: '1 ธ.ค.', items: ['📋 บอร์ดหน้าศาลาประชาคมมีป้ายชื่อ "ประกาศเมือง" แล้ว'] },
   { v: '2026-12-01nostar', d: '1 ธ.ค.', items: ['⭐ เอาปุ่มดาวออก: 7 วัน ข่าวเมือง รถสาย 99 เทศกาล ย้ายไปอยู่ใน ☰ เมนู', '🚌 ตั๋วสาย 99 ย้ายเข้ามือถือ'] },
@@ -8580,7 +8598,7 @@ const NEWS = [
   ] },
   { v: '2026-11-23at', d: '21 พ.ย.', items: [
     '💳 <b>บัตรรายเดือน ฿39</b> รับ 💎100 ทันที + กดรับ 💎20 ทุกวัน 30 วัน รวม 💎700 (ถ้าซื้อเพชรแยก ~160 LC) · มีป้าย 💳 ข้างชื่อ · ซื้อได้ที่ 💎 เติมเงิน',
-    '🎄 <b>ของรุ่นจำกัดคริสต์มาส</b> ขายถึง 31 ธ.ค. เท่านั้น: 🦌 เรนเดียร์จมูกแดง (💎400) ที่ร้านสัตว์เลี้ยง · 🛷 รถเลื่อนซานต้า (💎600 ไม่ต้องมีใบขับขี่) ที่โชว์รูมรถ · ใส่ชุดซานต้าคู่กันเท่สุด!',
+    '🎄 <b>ของรุ่นจำกัดคริสต์มาส</b> ขายถึง 31 ธ.ค. เท่านั้น: 🦌 เรนเดียร์จมูกแดง (💎400) · 🛷 รถเลื่อนซานต้า (💎600 ไม่ต้องมีใบขับขี่) ซื้อได้ที่มุมโชว์ริมถนนลานจัตุรัส · ใส่ชุดซานต้าคู่กันเท่สุด!',
   ] },
   { v: '2026-11-23as', d: '21 พ.ย.', items: [
     '🎰 <b>คาสิโน Lifetown เปิดแล้ว!</b> ตึกใหม่หัวลานจัตุรัส (ทิศเหนือ) · สล็อต 🎰 ไฮโล 🎲 รูเล็ต 🎡 แบล็กแจ็ก 🃏 · เล่นด้วยเงินในเกมเท่านั้น แทงครั้งละ 10 LC–5,000 · ได้เกิน 20,000 LC ประกาศทั้งเมือง!',
@@ -9761,7 +9779,7 @@ function renderPanel(p) {
       return `<h2>🎓 มหาวิทยาลัย</h2><div class="sub">${hoursTxt('school')} · ลงทะเบียนที่นี่ แล้ว<b>นั่งเรียนที่โต๊ะเรียน</b>ตามเวลา · สอบใบขับขี่ย้ายไปที่โชว์รูมรถแล้ว</div><div class="list">${degRow}${rows}</div>`;
     }
     case 'pets': case 'petshop': {
-      const shopMode = p.kind === 'petshop', have = me.pets || [], ids = Object.keys(G.pets).filter(id => (!G.pets[id].until || Date.now() + clockOff < G.pets[id].until || (me.pets || []).includes(id)) && (!G.pets[id].adm || (me.pets || []).includes(id))).sort((a, b) => !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
+      const shopMode = p.kind === 'petshop', have = me.pets || [], ids = Object.keys(G.pets).filter(id => (!G.pets[id].until || !shopMode && (me.pets || []).includes(id)) && (!G.pets[id].adm || (me.pets || []).includes(id))).sort((a, b) => !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
       const card = id => { const pt = G.pets[id], own = have.includes(id), on = me.pet === id;
         const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
         const nm = me.pnames?.[id], nameBtn = own && !shopMode ? B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : '';
@@ -9853,7 +9871,7 @@ function renderPanel(p) {
       const drive = !hasDL ? itemRowRaw('🪪', 'สอบใบขับขี่', `ค่าสอบ ${money(dl.price)} · ตอบคำถามจราจร 3 ข้อ ต้องถูกทุกข้อ · ต้องต่ออายุทุกปีในเกม (${money(dl.renew)})`, B('📝 สอบ', { t: 'act', st, a: 'dtest' }, 'good'))
         : itemRowRaw('🪪', `ใบขับขี่ ${licExp('driving') ? '<span class="tag" style="background:var(--bad)">หมดอายุ</span>' : ''}`, licExp('driving') ? 'หมดอายุแล้ว — ต่ออายุเพื่อทำงานไรเดอร์ต่อ' : `ใช้ได้อีก ${leftD} วันในเกม (1 ปี = 60 วันในเกม = 1 วันจริง)`, B(`ต่ออายุ ${money(dl.renew)}`, { t: 'act', st, a: 'renew' }, licExp('driving') ? 'primary' : '', !licExp('driving') && leftD > 60));
       const tab = ['car', 'gem'].includes(p.vtab) ? p.vtab : 'moto', lic = (me.licenses || []).includes('driving'), mine = me.vehicles || [];
-      const cards = Object.entries(G.shop.vehicles).filter(([k, v]) => (!v.hidden && (!v.admin || me.admin) && (!v.until || Date.now() + clockOff < v.until) || (me.vehicles || []).includes(k)) && (tab === 'gem' ? !!v.gem : v.kind === tab && !v.gem) && (!v.job || v.job === me.career)).sort((a, b) => (a[1].gem || a[1].price) - (b[1].gem || b[1].price)).map(([key, v]) => {
+      const cards = Object.entries(G.shop.vehicles).filter(([k, v]) => (!v.hidden && (!v.admin || me.admin) && !v.until || (me.vehicles || []).includes(k)) && (tab === 'gem' ? !!v.gem : v.kind === tab && !v.gem) && (!v.job || v.job === me.career)).sort((a, b) => (a[1].gem || a[1].price) - (b[1].gem || b[1].price)).map(([key, v]) => {
         const has = mine.includes(key), on = me.ride === key, need = v.license && !lic, cost = v.gem ? `💎${v.gem.toLocaleString()}` : money(v.price), afford = v.gem ? me.gemInf || (me.gems || 0) >= v.gem : me.money >= v.price;
         const btn = has ? `<div class="col2">${B(on ? '✓ ใช้อยู่' : `${v.icon} ขี่`, { t: 'ride', v: key, on: 1 }, on ? 'primary' : 'good', on)}${v.gem ? '' : B(`ขาย ${money(Math.round(v.price * .6))}`, { t: 'act', st, a: 'sell', v: key }, 'warn')}</div>` : v.locked ? B('🔒 เร็วๆ นี้', { t: 'act', st, a: 'buy', v: key }, '', true) : B(need ? '🪪 ต้องมีใบขับขี่' : cost, { t: 'act', st, a: 'buy', v: key }, need ? '' : v.gem ? 'primary' : 'good', need || !afford);
         return `<div class="look fcard vcard ${has ? 'on' : ''}"><canvas class="vfit" data-spr="w_${key}_s" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small><em>ความเร็ว ×${v.speed}${v.license ? '' : ' · ไม่ต้องมีใบขับขี่'}${v.job ? ' · เฉพาะตำรวจ' : ''}${v.aura ? ' · ✨ออร่า' : ''}${v.fly ? ' · บินข้ามทุกอย่าง' : ''}</em>${v.until && !has ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; }).join('');
@@ -10603,10 +10621,10 @@ fetch('assets/pets.json?v=5').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v49').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v50').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v49';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v50';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -10801,7 +10819,7 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.26 * day; g.drawImage(bakeBuf, 0, 0); g.restore();
 }
 function drawTile(ch, tx, ty, px, py, tm) {
-  if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n[0] === c && n[1] === c || n[2] === c && n[3] === c) || (n.some(c => ',kcp'.includes(c)) && (() => { const g = n.filter(c => 'ms.f'.includes(c)), k = c => g.filter(x => x === c).length; return g.sort((x, y) => k(y) - k(x))[0]; })()) || [...',kcp'].find(c => n.includes(c)) || under(tx, ty); }   // a post inside a pavement keeps it (not the road beside it); a post at its edge stands on the ground (no stone square under temple lamps)
+  if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n[0] === c && n[1] === c || n[2] === c && n[3] === c) || (n.some(c => ',kcp'.includes(c)) && (() => { const g = n.filter(c => 'ms.f'.includes(c)), k = c => g.filter(x => x === c).length; return g.sort((x, y) => k(y) - k(x))[0]; })()) || [...',kcp'].find(c => n.includes(c)) || (n.filter(c => c === '.').length >= 2 ? '.' : under(tx, ty)); }   // (a lamp on the grass by a road: grass, not a road square) a post inside a pavement keeps it (not the road beside it); a post at its edge stands on the ground (no stone square under temple lamps)
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
@@ -10991,7 +11009,7 @@ function silhouettes() {
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
-  chCache.clear(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); shadowAtlas = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); shadowAtlas = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
@@ -11427,6 +11445,7 @@ function openMap(mapId, keepScroll) {
     if (pa) pin('ride_carousel', '🎡', 'สวนสนุก', 'เครื่องเล่น ร้านขนม ลูกโป่ง', pa.x + pa.w / 2, pa.y + pa.h / 2);
     if (P0) pin('seat_fb8_0', '⚽', 'สนามฟุตบอล', 'เตะบอลกับเพื่อน นั่งดูบนอัฒจันทร์', P0.x + P0.w / 2, P0.y + P0.h / 2);
     if (STN('pshop_sq')) pin('pshop_sq', '⛲', 'ลานน้ำพุ', 'ม้านั่ง · รถไอติม & ขนม', 56.5, 58.5);
+    if (G.ranch && STN('ranch')) pin('ranch', '🐄', 'ฟาร์มปศุสัตว์', 'ไก่ หมู วัว · งานคนเลี้ยงสัตว์', (G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2);
   }
   const staffPl = [];   // (job staff pins were taken off the map)
   // place markers: the place's own symbol on a light badge (no numbered black dots); job staff are person pins with their career's symbol
@@ -11820,8 +11839,11 @@ function layoutFurniture() {
     }
   }
 }
+const RT = { id: null, t0: 0, last: 0 };   // 🏪 the place's name shows big in the middle of the screen for a moment on walking in
 function drawRoomLabels(r, X, Y, t) {
   if (r.rk === 'haunt') return;   // in the dark house the status pill says it all
+  if (RT.id !== r.id || t - RT.last > 1500) { RT.id = r.id; RT.t0 = t; } RT.last = t;
+  { const k = (t - RT.t0) / 2400; if (k < 1 && r.rk !== 'house') { const fs = Math.round(clamp(VW / 14, 20, 34)); ctx.save(); ctx.globalAlpha = Math.min(1, k * 6, (1 - k) * 4); sign(`${r.icon} ${r.label}`, VW / 2, VH * .3 - Math.min(1, k * 6) * 8, { size: fs, bg: 'rgba(40,26,14,.85)', color: '#ffe9a8' }); ctx.restore(); } }
   const px = r.x * TS + X, py = r.y * TS + Y;
   const h = r.rk === 'house' ? wd?.houses?.[r.house] : null;
   const exit = r.floor || r.rk === 'jail' ? '' : '  ·  ⬇ ทางออก';   // the room's name sits at the bottom with the way out (on the top wall it covered the desk staff's name tags)

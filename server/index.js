@@ -3710,7 +3710,8 @@ function act(a, m) {
   }
   const h = hourNow();
   if (!D.isOpen(s.type, h) && !(s.type === 'restaurant' && m.a === 'pickup')) { const o = D.HOURS[s.type]; return toast(a, `${s.label} ปิดแล้ว (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
-  const key = (s.type === 'door' && s.house !== undefined ? 'house' : s.type) + '.' + m.a;
+  let key = (s.type === 'door' && s.house !== undefined ? 'house' : s.type) + '.' + m.a;
+  if (key === 'xmasshow.buy') { if (m.pet !== 'reindeer' && m.v !== 'sleigh') return; key = m.pet ? 'petshop.buy' : 'dealer.buy'; }   // 🎄 bought right at the showcase (no longer sold in the shops)
   if (/^(slot|hilo|roul|bj)$/.test(s.type)) return czAct(a, s, m);
   if (s.type === 'bar' && m.a !== 'apply' || s.type === 'bstage') return barAct(a, s, m);
   if (/^(condo|celev|cbed)$/.test(s.type)) return condoAct(a, s, m);
@@ -4321,6 +4322,7 @@ function act(a, m) {
     }
     case 'petshop.buy': {                                  // adopt a pet at a pet shop (kept forever) and bring it out
       m.id = m.pet; const P = D.PETS[m.id]; if (!P || P.adm) return;
+      if (P.until && s.type !== 'xmasshow') return toast(a, '🎄 ของรุ่นจำกัด ซื้อได้ที่มุมโชว์คริสต์มาสริมถนนลานจัตุรัส', '🎄', false);
       if (P.until && now() >= P.until && !(a.pets || []).includes(m.id)) return toast(a, 'หมดเขตขายแล้ว (ของรุ่นจำกัด)', '🎄', false);
       a.pets = a.pets || [];
       if (a.pets.includes(m.id)) return toast(a, `คุณมี${P.name}แล้ว`, 'ℹ️', false);
@@ -4600,6 +4602,7 @@ function act(a, m) {
       }
       if (own) return toast(a, `มี${v.name}แล้ว`, 'ℹ️', false);
       if (v.until && now() >= v.until) return toast(a, 'หมดเขตขายแล้ว (ของรุ่นจำกัด)', '🎄', false);
+      if (v.until && s.type !== 'xmasshow') return toast(a, '🎄 ของรุ่นจำกัด ซื้อได้ที่มุมโชว์คริสต์มาสริมถนนลานจัตุรัส', '🎄', false);
       if (v.job && a.career !== v.job) return toast(a, `${v.name} ขายเฉพาะตำรวจ`, '🚓', false);
       if (v.license && !(a.licenses || []).includes(v.license)) return toast(a, 'ต้องมีใบขับขี่ก่อน สอบได้ที่โชว์รูมรถ 🪪', '🪪', false);
       if (v.gem && isAdmin(a)) { /* admins: unlimited diamonds */ }
