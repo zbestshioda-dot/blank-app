@@ -7519,7 +7519,7 @@ const passIco = (r, of) => r.outfit ? (of ? ['🎽', 'ชุดพิเศษ']
 function passShopHtml(R, back) {
   const sum = (a, k) => a.reduce((s, r) => s + (r[k] || 0), 0), pG = sum(R.premR, 'gems'), pE = sum(R.premR, 'eggs'), pM = sum(R.premR, 'money');
   const ic = (a, n) => a.map((r, i) => [r, i + 1]).filter(([r]) => r.outfit || r.eggs || r.gems >= 20).slice(-n).reverse().map(([r, t]) => { const [e, q] = passIco(r, R.of); return `<i><b>${e}</b><small>${q}</small><u>${t}</u></i>`; }).join('');
-  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2><div class="vp vpShop">
+  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2><div class="vp vpShop"><div class="vpHero"></div>
     <div class="vpCard"><span class="vpBadge">🆓</span><h3>พาสฟรี</h3><ul><li>💎 เพชรรวม ${sum(R.free, 'gems')}</li><li>🥚 ไข่สัตว์เลี้ยง ${sum(R.free, 'eggs')} ใบ</li><li>💰 เงินรวม ${money(sum(R.free, 'money'))}</li><li>⭐ เล่น 1 นาที = 1 แต้ม</li></ul><div class="vpIcs">${ic(R.free, 3)}</div><div class="vpPrice">ฟรี</div><button disabled>✅ มีแล้ว</button></div>
     <div class="vpCard gold"><span class="vpBadge">👑</span><h3>พาสพรีเมียม</h3><ul>${R.of ? '<li>🎽 ชุดพิเศษประจำเดือน (ไม่มีขายที่อื่น)</li>' : ''}<li>💎 เพชรรวม ${pG}+</li><li>🥚 ไข่สัตว์เลี้ยง ${pE} ใบ</li><li>💰 เงินรวม ${money(pM)}</li><li>🔥 รับย้อนหลังได้${back > 0 ? `ทันที ${back} ช่อง` : ''}</li></ul><div class="vpIcs">${ic(R.premR, 6)}</div>
       <div class="vpPrice">฿${R.thb}</div>${R.prem ? '<button disabled>✅ มีแล้วเดือนนี้</button>' : ''}<div class="vpBtns">${B('🎁 ส่งของขวัญ', { fn: 'passGift' }, 'vpGift', !R.pay)}${R.prem ? '' : B('ซื้อ', { fn: 'passBuy' }, 'vpBuy', !R.pay)}</div></div>
@@ -7864,7 +7864,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-01vpass', d: '1 ธ.ค.', items: ['🎟️ พาสเมืองโฉมใหม่! แถบรางวัลเลื่อนข้าง พรีเมียมบน ฟรีล่าง มีการ์ดใหญ่โชว์รางวัลขั้นถัดไป', '👑 หน้าเปิดพาสพรีเมียมแบบการ์ด เทียบฟรี/พรีเมียม ซื้อหรือส่งของขวัญให้เพื่อนได้'] },
+  { v: '2026-12-01vpass', d: '1 ธ.ค.', items: ['🎟️ พาสเมืองโฉมใหม่! แถบรางวัลเลื่อนข้าง พรีเมียมบน ฟรีล่าง มีการ์ดใหญ่โชว์รางวัลขั้นถัดไป', '🌌 ฉากท้องฟ้ากาแล็กซี่ ตราพาสทอง และน้องชุดหิมะประจำเดือน', '👑 หน้าเปิดพาสพรีเมียมแบบการ์ด เทียบฟรี/พรีเมียม ซื้อหรือส่งของขวัญให้เพื่อนได้'] },
   { v: '2026-12-02hud', d: '2 ธ.ค.', items: ['🗣️ จุดคุยกับคนในเมือง/พนักงานร้าน มีเสาแสงแบบเดียวกับทางเข้า', '🏪 ชื่อร้านตอนเข้าใช้ตัวอักษรใหญ่แบบเดียวกับชื่อเมือง และตัดชื่อให้สั้น ไม่บังปุ่ม', '📢 ป้ายประกาศเมืองย้ายขึ้นไปบนสุด · ปุ่มสีส้มตัวหนังสือเข้มขึ้น เห็นชัด · ฝาท่อเป็นวงรี · เอาบ้านไม้สมาคมประมง (ของตกแต่ง) ออก'] },
   { v: '2026-12-01gtadoor', d: '1 ธ.ค.', items: ['🚪 ทางเข้าตึกขึ้นเสาแสงชมพูแดงแบบ GTA เห็นชัดจากไกล'] },
   { v: '2026-12-01spui', d: '1 ธ.ค.', items: ['⚙️ God mode ประวัติการเงิน ความสำเร็จ และเมนูอื่นๆ หน้าตาเหมือนหน้าตั้งค่า: กล่องนุ่มๆ ปุ่มมน สวิตช์เปิด/ปิด'] },
