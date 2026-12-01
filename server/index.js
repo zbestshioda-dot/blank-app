@@ -11,6 +11,7 @@ const { turnOf } = require('./furnrot');
 const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
+const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const KEEPER = require('./keeper');
 const CR = require('./craft');
@@ -1512,6 +1513,7 @@ setInterval(() => { try { if (online.size || zn) znTick(); } catch (e) { console
 // ------------------------------------------------------------------ 🏚️ บ้านผีสิง: 1–3 players, 3 copies of the house (rules: server/haunt.js)
 // Ghosts are npcs (n.hg = kind) moved by npcTick; this glue keeps the queue, starts runs, pays and sends the state.
 const HG = require('./haunt'), HGC = HG.CFG;
+const FORT = require('./fortune');   // 🔮 real-life horoscope by birth weekday
 const hgRuns = new Array(D.HAUNT.n).fill(null);
 let hgQ = [], hgQT = 0, hgScanT = 0, hgCallT = 0;
 const hgRun = a => a && a.hgI != null ? hgRuns[a.hgI] : null;
@@ -1579,6 +1581,7 @@ function hgLobbyAct(a, m) {
   if (ww || zn) return toast(a, 'คืนนี้วุ่นวายเกินไป บ้านผีสิงปิดก่อน', '🏚️', false);
   if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgLobbyAll(); return send(a, hgLobby(a)); }
   if (a.hgI != null || !cd(a, 'hgq', 800, true)) return;
+  if (m.a === 'solo' && hgDayN(a) >= HGC.perDay && !isAdmin(a)) return toast(a, `วันนี้เล่นบ้านผีสิงครบ ${HGC.perDay} รอบแล้ว พรุ่งนี้มาใหม่นะ`, '🏚️', false);
   if (m.a === 'solo') { if (!hgStart([a.id], now())) toast(a, 'บ้านผีสิงเต็มทุกหลัง รอสักครู่นะ', '🏚️', false); return; }
   if (m.a === 'queue') {
     if (a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
@@ -1654,7 +1657,7 @@ function hgTick() {
       const g = gp.find(q => q.room === ps.find(p => p.id === id)?.room); if (g) { g.z.wait = HGC.stunMs / 1000; g.z.path = []; }
       { const o = online.get(id); if (o) send(o, { t: 'hgscare' }); }
       if (run.solo) {   // practising alone: no friend to revive you, so the ghost throws you back to the hall and takes 45 s
-        delete run.down[id]; run.end -= HGC.soloHit; const o = online.get(id); if (g) { const r = R[1 + Math.floor(Math.random() * 2)], sp = pick(HG.SPOTS[r.hk]); Object.assign(g.z, { area: r.id, x: r.x + sp[0], y: r.y + sp[1], path: [], wait: 3 }); }
+        delete run.down[id]; run.end -= HGC.soloHit; (run.safe ||= {})[id] = t + HGC.safeMs * 2; const o = online.get(id); for (const q of gp) if (q === g || q.z.area === R[0].id) { const r = R[1 + Math.floor(Math.random() * 2)], sp = pick(HG.SPOTS[r.hk]); Object.assign(q.z, { area: r.id, x: r.x + sp[0], y: r.y + sp[1], path: [], wait: 3 }); }   // the hall you land in is empty
         if (o) { teleport(o, R[0].x + 7, R[0].y + 6.5); toast(o, `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ถูกเหวี่ยงกลับโถงหน้าบ้าน (เวลา -${HGC.soloHit / 1000} วิ)`, '👻', false); }
         continue;
       }
@@ -3490,42 +3493,6 @@ function eggMayor(a, bn) {
   send(a, { t: 'egg', k: 'mayor', name: bn.name, gems: D.EGG.mayorGems });
   const bs = mayorPool().filter(n => n.id !== bn.id); if (bs.length) mayorBot = pick(bs).id;   // the mayor slips away into someone else
 }
-// 🔮 the fortune teller "sees" the player's real life: recent money flow, debts, job, phone contacts, pets — so the reading feels spot on
-function tarotSees(a, topic, good) {
-  const out = [], t0 = now() - 48 * 3600e3, L = (a.ledger || []).filter(e => e[0] >= t0 && !/แอดมิน/.test(e[2]));
-  const by = sign => { const m = {}; for (const e of L) if (Math.sign(e[1]) === sign) m[e[2]] = (m[e[2]] || 0) + Math.abs(e[1]); return Object.entries(m).sort((x, y) => y[1] - x[1]); };
-  const tin = L.filter(e => e[1] > 0).reduce((s, e) => s + e[1], 0), tout = L.filter(e => e[1] < 0).reduce((s, e) => s - e[1], 0);
-  const clean = w => String(w).replace(/^[^\p{L}\p{N}]+/u, '').trim() || w;
-  const initial = n => (String(n).replace(/^[\sเแโใไ"'(]+/, '')[0] || String(n)[0] || '?');
-  const days = Math.max(1, Math.floor((now() - (a.created || now())) / 864e5));
-  if (topic === 'money') {
-    const exp = by(-1)[0], inc = by(1)[0];
-    if ((a.loan || 0) > 0) out.push(`แม่หมอเห็นเงาหนี้ ${money(a.loan)} เกาะติดตัวคุณอยู่... เรื่องนี้กวนใจคุณมากกว่าที่ยอมรับใช่ไหม`);
-    if (exp && exp[1] >= 100) out.push(`สองวันมานี้ เงินของคุณไหลออกไปกับ "${clean(exp[0])}" มากที่สุด ถึง ${money(exp[1])}`);
-    if (inc && inc[1] >= 100) out.push(`ทางเงินที่เปิดให้คุณที่สุดตอนนี้คือ "${clean(inc[0])}" ${good ? 'ไพ่บอกว่าทางนี้ยังรุ่งต่อ' : 'แต่อย่าพึ่งทางเดียว'}`);
-    if (tin + tout > 0) out.push(tout > tin ? `เงินออกมากกว่าเงินเข้าอยู่ ${money(tout - tin)} ไพ่ใบนี้มาเตือนพอดี` : `เงินเข้ามากกว่าออก ${money(tin - tout)} พลังเงินของคุณกำลังขึ้น`);
-    if (a.money > 5000 && a.money > (a.bank || 0) * 3) out.push(`คุณถือเงินสดไว้ถึง ${money(a.money)} แต่ฝากธนาคารไว้แค่ ${money(a.bank || 0)}... แม่หมอว่าเก็บไว้ในที่ปลอดภัยบ้างนะ`);
-    if (!out.length) out.push(`กระแสเงินของคุณช่วงนี้นิ่งเงียบ เหมือนน้ำที่รอวันไหล`);
-  } else if (topic === 'work') {
-    const c = a.career && a.career !== 'none' && D.CAREERS[a.career], wk = by(1).find(([w]) => !/ขาย|ตกปลา|ลอตเ|หุ้น|ของขวัญ|มินิเกม/.test(w));
-    out.push(c ? `ไพ่เห็นคุณในชุด${c.name} ${c.icon || ''}` : `ไพ่เห็นว่าคุณยังไม่ปักหลักกับงานประจำ ใจยังลังเลอยู่`);
-    if (wk && wk[1] >= 100) out.push(`สองวันนี้งานที่ทำเงินให้คุณมากที่สุดคือ "${clean(wk[0])}" (${money(wk[1])})`);
-    out.push(`คุณอยู่เมืองนี้มา ${days} วันแล้ว ${days < 3 ? 'ยังเป็นช่วงตั้งตัว ทุกอย่างกำลังเริ่ม' : days < 14 ? 'กำลังเข้าที่เข้าทาง' : 'ประสบการณ์ของคุณคือทรัพย์สมบัติ'}`);
-    const g = a.gang && gangOf(a); if (g) out.push(`มีพวกพ้องจากแก๊ง "${g.name}" คอยหนุนหลังคุณอยู่`);
-  } else {
-    const cs = a.contacts || [], fav = cs.filter(c => c.fav), who = (fav.length ? fav : cs)[Math.floor(Math.random() * (fav.length || cs.length))];
-    if (who) out.push(good ? `มีคนที่ชื่อขึ้นต้นด้วย "${initial(who.n)}" ในโทรศัพท์ของคุณ... เขากำลังคิดถึงคุณอยู่` : `มีเรื่องค้างคาใจกับคนที่ชื่อขึ้นต้นด้วย "${initial(who.n)}" ลองทักไปก่อนสิ`);
-    else out.push(`โทรศัพท์ของคุณยังเงียบเหงา... ไพ่บอกว่ารักจะเริ่มเมื่อคุณกล้าทักใครสักคนก่อน`);
-    const pn = a.pet && a.pnames?.[a.pet]; if (pn) out.push(`เจ้า${pn}คือผู้ส่งความรักให้คุณทุกวัน อย่าลืมกอดมันนะ`);
-    if (L.some(e => /ของขวัญ/.test(e[2]))) out.push(`คุณเพิ่งให้ของขวัญใครสักคน... น้ำใจนั้นกำลังส่งผลกลับมา`);
-    if ((a.happy ?? 100) < 40) out.push(`ช่วงนี้ใจคุณเหงากว่าที่แสดงออกให้คนอื่นเห็น`);
-  }
-  return out.slice(0, 3);
-}
-function tarotLuck(a) {   // lucky number and colour: fixed for the day and the player, like a real horoscope
-  let h = 0; for (const ch of dayKey() + (a.login || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return { num: h % 90 + 10, col: ['แดง', 'ชมพู', 'ส้ม', 'เหลือง', 'เขียว', 'ฟ้า', 'น้ำเงิน', 'ม่วง', 'ขาว', 'ทอง'][(h >> 8) % 10] };
-}
 // 🍸 the night bar: how drunk someone is (it wears off with time), the karaoke stage and a bar fight (one of each at a time)
 const drunkLv = a => a.dk ? Math.max(0, a.dk.v - (now() - a.dk.t) / 60000 * D.BAR.sober) : 0;
 // when the tipsy / very drunk looks wear off (others see you sway until then)
@@ -3860,13 +3827,13 @@ function act(a, m) {
     }
     // ---------------- 🔮 fortune teller's tent: pick a topic (money / work / love), pay a few coins, draw one tarot card, once a day
     case 'fortune.read': {
-      const F = D.FORTUNE, d = dayKey(), topic = String(m.topic || '');
-      if (!F.topics[topic]) return;
+      const F = D.FORTUNE, d = dayKey(), topic = String(m.topic || ''), bd = Math.floor(+m.bd);
+      if (!F.topics[topic] || !(bd >= 0 && bd <= 6)) return;
       if (a.fortune?.d === d) return toast(a, 'วันนี้คุณดูดวงไปแล้ว พรุ่งนี้มาใหม่นะ', '🔮', false);
       if (!cd(a, 'fortune', 1500, true)) return;
       if (!pay(a, F.price)) return;
       const id = pick(Object.keys(D.TAROT)), r = Math.random() < .35 ? 1 : 0, good = D.TAROT[id].s[r] > 0;
-      a.fortune = { d, topic, id, r, good: good ? 1 : 0, paid: good ? F.bonus : 0, sees: tarotSees(a, topic, good), luck: tarotLuck(a) };
+      a.fortune = { d, topic, id, r, good: good ? 1 : 0, paid: good ? F.bonus : 0, bd, sees: FORT.lifeSees(bd, topic, good, d + (a.login || ''), now()), luck: FORT.lifeLuck(bd, d + (a.login || ''), now()) };
       if (good) { a.money += F.bonus; a.earned = (a.earned || 0) + F.bonus; joy(a, 6); }
       stat(a, 'tarot'); markMe(a); FX0(a, 'pick');
       return;
@@ -7111,6 +7078,14 @@ const EMOJIS = ['😀', '😂', '😍', '😎', '😭', '😡', '👍', '👋', 
 
 // ------------------------------------------------------------------ bug reports (kept with the saves; admins read them in god mode)
 let bugs = [], bugsDirty = false;
+function bugFixed(b, txt) {   // 🛠️ a report is fixed: mark it done and mail the player who sent it (returns them, or null)
+  b.done = 1; bugsDirty = true; dirty = true;
+  const o = accounts.get(String(b.login || '').toLowerCase()) || [...accounts.values()].find(x => x.login === b.login || x.name === b.by); if (!o) return null;
+  const text = cleanText(txt, 500) || `🛠️ บัคที่คุณแจ้งมา "${b.text.slice(0, 80)}${b.text.length > 80 ? '…' : ''}" ทีมงานแก้ไขเรียบร้อยแล้วครับ ขอบคุณมากที่ช่วยแจ้งนะครับ 🙏`;
+  o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🛠️ ทีมงาน Lifetown', text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
+  markMe(o); send(o, { t: 'mail', list: o.mail }); if (o.ws) toast(o, '📬 จดหมายใหม่จากทีมงาน: บัคที่คุณแจ้งแก้แล้ว', '📬');
+  return o;
+}
 function bugReport(a, m) {
   const text = cleanText(m.text, 600); if (text.length < 5) return toast(a, 'เขียนรายละเอียดอีกนิด (อย่างน้อย 5 ตัวอักษร)', '🐞', false);
   if (!cd(a, 'bug', 60000)) return;
@@ -7342,12 +7317,7 @@ function godAct(a, m) {
   else if (m.op === 'stats') return send(a, { t: 'astats', s: adminStats() });
   else if (m.op === 'bugreply') {   // tell the player who reported a bug that it is fixed (a letter in their mailbox)
     const b = bugs.find(x => x.t === +m.bt && (x.login || '') === (m.login || '')); if (!b) return toast(a, 'ไม่พบรายงานนี้แล้ว', '🐞', false);
-    const o = accounts.get(String(b.login || '').toLowerCase()) || [...accounts.values()].find(x => x.login === b.login || x.name === b.by);
-    if (!o) return toast(a, `ไม่พบผู้เล่น ${b.by}`, '🐞', false);
-    const text = cleanText(m.text, 500) || `🛠️ บัคที่คุณแจ้งมา "${b.text.slice(0, 80)}${b.text.length > 80 ? '…' : ''}" ทีมงานแก้ไขเรียบร้อยแล้วครับ ขอบคุณมากที่ช่วยแจ้งนะครับ 🙏`;
-    o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🛠️ ทีมงาน Lifetown', text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
-    markMe(o); dirty = true; send(o, { t: 'mail', list: o.mail }); if (o.ws) toast(o, '📬 จดหมายใหม่จากทีมงาน: บัคที่คุณแจ้งแก้แล้ว', '📬');
-    b.done = 1; bugsDirty = true;
+    const o = bugFixed(b, m.text); if (!o) return toast(a, `ไม่พบผู้เล่น ${b.by}`, '🐞', false);
     toast(a, `ส่งจดหมายแจ้ง ${o.name} แล้ว`, '✅'); return send(a, { t: 'bugs', list: bugs.slice(-60).reverse() });
   }
   else if (m.op === 'bugclear') { bugs = []; bugsDirty = true; dirty = true; return send(a, { t: 'bugs', list: [] }); }
@@ -7870,6 +7840,7 @@ const server = http.createServer((req, res) => {
     if (!mt) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': mt[1], 'Cache-Control': 'public, max-age=86400' }); return res.end(Buffer.from(mt[2], 'base64'));
   }
+  if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
   const file = path.normalize(path.join(PUBLIC, url === '/' ? 'index.html' : url));

@@ -963,7 +963,7 @@ function handle(m) {
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
-    case 'hgdash': FX.play('groan'); if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
+    case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -4299,12 +4299,12 @@ const hgNoScare = () => { try { return localStorage.getItem('lt_noscare') === '1
 function hgScare() {
   if (navigator.vibrate) navigator.vibrate([90, 40, 160]);
   if (hgNoScare()) return FX.play('bang');
-  FX.play('scream');
+  hgSnd('scream', .8) || FX.play('scream');
   const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#05060f;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:hgScare .55s ease-out forwards';
   d.innerHTML = '<img src="assets/haunt_scare.webp?v=1" alt="" style="width:min(92vw,92vh);image-rendering:pixelated">'; document.body.appendChild(d); setTimeout(() => d.remove(), 600);
 }
 { const st = document.createElement('style'); st.textContent = '@keyframes hgScare{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1.15) rotate(-2deg)}100%{opacity:0;transform:scale(1.4)}}'; document.head.appendChild(st); }
-let hgFlick = 0, hgNextFright = 0, hgBeat = 0;
+let hgFlick = 0, hgNextFright = 0, hgBeat = 0, hgDashT = 0;
 let hgSt = null;
 const hgYard = () => { const m = P.get(myId), s = hgSt || (hgSt = G && STN('haunt')); return !!(m && s && areaOf(m.x, m.y)?.id === 'temple' && Math.hypot(m.x - s.x, m.y - s.y) < 10); };
 let hgThunder = 0, hgChant = 0, hgFlash = 0;
@@ -4321,7 +4321,7 @@ setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd frig
   const g = [...P.values()].filter(p => p.hg && roomOf(p.x, p.y) === r).map(p => Math.hypot(p.x - m.x, p.y - m.y)).sort((a, b) => a - b)[0];
   hgNear = g < 3 ? (3 - g) / 3 * .22 : 0;
   hgRealTick(t, m, r);
-  if (HG_SFX.laugh1 === undefined) for (const k of ['laugh1', 'laugh2', 'steel', 'hooves', 'creak', 'knock', 'door']) hgSnd(k, 0);   // warm the cache
+  if (HG_SFX.laugh1 === undefined) for (const k of ['laugh1', 'laugh2', 'steel', 'hooves', 'creak', 'knock', 'door', 'scream', 'sting', 'hit', 'bone', 'whisper']) hgSnd(k, 0);   // warm the cache
   if (!hgStaticT) hgStaticT = t - 10e3;
   else if (t > hgStaticT + 18e3 && Math.random() < .03) { const d = 250 + Math.random() * 700; hgStaticA = .3 + Math.random() * .35; hgStaticT = t + d; FX.play('static', d / 1000); }   // ~every 18-30 s
   if (g < 4.5 && t > hgBeat) { hgBeat = t + (g < 2.2 ? 420 : 800); FX.play('heart'); }
@@ -4332,6 +4332,7 @@ setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd frig
     if (k === 0) { hgFlick = t + 900; FX.play('creak'); toast('🔦 ไฟฉายวูบดับ…', '😨', false); }
     else if (k === 1 && Math.random() < .5) { hgSnd('knock', .75) || FX.play('bang'); if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 30]); toast('🚪 ก๊อก ๆ ๆ … มีคนเคาะประตูจากอีกฝั่ง', '😨', false); }
     else if (k === 1) { hgSnd('steel', .6) || FX.play('bang'); if (navigator.vibrate) navigator.vibrate(60); toast('🚪 ปัง! ประตูที่ไหนสักแห่งปิดเอง', '😨', false); }
+    else if (Math.random() < .3) { hgSnd('whisper', .6) || FX.play('giggle'); toast('😨 มีเสียงกระซิบข้างหูคุณ…', '😨', false); }
     else if (Math.random() < .5) { hgSnd(Math.random() < .5 ? 'laugh1' : 'laugh2', .55) || FX.play('giggle'); toast('😨 เสียงหัวเราะดังมาจากที่ไหนสักแห่ง…', '😨', false); }
     else { hgSnd('hooves', .5) || FX.play('creak'); toast('🐎 เสียงเกวียนวิ่งผ่านหน้าบ้าน… ตอนกลางดึกแบบนี้?', '😨', false); }
   }
@@ -4347,8 +4348,8 @@ function hgMsg(m) {
   }
   const o = HGV; HGV = m.on ? m : null;
   if (o && HGV) {
-    if (HGV.keys > o.keys || HGV.rite > o.rite) FX.play('levelup');
-    if (hgDown(myId) && !o.down?.includes(myId)) { FX.play('fail'); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
+    if (HGV.keys > o.keys || HGV.rite > o.rite) hgSnd('hit', .7) || FX.play('levelup');
+    if (hgDown(myId) && !o.down?.includes(myId)) { hgSnd('bone', .8) || FX.play('fail'); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
     if (HGV.ph === 'escape' && o.ph !== 'escape') FX.play('alarm');
   }
   hgBar();
@@ -5589,6 +5590,7 @@ const FN = {
   mailSend: () => { const to = $('#mailTo').value.trim(), text = $('#mailText').value.trim(); if (!to || !text) return toast('ใส่ชื่อผู้รับและข้อความ', '✉️', false); send({ t: 'mail', to, text }); },   // the text stays until the server confirms (mailsent)
   mailReply: m => { panel.to = m.to; refreshPanel(true); $('#mailText')?.focus(); },
   mtab(m) { Object.assign(panel, m.set); refreshPanel(true); },
+  fbd(m) { panel.bd = m.d; try { localStorage.lt_bd = m.d; } catch {} refreshPanel(true); },
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
   qtab(m) { Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && (panel.gtab || 'items') === 'items'); refreshPanel(true); },
@@ -6282,7 +6284,7 @@ function staffFolkChoices(n, fd) {   // 💞 story / request / gift buttons for 
   const gift = { label: fd.gave ? '🎁 ให้ของแล้ววันนี้' : `🎁 ให้ของขวัญ · ${FOLK_LVN[fd.lv]}`, cls: fd.gave ? '' : 'good', fn: () => { dialogClose(); if (!fd.gave) openPanel({ kind: 'folkgift', npc: n.id, fid: fd.id }); } };
   return [...storyChoices(o), ...req, gift, ...loveChoices(o, fd)];
 }
-const staffFolk = n => { const b = s => String(s || '').replace(/\s*\(.*$/, '').trim(), k = b(n.name); return FOLKS?.find(f => f.desk && b(f.name) === k) || null; };
+const staffFolk = n => { const b = s => String(s || '').replace(/\s*\(.*$/, '').trim(), k = b(n.name); return FOLKS?.find(f => f.desk && f.name === n.name) || FOLKS?.find(f => f.desk && b(f.name) === k) || null; };
 // tapping a townsperson NPC: a short chat (with their portrait), the profile one tap away
 const FOLK_TALK = {
   folk_m1: [['เพิ่งเลิกงานมาครับ วันนี้ส่งเอกสารไปสิบรอบ', 'ขาลากเลย ฮ่าๆ'], ['ถ้าอยากทำงานบริษัท ต้องเรียนจบปริญญาตรีก่อนนะครับ', 'แล้วไปสมัครกับคุณนภาฝ่ายบุคคล ...อย่าไปตอนเธองอนก็พอ'], ['กาแฟวันนี้แก้วที่ห้าแล้ว', 'แปลกนะ แก้วสุดท้ายรสชาติเหมือนนมอุ่นทุกที', 'สงสัยลิ้นพี่เพี้ยน'], ['ความฝันของพี่คือได้นอนกลางวันวันธรรมดา', 'แค่วันเดียวก็พอ', 'ไม่ต้องเที่ยว ไม่ต้องรวย ขอแค่หลับยาวๆ 😴']],
@@ -7673,6 +7675,12 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01fortune', d: '1 ธ.ค.', items: ['🔮 แม่หมอจันทราดูดวงชีวิตจริงแล้ว: เลือกวันเกิดจริงของคุณ แล้วแม่หมอทำนายนิสัย การเงิน การงาน ความรัก ตามตำราไทย + สีมงคล/สีกาลกิณี'] },
+  { v: '2026-12-01haunt14', d: '1 ธ.ค.', items: ['👻 บ้านผีสิงคนเดียว: โดนเหวี่ยงกลับโถงหน้าบ้านแล้ว ไม่มีผีรออยู่ในโถง'] },
+  { v: '2026-12-01haunt13', d: '1 ธ.ค.', items: ['🐛 บ้านผีสิงคนเดียว: โดนผีจับแล้วมีเวลาหนี 5 วิ ไม่โดนจับซ้ำทันที (เดิมเสีย 60 วิในพริบตา)', '🔇 ผี 2 ตัวพุ่งพร้อมกัน เสียงไม่ซ้อนกันแล้ว'] },
+  { v: '2026-12-01haunt12', d: '1 ธ.ค.', items: ['🔊 บ้านผีสิงเสียงใหม่: โดนผีจับมีเสียงกรีดร้องจริง · เก็บของ / ขวัญหนี / ผีพุ่ง มีเสียงใหม่', '👂 บางทีจะได้ยินเสียงกระซิบข้างหู…'] },
+  { v: '2026-12-01hgcap2', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิง: เล่นคนเดียวได้วันละ 3 รอบ · เล่นเป็นทีมได้ไม่จำกัด (เงินรางวัลวันละ 3 รอบเหมือนเดิม)'] },
+  { v: '2026-12-01praewgift', d: '1 ธ.ค.', items: ['🎁 <b>ให้ของขวัญคุณแพรว (นิติบุคคลคอนโด) ได้แล้ว</b> เป็นเพื่อนกับเธอแยกจากคุณแพรวที่บริษัท'] },
   { v: '2026-12-01haunt11', d: '1 ธ.ค.', items: ['👻 เข้าคิวบ้านผีสิงได้จากทุกที่ในเมือง ครบทีมพาเข้าบ้านให้เอง', '🌙 ทุกรอบสุ่มคืนพิเศษ: ไฟฉายอ่อน / ผีหิว (เงิน +25%) / มีผ้ายันต์แน่นอน · ป้ายบอกชื่อห้องบนทุกประตู', '🪵 พื้นไม้สักเก่า · ข้อความในบ้านย้ายไปด้านบน ไม่บังตัวละคร'] },
   { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว · จอโล่ง เหลือแค่ปุ่มเล่น', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
   { v: '2026-12-01haunt9', d: '1 ธ.ค.', items: ['🪵 ผนังในบ้านผีสิงเป็นไม้สักเก่าแล้ว', '💨 ผีในบ้านผีสิงพุ่งใส่ได้เมื่อเข้าใกล้ ได้ยินเสียงก่อนนิดเดียว · ทีมครบ 3 คนเจอผี 3 ตัว', '📜 บางรอบมีผ้ายันต์ซ่อนอยู่ กันผีจับได้ 1 ครั้ง · กลางรอบมีไฟดับทั้งบ้าน 25 วิ', '🕯️ เล่นคนเดียวได้เงินแล้ว (120–180 LC) · มีสถิติเวลาหนีเร็วสุดของทีม'] },
@@ -9372,10 +9380,12 @@ function renderPanel(p) {
         .tglow{animation:tglow 2.4s ease-in-out infinite}@keyframes tglow{50%{box-shadow:0 0 22px #b07cff}}</style>`;
       const head = `<h2>🔮 เต็นท์แม่หมอจันทรา</h2>`;
       if (!f || !T[f.id]) {
-        const poor = me.money < F.price;
-        const picks = Object.entries(F.topics).map(([k, [ic, nm]]) => `<button class="tpk" data-m="${esc(JSON.stringify({ t: 'act', st, a: 'read', topic: k }))}" ${poor ? 'disabled' : ''}>
+        const poor = me.money < F.price; let bd = panel.bd; if (bd == null) try { bd = localStorage.lt_bd; } catch {} bd = bd == null || bd === '' ? -1 : +bd;
+        const days = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((n, i) => B(n, { fn: 'fbd', d: i }, bd === i ? 'primary' : '')).join('');
+        const picks = Object.entries(F.topics).map(([k, [ic, nm]]) => `<button class="tpk" data-m="${esc(JSON.stringify({ t: 'act', st, a: 'read', topic: k, bd }))}" ${poor || bd < 0 ? 'disabled' : ''}>
           <div class="tcd tbk tglow"><span style="font-size:30px;margin-bottom:10px">${ic}</span></div><b>${nm}</b></button>`).join('');
         return `${css}${head}<div class="jobbox" style="font-style:italic">"ตั้งจิตให้มั่น นึกถึงเรื่องที่อยากรู้... แล้วเลือกไพ่ใบที่ใจเรียกหา"<br><small>— แม่หมอจันทรา</small></div>
+          <div class="sub" style="text-align:center;margin-top:8px">🎂 คุณเกิดวันอะไร (ชีวิตจริง)? แม่หมอจะดูดวงชีวิตจริงให้</div><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${days}</div>
           <div style="display:flex;gap:6px;margin:10px 0">${picks}</div>
           <div class="sub" style="text-align:center">ค่าดูดวง ${money(F.price)} · วันละครั้ง · ถ้าได้ไพ่ดี แม่หมอแถมโชค ${money(F.bonus)}${poor ? '<br>⚠️ เงินไม่พอ' : ''}</div>`;
       }
@@ -9385,9 +9395,9 @@ function renderPanel(p) {
         <div class="${fresh ? 'tfl' : ''}" style="perspective:600px;margin:10px auto"><div class="tcd" style="width:120px;height:152px;background:url(assets/tarot.webp) -${ids.indexOf(f.id) * 120}px 0/${ids.length * 120}px 152px;image-rendering:pixelated;${f.r ? 'transform:rotate(180deg)' : ''}"></div></div>
         <b style="font-size:15px">${esc(t.n)}</b>${f.r ? '<div class="sub">(ไพ่กลับหัว)</div>' : ''}
         <div style="display:inline-block;margin:6px 0;padding:2px 10px;border-radius:99px;background:${omen[1]};color:#fff;font-size:12px">${omen[0]}</div>
-        ${f.sees?.length ? `<div class="jobbox" style="text-align:left;line-height:1.6"><b>🔮 แม่หมอมองเห็นว่า...</b>${f.sees.map(x => `<div style="margin-top:4px">• ${esc(x)}</div>`).join('')}</div>` : ''}
+        ${f.sees?.length ? `<div class="jobbox" style="text-align:left;line-height:1.6"><b>🔮 แม่หมอมองเห็นชีวิตจริงของคุณ...</b>${f.sees.map(x => `<div style="margin-top:4px">• ${esc(x)}</div>`).join('')}</div>` : ''}
         <div class="jobbox" style="font-size:15px;line-height:1.6"><b>🃏 ไพ่บอกว่า</b><br>"${esc(t[f.r ? 'rev' : 'up'][f.topic] || '')}"<br><small>— แม่หมอจันทรา</small></div>
-        ${f.luck ? `<div class="sub">🍀 เลขนำโชควันนี้ <b>${f.luck.num}</b> · สีมงคล <b>${esc(f.luck.col)}</b></div>` : ''}</div>
+        ${f.luck ? `<div class="sub">🍀 เลขนำโชควันนี้ <b>${f.luck.num}</b> · สีมงคล <b>${esc(f.luck.col)}</b>${f.luck.avoid ? ` · เลี่ยงสี <b>${esc(f.luck.avoid)}</b>` : ''}</div>` : ''}</div>
         ${f.paid ? `<div class="jobbox ok">🍀 ไพ่ดี! แม่หมอแถมโชคให้ ${money(f.paid)}</div>` : ''}<div class="sub" style="text-align:center">พรุ่งนี้มาเปิดไพ่ใหม่ได้อีกนะ</div>`;
     }
     case 'pshop': {
