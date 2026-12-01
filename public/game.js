@@ -2543,7 +2543,7 @@ function draw(t) {
     if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
     if (s.type === 'gplot') { drawPlot(s, px, py, t); continue; }
     const isNear = near && near.id === s.id;
-    if (s.type === 'door' || s.type === 'exit') {   // 🚪 a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
+    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id]) {   // 🚪 (and 🗣️ spots to talk to a townsperson) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.type === 'door' && s.house === undefined && !isOpen(s.bld) || s.renov) continue;
       const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
       doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a, hh }]);   // the column is sorted with buildings/people so a wall can't hide it
@@ -2605,6 +2605,7 @@ function draw(t) {
   for (const [, k, e] of ents) {
     if (k === 0) drawBuildingSprite(e, X, Y);
     else if (k === 1 && e.s === 'trafficlight') drawTL(e, X, Y);
+    else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
     else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1);if (e.txt) { ctx.save(); ctx.font = `bold ${Math.round(TS * .26)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       e.txt.split('|').forEach((l, i, ls) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * .32) * TS + Y)); ctx.restore(); } }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
     else if (k === 2) { const tr = e, sw = Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006, bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
@@ -7848,6 +7849,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-02hud', d: '2 ธ.ค.', items: ['🗣️ จุดคุยกับคนในเมือง/พนักงานร้าน มีเสาแสงแบบเดียวกับทางเข้า', '🏪 ชื่อร้านตอนเข้าใช้ตัวอักษรใหญ่แบบเดียวกับชื่อเมือง และตัดชื่อให้สั้น ไม่บังปุ่ม', '📢 ป้ายประกาศเมืองย้ายขึ้นไปบนสุด · ปุ่มสีส้มตัวหนังสือเข้มขึ้น เห็นชัด · ฝาท่อเป็นวงรี · เอาบ้านไม้สมาคมประมง (ของตกแต่ง) ออก'] },
   { v: '2026-12-01gtadoor', d: '1 ธ.ค.', items: ['🚪 ทางเข้าตึกขึ้นเสาแสงชมพูแดงแบบ GTA เห็นชัดจากไกล'] },
   { v: '2026-12-01spui', d: '1 ธ.ค.', items: ['⚙️ God mode ประวัติการเงิน ความสำเร็จ และเมนูอื่นๆ หน้าตาเหมือนหน้าตั้งค่า: กล่องนุ่มๆ ปุ่มมน สวิตช์เปิด/ปิด'] },
   { v: '2026-12-01crook', d: '1 ธ.ค.', items: ['🦹 ล้วงกระเป๋า/ทำร้าย = กลายเป็นโจร ใส่ชุดโจร ชื่อแดง ใครก็จับได้ (ได้ค่าปรับ 300 × ดาว) ติดคุกแล้วเงินที่ล้วงคืนเจ้าของเต็มจำนวน', '👮 โจร: ร้านไม่ขาย ชาวเมืองพูดถากถาง · รับเควสทำความดีชดเชยที่สถานีตำรวจ เก็บขยะตามถัง จนความดีกลับมาเป็น 0 ชุดโจรกับชื่อแดงหายไป', '🛍️ ทุกร้าน + สัตว์เลี้ยง/รถในมือถือ เป็นแบบวงกลมเหมือนกันหมด', '🗑️ กระเป๋า: ปุ่มทิ้งของแทนไปขาย · ☂️ ลุงชัยเลือกสีร่มได้'] },
@@ -11902,14 +11904,15 @@ function layoutFurniture() {
   }
 }
 const RT = { id: null, t0: 0, last: 0 };   // 🏪 the place's name shows big in the middle of the screen for a moment on walking in
+const shortLbl = s => { s = String(s || '').split(' · ')[0]; return s.length > 16 ? s.slice(0, 15) + '…' : s; };   // room names: first part only, never long enough to cover buttons
 function drawRoomLabels(r, X, Y, t) {
   if (r.rk === 'haunt') return;   // in the dark house the status pill says it all
   if (RT.id !== r.id || t - RT.last > 1500) { RT.id = r.id; RT.t0 = t; } RT.last = t;
-  { const k = (t - RT.t0) / 2400; if (k < 1 && r.rk !== 'house') { const fs = Math.round(clamp(VW / 14, 20, 34)); ctx.save(); ctx.globalAlpha = Math.min(1, k * 6, (1 - k) * 4); sign(`${r.icon} ${r.label}`, VW / 2, VH * .3 - Math.min(1, k * 6) * 8, { size: fs, bg: 'rgba(40,26,14,.85)', color: '#ffe9a8' }); ctx.restore(); } }
+  if (RT.t0 === t && r.rk !== 'house') kBanner(shortLbl(r.label), '', 'place');   // same big title as walking into a town area
   const px = r.x * TS + X, py = r.y * TS + Y;
   const h = r.rk === 'house' ? wd?.houses?.[r.house] : null;
-  const exit = r.floor || r.rk === 'jail' ? '' : '  ·  ⬇ ทางออก';   // the room's name sits at the bottom with the way out (on the top wall it covered the desk staff's name tags)
-  sign((r.rk === 'house' ? (h && h[0] ? `🏠 บ้านของ ${h[0]}` : `🏠 บ้านเลขที่ ${r.house + 1}`) + (r.floor ? ` · ชั้น ${r.floor}` : (h && h[8] ? ' · ชั้น 1' : '')) : `${r.icon} ${r.label}`) + exit, px + Math.floor(r.w / 2) * TS, py + (r.h + .5) * TS + Math.sin(t / 300) * 2, { size: TS * .3, border: '#ffc94d88' });
+  const exit = r.floor || r.rk === 'jail' ? '' : ' · ⬇ ออก';   // the room's name sits at the bottom with the way out (on the top wall it covered the desk staff's name tags)
+  sign((r.rk === 'house' ? (h && h[0] ? `🏠 บ้านของ ${h[0]}` : `🏠 บ้านเลขที่ ${r.house + 1}`) + (r.floor ? ` · ชั้น ${r.floor}` : (h && h[8] ? ' · ชั้น 1' : '')) : `${r.icon} ${shortLbl(r.label)}`) + exit, px + Math.floor(r.w / 2) * TS, py + (r.h + .5) * TS + Math.sin(t / 300) * 2, { size: TS * .3, border: '#ffc94d88' });
 }
 
 // ---- atmosphere: dusk/dawn colour grade, fireflies at night, morning mist, drifting leaves/petals, rain ripples

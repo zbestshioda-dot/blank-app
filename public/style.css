@@ -2557,9 +2557,9 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .srow>span{display:flex;flex-direction:column;font-weight:600;color:#5a4632}.srow small{font-weight:400;font-size:.78em;color:#8a7a66}
 #panel .tgl{flex:none;position:relative;min-width:92px;margin:0;padding:8px 14px 8px 40px;border-radius:999px;border:0;background:#d6cfc2;color:#7a6e5e;font-weight:700;box-shadow:inset 0 2px 3px rgba(0,0,0,.12)}
 #panel .tgl::after{content:'';position:absolute;left:6px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-#panel .tgl.on{padding:8px 40px 8px 14px;background:#f5a524;color:#fff}#panel .tgl.on::after{left:auto;right:6px}
+#panel .tgl.on{padding:8px 40px 8px 14px;background:#f5a524;color:#3a2410}#panel .tgl.on::after{left:auto;right:6px}
 .spills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#panel .spill{flex:1 1 30%;margin:0;padding:9px 10px;border-radius:999px;border:0;background:#ffb347;color:#fff;font-weight:700;box-shadow:0 3px 0 #e08a1e}
+#panel .spill{flex:1 1 30%;margin:0;padding:9px 10px;border-radius:999px;border:0;background:#ffb347;color:#3a2410;font-weight:700;box-shadow:0 3px 0 #e08a1e}
 #panel .spill.ok{background:#9ccf55;box-shadow:0 3px 0 #77a83a}#panel .spill.wide{display:block;width:100%;margin-top:10px;background:#fff;color:#5a4632;box-shadow:0 3px 0 #d6cfc2}
 .sreset{margin-top:10px}.sreset summary{cursor:pointer;color:var(--bad);font-weight:700;padding:6px 0}
 /* 🛍️ shop grids (pets, furniture, plants, outfits): round picture, name, price under it; the category tabs stick to the bottom */
@@ -2593,6 +2593,12 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #panel.sp .secT{color:#5a4632;border-bottom:0}
 #panel.sp .sheet button:not(.x):not(.tgl):not(.tchip){border-radius:999px;border:0;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.14)}
 #panel.sp .sheet button:not(.x):not(.tgl):not(.tchip):not(.primary):not(.good):not(.warn):not([disabled]){background:#fff;color:#5a4632;box-shadow:0 3px 0 #d6cfc2}
-#panel.sp .sheet button.primary{background:#ffb347;color:#fff;box-shadow:0 3px 0 #e08a1e}
+#panel.sp .sheet button.primary{background:#ffb347;color:#3a2410;box-shadow:0 3px 0 #e08a1e}
 #panel.sp .sheet button.good{background:#9ccf55;color:#fff;box-shadow:0 3px 0 #77a83a}
 #panel.sp .sheet button.warn{background:#ff7a6b;color:#fff;box-shadow:0 3px 0 #d8473a}
+/* 📢 town news bar sits on top, above the stat board (phone portrait) */
+@media (max-width:600px) and (orientation:portrait){
+  #eventBar{top:calc(3px + env(safe-area-inset-top))!important}
+  body.hasEvent #hud{padding-top:calc(30px + env(safe-area-inset-top))!important}
+  body.hasEvent #card,body.hasEvent #topRight{top:calc(34px + env(safe-area-inset-top))!important}
+}
