@@ -15,6 +15,7 @@ const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const KEEPER = require('./keeper');
 const CR = require('./craft');
+const CRIME = require('./crime');
 const HM = require('./homes');
 const NBM = require('./newbie');
 const SK = require('./stocks');   // 📈 stock trade rules (fee, profit tax)   // 🌱 newcomer (v2) rules: event log, egg, day-2 gift, first fish
@@ -115,7 +116,7 @@ function feed(text) {
 }
 function markMe(a) { a.meDirty = true; dirty = true; }
 // 🚔 virtue, wanted stars, the jail
-const addVirtue = (a, d) => { a.virtue = Math.max(-1000, Math.min(1000, Math.round((a.virtue || 0) + d))); };
+const addVirtue = (a, d) => { a.virtue = Math.max(-1000, Math.min(1000, Math.round((a.virtue || 0) + d))); if (CRIME.settle(a)) { markMe(a); sendRoster(); toast(a, '😇 ความดีกลับมาเป็นบวกแล้ว · ชุดโจรและชื่อแดงหายไป ชาวเมืองยอมรับคุณแล้ว', '😇'); } };
 const wantedOf = a => a.wantedT ? Math.min(5, Math.max(0, Math.floor(+a.wanted) || 0)) : 0;   // old saves had a different "wanted": ignored
 const inJail = a => !!a.jail && a.jail.until > now();
 const jailRoom = () => D.ROOMS.find(r => r.id === 'r_jail');
@@ -2345,7 +2346,7 @@ const PET_LEASH = 800;
 const SAVE_KEYS = ['down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
-  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
+  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
@@ -3579,6 +3580,11 @@ function jailUp(a, stars, by) {
   if (a.pass) hopOff(a); if (a.fun) rideOff(a); a.ride = ''; a.cast = null;
   a.jail = { until: now() + stars * D.JAIL.perStar, s: stars, by: by || '' }; a.wanted = 0; a.wantedT = 0; a.npcWarn = 0;
   teleport(a, r.spawn.x, r.spawn.y); sendRoster();
+  for (const [to, n, amt] of CRIME.refund(a)) {   // 👛 every stolen coin back to its owner
+    const v = accounts.get(to) || [...accounts.values()].find(x => x.name === n); if (!v) continue;
+    v.money = (v.money || 0) + amt; markMe(v);
+    if (v.ws) toast(v, `👮 จับ ${a.name} ได้แล้ว! ได้เงินที่ถูกล้วงคืน ${money(amt)}`, '💰'); else sysMail(v, `👮 จับ ${a.name} เข้าคุกแล้ว · คืนเงินที่ถูกล้วงให้คุณ ${money(amt)}`);
+  }
   toast(a, `🔒 ถูกจับเข้าคุก ${stars * D.JAIL.perStar / 60e3} นาที${by ? ` (โดย ${by})` : ''} · พับผ้าลดโทษ หรือจ่ายประกันตัว`, '🚔', false);
   feed(`🚔 ${a.name} ถูกจับเข้าคุก ${'⭐'.repeat(stars)}`);
 }
@@ -3597,10 +3603,10 @@ function crimeAct(a, m) {
   if (now() - (o.created || 0) < 24 * 3600e3) return toast(a, 'คนนี้เพิ่งมาเมืองไม่ถึงวัน ทำร้ายมือใหม่ไม่ได้', '🛡️', false);
   if (now() - (a.created || 0) < 24 * 3600e3) return toast(a, 'มาเมืองไม่ถึงวัน ยังทำผิดไม่ได้นะ 😇', '🛡️', false);
   if (!cd(a, 'crime', C.cd)) return;
-  addVirtue(a, C.virtue); a.wanted = Math.min(5, wantedOf(a) + C.star); a.wantedT = now(); stat(a, 'crime');
+  addVirtue(a, C.virtue); a.crook = 1; a.wanted = Math.min(5, wantedOf(a) + C.star); a.wantedT = now(); stat(a, 'crime');
   if (m.k === 'pick') {
     const amt = Math.random() < C.ok ? Math.floor(Math.min(C.max, Math.max(0, o.money) * C.take)) : 0;
-    if (amt > 0) { o.money -= amt; a.money += amt; }
+    if (amt > 0) { o.money -= amt; a.money += amt; a.loot = [...(a.loot || []), { to: String(o.name).toLowerCase(), n: o.name, amt }].slice(-30); }   // 👛 goes back to its owner when the crook is jailed
     toast(a, amt ? `👛 ล้วงได้ ${money(amt)} · ความดี ${C.virtue} · ติดหมายจับ ⭐${a.wanted}` : `👛 พลาด! ถูกจับได้คาหนังคาเขา · ความดี ${C.virtue} · ติดหมายจับ ⭐${a.wanted}`, '🦹', false);
     toast(o, amt ? `👛 ${a.name} ล้วงกระเป๋าคุณไป ${money(amt)}! ตำรวจกำลังตามจับ` : `👛 ${a.name} พยายามล้วงกระเป๋าคุณ แต่พลาด!`, '🚨', false);
   } else {
@@ -3610,26 +3616,27 @@ function crimeAct(a, m) {
   }
   const cops = [...online.values()].filter(p => p !== a && p.career === 'police' && !inJail(p));
   for (const p of cops) toast(p, `🚨 แจ้งเหตุ: ${a.name} ${C.name} (⭐${a.wanted}) · เดินไปแตะตัวแล้วกด "🚔 จับกุม"`, '🚓');
+  toast(a, '🦹 คุณกลายเป็นโจร: ใส่ชุดโจร ชื่อแดง ใครก็จับคุณได้ ร้านค้าไม่ขายให้ · หายเมื่อความดีกลับมาเป็น 0', '🦹', false);
   if (!cops.length) toast(a, `🚓 ไม่มีตำรวจออนไลน์ สายตรวจ NPC จะตามจับคุณใน ${D.JAIL.npcAfter / 1000} วินาที`, '🚓', false);
   markMe(a); markMe(o); sendRoster();
 }
 function arrestAct(a, m) {
   const o = online.get(+m.id); if (!o || o === a) return;
-  if (a.career !== 'police' && !allJobs(a)) return toast(a, 'ต้องเป็นตำรวจถึงจะจับกุมได้', '👮', false);
-  if (inJail(a) || a.down) return;
+  const cop = a.career === 'police' || allJobs(a);   // 🦹 anyone may catch a wanted crook; the police also get their job's pay
+  if (inJail(a) || a.down || CRIME.crookOf(a)) return toast(a, 'โจรจับโจรไม่ได้นะ', '🦹', false);
   const s = wantedOf(o); if (!s || inJail(o)) return toast(a, 'คนนี้ไม่มีหมายจับ', '👮', false);
   if (!nearP(a, o)) return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false);
   if (godLock(o)) return toast(a, 'จับคนนี้ไม่ได้', '🚫', false);
   if (!cd(a, 'arrest', 3000)) return;
-  jailUp(o, s, a.name);
+  const fine = CRIME.takeFine(o, s); jailUp(o, s, a.name);
   const day = dayKey(), key = String(o.login || o.name); if (a.arrPaid?.d !== day) a.arrPaid = { d: day, ids: [] };
   const same = (o.devs || []).some(d => (a.devs || []).includes(d));   // 🛡️ your own second account (same phone/browser): no reward
   if (same) { sus(a, 'arrestalt'); toast(a, `🚔 จับ ${o.name} เข้าคุกแล้ว (ไม่ได้รางวัล: บัญชีเครื่องเดียวกัน)`, '🚔'); }
   else if (a.arrPaid.ids.includes(key)) toast(a, `🚔 จับ ${o.name} เข้าคุกแล้ว (จับคนนี้ได้รางวัลวันละครั้ง)`, '🚔');
   else {
     a.arrPaid.ids.push(key); a.arrPaid.ids = a.arrPaid.ids.slice(-200);
-    const r = D.JAIL.reward * s; earn(a, r); addXp(a, D.JAIL.xp * s, 'police'); quest(a, 'job_police'); addVirtue(a, 10);
-    toast(a, `🚔 จับกุม ${o.name} สำเร็จ! ได้ ${money(r)} · ความดี +10`, '🚔');
+    const r = cop ? D.JAIL.reward * s : 0; if (r) { earn(a, r); addXp(a, D.JAIL.xp * s, 'police'); quest(a, 'job_police'); } a.money += fine; addVirtue(a, 10);
+    toast(a, `🚔 จับ ${o.name} สำเร็จ! ได้ค่าปรับ ${money(fine)}${r ? ` + ค่าจับกุม ${money(r)}` : ''} · ความดี +10`, '🚔');
   }
   markMe(a);
 }
@@ -3728,6 +3735,7 @@ function act(a, m) {
   }
   if (WORK.has(key) && depressed(a)) return toast(a, 'คุณซึมเศร้า ไม่มีจิตใจจะทำอะไรเลย... ลองกินของที่อยากกิน นั่งเล่นที่จัตุรัส หรือโทรคุยกับเพื่อน', '😞', false);
   const wb = wellbeing(a);
+  if (CRIME.refuses(a, m.a)) return toast(a, pick(['ไม่ขายให้หรอก ไปไกลๆ เลยนะโจร!', 'ร้านเราไม่ต้อนรับขโมยจ้ะ', 'เงินที่ไหนมาล่ะ ล้วงใครมาอีก? ไม่ขาย!']) + ' (ความดีต้องกลับมาเป็น 0 ก่อน · รับเควสที่สถานีตำรวจ)', '🦹', false);
   if (m.a === 'apply') { if (s.type !== 'staff' && D.CAREERS[m.career]?.where !== s.type || s.type === 'staff' && s.career !== m.career) return; return apply(a, m.career); }
   switch (key) {
     // ---------------- 🎈 balloon seller: buy a colour once, then hold whichever you like (or none)
@@ -3902,6 +3910,14 @@ function act(a, m) {
       return toast(a, `ซื้อ${nm}แล้ว ใส่ให้เลย! (ถอด/ใส่ได้ที่ ⚙️ ตั้งค่า หรือที่ร้านนี้)`, '👗');
     }
     // ---------------- office
+    case 'police.redeem': {                // 🦹 the special quest: pick up rubbish round town for virtue only, until virtue is 0
+      if (!CRIME.crookOf(a)) return toast(a, 'เควสนี้สำหรับคนที่ความดีติดลบจากการทำผิดเท่านั้น', '👮', false);
+      a.redeem = 1; markMe(a); return toast(a, `👮 รับเควส "ทำความดีชดเชย" แล้ว: เดินไปเก็บขยะที่ถังขยะทั่วเมือง ถังละ +${CRIME.BIN_V} ความดี (ไม่ได้เงิน) จนความดีกลับมาเป็น 0`, '🧹');
+    }
+    case 'trash.clean': {
+      const r = CRIME.cleanBin(a, s.id, now()); if (r.err) return toast(a, r.err, '🗑️', false);
+      addVirtue(a, r.v); markMe(a); return toast(a, `🧹 เก็บขยะแล้ว ความดี +${r.v}${CRIME.crookOf(a) ? ` (ตอนนี้ ${a.virtue})` : ''}`, '🧹');
+    }
     case 'trash.run': case 'trash.dig': {   // beggars: an endless run through the street picking up rubbish (played on the client)
       if (a.career !== 'beggar' && !allJobs(a)) return toast(a, 'วิ่งเก็บขยะได้เฉพาะขอทาน', '🗑️', false);
       if (now() < (a.runNext || 0)) return toast(a, `เหนื่อยอยู่ พักอีก ${Math.ceil((a.runNext - now()) / 1000)} วินาทีค่อยวิ่งใหม่`, '😮‍💨', false);
@@ -6050,6 +6066,7 @@ function showOf(a) {                       // what the profile shows off (defaul
 }
 function outfitOf(a) {
   if (a.god?.cloak && isAdmin(a)) return 'admin';           // admin-only cloak + aura (god mode)
+  if (CRIME.crookOf(a)) return 'thief';                     // 🦹 a crook wears the thief outfit until virtue is back to 0
   if (a.outfit && (a.outfits || []).includes(a.outfit)) return a.outfit;
   if (!a.hideJob && D.CAREERS[a.career]?.where) return a.career;
   return '';
@@ -6057,8 +6074,8 @@ function outfitOf(a) {
 function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || []).includes(f.id) || f.locked && isAdmin(a)) ? f.id : -1; }
 function pubInfo(a) {
   return { id: a.id, name: a.name, av: a.avatar, c: a.career, lv: lvl(a), dz: (a.dz || []).map(() => '🤒'),   // which disease it is: only the patient knows (a doctor reads the symptoms)
-    pose: a.down ? a.down.kind : a.pose, title: titleOf(a), tr: titleRar(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
-    of: outfitOf(a), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', veh: a.ride || '', ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, fc: castPub(a), um: hasUmb(a) ? 1 : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
+    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
+    of: outfitOf(a), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', veh: a.ride || '', ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, fc: castPub(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
 }
 // others see you fishing: 1 waiting, 2 a bite, 3 fighting a fish
 const castPub = a => a.cast ? ({ wait: 1, bite: 2, fight: 3 })[a.cast.state] || 1 : 0;
@@ -6110,7 +6127,7 @@ function meView(a) {
     dogq: a.dogq ? { kind: a.dogq.kind || 'dog', stole: a.dogq.stole, dog: a.dogq.dog, name: a.dogq.name, owner: a.dogq.owner, x: a.dogq.x, y: a.dogq.y, t0: a.dogq.t0, until: a.dogq.until, hint: a.dogq.hint, hc: a.dogq.hc } : null, dogNext: a.dogNext || 0, thiefNext: a.thiefNext || 0, jgNext: a.jgNext || {},
     icu: null, icuNext: a.icuNext || 0,
     friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: o && o.ws && o.hown ? (friendOf(o, a) ? 1 : 2) : 0, on: !!(o && o.ws && !hidden(o) && !isAdmin(o)), afk: !!(o && o.afk), where: o && o.ws ? (D.areaAt(o.x, o.y)?.name || D.areaAt(o.x, o.y)?.label || '') : '' }; }),
-    happy: a.happy, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
+    happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     jobWait: jobCooldown(a), misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
     earned: a.earned, worth: Math.round(worth(a)), quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS,
@@ -6641,11 +6658,14 @@ function onMessage0(ws, raw) {
     case 'bankop': { if (a.down) return; if (!cd(a, 'bankop', 400, true)) return; if (!['deposit', 'withdraw', 'borrow', 'repay'].includes(m.op)) return; return bankOp(a, { a: m.op, amt: m.amt }); }   // banking from the phone app
     case 'rideoff': { if (a.fun) { rideOff(a); markMe(a); } return; }
     case 'stock': { if (a.down) return; if (!cd(a, 'stock', 400, true)) return; return stockTrade(a, m); }   // trading from the phone app
+    case 'umbcol': { if (!hasUmb(a) || !(m.c >= 0 && m.c < 6) || !cd(a, 'umbcol', 1000)) return; a.umbc = m.c | 0; markMe(a); sendRoster(); return toast(a, '🎨 เปลี่ยนสีร่มแล้ว', '☂️'); }
     case 'umbbuy': {                         // buying from the umbrella man (only while he is in the square)
       const n = umbNpc(); if (!n || areaId(a) !== n.area || dist(a, n) > 3.5) return toast(a, 'เดินเข้าไปใกล้ลุงชัยอีกนิด', '☂️', false);
       if (!ev('rain')) return toast(a, 'ลุงชัยเก็บร้านแล้ว รอฝนตกครั้งหน้านะ', '☂️', false);
+      if (CRIME.refuses(a, 'buy')) return toast(a, 'ลุงไม่ขายให้โจรหรอก ไปทำความดีมาก่อนเถอะ', '🦹', false);
       if (hasUmb(a)) return toast(a, 'มีร่มอยู่ในกระเป๋าแล้ว ใช้ได้ตลอด ไม่ต้องซื้อเพิ่ม', '☂️', false);
       if (!pay(a, UMB.price)) return;
+      if (m.c >= 0 && m.c < 6) a.umbc = m.c | 0;   // 🎨 the colour picked at uncle Chai's
       addItem(a, 'umbrella', 1); markMe(a); sendRoster();
       return toast(a, `ซื้อ ☂️ร่มกันฝน ${money(UMB.price)} · กางให้เองตอนฝนตกข้างนอก ไม่เปียก ไม่เป็นหวัด`, '☂️');
     }
@@ -6686,6 +6706,10 @@ function onMessage0(ws, raw) {
     }
     case 'enter': return enterRoom(a, m);
     case 'exit': return exitRoom(a);
+    case 'toss': {                          // 🗑️ throw items away from the bag
+      const it = D.ITEMS[m.item], have = a.inv?.[m.item] || 0, n = Math.min(have, Math.max(1, Math.floor(+m.n) || 1)); if (!it || !have || !cd(a, 'toss', 300)) return;
+      addItem(a, m.item, -n); markMe(a); return toast(a, `🗑️ ทิ้ง ${it.icon || ''}${it.name} ${n} ชิ้นแล้ว`, '🗑️');
+    }
     case 'use': return D.ITEMS[m.item]?.egg ? (cd(a, 'use', 600) && hatchEgg(a, m.item)) : useItem(a, m.item);
     case 'nbev': { if (NBM.CLIENT_EV.includes(m.k)) NBM.mark(a, m.k, now()); return; }
     case 'nb.eggname': {                   // 🥚 name the newcomer's egg (the pet keeps the name)
