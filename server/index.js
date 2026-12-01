@@ -1656,7 +1656,7 @@ function hgTick() {
       const g = gp.find(q => q.room === ps.find(p => p.id === id)?.room); if (g) { g.z.wait = HGC.stunMs / 1000; g.z.path = []; }
       { const o = online.get(id); if (o) send(o, { t: 'hgscare' }); }
       if (run.solo) {   // practising alone: no friend to revive you, so the ghost throws you back to the hall and takes 45 s
-        delete run.down[id]; run.end -= HGC.soloHit; const o = online.get(id); if (g) { const r = R[1 + Math.floor(Math.random() * 2)], sp = pick(HG.SPOTS[r.hk]); Object.assign(g.z, { area: r.id, x: r.x + sp[0], y: r.y + sp[1], path: [], wait: 3 }); }
+        delete run.down[id]; run.end -= HGC.soloHit; (run.safe ||= {})[id] = t + HGC.safeMs * 2; const o = online.get(id); if (g) { const r = R[1 + Math.floor(Math.random() * 2)], sp = pick(HG.SPOTS[r.hk]); Object.assign(g.z, { area: r.id, x: r.x + sp[0], y: r.y + sp[1], path: [], wait: 3 }); }
         if (o) { teleport(o, R[0].x + 7, R[0].y + 6.5); toast(o, `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ถูกเหวี่ยงกลับโถงหน้าบ้าน (เวลา -${HGC.soloHit / 1000} วิ)`, '👻', false); }
         continue;
       }

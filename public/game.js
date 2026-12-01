@@ -963,7 +963,7 @@ function handle(m) {
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
-    case 'hgdash': hgSnd('sting', .7) || FX.play('groan'); if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
+    case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -4304,7 +4304,7 @@ function hgScare() {
   d.innerHTML = '<img src="assets/haunt_scare.webp?v=1" alt="" style="width:min(92vw,92vh);image-rendering:pixelated">'; document.body.appendChild(d); setTimeout(() => d.remove(), 600);
 }
 { const st = document.createElement('style'); st.textContent = '@keyframes hgScare{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1.15) rotate(-2deg)}100%{opacity:0;transform:scale(1.4)}}'; document.head.appendChild(st); }
-let hgFlick = 0, hgNextFright = 0, hgBeat = 0;
+let hgFlick = 0, hgNextFright = 0, hgBeat = 0, hgDashT = 0;
 let hgSt = null;
 const hgYard = () => { const m = P.get(myId), s = hgSt || (hgSt = G && STN('haunt')); return !!(m && s && areaOf(m.x, m.y)?.id === 'temple' && Math.hypot(m.x - s.x, m.y - s.y) < 10); };
 let hgThunder = 0, hgChant = 0, hgFlash = 0;
@@ -7674,6 +7674,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt13', d: '1 ธ.ค.', items: ['🐛 บ้านผีสิงคนเดียว: โดนผีจับแล้วมีเวลาหนี 5 วิ ไม่โดนจับซ้ำทันที (เดิมเสีย 60 วิในพริบตา)', '🔇 ผี 2 ตัวพุ่งพร้อมกัน เสียงไม่ซ้อนกันแล้ว'] },
   { v: '2026-12-01haunt12', d: '1 ธ.ค.', items: ['🔊 บ้านผีสิงเสียงใหม่: โดนผีจับมีเสียงกรีดร้องจริง · เก็บของ / ขวัญหนี / ผีพุ่ง มีเสียงใหม่', '👂 บางทีจะได้ยินเสียงกระซิบข้างหู…'] },
   { v: '2026-12-01hgcap2', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิง: เล่นคนเดียวได้วันละ 3 รอบ · เล่นเป็นทีมได้ไม่จำกัด (เงินรางวัลวันละ 3 รอบเหมือนเดิม)'] },
   { v: '2026-12-01praewgift', d: '1 ธ.ค.', items: ['🎁 <b>ให้ของขวัญคุณแพรว (นิติบุคคลคอนโด) ได้แล้ว</b> เป็นเพื่อนกับเธอแยกจากคุณแพรวที่บริษัท'] },
