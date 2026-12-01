@@ -7864,7 +7864,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-02bagGear', d: '2 ธ.ค.', items: ['🎒 กระเป๋ามีหมวดใหม่ 🛠️ อุปกรณ์: เบ็ดตกปลาและอุปกรณ์อาชีพเป็นไอเท็มในช่อง แตะดูรายละเอียด/เปลี่ยนเบ็ดได้', '🧹 เอาแท็บ 📋 ข้อมูลออก กระเป๋าเหลือหน้าเดียว'] },
+  { v: '2026-12-02bagGear', d: '2 ธ.ค.', items: ['🎒 เบ็ดตกปลาและอุปกรณ์อาชีพเป็นไอเท็มในกระเป๋าแล้ว (หมวด ทั้งหมด และ กิน/ใช้) แตะดูรายละเอียด/เปลี่ยนเบ็ดได้', '🧹 เอาแท็บ 📋 ข้อมูลออก กระเป๋าเหลือหน้าเดียว'] },
   { v: '2026-12-01vpass', d: '1 ธ.ค.', items: ['🎟️ พาสเมืองโฉมใหม่! แถบรางวัลเลื่อนข้าง พรีเมียมบน ฟรีล่าง มีการ์ดใหญ่โชว์รางวัลขั้นถัดไป', '🌌 ฉากท้องฟ้ากาแล็กซี่ ตราพาสทอง และน้องชุดหิมะประจำเดือน', '👑 หน้าเปิดพาสพรีเมียมแบบการ์ด เทียบฟรี/พรีเมียม ซื้อหรือส่งของขวัญให้เพื่อนได้'] },
   { v: '2026-12-02hud', d: '2 ธ.ค.', items: ['🗣️ จุดคุยกับคนในเมือง/พนักงานร้าน มีเสาแสงแบบเดียวกับทางเข้า', '🏪 ชื่อร้านตอนเข้าใช้ตัวอักษรใหญ่แบบเดียวกับชื่อเมือง และตัดชื่อให้สั้น ไม่บังปุ่ม', '📢 ป้ายประกาศเมืองย้ายขึ้นไปบนสุด · ปุ่มสีส้มตัวหนังสือเข้มขึ้น เห็นชัด · ฝาท่อเป็นวงรี · เอาบ้านไม้สมาคมประมง (ของตกแต่ง) ออก'] },
   { v: '2026-12-01gtadoor', d: '1 ธ.ค.', items: ['🚪 ทางเข้าตึกขึ้นเสาแสงชมพูแดงแบบ GTA เห็นชัดจากไกล'] },
@@ -9873,7 +9873,7 @@ function renderPanel(p) {
         ${mine.length ? '' : '<div class="jobbox">ยังไม่มีสัตว์เลี้ยง · ไปรับเลี้ยงที่ร้านสัตว์เลี้ยง 🐾 (ถนนเหนือ) ได้เลย</div>'}`;
     }
     case 'bag': {
-      const CATS = [['all', '📦 ทั้งหมด'], ['use', '🍱 กิน/ใช้'], ['fish', '🐟 ปลา'], ['crop', '🌾 ผลผลิต'], ['goods', '🧺 ของอื่น'], ['gear', '🛠️ อุปกรณ์']];
+      const CATS = [['all', '📦 ทั้งหมด'], ['use', '🍱 กิน/ใช้'], ['fish', '🐟 ปลา'], ['crop', '🌾 ผลผลิต'], ['goods', '🧺 ของอื่น']];
       const catOf = id => { const it = G.items[id]; return it.eat || it.egg ? 'use' : it.kind === 'fish' ? 'fish' : it.kind === 'crop' ? 'crop' : 'goods'; };
       const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0), gcat = CATS.some(c => c[0] === p.gcat) ? p.gcat : 'all', gtab = p.gtab === 'wear' ? 'wear' : 'items';
       const gear = [...(me.rods || []).filter(k => G.rods?.[k]).map(k => 'rod:' + k), ...Object.entries(me.tools || {}).filter(([c, t]) => t > 0 && G.shop.tools[c]).map(([c]) => 'tool:' + c)];   // 🎣🛠️ rods + career tools sit in the bag as items
@@ -9887,9 +9887,9 @@ function renderPanel(p) {
       if (gtab === 'items') {   // 🎒 a grid of slots (like a proper RPG bag): categories down the left, the picked item's card on the right
         const sort = ['cat', 'value', 'qty', 'name'].includes(p.gsort) ? p.gsort : 'cat';
         const list = [...shown].sort(sort === 'value' ? (a, b) => G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1] : sort === 'qty' ? (a, b) => b[1] - a[1] : sort === 'name' ? (a, b) => G.items[a[0]].name.localeCompare(G.items[b[0]].name, 'th') : () => 0).sort(starFirst);
-        const gl = gcat === 'all' || gcat === 'gear' ? gear : [];
+        const gl = gcat === 'all' || gcat === 'use' ? gear : [];
         const sel = list.some(([id]) => id === p.gsel) || gl.includes(p.gsel) ? p.gsel : list[0]?.[0] || gl[0];
-        const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length + gear.length : k === 'gear' ? gear.length : ents.filter(([id]) => catOf(id) === k).length, [ic, ...nm] = l.split(' ');
+        const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) + (k === 'all' || k === 'use' ? gear.length : 0), [ic, ...nm] = l.split(' ');
           return B(`<span>${ic}</span><small>${nm.join(' ')}</small>${n ? `<i>${n}</i>` : ''}`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
         const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot${it.rar ? ' r' + it.rar : ''}${id === sel ? ' on' : ''}`); }).join('')
           + gl.map(g => { const o = gInfo(g); return B(`<b style="font-size:30px">${o.icon}</b><i>${o.n}</i><s class="bnm">${esc(o.name)}</s>`, { fn: 'qtab', set: { gsel: g } }, `bslot${g === sel ? ' on' : ''}`); }).join('')
