@@ -3398,13 +3398,14 @@ const TM = require('./tomes');
 const TOME_SALT = process.env.TOME_SALT || require('crypto').randomBytes(8).toString('hex');   // 🎲 the tome spots cannot be worked out from the public code
 const TOME_C = TM.TOMES.map((t, n) => { const s = ST['tome' + n]; return s ? TM.spotCands(s.bx, s.by, (x, y) => !D.blocked(x, y, .45), D.STATIONS.filter(o => o.area === s.area && o.type !== 'tome' && o.type !== 'fishspot')) : []; });
 let tomeDay = '';
-function tomeRoll() {   // a new hiding spot for every tome each Thai day; online players get their next tome's spot
-  const k = dayKey(); if (k === tomeDay) return; tomeDay = k;
+function tomeRoll() {   // a new hiding spot for every tome each game day (24 min), so a spot can't be learnt; online players get their next tome's spot
+  for (const p of online.values()) { const w = tomeAt(p)?.join() || ''; if ((p._tw || '') !== w) { p._tw = w; markMe(p); } }   // 📕 shown only while it is awake
+  const k = 'g' + D.dayAt(now()); if (k === tomeDay) return; tomeDay = k;
   TM.TOMES.forEach((t, n) => { const s = ST['tome' + n], c = TOME_C[n]; if (s && c.length) [s.x, s.y] = c[TM.pick(c.length, k, n, TOME_SALT)]; });
   for (const p of online.values()) markMe(p);
 }
-tomeRoll(); setInterval(() => { try { tomeRoll(); } catch (e) { console.error('tomeRoll', e); } }, 60e3).unref?.();
-const tomeAt = a => { const n = (a.tome || []).length, s = ST['tome' + n]; return s && n < TM.open(now()) ? [n, s.x, s.y] : null; };   // only your next tome, only once it is awake
+const tomeAt = a => { const n = (a.tome || []).length, s = ST['tome' + n], T = TM.TOMES[n]; return s && T && n < TM.open(now()) && T.ok(a, { h: hourNow(), rain: ev('rain'), dow: TM.thaiDow(now()) }) ? [n, s.x, s.y] : null; };   // only your next tome, only while its time has come (hidden till then)
+tomeRoll(); setInterval(() => { try { tomeRoll(); } catch (e) { console.error('tomeRoll', e); } }, 15e3).unref?.();
 let tomeFirst = {}, tomeAnn = null;   // tomeAnn: how many tomes were awake at the last town announcement
 // 📕 a mystery letter for players 3+ days old who never found a tome (once)
 function tomeMail(a) {
@@ -3694,7 +3695,8 @@ function act(a, m) {
   if (!s && m.st === 'water') { if (a.cast) { a.cast = null; markMe(a); } return toast(a, 'ต้องยืนติดริมน้ำก่อนถึงจะตกปลาได้', '🎣', false); }
   if (!s) return;
   if (a.down) return toast(a, 'คุณหมดสติอยู่ ทำอะไรไม่ได้', '💤', false);
-  if (areaId(a) !== s.area || Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
+  const homeGate = s.type === 'gate' && /^town_from_/.test(s.to || '') && m.a === 'go';   // 🏙️ 'back to town' works from anywhere in that area (button under the phone)
+  if (areaId(a) !== s.area || !homeGate && Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
   if (s.type === 'wpray' && m.a === 'brahmin') {   // 🔱 secret career: virtue 1000 unlocks the brahmin at the temple
     if ((a.virtue || 0) < 1000) return toast(a, 'ต้องมีค่าความดีถึง 1000 ก่อน', '🔱', false);
     return apply(a, 'brahmin');
@@ -4774,7 +4776,7 @@ function infoOf(a, o) {   // someone's public profile card, as seen by a
   const sh = showOf(o), ach = (sh.ach.length ? sh.ach : o.ach || []).map(id => D.ACHIEVEMENTS.find(x => x.id === id)).filter(x => x && !x.nt).sort((x, y) => y.r - x.r).slice(0, 3);
   return { t: 'info', id: o.id, name: o.name, pic: o.pic || '', fr: frameOf(o), c: o.career, lv: lvl(o), title: titleOf(o), tr: titleRar(o), adm: isAdmin(o) ? 1 : 0,
         ach: ach.map(x => [x.title, x.r]), worth: Math.round(worth(o)), days: Math.max(1, Math.ceil((now() - (o.created || now())) / 86400e3)), fishLv: fishLv(o),
-        sh: { of: sh.of, pet: sh.pet, car: sh.car, g: o.gender, lk: o.look || {} }, home: o.hown ? 1 : 0, hslot: o.hown && o.house >= 0 ? 1 : 0, degree: (o.licenses || []).includes('degree') ? 1 : 0, phone: (a.contacts || []).some(c => c.n === o.name) ? o.phone : '' };
+        sh: { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg, g: o.gender, lk: o.look || {} }, home: o.hown ? 1 : 0, hslot: o.hown && o.house >= 0 ? 1 : 0, degree: (o.licenses || []).includes('degree') ? 1 : 0, phone: (a.contacts || []).some(c => c.n === o.name) ? o.phone : '' };
 }
 function request(a, m, far = false) {   // far: a phone request from the lifebook feed (no need to stand close)
   if (a.down) return;
@@ -6044,7 +6046,7 @@ const npcInfo = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, na
 function showOf(a) {                       // what the profile shows off (defaults: the outfit, pet and car in use)
   const s = a.show || {}, has = (l, k) => k && (l || []).includes(k);
   return { of: s.of !== undefined ? (s.of === '' || has(a.outfits, s.of) ? s.of : '') : a.outfit || '', pet: s.pet !== undefined ? (has(a.pets, s.pet) ? s.pet : '') : a.pet || '',
-    car: s.car !== undefined ? (has(a.vehicles, s.car) ? s.car : '') : (a.vehicles || [])[0] || '', ach: (s.ach || []).filter(id => (a.ach || []).includes(id)) };
+    car: s.car !== undefined ? (has(a.vehicles, s.car) ? s.car : '') : (a.vehicles || [])[0] || '', ach: (s.ach || []).filter(id => (a.ach || []).includes(id)), bg: s.bg || 0 };
 }
 function outfitOf(a) {
   if (a.god?.cloak && isAdmin(a)) return 'admin';           // admin-only cloak + aura (god mode)
@@ -6757,6 +6759,7 @@ function onMessage0(ws, raw) {
       if ('of' in m) sh.of = m.of === '' || (a.outfits || []).includes(m.of) ? m.of : sh.of;
       if ('pet' in m) sh.pet = !m.pet || (a.pets || []).includes(m.pet) ? m.pet || '' : sh.pet;
       if ('car' in m) sh.car = !m.car || (a.vehicles || []).includes(m.car) ? m.car || '' : sh.car;
+      if ('bg' in m) sh.bg = Math.max(0, Math.min(11, m.bg | 0));   // 🖼️ the showcase backdrop (a free preset)
       if (Array.isArray(m.ach)) sh.ach = [...new Set(m.ach)].filter(id => (a.ach || []).includes(id) && !titleDef(id)?.nt).slice(0, 3);
       a.show = sh; markMe(a); return;
     }

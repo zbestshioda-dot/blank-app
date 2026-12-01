@@ -2537,3 +2537,4 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 .evDots{display:flex;justify-content:center;gap:6px;margin:-4px 0 8px}.evDots i{width:7px;height:7px;border-radius:50%;background:#c9b49a;transition:.2s}.evDots i.on{width:18px;border-radius:4px;background:#8a5a2b}   /* ● swipe dots under the event banner */
 body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above it hid under ⋯ เพิ่มเติม) */
 #evBtn{display:none!important}   /* ⭐ gone: its tiles show in the ☰ menu */
+#townBtn{position:fixed;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:12px;font-size:22px;line-height:1;background:linear-gradient(#5b8de0,#2f5fb3);color:#fff;border:2px solid #fff;box-shadow:0 3px 0 #1d3c75}#townBtn i{font-style:normal;font-size:11px;font-weight:700;margin-top:2px;white-space:nowrap}#townBtn.hidden{display:none}body.noHud #townBtn{visibility:hidden}

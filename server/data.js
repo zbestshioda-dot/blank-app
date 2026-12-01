@@ -200,7 +200,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   // the east park: a rose arch over the path in, a fountain lawn, statues, lanterns by the pond, a playground and café tables by the fruit stall
   prop('o_rosearch', 65, 39.95, false); prop('o_rosearch', 85, 43.95, false);
   prop('o_fountain2', 59, 53.9); rect(58, 52, 3, 2, 'o'); prop('o_topiary', 56.4, 54); prop('o_topiary', 61.6, 54); prop('o_bench', 59, 56.9, false);
-  prop('o_birdstatue', 70, 48.9); prop('o_catstatue', 76.4, 45.4); prop('o_lantern', 72.4, 50.9); prop('o_lantern', 87.6, 50.9); prop('o_lantern', 75, 59.9);
+  prop('o_birdstatue', 70, 48.9); prop('o_catstatue', 75.7, 49.1); prop('o_lantern', 72.4, 50.9); prop('o_lantern', 87.6, 50.9); prop('o_lantern', 75, 59.9);
   prop('o_slide', 76, 63.9); rect(75, 63, 3, 1, 'o'); prop('o_hedgering', 79.6, 63.9); prop('o_topiary', 79.6, 63.2, false); prop('o_stonebench', 72.4, 63.9, false); prop('o_lampball', 74, 62.4); prop('o_potflower', 70.8, 63.8);
   prop('o_parasol', 69, 41.3); prop('o_parasol2', 79, 41.3); prop('o_pergola', 89, 44.95, false); prop('o_woodtable', 89, 44.5);
   prop('o_planter', 54, 40.9, false); prop('bench', 72, 47, false); prop('bench2', 86, 59.3, false); prop('pond', 64, 60.2);
@@ -388,6 +388,7 @@ for (const a of [TOWN, FARM, HOUSING]) {
   }
 }
 BUILDINGS.forEach(b => rect(b.x, b.y, b.w, b.h, 'B'));
+for (let y = 0; y < H; y++) for (let x = 95; x < RX0; x++) if (grid[y][x] === 'T' && (grid[y - 1]?.[x] === 'w' || grid[y + 1]?.[x] === 'w')) set(x, y, 'w');   // 🌊 no border trees standing in the sea
 const TREES = [];
 for (let y = 0; y < H; y++) for (let x = 0; x < RX0; x++) if (grid[y][x] === 'T') TREES.push([x, y, TREE_KINDS[(x * 7 + y * 13) % TREE_KINDS.length]]);
 
@@ -579,7 +580,7 @@ const LAYOUT = {
   bakery: [['bk_sign', 7, 1.2, false], ['bk_breadrack', 2.2, 2.7], ['bk_oven', 4.4, 2.6], ['bk_counter', 7, 2.4], ['bk_cakecase', 9.8, 2.6], ['bk_fridge', 12.2, 2.7],
     ['bk_table', 3.4, 6.0], ['bk_table', 10.6, 6.0], ['bk_display', 2.6, 8.4], ['bk_display2', 4.4, 8.4], ['bk_plant', 1.4, 8.6], ['bk_plant', 12.6, 8.6], ['bk_menu', 10.2, 9.1, false]],
   casino: [['cz_sign', 8, 1.25, false], ['cz_cashier', 8, 2.7], ['cz_slot1', 1.7, 3.3], ['cz_slot3', 3.2, 3.4], ['cz_slot2', 4.7, 3.3], ['cz_bar', 12.9, 3.2],
-    ['cz_carpet', 8, 7.2, false], ['cz_carpet', 8, 10.2, false], ['cz_roulette', 4.0, 6.8], ['cz_bj', 12.0, 6.8], ['cz_hilo', 4.0, 9.9], ['cz_poker', 12.2, 9.9],
+    ['cz_carpet', 8, 10.2, false], ['cz_roulette', 4.0, 6.8], ['cz_bj', 12.0, 6.8], ['cz_hilo', 4.0, 9.9], ['cz_poker', 12.2, 9.9],
     ['cz_palm', 1.3, 7.2], ['cz_palm', 14.7, 7.2], ['cz_armchair', 1.4, 11.0], ['cz_armchair', 14.6, 11.0], ['cz_rope', 6.3, 11.4, false], ['cz_rope', 9.7, 11.4, false], ['cz_chips', 6.6, 3.0, false]],
 };
 // 🪴 extra decor so rooms feel lived-in (all walk-through: never blocks a path or a job spot)
@@ -882,10 +883,10 @@ const RIDES = {
   STATIONS.push({ id: 'ride_pool', type: 'ride', k: 'pool', label: RIDES.pool.name, icon: RIDES.pool.icon, x: X + 8.5, y: Y + 13.6, r: 2, area: 'park', cx: X + 8.5, cy: Y + 18, w: 11, h: 6, top: 1, swim: 1 });
   rideS('bumper', X + 22, Y + 17, 10, 6, false);
   { const x0 = X + 17, y0 = Y + 14; rect(x0, y0, 10, 6, 'k'); for (let i = 0; i < 10; i++) { set(x0 + i, y0, 'o'); set(x0 + i, y0 + 5, 'o'); } for (let j = 0; j < 6; j++) { set(x0, y0 + j, 'o'); set(x0 + 9, y0 + j, 'o'); } }   // the bumper car floor
-  rideS('shooting', X + 33, Y + 18, 8, 4);
+  // (🎯 the shooting gallery was taken out)
   // the shopping street: a minimart, the snack & souvenir kiosk, food trucks and drinks
   const shop = (sp, cx, w, sc) => { PROPS.push({ s: sp, x: X + cx, y: Y + 26.8, sc }); rect(Math.round(X + cx - w / 2), Y + 24, w, 3, 'o'); };
-  shop('b_cs1', 5, 4, .7);
+  shop('b_cs1', 5, 6, 1);   // 🏪 full size, like the town's minimarts
   STATIONS.push({ id: 'pmart', type: 'cstore', label: 'มินิมาร์ทสวนสนุก', icon: '🏪', x: X + 5, y: Y + 23.4, r: 1.8, area: 'park' });
   shop('kiosk', 10.5, 2);
   STATIONS.push({ id: 'pshop', type: 'pshop', label: 'ร้านขนม & ของฝากสวนสนุก', icon: '🍿', x: X + 10.5, y: Y + 23.4, r: 1.8, area: 'park' });
@@ -2791,7 +2792,7 @@ const RARITY = [null, { name: 'ธรรมดา', col: '#e8e8e8' }, { name: '�
   bench('wood', 'b', 44.6, 36.3, take(44.6, 35.95)); bench('wood', 'b', 55.4, 36.3, take(55.4, 35.95));   // south side: their backs to us, facing it
   bench('wood', 'r', 52.4, 61.9, [...take(52.6, 58.2), ...take(52.6, 61.2)]); bench('wood', 'l', 60.8, 61.9);   // fountain square: both sides face the fountain
   take(59, 56.9);                                                                                              // (taken out)
-  bench('wood', 'f', 62.6, 44.4, take(62.6, 44.2)); bench('wood', 'f', 74.6, 45.8, take(74.6, 45.6)); take(72, 47); bench('stone', 'f', 80.5, 41.4, take(80.5, 41.2)); take(86.5, 40);   // east park
+  bench('wood', 'f', 62.6, 44.4, take(62.6, 44.2)); bench('wood', 'f', 73.8, 49.5, take(74.6, 45.6)); take(72, 47); bench('stone', 'f', 80.5, 41.4, take(80.5, 41.2)); take(86.5, 40);   // east park
   bench('stone', 'b', 86, 59.6, take(86, 59.3));                                                              // looking out over the pond
   bench('wood', 'f', 98.5, 59.6, take(98.6, 59.2));                                                           // on the beach (front view: the side view read as a grey post)
   for (const [x, y] of [[9.5, 65.9], [10.5, 72.9], [15.5, 76.9], [20.5, 77.9], [24.5, 78.9], [42.5, 68.9]]) take(x, y);   // the lake gets its own set:

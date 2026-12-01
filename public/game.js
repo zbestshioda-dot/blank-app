@@ -4480,6 +4480,13 @@ function hgHtml(st) {
     ${L.inQ || L.sl ? B('❌ ยกเลิก', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big') + B('🕯️ เล่นคนเดียว', { t: 'act', st, a: 'solo' })}
     ${B(hgNoScare() ? '😱 เปิดจั๊มสแกร์' : '🙈 ปิดจั๊มสแกร์', { fn: 'hgNoScare' })}${L.wins ? `<div class="sub">🏆 หนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
 }
+setInterval(function townBtn() {   // 🏙️ in the village / the temple grounds: a 'back to town' button right under the phone
+  const m = myId != null && P.get(myId), A = m && areaOf(m.x, m.y), g = A && !roomOf(m.x, m.y) && G.stations.find(s => s.type === 'gate' && s.area === A.id && /^town_from_/.test(s.to || ''));
+  let b = $('#townBtn'); if (!g) { b?.classList.add('hidden'); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); }
+  const r = $('#phoneBtn')?.getBoundingClientRect(); if (r) { b.style.top = r.bottom + 8 + 'px'; b.style.left = r.left + r.width / 2 + 'px'; }
+  b.onclick = () => { FX.play('click'); doAct(g.id, 'go'); }; b.classList.remove('hidden');
+}, 500);
 function spiritBtn() {   // a talk button when you stand by a ghost (seers) or by the black shaman (virtue -1000)
   const m = P.get(myId); let b = $('#spiritBtn'), act = null;
   if (m && me) {
@@ -6792,7 +6799,12 @@ function drawShow(c) {
   if (meta) { const C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row), k = Math.min(H * .34 / bh, W * .2 / bw); g.imageSmoothingEnabled = true; g.drawImage(petImg, bx, meta.row * C + by, bw, bh, W * .74 - bw * k / 2, H - 6 - bh * k, bw * k, bh * k); }
   drawCharTo(g, { g: d.g, lk: d.lk || {}, of: d.of || '' }, sp || meta ? W * .42 : W / 2, H - 6, H * .78 / CH_ATLAS.h, 'front', 0);
 }
-const showCv = (sh, w = 260, h = 150) => `<div class="showBox"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
+// 🖼️ showcase backdrops (free): sky over a floor, picked in ✏️ แก้ไขหน้าโชว์
+const SHOW_BG = [['ท้องฟ้า', '#cfe8f7', '#eaf5dc', '#c9b48a'], ['สวนดอกไม้', '#ffe0ef', '#fff4f9', '#7fc27a'], ['ทะเล', '#7fd3ff', '#d8f4ff', '#f2dc9b'], ['หิมะ', '#b9d3ef', '#eef5ff', '#ffffff'],
+  ['พระอาทิตย์ตก', '#ff9a6b', '#ffd59a', '#8a5a3c'], ['กลางคืน', '#151a3d', '#3b3f7a', '#2b2b3a'], ['อวกาศ', '#05030f', '#3a1d6e', '#23183d'], ['ป่า', '#9fd9a0', '#d9f2c4', '#5e8a3a'],
+  ['ทะเลทราย', '#ffd68a', '#fff0c9', '#e0b25c'], ['ลาวา', '#3a0a0a', '#c0391b', '#2a1414'], ['ซากุระ', '#ffc9de', '#fff0f5', '#e7a3bd'], ['ทอง', '#fff1a8', '#ffe066', '#c9962e']];
+const showBg = i => { const b = SHOW_BG[i] || SHOW_BG[0]; return `background:linear-gradient(${b[1]},${b[2]} 70%,${b[3]} 70%)`; };
+const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
 // 🐣 the egg wobbles, cracks, splits and falls apart (4 pictures), then the pet is shown
 function eggCrack(tier, done) {
   const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 กำลังฟัก...</small><canvas class="fspr" data-spr="i_egg${tier}" width="120" height="120"></canvas></div>`;
@@ -7795,6 +7807,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01showbg', d: '1 ธ.ค.', items: ['🖼️ หน้าโชว์ตัวละครเลือกพื้นหลังได้ 12 แบบ (✏️ แก้ไขหน้าโชว์ → พื้นหลัง)', '🏙️ อยู่หมู่บ้าน/วัด มีปุ่มกลับเข้าเมืองใต้มือถือ กดแล้วกลับเลย', '📕 ตำราลับซ่อนจนกว่าจะถึงเวลาของมัน และย้ายที่ใหม่ทุกวันในเกม', '🧹 เอาพรมคาสิโน เกมยิงเป้า ต้นไม้ในทะเลออก · ม้านั่ง+รูปปั้นแมวย้ายไปริมทะเลสาบ · มินิมาร์ทสวนสนุกใหญ่เท่าสาขาอื่น'] },
   { v: '2026-12-01xmasbuy', d: '1 ธ.ค.', items: ['🛷 รถเลื่อน + 🦌 เรนเดียร์: มีป้ายบอก กดซื้อที่มุมโชว์ริมถนนได้เลย (ไม่ขายในร้านแล้ว)', '🚪 ทางเข้าร้านมีแสงแดงเรือง เห็นง่ายว่าเข้าได้ · เข้าร้านมีชื่อร้านขึ้นกลางจอ', '🎫 ซื้อลอตเตอรี่ใช้ปุ่มใหญ่แทน ไม่มีปุ่มกลางจอเกะกะ', '📱 พับ/กางจอแล้วชื่อไม่หาย มินิแมพไม่ดำ', '🐄 ฟาร์มปศุสัตว์อยู่ในแผนที่แล้ว · 🍸 ร้านเหล้าเปิดเพลงเต็ม', '🧹 เอากระบองเพชรร้านต้นไม้ กระเป๋าในมหาลัย ตู้ในหอสมุดออก · ฝาท่อกลับเป็นแบบเก่า · เสี่ยเสือไม่ยืนซ้อนเจ๊ศรี · พื้นใต้เสาไฟหมู่บ้านไม่เป็นถนนแล้ว'] },
   { v: '2026-12-01phdrag', d: '1 ธ.ค.', items: ['📱 ลากแอปในมือถือ: ไอคอนลอยตามนิ้วแล้ว เหมือนมือถือจริง'] },
   { v: '2026-12-01sqsign', d: '1 ธ.ค.', items: ['📋 บอร์ดหน้าศาลาประชาคมมีป้ายชื่อ "ประกาศเมือง" แล้ว'] },
@@ -10116,7 +10129,7 @@ function renderPanel(p) {
           return `<div class="item ${has ? 'done' : ''}"><div class="em">👑</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r${T.r}">${RAR[T.r] || ''}</span><small>${has ? 'เป็นเจ้าของแล้ว' : money(T.price)}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : B(`ซื้อ ${money(T.price)}`, { t: 'luxbuy', id: T.id }, '', me.money < T.price)}</div>`; }).join('')}</div>
         <div class="list">${achRows()}</div>${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'titles' })}`;
       if (p.frames) return `<h2>${B('‹ กลับ', { fn: 'frames' })} 🖼️ กรอบรูป</h2>${frameRows()}${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'frames' })}`;
-      const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, g: me.gender, lk: me.look || {} };
+      const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, g: me.gender, lk: me.look || {} };
       const myAch = G.ach.filter(a => !a.nt && (me.ach || []).includes(a.id)).sort((x, y) => (y.r || 1) - (x.r || 1));
       if (p.showEd) {
         // tabs (one category at a time), small tiles you tap directly, the preview stays on top while you pick
@@ -10124,9 +10137,10 @@ function renderPanel(p) {
         const none = '<div class="shNone">🚫</div><small>ไม่โชว์</small>';
         const grid = tab === 'of' ? ['', ...(me.outfits || [])].map(id => tile(sh.of === id, `<canvas data-of="${id}" width="72" height="96"></canvas><small>${id ? esc(ofName(G.outfitDefs[id]) || id) : 'ชุดปกติ'}</small>`, { of: id }))
           : tab === 'pet' ? ['', ...(me.pets || []).filter(id => G.pets[id])].map(id => tile(sh.pet === id, id ? `<canvas data-pet="${id}" width="72" height="72"></canvas><small>${esc(me.pnames?.[id] || G.pets[id].name)}</small>` : none, { pet: id }))
-          : tab === 'car' ? ['', ...(me.vehicles || []).filter(k => G.shop.vehicles[k])].map(k => tile(sh.car === k, k ? `<canvas class="vfit" data-spr="w_${k}_s" width="110" height="64"></canvas><small>${esc(G.shop.vehicles[k].name)}</small>` : none, { car: k })) : null;
+          : tab === 'car' ? ['', ...(me.vehicles || []).filter(k => G.shop.vehicles[k])].map(k => tile(sh.car === k, k ? `<canvas class="vfit" data-spr="w_${k}_s" width="110" height="64"></canvas><small>${esc(G.shop.vehicles[k].name)}</small>` : none, { car: k }))
+          : tab === 'bg' ? SHOW_BG.map((b, i) => tile((sh.bg || 0) === i, `<div class="shNone" style="${showBg(i)};width:64px;height:44px;border-radius:8px"></div><small>${b[0]}</small>`, { bg: i })) : null;
         const achs = myAch.map(a => { const on = sh.ach.includes(a.id); return `<div class="item ${on ? 'done' : ''}"><div class="em">🏅</div><div class="nm">${titleHtml(a.title, a.r || 1)}</div>${B(on ? 'โชว์อยู่ ✓' : 'โชว์', { fn: 'showAch', id: a.id }, on ? 'primary' : 'good')}</div>`; }).join('');
-        const tabs = [['of', '👕 ชุด'], ['pet', '🐾 สัตว์'], ['car', '🚗 รถ'], ['ach', `🏅 ความสำเร็จ ${sh.ach.length}/3`]].map(([k, l]) => B(l, { fn: 'mtab', set: { shTab: k } }, tab === k ? 'primary' : '')).join('');
+        const tabs = [['of', '👕 ชุด'], ['pet', '🐾 สัตว์'], ['car', '🚗 รถ'], ['bg', '🖼️ พื้นหลัง'], ['ach', `🏅 ความสำเร็จ ${sh.ach.length}/3`]].map(([k, l]) => B(l, { fn: 'mtab', set: { shTab: k } }, tab === k ? 'primary' : '')).join('');
         return `<h2>${B('‹ กลับ', { fn: 'showEd' })} ✏️ แก้ไขหน้าโชว์</h2><div class="shTop">${showCv(shCv, 240, 120)}<div class="tabs shTabs">${tabs}</div></div>
           ${grid ? `<div class="sub">แตะเพื่อเลือก · อันที่มีกรอบทองคืออันที่โชว์อยู่</div><div class="shGrid">${grid.join('')}</div>` : `<div class="list">${achs || '<div class="sub">ยังไม่มีความสำเร็จ</div>'}</div>`}`;
       }
@@ -10134,7 +10148,7 @@ function renderPanel(p) {
       return `<h2>🪪 ข้อมูลผู้เล่น</h2>
         <div class="prof"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}" alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}</div><div class="pi"><b>${me.admin ? '👑 ' : ''}${esc(me.name)}</b> ${B('✏️ แก้ไขชื่อ 💎10', { fn: 'rename' })}<div>${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} · Lv.${me.lv}</div><div>${me.admin ? titleHtml(G.adminTitle || 'นายกเทศมนตรี', 6) : ti ? titleHtml(ti.title, ti.r) : '<small>ยังไม่ได้ตั้งฉายา</small>'}</div>
           <div class="grid2" style="margin-top:6px">${B('🖼️ เปลี่ยนรูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div></div></div>
-        ${showCv(shCv)}<div class="showEdBtn">${B('✏️ แก้ไขชุด สัตว์เลี้ยง รถ', { fn: 'showEd' })}</div>
+        ${showCv(shCv)}<div class="showEdBtn">${B('✏️ แก้ไขชุด สัตว์เลี้ยง รถ พื้นหลัง', { fn: 'showEd' })}</div>
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>
         <div class="secT">🏅 ความสำเร็จ</div><div class="tchips">${top3.map(a => `<span class="rar${a.r || 1}">🏅 ${esc(a.title)}</span>`).join('') || '<small>ยังไม่มี ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</small>'}</div>
         <div class="showEdBtn">${B('✏️ เลือกความสำเร็จที่โชว์', { fn: 'showEd' })}</div>`;
