@@ -4132,11 +4132,14 @@ const HG_IMG = {}; for (const k of ['krasue', 'pop', 'nang', 'kuman', 'pret']) {
 const HG_LOOK = { krasue: ['hue-rotate(-60deg) saturate(3)', 1], pop: ['grayscale(1) brightness(.7)', 1.05], nang: ['hue-rotate(160deg) saturate(1.6)', 1.1], kuman: ['sepia(1) saturate(5) brightness(1.1)', .75], pret: ['grayscale(.5) hue-rotate(70deg) brightness(.8)', 1.4] };
 const hgIn = () => { const m = P.get(myId); return !!(HGV?.on && m && roomOf(m.x, m.y)?.rk === 'haunt'); };
 const hgDown = id => !!HGV?.on && !!HGV.down?.includes(id);
-function drawHGhost(p, X, Y, t) {
+const HG_IT = new Image(); HG_IT.src = 'assets/haunt_items.png?v=1';   // 9 icons, 64 px each: 3 keys, incense, thread, holy water, photo, candle, talisman
+const HG_IT_I = { k0: 0, k1: 1, k2: 2, incense: 3, thread: 4, water: 5, photo: 6 };
+const hgIcon = (i, x, y, sz) => { if (!HG_IT.naturalWidth) return false; ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_IT, i * 64, 0, 64, 64, x - sz / 2, y - sz / 2, sz, sz); return true; };
+function drawHGhost(p, X, Y, t, fade = 1) {
   const u = TS, k = Math.abs(p.id) * 1.3, px = p.rx * u + X, py = p.ry * u + Y - u * (.2 + Math.sin(t / 380 + k) * .08), L = HG_LOOK[p.hg] || ['', 1];
   const own = HG_IMG[p.hg]?.naturalWidth ? HG_IMG[p.hg] : null, img = own || (GHOST_IMG.naturalWidth ? GHOST_IMG : null);
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(p.rx * u + X, p.ry * u + Y, u * .34, u * .12, 0, 0, 7); ctx.fill();
-  ctx.save(); ctx.globalAlpha = .85 + Math.sin(t / 500 + k) * .1; ctx.imageSmoothingEnabled = false;
+  ctx.save(); ctx.globalAlpha = (.85 + Math.sin(t / 500 + k) * .1) * fade; ctx.imageSmoothingEnabled = false;
   if (img) {
     const fw = img.naturalWidth / 3, fh = img.naturalHeight, gh = u * 1.6 * L[1], gw = gh * fw / fh, fr = [0, 1, 2, 1][Math.floor(t / 220 + k) % 4];
     if (!own) ctx.filter = L[0]; ctx.drawImage(img, fr * fw, 0, fw, fh, px - gw / 2, py - gh + u * .3, gw, gh); ctx.filter = 'none';
@@ -4151,13 +4154,13 @@ function drawHaunt(r, X, Y, t) {
   if (r.hk === HGV.shrine) for (const [cx, cy] of HGV.cand || []) {   // 🕯️ the three candles
     const [x, y] = at(r.x + cx, r.y + cy), f = Math.sin(t / 80 + cx) * u * .03;
     ctx.fillStyle = 'rgba(255,200,90,.25)'; ctx.beginPath(); ctx.ellipse(x, y, u * .45, u * .16, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#f3ecd6'; ctx.fillRect(x - u * .09, y - u * .5, u * .18, u * .5);
-    ctx.fillStyle = '#ffb53a'; ctx.beginPath(); ctx.ellipse(x + f, y - u * .62, u * .07, u * .13, 0, 0, 7); ctx.fill();
+    if (!hgIcon(7, x, y - u * .4, u * .85)) { ctx.fillStyle = '#f3ecd6'; ctx.fillRect(x - u * .09, y - u * .5, u * .18, u * .5);
+    ctx.fillStyle = '#ffb53a'; ctx.beginPath(); ctx.ellipse(x + f, y - u * .62, u * .07, u * .13, 0, 0, 7); ctx.fill(); }
   }
   for (const [id, ix, iy] of HGV.here || []) {   // things lying on the floor
     const [x, y] = at(r.x + ix, r.y + iy), b = Math.sin(t / 300 + ix) * u * .06, ic = HGV.it?.[id]?.[1] || '❔';
     ctx.fillStyle = 'rgba(255,230,140,.22)'; ctx.beginPath(); ctx.arc(x, y - u * .3, u * .42, 0, 7); ctx.fill();
-    ctx.font = `${Math.round(u * .55)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ic, x, y - u * .3 + b);
+    if (!(id in HG_IT_I) || !hgIcon(HG_IT_I[id], x, y - u * .3 + b, u * .75)) { ctx.font = `${Math.round(u * .55)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ic, x, y - u * .3 + b); }
   }
   // the dark: one small canvas, holes cut for your flashlight, your friends' lights and the candles
   const c = HG_DARK, w = Math.ceil(VW / 2), h = Math.ceil(VH / 2); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
@@ -4169,10 +4172,8 @@ function drawHaunt(r, X, Y, t) {
   if (r.hk === HGV.shrine) for (const [cx, cy] of HGV.cand || []) hole(r.x + cx, r.y + cy - .4, 1.7);
   ctx.drawImage(c, 0, 0, VW, VH);
   for (const [, ix, iy] of HGV.here || []) { const k = Math.sin(t / 380 + ix * 3.1 + iy); if (k > .6) { const [x, y] = at(r.x + ix, r.y + iy - .3); ctx.fillStyle = `rgba(255,236,160,${(k - .6) * 1.6})`; ctx.beginPath(); for (let i = 0; i < 8; i++) { const R = i % 2 ? u * .05 : u * .16, an = i * Math.PI / 4; ctx.lineTo(x + Math.cos(an) * R, y + Math.sin(an) * R); } ctx.fill(); } }   // a glint in the dark: something lies there
-  for (const p of P.values()) if (p.hg && roomOf(p.x, p.y) === r) {   // ghosts' eyes glow through the dark
-    const [x, y] = at(p.rx, p.ry - 1.05); ctx.fillStyle = `rgba(255,50,50,${.55 + Math.sin(t / 150) * .3})`;
-    ctx.beginPath(); ctx.arc(x - u * .1, y, u * .05, 0, 7); ctx.arc(x + u * .1, y, u * .05, 0, 7); ctx.fill();
-  }
+  for (const p of P.values()) if (p.hg && roomOf(p.x, p.y) === r) drawHGhost(p, X, Y, t, .32);   // ghosts show faintly through the dark (the old red dots never sat on their faces)
+
   const fs = Math.max(11, Math.round(u * .26));
   for (const p of P.values()) if (hgDown(p.id) && roomOf(p.x, p.y) === r) { const [x, y] = at(p.rx, p.ry - 1.9); sign(p.id === myId ? '😱 ขวัญหนี! รอเพื่อน' : '😱 ขวัญหนี · ไปผูกข้อมือ', x, y, { size: fs, bg: 'rgba(120,20,40,.88)' }); }
   if (HGV.ph === 'rite') sign(`🕯️ กำลังทำพิธี… ยืนนิ่งๆ ${Math.min(100, Math.round((Date.now() + clockOff - HGV.riteT) / HGV.riteMs * 100))}%`, VW / 2, VH * .28, { size: 16, bg: 'rgba(90,50,10,.9)' });
@@ -7546,6 +7547,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt4', d: '1 ธ.ค.', items: ['🗝️ บ้านผีสิง: กุญแจ ธูป สายสิญจน์ น้ำมนต์ รูปถ่าย และเทียน มีรูปวาดจริงแล้ว', '👻 ในความมืดเห็นเงาผีจาง ๆ ตรงตัวจริง (เลิกใช้จุดตาแดงที่ไม่ตรงหน้า)', '⏳ ผีเริ่มจากห้องที่ล็อกไว้ มีเวลาตั้งตัวช่วงแรกก่อนผีออกมาหา'] },
   { v: '2026-12-01haunt3', d: '1 ธ.ค.', items: ['👣 <b>บ้านผีสิงโหดขึ้น</b> ผีที่อยู่ใกล้จะตามคุณข้ามประตูมาด้วย หนีเข้าห้องเฉย ๆ ไม่รอดแล้ว', '🌧️ ฝนตก ฟ้าผ่าแลบให้เห็นทั้งห้องแวบหนึ่ง และเสียงสวดแว่ว ๆ ในบ้าน · ห้องในบ้านมีของมากขึ้น', '📱 แถบเวลา/กุญแจในบ้านผีสิงเล็กลง ย้ายไปไว้ใต้ตัวละคร ไม่บังจอแล้ว'] },
   { v: '2026-12-01haunt2', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงโฉมใหม่</b> เรือนไม้ร้างตั้งแทนศาลาในวัด มีเต็นท์งานศพ พวงหรีด ศาลพระภูมิ และดงกล้วยรอบบ้าน', '👻 ผีครบ 5 ตัวมีหน้าตาของตัวเอง + ห้องตั้งศพ (โลง รูปผู้ตาย โต๊ะหมู่) · โดนจับมีจั๊มสแกร์ (ปิดได้ที่หน้าบ้าน)', '💓 ผีเข้าใกล้ได้ยินเสียงหัวใจเต้น · ช่วยเพื่อนแล้วผีจับซ้ำไม่ได้ 2.5 วิ'] },
   { v: '2026-12-01haunt', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงเปิดแล้ว!</b> เรือนไม้ร้างมุมล่างซ้ายในวัด ชวนเพื่อน 2–3 คน หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วหนีออกมาให้ได้', '👻 ระวังกระสือ ปอบ กุมารทอง… โดนจับแล้วให้เพื่อนเดินมาผูกข้อมือเรียกขวัญ', '🕯️ หนีรอดได้ 400–600 LC (3 รอบ/วัน) · ฝึกเล่นคนเดียวได้ (ไม่ได้เงิน)'] },

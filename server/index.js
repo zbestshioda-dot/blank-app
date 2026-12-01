@@ -1537,7 +1537,7 @@ function hgStart(ids, t) {
   run.names = Object.fromEntries(go.map(a => [a.id, a.name]));
   go.forEach((a, i) => { a.hgI = inst; a.hgLast = ''; teleport(a, R[0].x + 5.5 + i * 1.5, R[0].y + 7); toast(a, run.solo ? '🏚️ โหมดฝึกคนเดียว (ไม่ได้เงิน) หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วไปห้องตั้งศพ' : `🏚️ เข้าบ้านผีสิงแล้ว! หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วทุกคนยืนบนเทียนในห้องตั้งศพพร้อมกัน`, '👻'); });
   run.ghosts.forEach((k, i) => {
-    const G0 = HG.GHOSTS[k], r = R[1 + i % 2], sp = HG.SPOTS[r.hk][0];
+    const G0 = HG.GHOSTS[k], r = R[3 + i % 2], sp = HG.SPOTS[r.hk][0];   // they start in the locked rooms and come looking after warpMs
     const z = { id: znId(), hg: k, hgI: inst, name: G0.name, area: r.id, x: r.x + sp[0], y: r.y + sp[1], f: 2, path: [], wait: 4, speed: G0.speed, zt: 0, g: 'm', look: {}, warpT: t + HGC.warpMs };
     z.next = () => hgGoal(z); z.stay = () => .2; npcs.push(z);
   });
