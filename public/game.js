@@ -2265,7 +2265,7 @@ function onAction() {
   }
   if (near.type === 'misboost') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'boost' }); }
   if (near.type === 'hpick' || near.type === 'hrev') { if (t < actCd) return; actCd = t + 350; FX.play('pop'); return send({ t: 'haunt', op: near.type === 'hpick' ? 'pick' : 'revive' }); }
-  if (near.type === 'hdoor' || near.type === 'hexit') { if (t < actCd) return; actCd = t + 700; return doAct(near.id, 'go'); }
+  if (near.type === 'hdoor' || near.type === 'hexit') { if (t < actCd) return; actCd = t + 700; if (near.type === 'hdoor') hgSnd(Math.random() < .35 ? 'creak' : 'door', .6); return doAct(near.id, 'go'); }
   if (near.type === 'seat') return doAct(near.id, 'sit');
   if (near.type === 'wbell') { if (t < actCd) return; actCd = t + 600; bellT = performance.now(); return doAct(near.id, 'ring'); }
   if (near.type === 'siamsi') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'shake'); }
@@ -4316,7 +4316,7 @@ setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd frig
   const g = [...P.values()].filter(p => p.hg && roomOf(p.x, p.y) === r).map(p => Math.hypot(p.x - m.x, p.y - m.y)).sort((a, b) => a - b)[0];
   hgNear = g < 3 ? (3 - g) / 3 * .22 : 0;
   hgRealTick(t, m, r);
-  if (HG_SFX.laugh1 === undefined) for (const k of ['laugh1', 'laugh2', 'steel', 'hooves']) hgSnd(k, 0);   // warm the cache
+  if (HG_SFX.laugh1 === undefined) for (const k of ['laugh1', 'laugh2', 'steel', 'hooves', 'creak', 'knock', 'door']) hgSnd(k, 0);   // warm the cache
   if (!hgStaticT) hgStaticT = t - 10e3;
   else if (t > hgStaticT + 18e3 && Math.random() < .03) { const d = 250 + Math.random() * 700; hgStaticA = .3 + Math.random() * .35; hgStaticT = t + d; FX.play('static', d / 1000); }   // ~every 18-30 s
   if (g < 4.5 && t > hgBeat) { hgBeat = t + (g < 2.2 ? 420 : 800); FX.play('heart'); }
@@ -4325,6 +4325,7 @@ setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd frig
     hgNextFright = t + 35e3 + Math.random() * 40e3;
     const k = Math.floor(Math.random() * 3);
     if (k === 0) { hgFlick = t + 900; FX.play('creak'); toast('🔦 ไฟฉายวูบดับ…', '😨', false); }
+    else if (k === 1 && Math.random() < .5) { hgSnd('knock', .75) || FX.play('bang'); if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 30]); toast('🚪 ก๊อก ๆ ๆ … มีคนเคาะประตูจากอีกฝั่ง', '😨', false); }
     else if (k === 1) { hgSnd('steel', .6) || FX.play('bang'); if (navigator.vibrate) navigator.vibrate(60); toast('🚪 ปัง! ประตูที่ไหนสักแห่งปิดเอง', '😨', false); }
     else if (Math.random() < .5) { hgSnd(Math.random() < .5 ? 'laugh1' : 'laugh2', .55) || FX.play('giggle'); toast('😨 เสียงหัวเราะดังมาจากที่ไหนสักแห่ง…', '😨', false); }
     else { hgSnd('hooves', .5) || FX.play('creak'); toast('🐎 เสียงเกวียนวิ่งผ่านหน้าบ้าน… ตอนกลางดึกแบบนี้?', '😨', false); }
@@ -7667,7 +7668,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว ไม่บังจอ', '🔊 เสียงหลอนของจริง: หัวเราะแหลม ๆ เหล็กครูด เสียงเกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
+  { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว ไม่บังจอ', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
   { v: '2026-12-01haunt9', d: '1 ธ.ค.', items: ['🪵 ผนังในบ้านผีสิงเป็นไม้สักเก่าแล้ว', '💨 ผีในบ้านผีสิงพุ่งใส่ได้เมื่อเข้าใกล้ ได้ยินเสียงก่อนนิดเดียว · ทีมครบ 3 คนเจอผี 3 ตัว', '📜 บางรอบมีผ้ายันต์ซ่อนอยู่ กันผีจับได้ 1 ครั้ง · กลางรอบมีไฟดับทั้งบ้าน 25 วิ', '🕯️ เล่นคนเดียวได้เงินแล้ว (120–180 LC) · มีสถิติเวลาหนีเร็วสุดของทีม'] },
   { v: '2026-12-01haunt8', d: '1 ธ.ค.', items: ['👻 มีคนรอเข้าบ้านผีสิง ทั้งเมืองจะเห็นประกาศพร้อมปุ่ม "ไปบ้านผีสิง" เดินไปให้เอง · มีหมุด 🏚️ บนแผนที่วัด', '🤫 อยู่ในบ้านผีสิงจะไม่มีป๊อปอัปอื่นเด้งกวน (ข่าว บทพูด ร้านอีเวนต์ เช็กคนจริง) รอจนออกมาก่อน', '🎉 หนีรอดมีฉากฉลอง · ประตูที่มีกุญแจแล้วเปลี่ยนจาก 🔒 เป็น 🚪'] },
   { v: '2026-12-01haunt7', d: '1 ธ.ค.', items: ['📺 บ้านผีสิง: จอซ่าเหมือนทีวีเก่าโผล่มาแบบสุ่ม และซ่าเบา ๆ ตอนผีอยู่ติดตัว', '⏱️ เวลาในบ้านผีสิงเป็น 9 นาที · โดนจับตอนเล่นคนเดียวเสียเวลา 30 วิ'] },
