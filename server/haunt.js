@@ -18,7 +18,7 @@ const SPOTS = [
 ];
 const ITEMS = {
   k0: ['กุญแจทองเหลือง (ห้องนอน)', '🗝️'], k1: ['กุญแจสนิม (ใต้ถุนบ้าน)', '🗝️'], k2: ['กุญแจริบบิ้นแดง (ห้องตั้งศพ)', '🗝️'],
-  incense: ['ธูป 3 ดอก', '🧧'], thread: ['สายสิญจน์', '🧶'], water: ['ขันน้ำมนต์', '🥣'], photo: ['รูปถ่ายเจ้าของบ้าน', '🖼️'],
+  yant: ['ผ้ายันต์ (กันผีจับได้ 1 ครั้ง)', '📜'], incense: ['ธูป 3 ดอก', '🧧'], thread: ['สายสิญจน์', '🧶'], water: ['ขันน้ำมนต์', '🥣'], photo: ['รูปถ่ายเจ้าของบ้าน', '🖼️'],
 };
 const KEY_ROOMS = [[1, 2], [1, 2, 3], [3, 4]];   // each key lies where it can be reached before the door it opens
 const RITE = ['incense', 'thread', 'water', 'photo'];
@@ -27,7 +27,8 @@ const GHOSTS = {
   kuman: { name: 'กุมารทอง', speed: 2.15, r: .6 }, pret: { name: 'เปรต', speed: 1.55, r: 1 },   // (players walk 3 x slow = 2.4 tiles/s in here)
 };
 const CFG = { fee: 100, win: [400, 600], perfect: 1.2, lose: 50, perDay: 3, ms: 9 * 60e3, max: 3, pickR: 1.2, reviveR: 1.5, candleR: .85, exitR: 1.2,
-  riteMs: 3000, stunMs: 2500, safeMs: 2500, followR: 6, followMs: 1800, warpMs: 25000, escapeMul: 1.1, slow: .8, soloHit: 30e3, ghosts: Math.min(5, +(process.env.HG_GHOSTS ?? 2)) };   // HG_GHOSTS: only for test servers
+  riteMs: 3000, stunMs: 2500, safeMs: 2500, followR: 6, followMs: 1800, warpMs: 25000, escapeMul: 1.1, slow: .8, soloHit: 30e3, soloWin: [120, 180], yantP: .6, black: [.35, .6], blackMs: 25e3,
+  dash: { r: 3.2, mul: 1.9, ms: 650, cd: 6500 }, ghosts: Math.min(5, +(process.env.HG_GHOSTS ?? 2)) };   // HG_GHOSTS: only for test servers
 
 const pickOf = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const D2 = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
@@ -42,9 +43,11 @@ function newRun(ids, t, r = Math.random) {
   };
   KEY_ROOMS.forEach((rooms, i) => put('k' + i, rooms));
   for (const k of RITE) put(k, [0, 1, 2, 3, 4]);
-  const kinds = Object.keys(GHOSTS), g = [];
-  while (g.length < CFG.ghosts) { const k = pickOf(r, kinds); if (!g.includes(k)) g.push(k); }
-  return { ids: [...ids], solo: ids.length < 2, t0: t, end: t + CFG.ms, items, ghosts: g, down: {}, out: [], ph: 'hunt', riteT: 0, caught: 0 };
+  if (r() < CFG.yantP) put('yant', [0, 1, 2, 3, 4]);   // 📜 sometimes a talisman lies somewhere: it saves whoever picks it up from one grab
+  const kinds = Object.keys(GHOSTS), g = [], ng = Math.min(kinds.length, CFG.ghosts + (ids.length >= 3 ? 1 : 0));   // a full team of 3 meets one more ghost
+  while (g.length < ng) { const k = pickOf(r, kinds); if (!g.includes(k)) g.push(k); }
+  return { ids: [...ids], solo: ids.length < 2, t0: t, end: t + CFG.ms, items, ghosts: g, down: {}, out: [], ph: 'hunt', riteT: 0, caught: 0, ward: {},
+    black: t + CFG.ms * (CFG.black[0] + r() * (CFG.black[1] - CFG.black[0])) };   // 🔦 one blackout somewhere in the middle of the round
 }
 const has = (run, k) => run.items.some(i => i.k === k && i.got);
 const keys = run => [0, 1, 2].filter(i => has(run, 'k' + i)).length;
@@ -64,7 +67,7 @@ function pick(run, p) {
   if (run.ph === 'over' || run.down[p.id]) return null;
   let best = null, bd = CFG.pickR;
   for (const it of run.items) if (!it.got && it.room === p.room) { const d = D2(it.x, it.y, p.x, p.y); if (d <= bd) { bd = d; best = it; } }
-  if (best) best.got = p.id || 1;
+  if (best) { best.got = p.id || 1; if (best.k === 'yant') run.ward[p.id] = 1; }
   return best;
 }
 // ghosts touch people: [{ room, x, y, r }] x [{ id, room, x, y }] -> newly caught ids (they sit frozen: ขวัญหนี)
@@ -72,6 +75,7 @@ function touch(run, ghosts, ps, t) {
   const hit = [];
   for (const g of ghosts) for (const p of ps) {
     if (run.down[p.id] || run.out.includes(p.id) || p.room !== g.room || p.room === SHRINE || (run.safe?.[p.id] || 0) > t) continue;
+    if (D2(g.x, g.y, p.x, p.y) <= g.r && run.ward?.[p.id]) { delete run.ward[p.id]; (run.safe ||= {})[p.id] = t + CFG.safeMs; (run.saved ||= []).push(p.id); continue; }   // 📜 the talisman takes the grab
     if (D2(g.x, g.y, p.x, p.y) <= g.r) { run.down[p.id] = t || 1; run.caught++; hit.push(p.id); }
   }
   return hit;
@@ -114,10 +118,9 @@ function over(run, t) {
 }
 // what one escaped / losing player gets (n = rounds already paid today)
 function reward(run, won, n, r = Math.random) {
-  if (run.solo) return 0;
-  if (!won) return CFG.lose;
+  if (!won) return run.solo ? 0 : CFG.lose;
   if (n >= CFG.perDay) return 0;
-  const base = CFG.win[0] + Math.floor(r() * (CFG.win[1] - CFG.win[0] + 1));
+  const W = run.solo ? CFG.soloWin : CFG.win, base = W[0] + Math.floor(r() * (W[1] - W[0] + 1));   // practising alone pays a little (same 3 a day)
   return Math.round(base * (run.caught ? 1 : CFG.perfect));
 }
 // a ghost with nobody to chase moves to a room where someone is (never the shrine); once the door is open they all wait in the hall
@@ -130,7 +133,7 @@ function warpRoom(run, ps, r = Math.random) {
 function view(run, room, t) {
   return { ph: run.ph, end: run.end, left: Math.max(0, run.end - t), keys: keys(run), rite: riteGot(run), need: RITE.length, solo: run.solo ? 1 : 0,
     got: run.items.filter(i => i.got).map(i => i.k), here: run.items.filter(i => !i.got && i.room === room).map(i => [i.k, i.x, i.y]),
-    down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, slow: CFG.slow, shrine: SHRINE, cand: CANDLES, it: ITEMS };
+    down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, slow: CFG.slow, ward: Object.keys(run.ward || {}).map(Number), black: [run.black, run.black + CFG.blackMs], shrine: SHRINE, cand: CANDLES, it: ITEMS };
 }
 
 module.exports = { ROOMS, SHRINE, DOORS, EXIT, CANDLES, SPOTS, ITEMS, KEY_ROOMS, RITE, GHOSTS, CFG,

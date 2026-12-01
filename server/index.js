@@ -1520,7 +1520,7 @@ const hgPos = (a, inst) => { const r = D.areaAt(a.x, a.y); return r?.rk === 'hau
 const hgDayN = a => a.hgd?.d === dayKey() ? a.hgd.n : 0;
 const hgNear = a => areaId(a) === 'temple' && Math.hypot(a.x - D.HAUNT.entry.x, a.y - D.HAUNT.entry.y) < 4;
 const hgLobby = a => ({ t: 'hglob', q: hgQ.map(id => online.get(id)?.name || '?'), inQ: hgQ.includes(a.id) ? 1 : 0, fee: HGC.fee, win: HGC.win, perDay: HGC.perDay, n: hgDayN(a),
-  free: hgRuns.filter(r => !r).length, wins: a.hgw || 0, mins: HGC.ms / 60e3 });
+  free: hgRuns.filter(r => !r).length, wins: a.hgw || 0, best: a.hgBest || 0, soloWin: HGC.soloWin, mins: HGC.ms / 60e3 });
 const hgLobbyAll = () => { for (const id of hgQ) { const o = online.get(id); if (o) send(o, hgLobby(o)); } };
 function hgOut(a) { a.hgI = null; a.hgLast = ''; teleport(a, D.HAUNT.entry.x, D.HAUNT.entry.y); send(a, { t: 'hg', on: 0 }); }
 function hgStart(ids, t) {
@@ -1531,12 +1531,12 @@ function hgStart(ids, t) {
     if (!solo && !pay(a, HGC.fee)) continue;
     go.push(a);
   }
-  if (!solo && go.length < 2) { for (const a of go) { a.money += HGC.fee; toast(a, 'เพื่อนเข้าไม่ได้ คืนค่าธูปเทียนให้ · เข้าเป็นโหมดฝึก', '🏚️', false); } }
+  if (!solo && go.length < 2) { for (const a of go) { a.money += HGC.fee; toast(a, 'เพื่อนเข้าไม่ได้ คืนค่าธูปเทียนให้ · เล่นคนเดียวแทน', '🏚️', false); } }
   if (!go.length) return true;
   const run = hgRuns[inst] = HG.newRun(go.map(a => a.id), t); run.solo = solo || go.length < 2;
   const R = D.HAUNT.rooms[inst];
   run.names = Object.fromEntries(go.map(a => [a.id, a.name]));
-  go.forEach((a, i) => { a.hgI = inst; a.hgLast = ''; teleport(a, R[0].x + 5.5 + i * 1.5, R[0].y + 7); toast(a, run.solo ? '🏚️ โหมดฝึกคนเดียว (ไม่ได้เงิน) หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วไปห้องตั้งศพ' : `🏚️ เข้าบ้านผีสิงแล้ว! หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วทุกคนยืนบนเทียนในห้องตั้งศพพร้อมกัน`, '👻'); });
+  go.forEach((a, i) => { a.hgI = inst; a.hgLast = ''; teleport(a, R[0].x + 5.5 + i * 1.5, R[0].y + 7); toast(a, run.solo ? '🏚️ เล่นคนเดียว: หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วไปห้องตั้งศพ' : `🏚️ เข้าบ้านผีสิงแล้ว! หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วทุกคนยืนบนเทียนในห้องตั้งศพพร้อมกัน`, '👻'); });
   run.ghosts.forEach((k, i) => {
     const G0 = HG.GHOSTS[k], r = R[3 + i % 2], sp = HG.SPOTS[r.hk][0];   // they start in the locked rooms and come looking after warpMs
     const z = { id: znId(), hg: k, hgI: inst, name: G0.name, area: r.id, x: r.x + sp[0], y: r.y + sp[1], f: 2, path: [], wait: 4, speed: G0.speed, zt: 0, g: 'm', look: {}, warpT: t + HGC.warpMs };
@@ -1566,10 +1566,12 @@ function hgEnd(inst, res) {
 }
 function hgEscape(a, run) {
   const n = hgDayN(a), got = HG.reward(run, true, n);
-  if (!run.solo) { a.hgd = { d: dayKey(), n: n + 1 }; a.hgw = (a.hgw || 0) + 1; }
+  a.hgd = { d: dayKey(), n: n + 1 }; a.hgw = (a.hgw || 0) + 1;
+  const sec = Math.round((now() - run.t0) / 1000), rec = !run.solo && (!a.hgBest || sec < a.hgBest); if (rec) a.hgBest = sec;   // ⏱️ personal best (team runs)
   if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
   joy(a, 8); a.sd = true; dirty = true; markMe(a);
-  hgOut(a); send(a, { t: 'hgend', won: 1, got, perfect: run.caught ? 0 : 1, cap: !run.solo && n >= HGC.perDay ? 1 : 0, solo: run.solo ? 1 : 0 });
+  hgOut(a); send(a, { t: 'hgend', won: 1, got, perfect: run.caught ? 0 : 1, cap: n >= HGC.perDay ? 1 : 0, solo: run.solo ? 1 : 0, sec, rec: rec ? 1 : 0 });
+  if (rec && sec < 240) feed(`⏱️ ${a.name} หนีออกจากบ้านผีสิงได้ใน ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} นาที!`);
 }
 function hgLobbyAct(a, m) {
   if (m.a === 'view') return send(a, hgLobby(a));
@@ -1635,6 +1637,10 @@ function hgTick() {
         }
       }
       if (z.wait > 0) continue;
+      if (z.dashEnd && t > z.dashEnd) { z.speed = z.base; z.dashEnd = 0; }
+      if (!z.dashEnd && t > (z.dashCd || 0)) {   // 💨 close enough: a sudden lunge (the target hears it coming)
+        const tg = z.tgt; if (tg && areaId(tg) === z.area && !run.down[tg.id] && Math.hypot(tg.x - z.x, tg.y - z.y) < HGC.dash.r) {
+          z.base = z.base || z.speed; z.speed = z.base * HGC.dash.mul; z.dashEnd = t + HGC.dash.ms; z.dashCd = t + HGC.dash.cd; z.path = []; z.zt = 0; send(tg, { t: 'hgdash' }); } }
       if (t > z.zt) { z.zt = t + 600; z.path = []; }
       if (t > z.warpT && !ps.some(p => p.room === g.room && !run.down[p.id])) {
         z.warpT = t + HGC.warpMs; const k = HG.warpRoom(run, ps);
@@ -1652,9 +1658,10 @@ function hgTick() {
       }
       for (const o2 of run.ids.map(i => online.get(i)).filter(Boolean)) toast(o2, o2.id === id ? `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ขวัญหนี… รอเพื่อนมาผูกข้อมือ` : `😱 ${online.get(id)?.name} ขวัญหนี! ไปผูกข้อมือเรียกขวัญให้เร็ว`, '👻', false);
     }
+    for (const id of run.saved?.splice(0) || []) { const o = online.get(id); if (o) toast(o, '📜 ผ้ายันต์กันผีไว้ได้! (ใช้ไปแล้ว)', '🙏'); }
     const rt = HG.riteStep(run, ps, t);
     if (rt === 'done') {
-      for (const g of gp) { const sp = pick(HG.SPOTS[0]); g.z.area = R[0].id; g.z.x = R[0].x + sp[0]; g.z.y = R[0].y + sp[1]; g.z.path = []; g.z.wait = 2; g.z.speed *= HGC.escapeMul; }
+      for (const g of gp) { const sp = pick(HG.SPOTS[0]); g.z.area = R[0].id; g.z.x = R[0].x + sp[0]; g.z.y = R[0].y + sp[1]; g.z.path = []; g.z.wait = 2; g.z.base = (g.z.base || g.z.speed) * HGC.escapeMul; g.z.speed = g.z.base; g.z.dashEnd = 0; }
       for (const id of run.ids) { const o = online.get(id); if (o) toast(o, '🔔 พิธีสำเร็จ! ประตูหน้าบ้านเปิดแล้ว… แต่ผีทั้งหมดรออยู่ที่โถง วิ่งออกไปให้ได้!', '🚪'); }
     }
     const end = HG.over(run, t); if (end) return hgEnd(inst, end);
@@ -2333,7 +2340,7 @@ const SAVE_KEYS = ['down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass'
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
-  'hgd', 'hgw', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
+  'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();

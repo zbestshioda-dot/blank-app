@@ -7,10 +7,10 @@ const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
 const P = (id, room, x, y) => ({ id, room, x, y });
 const grab = (run, k) => { const it = run.items.find(i => i.k === k); it.got = 1; return it; };
 
-T('7 things on distinct spots, keys reachable before their door', () => {
+T('7-8 things on distinct spots, keys reachable before their door', () => {
   for (let s = 0; s < 200; s++) {
     const run = H.newRun([1, 2], 0), spots = new Set(run.items.map(i => i.room + ':' + i.x + ':' + i.y));
-    assert.equal(run.items.length, 7); assert.equal(spots.size, 7);
+    const n = run.items.length; assert.ok(n === 7 || n === 8 && run.items.some(i => i.k === 'yant')); assert.equal(spots.size, n);
     H.KEY_ROOMS.forEach((rooms, i) => assert.ok(rooms.includes(run.items.find(it => it.k === 'k' + i).room)));
     assert.ok(run.items.every(i => i.room !== H.SHRINE)); assert.equal(new Set(run.ghosts).size, 2);
   }
@@ -57,12 +57,13 @@ T('lose on time or when all are frozen', () => {
   assert.equal(H.over(run, H.CFG.ms), 'lose');
   const r2 = H.newRun([1, 2], 0); r2.down = { 1: 1, 2: 1 }; assert.equal(H.over(r2, 1), 'lose');
 });
-T('rewards: perfect bonus, daily cap, solo pays nothing', () => {
+T('rewards: perfect bonus, daily cap, solo pays a little', () => {
   const run = H.newRun([1, 2], 0);
   assert.equal(H.reward(run, true, 0, () => 0), Math.round(H.CFG.win[0] * H.CFG.perfect));
   run.caught = 1; assert.equal(H.reward(run, true, 0, () => 0), H.CFG.win[0]);
   assert.equal(H.reward(run, true, H.CFG.perDay), 0); assert.equal(H.reward(run, false, 0), H.CFG.lose);
-  assert.equal(H.reward(H.newRun([1], 0), true, 0), 0);
+  const so = H.reward(H.newRun([1], 0), true, 0); assert.ok(so >= H.CFG.soloWin[0] && so <= H.CFG.soloWin[1] * H.CFG.perfect);
+  assert.equal(H.reward(H.newRun([1], 0), false, 0), 0); assert.equal(H.reward(H.newRun([1], 0), true, H.CFG.perDay), 0);
 });
 T('ghosts warp to where people are, never the shrine; hall once the door opens', () => {
   const run = H.newRun([1, 2], 0);
@@ -74,4 +75,13 @@ T('a revived friend is safe for a moment', () => {
   const run = H.newRun([1, 2], 0), g = [{ room: 1, x: 5, y: 5, r: .7 }];
   H.touch(run, g, [P(1, 1, 5, 5)], 0); H.revive(run, P(2, 1, 6, 5), [P(1, 1, 5, 5), P(2, 1, 6, 5)], 100);
   assert.deepEqual(H.touch(run, g, [P(1, 1, 5, 5)], 1000), []); assert.deepEqual(H.touch(run, g, [P(1, 1, 5, 5)], 100 + H.CFG.safeMs), [1]);
+});
+T('a talisman takes one grab', () => {
+  const run = H.newRun([1, 2], 0), g = [{ room: 1, x: 5, y: 5, r: .7 }]; run.ward[1] = 1;
+  assert.deepEqual(H.touch(run, g, [P(1, 1, 5, 5)], 10), []); assert.deepEqual(run.saved, [1]); assert.equal(run.ward[1], undefined);
+  assert.deepEqual(H.touch(run, g, [P(1, 1, 5, 5)], 10 + H.CFG.safeMs), [1]);
+});
+T('a team of 3 meets one more ghost; the blackout falls mid-round', () => {
+  assert.equal(H.newRun([1, 2], 0).ghosts.length, H.CFG.ghosts); assert.equal(H.newRun([1, 2, 3], 0).ghosts.length, Math.min(5, H.CFG.ghosts + 1));
+  const run = H.newRun([1, 2], 0); assert.ok(run.black > H.CFG.ms * .3 && run.black < H.CFG.ms * .65);
 });
