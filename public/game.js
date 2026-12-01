@@ -921,7 +921,7 @@ function handle(m) {
     case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => nbEggCard(), $('.nbStepCard') ? 1800 : 0); break;   // after the step card, not on top of it
     case 'nbdone': setTimeout(nbPwaCard, 2600); break;
     case 'nbfish': nbFirstFish(m.id); break;
-    case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
+    case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
     case 'catch': catchPop(m.item, m.first, m.kg, m.pb); if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item }); break;
     case 'share': shareOffer(m); break;
@@ -1698,15 +1698,19 @@ function calHtml() {
   const C = CAL; if (!C) return '<h2>📅 กิจกรรม</h2><div class="sub">กำลังโหลด...</div>';
   const left = t => { const m = Math.max(0, Math.round((t - Date.now()) / 60000)); return m < 60 ? `อีก ${m} นาที` : m < 1440 ? `อีก ${Math.floor(m / 60)} ชม. ${m % 60} นาที` : `อีก ${Math.floor(m / 1440)} วัน ${Math.floor(m % 1440 / 60)} ชม.`; };
   const row = (ic, title, sub, btn) => `<div class="item"><div class="em">${ic}</div><div class="nm"><b>${title}</b><small>${sub}</small></div>${btn || ''}</div>`;
-  return `<h2>📅 กิจกรรม</h2>${evBanners()}<div class="sub">ทุกกิจกรรมที่มีเวลาในเมือง</div><div class="list">
-    ${row('🎣', C.fc.end ? '<span style="color:#e05555">กำลังแข่งตกปลา!</span>' : 'แข่งตกปลา ทุกวัน 20:00', C.fc.end ? `จบ${left(C.fc.end)} · ไปที่ท่าตกปลาเลย` : `เริ่ม${left(C.fc.at)} · ปลาตัวหนักสุดชนะ ${money(C.prize)}`)}
-    ${row('🏆', 'ประมูลประจำสัปดาห์', C.auc ? `${esc(C.auc.name)} · ${C.auc.bid ? `${money(C.auc.bid)} โดย ${esc(C.auc.by)}` : 'ยังไม่มีคนเสนอ'} · ปิด${left(C.weekEnd)}` : 'ของชุดนี้ขายหมดแล้ว', B('ดู', { fn: 'openAuc' }))}
-    ${row('🏡', 'ประกวดบ้านสวย', `${C.home ? `นำอยู่: ${esc(C.home.n)} ❤️ ${C.home.hearts}` : 'ยังไม่มีใครได้หัวใจ'} · ตัดสิน${left(C.weekEnd)}`, B('ดู', { fn: 'openHomes' }))}
-    ${row('🎟️', 'หวยเมือง', `ออก${left(C.lotto)}`)}
-    ${row('🎆', 'จุดพลุที่ลานน้ำพุ', 'จุดได้ตลอด ทุกคนในเมืองเห็น', B('จุด', { fn: 'openFw' }))}
-    ${row('🔨', 'โรงช่างคราฟ', C.xmas ? '🎄 เดือนนี้มีเกล็ดหิมะ ❄️ + สูตรคริสต์มาส!' : 'ลานหญ้าตรงข้ามธนาคาร · 🎄 สูตรคริสต์มาสเปิด 1 ธ.ค.')}
-  </div>`;
+  const day = 864e5, soon = C.fc.end || C.fc.at - Date.now() < 3600e3, wk = C.weekEnd - Date.now() < day;   // "now" = running, or starting / closing within the hour / day
+    const rows = [[soon, row('🎣', C.fc.end ? '<span style="color:#e05555">กำลังแข่งตกปลา!</span>' : 'แข่งตกปลา ทุกวัน 20:00', C.fc.end ? `จบ${left(C.fc.end)} · ไปที่ท่าตกปลาเลย` : `เริ่ม${left(C.fc.at)} · ปลาตัวหนักสุดชนะ ${money(C.prize)}`)],
+    [wk, row('🏆', 'ประมูลประจำสัปดาห์', C.auc ? `${esc(C.auc.name)} · ${C.auc.bid ? `${money(C.auc.bid)} โดย ${esc(C.auc.by)}` : 'ยังไม่มีคนเสนอ'} · ปิด${left(C.weekEnd)}` : 'ของชุดนี้ขายหมดแล้ว', B('ดู', { fn: 'openAuc' }))],
+    [wk, row('🏡', 'ประกวดบ้านสวย', `${C.home ? `นำอยู่: ${esc(C.home.n)} ❤️ ${C.home.hearts}` : 'ยังไม่มีใครได้หัวใจ'} · ตัดสิน${left(C.weekEnd)}`, B('ดู', { fn: 'openHomes' }))],
+    [C.lotto - Date.now() < 3600e3, row('🎟️', 'หวยเมือง', `ออก${left(C.lotto)}`)],
+    [0, row('🎆', 'จุดพลุที่ลานน้ำพุ', 'จุดได้ตลอด ทุกคนในเมืองเห็น', B('จุด', { fn: 'openFw' }))],
+    [C.xmas, row('🔨', 'โรงช่างคราฟ', C.xmas ? '🎄 เดือนนี้มีเกล็ดหิมะ ❄️ + สูตรคริสต์มาส!' : 'ลานหญ้าตรงข้ามธนาคาร · 🎄 สูตรคริสต์มาสเปิด 1 ธ.ค.')],
+  ];
+  const now = rows.filter(r => r[0]).map(r => r[1]).join(''), rest = rows.filter(r => !r[0]).map(r => r[1]).join('');
+  return `<h2>📅 กิจกรรม</h2>${evBanners()}<div class="secT">🔥 ตอนนี้</div><div class="list">${now || '<div class="sub">ตอนนี้ยังไม่มีกิจกรรมที่กำลังจะเริ่ม ดูด้านล่าง</div>'}</div>
+    ${rest ? `<details style="margin-top:6px"><summary class="secT" style="cursor:pointer">📅 กิจกรรมอื่น (${rows.filter(r => !r[0]).length})</summary><div class="list">${rest}</div></details>` : ''}`;
 }
+
 // 🏆 weekly auction: one-of-a-kind furniture, bid in baht (money is held while you lead, handed back if outbid)
 let AUC = null;
 function aucWHtml() {
@@ -7711,6 +7715,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01calnow', d: '1 ธ.ค.', items: ['📅 หน้ากิจกรรมสั้นลง: โชว์แค่ที่กำลังเกิด/ใกล้เริ่ม ที่เหลือพับไว้ใน "กิจกรรมอื่น"', '🌱 มือใหม่: คำแนะนำขึ้นทีละอัน (ป้าย "ลากเพื่อเดิน" มาตอนต้องเดินจริง ไม่ซ้อนกับตอนตกปลา)'] },
   { v: '2026-12-01shopwall', d: '1 ธ.ค.', items: ['🧱 ผนังในร้านไม่ซ้ำกันแล้ว: ร้านเฟอร์ฯ ร้านต้นไม้ โรงแรม = ไม้ระแนง · บาร์ ยิม คุก = อิฐ · คาสิโน ร้านตัดผม = ลายผ้า · สีของแต่ละร้านเอง'] },
   { v: '2026-12-01tomerand', d: '1 ธ.ค.', items: ['📕 ตำราลับย้ายที่ซ่อนแบบสุ่มทุกวัน (ยังอยู่แถวตึกตามคำใบ้) · เล่มที่ยังไม่ปลด หรือยังไม่ถึงคิวของคุณ จะไม่โผล่ให้เห็นแล้ว'] },
   { v: '2026-12-01hamgrp', d: '1 ธ.ค.', items: ['☰ เมนูจัดเป็นหมวดแล้ว: เล่น · สังคม · ผลงาน · ระบบ หาง่ายขึ้น', '✋ แตะค้างที่ปุ่มในเมนู ☰ แล้วลาก เพื่อจัดเรียงเองได้'] },
@@ -11217,11 +11222,12 @@ function targetOf(key) {
 const CAREER_TARGET = { bartender: 'bar', monk: 'wat_pray', cashier: 'cstore', police: 'police', beggar: 'square', none: 'staff_fishing', office: 'office', farmer: 'coop', merchant: 'warehouse', doctor: 'hospital', rider: 'rider' };
 const QUEST_TARGET = { work: 'office', harvest: 'coop', fish: 'fishclub', buy: 'warehouse', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatb43.6', study: 'school' };
 const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? CAREER_TARGET[t.slice(4)] || G.careers?.[t.slice(4)]?.where : null);
+function nbStickHint() { if (nbMoved) return; $('#stick')?.classList.add('nbHint'); setTimeout(() => $('#stick')?.classList.remove('nbHint'), 25000); }
 function setGuide(key, quiet, auto) {
   const g = targetOf(key); if (!g) return;
   guide = g; autoNav = !!auto; autoPath = null;
   if (g.label === 'เจ้าหน้าที่' && STAFF_AT[key]) g.label = STAFF_AT[key].short;
-  { const m0 = P.get(myId); if (m0 && !g.player && g.x != null && Math.hypot(m0.x - g.x, m0.y - g.y) < 1.6) { quiet = true; autoNav = false; } }   // already there: no walking notice
+  { const m0 = P.get(myId); if (m0 && !g.player && g.x != null && Math.hypot(m0.x - g.x, m0.y - g.y) < 1.6) { quiet = true; autoNav = false; g.here = 1; } }   // already there: no walking notice
   if (!quiet) { toast(auto ? `กำลังเดินไป ${g.label} (ขยับจอยเพื่อหยุดเดินเอง)` : `นำทางไป ${g.label} — เดินตามลูกศรสีเหลือง (ยกเลิกได้ที่ปุ่มใต้สถานะ)`, '📍'); FX.play('notice'); }
   paintNav(); placeLog();
 }
@@ -11247,7 +11253,7 @@ function drawGuide(X, Y, t) {
   const m = P.get(myId); if (!m) return;
   const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
   const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
-  if (tg.final && d < 2) { guide = null; paintNav(); placeLog(); FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีเหลืองเพื่อใช้งาน', '📍'); return; }
+  if (tg.final && d < 2) { const here = guide.here; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีเหลืองเพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
   const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 180) * 4;
   ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);
   ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
@@ -11426,7 +11432,7 @@ $('#tutNext').onclick = () => { FX.play('click'); if (storyStep >= 0) return sto
 $('#tutSkip').onclick = () => storyStep >= 0 ? endStory() : endTut();
 function endTut() {
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'tut' });
-  if (nbQuiet() && JOYFIX && TOUCH_UI && !nbMoved) { $('#stick')?.classList.add('nbHint'); setTimeout(() => $('#stick')?.classList.remove('nbHint'), 25000); }   // 🕹️ show where to drag, until the first drag
+  if (nbQuiet() && JOYFIX && TOUCH_UI && !nbMoved && (me.nb?.p?.[1] || 0) >= 3) nbStickHint();   // 🕹️ show where to drag, until the first drag (at the lake start no walk is needed yet: one hint at a time)
   tutPending = false; if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 600); }
   $('#tut').classList.add('hidden'); try { localStorage.setItem('lt_tut2', '1'); } catch { }
   if (nbActive() && G.nbSteps) { const p = me.nb.p || [], i = G.nbSteps.findIndex((st, j) => (p[j] || 0) < st.n); if (i >= 0 && nbGo(i)) setGuide(nbGo(i), false, true); }
