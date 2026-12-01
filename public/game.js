@@ -6192,12 +6192,14 @@ function loveScene(m) {
 // ---- 🌱 first three days · 📰 morning paper · 🏮 night market · 🪑 named benches · 🚌 bus 99 (server: n3View / paperView / nmOp / sponOp / ghost*)
 let N3V = null, PAPER = null, NMV = null, SPONV = null, BUS = null, xtraT = 0;
 const BUS_IMG = new Image(), NM_IMG = new Image(), NM_SPOT = { x: 50.6, y: 28.2 }; BUS_IMG.src = 'assets/bus99_ghost.png?v=1'; NM_IMG.src = 'assets/nightmarket_stall.png?v=1';
+let autoPop = 0;   // 🪟 one pop-up per visit (paper, gift, update news, Christmas): returning players had 3 stacked on login
+const popOnce = () => autoPop ? false : (autoPop = 1, true);
 const xtraSeen = k => { try { return localStorage.getItem(k); } catch { return 1; } }, xtraMark = k => { try { localStorage.setItem(k, 1); } catch { } };
 function xtraQueue() {   // show today's gift, then the paper, once each, when nothing else is on screen
   clearTimeout(xtraT); xtraT = setTimeout(() => {
     if (!me || panel || dlgQ || msQ || hgIn() || !$('#tut')?.classList.contains('hidden') || $('.hatchPop')) return xtraQueue();
-    if (N3V && !N3V.got.includes(N3V.day)) return N3V.day > 0 || !nbActive() ? openPanel({ kind: 'n3' }) : xtraQueue();   // day 1: after the starter path
-    if (PAPER && !nbActive() && (PAPER.items.length || PAPER.rich.length) && !xtraSeen('paper_' + PAPER.d)) { xtraMark('paper_' + PAPER.d); return openPanel({ kind: 'paper' }); }
+    if (N3V && !N3V.got.includes(N3V.day)) return N3V.day > 0 || !nbActive() ? (popOnce() && openPanel({ kind: 'n3' })) : xtraQueue();   // day 1: after the starter path
+    if (PAPER && !nbActive() && (PAPER.items.length || PAPER.rich.length) && !xtraSeen('paper_' + PAPER.d) && popOnce()) { xtraMark('paper_' + PAPER.d); return openPanel({ kind: 'paper' }); }
   }, 2500);
 }
 function n3Panel() {
@@ -6601,7 +6603,8 @@ setTimeout(function xmasDaily() {
   if (!me || !G || panel || tutPending || nbActive() || hgIn() || !xmasLeft() || document.querySelector('#daily')?.offsetParent || document.querySelector('#tut:not(.hidden)')) return;
   if ((me.pets || []).includes('reindeer') && (me.vehicles || []).includes('sleigh')) return;
   const d = new Date(Date.now() + clockOff + 7 * 3600e3).toISOString().slice(0, 10);
-  try { if (localStorage.getItem('ltXmasDay') === d) return; localStorage.setItem('ltXmasDay', d); } catch { return; }
+  try { if (localStorage.getItem('ltXmasDay') === d || autoPop) return; localStorage.setItem('ltXmasDay', d); } catch { return; }   // something else already popped up: try again next visit
+  autoPop = 1;
   FX.play('chime'); openPanel({ kind: 'xmasshow' });
 }, 12000);
 // 🕹️ game centre panels: the prize counter (tickets -> plush toys, the toy collection), the arcade machines and the claw machine
@@ -7717,6 +7720,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01pop1', d: '1 ธ.ค.', items: ['🪟 เข้าเกมแล้วมีหน้าต่างเด้งแค่ 1 อันต่อครั้ง (หนังสือพิมพ์ ของขวัญ ข่าวอัปเดต ของคริสต์มาส ผลัดกันขึ้น) ไม่ซ้อนกันแล้ว'] },
   { v: '2026-12-01hudtidy', d: '1 ธ.ค.', items: ['🌞 หน้าเข้าเกมเป็นภาพเมืองกลางวัน สีเข้ากับในเกม', '📷 ปุ่มโหมดถ่ายรูป (👁️) ย้ายเข้าเมนู ☰ หมวดระบบ · มือใหม่วันแรกเห็นปุ่มน้อยลง', '📢 ประกาศวิ่งด้านบนสั้นลง ขึ้น 2 รอบแล้วหยุด แตะเพื่ออ่านเต็ม'] },
   { v: '2026-12-01logindepth', d: '1 ธ.ค.', items: ['🌤️ หน้าเข้าเกมมีมิติขึ้น: ภาพเมืองค่อย ๆ ซูม เมฆลอย แสงแดดส่อง'] },
   { v: '2026-12-01loginsharp', d: '1 ธ.ค.', items: ['🖼️ ภาพเมืองหน้าเข้าเกมคมชัดและสีสดขึ้น'] },
@@ -9134,6 +9138,7 @@ function checkNews() {
   if (seen === NEWS[0].v || !me) return;
   const dw = $('#dailyWrap'), busy = panel || $('#payBan') || (dw && dw.offsetParent) || $('#tut')?.offsetParent && !$('#tut').classList.contains('hidden') || !$('#mg')?.classList.contains('hidden');
   if (busy || Date.now() - lastTapT < 8000) return void setTimeout(checkNews, 2500);   // wait until nothing else is on screen (daily reward, top-up banner, a panel...) and the player has stopped tapping
+  if (!popOnce()) return;   // another pop-up had this visit: the news waits for the next one
   newsDone = true; try { localStorage.setItem('lt_news', NEWS[0].v); } catch { }
   openPanel({ kind: 'news', brief: 1, since: seen });
 }
