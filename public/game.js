@@ -2192,8 +2192,9 @@ function findNear() {
     if (s.area === 'town' && projHides(s)) continue;
     if (s.area !== here || s.type === 'yzone' && yzOpen(s.idx, s.z) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC()) continue;
     const d = Math.hypot(s.x - m.x, s.y - m.y);
-    if (d <= s.r && d < bd) { bd = d; best = s; }
+    if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
   }
+  if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: `ประตูไป${d[1]}`, icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
   if (me?.case && here === 'town') {   // 🕵️ question a suspect / pick up a clue
     me.case.sus.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (d <= 2 && d < bd) { bd = d; best = { id: 'dets' + i, type: 'dets', i, icon: '🗣️', label: `สอบปากคำ ${q.name}`, x: q.x, y: q.y, r: 2, area: here }; } });
     me.case.clues.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (!q.found && d <= 2.4 && d < bd + .5) { bd = d; best = { id: 'detc' + i, type: 'detc', i, icon: '🔎', label: 'ตรวจเบาะแส', x: q.x, y: q.y, r: 2.4, area: here }; } });
@@ -2584,12 +2585,13 @@ function draw(t) {
     if ((s.type === 'lk' || s.type === 'lksky') && !lkOnC()) continue;
     if (s.until && Date.now() + clockOff >= s.until) continue;
     if (s.type === 'door' && s.house !== undefined) continue;
+    if (s.type === 'hdoor' && !hgDoor(s)) continue;
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
     if (s.type === 'proj') sign(`🏗️ สร้างเมืองด้วยกัน${PROJ?.cur ? ` · ${Math.floor(PROJ.cur.got / PROJ.cur.goal * 100)}%` : ''}`, px, py - TS * 2.6 + Math.sin(t / 500) * 3, { size: TS * .42, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' });   // big floating sign over the donation box
     if (s.type === 'craft') sign('🔨 โรงช่างคราฟ ✨', px + TS * .5, py - TS * 3 + Math.sin(t / 500) * 3, { size: TS * .5, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     ctx.font = `${Math.round(TS * (isNear ? .7 : .55))}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff';
-    ctx.fillText(s.type === 'door' ? '🚪' : s.type === 'hdoor' && s.icon === '🔒' && hgKeyFor(s) ? '🚪' : s.icon, px, py - TS * (s.type === 'lot' || s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3);
+    ctx.fillText(s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon, px, py - TS * (s.type === 'lot' || s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3);
     if (s.type === 'gate') sign(`${s.icon} ${s.label}`, px, py - TS * 1.8, { size: TS * .3, bg: 'rgba(40,90,150,.92)' });
   }
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
@@ -4275,7 +4277,7 @@ function hgMsg(m) {
   }
   hgBar();
 }
-const hgKeyFor = s => { const d = HGV?.on && { 2: 0, 3: 1, 4: 2 }[s.i]; return d !== undefined && d !== false && HGV.got?.includes('k' + d); };   // doors 2-4 need keys 0-2
+const hgDoor = s => HGV?.on ? HGV.doors?.find(d => d[0] === s.i) : null;   // [slot, leads to, key, have it] — this round's doors (the rest of the slots are bare wall)
 // 👻 someone is waiting at the haunted house: a short call with a button that walks you there
 function hgCall(m) {
   if (hgIn()) return;

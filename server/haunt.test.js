@@ -7,19 +7,27 @@ const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
 const P = (id, room, x, y) => ({ id, room, x, y });
 const grab = (run, k) => { const it = run.items.find(i => i.k === k); it.got = 1; return it; };
 
-T('7-8 things on distinct spots, keys reachable before their door', () => {
-  for (let s = 0; s < 200; s++) {
-    const run = H.newRun([1, 2], 0), spots = new Set(run.items.map(i => i.room + ':' + i.x + ':' + i.y));
-    const n = run.items.length; assert.ok(n === 7 || n === 8 && run.items.some(i => i.k === 'yant')); assert.equal(spots.size, n);
-    H.KEY_ROOMS.forEach((rooms, i) => assert.ok(rooms.includes(run.items.find(it => it.k === 'k' + i).room)));
-    assert.ok(run.items.every(i => i.room !== H.SHRINE)); assert.equal(new Set(run.ghosts).size, 2);
+T('every round: things on distinct spots, every layout solvable, doors wired both ways', () => {
+  const lay = new Set();
+  for (let n = 0; n < 400; n++) {
+    const run = H.newRun([1, 2], 0), spots = new Set(run.items.map(i => i.room + ':' + i.x + ':' + i.y)), c = run.items.length;
+    assert.ok(c === 7 || c === 8 && run.items.some(i => i.k === 'yant')); assert.equal(spots.size, c);
+    assert.ok(run.items.every(i => i.room !== H.SHRINE));
+    // play it: pick up whatever is reachable until nothing changes; all keys + rite things must end up collected, the shrine open
+    const have = new Set(); let grew = true;
+    while (grew) { grew = false; const R = H.reach(run.edges, have); for (const it of run.items) if (it.k[0] === 'k' && R.has(it.room) && !have.has(+it.k[1])) { have.add(+it.k[1]); grew = true; } }
+    const R = H.reach(run.edges, have); assert.equal(have.size, 3); assert.ok(R.has(H.SHRINE)); assert.ok(run.items.every(i => R.has(i.room)));
+    for (const [a, b] of run.edges) { assert.equal(H.door({ ...run, items: run.items.map(i => ({ ...i, got: 1 })) }, a, H.SLOTS[a][0]).room, H.SLOTS[b][0]); }
+    lay.add(JSON.stringify(run.edges));
   }
+  assert.ok(lay.size >= 20, 'layouts vary: ' + lay.size);
 });
-T('a locked door says which key it needs, then opens', () => {
-  const run = H.newRun([1, 2], 0);
-  assert.deepEqual(H.door(run, 2, 1), { need: 0 });
-  grab(run, 'k0'); assert.equal(H.door(run, 2, 1).room, 3); assert.equal(H.door(run, 2, 3).room, 1);
-  assert.equal(H.door(run, 0, 4), null);   // not a door of that room
+T('a locked door says which key it needs (from outside only), then opens', () => {
+  const run = H.newRun([1, 2], 0), [a, b, k] = run.edges.find(e => e[2] >= 0);
+  assert.deepEqual(H.door(run, a, H.SLOTS[a][0]), { need: k });
+  assert.equal(H.door(run, b, H.SLOTS[b][0]).room, H.SLOTS[a][0]);   // from inside it just opens
+  grab(run, 'k' + k); assert.equal(H.door(run, a, H.SLOTS[a][0]).room, H.SLOTS[b][0]);
+  assert.equal(H.door(run, a, 4 === H.SLOTS[a][0] ? 3 : 4), null);   // not a door of that room
 });
 T('pick only what lies in reach, once', () => {
   const run = H.newRun([1, 2], 0), it = run.items[0];

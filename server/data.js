@@ -792,10 +792,7 @@ const HAUNT = { n: 3, y0: 173, rooms: [], entry: { x: TEMPLE.x + 8.3, y: TEMPLE.
       }
       ROOMS.push(room); set6.push(room);
     }
-    HR.DOORS.forEach((d, i) => [0, 1].forEach(side => {
-      const r = set6[side ? d[3] : d[0]], x = side ? d[4] : d[1], y = side ? d[5] : d[2], to = HR.ROOMS[side ? d[0] : d[3]];
-      STATIONS.push({ id: `hd${h}_${i}_${side}`, type: 'hdoor', i, label: `ประตูไป${to}`, icon: d[6] >= 0 && !side ? '🔒' : '🚪', x: r.x + x, y: r.y + y, r: 1.3, area: r.id });
-    }));
+    HR.SLOTS.forEach(([k, x, y], i) => STATIONS.push({ id: `hs${h}_${i}`, type: 'hdoor', i, label: 'ประตู', icon: '🚪', x: set6[k].x + x, y: set6[k].y + y, r: 1.3, area: set6[k].id }));   // which slots are doors (and where they lead) changes every round
     STATIONS.push({ id: `hx${h}`, type: 'hexit', label: 'ประตูหน้าบ้าน', icon: '🚪', x: set6[0].x + HR.EXIT[1], y: set6[0].y + HR.EXIT[2], r: 1.3, area: set6[0].id });
     HAUNT.rooms.push(set6);
   }

@@ -4,8 +4,8 @@
 // positions are room index + room-relative tiles; index.js moves the ghosts (npcs), pays and sends.
 const ROOMS = ['โถงหน้าบ้าน', 'ห้องนั่งเล่น', 'ครัว', 'ห้องนอน', 'ใต้ถุนบ้าน', 'ห้องตั้งศพ'];
 const SHRINE = 5;
-// doors: [roomA, ax, ay, roomB, bx, by, key] (key = which key opens it, -1 = always open)
-const DOORS = [[0, 1.5, 5, 1, 12.5, 5, -1], [0, 12.5, 5, 2, 1.5, 5, -1], [1, 4, 1.9, 3, 7, 8.3, 0], [2, 10, 1.9, 4, 7, 8.3, 1], [0, 7, 1.9, 5, 7, 8.3, 2]];
+// door slots: [room, x, y] — every place a door can be; each round wires some of them together (layout())
+const SLOTS = [[0, 1.5, 5], [0, 12.5, 5], [0, 7, 1.9], [1, 12.5, 5], [1, 4, 1.9], [2, 1.5, 5], [2, 10, 1.9], [3, 7, 8.3], [4, 7, 8.3], [5, 7, 8.3], [1, 1.5, 5], [3, 1.5, 5]];
 const EXIT = [0, 7, 8.4];   // the front door
 const CANDLES = [[4, 5.6], [7, 5.1], [10, 5.6]];
 // floor spots where things can lie (kept clear of furniture and doors)
@@ -17,10 +17,9 @@ const SPOTS = [
   [[2.5, 3], [11.5, 3], [3, 7.4], [11, 7.4], [7, 4.6]],
 ];
 const ITEMS = {
-  k0: ['กุญแจทองเหลือง (ห้องนอน)', '🗝️'], k1: ['กุญแจสนิม (ใต้ถุนบ้าน)', '🗝️'], k2: ['กุญแจริบบิ้นแดง (ห้องตั้งศพ)', '🗝️'],
+  k0: ['กุญแจทองเหลือง', '🗝️'], k1: ['กุญแจสนิม', '🗝️'], k2: ['กุญแจริบบิ้นแดง', '🗝️'],
   yant: ['ผ้ายันต์ (กันผีจับได้ 1 ครั้ง)', '📜'], incense: ['ธูป 3 ดอก', '🧧'], thread: ['สายสิญจน์', '🧶'], water: ['ขันน้ำมนต์', '🥣'], photo: ['รูปถ่ายเจ้าของบ้าน', '🖼️'],
 };
-const KEY_ROOMS = [[1, 2], [1, 2, 3], [3, 4]];   // each key lies where it can be reached before the door it opens
 const RITE = ['incense', 'thread', 'water', 'photo'];
 const GHOSTS = {
   krasue: { name: 'กระสือ', speed: 2.0, r: .7 }, pop: { name: 'ผีปอบ', speed: 1.85, r: .75 }, nang: { name: 'ผีนางชุดไทย', speed: 1.75, r: .8 },
@@ -33,7 +32,24 @@ const CFG = { fee: 100, win: [400, 600], perfect: 1.2, lose: 50, perDay: 3, ms: 
 const pickOf = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const D2 = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 
+// 🗺️ this round's doors: [outerSlot, innerSlot, key] (inner = the room behind it; key -1 = open). The hall's side doors may swap,
+// the two back rooms may swap, the three keys go to the three locked doors in any order, and sometimes a hidden door links
+// the living room and the bedroom.
+function layout(r = Math.random) {
+  const [L, K] = r() < .5 ? [3, 5] : [5, 3], [b1, b2] = r() < .5 ? [7, 8] : [8, 7], ks = [0, 1, 2].sort(() => r() - .5);
+  const E = [[0, L, -1], [1, K, -1], [4, b1, ks[0]], [6, b2, ks[1]], [2, 9, ks[2]]];
+  if (r() < .5) E.push([10, 11, -1]);
+  return E;
+}
+// rooms reachable from the hall with these keys (the shrine counts too)
+function reach(E, keys) {
+  const seen = new Set([0]); let grew = true;
+  while (grew) { grew = false; for (const [a, b, k] of E) { const ra = SLOTS[a][0], rb = SLOTS[b][0]; if (k >= 0 && !keys.has(k)) continue;
+    if (seen.has(ra) && !seen.has(rb)) { seen.add(rb); grew = true; } if (seen.has(rb) && !seen.has(ra)) { seen.add(ra); grew = true; } } }
+  return seen;
+}
 function newRun(ids, t, r = Math.random) {
+  const edges = layout(r);
   const used = new Set(), items = [];
   const put = (k, rooms) => {
     for (let n = 0; n < 50; n++) {
@@ -41,12 +57,16 @@ function newRun(ids, t, r = Math.random) {
       if (used.has(key)) continue; used.add(key); const [x, y] = SPOTS[room][i]; items.push({ k, room, x, y, got: 0 }); return;
     }
   };
-  KEY_ROOMS.forEach((rooms, i) => put('k' + i, rooms));
+  { const have = new Set();   // keys go where they can be reached with the keys found before them, so every round is solvable
+    while (have.size < 3) {
+      const R = [...reach(edges, have)].filter(k => k !== SHRINE), next = edges.filter(([a, b, k]) => k >= 0 && !have.has(k) && (reach(edges, have).has(SLOTS[a][0]) || reach(edges, have).has(SLOTS[b][0])));
+      const k = pickOf(r, next)[2]; put('k' + k, R); have.add(k);
+    } }
   for (const k of RITE) put(k, [0, 1, 2, 3, 4]);
   if (r() < CFG.yantP) put('yant', [0, 1, 2, 3, 4]);   // 📜 sometimes a talisman lies somewhere: it saves whoever picks it up from one grab
   const kinds = Object.keys(GHOSTS), g = [], ng = Math.min(kinds.length, CFG.ghosts + (ids.length >= 3 ? 1 : 0));   // a full team of 3 meets one more ghost
   while (g.length < ng) { const k = pickOf(r, kinds); if (!g.includes(k)) g.push(k); }
-  return { ids: [...ids], solo: ids.length < 2, t0: t, end: t + CFG.ms, items, ghosts: g, down: {}, out: [], ph: 'hunt', riteT: 0, caught: 0, ward: {},
+  return { edges, ids: [...ids], solo: ids.length < 2, t0: t, end: t + CFG.ms, items, ghosts: g, down: {}, out: [], ph: 'hunt', riteT: 0, caught: 0, ward: {},
     black: t + CFG.ms * (CFG.black[0] + r() * (CFG.black[1] - CFG.black[0])) };   // 🔦 one blackout somewhere in the middle of the round
 }
 const has = (run, k) => run.items.some(i => i.k === k && i.got);
@@ -56,12 +76,13 @@ const live = run => run.ids.filter(id => !run.out.includes(id));
 const standing = run => live(run).filter(id => !run.down[id]);
 
 // a door from `room`: where it leads, or why not
-function door(run, i, room) {
-  const d = DOORS[i]; if (!d) return null;
-  const from = d[0] === room ? 0 : d[3] === room ? 1 : -1; if (from < 0) return null;
-  if (d[6] >= 0 && !has(run, 'k' + d[6])) return { need: d[6] };
-  return from ? { room: d[0], x: d[1], y: d[2] } : { room: d[3], x: d[4], y: d[5] };
+function door(run, slot, room) {
+  const e = run.edges.find(([a, b]) => a === slot || b === slot); if (!e || SLOTS[slot]?.[0] !== room) return null;
+  if (e[2] >= 0 && e[0] === slot && !has(run, 'k' + e[2])) return { need: e[2] };   // (locked from the outside only)
+  const [k, x, y] = SLOTS[e[0] === slot ? e[1] : e[0]]; return { room: k, x, y };
 }
+// which room a key opens (for the "found it" message)
+const keyRoom = (run, k) => { const e = run.edges.find(x => x[2] === k); return e ? ROOMS[SLOTS[e[1]][0]] : ''; };
 // pick up the nearest thing within reach (p = { id, room, x, y })
 function pick(run, p) {
   if (run.ph === 'over' || run.down[p.id]) return null;
@@ -133,8 +154,8 @@ function warpRoom(run, ps, r = Math.random) {
 function view(run, room, t) {
   return { ph: run.ph, end: run.end, left: Math.max(0, run.end - t), keys: keys(run), rite: riteGot(run), need: RITE.length, solo: run.solo ? 1 : 0,
     got: run.items.filter(i => i.got).map(i => i.k), here: run.items.filter(i => !i.got && i.room === room).map(i => [i.k, i.x, i.y]),
-    down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, slow: CFG.slow, ward: Object.keys(run.ward || {}).map(Number), black: [run.black, run.black + CFG.blackMs], shrine: SHRINE, cand: CANDLES, it: ITEMS };
+    down: Object.keys(run.down).map(Number), out: run.out, ids: run.ids, riteT: run.ph === 'rite' ? run.riteT : 0, riteMs: CFG.riteMs, slow: CFG.slow, ward: Object.keys(run.ward || {}).map(Number), doors: run.edges.flatMap(([a, b, k]) => [[a, ROOMS[SLOTS[b][0]], k], [b, ROOMS[SLOTS[a][0]], k < 0 || SLOTS[b][0] === room ? -1 : k]]).filter(d => SLOTS[d[0]][0] === room).map(([sl, n, k]) => [sl, n, k, k >= 0 && has(run, 'k' + k) ? 1 : 0]), black: [run.black, run.black + CFG.blackMs], shrine: SHRINE, cand: CANDLES, it: ITEMS };
 }
 
-module.exports = { ROOMS, SHRINE, DOORS, EXIT, CANDLES, SPOTS, ITEMS, KEY_ROOMS, RITE, GHOSTS, CFG,
+module.exports = { ROOMS, SHRINE, SLOTS, EXIT, CANDLES, SPOTS, ITEMS, RITE, GHOSTS, CFG, layout, reach, keyRoom,
   newRun, door, pick, touch, revive, riteStep, exit, leave, over, reward, warpRoom, view, keys, riteGot, live, standing };
