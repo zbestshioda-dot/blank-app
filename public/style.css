@@ -1911,6 +1911,8 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 .townLogo b{font-size:clamp(28px,9vw,40px)!important}
 .townLogo b{color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 3px 0 var(--k-ink),3px 0 0 var(--k-ink),-3px 0 0 var(--k-ink),0 -3px 0 var(--k-ink),2px 2px 0 var(--k-ink),-2px 2px 0 var(--k-ink),2px -2px 0 var(--k-ink),-2px -2px 0 var(--k-ink),0 6px 0 var(--k-ink)}
 .townLogo small{color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 var(--k-ink),2px 0 0 var(--k-ink),-2px 0 0 var(--k-ink),0 -2px 0 var(--k-ink)}
+.townLogo .lgImg{display:block;width:min(86vw,440px);height:auto;margin:0 auto -6px;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 10px rgba(40,20,0,.25));animation:lgPop .7s cubic-bezier(.2,1.6,.4,1) both}
+.townLogo b{color:#ffd54a!important}@keyframes lgPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 #login.townPic::after{display:none}
 /* status pills: one slim row under the quests, no panel behind them (players found the box too big) */
 #card #statusBox,#card.v2 #statusBox{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:3px!important}
@@ -2487,3 +2489,9 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 
 #msCut.endBg{background-color:#0a0c14;background-size:100% auto;background-position:center 22%;background-repeat:no-repeat}@media (min-aspect-ratio:4/3){#msCut.endBg{background-size:cover;background-position:center}}#msCut.endBg .msBox{background:rgba(10,12,20,.8)}
 .msEnd img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:4px}
+
+/* 🏙️ new logo on the loading screen: the picture, the Thai name under it, then the % */
+.ldLogo.nl{--w:min(86vw,440px,58vh)}.ldLogo.nl img{image-rendering:auto}
+.ldLogo.nl .ldName{position:static;height:auto;margin-top:-.45em;font:400 calc(var(--w) * .09)/1.2 var(--k-head);color:#ffd54a;text-shadow:0 3px 0 #1d2340,3px 0 0 #1d2340,-3px 0 0 #1d2340,0 -3px 0 #1d2340,2px 2px 0 #1d2340,-2px 2px 0 #1d2340,0 6px 0 #1d2340}
+.ldLogo.nl #ldPct{position:static;display:block;margin-top:6px;font-size:calc(var(--w) * .06);color:#fff;text-shadow:0 2px 0 #1d2340,2px 0 0 #1d2340,-2px 0 0 #1d2340,0 -2px 0 #1d2340}.ldLogo.nl .ldWalker{display:none}
+.lfHead img.lfLogo,#loginForm .lfHead img.lfLogo{width:96px;flex:none}
