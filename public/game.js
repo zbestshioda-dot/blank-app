@@ -5154,12 +5154,12 @@ function refreshPanel(force) {
   const body = $('#panelBody'); const keep = ae && body.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   const scroll = body.parentElement.scrollTop;
   const keepSc = [...body.querySelectorAll('*')].filter(e => e.scrollTop > 0 || e.scrollLeft > 0).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
-  const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value]);   // typed text survives a refresh (mobile keyboard closed = not focused)
+  const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
   const openD = [...body.querySelectorAll('details[open] > summary')].map(e => e.textContent.trim());   // sections the player opened stay open (they used to snap shut on every refresh)
   body.innerHTML = html; bindPanel(body); panelFind(body);
   if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(sm.textContent.trim())) sm.parentElement.open = true;
   body.parentElement.scrollTop = scroll;
-  for (const [id, v] of drafts) { const n = document.getElementById(id); if (n && !n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search')) n.value = v; }
+  for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
   if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }
   for (const id of ['chatMsgs', 'callMsgs']) { const cm = document.getElementById(id); if (cm) cm.scrollTop = cm.scrollHeight; }
@@ -7710,6 +7710,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01mktqty', d: '1 ธ.ค.', items: ['🐛 ตลาดกลาง: เลือกจำนวน/ราคาที่จะขายแล้ว ไม่เด้งกลับเป็น "ทั้งหมด" เองอีก'] },
   { v: '2026-12-01dateday', d: '1 ธ.ค.', items: ['📅 นาฬิกามุมจอโชว์แค่ "วันที่" ไม่มีชื่อเดือนแล้ว ไม่ขัดกับฤดูในเมือง'] },
   { v: '2026-12-01snowreal', d: '1 ธ.ค.', items: ['❄️ หิมะในเมืองตามฤดูจริงแล้ว: มีแค่หน้าหนาว ธ.ค.–ก.พ. เดือนอื่นเป็นสนามหญ้าเขียว'] },
   { v: '2026-12-01phclean', d: '1 ธ.ค.', items: ['📱 จอมือถือโล่งขึ้น: กล่องภารกิจมือใหม่โชว์แค่ข้อที่ต้องทำ (เรื่องหลัก/เป้าทั้งเมือง ซ่อนไว้ แตะหัวข้อเพื่อดูทั้งหมด)'] },
