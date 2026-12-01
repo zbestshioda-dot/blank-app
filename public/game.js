@@ -966,6 +966,7 @@ function handle(m) {
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
+    case 'myspic': mySPic = m.pic || ''; if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
     case 'ideas': window.__ideas = m; if (panel?.kind === 'ideas' || panel?.kind === 'gidea') refreshPanel(true); break;
     case 'mayor': window.__mayor = m; if (panel?.kind === 'mayor') refreshPanel(true); break;
@@ -5694,6 +5695,19 @@ const FN = {
   showEd: () => { panel.showEd = !panel.showEd; panel.titles = panel.frames = false; refreshPanel(true); const b = document.querySelector('#panelBody'); if (b) b.scrollTop = 0; },
   showAch(m) { const cur = me.show?.ach || [], has = cur.includes(m.id); if (!has && cur.length >= 3) return toast('เลือกโชว์ได้สูงสุด 3 อัน กดเอาอันเดิมออกก่อน', '🏅'); send({ t: 'show', ach: has ? cur.filter(x => x !== m.id) : [...cur, m.id] }); },
   photo: () => pickPhoto(),
+  spicPick() {   // 🖼️ a picture for the showcase backdrop: cut to its shape (cover) and shrunk to a small JPEG
+    let inp = document.getElementById('spicIn');
+    if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'spicIn'; inp.style.display = 'none'; document.body.appendChild(inp); }
+    inp.value = ''; inp.onchange = () => {
+      const f = inp.files?.[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image();
+      im.onerror = () => toast('เปิดรูปนี้ไม่ได้', '🖼️', false);
+      im.onload = () => { URL.revokeObjectURL(url); const W = 520, H = 300, c = document.createElement('canvas'); c.width = W; c.height = H; const k = Math.max(W / im.width, H / im.height);
+        c.getContext('2d').drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+        let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 110000 && q > .3) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+        send({ t: 'spic', data: d }); };
+      im.src = url; };
+    inp.click();
+  },
   lkFloat: m => { send({ t: 'act', st: m.st, a: 'float', kind: m.kind, wish: ($('#lkWish')?.value || '').trim() }); closePanel(); },
   lkGo: () => { closePanel(); setGuide('lk_float'); },
   place: m => startPlace(m.k),
@@ -6805,7 +6819,7 @@ const SHOW_BG = [['ท้องฟ้า', '#cfe8f7', '#eaf5dc', '#c9b48a'], ['�
   ['พระอาทิตย์ตก', '#ff9a6b', '#ffd59a', '#8a5a3c'], ['กลางคืน', '#151a3d', '#3b3f7a', '#2b2b3a'], ['อวกาศ', '#05030f', '#3a1d6e', '#23183d'], ['ป่า', '#9fd9a0', '#d9f2c4', '#5e8a3a'],
   ['ทะเลทราย', '#ffd68a', '#fff0c9', '#e0b25c'], ['ลาวา', '#3a0a0a', '#c0391b', '#2a1414'], ['ซากุระ', '#ffc9de', '#fff0f5', '#e7a3bd'], ['ทอง', '#fff1a8', '#ffe066', '#c9962e']];
 const showBg = i => { const b = SHOW_BG[i] || SHOW_BG[0]; return `background:linear-gradient(${b[1]},${b[2]} 70%,${b[3]} 70%)`; };
-const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
+const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sh.spic || '') ? `background:url(${sh.spic}) center/cover` : showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
 // 🐣 the egg wobbles, cracks, splits and falls apart (4 pictures), then the pet is shown
 function eggCrack(tier, done) {
   const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 กำลังฟัก...</small><canvas class="fspr" data-spr="i_egg${tier}" width="120" height="120"></canvas></div>`;
@@ -7282,7 +7296,7 @@ function worldOk(ch) {
 }
 const chatHtml = () => chatLog.filter(m => !blkd(m)).filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}"><b${m.adm ? ' class="admN"' : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');
 // ---- profile photo, titles by rarity, mail
-let myPic = '', mailList = [], tradeChat = [];
+let myPic = '', mySPic = '', mailList = [], tradeChat = [];
 const infoCache = new Map();
 const facePng = () => `assets/ui/face_${me?.gender === 'f' ? 'f' : 'm'}.png`;
 function paintPortrait() {
@@ -7818,6 +7832,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01spic', d: '1 ธ.ค.', items: ['📷 หน้าโชว์ใส่รูปพื้นหลังจากอัลบั้มเองได้ (✏️ แก้ไขหน้าโชว์ → พื้นหลัง → รูปของฉัน)', '🛍️ ร้านค้าเป็นวงกลมสีเหลืองส้ม ของลดราคาเป็นสีแดง'] },
   { v: '2026-12-01wat2', d: '1 ธ.ค.', items: ['🛕 วัด: เจดีย์ หอระฆัง ร้านค้าวัด รูปใหม่', '🛍️ ร้านเฟอร์นิเจอร์ ต้นไม้ แฟชั่น สัตว์เลี้ยง: ของเป็นวงกลม ราคาใต้รูป แท็บหมวดอยู่ล่าง', '🏅 เปลี่ยนฉายาแบบใหม่: ป้ายสีตามความหายาก แตะดูวิธีได้', '⚙️ หน้าตั้งค่าใหม่: ปุ่มเปิด/ปิดแบบสวิตช์'] },
   { v: '2026-12-01showbg', d: '1 ธ.ค.', items: ['🖼️ หน้าโชว์ตัวละครเลือกพื้นหลังได้ 12 แบบ (✏️ แก้ไขหน้าโชว์ → พื้นหลัง)', '🏙️ อยู่หมู่บ้าน/วัด มีปุ่มกลับเข้าเมืองใต้มือถือ กดแล้วกลับเลย', '📕 ตำราลับซ่อนจนกว่าจะถึงเวลาของมัน และย้ายที่ใหม่ทุกวันในเกม', '🧹 เอาพรมคาสิโน เกมยิงเป้า ต้นไม้ในทะเลออก · ม้านั่ง+รูปปั้นแมวย้ายไปริมทะเลสาบ · มินิมาร์ทสวนสนุกใหญ่เท่าสาขาอื่น'] },
   { v: '2026-12-01xmasbuy', d: '1 ธ.ค.', items: ['🛷 รถเลื่อน + 🦌 เรนเดียร์: มีป้ายบอก กดซื้อที่มุมโชว์ริมถนนได้เลย (ไม่ขายในร้านแล้ว)', '🚪 ทางเข้าร้านมีแสงแดงเรือง เห็นง่ายว่าเข้าได้ · เข้าร้านมีชื่อร้านขึ้นกลางจอ', '🎫 ซื้อลอตเตอรี่ใช้ปุ่มใหญ่แทน ไม่มีปุ่มกลางจอเกะกะ', '📱 พับ/กางจอแล้วชื่อไม่หาย มินิแมพไม่ดำ', '🐄 ฟาร์มปศุสัตว์อยู่ในแผนที่แล้ว · 🍸 ร้านเหล้าเปิดเพลงเต็ม', '🧹 เอากระบองเพชรร้านต้นไม้ กระเป๋าในมหาลัย ตู้ในหอสมุดออก · ฝาท่อกลับเป็นแบบเก่า · เสี่ยเสือไม่ยืนซ้อนเจ๊ศรี · พื้นใต้เสาไฟหมู่บ้านไม่เป็นถนนแล้ว'] },
@@ -10082,7 +10097,7 @@ function renderPanel(p) {
           const cost = o => o.gems ? 1e12 + ofGems(o) : o.price;
           return `<div class="looks rshop">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([, x], [, y]) => oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y)).map(([id, o]) => {
           const has = (me.outfits || []).includes(id), on = me.outfit === id;
-          return `<div class="look ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
+          return `<div class="look ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
         }).join('')}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
@@ -10141,7 +10156,7 @@ function renderPanel(p) {
           return `<div class="item ${has ? 'done' : ''}"><div class="em">👑</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r${T.r}">${RAR[T.r] || ''}</span><small>${has ? 'เป็นเจ้าของแล้ว' : money(T.price)}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : B(`ซื้อ ${money(T.price)}`, { t: 'luxbuy', id: T.id }, '', me.money < T.price)}</div>`; }).join('')}</div>
         ${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'titles' })}`;
       if (p.frames) return `<h2>${B('‹ กลับ', { fn: 'frames' })} 🖼️ กรอบรูป</h2>${frameRows()}${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'frames' })}`;
-      const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, g: me.gender, lk: me.look || {} };
+      const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} };
       const myAch = G.ach.filter(a => !a.nt && (me.ach || []).includes(a.id)).sort((x, y) => (y.r || 1) - (x.r || 1));
       if (p.showEd) {
         // tabs (one category at a time), small tiles you tap directly, the preview stays on top while you pick
@@ -10150,7 +10165,7 @@ function renderPanel(p) {
         const grid = tab === 'of' ? ['', ...(me.outfits || [])].map(id => tile(sh.of === id, `<canvas data-of="${id}" width="72" height="96"></canvas><small>${id ? esc(ofName(G.outfitDefs[id]) || id) : 'ชุดปกติ'}</small>`, { of: id }))
           : tab === 'pet' ? ['', ...(me.pets || []).filter(id => G.pets[id])].map(id => tile(sh.pet === id, id ? `<canvas data-pet="${id}" width="72" height="72"></canvas><small>${esc(me.pnames?.[id] || G.pets[id].name)}</small>` : none, { pet: id }))
           : tab === 'car' ? ['', ...(me.vehicles || []).filter(k => G.shop.vehicles[k])].map(k => tile(sh.car === k, k ? `<canvas class="vfit" data-spr="w_${k}_s" width="110" height="64"></canvas><small>${esc(G.shop.vehicles[k].name)}</small>` : none, { car: k }))
-          : tab === 'bg' ? SHOW_BG.map((b, i) => tile((sh.bg || 0) === i, `<div class="shNone" style="${showBg(i)};width:64px;height:44px;border-radius:8px"></div><small>${b[0]}</small>`, { bg: i })) : null;
+          : tab === 'bg' ? [`<div class="shTile ${mySPic ? 'on' : ''}" data-m='${JSON.stringify({ fn: 'spicPick' })}'><div class="shNone" style="${mySPic ? `background:url(${mySPic}) center/cover` : 'background:#fff'};width:64px;height:44px;border-radius:8px;line-height:44px">${mySPic ? '' : '📷'}</div><small>${mySPic ? 'เปลี่ยนรูป' : 'รูปของฉัน'}</small></div>`, ...(mySPic ? [`<div class="shTile" data-m='${JSON.stringify({ t: 'spic', data: '' })}'><div class="shNone">🗑️</div><small>ลบรูป</small></div>`] : []), ...SHOW_BG.map((b, i) => tile(!mySPic && (sh.bg || 0) === i, `<div class="shNone" style="${showBg(i)};width:64px;height:44px;border-radius:8px"></div><small>${b[0]}</small>`, { bg: i }))] : null;
         const achs = myAch.map(a => { const on = sh.ach.includes(a.id); return `<div class="item ${on ? 'done' : ''}"><div class="em">🏅</div><div class="nm">${titleHtml(a.title, a.r || 1)}</div>${B(on ? 'โชว์อยู่ ✓' : 'โชว์', { fn: 'showAch', id: a.id }, on ? 'primary' : 'good')}</div>`; }).join('');
         const tabs = [['of', '👕 ชุด'], ['pet', '🐾 สัตว์'], ['car', '🚗 รถ'], ['bg', '🖼️ พื้นหลัง'], ['ach', `🏅 ความสำเร็จ ${sh.ach.length}/3`]].map(([k, l]) => B(l, { fn: 'mtab', set: { shTab: k } }, tab === k ? 'primary' : '')).join('');
         return `<h2>${B('‹ กลับ', { fn: 'showEd' })} ✏️ แก้ไขหน้าโชว์</h2><div class="shTop">${showCv(shCv, 240, 120)}<div class="tabs shTabs">${tabs}</div></div>
