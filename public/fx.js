@@ -101,6 +101,8 @@ window.FX = (() => {
     scream() { noise(0.6, { filter: 'bandpass', freq: 2600, sweep: 900, vol: 0.32 }); tone(880, 0.5, { type: 'sawtooth', vol: 0.12, slide: 1400 }); tone(620, 0.55, { type: 'square', vol: 0.06, slide: 1100, at: 0.03 }); },
     heart() { tone(58, 0.12, { type: 'sine', vol: 0.32, slide: 42 }); tone(52, 0.12, { type: 'sine', vol: 0.24, slide: 38, at: 0.2 }); },
     bang() { noise(0.3, { filter: 'lowpass', freq: 700, sweep: 120, vol: 0.4 }); tone(70, 0.25, { type: 'square', vol: 0.12, slide: 40 }); },
+    thunder() { noise(2.4, { filter: 'lowpass', freq: 380, sweep: 90, vol: 0.5, attack: 0.05 }); tone(42, 1.8, { type: 'sine', vol: 0.18, slide: 30, at: 0.1 }); },
+    chant() { [110, 138.6, 165].forEach((f, i) => tone(f, 3.4, { type: 'sine', vol: 0.045, attack: 1.1, at: i * 0.05 })); tone(55, 3.6, { type: 'triangle', vol: 0.05, attack: 1.2 }); },
     giggle() { for (let i = 0; i < 4; i++) tone(900 + i * 60 + Math.random() * 80, 0.08, { type: 'triangle', vol: 0.05, slide: 1100, at: i * 0.11 }); },
     zbite() { noise(0.18, { filter: 'lowpass', freq: 1800, sweep: 400, vol: 0.3 }); tone(160, 0.35, { type: 'square', vol: 0.08, slide: 60, at: 0.05 }); },
     splash() { noise(0.45, { filter: 'lowpass', freq: 2500, sweep: 250, vol: 0.3 }); tone(300, 0.15, { vol: 0.08, slide: 120 }); },
@@ -216,5 +218,13 @@ window.FX = (() => {
     }
   }
 
-  return { play, float, burst, ring, dust, sparkle, column, draw, opts: st, setOpt, ensure, ctx: () => ac };
+  // 🌧️ a rain bed that fades in and out (the haunted house)
+  let rainN = null;
+  function rain(on) {
+    if (!ac || on === !!rainN) return;
+    if (on) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; s.playbackRate.value = .9; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.value = 0;
+      s.connect(f); f.connect(g); g.connect(sfxBus); s.start(); g.gain.setTargetAtTime(.16, ac.currentTime, .8); rainN = { s, g }; }
+    else { const { s, g } = rainN; rainN = null; g.gain.setTargetAtTime(0, ac.currentTime, .4); setTimeout(() => { try { s.stop(); } catch { } }, 2500); }
+  }
+  return { rain, play, float, burst, ring, dust, sparkle, column, draw, opts: st, setOpt, ensure, ctx: () => ac };
 })();

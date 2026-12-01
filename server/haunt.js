@@ -27,7 +27,7 @@ const GHOSTS = {
   kuman: { name: 'กุมารทอง', speed: 2.7, r: .6 }, pret: { name: 'เปรต', speed: 1.9, r: 1 },
 };
 const CFG = { fee: 100, win: [400, 600], perfect: 1.2, lose: 50, perDay: 3, ms: 8 * 60e3, max: 3, pickR: 1.2, reviveR: 1.5, candleR: .85, exitR: 1.2,
-  riteMs: 3000, stunMs: 2500, safeMs: 2500, warpMs: 22000, escapeMul: 1.2, ghosts: Math.min(5, +(process.env.HG_GHOSTS ?? 2)) };   // HG_GHOSTS: only for test servers
+  riteMs: 3000, stunMs: 2500, safeMs: 2500, followR: 6, followMs: 1800, warpMs: 22000, escapeMul: 1.2, ghosts: Math.min(5, +(process.env.HG_GHOSTS ?? 2)) };   // HG_GHOSTS: only for test servers
 
 const pickOf = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const D2 = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);

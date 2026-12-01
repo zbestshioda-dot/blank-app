@@ -1510,7 +1510,7 @@ const BGM = { vol: .42, buf: {}, src: {}, gain: {}, loading: {}, raw: {} };
 BGM.raw.login = fetch('assets/music/login.mp3?v=4').then(r => r.arrayBuffer());   // start downloading the login track at once, decode after the first tap
 function bgmLoad(k, ac) {
   if (BGM.loading[k]) return; BGM.loading[k] = 1;
-  (BGM.raw[k] || (BGM.raw[k] = fetch(`assets/music/${k}.mp3?v=4`).then(r => r.arrayBuffer()))).then(b => b.slice(0)).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(d => {
+  (BGM.raw[k] || (BGM.raw[k] = fetch(`assets/music/${k}.mp3?v=4`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(b => b.slice(0)).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(d => {
     const n = d.length, mono = ac.createBuffer(1, n, d.sampleRate), o = mono.getChannelData(0), L = d.getChannelData(0), R = d.numberOfChannels > 1 ? d.getChannelData(1) : L;
     for (let i = 0; i < n; i++) o[i] = (L[i] + R[i]) * .5;   // mono: half the memory on phones
     BGM.buf[k] = mono; BGM.loading[k] = 0;
@@ -1518,8 +1518,8 @@ function bgmLoad(k, ac) {
 }
 function bgmTick() {
   const ac = FX.ctx(); if (!ac || ac.state !== 'running') return;   // audio starts after the first tap
-  const inGame = !!(G && me), want = !FX.opts.music || $('#introOv video') ? null : !inGame ? 'login' : (h => h >= 6 && h < 18.5 ? 'day' : 'night')(hourNow());   // day: the melody-only track (back by request)
-  for (const k of ['login', 'day', 'night']) {
+  const inGame = !!(G && me), want = !FX.opts.music || $('#introOv video') ? null : !inGame ? 'login' : hgIn() ? (BGM.raw.haunt === 0 ? null : 'haunt') : (h => h >= 6 && h < 18.5 ? 'day' : 'night')(hourNow());   // day: the melody-only track (back by request)
+  for (const k of ['login', 'day', 'night', 'haunt']) {
     const target = k === want ? BGM.vol : 0;
     if (target > 0 && !BGM.src[k]) {
       if (!BGM.buf[k]) { bgmLoad(k, ac); continue; }
@@ -2612,7 +2612,7 @@ function draw(t) {
   }
   if (myRoom?.rk === 'bar') drawBarFx(myRoom, X, Y, t);
   pfm('sunlight');
-  if (!myRoom) { drawRain(t); drawAtmos(t, night, A); }
+  if (!myRoom) { const hy = hgYard(); drawRain(t, hy); if (hy && Date.now() < hgFlash) { ctx.fillStyle = 'rgba(220,230,255,.4)'; ctx.fillRect(0, 0, VW, VH); } drawAtmos(t, night, A); }
   pfm('atmos');
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
@@ -4161,7 +4161,7 @@ function drawHaunt(r, X, Y, t) {
   }
   // the dark: one small canvas, holes cut for your flashlight, your friends' lights and the candles
   const c = HG_DARK, w = Math.ceil(VW / 2), h = Math.ceil(VH / 2); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(3,4,14,.95)'; g.fillRect(0, 0, w, h);
+  const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = Date.now() < hgFlash ? 'rgba(200,210,255,.25)' : 'rgba(3,4,14,.95)'; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'destination-out';
   const hole = (wx, wy, rr) => { const [x0, y0] = at(wx, wy), x = x0 / 2, y = y0 / 2, R = rr * u / 2, gr = g.createRadialGradient(x, y, R * .3, x, y, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); };
   if (m) { const fl = Date.now() < hgFlick; hole(m.rx, m.ry - .4, fl ? (Math.random() < .5 ? .6 : 1.6) : 3.6 + Math.sin(t / 70) * .06); }
@@ -4180,10 +4180,13 @@ function drawHaunt(r, X, Y, t) {
 function hgBar() {
   let el = $('#hgBar');
   if (!HGV?.on) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'hgBar'; el.style.cssText = (innerWidth < 700 ? 'position:fixed;bottom:calc(env(safe-area-inset-bottom) + 200px);font-size:12px;' : 'position:fixed;top:calc(env(safe-area-inset-top) + 54px);') + 'left:50%;transform:translateX(-50%);z-index:60;background:rgba(20,8,24,.88);color:#f3e6ff;border:1px solid #6b3a7a;border-radius:12px;padding:6px 10px;font:600 13px Mitr,sans-serif;display:flex;gap:8px;align-items:center;max-width:94vw;flex-wrap:wrap;justify-content:center'; document.body.appendChild(el); }
-  const s = Math.max(0, Math.ceil((HGV.end - Date.now() - clockOff) / 1000)), got = (HGV.got || []).map(k => HGV.it?.[k]?.[1] || '').join('');
-  const hint = HGV.ph === 'escape' ? '🚪 วิ่งออกประตูหน้าบ้าน!' : HGV.ph === 'rite' ? '🕯️ ยืนนิ่งบนเทียน!' : HGV.rite >= HGV.need ? '🙏 ไปห้องตั้งศพ ยืนบนเทียนคนละเล่ม' : '🔦 หากุญแจ + ของทำพิธี';
-  el.innerHTML = `<span style="color:${s < 60 ? '#ff6b6b' : '#fff'}">⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span><span>🗝️ ${HGV.keys}/3</span><span>🕯️ ${HGV.rite}/${HGV.need}</span><span>${got}</span><small>${hint}</small><button id="hgQuit" style="background:#5a2030;color:#fff;border:0;border-radius:8px;padding:3px 8px">🏃 ยอมแพ้</button>`;
+  const ph = innerWidth < 700 || innerHeight < 560;   // phones: one small pill under the player, clear of the HUD and the joystick
+  if (!el) { el = document.createElement('div'); el.id = 'hgBar'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:4;background:rgba(20,8,24,.82);color:#f3e6ff;border:1px solid #6b3a7a;border-radius:999px;display:flex;gap:7px;align-items:center;white-space:nowrap;pointer-events:auto;'
+    + (ph ? 'bottom:calc(env(safe-area-inset-bottom) + 112px);padding:3px 4px 3px 10px;font:600 12px Mitr,sans-serif' : 'top:calc(env(safe-area-inset-top) + 54px);padding:5px 6px 5px 12px;font:600 13px Mitr,sans-serif');
+  const s = Math.max(0, Math.ceil((HGV.end - Date.now() - clockOff) / 1000)), got = (HGV.got || []).filter(k => k[0] !== 'k').map(k => HGV.it?.[k]?.[1] || '').join('');
+  const hint = HGV.ph === 'escape' ? (ph ? '🚪 วิ่งออก!' : '🚪 วิ่งออกประตูหน้าบ้าน!') : HGV.ph === 'rite' ? '🕯️ ยืนนิ่ง!' : HGV.rite >= HGV.need && HGV.keys >= 3 ? (ph ? '🙏 ไปห้องศพ' : '🙏 ไปห้องตั้งศพ ยืนบนเทียนคนละเล่ม') : (ph ? '' : '🔦 หากุญแจ + ของทำพิธี');
+  el.innerHTML = `<span style="color:${s < 60 ? '#ff6b6b' : '#fff'}">⏱${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span><span>🗝️${HGV.keys}/3</span><span>🕯️${HGV.rite}/${HGV.need}</span>${got && !ph ? `<span>${got}</span>` : ''}${hint ? `<small>${hint}</small>` : ''}<button id="hgQuit" title="ยอมแพ้" style="background:#5a2030;color:#fff;border:0;border-radius:999px;padding:${ph ? '2px 7px' : '3px 9px'};font:inherit">🏃${ph ? '' : ' ยอมแพ้'}</button>`;
   $('#hgQuit').onclick = () => { if (confirm('ยอมแพ้ หนีออกจากบ้านผีสิง?')) send({ t: 'haunt', op: 'quit' }); };
 }
 setInterval(hgBar, 1000);
@@ -4198,8 +4201,17 @@ function hgScare() {
 }
 { const st = document.createElement('style'); st.textContent = '@keyframes hgScare{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1.15) rotate(-2deg)}100%{opacity:0;transform:scale(1.4)}}'; document.head.appendChild(st); }
 let hgFlick = 0, hgNextFright = 0, hgBeat = 0;
-setInterval(() => {   // 4 Hz: heartbeat + the odd fright while you are inside
-  if (!hgIn()) { hgNextFright = 0; return; }
+let hgSt = null;
+const hgYard = () => { const m = P.get(myId), s = hgSt || (hgSt = G && STN('haunt')); return !!(m && s && areaOf(m.x, m.y)?.id === 'temple' && Math.hypot(m.x - s.x, m.y - s.y) < 10); };
+let hgThunder = 0, hgChant = 0, hgFlash = 0;
+setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd fright while you are inside
+  const inH = hgIn(), t0 = Date.now(); try { FX.rain(inH || hgYard()); } catch { }
+  if (inH || hgYard()) {
+    if (!hgThunder) hgThunder = t0 + 15e3 + Math.random() * 20e3;
+    if (t0 > hgThunder) { hgThunder = t0 + 25e3 + Math.random() * 35e3; hgFlash = t0 + 160; FX.play('thunder'); }
+    if (inH && t0 > hgChant) { hgChant = t0 + 9e3 + Math.random() * 7e3; FX.play('chant'); }
+  }
+  if (!inH) { hgNextFright = 0; return; }
   const m = P.get(myId), r = roomOf(m.x, m.y), t = Date.now();
   const g = [...P.values()].filter(p => p.hg && roomOf(p.x, p.y) === r).map(p => Math.hypot(p.x - m.x, p.y - m.y)).sort((a, b) => a - b)[0];
   if (g < 4.5 && t > hgBeat) { hgBeat = t + (g < 2.2 ? 420 : 800); FX.play('heart'); }
@@ -7534,6 +7546,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt3', d: '1 ธ.ค.', items: ['👣 <b>บ้านผีสิงโหดขึ้น</b> ผีที่อยู่ใกล้จะตามคุณข้ามประตูมาด้วย หนีเข้าห้องเฉย ๆ ไม่รอดแล้ว', '🌧️ ฝนตก ฟ้าผ่าแลบให้เห็นทั้งห้องแวบหนึ่ง และเสียงสวดแว่ว ๆ ในบ้าน · ห้องในบ้านมีของมากขึ้น', '📱 แถบเวลา/กุญแจในบ้านผีสิงเล็กลง ย้ายไปไว้ใต้ตัวละคร ไม่บังจอแล้ว'] },
   { v: '2026-12-01haunt2', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงโฉมใหม่</b> เรือนไม้ร้างตั้งแทนศาลาในวัด มีเต็นท์งานศพ พวงหรีด ศาลพระภูมิ และดงกล้วยรอบบ้าน', '👻 ผีครบ 5 ตัวมีหน้าตาของตัวเอง + ห้องตั้งศพ (โลง รูปผู้ตาย โต๊ะหมู่) · โดนจับมีจั๊มสแกร์ (ปิดได้ที่หน้าบ้าน)', '💓 ผีเข้าใกล้ได้ยินเสียงหัวใจเต้น · ช่วยเพื่อนแล้วผีจับซ้ำไม่ได้ 2.5 วิ'] },
   { v: '2026-12-01haunt', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงเปิดแล้ว!</b> เรือนไม้ร้างมุมล่างซ้ายในวัด ชวนเพื่อน 2–3 คน หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วหนีออกมาให้ได้', '👻 ระวังกระสือ ปอบ กุมารทอง… โดนจับแล้วให้เพื่อนเดินมาผูกข้อมือเรียกขวัญ', '🕯️ หนีรอดได้ 400–600 LC (3 รอบ/วัน) · ฝึกเล่นคนเดียวได้ (ไม่ได้เงิน)'] },
   { v: '2026-12-01endimg', d: '1 ธ.ค.', items: ['🖼️ <b>ฉากจบทั้ง 6 แบบ</b> มีภาพวาดของตัวเองแล้ว · ดูซ้ำได้ในสมุดฉากจบ 📕'] },
@@ -11484,6 +11497,7 @@ function layoutFurniture() {
   }
 }
 function drawRoomLabels(r, X, Y, t) {
+  if (r.rk === 'haunt') return;   // in the dark house the status pill says it all
   const px = r.x * TS + X, py = r.y * TS + Y;
   const h = r.rk === 'house' ? wd?.houses?.[r.house] : null;
   const exit = r.floor || r.rk === 'jail' ? '' : '  ·  ⬇ ทางออก';   // the room's name sits at the bottom with the way out (on the top wall it covered the desk staff's name tags)
@@ -11548,8 +11562,8 @@ function drawAtmos(t, night, A) {
   }
 }
 let rainDrops = null;
-function drawRain(t) {
-  if (wd?.ev?.id !== 'rain') return;
+function drawRain(t, force) {
+  if (!force && wd?.ev?.id !== 'rain') return;
   if (!rainDrops) rainDrops = Array.from({ length: ECO ? 80 : 130 }, () => [Math.random(), Math.random(), .6 + Math.random() * .6]);
   ctx.strokeStyle = 'rgba(190,215,255,.45)'; ctx.lineWidth = 1.4; ctx.beginPath();
   for (const d of rainDrops) {

@@ -1601,6 +1601,8 @@ function hgAct(a, s) {
   const d = HG.door(run, s.i, p.room); if (!d) return;
   if (d.need != null) return toast(a, `🔒 ประตูล็อก ต้องใช้${HG.ITEMS['k' + d.need][0]}`, '🗝️', false);
   const r = D.HAUNT.rooms[a.hgI][d.room], [dx, dy] = d.y < 3 ? [0, 1.2] : d.y > 7 ? [0, -1.2] : d.x < 3 ? [1.2, 0] : [-1.2, 0];
+  if (d.room !== HG.SHRINE && run.ph !== 'escape') for (const z of npcs) if (z.hg && z.hgI === a.hgI && z.area === areaId(a) && Math.hypot(z.x - a.x, z.y - a.y) < HGC.followR && !z.follow)
+    z.follow = { k: d.room, x: r.x + d.x + dx * .6, y: r.y + d.y + dy * .6, at: now() + HGC.followMs };   // 👣 a ghost close behind comes through the same door a moment later
   teleport(a, r.x + d.x + dx, r.y + d.y + dy);
 }
 function hgTick() {
@@ -1619,6 +1621,14 @@ function hgTick() {
     const gs = npcs.filter(n => n.hg && n.hgI === inst), gp = gs.map(z => { const r = ROOM[z.area]; return { z, room: r.hk, x: z.x - r.x, y: z.y - r.y, r: HG.GHOSTS[z.hg].r }; });
     for (const g of gp) {
       const z = g.z;
+      if (z.follow && t >= z.follow.at) {
+        const f = z.follow; z.follow = null;
+        if (!ps.some(p => p.room === g.room && !run.down[p.id])) {   // (still someone to chase here: stay)
+          z.area = R[f.k].id; z.x = f.x; z.y = f.y; z.path = []; z.wait = .5; z.warpT = t + HGC.warpMs;
+          for (const p of ps) if (p.room === f.k) { const o = online.get(p.id); if (o) toast(o, '👣 ผีตามเข้ามาทางประตู! วิ่ง!', '👻', false); }
+          continue;
+        }
+      }
       if (z.wait > 0) continue;
       if (t > z.zt) { z.zt = t + 600; z.path = []; }
       if (t > z.warpT && !ps.some(p => p.room === g.room && !run.down[p.id])) {
