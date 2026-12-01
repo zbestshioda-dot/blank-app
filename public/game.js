@@ -1244,7 +1244,7 @@ const CAREER_ICON = c => G?.careers[c]?.icon || '';
 
 // ------------------------------------------------------------------ HUD
 function paintCardClock(h) {
-  const dt = me?.date; if (dt) $('#cDate').textContent = `${dt.day} ${G.months[dt.month]}`;
+  const dt = me?.date; if (dt) $('#cDate').textContent = `วันที่ ${dt.day}`;   // no month name: the town year is 6 real days, a month name clashes with the real-season scenery
   $('#cTime').textContent = hhmm(h);
   if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
   $('#cWx').textContent = wd?.ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️';
@@ -1548,7 +1548,7 @@ setInterval(() => {
   paintCardClock(h);
   { const l = dkLv(P.get(myId)); document.body.classList.toggle('drunk1', l === 1); document.body.classList.toggle('drunk2', l === 2);
     const pn = performance.now(); for (const [id, s] of P) { const dl = dkLv(s); if (dl && !(s.bubble && pn < s.bt) && Math.random() < (dl === 2 ? .12 : .05)) { s.bubble = ['ฮึก!', 'ฮึ๊ก~', 'อึ๊ก!'][Math.random() * 3 | 0]; s.bt = pn + 1400; if (id === myId) FX.play('plop'); } } }   // 🥴 drunk people hiccup now and then (everyone sees it)   // 🥴 the screen sways while drunk
-  const dt = me?.date; $('#clock').innerHTML = `${dt ? `<span>📅 ${dt.day}/${G.monthDays} ${G.months[dt.month]}</span><i> · </i>` : ''}<span>🕐 ${hhmm(h)} · 👥 ${wd.on}</span>`;
+  const dt = me?.date; $('#clock').innerHTML = `${dt ? `<span>📅 วันที่ ${dt.day}</span><i> · </i>` : ''}<span>🕐 ${hhmm(h)} · 👥 ${wd.on}</span>`;
   document.querySelectorAll('.qcd').forEach(el => {
     const s = Math.max(0, Math.floor((+el.dataset.t - (Date.now() + clockOff)) / 1000));
     el.textContent = s >= 86400 ? `${Math.floor(s / 86400)} วัน ${Math.floor(s % 86400 / 3600)} ชม.` : `${Math.floor(s / 3600)} ชม. ${Math.floor(s % 3600 / 60)} นาที`;
@@ -7710,6 +7710,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01dateday', d: '1 ธ.ค.', items: ['📅 นาฬิกามุมจอโชว์แค่ "วันที่" ไม่มีชื่อเดือนแล้ว ไม่ขัดกับฤดูในเมือง'] },
   { v: '2026-12-01snowreal', d: '1 ธ.ค.', items: ['❄️ หิมะในเมืองตามฤดูจริงแล้ว: มีแค่หน้าหนาว ธ.ค.–ก.พ. เดือนอื่นเป็นสนามหญ้าเขียว'] },
   { v: '2026-12-01phclean', d: '1 ธ.ค.', items: ['📱 จอมือถือโล่งขึ้น: กล่องภารกิจมือใหม่โชว์แค่ข้อที่ต้องทำ (เรื่องหลัก/เป้าทั้งเมือง ซ่อนไว้ แตะหัวข้อเพื่อดูทั้งหมด)'] },
   { v: '2026-12-01dlgnote', d: '1 ธ.ค.', items: ['💬 คุยกับชาวเมือง: แจ้งเตือน "💞 +1" ย้ายขึ้นด้านบน ไม่ซ่อนหลังรูปตัวละครแล้ว'] },
@@ -7739,11 +7740,7 @@ const NEWS = [
   { v: '2026-11-30tome3', d: '30 พ.ย.', items: ['📕 ชาวเมืองเริ่มลือกันเรื่องตำราที่หายไป... ลองเข้าหอสมุด บาร์ หรือร้านเบเกอรี่ดู', '🥇 ใครเจอตำราเป็นคนแรก ทั้งเมืองจะได้รู้ทันที', '✉️ มีจดหมายลึกลับส่งถึงบางคน...'] },
   { v: '2026-11-30tome2', d: '30 พ.ย.', items: ['📕 ตำราเล่มแรกหาง่ายขึ้น: ตื่นช่วง 4 ทุ่ม–ตี 5 และมีประกายวิบวับให้เห็นเมื่อเดินเข้าใกล้', '📕 เล่ม 2 ตื่นตอนฝนตกหรือตอนกลางคืนก็ได้', '📱 หน้าตำราพอดีจอมือถือแล้ว'] },
   { v: '2026-11-30tome1', d: '30 พ.ย.', items: ['📕 ตำราลับ 10 เล่มหายไปจากหอสมุด! ซ่อนอยู่ทั่วเมือง ตื่นเฉพาะเวลาที่ใช่ · เล่มแรกตื่นตอนทั้งเมืองหลับ', '🥇 คนแรกที่เจอแต่ละเล่ม ชื่อติดบอร์ดหอสมุดตลอดไป · ปลดเพิ่มสัปดาห์ละเล่ม', '🎮 ในตำรามีสูตรลับ ลองพิมพ์ในแชทดู...'] },
-  { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
-  { v: '2026-11-30fix12', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
-  { v: '2026-11-30fix11', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
-  { v: '2026-11-30fix10', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
-  { v: '2026-11-30fix9', d: '30 พ.ย.', items: ['🔧 แก้บั๊ก'] },
+  { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔧 แก้บั๊กเล็ก ๆ หลายจุด'] },
   { v: '2026-11-30deco2', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้นบนมือถือ</b>: ถือของอยู่จะมีปุ่มใหญ่ ✓ วาง · 🔄 หมุน · 📦 เก็บ · ✕ ยกเลิก (เดิมมือถือไม่มีปุ่ม ✓)', '🔄 ลากของใหม่จากคลังขึ้นมาแล้วยังถืออยู่ หมุนก่อนวางได้ · แตะของในห้อง = เลือกมาหมุน/เก็บ ของไม่กระโดดไปที่ตัวละครแล้ว', '👀 ระหว่างจัดบ้าน ซ่อนกรอบภารกิจ จอย แชท ไม่บังห้อง · ป้ายคำแนะนำย้ายลงไปไว้เหนือแถบคลัง'] },
   { v: '2026-11-30tray1', d: '30 พ.ย.', items: ['📦 แถบคลังตอนจัดบ้าน <b>ปัดซ้าย-ขวาเพื่อเลื่อนดูของได้แล้ว</b> · ลากขึ้นหรือแตะ = หยิบมาวาง'] },
   { v: '2026-11-30fbook1', d: '30 พ.ย.', items: ['🐟 แก้ปุ่ม <b>สมุดปลา</b> ในเมนู ☰ กดแล้วไม่ขึ้น ตอนนี้เปิดได้แล้ว'] },
@@ -10374,7 +10371,7 @@ function phonePanel(p) {
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
-    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? `${dt.day} ${G.months[dt.month]}` : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}">${evBanners()}<div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
+    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? `วันที่ ${dt.day}` : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}">${evBanners()}<div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
   }
   let body = '';
   if (tab === 'contacts') {
@@ -10424,7 +10421,7 @@ function phonePanel(p) {
     <div class="qrBox"><img src="assets/ui/support_qr.png?v=1" alt="QR สนับสนุน" onerror="this.parentNode.classList.add('none')"><span>QR สนับสนุนเร็วๆ นี้</span></div>
     <a class="qrSave" href="assets/ui/support_qr.png?v=1" download="lifetown-support-qr.png">📥 บันทึกรูป QR</a><small class="qrHint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</small>
     <div class="by">ผู้จัดทำ<br><b>นาย วราวุฒิ สีเสือ</b></div></div>`;
-  else if (tab === 'wx') { const ev = wd?.ev, h = hourNow(); body = `<div class="phWx"><div class="big">${ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️'}</div><b>${clock}</b><small>${dt ? `${dt.day} ${G.months[dt.month]}` : ''}</small><div class="jobbox">${ev ? esc(ev.text) : 'วันนี้อากาศปกติ ไม่มีเหตุการณ์พิเศษ'}</div></div>`; }
+  else if (tab === 'wx') { const ev = wd?.ev, h = hourNow(); body = `<div class="phWx"><div class="big">${ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️'}</div><b>${clock}</b><small>${dt ? `วันที่ ${dt.day}` : ''}</small><div class="jobbox">${ev ? esc(ev.text) : 'วันนี้อากาศปกติ ไม่มีเหตุการณ์พิเศษ'}</div></div>`; }
   else if (tab === 'wall') {
     const W = PWALL || {}, sw = WALL_COLS.map((c, i) => `<button class="wSw${!W.img && W.c === i ? ' on' : ''}" style="background:${c}" data-m='{"fn":"wallSet","c":${i}}'></button>`).join('');
     const sl = (k, l, min, max, st) => `<label class="wSl">${l}<input type="range" data-wall="${k}" min="${min}" max="${max}" step="${st}" value="${W[k] ?? WALL_DEF[k]}"></label>`;
