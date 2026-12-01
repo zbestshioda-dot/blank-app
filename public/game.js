@@ -5648,7 +5648,7 @@ function ev7Ui() {
   $('#ev7N').textContent = ev7Ready() ? 'รับเลย!' : `${EV7.n}/7`;
   b.onclick = () => { openPanel({ kind: 'ev7' }); send({ t: 'ev7' }); };
   if (ev7Ready()) { const k = 'lt_ev7t_' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); let seen = false; try { seen = !!localStorage.getItem(k); localStorage.setItem(k, '1'); } catch { }
-    if (!seen && !nbQuiet()) setTimeout(() => toast('🎁 กิจกรรมล็อกอิน 7 วัน: มีรางวัลรอรับ! กดไอคอน 🎁 ใต้มือถือ', '🎁', true), 6000); }
+    if (!seen && !nbQuiet()) setTimeout(() => toast('🎁 กิจกรรมล็อกอิน 7 วัน: มีรางวัลรอรับ! กด ☰ เมนู แล้วเลือก 🎁 7 วัน', '🎁', true), 6000); }
 }
 setInterval(() => { if (G && EV7?.on) send({ t: 'ev7' }); }, 10 * 60e3);   // still online after midnight: the new day counts too
 function ev7Html() {
@@ -5706,6 +5706,7 @@ const FN = {
   spGo: () => { send({ t: 'spgo' }); closePanel(); }, spHome: () => { send({ t: 'sphome' }); closePanel(); },
   spDivAsk: () => { WEDDIV = true; refreshPanel(true); }, spDiv: () => { WEDDIV = false; send({ t: 'spdiv' }); },
   openCal() { send({ t: 'cal' }); openPanel({ kind: 'cal' }); },
+  tbTile(m) { $('#' + m.id)?.click(); },
   photoMode() { $('#eyeBtn')?.click(); toast('โหมดถ่ายรูป: แตะ 🙈 มุมจอเพื่อแสดงปุ่มกลับมา', '📷'); },
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
   aucWBid(m, root) { send({ t: 'aucbid', amt: +(root.querySelector('#aucWAmt')?.value || 0) }); },
@@ -7776,6 +7777,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01nostar', d: '1 ธ.ค.', items: ['⭐ เอาปุ่มดาวออก: 7 วัน ข่าวเมือง รถสาย 99 เทศกาล ย้ายไปอยู่ใน ☰ เมนู', '🚌 ตั๋วสาย 99 ย้ายเข้ามือถือ'] },
   { v: '2026-12-01tlight', d: '1 ธ.ค.', items: ['🚦 ไฟจราจรวาดใหม่ คมชัด มีไฟแดง-เหลือง-เขียวเปลี่ยนจริง'] },
   { v: '2026-12-01lampfloor', d: '1 ธ.ค.', items: ['🏮 พื้นใต้โคมไฟ/เสาไฟริมทางไม่เป็นก้อนหินเทาแล้ว ใช้พื้นเดียวกับรอบๆ'] },
   { v: '2026-12-01qpill', d: '1 ธ.ค.', items: ['📜 ปุ่มเควสต์ 0/3 ไม่มีไอคอนซ้อนกันแล้ว (Android)', '📊 แถบ EXP อาชีพขยับซ้าย ตัวหนังสือไม่หาย'] },
@@ -8696,7 +8698,7 @@ const NEWS = [
     '👮 ชุดอาชีพโฉมใหม่ ทั้งชายและหญิง: ตำรวจ หมอ ไรเดอร์ (สาวไรเดอร์มีชุดของตัวเองแล้ว) และขอทาน',
   ] },
   { v: '2026-11-23l', d: '23 พ.ย.', items: [
-    '🎁 <b>กิจกรรมล็อกอิน 7 วัน</b> (ถึง 14 ธ.ค.) เข้าเกมวันไหนก็ได้ครบ 7 วัน รับ <b>ชุดไหมพรมกันหนาว</b> ฟรี! ระหว่างทางมีเงิน เพชร และไข่สัตว์เลี้ยง · กดไอคอน 🎁 ใต้มือถือ',
+    '🎁 <b>กิจกรรมล็อกอิน 7 วัน</b> (ถึง 14 ธ.ค.) เข้าเกมวันไหนก็ได้ครบ 7 วัน รับ <b>ชุดไหมพรมกันหนาว</b> ฟรี! ระหว่างทางมีเงิน เพชร และไข่สัตว์เลี้ยง · กด ☰ เมนู แล้วเลือก 🎁 7 วัน',
   ] },
   { v: '2026-11-23k', d: '23 พ.ย.', items: [
     '👗 ชุดใหม่ 6 แบบที่ร้านแฟชั่น (ซื้อด้วยเพชร 💎): 🦖 ชุดไดโนเสาร์, 🩳 ชุดเล่นน้ำ (สาวๆ เป็นบิกินี่), 🧥 โค้ทกันหนาว, 🏍️ ชุดเด็กแว้น (สาวๆ เป็นสก๊อยสายซิ่ง), 🎀 ชุดเมด',
@@ -10407,9 +10409,9 @@ const PH_MORE = [['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
-  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'การเงิน', 'บิล', 'หุ้น', 'กิจกรรม', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
+  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'การเงิน', 'บิล', 'หุ้น', 'กิจกรรม', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
-const HAM = ['อัปเดต', 'ตั๋วสาย 99', 'เรื่องเล่า', 'เลือกตั้ง', 'ชวนเพื่อน'];
+const HAM = ['อัปเดต', 'เรื่องเล่า', 'เลือกตั้ง', 'ชวนเพื่อน'];
 const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'จุดพลุ', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const HAM_IC = { 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
@@ -10440,7 +10442,9 @@ function hamToggle(on) {
   on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return;
   const all = {}; for (const a of PH_MORE) all[a[0]] = [a[1], a[2]]; for (const a of PH_APPS) all[a[0]] = [HAM_IC[a[0]] || '📱', a[1]];
   const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'สมุดปลา': { fn: 'open', kind: 'phone', set: { tab: 'fish' } } };   // phone tabs: open the phone on that tab
-  el.innerHTML = hamOrder().filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i><span>${n}</span></button>`).join('')
+  const tbx = [...document.querySelectorAll('#topBar > .tile')].filter(t => t.id !== 'evBtn' && t.id !== 'passBtn' && !t.classList.contains('hidden') && !t.classList.contains('nbHide'))   // ⭐ the event tiles (7 days, news, bus 99, festival) live here now
+    .map(t => `<button data-n="${esc(t.querySelector('i')?.textContent || '')}" data-h="${esc(JSON.stringify({ fn: 'tbTile', id: t.id }))}"><i>${{ ev7Btn: '🎁', paperBtn: '📰', busBtn: '🚌', lkBtn: '🏮' }[t.id] || t.querySelector('b')?.textContent || ''}</i><span>${esc(t.querySelector('i')?.textContent || '')}</span></button>`).join('');
+  el.innerHTML = tbx + hamOrder().filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i><span>${n}</span></button>`).join('')
     + `<div class="hamTip">✋ แตะค้างแล้วลาก เพื่อจัดเอง${hamSaved() ? ' · <u data-hreset="1">คืนค่าเดิม</u>' : ''}</div>`;
   hamDragInit(el);
   const r = b.getBoundingClientRect(); el.style.top = r.top + 'px'; el.style.right = Math.max(6, innerWidth - r.left + 6) + 'px';
