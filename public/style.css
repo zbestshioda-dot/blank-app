@@ -2495,3 +2495,10 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 .ldLogo.nl .ldName{position:static;height:auto;margin-top:-.45em;font:400 calc(var(--w) * .09)/1.2 var(--k-head);color:#ffd54a;text-shadow:0 3px 0 #1d2340,3px 0 0 #1d2340,-3px 0 0 #1d2340,0 -3px 0 #1d2340,2px 2px 0 #1d2340,-2px 2px 0 #1d2340,0 6px 0 #1d2340}
 .ldLogo.nl #ldPct{position:static;display:block;margin-top:6px;font-size:calc(var(--w) * .06);color:#fff;text-shadow:0 2px 0 #1d2340,2px 0 0 #1d2340,-2px 0 0 #1d2340,0 -2px 0 #1d2340}.ldLogo.nl .ldWalker{display:none}
 .lfHead img.lfLogo,#loginForm .lfHead img.lfLogo{width:96px;flex:none}
+/* 👋 a returning player on the town picture: the same solid cream card + yellow button as a new player (white text on the picture was hard to read) */
+#login.townPic.saved #loginForm:not(.open){background:#fff8ec!important;border:2px solid var(--k-ink)!important;box-shadow:0 -4px 14px rgba(0,0,0,.25)!important;backdrop-filter:none!important}
+#login.townPic.saved #loginForm:not(.open) #startBtn{background:linear-gradient(#ffe27a,#f5b82e)!important;border:3px solid var(--k-ink)!important;border-radius:16px;box-shadow:0 4px 0 var(--k-ink)!important;color:var(--k-ink);text-shadow:none;width:100%;padding:8px 18px!important}
+#login.townPic.saved #loginForm:not(.open) #startBtn b{animation:none}#login.townPic.saved #loginForm:not(.open) #startBtn small{color:var(--k-ink);opacity:.75}
+#login.townPic.saved #loginForm:not(.open) .linkBtn{color:var(--wood,#8a5a2b);opacity:1;text-shadow:none}
+#login.townPic.saved #loginForm:not(.open) .lfApps button+*,#login.townPic.saved #loginForm:not(.open) .lfApps{color:var(--k-ink);text-shadow:none}
+#login.townPic.saved #loginForm:not(.open) .lfApps button span:not(.pxi){color:var(--k-ink);text-shadow:none}
