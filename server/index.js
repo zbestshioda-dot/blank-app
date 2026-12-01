@@ -1530,11 +1530,12 @@ function hgStart(ids, t) {
     if (!solo && !pay(a, HGC.fee)) continue;
     go.push(a);
   }
+  if (!solo && go.length < 2) { for (const a of go) { a.money += HGC.fee; toast(a, 'เพื่อนเข้าไม่ได้ คืนค่าธูปเทียนให้ · เข้าเป็นโหมดฝึก', '🏚️', false); } }
   if (!go.length) return true;
   const run = hgRuns[inst] = HG.newRun(go.map(a => a.id), t); run.solo = solo || go.length < 2;
   const R = D.HAUNT.rooms[inst];
   run.names = Object.fromEntries(go.map(a => [a.id, a.name]));
-  go.forEach((a, i) => { a.hgI = inst; a.hgLast = ''; teleport(a, R[0].x + 5.5 + i * 1.5, R[0].y + 7); toast(a, run.solo ? '🏚️ โหมดฝึกคนเดียว (ไม่ได้เงิน) หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วไปห้องพระ' : `🏚️ เข้าบ้านผีสิงแล้ว! หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วทุกคนยืนบนเทียนในห้องพระพร้อมกัน`, '👻'); });
+  go.forEach((a, i) => { a.hgI = inst; a.hgLast = ''; teleport(a, R[0].x + 5.5 + i * 1.5, R[0].y + 7); toast(a, run.solo ? '🏚️ โหมดฝึกคนเดียว (ไม่ได้เงิน) หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วไปห้องตั้งศพ' : `🏚️ เข้าบ้านผีสิงแล้ว! หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วทุกคนยืนบนเทียนในห้องตั้งศพพร้อมกัน`, '👻'); });
   run.ghosts.forEach((k, i) => {
     const G0 = HG.GHOSTS[k], r = R[1 + i % 2], sp = HG.SPOTS[r.hk][0];
     const z = { id: znId(), hg: k, hgI: inst, name: G0.name, area: r.id, x: r.x + sp[0], y: r.y + sp[1], f: 2, path: [], wait: 4, speed: G0.speed, zt: 0, g: 'm', look: {}, warpT: t + HGC.warpMs };
@@ -1587,14 +1588,14 @@ function hgOp(a, m) {
   const ps = run.ids.map(id => online.get(id)).filter(Boolean).map(o => hgPos(o, a.hgI)), me = ps.find(p => p.id === a.id);
   if (m.op === 'quit') { HG.leave(run, a.id); hgOut(a); return toast(a, '🏃 หนีออกจากบ้านผีสิงแล้ว (ยอมแพ้)', '🏚️', false); }
   if (m.op === 'pick') { const it = HG.pick(run, me); if (!it) return; const [nm, ic] = HG.ITEMS[it.k]; for (const id of run.ids) { const o = online.get(id); if (o) toast(o, `${ic} ${o === a ? 'คุณ' : a.name} เจอ${nm}!`, ic); } a.hgLast = ''; return; }
-  if (m.op === 'revive') { const id = HG.revive(run, me, ps); if (id == null) return; const o = online.get(id); if (o) { toast(o, `🧶 ${a.name} ผูกข้อมือเรียกขวัญให้แล้ว ลุกได้!`, '🙏'); place(o, o.x, o.y, true); } return toast(a, `🧶 ผูกข้อมือเรียกขวัญให้ ${o?.name || 'เพื่อน'} แล้ว`, '🙏'); }
+  if (m.op === 'revive') { const id = HG.revive(run, me, ps, now()); if (id == null) return; const o = online.get(id); if (o) { toast(o, `🧶 ${a.name} ผูกข้อมือเรียกขวัญให้แล้ว ลุกได้!`, '🙏'); place(o, o.x, o.y, true); } return toast(a, `🧶 ผูกข้อมือเรียกขวัญให้ ${o?.name || 'เพื่อน'} แล้ว`, '🙏'); }
 }
 function hgAct(a, s) {
   const run = hgRun(a); if (!run) { hgOut(a); return; }
   if (run.down[a.id] || !cd(a, 'door', 600, true)) return;
   const p = hgPos(a, a.hgI);
   if (s.type === 'hexit') {
-    if (run.ph !== 'escape') return toast(a, '🚪 ประตูปิดตาย… ต้องทำพิธีในห้องพระให้สำเร็จก่อน', '👻', false);
+    if (run.ph !== 'escape') return toast(a, '🚪 ประตูปิดตาย… ต้องทำพิธีในห้องตั้งศพให้สำเร็จก่อน', '👻', false);
     if (HG.exit(run, p)) hgEscape(a, run); return;
   }
   const d = HG.door(run, s.i, p.room); if (!d) return;
@@ -1628,6 +1629,7 @@ function hgTick() {
     }
     for (const id of HG.touch(run, gp, ps, t)) {
       const g = gp.find(q => q.room === ps.find(p => p.id === id)?.room); if (g) { g.z.wait = HGC.stunMs / 1000; g.z.path = []; }
+      { const o = online.get(id); if (o) send(o, { t: 'hgscare' }); }
       if (run.solo) {   // practising alone: no friend to revive you, so the ghost throws you back to the hall and takes 45 s
         delete run.down[id]; run.end -= 45e3; const o = online.get(id); if (g) { const r = R[1 + Math.floor(Math.random() * 2)], sp = pick(HG.SPOTS[r.hk]); Object.assign(g.z, { area: r.id, x: r.x + sp[0], y: r.y + sp[1], path: [], wait: 3 }); }
         if (o) { teleport(o, R[0].x + 7, R[0].y + 6.5); toast(o, `😱 ${g ? HG.GHOSTS[g.z.hg].name : 'ผี'}จับตัวคุณ! ถูกเหวี่ยงกลับโถงหน้าบ้าน (เวลา -45 วิ)`, '👻', false); }

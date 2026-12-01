@@ -97,6 +97,11 @@ window.FX = (() => {
     bite() { for (let i = 0; i < 3; i++) tone(N.A5, 0.07, { type: 'square', vol: 0.12, at: i * 0.1 }); noise(0.3, { filter: 'lowpass', freq: 1500, sweep: 300, vol: 0.25, at: 0.05 }); },
     alarm() { for (let i = 0; i < 4; i++) { tone(620, 0.32, { type: 'sawtooth', vol: 0.07, at: i * 0.6, slide: 880 }); tone(880, 0.26, { type: 'sawtooth', vol: 0.07, at: i * 0.6 + 0.32, slide: 620 }); } },
     groan() { tone(140 + Math.random() * 40, 0.9, { type: 'sawtooth', vol: 0.05, slide: 85, attack: 0.15 }); noise(0.7, { filter: 'lowpass', freq: 500, sweep: 200, vol: 0.06, at: 0.1 }); },
+    // 🏚️ haunted house: the jump-scare shriek, a heartbeat when a ghost is close, a door slamming, a child's giggle
+    scream() { noise(0.6, { filter: 'bandpass', freq: 2600, sweep: 900, vol: 0.32 }); tone(880, 0.5, { type: 'sawtooth', vol: 0.12, slide: 1400 }); tone(620, 0.55, { type: 'square', vol: 0.06, slide: 1100, at: 0.03 }); },
+    heart() { tone(58, 0.12, { type: 'sine', vol: 0.32, slide: 42 }); tone(52, 0.12, { type: 'sine', vol: 0.24, slide: 38, at: 0.2 }); },
+    bang() { noise(0.3, { filter: 'lowpass', freq: 700, sweep: 120, vol: 0.4 }); tone(70, 0.25, { type: 'square', vol: 0.12, slide: 40 }); },
+    giggle() { for (let i = 0; i < 4; i++) tone(900 + i * 60 + Math.random() * 80, 0.08, { type: 'triangle', vol: 0.05, slide: 1100, at: i * 0.11 }); },
     zbite() { noise(0.18, { filter: 'lowpass', freq: 1800, sweep: 400, vol: 0.3 }); tone(160, 0.35, { type: 'square', vol: 0.08, slide: 60, at: 0.05 }); },
     splash() { noise(0.45, { filter: 'lowpass', freq: 2500, sweep: 250, vol: 0.3 }); tone(300, 0.15, { vol: 0.08, slide: 120 }); },
     sizzle() { noise(0.6, { filter: 'highpass', freq: 3500, vol: 0.12 }); noise(0.4, { filter: 'highpass', freq: 5000, vol: 0.08, at: 0.2 }); },

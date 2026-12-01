@@ -70,3 +70,8 @@ T('ghosts warp to where people are, never the shrine; hall once the door opens',
   assert.equal(H.warpRoom(run, [P(1, H.SHRINE, 1, 1)]), -1);
   run.ph = 'escape'; assert.equal(H.warpRoom(run, []), H.EXIT[0]);
 });
+T('a revived friend is safe for a moment', () => {
+  const run = H.newRun([1, 2], 0), g = [{ room: 1, x: 5, y: 5, r: .7 }];
+  H.touch(run, g, [P(1, 1, 5, 5)], 0); H.revive(run, P(2, 1, 6, 5), [P(1, 1, 5, 5), P(2, 1, 6, 5)], 100);
+  assert.deepEqual(H.touch(run, g, [P(1, 1, 5, 5)], 1000), []); assert.deepEqual(H.touch(run, g, [P(1, 1, 5, 5)], 100 + H.CFG.safeMs), [1]);
+});

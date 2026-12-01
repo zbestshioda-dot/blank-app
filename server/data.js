@@ -768,15 +768,15 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
 }
 // 🏚️ บ้านผีสิง: 3 copies of the house (one per team), each a row of 6 rooms under everything else; you only get in and
 // between rooms through the house's own doors (stations), never by walking. Rules: server/haunt.js
-const HAUNT = { n: 3, y0: 173, rooms: [], entry: { x: TEMPLE.x + 7.5, y: TEMPLE.y + 30.4 } };
+const HAUNT = { n: 3, y0: 173, rooms: [], entry: { x: TEMPLE.x + 8.3, y: TEMPLE.y + 26.5 } };
 { const HR = require('./haunt');
   const FURN = [
-    [['f_mirror', 2.2, 2.4], ['xt_lamp', 4.8, 2.2], ['f_clock', 9.5, 1.3, false], ['xt_jar', 11.8, 2.4], ['f_rug_red', 7, 6, false]],
-    [['xt_daybed', 2.5, 5.6], ['xt_cabinet', 10.5, 2.4], ['f_pictures', 7, 1.2, false], ['f_rug_round', 7.5, 5.8, false], ['xt_cushion', 5.5, 5.2, false]],
+    [['f_mirror', 2.2, 2.4], ['hf_photos', 4.6, 1.5, false], ['hf_clock', 9.5, 1.3, false], ['xt_jar', 11.8, 2.4], ['f_rug_red', 7, 6, false], ['hf_wreath', 10.2, 2.6]],
+    [['xt_daybed', 2.5, 5.6], ['xt_cabinet', 10.5, 2.4], ['f_pictures', 7, 1.2, false], ['f_rug_round', 7.5, 5.8, false], ['xt_cushion', 5.5, 5.2, false], ['hf_wreath', 12.1, 7.9, false]],
     [['f_shelf_jars', 2.5, 2.2], ['f_stove', 6.5, 2.4], ['f_stove_pot', 7.9, 2.4], ['o_woodtable', 9.2, 5.6], ['xt_jar', 2, 7.6]],
     [['cs_bed_thai', 3, 3], ['xt_cabinet', 8.5, 2.4], ['xt_jar', 12, 5.4], ['f_rug_blue', 7.5, 6.4, false]],
-    [['barrel', 5, 2.4], ['crate', 9, 2.4], ['barrel2', 12.2, 5.4], ['x_crate', 5, 6.2]],
-    [['xt_spirit', 7, 2.6], ['xt_lamp', 4.5, 2.3], ['xt_lamp', 9.5, 2.3], ['xt_cushion', 7, 6.8, false]]];
+    [['barrel', 5, 2.4], ['crate', 9, 2.4], ['hy_jar2', 12.2, 5.4], ['x_crate', 5, 6.2], ['hb_leaves', 9.5, 6.3, false]],
+    [['hf_coffin', 7, 2.9], ['hf_altar', 3.2, 3], ['hf_portrait', 10.6, 2.8], ['hf_lotus', 12.2, 2.5], ['hf_lotus', 1.7, 6.5], ['hf_incense', 5.2, 3.8, false], ['hf_rice', 8.9, 3.8, false], ['hf_mat', 7, 6.5, false], ['hf_bench', 11.4, 7.6]]];
   for (let h = 0; h < HAUNT.n; h++) {
     const set6 = [];
     for (let k = 0; k < 6; k++) {
@@ -930,10 +930,8 @@ const RIDES = {
   wat('chedi', 'เจดีย์', '🛕', X + 32, Y + 4, 6, 6);
   wat('bell', 'หอระฆัง', '🔔', X + 36, Y + 14, 3, 3);
   wat('shop', 'ร้านของวัด', '🪔', X + 29, Y + 21, 6, 3);
-  // the open sala: a wooden floor you walk onto, posts at the corners, benches inside
-  rect(X + 3, Y + 20, 10, 6, 'k'); for (const [dx, dy] of [[0, 0], [9, 0], [0, 5], [9, 5]]) set(X + 3 + dx, Y + 20 + dy, 'o');
-  STATIONS.push({ id: 'wat_sala', type: 'wat', k: 'sala', label: 'ศาลาการเปรียญ', icon: '🪑', x: -99, y: -99, r: 0, area: 'temple', cx: X + 8, cy: Y + 23, w: 10, h: 6, deco: 1 });
-  for (const [dx, dy] of [[2.5, 2.2], [6.5, 2.2], [2.5, 4.4], [6.5, 4.4]]) STATIONS.push({ id: `seat_t${dx}_${dy}`, type: 'seat', label: 'นั่งพักที่ศาลา', icon: '🪑', x: X + 3 + dx, y: Y + 20 + dy, r: 1, area: 'temple', sala: 1 });
+  // (the open sala stood here: taken down for the haunted house, see HAUNT below)
+  rect(X + 3, Y + 20, 10, 6, '.');
   // things to do
   STATIONS.push({ id: 'wat_pray', type: 'wpray', label: 'ไหว้พระขอพร', icon: '🙏', x: X + 22, y: Y + 13.1, r: 1.5, area: 'temple' });
   STATIONS.push({ id: 'wat_siamsi', type: 'siamsi', label: 'เสี่ยงเซียมซี', icon: '🎋', x: X + 26.5, y: Y + 13.1, r: 1.3, area: 'temple' });
@@ -944,7 +942,7 @@ const RIDES = {
   tree(X + 7, Y + 8, 'tree_twin'); prop('o_hedgering', X + 7.5, Y + 10.9, false);
   for (const [x, y] of [[X + 5, Y + 11.9], [X + 10, Y + 11.9]]) prop('o_stonebench', x, y);
   for (const [x, y, k] of [[X + 2, Y + 2, 'tree_oak'], [X + 11, Y + 2, 'tree_white'], [X + 2, Y + 6, 'tree_pink'], [X + 2, Y + 12, 'tree_oak'], [X + 41, Y + 2, 'tree_oak'], [X + 41, Y + 7, 'tree_white'], [X + 30, Y + 2, 'tree_pink'],
-    [X + 2, Y + 28, 'tree_pink2'], [X + 12, Y + 29, 'tree_oak'], [X + 41, Y + 22, 'tree_oak'], [X + 41, Y + 28, 'tree_pink'], [X + 37, Y + 28, 'tree_white'], [X + 14, Y + 2, 'pine2'], [X + 28, Y + 2, 'pine2']]) tree(x, y, k);
+    [X + 41, Y + 22, 'tree_oak'], [X + 41, Y + 28, 'tree_pink'], [X + 37, Y + 28, 'tree_white'], [X + 14, Y + 2, 'pine2'], [X + 28, Y + 2, 'pine2']]) tree(x, y, k);
   for (const x of [X + 4, X + 12, X + 33]) prop('o_lantern', x, Y + 15.9); for (const x of [X + 4, X + 12]) prop('o_lantern', x, Y + 18.95);
   for (const [x, y] of [[X + 14, Y + 18.9], [X + 28.6, Y + 18.9], [X + 14, Y + 28.9], [X + 28.6, Y + 28.9]]) prop('o_lantern', x, y);
   for (const x of [X + 15, X + 28.5]) prop('o_potflower', x, Y + 12.9);
@@ -1287,9 +1285,14 @@ if (FAIR.on) {
   deco('f_balloons', 4.2, 13.2); deco('f_speaker', 12.4, 12.6); deco('f_teddy', 8.7, 13.4); deco('f_bin', 1.6, 12.6);
 }
 {
-  // the way in: the old stilt house in the temple's south-west lawn
-  PROPS.push({ s: 'b_stilthouse', x: HAUNT.entry.x, y: TEMPLE.y + 29.7, sc: .55 });
-  rect(Math.floor(HAUNT.entry.x) - 1, TEMPLE.y + 28, 3, 2, 'o');
+  // the way in: the haunted stilt house where the sala stood, a funeral tent on the lawn, banana trees all round
+  const T0 = TEMPLE, hp = (k, x, y, solid = true) => { if (!ATLAS.sprites[k]) return; PROPS.push({ s: k, x: T0.x + x, y: T0.y + y }); if (solid) set(T0.x + Math.floor(x), T0.y + Math.floor(y - .5), 'o'); };
+  if (ATLAS.sprites.hh_house) { PROPS.push({ s: 'hh_house', x: T0.x + 7.5, y: T0.y + 25.9 }); rect(T0.x + 5, T0.y + 22, 6, 4, 'o'); }
+  else { PROPS.push({ s: 'b_stilthouse', x: T0.x + 7.5, y: T0.y + 25.9, sc: .7 }); rect(T0.x + 5, T0.y + 22, 6, 4, 'o'); }
+  for (const [k, x, y, so] of [['hy_tent', 4, 30.3, false], ['hy_chairs', 4, 30.4, false], ['hy_cooler', 6.6, 30.5], ['hy_wreath', 6.4, 26.9, false], ['hy_wreath', 10.4, 26.9, false],
+    ['hy_spirit', 11.8, 29.6], ['hy_jar', 2, 25.6], ['hy_jar2', 12.4, 24.9], ['hy_puddle', 9.4, 29.5, false], ['hy_lantern', 10.9, 27.4, false],
+    ['hb_dry', 1.8, 21.6], ['hb_tree1', 3.6, 22.4], ['hb_fruit', 12, 22.2], ['hb_clump', 12.6, 27], ['hb_sash', 8.6, 30.7], ['hb_young', 13.2, 28.4, false],
+    ['hb_tree2', 1.8, 29], ['hb_leaves', 5.6, 27.4, false]]) hp(k, x, y, so);
   STATIONS.push({ id: 'haunt', type: 'haunt', label: 'บ้านผีสิง (เรือนไม้ร้าง)', icon: '🏚️', x: HAUNT.entry.x, y: HAUNT.entry.y, r: 1.7, area: 'temple' });
 }
 const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, ...ROOMS, ...YARDS];

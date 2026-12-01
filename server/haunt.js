@@ -2,12 +2,12 @@
 // 🏚️ บ้านผีสิง: 1–3 friends search a dark old Thai house for 3 keys and 4 ritual things, do the rite in the shrine room
 // (everyone on a candle at once) and run out the front door before the ghosts get them all. Plain rules only:
 // positions are room index + room-relative tiles; index.js moves the ghosts (npcs), pays and sends.
-const ROOMS = ['โถงหน้าบ้าน', 'ห้องนั่งเล่น', 'ครัว', 'ห้องนอน', 'ใต้ถุนบ้าน', 'ห้องพระ'];
+const ROOMS = ['โถงหน้าบ้าน', 'ห้องนั่งเล่น', 'ครัว', 'ห้องนอน', 'ใต้ถุนบ้าน', 'ห้องตั้งศพ'];
 const SHRINE = 5;
 // doors: [roomA, ax, ay, roomB, bx, by, key] (key = which key opens it, -1 = always open)
 const DOORS = [[0, 1.5, 5, 1, 12.5, 5, -1], [0, 12.5, 5, 2, 1.5, 5, -1], [1, 4, 1.9, 3, 7, 8.3, 0], [2, 10, 1.9, 4, 7, 8.3, 1], [0, 7, 1.9, 5, 7, 8.3, 2]];
 const EXIT = [0, 7, 8.4];   // the front door
-const CANDLES = [[4, 5.6], [7, 4.4], [10, 5.6]];
+const CANDLES = [[4, 5.6], [7, 5.1], [10, 5.6]];
 // floor spots where things can lie (kept clear of furniture and doors)
 const SPOTS = [
   [[3.5, 3.5], [10.5, 3.5], [3.5, 7.4], [10.5, 7.4]],
@@ -17,7 +17,7 @@ const SPOTS = [
   [[2.5, 3], [11.5, 3], [3, 7.4], [11, 7.4], [7, 4.6]],
 ];
 const ITEMS = {
-  k0: ['กุญแจทองเหลือง (ห้องนอน)', '🗝️'], k1: ['กุญแจสนิม (ใต้ถุนบ้าน)', '🗝️'], k2: ['กุญแจริบบิ้นแดง (ห้องพระ)', '🗝️'],
+  k0: ['กุญแจทองเหลือง (ห้องนอน)', '🗝️'], k1: ['กุญแจสนิม (ใต้ถุนบ้าน)', '🗝️'], k2: ['กุญแจริบบิ้นแดง (ห้องตั้งศพ)', '🗝️'],
   incense: ['ธูป 3 ดอก', '🧧'], thread: ['สายสิญจน์', '🧶'], water: ['ขันน้ำมนต์', '🥣'], photo: ['รูปถ่ายเจ้าของบ้าน', '🖼️'],
 };
 const KEY_ROOMS = [[1, 2], [1, 2, 3], [3, 4]];   // each key lies where it can be reached before the door it opens
@@ -27,7 +27,7 @@ const GHOSTS = {
   kuman: { name: 'กุมารทอง', speed: 2.7, r: .6 }, pret: { name: 'เปรต', speed: 1.9, r: 1 },
 };
 const CFG = { fee: 100, win: [400, 600], perfect: 1.2, lose: 50, perDay: 3, ms: 8 * 60e3, max: 3, pickR: 1.2, reviveR: 1.5, candleR: .85, exitR: 1.2,
-  riteMs: 3000, stunMs: 2500, warpMs: 22000, escapeMul: 1.2, ghosts: 2 };
+  riteMs: 3000, stunMs: 2500, safeMs: 2500, warpMs: 22000, escapeMul: 1.2, ghosts: Math.min(5, +(process.env.HG_GHOSTS ?? 2)) };   // HG_GHOSTS: only for test servers
 
 const pickOf = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const D2 = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
@@ -71,17 +71,17 @@ function pick(run, p) {
 function touch(run, ghosts, ps, t) {
   const hit = [];
   for (const g of ghosts) for (const p of ps) {
-    if (run.down[p.id] || run.out.includes(p.id) || p.room !== g.room || p.room === SHRINE) continue;
-    if (D2(g.x, g.y, p.x, p.y) <= g.r) { run.down[p.id] = t; run.caught++; hit.push(p.id); }
+    if (run.down[p.id] || run.out.includes(p.id) || p.room !== g.room || p.room === SHRINE || (run.safe?.[p.id] || 0) > t) continue;
+    if (D2(g.x, g.y, p.x, p.y) <= g.r) { run.down[p.id] = t || 1; run.caught++; hit.push(p.id); }
   }
   return hit;
 }
 // tie a friend's wrist (ผูกข้อมือเรียกขวัญ): the nearest frozen friend in reach gets up
-function revive(run, p, ps) {
+function revive(run, p, ps, t = 0) {
   if (run.down[p.id] || run.ph === 'over') return null;
   const o = ps.filter(q => q.id !== p.id && run.down[q.id] && q.room === p.room && D2(q.x, q.y, p.x, p.y) <= CFG.reviveR)
     .sort((a, b) => D2(a.x, a.y, p.x, p.y) - D2(b.x, b.y, p.x, p.y))[0];
-  if (o) delete run.down[o.id];
+  if (o) { delete run.down[o.id]; (run.safe ||= {})[o.id] = t + CFG.safeMs; }   // a moment to run before a ghost can grab them again
   return o ? o.id : null;
 }
 // the rite: every one still in the house stands on their own candle in the shrine for riteMs -> 'done' (the front door opens)

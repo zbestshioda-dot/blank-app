@@ -961,6 +961,7 @@ function handle(m) {
     case 'amb': ambStart(m); break;
     case 'zn': case 'zspawn': case 'zdie': znMsg(m); break;
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
+    case 'hgscare': hgScare(); break;
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -4163,10 +4164,11 @@ function drawHaunt(r, X, Y, t) {
   const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(3,4,14,.95)'; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'destination-out';
   const hole = (wx, wy, rr) => { const [x0, y0] = at(wx, wy), x = x0 / 2, y = y0 / 2, R = rr * u / 2, gr = g.createRadialGradient(x, y, R * .3, x, y, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); };
-  if (m) hole(m.rx, m.ry - .4, 3.6 + Math.sin(t / 70) * .06);
+  if (m) { const fl = Date.now() < hgFlick; hole(m.rx, m.ry - .4, fl ? (Math.random() < .5 ? .6 : 1.6) : 3.6 + Math.sin(t / 70) * .06); }
   for (const p of P.values()) if (p.id !== myId && HGV.ids?.includes(p.id) && roomOf(p.x, p.y) === r) hole(p.rx, p.ry - .4, 2);
   if (r.hk === HGV.shrine) for (const [cx, cy] of HGV.cand || []) hole(r.x + cx, r.y + cy - .4, 1.7);
   ctx.drawImage(c, 0, 0, VW, VH);
+  for (const [, ix, iy] of HGV.here || []) { const k = Math.sin(t / 380 + ix * 3.1 + iy); if (k > .6) { const [x, y] = at(r.x + ix, r.y + iy - .3); ctx.fillStyle = `rgba(255,236,160,${(k - .6) * 1.6})`; ctx.beginPath(); for (let i = 0; i < 8; i++) { const R = i % 2 ? u * .05 : u * .16, an = i * Math.PI / 4; ctx.lineTo(x + Math.cos(an) * R, y + Math.sin(an) * R); } ctx.fill(); } }   // a glint in the dark: something lies there
   for (const p of P.values()) if (p.hg && roomOf(p.x, p.y) === r) {   // ghosts' eyes glow through the dark
     const [x, y] = at(p.rx, p.ry - 1.05); ctx.fillStyle = `rgba(255,50,50,${.55 + Math.sin(t / 150) * .3})`;
     ctx.beginPath(); ctx.arc(x - u * .1, y, u * .05, 0, 7); ctx.arc(x + u * .1, y, u * .05, 0, 7); ctx.fill();
@@ -4180,11 +4182,36 @@ function hgBar() {
   if (!HGV?.on) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'hgBar'; el.style.cssText = (innerWidth < 700 ? 'position:fixed;bottom:calc(env(safe-area-inset-bottom) + 200px);font-size:12px;' : 'position:fixed;top:calc(env(safe-area-inset-top) + 54px);') + 'left:50%;transform:translateX(-50%);z-index:60;background:rgba(20,8,24,.88);color:#f3e6ff;border:1px solid #6b3a7a;border-radius:12px;padding:6px 10px;font:600 13px Mitr,sans-serif;display:flex;gap:8px;align-items:center;max-width:94vw;flex-wrap:wrap;justify-content:center'; document.body.appendChild(el); }
   const s = Math.max(0, Math.ceil((HGV.end - Date.now() - clockOff) / 1000)), got = (HGV.got || []).map(k => HGV.it?.[k]?.[1] || '').join('');
-  const hint = HGV.ph === 'escape' ? '🚪 วิ่งออกประตูหน้าบ้าน!' : HGV.ph === 'rite' ? '🕯️ ยืนนิ่งบนเทียน!' : HGV.rite >= HGV.need ? '🙏 ไปห้องพระ ยืนบนเทียนคนละเล่ม' : '🔦 หากุญแจ + ของทำพิธี';
+  const hint = HGV.ph === 'escape' ? '🚪 วิ่งออกประตูหน้าบ้าน!' : HGV.ph === 'rite' ? '🕯️ ยืนนิ่งบนเทียน!' : HGV.rite >= HGV.need ? '🙏 ไปห้องตั้งศพ ยืนบนเทียนคนละเล่ม' : '🔦 หากุญแจ + ของทำพิธี';
   el.innerHTML = `<span style="color:${s < 60 ? '#ff6b6b' : '#fff'}">⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span><span>🗝️ ${HGV.keys}/3</span><span>🕯️ ${HGV.rite}/${HGV.need}</span><span>${got}</span><small>${hint}</small><button id="hgQuit" style="background:#5a2030;color:#fff;border:0;border-radius:8px;padding:3px 8px">🏃 ยอมแพ้</button>`;
   $('#hgQuit').onclick = () => { if (confirm('ยอมแพ้ หนีออกจากบ้านผีสิง?')) send({ t: 'haunt', op: 'quit' }); };
 }
 setInterval(hgBar, 1000);
+// 😱 jump-scares (off with the 🙈 button at the house's door): a face when a ghost catches you, small frights now and then, a heartbeat when one is close
+const hgNoScare = () => { try { return localStorage.getItem('lt_noscare') === '1'; } catch { return false; } };
+function hgScare() {
+  if (navigator.vibrate) navigator.vibrate([90, 40, 160]);
+  if (hgNoScare()) return FX.play('bang');
+  FX.play('scream');
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#05060f;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:hgScare .55s ease-out forwards';
+  d.innerHTML = '<img src="assets/haunt_scare.webp?v=1" alt="" style="width:min(92vw,92vh);image-rendering:pixelated">'; document.body.appendChild(d); setTimeout(() => d.remove(), 600);
+}
+{ const st = document.createElement('style'); st.textContent = '@keyframes hgScare{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1.15) rotate(-2deg)}100%{opacity:0;transform:scale(1.4)}}'; document.head.appendChild(st); }
+let hgFlick = 0, hgNextFright = 0, hgBeat = 0;
+setInterval(() => {   // 4 Hz: heartbeat + the odd fright while you are inside
+  if (!hgIn()) { hgNextFright = 0; return; }
+  const m = P.get(myId), r = roomOf(m.x, m.y), t = Date.now();
+  const g = [...P.values()].filter(p => p.hg && roomOf(p.x, p.y) === r).map(p => Math.hypot(p.x - m.x, p.y - m.y)).sort((a, b) => a - b)[0];
+  if (g < 4.5 && t > hgBeat) { hgBeat = t + (g < 2.2 ? 420 : 800); FX.play('heart'); }
+  if (!hgNextFright) hgNextFright = t + 25e3 + Math.random() * 30e3;
+  if (t > hgNextFright && HGV.ph === 'hunt') {
+    hgNextFright = t + 35e3 + Math.random() * 40e3;
+    const k = Math.floor(Math.random() * 3);
+    if (k === 0) { hgFlick = t + 900; FX.play('creak'); toast('🔦 ไฟฉายวูบดับ…', '😨', false); }
+    else if (k === 1) { FX.play('bang'); if (navigator.vibrate) navigator.vibrate(60); toast('🚪 ปัง! ประตูที่ไหนสักแห่งปิดเอง', '😨', false); }
+    else { FX.play('giggle'); toast('👶 คิก ๆ … มีเสียงเด็กหัวเราะอยู่ข้างหลัง', '😨', false); }
+  }
+}, 250);
 function hgMsg(m) {
   if (m.t === 'hglob') { HGL = m; m._t = Date.now(); if (panel?.st === 'haunt') refreshPanel(true); return; }
   if (m.t === 'hgend') {
@@ -4204,11 +4231,11 @@ function hgMsg(m) {
 function hgHtml(st) {
   const L = HGL; if (!L || Date.now() - L._t > 5000) send({ t: 'act', st, a: 'view' });
   if (!L) return '<h2>🏚️ บ้านผีสิง</h2><div class="sub">กำลังโหลด...</div>';
-  return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><div class="sub">เข้าไปกับเพื่อน 2–3 คน หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง (ธูป สายสิญจน์ น้ำมนต์ รูปถ่าย) แล้วทุกคนยืนบนเทียนในห้องพระพร้อมกัน ประตูหน้าบ้านจะเปิดให้หนีออก · เวลา ${L.mins} นาที</div>
-    <div class="jobbox">👻 โดนผีจับ = ขวัญหนี ขยับไม่ได้ ให้เพื่อนเดินมาผูกข้อมือ<br>🙏 ห้องพระ ผีเข้าไม่ได้<br>💰 ค่าธูปเทียน ${money(L.fee)} · หนีรอดได้ ${money(L.win[0])}–${money(L.win[1])} (ไม่มีใครขวัญหนี +20%) · รับเงินได้ ${L.perDay} รอบ/วัน (วันนี้ ${L.n}/${L.perDay})</div>
+  return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><img src="assets/haunt_banner.webp?v=1" alt="" style="width:100%;border-radius:10px;image-rendering:pixelated;margin:4px 0"><div class="sub">เข้าไปกับเพื่อน 2–3 คน หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง (ธูป สายสิญจน์ น้ำมนต์ รูปถ่าย) แล้วทุกคนยืนบนเทียนในห้องตั้งศพพร้อมกัน ประตูหน้าบ้านจะเปิดให้หนีออก · เวลา ${L.mins} นาที</div>
+    <div class="jobbox">👻 โดนผีจับ = ขวัญหนี ขยับไม่ได้ ให้เพื่อนเดินมาผูกข้อมือ<br>🙏 ห้องตั้งศพ ผีเข้าไม่ได้<br>💰 ค่าธูปเทียน ${money(L.fee)} · หนีรอดได้ ${money(L.win[0])}–${money(L.win[1])} (ไม่มีใครขวัญหนี +20%) · รับเงินได้ ${L.perDay} รอบ/วัน (วันนี้ ${L.n}/${L.perDay})</div>
     <div class="sub">คิวตอนนี้: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คน รอ 12 วิ แล้วเข้าเลย · บ้านว่าง ${L.free}/3</div>
     ${L.inQ ? B('❌ ออกจากคิว', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big')}
-    ${B('🕯️ ฝึกเล่นคนเดียว (ไม่ได้เงิน)', { t: 'act', st, a: 'solo' })}${L.wins ? `<div class="sub">🏆 คุณหนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
+    ${B('🕯️ ฝึกเล่นคนเดียว (ไม่ได้เงิน)', { t: 'act', st, a: 'solo' })}${B(hgNoScare() ? '😱 เปิดจั๊มสแกร์' : '🙈 ปิดจั๊มสแกร์ (กลัวมาก)', { fn: 'hgNoScare' })}${L.wins ? `<div class="sub">🏆 คุณหนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
 }
 function spiritBtn() {   // a talk button when you stand by a ghost (seers) or by the black shaman (virtue -1000)
   const m = P.get(myId); let b = $('#spiritBtn'), act = null;
@@ -5452,6 +5479,7 @@ const FN = {
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
   tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .45)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
   jOpen(m) { if (panel) { panel.open = m.id; refreshPanel(true); } },
+  hgNoScare() { try { localStorage.setItem('lt_noscare', hgNoScare() ? '0' : '1'); } catch { } refreshPanel(true); },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
   folkTab(m) { if (panel) { panel.tab = m.tab; refreshPanel(true); } },
   openStories() { send({ t: 'folks' }); openPanel({ kind: 'folks', tab: 'story' }); },
@@ -7506,6 +7534,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01haunt2', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงโฉมใหม่</b> เรือนไม้ร้างตั้งแทนศาลาในวัด มีเต็นท์งานศพ พวงหรีด ศาลพระภูมิ และดงกล้วยรอบบ้าน', '👻 ผีครบ 5 ตัวมีหน้าตาของตัวเอง + ห้องตั้งศพ (โลง รูปผู้ตาย โต๊ะหมู่) · โดนจับมีจั๊มสแกร์ (ปิดได้ที่หน้าบ้าน)', '💓 ผีเข้าใกล้ได้ยินเสียงหัวใจเต้น · ช่วยเพื่อนแล้วผีจับซ้ำไม่ได้ 2.5 วิ'] },
   { v: '2026-12-01haunt', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงเปิดแล้ว!</b> เรือนไม้ร้างมุมล่างซ้ายในวัด ชวนเพื่อน 2–3 คน หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วหนีออกมาให้ได้', '👻 ระวังกระสือ ปอบ กุมารทอง… โดนจับแล้วให้เพื่อนเดินมาผูกข้อมือเรียกขวัญ', '🕯️ หนีรอดได้ 400–600 LC (3 รอบ/วัน) · ฝึกเล่นคนเดียวได้ (ไม่ได้เงิน)'] },
   { v: '2026-12-01endimg', d: '1 ธ.ค.', items: ['🖼️ <b>ฉากจบทั้ง 6 แบบ</b> มีภาพวาดของตัวเองแล้ว · ดูซ้ำได้ในสมุดฉากจบ 📕'] },
   { v: '2026-11-30web36', d: '30 พ.ย.', items: ['🕸️ <b>กรอบใยแมงมุม</b> กรอบพิเศษเรืองแสงม่วง-แดง ได้เมื่อไขตำราลับครบ 10 เล่มเท่านั้น', '🏅 ไขครบได้ฉายาในตำนาน «ผู้ไขตำราทั้งสิบ» + 💎100'] },
@@ -10244,10 +10273,10 @@ fetch('assets/pets.json?v=5').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v48').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v49').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v48';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v49';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
