@@ -2272,6 +2272,7 @@ const gymBeat = { n: 0 };
   const b = $('#actBtn'); if (b && me?.pose === 'gym') { b.classList.add('beatOn'); setTimeout(() => b.classList.remove('beatOn'), 160); } else gymBeat.n = 0;
   setTimeout(gymPulse, 800 - performance.now() % 800);
 })();
+const nmNear = () => { const m = P.get(myId); return !!(NMV?.open && m && Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y) < 3); };   // 🏮 tap the big button at the stall
 const busNear = () => { const m = P.get(myId); return !!(BUS?.on && m && Date.now() + clockOff < BUS.until && Math.hypot(m.x - BUS.x, m.y - BUS.y) < 4); };
 // 📜 standing by something the town built (not the bridge you walk on): its plaque with the builders' names
 const projNear = () => { const m = P.get(myId); if (!m || !PROJ?.done?.length || areaOf(m.x, m.y)?.id !== 'town') return null;
@@ -2283,6 +2284,7 @@ function onAction() {
   if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
   if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
+  if (nmNear()) { send({ t: 'nm', op: 'view' }); return openPanel({ kind: 'nightmkt' }); }   // 🏮 at the night-market stall
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
   if (near.type === 'ball') return fbKick();
@@ -2454,6 +2456,7 @@ function frame(t) {
   else if (picking) { ab.classList.add('idle'); actIco('✋'); ACT_LBL.v = 'แตะของ'; }
   else if (busNear()) { ab.classList.remove('idle', 'closed'); actIco('🚌'); ACT_LBL.v = 'ขึ้นรถสาย 99'; }
   else if (TT.p = talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
+  else if (nmNear()) { ab.classList.remove('idle', 'closed'); actIco('🏮'); ACT_LBL.v = 'ตลาดนัด'; }
   else if (!near && projNear()) { ab.classList.remove('idle', 'closed'); actIco('📜'); ACT_LBL.v = 'อ่านป้าย'; }
   else if (near) {
     ab.classList.remove('idle'); let ico = near.icon;
@@ -5296,7 +5299,7 @@ function bindPanel(root) {
   const bigCost = b => { const t = b.textContent; if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
   root.querySelectorAll('[data-m]').forEach(b => { if (armed && armed.m === b.dataset.m && Date.now() < armed.until) { b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ'; } });
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
-    if (performance.now() - panelOpenT < 300) return;      // the tap that opened this panel must not also press a button in it
+    if (performance.now() - panelOpenT < 300 || Date.now() - hamDragged < 400) return;   // (or the tap that ended an icon drag)      // the tap that opened this panel must not also press a button in it
     if (bigCost(b) || b.dataset.lbl) {
       if (!(armed && armed.m === b.dataset.m && Date.now() < armed.until)) {
         armed = { m: b.dataset.m, until: Date.now() + 4000 }; FX.play('click');
@@ -6267,7 +6270,6 @@ function sponPanel() {
 }
 Object.assign(FN, { openSpon() { send({ t: 'spon' }); openPanel({ kind: 'spon' }); } });
 $('#paperBtn')?.addEventListener('click', () => { FX.play('click'); send({ t: 'xtra' }); openPanel({ kind: 'paper' }); });
-$('#nmBtn')?.addEventListener('click', () => { FX.play('click'); send({ t: 'nm', op: 'view' }); openPanel({ kind: 'nightmkt' }); });
 $('#busBtn')?.addEventListener('click', () => { FX.play('click'); const m = P.get(myId); if (!BUS?.on || !m) return; if (Math.hypot(m.x - BUS.x, m.y - BUS.y) < 4) send({ t: 'ghost' }); else { setGuide('bus99', false, true); toast('🚌 รีบไป! รถเมล์จะออกใน ' + Math.max(1, Math.ceil((BUS.until - Date.now() - clockOff) / 60000)) + ' นาที', '🚌'); } });
 // 🎫 the 12 passengers of bus 99 (the night it fell off the bridge, 30 years ago): each ride you meet one you haven't met and keep their ticket
 const PAX99 = [
@@ -7751,6 +7753,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-01phone4', d: '1 ธ.ค.', items: ['📱 แอปในมือถือแตะค้างแล้วลากย้ายที่ได้ เหมือนมือถือจริง', '📲 กิจกรรม ชาวเมือง คู่รัก แก๊ง ตู้เสื้อผ้า สัตว์เลี้ยง สมุดปลา รางวัล ย้ายเข้ามือถือแล้ว', '🏮 ตลาดนัด: เดินไปที่แผงแล้วกดปุ่มใหญ่ (เอาปุ่มบนจอออก) · ปุ่มเมนูเป็น ☰'] },
   { v: '2026-12-01flash3', d: '1 ธ.ค.', items: ['📱 แก้จอ Android กระพริบดำ/ขาวแวบๆ', '💎 ปุ่มเพชรกลับมาข้างมือถือ', '🎉 ปุ่มเมนูเปลี่ยนเป็น 🎉 ปุ่มกิจกรรมเป็น ⭐'] },
   { v: '2026-12-01menu2', d: '1 ธ.ค.', items: ['🎆 เมนูใหม่เป็นไอคอนพลุ: ข้างในเป็นไอคอน แตะค้างแล้วลากจัดเองได้', '🎫 คนขายลอตเตอรี่เดินขายรอบน้ำพุกลางเมือง เดินไปใกล้ ๆ แล้วกดซื้อได้เลย', '📌 หนังสือพิมพ์ + อันดับ ย้ายไปบอร์ดที่ศาลาประชาคม และมีอันดับตามอาชีพแล้ว', '💎 แตะเพชร: พาสเมือง สนับสนุน เติมเพชร', '📱 มือถือ: ตั้งค่า + แจ้งบั๊ก อยู่ในมือถือ · วอลเปเปอร์อยู่ในตั้งค่า · กลุ่มเฟสบุ๊คอยู่ใน lifebook', '👁️ ปุ่มตาโหมดถ่ายรูปกลับมา ลากย้ายได้', '📱 จอแนวนอน: ปุ่มในกล่องคุย NPC ไม่ตกขอบจอแล้ว'] },
   { v: '2026-12-01loginlogo2', d: '1 ธ.ค.', items: ['🏡 หน้าเข้าเกมใช้โลโก้เดียวกับหน้าโหลด เอากรอบด้านล่างและปุ่มเหลืองออก เห็นภาพเมืองเต็ม ๆ'] },
@@ -10376,9 +10379,9 @@ const PH_MORE = [['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
-  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'การเงิน', 'บิล', 'หุ้น', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
+  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'การเงิน', 'บิล', 'หุ้น', 'กิจกรรม', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
-const HAM = ['กิจกรรม', 'อัปเดต', 'คู่รัก', 'ชาวเมือง', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'ตั๋วสาย 99', 'เรื่องเล่า', 'รางวัล', 'เลือกตั้ง', 'ชวนเพื่อน'];
+const HAM = ['อัปเดต', 'ตั๋วสาย 99', 'เรื่องเล่า', 'เลือกตั้ง', 'ชวนเพื่อน'];
 const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'จุดพลุ', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const HAM_IC = { 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
@@ -10386,20 +10389,20 @@ const hamSaved = () => { try { const v = JSON.parse(localStorage.getItem('lt_ham
 const hamOrder = () => { const sv = (hamSaved() || []).filter(n => HAM.includes(n)); return [...new Set([...sv, ...HAM])]; };
 let hamDrag = null, hamDragged = 0;
 addEventListener('touchmove', e => { if (hamDrag) e.preventDefault(); }, { passive: false });   // while dragging a ☰ button the menu must not scroll
-function hamDragInit(el) {
+function hamDragInit(el, key = 'lt_ham2') {   // also the 📱 phone home screen (its own key)
   el.onpointerdown = e => {
     const btn = e.target.closest('button[data-n]'); if (!btn) return;
     const x0 = e.clientX, y0 = e.clientY, sc = el.scrollTop, t = setTimeout(() => { hamDrag = { btn }; btn.classList.add('drag'); navigator.vibrate?.(20); }, 350);
     const move = ev => {
       if (!hamDrag) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8 || el.scrollTop !== sc) clearTimeout(t); return; }
-      ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#hamMenu button[data-n]');
-      if (!o || o === btn) return;
+      ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('button[data-n]');
+      if (!o || o === btn || !el.contains(o)) return;
       const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn);
     };
     const up = () => {
       clearTimeout(t); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       if (!hamDrag) return; hamDrag.btn.classList.remove('drag'); hamDrag = null; hamDragged = Date.now();
-      try { localStorage.setItem('lt_ham2', JSON.stringify([...el.querySelectorAll('button[data-n]')].map(c => c.dataset.n))); } catch { }
+      try { localStorage.setItem(key, JSON.stringify([...el.querySelectorAll('button[data-n]')].map(c => c.dataset.n))); } catch { }
     };
     addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
@@ -10452,14 +10455,15 @@ function phonePanel(p) {
     const hint0 = (() => { try { if (localStorage.getItem('lt_phHint')) return ''; localStorage.setItem('lt_phHint', 1); } catch { } return '<div class="phHint">👆 ปัดซ้าย-ขวา เพื่อดูแอปอื่น</div>'; })();   // the swipe tip shows once
     if (phQ) setTimeout(() => phFind(phQ), 0);   // the panel redraws now and then: keep the search
     const badge = k => (k === 'call' && call) || (k === 'mail' && (me.mailN || 0) > 0) || (k === 'bills' && (me.bills || []).length) || (k === 'ach' && achTodo().length) ? '<em></em>' : '';
-    const app = ([l, m, i, bk]) => `<button class="phApp" data-m="${esc(JSON.stringify(m))}"><i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>${badge(bk)}<small>${l}</small></button>`;
-    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-m="${esc(JSON.stringify(m))}"><i style="background:${bg}">${e}</i>${l === 'lifebook' && lbUnread() ? '<em></em>' : ''}<small>${l}</small></button>`;
+    const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}"><i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>${badge(bk)}<small>${l}</small></button>`;
+    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}"><i style="background:${bg}">${e}</i>${l === 'lifebook' && lbUnread() ? '<em></em>' : ''}<small>${l}</small></button>`;
     const all = {}; for (const a of PH_APPS) if (!PH_OUT.has(a[0])) all[a[0]] = app(a);
     for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay))) all[a[0]] = emApp(a);
     // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
-    const used = new Set(), pgs = PH_GROUPS.map(([t, names]) => [t, names.filter(n => all[n]).map(n => (used.add(n), all[n])).join('')]).filter(g => g[1]);
+    const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order
+    const used = new Set(), pgs = PH_GROUPS.map(([t, names]) => [t, [...new Set([...phSv, ...names, ...Object.keys(all)])].filter(n => all[n]).map(n => (used.add(n), all[n])).join('')]).filter(g => g[1]);
     const rest = Object.keys(all).filter(n => !used.has(n)).map(n => all[n]).join(''); if (rest) pgs.push(['อื่น ๆ', rest]);
-    phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
+    phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
     return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? `วันที่ ${dt.day}` : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}">${evBanners()}<div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
