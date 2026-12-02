@@ -8038,6 +8038,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03thaiRides', d: '3 ธ.ค.', items: ['🛺 รถใหม่ 10 คันที่โชว์รูม: ตุ๊กตุ๊ก, สองแถวแดง, อีแต๋น, ฟู้ดทรัค, รถกอล์ฟ, ATV, รถจิ๋วชมพู', '🚲 จักรยานตะกร้า กับ 🛺 สามล้อถีบ ราคาถูก ไม่ต้องมีใบขับขี่', '🛵 ซาเล้งพ่วงข้าง สัตว์เลี้ยงนั่งซ้อนท้ายได้'] },
   { v: '2026-12-03farmart', d: '3 ธ.ค.', items: ['🌱 ผักในสวนบ้านวาดใหม่ทั้ง 8 ชนิด เห็นโตทีละขั้น: เมล็ด → ต้นอ่อน → โตครึ่ง → ออกผล', '🧰 ปลูก/รดน้ำ/เก็บผัก ตัวละครถือถุงเมล็ด บัวรดน้ำ จอบ ให้เห็นจริง (คนอื่นในสวนเห็นด้วย)'] },
   { v: '2026-12-03bagDrag', d: '3 ธ.ค.', items: ['📦 ลากของในกระเป๋าไปวางที่ปุ่ม 📦 กล่อง (ตอนอยู่บ้าน) = เก็บเข้ากล่องเลย', '🔒 ล็อกของได้: ของที่ล็อกจะทิ้งหรือขายไม่ได้ กันกดพลาด', '👆 กดค้างที่ช่องของในกระเป๋า = เด้งบอกว่าคืออะไร มีกี่ชิ้น กินแล้วได้อะไร'] },
   { v: '2026-12-03fixbatch1', d: '3 ธ.ค.', items: ['🛠️ สมัครงานแล้วไม่มีอุปกรณ์: บอกให้ไปซื้อที่ 🛠️ ร้านอุปกรณ์ (เดิมบอกผิดเป็นโรงช่างคราฟ) · ส่งอุปกรณ์ไปอัปเกรดอยู่ก็ยังสมัคร/ทำงานได้', '💞 ซ่อนฉายาคู่แต่งงานบนหัวได้แล้ว: ตั้งค่าในหน้าแต่งตัว ข้างปุ่มซ่อนชุดอาชีพ', '↩️ เผลอซื้อรถด้วยเพชร แจ้งแอดมินขอคืนได้'] },
@@ -10970,10 +10971,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v51').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v52').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v51';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v52';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
