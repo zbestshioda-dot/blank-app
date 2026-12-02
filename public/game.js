@@ -2956,7 +2956,11 @@ function shopPets(room) {
 }
 const PET_VOICE = { shiba: 'dog', golden: 'bigdog', corgi: 'dog', pug: 'dog', husky: 'bigdog', dalmatian: 'bigdog', poodle: 'dog', pom: 'dog', chihuahua: 'dog', tabby: 'cat', blackcat: 'cat', whitecat: 'cat', siamese: 'cat', calico: 'cat', britcat: 'cat', oddeye: 'cat',
   chick: 'bird', duck: 'duck', penguin: 'duck', rabbit: 'squeak', lop: 'squeak', hamster: 'squeak', guinea: 'squeak', hedgehog: 'squeak', squirrel: 'squeak', fox: 'dog', redpanda: 'squeak', panda: 'low', capybara: 'low', turtle: 'low', dragon: 'roar', unicorn: 'magic',
-  starpanda: 'squeak', nebulapanda: 'squeak', moonpanda: 'low', galaxypanda: 'low', crystalfox: 'dog', featherfox: 'dog', holopeng: 'duck', opalpeng: 'duck', runeturtle: 'low', jadeturtle: 'low', goldcapy: 'low', gemcapy: 'low', skydragon: 'roar', icedragon: 'roar', starunicorn: 'magic', rainbowunicorn: 'magic' };
+  starpanda: 'squeak', nebulapanda: 'squeak', moonpanda: 'low', galaxypanda: 'low', crystalfox: 'dog', featherfox: 'dog', holopeng: 'duck', opalpeng: 'duck', runeturtle: 'low', jadeturtle: 'low', goldcapy: 'low', gemcapy: 'low', skydragon: 'roar', icedragon: 'roar', starunicorn: 'magic', rainbowunicorn: 'magic' ,
+  doberman: 'bigdog', samoyed: 'bigdog', frenchie: 'dog', beagle: 'dog', bangkaew: 'dog', mainecoon: 'cat', sphynx: 'cat', scotfold: 'cat', korat: 'cat', khaomanee: 'cat', babyele: 'low', buffalo: 'low', piglet: 'squeak', goat: 'squeak', lamb: 'squeak', rooster: 'bird',
+  koala: 'squeak', sloth: 'low', raccoon: 'squeak', otter: 'squeak', tigercub: 'roar', lioncub: 'roar', fawn: 'squeak', tanuki: 'squeak', parrot: 'bird', snowowl: 'bird', flamingo: 'duck', seal: 'squeak', axolotl: 'squeak', frog: 'low', croc: 'low', chameleon: 'squeak',
+  phoenix: 'magic', griffin: 'roar', kitsune: 'magic', slime: 'squeak', cloudsheep: 'magic', ghostcat: 'magic', mushpup: 'dog', kirin: 'magic', pumpcat: 'cat', snowpup: 'dog', waterele: 'low', kratong: 'low', sakurabun: 'squeak', luckycat: 'cat', candycorn: 'magic', liondance: 'roar',
+  mechacat: 'cat', cyberfox: 'dog', ufo: 'magic', golem: 'low', lavasala: 'roar', thunderwolf: 'bigdog', diamondham: 'squeak', shadowcat: 'cat' };
 // ---- cooking battle: what each station holds, the timers, what is in your hands, and the big button's hint
 let ckLive = null;
 const OPN = { chop: ['🔪', 'สับ'], fry: ['🍳', 'ผัด'], boil: ['🍲', 'ต้ม'], grill: ['🔥', 'ย่าง'] };
@@ -3450,7 +3454,7 @@ function stepPets(dt) {
 }
 const vis0 = q => areaOf(q.x, q.y)?.id === areaOf(P.get(myId)?.x, P.get(myId)?.y)?.id;
 const PET_FACE_L = new Set(['rabbit']);
-const PET_HOP = new Set(['rabbit', 'lop', 'chick', 'alienblob']), PET_FLOAT = new Set(['moonjelly', 'robodog']);   // side frames drawn facing left (the rest face right)
+const PET_HOP = new Set(['rabbit', 'lop', 'chick', 'alienblob', 'frog', 'slime', 'sakurabun']), PET_FLOAT = new Set(['moonjelly', 'robodog', 'ghostcat', 'cloudsheep', 'ufo', 'phoenix']);   // side frames drawn facing left (the rest face right)
 function drawPet(q, X, Y, t) {
   if (!PET_AT || !petImg) return;
   const meta = PET_AT.pets[q.id]; if (!meta) return;
@@ -3475,6 +3479,8 @@ function drawPet(q, X, Y, t) {
   const legend = G.pets?.[q.id]?.rar >= 5;
   const aura = G.pets?.[q.id]?.aura;
   if (aura) petAura(px, py, h, sh, size, now0, aura);
+  const pfx = G.pets?.[q.id]?.fx;
+  if (pfx && now0 > (q.fxAt || 0)) { q.fxAt = now0 + (q.moving ? 420 : 1300) + Math.random() * 300; FX.float(q.x + (Math.random() - .5) * .7, q.y - .5 - h / TS, pfx, '#fff', .26 + Math.random() * .08); }   // 💎 its own particles drift up (more while it walks)
   else if (legend) petGlow(px, py - h - sh * .45, size, now0);
   const ow = P.get(q.owner);
   if (ow?.pl && !ow.veh && !ow.pose) {                       // 🦮 the lead: from the owner's hand to the pet's collar, sagging a little
@@ -7917,6 +7923,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03pets56', d: '3 ธ.ค.', items: ['🐾 สัตว์เลี้ยงใหม่ 56 ตัว! ร้านสัตว์เลี้ยงมีหมาแมวไทย ช้าง ควาย ลูกเสือ ลูกสิงโต โคอาล่า สลอธ ฯลฯ (จ่าย LC)', '💎 สัตว์เพชร 24 ตัวพร้อมออร่า + เอฟเฟกต์ลอยตามตัว: ฟีนิกซ์ไฟ หมาป่าสายฟ้า แมวกวักเหรียญร่วง ช้างสงกรานต์พ่นน้ำ', '👻 แมวผี แกะเมฆ จานบิน ลอยได้ · กบ สไลม์ กระต่ายซากุระ เดินกระโดด'] },
   { v: '2026-12-03fbookbg', d: '3 ธ.ค.', items: ['🐟 สมุดปลา: พื้นหลังแต่ละช่องเป็นสีตามความหายาก (เขียว ฟ้า ม่วง ทอง) · น้ำหนักไม่ทับเลขจำนวนแล้ว'] },
   { v: '2026-12-03calmonth', d: '3 ธ.ค.', items: ['📅 แถบนาฬิกาบอกเดือนกลับมาแล้ว และในมือถือ (เช่น 4 มกราคม)'] },
   { v: '2026-12-03fish75', d: '3 ธ.ค.', items: ['🐉 ปลาตำนานใหม่ 25 ตัวในทะเล: คราเคน เมกาโลดอน วาฬจันทรา … หายากมาก! ตัวที่หายากที่สุดคือ «จักรพรรดิมังกรทะเล»', '🎣 ปลาใหม่อีก 50 ชนิด: ปลาบึก ปลากัด อโรวาน่า แอกโซลอเติล ฉลามขาว ปลาซีลาแคนท์ …', '🐟 ปลาใหม่ทุกตัวติดเบ็ดยากกว่าปลาเดิม ต้องลุ้นหน่อย'] },
@@ -10831,7 +10838,7 @@ function sign(text, x, y, o = {}) {
 const STN = id => id === 'water' ? waterNear : G.stations.find(s => s.id === id);
 let atlas = null, atlasImg = null;
 let PET_AT = null, petImg = null;
-fetch('assets/pets.json?v=5').then(r => r.json()).then(j => { PET_AT = j; setTimeout(() => { const im = new Image(); im.onload = () => { petImg = im; }; im.src = 'assets/pets.webp?v=6'; }, 3500); }).catch(() => { });
+fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTimeout(() => { const im = new Image(); im.onload = () => { petImg = im; }; im.src = 'assets/pets.webp?v=7'; }, 3500); }).catch(() => { });
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;

@@ -55,10 +55,36 @@ PETS += [('alienblob', 'h', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3],
          ('spacecat', 'i', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], R, .85),
          ('robodog', 'j', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], R, .9),
          ('moonjelly', 'k', (0, 3, 1), [0, 1, 2, 3], [0, 1, 2, 3], [1, 2, 4, 5], R, .8)]
-def load(path):
+# 🐾 2026-12 sheets l..r (8 pets per sheet, 1 row each: 4 front, 4 back, 4 side). face 'A' = flip every side frame to match the first one,
+# whose facing is the given L/R. Sheet columns differ on a few rows (extra front frame, merged side frames): given per pet.
+D, U, S = [0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]
+NEW = {'l': ['doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'mainecoon', 'sphynx', 'scotfold'],
+       'm': ['korat', 'khaomanee', 'babyele', 'buffalo', 'piglet', 'goat', 'lamb', 'rooster'],
+       'n': ['koala', 'sloth', 'raccoon', 'otter', 'tigercub', 'lioncub', 'fawn', 'tanuki'],
+       'o': ['parrot', 'snowowl', 'flamingo', 'seal', 'axolotl', 'frog', 'croc', 'chameleon'],
+       'p': ['phoenix', 'griffin', 'kitsune', 'slime', 'cloudsheep', 'ghostcat', 'mushpup', 'kirin'],
+       'q': ['pumpcat', 'snowpup', 'waterele', 'kratong', 'sakurabun', 'luckycat', 'candycorn', 'liondance'],
+       'r': ['mechacat', 'cyberfox', 'ufo', 'golem', 'lavasala', 'thunderwolf', 'diamondham', 'shadowcat']}
+ODD = {('m', 5): (D, [5, 6, 7, 8], [9, 10, 11, 12]), ('m', 6): (D, [5, 6, 7, 8], [9, 10, 11, 12]), ('m', 7): (D, [5, 6, 7, 8], [9, 10, 11, 12]),
+       ('o', 6): (D, U, [8, 9]), ('q', 2): (D, U, [9, 10]), **{('q', r): (D, [4, 5, 6], [8, 9, 10, 11]) for r in (4, 5, 6, 7)}}
+FACE_L = {'doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'scotfold', 'buffalo', 'piglet', 'lamb', 'koala'}   # pets whose first side frame faces left
+SZ = dict(doberman=1, samoyed=1, frenchie=.85, beagle=.9, bangkaew=1, mainecoon=.95, scotfold=.85, babyele=1.1, buffalo=1.1, piglet=.8, goat=.95, lamb=.95,
+          rooster=.85, sloth=.95, otter=.85, tigercub=1, lioncub=1, fawn=1, parrot=.75, snowowl=.8, flamingo=1, seal=.85, axolotl=.8, frog=.7, croc=1,
+          chameleon=.75, phoenix=1, griffin=1.05, kitsune=1, slime=.75, cloudsheep=.95, ghostcat=.85, mushpup=.85, kirin=1.05, waterele=1.1, sakurabun=.85,
+          candycorn=1.05, liondance=1.1, cyberfox=1, ufo=.95, golem=.95, lavasala=.95, thunderwolf=1.05, diamondham=.75, shadowcat=1)
+for k, ids in NEW.items():
+    for r, pid in enumerate(ids):
+        d, u, sd = ODD.get((k, r), (D, U, S))
+        PETS.append((pid, k, r, d, u, sd, ('A', L if pid in FACE_L else R), SZ.get(pid, .9)))
+def load(path, beige=False):
     im = Image.open(path).convert('RGB'); a = np.asarray(im).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    bg = (r > 90) & (b > 90) & (g < 0.62 * np.minimum(r, b)) & (abs(r - b) < 70)
+    if beige:  # 2026-12 sheets l..r: plain beige background
+        bgc = np.median(np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)]), 0)
+        bg = np.abs(a - bgc).sum(2) <= 45
+        lab, _ = ndi.label(bg); bg = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & bg   # only beige reached from the edge (keeps cream fur)
+    else:
+        bg = (r > 90) & (b > 90) & (g < 0.62 * np.minimum(r, b)) & (abs(r - b) < 70)
     fg = ndi.binary_opening(~bg, structure=np.ones((5, 5)))
     return im, bg, fg
 def bands(fg):
@@ -78,8 +104,8 @@ def colboxes(sub):
         if xs.max() - xs.min() >= 25: out.append((xs.min(), xs.max() + 1))
     return out
 sheets = {}
-for k in 'abcdefghijk':
-    im, bg, fg = load(os.path.join(SH, f'pets_{k}.jpg'))
+for k in 'abcdefghijklmnopqr':
+    im, bg, fg = load(os.path.join(SH, f'pets_{k}.jpg'), k >= 'l')
     bs = bands(fg)
     sheets[k] = (im, bg, fg, bs)
 def cut(k, row, ci):
@@ -90,11 +116,18 @@ def cut(k, row, ci):
     lab, n = ndi.label(m)
     if n > 1:  # keep big blobs only (drop grid-line crumbs)
         sz = ndi.sum(m, lab, range(1, n + 1)); keep = [i + 1 for i, s in enumerate(sz) if s > 0.04 * sz.max()]
+        if k >= 'l':  # drop painted ground shadows: flat blobs under the body
+            for i in list(keep):
+                ys, xs = np.where(lab == i)
+                if ys.max() - ys.min() < .3 * (xs.max() - xs.min()) and ys.min() > .7 * m.shape[0]: keep.remove(i)
         m = np.isin(lab, keep)
     rgb = np.asarray(im.crop((x0, y0, x1, y1)))
     rgba = np.dstack([rgb, (m * 255).astype(np.uint8)])
     ys, xs = np.where(m)
     return Image.fromarray(rgba).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+def mism(a, b):
+    a, b = (np.asarray(x.resize((48, 48)).convert('RGBA')).astype(int) for x in (a, b))
+    return np.abs(a - b).sum()
 atlas = Image.new('RGBA', (12 * C, len(PETS) * C), (0, 0, 0, 0)); meta = {}
 for pi, (pid, k, row, down, up, side, face, sz) in enumerate(PETS):
     rd, ru, row = row if isinstance(row, tuple) else (row, row, row)
@@ -102,12 +135,19 @@ for pi, (pid, k, row, down, up, side, face, sz) in enumerate(PETS):
     u = [cut(k, ru, c) for c in up] if up else None
     s = None
     if side:
-        fl = face if isinstance(face, list) else [face] * len(side)
         s = []
-        for c, f in zip(side, fl):
-            t = cut(k, row, c)
-            if f == L: t = t.transpose(Image.FLIP_LEFT_RIGHT)
-            s.append(t)
+        if isinstance(face, tuple):   # auto: match every frame to the first one's facing
+            for c in side:
+                t = cut(k, row, c)
+                if s: t = min((t, t.transpose(Image.FLIP_LEFT_RIGHT)), key=lambda x: mism(s[0], x))
+                s.append(t)
+            if face[1] == L: s = [t.transpose(Image.FLIP_LEFT_RIGHT) for t in s]
+        else:
+            fl = face if isinstance(face, list) else [face] * len(side)
+            for c, f in zip(side, fl):
+                t = cut(k, row, c)
+                if f == L: t = t.transpose(Image.FLIP_LEFT_RIGHT)
+                s.append(t)
     dd = [x[0] for x in d] if d else None
     # fallbacks: missing views reuse another one
     if dd is None: dd = s
@@ -124,7 +164,7 @@ for pi, (pid, k, row, down, up, side, face, sz) in enumerate(PETS):
             ox = (gi * 4 + fi) * C + (C - w) // 2; oy = pi * C + (C - 2 - h)
             atlas.alpha_composite(f, (ox, oy))
     meta[pid] = {'row': pi, 'sz': sz, 'n': [len(dd), len(u), len(s)]}
-atlas.save(os.path.join(ROOT, 'public/assets/pets.webp'), 'WEBP', lossless=True, quality=100, method=6)
+atlas.save(os.path.join(ROOT, 'public/assets/pets.webp'), 'WEBP', quality=92, alpha_quality=100, method=6)   # lossy: 109 pets lossless was 5.5 MB
 json.dump({'cell': C, 'pets': meta}, open(os.path.join(ROOT, 'public/assets/pets.json'), 'w'), separators=(',', ':'))
 print(len(PETS), 'pets', atlas.size, os.path.getsize(os.path.join(ROOT, 'public/assets/pets.webp')))
 # contact sheet for checking
