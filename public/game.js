@@ -2035,10 +2035,10 @@ function onTap(sx, sy) {
   }
   if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
   for (const n of STAFF) {   // tapping a staff NPC (Chef Mee, shopkeepers...) talks to them when you are close enough
-    if (areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
+    if (somOff(n) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
     const s = STN(n.st); FX.play('click');
     if (s && Math.hypot(m.x - s.x, m.y - s.y) > (s.r || 1.3) + .8) { autoNav = false; walkTo(s.x, s.y); return toast(`เดินเข้าไปใกล้ ${n.short || n.name} ก่อน`, '💬', false); }
-    return n.guide ? guideTalk(n) : talkTo(n, n.st);
+    return n.guide ? guideTalk(n) : n.som ? somTalk(n) : talkTo(n, n.st);
   }
   if (lastPtrMouse && !me.down) { autoNav = false; walkTo(wx, wy); }   // computers: click the ground to walk there
 }
@@ -2615,7 +2615,7 @@ function draw(t) {
   rivalEnts(ents, vis);
   if (me?.cook && myRoom?.rk === 'kitchen') ents.push([1e8, 7, { k: 'cook' }]);
   if (myRoom?.rk === 'petshop') for (const q of shopPets(myRoom)) ents.push([q.y + .3, 6, q]);   // the shop's own animals
-  for (const n of STAFF) if (vis(n.rx, n.ry, 3)) ents.push([n.ry + .3, 4, n]);
+  for (const n of STAFF) if (vis(n.rx, n.ry, 3) && !somOff(n)) ents.push([n.ry + .3, 4, n]);
   { const t0 = performance.now(); stepAmbs(Math.min(.1, (t0 - (window.__ambT || t0)) / 1000)); window.__ambT = t0; }
   for (const a of ambs) if (a.area === A?.id) { if (!a.body.gone) ents.push([a.body.ry + .3, 4, a.body]); ents.push([a.y + halfY(a), 5, a]); }
   if (taxiFx) { const k = Math.min(1, Math.max(0, (performance.now() - taxiFx.t0) / taxiFx.dur)), e = taxiFx.ease ? k * k : 1 - (1 - k) * (1 - k); taxiFx.x = taxiFx.fx + (taxiFx.tx - taxiFx.fx) * e; if (performance.now() > taxiFx.t0 + taxiFx.dur + 4000) taxiFx = null; else ents.push([taxiFx.y + halfY(taxiFx), 5, taxiFx]); }
@@ -4970,6 +4970,9 @@ function buildStaff() {
     if (s) { const n = { id: 'guide', staff: 1, guide: 1, career: '', c: '', of: '', g: 'f', name: 'พี่ฟ้า (จุดแนะนำเมือง)', short: 'พี่ฟ้า', st: s.id, lk: { hair: 'black', shirt: 'yellow', pants: 'blue' },
       x: s.x, y: s.y - .35, rx: s.x, ry: s.y - .35, f: 6, dz: [], line: () => ` ${GUIDE_HI[Math.floor(performance.now() / 9000) % GUIDE_HI.length]}`, greetT: 0, icon: '💁' };
       STAFF.push(n); STAFF_AT[s.id] = n; } }
+  { const s = G.stations.find(x => x.id === 'staff_doctor');   // 🧓 ลุงสมชาย recovering next to หมอแพร: shown once her story is done (the server lists him in FOLKS then)
+    if (s) { const x = s.x + 1.2, y = s.y - .35; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'black', shirt: 'white', pants: 'gray' },
+      x, y, rx: x, ry: y, f: 6, dz: [], line: () => ` ${SOM_HI[Math.floor(performance.now() / 9000) % SOM_HI.length]}`, greetT: 0 }); } }
   // shopkeepers: stand by their counter; talking to them is the same as using the place
   for (const d of KEEPERS) {
     const s = G.stations.find(x => x.id === d.st); if (!s) continue;
@@ -6350,6 +6353,14 @@ const GUIDE_TOPICS = [
   ['📱 มือถือทำอะไรได้', ['มือถือมีทุกอย่าง: โทรหาเพื่อน แชท สั่งอาหาร ซื้อหุ้น จ่ายบิล ดูเควส', 'ขอเบอร์เพื่อนได้โดยแตะที่ตัวเพื่อนแล้วกด "ขอเบอร์"', 'เควสประจำวันทำครบได้รางวัลด้วยนะ ดูได้มุมซ้ายบน']],
 ];
 const GUIDE_GO = [['🎣 น้าเล็ก (ซื้อเบ็ด)', 'staff_fishing'], ['🎓 มหาวิทยาลัย', 'door_school'], ['🍜 ร้านอาหาร', 'door_restaurant'], ['🏦 ธนาคาร', 'door_bank'], ['🚗 โชว์รูมรถ', 'door_dealer'], ['🎡 สวนสนุก', 'ride_carousel'], ['⚽ สนามฟุตบอล', 'seat_fb8_0']];
+// 🧓 ลุงสมชาย (server/stories_desk5.js): woke after 30 years, a folded paper in his pocket
+const SOM_HI = ['มือถือสมัยนี้ไม่มีปุ่มเลยนะ ลุงกดไม่ถูก 😅', 'ข้าวต้มโรงพยาบาลอร่อยกว่าน้ำเกลือเยอะเลย', 'ลุงยังเก็บกระดาษพับไว้ในกระเป๋านะ รอเจ้าของมาเอาคืน'];
+const somOff = n => n.som && !FOLKS?.some(f => f.id === 'somchai');
+NPC_FACE.somchai = 'elder_m';
+function somTalk(n) {
+  const fd = staffFolk(n); if (fd) send({ t: 'folktalk', fid: fd.id });
+  dialog({ name: n.name, npc: n.id, instant: !!fd, lines: [SOM_HI[Math.floor(Math.random() * SOM_HI.length)]], choices: [...(fd ? staffFolkChoices(n, fd) : []), { label: '👋 ไว้คุยกันใหม่นะลุง', fn: dialogClose, cls: 'primary' }] });
+}
 function guideTalk(n) {
   const base = { name: n.name, npc: n.id };
   const fd = staffFolk(n); if (fd) send({ t: 'folktalk', fid: fd.id });   // 💞 พี่ฟ้า can be befriended too
@@ -8039,7 +8050,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-03moments1', d: '3 ธ.ค.', items: ['☔ วันฝนตก ถ้าอยู่ในบ้าน เพื่อนชาวเมืองอาจมาเคาะประตูหา · 🌌 กลางคืนอยู่นอกบ้าน อาจมีคนมานั่งดูดาวด้วย', '☁️ จดหมายไม่ลงชื่อ ส่งมาสัปดาห์ละฉบับ รวม 7 ฉบับ ใครเขียนนะ?', '💌 ครบ 7 / 30 / 100 / 365 วันที่มาถึงเมือง ชาวเมืองที่สนิทที่สุดจะเขียนจดหมายมาหา', '📖 แก้เนื้อเรื่องให้ตรงกัน: รถสาย 99 เกิดเรื่องเมื่อ 30 ปีก่อน · คนแปลกหน้าแว่นดำบนรถผีย้ายไปยืนท้ายรถ'] },
+  { v: '2026-12-03moments1', d: '3 ธ.ค.', items: ['🧓 ลุงสมชายตื่นแล้ว! เรื่องใหม่ "กระดาษพับสามสิบปี" 10 บท (เปิดหลังจบเรื่องของหมอแพร) · ความลับของเบาะ 13', '☔ วันฝนตก ถ้าอยู่ในบ้าน เพื่อนชาวเมืองอาจมาเคาะประตูหา · 🌌 กลางคืนอยู่นอกบ้าน อาจมีคนมานั่งดูดาวด้วย', '☁️ จดหมายไม่ลงชื่อ ส่งมาสัปดาห์ละฉบับ รวม 7 ฉบับ ใครเขียนนะ?', '💌 ครบ 7 / 30 / 100 / 365 วันที่มาถึงเมือง ชาวเมืองที่สนิทที่สุดจะเขียนจดหมายมาหา', '📖 แก้เนื้อเรื่องให้ตรงกัน: รถสาย 99 เกิดเรื่องเมื่อ 30 ปีก่อน · คนแปลกหน้าแว่นดำบนรถผีย้ายไปยืนท้ายรถ'] },
   { v: '2026-12-03thaiRides', d: '3 ธ.ค.', items: ['🛺 รถใหม่ 10 คันที่โชว์รูม: ตุ๊กตุ๊ก, สองแถวแดง, อีแต๋น, ฟู้ดทรัค, รถกอล์ฟ, ATV, รถจิ๋วชมพู', '🚲 จักรยานตะกร้า กับ 🛺 สามล้อถีบ ราคาถูก ไม่ต้องมีใบขับขี่', '🛵 ซาเล้งพ่วงข้าง สัตว์เลี้ยงนั่งซ้อนท้ายได้'] },
   { v: '2026-12-03farmart', d: '3 ธ.ค.', items: ['🌱 ผักในสวนบ้านวาดใหม่ทั้ง 8 ชนิด เห็นโตทีละขั้น: เมล็ด → ต้นอ่อน → โตครึ่ง → ออกผล', '🧰 ปลูก/รดน้ำ/เก็บผัก ตัวละครถือถุงเมล็ด บัวรดน้ำ จอบ ให้เห็นจริง (คนอื่นในสวนเห็นด้วย)'] },
   { v: '2026-12-03bagDrag', d: '3 ธ.ค.', items: ['📦 ลากของในกระเป๋าไปวางที่ปุ่ม 📦 กล่อง (ตอนอยู่บ้าน) = เก็บเข้ากล่องเลย', '🔒 ล็อกของได้: ของที่ล็อกจะทิ้งหรือขายไม่ได้ กันกดพลาด', '👆 กดค้างที่ช่องของในกระเป๋า = เด้งบอกว่าคืออะไร มีกี่ชิ้น กินแล้วได้อะไร'] },

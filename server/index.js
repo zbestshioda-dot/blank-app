@@ -3315,6 +3315,7 @@ function folkAdd(a, def, n, why) {
 }
 // the walking townsperson (npc) or the counter a staff member / shopkeeper stands at; null when not close enough
 function folkNear(a, def, npcId) {
+  if (folkHidden(a, def)) return null;
   if (def.desk) return def.sts.map(id => ST[id]).find(p => p && areaId(a) === p.area && dist(a, p) <= 5) ? { id: null } : null;
   const n = npcs.find(x => (npcId != null ? x.id === npcId : true) && x.fid === def.id);
   return n && areaId(a) === n.area && dist(a, n) <= 3.5 ? n : null;
@@ -3405,8 +3406,10 @@ function storyNow(a, o) {
   if (s.day === dayKey() && s.st === 0) return { state: 'wait', ch };   // one chapter a day: the next one opens tomorrow
   return { state: 'on', ch, step: ch.steps[s.st] };
 }
+// 🧓 someone who only turns up after another story (ลุงสมชาย wakes at the end of หมอแพร's)
+const folkHidden = (a, def) => !!def?.after && storyNow(a, def.after).state !== 'done';
 function storiesView(a) {
-  return Object.keys(SY).filter(o => FOLK_DEF[o]).map(o => {
+  return Object.keys(SY).filter(o => FOLK_DEF[o] && !folkHidden(a, FOLK_DEF[o])).map(o => {
     const S = SY[o], s = storyOf(a, o), r = storyNow(a, o), st = r.step;
     return { o, name: S.name, tone: S.tone, n: s.ch, total: S.ch.length, t: r.ch?.t || '', state: r.state, need: r.ch?.need || 0, p: folkOf(a, o).p || 0, si: s.st, sn: r.ch?.steps.length || 0,
       step: st ? { k: st.k, npc: st.npc || null, item: st.item, items: st.items, n: st.n, at: st.at, label: st.label, h: st.h, q: st.q, opts: st.opts, hard: st.hard ? 1 : 0, cost: st.cost, prog: st.k === 'do' ? storyProg(a, s, st) : undefined } : null };
@@ -3457,7 +3460,7 @@ function storyAdv(a, m) {
     folkAdd(a, FOLK_DEF[o], 3, `📖 จบบท "${r.ch.t}" · ได้ ${money(r.ch.pay)}`);
     if (end.last) {
       stat(a, 'story_' + o); stat(a, 'storyDone'); feed(`📖 ${a.name} ช่วย${FOLK_DEF[o].name}จนจบเรื่อง "${S.name}"!`);
-      const all = Object.keys(SY).length;
+      const all = Object.keys(SY).length - 1;   // ลุงสมชาย's bonus arc (added later) doesn't move the 50-story finish line
       if (a.stats.storyDone === all) { credit(a, 100000); feed(`🏆 ${a.name} จบเนื้อเรื่องครบทั้ง ${all} เรื่อง! รู้ความลับทั้งหมดของเมืองแล้ว`); toast(a, `🏆 จบครบทุกเรื่อง! ได้ 100,000 LC และฉายา "ผู้รู้ความลับของเมือง"`, '🏆'); }
     }
   }
@@ -3582,7 +3585,7 @@ function msAct(a, m) {
   send(a, msView(a));
 }
 function folksView(a) {
-  return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).map(def => {
+  return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).filter(def => !folkHidden(a, def)).map(def => {
     const n = npcs.find(x => x.fid === def.id), f = (a.folk || {})[def.id] || { p: 0, lv: 0 }, lv = folkLv(f.p), d = dayKey();
     return { id: def.id, npc: n?.id, name: def.name, face: def.face, p: f.p, lv, next: D.FOLK_LV[lv + 1] ?? null, about: def.about,
       bday: def.bday, today: folkBday(def) ? 1 : 0, desk: def.desk ? 1 : 0, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: f.talk === d ? 1 : 0, gave: f.gift === d ? 1 : 0, mg: f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,

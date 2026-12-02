@@ -273,4 +273,4 @@ module.exports = {
 };
 Object.assign(module.exports, require('./stories_more'));
 Object.assign(module.exports, require('./stories_desk1'));   // staff & shopkeepers, batch 1
-for (const f of ['./stories_desk2', './stories_desk3', './stories_desk4']) { try { Object.assign(module.exports, require(f)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }   // more arcs live there
+for (const f of ['./stories_desk2', './stories_desk3', './stories_desk4', './stories_desk5']) { try { Object.assign(module.exports, require(f)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }   // more arcs live there
