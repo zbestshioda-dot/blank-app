@@ -14,7 +14,7 @@ const TOOLS = {   // career id -> its tool (starter price)
 };
 const TYPES = { pick: { name: 'อีเต้อ', icon: '⛏️', price: 500, fam: 'mine', img: 1 }, ppe: { name: 'ชุด PPE', icon: '🦺', price: 800, fam: 'mine', img: 1 },
   reel: { name: 'รอกเบ็ด', icon: '🎣', price: 300, fam: 'fish', img: 1 } };
-for (const [c, [name, icon]] of Object.entries(TOOLS)) TYPES[c] = { name, icon, price: 300, fam: c, career: c };   // the starter: cheap, so a newcomer can start working
+for (const [c, [name, icon]] of Object.entries(TOOLS)) TYPES[c] = { name, icon, price: 300, fam: c, career: c, img: 1 };   // every career has art in public/assets/tools/ · the starter: cheap, so a newcomer can start working
 const FAMS = [...new Set(Object.values(TYPES).map(t => t.fam))];
 const COLORS = { g: ['เทา', '⚪'], y: ['เหลือง', '🟡'], p: ['ม่วง', '🟣'], r: ['แดง', '🔴'] };
 const COLOR_P = [['g', .7], ['y', .2], ['p', .08], ['r', .02]];
