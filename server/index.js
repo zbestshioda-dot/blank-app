@@ -319,6 +319,8 @@ function ySprinkle(a, all) {               // sprinklers (or rain: all) water ev
   if (n) { a.sd = true; markMe(a); wdAt = 0; }
   return n;
 }
+// 🧰 the tool swung in the garden (0 hoe, 1 watering can, 2 seed bag): everyone in the same area sees it in the hand
+function ftool(a, k) { const s = JSON.stringify({ t: 'ftool', id: a.id, k }), ar = areaId(a); for (const b of online.values()) if (b.ws?.readyState === 1 && areaId(b) === ar) b.ws.send(s); }
 function yardFarm(a, m) {
   if (a.down) return;
   const i = a.house; if (i < 0 || houses[i] !== a) return toast(a, 'ต้องเป็นเจ้าของบ้านก่อน', '🏡', false);
@@ -334,7 +336,7 @@ function yardFarm(a, m) {
     if (!spend(a, 5)) { a.money += c.seed; return; }
     const g = (ev('rain') ? 0.5 : ev('drought') ? 1.6 : 1) * (1 - 0.15 * tier(a, 'farmer'));
     a.ycrops[k] = [m.crop, now() + c.grow * 1000 * g]; markMe(a); wdAt = 0;
-    return toast(a, `ปลูก${D.ITEMS[m.crop].name}แล้ว`, '🌱');
+    ftool(a, 2); return toast(a, `ปลูก${D.ITEMS[m.crop].name}แล้ว`, '🌱');
   }
   if (m.op === 'harvest') {
     if (!pl) return toast(a, 'แปลงว่าง', '⚠️', false);
@@ -343,7 +345,7 @@ function yardFarm(a, m) {
     const c = D.CROPS[pl[0]], n = rint(c.min, c.max) + Math.floor(lvl(a) / 3) + tier(a, 'farmer');
     addItem(a, pl[0], n); delete a.ycrops[k]; addXp(a); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0;
     if (pl[0] === 'durian') stat(a, 'durian');
-    return toast(a, `เก็บเกี่ยว ${D.ITEMS[pl[0]].icon}${D.ITEMS[pl[0]].name} ได้ ${n} หน่วย`, '🧺');
+    ftool(a, 0); return toast(a, `เก็บเกี่ยว ${D.ITEMS[pl[0]].icon}${D.ITEMS[pl[0]].name} ได้ ${n} หน่วย`, '🧺');
   }
 }
 // soil tiles: each cell grows one plant; 'all' works on the whole connected bed the tapped cell belongs to
@@ -365,7 +367,7 @@ function soilFarm(a, k, m) {
     a.money -= cost;
     const g = (ev('rain') ? 0.5 : ev('drought') ? 1.6 : 1) * (1 - 0.15 * tier(a, 'farmer')), wet = wetCells(a);
     for (const o of empty) { const w = ev('rain') || wet.has(soilCell(a, o)) ? 1 : 0; a.ycrops[o] = [m.crop, now() + c.grow * 1000 * g * (w ? 1 : DRY), w]; }
-    markMe(a); wdAt = 0;
+    markMe(a); wdAt = 0; ftool(a, 2);
     const dry = empty.filter(o => a.ycrops[o][2] === 0).length;
     return toast(a, `ปลูก${D.ITEMS[m.crop].name} ${empty.length} ช่อง (ค่าเมล็ด ${money(cost)})${dry ? ` · อย่าลืมรดน้ำ 💧 ${dry} ช่อง` : ' · สปริงเกลอร์รดน้ำให้แล้ว 💦'}`, '🌱');
   }
@@ -373,7 +375,7 @@ function soilFarm(a, k, m) {
     const t = now(), dry = keys.filter(o => a.ycrops[o]?.[2] === 0); if (!dry.length) return toast(a, 'ไม่มีช่องที่ต้องรดน้ำ', '💧', false);
     if (!spend(a, Math.max(1, Math.ceil(dry.length / 4)))) return;
     for (const o of dry) waterCrop(a.ycrops[o], t);
-    markMe(a); wdAt = 0;
+    markMe(a); wdAt = 0; ftool(a, 1);
     return toast(a, `รดน้ำแล้ว ${dry.length} ช่อง ผักโตเร็วขึ้นเท่าตัว 💧`, '💧');
   }
   if (m.op === 'harvest') {
@@ -382,7 +384,7 @@ function soilFarm(a, k, m) {
     const got = {};
     for (const o of ripe) { const id = a.ycrops[o][0]; got[id] = (got[id] || 0) + rint(1, 2) + (Math.random() < .15 * tier(a, 'farmer') ? 1 : 0); delete a.ycrops[o]; }
     for (const [id, n] of Object.entries(got)) { addItem(a, id, n); if (id === 'durian') stat(a, 'durian'); }
-    addXp(a); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0;
+    addXp(a); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0; ftool(a, 0);
     return toast(a, `เก็บเกี่ยว ${Object.entries(got).map(([id, n]) => `${D.ITEMS[id].icon}${D.ITEMS[id].name} ${n}`).join(' · ')}`, '🧺');
   }
 }

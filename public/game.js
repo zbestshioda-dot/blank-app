@@ -1028,6 +1028,7 @@ function handle(m) {
     case 'afx': if (m.kind === 'gavel') { FX.play('ding'); } else if (m.kind === 'bid') FX.play('pop'); else if (m.kind === 'win') { FX.play('coin', true); FX.play('levelup'); } else if (m.kind === 'lose') FX.play('fail'); else FX.play('notice'); if (panel?.kind === 'warehouse') refreshPanel(true); break;
     case 'mq': misAsk(m); break;
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;
+    case 'ftool': FTOOL.set(m.id, [m.k, performance.now()]); break;
     case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
     case 'mfx': if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
     case 'req': showReq(m); break;
@@ -2802,6 +2803,15 @@ function drawYardCrop(e, X, Y, t) {
   if (near?.id === 'yf:' + e[4].k) { ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.strokeRect(px - TS - 2, py - TS - 2, TS * 2 + 4, TS * 2 + 4); }
   if (!pl) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = `700 ${Math.round(TS * .6)}px sans-serif`; ctx.fillText('+', px, py); return; }
   const [crop, readyAt] = pl, it = G.items[crop], total = G.crops[crop].grow * 1000, left = readyAt - (Date.now() + clockOff), prog = clamp(1 - left / total, 0, 1);
+  const cr = CROP_ROW[crop];
+  if (CROP_IMG.naturalWidth && cr !== undefined) {   // 🌱 four painted plants (seed -> sprout -> half -> ripe), back row first
+    const col = left <= 0 ? 3 : Math.min(2, Math.floor(prog * 3)), w = TS * .95, h = w * 112 / 96;
+    for (const [dx, dy] of [[-.45, -.2], [.45, -.2], [-.45, .75], [.45, .75]]) {
+      const sway = Math.sin(t / 600 + dx * 3 + dy) * TS * .03, bob = col === 3 ? Math.sin(t / 420 + dx * 4) : 0;
+      ctx.save(); ctx.translate(Math.round(px + dx * TS), Math.round(py + dy * TS)); ctx.transform(1, 0, -sway / TS * .6, 1, 0, 0);
+      ctx.drawImage(CROP_IMG, col * 96, cr * 112, 96, 112, Math.round(-w / 2), Math.round(-h + bob), Math.round(w), Math.round(h)); ctx.restore();
+    }
+  } else
   for (const [dx, dy] of [[-.5, -.4], [0, -.4], [.5, -.4], [-.5, .4], [0, .4], [.5, .4]]) {
     const cx = px + dx * TS, cy = py + dy * TS, sway = Math.sin(t / 600 + dx * 3 + dy) * TS * .02;
     if (left > 0) {
@@ -2836,7 +2846,7 @@ function drawSprinkler(e, X, Y, t) {
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; ctx.beginPath(); ctx.arc(px + Math.cos(a) * R, py + Math.sin(a) * R * .8 - Math.sin(ph * Math.PI) * TS * .3, Math.max(1.5, TS * .05), 0, 7); ctx.fill(); }
 }
 // a crop on a soil tile: wet soil darkens, a dry one asks for water; the plant goes seed -> sprout -> leafy -> budding -> ripe
-const CROP_TINT = {};
+const CROP_TINT = {}, CROP_IMG = new Image(), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7 }; CROP_IMG.src = 'assets/crops.webp?v=1';
 function cropTint(id) {                         // the ripe crop's colour, for the buds (sampled once from its emoji)
   if (CROP_TINT[id]) return CROP_TINT[id];
   try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.font = '14px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.items[id].icon, 8, 9);
@@ -2866,8 +2876,12 @@ function drawSoilCrop(e, X, Y, t) {
   const [crop, readyAt, w] = pl, it = G.items[crop], left = readyAt - (Date.now() + clockOff), total = G.crops[crop].grow * 1000 * (w === 0 ? 2 : 1), prog = clamp(1 - left / total, 0, 1);
   if (left > 0 && w !== 0) { ctx.fillStyle = 'rgba(40,20,5,.32)'; ctx.fillRect(px - TS * .42, py - TS * .42, TS * .84, TS * .84); }   // watered: dark damp soil
   const sway = Math.sin(t / 600 + e[1] * 3) * TS * .03, by = py + TS * .22, st = left <= 0 ? 4 : Math.min(3, Math.floor(prog * 4));
-  const cs = atlas?.sprites?.[`cr_${crop}_${st}`];
-  if (cs && atlasImg) {                          // the painted plant (anchored at its feet, sways a touch, ripe ones bob)
+  const cs = atlas?.sprites?.[`cr_${crop}_${st}`], cr = CROP_ROW[crop];
+  if (CROP_IMG.complete && CROP_IMG.naturalWidth && cr !== undefined) {   // 🌱 painted growth sheet (seed, sprout, half, ripe), feet on the tile
+    const w = TS * 1.1, h = w * 112 / 96, bob = st === 4 ? Math.sin(t / 420 + e[1] * 3) * 1 : 0;
+    ctx.save(); ctx.translate(Math.round(px), Math.round(py + TS * .44)); ctx.transform(1, 0, -sway / TS * .6, 1, 0, 0);
+    ctx.drawImage(CROP_IMG, [0, 1, 2, 2, 3][st] * 96, cr * 112, 96, 112, Math.round(-w / 2), Math.round(-h + bob), Math.round(w), Math.round(h)); ctx.restore();
+  } else if (cs && atlasImg) {                          // the painted plant (anchored at its feet, sways a touch, ripe ones bob)
     const w = cs[2] / atlas.tile * TS, h = cs[3] / atlas.tile * TS, bob = st === 4 ? Math.sin(t / 420 + e[1] * 3) * 1 : 0;
     ctx.save(); ctx.translate(Math.round(px), Math.round(py + TS * .46)); ctx.transform(1, 0, -sway / TS * .6, 1, 0, 0);
     aDraw(`cr_${crop}_${st}`, cs, Math.round(-w / 2), Math.round(-h + bob), Math.round(w), Math.round(h)); ctx.restore();
@@ -2900,6 +2914,16 @@ function drawSoilCrop(e, X, Y, t) {
     const bob = Math.sin(t / 300 + e[1]) * 2; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(px + TS * .3, py - TS * .32 + bob, TS * .14, 0, 7); ctx.fill();
     ctx.font = `${Math.round(TS * .2)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('💧', px + TS * .3, py - TS * .25 + bob);
   }
+}
+// 🧰 the garden tool in the hand for a moment after planting / watering / harvesting (0 hoe chops, 1 can tips and drips, 2 seed bag shakes)
+const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/ftools.webp?v=1';
+function drawFTool(p, px, py, H, dir) {
+  const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1200 : 2; if (u > 1 || !FTOOL_IMG.naturalWidth) return;
+  const k = f[0], s = dir === 'left' ? -1 : 1, sz = TS * .62, a = k === 0 ? Math.sin(u * Math.PI * 3) * .7 - .2 : k === 1 ? Math.min(1, u * 4) * .6 : Math.sin(u * Math.PI * 6) * .25;
+  ctx.save(); ctx.translate(px + s * TS * .24, py - H * .36); ctx.scale(s, 1); ctx.rotate(a);
+  ctx.drawImage(FTOOL_IMG, k * 64, 0, 64, 64, -sz * .15, -sz * .85, sz, sz);
+  if (k === 1 && u > .25) { ctx.fillStyle = '#7cc8ff'; for (let i = 0; i < 3; i++) { const d = ((u * 3 + i / 3) % 1) * TS * .35; ctx.fillRect(sz * .78 + i * 2, -sz * .3 + d, 2, 3); } }
+  ctx.restore();
 }
 // a garden bed: wooden frame, dark tilled soil in furrows, crops planted in two rows that grow and ripen
 function drawPlot(s, px, py, t) {
@@ -3903,6 +3927,7 @@ function drawPlayer(p, X, Y, t) {
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (aura) drawAura(px, py, H, now0, true, gold);
   if ((p.of === 'alien' || p.of === 'alien2') && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
+  if (!lying && !sitting && !fo) drawFTool(p, px, py, H, dir);
   const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
   if (umb) drawUmbrella(px, py - H * .97 - bob + (sitting ? H * .19 : 0), H, p.id, now0, p.id === myId ? me?.umbc ?? -1 : p.um > 1 ? p.um - 2 : -1);   // ☂️ in the rain (the name tag moves up above it)
   const mine = p.id === myId, top = lying ? py0 - TS * .9 : py - H * .97 - bob + (sitting ? H * .19 : 0);
@@ -8013,6 +8038,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03farmart', d: '3 ธ.ค.', items: ['🌱 ผักในสวนบ้านวาดใหม่ทั้ง 8 ชนิด เห็นโตทีละขั้น: เมล็ด → ต้นอ่อน → โตครึ่ง → ออกผล', '🧰 ปลูก/รดน้ำ/เก็บผัก ตัวละครถือถุงเมล็ด บัวรดน้ำ จอบ ให้เห็นจริง (คนอื่นในสวนเห็นด้วย)'] },
   { v: '2026-12-03bagDrag', d: '3 ธ.ค.', items: ['📦 ลากของในกระเป๋าไปวางที่ปุ่ม 📦 กล่อง (ตอนอยู่บ้าน) = เก็บเข้ากล่องเลย', '🔒 ล็อกของได้: ของที่ล็อกจะทิ้งหรือขายไม่ได้ กันกดพลาด', '👆 กดค้างที่ช่องของในกระเป๋า = เด้งบอกว่าคืออะไร มีกี่ชิ้น กินแล้วได้อะไร'] },
   { v: '2026-12-03fixbatch1', d: '3 ธ.ค.', items: ['🛠️ สมัครงานแล้วไม่มีอุปกรณ์: บอกให้ไปซื้อที่ 🛠️ ร้านอุปกรณ์ (เดิมบอกผิดเป็นโรงช่างคราฟ) · ส่งอุปกรณ์ไปอัปเกรดอยู่ก็ยังสมัคร/ทำงานได้', '💞 ซ่อนฉายาคู่แต่งงานบนหัวได้แล้ว: ตั้งค่าในหน้าแต่งตัว ข้างปุ่มซ่อนชุดอาชีพ', '↩️ เผลอซื้อรถด้วยเพชร แจ้งแอดมินขอคืนได้'] },
   { v: '2026-12-03petrefund', d: '3 ธ.ค.', items: ['↩️ เผลอซื้อสัตว์เลี้ยงผิดตัว แจ้งแอดมินขอคืนเพชร/เงินได้แล้ว (เหมือนชุด)'] },
