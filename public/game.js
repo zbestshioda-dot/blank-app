@@ -2560,8 +2560,9 @@ function draw(t) {
     if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
     if (s.type === 'gplot') { drawPlot(s, px, py, t); continue; }
     const isNear = near && near.id === s.id;
-    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id]) {   // 🚪 (and 🗣️ spots to talk to a townsperson) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
-      if (s.type === 'door' && s.house === undefined && !isOpen(s.bld) || s.renov) continue;
+    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
+      if (s.renov) continue;
+      if (s.type === 'door' && s.house === undefined && !isOpen(s.bld)) { ctx.strokeStyle = 'rgba(150,150,160,.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); continue; }   // closed for the night: a grey ring, so the door can still be found
       const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
       doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a, hh }]);   // the column is sorted with buildings/people so a wall can't hide it
       ctx.fillStyle = `rgba(255,60,110,${a * .35})`; ctx.strokeStyle = `rgba(255,90,130,${Math.min(1, a)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke(); continue;
@@ -7901,6 +7902,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03markers', d: '3 ธ.ค.', items: ['🔴 ทางเข้าแมพ (ป่าพิษ วัด หมู่บ้าน) และศาลาประชาคมมีวงแดงบอกจุดแล้ว · ร้านที่ปิดอยู่เป็นวงเทาประ (ยังรู้ว่าประตูอยู่ตรงไหน)'] },
   { v: '2026-12-03bids', d: '3 ธ.ค.', items: ['📢 ตลาดกลางมี <b>ประกาศรับซื้อ</b>: อยากได้อะไรตั้งราคารับซื้อได้ (กันเงินไว้ 3 วัน) คนมีของกดขายให้ได้ทันทีแม้คุณออฟไลน์', '🏷️ วางขายของที่มีคนรับซื้อในราคาเท่าหรือสูงกว่า ขายให้คนรับซื้อทันที', '💸 ถ้ามีผู้เล่นรับซื้อของชิ้นไหนอยู่ NPC จะให้แค่ครึ่งราคา'] },
   { v: '2026-12-03gym160', d: '3 ธ.ค.', items: ['🚴 ปั่นจักรยานที่ยิมเพิ่มเพดานพลังงานได้ถึง 160 (เดิม 130)'] },
   { v: '2026-12-03uiFix', d: '3 ธ.ค.', items: ['📱 ข้อความแจ้งเตือนย้ายไปขอบบนตอนเปิดหน้าต่าง ไม่บังรายการและปุ่มแล้ว', '🎒 กดดูอาหารในกระเป๋า เห็นบัพที่จะได้ด้วย', '🔥 ไอคอนแร่ในเตาถลุงไม่ทับชื่อแล้ว', '🧟 ป่าพิษมีซอมบี้ 5 ตัว (เดิม 7) · หนังสือพิมพ์ไม่เด้งตอนอยู่ในป่าพิษ'] },
