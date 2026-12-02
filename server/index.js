@@ -1537,7 +1537,7 @@ function txEnter(a) {
 }
 const mzs = () => npcs.filter(n => n.mz);
 function mzGoal(z) {
-  const o = z.tgt; if (o) return [o.x, o.y];
+  const o = z.tgt; if (o) { const d = Math.hypot(z.x - o.x, z.y - o.y) || 1; return d < .7 ? null : [o.x + (z.x - o.x) / d * .6, o.y + (z.y - o.y) / d * .6]; }   // beside you, not on you
   const near = walkableIn('toxic').filter(([x, y]) => Math.hypot(x - z.home[0], y - z.home[1]) < 7); const [x, y] = pick(near.length ? near : walkableIn('toxic')); return [x + .5, y + .5];
 }
 let txSec = 0;
@@ -1563,7 +1563,7 @@ function txTick() {
       z.bt = t + C.biteMs; const dmg = TX.bite(GR.bonus(GR.best(o, 'ppe')));
       o.health = Math.max(0, o.health - dmg); send(o, { t: 'tbite', d: dmg }); markMe(o);
       if (o.health <= 0) { knockOut(o); feed(`🧟 ${o.name} โดนซอมบี้ป่าพิษรุมจนหมดสติ`); }
-    } else if (t > z.zt) { z.zt = t + 700; z.path = []; } else if (d < 1.6) z.path = [[o.x, o.y]];
+    } else if (t > z.zt) { z.zt = t + 700; z.path = []; } else if (d < 1.6) z.path = d < .7 ? [] : [[o.x + (z.x - o.x) / d * .6, o.y + (z.y - o.y) / d * .6]];   // stop beside you, not on top of you (you could not see yourself)
   }
   if (t - txSec >= 1000) {   // the toxic air, once a second
     txSec = t;
