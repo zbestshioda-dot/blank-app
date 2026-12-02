@@ -17,3 +17,8 @@ T('not owned / free: error text, nothing changed', () => {
   assert.equal(typeof refund(x, 'pet:runeturtle', O, P), 'string'); assert.equal(typeof refund(x, 'free', O, P), 'string'); assert.deepEqual(x.outfits, ['free']);
 });
 T('list has outfits + pets', () => assert.deepEqual(buys({ outfits: ['suit', 'free'], pets: ['runeturtle'] }, O, P).map(b => b[0]), ['suit', 'pet:runeturtle']));
+T('gem car: taken back, off the road, gems returned', () => {
+  const V = { phantom: { name: 'แฟนธอม', gem: 400 } }, x = { vehicles: ['phantom'], ride: 'phantom', gems: 0 };
+  assert.equal(refund(x, 'car:phantom', O, P, V).gems, 400); assert.deepEqual(x.vehicles, []); assert.equal(x.ride, ''); assert.equal(x.gems, 400);
+  assert.deepEqual(buys({ vehicles: ['phantom'] }, O, P, V).map(b => b[0]), ['car:phantom']);
+});

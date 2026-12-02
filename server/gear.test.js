@@ -47,3 +47,4 @@ T('cancel an upgrade gives back the piece, money and materials', () => {
   assert.ok(G.cancel(a, 0, 1).ok); assert.equal(a.money, 100000); assert.deepEqual(a.inv, inv); assert.deepEqual(a.gup, []);
   assert.equal(G.cancel(a, 0, 1).ok, false);
 });
+T('a tool away being upgraded still counts as having it', () => { const a = { inv: {}, gup: [{ t: 'monk', to: 2, done: 9e15 }] }; assert.equal(G.hasTool(a, 'monk'), true); assert.equal(G.hasTool({ inv: {} }, 'monk'), false); });

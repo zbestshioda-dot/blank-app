@@ -60,7 +60,7 @@ const inv = (a, k) => a.inv?.[k] || 0;
 const add = (a, k, n) => { a.inv[k] = (a.inv[k] || 0) + n; if (a.inv[k] <= 0) delete a.inv[k]; };
 // the best level of a type in the bag (0 = none)
 function best(a, t) { let b = 0; for (const k in a.inv || {}) { const p = parse(k); if (p && p.t === t && p.lv > b) b = p.lv; } return b; }
-const hasTool = (a, c) => !TYPES[c] || best(a, c) > 0;
+const hasTool = (a, c) => !TYPES[c] || best(a, c) > 0 || (a.gup || []).some(u => u.t === c);   // a piece away being upgraded still counts (you can still apply/work)
 
 function buy(a, t) {
   const T = TYPES[t]; if (!T) return { ok: false, msg: 'ไม่มีอุปกรณ์นี้' };
