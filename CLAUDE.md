@@ -16,7 +16,7 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
 ## Code structure rules (user-set)
 - **Split `server/index.js` gradually.** Whenever a task changes a part of it, move that part into its own `server/<part>.js`
   (rules as plain functions, pass in what they need) with `server/<part>.test.js`; index.js keeps only the glue (toasts, sends, saving).
-  One part per task, never a big rewrite. Done so far: `safety.js` (word filter, block, report), `furnrot.js` (turning furniture), `review.js` (admin reviews, vote 1–4), `misboost.js` (tap to speed up a mission work step), `gymbeat.js` (gym taps on the beat), `keeper.js` (football NPC goalkeepers), `haunt.js` (haunted house rules), `crime.js` (crooks: red name, fines, refunds, police rubbish quest).
+  One part per task, never a big rewrite. Done so far: `safety.js` (word filter, block, report), `furnrot.js` (turning furniture), `review.js` (admin reviews, vote 1–4), `misboost.js` (tap to speed up a mission work step), `gymbeat.js` (gym taps on the beat), `keeper.js` (football NPC goalkeepers), `haunt.js` (haunted house rules), `crime.js` (crooks: red name, fines, refunds, police rubbish quest), `refund.js` (admin refund of outfit/pet bought by mistake).
 - Tests: `npm test` runs every `server/*.test.js` + `tools/*.test.js` (`server/pay.test.js` boots the real server against a fake Slip2Go, ~1.5 min).
   Run it before pushing anything that touches money, saves or a moved part.
 - **Hide / merge systems only from numbers**, never by guess: God mode → 📊 วัดผล → 🧭 (🔻 = under 5% of the week's players, 💤 = nobody in 7 days).
