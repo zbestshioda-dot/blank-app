@@ -28,12 +28,13 @@ T('smelt can fail', () => {
   assert.ok(G.smelt(a, 'cu', () => 0).fail); assert.equal(a.inv.in_cu, undefined);
   assert.ok(!G.smelt(a, 'cu', () => .99).fail); assert.equal(a.inv.in_cu, 1); assert.equal(a.money, 900);
 });
-T('own career parts are the rarest', () => {
+T('own career parts are 10% of work drops', () => {
   const a = P({ career: 'police' }); let r = 0; const seq = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < 20000; i++) G.workDrop(a, 'police', 5, seq);
   const own = Object.entries(a.inv).filter(([k]) => k.startsWith('pt_police_')).reduce((s, [, n]) => s + n, 0);
   const chef = Object.entries(a.inv).filter(([k]) => k.startsWith('pt_chef_')).reduce((s, [, n]) => s + n, 0);
-  assert.ok(own < chef, `${own} < ${chef}`);
+  const all = Object.values(a.inv).reduce((s, n) => s + n, 0);
+  assert.ok(Math.abs(own / all - .1) < .02, `${own} / ${all}`); assert.ok(chef < own);
 });
 T('jobless anglers get career parts, workers reel parts', () => {
   const a = P(), b = P({ career: 'chef' });

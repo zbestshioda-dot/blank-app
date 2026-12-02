@@ -94,10 +94,13 @@ function smelt(a, o, rnd = Math.random) {
   add(a, 'in_' + o, 1); return { ok: true, msg: `ได้ ${O[1]}แร่${O[0]}ถลุงแล้ว x1`, cost: O[2] };
 }
 const color = r => { let x = r; for (const [c, p] of COLOR_P) if ((x -= p) < 0) return c; return 'g'; };
-// a career's work dropped a part? own family weighs 1, every other career 3 (so your own parts come mostly from the market)
+// a career's work dropped a part? 10% of the time your own career's, the rest any other career's (so most still come from the market;
+// own was weight 1 vs 3 each for 18 others = 1.8%: a +4 needed ~1,600 rounds of your own work)
+const OWN_SHARE = .1;
 function workDrop(a, c, n = 1, rnd = Math.random) {
   if (rnd() >= Math.min(.5, .1 * n)) return null;
-  const fams = Object.keys(TOOLS).filter(f => f !== 'brahmin' && f !== 'shaman'), w = fams.map(f => f === c ? 1 : 3);
+  const fams = Object.keys(TOOLS).filter(f => f !== 'brahmin' && f !== 'shaman'), others = fams.filter(f => f !== c).length;
+  const w = fams.map(f => f === c ? others * OWN_SHARE / (1 - OWN_SHARE) : 1);
   let x = rnd() * w.reduce((s, v) => s + v, 0), f = fams[0];
   for (let i = 0; i < fams.length; i++) if ((x -= w[i]) < 0) { f = fams[i]; break; }
   const k = `pt_${f}_${color(rnd())}`; add(a, k, 1); return k;
