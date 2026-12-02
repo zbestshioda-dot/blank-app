@@ -1060,19 +1060,19 @@ function sponOp(a, m) {
   toast(a, `🪑 ม้านั่งนี้มีชื่อ "${a.name}" แล้ว อีก ${SPON.days} วัน`, '🪑'); if (!cur) { feed(`🪑 ${a.name} จองม้านั่งในเมืองเป็นชื่อตัวเองแล้ว!`); paperAdd(`🪑 ม้านั่งตัวใหม่ในเมืองติดป้ายชื่อ "${a.name}"`); }
   for (const o of online.values()) send(o, sponView(o));
 }
-// 🚌 bus 99 comes back: one random evening a week (20:00–22:55 Thai time) it waits at the memorial for 10 minutes; the town hears about it 10 minutes before
+// 🚌 bus 99 comes back: every evening at a random time (20:00–22:55 Thai time), but each player may ride once a week (key = the week) it waits at the memorial for 10 minutes; the town hears about it 10 minutes before
 const BUS99 = { x: 60.8, y: 63.8, mins: 10, warn: 10, gems: 10, seats: 12, fullGems: 100 };   // each ride: talk to one passenger you haven't met → their ticket (a.bus99 = seat numbers)
 function ghostWin(t = now()) {
   const bk = t + 7 * 3600e3, day = Math.floor(bk / 864e5), mon = day - ((day + 3) % 7);   // Monday (Thai) of this week
-  let h = mon * 2654435761 >>> 0; h = (h ^ (h >>> 13)) >>> 0; const dd = h % 7, mm = 20 * 60 + (h >>> 3) % 175;
-  const start = (mon + dd) * 864e5 + mm * 60e3 - 7 * 3600e3; return { start, end: start + BUS99.mins * 60e3, key: String(mon) };
+  let h = day * 2654435761 >>> 0; h = (h ^ (h >>> 13)) >>> 0; const mm = 20 * 60 + (h >>> 3) % 175;
+  const start = day * 864e5 + mm * 60e3 - 7 * 3600e3; return { start, end: start + BUS99.mins * 60e3, key: String(mon), day: String(day) };
 }
 const ghostOn = () => { const w = ghostWin(); return now() >= w.start && now() < w.end ? w : null; };
 const ghostView = a => { const w = ghostOn(); return { t: 'ghost', on: w ? 1 : 0, x: BUS99.x, y: BUS99.y, until: w ? w.end : 0, mine: a?.bus99 || [] }; };
 function ghostBoard(a) {
   const w = ghostOn(); if (!w) return toast(a, 'รถเมล์ไปแล้ว... หรือว่ามันไม่เคยมาจริงๆ?', '🚌', false);
   if (areaId(a) !== 'town' || dist(a, BUS99) > 4) return toast(a, '🚌 ต้องไปยืนที่ป้ายหน้าอนุสรณ์ก่อน', '🚌', false);
-  if (a.ghostGot === w.key) return toast(a, 'คุณขึ้นรถคันนี้ไปแล้ว', '🚌', false);
+  if (a.ghostGot === w.key) return toast(a, 'สัปดาห์นี้คุณขึ้นรถสาย 99 ไปแล้ว รอสัปดาห์หน้านะ (เริ่มนับใหม่ทุกวันจันทร์)', '🚌', false);
   a.ghostGot = w.key; a.gems = (a.gems || 0) + BUS99.gems; addItem(a, 'amulet', 1); joy(a, 10);
   const got = a.bus99 = Array.isArray(a.bus99) ? a.bus99 : [], miss = [...Array(BUS99.seats).keys()].filter(i => !got.includes(i));
   const seat = miss.length ? pick(miss) : Math.floor(Math.random() * BUS99.seats), isNew = miss.length > 0;
@@ -1083,7 +1083,7 @@ function ghostBoard(a) {
   send(a, { t: 'ghostride', gems: BUS99.gems, seat, isNew: isNew ? 1 : 0, full: full ? BUS99.fullGems : 0, mine: got }); paperAdd(`🚌 ${a.name} ขึ้นรถเมล์สาย 99 ในคืนที่มันกลับมา`);
 }
 let ghostWas = false, ghostWarned = '';
-setInterval(() => { try { const w = ghostWin(), t = now(); if (t >= w.start - BUS99.warn * 60e3 && t < w.start && ghostWarned !== w.key) { ghostWarned = w.key; feed(`🚌 ได้ยินเสียงรถเมล์สาย 99 แว่วมาไกลๆ... อีก ${BUS99.warn} นาทีมันจะจอดหน้าอนุสรณ์`); for (const p of online.values()) toast(p, `🚌 รถเมล์สาย 99 จะมาที่ป้ายหน้าอนุสรณ์ในอีก ${BUS99.warn} นาที!`, '🚌'); }
+setInterval(() => { try { const w = ghostWin(), t = now(); if (t >= w.start - BUS99.warn * 60e3 && t < w.start && ghostWarned !== w.day) { ghostWarned = w.day; feed(`🚌 ได้ยินเสียงรถเมล์สาย 99 แว่วมาไกลๆ... อีก ${BUS99.warn} นาทีมันจะจอดหน้าอนุสรณ์`); for (const p of online.values()) toast(p, `🚌 รถเมล์สาย 99 จะมาที่ป้ายหน้าอนุสรณ์ในอีก ${BUS99.warn} นาที!`, '🚌'); }
   const o = !!ghostOn(); if (o !== ghostWas) { ghostWas = o; if (o) feed(`🚌👻 มีคนเห็นรถเมล์สาย 99 จอดอยู่หน้าอนุสรณ์!! อยู่แค่ ${BUS99.mins} นาที รีบไป!`); for (const p of online.values()) send(p, ghostView(p)); } } catch (e) { console.error('ghost', e); } }, 10000).unref?.();
 function xtraSend(a) { const n = n3View(a); if (n) send(a, n); send(a, paperView()); send(a, nmView(a)); send(a, sponView(a)); send(a, ghostView(a)); }
 setInterval(() => { try { const c = coopNow(), v = c.got + ':' + c.done; if (v === coopSent) return; coopSent = v; for (const o of online.values()) send(o, coopView(o)); } catch (e) { console.error('coop', e); } }, 4000).unref?.();
