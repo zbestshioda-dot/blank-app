@@ -1790,7 +1790,7 @@ function wwPickWolf(t, not) {   // a random human becomes the cursed host
   const w = pick(c); ww.alive.delete(w.id); ww.wolves.add(w.id); ww.wolf = w.id; ww.since = t; ww.lastSeen = t; ww.wx = w.x; ww.wy = w.y;
   if (!ww.host) ww.host = w.id;
   if (!ww.kills.has(w.id)) ww.kills.set(w.id, 0);
-  if (w.run) { w.run = false; } markMe(w); sendRoster();
+  if (w.run) { w.run = false; } w.ride = ''; w.mvb = moveCap(w); markMe(w); sendRoster();   // 🐺 wolves go on foot
   send(w, { t: 'wwturn', boss: 1 });
   for (const o of online.values()) if (o !== w) toast(o, `🐺 ${w.name} กลายเป็นหมาป่าแล้ว! วิ่งหนีเร็ว!`, '🐺', false);
   wwSendAll(); return true;
@@ -1806,7 +1806,7 @@ function wwRelease(t, why) {   // the host is human again (back among the surviv
 function wwEat(byId, o) {
   const by = online.get(byId);
   ww.alive.delete(o.id); ww.wolves.add(o.id); ww.kills.set(byId, (ww.kills.get(byId) || 0) + 1); if (!ww.kills.has(o.id)) ww.kills.set(o.id, 0);
-  if (o.run) o.run = false; markMe(o); sendRoster();
+  if (o.run) o.run = false; o.ride = ''; o.mvb = moveCap(o); markMe(o); sendRoster();
   send(o, { t: 'wwdie', by: by?.name || 'หมาป่า' }); if (by) send(by, { t: 'mfx', kind: 'catch' });
   feed(`🐺 ${by?.name || 'หมาป่า'} กัด ${o.name} กลายเป็นหมาป่าลูกน้อง! เหลือมนุษย์ ${ww.alive.size} คน`);
   wwSendAll();
@@ -7112,6 +7112,7 @@ function onMessage0(ws, raw) {
       else {
         const v = D.VEHICLES[k]; if (!v || !(a.vehicles || []).includes(k)) return;
         if (a.cast) return toast(a, 'เก็บเบ็ดก่อนถึงจะขึ้นรถได้', '🎣', false);
+        if (ww?.wolves.has(a.id)) return toast(a, '🐺 หมาป่าขี่พาหนะไม่ได้! วิ่งล่าด้วยขาตัวเอง', '🐺', false);
         if (a.pass) hopOff(a);
         if (v.license && !hasLic(a, v.license)) return toast(a, licExpired(a, 'driving') ? 'ใบขับขี่หมดอายุ! ต่ออายุที่โชว์รูมรถก่อนขับ' : 'ต้องมีใบขับขี่ก่อน', '🪪', false);
         a.ride = k;
