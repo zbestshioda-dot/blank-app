@@ -31,7 +31,7 @@ function hit(n, pickLv, energy, rnd = Math.random) {
   const got = {};
   if (n.hp <= 0) {
     if (n.k === 'rock') { if (rnd() < .25) got.or_cu = 1; if (rnd() < .04) got['pt_mine_' + (rnd() < .8 ? 'g' : 'y')] = 1; }
-    else { got['or_' + n.k] = 1 + (rnd() < .35 + pickLv * .04 ? 1 : 0); if (rnd() < .08) got['pt_mine_' + (rnd() < .6 ? 'g' : rnd() < .8 ? 'y' : rnd() < .9 ? 'p' : 'r')] = 1; }
+    else { got['or_' + n.k] = 1 + (rnd() < .35 + pickLv * .04 ? 1 : 0); if (rnd() < .15) got['pt_mine_' + pickW(rnd, [['g', 50], ['y', 30], ['p', 15], ['r', 5]])] = 1; }   // (was 8%, red 0.8% of that: ~1 red part per 100 visits)
   }
   return { energy: cost, broke: n.hp <= 0, got };
 }
