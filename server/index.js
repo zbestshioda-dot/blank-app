@@ -238,7 +238,7 @@ const ROOM = Object.fromEntries(D.ROOMS.map(r => [r.id, r]));
 const chairs = new Array(8).fill(null);        // office chairs -> account
 const desks = new Array(8).fill(null);         // university desks -> account
 const beds = new Array(6).fill(null);          // hospital beds -> account | npc patient
-// 🏋️ gym: a.eB = extra energy ceiling (0..30) from the treadmill / bike; it fades back to 100 after GYM_GRACE without a workout
+// 🏋️ gym: a.eB = extra energy ceiling (0..60) from the treadmill / bike; it fades back to 100 after GYM_GRACE without a workout
 const eCap = a => 100 + (a.eB || 0);
 const gymUsers = {};   // gym station idx -> account working out on it
 function gymDecay(a, t) {
@@ -7643,7 +7643,7 @@ function tick() {
         if (M.cap && (a.gym.acc += dt) >= M.cap) {
           a.gym.acc -= M.cap;
           if ((a.eB || 0) < M.max) { a.eB = (a.eB || 0) + 1; toast(a, `เพดานพลังงานเพิ่มเป็น ${eCap(a)} แล้ว! (หยุดออกกำลัง 2 ชม. เพดานจะลดลง 1 ทุก 20 นาทีจนเหลือ 100)`, '💪'); }
-          else if (!a.gym.full) { a.gym.full = 1; toast(a, `${M.name}เพิ่มเพดานได้สูงสุด ${100 + M.max} แล้ว${M.max < 30 ? ' ลองจักรยานดู ไปได้ถึง 130' : ''}`, M.icon); }
+          else if (!a.gym.full) { a.gym.full = 1; toast(a, `${M.name}เพิ่มเพดานได้สูงสุด ${100 + M.max} แล้ว${M.max < 60 ? ' ลองจักรยานดู ไปได้ถึง 160' : ''}`, M.icon); }
         }
         if (M.energy < 0 && a.energy < 3) { standUp(a); markMe(a); toast(a, 'หมดแรงแล้ว! พักหรือกินอะไรก่อนค่อยมาต่อ', '😮‍💨'); }
       }

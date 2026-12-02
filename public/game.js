@@ -7900,6 +7900,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03gym160', d: '3 ธ.ค.', items: ['🚴 ปั่นจักรยานที่ยิมเพิ่มเพดานพลังงานได้ถึง 160 (เดิม 130)'] },
   { v: '2026-12-03uiFix', d: '3 ธ.ค.', items: ['📱 ข้อความแจ้งเตือนย้ายไปขอบบนตอนเปิดหน้าต่าง ไม่บังรายการและปุ่มแล้ว', '🎒 กดดูอาหารในกระเป๋า เห็นบัพที่จะได้ด้วย', '🔥 ไอคอนแร่ในเตาถลุงไม่ทับชื่อแล้ว', '🧟 ป่าพิษมีซอมบี้ 5 ตัว (เดิม 7) · หนังสือพิมพ์ไม่เด้งตอนอยู่ในป่าพิษ'] },
   { v: '2026-12-03partsPolice', d: '3 ธ.ค.', items: ['🔩 ทำงานได้ชิ้นส่วนอุปกรณ์ของอาชีพตัวเองบ่อยขึ้น 5 เท่า (10% ของชิ้นส่วนที่ตก) อัปอุปกรณ์อาชีพได้เร็วขึ้น', '👮 มินิเกมตำรวจได้เงินเพิ่ม: จับผิดภาพ 5→8 · ยิงเป้า 1.4→2.2 ต่อคะแนน (เท่าอาชีพอื่นแล้ว)'] },
   { v: '2026-12-03freehome', d: '3 ธ.ค.', items: ['🏠 บ้านแจกฟรีทุกคน! บ้านชั้นเดียว มีเตียง สวนหน้าบ้านพร้อมแปลงผัก 2 แปลง', '💰 ใครเคยซื้อบ้านไปแล้ว ได้เงินค่าบ้านคืนเต็มราคา (ดูในจดหมาย) · ชั้น สวน เฟอร์นิเจอร์ที่ต่อเติมยังอยู่ครบ'] },
@@ -9630,7 +9631,7 @@ function renderPanel(p) {
       const cap = me.eCap || 100, rows = Object.values(G.gym || {}).map(g => `<div class="item"><div><b>${g.icon} ${g.name}</b><small>${g.desc} · พลังงาน ${g.energy > 0 ? '+' : ''}${Math.round(g.energy * 60)}/นาที${g.cap ? ` · เพดาน +1 ทุก ${g.cap} วิ` : ''}</small></div></div>`).join('');
       return `<h2>🏋️ ฟิตเนส โรงยิม</h2><div class="sub">เดินไปยืนที่เครื่องแล้วกดปุ่มเพื่อเริ่ม เดินออกเพื่อหยุด</div>
         <div class="jobbox${me.gymPass > Date.now() + clockOff ? ' ok' : ''}">🎫 ${me.gymPass > Date.now() + clockOff ? `มีบัตรรายวันแล้ว ใช้ได้ถึง ${new Date(me.gymPass - clockOff).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}` : `บัตรรายวัน ${money(G.gymPass?.price || 0)} เล่นได้ทุกเครื่อง ${G.gymPass?.hours || 24} ชม. (จ่ายตอนขึ้นเครื่องแรก)`}</div>
-        <div class="jobbox">⚡ เพดานพลังงานตอนนี้ <b>${cap}</b>${cap > 100 ? (() => { const g = (me.gymT || 0) + 2 * 3600e3 - Date.now() - clockOff; return g > 0 ? ` · เริ่มลดในอีก ${Math.floor(g / 3600e3)} ชม. ${Math.ceil(g % 3600e3 / 60e3)} นาที ถ้าไม่ออกกำลัง` : ' · 📉 กำลังลดลง 1 ทุก 20 นาที ออกกำลังเพื่อหยุดการลด'; })() : ' · วิ่งหรือปั่นจักรยานเพื่อเพิ่มได้ถึง 130'}</div><div class="list">${rows}</div>`;
+        <div class="jobbox">⚡ เพดานพลังงานตอนนี้ <b>${cap}</b>${cap > 100 ? (() => { const g = (me.gymT || 0) + 2 * 3600e3 - Date.now() - clockOff; return g > 0 ? ` · เริ่มลดในอีก ${Math.floor(g / 3600e3)} ชม. ${Math.ceil(g % 3600e3 / 60e3)} นาที ถ้าไม่ออกกำลัง` : ' · 📉 กำลังลดลง 1 ทุก 20 นาที ออกกำลังเพื่อหยุดการลด'; })() : ' · วิ่งหรือปั่นจักรยานเพื่อเพิ่มได้ถึง 160'}</div><div class="list">${rows}</div>`;
     }
     case 'sdesk': {
       const L = me.enrolled && G.licenses[me.enrolled];

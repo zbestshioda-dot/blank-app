@@ -475,7 +475,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < RX0; x++) if (grid[y][x] === 'T'
 // The extra ceiling fades back to 100 when you stop training (index.js gymDecay)
 const GYM = {
   tread: { name: 'ลู่วิ่ง', icon: '🏃', energy: -.25, health: .06, happy: .02, cap: 40, max: 15, desc: 'วิ่งเพิ่มเพดานพลังงานถึง 115 + สุขภาพ' },
-  bike:  { name: 'จักรยานออกกำลัง', icon: '🚴', energy: -.18, health: .03, happy: .02, cap: 30, max: 30, desc: 'ปั่นเพิ่มเพดานพลังงานได้สูงสุด 130' },
+  bike:  { name: 'จักรยานออกกำลัง', icon: '🚴', energy: -.18, health: .03, happy: .02, cap: 30, max: 60, desc: 'ปั่นเพิ่มเพดานพลังงานได้สูงสุด 160' },
   bench: { name: 'ม้านั่งยกน้ำหนัก', icon: '🏋️', energy: -.3, health: .14, happy: .04, desc: 'ยกเวทเพิ่มสุขภาพเร็ว (ไม่เพิ่มเพดาน)' },
   yoga:  { name: 'เสื่อโยคะ', icon: '🧘', energy: .12, health: .03, happy: .12, desc: 'โยคะผ่อนคลาย ฟื้นพลังงานและความสุข' },
 };
