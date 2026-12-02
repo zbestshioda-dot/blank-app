@@ -33,3 +33,10 @@ console.log('ok   moments');
   const L = M.scene('rain', 'd_guide', 'พี่ฟ้า', 'โอ๊ต'); assert.strictEqual(L[0].s, undefined); assert.strictEqual(L[1].s, 'd_guide');
   assert.ok(M.scene('stars', 'nobody', 'ลุง', 'โอ๊ต').length > 2); }
 console.log('ok   moments 2');
+// festival surprises: once a festival day, each kind before repeats
+{ const a = {};
+  assert.ok(M.festDue(a, 5, true, true, () => 0)); assert.ok(!M.festDue(a, 5, false, true, () => 0));
+  const f1 = M.festPick(a, () => 0); M.festSent(a, 5, f1); assert.ok(!M.festDue(a, 5, true, true, () => 0)); assert.ok(M.festDue(a, 6, true, true, () => 0));
+  const f2 = M.festPick(a, () => 0); assert.notStrictEqual(f2.id, f1.id);
+  const L = M.festLines(M.FEST[0], 'โอ๊ต'); assert.ok(L.some(l => l.s === 'mprang')); }
+console.log('ok   moments 3');

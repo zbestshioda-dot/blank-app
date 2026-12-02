@@ -70,4 +70,21 @@ function scene(kind, id, who, player) {
   return [open, ...src.map(l => l[0] === '@' ? { s: id, x: l.slice(1).replaceAll('{n}', player) } : { x: l.replaceAll('{n}', player) })];
 }
 
-module.exports = { pickFriend, visitDue, starDue, scene, FRIEND_P, CLOUD, CLOUD_FROM, CLOUD_GIFT, ANNIV, cloudDue, cloudSent, annivDue, annivSent, closest, shortName, annivText };
+// 🎪 something unexpected at the town festival (event 'festival'): one surprise per festival day, outdoors in town
+const FEST = [
+  { id: 'lost', who: 'mprang', title: '🎪 เด็กหลงในงาน', money: 300, lines: [
+    'เสียงประกาศดังทั่วงาน: "น้องมะปราง พลัดหลงกับผู้ปกครอง"', 'คุณเห็นสติกเกอร์ดาวแปะเป็นทางยาวไปทางน้ำพุ',
+    '@mprang:พี่! หนูทำทางไว้ให้พี่เงาตามมา... แต่พี่มาแทนก็ได้ 😆', 'คุณจูงมือน้องกลับไปส่งที่ซุ้มประกาศ'] },
+  { id: 'dark', who: 'd_mechanic', title: '🎪 ไฟดับกลางงาน', money: 300, lines: [
+    'ปุ๊ง! ไฟทั้งงานดับพรึ่บ คนกรี๊ดกันลั่น', '@d_mechanic:ใครมีไฟฉายบ้าง! ส่องตู้ไฟให้ทีเร็ว!', 'คุณส่องไฟให้ช่างเปี๊ยกต่อสายอยู่สิบนาที',
+    'ระหว่างนั้นทั้งงานแหงนมองฟ้า ดาวเต็มฟ้าเลย ไม่มีใครอยากให้ไฟติดเร็วนัก', '@d_mechanic:ติดแล้ว! ...เอ๊ะ ทำไมคนโห่ล่ะ 😅'] },
+  { id: 'cat', who: 'd_market', item: 'sausage', title: '🎪 แมวขโมยไส้กรอก', money: 200, lines: [
+    '@d_market:เฮ้ย! แมวคาบไส้กรอกเจ๊ไปทั้งพวง!', 'คุณวิ่งตามแมวลอดใต้ซุ้มไปถึงหลังตลาด', 'แมวแม่ลูกอ่อนวางไส้กรอกให้ลูกสี่ตัวกิน',
+    '@d_market:...โธ่ ถ้าหิวก็มาขอดี ๆ สิ (เจ๊แอบหยิบให้อีกพวง)', '@d_market:เอ้า อันนี้ของเธอ ค่าวิ่งไล่แมว'] },
+];
+function festDue(a, today, fest, outdoors, rnd = Math.random) { const m = st(a); return fest && outdoors && m.fD !== today && rnd() < 0.1; }
+function festPick(a, rnd = Math.random) { const m = st(a), left = FEST.filter(f => !(m.fs || []).includes(f.id)), pool = left.length ? left : FEST; return pool[Math.floor(rnd() * pool.length)]; }
+function festSent(a, today, f) { const m = st(a); m.fD = today; m.fs = [...new Set([...(m.fs || []), f.id])]; }
+const festLines = (f, player) => f.lines.map(l => { const r = /^@([a-z_0-9]+):(.*)$/.exec(l); return r ? { s: r[1], x: r[2].replaceAll('{n}', player) } : { x: l.replaceAll('{n}', player) }; });
+
+module.exports = { FEST, festDue, festPick, festSent, festLines, pickFriend, visitDue, starDue, scene, FRIEND_P, CLOUD, CLOUD_FROM, CLOUD_GIFT, ANNIV, cloudDue, cloudSent, annivDue, annivSent, closest, shortName, annivText };

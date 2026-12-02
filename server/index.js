@@ -3499,10 +3499,16 @@ function momentsMail(a) {
 }
 // ☔ rainy-day visits at home / 🌌 stars at night outdoors: a friend (เพื่อน+) drops by, once a week each
 function momentsTick() {
-  const today = dayNum(), rain = ev('rain'), h = hourNow(), night = h >= 20 || h < 4;
+  const today = dayNum(), rain = ev('rain'), fest = ev('festival'), h = hourNow(), night = h >= 20 || h < 4;
   for (const a of online.values()) {
     if (!a.ws || a.pose || a.call || !a.created) continue;
     const home = inOwnHome(a) && D.areaAt(a.x, a.y)?.rk === 'house', out = areaId(a) === 'town' && !D.roomAt(a.x, a.y);
+    if (MOM.festDue(a, today, fest, out)) {   // 🎪 a festival surprise: help out, a little reward, closer with the one you helped
+      const f = MOM.festPick(a); MOM.festSent(a, today, f); const def = FOLK_DEF[f.who], it = f.item && D.ITEMS[f.item];
+      credit(a, f.money); if (it) addItem(a, f.item, 1); if (def) folkAdd(a, def, 2, 'fest'); joy(a, 10); a.sd = true;
+      send(a, { t: 'moment', title: f.title, lines: [...MOM.festLines(f, a.name), { x: `🎁 ได้ ${money(f.money)}${it ? ` + ${it.icon}${it.name}` : ''}${def ? ` · 💞 สนิทกับ${MOM.shortName(def.name)}มากขึ้น` : ''}`, sys: 1 }] });
+      continue;
+    }
     const kind = MOM.visitDue(a, today, rain, home) ? 'rain' : MOM.starDue(a, today, night, out) ? 'stars' : null; if (!kind) continue;
     const id = MOM.pickFriend(a.folk, FOLK_DEF); if (!id) continue;
     const def = FOLK_DEF[id], who = MOM.shortName(def.name), m = a.moments;
