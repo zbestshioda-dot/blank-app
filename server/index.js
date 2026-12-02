@@ -3771,7 +3771,8 @@ function act(a, m) {
   if (!s) return;
   if (a.down) return toast(a, 'คุณหมดสติอยู่ ทำอะไรไม่ได้', '💤', false);
   const homeGate = s.type === 'gate' && /^town_from_/.test(s.to || '') && m.a === 'go';   // 🏙️ 'back to town' works from anywhere in that area (button under the phone)
-  if (areaId(a) !== s.area || !homeGate && Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
+  const phoneMkt = m.ph && s.type === 'market' && /^(list|bid|unbid|fill|unlist|buy|sell|pickup)$/.test(m.a || '');   // 📱 the market app works from anywhere
+  if (!phoneMkt && (areaId(a) !== s.area || !homeGate && Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9)) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
   if (s.type === 'wpray' && m.a === 'brahmin') {   // 🔱 secret career: virtue 1000 unlocks the brahmin at the temple
     if ((a.virtue || 0) < 1000) return toast(a, 'ต้องมีค่าความดีถึง 1000 ก่อน', '🔱', false);
     return apply(a, 'brahmin');
