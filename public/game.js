@@ -838,7 +838,8 @@ setInterval(() => {
   if (G && ws.readyState === 1 && lastMsgT && Date.now() - lastMsgT > 8000) { lastMsgT = Date.now(); try { ws.close(); } catch { } }
   else if (ws.readyState === 0 && Date.now() - connT > 8000 || ws.readyState === 3 && Date.now() - connT > 5000) connect();   // stuck dialling, or closed and the retry timer was lost while asleep
 }, 2000);
-function send(o) { if (o.t === 'act' && panel?.ph && o.st === panel.st) o.ph = 1;   // 📱 market app: works from anywhere
+function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
+  if (o.t === 'act' && panel?.ph && o.st === panel.st) o.ph = 1;   // 📱 market app: works from anywhere
   if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 let fixId = 0;                          // the server's last position correction we have applied
 const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
@@ -5412,6 +5413,7 @@ function bindPanel(root) {
     if (m.fn) return FN[m.fn](m, root);
     send(m);
   });
+  if (root.querySelector('.bagSlots')) bagDrag(root);
   const gs = root.querySelector('#godSpd');
   if (gs) { gs.oninput = () => { $('#godSpdV').textContent = (+gs.value).toFixed(1); }; gs.onchange = () => send({ t: 'god', op: 'speed', v: +gs.value }); }
   const f = root.querySelector('#chatForm'); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); if (!i.value.trim()) return; const ch = chatTab === 'all' ? 'world' : chatTab; if (!worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; };
@@ -5781,6 +5783,7 @@ const FN = {
   mailReply: m => { panel.to = m.to; refreshPanel(true); $('#mailText')?.focus(); },
   mtab(m) { Object.assign(panel, m.set); refreshPanel(true); },
   fbd(m) { panel.bd = m.d; try { localStorage.lt_bd = m.d; } catch {} refreshPanel(true); },
+  lock(m) { const id = m.item; LOCKS.has(id) ? LOCKS.delete(id) : LOCKS.add(id); try { localStorage.setItem('lt_lock', JSON.stringify([...LOCKS])); } catch { } FX.play('click'); refreshPanel(true); },
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
   qtab(m) { Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && panel.gtab !== 'wear'); refreshPanel(true); },
@@ -7357,6 +7360,42 @@ function folksPanel() {
 }
 // ⭐ starred bag items (this device): always listed first in the bag and in the gift list, so a gift is found before the NPC walks off
 const STARS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_star') || '[]'); } catch { return []; } })());
+// 🎒 bag slots: hold = info card · drag onto 📦 กล่อง (at home) = put into the box
+let bagTipEl = null;
+const bagTipOff = () => { bagTipEl?.remove(); bagTipEl = null; };
+function bagTip(s, id) {
+  const it = G.items[id]; if (!it) return; bagTipOff(); FX.play('click');
+  const d = bagTipEl = document.createElement('div'); d.className = 'bagTip';
+  d.innerHTML = `<div class="bdHead">${itemIco(id, 48, 40)}<div><b>${esc(it.name)}</b>${rarTag(id)}<small>มี ${(me.inv[id] || 0).toLocaleString()} ชิ้น · ${money(it.base)}/ชิ้น${LOCKS.has(id) ? ' · 🔒' : ''}</small></div></div>${it.eat ? `<small>เมื่อกิน: ${eatText(it.eat)}</small>` : ''}${it.desc ? `<small>${esc(it.desc)}</small>` : ''}`;
+  document.body.appendChild(d); bindSpr(d); const r = s.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+  d.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = (r.top - h - 8 < 6 ? r.bottom + 8 : r.top - h - 8) + 'px';
+}
+function bagDrag(root) {
+  const boxEl = () => root.querySelector('.bagCats .bhome[data-m*="hbox"]'), over = (el, e) => { const r = el?.getBoundingClientRect(); return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  root.querySelectorAll('.bagSlots .bslot[data-m]').forEach(s => {
+    let id; try { id = JSON.parse(s.dataset.m).set?.gsel; } catch { } if (!G.items[id]) return;
+    let st = null;   // { x, y, held, ghost }
+    s.addEventListener('touchmove', e => { if (st && (st.held || st.ghost)) e.preventDefault(); }, { passive: false });   // a hold or a drag must not scroll the grid
+    s.onpointerdown = e => {
+      if (e.button) return; st = { x: e.clientX, y: e.clientY };
+      const t = setTimeout(() => { if (st && !st.ghost) { st.held = 1; bagTip(s, id); } }, 450);
+      const mv = e2 => {
+        if (!st || (!st.ghost && Math.hypot(e2.clientX - st.x, e2.clientY - st.y) < 10)) return;
+        clearTimeout(t); bagTipOff(); const b = boxEl(); if (!b) return;
+        if (!st.ghost) { const g = st.ghost = s.cloneNode(true); g.removeAttribute('data-m'); g.className = 'bslot bghost'; g.style.width = s.offsetWidth + 'px'; g.style.height = s.offsetHeight + 'px'; document.body.appendChild(g); bindSpr(g); }
+        st.ghost.style.left = e2.clientX - s.offsetWidth / 2 + 'px'; st.ghost.style.top = e2.clientY - s.offsetHeight / 2 + 'px'; b.classList.toggle('drop', over(b, e2));
+      };
+      const up = e2 => {
+        clearTimeout(t); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); bagTipOff();
+        if (st?.ghost) { st.ghost.remove(); const b = boxEl(); b?.classList.remove('drop'); if (e2.type === 'pointerup' && over(b, e2)) FN.boxPut({ item: id }); }
+        if (st?.ghost || st?.held) hamDragged = Date.now();   // the click after a hold/drag must not also select
+        st = null;
+      };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    };
+  });
+}
+const LOCKS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_lock') || '[]'); } catch { return []; } })());
 const starFirst = (a, b) => (STARS.has(b[0]) ? 1 : 0) - (STARS.has(a[0]) ? 1 : 0);
 function folkGiftPanel(p) {
   const f = FOLKS?.find(x => x.id === p.fid), skip = new Set(['petegg', 'fcbait']);
@@ -7974,6 +8013,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03bagDrag', d: '3 ธ.ค.', items: ['📦 ลากของในกระเป๋าไปวางที่ปุ่ม 📦 กล่อง (ตอนอยู่บ้าน) = เก็บเข้ากล่องเลย', '🔒 ล็อกของได้: ของที่ล็อกจะทิ้งหรือขายไม่ได้ กันกดพลาด', '👆 กดค้างที่ช่องของในกระเป๋า = เด้งบอกว่าคืออะไร มีกี่ชิ้น กินแล้วได้อะไร'] },
   { v: '2026-12-03fixbatch1', d: '3 ธ.ค.', items: ['🛠️ สมัครงานแล้วไม่มีอุปกรณ์: บอกให้ไปซื้อที่ 🛠️ ร้านอุปกรณ์ (เดิมบอกผิดเป็นโรงช่างคราฟ) · ส่งอุปกรณ์ไปอัปเกรดอยู่ก็ยังสมัคร/ทำงานได้', '💞 ซ่อนฉายาคู่แต่งงานบนหัวได้แล้ว: ตั้งค่าในหน้าแต่งตัว ข้างปุ่มซ่อนชุดอาชีพ', '↩️ เผลอซื้อรถด้วยเพชร แจ้งแอดมินขอคืนได้'] },
   { v: '2026-12-03petrefund', d: '3 ธ.ค.', items: ['↩️ เผลอซื้อสัตว์เลี้ยงผิดตัว แจ้งแอดมินขอคืนเพชร/เงินได้แล้ว (เหมือนชุด)'] },
   { v: '2026-12-03gemconf', d: '3 ธ.ค.', items: ['💎 ปุ่มซื้อด้วยเพชร 💎50 ขึ้นไป กลับมาถามยืนยัน "แตะอีกครั้งเพื่อซื้อ" แล้ว กันเผลอกด'] },
@@ -10090,7 +10130,7 @@ function renderPanel(p) {
         const sel = list.some(([id]) => id === p.gsel) || gl.includes(p.gsel) ? p.gsel : list[0]?.[0] || gl[0];
         const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) + (k === 'all' || k === 'use' ? gear.length : 0), [ic, ...nm] = l.split(' ');
           return B(`<span>${ic}</span><small>${nm.join(' ')}</small>${n ? `<i>${n}</i>` : ''}`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
-        const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot${it.rar ? ' r' + it.rar : ''}${id === sel ? ' on' : ''}`); }).join('')
+        const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}${LOCKS.has(id) ? '<b class="block">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot${it.rar ? ' r' + it.rar : ''}${id === sel ? ' on' : ''}`); }).join('')
           + gl.map(g => { const o = gInfo(g); return B(`<b style="font-size:30px">${o.icon}</b><i>${o.n}</i><s class="bnm">${esc(o.name)}</s>`, { fn: 'qtab', set: { gsel: g } }, `bslot${g === sel ? ' on' : ''}`); }).join('')
           + '<span class="bslot empty"></span>'.repeat((5 - (list.length + gl.length) % 5) % 5);
         const CATNM = { med: 'ยา', raw: 'วัตถุดิบ', food: 'ของกิน', fish: 'ปลา', use: 'ของใช้' };
@@ -10104,7 +10144,7 @@ function renderPanel(p) {
           det = `<div class="bdHead">${itemIco(sel, 84, 64)}<div><b>${esc(it.name)}</b>${rarTag(sel)}<small>${CATNM[catOf(sel)]} · มี ${q.toLocaleString()} ชิ้น</small></div></div>
             <div class="bdRows"><span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}${it.buff ? `<span>บัพ 20 นาที</span><b>${buffTxt(sel)}</b>` : ''}</div>
             ${it.desc ? `<div class="sub">${esc(it.desc)}</div>` : ''}${it.egg ? '<div class="sub">ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)</div>' : ''}
-            <div class="bdAct">${act}${(me.furniture || []).includes('cr_box') && atMyHome() ? B('📦 ใส่กล่อง', { fn: 'boxPut', item: sel }) : ''}${B(STARS.has(sel) ? '⭐ เลิกติดดาว' : '☆ ติดดาว', { fn: 'star', item: sel })}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel })}</div>`; }
+            <div class="bdAct">${act}${(me.furniture || []).includes('cr_box') && atMyHome() ? B('📦 ใส่กล่อง', { fn: 'boxPut', item: sel }) : ''}${B(STARS.has(sel) ? '⭐ เลิกติดดาว' : '☆ ติดดาว', { fn: 'star', item: sel })}${B(LOCKS.has(sel) ? '🔓 ปลดล็อก' : '🔒 ล็อก', { fn: 'lock', item: sel })}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel }, '', LOCKS.has(sel))}</div>`; }
         const sorts = [['cat', 'หมวด'], ['value', 'มูลค่า'], ['qty', 'จำนวน'], ['name', 'ชื่อ']].map(([k, l]) => B(l, { fn: 'qtab', set: { gsort: k } }, sort === k ? 'primary' : '')).join('');
         const fu = (me.furniture || []).filter(k => k !== 'sbed' && G.shop.furniture[fbase(k)] && !G.shop.furniture[fbase(k)].field), fg = fu.filter(k => G.shop.furniture[fbase(k)].cat === 'garden').length;
         // home storage sits at the bottom of the category column, like a category of its own
