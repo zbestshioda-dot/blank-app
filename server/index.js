@@ -2416,7 +2416,7 @@ const PET_LEASH = 800;
 const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
-  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
+  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'hfree', 'bf', 'bids',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
   'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
@@ -3481,6 +3481,19 @@ const tomeAt = a => { const n = (a.tome || []).length, s = ST['tome' + n], T = T
 tomeRoll(); setInterval(() => { try { tomeRoll(); } catch (e) { console.error('tomeRoll', e); } }, 15e3).unref?.();
 let tomeFirst = {}, tomeAnn = null;   // tomeAnn: how many tomes were awake at the last town announcement
 // 📕 a mystery letter for players 3+ days old who never found a tome (once)
+// 💌 small moments by mail (server/moments.js): ☁️ unsigned letters + townsfolk remembering the day you arrived
+const MOM = require('./moments');
+function momentsMail(a) {
+  if (!a.created || !a.login || a.login === '__meta') return;
+  const today = dayNum(), age = today - dayNum(a.created), i = MOM.cloudDue(a, age, today);
+  if (i >= 0) { MOM.cloudSent(a, today); setTimeout(() => sysMail(a, MOM.CLOUD[i] + '\n\n— ☁️', MOM.CLOUD_GIFT[i], MOM.CLOUD_FROM), 12000); }
+  const x = MOM.annivDue(a, age);
+  if (x) {
+    MOM.annivSent(a, x.d); const def = FOLK_DEF[MOM.closest(a.folk, FOLK_DEF)], who = MOM.shortName(def?.name) || 'พี่ฟ้า';
+    const items = x.d >= 30 && def?.love && D.ITEMS[def.love] ? { [def.love]: 1 } : null;
+    setTimeout(() => sysMail(a, MOM.annivText(x, a.name, who), { money: x.money, ...(items ? { items } : {}) }, `💌 ${who}`), 15000);
+  }
+}
 function tomeMail(a) {
   if (a.tomeMail || (a.tome || []).length || !a.created || now() - a.created < 3 * 864e5) return;
   a.tomeMail = 1; setTimeout(() => sysMail(a, '✉️ (ลายมือเอียงๆ หมึกสีแดง)\n"ดวงตาที่ไม่เคยหลับ รอคุณอยู่ที่ประตูหอสมุด\nมันลืมตาเฉพาะตอนที่ทั้งเมืองหลับ\nอย่าบอกใครว่าได้จดหมายนี้"', null, '❔ ไม่ทราบผู้ส่ง'), 8000);
@@ -6376,7 +6389,7 @@ function login(ws, m, pre) {
     a.garden = null; a.money += back; a.sd = true;
     setTimeout(() => a.ws === ws && toast(a, `ไร่ชานเมืองปิดแล้ว คืนค่าสวนของคุณเต็มจำนวน ${money(back)} 💰`, '🌾'), 6000);
   }
-  const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a);
+  const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a); momentsMail(a);
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street
