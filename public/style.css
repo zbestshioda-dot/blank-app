@@ -2636,3 +2636,9 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 /* pet icons: background by rarity (💎 pets: soft rainbow) */
 #panel .looks.rshop>.look.petcard canvas.pr1{background:radial-gradient(circle at 50% 40%,#f4f1ea,#d9d2c3)}#panel .looks.rshop>.look.petcard canvas.pr2{background:radial-gradient(circle at 50% 40%,#dff7d9,#9fd98f)}#panel .looks.rshop>.look.petcard canvas.pr3{background:radial-gradient(circle at 50% 40%,#dcefff,#8cc4f5)}#panel .looks.rshop>.look.petcard canvas.pr4{background:radial-gradient(circle at 50% 40%,#f1e2ff,#bf95ef)}#panel .looks.rshop>.look.petcard canvas.pr5{background:radial-gradient(circle at 50% 40%,#ffe9a8,#ffc94d)}
 #panel .looks.rshop>.look.petcard canvas.pgem{background:conic-gradient(from 200deg,#ffb3e6,#c9b3ff,#a8e6ff,#b8ffc9,#fff0a8,#ffb3e6)}
+.ppv{width:min(92vw,380px);background:#fffaf0;border-radius:20px;padding:12px;border:4px solid var(--pc);box-shadow:0 0 0 4px #fff,0 0 28px var(--pc);text-align:center;color:#4a3b2a}
+.ppv.gem{border-color:transparent;background:linear-gradient(#fffaf0,#fffaf0) padding-box,conic-gradient(from var(--ppa,0deg),#ff7ad9,#a78bff,#6fd8ff,#7dffa0,#ffe76f,#ff7ad9) border-box;animation:ppvSpin 4s linear infinite}
+@property --ppa{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes ppvSpin{to{--ppa:360deg}}
+.ppvT{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:17px;margin:0 4px 8px}.ppvT .rtag{font-style:normal}
+.ppv canvas{width:100%;border-radius:12px;display:block;image-rendering:pixelated;box-shadow:inset 0 0 0 2px rgba(0,0,0,.1)}
+.ppv p{margin:8px 4px 4px;font-size:14px}.ppvP{display:block;margin:2px 0 8px;font-size:16px}

@@ -5849,15 +5849,21 @@ const FN = {
     const id = m.id, pt = G.pets[id], meta = PET_AT?.pets[id]; if (!pt || !meta || !petImg) return;
     const W = 360, H = 220, C = PET_AT.cell, size = 110 * meta.sz;
     const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
-    box.innerHTML = `<b style="color:#fff">${pt.icon} ${esc(pt.name)}</b><canvas width="${W}" height="${H}" style="width:min(92vw,360px);aspect-ratio:${W}/${H};border-radius:14px;background:linear-gradient(#9fd47a,#6fae55)"></canvas><small style="color:#ddd">${esc(pt.desc)}</small><button type="button">ปิด</button>`;
-    document.body.appendChild(box); box.querySelector('button').onclick = () => box.remove();
+    const gem = pt.gem || pt.adm, col = ['#bdb5a4', '#bdb5a4', '#6cc35a', '#4ea2ee', '#a56ee8', '#f5b82e'][pt.rar] || '#bdb5a4';
+    box.innerHTML = `<div class="ppv ${gem ? 'gem' : ''}" style="--pc:${col}"><div class="ppvT"><span>${pt.icon} ${esc(pt.name)}</span><i class="rtag r${pt.rar}">${gem ? '💎 ' : ''}${G.fishRarity[pt.rar]}</i></div>
+      <canvas width="${W}" height="${H}" style="aspect-ratio:${W}/${H}"></canvas><p>${esc(pt.desc)}</p><b class="ppvP">${pt.gem ? '💎 ' + pt.gem : pt.price ? money(pt.price) : ''}</b><button type="button">ปิด</button></div>`;
+    document.body.appendChild(box); box.querySelector('button').onclick = () => box.remove(); box.onclick = e => { if (e.target === box) box.remove(); };
     const g = box.querySelector('canvas').getContext('2d'), parts = []; let fxAt = 0;
     const loop = t => {
       if (!box.isConnected) return;
       const cyc = (t / 4500) % 1, walk = cyc < .8, u = walk ? cyc / .8 : 0, back = u > .5, x = walk ? (back ? 1 - (u - .5) * 2 : u * 2) * (W - 160) + 80 : 80;
       const fl = PET_FLOAT.has(id), h = fl ? 18 + Math.sin(t / 380) * 5 : PET_HOP.has(id) && walk ? Math.abs(Math.sin(t / 160)) * 16 : walk ? Math.abs(Math.sin(t / 160)) * 3 : 0;
       const py = H - 40, grp = walk ? 2 : 0, nf = meta.n[grp], fr = walk ? Math.floor(t / 140) % Math.max(1, nf) : 0;
-      g.clearRect(0, 0, W, H);
+      const sky = g.createLinearGradient(0, 0, 0, H); if (gem) { sky.addColorStop(0, '#2a1d5c'); sky.addColorStop(.7, '#5b3d9e'); } else { sky.addColorStop(0, '#bfe6ff'); sky.addColorStop(.7, '#eaf7ff'); }
+      g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      if (gem) for (let i = 0; i < 26; i++) { const sx = (i * 137) % W, sy = (i * 61) % (H - 70), a = .4 + .6 * Math.abs(Math.sin(t / 600 + i)); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(sx, sy, 2, 2); }
+      else { g.fillStyle = '#fff'; for (const [cx, cy] of [[60, 40], [250, 28]]) { const ox = ((cx + t / 60) % (W + 80)) - 40; g.beginPath(); g.arc(ox, cy, 14, 0, 7); g.arc(ox + 16, cy - 6, 16, 0, 7); g.arc(ox + 34, cy, 13, 0, 7); g.fill(); } }
+      g.fillStyle = gem ? '#3e2a78' : '#7cc45e'; g.fillRect(0, H - 58, W, 58); g.fillStyle = gem ? '#4d3590' : '#8fd36d'; for (let i = 0; i < W; i += 24) g.fillRect(i, H - 58, 12, 4);
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, py, size * .32, size * .1, 0, 0, 7); g.fill();
       const old = ctx; ctx = g; try { if (pt.aura) petAura(x, py, h, size, size, t, pt.aura); else if (pt.rar >= 5) petGlow(x, py - h - size * .45, size, t); } finally { ctx = old; }
       g.save(); g.imageSmoothingEnabled = false; g.translate(x, py - h); if (walk && back) g.scale(-1, 1);
@@ -7968,6 +7974,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03ppvframe', d: '3 ธ.ค.', items: ['🖼️ หน้าดูตัวสัตว์เลี้ยงมีกรอบสวยตามความแรร์ ฉากท้องฟ้า (สัตว์เพชร: ฉากกลางคืนมีดาว กรอบสีรุ้ง)'] },
   { v: '2026-12-03petrarbg', d: '3 ธ.ค.', items: ['🎨 ไอคอนสัตว์เลี้ยงมีพื้นหลังสีตามความแรร์ (เทา เขียว ฟ้า ม่วง ทอง · สัตว์เพชรสีรุ้ง)'] },
   { v: '2026-12-03petpreview', d: '3 ธ.ค.', items: ['👁️ ร้านสัตว์เลี้ยง: กด "ดูตัว" เห็นสัตว์เดินพร้อมออร่า + เอฟเฟกต์ก่อนซื้อ'] },
   { v: '2026-12-03spiccrop', d: '3 ธ.ค.', items: ['🖼️ รูปพื้นหลังหน้าโชว์: เลือกรูปแล้วลากเลื่อน + ซูมได้ก่อนกดใช้'] },
