@@ -1535,6 +1535,7 @@ setInterval(() => { try { if (online.size || zn) znTick(); } catch (e) { console
 // where they rose and only chase a player inside their range; get far enough away and they give up.
 const TX = require('./toxic');
 function txEnter(a) {
+  if (a.ride) { a.ride = ''; a.mvb = moveCap(a); markMe(a); sendRoster(); }   // ⛏️ no vehicles in the mine
   const g = D.GATES.toxic_in; a.tox = { nodes: TX.roll(walkableIn('toxic'), [[g.x, g.y]]) }; send(a, { t: 'tox', n: a.tox.nodes });
   toast(a, GR.best(a, 'ppe') ? '☠️ ป่าพิษ: ใส่ชุด PPE แล้ว ปลอดภัยจากอากาศพิษ · ระวังซอมบี้!' : '☠️ ไม่มีชุด PPE! อากาศพิษกินสุขภาพทุกวินาที รีบออกหรือไปซื้อที่ 🔨 โรงช่างคราฟ', '☠️', !!GR.best(a, 'ppe'));
 }
@@ -7112,6 +7113,7 @@ function onMessage0(ws, raw) {
       else {
         const v = D.VEHICLES[k]; if (!v || !(a.vehicles || []).includes(k)) return;
         if (a.cast) return toast(a, 'เก็บเบ็ดก่อนถึงจะขึ้นรถได้', '🎣', false);
+        if (areaId(a) === 'toxic') return toast(a, '⛏️ ในเหมืองป่าพิษห้ามใช้พาหนะ เดินเท่านั้น', '⛏️', false);
         if (ww?.wolves.has(a.id)) return toast(a, '🐺 หมาป่าขี่พาหนะไม่ได้! วิ่งล่าด้วยขาตัวเอง', '🐺', false);
         if (a.pass) hopOff(a);
         if (v.license && !hasLic(a, v.license)) return toast(a, licExpired(a, 'driving') ? 'ใบขับขี่หมดอายุ! ต่ออายุที่โชว์รูมรถก่อนขับ' : 'ต้องมีใบขับขี่ก่อน', '🪪', false);
