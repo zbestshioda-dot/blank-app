@@ -3453,7 +3453,7 @@ function stepPets(dt) {
   for (const id of [...PETST.keys()]) if (!P.has(id)) PETST.delete(id);
 }
 const vis0 = q => areaOf(q.x, q.y)?.id === areaOf(P.get(myId)?.x, P.get(myId)?.y)?.id;
-const PET_FACE_L = new Set(['rabbit']);
+const PET_FACE_L = new Set(['rabbit', 'diamondham']);
 const PET_HOP = new Set(['rabbit', 'lop', 'chick', 'alienblob', 'frog', 'slime', 'sakurabun']), PET_FLOAT = new Set(['moonjelly', 'robodog', 'ghostcat', 'cloudsheep', 'ufo', 'phoenix']);   // side frames drawn facing left (the rest face right)
 function drawPet(q, X, Y, t) {
   if (!PET_AT || !petImg) return;
@@ -7974,6 +7974,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03hamfix', d: '3 ธ.ค.', items: ['🐹 แก้แฮมสเตอร์เพชรเดินถอยหลัง หันหน้าตามทางเดินแล้ว'] },
   { v: '2026-12-03ppvframe', d: '3 ธ.ค.', items: ['🖼️ หน้าดูตัวสัตว์เลี้ยงมีกรอบสวยตามความแรร์ ฉากท้องฟ้า (สัตว์เพชร: ฉากกลางคืนมีดาว กรอบสีรุ้ง)'] },
   { v: '2026-12-03petrarbg', d: '3 ธ.ค.', items: ['🎨 ไอคอนสัตว์เลี้ยงมีพื้นหลังสีตามความแรร์ (เทา เขียว ฟ้า ม่วง ทอง · สัตว์เพชรสีรุ้ง)'] },
   { v: '2026-12-03petpreview', d: '3 ธ.ค.', items: ['👁️ ร้านสัตว์เลี้ยง: กด "ดูตัว" เห็นสัตว์เดินพร้อมออร่า + เอฟเฟกต์ก่อนซื้อ'] },
