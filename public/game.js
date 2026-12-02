@@ -5845,6 +5845,30 @@ const FN = {
     if (m.op === 'post') { const e = root.querySelector('#ideaIn'); if (e) e.value = ''; fbImg = ''; refreshPanel(true); }
   },
   fbSnap: () => fbSnap(), fbAlbum: () => fbAlbum(), fbClr() { fbImg = ''; refreshPanel(true); },
+  petPreview(m) {   // 👁️ try a pet before buying: it walks back and forth with its aura and effects
+    const id = m.id, pt = G.pets[id], meta = PET_AT?.pets[id]; if (!pt || !meta || !petImg) return;
+    const W = 360, H = 220, C = PET_AT.cell, size = 110 * meta.sz;
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
+    box.innerHTML = `<b style="color:#fff">${pt.icon} ${esc(pt.name)}</b><canvas width="${W}" height="${H}" style="width:min(92vw,360px);aspect-ratio:${W}/${H};border-radius:14px;background:linear-gradient(#9fd47a,#6fae55)"></canvas><small style="color:#ddd">${esc(pt.desc)}</small><button type="button">ปิด</button>`;
+    document.body.appendChild(box); box.querySelector('button').onclick = () => box.remove();
+    const g = box.querySelector('canvas').getContext('2d'), parts = []; let fxAt = 0;
+    const loop = t => {
+      if (!box.isConnected) return;
+      const cyc = (t / 4500) % 1, walk = cyc < .8, u = walk ? cyc / .8 : 0, back = u > .5, x = walk ? (back ? 1 - (u - .5) * 2 : u * 2) * (W - 160) + 80 : 80;
+      const fl = PET_FLOAT.has(id), h = fl ? 18 + Math.sin(t / 380) * 5 : PET_HOP.has(id) && walk ? Math.abs(Math.sin(t / 160)) * 16 : walk ? Math.abs(Math.sin(t / 160)) * 3 : 0;
+      const py = H - 40, grp = walk ? 2 : 0, nf = meta.n[grp], fr = walk ? Math.floor(t / 140) % Math.max(1, nf) : 0;
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, py, size * .32, size * .1, 0, 0, 7); g.fill();
+      const old = ctx; ctx = g; try { if (pt.aura) petAura(x, py, h, size, size, t, pt.aura); else if (pt.rar >= 5) petGlow(x, py - h - size * .45, size, t); } finally { ctx = old; }
+      g.save(); g.imageSmoothingEnabled = false; g.translate(x, py - h); if (walk && back) g.scale(-1, 1);
+      g.drawImage(petImg, (grp * 4 + fr) * C, meta.row * C, C, C, -size / 2, -size + size * .03, size, size); g.restore();
+      if (pt.fx && t > fxAt) { fxAt = t + (walk ? 420 : 1300); parts.push({ x: x + (Math.random() - .5) * 60, y: py - h - size * .4, t0: t }); }
+      g.textAlign = 'center';
+      for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i], k = (t - q.t0) / 1400; if (k >= 1) { parts.splice(i, 1); continue; } g.globalAlpha = 1 - k; g.font = `${Math.round(22 + 6 * k)}px sans-serif`; g.fillText(pt.fx, q.x, q.y - k * 70); }
+      g.globalAlpha = 1; requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  },
   petName(m) { const cur = me.pnames?.[m.id] || ''; const n = prompt(`ตั้งชื่อ${G.pets[m.id]?.name || 'สัตว์เลี้ยง'} (ไม่เกิน 12 ตัวอักษร · เว้นว่าง = ลบชื่อ)`, cur); if (n === null) return; send({ t: 'pet.name', id: m.id, name: n.trim() }); },
   openMayor() { send({ t: 'mayor', op: 'view' }); openPanel({ kind: 'mayor' }); },
   mayor(m, root) {
@@ -7944,6 +7968,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03petpreview', d: '3 ธ.ค.', items: ['👁️ ร้านสัตว์เลี้ยง: กด "ดูตัว" เห็นสัตว์เดินพร้อมออร่า + เอฟเฟกต์ก่อนซื้อ'] },
   { v: '2026-12-03spiccrop', d: '3 ธ.ค.', items: ['🖼️ รูปพื้นหลังหน้าโชว์: เลือกรูปแล้วลากเลื่อน + ซูมได้ก่อนกดใช้'] },
   { v: '2026-12-03shadowfix', d: '3 ธ.ค.', items: ['🐈‍⬛ เสือดำเงาไม่เดินถอยหลังแล้ว'] },
   { v: '2026-12-03minenoride', d: '3 ธ.ค.', items: ['⛏️ เหมืองป่าพิษ: ห้ามใช้พาหนะ เข้าไปแล้วลงรถเอง ต้องเดินขุด'] },
@@ -10022,7 +10047,7 @@ function renderPanel(p) {
       const shopMode = p.kind === 'petshop', have = me.pets || [], ids = Object.keys(G.pets).filter(id => (!G.pets[id].until || !shopMode && (me.pets || []).includes(id)) && (!G.pets[id].adm || (me.pets || []).includes(id))).sort((a, b) => !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
       const card = id => { const pt = G.pets[id], own = have.includes(id), on = me.pet === id;
         const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
-        const nm = me.pnames?.[id], nameBtn = own && !shopMode ? B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : '';
+        const nm = me.pnames?.[id], nameBtn = own && !shopMode ? B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
         return `<div class="look fcard petcard ${on ? 'on' : ''}"><canvas data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
       const mine = ids.filter(id => have.includes(id)), shop = ids.filter(id => !have.includes(id));
       const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
@@ -12922,6 +12947,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml };   // read-only hooks for automated UI tests
+window.__lt = { PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
