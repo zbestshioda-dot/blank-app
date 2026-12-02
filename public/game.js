@@ -5767,10 +5767,7 @@ const FN = {
     inp.value = ''; inp.onchange = () => {
       const f = inp.files?.[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image();
       im.onerror = () => toast('เปิดรูปนี้ไม่ได้', '🖼️', false);
-      im.onload = () => { URL.revokeObjectURL(url); const W = 520, H = 300, c = document.createElement('canvas'); c.width = W; c.height = H; const k = Math.max(W / im.width, H / im.height);
-        c.getContext('2d').drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
-        let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 110000 && q > .3) { q -= .1; d = c.toDataURL('image/jpeg', q); }
-        send({ t: 'spic', data: d }); };
+      im.onload = () => { URL.revokeObjectURL(url); spicCrop(im); };
       im.src = url; };
     inp.click();
   },
@@ -6892,6 +6889,30 @@ const SHOW_BG = [['ท้องฟ้า', '#cfe8f7', '#eaf5dc', '#c9b48a'], ['�
   ['พระอาทิตย์ตก', '#ff9a6b', '#ffd59a', '#8a5a3c'], ['กลางคืน', '#151a3d', '#3b3f7a', '#2b2b3a'], ['อวกาศ', '#05030f', '#3a1d6e', '#23183d'], ['ป่า', '#9fd9a0', '#d9f2c4', '#5e8a3a'],
   ['ทะเลทราย', '#ffd68a', '#fff0c9', '#e0b25c'], ['ลาวา', '#3a0a0a', '#c0391b', '#2a1414'], ['ซากุระ', '#ffc9de', '#fff0f5', '#e7a3bd'], ['ทอง', '#fff1a8', '#ffe066', '#c9962e']];
 const showBg = i => { const b = SHOW_BG[i] || SHOW_BG[0]; return `background:linear-gradient(${b[1]},${b[2]} 70%,${b[3]} 70%)`; };
+// 🖼️ place the album picture in the showcase frame: drag to slide it, the slider (or two fingers) zooms, then it is cut to 520x300
+function spicCrop(im) {
+  const W = 520, H = 300, base = Math.max(W / im.width, H / im.height); let z = 1, ox = 0, oy = 0;
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
+  box.innerHTML = `<b style="color:#fff">👆 ลากเพื่อเลื่อนรูป · ปรับซูมด้านล่าง</b><canvas width="${W}" height="${H}" style="width:min(92vw,520px);aspect-ratio:${W}/${H};border-radius:12px;touch-action:none;cursor:grab;background:#000"></canvas>
+    <input type="range" min="1" max="4" step="0.01" value="1" style="width:min(80vw,400px)"><div style="display:flex;gap:10px"><button type="button" class="sc-no">ยกเลิก</button><button type="button" class="primary sc-ok">✅ ใช้รูปนี้</button></div>`;
+  document.body.appendChild(box);
+  const cv = box.querySelector('canvas'), g = cv.getContext('2d'), rg = box.querySelector('input');
+  const clamp = () => { const k = base * z, mx = Math.max(0, (im.width * k - W) / 2), my = Math.max(0, (im.height * k - H) / 2); ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy)); };
+  const draw = () => { clamp(); const k = base * z; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.drawImage(im, (W - im.width * k) / 2 + ox, (H - im.height * k) / 2 + oy, im.width * k, im.height * k); };
+  const pts = new Map(); let pinch = 0;
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); };
+  cv.onpointermove = e => {
+    const p = pts.get(e.pointerId); if (!p) return; const sc = W / cv.getBoundingClientRect().width;
+    if (pts.size === 1) { ox += (e.clientX - p[0]) * sc; oy += (e.clientY - p[1]) * sc; }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { z = Math.max(1, Math.min(4, z * d / pinch)); rg.value = z; } pinch = d; }
+    draw(); };
+  cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); pinch = 0; };
+  rg.oninput = () => { z = +rg.value; draw(); };
+  box.querySelector('.sc-no').onclick = () => box.remove();
+  box.querySelector('.sc-ok').onclick = () => { draw(); let q = .8, d = cv.toDataURL('image/jpeg', q); while (d.length > 110000 && q > .3) { q -= .1; d = cv.toDataURL('image/jpeg', q); } send({ t: 'spic', data: d }); box.remove(); };
+  draw();
+}
 const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sh.spic || '') ? `background:url(${sh.spic}) center/cover` : showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
 // 🐣 the egg wobbles, cracks, splits and falls apart (4 pictures), then the pet is shown
 function eggCrack(tier, done) {
@@ -7923,6 +7944,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03spiccrop', d: '3 ธ.ค.', items: ['🖼️ รูปพื้นหลังหน้าโชว์: เลือกรูปแล้วลากเลื่อน + ซูมได้ก่อนกดใช้'] },
   { v: '2026-12-03shadowfix', d: '3 ธ.ค.', items: ['🐈‍⬛ เสือดำเงาไม่เดินถอยหลังแล้ว'] },
   { v: '2026-12-03minenoride', d: '3 ธ.ค.', items: ['⛏️ เหมืองป่าพิษ: ห้ามใช้พาหนะ เข้าไปแล้วลงรถเอง ต้องเดินขุด'] },
   { v: '2026-12-03wwnoride', d: '3 ธ.ค.', items: ['🐺 คืนหมาป่า: หมาป่าขี่พาหนะไม่ได้แล้ว (กลายร่างแล้วลงรถเอง) ต้องวิ่งล่าด้วยขา'] },
@@ -12900,6 +12922,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml };   // read-only hooks for automated UI tests
+window.__lt = { PF, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
