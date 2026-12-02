@@ -6240,7 +6240,7 @@ function dialog(opts) {
 }
 function dialogClose() { dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
 // tap anywhere outside the talk box = leave the conversation (long choice lists hid the ✕); that tap does nothing else
-addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); dialogClose(); }, true);
+addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); const mq = dlgQ.npc === 'misnpc' && dlgQ.choices; dialogClose(); if (mq) send({ t: 'mission', op: 'unask' }); }, true);   // closed a mission question without answering: the person asks again in a moment
 function dlgRender() {
   const d = $('#dlg'); if (!d || !dlgQ) return;
   const line = dlgQ.lines[dlgQ.i] || '', last = dlgQ.i >= dlgQ.lines.length - 1, done = dlgQ.shown >= line.length;
@@ -7288,7 +7288,7 @@ function journalPanel(p) {
 function folksPanel() {
   if (!FOLKS) return `<h2>💞 ชาวเมือง</h2><div class="sub">กำลังโหลด...</div>`;
   const row = f => `<div class="item folkRow"><div class="em">${folkFace(f) || '🙂'}</div><div class="nm"><b>${esc(f.name)}</b> ${f.today ? '🎂' : ''}<small>${FOLK_LVN[f.lv]} · ${heartBar(f.p, f.lv)}</small>
-    <small>${esc(f.doing || '')}${f.bday ? ` · 🎂 ${f.bday[1]} ${G.months?.[f.bday[0] - 1] || ''}` : ''}</small><small>${f.love ? `💖 ชอบที่สุด: ${G.items[f.love]?.icon || ''}${esc(G.items[f.love]?.name || '')} · ` : ''}${f.likes.length ? `❤️ ชอบ: ${f.likes.map(i => G.items[i]?.icon || '').join(' ')}` : '❔ ลองให้ของดูว่าชอบอะไร'}</small>
+    <small>${esc(f.doing || '')}${f.bday ? ` · 🎂 ${f.bday[1]} ${G.months?.[f.bday[0] - 1] || ''}` : ''}</small><small>${f.love ? `💛 ชอบที่สุด: ${G.items[f.love]?.icon || ''}${esc(G.items[f.love]?.name || '')} · ` : ''}${f.likes.length ? `❤️ ชอบ: ${f.likes.map(i => G.items[i]?.icon || '').join(' ')}` : '❔ ลองให้ของดูว่าชอบอะไร'}</small>
     ${f.rel?.length ? `<small>🔗 ${f.rel.filter(r => r.w).map(r => `${r.ic} ${esc(r.n)}: ${esc(r.d)}`).join(' · ')}${f.rel.some(r => !r.w) ? `${f.rel.some(r => r.w) ? ' · ' : ''}🔒 ความลับอีก ${f.rel.filter(r => !r.w).length} เรื่อง (สนิทถึง "เพื่อนสนิท" ถึงจะรู้)` : ''}</small>` : ''}
     <small>${f.talked ? '✅ คุยแล้ววันนี้' : '💬 ยังไม่ได้คุยวันนี้'} · ${f.gave ? '✅ ให้ของแล้ว' : '🎁 ยังไม่ได้ให้ของ'}</small>
     ${f.req ? `<small class="folkReq${f.req.done ? ' done' : ''}">📋 ${f.req.done ? 'ช่วยแล้ววันนี้ ✅' : `ขอ ${reqTxt(f.req)} (มี ${Math.min(me.inv?.[f.req.item] || 0, f.req.n)}/${f.req.n}) · ได้ ${money(f.req.pay)} · หาได้ที่${whereGet(f.req.item)}`}</small>` : ''}</div></div>`;
@@ -7303,8 +7303,8 @@ const starFirst = (a, b) => (STARS.has(b[0]) ? 1 : 0) - (STARS.has(a[0]) ? 1 : 0
 function folkGiftPanel(p) {
   const f = FOLKS?.find(x => x.id === p.fid), skip = new Set(['petegg', 'fcbait']);
   const inv = Object.entries(me.inv || {}).filter(([id, n]) => n > 0 && G.items[id] && !skip.has(id)).sort((a, b) => starFirst(a, b) || (G.items[b[0]].base || 0) - (G.items[a[0]].base || 0));
-  const rows = inv.map(([id, n]) => { const tag = (STARS.has(id) ? ' ⭐' : '') + (f?.love === id ? ' 💖' : f?.likes?.includes(id) ? ' ❤️' : ''); return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(G.items[id].name)}${tag}<small>มี ${n}</small></div>${B('ให้', { fn: 'folkGive', npc: p.npc, item: id }, 'good')}</div>`; }).join('') || '<div class="sub">กระเป๋าว่าง ลองซื้อขนมหรือของฝากมาให้ดูนะ</div>';
-  return `<h2>🎁 ให้ของขวัญ${f ? ' · ' + esc(f.name) : ''}</h2><div class="sub">ให้ได้วันละ 1 ชิ้น · ❤️ ของที่ชอบ +3 · 💖 ของโปรด +6 · อย่างอื่น +1${f?.today ? ' · 🎂 วันนี้วันเกิด แต้ม x2!' : ''}</div><div class="list">${rows}</div>`;
+  const rows = inv.map(([id, n]) => { const tag = (STARS.has(id) ? ' ⭐' : '') + (f?.love === id ? ' 💛+6' : f?.likes?.includes(id) ? ' ❤️+3' : ''); return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(G.items[id].name)}${tag}<small>มี ${n}</small></div>${B('ให้', { fn: 'folkGive', npc: p.npc, item: id }, 'good')}</div>`; }).join('') || '<div class="sub">กระเป๋าว่าง ลองซื้อขนมหรือของฝากมาให้ดูนะ</div>';
+  return `<h2>🎁 ให้ของขวัญ${f ? ' · ' + esc(f.name) : ''}</h2><div class="sub">ให้ได้วันละ 1 ชิ้น · ❤️ ของที่ชอบ +3 · 💛 ของโปรด +6 · อย่างอื่น +1${f?.today ? ' · 🎂 วันนี้วันเกิด แต้ม x2!' : ''}</div><div class="list">${rows}</div>`;
 }
 const openRecs = () => { send({ t: 'frecs' }); openPanel({ kind: 'fishrecs' }); };
 function fishRecsPanel() {
@@ -7914,6 +7914,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03heartq', d: '3 ธ.ค.', items: ['💛 ของโปรดชาวเมืองเปลี่ยนเป็นหัวใจสีทอง 💛+6 แยกจากของที่ชอบ ❤️+3 ชัดเจน ไม่ต้องเปิดสมุด', '💬 เควสคุยกับ NPC (เช่น อบรมปฐมพยาบาล คุยกับนุ่น): ปิดคำถามเผลอไป รอแป๊บเดียวเขาจะถามใหม่'] },
   { v: '2026-12-03jobpay', d: '3 ธ.ค.', items: ['💼 มินิเกมงานอาชีพได้ค่าแรงเพิ่ม 5–45% (แคชเชียร์ ตำรวจ ได้มากสุด) · 🔪 หั่นผัก (ใครก็เล่นได้) ลดลงเล็กน้อย ให้งานจริงคุ้มกว่า'] },
   { v: '2026-12-03fishtip', d: '3 ธ.ค.', items: ['🏪 ร้านสะดวกซื้อ: ของกินบอกค่าอิ่ม (🍚อิ่ม+) บนการ์ดแล้ว', '💼 หน้าสมัครงานอ่านง่ายขึ้น: รายละเอียดงานกด «ดูรายละเอียด»', '🗺️ มือถือ: ไอคอนบนแผนที่ใหญ่ขึ้น กดง่ายขึ้น', '🎣 คำแนะนำตอนปลาติดเบ็ดชัดขึ้น: กดค้าง = กรอ · สายแดง = ปล่อยนิ้ว', '💬 ข้อความเหนือหัวไม่ทับแถบข่าวด้านบนแล้ว'] },
   { v: '2026-12-03tour', d: '3 ธ.ค.', items: ['👆 มือใหม่: มีไฟส่องสอนทีละปุ่ม (แผนที่ กระเป๋า มือถือ เมนู) · ดูซ้ำได้ที่ วิธีเล่น', '🍚 ตลาด: อาหารบอกแล้วว่ากินแล้วอิ่มเท่าไหร่', '🔋 มือถือลื่นขึ้น (โหมดประหยัดแบตวาดน้ำครั้งเดียว) · ชื่อคนไม่โดนต้นไม้บังแล้ว', '📜 คอม: ภารกิจมือใหม่ย่อเหลือข้อเดียว กดหัวข้อเพื่อดูทั้งหมด', '⌨️ ปุ่ม «คีย์ลัด» ย้ายไปกลางล่าง ไม่ทับแชท'] },
@@ -8538,7 +8539,7 @@ const NEWS = [
   ] },
   { v: '2026-11-25z', d: '22 พ.ย.', items: [
     '💞 <b>ชาวเมืองมีชีวิตแล้ว!</b> แต่ละคนมีตารางของตัวเอง ไปทำงาน พักเที่ยง เดินเล่น และกลับบ้านตอนกลางคืน',
-    '💬 ชาวเมืองจำคุณได้: คุยวันละครั้ง ให้ของขวัญวันละชิ้น (ของที่ชอบ ❤️ ของโปรด 💖) ยิ่งสนิทยิ่งทักทายเป็นกันเอง ขึ้นระดับได้เงินรางวัล',
+    '💬 ชาวเมืองจำคุณได้: คุยวันละครั้ง ให้ของขวัญวันละชิ้น (ของที่ชอบ ❤️ ของโปรด 💛) ยิ่งสนิทยิ่งทักทายเป็นกันเอง ขึ้นระดับได้เงินรางวัล',
     '📋 ชาวเมืองขอให้ช่วยหาของวันละเรื่อง ช่วยแล้วได้เงินและความสนิท +4 · 📜 แอปบันทึกรวมคำขอเป็นเรื่องสั้นๆ แตะเพื่อดูรายละเอียด',
     '🎂 ชาวเมืองมีวันเกิด ให้ของวันนั้นได้ความสนิท x2 · ดูทุกคนได้ในแอป 💞 ชาวเมือง ในมือถือ',
   ] },
