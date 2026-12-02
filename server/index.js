@@ -803,29 +803,18 @@ function bidSell(a, id, q, min) {   // -> the fill (or null when nobody bought);
   toast(a, `📢 ขาย ${it.icon}${it.name} x${r.n} ให้คนที่ประกาศรับซื้อ ได้ ${money(got)}`, '💰');
   return r;
 }
-// ------------------------------------------------------------------ market: unsold listings are bought by the town at a fair price
-const LIST_AUTO = 3 * 864e5, LIST_AUTO_RATE = 0.4;   // after 3 days on the stall, at 40% of the market price
+// ------------------------------------------------------------------ market: unsold listings go back to the seller's bag after 7 days
+const LIST_AUTO = 7 * 864e5;   // (was: the town bought them at 40% after 3 days — new money from nowhere; now only players buy)
 function listingsTick() {
   const t = now();
   for (const o of accounts.values()) {
     { const back = BD.expire(o, t); if (back) { o.sd = true; dirty = true; wdAt = 0; if (o.ws) { toast(o, `📢 ประกาศรับซื้อครบ 3 วัน คืนเงินที่กันไว้ ${money(back)}`, '💰'); markMe(o); } else sysMail(o, `📢 ประกาศรับซื้อของคุณครบ 3 วันแล้ว คืนเงินที่กันไว้ ${money(back)} เข้ากระเป๋าแล้ว`); } }
     const L0 = o.listings || []; if (!L0.length) continue;
-    let total = 0, n = 0, keep = [];
-    for (const L of L0) {
-      if (!L.t) { L.t = t; o.sd = true; }
-      if (t - L.t < LIST_AUTO) { keep.push(L); continue; }
-      // the town pays a little more than an NPC shop (40% of market vs 30%), never above the asking price, and like an NPC sale it presses the price down
-      for (let i = 0; i < L.qty; i++) {
-        if (!market[L.item] || !D.ITEMS[L.item]) break;
-        total += Math.max(1, Math.min(L.price, marketPrice(L.item) * LIST_AUTO_RATE)); market[L.item].mult = Math.max(0.4, market[L.item].mult * 0.985);
-      }
-      n += L.qty;
-    }
-    if (!n) continue;
-    o.listings = keep; o.sd = true; dirty = true; wdAt = 0;
-    const got = Math.floor(total); credit(o, got); stat(o, 'psold', n);
-    if (o.ws) { quest(o, 'sell', n); toast(o, `🏪 ของที่วางขายครบ 3 วัน ตลาดรับซื้อให้ ${n} ชิ้น ได้ ${money(got)}`, '💰'); markMe(o); }
-    else { sysMail(o, `🏪 ของที่คุณวางขายไว้ครบ 3 วันแล้ว ตลาดกลางรับซื้อให้ ${n} ชิ้น (40% ของราคาตลาด) ได้เงิน ${money(got)} เข้ากระเป๋าแล้ว`); }
+    const back = L0.filter(L => (L.t || (L.t = t)) && t - L.t >= LIST_AUTO); if (!back.length) continue;
+    o.listings = L0.filter(L => !back.includes(L)); for (const L of back) addItem(o, L.item, L.qty); o.sd = true; dirty = true; wdAt = 0;
+    const n = back.reduce((s, L) => s + L.qty, 0), what = back.map(L => `${D.ITEMS[L.item]?.icon || ''}${D.ITEMS[L.item]?.name || L.item} x${L.qty}`).join(', ');
+    if (o.ws) { toast(o, `🏪 ของที่วางขายครบ 7 วันยังไม่มีคนซื้อ เก็บกลับเข้ากระเป๋าแล้ว ${n} ชิ้น`, '📦'); markMe(o); }
+    else sysMail(o, `🏪 ของที่คุณวางขายไว้ครบ 7 วันแล้วยังไม่มีคนซื้อ เก็บกลับเข้ากระเป๋าให้แล้ว: ${what}`);
   }
 }
 // 📊 which Thai calendar days each player was in town (for the admin stats: active players, retention); last 120 days kept

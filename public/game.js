@@ -7902,6 +7902,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03list7d', d: '3 ธ.ค.', items: ['🏪 ตลาดกลาง: ของที่วางขายอยู่ได้ 7 วัน ไม่มีคนซื้อจะกลับเข้ากระเป๋าเอง (เลิกให้ NPC รับซื้อแบบอัตโนมัติ)'] },
   { v: '2026-12-03markers', d: '3 ธ.ค.', items: ['🔴 ทางเข้าแมพ (ป่าพิษ วัด หมู่บ้าน) และศาลาประชาคมมีวงแดงบอกจุดแล้ว · ร้านที่ปิดอยู่เป็นวงเทาประ (ยังรู้ว่าประตูอยู่ตรงไหน)'] },
   { v: '2026-12-03bids', d: '3 ธ.ค.', items: ['📢 ตลาดกลางมี <b>ประกาศรับซื้อ</b>: อยากได้อะไรตั้งราคารับซื้อได้ (กันเงินไว้ 3 วัน) คนมีของกดขายให้ได้ทันทีแม้คุณออฟไลน์', '🏷️ วางขายของที่มีคนรับซื้อในราคาเท่าหรือสูงกว่า ขายให้คนรับซื้อทันที', '💸 ถ้ามีผู้เล่นรับซื้อของชิ้นไหนอยู่ NPC จะให้แค่ครึ่งราคา'] },
   { v: '2026-12-03gym160', d: '3 ธ.ค.', items: ['🚴 ปั่นจักรยานที่ยิมเพิ่มเพดานพลังงานได้ถึง 160 (เดิม 130)'] },
@@ -9689,7 +9690,7 @@ function renderPanel(p) {
         body = `<div class="list">${body}</div>`;
       }
       const pick = (me.jobs || []).some(j => j.mine && j.state === 'taken' && j.src === 'market') ? `<div class="jobbox ok">🛵 มีของต้องรับไปส่ง ${B('📦 รับของจากตลาด', { t: 'act', st, a: 'pickup' }, 'primary')}</div>` : '';
-      return `<h2>🏪 ตลาดกลาง</h2><div class="sub">${hoursTxt('market')} · ของที่วางขายครบ 3 วันแล้วยังไม่มีคนซื้อ ตลาด (NPC) จะรับซื้อให้ที่ 40% ของราคาตลาด (ขายให้ผู้เล่นด้วยกันได้ราคาดีกว่า)</div>${pick}${tabs}${body}`;
+      return `<h2>🏪 ตลาดกลาง</h2><div class="sub">${hoursTxt('market')} · ของที่วางขายครบ 7 วันแล้วยังไม่มีคนซื้อ จะกลับเข้ากระเป๋าให้เอง (มีแต่ผู้เล่นซื้อขายกัน)</div>${pick}${tabs}${body}`;
     }
     case 'fortune': {   // 🔮 tarot tent: pick a topic (3 face-down cards), one card a day; the new card flips over once
       const F = G.fortuneCfg, T = G.tarot || {}, ids = Object.keys(T), f = me.fortune;
