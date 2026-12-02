@@ -288,7 +288,7 @@ const HOUSE_PRICES = [], HOUSE_RENT = [];
 // homes belong to players, not to the plots: buy one from the estate agent and it stands on a free plot of the village
 // while you are online (the village is made of the homes of whoever is around). Tiers decide the starting floors / yard.
 const HOME_TIERS = [
-  { name: 'บ้านเล็ก', icon: '🏠', price: 20000, floors: 0, zones: 0, desc: 'บ้านชั้นเดียว สวนหน้าบ้าน แปลงผัก 2 แปลง · ต่อเติมทีหลังได้' },
+  { name: 'บ้านเล็ก', icon: '🏠', price: 0, floors: 0, zones: 0, desc: 'แจกฟรีทุกคน: บ้านชั้นเดียว มีเตียง สวนหน้าบ้าน แปลงผัก 2 แปลง · ต่อเติมทีหลังได้' },   // free since 2 Dec (server/freehome.js)
   { name: 'บ้านกลาง', icon: '🏡', price: 65000, floors: 1, zones: 1, desc: 'บ้าน 2 ชั้น + ขยายสวนให้แล้ว 1 โซน' },
   { name: 'บ้านใหญ่', icon: '🏘️', price: 160000, floors: 2, zones: 2, desc: 'บ้าน 3 ชั้นเต็ม + ขยายสวนให้แล้ว 2 โซน' },
 ];

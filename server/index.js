@@ -15,6 +15,7 @@ const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const KEEPER = require('./keeper');
 const CR = require('./craft');
+const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
 const BF = require('./buffs');   // 🍳 food buffs from the chef's dishes
 for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buff = ks;   // shown on the item and searchable in the market
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
@@ -2410,6 +2411,7 @@ const SAVE_KEYS = ['gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'r
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
+  'hfree', 'bf',   // 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
   'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
@@ -4607,14 +4609,14 @@ function act(a, m) {
       addItem(a, id, q); markMe(a); quest(a, 'buy', q);
       return toast(a, `ซื้อ ${it.icon}${it.name} x${q} ${money(unit * q)} · อนุโมทนาบุญ 🙏`, '🪔');
     }
-    case 'house.buy': case 'house.rent': return toast(a, 'ซื้อบ้านได้ที่คุณจิ๋ม สำนักงานอสังหาฯ (ทางเข้าหมู่บ้าน) 🏡', '🏡', false);
+    case 'house.buy': case 'house.rent': return toast(a, 'บ้านแจกฟรีแล้ว ดูบ้านของคุณได้ที่คุณจิ๋ม สำนักงานอสังหาฯ (ทางเข้าหมู่บ้าน) 🏡', '🏡', false);
     case 'house.sell': case 'estate.sell': {
       if (!a.hown) return toast(a, 'คุณยังไม่มีบ้าน', '🏠', false);
       if (m.a === 'sell' && s.type !== 'estate' && houses[s.house] !== a) return toast(a, 'นี่ไม่ใช่บ้านของคุณ', '🔒', false);
       // 💎 special pieces (diamonds, gifts, crafted, dungeon coins, auction) are not sold back: they move to storage (a.keep) for the next house
       const spec = k => { const f = D.FURNITURE[fbase(k)]; return !!f && (f.gem || f.gift || f.craft || f.dgc || D.AUC_LOTS.includes(fbase(k))); };
       const kept = (a.furniture || []).filter(k => spec(k) && !(a.keep || []).includes(k));
-      const back = Math.round(D.HOME_TIERS[a.hown.tier || 0].price * 0.6 + (a.furniture || []).reduce((t, k) => t + (spec(k) ? 0 : D.FURNITURE[fbase(k)]?.price || 0) * 0.4, 0) + (a.yz || []).reduce((t, z, n) => t + D.YARD.price[n] * 0.5, 0));
+      const back = Math.round(FH.sellBack(a) + (a.furniture || []).reduce((t, k) => t + (spec(k) ? 0 : D.FURNITURE[fbase(k)]?.price || 0) * 0.4, 0) + (a.yz || []).reduce((t, z, n) => t + D.YARD.price[n] * 0.5, 0));
       if (a.house >= 0 && houses[a.house] === a) { const r = D.roomAt(a.x, a.y), y = D.areaAt(a.x, a.y); if (r?.house === a.house || y?.yard && y.house === a.house) teleport(a, D.GATES.housing_in.x, D.GATES.housing_in.y); houses[a.house] = null; }
       for (const id of a.aq || []) addItem(a, id, 1); a.aq = [];   // the fish come back to the bag
       if (kept.length) a.keep = [...(a.keep || []), ...kept];
@@ -4625,7 +4627,7 @@ function act(a, m) {
       const T = D.HOME_TIERS[+m.tier], st = clamp(Math.floor(+m.style) || 0, 0, D.HOME_STYLES.length - 1); if (!T) return;
       if (a.hown) return toast(a, 'คุณมีบ้านแล้ว (ต่อเติมชั้นและขยายสวนได้ที่บ้าน)', '🏠', false);
       if (!pay(a, T.price)) return;
-      a.hown = { style: st, tier: +m.tier }; a.furniture = (a.furniture || []).filter(k => !D.FURNITURE[fbase(k)]?.field); a.fpos = {}; a.ycrops = {};
+      a.hown = { style: st, tier: +m.tier, paid: T.price }; a.furniture = (a.furniture || []).filter(k => !D.FURNITURE[fbase(k)]?.field); a.fpos = {}; a.ycrops = {};
       a.hlv = T.floors; a.yz = [0, 2].slice(0, T.zones); a.yfree = 0; starterYard(a);
       plotGive(a, true); markMe(a); wdAt = 0; joy(a, 20);
       feed(`🏠 ${a.name} ซื้อ${T.name}หลังใหม่!`);
@@ -6349,6 +6351,8 @@ function login(ws, m, pre) {
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street
   if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; }
+  { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }
+    if (FH.give(a, Math.floor(Math.random() * D.HOME_STYLES.length))) starterYard(a); a.sd = true; }   // no home yet: a free small home (a bed inside, 2 veg plots)
   if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];
   if (isAdmin(a)) {   // 👽 admin-only pets and vehicles, and one of each new egg once (to try the hatching before eggs go on sale)
     for (const [id, p] of Object.entries(D.PETS)) if (p.adm && !(a.pets || []).includes(id)) a.pets = [...(a.pets || []), id];
