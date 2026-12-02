@@ -1252,7 +1252,7 @@ const CAREER_ICON = c => G?.careers[c]?.icon || '';
 
 // ------------------------------------------------------------------ HUD
 function paintCardClock(h) {
-  const dt = me?.date; if (dt) $('#cDate').textContent = `วันที่ ${dt.day}`;   // no month name: the town year is 6 real days, a month name clashes with the real-season scenery
+  const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
   $('#cTime').textContent = hhmm(h);
   if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
   $('#cWx').textContent = wd?.ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️';
@@ -1557,7 +1557,7 @@ setInterval(() => {
   paintCardClock(h);
   { const l = dkLv(P.get(myId)); document.body.classList.toggle('drunk1', l === 1); document.body.classList.toggle('drunk2', l === 2);
     const pn = performance.now(); for (const [id, s] of P) { const dl = dkLv(s); if (dl && !(s.bubble && pn < s.bt) && Math.random() < (dl === 2 ? .12 : .05)) { s.bubble = ['ฮึก!', 'ฮึ๊ก~', 'อึ๊ก!'][Math.random() * 3 | 0]; s.bt = pn + 1400; if (id === myId) FX.play('plop'); } } }   // 🥴 drunk people hiccup now and then (everyone sees it)   // 🥴 the screen sways while drunk
-  const dt = me?.date; $('#clock').innerHTML = `${dt ? `<span>📅 วันที่ ${dt.day}</span><i> · </i>` : ''}<span>🕐 ${hhmm(h)} · 👥 ${wd.on}</span>`;
+  const dt = me?.date; $('#clock').innerHTML = `${dt ? `<span>📅 ${dtTxt(dt)}</span><i> · </i>` : ''}<span>🕐 ${hhmm(h)} · 👥 ${wd.on}</span>`;
   document.querySelectorAll('.qcd').forEach(el => {
     const s = Math.max(0, Math.floor((+el.dataset.t - (Date.now() + clockOff)) / 1000));
     el.textContent = s >= 86400 ? `${Math.floor(s / 86400)} วัน ${Math.floor(s % 86400 / 3600)} ชม.` : `${Math.floor(s / 3600)} ชม. ${Math.floor(s % 3600 / 60)} นาที`;
@@ -7914,7 +7914,10 @@ function makeDrag(e, key) {
 }
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
+// in-game date for the HUD and phone: «4 มกราคม»
+const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03calmonth', d: '3 ธ.ค.', items: ['📅 แถบนาฬิกาบอกเดือนกลับมาแล้ว และในมือถือ (เช่น 4 มกราคม)'] },
   { v: '2026-12-03fish75', d: '3 ธ.ค.', items: ['🐉 ปลาตำนานใหม่ 25 ตัวในทะเล: คราเคน เมกาโลดอน วาฬจันทรา … หายากมาก! ตัวที่หายากที่สุดคือ «จักรพรรดิมังกรทะเล»', '🎣 ปลาใหม่อีก 50 ชนิด: ปลาบึก ปลากัด อโรวาน่า แอกโซลอเติล ฉลามขาว ปลาซีลาแคนท์ …', '🐟 ปลาใหม่ทุกตัวติดเบ็ดยากกว่าปลาเดิม ต้องลุ้นหน่อย'] },
   { v: '2026-12-03toxicNoBack', d: '3 ธ.ค.', items: ['☠️ ป่าพิษไม่มีปุ่ม «กลับเข้าเมือง» แล้ว ต้องเดินออกทางประตูเอง'] },
   { v: '2026-12-03loveall', d: '3 ธ.ค.', items: ['💘 จีบชาวเมืองได้ทุกคนแล้ว รวมพนักงานร้าน ป้า ลุง ตา ยาย (ยกเว้นเด็กและพระ) สนิทถึง «เหมือนครอบครัว» แล้วกดสารภาพรัก'] },
@@ -10730,7 +10733,7 @@ function phonePanel(p) {
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
-    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? `วันที่ ${dt.day}` : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}"><div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
+    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}"><div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
   }
   let body = '';
   if (tab === 'contacts') {
@@ -10780,7 +10783,7 @@ function phonePanel(p) {
     <div class="qrBox"><img src="assets/ui/support_qr.png?v=1" alt="QR สนับสนุน" onerror="this.parentNode.classList.add('none')"><span>QR สนับสนุนเร็วๆ นี้</span></div>
     <a class="qrSave" href="assets/ui/support_qr.png?v=1" download="lifetown-support-qr.png">📥 บันทึกรูป QR</a><small class="qrHint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</small>
     <div class="by">ผู้จัดทำ<br><b>นาย วราวุฒิ สีเสือ</b></div></div>`;
-  else if (tab === 'wx') { const ev = wd?.ev, h = hourNow(); body = `<div class="phWx"><div class="big">${ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️'}</div><b>${clock}</b><small>${dt ? `วันที่ ${dt.day}` : ''}</small><div class="jobbox">${ev ? esc(ev.text) : 'วันนี้อากาศปกติ ไม่มีเหตุการณ์พิเศษ'}</div></div>`; }
+  else if (tab === 'wx') { const ev = wd?.ev, h = hourNow(); body = `<div class="phWx"><div class="big">${ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️'}</div><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small><div class="jobbox">${ev ? esc(ev.text) : 'วันนี้อากาศปกติ ไม่มีเหตุการณ์พิเศษ'}</div></div>`; }
   else if (tab === 'wall') {
     const W = PWALL || {}, sw = WALL_COLS.map((c, i) => `<button class="wSw${!W.img && W.c === i ? ' on' : ''}" style="background:${c}" data-m='{"fn":"wallSet","c":${i}}'></button>`).join('');
     const sl = (k, l, min, max, st) => `<label class="wSl">${l}<input type="range" data-wall="${k}" min="${min}" max="${max}" step="${st}" value="${W[k] ?? WALL_DEF[k]}"></label>`;
