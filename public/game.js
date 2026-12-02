@@ -4971,7 +4971,7 @@ function buildStaff() {
       x: s.x, y: s.y - .35, rx: s.x, ry: s.y - .35, f: 6, dz: [], line: () => ` ${GUIDE_HI[Math.floor(performance.now() / 9000) % GUIDE_HI.length]}`, greetT: 0, icon: '💁' };
       STAFF.push(n); STAFF_AT[s.id] = n; } }
   { const s = G.stations.find(x => x.id === 'staff_doctor');   // 🧓 ลุงสมชาย recovering next to หมอแพร: shown once her story is done (the server lists him in FOLKS then)
-    if (s) { const x = s.x + 1.2, y = s.y - .35; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'black', shirt: 'white', pants: 'gray' },
+    if (s) { const x = s.x + 1.2, y = s.y - .35; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'silver', shirt: 'white', pants: 'gray' },
       x, y, rx: x, ry: y, f: 6, dz: [], line: () => ` ${SOM_HI[Math.floor(performance.now() / 9000) % SOM_HI.length]}`, greetT: 0 }); } }
   // shopkeepers: stand by their counter; talking to them is the same as using the place
   for (const d of KEEPERS) {
