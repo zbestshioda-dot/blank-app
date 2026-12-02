@@ -7923,6 +7923,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03shadowfix', d: '3 ธ.ค.', items: ['🐈‍⬛ เสือดำเงาไม่เดินถอยหลังแล้ว'] },
   { v: '2026-12-03minenoride', d: '3 ธ.ค.', items: ['⛏️ เหมืองป่าพิษ: ห้ามใช้พาหนะ เข้าไปแล้วลงรถเอง ต้องเดินขุด'] },
   { v: '2026-12-03wwnoride', d: '3 ธ.ค.', items: ['🐺 คืนหมาป่า: หมาป่าขี่พาหนะไม่ได้แล้ว (กลายร่างแล้วลงรถเอง) ต้องวิ่งล่าด้วยขา'] },
   { v: '2026-12-03pets56', d: '3 ธ.ค.', items: ['🐾 สัตว์เลี้ยงใหม่ 56 ตัว! ร้านสัตว์เลี้ยงมีหมาแมวไทย ช้าง ควาย ลูกเสือ ลูกสิงโต โคอาล่า สลอธ ฯลฯ (จ่าย LC)', '💎 สัตว์เพชร 24 ตัวพร้อมออร่า + เอฟเฟกต์ลอยตามตัว: ฟีนิกซ์ไฟ หมาป่าสายฟ้า แมวกวักเหรียญร่วง ช้างสงกรานต์พ่นน้ำ', '👻 แมวผี แกะเมฆ จานบิน ลอยได้ · กบ สไลม์ กระต่ายซากุระ เดินกระโดด'] },
@@ -10840,7 +10841,7 @@ function sign(text, x, y, o = {}) {
 const STN = id => id === 'water' ? waterNear : G.stations.find(s => s.id === id);
 let atlas = null, atlasImg = null;
 let PET_AT = null, petImg = null;
-fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTimeout(() => { const im = new Image(); im.onload = () => { petImg = im; }; im.src = 'assets/pets.webp?v=7'; }, 3500); }).catch(() => { });
+fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTimeout(() => { const im = new Image(); im.onload = () => { petImg = im; }; im.src = 'assets/pets.webp?v=8'; }, 3500); }).catch(() => { });
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;

@@ -67,7 +67,7 @@ NEW = {'l': ['doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'mainecoon
        'r': ['mechacat', 'cyberfox', 'ufo', 'golem', 'lavasala', 'thunderwolf', 'diamondham', 'shadowcat']}
 ODD = {('m', 5): (D, [5, 6, 7, 8], [9, 10, 11, 12]), ('m', 6): (D, [5, 6, 7, 8], [9, 10, 11, 12]), ('m', 7): (D, [5, 6, 7, 8], [9, 10, 11, 12]),
        ('o', 6): (D, U, [8, 9]), ('q', 2): (D, U, [9, 10]), **{('q', r): (D, [4, 5, 6], [8, 9, 10, 11]) for r in (4, 5, 6, 7)}}
-FACE_L = {'doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'scotfold', 'buffalo', 'piglet', 'lamb', 'koala'}   # pets whose first side frame faces left
+FACE_L = {'shadowcat', 'doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'scotfold', 'buffalo', 'piglet', 'lamb', 'koala'}   # pets whose first side frame faces left
 SZ = dict(doberman=1, samoyed=1, frenchie=.85, beagle=.9, bangkaew=1, mainecoon=.95, scotfold=.85, babyele=1.1, buffalo=1.1, piglet=.8, goat=.95, lamb=.95,
           rooster=.85, sloth=.95, otter=.85, tigercub=1, lioncub=1, fawn=1, parrot=.75, snowowl=.8, flamingo=1, seal=.85, axolotl=.8, frog=.7, croc=1,
           chameleon=.75, phoenix=1, griffin=1.05, kitsune=1, slime=.75, cloudsheep=.95, ghostcat=.85, mushpup=.85, kirin=1.05, waterele=1.1, sakurabun=.85,
