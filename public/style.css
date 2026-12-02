@@ -2627,3 +2627,4 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #bTour>div{position:fixed;width:240px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:#fffbea;border:2px solid #5c3a1e;box-shadow:0 3px 0 #5c3a1e;font-family:'Mitr','Noto Sans Thai',sans-serif;color:#3a1d0e}
 #bTour b{font-size:16px}#bTour p{margin:4px 0;font-size:13.5px}#bTour small{opacity:.65;font-size:11px}
 @keyframes bTp{to{box-shadow:0 0 0 9999px rgba(10,12,30,.62),0 0 0 6px #ffd45c}}
+.jd summary{cursor:pointer;color:var(--accent,#2b7bd6);font-size:12px;margin-top:2px}.jd[open] summary{margin-bottom:2px}

@@ -7914,7 +7914,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-03fishtip', d: '3 ธ.ค.', items: ['🎣 คำแนะนำตอนปลาติดเบ็ดชัดขึ้น: กดค้าง = กรอ · สายแดง = ปล่อยนิ้ว', '💬 ข้อความเหนือหัวไม่ทับแถบข่าวด้านบนแล้ว'] },
+  { v: '2026-12-03fishtip', d: '3 ธ.ค.', items: ['💼 หน้าสมัครงานอ่านง่ายขึ้น: รายละเอียดงานกด «ดูรายละเอียด»', '🗺️ มือถือ: ไอคอนบนแผนที่ใหญ่ขึ้น กดง่ายขึ้น', '🎣 คำแนะนำตอนปลาติดเบ็ดชัดขึ้น: กดค้าง = กรอ · สายแดง = ปล่อยนิ้ว', '💬 ข้อความเหนือหัวไม่ทับแถบข่าวด้านบนแล้ว'] },
   { v: '2026-12-03tour', d: '3 ธ.ค.', items: ['👆 มือใหม่: มีไฟส่องสอนทีละปุ่ม (แผนที่ กระเป๋า มือถือ เมนู) · ดูซ้ำได้ที่ วิธีเล่น', '🍚 ตลาด: อาหารบอกแล้วว่ากินแล้วอิ่มเท่าไหร่', '🔋 มือถือลื่นขึ้น (โหมดประหยัดแบตวาดน้ำครั้งเดียว) · ชื่อคนไม่โดนต้นไม้บังแล้ว', '📜 คอม: ภารกิจมือใหม่ย่อเหลือข้อเดียว กดหัวข้อเพื่อดูทั้งหมด', '⌨️ ปุ่ม «คีย์ลัด» ย้ายไปกลางล่าง ไม่ทับแชท'] },
   { v: '2026-12-03boxcook', d: '3 ธ.ค.', items: ['📦 คราฟ «กล่องเก็บของไม้» (ไม้ 8) ที่ 🔨 โรงช่างคราฟ · อยู่ในบ้านตัวเอง เปิด 🎒 กระเป๋า กด 📦 ใส่กล่อง / หยิบคืน (จุ 500 ชิ้น)', '🍳 ครัวใหญ่: เลือกทำทีละ x1–x20 จาน ทำรวดเดียวจบ', '🎒 กระเป๋าแยกหมวดใหม่: 💊 ยา · 🥬 วัตถุดิบ · 🍱 ของกิน · 🐟 ปลา · 🧰 ของใช้', '🔧 ชิ้นส่วนอุปกรณ์มีไอคอนอาชีพติดที่รูป + บอกว่าใช้อัปเกรดของอาชีพไหน'] },
   { v: '2026-12-03list7d', d: '3 ธ.ค.', items: ['🏪 ตลาดกลาง: ของที่วางขายอยู่ได้ 7 วัน ไม่มีคนซื้อจะกลับเข้ากระเป๋าเอง (เลิกให้ NPC รับซื้อแบบอัตโนมัติ)'] },
@@ -10042,7 +10042,7 @@ function renderPanel(p) {
       const rows = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || me.career === id)).map(([id, c]) => {
         const where = STN(c.where), stf = STAFF.find(x => x.career === id && !x.keeper);
         const miss = (c.need || []).filter(l => !licOk(l)).map(l => G.licenses[l].name + (licExp(l) ? ' (หมดอายุ)' : ''));
-        return itemRowRaw(c.icon, `${c.name}${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}`, `สมัคร: คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${where?.label || '-'}${miss.length ? ` · <span style="color:var(--bad)">ต้องมี ${miss.join(', ')}</span>` : ''}<br>${c.desc}`, B('🚶 เดินไปสมัคร', { fn: 'guide', key: stf ? stf.st : c.where }, 'good'));
+        return itemRowRaw(c.icon, `${c.name}${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}`, `สมัคร: คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${where?.label || '-'}${miss.length ? ` · <span style="color:var(--bad)">ต้องมี ${miss.join(', ')}</span>` : ''}<details class="jd"><summary>ดูรายละเอียด</summary>${c.desc}</details>`, B('🚶 เดินไปสมัคร', { fn: 'guide', key: stf ? stf.st : c.where }, 'good'));
       }).join('');
       const starter = `<div class="jobbox">💡 <b>เพิ่งเริ่มเล่น ยังไม่มีเงิน?</b> ไปซื้อเบ็ด ${money(G.fishing.rod)} กับน้าเล็กที่สมาคมประมง แล้ว<b>ตกปลาขาย</b> ทำได้ทุกคนทุกเวลาไม่ต้องสมัครงาน ${me.rod ? '' : B('🎣 ไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'good')}</div>`;
       return `<h2>💼 งานของฉัน</h2>
@@ -11652,7 +11652,7 @@ function openMap(mapId, keepScroll) {
   }
   const staffPl = [];   // (job staff pins were taken off the map)
   // place markers: the place's own symbol on a light badge (no numbered black dots); job staff are person pins with their career's symbol
-  const r = clamp(k * .95, 8, 13);
+  const r = clamp(k * .95, TOUCH_UI ? 10.5 : 8, 14);   // phones: bigger pins, easier to tap
   places.forEach(pl => {
     pl.n = pl.icon;
     dot(pl.x, pl.y, r + 2, pl.hl ? '#ffc94d' : pl.kind === 'gate' ? '#2f7fd1' : pl.kind === 'home' ? '#c0623e' : pl.kind === 'spot' ? '#2e8a57' : 'rgba(255,255,255,.55)');
