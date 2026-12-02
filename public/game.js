@@ -2303,7 +2303,7 @@ function onAction() {
   if (driving() || swimming()) return send({ t: 'rideoff' });
   if (me.pass) return send({ t: 'hopoff' });
   if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
-  if (!near || near.type !== 'gate') { const n = toxNear(); if (n) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 330; return send({ t: 'mine.hit', i: n.i }); } }   // ☠️ swing the pickaxe
+  if (!near || near.type !== 'gate') { const n = toxNear(); if (n) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 330; const m = P.get(myId); if (m) { m.swT = t0; m.swF = n.x < m.x; } return send({ t: 'mine.hit', i: n.i }); } }   // ☠️ swing the pickaxe
   if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
   if (nmNear()) { send({ t: 'nm', op: 'view' }); return openPanel({ kind: 'nightmkt' }); }   // 🏮 at the night-market stall
@@ -3819,6 +3819,20 @@ function drawUmbrella(px, top, H, id, t, ci = -1) {
   ctx.restore();
 }
 const DISG_HAIR = ['black', 'brown', 'black', 'silver', 'brown'], DISG_SHIRT = ['white', 'blue', 'green', 'red', 'yellow', 'black'];
+// ☠️ in the toxic forest a player with a PPE suit is drawn in it (assets/ppe1-3.webp: 120x112 frames, rows front / back / side walk / pickaxe swing)
+const PPEI = [];
+function drawPPE(p, px, py, H, view, frame, left, t) {
+  if (areaOf(p.x, p.y)?.id !== 'toxic') return false;
+  let lv = p.id === myId ? Object.keys(me?.inv || {}).reduce((b, k) => { const m = /^gr_ppe_(\d+)$/.exec(k); return m ? Math.max(b, +m[1]) : b; }, 0) : p.pp || 0;
+  lv = Math.min(3, lv); if (!lv) return false;
+  const im = PPEI[lv] || (PPEI[lv] = Object.assign(new Image(), { src: `assets/ppe${lv}.webp?v=1` })); if (!im.complete || !im.naturalWidth) return false;
+  const sw = performance.now() - (p.swT || 0), swing = sw < 360;
+  const row = swing ? 3 : view === 'front' ? 0 : view === 'back' ? 1 : 2, col = swing ? Math.min(2, Math.floor(sw / 120)) : [0, 1, 0, 2][frame % 4];
+  const fh = H / .86, fw = fh * 120 / 112, flip = swing ? p.swF : left;
+  ctx.save(); ctx.translate(Math.round(px), 0); if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(im, col * 120, row * 112, 120, 112, Math.round(-fw / 2), Math.round(py - fh), Math.round(fw), Math.round(fh)); ctx.restore();
+  return true;
+}
 function drawPlayer(p, X, Y, t) {
   if (WW.ph === 'on' && p.id !== myId && wwHidden(p.id) && !p._disg) {   // 🎭 in disguise: drawn as a plain townsperson, no name, no balloon
     const keep = { lk: p.lk, of: p.of, bl: p.bl, dye: p.dye, adm: p.adm }, id = Math.abs(+p.id || 0);
@@ -3869,7 +3883,7 @@ function drawPlayer(p, X, Y, t) {
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
   else if (fo?.swim) { ctx.beginPath(); ctx.rect(px - TS, py - H * 1.2, TS * 2, H * .78); ctx.clip(); drawCharTo(ctx, p, px, py + Math.sin(t / 380 + p.id) * TS * .05, k, 'front', 0); }   // swimming: only head and shoulders above the water
   else if (sitting) drawCharTo(ctx, p, px, py, k, view, 0, dir === 'left', true);   // seated: whole body, legs folded (facing the way the bench does)
-  else { if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // standing still: a soft breath
+  else { if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } drawPPE(p, px, py, H, view, frame, dir === 'left', t) || drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // standing still: a soft breath
   ctx.restore();
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
@@ -7884,6 +7898,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-02toxicArt', d: '2 ธ.ค.', items: ['🦺 ใส่ชุด PPE ในป่าพิษ ตัวละครจะเปลี่ยนเป็นชุด PPE 3 แบบตามระดับ พร้อมท่าตีแร่ด้วยอีเต้อ', '☠️ ป่าพิษมีรูปใหม่: พื้นดินพิษ หิน แร่ ต้นไม้ตาย เห็ดพิษ บ่อพิษ และประตูป่า', '⛏️ รูปใหม่ของอีเต้อ ชุด PPE รอกเบ็ด แร่ และชิ้นส่วน · มีเตาถลุงแร่ที่โรงช่าง'] },
   { v: '2026-12-02toxic', d: '2 ธ.ค.', items: ['☠️ แมพใหม่ «ป่าพิษ» สุดถนนฝั่งตะวันตก: ตีหินและแร่ ทองแดง เงิน ทอง เพชร ด้วยอีเต้อ (หิน/แร่สุ่มใหม่ทุกครั้งที่เข้า) · ไม่ใส่ชุด PPE เลือดลดทุกวินาที · ระวังซอมบี้ เข้าใกล้มันจะไล่ วิ่งหนีพ้นระยะมันจะหยุด', '🛠️ อุปกรณ์อัปเกรดได้ถึง +12 (⭐เหลือง 🌟ม่วง 🔥แดง) ส่งอัปเกรดแล้วรอ 1/3/5/7 วัน · +4 ขึ้นไปใช้แร่ถลุงแล้ว + ชิ้นส่วน · ถลุงแร่ที่ 🔨 โรงช่างคราฟ (อาจล้มเหลว) · ชิ้นส่วน 4 สีได้จากการทำงาน/ตกปลา ซื้อขายที่ตลาดกลางได้', '💼 ทุกอาชีพไม่ต้องเรียน ไม่ต้องสอบ ไม่ต้องมีใบประกอบแล้ว แค่มีอุปกรณ์เริ่มต้น (300 LC) · มินิเกมอาชีพไม่มีเพดานเงินแล้ว · ใครมีงานอยู่แล้วได้อุปกรณ์ฟรี'] },
   { v: '2026-12-02tools7', d: '2 ธ.ค.', items: ['🛠️ ร้านอุปกรณ์มีของใหม่ 7 อาชีพ พร้อมรูปใหม่ 3 ระดับ: พระ, ช่างซ่อมรถ, ช่างภาพ, นักสืบ, พนักงานส่งของ, อาจารย์, คนเลี้ยงสัตว์', '⭐ อัปได้ 3 ระดับ ได้เงินจากภารกิจ/งานอาชีพมากขึ้น (คนเลี้ยงสัตว์: ขายของฟาร์มแพงขึ้น)'] },
   { v: '2026-12-02noFarmMis', d: '2 ธ.ค.', items: ['🧹 เก็บกวาดภารกิจเกษตรกรที่ค้างอยู่ (อาชีพนี้ปิดไปแล้ว)'] },
@@ -9520,7 +9535,7 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
   const wait = (me.gup || []).filter(u => inScope(u.t)).map(u => `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div></div>`).join('');
   const shop = k => B(`${T[k].icon} ${esc(T[k].name)} ${T[k].price.toLocaleString()}`, { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : '', me.money < T[k].price);
   const careers = Object.keys(T).filter(k => T[k].career && k !== me.career && !(G.careers[k]?.secret));
-  const ores = Object.entries(g.ores).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${ic}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
+  const ores = Object.entries(g.ores).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
   const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 1/3/5/7 วัน · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
   const top = scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก) · ${rule} · ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่</div>
     <div class="grid2" style="margin-top:8px">${shop('pick')}${shop('ppe')}</div>`
@@ -9529,7 +9544,7 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
     <details style="margin-top:6px"><summary>อุปกรณ์อาชีพอื่น</summary><div class="grid2">${careers.map(shop).join('')}</div></details>`;
   return `${top}
     ${wait ? `<h3>⏳ กำลังอัปเกรด</h3><div class="list">${wait}</div>` : ''}<h3>🎒 อุปกรณ์ของฉัน</h3><div class="list">${up || '<div class="sub">ยังไม่มีอุปกรณ์</div>'}</div>
-    ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><div class="list">${ores}</div>` : ''}`;
+    ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><canvas class="fspr" data-spr="x_smelter" width="110" height="90" style="display:block;margin:0 auto"></canvas><div class="list">${ores}</div>` : ''}`;
 }
 function craftHtml(st) {
   const inv = me.inv || {}, own = [...(me.furniture || []), ...(me.keep || [])];
@@ -10756,10 +10771,10 @@ fetch('assets/pets.json?v=5').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v50').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v51').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v50';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v51';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -10953,11 +10968,14 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
   if (!n) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.26 * day; g.drawImage(bakeBuf, 0, 0); g.restore();
 }
+let TXA;   // the toxic forest's rect (found once)
 function drawTile(ch, tx, ty, px, py, tm) {
   if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n[0] === c && n[1] === c || n[2] === c && n[3] === c) || (n.some(c => ',kcp'.includes(c)) && (() => { const g = n.filter(c => 'ms.f'.includes(c)), k = c => g.filter(x => x === c).length; return g.sort((x, y) => k(y) - k(x))[0]; })()) || [...',kcp'].find(c => n.includes(c)) || (n.filter(c => c === '.').length >= 2 ? '.' : under(tx, ty)); }   // (a lamp on the grass by a road: grass, not a road square) a post inside a pavement keeps it (not the road beside it); a post at its edge stands on the ground (no stone square under temple lamps)
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
+  if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null;
+  if (TXA && tx >= TXA.x && ty >= TXA.y && tx < TXA.x + TXA.w && ty < TXA.y + TXA.h && tex(ch === 'm' ? 'tx_g2' : ch === 'c' || ch === 'w' ? 'tx_g3' : 'tx_g1', tx, ty, px, py)) return;   // ☠️ poisoned ground
   const S = Math.ceil(TS) + 1;
   switch (ch) {
     case '.': { const v = hash(tx >> 1, ty >> 1); tex(v < .84 ? 'g_grass' : v < .92 ? 'g_grass_dots' : 'g_grass_flowers', tx, ty, px, py); return; }

@@ -1305,6 +1305,10 @@ const TOXIC = { id: 'toxic', kind: 'map', name: 'ป่าพิษ', x: 114, y:
   rect(X + 1, Y + 18, 6, 2, 'c');                                                                  // the trail in from the gate
   STATIONS.push({ id: 'gate_town_x', type: 'gate', to: 'town_from_toxic', label: 'กลับเข้าเมือง', icon: '🏙️', x: X + 2, y: Y + 19, r: 1.6, area: 'toxic' });
   GATES.toxic_in = { x: X + 4.5, y: Y + 19 }; GATES.town_from_toxic = { x: 3.5, y: 32 };
+  for (const [k, pts] of Object.entries({ tx_mush: [[8, 12], [26, 30], [42, 22], [20, 6]], tx_skull: [[14, 23], [36, 10], [30, 34]], tx_bush: [[6, 6], [44, 30], [24, 24], [38, 20], [10, 35]], tx_cart: [[18, 21]], tx_sign: [[8, 17]] }))
+    for (const [x, y] of pts) prop(k, X + x, Y + y, false);                                        // ☠️ scenery (walk-through)
+  for (const [cx, cy] of [[22, 16], [40, 14], [16, 32]]) prop('tx_puddle', X + cx, Y + cy + 1, false);
+  prop('tx_gate', 1.9, 32.9, false);                                                               // the forest gate on the town side
   STATIONS.push({ id: 'gate_toxic', type: 'gate', to: 'toxic_in', label: 'ไปป่าพิษ ☠️ (ต้องใส่ชุด PPE)', icon: '☠️', x: 1.6, y: 31.6, r: 1.6, area: 'town' });
 }
 const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, ...ROOMS, ...YARDS];

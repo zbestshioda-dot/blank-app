@@ -12,8 +12,8 @@ const TOOLS = {   // career id -> its tool (starter price)
   detective: ['แว่นขยายนักสืบ', '🔍'], courier: ['รถเข็นพัสดุ', '🛒'], chef: ['มีดเชฟ', '🔪'], bartender: ['เชคเกอร์', '🍸'],
   teacher: ['ชอล์กและไม้ชี้', '🖍️'], rancher: ['ถังนม', '🪣'], rider: ['กล่องส่งอาหาร', '📦'], brahmin: ['สายสิญจน์', '🧶'], shaman: ['หม้อยาคาถา', '🧿'],
 };
-const TYPES = { pick: { name: 'อีเต้อ', icon: '⛏️', price: 500, fam: 'mine' }, ppe: { name: 'ชุด PPE', icon: '🦺', price: 800, fam: 'mine' },
-  reel: { name: 'รอกเบ็ด', icon: '🎣', price: 300, fam: 'fish' } };
+const TYPES = { pick: { name: 'อีเต้อ', icon: '⛏️', price: 500, fam: 'mine', img: 1 }, ppe: { name: 'ชุด PPE', icon: '🦺', price: 800, fam: 'mine', img: 1 },
+  reel: { name: 'รอกเบ็ด', icon: '🎣', price: 300, fam: 'fish', img: 1 } };
 for (const [c, [name, icon]] of Object.entries(TOOLS)) TYPES[c] = { name, icon, price: 300, fam: c, career: c };   // the starter: cheap, so a newcomer can start working
 const FAMS = [...new Set(Object.values(TYPES).map(t => t.fam))];
 const COLORS = { g: ['เทา', '⚪'], y: ['เหลือง', '🟡'], p: ['ม่วง', '🟣'], r: ['แดง', '🔴'] };
@@ -48,11 +48,11 @@ function addItems(ITEMS, SHOP = {}) {   // SHOP: the tool shop's own names/icons
   }
   for (const f of FAMS) for (const [c, [cn, ci]] of Object.entries(COLORS)) {
     const fn = TYPES[f]?.name || (f === 'mine' ? 'อุปกรณ์เหมือง' : 'อุปกรณ์ตกปลา');
-    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, kind: 'part', base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
+    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, spr: 'pt_' + c, kind: 'part', base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
   }
   for (const [o, [n, ic, cost]] of Object.entries(ORES)) {
-    ITEMS['or_' + o] = { name: `เศษแร่${n}`, icon: ic, kind: 'mat', base: Math.round(cost / 3) };
-    ITEMS['in_' + o] = { name: `แร่${n}ถลุงแล้ว`, icon: ic, kind: 'mat', base: cost * 2 };
+    ITEMS['or_' + o] = { name: `เศษแร่${n}`, icon: ic, spr: 'or_' + o, kind: 'mat', base: Math.round(cost / 3) };
+    ITEMS['in_' + o] = { name: `แร่${n}ถลุงแล้ว`, icon: ic, spr: 'in_' + o, kind: 'mat', base: cost * 2 };
   }
 }
 const inv = (a, k) => a.inv?.[k] || 0;
