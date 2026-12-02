@@ -52,7 +52,7 @@ function addItems(ITEMS, SHOP = {}) {   // SHOP: the tool shop's own names/icons
   }
   for (const [o, [n, ic, cost]] of Object.entries(ORES)) {
     ITEMS['or_' + o] = { name: `เศษแร่${n}`, icon: ic, spr: 'or_' + o, kind: 'mat', base: Math.round(cost / 3) };
-    ITEMS['in_' + o] = { name: `แร่${n}ถลุงแล้ว`, icon: ic, spr: 'in_' + o, kind: 'mat', base: cost * 2 };
+    ITEMS['in_' + o] = { name: `แร่${n}ถลุงแล้ว`, icon: ic, spr: 'in_' + o, kind: 'mat', base: Math.round((SMELT_N * Math.round(cost / 3) + cost / (1 - ORES[o][3])) * 1.2) };   // 20% over what it costs to make (cost*2 made gold/diamond smelting a loss)
   }
 }
 const inv = (a, k) => a.inv?.[k] || 0;
