@@ -6330,7 +6330,7 @@ function talkTo(n, st) {
 }
 // 💘 dating a townsperson (server: folkLove): confess at lv 4+, one date a day, break up any time
 let LOVEV = { id: '', dated: 0 };
-const loveOkC = fd => !['mprang', 'james', 'd_templeboy', 'd_monk'].includes(fd.id) && !/^(น้อง|ยาย|ตา|ลุง|ป้า|หลวงพ่อ)/.test(fd.name);
+const loveOkC = fd => !['mprang', 'james', 'd_templeboy', 'd_monk'].includes(fd.id);   // same as the server's loveOk
 function loveChoices(o, fd) {
   if (!fd) return [];
   if (LOVEV.id === fd.id) return [
@@ -7915,6 +7915,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03loveall', d: '3 ธ.ค.', items: ['💘 จีบชาวเมืองได้ทุกคนแล้ว รวมพนักงานร้าน ป้า ลุง ตา ยาย (ยกเว้นเด็กและพระ) สนิทถึง «เหมือนครอบครัว» แล้วกดสารภาพรัก'] },
   { v: '2026-12-03mktapp', d: '3 ธ.ค.', items: ['📱🏪 แอป «ตลาดกลาง» ในมือถือ: ดู ซื้อ วางขาย ประกาศรับซื้อ ได้จากทุกที่ ไม่ต้องเดินไปตลาด'] },
   { v: '2026-12-03bus99daily', d: '3 ธ.ค.', items: ['🚌 รถเมล์สาย 99 มาทุกคืนแล้ว (20:00–23:00 สุ่มเวลา จอด 10 นาที) ขึ้นได้สัปดาห์ละ 1 ครั้งเหมือนเดิม พลาดวันนี้ไปขึ้นพรุ่งนี้ได้'] },
   { v: '2026-12-03zcancel', d: '3 ธ.ค.', items: ['🧟 คืนปล่อยผีค่อยๆ หนักขึ้น: ระลอกแรกผีน้อย วิ่งเร็วน้อย ไม่มีผีเฝ้าขอบแมพ (ระลอก 2 ขึ้นไปค่อยมาเต็ม) ผีโผล่ไกลตัวขึ้น', '↩️ ส่งอัปเกรดอุปกรณ์ผิด กด «ยกเลิก» ได้ คืนอุปกรณ์ เงิน และวัตถุดิบครบ', '🧁 ร้านเบเกอรี่บอกจำนวนที่มีในกระเป๋าแล้ว'] },

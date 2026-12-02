@@ -3327,7 +3327,7 @@ function folkTalk(a, n) {
 // 💘 dating a townsperson: at "เหมือนครอบครัว" (lv 4+) you may confess; one partner at a time, not while married to a player;
 // a date once a (Thai) day = happiness + friendship. Kids, monks and elders are never datable.
 const NO_LOVE = new Set(['mprang', 'james', 'd_templeboy', 'd_monk']);
-const loveOk = def => !NO_LOVE.has(def.id) && !/^(น้อง|ยาย|ตา|ลุง|ป้า|หลวงพ่อ)/.test(def.name);
+const loveOk = def => !NO_LOVE.has(def.id);   // 💘 every grown-up can be courted (kids and the monks never)
 function folkLove(a, m) {
   const op = m.op, def = FOLK_DEF[String(m.fid || '')]; if (!def) return;
   const nm = def.name.replace(/\s*\(.*$/, ''), f = folkOf(a, def.id);
