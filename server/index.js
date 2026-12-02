@@ -1746,11 +1746,10 @@ setInterval(() => { try { if (online.size) hgTick(); } catch (e) { console.error
 // hunts too. Wolves have skills: 👃 sniff (humans show red on their minimap + an arrow), ⚡ sprint, 📯 summon two AI minions.
 // Humans see nobody on their minimap. The host must keep moving: standing still for 3 s passes the curse to a human.
 // Humans alive at dawn get the full prize; if the wolves bite everyone, the pot is shared (the first host gets most).
-const WW = { hour: 21, warn: 30e3, dur: 4 * 60e3, afk: 3000, grace: 4000, speed: 1.25, bite: .95, prize: { money: 3000, gems: 3 }, perHead: 1500, perKill: 400, min: 2,
+const WW = { hour: 21, warn: 30e3, dur: 4 * 60e3, afk: 3000, grace: 4000, speed: 1.25, bite: .95, prize: { money: 1500, gems: 1 }, perHead: 800, perKill: 200,   // 4 nights a day now (was 3,000 + 💎3 · 1,500 · 400 on the full moon)
+  min: 2,
   sk: { sniff: { dur: 8000, cd: 25000 }, sprint: { dur: 5000, cd: 15000, mul: 1.7 }, summon: { dur: 20000, cd: 40000, n: 2, speed: 3.1 }, hide: { dur: 10000, cd: 40000, human: 1 } } };   // hide: 🎭 a human passes for a nameless townsperson
 let ww = null, wwDone = '', wwAnnounced = '', wwSeq = 0;
-const SYN = 29.530588853, NM0 = Date.UTC(2000, 0, 6, 18, 14);
-const fullMoonAt = t => Math.abs(((t - NM0) / 864e5) % SYN - SYN / 2) <= .5;   // within half a day of the full moon
 const wwOn = () => ww?.ph === 'on';
 const wwWolf = a => wwOn() && ww.wolves.has(a.id);
 const wwAlive = a => wwOn() && ww.alive.has(a.id);
@@ -1770,7 +1769,7 @@ function wwSendAll() { for (const o of online.values()) send(o, wwState(o)); }
 function wwStart(t, test) {
   if (zn) return;
   ww = { ph: 'warn', t0: t + (test ? 10e3 : WW.warn), alive: new Set(), wolves: new Set(), kills: new Map(), sk: new Map(), test, n: 0 };
-  if (!test) wwDone = dayKey();
+  if (!test) wwDone = GN.wolf(t).key;
   feed('🌕🐺 คืนจันทร์เต็มดวง! ใครสักคนในเมืองกำลังจะกลายเป็นหมาป่า... ออกมาข้างนอกให้หมด');
   for (const o of online.values()) toast(o, `🌕 คืนจันทร์เต็มดวง! อีก ${Math.round((ww.t0 - t) / 1000)} วินาที จะมีคนกลายเป็นหมาป่า ทุกคนจะถูกพาออกมาในเมือง`, '🐺', false);
   wwSendAll();
@@ -1859,11 +1858,11 @@ function wwEnd() {
   for (const o of online.values()) send(o, { t: 'ww', ph: 'end', won: alive.some(a => a.id === o.id) ? 1 : 0, wolfWon: alive.length ? 0 : 1, names: alive.map(a => a.name).slice(0, 20), host: online.get(was.host)?.name || '', msg: txt });
 }
 function wwTick() {
-  const t = now(), bk = new Date(t + 7 * 3600e3), day = dayKey();
-  if (!ww && !zn && wwDone !== day && fullMoonAt(t) && day !== D.LK.day) {   // (no werewolf night on Loy Krathong night)
-    const h = bk.getUTCHours() + bk.getUTCMinutes() / 60;
-    if (h >= WW.hour - 1 && h < WW.hour && wwAnnounced !== day) { wwAnnounced = day; pushAll('🐺 คืนนี้จันทร์เต็มดวง!', `${WW.hour}:00 น. จะมีคนกลายเป็นหมาป่า เข้าเกมมาวิ่งหนีให้รอดถึงเช้า`, 'ww'); feed(`🌕 คืนนี้จันทร์เต็มดวง! ${WW.hour}:00 น. จะมีคนในเมืองกลายเป็นหมาป่า เตรียมตัวให้ดี`); for (const o of online.values()) toast(o, `🌕 คืนนี้ ${WW.hour}:00 น. คืนหมาป่า! ใครจะโดนคำสาป?`, '🐺'); }
-    if (h >= WW.hour && h < WW.hour + .5) wwStart(t);
+  const t = now(), wl = GN.wolf(t), hm = GN.hhmm(wl.at);   // 🐺 once in every 6 hours, 2-4 h after the zombie night (server/ghostnight.js)
+  if (!ww && !zn && wwDone !== wl.key && dayKey() !== D.LK.day) {   // (no werewolf night on Loy Krathong night)
+    const w = wl.at - t;
+    if (w > 0 && w <= 30 * 60e3 && wwAnnounced !== wl.key) { wwAnnounced = wl.key; pushAll('🐺 คืนหมาป่ากำลังมา!', `${hm} น. จะมีคนกลายเป็นหมาป่า เข้าเกมมาวิ่งหนีให้รอด`, 'ww'); feed(`🌕 คืนหมาป่า! ${hm} น. จะมีคนกลายเป็นหมาป่า เตรียมตัวให้พร้อม`); for (const o of online.values()) toast(o, `🐺 ${hm} น. คืนหมาป่า! อยู่นอกอาคารแล้ววิ่งหนีให้รอด`, '🐺'); }
+    if (w <= 0 && w > -30 * 60e3) wwStart(t);
   }
   if (!ww) return;
   if (ww.ph === 'warn' && t >= ww.t0) {
