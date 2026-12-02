@@ -9,7 +9,7 @@ const CFG = {
   energy: { rock: 1.2, ore: 2.2 },                                   // per hit (mining is hard work)
   reach: 1.7, hitMs: 350,
   drain: 1.2,                                                        // health lost per second without PPE
-  zombies: 7, aggro: 6, leash: 9, bite: .85, biteMs: 2500, dmg: 4,   // (was 1.5 s / 6: a zombie on you while mining took 100 health in ~30 s)  // dmg: health per bite (PPE upgrades soften it)
+  zombies: 5, aggro: 6, leash: 9, bite: .85, biteMs: 2500, dmg: 4,   // (was 1.5 s / 6: a zombie on you while mining took 100 health in ~30 s)  // dmg: health per bite (PPE upgrades soften it)
 };
 const pickW = (r, ws) => { let x = r() * ws.reduce((t, w) => t + w[1], 0); for (const [k, w] of ws) if ((x -= w) < 0) return k; return ws[0][0]; };
 // tiles: walkable [x, y] list of the area; avoid: points to keep clear (the gate)

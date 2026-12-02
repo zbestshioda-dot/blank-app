@@ -6339,7 +6339,7 @@ const popOnce = () => autoPop ? false : (autoPop = 1, true);
 const xtraSeen = k => { try { return localStorage.getItem(k); } catch { return 1; } }, xtraMark = k => { try { localStorage.setItem(k, 1); } catch { } };
 function xtraQueue() {   // show today's gift, then the paper, once each, when nothing else is on screen
   clearTimeout(xtraT); xtraT = setTimeout(() => {
-    if (!me || panel || dlgQ || msQ || hgIn() || !$('#tut')?.classList.contains('hidden') || $('.hatchPop')) return xtraQueue();
+    if (!me || panel || dlgQ || msQ || hgIn() || areaOf(me.x, me.y)?.id === 'toxic' || !$('#tut')?.classList.contains('hidden') || $('.hatchPop')) return xtraQueue();   // (☠️ not while zombies are around: it covered the screen)
     if (N3V && !N3V.got.includes(N3V.day)) return N3V.day > 0 || !nbActive() ? (popOnce() && openPanel({ kind: 'n3' })) : xtraQueue();   // day 1: after the starter path
     if (PAPER && !nbActive() && (PAPER.items.length || PAPER.rich.length) && !xtraSeen('paper_' + PAPER.d) && popOnce()) { xtraMark('paper_' + PAPER.d); return openPanel({ kind: 'paper' }); }
   }, 2500);
@@ -7900,7 +7900,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-03uiFix', d: '3 ธ.ค.', items: ['📱 ข้อความแจ้งเตือนย้ายไปขอบบนตอนเปิดหน้าต่าง ไม่บังรายการและปุ่มแล้ว', '🎒 กดดูอาหารในกระเป๋า เห็นบัพที่จะได้ด้วย', '🔥 ไอคอนแร่ในเตาถลุงไม่ทับชื่อแล้ว'] },
+  { v: '2026-12-03uiFix', d: '3 ธ.ค.', items: ['📱 ข้อความแจ้งเตือนย้ายไปขอบบนตอนเปิดหน้าต่าง ไม่บังรายการและปุ่มแล้ว', '🎒 กดดูอาหารในกระเป๋า เห็นบัพที่จะได้ด้วย', '🔥 ไอคอนแร่ในเตาถลุงไม่ทับชื่อแล้ว', '🧟 ป่าพิษมีซอมบี้ 5 ตัว (เดิม 7) · หนังสือพิมพ์ไม่เด้งตอนอยู่ในป่าพิษ'] },
   { v: '2026-12-03partsPolice', d: '3 ธ.ค.', items: ['🔩 ทำงานได้ชิ้นส่วนอุปกรณ์ของอาชีพตัวเองบ่อยขึ้น 5 เท่า (10% ของชิ้นส่วนที่ตก) อัปอุปกรณ์อาชีพได้เร็วขึ้น', '👮 มินิเกมตำรวจได้เงินเพิ่ม: จับผิดภาพ 5→8 · ยิงเป้า 1.4→2.2 ต่อคะแนน (เท่าอาชีพอื่นแล้ว)'] },
   { v: '2026-12-03freehome', d: '3 ธ.ค.', items: ['🏠 บ้านแจกฟรีทุกคน! บ้านชั้นเดียว มีเตียง สวนหน้าบ้านพร้อมแปลงผัก 2 แปลง', '💰 ใครเคยซื้อบ้านไปแล้ว ได้เงินค่าบ้านคืนเต็มราคา (ดูในจดหมาย) · ชั้น สวน เฟอร์นิเจอร์ที่ต่อเติมยังอยู่ครบ'] },
   { v: '2026-12-02mineBal', d: '2 ธ.ค.', items: ['🧩 ตีแร่ได้ชิ้นส่วนอุปกรณ์บ่อยขึ้น (15% จาก 8%) · ชิ้นส่วนม่วง/แดงหาได้จริงแล้ว', '🧟 ซอมบี้ป่าพิษยืนข้างๆ ไม่ทับตัวเราแล้ว · กัดเบาลง: -4 ทุก 2.5 วินาที (เดิม -6 ทุก 1.5 วินาที) ตีแร่ได้นานขึ้น', '⛏️ อีเต้อ +3 ขึ้นไปตีหินแตกเร็วขึ้น (เดิมต้อง +4)', '🔥 แร่ถลุงแล้วราคาดีขึ้น ถลุงแล้วไม่ขาดทุน (ทองแดง 132 · เงิน 336 · ทอง 914 · เพชร 2,881)'] },
@@ -9776,7 +9776,7 @@ function renderPanel(p) {
         return itemRow(r.id, B(me.cook ? 'กำลังทำ...' : '🔥 รับออเดอร์ ⚡12', { t: 'act', st, a: 'cook', rid: r.id }, ok && !me.cook ? 'good' : '', !ok || !!me.cook), `${ing} · ${cookSteps(r)} · ขาย ~${money(out.base)}`);
       }).join('');
       const ings = [...new Set(G.recipes.flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
-      return `<h2>🍳 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍳 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🍳 เมนู</h3><div class="list rlist">${rows}</div><h3>🛒 วัตถุดิบ</h3><div class="list">${ings}</div>`;
+      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🍲 เมนู</h3><div class="list rlist">${rows}</div><h3>🛒 วัตถุดิบ</h3><div class="list">${ings}</div>`;
     }
     case 'hospital': {
       const dz = me.dz || [], price = dz.length ? 1500 + 500 * (dz.length - 1) : 800, waiting = (wd?.beds || []).filter(Boolean).length;
