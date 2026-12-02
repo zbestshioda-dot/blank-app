@@ -15,6 +15,7 @@ const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const KEEPER = require('./keeper');
 const CR = require('./craft');
+const BD = require('./bids');   // 📢 buy orders (ประกาศรับซื้อ)
 const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
 const BF = require('./buffs');   // 🍳 food buffs from the chef's dishes
 for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buff = ks;   // shown on the item and searchable in the market
@@ -792,11 +793,22 @@ function refUse(a, code) {
   sysMail(o, `🎟️ ${a.name} ใช้โค้ดชวนเพื่อนของคุณแล้ว! เมื่อเพื่อนเล่นครบ ${REF.needMin} นาที คุณจะได้ไข่สัตว์เลี้ยงสุ่ม 1 ใบ และ 💎${REF.gems}`);
   markMe(a); toast(a, `ใช้โค้ดของ ${o.name} แล้ว! ไปรับไข่ที่จดหมาย ✉️`, '🎟️');
 }
+// 📢 buy orders (server/bids.js): every open order for an item, and the seller's side of a sale into them
+const bidOffers = id => { const out = []; for (const o of accounts.values()) for (const b of o.bids || []) if (b.item === id && b.qty > 0) out.push([b, o]); return out; };
+const bidBest = (a, id) => bidOffers(id).reduce((m, [b, o]) => o === a ? m : Math.max(m, b.price), 0);
+function bidSell(a, id, q, min) {   // -> the fill (or null when nobody bought); takes the items from a, pays a, tells the buyers
+  const it = D.ITEMS[id], r = BD.fill(bidOffers(id), a, Math.min(q, a.inv[id] || 0), min); if (!r.n) return null;
+  addItem(a, id, -r.n); const got = earn(a, r.pay); stat(a, 'psold', r.n); quest(a, 'sell', r.n); markMe(a); wdAt = 0;
+  for (const [o, n] of r.by) { o.sd = true; dirty = true; lbNote(o, '📢', `${a.name} ขาย ${it.icon}${it.name} ${n} ชิ้นตามที่คุณประกาศรับซื้อ`); if (o.ws) { toast(o, `📢 ได้ ${it.icon}${it.name} x${n} จาก ${a.name} ตามที่ประกาศรับซื้อ`, '📦'); markMe(o); } }
+  toast(a, `📢 ขาย ${it.icon}${it.name} x${r.n} ให้คนที่ประกาศรับซื้อ ได้ ${money(got)}`, '💰');
+  return r;
+}
 // ------------------------------------------------------------------ market: unsold listings are bought by the town at a fair price
 const LIST_AUTO = 3 * 864e5, LIST_AUTO_RATE = 0.4;   // after 3 days on the stall, at 40% of the market price
 function listingsTick() {
   const t = now();
   for (const o of accounts.values()) {
+    { const back = BD.expire(o, t); if (back) { o.sd = true; dirty = true; wdAt = 0; if (o.ws) { toast(o, `📢 ประกาศรับซื้อครบ 3 วัน คืนเงินที่กันไว้ ${money(back)}`, '💰'); markMe(o); } else sysMail(o, `📢 ประกาศรับซื้อของคุณครบ 3 วันแล้ว คืนเงินที่กันไว้ ${money(back)} เข้ากระเป๋าแล้ว`); } }
     const L0 = o.listings || []; if (!L0.length) continue;
     let total = 0, n = 0, keep = [];
     for (const L of L0) {
@@ -2396,6 +2408,7 @@ function worth(a) {
   let w = a.money + (a.bank || 0) - (a.loan || 0);
   for (const [k, q] of Object.entries(a.inv)) w += (D.ITEMS[k]?.base || 0) * q * 0.5;
   for (const L of a.listings || []) w += (D.ITEMS[L.item]?.base || 0) * L.qty * 0.5;
+  w += BD.held(a);   // money held in buy orders
   for (const [, t] of Object.entries(a.tools || {})) for (let i = 0; i < t; i++) w += D.TOOL_PRICES[i] * 0.5;
   if (a.house >= 0) { w += D.HOUSE_PRICES[a.house] * 0.7; for (const f of a.furniture || []) w += (D.FURNITURE[fbase(f)]?.price || 0) * 0.5; }
   for (const f of a.keep || []) w += (D.FURNITURE[f]?.price || 0) * 0.5;
@@ -2411,7 +2424,7 @@ const SAVE_KEYS = ['gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'r
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
-  'hfree', 'bf',   // 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
+  'hfree', 'bf', 'bids',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
   'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
@@ -2425,7 +2438,7 @@ async function load() {
     for (const k of ['mis', 'case']) if (a[k]?.until) { a[k].until += gap; if (a[k].t0) a[k].t0 += gap; }
     accounts.set(a.login.toLowerCase(), a); }   // (a job mission / detective case in progress survives a deploy, its clock paused while the server was down)
   for (const a of accounts.values()) {
-    for (const L of a.listings || []) nextListing = Math.max(nextListing, L.id + 1);
+    for (const L of [...(a.listings || []), ...(a.bids || [])]) nextListing = Math.max(nextListing, L.id + 1);
     if (a.house >= 0 && !a.hown) {                     // the old fixed houses become the owner's own home (it now stands wherever there is room)
       const sp = D.BUILDINGS.find(b => b.house === a.house)?.sprite, st = Math.max(0, D.HOME_STYLES.findIndex(h => h[0] === sp));
       a.hown = { style: st, tier: Math.min(2, a.hlv || 0) }; a.sd = true;
@@ -4007,16 +4020,33 @@ function act(a, m) {
     // ---------------- market
     case 'market.list': {
       const id = m.item, it = D.ITEMS[id];
-      const q = Math.floor(+m.qty), price = Math.floor(+m.price);
+      let q = Math.floor(+m.qty); const price = Math.floor(+m.price);
       if (!it || !(q > 0) || !(price > 0)) return toast(a, 'ใส่จำนวนและราคาให้ถูกต้อง', '⚠️', false);
       if ((a.inv[id] || 0) < q) return toast(a, 'มีของไม่พอ', '⚠️', false);
       if (it.egg) return toast(a, 'ไข่สัตว์เลี้ยงขายไม่ได้', '🥚', false);
       if (price > it.base * 5) return toast(a, `ตั้งราคาได้ไม่เกิน ${money(it.base * 5)} ต่อชิ้น`, '⚠️', false);
+      { const r = bidSell(a, id, q, price); if (r) { if (r.n >= q) return; q -= r.n; } }   // 📢 someone already wants it at this price or more: sold to them first
       if ((a.listings || []).length >= 8) return toast(a, 'วางขายได้พร้อมกันไม่เกิน 8 รายการ', '⚠️', false);
       addItem(a, id, -q);
       a.listings = [...(a.listings || []), { id: nextListing++, item: id, qty: q, price, t: now() }];
       markMe(a); wdAt = 0;
       return toast(a, `วางขาย ${it.icon}${it.name} x${q} ราคา ${money(price)}/ชิ้น`, '🏷️');
+    }
+    case 'market.bid': {                    // 📢 post a buy order: the money is held until it fills, is cancelled or 3 days pass
+      const id = m.item, it = D.ITEMS[id]; if (!it || it.egg || it.nosell || it.kind === 'gear' && !GR.parse(id)) return toast(a, 'ของชิ้นนี้ประกาศรับซื้อไม่ได้', '⚠️', false);
+      const price = Math.floor(+m.price); if (price > it.base * 5) return toast(a, `ตั้งราคารับซื้อได้ไม่เกิน ${money(it.base * 5)} ต่อชิ้น`, '⚠️', false);
+      let cheap = Infinity; for (const o of accounts.values()) if (o !== a) for (const L of o.listings || []) if (L.item === id) cheap = Math.min(cheap, L.price);
+      if (cheap <= price) return toast(a, `มีคนวางขายอยู่แล้วชิ้นละ ${money(cheap)} กดซื้อในแท็บ "ซื้อ" ได้เลย ถูกกว่า`, '🛍️', false);
+      const r = BD.post(a, id, +m.qty, price, now(), nextListing++); if (r.err) return toast(a, r.err, '⚠️', false);
+      markMe(a); wdAt = 0; a.sd = true;
+      return toast(a, `📢 ประกาศรับซื้อ ${it.icon}${it.name} x${r.bid.qty} ชิ้นละ ${money(price)} · กันเงินไว้ ${money(r.bid.qty * price)} (ไม่มีคนขายใน 3 วัน คืนเงินให้)`, '📢');
+    }
+    case 'market.unbid': { const back = BD.cancel(a, +m.id); if (!back) return; markMe(a); wdAt = 0; a.sd = true; return toast(a, `ยกเลิกประกาศรับซื้อ คืนเงิน ${money(back)}`, '💰'); }
+    case 'market.fill': {                   // 📢 sell into the buy orders
+      const id = m.item, q = Math.min(a.inv[id] || 0, Math.floor(+m.qty) || 0); if (!D.ITEMS[id] || q <= 0) return toast(a, 'ไม่มีของชิ้นนี้', '⚠️', false);
+      if (!cd(a, 'sell', 300)) return;
+      if (!bidSell(a, id, q, 0)) return toast(a, 'ตอนนี้ไม่มีคนประกาศรับซื้อของชิ้นนี้แล้ว', '📢', false);
+      return;
     }
     case 'market.unlist': {
       const L = (a.listings || []).find(x => x.id === +m.id); if (!L) return;
@@ -4071,14 +4101,15 @@ function act(a, m) {
       q = Math.min(q, have, 500);
       if (q <= 0) return toast(a, 'ไม่มีของชิ้นนี้', '⚠️', false);
       if (!cd(a, 'sell', 300)) return;
-      const rate = s.type === 'market' ? NPC_BUY : s.type === 'fishclub' ? FISH_RATE : 0.5;   // the fish club and the farm buyer pay far better than the market's NPC
+      const bidTop = s.type === 'market' ? bidBest(a, id) : 0;   // 📢 a player wants it: the NPC pays half (sell to the player instead)
+      const rate = (s.type === 'market' ? NPC_BUY : s.type === 'fishclub' ? FISH_RATE : 0.5) * (bidTop ? .5 : 1);   // the fish club and the farm buyer pay far better than the market's NPC
       let total = 0;
       const own = a.career === 'merchant' && it.kind === 'goods' || a.career === 'chef' && it.kind === 'meal' ? msat(a, id) : null;   // a merchant's restock sales only press their own price, not everyone's
       for (let i = 0; i < q; i++) { if (own) { total += npcBuyPrice(a, id, rate) * own[0]; own[0] = Math.max(0.55, own[0] * 0.985); } else { total += npcBuyPrice(a, id, rate); market[id].mult = Math.max(0.4, market[id].mult * 0.985); } }
       addItem(a, id, -q);
       if ({ merchant: 'goods', farmer: 'crop', chef: 'meal' }[a.career] === it.kind && !it.ranch || a.career === 'rancher' && it.ranch) total *= jobPay(a) * (a.career === 'rancher' ? 1 + boost(a, 'rancher') : 1);   // your own trade's goods sell better the higher your job level
       const got = earn(a, total); quest(a, 'sell', q);
-      return toast(a, `ขาย ${it.icon}${it.name} x${q} ให้ NPC ได้ ${money(got)} (วางขายให้ผู้เล่นที่ตลาดกลางได้ราคาดีกว่ามาก)`, '💰');
+      return toast(a, `ขาย ${it.icon}${it.name} x${q} ให้ NPC ได้ ${money(got)}${bidTop ? ` · NPC ให้ครึ่งราคาเพราะมีผู้เล่นรับซื้อชิ้นละ ${money(bidTop)} อยู่!` : ' (วางขายให้ผู้เล่นที่ตลาดกลางได้ราคาดีกว่ามาก)'}`, bidTop ? '📢' : '💰', !bidTop);
     }
     // ---------------- merchant
     case 'warehouse.auction': return aucStart(a);
@@ -6193,7 +6224,7 @@ function meView(a) {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: a.contacts || [],
     gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
-    bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
+    bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
     gender: a.gender, look: a.look, wardrobe: a.wardrobe, admin: isAdmin(a), mod: isMod(a) ? 1 : 0, god: isAdmin(a) ? (a.god || {}) : null,
@@ -6250,8 +6281,9 @@ function marketView() {
     const b = best[L.item] || (best[L.item] = { p: Infinity, n: 0 });
     b.p = Math.min(b.p, L.price); b.n += L.qty;
   }
+  const bid = {}; for (const o of accounts.values()) for (const b of o.bids || []) { const x = bid[b.item] || (bid[b.item] = { p: 0, n: 0 }); x.p = Math.max(x.p, b.price); x.n += b.qty; }   // 📢 open buy orders
   const out = {};
-  for (const k in D.ITEMS) out[k] = { npc: Math.round(npcBuyPrice({ career: '' }, k)), farm: Math.round(npcBuyPrice({ career: '' }, k, D.ITEMS[k].kind === 'fish' ? FISH_RATE : 0.5)), sell: npcSellPrice(k), ref: Math.round(marketPrice(k)), best: best[k] ? best[k].p : 0, n: best[k] ? best[k].n : 0 };
+  for (const k in D.ITEMS) out[k] = { npc: Math.round(npcBuyPrice({ career: '' }, k)), farm: Math.round(npcBuyPrice({ career: '' }, k, D.ITEMS[k].kind === 'fish' ? FISH_RATE : 0.5)), sell: npcSellPrice(k), ref: Math.round(marketPrice(k)), best: best[k] ? best[k].p : 0, n: best[k] ? best[k].n : 0, ...(bid[k] ? { bp: bid[k].p, bn: bid[k].n } : {}) };
   return out;
 }
 

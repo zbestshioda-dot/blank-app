@@ -5859,6 +5859,7 @@ const FN = {
   callMin() { closePanel(); toast('ย่อสายไว้แล้ว แตะแถบ 📞 ด้านบนเพื่อเปิด', '📞'); },
   lpAdj(m, root) { const i = root.querySelector('#lp_' + m.id); if (i) i.value = Math.max(1, Math.round(m.set || (+i.value || 0) * m.k)); },
   lqAdj(m, root) { const i = root.querySelector('#lq_' + m.id); if (i) i.value = Math.max(1, Math.min(m.max, m.set || (+i.value || 0) + m.d)); },
+  bidGo(m, root) { const v = k => Math.floor(+root.querySelector(`#${k}_${m.item}`)?.value || 0); send({ t: 'act', st: m.st, a: 'bid', item: m.item, qty: v('bq'), price: v('bp') }); },
   npcSell(m, root) { const q = Math.max(1, Math.min(m.max, Math.floor(+root.querySelector('#lq_' + m.item)?.value || 0))); send({ t: 'act', st: m.st, a: 'sell', item: m.item, qty: q }); },
   list(m, root) {
     const v = Math.floor(+root.querySelector('#lp_' + m.item).value || 0), qi = root.querySelector('#lq_' + m.item);
@@ -7900,6 +7901,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03bids', d: '3 ธ.ค.', items: ['📢 ตลาดกลางมี <b>ประกาศรับซื้อ</b>: อยากได้อะไรตั้งราคารับซื้อได้ (กันเงินไว้ 3 วัน) คนมีของกดขายให้ได้ทันทีแม้คุณออฟไลน์', '🏷️ วางขายของที่มีคนรับซื้อในราคาเท่าหรือสูงกว่า ขายให้คนรับซื้อทันที', '💸 ถ้ามีผู้เล่นรับซื้อของชิ้นไหนอยู่ NPC จะให้แค่ครึ่งราคา'] },
   { v: '2026-12-03gym160', d: '3 ธ.ค.', items: ['🚴 ปั่นจักรยานที่ยิมเพิ่มเพดานพลังงานได้ถึง 160 (เดิม 130)'] },
   { v: '2026-12-03uiFix', d: '3 ธ.ค.', items: ['📱 ข้อความแจ้งเตือนย้ายไปขอบบนตอนเปิดหน้าต่าง ไม่บังรายการและปุ่มแล้ว', '🎒 กดดูอาหารในกระเป๋า เห็นบัพที่จะได้ด้วย', '🔥 ไอคอนแร่ในเตาถลุงไม่ทับชื่อแล้ว', '🧟 ป่าพิษมีซอมบี้ 5 ตัว (เดิม 7) · หนังสือพิมพ์ไม่เด้งตอนอยู่ในป่าพิษ'] },
   { v: '2026-12-03partsPolice', d: '3 ธ.ค.', items: ['🔩 ทำงานได้ชิ้นส่วนอุปกรณ์ของอาชีพตัวเองบ่อยขึ้น 5 เท่า (10% ของชิ้นส่วนที่ตก) อัปอุปกรณ์อาชีพได้เร็วขึ้น', '👮 มินิเกมตำรวจได้เงินเพิ่ม: จับผิดภาพ 5→8 · ยิงเป้า 1.4→2.2 ต่อคะแนน (เท่าอาชีพอื่นแล้ว)'] },
@@ -9642,7 +9644,7 @@ function renderPanel(p) {
       return `<h2>💺 โต๊ะทำงาน</h2><div class="sub">สำหรับพนักงานบริษัท ตอนนี้งานบริษัทคือส่งเอกสาร 📄 รับงานที่ฝ่ายบุคคล (เคาน์เตอร์หน้าออฟฟิศ)</div>${needCareer('office')}`;
     case 'market': {
       const tab = p.tab || 'buy', mk = wd?.mk || {}, cat = p.cat || 'all', q = (p.q || '').trim().toLowerCase();
-      const tabs = `<div class="tabs">${[['buy', '🛍️ ซื้อ'], ['sell', '🏷️ ขาย'], ['mine', `📋 ของฉัน (${(me.listings || []).length})`]].map(([k, l]) => B(l, { fn: 'mtab', set: { tab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
+      const tabs = `<div class="tabs">${[['buy', '🛍️ ซื้อ'], ['sell', '🏷️ ขาย'], ['bid', '📢 รับซื้อ'], ['mine', `📋 ของฉัน (${(me.listings || []).length + (me.bids || []).length})`]].map(([k, l]) => B(l, { fn: 'mtab', set: { tab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
       const cats = `<div class="tabs cats">${[['all', 'ทั้งหมด'], ...Object.entries(G.cats)].map(([k, l]) => B(l, { fn: 'mtab', set: { cat: k } }, cat === k ? 'good' : '')).join('')}</div>`;
       const search = `<input id="mSearch" placeholder="🔍 ค้นหาชื่อสินค้า หรือบัพอาหาร เช่น ปลา, วิ่งเร็ว" value="${esc(p.q || '')}" autocomplete="off"><div class="tabs cats">${Object.values(G.buffs || {}).map(b => B(`${b.icon} ${b.name}`, { fn: 'mtab', set: { q: p.q === b.name ? '' : b.name } }, p.q === b.name ? 'good' : '')).join('')}</div>`;
       const match = id => { const it = G.items[id]; return (cat === 'all' || it.kind === cat) && (!q || it.name.toLowerCase().includes(q) || id.includes(q) || buffTxt(id).includes(q)); };
@@ -9666,10 +9668,22 @@ function renderPanel(p) {
         const sheet = sid ? `<div class="sellSheet"><div class="ssHead">${itemIco(sid, 44, 34)} <b>${esc(G.items[sid].name)}</b> <small>มี ${sq} ชิ้น${m3.n ? ` · ผู้เล่นขายถูกสุด ${money(m3.best)}` : ''}</small>${B('✕', { fn: 'mtab', set: { sel: '' } }, 'ssX')}</div>
           <div class="ssRow"><span>ราคา/ชิ้น</span>${B('−10%', { fn: 'lpAdj', id: sid, k: .9 })}<input id="lp_${sid}" type="number" inputmode="numeric" min="1" value="${sug}">${B('+10%', { fn: 'lpAdj', id: sid, k: 1.1 })}${B('ราคาตลาด', { fn: 'lpAdj', id: sid, set: ref(sid) })}</div>
           <div class="ssRow"><span>จำนวน</span>${B('−', { fn: 'lqAdj', id: sid, d: -1, max: sq })}<input id="lq_${sid}" type="number" inputmode="numeric" min="1" max="${sq}" value="${sq}">${B('+', { fn: 'lqAdj', id: sid, d: 1, max: sq })}${B('ทั้งหมด', { fn: 'lqAdj', id: sid, set: sq, max: sq })}</div>
-          <div class="ssGo">${B('🏷️ วางขายให้ผู้เล่น', { fn: 'list', st, item: sid, qty: 0, max: sq }, 'good big')}${B(`💰 ขาย NPC ทันที (ชิ้นละ ${money(npcOf(sid))})`, { fn: 'npcSell', st, item: sid, max: sq }, 'big')}</div></div>` : '';
+          <div class="ssGo">${m3.bp ? B(`📢 ขายให้คนรับซื้อ (ชิ้นละ ${money(m3.bp)} · ต้องการ ${m3.bn} ชิ้น)`, { t: 'act', st, a: 'fill', item: sid, qty: sq }, 'good big') : ''}${B('🏷️ วางขายให้ผู้เล่น', { fn: 'list', st, item: sid, qty: 0, max: sq }, 'good big')}${B(`💰 ขาย NPC ทันที (ชิ้นละ ${money(npcOf(sid))})`, { fn: 'npcSell', st, item: sid, max: sq }, 'big')}</div></div>` : '';
         body = `<div class="sub">💡 <b>วางขายให้ผู้เล่น</b>ได้ราคาดีกว่ามาก (ตลาดหัก 5% · ขายได้แม้ออฟไลน์) · ขาย NPC ได้เงินทันทีแต่ราคาต่ำมาก</div>${search}${cats}<div class="list">${body || '<div class="sub">ไม่มีของที่ตรงกับตัวกรอง</div>'}</div>${sheet}`;
+      } else if (tab === 'bid') {   // 📢 buy orders: sell into them, or post your own (the money is held until it fills)
+        const open = Object.entries(mk).filter(([id, v]) => v.bp && G.items[id] && match(id)).sort((x, y) => y[1].bp * y[1].bn - x[1].bp * x[1].bn);
+        const rows = open.map(([id, v]) => itemRow(id, (me.inv[id] || 0) > 0 ? B(`ขายให้ (มี ${me.inv[id]})`, { t: 'act', st, a: 'fill', item: id, qty: me.inv[id] }, 'good') : '', `📢 รับซื้อชิ้นละ <b>${money(v.bp)}</b> · ต้องการ ${v.bn} ชิ้น`)).join('');
+        const bsel = p.bsel && G.items[p.bsel] ? p.bsel : '', ref = id => Math.max(1, Math.round(mk[id]?.ref || G.items[id].base));
+        const picks = q ? Object.keys(G.items).filter(id => match(id) && !G.items[id].egg && !G.items[id].nosell && G.items[id].base > 0).slice(0, 12) : [];
+        const form = bsel ? `<div class="sellSheet"><div class="ssHead">${itemIco(bsel, 44, 34)} <b>${esc(G.items[bsel].name)}</b> <small>ราคาตลาด ~${money(ref(bsel))}${mk[bsel]?.n ? ` · มีคนวางขายถูกสุด ${money(mk[bsel].best)}` : ''}</small>${B('✕', { fn: 'mtab', set: { bsel: '' } })}</div>
+          <div class="ssRow"><span>ราคา/ชิ้น</span><input id="bp_${bsel}" type="number" inputmode="numeric" min="1" value="${ref(bsel)}"></div>
+          <div class="ssRow"><span>จำนวน</span><input id="bq_${bsel}" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
+          <div class="ssGo">${B('📢 ประกาศรับซื้อ (กันเงินไว้ก่อน)', { fn: 'bidGo', st, item: bsel }, 'good big')}</div></div>`
+          : `<div class="sub">อยากได้ของที่ไม่มีใครวางขาย? พิมพ์ชื่อในช่องค้นหา แล้วเลือกของที่จะประกาศรับซื้อ</div>${picks.length ? `<div class="tabs cats">${picks.map(id => B(`${G.items[id].icon} ${esc(G.items[id].name)}`, { fn: 'mtab', set: { bsel: id } })).join('')}</div>` : ''}`;
+        body = `<div class="sub">📢 <b>ประกาศรับซื้อ</b>: เงินถูกกันไว้ คนที่มีของกดขายให้ได้ทันทีแม้คุณออฟไลน์ (ของเข้ากระเป๋าคุณเอง) · ไม่มีคนขายใน 3 วัน คืนเงิน · ถ้ามีคนรับซื้อ NPC จะให้แค่ครึ่งราคา</div>${search}${cats}${form}<h3>📢 คนกำลังรับซื้อ</h3><div class="list">${rows || '<div class="sub">ยังไม่มีใครประกาศรับซื้อ</div>'}</div>`;
       } else {
-        body = (me.listings || []).map(L => itemRow(L.item, B('เก็บคืน', { t: 'act', st, a: 'unlist', id: L.id }, 'warn'), `${L.qty} ชิ้น · ${money(L.price)}/ชิ้น`)).join('') || '<div class="sub">ยังไม่ได้วางขายอะไร</div>';
+        body = (me.bids || []).map(b => itemRow(b.item, B('ยกเลิก', { t: 'act', st, a: 'unbid', id: b.id }, 'warn'), `📢 รับซื้อ ${b.qty} ชิ้น · ${money(b.price)}/ชิ้น · กันเงินไว้ ${money(b.qty * b.price)}`)).join('')
+          + ((me.listings || []).map(L => itemRow(L.item, B('เก็บคืน', { t: 'act', st, a: 'unlist', id: L.id }, 'warn'), `${L.qty} ชิ้น · ${money(L.price)}/ชิ้น`)).join('') || ((me.bids || []).length ? '' : '<div class="sub">ยังไม่ได้วางขายอะไร</div>'));
         body = `<div class="list">${body}</div>`;
       }
       const pick = (me.jobs || []).some(j => j.mine && j.state === 'taken' && j.src === 'market') ? `<div class="jobbox ok">🛵 มีของต้องรับไปส่ง ${B('📦 รับของจากตลาด', { t: 'act', st, a: 'pickup' }, 'primary')}</div>` : '';
