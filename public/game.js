@@ -7968,6 +7968,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03petrarbg', d: '3 ธ.ค.', items: ['🎨 ไอคอนสัตว์เลี้ยงมีพื้นหลังสีตามความแรร์ (เทา เขียว ฟ้า ม่วง ทอง · สัตว์เพชรสีรุ้ง)'] },
   { v: '2026-12-03petpreview', d: '3 ธ.ค.', items: ['👁️ ร้านสัตว์เลี้ยง: กด "ดูตัว" เห็นสัตว์เดินพร้อมออร่า + เอฟเฟกต์ก่อนซื้อ'] },
   { v: '2026-12-03spiccrop', d: '3 ธ.ค.', items: ['🖼️ รูปพื้นหลังหน้าโชว์: เลือกรูปแล้วลากเลื่อน + ซูมได้ก่อนกดใช้'] },
   { v: '2026-12-03shadowfix', d: '3 ธ.ค.', items: ['🐈‍⬛ เสือดำเงาไม่เดินถอยหลังแล้ว'] },
@@ -10048,7 +10049,7 @@ function renderPanel(p) {
       const card = id => { const pt = G.pets[id], own = have.includes(id), on = me.pet === id;
         const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
         const nm = me.pnames?.[id], nameBtn = own && !shopMode ? B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
-        return `<div class="look fcard petcard ${on ? 'on' : ''}"><canvas data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
+        return `<div class="look fcard petcard ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
       const mine = ids.filter(id => have.includes(id)), shop = ids.filter(id => !have.includes(id));
       const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
         : me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';

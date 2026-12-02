@@ -2633,3 +2633,6 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .fbook.r1{background:#f1ece2}.fbook.r2{background:#e3f3e1}.fbook.r3{background:#dfeefb}.fbook.r4{background:#efe3fa}.fbook.r5{background:linear-gradient(160deg,#fff4d6,#ffe1a8)}
 .fbook.got.r2{background:#c9ecc5}.fbook.got.r3{background:#c4e0fa}.fbook.got.r4{background:#e2c9f7}.fbook.got.r5{background:linear-gradient(160deg,#ffeab0,#ffc861)}
 .fbook em.kg{position:absolute;top:2px;left:4px;right:auto}
+/* pet icons: background by rarity (💎 pets: soft rainbow) */
+#panel .looks.rshop>.look.petcard canvas.pr1{background:radial-gradient(circle at 50% 40%,#f4f1ea,#d9d2c3)}#panel .looks.rshop>.look.petcard canvas.pr2{background:radial-gradient(circle at 50% 40%,#dff7d9,#9fd98f)}#panel .looks.rshop>.look.petcard canvas.pr3{background:radial-gradient(circle at 50% 40%,#dcefff,#8cc4f5)}#panel .looks.rshop>.look.petcard canvas.pr4{background:radial-gradient(circle at 50% 40%,#f1e2ff,#bf95ef)}#panel .looks.rshop>.look.petcard canvas.pr5{background:radial-gradient(circle at 50% 40%,#ffe9a8,#ffc94d)}
+#panel .looks.rshop>.look.petcard canvas.pgem{background:conic-gradient(from 200deg,#ffb3e6,#c9b3ff,#a8e6ff,#b8ffc9,#fff0a8,#ffb3e6)}
