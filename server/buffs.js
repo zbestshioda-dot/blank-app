@@ -1,0 +1,34 @@
+'use strict';
+// 🍳 chef dishes give a buff for 20 minutes (eating it again tops the time back up). Pure so buffs.test.js can run it.
+const DUR = 20 * 60e3;
+const BUFFS = {
+  heal: { name: 'ฟื้นเลือด', icon: '❤️‍🩹', desc: 'เลือดฟื้นเอง +2/นาที' },
+  energy: { name: 'ฟื้นพลังงาน', icon: '⚡', desc: 'พลังงานฟื้นเอง +2/นาที' },
+  run: { name: 'วิ่งเร็ว', icon: '👟', desc: 'เดิน/วิ่งเร็วขึ้น 20%' },
+  tough: { name: 'ทำงานไม่ง่วง', icon: '💪', desc: 'ทำงานใช้พลังงานน้อยลง 30% และไม่ง่วง' },
+  warm: { name: 'กันหวัด', icon: '🧣', desc: 'ไม่เป็นหวัด/ไข้หวัดใหญ่ แม้ตากฝน' },
+};
+const FOOD = {   // the chef's 11 dishes
+  fried_rice: ['energy'], corn_soup: ['warm'], grilled_fish: ['run'], tomyum: ['warm', 'heal'], durian_sweet: ['energy', 'heal'],
+  omelet: ['tough'], kaprao_moo: ['tough', 'run'], milk_pudding: ['heal'], steak: ['heal', 'tough'], beef_salad: ['run', 'energy'], pork_rice: ['tough', 'energy'],
+};
+const RATE = 2 / 60;   // heal / energy per second
+const on = (a, k, t) => (a.bf?.[k] || 0) > t;
+function eat(a, id, t) {   // -> the buffs it gave (names for the toast)
+  const ks = FOOD[id]; if (!ks) return [];
+  a.bf = a.bf || {}; for (const k of ks) a.bf[k] = t + DUR; return ks;
+}
+function tick(a, dt, t, eCap) {   // regen; -> true when a buff just ran out (the client's speed has to be resent)
+  if (!a.bf) return false;
+  if (on(a, 'heal', t)) a.health = Math.min(100, a.health + RATE * dt);
+  if (on(a, 'energy', t)) a.energy = Math.min(eCap, a.energy + RATE * dt);
+  if (on(a, 'tough', t)) a.awake = Math.max(0, (a.awake || 0) - dt);   // the awake clock stands still
+  let gone = false; for (const k in a.bf) if (a.bf[k] <= t) { delete a.bf[k]; gone = true; }
+  if (!Object.keys(a.bf).length) delete a.bf;
+  return gone;
+}
+const speed = (a, t) => on(a, 'run', t) ? 1.2 : 1;
+const spend = (a, t) => on(a, 'tough', t) ? .7 : 1;
+const blocks = (a, dz, t) => on(a, 'warm', t) && (dz === 'cold' || dz === 'flu');
+const view = (a, t) => Object.entries(a.bf || {}).filter(([, u]) => u > t).map(([k, u]) => [k, u]);
+module.exports = { DUR, BUFFS, FOOD, on, eat, tick, speed, spend, blocks, view };

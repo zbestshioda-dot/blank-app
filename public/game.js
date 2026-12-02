@@ -1430,6 +1430,7 @@ function paintHud() {
   if (me.happy < 20) chips.push(`<span class="chip bad" data-dz="_sad">${ic('i_sad')} ซึมเศร้า</span>`);
   if (me.craving) chips.push(`<span class="chip crave" data-dz="_crave">${ic('i_bulb')} อยากกิน${G.items[me.craving.item].icon}${esc(G.items[me.craving.item].name)}</span>`);
   { const d = P.get(myId)?.dk, l = dkLv(P.get(myId)); if (l) chips.push(`<span class="chip crave" data-dz="_drunk">${l === 2 ? '🥴 เมาหนัก' : '🍺 มึนๆ'} ${Math.max(1, Math.ceil((d[0] - Date.now() - clockOff) / 60e3))}น.</span>`); }   // 🍸 how long until sober
+  for (const [k, u] of me.bf || []) { const b = G.buffs?.[k], m = Math.ceil((u - Date.now() - clockOff) / 60e3); if (b && m > 0) chips.push(`<span class="chip study" data-dz="_bf" title="${esc(b.desc)}">${b.icon} ${b.name} ${m}น.</span>`); }   // 🍳 chef dish buffs
   if (me.desk >= 0 && me.enrolled) chips.push(`<span class="chip study" data-dz="_study">📖 เรียนอยู่ ${Math.round((me.study || 0) * 100)}%</span>`);
   if (me.licExp?.driving && me.licExp.driving < Date.now() + clockOff) chips.push('<span class="chip bad" data-dz="_lic">🪪 ใบขับขี่หมดอายุ</span>');
   if (nbEggWaiting()) chips.push(`<span class="chip study" data-dz="_nbegg">${nbImg('egg', 18)} ${me.nb.egg.n ? esc(me.nb.egg.n) : 'ไข่'} ฟักใน ${me.nb.egg.at ? Math.max(1, Math.ceil((me.nb.egg.at - Date.now() - clockOff) / 60e3)) + ' น.' : 'พรุ่งนี้'}</span>`);
@@ -2697,7 +2698,7 @@ function draw(t) {
   }
   if (myRoom?.rk === 'bar') drawBarFx(myRoom, X, Y, t);
   pfm('sunlight');
-  if (!myRoom) { const hy = hgYard(); drawRain(t, hy); if (hy && Date.now() < hgFlash) { ctx.fillStyle = 'rgba(220,230,255,.4)'; ctx.fillRect(0, 0, VW, VH); } drawAtmos(t, night, A); }
+  if (!myRoom) { const hy = hgYard(); drawRain(t, hy); if (hy && Date.now() < hgFlash) { ctx.fillStyle = 'rgba(220,230,255,.4)'; ctx.fillRect(0, 0, VW, VH); } drawAtmos(t, night, A); if (A?.id === 'toxic') drawToxFog(t); }
   pfm('atmos');
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
@@ -7333,9 +7334,10 @@ function catchPop(id, first, kg, pb) {
   document.body.appendChild(d); bindSpr(d); setTimeout(() => d.classList.add('out'), 2600); setTimeout(() => d.remove(), 3200);
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
+const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
 const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; return it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); };
 const rarTag = id => { const r = G.items[id]?.rar; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
-const itemRow = (id, right, sub = '') => { const it = G.items[id]; return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
+const itemRow = (id, right, sub = '') => { const it = G.items[id]; return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${it.buff ? ` <span class="tag">${buffTxt(id)}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
 const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
 const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
@@ -7898,6 +7900,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-02buffs', d: '2 ธ.ค.', items: ['🍳 อาหารของเชฟให้บัพ 20 นาที: ❤️‍🩹ฟื้นเลือด ⚡ฟื้นพลังงาน 👟วิ่งเร็ว 💪ทำงานไม่ง่วง 🧣กันหวัด (ดูได้ที่ชื่ออาหาร)', '🧟 คืนปล่อยผีมาบ่อยขึ้น: สุ่มเวลาทุก 6 ชั่วโมง เตือนล่วงหน้า 30 นาที', '🏪 ตลาดกลาง: วางขายได้นาน 3 วัน ไม่มีคนซื้อ NPC รับซื้อให้ · ค้นหาอาหารตามบัพได้', '☠️ ป่าพิษมีควันพิษสีเขียว', '🪪 หน้าข้อมูลผู้เล่นโชว์ระดับอุปกรณ์', '👴 ตาเฉยนั่งอยู่แถวสมาคมประมงริมทะเลสาบทั้งวัน (หาเจอง่ายขึ้น)'] },
   { v: '2026-12-02toxicArt', d: '2 ธ.ค.', items: ['🦺 ใส่ชุด PPE ในป่าพิษ ตัวละครจะเปลี่ยนเป็นชุด PPE 3 แบบตามระดับ พร้อมท่าตีแร่ด้วยอีเต้อ', '☠️ ป่าพิษมีรูปใหม่: พื้นดินพิษ หิน แร่ ต้นไม้ตาย เห็ดพิษ บ่อพิษ และประตูป่า', '⛏️ รูปใหม่ของอีเต้อ ชุด PPE รอกเบ็ด แร่ และชิ้นส่วน · มีเตาถลุงแร่ที่โรงช่าง'] },
   { v: '2026-12-02toxic', d: '2 ธ.ค.', items: ['☠️ แมพใหม่ «ป่าพิษ» สุดถนนฝั่งตะวันตก: ตีหินและแร่ ทองแดง เงิน ทอง เพชร ด้วยอีเต้อ (หิน/แร่สุ่มใหม่ทุกครั้งที่เข้า) · ไม่ใส่ชุด PPE เลือดลดทุกวินาที · ระวังซอมบี้ เข้าใกล้มันจะไล่ วิ่งหนีพ้นระยะมันจะหยุด', '🛠️ อุปกรณ์อัปเกรดได้ถึง +12 (⭐เหลือง 🌟ม่วง 🔥แดง) ส่งอัปเกรดแล้วรอ 1/3/5/7 วัน · +4 ขึ้นไปใช้แร่ถลุงแล้ว + ชิ้นส่วน · ถลุงแร่ที่ 🔨 โรงช่างคราฟ (อาจล้มเหลว) · ชิ้นส่วน 4 สีได้จากการทำงาน/ตกปลา ซื้อขายที่ตลาดกลางได้', '💼 ทุกอาชีพไม่ต้องเรียน ไม่ต้องสอบ ไม่ต้องมีใบประกอบแล้ว แค่มีอุปกรณ์เริ่มต้น (300 LC) · มินิเกมอาชีพไม่มีเพดานเงินแล้ว · ใครมีงานอยู่แล้วได้อุปกรณ์ฟรี'] },
   { v: '2026-12-02tools7', d: '2 ธ.ค.', items: ['🛠️ ร้านอุปกรณ์มีของใหม่ 7 อาชีพ พร้อมรูปใหม่ 3 ระดับ: พระ, ช่างซ่อมรถ, ช่างภาพ, นักสืบ, พนักงานส่งของ, อาจารย์, คนเลี้ยงสัตว์', '⭐ อัปได้ 3 ระดับ ได้เงินจากภารกิจ/งานอาชีพมากขึ้น (คนเลี้ยงสัตว์: ขายของฟาร์มแพงขึ้น)'] },
@@ -9635,8 +9638,8 @@ function renderPanel(p) {
       const tab = p.tab || 'buy', mk = wd?.mk || {}, cat = p.cat || 'all', q = (p.q || '').trim().toLowerCase();
       const tabs = `<div class="tabs">${[['buy', '🛍️ ซื้อ'], ['sell', '🏷️ ขาย'], ['mine', `📋 ของฉัน (${(me.listings || []).length})`]].map(([k, l]) => B(l, { fn: 'mtab', set: { tab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
       const cats = `<div class="tabs cats">${[['all', 'ทั้งหมด'], ...Object.entries(G.cats)].map(([k, l]) => B(l, { fn: 'mtab', set: { cat: k } }, cat === k ? 'good' : '')).join('')}</div>`;
-      const search = `<input id="mSearch" placeholder="🔍 ค้นหาชื่อสินค้า เช่น ปลา, ข้าว" value="${esc(p.q || '')}" autocomplete="off">`;
-      const match = id => { const it = G.items[id]; return (cat === 'all' || it.kind === cat) && (!q || it.name.toLowerCase().includes(q) || id.includes(q)); };
+      const search = `<input id="mSearch" placeholder="🔍 ค้นหาชื่อสินค้า หรือบัพอาหาร เช่น ปลา, วิ่งเร็ว" value="${esc(p.q || '')}" autocomplete="off"><div class="tabs cats">${Object.values(G.buffs || {}).map(b => B(`${b.icon} ${b.name}`, { fn: 'mtab', set: { q: p.q === b.name ? '' : b.name } }, p.q === b.name ? 'good' : '')).join('')}</div>`;
+      const match = id => { const it = G.items[id]; return (cat === 'all' || it.kind === cat) && (!q || it.name.toLowerCase().includes(q) || id.includes(q) || buffTxt(id).includes(q)); };
       let body = '';
       if (tab === 'buy') {
         body = Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).map(([id]) => {
@@ -9664,7 +9667,7 @@ function renderPanel(p) {
         body = `<div class="list">${body}</div>`;
       }
       const pick = (me.jobs || []).some(j => j.mine && j.state === 'taken' && j.src === 'market') ? `<div class="jobbox ok">🛵 มีของต้องรับไปส่ง ${B('📦 รับของจากตลาด', { t: 'act', st, a: 'pickup' }, 'primary')}</div>` : '';
-      return `<h2>🏪 ตลาดกลาง</h2><div class="sub">${hoursTxt('market')} · ของที่วางขายครบ 6 ชั่วโมงแล้วยังไม่มีคนซื้อ ตลาดจะรับซื้อให้ที่ 40% ของราคาตลาด (ขายให้ผู้เล่นด้วยกันได้ราคาดีกว่า)</div>${pick}${tabs}${body}`;
+      return `<h2>🏪 ตลาดกลาง</h2><div class="sub">${hoursTxt('market')} · ของที่วางขายครบ 3 วันแล้วยังไม่มีคนซื้อ ตลาด (NPC) จะรับซื้อให้ที่ 40% ของราคาตลาด (ขายให้ผู้เล่นด้วยกันได้ราคาดีกว่า)</div>${pick}${tabs}${body}`;
     }
     case 'fortune': {   // 🔮 tarot tent: pick a topic (3 face-down cards), one card a day; the new card flips over once
       const F = G.fortuneCfg, T = G.tarot || {}, ids = Object.keys(T), f = me.fortune;
@@ -10365,6 +10368,7 @@ function renderPanel(p) {
       const prof = `<div class="prof"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${inf?.pic || `assets/ui/face_${o.g === 'f' ? 'f' : 'm'}.png`}" alt="">${frameHtml(inf?.fr ?? -1, 124)}</span><div class="pi">
         <div>${CAREER_ICON(o.c)} ${G.careers[o.c]?.name || 'ว่างงาน'} · Lv.${o.lv || 1}</div><div>${titleHtml(o.title, o.tr)}</div>
         ${inf ? `<small>💰 ${money(inf.worth)} · 🎣 Lv.${inf.fishLv} · อยู่ในเมือง ${inf.days} วัน${inf.home ? ` · 🏠 บ้าน #${inf.home}` : ''}${inf.degree ? ' · 🎓' : ''}${inf.phone ? ` · 📱 ${inf.phone}` : ''}</small>` : '<small>กำลังโหลด...</small>'}</div></div>
+        ${inf?.gear?.length ? `<div class="tchips">${inf.gear.map(([t, lv]) => `<span style="color:${GSTAR(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('')}</div>` : ''}
         ${inf?.sh ? showCv(inf.sh) : ''}${inf?.ach?.length ? `<div class="tchips">${inf.ach.slice(0, 3).map(([t, r]) => `<span class="rar${r}">🏅 ${esc(t)}</span>`).join('')}</div>` : ''}`;
       return `<h2>${o.adm ? '👑 ' : ''}${esc(o.name)}${o.afk ? ' <span class="tag">💤 ไม่อยู่</span>' : ''}</h2>${prof}
         <div class="grid2" style="margin-bottom:6px">${B('✉️ ส่งจดหมาย', { fn: 'open', kind: 'mail', set: { to: o.name } })}</div>
@@ -12062,6 +12066,15 @@ function drawAtmos(t, night, A) {
   }
 }
 let rainDrops = null;
+// ☠️ toxic forest: the screen is tinted green and slow puffs of poison smoke drift across it
+function drawToxFog(t) {
+  ctx.fillStyle = 'rgba(70,170,40,.2)'; ctx.fillRect(0, 0, VW, VH);
+  for (let i = 0; i < 7; i++) {
+    const r = Math.max(VW, VH) * (.25 + (i % 3) * .08), x = ((i * 397 + t * (.012 + i * .002)) % (VW + 2 * r)) - r, y = VH * ((i * .37) % 1) + Math.sin(t / 2400 + i) * TS;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(120,220,70,.22)'); g.addColorStop(1, 'rgba(120,220,70,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+}
 function drawRain(t, force) {
   if (!force && wd?.ev?.id !== 'rain') return;
   if (!rainDrops) rainDrops = Array.from({ length: ECO ? 80 : 130 }, () => [Math.random(), Math.random(), .6 + Math.random() * .6]);
@@ -12082,6 +12095,7 @@ function dzInfo(id) {
   if (id === '_bills') return openPanel({ kind: 'phone', tab: 'bills' });
   if (id === '_nbegg') return nbEggCard();
   if (id === '_pray') return toast('ไปวัด 🛕 (ทางใต้ของเมือง ใต้บ่อน้ำ) แล้วไหว้พระขอพร: ครั้งแรกของวันได้ ⚡25 + เงิน · ทำบุญครบทุก 5 วันได้ 💎3', '🪷');
+  if (id === '_bf') return toast((me.bf || []).map(([k]) => G.buffs?.[k] ? `${G.buffs[k].icon} ${G.buffs[k].name}: ${G.buffs[k].desc}` : '').join(' · ') + ' · ได้จากอาหารของเชฟ', '🍳');
   if (id === '_study') return toast('กำลังนั่งเรียน นั่งครบ 1 ชั่วโมงในเกมได้ 1 คาบ (เดินเพื่อลุก)', '📖');
   if (id === '_duty') return toast(`เข้าเวรอยู่ในโรงพยาบาล ได้เงินเดือนทุกชั่วโมงจนถึง ${hhmm(G.doctor.end)} (ออกจากโรงพยาบาล = หยุดนับ)`, '🩺');
   if (id === '_lic') return toast('ใบขับขี่หมดอายุ ต่ออายุได้ที่โชว์รูมรถ', '🪪', false);
