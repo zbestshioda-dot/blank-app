@@ -7914,7 +7914,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-03toolart7', d: '3 ธ.ค.', items: ['🛠️ อุปกรณ์ 7 อาชีพมีรูปใหม่ 3 ระดับแล้ว: แคชเชียร์ เด็กวัด สัปเหร่อ นักเลง บาร์เทนเดอร์ พราหมณ์ หมอผี'] },
+  { v: '2026-12-03toolcards', d: '3 ธ.ค.', items: ['🛠️ ร้านอุปกรณ์โฉมใหม่ เป็นการ์ดมีรูปแบบร้านสัตว์เลี้ยง ดูง่ายขึ้น', '🖼️ อุปกรณ์ 7 อาชีพมีรูปใหม่ 3 ระดับ: แคชเชียร์ เด็กวัด สัปเหร่อ นักเลง บาร์เทนเดอร์ พราหมณ์ หมอผี'] },
   { v: '2026-12-03heartq', d: '3 ธ.ค.', items: ['💛 ของโปรดชาวเมืองเปลี่ยนเป็นหัวใจสีทอง 💛+6 แยกจากของที่ชอบ ❤️+3 ชัดเจน ไม่ต้องเปิดสมุด', '💬 เควสคุยกับ NPC (เช่น อบรมปฐมพยาบาล คุยกับนุ่น): ปิดคำถามเผลอไป รอแป๊บเดียวเขาจะถามใหม่'] },
   { v: '2026-12-03jobpay', d: '3 ธ.ค.', items: ['💼 มินิเกมงานอาชีพได้ค่าแรงเพิ่ม 5–45% (แคชเชียร์ ตำรวจ ได้มากสุด) · 🔪 หั่นผัก (ใครก็เล่นได้) ลดลงเล็กน้อย ให้งานจริงคุ้มกว่า'] },
   { v: '2026-12-03fishtip', d: '3 ธ.ค.', items: ['🏪 ร้านสะดวกซื้อ: ของกินบอกค่าอิ่ม (🍚อิ่ม+) บนการ์ดแล้ว', '💼 หน้าสมัครงานอ่านง่ายขึ้น: รายละเอียดงานกด «ดูรายละเอียด»', '🗺️ มือถือ: ไอคอนบนแผนที่ใหญ่ขึ้น กดง่ายขึ้น', '🎣 คำแนะนำตอนปลาติดเบ็ดชัดขึ้น: กดค้าง = กรอ · สายแดง = ปล่อยนิ้ว', '💬 ข้อความเหนือหัวไม่ทับแถบข่าวด้านบนแล้ว'] },
@@ -9565,15 +9565,15 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
     return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.days[to]} วัน</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
   }).join('');
   const wait = (me.gup || []).filter(u => inScope(u.t)).map(u => `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div></div>`).join('');
-  const shop = k => B(`${T[k].icon} ${esc(T[k].name)} ${T[k].price.toLocaleString()}`, { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : '', me.money < T[k].price);
+  const shop = k => `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`;   // 🐾 same round cards as the pet shop
   const careers = Object.keys(T).filter(k => T[k].career && k !== me.career && !(G.careers[k]?.secret));
   const ores = Object.entries(g.ores).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
   const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 1/3/5/7 วัน · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
   const top = scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก) · ${rule} · ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่</div>
-    <div class="grid2" style="margin-top:8px">${shop('pick')}${shop('ppe')}</div>`
+    <div class="looks rshop" style="margin-top:8px">${shop('pick')}${shop('ppe')}</div>`
     : `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · ทุกอาชีพต้องมีอุปกรณ์ก่อนสมัครงาน · ${rule} · ชิ้นส่วนได้จากการทำงาน (ของอาชีพตัวเองหายากสุด) · ว่างงานได้ชิ้นส่วนจากการตกปลา</div>
-    <div class="grid2" style="margin-top:8px">${T[me.career] ? shop(me.career) : ''}${shop('reel')}</div>
-    <details style="margin-top:6px"><summary>อุปกรณ์อาชีพอื่น</summary><div class="grid2">${careers.map(shop).join('')}</div></details>`;
+    <div class="looks rshop" style="margin-top:8px">${T[me.career] ? shop(me.career) : ''}${shop('reel')}</div>
+    <details style="margin-top:6px"><summary>อุปกรณ์อาชีพอื่น</summary><div class="looks rshop">${careers.map(shop).join('')}</div></details>`;
   return `${top}
     ${wait ? `<h3>⏳ กำลังอัปเกรด</h3><div class="list">${wait}</div>` : ''}<h3>🎒 อุปกรณ์ของฉัน</h3><div class="list">${up || '<div class="sub">ยังไม่มีอุปกรณ์</div>'}</div>
     ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><canvas class="fspr" data-spr="x_smelter" width="110" height="90" style="display:block;margin:0 auto"></canvas><div class="list">${ores}</div>` : ''}`;
