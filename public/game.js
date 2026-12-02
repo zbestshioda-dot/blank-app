@@ -7900,6 +7900,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03uiFix', d: '3 ธ.ค.', items: ['📱 ข้อความแจ้งเตือนย้ายไปขอบบนตอนเปิดหน้าต่าง ไม่บังรายการและปุ่มแล้ว', '🎒 กดดูอาหารในกระเป๋า เห็นบัพที่จะได้ด้วย', '🔥 ไอคอนแร่ในเตาถลุงไม่ทับชื่อแล้ว'] },
   { v: '2026-12-03partsPolice', d: '3 ธ.ค.', items: ['🔩 ทำงานได้ชิ้นส่วนอุปกรณ์ของอาชีพตัวเองบ่อยขึ้น 5 เท่า (10% ของชิ้นส่วนที่ตก) อัปอุปกรณ์อาชีพได้เร็วขึ้น', '👮 มินิเกมตำรวจได้เงินเพิ่ม: จับผิดภาพ 5→8 · ยิงเป้า 1.4→2.2 ต่อคะแนน (เท่าอาชีพอื่นแล้ว)'] },
   { v: '2026-12-03freehome', d: '3 ธ.ค.', items: ['🏠 บ้านแจกฟรีทุกคน! บ้านชั้นเดียว มีเตียง สวนหน้าบ้านพร้อมแปลงผัก 2 แปลง', '💰 ใครเคยซื้อบ้านไปแล้ว ได้เงินค่าบ้านคืนเต็มราคา (ดูในจดหมาย) · ชั้น สวน เฟอร์นิเจอร์ที่ต่อเติมยังอยู่ครบ'] },
   { v: '2026-12-02mineBal', d: '2 ธ.ค.', items: ['🧩 ตีแร่ได้ชิ้นส่วนอุปกรณ์บ่อยขึ้น (15% จาก 8%) · ชิ้นส่วนม่วง/แดงหาได้จริงแล้ว', '🧟 ซอมบี้ป่าพิษยืนข้างๆ ไม่ทับตัวเราแล้ว · กัดเบาลง: -4 ทุก 2.5 วินาที (เดิม -6 ทุก 1.5 วินาที) ตีแร่ได้นานขึ้น', '⛏️ อีเต้อ +3 ขึ้นไปตีหินแตกเร็วขึ้น (เดิมต้อง +4)', '🔥 แร่ถลุงแล้วราคาดีขึ้น ถลุงแล้วไม่ขาดทุน (ทองแดง 132 · เงิน 336 · ทอง 914 · เพชร 2,881)'] },
@@ -9978,7 +9979,7 @@ function renderPanel(p) {
         else if (sel) { const it = G.items[sel], q = me.inv[sel];
           const act = it.egg ? B('🐣 เปิดไข่', { t: 'use', item: sel }, 'primary big') : it.eat ? B(`${it.kind === 'meal' || it.kind === 'crop' || it.kind === 'fish' ? 'กิน' : 'ใช้'}`, { t: 'use', item: sel }, 'primary big') : '';
           det = `<div class="bdHead">${itemIco(sel, 84, 64)}<div><b>${esc(it.name)}</b>${rarTag(sel)}<small>${CATNM[catOf(sel)]} · มี ${q.toLocaleString()} ชิ้น</small></div></div>
-            <div class="bdRows"><span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}</div>
+            <div class="bdRows"><span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}${it.buff ? `<span>บัพ 20 นาที</span><b>${buffTxt(sel)}</b>` : ''}</div>
             ${it.desc ? `<div class="sub">${esc(it.desc)}</div>` : ''}${it.egg ? '<div class="sub">ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)</div>' : ''}
             <div class="bdAct">${act}${B(STARS.has(sel) ? '⭐ เลิกติดดาว' : '☆ ติดดาว', { fn: 'star', item: sel })}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel })}</div>`; }
         const sorts = [['cat', 'หมวด'], ['value', 'มูลค่า'], ['qty', 'จำนวน'], ['name', 'ชื่อ']].map(([k, l]) => B(l, { fn: 'qtab', set: { gsort: k } }, sort === k ? 'primary' : '')).join('');
