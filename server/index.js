@@ -15,6 +15,7 @@ const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const KEEPER = require('./keeper');
 const CR = require('./craft');
+const BOX = require('./box');
 const BD = require('./bids');   // 📢 buy orders (ประกาศรับซื้อ)
 const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
 const BF = require('./buffs');   // 🍳 food buffs from the chef's dishes
@@ -2408,7 +2409,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -4158,24 +4159,25 @@ function act(a, m) {
     case 'kitchen.cook': {                  // start a cooking battle: the ingredients come out of your bag onto the counter
       if (a.cook) return toast(a, 'กำลังทำออเดอร์อยู่ ทำให้เสร็จก่อนนะ', '🍳', false);
       const r = D.RECIPES.find(x => x.id === m.rid); if (!r) return;
-      for (const [k, q] of Object.entries(r.in)) if ((a.inv[k] || 0) < q) return toast(a, 'วัตถุดิบไม่พอ', '🥬', false);
-      if (!cd(a, 'cook', 1500) || !spend(a, 12)) return;
-      for (const [k, q] of Object.entries(r.in)) addItem(a, k, -q);
+      const n = clamp(Math.floor(+m.qty) || 1, 1, 20);   // 🍳 cook several plates in one go
+      for (const [k, q] of Object.entries(r.in)) if ((a.inv[k] || 0) < q * n) return toast(a, 'วัตถุดิบไม่พอ', '🥬', false);
+      if (!cd(a, 'cook', 1500) || !spend(a, 12 + 6 * (n - 1))) return;
+      for (const [k, q] of Object.entries(r.in)) addItem(a, k, -q * n);
       const comps = Object.keys(r.in).map(ing => ({ ing, ops: r.ops[ing] || [], k: 0, at: 'pantry', t: 0, prog: 0, ready: false, burnt: false }));
       const sec = 40 + comps.reduce((s0, c) => s0 + 14 + c.ops.reduce((x, o) => x + D.COOK[o] + 10, 0), 0);   // roomy timer
       const limit = Math.round(sec * 1.35 * 1000), t = now();
-      a.cook = { rid: r.id, comps, hand: -1, plated: false, t0: t, limit, until: t + limit, ckAt: 0 };
-      markMe(a); return toast(a, `🔥 ออเดอร์เข้า! ${D.ITEMS[r.id].icon}${D.ITEMS[r.id].name} ภายใน ${Math.round(limit / 1000)} วินาที — เริ่มที่ 🧺 ตู้วัตถุดิบ`, '🍳');
+      a.cook = { rid: r.id, n, comps, hand: -1, plated: false, t0: t, limit, until: t + limit, ckAt: 0 };
+      markMe(a); return toast(a, `🔥 ออเดอร์เข้า! ${D.ITEMS[r.id].icon}${D.ITEMS[r.id].name}${n > 1 ? ` x${n}` : ''} ภายใน ${Math.round(limit / 1000)} วินาที — เริ่มที่ 🧺 ตู้วัตถุดิบ`, '🍳');
     }
     case 'kitchen.serve': {
       const c = a.cook; if (!c || c.hand !== 'plate') return toast(a, !c ? 'ยังไม่มีออเดอร์' : c.plated ? 'ไปยกจานที่ 🍽️ โต๊ะจัดจานก่อน แล้วค่อยมาเสิร์ฟ' : 'ยังไม่มีจานพร้อมเสิร์ฟ · ทำครบทุกอย่างแล้ววางที่ 🍽️ โต๊ะจัดจาน', 'ℹ️', false);
       a.cook = null;
       const it = D.ITEMS[c.rid], left = Math.max(0, (c.until - now()) / c.limit), extra = Math.random() < 0.2 * tier(a, 'chef') + (left > .5 ? .1 : 0) ? 1 : 0;
-      const tip = Math.round(CHEF_MARGIN * .5 * left * jobPay(a));   // a small tip (was 35% of the dish's price: cooking paid far more than other jobs)
-      addItem(a, c.rid, 1 + extra); if (a.career === 'chef' || allJobs(a)) addXp(a, 1, 'chef'); quest(a, 'cook'); stat(a, 'cooked', 1 + extra); if (tip > 0) earn(a, tip); markMe(a);
+      const cn = c.n || 1, tip = Math.round(CHEF_MARGIN * .5 * left * jobPay(a) * cn);   // a small tip (was 35% of the dish's price: cooking paid far more than other jobs)
+      addItem(a, c.rid, cn + extra); if (a.career === 'chef' || allJobs(a)) addXp(a, cn, 'chef'); quest(a, 'cook', cn); stat(a, 'cooked', cn + extra); if (tip > 0) earn(a, tip); markMe(a);
       if (Math.random() < 0.02) infect(a, 'injury');
       send(a, { t: 'kfx', kind: 'serve' });
-      return toast(a, `🛎️ เสิร์ฟ ${it.icon}${it.name} สำเร็จ! เหลือเวลา ${Math.round(left * 100)}%${extra ? ' · ทำไว ได้เพิ่มอีก 1 จาน!' : ''}${tip ? ` · ทิป ${money(tip)}` : ''}`, '🍳');
+      return toast(a, `🛎️ เสิร์ฟ ${it.icon}${it.name}${cn > 1 ? ` x${cn}` : ''} สำเร็จ! เหลือเวลา ${Math.round(left * 100)}%${extra ? ' · ทำไว ได้เพิ่มอีก 1 จาน!' : ''}${tip ? ` · ทิป ${money(tip)}` : ''}`, '🍳');
     }
     case 'kpantry.use': case 'kboard.use': case 'kpan.use': case 'kpot.use': case 'kgrill.use': case 'kplate.use': return cookUse(a, s);
     case 'kitchen.buy': {                   // anyone can cook now (the chef career is closed)
@@ -6228,7 +6230,7 @@ function meView(a) {
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     jobWait: jobCooldown(a), misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
-    earned: a.earned, worth: Math.round(worth(a)), quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS,
+    earned: a.earned, worth: Math.round(worth(a)), quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS,
   };
 }
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
@@ -6819,6 +6821,13 @@ function onMessage0(ws, raw) {
     case 'toss': {                          // 🗑️ throw items away from the bag
       const it = D.ITEMS[m.item], have = a.inv?.[m.item] || 0, n = Math.min(have, Math.max(1, Math.floor(+m.n) || 1)); if (!it || !have || !cd(a, 'toss', 300)) return;
       addItem(a, m.item, -n); markMe(a); return toast(a, `🗑️ ทิ้ง ${it.icon || ''}${it.name} ${n} ชิ้นแล้ว`, '🗑️');
+    }
+    case 'box': {                           // 📦 home storage box: only inside your own house, once crafted
+      if (!(a.furniture || []).includes('cr_box')) return toast(a, 'ต้องมี 📦 กล่องเก็บของก่อน คราฟได้ที่ 🔨 โรงช่างคราฟ', '📦', false);
+      const h = holdsHome(a); if (h < 0 || D.roomAt(a.x, a.y)?.house !== h) return toast(a, 'เปิดกล่องเก็บของได้เฉพาะในบ้านตัวเอง', '🏡', false);
+      if (!cd(a, 'box', 250)) return;
+      const r = BOX.move(a, m.a === 'take' ? 'take' : 'put', String(m.item || ''), m.n, D); if (!r.ok) return toast(a, r.msg, '📦', false);
+      markMe(a); return toast(a, r.msg, '📦');
     }
     case 'use': return D.ITEMS[m.item]?.egg ? (cd(a, 'use', 600) && hatchEgg(a, m.item)) : useItem(a, m.item);
     case 'nbev': { if (NBM.CLIENT_EV.includes(m.k)) NBM.mark(a, m.k, now()); return; }

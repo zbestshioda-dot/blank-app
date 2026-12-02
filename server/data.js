@@ -1757,6 +1757,7 @@ const CRAFTS = [
   { id: 'cr_tank',   in: { shell: 10, crystal: 4, koi: 1 } },
   { id: 'cr_arch',   in: { wood: 20, crystal: 6, gshard: 3 } },   // legend: glows
   // 🧵 30 Nov: cloth-and-wood pieces (art: tools/sheets/living_furn.jpg, tools/add_living_furn.py craft)
+  { id: 'cr_box',     in: { wood: 8 } },   // 📦 home storage box (bag ⇄ box, server/box.js)
   { id: 'cr_cushion', in: { cloth: 4 } },
   { id: 'cr_stool',   in: { wood: 3, cloth: 3 } },
   { id: 'cr_rtable',  in: { wood: 4, cloth: 6 } },
@@ -2176,7 +2177,7 @@ const TOOLS = {
   rancher:  { name: 'ถังนม & ตะกร้าไข่', icon: '🪣', up: [0, .1, .2, .3], fx: ['ขายของฟาร์ม +10%', 'ขายของฟาร์ม +20%', 'ขายของฟาร์ม +30%'] },
   rider:    { name: 'กล่องเก็บความร้อน', icon: '📦', up: [0, .1, .2, .35], fx: ['ค่าส่ง +10%', 'ค่าส่ง +20%', 'ค่าส่ง +35%'] },
 };
-require('./gear').addItems(ITEMS, TOOLS);   // 🛠️ equipment, parts, ore (server/gear.js): career tools take the shop's names + art
+require('./gear').addItems(ITEMS, TOOLS, CAREERS);   // 🛠️ equipment, parts, ore (server/gear.js): career tools take the shop's names + art
 for (const t of Object.values(TOOLS)) if (!t.up && t.fx) t.fx = t.fx.map((f, i) => `${f} · ภารกิจ/มินิเกมอาชีพ +${[15, 30, 50][i]}%`);   // these tools also give the default mission/job-game pay boost (BOOST in index.js): say so
 const FURNITURE = {
   // gift: only from the 30-day login rewards (never sold in the shop); you keep them even without a house
@@ -2393,6 +2394,7 @@ const FURNITURE = {
   cr_shelf:   { name: 'ชั้นโชว์เปลือกหอย', icon: '🐚', price: 0, comfort: 3, cat: 'fun', spr: 'xc_shelf', craft: 1 },
   cr_bonsai:  { name: 'บอนไซคริสตัล', icon: '🌳', price: 0, comfort: 4, cat: 'garden', spr: 'xc_bonsai', craft: 1 },
   cr_tank:    { name: 'ตู้ปลามุกคริสตัล', icon: '🐠', price: 0, comfort: 5, cat: 'fun', spr: 'xc_tank', craft: 1 },
+  cr_box:     { name: 'กล่องเก็บของไม้', icon: '📦', price: 0, comfort: 0, cat: 'basic', spr: 'x_chest', craft: 1 },
   cr_cushion: { name: 'เบาะรองนั่งผ้าฝ้าย', icon: '🟦', price: 0, comfort: 1, cat: 'fun', spr: 'xl_cushion', craft: 1 },
   cr_stool:   { name: 'สตูลบุนวม', icon: '🪑', price: 0, comfort: 1, cat: 'fun', spr: 'xl_stool', craft: 1 },
   cr_rtable:  { name: 'โต๊ะกลมคลุมผ้า', icon: '🔵', price: 0, comfort: 2, cat: 'fun', spr: 'xl_roundtable', craft: 1 },

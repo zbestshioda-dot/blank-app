@@ -39,7 +39,7 @@ function mats(t, to) {
 const bonus = lv => lv <= 0 ? 0 : [0, 0, .04, .08, .14, .2, .26, .34, .42, .5, .62, .74, .9][Math.min(MAX, lv)];
 
 // add the generated items to the game's ITEMS table
-function addItems(ITEMS, SHOP = {}) {   // SHOP: the tool shop's own names/icons (and art in public/assets/tools/)
+function addItems(ITEMS, SHOP = {}, CAREERS = {}) {   // SHOP: the tool shop's own names/icons (and art in public/assets/tools/)
   for (const [c, d] of Object.entries(SHOP)) if (TYPES[c]) Object.assign(TYPES[c], { name: d.name, icon: d.icon, img: 1 });
   for (const [t, T] of Object.entries(TYPES)) for (let lv = 1; lv <= MAX; lv++) {
     let worth = T.price; for (let k = 2; k <= lv; k++) worth += money(k);
@@ -48,7 +48,8 @@ function addItems(ITEMS, SHOP = {}) {   // SHOP: the tool shop's own names/icons
   }
   for (const f of FAMS) for (const [c, [cn, ci]] of Object.entries(COLORS)) {
     const fn = TYPES[f]?.name || (f === 'mine' ? 'อุปกรณ์เหมือง' : 'อุปกรณ์ตกปลา');
-    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, spr: 'pt_' + c, kind: 'part', base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
+    const ti = TYPES[f]?.icon || (f === 'mine' ? '⛏️' : '🎣'), job = CAREERS[f]?.name;   // 🏷️ the tool's icon sits on the part's picture, so you can tell whose it is
+    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, spr: 'pt_' + c, kind: 'part', tic: ti, desc: `ใช้อัปเกรด ${ti}${fn}${job ? ` ของอาชีพ${job}` : ''} (ที่ 🛠️ ร้านอุปกรณ์${f === 'mine' ? ' / 🔨 โรงช่างคราฟ' : ''})`, base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
   }
   for (const [o, [n, ic, cost]] of Object.entries(ORES)) {
     ITEMS['or_' + o] = { name: `เศษแร่${n}`, icon: ic, spr: 'or_' + o, kind: 'mat', base: Math.round(cost / 3) };

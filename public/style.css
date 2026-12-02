@@ -2620,3 +2620,4 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 }
 .rodI{image-rendering:pixelated;vertical-align:middle}
 .bslot .rodI{filter:drop-shadow(0 0 2px #fffa)}
+.ptI{position:relative;display:inline-block;line-height:0}.ptI b{position:absolute;right:-4px;bottom:-4px;font-size:14px;line-height:1;background:#fff;border-radius:50%;padding:1px;box-shadow:0 1px 2px #0006}
