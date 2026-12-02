@@ -595,13 +595,13 @@ body.hasEvent #topBar{top:146px!important}
   #card.v2 .qRow{padding:2px 4px;font-size:10.5px}
 }
 #card.v2 .bar em{display:inline!important}
-@media (max-width:600px) and (orientation:portrait){#ticker{left:8px!important;right:8px!important;top:auto!important;bottom:calc(4px + env(safe-area-inset-bottom))!important;height:20px!important;font-size:11.5px!important;z-index:9;opacity:.92}
+@media (max-width:600px) and (orientation:portrait){#ticker{left:8px!important;right:8px!important;top:auto!important;bottom:calc(4px + env(safe-area-inset-bottom))!important;height:20px!important;font-size:11.5px!important;z-index:9;opacity:.92}}
   /* the starter quest list: only the step you are on (tap the title to see all) */
   #qBox.nb:not(.all) #qList .qRow:not(.cur){display:none}
   #qBox.nb:not(.all) #msLine,#qBox.nb:not(.all) #coopLine{display:none}
   #qBox.nb .qHead{cursor:pointer}
   #qBox.nb:not(.all) #qCount::after{content:' ▾ ดูทั้งหมด';font-size:11px;opacity:.8}
-  #qBox.nb.all #qCount::after{content:' ▴ ย่อ';font-size:11px;opacity:.8}}
+  #qBox.nb.all #qCount::after{content:' ▴ ย่อ';font-size:11px;opacity:.8}
 
 .prof .phCol{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
 .prof .phCol button{padding:4px 8px;font-size:12px;white-space:nowrap}
@@ -2621,3 +2621,9 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .rodI{image-rendering:pixelated;vertical-align:middle}
 .bslot .rodI{filter:drop-shadow(0 0 2px #fffa)}
 .ptI{position:relative;display:inline-block;line-height:0}.ptI b{position:absolute;right:-4px;bottom:-4px;font-size:14px;line-height:1;background:#fff;border-radius:50%;padding:1px;box-shadow:0 1px 2px #0006}
+/* 👆 button tour (newcomers) */
+#bTour{position:fixed;inset:0;z-index:60;cursor:pointer}
+#bTour>i{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(10,12,30,.62),0 0 0 3px #ffd45c;animation:bTp 1s ease-in-out infinite alternate;pointer-events:none}
+#bTour>div{position:fixed;width:240px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:#fffbea;border:2px solid #5c3a1e;box-shadow:0 3px 0 #5c3a1e;font-family:'Mitr','Noto Sans Thai',sans-serif;color:#3a1d0e}
+#bTour b{font-size:16px}#bTour p{margin:4px 0;font-size:13.5px}#bTour small{opacity:.65;font-size:11px}
+@keyframes bTp{to{box-shadow:0 0 0 9999px rgba(10,12,30,.62),0 0 0 6px #ffd45c}}

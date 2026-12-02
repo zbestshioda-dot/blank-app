@@ -921,7 +921,7 @@ function handle(m) {
     case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => nbEggCard(), $('.nbStepCard') ? 1800 : 0); break;   // after the step card, not on top of it
     case 'nbdone': setTimeout(nbPwaCard, 2600); break;
     case 'nbfish': nbFirstFish(m.id); break;
-    case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
+    case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
     case 'catch': catchPop(m.item, m.first, m.kg, m.pb); if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item }); break;
     case 'share': shareOffer(m); break;
@@ -2541,9 +2541,9 @@ function draw(t) {
     }
   }
   if (A && !myRoom && atlasImg) {
-    const k = TS + '|' + DPR; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
+    const k = TS + '|' + DPR + '|' + ECO; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
     gSun = sunKey(A); gBuilt = 0;
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') drawTile('w', tx, ty, tx * TS + X, ty * TS + Y, tm);
+    if (!ECO) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') drawTile('w', tx, ty, tx * TS + X, ty * TS + Y, tm);
     for (let cy = Math.floor(y0 / GCH); cy <= Math.floor(y1 / GCH); cy++) for (let cx = Math.floor(x0 / GCH); cx <= Math.floor(x1 / GCH); cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
   } else {
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(G.map.tiles[ty][tx], tx, ty, tx * TS + X, ty * TS + Y, tm);
@@ -2621,6 +2621,8 @@ function draw(t) {
   if (!myRoom && !ECO) drawCastShadows(ents, X, Y, night);
   pfm('shadows');
   drawZDecals(X, Y, t, A);
+  NAMEQ = [];
+  try {
   for (const [, k, e] of ents) {
     if (k === 0) drawBuildingSprite(e, X, Y);
     else if (k === 1 && e.s === 'trafficlight') drawTL(e, X, Y);
@@ -2653,6 +2655,7 @@ function draw(t) {
     else if (k === 41) e.draw(X, Y, t);
     else drawPlayer(e, X, Y, t);
   }
+  } finally { const q = NAMEQ; NAMEQ = null; const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; }
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) drawYardLocks(A, X, Y, t);
@@ -4975,7 +4978,9 @@ function staffGreet(n) {
 $('#keyHint').onclick = () => { FX.play('click'); openPanel({ kind: 'keys' }); };
 let NAME_MODE = 'all'; try { NAME_MODE = localStorage.getItem('lt_names') || 'all'; } catch { }
 const NAME_TXT = { all: '🏷️ ป้ายเหนือหัว: แสดงทั้งหมด', name: '🏷️ ป้ายเหนือหัว: แค่ชื่อ', none: '🏷️ ป้ายเหนือหัว: ซ่อนหมด' };
-function nameAndBubble(p, px, top, mine, t = performance.now()) {
+let NAMEQ = null;   // 🏷️ name tags queued while the world is drawn, so trees and buildings never cover them
+function nameAndBubble(...a) { if (NAMEQ) NAMEQ.push([a, ctx.globalAlpha]); else nameAndBubble0(...a); }
+function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p._disg) return;   // 🎭 a disguised human shows no name and no chat
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
   if (NAME_MODE === 'none' && !p.red) return chatOnly(p, px, top - TS * .22, t);   // player setting: characters only (chat still shows)
@@ -7345,7 +7350,7 @@ const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[
 const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 const rarTag = id => { const r = G.items[id]?.rar; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
 const atMyHome = () => { const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); return !!(r0 && r0.rk === 'house' && r0.house === me.house && me.hown); };
-const itemRow = (id, right, sub = '') => { const it = G.items[id]; return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${it.buff ? ` <span class="tag">${buffTxt(id)}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
+const itemRow = (id, right, sub = '', eat) => { const it = G.items[id], et = eat && it.eat ? '🍚' + eatText(it.eat) : '', tg = [et, it.buff ? buffTxt(id) : ''].filter(Boolean).join(' '); return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${tg ? ` <span class="tag">${tg}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
 const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
 const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
@@ -7908,7 +7913,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
-  { v: '2026-12-03keyhint', d: '3 ธ.ค.', items: ['⌨️ ปุ่ม «คีย์ลัด» (คอม) ย้ายไปกลางล่าง ไม่ทับแท็บแชทแล้ว'] },
+  { v: '2026-12-03tour', d: '3 ธ.ค.', items: ['👆 มือใหม่: มีไฟส่องสอนทีละปุ่ม (แผนที่ กระเป๋า มือถือ เมนู) · ดูซ้ำได้ที่ วิธีเล่น', '🍚 ตลาด: อาหารบอกแล้วว่ากินแล้วอิ่มเท่าไหร่', '🔋 มือถือลื่นขึ้น (โหมดประหยัดแบตวาดน้ำครั้งเดียว) · ชื่อคนไม่โดนต้นไม้บังแล้ว', '📜 คอม: ภารกิจมือใหม่ย่อเหลือข้อเดียว กดหัวข้อเพื่อดูทั้งหมด', '⌨️ ปุ่ม «คีย์ลัด» ย้ายไปกลางล่าง ไม่ทับแชท'] },
   { v: '2026-12-03boxcook', d: '3 ธ.ค.', items: ['📦 คราฟ «กล่องเก็บของไม้» (ไม้ 8) ที่ 🔨 โรงช่างคราฟ · อยู่ในบ้านตัวเอง เปิด 🎒 กระเป๋า กด 📦 ใส่กล่อง / หยิบคืน (จุ 500 ชิ้น)', '🍳 ครัวใหญ่: เลือกทำทีละ x1–x20 จาน ทำรวดเดียวจบ', '🎒 กระเป๋าแยกหมวดใหม่: 💊 ยา · 🥬 วัตถุดิบ · 🍱 ของกิน · 🐟 ปลา · 🧰 ของใช้', '🔧 ชิ้นส่วนอุปกรณ์มีไอคอนอาชีพติดที่รูป + บอกว่าใช้อัปเกรดของอาชีพไหน'] },
   { v: '2026-12-03list7d', d: '3 ธ.ค.', items: ['🏪 ตลาดกลาง: ของที่วางขายอยู่ได้ 7 วัน ไม่มีคนซื้อจะกลับเข้ากระเป๋าเอง (เลิกให้ NPC รับซื้อแบบอัตโนมัติ)'] },
   { v: '2026-12-03markers', d: '3 ธ.ค.', items: ['🔴 ทางเข้าแมพ (ป่าพิษ วัด หมู่บ้าน) และศาลาประชาคมมีวงแดงบอกจุดแล้ว · ร้านที่ปิดอยู่เป็นวงเทาประ (ยังรู้ว่าประตูอยู่ตรงไหน)'] },
@@ -9666,14 +9671,14 @@ function renderPanel(p) {
           const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
           const n = Math.max(0, (m2.n || 0) - own);
           const pl = n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>';
-          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`);
+          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {
         const inv = Object.entries(me.inv).filter(([id, q]) => q > 0 && match(id) && !G.items[id].egg && G.items[id].base > 0);   // eggs and no-price things cannot be sold
         const ref = id => { const m2 = mk[id] || {}; return Math.round(m2.ref || G.items[id].base); }, npcOf = id => me.npcp?.[id] || mk[id]?.npc || 0;
         body = inv.sort((x, y) => ref(y[0]) * y[1] - ref(x[0]) * x[1]).map(([id, q]) => `<div class="sellCard${p.sel === id ? ' on' : ''}" data-m='${JSON.stringify({ fn: 'mtab', set: { sel: p.sel === id ? '' : id } })}'>` +
-          itemRow(id, '<span class="sellGo">›</span>', `มี <b>${q}</b> · ตลาด ~<b>${money(ref(id))}</b> <span class="npcP">· NPC ${money(npcOf(id))}</span>`) + '</div>').join('');
+          itemRow(id, '<span class="sellGo">›</span>', `มี <b>${q}</b> · ตลาด ~<b>${money(ref(id))}</b> <span class="npcP">· NPC ${money(npcOf(id))}</span>`, 1) + '</div>').join('');
         const sid = p.sel && me.inv[p.sel] > 0 && G.items[p.sel] ? p.sel : '', sq = sid ? me.inv[sid] : 0, m3 = mk[sid] || {};
         const sug = sid ? (m3.n ? Math.max(1, m3.best - 1) : ref(sid)) : 0;
         const sheet = sid ? `<div class="sellSheet"><div class="ssHead">${itemIco(sid, 44, 34)} <b>${esc(G.items[sid].name)}</b> <small>มี ${sq} ชิ้น${m3.n ? ` · ผู้เล่นขายถูกสุด ${money(m3.best)}` : ''}</small>${B('✕', { fn: 'mtab', set: { sel: '' } }, 'ssX')}</div>
@@ -10979,7 +10984,7 @@ function groundChunk(A, cx, cy) {
   const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
   ctx = g;
   try {
-    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w') drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }
+    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || ECO) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
   } finally { ctx = mainCtx; }
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
@@ -11728,11 +11733,21 @@ function showTut(i = 0, full) {
 }
 $('#tutNext').onclick = () => { FX.play('click'); if (storyStep >= 0) return storyStep < STORY().length - 1 ? showStory(storyStep + 1) : endStory(); if (tutStep < tutSteps().length - 1) return showTut(tutStep + 1); endTut(); };
 $('#tutSkip').onclick = () => storyStep >= 0 ? endStory() : endTut();
+// 👆 button tour: a spotlight on each main button, once for newcomers (after the first fish is sold) and from the help again
+function btnTour(i = 0) {
+  const S = [['#miniWrap', '🗺️ แผนที่', 'แตะดูทั้งเมือง แตะสถานที่ = มีลูกศรพาไป'], ['#bagBtn', '🎒 กระเป๋า', 'ของที่มี · กินอาหาร · ใช้ยา'], ['#phoneBtn', '📱 มือถือ', 'หางาน · เพื่อน · ร้านค้า · แอปต่างๆ'], ['#moreBtn', '⋯ เพิ่มเติม', 'วิ่ง · พัก · อิโมจิ'], ['#hamBtn', '☰ เมนู', 'ตั้งค่า · ข่าวอัปเดต · ดูวิธีเล่นซ้ำ']].filter(([q]) => $(q)?.offsetParent);
+  document.getElementById('bTour')?.remove(); if (i >= S.length) { try { localStorage.setItem('lt_btour', '1'); } catch { } return; }
+  const [q, h, b] = S[i], r = $(q).getBoundingClientRect(), d = document.createElement('div'), pad = 6, below = r.top < innerHeight / 2;
+  d.id = 'bTour'; d.innerHTML = `<i style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></i><div style="${below ? `top:${r.bottom + 14}px` : `bottom:${innerHeight - r.top + 14}px`};left:${clamp(r.left + r.width / 2 - 120, 8, innerWidth - 248)}px"><b>${h}</b><p>${b}</p><small>${i + 1}/${S.length} · แตะเพื่อไปต่อ</small></div>`;
+  d.onclick = () => { FX.play('click'); btnTour(i + 1); }; document.body.appendChild(d);
+}
+function btnTourOnce() { try { if (localStorage.getItem('lt_btour')) return; } catch { } if (panel || !$('#tut').classList.contains('hidden')) return void setTimeout(btnTourOnce, 3000); btnTour(); }
 function endTut() {
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'tut' });
   if (nbQuiet() && JOYFIX && TOUCH_UI && !nbMoved && (me.nb?.p?.[1] || 0) >= 3) nbStickHint();   // 🕹️ show where to drag, until the first drag (at the lake start no walk is needed yet: one hint at a time)
   tutPending = false; if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 600); }
   $('#tut').classList.add('hidden'); try { localStorage.setItem('lt_tut2', '1'); } catch { }
+  if (tutFull) return void setTimeout(() => btnTour(), 400);   // help → วิธีเล่น: also walk through the buttons
   if (nbActive() && G.nbSteps) { const p = me.nb.p || [], i = G.nbSteps.findIndex((st, j) => (p[j] || 0) < st.n); if (i >= 0 && nbGo(i)) setGuide(nbGo(i), false, true); }
   else if (me && me.career === 'none' && !me.rod) { setGuide('staff_fishing', true); toast('ลูกศรสีเหลืองจะพาไปหาน้าเล็ก ซื้อเบ็ดแล้วตกปลาหาเงินก้อนแรก!', '🎣'); }
   else if (me && me.career === 'none') openPanel({ kind: 'career' });
@@ -12859,6 +12874,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, openPanel, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml };   // read-only hooks for automated UI tests
+window.__lt = { PF, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
