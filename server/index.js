@@ -3494,6 +3494,21 @@ function momentsMail(a) {
     setTimeout(() => sysMail(a, MOM.annivText(x, a.name, who), { money: x.money, ...(items ? { items } : {}) }, `💌 ${who}`), 15000);
   }
 }
+// ☔ rainy-day visits at home / 🌌 stars at night outdoors: a friend (เพื่อน+) drops by, once a week each
+function momentsTick() {
+  const today = dayNum(), rain = ev('rain'), h = hourNow(), night = h >= 20 || h < 4;
+  for (const a of online.values()) {
+    if (!a.ws || a.pose || a.call || !a.created) continue;
+    const home = inOwnHome(a) && D.areaAt(a.x, a.y)?.rk === 'house', out = areaId(a) === 'town' && !D.roomAt(a.x, a.y);
+    const kind = MOM.visitDue(a, today, rain, home) ? 'rain' : MOM.starDue(a, today, night, out) ? 'stars' : null; if (!kind) continue;
+    const id = MOM.pickFriend(a.folk, FOLK_DEF); if (!id) continue;
+    const def = FOLK_DEF[id], who = MOM.shortName(def.name), m = a.moments;
+    if (kind === 'rain') m.vD = today; else m.sD = today;
+    folkAdd(a, def, 3, 'moment'); joy(a, 8); a.sd = true;
+    send(a, { t: 'moment', title: kind === 'rain' ? '☔ แขกวันฝนตก' : '🌌 คืนที่ดาวเต็มฟ้า', lines: [...MOM.scene(kind, id, who, a.name), { x: `💞 สนิทกับ${who}มากขึ้น`, sys: 1 }] });
+  }
+}
+setInterval(() => { try { momentsTick(); } catch (e) { console.error('momentsTick', e); } }, 60e3).unref?.();
 function tomeMail(a) {
   if (a.tomeMail || (a.tome || []).length || !a.created || now() - a.created < 3 * 864e5) return;
   a.tomeMail = 1; setTimeout(() => sysMail(a, '✉️ (ลายมือเอียงๆ หมึกสีแดง)\n"ดวงตาที่ไม่เคยหลับ รอคุณอยู่ที่ประตูหอสมุด\nมันลืมตาเฉพาะตอนที่ทั้งเมืองหลับ\nอย่าบอกใครว่าได้จดหมายนี้"', null, '❔ ไม่ทราบผู้ส่ง'), 8000);

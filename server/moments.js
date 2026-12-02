@@ -40,4 +40,32 @@ function closest(folk, defs, fallback = 'd_guide') {
 const shortName = s => String(s || '').replace(/\s*\(.*$/, '');
 function annivText(x, player, who) { return x.text.replaceAll('{n}', player).replaceAll('{who}', who); }
 
-module.exports = { CLOUD, CLOUD_FROM, CLOUD_GIFT, ANNIV, cloudDue, cloudSent, annivDue, annivSent, closest, shortName, annivText };
+// ☔ a friend knocks on your door on a rainy day · 🌌 a friend sits with you under the stars at night
+// lines: '@' = the friend speaks, else narration. {n} = player, {who} = friend's short name
+const VISIT_GAP = 7, STAR_GAP = 7, FRIEND_P = 10;   // FRIEND_P: friendship points for "เพื่อน"
+const RAIN = {
+  d_doctor: ['@ขอหลบฝนแป๊บนะ เพิ่งออกเวรมา ร่มก็ลืมไว้ที่โรงพยาบาล', '@แปลกดี ฝนตกทีไร หมอนึกถึงคืนที่พ่อพาไปดูเขากู้รถที่สะพาน', '@...ช่างเถอะ ขอนั่งเฉย ๆ สักพักได้ไหม หมอไม่ได้นั่งเฉย ๆ มานานมากแล้ว', 'หมอแพรหลับคาโซฟาไปสิบนาที ตื่นมาหน้าแดง ทำเป็นไม่มีอะไรเกิดขึ้น'],
+  d_plant: ['@ป้าเดินผ่านมาพอดี เห็นไฟบ้านเปิดเลยแวะ', '@ต้นไม้ชอบฝนนะ แต่คนชอบมีใครสักคนนั่งด้วยตอนฝนตกมากกว่า', '@ฝนหยุดเมื่อไหร่ แวะไปร้านป้านะ ป้าจะเพาะต้นอ่อนไว้ให้ต้นนึง'],
+  d_detective: ['@ไม่ได้มาสืบอะไรนะ ฉันแค่ไม่มีร่ม', '@...ก็ได้ ยอมรับ ฉันอยากรู้ว่าบ้านเธอตกแต่งยังไง อาชีพมันติดตัว', '@ชาร้อนนี่ดีนะ คดีไหนก็ไม่สำคัญเท่าชาร้อนตอนฝนตก'],
+  d_guide: ['@ฝนตกแบบนี้ ไม่มีใครมาถึงเมืองหรอก พี่เลยว่าง', '@เลยมาทักทายคนที่มาถึงแล้วแทน 😊', '@ตอนน้องมาถึงวันแรก ฝนก็ตกแบบนี้เลยนะ จำได้ไหม... ไม่ได้สินะ ไม่เป็นไร พี่จำไว้ให้แล้ว'],
+};
+const RAIN_ANY = ['@ฝนตกหนักเลย ขอหลบด้วยคนนะ', '@จริง ๆ ไม่ได้ผ่านมาหรอก ตั้งใจมาหานั่นแหละ', '@อยู่คนเดียววันฝนตกมันเหงาน่ะ นั่งคุยกันจนฝนหยุดนะ'];
+const STARS = {
+  d_doctor: ['@ดาวดวงนั้นสว่างจัง หมอตั้งชื่อให้มันว่า "เตียงศูนย์"', '@เพราะทุกคืนที่เข้าเวร หมอจะมองมันแล้วขอให้คนไข้ตื่น', '@เด็ก ๆ คงว่าหมอเพ้อ แต่หมอว่ามันได้ยินนะ'],
+  d_plant: ['@ตอนสาว ๆ ป้าเป็นเสมียนเทศบาล นั่งคัดทะเบียนบ้านจนดึกทุกคืน', '@แปลกนะ ทุกบ้านในเมืองนี้ลงทะเบียนวันเดียวกันหมด', '@แล้วก็มีบ้านว่างหลังนึง ช่องเจ้าของเขียนว่า "ที่นั่ง 13"... ป้าไม่เคยบอกใครเลยนะ'],
+  d_detective: ['@ในแฟ้มแดงของฉัน มีกระดาษแผ่นนึงที่ไม่เคยอ่านให้ใครฟัง', '@คำให้การของเด็กผู้หญิงคนนึง: "พี่ที่นั่ง 13 บอกให้หนูจับราวไว้"', '@ดาวคืนนี้เยอะดีนะ เหมือนคืนที่ฉันได้กระดาษแผ่นนั้นมา'],
+  d_guide: ['@ตอนพี่มาถึงที่นี่ใหม่ ๆ พี่นั่งนับดาวทุกคืน', '@นับได้สิบสองดวง แล้วก็ดวงที่สิบสาม หรี่ ๆ เกือบมองไม่เห็น', '@พี่ไม่ได้บอกใคร... แต่พี่ภาวนาให้ดวงนั้นไม่ดับนะ'],
+};
+const STARS_ANY = ['@ดาวเยอะจังคืนนี้ นั่งดูด้วยกันหน่อยไหม', '@รู้ไหม เราไม่ค่อยได้คุยเรื่องแบบนี้กับใครเลย', '@...ไม่ต้องพูดอะไรก็ได้นะ แค่นั่งด้วยกันก็พอ'];
+
+const pickFriend = (folk, defs, rnd = Math.random) => { const ids = Object.entries(folk || {}).filter(([id, f]) => defs[id] && (f.p || 0) >= FRIEND_P).map(([id]) => id); return ids.length ? ids[Math.floor(rnd() * ids.length)] : null; };
+function visitDue(a, today, rain, home) { const m = st(a); return rain && home && today - (m.vD ?? -99) >= VISIT_GAP; }
+function starDue(a, today, night, outdoors, rnd = Math.random) { const m = st(a); return night && outdoors && today - (m.sD ?? -99) >= STAR_GAP && rnd() < 0.15; }
+// the scene lines for msShow: [{ s: id, x }] / [{ x }]
+function scene(kind, id, who, player) {
+  const src = (kind === 'rain' ? RAIN : STARS)[id] || (kind === 'rain' ? RAIN_ANY : STARS_ANY);
+  const open = kind === 'rain' ? { x: `ก๊อก ก๊อก... ${who}ยืนตัวเปียกฝนอยู่หน้าประตูบ้าน` } : { x: `${who}เดินมานั่งข้าง ๆ แล้วชี้ขึ้นไปบนฟ้า` };
+  return [open, ...src.map(l => l[0] === '@' ? { s: id, x: l.slice(1).replaceAll('{n}', player) } : { x: l.replaceAll('{n}', player) })];
+}
+
+module.exports = { pickFriend, visitDue, starDue, scene, FRIEND_P, CLOUD, CLOUD_FROM, CLOUD_GIFT, ANNIV, cloudDue, cloudSent, annivDue, annivSent, closest, shortName, annivText };

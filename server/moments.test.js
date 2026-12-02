@@ -23,3 +23,13 @@ const M = require('./moments');
   assert.strictEqual(M.shortName('พี่ฟ้า (จุดแนะนำเมือง)'), 'พี่ฟ้า');
   assert.ok(!M.annivText(M.ANNIV[0], 'โอ๊ต', 'พี่ฟ้า').includes('{')); }
 console.log('ok   moments');
+// rain visits / stars
+{ const a = {}, defs = { d_guide: 1, x: 1 };
+  assert.strictEqual(M.pickFriend({ d_guide: { p: 3 } }, defs), null);
+  assert.strictEqual(M.pickFriend({ d_guide: { p: 12 } }, defs), 'd_guide');
+  assert.ok(M.visitDue(a, 50, true, true)); assert.ok(!M.visitDue(a, 50, false, true)); assert.ok(!M.visitDue(a, 50, true, false));
+  a.moments.vD = 50; assert.ok(!M.visitDue(a, 56, true, true)); assert.ok(M.visitDue(a, 57, true, true));
+  assert.ok(M.starDue({}, 9, true, true, () => 0)); assert.ok(!M.starDue({}, 9, true, true, () => 0.9));
+  const L = M.scene('rain', 'd_guide', 'พี่ฟ้า', 'โอ๊ต'); assert.strictEqual(L[0].s, undefined); assert.strictEqual(L[1].s, 'd_guide');
+  assert.ok(M.scene('stars', 'nobody', 'ลุง', 'โอ๊ต').length > 2); }
+console.log('ok   moments 2');
