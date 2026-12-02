@@ -1454,17 +1454,17 @@ const BALLOONS = {
   heart: { name: 'ลูกโป่งหัวใจ', c: '#ff3a6a', price: 400, sh: 'h' }, star: { name: 'ลูกโป่งดาว', c: '#ffc21a', price: 400, sh: 's' },
   gold: { name: 'ลูกโป่งทองคำ', c: '#e8b830', price: 0, gems: 5, sh: 's' },
 };
-const JOBGAMES = {
-  spot:  { career: 'police', name: 'จับผิดภาพหาโจร', icon: '🔍', energy: 5, cd: 25, min: 10, max: 8, per: 8,   // (was 5: police paid half of the other careers)
+const JOBGAMES = {   // 3 Dec balance: career games ~18–20 LC per ⚡ at Lv1 (were 13–19), the anyone-can-play side gig just under them
+  spot:  { career: 'police', name: 'จับผิดภาพหาโจร', icon: '🔍', energy: 5, cd: 25, min: 10, max: 8, per: 11.5,   // (was 5: police paid half of the other careers)
           rate: .7, dayCap: 4000 },
-  shoot: { career: 'police', name: 'ซ้อมยิงเป้า', icon: '🎯', energy: 4, cd: 25, min: 20, max: 30, per: 2.2,   // (was 1.4)
+  shoot: { career: 'police', name: 'ซ้อมยิงเป้า', icon: '🎯', energy: 4, cd: 25, min: 20, max: 30, per: 2.7,   // (was 1.4, then 2.2)
           rate: 1.6, dayCap: 4000 },
-  cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 15, min: 20, max: 10, per: 5.5, rate: .4, dayCap: 4000 },
-  type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 20, min: 10, max: 12, per: 6, rate: .5, dayCap: 4000 },   // capped: with no cap office paid ~33k/day vs ~1.4k for police (29 Nov stats)
-  stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 15, min: 20, max: 24, per: 2.6, rate: 1.2, dayCap: 4000 },
-  vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 20, min: 20, max: 30, per: 2.2, rate: 1.3, dayCap: 4000 },
-  mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 15, min: 15, max: 12, per: 6.5, rate: .5, dayCap: 4000 },
-  slice: { career: '', name: 'หั่นผักผลไม้', icon: '🔪', energy: 5, cd: 18, min: 10, max: 70, per: 1.5, rate: 2.5, dayCap: 3000 },   // anyone, at the big kitchen; capped per day
+  cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 15, min: 20, max: 10, per: 7.5, rate: .4, dayCap: 4000 },
+  type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 20, min: 10, max: 12, per: 6.6, rate: .5, dayCap: 4000 },   // capped: with no cap office paid ~33k/day vs ~1.4k for police (29 Nov stats)
+  stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 15, min: 20, max: 24, per: 3.2, rate: 1.2, dayCap: 4000 },
+  vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 20, min: 20, max: 30, per: 2.7, rate: 1.3, dayCap: 4000 },
+  mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 15, min: 15, max: 12, per: 6.8, rate: .5, dayCap: 4000 },
+  slice: { career: '', name: 'หั่นผักผลไม้', icon: '🔪', energy: 5, cd: 18, min: 10, max: 70, per: 1.3, rate: 2.5, dayCap: 3000 },   // (3 Dec: was 1.5, paid more per ⚡ than every career game) anyone, at the big kitchen; capped per day
 };
 // the police "find the thief" case: like the lost dog, but drive out to where the red-named thief was seen and catch him
 // 🚔 crimes, wanted stars and the jail (virtue: -1000..1000)
