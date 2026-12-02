@@ -5392,8 +5392,8 @@ function bindPanel(root) {
     const bs = [...c.querySelectorAll('[data-m]')]; if (bs.length !== 1 || bs[0].disabled) return;
     c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m]')) bs[0].click(); };
   });
-  // 💸 pricey buttons (10,000 LC+ or 💎50+) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
-  const bigCost = b => { const t = b.textContent; if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
+  // 💸 pricey buttons (10,000 LC+ or 💎50+; 💎 is a pixel-icon span, read its aria-label) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
+  const bigCost = b => { const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
   root.querySelectorAll('[data-m]').forEach(b => { if (armed && armed.m === b.dataset.m && Date.now() < armed.until) { b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ'; } });
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
     if (performance.now() - panelOpenT < 300 || Date.now() - hamDragged < 400) return;   // (or the tap that ended an icon drag)      // the tap that opened this panel must not also press a button in it
@@ -7974,6 +7974,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03gemconf', d: '3 ธ.ค.', items: ['💎 ปุ่มซื้อด้วยเพชร 💎50 ขึ้นไป กลับมาถามยืนยัน "แตะอีกครั้งเพื่อซื้อ" แล้ว กันเผลอกด'] },
   { v: '2026-12-03hamfix', d: '3 ธ.ค.', items: ['🐹 แก้แฮมสเตอร์เพชรเดินถอยหลัง หันหน้าตามทางเดินแล้ว'] },
   { v: '2026-12-03ppvframe', d: '3 ธ.ค.', items: ['🖼️ หน้าดูตัวสัตว์เลี้ยงมีกรอบสวยตามความแรร์ ฉากท้องฟ้า (สัตว์เพชร: ฉากกลางคืนมีดาว กรอบสีรุ้ง)'] },
   { v: '2026-12-03petrarbg', d: '3 ธ.ค.', items: ['🎨 ไอคอนสัตว์เลี้ยงมีพื้นหลังสีตามความแรร์ (เทา เขียว ฟ้า ม่วง ทอง · สัตว์เพชรสีรุ้ง)'] },
