@@ -6272,9 +6272,9 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'ผู้กองเอก': 'ek', 'ดาบหญิงสมศรี': 'somsri', 'ผู้กองเดช': 'det', 'หมอแพร': 'prae', 'หลวงพ่อเย็น': 'yen', 'พี่ตุ๋ย': 'tui', 'ลุงสัป': 'sap', 'แม่หมอจันทรา': 'chantra', 'พี่แนน': 'nan', 'น้องฝน': 'fon',
   'น้องภูมิ': 'poom', 'น้องแพร': 'praeshop', 'ยายบุญ': 'boon', 'เจ๊ศรี': 'sri', 'เสี่ยเสือ': 'suea', 'เฮียชัย': 'chai', 'น้องมุก': 'muk', 'ช่างโอ๋': 'oh', 'ป้าสายใจ': 'saijai', 'น้องเก่ง': 'keng',
   'ป้าแดง': 'daeng', 'เชฟหมี': 'mee', 'พี่ต่อ': 'tor', 'พี่แบงค์': 'bank', 'พี่ด่วน': 'duan', 'พี่ข้าวหอม': 'khaohom', 'น้าเล็ก': 'lek', 'พี่โฟกัส': 'focus', 'ลุงจุก': 'juk', 'ลุงชัย': 'umbrella',
-  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo' };
-const PICS_V = 4;
-const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo'];
+  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai' };
+const PICS_V = 5;
+const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai'];
 const PICS_COLS = 10, PICS_ROWS = 6;
 
 const picPos = (k, b) => { const i = Math.max(0, PICS_ORDER.indexOf(k)); return `background-size:${PICS_COLS * b}px ${PICS_ROWS * b}px;background-position:-${(i % PICS_COLS) * b}px -${Math.floor(i / PICS_COLS) * b}px`; };
@@ -6356,10 +6356,10 @@ const GUIDE_GO = [['🎣 น้าเล็ก (ซื้อเบ็ด)', 'sta
 // 🧓 ลุงสมชาย (server/stories_desk5.js): woke after 30 years, a folded paper in his pocket
 const SOM_HI = ['มือถือสมัยนี้ไม่มีปุ่มเลยนะ ลุงกดไม่ถูก 😅', 'ข้าวต้มโรงพยาบาลอร่อยกว่าน้ำเกลือเยอะเลย', 'ลุงยังเก็บกระดาษพับไว้ในกระเป๋านะ รอเจ้าของมาเอาคืน'];
 const somOff = n => n.som && !FOLKS?.some(f => f.id === 'somchai');
-NPC_FACE.somchai = 'elder_m';
+NPC_FACE.somchai = 'pic:somchai';
 function somTalk(n) {
   const fd = staffFolk(n); if (fd) send({ t: 'folktalk', fid: fd.id });
-  dialog({ name: n.name, npc: n.id, instant: !!fd, lines: [SOM_HI[Math.floor(Math.random() * SOM_HI.length)]], choices: [...(fd ? staffFolkChoices(n, fd) : []), { label: '👋 ไว้คุยกันใหม่นะลุง', fn: dialogClose, cls: 'primary' }] });
+  dialog({ name: n.name, face: NPC_FACE[n.id], npc: n.id, instant: !!fd, lines: [SOM_HI[Math.floor(Math.random() * SOM_HI.length)]], choices: [...(fd ? staffFolkChoices(n, fd) : []), { label: '👋 ไว้คุยกันใหม่นะลุง', fn: dialogClose, cls: 'primary' }] });
 }
 function guideTalk(n) {
   const base = { name: n.name, npc: n.id };

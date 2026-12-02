@@ -43,7 +43,7 @@ const ROWS = [
   ['d_fashion', 'น้องมุก (ร้านแฟชั่น)', ['fashion'], 'cottoncandy', ['coconutice', 'icecream', 'choco'], 'แฟชั่นนิสต้าประจำเมือง เปลี่ยนชุดวันละสามรอบ'],
   ['d_riderdesk', 'พี่แบงค์ (เคาน์เตอร์ศูนย์ไรเดอร์)', ['rider'], 'noodle', ['drink', 'kaprao', 'soda'], 'คุมเคาน์เตอร์ไรเดอร์ จำเลขทะเบียนรถได้ทุกคัน'],
   ['d_dealer', 'คุณโอม (พนักงานขายรถ)', ['dealer'], 'coffee', ['sausage', 'hotdog', 'drink'], 'เซลส์ขายรถยิ้มกว้าง ฝันอยากขับซูเปอร์คาร์'],
-  ['somchai', 'ลุงสมชาย (คนไข้พักฟื้น)', ['staff_doctor'], 'khaotom', ['water', 'thaitea', 'kanomthai'], 'หลับไปสามสิบปี เพิ่งตื่น ยังงงกับโลกใหม่ ในกระเป๋ามีกระดาษพับใบนึง', { after: 'd_doctor', face: 'elder_m' }],   // shows up once หมอแพร's story is done (he wakes up there)
+  ['somchai', 'ลุงสมชาย (คนไข้พักฟื้น)', ['staff_doctor'], 'khaotom', ['water', 'thaitea', 'kanomthai'], 'หลับไปสามสิบปี เพิ่งตื่น ยังงงกับโลกใหม่ ในกระเป๋ามีกระดาษพับใบนึง', { after: 'd_doctor' }],   // shows up once หมอแพร's story is done (he wakes up there)
   ['d_bank', 'คุณนิด (พนักงานธนาคาร)', ['bank'], 'thaitea', ['kanomthai', 'luukchup', 'coffee'], 'พนักงานธนาคารละเอียดยิบ นับเงินเร็วที่สุดในเมือง'],
 ];
 let h = 7;
