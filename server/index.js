@@ -724,7 +724,7 @@ setInterval(() => { try { festTick(); } catch (e) { console.error('festTick', e)
 function sysMail(o, text, gift, from = '🏙️ เมือง Lifetown') {
   o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from, text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])].slice(0, 50);
   o.sd = true; dirty = true;
-  if (o.ws) { markMe(o); send(o, { t: 'mail', list: o.mail }); toast(o, '📬 มีจดหมายใหม่ เปิดอ่านที่ ✉️', '📬'); }
+  if (o.ws) { markMe(o); send(o, { t: 'mail', list: o.mail }); toast(o, 'มีจดหมายใหม่ เปิดอ่านที่ ✉️', '📬'); }
 }
 function mailClaim(a, id) {
   const x = (a.mail || []).find(y => y.id === id); if (!x || !x.gift || x.got) return;

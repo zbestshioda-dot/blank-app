@@ -1016,7 +1016,7 @@ function handle(m) {
       const d = popup(`${m.teacher ? '👩‍🏫 <b>อาจารย์เรียกตอบ!</b>' : '📝 <b>ควิซประจำคาบ</b>'} <small>(${m.sec} วินาที)</small><br>${esc(m.q)}`, m.o.map((txt, i) => [txt, 'good', () => send({ t: 'quizans', i })]), m.sec * 1000);
       d.classList.add('quiz'); FX.play('ding'); break; }
     case 'bite': if (nbFishHelp()) toastNow('ทุ่นจม! กดปุ่มใหญ่เลย', '🎣'); fishBiteT = performance.now(); FX.play('bite'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 600, 1.1); FX.burst(bobber.x, bobber.y, '#dff4ff', 10); } break;
-    case 'hooked': if (nbFishHelp()) toastNow('ติดเบ็ดแล้ว! กดค้างปุ่มใหญ่ ให้อยู่ในแถบเขียว', '🐟'); fightStart(m.fight); break;
+    case 'hooked': if (nbFishHelp()) toastNow('ติดเบ็ดแล้ว! กดค้างปุ่มใหญ่ = กรอ · สายเป็นสีแดง = ปล่อยนิ้ว', '🐟'); fightStart(m.fight); break;
     case 'mt': misLive = m; break;
     case 'ck': ckLive = { prog: m.prog, t: performance.now() }; break;
     case 'kfx': cookFx(m.kind); break;
@@ -1196,6 +1196,7 @@ function drawHeads(X, Y) {
   ctx.save(); ctx.font = `600 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let by = (m.ry + (m.oy || 0)) * TS + Y - TS * 2.15 - (m.pose ? 0 : 0);
   const cx = clamp((m.rx + (m.ox || 0)) * TS + X, maxW / 2 + 8, VW - maxW / 2 - 8);
+  { let tot = 0; for (const h of heads) tot += wrapText(h.text, maxW - 28).length * lh + 18; by = Math.max(by, 44 + tot); }   // near the top edge: keep the cards below the news ticker
   for (let i = heads.length - 1; i >= 0; i--) {                    // newest closest to the head, older ones above
     const h = heads[i], age = now - h.t, a = Math.min(1, age / 180, (h.life - age) / 450);
     const lines = wrapText(h.text, maxW - 28), w = Math.max(...lines.map(l => textW(l))) + 28, hh = lines.length * lh + 14;
@@ -7913,6 +7914,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03fishtip', d: '3 ธ.ค.', items: ['🎣 คำแนะนำตอนปลาติดเบ็ดชัดขึ้น: กดค้าง = กรอ · สายแดง = ปล่อยนิ้ว', '💬 ข้อความเหนือหัวไม่ทับแถบข่าวด้านบนแล้ว'] },
   { v: '2026-12-03tour', d: '3 ธ.ค.', items: ['👆 มือใหม่: มีไฟส่องสอนทีละปุ่ม (แผนที่ กระเป๋า มือถือ เมนู) · ดูซ้ำได้ที่ วิธีเล่น', '🍚 ตลาด: อาหารบอกแล้วว่ากินแล้วอิ่มเท่าไหร่', '🔋 มือถือลื่นขึ้น (โหมดประหยัดแบตวาดน้ำครั้งเดียว) · ชื่อคนไม่โดนต้นไม้บังแล้ว', '📜 คอม: ภารกิจมือใหม่ย่อเหลือข้อเดียว กดหัวข้อเพื่อดูทั้งหมด', '⌨️ ปุ่ม «คีย์ลัด» ย้ายไปกลางล่าง ไม่ทับแชท'] },
   { v: '2026-12-03boxcook', d: '3 ธ.ค.', items: ['📦 คราฟ «กล่องเก็บของไม้» (ไม้ 8) ที่ 🔨 โรงช่างคราฟ · อยู่ในบ้านตัวเอง เปิด 🎒 กระเป๋า กด 📦 ใส่กล่อง / หยิบคืน (จุ 500 ชิ้น)', '🍳 ครัวใหญ่: เลือกทำทีละ x1–x20 จาน ทำรวดเดียวจบ', '🎒 กระเป๋าแยกหมวดใหม่: 💊 ยา · 🥬 วัตถุดิบ · 🍱 ของกิน · 🐟 ปลา · 🧰 ของใช้', '🔧 ชิ้นส่วนอุปกรณ์มีไอคอนอาชีพติดที่รูป + บอกว่าใช้อัปเกรดของอาชีพไหน'] },
   { v: '2026-12-03list7d', d: '3 ธ.ค.', items: ['🏪 ตลาดกลาง: ของที่วางขายอยู่ได้ 7 วัน ไม่มีคนซื้อจะกลับเข้ากระเป๋าเอง (เลิกให้ NPC รับซื้อแบบอัตโนมัติ)'] },
