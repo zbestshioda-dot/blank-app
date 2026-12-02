@@ -57,3 +57,22 @@ sprite: `tx_gate`
 sprite: `x_smelter`
 
 > ...one prop: a stone brick smelting furnace with glowing orange fire inside, a small chimney with smoke, a crucible pouring molten metal into a mould, about 2 tiles wide and 2 tiles tall
+
+## 10. ตัวละครใส่ชุด PPE 3 ระดับ ถืออีเต้อ: ยืน เดิน ตีแร่ — `tools/sheets/ppe_char1.jpg`, `ppe_char2.jpg`, `ppe_char3.jpg`
+1 รูปต่อ 1 ระดับ ตาราง 3 คอลัมน์ x 4 แถว (แถว 1-3 = แบบชุดเดิม, แถว 4 = ท่าตีแร่)
+
+ข้อความกลาง (ทั้ง 3 รูป):
+> Pixel art chibi character sprite sheet, 3 columns x 4 rows grid, plain beige background, cozy top-down life-sim RPG style, 1px dark brown outline, flat shading with one highlight and one shadow tone, no anti-aliasing, big head about 40% of height, same size and proportions in every frame, every frame separated with empty space, no text, no shadow.
+> row 1 facing the viewer: standing still, walking left foot forward, walking right foot forward;
+> row 2 seen from the back: standing still, walking left foot forward, walking right foot forward;
+> row 3 side view facing right: standing still, walking left foot forward, walking right foot forward;
+> row 4 side view facing right, mining a rock with a pickaxe: pickaxe raised high over the head, swinging down, pickaxe hitting the ground with small rock chips flying.
+> The character holds a mining pickaxe in the right hand in every frame. Outfit:
+
+ต่อท้ายแต่ละระดับ:
+- **ระดับ 1** `ppe_char1.jpg`
+  > a simple yellow hazmat protective suit with hood, round black gas mask with two filters, black rubber gloves and boots; plain pickaxe with wooden handle and iron head
+- **ระดับ 2** `ppe_char2.jpg`
+  > a reinforced orange hazmat suit with grey armour pads on shoulders and knees, reflective silver stripes, a yellow hard hat with a headlamp, full-face gas mask, utility belt with pouches; steel pickaxe
+- **ระดับ 3** `ppe_char3.jpg`
+  > a sleek high-tech white and teal sealed suit with a round helmet and glowing cyan visor, small glowing lines on the arms and legs, a small air tank on the back; golden pickaxe with a soft glow
