@@ -1292,7 +1292,22 @@ if (FAIR.on) {
     ['hb_tree2', 1.8, 29], ['hb_leaves', 5.6, 27.4, false]]) hp(k, x, y, so);
   STATIONS.push({ id: 'haunt', type: 'haunt', label: 'บ้านผีสิง (เรือนไม้ร้าง)', icon: '🏚️', x: HAUNT.entry.x, y: HAUNT.entry.y, r: 1.7, area: 'temple' });
 }
-const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, ...ROOMS, ...YARDS];
+// ☠️ ป่าพิษ (2 Dec): a mid-sized toxic forest on the old farm's free ground, reached from the end of the west road.
+// Only the ground is fixed here; the rocks, ore and dead trees are rolled for each player every time they walk in (server/index.js).
+const TOXIC = { id: 'toxic', kind: 'map', name: 'ป่าพิษ', x: 114, y: 54, w: 48, h: 38, toxic: 1 };
+{
+  const X = TOXIC.x, Y = TOXIC.y, tr = (x, y) => { set(x, y, 'T'); TREES.push([x, y, ['pine', 'pine2', 'tree_cone', 'bush2'][(x * 5 + y * 3) % 4]]); };
+  rect(X, Y, TOXIC.w, TOXIC.h, '.');
+  for (let x = X; x < X + TOXIC.w; x++) { tr(x, Y); tr(x, Y + TOXIC.h - 1); }
+  for (let y = Y; y < Y + TOXIC.h; y++) { tr(X, y); tr(X + TOXIC.w - 1, y); }
+  for (const [cx, cy, rx, ry] of [[12, 9, 5, 3], [34, 26, 6, 4], [30, 8, 4, 3], [10, 28, 5, 3]]) ellipse(X + cx, Y + cy, rx, ry, 'm');
+  for (const [cx, cy] of [[22, 16], [40, 14], [16, 32]]) ellipse(X + cx, Y + cy, 1.8, 1.2, 'w');   // toxic puddles
+  rect(X + 1, Y + 18, 6, 2, 'c');                                                                  // the trail in from the gate
+  STATIONS.push({ id: 'gate_town_x', type: 'gate', to: 'town_from_toxic', label: 'กลับเข้าเมือง', icon: '🏙️', x: X + 2, y: Y + 19, r: 1.6, area: 'toxic' });
+  GATES.toxic_in = { x: X + 4.5, y: Y + 19 }; GATES.town_from_toxic = { x: 3.5, y: 32 };
+  STATIONS.push({ id: 'gate_toxic', type: 'gate', to: 'toxic_in', label: 'ไปป่าพิษ ☠️ (ต้องใส่ชุด PPE)', icon: '☠️', x: 1.6, y: 31.6, r: 1.6, area: 'town' });
+}
+const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, ...ROOMS, ...YARDS];
 const areaAt = (x, y) => AREAS.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) || null;
 const roomAt = (x, y) => { const a = areaAt(x, y); return a && a.kind === 'room' ? a : null; };
 const ZONES = [PARK, FIELD];   // parts of a map with their own rules (rides, the ball); areaAt still says 'town' there
@@ -1855,6 +1870,7 @@ const RODS = {
   dragon: { name: 'เบ็ดมังกรทะเลลึก', icon: '🐉', price: 250000, zone: 0.44, luck: 3.2, junk: 0.12, desc: 'เบ็ดในตำนาน ปลามหากาพย์-ตำนานกินเบ็ดบ่อยที่สุด' },
 };
 const ROD_ORDER = Object.keys(RODS);
+
 // profile frames (public/assets/frames.webp, in this order): 12 metal & gem rings, 12 cute ones, 12 special ones (all on sale except กาแล็กซี = reward for the 5 secret places)
 const FRAMES = [
   ['กรอบไม้', 300], ['กรอบไม้หมุด', 600], ['กรอบเงิน', 1500], ['กรอบทอง', 3000], ['กรอบแพลทินัม', 5000], ['แหวนเพชร', 12000],
@@ -2028,6 +2044,7 @@ const CAREERS = {
   rancher:  { name: 'คนเลี้ยงสัตว์', icon: '🐄', where: 'ranch', need: [], desc: 'ทำงานที่ฟาร์มปศุสัตว์ (ใต้ทะเลสาบกลางเมือง): ให้อาหารไก่ หมู วัว ที่โรงเรือน รอสักพักแล้วกลับมาเก็บไข่ นม เนื้อหมู · เอาไปขายที่ตลาดกลาง ให้เชฟซื้อไปทำอาหาร' },
   rider:    { name: 'ไรเดอร์ส่งอาหาร', icon: '🛵', where: 'rider', need: ['driving'], desc: 'รับออเดอร์จากแอพ ไปรับอาหารที่ร้านอาหาร แล้วไปส่งให้ลูกค้า ได้ค่าส่ง + ทิป (ใบขับขี่ต้องต่ออายุทุกปี)' },
 };
+for (const c of Object.values(CAREERS)) c.need = [];   // 🛠️ 2 Dec: no career needs school, a licence or an exam any more (a starter tool instead)
 // the degree comes from classes at the university; other licences are bought
 // classroom pop quizzes: o[0] is the right answer (the server shuffles); lv hs / uni
 const QUIZ = [
@@ -2153,6 +2170,7 @@ const TOOLS = {
   rancher:  { name: 'ถังนม & ตะกร้าไข่', icon: '🪣', up: [0, .1, .2, .3], fx: ['ขายของฟาร์ม +10%', 'ขายของฟาร์ม +20%', 'ขายของฟาร์ม +30%'] },
   rider:    { name: 'กล่องเก็บความร้อน', icon: '📦', up: [0, .1, .2, .35], fx: ['ค่าส่ง +10%', 'ค่าส่ง +20%', 'ค่าส่ง +35%'] },
 };
+require('./gear').addItems(ITEMS, TOOLS);   // 🛠️ equipment, parts, ore (server/gear.js): career tools take the shop's names + art
 for (const t of Object.values(TOOLS)) if (!t.up && t.fx) t.fx = t.fx.map((f, i) => `${f} · ภารกิจ/มินิเกมอาชีพ +${[15, 30, 50][i]}%`);   // these tools also give the default mission/job-game pay boost (BOOST in index.js): say so
 const FURNITURE = {
   // gift: only from the 30-day login rewards (never sold in the shop); you keep them even without a house
@@ -2884,7 +2902,7 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
   }
 }
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL,
+module.exports = { TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,

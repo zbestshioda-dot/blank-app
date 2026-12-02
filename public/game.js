@@ -960,6 +960,9 @@ function handle(m) {
     case 'egg': eggFx(m); break;
     case 'amb': ambStart(m); break;
     case 'zn': case 'zspawn': case 'zdie': znMsg(m); break;
+    case 'tox': TOX = m.n; break;   // ☠️ this visit's rocks / ore / dead trees in the toxic forest
+    case 'tnode': { const n = TOX?.[m.i]; if (n) { n.hp = m.hp; n.hitT = performance.now(); FX.play(m.hp > 0 ? 'chop' : 'bang'); } break; }
+    case 'tbite': FX.play('zbite'); toast(`🧟 โดนซอมบี้กัด! สุขภาพ -${m.d}`, '🩸', false); break;
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
@@ -2221,6 +2224,19 @@ function drawFb(e, X, Y, t) {
 }
 // ------------------------------------------------------------------ interaction
 let near = null, actCd = 0;
+// ☠️ toxic forest: rocks and ore you can swing at (drawn here until the art comes: assets tx_rock, tx_cu/ag/au/di, tx_tree)
+let TOX = null;
+const TOX_COL = { cu: '#d0773a', ag: '#dfe6ee', au: '#ffd24a', di: '#6fe8ff' };
+const toxNear = () => { const m = P.get(myId); if (!TOX || !m || areaOf(m.x, m.y)?.id !== 'toxic') return null; let b = null, bd = 1.7; for (const n of TOX) { if (n.k === 'tree' || n.hp <= 0) continue; const d = Math.hypot(n.x - m.x, n.y - m.y); if (d < bd) { bd = d; b = n; } } return b; };
+function drawTox(n, X, Y, t) {
+  const px = n.x * TS + X, py = n.y * TS + Y, sh = n.hitT && t - n.hitT < 150 ? Math.sin(t / 15) * TS * .05 : 0;
+  if (n.k === 'tree') { if (spr('tx_tree', n.x, n.y + .3, X, Y)) return; ctx.strokeStyle = '#4a3a2c'; ctx.lineWidth = TS * .16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, py + TS * .3); ctx.lineTo(px, py - TS * 1.3); ctx.moveTo(px, py - TS * .7); ctx.lineTo(px - TS * .45, py - TS * 1.15); ctx.moveTo(px, py - TS * .95); ctx.lineTo(px + TS * .4, py - TS * 1.45); ctx.stroke(); return; }
+  if (n.hp <= 0) return;
+  if (spr(n.k === 'rock' ? 'tx_rock' : 'tx_' + n.k, n.x + sh / TS, n.y + .3, X, Y)) return;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(px, py + TS * .25, TS * .45, TS * .14, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#7d7f86'; ctx.strokeStyle = '#3c3e44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px + sh, py, TS * .42, TS * .32, 0, 0, 7); ctx.fill(); ctx.stroke();
+  const c = TOX_COL[n.k]; if (c) { ctx.fillStyle = c; for (const [dx, dy] of [[-.15, -.08], [.12, .05], [.02, -.17]]) { ctx.beginPath(); ctx.moveTo(px + sh + dx * TS, py + (dy - .09) * TS); ctx.lineTo(px + sh + (dx + .07) * TS, py + dy * TS); ctx.lineTo(px + sh + dx * TS, py + (dy + .09) * TS); ctx.lineTo(px + sh + (dx - .07) * TS, py + dy * TS); ctx.fill(); } }
+}
 function findNear() {
   const m = P.get(myId); if (!m || !G || me?.down) return null;
   const here = areaOf(m.x, m.y)?.id;
@@ -2287,6 +2303,7 @@ function onAction() {
   if (driving() || swimming()) return send({ t: 'rideoff' });
   if (me.pass) return send({ t: 'hopoff' });
   if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
+  if (!near || near.type !== 'gate') { const n = toxNear(); if (n) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 330; return send({ t: 'mine.hit', i: n.i }); } }   // ☠️ swing the pickaxe
   if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
   if (nmNear()) { send({ t: 'nm', op: 'view' }); return openPanel({ kind: 'nightmkt' }); }   // 🏮 at the night-market stall
@@ -2560,6 +2577,7 @@ function draw(t) {
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
   if (A?.id === 'town') xtraEnts(ents, vis);
+  if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4)) ents.push([tr[1] + .95, 2, tr]);
   for (const f of roomFurniture) if (vis(f[1], f[2], 4)) ents.push([/rug|carpet|welcome|f_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2], 3, f]);   // rugs and mats lie on the floor: always under people
@@ -2623,6 +2641,7 @@ function draw(t) {
     else if (k === 11) drawWat(e, X, Y, t);
     else if (k === 12) drawWatWall(e, X, Y);
     else if (k === 31) drawProj(e, X, Y, t);
+    else if (k === 77) drawTox(e, X, Y, t);
     else if (k === 13) drawWatTownGate(e, X, Y);
     else if (k === 40) drawAnimal(e, X, Y);
     else if (k === 15) drawFb(e, X, Y, t);
@@ -7300,7 +7319,7 @@ function catchPop(id, first, kg, pb) {
   document.body.appendChild(d); bindSpr(d); setTimeout(() => d.classList.add('out'), 2600); setTimeout(() => d.remove(), 3200);
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
-const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; return it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); };
+const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; return it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); };
 const rarTag = id => { const r = G.items[id]?.rar; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
 const itemRow = (id, right, sub = '') => { const it = G.items[id]; return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
 const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
@@ -7865,6 +7884,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-02toxic', d: '2 ธ.ค.', items: ['☠️ แมพใหม่ «ป่าพิษ» สุดถนนฝั่งตะวันตก: ตีหินและแร่ ทองแดง เงิน ทอง เพชร ด้วยอีเต้อ (หิน/แร่สุ่มใหม่ทุกครั้งที่เข้า) · ไม่ใส่ชุด PPE เลือดลดทุกวินาที · ระวังซอมบี้ เข้าใกล้มันจะไล่ วิ่งหนีพ้นระยะมันจะหยุด', '🛠️ อุปกรณ์อัปเกรดได้ถึง +12 (⭐เหลือง 🌟ม่วง 🔥แดง) ส่งอัปเกรดแล้วรอ 1/3/5/7 วัน · +4 ขึ้นไปใช้แร่ถลุงแล้ว + ชิ้นส่วน · ถลุงแร่ที่ 🔨 โรงช่างคราฟ (อาจล้มเหลว) · ชิ้นส่วน 4 สีได้จากการทำงาน/ตกปลา ซื้อขายที่ตลาดกลางได้', '💼 ทุกอาชีพไม่ต้องเรียน ไม่ต้องสอบ ไม่ต้องมีใบประกอบแล้ว แค่มีอุปกรณ์เริ่มต้น (300 LC) · มินิเกมอาชีพไม่มีเพดานเงินแล้ว · ใครมีงานอยู่แล้วได้อุปกรณ์ฟรี'] },
   { v: '2026-12-02tools7', d: '2 ธ.ค.', items: ['🛠️ ร้านอุปกรณ์มีของใหม่ 7 อาชีพ พร้อมรูปใหม่ 3 ระดับ: พระ, ช่างซ่อมรถ, ช่างภาพ, นักสืบ, พนักงานส่งของ, อาจารย์, คนเลี้ยงสัตว์', '⭐ อัปได้ 3 ระดับ ได้เงินจากภารกิจ/งานอาชีพมากขึ้น (คนเลี้ยงสัตว์: ขายของฟาร์มแพงขึ้น)'] },
   { v: '2026-12-02noFarmMis', d: '2 ธ.ค.', items: ['🧹 เก็บกวาดภารกิจเกษตรกรที่ค้างอยู่ (อาชีพนี้ปิดไปแล้ว)'] },
   { v: '2026-12-02rodIco', d: '2 ธ.ค.', items: ['🛠️ อุปกรณ์อาชีพทั้ง 8 อย่างมีรูปใหม่ เปลี่ยนรูปตามระดับ ★ ที่อัปเกรด', '🎣 เบ็ดทั้ง 6 แบบมีรูปไอคอนใหม่ ทั้งในร้านน้าเล็กและในกระเป๋า'] },
@@ -9482,6 +9502,35 @@ function gangPanel(p) {
   return `<h2>${g ? `<span style="color:${g.color}">${g.icon} ${esc(g.name)}</span>` : '🏴 แก๊ง / ชมรม'}</h2><div class="tabs">${tabs}</div>${body}`;
 }
 // 🔨 the crafting workshop: craft-only furniture from materials (dropped while fishing, harvesting, working)
+// 🛠️ equipment at the workshop: buy a starter piece, send pieces to be upgraded (1/3/5/7 days), smelt ore chips
+const GSTAR = lv => lv >= 10 ? '#ff4a3a' : lv >= 7 ? '#a46bff' : lv >= 4 ? '#ffc83a' : '';
+function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelting) / 'tool' (tool shop: career tools, reel)
+  const g = G.gear; if (!g) return '';
+  const inv = me.inv || {}, T = g.types, nm = k => `${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)}`;
+  const bon = (t, lv) => Math.round(100 * (T[t].career ? ((G.shop.tools[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + Math.max(0, g.bonus[lv] - g.bonus[3]) : g.bonus[lv]));   // same as the server's boost()
+  const inScope = t => (t === 'pick' || t === 'ppe') === (scope === 'mine');
+  const mine = Object.keys(inv).filter(k => G.items[k]?.kind === 'gear' && inScope(G.items[k].gt)).sort((x, y) => G.items[y].glv - G.items[x].glv);
+  const up = mine.map(k => {
+    const it = G.items[k], to = it.glv + 1, c = GSTAR(it.glv);
+    if (to > 12) return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b><small>สูงสุดแล้ว · โบนัส +${bon(it.gt, it.glv)}%</small></div></div>`;
+    const need = Object.entries(g.mats[it.gt][to]), ok = me.money >= g.cost[to] && need.every(([m, q]) => (inv[m] || 0) >= q);
+    const ns = [`💰${g.cost[to].toLocaleString()}`, ...need.map(([m, q]) => `<span style="${(inv[m] || 0) >= q ? '' : 'color:#e05555'}">${nm(m)} ${inv[m] || 0}/${q}</span>`)].join(' · ');
+    return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.days[to]} วัน</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
+  }).join('');
+  const wait = (me.gup || []).filter(u => inScope(u.t)).map(u => `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div></div>`).join('');
+  const shop = k => B(`${T[k].icon} ${esc(T[k].name)} ${T[k].price.toLocaleString()}`, { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : '', me.money < T[k].price);
+  const careers = Object.keys(T).filter(k => T[k].career && k !== me.career && !(G.careers[k]?.secret));
+  const ores = Object.entries(g.ores).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${ic}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
+  const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 1/3/5/7 วัน · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
+  const top = scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก) · ${rule} · ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่</div>
+    <div class="grid2" style="margin-top:8px">${shop('pick')}${shop('ppe')}</div>`
+    : `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · ทุกอาชีพต้องมีอุปกรณ์ก่อนสมัครงาน · ${rule} · ชิ้นส่วนได้จากการทำงาน (ของอาชีพตัวเองหายากสุด) · ว่างงานได้ชิ้นส่วนจากการตกปลา</div>
+    <div class="grid2" style="margin-top:8px">${T[me.career] ? shop(me.career) : ''}${shop('reel')}</div>
+    <details style="margin-top:6px"><summary>อุปกรณ์อาชีพอื่น</summary><div class="grid2">${careers.map(shop).join('')}</div></details>`;
+  return `${top}
+    ${wait ? `<h3>⏳ กำลังอัปเกรด</h3><div class="list">${wait}</div>` : ''}<h3>🎒 อุปกรณ์ของฉัน</h3><div class="list">${up || '<div class="sub">ยังไม่มีอุปกรณ์</div>'}</div>
+    ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><div class="list">${ores}</div>` : ''}`;
+}
 function craftHtml(st) {
   const inv = me.inv || {}, own = [...(me.furniture || []), ...(me.keep || [])];
   const rows = (G.crafts || []).map(r => {
@@ -9491,7 +9540,7 @@ function craftHtml(st) {
     const need = Object.entries(r.in).map(([k, q]) => `<span style="${(inv[k] || 0) >= q ? '' : 'color:#e05555'}">${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)} ${inv[k] || 0}/${q}</span>`).join(' · ');
     return `<div class="item"><div class="em">${f.icon}</div><div class="nm"><b>${esc(f.name)}</b>${f.glow ? ' ✨ <small>ตำนาน เรืองแสง</small>' : ''}${r.season ? ' <small>🎄 เฉพาะธันวาคม</small>' : ''}<small>ความสบาย +${f.comfort} · ${need}</small></div>${own.includes(r.id) ? '<small>✅ มีแล้ว</small>' : B('🔨 คราฟ', { t: 'act', st, a: 'make', rid: r.id }, 'primary', !ok)}</div>`;
   }).join('');
-  return `<h2>🔨 โรงช่างคราฟ</h2><div class="sub">ของที่นี่ร้านไหนก็ไม่มีขาย · 🧵ผ้า 🪵ไม้ ได้ตอนทำภารกิจอาชีพเสร็จ (ทุกอาชีพ) · 🪵ไม้ได้ตอนเก็บผักด้วย · 🐚เปลือกหอยได้ตอนตกปลา · 💠คริสตัลได้ทุกทาง (ยาก) · 💎 ชิ้นส่วนเพชรซื้อที่นี่หรือได้จากอันดับ 1–3 แข่งตกปลา · ของที่คราฟส่งไปบ้าน (ยังไม่มีบ้านก็เก็บไว้ให้)</div><div class="list">${rows}</div>
+  return gearHtml(st, 'mine') + `<h2 style="margin-top:14px">🔨 คราฟของแต่งบ้าน</h2><div class="sub">ของที่นี่ร้านไหนก็ไม่มีขาย · 🧵ผ้า 🪵ไม้ ได้ตอนทำภารกิจอาชีพเสร็จ (ทุกอาชีพ) · 🪵ไม้ได้ตอนเก็บผักด้วย · 🐚เปลือกหอยได้ตอนตกปลา · 💠คริสตัลได้ทุกทาง (ยาก) · 💎 ชิ้นส่วนเพชรซื้อที่นี่หรือได้จากอันดับ 1–3 แข่งตกปลา · ของที่คราฟส่งไปบ้าน (ยังไม่มีบ้านก็เก็บไว้ให้)</div><div class="list">${rows}</div>
     <div class="grid2" style="margin-top:8px">${B(`💎 ชิ้นส่วนเพชร x1 (💎${G.shardGems})`, { t: 'act', st, a: 'shard', n: 1 }, '', (me.gems || 0) < G.shardGems)}${B(`💎 x5 (💎${G.shardGems * 5})`, { t: 'act', st, a: 'shard', n: 5 }, '', (me.gems || 0) < G.shardGems * 5)}</div>`;
 }
 function renderPanel(p) {
@@ -9938,7 +9987,8 @@ function renderPanel(p) {
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
         ${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
     }
-    case 'toolshop': {
+    case 'toolshop': return gearHtml(st, 'tool');
+    case 'toolshop_old': {
       const order = [me.career, ...Object.keys(G.shop.tools).filter(c => c !== me.career)].filter(c => G.shop.tools[c]);
       const rows = order.map(c => {
         const d = G.shop.tools[c], t = (me.tools || {})[c] || 0, cc = G.careers[c] || { fisher: { icon: '🎣', name: 'ตกปลา (ทุกคน)' }, farmer: { icon: '🌱', name: 'ปลูกผักในสวนบ้าน (ทุกคน)' } }[c] || { icon: '', name: c };
@@ -12738,6 +12788,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, openPanel, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, get STAFF() { return STAFF; } };   // read-only hooks for automated UI tests
+window.__lt = { PF, openPanel, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();

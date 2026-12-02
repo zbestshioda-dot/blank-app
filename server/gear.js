@@ -1,0 +1,112 @@
+'use strict';
+// 🛠️ equipment: career tools, the pickaxe, PPE suit and fishing reel. Every piece is an inventory item `gr_<type>_<lv>` (so the
+// market, mail and bag all work unchanged). Upgrades are sent to the workshop and come back after 1/3/5/7 real days.
+// +1..+3 plain (money only) · +4..+6 ⭐yellow · +7..+9 ⭐purple · +10..+12 ⭐red (need smelted ore + parts + money).
+// Ore chips from the toxic forest must be smelted first (money, may fail). Parts drop from career work (own career's parts the rarest).
+// Pure (no sockets/DB) so gear.test.js can run it.
+const MAX = 12, DAY = 864e5;
+const TOOLS = {   // career id -> its tool (starter price)
+  office: ['แล็ปท็อปทำงาน', '💻'], merchant: ['ตาชั่งพ่อค้า', '⚖️'], doctor: ['หูฟังแพทย์', '🩺'], police: ['วิทยุตำรวจ', '📻'],
+  beggar: ['ขันขอทาน', '🥣'], monk: ['บาตรพระ', '🏺'], cashier: ['เครื่องสแกนบาร์โค้ด', '🧾'], templeboy: ['ไม้กวาดวัด', '🧹'],
+  undertaker: ['ชุดพิธีศพ', '⚱️'], mechanic: ['กล่องเครื่องมือช่าง', '🧰'], thug: ['สร้อยนักเลง', '📿'], photographer: ['กล้องถ่ายรูป', '📷'],
+  detective: ['แว่นขยายนักสืบ', '🔍'], courier: ['รถเข็นพัสดุ', '🛒'], chef: ['มีดเชฟ', '🔪'], bartender: ['เชคเกอร์', '🍸'],
+  teacher: ['ชอล์กและไม้ชี้', '🖍️'], rancher: ['ถังนม', '🪣'], rider: ['กล่องส่งอาหาร', '📦'], brahmin: ['สายสิญจน์', '🧶'], shaman: ['หม้อยาคาถา', '🧿'],
+};
+const TYPES = { pick: { name: 'อีเต้อ', icon: '⛏️', price: 500, fam: 'mine' }, ppe: { name: 'ชุด PPE', icon: '🦺', price: 800, fam: 'mine' },
+  reel: { name: 'รอกเบ็ด', icon: '🎣', price: 300, fam: 'fish' } };
+for (const [c, [name, icon]] of Object.entries(TOOLS)) TYPES[c] = { name, icon, price: 300, fam: c, career: c };   // the starter: cheap, so a newcomer can start working
+const FAMS = [...new Set(Object.values(TYPES).map(t => t.fam))];
+const COLORS = { g: ['เทา', '⚪'], y: ['เหลือง', '🟡'], p: ['ม่วง', '🟣'], r: ['แดง', '🔴'] };
+const COLOR_P = [['g', .7], ['y', .2], ['p', .08], ['r', .02]];
+const ORES = { cu: ['ทองแดง', '🟤', 50, .15], ag: ['เงิน', '⚪', 120, .25], au: ['ทอง', '🟡', 300, .35], di: ['เพชร', '💎', 800, .5] };   // name, icon, smelt cost, fail chance
+const SMELT_N = 3;   // ore chips per smelt
+const star = lv => lv >= 10 ? 'r' : lv >= 7 ? 'p' : lv >= 4 ? 'y' : '';
+const STAR = { y: '⭐', p: '🌟', r: '🔥' };
+const id = (t, lv) => `gr_${t}_${lv}`;
+const parse = k => { const m = /^gr_([a-z]+)_(\d+)$/.exec(k || ''); return m && TYPES[m[1]] ? { t: m[1], lv: +m[2] } : null; };
+const days = to => to <= 3 ? 1 : to <= 6 ? 3 : to <= 9 ? 5 : 7;
+const COST = [0, 0, 15000, 50000, 80000, 120000, 170000, 250000, 350000, 500000, 700000, 1000000, 1500000];   // +2/+3 = the old tool shop prices
+const money = to => COST[to] || 0;
+// what going up to level `to` costs on top of the money (the family's parts + smelted ore)
+function mats(t, to) {
+  const f = TYPES[t].fam, P = c => `pt_${f}_${c}`;
+  if (to <= 3) return {};
+  if (to <= 6) return { in_cu: to - 2, [P('g')]: to - 2 };
+  if (to <= 9) return { in_cu: 2, in_ag: to - 5, [P('y')]: to - 5 };
+  return { in_ag: 2, in_au: to - 8, in_di: to - 9 || 1, [P('p')]: to - 8, [P('r')]: 1 };
+}
+// work pay / mining power / fishing luck bonus per level
+const bonus = lv => lv <= 0 ? 0 : [0, 0, .04, .08, .14, .2, .26, .34, .42, .5, .62, .74, .9][Math.min(MAX, lv)];
+
+// add the generated items to the game's ITEMS table
+function addItems(ITEMS, SHOP = {}) {   // SHOP: the tool shop's own names/icons (and art in public/assets/tools/)
+  for (const [c, d] of Object.entries(SHOP)) if (TYPES[c]) Object.assign(TYPES[c], { name: d.name, icon: d.icon, img: 1 });
+  for (const [t, T] of Object.entries(TYPES)) for (let lv = 1; lv <= MAX; lv++) {
+    let worth = T.price; for (let k = 2; k <= lv; k++) worth += money(k);
+    const s = star(lv);
+    ITEMS[id(t, lv)] = { name: `${T.name} +${lv}${s ? ' ' + STAR[s] : ''}`, icon: T.icon, kind: 'gear', gt: t, glv: lv, base: Math.round(worth * .6), ...(T.img ? { img: `tools/${t}${Math.min(3, lv)}` } : {}) };
+  }
+  for (const f of FAMS) for (const [c, [cn, ci]] of Object.entries(COLORS)) {
+    const fn = TYPES[f]?.name || (f === 'mine' ? 'อุปกรณ์เหมือง' : 'อุปกรณ์ตกปลา');
+    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, kind: 'part', base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
+  }
+  for (const [o, [n, ic, cost]] of Object.entries(ORES)) {
+    ITEMS['or_' + o] = { name: `เศษแร่${n}`, icon: ic, kind: 'mat', base: Math.round(cost / 3) };
+    ITEMS['in_' + o] = { name: `แร่${n}ถลุงแล้ว`, icon: ic, kind: 'mat', base: cost * 2 };
+  }
+}
+const inv = (a, k) => a.inv?.[k] || 0;
+const add = (a, k, n) => { a.inv[k] = (a.inv[k] || 0) + n; if (a.inv[k] <= 0) delete a.inv[k]; };
+// the best level of a type in the bag (0 = none)
+function best(a, t) { let b = 0; for (const k in a.inv || {}) { const p = parse(k); if (p && p.t === t && p.lv > b) b = p.lv; } return b; }
+const hasTool = (a, c) => !TYPES[c] || best(a, c) > 0;
+
+function buy(a, t) {
+  const T = TYPES[t]; if (!T) return { ok: false, msg: 'ไม่มีอุปกรณ์นี้' };
+  if ((a.money || 0) < T.price) return { ok: false, msg: `เงินไม่พอ ต้องใช้ ${T.price} LC` };
+  a.money -= T.price; add(a, id(t, 1), 1);
+  return { ok: true, msg: `ได้ ${T.icon}${T.name} +1 แล้ว`, cost: T.price };
+}
+// send one piece to the workshop: everything is paid now, it comes back a level higher after the wait
+function send(a, k, t0 = Date.now()) {
+  const p = parse(k); if (!p || inv(a, k) < 1) return { ok: false, msg: 'ไม่มีอุปกรณ์ชิ้นนี้' };
+  if (p.lv >= MAX) return { ok: false, msg: 'อัปเกรดเต็มแล้ว' };
+  if ((a.gup || []).length >= 3) return { ok: false, msg: 'ส่งอัปเกรดพร้อมกันได้ไม่เกิน 3 ชิ้น' };
+  const to = p.lv + 1, cost = money(to), need = mats(p.t, to);
+  const miss = Object.entries(need).filter(([m, q]) => inv(a, m) < q);
+  if ((a.money || 0) < cost || miss.length) return { ok: false, msg: 'ของไม่พอ', cost, need };
+  a.money -= cost; add(a, k, -1); for (const [m, q] of Object.entries(need)) add(a, m, -q);
+  a.gup = [...(a.gup || []), { t: p.t, to, done: t0 + days(to) * DAY }];
+  return { ok: true, msg: `ส่ง ${TYPES[p.t].name} ไปอัปเกรดเป็น +${to} แล้ว รอ ${days(to)} วัน`, cost };
+}
+function claim(a, t0 = Date.now()) {
+  const done = (a.gup || []).filter(u => u.done <= t0); if (!done.length) return [];
+  a.gup = a.gup.filter(u => u.done > t0);
+  for (const u of done) add(a, id(u.t, u.to), 1);
+  return done;
+}
+function smelt(a, o, rnd = Math.random) {
+  const O = ORES[o]; if (!O) return { ok: false, msg: 'ไม่มีแร่นี้' };
+  if (inv(a, 'or_' + o) < SMELT_N) return { ok: false, msg: `ต้องมีเศษแร่${O[0]} ${SMELT_N} ชิ้น` };
+  if ((a.money || 0) < O[2]) return { ok: false, msg: `เงินไม่พอ ค่าถลุง ${O[2]} LC` };
+  a.money -= O[2]; add(a, 'or_' + o, -SMELT_N);
+  if (rnd() < O[3]) return { ok: true, fail: true, msg: `🔥 ถลุงแร่${O[0]}ล้มเหลว! เศษแร่ไหม้หมด`, cost: O[2] };
+  add(a, 'in_' + o, 1); return { ok: true, msg: `ได้ ${O[1]}แร่${O[0]}ถลุงแล้ว x1`, cost: O[2] };
+}
+const color = r => { let x = r; for (const [c, p] of COLOR_P) if ((x -= p) < 0) return c; return 'g'; };
+// a career's work dropped a part? own family weighs 1, every other career 3 (so your own parts come mostly from the market)
+function workDrop(a, c, n = 1, rnd = Math.random) {
+  if (rnd() >= Math.min(.5, .1 * n)) return null;
+  const fams = Object.keys(TOOLS).filter(f => f !== 'brahmin' && f !== 'shaman'), w = fams.map(f => f === c ? 1 : 3);
+  let x = rnd() * w.reduce((s, v) => s + v, 0), f = fams[0];
+  for (let i = 0; i < fams.length; i++) if ((x -= w[i]) < 0) { f = fams[i]; break; }
+  const k = `pt_${f}_${color(rnd())}`; add(a, k, 1); return k;
+}
+// fishing: jobless anglers get any career's part, everyone else reel parts
+function fishDrop(a, rnd = Math.random) {
+  if (rnd() >= .12) return null;
+  const fams = Object.keys(TOOLS), f = !a.career || a.career === 'none' ? fams[Math.floor(rnd() * fams.length) % fams.length] : 'fish';
+  const k = `pt_${f}_${color(rnd())}`; add(a, k, 1); return k;
+}
+const view = a => ({ gup: a.gup || [] });
+module.exports = { MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, days, money, mats, bonus, addItems, best, hasTool, buy, send, claim, smelt, workDrop, fishDrop, color, view };

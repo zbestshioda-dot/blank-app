@@ -15,6 +15,7 @@ const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const KEEPER = require('./keeper');
 const CR = require('./craft');
+const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
 const HM = require('./homes');
 const NBM = require('./newbie');
@@ -87,7 +88,7 @@ const xpNeed = L => Math.round(10 + 4 * Math.pow(L - 1, 1.4));
 function jobXp(xp) { let L = 1; xp = +xp || 0; while (L < JOB_MAX && xp >= xpNeed(L)) { xp -= xpNeed(L); L++; } return { L, cur: xp, need: xpNeed(L) }; }
 const lvl = (a, c = a.career) => c === 'office' ? 1 + Math.floor((a.xp[c] || 0) / 3) : jobXp(a.xp[c] || 0).L;
 const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% · Lv10 58% · Lv20 40%
-const jobPay = a => 1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0).L : lvl(a)) - 1);   // every level pays 6% more (office: on the normal job-level curve; its title ladder runs 1 level per 3 shifts and made pay run away)
+const jobPay = a => (1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0).L : lvl(a)) - 1));   // every level pays 6% more (office: on the normal job-level curve; its title ladder runs 1 level per 3 shifts and made pay run away)
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
 const SF = require('./safety');
@@ -154,7 +155,7 @@ const STORY_STATS = new Set(['fish', 'rides', 'pray', 'harvest', 'calls', 'mails
 // catch up achievements whose stat was already past the goal (added later, or a goal lowered): stat() only checks when the number goes up
 // equipment counts (absolute): job-tool upgrade levels, maxed tools, vehicles, rods
 function eqSweep(a) {
-  const tl = Object.values(a.tools || {});
+  const tl = Object.keys(GR.TYPES).filter(t => GR.TYPES[t].career).map(t => GR.best(a, t));   // 🛠️ career tools are bag items now
   for (const [k, v] of [['toolup', tl.reduce((s, x) => s + (+x || 0), 0)], ['tooltop', tl.filter(x => x >= 3).length], ['garage', (a.vehicles || []).length], ['rods', (a.rods || []).length]])
     if (v > (a.stats?.[k] || 0)) stat(a, k, v, true);
 }
@@ -929,6 +930,18 @@ function refTick() {
 }
 setInterval(() => { try { refTick(); } catch (e) { console.error('refTick', e); } }, 60e3).unref?.();
 setInterval(() => { try { listingsTick(); } catch (e) { console.error('listingsTick', e); } }, 60e3).unref?.();
+// 🛠️ upgrades that are done come back to the bag; anyone already in a career on 2 Dec gets its starter tool free (once)
+function gearTick() {
+  for (const a of online.values()) {
+    if (!a.inv) continue;
+    if (!a.gfree) { a.gfree = 1; a.sd = true;
+      for (const [c, t] of Object.entries(a.tools || {})) if (t > 0 && GR.TYPES[c]) addItem(a, GR.id(c, Math.min(3, t)), 1);   // the old shop tiers become bag items
+      a.tools = {};
+      if (GR.TYPES[a.career] && !GR.hasTool(a, a.career)) { addItem(a, GR.id(a.career, 1), 1); toast(a, `🎁 อัปเดตใหม่: ทุกอาชีพต้องมีอุปกรณ์ · รับ ${GR.TYPES[a.career].icon}${GR.TYPES[a.career].name} +1 ฟรี อัปเกรดได้ที่ 🔨 โรงช่างคราฟ`, '🛠️'); markMe(a); } }
+    for (const u of GR.claim(a)) { a.sd = true; markMe(a); toast(a, `🛠️ ${GR.TYPES[u.t].icon}${GR.TYPES[u.t].name} อัปเกรดเป็น +${u.to} เสร็จแล้ว! อยู่ในกระเป๋า`, '🎉'); eqSweep(a); }
+  }
+}
+setInterval(() => { try { gearTick(); } catch (e) { console.error('gearTick', e); } }, 30e3).unref?.();
 // ------------------------------------------------------------------ government lottery (phone app 🎫): draws on day 1 of every game month at 16:00 game time
 // (= every 2 real hours). A money sink: tickets cost 100 LC, about 45% comes back as prizes. Prizes go out by mail (claim the gift).
 const LOTTO = { price: 100, max: 50, first: 3000000, l3: 6000, l2: 3000, hour: 16 };
@@ -1339,7 +1352,7 @@ const ZN = { day: 13, hour: 20, warn: 60e3, dur: 5 * 60e3, waveEvery: 70e3, cap:
   guard: { band: 13, side: [['run', 3.5, 'ซอมบี้วิ่งไว'], ['run', 3.5, 'ซอมบี้วิ่งไว'], ['brute', 1.7, 'ซอมบี้อ้วน']] } };
 let zn = null, znDone = '', znSeq = 0, znAnnounced = '';
 const znAlive = a => zn?.ph === 'on' && zn.alive.has(a.id);
-const zombies = () => npcs.filter(n => n.zb);
+const zombies = () => npcs.filter(n => n.zb && !n.mz);   // (☠️ the toxic forest's own zombies, n.mz, live by their own rules)
 function znId() { let id; do id = -(9000 + (znSeq++ % 900)); while (npcs.some(n => n.id === id)); return id; }   // ids recycle (cap < 900), never two at once
 // 👁 spectators: who (bitten / sitting out) is watching which survivor right now; survivors see how many are watching
 function specCount(set, a) { let all = 0, me = 0; for (const o of online.values()) if (o.specOn && !set.has(o.id) && set.has(o.specOn)) { all++; if (o.specOn === a.id) me++; } return [all, me]; }
@@ -1359,8 +1372,8 @@ function znStart(t, test) {
   znSendAll();
 }
 // zombie night is fought in town: the park, the housing estate (and its yards) and the temple are closed
-const ZN_NOGO = id => id === 'housing' || id === 'temple' || /^yard\d+$/.test(id);
-const ZN_BACK = { field: 'town_from_field', park: 'town_from_park', housing: 'town_from_housing', temple: 'town_from_temple' };
+const ZN_NOGO = id => id === 'toxic' || id === 'housing' || id === 'temple' || /^yard\d+$/.test(id);
+const ZN_BACK = { toxic: 'town_from_toxic', field: 'town_from_field', park: 'town_from_park', housing: 'town_from_housing', temple: 'town_from_temple' };
 function znEvict(a) {
   const id = areaId(a); if (!ZN_NOGO(id)) return;
   if (a.fun) rideOff(a);
@@ -1511,6 +1524,50 @@ function znTick() {
   if (t % 5000 < 250) znSendAll();
 }
 setInterval(() => { try { if (online.size || zn) znTick(); } catch (e) { console.error('znTick', e); } }, 250).unref?.();
+// ------------------------------------------------------------------ ☠️ ป่าพิษ glue (rules: server/toxic.js)
+// Each visit rolls its own rocks/ore (a.tox, not saved). No PPE = health drains every second. Zombies (n.mz) wander near
+// where they rose and only chase a player inside their range; get far enough away and they give up.
+const TX = require('./toxic');
+function txEnter(a) {
+  const g = D.GATES.toxic_in; a.tox = { nodes: TX.roll(walkableIn('toxic'), [[g.x, g.y]]) }; send(a, { t: 'tox', n: a.tox.nodes });
+  toast(a, GR.best(a, 'ppe') ? '☠️ ป่าพิษ: ใส่ชุด PPE แล้ว ปลอดภัยจากอากาศพิษ · ระวังซอมบี้!' : '☠️ ไม่มีชุด PPE! อากาศพิษกินสุขภาพทุกวินาที รีบออกหรือไปซื้อที่ 🔨 โรงช่างคราฟ', '☠️', !!GR.best(a, 'ppe'));
+}
+const mzs = () => npcs.filter(n => n.mz);
+function mzGoal(z) {
+  const o = z.tgt; if (o) return [o.x, o.y];
+  const near = walkableIn('toxic').filter(([x, y]) => Math.hypot(x - z.home[0], y - z.home[1]) < 7); const [x, y] = pick(near.length ? near : walkableIn('toxic')); return [x + .5, y + .5];
+}
+let txSec = 0;
+function txTick() {
+  const t = now(), ins = [...online.values()].filter(o => areaId(o) === 'toxic' && !o.down);
+  for (const o of online.values()) if (o.tox && areaId(o) !== 'toxic') { o.tox = null; send(o, { t: 'tox', n: null }); }
+  for (const o of ins) if (!o.tox) txEnter(o);
+  if (!ins.length) { if (mzs().length) { for (const z of mzs()) npcs.splice(npcs.indexOf(z), 1); npcRosterDirty = true; } return; }
+  const C = TX.CFG, tiles = walkableIn('toxic');
+  for (let k = mzs().length; k < C.zombies; k++) {   // keep the forest stocked, rising out of sight
+    let p = null; for (let j = 0; j < 30 && !p; j++) { const [x, y] = pick(tiles); if (ins.every(o => Math.hypot(o.x - x, o.y - y) > 10)) p = [x + .5, y + .5]; }
+    if (!p) break;
+    const z = { id: znId(), zb: pick(['walk', 'girl', 'walk', 'brute']), mz: 1, name: 'ซอมบี้ป่าพิษ', area: 'toxic', x: p[0], y: p[1], home: p, f: 2, path: [], wait: 1, speed: rnd(1.3, 1.7), zt: 0, bt: 0, g: 'm', look: {},
+      next: () => mzGoal(z), stay: () => z.tgt ? .1 : rnd(1.5, 4) };
+    npcs.push(z); npcRosterDirty = true;
+  }
+  for (const z of mzs()) {
+    let o = z.tgt;
+    if (o && (o.down || !online.has(o.id) || areaId(o) !== 'toxic' || Math.hypot(o.x - z.x, o.y - z.y) > C.leash)) { z.tgt = o = null; z.path = []; z.wait = 1.2; }   // got away: it stops
+    if (!o) { let bd = C.aggro; for (const q of ins) { const d = Math.hypot(q.x - z.x, q.y - z.y); if (d < bd) { bd = d; o = q; } } if (o) { z.tgt = o; z.path = []; z.wait = 0; } continue; }
+    const d = Math.hypot(o.x - z.x, o.y - z.y);
+    if (d < C.bite && t > z.bt) {
+      z.bt = t + C.biteMs; const dmg = TX.bite(GR.bonus(GR.best(o, 'ppe')));
+      o.health = Math.max(0, o.health - dmg); send(o, { t: 'tbite', d: dmg }); markMe(o);
+      if (o.health <= 0) { knockOut(o); feed(`🧟 ${o.name} โดนซอมบี้ป่าพิษรุมจนหมดสติ`); }
+    } else if (t > z.zt) { z.zt = t + 700; z.path = []; } else if (d < 1.6) z.path = [[o.x, o.y]];
+  }
+  if (t - txSec >= 1000) {   // the toxic air, once a second
+    txSec = t;
+    for (const o of ins) { const dr = TX.drain(GR.best(o, 'ppe')); if (!dr) continue; o.health = Math.max(0, o.health - dr); markMe(o); if (o.health <= 0) { knockOut(o); feed(`☠️ ${o.name} สูดอากาศพิษจนหมดสติ`); } }
+  }
+}
+setInterval(() => { try { if (online.size) txTick(); } catch (e) { console.error('txTick', e); } }, 250).unref?.();
 // ------------------------------------------------------------------ 🏚️ บ้านผีสิง: 1–3 players, 3 copies of the house (rules: server/haunt.js)
 // Ghosts are npcs (n.hg = kind) moved by npcTick; this glue keeps the queue, starts runs, pays and sends the state.
 const HG = require('./haunt'), HGC = HG.CFG;
@@ -2045,9 +2102,9 @@ function mayorOp(a, m) {
   }
   send(a, mayorView(a));
 }
-const tier = (a, c) => (a.tools && a.tools[c]) || 0;
+const tier = (a, c) => Math.min(3, GR.best(a, c));   // 🛠️ the tool's level (old 3-step effects; the tools are bag items since 2 Dec)
 const BOOST = [0, .15, .3, .5];
-const boost = (a, c) => (D.TOOLS[c]?.up || BOOST)[tier(a, c)] || 0;   // tool pay bonus (doctor/police have their own, lower top tier)
+const boost = (a, c) => ((D.TOOLS[c]?.up || BOOST)[tier(a, c)] || 0) + Math.max(0, GR.bonus(GR.best(a, c)) - GR.bonus(3));   // ⭐ +4 and up add the gear bonus on top   // tool pay bonus (doctor/police have their own, lower top tier)
 const houseOf = a => (a.house >= 0 ? a.house : -1);
 const furnOf = a => [...(a.hown ? ['sbed'] : []), ...(a.furniture || []), ...(a.keep || [])];   // sbed: the bed every home comes with (movable, cannot be stored)
 const inOwnHome = a => { const r = D.areaAt(a.x, a.y); return !!r && r.house !== undefined && r.house === a.house && (r.rk === 'house' || r.yard); };
@@ -2112,7 +2169,8 @@ const NB = [
   { id: 'chat', ev: 'chat', n: 1, text: 'ทักทายเพื่อนในแชท', money: 100 },
   { id: 'buy', ev: 'buy', n: 1, text: 'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)', go: 'cstore3', gems: 5 },
   { id: 'eggname', ev: 'eggname', n: 1, text: 'ตั้งชื่อไข่สัตว์เลี้ยง', gems: 5 },
-  { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก (ร้านสะดวกซื้อรับคนไม่ต้องมีวุฒิ)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
+  { id: 'tool', ev: 'tool', n: 1, text: 'ซื้ออุปกรณ์อาชีพชิ้นแรกที่ 🔨 โรงช่างคราฟ (อุปกรณ์เริ่มต้นแค่ 300 LC)', go: 'workshop', money: 200 },
+  { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก (มีอุปกรณ์แล้ว ไปสมัครแคชเชียร์ที่ร้านสะดวกซื้อได้เลย)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
 ];
 const NB_END = { gems: 10, item: 'petegg' };
 function nbEv(a, ev, n = 1) {
@@ -2284,6 +2342,7 @@ const promoSync = a => { if (a.xp?.office) stat(a, 'promo', Math.min(lvl(a, 'off
 function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
   if (!c || c === 'none' || !D.CAREERS[c]) return;
   const before = lvl(a, c), g = c === 'office' ? n : n * xpGain(before);
+  if (a.inv) { const pk = GR.workDrop(a, c, n); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} · ใช้อัปเกรดอุปกรณ์ หรือขายที่ตลาดกลาง`, '🔩'); }
   a.xp[c] = +((a.xp[c] || 0) + g).toFixed(3); markMe(a);
   if (c === 'office') promoSync(a);
   if (c !== 'office' && lvl(a, c) > (a.stats?.['lv_' + c] || 0)) stat(a, 'lv_' + c, lvl(a, c), true);
@@ -2299,7 +2358,8 @@ const LICENSE_YEAR = 12 * D.MONTH_DAYS * D.DAY_MS;
 const licExpired = (a, id) => (a.licenses || []).includes(id) && !!D.LICENSES[id]?.renew && (a.licExp?.[id] || 0) < now();
 const hasLic = (a, id) => (a.licenses || []).includes(id) && !licExpired(a, id);
 // fishing is open to everyone; its own level comes from catches (stored as xp.fisher)
-const rodOf = a => D.RODS[(a.rods || []).includes(a.rodEq) ? a.rodEq : (a.rods || [])[0]] || null;   // the rod in hand
+const rodOf0 = a => D.RODS[(a.rods || []).includes(a.rodEq) ? a.rodEq : (a.rods || [])[0]] || null;
+const rodOf = a => { const r = rodOf0(a), b = GR.bonus(GR.best(a, 'reel')); return r && b ? { ...r, luck: r.luck * (1 + b), zone: Math.min(.6, r.zone * (1 + b / 2)) } : r; };   // 🎣 the upgraded reel helps any rod   // the rod in hand
 const fishLv = a => Math.min(D.FISHING.maxLv, 1 + Math.floor((a.xp?.fisher || 0) / D.FISHING.xpPerLv));
 
 const NPC_BUY = 0.3;                         // NPC shops buy at a fraction of what players pay each other
@@ -2343,7 +2403,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -2996,6 +3056,7 @@ function apply(a, career) {
   const c = D.CAREERS[career]; if (!c || career === 'none') return;
   if (a.career === career) return toast(a, `คุณเป็น${c.name}อยู่แล้ว`, 'ℹ️', false);
   for (const l of c.need || []) if (!hasLic(a, l)) return toast(a, licExpired(a, l) ? `${D.LICENSES[l].name}หมดอายุแล้ว ต่ออายุที่${D.LICENSES[l].where === 'dealer' ? 'โชว์รูมรถ' : 'มหาวิทยาลัย'}ก่อน` : `ต้องมี${D.LICENSES[l].name}ก่อน (ที่มหาวิทยาลัย)`, '🎓', false);
+  if (!GR.hasTool(a, career)) { const T = GR.TYPES[career]; return toast(a, `ต้องมี ${T.icon}${T.name} ก่อนถึงจะทำงาน${c.name}ได้ · ซื้อที่ 🔨 โรงช่างคราฟ (${money(T.price)})`, '🛠️', false); }
   if (career === 'beggar' && a.money + (a.bank || 0) > 2000) return toast(a, `มีเงินเกิน ${money(2000)} (รวมเงินฝาก) เป็นขอทานไม่ได้แล้ว`, '🥣', false);
   const wait = jobCooldown(a);
   if (wait > 0) return toast(a, `เพิ่งเปลี่ยนงานไป ต้องรออีก ${Math.ceil(wait / 60000)} นาทีถึงจะสมัครงานใหม่ได้`, '⏳', false);
@@ -3813,6 +3874,16 @@ function act(a, m) {
       joy(a, 5); stat(a, 'crafted'); markMe(a); wdAt = 0;
       return toast(a, r.msg + (a.hown ? ' ส่งไปที่บ้านแล้ว · จัดวางได้ด้วย 🛋️ จัดบ้าน' : ' เก็บไว้ให้ก่อน มีบ้านเมื่อไหร่วางได้เลย'), r.f.icon);
     }
+    case 'craft.gbuy': case 'craft.gsend': case 'craft.smelt': case 'toolshop.gbuy': case 'toolshop.gsend': {   // 🛠️ buy a starter piece, send one to be upgraded, smelt ore
+      if (!cd(a, 'craft', 600)) return;
+      { const t = m.a === 'gbuy' ? String(m.g || '') : GR.parse(String(m.k || ''))?.t, mineGear = t === 'pick' || t === 'ppe';   // ⛏️🦺 only at the workshop; career tools + reel at the tool shop
+        if (m.a !== 'smelt' && mineGear !== (s.type === 'craft')) return toast(a, mineGear ? 'อีเต้อและชุด PPE รับ/อัปเกรดได้ที่ 🔨 โรงช่างคราฟเท่านั้น' : 'อุปกรณ์อาชีพและรอกเบ็ด ซื้อ/อัปเกรดที่ 🛠️ ร้านอุปกรณ์', '🛠️', false); }
+      const r = m.a === 'gbuy' ? GR.buy(a, String(m.g || '')) : m.a === 'gsend' ? GR.send(a, String(m.k || '')) : GR.smelt(a, String(m.o || ''));
+      if (!r.ok) return toast(a, r.need ? `ของไม่พอ: ${money(r.cost)} ${Object.entries(r.need).map(([k, q]) => `${D.ITEMS[k].icon}${D.ITEMS[k].name} ${a.inv[k] || 0}/${q}`).join(' · ')}` : r.msg, '🛠️', false);
+      if (r.cost) ledSweep(a, '🛠️ โรงช่างอุปกรณ์');
+      if (m.a === 'gbuy') nbEv(a, 'tool');
+      markMe(a); wdAt = 0; return toast(a, r.msg, r.fail ? '🔥' : '🛠️', !r.fail);
+    }
     case 'craft.shard': {                 // 💎 gem shards for the legend recipes
       if (!cd(a, 'craft', 800)) return;
       const r = CR.buyShard(a, m.n, D); if (!r.ok) return toast(a, r.msg, '💎', false);
@@ -3866,9 +3937,9 @@ function act(a, m) {
       const g = D.GATES[s.to]; if (!g) return;
       if (s.renov && !(isAdmin(a) && a.god?.doors)) return toast(a, 'ไร่ชานเมืองปิดปรับปรุงชั่วคราว 🚧', '🚧', false);
       if (ww && D.areaAt(g.x, g.y)?.id !== 'town') return toast(a, '🌕 คืนหมาป่า: ออกนอกเมืองไม่ได้จนกว่าจะฟ้าสาง!', '🐺', false);
-      if (zn && ['park_in', 'housing_in', 'temple_in', 'field_in'].includes(s.to)) return toast(a, '🧟 คืนปล่อยผี: สวนสนุก หมู่บ้านจัดสรร และวัด ปิดชั่วคราว เอาตัวรอดในเมืองให้ได้!', '🚧', false);
+      if (zn && ['park_in', 'housing_in', 'temple_in', 'field_in', 'toxic_in'].includes(s.to)) return toast(a, '🧟 คืนปล่อยผี: สวนสนุก หมู่บ้านจัดสรร และวัด ปิดชั่วคราว เอาตัวรอดในเมืองให้ได้!', '🚧', false);
       if (!cd(a, 'door', 1200, true)) return;
-      return teleport(a, g.x, g.y);
+      teleport(a, g.x, g.y); if (s.to === 'toxic_in') txEnter(a); return;
     }
     case 'ride.play': {                    // amusement park: buy a ticket and get on (walking away gets you off)
       const R = D.RIDES[s.k]; if (!R) return;
@@ -4092,7 +4163,8 @@ function act(a, m) {
       return toast(a, `ซื้อ ${it.icon}${it.name} x${q} ราคา ${money(cost)} (แพงกว่าซื้อจากผู้เล่นมาก)`, '🛒');
     }
     // ---------------- shops
-    case 'toolshop.buy': {
+    case 'toolshop.buy': return toast(a, 'ร้านอุปกรณ์เปลี่ยนระบบแล้ว ส่งอัปเกรดได้จากรายการด้านบน', '🛠️', false);
+    case 'toolshop.buy_old': {
       const c = m.career, def = D.TOOLS[c]; if (!def) return;
       const cur = tier(a, c);
       if (cur >= 3) return toast(a, `${def.name}ของคุณอัปเกรดสูงสุดแล้ว`, 'ℹ️', false);
@@ -4774,7 +4846,7 @@ function jobGame(a, m) {
     const secs = (now() - g.t0) / 1000;
     const score = Math.max(0, Math.min(J.max, Math.floor(+m.score) || 0, Math.ceil(secs * J.rate) + 1));
     let pay = Math.round(score * J.per * (J.career ? jobPay(a) * (1 + boost(a, J.career) || 1) : 1));
-    if (J.dayCap) {   // side gigs anyone can play: capped per real day so they never beat a real job
+    if (J.dayCap && !J.career) {   // side gigs (🛠️ 2 Dec: a career's own games have no money cap any more) anyone can play: capped per real day so they never beat a real job
       const d = new Date(now() + 7 * 3600e3).toISOString().slice(0, 10), u = a.jgDay?.d === d ? a.jgDay : (a.jgDay = { d, paid: 0 }), f = J.career ? 'p_' + k : 'paid';   // career games: own bucket each
       pay = Math.max(0, Math.min(pay, J.dayCap * (J.career ? jobPay(a) : 1) - (u[f] || 0)));   // a career's own games: the cap grows with job level u[f] = (u[f] || 0) + pay; a.sd = true;
       if (!pay && !J.career) toast(a, `วันนี้ได้เงินจาก${J.name}ครบ ${money(J.dayCap)} แล้ว พรุ่งนี้มาใหม่ ${J.career ? '(เข้ากะทำงานยังได้ค่าแรงตามปกติ)' : '(ไปทำอาชีพหลักได้เงินมากกว่า)'}`, J.icon, false);
@@ -5577,6 +5649,7 @@ function giveCatch(a, id) {
   if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.03);
   if (!id) { markMe(a); return toast(a, 'ได้ขยะ 🥫 ... ไม่มีราคา', '🥫', false); }
   addItem(a, id, 1); markMe(a); quest(a, 'fish'); stat(a, 'fish');
+  { const pk = GR.fishDrop(a); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} จากการตกปลา`, '🔩'); }
   if (id === 'shark') stat(a, 'shark'); if (id === 'chest') stat(a, 'chest'); if (id === 'goldenfish') stat(a, 'goldenfish');
   const it = D.ITEMS[id], rar = it.rar || 1, rn = D.FISH_RARITY[rar] || '';
   if (rar >= 4) stat(a, 'epicfish');
@@ -6114,7 +6187,7 @@ function meView(a) {
   return {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: a.contacts || [],
-    tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
@@ -6289,7 +6362,7 @@ function login(ws, m, pre) {
   send(a, {
     t: 'init', id: a.id, parkArch: D.PARK_ARCH, relog: pre && a.stok ? { name: a.login, tok: a.stok } : null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
-    items: D.ITEMS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, fireworks: D.FIREWORKS, cook: D.COOK, careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
+    items: D.ITEMS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), days: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.days(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
     titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: PAY.ON || isAdmin(a) ? { on: PAY.ON ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, jobGames: D.JOBGAMES, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
     props: D.PROPS, trees: D.TREES, lotsDef: D.LOTS, garden: D.GARDEN, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, fish: D.FISH, fishRarity: D.FISH_RARITY, fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ text, n, go, money, gems }) => ({ text, n, go, money, gems })), nbEnd: NB_END, pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
@@ -6668,6 +6741,15 @@ function onMessage0(ws, raw) {
       if (m.c >= 0 && m.c < 6) a.umbc = m.c | 0;   // 🎨 the colour picked at uncle Chai's
       addItem(a, 'umbrella', 1); markMe(a); sendRoster();
       return toast(a, `ซื้อ ☂️ร่มกันฝน ${money(UMB.price)} · กางให้เองตอนฝนตกข้างนอก ไม่เปียก ไม่เป็นหวัด`, '☂️');
+    }
+    case 'mine.hit': {   // ☠️ swing the pickaxe at a rock / ore in the toxic forest
+      const n = a.tox?.nodes[+m.i]; if (!n || areaId(a) !== 'toxic' || a.down || Math.hypot(a.x - n.x, a.y - n.y) > TX.CFG.reach) return;
+      if (!cd(a, 'mine', TX.CFG.hitMs, true)) return;
+      const r = TX.hit(n, GR.best(a, 'pick'), a.energy); if (r.err) return toast(a, r.err, '⛏️', false);
+      a.energy = Math.max(0, a.energy - r.energy * D.ENERGY_MUL); send(a, { t: 'tnode', i: n.i, hp: n.hp });
+      if (r.broke) { stat(a, 'mined'); const g = Object.entries(r.got); for (const [k, q] of g) addItem(a, k, q);
+        if (g.length) toast(a, 'ได้ ' + g.map(([k, q]) => `${D.ITEMS[k].icon}${D.ITEMS[k].name} x${q}`).join(' ') + (g.some(([k]) => k.startsWith('or_')) ? ' · ถลุงที่ 🔨 โรงช่าง' : ''), '⛏️'); }
+      markMe(a); return;
     }
     case 'npctalk': { const n = npcs.find(x => x.id === m.id); if (n) { if (!n.zb && dist(a, n) < 6) { n.hold = now() + 20000; n.f = Math.round(((Math.atan2(a.y - n.y, a.x - n.x) + Math.PI) / (Math.PI / 4))) % 8; n.hf = 1; } eggMayor(a, n); if (n.fid) folkTalk(a, n); } return; }
     case 'folkgift': return folkGift(a, m);
