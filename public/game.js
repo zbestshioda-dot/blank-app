@@ -7303,7 +7303,8 @@ function catchPop(id, first, kg, pb) {
 const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; return it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); };
 const rarTag = id => { const r = G.items[id]?.rar; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
 const itemRow = (id, right, sub = '') => { const it = G.items[id]; return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
-const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
+const TOOL_ART = { office: 1, farmer: 1, merchant: 1, doctor: 1, police: 1, beggar: 1, chef: 1, rider: 1 };   // careers with painted tool icons; others show the emoji
+const toolIco = (c, t, w = 36) => !TOOL_ART[c] ? `<span class="rodI" style="display:inline-grid;place-items:center;width:${w}px;height:${w}px;font-size:${Math.round(w * .7)}px">${G.shop.tools[c]?.icon || '🛠️'}</span>` : `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
 const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
 const eatText = e => [e.hunger && `อิ่ม+${e.hunger}`, e.energy && `⚡+${e.energy}`, e.health && `❤️+${e.health}`, e.happy && `😊+${e.happy}`].filter(Boolean).join(' ');
@@ -7865,6 +7866,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-02tools7', d: '2 ธ.ค.', items: ['🛠️ ร้านอุปกรณ์มีของใหม่ 7 อาชีพ: พระ, ช่างซ่อมรถ, ช่างภาพ, นักสืบ, พนักงานส่งของ, อาจารย์, คนเลี้ยงสัตว์', '⭐ อัปได้ 3 ระดับ ได้เงินจากภารกิจ/งานอาชีพมากขึ้น (คนเลี้ยงสัตว์: ขายของฟาร์มแพงขึ้น)'] },
   { v: '2026-12-02noFarmMis', d: '2 ธ.ค.', items: ['🧹 เก็บกวาดภารกิจเกษตรกรที่ค้างอยู่ (อาชีพนี้ปิดไปแล้ว)'] },
   { v: '2026-12-02rodIco', d: '2 ธ.ค.', items: ['🛠️ อุปกรณ์อาชีพทั้ง 8 อย่างมีรูปใหม่ เปลี่ยนรูปตามระดับ ★ ที่อัปเกรด', '🎣 เบ็ดทั้ง 6 แบบมีรูปไอคอนใหม่ ทั้งในร้านน้าเล็กและในกระเป๋า'] },
   { v: '2026-12-02bagGear', d: '2 ธ.ค.', items: ['🎒 เบ็ดตกปลาและอุปกรณ์อาชีพเป็นไอเท็มในกระเป๋าแล้ว (หมวด ทั้งหมด และ กิน/ใช้) แตะดูรายละเอียด/เปลี่ยนเบ็ดได้', '🧹 เอาแท็บ 📋 ข้อมูลออก กระเป๋าเหลือหน้าเดียว'] },
