@@ -4529,7 +4529,7 @@ function hgHtml(st) {
     ${B(hgNoScare() ? '😱 เปิดจั๊มสแกร์' : '🙈 ปิดจั๊มสแกร์', { fn: 'hgNoScare' })}${L.wins ? `<div class="sub">🏆 หนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
 }
 setInterval(function townBtn() {   // 🏙️ in the village / the temple grounds: a 'back to town' button right under the phone
-  const m = myId != null && P.get(myId), A = m && areaOf(m.x, m.y), g = A && !roomOf(m.x, m.y) && G.stations.find(s => s.type === 'gate' && s.area === A.id && /^town_from_/.test(s.to || ''));
+  const m = myId != null && P.get(myId), A = m && areaOf(m.x, m.y), g = A && A.id !== 'toxic' && !roomOf(m.x, m.y) && G.stations.find(s => s.type === 'gate' && s.area === A.id && /^town_from_/.test(s.to || ''));   // ☠️ toxic forest: walk out yourself
   let b = $('#townBtn'); if (!g) { b?.classList.add('hidden'); return; }
   if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); }
   const r = $('#phoneBtn')?.getBoundingClientRect(); if (r) { b.style.top = r.bottom + 8 + 'px'; b.style.left = r.left + r.width / 2 + 'px'; }
@@ -7915,6 +7915,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-03toxicNoBack', d: '3 ธ.ค.', items: ['☠️ ป่าพิษไม่มีปุ่ม «กลับเข้าเมือง» แล้ว ต้องเดินออกทางประตูเอง'] },
   { v: '2026-12-03loveall', d: '3 ธ.ค.', items: ['💘 จีบชาวเมืองได้ทุกคนแล้ว รวมพนักงานร้าน ป้า ลุง ตา ยาย (ยกเว้นเด็กและพระ) สนิทถึง «เหมือนครอบครัว» แล้วกดสารภาพรัก'] },
   { v: '2026-12-03mktapp', d: '3 ธ.ค.', items: ['📱🏪 แอป «ตลาดกลาง» ในมือถือ: ดู ซื้อ วางขาย ประกาศรับซื้อ ได้จากทุกที่ ไม่ต้องเดินไปตลาด'] },
   { v: '2026-12-03bus99daily', d: '3 ธ.ค.', items: ['🚌 รถเมล์สาย 99 มาทุกคืนแล้ว (20:00–23:00 สุ่มเวลา จอด 10 นาที) ขึ้นได้สัปดาห์ละ 1 ครั้งเหมือนเดิม พลาดวันนี้ไปขึ้นพรุ่งนี้ได้'] },
