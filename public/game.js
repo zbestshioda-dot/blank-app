@@ -2303,7 +2303,6 @@ function onAction() {
     return send({ t: 'enter', st: near.id });
   }
   if (near.type === 'exit') { if (t < actCd) return; actCd = t + 1300; return send({ t: 'exit' }); }
-  if (near.type === 'gate' && near.renov && !master && job('farmer') && near.id === 'gate_farm') return dialog({ name: 'ป้าสายใจ (ฝากงานที่ประตูไร่)', face: 'farmer_f', lines: ['ไร่ปิดปรับปรุงอยู่จ้ะ แต่งานในเมืองยังมีเยอะ', 'อยากรับภารกิจไหมหลาน?'], choices: [me.mis ? { label: '📋 ภารกิจที่ทำอยู่', fn: () => { dialogClose(); openPanel({ kind: 'career' }); } } : { label: '📋 รับภารกิจ (⚡5)', fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: 'farmer', st: 'gate_farm' }); }, cls: 'good' }, { label: '👋 ลาก่อน', fn: dialogClose }] });
   if (near.type === 'gate' && near.renov && !master) return toast('ไร่ชานเมืองปิดปรับปรุงชั่วคราว 🚧', '🚧', false);
   if (near.type === 'gate') { if (t < actCd) return; actCd = t + 1300; return doAct(near.id, 'go'); }
   if (near.type === 'deliver') return send({ t: 'order_deliver', id: near.oid });
@@ -3201,7 +3200,7 @@ function rbResult(m) {
 // ---- job missions: the current step drawn in the world (people, things to find/pick up, the animal to catch,
 // the spot to work at), a guide arrow toward it, a chip with the time left, and the questions people ask
 let misLive = null, MISNPC = null, EXAM = null;   // EXAM: the bed a doctor is examining and when the exam is done (server time)
-const MIS_CAREERS = ['office', 'monk', 'farmer', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher'];
+const MIS_CAREERS = ['office', 'monk', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher'];
 const MIS_K = { go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '🧑‍🤝‍🧑', talk: '💬' };
 function misBox() {
   const m = me.mis, cd = Math.max(0, Math.ceil(((me.misNext || 0) - (Date.now() + clockOff)) / 1000));
@@ -3209,8 +3208,8 @@ function misBox() {
   if (m?.kind === 'icu' && panel?.kind === 'career') return '<div class="jobbox">🚨 กำลังทำเคสฉุกเฉินที่ ICU</div>';
   if (!m) {
     const giver = STAFF.find(x => x.career === me.career && !x.keeper), at = giver && STN(giver.st);
-    const where = me.career === 'farmer' ? 'ไร่ชานเมืองปิดปรับปรุงอยู่ เกษตรกรรับภารกิจที่หน้าประตูไร่ (ฝั่งตะวันตกของเมือง)' : giver ? `คุยกับ <b>${esc(giver.short)}</b> ที่${esc(AREA[at?.area]?.label || AREA[at?.area]?.name || at?.label || '')}` : '';
-    return `<div class="jobbox">📋 <b>ภารกิจอาชีพ</b> · งานจริงในเมือง 20 แบบสุ่มของ${esc(G.careers[me.career]?.name || '')} · <b>รับภารกิจได้ที่ NPC ของอาชีพ</b>${where ? `: ${where}` : ''}${cd > 0 ? `<br><small>งานใหม่เข้าในอีก ${cd} วินาที</small>` : ''}${me.admin ? `<div class="grid2">${['office', 'farmer', 'merchant', 'chef', 'doctor', 'police', 'beggar', 'rider'].map(c => B(`${G.careers[c].icon} ${G.careers[c].name}`, { t: 'mission', op: 'start', car: c }, c === me.career ? 'primary' : 'good')).join('')}</div><small>👑 แอดมินเลือกภารกิจของอาชีพไหนก็ได้ จากที่ไหนก็ได้</small>` : ''}</div>`;
+    const where = giver ? `คุยกับ <b>${esc(giver.short)}</b> ที่${esc(AREA[at?.area]?.label || AREA[at?.area]?.name || at?.label || '')}` : '';
+    return `<div class="jobbox">📋 <b>ภารกิจอาชีพ</b> · งานจริงในเมือง 20 แบบสุ่มของ${esc(G.careers[me.career]?.name || '')} · <b>รับภารกิจได้ที่ NPC ของอาชีพ</b>${where ? `: ${where}` : ''}${cd > 0 ? `<br><small>งานใหม่เข้าในอีก ${cd} วินาที</small>` : ''}${me.admin ? `<div class="grid2">${['office', 'merchant', 'chef', 'doctor', 'police', 'beggar', 'rider'].map(c => B(`${G.careers[c].icon} ${G.careers[c].name}`, { t: 'mission', op: 'start', car: c }, c === me.career ? 'primary' : 'good')).join('')}</div><small>👑 แอดมินเลือกภารกิจของอาชีพไหนก็ได้ จากที่ไหนก็ได้</small>` : ''}</div>`;
   }
   const steps = m.steps.map((s, j) => `<li class="${s.done ? 'done' : j === m.i ? 'cur' : ''}">${s.done ? '✅' : j === m.i ? '👉' : '▫️'} ${MIS_K[s.k] || ''} ${esc(s.label)}</li>`).join('');
   return `<div class="jobbox">${m.icon} <b>${esc(m.title)}</b> · เหลือเวลา <b class="miscd"></b><br><small>${esc(m.story)}</small><ul class="misSteps">${steps}</ul>${B('ยกเลิกภารกิจ', { t: 'mission', op: 'quit' })}</div>`;
@@ -7866,6 +7865,7 @@ function makeDrag(e, key) {
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
 const NEWS = [
+  { v: '2026-12-02noFarmMis', d: '2 ธ.ค.', items: ['🧹 เก็บกวาดภารกิจเกษตรกรที่ค้างอยู่ (อาชีพนี้ปิดไปแล้ว)'] },
   { v: '2026-12-02rodIco', d: '2 ธ.ค.', items: ['🛠️ อุปกรณ์อาชีพทั้ง 8 อย่างมีรูปใหม่ เปลี่ยนรูปตามระดับ ★ ที่อัปเกรด', '🎣 เบ็ดทั้ง 6 แบบมีรูปไอคอนใหม่ ทั้งในร้านน้าเล็กและในกระเป๋า'] },
   { v: '2026-12-02bagGear', d: '2 ธ.ค.', items: ['🎒 เบ็ดตกปลาและอุปกรณ์อาชีพเป็นไอเท็มในกระเป๋าแล้ว (หมวด ทั้งหมด และ กิน/ใช้) แตะดูรายละเอียด/เปลี่ยนเบ็ดได้', '🧹 เอาแท็บ 📋 ข้อมูลออก กระเป๋าเหลือหน้าเดียว'] },
   { v: '2026-12-01vpass', d: '1 ธ.ค.', items: ['🎟️ พาสเมืองโฉมใหม่! แถบรางวัลเลื่อนข้าง พรีเมียมบน ฟรีล่าง มีการ์ดใหญ่โชว์รางวัลขั้นถัดไป', '🌌 ฉากท้องฟ้ากาแล็กซี่ ตราพาสทอง และน้องชุดหิมะประจำเดือน', '👑 หน้าเปิดพาสพรีเมียมแบบการ์ด เทียบฟรี/พรีเมียม ซื้อหรือส่งของขวัญให้เพื่อนได้'] },
