@@ -41,3 +41,9 @@ T('jobless anglers get career parts, workers reel parts', () => {
   for (let i = 0; i < 500; i++) { G.fishDrop(a); G.fishDrop(b); }
   assert.ok(Object.keys(a.inv).some(k => !k.startsWith('pt_fish_'))); assert.ok(Object.keys(b.inv).every(k => k.startsWith('pt_fish_')));
 });
+T('cancel an upgrade gives back the piece, money and materials', () => {
+  const inv = { gr_pick_3: 1, in_cu: 2, pt_mine_g: 2 }, a = P({ money: 100000, inv: { ...inv } });
+  assert.ok(G.send(a, 'gr_pick_3', 0).ok); assert.equal(a.money, 20000); assert.deepEqual(a.inv, {});
+  assert.ok(G.cancel(a, 0, 1).ok); assert.equal(a.money, 100000); assert.deepEqual(a.inv, inv); assert.deepEqual(a.gup, []);
+  assert.equal(G.cancel(a, 0, 1).ok, false);
+});

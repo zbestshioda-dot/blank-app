@@ -1349,9 +1349,9 @@ setTimeout(() => { try { lottoTick(); } catch (e) { console.error('lottoTick', e
 // ------------------------------------------------------------------ ZOMBIE NIGHT: every 13th (Bangkok) at 20:00, the dead rise
 // 60s warning to get out of buildings -> anyone still inside is overrun (dead, back at the square); zombies come in waves
 // wherever living players are and chase them; survive to the end = a reward by mail. Buildings stay unsafe (doors sealed) all wave.
-const GN = require('./ghostnight');
+const GN = require('./ghostnight'), ZR = require('./zombie');   // ZR: how many / how fast it ramps up
 const ZN = { warn: 60e3, dur: 5 * 60e3, waveEvery: 70e3, cap: 90,
-  near: { base: 4, max: 9, r: 16 },   // between waves: keep this many zombies within r tiles of every survivor (base + wave), new ones crawl out 8-13 tiles away
+  near: { r: 16 },   // between waves: keep ZR.nearWant(wave) zombies within r tiles of every survivor, new ones crawl out ZR.SPAWN_R tiles away
   prize: { money: 2000, gems: 1 },   // 4 nights a day now (was 5,000 + 💎5 once a month)
   kinds: { walk: { speed: 1.6, r: .7, name: 'ซอมบี้' }, girl: { speed: 1.8, r: .7, name: 'ซอมบี้สาว' }, run: { speed: 3.2, r: .7, name: 'ซอมบี้วิ่ง' }, brute: { speed: 1.3, r: 1.05, name: 'ซอมบี้ยักษ์' } },
   // edge guards: on each of the 4 sides of the map, 2 fast runners + 1 fat one patrol the edge and run down anyone hugging it
@@ -1429,15 +1429,15 @@ function znSpawn(t) {
   zn.wave++; const pts = [], last = t + ZN.waveEvery >= zn.end;
   const areas = new Map();
   for (const o of online.values()) if (znAlive(o)) { const id = areaId(o); if (D.AREAS.find(r => r.id === id)?.kind === 'map') (areas.get(id) || areas.set(id, []).get(id)).push(o); }
-  for (const area of areas.keys()) znGuards(area, pts);
+  if (ZR.guardsOn(zn.wave)) for (const area of areas.keys()) znGuards(area, pts);   // wave 1 = warm-up, no edge guards
   for (const [area, ps] of areas) {
-    const n = Math.min(14, 2 + zn.wave * 2 + ps.length), tiles = walkableIn(area);
+    const n = ZR.waveN(zn.wave, ps.length), tiles = walkableIn(area);
     for (let i = 0; i < n && zombies().length < ZN.cap; i++) {
       let p = null;
-      for (let k = 0; k < 30 && !p; k++) { const [x, y] = pick(tiles), d = Math.min(...ps.map(o => Math.hypot(o.x - x - .5, o.y - y - .5))); if (d > 9 && d < 26) p = [x + .5, y + .5]; }
+      for (let k = 0; k < 30 && !p; k++) { const [x, y] = pick(tiles), d = Math.min(...ps.map(o => Math.hypot(o.x - x - .5, o.y - y - .5))); if (d > 11 && d < 26) p = [x + .5, y + .5]; }
       if (!p) { const [x, y] = pick(tiles); if (Math.min(...ps.map(o => Math.hypot(o.x - x - .5, o.y - y - .5))) > 6) p = [x + .5, y + .5]; }
       if (!p) continue;
-      const r = Math.random(), kind = last && i < 2 ? 'brute' : r < (zn.wave >= 2 ? .45 : .3) ? 'run' : r < .7 ? 'walk' : 'girl', K = ZN.kinds[kind];
+      const r = Math.random(), kind = last && i < 2 ? 'brute' : r < ZR.runP(zn.wave) ? 'run' : r < .7 ? 'walk' : 'girl', K = ZN.kinds[kind];
       const z = { id: znId(), zb: kind, name: K.name, area, x: p[0], y: p[1], f: 2, path: [], wait: 1.2, speed: K.speed * rnd(.92, 1.08), zt: 0, g: 'm', look: {}, lead: i % 3 === 0 ? 0 : i % 3 === 1 ? 1 : .6,   // some chase, some cut you off
         next: () => znGoal(z), stay: () => .15 };
       npcs.push(z); pts.push([area, +p[0].toFixed(1), +p[1].toFixed(1)]);
@@ -1453,18 +1453,18 @@ function znTrickle(t) {
   if (!zn.wave || t < (zn.tr || 0)) return; zn.tr = t + 2500;
   const live = [...online.values()].filter(znAlive), pts = [], N = ZN.near;
   for (const z of zombies()) if (!z.guard && !live.some(o => areaId(o) === z.area && Math.hypot(o.x - z.x, o.y - z.y) < 32)) { npcs.splice(npcs.indexOf(z), 1); npcRosterDirty = true; }
-  const want = Math.min(N.max, N.base + zn.wave);
+  const want = ZR.nearWant(zn.wave);
   for (const o of live.sort(() => Math.random() - .5)) {
     const area = areaId(o); if (D.AREAS.find(r => r.id === area)?.kind !== 'map') continue;
     let n = zombies().filter(z => z.area === area && Math.hypot(o.x - z.x, o.y - z.y) < N.r).length;
     for (let k = 0; k < 2 && n < want && zombies().length < ZN.cap; k++) {
       let p = null;
       for (let j = 0; j < 40 && !p; j++) {
-        const ang = rnd(0, 6.283), r = rnd(8, 13), x = Math.floor(o.x + Math.cos(ang) * r) + .5, y = Math.floor(o.y + Math.sin(ang) * r) + .5;
+        const ang = rnd(0, 6.283), r = rnd(...ZR.SPAWN_R), x = Math.floor(o.x + Math.cos(ang) * r) + .5, y = Math.floor(o.y + Math.sin(ang) * r) + .5;
         if (!D.blocked(x, y) && D.TILES[Math.floor(y)]?.[Math.floor(x)] !== 'D' && D.areaAt(x, y)?.id === area && live.every(q => Math.hypot(q.x - x, q.y - y) > 7)) p = [x, y];
       }
       if (!p) break;
-      const rr = Math.random(), kind = rr < (zn.wave >= 2 ? .4 : .25) ? 'run' : rr < .7 ? 'walk' : 'girl', K = ZN.kinds[kind];
+      const rr = Math.random(), kind = rr < ZR.runP(zn.wave, 1) ? 'run' : rr < .7 ? 'walk' : 'girl', K = ZN.kinds[kind];
       const z = { id: znId(), zb: kind, name: K.name, area, x: p[0], y: p[1], f: 2, path: [], wait: 1, speed: K.speed * rnd(.92, 1.08), zt: 0, g: 'm', look: {}, lead: Math.random() < .4 ? 0 : 1,
         next: () => znGoal(z), stay: () => .15 };
       npcs.push(z); pts.push([area, +p[0].toFixed(1), +p[1].toFixed(1)]); n++;
@@ -3881,8 +3881,9 @@ function act(a, m) {
       joy(a, 5); stat(a, 'crafted'); markMe(a); wdAt = 0;
       return toast(a, r.msg + (a.hown ? ' ส่งไปที่บ้านแล้ว · จัดวางได้ด้วย 🛋️ จัดบ้าน' : ' เก็บไว้ให้ก่อน มีบ้านเมื่อไหร่วางได้เลย'), r.f.icon);
     }
-    case 'craft.gbuy': case 'craft.gsend': case 'craft.smelt': case 'toolshop.gbuy': case 'toolshop.gsend': {   // 🛠️ buy a starter piece, send one to be upgraded, smelt ore
+    case 'craft.gbuy': case 'craft.gsend': case 'craft.smelt': case 'toolshop.gbuy': case 'toolshop.gsend': case 'craft.gcancel': case 'toolshop.gcancel': {   // 🛠️ buy a starter piece, send one to be upgraded, smelt ore
       if (!cd(a, 'craft', 600)) return;
+      if (m.a === 'gcancel') { const r = GR.cancel(a, +m.i | 0); if (r.ok) { ledSweep(a, '🛠️ ยกเลิกอัปเกรด'); markMe(a); wdAt = 0; } return toast(a, r.msg, '🛠️', r.ok); }   // ↩️ wrong tap: all back
       { const t = m.a === 'gbuy' ? String(m.g || '') : GR.parse(String(m.k || ''))?.t, mineGear = t === 'pick' || t === 'ppe';   // ⛏️🦺 only at the workshop; career tools + reel at the tool shop
         if (m.a !== 'smelt' && mineGear !== (s.type === 'craft')) return toast(a, mineGear ? 'อีเต้อและชุด PPE รับ/อัปเกรดได้ที่ 🔨 โรงช่างคราฟเท่านั้น' : 'อุปกรณ์อาชีพและรอกเบ็ด ซื้อ/อัปเกรดที่ 🛠️ ร้านอุปกรณ์', '🛠️', false); }
       const r = m.a === 'gbuy' ? GR.buy(a, String(m.g || '')) : m.a === 'gsend' ? GR.send(a, String(m.k || '')) : GR.smelt(a, String(m.o || ''));

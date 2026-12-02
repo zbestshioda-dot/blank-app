@@ -80,6 +80,13 @@ function send(a, k, t0 = Date.now()) {
   a.gup = [...(a.gup || []), { t: p.t, to, done: t0 + days(to) * DAY }];
   return { ok: true, msg: `ส่ง ${TYPES[p.t].name} ไปอัปเกรดเป็น +${to} แล้ว รอ ${days(to)} วัน`, cost };
 }
+// changed your mind (wrong tap): the piece, money and materials all come back
+function cancel(a, i, t0 = Date.now()) {
+  const u = (a.gup || [])[i]; if (!u || u.done <= t0) return { ok: false, msg: 'ไม่มีงานอัปเกรดนี้' };
+  a.gup = a.gup.filter((_, j) => j !== i);
+  a.money = (a.money || 0) + money(u.to); add(a, id(u.t, u.to - 1), 1); for (const [m, q] of Object.entries(mats(u.t, u.to))) add(a, m, q);
+  return { ok: true, msg: `ยกเลิกอัปเกรด ${TYPES[u.t].name} แล้ว คืนของและเงินครบ`, cost: money(u.to) };
+}
 function claim(a, t0 = Date.now()) {
   const done = (a.gup || []).filter(u => u.done <= t0); if (!done.length) return [];
   a.gup = a.gup.filter(u => u.done > t0);
@@ -113,4 +120,4 @@ function fishDrop(a, rnd = Math.random) {
   const k = `pt_${f}_${color(rnd())}`; add(a, k, 1); return k;
 }
 const view = a => ({ gup: a.gup || [] });
-module.exports = { MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, days, money, mats, bonus, addItems, best, hasTool, buy, send, claim, smelt, workDrop, fishDrop, color, view };
+module.exports = { MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, days, money, mats, bonus, addItems, best, hasTool, buy, send, cancel, claim, smelt, workDrop, fishDrop, color, view };
