@@ -6095,6 +6095,7 @@ const FN = {
   godMod(m) { if (confirm(m.on ? `ถอด ${m.login} จากผู้ช่วยดูแล?` : `ตั้ง ${m.login} เป็น 🛡️ ผู้ช่วยดูแล?\nทำได้: ดูรายงานผู้เล่น ปิดเสียง เตะออก 10 นาที (แตะเงิน/God mode ไม่ได้)`)) { send({ t: 'god', op: 'mod', login: m.login }); send({ t: 'god', op: 'find', q: m.login }); } },
   modMute(m) { const v = prompt(`🔇 ปิดแชท+จดหมาย ${m.n} กี่นาที? (0 = เปิดคืน, สูงสุด 1440)`, '30'); if (v != null && v !== '') send({ t: 'mod', op: 'mute', ...(m.login ? { login: m.login } : { id: m.to }), min: +v || 0 }); },
   modKick(m) { const why = prompt(`👢 เตะ ${m.n} ออกจากเกม 10 นาที\nเหตุผล (ผู้เล่นจะเห็น):`); if (why != null) send({ t: 'mod', op: 'kick', ...(m.login ? { login: m.login } : { id: m.to }), why }); },
+  modProf(m) { if (P.has(m.pid)) openPanel({ kind: 'player', pid: m.pid, from: 'friends' }); else toast('ผู้เล่นออฟไลน์ไปแล้ว', '⚪'); },
   modReload() { modReps = null; send({ t: 'mod', op: 'reps' }); },
   modDone(m) { send({ t: 'mod', op: 'done', bt: m.bt, login: m.login }); },
   godUnban(m) { if (confirm(`ปลดแบน ${m.login}?`)) send({ t: 'god', op: 'unban', login: m.login }); },
@@ -8127,7 +8128,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-03fseen', d: '3 ธ.ค.', items: ['👥 หน้าเพื่อนและรายชื่อในโทรศัพท์แสดงเวลาออนไลน์ล่าสุดของเพื่อนแล้ว (เช่น ออฟไลน์ · 2 ชม.ที่แล้ว)', '📱 แก้ไอคอนมุมขวาบนใน iPad แนวตั้งบังวันที่และจำนวนคนออนไลน์แล้ว'] },
+  { v: '2026-12-03fseen', d: '3 ธ.ค.', items: ['👥 หน้าเพื่อนและรายชื่อในโทรศัพท์แสดงเวลาออนไลน์ล่าสุดของเพื่อนแล้ว (เช่น ออฟไลน์ · 2 ชม.ที่แล้ว)', '📱 แก้ไอคอนมุมขวาบนใน iPad แนวตั้งบังวันที่และจำนวนคนออนไลน์แล้ว', '🛡️ ผู้ดูแลหมู่บ้านกดดูโปรไฟล์ผู้เล่นจากหน้าผู้เล่นออนไลน์ได้ทันที ไม่ต้องเดินไปหาตัวแล้ว'] },
   { v: '2026-12-03schoolfix', d: '3 ธ.ค.', items: ['🎓 แก้บัค: กด "ใช้บริการ" ผอ.ประเสริฐ แล้วหน้าต่างไม่เปิด/ค้างเป็นธนาคาร ตอนนี้เปิดหน้ามหาวิทยาลัยได้ปกติ'] },
   { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['💼 สมัครงานใหม่ มีกล่องบอกวิธีทำงานแรกในเควสต์จนกว่าจะทำงานเสร็จครั้งแรก','🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที'] },
   { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
@@ -10661,7 +10662,7 @@ function renderPanel(p) {
     }
     case 'player': {
       const o = P.get(p.pid); if (!o) return '';
-      const m = P.get(myId), d = Math.hypot(o.x - m.x, o.y - m.y), far = d > 5.5;
+      const m = P.get(myId), d = m ? Math.hypot(o.x - m.x, o.y - m.y) : Infinity, far = d > 5.5;
       if (o.npc) {
         if (o.wk && o.desc) return `<h2>${esc(o.name)} <span class="tag">NPC</span></h2><div class="sub">${esc(o.desc)}</div>`;
         if (o.wk) return `<h2>${CAREER_ICON(o.c)} ${esc(o.name)} <span class="tag">NPC</span></h2><div class="sub">ทำงาน${G.careers[o.c]?.name || ''}แทน เพราะตอนนี้ไม่มีผู้เล่นทำงานนี้ออนไลน์${o.c === 'police' ? ' · สายตรวจจะวิ่งไล่จับคนที่ถูกแจ้งความ' : ''}</div>`;
@@ -10675,7 +10676,8 @@ function renderPanel(p) {
         ${inf ? `<small>💰 ${money(inf.worth)} · 🎣 Lv.${inf.fishLv} · อยู่ในเมือง ${inf.days} วัน${inf.home ? ` · 🏠 บ้าน #${inf.home}` : ''}${inf.degree ? ' · 🎓' : ''}${inf.phone ? ` · 📱 ${inf.phone}` : ''}</small>` : '<small>กำลังโหลด...</small>'}</div></div>
         ${inf?.gear?.length ? `<div class="tchips">${inf.gear.map(([t, lv]) => `<span style="color:${GSTAR(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('')}</div>` : ''}
         ${inf?.sh ? showCv(inf.sh) : ''}${inf?.ach?.length ? `<div class="tchips">${inf.ach.slice(0, 3).map(([t, r]) => `<span class="rar${r}">🏅 ${esc(t)}</span>`).join('')}</div>` : ''}`;
-      return `<h2>${o.adm ? '👑 ' : ''}${esc(o.name)}${o.afk ? ' <span class="tag">💤 ไม่อยู่</span>' : ''}</h2>${prof}
+      const back = p.from === 'friends' ? B('← กลับรายชื่อ', { fn: 'open', kind: 'friends' }) : '';
+      return `${back}<h2>${o.adm ? '👑 ' : ''}${esc(o.name)}${o.afk ? ' <span class="tag">💤 ไม่อยู่</span>' : ''}</h2>${prof}
         <div class="grid2" style="margin-bottom:6px">${B('✉️ ส่งจดหมาย', { fn: 'open', kind: 'mail', set: { to: o.name } })}</div>
         <div class="sub">${far ? '⚠️ อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน' : 'อยู่ใกล้พอที่จะติดต่อกันได้'}</div>
         ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && !me.crook ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
@@ -10695,10 +10697,12 @@ function renderPanel(p) {
     case 'lotto': return lottoPanel();
     case 'invite': return invitePanel();
     case 'friends': {
+      const canMod = !!(me.mod || me.admin);
+      const byN = canMod ? new Map([...P.values()].filter(x => !x.npc).map(x => [x.name, x])) : null;
       const fr = (me.friends || []).slice().sort((a, b) => (b.fav || 0) - (a.fav || 0) || b.on - a.on || (b.lastOff || 0) - (a.lastOff || 0));
-      const rows = fr.map(f => itemRowRaw(f.on ? (f.afk ? '🌙' : '🟢') : '⚪', `${f.fav ? '⭐ ' : ''}${esc(f.n)}`, f.on ? `${f.afk ? 'ไม่อยู่หน้าจอ · ' : 'ออนไลน์ · '}${esc(f.where)}` : friendSeenTxt(f.lastOff), f.on ? `<div class="col2">${B('📞 โทร', { t: 'call', phone: f.p }, 'good', !!call)}${f.home === 1 ? B('🏡 ไปเที่ยวบ้าน', { t: 'visit', p: f.p }) : f.home === 2 ? '<small>มีบ้าน · เขายังไม่ได้บันทึกเบอร์คุณ</small>' : ''}</div>` : '')).join('');
+      const rows = fr.map(f => { const po = f.on && canMod ? byN.get(f.n) : null; return itemRowRaw(f.on ? (f.afk ? '🌙' : '🟢') : '⚪', `${f.fav ? '⭐ ' : ''}${esc(f.n)}`, f.on ? `${f.afk ? 'ไม่อยู่หน้าจอ · ' : 'ออนไลน์ · '}${esc(f.where)}` : friendSeenTxt(f.lastOff), f.on ? `<div class="col2">${B('📞 โทร', { t: 'call', phone: f.p }, 'good', !!call)}${po ? B('👤 โปรไฟล์', { fn: 'modProf', pid: po.id }) : ''}${f.home === 1 ? B('🏡 ไปเที่ยวบ้าน', { t: 'visit', p: f.p }) : f.home === 2 ? '<small>มีบ้าน · เขายังไม่ได้บันทึกเบอร์คุณ</small>' : ''}</div>` : ''); }).join('');
       const others = [...P.values()].filter(x => !x.npc && x.id !== myId && !fr.some(f => f.n === x.name));
-      const orow = others.map(x => itemRowRaw(x.afk ? '🌙' : '🟢', `${x.adm ? '👑 ' : ''}${esc(x.name)} <span class="tag">${CAREER_ICON(x.c)} ${G.careers[x.c]?.name || ''}</span>`, `${AREA[areaOf(x.x, x.y)?.id]?.name || areaOf(x.x, x.y)?.label || ''}${x.afk ? ' · ไม่อยู่หน้าจอ' : ''}`, '')).join('');
+      const orow = others.map(x => itemRowRaw(x.afk ? '🌙' : '🟢', `${x.adm ? '👑 ' : ''}${esc(x.name)} <span class="tag">${CAREER_ICON(x.c)} ${G.careers[x.c]?.name || ''}</span>`, `${AREA[areaOf(x.x, x.y)?.id]?.name || areaOf(x.x, x.y)?.label || ''}${x.afk ? ' · ไม่อยู่หน้าจอ' : ''}`, canMod ? B('👤 โปรไฟล์', { fn: 'modProf', pid: x.id }) : '')).join('');
       const onN = fr.filter(f => f.on).length;
       return `<h2>👥 เพื่อน</h2><div class="sub">เพื่อนออนไลน์ ${onN}/${fr.length} คน · เพิ่มเพื่อนได้โดยกด 💬 คุย กับเขาแล้ว "📱 ขอเบอร์"</div>
         <div class="list">${rows || '<div class="sub">ยังไม่มีเพื่อนในรายชื่อ</div>'}</div>
