@@ -17,7 +17,7 @@ const PLACES = {
   hospital: 'door_hospital', bank: 'door_bank', school: 'door_school', office: 'door_office', police: 'door_police', market: 'market',
   warehouse: 'door_warehouse', restaurant: 'door_restaurant', kitchen: 'door_kitchen', rider: 'door_rider', fashion: 'door_fashion',
   cstore: 'door_cstore', cstore3: 'door_cstore3', furnshop: 'door_furnshop', barber: 'door_barber',
-  toolshop: 'door_toolshop', dealer: 'door_dealer', pet: 'door_pet1', pet2: 'door_pet2', square: 'square', fishclub: 'fishclub', housing: 'gate_housing', temple: 'gate_temple', flower: 'door_flower', park: 'ride_ferris', farm: 'gate_farm', bar: 'door_bar',
+  toolshop: 'door_toolshop', dealer: 'door_dealer', pet: 'door_pet1', pet2: 'door_pet2', square: 'square', fishclub: 'fishclub', housing: 'gate_housing', temple: 'gate_temple', flower: 'door_flower', park: 'ride_ferris', farm: 'ranch', bar: 'door_bar', bakery: 'door_bakery',
 };
 const PAY = { templeboy: .8, undertaker: 1.05, mechanic: 1.05, thug: .95, photographer: 1, courier: 1, teacher: 1.05, detective: 1.25, office: 1.1, merchant: 1, chef: 1, doctor: 1.3, police: 1.05, beggar: .65, rider: 1, bartender: 1.2 };
 

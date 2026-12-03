@@ -1371,11 +1371,11 @@ function specChanged() { if (specQ) return; specQ = setTimeout(() => { specQ = n
 function znState(a) {
   if (!zn) return { t: 'zn', ph: 'off' };
   const names = zn.ph === 'on' ? [...zn.alive].map(id => online.get(id)?.name).filter(Boolean).slice(0, 30) : [];
-  return { t: 'zn', ph: zn.ph, end: zn.ph === 'warn' ? zn.t0 : zn.end, wave: zn.wave || 0, alive: zn.alive?.size || 0, names, ids: zn.ph === 'on' && !zn.alive.has(a.id) ? [...zn.alive].slice(0, 60) : [], me: zn.ph === 'on' ? (zn.alive.has(a.id) ? 'alive' : zn.dead.has(a.id) ? 'dead' : 'out') : '', ...(zn.ph === 'on' ? (([w, wm]) => ({ watch: w, watchMe: wm }))(specCount(zn.alive, a)) : {}) };
+  return { t: 'zn', ph: zn.ph, end: zn.ph === 'warn' ? zn.t0 : zn.end, wave: zn.wave || 0, alive: zn.alive?.size || 0, joined: zn.joined?.has(a.id) ? 1 : 0, names, ids: zn.ph === 'on' && !zn.alive.has(a.id) ? [...zn.alive].slice(0, 60) : [], me: zn.ph === 'on' ? (zn.alive.has(a.id) ? 'alive' : zn.dead.has(a.id) ? 'dead' : 'out') : '', ...(zn.ph === 'on' ? (([w, wm]) => ({ watch: w, watchMe: wm }))(specCount(zn.alive, a)) : {}) };
 }
 function znSendAll() { for (const o of online.values()) send(o, znState(o)); }
 function znStart(t, test) {
-  zn = { ph: 'warn', t0: t + (test ? 15e3 : ZN.warn), alive: new Set(), dead: new Set(), wave: 0, test };
+  zn = { ph: 'warn', t0: t + (test ? 15e3 : ZN.warn), joined: new Set(), alive: new Set(), dead: new Set(), wave: 0, test };
   if (!test) { znDone = GN.slot(t).key; dirty = true; }
   feed('🧟 คืนปล่อยผี! ซอมบี้กำลังบุกเมือง ออกจากอาคารด่วน!');
   for (const o of online.values()) toast(o, `🧟 ซอมบี้กำลังบุกเมือง! ออกจากอาคารภายใน ${Math.round((zn.t0 - t) / 1000)} วินาที คนที่อยู่ในอาคารจะโดนรุมกิน`, '☣️', false);
@@ -1508,7 +1508,7 @@ function znTick() {
   if (!zn) return;
   if (zn.ph === 'warn' && t >= zn.t0) {
     zn.ph = 'on'; zn.end = t + (zn.test ? 150e3 : ZN.dur); zn.next = t;
-    for (const o of online.values()) if (!hidden(o) && o.login) zn.alive.add(o.id);
+    for (const o of online.values()) if (!hidden(o) && o.login && zn.joined?.has(o.id)) zn.alive.add(o.id);
     for (const o of online.values()) if (znAlive(o) && (D.areaAt(o.x, o.y)?.kind === 'room' || o.down)) znKill(o, 'in');
     znSendAll();
   }
@@ -1767,7 +1767,7 @@ const wwMinions = () => npcs.filter(n => n.wwm);
 function wwState(a) {
   if (!ww) return { t: 'ww', ph: 'off' };
   const h = online.get(ww.wolf), on = ww.ph === 'on', s = on && (ww.wolves.has(a.id) || ww.alive.has(a.id)) ? wwSk(a) : null, t = now();
-  return { t: 'ww', ph: ww.ph, end: ww.ph === 'warn' ? ww.t0 : ww.end, alive: ww.alive?.size || 0, wolf: ww.wolf || 0, wname: h?.name || '', host: ww.host || 0,
+  return { t: 'ww', ph: ww.ph, end: ww.ph === 'warn' ? ww.t0 : ww.end, alive: ww.alive?.size || 0, joined: ww.joined?.has(a.id) ? 1 : 0, wolf: ww.wolf || 0, wname: h?.name || '', host: ww.host || 0,
     wolves: on ? [...ww.wolves] : [], humans: on && ww.wolves.has(a.id) ? [...ww.alive] : [], ids: on && !ww.wolves.has(a.id) && !ww.alive.has(a.id) ? [...ww.alive] : [],
     me: !on ? '' : ww.wolves.has(a.id) ? 'wolf' : ww.alive.has(a.id) ? 'alive' : 'out', boss: ww.wolf === a.id ? 1 : 0,
     sk: s ? { sniff: s.sniffUntil || 0, sniffCd: s.sniffCd || 0, sprint: s.sprintUntil || 0, sprintCd: s.sprintCd || 0, summonCd: s.summonCd || 0, hide: s.hideUntil || 0, hideCd: s.hideCd || 0 } : null,
@@ -1776,7 +1776,7 @@ function wwState(a) {
 function wwSendAll() { for (const o of online.values()) send(o, wwState(o)); }
 function wwStart(t, test) {
   if (zn) return;
-  ww = { ph: 'warn', t0: t + (test ? 10e3 : WW.warn), alive: new Set(), wolves: new Set(), kills: new Map(), sk: new Map(), test, n: 0 };
+  ww = { ph: 'warn', t0: t + (test ? 10e3 : WW.warn), joined: new Set(), alive: new Set(), wolves: new Set(), kills: new Map(), sk: new Map(), test, n: 0 };
   if (!test) wwDone = GN.wolf(t).key;
   feed('🌕🐺 คืนจันทร์เต็มดวง! ใครสักคนในเมืองกำลังจะกลายเป็นหมาป่า... ออกมาข้างนอกให้หมด');
   for (const o of online.values()) toast(o, `🌕 คืนจันทร์เต็มดวง! อีก ${Math.round((ww.t0 - t) / 1000)} วินาที จะมีคนกลายเป็นหมาป่า ทุกคนจะถูกพาออกมาในเมือง`, '🐺', false);
@@ -1875,7 +1875,7 @@ function wwTick() {
   if (!ww) return;
   if (ww.ph === 'warn' && t >= ww.t0) {
     ww.ph = 'on'; ww.end = t + (ww.test ? 150e3 : WW.dur);
-    for (const o of online.values()) if (o.login && !hidden(o) && !o.down) { wwBringOut(o); ww.alive.add(o.id); }
+    for (const o of online.values()) if (o.login && !hidden(o) && !o.down && ww.joined?.has(o.id)) { wwBringOut(o); ww.alive.add(o.id); }
     ww.n = ww.alive.size;
     if (ww.n < WW.min && !ww.test || !wwPickWolf(t)) { feed('🌕 คืนนี้คนในเมืองน้อยเกินไป หมาป่าไม่ออกล่า...'); return wwEnd(); }
     return;
@@ -6303,7 +6303,7 @@ function meView(a) {
   const myOrders = [...orders.values()].filter(o => o.cust === a).map(orderView);
   const jobs = isRider ? [...orders.values()].filter(o => o.state === 'open' || o.rider === a).map(o => ({ ...orderView(o), mine: o.rider === a, custId: o.cust?.id || 0 })) : [];
   return {
-    t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
+    t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
     gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
@@ -6507,6 +6507,27 @@ function login(ws, m, pre, gNew) {
   sendRoster();
   if (!hidden(a)) feed(`👋 ${a.name} เข้าเมือง`);
 }
+function guestLogin(ws) {
+  const a = hydrate({ v: VERSION, created: now(), login: '', name: 'ผู้เยี่ยมชม#' + rint(100, 999), avatar: 2, gender: 'm',
+    look: { hair: 'brown', shirt: 'sky', pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: ['sky'], pants: ['gray'] } });
+  a.guest = 1; a.x = D.SPAWN.x; a.y = D.SPAWN.y;
+  a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
+  online.set(a.id, a);
+  send(a, {
+    t: 'welcome', id: a.id, now: now(), w: D.W, h: D.H, grid: D.grid, areas: D.AREAS, buildings: D.BUILDINGS,
+    stations: D.STATIONS, gates: D.GATES, careers: D.CAREERS, licenses: D.LICENSES, hours: D.HOURS,
+    items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS,
+    gear: { types: GR.TYPES, ores: GR.ORES, smelt: GR.SMELT, up: GR.UP },
+    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS,
+    props: D.PROPS, trees: D.TREES, lotsDef: D.LOTS, garden: D.GARDEN, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })),
+    shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR,
+      hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, outfits: D.OUTFITS, balloons: D.BALLOONS, rods: D.RODS, pets: D.PETS, frames: D.FRAMES },
+    homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS,
+    look: { hair: D.HAIR_COLORS, shirt: D.SHIRTS, pants: D.PANTS }, taxi: D.TAXI, payTitle: D.PAY_TITLE, outfitDefs: D.OUTFITS,
+  });
+  meSend(a, true); send(a, worldView()); sendRoster();
+  toast(a, '👀 ยินดีต้อนรับสู่โหมดเดินชมเมือง! เดินสำรวจได้เลย กด "สมัคร / เข้าเล่นจริง" เพื่อเริ่มเล่น', '🏙️');
+}
 // 🔒 a PIN login: refused while locked; wrong PIN = a longer lock each time + the owner is told; right PIN = log in
 function pinLogin(ws, m, a, pin) {
   const left = PIN.lockLeft(a.pinLock, now()), g = a.gsub ? ' · หรือกด "เข้าสู่ระบบด้วย Google"' : '';
@@ -6688,6 +6709,7 @@ function achClaim(a, id) {
 }
 
 function detach(a) {
+  if (a.guest) { online.delete(a.id); a.ws = null; sendRoster(); return; }
   if (!a.id) return;
   if (a.trade) tradeClose(a.trade, `${a.name} ออกจากเกม`);
   if (a.call) endCall(a, 'ออฟไลน์');
@@ -6755,13 +6777,23 @@ function onMessage0(ws, raw) {
   if (!m || typeof m !== 'object') return;
   const a = ws.acct;
   if (m.t === 'login') { if (!a) login(ws, m); return; }
+  if (m.t === 'guest') { if (!a) guestLogin(ws); return; }
   if (!a || a.ws !== ws) return;
+  if (a.guest) {
+    if (m.t === 'p') return move(a, m);
+    if (m.t === 'ping') return send(a, { t: 'pong', now: now() });
+    if (m.t === 'act' && /^(door|exit|gate)$/.test(ST[m.st]?.type || '')) return act(a, m);
+    if (['look', 'info', 'homes', 'frecs', 'cal', 'spec', 'afk'].includes(m.t)) return;
+    return toast(a, '👀 โหมดชมเมืองเดินดูได้อย่างเดียว กด "สมัคร / เข้าเล่นจริง" ด้านล่างเพื่อเริ่มเล่น!', '🚪', false);
+  }
   godTop(a); useMark(a, m);
   if (m.t === 'act' && !isAdmin(a)) { botBeat(a); if (GD.run(a, now())) { sus(a, 'marathon'); hcSend(a, 'run'); }
     else if (!a.hc && now() - (a.hcOk || 0) > 20 * 60e3 && now() - (a.hcWatchT || 0) > 20 * 60e3 && susSum(a).score >= 10) { a.hcWatchT = now(); hcSend(a, 'watch'); } }   // watched accounts are asked more often
   a.ledCtx = ledLabel(a, m);
   switch (m.t) {
     case 'p': return move(a, m);
+    case 'znjoin': { if (!zn || zn.ph !== 'warn') return; if (m.ok) { zn.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนปล่อยผีแล้ว! ออกมารอนอกอาคารเลย', '🧟'); } else { zn.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนปล่อยผีรอบนี้แล้ว เล่นต่อได้ตามปกติ', '🛡️'); } return send(a, znState(a)); }
+    case 'wwjoin': { if (!ww || ww.ph !== 'warn') return; if (m.ok) { ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว เล่นต่อได้ตามปกติ', '🛡️'); } return send(a, wwState(a)); }
     case 'haunt': return hgOp(a, m);
     case 'kick': return fbKick(a, m);
     case 'chat': {                          // local chat: only people near you see it (bubble over your head)
