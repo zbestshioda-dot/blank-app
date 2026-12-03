@@ -1437,6 +1437,8 @@ function paintHud() {
   if (pendingDaily && !dailyWait() && !panel && !$('.hatchPop')) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 1500); }
   if (!me) return;
   const c = G.careers[me.career];
+  if (window.__lastCar !== undefined && window.__lastCar === 'none' && me.career !== 'none' && CAREER_TARGET[me.career]) setGuide(CAREER_TARGET[me.career], true);   // just hired: arrow to the first workplace
+  window.__lastCar = me.career;
   if ((me.docjob?.dest || '') !== (window.__docDest || '')) { window.__docDest = me.docjob?.dest || ''; if (me.docjob) setGuide(me.docjob.dest, true); }   // a new envelope: point the way
   $('#card').classList.toggle('admin', !!me.admin); $('#godBtn').classList.toggle('hidden', !me.admin);
   $('#meCareer').textContent = me.career === 'none' ? '🙂 ว่างงาน' : `${c.icon} ${c.name} Lv.${me.lv}`;
@@ -8115,6 +8117,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที ไม่ต้องงงว่าไปไหนต่อ'] },
   { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
   { v: '2026-12-03hood', d: '3 ธ.ค.', items: ['🕯️ ตัวละครใหม่ "คนคลุมฮู้ด" รอผู้เล่นใหม่ที่วัดในวันที่ 2 เล่าความลับของตั๋วสาย 99'] },
   { v: '2026-12-03cliff', d: '3 ธ.ค.', items: ['🔒 ได้ไข่แล้ว มีข้อความค้างคาในแชทมือถือ "พรุ่งนี้มาเจอที่หลังวัด" ให้กลับมาดูตอนต่อไป'] },
