@@ -114,7 +114,7 @@ const areaId = a => D.areaAt(a.x, a.y)?.id;
 const zoneId = a => D.zoneAt(a.x, a.y)?.id;   // 'park' / 'field' inside the town, else the same as areaId
 
 function send(a, obj) { if (a.ws && a.ws.readyState === 1) a.ws.send(JSON.stringify(obj)); }
-function broadcast(obj) { const s = JSON.stringify(obj); for (const a of online.values()) if (a.ws.readyState === 1) a.ws.send(s); }
+function broadcast(obj) { const s = JSON.stringify(obj); for (const a of online.values()) if (a.ws?.readyState === 1) a.ws.send(s); }
 function toast(a, msg, icon = '✅', ok = true) { send(a, { t: 'toast', msg, icon, ok }); }
 function feed(text) {
   const m = { t: 'chat', sys: true, text, ts: now() };
@@ -6232,7 +6232,7 @@ function sendRosterNow() {
   const all = [...online.values()].map(a => ({ ...pubInfo(a), x: a.x, y: a.y, f: a.f, _h: hidden(a) })), npc = npcs.filter(npcVisible).map(npcInfo);
   const pub = JSON.stringify({ t: 'roster', players: all.filter(p => !p._h).concat(npc) });
   for (const o of online.values()) {
-    if (o.ws.readyState !== 1) continue;
+    if (o.ws?.readyState !== 1) continue;
     if (hidden(o)) o.ws.send(JSON.stringify({ t: 'roster', players: all.filter(p => !p._h || p.id === o.id).concat(npc) }));   // you still see yourself
     else o.ws.send(pub);
   }
@@ -6565,7 +6565,7 @@ function lkOf(a) { if (!a.lk || a.lk.id !== D.LK.id) a.lk = { id: D.LK.id, days:
 function lkView(a) { const e = lkOf(a), d = dayKey(); return { t: 'lkv', on: lkOn() ? 1 : 0, days: e.days.length, need: D.LK.need, got: e.got, today: e.days.includes(d) ? 1 : 0, left: e.nd === d ? Math.max(0, D.LK.daily - e.n) : D.LK.daily, fest: lkFest() ? 1 : 0 }; }
 const lkRecent = [];   // the last floats (for floating together)
 const lkFloats = [];   // krathongs still on the water (5 min): players arriving later see them, with the floater's name
-const toArea = (area, msg) => { const m = JSON.stringify(msg); for (const o of online.values()) if (o.ws.readyState === 1 && areaId(o) === area) o.ws.send(m); };
+const toArea = (area, msg) => { const m = JSON.stringify(msg); for (const o of online.values()) if (o.ws?.readyState === 1 && areaId(o) === area) o.ws.send(m); };
 function lkFloat(a, s, m) {
   if (!lkOn()) return toast(a, 'ยังไม่ถึงช่วงเทศกาลลอยกระทง', '🏮', false);
   const K = D.LK.kinds[m.kind]; if (!K) return;
@@ -7593,7 +7593,7 @@ const fbPlayers = () => [...online.values()].filter(o => !o.down && zoneId(o) ==
 const fbNear = o => areaId(o) === 'town' && Math.abs(o.x - (FBP.x + FBP.w / 2)) < 30 && Math.abs(o.y - (FBP.y + FBP.h / 2)) < 22;   // close enough to see the pitch
 function fbSend(extra) {
   const m = JSON.stringify({ t: 'ball', x: +FB.x.toFixed(2), y: +FB.y.toFixed(2), vx: +FB.vx.toFixed(2), vy: +FB.vy.toFixed(2), sc: FB.sc, gk: FB.gk ? FB.gk.map(v => +v.toFixed(2)) : 0, ...extra });
-  for (const o of online.values()) if (o.ws.readyState === 1 && fbNear(o)) o.ws.send(m);
+  for (const o of online.values()) if (o.ws?.readyState === 1 && fbNear(o)) o.ws.send(m);
 }
 function fbTick(t, dt) {
   const ps = fbPlayers();
