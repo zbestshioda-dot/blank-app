@@ -8230,6 +8230,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04fishbag', d: '4 ธ.ค.', items: ['🎣 หน้าขายปลาโฉมใหม่แบบช่องไอคอน แตะล็อกปลาที่อยากเก็บ (🔒) และกดขายปลาทั้งหมดที่ไม่ได้ล็อกได้ในปุ่มเดียว', '🎒 กระเป๋าเพิ่มช่องค้นหาไอเทม · 📕 แยกแถบเควสต์เนื้อเรื่องหลักมาไว้เหนือเควสต์รายวัน เห็นชัดตลอดเวลา', '👀 แก้โหมดลองเดินชมเมืองให้โหลดแผนที่ปกติและเดินสำรวจได้ลื่นไหลแล้ว'] },
   { v: '2026-12-04qol11', d: '4 ธ.ค.', items: ['🔑 แก้ปัญหาสมัครใหม่/ลองชมเมืองเข้าไม่ได้ · 🎁 คืนปุ่มกล่องของขวัญ 7 วันในแนวตั้ง · 📕 แถบเนื้อเรื่องหลักไม่หายหลังรับงานอาชีพ', '🗺️ แผนที่สลับดูสถานที่ / จุด NPC ได้ และกดนำทางจะหยุดรอหน้าประตู · 🧭 แก้เควสหาป้าสมใจ/พี่ดำไม่พาไปมั่ว · 🍡 ใส่คำใบ้ซื้อลูกชุบที่สวนสนุก', '💬 ลากขยายขนาดกล่องแชทได้ (มุมขวาบนกล่องแชท) · 😌 ย้ายปุ่มพักและอิโมจิออกมากดได้ทันที · 🚪 แจ้งเตือนให้ออกนอกอาคารเมื่อรับเควสในตึก'] },
   { v: '2026-12-03guestoptin', d: '3 ธ.ค.', items: ['👀 เพิ่มโหมด "ลองเดินชมเมือง" เข้าเดินดูเมืองก่อนได้โดยไม่ต้องสมัครสมาชิก', '🧟🐺 อีเวนต์คืนปล่อยผีและคืนหมาป่าจะมีหน้าต่างถามยืนยันเข้าร่วมก่อนเริ่มทุกครั้ง (ไม่บังคับดึงคนไม่สะดวกเล่น)', '🐄 แก้บัคภารกิจคนเลี้ยงสัตว์ส่งนมสดร้านเบเกอรี่พาออกทะเล และอัปเดตลิงก์แชร์เกม'] },
   { v: '2026-12-03bugfix6', d: '3 ธ.ค.', items: ['🎣 อันดับสถิติปลาและวัตถุดิบทำอาหารไม่หายตอนเซิร์ฟรีสตาร์ทแล้ว', '🏠 Slot บ้านเต็มยังกดกลับบ้านได้ · 🍲 เมนูอาหารโชว์วัตถุดิบครบก่อนทำ', '✨ แถบบัฟ/ดีบัฟแสดงครบทุกอันไม่โดนตัด และย้ายป้ายผีลงด้านล่างไม่บังแถบเควสต์'] },
@@ -10361,7 +10362,8 @@ function renderPanel(p) {
       const gear = [...(me.rods || []).filter(k => G.rods?.[k]).map(k => 'rod:' + k), ...Object.entries(me.tools || {}).filter(([c, t]) => t > 0 && G.shop.tools[c]).map(([c]) => 'tool:' + c)];   // 🎣🛠️ rods + career tools sit in the bag as items
       const gInfo = g => { const [k, id] = g.split(':'); if (k === 'rod') return { icon: rodIco(id, 48), big: rodIco(id, 72), name: G.rods[id].name, n: me.rodEq === id ? '✋' : '' }; const d = G.shop.tools[id], t = me.tools[id]; return { icon: toolIco(id, t, 48), big: toolIco(id, t, 72), name: d.name, n: '★'.repeat(t), t, d }; };
       const ord = { med: 0, food: 1, raw: 2, fish: 3, use: 4 };
-      const shown = ents.filter(([id]) => gcat === 'all' || catOf(id) === gcat).sort((a, b) => ord[catOf(a[0])] - ord[catOf(b[0])] || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]);
+      const bq = (p.bq || '').trim().toLowerCase();
+      const shown = ents.filter(([id]) => (gcat === 'all' || catOf(id) === gcat) && (!bq || (G.items[id]?.name || '').toLowerCase().includes(bq))).sort((a, b) => ord[catOf(a[0])] - ord[catOf(b[0])] || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]);
       const ctabs = `<div class="tabs ftabs">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { gcat: k } }, gcat === k ? 'primary' : ''); }).join('')}</div>`;
       const totalV = shown.reduce((s, [id, q]) => s + G.items[id].base * q, 0);
       const job = me.career !== 'none' && G.careers[me.career]?.where;
@@ -10396,7 +10398,7 @@ function renderPanel(p) {
         setTimeout(() => { const g = document.querySelector('.bagSlots'), f = g?.querySelector('.bslot'); if (f) g.style.maxHeight = (f.offsetHeight * 5 + 4 * 4 + 14) + 'px'; }, 0);   // the item grid shows 5 rows, scroll for more
         const eggNote = nbEggWaiting() ? (() => { const left = Math.max(0, nextThaiMidnight() - Date.now() - clockOff), h = Math.floor(left / 36e5), mm = Math.floor(left / 6e4) % 60; return `<div class="setRow nbEggRow"><span><b>ไข่รอฟัก</b><small>ฟักพรุ่งนี้ (อีก ${h}:${String(mm).padStart(2, '0')} ชม.) เข้าเกมพรุ่งนี้แล้วได้สัตว์เลี้ยงเลย</small></span>${nbImg(left < 3 * 36e5 ? 'egg_crack' : 'egg', 52)}</div>`; })() : '';
         return `<h2>🎒 กระเป๋า <small class="bagCnt">${ents.length} อย่าง · มูลค่า ${money(totalV)}</small></h2>${eggNote}
-          <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><div class="bagSlots">${slots}</div><div class="bagBar"><span>เรียง</span>${sorts}</div></div><div class="bagDet">${det}</div></div>`;
+          <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" oninput="panel.bq=this.value;refreshPanel(true)"><div class="bagSlots">${slots}</div><div class="bagBar"><span>เรียง</span>${sorts}</div></div><div class="bagDet">${det}</div></div>`;
       }
       return `<h2>👗 ตู้เสื้อผ้า</h2>
         <div class="secT">👕 ชุด</div>
@@ -10473,14 +10475,28 @@ function renderPanel(p) {
     }
     case 'merit': return `<h2>🙏 ปล่อยปลาทำบุญ · สระบัววัด</h2><div class="sub">ปล่อยปลาจากกระเป๋าคืนสระ ได้ "บุญหนุนนำ" โชคปลาหายาก x1.3 ขยะน้อยลง ทุกที่ที่ตกปลา · ปลายิ่งแพงยิ่งได้บุญนาน (2–60 นาที/ตัว สะสมสูงสุด 3 ชม.) · ไม่ต้องมีเบ็ด</div>${meritBox(STN(st), st, true)}`;
     case 'fishclub': {
-      const fish = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id].kind === 'fish');
+      const fish = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => (G.items[b[0]].base || 0) * b[1] - (G.items[a[0]].base || 0) * a[1]);
       const fo = (wd?.fo || []).map(o => { const it = G.items[o.item], h = me.inv[o.item] || 0, left = Math.max(0, Math.ceil((o.until - (Date.now() + clockOff)) / 60e3));
-        return itemRow(o.item, B(h >= o.qty ? 'ส่งเลย' : `มี ${h}/${o.qty}`, { t: 'act', st, a: 'order', id: o.id }, 'good', h < o.qty), `ต้องการ <b>${o.qty} ตัว</b> · ค่าจ้าง <b style="color:var(--ok)">${money(o.pay)}</b>${o.gems ? ` + 💎${o.gems}` : ''} · เหลือ ${left >= 60 ? Math.floor(left / 60) + ' ชม. ' : ''}${left % 60} นาที`); }).join('');
-      const foBox = fo ? `<div class="secT" style="margin-top:10px">📋 บอร์ดออเดอร์ปลา</div><div class="sub">ส่งครบก่อนได้ก่อน! จ่ายแพงกว่ารับซื้อปกติหลายเท่า · ปลาไม่พอซื้อจากผู้เล่นอื่นที่ตลาดได้</div><div class="list">${fo}</div>` : '';
-      const rows = fish.map(([id, q]) => itemRow(id, B(`ขาย ${money((wd?.mk[id]?.farm || 0) * q)}`, { t: 'act', st, a: 'sell', item: id, qty: 'all' }, 'good'), `มี ${q} · รับซื้อ ${money(wd?.mk[id]?.farm || 0)}/ตัว`)).join('');
+        return itemRow(o.item, B(h >= o.qty ? 'ส่งเลย' : `มี ${h}/${o.qty}`, { t: 'act', st, a: 'order', id: o.id }, 'good', h < o.qty), `ต้องการ <b>${o.qty} ตัว</b> · ค่าจ้าง <b style="color:var(--acc)">${money(o.pay)}</b> · เหลือ ${left} น.`); }).join('');
+      const foBox = fo ? `<div class="secT" style="margin-top:10px">📋 บอร์ดออเดอร์ปลา</div><div class="sub">ส่งครบก่อนได้ก่อน! จ่ายแพงกว่ารับซื้อปกติหลายเท่า · ปลาไม่พอซื้อจากผู้เล่นที่ตลาดได้</div><div class="list">${fo}</div>` : '';
+      const fSel = fish.some(([id]) => id === p.fsel) ? p.fsel : fish[0]?.[0] || '';
+      const unlockFish = fish.filter(([id]) => !LOCKS.has(id) && !G.items[id].nosell);
+      const unlockCnt = unlockFish.reduce((s, [, q]) => s + q, 0);
+      const unlockVal = unlockFish.reduce((s, [id, q]) => s + (wd?.mk[id]?.farm || Math.round(G.items[id].base * .65)) * q, 0);
+      const fSlots = fish.map(([id, q]) => {
+        const it = G.items[id], lk = LOCKS.has(id);
+        return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${lk ? '<b class="bstar" style="right:2px;left:auto">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { fsel: id } }, `bslot r${it.rar || 1}${fSel === id ? ' on' : ''}`);
+      }).join('');
+      let fDet = '';
+      if (fSel) {
+        const it = G.items[fSel], q = me.inv[fSel] || 0, unit = wd?.mk[fSel]?.farm || Math.round(it.base * .65), lk = LOCKS.has(fSel);
+        fDet = `<div class="jobbox" style="margin-top:8px"><div class="bdHead">${itemIco(fSel, 60, 48)}<div><b>${esc(it.name)}</b> ${rarTag(fSel)}<small>มี ${q.toLocaleString()} ตัว · รับซื้อ ${money(unit)}/ตัว · รวม <b>${money(unit * q)}</b>${lk ? ' · 🔒 ล็อกอยู่' : ''}</small></div></div>
+          <div class="grid2" style="margin-top:6px">${B(lk ? '🔓 ปลดล็อกปลา' : '🔒 ล็อกปลาไว้', { fn: 'lock', item: fSel }, lk ? 'primary' : '')}${B(`💰 ขายชนิดนี้ (${money(unit * q)})`, { t: 'act', st, a: 'sell', item: fSel, qty: 'all' }, 'good', lk)}</div></div>`;
+      }
+      const sellAllBar = fish.length ? `<div style="margin:8px 0">${B(`💰 ขายปลาทั้งหมดที่ไม่ได้ล็อก (${unlockCnt.toLocaleString()} ตัว · ~${money(unlockVal)})`, { t: 'act', st, a: 'sellall', skip: [...LOCKS] }, 'primary big', !unlockCnt)}</div>` : '';
       return `<h2>🎣 สมาคมประมง · ร้านขายปลา</h2><div class="sub">${hoursTxt('fishclub')} · แหล่งตกปลา: 🏞️ ทะเลสาบ (ใต้เมือง) · 🌊 ทะเล (ฝั่งตะวันออก) · 🪷 สระบัววัด</div>
         <div class="jobbox">💬 ซื้อเบ็ด/อัปเกรดเบ็ด คุยกับ <b>น้าเล็ก</b> ที่ยืนอยู่ข้างๆ</div>${foBox}
-        ${fish.length ? `<div class="sub" style="margin-top:10px"><b>รับซื้อปลา</b> (ดีกว่าร้าน NPC ในตลาด แต่ถูกกว่าขายให้ผู้เล่น)</div><div class="list">${rows}</div>` : '<div class="sub">ยังไม่มีปลาในกระเป๋า</div>'}<div class="sub" style="margin-top:10px">📖 ดูสมุดภาพปลาได้ในมือถือ (แอปสมุดปลา)</div>`;
+        ${fish.length ? `<div class="secT" style="margin-top:10px">🐟 ปลาในกระเป๋า (แตะช่องเพื่อล็อกหรือขาย)</div>${sellAllBar}<div class="bagSlots">${fSlots}</div>${fDet}` : '<div class="sub" style="margin-top:10px">ยังไม่มีปลาในกระเป๋า ไปตกปลาที่ริมน้ำกันก่อน!</div>'}`;
     }
     case 'balloon': {
       const own = me.balloons || [], rows = Object.entries(G.balloons || {}).map(([k, b]) => {

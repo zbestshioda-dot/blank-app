@@ -2684,3 +2684,12 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 /* 💬 draggable chatbox resize grip */
 #chatBox{position:relative}
 #cbResize{position:absolute;top:2px;right:2px;z-index:5;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:rgba(255,214,140,.22);color:#ffd770;font-size:13px;line-height:1;cursor:nwse-resize;touch-action:none;display:grid;place-items:center}
+
+/* 📕 standalone main-story bar above daily quests (always visible even when #qBox is collapsed or in portrait) */
+#card.v2>#msLine{display:flex;align-items:center;gap:6px;width:min(198px,calc(100vw - 170px));margin-top:5px;padding:4px 8px;border-radius:10px;background:linear-gradient(#fff4cc,#ffd966)!important;border:2px solid var(--h-ink,#3a2410)!important;box-shadow:0 2px 0 var(--h-ink,#3a2410)!important;color:#3a2410!important;text-align:left;cursor:pointer}
+#card.v2>#msLine.hidden{display:none!important}
+#card.v2>#msLine i{font-style:normal;font-size:14px;flex:none}
+#card.v2>#msLine span{min-width:0;flex:1;line-height:1.2}
+#card.v2>#msLine b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card.v2>#msLine em{display:block;font-style:normal;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card.v2.mini>#msLine{display:flex!important}
