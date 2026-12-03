@@ -3642,7 +3642,7 @@ function folksView(a) {
 }
 // the mayor walks around disguised as one of the AI townsfolk; whoever spots them (talks to them up close) wins today's prize
 let mayorBot = null, mayorDayK = '';
-const mayorPool = () => npcs.filter(n => n.area === 'town' && !n.away && (n.folk || n.bot));   // townsfolk walking around town
+const mayorPool = () => npcs.filter(n => n.area === 'town' && !n.away && n.bot);   // townsfolk walking around town
 function mayorNow() {
   const d = dayKey();
   if (d !== mayorDayK || !mayorPool().some(n => n.id === mayorBot)) { mayorDayK = d; const bs = mayorPool(); mayorBot = bs.length ? pick(bs).id : null; }
@@ -5604,7 +5604,7 @@ function misAct(a, m) {
     if (a.down) return;
     if (!spend(a, 5)) return;
     a.mis = misBuild(a, car, isAdmin(a) && m.idx != null ? +m.idx : null); markMe(a);
-    return toast(a, `${a.mis.icon} ภารกิจใหม่: ${a.mis.title} — ${a.mis.story} (เวลา ${Math.round(a.mis.limit / 6000) / 10} นาที)`, '📋');
+    return toast(a, `${a.mis.icon} ภารกิจใหม่: ${a.mis.title} — ${a.mis.story} (เวลา ${Math.round(a.mis.limit / 6000) / 10} นาที)${D.roomAt(a.x, a.y) ? ' · 🚪 เดินออกนอกอาคารเพื่อเริ่มทำภารกิจ' : ''}`, '📋');
   }
   if (!a.mis) return;
   if (m.op === 'quit') { if (a.mis.kind === 'icu') a.icuNext = now() + D.ICU.next / 2; else a.misNext = now() + 30000; a.mis = null; markMe(a); return toast(a, 'ยกเลิกภารกิจแล้ว', 'ℹ️', false); }
@@ -6514,8 +6514,10 @@ function guestLogin(ws) {
   a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   online.set(a.id, a);
   send(a, {
-    t: 'welcome', id: a.id, now: now(), w: D.W, h: D.H, grid: D.grid, areas: D.AREAS, buildings: D.BUILDINGS,
-    stations: D.STATIONS, gates: D.GATES, careers: D.CAREERS, licenses: D.LICENSES, hours: D.HOURS,
+    t: 'init', id: a.id, parkArch: D.PARK_ARCH, relog: null, gid: GOOGLE_ID,
+    map: { w: D.W, h: D.H, tiles: D.TILES, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE,
+    stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, hint: undefined } : s),
+    areas: D.AREAS, careers: D.CAREERS, licenses: D.LICENSES, hours: D.HOURS,
     items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS,
     gear: { types: GR.TYPES, ores: GR.ORES, smelt: GR.SMELT, up: GR.UP },
     titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS,
@@ -6524,6 +6526,7 @@ function guestLogin(ws) {
       hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, outfits: D.OUTFITS, balloons: D.BALLOONS, rods: D.RODS, pets: D.PETS, frames: D.FRAMES },
     homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS,
     look: { hair: D.HAIR_COLORS, shirt: D.SHIRTS, pants: D.PANTS }, taxi: D.TAXI, payTitle: D.PAY_TITLE, outfitDefs: D.OUTFITS,
+    chat: chatLog.slice(-25), isNew: 0, pay: { on: 0 }
   });
   meSend(a, true); send(a, worldView()); sendRoster();
   toast(a, '👀 ยินดีต้อนรับสู่โหมดเดินชมเมือง! เดินสำรวจได้เลย กด "สมัคร / เข้าเล่นจริง" เพื่อเริ่มเล่น', '🏙️');
