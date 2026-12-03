@@ -936,7 +936,7 @@ function handle(m) {
       if (panel?.kind === 'wpray') refreshPanel(true);
       break;
     case 'siamsi': FX.play('chime'); siamsiPop(m); break;
-    case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => nbEggCard(), $('.nbStepCard') ? 1800 : 0); break;   // after the step card, not on top of it
+    case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => { try { msHud(); } catch { } }, 2500); setTimeout(() => nbEggCard(), $('.nbStepCard') ? 1800 : 0); break;   // after the step card, not on top of it
     case 'nbdone': setTimeout(nbPwaCard, 2600); break;
     case 'nbfish': nbFirstFish(m.id); break;
     case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
@@ -7249,13 +7249,15 @@ Object.assign(FN, {
 // 🎬 cutscene: letterbox, the speaker's face, typed text, tap to go on; choices / chapter end / ending card at the end
 let msQ = null, msCam = null;
 // 💬 story as phone chat: a short bubble from the next story person; red dot until opened
-const chatKey = () => MSV?.step && !MSV.end ? `${MSV.run}.${MSV.ch}.${MSV.si}` : '';
+const chatCliff = () => !!me?.nb?.egg && !me.nb.egg.h;   // day-1 cliffhanger: shows while the egg waits
+const chatKey = () => (MSV?.step && !MSV.end ? `${MSV.run}.${MSV.ch}.${MSV.si}` : '') + (chatCliff() ? 'c' : '');
 const chatNew = () => { const k = chatKey(); try { return !!k && localStorage.getItem('lt_chatSeen') !== k; } catch { return false; } };
 function chatSeen() { try { localStorage.setItem('lt_chatSeen', chatKey()); } catch { } $('#phoneBtn')?.classList.toggle('has', false); }
 function chatBody() {
-  const v = MSV; if (!v?.step || v.end) return '<div class="sub">ยังไม่มีข้อความใหม่</div>';
+  const v = MSV, cl = chatCliff() ? `<div class="chRow"><small>🔒 ไม่ระบุชื่อ</small><div class="chBub"><b>ไม่ระบุชื่อ</b>ฉันรู้แล้วว่าใครอยู่เบื้องหลังเรื่องนี้... แต่ตอนนี้คุยไม่ได้<br>พรุ่งนี้มาเจอฉันที่หลังวัด 🥚 ไข่ก็จะฟักพอดี</div></div>` : '';
+  if (!v?.step || v.end) return cl || '<div class="sub">ยังไม่มีข้อความใหม่</div>';
   const st = v.step, who = st.npc ? msNm(st.npc) || 'ไม่ระบุชื่อ' : 'ไม่ระบุชื่อ';
-  return `<div class="chRow"><small>📖 บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</small><div class="chBub"><b>${esc(who)}</b>${esc(msHint(st))}</div></div>`;
+  return `<div class="chRow"><small>📖 บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</small><div class="chBub"><b>${esc(who)}</b>${esc(msHint(st))}</div></div>${cl}`;
 }
 // 📕 one line under today's quests: where the main story is at; tap opens it
 function msHud() {
@@ -8084,6 +8086,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03cliff', d: '3 ธ.ค.', items: ['🔒 ได้ไข่แล้ว มีข้อความค้างคาในแชทมือถือ "พรุ่งนี้มาเจอที่หลังวัด" ให้กลับมาดูตอนต่อไป'] },
   { v: '2026-12-03bottle', d: '3 ธ.ค.', items: ['🍾 ปลาตัวแรกของมือใหม่ตกได้ "ขวดจดหมายปริศนา" ติดเบ็ดมาด้วย แล้วเรื่องบทที่ 1 เริ่มทันที'] },
   { v: '2026-12-03chatApp', d: '3 ธ.ค.', items: ['💬 มือถือมีแอป "แชท" ใหม่: เนื้อเรื่องส่งข้อความสั้นๆ มาให้ พร้อมจุดแดงและสั่นเตือน'] },
   { v: '2026-12-03chapBar', d: '3 ธ.ค.', items: ['📖 แถบ "บทที่ N: ชื่อตอน" สีทอง ขึ้นเหนือเควสต์วันนี้ เห็นชัดว่าเกมมีเนื้อเรื่อง แตะเพื่ออ่านต่อ'] },
