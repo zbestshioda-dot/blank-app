@@ -2178,8 +2178,8 @@ const NB = [
   { id: 'chat', ev: 'chat', n: 1, text: 'ทักทายเพื่อนในแชท', money: 100 },
   { id: 'buy', ev: 'buy', n: 1, text: 'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)', go: 'cstore3', gems: 5 },
   { id: 'eggname', ev: 'eggname', n: 1, text: 'ตั้งชื่อไข่สัตว์เลี้ยง', gems: 5 },
-  { id: 'tool', ev: 'tool', n: 1, text: 'ซื้ออุปกรณ์อาชีพชิ้นแรกที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (อุปกรณ์เริ่มต้นแค่ 300 LC)', go: 'toolshop', money: 200 },
-  { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก (มีอุปกรณ์แล้ว ไปสมัครแคชเชียร์ที่ร้านสะดวกซื้อได้เลย)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
+  { id: 'tool', ev: 'tool', n: 1, text: 'ซื้ออุปกรณ์อาชีพชิ้นแรก เช่น 🧾 เครื่องสแกนบาร์โค้ด ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (300 LC · รอกเบ็ดไม่นับ)', go: 'toolshop', money: 200 },
+  { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก (แคชเชียร์ที่ร้านสะดวกซื้อ · ต้องมี 🧾 เครื่องสแกนบาร์โค้ดก่อน)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
 ];
 const NB_END = { gems: 10, item: 'petegg' };
 function nbEv(a, ev, n = 1) {
@@ -3931,7 +3931,7 @@ function act(a, m) {
       const r = m.a === 'gbuy' ? GR.buy(a, String(m.g || '')) : m.a === 'gsend' ? GR.send(a, String(m.k || '')) : GR.smelt(a, String(m.o || ''));
       if (!r.ok) return toast(a, r.need ? `ของไม่พอ: ${money(r.cost)} ${Object.entries(r.need).map(([k, q]) => `${D.ITEMS[k].icon}${D.ITEMS[k].name} ${a.inv[k] || 0}/${q}`).join(' · ')}` : r.msg, '🛠️', false);
       if (r.cost) ledSweep(a, '🛠️ โรงช่างอุปกรณ์');
-      if (m.a === 'gbuy') nbEv(a, 'tool');
+      if (m.a === 'gbuy' && GR.TYPES[m.g]?.career) nbEv(a, 'tool');   // the reel is not a career tool (bought alone it left the 'apply' step stuck)
       markMe(a); wdAt = 0; return toast(a, r.msg, r.fail ? '🔥' : '🛠️', !r.fail);
     }
     case 'craft.shard': {                 // 💎 gem shards for the legend recipes
