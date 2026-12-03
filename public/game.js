@@ -5345,7 +5345,7 @@ function openPanel(p) {
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
   if (!panel) FX.play('open');
-  panel = p; panelSig = ''; panelOpenT = performance.now(); $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
 function closePanel() { if (panel) FX.play('close'); panel = null; $('#panel').classList.add('hidden'); }
@@ -5361,7 +5361,7 @@ function refreshPanel(force) {
   if (!panel || !me) return;
   if (!force && performance.now() < panelTouchT) { panelLate = true; return; }
   panelLate = false;
-  let html = renderPanel(panel);
+  let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
   if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
@@ -9811,21 +9811,21 @@ const GSTAR = lv => lv >= 10 ? '#ff4a3a' : lv >= 7 ? '#a46bff' : lv >= 4 ? '#ffc
 function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelting) / 'tool' (tool shop: career tools, reel)
   const g = G.gear; if (!g) return '';
   const inv = me.inv || {}, T = g.types, nm = k => `${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)}`;
-  const bon = (t, lv) => Math.round(100 * (T[t].career ? ((G.shop.tools[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + Math.max(0, g.bonus[lv] - g.bonus[3]) : g.bonus[lv]));   // same as the server's boost()
+  const bon = (t, lv) => Math.round(100 * (T[t]?.career ? ((G.shop?.tools?.[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + Math.max(0, (g.bonus?.[lv] || 0) - (g.bonus?.[3] || 0)) : (g.bonus?.[lv] || 0)));   // same as the server's boost()
   const inScope = t => (t === 'pick' || t === 'ppe') === (scope === 'mine');
-  const mine = Object.keys(inv).filter(k => G.items[k]?.kind === 'gear' && inScope(G.items[k].gt)).sort((x, y) => G.items[y].glv - G.items[x].glv);
+  const mine = Object.keys(inv).filter(k => inv[k] > 0 && G.items[k]?.kind === 'gear' && T[G.items[k].gt] && inScope(G.items[k].gt)).sort((x, y) => G.items[y].glv - G.items[x].glv);
   const up = mine.map(k => {
     const it = G.items[k], to = it.glv + 1, c = GSTAR(it.glv);
     if (to > 12) return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b><small>สูงสุดแล้ว · โบนัส +${bon(it.gt, it.glv)}%</small></div></div>`;
-    const need = Object.entries(g.mats[it.gt][to]), ok = me.money >= g.cost[to] && need.every(([m, q]) => (inv[m] || 0) >= q);
-    const ns = [`💰${g.cost[to].toLocaleString()}`, ...need.map(([m, q]) => `<span style="${(inv[m] || 0) >= q ? '' : 'color:#e05555'}">${nm(m)} ${inv[m] || 0}/${q}</span>`)].join(' · ');
-    return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.hours[to]} ชม.</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
+    const need = Object.entries(g.mats?.[it.gt]?.[to] || {}), cost = g.cost?.[to] || 0, ok = me.money >= cost && need.every(([m, q]) => (inv[m] || 0) >= q);
+    const ns = [`💰${cost.toLocaleString()}`, ...need.map(([m, q]) => `<span style="${(inv[m] || 0) >= q ? '' : 'color:#e05555'}">${nm(m)} ${inv[m] || 0}/${q}</span>`)].join(' · ');
+    return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.hours?.[to] || 0} ชม.</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
   }).join('');
-  const wait = (me.gup || []).map((u, i) => inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
-  const shop = k => `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`;   // 🐾 same round cards as the pet shop
-  const careers = Object.keys(T).filter(k => T[k].career && k !== me.career && !(G.careers[k]?.secret));
-  const ores = Object.entries(g.ores).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
-  const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 1/2/3/4 วัน · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
+  const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
+  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>` : '';   // 🐾 same round cards as the pet shop
+  const careers = Object.keys(T).filter(k => T[k]?.career && k !== me.career && !(G.careers[k]?.secret));
+  const ores = Object.entries(g.ores || {}).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
+  const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 2/6/12/24 ชม. · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
   const top = scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก) · ${rule} · ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่</div>
     <div class="looks rshop" style="margin-top:8px">${shop('pick')}${shop('ppe')}</div>`
     : `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · ทุกอาชีพต้องมีอุปกรณ์ก่อนสมัครงาน · ${rule} · ชิ้นส่วนได้จากการทำงาน (ของอาชีพตัวเองหายากสุด) · ว่างงานได้ชิ้นส่วนจากการตกปลา</div>
