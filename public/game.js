@@ -774,6 +774,17 @@ $('#loginForm').onsubmit = e => {
   $('#loginErr').textContent = '';
   loginBusy(true); wantLogin = true; connect();
 };
+if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { guest: 1 }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); };
+function guestBar(on) {
+  let b = $('#guestBar'); if (!on) { b?.remove(); return; }
+  if (!b) {
+    b = document.createElement('div'); b.id = 'guestBar';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;background:rgba(42,26,14,.92);color:#fff3d6;border:2px solid #ffc94d;border-radius:999px;padding:6px 8px 6px 14px;font:700 13px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap';
+    b.innerHTML = '<span>👀 โหมดชมเมือง</span><button type="button" style="background:#ffc94d;color:#3a2410;border:0;border-radius:999px;padding:4px 12px;font:700 13px Mitr,sans-serif;cursor:pointer">🚪 สมัคร / เข้าเล่นจริง</button>';
+    b.querySelector('button').onclick = () => { wantLogin = false; creds = null; try { ws?.close(); } catch { } G = null; me = null; guestBar(false); $('#login').classList.remove('hidden'); loginBusy(false); };
+    document.body.appendChild(b);
+  }
+}
 $('#pinEye').onclick = () => { const i = $('#inPin'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pinEye').textContent = show ? '🙈' : '👁'; };
 { // one tip at a time under the button
   const tips = ['🎣 ตกปลาได้ทุกที่ที่มีน้ำ ปลาทองคำราคา 5,000 LC', '🩺 หมอรับเคส ICU: ปั๊มหัวใจ ผ่าตัด ให้ตรงจังหวะ', '🏠 บ้านฟรีในหมู่บ้านจัดสรร ปลูกผักในลานบ้านของตัวเองได้', '🛵 เป็นไรเดอร์ ส่งอาหารให้ผู้เล่นตัวจริง', '📈 เล่นหุ้นที่ธนาคาร ซื้อถูก ขายแพง', '🤝 แลกของ คุยโทรศัพท์ กับเพื่อนในเมืองได้'];
@@ -846,7 +857,7 @@ function restartBar(on) {
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
 // a random id for this phone/browser (kept in localStorage): lets admins see accounts played from the same device
 const DEVID = (() => { try { let d = localStorage.getItem('lt_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('lt_dev', d); } return d; } catch { return ''; } })();
-function sendLogin() { send({ t: 'login', ...creds, dev: DEVID }); }
+function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID }); }
 // a socket that stopped talking while the game is on screen (the phone switched networks): the world froze for players. The server
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {
@@ -1487,7 +1498,7 @@ function paintHud() {
     if ((me.bless || 0) > tn) chips.push(`<span class="chip buff" data-dz="_bless">✨ พร ${mn(me.bless)}น.</span>`);
     if ((me.merit || 0) > tn) chips.push(`<span class="chip buff" data-dz="_merit">🙏 บุญ ${mn(me.merit)}น.</span>`); }
   if (me.prayed === 0 && (me.lv || 0) >= 2) chips.push('<span class="chip study" data-dz="_pray">🪷 ยังไม่ได้ทำบุญวันนี้</span>');
-  $('#statusBox').classList.toggle('hidden', !chips.length);
+  $('#statusBox').classList.toggle('hidden', !chips.length); guestBar(!!me?.guest);
   { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
   paintPortrait(); $('#phoneBtn').classList.toggle('has', (me.mailN || 0) > 0 || (me.bills || []).length > 0 || achTodo().length > 0 || chatNew());
   const dzBox = $('#dzChips'); const html = chips.join('');
@@ -3775,14 +3786,14 @@ function wwMsg(m) {
     document.body.appendChild(d); setTimeout(() => d.remove(), 8200); return;
   }
   WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) };
-  if (m.ph === 'warn' && was !== 'warn') { FX.play('alarm'); wwCard('<img src="assets/wwbanner.webp?v=1" alt=""><b>คืนจันทร์เต็มดวง!</b><p>อีกไม่นานจะมีใครสักคนกลายเป็นหมาป่า · ทุกคนจะถูกพาออกมาในเมือง · ประตูทุกบานปิด</p>', 'warn', 4000); }
+  if (m.ph === 'warn' && was !== 'warn') { FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => send({ t: 'wwjoin', ok: 1 })], ['ไม่เข้าร่วม', '', () => send({ t: 'wwjoin', ok: 0 })]], 25000); }
   if (m.ph === 'on' && was === 'warn' && m.me === 'alive') wwCard(`<div style="font-size:56px">🐺</div><b>${esc(m.wname)} คือหมาป่า!</b><p>วิ่งหนีอย่าให้โดนตัว รอดถึงเช้า = ได้รางวัลเต็ม</p>`, 'warn', 3000);
 }
 function wwHud(el) {
   const left = Math.max(0, Math.ceil(((WW.endT || 0) - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   const nw = (WW.wolves || []).length;
   const title = WW.ph === 'warn' ? `🌕 หมาป่าออกล่าใน ${mm}` : WW.me === 'wolf' ? `🐺 ${WW.boss ? 'คุณคือโฮสหมาป่า' : 'คุณคือหมาป่าลูกน้อง'} · ${mm}` : `🌕 รอดอีก ${mm}`;
-  const sub = WW.ph === 'warn' ? 'ออกจากอาคาร เตรียมวิ่ง!' : WW.me === 'wolf' ? `กัดมนุษย์ให้หมด · เหลือ ${WW.alive} คน${WW.boss ? ' · ห้ามยืนนิ่ง!' : ''}` : WW.me === 'alive' ? `หมาป่า ${nw} ตัว · มนุษย์ ${WW.alive} คน · แผนที่ไม่เห็นใคร ระวัง!` : `ดูอยู่ข้างสนาม · มนุษย์ ${WW.alive} คน`;
+  const sub = WW.ph === 'warn' ? (WW.joined ? '✅ ลงทะเบียนแล้ว · เตรียมวิ่ง!' : '⏳ ยังไม่ได้เข้าร่วม') : WW.me === 'wolf' ? `กัดมนุษย์ให้หมด · เหลือ ${WW.alive} คน${WW.boss ? ' · ห้ามยืนนิ่ง!' : ''}` : WW.me === 'alive' ? `หมาป่า ${nw} ตัว · มนุษย์ ${WW.alive} คน · แผนที่ไม่เห็นใคร ระวัง!` : `ดูอยู่ข้างสนาม · มนุษย์ ${WW.alive} คน`;
   el.classList.remove('hidden'); el.classList.toggle('warn', WW.ph === 'warn' || WW.me === 'wolf'); el.classList.toggle('dead', false);
   el.innerHTML = `<span style="font-size:24px">🐺</span><div><b>${title}</b><small>${esc(sub + (WW.ph === 'on' ? watchTxt(WW) : ''))}</small></div>`;
 }
@@ -3830,7 +3841,7 @@ function znHud() {
   if (ZN.ph !== 'warn' && ZN.ph !== 'on') { el.classList.add('hidden'); return; }
   const left = Math.max(0, Math.ceil(((ZN.endT || 0) - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   let title, sub;
-  if (ZN.ph === 'warn') { title = `ซอมบี้บุกใน ${mm}`; sub = me && roomOf(me.x, me.y) ? '⚠️ ออกจากอาคารด่วน! อยู่ข้างในจะโดนรุม' : 'อยู่นอกอาคาร เตรียมวิ่งหนี!'; }
+  if (ZN.ph === 'warn') { title = `ซอมบี้บุกใน ${mm}`; sub = ZN.joined ? (me && roomOf(me.x, me.y) ? '✅ ลงทะเบียนแล้ว · ⚠️ ออกจากอาคารด่วน!' : '✅ ลงทะเบียนแล้ว · เตรียมวิ่งหนี!') : '⏳ ยังไม่ได้เข้าร่วม'; }
   else { title = `เอาตัวรอดอีก ${mm}`; sub = ZN.me === 'alive' ? `ระลอก ${ZN.wave || 1} · ผู้รอด ${ZN.alive} คน · ห้ามให้ซอมบี้ถึงตัว!` : ZN.me === 'dead' ? `คุณสลบแล้ว · ผู้รอด ${ZN.alive} คน` : `ดูอยู่ข้างสนาม · ผู้รอด ${ZN.alive} คน`; }
   el.classList.remove('hidden'); el.classList.toggle('warn', ZN.ph === 'warn'); el.classList.toggle('dead', ZN.me === 'dead');
   if (ZN.ph === 'on') sub += watchTxt(ZN);
@@ -3851,7 +3862,7 @@ function znMsg(m) {
       return;
     }
     ZN = { ...m, endT: performance.now() + Math.max(0, m.end - (Date.now() + clockOff)) };
-    if (m.ph === 'warn' && was !== 'warn') { FX.play('alarm'); znCard(`<img src="assets/zbanner.webp?v=1" alt=""><b>คืนปล่อยผี!</b><p>ซอมบี้กำลังบุกเมือง ออกจากอาคารให้ทัน แล้วเอาตัวรอดให้ได้</p>`, 'banner', 4500); }
+    if (m.ph === 'warn' && was !== 'warn') { FX.play('alarm'); if (!me?.guest) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => send({ t: 'znjoin', ok: 1 })], ['ไม่เข้าร่วม', '', () => send({ t: 'znjoin', ok: 0 })]], 30000); }
     if (m.ph === 'on' && was === 'warn' && m.me === 'alive') znCard(`${zIcon(1, 40)}<b>พวกมันมาแล้ว!</b><p>วิ่งหนี อย่าให้ซอมบี้เข้าใกล้ · ห้ามเข้าอาคาร</p>`, '', 2600);
     znHud();
   } else if (m.t === 'zspawn') {
@@ -8205,6 +8216,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03guestoptin', d: '3 ธ.ค.', items: ['👀 เพิ่มโหมด "ลองเดินชมเมือง" เข้าเดินดูเมืองก่อนได้โดยไม่ต้องสมัครสมาชิก', '🧟🐺 อีเวนต์คืนปล่อยผีและคืนหมาป่าจะมีหน้าต่างถามยืนยันเข้าร่วมก่อนเริ่มทุกครั้ง (ไม่บังคับดึงคนไม่สะดวกเล่น)', '🐄 แก้บัคภารกิจคนเลี้ยงสัตว์ส่งนมสดร้านเบเกอรี่พาออกทะเล และอัปเดตลิงก์แชร์เกม'] },
   { v: '2026-12-03bugfix6', d: '3 ธ.ค.', items: ['🎣 อันดับสถิติปลาและวัตถุดิบทำอาหารไม่หายตอนเซิร์ฟรีสตาร์ทแล้ว', '🏠 Slot บ้านเต็มยังกดกลับบ้านได้ · 🍲 เมนูอาหารโชว์วัตถุดิบครบก่อนทำ', '✨ แถบบัฟ/ดีบัฟแสดงครบทุกอันไม่โดนตัด และย้ายป้ายผีลงด้านล่างไม่บังแถบเควสต์'] },
   { v: '2026-12-03phase3', d: '3 ธ.ค.', items: ['🕒 เปิดอาคาร NPC อาชีพทุกแห่ง 24 ชม. (รวมบาร์เทนเดอร์) + เพิ่มเควสเตรียมร้านบาร์เทนเดอร์และงานส่งนม/ไข่ของอาชีพฟาร์ม', '🍲 ครัวใหญ่เอารูปและรายละเอียดวัตถุดิบกลับมาแสดงก่อนเลือกเมนู · 🛵 ไรเดอร์มีปุ่มดูลูกค้าด้านนอกไม่ต้องเข้ามือถือซ้ำ · 🪪 โชว์ระดับอุปกรณ์ในข้อมูลผู้เล่น', '📝 หน้าสมัครงานบอกชัดว่าต้องซื้ออุปกรณ์ชิ้นไหนพร้อมปุ่มนำทาง + สอนวิธีทำงานต่อ · 📕 แจ้งเตือนเนื้อเรื่องหลัก + อีสเตอร์เอ้ก 18 จุด + แถบปรับเสียง'] },
   { v: '2026-12-03schoolfix', d: '3 ธ.ค.', items: ['🎓 แก้บัค: กด "ใช้บริการ" ผอ.ประเสริฐ แล้วหน้าต่างไม่เปิด/ค้างเป็นธนาคาร ตอนนี้เปิดหน้ามหาวิทยาลัยได้ปกติ'] },
