@@ -857,6 +857,7 @@ const RIDES = {
   // compact layout (40 x 28): rides on both sides of one promenade, a shopping street along the south with a minimart,
   // and two short walks joining them, so everything is a few steps apart
   rect(X + 1, Y + 10, 38, 3, 'k');                                   // the promenade (west gate to east)
+  rect(X + 22, Y - 2, 4, 12, 'k');                                   // 🎡 north (top) entrance into the amusement park
   rect(X + 15, Y + 13, 2, 9, 'k'); rect(X + 27, Y + 13, 2, 9, 'k');   // walks down to the shopping street
   rect(X + 1, Y + 22, 38, 2, 'k');                                   // the shopping street
   const ride = (k, cx, cy, w, h, solid = true) => {
@@ -901,6 +902,7 @@ const RIDES = {
   for (let i = PROPS.length - 1; i >= 0; i--) if (PROPS[i].s === 'o_topiary' && PROPS[i].x === 56.4 && PROPS[i].y === 54) { set(56, 53, '.'); PROPS.splice(i, 1); }
   rect(51, 55, 6, 2, 'c');                                                            // cobblestone from the avenue to the arch
   rect(49, 76, 2, 14, '='); for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][1] >= 88 && TREES[i][0] >= 47 && TREES[i][0] <= 52) TREES.splice(i, 1);   // a gap in the tree line for the road
+  for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][1] >= Y - 4 && TREES[i][1] <= Y + 1 && TREES[i][0] >= X + 21 && TREES[i][0] <= X + 26) { set(TREES[i][0], TREES[i][1], '.'); TREES.splice(i, 1); }   // clear trees for park top entrance
 }
 // ================================================================= THE TEMPLE: a walled ground of sand and lawns - the ordination
 // hall (โบสถ์) with a stone courtyard, a golden chedi, an open sala by a bodhi tree, a lotus pond, the temple shop and the bell tower.
@@ -1435,7 +1437,7 @@ const TSHOP = { items: ['offering', 'malai', 'amulet', 'khaotom', 'kanomthai', '
 const TEMPLEQ = { pray: 20, blessMin: 20, blessMul: 1.05, almsStops: 5, almsFrom: 5, almsTo: 10, almsPay: 170, almsTip: [10, 30], almsFood: ['khaotom', 'kanomthai', 'bread', 'water', 'namlamyai'] };
 const CSTORE = { items: ['water', 'bread', 'coffee', 'bento', 'icecream', 'snack', 'drink', 'noodle', 'choco', 'painkiller', 'medkit', 'umbrella'], markup: 1.35 };
 const HOURS = { bakery: [6, 21], fashion: [9, 21], furnshop: [9, 21], barber: [9, 21], police: [0, 24], square: [6, 22], office: [6, 21], market: [0, 24], warehouse: [5, 20], restaurant: [7, 23], kitchen: [5, 23], hospital: [0, 24], school: [7, 18],
-  bank: [8, 17], dealer: [8, 20], toolshop: [8, 20], rider: [6, 23], coop: [5, 20], farmbuy: [5, 20], estate: [0, 24], flower: [8, 20], plantshop: [8, 20], tshop: [6, 20], fishclub: [0, 24], petshop: [9, 21], pet1: [9, 21], pet2: [9, 21], inn: [6, 22], library: [6, 22], bar: [18, 27], bstage: [18, 27] };
+  bank: [8, 17], dealer: [8, 20], toolshop: [0, 24], rider: [6, 23], coop: [5, 20], farmbuy: [5, 20], estate: [0, 24], flower: [8, 20], plantshop: [8, 20], tshop: [6, 20], fishclub: [0, 24], petshop: [9, 21], pet1: [9, 21], pet2: [9, 21], inn: [6, 22], library: [6, 22], bar: [18, 27], bstage: [18, 27] };
 const isOpen = (kind, h) => { const o = HOURS[kind]; return !o || (h >= o[0] && h < o[1]) || (o[1] > 24 && h < o[1] - 24); };   // past 24 = after midnight (the bar: 18-27 = 18:00-03:00)
 const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25 };   // ot: overtime after 17:00 until the office closes, paid x1.25
 // doctors are paid for every game hour they spend inside the hospital during their shift

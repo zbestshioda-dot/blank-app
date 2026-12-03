@@ -616,9 +616,9 @@ function howTo(html) {
 }
 document.querySelectorAll('.instBtn').forEach(b => b.onclick = async () => {
   if (installEvt) { const e = installEvt; installEvt = null; try { await e.prompt(); await e.userChoice; } catch { } return; }
-  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inApp = /FBAN|FBAV|Line\/|Instagram|TikTok|Bytedance/i.test(ua);
   if (b.dataset.inst === 'm') howTo(ios
-    ? '<h3>📱 ติดตั้งบน iPhone / iPad</h3><ol><li>เปิดเกมใน <b>Safari</b></li><li>แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) ด้านล่าง</li><li>เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด <b>เพิ่ม</b></li></ol><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>'
+    ? `<h3>📱 ติดตั้งบน iPhone / iPad</h3>${inApp ? '<div style="background:#fff3cd;border:1.5px solid #e0a800;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;color:#5a3b00">⚠️ <b>ตอนนี้เปิดผ่านแอป Facebook / LINE อยู่</b> จึงยังไม่เห็นปุ่มแชร์สำหรับติดตั้งครับ</div>' : ''}<ol><li>${inApp ? 'แตะปุ่ม <b>⋯</b> (มุมขวาล่างหรือขวาบน) แล้วเลือก <b>"เปิดใน Safari"</b> ก่อน (หรือกดคัดลอกลิงก์ด้านล่างไปวางใน Safari)' : 'เปิดเกมใน <b>Safari</b> (ถ้าเข้าจากลิงก์ใน Facebook / LINE ให้แตะ <b>⋯ → เปิดใน Safari</b> ก่อน)'}</li><li>แตะปุ่ม <b>แชร์ ⬆️</b> (สี่เหลี่ยมมีลูกศรขึ้นด้านล่าง · ถ้าแถบซ่อนอยู่ให้แตะขอบล่างหรือปุ่ม <b>⋯</b> ก่อน)</li><li>เลื่อนลงเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด <b>เพิ่ม</b></li></ol><button type="button" class="primary" style="width:100%;margin:6px 0 8px" onclick="navigator.clipboard?.writeText(location.href).then(()=>this.textContent='✅ คัดลอกลิงก์แล้ว เอาไปวางใน Safari ได้เลย').catch(()=>{prompt('คัดลอกลิงก์นี้ไปเปิดใน Safari:',location.href)})">📋 คัดลอกลิงก์ไปเปิดใน Safari</button><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>`
     : '<h3>📱 ติดตั้งบนมือถือ Android</h3><ol><li>เปิดเกมใน <b>Chrome</b></li><li>แตะเมนู <b>⋮</b> มุมขวาบน</li><li>เลือก <b>"ติดตั้งแอป"</b> หรือ <b>"เพิ่มลงในหน้าจอหลัก"</b></li></ol><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>');
   else howTo('<h3>💻 ติดตั้งในคอม</h3><ol><li>เปิดเกมใน <b>Chrome</b> หรือ <b>Edge</b></li><li>กดไอคอน <b>ติดตั้ง ⊕</b> ทางขวาของช่องที่อยู่เว็บ<br><small>(หรือเมนู ⋮ → บันทึกและแชร์ → ติดตั้งหน้าเป็นแอป)</small></li><li>กด <b>ติดตั้ง</b></li></ol><small>จะมีไอคอนเกมบนเดสก์ท็อปและเมนูเริ่ม เปิดเป็นหน้าต่างแยก</small>');
 });
@@ -1614,7 +1614,7 @@ function placeNotices() {
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
 const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + (guide ? 36 : 6) + (db && !db.classList.contains('hidden') ? 34 : 0);
   if (ev) { if (PORTRAIT_MQ.matches && !ev.classList.contains('hidden')) { ev.style.setProperty('top', top + 'px', 'important'); top += ev.offsetHeight + 6; } else ev.style.removeProperty('top'); }   // phones: the event line sits under the card and pushes the rest down (it used to cover the buttons there)
-  $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); };
+  $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
 const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
 $('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
@@ -5345,7 +5345,7 @@ function openPanel(p) {
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
   if (!panel) FX.play('open');
-  panel = p; panelSig = ''; panelOpenT = performance.now(); $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
 function closePanel() { if (panel) FX.play('close'); panel = null; $('#panel').classList.add('hidden'); }
@@ -5361,7 +5361,7 @@ function refreshPanel(force) {
   if (!panel || !me) return;
   if (!force && performance.now() < panelTouchT) { panelLate = true; return; }
   panelLate = false;
-  let html = renderPanel(panel);
+  let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
   if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
@@ -5416,6 +5416,15 @@ function zoomPic(src) {   // a player's photo, big
 }
 // LifeBook: the town's blue social app — ideas (and bug reports), friends and jobs in one place
 const lbUnread = () => (me?.lbn || []).filter(x => x.t > (me.lbnSeen || 0)).length;
+function friendSeenTxt(t) {
+  if (!t || !Number.isFinite(t)) return 'ออฟไลน์';
+  const m = Math.max(0, Math.floor((Date.now() + (clockOff || 0) - t) / 60e3));
+  if (m < 1) return 'ออฟไลน์ · เมื่อกี้';
+  if (m < 60) return `ออฟไลน์ · ${m} นาทีที่แล้ว`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `ออฟไลน์ · ${h} ชม.ที่แล้ว`;
+  return `ออฟไลน์ · ${Math.floor(h / 24)} วันที่แล้ว`;
+}
 function lbNotiHtml() {
   const L = me.lbn || [], seen = me.lbnSeen || 0, ago = t => { const m = Math.max(0, Math.round((Date.now() + clockOff - t) / 60e3)); return m < 1 ? 'เมื่อกี้' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.floor(m / 60)} ชม.ที่แล้ว` : `${Math.floor(m / 1440)} วันที่แล้ว`; };
   return `<h2>🔔 แจ้งเตือน</h2>${pushState() !== 'on' ? `<div class="jobbox">📲 อยากรู้ทันทีแม้ไม่ได้เปิดเกม? ${B('🔔 เปิดแจ้งเตือนบนมือถือ', { fn: 'pushOn' }, 'primary')}</div>` : ''}${L.length ? `<div class="list">${L.map(x => `<div class="item lbN ${x.t > seen ? 'new' : ''}"><div class="em">${x.ic}</div><div class="nm" style="font-weight:400">${esc(x.text)}<small>${ago(x.t)}</small></div></div>`).join('')}</div>` : '<div class="sub">ยังไม่มีแจ้งเตือน · มีคนถูกใจ/คอมเมนต์โพสต์ เพื่อนโพสต์ใหม่ หรือมีคนซื้อของที่คุณวางขาย จะเด้งมาที่นี่</div>'}`;
@@ -6018,6 +6027,7 @@ const FN = {
   block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },
   heal(m, root) { send({ t: 'req', kind: 'heal', to: m.to, fee: +root.querySelector('#feeIn').value || 0 }); closePanel(); },
   addContact(m, root) { const ph = String(m.phone || root.querySelector('#phIn').value).replace(/\D/g, ''); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'contact_add', phone: ph }); },
+  dialNum(m, root) { const ph = String(m.phone || root.querySelector('#phIn')?.value || '').replace(/\D/g, ''); if (ph.length < 6) return toast('ใส่เบอร์ 6 หลักก่อน', '📞', false); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'call', phone: ph }); },
   taxiGo(m) { send({ t: 'taxi', dest: m.dest }); closePanel(); },
   donate(m, root) { send({ t: 'donate', to: m.to, amt: +root.querySelector('#donIn').value || 0 }); },
   order(m, root) { send({ t: 'order', item: m.item, tip: panel?.tip ?? +(root.querySelector('#tipIn')?.value || 0) }); },
@@ -6086,6 +6096,7 @@ const FN = {
   godMod(m) { if (confirm(m.on ? `ถอด ${m.login} จากผู้ช่วยดูแล?` : `ตั้ง ${m.login} เป็น 🛡️ ผู้ช่วยดูแล?\nทำได้: ดูรายงานผู้เล่น ปิดเสียง เตะออก 10 นาที (แตะเงิน/God mode ไม่ได้)`)) { send({ t: 'god', op: 'mod', login: m.login }); send({ t: 'god', op: 'find', q: m.login }); } },
   modMute(m) { const v = prompt(`🔇 ปิดแชท+จดหมาย ${m.n} กี่นาที? (0 = เปิดคืน, สูงสุด 1440)`, '30'); if (v != null && v !== '') send({ t: 'mod', op: 'mute', ...(m.login ? { login: m.login } : { id: m.to }), min: +v || 0 }); },
   modKick(m) { const why = prompt(`👢 เตะ ${m.n} ออกจากเกม 10 นาที\nเหตุผล (ผู้เล่นจะเห็น):`); if (why != null) send({ t: 'mod', op: 'kick', ...(m.login ? { login: m.login } : { id: m.to }), why }); },
+  modProf(m) { if (P.has(m.pid)) openPanel({ kind: 'player', pid: m.pid, from: 'friends' }); else toast('ผู้เล่นออฟไลน์ไปแล้ว', '⚪'); },
   modReload() { modReps = null; send({ t: 'mod', op: 'reps' }); },
   modDone(m) { send({ t: 'mod', op: 'done', bt: m.bt, login: m.login }); },
   godUnban(m) { if (confirm(`ปลดแบน ${m.login}?`)) send({ t: 'god', op: 'unban', login: m.login }); },
@@ -6672,6 +6683,14 @@ function eggFx(m) {
     closePanel(); FX.play(m.again ? 'pop' : 'levelup');
     if (!m.again) { FX.burst(x, y - .6, '#ffd34d', 30); FX.ring(x, y, '#ffd34d', 1000, 2); }
     dialog({ name: `${m.name} (นายกฯ ปลอมตัว)`, face: null, lines: m.again ? ['ชู่ว์... วันนี้คุณจับผมได้แล้วนะ', 'พรุ่งนี้ผมจะปลอมตัวให้เนียนกว่านี้!'] : ['เอ๊ะ! จำผมได้ด้วยเหรอเนี่ย', 'ผมนายกฯ เอง แอบปลอมตัวมาดูชีวิตชาวเมือง', `เก่งมาก! รับ 💎${m.gems} ไปเลย แล้วอย่าบอกใครว่าผมปลอมตัวเป็นใครนะ... อ้าว ประกาศไปแล้ว`], choices: [{ label: '😆 แล้วเจอกันใหม่', fn: dialogClose }] });
+  } else if (m.k === 'fun') {
+    FX.play(m.isNew ? 'levelup' : 'chime');
+    FX.burst(x, y - .6, m.scary ? '#c08bff' : m.isNew ? '#ffd34d' : '#9be7ff', m.isNew ? 30 : 16);
+    FX.ring(x, y, m.scary ? '#ff4d6d' : '#ffe58a', 1000, 2.0);
+    const rw = [m.gems ? `+💎${m.gems}` : '', m.cash ? `+${money(m.cash)}` : '', m.joy ? `😊+${m.joy}` : '', m.virtue ? `😇+${m.virtue}` : ''].filter(Boolean).join(' · ');
+    const hood = m.hood ? '<span class="hoodFace" style="margin:0 auto 6px"></span>' : '';
+    const rk = m.rank ? `<div style="margin:6px 0;padding:4px 8px;border-radius:8px;background:${m.rank <= 10 ? '#3a2208' : '#2a2238'};color:#ffd86b;font-weight:700;font-size:13px">${m.rank === 1 ? '🥇' : m.rank <= 10 ? '🌟' : '🥚'} คุณคือคนที่ #${m.rank} ของทั้งเมืองที่เจอความลับนี้!</div>` : '';
+    pop(`${hood}${esc(m.ic || '🥚')} <b>${esc(m.title || 'อีสเตอร์เอ้ก!')}</b><br>${esc(m.text || '')}${rk}${rw ? `<div style="margin-top:6px"><b>${rw}</b></div>` : ''}<small>🥚 ค้นพบอีสเตอร์เอ้กแล้ว ${m.got || 0}/${m.total || 18}</small>`, [['✨ เยี่ยม!', 'good', () => { }]], 14000);
   } else if (m.k === 'legend') {
     FX.play('levelup'); for (let i = 0; i < 6; i++) setTimeout(() => { FX.burst(x + (Math.random() - .5) * 2, y - .8, `hsl(${i * 60},95%,65%)`, 26); FX.ring(x, y, `hsl(${i * 60 + 30},95%,70%)`, 1100, 2.6); }, i * 200);
   }
@@ -8118,6 +8137,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03eggs18', d: '3 ธ.ค.', items: ['🥚 เพิ่มอีสเตอร์เอ้กลับ 18 จุดทั่วเมือง! มีตัวนับลำดับคนที่ #X ของเมือง ปุ่มกดโทรออกเบอร์ 6 หลัก และพิธีกรรมลับตอนตี 3:37', '💰 เพิ่มเงินรางวัลจากภารกิจอาชีพขึ้น 40% ทุกอาชีพ', '📱 ปรับคู่มือติดตั้งบน iPhone/iPad (กรณีเข้าผ่าน Facebook/LINE) · หน้าเพื่อนแสดงเวลาออนไลน์ล่าสุด · แก้ไอคอนบังวันที่บน iPad แล้ว'] },
   { v: '2026-12-03schoolfix', d: '3 ธ.ค.', items: ['🎓 แก้บัค: กด "ใช้บริการ" ผอ.ประเสริฐ แล้วหน้าต่างไม่เปิด/ค้างเป็นธนาคาร ตอนนี้เปิดหน้ามหาวิทยาลัยได้ปกติ'] },
   { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['💼 สมัครงานใหม่ มีกล่องบอกวิธีทำงานแรกในเควสต์จนกว่าจะทำงานเสร็จครั้งแรก','🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที'] },
   { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
@@ -9800,21 +9820,21 @@ const GSTAR = lv => lv >= 10 ? '#ff4a3a' : lv >= 7 ? '#a46bff' : lv >= 4 ? '#ffc
 function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelting) / 'tool' (tool shop: career tools, reel)
   const g = G.gear; if (!g) return '';
   const inv = me.inv || {}, T = g.types, nm = k => `${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)}`;
-  const bon = (t, lv) => Math.round(100 * (T[t].career ? ((G.shop.tools[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + Math.max(0, g.bonus[lv] - g.bonus[3]) : g.bonus[lv]));   // same as the server's boost()
+  const bon = (t, lv) => Math.round(100 * (T[t]?.career ? ((G.shop?.tools?.[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + Math.max(0, (g.bonus?.[lv] || 0) - (g.bonus?.[3] || 0)) : (g.bonus?.[lv] || 0)));   // same as the server's boost()
   const inScope = t => (t === 'pick' || t === 'ppe') === (scope === 'mine');
-  const mine = Object.keys(inv).filter(k => G.items[k]?.kind === 'gear' && inScope(G.items[k].gt)).sort((x, y) => G.items[y].glv - G.items[x].glv);
+  const mine = Object.keys(inv).filter(k => inv[k] > 0 && G.items[k]?.kind === 'gear' && T[G.items[k].gt] && inScope(G.items[k].gt)).sort((x, y) => G.items[y].glv - G.items[x].glv);
   const up = mine.map(k => {
     const it = G.items[k], to = it.glv + 1, c = GSTAR(it.glv);
     if (to > 12) return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b><small>สูงสุดแล้ว · โบนัส +${bon(it.gt, it.glv)}%</small></div></div>`;
-    const need = Object.entries(g.mats[it.gt][to]), ok = me.money >= g.cost[to] && need.every(([m, q]) => (inv[m] || 0) >= q);
-    const ns = [`💰${g.cost[to].toLocaleString()}`, ...need.map(([m, q]) => `<span style="${(inv[m] || 0) >= q ? '' : 'color:#e05555'}">${nm(m)} ${inv[m] || 0}/${q}</span>`)].join(' · ');
-    return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.hours[to]} ชม.</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
+    const need = Object.entries(g.mats?.[it.gt]?.[to] || {}), cost = g.cost?.[to] || 0, ok = me.money >= cost && need.every(([m, q]) => (inv[m] || 0) >= q);
+    const ns = [`💰${cost.toLocaleString()}`, ...need.map(([m, q]) => `<span style="${(inv[m] || 0) >= q ? '' : 'color:#e05555'}">${nm(m)} ${inv[m] || 0}/${q}</span>`)].join(' · ');
+    return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.hours?.[to] || 0} ชม.</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
   }).join('');
-  const wait = (me.gup || []).map((u, i) => inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
-  const shop = k => `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`;   // 🐾 same round cards as the pet shop
-  const careers = Object.keys(T).filter(k => T[k].career && k !== me.career && !(G.careers[k]?.secret));
-  const ores = Object.entries(g.ores).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
-  const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 1/2/3/4 วัน · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
+  const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
+  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>` : '';   // 🐾 same round cards as the pet shop
+  const careers = Object.keys(T).filter(k => T[k]?.career && k !== me.career && !(G.careers[k]?.secret));
+  const ores = Object.entries(g.ores || {}).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
+  const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 2/6/12/24 ชม. · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
   const top = scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก) · ${rule} · ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่</div>
     <div class="looks rshop" style="margin-top:8px">${shop('pick')}${shop('ppe')}</div>`
     : `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · ทุกอาชีพต้องมีอุปกรณ์ก่อนสมัครงาน · ${rule} · ชิ้นส่วนได้จากการทำงาน (ของอาชีพตัวเองหายากสุด) · ว่างงานได้ชิ้นส่วนจากการตกปลา</div>
@@ -10651,7 +10671,7 @@ function renderPanel(p) {
     }
     case 'player': {
       const o = P.get(p.pid); if (!o) return '';
-      const m = P.get(myId), d = Math.hypot(o.x - m.x, o.y - m.y), far = d > 5.5;
+      const m = P.get(myId), d = m ? Math.hypot(o.x - m.x, o.y - m.y) : Infinity, far = d > 5.5;
       if (o.npc) {
         if (o.wk && o.desc) return `<h2>${esc(o.name)} <span class="tag">NPC</span></h2><div class="sub">${esc(o.desc)}</div>`;
         if (o.wk) return `<h2>${CAREER_ICON(o.c)} ${esc(o.name)} <span class="tag">NPC</span></h2><div class="sub">ทำงาน${G.careers[o.c]?.name || ''}แทน เพราะตอนนี้ไม่มีผู้เล่นทำงานนี้ออนไลน์${o.c === 'police' ? ' · สายตรวจจะวิ่งไล่จับคนที่ถูกแจ้งความ' : ''}</div>`;
@@ -10665,7 +10685,8 @@ function renderPanel(p) {
         ${inf ? `<small>💰 ${money(inf.worth)} · 🎣 Lv.${inf.fishLv} · อยู่ในเมือง ${inf.days} วัน${inf.home ? ` · 🏠 บ้าน #${inf.home}` : ''}${inf.degree ? ' · 🎓' : ''}${inf.phone ? ` · 📱 ${inf.phone}` : ''}</small>` : '<small>กำลังโหลด...</small>'}</div></div>
         ${inf?.gear?.length ? `<div class="tchips">${inf.gear.map(([t, lv]) => `<span style="color:${GSTAR(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('')}</div>` : ''}
         ${inf?.sh ? showCv(inf.sh) : ''}${inf?.ach?.length ? `<div class="tchips">${inf.ach.slice(0, 3).map(([t, r]) => `<span class="rar${r}">🏅 ${esc(t)}</span>`).join('')}</div>` : ''}`;
-      return `<h2>${o.adm ? '👑 ' : ''}${esc(o.name)}${o.afk ? ' <span class="tag">💤 ไม่อยู่</span>' : ''}</h2>${prof}
+      const back = p.from === 'friends' ? B('← กลับรายชื่อ', { fn: 'open', kind: 'friends' }) : '';
+      return `${back}<h2>${o.adm ? '👑 ' : ''}${esc(o.name)}${o.afk ? ' <span class="tag">💤 ไม่อยู่</span>' : ''}</h2>${prof}
         <div class="grid2" style="margin-bottom:6px">${B('✉️ ส่งจดหมาย', { fn: 'open', kind: 'mail', set: { to: o.name } })}</div>
         <div class="sub">${far ? '⚠️ อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน' : 'อยู่ใกล้พอที่จะติดต่อกันได้'}</div>
         ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && !me.crook ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
@@ -10685,10 +10706,12 @@ function renderPanel(p) {
     case 'lotto': return lottoPanel();
     case 'invite': return invitePanel();
     case 'friends': {
-      const fr = (me.friends || []).slice().sort((a, b) => (b.fav || 0) - (a.fav || 0) || b.on - a.on);
-      const rows = fr.map(f => itemRowRaw(f.on ? (f.afk ? '🌙' : '🟢') : '⚪', `${f.fav ? '⭐ ' : ''}${esc(f.n)}`, f.on ? `${f.afk ? 'ไม่อยู่หน้าจอ · ' : 'ออนไลน์ · '}${esc(f.where)}` : 'ออฟไลน์', f.on ? `<div class="col2">${B('📞 โทร', { t: 'call', phone: f.p }, 'good', !!call)}${f.home === 1 ? B('🏡 ไปเที่ยวบ้าน', { t: 'visit', p: f.p }) : f.home === 2 ? '<small>มีบ้าน · เขายังไม่ได้บันทึกเบอร์คุณ</small>' : ''}</div>` : '')).join('');
+      const canMod = !!(me.mod || me.admin);
+      const byN = canMod ? new Map([...P.values()].filter(x => !x.npc).map(x => [x.name, x])) : null;
+      const fr = (me.friends || []).slice().sort((a, b) => (b.fav || 0) - (a.fav || 0) || b.on - a.on || (b.lastOff || 0) - (a.lastOff || 0));
+      const rows = fr.map(f => { const po = f.on && canMod ? byN.get(f.n) : null; return itemRowRaw(f.on ? (f.afk ? '🌙' : '🟢') : '⚪', `${f.fav ? '⭐ ' : ''}${esc(f.n)}`, f.on ? `${f.afk ? 'ไม่อยู่หน้าจอ · ' : 'ออนไลน์ · '}${esc(f.where)}` : friendSeenTxt(f.lastOff), f.on ? `<div class="col2">${B('📞 โทร', { t: 'call', phone: f.p }, 'good', !!call)}${po ? B('👤 โปรไฟล์', { fn: 'modProf', pid: po.id }) : ''}${f.home === 1 ? B('🏡 ไปเที่ยวบ้าน', { t: 'visit', p: f.p }) : f.home === 2 ? '<small>มีบ้าน · เขายังไม่ได้บันทึกเบอร์คุณ</small>' : ''}</div>` : ''); }).join('');
       const others = [...P.values()].filter(x => !x.npc && x.id !== myId && !fr.some(f => f.n === x.name));
-      const orow = others.map(x => itemRowRaw(x.afk ? '🌙' : '🟢', `${x.adm ? '👑 ' : ''}${esc(x.name)} <span class="tag">${CAREER_ICON(x.c)} ${G.careers[x.c]?.name || ''}</span>`, `${AREA[areaOf(x.x, x.y)?.id]?.name || areaOf(x.x, x.y)?.label || ''}${x.afk ? ' · ไม่อยู่หน้าจอ' : ''}`, '')).join('');
+      const orow = others.map(x => itemRowRaw(x.afk ? '🌙' : '🟢', `${x.adm ? '👑 ' : ''}${esc(x.name)} <span class="tag">${CAREER_ICON(x.c)} ${G.careers[x.c]?.name || ''}</span>`, `${AREA[areaOf(x.x, x.y)?.id]?.name || areaOf(x.x, x.y)?.label || ''}${x.afk ? ' · ไม่อยู่หน้าจอ' : ''}`, canMod ? B('👤 โปรไฟล์', { fn: 'modProf', pid: x.id }) : '')).join('');
       const onN = fr.filter(f => f.on).length;
       return `<h2>👥 เพื่อน</h2><div class="sub">เพื่อนออนไลน์ ${onN}/${fr.length} คน · เพิ่มเพื่อนได้โดยกด 💬 คุย กับเขาแล้ว "📱 ขอเบอร์"</div>
         <div class="list">${rows || '<div class="sub">ยังไม่มีเพื่อนในรายชื่อ</div>'}</div>
@@ -10973,13 +10996,14 @@ function phonePanel(p) {
   }
   let body = '';
   if (tab === 'contacts') {
+    const fMap = new Map((me.friends || []).map(f => [f.p, f]));
     const onl = new Set((me.friends || []).filter(f => f.on).map(f => f.p));
-    const fav = new Set((me.friends || []).filter(f => f.fav).map(f => f.p)), list = (me.contacts || []).slice().sort((x, y) => fav.has(y.p) - fav.has(x.p) || onl.has(y.p) - onl.has(x.p));
-    const rows = list.map(c => itemRowRaw(onl.has(c.p) ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(c.n)}`, c.p, `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}${B('🗑️', { fn: 'delContact', phone: c.p, n: c.n })}</div>`)).join('');
+    const fav = new Set((me.friends || []).filter(f => f.fav).map(f => f.p)), list = (me.contacts || []).slice().sort((x, y) => fav.has(y.p) - fav.has(x.p) || onl.has(y.p) - onl.has(x.p) || (fMap.get(y.p)?.lastOff || 0) - (fMap.get(x.p)?.lastOff || 0));
+    const rows = list.map(c => { const f = fMap.get(c.p); const st = onl.has(c.p) ? 'ออนไลน์' : friendSeenTxt(f?.lastOff); return itemRowRaw(onl.has(c.p) ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(c.n)}`, `${c.p} · ${st}`, `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}${B('🗑️', { fn: 'delContact', phone: c.p, n: c.n })}</div>`); }).join('');
     const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่ Lifetown</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
     body = `<div class="jobbox">📱 เบอร์ของคุณ: <b style="font-size:18px;letter-spacing:2px">${me.phone}</b><div class="sub">บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</div></div>
       <div class="rowf" style="margin:8px 0 0">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}</div>
-      <div class="rowf" style="margin:10px 0"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์เพื่อน 6 หลัก">${B('บันทึก', { fn: 'addContact' }, 'good')}</div>
+      <div class="rowf" style="margin:10px 0"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์ 6 หลัก">${B('📞 โทร', { fn: 'dialNum' }, 'primary')}${B('บันทึก', { fn: 'addContact' }, 'good')}</div>
       <div class="list">${taxiRow}${rows || (taxiRow ? '' : '<div class="sub">ยังไม่มีรายชื่อ</div>')}</div>`;
   } else if (tab === 'taxi') {
     const T = G.taxi; if (!T) body = '<div class="sub">ยังไม่เปิดบริการ</div>';

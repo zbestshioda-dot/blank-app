@@ -11,17 +11,17 @@ T('every career has a tool; every upgrade input is an item', () => {
   for (const t of Object.keys(G.TYPES)) for (let to = 2; to <= G.MAX; to++) for (const k of Object.keys(G.mats(t, to))) assert.ok(D.ITEMS[k], `${t}+${to}: ${k}`);
   assert.equal(D.ITEMS.gr_pick_12.kind, 'gear');
 });
-T('buy, then money-only upgrades to +3, wait 1 day', () => {
+T('buy, then money-only upgrades to +3, wait 2 hours', () => {
   const a = P({ money: 100000 });
   assert.ok(G.buy(a, 'police').ok); assert.equal(G.best(a, 'police'), 1);
   const r = G.send(a, 'gr_police_1', 0); assert.ok(r.ok); assert.equal(G.best(a, 'police'), 0);
-  assert.equal(G.claim(a, 864e5 - 1).length, 0); assert.equal(G.claim(a, 864e5).length, 1); assert.equal(G.best(a, 'police'), 2);
+  assert.equal(G.claim(a, 2 * 3600e3 - 1).length, 0); assert.equal(G.claim(a, 2 * 3600e3).length, 1); assert.equal(G.best(a, 'police'), 2);
 });
-T('+4 needs smelted ore + parts, 3 days', () => {
+T('+4 needs smelted ore + parts, 6 hours', () => {
   const a = P({ money: 1e6, inv: { gr_pick_3: 1 } });
   assert.equal(G.send(a, 'gr_pick_3').ok, false);
   a.inv.in_cu = 2; a.inv.pt_mine_g = 2;
-  assert.ok(G.send(a, 'gr_pick_3', 0).ok); assert.equal(a.gup[0].done, 3 * 864e5); assert.equal(a.inv.in_cu, undefined);
+  assert.ok(G.send(a, 'gr_pick_3', 0).ok); assert.equal(a.gup[0].done, 6 * 3600e3); assert.equal(a.inv.in_cu, undefined);
 });
 T('smelt can fail', () => {
   const a = P({ money: 1000, inv: { or_cu: 6 } });

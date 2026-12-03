@@ -4,7 +4,7 @@
 const NBV = 2;
 const CLIENT_EV = ['tut', 'talk', 'card'];                                     // only the phone knows these (sent as 'nbev')
 const SERVER_EV = ['move', 'fish1', 'egg', 'day2', 'job', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
-const STEP_NAMES = ['ได้เบ็ด', 'ตกปลา 3 ตัว', 'ขายปลา', 'ทักทายในแชท', 'ซื้อของชิ้นแรก', 'ตั้งชื่อไข่'];   // step 6 (was 'pat the egg') is now the first job: counted by its own 'job' mark
+const STEP_NAMES = ['ได้เบ็ด', 'ตกปลา 3 ตัว', 'ขายปลา', 'ทักทายในแชท', 'ซื้อของชิ้นแรก', 'ตั้งชื่อไข่', 'ซื้ออุปกรณ์อาชีพ'];   // step 6 (was 'pat the egg') is now the first job: counted by its own 'job' mark
 
 const start = t => ({ p: [], t0: t, v: NBV, ev: {} });
 const isV2 = a => !!a?.nb && a.nb.v === NBV;

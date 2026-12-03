@@ -23,6 +23,7 @@ const BF = require('./buffs');   // 🍳 food buffs from the chef's dishes
 for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buff = ks;   // shown on the item and searchable in the market
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
+const EG = require('./eggs');   // 🥚 13 hidden Easter eggs
 const HM = require('./homes');
 const NBM = require('./newbie');
 const SK = require('./stocks');   // 📈 stock trade rules (fee, profit tax)   // 🌱 newcomer (v2) rules: event log, egg, day-2 gift, first fish
@@ -114,7 +115,7 @@ const areaId = a => D.areaAt(a.x, a.y)?.id;
 const zoneId = a => D.zoneAt(a.x, a.y)?.id;   // 'park' / 'field' inside the town, else the same as areaId
 
 function send(a, obj) { if (a.ws && a.ws.readyState === 1) a.ws.send(JSON.stringify(obj)); }
-function broadcast(obj) { const s = JSON.stringify(obj); for (const a of online.values()) if (a.ws.readyState === 1) a.ws.send(s); }
+function broadcast(obj) { const s = JSON.stringify(obj); for (const a of online.values()) if (a.ws?.readyState === 1) a.ws.send(s); }
 function toast(a, msg, icon = '✅', ok = true) { send(a, { t: 'toast', msg, icon, ok }); }
 function feed(text) {
   const m = { t: 'chat', sys: true, text, ts: now() };
@@ -2328,7 +2329,9 @@ function spend(a, e) {
 }
 function pay(a, amount) {
   if (a.money < amount) { toast(a, `เงินไม่พอ (ต้องใช้ ${money(amount)})`, '💸', false); return false; }
-  a.money -= amount; return true;
+  a.money -= amount;
+  if (amount > 0 && a.money === 0) funEgg(a, 'zero_cash');
+  return true;
 }
 function cd(a, key, ms, quiet) {
   const t = now();
@@ -2423,7 +2426,7 @@ const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastD
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -2525,7 +2528,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, lotto, znDone, payOrders, fishRecs, tomeFirst, tomeAnn, auc, proj, coop, paperLogs, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, lotto, znDone, payOrders, fishRecs, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -3288,6 +3291,40 @@ setInterval(() => { try { monkTick(); } catch (e) { console.error('monkTick', e)
 const dayKey = () => new Date(now() + 7 * 3600e3).toISOString().slice(0, 10);   // Thai calendar day
 const dayKeyAt = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 const eggOf = a => { a.egg = a.egg || {}; a.egg.s = a.egg.s || []; return a.egg; };
+const ritualLog = new Map();   // 🕯️ 3-player fountain ritual at 03:00-04:00
+let sig0337 = { day: '', until: 0 };
+function funEgg(a, id, vars = {}, repeat = false) {
+  const r = EG.trigger(a, id, vars, repeat, eggCounts); if (!r) return false;
+  if (r.gems) a.gems = (a.gems || 0) + r.gems;
+  if (r.cash) { a.money += r.cash; a.earned += r.cash; }
+  if (r.joy) joy(a, r.joy);
+  if (r.virtue) { addVirtue(a, r.virtue); sendRoster(); }
+  if (r.rank) bugsDirty = true;
+  a.sd = true; dirty = true; markMe(a);
+  send(a, { t: 'egg', ...r });
+  return true;
+}
+// 📡 03:37 phantom broadcast + 🪞 rare mirror glitch after midnight
+setInterval(() => { try {
+  const h = hourNow(), g = D.dateAt(now()), dk = `${g.year}-${g.month}-${g.day}`;
+  if (h >= 3.60 && h < 3.68 && sig0337.day !== dk && online.size > 0) {
+    sig0337.day = dk;
+    if (Math.random() < 0.25) {
+      sig0337.until = now() + 30000;
+      feed('📡 [สัญญาณแทรก 03:37] ที่นั่ง 13 ยังว่าง... พิมพ์ "ฉันอยู่ตรงนี้" ในแชทโลกคนแรกภายใน 30 วินาที!');
+    }
+  }
+} catch (e) { console.error('sig0337', e); } }, 15000).unref?.();
+setInterval(() => { try {
+  const h = hourNow(); if (h >= 5) return;
+  for (const a of online.values()) {
+    const ar = areaId(a);
+    if ((ar === 'temple' || ar === 'toxic') && !EG.storeOf(a).mirror_self && Math.random() < 0.02) {
+      send(a, { t: 'chat', id: a.id, name: a.name, av: a.avatar, c: a.career, text: `อย่าหันหลังกลับมานะ ${a.name}...`, ts: now() });
+      funEgg(a, 'mirror_self', { name: a.name });
+    }
+  }
+} catch (e) { console.error('mirrorEgg', e); } }, 60000).unref?.();
 // the legendary fish: the east corner of the lake, around midnight in game, once a day per player
 function legendRoll(a, c) {
   const L = D.EGG.legend, h = c.ch ?? hourNow();   // the hour you cast at
@@ -3482,7 +3519,7 @@ function tomeRoll() {   // a new hiding spot for every tome each game day (24 mi
 }
 const tomeAt = a => { const n = (a.tome || []).length, s = ST['tome' + n], T = TM.TOMES[n]; return s && T && n < TM.open(now()) && T.ok(a, { h: hourNow(), rain: ev('rain'), dow: TM.thaiDow(now()) }) ? [n, s.x, s.y] : null; };   // only your next tome, only while its time has come (hidden till then)
 tomeRoll(); setInterval(() => { try { tomeRoll(); } catch (e) { console.error('tomeRoll', e); } }, 15e3).unref?.();
-let tomeFirst = {}, tomeAnn = null;   // tomeAnn: how many tomes were awake at the last town announcement
+let tomeFirst = {}, tomeAnn = null, eggCounts = {};   // tomeAnn: how many tomes were awake at the last town announcement
 // 📕 a mystery letter for players 3+ days old who never found a tome (once)
 // 💌 small moments by mail (server/moments.js): ☁️ unsigned letters + townsfolk remembering the day you arrived
 const MOM = require('./moments');
@@ -4513,6 +4550,8 @@ function act(a, m) {
       e.wn++; const win = !e.ww && Math.random() < 1 / E.wishOdds, f = pick(D.FORTUNES);
       if (win) { e.ww = 1; a.money += E.wishWin; a.earned += E.wishWin; stat(a, 'wishwin'); joy(a, 8); feed(`⛲✨ ${a.name} โยนเหรียญที่น้ำพุแล้วได้ ${money(E.wishWin)}!`); }
       markMe(a); send(a, { t: 'egg', k: 'wish', win: win ? E.wishWin : 0, f });
+      if (ev('rain')) setTimeout(() => a.ws && funEgg(a, 'wish_rain'), 600);
+      if (e.wn >= Math.min(10, E.wishDay)) setTimeout(() => a.ws && funEgg(a, 'wish_10'), 1100);
       return;
     }
     case 'tome.take': {                    // 📕 a secret tome (server/tomes.js): order, weekly unlock, its own condition
@@ -4626,7 +4665,7 @@ function act(a, m) {
       const has = (a.inv.offering || 0) > 0;
       if (has) addItem(a, 'offering', -1); else if (!pay(a, D.TEMPLEQ.pray)) return;
       const amu = (a.inv.amulet || 0) > 0, mins = D.TEMPLEQ.blessMin * (amu ? 2 : 1);
-      a.bless = now() + mins * 60000; joy(a, has ? 12 : 8); stat(a, 'pray'); markMe(a);
+      a.bless = now() + mins * 60000; joy(a, has ? 12 : 8); stat(a, 'pray'); stat(a, 'merit'); markMe(a);
       send(a, { t: 'tfx', kind: 'pray' });
       if (a.prayDay !== dayKey()) {         // 🙏 merit of the day: the first prayer each (real) day gives energy + money, every 5th day also gems
         a.prayDay = dayKey(); a.prayDays = (a.prayDays || 0) + 1;
@@ -5017,6 +5056,7 @@ function answerPhone(a, f, ok) {
 // ------------------------------------------------------------------ phone: contacts and calls
 function phoneAct(a, m) {
   if (m.t === 'contact_add') {
+    { const eg = EG.checkPhone(m.phone, a.phone, hourNow()); if (eg) { if (eg.hint) return toast(a, eg.hint, '📞', false); funEgg(a, eg.id, { name: a.name, job: D.CAREERS[a.career]?.name || 'ว่างงาน', money: money(a.money) }, true); return; } }
     const num = String(m.phone || '').replace(/\D/g, '');
     const o = byPhone.get(num);
     if (!o) return toast(a, 'ไม่พบเบอร์นี้', '📵', false);
@@ -5030,6 +5070,7 @@ function phoneAct(a, m) {
   if (m.t === 'contact_del') { a.contacts = (a.contacts || []).filter(c => c.p !== String(m.phone)); return markMe(a); }
   if (m.t === 'call') {
     if (a.down) return toast(a, 'คุณหมดสติอยู่ โทรไม่ได้', '📵', false);
+    { const eg = EG.checkPhone(m.phone, a.phone, hourNow()); if (eg) { if (eg.hint) return toast(a, eg.hint, '📞', false); funEgg(a, eg.id, { name: a.name, job: D.CAREERS[a.career]?.name || 'ว่างงาน', money: money(a.money) }, true); return; } }
     const o = byPhone.get(String(m.phone));
     if (!o || !o.ws) return toast(a, 'เลขหมายที่ท่านเรียก ไม่สามารถติดต่อได้ในขณะนี้ (ออฟไลน์)', '📵', false);
     if (blocks(o, a)) return toast(a, 'เลขหมายที่ท่านเรียก ไม่สามารถติดต่อได้ในขณะนี้', '📵', false);
@@ -5385,7 +5426,7 @@ function misNext(a) {
   const m = a.mis; m.i++;
   if (m.i < m.steps.length) { FX0(a, 'step'); markMe(a); return; }
   const t = now(), min = (t - m.t0) / 60000, early = t - m.t0 < m.limit * .5;
-  const pay = m.payFixed ? Math.round(m.payFixed * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car))) : Math.round((80 + 55 * Math.min(min, m.limit / 60000 * .5)) * (MIS.PAY[m.car] || 1) * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car)));
+  const pay = m.payFixed ? Math.round(m.payFixed * 1.4 * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car))) : Math.round((115 + 75 * Math.min(min, m.limit / 60000 * .5)) * (MIS.PAY[m.car] || 1) * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car)));
   a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, 1.5, m.car); stat(a, 'missions'); joy(a, 6); markMe(a);
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
   toast(a, `${m.icon} ภารกิจ "${m.title}" สำเร็จ! ใช้เวลา ${Math.floor(min)} นาที ${Math.round(min % 1 * 60)} วิ${early ? ' · ทำเร็ว โบนัส +25%' : ''} · ค่าจ้าง ${money(dd.gross ?? pay)}${dd.cap < 1 ? ` (เต็ม ${money(pay)} แต่วันนี้ทำงานเกิน ${dd.cap < .5 ? 5 : 3} ชม. ได้ ${Math.round(dd.cap * 100)}%)` : ''}${ded ? ` (หัก${ded}) เข้ากระเป๋า ${money(dd.net)}` : ''}`, '🏅');
@@ -5718,11 +5759,13 @@ function giveCatch(a, id) {
   }
   infect(a, 'injury', 0.02);
   if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.03);
-  if (!id) { markMe(a); return toast(a, 'ได้ขยะ 🥫 ... ไม่มีราคา', '🥫', false); }
+  if (!id) { a._fishBad = (a._fishBad || 0) + 1; if (a._fishBad >= 5) { a._fishBad = 0; funEgg(a, 'fish_unlucky'); } markMe(a); return toast(a, 'ได้ขยะ 🥫 ... ไม่มีราคา', '🥫', false); }
   addItem(a, id, 1); markMe(a); quest(a, 'fish'); stat(a, 'fish');
   { const pk = GR.fishDrop(a); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} จากการตกปลา`, '🔩'); }
   if (id === 'shark') stat(a, 'shark'); if (id === 'chest') stat(a, 'chest'); if (id === 'goldenfish') stat(a, 'goldenfish');
   const it = D.ITEMS[id], rar = it.rar || 1, rn = D.FISH_RARITY[rar] || '';
+  if (rar === 1 && (it.base || 0) <= 40) { a._fishBad = (a._fishBad || 0) + 1; if (a._fishBad >= 5) { a._fishBad = 0; funEgg(a, 'fish_unlucky'); } } else a._fishBad = 0;
+  { const h = hourNow(), atLake = a.cast?.pool === 'lake' || (areaId(a) === 'town' && ST.lk_float && dist(a, ST.lk_float) < 18); if (atLake && (h >= 19 || h < 4) && !EG.storeOf(a).lake_watch && Math.random() < 0.12) funEgg(a, 'lake_watch'); }
   if (rar >= 4) stat(a, 'epicfish');
   a.fishdex = a.fishdex || {}; const first = !a.fishdex[id]; a.fishdex[id] = (a.fishdex[id] || 0) + 1;
   stat(a, 'fishdex', Object.keys(a.fishdex).filter(k => D.ITEMS[k]?.rar).length, true);
@@ -6232,7 +6275,7 @@ function sendRosterNow() {
   const all = [...online.values()].map(a => ({ ...pubInfo(a), x: a.x, y: a.y, f: a.f, _h: hidden(a) })), npc = npcs.filter(npcVisible).map(npcInfo);
   const pub = JSON.stringify({ t: 'roster', players: all.filter(p => !p._h).concat(npc) });
   for (const o of online.values()) {
-    if (o.ws.readyState !== 1) continue;
+    if (o.ws?.readyState !== 1) continue;
     if (hidden(o)) o.ws.send(JSON.stringify({ t: 'roster', players: all.filter(p => !p._h || p.id === o.id).concat(npc) }));   // you still see yourself
     else o.ws.send(pub);
   }
@@ -6270,7 +6313,7 @@ function meView(a) {
     cook: a.cook ? { rid: a.cook.rid, hand: a.cook.hand, plated: a.cook.plated, until: a.cook.until, limit: a.cook.limit, comps: a.cook.comps.map(c => ({ ing: c.ing, ops: c.ops, k: c.k, at: c.at, t: c.t, prog: c.prog, ready: c.ready, burnt: c.burnt })) } : null,
     dogq: a.dogq ? { kind: a.dogq.kind || 'dog', stole: a.dogq.stole, dog: a.dogq.dog, name: a.dogq.name, owner: a.dogq.owner, x: a.dogq.x, y: a.dogq.y, t0: a.dogq.t0, until: a.dogq.until, hint: a.dogq.hint, hc: a.dogq.hc } : null, dogNext: a.dogNext || 0, thiefNext: a.thiefNext || 0, jgNext: a.jgNext || {},
     icu: null, icuNext: a.icuNext || 0,
-    friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: o && o.ws && o.hown ? (friendOf(o, a) ? 1 : 2) : 0, on: !!(o && o.ws && !hidden(o) && !isAdmin(o)), afk: !!(o && o.afk), where: o && o.ws ? (D.areaAt(o.x, o.y)?.name || D.areaAt(o.x, o.y)?.label || '') : '' }; }),
+    friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); const on = !!(o && o.ws && !hidden(o) && !isAdmin(o)); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: o && o.ws && o.hown ? (friendOf(o, a) ? 1 : 2) : 0, on, afk: !!(o && o.afk), where: on ? (D.areaAt(o.x, o.y)?.name || D.areaAt(o.x, o.y)?.label || '') : '', lastOff: on ? 0 : (o && !isAdmin(o) ? (o.lastOff || 0) : 0) }; }),
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
@@ -6565,7 +6608,7 @@ function lkOf(a) { if (!a.lk || a.lk.id !== D.LK.id) a.lk = { id: D.LK.id, days:
 function lkView(a) { const e = lkOf(a), d = dayKey(); return { t: 'lkv', on: lkOn() ? 1 : 0, days: e.days.length, need: D.LK.need, got: e.got, today: e.days.includes(d) ? 1 : 0, left: e.nd === d ? Math.max(0, D.LK.daily - e.n) : D.LK.daily, fest: lkFest() ? 1 : 0 }; }
 const lkRecent = [];   // the last floats (for floating together)
 const lkFloats = [];   // krathongs still on the water (5 min): players arriving later see them, with the floater's name
-const toArea = (area, msg) => { const m = JSON.stringify(msg); for (const o of online.values()) if (o.ws.readyState === 1 && areaId(o) === area) o.ws.send(m); };
+const toArea = (area, msg) => { const m = JSON.stringify(msg); for (const o of online.values()) if (o.ws?.readyState === 1 && areaId(o) === area) o.ws.send(m); };
 function lkFloat(a, s, m) {
   if (!lkOn()) return toast(a, 'ยังไม่ถึงช่วงเทศกาลลอยกระทง', '🏮', false);
   const K = D.LK.kinds[m.kind]; if (!K) return;
@@ -6741,11 +6784,47 @@ function onMessage0(ws, raw) {
         const wm = { t: 'chat', w: 1, id: a.id, name: a.name, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
         chatLog.push(wm); if (chatLog.length > 40) chatLog.shift();
         for (const o of online.values()) if (!blocks(o, a)) send(o, wm); botHear(a, text, true); nbWelcomeChat(a);
+        if (sig0337.until > now() && raw.includes('ฉันอยู่ตรงนี้')) { sig0337.until = 0; funEgg(a, 'signal_0337', { name: a.name }, true); feed(`📡✨ ${a.name} ตอบรับสัญญาณแทรก 03:37 เป็นคนแรกของเมือง!`); }
         return quest(a, 'chat');            // the chat box has no 'near' tab now, so town chat counts for the chat quests
       }
       if (!cd(a, 'chat', 800)) return;
       const msg = { t: 'chat', id: a.id, name: a.name, av: a.avatar, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
       const here = areaId(a);
+      {
+        const bdayN = npcs.find(n => n.fid && areaId(n) === here && dist(a, n) <= 5 && FOLK_DEF[n.fid] && folkBday(FOLK_DEF[n.fid]));
+        const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : null;
+        const eg = EG.checkChat(raw, {
+          hour: hourNow(),
+          rain: ev('rain'),
+          nearSquare: here === 'town' && ST.square && dist(a, ST.square) <= 8,
+          nearFountain: here === 'town' && ST.wish && dist(a, ST.wish) <= 7,
+          inTemple: here === 'temple',
+          inHaunt: here === 'haunt' || String(here || '').startsWith('r_haunt'),
+          inToxic: here === 'toxic',
+          bdayNpc: bdayDef ? bdayDef.name.replace(/\s*\(.*$/, '') : null,
+        });
+        if (eg) {
+          if (eg.id === 'ritual_3') {
+            const tNow = now();
+            for (const [uid, ts] of ritualLog) if (tNow - ts > 20000) ritualLog.delete(uid);
+            ritualLog.set(a.id, tNow);
+            if (ritualLog.size >= 3) {
+              const ids = [...ritualLog.keys()]; ritualLog.clear();
+              const nms = [];
+              for (const uid of ids) { const u = online.get(uid); if (u) { nms.push(u.name); funEgg(u, 'ritual_3', {}, true); } }
+              feed(`🕯️ น้ำพุกลางเมืองสั่นสะเทือน... ${nms.slice(0, 3).join(', ')} เพิ่งปลุกบางอย่างขึ้นมา!`);
+            } else toast(a, `🕯️ น้ำพุสั่นเบาๆ... เหมือนต้องมีคนช่วยเรียกพร้อมกันอีก ${3 - ritualLog.size} คน`, '🕯️');
+          } else if (eg.id === 'hood_5') {
+            const clue = EG.HOOD_LINES[Math.floor(Math.random() * EG.HOOD_LINES.length)];
+            funEgg(a, 'hood_5', { clue }, true);
+          } else if (eg.id === 'chat_sathu') {
+            const e0 = eggOf(a), dk = dayKey();
+            if (e0.sathuD !== dk) { e0.sathuD = dk; if (!funEgg(a, 'chat_sathu')) { joy(a, 10); addVirtue(a, 5); markMe(a); sendRoster(); toast(a, '🙏 สาธุ! จิตใจผ่องใส ความสุข +10 · ความดี +5', '🙏'); } }
+          } else if (eg.id === 'chat_hbd' && bdayDef) {
+            if (funEgg(a, 'chat_hbd', { npc: eg.npc })) folkAdd(a, bdayDef, 3, '🎂 อวยพรวันเกิด');
+          } else funEgg(a, eg.id, { name: a.name }, true);
+        }
+      }
       let heard = 0;
       for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
       const nb = bots().filter(n => n.area === here && dist(n, a) <= 14).length; heard += nb; botHear(a, text, false);
@@ -7145,7 +7224,7 @@ function onMessage0(ws, raw) {
       if (!o || o.career !== 'monk') return toast(a, 'เดินเข้าไปใกล้พระก่อน', '🙏', false);
       if (!it?.eat || !(a.inv[id] > 0)) return toast(a, 'ไม่มีอาหารชิ้นนี้ในกระเป๋า', '🎒', false);
       if (!cd(a, 'almsg', 8000)) return;
-      addItem(a, id, -1); addItem(o, id, 1); joy(a, 6); a.bless = Math.max(a.bless || 0, now()) + 10 * 60000; markMe(a); markMe(o);
+      addItem(a, id, -1); addItem(o, id, 1); joy(a, 6); a.bless = Math.max(a.bless || 0, now()) + 10 * 60000; stat(a, 'merit'); markMe(a); markMe(o);
       if (cd(o, 'almsxp', 30000, true)) addXp(o, .3);
       send(a, { t: 'tfx', kind: 'pray' });
       toast(o, `🙏 ${a.name} ใส่บาตร ${it.icon}${it.name}`, '🙏');
@@ -7593,7 +7672,7 @@ const fbPlayers = () => [...online.values()].filter(o => !o.down && zoneId(o) ==
 const fbNear = o => areaId(o) === 'town' && Math.abs(o.x - (FBP.x + FBP.w / 2)) < 30 && Math.abs(o.y - (FBP.y + FBP.h / 2)) < 22;   // close enough to see the pitch
 function fbSend(extra) {
   const m = JSON.stringify({ t: 'ball', x: +FB.x.toFixed(2), y: +FB.y.toFixed(2), vx: +FB.vx.toFixed(2), vy: +FB.vy.toFixed(2), sc: FB.sc, gk: FB.gk ? FB.gk.map(v => +v.toFixed(2)) : 0, ...extra });
-  for (const o of online.values()) if (o.ws.readyState === 1 && fbNear(o)) o.ws.send(m);
+  for (const o of online.values()) if (o.ws?.readyState === 1 && fbNear(o)) o.ws.send(m);
 }
 function fbTick(t, dt) {
   const ps = fbPlayers();
