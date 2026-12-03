@@ -2324,6 +2324,8 @@ const TOOLS = {
   rider:    { name: 'กล่องเก็บความร้อน', icon: '📦', up: [0, .1, .2, .35], fx: ['ค่าส่ง +10%', 'ค่าส่ง +20%', 'ค่าส่ง +35%'] },
 };
 require('./gear').addItems(ITEMS, TOOLS, CAREERS);   // 🛠️ equipment, parts, ore (server/gear.js): career tools take the shop's names + art
+// 🖼️ pixel pictures for shop items (public/assets/it/<id>.webp, tools/add_item_icons.py); the bag/shops show them through itemIco
+for (const id of 'water bread coffee bento snack drink noodle icecream choco painkiller medkit umbrella med_fever med_flu med_ors med_sleep med_vit fried_rice corn_soup grilled_fish tomyum durian_sweet omelet kaprao_moo milk_pudding steak beef_salad pork_rice kaprao somtam shabu fcbait bk_bread bk_croissant bk_donut bk_cupcake bk_choco bk_coconut bk_cheese bk_bday popcorn cottoncandy soda hotdog balloon parkplush thaitea kanomkrok sausage meatball quaileggs coconutice luukchup kanomthai offering malai amulet khaotom namlamyai wedcake petegg petegg2 petegg3 petegg4 py_duck py_cub py_bunny py_cat py_bear py_panda py_dino py_star'.split(' ')) if (ITEMS[id]) ITEMS[id].img = 'it/' + id;
 for (const t of Object.values(TOOLS)) if (!t.up && t.fx) t.fx = t.fx.map((f, i) => `${f} · ภารกิจ/มินิเกมอาชีพ +${[15, 30, 50][i]}%`);   // these tools also give the default mission/job-game pay boost (BOOST in index.js): say so
 const FURNITURE = {
   // gift: only from the 30-day login rewards (never sold in the shop); you keep them even without a house
