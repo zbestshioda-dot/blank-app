@@ -24,7 +24,7 @@ primary_region = 'sin'
 [[vm]]
   memory = '1gb'
   cpu_kind = 'shared'
-  cpus = 1
+  cpus = 4   # shared CPUs only get 1/16 of a core each before fly throttles: 1 was not enough (3–20 s freezes, 3 Dec)
 
 # 💾 players live on this volume (created by the first deploy, or: fly volumes create data --size 1 --region sin -a newlifetownth)
 [mounts]

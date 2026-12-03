@@ -8,6 +8,7 @@
 const { spawn, execSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const WS = require('ws'), D = require('../server/data'), MIS = require('../server/missions');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
+const FILL = +arg('fill', 0), PADKB = +arg('padkb', 50), HEAP = arg('heap', '900');   // --fill 1400: that many offline players of ~padkb KB each (the real town's size)
 const STEPS = String(arg('steps', '50,100,200')).split(',').map(Number), SEC = +arg('sec', 60), PORT = +arg('port', 3998), CPU = arg('cpu', '0');
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lt-load-')), ROOT = path.join(__dirname, '..'), PIN = '1234', URL = `ws://localhost:${PORT}/ws`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -15,7 +16,7 @@ const CARS = Object.keys(MIS.M).filter(c => D.CAREERS[c] && D.STATIONS.some(s =>
 
 let srv = null, log = '';
 async function boot() {
-  const node = [process.execPath, '--max-old-space-size=900', 'server/index.js'];
+  const node = [process.execPath, '--max-old-space-size=' + HEAP, 'server/index.js'];
   let cmd = node; try { execSync('command -v taskset'); cmd = ['taskset', '-c', CPU, ...node]; } catch { console.log('(no taskset: server not pinned to one core)'); }
   srv = spawn(cmd[0], cmd.slice(1), { cwd: ROOT, env: { ...process.env, PORT, DATA_DIR: DIR, WATCHDOG: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
   log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
@@ -50,6 +51,8 @@ async function prepare(n) {
     const car = CARS[i % CARS.length], st = D.STATIONS.find(s => s.id === 'staff_' + car);
     Object.assign(a, { career: car, created: 1, energy: 100, money: 5000, x: st.x, y: st.y, nb: null });
   }
+  const pad = 'ข้อความจดหมายของชาวเมือง '.repeat(Math.ceil(PADKB * 1024 / 2 / 25));   // Thai text: 2 bytes a letter in memory, like real saves
+  for (let i = 0; i < FILL; i++) all.push({ ...all[0], login: 'fill' + i, name: 'ชาวเมือง' + i, _pad: [...Array(20)].map((_, k) => pad.slice(k, k + pad.length / 20)) });
   fs.writeFileSync(f, JSON.stringify(all));
 }
 
