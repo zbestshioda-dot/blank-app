@@ -307,6 +307,19 @@ function ufoPilot(p, px, py, k, view, faceLeft) {
   ctx.save(); const g = ctx.createLinearGradient(px - rx, cy - ry, px + rx, cy + ry); g.addColorStop(0, 'rgba(225,240,255,.38)'); g.addColorStop(.5, 'rgba(190,215,255,.12)'); g.addColorStop(1, 'rgba(170,150,255,.22)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.restore();
 }
+// 🛺 open vehicles (tools/add_veh_set4.py): the driver sits inside. Per view [x toward the nose (× width), seat height (× height), how much of the vehicle's bottom covers the legs (× height)]
+const SEAT_IN = {
+  tuktuk: { side: [.22, .08, .36], front: [0, .12, .4], back: [0, .14, .48] },
+  samlor: { side: [.12, .34, .3], front: [0, .3, .35], back: [0, .3, .5] },
+  golf:   { side: [.08, .1, .4], front: [0, .12, .4], back: [0, .16, .48] },
+  etaen:  { side: [.1, .26, .45], front: [0, .26, .45], back: [0, .3, .55] },
+};
+function drawSeated(p, so, px, py, k, view, faceLeft) {
+  const c = so[view] || so.side, h = vehH(p.veh, view), w = (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS;
+  drawVeh(p.veh, view, faceLeft, px, py);
+  drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? -1 : 1) * c[0] * w : 0), py - c[1] * h, k, view, 0, faceLeft);
+  ctx.save(); ctx.beginPath(); ctx.rect(px - w, py - c[2] * h, w * 2, c[2] * h + TS * .3); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore();   // the vehicle's lower part over the legs
+}
 function drawRide(p, v, px, py, k, view, dir) {
   const faceLeft = dir === 'left', t = performance.now();
   if (v.kind === 'heli') py -= TS * (1.2 + Math.sin(t / 420) * .12);           // hovering above its shadow
@@ -320,6 +333,7 @@ function drawRide(p, v, px, py, k, view, dir) {
     if (p.veh === 'ufo') ufoPilot(p, px, py, k, view, faceLeft);
     if (v.kind !== 'moto') return;
   }
+  if (SEAT_IN[p.veh]) return drawSeated(p, SEAT_IN[p.veh], px, py, k, view, faceLeft);   // 🛺 open vehicles: the driver shows
   if (v.kind !== 'moto') return drawVeh(p.veh, view, faceLeft, px, py);          // in a car you only see the car
   if (p.veh === 'sleigh' && view !== 'side') {                                   // 🛷 front / back: the sleigh behind, the rider sitting in it, its lower half (panel / sack) over the legs
     const h = vehH('sleigh', view), w = (vehSpr('sleigh', view)?.[2] || 48) / atlas.tile * TS;
@@ -8050,6 +8064,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03seatIn', d: '3 ธ.ค.', items: ['🛺 ตุ๊กตุ๊ก สามล้อถีบ รถกอล์ฟ อีแต๋น: เห็นคนขับนั่งในรถแล้ว'] },
   { v: '2026-12-03moments1', d: '3 ธ.ค.', items: ['🧓 ลุงสมชายตื่นแล้ว! เรื่องใหม่ "กระดาษพับสามสิบปี" 10 บท (เปิดหลังจบเรื่องของหมอแพร) · ความลับของเบาะ 13', '☔ วันฝนตก ถ้าอยู่ในบ้าน เพื่อนชาวเมืองอาจมาเคาะประตูหา · 🌌 กลางคืนอยู่นอกบ้าน อาจมีคนมานั่งดูดาวด้วย', '🎪 ช่วงเทศกาลเมือง อาจเจอเรื่องไม่คาดคิด: เด็กหลง ไฟดับ แมวขโมยไส้กรอก ช่วยแล้วมีรางวัล', '☁️ จดหมายไม่ลงชื่อ ส่งมาสัปดาห์ละฉบับ รวม 7 ฉบับ ใครเขียนนะ?', '💌 ครบ 7 / 30 / 100 / 365 วันที่มาถึงเมือง ชาวเมืองที่สนิทที่สุดจะเขียนจดหมายมาหา', '📖 แก้เนื้อเรื่องให้ตรงกัน: รถสาย 99 เกิดเรื่องเมื่อ 30 ปีก่อน · คนแปลกหน้าแว่นดำบนรถผีย้ายไปยืนท้ายรถ'] },
   { v: '2026-12-03thaiRides', d: '3 ธ.ค.', items: ['🛺 รถใหม่ 10 คันที่โชว์รูม: ตุ๊กตุ๊ก, สองแถวแดง, อีแต๋น, ฟู้ดทรัค, รถกอล์ฟ, ATV, รถจิ๋วชมพู', '🚲 จักรยานตะกร้า กับ 🛺 สามล้อถีบ ราคาถูก ไม่ต้องมีใบขับขี่', '🛵 ซาเล้งพ่วงข้าง สัตว์เลี้ยงนั่งซ้อนท้ายได้'] },
   { v: '2026-12-03farmart', d: '3 ธ.ค.', items: ['🌱 ผักในสวนบ้านวาดใหม่ทั้ง 8 ชนิด เห็นโตทีละขั้น: เมล็ด → ต้นอ่อน → โตครึ่ง → ออกผล', '🧰 ปลูก/รดน้ำ/เก็บผัก ตัวละครถือถุงเมล็ด บัวรดน้ำ จอบ ให้เห็นจริง (คนอื่นในสวนเห็นด้วย)'] },
