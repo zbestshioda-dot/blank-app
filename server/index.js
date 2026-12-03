@@ -343,8 +343,8 @@ function yardFarm(a, m) {
     if (!pl) return toast(a, 'แปลงว่าง', '⚠️', false);
     if (pl[1] > now()) return toast(a, 'พืชยังไม่โต', '🌱', false);
     if (!spend(a, 6)) return;
-    const c = D.CROPS[pl[0]], n = rint(c.min, c.max) + Math.floor(lvl(a) / 3) + tier(a, 'farmer');
-    addItem(a, pl[0], n); delete a.ycrops[k]; addXp(a); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0;
+    const c = D.CROPS[pl[0]], n = rint(c.min, c.max) + Math.min(5, Math.floor(lvl(a, 'farmer') / 3)) + tier(a, 'farmer');
+    addItem(a, pl[0], n); delete a.ycrops[k]; addXp(a, 1, 'farmer'); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0;
     if (pl[0] === 'durian') stat(a, 'durian');
     ftool(a, 0); return toast(a, `เก็บเกี่ยว ${D.ITEMS[pl[0]].icon}${D.ITEMS[pl[0]].name} ได้ ${n} หน่วย`, '🧺');
   }
@@ -4652,8 +4652,8 @@ function act(a, m) {
       if (p[1] > now()) return toast(a, 'พืชยังไม่โต', '🌱', false);
       if (!spend(a, 6)) return;
       const c = D.CROPS[p[0]];
-      const n = rint(c.min, c.max) + Math.floor(lvl(a) / 3) + tier(a, 'farmer');
-      addItem(a, p[0], n); g.crops[s.n] = null; addXp(a); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0;
+      const n = rint(c.min, c.max) + Math.min(5, Math.floor(lvl(a, 'farmer') / 3)) + tier(a, 'farmer');
+      addItem(a, p[0], n); g.crops[s.n] = null; addXp(a, 1, 'farmer'); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0;
       if (p[0] === 'durian') stat(a, 'durian');
       infect(a, 'injury', 0.015);
       return toast(a, `เก็บเกี่ยว ${D.ITEMS[p[0]].icon}${D.ITEMS[p[0]].name} ได้ ${n} หน่วย`, '🧺');
@@ -7510,6 +7510,25 @@ function godAct(a, m) {
     if (x.ws) markMe(x);
     console.log('god money', a.login, x.login, d, why);
     return toast(a, `${x.login}: ${money(had)} → ${money(x.money)}`, '💰');
+  }
+  if (m.op === 'givebank') {                // 🏦 adjust player's bank balance (negative = deduct)
+    const x = accounts.get(String(m.login || '').toLowerCase()), n = Math.round(+m.n || 0), why = String(m.why || '').slice(0, 80).trim();
+    if (!x) return toast(a, 'ไม่พบไอดีนี้', '🔎', false);
+    if (!n || Math.abs(n) > 50000000) return toast(a, 'จำนวนเงินต้องไม่เป็น 0 และไม่เกิน 50,000,000', '🏦', false);
+    if (!isFinite(x.bank)) x.bank = 0;
+    const had = x.bank, d = Math.max(-had, n); x.bank = had + d; ledAdd(x, d, n > 0 ? '👑 แอดมินเพิ่มเงินธนาคาร' : '👑 แอดมินปรับลดเงินธนาคาร'); x.sd = true; dirty = true;
+    sysMail(x, d > 0 ? `🏦 แอดมินเพิ่มเงินในธนาคารให้คุณ ${money(d)}${why ? `\n\n${why}` : ''}` : `🏦 แอดมินปรับลดเงินในธนาคาร ${money(-d)}${why ? `\n\n${why}` : ''}`);
+    if (x.ws) markMe(x);
+    console.log('god bank', a.login, x.login, d, why);
+    return toast(a, `🏦 ${x.login}: ${money(had)} → ${money(x.bank)}`, '🏦');
+  }
+  if (m.op === 'resetxp') {                 // 🔄 reset a career's XP/level (e.g. office bug)
+    const x = accounts.get(String(m.login || '').toLowerCase()), car = String(m.car || 'office');
+    if (!x) return toast(a, 'ไม่พบไอดีนี้', '🔎', false);
+    x.xp = x.xp || {}; const oldLv = lvl(x, car); x.xp[car] = 0; x.sd = true; dirty = true;
+    if (x.ws) { markMe(x); sendRoster(); }
+    console.log('god resetxp', a.login, x.login, car, oldLv);
+    return toast(a, `🔄 รีเซ็ต Lv.${car} ของ ${x.login} (${oldLv} → 1) แล้ว`, '🔄');
   }
   if (m.op === 'givegems') {                // give (or take back) diamonds to one player, with a mail telling them why
     const x = accounts.get(String(m.login || '').toLowerCase()), n = Math.round(+m.n || 0), why = String(m.why || '').slice(0, 80).trim();
