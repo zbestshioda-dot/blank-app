@@ -84,6 +84,7 @@
       <form id="cbForm" autocomplete="off"><input id="cbIn" maxlength="120" placeholder="แตะเพื่อพิมพ์ · แชทโลก (ทุกคนในเมืองเห็น)"><button type="submit" class="primary">ส่ง</button></form>
     </div>
     <button id="cbOpen" class="hidden"><img class="hudI" src="assets/hud/chat.webp?v=1" alt=""> แชท <b id="cbNew"></b></button>
+    <button id="goHomeBtn" class="hidden" type="button" title="วาร์ปกลับบ้านทันที">🏠 กลับบ้าน</button>
     <button id="mailFab" class="hidden" title="มีจดหมายใหม่ · แตะเพื่ออ่าน"><img class="hudI" src="assets/hud/mail.webp?v=1" alt="✉️"><b id="mailFabN"></b></button>
   </div>
   <div id="reqs"></div>
@@ -142,10 +143,12 @@
   <form id="loginForm" class="box" autocomplete="off" novalidate>
     <button type="button" class="primary" id="startBtn">▶ เข้าเมืองเลย!</button><button type="button" id="otherAcct" class="linkBtn">ใช้บัญชีอื่น</button>
     <div class="lfHead"><img class="lfLogo" src="assets/ui/logo.webp?v=1" alt="Lifetown"><div><h2>Lifetown ชีวิตนี้เลือกได้</h2><small>LIFE TOWN · เล่นฟรี ไม่ต้องโหลดแอป</small></div></div>
-    <div class="lfSteps"><span><b>1</b> ตั้ง ID + PIN</span><i>›</i><span><b>2</b> สร้างตัวละคร</span><i>›</i><span><b>3</b> เริ่มใช้ชีวิต</span></div>
+    <div class="authTabs" id="authTabs"><button type="button" class="on" data-auth="login">🔑 เข้าสู่ระบบ</button><button type="button" data-auth="register">✨ สมัครสมาชิก</button></div>
     <label class="fld"><i>👤</i><input id="inName" maxlength="16" placeholder="ID ของคุณ เช่น somchai99" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
-    <small class="hint">ID ใช้ภาษาอังกฤษและตัวเลขเท่านั้น</small>
+    <small class="hint">ID ใช้ภาษาอังกฤษและตัวเลข 2–16 ตัว</small>
     <label class="fld"><i>🔑</i><input id="inPin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="PIN 4-8 หลัก" type="password" required><button type="button" id="pinEye" title="แสดง/ซ่อน PIN">👁</button></label>
+    <label class="fld hidden" id="pin2Wrap"><i>🔒</i><input id="inPin2" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="ยืนยัน PIN อีกครั้ง" type="password"></label>
+    <label class="regAgree hidden" id="regAgreeWrap"><input type="checkbox" id="regAgree"><span>ยอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> และ <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a> (จำกัด 2 บัญชี/เครื่อง)</span></label>
     <div id="loginErr"></div>
     <button class="primary" type="submit" id="loginGo"><span>🚪 เข้าเมือง</span></button>
     <button type="button" id="guestBtn" style="margin-top:6px;width:100%;background:#fff3d6;color:#5a3620;border:2px solid #c9a45a;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer">👀 ลองเดินชมเมืองก่อน (ไม่ต้องสมัคร)</button>

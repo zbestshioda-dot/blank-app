@@ -767,12 +767,26 @@ function gLinkOpen() {
     gButton($('#gLinkBtn'), 300);
   });
 }
+let authMode = 'login';
+function setAuthMode(m) {
+  authMode = m === 'register' ? 'register' : 'login';
+  document.querySelectorAll('#authTabs button').forEach(b => b.classList.toggle('on', b.dataset.auth === authMode));
+  $('#pin2Wrap')?.classList.toggle('hidden', authMode !== 'register');
+  $('#regAgreeWrap')?.classList.toggle('hidden', authMode !== 'register');
+  const go = $('#loginGo'); if (go?.firstElementChild) go.firstElementChild.textContent = authMode === 'register' ? '✨ สมัครสมาชิก' : '🚪 เข้าเมือง';
+  $('#loginErr').textContent = '';
+}
+document.querySelectorAll('#authTabs button').forEach(b => b.onclick = () => setAuthMode(b.dataset.auth));
 $('#loginForm').onsubmit = e => {
   e.preventDefault();
   const nm = $('#inName').value.trim(), pn = $('#inPin').value.trim();
   if (nm.length < 2) { $('#loginErr').textContent = 'กรอก ID อย่างน้อย 2 ตัวก่อนครับ'; $('#inName').focus(); return; }
   if (!/^\d{4,8}$/.test(pn)) { $('#loginErr').textContent = 'PIN ต้องเป็นตัวเลข 4–8 หลัก (0-9)'; $('#inPin').focus(); return; }
-  creds = { name: nm, pin: pn };
+  if (authMode === 'register') {
+    if ($('#inPin2').value.trim() !== pn) { $('#loginErr').textContent = 'PIN ยืนยันไม่ตรงกัน กรุณากรอกให้เหมือนกัน'; $('#inPin2').focus(); return; }
+    if (!$('#regAgree')?.checked) { $('#loginErr').textContent = 'กรุณาติ๊กยอมรับข้อตกลงและนโยบายความเป็นส่วนตัวก่อนสมัคร'; return; }
+  }
+  creds = { name: nm, pin: pn, mode: authMode };
   $('#loginErr').textContent = '';
   loginBusy(true); wantLogin = true; connect();
 };
@@ -999,6 +1013,7 @@ function handle(m) {
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
+    case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
@@ -1247,7 +1262,7 @@ function drawHeads(X, Y) {
     const lines = wrapText(h.text, maxW - 28), w = Math.max(...lines.map(l => textW(l))) + 28, hh = lines.length * lh + 14;
     by -= hh + 4; const y = by + (1 - Math.min(1, age / 180)) * 8;
     ctx.globalAlpha = Math.max(0, a);
-    ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
     ctx.fillStyle = h.ok ? 'rgba(48,30,12,.9)' : 'rgba(70,22,14,.92)'; ctx.beginPath(); ctx.roundRect(cx - w / 2, y, w, hh, 13); ctx.fill();
     ctx.shadowColor = 'transparent'; ctx.strokeStyle = h.ok ? '#d9b25a' : '#e0574a'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = '#fff6e0'; lines.forEach((l, k) => ctx.fillText(l, cx, y + 7 + lh * (k + .5)));
@@ -2461,7 +2476,7 @@ function frame(t) {
   const idle = performance.now() - Math.max(lastInput, liveT) > 1500 && !joy;
   if (ECO && !cvNew && (idle ? t - frameT < 30 : t - frameT < 14)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
   dlgTick();
-  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); if (placing && !atHome) endPlace(); }
+  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
   const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
   // my own movement uses a smoothed frame time: a single slow frame (a hiccup on a phone) is spread out instead of jumping
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
@@ -2709,7 +2724,7 @@ function draw(t) {
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
       else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
-      else { if (e[3]) { ctx.save(); ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); }   // ✨ legend crafted pieces glow
+      else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
         sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
     else if (k === 5) drawCar(e, X, Y);
@@ -2750,7 +2765,7 @@ function draw(t) {
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
     if (s.type === 'proj') sign(`🏗️ สร้างเมืองด้วยกัน${PROJ?.cur ? ` · ${Math.floor(PROJ.cur.got / PROJ.cur.goal * 100)}%` : ''}`, px, py - TS * 2.6 + Math.sin(t / 500) * 3, { size: TS * .42, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' });   // big floating sign over the donation box
     if (s.type === 'craft') sign('🔨 โรงช่างคราฟ ✨', px + TS * .5, py - TS * 3 + Math.sin(t / 500) * 3, { size: TS * .5, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
-    if (s.type === 'square') { sign('📋 ประกาศเมือง', px, py - TS * 1.7 + Math.sin(t / 380 + s.x) * 3, { size: TS * .34, bg: 'rgba(120,75,35,.95)', border: '#ffd77a' }); continue; }   // the town notice board: a named sign, not a bare emoji
+    if (s.type === 'square') { sign('📋 ประกาศเมือง', px, py - TS * 2.55 + Math.sin(t / 380 + s.x) * 3, { size: TS * .34, bg: 'rgba(120,75,35,.95)', border: '#ffd77a' }); continue; }   // the town notice board: a named sign, not a bare emoji
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     ctx.font = `${Math.round(TS * (isNear ? .7 : .55))}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff';
     ctx.fillText(s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon, px, py - TS * (s.type === 'lot' || s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3);
@@ -3205,7 +3220,7 @@ function runCrash(quit) {
 function runFrame(now) {
   const R = RUN; if (!R) return;
   const cv = $('#runCv'); if (!cv) return;
-  const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  const W = innerWidth, H = innerHeight, dpr = Math.min(TOUCH_UI ? 1.5 : 2, devicePixelRatio || 1);
   if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const dt = Math.min(.05, (now - R.last) / 1000); R.last = now;
@@ -4400,7 +4415,7 @@ function drawGhostW(g, X, Y, t) {
     ctx.save(); ctx.globalAlpha = .8 + Math.sin(t / 600 + k) * .12; ctx.imageSmoothingEnabled = false; ctx.drawImage(GHOST_IMG, fr * 96, 0, 96, 112, px - gw / 2, py - gh + u * .3, gw, gh); ctx.restore();
     const fs = Math.max(10, Math.round(u * .24)); return sign(`👻 ${g.name}`, px, py - gh + u * .1, { size: fs, bg: 'rgba(60,80,120,.8)' });
   }
-  ctx.save(); ctx.globalAlpha = .62 + Math.sin(t / 600 + k) * .12; ctx.shadowColor = '#bfe8ff'; ctx.shadowBlur = u * .3; ctx.fillStyle = '#eef6ff';
+  ctx.save(); ctx.globalAlpha = .62 + Math.sin(t / 600 + k) * .12; if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = '#bfe8ff'; ctx.shadowBlur = u * .3; } ctx.fillStyle = '#eef6ff';
   ctx.beginPath(); ctx.moveTo(px - w / 2, py); ctx.arc(px, py - h + w / 2, w / 2, Math.PI, 0); ctx.lineTo(px + w / 2, py);
   for (let i = 3; i >= 0; i--) ctx.quadraticCurveTo(px - w / 2 + (i + .5) * w / 4, py + (i % 2 ? -u * .12 : u * .12) * Math.sin(t / 300 + i), px - w / 2 + i * w / 4, py);
   ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#334'; ctx.beginPath(); ctx.arc(px - w * .17, py - h * .62, u * .06, 0, 7); ctx.arc(px + w * .17, py - h * .62, u * .06, 0, 7); ctx.fill(); ctx.restore();
@@ -4654,10 +4669,16 @@ function hgHtml(st) {
   const L = HGL; if (!L || Date.now() - L._t > 5000) send({ t: 'act', st, a: 'view' });
   if (!L) return '<h2>🏚️ บ้านผีสิง</h2><div class="sub">กำลังโหลด...</div>';
   const mm = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
+      const pt = L.party, onFr = (me.friends || []).filter(f => f.on);
+      const ptBox = pt ? `<div class="jobbox ok" style="margin:8px 0"><b>👥 ตี้บ้านผีสิงของคุณ · ห้อง ${esc(pt.code)}</b> (${pt.mem.length}/3)<br><small>สมาชิก: ${pt.mem.map(esc).join(', ')}</small>
+        ${onFr.length && pt.mem.length < 3 ? `<div class="rowf" style="margin-top:6px"><select id="hgInvSel" style="flex:1">${onFr.map(f => `<option value="${esc(f.p)}">🟢 ${esc(f.n)}</option>`).join('')}</select>${B('📨 ชวนเพื่อน', { fn: 'hgInvFriend' }, 'good')}</div>` : ''}
+        <div class="grid2" style="margin-top:6px">${pt.lead ? B('🚪 เริ่มเข้าบ้านเลย!', { t: 'haunt', op: 'pstart' }, 'primary', pt.mem.length < 2) : '<small>รอหัวตี้กดเริ่ม...</small>'}${B('❌ ออกตี้', { t: 'haunt', op: 'pleave' }, 'warn')}</div></div>`
+        : `<div class="jobbox" style="margin:8px 0"><b>👥 ตั้งตี้บ้านผีสิงเอง (2–3 คน)</b><div class="rowf" style="margin-top:6px">${B('➕ สร้างห้องตี้', { t: 'haunt', op: 'pcreate' }, 'good')}<input id="hgCodeIn" inputmode="numeric" maxlength="4" placeholder="รหัส 4 หลัก" style="width:96px">${B('🔑 เข้าตี้', { fn: 'hgJoinCode' }, 'primary')}</div></div>`;
   return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><img src="assets/haunt_banner.webp?v=1" alt="" style="width:100%;border-radius:10px;image-rendering:pixelated;margin:4px 0">
     <div class="sub">🗝️ หากุญแจ 3 + ของทำพิธี 4 → 🕯️ ทุกคนยืนบนเทียนในห้องตั้งศพ → 🚪 หนีออกประตูหน้า · ${L.mins} นาที</div>
     <div class="jobbox">😱 โดนจับ = ขวัญหนี ให้เพื่อนมาผูกข้อมือ · 📜 เจอผ้ายันต์กันจับได้ 1 ครั้ง · 🙏 ห้องตั้งศพผีเข้าไม่ได้<br>💰 ทีม ${money(L.win[0])}–${money(L.win[1])} (ค่าเข้า ${money(L.fee)}) · คนเดียว ${money(L.soloWin?.[0] || 0)}–${money(L.soloWin?.[1] || 0)} ฟรี · วันละ ${L.perDay} รอบ (${L.n}/${L.perDay})${L.best ? `<br>⏱️ สถิติทีมของคุณ ${mm(L.best)} นาที` : ''}</div>
-    <div class="sub">คิว: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนนับถอยหลัง 10 วิ · บ้านว่าง ${L.free}/3</div>
+    ${ptBox}
+    <div class="sub">คิวสุ่ม: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนนับถอยหลัง 10 วิ · บ้านว่าง ${L.free}/3</div>
     ${L.inQ || L.sl ? B('❌ ยกเลิก', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big') + B('🕯️ เล่นคนเดียว', { t: 'act', st, a: 'solo' })}
     ${B(hgNoScare() ? '😱 เปิดจั๊มสแกร์' : '🙈 ปิดจั๊มสแกร์', { fn: 'hgNoScare' })}${L.wins ? `<div class="sub">🏆 หนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
 }
@@ -4712,7 +4733,7 @@ function drawShaman(X, Y, t) {
   if (SHM_IMG.complete && SHM_IMG.naturalWidth) {
     const row = [0, 2, 1, 2][s.f], col = s.wait > 0 ? 1 : [0, 1, 2, 1][Math.floor(s.walk) % 4];
     ctx.save(); ctx.translate(px, py); if (s.f === 3) ctx.scale(-1, 1);
-    ctx.imageSmoothingEnabled = false; ctx.shadowColor = `rgba(200,20,30,${.55 + Math.sin(t / 350) * .2})`; ctx.shadowBlur = u * .35;   // faint smoky red aura round his outline
+    ctx.imageSmoothingEnabled = false; if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = `rgba(200,20,30,${.55 + Math.sin(t / 350) * .2})`; ctx.shadowBlur = u * .35; }   // faint smoky red aura round his outline
     ctx.drawImage(SHM_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.shadowBlur = u * .12; ctx.drawImage(SHM_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.restore();
     for (let k = 0; k < 4; k++) { const ph = (t / 2600 + k / 4) % 1; ctx.globalAlpha = (1 - ph) * .22; ctx.fillStyle = '#8a1420'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 700 + k * 1.7) * w * .35, py - h * (.15 + ph * .8), u * (.12 + ph * .18), 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // drifting smoke
     const nm = 'หมอผีสายดำ', fs = Math.max(10, Math.round(u * .28)); ctx.font = `bold ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -5983,6 +6004,8 @@ const FN = {
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
   tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .45)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
   jOpen(m) { if (panel) { panel.open = m.id; refreshPanel(true); } },
+  hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
+  hgInvFriend(m, root) { const ph = root.querySelector('#hgInvSel')?.value; if (!ph) return toast('เลือกเพื่อนออนไลน์ก่อน', '🏚️', false); send({ t: 'haunt', op: 'pinvite', phone: ph }); },
   hgNoScare() { try { localStorage.setItem('lt_noscare', hgNoScare() ? '0' : '1'); } catch { } refreshPanel(true); },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
   folkTab(m) { if (panel) { panel.tab = m.tab; refreshPanel(true); } },
@@ -6174,7 +6197,7 @@ const FN = {
   modMute(m) { const v = prompt(`🔇 ปิดแชท+จดหมาย ${m.n} กี่นาที? (0 = เปิดคืน, สูงสุด 1440)`, '30'); if (v != null && v !== '') send({ t: 'mod', op: 'mute', ...(m.login ? { login: m.login } : { id: m.to }), min: +v || 0 }); },
   modKick(m) { const why = prompt(`👢 เตะ ${m.n} ออกจากเกม 10 นาที\nเหตุผล (ผู้เล่นจะเห็น):`); if (why != null) send({ t: 'mod', op: 'kick', ...(m.login ? { login: m.login } : { id: m.to }), why }); },
   modProf(m) { if (P.has(m.pid)) openPanel({ kind: 'player', pid: m.pid, from: 'friends' }); else toast('ผู้เล่นออฟไลน์ไปแล้ว', '⚪'); },
-  folkGo(m) { const o = P.get(m.id); if (!o) return toast('ยังไม่เห็นตัวตอนนี้ ลองดูที่แผนที่หรือเดินแถวใจกลางเมือง', '📍', false); closePanel(); setGuide({ player: m.id }, false, true); },
+  folkGo(m) { const o = m.id != null && P.get(m.id); const f = m.fid ? folkById(m.fid) : null; const x = o ? o.x : (f?.x ?? m.x), y = o ? o.y : (f?.y ?? m.y), ar = o ? areaOf(o.x, o.y)?.id : (f?.area ?? m.area), nm = o ? o.name : (f?.name || m.name || 'NPC'); if (x == null || y == null || !ar) return toast('ยังไม่พบพิกัดของ NPC นี้ตอนนี้', '📍', false); closePanel(); setGuide(o ? { player: o.id, label: nm } : { x, y, area: ar, label: nm }, false, true); },
   modReload() { modReps = null; send({ t: 'mod', op: 'reps' }); },
   modDone(m) { send({ t: 'mod', op: 'done', bt: m.bt, login: m.login }); },
   godUnban(m) { if (confirm(`ปลดแบน ${m.login}?`)) send({ t: 'god', op: 'unban', login: m.login }); },
@@ -7359,7 +7382,7 @@ function msPanel() {
   const chs = v.chs.map((t, i) => `<div class="msCh ${i < v.ch || v.end ? 'done' : i === v.ch ? 'on' : ''}">${i < v.ch || v.end ? '✅' : i === v.ch ? '▶' : '🔒'} บทที่ ${i + 1} · ${i <= v.ch ? esc(t) : '???'}</div>`).join('');
   const npcCard = f ? `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.55)">${folkFace(f, 44)}<div><b>${esc(f.name)}</b>${f.about ? `<small style="display:block">${esc(f.about)}</small>` : ''}${f.doing ? `<small style="display:block">📌 ตอนนี้อยู่ที่: ${esc(f.doing)}</small>` : ''}</div></div>` : '';
   const act = !st ? '' : st.k === 'choice' ? B('💬 ตัดสินใจ', { fn: 'msAsk' }, 'primary') : st.k === 'scene' ? B('🎬 ดูฉากต่อ', { fn: 'msAdv' }, 'primary')
-    : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : (f && f.npc != null ? B('📍 หาตัว', { fn: 'folkGo', id: f.npc }) : '')}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
+    : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : (f && f.npc != null ? B('📍 หาตัว', { fn: 'folkGo', id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name }) : '')}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
   const cur = v.end ? `<div class="msNow"><b>🏁 จบรอบที่ ${v.run} แล้ว</b><small>อยากรู้ว่าถ้าเลือกต่างไปจะเป็นยังไง? เริ่มรอบใหม่ได้เลย เงิน บ้าน อาชีพ ไอเทม และความสนิทยังอยู่ครบ</small>${B(`🔁 เริ่มเนื้อเรื่องรอบที่ ${v.run + 1}`, { fn: 'msNew' }, 'primary')}</div>`
     : `<div class="msNow"><b>บทที่ ${v.ch + 1} "${esc(v.chs[v.ch])}" · ขั้น ${v.si + 1}/${v.sn}</b><small>${esc(msHint(st))}</small>${npcCard}<div class="rowf" style="margin-top:6px">${act}</div></div>`;
   const ends = v.endings.map(e => `<div class="msEnd ${e.name ? 'got' : ''}">${e.name ? `<img src="/assets/end/${e.k}.webp" alt="" loading="lazy">` : '<i>❔</i>'}<b>${e.tag}</b><small>${e.name ? esc(e.name) + ` · รอบ ${e.run}` : esc('คำใบ้: ' + e.hint)}</small></div>`).join('');
@@ -8230,6 +8253,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04partyauth', d: '4 ธ.ค.', items: ['🔑 แยกหน้าเข้าสู่ระบบและสมัครสมาชิกชัดเจน (มีช่องยืนยัน PIN และจำกัด 2 บัญชี/เครื่อง)', '🏚️ บ้านผีสิงสร้างห้องตี้เองได้แล้ว (รหัส 4 หลัก + ชวนเพื่อนในรายชื่อ) · 🏠 เพิ่มปุ่มกลับบ้านทันทีเล็ก ๆ ใต้แชท', '🧭 แก้นำทางหาตัว NPC ให้พาไปพิกัดจริงทุกห้อง · ⚡ ลดแลคบนมือถือ · 📋 ขยับป้ายประกาศเมืองขึ้นเหนือบอร์ดไม่บังชื่อ NPC และนำนายกปลอมตัวออก'] },
   { v: '2026-12-04fishbag', d: '4 ธ.ค.', items: ['🎣 หน้าขายปลาโฉมใหม่แบบช่องไอคอน แตะล็อกปลาที่อยากเก็บ (🔒) และกดขายปลาทั้งหมดที่ไม่ได้ล็อกได้ในปุ่มเดียว', '🎒 กระเป๋าเพิ่มช่องค้นหาไอเทม · 📕 แยกแถบเควสต์เนื้อเรื่องหลักมาไว้เหนือเควสต์รายวัน เห็นชัดตลอดเวลา', '👀 แก้โหมดลองเดินชมเมืองให้โหลดแผนที่ปกติและเดินสำรวจได้ลื่นไหลแล้ว'] },
   { v: '2026-12-04qol11', d: '4 ธ.ค.', items: ['🔑 แก้ปัญหาสมัครใหม่/ลองชมเมืองเข้าไม่ได้ · 🎁 คืนปุ่มกล่องของขวัญ 7 วันในแนวตั้ง · 📕 แถบเนื้อเรื่องหลักไม่หายหลังรับงานอาชีพ', '🗺️ แผนที่สลับดูสถานที่ / จุด NPC ได้ และกดนำทางจะหยุดรอหน้าประตู · 🧭 แก้เควสหาป้าสมใจ/พี่ดำไม่พาไปมั่ว · 🍡 ใส่คำใบ้ซื้อลูกชุบที่สวนสนุก', '💬 ลากขยายขนาดกล่องแชทได้ (มุมขวาบนกล่องแชท) · 😌 ย้ายปุ่มพักและอิโมจิออกมากดได้ทันที · 🚪 แจ้งเตือนให้ออกนอกอาคารเมื่อรับเควสในตึก'] },
   { v: '2026-12-03guestoptin', d: '3 ธ.ค.', items: ['👀 เพิ่มโหมด "ลองเดินชมเมือง" เข้าเดินดูเมืองก่อนได้โดยไม่ต้องสมัครสมาชิก', '🧟🐺 อีเวนต์คืนปล่อยผีและคืนหมาป่าจะมีหน้าต่างถามยืนยันเข้าร่วมก่อนเริ่มทุกครั้ง (ไม่บังคับดึงคนไม่สะดวกเล่น)', '🐄 แก้บัคภารกิจคนเลี้ยงสัตว์ส่งนมสดร้านเบเกอรี่พาออกทะเล และอัปเดตลิงก์แชร์เกม'] },
@@ -11913,6 +11937,7 @@ function drawLights(X, Y, dark) {
 // ------------------------------------------------------------------ navigation across maps
 const GATE_TO = { field_in: 'field', town_from_field: 'town', temple_in: 'temple', town_from_temple: 'town', farm_in: 'farm', town_from_farm: 'town', housing_in: 'housing', town_from_housing: 'town', park_in: 'park', town_from_park: 'town' };
 function targetOf(key) {
+  if (key && typeof key === 'object') return key;
   if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าอนุสรณ์', area: 'town' };
   if (key === 'nbwater') return { x: 72.2, y: 52.6, label: 'ริมทะเลสาบ (ยืนริมน้ำแล้วกดปุ่มใหญ่)', area: 'town' };   // 🌱 where a newcomer fishes: the lake edge they were born at (server D.NB_SPAWN) (the lake's own fishing spot)
   if (key && key[0] === 'p' && /^p\d+$/.test(key)) { const p = P.get(+key.slice(1)); return p && { player: p.id, label: p.name }; }
@@ -13190,6 +13215,7 @@ $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
 { const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
+if ($('#goHomeBtn')) $('#goHomeBtn').onclick = () => { FX.play('click'); send({ t: 'gohome' }); };
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
 let rideHold = 0, rideLong = false;   // 🔑 long-press the ride button = pick a car (a 📌 favourite skips the picker)
