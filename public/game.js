@@ -1421,9 +1421,10 @@ function paintQuestBox() {
   $('#qBox').classList.remove('nb');
   { const hd = $('#qBox .qHead span'); if (hd && hd.textContent !== '📜 เควสต์วันนี้') { hd.textContent = '📜 เควสต์วันนี้'; box.dataset.h = ''; } }
   if (!q) return;
+  const jt = me.jobTip ? `<div class="qRow cur"><i>💼</i><span>${esc(me.jobTip)}</span></div>` : '';
   const done = q.list.filter(x => x.done).length; $('#qCount').textContent = `${done}/3`;
   const first = q.list.findIndex(x => !x.done);
-  const html = q.list.map((x, i) => {
+  const html = jt + q.list.map((x, i) => {
     const tgt = x.type === 'earn' ? CAREER_TARGET[me.career] : questTgt(x.type);
     return `<button class="qRow ${x.done ? 'done' : ''} ${i === first ? 'cur' : ''}" data-q="${x.done ? '' : tgt || ''}"><i>${x.done ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(x.text)} <small>(${Math.min(x.p, x.n)}/${x.n})</small>${i === first && tgt ? '<em>› แตะเพื่อเดินไปอัตโนมัติ</em>' : ''}</span></button>`;
   }).join('') + `<button class="qRow rew" data-open-r="1"><i>🎁</i><span>รางวัลความคืบหน้า${achTodo().length ? ' <i class="dot"></i>' : ''} <small>เข้าเกม ${me.login?.streak || 0} วันติด</small></span></button><button class="qRow more" data-open-q="1"><span>ดูเควสต์ทั้งหมด ›</span></button>`;
@@ -8117,7 +8118,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที ไม่ต้องงงว่าไปไหนต่อ'] },
+  { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['💼 สมัครงานใหม่ มีกล่องบอกวิธีทำงานแรกในเควสต์จนกว่าจะทำงานเสร็จครั้งแรก','🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที'] },
   { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
   { v: '2026-12-03hood', d: '3 ธ.ค.', items: ['🕯️ ตัวละครใหม่ "คนคลุมฮู้ด" รอผู้เล่นใหม่ที่วัดในวันที่ 2 เล่าความลับของตั๋วสาย 99'] },
   { v: '2026-12-03cliff', d: '3 ธ.ค.', items: ['🔒 ได้ไข่แล้ว มีข้อความค้างคาในแชทมือถือ "พรุ่งนี้มาเจอที่หลังวัด" ให้กลับมาดูตอนต่อไป'] },
