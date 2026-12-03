@@ -8118,6 +8118,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03schoolfix', d: '3 ธ.ค.', items: ['🎓 แก้บัค: กด "ใช้บริการ" ผอ.ประเสริฐ แล้วหน้าต่างไม่เปิด/ค้างเป็นธนาคาร ตอนนี้เปิดหน้ามหาวิทยาลัยได้ปกติ'] },
   { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['💼 สมัครงานใหม่ มีกล่องบอกวิธีทำงานแรกในเควสต์จนกว่าจะทำงานเสร็จครั้งแรก','🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที'] },
   { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
   { v: '2026-12-03hood', d: '3 ธ.ค.', items: ['🕯️ ตัวละครใหม่ "คนคลุมฮู้ด" รอผู้เล่นใหม่ที่วัดในวันที่ 2 เล่าความลับของตั๋วสาย 99'] },
@@ -10216,7 +10217,7 @@ function renderPanel(p) {
       const rows = ['medicine'].map(id => {
         const l = L[id], has = lic(id), blocked = l.need && !lic(l.need);
         const c = Object.values(G.careers).find(c => (c.need || []).includes(id));
-        return itemRowRaw(l.icon, l.name, `ปลดล็อกอาชีพ ${c.name}${l.need ? ` · ต้องจบ${L[l.need].name}ก่อน` : ''}`, has ? '<span class="tag">มีแล้ว ✓</span>' : B(money(l.price), { t: 'act', st, a: 'learn', lic: id }, 'good', blocked));
+        return itemRowRaw(l.icon, l.name, `${c ? 'ปลดล็อกอาชีพ ' + c.name : 'ใบรับรอง'}${l.need ? ` · ต้องจบ${L[l.need].name}ก่อน` : ''}`, has ? '<span class="tag">มีแล้ว ✓</span>' : B(money(l.price), { t: 'act', st, a: 'learn', lic: id }, 'good', blocked));
       }).join('');
       return `<h2>🎓 มหาวิทยาลัย</h2><div class="sub">${hoursTxt('school')} · ลงทะเบียนที่นี่ แล้ว<b>นั่งเรียนที่โต๊ะเรียน</b>ตามเวลา · สอบใบขับขี่ย้ายไปที่โชว์รูมรถแล้ว</div><div class="list">${degRow}${rows}</div>`;
     }
