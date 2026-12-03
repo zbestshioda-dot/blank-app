@@ -2428,11 +2428,11 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
   #evBtn{display:flex;align-items:center;justify-content:center;position:relative}
   #evBtn em{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:#e8453c;color:#fff;font:700 10px/16px var(--ui);font-style:normal;text-align:center;border:1.5px solid #fff}
   #evBtn em:empty{display:none}
-  #topBar:not(.evOpen)>.tile:not(#evBtn){display:none!important}
+  #topBar:not(.evOpen)>.tile:not(#evBtn):not(#ev7Btn){display:none!important}
   #topBar.evOpen #evBtn{background-image:url(assets/ui/k_slot_on.png)}
   #eyeBtn{top:calc(env(safe-area-inset-top) + 222px)!important;right:calc(48px + env(safe-area-inset-right))!important}
   #qBox:not(.nb){width:auto!important;display:inline-flex;padding:3px 8px!important;cursor:pointer}
-  #qBox:not(.nb) #qList,#qBox:not(.nb) #msLine,#qBox:not(.nb) #coopLine,#qBox:not(.nb) #cardToggle{display:none!important}
+  #qBox:not(.nb){flex-direction:column;align-items:flex-start}#qBox:not(.nb) #qList,#qBox:not(.nb) #coopLine,#qBox:not(.nb) #cardToggle{display:none!important}
   #qBox:not(.nb) .qHead span{display:none}#qBox:not(.nb) .qHead::before{content:'📜';font-size:16px}   /* (not font-size:0: Android's minimum font size still drew the old 📜 under it) */
   #qBox:not(.nb) .qHead{gap:4px}#qBox:not(.nb) #qCount{font-size:13px;font-weight:700}
   #thumbs:not(.more) #rideBtn:not(.on){display:none!important}
@@ -2676,3 +2676,11 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #card.v2 #qBox .qRow { font-size: 11px !important; padding: 2px 4px !important; }
 #msLine { padding: 3px 5px !important; font-size: 11px !important; }
 #msLine b { font-size: 11.5px !important; }
+
+/* 🎯 button layout: hide run & more, show rest in more's slot and emo in run's slot */
+#runBtn,#moreBtn,body.tui #runBtn,body.tui #moreBtn{display:none!important}
+#restBtn,body.tui #restBtn:not(.hidden){display:flex!important;right:19px!important;bottom:100px!important;width:50px!important;height:50px!important}
+#emoBtn,body.tui #emoBtn:not(.hidden){display:flex!important;right:19px!important;bottom:158px!important;width:50px!important;height:50px!important}
+/* 💬 draggable chatbox resize grip */
+#chatBox{position:relative}
+#cbResize{position:absolute;top:2px;right:2px;z-index:5;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:rgba(255,214,140,.22);color:#ffd770;font-size:13px;line-height:1;cursor:nwse-resize;touch-action:none;display:grid;place-items:center}

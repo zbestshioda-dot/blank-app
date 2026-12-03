@@ -640,7 +640,7 @@ function introPlay() {
   document.body.appendChild(ov);
   const v = ov.querySelector('video'), next = () => { if (ov.dataset.s) return; ov.dataset.s = 1; v.pause(); introWake(ov); };
   v.onended = next; v.onerror = next; ov.querySelector('.ioSkip').onclick = next;
-  v.play().catch(() => { v.muted = true; v.play().catch(next); });
+  v.play().catch(() => { v.muted = true; v.play().catch(next); }); setTimeout(() => { if (!ov.dataset.s && v.readyState < 2) next(); }, 5000);
 }
 function introWake(ov) {
   const L = [['🏥', '...ติ๊ด ...ติ๊ด', 'เสียงเครื่องวัดชีพจรดังแผ่วๆ เพดานสีขาว กลิ่นยาฉุนจมูก<br>ลืมตาขึ้นมา... ที่นี่คือ<b>โรงพยาบาล</b>'],
@@ -769,8 +769,10 @@ function gLinkOpen() {
 }
 $('#loginForm').onsubmit = e => {
   e.preventDefault();
-  // the server has the final say: new characters must use English/digits, old Thai-named characters still log in
-  creds = { name: $('#inName').value.trim(), pin: $('#inPin').value };
+  const nm = $('#inName').value.trim(), pn = $('#inPin').value.trim();
+  if (nm.length < 2) { $('#loginErr').textContent = 'กรอก ID อย่างน้อย 2 ตัวก่อนครับ'; $('#inName').focus(); return; }
+  if (!/^\d{4,8}$/.test(pn)) { $('#loginErr').textContent = 'PIN ต้องเป็นตัวเลข 4–8 หลัก (0-9)'; $('#inPin').focus(); return; }
+  creds = { name: nm, pin: pn };
   $('#loginErr').textContent = '';
   loginBusy(true); wantLogin = true; connect();
 };
@@ -836,7 +838,8 @@ let lastMsgT = 0;
 let connT = 0;
 function connect() {
   if (ws && ws.readyState === 1) { sendLogin(); return; }
-  if (ws && ws.readyState === 0) { if (Date.now() - connT < 6000) return; try { ws.onclose = null; ws.close(); } catch { } }   // a socket stuck "connecting" (phone woke from sleep): drop it and dial again
+  if (ws && ws.readyState === 0) { if (Date.now() - connT < 6000) return; try { ws.onclose = null; ws.close(); } catch { } }
+  if (ws && ws.readyState === 2) { try { ws.onclose = null; } catch { } ws = null; }   // a socket stuck "connecting" (phone woke from sleep): drop it and dial again
   connT = Date.now();
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
@@ -883,7 +886,7 @@ function handle(m) {
       if (restartAt) { restartAt = 0; restartBar(false); toast('อัปเดตเสร็จแล้ว เล่นต่อได้เลย', '✨'); }     // a new version was deployed
       if (!G) setTimeout(() => FX.play('jingle', .8), 400);   // 🎵 town hook once per visit
       G = m; myId = m.id; setTimeout(joyFixShow, 0); if (isPwa()) setTimeout(() => me?.nb?.done && send({ t: 'nb.pwa', on: 1 }), 5000); /* 📲 home-screen 💎50 */ setTimeout(pushRefresh, 4000); pushAskAt = Date.now() + 4 * 60e3; adsInit(); P.clear(); buildAreas(); chCache.clear(); buildStaff(); fixId = 0; afkSent = false; running = false; $('#actBtn').classList.remove('run'); $('#runBtn').classList.remove('on'); lastInput = performance.now();
-      creds = m.relog ? { name: m.relog.name, tok: m.relog.tok } : creds.tok ? { name: creds.name, tok: creds.tok } : { name: creds.name, pin: creds.pin }; localStorage.setItem('lt_creds', JSON.stringify(creds)); if (gPendLink) { const gc = gPendLink; gPendLink = null; setTimeout(() => send({ t: 'glink', google: gc }), 500); } promo.stop(); gMode = 'link';
+      if (!creds?.guest) { creds = m.relog ? { name: m.relog.name, tok: m.relog.tok } : creds.tok ? { name: creds.name, tok: creds.tok } : { name: creds.name, pin: creds.pin }; localStorage.setItem('lt_creds', JSON.stringify(creds)); } if (gPendLink) { const gc = gPendLink; gPendLink = null; setTimeout(() => send({ t: 'glink', google: gc }), 500); } promo.stop(); gMode = 'link';
       $('#login').classList.add('hidden'); $('#hud').classList.remove('hidden'); document.body.classList.add('inGame');
       chatLog.length = 0; m.chat.forEach(c => chatLog.push(c)); setTimeout(() => paintChatBox(), 0);
       { let tutDone = false; try { tutDone = !!localStorage.getItem('lt_tut2'); } catch { } tutPending = !!(m.isNew || !tutDone); }
@@ -1143,6 +1146,17 @@ if (TOUCH_UI) {
   }
   $('#qBox').addEventListener('click', e => { if ($('#qBox').classList.contains('nb') || !matchMedia('(max-width:600px) and (orientation:portrait)').matches || e.target.closest('#jobLine')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // phones: the quest chip opens the quest list
   $('#moreBtn').onclick = () => { FX.play('click'); TH.classList.toggle('more'); };
+{ const cb = $('#chatBox'), grip = $('#cbResize'), msgs = $('#cbMsgs');
+  if (cb && grip && msgs) {
+    try { const sv = JSON.parse(localStorage.getItem('lt_cbsize') || 'null'); if (sv?.w) cb.style.width = sv.w + 'px'; if (sv?.h) msgs.style.maxHeight = sv.h + 'px'; } catch { }
+    let dr = null;
+    grip.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); grip.setPointerCapture?.(e.pointerId); dr = { x: e.clientX, y: e.clientY, w: cb.offsetWidth, h: msgs.offsetHeight || 110 }; });
+    grip.addEventListener('pointermove', e => { if (!dr) return; e.preventDefault(); const w = Math.max(180, Math.min(Math.min(520, innerWidth - 20), Math.round(dr.w + (e.clientX - dr.x)))), h = Math.max(60, Math.min(Math.min(340, innerHeight - 160), Math.round(dr.h - (e.clientY - dr.y)))); cb.style.width = w + 'px'; msgs.style.maxHeight = h + 'px'; });
+    const end = () => { if (!dr) return; try { localStorage.setItem('lt_cbsize', JSON.stringify({ w: cb.offsetWidth, h: parseInt(msgs.style.maxHeight, 10) || msgs.offsetHeight })); } catch { } dr = null; };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  }
+}
+
   for (const id of MORE) $('#' + id)?.addEventListener('click', () => setTimeout(() => TH.classList.remove('more'), 400));
   setInterval(() => $('#moreBtn').classList.toggle('hidden', !MORE.some(id => { const b = $('#' + id); return b && !b.classList.contains('hidden'); })), 1000);
 }
@@ -6160,7 +6174,7 @@ const FN = {
   modMute(m) { const v = prompt(`🔇 ปิดแชท+จดหมาย ${m.n} กี่นาที? (0 = เปิดคืน, สูงสุด 1440)`, '30'); if (v != null && v !== '') send({ t: 'mod', op: 'mute', ...(m.login ? { login: m.login } : { id: m.to }), min: +v || 0 }); },
   modKick(m) { const why = prompt(`👢 เตะ ${m.n} ออกจากเกม 10 นาที\nเหตุผล (ผู้เล่นจะเห็น):`); if (why != null) send({ t: 'mod', op: 'kick', ...(m.login ? { login: m.login } : { id: m.to }), why }); },
   modProf(m) { if (P.has(m.pid)) openPanel({ kind: 'player', pid: m.pid, from: 'friends' }); else toast('ผู้เล่นออฟไลน์ไปแล้ว', '⚪'); },
-  folkGo(m) { const o = P.get(m.id); if (!o) return toast('ยังไม่เห็นตัวตอนนี้ ลองดูที่แผนที่หรือเดินแถวใจกลางเมือง', '📍', false); closePanel(); autoNav = false; walkTo(o.x, o.y); toast(`📍 กำลังเดินไปหา ${o.name}`, '📍'); },
+  folkGo(m) { const o = P.get(m.id); if (!o) return toast('ยังไม่เห็นตัวตอนนี้ ลองดูที่แผนที่หรือเดินแถวใจกลางเมือง', '📍', false); closePanel(); setGuide({ player: m.id }, false, true); },
   modReload() { modReps = null; send({ t: 'mod', op: 'reps' }); },
   modDone(m) { send({ t: 'mod', op: 'done', bt: m.bt, login: m.login }); },
   godUnban(m) { if (confirm(`ปลดแบน ${m.login}?`)) send({ t: 'god', op: 'unban', login: m.login }); },
@@ -7523,7 +7537,7 @@ function storiesBox() {
   }).join('');
 }
 const heartBar = p => { const h = Math.min(10, Math.floor((p || 0) / 10)); return '💗'.repeat(h) + '🤍'.repeat(10 - h) + (p >= 100 ? ' <small>เต็ม 10 ดวง!</small>' : ` <small>${p || 0}/100</small>`); };   // 10 hearts, 10 points each
-const whereGet = id => { const k = G.items[id]?.kind; return k === 'crop' ? 'ปลูกที่ไร่หรือซื้อที่ตลาด' : k === 'fish' ? 'ตกปลา' : k === 'meal' ? (G.items[id]?.bake ? 'ร้านเบเกอรี่หวานใจ' : 'ร้านอาหาร/ทำอาหารเอง') : /^py_|^parkplush|balloon|popcorn|cottoncandy|hotdog/.test(id) ? 'สวนสนุก' : /malai|offering|kanomthai|khaotom|namlamyai/.test(id) ? 'แถววัด' : 'ร้านสะดวกซื้อ/ร้านค้า'; };
+const whereGet = id => { if (id === 'luukchup' || ['popcorn','cottoncandy','soda','hotdog','balloon','parkplush','thaitea','kanomkrok','sausage','meatball','quaileggs','coconutice'].includes(id)) return 'ร้านขายของในสวนสนุก 🎡 (หรือตลาดกลาง)'; const k = G.items[id]?.kind; return k === 'crop' ? 'ปลูกที่ไร่หรือซื้อที่ตลาด' : k === 'fish' ? 'ตกปลา' : k === 'meal' ? (G.items[id]?.bake ? 'ร้านเบเกอรี่หวานใจ' : 'ร้านอาหารหรือครัว') : 'ร้านสะดวกซื้อ / ตลาด'; };
 const reqTxt = r => `${G.items[r.item]?.icon || ''}${esc(G.items[r.item]?.name || r.item)} x${r.n}`;
 const FOLK_LVN = ['คนแปลกหน้า', 'คนรู้จัก', 'เพื่อน', 'เพื่อนสนิท', 'เหมือนครอบครัว', 'คนพิเศษ', 'คนสำคัญที่สุด'];
 // 📜 the journal: today's favours as a list of little stories; tap one to open it (objective, progress, reward, where to find it)
@@ -8216,6 +8230,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04qol11', d: '4 ธ.ค.', items: ['🔑 แก้ปัญหาสมัครใหม่/ลองชมเมืองเข้าไม่ได้ · 🎁 คืนปุ่มกล่องของขวัญ 7 วันในแนวตั้ง · 📕 แถบเนื้อเรื่องหลักไม่หายหลังรับงานอาชีพ', '🗺️ แผนที่สลับดูสถานที่ / จุด NPC ได้ และกดนำทางจะหยุดรอหน้าประตู · 🧭 แก้เควสหาป้าสมใจ/พี่ดำไม่พาไปมั่ว · 🍡 ใส่คำใบ้ซื้อลูกชุบที่สวนสนุก', '💬 ลากขยายขนาดกล่องแชทได้ (มุมขวาบนกล่องแชท) · 😌 ย้ายปุ่มพักและอิโมจิออกมากดได้ทันที · 🚪 แจ้งเตือนให้ออกนอกอาคารเมื่อรับเควสในตึก'] },
   { v: '2026-12-03guestoptin', d: '3 ธ.ค.', items: ['👀 เพิ่มโหมด "ลองเดินชมเมือง" เข้าเดินดูเมืองก่อนได้โดยไม่ต้องสมัครสมาชิก', '🧟🐺 อีเวนต์คืนปล่อยผีและคืนหมาป่าจะมีหน้าต่างถามยืนยันเข้าร่วมก่อนเริ่มทุกครั้ง (ไม่บังคับดึงคนไม่สะดวกเล่น)', '🐄 แก้บัคภารกิจคนเลี้ยงสัตว์ส่งนมสดร้านเบเกอรี่พาออกทะเล และอัปเดตลิงก์แชร์เกม'] },
   { v: '2026-12-03bugfix6', d: '3 ธ.ค.', items: ['🎣 อันดับสถิติปลาและวัตถุดิบทำอาหารไม่หายตอนเซิร์ฟรีสตาร์ทแล้ว', '🏠 Slot บ้านเต็มยังกดกลับบ้านได้ · 🍲 เมนูอาหารโชว์วัตถุดิบครบก่อนทำ', '✨ แถบบัฟ/ดีบัฟแสดงครบทุกอันไม่โดนตัด และย้ายป้ายผีลงด้านล่างไม่บังแถบเควสต์'] },
   { v: '2026-12-03phase3', d: '3 ธ.ค.', items: ['🕒 เปิดอาคาร NPC อาชีพทุกแห่ง 24 ชม. (รวมบาร์เทนเดอร์) + เพิ่มเควสเตรียมร้านบาร์เทนเดอร์และงานส่งนม/ไข่ของอาชีพฟาร์ม', '🍲 ครัวใหญ่เอารูปและรายละเอียดวัตถุดิบกลับมาแสดงก่อนเลือกเมนู · 🛵 ไรเดอร์มีปุ่มดูลูกค้าด้านนอกไม่ต้องเข้ามือถือซ้ำ · 🪪 โชว์ระดับอุปกรณ์ในข้อมูลผู้เล่น', '📝 หน้าสมัครงานบอกชัดว่าต้องซื้ออุปกรณ์ชิ้นไหนพร้อมปุ่มนำทาง + สอนวิธีทำงานต่อ · 📕 แจ้งเตือนเนื้อเรื่องหลัก + อีสเตอร์เอ้ก 18 จุด + แถบปรับเสียง'] },
@@ -10454,7 +10469,7 @@ function renderPanel(p) {
       if (!c) btn = B('🎣 เหวี่ยงเบ็ด (⚡8)', { t: 'act', st, a: 'cast' }, 'primary big');
       else if (c.state === 'wait') btn = `<div class="fishHelp" style="font-size:16px;margin:14px 0">⏳ รอปลากินเบ็ด... อย่าเพิ่งดึง!</div>${B('ดึงเบ็ด (เร็วไปปลาหนี)', { t: 'act', st, a: 'reel', pos: -1 }, 'big')}`;
       else btn = `<div class="fishHelp"><b>‼️ ปลากินเบ็ด!</b> กดตอนขีดขาวอยู่ใน<b style="color:var(--ok)">แถบเขียว</b></div><div class="fbar" id="fBar"><div class="zone" id="fZone"></div><div class="mark" id="fMark"></div></div>${B('🎣 ดึง!', { fn: 'reel' }, 'primary big pulse')}`;
-      return `${head}${meritBox(s, st)}${btn}<div class="sub" style="margin-top:8px">ปุ่มใหญ่สีเหลือง (มุมขวาล่าง) ใช้ดึงเบ็ดได้เหมือนกัน · ตกปลาจน Lv.${G.fishing.maxLv} ได้รางวัล 🎽 ชุดนักตกปลา</div>`;
+      return `${head}${meritBox(s, st)}${btn}<div class="sub" style="margin-top:8px">ปุ่มใหญ่สีแดง (มุมขวาล่าง) ใช้ดึงเบ็ดได้เหมือนกัน · ตกปลาจน Lv.${G.fishing.maxLv} ได้รางวัล 🎽 ชุดนักตกปลา</div>`;
     }
     case 'merit': return `<h2>🙏 ปล่อยปลาทำบุญ · สระบัววัด</h2><div class="sub">ปล่อยปลาจากกระเป๋าคืนสระ ได้ "บุญหนุนนำ" โชคปลาหายาก x1.3 ขยะน้อยลง ทุกที่ที่ตกปลา · ปลายิ่งแพงยิ่งได้บุญนาน (2–60 นาที/ตัว สะสมสูงสุด 3 ชม.) · ไม่ต้องมีเบ็ด</div>${meritBox(STN(st), st, true)}`;
     case 'fishclub': {
@@ -11921,7 +11936,7 @@ function drawGuide(X, Y, t) {
   const m = P.get(myId); if (!m) return;
   const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
   const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
-  if (tg.final && d < 2) { const here = guide.here; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีเหลืองเพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
+  if (tg.final && d < 2) { const here = guide.here; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีแดงเพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
   const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 180) * 4;
   ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);
   ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
@@ -11936,7 +11951,7 @@ function drawGuide(X, Y, t) {
 // full-screen map of one outdoor area: a clean, simplified drawing with numbered markers
 // and a legend underneath. Tap a marker or a legend row to get the yellow guide arrow.
 const MAP_COL = { '=': '#5d636d', ',': '#c9c5b5', c: '#c4b494', w: '#5fb4e6', p: '#b48a5c', s: '#ecdcab', f: '#8a6040', B: '#9a8a7a', T: '#6fae5c', '.': '#8cc56f', o: '#8cc56f', m: '#a7d07a', k: '#e0b083', ' ': '#07090c' };
-let mapZoom = 1, mapCur = null;
+let mapZoom = 1, mapCur = null, mapMode = 'places';
 function zoomMap(z, cx, cy) {
   const box = $('#mapScroll'), old = mapZoom; mapZoom = clamp(z, 1, 5); if (mapZoom === old) return;
   const r = box.getBoundingClientRect(); cx = cx ?? r.width / 2; cy = cy ?? r.height / 2;
@@ -11994,7 +12009,7 @@ function openMap(mapId, keepScroll) {
     g.beginPath(); g.roundRect(bx + 1, by + 1, b.w * k - 2, b.h * k - 2, Math.min(6, k)); g.fill(); g.stroke();
     if (b.deco || !b.st) { if (b.label) { g.font = `${Math.max(9, k * .8)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.icon, bx + b.w * k / 2, by + b.h * k / 2); } continue; }
     const h = b.house !== undefined ? houseInfo(b) : null;
-    places.push({ key: b.house !== undefined ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
+    places.push({ key: STN('door_' + b.id) ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
       sub: b.house !== undefined ? (mineHouse ? '⭐ บ้านของฉัน' : h.label.replace(/^\S+\s/, '')) : `${isOpen(b.id) ? '🟢 เปิด' : '🔴 ปิด'} ${hoursTxt(b.id).replace('เปิด ', '')}`,
       x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, kind: b.house !== undefined ? 'home' : 'bld' });
   }
@@ -12014,10 +12029,18 @@ function openMap(mapId, keepScroll) {
     if (STN('pshop_sq')) pin('pshop_sq', '⛲', 'ลานน้ำพุ', 'ม้านั่ง · รถไอติม & ขนม', 56.5, 58.5);
     if (G.ranch && STN('ranch')) pin('ranch', '🐄', 'ฟาร์มปศุสัตว์', 'ไก่ หมู วัว · งานคนเลี้ยงสัตว์', (G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2);
   }
-  const staffPl = [];   // (job staff pins were taken off the map)
+  const staffPl = [];
+  if (mapMode === 'npc' || mapMode === 'all') {
+    for (const p of P.values()) {
+      if (!p.npc || !p.name) continue;
+      const q = outPos(p.x, p.y); if (mapOf(areaOf(q.x, q.y)?.id) !== mapId) continue;
+      const [nx, ny] = L(q.x, q.y);
+      staffPl.push({ key: '_npc_' + p.id, pid: p.id, ci: '🧑', icon: '🧑', label: p.name, sub: 'NPC ในเมือง', x: nx, y: ny, kind: 'spot' });
+    }
+  }
   // place markers: the place's own symbol on a light badge (no numbered black dots); job staff are person pins with their career's symbol
   const r = clamp(k * .95, TOUCH_UI ? 10.5 : 8, 14);   // phones: bigger pins, easier to tap
-  places.forEach(pl => {
+  (mapMode === 'npc' ? [] : places).forEach(pl => {
     pl.n = pl.icon;
     dot(pl.x, pl.y, r + 2, pl.hl ? '#ffc94d' : pl.kind === 'gate' ? '#2f7fd1' : pl.kind === 'home' ? '#c0623e' : pl.kind === 'spot' ? '#2e8a57' : 'rgba(255,255,255,.55)');
     dot(pl.x, pl.y, r, 'rgba(255,255,255,.92)');
@@ -12049,16 +12072,20 @@ function openMap(mapId, keepScroll) {
   // legend
   const here = roomOf(m.x, m.y);
   const row = pl => `<button data-key="${esc(pl.key)}" class="${pl.hl ? 'hl' : ''}"><i class="k-${pl.kind}">${pl.n}</i><span>${esc(pl.label)}${pl.sub ? `<small>${esc(pl.sub)}</small>` : ''}</span></button>`;
-  $('#mapLegend').innerHTML = `<div class="lgHead">⚪ คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'} · 🟢 ผู้เล่นออนไลน์บนแผนที่นี้ ${onHere} คน · แตะชื่อเพื่อนำทาง</div>`
-    + `<div class="lgSec">📍 สถานที่</div>${places.map(row).join('')}`;
-  places.push(...staffPl);
-  $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => { closeMap(); setGuide(b.dataset.key, false, true); });
+  const mToggle = `<div class="tabs" style="margin:6px 0">${[['places','📍 สถานที่'],['npc','🧑 จุด NPC'],['all','🗺️ ทั้งหมด']].map(([k,lb]) => `<button type="button" data-mm="${k}" class="${mapMode===k?'primary':''}">${lb}</button>`).join('')}</div>`;
+  const visPl = mapMode === 'npc' ? staffPl : mapMode === 'all' ? [...places, ...staffPl] : places;
+  $('#mapLegend').innerHTML = `<div class="lgHead">⚪ คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'} · 🟢 ผู้เล่นออนไลน์บนแผนที่นี้ ${onHere} คน · แตะชื่อเพื่อนำทาง</div>${mToggle}`
+    + `<div class="lgSec">${mapMode === 'npc' ? '🧑 จุด NPC' : mapMode === 'all' ? '🗺️ สถานที่ & NPC' : '📍 สถานที่'}</div>${visPl.map(row).join('') || '<div class="sub">ไม่มีจุดในแผนที่นี้</div>'}`;
+  $('#mapLegend').querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { mapMode = b.dataset.mm; openMap(mapId, true); });
+  places.length = 0; places.push(...visPl);
+  const goMapKey = k => { closeMap(); if (k.startsWith('_npc_')) setGuide({ player: +k.slice(5) }, false, true); else setGuide(k, false, true); };
+  $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => goMapKey(b.dataset.key));
   if (!keepScroll && mapZoom > 1) { const q = outPos(m.x, m.y), [x, y] = L(q.x, q.y), box = $('#mapScroll'); box.scrollLeft = x - box.clientWidth / 2; box.scrollTop = y - box.clientHeight / 2; }
   c.onclick = e => {
     const rc = c.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
     if (me.admin && me.god?.warp) { closeMap(); send({ t: 'god', op: 'warpto', x: +(A.x + x / k).toFixed(2), y: +(A.y + y / k).toFixed(2) }); return; }   // god mode: warp
     const hit = places.map(pl => [pl, Math.hypot(pl.x - x, pl.y - y)]).sort((a, b) => a[1] - b[1])[0];
-    if (hit && hit[1] < r * 2.2) { closeMap(); setGuide(hit[0].key, false, true); }
+    if (hit && hit[1] < r * 2.2) { goMapKey(hit[0].key); }
   };
 }
 function closeMap() { $('#mapView').classList.add('hidden'); }
@@ -12066,7 +12093,7 @@ function closeMap() { $('#mapView').classList.add('hidden'); }
 // first-time tutorial
 const TUT = () => [
   ['👋', 'ยินดีต้อนรับสู่เมือง!', 'ตัวคุณคือตัวละครที่มีป้ายชื่อ<b>สีเหลือง</b> คนอื่นในเมืองเป็นผู้เล่นจริงทั้งนั้น ทักทายกันได้เลย!'],
-  ['👣', 'วิธีเดิน', 'มือถือ: <b>แตะจอยสติ๊กมุมซ้ายล่างแล้วลากนิ้ว</b> (หรือแตะพื้นที่อยากไป)<br>คอม: ปุ่ม <b>W A S D</b> หรือลูกศร · ใช้งาน/เข้าประตู: <b>ปุ่มกลมสีเหลือง</b> (คอม: E)'],
+  ['👣', 'วิธีเดิน', 'มือถือ: <b>แตะจอยสติ๊กมุมซ้ายล่างแล้วลากนิ้ว</b> (หรือแตะพื้นที่อยากไป)<br>คอม: ปุ่ม <b>W A S D</b> หรือลูกศร · ใช้งาน/เข้าประตู: <b>ปุ่มกลมสีแดง</b> (คอม: E)'],
   ['🌱', 'ภารกิจมือใหม่ 10 นาที', 'ทำตามรายการ<b>ภารกิจมือใหม่</b>มุมซ้ายบน: ซื้อเบ็ด → ตกปลา → ขาย = <b>เงินก้อนแรก</b> → ซื้อของ → ทักทายเพื่อน<br>ทุกข้อได้รางวัลทันที ครบได้ 🥚 <b>ไข่สัตว์เลี้ยง</b> · แตะแต่ละข้อ ตัวละครจะเดินไปเอง'],
   ['🗺️', 'หลงทาง?', 'แตะ<b>แผนที่เล็ก</b>มุมขวาบน แล้วแตะสถานที่ จะมี<b>ลูกศรสีเหลือง</b>พาไป · หางานทำได้กับ NPC เจ้าหน้าที่ 💬 ตามร้านต่างๆ'],
 ];

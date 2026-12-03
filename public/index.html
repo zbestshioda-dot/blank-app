@@ -78,7 +78,7 @@
   <div id="eventBar" class="hidden"></div>
   <!-- notifications: action results (toasts) on top, chat/system lines under them; the column sits under the status card -->
   <div id="feed"><div id="toasts"></div><div id="log"></div>
-    <div id="chatBox">
+    <div id="chatBox"><button type="button" id="cbResize" title="ลากขยายกล่องแชท">⤢</button>
       <div class="cbHead"><span id="cbGrip" title="ลากเพื่อย้ายหน้าต่างแชท · แตะสองครั้งเพื่อคืนที่เดิม">⠿</span><button id="cbFold" title="หุบ/ขยายแชท">‹ หุบ</button><button data-ct="all" class="on">รวม</button><button data-ct="world">แชทโลก</button><button data-ct="near">ใกล้ๆ</button><button data-ct="gang" class="gangT">แก๊ง</button><button data-ct="sys">ระบบ</button><span id="cbOn" title="ผู้เล่นออนไลน์ตอนนี้ · แตะดูรายชื่อ"></span></div>
       <div id="cbMsgs"></div>
       <form id="cbForm" autocomplete="off"><input id="cbIn" maxlength="120" placeholder="แตะเพื่อพิมพ์ · แชทโลก (ทุกคนในเมืองเห็น)"><button type="submit" class="primary">ส่ง</button></form>
@@ -139,7 +139,7 @@
     <div class="heroCast" id="heroCast"></div>
     <div class="heroOnline" id="heroOnline"></div>
   </div>
-  <form id="loginForm" class="box" autocomplete="off">
+  <form id="loginForm" class="box" autocomplete="off" novalidate>
     <button type="button" class="primary" id="startBtn">▶ เข้าเมืองเลย!</button><button type="button" id="otherAcct" class="linkBtn">ใช้บัญชีอื่น</button>
     <div class="lfHead"><img class="lfLogo" src="assets/ui/logo.webp?v=1" alt="Lifetown"><div><h2>Lifetown ชีวิตนี้เลือกได้</h2><small>LIFE TOWN · เล่นฟรี ไม่ต้องโหลดแอป</small></div></div>
     <div class="lfSteps"><span><b>1</b> ตั้ง ID + PIN</span><i>›</i><span><b>2</b> สร้างตัวละคร</span><i>›</i><span><b>3</b> เริ่มใช้ชีวิต</span></div>
