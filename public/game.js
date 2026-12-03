@@ -616,9 +616,9 @@ function howTo(html) {
 }
 document.querySelectorAll('.instBtn').forEach(b => b.onclick = async () => {
   if (installEvt) { const e = installEvt; installEvt = null; try { await e.prompt(); await e.userChoice; } catch { } return; }
-  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inApp = /FBAN|FBAV|Line\/|Instagram|TikTok|Bytedance/i.test(ua);
   if (b.dataset.inst === 'm') howTo(ios
-    ? '<h3>📱 ติดตั้งบน iPhone / iPad</h3><ol><li>เปิดเกมใน <b>Safari</b></li><li>แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) ด้านล่าง</li><li>เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด <b>เพิ่ม</b></li></ol><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>'
+    ? `<h3>📱 ติดตั้งบน iPhone / iPad</h3>${inApp ? '<div style="background:#fff3cd;border:1.5px solid #e0a800;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;color:#5a3b00">⚠️ <b>ตอนนี้เปิดผ่านแอป Facebook / LINE อยู่</b> จึงยังไม่เห็นปุ่มแชร์สำหรับติดตั้งครับ</div>' : ''}<ol><li>${inApp ? 'แตะปุ่ม <b>⋯</b> (มุมขวาล่างหรือขวาบน) แล้วเลือก <b>"เปิดใน Safari"</b> ก่อน (หรือกดคัดลอกลิงก์ด้านล่างไปวางใน Safari)' : 'เปิดเกมใน <b>Safari</b> (ถ้าเข้าจากลิงก์ใน Facebook / LINE ให้แตะ <b>⋯ → เปิดใน Safari</b> ก่อน)'}</li><li>แตะปุ่ม <b>แชร์ ⬆️</b> (สี่เหลี่ยมมีลูกศรขึ้นด้านล่าง · ถ้าแถบซ่อนอยู่ให้แตะขอบล่างหรือปุ่ม <b>⋯</b> ก่อน)</li><li>เลื่อนลงเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด <b>เพิ่ม</b></li></ol><button type="button" class="primary" style="width:100%;margin:6px 0 8px" onclick="navigator.clipboard?.writeText(location.href).then(()=>this.textContent='✅ คัดลอกลิงก์แล้ว เอาไปวางใน Safari ได้เลย').catch(()=>{prompt('คัดลอกลิงก์นี้ไปเปิดใน Safari:',location.href)})">📋 คัดลอกลิงก์ไปเปิดใน Safari</button><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>`
     : '<h3>📱 ติดตั้งบนมือถือ Android</h3><ol><li>เปิดเกมใน <b>Chrome</b></li><li>แตะเมนู <b>⋮</b> มุมขวาบน</li><li>เลือก <b>"ติดตั้งแอป"</b> หรือ <b>"เพิ่มลงในหน้าจอหลัก"</b></li></ol><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>');
   else howTo('<h3>💻 ติดตั้งในคอม</h3><ol><li>เปิดเกมใน <b>Chrome</b> หรือ <b>Edge</b></li><li>กดไอคอน <b>ติดตั้ง ⊕</b> ทางขวาของช่องที่อยู่เว็บ<br><small>(หรือเมนู ⋮ → บันทึกและแชร์ → ติดตั้งหน้าเป็นแอป)</small></li><li>กด <b>ติดตั้ง</b></li></ol><small>จะมีไอคอนเกมบนเดสก์ท็อปและเมนูเริ่ม เปิดเป็นหน้าต่างแยก</small>');
 });
@@ -6027,6 +6027,7 @@ const FN = {
   block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },
   heal(m, root) { send({ t: 'req', kind: 'heal', to: m.to, fee: +root.querySelector('#feeIn').value || 0 }); closePanel(); },
   addContact(m, root) { const ph = String(m.phone || root.querySelector('#phIn').value).replace(/\D/g, ''); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'contact_add', phone: ph }); },
+  dialNum(m, root) { const ph = String(m.phone || root.querySelector('#phIn')?.value || '').replace(/\D/g, ''); if (ph.length < 6) return toast('ใส่เบอร์ 6 หลักก่อน', '📞', false); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'call', phone: ph }); },
   taxiGo(m) { send({ t: 'taxi', dest: m.dest }); closePanel(); },
   donate(m, root) { send({ t: 'donate', to: m.to, amt: +root.querySelector('#donIn').value || 0 }); },
   order(m, root) { send({ t: 'order', item: m.item, tip: panel?.tip ?? +(root.querySelector('#tipIn')?.value || 0) }); },
@@ -6684,10 +6685,12 @@ function eggFx(m) {
     dialog({ name: `${m.name} (นายกฯ ปลอมตัว)`, face: null, lines: m.again ? ['ชู่ว์... วันนี้คุณจับผมได้แล้วนะ', 'พรุ่งนี้ผมจะปลอมตัวให้เนียนกว่านี้!'] : ['เอ๊ะ! จำผมได้ด้วยเหรอเนี่ย', 'ผมนายกฯ เอง แอบปลอมตัวมาดูชีวิตชาวเมือง', `เก่งมาก! รับ 💎${m.gems} ไปเลย แล้วอย่าบอกใครว่าผมปลอมตัวเป็นใครนะ... อ้าว ประกาศไปแล้ว`], choices: [{ label: '😆 แล้วเจอกันใหม่', fn: dialogClose }] });
   } else if (m.k === 'fun') {
     FX.play(m.isNew ? 'levelup' : 'chime');
-    FX.burst(x, y - .6, m.isNew ? '#ffd34d' : '#9be7ff', m.isNew ? 28 : 16);
-    FX.ring(x, y, '#ffe58a', 950, 1.8);
+    FX.burst(x, y - .6, m.scary ? '#c08bff' : m.isNew ? '#ffd34d' : '#9be7ff', m.isNew ? 30 : 16);
+    FX.ring(x, y, m.scary ? '#ff4d6d' : '#ffe58a', 1000, 2.0);
     const rw = [m.gems ? `+💎${m.gems}` : '', m.cash ? `+${money(m.cash)}` : '', m.joy ? `😊+${m.joy}` : '', m.virtue ? `😇+${m.virtue}` : ''].filter(Boolean).join(' · ');
-    pop(`${esc(m.ic || '🥚')} <b>${esc(m.title || 'อีสเตอร์เอ้ก!')}</b><br>${esc(m.text || '')}${rw ? `<br><br><b>${rw}</b>` : ''}<br><small>🥚 ค้นพบอีสเตอร์เอ้กแล้ว ${m.got || 0}/${m.total || 13}</small>`, [['✨ เยี่ยม!', 'good', () => { }]], 11000);
+    const hood = m.hood ? '<span class="hoodFace" style="margin:0 auto 6px"></span>' : '';
+    const rk = m.rank ? `<div style="margin:6px 0;padding:4px 8px;border-radius:8px;background:${m.rank <= 10 ? '#3a2208' : '#2a2238'};color:#ffd86b;font-weight:700;font-size:13px">${m.rank === 1 ? '🥇' : m.rank <= 10 ? '🌟' : '🥚'} คุณคือคนที่ #${m.rank} ของทั้งเมืองที่เจอความลับนี้!</div>` : '';
+    pop(`${hood}${esc(m.ic || '🥚')} <b>${esc(m.title || 'อีสเตอร์เอ้ก!')}</b><br>${esc(m.text || '')}${rk}${rw ? `<div style="margin-top:6px"><b>${rw}</b></div>` : ''}<small>🥚 ค้นพบอีสเตอร์เอ้กแล้ว ${m.got || 0}/${m.total || 18}</small>`, [['✨ เยี่ยม!', 'good', () => { }]], 14000);
   } else if (m.k === 'legend') {
     FX.play('levelup'); for (let i = 0; i < 6; i++) setTimeout(() => { FX.burst(x + (Math.random() - .5) * 2, y - .8, `hsl(${i * 60},95%,65%)`, 26); FX.ring(x, y, `hsl(${i * 60 + 30},95%,70%)`, 1100, 2.6); }, i * 200);
   }
@@ -8134,7 +8137,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-03eggs13', d: '3 ธ.ค.', items: ['🥚 เพิ่มอีสเตอร์เอ้กลับ 13 จุดทั่วเมือง! (เบอร์โทรลับ คำลับในแชท จังหวะพิเศษ) ลองตามหากันดู', '💰 เพิ่มเงินรางวัลจากภารกิจอาชีพขึ้น 40% ทุกอาชีพ', '👥 หน้าเพื่อนแสดงเวลาออนไลน์ล่าสุด · ผู้ดูแลกดดูโปรไฟล์จากรายชื่อออนไลน์ได้ · แก้ไอคอนบังวันที่บน iPad แล้ว'] },
+  { v: '2026-12-03eggs18', d: '3 ธ.ค.', items: ['🥚 เพิ่มอีสเตอร์เอ้กลับ 18 จุดทั่วเมือง! มีตัวนับลำดับคนที่ #X ของเมือง ปุ่มกดโทรออกเบอร์ 6 หลัก และพิธีกรรมลับตอนตี 3:37', '💰 เพิ่มเงินรางวัลจากภารกิจอาชีพขึ้น 40% ทุกอาชีพ', '📱 ปรับคู่มือติดตั้งบน iPhone/iPad (กรณีเข้าผ่าน Facebook/LINE) · หน้าเพื่อนแสดงเวลาออนไลน์ล่าสุด · แก้ไอคอนบังวันที่บน iPad แล้ว'] },
   { v: '2026-12-03schoolfix', d: '3 ธ.ค.', items: ['🎓 แก้บัค: กด "ใช้บริการ" ผอ.ประเสริฐ แล้วหน้าต่างไม่เปิด/ค้างเป็นธนาคาร ตอนนี้เปิดหน้ามหาวิทยาลัยได้ปกติ'] },
   { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['💼 สมัครงานใหม่ มีกล่องบอกวิธีทำงานแรกในเควสต์จนกว่าจะทำงานเสร็จครั้งแรก','🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที'] },
   { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
@@ -11000,7 +11003,7 @@ function phonePanel(p) {
     const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่ Lifetown</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
     body = `<div class="jobbox">📱 เบอร์ของคุณ: <b style="font-size:18px;letter-spacing:2px">${me.phone}</b><div class="sub">บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</div></div>
       <div class="rowf" style="margin:8px 0 0">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}</div>
-      <div class="rowf" style="margin:10px 0"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์เพื่อน 6 หลัก">${B('บันทึก', { fn: 'addContact' }, 'good')}</div>
+      <div class="rowf" style="margin:10px 0"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์ 6 หลัก">${B('📞 โทร', { fn: 'dialNum' }, 'primary')}${B('บันทึก', { fn: 'addContact' }, 'good')}</div>
       <div class="list">${taxiRow}${rows || (taxiRow ? '' : '<div class="sub">ยังไม่มีรายชื่อ</div>')}</div>`;
   } else if (tab === 'taxi') {
     const T = G.taxi; if (!T) body = '<div class="sub">ยังไม่เปิดบริการ</div>';
