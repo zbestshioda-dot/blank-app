@@ -1305,7 +1305,8 @@ function nbHudApply() {
     if (on && was && vis && was[id] === false) { el.classList.add('nbNew'); setTimeout(() => el.classList.remove('nbNew'), 2600); if (NB_HUD_NAME[id]) toast(`ปุ่มใหม่: ${NB_HUD_NAME[id]}`, '✨'); }
   }
 }
-const nbGo = i => i === 1 && nbDay1() ? 'nbwater' : G.nbSteps?.[i]?.go;   // the starter step's guide target (v2: the fishing step points at the water itself)
+const nbToolJob = () => { const T = G.gear?.types || {}, cs = [...Object.keys(me?.inv || {}).map(k => G.items[k]?.kind === 'gear' && G.items[k].gt), ...(me?.gup || []).map(u => u.t)]; return cs.find(c => c && T[c]?.career && targetOf('staff_' + c)) || ''; };   // the career whose tool you bought: the 'first job' step walks you to its staff
+const nbGo = i => i === 1 && nbDay1() ? 'nbwater' : G.nbSteps?.[i]?.id === 'job' && nbToolJob() ? 'staff_' + nbToolJob() : G.nbSteps?.[i]?.go;   // the starter step's guide target (v2: the fishing step points at the water itself)
 // 🎉 newcomer moments: a small card per starter step, the first fish held up, the first money counting up
 let nbCount = null, nbMoneyLast = null, nbMoneyPrev = null;
 function nbMoneyUp(from) {
@@ -8066,7 +8067,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-03toolNb2', d: '3 ธ.ค.', items: ['🧾 ว่างงานอยู่ ร้านอุปกรณ์โชว์เครื่องสแกนบาร์โค้ด (แคชเชียร์) ให้ก่อน · ซื้อรอกเบ็ดไม่นับเป็นอุปกรณ์อาชีพในภารกิจมือใหม่แล้ว'] },
+  { v: '2026-12-03toolPick', d: '3 ธ.ค.', items: ['🛠️ มือใหม่: ร้านอุปกรณ์โชว์อุปกรณ์ทุกอาชีพให้เลือก ซื้ออันไหน ภารกิจ "สมัครงานแรก" จะพาเดินไปหาเจ้าหน้าที่อาชีพนั้นเลย', '🎣 ซื้อรอกเบ็ดไม่นับเป็นอุปกรณ์อาชีพในภารกิจมือใหม่แล้ว'] },
   { v: '2026-12-03toolGo', d: '3 ธ.ค.', items: ['🛠️ ภารกิจ "ซื้ออุปกรณ์อาชีพชิ้นแรก" พาไปร้านอุปกรณ์ช่างเปี๊ยกถูกที่แล้ว (เดิมพาไปโรงคราฟ)'] },
   { v: '2026-12-03cpu4', d: '3 ธ.ค.', items: ['⚡ แก้เกมแลค/ค้างเป็นพักๆ: อัปเกรดเครื่องเซิร์ฟเวอร์ให้แรงขึ้น 4 เท่า'] },
   { v: '2026-12-03badname', d: '3 ธ.ค.', items: ['🚫 ห้ามตั้งชื่อตัวละคร/แก๊งเป็นคำหยาบ (รวมแบบเว้นวรรค จุด ตัวเลข) ชื่อหยาบเดิมถูกเปลี่ยนเป็น "ชาวเมือง..."'] },
@@ -9751,14 +9752,14 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
   }).join('');
   const wait = (me.gup || []).map((u, i) => inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
   const shop = k => `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`;   // 🐾 same round cards as the pet shop
-  const careers = Object.keys(T).filter(k => T[k].career && k !== (T[me.career] ? me.career : 'cashier') && !(G.careers[k]?.secret));
+  const careers = Object.keys(T).filter(k => T[k].career && k !== me.career && !(G.careers[k]?.secret));
   const ores = Object.entries(g.ores).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
   const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 1/3/5/7 วัน · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
   const top = scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก) · ${rule} · ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่</div>
     <div class="looks rshop" style="margin-top:8px">${shop('pick')}${shop('ppe')}</div>`
     : `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · ทุกอาชีพต้องมีอุปกรณ์ก่อนสมัครงาน · ${rule} · ชิ้นส่วนได้จากการทำงาน (ของอาชีพตัวเองหายากสุด) · ว่างงานได้ชิ้นส่วนจากการตกปลา</div>
-    <div class="looks rshop" style="margin-top:8px">${shop(T[me.career] ? me.career : 'cashier')}${shop('reel')}</div>
-    <details style="margin-top:6px"><summary>อุปกรณ์อาชีพอื่น</summary><div class="looks rshop">${careers.map(shop).join('')}</div></details>`;
+    <div class="looks rshop" style="margin-top:8px">${T[me.career] ? shop(me.career) : ''}${shop('reel')}</div>
+    <details style="margin-top:6px"${T[me.career] ? '' : ' open'}><summary>${T[me.career] ? 'อุปกรณ์อาชีพอื่น' : '👇 เลือกอาชีพ = ซื้ออุปกรณ์ของอาชีพนั้น แล้วไปสมัครงานได้เลย'}</summary><div class="looks rshop">${careers.map(shop).join('')}</div></details>`;
   return `${top}
     ${wait ? `<h3>⏳ กำลังอัปเกรด</h3><div class="list">${wait}</div>` : ''}<h3>🎒 อุปกรณ์ของฉัน</h3><div class="list">${up || '<div class="sub">ยังไม่มีอุปกรณ์</div>'}</div>
     ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><canvas class="fspr" data-spr="x_smelter" width="110" height="90" style="display:block;margin:0 auto"></canvas><div class="list">${ores}</div>` : ''}`;
@@ -13064,6 +13065,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml };   // read-only hooks for automated UI tests
+window.__lt = { PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
