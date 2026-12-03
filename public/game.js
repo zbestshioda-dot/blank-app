@@ -1330,6 +1330,13 @@ function nbFirstFish(id) {
   d.innerHTML = `<div><small>🎉 ตัวแรกในชีวิต!</small><b style="font-size:84px;line-height:1.1">${it.icon}</b><b>${esc(it.name)}</b><small>${'⭐'.repeat(it.rar || 1)} ตัวใหญ่หายาก! ขายได้เงินก้อนโต · ตกอีก 2 ตัว แล้วไปขายที่สมาคมประมง</small></div>`;
   d.onclick = () => d.remove(); document.body.appendChild(d); FX.play('levelup'); setTimeout(() => d.remove(), 5000);
   const q = P.get(myId); if (q) { FX.burst(q.x, q.y - .6, '#ffe27a', 30); FX.sparkle(q.x, q.y - .8, '#fff3c4', 24); }
+  setTimeout(() => {   // 🍾 something odd on the hook too: the story starts here
+    if (!me) return; d.remove();
+    const m = document.createElement('div'); m.className = 'hatchPop nbFishPop';
+    m.innerHTML = `<div><small>🎣 เบ็ดเกี่ยวอะไรขึ้นมาอีกอย่าง...</small><b style="font-size:84px;line-height:1.1">🍾</b><b>ขวดปิดผนึก มีจดหมายข้างใน</b><small>ลายมือเขียนว่า "ถ้าเจอ อย่าบอกใคร"</small><small>📖 บทที่ 1 เริ่มแล้ว · ดูในแชทมือถือ 💬</small></div>`;
+    m.onclick = () => m.remove(); document.body.appendChild(m); FX.play('chime'); setTimeout(() => m.remove(), 5500);
+    try { localStorage.removeItem('lt_chatSeen'); } catch { } msHud();
+  }, 4200);
 }
 // 🥚 the newcomer's egg: name it, pat it, watch the countdown (hatches 30 min – 2 h after it is earned)
 function nbEggCard() {
@@ -8077,6 +8084,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03bottle', d: '3 ธ.ค.', items: ['🍾 ปลาตัวแรกของมือใหม่ตกได้ "ขวดจดหมายปริศนา" ติดเบ็ดมาด้วย แล้วเรื่องบทที่ 1 เริ่มทันที'] },
   { v: '2026-12-03chatApp', d: '3 ธ.ค.', items: ['💬 มือถือมีแอป "แชท" ใหม่: เนื้อเรื่องส่งข้อความสั้นๆ มาให้ พร้อมจุดแดงและสั่นเตือน'] },
   { v: '2026-12-03chapBar', d: '3 ธ.ค.', items: ['📖 แถบ "บทที่ N: ชื่อตอน" สีทอง ขึ้นเหนือเควสต์วันนี้ เห็นชัดว่าเกมมีเนื้อเรื่อง แตะเพื่ออ่านต่อ'] },
   { v: '2026-12-03itemArt', d: '3 ธ.ค.', items: ['🎨 ของกิน ยา ขนม เค้ก ของสวนสนุก ของวัด ไข่สัตว์เลี้ยง และตุ๊กตา 72 อย่าง มีรูปพิกเซลใหม่ ทั้งในร้านและในกระเป๋า'] },
@@ -13079,6 +13087,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
+window.__lt = { nbFirstFish, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
