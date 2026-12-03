@@ -18,6 +18,7 @@ const dayKey = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10
 // a new or refreshed subscription from the client
 function subscribe(a, sub) {
   if (!keys || !sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 600 || !sub.keys?.p256dh || !sub.keys?.auth) return false;
+  try { const h = new URL(sub.endpoint).hostname.toLowerCase(); if (!/^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com)$/.test(h) && !/\.(push\.apple\.com|notify\.windows\.com|push\.services\.mozilla\.com)$/.test(h)) return false; } catch { return false; }
   const s = { endpoint: sub.endpoint, keys: { p256dh: String(sub.keys.p256dh).slice(0, 200), auth: String(sub.keys.auth).slice(0, 100) } };
   a.push = [s, ...(a.push || []).filter(x => x.endpoint !== s.endpoint)].slice(0, 3); a.sd = true;
   return true;
