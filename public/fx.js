@@ -2,7 +2,7 @@
 // Sound (synthesised with Web Audio, no files to download) + visual effects.
 window.FX = (() => {
   // ------------------------------------------------------------------ settings
-  const st = { sfx: true, music: true };
+  const st = { sfx: true, music: true, vol: 0.9 };
   try { Object.assign(st, JSON.parse(localStorage.getItem('lt_audio') || '{}')); } catch { }
   const save = () => { try { localStorage.setItem('lt_audio', JSON.stringify(st)); } catch { } };
 
@@ -13,7 +13,7 @@ window.FX = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ac = new AC();
-    master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = Number.isFinite(+st.vol) ? Math.max(0, Math.min(1, +st.vol)) : 0.9; master.connect(ac.destination);
     sfxBus = ac.createGain(); sfxBus.gain.value = st.sfx ? 0.55 : 0; sfxBus.connect(master);
     musicBus = ac.createGain(); musicBus.gain.value = st.music ? 0.16 : 0; musicBus.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
@@ -167,6 +167,7 @@ window.FX = (() => {
     const t = ac.currentTime;
     if (k === 'sfx') sfxBus.gain.setTargetAtTime(v ? 0.55 : 0, t, 0.05);
     if (k === 'music') musicBus.gain.setTargetAtTime(v ? 0.16 : 0, t, 0.3);
+    if (k === 'vol') master.gain.setTargetAtTime(Math.max(0, Math.min(1, +v || 0)), t, 0.04);
   }
 
   // ------------------------------------------------------------------ visual effects (world coordinates in tiles)
