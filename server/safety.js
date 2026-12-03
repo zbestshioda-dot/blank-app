@@ -5,6 +5,9 @@
 // 🤬 rude words in anything one player shows another become *** (careful with Thai words that contain them: หีบ, เหี้ยม, ควาย, สัตว์เลี้ยง)
 const BADW = /ควย|เหี้ย(?!ม)|สัส|เย็ด|(?<!เ)หี(?![บ่้๊๋])|แตด|ระยำ|จัญไร|ตอแหล|อีดอก|ส้นตีน|ชาติหมา|(ไอ้|อี)สัตว์|f+u+c+k+|f[*.]ck|sh[i1]t|b[i1]tch|cunt|asshole|motherf\w*/gi;
 const mask = s => String(s).replace(BADW, w => '*'.repeat([...w].length));
+// 🤬 a name that hides a rude word between spaces, dots, digits or symbols (ค.ว.ย, f u c k) is refused outright
+const BADN = new RegExp(BADW.source, 'i');
+const badName = s => BADN.test(String(s)) || BADN.test(String(s).replace(/[^\p{L}\p{M}]/gu, ''));
 
 // 🔇 block list on the account: [{ l: login (lowercase), n: name when blocked }], newest last, at most BLOCK_MAX
 const BLOCK_MAX = 100;
@@ -49,4 +52,4 @@ function modSpam(log, t) {   // log: times of the mayor's kicks/mutes (kept trim
 }
 const muteLeft = (a, t) => a.muteTo > t ? Math.ceil((a.muteTo - t) / 60000) : 0;   // minutes left (0 = can talk)
 
-module.exports = { modSpam, MAYOR_MOD_MAX, isMod, toggleMod, modMute, modTarget, MOD_MUTE_MAX, BADW, mask, blocks, toggleBlock, report, muteLeft, BLOCK_MAX, REPORT_MUTE, MUTE_MS };
+module.exports = { badName, modSpam, MAYOR_MOD_MAX, isMod, toggleMod, modMute, modTarget, MOD_MUTE_MAX, BADW, mask, blocks, toggleBlock, report, muteLeft, BLOCK_MAX, REPORT_MUTE, MUTE_MS };

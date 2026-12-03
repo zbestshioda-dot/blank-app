@@ -62,3 +62,7 @@ T('mods: toggle by login, case-insensitive; mute capped; staff cannot be targete
   assert.equal(S.modTarget(x, me, staff), ''); assert.ok(S.modTarget(me, me, staff));
   assert.ok(S.modTarget(P('adm'), me, staff)); assert.ok(S.modTarget(null, me, staff));
 });
+T('badName: rude words hidden by spaces/dots/digits are refused; normal names pass', () => {
+  for (const n of ['ควย', 'ค.ว.ย', 'ค ว ย', 'ไอ้เหี้ย', 'f u c k', 'Fuck123', 's.h.i.t', 'อีดอก']) assert.ok(S.badName(n), n);
+  for (const n of ['หีบสมบัติ', 'เหี้ยมโหด', 'ขายควาย', 'มะลิ', 'Shiitake', 'สัตว์เลี้ยง', 'Bob 99']) assert.ok(!S.badName(n), n);
+});
