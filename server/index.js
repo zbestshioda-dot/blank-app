@@ -4626,7 +4626,7 @@ function act(a, m) {
       const has = (a.inv.offering || 0) > 0;
       if (has) addItem(a, 'offering', -1); else if (!pay(a, D.TEMPLEQ.pray)) return;
       const amu = (a.inv.amulet || 0) > 0, mins = D.TEMPLEQ.blessMin * (amu ? 2 : 1);
-      a.bless = now() + mins * 60000; joy(a, has ? 12 : 8); stat(a, 'pray'); markMe(a);
+      a.bless = now() + mins * 60000; joy(a, has ? 12 : 8); stat(a, 'pray'); stat(a, 'merit'); markMe(a);
       send(a, { t: 'tfx', kind: 'pray' });
       if (a.prayDay !== dayKey()) {         // 🙏 merit of the day: the first prayer each (real) day gives energy + money, every 5th day also gems
         a.prayDay = dayKey(); a.prayDays = (a.prayDays || 0) + 1;
@@ -7145,7 +7145,7 @@ function onMessage0(ws, raw) {
       if (!o || o.career !== 'monk') return toast(a, 'เดินเข้าไปใกล้พระก่อน', '🙏', false);
       if (!it?.eat || !(a.inv[id] > 0)) return toast(a, 'ไม่มีอาหารชิ้นนี้ในกระเป๋า', '🎒', false);
       if (!cd(a, 'almsg', 8000)) return;
-      addItem(a, id, -1); addItem(o, id, 1); joy(a, 6); a.bless = Math.max(a.bless || 0, now()) + 10 * 60000; markMe(a); markMe(o);
+      addItem(a, id, -1); addItem(o, id, 1); joy(a, 6); a.bless = Math.max(a.bless || 0, now()) + 10 * 60000; stat(a, 'merit'); markMe(a); markMe(o);
       if (cd(o, 'almsxp', 30000, true)) addXp(o, .3);
       send(a, { t: 'tfx', kind: 'pray' });
       toast(o, `🙏 ${a.name} ใส่บาตร ${it.icon}${it.name}`, '🙏');
