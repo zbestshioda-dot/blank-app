@@ -2653,3 +2653,6 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 
 /* 📖 story chapter bar: gold, above today's quests */
 #msLine{margin:0 0 4px;border:1.5px solid #c9a45a;border-radius:8px;background:linear-gradient(#fff3c4,#f0c850);color:#4a2f00}#msLine b{font-size:13px}
+
+/* 💬 story chat bubble */
+.chRow{padding:8px}.chRow small{display:block;margin-bottom:4px;opacity:.7;font-size:11px}.chBub{background:#e6f9e6;color:#173a17;border-radius:4px 14px 14px 14px;padding:8px 10px;font-size:13px;line-height:1.4}.chBub b{display:block;font-size:11px;opacity:.7}
