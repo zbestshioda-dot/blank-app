@@ -1590,8 +1590,55 @@ const hgFrozen = a => !!hgRun(a)?.down[a.id];
 const hgPos = (a, inst) => { const r = D.areaAt(a.x, a.y); return r?.rk === 'haunt' && r.hi === inst ? { id: a.id, room: r.hk, x: a.x - r.x, y: a.y - r.y } : { id: a.id, room: -1, x: 0, y: 0 }; };
 const hgDayN = a => a.hgd?.d === dayKey() ? a.hgd.n : 0;
 const hgNear = a => areaId(a) === 'temple' && Math.hypot(a.x - D.HAUNT.entry.x, a.y - D.HAUNT.entry.y) < 4;
-const hgLobby = a => ({ t: 'hglob', q: hgQ.map(id => online.get(id)?.name || '?'), inQ: hgQ.includes(a.id) ? 1 : 0, left: hgQT && hgQ.includes(a.id) ? Math.max(0, hgQT - now()) : 0, sl: hgSolo.has(a.id) ? Math.max(0, hgSolo.get(a.id) - now()) : 0, fee: HGC.fee, win: HGC.win, perDay: HGC.perDay, n: hgDayN(a),
-  free: hgRuns.filter(r => !r).length, wins: a.hgw || 0, best: a.hgBest || 0, soloWin: HGC.soloWin, mins: HGC.ms / 60e3 });
+const hgParties = new Map();   // code -> { code, lead, mem: [id...] }
+const hgPartyOf = id => { for (const p of hgParties.values()) if (p.mem.includes(id)) return p; return null; };
+function hgPartySync(p) { if (!p) return; for (const id of p.mem) { const o = online.get(id); if (o) send(o, hgLobby(o)); } }
+function hgPartyLeave(a) {
+  const p = hgPartyOf(a.id); if (!p) return;
+  p.mem = p.mem.filter(x => x !== a.id);
+  if (!p.mem.length) { hgParties.delete(p.code); return; }
+  if (p.lead === a.id) p.lead = p.mem[0];
+  hgPartySync(p);
+}
+function hgPartyOp(a, m) {
+  if (m.op === 'pcreate') {
+    if (a.hgI != null || a.down || inJail(a)) return toast(a, 'ตอนนี้สร้างตี้ไม่ได้', '🏚️', false);
+    hgPartyLeave(a);
+    let code; do code = String(rint(1000, 9999)); while (hgParties.has(code));
+    const p = { code, lead: a.id, mem: [a.id] }; hgParties.set(code, p);
+    toast(a, `👻 สร้างตี้บ้านผีสิงแล้ว! รหัสห้อง: ${code}`, '🏚️');
+    return send(a, hgLobby(a));
+  }
+  if (m.op === 'pjoin') {
+    if (a.hgI != null || a.down || inJail(a)) return toast(a, 'ตอนนี้เข้าตี้ไม่ได้', '🏚️', false);
+    const code = String(m.code || '').replace(/\D/g, '').slice(0, 4), p = hgParties.get(code);
+    if (!p) return toast(a, 'ไม่พบห้องตี้รหัสนี้', '🏚️', false);
+    if (p.mem.includes(a.id)) return send(a, hgLobby(a));
+    if (p.mem.length >= 3) return toast(a, 'ตี้เต็มแล้ว (สูงสุด 3 คน)', '🏚️', false);
+    hgPartyLeave(a); p.mem.push(a.id);
+    for (const id of p.mem) { const o = online.get(id); if (o && o !== a) toast(o, `👻 ${a.name} เข้าตี้บ้านผีสิงแล้ว (${p.mem.length}/3)`, '🏚️'); }
+    toast(a, `👻 เข้าตี้ห้อง ${code} แล้ว (${p.mem.length}/3)`, '🏚️');
+    return hgPartySync(p);
+  }
+  if (m.op === 'pleave') { hgPartyLeave(a); toast(a, 'ออกจากตี้บ้านผีสิงแล้ว', '🏚️'); return send(a, hgLobby(a)); }
+  if (m.op === 'pinvite') {
+    const p = hgPartyOf(a.id); if (!p) return toast(a, 'สร้างตี้ก่อนแล้วค่อยชวนเพื่อน', '🏚️', false);
+    if (p.mem.length >= 3) return toast(a, 'ตี้เต็มแล้ว (3/3)', '🏚️', false);
+    const o = byPhone.get(String(m.phone || '')) || online.get(+m.id);
+    if (!o || !o.ws || o === a) return toast(a, 'เพื่อนคนนี้ไม่ได้ออนไลน์อยู่', '🏚️', false);
+    send(o, { t: 'hginv', code: p.code, from: a.name, n: p.mem.length });
+    return toast(a, `📨 ส่งคำชวนเข้าตี้ (${p.code}) ให้ ${o.name} แล้ว`, '👻');
+  }
+  if (m.op === 'pstart') {
+    const p = hgPartyOf(a.id); if (!p || p.lead !== a.id) return toast(a, 'เฉพาะหัวตี้เท่านั้นที่กดเริ่มได้', '🏚️', false);
+    const ids = p.mem.filter(id => { const o = online.get(id); return o && o.ws && o.hgI == null && !o.down && !inJail(o); });
+    if (ids.length < 2) return toast(a, 'ต้องมีสมาชิกในตี้ที่พร้อมอย่างน้อย 2 คน (ถ้าเล่นคนเดียวกดปุ่มเล่นคนเดียวได้เลย)', '🏚️', false);
+    if (!hgStart(ids, now())) return toast(a, 'บ้านผีสิงเต็มทั้ง 3 หลัง รอสักครู่แล้วกดเริ่มใหม่', '🏚️', false);
+    hgParties.delete(p.code); return;
+  }
+}
+const hgLobby = a => { const _p = hgPartyOf(a.id); return ({ t: 'hglob', q: hgQ.map(id => online.get(id)?.name || '?'), inQ: hgQ.includes(a.id) ? 1 : 0, left: hgQT && hgQ.includes(a.id) ? Math.max(0, hgQT - now()) : 0, party: _p ? { code: _p.code, lead: _p.lead === a.id ? 1 : 0, mem: _p.mem.map(id => online.get(id)?.name || '?') } : null, sl: hgSolo.has(a.id) ? Math.max(0, hgSolo.get(a.id) - now()) : 0, fee: HGC.fee, win: HGC.win, perDay: HGC.perDay, n: hgDayN(a),
+  free: hgRuns.filter(r => !r).length, wins: a.hgw || 0, best: a.hgBest || 0, soloWin: HGC.soloWin, mins: HGC.ms / 60e3 }); };
 const hgLobbyAll = () => { for (const id of hgQ) { const o = online.get(id); if (o) send(o, hgLobby(o)); } };
 function hgOut(a) { a.hgI = null; a.hgLast = ''; teleport(a, D.HAUNT.entry.x, D.HAUNT.entry.y); send(a, { t: 'hg', on: 0 }); }
 function hgStart(ids, t) {
@@ -1665,6 +1712,7 @@ function hgLobbyAct(a, m) {
   }
 }
 function hgOp(a, m) {
+  if (/^p(create|join|leave|invite|start)$/.test(m.op || '')) return hgPartyOp(a, m);
   if (m.op === 'queue' || m.op === 'unq') return hgLobbyAct(a, { a: m.op });   // 👻 join (or leave) the queue from anywhere in town
   const run = hgRun(a); if (!run || !cd(a, 'hgop', 300, true)) return;
   const ps = run.ids.map(id => online.get(id)).filter(Boolean).map(o => hgPos(o, a.hgI)), me = ps.find(p => p.id === a.id);
@@ -3634,7 +3682,8 @@ function msAct(a, m) {
 function folksView(a) {
   return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).filter(def => !folkHidden(a, def)).map(def => {
     const n = npcs.find(x => x.fid === def.id), f = (a.folk || {})[def.id] || { p: 0, lv: 0 }, lv = folkLv(f.p), d = dayKey();
-    return { id: def.id, npc: n?.id, name: def.name, face: def.face, p: f.p, lv, next: D.FOLK_LV[lv + 1] ?? null, about: def.about,
+    const _st = !n && def.desk ? ST[def.st] : null;
+    return { id: def.id, npc: n?.id, x: n ? n.x : _st?.x, y: n ? n.y : _st?.y, area: n ? n.area : _st?.area, name: def.name, face: def.face, p: f.p, lv, next: D.FOLK_LV[lv + 1] ?? null, about: def.about,
       bday: def.bday, today: folkBday(def) ? 1 : 0, desk: def.desk ? 1 : 0, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: f.talk === d ? 1 : 0, gave: f.gift === d ? 1 : 0, mg: f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,
       rel: (REL[def.id] || []).filter(r => FOLK_DEF[r.w]).map(r => r.sec && lv < 3 ? { ic: '🔒' } : { ic: r.ic, w: r.w, n: FOLK_DEF[r.w].name.replace(/\s*\(.*$/, ''), d: r.d }),
       req: folkReq(a, def), known: f.known || [], love: lv >= 3 ? def.love : (f.known || []).includes(def.love) ? def.love : '', likes: lv >= 2 ? def.likes : (f.known || []).filter(x => def.likes.includes(x)) };
@@ -3643,11 +3692,7 @@ function folksView(a) {
 // the mayor walks around disguised as one of the AI townsfolk; whoever spots them (talks to them up close) wins today's prize
 let mayorBot = null, mayorDayK = '';
 const mayorPool = () => npcs.filter(n => n.area === 'town' && !n.away && n.bot);   // townsfolk walking around town
-function mayorNow() {
-  const d = dayKey();
-  if (d !== mayorDayK || !mayorPool().some(n => n.id === mayorBot)) { mayorDayK = d; const bs = mayorPool(); mayorBot = bs.length ? pick(bs).id : null; }
-  return mayorBot;
-}
+function mayorNow() { return null; }
 function eggMayor(a, bn) {
   if (bn.id !== mayorNow() || bn.area !== areaId(a) || dist(a, bn) > 4) return;
   const e = eggOf(a), d = dayKey();
@@ -6450,14 +6495,17 @@ function login(ws, m, pre, gNew) {
   if (!pre && ipLock && ipLock.until > t) return fail(ws, `ลองเข้าสู่ระบบผิดบ่อยเกินไป ลองใหม่ในอีก ${Math.ceil((ipLock.until - t) / 60000)} นาที`);
   let a = pre || accounts.get(lname), isNew = false;
   if (a) {
+    if (!pre && m.mode === 'register') return fail(ws, 'ID นี้มีคนใช้แล้ว กรุณาเปลี่ยน ID หรือกดแท็บ "🔑 เข้าสู่ระบบ"');
     if (!pre) return pinLogin(ws, m, a, pin);   // checked off the main thread (scrypt), then back here with pre = a
     if (a.kickTo > now()) return fail(ws, `ถูกเตะออกจากเกมโดยทีมงาน เข้าใหม่ได้ใน ${Math.ceil((a.kickTo - now()) / 60000)} นาที`);
     if (a.ban && (!a.ban.until || a.ban.until > now())) return fail(ws, `บัญชีนี้ถูกระงับ${a.ban.until ? ' ถึง ' + new Date(a.ban.until).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' }) : 'ถาวร'}${a.ban.why ? ' · เหตุผล: ' + a.ban.why : ''} · ติดต่อแอดมินหากคิดว่าผิดพลาด`);
     if (a.pinLock) { a.pinLock = null; a.sd = true; }   // the owner got in (PIN or Google): the lock-out starts over
     if (a.ws) { send(a, { t: 'kicked', msg: 'มีการเข้าสู่ระบบจากที่อื่น' }); a.ws.close(); detach(a); }
   } else {
+    if (m.mode === 'login' && !m.create) return fail(ws, 'ไม่พบ ID นี้ในระบบ (ถ้ายังไม่มีบัญชี กดแท็บ "✨ สมัครสมาชิก")');
     // a brand-new ID: the client first shows the one-time character creator, then logs in again with create:1
     if (devBanned(ws.dev)) return fail(ws, 'เครื่องนี้มีบัญชีที่ถูกระงับอยู่ สมัครบัญชีใหม่ไม่ได้ · ติดต่อแอดมินหากคิดว่าผิดพลาด');
+    if (ws.dev && !gNew) { let _dc = 0; for (const _x of accounts.values()) if (_x.login && _x.login !== '__meta' && (_x.devs || []).includes(ws.dev)) _dc++; if (_dc >= 2) return fail(ws, 'เครื่องนี้สมัครครบสูงสุด 2 บัญชีแล้ว (ป้องกันปั๊มไอดีรอง)'); }
     if (!m.create) return ws.send(JSON.stringify({ t: 'newchar', name }));
     const cname = String(m.cname ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
     if (!/^[\p{L}\p{M}\p{N}_. -]{2,16}$/u.test(cname)) return send({ ws }, { t: 'loginfail', msg: 'ชื่อตัวละครต้องยาว 2-16 ตัว (ไทย/อังกฤษ/ตัวเลข)', create: 1 });
@@ -6720,6 +6768,7 @@ function achClaim(a, id) {
 }
 
 function detach(a) {
+  hgPartyLeave(a);
   if (a.guest) { online.delete(a.id); a.ws = null; sendRoster(); return; }
   if (!a.id) return;
   if (a.trade) tradeClose(a.trade, `${a.name} ออกจากเกม`);
@@ -7199,6 +7248,7 @@ function onMessage0(ws, raw) {
         board: HM.board([...accounts.values()], wk), prizes: HM.PRIZES, mine: a.hl?.w === wk ? a.hl.n : 0 });
     }
     case 'homevisit': { const o = online.get(+m.id); if (!o || !o.hown) return toast(a, 'ไม่พบบ้านของคนนี้ตอนนี้', '🏘️', false); return goHome(a, o); }
+    case 'gohome': { if (a.down) return toast(a, 'หมดสติอยู่ กลับบ้านไม่ได้', '🏥', false); if (inJail(a)) return toast(a, 'ติดคุกอยู่ กลับบ้านไม่ได้', '🔒', false); if (areaId(a) === 'haunt' || String(areaId(a) || '').startsWith('r_haunt')) return toast(a, 'อยู่ในบ้านผีสิง วาร์ปกลับไม่ได้!', '👻', false); if (!a.hown) return toast(a, 'คุณยังไม่มีบ้าน', '🏠', false); if (!cd(a, 'gohome', 5000)) return; return goHome(a, a); }
     case 'fishcol': return fishCol(a, m);
     case 'cardclaim': if (!cd(a, 'cardclaim', 1500, true)) return; cardClaim(a); return sendRoster();
     case 'aq': return aqAct(a, m);
