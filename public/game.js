@@ -7845,6 +7845,7 @@ function topupHtml() {
     <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
     ${B(`📱 ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
     <small style="opacity:.75">ตรวจสลิปอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
+    <div class="sub" style="margin-top:6px;font-size:11.5px">การเติมเงินถือว่ายอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/refund.html" target="_blank">การคืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a></div>
     ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}`;
 }
 // 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
@@ -11076,7 +11077,7 @@ function phonePanel(p) {
     const fMap = new Map((me.friends || []).map(f => [f.p, f]));
     const onl = new Set((me.friends || []).filter(f => f.on).map(f => f.p));
     const fav = new Set((me.friends || []).filter(f => f.fav).map(f => f.p)), list = (me.contacts || []).slice().sort((x, y) => fav.has(y.p) - fav.has(x.p) || onl.has(y.p) - onl.has(x.p) || (fMap.get(y.p)?.lastOff || 0) - (fMap.get(x.p)?.lastOff || 0));
-    const rows = list.map(c => { const f = fMap.get(c.p); const st = onl.has(c.p) ? 'ออนไลน์' : friendSeenTxt(f?.lastOff); return itemRowRaw(onl.has(c.p) ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(c.n)}`, `${c.p} · ${st}`, `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}${B('🗑️', { fn: 'delContact', phone: c.p, n: c.n })}</div>`); }).join('');
+    const rows = list.map(c => { const f = fMap.get(c.p), cn = f?.n || c.n; const st = onl.has(c.p) ? 'ออนไลน์' : friendSeenTxt(f?.lastOff); return itemRowRaw(onl.has(c.p) ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(cn)}`, `${c.p} · ${st}`, `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}${B('🗑️', { fn: 'delContact', phone: c.p, n: cn })}</div>`); }).join('');
     const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่ Lifetown</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
     body = `<div class="jobbox">📱 เบอร์ของคุณ: <b style="font-size:18px;letter-spacing:2px">${me.phone}</b><div class="sub">บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</div></div>
       <div class="rowf" style="margin:8px 0 0">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}</div>
