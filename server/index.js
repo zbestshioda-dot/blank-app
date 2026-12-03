@@ -2416,7 +2416,7 @@ const PET_LEASH = 800;
 const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
-  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
+  'balloons', 'balloon', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'hfree', 'bf', 'bids',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
   'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
@@ -3315,6 +3315,7 @@ function folkAdd(a, def, n, why) {
 }
 // the walking townsperson (npc) or the counter a staff member / shopkeeper stands at; null when not close enough
 function folkNear(a, def, npcId) {
+  if (folkHidden(a, def)) return null;
   if (def.desk) return def.sts.map(id => ST[id]).find(p => p && areaId(a) === p.area && dist(a, p) <= 5) ? { id: null } : null;
   const n = npcs.find(x => (npcId != null ? x.id === npcId : true) && x.fid === def.id);
   return n && areaId(a) === n.area && dist(a, n) <= 3.5 ? n : null;
@@ -3405,8 +3406,10 @@ function storyNow(a, o) {
   if (s.day === dayKey() && s.st === 0) return { state: 'wait', ch };   // one chapter a day: the next one opens tomorrow
   return { state: 'on', ch, step: ch.steps[s.st] };
 }
+// 🧓 someone who only turns up after another story (ลุงสมชาย wakes at the end of หมอแพร's)
+const folkHidden = (a, def) => !!def?.after && storyNow(a, def.after).state !== 'done';
 function storiesView(a) {
-  return Object.keys(SY).filter(o => FOLK_DEF[o]).map(o => {
+  return Object.keys(SY).filter(o => FOLK_DEF[o] && !folkHidden(a, FOLK_DEF[o])).map(o => {
     const S = SY[o], s = storyOf(a, o), r = storyNow(a, o), st = r.step;
     return { o, name: S.name, tone: S.tone, n: s.ch, total: S.ch.length, t: r.ch?.t || '', state: r.state, need: r.ch?.need || 0, p: folkOf(a, o).p || 0, si: s.st, sn: r.ch?.steps.length || 0,
       step: st ? { k: st.k, npc: st.npc || null, item: st.item, items: st.items, n: st.n, at: st.at, label: st.label, h: st.h, q: st.q, opts: st.opts, hard: st.hard ? 1 : 0, cost: st.cost, prog: st.k === 'do' ? storyProg(a, s, st) : undefined } : null };
@@ -3457,7 +3460,7 @@ function storyAdv(a, m) {
     folkAdd(a, FOLK_DEF[o], 3, `📖 จบบท "${r.ch.t}" · ได้ ${money(r.ch.pay)}`);
     if (end.last) {
       stat(a, 'story_' + o); stat(a, 'storyDone'); feed(`📖 ${a.name} ช่วย${FOLK_DEF[o].name}จนจบเรื่อง "${S.name}"!`);
-      const all = Object.keys(SY).length;
+      const all = Object.keys(SY).length - 1;   // ลุงสมชาย's bonus arc (added later) doesn't move the 50-story finish line
       if (a.stats.storyDone === all) { credit(a, 100000); feed(`🏆 ${a.name} จบเนื้อเรื่องครบทั้ง ${all} เรื่อง! รู้ความลับทั้งหมดของเมืองแล้ว`); toast(a, `🏆 จบครบทุกเรื่อง! ได้ 100,000 LC และฉายา "ผู้รู้ความลับของเมือง"`, '🏆'); }
     }
   }
@@ -3481,6 +3484,40 @@ const tomeAt = a => { const n = (a.tome || []).length, s = ST['tome' + n], T = T
 tomeRoll(); setInterval(() => { try { tomeRoll(); } catch (e) { console.error('tomeRoll', e); } }, 15e3).unref?.();
 let tomeFirst = {}, tomeAnn = null;   // tomeAnn: how many tomes were awake at the last town announcement
 // 📕 a mystery letter for players 3+ days old who never found a tome (once)
+// 💌 small moments by mail (server/moments.js): ☁️ unsigned letters + townsfolk remembering the day you arrived
+const MOM = require('./moments');
+function momentsMail(a) {
+  if (!a.created || !a.login || a.login === '__meta') return;
+  const today = dayNum(), age = today - dayNum(a.created), i = MOM.cloudDue(a, age, today);
+  if (i >= 0) { MOM.cloudSent(a, today); setTimeout(() => sysMail(a, MOM.CLOUD[i] + '\n\n— ☁️', MOM.CLOUD_GIFT[i], MOM.CLOUD_FROM), 12000); }
+  const x = MOM.annivDue(a, age);
+  if (x) {
+    MOM.annivSent(a, x.d); const def = FOLK_DEF[MOM.closest(a.folk, FOLK_DEF)], who = MOM.shortName(def?.name) || 'พี่ฟ้า';
+    const items = x.d >= 30 && def?.love && D.ITEMS[def.love] ? { [def.love]: 1 } : null;
+    setTimeout(() => sysMail(a, MOM.annivText(x, a.name, who), { money: x.money, ...(items ? { items } : {}) }, `💌 ${who}`), 15000);
+  }
+}
+// ☔ rainy-day visits at home / 🌌 stars at night outdoors: a friend (เพื่อน+) drops by, once a week each
+function momentsTick() {
+  const today = dayNum(), rain = ev('rain'), fest = ev('festival'), h = hourNow(), night = h >= 20 || h < 4;
+  for (const a of online.values()) {
+    if (!a.ws || a.pose || a.call || !a.created) continue;
+    const home = inOwnHome(a) && D.areaAt(a.x, a.y)?.rk === 'house', out = areaId(a) === 'town' && !D.roomAt(a.x, a.y);
+    if (MOM.festDue(a, today, fest, out)) {   // 🎪 a festival surprise: help out, a little reward, closer with the one you helped
+      const f = MOM.festPick(a); MOM.festSent(a, today, f); const def = FOLK_DEF[f.who], it = f.item && D.ITEMS[f.item];
+      credit(a, f.money); if (it) addItem(a, f.item, 1); if (def) folkAdd(a, def, 2, 'fest'); joy(a, 10); a.sd = true;
+      send(a, { t: 'moment', title: f.title, lines: [...MOM.festLines(f, a.name), { x: `🎁 ได้ ${money(f.money)}${it ? ` + ${it.icon}${it.name}` : ''}${def ? ` · 💞 สนิทกับ${MOM.shortName(def.name)}มากขึ้น` : ''}`, sys: 1 }] });
+      continue;
+    }
+    const kind = MOM.visitDue(a, today, rain, home) ? 'rain' : MOM.starDue(a, today, night, out) ? 'stars' : null; if (!kind) continue;
+    const id = MOM.pickFriend(a.folk, FOLK_DEF); if (!id) continue;
+    const def = FOLK_DEF[id], who = MOM.shortName(def.name), m = a.moments;
+    if (kind === 'rain') m.vD = today; else m.sD = today;
+    folkAdd(a, def, 3, 'moment'); joy(a, 8); a.sd = true;
+    send(a, { t: 'moment', title: kind === 'rain' ? '☔ แขกวันฝนตก' : '🌌 คืนที่ดาวเต็มฟ้า', lines: [...MOM.scene(kind, id, who, a.name), { x: `💞 สนิทกับ${who}มากขึ้น`, sys: 1 }] });
+  }
+}
+setInterval(() => { try { momentsTick(); } catch (e) { console.error('momentsTick', e); } }, 60e3).unref?.();
 function tomeMail(a) {
   if (a.tomeMail || (a.tome || []).length || !a.created || now() - a.created < 3 * 864e5) return;
   a.tomeMail = 1; setTimeout(() => sysMail(a, '✉️ (ลายมือเอียงๆ หมึกสีแดง)\n"ดวงตาที่ไม่เคยหลับ รอคุณอยู่ที่ประตูหอสมุด\nมันลืมตาเฉพาะตอนที่ทั้งเมืองหลับ\nอย่าบอกใครว่าได้จดหมายนี้"', null, '❔ ไม่ทราบผู้ส่ง'), 8000);
@@ -3554,7 +3591,7 @@ function msAct(a, m) {
   send(a, msView(a));
 }
 function folksView(a) {
-  return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).map(def => {
+  return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).filter(def => !folkHidden(a, def)).map(def => {
     const n = npcs.find(x => x.fid === def.id), f = (a.folk || {})[def.id] || { p: 0, lv: 0 }, lv = folkLv(f.p), d = dayKey();
     return { id: def.id, npc: n?.id, name: def.name, face: def.face, p: f.p, lv, next: D.FOLK_LV[lv + 1] ?? null, about: def.about,
       bday: def.bday, today: folkBday(def) ? 1 : 0, desk: def.desk ? 1 : 0, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: f.talk === d ? 1 : 0, gave: f.gift === d ? 1 : 0, mg: f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,
@@ -6376,7 +6413,7 @@ function login(ws, m, pre) {
     a.garden = null; a.money += back; a.sd = true;
     setTimeout(() => a.ws === ws && toast(a, `ไร่ชานเมืองปิดแล้ว คืนค่าสวนของคุณเต็มจำนวน ${money(back)} 💰`, '🌾'), 6000);
   }
-  const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a);
+  const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a); momentsMail(a);
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street

@@ -43,10 +43,11 @@ const ROWS = [
   ['d_fashion', 'น้องมุก (ร้านแฟชั่น)', ['fashion'], 'cottoncandy', ['coconutice', 'icecream', 'choco'], 'แฟชั่นนิสต้าประจำเมือง เปลี่ยนชุดวันละสามรอบ'],
   ['d_riderdesk', 'พี่แบงค์ (เคาน์เตอร์ศูนย์ไรเดอร์)', ['rider'], 'noodle', ['drink', 'kaprao', 'soda'], 'คุมเคาน์เตอร์ไรเดอร์ จำเลขทะเบียนรถได้ทุกคัน'],
   ['d_dealer', 'คุณโอม (พนักงานขายรถ)', ['dealer'], 'coffee', ['sausage', 'hotdog', 'drink'], 'เซลส์ขายรถยิ้มกว้าง ฝันอยากขับซูเปอร์คาร์'],
+  ['somchai', 'ลุงสมชาย (คนไข้พักฟื้น)', ['staff_doctor'], 'khaotom', ['water', 'thaitea', 'kanomthai'], 'หลับไปสามสิบปี เพิ่งตื่น ยังงงกับโลกใหม่ ในกระเป๋ามีกระดาษพับใบนึง', { after: 'd_doctor' }],   // shows up once หมอแพร's story is done (he wakes up there)
   ['d_bank', 'คุณนิด (พนักงานธนาคาร)', ['bank'], 'thaitea', ['kanomthai', 'luukchup', 'coffee'], 'พนักงานธนาคารละเอียดยิบ นับเงินเร็วที่สุดในเมือง'],
 ];
 let h = 7;
-module.exports = ROWS.map(([id, name, sts, love, likes, about]) => {
+module.exports = ROWS.map(([id, name, sts, love, likes, about, x]) => {
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;   // a fixed birthday per person
-  return { id, name, sts, love, likes, about, desk: 1, bday: [1 + h % 12, 1 + (h >>> 5) % 28] };
+  return { id, name, sts, love, likes, about, desk: 1, bday: [1 + h % 12, 1 + (h >>> 5) % 28], ...(x || {}) };
 });

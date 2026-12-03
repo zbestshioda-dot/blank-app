@@ -265,14 +265,15 @@ function glowGet(key, w, h, pad, paint) {
 }
 // ---- vehicles: atlas sprites w_<key>_s (side, faces left) / _f (front) / _b (back)
 const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' ? 's' : view === 'front' ? 'f' : 'b'}`];
-const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atlas.tile * TS : TS; };
+const VEH_SCALE = { tuktuk: 1.3, golf: 1.3 };   // 🛺 roofed rides drawn bigger so the driver's head fits under the roof
+const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atlas.tile * TS * (VEH_SCALE[key] || 1) : TS; };
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
 // some top views only have one picture for both directions: flip it so the nose points the way you drive
 const VEH_FLIP_B = new Set([]), VEH_FLIP_F = new Set([]);   // _B: the picture has the nose down; _F: nose up
 function drawVeh(key, view, faceLeft, px, py, glow) {
   const flipY = view === 'back' && VEH_FLIP_B.has(key) || view === 'front' && VEH_FLIP_F.has(key);
   const s = flipY || view === 'back' && VEH_FLIP_F.has(key) ? vehSpr(key, 'front') : vehSpr(key, view); if (!s || !atlasImg) return;
-  const w = Math.round(s[2] / atlas.tile * TS), h = Math.round(s[3] / atlas.tile * TS);
+  const sc = VEH_SCALE[key] || 1, w = Math.round(s[2] / atlas.tile * TS * sc), h = Math.round(s[3] / atlas.tile * TS * sc);
   ctx.save(); ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
   if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
@@ -307,6 +308,19 @@ function ufoPilot(p, px, py, k, view, faceLeft) {
   ctx.save(); const g = ctx.createLinearGradient(px - rx, cy - ry, px + rx, cy + ry); g.addColorStop(0, 'rgba(225,240,255,.38)'); g.addColorStop(.5, 'rgba(190,215,255,.12)'); g.addColorStop(1, 'rgba(170,150,255,.22)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.restore();
 }
+// 🛺 open vehicles (tools/add_veh_set4.py): the driver sits inside. Per view [x toward the nose (× width), seat height (× height), how much of the vehicle's bottom covers the legs (× height)]
+const SEAT_IN = {
+  tuktuk: { side: [.2, .1, .36], front: [0, .12, .4], back: [0, .14, .48] },
+  samlor: { side: [.12, .34, .3], front: [0, .3, .35], back: [0, .3, .5] },
+  golf:   { side: [.08, .1, .4], front: [0, .12, .4], back: [0, .16, .48] },
+  etaen:  { side: [.1, .26, .45], front: [0, .26, .45], back: [0, .3, .55] },
+};
+function drawSeated(p, so, px, py, k, view, faceLeft) {
+  const c = so[view] || so.side, h = vehH(p.veh, view), w = (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS * (VEH_SCALE[p.veh] || 1);
+  drawVeh(p.veh, view, faceLeft, px, py);
+  drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? -1 : 1) * c[0] * w : 0), py - c[1] * h, k, view, 0, faceLeft);
+  ctx.save(); ctx.beginPath(); ctx.rect(px - w, py - c[2] * h, w * 2, c[2] * h + TS * .3); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore();   // the vehicle's lower part over the legs
+}
 function drawRide(p, v, px, py, k, view, dir) {
   const faceLeft = dir === 'left', t = performance.now();
   if (v.kind === 'heli') py -= TS * (1.2 + Math.sin(t / 420) * .12);           // hovering above its shadow
@@ -320,6 +334,7 @@ function drawRide(p, v, px, py, k, view, dir) {
     if (p.veh === 'ufo') ufoPilot(p, px, py, k, view, faceLeft);
     if (v.kind !== 'moto') return;
   }
+  if (SEAT_IN[p.veh]) return drawSeated(p, SEAT_IN[p.veh], px, py, k, view, faceLeft);   // 🛺 open vehicles: the driver shows
   if (v.kind !== 'moto') return drawVeh(p.veh, view, faceLeft, px, py);          // in a car you only see the car
   if (p.veh === 'sleigh' && view !== 'side') {                                   // 🛷 front / back: the sleigh behind, the rider sitting in it, its lower half (panel / sack) over the legs
     const h = vehH('sleigh', view), w = (vehSpr('sleigh', view)?.[2] || 48) / atlas.tile * TS;
@@ -951,6 +966,7 @@ function handle(m) {
     case 'ghosts': GHOSTS = m.list || []; break;
     case 'ghost': BUS = m; $('#busBtn')?.classList.toggle('hidden', !m.on); break;
     case 'ghostride': busRide(m); break;
+    case 'moment': msShow({ title: m.title, side: 1, lines: m.lines }); FX.play('chime'); break;   // ☔🌌 server/moments.js
     case 'folklove': loveScene(m); break;
     case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms') refreshPanel(true); break;
     case 'mscut': msCut(m); break;
@@ -2034,10 +2050,10 @@ function onTap(sx, sy) {
   }
   if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
   for (const n of STAFF) {   // tapping a staff NPC (Chef Mee, shopkeepers...) talks to them when you are close enough
-    if (areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
+    if (somOff(n) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
     const s = STN(n.st); FX.play('click');
     if (s && Math.hypot(m.x - s.x, m.y - s.y) > (s.r || 1.3) + .8) { autoNav = false; walkTo(s.x, s.y); return toast(`เดินเข้าไปใกล้ ${n.short || n.name} ก่อน`, '💬', false); }
-    return n.guide ? guideTalk(n) : talkTo(n, n.st);
+    return n.guide ? guideTalk(n) : n.som ? somTalk(n) : talkTo(n, n.st);
   }
   if (lastPtrMouse && !me.down) { autoNav = false; walkTo(wx, wy); }   // computers: click the ground to walk there
 }
@@ -2614,7 +2630,7 @@ function draw(t) {
   rivalEnts(ents, vis);
   if (me?.cook && myRoom?.rk === 'kitchen') ents.push([1e8, 7, { k: 'cook' }]);
   if (myRoom?.rk === 'petshop') for (const q of shopPets(myRoom)) ents.push([q.y + .3, 6, q]);   // the shop's own animals
-  for (const n of STAFF) if (vis(n.rx, n.ry, 3)) ents.push([n.ry + .3, 4, n]);
+  for (const n of STAFF) if (vis(n.rx, n.ry, 3) && !somOff(n)) ents.push([n.ry + .3, 4, n]);
   { const t0 = performance.now(); stepAmbs(Math.min(.1, (t0 - (window.__ambT || t0)) / 1000)); window.__ambT = t0; }
   for (const a of ambs) if (a.area === A?.id) { if (!a.body.gone) ents.push([a.body.ry + .3, 4, a.body]); ents.push([a.y + halfY(a), 5, a]); }
   if (taxiFx) { const k = Math.min(1, Math.max(0, (performance.now() - taxiFx.t0) / taxiFx.dur)), e = taxiFx.ease ? k * k : 1 - (1 - k) * (1 - k); taxiFx.x = taxiFx.fx + (taxiFx.tx - taxiFx.fx) * e; if (performance.now() > taxiFx.t0 + taxiFx.dur + 4000) taxiFx = null; else ents.push([taxiFx.y + halfY(taxiFx), 5, taxiFx]); }
@@ -4969,6 +4985,9 @@ function buildStaff() {
     if (s) { const n = { id: 'guide', staff: 1, guide: 1, career: '', c: '', of: '', g: 'f', name: 'พี่ฟ้า (จุดแนะนำเมือง)', short: 'พี่ฟ้า', st: s.id, lk: { hair: 'black', shirt: 'yellow', pants: 'blue' },
       x: s.x, y: s.y - .35, rx: s.x, ry: s.y - .35, f: 6, dz: [], line: () => ` ${GUIDE_HI[Math.floor(performance.now() / 9000) % GUIDE_HI.length]}`, greetT: 0, icon: '💁' };
       STAFF.push(n); STAFF_AT[s.id] = n; } }
+  { const s = G.stations.find(x => x.id === 'staff_doctor');   // 🧓 ลุงสมชาย recovering next to หมอแพร: shown once her story is done (the server lists him in FOLKS then)
+    if (s) { const x = s.x + 1.2, y = s.y - .35; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'silver', shirt: 'white', pants: 'gray' },
+      x, y, rx: x, ry: y, f: 6, dz: [], line: () => ` ${SOM_HI[Math.floor(performance.now() / 9000) % SOM_HI.length]}`, greetT: 0 }); } }
   // shopkeepers: stand by their counter; talking to them is the same as using the place
   for (const d of KEEPERS) {
     const s = G.stations.find(x => x.id === d.st); if (!s) continue;
@@ -6268,9 +6287,9 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'ผู้กองเอก': 'ek', 'ดาบหญิงสมศรี': 'somsri', 'ผู้กองเดช': 'det', 'หมอแพร': 'prae', 'หลวงพ่อเย็น': 'yen', 'พี่ตุ๋ย': 'tui', 'ลุงสัป': 'sap', 'แม่หมอจันทรา': 'chantra', 'พี่แนน': 'nan', 'น้องฝน': 'fon',
   'น้องภูมิ': 'poom', 'น้องแพร': 'praeshop', 'ยายบุญ': 'boon', 'เจ๊ศรี': 'sri', 'เสี่ยเสือ': 'suea', 'เฮียชัย': 'chai', 'น้องมุก': 'muk', 'ช่างโอ๋': 'oh', 'ป้าสายใจ': 'saijai', 'น้องเก่ง': 'keng',
   'ป้าแดง': 'daeng', 'เชฟหมี': 'mee', 'พี่ต่อ': 'tor', 'พี่แบงค์': 'bank', 'พี่ด่วน': 'duan', 'พี่ข้าวหอม': 'khaohom', 'น้าเล็ก': 'lek', 'พี่โฟกัส': 'focus', 'ลุงจุก': 'juk', 'ลุงชัย': 'umbrella',
-  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo' };
-const PICS_V = 4;
-const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo'];
+  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai' };
+const PICS_V = 5;
+const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai'];
 const PICS_COLS = 10, PICS_ROWS = 6;
 
 const picPos = (k, b) => { const i = Math.max(0, PICS_ORDER.indexOf(k)); return `background-size:${PICS_COLS * b}px ${PICS_ROWS * b}px;background-position:-${(i % PICS_COLS) * b}px -${Math.floor(i / PICS_COLS) * b}px`; };
@@ -6349,6 +6368,14 @@ const GUIDE_TOPICS = [
   ['📱 มือถือทำอะไรได้', ['มือถือมีทุกอย่าง: โทรหาเพื่อน แชท สั่งอาหาร ซื้อหุ้น จ่ายบิล ดูเควส', 'ขอเบอร์เพื่อนได้โดยแตะที่ตัวเพื่อนแล้วกด "ขอเบอร์"', 'เควสประจำวันทำครบได้รางวัลด้วยนะ ดูได้มุมซ้ายบน']],
 ];
 const GUIDE_GO = [['🎣 น้าเล็ก (ซื้อเบ็ด)', 'staff_fishing'], ['🎓 มหาวิทยาลัย', 'door_school'], ['🍜 ร้านอาหาร', 'door_restaurant'], ['🏦 ธนาคาร', 'door_bank'], ['🚗 โชว์รูมรถ', 'door_dealer'], ['🎡 สวนสนุก', 'ride_carousel'], ['⚽ สนามฟุตบอล', 'seat_fb8_0']];
+// 🧓 ลุงสมชาย (server/stories_desk5.js): woke after 30 years, a folded paper in his pocket
+const SOM_HI = ['มือถือสมัยนี้ไม่มีปุ่มเลยนะ ลุงกดไม่ถูก 😅', 'ข้าวต้มโรงพยาบาลอร่อยกว่าน้ำเกลือเยอะเลย', 'ลุงยังเก็บกระดาษพับไว้ในกระเป๋านะ รอเจ้าของมาเอาคืน'];
+const somOff = n => n.som && !FOLKS?.some(f => f.id === 'somchai');
+NPC_FACE.somchai = 'pic:somchai';
+function somTalk(n) {
+  const fd = staffFolk(n); if (fd) send({ t: 'folktalk', fid: fd.id });
+  dialog({ name: n.name, face: NPC_FACE[n.id], npc: n.id, instant: !!fd, lines: [SOM_HI[Math.floor(Math.random() * SOM_HI.length)]], choices: [...(fd ? staffFolkChoices(n, fd) : []), { label: '👋 ไว้คุยกันใหม่นะลุง', fn: dialogClose, cls: 'primary' }] });
+}
 function guideTalk(n) {
   const base = { name: n.name, npc: n.id };
   const fd = staffFolk(n); if (fd) send({ t: 'folktalk', fid: fd.id });   // 💞 พี่ฟ้า can be befriended too
@@ -6467,14 +6494,14 @@ const PAX99 = [
   { n: 'ครูมานพ', i: '🎶', who: 'ครูระนาด', l: ['ชายผมขาวเคาะนิ้วบนเบาะเป็นจังหวะเพลง', '"ได้ยินเสียงระนาดในเมืองไหม? นั่นเพลงที่ครูแต่งไม่จบ"', '"ใครเล่นต่อให้จบได้ ครูจะได้ลงจากรถเสียที"'] },
   { n: 'พระมหาเอก', i: '🙏', who: 'พระหนุ่มจากวัดในเมือง', l: ['พระหนุ่มนั่งนิ่ง สงบกว่าใครบนรถ', '"อาตมาไม่ได้ค้างคาอะไร"', '"แต่ยังอยู่เป็นเพื่อนคนอื่นบนรถจนกว่าทุกคนจะพร้อมไป ขอบใจที่ทำบุญมาให้นะโยม"'] },
   { n: 'พี่ฝน', i: '🎒', who: 'นักเรียน ม.6', l: ['เด็กสาวชุดนักเรียนกำดินสอ 2B ไว้แน่น', '"พรุ่งนี้สอบเข้ามหาลัย หนูอ่านหนังสือมาทั้งปี"', '"ถ้ามีใครในเมืองได้เรียนมหาลัย ช่วยเรียนให้จบแทนหนูด้วยนะ"'] },
-  { n: 'คนแปลกหน้าเบาะหลัง', i: '🕶️', who: '???', l: ['ชายใส่แว่นดำนั่งเบาะหลังสุด ข้างเบาะที่ 13 ที่ว่างอยู่', '"เธอนั่งตรงนี้มาหลายรอบแล้วนะ รู้ตัวไหม"', '"ทุกรอบเธอเลือกต่างกัน... แต่ทุกรอบเธอยังดันเด็กคนนั้นขึ้นไปเสมอ"', '"สักวันจะมีคนขับคนต่อไป... ไม่ใช่ฉันหรอก"'] },
+  { n: 'คนแปลกหน้าท้ายรถ', i: '🕶️', who: '???', st: 'ยืนท้ายรถ', l: ['ชายใส่แว่นดำยืนเกาะราวท้ายรถ ไม่มีเบาะของตัวเอง ข้างเบาะที่ 13 ที่ว่างอยู่', '"เธอนั่งเบาะนั้นมาหลายรอบแล้วนะ รู้ตัวไหม"', '"ทุกรอบเธอเลือกต่างกัน... แต่ทุกรอบเธอยังดันเด็กคนนั้นขึ้นไปเสมอ"', '"สักวันจะมีคนขับคนต่อไป... ไม่ใช่ฉันหรอก"'] },
 ];
 const PAX_V = 1, paxFace = (i, px) => `<i class="dlgPic" style="display:block;width:${px}px;height:${px}px;border-radius:10px;background:url(assets/pax99.webp?v=${PAX_V}) -${i * px}px 0/${12 * px}px ${px}px"></i>`;   // tools/split_pax99.py
 function busRide(m) {
   if (m.mine) BUS = { ...(BUS || {}), mine: m.mine };
   const P = PAX99[m.seat] || PAX99[1], n = (m.mine || []).length;
   FX.play('creak'); msShow({ title: '🚌 รถเมล์สาย 99', side: 1, bus99: 1, lines: [{ x: 'ประตูรถเปิดเอง... ไม่มีคนขับ ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17' },
-    { x: m.isNew ? `ผู้โดยสารเบาะที่ ${m.seat + 1} หันมามองคุณ... ${P.i} <b>${P.n}</b>` : `${P.i} ${P.n} พยักหน้าให้คุณเหมือนคนรู้จักกันมานาน` },
+    { x: m.isNew ? `ผู้โดยสาร${P.st || `เบาะที่ ${m.seat + 1}`} หันมามองคุณ... ${P.i} <b>${P.n}</b>` : `${P.i} ${P.n} พยักหน้าให้คุณเหมือนคนรู้จักกันมานาน` },
     ...(m.isNew ? P.l : [P.l[P.l.length - 1]]).map((x, k) => x.startsWith('"') ? { s: 'pax', nm: P.n, pf: paxFace(m.seat, 72), x } : { x }),
     { x: 'พริบตาเดียว คุณยืนอยู่ที่ป้ายคนเดียว รถเมล์หายไปแล้ว' },
     { x: (m.isNew ? `🎫 ได้ตั๋วของ${P.n} (${n}/12) · ` : '') + `🎁 💎${m.gems} + 🧧 ผ้ายันต์นำโชค` + (m.full ? `<br>🎉 ครบ 12 ใบ! ได้อีก 💎${m.full} + ฉายา "ผู้โดยสารคนที่ 13" + 👮 ชุดคนขับรถเมล์สาย 99 (ใส่ให้แล้ว)` : '') }] });
@@ -6516,8 +6543,8 @@ function bus99Bg(ov) {
 }
 function bus99Panel() {
   const mine = BUS?.mine || [], rows = PAX99.map((P, i) => mine.includes(i)
-    ? itemRowRaw(paxFace(i, 56), `เบาะ ${i + 1} · ${esc(P.n)} <small>${esc(P.who)}</small>`, P.l.map(x => esc(x)).join('<br>'), '')
-    : itemRowRaw('❔', `เบาะ ${i + 1} · ???`, 'ยังไม่เคยเจอ', '')).join('');
+    ? itemRowRaw(paxFace(i, 56), `${P.st || `เบาะ ${i + 1}`} · ${esc(P.n)} <small>${esc(P.who)}</small>`, P.l.map(x => esc(x)).join('<br>'), '')
+    : itemRowRaw('❔', `${PAX99[i].st || `เบาะ ${i + 1}`} · ???`, 'ยังไม่เคยเจอ', '')).join('');
   return `<h2>🎫 ตั๋วรถเมล์สาย 99 (${mine.length}/12)</h2><div class="sub">ทุกคืน (20:00–23:00) รถสาย 99 จะจอดหน้าอนุสรณ์ 10 นาที · ขึ้นได้สัปดาห์ละ 1 ครั้ง · ขึ้นรถแล้วได้เจอผู้โดยสาร 1 คนที่ยังไม่เคยเจอ · ครบ 12 ใบได้ 💎100 + ฉายา "ผู้โดยสารคนที่ 13" + ชุดคนขับรถเมล์สาย 99</div><div class="list">${rows}</div>`;
 }
 // 🏮 the market stall and 🚌 the ghost bus stand in the world (sorted by depth with people)
@@ -8039,6 +8066,9 @@ function makeDrag(e, key) {
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
   { v: '2026-12-03passtax', d: '3 ธ.ค.', items: ['🎟️ เงินรางวัลจากพาสเมือง ไม่ต้องเสียภาษีแล้ว (ได้เต็มจำนวน)'] },
+  { v: '2026-12-03seatIn', d: '3 ธ.ค.', items: ['🛺 ตุ๊กตุ๊ก สามล้อถีบ รถกอล์ฟ อีแต๋น: เห็นคนขับนั่งในรถแล้ว · ตุ๊กตุ๊กกับรถกอล์ฟคันใหญ่ขึ้น'] },
+  { v: '2026-12-03moments1', d: '3 ธ.ค.', items: ['🧓 ลุงสมชายตื่นแล้ว! เรื่องใหม่ "กระดาษพับสามสิบปี" 10 บท (เปิดหลังจบเรื่องของหมอแพร) · ความลับของเบาะ 13', '☔ วันฝนตก ถ้าอยู่ในบ้าน เพื่อนชาวเมืองอาจมาเคาะประตูหา · 🌌 กลางคืนอยู่นอกบ้าน อาจมีคนมานั่งดูดาวด้วย', '🎪 ช่วงเทศกาลเมือง อาจเจอเรื่องไม่คาดคิด: เด็กหลง ไฟดับ แมวขโมยไส้กรอก ช่วยแล้วมีรางวัล', '☁️ จดหมายไม่ลงชื่อ ส่งมาสัปดาห์ละฉบับ รวม 7 ฉบับ ใครเขียนนะ?', '💌 ครบ 7 / 30 / 100 / 365 วันที่มาถึงเมือง ชาวเมืองที่สนิทที่สุดจะเขียนจดหมายมาหา', '📖 แก้เนื้อเรื่องให้ตรงกัน: รถสาย 99 เกิดเรื่องเมื่อ 30 ปีก่อน · คนแปลกหน้าแว่นดำบนรถผีย้ายไปยืนท้ายรถ'] },
+  { v: '2026-12-03thaiRides', d: '3 ธ.ค.', items: ['🛺 รถใหม่ 10 คันที่โชว์รูม: ตุ๊กตุ๊ก, สองแถวแดง, อีแต๋น, ฟู้ดทรัค, รถกอล์ฟ, ATV, รถจิ๋วชมพู', '🚲 จักรยานตะกร้า กับ 🛺 สามล้อถีบ ราคาถูก ไม่ต้องมีใบขับขี่', '🛵 ซาเล้งพ่วงข้าง สัตว์เลี้ยงนั่งซ้อนท้ายได้'] },
   { v: '2026-12-03farmart', d: '3 ธ.ค.', items: ['🌱 ผักในสวนบ้านวาดใหม่ทั้ง 8 ชนิด เห็นโตทีละขั้น: เมล็ด → ต้นอ่อน → โตครึ่ง → ออกผล', '🧰 ปลูก/รดน้ำ/เก็บผัก ตัวละครถือถุงเมล็ด บัวรดน้ำ จอบ ให้เห็นจริง (คนอื่นในสวนเห็นด้วย)'] },
   { v: '2026-12-03bagDrag', d: '3 ธ.ค.', items: ['📦 ลากของในกระเป๋าไปวางที่ปุ่ม 📦 กล่อง (ตอนอยู่บ้าน) = เก็บเข้ากล่องเลย', '🔒 ล็อกของได้: ของที่ล็อกจะทิ้งหรือขายไม่ได้ กันกดพลาด', '👆 กดค้างที่ช่องของในกระเป๋า = เด้งบอกว่าคืออะไร มีกี่ชิ้น กินแล้วได้อะไร'] },
   { v: '2026-12-03fixbatch1', d: '3 ธ.ค.', items: ['🛠️ สมัครงานแล้วไม่มีอุปกรณ์: บอกให้ไปซื้อที่ 🛠️ ร้านอุปกรณ์ (เดิมบอกผิดเป็นโรงช่างคราฟ) · ส่งอุปกรณ์ไปอัปเกรดอยู่ก็ยังสมัคร/ทำงานได้', '💞 ซ่อนฉายาคู่แต่งงานบนหัวได้แล้ว: ตั้งค่าในหน้าแต่งตัว ข้างปุ่มซ่อนชุดอาชีพ', '↩️ เผลอซื้อรถด้วยเพชร แจ้งแอดมินขอคืนได้'] },
@@ -10971,10 +11001,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v51').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v52').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v51';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v52';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in

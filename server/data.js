@@ -2279,6 +2279,17 @@ const VEHICLES = {   // bought at the car showroom; ride outdoors (🛵 button) 
   pickup:  { name: 'กระบะ', icon: '🛻', price: 350000, speed: 1.75, kind: 'car', license: 'driving' },
   van:     { name: 'รถตู้', icon: '🚐', price: 420000, speed: 1.7, kind: 'car', license: 'driving' },
   suv:     { name: 'SUV ออฟโรด', icon: '🚙', price: 750000, speed: 1.85, kind: 'car', license: 'driving' },
+  // 🇹🇭 Thai rides (tools/add_veh_set4.py)
+  bicycle: { name: 'จักรยานตะกร้า', icon: '🚲', price: 4000, speed: 1.2, kind: 'moto' },
+  saleng:  { name: 'ซาเล้งพ่วงข้าง', icon: '🛵', price: 40000, speed: 1.5, kind: 'moto', license: 'driving' },
+  atv:     { name: 'ATV ออฟโรด', icon: '🏍️', price: 150000, speed: 1.7, kind: 'moto', license: 'driving' },
+  samlor:  { name: 'สามล้อถีบ', icon: '🛺', price: 12000, speed: 1.25, kind: 'car' },
+  kei:     { name: 'รถจิ๋วชมพู', icon: '🚗', price: 120000, speed: 1.65, kind: 'car', license: 'driving' },
+  golf:    { name: 'รถกอล์ฟ', icon: '🛺', price: 90000, speed: 1.55, kind: 'car', license: 'driving' },
+  tuktuk:  { name: 'ตุ๊กตุ๊ก', icon: '🛺', price: 140000, speed: 1.65, kind: 'car', license: 'driving' },
+  etaen:   { name: 'รถอีแต๋น', icon: '🚜', price: 160000, speed: 1.6, kind: 'car', license: 'driving' },
+  songthaew:{ name: 'รถสองแถวแดง', icon: '🛻', price: 320000, speed: 1.75, kind: 'car', license: 'driving' },
+  foodtruck:{ name: 'ฟู้ดทรัค', icon: '🚚', price: 380000, speed: 1.7, kind: 'car', license: 'driving' },
   sports:  { name: 'ซูเปอร์คาร์เปิดประทุน', icon: '🏎️', price: 1500000, speed: 2.1, kind: 'car', license: 'driving' },
   // 💎 specials: bought with diamonds only, a glowing aura while driving; helicopters fly over everything outdoors
   lambo:   { name: 'ซูเปอร์คาร์แดงเพลิง', icon: '🏎️', gem: 300, speed: 2.2, kind: 'car', license: 'driving', aura: '#ff4a3a' },
