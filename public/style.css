@@ -1336,7 +1336,7 @@ body:has(#panel:not(.hidden)):has(#notices>.notice) #ticker{opacity:0;transition
 
 /* zombie night */
 .zic{display:inline-block;flex:none;background-image:url(assets/zicons.webp?v=1);background-repeat:no-repeat;image-rendering:pixelated}
-#znBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:8;pointer-events:none;display:flex;align-items:center;gap:7px;padding:4px 11px 4px 6px;border-radius:11px;
+#znBar{position:fixed;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 172px);transform:translateX(-50%);max-width:calc(100vw - 24px);z-index:8;pointer-events:none;display:flex;align-items:center;gap:7px;padding:4px 11px 4px 6px;border-radius:11px;
   background:linear-gradient(rgba(6,20,10,.82),rgba(6,20,10,.82)),url(assets/zbanner.webp?v=1) center/cover;border:3px solid #6fdc6f;color:#eaffea;box-shadow:0 4px 18px rgba(0,0,0,.6),0 0 18px rgba(80,220,80,.35);max-width:92vw}
 #znBar b{display:block;font-size:14px;letter-spacing:.3px;text-shadow:0 2px 0 #000}
 #znBar small{display:block;font-size:11px;opacity:.92}
@@ -1926,7 +1926,7 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 #login.townPic::after{display:none}
 /* status pills: one slim row under the quests, no panel behind them (players found the box too big) */
 #card #statusBox,#card.v2 #statusBox{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:3px!important}
-#dzChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:3px}#dzChips::-webkit-scrollbar{display:none}
+#dzChips{flex-wrap:wrap!important;overflow:visible!important;gap:3px;max-width:100%}
 #dzChips .chip{flex:none;white-space:nowrap;font-size:10px;line-height:1.2;padding:1px 6px 1px 3px;gap:2px}
 #dzChips .chip img{width:12px;height:12px}
 /* 📖 opening story: a big round face (or the bus) above the line */
@@ -2557,7 +2557,7 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 #meGems.tpHas{animation:tuGlow 1.6s ease-in-out infinite;border-radius:8px}
 #paperBtn{display:none!important}   /* 📰 the paper is on the board at the town hall now */
 .phApp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.phApp.drag{transition:none;opacity:.9;transform:scale(1.15);pointer-events:none;position:relative;z-index:9;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}   /* ✋ long-press + drag to move a phone app */
-#hgWait{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:5px 6px 5px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap}
+#hgWait{position:fixed;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);max-width:calc(100vw - 24px);z-index:40;display:flex;align-items:center;gap:8px;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:5px 6px 5px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap}
 #hgWait button{background:#fff;color:#3b1240;border:0;border-radius:999px;padding:4px 10px;font:700 13px Mitr,sans-serif}
 .evDots{display:flex;justify-content:center;gap:6px;margin:-4px 0 8px}.evDots i{width:7px;height:7px;border-radius:50%;background:#c9b49a;transition:.2s}.evDots i.on{width:18px;border-radius:4px;background:#8a5a2b}   /* ● swipe dots under the event banner */
 body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above it hid under ⋯ เพิ่มเติม) */
