@@ -23,6 +23,7 @@ const BF = require('./buffs');   // 🍳 food buffs from the chef's dishes
 for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buff = ks;   // shown on the item and searchable in the market
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
+const EG = require('./eggs');   // 🥚 13 hidden Easter eggs
 const HM = require('./homes');
 const NBM = require('./newbie');
 const SK = require('./stocks');   // 📈 stock trade rules (fee, profit tax)   // 🌱 newcomer (v2) rules: event log, egg, day-2 gift, first fish
@@ -2328,7 +2329,9 @@ function spend(a, e) {
 }
 function pay(a, amount) {
   if (a.money < amount) { toast(a, `เงินไม่พอ (ต้องใช้ ${money(amount)})`, '💸', false); return false; }
-  a.money -= amount; return true;
+  a.money -= amount;
+  if (amount > 0 && a.money === 0) funEgg(a, 'zero_cash');
+  return true;
 }
 function cd(a, key, ms, quiet) {
   const t = now();
@@ -3288,6 +3291,16 @@ setInterval(() => { try { monkTick(); } catch (e) { console.error('monkTick', e)
 const dayKey = () => new Date(now() + 7 * 3600e3).toISOString().slice(0, 10);   // Thai calendar day
 const dayKeyAt = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 const eggOf = a => { a.egg = a.egg || {}; a.egg.s = a.egg.s || []; return a.egg; };
+function funEgg(a, id, vars = {}, repeat = false) {
+  const r = EG.trigger(a, id, vars, repeat); if (!r) return false;
+  if (r.gems) a.gems = (a.gems || 0) + r.gems;
+  if (r.cash) { a.money += r.cash; a.earned += r.cash; }
+  if (r.joy) joy(a, r.joy);
+  if (r.virtue) { addVirtue(a, r.virtue); sendRoster(); }
+  a.sd = true; dirty = true; markMe(a);
+  send(a, { t: 'egg', ...r });
+  return true;
+}
 // the legendary fish: the east corner of the lake, around midnight in game, once a day per player
 function legendRoll(a, c) {
   const L = D.EGG.legend, h = c.ch ?? hourNow();   // the hour you cast at
@@ -4513,6 +4526,8 @@ function act(a, m) {
       e.wn++; const win = !e.ww && Math.random() < 1 / E.wishOdds, f = pick(D.FORTUNES);
       if (win) { e.ww = 1; a.money += E.wishWin; a.earned += E.wishWin; stat(a, 'wishwin'); joy(a, 8); feed(`⛲✨ ${a.name} โยนเหรียญที่น้ำพุแล้วได้ ${money(E.wishWin)}!`); }
       markMe(a); send(a, { t: 'egg', k: 'wish', win: win ? E.wishWin : 0, f });
+      if (ev('rain')) setTimeout(() => a.ws && funEgg(a, 'wish_rain'), 600);
+      if (e.wn >= Math.min(10, E.wishDay)) setTimeout(() => a.ws && funEgg(a, 'wish_10'), 1100);
       return;
     }
     case 'tome.take': {                    // 📕 a secret tome (server/tomes.js): order, weekly unlock, its own condition
@@ -5030,6 +5045,7 @@ function phoneAct(a, m) {
   if (m.t === 'contact_del') { a.contacts = (a.contacts || []).filter(c => c.p !== String(m.phone)); return markMe(a); }
   if (m.t === 'call') {
     if (a.down) return toast(a, 'คุณหมดสติอยู่ โทรไม่ได้', '📵', false);
+    { const eg = EG.checkPhone(m.phone, a.phone, hourNow()); if (eg) { if (eg.hint) return toast(a, eg.hint, '📞', false); funEgg(a, eg.id, {}, true); return; } }
     const o = byPhone.get(String(m.phone));
     if (!o || !o.ws) return toast(a, 'เลขหมายที่ท่านเรียก ไม่สามารถติดต่อได้ในขณะนี้ (ออฟไลน์)', '📵', false);
     if (blocks(o, a)) return toast(a, 'เลขหมายที่ท่านเรียก ไม่สามารถติดต่อได้ในขณะนี้', '📵', false);
@@ -5385,7 +5401,7 @@ function misNext(a) {
   const m = a.mis; m.i++;
   if (m.i < m.steps.length) { FX0(a, 'step'); markMe(a); return; }
   const t = now(), min = (t - m.t0) / 60000, early = t - m.t0 < m.limit * .5;
-  const pay = m.payFixed ? Math.round(m.payFixed * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car))) : Math.round((80 + 55 * Math.min(min, m.limit / 60000 * .5)) * (MIS.PAY[m.car] || 1) * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car)));
+  const pay = m.payFixed ? Math.round(m.payFixed * 1.4 * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car))) : Math.round((115 + 75 * Math.min(min, m.limit / 60000 * .5)) * (MIS.PAY[m.car] || 1) * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car)));
   a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, 1.5, m.car); stat(a, 'missions'); joy(a, 6); markMe(a);
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
   toast(a, `${m.icon} ภารกิจ "${m.title}" สำเร็จ! ใช้เวลา ${Math.floor(min)} นาที ${Math.round(min % 1 * 60)} วิ${early ? ' · ทำเร็ว โบนัส +25%' : ''} · ค่าจ้าง ${money(dd.gross ?? pay)}${dd.cap < 1 ? ` (เต็ม ${money(pay)} แต่วันนี้ทำงานเกิน ${dd.cap < .5 ? 5 : 3} ชม. ได้ ${Math.round(dd.cap * 100)}%)` : ''}${ded ? ` (หัก${ded}) เข้ากระเป๋า ${money(dd.net)}` : ''}`, '🏅');
@@ -5718,11 +5734,13 @@ function giveCatch(a, id) {
   }
   infect(a, 'injury', 0.02);
   if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.03);
-  if (!id) { markMe(a); return toast(a, 'ได้ขยะ 🥫 ... ไม่มีราคา', '🥫', false); }
+  if (!id) { a._fishBad = (a._fishBad || 0) + 1; if (a._fishBad >= 5) { a._fishBad = 0; funEgg(a, 'fish_unlucky'); } markMe(a); return toast(a, 'ได้ขยะ 🥫 ... ไม่มีราคา', '🥫', false); }
   addItem(a, id, 1); markMe(a); quest(a, 'fish'); stat(a, 'fish');
   { const pk = GR.fishDrop(a); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} จากการตกปลา`, '🔩'); }
   if (id === 'shark') stat(a, 'shark'); if (id === 'chest') stat(a, 'chest'); if (id === 'goldenfish') stat(a, 'goldenfish');
   const it = D.ITEMS[id], rar = it.rar || 1, rn = D.FISH_RARITY[rar] || '';
+  if (rar === 1 && (it.base || 0) <= 40) { a._fishBad = (a._fishBad || 0) + 1; if (a._fishBad >= 5) { a._fishBad = 0; funEgg(a, 'fish_unlucky'); } } else a._fishBad = 0;
+  { const h = hourNow(), atLake = a.cast?.pool === 'lake' || (areaId(a) === 'town' && ST.lk_float && dist(a, ST.lk_float) < 18); if (atLake && (h >= 19 || h < 4) && !EG.storeOf(a).lake_watch && Math.random() < 0.12) funEgg(a, 'lake_watch'); }
   if (rar >= 4) stat(a, 'epicfish');
   a.fishdex = a.fishdex || {}; const first = !a.fishdex[id]; a.fishdex[id] = (a.fishdex[id] || 0) + 1;
   stat(a, 'fishdex', Object.keys(a.fishdex).filter(k => D.ITEMS[k]?.rar).length, true);
@@ -6746,6 +6764,26 @@ function onMessage0(ws, raw) {
       if (!cd(a, 'chat', 800)) return;
       const msg = { t: 'chat', id: a.id, name: a.name, av: a.avatar, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
       const here = areaId(a);
+      {
+        const bdayN = npcs.find(n => n.fid && areaId(n) === here && dist(a, n) <= 5 && FOLK_DEF[n.fid] && folkBday(FOLK_DEF[n.fid]));
+        const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : null;
+        const eg = EG.checkChat(raw, {
+          hour: hourNow(),
+          nearSquare: here === 'town' && ST.square && dist(a, ST.square) <= 8,
+          inTemple: here === 'temple',
+          inHaunt: here === 'haunt' || String(here || '').startsWith('r_haunt'),
+          inToxic: here === 'toxic',
+          bdayNpc: bdayDef ? bdayDef.name.replace(/\s*\(.*$/, '') : null,
+        });
+        if (eg) {
+          if (eg.id === 'chat_sathu') {
+            const e0 = eggOf(a), dk = dayKey();
+            if (e0.sathuD !== dk) { e0.sathuD = dk; if (!funEgg(a, 'chat_sathu')) { joy(a, 10); addVirtue(a, 5); markMe(a); sendRoster(); toast(a, '🙏 สาธุ! จิตใจผ่องใส ความสุข +10 · ความดี +5', '🙏'); } }
+          } else if (eg.id === 'chat_hbd' && bdayDef) {
+            if (funEgg(a, 'chat_hbd', { npc: eg.npc })) folkAdd(a, bdayDef, 3, '🎂 อวยพรวันเกิด');
+          } else funEgg(a, eg.id, { name: a.name }, true);
+        }
+      }
       let heard = 0;
       for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
       const nb = bots().filter(n => n.area === here && dist(n, a) <= 14).length; heard += nb; botHear(a, text, false);
