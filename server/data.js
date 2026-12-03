@@ -1436,8 +1436,8 @@ const PSHOP = { items: ['popcorn', 'cottoncandy', 'icecream', 'soda', 'hotdog', 
 const TSHOP = { items: ['offering', 'malai', 'amulet', 'khaotom', 'kanomthai', 'namlamyai', 'water'], markup: 1 };
 const TEMPLEQ = { pray: 20, blessMin: 20, blessMul: 1.05, almsStops: 5, almsFrom: 5, almsTo: 10, almsPay: 170, almsTip: [10, 30], almsFood: ['khaotom', 'kanomthai', 'bread', 'water', 'namlamyai'] };
 const CSTORE = { items: ['water', 'bread', 'coffee', 'bento', 'icecream', 'snack', 'drink', 'noodle', 'choco', 'painkiller', 'medkit', 'umbrella'], markup: 1.35 };
-const HOURS = { bakery: [6, 21], fashion: [9, 21], furnshop: [9, 21], barber: [9, 21], police: [0, 24], square: [6, 22], office: [6, 21], market: [0, 24], warehouse: [5, 20], restaurant: [7, 23], kitchen: [5, 23], hospital: [0, 24], school: [7, 18],
-  bank: [8, 17], dealer: [8, 20], toolshop: [0, 24], rider: [6, 23], coop: [5, 20], farmbuy: [5, 20], estate: [0, 24], flower: [8, 20], plantshop: [8, 20], tshop: [6, 20], fishclub: [0, 24], petshop: [9, 21], pet1: [9, 21], pet2: [9, 21], inn: [6, 22], library: [6, 22], bar: [18, 27], bstage: [18, 27] };
+const HOURS = { bakery: [0, 24], fashion: [0, 24], furnshop: [0, 24], barber: [0, 24], police: [0, 24], square: [0, 24], office: [0, 24], market: [0, 24], warehouse: [0, 24], restaurant: [0, 24], kitchen: [0, 24], hospital: [0, 24], school: [0, 24],
+  bank: [0, 24], dealer: [0, 24], toolshop: [0, 24], rider: [0, 24], coop: [0, 24], farmbuy: [0, 24], estate: [0, 24], flower: [0, 24], plantshop: [0, 24], tshop: [0, 24], fishclub: [0, 24], petshop: [0, 24], pet1: [0, 24], pet2: [0, 24], inn: [0, 24], library: [0, 24], bar: [0, 24], bstage: [0, 24] };
 const isOpen = (kind, h) => { const o = HOURS[kind]; return !o || (h >= o[0] && h < o[1]) || (o[1] > 24 && h < o[1] - 24); };   // past 24 = after midnight (the bar: 18-27 = 18:00-03:00)
 const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25 };   // ot: overtime after 17:00 until the office closes, paid x1.25
 // doctors are paid for every game hour they spend inside the hospital during their shift

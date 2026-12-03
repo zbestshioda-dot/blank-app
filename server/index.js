@@ -738,9 +738,9 @@ function mailClaim(a, id) {
   if (g.money) credit(a, g.money);
   if (g.vehicle && D.VEHICLES[g.vehicle] && !(a.vehicles || []).includes(g.vehicle)) a.vehicles = [...(a.vehicles || []), g.vehicle];
   if (g.items) for (const [k, q] of Object.entries(g.items)) if (D.ITEMS[k] && q > 0) addItem(a, k, q);
-  if (g.outfit && D.OUTFITS[g.outfit] && !(a.outfits || []).includes(g.outfit)) { a.outfits = [...(a.outfits || []), g.outfit]; a.outfit = g.outfit; sendRoster(); }
+  if (g.outfit && D.OUTFITS[g.outfit] && !(a.outfits || []).includes(g.outfit)) { a.outfits = [...(a.outfits || []), g.outfit]; sendRoster(); }
   a.sd = true; markMe(a); send(a, { t: 'mail', list: a.mail });
-  toast(a, `รับของขวัญแล้ว:${g.vehicle && D.VEHICLES[g.vehicle] ? ` ${D.VEHICLES[g.vehicle].icon}${D.VEHICLES[g.vehicle].name}` : ''}${g.eggs ? ` 🥚 ไข่สัตว์เลี้ยง x${g.eggs}` : ''}${g.gems ? ` 💎${g.gems}` : ''}${g.money ? ` ${money(g.money)}` : ''}${g.items ? Object.entries(g.items).map(([k, q]) => ` ${D.ITEMS[k]?.icon || ''}${D.ITEMS[k]?.name || k} x${q}`).join('') : ''}${g.outfit ? ` 🎽 ${a.gender === 'f' && D.OUTFITS[g.outfit]?.nf || D.OUTFITS[g.outfit]?.name} (ใส่ให้แล้ว)` : ''}${g.eggs ? ' · เปิดไข่ได้ในกระเป๋า 🎒' : ''}`, '🎁');
+  toast(a, `รับของขวัญแล้ว:${g.vehicle && D.VEHICLES[g.vehicle] ? ` ${D.VEHICLES[g.vehicle].icon}${D.VEHICLES[g.vehicle].name}` : ''}${g.eggs ? ` 🥚 ไข่สัตว์เลี้ยง x${g.eggs}` : ''}${g.gems ? ` 💎${g.gems}` : ''}${g.money ? ` ${money(g.money)}` : ''}${g.items ? Object.entries(g.items).map(([k, q]) => ` ${D.ITEMS[k]?.icon || ''}${D.ITEMS[k]?.name || k} x${q}`).join('') : ''}${g.outfit ? ` 🎽 ${a.gender === 'f' && D.OUTFITS[g.outfit]?.nf || D.OUTFITS[g.outfit]?.name} (เก็บเข้าตู้เสื้อผ้าแล้ว · ใส่ได้ที่ ⚙️ ตั้งค่า → ชุด)` : ''}${g.eggs ? ' · เปิดไข่ได้ในกระเป๋า 🎒' : ''}`, '🎁');
 }
 // New Year 2570 gift: everyone who joined by 31 Dec 2569 (Bangkok) gets the Santa outfit by mail, once
 const SANTA_END = Date.parse('2027-01-01T00:00:00+07:00');
@@ -6972,7 +6972,7 @@ function onMessage0(ws, raw) {
     }
     case 'nb.eggpet': {                    // 🤚 pat the egg
       if (!a.nb || !cd(a, 'eggpet', 800, true)) return;   // counts even with no egg yet (old path gets it at the end) or once it hatched: nobody gets stuck on this step
-      const e = a.nb.egg; if (e && !e.h) { e.pat = (e.pat || 0) + 1; a.sd = true; markMe(a); }
+      const e = a.nb.egg; if (e && !e.h) { e.pat = (e.pat || 0) + 1; if (e.pat <= 5) { if (e.at) e.at = Math.max(now() + 60e3, e.at - 60e3); joy(a, 2); } a.sd = true; markMe(a); }
       nbEv(a, 'eggpet'); return;
     }
     case 'nb.pwa': {                       // 📲 added to the home screen (the phone reports it runs standalone): 💎50 once
