@@ -1013,6 +1013,8 @@ function handle(m) {
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
+    case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook') refreshPanel(true); break;
+    case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
@@ -6006,6 +6008,12 @@ const FN = {
   jOpen(m) { if (panel) { panel.open = m.id; refreshPanel(true); } },
   hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
   hgInvFriend(m, root) { const ph = root.querySelector('#hgInvSel')?.value; if (!ph) return toast('เลือกเพื่อนออนไลน์ก่อน', '🏚️', false); send({ t: 'haunt', op: 'pinvite', phone: ph }); },
+  openEggBook() { send({ t: 'eggbook' }); openPanel({ kind: 'eggbook' }); },
+  openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
+  mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },
+  mlBack() { mlPick.pop(); refreshPanel(true); },
+  mlReset() { mlPick = []; send({ t: 'memlock', op: 'start' }); },
+  mlSubmit() { if (mlPick.length === 4) { send({ t: 'memlock', op: 'guess', g: mlPick.slice() }); mlPick = []; } },
   hgNoScare() { try { localStorage.setItem('lt_noscare', hgNoScare() ? '0' : '1'); } catch { } refreshPanel(true); },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
   folkTab(m) { if (panel) { panel.tab = m.tab; refreshPanel(true); } },
@@ -7390,6 +7398,8 @@ function msPanel() {
   const mem = v.log.length ? v.log.map(([c, t]) => `<div class="msMem">บท ${c + 1}: ${esc(t)}</div>`).join('') : '<small>ยังไม่ได้ตัดสินใจอะไร</small>';
   return `<h2>📕 สาย 99 ไม่เคยถึงปลายทาง</h2><div class="sub">เรื่องหลักของคุณเอง · รอบที่ ${v.run} · 🧩 ความจริง ${v.clues}/5 · ทุกการเลือกมีผลกับคนในเมืองและฉากจบ</div>
     ${cur}<div class="msChs">${chs}</div>
+    <div class="grid2" style="margin:8px 0">${B(`🕵️ ความลับเมือง (${(me.eggsFound || []).length}/18)`, { fn: 'openEggBook' }, 'primary')}${B('🔍 ถอดรหัสความทรงจำ', { fn: 'openMemLock' }, 'good')}</div>
+    ${(v.ends || []).length >= 1 ? `<div class="jobbox ok" style="margin:8px 0"><b>🌟 ภาคต่อ: หลังเที่ยวสุดท้าย (บทที่ 9–10)</b><br><small>${me.ep?.done ? '🏆 จบบทที่ 10 «ผู้พิทักษ์เมือง» แล้ว!' : (me.ep?.st || 0) >= 1 ? '✅ ผ่านบทที่ 9 แล้ว! เลือกชะตาของเมืองในบทที่ 10 ด้านล่าง' : 'บทที่ 9 «สถานีที่หายไป»: ไขมินิเกม 🔍 ถอดรหัสความทรงจำ เพื่อเปิดบันทึกผู้สร้างเมือง (รับ 6,000 LC + 💎20)'}</small>${(me.ep?.st || 0) >= 1 && !me.ep?.done ? `<div class="grid2" style="margin-top:6px">${B('🌟 เป็นผู้พิทักษ์เมือง', { t: 'epilogue', op: 'choose', id: 'guardian' }, 'primary')}${B('🏗️ เปิดประตูเมือง', { t: 'epilogue', op: 'choose', id: 'architect' }, 'good')}</div>` : ''}</div>` : ''}
     <h3>🏆 สมุดฉากจบ ${v.endings.filter(e => e.name).length}/${v.endings.length}</h3><div class="msEnds">${ends}</div>
     ${bonds ? `<h3>💞 ความผูกพันในรอบนี้</h3><div class="msBonds">${bonds}</div>` : ''}<h3>📝 ความทรงจำรอบนี้</h3>${mem}`;
 }
@@ -7639,6 +7649,29 @@ function folkGiftPanel(p) {
   return `<h2>🎁 ให้ของขวัญ${f ? ' · ' + esc(f.name) : ''}</h2><div class="sub">ให้ได้วันละ 1 ชิ้น · ❤️ ของที่ชอบ +3 · 💛 ของโปรด +6 · อย่างอื่น +1${f?.today ? ' · 🎂 วันนี้วันเกิด แต้ม x2!' : ''}</div><div class="list">${rows}</div>`;
 }
 const openRecs = () => { send({ t: 'frecs' }); openPanel({ kind: 'fishrecs' }); };
+let EGGBOOK = null, MEMLOCK = null, mlPick = [];
+function eggBookPanel() {
+  const book = G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), counts = EGGBOOK?.counts || {};
+  const rows = book.map(b => {
+    const ok = found.has(b.id), cnt = counts[b.id] || 0;
+    return `<div class="item ${ok ? 'done' : ''}"><div class="em">${ok ? b.icon : '❓'}</div><div class="nm"><b>${ok ? esc(b.title) : '??? ความลับที่ยังไม่ถูกค้นพบ'}</b><small>${ok ? `✅ ค้นพบแล้ว${cnt ? ` · มีผู้ค้นพบทั้งเมือง ${cnt} คน` : ''}` : `💡 คำใบ้: ${esc(b.hint)}`}</small></div></div>`;
+  }).join('');
+  return `<h2>🕵️ สมุดล่าความลับเมือง (${found.size}/${book.length})</h2><div class="sub">สำรวจเมือง ทดลองโทรเบอร์แปลก ๆ พิมพ์รหัสลับ หรือมาตามเวลาพิเศษเพื่อปลดล็อกให้ครบทั้ง 18 ความลับ!</div><div class="list">${rows}</div>`;
+}
+function memLockPanel() {
+  const M = MEMLOCK; if (!M) { send({ t: 'memlock', op: 'start' }); return '<h2>🔍 ถอดรหัสความทรงจำ</h2><div class="sub">กำลังเตรียมรหัส...</div>'; }
+  const syms = M.syms || ['🌊', '🚌', '🕯️', '🔑', '🐟', '🌸'];
+  const slots = [0, 1, 2, 3].map(i => `<span style="display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#fff8eb;border:2px solid #8a4a12;font-size:24px">${mlPick[i] != null ? syms[mlPick[i]] : '❔'}</span>`).join('');
+  const keys = syms.map((s, i) => B(s, { fn: 'mlTap', i }, 'big')).join('');
+  const hist = (M.tries || []).map((tr, idx) => `<div class="item"><div class="nm">#${idx + 1} ${tr.g.map(i => syms[i]).join(' ')}</div><b>🟢 ${tr.bull} · 🟡 ${tr.cow}</b></div>`).join('');
+  const status = M.won ? '<div class="jobbox ok">🔓 <b>ปลดล็อกสำเร็จ!</b> ความทรงจำถูกเปิดเผยแล้ว</div>'
+    : !M.left ? `<div class="jobbox">❌ หมดรอบ! รหัสที่ถูกต้องคือ ${(M.ans || []).map(i => syms[i]).join(' ')}</div>`
+    : `<div class="sub">🟢 ถูกทั้งสัญลักษณ์และตำแหน่ง · 🟡 มีสัญลักษณ์นี้แต่ผิดตำแหน่ง · เหลือ <b>${M.left}</b> ครั้ง</div>`;
+  return `<h2>🔍 ถอดรหัสความทรงจำ</h2><div class="sub">ไขรหัส 4 สัญลักษณ์เพื่อรับรางวัลรายวัน (1,500 LC + 💎5) และปลดล็อกเนื้อเรื่องบทที่ 9!</div>${status}
+    <div style="display:flex;justify-content:center;gap:8px;margin:10px 0">${slots}</div>
+    ${M.won || !M.left ? B('🔄 เล่นรอบใหม่', { fn: 'mlReset' }, 'primary big') : `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0">${keys}</div><div class="grid2">${B('⌫ ลบ', { fn: 'mlBack' })}${B('🔓 ตรวจรหัส', { fn: 'mlSubmit' }, 'primary', mlPick.length < 4)}</div>`}
+    ${hist ? `<div class="secT" style="margin-top:10px">ประวัติการลอง</div><div class="list">${hist}</div>` : ''}`;
+}
 function fishRecsPanel() {
   if (!FRECS) return `<h2>📜 สถิติปลาของเมือง</h2><div class="sub">กำลังโหลด...</div>`;
   const rows = FRECS.map((r, i) => `<div class="item"><div class="em">${itemIco(r.f)}</div><div class="nm">${esc(G.items[r.f]?.name || r.f)}${rarTag(r.f)}<small>${i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : ''}${esc(r.n)}</small></div><b>${r.kg.toFixed(2)} กก.</b></div>`).join('') || '<div class="sub">ยังไม่มีใครทำสถิติ ตกตัวแรกเลย!</div>';
@@ -8253,6 +8286,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04livingnpc', d: '4 ธ.ค.', items: ['🚶 ชาวเมือง NPC เดินใช้ชีวิตจริง 24 ชม. ไม่วาร์ปหายแล้ว! ตอนกลางคืนเดินกลับไปพักตามสถานที่ประจำตัว (คุยทำเควสต์ได้ตลอด)', '🕵️ เปิดสมุดล่าความลับเมือง 18 จุด (ดูคำใบ้และสถิติการค้นพบได้ในหน้าเนื้อเรื่องหลัก) · 🩹 แก้เนื้อเรื่องขัดกันเรื่องบ้านมะปราง, ครัวใหญ่ และลูกชุบ', '🌟 เนื้อเรื่องภาคต่อ บทที่ 9–10 «หลังเที่ยวสุดท้าย» + มินิเกมใหม่ 🔍 ถอดรหัสความทรงจำ (เล่นรับ 1,500 LC + 💎5 ได้ทุกวัน!)'] },
   { v: '2026-12-04partyauth', d: '4 ธ.ค.', items: ['🔑 แยกหน้าเข้าสู่ระบบและสมัครสมาชิกชัดเจน (มีช่องยืนยัน PIN และจำกัด 2 บัญชี/เครื่อง)', '🏚️ บ้านผีสิงสร้างห้องตี้เองได้แล้ว (รหัส 4 หลัก + ชวนเพื่อนในรายชื่อ) · 🏠 เพิ่มปุ่มกลับบ้านทันทีเล็ก ๆ ใต้แชท', '🧭 แก้นำทางหาตัว NPC ให้พาไปพิกัดจริงทุกห้อง · ⚡ ลดแลคบนมือถือ · 📋 ขยับป้ายประกาศเมืองขึ้นเหนือบอร์ดไม่บังชื่อ NPC และนำนายกปลอมตัวออก'] },
   { v: '2026-12-04fishbag', d: '4 ธ.ค.', items: ['🎣 หน้าขายปลาโฉมใหม่แบบช่องไอคอน แตะล็อกปลาที่อยากเก็บ (🔒) และกดขายปลาทั้งหมดที่ไม่ได้ล็อกได้ในปุ่มเดียว', '🎒 กระเป๋าเพิ่มช่องค้นหาไอเทม · 📕 แยกแถบเควสต์เนื้อเรื่องหลักมาไว้เหนือเควสต์รายวัน เห็นชัดตลอดเวลา', '👀 แก้โหมดลองเดินชมเมืองให้โหลดแผนที่ปกติและเดินสำรวจได้ลื่นไหลแล้ว'] },
   { v: '2026-12-04qol11', d: '4 ธ.ค.', items: ['🔑 แก้ปัญหาสมัครใหม่/ลองชมเมืองเข้าไม่ได้ · 🎁 คืนปุ่มกล่องของขวัญ 7 วันในแนวตั้ง · 📕 แถบเนื้อเรื่องหลักไม่หายหลังรับงานอาชีพ', '🗺️ แผนที่สลับดูสถานที่ / จุด NPC ได้ และกดนำทางจะหยุดรอหน้าประตู · 🧭 แก้เควสหาป้าสมใจ/พี่ดำไม่พาไปมั่ว · 🍡 ใส่คำใบ้ซื้อลูกชุบที่สวนสนุก', '💬 ลากขยายขนาดกล่องแชทได้ (มุมขวาบนกล่องแชท) · 😌 ย้ายปุ่มพักและอิโมจิออกมากดได้ทันที · 🚪 แจ้งเตือนให้ออกนอกอาคารเมื่อรับเควสในตึก'] },
@@ -10642,6 +10676,8 @@ function renderPanel(p) {
     case 'journal': return journalPanel(p);
     case 'folkgift': return folkGiftPanel(p);
     case 'fishrecs': return fishRecsPanel();
+    case 'eggbook': return eggBookPanel();
+    case 'memlock': return memLockPanel();
     case 'barber':
     case 'fashion': {
       const W = { hair: [], shirt: [], pants: [], ...(me.wardrobe || {}), skin: Object.keys(G.looks.skin || {}) }, lk = { skin: 'warm', ...(me.look || {}) };
