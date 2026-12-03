@@ -2426,7 +2426,7 @@ const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastD
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -2528,7 +2528,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, lotto, znDone, payOrders, fishRecs, tomeFirst, tomeAnn, auc, proj, coop, paperLogs, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, lotto, znDone, payOrders, fishRecs, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -3291,16 +3291,40 @@ setInterval(() => { try { monkTick(); } catch (e) { console.error('monkTick', e)
 const dayKey = () => new Date(now() + 7 * 3600e3).toISOString().slice(0, 10);   // Thai calendar day
 const dayKeyAt = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 const eggOf = a => { a.egg = a.egg || {}; a.egg.s = a.egg.s || []; return a.egg; };
+const ritualLog = new Map();   // 🕯️ 3-player fountain ritual at 03:00-04:00
+let sig0337 = { day: '', until: 0 };
 function funEgg(a, id, vars = {}, repeat = false) {
-  const r = EG.trigger(a, id, vars, repeat); if (!r) return false;
+  const r = EG.trigger(a, id, vars, repeat, eggCounts); if (!r) return false;
   if (r.gems) a.gems = (a.gems || 0) + r.gems;
   if (r.cash) { a.money += r.cash; a.earned += r.cash; }
   if (r.joy) joy(a, r.joy);
   if (r.virtue) { addVirtue(a, r.virtue); sendRoster(); }
+  if (r.rank) bugsDirty = true;
   a.sd = true; dirty = true; markMe(a);
   send(a, { t: 'egg', ...r });
   return true;
 }
+// 📡 03:37 phantom broadcast + 🪞 rare mirror glitch after midnight
+setInterval(() => { try {
+  const h = hourNow(), g = D.dateAt(now()), dk = `${g.year}-${g.month}-${g.day}`;
+  if (h >= 3.60 && h < 3.68 && sig0337.day !== dk && online.size > 0) {
+    sig0337.day = dk;
+    if (Math.random() < 0.25) {
+      sig0337.until = now() + 30000;
+      feed('📡 [สัญญาณแทรก 03:37] ที่นั่ง 13 ยังว่าง... พิมพ์ "ฉันอยู่ตรงนี้" ในแชทโลกคนแรกภายใน 30 วินาที!');
+    }
+  }
+} catch (e) { console.error('sig0337', e); } }, 15000).unref?.();
+setInterval(() => { try {
+  const h = hourNow(); if (h >= 5) return;
+  for (const a of online.values()) {
+    const ar = areaId(a);
+    if ((ar === 'temple' || ar === 'toxic') && !EG.storeOf(a).mirror_self && Math.random() < 0.02) {
+      send(a, { t: 'chat', id: a.id, name: a.name, av: a.avatar, c: a.career, text: `อย่าหันหลังกลับมานะ ${a.name}...`, ts: now() });
+      funEgg(a, 'mirror_self', { name: a.name });
+    }
+  }
+} catch (e) { console.error('mirrorEgg', e); } }, 60000).unref?.();
 // the legendary fish: the east corner of the lake, around midnight in game, once a day per player
 function legendRoll(a, c) {
   const L = D.EGG.legend, h = c.ch ?? hourNow();   // the hour you cast at
@@ -3495,7 +3519,7 @@ function tomeRoll() {   // a new hiding spot for every tome each game day (24 mi
 }
 const tomeAt = a => { const n = (a.tome || []).length, s = ST['tome' + n], T = TM.TOMES[n]; return s && T && n < TM.open(now()) && T.ok(a, { h: hourNow(), rain: ev('rain'), dow: TM.thaiDow(now()) }) ? [n, s.x, s.y] : null; };   // only your next tome, only while its time has come (hidden till then)
 tomeRoll(); setInterval(() => { try { tomeRoll(); } catch (e) { console.error('tomeRoll', e); } }, 15e3).unref?.();
-let tomeFirst = {}, tomeAnn = null;   // tomeAnn: how many tomes were awake at the last town announcement
+let tomeFirst = {}, tomeAnn = null, eggCounts = {};   // tomeAnn: how many tomes were awake at the last town announcement
 // 📕 a mystery letter for players 3+ days old who never found a tome (once)
 // 💌 small moments by mail (server/moments.js): ☁️ unsigned letters + townsfolk remembering the day you arrived
 const MOM = require('./moments');
@@ -5032,6 +5056,7 @@ function answerPhone(a, f, ok) {
 // ------------------------------------------------------------------ phone: contacts and calls
 function phoneAct(a, m) {
   if (m.t === 'contact_add') {
+    { const eg = EG.checkPhone(m.phone, a.phone, hourNow()); if (eg) { if (eg.hint) return toast(a, eg.hint, '📞', false); funEgg(a, eg.id, { name: a.name, job: D.CAREERS[a.career]?.name || 'ว่างงาน', money: money(a.money) }, true); return; } }
     const num = String(m.phone || '').replace(/\D/g, '');
     const o = byPhone.get(num);
     if (!o) return toast(a, 'ไม่พบเบอร์นี้', '📵', false);
@@ -5045,7 +5070,7 @@ function phoneAct(a, m) {
   if (m.t === 'contact_del') { a.contacts = (a.contacts || []).filter(c => c.p !== String(m.phone)); return markMe(a); }
   if (m.t === 'call') {
     if (a.down) return toast(a, 'คุณหมดสติอยู่ โทรไม่ได้', '📵', false);
-    { const eg = EG.checkPhone(m.phone, a.phone, hourNow()); if (eg) { if (eg.hint) return toast(a, eg.hint, '📞', false); funEgg(a, eg.id, {}, true); return; } }
+    { const eg = EG.checkPhone(m.phone, a.phone, hourNow()); if (eg) { if (eg.hint) return toast(a, eg.hint, '📞', false); funEgg(a, eg.id, { name: a.name, job: D.CAREERS[a.career]?.name || 'ว่างงาน', money: money(a.money) }, true); return; } }
     const o = byPhone.get(String(m.phone));
     if (!o || !o.ws) return toast(a, 'เลขหมายที่ท่านเรียก ไม่สามารถติดต่อได้ในขณะนี้ (ออฟไลน์)', '📵', false);
     if (blocks(o, a)) return toast(a, 'เลขหมายที่ท่านเรียก ไม่สามารถติดต่อได้ในขณะนี้', '📵', false);
@@ -6759,6 +6784,7 @@ function onMessage0(ws, raw) {
         const wm = { t: 'chat', w: 1, id: a.id, name: a.name, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
         chatLog.push(wm); if (chatLog.length > 40) chatLog.shift();
         for (const o of online.values()) if (!blocks(o, a)) send(o, wm); botHear(a, text, true); nbWelcomeChat(a);
+        if (sig0337.until > now() && raw.includes('ฉันอยู่ตรงนี้')) { sig0337.until = 0; funEgg(a, 'signal_0337', { name: a.name }, true); feed(`📡✨ ${a.name} ตอบรับสัญญาณแทรก 03:37 เป็นคนแรกของเมือง!`); }
         return quest(a, 'chat');            // the chat box has no 'near' tab now, so town chat counts for the chat quests
       }
       if (!cd(a, 'chat', 800)) return;
@@ -6769,14 +6795,29 @@ function onMessage0(ws, raw) {
         const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : null;
         const eg = EG.checkChat(raw, {
           hour: hourNow(),
+          rain: ev('rain'),
           nearSquare: here === 'town' && ST.square && dist(a, ST.square) <= 8,
+          nearFountain: here === 'town' && ST.wish && dist(a, ST.wish) <= 7,
           inTemple: here === 'temple',
           inHaunt: here === 'haunt' || String(here || '').startsWith('r_haunt'),
           inToxic: here === 'toxic',
           bdayNpc: bdayDef ? bdayDef.name.replace(/\s*\(.*$/, '') : null,
         });
         if (eg) {
-          if (eg.id === 'chat_sathu') {
+          if (eg.id === 'ritual_3') {
+            const tNow = now();
+            for (const [uid, ts] of ritualLog) if (tNow - ts > 20000) ritualLog.delete(uid);
+            ritualLog.set(a.id, tNow);
+            if (ritualLog.size >= 3) {
+              const ids = [...ritualLog.keys()]; ritualLog.clear();
+              const nms = [];
+              for (const uid of ids) { const u = online.get(uid); if (u) { nms.push(u.name); funEgg(u, 'ritual_3', {}, true); } }
+              feed(`🕯️ น้ำพุกลางเมืองสั่นสะเทือน... ${nms.slice(0, 3).join(', ')} เพิ่งปลุกบางอย่างขึ้นมา!`);
+            } else toast(a, `🕯️ น้ำพุสั่นเบาๆ... เหมือนต้องมีคนช่วยเรียกพร้อมกันอีก ${3 - ritualLog.size} คน`, '🕯️');
+          } else if (eg.id === 'hood_5') {
+            const clue = EG.HOOD_LINES[Math.floor(Math.random() * EG.HOOD_LINES.length)];
+            funEgg(a, 'hood_5', { clue }, true);
+          } else if (eg.id === 'chat_sathu') {
             const e0 = eggOf(a), dk = dayKey();
             if (e0.sathuD !== dk) { e0.sathuD = dk; if (!funEgg(a, 'chat_sathu')) { joy(a, 10); addVirtue(a, 5); markMe(a); sendRoster(); toast(a, '🙏 สาธุ! จิตใจผ่องใส ความสุข +10 · ความดี +5', '🙏'); } }
           } else if (eg.id === 'chat_hbd' && bdayDef) {
