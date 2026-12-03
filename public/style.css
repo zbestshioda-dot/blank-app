@@ -2670,3 +2670,9 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
     top: calc(max(calc(208px + env(safe-area-inset-top)), var(--trBot, 0px)) + 56px) !important;
   }
 }
+
+/* 📜 compact main quest & story badge on HUD so it takes less screen space */
+#card.v2 #qBox { width: min(198px, calc(100vw - 170px)) !important; padding: 3px 6px 4px !important; font-size: 11.5px !important; }
+#card.v2 #qBox .qRow { font-size: 11px !important; padding: 2px 4px !important; }
+#msLine { padding: 3px 5px !important; font-size: 11px !important; }
+#msLine b { font-size: 11.5px !important; }

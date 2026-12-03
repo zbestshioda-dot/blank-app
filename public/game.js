@@ -1344,12 +1344,29 @@ function nbEggCard() {
   $('.nbEgg')?.remove();
   const d = document.createElement('div'); d.className = 'hatchPop nbCard nbEgg';
   const left = () => e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'พรุ่งนี้';
-  d.innerHTML = `<div>${nbImg('egg', 96, 'nbEggPic')}<b>${e.n ? 'เจ้า' + esc(e.n) : 'ไข่สัตว์เลี้ยงของคุณ!'}</b><span>ฟักใน ${left()}</span>
-    <input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..." value="${esc(e.n || '')}"><button type="button" class="primary nbEggOk">✏️ ตั้งชื่อ</button>
+  const nameUi = e.n
+    ? `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">✅ ตั้งชื่อแล้ว: เจ้า${esc(e.n)}</div>`
+    : `<div class="nbEggForm"><input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..."><button type="button" class="primary nbEggOk">✏️ ตั้งชื่อ</button></div>`;
+  d.innerHTML = `<div>${nbImg('egg', 96, 'nbEggPic')}<b>${e.n ? 'เจ้า' + esc(e.n) : 'ไข่สัตว์เลี้ยงของคุณ!'}</b><span class="nbEggLeft">ฟักใน ${left()}</span>
+    <div class="nbEggMsg" style="min-height:18px;font-size:12.5px;color:#8a4f16;font-weight:600;margin:2px 0"></div>
+    ${nameUi}
     <button type="button" class="good nbEggPat">🤚 ลูบไข่</button><small>แตะพื้นหลังเพื่อปิด</small></div>`;
   d.onclick = ev => { if (ev.target === d) d.remove(); };
-  d.querySelector('.nbEggOk').onclick = () => { const n = d.querySelector('.nbEggName').value.trim(); if (!n) return toast('พิมพ์ชื่อก่อนนะ', '✏️'); e.n = n; send({ t: 'nb.eggname', name: n }); d.querySelector('b').textContent = 'เจ้า' + n; FX.play('chime'); const pb = d.querySelector('.nbEggPat'); pb.textContent = `🤚 ลูบเจ้า${n}หน่อย!`; pb.classList.add('go'); };
-  d.querySelector('.nbEggPat').onclick = () => { const p = d.querySelector('.nbEggPic'); p.classList.remove('wob'); void p.offsetWidth; p.classList.add('wob'); send({ t: 'nb.eggpet' }); FX.play('pop'); };
+  const okBtn = d.querySelector('.nbEggOk');
+  if (okBtn) okBtn.onclick = () => {
+    const n = d.querySelector('.nbEggName').value.trim(); if (!n) return toast('พิมพ์ชื่อก่อนนะ', '✏️');
+    e.n = n; send({ t: 'nb.eggname', name: n }); d.querySelector('b').textContent = 'เจ้า' + n;
+    d.querySelector('.nbEggForm').outerHTML = `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">✅ ตั้งชื่อแล้ว: เจ้า${esc(n)}</div>`;
+    FX.play('chime'); const pb = d.querySelector('.nbEggPat'); pb.textContent = `🤚 ลูบเจ้า${n}หน่อย!`; pb.classList.add('go');
+  };
+  const patLines = ['💕 ไข่สั่นดุ๊กดิ๊ก! เหมือนจะชอบใจนะ', '✨ ไข่อุ่นขึ้นนิดนึง! ฟักไวขึ้นด้วย', '🎵 มีเสียงตึกตักเบาๆ ข้างในไข่!', '💛 เจ้าไข่ดีใจใหญ่เลย! (ความสุข +2)'];
+  d.querySelector('.nbEggPat').onclick = () => {
+    const p = d.querySelector('.nbEggPic'); p.classList.remove('wob'); void p.offsetWidth; p.classList.add('wob');
+    send({ t: 'nb.eggpet' }); FX.play('chime');
+    const meP = P.get(myId); if (meP) { FX.float(meP.x, meP.y - 1.1, '💕', '#ff7aa8', .6); FX.burst(meP.x, meP.y - .5, '#ffd86b', 12); }
+    e.pat = (e.pat || 0) + 1; if (e.pat <= 5 && e.at) { e.at = Math.max(Date.now() + clockOff + 60e3, e.at - 60e3); d.querySelector('.nbEggLeft').textContent = 'ฟักใน ' + left(); }
+    d.querySelector('.nbEggMsg').textContent = patLines[e.pat % patLines.length];
+  };
   document.body.appendChild(d); FX.play('chime');
 }
 // 📲 end of the starter path: add the game to the home screen = 💎50 (claimed when the game is opened from there)
@@ -2290,6 +2307,7 @@ function findNear() {
     if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
   }
   if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: d[1], icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
+  if (MSV?.step && !MSV.end && MSV.step.k === 'go' && MSV.step.at) { const ms0 = STN(MSV.step.at); if (ms0 && ms0.area === here && Math.hypot(ms0.x - m.x, ms0.y - m.y) <= (ms0.r || 1) + 2.5) return { id: 'ms_go', type: 'ms_go', icon: '🔍', label: 'สำรวจตรงนี้', x: ms0.x, y: ms0.y, r: (ms0.r || 1) + 2.5, area: here }; }
   if (me?.case && here === 'town') {   // 🕵️ question a suspect / pick up a clue
     me.case.sus.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (d <= 2 && d < bd) { bd = d; best = { id: 'dets' + i, type: 'dets', i, icon: '🗣️', label: `สอบปากคำ ${q.name}`, x: q.x, y: q.y, r: 2, area: here }; } });
     me.case.clues.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (!q.found && d <= 2.4 && d < bd + .5) { bd = d; best = { id: 'detc' + i, type: 'detc', i, icon: '🔎', label: 'ตรวจเบาะแส', x: q.x, y: q.y, r: 2.4, area: here }; } });
@@ -2343,6 +2361,7 @@ function onAction() {
   if (!near && ltsNear()) return FN.openLotto();   // 🎫 by the lottery seller: the big button (the pop-up button was in the way)
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
+  if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
   if (near.type === 'ball') return fbKick();
   const t = performance.now();
   const master = me.admin && me.god?.doors;
@@ -5471,6 +5490,7 @@ function bindPanel(root) {
     l.after(dock);
   });
   bindStocks(root); bindWall(root); bindPay(root);
+  { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
   if (panel?.st) { const d = root.querySelector('h2 ~ .sub'); if (d && d.scrollHeight > parseFloat(getComputedStyle(d).lineHeight) * (innerWidth > innerHeight && innerHeight <= 520 ? 1.6 : 2.6)) {
     const more = document.createElement('span'); more.className = 'subMore'; d.classList.add('fold'); d.after(more);
@@ -6097,6 +6117,7 @@ const FN = {
   modMute(m) { const v = prompt(`🔇 ปิดแชท+จดหมาย ${m.n} กี่นาที? (0 = เปิดคืน, สูงสุด 1440)`, '30'); if (v != null && v !== '') send({ t: 'mod', op: 'mute', ...(m.login ? { login: m.login } : { id: m.to }), min: +v || 0 }); },
   modKick(m) { const why = prompt(`👢 เตะ ${m.n} ออกจากเกม 10 นาที\nเหตุผล (ผู้เล่นจะเห็น):`); if (why != null) send({ t: 'mod', op: 'kick', ...(m.login ? { login: m.login } : { id: m.to }), why }); },
   modProf(m) { if (P.has(m.pid)) openPanel({ kind: 'player', pid: m.pid, from: 'friends' }); else toast('ผู้เล่นออฟไลน์ไปแล้ว', '⚪'); },
+  folkGo(m) { const o = P.get(m.id); if (!o) return toast('ยังไม่เห็นตัวตอนนี้ ลองดูที่แผนที่หรือเดินแถวใจกลางเมือง', '📍', false); closePanel(); autoNav = false; walkTo(o.x, o.y); toast(`📍 กำลังเดินไปหา ${o.name}`, '📍'); },
   modReload() { modReps = null; send({ t: 'mod', op: 'reps' }); },
   modDone(m) { send({ t: 'mod', op: 'done', bt: m.bt, login: m.login }); },
   godUnban(m) { if (confirm(`ปลดแบน ${m.login}?`)) send({ t: 'god', op: 'unban', login: m.login }); },
@@ -7271,7 +7292,7 @@ const msHtml = x => esc(x).replace(/&lt;(\/?)b&gt;/g, '<$1b>').replace(/\{n\}/g,
 const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 function msHint(st) {
   if (!st) return '';
-  const it = st.item && G.items[st.item], who = st.npc ? msNm(st.npc) || 'คนในเรื่อง' : '';
+  const it = st.item && G.items[st.item], f0 = st.npc && folkById(st.npc), who = f0 ? f0.name : (st.npc ? msNm(st.npc) || 'คนในเรื่อง' : '');
   return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(st.have || 0, st.n)}/${st.n})`,
     do: `✅ ${st.label} (${Math.min(st.prog || 0, st.n)}/${st.n})`, choice: `❓ ${st.q}` })[st.k] || '';
 }
@@ -7279,10 +7300,11 @@ function msPanel() {
   const v = MSV; if (!v) return `<h2>📕 เรื่องหลัก</h2><div class="sub">กำลังโหลด...</div>`;
   const st = v.step, f = st?.npc && folkById(st.npc);
   const chs = v.chs.map((t, i) => `<div class="msCh ${i < v.ch || v.end ? 'done' : i === v.ch ? 'on' : ''}">${i < v.ch || v.end ? '✅' : i === v.ch ? '▶' : '🔒'} บทที่ ${i + 1} · ${i <= v.ch ? esc(t) : '???'}</div>`).join('');
+  const npcCard = f ? `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.55)">${folkFace(f, 44)}<div><b>${esc(f.name)}</b>${f.about ? `<small style="display:block">${esc(f.about)}</small>` : ''}${f.doing ? `<small style="display:block">📌 ตอนนี้อยู่ที่: ${esc(f.doing)}</small>` : ''}</div></div>` : '';
   const act = !st ? '' : st.k === 'choice' ? B('💬 ตัดสินใจ', { fn: 'msAsk' }, 'primary') : st.k === 'scene' ? B('🎬 ดูฉากต่อ', { fn: 'msAdv' }, 'primary')
-    : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : ''}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
+    : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : (f && f.npc != null ? B('📍 หาตัว', { fn: 'folkGo', id: f.npc }) : '')}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
   const cur = v.end ? `<div class="msNow"><b>🏁 จบรอบที่ ${v.run} แล้ว</b><small>อยากรู้ว่าถ้าเลือกต่างไปจะเป็นยังไง? เริ่มรอบใหม่ได้เลย เงิน บ้าน อาชีพ ไอเทม และความสนิทยังอยู่ครบ</small>${B(`🔁 เริ่มเนื้อเรื่องรอบที่ ${v.run + 1}`, { fn: 'msNew' }, 'primary')}</div>`
-    : `<div class="msNow"><b>บทที่ ${v.ch + 1} "${esc(v.chs[v.ch])}" · ขั้น ${v.si + 1}/${v.sn}</b><small>${esc(msHint(st))}</small>${f && !st.nav && st.k !== 'choice' && f.doing ? `<small>📌 ตอนนี้${esc(msNm(st.npc))}: ${esc(f.doing)}</small>` : ''}<div class="rowf" style="margin-top:6px">${act}</div></div>`;
+    : `<div class="msNow"><b>บทที่ ${v.ch + 1} "${esc(v.chs[v.ch])}" · ขั้น ${v.si + 1}/${v.sn}</b><small>${esc(msHint(st))}</small>${npcCard}<div class="rowf" style="margin-top:6px">${act}</div></div>`;
   const ends = v.endings.map(e => `<div class="msEnd ${e.name ? 'got' : ''}">${e.name ? `<img src="/assets/end/${e.k}.webp" alt="" loading="lazy">` : '<i>❔</i>'}<b>${e.tag}</b><small>${e.name ? esc(e.name) + ` · รอบ ${e.run}` : esc('คำใบ้: ' + e.hint)}</small></div>`).join('');
   const bonds = v.b.filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<span class="msBond">${esc(msNm(id) || id)} ${n > 0 ? '❤️'.repeat(Math.min(5, Math.ceil(n / 2))) : '💔'}${v.love === id ? ' 💘' : ''}</span>`).join('');
   const mem = v.log.length ? v.log.map(([c, t]) => `<div class="msMem">บท ${c + 1}: ${esc(t)}</div>`).join('') : '<small>ยังไม่ได้ตัดสินใจอะไร</small>';
@@ -8137,7 +8159,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-03eggs18', d: '3 ธ.ค.', items: ['🥚 เพิ่มอีสเตอร์เอ้กลับ 18 จุดทั่วเมือง! มีตัวนับลำดับคนที่ #X ของเมือง ปุ่มกดโทรออกเบอร์ 6 หลัก และพิธีกรรมลับตอนตี 3:37', '💰 เพิ่มเงินรางวัลจากภารกิจอาชีพขึ้น 40% ทุกอาชีพ', '📱 ปรับคู่มือติดตั้งบน iPhone/iPad (กรณีเข้าผ่าน Facebook/LINE) · หน้าเพื่อนแสดงเวลาออนไลน์ล่าสุด · แก้ไอคอนบังวันที่บน iPad แล้ว'] },
+  { v: '2026-12-03qolAll', d: '3 ธ.ค.', items: ['🥚 เพิ่มอีสเตอร์เอ้กลับ 18 จุดทั่วเมือง + ปุ่มโทรออกในมือถือ · 💰 เพิ่มเงินภารกิจอาชีพ +40%', '🛠️ ร้านอุปกรณ์เปิด 24 ชม. + ปุ่มซื้ออุปกรณ์ขึ้น ✅ มีแล้วกันกดซ้ำ · 🎡 เพิ่มทางเข้าสวนสนุกด้านบน · 🎚️ เพิ่มแถบลากปรับระดับเสียงในตั้งค่า', '📕 เนื้อเรื่องขึ้นปุ่ม 🔍 สำรวจตรงนี้ บนจอทันที + โชว์รูปและปุ่มหาตัว NPC · 🥚 ล็อกชื่อไข่/ลูบไข่เร่งฟักได้ · 🎄 รับชุดซานต้าไม่ทับชุดอาชีพแล้ว'] },
   { v: '2026-12-03schoolfix', d: '3 ธ.ค.', items: ['🎓 แก้บัค: กด "ใช้บริการ" ผอ.ประเสริฐ แล้วหน้าต่างไม่เปิด/ค้างเป็นธนาคาร ตอนนี้เปิดหน้ามหาวิทยาลัยได้ปกติ'] },
   { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['💼 สมัครงานใหม่ มีกล่องบอกวิธีทำงานแรกในเควสต์จนกว่าจะทำงานเสร็จครั้งแรก','🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที'] },
   { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
@@ -9831,7 +9853,8 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
     return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.hours?.[to] || 0} ชม.</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
   }).join('');
   const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
-  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>` : '';   // 🐾 same round cards as the pet shop
+  const hasGear = k => Object.keys(inv).some(ik => inv[ik] > 0 && G.items[ik]?.kind === 'gear' && G.items[ik].gt === k) || (me.gup || []).some(u => u && u.t === k);
+  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${hasGear(k) ? '<button type="button" disabled style="opacity:.75">✅ มีแล้ว</button>' : B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>` : '';   // 🐾 same round cards as the pet shop
   const careers = Object.keys(T).filter(k => T[k]?.career && k !== me.career && !(G.careers[k]?.secret));
   const ores = Object.entries(g.ores || {}).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
   const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 2/6/12/24 ชม. · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
@@ -10784,6 +10807,7 @@ function renderPanel(p) {
       const tg = (label, on, m, sub = '') => `<div class="srow"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${B(on ? 'เปิด' : 'ปิด', m, 'tgl' + (on ? ' on' : ''))}</div>`;
       return `<h2>⚙️ ตั้งค่าเกม</h2><div class="sgrid"><div class="scard">
         ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}
+        <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>
         ${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
         ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}
         <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>
