@@ -4613,7 +4613,7 @@ function hgCall(m) {
   FX.play('giggle'); toast(`👻 ${m.name} รอเพื่อนเข้าบ้านผีสิงที่วัด (${m.n}/3)`, '🏚️');
   document.getElementById('hgCallB')?.remove();
   const b = document.createElement('button'); b.id = 'hgCallB'; b.textContent = '👻 ไปบ้านผีสิง';
-  b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:4;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+  b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);z-index:40;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
   b.textContent = '👻 เข้าคิวเลย (พาไปเอง)'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบ 2 คนนับถอยหลังแล้วพาเข้าบ้าน (กด ❌ ยกเลิกได้)', '🏚️'); };
   document.body.appendChild(b); setTimeout(() => b.remove(), 45000);
 }
@@ -7845,6 +7845,7 @@ function topupHtml() {
     <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
     ${B(`📱 ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
     <small style="opacity:.75">ตรวจสลิปอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
+    <div class="sub" style="margin-top:6px;font-size:11.5px">การเติมเงินถือว่ายอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/refund.html" target="_blank">การคืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a></div>
     ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}`;
 }
 // 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
@@ -8204,6 +8205,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03bugfix6', d: '3 ธ.ค.', items: ['🎣 อันดับสถิติปลาและวัตถุดิบทำอาหารไม่หายตอนเซิร์ฟรีสตาร์ทแล้ว', '🏠 Slot บ้านเต็มยังกดกลับบ้านได้ · 🍲 เมนูอาหารโชว์วัตถุดิบครบก่อนทำ', '✨ แถบบัฟ/ดีบัฟแสดงครบทุกอันไม่โดนตัด และย้ายป้ายผีลงด้านล่างไม่บังแถบเควสต์'] },
   { v: '2026-12-03phase3', d: '3 ธ.ค.', items: ['🕒 เปิดอาคาร NPC อาชีพทุกแห่ง 24 ชม. (รวมบาร์เทนเดอร์) + เพิ่มเควสเตรียมร้านบาร์เทนเดอร์และงานส่งนม/ไข่ของอาชีพฟาร์ม', '🍲 ครัวใหญ่เอารูปและรายละเอียดวัตถุดิบกลับมาแสดงก่อนเลือกเมนู · 🛵 ไรเดอร์มีปุ่มดูลูกค้าด้านนอกไม่ต้องเข้ามือถือซ้ำ · 🪪 โชว์ระดับอุปกรณ์ในข้อมูลผู้เล่น', '📝 หน้าสมัครงานบอกชัดว่าต้องซื้ออุปกรณ์ชิ้นไหนพร้อมปุ่มนำทาง + สอนวิธีทำงานต่อ · 📕 แจ้งเตือนเนื้อเรื่องหลัก + อีสเตอร์เอ้ก 18 จุด + แถบปรับเสียง'] },
   { v: '2026-12-03schoolfix', d: '3 ธ.ค.', items: ['🎓 แก้บัค: กด "ใช้บริการ" ผอ.ประเสริฐ แล้วหน้าต่างไม่เปิด/ค้างเป็นธนาคาร ตอนนี้เปิดหน้ามหาวิทยาลัยได้ปกติ'] },
   { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['💼 สมัครงานใหม่ มีกล่องบอกวิธีทำงานแรกในเควสต์จนกว่าจะทำงานเสร็จครั้งแรก','🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที'] },
@@ -10148,7 +10150,7 @@ function renderPanel(p) {
       }).join('');
       const cqTabs = `<div class="tabs"><span>ทำทีละ</span>${[1, 2, 5, 10, 20].map(k => B(`x${k}`, { fn: 'qtab', set: { cq: k } }, cq === k ? 'primary' : '')).join('')}</div>`;
       const ings = [...new Set(G.recipes.flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `${esc(it.name)} · มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
-      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🛒 วัตถุดิบ (ซื้อเตรียมก่อนทำ)</h3><div class="list rlist">${ings}</div><h3>🍲 เมนูอาหาร</h3>${cqTabs}<div class="list rlist">${rows}</div>`;
+      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🛒 วัตถุดิบ (ซื้อเตรียมก่อนทำ)</h3><div class="list">${ings}</div><h3>🍲 เมนูอาหาร</h3>${cqTabs}<div class="list">${rows}</div>`;
     }
     case 'hospital': {
       const dz = me.dz || [], price = dz.length ? 1500 + 500 * (dz.length - 1) : 800, waiting = (wd?.beds || []).filter(Boolean).length;
@@ -10511,8 +10513,8 @@ function renderPanel(p) {
       if (me.hown) {
         const T = tiers[me.hown.tier || 0];
         return `<h2>🏡 สำนักงานอสังหาฯ</h2><div class="sub">${hoursTxt('estate')} · คุณจิ๋มดูแลบ้านทุกหลังในหมู่บ้าน</div>
-          <div class="jobbox ok">${T?.icon || '🏠'} <b>บ้านของคุณ: ${esc(T?.name || 'บ้าน')}</b> · แบบ "${esc(styles[me.hown.style]?.[1] || '')}"<br><small>${mineSlot ? '📍 ตอนนี้ตั้งอยู่ในหมู่บ้านแล้ว' : '⏳ หมู่บ้านเต็มชั่วคราว รอที่ว่างสักครู่'}</small>
-          <div class="grid2" style="margin-top:6px">${B('🏠 พาไปบ้านฉัน', { t: 'act', st, a: 'home' }, 'primary', !mineSlot)}${B('💰 ขายบ้านคืน', { fn: 'confirmSell', st }, 'warn')}</div></div>
+          <div class="jobbox ok">${T?.icon || '🏠'} <b>บ้านของคุณ: ${esc(T?.name || 'บ้าน')}</b> · แบบ "${esc(styles[me.hown.style]?.[1] || '')}"<br><small>${mineSlot ? '📍 ตอนนี้ตั้งอยู่ในหมู่บ้านแล้ว' : '📍 กดปุ่มด้านล่างเพื่อเรียกตั้งบ้านและวาร์ปกลับบ้านทันที'}</small>
+          <div class="grid2" style="margin-top:6px">${B('🏠 พาไปบ้านฉัน', { t: 'act', st, a: 'home' }, 'primary')}${B('💰 ขายบ้านคืน', { fn: 'confirmSell', st }, 'warn')}</div></div>
           ${pickStyle}${B(sty === me.hown.style ? 'แบบปัจจุบัน' : `🎨 เปลี่ยนเป็นแบบนี้ 3,000 LC`, { t: 'act', st, a: 'style', style: sty }, 'good', sty === me.hown.style)}${visit}`;
       }
       const cards = tiers.map((T, k) => itemRowRaw(T.icon, `${esc(T.name)} · <b style="color:var(--acc)">${money(T.price)}</b>`, esc(T.desc), B('ซื้อ', { t: 'act', st, a: 'buy', tier: k, style: sty }, 'good', me.money < T.price))).join('');
@@ -11075,7 +11077,7 @@ function phonePanel(p) {
     const fMap = new Map((me.friends || []).map(f => [f.p, f]));
     const onl = new Set((me.friends || []).filter(f => f.on).map(f => f.p));
     const fav = new Set((me.friends || []).filter(f => f.fav).map(f => f.p)), list = (me.contacts || []).slice().sort((x, y) => fav.has(y.p) - fav.has(x.p) || onl.has(y.p) - onl.has(x.p) || (fMap.get(y.p)?.lastOff || 0) - (fMap.get(x.p)?.lastOff || 0));
-    const rows = list.map(c => { const f = fMap.get(c.p); const st = onl.has(c.p) ? 'ออนไลน์' : friendSeenTxt(f?.lastOff); return itemRowRaw(onl.has(c.p) ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(c.n)}`, `${c.p} · ${st}`, `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}${B('🗑️', { fn: 'delContact', phone: c.p, n: c.n })}</div>`); }).join('');
+    const rows = list.map(c => { const f = fMap.get(c.p), cn = f?.n || c.n; const st = onl.has(c.p) ? 'ออนไลน์' : friendSeenTxt(f?.lastOff); return itemRowRaw(onl.has(c.p) ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(cn)}`, `${c.p} · ${st}`, `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}${B('🗑️', { fn: 'delContact', phone: c.p, n: cn })}</div>`); }).join('');
     const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่ Lifetown</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
     body = `<div class="jobbox">📱 เบอร์ของคุณ: <b style="font-size:18px;letter-spacing:2px">${me.phone}</b><div class="sub">บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</div></div>
       <div class="rowf" style="margin:8px 0 0">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}</div>
