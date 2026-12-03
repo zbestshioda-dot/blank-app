@@ -3302,7 +3302,7 @@ function rbResult(m) {
 // ---- job missions: the current step drawn in the world (people, things to find/pick up, the animal to catch,
 // the spot to work at), a guide arrow toward it, a chip with the time left, and the questions people ask
 let misLive = null, MISNPC = null, EXAM = null;   // EXAM: the bed a doctor is examining and when the exam is done (server time)
-const MIS_CAREERS = ['office', 'monk', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher'];
+const MIS_CAREERS = ['office', 'monk', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher', 'bartender', 'rancher'];
 const MIS_K = { go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '🧑‍🤝‍🧑', talk: '💬' };
 function misBox() {
   const m = me.mis, cd = Math.max(0, Math.ceil(((me.misNext || 0) - (Date.now() + clockOff)) / 1000));
@@ -3326,7 +3326,18 @@ function paintMisChip() {
     document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
     return;
   }
-  if (!m) { if (!cookChip()) c.classList.add('hidden'); return; }
+  if (!m) {
+    if (cookChip()) return;
+    const pk = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
+    if (pk.length) {
+      const j = pk[0];
+      c.classList.remove('hidden'); c.classList.remove('late');
+      const html = `${esc(`🛵 ส่งให้: ${j.cust}${j.where ? ` (${j.where})` : ''}${pk.length > 1 ? ` +${pk.length - 1}` : ''}`)}<span class="chipX">📍</span>`;
+      if (c.innerHTML !== html) c.innerHTML = html;
+      return;
+    }
+    c.classList.add('hidden'); return;
+  }
   const left = Math.max(0, Math.ceil((m.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   const cur = m.cur; let extra = '';
   if (cur?.k === 'collect') extra = ` (${cur.items.filter(i => i[2]).length}/${cur.items.length})`;
@@ -3337,7 +3348,25 @@ function paintMisChip() {
   document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
 }
 setInterval(paintMisChip, 250);
-$('#misChip').onclick = () => { if (me?.case && !me.mis) return openPanel({ kind: 'detcase' }); if (me?.cook && !me.mis) return toast('ทำทีละขั้น: 🧺 หยิบวัตถุดิบ → 🔪 สับ / 🍳 ผัด (ยืนทำ) → 🍲 ต้ม / 🔥 ย่าง (สุกเองแต่อย่าปล่อยนาน!) → 🍽️ วางจัดจาน → 🛎️ ยกไปเสิร์ฟที่เคาน์เตอร์ด้านบน', '🍳'); openPanel({ kind: me?.mis?.kind === 'icu' ? 'icu' : 'career', st: me?.mis?.kind === 'icu' ? 'icu' : undefined }); };
+$('#misChip').onclick = () => {
+  if (me?.case && !me.mis) return openPanel({ kind: 'detcase' });
+  if (me?.cook && !me.mis) return toast('ทำทีละขั้น: 🧺 หยิบวัตถุดิบ → 🔪 สับ / 🍳 ผัด (ยืนทำ) → 🍲 ต้ม / 🔥 ย่าง (ทิ้งไว้ได้ ระวังไหม้) → 🍽️ โต๊ะจัดจาน → เสิร์ฟที่เคาน์เตอร์', '🍳');
+  if (me?.mis) return openPanel({ kind: 'career' });
+  const pk = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
+  if (pk.length) {
+    const j = pk[0];
+    const lst = pk.map((o, k) => `${k + 1}. <b>${esc(o.cust)}</b> · ${esc(o.itemName || o.item || 'อาหาร')}${o.where ? ` · 📍 ${esc(o.where)}` : ''}`).join('<br>');
+    popup(`🛵 <b>ออเดอร์ที่ถืออยู่ (${pk.length})</b><br>${lst}`, [
+      ['📍 เดินไปส่งคนแรก', 'primary', () => {
+        const tgt = j.npc ? j.dest : P.get(j.custId);
+        if (tgt && tgt.x != null) { autoNav = false; walkTo(tgt.x, tgt.y); toast(`📍 กำลังนำทางไปส่งอาหารให้ ${j.cust}`, '🛵'); }
+        else toast(`ลูกค้า ${j.cust} อยู่คนละโซน ลองเปิดแผนที่ดูจุดสีเขียว`, '📍');
+      }],
+      ['📱 เปิดแอพไรเดอร์', '', () => openPanel({ kind: 'phone', tab: 'rider' })],
+      ['ปิด', '', () => { }]
+    ], 12000);
+  }
+};
 function misAsk(m) {
   MISNPC = misPerson(m.who, 0, 0);
   dialog({ name: m.who.name, npc: 'misnpc', lines: [m.q], choices: m.ans.map((a, i) => ({ label: a, fn: () => { dialogClose(); send({ t: 'mission', op: 'answer', i }); } })) });
@@ -7337,7 +7366,16 @@ function msHud() {
   const el = $('#msLine'), v = MSV; if (!el) return;
   el.classList.toggle('hidden', !v || v.end || !v.step);
   if (chatNew()) { $('#phoneBtn')?.classList.add('has'); if (msHud.k !== chatKey()) { msHud.k = chatKey(); toast('💬 มีข้อความใหม่ในมือถือ', '💬', false); try { FX.play('chime'); navigator.vibrate?.(60); } catch { } } }
-  if (v?.step && !v.end) el.innerHTML = `<i>📖</i><span><b>บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</b><em>${esc(msHint(v.step))}</em></span>`;
+  if (v?.step && !v.end) {
+    el.innerHTML = `<i>📖</i><span><b>บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</b><em>${esc(msHint(v.step))}</em></span>`;
+    if (v.ch === 0 && v.si === 0 && !nbActive() && !panel && !dlgQ && !msQ) {
+      let seenI = ''; try { seenI = localStorage.getItem('lt_ms_intro') || ''; } catch { }
+      if (!seenI && popOnce()) {
+        try { localStorage.setItem('lt_ms_intro', '1'); } catch { }
+        popup('📕 <b>เมืองนี้มีเนื้อเรื่องหลักด้วยนะ!</b><br>«สาย 99 ไม่เคยถึงปลายทาง» มี 8 บท 6 ฉากจบ พร้อมรางวัลเงินและเพชร', [['📕 เริ่มบทที่ 1 เลย', 'primary', () => FN.openMain()], ['ไว้ทีหลัง', '', () => { }]], 15000);
+      }
+    }
+  }
 }
 $('#msLine')?.addEventListener('click', () => { FX.play('click'); FN.openMain(); });
 // 🤝 today's town co-op goal: everyone's progress together, and your share
@@ -8105,13 +8143,17 @@ function caseBook() {
 // "apply for this job here" block, shown in every building that hires
 function applyBox(career, st) {
   const c = G.careers[career];
-  if (me.career === career) return `<div class="jobbox ok">${c.icon} คุณทำงานเป็น<b>${c.name}</b>ที่นี่ · Lv.${me.lv}</div>`;
+  const tip = me.jobTip || c.desc || '';
+  if (me.career === career) return `<div class="jobbox ok">${c.icon} คุณทำงานเป็น<b>${c.name}</b>ที่นี่ · Lv.${me.lv}${tip ? `<div class="sub" style="margin-top:4px">💡 <b>ทำยังไงต่อ:</b> ${esc(tip)}</div>` : ''}${MIS_CAREERS.includes(career) ? `<div style="margin-top:6px">${B('📋 รับภารกิจอาชีพทันที (⚡5)', { t: 'mission', op: 'start', car: career, st }, 'primary')}</div>` : ''}</div>`;
   const miss = (c.need || []).filter(l => !licOk(l)).map(l => G.licenses[l].name + (licExp(l) ? ' (หมดอายุ ต่อที่โชว์รูมรถ)' : ''));
+  const gT = G.gear?.types?.[career];
+  const hasT = !gT || Object.keys(me.inv || {}).some(k => (me.inv[k] || 0) > 0 && G.items[k]?.kind === 'gear' && G.items[k].gt === career) || (me.gup || []).some(u => u && u.t === career);
   const wait = me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ เพิ่งเปลี่ยนงาน ต้องรออีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : '';
   return `<div class="jobbox"><b>📝 รับสมัคร ${c.icon} ${c.name}</b><div class="sub">${c.desc}</div>
+    ${!hasT ? `<div class="sub" style="color:var(--bad)">🛠️ <b>ต้องซื้ออุปกรณ์ก่อน:</b> ${gT.icon} ${esc(gT.name)} (${money(gT.price)}) ที่ร้านช่างเปี๊ยก</div><div style="margin:4px 0">${B('📍 พาไปซื้อที่ร้านช่างเปี๊ยก', { fn: 'guide', key: 'toolshop' }, 'good')}</div>` : ''}
     ${miss.length ? `<div class="sub" style="color:var(--bad)">ต้องมี: ${miss.join(', ')}</div>` : ''}${wait}
     ${me.career !== 'none' ? `<div class="sub">ตอนนี้คุณเป็น${G.careers[me.career].name} สมัครงานนี้ = ลาออกจากงานเดิม</div>` : ''}
-    ${B(`✍️ สมัครงาน${c.name}`, { t: 'act', st, a: 'apply', career }, 'primary big', miss.length > 0 || me.jobWait > 0)}</div>`;
+    ${B(`✍️ สมัครงาน${c.name}`, { t: 'act', st, a: 'apply', career }, 'primary big', !hasT || miss.length > 0 || me.jobWait > 0)}</div>`;
 }
 const needCareer = c => job(c) || !G.careers[c] ? '' : `<div class="sub" style="color:var(--bad)">⚠️ ต้องเป็น ${G.careers[c].icon} ${G.careers[c].name} ก่อน</div>`;
 
@@ -8159,7 +8201,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-03qolAll', d: '3 ธ.ค.', items: ['🥚 เพิ่มอีสเตอร์เอ้กลับ 18 จุดทั่วเมือง + ปุ่มโทรออกในมือถือ · 💰 เพิ่มเงินภารกิจอาชีพ +40%', '🛠️ ร้านอุปกรณ์เปิด 24 ชม. + ปุ่มซื้ออุปกรณ์ขึ้น ✅ มีแล้วกันกดซ้ำ · 🎡 เพิ่มทางเข้าสวนสนุกด้านบน · 🎚️ เพิ่มแถบลากปรับระดับเสียงในตั้งค่า', '📕 เนื้อเรื่องขึ้นปุ่ม 🔍 สำรวจตรงนี้ บนจอทันที + โชว์รูปและปุ่มหาตัว NPC · 🥚 ล็อกชื่อไข่/ลูบไข่เร่งฟักได้ · 🎄 รับชุดซานต้าไม่ทับชุดอาชีพแล้ว'] },
+  { v: '2026-12-03phase3', d: '3 ธ.ค.', items: ['🕒 เปิดอาคาร NPC อาชีพทุกแห่ง 24 ชม. (รวมบาร์เทนเดอร์) + เพิ่มเควสเตรียมร้านบาร์เทนเดอร์และงานส่งนม/ไข่ของอาชีพฟาร์ม', '🍲 ครัวใหญ่เอารูปและรายละเอียดวัตถุดิบกลับมาแสดงก่อนเลือกเมนู · 🛵 ไรเดอร์มีปุ่มดูลูกค้าด้านนอกไม่ต้องเข้ามือถือซ้ำ · 🪪 โชว์ระดับอุปกรณ์ในข้อมูลผู้เล่น', '📝 หน้าสมัครงานบอกชัดว่าต้องซื้ออุปกรณ์ชิ้นไหนพร้อมปุ่มนำทาง + สอนวิธีทำงานต่อ · 📕 แจ้งเตือนเนื้อเรื่องหลัก + อีสเตอร์เอ้ก 18 จุด + แถบปรับเสียง'] },
   { v: '2026-12-03schoolfix', d: '3 ธ.ค.', items: ['🎓 แก้บัค: กด "ใช้บริการ" ผอ.ประเสริฐ แล้วหน้าต่างไม่เปิด/ค้างเป็นธนาคาร ตอนนี้เปิดหน้ามหาวิทยาลัยได้ปกติ'] },
   { v: '2026-12-03firstShift', d: '3 ธ.ค.', items: ['💼 สมัครงานใหม่ มีกล่องบอกวิธีทำงานแรกในเควสต์จนกว่าจะทำงานเสร็จครั้งแรก','🧭 สมัครงานสำเร็จ → ลูกศรชี้ไปที่ทำงานทันที'] },
   { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
@@ -10098,12 +10140,12 @@ function renderPanel(p) {
       const cq = [1, 2, 5, 10, 20].includes(p.cq) ? p.cq : 1;   // 🍳 how many plates to cook in one go
       const rows = G.recipes.map(r => {
         const out = G.items[r.id], mx = Math.min(20, ...Object.entries(r.in).map(([i, q]) => Math.floor((me.inv[i] || 0) / q))), n = Math.max(1, Math.min(cq, mx)), ok = mx >= 1;
-        const ing = Object.entries(r.in).map(([i, q]) => `${G.items[i].icon}${q * n} (มี ${me.inv[i] || 0})`).join(' + ');
-        return itemRow(r.id, B(me.cook ? 'กำลังทำ...' : `🔥 ทำ x${n} ⚡${12 + 6 * (n - 1)}`, { t: 'act', st, a: 'cook', rid: r.id, qty: n }, ok && !me.cook ? 'good' : '', !ok || !!me.cook), `${ing} · ${cookSteps(r)} · ขาย ~${money(out.base)}`);
+        const ing = Object.entries(r.in).map(([i, q]) => { const it = G.items[i], hv = me.inv[i] || 0, lack = hv < q * n; return `<span style="${lack ? 'color:#d94040' : 'color:#247a35'}">${it.icon}${esc(it.name)} ${hv}/${q * n}</span>`; }).join(' + ');
+        return itemRow(r.id, B(me.cook ? 'กำลังทำ...' : `🔥 ทำ x${n} ⚡${12 + 6 * (n - 1)}`, { t: 'act', st, a: 'cook', rid: r.id, qty: n }, ok && !me.cook ? 'good' : '', !ok || !!me.cook), `วัตถุดิบ: ${ing}<br>${cookSteps(r)} · ขาย ~${money(out.base)}`);
       }).join('');
       const cqTabs = `<div class="tabs"><span>ทำทีละ</span>${[1, 2, 5, 10, 20].map(k => B(`x${k}`, { fn: 'qtab', set: { cq: k } }, cq === k ? 'primary' : '')).join('')}</div>`;
-      const ings = [...new Set(G.recipes.flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
-      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🍲 เมนู</h3>${cqTabs}<div class="list rlist">${rows}</div><h3>🛒 วัตถุดิบ</h3><div class="list">${ings}</div>`;
+      const ings = [...new Set(G.recipes.flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `${esc(it.name)} · มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
+      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🛒 วัตถุดิบ (ซื้อเตรียมก่อนทำ)</h3><div class="list rlist">${ings}</div><h3>🍲 เมนูอาหาร</h3>${cqTabs}<div class="list rlist">${rows}</div>`;
     }
     case 'hospital': {
       const dz = me.dz || [], price = dz.length ? 1500 + 500 * (dz.length - 1) : 800, waiting = (wd?.beds || []).filter(Boolean).length;
@@ -10625,6 +10667,13 @@ function renderPanel(p) {
           <div class="grid2" style="margin-top:6px">${B('🖼️ เปลี่ยนรูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div></div></div>
         ${showCv(shCv)}<div class="showEdBtn">${B('✏️ แก้ไขชุด สัตว์เลี้ยง รถ พื้นหลัง', { fn: 'showEd' })}</div>
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>
+        ${(() => {
+          const bestG = {};
+          for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }
+          for (const u of me.gup || []) if (u && u.t && !bestG[u.t]) bestG[u.t] = u.to - 1;
+          const gl = Object.entries(bestG).sort((a, b) => b[1] - a[1]);
+          return `<div class="secT">🛠️ ระดับอุปกรณ์ของฉัน</div><div class="tchips">${gl.length ? gl.map(([t, lv]) => `<span style="color:${GSTAR(lv)};font-weight:700">${G.gear?.types?.[t]?.icon || '🛠️'} ${esc(G.gear?.types?.[t]?.name || t)} +${lv}</span>`).join('') : '<small>ยังไม่มีอุปกรณ์ · ซื้อได้ที่ร้านอุปกรณ์ช่างเปี๊ยก</small>'}</div>`;
+        })()}
         <div class="secT">🏅 ความสำเร็จ</div><div class="tchips">${top3.map(a => `<span class="rar${a.r || 1}">🏅 ${esc(a.title)}</span>`).join('') || '<small>ยังไม่มี ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</small>'}</div>
         <div class="showEdBtn">${B('✏️ เลือกความสำเร็จที่โชว์', { fn: 'showEd' })}</div>`;
     }
