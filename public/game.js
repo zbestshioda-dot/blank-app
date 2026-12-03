@@ -7245,7 +7245,7 @@ let msQ = null, msCam = null;
 function msHud() {
   const el = $('#msLine'), v = MSV; if (!el) return;
   el.classList.toggle('hidden', !v || v.end || !v.step);
-  if (v?.step && !v.end) el.innerHTML = `<i>📕</i><span><b>เรื่องหลัก บท ${v.ch + 1}</b><em>${esc(msHint(v.step))}</em></span>`;
+  if (v?.step && !v.end) el.innerHTML = `<i>📖</i><span><b>บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</b><em>${esc(msHint(v.step))}</em></span>`;
 }
 $('#msLine')?.addEventListener('click', () => { FX.play('click'); FN.openMain(); });
 // 🤝 today's town co-op goal: everyone's progress together, and your share
@@ -8067,6 +8067,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03chapBar', d: '3 ธ.ค.', items: ['📖 แถบ "บทที่ N: ชื่อตอน" สีทอง ขึ้นเหนือเควสต์วันนี้ เห็นชัดว่าเกมมีเนื้อเรื่อง แตะเพื่ออ่านต่อ'] },
   { v: '2026-12-03itemArt', d: '3 ธ.ค.', items: ['🎨 ของกิน ยา ขนม เค้ก ของสวนสนุก ของวัด ไข่สัตว์เลี้ยง และตุ๊กตา 72 อย่าง มีรูปพิกเซลใหม่ ทั้งในร้านและในกระเป๋า'] },
   { v: '2026-12-03toolPick', d: '3 ธ.ค.', items: ['🛠️ มือใหม่: ร้านอุปกรณ์โชว์อุปกรณ์ทุกอาชีพให้เลือก ซื้ออันไหน ภารกิจ "สมัครงานแรก" จะพาเดินไปหาเจ้าหน้าที่อาชีพนั้นเลย', '🎣 ซื้อรอกเบ็ดไม่นับเป็นอุปกรณ์อาชีพในภารกิจมือใหม่แล้ว'] },
   { v: '2026-12-03toolGo', d: '3 ธ.ค.', items: ['🛠️ ภารกิจ "ซื้ออุปกรณ์อาชีพชิ้นแรก" พาไปร้านอุปกรณ์ช่างเปี๊ยกถูกที่แล้ว (เดิมพาไปโรงคราฟ)'] },
