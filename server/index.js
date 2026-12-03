@@ -4258,7 +4258,7 @@ function act(a, m) {
       if (!a.licenses.includes(T.lic)) a.licenses = [...a.licenses, T.lic];
       if (D.LICENSES[T.lic].renew) a.licExp = { ...(a.licExp || {}), [T.lic]: now() + LICENSE_YEAR };
       markMe(a); joy(a, 10);
-      return toast(a, T.lic === 'driving' ? 'สอบใบขับขี่ผ่าน! สมัครไรเดอร์ได้แล้ว (ต้องต่ออายุทุกปีในเกม = ทุก 1 วันจริง)' : 'สอบนายสิบตำรวจผ่าน! ไปสมัครเป็นตำรวจได้ที่สถานีตำรวจ', T.lic === 'driving' ? '🪪' : '👮');
+      return toast(a, T.lic === 'driving' ? 'สอบใบขับขี่ผ่าน! สมัครไรเดอร์ได้แล้ว (ต้องต่ออายุทุกปีในเกม ≈ ทุก 6 วันจริง)' : 'สอบนายสิบตำรวจผ่าน! ไปสมัครเป็นตำรวจได้ที่สถานีตำรวจ', T.lic === 'driving' ? '🪪' : '👮');
     }
     case 'bank.stock': return stockTrade(a, m);
     case 'bank.deposit': case 'bank.withdraw': case 'bank.borrow': case 'bank.repay': return bankOp(a, m);
