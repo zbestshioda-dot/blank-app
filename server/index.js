@@ -6343,12 +6343,20 @@ async function googleCheck(cred) {
     return { sub: String(j.sub), email: String(j.email || '') };
   } catch { return null; }
 }
+const gLoginId = email => {   // a free login ID from the e-mail name (A-Z 0-9 _ . -, 2-16 long)
+  const base = String(email).split('@')[0].replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 12).padEnd(2, '0');
+  for (let i = 0; ; i++) { const id = i ? base + i : base; if (!accounts.has(id.toLowerCase())) return id; }
+};
 const byGsub = sub => { for (const a of accounts.values()) if (a.gsub === sub) return a; return null; };
 async function googleLogin(ws, m) {
   const g = await googleCheck(m.google);
   if (!g) return fail(ws, 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองใหม่อีกครั้ง');
   const a = byGsub(g.sub);
-  if (!a) return fail(ws, `บัญชี Google (${g.email}) ยังไม่ได้ผูกกับตัวละคร · เข้าเกมด้วย ID/PIN ก่อน แล้วไปที่ ตั้งค่า → ผูกบัญชี Google`);
+  if (!a) {   // 🆕 a new player signing up with Google: make a character, linked to this Google account (an unused random PIN)
+    const id = gLoginId(g.email);
+    if (!m.create) return ws.send(JSON.stringify({ t: 'newchar', name: id }));
+    return login(ws, { ...m, google: undefined, tok: undefined, name: id, pin: String(crypto.randomInt(1e7, 1e8)) }, null, g);
+  }
   if (!a.stok) a.stok = crypto.randomBytes(16).toString('hex');
   return login(ws, { name: a.login, dev: m.dev }, a);
 }
@@ -6360,7 +6368,7 @@ async function googleLink(a, m) {
   a.gsub = g.sub; a.gmail = g.email; a.sd = true; dirty = true; markMe(a);
   toast(a, `ผูกบัญชี Google (${g.email}) แล้ว! ครั้งหน้ากด "เข้าสู่ระบบด้วย Google" ได้เลย ไม่ต้องจำ PIN`, '🔑');
 }
-function login(ws, m, pre) {
+function login(ws, m, pre, gNew) {
   if (m.google && !pre) { googleLogin(ws, m); return; }
   if (!pre && m.tok && typeof m.tok === 'string') {          // the session key a Google sign-in left on this device
     const t0 = accounts.get(cleanText(m.name, 16).toLowerCase());
@@ -6397,6 +6405,7 @@ function login(ws, m, pre) {
     const sh = D.SHIRTS.includes(m.shirt) ? m.shirt : 'white';
     a = hydrate({ v: VERSION, created: now(), login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
       look: { hair: 'brown', shirt: sh, pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
+    if (gNew) { a.gsub = gNew.sub; a.gmail = gNew.email; a.stok = crypto.randomBytes(16).toString('hex'); }
     accounts.set(lname, a); isNew = true; a.nb = NBM.start(now());
     a.rods = ['bamboo']; a.rodEq = 'bamboo'; a.rod = 1; a.nb.p[0] = 1; NBM.mark(a, 's0', now());   // 🎣 rod in hand from the start (spawn: NB_SPAWN below)
   }
@@ -6434,7 +6443,7 @@ function login(ws, m, pre) {
   setTimeout(() => a.ws === ws && billUp(a), 1500);
   setTimeout(() => { const p = a.ws === ws && RV.pending(reviews, lk(a)); if (p) send(a, { t: 'review', op: 'ask', p: RV.view(p, lk(a)) }); }, 9000);   // 📝 an open review you have not voted on
   send(a, {
-    t: 'init', id: a.id, parkArch: D.PARK_ARCH, relog: pre && a.stok ? { name: a.login, tok: a.stok } : null, gid: GOOGLE_ID,
+    t: 'init', id: a.id, parkArch: D.PARK_ARCH, relog: (pre || gNew) && a.stok ? { name: a.login, tok: a.stok } : null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
     items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), days: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.days(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
     titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: PAY.ON || isAdmin(a) ? { on: PAY.ON ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, jobGames: D.JOBGAMES, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,

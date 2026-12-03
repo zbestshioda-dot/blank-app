@@ -862,7 +862,7 @@ const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
 
 function handle(m) {
   switch (m.t) {
-    case 'loginfail': if (creds?.tok || creds?.google) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
+    case 'loginfail': if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
     case 'newchar':     // new ID: pick gender + first shirt once
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
       $('#createName').textContent = 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
@@ -8066,6 +8066,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03gsignup', d: '3 ธ.ค.', items: ['🔑 ผู้เล่นใหม่สมัครด้วย Google ได้เลย กดปุ่ม Google → สร้างตัวละคร → เข้าเกม (ไม่ต้องตั้ง ID/PIN)'] },
   { v: '2026-12-03saleng', d: '3 ธ.ค.', items: ['🛵 ซาเล้งพ่วงข้าง: รูปใหม่ เห็นพ่วงข้างครบทุกมุม คนขี่นั่งบนมอไซค์ เพื่อนซ้อนนั่งในพ่วง'] },
   { v: '2026-12-03passtax', d: '3 ธ.ค.', items: ['🎟️ เงินรางวัลจากพาสเมือง ไม่ต้องเสียภาษีแล้ว (ได้เต็มจำนวน)'] },
   { v: '2026-12-03seatIn', d: '3 ธ.ค.', items: ['🛺 ตุ๊กตุ๊ก สามล้อถีบ รถกอล์ฟ อีแต๋น: เห็นคนขับนั่งในรถแล้ว · ตุ๊กตุ๊กกับรถกอล์ฟคันใหญ่ขึ้น'] },
