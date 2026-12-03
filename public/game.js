@@ -2680,7 +2680,7 @@ function draw(t) {
     else if (k === 15) drawFb(e, X, Y, t);
     else if (k === 17) drawLk(e, X, Y, t);
     else if (k === 18) drawFair(e, X, Y, t);
-    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else drawWatFx(e, X, Y, t); }
+    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
     else drawPlayer(e, X, Y, t);
   }
@@ -4597,11 +4597,39 @@ function spiritBtn() {   // a talk button when you stand by a ghost (seers) or b
   if (m && me) {
     const g = GHOSTS.find(g => areaOf(m.x, m.y)?.id !== undefined && Math.hypot(m.rx - g.x, m.ry - g.y) < 2.4);
     if (g) act = ['👻 คุยกับผี', () => openPanel({ kind: 'ghostw', gid: g.id })];
+    else if (hoodOn() && Math.hypot(m.rx - HOOD.x, m.ry - HOOD.y) < 2.4) act = ['🕯️ คุยกับคนคลุมฮู้ด', hoodTalk];
     else if ((me.virtue || 0) <= -1000 && me.career !== 'shaman' && Math.hypot(m.rx - SHM.x, m.ry - SHM.y) < 2.6 && areaOf(m.x, m.y)?.id === 'town') act = ['🧿 คุยกับหมอผี', () => openPanel({ kind: 'shamanjoin' })];
   }
   if (!act) { if (b) b.classList.add('hidden'); return; }
   if (!b) { b = document.createElement('button'); b.id = 'spiritBtn'; b.type = 'button'; document.body.appendChild(b); }
   if (b.textContent !== act[0]) b.textContent = act[0]; b.onclick = act[1]; b.classList.remove('hidden');
+}
+// 🕯️ the hooded stranger: waits by the temple hall from the newcomer's 2nd day (after the egg cliffhanger) until you talk once
+const HOOD_IMG = new Image(); HOOD_IMG.src = 'assets/hooded.webp?v=1';
+const HOOD = { x: 191.8, y: 66.8 };   // by the temple gate, where you walk in
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
+const hoodDay = () => new Date().toDateString();
+const hoodOn = () => !!me && !lsGet('lt_hoodMet') && (!!me.nb?.g2 || !!lsGet('lt_hoodDue') && lsGet('lt_hoodDue') !== hoodDay());
+function drawHood(X, Y, t) {
+  if (!HOOD_IMG.complete || !HOOD_IMG.naturalWidth) return;
+  const u = TS, px = HOOD.x * u + X, py = (HOOD.y + .3) * u + Y, h = u * 1.85, w = h * 96 / 112;
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = .85 + Math.sin(t / 600) * .1;
+  ctx.drawImage(HOOD_IMG, 96, 0, 96, 112, px - w / 2, py - h, w, h); ctx.restore();
+  ctx.fillStyle = `rgba(255,200,90,${.18 + Math.sin(t / 260) * .06})`; ctx.beginPath(); ctx.arc(px - w * .22, py - h * .22, u * .45, 0, 7); ctx.fill();   // lantern glow
+  sign('❓ ไม่ระบุชื่อ', px, py - h - u * .15, { size: u * .28 });
+}
+function hoodTalk() {
+  lsSet('lt_hoodMet', 1); FX.play('chime');
+  const S = x => ({ s: 'hood', nm: '❓ ไม่ระบุชื่อ', pf: '<i class="hoodFace"></i>', x });
+  msShow({ side: 1, title: '📖 คนที่รออยู่ที่วัด', lines: [
+    { x: 'ตรงทางเข้าวัด มีคนคลุมฮู้ดถือตะเกียงยืนรออยู่ ทั้งที่ฟ้ายังไม่มืด' },
+    S('มาจริงด้วย... นึกว่าเธอจะกลัวซะแล้ว'),
+    S('ขวดที่เธอตกได้ ฉันเป็นคนโยนลงน้ำเอง'),
+    S('ตั๋วสาย 99 ที่นั่ง 13 ในกระเป๋าเธอ... ไม่ได้มีแค่เธอที่ถือมันอยู่'),
+    S('คนในเมืองนี้หลายคนถือตั๋วแบบเดียวกัน แต่ไม่มีใครกล้าพูดถึงมัน'),
+    S('ถ้าเจอที่ไหนที่รู้สึกเหมือนเคยไป ทั้งที่ไม่เคย... จำไว้ให้ดี มีความลับซ่อนอยู่ 5 ที่'),
+    { x: 'ลมพัดวูบเดียว ตะเกียงดับ พอสว่างอีกที เขาหายไปแล้ว เหลือแค่รอยเท้าเปียกน้ำ' },
+    { x: '📖 ตามเรื่องต่อได้ที่แถบ "บทที่" เหนือเควสต์วันนี้', sys: 1 }] });
 }
 function drawShaman(X, Y, t) {
   const s = SHM, u = TS, px = s.x * u + X, py = (s.y + .3) * u + Y, h = u * 1.85, w = h * 96 / 112;
@@ -4634,6 +4662,7 @@ function crowdEnts(A, ents, vis) {
     if (m.balloon || m.seller) ents.push([m.ry + .31, 14, { fx: 'balloon', m }]);
   }
   if (A.id === 'park') { const Y0 = A.y - 52; ents.push([Y0 + 62.1, 14, { fx: 'bunting', y: Y0 + 62.1 }], [Y0 + 65, 14, { fx: 'bunting', y: Y0 + 65 }], [Y0 + 74.1, 14, { fx: 'bunting', y: Y0 + 74.1 }], [1e5, 14, { fx: 'bubbles', x: A.x + 7, y: Y0 + 60.6 }]); }
+  if (A.id === 'temple' && hoodOn() && vis(HOOD.x, HOOD.y, 3)) ents.push([HOOD.y + .3, 14, { fx: 'hood' }]);   // 🕯️
   if (A.id === 'town') {   // town critters: pigeons in the square, cats and dogs on the pavements
     for (const c of TWNC) {
       if (c.wait > 0) c.wait -= dt; else { const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy); if (d < .1) { c.wait = 2 + Math.random() * 6; c.tx = c.x + (Math.random() - .5) * 8; c.ty = c.home; c.tx = clamp(c.tx, 8, 90); } else { const st = Math.min(d, (c.e === '🐈' ? .9 : 1.3) * dt); c.x += dx / d * st; c.y += dy / d * st; c.dir = dx < 0 ? -1 : 1; } }
@@ -7249,12 +7278,12 @@ Object.assign(FN, {
 // 🎬 cutscene: letterbox, the speaker's face, typed text, tap to go on; choices / chapter end / ending card at the end
 let msQ = null, msCam = null;
 // 💬 story as phone chat: a short bubble from the next story person; red dot until opened
-const chatCliff = () => !!me?.nb?.egg && !me.nb.egg.h;   // day-1 cliffhanger: shows while the egg waits
-const chatKey = () => (MSV?.step && !MSV.end ? `${MSV.run}.${MSV.ch}.${MSV.si}` : '') + (chatCliff() ? 'c' : '');
+const chatCliff = () => !lsGet('lt_hoodMet') && (!!me?.nb?.egg && !me.nb.egg.h || hoodOn());   // day-1 cliffhanger (egg waiting) until you meet the stranger
+const chatKey = () => (MSV?.step && !MSV.end ? `${MSV.run}.${MSV.ch}.${MSV.si}` : '') + (chatCliff() ? hoodOn() ? 'h' : 'c' : '');
 const chatNew = () => { const k = chatKey(); try { return !!k && localStorage.getItem('lt_chatSeen') !== k; } catch { return false; } };
-function chatSeen() { try { localStorage.setItem('lt_chatSeen', chatKey()); } catch { } $('#phoneBtn')?.classList.toggle('has', false); }
+function chatSeen() { if (chatCliff() && !lsGet('lt_hoodDue')) lsSet('lt_hoodDue', hoodDay()); try { localStorage.setItem('lt_chatSeen', chatKey()); } catch { } $('#phoneBtn')?.classList.toggle('has', false); }
 function chatBody() {
-  const v = MSV, cl = chatCliff() ? `<div class="chRow"><small>🔒 ไม่ระบุชื่อ</small><div class="chBub"><b>ไม่ระบุชื่อ</b>ฉันรู้แล้วว่าใครอยู่เบื้องหลังเรื่องนี้... แต่ตอนนี้คุยไม่ได้<br>พรุ่งนี้มาเจอฉันที่หลังวัด 🥚 ไข่ก็จะฟักพอดี</div></div>` : '';
+  const v = MSV, cl = chatCliff() ? `<div class="chRow"><small>🔒 ไม่ระบุชื่อ</small><div class="chBub"><b>ไม่ระบุชื่อ</b>${hoodOn() ? 'ฉันรออยู่แล้ว ที่วัด ตรงทางเข้า 🕯️<br>มาคนเดียวนะ' : 'ฉันรู้แล้วว่าใครอยู่เบื้องหลังเรื่องนี้... แต่ตอนนี้คุยไม่ได้<br>พรุ่งนี้มาเจอฉันที่วัด ตรงทางเข้า 🥚 ไข่ก็จะฟักพอดี'}</div></div>` : '';
   if (!v?.step || v.end) return cl || '<div class="sub">ยังไม่มีข้อความใหม่</div>';
   const st = v.step, who = st.npc ? msNm(st.npc) || 'ไม่ระบุชื่อ' : 'ไม่ระบุชื่อ';
   return `<div class="chRow"><small>📖 บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</small><div class="chBub"><b>${esc(who)}</b>${esc(msHint(st))}</div></div>${cl}`;
@@ -8086,6 +8115,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03hood', d: '3 ธ.ค.', items: ['🕯️ ตัวละครใหม่ "คนคลุมฮู้ด" รอผู้เล่นใหม่ที่วัดในวันที่ 2 เล่าความลับของตั๋วสาย 99'] },
   { v: '2026-12-03cliff', d: '3 ธ.ค.', items: ['🔒 ได้ไข่แล้ว มีข้อความค้างคาในแชทมือถือ "พรุ่งนี้มาเจอที่หลังวัด" ให้กลับมาดูตอนต่อไป'] },
   { v: '2026-12-03bottle', d: '3 ธ.ค.', items: ['🍾 ปลาตัวแรกของมือใหม่ตกได้ "ขวดจดหมายปริศนา" ติดเบ็ดมาด้วย แล้วเรื่องบทที่ 1 เริ่มทันที'] },
   { v: '2026-12-03chatApp', d: '3 ธ.ค.', items: ['💬 มือถือมีแอป "แชท" ใหม่: เนื้อเรื่องส่งข้อความสั้นๆ มาให้ พร้อมจุดแดงและสั่นเตือน'] },
@@ -13090,6 +13120,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { nbFirstFish, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
+window.__lt = { nbFirstFish, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();

@@ -2656,3 +2656,6 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 
 /* 💬 story chat bubble */
 .chRow{padding:8px}.chRow small{display:block;margin-bottom:4px;opacity:.7;font-size:11px}.chBub{background:#e6f9e6;color:#173a17;border-radius:4px 14px 14px 14px;padding:8px 10px;font-size:13px;line-height:1.4}.chBub b{display:block;font-size:11px;opacity:.7}
+
+/* 🕯️ hooded stranger face in cutscenes */
+.hoodFace{display:block;width:72px;height:72px;background:url(assets/hooded.webp) -151px -6px/374px 437px no-repeat;image-rendering:pixelated}
