@@ -2435,7 +2435,6 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
   #qBox:not(.nb){flex-direction:column;align-items:flex-start}#qBox:not(.nb) #qList,#qBox:not(.nb) #coopLine,#qBox:not(.nb) #cardToggle{display:none!important}
   #qBox:not(.nb) .qHead span{display:none}#qBox:not(.nb) .qHead::before{content:'📜';font-size:16px}   /* (not font-size:0: Android's minimum font size still drew the old 📜 under it) */
   #qBox:not(.nb) .qHead{gap:4px}#qBox:not(.nb) #qCount{font-size:13px;font-weight:700}
-  #thumbs:not(.more) #rideBtn:not(.on){display:none!important}
 }
 /* 📱 phone home (2026-11-30): a small one-line clock, a short rotating event card, an app search box */
 .phClock.sm{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:1% 0 2%}.phClock.sm b{font-size:calc(var(--w) * .07)!important;display:inline}.phClock.sm small{font-size:11px}
@@ -2702,3 +2701,6 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .regAgree input{width:auto;margin-top:2px;flex:none}
 #goHomeBtn{pointer-events:auto;align-self:flex-start;order:2;margin-top:4px;padding:4px 10px;border-radius:999px;background:rgba(42,26,14,.86);color:#fff3d6;border:2px solid #ffd770;font:700 12px/1.2 Mitr,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
 #goHomeBtn.hidden{display:none!important}
+
+.regAgree.hidden,#pin2Wrap.hidden{display:none!important}
+#loginErr{color:#d93025;font-weight:700;font-size:13px;text-align:center}
