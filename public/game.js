@@ -348,9 +348,10 @@ function drawRide(p, v, px, py, k, view, dir) {
   ctx.save();
   if (wl) { if (view === 'side') { const rx = px + back * TS * .55; ctx.translate(rx, py); ctx.rotate(back * wl * .5); ctx.translate(-rx, -py); } else ctx.translate(0, -wl * TS * .25); }
   const pq = !pil && petOnBike(p) && PETST.get(p.id);   // 🐶 an empty back seat: your pet rides along
-  const pilAt = () => pil ? drawCharTo(ctx, pil, px + (view === 'side' ? back * TS * .44 : 0), py - lift - TS * (view === 'side' ? .04 : .12), k, view, 0, faceLeft) : pq && drawPetSeat(pq, px + (view === 'side' ? back * TS * .62 : 0), py - lift - TS * (view === 'side' ? .06 : .1), view, faceLeft);
+  const sw = p.veh === 'saleng' && view !== 'side' ? (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS : 0;   // 🛵 saleng front/back: rider on the bike (right), passenger in the sidecar (left)
+  const pilAt = () => pil ? drawCharTo(ctx, pil, px + (view === 'side' ? back * TS * .44 : -sw * .14), py - lift - TS * (view === 'side' ? .04 : .12), k, view, 0, faceLeft) : pq && drawPetSeat(pq, px + (view === 'side' ? back * TS * .62 : 0), py - lift - TS * (view === 'side' ? .06 : .1), view, faceLeft);
   if (view !== 'back' && !(pq && view === 'side')) pilAt();
-  drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? TS * .12 : -TS * .12) : 0), py - lift, k, view, 0, faceLeft);
+  drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? TS * .12 : -TS * .12) : sw * .26), py - lift, k, view, 0, faceLeft);
   if (view === 'back' || pq && view === 'side') pilAt();   // a pet on the rack shows behind the rider's back
   drawVeh(p.veh, view, faceLeft, px, py, v.aura);                                 // the bike in front hides the legs (💎 specials with their glow)
   ctx.restore();
@@ -8065,6 +8066,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-03saleng', d: '3 ธ.ค.', items: ['🛵 ซาเล้งพ่วงข้าง: รูปใหม่ เห็นพ่วงข้างครบทุกมุม คนขี่นั่งบนมอไซค์ เพื่อนซ้อนนั่งในพ่วง'] },
   { v: '2026-12-03passtax', d: '3 ธ.ค.', items: ['🎟️ เงินรางวัลจากพาสเมือง ไม่ต้องเสียภาษีแล้ว (ได้เต็มจำนวน)'] },
   { v: '2026-12-03seatIn', d: '3 ธ.ค.', items: ['🛺 ตุ๊กตุ๊ก สามล้อถีบ รถกอล์ฟ อีแต๋น: เห็นคนขับนั่งในรถแล้ว · ตุ๊กตุ๊กกับรถกอล์ฟคันใหญ่ขึ้น'] },
   { v: '2026-12-03moments1', d: '3 ธ.ค.', items: ['🧓 ลุงสมชายตื่นแล้ว! เรื่องใหม่ "กระดาษพับสามสิบปี" 10 บท (เปิดหลังจบเรื่องของหมอแพร) · ความลับของเบาะ 13', '☔ วันฝนตก ถ้าอยู่ในบ้าน เพื่อนชาวเมืองอาจมาเคาะประตูหา · 🌌 กลางคืนอยู่นอกบ้าน อาจมีคนมานั่งดูดาวด้วย', '🎪 ช่วงเทศกาลเมือง อาจเจอเรื่องไม่คาดคิด: เด็กหลง ไฟดับ แมวขโมยไส้กรอก ช่วยแล้วมีรางวัล', '☁️ จดหมายไม่ลงชื่อ ส่งมาสัปดาห์ละฉบับ รวม 7 ฉบับ ใครเขียนนะ?', '💌 ครบ 7 / 30 / 100 / 365 วันที่มาถึงเมือง ชาวเมืองที่สนิทที่สุดจะเขียนจดหมายมาหา', '📖 แก้เนื้อเรื่องให้ตรงกัน: รถสาย 99 เกิดเรื่องเมื่อ 30 ปีก่อน · คนแปลกหน้าแว่นดำบนรถผีย้ายไปยืนท้ายรถ'] },
@@ -11001,10 +11003,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v52').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v53').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v52';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v53';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
