@@ -2178,7 +2178,7 @@ const NB = [
   { id: 'chat', ev: 'chat', n: 1, text: 'ทักทายเพื่อนในแชท', money: 100 },
   { id: 'buy', ev: 'buy', n: 1, text: 'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)', go: 'cstore3', gems: 5 },
   { id: 'eggname', ev: 'eggname', n: 1, text: 'ตั้งชื่อไข่สัตว์เลี้ยง', gems: 5 },
-  { id: 'tool', ev: 'tool', n: 1, text: 'ซื้ออุปกรณ์อาชีพชิ้นแรกที่ 🔨 โรงช่างคราฟ (อุปกรณ์เริ่มต้นแค่ 300 LC)', go: 'workshop', money: 200 },
+  { id: 'tool', ev: 'tool', n: 1, text: 'ซื้ออุปกรณ์อาชีพชิ้นแรกที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (อุปกรณ์เริ่มต้นแค่ 300 LC)', go: 'toolshop', money: 200 },
   { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก (มีอุปกรณ์แล้ว ไปสมัครแคชเชียร์ที่ร้านสะดวกซื้อได้เลย)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
 ];
 const NB_END = { gems: 10, item: 'petegg' };
