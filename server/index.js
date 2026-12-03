@@ -447,7 +447,7 @@ function ledAdd(a, d, what) {   // call right after changing a.money by d
   const res = Math.round(a.money - d - a.ledBal); if (res) ledPush(a, res, a.ledCtx || 'อื่นๆ', a.money - d);
   ledPush(a, Math.round(d), what, a.money); a.ledBal = a.money;
 }
-function earn(a, amount, nocap) {
+function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not income
   fixMoney(a); if (!isFinite(amount)) amount = 0;   // a bad pay formula must never turn a player's money into NaN
   const capMul = amount > 0 && !nocap ? GD.payMul(a, dayKey()) : 1;
   if (capMul !== 1) amount *= capMul;   // 💤 daily soft cap: less pay after 3 / 5 hours of work today
@@ -456,7 +456,7 @@ function earn(a, amount, nocap) {
   if (amount > 0 && !nocap && spouseNear(a)) amount *= 1.1;   // 💞 working near your spouse pays 10% more
   if (amount > 0 && a.gang) { const g0 = gangOf(a); if (g0) amount *= 1 + GANG.lv[g0.lvl - 1].inc; }   // a bigger gang house pays its members a little extra
   ledSweep(a);
-  amount = Math.round(amount); const tx = amount > 0 ? taxOf(a, amount) : 0; amount -= tx; a.money += amount; a.earned += amount; markMe(a);
+  amount = Math.round(amount); const tx = amount > 0 && !notax ? taxOf(a, amount) : 0; amount -= tx; a.money += amount; a.earned += amount; markMe(a);
   ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !isAdmin(a)) { const C = ecoDay().car, c = a.career || 'none'; C[c] = (C[c] || 0) + amount + tx; } ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;
   let rp = 0;
   if (amount > 0) {
@@ -7819,7 +7819,7 @@ function passPt(a) {
 }
 function passGive(a, r) {
   const got = [];
-  if (r.money) { earn(a, r.money, true); got.push(money(r.money)); }
+  if (r.money) { earn(a, r.money, true, true); got.push(money(r.money)); }
   if (r.gems) { a.gems = (a.gems || 0) + r.gems; got.push(`💎${r.gems}`); }
   if (r.eggs) { addItem(a, 'petegg', r.eggs); got.push(`🥚 ไข่สัตว์เลี้ยง x${r.eggs}`); }
   if (r.outfit) {
