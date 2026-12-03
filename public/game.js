@@ -8115,7 +8115,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 1/2/3/4 วัน (เดิม 1/3/5/7)'] },
+  { v: '2026-12-03gearfast', d: '3 ธ.ค.', items: ['🛠️ อัปเกรดอุปกรณ์เร็วขึ้น: รอ 2/6/12/24 ชั่วโมง (เดิม 1/3/5/7 วัน)'] },
   { v: '2026-12-03hood', d: '3 ธ.ค.', items: ['🕯️ ตัวละครใหม่ "คนคลุมฮู้ด" รอผู้เล่นใหม่ที่วัดในวันที่ 2 เล่าความลับของตั๋วสาย 99'] },
   { v: '2026-12-03cliff', d: '3 ธ.ค.', items: ['🔒 ได้ไข่แล้ว มีข้อความค้างคาในแชทมือถือ "พรุ่งนี้มาเจอที่หลังวัด" ให้กลับมาดูตอนต่อไป'] },
   { v: '2026-12-03bottle', d: '3 ธ.ค.', items: ['🍾 ปลาตัวแรกของมือใหม่ตกได้ "ขวดจดหมายปริศนา" ติดเบ็ดมาด้วย แล้วเรื่องบทที่ 1 เริ่มทันที'] },
@@ -9803,7 +9803,7 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
     if (to > 12) return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b><small>สูงสุดแล้ว · โบนัส +${bon(it.gt, it.glv)}%</small></div></div>`;
     const need = Object.entries(g.mats[it.gt][to]), ok = me.money >= g.cost[to] && need.every(([m, q]) => (inv[m] || 0) >= q);
     const ns = [`💰${g.cost[to].toLocaleString()}`, ...need.map(([m, q]) => `<span style="${(inv[m] || 0) >= q ? '' : 'color:#e05555'}">${nm(m)} ${inv[m] || 0}/${q}</span>`)].join(' · ');
-    return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.days[to]} วัน</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
+    return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.hours[to]} ชม.</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
   }).join('');
   const wait = (me.gup || []).map((u, i) => inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
   const shop = k => `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`;   // 🐾 same round cards as the pet shop

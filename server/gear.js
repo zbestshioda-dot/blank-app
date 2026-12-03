@@ -1,10 +1,10 @@
 'use strict';
 // 🛠️ equipment: career tools, the pickaxe, PPE suit and fishing reel. Every piece is an inventory item `gr_<type>_<lv>` (so the
-// market, mail and bag all work unchanged). Upgrades are sent to the workshop and come back after 1/2/3/4 real days.
+// market, mail and bag all work unchanged). Upgrades are sent to the workshop and come back after 2/6/12/24 real hours.
 // +1..+3 plain (money only) · +4..+6 ⭐yellow · +7..+9 ⭐purple · +10..+12 ⭐red (need smelted ore + parts + money).
 // Ore chips from the toxic forest must be smelted first (money, may fail). Parts drop from career work (own career's parts the rarest).
 // Pure (no sockets/DB) so gear.test.js can run it.
-const MAX = 12, DAY = 864e5;
+const MAX = 12;
 const TOOLS = {   // career id -> its tool (starter price)
   office: ['แล็ปท็อปทำงาน', '💻'], merchant: ['ตาชั่งพ่อค้า', '⚖️'], doctor: ['หูฟังแพทย์', '🩺'], police: ['วิทยุตำรวจ', '📻'],
   beggar: ['ขันขอทาน', '🥣'], monk: ['บาตรพระ', '🏺'], cashier: ['เครื่องสแกนบาร์โค้ด', '🧾'], templeboy: ['ไม้กวาดวัด', '🧹'],
@@ -24,7 +24,7 @@ const star = lv => lv >= 10 ? 'r' : lv >= 7 ? 'p' : lv >= 4 ? 'y' : '';
 const STAR = { y: '⭐', p: '🌟', r: '🔥' };
 const id = (t, lv) => `gr_${t}_${lv}`;
 const parse = k => { const m = /^gr_([a-z]+)_(\d+)$/.exec(k || ''); return m && TYPES[m[1]] ? { t: m[1], lv: +m[2] } : null; };
-const days = to => to <= 3 ? 1 : to <= 6 ? 2 : to <= 9 ? 3 : 4;
+const hours = to => to <= 3 ? 2 : to <= 6 ? 6 : to <= 9 ? 12 : 24;
 const COST = [0, 0, 15000, 50000, 80000, 120000, 170000, 250000, 350000, 500000, 700000, 1000000, 1500000];   // +2/+3 = the old tool shop prices
 const money = to => COST[to] || 0;
 // what going up to level `to` costs on top of the money (the family's parts + smelted ore)
@@ -77,8 +77,8 @@ function send(a, k, t0 = Date.now()) {
   const miss = Object.entries(need).filter(([m, q]) => inv(a, m) < q);
   if ((a.money || 0) < cost || miss.length) return { ok: false, msg: 'ของไม่พอ', cost, need };
   a.money -= cost; add(a, k, -1); for (const [m, q] of Object.entries(need)) add(a, m, -q);
-  a.gup = [...(a.gup || []), { t: p.t, to, done: t0 + days(to) * DAY }];
-  return { ok: true, msg: `ส่ง ${TYPES[p.t].name} ไปอัปเกรดเป็น +${to} แล้ว รอ ${days(to)} วัน`, cost };
+  a.gup = [...(a.gup || []), { t: p.t, to, done: t0 + hours(to) * 36e5 }];
+  return { ok: true, msg: `ส่ง ${TYPES[p.t].name} ไปอัปเกรดเป็น +${to} แล้ว รอ ${hours(to)} ชม.`, cost };
 }
 // changed your mind (wrong tap): the piece, money and materials all come back
 function cancel(a, i, t0 = Date.now()) {
@@ -120,4 +120,4 @@ function fishDrop(a, rnd = Math.random) {
   const k = `pt_${f}_${color(rnd())}`; add(a, k, 1); return k;
 }
 const view = a => ({ gup: a.gup || [] });
-module.exports = { MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, days, money, mats, bonus, addItems, best, hasTool, buy, send, cancel, claim, smelt, workDrop, fishDrop, color, view };
+module.exports = { MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, hours, money, mats, bonus, addItems, best, hasTool, buy, send, cancel, claim, smelt, workDrop, fishDrop, color, view };
