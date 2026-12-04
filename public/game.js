@@ -7695,12 +7695,23 @@ setInterval(() => {
 }, 2000);
 // a speaker standing in the same map as you: the cutscene plays over the real town (camera on them) instead of a painted backdrop
 const msWho = id => { const m = id && P.get(myId), a = m && areaOf(m.x, m.y)?.id; return a ? [...P.values()].find(p => p.fid === id && areaOf(p.x, p.y)?.id === a) : null; };
+function msBgOf(ch, st) {
+  if (ch === 0) return st <= 2 ? 'ch1_hosp' : 'ch1';
+  if (ch === 1) return (st === 3 || st === 4) ? 'ch2_pier' : 'ch2';
+  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : 'ch3';
+  if (ch === 3) return st <= 2 ? 'ch4_police' : 'ch4';
+  if (ch === 4) return (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
+  if (ch === 5) return st >= 4 ? 'ch6_merit' : 'ch6';
+  if (ch === 6) return (st === 0 || st === 1 || st === 5) ? 'ch7_pier' : 'ch7';
+  if (ch === 7) return st <= 1 ? 'ch8_talk' : 'ch8';
+  return 'epilogue';
+}
 function msCut(m) {
   const lines = [...(m.lines || [])];
   if (m.fin) lines.push({ x: `📕 จบบทที่ ${m.fin.n} "${m.fin.t}" · ได้ ${money(m.fin.pay)}`, sys: 1 });
   if (m.end) lines.push({ x: `— ${m.end.icon} ฉากจบ —`, sys: 1 }, ...m.end.lines);
   FX.play(m.end ? 'levelup' : m.fin ? 'chime' : 'click');
-  msShow({ title: m.title, lines, end: m.end, ch: m.ch, replay: m.replay });
+  msShow({ title: m.title, lines, end: m.end, ch: m.ch, st: m.st, bg: m.bg, replay: m.replay });
 }
 function msShow(q) {
   closePanel(); dialogClose();
@@ -7712,7 +7723,7 @@ function msShow(q) {
     ov.onclick = e => { if (e.target.closest('.msOpts button')) return; if (e.target.closest('.msSkip')) { msQ.i = msQ.lines.length - 1; msQ.typed = 1; return msLine(); } msTap(); };
   }
   ov.classList.remove('hidden'); ov.dataset.ch = q.bus99 ? '99' : q.side ? 'ev' : MSV?.ch ?? 0; if (q.bus99) bus99Bg(ov);
-  const msBg = !q.end && !q.bus99 && !q.side ? ((q.ch == null && (MSV?.end || String(q.title || '').includes('บทส่งท้าย'))) ? '/assets/ms/epilogue.webp' : `/assets/ms/ch${Math.min(8, Math.max(1, (q.ch ?? MSV?.ch ?? 0) + 1))}.webp`) : '';
+  const msBg = !q.end && !q.bus99 && !q.side ? (q.bg ? `/assets/ms/${q.bg}.webp` : (q.ch == null && (MSV?.end || String(q.title || '').includes('บทส่งท้าย'))) ? '/assets/ms/epilogue.webp' : `/assets/ms/${msBgOf(q.ch ?? MSV?.ch ?? 0, q.st ?? MSV?.si ?? 0)}.webp`) : '';
   ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : msBg ? `url(${msBg})` : ''; ov.classList.toggle('endBg', !!(q.end || msBg)); ov.classList.toggle('msArt', !!msBg);
   const w = !q.end && !msBg && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
   msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
@@ -7720,6 +7731,7 @@ function msShow(q) {
 }
 function msLine() {
   const ov = $('#msCut'), l = msQ.lines[msQ.i] || { x: '' }, f = l.s && folkById(l.s), p = ov.querySelector('.msTxt p'), last = msQ.i >= msQ.lines.length - 1;
+  if (l.bg && !msQ.end) { ov.style.backgroundImage = `url(/assets/ms/${l.bg}.webp)`; ov.classList.add('endBg', 'msArt'); }
   ov.querySelector('.msFace').innerHTML = l.pf || (f ? folkFace(f, 72) : '');   // pf: a ready-made face (bus 99 passengers)
   if (msCam) { const w = msWho(l.s) || P.get(myId); if (w) { msCam.x = w.rx; msCam.y = w.ry + VH * .16 / TS; } }
   ov.querySelector('.msName').textContent = l.s ? l.nm || msNm(l.s) : '';
@@ -8514,6 +8526,9 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega43', d: '4 ธ.ค.', items: [
+    '🎨 เพิ่มภาพประกอบคัตซีนเนื้อเรื่องหลักแยกรายฉากเพิ่มอีก 8 ภาพ (รวมครบ 17 ภาพ!) เปลี่ยนภาพอัตโนมัติตามบทสนทนาทุกฉาก ทั้งโรงพยาบาล, ท่าน้ำ, ศาลา, สถานีตำรวจ, วัด, สระบัว และลานน้ำพุ รวมถึงเปลี่ยนภาพตามฉากตอนกด 🎬 ดูย้อนหลังด้วย!'
+  ] },
   { v: '2026-12-04mega42', d: '4 ธ.ค.', items: [
     '🎨 แก้ภาพประกอบบทที่ 2 และบทที่ 8 ให้เรียบร้อย (ไม่มีตัวอักษรมั่ว) + แสดงภาพคัตซีนครบทุกบท พร้อมปุ่ม "🎬 ดูย้อนหลัง" ในหน้าเรื่องหลัก',
     '💰 เพิ่มหน้าต่างยืนยันก่อนกด "ขายปลาทั้งหมด" ที่สมาคมประมง กันเผลอกดขายพลาด',
