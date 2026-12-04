@@ -2747,3 +2747,9 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 
 /* v40: allow main story HUD hint to wrap 2 lines so item source stays visible */
 #card.v2>#msLine em{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+
+/* v41: Main Story chapter illustrations full-screen framing */
+#msCut.msArt{background-size:cover;background-position:center 38%;background-repeat:no-repeat}
+@media (max-width:640px){
+  #msCut.msArt{background-size:contain;background-position:center 34%;background-color:#121324}
+}

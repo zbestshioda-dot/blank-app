@@ -883,7 +883,7 @@ setInterval(() => {
   else if (ws.readyState === 0 && Date.now() - connT > 8000 || ws.readyState === 3 && Date.now() - connT > 5000) connect();   // stuck dialling, or closed and the retry timer was lost while asleep
 }, 2000);
 function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
-  if (o.t === 'act' && panel?.ph && o.st === panel.st) o.ph = 1;   // 📱 market app: works from anywhere
+  if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; }
   if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 let fixId = 0;                          // the server's last position correction we have applied
 const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
@@ -6283,7 +6283,8 @@ const FN = {
   },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
   transitGo(m) { FX.play(m.kind === 'win' ? 'moto' : 'busbell'); send({ t: 'transit', from: m.from, to: m.to }); closePanel(); },
-  hotPick(m) { openPanel({ kind: 'market', tab: 'buy', q: m.q || '' }); },
+  hotPick(m) { openPanel({ kind: 'market', st: 'market', ph: 1, tab: 'buy', q: m.q || '' }); },
+  fishSellAll(m) { popup(`💰 ยืนยันขายปลาทั้งหมดที่ไม่ได้ล็อก <b>${m.cnt} ตัว</b> (~${money(m.val)})?`, [['💰 ขายทั้งหมด', 'warn', () => send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] })], ['ยกเลิก', '', () => { }]], 10000); },
   grevStar(m) { if (panel?.kind === 'grev') { const el = $('#grevTxt'); if (el) panel.draft = el.value; panel.stars = m.s; refreshPanel(true); } },
   grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); if (panel) delete panel.draft; send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }); },
   phMap() { closePanel(); mapZoom = 1; openMap(); },
@@ -7613,7 +7614,7 @@ function msHint(st) {
 function msPanel() {
   const v = MSV; if (!v) return `<h2>📕 เรื่องหลัก</h2><div class="sub">กำลังโหลด...</div>`;
   const st = v.step, f = st?.npc && folkById(st.npc);
-  const chs = v.chs.map((t, i) => `<div class="msCh ${i < v.ch || v.end ? 'done' : i === v.ch ? 'on' : ''}">${i < v.ch || v.end ? '✅' : i === v.ch ? '▶' : '🔒'} บทที่ ${i + 1} · ${i <= v.ch ? esc(t) : '???'}</div>`).join('');
+  const chs = v.chs.map((t, i) => { const done = i < v.ch || v.end; return `<div class="msCh ${done ? 'done' : i === v.ch ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${done ? '✅' : i === v.ch ? '▶' : '🔒'} บทที่ ${i + 1} · ${esc(t)}</span>${(done || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 'ms', a: 'replay', ch: i }) : ''}</div>`; }).join('');
   const npcCard = f ? `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.55)">${folkFace(f, 44)}<div><b>${esc(f.name)}</b>${f.about ? `<small style="display:block">${esc(f.about)}</small>` : ''}${f.doing ? `<small style="display:block">📌 ตอนนี้อยู่ที่: ${esc(f.doing)}</small>` : ''}</div></div>` : '';
   const act = !st ? '' : st.k === 'choice' ? B('💬 ตัดสินใจ', { fn: 'msAsk' }, 'primary') : st.k === 'scene' ? B('🎬 ดูฉากต่อ', { fn: 'msAdv' }, 'primary')
     : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : (f && f.npc != null ? B('📍 หาตัว', { fn: 'folkGo', id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name }) : '')}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
@@ -7699,7 +7700,7 @@ function msCut(m) {
   if (m.fin) lines.push({ x: `📕 จบบทที่ ${m.fin.n} "${m.fin.t}" · ได้ ${money(m.fin.pay)}`, sys: 1 });
   if (m.end) lines.push({ x: `— ${m.end.icon} ฉากจบ —`, sys: 1 }, ...m.end.lines);
   FX.play(m.end ? 'levelup' : m.fin ? 'chime' : 'click');
-  msShow({ title: m.title, lines, end: m.end });
+  msShow({ title: m.title, lines, end: m.end, ch: m.ch, replay: m.replay });
 }
 function msShow(q) {
   closePanel(); dialogClose();
@@ -7711,8 +7712,9 @@ function msShow(q) {
     ov.onclick = e => { if (e.target.closest('.msOpts button')) return; if (e.target.closest('.msSkip')) { msQ.i = msQ.lines.length - 1; msQ.typed = 1; return msLine(); } msTap(); };
   }
   ov.classList.remove('hidden'); ov.dataset.ch = q.bus99 ? '99' : q.side ? 'ev' : MSV?.ch ?? 0; if (q.bus99) bus99Bg(ov);
-  ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : ''; ov.classList.toggle('endBg', !!q.end);   // 🖼️ painted ending scene
-  const w = !q.end && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
+  const msBg = !q.end && !q.bus99 && !q.side ? ((q.ch == null && (MSV?.end || String(q.title || '').includes('บทส่งท้าย'))) ? '/assets/ms/epilogue.webp' : `/assets/ms/ch${Math.min(8, Math.max(1, (q.ch ?? MSV?.ch ?? 0) + 1))}.webp`) : '';
+  ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : msBg ? `url(${msBg})` : ''; ov.classList.toggle('endBg', !!(q.end || msBg)); ov.classList.toggle('msArt', !!msBg);
+  const w = !q.end && !msBg && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
   msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
 }
@@ -8512,6 +8514,16 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega42', d: '4 ธ.ค.', items: [
+    '🎨 แก้ภาพประกอบบทที่ 2 และบทที่ 8 ให้เรียบร้อย (ไม่มีตัวอักษรมั่ว) + แสดงภาพคัตซีนครบทุกบท พร้อมปุ่ม "🎬 ดูย้อนหลัง" ในหน้าเรื่องหลัก',
+    '💰 เพิ่มหน้าต่างยืนยันก่อนกด "ขายปลาทั้งหมด" ที่สมาคมประมง กันเผลอกดขายพลาด',
+    '🛍️ แก้บัคกดซื้อของในตลาดกลางไม่ได้ (จากแถบสินค้าขายดี/แอปมือถือ) ให้ซื้อได้ลื่นปกติแล้ว',
+    '🛡️ อุดช่องโหว่ความปลอดภัย: บันทึกโควต้าบ้านเพื่อนถาวร, กันบัญชี guest ปั่นรีวิว/บ้านเพื่อน, เช็กสถานะติดใบ้ และเพิ่มคูลดาวน์ออร่า/ธีมแผงลอย'
+  ] },
+  { v: '2026-12-04mega41', d: '4 ธ.ค.', items: [
+    '🎨 เพิ่มภาพประกอบคัตซีนเนื้อเรื่องหลักครบทั้ง 8 บท + บทส่งท้าย (9 ภาพเต็มจอสไตล์เว็บตูน ตัวละครตรงปกทุกบท!)',
+    '🛒 ปรับคำบอกแหล่งซื้อไอเทมเควสให้แม่นยำขึ้นครบทั้งอาหาร, ขนมสวนสนุก และของไหว้วัด + แก้พิมพ์รีวิวเปลี่ยนดาวแล้วข้อความไม่หาย'
+  ] },
   { v: '2026-12-04mega39', d: '4 ธ.ค.', items: [
     '🛒 เพิ่มคำอธิบายแหล่งหาซื้อไอเทม (เช่น ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง / สวน / ทะเลสาบ) ในเควสส่งของให้ NPC ทั้งเรื่องหลักและเรื่องชาวเมือง',
     '🏠 เพิ่มระยะห่างระหว่างปุ่ม "แชท" กับปุ่ม "กลับบ้าน" ไม่ให้เผลอกดโดนปุ่มกลับบ้านตอนจะเปิดแชทแล้ว'
@@ -8890,7 +8902,7 @@ function renderPanel(p) {
     case 'chair':
       return `<h2>💺 โต๊ะทำงาน</h2><div class="sub">สำหรับพนักงานบริษัท ตอนนี้งานบริษัทคือส่งเอกสาร 📄 รับงานที่ฝ่ายบุคคล (เคาน์เตอร์หน้าออฟฟิศ)</div>${needCareer('office')}`;
     case 'market': {
-      const tab = p.tab || 'buy', mk = wd?.mk || {}, cat = p.cat || 'all', q = (p.q || '').trim().toLowerCase();
+      const stM = st || 'market', tab = p.tab || 'buy', mk = wd?.mk || {}, cat = p.cat || 'all', q = (p.q || '').trim().toLowerCase();
       const tabs = `<div class="tabs">${[['buy', '🛍️ ซื้อ'], ['sell', '🏷️ ขาย'], ['bid', '📢 รับซื้อ'], ['mine', `📋 ของฉัน (${(me.listings || []).length + (me.bids || []).length})`]].map(([k, l]) => B(l, { fn: 'mtab', set: { tab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
       const cats = `<div class="tabs cats">${[['all', 'ทั้งหมด'], ...Object.entries(G.cats)].map(([k, l]) => B(l, { fn: 'mtab', set: { cat: k } }, cat === k ? 'good' : '')).join('')}</div>`;
       const search = `<input id="mSearch" placeholder="🔍 ค้นหาชื่อสินค้า หรือบัพอาหาร เช่น ปลา, วิ่งเร็ว" value="${esc(p.q || '')}" autocomplete="off"><div class="tabs cats">${Object.values(G.buffs || {}).map(b => B(`${b.icon} ${b.name}`, { fn: 'mtab', set: { q: p.q === b.name ? '' : b.name } }, p.q === b.name ? 'good' : '')).join('')}</div>`;
@@ -8910,7 +8922,7 @@ function renderPanel(p) {
           const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
           const n = Math.max(0, (m2.n || 0) - own);
           const pl = n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>';
-          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
+          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {
@@ -9365,7 +9377,7 @@ function renderPanel(p) {
         fDet = `<div class="jobbox" style="margin-top:8px"><div class="bdHead">${itemIco(fSel, 60, 48)}<div><b>${esc(it.name)}</b> ${rarTag(fSel)}<small>มี ${q.toLocaleString()} ตัว · รับซื้อ ${money(unit)}/ตัว · รวม <b>${money(unit * q)}</b>${lk ? ' · 🔒 ล็อกอยู่' : ''}</small></div></div>
           <div class="grid2" style="margin-top:6px">${B(lk ? '🔓 ปลดล็อกปลา' : '🔒 ล็อกปลาไว้', { fn: 'lock', item: fSel }, lk ? 'primary' : '')}${B(`💰 ขายชนิดนี้ (${money(unit * q)})`, { t: 'act', st, a: 'sell', item: fSel, qty: 'all' }, 'good', lk)}</div></div>`;
       }
-      const sellAllBar = fish.length ? `<div style="margin:8px 0">${B(`💰 ขายปลาทั้งหมดที่ไม่ได้ล็อก (${unlockCnt.toLocaleString()} ตัว · ~${money(unlockVal)})`, { t: 'act', st, a: 'sellall', skip: [...LOCKS] }, 'primary big', !unlockCnt)}</div>` : '';
+      const sellAllBar = fish.length ? `<div style="margin:8px 0">${B(`💰 ขายปลาทั้งหมดที่ไม่ได้ล็อก (${unlockCnt.toLocaleString()} ตัว · ~${money(unlockVal)})`, { fn: 'fishSellAll', st, cnt: unlockCnt, val: unlockVal }, 'warn', !unlockCnt)}</div>` : '';
       return `<h2>🎣 สมาคมประมง · ร้านขายปลา</h2><div class="sub">${hoursTxt('fishclub')} · แหล่งตกปลา: 🏞️ ทะเลสาบ (ใต้เมือง) · 🌊 ทะเล (ฝั่งตะวันออก) · 🪷 สระบัววัด</div>
         <div class="jobbox">💬 ซื้อเบ็ด/อัปเกรดเบ็ด คุยกับ <b>น้าเล็ก</b> ที่ยืนอยู่ข้างๆ</div>${foBox}
         ${fish.length ? `<div class="secT" style="margin-top:10px">🐟 ปลาในกระเป๋า (แตะช่องเพื่อล็อกหรือขาย)</div>${sellAllBar}<div class="bagSlots">${fSlots}</div>${fDet}` : '<div class="sub" style="margin-top:10px">ยังไม่มีปลาในกระเป๋า ไปตกปลาที่ริมน้ำกันก่อน!</div>'}`;
