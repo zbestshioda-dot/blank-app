@@ -298,7 +298,10 @@ function wellbeing(a) {
 // ------------------------------------------------------------------ achievements
 function stat(a, key, n = 1, absolute = false) {
   a.stats = a.stats || {};
+  const _msSt = a.ms && !a.ms.end ? MS.CH[a.ms.ch]?.steps?.[a.ms.st] : null;
+  if (_msSt?.k === 'do' && _msSt.stat === key) msProg(a, a.ms, _msSt);
   a.stats[key] = absolute ? Math.max(a.stats[key] || 0, n) : (a.stats[key] || 0) + n;
+  if (a.ws && _msSt?.k === 'do' && _msSt.stat === key) send(a, msView(a));
   if (!absolute) try { repFrom(a, key, n); } catch {}
   if (!absolute && D.MAT_DROPS[key] && a.inv) { const got = CR.drop(a, key, D); if (petBuff(a).drop > 0 && Math.random() < petBuff(a).drop) { const b = CR.drop(a, key, D); if (b.length) { got.push(...b); toast(a, '🐾 สัตว์เลี้ยงช่วยหาวัตถุดิบเพิ่ม!', '🐾'); } } if (got.length) toast(a, 'ได้วัตถุดิบคราฟ ' + got.map(k => D.ITEMS[k].icon + D.ITEMS[k].name).join(' ') + ' · ไปคราฟที่โรงช่าง 🔨', '🧰'); }
   for (const ac of D.ACHIEVEMENTS) {
