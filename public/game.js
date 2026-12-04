@@ -4656,7 +4656,9 @@ let hgBlackSeen = 0;
 const HG_SN = document.createElement('canvas'); HG_SN.width = 160; HG_SN.height = 96;
 let hgStaticT = 0, hgStaticA = 0, hgNear = 0;
 function hgStatic(t) {
-  const now = Date.now(), on = now < hgStaticT, a = on ? hgStaticA : hgNear;
+  const h317 = typeof hourNow === 'function' ? hourNow() : 0, is317 = !hgIn() && h317 >= 3 + 17 / 60 && h317 < 3 + 20 / 60;
+  if (is317 && (!window._s317 || Date.now() - window._s317 > 12000)) { window._s317 = Date.now(); try { FX.play('static', .28); } catch {} }
+  const now = Date.now(), on = now < hgStaticT || (is317 && (now % 2600 < 220)), a = now < hgStaticT ? hgStaticA : is317 ? (now % 2600 < 220 ? .28 : .14) : hgNear;
   if (a < .03) return;
   const g = HG_SN.getContext('2d'), im = g.createImageData(160, 96), d = im.data;
   for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
@@ -4705,6 +4707,7 @@ function drawHaunt(r, X, Y, t) {
     sign(`⏱${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} 🗝️${HGV.keys}/3 🕯️${HGV.rite}/${HGV.need}${HGV.ward?.includes(myId) ? ' 📜' : ''}${HGV.ph === 'escape' ? ' 🚪วิ่ง!' : HGV.rite >= HGV.need && HGV.keys >= 3 && HGV.ph === 'hunt' ? ' 🙏ห้องศพ' : ''}`, hx, hy, { size: Math.max(11, Math.round(TS * .26)), bg: sec < 60 ? 'rgba(140,20,30,.9)' : 'rgba(20,8,24,.82)' });
   }
   hgStatic(t);
+  if (!hgIn() && !ECO) { const _h3 = hourNow(); if (_h3 >= 3 + 17 / 60 && _h3 < 3 + 20 / 60) hgStatic(t); }
   if (HGV.ph === 'rite') sign(`🕯️ กำลังทำพิธี… ยืนนิ่งๆ ${Math.min(100, Math.round((Date.now() + clockOff - HGV.riteT) / HGV.riteMs * 100))}%`, VW / 2, VH * .28, { size: 16, bg: 'rgba(90,50,10,.9)' });
 }
 // 🎮 in the haunted house only the play buttons stay on screen (stick, big button, run, give up); messages (toasts) still show
@@ -12157,7 +12160,7 @@ $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
 { const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
-if ($('#goHomeBtn')) $('#goHomeBtn').onclick = () => { FX.play('click'); send({ t: 'gohome' }); };
+{ let hb = $('#goHomeBtn'); if (!hb && $('#cbOpen')?.parentElement) { hb = document.createElement('button'); hb.id = 'goHomeBtn'; hb.className = 'hidden'; hb.type = 'button'; hb.title = 'วาร์ปกลับบ้านทันที'; hb.textContent = '🏠 กลับบ้าน'; $('#cbOpen').after(hb); } if (hb) hb.onclick = () => { FX.play('click'); send({ t: 'gohome' }); }; }
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
 let rideHold = 0, rideLong = false;   // 🔑 long-press the ride button = pick a car (a 📌 favourite skips the picker)
