@@ -76,7 +76,7 @@ for (const [k, it] of Object.entries(D.ITEMS)) {
 let event = null;                           // { id, text, until }
 let nextEventAt = Date.now() + (process.env.EVENT_NOW ? 2000 : 120_000);   // EVENT_NOW=1 starts an event right away (testing)
 const chatLog = [], sysLog = [];             // world chat / town announcements, kept apart so a burst of announcements never pushes the chat out
-let announceText = '🔥 อัปเดตใหญ่! 🏴 ภารกิจแก๊งประจำสัปดาห์ 3 ขั้นแจกเงิน+เพชร · 🌌 เนื้อเรื่องหลักซีซัน 2 (บทที่ 11–14) · 👑 ไอเทมเลี้ยงคนทั้งเมือง (ฝนอั่งเปา/งานเลี้ยง/ฝนเพชร)';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
+let announceText = '🔥 อัปเดตใหญ่! 🏴 ภารกิจแก๊งประจำสัปดาห์ 3 ขั้นแจกเงิน+เพชร · 🌌 เนื้อเรื่องหลักซีซัน 2 «เงาใต้เมือง» (8 บทเต็ม บทที่ 11–18) · 👑 ไอเทมเลี้ยงคนทั้งเมือง (ฝนอั่งเปา/งานเลี้ยง/ฝนเพชร)';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
 const reqs = new Map();                     // pending requests (trade / heal / call)
 let nextId = 1, dirty = false;
 
@@ -7710,35 +7710,97 @@ function onMessage0(ws, raw) {
       }
       return;
     }
-    case 's2': {                             // 🌌 Main Story Season 2 (Chapters 11-14: «เงาใต้เมือง»)
+    case 's2': {                             // 🌌 Main Story Season 2 (Chapters 11-18: «เงาใต้เมือง · เสียงเรียกตอน 03:17»)
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะเล่นเนื้อเรื่องซีซัน 2 ได้', '🌌', false);
       if (!a.ep?.done && !(Object.keys(a.endings || {}).length >= 1) && !isAdmin(a)) return toast(a, 'ต้องจบเนื้อเรื่องหลักซีซัน 1 อย่างน้อย 1 ฉากจบก่อน', '📕', false);
-      if (!cd(a, 's2', 800, true)) return;
-      a.s2 = a.s2 || { ch: 0, done: '' };
-      if (m.op === 'play') {
-        const i = Math.floor(+m.i), c = MS.S2[i]; if (!c) return;
-        if (i > a.s2.ch && !isAdmin(a)) return toast(a, 'ต้องผ่านบทก่อนหน้าก่อนนะ', '🔒', false);
-        const already = i < a.s2.ch || !!a.s2.done;
-        if (!already && !c.choices) {
-          a.s2.ch = Math.max(a.s2.ch, i + 1);
+      if (!cd(a, 's2', 600, true)) return;
+      if (!a.s2 || typeof a.s2 !== 'object') a.s2 = { ch: 0, st: 0, mem: 0, sac: 0, log: [], done: '' };
+      const s2 = a.s2;
+      if (typeof s2.st !== 'number') s2.st = 0;
+      if (!Array.isArray(s2.log)) s2.log = [];
+      const fmtLines = (arr, bg) => (arr || []).map(x => {
+        const mm = String(x).match(/^@([a-z0-9_]+):(.*)$/i);
+        return mm ? { s: mm[1], nm: msName(mm[1]), x: mm[2].replace(/\{n\}/g, a.name), bg } : { x: String(x).replace(/\{n\}/g, a.name), bg };
+      });
+      const advanceStep = () => {
+        const c = MS.S2[s2.ch]; if (!c) return null;
+        s2.st++;
+        if (s2.st >= c.steps.length) {
+          if (c.choices) { s2.st = c.steps.length; return null; }   // finale chapter awaits ending choice
+          s2.ch++; s2.st = 0;
           if (c.reward?.money) earn(a, c.reward.money);
           if (c.reward?.gems) a.gems = (a.gems || 0) + c.reward.gems;
-          joy(a, 10); a.sd = true; dirty = true; markMe(a);
+          joy(a, 10);
+          return c;
         }
-        const L = c.lines.map(x => {
-          const mm = String(x).match(/^@([a-z0-9_]+):(.*)$/i);
-          return mm ? { s: mm[1], nm: msName(mm[1]), x: mm[2].replace(/\{n\}/g, a.name), bg: c.bg } : { x: String(x).replace(/\{n\}/g, a.name), bg: c.bg };
-        });
-        if (!already && !c.choices && c.reward) L.push({ x: `🎁 จบบทที่ ${c.ch} «${c.t}»! รับ ${money(c.reward.money)} + 💎${c.reward.gems}`, sys: 1, bg: c.bg });
-        return send(a, { t: 'msplay', title: `ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: c.bg, lines: L });
+        return null;
+      };
+      if (m.op === 'replay') {
+        const ci = Math.floor(+m.i), c = MS.S2[ci];
+        if (!c || (ci >= s2.ch && !s2.done && !isAdmin(a))) return toast(a, 'ต้องผ่านบทนี้ก่อนถึงจะดูย้อนหลังได้นะ', '🔒', false);
+        const all = [];
+        for (const st0 of c.steps) {
+          const bg = st0.bg || c.bg;
+          if (st0.lines) all.push(...fmtLines(st0.lines, bg));
+          else if (st0.k === 'choice' && st0.opts?.[0]?.lines) all.push(...fmtLines(st0.opts[0].lines, bg));
+        }
+        return send(a, { t: 'msplay', title: `ดูย้อนหลัง ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: c.bg, lines: all });
       }
-      if (m.op === 'choose' && (a.s2.ch >= 3 || isAdmin(a)) && !a.s2.done) {
-        const c = MS.S2[3], ch = c.choices.find(x => x.id === m.id); if (!ch) return;
-        a.s2 = { ch: 4, done: ch.id };
-        earn(a, ch.reward.money); a.gems = (a.gems || 0) + ch.reward.gems; joy(a, 15);
+      if (m.op === 'adv') {
+        if (s2.done) return toast(a, 'คุณจบซีซัน 2 แล้ว สามารถดูย้อนหลังได้ทุกบทครับ', '🌌');
+        const c = MS.S2[s2.ch]; if (!c) return;
+        const st = c.steps[s2.st];
+        if (!st) return toast(a, 'เลือกฉากจบซีซัน 2 ด้านล่างได้เลย!', '🌅');
+        if (st.k === 'choice') {
+          return send(a, { t: 'msplay', title: `ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: st.bg || c.bg,
+            lines: [{ x: st.q, bg: st.bg || c.bg }],
+            s2opts: st.opts.map(o => ({ id: o.id, t: o.t })) });
+        }
+        if (st.k === 'go' && !isAdmin(a)) {
+          const okArea = st.area && areaId(a) === st.area;
+          const stObj = st.at && ST[st.at];
+          const okNear = stObj && areaId(a) === stObj.area && Math.hypot(a.x - stObj.x, a.y - stObj.y) <= (stObj.r || 2) + 3.5;
+          if (!okArea && !okNear) return toast(a, `ต้องเดินทางไปตามจุดหมายก่อน: ${st.label}`, '📍', false);
+        }
+        if (st.k === 'give') {
+          const need = st.n || 1;
+          if (!isAdmin(a) && (a.inv[st.item] || 0) < need) {
+            const it = D.ITEMS[st.item];
+            return toast(a, `ยังไม่มี ${it ? it.icon + it.name : st.item} ครบ ${need} ชิ้น`, '🎁', false);
+          }
+          if (!isAdmin(a)) addItem(a, st.item, -need);
+        }
+        const L = fmtLines(st.lines, st.bg || c.bg);
+        const fin = advanceStep();
+        if (fin && fin.reward) L.push({ x: `🎁 จบบทที่ ${fin.ch} «${fin.t}»! รับ ${money(fin.reward.money)} + 💎${fin.reward.gems}`, sys: 1, bg: fin.bg });
         a.sd = true; dirty = true; markMe(a);
-        feed(`🌌✨ ${a.name} จบเนื้อเรื่องหลักซีซัน 2 «เงาใต้เมือง» แล้ว!`);
-        send(a, { t: 'msplay', title: `ซีซัน 2 · บทสรุป: ${c.t}`, bg: c.bg, lines: [{ x: ch.endLine, bg: c.bg }, { x: `🏆 รางวัลจบซีซัน 2: ${money(ch.reward.money)} + 💎${ch.reward.gems}`, sys: 1, bg: c.bg }] });
+        return send(a, { t: 'msplay', title: `ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: st.bg || c.bg, lines: L });
+      }
+      if (m.op === 'pick') {
+        if (s2.done) return;
+        const c = MS.S2[s2.ch], st = c?.steps?.[s2.st];
+        if (!st || st.k !== 'choice') return;
+        const o = st.opts.find(x => x.id === m.id); if (!o) return;
+        s2.mem = (s2.mem || 0) + (o.mem || 0);
+        s2.sac = (s2.sac || 0) + (o.sac || 0);
+        s2.log.push([c.ch, o.t]);
+        const L = fmtLines(o.lines, st.bg || c.bg);
+        const fin = advanceStep();
+        if (fin && fin.reward) L.push({ x: `🎁 จบบทที่ ${fin.ch} «${fin.t}»! รับ ${money(fin.reward.money)} + 💎${fin.reward.gems}`, sys: 1, bg: fin.bg });
+        a.sd = true; dirty = true; markMe(a);
+        return send(a, { t: 'msplay', title: `ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: st.bg || c.bg, lines: L });
+      }
+      if (m.op === 'choose' && !s2.done) {
+        const lastIdx = MS.S2.length - 1, c = MS.S2[lastIdx];
+        if (s2.ch < lastIdx && !isAdmin(a)) return toast(a, 'ต้องเล่นให้ถึงบทที่ 18 ก่อนถึงจะเลือกฉากจบได้นะ', '🔒', false);
+        const ch = c.choices.find(x => x.id === m.id); if (!ch) return;
+        s2.ch = MS.S2.length; s2.st = 0; s2.done = ch.id;
+        earn(a, ch.reward.money); a.gems = (a.gems || 0) + ch.reward.gems; joy(a, 20);
+        a.sd = true; dirty = true; markMe(a);
+        feed(`🌌✨ ${a.name} จบเนื้อเรื่องหลักซีซัน 2 «เงาใต้เมือง · เสียงเรียกตอน 03:17» แล้ว!`);
+        const ebg = ch.bg || c.bg, L = fmtLines(ch.endLines, ebg);
+        L.push({ x: `🏆 รางวัลจบซีซัน 2: ${money(ch.reward.money)} + 💎${ch.reward.gems}`, sys: 1, bg: ebg });
+        send(a, { t: 'msplay', title: `ซีซัน 2 · บทสรุป: ${c.t}`, bg: ebg, lines: L });
         return toast(a, `🌌 จบซีซัน 2 สำเร็จ! รับ ${money(ch.reward.money)} + 💎${ch.reward.gems}`, '🏆');
       }
       return;
