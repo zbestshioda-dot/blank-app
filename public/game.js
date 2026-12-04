@@ -119,7 +119,7 @@ const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) chCac
 const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // one small image per outfit sheet (public/assets/pchar/, tools/split_pchar.py), loaded the first time someone wears it:
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
-const CH_V = 'b17', chSheets = {};
+const CH_V = 'b18', chSheets = {};
 function chSheet(g) {
   let e = chSheets[g]; if (e) return e.ok ? e.im : null;
   e = chSheets[g] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; if (g === '_base' || g === 'f') chBoot(); }; e.im.onerror = () => setTimeout(() => { delete chSheets[g]; }, 5000);
@@ -128,7 +128,7 @@ function chSheet(g) {
 // where a frame lives: { img, y } once its sheet is loaded, else null (and the sheet starts loading)
 function chSrc(frame) { const a = CH_ATLAS?.at[frame]; if (!a) return null; const im = chSheet(a[0]); return im ? { img: im, y: a[1] * CH_ATLAS.h } : null; }
 function chBoot() { if (chImg || !chSheets._base?.ok || !chSheets.f?.ok) return; chImg = chSheets._base.im; chWait.splice(0).forEach(f => f()); }
-fetch(`assets/pchar/index.json?v=${CH_V}`).then(r => r.json()).then(j => { CH_ATLAS = { ...j, rows: j.at, canvas: [j.w, j.h] }; chSheet('_base'); chSheet('f'); });
+fetch(`assets/pchar/index.json?v=${CH_V}`).then(r => r.json()).then(j => { ['barista','sharkhood','cyber317','vampire','sakurasam','dragonemp'].forEach(id => ['', 'f'].forEach(pf => ['down0','down1','down2','up0','up1','left0','left1','left2'].forEach((fn, ri) => { j.at[`${pf}${id}:${fn}`] = [pf + id, ri]; }))); CH_ATLAS = { ...j, rows: j.at, canvas: [j.w, j.h] }; chSheet('_base'); chSheet('f'); });
 const DEFAULT_LOOK = { hair: 'brown', shirt: 'white', pants: 'gray' };
 // starter colours are known before login (the creator screen); everything else comes from the server
 const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7cc06a', red: '#e0645a' }, hair: { brown: '#6e4528' }, pants: { gray: '#bdbdbd' } };
@@ -4275,7 +4275,7 @@ function drawPlayer(p, X, Y, t) {
     [...P.values()].filter(o => o.ps === p.id).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
   }
-  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying, gold = p.of === 'angel' ? (p.g === 'f' ? 'fairy' : 'angel') : p.of === 'kitsune' ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : p.of === 'thai', now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
+  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying, gold = p.of === 'angel' ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
   ctx.save();
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
