@@ -5592,18 +5592,42 @@ function drawPlayerPixel(p, X, Y, t) {
 // minimap: the map you are on (inside a building: the map outside it)
 const miniBase = {};
 const MINI_COLORS = { '=': '#555a63', ',': '#b7b4a6', c: '#a89c86', w: '#4aa3d1', p: '#a47b50', s: '#e3d19a', f: '#7b5538', B: '#c0643a', T: '#2f6b3a', '.': '#5e9b57', o: '#5e9b57', m: '#7fb04e', k: '#c98a5a', ' ': '#07090c' };
+function paintAtlasMap(g, a, k) {
+  const isTox = a.id === 'toxic', sn = false;
+  for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) {
+    const ch = G.map.tiles[a.y + y][a.x + x];
+    g.fillStyle = ch === 'w' ? (isTox ? '#2f6e52' : sn ? '#5cb8dc' : '#38b2d4')
+      : ch === 's' ? (sn ? '#eae0c8' : '#ecd498')
+      : ch === '=' ? (sn ? '#747882' : '#6c666a')
+      : ch === ',' || ch === 'c' || ch === 'o' || ch === 'k' ? (sn ? '#dce2ec' : '#d8c29e')
+      : ch === 'g' ? (sn ? '#c4b8aa' : '#9a6c40')
+      : ch === 'm' ? (isTox ? '#7d6e50' : sn ? '#d8e0ea' : '#b08e62')
+      : ch === 'p' ? '#b08054'
+      : isTox ? '#426640' : sn ? '#e6eff8' : '#74ae48';
+    g.fillRect(x * k, y * k, k + .5, k + .5);
+    if (ch === 'T') { g.fillStyle = isTox ? '#284a2a' : sn ? '#6c9c78' : '#3d8236'; g.beginPath(); g.arc((x + .5) * k, (y + .5) * k, k * .48, 0, 7); g.fill(); }
+  }
+  drawZonesOnMap(g, a, k, false);
+  const at = typeof atlas !== 'undefined' && atlas?.sprites ? atlas : null;
+  const img = at && (typeof atlasImg !== 'undefined' ? atlasImg : null);
+  const ok = !!(at && img && img.complete && img.naturalWidth);
+  for (const b of G.map.buildings) {
+    if (b.x < a.x || b.x >= a.x + a.w || b.y < a.y || b.y >= a.y + a.h) continue;
+    const bx = (b.x - a.x) * k, by = (b.y - a.y) * k, bw = b.w * k, bh = b.h * k;
+    const sp = ok && b.sprite && at.sprites[b.sprite];
+    if (sp) {
+      const dh = Math.max(bh, bw * (sp[3] / Math.max(1, sp[2])));
+      g.drawImage(img, sp[0], sp[1], sp[2], sp[3], bx, by + bh - dh, bw, dh);
+    } else {
+      g.fillStyle = b.renov ? '#d9a21f' : b.deco ? '#b9a48f' : b.house !== undefined ? '#d98f6a' : '#4d5b7a';
+      g.fillRect(bx, by, bw, bh);
+    }
+  }
+}
 function buildMini() {
   for (const a of G.areas.filter(a => a.kind === 'map')) {
-    const c = document.createElement('canvas'); c.width = a.w * 2; c.height = a.h * 2; const g = c.getContext('2d');
-    for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) { const ch = G.map.tiles[a.y + y][a.x + x]; g.fillStyle = SNOW && '.om'.includes(ch) ? '#dfe7f0' : SNOW && ch === 'T' ? '#7fa58a' : MINI_COLORS[ch] || '#5e9b57'; g.fillRect(x * 2, y * 2, 2, 2); }
-    drawZonesOnMap(g, a, 2, false);
-    // buildings as clean blocks in the same colours as the big map (shops/services, scenery, homes)
-    for (const b of G.map.buildings) {
-      if (b.x < a.x || b.x >= a.x + a.w || b.y < a.y || b.y >= a.y + a.h) continue;
-      g.fillStyle = b.renov ? '#d9a21f' : b.deco ? '#b9a48f' : b.house !== undefined ? '#d98f6a' : '#4d5b7a';   // amber = closed for renovation
-      g.fillRect((b.x - a.x) * 2, (b.y - a.y) * 2, b.w * 2, b.h * 2);
-      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect((b.x - a.x) * 2, (b.y - a.y + b.h) * 2 - 1, b.w * 2, 1);
-    }
+    const c = document.createElement('canvas'); c.width = a.w * 4; c.height = a.h * 4; const g = c.getContext('2d');
+    paintAtlasMap(g, a, 4);
     miniBase[a.id] = c;
   }
 }
@@ -5650,14 +5674,22 @@ function drawZonesOnMap(g, A, k, icons) {
 }
 const outPos = (x, y) => { const r = roomOf(x, y); return r ? r.outside : { x, y }; };
 const MAP_IMG = {};
+let curMapId = '';
 function mapArt(id) {
   if (!/^(town|housing|temple|toxic)$/.test(id || '')) return null;
-  if (!MAP_IMG[id]) {
-    const im = new Image(); im.src = `assets/maps/${id}.webp?v=69`;
-    im.onload = () => { try { drawMini(); if (typeof mapOpen !== 'undefined' && mapOpen === id) openMap(id); } catch {} };
-    MAP_IMG[id] = im;
+  const sn = false;
+  const key = sn ? `${id}_snow` : id;
+  if (!MAP_IMG[key]) {
+    const im = new Image(); im._alt = 0;
+    im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
+    im.onerror = () => {
+      if (im._alt === 0) { im._alt = 1; im.src = `assets/${key}.webp?v=71`; }
+      else if (im._alt === 1 && sn) { im._alt = 2; im.src = `assets/maps/${id}.webp?v=71`; }
+    };
+    im.src = `assets/maps/${key}.webp?v=71`;
+    MAP_IMG[key] = im;
   }
-  return MAP_IMG[id].complete && MAP_IMG[id].naturalWidth ? MAP_IMG[id] : null;
+  return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;
 }
 function drawMini() {
   const m = P.get(myId); if (!m) return;
@@ -5667,10 +5699,12 @@ function drawMini() {
   const R = ECO ? 1 : Math.min(2, Math.max(1, Math.round(devicePixelRatio || 1))), MW = 140, MH = 104, mini = $('#mini'); if (mini.width !== MW * R || mini.height !== MH * R) { mini.width = MW * R; mini.height = MH * R; }
   const g = mini.getContext('2d'); g.setTransform(R, 0, 0, R, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#1b2a1e'; g.fillRect(0, 0, MW, MH);
   let mmK = 1;   // 🐺 a sniffing wolf sees the whole town shrunk into the minimap (dots stay big)
-  if (WW.ph === 'on' && wwSniffing() && mapId === 'town') { mmK = Math.min(MW / base.width, MH / base.height); g.setTransform(mmK * R, 0, 0, mmK * R, (MW - base.width * mmK) / 2 * R, (MH - base.height * mmK) / 2 * R); }
+  const bw2 = A.w * 2, bh2 = A.h * 2;
+  if (WW.ph === 'on' && wwSniffing() && mapId === 'town') { mmK = Math.min(MW / bw2, MH / bh2); g.setTransform(mmK * R, 0, 0, mmK * R, (MW - bw2 * mmK) / 2 * R, (MH - bh2 * mmK) / 2 * R); }
   else { const q = outPos(m.rx, m.ry), fit = (c, size, view) => size <= view ? (size - view) / 2 : clamp(c - view / 2, 0, size - view);
-    const ox = Math.round(fit((q.x - A.x) * 2, base.width, MW)), oy = Math.round(fit((q.y - A.y) * 2, base.height, MH)); g.setTransform(R, 0, 0, R, -ox * R, -oy * R); }
-  const _art = mapArt(mapId); if (_art) { g.imageSmoothingEnabled = true; g.drawImage(_art, 0, 0, base.width, base.height); g.imageSmoothingEnabled = false; } else g.drawImage(base, 0, 0);
+    const ox = Math.round(fit((q.x - A.x) * 2, bw2, MW)), oy = Math.round(fit((q.y - A.y) * 2, bh2, MH)); g.setTransform(R, 0, 0, R, -ox * R, -oy * R); }
+  const _art = mapArt(mapId);
+  g.imageSmoothingEnabled = true; g.drawImage(_art || base, 0, 0, bw2, bh2); g.imageSmoothingEnabled = false;
   const tNow = performance.now();
   const wwOnMap = WW.ph === 'on' && (WW.me === 'wolf' || WW.me === 'alive'), sniff = wwSniffing(), wolfMe = wwIsWolf();
   for (const p of P.values()) {
@@ -7727,7 +7761,8 @@ function msPanel() {
   return `<h2>📕 สาย 99 ไม่เคยถึงปลายทาง</h2><div class="sub">เรื่องหลักของคุณเอง · รอบที่ ${v.run} · 🧩 ความจริง ${v.clues}/5 · ทุกการเลือกมีผลกับคนในเมืองและฉากจบ</div>
     ${cur}<div class="msChs">${chs}</div>
     <div class="grid2" style="margin:8px 0">${B(`🕵️ ความลับเมือง (${(me.eggsFound || []).length}/18)`, { fn: 'openEggBook' }, 'primary')}${B('🔍 ถอดรหัสความทรงจำ', { fn: 'openMemLock' }, 'good')}</div>
-    ${(v.ends || []).length >= 1 ? `<div class="jobbox ok" style="margin:8px 0"><b>🌟 ภาคต่อ: หลังเที่ยวสุดท้าย (บทที่ 9–10)</b><br><small>${me.ep?.done ? '🏆 จบบทที่ 10 «ผู้พิทักษ์เมือง» แล้ว!' : (me.ep?.st || 0) >= 1 ? '✅ ผ่านบทที่ 9 แล้ว! เลือกชะตาของเมืองในบทที่ 10 ด้านล่าง' : 'บทที่ 9 «สถานีที่หายไป»: ไขมินิเกม 🔍 ถอดรหัสความทรงจำ เพื่อเปิดบันทึกผู้สร้างเมือง (รับ 6,000 LC + 💎20)'}</small>${(me.ep?.st || 0) >= 1 && !me.ep?.done ? `<div class="grid2" style="margin-top:6px">${B('🌟 เป็นผู้พิทักษ์เมือง', { t: 'epilogue', op: 'choose', id: 'guardian' }, 'primary')}${B('🏗️ เปิดประตูเมือง', { t: 'epilogue', op: 'choose', id: 'architect' }, 'good')}</div>` : ''}</div>` : ''}
+    ${(v.endings.some(e => e.name) || me.admin) ? `<div class="jobbox ok" style="margin:8px 0"><b>🌟 ภาคต่อ: หลังเที่ยวสุดท้าย (บทที่ 9–10)</b><br><small>${me.ep?.done ? '🏆 จบบทที่ 10 «ผู้พิทักษ์เมือง» แล้ว!' : (me.ep?.st || 0) >= 1 ? '✅ ผ่านบทที่ 9 แล้ว! เลือกชะตาของเมืองในบทที่ 10 ด้านล่าง' : 'บทที่ 9 «สถานีที่หายไป»: ไขมินิเกม 🔍 ถอดรหัสความทรงจำ เพื่อเปิดบันทึกผู้สร้างเมือง (รับ 6,000 LC + 💎20)'}</small>${(me.ep?.st || 0) >= 1 && !me.ep?.done ? `<div class="grid2" style="margin-top:6px">${B('🌟 เป็นผู้พิทักษ์เมือง', { t: 'epilogue', op: 'choose', id: 'guardian' }, 'primary')}${B('🏗️ เปิดประตูเมือง', { t: 'epilogue', op: 'choose', id: 'architect' }, 'good')}</div>` : ''}</div>
+    ${G.s2 ? (() => { const s2 = me.s2 || { ch: 0, done: '' }; return `<div class="jobbox" style="margin:8px 0;border-color:#7c4dff;background:linear-gradient(180deg,#f5f0ff,#fff)"><b>🌌 เนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง» (บทที่ 11–14)</b><div class="sub" style="margin:2px 0 6px">${s2.done ? '🏆 จบซีซัน 2 แล้ว! แตะดูย้อนหลังได้ทุกบท' : 'ไขความลับใต้เรือนผีสิง ถ้ำสมบัติ และสัญญาณ 03:17 รับรวม 50,000 LC + 💎125'}</div>${G.s2.map((c, i) => { const dn = i < s2.ch || !!s2.done, open = i <= s2.ch || !!me.admin; return `<div class="msCh ${dn ? 'done' : open ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px"><span>${dn ? '✅' : open ? c.icon : '🔒'} บทที่ ${c.ch} · ${esc(c.t)}</span>${open ? B(dn ? '🎬 ดูย้อนหลัง' : '▶ เล่นบทนี้', { t: 's2', op: 'play', i }, dn ? '' : 'primary') : ''}</div>`; }).join('')}${(s2.ch >= 3 || me.admin) && !s2.done ? `<div class="grid2" style="margin-top:8px">${G.s2[3].choices.map(ch => B(ch.t, { t: 's2', op: 'choose', id: ch.id }, 'primary')).join('')}</div>` : ''}</div>`; })() : ''}` : ''}
     <h3>🏆 สมุดฉากจบ ${v.endings.filter(e => e.name).length}/${v.endings.length}</h3><div class="msEnds">${ends}</div>
     ${bonds ? `<h3>💞 ความผูกพันในรอบนี้</h3><div class="msBonds">${bonds}</div>` : ''}<h3>📝 ความทรงจำรอบนี้</h3>${mem}`;
 }
@@ -8265,6 +8300,7 @@ function topupHtml() {
     <div class="sub">คุณมี 💎${(me?.gems || 0).toLocaleString()}${R.first ? ' · 🎉 เติมเพชรครั้งแรกรับโบนัส +' + Math.round(R.bonus * 100) + '%' : ''}</div>
     <div class="secT">✨ ของพิเศษ</div><div class="grid2">${special.map(card).join('')}</div>
     <div class="secT">💎 เพชร</div><div class="grid2">${gems.map(card).join('')}</div>
+    ${G.treats ? `<div class="secT">👑 เปย์เลี้ยงคนทั้งเมือง (ใช้เพชร 💎)</div><div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
     ${gift}${box}<div class="sub" style="margin-top:6px">📱 จ่ายด้วยการสแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป</div>
     <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
     ${B(`📱 ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
@@ -8629,6 +8665,11 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega72', d: '4 ธ.ค.', items: [
+    '🏴 เพิ่ม "ภารกิจแก๊งประจำสัปดาห์ 3 ขั้น" (ทองแดง 1,500 / เงิน 4,500 / ทอง 10,000 แต้ม) รับรวมสูงสุด 23,500 LC + 💎55 เพชรต่อคน และโบนัสเข้าคลังแก๊งอีก 50,000 LC!',
+    '🌌 เปิดตัว "เนื้อเรื่องหลัก ซีซัน 2: เงาใต้เมือง" (บทที่ 11–14) ไขความลับเรือนผีสิง ถ้ำสมบัติ และสัญญาณ 03:17 พร้อม 2 ฉากจบใหม่และรางวัลรวม 50,000 LC + 💎125 เพชร',
+    '👑 เพิ่ม "ไอเทมเลี้ยงคนทั้งเมือง" ในร้านเติมเงินและหน้าจุดพลุ (🧧 ฝนอั่งเปา 💎150 · 🍽️ งานเลี้ยงฟื้นพลัง 💎250 · 💎 ฝนเพชรมหาเศรษฐี 💎500) เปย์แจกทั้งเมืองพร้อมพลุและประกาศชื่อ!'
+  ] },
   { v: '2026-12-04mega69', d: '4 ธ.ค.', items: [
     '🗺️ โฉมใหม่! อัปเกรดมินิแมพและแผนที่ใหญ่ทั้ง 4 แมพ (ตัวเมือง, หมู่บ้านจัดสรร, วัด Lifetown และป่าพิษ) เป็นภาพพิกเซลอาร์ตมุมสูงเต็มรูปแบบ เห็นอาคารจริง ต้นไม้ บ่อน้ำ และเครื่องเล่นสวนสนุกครบทุกจุด!'
   ] },
@@ -8916,7 +8957,8 @@ function gangPanel(p) {
     body = `<div class="sub">ยังไม่มีแก๊ง · เข้าแก๊งเพื่อสะสมแต้มด้วยกัน ทำภารกิจประจำวัน และมีบ้านแก๊งไว้พักฟื้น</div>${rows}`;
   } else if (gt === 'hq') {
     const N = g.next, pc = Math.round(g.inc * 100);
-    body = `<div class="item"><div class="nm">🎯 ภารกิจแก๊งวันนี้<small>ทำแต้มรวมให้ถึง ${g.msn.goal.toLocaleString()} (${g.msn.prog.toLocaleString()} แล้ว) · สำเร็จทุกคนได้ ${money(g.msn.pay)} ${g.msn.done ? '· ✅ สำเร็จแล้ว' : ''}</small>${bar(g.msn.prog, g.msn.goal, g.msn.done ? 'var(--ok)' : 'var(--acc)')}</div></div>
+    const wm = g.wmsn, wHtml = wm ? `<div class="jobbox" style="margin:8px 0"><b>🏆 ภารกิจแก๊งประจำสัปดาห์</b> <small>(แต้มแก๊งสัปดาห์นี้ <b>${g.wpts.toLocaleString()}</b> · แต้มคุณ ${g.mine.toLocaleString()}/${wm.min})</small>${wm.tiers.map(tr => `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.08)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${tr.name}</b> · เป้า ${tr.goal.toLocaleString()} แต้ม<br><small>🎁 ${money(tr.money)} + 💎${tr.gems} (คลัง +${money(tr.bank)})</small></span>${tr.claimed ? '<span class="tag">รับแล้ว ✓</span>' : tr.done ? B('🎁 รับรางวัล', { t: 'gang', op: 'wclaim', i: tr.i }, 'good', g.mine < wm.min) : `<small>${Math.min(100, Math.round(g.wpts / tr.goal * 100))}%</small>`}</div>${bar(g.wpts, tr.goal, tr.done ? 'var(--ok)' : 'var(--acc)')}</div>`).join('')}</div>` : '';
+    body = `<div class="item"><div class="nm">🎯 ภารกิจแก๊งวันนี้<small>ทำแต้มรวมให้ถึง ${g.msn.goal.toLocaleString()} (${g.msn.prog.toLocaleString()} แล้ว) · สำเร็จทุกคนได้ ${money(g.msn.pay)} ${g.msn.done ? '· ✅ สำเร็จแล้ว' : ''}</small>${bar(g.msn.prog, g.msn.goal, g.msn.done ? 'var(--ok)' : 'var(--acc)')}</div></div>${wHtml}
       <div class="grid2"><div class="item"><div class="nm">💰 คลังแก๊ง<small><b style="color:var(--acc);font-size:16px">${money(g.bank)}</b></small></div></div><div class="item"><div class="nm">⭐ แต้มรวม<small><b style="font-size:16px">${g.pts.toLocaleString()}</b> · สัปดาห์นี้ ${g.wpts.toLocaleString()} · ของฉัน ${g.mine.toLocaleString()}</small></div></div></div>
       <div class="sub">แต้มมาจากรายได้ของสมาชิกทุกคน (สูงสุด 300 แต้ม/วัน/คน) และจากการบริจาค · แก๊งอันดับ #${g.rank} ของสัปดาห์นี้</div>
       <div class="secT">🏠 ${g.ln} (Lv.${g.lvl})</div>
@@ -9635,7 +9677,9 @@ function renderPanel(p) {
     case 'couple': return wedHtml(null, true);
     case 'wedask': return `<h2>💍 ขอแต่งงาน</h2><div class="sub" style="font-size:16px"><b>${esc(p.name)}</b> ขอคุณแต่งงานด้วย${G.rings?.[p.ring] ? ' ' + G.rings[p.ring].icon : ''} 💞<br>ถ้าตกลง ทั้งคู่ต้องไปที่ซุ้มแต่งงานในวัดภายใน 15 นาที</div><div class="grid2">${B('💞 ตกลง', { fn: 'wedAns', yes: 1 }, 'primary')}${B('ยังก่อน', { fn: 'wedAns', yes: 0 })}</div>`;
     case 'auc': return aucWHtml();
-    case 'fw': return `<h2>🎆 จุดพลุ</h2><div class="sub">พลุขึ้นที่ลานน้ำพุ ทุกคนในเมืองเห็นพร้อมชื่อคุณ · ต้องอยู่ในตัวเมือง</div><div class="list">${Object.entries(G.fireworks || {}).map(([k, f]) => `<div class="item"><div class="em">🎆</div><div class="nm"><b>พลุ${f.name}</b><small>${f.n} ลูก · ${f.dur} วินาที</small></div>${B(money(f.price), { fn: 'fw', k }, 'primary', me.money < f.price)}</div>`).join('')}</div>`;
+    case 'fw': return `<h2>🎆 จุดพลุ & เลี้ยงทั้งเมือง</h2><div class="sub">พลุขึ้นที่ลานน้ำพุ ทุกคนในเมืองเห็นพร้อมชื่อคุณ · หรือเปย์ไอเทมเลี้ยงชาวเมืองทุกคนด้วยเพชร 💎</div>
+      ${G.treats ? `<div class="secT">👑 ไอเทมเลี้ยงคนทั้งเมือง (ใช้เพชร 💎)</div><div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
+      <div class="secT">🎆 พลุฉลองที่ลานน้ำพุ</div><div class="list">${Object.entries(G.fireworks || {}).map(([k, f]) => `<div class="item"><div class="em">🎆</div><div class="nm"><b>พลุ${f.name}</b><small>${f.n} ลูก · ${f.dur} วินาที</small></div>${B(money(f.price), { fn: 'fw', k }, 'primary', me.money < f.price)}</div>`).join('')}</div>`;
     case 'homes': return homesPanel();
     case 'folks': return folksPanel();
     case 'proj': return projPanel(p);
@@ -11106,17 +11150,12 @@ function openMap(mapId, keepScroll) {
   const dpr = Math.min(2, devicePixelRatio || 1);
   c.width = W * k * dpr; c.height = H * k * dpr; c.style.width = W * k + 'px'; c.style.height = H * k + 'px';
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  curMapId = A.id;
   const _bigArt = mapArt(A.id);
   if (_bigArt) {
     g.imageSmoothingEnabled = true; g.drawImage(_bigArt, 0, 0, W * k, H * k);
   } else {
-    // ground: flat colours, trees as soft dots, roads drawn clearly
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const ch = G.map.tiles[A.y + y][A.x + x];
-      g.fillStyle = SNOW && '.TBomg'.includes(ch) ? '#e6edf5' : MAP_COL[ch === 'T' || ch === 'B' || ch === 'o' ? '.' : ch] || '#8cc56f'; g.fillRect(x * k, y * k, k + .6, k + .6);
-      if (ch === 'T') { g.fillStyle = '#4f8f43'; g.beginPath(); g.arc((x + .5) * k, (y + .5) * k, k * .45, 0, 7); g.fill(); }
-    }
-    drawZonesOnMap(g, A, k, false);
+    paintAtlasMap(g, A, k);
   }
   const L = (x, y) => [(x - A.x) * k, (y - A.y) * k];
   const places = [], dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -11124,7 +11163,7 @@ function openMap(mapId, keepScroll) {
   for (const b of G.map.buildings) {
     if (b.x < A.x || b.x >= A.x + A.w || b.y < A.y || b.y >= A.y + A.h) continue;   // (the estate's houses sit above the temple: same columns)
     const [bx, by] = L(b.x, b.y), mineHouse = b.house !== undefined && (me.house === b.house || me.rent?.idx === b.house);
-    if (!_bigArt) {
+    if (false) {
       g.fillStyle = b.renov ? '#d9a21f' : b.deco ? '#b9a48f' : b.house !== undefined ? (mineHouse ? '#f2b636' : '#d98f6a') : isOpen(b.id) ? '#4d5b7a' : '#7a4a4a';
       g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1;
       g.beginPath(); g.roundRect(bx + 1, by + 1, b.w * k - 2, b.h * k - 2, Math.min(6, k)); g.fill(); g.stroke();
