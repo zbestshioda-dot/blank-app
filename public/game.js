@@ -2863,6 +2863,7 @@ function draw(t) {
   if (!myRoom) drawZTint(t);
   drawHeads(X, Y);
   if (myRoom?.rk === 'haunt') drawHaunt(myRoom, X, Y, t);
+  if (!hgIn() && !ECO) { const _h3 = hourNow(); if (_h3 >= 3 + 17 / 60 && _h3 < 3 + 20 / 60) hgStatic(t); }
   if (myRoom && myRoom.rk === 'office' && dark > 0) sign(`💡 ไฟปิดแล้ว (เลิกงาน ${hhmm(G.shift.ot)})`, VW / 2, VH * .2, { size: 14 });
   // short fade through black when you go through a door or a gate
   const fp = (performance.now() - fadeT) / 350;
@@ -4707,7 +4708,6 @@ function drawHaunt(r, X, Y, t) {
     sign(`⏱${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} 🗝️${HGV.keys}/3 🕯️${HGV.rite}/${HGV.need}${HGV.ward?.includes(myId) ? ' 📜' : ''}${HGV.ph === 'escape' ? ' 🚪วิ่ง!' : HGV.rite >= HGV.need && HGV.keys >= 3 && HGV.ph === 'hunt' ? ' 🙏ห้องศพ' : ''}`, hx, hy, { size: Math.max(11, Math.round(TS * .26)), bg: sec < 60 ? 'rgba(140,20,30,.9)' : 'rgba(20,8,24,.82)' });
   }
   hgStatic(t);
-  if (!hgIn() && !ECO) { const _h3 = hourNow(); if (_h3 >= 3 + 17 / 60 && _h3 < 3 + 20 / 60) hgStatic(t); }
   if (HGV.ph === 'rite') sign(`🕯️ กำลังทำพิธี… ยืนนิ่งๆ ${Math.min(100, Math.round((Date.now() + clockOff - HGV.riteT) / HGV.riteMs * 100))}%`, VW / 2, VH * .28, { size: 16, bg: 'rgba(90,50,10,.9)' });
 }
 // 🎮 in the haunted house only the play buttons stay on screen (stick, big button, run, give up); messages (toasts) still show
@@ -8526,6 +8526,10 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega63', d: '4 ธ.ค.', items: [
+    '🗝️ เซฟความคืบหน้าถ้ำสมบัติให้อัตโนมัติแล้ว! ชั้นที่อยู่, เลือด, ของในกระเป๋า, สมบัติ และยาฟื้นพลังไม่หายอีกต่อไปเมื่อเซิร์ฟเวอร์อัปเดตหรือรีสตาร์ท',
+    '💇 เพิ่มสีผมใหม่ 8 สีที่ร้านทำผม 💈 (ม่วงสด, ม่วงพาสเทล, แดงไวน์, ฟ้ามิ้นต์, เขียวมรกต, ส้มพีช, น้ำเงินเข้ม และขาวหิมะ)'
+  ] },
   { v: '2026-12-04mega57', d: '4 ธ.ค.', items: [
     '👻 เพิ่ม "💬 ควิกแชทบ้านผีสิง" มุมซ้ายล่าง (👻 ผีมา!, 🆘 ช่วยด้วย!, 🔑 เจอกุญแจ, 🕯️ เจอของ, 🙏 มาทำพิธี, 🚪 หนีเลย!) กดส่งสัญญาณพร้อมบอกชื่อห้องให้เพื่อนในทีมทันที',
     '🛡️ ปรับปรุงระบบตรวจจับการเดินตอนขี่รถเร็ว ลดการแจ้งเตือนทะลุกำแพงผิดพลาดจากเน็ตมือถือกระตุก'
