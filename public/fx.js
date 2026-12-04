@@ -138,9 +138,9 @@ window.FX = (() => {
     open() { if (busy()) return; ranat(T(9), 0, .3); noise(0.08, { freq: 1600, sweep: 3200, q: 0.8, vol: 0.05 }); },   // menu opens: soft wooden tap + paper swish
     close() { if (busy()) return; ranat(T(5), 0, .22); noise(0.07, { freq: 2600, sweep: 1200, q: 0.8, vol: 0.04 }); },
     whoosh() { noise(0.25, { freq: 400, sweep: 2500, q: 0.7, vol: 0.12 }); },
-    moto() { tone(85, { type: 'sawtooth', dur: 0.16, vol: 0.11, to: 175 }); tone(175, { type: 'sawtooth', at: 0.15, dur: 0.24, vol: 0.09, to: 110 }); noise(0.22, { freq: 700, sweep: 1400, q: 1.2, vol: 0.06 }); },
-    bell() { tone(1318, { type: 'sine', dur: 0.28, vol: 0.13 }); tone(1976, { type: 'triangle', at: 0.04, dur: 0.32, vol: 0.09 }); },
-    legend() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, { type: 'triangle', at: i * 0.07, dur: 0.35, vol: 0.12 })); },
+    moto() { tone(85, 0.16, { type: 'sawtooth', vol: 0.11, to: 175 }); tone(175, 0.24, { type: 'sawtooth', at: 0.15, vol: 0.09, to: 110 }); noise(0.22, { freq: 700, sweep: 1400, q: 1.2, vol: 0.06 }); },
+    busbell() { tone(1318, 0.26, { type: 'sine', vol: 0.13 }); tone(1976, 0.30, { type: 'triangle', at: 0.04, vol: 0.09 }); },
+    legend() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, { type: 'triangle', at: i * 0.07, vol: 0.12 })); },
   };
   let lastT = -1, prevT = -1; const busy = () => ac && ac.currentTime - prevT < 0.12;   // menu sounds stay quiet when a button sound just played
   function play(name, arg) { if (!st.sfx) return; ensure(); prevT = lastT; lastT = ac ? ac.currentTime : -1; try { SFX[name] && SFX[name](arg); } catch { } }

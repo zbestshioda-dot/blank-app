@@ -857,7 +857,7 @@ function connect() {
   connT = Date.now();
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
-  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); handle(JSON.parse(e.data)); };   // an old socket's last words never count
+  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
   ws.onclose = () => {
     if (s !== ws) return;
     if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
@@ -879,7 +879,7 @@ function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID })
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {
   if (!wantLogin || document.hidden || !ws) return;
-  if (G && ws.readyState === 1 && lastMsgT && Date.now() - lastMsgT > 8000) { lastMsgT = Date.now(); try { ws.close(); } catch { } }
+  if (G && ws.readyState === 1 && lastMsgT && Date.now() - lastMsgT > 15000) { lastMsgT = Date.now(); try { ws.close(); } catch { } }
   else if (ws.readyState === 0 && Date.now() - connT > 8000 || ws.readyState === 3 && Date.now() - connT > 5000) connect();   // stuck dialling, or closed and the retry timer was lost while asleep
 }, 2000);
 function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
@@ -956,7 +956,19 @@ function handle(m) {
       if (m.tp) { setTimeout(() => { const s1 = P.get(myId), id = s1 && areaOf(s1.x, s1.y)?.id; if (id === 'temple' || id === 'park') adFull('enter_' + id); }, 1500); closePanel(); FX.play('whoosh'); holdAfterTp = true; fadeT = performance.now(); }
       break;
     }
-    case 'toast': toast(m.msg, m.icon, m.ok); toastSfx(m); break;
+    case 'toast': toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
+    case 'recap': {
+      const parts = [];
+      if (m.earned > 0) parts.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`);
+      if (m.ripe > 0) parts.push(`🌾 ผักในสวนพร้อมเก็บ <b>${m.ripe} แปลง</b>`);
+      if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
+      if (parts.length) {
+        const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
+        const btns = m.ripe > 0 ? [['🏡 กลับบ้านเก็บผัก', 'good', () => send({ t: 'gohome' })], ['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
+        popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:6px;line-height:1.6">${parts.join('<br>')}</div>`, btns, 14000);
+      }
+      break;
+    }
     case 'tfx':   // temple effects
       if (m.kind === 'bell') { bellT = performance.now(); FX.play('bell'); FX.ring(m.x, m.y, '#ffd34d', 1400, 1.6); if (navigator.vibrate) navigator.vibrate(30); }
       else if (m.kind === 'pray') { FX.play('pray'); const p0 = P.get(myId); if (p0) { FX.float(p0.x, p0.y - 1.6, '✨', '#ffe9a0', .6); FX.burst(p0.x, p0.y - 1, '#ffd34d', 14); } }
@@ -1030,11 +1042,12 @@ function handle(m) {
     case 'lkf': lkSpawn(m, 0); break;
     case 'lkfl': for (const f of m.list || []) if (!LKF.some(k => k.key === f.k)) lkSpawn(f, 0); break;   // floats already on the water when we arrived
     case 'stalls': window.STALLSV = m; if (panel?.kind === 'stalls') refreshPanel(); break;
+    case 'grev': window.GREV = m; if (panel?.kind === 'grev') refreshPanel(true); break;
     case 'fairgo': closePanel(); fairPlay(m); break;
     case 'lks': lkSky(m); break;
     case 'ev7': EV7 = m; ev7Ui(); if (panel?.kind === 'ev7') refreshPanel(true); break;
     case 'mail': mailList = m.list || []; if (panel?.kind === 'mail') refreshPanel(true); break;
-    case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play('pop'); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="120" height="120"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
+    case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'pop'); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="120" height="120"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
     case 'restart': restartAt = Date.now(); restartBar(true); break;
     case 'refcode': window.__ref = m; try { const _rc = localStorage.getItem('lt_ref'); if (_rc && m.canUse && !me?.guest) { localStorage.removeItem('lt_ref'); send({ t: 'refuse', code: _rc }); } } catch {} if (panel?.kind === 'invite') refreshPanel(true); break;
     case 'fbinfo': fbInfo.set(m.iid, m); if (panel?.kind === 'fbprof' && panel.iid === m.iid) refreshPanel(true); break;
@@ -2363,6 +2376,7 @@ function findNear() {
     if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
   }
   if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: d[1], icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
+  if (here === 'town' && wd?.stalls?.length) for (const st of wd.stalls) { const d = Math.hypot(st.x - m.x, st.y - m.y); if (d <= 2.4 && d < bd) { bd = d; best = { id: 'stall_' + st.l, type: 'stall_spot', icon: '🏮', label: st.sign, x: st.x, y: st.y, r: 2.4, area: 'town' }; } }
   if (MSV?.step && !MSV.end && MSV.step.k === 'go' && MSV.step.at) { const h = MSV.step.h, nowH = hourNow(), okH = !h || (h[0] <= h[1] ? (nowH >= h[0] && nowH < h[1]) : (nowH >= h[0] || nowH < h[1])); const ms0 = okH && STN(MSV.step.at); if (ms0 && ms0.area === here && Math.hypot(ms0.x - m.x, ms0.y - m.y) <= (ms0.r || 1) + 2.5) return { id: 'ms_go', type: 'ms_go', icon: '🔍', label: 'สำรวจตรงนี้', x: ms0.x, y: ms0.y, r: (ms0.r || 1) + 2.5, area: here }; }
   if (me?.case && here === 'town') {   // 🕵️ question a suspect / pick up a clue
     me.case.sus.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (d <= 2 && d < bd) { bd = d; best = { id: 'dets' + i, type: 'dets', i, icon: '🗣️', label: `สอบปากคำ ${q.name}`, x: q.x, y: q.y, r: 2, area: here }; } });
@@ -2418,6 +2432,7 @@ function onAction() {
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
+  if (near.type === 'stall_spot') return FN.openStalls();
   if (near.type === 'ball') return fbKick();
   const t = performance.now();
   const master = me.admin && me.god?.doors;
@@ -2687,9 +2702,26 @@ function draw(t) {
     else ents.push([L.by, 31, { id: d.id, L }]); }
   if (A?.id === 'town') {
     window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=1' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=1' }) };
-    for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 5)) ents.push([s.y - .1, 41, { draw(X, Y) {
+    for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 6)) ents.push([s.y - .1, 41, { draw(X, Y) {
       const im = window._trImg[s.kind === 'win' ? 'win' : 'bus'];
-      if (im && im.complete && im.naturalWidth) { const w = TS * 2.5, h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, s.x * TS + X - w / 2, s.y * TS + Y - h + TS * .35, w, h); }
+      if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 3.35 : 3.5), h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, s.x * TS + X - w / 2, s.y * TS + Y - h + TS * .22, w, h); }
+    } }]);
+    for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y - .15, 41, { draw(X, Y) {
+      const cx = st.x * TS + X, cy = st.y * TS + Y, w = TS * 2.1, h = TS * 1.45;
+      const pal = { gold: ['#e6a817', '#fff2b2', '#8c5a00', '#3a2200'], sakura: ['#e87ca8', '#ffe0ee', '#9c3460', '#5a1632'], neon: ['#2b1854', '#3ef2ff', '#7b3eff', '#120826'] }[st.th] || ['#d95c2b', '#fff1d6', '#7a3b18', '#4a2510'];
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy + TS * .28, w * .48, TS * .16, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = pal[2]; ctx.fillRect(cx - w * .44, cy - h * .65, TS * .12, h * .85); ctx.fillRect(cx + w * .32, cy - h * .65, TS * .12, h * .85);
+      ctx.fillStyle = pal[3]; ctx.beginPath(); ctx.roundRect(cx - w * .46, cy - TS * .18, w * .92, TS * .44, 4); ctx.fill();
+      ctx.fillStyle = pal[1]; ctx.fillRect(cx - w * .42, cy - TS * .14, w * .84, TS * .12);
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? pal[1] : pal[0]; ctx.fillRect(cx - w * .5 + i * (w / 6), cy - h * .85, w / 6 + .5, TS * .42); }
+      ctx.strokeStyle = pal[2]; ctx.lineWidth = 1.5; ctx.strokeRect(cx - w * .5, cy - h * .85, w, TS * .42);
+      ctx.font = `700 ${Math.max(10, Math.round(TS * .28))}px Mitr,sans-serif`; ctx.textAlign = 'center';
+      const lbl = `🏮 ${st.sign} (${st.c})`; const tw = Math.min(TS * 3.6, ctx.measureText(lbl).width + 12);
+      ctx.fillStyle = st.th === 'neon' ? 'rgba(18,10,40,.92)' : 'rgba(52,30,14,.88)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - h * 1.28, tw, TS * .44, 6); ctx.fill();
+      ctx.strokeStyle = pal[1]; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = st.th === 'neon' ? '#8bfaff' : '#fff6df'; ctx.fillText(lbl, cx, cy - h * 1.0, tw - 8);
+      ctx.restore();
     } }]);
   }
   if (A?.id === 'town') xtraEnts(ents, vis);
@@ -4010,6 +4042,134 @@ function drawPPE(p, px, py, H, view, frame, left, t) {
   ctx.drawImage(im, col * 120, row * 112, 120, 112, Math.round(-fw / 2), Math.round(py - fh), Math.round(fw), Math.round(fh)); ctx.restore();
   return true;
 }
+
+// ✨ v37 bespoke Canvas 2D RPG Walking Aura system (ground glow ring + world-space footstep trail + 3D orbiting particles)
+function _auStar4(x, y, r, rot, col, core = '#fff') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.fillStyle = col; ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = i % 2 ? r * .24 : r; i ? ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) : ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d); }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0, 0, r * .22, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function _auPetal(x, y, sz, rot, al) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = al;
+  const g = ctx.createLinearGradient(0, -sz, 0, sz); g.addColorStop(0, '#ffe4f0'); g.addColorStop(1, '#ff6ea8');
+  ctx.fillStyle = g; ctx.beginPath();
+  ctx.moveTo(0, sz * .85);
+  ctx.bezierCurveTo(-sz * .95, sz * .2, -sz * .8, -sz * .9, -sz * .18, -sz * .7);
+  ctx.lineTo(0, -sz * .45); ctx.lineTo(sz * .18, -sz * .7);
+  ctx.bezierCurveTo(sz * .8, -sz * .9, sz * .95, sz * .2, 0, sz * .85);
+  ctx.fill(); ctx.restore();
+}
+function _auCoin(x, y, r, spin, al) {
+  const sx = Math.max(.18, Math.abs(Math.cos(spin)));
+  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1); ctx.globalAlpha = al;
+  ctx.fillStyle = '#d48806'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd94a'; ctx.beginPath(); ctx.arc(0, 0, r * .82, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#fff5b8'; ctx.lineWidth = Math.max(1, r * .16); ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-r * .25, -r * .25, r * .22, r * .12, -.6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawWalkAuraBack(p, px, py, X, Y, t) {
+  const au = p.au; if (!au || p.npc || p._disg) return;
+  const tr = (p._auTr ||= []), wx = p.rx ?? p.x, wy = p.ry ?? p.y;
+  const last = tr[tr.length - 1];
+  if (!last || Math.hypot(wx - last.x, wy - last.y) > .16) {
+    tr.push({ x: wx, y: wy, t, s: Math.random() * 6.28 });
+    if (tr.length > 18) tr.shift();
+  }
+  while (tr.length && t - tr[0].t > 950) tr.shift();
+  ctx.save();
+  // 1) Footstep world trail
+  if (au === 'rainbow' && tr.length > 1) {
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (let i = 1; i < tr.length; i++) {
+      const a = tr[i - 1], b = tr[i], life = 1 - (t - b.t) / 950; if (life <= 0) continue;
+      const hue = ((t * .18) + i * 24) % 360;
+      ctx.strokeStyle = `hsla(${hue},95%,65%,${(life * .55).toFixed(2)})`;
+      ctx.lineWidth = Math.max(2, TS * .26 * life);
+      ctx.beginPath(); ctx.moveTo(a.x * TS + X, a.y * TS + Y + TS * .24); ctx.lineTo(b.x * TS + X, b.y * TS + Y + TS * .24); ctx.stroke();
+    }
+  } else {
+    for (const q of tr) {
+      const age = (t - q.t) / 950, life = 1 - age; if (life <= 0) continue;
+      const qx = q.x * TS + X + Math.sin(q.s + age * 4) * TS * .16, qy = q.y * TS + Y + TS * .2 - age * TS * .28;
+      if (au === 'sakura') _auPetal(qx, qy, TS * .14 * (.6 + life * .5), q.s + age * 5, life * .85);
+      else if (au === 'firefly') {
+        ctx.globalCompositeOperation = 'lighter';
+        const r = TS * .22 * life, rg = ctx.createRadialGradient(qx, qy, 0, qx, qy, r);
+        rg.addColorStop(0, `rgba(255,250,170,${(life * .9).toFixed(2)})`); rg.addColorStop(.5, `rgba(180,255,90,${(life * .4).toFixed(2)})`); rg.addColorStop(1, 'rgba(180,255,90,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(qx, qy, r, 0, 7); ctx.fill();
+      } else if (au === 'sparkle') {
+        ctx.globalCompositeOperation = 'lighter';
+        _auStar4(qx, qy, TS * .19 * life, q.s + age * 2, `rgba(95,235,255,${(life * .9).toFixed(2)})`);
+      } else if (au === 'coin') {
+        ctx.globalCompositeOperation = 'lighter';
+        _auStar4(qx, qy + age * TS * .15, TS * .14 * life, q.s, `rgba(255,215,70,${(life * .85).toFixed(2)})`);
+      }
+    }
+  }
+  // 2) Pulsing ground halo ring under feet
+  ctx.globalCompositeOperation = 'lighter';
+  const pulse = 1 + Math.sin(t / 320) * .08, rx = TS * .56 * pulse, ry = TS * .21 * pulse;
+  const col = au === 'sakura' ? [255, 130, 185] : au === 'firefly' ? [215, 255, 110] : au === 'sparkle' ? [95, 230, 255] : au === 'coin' ? [255, 200, 50] : null;
+  const h0 = (t * .14) % 360;
+  const rg = ctx.createRadialGradient(px, py, 2, px, py, rx * 1.15);
+  if (col) {
+    rg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},.42)`); rg.addColorStop(.65, `rgba(${col[0]},${col[1]},${col[2]},.14)`); rg.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`);
+  } else {
+    rg.addColorStop(0, `hsla(${h0},95%,65%,.44)`); rg.addColorStop(.6, `hsla(${(h0 + 90) % 360},95%,65%,.18)`); rg.addColorStop(1, 'hsla(0,95%,65%,0)');
+  }
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(px, py, rx * 1.15, ry * 1.25, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = col ? `rgba(${col[0]},${col[1]},${col[2]},.55)` : `hsla(${h0},95%,70%,.65)`;
+  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(px, py, rx * .88, ry * .88, 0, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+function drawWalkAuraFront(p, px, py, t) {
+  const au = p.au; if (!au || p.npc || p._disg) return;
+  ctx.save();
+  const baseT = t / 1000;
+  if (au === 'sakura') {
+    for (let i = 0; i < 4; i++) {
+      const a = baseT * 1.7 + i * 1.57, ox = Math.cos(a) * TS * .58, oy = -TS * (.35 + ((baseT * .55 + i * .25) % 1) * .95) + Math.sin(a * 2) * TS * .08;
+      _auPetal(px + ox, py + oy, TS * .14, a * 1.6, .88);
+    }
+  } else if (au === 'firefly') {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+      const a = baseT * (1.3 + i * .18) + i * 1.25;
+      const fx = px + Math.sin(a) * TS * (.42 + (i % 2) * .22), fy = py - TS * (.35 + (i * .19)) + Math.cos(a * 1.6) * TS * .18;
+      const blink = .55 + .45 * Math.sin(baseT * 5 + i * 2.1), r = TS * .22 * blink;
+      const rg = ctx.createRadialGradient(fx, fy, 0, fx, fy, r);
+      rg.addColorStop(0, `rgba(255,255,210,${blink.toFixed(2)})`); rg.addColorStop(.45, `rgba(200,255,95,${(blink * .55).toFixed(2)})`); rg.addColorStop(1, 'rgba(200,255,95,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fill();
+    }
+  } else if (au === 'sparkle') {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+      const a = baseT * 1.4 + i * 1.26, tw = Math.pow(Math.max(0, Math.sin(baseT * 3.8 + i * 1.7)), 2);
+      if (tw < .12) continue;
+      const sx = px + Math.cos(a) * TS * (.45 + (i % 2) * .18), sy = py - TS * (.28 + i * .22) + Math.sin(a) * TS * .1;
+      _auStar4(sx, sy, TS * .22 * tw, baseT + i, `rgba(110,238,255,${(.95 * tw).toFixed(2)})`);
+    }
+  } else if (au === 'rainbow') {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const a = baseT * 2.1 + i * 1.57, hue = (baseT * 140 + i * 90) % 360;
+      const sx = px + Math.cos(a) * TS * .54, sy = py - TS * (.35 + i * .24) + Math.sin(a * 2) * TS * .09;
+      _auStar4(sx, sy, TS * .18, a, `hsla(${hue},95%,68%,.92)`);
+    }
+  } else if (au === 'coin') {
+    for (let i = 0; i < 4; i++) {
+      const ph = (baseT * .85 + i * .25) % 1, a = i * 1.57 + baseT * 1.1;
+      const cx = px + Math.cos(a) * TS * (.38 + ph * .22), cy = py - TS * (.25 + ph * 1.05);
+      const al = ph < .15 ? ph / .15 : ph > .8 ? (1 - ph) / .2 : 1;
+      _auCoin(cx, cy, TS * .14, baseT * 6 + i * 1.3, al * .95);
+    }
+  }
+  ctx.restore();
+}
 function drawPlayer(p, X, Y, t) {
   if (WW.ph === 'on' && p.id !== myId && wwHidden(p.id) && !p._disg) {   // 🎭 in disguise: drawn as a plain townsperson, no name, no balloon
     const keep = { lk: p.lk, of: p.of, bl: p.bl, dye: p.dye, adm: p.adm }, id = Math.abs(+p.id || 0);
@@ -4020,18 +4180,11 @@ function drawPlayer(p, X, Y, t) {
   if (p.zb) return drawZombie(p, X, Y, t);
   if (p.hg) return drawHGhost(p, X, Y, t);
   if (p.wwm || WW.ph === 'on' && WW.wolves?.includes(p.id)) return drawWolf(p, X, Y, t, p.id === WW.wolf ? 1.05 : p.wwm ? .78 : .9);
-  if (p.au && !p.npc && !p._disg) {
-    const AU_P = { sakura: ['🌸', '#ff9ec4'], firefly: ['✨', '#ffe875'], sparkle: ['✦', '#8be9ff'], rainbow: ['🌈', '#ff8cf0'], coin: ['🪙', '#ffd24c'] }[p.au];
-    if (AU_P && t > (p._auAt || 0)) {
-      const mv = Math.hypot((p.x || 0) - (p.rx || 0), (p.y || 0) - (p.ry || 0)) > 0.04;
-      p._auAt = t + (mv ? 260 : 950) + Math.random() * 180;
-      FX.float((p.rx || p.x) + (Math.random() - .5) * .65, (p.ry || p.y) - .25, AU_P[0], AU_P[1], .35);
-    }
-  }
   if (!chImg) return drawPlayerPixel(p, X, Y, t);
   const snap = v => Math.round(v * DPR) / DPR;
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
   const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32);
+  if (p.au && !fo) drawWalkAuraBack(p, px0, py0, X, Y, t);
   if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const pose = p.pose, lying = pose === 'bed' || pose === 'hosp' || pose === 'veg', sitting = pose === 'seat' || pose === 'chair' || pose === 'rest' || pose === 'beg' || pose === 'jail' || pose === 'study' || !!fo?.sit;
   const ang = (p.f / 8) * Math.PI * 2 - Math.PI, cx = Math.cos(ang), cy = Math.sin(ang);
@@ -4086,6 +4239,7 @@ function drawPlayer(p, X, Y, t) {
   if (emote) { ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(emote, px + TS * .42, top + TS * .05 + Math.sin(t / 300) * 3); }
   const badge = pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
+  if (p.au && !fo) drawWalkAuraFront(p, px, py0, t);
   nameAndBubble(p, px, umb ? top - TS * .42 : top, mine, t);
 }
 // ------------------------------------------------------------------ amusement park: rides drawn in code (until painted sprites
@@ -5556,9 +5710,9 @@ function lbNotiHtml() {
 }
 function socHead(k) {
   const t = (l, kk, on) => `<button class="${on ? 'on' : ''}" data-m='{"fn":"social","k":"${kk}"}'>${l}</button>`;
-  const sub = k === 'ideas' || k === 'bug' || k === 'gidea' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}<button data-m='{"fn":"fbGroup"}'>👥 กลุ่มเฟสบุ๊ค</button></div>` : '';
+  const sub = k === 'ideas' || k === 'bug' || k === 'gidea' || k === 'grev' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}${t('⭐ รีวิวเกม', 'grev', k === 'grev')}<button data-m='{"fn":"fbGroup"}'>👥 กลุ่มเฟสบุ๊ค</button></div>` : '';
   const grp = k === 'career' ? `<div class="fbGrp"><b>💼 กลุ่มหางาน Lifetown</b><small>🌐 กลุ่มสาธารณะ · เลือกอาชีพที่ใช่ แล้วไปสมัครที่สถานที่ทำงานได้เลย</small></div>` : '';
-  return `<div class="socHead"><b>lifebook</b><small>โซเชียลของ Lifetown</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
+  return `<div class="socHead"><b>lifebook</b><small>โซเชียลของ Lifetown</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea' || k === 'grev')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
 }
 const fbInfo = new Map();   // 📘 lifebook profile cards by post id
 const DETX = new Set();   // 🕵️ suspects crossed out on the case board (this device only)
@@ -6012,6 +6166,7 @@ const FN = {
     const k = m.k || 'ideas';
     if (k === 'ideas') send({ t: 'idea', op: 'list', sort: panel?.sort || 'new' });
     if (k === 'gidea') send({ t: 'idea', op: 'list', sort: 'gidea' });
+    if (k === 'grev') send({ t: 'grev', op: 'list' });
     if (k === 'noti') setTimeout(() => send({ t: 'lbnseen' }), 1500);   // the new ones stay highlighted for a moment
     const next = { kind: k, soc: 1, ...(k === 'ideas' ? { sort: panel?.soc && panel.sort !== 'gidea' ? panel.sort || 'new' : 'new' } : k === 'gidea' ? { sort: 'gidea' } : {}) };
     if (panel?.soc) { for (const x of Object.keys(panel)) delete panel[x]; Object.assign(panel, next); panelSig = ''; refreshPanel(true); } else openPanel(next);
@@ -6127,8 +6282,10 @@ const FN = {
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
-  transitGo(m) { FX.play(m.kind === 'win' ? 'moto' : 'bell'); send({ t: 'transit', from: m.from, to: m.to }); closePanel(); },
+  transitGo(m) { FX.play(m.kind === 'win' ? 'moto' : 'busbell'); send({ t: 'transit', from: m.from, to: m.to }); closePanel(); },
   hotPick(m) { openPanel({ kind: 'market', tab: 'buy', q: m.q || '' }); },
+  grevStar(m) { if (panel?.kind === 'grev') { panel.stars = m.s; refreshPanel(true); } },
+  grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }); },
   phMap() { closePanel(); mapZoom = 1; openMap(); },
   phClose() { phQ = ''; closePanel(); },
   bugReply(m) { const t = prompt('ข้อความที่จะส่งถึงกล่องจดหมายผู้เล่น (เว้นว่าง = ข้อความมาตรฐาน "แก้ไขเรียบร้อยแล้ว")', ''); if (t === null) return; send({ t: 'god', op: 'bugreply', bt: m.bt, login: m.login, text: t.trim() }); },
@@ -7307,7 +7464,15 @@ async function shareCard(o) {
     g.font = '300px serif'; g.globalAlpha = .9; g.fillText(T.em, 700, 640); g.globalAlpha = 1;
     const p = P.get(myId); if (p && CH_ATLAS?.h) try { g.imageSmoothingEnabled = false; drawCharTo(g, p, 420, 800, 430 / CH_ATLAS.h, 'front', 0); } catch { }
   }
-  g.font = "600 44px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#fff'; g.fillText(`— ${me?.name || ''} —`, 540, 870, 1000);
+  if (o.k === 'profile' && me?.aura) {
+    const au = (me.auraDefs || []).find(x => x.id === me.aura);
+    if (au) {
+      g.font = '56px serif'; [[260, 440], [580, 410], [230, 640], [590, 660], [320, 760]].forEach(([ax, ay]) => g.fillText(au.p || au.icon, ax, ay));
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect(300, 800, 480, 52, 26); g.fill();
+      g.font = "600 30px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = au.col || '#ffe875'; g.fillText(`${au.icon} ออร่าเดิน: ${au.name}`, 540, 836, 450);
+    }
+  }
+  g.font = "600 44px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#fff'; g.fillText(`— ${me?.name || ''} —`, 540, 892, 1000);
   g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 920, 1080, 160);
   g.fillStyle = '#ffd34d'; g.font = "700 42px Mitr, 'Noto Sans Thai', sans-serif"; g.fillText(window.__ref?.code ? `ใส่โค้ด ${window.__ref.code} รับไข่สัตว์เลี้ยงฟรี!` : 'มาเล่นด้วยกันสิ!', 540, 988, 1000);
   g.fillStyle = '#fff'; g.font = "400 34px Mitr, 'Noto Sans Thai', sans-serif"; g.fillText(`เล่นฟรีบนเว็บ ไม่ต้องโหลด · ${location.host}`, 540, 1044, 1000);
@@ -7391,6 +7556,17 @@ function storyLogPanel(p) {   // 📜 read a story back from the start
 const stTxt = l => String(l).replace(/<\/?b>/g, '').replace(/\{n\}/g, me?.name || '');
 const folkById = id => FOLKS?.find(f => f.id === id);
 const folkFace = (f, px = 66) => dlgFace(f.face || (picOf(f.name) ? 'pic:' + picOf(f.name) : NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell
+function itemWhere(id) {
+  const it = G?.items?.[id]; if (!it) return 'ตลาดกลาง / แผงลอย';
+  if ((G.cstore?.items || []).includes(id)) return 'ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง';
+  if (it.kind === 'fish') return it.temple ? 'ตกปลาสระวัด / ตลาดกลาง' : 'ตกปลาทะเลสาบ / ตลาดกลาง';
+  if (G.crops?.[id] || it.kind === 'crop') return 'ปลูกในสวน / ตลาดกลาง';
+  if (G.recipes?.[id] || it.menu) return 'ครัว / ร้านอาหาร / ตลาดกลาง';
+  if (G.crafts?.[id]) return 'โรงช่างคราฟต์ / ตลาดกลาง';
+  if (it.temple) return 'ร้านของไหว้ในวัด / ตลาดกลาง';
+  if (it.park) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
+  return 'ตลาดกลาง / แผงลอย';
+}
 function storyHint(s) {
   const st = s.step; if (s.state === 'done') return '✅ จบเรื่องแล้ว';
   if (s.state === 'locked') return `🔒 บทต่อไปเปิดเมื่อความสนิท ${s.p}/${s.need}`;
@@ -7399,7 +7575,8 @@ function storyHint(s) {
   const who = folkById(st.npc)?.name || '', it = st.item && G.items[st.item];
   const hr = st.h ? ` (ช่วง ${String(st.h[0]).padStart(2, '0')}:00–${String(st.h[1] % 24).padStart(2, '0')}:00)` : '';
   const need = st.items || (st.item ? [[st.item, st.n]] : []), list = need.map(([id, n]) => `${G.items[id]?.icon || ''}${G.items[id]?.name || id} ${Math.min(me.inv?.[id] || 0, n)}/${n}`).join(', ');
-  return st.k === 'talk' ? `💬 ไปคุยกับ${who}` : st.k === 'give' ? `🎁 เอา ${list} ไปให้${who}` : st.k === 'pay' ? `💰 จ่าย ${money(st.cost)} ให้${who}`
+  const wh = st.k === 'give' && need.length ? ` · 🛒 หาที่: ${[...new Set(need.map(([id]) => itemWhere(id)))].join(', ')}` : '';
+  return st.k === 'talk' ? `💬 ไปคุยกับ${who}` : st.k === 'give' ? `🎁 เอา ${list} ไปให้${who}${wh}` : st.k === 'pay' ? `💰 จ่าย ${money(st.cost)} ให้${who}`
     : st.k === 'do' ? `🎯 ${st.label} ${st.prog || 0}/${st.n}${who ? ` แล้วไปบอก${who}` : ''}`
     : st.k === 'go' ? `📍 ไปที่${st.label}${hr}` : `❓ ไปตอบคำถามของ${who}${st.hard ? ' (⚠️ ตอบผิดเริ่มบทใหม่)' : ''}`;
 }
@@ -7430,7 +7607,7 @@ const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 function msHint(st) {
   if (!st) return '';
   const it = st.item && G.items[st.item], f0 = st.npc && folkById(st.npc), who = f0 ? f0.name : (st.npc ? msNm(st.npc) || 'คนในเรื่อง' : '');
-  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(st.have || 0, st.n)}/${st.n})`,
+  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(st.have || 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
     do: `✅ ${st.label} (${Math.min(st.prog || 0, st.n)}/${st.n})`, choice: `❓ ${st.q}` })[st.k] || '';
 }
 function msPanel() {
@@ -8335,6 +8512,25 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega39', d: '4 ธ.ค.', items: [
+    '🛒 เพิ่มคำอธิบายแหล่งหาซื้อไอเทม (เช่น ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง / สวน / ทะเลสาบ) ในเควสส่งของให้ NPC ทั้งเรื่องหลักและเรื่องชาวเมือง',
+    '🏠 เพิ่มระยะห่างระหว่างปุ่ม "แชท" กับปุ่ม "กลับบ้าน" ไม่ให้เผลอกดโดนปุ่มกลับบ้านตอนจะเปิดแชทแล้ว'
+  ] },
+  { v: '2026-12-04mega38', d: '4 ธ.ค.', items: [
+    '⭐ เพิ่มแท็บ "รีวิวเกม" ใน Lifebook! ให้คะแนน 1–5 ดาว เขียนรีวิว อ่านคะแนนเฉลี่ย และกดถูกใจรีวิวของเพื่อนๆ ได้ทันที'
+  ] },
+  { v: '2026-12-04mega37', d: '4 ธ.ค.', items: [
+    '✨ ยกเครื่องเอฟเฟกต์ออร่าเดิน 5 แบบใหม่หมด! วาดด้วยแสงเงาและอนุภาคเฉพาะตัว (กลีบซากุระปลิว, หิ่งห้อยเรืองแสง, ดาวคริสตัล 4 แฉก, สายรุ้งตามรอยเท้า, เหรียญทองหมุน 3D) พร้อมวงแสงใต้เท้า',
+    '🛠️ แก้บัคเซิร์ฟเวอร์ตอนกดปุ่มวาร์ปหาเพื่อน (blocked is not defined) เรียบร้อยแล้ว'
+  ] },
+  { v: '2026-12-04mega36', d: '4 ธ.ค.', items: [
+    '🏮 ซุ้มแผงลอยตั้งจริงบนฉากแผนที่ลานน้ำพุแล้ว! โชว์ธีมแผง (ไม้/ทอง/ซากุระ/นีออน) พร้อมป้ายชื่อ เดินมาแตะหน้าแผงซื้อของได้ทันที',
+    '📌 เพิ่มป้าย "📕 เนื้อเรื่อง" และ "📌 เควส" บนรายการสินค้าในตลาดกลางและร้านสะดวกซื้อ หาของส่งเควสง่ายขึ้นเยอะ',
+    '🏍️ ขยายขนาดซุ้มวินมอไซค์ & ป้ายรถเมล์สาย 99 ให้สมส่วนกับตัวละคร พร้อมปักหมุดบนแผนที่ใหญ่ให้กดนำทางได้',
+    '🌅 เพิ่มการ์ด "ยินดีต้อนรับกลับมา" สรุปรายได้ตอนไม่อยู่, ผักพร้อมเก็บ และจดหมายใหม่ทันทีที่เข้าเกม',
+    '✨ การ์ดอวดตัวละครโชว์ออร่าเดินที่สวมอยู่แล้ว + เพิ่มเสียงระดับตำนานและเอฟเฟกต์พลุตอนฟักไข่/ตกปลาหายาก/สวมออร่า',
+    '📡 แก้ปัญหาข้อความแจ้งเตือนหลุดสีแดงเด้งผิดพลาดตอนเข้าเกมและแก้เสียงวิน/รถเมล์ให้ดังชัดเจนแล้ว'
+  ] },
   { v: '2026-12-04mega35', d: '4 ธ.ค.', items: [
     '✨ ใหม่! ออร่าเดิน 5 แบบ (ซากุระ, หิ่งห้อย, ประกายดาว, รุ้ง, ฝนเหรียญ) กดเลือกได้ในหน้าโปรไฟล์ + 🎨 ธีมแต่งแผงลอย 4 แบบ',
     '📍 เพิ่มสถานะเพื่อนสดๆ ในสมุดโทรศัพท์ (เช่น กำลังตกปลา/เปิดแผงลอย/ลุยดันเจี้ยน) และปุ่ม 📍 วาร์ปไปหาเพื่อนที่ออนไลน์ได้ทันที (คูลดาวน์ 1 นาที)',
@@ -8700,6 +8896,13 @@ function renderPanel(p) {
       const search = `<input id="mSearch" placeholder="🔍 ค้นหาชื่อสินค้า หรือบัพอาหาร เช่น ปลา, วิ่งเร็ว" value="${esc(p.q || '')}" autocomplete="off"><div class="tabs cats">${Object.values(G.buffs || {}).map(b => B(`${b.icon} ${b.name}`, { fn: 'mtab', set: { q: p.q === b.name ? '' : b.name } }, p.q === b.name ? 'good' : '')).join('')}</div>`;
       const match = id => { const it = G.items[id]; return (cat === 'all' || it.kind === cat) && (!q || it.name.toLowerCase().includes(q) || id.includes(q) || buffTxt(id).includes(q)); };
       let body = '';
+      const needTag = id => {
+        const ms = MSV?.step && !MSV.end ? MSV.step : null;
+        if (ms && (ms.item === id || (ms.items || []).some(x => x[0] === id))) return '<span class="needTag ms">📕 เนื้อเรื่อง</span>';
+        if ((STORIES || []).some(s => s.state === 'on' && s.step && (s.step.item === id || (s.step.items || []).some(x => x[0] === id)))) return '<span class="needTag ms">📖 ชาวเมือง</span>';
+        if ([...(me?.quests || []), ...(me?.wquests || [])].some(q => !q.done && q.item === id)) return '<span class="needTag">📌 เควส</span>';
+        return '';
+      };
       const hotBar = (wd?.hot || []).length ? `<div class="hotBar"><b>🔥 ขายดีวันนี้:</b>${wd.hot.map(h => { const it = G.items[h.id]; return it ? `<button class="hotChip" data-m='${JSON.stringify({ fn: 'hotPick', q: it.name })}'>${it.icon} ${esc(it.name)} <small>(${h.q})</small></button>` : ''; }).join('')}</div>` : '';
       if (tab === 'buy') {
         body = hotBar + Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).map(([id]) => {
@@ -8707,7 +8910,7 @@ function renderPanel(p) {
           const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
           const n = Math.max(0, (m2.n || 0) - own);
           const pl = n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>';
-          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
+          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {
@@ -8773,7 +8976,7 @@ function renderPanel(p) {
     case 'pshop': {
       const rows = (STN(st)?.items || G.pshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.pshop.markup), e = it.eat || {};
         return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
-          [e.hunger && `อิ่ม +${e.hunger}`, e.happy && `สุข +${e.happy}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ')); }).join('');
+          [e.hunger && `อิ่ม +${e.hunger}`, e.happy && `สุข +${e.happy}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ') + (MSV?.step && !MSV.end && (MSV.step.item === id || (MSV.step.items || []).some(x => x[0] === id)) ? ' <span class="needTag ms">📕 เนื้อเรื่อง</span>' : [...(me?.quests || []), ...(me?.wquests || [])].some(q => !q.done && q.item === id) ? ' <span class="needTag">📌 เควส</span>' : '')); }).join('');
       return `<h2>${STN(st).icon} ${STN(st).label}</h2><div class="sub">ป๊อปคอร์น สายไหม ฮอตดอก น้ำเย็นๆ ลูกโป่ง และตุ๊กตาของฝาก · ซื้อแล้วเก็บในกระเป๋า กดใช้ได้ทุกเมื่อ</div><div class="list rlist">${rows}</div>`;
     }
     case 'tshop': {
@@ -9494,6 +9697,24 @@ function renderPanel(p) {
     case 'mayor': return mayorPanel();
     case 'ideas': return ideasPanel(p);
     case 'gidea': return gideaPanel(p);
+    case 'grev': {
+      const V = window.GREV || { list: [], avg: 0, n: 0, mine: null };
+      const curS = p.stars || V.mine?.stars || 5;
+      const starsHtml = [1, 2, 3, 4, 5].map(s => `<button class="${s <= curS ? 'on' : ''}" data-m='{"fn":"grevStar","s":${s}}'>${s <= curS ? '⭐' : '☆'}</button>`).join('');
+      const ago = t => { const m = Math.max(0, Math.round((Date.now() + (clockOff || 0) - t) / 60e3)); return m < 1 ? 'เมื่อกี้' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.floor(m / 60)} ชม.ที่แล้ว` : `${Math.floor(m / 1440)} วันที่แล้ว`; };
+      const cards = (V.list || []).map(r => `<div class="grevCard">
+        <div class="gTop"><b>${esc(r.name)} <span class="tag">${CAREER_ICON(r.c)} ${G.careers?.[r.c]?.name || ''}</span></b><span class="gStars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span></div>
+        <div class="gTxt">${esc(r.text)}</div>
+        <div class="gFoot"><span>${ago(r.t)}</span><div class="rowf">${B(`👍 ${r.likes || 0}`, { t: 'grev', op: 'like', id: r.id }, r.liked ? 'primary' : '')}${(r.mine || me.admin || me.mod) ? B('🗑️', { t: 'grev', op: 'del', id: r.id }) : ''}</div></div>
+      </div>`).join('');
+      return `<div class="grevAvg"><div><b>⭐ ${V.n ? V.avg.toFixed(1) : '—'}</b> <small>/ 5.0</small><div style="font-size:12px">จากรีวิวผู้เล่นทั้งหมด <b>${V.n}</b> คน</div></div><div style="font-size:26px">🎮</div></div>
+        <div class="jobbox"><b>✍️ รีวิวเกม Lifetown ที่นี่</b><div class="sub">ให้คะแนนดาวและเขียนความรู้สึกหรือคำแนะนำให้ทีมงานและเพื่อนๆ อ่านได้เลย</div>
+          <div class="grevPick">${starsHtml}</div>
+          <textarea id="grevTxt" rows="2" maxlength="240" placeholder="ชอบอะไร อยากให้เพิ่มอะไร เขียนรีวิวได้เลย..." style="width:100%;box-sizing:border-box;border-radius:8px;padding:7px;border:1px solid #cbb68a;font-family:inherit">${esc(V.mine?.text || '')}</textarea>
+          <div class="rowf" style="margin-top:6px">${B(V.mine ? '💾 อัปเดตรีวิวของฉัน' : '⭐ ส่งรีวิวเกม', { fn: 'grevPost' }, 'primary')}</div>
+        </div>
+        ${cards || '<div class="sub" style="margin-top:10px">ยังไม่มีรีวิวเลย มาเขียนรีวิวคนแรกให้ Lifetown กันเถอะ!</div>'}`;
+    }
     case 'lotto': return lottoPanel();
     case 'invite': return invitePanel();
     case 'friends': {
@@ -10742,7 +10963,7 @@ function openMap(mapId, keepScroll) {
       x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, kind: b.house !== undefined ? 'home' : 'bld' });
   }
   for (const s of G.stations) {
-    if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft)$/.test(s.type)) continue;
+    if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft|transit)$/.test(s.type)) continue;
     if (s.type === 'lot' && !(me.garden?.lot === s.lot) && !(!wd?.lots?.[s.lot] && job('farmer'))) continue;
     const [x, y] = L(s.x, s.y);
     places.push({ key: s.id, icon: s.icon, label: s.type === 'lot' ? (me.garden?.lot === s.lot ? 'สวนของฉัน' : `สวนว่าง #${s.lot + 1}`) : s.label, sub: s.renov ? '🚧 ปิดปรับปรุงชั่วคราว' : s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, hl: me.garden?.lot === s.lot, kind: s.type === 'gate' ? 'gate' : 'spot' });
