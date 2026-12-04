@@ -7810,57 +7810,96 @@ function personaOf(m) {
   if (ends >= 1) return { id: 'bus99', ...PERSONA_TYPES.bus99 };
   return { id: 'dawn', ...PERSONA_TYPES.dawn };
 }
-function drawPersonaCard(cv, m, pr) {
+const PERSONA_ART = {"legend":"s2_rift_boss","newbie":"s2_pier_friends","dawn":"s2_ch14","shadow":"s2_end_shadow","clock317":"s2_screen_reflect","bus99":"s2_watch","tycoon":"s2_fountain_gear","angler":"s2_pier_friends","farmer":"s2_somjai_home","hunter":"s2_ch12","petlover":"s2_joe_coffee","merit":"s2_ch11","gangster":"s2_ch13","rogue":"s2_shadow_self"};
+function drawPersonaCard(cv, m, pr, bgImg) {
   if (!cv || !m || !pr) return;
+  const artKey = PERSONA_ART[pr.id] || 's2_ch14';
+  if (bgImg === undefined) {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { if ($('#personaCv') === cv) drawPersonaCard(cv, m, pr, img); };
+    img.onerror = () => {};
+    img.src = `/assets/ms/${artKey}.webp`;
+  }
   const W = 540, H = 960; cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
+  // 1. Base gradient + real Korean manhwa artwork full-bleed cover with cinematic dark vignette
   const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, pr.bg1); bg.addColorStop(1, pr.bg2);
   c.fillStyle = bg; c.fillRect(0, 0, W, H);
-  // Decorative stars
-  for (let i = 0; i < 42; i++) {
-    const sx = (i * 137.5) % W, sy = (i * 97.3) % H, sr = 1 + (i % 3) * .8;
-    c.fillStyle = `rgba(255,255,255,${0.15 + (i % 5) * 0.1})`;
+  if (bgImg && bgImg.naturalWidth) {
+    c.save();
+    const sc = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight);
+    const dw = bgImg.naturalWidth * sc, dh = bgImg.naturalHeight * sc;
+    c.globalAlpha = 0.42;
+    c.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    c.restore();
+    const vig = c.createLinearGradient(0, 0, 0, H);
+    vig.addColorStop(0, pr.bg1 + 'cc');
+    vig.addColorStop(0.32, pr.bg1 + '66');
+    vig.addColorStop(0.68, pr.bg2 + 'cc');
+    vig.addColorStop(1, '#09090bf2');
+    c.fillStyle = vig; c.fillRect(0, 0, W, H);
+  }
+  // 2. Subtle stardust sparkles
+  for (let i = 0; i < 48; i++) {
+    const sx = (i * 137.5) % W, sy = (i * 97.3) % H, sr = 0.9 + (i % 3) * .85;
+    c.fillStyle = `rgba(255,248,220,${0.18 + (i % 5) * 0.12})`;
     c.beginPath(); c.arc(sx, sy, sr, 0, 7); c.fill();
   }
-  // Outer frame
-  c.strokeStyle = pr.acc + '88'; c.lineWidth = 3;
-  c.beginPath(); c.roundRect(22, 22, W - 44, H - 44, 28); c.stroke();
-  // Header
-  c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.78)'; c.font = '700 18px sans-serif';
-  c.fillText('LIFETOWN · ชีวิตนี้เลือกได้', W / 2, 72);
-  // Rarity Pill
-  c.fillStyle = pr.acc + '33'; c.beginPath(); c.roundRect(W / 2 - 125, 90, 250, 34, 17); c.fill();
+  // 3. Ornate double Tarot / Collector gold frame + corner diamonds
+  c.strokeStyle = pr.acc + 'cc'; c.lineWidth = 2.5;
+  c.beginPath(); c.roundRect(18, 18, W - 36, H - 36, 26); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1;
+  c.beginPath(); c.roundRect(27, 27, W - 54, H - 54, 20); c.stroke();
+  [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]].forEach(([cx, cy]) => {
+    c.fillStyle = pr.acc; c.beginPath(); c.moveTo(cx, cy - 6); c.lineTo(cx + 6, cy); c.lineTo(cx, cy + 6); c.lineTo(cx - 6, cy); c.closePath(); c.fill();
+  });
+  // 4. Header + Rarity Pill (Thai webfont Chonburi / Mitr)
+  c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 17px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillText('✦  LIFETOWN · ชีวิตนี้เลือกได้  ✦', W / 2, 68);
+  c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.roundRect(W / 2 - 130, 86, 260, 34, 17); c.fill();
   c.strokeStyle = pr.acc; c.lineWidth = 1.5; c.stroke();
-  c.fillStyle = pr.acc; c.font = '700 15px sans-serif'; c.fillText(pr.tag, W / 2, 113);
-  // Icon & Title
-  c.font = '78px sans-serif'; c.fillText(pr.icon, W / 2, 215);
-  c.fillStyle = '#ffffff'; c.font = '800 32px sans-serif'; c.fillText(pr.title, W / 2, 272);
+  c.fillStyle = pr.acc; c.font = '600 14px "Mitr","Noto Sans Thai",sans-serif'; c.fillText(pr.tag, W / 2, 109);
+  // 5. Glowing Spotlight + Icon + Editorial Thai Title
+  const spot = c.createRadialGradient(W / 2, 430, 10, W / 2, 430, 170);
+  spot.addColorStop(0, pr.acc + '44'); spot.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = spot; c.beginPath(); c.arc(W / 2, 430, 170, 0, 7); c.fill();
+  c.font = '66px sans-serif'; c.fillText(pr.icon, W / 2, 200);
+  c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 12;
+  c.fillStyle = '#ffffff'; c.font = '400 33px "Chonburi","Mitr","Noto Sans Thai",sans-serif'; c.fillText(pr.title, W / 2, 258, W - 76);
+  c.restore();
   // Player Name & Career
   const jobNm = G.careers?.[m.career]?.name || 'ชาวเมืองอิสระ';
-  c.fillStyle = pr.acc; c.font = '700 22px sans-serif'; c.fillText(`« ${m.name || 'ผู้เล่น'} »`, W / 2, 314);
-  c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '16px sans-serif'; c.fillText(`อาชีพ: ${jobNm}`, W / 2, 342);
-  // Avatar Circle + Live Character Sprite
-  c.save(); c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.arc(W / 2, 445, 76, 0, 7); c.fill();
-  c.strokeStyle = pr.acc + 'aa'; c.lineWidth = 2.5; c.stroke();
+  c.fillStyle = pr.acc; c.font = '600 22px "Mitr","Noto Sans Thai",sans-serif'; c.fillText(`« ${m.name || 'ผู้เล่น'} »`, W / 2, 298);
+  c.fillStyle = 'rgba(255,255,255,.82)'; c.font = '400 15px "Mitr","Noto Sans Thai",sans-serif'; c.fillText(`อาชีพ: ${jobNm}`, W / 2, 326);
+  // 6. Avatar Halo + Live Character Sprite + Equipped Pet Sprite!
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,.38)'; c.beginPath(); c.arc(W / 2, 435, 82, 0, 7); c.fill();
+  c.strokeStyle = pr.acc; c.lineWidth = 2.5; c.stroke();
   try {
     const pObj = P.get(myId) || { g: m.gender, lk: m.look || {}, of: m.wearing || '' };
-    drawCharTo(c, pObj, W / 2, 495, 2.2, 'front', 0, 0);
+    const hasPet = !!(m.pet && PET_AT?.pets?.[m.pet] && petImg);
+    drawCharTo(c, pObj, hasPet ? W / 2 - 20 : W / 2, 486, 2.25, 'front', 0, 0);
+    if (hasPet) {
+      const pm = PET_AT.pets[m.pet], C0 = PET_AT.cell;
+      c.drawImage(petImg, 0, pm.row * C0, C0, C0, W / 2 + 12, 422, 66, 66);
+    }
   } catch {}
   c.restore();
-  // Quote Glass Box
-  c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.roundRect(42, 550, W - 84, 132, 18); c.fill();
-  c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1.2; c.stroke();
-  c.fillStyle = '#fff'; c.font = '600 18px sans-serif';
-  c.fillText(`"${pr.q1}`, W / 2, 602, W - 116);
-  c.fillText(`${pr.q2}"`, W / 2, 638, W - 116);
-  // Trait Pills
-  c.font = '700 15px sans-serif';
+  // 7. Frosted Glass Quote Box
+  c.fillStyle = 'rgba(10,10,20,.62)'; c.beginPath(); c.roundRect(40, 542, W - 80, 134, 18); c.fill();
+  c.strokeStyle = pr.acc + '66'; c.lineWidth = 1.4; c.stroke();
+  c.fillStyle = '#fff'; c.font = '500 18px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillText(`"${pr.q1}`, W / 2, 596, W - 112);
+  c.fillText(`${pr.q2}"`, W / 2, 634, W - 112);
+  // 8. 3 Trait Pills
+  c.font = '600 14px "Mitr","Noto Sans Thai",sans-serif';
   pr.traits.forEach((tr, i) => {
-    const bx = 60 + i * 145;
-    c.fillStyle = pr.acc + '28'; c.beginPath(); c.roundRect(bx, 706, 130, 34, 17); c.fill();
-    c.fillStyle = pr.acc; c.fillText(tr, bx + 65, 728, 120);
+    const bx = 54 + i * 148;
+    c.fillStyle = 'rgba(0,0,0,.48)'; c.beginPath(); c.roundRect(bx, 698, 136, 34, 17); c.fill();
+    c.strokeStyle = pr.acc + '88'; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = pr.acc; c.fillText(tr, bx + 68, 720, 124);
   });
-  // 3 Live Stats Boxes
+  // 9. 3 Live Stat Cards
   const st = m.stats || {}, maxPetLv = Math.max(0, ...Object.values(m.petBond || {}).map(x => Math.min(10, Math.floor((x?.xp || 0) / 100) + 1)));
   const stats3 = [
     ['💰 ทรัพย์สิน', money(m.worth || (m.money || 0) + (m.bank || 0))],
@@ -7868,15 +7907,17 @@ function drawPersonaCard(cv, m, pr) {
     [(m.s2?.shards || 0) > 0 ? '🧩 ความทรงจำ' : '💼 ทำงาน', (m.s2?.shards || 0) > 0 ? `${m.s2.shards} ชิ้น` : `${st.jobDone || 0} รอบ`]
   ];
   stats3.forEach(([lb, val], i) => {
-    const bx = 42 + i * 156;
-    c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.roundRect(bx, 764, 144, 78, 14); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.72)'; c.font = '14px sans-serif'; c.fillText(lb, bx + 72, 792);
-    c.fillStyle = '#fff'; c.font = '800 18px sans-serif'; c.fillText(val, bx + 72, 824, 130);
+    const bx = 40 + i * 158;
+    c.fillStyle = 'rgba(0,0,0,.48)'; c.beginPath(); c.roundRect(bx, 756, 144, 78, 14); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.78)'; c.font = '400 13px "Mitr","Noto Sans Thai",sans-serif'; c.fillText(lb, bx + 72, 784);
+    c.fillStyle = '#fff'; c.font = '600 17px "Mitr","Noto Sans Thai",sans-serif'; c.fillText(val, bx + 72, 816, 130);
   });
-  // Footer CTA
-  c.fillStyle = pr.acc; c.beginPath(); c.roundRect(62, 868, W - 124, 44, 22); c.fill();
-  c.fillStyle = '#111827'; c.font = '800 16px sans-serif';
-  c.fillText('ลองเช็กตัวตนของคุณที่ newlifetownth.fly.dev', W / 2, 896);
+  // 10. Gold CTA Footer Banner
+  const cta = c.createLinearGradient(58, 862, W - 58, 908); cta.addColorStop(0, pr.acc); cta.addColorStop(1, '#fef08a');
+  c.fillStyle = cta; c.beginPath(); c.roundRect(58, 862, W - 116, 46, 23); c.fill();
+  c.fillStyle = '#111827'; c.font = '600 16px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillText('ลองเช็กตัวตนของคุณที่ newlifetownth.fly.dev', W / 2, 891);
 }
 function personaPanel() {
   const pr = personaOf(me);
