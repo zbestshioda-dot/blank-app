@@ -1697,7 +1697,7 @@ const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eve
   if (ev) { if (PORTRAIT_MQ.matches && !ev.classList.contains('hidden')) { ev.style.setProperty('top', top + 'px', 'important'); top += ev.offsetHeight + 6; } else ev.style.removeProperty('top'); }   // phones: the event line sits under the card and pushes the rest down (it used to cover the buttons there)
   $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
-const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); qWidth(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
+const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
 $('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
 $('#cardToggle').onclick = e => { e.stopPropagation(); FX.play('click'); setCard(!$('#card').classList.contains('mini')); };
 { let c = null; try { c = localStorage.getItem('lt_card'); } catch { } setCard(c === null ? innerWidth < 700 && innerHeight > innerWidth : c === '1'); }
@@ -8074,10 +8074,6 @@ $('#msLine')?.addEventListener('click', e => {
 });
 try { if (localStorage.getItem('lt_ms_fold')) $('#msLine')?.classList.add('fold'); } catch { }
 // 📜 today's quests box: as wide as the chat box
-// chat open: as wide as the chat · chat folded and quests folded: as short as the 💬 แชท button · otherwise its own width
-function qWidth() { const cb = $('#chatBox'), co = $('#cbOpen'), w = cb?.offsetWidth || ($('#card')?.classList.contains('mini') ? co?.offsetWidth : 0) || 0;
-  for (const q of ['#qBox', '#qline']) { const el = $(q); if (!el) continue; const v = w > 0 ? w + 'px' : ''; if (el.style.width !== v) w > 0 ? el.style.setProperty('width', v, 'important') : el.style.removeProperty('width'); } }
-if (window.ResizeObserver) { const ro = new ResizeObserver(qWidth); for (const q of ['#chatBox', '#cbOpen']) $(q) && ro.observe($(q)); }
 // 🤝 today's town co-op goal: everyone's progress together, and your share
 let COOPV = null;
 function coopHud(m) {
@@ -8944,7 +8940,7 @@ const NEWS = [
     '☰ ย้าย 👗 ตู้เสื้อผ้า 🐾 สัตว์เลี้ยง ⚙️ ตั้งค่า จากมือถือไปไว้ในปุ่ม ☰ เมนู',
   ] },
   { v: '2026-12-04msfold1', d: '4 ธ.ค.', items: [
-    '📖 ป้ายเนื้อเรื่องหลักกด ‹ หุบได้แล้ว (แตะ 📖 เพื่อขยาย) · ป้ายเควสต์วันนี้กว้างเท่ากล่องแชท (หุบแชทแล้วสั้นตาม)',
+    '📖 ป้ายเนื้อเรื่องหลักกด ‹ หุบได้แล้ว (แตะ 📖 เพื่อขยาย)',
   ] },
   { v: '2026-12-04mega50', d: '4 ธ.ค.', items: [
     '🛋️ ร้านเฟอร์นิเจอร์: เพิ่มอีก 28 ชิ้น! น้ำพุ ซุ้มกุหลาบ ตู้จดหมาย หน้าต่าง ม่าน กรอบรูป นาฬิกา ป้ายนีออน ฯลฯ หมุนได้ 4 ทิศ',
