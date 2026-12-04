@@ -7233,6 +7233,41 @@ function onMessage0(ws, raw) {
       if (!isAdmin(a) && muted(a)) return;
       { const c = TM.cheat(a, raw, dayKey()); if (c) { if (!c.again) joy(a, 3); return send(a, { t: 'egg', k: 'cheat', n: c.n, again: c.again ? 1 : 0 }); } }   // 📕 a cheat code from a tome page: only you see it
       { const r = recentChat.get(lk(a)) || []; r.push(raw); if (r.length > 8) r.shift(); recentChat.set(lk(a), r); }
+      const runChatEgg = (a0, raw0) => {
+        const h0 = areaId(a0);
+        const bdayN = npcs.find(n => n.fid && areaId(n) === h0 && dist(a0, n) <= 5 && FOLK_DEF[n.fid] && folkBday(FOLK_DEF[n.fid]));
+        const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : null;
+        const eg = EG.checkChat(raw0, {
+          hour: hourNow(),
+          rain: ev('rain'),
+          nearSquare: h0 === 'town' && ST.square && dist(a0, ST.square) <= 8,
+          nearFountain: h0 === 'town' && ST.wish && dist(a0, ST.wish) <= 7,
+          inTemple: h0 === 'temple',
+          inHaunt: h0 === 'haunt' || String(h0 || '').startsWith('r_haunt'),
+          inToxic: h0 === 'toxic',
+          bdayNpc: bdayDef ? bdayDef.name.replace(/\s*\(.*$/, '') : null,
+        });
+        if (!eg) return;
+        if (eg.id === 'ritual_3') {
+          const tNow = now();
+          for (const [uid, ts] of ritualLog) if (tNow - ts > 20000) ritualLog.delete(uid);
+          ritualLog.set(a0.id, tNow);
+          if (ritualLog.size >= 3) {
+            const ids = [...ritualLog.keys()]; ritualLog.clear();
+            const nms = [];
+            for (const uid of ids) { const u = online.get(uid); if (u) { nms.push(u.name); funEgg(u, 'ritual_3', {}, true); } }
+            feed(`🕯️ น้ำพุกลางเมืองสั่นสะเทือน... ${nms.slice(0, 3).join(', ')} เพิ่งปลุกบางอย่างขึ้นมา!`);
+          } else toast(a0, `🕯️ น้ำพุสั่นเบาๆ... เหมือนต้องมีคนช่วยเรียกพร้อมกันอีก ${3 - ritualLog.size} คน`, '🕯️');
+        } else if (eg.id === 'hood_5') {
+          const clue = EG.HOOD_LINES[Math.floor(Math.random() * EG.HOOD_LINES.length)];
+          funEgg(a0, 'hood_5', { clue }, true);
+        } else if (eg.id === 'chat_sathu') {
+          const e0 = eggOf(a0), dk = dayKey();
+          if (e0.sathuD !== dk) { e0.sathuD = dk; if (!funEgg(a0, 'chat_sathu')) { joy(a0, 10); addVirtue(a0, 5); markMe(a0); sendRoster(); toast(a0, '🙏 สาธุ! จิตใจผ่องใส ความสุข +10 · ความดี +5', '🙏'); } }
+        } else if (eg.id === 'chat_hbd' && bdayDef) {
+          if (funEgg(a0, 'chat_hbd', { npc: eg.npc })) folkAdd(a0, bdayDef, 3, '🎂 อวยพรวันเกิด');
+        } else funEgg(a0, eg.id, { name: a0.name }, true);
+      };
       if (m.ch === 'gang') {                  // gang chat: only members read it (orange), kept per gang
         const g = gangOf(a); if (!g) return toast(a, 'คุณยังไม่มีแก๊ง เข้าร่วมหรือตั้งแก๊งได้ในแอป 🏴', '🏴', false);
         if (!cd(a, 'gchat', 1200)) return;
@@ -7247,46 +7282,13 @@ function onMessage0(ws, raw) {
         chatLog.push(wm); if (chatLog.length > 40) chatLog.shift();
         for (const o of online.values()) if (!blocks(o, a)) send(o, wm); botHear(a, text, true); nbWelcomeChat(a);
         if (sig0337.until > now() && raw.includes('ฉันอยู่ตรงนี้')) { sig0337.until = 0; funEgg(a, 'signal_0337', { name: a.name }, true); feed(`📡✨ ${a.name} ตอบรับสัญญาณแทรก 03:37 เป็นคนแรกของเมือง!`); }
+        runChatEgg(a, raw);
         return quest(a, 'chat');            // the chat box has no 'near' tab now, so town chat counts for the chat quests
       }
       if (!cd(a, 'chat', 800)) return;
       const msg = { t: 'chat', id: a.id, name: a.name, av: a.avatar, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
       const here = areaId(a);
-      {
-        const bdayN = npcs.find(n => n.fid && areaId(n) === here && dist(a, n) <= 5 && FOLK_DEF[n.fid] && folkBday(FOLK_DEF[n.fid]));
-        const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : null;
-        const eg = EG.checkChat(raw, {
-          hour: hourNow(),
-          rain: ev('rain'),
-          nearSquare: here === 'town' && ST.square && dist(a, ST.square) <= 8,
-          nearFountain: here === 'town' && ST.wish && dist(a, ST.wish) <= 7,
-          inTemple: here === 'temple',
-          inHaunt: here === 'haunt' || String(here || '').startsWith('r_haunt'),
-          inToxic: here === 'toxic',
-          bdayNpc: bdayDef ? bdayDef.name.replace(/\s*\(.*$/, '') : null,
-        });
-        if (eg) {
-          if (eg.id === 'ritual_3') {
-            const tNow = now();
-            for (const [uid, ts] of ritualLog) if (tNow - ts > 20000) ritualLog.delete(uid);
-            ritualLog.set(a.id, tNow);
-            if (ritualLog.size >= 3) {
-              const ids = [...ritualLog.keys()]; ritualLog.clear();
-              const nms = [];
-              for (const uid of ids) { const u = online.get(uid); if (u) { nms.push(u.name); funEgg(u, 'ritual_3', {}, true); } }
-              feed(`🕯️ น้ำพุกลางเมืองสั่นสะเทือน... ${nms.slice(0, 3).join(', ')} เพิ่งปลุกบางอย่างขึ้นมา!`);
-            } else toast(a, `🕯️ น้ำพุสั่นเบาๆ... เหมือนต้องมีคนช่วยเรียกพร้อมกันอีก ${3 - ritualLog.size} คน`, '🕯️');
-          } else if (eg.id === 'hood_5') {
-            const clue = EG.HOOD_LINES[Math.floor(Math.random() * EG.HOOD_LINES.length)];
-            funEgg(a, 'hood_5', { clue }, true);
-          } else if (eg.id === 'chat_sathu') {
-            const e0 = eggOf(a), dk = dayKey();
-            if (e0.sathuD !== dk) { e0.sathuD = dk; if (!funEgg(a, 'chat_sathu')) { joy(a, 10); addVirtue(a, 5); markMe(a); sendRoster(); toast(a, '🙏 สาธุ! จิตใจผ่องใส ความสุข +10 · ความดี +5', '🙏'); } }
-          } else if (eg.id === 'chat_hbd' && bdayDef) {
-            if (funEgg(a, 'chat_hbd', { npc: eg.npc })) folkAdd(a, bdayDef, 3, '🎂 อวยพรวันเกิด');
-          } else funEgg(a, eg.id, { name: a.name }, true);
-        }
-      }
+      runChatEgg(a, raw);
       let heard = 0;
       for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && sameDim(a, o) && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
       const nb = bots().filter(n => n.area === here && dist(n, a) <= 14).length; heard += nb; botHear(a, text, false);
