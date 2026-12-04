@@ -76,7 +76,7 @@ for (const [k, it] of Object.entries(D.ITEMS)) {
 let event = null;                           // { id, text, until }
 let nextEventAt = Date.now() + (process.env.EVENT_NOW ? 2000 : 120_000);   // EVENT_NOW=1 starts an event right away (testing)
 const chatLog = [], sysLog = [];             // world chat / town announcements, kept apart so a burst of announcements never pushes the chat out
-let announceText = '🙏 ขออภัยในความไม่สะดวกจากการอัพเดทล่าสุด! ทีมงานแก้ระบบเซฟและร้านค้าครบแล้ว พร้อมมอบชดเชย 💎50 เพชรให้ชาวเมืองทุกคน (เข้าบัญชีอัตโนมัติ · รับได้ 1 ครั้ง/บัญชี)';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
+let announceText = '👻 ใหม่! ควิกแชทในบ้านผีสิง กดส่งสัญญาณเรียกเพื่อนได้ทันทีขณะหนีผี · 🙏 มอบชดเชย 💎50 เพชรเข้าบัญชีให้ชาวเมืองทุกคนแล้ว · ปรับระบบตรวจจับกันแจ้งเตือนผิดพลาดตอนขี่รถเร็ว';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
 const reqs = new Map();                     // pending requests (trade / heal / call)
 let nextId = 1, dirty = false;
 
@@ -1891,6 +1891,14 @@ function hgOp(a, m) {
   if (m.op === 'quit') { HG.leave(run, a.id); hgOut(a); return toast(a, '🏃 หนีออกจากบ้านผีสิงแล้ว (ยอมแพ้)', '🏚️', false); }
   if (m.op === 'pick') { const it = HG.pick(run, me); if (!it) return; const [nm0, ic] = HG.ITEMS[it.k], nm = it.k[0] === 'k' ? `${nm0} (เปิด${HG.keyRoom(run, +it.k[1])})` : nm0; for (const id of run.ids) { const o = online.get(id); if (o) toast(o, `${o === a ? 'คุณ' : a.name} เจอ${nm}!`, ic); } a.hgLast = ''; return; }
   if (m.op === 'revive') { const id = HG.revive(run, me, ps, now()); if (id == null) return; const o = online.get(id); if (o) { toast(o, `🧶 ${a.name} ผูกข้อมือเรียกขวัญให้แล้ว ลุกได้!`, '🙏'); place(o, o.x, o.y, true); } return toast(a, `🧶 ผูกข้อมือเรียกขวัญให้ ${o?.name || 'เพื่อน'} แล้ว`, '🙏'); }
+  if (m.op === 'qchat') {
+    if (!cd(a, 'hgqc', 1500, true)) return;
+    const QC = { ghost: '👻 ผีมา! ระวัง!', help: '🆘 ช่วยด้วย! โดนไล่/โดนแช่แข็ง!', key: '🔑 เจอกุญแจแล้ว!', item: '🕯️ เจอของทำพิธีแล้ว!', rite: '🙏 มาห้องศพทำพิธีกัน!', run: '🚪 หนีออกประตูเลย!' };
+    const text = QC[String(m.k || '')]; if (!text) return;
+    const rm = D.HAUNT.rooms[a.hgI]?.[me?.room]?.name || 'บ้านผีสิง';
+    for (const id of run.ids) { const o = online.get(id); if (o) send(o, { t: 'hgqc', id: a.id, name: a.name, room: rm, text }); }
+    return;
+  }
 }
 function hgAct(a, s) {
   const run = hgRun(a); if (!run) { hgOut(a); return; }
@@ -7036,7 +7044,7 @@ function move(a, m) {
   const swim = a.pose === 'fun' && a.fun?.k === 'pool';
   const trapped = d > 0.01 && D.blocked(a.x, a.y, D.RADIUS - 0.04) && !D.blocked(x, y, D.RADIUS - 0.04) && D.areaAt(x, y)?.id === D.areaAt(a.x, a.y)?.id && !swim;   // standing inside a wall margin (a bad seat spot): any step out to open ground is allowed
   if (d > a.mvb + 0.05) { if (d > a.mvb + 1.5) sus(a, 'speed'); return place(a, a.x, a.y); }   // (small overshoots are phone lag: only clear jumps are counted)
-  if ((swim ? !inPoolWater(x, y) : !trapped && !(riding(a)?.fly ? flyClear(a.x, a.y, x, y) : pathClear(a.x, a.y, x, y)) || D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > 1.2) sus(a, 'wall'); return place(a, a.x, a.y); }
+  if ((swim ? !inPoolWater(x, y) : !trapped && !(riding(a)?.fly ? flyClear(a.x, a.y, x, y) : pathClear(a.x, a.y, x, y)) || D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
   a.mvb -= d;
   if (d > 0.04 && (a.pose || a.chair >= 0 || a.bed >= 0 || a.desk >= 0) && a.fun?.k !== 'bumper' && !swim) standUp(a);   // (bumper cars are driven, swimmers swim: moving keeps you on)
   if (d > 0.04 && a.afk) { a.afk = false; sendRoster(); }
