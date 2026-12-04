@@ -8559,6 +8559,9 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega46', d: '4 ธ.ค.', items: [
+    '👗 ร้านแฟชั่นเรียงใหม่: ชุดที่ยังไม่ซื้ออยู่ข้างบน ชุดที่ซื้อแล้วลงไปรวมท้ายสุด หาชุดใหม่ง่ายขึ้น'
+  ] },
   { v: '2026-12-04mega45', d: '4 ธ.ค.', items: [
     '👗 ลองชุดในร้านแฟชั่นแล้วเห็นตัวอย่างชัดขึ้น! ตอนลองชุด ตัวละครของเราจะโผล่มาโชว์ชุดด้านบนจอ (เดิมถูกหน้าต่างร้านบังจนมองไม่เห็น)'
   ] },
@@ -9574,7 +9577,8 @@ function renderPanel(p) {
           const ok = ([id, o]) => (o.price || o.gems) && !o.nosale && (!o.g || o.g === me.gender || (me.outfits || []).includes(id));
           const tabs = `<div class="tabs ftabs">${CT.map(([k, l]) => { const n = Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === k).length; return B(`${l} <i class="tcnt">${n}</i>`, { fn: 'qtab', set: { oc: k } }, oc === k ? 'primary' : ''); }).join('')}</div>`;
           const cost = o => o.gems ? 1e12 + ofGems(o) : o.price;
-          return `<div class="looks rshop">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([, x], [, y]) => oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y)).map(([id, o]) => {
+          const ownd = id => (me.outfits || []).includes(id);
+          return `<div class="looks rshop">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([ia, x], [ib, y]) => { const ha = ownd(ia), hb = ownd(ib); if (ha !== hb) return ha - hb; return oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y); }).map(([id, o]) => {
           const has = (me.outfits || []).includes(id), on = me.outfit === id;
           return `<div class="look ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}${TRYON && TRYON.of === id ? ' trying' : ''}"><canvas data-of="${id}" data-try="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
         }).join('')}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
