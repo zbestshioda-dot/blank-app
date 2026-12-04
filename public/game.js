@@ -2030,16 +2030,16 @@ let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow') === '1'; 
 let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
 let dwN = 0, dwS = 0;
 function dprWatch(dt) {
-  if (!ECO || FX_LOW || document.hidden || performance.now() < 15e3) return;
-  const step1 = !DPR_LOW && DPR > 1.5;
-  dwN++; dwS += dt; if (dwS < (step1 ? 6 : 10)) return;
+  if (!ECO || FX_LOW || document.hidden || performance.now() < 10e3) return;
+  const step1 = !DPR_LOW && DPR > 1.15;
+  dwN++; dwS += dt; if (dwS < (step1 ? 3.5 : 6)) return;
   const fps = dwN / dwS; dwN = dwS = 0;
-  if (step1) { if (fps < 22) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow', '1'); } catch { } resize(); } return; }
-  if (fps < 20 && performance.now() > 30e3) { FX_LOW = true; try { localStorage.setItem('lt_fxlow', '1'); } catch { } }
+  if (step1) { if (fps < 26) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow', '1'); } catch { } resize(); } return; }
+  if (fps < 22 && performance.now() > 18e3) { FX_LOW = true; try { localStorage.setItem('lt_fxlow', '1'); } catch { } }
 }
 let cvNew = false;   // canvas just resized (cleared): draw it this frame even in battery saver, or Android flashes black/white
 function resize() {
-  DPR = Math.min(ECO && DPR_LOW ? 1.5 : 2, window.devicePixelRatio || 1);
+  DPR = Math.min(ECO ? (DPR_LOW ? 1.15 : 1.5) : 2, window.devicePixelRatio || 1);
   VW = innerWidth; VH = innerHeight;
   const w = Math.round(VW * DPR), h = Math.round(VH * DPR);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cvNew = true; }
@@ -2507,7 +2507,7 @@ function frame(t) {
   requestAnimationFrame(frame); placeBan(t);
   // battery saver: full 60 fps while you walk, touch or anything moves near you; 30 fps only when standing idle
   const idle = performance.now() - Math.max(lastInput, liveT) > 1500 && !joy;
-  if (ECO && !cvNew && (idle ? t - frameT < 30 : t - frameT < 14)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
+  if (ECO && !cvNew && (idle || DPR_LOW ? t - frameT < 31 : t - frameT < 20)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
   dlgTick();
   if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
   const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
@@ -2842,7 +2842,7 @@ function draw(t) {
   if (myRoom) drawRoomLabels(myRoom, X, Y, t);
   pfm('signs+fx');
   if (!myRoom) drawShafts(t, night);
-  else {                                   // indoors: warm lamp light from the middle of the room, darker corners
+  else if (!ECO && !FX_LOW) {              // indoors: warm lamp light from the middle of the room, darker corners
     const r = myRoom, cx = (r.x + r.w / 2) * TS + X, cy = (r.y + r.h / 2) * TS + Y, R0 = Math.max(r.w, r.h) * TS * .62;
     const gl = ctx.createRadialGradient(cx, cy - TS, TS, cx, cy, R0);
     gl.addColorStop(0, 'rgba(255,214,150,.10)'); gl.addColorStop(.7, 'rgba(255,200,140,0)'); gl.addColorStop(1, 'rgba(30,15,5,.28)');
@@ -2869,7 +2869,7 @@ function draw(t) {
   const fp = (performance.now() - fadeT) / 350;
   if (fp < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - fp})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('heads');
-  if (!ECO || t - (window.__miniT || 0) > 250) { window.__miniT = t; drawMini(); }
+  if (t - (window.__miniT || 0) > (ECO ? 400 : 100)) { window.__miniT = t; drawMini(); }
   pfm('minimap');
 }
 // 🍸 the night bar's show lights: the room is dimmed, coloured spotlights sweep the floor, a mirror ball throws sparkles and
@@ -3798,7 +3798,7 @@ function pDim(p) {
   }
   return 0;
 }
-function inMyDim(p) { const d = pDim(p); return d < 0 || d === myDim(); }
+function inMyDim(p) { if (WW.ph !== 'on' && ZN.ph !== 'on') return true; const d = pDim(p); return d < 0 || d === myDim(); }
 let zGroanT = 0;
 function drawZDecals(X, Y, t, A) {
   if (ZN.ph === 'on' && myDim() !== 1) return;
@@ -3921,6 +3921,7 @@ const wwHidden = id => (WW.hid || []).some(([i, u]) => i === id && u > wwNow());
 const wwBtnOf = id => wwIsWolf() ? WW_BTN[id] : wwHuman() && id === 'bagBtn' ? ['hide', '🎭', 'ปลอมตัว'] : null;   // humans: 🎭 pass for a nameless townsperson
 function wwCdLeft(k) { return Math.max(0, Math.ceil(((WW.sk?.[k + 'Cd'] || 0) - wwNow()) / 1000)); }
 function wwBtns() {
+  if (WW.ph !== 'on' && !$('#bagBtn')?.dataset.ww) return;
   for (const id of Object.keys(WW_BTN)) {
     const b = $('#' + id); if (!b) continue;
     if (id === 'actBtn') continue;   // (the action button is relabelled in the frame loop)
@@ -3988,6 +3989,7 @@ function drawSniff(X, Y, t) {
   sign(`🩸 ${best.name || ''} · ${Math.round(bd)} ม.`, cx, cy + TS * 1.05, { size: TS * .3, bg: 'rgba(175,14,24,.94)' });
 }
 function znHud() {
+  if (ZN.ph === 'off' && WW.ph === 'off') { const el = $('#znBar'); if (el && !el.classList.contains('hidden')) el.classList.add('hidden'); return; }
   const el = $('#znBar'); if (!el) return;
   znList();
   if (ZN.ph === 'off' && (WW.ph === 'warn' || WW.ph === 'on')) return wwHud(el);
@@ -4042,6 +4044,7 @@ function specGo(d) {
 }
 let specSent = 0;
 function specTick() {
+  if (ZN.ph !== 'on' && !specEl && !specId) return;
   const L = specList();
   { const want = specId && L?.includes(specId) ? specId : 0; if (want !== specSent && ws?.readyState === 1) { specSent = want; send({ t: 'spec', id: want }); } }   // tell the server who we watch (survivors see 👁 counts)
   if (!L?.length) { specId = 0; specEl?.remove(); specEl = null; return; }
@@ -5646,18 +5649,28 @@ function drawZonesOnMap(g, A, k, icons) {
   }
 }
 const outPos = (x, y) => { const r = roomOf(x, y); return r ? r.outside : { x, y }; };
+const MAP_IMG = {};
+function mapArt(id) {
+  if (!/^(town|housing|temple|toxic)$/.test(id || '')) return null;
+  if (!MAP_IMG[id]) {
+    const im = new Image(); im.src = `assets/maps/${id}.webp?v=69`;
+    im.onload = () => { try { drawMini(); if (typeof mapOpen !== 'undefined' && mapOpen === id) openMap(id); } catch {} };
+    MAP_IMG[id] = im;
+  }
+  return MAP_IMG[id].complete && MAP_IMG[id].naturalWidth ? MAP_IMG[id] : null;
+}
 function drawMini() {
   const m = P.get(myId); if (!m) return;
   const mapId = mapOf(areaOf(m.x, m.y)?.id), A = AREA[mapId], base = miniBase[mapId]; if (!base) return;
   // a window that follows you (the town grew too big to show whole): 70 x 52 tiles around you, clamped to the map
   // drawn at the screen's pixel density (max 2x) so it stays sharp on phones
-  const R = Math.min(2, Math.max(1, Math.round(devicePixelRatio || 1))), MW = 140, MH = 104, mini = $('#mini'); if (mini.width !== MW * R || mini.height !== MH * R) { mini.width = MW * R; mini.height = MH * R; }
+  const R = ECO ? 1 : Math.min(2, Math.max(1, Math.round(devicePixelRatio || 1))), MW = 140, MH = 104, mini = $('#mini'); if (mini.width !== MW * R || mini.height !== MH * R) { mini.width = MW * R; mini.height = MH * R; }
   const g = mini.getContext('2d'); g.setTransform(R, 0, 0, R, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#1b2a1e'; g.fillRect(0, 0, MW, MH);
   let mmK = 1;   // 🐺 a sniffing wolf sees the whole town shrunk into the minimap (dots stay big)
   if (WW.ph === 'on' && wwSniffing() && mapId === 'town') { mmK = Math.min(MW / base.width, MH / base.height); g.setTransform(mmK * R, 0, 0, mmK * R, (MW - base.width * mmK) / 2 * R, (MH - base.height * mmK) / 2 * R); }
   else { const q = outPos(m.rx, m.ry), fit = (c, size, view) => size <= view ? (size - view) / 2 : clamp(c - view / 2, 0, size - view);
     const ox = Math.round(fit((q.x - A.x) * 2, base.width, MW)), oy = Math.round(fit((q.y - A.y) * 2, base.height, MH)); g.setTransform(R, 0, 0, R, -ox * R, -oy * R); }
-  g.drawImage(base, 0, 0);
+  const _art = mapArt(mapId); if (_art) { g.imageSmoothingEnabled = true; g.drawImage(_art, 0, 0, base.width, base.height); g.imageSmoothingEnabled = false; } else g.drawImage(base, 0, 0);
   const tNow = performance.now();
   const wwOnMap = WW.ph === 'on' && (WW.me === 'wolf' || WW.me === 'alive'), sniff = wwSniffing(), wolfMe = wwIsWolf();
   for (const p of P.values()) {
@@ -8616,6 +8629,12 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega69', d: '4 ธ.ค.', items: [
+    '🗺️ โฉมใหม่! อัปเกรดมินิแมพและแผนที่ใหญ่ทั้ง 4 แมพ (ตัวเมือง, หมู่บ้านจัดสรร, วัด Lifetown และป่าพิษ) เป็นภาพพิกเซลอาร์ตมุมสูงเต็มรูปแบบ เห็นอาคารจริง ต้นไม้ บ่อน้ำ และเครื่องเล่นสวนสนุกครบทุกจุด!'
+  ] },
+  { v: '2026-12-04mega68', d: '4 ธ.ค.', items: [
+    '⚡ อัปเกรดประสิทธิภาพแก้แลคบนมือถือครั้งใหญ่: ลดภาระการวาดหน้าจอ (GPU) สูงสุด 44–67%, ลดการทำงานของมินิแมพและแสงในห้องที่กินเครื่อง และหยุดลูปเบื้องหลังที่ไม่จำเป็น ทำให้เดินและขี่รถลื่นขึ้นชัดเจน'
+  ] },
   { v: '2026-12-04mega67', d: '4 ธ.ค.', items: [
     '🔕 ซ่อนหน้าต่าง/แถบเวลา/ปุ่มดูเพื่อน/ป้ายจบกิจกรรมทั้งหมดสำหรับคนที่กด "ไม่เข้าร่วม" กิจกรรมหมาป่าและซอมบี้แล้ว ไม่มีหน้าต่างกิจกรรมกวนตาแน่นอน',
     '🩸 ปรับสกิลหมาป่าเป็น "ตามทางเลือด" (เห็นรอยเลือดสีแดงสดตามเส้นทางเดินของมนุษย์ทุกคน 10 วินาที) และอัปเกรดสกิล "⚡ วิ่งไวมาก" (พุ่งเร็วสุดขีด 6 วินาที พร้อมเอฟเฟกต์ออร่าความเร็ว!)'
@@ -11087,22 +11106,32 @@ function openMap(mapId, keepScroll) {
   const dpr = Math.min(2, devicePixelRatio || 1);
   c.width = W * k * dpr; c.height = H * k * dpr; c.style.width = W * k + 'px'; c.style.height = H * k + 'px';
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // ground: flat colours, trees as soft dots, roads drawn clearly
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const ch = G.map.tiles[A.y + y][A.x + x];
-    g.fillStyle = SNOW && '.TBomg'.includes(ch) ? '#e6edf5' : MAP_COL[ch === 'T' || ch === 'B' || ch === 'o' ? '.' : ch] || '#8cc56f'; g.fillRect(x * k, y * k, k + .6, k + .6);
-    if (ch === 'T') { g.fillStyle = '#4f8f43'; g.beginPath(); g.arc((x + .5) * k, (y + .5) * k, k * .45, 0, 7); g.fill(); }
+  const _bigArt = mapArt(A.id);
+  if (_bigArt) {
+    g.imageSmoothingEnabled = true; g.drawImage(_bigArt, 0, 0, W * k, H * k);
+  } else {
+    // ground: flat colours, trees as soft dots, roads drawn clearly
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const ch = G.map.tiles[A.y + y][A.x + x];
+      g.fillStyle = SNOW && '.TBomg'.includes(ch) ? '#e6edf5' : MAP_COL[ch === 'T' || ch === 'B' || ch === 'o' ? '.' : ch] || '#8cc56f'; g.fillRect(x * k, y * k, k + .6, k + .6);
+      if (ch === 'T') { g.fillStyle = '#4f8f43'; g.beginPath(); g.arc((x + .5) * k, (y + .5) * k, k * .45, 0, 7); g.fill(); }
+    }
+    drawZonesOnMap(g, A, k, false);
   }
-  drawZonesOnMap(g, A, k, false);
   const L = (x, y) => [(x - A.x) * k, (y - A.y) * k];
   const places = [], dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-  // buildings as clean blocks
+  // buildings as clean blocks (or subtle highlight rings when illustrated map art is active)
   for (const b of G.map.buildings) {
     if (b.x < A.x || b.x >= A.x + A.w || b.y < A.y || b.y >= A.y + A.h) continue;   // (the estate's houses sit above the temple: same columns)
     const [bx, by] = L(b.x, b.y), mineHouse = b.house !== undefined && (me.house === b.house || me.rent?.idx === b.house);
-    g.fillStyle = b.renov ? '#d9a21f' : b.deco ? '#b9a48f' : b.house !== undefined ? (mineHouse ? '#f2b636' : '#d98f6a') : isOpen(b.id) ? '#4d5b7a' : '#7a4a4a';
-    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1;
-    g.beginPath(); g.roundRect(bx + 1, by + 1, b.w * k - 2, b.h * k - 2, Math.min(6, k)); g.fill(); g.stroke();
+    if (!_bigArt) {
+      g.fillStyle = b.renov ? '#d9a21f' : b.deco ? '#b9a48f' : b.house !== undefined ? (mineHouse ? '#f2b636' : '#d98f6a') : isOpen(b.id) ? '#4d5b7a' : '#7a4a4a';
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1;
+      g.beginPath(); g.roundRect(bx + 1, by + 1, b.w * k - 2, b.h * k - 2, Math.min(6, k)); g.fill(); g.stroke();
+    } else if (mineHouse) {
+      g.strokeStyle = '#ffd43b'; g.lineWidth = 2.5;
+      g.beginPath(); g.roundRect(bx, by, b.w * k, b.h * k, Math.min(6, k)); g.stroke();
+    }
     if (b.deco || !b.st) { if (b.label) { g.font = `${Math.max(9, k * .8)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.icon, bx + b.w * k / 2, by + b.h * k / 2); } continue; }
     const h = b.house !== undefined ? houseInfo(b) : null;
     places.push({ key: STN('door_' + b.id) ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
@@ -11527,7 +11556,7 @@ function farmHud() {
   const m = P.get(myId); if (m) { const cm = camera(); el.style.setProperty('--px', Math.round(m.rx * TS - cm.x) + 'px'); el.style.setProperty('--py', Math.round(m.ry * TS - cm.y - TS * .7) + 'px'); }
   el.classList.remove('hidden');
 }
-setInterval(() => { try { if (G && me) farmHud(); } catch (e) { } }, 120);
+setInterval(() => { try { if (G && me && (near?.type === 'yfield' || $('#farmHud'))) farmHud(); } catch (e) { } }, 250);
 function soilBedOf(h, k) {
   const cell = o => { const p = furnPos(h, o); return p && p[0] === 9 && G.shop.furniture[fbase(o)]?.tile ? `${Math.floor(p[1])},${Math.round(p[2]) - 1}` : null; };
   const at = new Map(); for (const o of h[2]) { const c = cell(o); if (c) at.set(c, o); }
