@@ -8052,7 +8052,7 @@ function chatBody() {
 // 📕 one line under today's quests: where the main story is at; tap opens it
 function msHud() {
   const el = $('#msLine'), v = MSV; if (!el) return;
-  const qb = $('#qBox'); if (qb && el.parentElement === qb && qb.parentElement) qb.parentElement.insertBefore(el, qb);
+  const qb = $('#qBox'); if (qb && el.parentElement === qb && qb.parentElement) qb.parentElement.insertBefore(el, qb.nextSibling);   // 📖 under today's quests
   el.classList.toggle('hidden', !v);
   if (v && (v.end || !v.step)) el.innerHTML = `<i>📕</i><span><b>สาย 99 · จบรอบที่ ${v.run || 1} แล้ว</b><em>แตะดูย้อนหลัง · สมุดฉากจบ · เล่นรอบใหม่</em></span><u class="msFold">‹</u>`;
   if (chatNew()) { $('#phoneBtn')?.classList.add('has'); if (msHud.k !== chatKey()) { msHud.k = chatKey(); toast('💬 มีข้อความใหม่ในมือถือ', '💬', false); try { FX.play('chime'); navigator.vibrate?.(60); } catch { } } }
@@ -8940,7 +8940,7 @@ const NEWS = [
     '☰ ย้าย 👗 ตู้เสื้อผ้า 🐾 สัตว์เลี้ยง ⚙️ ตั้งค่า จากมือถือไปไว้ในปุ่ม ☰ เมนู',
   ] },
   { v: '2026-12-04msfold1', d: '4 ธ.ค.', items: [
-    '📖 ป้ายเนื้อเรื่องหลักกด ‹ หุบได้แล้ว (แตะ 📖 เพื่อขยาย)',
+    '📖 ป้ายเนื้อเรื่องหลักย้ายไปอยู่ใต้ 📜 เควสต์วันนี้ และกด ‹ หุบได้แล้ว (แตะ 📖 เพื่อขยาย)',
   ] },
   { v: '2026-12-04mega50', d: '4 ธ.ค.', items: [
     '🛋️ ร้านเฟอร์นิเจอร์: เพิ่มอีก 28 ชิ้น! น้ำพุ ซุ้มกุหลาบ ตู้จดหมาย หน้าต่าง ม่าน กรอบรูป นาฬิกา ป้ายนีออน ฯลฯ หมุนได้ 4 ทิศ',
