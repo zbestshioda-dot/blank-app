@@ -58,6 +58,7 @@ const hhmm = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.
 // ------------------------------------------------------------------ state
 let ws, G = null, lastHouses = '', lastCondo = '';
 let me = null, wd = null, myId = 0;
+let TRYON = null;   // 👗 fashion shop: client-only try-on (my own character wears this outfit until I buy / close / tap again)
 const P = new Map();                    // id -> player sprite
 let clockOff = 0;
 let panel = null, panelSig = '', tarotSeen = '';
@@ -2746,7 +2747,7 @@ function draw(t) {
   for (const p of P.values()) if (vis(p.rx, p.ry, 3)) {
     if (p.ps && P.get(p.ps)?.veh) continue;   // passengers are drawn with the bike / inside the car they ride in
     const rs = p.pose === 'fun' && p.fn ? STN('ride_' + String(p.fn).split(':')[0]) : null;   // riders are drawn with their ride (in front of it; behind the shooting counter)
-    ents.push([rs ? (rs.k === 'shooting' ? (RIDE_IMG() ? rideBottom(rs) + .4 : rs.cy - rs.h / 2 + .4) : rs.k === 'bumper' || rs.k === 'pool' ? p.ry + .3 : rideBottom(rs) + .2) : p.ry + .3 + (p.veh && G.shop?.vehicles?.[p.veh]?.fly && !roomOf(p.x, p.y) ? 1e5 : 0), 4, p]);
+    ents.push([rs ? (rs.k === 'shooting' ? (RIDE_IMG() ? rideBottom(rs) + .4 : rs.cy - rs.h / 2 + .4) : rs.k === 'bumper' || rs.k === 'pool' ? p.ry + .3 : rideBottom(rs) + .2) : p.ry + .3 + (p.veh && G.shop?.vehicles?.[p.veh]?.fly && !roomOf(p.x, p.y) ? 1e5 : 0), 4, (TRYON && p.id === myId) ? { ...p, of: TRYON.of, dye: 0 } : p]);
   }   // helicopters fly over the roofs
   for (const p of P.values()) { const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
   { const q = lostDog(); if (q && vis(q.x, q.y, 3)) ents.push([q.y + .3, 6, q]); }
@@ -5624,10 +5625,20 @@ function openPanel(p) {
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
   if (!panel) FX.play('open');
-  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) TRYON = null; panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
-function closePanel() { if (panel) FX.play('close'); panel = null; $('#panel').classList.add('hidden'); }
+function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = null; $('#panel').classList.add('hidden'); }
+// 👗 fashion shop: try an outfit on your own in-world character (client-only, no server state). Tap again / buy / close to revert.
+function tryOnToggle(id, root) {
+  if (!G?.outfitDefs?.[id]) return;
+  TRYON = (TRYON && TRYON.of === id) ? null : { of: id, dye: 0 };
+  FX.play('click');
+  (root || document).querySelectorAll('.look.trying').forEach(e => e.classList.remove('trying'));
+  if (TRYON) { try { (root || document).querySelector(`canvas[data-try="${CSS.escape(id)}"]`)?.closest('.look')?.classList.add('trying'); } catch { }
+    toast(`👗 กำลังลองชุด "${ofName(G.outfitDefs[id]) || id}" — มองตัวละครด้านบน · แตะชุดเดิมเพื่อยกเลิก`, '👀');
+  } else toast('↩️ เลิกลองชุด กลับไปชุดเดิม', '👚');
+}
 // phones: when the keyboard closes the browser can leave the whole page pushed up; put it back
 addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) { if (scrollY || document.documentElement.scrollTop) scrollTo(0, 0); } }, 80));
 // a finger on the panel (tap or scroll): hold redraws until it lifts, so taps are not lost and lists do not jump back
@@ -5785,6 +5796,7 @@ function bindPanel(root) {
     FX.play('click');
     const m = JSON.parse(b.dataset.m);
     if (m.fn) return FN[m.fn](m, root);
+    if (m.t === 'act' && m.a === 'outfit') TRYON = null;   // 👗 bought / wore it: show the real outfit, not the try-on
     send(m);
   });
   if (root.querySelector('.bagSlots')) bagDrag(root);
@@ -5806,6 +5818,7 @@ function bindPanel(root) {
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
   root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
   root.querySelectorAll('[data-of]').forEach(drawOfCv);
+  root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character
   const ms = root.querySelector('#mSearch'); if (ms) ms.oninput = () => { panel.q = ms.value; refreshPanel(true); }; const mq = root.querySelector('#mqIn'); if (mq) mq.oninput = () => { panel.mq = mq.value; refreshPanel(true); };
 }
 // ------------------------------------------------------------------ 🎪 the temple fair: stalls and lights drawn from assets/fair.webp, and the
@@ -8526,6 +8539,10 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega44', d: '4 ธ.ค.', items: [
+    '👗 ลองชุดก่อนซื้อ! แตะชุดในร้านแฟชั่น ตัวละครของเราจะลองใส่ให้เห็นจริงในเมือง · แตะชุดเดิมอีกที / กดซื้อ / ปิดหน้าต่าง เพื่อเลิกลอง',
+    '🪙 แก้อีสเตอร์เอ้ก "กระเป๋าว่าง 0 LC" — บริจาคเงินสดให้ขอทานจนเหลือ 0 บาทเป๊ะ ก็รับรางวัลได้แล้ว (เดิมบางทางไม่ติด)'
+  ] },
   { v: '2026-12-04mega43', d: '4 ธ.ค.', items: [
     '🎨 เพิ่มภาพประกอบคัตซีนเนื้อเรื่องหลักแยกรายฉากเพิ่มอีก 8 ภาพ (รวมครบ 17 ภาพ!) เปลี่ยนภาพอัตโนมัติตามบทสนทนาทุกฉาก ทั้งโรงพยาบาล, ท่าน้ำ, ศาลา, สถานีตำรวจ, วัด, สระบัว และลานน้ำพุ รวมถึงเปลี่ยนภาพตามฉากตอนกด 🎬 ดูย้อนหลังด้วย!'
   ] },
@@ -9536,7 +9553,7 @@ function renderPanel(p) {
           const cost = o => o.gems ? 1e12 + ofGems(o) : o.price;
           return `<div class="looks rshop">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([, x], [, y]) => oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y)).map(([id, o]) => {
           const has = (me.outfits || []).includes(id), on = me.outfit === id;
-          return `<div class="look ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
+          return `<div class="look ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}${TRYON && TRYON.of === id ? ' trying' : ''}"><canvas data-of="${id}" data-try="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
         }).join('')}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
@@ -12244,6 +12261,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { nbFirstFish, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
+window.__lt = { nbFirstFish, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
