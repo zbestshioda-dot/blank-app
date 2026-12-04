@@ -1,7 +1,7 @@
 """Cut the 20 four-view furniture sheets (tools/sheets/f4/f4_NN.jpg: 4 rows x 4 cols on magenta; cols = front, side, back, side)
 into the atlas as xf_<id>, xf_<id>_s, xf_<id>_b (front / side / back, one scale per item) and print the server/data.js lines.
 
-    python3 tools/add_furn4.py [--preview out.png] && node tools/build_snow_atlas.js && python3 tools/build_half_atlas.py   (then bump atlas ?v= in game.js)
+    python3 tools/add_furn4.py a|b    (all steps: cut, atlases, shop lines in server/data.js; then bump atlas ?v= + NEWS in game.js)
 """
 import json, os, sys
 import numpy as np
@@ -58,6 +58,50 @@ ITEMS = [
 ]
 VIEWS = ['', '_s', '_b']
 
+ITEMS_B = [
+ ('ksink', 'เคาน์เตอร์ซิงก์ล้างจานไม้', '🚰', 4500, 1, 'kitchen', 2.2, R), ('kmarb', 'เคาน์เตอร์หินอ่อนพร้อมเขียง', '🔪', 5500, 1, 'kitchen', 2.2, R),
+ ('kstv', 'เตาแก๊สพร้อมเตาอบสีครีม', '🍳', 6000, 1, 'kitchen', 1.2, R), ('kisl', 'เคาน์เตอร์ท็อปไม้ตู้น้ำเงิน', '🍽️', 6500, 1, 'kitchen', 2.2, R),
+ ('kfrg', 'ตู้เย็นมิ้นต์ติดแม่เหล็ก', '🧊', 7000, 1, 'kitchen', 1.0, R), ('kfr2', 'ตู้เย็นสองประตูสีเงิน', '🧊', 14000, 2, 'kitchen', 1.3, R),
+ ('khut', 'ตู้โชว์จานชามไม้', '🍽️', 9000, 1, 'kitchen', 1.5, R), ('kwin', 'ตู้ไวน์ไม้เข้ม', '🍷', 12000, 2, 'live', 1.5, R),
+ ('ttab', 'โต๊ะไม้ซี่ยาว', '🪵', 4000, 1, 'kitchen', 1.8, R), ('trnd', 'โต๊ะกลมผ้าขาวพร้อมแจกัน', '🌹', 5000, 1, 'kitchen', 1.5, R),
+ ('tmar', 'โต๊ะหินอ่อนขาทอง', '⬜', 9000, 1, 'kitchen', 1.8, R), ('tstl', 'สตูลกลมไม้', '🟤', 1200, 0, 'kitchen', 0.9, R),
+ ('cwin', 'เก้าอี้ไม้ซี่โค้ง', '🪑', 2500, 1, 'kitchen', 0.9, R), ('cred', 'เก้าอี้ไม้เบาะแดง', '🪑', 3000, 1, 'kitchen', 0.9, R),
+ ('cbar', 'เก้าอี้บาร์สูง', '🪑', 2800, 1, 'kitchen', 0.8, R), ('cbnc', 'ม้านั่งยาวไม้', '🪑', 3500, 1, 'live', 1.8, R),
+ ('khod', 'เตาไฟฟ้าพร้อมเครื่องดูดควัน', '🍳', 12000, 1, 'kitchen', 1.3, R), ('kcrt', 'รถเข็นเสิร์ฟพร้อมจานช้อน', '🛒', 5000, 1, 'kitchen', 1.5, R),
+ ('kcof', 'เคาน์เตอร์เครื่องชงกาแฟ', '☕', 9000, 1, 'kitchen', 1.5, R), ('ktrs', 'ถังขยะแยกสแตนเลส', '🗑️', 1800, 0, 'kitchen', 0.9, R),
+ ('dwrk', 'โต๊ะทำงานไม้โคมทอง', '💡', 9000, 1, 'live', 2.0, R), ('dgam', 'โต๊ะเกมมิ่งไฟนีออน', '🖥️', 16000, 1, 'fun', 2.0, R),
+ ('dlap', 'โต๊ะขาวพร้อมแล็ปท็อป', '💻', 6000, 1, 'live', 1.8, R), ('dexe', 'โต๊ะผู้บริหารไม้เข้ม', '🖋️', 18000, 2, 'live', 2.2, R),
+ ('hgam', 'เก้าอี้เกมมิ่งดำแดง', '🎮', 9000, 2, 'fun', 1.0, R), ('hpnk', 'เก้าอี้เกมมิ่งชมพูหูแมว', '🐱', 9000, 2, 'fun', 1.0, R),
+ ('hoff', 'เก้าอี้ออฟฟิศตาข่าย', '💺', 5000, 1, 'live', 1.0, R), ('hbos', 'เก้าอี้ผู้บริหารหนังน้ำตาล', '💺', 14000, 3, 'live', 1.1, R),
+ ('sbk', 'ชั้นหนังสือไม้สามชั้น', '📚', 6000, 1, 'live', 1.8, R), ('scub', 'ชั้นช่องลังสีสดใส', '🗂️', 5500, 1, 'live', 1.8, R),
+ ('sind', 'ชั้นอุตสาหกรรมวางแฟ้มและลัง', '🗄️', 7000, 1, 'live', 2.0, R), ('sarc', 'ตู้เกมอาร์เคด', '🕹️', 24000, 2, 'fun', 1.2, R),
+ ('ffil', 'ตู้เก็บแฟ้มเหล็ก', '🗄️', 6000, 1, 'live', 1.3, R), ('fprt', 'เครื่องพิมพ์บนตู้ไม้', '🖨️', 7500, 1, 'live', 1.3, R),
+ ('fwb', 'ไวท์บอร์ดกราฟล้อเลื่อน', '📊', 6500, 1, 'live', 1.6, R), ('fshr', 'เครื่องทำลายเอกสาร', '📄', 3500, 0, 'live', 0.9, R),
+ ('aeas', 'ขาตั้งภาพวาดทิวทัศน์', '🎨', 5000, 1, 'deco', 1.2, R), ('adft', 'โต๊ะเขียนแบบพิมพ์เขียว', '📐', 9000, 1, 'live', 1.6, R),
+ ('arng', 'ไมค์สตรีมไฟวงแหวน', '🎙️', 4500, 1, 'fun', 0.8, R), ('adis', 'ตู้โชว์โมเดลไฟนีออน', '🧸', 15000, 2, 'fun', 1.5, R),
+ ('bclw', 'อ่างอาบน้ำขาสิงห์ทอง', '🛁', 11000, 2, 'bath', 1.9, R), ('bhot', 'อ่างออนเซ็นไม้มีไอน้ำ', '♨️', 16000, 3, 'bath', 1.9, R),
+ ('bjac', 'อ่างจากุซซี่สีขาว', '🫧', 18000, 3, 'bath', 1.8, R), ('bsho', 'ห้องอาบน้ำกระจกกรอบดำ', '🚿', 9000, 1, 'bath', 1.2, R),
+ ('ssnk', 'อ่างล้างหน้าขาตั้งเซรามิก', '🚰', 2500, 1, 'bath', 0.9, R), ('svan', 'ชุดอ่างล้างหน้ากระจกไม้', '🪞', 6000, 1, 'bath', 1.4, R),
+ ('sdbl', 'อ่างล้างหน้าคู่หินอ่อน', '🚰', 12000, 2, 'bath', 1.9, R), ('sgrn', 'อ่างล้างหน้าตู้เขียวมิ้นต์', '🚰', 5500, 1, 'bath', 1.4, R),
+ ('ytoi', 'ชักโครกขาว', '🚽', 1800, 0, 'bath', 0.8, R), ('ysmt', 'ชักโครกอัจฉริยะมีรีโมต', '🚽', 5000, 1, 'bath', 1.0, R),
+ ('yold', 'ชักโครกถังสูงโบราณ', '🚽', 4000, 0, 'bath', 0.9, R), ('ybid', 'บิเดต์', '🚽', 2000, 0, 'bath', 0.8, R),
+ ('wmch', 'เครื่องซักผ้าฝาหน้า', '🧺', 6500, 1, 'bath', 1.1, R), ('wstk', 'เครื่องซัก-อบซ้อนชั้น', '🧺', 11000, 1, 'bath', 1.1, R),
+ ('wirn', 'โต๊ะรีดผ้าพร้อมเตารีด', '👔', 2500, 0, 'bath', 1.7, R), ('wdry', 'ราวตากผ้าพับได้', '🧦', 1800, 0, 'bath', 1.3, R),
+ ('xtwl', 'ราวผ้าขนหนูไม้', '🧖', 1800, 1, 'bath', 1.0, R), ('xcab', 'ตู้เก็บของห้องน้ำบานเกล็ด', '🚪', 4500, 1, 'bath', 1.1, R),
+ ('xsau', 'ม้านั่งซาวน่าพร้อมถังไม้', '🧖', 4200, 1, 'bath', 1.6, R), ('xcrt', 'รถเข็นผ้าเช็ดตัวและสบู่', '🧼', 3000, 1, 'bath', 1.0, R),
+ ('mcsh', 'เคาน์เตอร์แคชเชียร์ไม้', '💰', 6000, 1, 'live', 1.8, R), ('mcak', 'ตู้โชว์เค้กและขนมอบ', '🍰', 12000, 1, 'kitchen', 1.8, R),
+ ('mgel', 'ตู้ไอศกรีมเจลาโต้', '🍨', 14000, 1, 'kitchen', 1.8, R), ('mboa', 'ป้ายกระดานดำร้านกาแฟ', '🪧', 1800, 1, 'deco', 0.9, R),
+ ('nbrd', 'ชั้นขนมปังไม้', '🥖', 6500, 1, 'kitchen', 1.5, R), ('nfru', 'แผงผักและผลไม้ไม้', '🥕', 6500, 1, 'kitchen', 1.7, R),
+ ('ngro', 'ชั้นสินค้าของชำ', '🥫', 7500, 1, 'kitchen', 1.5, R), ('nflo', 'แผงดอกไม้กระถาง', '🌻', 6000, 1, 'deco', 1.7, R),
+ ('ocl', 'ราวแขวนเสื้อผ้าล้อเลื่อน', '👗', 5500, 1, 'deco', 2.0, R), ('oman', 'หุ่นโชว์ชุดเดรสแดง', '👗', 3500, 1, 'deco', 0.9, R),
+ ('obar', 'เก้าอี้ตัดผมสีแดง', '💈', 12000, 2, 'live', 1.0, R), ('omir', 'โต๊ะเสริมสวยกระจกไดร์เป่าผม', '💇', 8000, 1, 'bed', 1.6, R),
+ ('pven', 'ตู้กดน้ำอัตโนมัติ', '🥤', 9000, 1, 'fun', 1.0, R), ('pgac', 'ตู้กาชาปองแดงขาว', '🎰', 8000, 1, 'fun', 1.0, R),
+ ('pcla', 'ตู้คีบตุ๊กตาสีชมพู', '🧸', 12000, 1, 'fun', 1.1, R), ('patm', 'ตู้ ATM', '🏧', 12000, 1, 'deco', 1.0, R),
+ ('qbth', 'โซฟาบูธร้านอาหารสีแดง', '🛋️', 9000, 2, 'live', 1.8, R), ('qtab', 'โต๊ะร้านอาหารขาเหล็กดำ', '🍽️', 4000, 1, 'kitchen', 1.6, R),
+ ('qchr', 'เก้าอี้คาเฟ่หวายสไตล์ปารีส', '🪑', 4000, 1, 'live', 0.9, R), ('qcrt', 'รถเข็นกาแฟหลังคาลายทาง', '☕', 12000, 1, 'live', 1.8, R),
+]
+SETS = {'a': (ITEMS, 'f4', 'xf_', 'f4_'), 'b': (ITEMS_B, 'g4', 'xg_', 'g4_')}
+
 def cut(sheet, r, c):
     """the item in grid cell (r, c): every blob whose centre is inside, cropped"""
     lab, n = ndimage.label(ndimage.binary_closing(~bg(sheet, False), iterations=2))
@@ -65,7 +109,7 @@ def cut(sheet, r, c):
 
 def cells(path):
     sheet = np.asarray(Image.open(path).convert('RGB')).astype(int); fg = ~bg(sheet, False)
-    lab, n = ndimage.label(ndimage.binary_closing(fg, iterations=2))
+    lab, n = ndimage.label(ndimage.binary_closing(fg, iterations=1))
     cm = ndimage.center_of_mass(np.ones_like(lab), lab, range(1, n + 1)); sz = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
     S = sheet.shape[0] // 4; out = {}
     for k, ((cy, cx), s) in enumerate(zip(cm, sz)):
@@ -77,17 +121,17 @@ def cells(path):
         im = Image.fromarray(np.dstack([sheet, np.where(keep, 255, 0)]).astype(np.uint8)); ims[rc] = im.crop(im.getbbox())
     return ims
 
-def main():
+def main(items, pre, sh):
     prev = '--preview' in sys.argv
     atlas = Image.open(IMG).convert('RGBA'); data = json.load(open(JS))
     x, y, rowh, placed, pv = 0, data['size'][1] + 2, 0, [], []
-    for n, (iid, name, icon, price, com, cat, wt, nv) in enumerate(ITEMS):
-        if n % 4 == 0: ims = cells(os.path.join(D, f'f4_{n // 4 + 1:02d}.jpg'))
+    for n, (iid, name, icon, price, com, cat, wt, nv) in enumerate(items):
+        if n % 4 == 0: ims = cells(os.path.join(D, f'{sh}{n // 4 + 1:02d}.jpg'))
         r = n % 4; views = [ims[(r, c)] for c in range(nv)]; k = wt * TILE / views[0].width
         for v, im in zip(VIEWS, views):
             im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
             if x + im.width > atlas.width: x, y, rowh = 0, y + rowh + 2, 0
-            placed.append((f'xf_{iid}{v}', x, y, im)); x += im.width + 2; rowh = max(rowh, im.height)
+            placed.append((f'{pre}{iid}{v}', x, y, im)); x += im.width + 2; rowh = max(rowh, im.height)
     if prev:
         W = 1500; pm = Image.new('RGBA', (W, 3000), (90, 140, 90, 255)); px = py = rh = 0
         for _, _, _, im in placed:
@@ -101,10 +145,18 @@ def main():
     out.save(IMG, 'WEBP', quality=92, method=6); json.dump(data, open(JS, 'w'), separators=(',', ':'))
     print('added', len(placed), 'atlas', out.size)
 
-def lines():
-    for iid, name, icon, price, com, cat, wt, nv in ITEMS:
-        rot = ', '.join(f"'xf_{iid}{v}'" for v in VIEWS[:nv])
-        print(f"  f4{iid}: {{ name: '{name} 🔄', icon: '{icon}', price: {price}, comfort: {com}, cat: '{cat}', spr: 'xf_{iid}', rot: [{rot}] }},")
+def lines(items, idp, pre):
+    return ''.join(f"  {idp}{i[0]}: {{ name: '{i[1]} 🔄', icon: '{i[2]}', price: {i[3]}, comfort: {i[4]}, cat: '{i[5]}', spr: '{pre}{i[0]}', "
+                   f"rot: [{', '.join(repr(pre + i[0] + v) for v in VIEWS[:i[7]])}] }},\n" for i in items)
 
-if __name__ == '__main__':
-    lines() if '--lines' in sys.argv else main()
+if __name__ == '__main__':   # one command: python3 tools/add_furn4.py b   (cuts, builds all atlases, adds the shop lines to server/data.js)
+    import subprocess
+    items, idp, pre, sh = SETS[sys.argv[1]]
+    main(items, pre, sh)
+    if '--preview' in sys.argv: sys.exit()
+    R_ = os.path.join(os.path.dirname(__file__), '..')
+    subprocess.run(['node', 'tools/build_snow_atlas.js'], cwd=R_, check=True); subprocess.run(['python3', 'tools/build_half_atlas.py'], cwd=R_, check=True)
+    subprocess.run('git checkout -- public/assets/atlas_tex.webp public/assets/atlas_snow_tex.webp $(git ls-files -m public/assets/bld)', shell=True, cwd=R_)   # re-encoded copies of old sprites: keep the old files
+    p = os.path.join(R_, 'server', 'data.js'); t = open(p).read(); a = "  // 🛋️ shop sets 2026-11-23 (2): Thai house"
+    assert a in t and idp + items[0][0] + ':' not in t
+    open(p, 'w').write(t.replace(a, f"  // 🛋️ 4-view set {sys.argv[1]} 2026-12-04 (tools/add_furn4.py {sys.argv[1]})\n" + lines(items, idp, pre) + a, 1))
