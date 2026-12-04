@@ -2145,7 +2145,7 @@ function onTap(sx, sy) {
   }
   let hit = null, hd = .8;
   for (const p of P.values()) {
-    if (p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
+    if (!inMyDim(p) || p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.rx - wx, (p.ry - .35) - wy); if (d < hd) { hd = d; hit = p; }
   }
   if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
@@ -2221,7 +2221,7 @@ function nearestPerson(r = 3) {
   const m = P.get(myId); if (!m) return null; const here = areaOf(m.x, m.y)?.id;
   let best = null, bd = r;
   for (const p of P.values()) {
-    if (p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
+    if (!inMyDim(p) || p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
   }
   return best;
@@ -2745,12 +2745,12 @@ function draw(t) {
     if (F && vis(F.cx, F.bv - 6, 16)) { loadWat(); if (WIMG) { const n = Math.ceil(F.w); for (let i = 0; i < n; i++) { const xm = F.x0 + i + .5, d = Math.min(1, Math.abs(xm - F.cx) / F.hw); ents.push([F.bv - F.lv * d + .05, 13, { s, i }]); } } else ents.push([s.y + 2.2, 13, { s }]); } }
   { const g = G.parkArch; if (A?.id === 'town' && g && vis(g.x, g.y, 8)) ents.push([g.y, 10, { x: g.x, y: g.y - .7, id: 'gate_park' }]); }
   if (A?.id === 'town' && G.ranch && vis((G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2, 20)) for (const q of ranchAnimals(Date.now() + clockOff)) ents.push([q.y, 40, q]);   // the amusement park's arch over the walk from the avenue
-  for (const p of P.values()) if (vis(p.rx, p.ry, 3)) {
+  for (const p of P.values()) if (inMyDim(p) && vis(p.rx, p.ry, 3)) {
     if (p.ps && P.get(p.ps)?.veh) continue;   // passengers are drawn with the bike / inside the car they ride in
     const rs = p.pose === 'fun' && p.fn ? STN('ride_' + String(p.fn).split(':')[0]) : null;   // riders are drawn with their ride (in front of it; behind the shooting counter)
     ents.push([rs ? (rs.k === 'shooting' ? (RIDE_IMG() ? rideBottom(rs) + .4 : rs.cy - rs.h / 2 + .4) : rs.k === 'bumper' || rs.k === 'pool' ? p.ry + .3 : rideBottom(rs) + .2) : p.ry + .3 + (p.veh && G.shop?.vehicles?.[p.veh]?.fly && !roomOf(p.x, p.y) ? 1e5 : 0), 4, p]);
   }   // helicopters fly over the roofs
-  for (const p of P.values()) { const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
+  for (const p of P.values()) { if (!inMyDim(p)) continue; const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
   { const q = lostDog(); if (q && vis(q.x, q.y, 3)) ents.push([q.y + .3, 6, q]); }
   { const q = thiefNpc(); if (q && vis(q.rx, q.ry, 3)) ents.push([q.ry + .3, 4, q]); }
   misEnts(ents, vis); detEnts(ents, vis);
@@ -3777,9 +3777,32 @@ function drawZombie(p, X, Y, t) {
   ctx.drawImage(zbImg, col * ZB.w, row * ZB.h, ZB.w, ZB.h, -ZB.feet[0] * k, -ZB.feet[1] * k, w, h);
   ctx.restore();
 }
+// 🌌 Separate event dimension: participants & spectators live in dim 1; non-participants live peacefully in dim 0
+function myDim() {
+  if (WW.ph === 'on') return (WW.me === 'wolf' || WW.me === 'alive' || !!specId) ? 1 : 0;
+  if (ZN.ph === 'on') return (ZN.me === 'alive' || !!specId) ? 1 : 0;
+  return 0;
+}
+function pDim(p) {
+  if (!p) return 0;
+  if (p.id === myId) return myDim();
+  if (WW.ph === 'on') {
+    if (p.wwm) return 1;
+    if (p.npc) return -1;
+    return (WW.wolves?.includes(p.id) || WW.aliveIds?.includes(p.id)) ? 1 : 0;
+  }
+  if (ZN.ph === 'on') {
+    if (p.zb && areaOf(p.x, p.y)?.id !== 'toxic') return 1;
+    if (p.npc) return -1;
+    return ZN.aliveIds?.includes(p.id) ? 1 : 0;
+  }
+  return 0;
+}
+function inMyDim(p) { const d = pDim(p); return d < 0 || d === myDim(); }
 let zGroanT = 0;
 function drawZDecals(X, Y, t, A) {
-  if (ZN.ph === 'on' && t > zGroanT) { zGroanT = t + 2500 + Math.random() * 3000; const m = P.get(myId); if (m && [...P.values()].some(p => p.zb && Math.hypot(p.x - m.x, p.y - m.y) < 7)) FX.play('groan'); }
+  if (ZN.ph === 'on' && myDim() !== 1) return;
+  if (ZN.ph === 'on' && (ZN.me === 'alive' || specId) && t > zGroanT) { zGroanT = t + 2500 + Math.random() * 3000; const m = P.get(myId); if (m && [...P.values()].some(p => p.zb && Math.hypot(p.x - m.x, p.y - m.y) < 7)) FX.play('groan'); }
 
   if (!zDecals.length) return;
   const now0 = performance.now(); zDecals = zDecals.filter(d => now0 - d.t < 40000);
@@ -3794,7 +3817,7 @@ function drawZDecals(X, Y, t, A) {
   }
 }
 function drawZTint(t) {
-  if (ZN.ph !== 'on' && ZN.ph !== 'warn') return;
+  if (!(ZN.me === 'alive' || (ZN.ph === 'warn' && ZN.joined) || (ZN.ph === 'on' && specId))) return;
   const a = ZN.ph === 'on' ? .2 + Math.sin(t / 900) * .03 : .1 + Math.sin(t / 250) * .04;   // a sickly green air, still light enough to see where you run
   ctx.fillStyle = ZN.ph === 'on' ? `rgba(40,110,30,${a})` : `rgba(14,48,26,${a})`; ctx.fillRect(0, 0, VW, VH);
   const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .32, VW / 2, VH / 2, Math.max(VW, VH) * .72);
@@ -3807,7 +3830,7 @@ const zIcon = (i, sz) => `<i class="zic" style="width:${sz}px;height:${sz}px;bac
 let ZWIN = { ids: new Set(), until: 0 }, znListOpen = true;
 function znList() {   // a small, tap-to-fold survivor list on the left edge: never in the way of running
   let el = $('#znList');
-  if (ZN.ph !== 'on' || !ZN.names) { if (el) el.remove(); return; }
+  if (ZN.ph !== 'on' || !ZN.names || (ZN.me === 'out' && !specId)) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'znList'; document.body.appendChild(el); el.onclick = () => { znListOpen = !znListOpen; FX.play('click'); el.dataset.k = ''; znList(); }; }
   const ns = ZN.names, myName = me?.name, k = `${znListOpen}|${ZN.alive}|${ns.join(',')}`;
   if (el.dataset.k === k) return; el.dataset.k = k;
@@ -3880,7 +3903,7 @@ function wwHud(el) {
   const left = Math.max(0, Math.ceil(((WW.endT || 0) - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   const nw = (WW.wolves || []).length;
   const title = WW.ph === 'warn' ? `🌕 หมาป่าออกล่าใน ${mm}` : WW.me === 'wolf' ? `🐺 ${WW.boss ? 'คุณคือโฮสหมาป่า' : 'คุณคือหมาป่าลูกน้อง'} · ${mm}` : `🌕 รอดอีก ${mm}`;
-  const sub = WW.ph === 'warn' ? (WW.joined ? '✅ ลงทะเบียนแล้ว · เตรียมวิ่ง!' : '⏳ ยังไม่ได้เข้าร่วม') : WW.me === 'wolf' ? `กัดมนุษย์ให้หมด · เหลือ ${WW.alive} คน${WW.boss ? ' · ห้ามยืนนิ่ง!' : ''}` : WW.me === 'alive' ? `หมาป่า ${nw} ตัว · มนุษย์ ${WW.alive} คน · แผนที่ไม่เห็นใคร ระวัง!` : `ดูอยู่ข้างสนาม · มนุษย์ ${WW.alive} คน`;
+  const sub = WW.ph === 'warn' ? (WW.joined ? '✅ เข้าร่วมแล้ว · เตรียมวิ่ง!' : '🛡️ ไม่ได้ร่วมกิจ (เล่นปกติได้)') : WW.me === 'wolf' ? `กัดมนุษย์ให้หมด · เหลือ ${WW.alive} คน${WW.boss ? ' · ห้ามยืนนิ่ง!' : ''}` : WW.me === 'alive' ? `หมาป่า ${nw} ตัว · มนุษย์ ${WW.alive} คน · แผนที่ไม่เห็นใคร ระวัง!` : `🛡️ ไม่ได้ร่วมกิจ (เล่น/เข้าบ้านได้ปกติ) · มนุษย์ ${WW.alive} คน`;
   el.classList.remove('hidden'); el.classList.toggle('warn', WW.ph === 'warn' || WW.me === 'wolf'); el.classList.toggle('dead', false);
   el.innerHTML = `<span style="font-size:24px">🐺</span><div><b>${title}</b><small>${esc(sub + (WW.ph === 'on' ? watchTxt(WW) : ''))}</small></div>`;
 }
@@ -3928,8 +3951,8 @@ function znHud() {
   if (ZN.ph !== 'warn' && ZN.ph !== 'on') { el.classList.add('hidden'); return; }
   const left = Math.max(0, Math.ceil(((ZN.endT || 0) - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   let title, sub;
-  if (ZN.ph === 'warn') { title = `ซอมบี้บุกใน ${mm}`; sub = ZN.joined ? (me && roomOf(me.x, me.y) ? '✅ ลงทะเบียนแล้ว · ⚠️ ออกจากอาคารด่วน!' : '✅ ลงทะเบียนแล้ว · เตรียมวิ่งหนี!') : '⏳ ยังไม่ได้เข้าร่วม'; }
-  else { title = `เอาตัวรอดอีก ${mm}`; sub = ZN.me === 'alive' ? `ระลอก ${ZN.wave || 1} · ผู้รอด ${ZN.alive} คน · ห้ามให้ซอมบี้ถึงตัว!` : ZN.me === 'dead' ? `คุณสลบแล้ว · ผู้รอด ${ZN.alive} คน` : `ดูอยู่ข้างสนาม · ผู้รอด ${ZN.alive} คน`; }
+  if (ZN.ph === 'warn') { title = `ซอมบี้บุกใน ${mm}`; sub = ZN.joined ? (me && roomOf(me.x, me.y) ? '✅ เข้าร่วมแล้ว · ⚠️ ออกจากอาคารด่วน!' : '✅ เข้าร่วมแล้ว · เตรียมวิ่งหนี!') : '🛡️ ไม่ได้ร่วมกิจ (เล่นปกติได้)'; }
+  else { title = `เอาตัวรอดอีก ${mm}`; sub = ZN.me === 'alive' ? `ระลอก ${ZN.wave || 1} · ผู้รอด ${ZN.alive} คน · ห้ามให้ซอมบี้ถึงตัว!` : ZN.me === 'dead' ? `คุณสลบแล้ว · ผู้รอด ${ZN.alive} คน` : `🛡️ ไม่ได้ร่วมกิจ (เล่น/เข้าบ้านได้ปกติ) · ผู้รอด ${ZN.alive} คน`; }
   el.classList.remove('hidden'); el.classList.toggle('warn', ZN.ph === 'warn'); el.classList.toggle('dead', ZN.me === 'dead');
   if (ZN.ph === 'on') sub += watchTxt(ZN);
   el.innerHTML = `${zIcon(ZN.ph === 'warn' ? 0 : ZN.me === 'dead' ? 6 : 1, 24)}<div><b>${title}</b><small>${sub}</small></div>`;
@@ -5391,6 +5414,26 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
     else ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d';
     ctx.fillText(`«${p.title}»`, px, ty);
   }
+  if (!p.npc) {
+    let evTag = null;
+    if (WW.ph === 'on' && !(p.id !== myId && wwHidden(p.id))) {
+      if (WW.wolves?.includes(p.id)) evTag = [p.id === WW.wolf ? '👑🐺 โฮสหมาป่า' : '🐺 หมาป่า', 'rgba(124,42,232,.95)', '#fff'];
+      else if (WW.aliveIds?.includes(p.id)) evTag = ['🏃 ผู้เข้าร่วม', 'rgba(217,72,15,.94)', '#fff'];
+      else evTag = ['🛡️ ไม่ร่วมกิจ', 'rgba(45,52,64,.76)', '#cbd5e1'];
+    } else if (WW.ph === 'warn' && WW.joinedIds?.includes(p.id)) {
+      evTag = ['🐺 เข้าร่วมแล้ว', 'rgba(124,42,232,.92)', '#fff'];
+    } else if (ZN.ph === 'on') {
+      if (ZN.aliveIds?.includes(p.id)) evTag = ['🧟 ผู้รอดชีวิต', 'rgba(31,157,85,.95)', '#fff'];
+      else if (ZN.deadIds?.includes(p.id)) evTag = ['💀 โดนกัดแล้ว', 'rgba(140,28,28,.88)', '#ffd6d6'];
+      else evTag = ['🛡️ ไม่ร่วมกิจ', 'rgba(45,52,64,.76)', '#cbd5e1'];
+    } else if (ZN.ph === 'warn' && ZN.joinedIds?.includes(p.id)) {
+      evTag = ['🧟 เข้าร่วมแล้ว', 'rgba(31,157,85,.92)', '#fff'];
+    }
+    if (evTag) {
+      const eFs = Math.max(9.5, Math.round(TS * .21)), eh = eFs * 1.32, ey = yTop - GAP - eh / 2;
+      sign(evTag[0], px, ey, { size: eFs, h: eh, bg: evTag[1], color: evTag[2] }); yTop = ey - eh / 2;
+    }
+  }
   if (ZWIN.ids.has(p.id) && t < ZWIN.until && !p.npc) {   // zombie-night survivors wear a gold tag for a while
     const zFs = Math.max(10, Math.round(TS * .22)), zh = zFs * 1.3, zy = yTop - GAP - zh / 2 + Math.sin(t / 260) * 1.5;
     sign('🏆 ผู้รอดชีวิต', px, zy, { size: zFs, h: zh, bg: 'rgba(255,196,40,.95)', color: '#3a2400' }); yTop = zy - zh / 2;
@@ -5570,8 +5613,9 @@ function drawMini() {
     const ox = Math.round(fit((q.x - A.x) * 2, base.width, MW)), oy = Math.round(fit((q.y - A.y) * 2, base.height, MH)); g.setTransform(R, 0, 0, R, -ox * R, -oy * R); }
   g.drawImage(base, 0, 0);
   const tNow = performance.now();
-  const wwOnMap = WW.ph === 'on', sniff = wwSniffing(), wolfMe = wwIsWolf();
+  const wwOnMap = WW.ph === 'on' && (WW.me === 'wolf' || WW.me === 'alive'), sniff = wwSniffing(), wolfMe = wwIsWolf();
   for (const p of P.values()) {
+    if (!inMyDim(p)) continue;
     if (wwOnMap) {   // 🌕 werewolf night: humans see nobody; wolves see their pack (purple), and humans (red) while sniffing
       if (p.id === myId || mapId !== 'town') continue;
       const isW = p.wwm || WW.wolves?.includes(p.id), isH = WW.humans?.includes(p.id) && !wwHidden(p.id);
@@ -8526,6 +8570,14 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega66', d: '4 ธ.ค.', items: [
+    '🌌 แยกมิติคนเล่นกับคนไม่เล่นในคืนหมาป่าและคืนปล่อยผีแบบสมบูรณ์! คนที่กด "ไม่เข้าร่วม" จะอยู่ในมิติปกติ ไม่เห็นซอมบี้/หมาป่า/ผู้เข้าร่วม ไม่ติดหมอกเขียว เข้าบ้านและใช้ชีวิตได้ 100%',
+    '🐺🧟 ผู้เข้าร่วมในมิติกิจกรรมจะเห็นเฉพาะคนเล่นด้วยกัน + ซอมบี้/หมาป่า ไม่มีคนนอกมาปน และกดดูเพื่อน (Spectate) ข้ามมิติได้เหมือนเดิม'
+  ] },
+  { v: '2026-12-04mega65', d: '4 ธ.ค.', items: [
+    '🐺🧟 แยกผู้เข้าร่วมกับผู้ไม่เข้าร่วมในคืนหมาป่าและคืนปล่อยผีชัดเจนแล้ว! คนที่กด "ไม่เข้าร่วม" ใช้ชีวิต, เข้าบ้าน, เข้าอาคาร, เดินไปหมู่บ้าน/วัด/สวนสนุก, ดูแผนที่ย่อ และมองจอสว่างได้ตามปกติ',
+    '🏷️ เพิ่มป้ายสถานะบนหัวทุกคนระหว่างกิจกรรม (👑🐺 โฮสหมาป่า / 🐺 หมาป่า / 🏃 ผู้เข้าร่วม / 🧟 ผู้รอดชีวิต / 💀 โดนกัดแล้ว / 🛡️ ไม่ร่วมกิจ) ดูออกทันทีว่าใครเล่นอยู่'
+  ] },
   { v: '2026-12-04mega64', d: '4 ธ.ค.', items: [
     '💇 เพิ่มสีผมใหม่ที่ร้านทำผมอีก 12 เฉด (รวม 27 สี!) ทั้งม่วงเข้ม, ม่วงอมชมพู, ม่วงองุ่น, ชมพูโรสโกลด์, น้ำตาลเทาหม่น, น้ำตาลน้ำผึ้ง, ฟ้าพาสเทล, เขียวน้ำทะเล, เขียวมะนาว, แดงสด, ส้มคอรัล และทองสว่าง',
     '🛋️ เพิ่มรายละเอียดเฟอร์นิเจอร์ครบทุกชิ้นในร้านเฟอร์นิเจอร์, ร้านต้นไม้ และตอนจัดบ้าน บอกค่าความสบาย, ตำแหน่งวาง, คุณสมบัติพิเศษ (ตู้ปลา/สปริงเกลอร์/แปลงผัก/หมุนได้/เรืองแสง/กั้นทาง) พร้อมปุ่ม ℹ️ ดูรายละเอียดเต็ม'
