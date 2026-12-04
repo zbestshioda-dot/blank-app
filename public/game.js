@@ -119,7 +119,7 @@ const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) chCac
 const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // one small image per outfit sheet (public/assets/pchar/, tools/split_pchar.py), loaded the first time someone wears it:
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
-const CH_V = 'b18', chSheets = {};
+const CH_V = 'b19', chSheets = {};
 function chSheet(g) {
   let e = chSheets[g]; if (e) return e.ok ? e.im : null;
   e = chSheets[g] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; if (g === '_base' || g === 'f') chBoot(); }; e.im.onerror = () => setTimeout(() => { delete chSheets[g]; }, 5000);
@@ -571,7 +571,6 @@ function drawGym(p, gk, px, py, k, H, t) {
 }
 function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   // outfits (job clothes, reward outfits) are whole sheets; only the hair colour is applied on top
-  if (/^(barista|sharkhood|cyber317|vampire|sakurasam|dragonemp)$/.test(p.of || '')) k *= 1.12;
   const ofd = G?.outfitDefs?.[p.of], sheet0 = OUTFIT_SHEET[ofd?.base || p.of], sheet = sheet0 && p.g === 'f' && CH_ATLAS.rows[`f${sheet0}:down0`] !== undefined ? 'f' + sheet0 : sheet0,   // women's uniform when there is one
     outfit = sheet && CH_ATLAS.rows[`${sheet}:down0`] !== undefined ? sheet + ':' : p.g === 'f' && CH_ATLAS.rows['f:down0'] !== undefined ? 'f:' : '';   // women have their own base sprite
   const sitF = seated && outfit && CH_ATLAS.rows[`${outfit}sit${view}`] !== undefined ? `sit${view}` : '';   // outfits with real sitting frames (pose_<id>.jpg)
