@@ -2794,3 +2794,8 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .finfo-list{margin:8px 0 6px;padding-left:18px;text-align:left;font-size:12.5px;line-height:1.45;color:#3d2f1f}
 .finfo-list li{margin:2px 0}
 .finfo-act{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+
+/* 📖 main-story bar can fold to just its icon */
+#card.v2>#msLine .msFold{text-decoration:none;flex:none;font-weight:700;font-size:15px;padding:0 4px;opacity:.75}
+#card.v2>#msLine.fold{width:auto!important;padding:4px 6px}
+#card.v2>#msLine.fold span,#card.v2>#msLine.fold .msFold{display:none}

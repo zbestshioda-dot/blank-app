@@ -8054,10 +8054,10 @@ function msHud() {
   const el = $('#msLine'), v = MSV; if (!el) return;
   const qb = $('#qBox'); if (qb && el.parentElement === qb && qb.parentElement) qb.parentElement.insertBefore(el, qb);
   el.classList.toggle('hidden', !v);
-  if (v && (v.end || !v.step)) el.innerHTML = `<i>📕</i><span><b>สาย 99 · จบรอบที่ ${v.run || 1} แล้ว</b><em>แตะดูย้อนหลัง · สมุดฉากจบ · เล่นรอบใหม่</em></span>`;
+  if (v && (v.end || !v.step)) el.innerHTML = `<i>📕</i><span><b>สาย 99 · จบรอบที่ ${v.run || 1} แล้ว</b><em>แตะดูย้อนหลัง · สมุดฉากจบ · เล่นรอบใหม่</em></span><u class="msFold">‹</u>`;
   if (chatNew()) { $('#phoneBtn')?.classList.add('has'); if (msHud.k !== chatKey()) { msHud.k = chatKey(); toast('💬 มีข้อความใหม่ในมือถือ', '💬', false); try { FX.play('chime'); navigator.vibrate?.(60); } catch { } } }
   if (v?.step && !v.end) {
-    el.innerHTML = `<i>📖</i><span><b>บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</b><em>${esc(msHint(v.step))}</em></span>`;
+    el.innerHTML = `<i>📖</i><span><b>บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</b><em>${esc(msHint(v.step))}</em></span><u class="msFold">‹</u>`;
     if (v.ch === 0 && v.si === 0 && !nbActive() && !panel && !dlgQ && !msQ) {
       let seenI = ''; try { seenI = localStorage.getItem('lt_ms_intro') || ''; } catch { }
       if (!seenI && popOnce()) {
@@ -8067,7 +8067,14 @@ function msHud() {
     }
   }
 }
-$('#msLine')?.addEventListener('click', e => { e.stopPropagation(); FX.play('click'); FN.openMain(); });
+$('#msLine')?.addEventListener('click', e => {
+  e.stopPropagation(); FX.play('click'); const el = $('#msLine');
+  if (e.target.closest('.msFold') || el.classList.contains('fold')) { const f = el.classList.toggle('fold'); try { localStorage.setItem('lt_ms_fold', f ? '1' : ''); } catch { } return; }   // ‹ หุบ / แตะ 📖 เพื่อขยาย
+  FN.openMain();
+});
+try { if (localStorage.getItem('lt_ms_fold')) $('#msLine')?.classList.add('fold'); } catch { }
+// 📜 today's quests box: as wide as the chat box
+{ const cb = $('#chatBox'), qb = $('#qBox'); if (cb && qb && window.ResizeObserver) new ResizeObserver(() => { const w = cb.offsetWidth; if (w > 0) qb.style.setProperty('width', w + 'px', 'important'); }).observe(cb); }
 // 🤝 today's town co-op goal: everyone's progress together, and your share
 let COOPV = null;
 function coopHud(m) {
@@ -8930,6 +8937,9 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04msfold1', d: '4 ธ.ค.', items: [
+    '📖 ป้ายเนื้อเรื่องหลักกด ‹ หุบได้แล้ว (แตะ 📖 เพื่อขยาย) · ป้ายเควสต์วันนี้กว้างเท่ากล่องแชท',
+  ] },
   { v: '2026-12-04bots1', d: '4 ธ.ค.', items: [
     '🏙️ เมืองไม่เหงาแล้ว: ตอนคนน้อยจะมีชาวเมืองมาเดินเล่น 3–6 คน ทำงาน ตกปลา เดินช้อป บางคนขี่รถ บางคนยืนพัก 💤',
   ] },
