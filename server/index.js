@@ -76,7 +76,7 @@ for (const [k, it] of Object.entries(D.ITEMS)) {
 let event = null;                           // { id, text, until }
 let nextEventAt = Date.now() + (process.env.EVENT_NOW ? 2000 : 120_000);   // EVENT_NOW=1 starts an event right away (testing)
 const chatLog = [], sysLog = [];             // world chat / town announcements, kept apart so a burst of announcements never pushes the chat out
-let announceText = '👻 ใหม่! ควิกแชทในบ้านผีสิง กดส่งสัญญาณเรียกเพื่อนได้ทันทีขณะหนีผี · 🙏 มอบชดเชย 💎50 เพชรเข้าบัญชีให้ชาวเมืองทุกคนแล้ว · ปรับระบบตรวจจับกันแจ้งเตือนผิดพลาดตอนขี่รถเร็ว';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
+let announceText = '🗝️ ใหม่! เซฟความคืบหน้าถ้ำสมบัติให้อัตโนมัติแล้ว (อัปเดต/รีเซิร์ฟไม่หาย!) · 💇 เพิ่มสีผมใหม่ 8 สีที่ร้านทำผม (ม่วงสด, ม่วงพาสเทล, แดงไวน์, ฟ้ามิ้นต์, เขียวมรกต, ส้มพีช, น้ำเงินเข้ม, ขาวหิมะ)';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
 const reqs = new Map();                     // pending requests (trade / heal / call)
 let nextId = 1, dirty = false;
 
@@ -2652,7 +2652,7 @@ const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastD
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'hfree', 'bf', 'bids',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
-  'cook', 'ep', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
+  'cook', 'ep', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
@@ -2699,7 +2699,7 @@ function hydrate(r) {
     furniture: [], bank: 0, bankT: now(), loan: 0, dz: [], awake: 0, listings: [], contacts: [], stats: {}, ach: [], title: '', jobChanges: [],
     enrolled: false, classes: 0, office: null, garden: null, rent: null, houseSale: 0, houseRent: 0, down: null,
     gender: 'm', look: null, wardrobe: null, god: null, rod: 0, hideJob: false, outfit: '', outfits: [], pets: [], pet: '', frames: [], frame: -1, licExp: {}, phoneAsk: {}, school: null,
-    happy: 80, bills: [], billMonth: null, usage: { sleep: 0 }, utilOff: false, craving: null, auras: [], aura: '', stallThemes: ['classic'], stallTheme: 'classic',
+    happy: 80, bills: [], billMonth: null, usage: { sleep: 0 }, utilOff: false, craving: null, auras: [], aura: '', stallThemes: ['classic'], stallTheme: 'classic', dg: null,
   }, r, { ws: null, id: null, f: 0, bed: -1, chair: -1, pose: null, seat: null, immune: {}, cd: {}, cast: null, trade: null, call: null, lastPosT: now(), moved: false, meDirty: false, desk: -1, afk: false, emo: null, thiefUntil: 0 });
   if ((a.v || 1) < 2) {                            // migrate saves from the old single-map town
     if (!D.CAREERS[a.career]) a.career = 'none';
@@ -2762,6 +2762,7 @@ function hydrate(r) {
     const T = (a.tools || {}).fisher || 0, top = [0, 2, 3, 4][T];
     a.rods = D.ROD_ORDER.slice(0, top + 1); a.rodEq = D.ROD_ORDER[top];
   }
+  if (a.dg && (typeof a.dg.f !== 'number' || !Array.isArray(a.dg.doors) || !a.dg.bag || a.dg.over)) a.dg = null;
   return a;
 }
 let saving = false;
@@ -4183,7 +4184,7 @@ function act(a, m) {
       if (m.a === 'door') DG.pick(g, +m.i, Math.random);
       else if (m.a === 'act') DG.act(g, String(m.x), Math.random);
       else DG.leave(g);
-      if (g.over) dgFinish(a); a.sd = true; return send(a, dgView(a));
+      if (g.over) dgFinish(a); a.sd = true; dirty = true; return send(a, dgView(a));
     }
     case 'dg.furn': {                        // 🗝️ coin-shop furniture: one of each, to the house (or kept until they have one)
       const f = D.FURNITURE[m.k]; if (!f?.dgc) return; if (furnOf(a).includes(m.k)) return toast(a, `มี${f.name}แล้ว`, '🪙', false);

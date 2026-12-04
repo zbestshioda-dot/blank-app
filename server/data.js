@@ -2725,7 +2725,12 @@ const NPC_NAMES = ['ป้าสมศรี', 'ลุงมี', 'น้อง�
 const LOOKS = {
   hair:  { brown: { name: 'ผมสีน้ำตาล (เริ่มต้น)', price: 0, color: '#6e4528' }, black: { name: 'ย้อมผมดำ', price: 800, color: '#2e2622' },
            blonde: { name: 'ย้อมผมบลอนด์', price: 1200, color: '#e6bd55' }, ginger: { name: 'ย้อมผมส้มแดง', price: 1200, color: '#c0552d' },
-           pink: { name: 'ย้อมผมชมพู', price: 1800, color: '#ec82b8' }, blue: { name: 'ย้อมผมน้ำเงิน', price: 1800, color: '#4f6fd6' }, silver: { name: 'ย้อมผมสีเงิน', price: 2200, color: '#d9dbe6' } },
+           peach: { name: 'ย้อมผมส้มพีช', price: 1600, color: '#f5a076' }, wine: { name: 'ย้อมผมแดงไวน์', price: 1800, color: '#c23656' },
+           pink: { name: 'ย้อมผมชมพู', price: 1800, color: '#ec82b8' }, purple: { name: 'ย้อมผมสีม่วง', price: 1800, color: '#9a5ce8' },
+           lavender: { name: 'ย้อมผมม่วงพาสเทล', price: 2000, color: '#cbb0ff' }, blue: { name: 'ย้อมผมน้ำเงิน', price: 1800, color: '#4f6fd6' },
+           navy: { name: 'ย้อมผมน้ำเงินเข้ม', price: 1600, color: '#344f9e' }, mint: { name: 'ย้อมผมฟ้ามิ้นต์', price: 1800, color: '#66dec8' },
+           emerald: { name: 'ย้อมผมเขียวมรกต', price: 1800, color: '#3bb878' }, silver: { name: 'ย้อมผมสีเงิน', price: 2200, color: '#d9dbe6' },
+           white: { name: 'ย้อมผมขาวหิมะ', price: 2400, color: '#f0f4fa' } },
   shirt: { white: { name: 'เสื้อยืดขาว', price: 300, color: '#ffffff' }, blue: { name: 'เสื้อยืดฟ้า', price: 300, color: '#5aa0e0' }, green: { name: 'เสื้อยืดเขียว', price: 300, color: '#7cc06a' },
            red: { name: 'เสื้อยืดแดง', price: 300, color: '#e0645a' }, yellow: { name: 'เสื้อยืดเหลือง', price: 400, color: '#f2c84b' }, pink: { name: 'เสื้อยืดชมพู', price: 400, color: '#f29ac0' },
            purple: { name: 'เสื้อยืดม่วง', price: 600, color: '#9a7ae0' }, black: { name: 'เสื้อยืดดำ', price: 600, color: '#45454f' } },
