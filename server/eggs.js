@@ -100,4 +100,26 @@ function checkChat(text, ctx) {
   return null;
 }
 
-module.exports = { DEFS, HOOD_LINES, TOTAL, storeOf, trigger, checkPhone, checkChat };
+
+const BOOK = [
+  { id: 'phone_99', icon: '📞', title: 'สายจากรถเมล์ 99', hint: 'ลองโทรเลขสายรถเมล์+ที่นั่ง ช่วงตี 3–4' },
+  { id: 'phone_00', icon: '☎️', title: 'หมายเลขศูนย์ทั้งหมด', hint: 'กดโทรเลข 0 หกตัว' },
+  { id: 'phone_11', icon: '🚨', title: 'สายด่วนปริศนา', hint: 'กดโทรเลข 1 หกตัว' },
+  { id: 'phone_self', icon: '🪞', title: 'เสียงของตัวเอง', hint: 'ลองโทรหาเบอร์โทรศัพท์ของตัวเอง' },
+  { id: 'phone_666', icon: '👁️', title: 'คนที่รู้จักชื่อคุณ', hint: 'กดโทรเลขต้องห้าม 6 หกตัว' },
+  { id: 'chat_99', icon: '🚌', title: 'คำต้องห้ามในแชท', hint: 'พิมพ์ชื่อสายรถเมล์หรือที่นั่งปริศนาในแชท' },
+  { id: 'chat_sathu', icon: '🙏', title: 'เสียงสาธุที่วัด', hint: 'พิมพ์คำอนุโมทนาในแชทตอนอยู่วัด' },
+  { id: 'chat_who', icon: '🕯️', title: 'เสียงตอบรับในความมืด', hint: 'ถามในแชทว่า "ใครอยู่ตรงนั้น" ตอนกลางคืน' },
+  { id: 'chat_hbd', icon: '🎂', title: 'อวยพรวันเกิดชาวเมือง', hint: 'พิมพ์สุขสันต์วันเกิดให้ชาวเมืองในวันเกิดของเขา' },
+  { id: 'lake_watch', icon: '🌊', title: 'ทะเลสาบตี 03:37', hint: 'ยืนริมทะเลสาบตอนเวลา 03:37 น.' },
+  { id: 'wish_rain', icon: '☔', title: 'คำอธิษฐานกลางสายฝน', hint: 'โยนเหรียญอธิษฐานที่น้ำพุตอนฝนตก' },
+  { id: 'zero_cash', icon: '🪙', title: 'กระเป๋าว่างเปล่า 0 LC', hint: 'ถือเงินสดเหลือ 0 LC พอดีเป๊ะ' },
+  { id: 'fish_unlucky', icon: '👢', title: 'นักตกขยะมืออาชีพ', hint: 'ตกได้ของขยะติดกันหลายครั้ง' },
+  { id: 'wish_10', icon: '⛲', title: 'ศรัทธาแห่งน้ำพุ', hint: 'โยนเหรียญอธิษฐานที่น้ำพุครบ 10 ครั้ง' },
+  { id: 'ritual_3', icon: '🔮', title: 'พิธีเปิดประตู 3 คน', hint: 'รวมคน 3 คนรอบน้ำพุแล้วพิมพ์ "เปิดประตู"' },
+  { id: 'signal_0337', icon: '📡', title: 'สัญญาณตี 03:37', hint: 'ออนไลน์อยู่ในเมืองตอน 03:37 น.' },
+  { id: 'mirror_self', icon: '👤', title: 'เงาในกระจกเที่ยงคืน', hint: 'สำรวจเมืองช่วงเที่ยงคืนตรง' },
+  { id: 'hood_5', icon: '🧥', title: 'ปริศนาคนคลุมฮู้ด', hint: 'พิมพ์ถาม "ใครกันแน่" เพื่อสะสมคำใบ้ให้ครบ 5 ชิ้น' },
+];
+
+module.exports = { BOOK,  DEFS, HOOD_LINES, TOTAL, storeOf, trigger, checkPhone, checkChat };
