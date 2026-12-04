@@ -7673,7 +7673,7 @@ function coopHud(m) {
   COOPV = m; const el = $('#coopLine'); if (!el) return; el.classList.remove('hidden');
   el.innerHTML = `<i>🤝</i><span><b>ทั้งเมือง: ${m.icon} ${esc(m.name)} ${m.got.toLocaleString()}/${m.n.toLocaleString()}${m.done ? ' ✅' : ''}</b><em>${m.done ? (m.me >= m.min ? `สำเร็จแล้ว! คุณช่วย ${m.me} ${m.unit} ได้ 💎${m.gems}` : 'สำเร็จแล้ว! พรุ่งนี้มาช่วยกันใหม่') : `คุณช่วยแล้ว ${m.me} ${m.unit} · ช่วยครบ ${m.min} ได้ 💎${m.gems}`}</em><s><u style="width:${Math.round(m.got / m.n * 100)}%"></u></s></span>`;
 }
-$('#coopLine')?.addEventListener('click', () => { FX.play('click'); const m = COOPV; if (m) toast(`🤝 เป้าหมายวันนี้ของทั้งเมือง: ${m.name} ให้ครบ ${m.n.toLocaleString()} ${m.unit} · ใครช่วย ${m.min} ${m.unit}ขึ้นไป ได้ 💎${m.gems} ตอนครบ · เปลี่ยนเป้าทุกวัน`, '🤝'); });
+$('#coopLine')?.addEventListener('click', e => { e.stopPropagation(); FX.play('click'); const m = COOPV; if (m) toast(`🤝 เป้าหมายวันนี้ของทั้งเมือง: ${m.name} ให้ครบ ${m.n.toLocaleString()} ${m.unit} · ใครช่วย ${m.min} ${m.unit}ขึ้นไป ได้ 💎${m.gems} ตอนครบ · เปลี่ยนเป้าทุกวัน`, '🤝'); });
 // 💼 first job: unemployed players who finished the starter path get a line under the quests + a once-a-day nudge from พี่ฟ้า
 const FIRST_JOBS = ['courier', 'cashier', 'chef', 'mechanic', 'photographer'];
 function jobPick() {
@@ -7683,7 +7683,7 @@ function jobPick() {
       return { label: `${c.icon} ${c.name}`, cls: 'good', fn: () => { dialogClose(); FN.guide({ key: stf ? stf.st : c.where }); toast(`เดินตามลูกศร แล้วคุยกับ${stf?.short || 'เจ้าหน้าที่'}เพื่อสมัครเป็น${c.name}`, '💼'); } }; }),
       { label: '📋 ดูงานทั้งหมด', fn: () => { dialogClose(); openPanel({ kind: 'career' }); } }, { label: '👋 ไว้ทีหลัง', fn: dialogClose }] });
 }
-$('#jobLine')?.addEventListener('click', () => { FX.play('click'); me?.career === 'none' ? jobPick() : openPanel({ kind: 'career' }); });
+$('#jobLine')?.addEventListener('click', e => { e.stopPropagation(); FX.play('click'); me?.career === 'none' ? jobPick() : openPanel({ kind: 'career' }); });
 const resignAsk = () => { const c = G.careers[me?.career]; if (c && confirm(`ลาออกจาก${c.name}?\nเลเวลอาชีพยังเก็บไว้ · สมัครงานใหม่ได้หลังรอ 5 นาที`)) send({ t: 'resign' }); };
 setInterval(() => {
   const el = $('#jobLine'), on = !!(G && me && me.career === 'none' && !nbActive()), c = G && me && G.careers[me.career]; if (!el) return;
@@ -7892,7 +7892,7 @@ function folkGiftPanel(p) {
 const openRecs = () => { send({ t: 'frecs' }); openPanel({ kind: 'fishrecs' }); };
 let EGGBOOK = null, MEMLOCK = null, mlPick = [];
 function eggBookPanel() {
-  const book = G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), counts = EGGBOOK?.counts || {};
+  const book = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), counts = EGGBOOK?.counts || {};
   const rows = book.map(b => {
     const ok = found.has(b.id), cnt = counts[b.id] || 0;
     return `<div class="item ${ok ? 'done' : ''}"><div class="em">${ok ? b.icon : '❓'}</div><div class="nm"><b>${ok ? esc(b.title) : '??? ความลับที่ยังไม่ถูกค้นพบ'}</b><small>${ok ? `✅ ค้นพบแล้ว${cnt ? ` · มีผู้ค้นพบทั้งเมือง ${cnt} คน` : ''}` : `💡 คำใบ้: ${esc(b.hint)}`}</small></div></div>`;
@@ -8527,6 +8527,12 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega55', d: '4 ธ.ค.', items: [
+    '🙏 ขออภัยในความไม่สะดวกจากการอัพเดท! มอบชดเชย 💎50 เพชรเข้าบัญชีให้ชาวเมืองทุกคนอัตโนมัติ (รับได้ 1 ครั้ง/บัญชี)',
+    '💾 อัปเกรดระบบเซฟข้อมูลถาวรตอนปิดเซิร์ฟเวอร์ (ออร่าเดิน, ธีมแผงลอย, รีวิวเกม และความลับเมืองไม่หายหลังอัพเดทแล้ว)',
+    '🕵️ แก้สมุดล่าความลับเมืองให้แสดงครบ 18 ความลับพร้อมคำใบ้ + แก้ล็อกอินอัตโนมัติไม่ต้องกรอกรหัสซ้ำทุกครั้ง',
+    '🙏 แก้เควสหลักสายทำกิจกรรม (ไหว้พระ/ทำงาน/ตกปลา/ทำบุญ) ให้อัปเดตตัวเลขสดทันที + แก้กดแถบเควส/อาชีพไม่ทะลุไปหน้าอื่น'
+  ] },
   { v: '2026-12-04mega43', d: '4 ธ.ค.', items: [
     '🎨 เพิ่มภาพประกอบคัตซีนเนื้อเรื่องหลักแยกรายฉากเพิ่มอีก 8 ภาพ (รวมครบ 17 ภาพ!) เปลี่ยนภาพอัตโนมัติตามบทสนทนาทุกฉาก ทั้งโรงพยาบาล, ท่าน้ำ, ศาลา, สถานีตำรวจ, วัด, สระบัว และลานน้ำพุ รวมถึงเปลี่ยนภาพตามฉากตอนกด 🎬 ดูย้อนหลังด้วย!'
   ] },
