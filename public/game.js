@@ -6284,8 +6284,8 @@ const FN = {
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
   transitGo(m) { FX.play(m.kind === 'win' ? 'moto' : 'busbell'); send({ t: 'transit', from: m.from, to: m.to }); closePanel(); },
   hotPick(m) { openPanel({ kind: 'market', tab: 'buy', q: m.q || '' }); },
-  grevStar(m) { if (panel?.kind === 'grev') { panel.stars = m.s; refreshPanel(true); } },
-  grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }); },
+  grevStar(m) { if (panel?.kind === 'grev') { const el = $('#grevTxt'); if (el) panel.draft = el.value; panel.stars = m.s; refreshPanel(true); } },
+  grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); if (panel) delete panel.draft; send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }); },
   phMap() { closePanel(); mapZoom = 1; openMap(); },
   phClose() { phQ = ''; closePanel(); },
   bugReply(m) { const t = prompt('ข้อความที่จะส่งถึงกล่องจดหมายผู้เล่น (เว้นว่าง = ข้อความมาตรฐาน "แก้ไขเรียบร้อยแล้ว")', ''); if (t === null) return; send({ t: 'god', op: 'bugreply', bt: m.bt, login: m.login, text: t.trim() }); },
@@ -7561,10 +7561,10 @@ function itemWhere(id) {
   if ((G.cstore?.items || []).includes(id)) return 'ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง';
   if (it.kind === 'fish') return it.temple ? 'ตกปลาสระวัด / ตลาดกลาง' : 'ตกปลาทะเลสาบ / ตลาดกลาง';
   if (G.crops?.[id] || it.kind === 'crop') return 'ปลูกในสวน / ตลาดกลาง';
-  if (G.recipes?.[id] || it.menu) return 'ครัว / ร้านอาหาร / ตลาดกลาง';
-  if (G.crafts?.[id]) return 'โรงช่างคราฟต์ / ตลาดกลาง';
-  if (it.temple) return 'ร้านของไหว้ในวัด / ตลาดกลาง';
-  if (it.park) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
+  if (it.kind === 'meal' || it.menu || (Array.isArray(G.recipes) ? G.recipes.some(r => r.out === id || r.id === id) : !!G.recipes?.[id])) return 'ครัวใหญ่ / ร้านอาหาร / ตลาดกลาง';
+  if (Array.isArray(G.crafts) ? G.crafts.some(c => c.out === id || c.id === id) : !!G.crafts?.[id]) return 'โรงช่างคราฟต์ / ตลาดกลาง';
+  if (it.temple || ['offering', 'malai', 'khaotom', 'kanomthai', 'amulet', 'namlamyai'].includes(id)) return 'ร้านของไหว้ในวัด / ตลาดกลาง';
+  if (it.park || ['popcorn', 'meatball', 'sausage', 'coconutice', 'kanomkrok', 'quaileggs', 'thaitea', 'luukchup', 'cottoncandy', 'soda', 'hotdog', 'balloon', 'parkplush', 'icecream'].includes(id)) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
   return 'ตลาดกลาง / แผงลอย';
 }
 function storyHint(s) {
@@ -9710,7 +9710,7 @@ function renderPanel(p) {
       return `<div class="grevAvg"><div><b>⭐ ${V.n ? V.avg.toFixed(1) : '—'}</b> <small>/ 5.0</small><div style="font-size:12px">จากรีวิวผู้เล่นทั้งหมด <b>${V.n}</b> คน</div></div><div style="font-size:26px">🎮</div></div>
         <div class="jobbox"><b>✍️ รีวิวเกม Lifetown ที่นี่</b><div class="sub">ให้คะแนนดาวและเขียนความรู้สึกหรือคำแนะนำให้ทีมงานและเพื่อนๆ อ่านได้เลย</div>
           <div class="grevPick">${starsHtml}</div>
-          <textarea id="grevTxt" rows="2" maxlength="240" placeholder="ชอบอะไร อยากให้เพิ่มอะไร เขียนรีวิวได้เลย..." style="width:100%;box-sizing:border-box;border-radius:8px;padding:7px;border:1px solid #cbb68a;font-family:inherit">${esc(V.mine?.text || '')}</textarea>
+          <textarea id="grevTxt" rows="2" maxlength="240" placeholder="ชอบอะไร อยากให้เพิ่มอะไร เขียนรีวิวได้เลย..." style="width:100%;box-sizing:border-box;border-radius:8px;padding:7px;border:1px solid #cbb68a;font-family:inherit">${esc(p.draft ?? V.mine?.text ?? '')}</textarea>
           <div class="rowf" style="margin-top:6px">${B(V.mine ? '💾 อัปเดตรีวิวของฉัน' : '⭐ ส่งรีวิวเกม', { fn: 'grevPost' }, 'primary')}</div>
         </div>
         ${cards || '<div class="sub" style="margin-top:10px">ยังไม่มีรีวิวเลย มาเขียนรีวิวคนแรกให้ Lifetown กันเถอะ!</div>'}`;
