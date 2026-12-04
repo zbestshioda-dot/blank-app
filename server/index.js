@@ -136,15 +136,27 @@ function serveUpload(res, fn) {
   });
 }
 // 🐾 Pet passive utility skills (rar 1..5 / gem / space)
+function petBondLv(a, id) {
+  const xp = a?.petBond?.[id || a?.pet]?.xp || 0;
+  return Math.min(10, Math.floor(xp / 100) + 1);
+}
 function petBuff(a) {
   const p = a?.pet && D.PETS[a.pet];
-  if (!p) return { run: 1, fish: 1, drop: 0 };
+  if (!p) return { run: 1, pay: 0, fish: 1, drop: 0, lv: 0 };
   const r = p.gem || p.space ? 5 : (p.rar || 1);
-  if (r >= 5) return { run: 0.80, fish: 1.15, drop: 0.20 };
-  if (r === 4) return { run: 0.85, fish: 1.10, drop: 0.15 };
-  if (r === 3) return { run: 0.88, fish: 1.08, drop: 0.12 };
-  if (r === 2) return { run: 0.90, fish: 1.06, drop: 0.06 };
-  return { run: 0.92, fish: 1.03, drop: 0 };
+  const base = r >= 5 ? { pay: 0.10, fish: 1.15, drop: 0.20 }
+    : r === 4 ? { pay: 0.08, fish: 1.10, drop: 0.15 }
+    : r === 3 ? { pay: 0.06, fish: 1.08, drop: 0.12 }
+    : r === 2 ? { pay: 0.04, fish: 1.06, drop: 0.06 }
+    : { pay: 0.02, fish: 1.03, drop: 0.02 };
+  const lv = petBondLv(a, a.pet), mul = 1 + (lv - 1) * 0.055; // Lv.1=1.0x -> Lv.10=~1.5x
+  return {
+    run: 1,
+    pay: Math.min(0.20, +(base.pay * mul).toFixed(3)),
+    fish: +(1 + (base.fish - 1) * mul).toFixed(3),
+    drop: Math.min(0.40, +(base.drop * mul).toFixed(3)),
+    lv
+  };
 }
 // 🏮 Player square stalls (live player-to-player stalls at town square, 3% fee; returned safely on disconnect/shutdown)
 const stalls = new Map();
@@ -613,6 +625,7 @@ function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not inco
   if (capMul !== 1) amount *= capMul;   // 💤 daily soft cap: less pay after 3 / 5 hours of work today
   if (amount > 0 && (a.bless || 0) > now()) amount *= D.TEMPLEQ.blessMul;   // 🙏 blessed at the temple: a little extra on everything you earn
   if (amount > 0 && mayor?.pol === 'tax') amount *= 1 + MAYOR.tax;   // the mayor's low-tax policy
+  if (amount > 0 && !notax && petBuff(a).pay > 0) amount *= 1 + petBuff(a).pay;   // 🐾 companion pet work-pay bonus
   if (amount > 0 && !nocap && spouseNear(a)) amount *= 1.1;   // 💞 working near your spouse pays 10% more
   if (amount > 0 && a.gang) { const g0 = gangOf(a); if (g0) amount *= 1 + GANG.lv[g0.lvl - 1].inc; }   // a bigger gang house pays its members a little extra
   ledSweep(a);
@@ -915,7 +928,7 @@ function festTick() {
     } }
   for (const o of online.values()) festGive(o);
 }
-setInterval(() => { try { festTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
+setInterval(() => { try { festTick(); riftTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
 function sysMail(o, text, gift, from = '🏙️ เมือง Lifetown') {
   o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from, text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])].slice(0, 50);
   o.sd = true; dirty = true;
@@ -1204,17 +1217,75 @@ function n3Claim(a) {
   send(a, n3View(a));
 }
 // 📰 the morning paper: yesterday's headlines (logged as they happen) + who is richest + today's birthdays
-let paperLogs = {};
+let paperLogs = {}, paperAds = [];
 function paperAdd(text, d = dayKey()) {
   (paperLogs[d] || (paperLogs[d] = [])).push(String(text).slice(0, 140)); if (paperLogs[d].length > 40) paperLogs[d].shift();
   for (const k of Object.keys(paperLogs)) if (dayDiff(dayKey(), k) > 3) delete paperLogs[k]; dirty = true;
 }
 let paperRich = { d: '', top: [] };
+// 🌑 Server-Wide Co-op Event: «เงา 03:17 บุกน้ำพุกลางเมือง» (Auto Wed/Sat 20:00 TH + Admin trigger)
+let rift = null, riftLastKey = '';
+function riftView() {
+  if (!rift || !rift.on) return { t: 'rift', on: 0 };
+  const top = Object.values(rift.hits).sort((x, y) => y.dmg - x.dmg).slice(0, 5).map(x => [x.name, x.dmg]);
+  return { t: 'rift', on: 1, hp: Math.max(0, rift.hp), maxHp: rift.maxHp, endAt: rift.endAt, n: Object.keys(rift.hits).length, top };
+}
+function riftBcast() { const v = riftView(); for (const o of online.values()) send(o, v); }
+function riftStart(byName) {
+  if (rift && rift.on) return false;
+  const pop = Math.max(1, [...online.values()].filter(o => !o.guest).length);
+  const maxHp = Math.min(6000, Math.max(500, pop * 220));
+  rift = { on: 1, hp: maxHp, maxHp, endAt: now() + 10 * 60000, hits: {} };
+  feed(`🌑⚡ รอยแยก 03:17 เปิดขึ้นเหนือน้ำพุกลางเมือง! ชาวเมืองทุกคนรีบมารวมพลังส่งแสงปิดรอยแยกภายใน 10 นาที! (${byName ? 'เปิดโดย ' + byName : 'อีเวนต์ประจำสัปดาห์'})`);
+  const v = riftView();
+  for (const o of online.values()) {
+    send(o, v);
+    toast(o, '🌑 รอยแยก 03:17 บุกน้ำพุกลางเมือง! แตะปุ่มด้านบนเพื่อช่วยกันปิดรอยแยก!', '🌑', true);
+  }
+  return true;
+}
+function riftFinish(won) {
+  if (!rift || !rift.on) return;
+  const hits = Object.values(rift.hits).sort((x, y) => y.dmg - x.dmg);
+  rift.on = 0;
+  if (won) {
+    const top3 = new Set(hits.slice(0, 3).map(h => h.l));
+    let rewarded = 0;
+    for (const h of hits) {
+      if (h.n < 2) continue;
+      const o = accounts.get(h.l); if (!o || o.guest) continue;
+      rewarded++;
+      const isMvp = top3.has(h.l);
+      const pay = 3500 + (isMvp ? 5000 : 0), gm = 10 + (isMvp ? 15 : 0);
+      credit(o, pay); o.gems = (o.gems || 0) + gm; joy(o, 15);
+      if (o.s2 && typeof o.s2 === 'object') o.s2.shards = (o.s2.shards || 0) + 1;
+      o.sd = true; markMe(o);
+      if (o.ws) toast(o, `🌅 ปิดรอยแยก 03:17 สำเร็จ! ${isMvp ? '🏆 MVP! ' : ''}รับ ${money(pay)} + 💎${gm}${o.s2 ? ' + 🧩1' : ''}`, '🌅', true);
+    }
+    const mvpNames = hits.slice(0, 3).map(h => h.name).join(', ') || '-';
+    const msg = `🌅 ชาวเมือง ${rewarded} คนร่วมแรงปิดรอยแยก 03:17 สำเร็จ! MVP: ${mvpNames}`;
+    feed(msg); paperLog(msg); dirty = true;
+  } else {
+    feed('🌑 หมดเวลา! รอยแยก 03:17 ค่อยๆ จางหายไปเอง... รอบหน้ามารวมพลังกันใหม่นะชาวเมือง!');
+  }
+  riftBcast();
+}
+function riftTick() {
+  if (rift && rift.on && now() >= rift.endAt) return riftFinish(false);
+  if (!rift || !rift.on) {
+    const dt = new Date(now() + 7 * 3600000), dow = dt.getUTCDay(), h = dt.getUTCHours(), m = dt.getUTCMinutes();
+    const key = dayKey() + '_20';
+    if ((dow === 3 || dow === 6) && h === 20 && m < 5 && riftLastKey !== key) {
+      riftLastKey = key;
+      riftStart('');
+    }
+  }
+}
 function paperView() {
   const d = dayKey(), y = new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10);
   if (paperRich.d !== d) paperRich = { d, top: [...accounts.values()].filter(o => !isAdmin(o) && !o.ban).map(o => [o.name, Math.round((o.money || 0) + (o.bank || 0))]).sort((p, q) => q[1] - p[1]).slice(0, 3) };
   const bd = Object.values(FOLK_DEF).filter(folkBday).map(def => def.name.replace(/\s*\(.*$/, ''));
-  return { t: 'paper', d, y, items: (paperLogs[y] || []).slice(-12), rich: paperRich.top, bday: bd };
+  return { t: 'paper', d, y, items: (paperLogs[y] || []).slice(-12), ads: (paperAds || []).slice(-8), rich: paperRich.top, bday: bd };
 }
 // 🏮 night market at the square, 12:00–13:00 and 21:00–22:00 Thai time (stock refills each round): a few things in limited stock for the whole town + a lucky bag
 const NM = { wins: [[12, 13], [21, 22]], near: 9, bag: 3000, bagMax: 3,
@@ -1289,7 +1360,7 @@ function ghostBoard(a) {
 let ghostWas = false, ghostWarned = '';
 setInterval(() => { try { const w = ghostWin(), t = now(); if (t >= w.start - BUS99.warn * 60e3 && t < w.start && ghostWarned !== w.day) { ghostWarned = w.day; feed(`🚌 ได้ยินเสียงรถเมล์สาย 99 แว่วมาไกลๆ... อีก ${BUS99.warn} นาทีมันจะจอดหน้าอนุสรณ์`); for (const p of online.values()) toast(p, `🚌 รถเมล์สาย 99 จะมาที่ป้ายหน้าอนุสรณ์ในอีก ${BUS99.warn} นาที!`, '🚌'); }
   const o = !!ghostOn(); if (o !== ghostWas) { ghostWas = o; if (o) feed(`🚌👻 มีคนเห็นรถเมล์สาย 99 จอดอยู่หน้าอนุสรณ์!! อยู่แค่ ${BUS99.mins} นาที รีบไป!`); for (const p of online.values()) send(p, ghostView(p)); } } catch (e) { console.error('ghost', e); } }, 10000).unref?.();
-function xtraSend(a) { const n = n3View(a); if (n) send(a, n); send(a, paperView()); send(a, nmView(a)); send(a, sponView(a)); send(a, ghostView(a)); }
+function xtraSend(a) { const n = n3View(a); if (n) send(a, n); send(a, paperView()); if (rift?.on) send(a, riftView()); send(a, nmView(a)); send(a, sponView(a)); send(a, ghostView(a)); }
 setInterval(() => { try { const c = coopNow(), v = c.got + ':' + c.done; if (v === coopSent) return; coopSent = v; for (const o of online.values()) send(o, coopView(o)); } catch (e) { console.error('coop', e); } }, 4000).unref?.();
 const projTop = (by, n = 10) => Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, n).map(([l, v]) => [accounts.get(l)?.name || l, v]);
 function projView(a) {
@@ -2700,11 +2771,11 @@ const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastD
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'hfree', 'bf', 'bids',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
-  'cook', 'ep', 's2', 'gwc', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
+  'cook', 'ep', 's2', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -2816,7 +2887,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -6605,7 +6676,7 @@ function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || [])
 function pubInfo(a) {
   return { id: a.id, name: a.name, av: a.avatar, c: a.career, lv: lvl(a), dz: (a.dz || []).map(() => '🤒'),   // which disease it is: only the patient knows (a doctor reads the symptoms)
     pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
-    of: outfitOf(a), pp: Math.min(3, GR.best(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', veh: a.ride || '', ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, fc: castPub(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
+    of: outfitOf(a), pp: Math.min(3, GR.best(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', veh: a.ride || '', ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, fc: castPub(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
 }
 // others see you fishing: 1 waiting, 2 a bite, 3 fighting a fish
 const castPub = a => a.cast ? ({ wait: 1, bite: 2, fight: 3 })[a.cast.state] || 1 : 0;
@@ -6644,7 +6715,7 @@ function meView(a) {
   return {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
-    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
@@ -7856,6 +7927,90 @@ function onMessage0(ws, raw) {
       joy(a, 15); markMe(a);
       feed(`👑${T.icon} ${a.name} เปย์ «${T.name}» (💎${T.gems}) เลี้ยงชาวเมืองทุกคน ${cnt} คน!`);
       return toast(a, `👑 เลี้ยง «${T.name}» ให้ชาวเมือง ${cnt} คนเรียบร้อย!`, T.icon);
+    }
+    case 'petcare': {                        // 🐾 Companion Pet Bonding & Leveling (Lv.1-10)
+      if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะดูแลสัตว์เลี้ยงได้', '🐾', false);
+      const pid = a.pet;
+      if (!pid || !D.PETS[pid] || !(a.pets || []).includes(pid)) return toast(a, 'เรียกสัตว์เลี้ยงคู่หูออกมาเดินตามก่อนนะ', '🐾', false);
+      if (!cd(a, 'petcare', 1000, true)) return;
+      const CARE = { pat: { xp: 10, money: 0, gems: 0, nm: 'ลูบหัว', icon: '🖐️' }, feed: { xp: 25, money: 300, gems: 0, nm: 'ให้อาหารโปรด', icon: '🍖' }, play: { xp: 40, money: 0, gems: 2, nm: 'พาวิ่งเล่น', icon: '🎾' } };
+      const act = Object.prototype.hasOwnProperty.call(CARE, String(m.op || '')) ? CARE[m.op] : null;
+      if (!act) return;
+      if (!a.petBond || typeof a.petBond !== 'object') a.petBond = {};
+      const pb = a.petBond[pid] || (a.petBond[pid] = { xp: 0, d: {} });
+      if (!pb.d || typeof pb.d !== 'object') pb.d = {};
+      const dk = dayKey();
+      if (!isAdmin(a) && pb.d[m.op] === dk) return toast(a, `วันนี้คุณ${act.nm}ให้สัตว์เลี้ยงไปแล้ว พรุ่งนี้ค่อยดูแลอีกนะ`, act.icon, false);
+      if (act.money > 0 && !godInf(a) && (a.money || 0) < act.money) return toast(a, `เงินไม่พอ (ต้องใช้ ${money(act.money)})`, '💸', false);
+      if (act.gems > 0 && !godInf(a) && (a.gems || 0) < act.gems) return toast(a, `เพชรไม่พอ (ต้องใช้ 💎${act.gems})`, '💎', false);
+      if (act.money > 0 && !godInf(a)) a.money -= act.money;
+      if (act.gems > 0 && !godInf(a)) a.gems -= act.gems;
+      const oldLv = petBondLv(a, pid);
+      pb.d[m.op] = dk;
+      pb.xp = Math.min(900, (pb.xp || 0) + act.xp);
+      const newLv = petBondLv(a, pid);
+      joy(a, 6); a.sd = true; dirty = true; markMe(a);
+      const pnm = a.pnames?.[pid] || D.PETS[pid].name;
+      if (newLv > oldLv) {
+        if (newLv === 10) feed(`🏆🐾 สัตว์เลี้ยงคู่หู «${pnm}» ของ ${a.name} เติบโตถึงระดับตำนาน Lv.10 แล้ว!`);
+        return toast(a, `✨ ${pnm} เลเวลอัปเป็น Lv.${newLv}! บัฟสัตว์เลี้ยงแรงขึ้นแล้ว!`, '🎉', true);
+      }
+      return toast(a, `${act.icon} ${act.nm}ให้ ${pnm} สำเร็จ! ความสนิท +${act.xp} (Lv.${newLv})`, '🐾');
+    }
+    case 'paperad': {                        // 📰 Player Headlines & Ads in Morning Paper
+      if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะลงข่าวหนังสือพิมพ์ได้', '📰', false);
+      if (!cd(a, 'paperad', 30000)) return;
+      const txt = cleanText(m.text, 80).replace(/\s+/g, ' ').trim();
+      if (txt.length < 4) return toast(a, 'เขียนข้อความอย่างน้อย 4 ตัวอักษรนะ', '📰', false);
+      if (SF.badName(txt)) return toast(a, 'ข้อความมีคำไม่เหมาะสม กรุณาแก้ไขก่อนส่ง', '⚠️', false);
+      const gold = !!m.gold;
+      if (gold) {
+        if (!godInf(a) && (a.gems || 0) < 20) return toast(a, 'เพชรไม่พอ (พาดหัวกรอบทองใช้ 💎20)', '💎', false);
+        if (!godInf(a)) a.gems -= 20;
+      } else {
+        if (!godInf(a) && (a.money || 0) < 2000) return toast(a, 'เงินไม่พอ (ลงข่าวทั่วไปใช้ 2,000 LC)', '💸', false);
+        if (!godInf(a)) a.money -= 2000;
+      }
+      paperAds.push({ id: now(), by: a.name, text: txt, gold, t: now() });
+      if (paperAds.length > 12) paperAds.shift();
+      a.sd = true; dirty = true; markMe(a);
+      const pv = paperView(); for (const o of online.values()) send(o, pv);
+      feed(`📰${gold ? '🌟' : ''} ${a.name} ลงพาดหัวหนังสือพิมพ์: "${txt}"`);
+      return toast(a, gold ? '🌟 ลงพาดหัวกรอบทองหน้าหนึ่งเรียบร้อย!' : '📰 ลงข่าวในหนังสือพิมพ์ Lifetown เรียบร้อย!', '📰');
+    }
+    case 'rift': {                           // 🌑 Server-Wide Co-op Boss: «เงา 03:17 บุกน้ำพุ»
+      if (m.op === 'start') {
+        if (!isAdmin(a)) return toast(a, 'เฉพาะแอดมินที่เปิดอีเวนต์ด้วยมือได้', '🔒', false);
+        if (rift && rift.on) return toast(a, 'อีเวนต์รอยแยก 03:17 กำลังทำงานอยู่แล้ว!', '🌑', false);
+        riftStart(a.name);
+        for (const o of online.values()) {
+          send(o, { t: 'msplay', title: '🌑 อีเวนต์ร่วมมือทั้งเมือง · เงา 03:17 บุกน้ำพุ!', bg: 's2_rift_boss',
+            lines: [
+              { x: 'ท้องฟ้าเหนือเมือง Lifetown มืดลงฉับพลัน! นาฬิกาเหนือลานน้ำพุกลางเมืองหยุดนิ่งที่ <b>03:17</b>...', bg: 's2_rift_boss' },
+              { x: 'รอยแยกมิติสีม่วงทองเปิดออกกลางน้ำพุ! ชาวเมืองทุกคนรีบเดินไปที่ <b>ลานน้ำพุกลางเมือง</b> แล้วกด <b>✨ ส่งแสงปิดรอยแยก</b> ร่วมแรงกันภายใน 10 นาที!', bg: 's2_rift_boss' }
+            ] });
+        }
+        return;
+      }
+      if (m.op === 'hit') {
+        if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะร่วมปิดรอยแยกได้', '🌑', false);
+        if (!rift || !rift.on) return toast(a, 'ตอนนี้ยังไม่มีรอยแยก 03:17 เปิดอยู่', '🌑', false);
+        if (!cd(a, 'rifthit', 4000, true)) return;
+        const stWish = ST.wish || { area: 'town', x: 50, y: 34.7 };
+        if (!isAdmin(a) && (areaId(a) !== stWish.area || Math.hypot(a.x - stWish.x, a.y - stWish.y) > 12)) {
+          return toast(a, 'ต้องเดินไปใกล้ลานน้ำพุกลางเมืองก่อนถึงจะส่งแสงปิดรอยแยกได้!', '📍', false);
+        }
+        const pLv = a.pet ? petBondLv(a, a.pet) : 0;
+        const dmg = 25 + pLv * 3 + (a.s2?.done ? 15 : 0);
+        rift.hp = Math.max(0, rift.hp - dmg);
+        const key = lk(a);
+        const rec = rift.hits[key] || (rift.hits[key] = { l: key, name: a.name, dmg: 0, n: 0 });
+        rec.dmg += dmg; rec.n++;
+        toast(a, `✨ ส่งแสงปิดรอยแยก -${dmg} HP! (เหลือ ${rift.hp}/${rift.maxHp})`, '✨');
+        if (rift.hp <= 0) return riftFinish(true);
+        return riftBcast();
+      }
+      return;
     }
     case 'gohome': { if (a.down) return toast(a, 'หมดสติอยู่ กลับบ้านไม่ได้', '🏥', false); if (inJail(a)) return toast(a, 'ติดคุกอยู่ กลับบ้านไม่ได้', '🔒', false); if (areaId(a) === 'haunt' || String(areaId(a) || '').startsWith('r_haunt')) return toast(a, 'อยู่ในบ้านผีสิง วาร์ปกลับไม่ได้!', '👻', false); if (!a.hown) return toast(a, 'คุณยังไม่มีบ้าน', '🏠', false); if (!cd(a, 'gohome', 5000)) return; return goHome(a, a); }
     case 'fishcol': return fishCol(a, m);
