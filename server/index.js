@@ -14,6 +14,7 @@ const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const KEEPER = require('./keeper');
+const BOTS = require('./bots');
 const CR = require('./craft');
 const BOX = require('./box');
 const BD = require('./bids');   // 📢 buy orders (ประกาศรับซื้อ)
@@ -6455,8 +6456,9 @@ const BOT_REPLY = [
   [/บาย|ไปก่อน|bye/i, ['บายย 👋', 'ไว้เจอกันใหม่']],
 ];
 const BOT_DEFAULT = ['อืมๆ', 'จริงด้วย', 'ใช่ๆ', 'โอเคเลย 👍', 'งั้นเหรอ', '😄'];
+const BOT_VEHS = Object.keys(D.VEHICLES).filter(k => !D.VEHICLES[k].rider && k !== 'police' && D.VEHICLES[k].kind && D.VEHICLES[k].price <= 300000);   // bots ride the cheaper everyday rides
 const BOT_JOBS = Object.keys(D.CAREERS).filter(k => k !== 'none' && ST['staff_' + k] && (D.AREAS.find(r => r.id === ST['staff_' + k].area)?.kind === 'room' || ST['staff_' + k].area === 'town'));
-let botSeq = 0, botEventAt = now() + 60000, botWorldAt = now() + 90000;
+let botSeq = 0, botWant = 0, botEventAt = now() + 20000, botWorldAt = now() + 90000;
 const bots = () => npcs.filter(n => n.bot);
 const botById = id => npcs.find(n => n.bot && n.id === id);
 // nearest free tile to a point inside an area (somewhere a bot can stand)
@@ -6480,7 +6482,7 @@ function botPlan(n) {
     const d = pick(PUBLIC_DOORS.filter(s => buildingOpen(s.bld)));
     const rm = d && ROOM[d.to], w = rm && walkableIn(rm.id); if (w?.length) { const [x, y] = pick(w); plan.push({ area: rm.id, x: x + .5, y: y + .5, d: 'shop', stay: rnd(8, 20) }); }
   }
-  if (!plan.length) { const [x, y] = pick(walkableIn('town')); plan.push({ area: 'town', x: x + .5, y: y + .5, d: 'idle', stay: rnd(5, 15) }); }
+  if (!plan.length || (b.afky && Math.random() < .35)) { const [x, y] = pick(walkableIn('town')); const afk = b.afky; plan.push({ area: 'town', x: x + .5, y: y + .5, d: afk ? 'afk' : 'idle', stay: afk ? rnd(90, 360) : rnd(5, 15) }); }
   b.plan = plan;
 }
 function botNext(n) {
@@ -6499,6 +6501,7 @@ function botArrive(n) {
   b.plan.shift();
   if (s.d === 'apply') { n.c = s.job; b.xp = 0; b.lv = 1; botSay(n, pick([`สมัครเป็น${D.CAREERS[s.job].name}แล้ว!`, `ได้งาน${D.CAREERS[s.job].name}แล้ว เย้`, 'สมัครงานเรียบร้อย'])); npcRosterDirty = true; }
   if (s.d === 'work' || s.d === 'fish') b.busy = { d: s.d, until: now() + s.stay * 1000 };
+  if (s.d === 'afk') { b.afk = now() + s.stay * 1000; npcRosterDirty = true; }   // 💤 stands still, "away from screen"
   return s.stay;
 }
 const BOTS_TALK = false;   // AI players keep quiet: no chat lines, no replies, no join/leave greetings in chat
@@ -6511,11 +6514,12 @@ function botJoin(quiet) {
   const used = new Set(bots().map(n => n.name)), free = BOT_NAMES.filter(x => !used.has(x)), name = pick(free.length ? free : BOT_NAMES);
   if (!name) return;
   const sp = standNear('town', D.SPAWN.x + rnd(-3, 3), D.SPAWN.y + rnd(-2, 2)) || [D.SPAWN.x, D.SPAWN.y];
-  const g = Math.random() < .5 ? 'f' : 'm', lv = rint(1, 9);
-  const n = { id: -(500 + botSeq++), bot: { plan: [], xp: rnd(0, 1), lv, days: rint(1, 40), worth: rint(800, 25000), fishLv: rint(1, 6), title: Math.random() < .5 ? pick(D.ACHIEVEMENTS.filter(x => x.r <= 2 && !x.nt)) : null },
+  const g = Math.random() < .5 ? 'f' : 'm', lv = rint(1, 9), sty = BOTS.style(BOT_VEHS);
+  const n = { id: -(500 + botSeq++), bot: { plan: [], ...sty, sp: 0, xp: rnd(0, 1), lv, days: rint(1, 40), worth: rint(800, 25000), fishLv: rint(1, 6), title: Math.random() < .5 ? pick(D.ACHIEVEMENTS.filter(x => x.r <= 2 && !x.nt)) : null },
     name, area: 'town', x: sp[0], y: sp[1], f: 6, path: [], wait: rnd(1, 3), g, look: randLook(), speed: rnd(1.5, 2.1), pickedAt: 0,
     c: Math.random() < .5 ? 'none' : pick(BOT_JOBS) };
   if (n.c === 'none') n.bot.lv = 1;
+  n.bot.sp = n.speed;
   n.next = () => botNext(n); n.stay = () => botArrive(n);
   npcs.push(n); npcRosterDirty = true;
   if (!quiet) feed(`👋 ${name} เข้าเมือง`);
@@ -6531,6 +6535,9 @@ function botTick(t) {
   for (const n of bots()) {
     const b = n.bot;
     if (b.busy && t > b.busy.until) b.busy = null;
+    if (b.afk && t > b.afk) { b.afk = 0; npcRosterDirty = true; }
+    const rd = b.veh && n.area === 'town' && !n.inside ? b.veh : '';   // 🛵 rides outdoors only, like players
+    if (rd !== (b.rd || '')) { b.rd = rd; n.speed = b.sp * (rd ? D.VEHICLES[rd].speed : 1); npcRosterDirty = true; }
     if (b.busy?.d === 'work' && n.c !== 'none' && Math.random() < dt / 60) {                 // about one bit of work a minute, levels slow down like a player's
       b.xp += 1 / (4 + 1.5 * (b.lv - 1));
       if (b.xp >= 1) { b.xp = 0; b.lv++; npcRosterDirty = true; if (Math.random() < .5) botSay(n, pick(['เลเวลอัปแล้ว! 🎉', `Lv.${b.lv} แล้ว เย้`, 'อัปเลเวลอีกแล้ว 😆'])); }
@@ -6543,10 +6550,16 @@ function botTick(t) {
     if (BOTS_TALK && n && online.size) { const wm = { t: 'chat', w: 1, id: n.id, name: n.name, c: n.c, text: pick([...BOT_SAY.any, ...(BOT_SAY[n.c] || [])]), ts: now() }; chatLog.push(wm); if (chatLog.length > 40) chatLog.shift(); broadcast(wm); }
   }
   if (t > botEventAt) {
-    botEventAt = t + rnd(150, 420) * 1000;
-    // the AI townsfolk are being retired: one slips away now and then (never right next to a player, no message), none come back
-    const away = bots().filter(n => !n.inside && ![...online.values()].some(o => areaId(o) === n.area && dist(o, n) < 16));
-    if (away.length) { botLeave(pick(away), true); botCap = bots().length; bugsDirty = true; dirty = true; }
+    botEventAt = t + rnd(40, 120) * 1000;
+    // 🤖 a quiet town gets 3–6 AI players; they come and go one at a time (never vanishing right next to a player)
+    const real = [...online.values()].filter(o => !isAdmin(o)).length;
+    botWant = BOTS.want(real, botWant);
+    const have = bots().length;
+    if (have < botWant) botJoin(false);
+    else if (have > botWant) {
+      const away = bots().filter(n => !n.inside && ![...online.values()].some(o => areaId(o) === n.area && dist(o, n) < 16));
+      if (away.length) botLeave(pick(away), false);
+    }
   }
 }
 // a player said something near a bot (or named it in world chat): it answers after a moment, like a person typing
@@ -6563,7 +6576,7 @@ function botHear(a, text, world) {
   }, rnd(1500, 4000));
 }
 const botPub = n => ({ id: n.id, name: n.name, av: 0, c: n.c, lv: n.bot.lv, dz: [], pose: null, title: n.bot.title?.title || '', tr: n.bot.title?.r || 0, pic: 0, w: 0, sad: 0, g: n.g, lk: n.look, adm: 0,
-  of: D.CAREERS[n.c]?.where ? n.c : '', th: 0, afk: 0, x: n.x, y: n.y, f: n.f });
+  of: D.CAREERS[n.c]?.where ? n.c : '', th: 0, afk: n.bot.afk ? 1 : 0, veh: n.bot.rd || '', x: n.x, y: n.y, f: n.f });
 
 // worker NPCs: where they walk and what they do there (only while no player has that job)
 const ST_XY = id => { const s = ST[id]; return s ? [s.x, s.y] : null; };
@@ -9181,7 +9194,6 @@ async function main() {
     Atomics.store(hb, 0, Math.floor(Date.now() / 1000) % 2e9);
     new Worker(`const { workerData: hb } = require('worker_threads'); setInterval(() => { if (Math.floor(Date.now() / 1000) % 2e9 - Atomics.load(hb, 0) > 30) { require('fs').writeSync(2, '[watchdog] game loop frozen 30s, restarting\\n'); process.kill(process.pid, 'SIGKILL'); } }, 5000);`, { eval: true, workerData: hb }).unref(); }
   setTimeout(() => dailyBackup(true), 30e3); setTimeout(() => pinUpgradeAll(), +process.env.PIN_UPGRADE_MS || 90e3);   // 🔒 after the first backup setInterval(() => dailyBackup(false), 15 * 60e3).unref?.();   // 🗄️
-  for (let i = Math.min(botCap, rint(3, 6)); i > 0; i--) botJoin(true);   // only as many as are still left
   try { const h = require('perf_hooks').monitorEventLoopDelay({ resolution: 20 }); h.enable();
     setInterval(() => { const p = h.percentile(99) / 1e6, mx = h.max / 1e6; if (mx > 250) console.warn(`event loop stall: p99 ${p.toFixed(0)}ms max ${mx.toFixed(0)}ms · online ${online.size}`); h.reset(); }, 60e3).unref?.(); } catch { }
   let slowLog = 0;   // ⏱️ lag hunting: say in the Fly logs when one tick takes too long (at most once a minute)
