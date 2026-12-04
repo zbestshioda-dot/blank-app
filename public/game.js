@@ -640,7 +640,7 @@ function introPlay() {
   document.body.appendChild(ov);
   const v = ov.querySelector('video'), next = () => { if (ov.dataset.s) return; ov.dataset.s = 1; v.pause(); introWake(ov); };
   v.onended = next; v.onerror = next; ov.querySelector('.ioSkip').onclick = next;
-  v.play().catch(() => { v.muted = true; v.play().catch(next); });
+  v.play().catch(() => { v.muted = true; v.play().catch(next); }); setTimeout(() => { if (!ov.dataset.s && v.readyState < 2) next(); }, 5000);
 }
 function introWake(ov) {
   const L = [['🏥', '...ติ๊ด ...ติ๊ด', 'เสียงเครื่องวัดชีพจรดังแผ่วๆ เพดานสีขาว กลิ่นยาฉุนจมูก<br>ลืมตาขึ้นมา... ที่นี่คือ<b>โรงพยาบาล</b>'],
@@ -723,7 +723,7 @@ function adReward() {
   if (!G?.ads || !window.adBreak) return toast('ยังไม่เปิดระบบโฆษณา', '🎁', false);
   if (!(me?.adLeft > 0)) return toast(`วันนี้ดูโฆษณารับรางวัลครบ ${G.ads.daily} ครั้งแล้ว พรุ่งนี้มาใหม่นะ`, '🎁', false);
   let asked = false;
-  adBreak({ type: 'reward', name: 'reward_gems', beforeAd: adPause, afterAd: adResume,
+  adBreak({ type: 'reward', name: 'reward_gems', beforeAd: () => { adPause(); send({ t: 'adstart' }); }, afterAd: adResume,
     beforeReward: showAdFn => { asked = true; popup(`🎁 <b>ดูโฆษณาสั้นๆ จนจบ</b> รับ 💎${G.ads.gems} และพลังงาน +${G.ads.energy}<br><small>วันนี้เหลือ ${me.adLeft}/${G.ads.daily} ครั้ง · ปิดก่อนจบจะไม่ได้รางวัล</small>`, [['▶️ ดูโฆษณา', 'good', () => showAdFn()], ['ไม่ดู', '', () => { }]], 30000); },
     adDismissed: () => toast('ปิดโฆษณาก่อนจบ เลยยังไม่ได้รางวัลนะ', '🎁', false),
     adViewed: () => send({ t: 'adreward' }),
@@ -739,7 +739,7 @@ function loginBusy(on) {
   if (on) loadScr(true); else if (!G) loadScr(false);
   const b = $('#loginGo'), c = $('#createOk'); clearTimeout(busyT);
   b.disabled = c.disabled = !!on; b.classList.toggle('busy', !!on);
-  b.firstElementChild.textContent = on ? '⏳ กำลังเข้าเมือง...' : '🚪 เข้าเมือง';
+  b.firstElementChild.textContent = on ? '⏳ กำลังเข้าเมือง...' : (typeof authMode !== 'undefined' && authMode === 'register' ? '✨ สมัครสมาชิก' : '🚪 เข้าเมือง');
   if (on) busyT = setTimeout(() => loginBusy(false), 9000);
 }
 function loginShake() { const f = $('#createBox').classList.contains('hidden') ? $('#loginForm') : $('#createBox'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
@@ -767,10 +767,26 @@ function gLinkOpen() {
     gButton($('#gLinkBtn'), 300);
   });
 }
+let authMode = 'login';
+function setAuthMode(m) {
+  authMode = m === 'register' ? 'register' : 'login';
+  document.querySelectorAll('#authTabs button').forEach(b => b.classList.toggle('on', b.dataset.auth === authMode));
+  $('#pin2Wrap')?.classList.toggle('hidden', authMode !== 'register');
+  $('#regAgreeWrap')?.classList.toggle('hidden', authMode !== 'register');
+  const go = $('#loginGo'); if (go?.firstElementChild) go.firstElementChild.textContent = authMode === 'register' ? '✨ สมัครสมาชิก' : '🚪 เข้าเมือง';
+  $('#loginErr').textContent = '';
+}
+document.querySelectorAll('#authTabs button').forEach(b => b.onclick = () => setAuthMode(b.dataset.auth));
 $('#loginForm').onsubmit = e => {
   e.preventDefault();
-  // the server has the final say: new characters must use English/digits, old Thai-named characters still log in
-  creds = { name: $('#inName').value.trim(), pin: $('#inPin').value };
+  const nm = $('#inName').value.trim(), pn = $('#inPin').value.trim();
+  if (nm.length < 2) { $('#loginErr').textContent = 'กรอก ID อย่างน้อย 2 ตัวก่อนครับ'; $('#inName').focus(); return; }
+  if (!/^\d{4,8}$/.test(pn)) { $('#loginErr').textContent = 'PIN ต้องเป็นตัวเลข 4–8 หลัก (0-9)'; $('#inPin').focus(); return; }
+  if (authMode === 'register') {
+    if ($('#inPin2') && $('#inPin2').value.trim() !== pn) { $('#loginErr').textContent = 'PIN ยืนยันไม่ตรงกัน กรุณากรอกให้เหมือนกัน'; $('#inPin2').focus(); return; }
+    if ($('#regAgree') && !$('#regAgree').checked) { $('#loginErr').textContent = 'กรุณาติ๊กยอมรับข้อตกลงและนโยบายความเป็นส่วนตัวก่อนสมัคร'; return; }
+  }
+  creds = { name: nm, pin: pn, mode: authMode };
   $('#loginErr').textContent = '';
   loginBusy(true); wantLogin = true; connect();
 };
@@ -836,11 +852,12 @@ let lastMsgT = 0;
 let connT = 0;
 function connect() {
   if (ws && ws.readyState === 1) { sendLogin(); return; }
-  if (ws && ws.readyState === 0) { if (Date.now() - connT < 6000) return; try { ws.onclose = null; ws.close(); } catch { } }   // a socket stuck "connecting" (phone woke from sleep): drop it and dial again
+  if (ws && ws.readyState === 0) { if (Date.now() - connT < 6000) return; try { ws.onclose = null; ws.close(); } catch { } }
+  if (ws && ws.readyState === 2) { try { ws.onclose = null; } catch { } ws = null; }   // a socket stuck "connecting" (phone woke from sleep): drop it and dial again
   connT = Date.now();
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
-  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); handle(JSON.parse(e.data)); };   // an old socket's last words never count
+  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
   ws.onclose = () => {
     if (s !== ws) return;
     if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
@@ -862,11 +879,11 @@ function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID })
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {
   if (!wantLogin || document.hidden || !ws) return;
-  if (G && ws.readyState === 1 && lastMsgT && Date.now() - lastMsgT > 8000) { lastMsgT = Date.now(); try { ws.close(); } catch { } }
+  if (G && ws.readyState === 1 && lastMsgT && Date.now() - lastMsgT > 15000) { lastMsgT = Date.now(); try { ws.close(); } catch { } }
   else if (ws.readyState === 0 && Date.now() - connT > 8000 || ws.readyState === 3 && Date.now() - connT > 5000) connect();   // stuck dialling, or closed and the retry timer was lost while asleep
 }, 2000);
 function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
-  if (o.t === 'act' && panel?.ph && o.st === panel.st) o.ph = 1;   // 📱 market app: works from anywhere
+  if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; }
   if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 let fixId = 0;                          // the server's last position correction we have applied
 const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
@@ -878,18 +895,18 @@ function handle(m) {
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
       $('#createName').textContent = 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); break;
-    case 'init':
+    case 'init': try { if (localStorage.getItem('lt_ref') && m.relog) setTimeout(() => send({ t: 'refcode' }), 1500); } catch {}
       if (G && G.build && m.build !== G.build) $('#updBar').classList.remove('hidden');
       if (restartAt) { restartAt = 0; restartBar(false); toast('อัปเดตเสร็จแล้ว เล่นต่อได้เลย', '✨'); }     // a new version was deployed
       if (!G) setTimeout(() => FX.play('jingle', .8), 400);   // 🎵 town hook once per visit
       G = m; myId = m.id; setTimeout(joyFixShow, 0); if (isPwa()) setTimeout(() => me?.nb?.done && send({ t: 'nb.pwa', on: 1 }), 5000); /* 📲 home-screen 💎50 */ setTimeout(pushRefresh, 4000); pushAskAt = Date.now() + 4 * 60e3; adsInit(); P.clear(); buildAreas(); chCache.clear(); buildStaff(); fixId = 0; afkSent = false; running = false; $('#actBtn').classList.remove('run'); $('#runBtn').classList.remove('on'); lastInput = performance.now();
-      creds = m.relog ? { name: m.relog.name, tok: m.relog.tok } : creds.tok ? { name: creds.name, tok: creds.tok } : { name: creds.name, pin: creds.pin }; localStorage.setItem('lt_creds', JSON.stringify(creds)); if (gPendLink) { const gc = gPendLink; gPendLink = null; setTimeout(() => send({ t: 'glink', google: gc }), 500); } promo.stop(); gMode = 'link';
+      if (!creds?.guest) { creds = m.relog ? { name: m.relog.name, tok: m.relog.tok } : creds.tok ? { name: creds.name, tok: creds.tok } : { name: creds.name, pin: creds.pin }; if (creds.tok) localStorage.setItem('lt_creds', JSON.stringify({ name: creds.name, tok: creds.tok })); } if (gPendLink) { const gc = gPendLink; gPendLink = null; setTimeout(() => send({ t: 'glink', google: gc }), 500); } promo.stop(); gMode = 'link';
       $('#login').classList.add('hidden'); $('#hud').classList.remove('hidden'); document.body.classList.add('inGame');
       chatLog.length = 0; m.chat.forEach(c => chatLog.push(c)); setTimeout(() => paintChatBox(), 0);
       { let tutDone = false; try { tutDone = !!localStorage.getItem('lt_tut2'); } catch { } tutPending = !!(m.isNew || !tutDone); }
       $('#topupBtn').classList.remove('hidden'); $('#topupBtn').onclick = () => { FX.play('click'); openPanel({ kind: 'gems' }); }; $('#passBtn').onclick = () => FN.openPass(); $('#meGems').onclick = e => { e.stopPropagation(); FX.play('click'); openPanel({ kind: 'gems' }); };
       if (tutPending) setTimeout(() => me && (m.isNew ? showStory(0) : showTut(0)), 400);   // 📖 brand-new characters get the opening story first
-      else { setTimeout(lkBanner, 1300); setTimeout(foxBanner, 2600); if (m.pay?.on && !payBackRef) setTimeout(payBanner, 1600); setTimeout(() => me && checkNews(), 900); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
+      else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
       break;
     case 'me': { if (!me) { try { const rc = localStorage.getItem('ltRef'); if (rc) { localStorage.removeItem('ltRef'); setTimeout(() => send({ t: 'refuse', code: rc }), 2500); } } catch { } }
@@ -909,7 +926,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -939,7 +956,19 @@ function handle(m) {
       if (m.tp) { setTimeout(() => { const s1 = P.get(myId), id = s1 && areaOf(s1.x, s1.y)?.id; if (id === 'temple' || id === 'park') adFull('enter_' + id); }, 1500); closePanel(); FX.play('whoosh'); holdAfterTp = true; fadeT = performance.now(); }
       break;
     }
-    case 'toast': toast(m.msg, m.icon, m.ok); toastSfx(m); break;
+    case 'toast': toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
+    case 'recap': {
+      const parts = [];
+      if (m.earned > 0) parts.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`);
+      if (m.ripe > 0) parts.push(`🌾 ผักในสวนพร้อมเก็บ <b>${m.ripe} แปลง</b>`);
+      if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
+      if (parts.length) {
+        const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
+        const btns = m.ripe > 0 ? [['🏡 กลับบ้านเก็บผัก', 'good', () => send({ t: 'gohome' })], ['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
+        popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:6px;line-height:1.6">${parts.join('<br>')}</div>`, btns, 14000);
+      }
+      break;
+    }
     case 'tfx':   // temple effects
       if (m.kind === 'bell') { bellT = performance.now(); FX.play('bell'); FX.ring(m.x, m.y, '#ffd34d', 1400, 1.6); if (navigator.vibrate) navigator.vibrate(30); }
       else if (m.kind === 'pray') { FX.play('pray'); const p0 = P.get(myId); if (p0) { FX.float(p0.x, p0.y - 1.6, '✨', '#ffe9a0', .6); FX.burst(p0.x, p0.y - 1, '#ffd34d', 14); } }
@@ -996,6 +1025,9 @@ function handle(m) {
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
+    case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook') refreshPanel(true); break;
+    case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
+    case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
@@ -1009,13 +1041,15 @@ function handle(m) {
     case 'lkv': LKV = m; lkUi(); if (panel?.kind === 'lkev' || panel?.kind === 'lk') refreshPanel(true); break;
     case 'lkf': lkSpawn(m, 0); break;
     case 'lkfl': for (const f of m.list || []) if (!LKF.some(k => k.key === f.k)) lkSpawn(f, 0); break;   // floats already on the water when we arrived
+    case 'stalls': window.STALLSV = m; if (panel?.kind === 'stalls') refreshPanel(); break;
+    case 'grev': window.GREV = m; if (panel?.kind === 'grev') refreshPanel(true); break;
     case 'fairgo': closePanel(); fairPlay(m); break;
     case 'lks': lkSky(m); break;
     case 'ev7': EV7 = m; ev7Ui(); if (panel?.kind === 'ev7') refreshPanel(true); break;
     case 'mail': mailList = m.list || []; if (panel?.kind === 'mail') refreshPanel(true); break;
-    case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play('pop'); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="120" height="120"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
+    case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'pop'); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="120" height="120"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
     case 'restart': restartAt = Date.now(); restartBar(true); break;
-    case 'refcode': window.__ref = m; if (panel?.kind === 'invite') refreshPanel(true); break;
+    case 'refcode': window.__ref = m; try { const _rc = localStorage.getItem('lt_ref'); if (_rc && m.canUse && !me?.guest) { localStorage.removeItem('lt_ref'); send({ t: 'refuse', code: _rc }); } } catch {} if (panel?.kind === 'invite') refreshPanel(true); break;
     case 'fbinfo': fbInfo.set(m.iid, m); if (panel?.kind === 'fbprof' && panel.iid === m.iid) refreshPanel(true); break;
     case 'info': infoCache.set(m.id, m); if (panel?.kind === 'player' && panel.pid === m.id) refreshPanel(true); break;
     case 'tchat': tradeChat.push(m); if (tradeChat.length > 30) tradeChat.shift(); paintTradeChat(); if (!m.mine) FX.play('pop'); break;
@@ -1143,6 +1177,17 @@ if (TOUCH_UI) {
   }
   $('#qBox').addEventListener('click', e => { if ($('#qBox').classList.contains('nb') || !matchMedia('(max-width:600px) and (orientation:portrait)').matches || e.target.closest('#jobLine')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // phones: the quest chip opens the quest list
   $('#moreBtn').onclick = () => { FX.play('click'); TH.classList.toggle('more'); };
+{ const cb = $('#chatBox'), grip = $('#cbResize'), msgs = $('#cbMsgs');
+  if (cb && grip && msgs) {
+    try { const sv = JSON.parse(localStorage.getItem('lt_cbsize') || 'null'); if (sv?.w) cb.style.width = sv.w + 'px'; if (sv?.h) msgs.style.maxHeight = sv.h + 'px'; } catch { }
+    let dr = null;
+    grip.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); grip.setPointerCapture?.(e.pointerId); dr = { x: e.clientX, y: e.clientY, w: cb.offsetWidth, h: msgs.offsetHeight || 110 }; });
+    grip.addEventListener('pointermove', e => { if (!dr) return; e.preventDefault(); const w = Math.max(180, Math.min(Math.min(520, innerWidth - 20), Math.round(dr.w + (e.clientX - dr.x)))), h = Math.max(60, Math.min(Math.min(340, innerHeight - 160), Math.round(dr.h - (e.clientY - dr.y)))); cb.style.width = w + 'px'; msgs.style.maxHeight = h + 'px'; });
+    const end = () => { if (!dr) return; try { localStorage.setItem('lt_cbsize', JSON.stringify({ w: cb.offsetWidth, h: parseInt(msgs.style.maxHeight, 10) || msgs.offsetHeight })); } catch { } dr = null; };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  }
+}
+
   for (const id of MORE) $('#' + id)?.addEventListener('click', () => setTimeout(() => TH.classList.remove('more'), 400));
   setInterval(() => $('#moreBtn').classList.toggle('hidden', !MORE.some(id => { const b = $('#' + id); return b && !b.classList.contains('hidden'); })), 1000);
 }
@@ -1233,7 +1278,7 @@ function drawHeads(X, Y) {
     const lines = wrapText(h.text, maxW - 28), w = Math.max(...lines.map(l => textW(l))) + 28, hh = lines.length * lh + 14;
     by -= hh + 4; const y = by + (1 - Math.min(1, age / 180)) * 8;
     ctx.globalAlpha = Math.max(0, a);
-    ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
     ctx.fillStyle = h.ok ? 'rgba(48,30,12,.9)' : 'rgba(70,22,14,.92)'; ctx.beginPath(); ctx.roundRect(cx - w / 2, y, w, hh, 13); ctx.fill();
     ctx.shadowColor = 'transparent'; ctx.strokeStyle = h.ok ? '#d9b25a' : '#e0574a'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = '#fff6e0'; lines.forEach((l, k) => ctx.fillText(l, cx, y + 7 + lh * (k + .5)));
@@ -1839,7 +1884,20 @@ function homesPanel() {
     <div class="secT">🏆 อันดับสัปดาห์นี้</div><div class="list">${top}</div><div class="secT" style="margin-top:10px">🏠 บ้านที่เปิดอยู่ตอนนี้</div><div class="list">${open}</div>`;
 }
 const homeHere = () => { const A = me && areaOf(me.x, me.y); if (!A) return null; const y = /^yard(\d+)$/.exec(A.id || ''); return y ? +y[1] : A.house ?? null; };
-setInterval(() => { const i = homeHere(); $('#likeBtn')?.classList.toggle('hidden', i == null || i === me?.house); }, 1000);
+setInterval(() => {
+  const i = homeHere(), vis = i != null && i !== me?.house;
+  $('#likeBtn')?.classList.toggle('hidden', !vis);
+  let sb = $('#homeSocBar');
+  if (!sb && $('#likeBtn')) {
+    sb = document.createElement('div'); sb.id = 'homeSocBar'; sb.className = 'hidden';
+    sb.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:25;display:flex;gap:6px;pointer-events:auto';
+    sb.innerHTML = '<button type="button" id="hWaterBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #3a8ad8;background:#e8f4ff;color:#154a80;font:700 12px Mitr,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">💧 รดน้ำสวนเพื่อน</button><button type="button" id="hDineBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #d4892a;background:#fff4df;color:#6b3c08;font:700 12px Mitr,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">🍽️ กินข้าวบ้านเพื่อน</button>';
+    document.body.appendChild(sb);
+    $('#hWaterBtn').onclick = () => { FX.play('click'); send({ t: 'homeact', op: 'water' }); };
+    $('#hDineBtn').onclick = () => { FX.play('click'); send({ t: 'homeact', op: 'dine' }); };
+  }
+  if (sb) sb.style.display = vis ? 'flex' : 'none';
+}, 1000);
 $('#likeBtn').onclick = () => { FX.play('click'); send({ t: 'homelike' }); };
 $('#restBtn').onclick = () => { if (!me || me.down) return; FX.play('click'); send({ t: 'rest', on: me.pose !== 'rest' }); };
 // running: toggle with the 🏃 button, or hold Shift on a keyboard
@@ -2103,7 +2161,7 @@ let autoPath = null, autoNav = false, autoT = 0;
 function autoGuide(m) {
   const tg = nextHop(m, guide); if (!tg) { autoNav = false; return; }
   const d = Math.hypot(tg.x - m.x, tg.y - m.y), t = performance.now();
-  if (tg.final) { if (d < 1.2) { autoNav = false; autoPath = null; return; } }
+  if (tg.final) { if (d < 1.2) { autoNav = false; autoPath = null; const A0 = areaOf(m.x, m.y), dr = G.stations.find(s => s.type === 'door' && s.area === A0?.id && Math.hypot(s.x - tg.x, s.y - tg.y) < .6); if (dr) send({ t: 'enter', st: dr.id }); return; } }
   else if (d < 1.1 && t > autoT) {                          // at a way point: go through it
     autoT = t + 1600; autoPath = null;
     const A = areaOf(m.x, m.y);
@@ -2318,7 +2376,8 @@ function findNear() {
     if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
   }
   if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: d[1], icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
-  if (MSV?.step && !MSV.end && MSV.step.k === 'go' && MSV.step.at) { const ms0 = STN(MSV.step.at); if (ms0 && ms0.area === here && Math.hypot(ms0.x - m.x, ms0.y - m.y) <= (ms0.r || 1) + 2.5) return { id: 'ms_go', type: 'ms_go', icon: '🔍', label: 'สำรวจตรงนี้', x: ms0.x, y: ms0.y, r: (ms0.r || 1) + 2.5, area: here }; }
+  if (here === 'town' && wd?.stalls?.length) for (const st of wd.stalls) { const d = Math.hypot(st.x - m.x, st.y - m.y); if (d <= 2.4 && d < bd) { bd = d; best = { id: 'stall_' + st.l, type: 'stall_spot', icon: '🏮', label: st.sign, x: st.x, y: st.y, r: 2.4, area: 'town' }; } }
+  if (MSV?.step && !MSV.end && MSV.step.k === 'go' && MSV.step.at) { const h = MSV.step.h, nowH = hourNow(), okH = !h || (h[0] <= h[1] ? (nowH >= h[0] && nowH < h[1]) : (nowH >= h[0] || nowH < h[1])); const ms0 = okH && STN(MSV.step.at); if (ms0 && ms0.area === here && Math.hypot(ms0.x - m.x, ms0.y - m.y) <= (ms0.r || 1) + 2.5) return { id: 'ms_go', type: 'ms_go', icon: '🔍', label: 'สำรวจตรงนี้', x: ms0.x, y: ms0.y, r: (ms0.r || 1) + 2.5, area: here }; }
   if (me?.case && here === 'town') {   // 🕵️ question a suspect / pick up a clue
     me.case.sus.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (d <= 2 && d < bd) { bd = d; best = { id: 'dets' + i, type: 'dets', i, icon: '🗣️', label: `สอบปากคำ ${q.name}`, x: q.x, y: q.y, r: 2, area: here }; } });
     me.case.clues.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (!q.found && d <= 2.4 && d < bd + .5) { bd = d; best = { id: 'detc' + i, type: 'detc', i, icon: '🔎', label: 'ตรวจเบาะแส', x: q.x, y: q.y, r: 2.4, area: here }; } });
@@ -2373,6 +2432,7 @@ function onAction() {
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
+  if (near.type === 'stall_spot') return FN.openStalls();
   if (near.type === 'ball') return fbKick();
   const t = performance.now();
   const master = me.admin && me.god?.doors;
@@ -2447,7 +2507,7 @@ function frame(t) {
   const idle = performance.now() - Math.max(lastInput, liveT) > 1500 && !joy;
   if (ECO && !cvNew && (idle ? t - frameT < 30 : t - frameT < 14)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
   dlgTick();
-  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); if (placing && !atHome) endPlace(); }
+  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
   const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
   // my own movement uses a smoothed frame time: a single slow frame (a hiccup on a phone) is spread out instead of jumping
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
@@ -2640,6 +2700,30 @@ function draw(t) {
   if (PROJ?.done?.length && PART.ok && (A?.id === 'town')) for (const d of PROJ.done) { const L = G.projPlace?.[d.id]; if (!L || !vis(L.cx, L.by - 3, 10)) continue;   // 🏗️ what the town built
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
+  if (A?.id === 'town') {
+    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=1' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=1' }) };
+    for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 6)) ents.push([s.y - .1, 41, { draw(X, Y) {
+      const im = window._trImg[s.kind === 'win' ? 'win' : 'bus'];
+      if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 3.35 : 3.5), h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, s.x * TS + X - w / 2, s.y * TS + Y - h + TS * .22, w, h); }
+    } }]);
+    for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y - .15, 41, { draw(X, Y) {
+      const cx = st.x * TS + X, cy = st.y * TS + Y, w = TS * 2.1, h = TS * 1.45;
+      const pal = { gold: ['#e6a817', '#fff2b2', '#8c5a00', '#3a2200'], sakura: ['#e87ca8', '#ffe0ee', '#9c3460', '#5a1632'], neon: ['#2b1854', '#3ef2ff', '#7b3eff', '#120826'] }[st.th] || ['#d95c2b', '#fff1d6', '#7a3b18', '#4a2510'];
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy + TS * .28, w * .48, TS * .16, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = pal[2]; ctx.fillRect(cx - w * .44, cy - h * .65, TS * .12, h * .85); ctx.fillRect(cx + w * .32, cy - h * .65, TS * .12, h * .85);
+      ctx.fillStyle = pal[3]; ctx.beginPath(); ctx.roundRect(cx - w * .46, cy - TS * .18, w * .92, TS * .44, 4); ctx.fill();
+      ctx.fillStyle = pal[1]; ctx.fillRect(cx - w * .42, cy - TS * .14, w * .84, TS * .12);
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? pal[1] : pal[0]; ctx.fillRect(cx - w * .5 + i * (w / 6), cy - h * .85, w / 6 + .5, TS * .42); }
+      ctx.strokeStyle = pal[2]; ctx.lineWidth = 1.5; ctx.strokeRect(cx - w * .5, cy - h * .85, w, TS * .42);
+      ctx.font = `700 ${Math.max(10, Math.round(TS * .28))}px Mitr,sans-serif`; ctx.textAlign = 'center';
+      const lbl = `🏮 ${st.sign} (${st.c})`; const tw = Math.min(TS * 3.6, ctx.measureText(lbl).width + 12);
+      ctx.fillStyle = st.th === 'neon' ? 'rgba(18,10,40,.92)' : 'rgba(52,30,14,.88)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - h * 1.28, tw, TS * .44, 6); ctx.fill();
+      ctx.strokeStyle = pal[1]; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = st.th === 'neon' ? '#8bfaff' : '#fff6df'; ctx.fillText(lbl, cx, cy - h * 1.0, tw - 8);
+      ctx.restore();
+    } }]);
+  }
   if (A?.id === 'town') xtraEnts(ents, vis);
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
@@ -2695,7 +2779,7 @@ function draw(t) {
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
       else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
-      else { if (e[3]) { ctx.save(); ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); }   // ✨ legend crafted pieces glow
+      else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
         sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
     else if (k === 5) drawCar(e, X, Y);
@@ -2736,7 +2820,7 @@ function draw(t) {
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
     if (s.type === 'proj') sign(`🏗️ สร้างเมืองด้วยกัน${PROJ?.cur ? ` · ${Math.floor(PROJ.cur.got / PROJ.cur.goal * 100)}%` : ''}`, px, py - TS * 2.6 + Math.sin(t / 500) * 3, { size: TS * .42, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' });   // big floating sign over the donation box
     if (s.type === 'craft') sign('🔨 โรงช่างคราฟ ✨', px + TS * .5, py - TS * 3 + Math.sin(t / 500) * 3, { size: TS * .5, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
-    if (s.type === 'square') { sign('📋 ประกาศเมือง', px, py - TS * 1.7 + Math.sin(t / 380 + s.x) * 3, { size: TS * .34, bg: 'rgba(120,75,35,.95)', border: '#ffd77a' }); continue; }   // the town notice board: a named sign, not a bare emoji
+    if (s.type === 'square') { sign('📋 ประกาศเมือง', px, py - TS * 2.55 + Math.sin(t / 380 + s.x) * 3, { size: TS * .34, bg: 'rgba(120,75,35,.95)', border: '#ffd77a' }); continue; }   // the town notice board: a named sign, not a bare emoji
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     ctx.font = `${Math.round(TS * (isNear ? .7 : .55))}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff';
     ctx.fillText(s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon, px, py - TS * (s.type === 'lot' || s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3);
@@ -3191,7 +3275,7 @@ function runCrash(quit) {
 function runFrame(now) {
   const R = RUN; if (!R) return;
   const cv = $('#runCv'); if (!cv) return;
-  const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  const W = innerWidth, H = innerHeight, dpr = Math.min(TOUCH_UI ? 1.5 : 2, devicePixelRatio || 1);
   if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const dt = Math.min(.05, (now - R.last) / 1000); R.last = now;
@@ -3958,6 +4042,134 @@ function drawPPE(p, px, py, H, view, frame, left, t) {
   ctx.drawImage(im, col * 120, row * 112, 120, 112, Math.round(-fw / 2), Math.round(py - fh), Math.round(fw), Math.round(fh)); ctx.restore();
   return true;
 }
+
+// ✨ v37 bespoke Canvas 2D RPG Walking Aura system (ground glow ring + world-space footstep trail + 3D orbiting particles)
+function _auStar4(x, y, r, rot, col, core = '#fff') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.fillStyle = col; ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = i % 2 ? r * .24 : r; i ? ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) : ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d); }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0, 0, r * .22, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function _auPetal(x, y, sz, rot, al) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = al;
+  const g = ctx.createLinearGradient(0, -sz, 0, sz); g.addColorStop(0, '#ffe4f0'); g.addColorStop(1, '#ff6ea8');
+  ctx.fillStyle = g; ctx.beginPath();
+  ctx.moveTo(0, sz * .85);
+  ctx.bezierCurveTo(-sz * .95, sz * .2, -sz * .8, -sz * .9, -sz * .18, -sz * .7);
+  ctx.lineTo(0, -sz * .45); ctx.lineTo(sz * .18, -sz * .7);
+  ctx.bezierCurveTo(sz * .8, -sz * .9, sz * .95, sz * .2, 0, sz * .85);
+  ctx.fill(); ctx.restore();
+}
+function _auCoin(x, y, r, spin, al) {
+  const sx = Math.max(.18, Math.abs(Math.cos(spin)));
+  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1); ctx.globalAlpha = al;
+  ctx.fillStyle = '#d48806'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd94a'; ctx.beginPath(); ctx.arc(0, 0, r * .82, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#fff5b8'; ctx.lineWidth = Math.max(1, r * .16); ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-r * .25, -r * .25, r * .22, r * .12, -.6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawWalkAuraBack(p, px, py, X, Y, t) {
+  const au = p.au; if (!au || p.npc || p._disg) return;
+  const tr = (p._auTr ||= []), wx = p.rx ?? p.x, wy = p.ry ?? p.y;
+  const last = tr[tr.length - 1];
+  if (!last || Math.hypot(wx - last.x, wy - last.y) > .16) {
+    tr.push({ x: wx, y: wy, t, s: Math.random() * 6.28 });
+    if (tr.length > 18) tr.shift();
+  }
+  while (tr.length && t - tr[0].t > 950) tr.shift();
+  ctx.save();
+  // 1) Footstep world trail
+  if (au === 'rainbow' && tr.length > 1) {
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (let i = 1; i < tr.length; i++) {
+      const a = tr[i - 1], b = tr[i], life = 1 - (t - b.t) / 950; if (life <= 0) continue;
+      const hue = ((t * .18) + i * 24) % 360;
+      ctx.strokeStyle = `hsla(${hue},95%,65%,${(life * .55).toFixed(2)})`;
+      ctx.lineWidth = Math.max(2, TS * .26 * life);
+      ctx.beginPath(); ctx.moveTo(a.x * TS + X, a.y * TS + Y + TS * .24); ctx.lineTo(b.x * TS + X, b.y * TS + Y + TS * .24); ctx.stroke();
+    }
+  } else {
+    for (const q of tr) {
+      const age = (t - q.t) / 950, life = 1 - age; if (life <= 0) continue;
+      const qx = q.x * TS + X + Math.sin(q.s + age * 4) * TS * .16, qy = q.y * TS + Y + TS * .2 - age * TS * .28;
+      if (au === 'sakura') _auPetal(qx, qy, TS * .14 * (.6 + life * .5), q.s + age * 5, life * .85);
+      else if (au === 'firefly') {
+        ctx.globalCompositeOperation = 'lighter';
+        const r = TS * .22 * life, rg = ctx.createRadialGradient(qx, qy, 0, qx, qy, r);
+        rg.addColorStop(0, `rgba(255,250,170,${(life * .9).toFixed(2)})`); rg.addColorStop(.5, `rgba(180,255,90,${(life * .4).toFixed(2)})`); rg.addColorStop(1, 'rgba(180,255,90,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(qx, qy, r, 0, 7); ctx.fill();
+      } else if (au === 'sparkle') {
+        ctx.globalCompositeOperation = 'lighter';
+        _auStar4(qx, qy, TS * .19 * life, q.s + age * 2, `rgba(95,235,255,${(life * .9).toFixed(2)})`);
+      } else if (au === 'coin') {
+        ctx.globalCompositeOperation = 'lighter';
+        _auStar4(qx, qy + age * TS * .15, TS * .14 * life, q.s, `rgba(255,215,70,${(life * .85).toFixed(2)})`);
+      }
+    }
+  }
+  // 2) Pulsing ground halo ring under feet
+  ctx.globalCompositeOperation = 'lighter';
+  const pulse = 1 + Math.sin(t / 320) * .08, rx = TS * .56 * pulse, ry = TS * .21 * pulse;
+  const col = au === 'sakura' ? [255, 130, 185] : au === 'firefly' ? [215, 255, 110] : au === 'sparkle' ? [95, 230, 255] : au === 'coin' ? [255, 200, 50] : null;
+  const h0 = (t * .14) % 360;
+  const rg = ctx.createRadialGradient(px, py, 2, px, py, rx * 1.15);
+  if (col) {
+    rg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},.42)`); rg.addColorStop(.65, `rgba(${col[0]},${col[1]},${col[2]},.14)`); rg.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`);
+  } else {
+    rg.addColorStop(0, `hsla(${h0},95%,65%,.44)`); rg.addColorStop(.6, `hsla(${(h0 + 90) % 360},95%,65%,.18)`); rg.addColorStop(1, 'hsla(0,95%,65%,0)');
+  }
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(px, py, rx * 1.15, ry * 1.25, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = col ? `rgba(${col[0]},${col[1]},${col[2]},.55)` : `hsla(${h0},95%,70%,.65)`;
+  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(px, py, rx * .88, ry * .88, 0, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+function drawWalkAuraFront(p, px, py, t) {
+  const au = p.au; if (!au || p.npc || p._disg) return;
+  ctx.save();
+  const baseT = t / 1000;
+  if (au === 'sakura') {
+    for (let i = 0; i < 4; i++) {
+      const a = baseT * 1.7 + i * 1.57, ox = Math.cos(a) * TS * .58, oy = -TS * (.35 + ((baseT * .55 + i * .25) % 1) * .95) + Math.sin(a * 2) * TS * .08;
+      _auPetal(px + ox, py + oy, TS * .14, a * 1.6, .88);
+    }
+  } else if (au === 'firefly') {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+      const a = baseT * (1.3 + i * .18) + i * 1.25;
+      const fx = px + Math.sin(a) * TS * (.42 + (i % 2) * .22), fy = py - TS * (.35 + (i * .19)) + Math.cos(a * 1.6) * TS * .18;
+      const blink = .55 + .45 * Math.sin(baseT * 5 + i * 2.1), r = TS * .22 * blink;
+      const rg = ctx.createRadialGradient(fx, fy, 0, fx, fy, r);
+      rg.addColorStop(0, `rgba(255,255,210,${blink.toFixed(2)})`); rg.addColorStop(.45, `rgba(200,255,95,${(blink * .55).toFixed(2)})`); rg.addColorStop(1, 'rgba(200,255,95,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fill();
+    }
+  } else if (au === 'sparkle') {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+      const a = baseT * 1.4 + i * 1.26, tw = Math.pow(Math.max(0, Math.sin(baseT * 3.8 + i * 1.7)), 2);
+      if (tw < .12) continue;
+      const sx = px + Math.cos(a) * TS * (.45 + (i % 2) * .18), sy = py - TS * (.28 + i * .22) + Math.sin(a) * TS * .1;
+      _auStar4(sx, sy, TS * .22 * tw, baseT + i, `rgba(110,238,255,${(.95 * tw).toFixed(2)})`);
+    }
+  } else if (au === 'rainbow') {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const a = baseT * 2.1 + i * 1.57, hue = (baseT * 140 + i * 90) % 360;
+      const sx = px + Math.cos(a) * TS * .54, sy = py - TS * (.35 + i * .24) + Math.sin(a * 2) * TS * .09;
+      _auStar4(sx, sy, TS * .18, a, `hsla(${hue},95%,68%,.92)`);
+    }
+  } else if (au === 'coin') {
+    for (let i = 0; i < 4; i++) {
+      const ph = (baseT * .85 + i * .25) % 1, a = i * 1.57 + baseT * 1.1;
+      const cx = px + Math.cos(a) * TS * (.38 + ph * .22), cy = py - TS * (.25 + ph * 1.05);
+      const al = ph < .15 ? ph / .15 : ph > .8 ? (1 - ph) / .2 : 1;
+      _auCoin(cx, cy, TS * .14, baseT * 6 + i * 1.3, al * .95);
+    }
+  }
+  ctx.restore();
+}
 function drawPlayer(p, X, Y, t) {
   if (WW.ph === 'on' && p.id !== myId && wwHidden(p.id) && !p._disg) {   // 🎭 in disguise: drawn as a plain townsperson, no name, no balloon
     const keep = { lk: p.lk, of: p.of, bl: p.bl, dye: p.dye, adm: p.adm }, id = Math.abs(+p.id || 0);
@@ -3972,6 +4184,7 @@ function drawPlayer(p, X, Y, t) {
   const snap = v => Math.round(v * DPR) / DPR;
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
   const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32);
+  if (p.au && !fo) drawWalkAuraBack(p, px0, py0, X, Y, t);
   if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const pose = p.pose, lying = pose === 'bed' || pose === 'hosp' || pose === 'veg', sitting = pose === 'seat' || pose === 'chair' || pose === 'rest' || pose === 'beg' || pose === 'jail' || pose === 'study' || !!fo?.sit;
   const ang = (p.f / 8) * Math.PI * 2 - Math.PI, cx = Math.cos(ang), cy = Math.sin(ang);
@@ -4026,6 +4239,7 @@ function drawPlayer(p, X, Y, t) {
   if (emote) { ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(emote, px + TS * .42, top + TS * .05 + Math.sin(t / 300) * 3); }
   const badge = pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
+  if (p.au && !fo) drawWalkAuraFront(p, px, py0, t);
   nameAndBubble(p, px, umb ? top - TS * .42 : top, mine, t);
 }
 // ------------------------------------------------------------------ amusement park: rides drawn in code (until painted sprites
@@ -4386,7 +4600,7 @@ function drawGhostW(g, X, Y, t) {
     ctx.save(); ctx.globalAlpha = .8 + Math.sin(t / 600 + k) * .12; ctx.imageSmoothingEnabled = false; ctx.drawImage(GHOST_IMG, fr * 96, 0, 96, 112, px - gw / 2, py - gh + u * .3, gw, gh); ctx.restore();
     const fs = Math.max(10, Math.round(u * .24)); return sign(`👻 ${g.name}`, px, py - gh + u * .1, { size: fs, bg: 'rgba(60,80,120,.8)' });
   }
-  ctx.save(); ctx.globalAlpha = .62 + Math.sin(t / 600 + k) * .12; ctx.shadowColor = '#bfe8ff'; ctx.shadowBlur = u * .3; ctx.fillStyle = '#eef6ff';
+  ctx.save(); ctx.globalAlpha = .62 + Math.sin(t / 600 + k) * .12; if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = '#bfe8ff'; ctx.shadowBlur = u * .3; } ctx.fillStyle = '#eef6ff';
   ctx.beginPath(); ctx.moveTo(px - w / 2, py); ctx.arc(px, py - h + w / 2, w / 2, Math.PI, 0); ctx.lineTo(px + w / 2, py);
   for (let i = 3; i >= 0; i--) ctx.quadraticCurveTo(px - w / 2 + (i + .5) * w / 4, py + (i % 2 ? -u * .12 : u * .12) * Math.sin(t / 300 + i), px - w / 2 + i * w / 4, py);
   ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#334'; ctx.beginPath(); ctx.arc(px - w * .17, py - h * .62, u * .06, 0, 7); ctx.arc(px + w * .17, py - h * .62, u * .06, 0, 7); ctx.fill(); ctx.restore();
@@ -4640,10 +4854,16 @@ function hgHtml(st) {
   const L = HGL; if (!L || Date.now() - L._t > 5000) send({ t: 'act', st, a: 'view' });
   if (!L) return '<h2>🏚️ บ้านผีสิง</h2><div class="sub">กำลังโหลด...</div>';
   const mm = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
+      const pt = L.party, onFr = (me.friends || []).filter(f => f.on);
+      const ptBox = pt ? `<div class="jobbox ok" style="margin:8px 0"><b>👥 ตี้บ้านผีสิงของคุณ · ห้อง ${esc(pt.code)}</b> (${pt.mem.length}/3)<br><small>สมาชิก: ${pt.mem.map(esc).join(', ')}</small>
+        ${onFr.length && pt.mem.length < 3 ? `<div class="rowf" style="margin-top:6px"><select id="hgInvSel" style="flex:1">${onFr.map(f => `<option value="${esc(f.p)}">🟢 ${esc(f.n)}</option>`).join('')}</select>${B('📨 ชวนเพื่อน', { fn: 'hgInvFriend' }, 'good')}</div>` : ''}
+        <div class="grid2" style="margin-top:6px">${pt.lead ? B('🚪 เริ่มเข้าบ้านเลย!', { t: 'haunt', op: 'pstart' }, 'primary', pt.mem.length < 2) : '<small>รอหัวตี้กดเริ่ม...</small>'}${B('❌ ออกตี้', { t: 'haunt', op: 'pleave' }, 'warn')}</div></div>`
+        : `<div class="jobbox" style="margin:8px 0"><b>👥 ตั้งตี้บ้านผีสิงเอง (2–3 คน)</b><div class="rowf" style="margin-top:6px">${B('➕ สร้างห้องตี้', { t: 'haunt', op: 'pcreate' }, 'good')}<input id="hgCodeIn" inputmode="numeric" maxlength="4" placeholder="รหัส 4 หลัก" style="width:96px">${B('🔑 เข้าตี้', { fn: 'hgJoinCode' }, 'primary')}</div></div>`;
   return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><img src="assets/haunt_banner.webp?v=1" alt="" style="width:100%;border-radius:10px;image-rendering:pixelated;margin:4px 0">
     <div class="sub">🗝️ หากุญแจ 3 + ของทำพิธี 4 → 🕯️ ทุกคนยืนบนเทียนในห้องตั้งศพ → 🚪 หนีออกประตูหน้า · ${L.mins} นาที</div>
     <div class="jobbox">😱 โดนจับ = ขวัญหนี ให้เพื่อนมาผูกข้อมือ · 📜 เจอผ้ายันต์กันจับได้ 1 ครั้ง · 🙏 ห้องตั้งศพผีเข้าไม่ได้<br>💰 ทีม ${money(L.win[0])}–${money(L.win[1])} (ค่าเข้า ${money(L.fee)}) · คนเดียว ${money(L.soloWin?.[0] || 0)}–${money(L.soloWin?.[1] || 0)} ฟรี · วันละ ${L.perDay} รอบ (${L.n}/${L.perDay})${L.best ? `<br>⏱️ สถิติทีมของคุณ ${mm(L.best)} นาที` : ''}</div>
-    <div class="sub">คิว: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนนับถอยหลัง 10 วิ · บ้านว่าง ${L.free}/3</div>
+    ${ptBox}
+    <div class="sub">คิวสุ่ม: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนนับถอยหลัง 10 วิ · บ้านว่าง ${L.free}/3</div>
     ${L.inQ || L.sl ? B('❌ ยกเลิก', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big') + B('🕯️ เล่นคนเดียว', { t: 'act', st, a: 'solo' })}
     ${B(hgNoScare() ? '😱 เปิดจั๊มสแกร์' : '🙈 ปิดจั๊มสแกร์', { fn: 'hgNoScare' })}${L.wins ? `<div class="sub">🏆 หนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
 }
@@ -4698,7 +4918,7 @@ function drawShaman(X, Y, t) {
   if (SHM_IMG.complete && SHM_IMG.naturalWidth) {
     const row = [0, 2, 1, 2][s.f], col = s.wait > 0 ? 1 : [0, 1, 2, 1][Math.floor(s.walk) % 4];
     ctx.save(); ctx.translate(px, py); if (s.f === 3) ctx.scale(-1, 1);
-    ctx.imageSmoothingEnabled = false; ctx.shadowColor = `rgba(200,20,30,${.55 + Math.sin(t / 350) * .2})`; ctx.shadowBlur = u * .35;   // faint smoky red aura round his outline
+    ctx.imageSmoothingEnabled = false; if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = `rgba(200,20,30,${.55 + Math.sin(t / 350) * .2})`; ctx.shadowBlur = u * .35; }   // faint smoky red aura round his outline
     ctx.drawImage(SHM_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.shadowBlur = u * .12; ctx.drawImage(SHM_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.restore();
     for (let k = 0; k < 4; k++) { const ph = (t / 2600 + k / 4) % 1; ctx.globalAlpha = (1 - ph) * .22; ctx.fillStyle = '#8a1420'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 700 + k * 1.7) * w * .35, py - h * (.15 + ph * .8), u * (.12 + ph * .18), 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // drifting smoke
     const nm = 'หมอผีสายดำ', fs = Math.max(10, Math.round(u * .28)); ctx.font = `bold ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -5490,9 +5710,9 @@ function lbNotiHtml() {
 }
 function socHead(k) {
   const t = (l, kk, on) => `<button class="${on ? 'on' : ''}" data-m='{"fn":"social","k":"${kk}"}'>${l}</button>`;
-  const sub = k === 'ideas' || k === 'bug' || k === 'gidea' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}<button data-m='{"fn":"fbGroup"}'>👥 กลุ่มเฟสบุ๊ค</button></div>` : '';
+  const sub = k === 'ideas' || k === 'bug' || k === 'gidea' || k === 'grev' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}${t('⭐ รีวิวเกม', 'grev', k === 'grev')}<button data-m='{"fn":"fbGroup"}'>👥 กลุ่มเฟสบุ๊ค</button></div>` : '';
   const grp = k === 'career' ? `<div class="fbGrp"><b>💼 กลุ่มหางาน Lifetown</b><small>🌐 กลุ่มสาธารณะ · เลือกอาชีพที่ใช่ แล้วไปสมัครที่สถานที่ทำงานได้เลย</small></div>` : '';
-  return `<div class="socHead"><b>lifebook</b><small>โซเชียลของ Lifetown</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
+  return `<div class="socHead"><b>lifebook</b><small>โซเชียลของ Lifetown</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea' || k === 'grev')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
 }
 const fbInfo = new Map();   // 📘 lifebook profile cards by post id
 const DETX = new Set();   // 🕵️ suspects crossed out on the case board (this device only)
@@ -5675,11 +5895,11 @@ function fairPlay(m) {
         g.fillStyle = '#888'; g.fillRect(16, 22, W - 32, 8);
         if (st === 0) { cx = L + (R - L) * (.5 + .5 * Math.sin(tt * 1.7)); info.textContent = `⏱ ${Math.max(0, 15 - tt).toFixed(0)}`; if (tap || tt > 15) { st = 1; t1 = tt; dropX = +((cx - L) / (R - L)).toFixed(3); let best = 1; toys.forEach((q, i) => { const d = Math.abs(q.x - dropX); if (d < best) { best = d; pick = i; } }); if (best > .085) pick = -1; FX.play('click'); } }
         else if (st === 1) { cy = 56 + Math.min(1, (tt - t1) / 1.1) * (FL - 120); if (tt - t1 > 1.3) { st = 2; t1 = tt; } }
-        else if (st === 2) { const k = Math.min(1, (tt - t1) / 1.2); cy = FL - 64 - k * (FL - 120); const hold = pick >= 0 && m.hold[pick];
+        else if (st === 2) { const k = Math.min(1, (tt - t1) / 1.2); cy = FL - 64 - k * (FL - 120); const hold = pick >= 0 && (!m.hold || m.hold[pick]);
           if (pick >= 0) { if (hold || k < .45) toyY = FL - cy - 64; else { drop = Math.min(1, drop + .08); toyY = (FL - (56 + (FL - 120) * .55) - 64) * (1 - drop * drop); } }
           if (k >= 1) { st = 3; t1 = tt; if (pick >= 0 && !hold) FX.play('fail'); } }
-        else if (st === 3) { const hold = pick >= 0 && m.hold[pick]; if (hold) { cx += (R + 10 - cx) * .08; if (tt - t1 > 1) { score = pick; FX.play('levelup'); info.textContent = '🎉 ได้แล้ว!'; finish(); } } else { if (!done) info.textContent = pick >= 0 ? 'หลุดซะได้!' : 'พลาด!'; finish(); } }
-        toys.forEach((q, i) => { const x = L + q.x * (R - L); if (i === pick && st >= 2) spr(q.id, st === 3 && m.hold[pick] ? cx : x, FL - toyY, q.id === 'py_gold' ? 62 : 50); else spr(q.id, x, FL, q.id === 'py_gold' ? 62 : 50); });
+        else if (st === 3) { const hold = pick >= 0 && (!m.hold || m.hold[pick]); if (hold) { cx += (R + 10 - cx) * .08; if (tt - t1 > 1) { score = pick; FX.play('levelup'); info.textContent = '🎉 ได้แล้ว!'; finish(); } } else { if (!done) info.textContent = pick >= 0 ? 'หลุดซะได้!' : 'พลาด!'; finish(); } }
+        toys.forEach((q, i) => { const x = L + q.x * (R - L); if (i === pick && st >= 2) spr(q.id, st === 3 && (!m.hold || m.hold[pick]) ? cx : x, FL - toyY, q.id === 'py_gold' ? 62 : 50); else spr(q.id, x, FL, q.id === 'py_gold' ? 62 : 50); });
         g.strokeStyle = '#9aa'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, 26); g.lineTo(cx, cy); g.stroke();
         const open = st <= 1;
         if (!mg(open ? 'claw_open' : 'claw_shut', cx, cy - 6, open ? 64 : 44, 't')) { g.strokeStyle = '#aaa'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - 12, cy + 10); g.lineTo(cx - 14 - (open ? 10 : 0), cy + 34); g.moveTo(cx + 12, cy + 10); g.lineTo(cx + 14 + (open ? 10 : 0), cy + 34); g.stroke(); }
@@ -5946,6 +6166,7 @@ const FN = {
     const k = m.k || 'ideas';
     if (k === 'ideas') send({ t: 'idea', op: 'list', sort: panel?.sort || 'new' });
     if (k === 'gidea') send({ t: 'idea', op: 'list', sort: 'gidea' });
+    if (k === 'grev') send({ t: 'grev', op: 'list' });
     if (k === 'noti') setTimeout(() => send({ t: 'lbnseen' }), 1500);   // the new ones stay highlighted for a moment
     const next = { kind: k, soc: 1, ...(k === 'ideas' ? { sort: panel?.soc && panel.sort !== 'gidea' ? panel.sort || 'new' : 'new' } : k === 'gidea' ? { sort: 'gidea' } : {}) };
     if (panel?.soc) { for (const x of Object.keys(panel)) delete panel[x]; Object.assign(panel, next); panelSig = ''; refreshPanel(true); } else openPanel(next);
@@ -5969,6 +6190,14 @@ const FN = {
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
   tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .45)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
   jOpen(m) { if (panel) { panel.open = m.id; refreshPanel(true); } },
+  hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
+  hgInvFriend(m, root) { const ph = root.querySelector('#hgInvSel')?.value; if (!ph) return toast('เลือกเพื่อนออนไลน์ก่อน', '🏚️', false); send({ t: 'haunt', op: 'pinvite', phone: ph }); },
+  openEggBook() { send({ t: 'eggbook' }); openPanel({ kind: 'eggbook' }); },
+  openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
+  mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },
+  mlBack() { mlPick.pop(); refreshPanel(true); },
+  mlReset() { mlPick = []; send({ t: 'memlock', op: 'start' }); },
+  mlSubmit() { if (mlPick.length === 4) { send({ t: 'memlock', op: 'guess', g: mlPick.slice() }); mlPick = []; } },
   hgNoScare() { try { localStorage.setItem('lt_noscare', hgNoScare() ? '0' : '1'); } catch { } refreshPanel(true); },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
   folkTab(m) { if (panel) { panel.tab = m.tab; refreshPanel(true); } },
@@ -6053,6 +6282,11 @@ const FN = {
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
+  transitGo(m) { FX.play(m.kind === 'win' ? 'moto' : 'busbell'); send({ t: 'transit', from: m.from, to: m.to }); closePanel(); },
+  hotPick(m) { openPanel({ kind: 'market', st: 'market', ph: 1, tab: 'buy', q: m.q || '' }); },
+  fishSellAll(m) { popup(`💰 ยืนยันขายปลาทั้งหมดที่ไม่ได้ล็อก <b>${m.cnt} ตัว</b> (~${money(m.val)})?`, [['💰 ขายทั้งหมด', 'warn', () => send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] })], ['ยกเลิก', '', () => { }]], 10000); },
+  grevStar(m) { if (panel?.kind === 'grev') { const el = $('#grevTxt'); if (el) panel.draft = el.value; panel.stars = m.s; refreshPanel(true); } },
+  grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); if (panel) delete panel.draft; send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }); },
   phMap() { closePanel(); mapZoom = 1; openMap(); },
   phClose() { phQ = ''; closePanel(); },
   bugReply(m) { const t = prompt('ข้อความที่จะส่งถึงกล่องจดหมายผู้เล่น (เว้นว่าง = ข้อความมาตรฐาน "แก้ไขเรียบร้อยแล้ว")', ''); if (t === null) return; send({ t: 'god', op: 'bugreply', bt: m.bt, login: m.login, text: t.trim() }); },
@@ -6160,7 +6394,7 @@ const FN = {
   modMute(m) { const v = prompt(`🔇 ปิดแชท+จดหมาย ${m.n} กี่นาที? (0 = เปิดคืน, สูงสุด 1440)`, '30'); if (v != null && v !== '') send({ t: 'mod', op: 'mute', ...(m.login ? { login: m.login } : { id: m.to }), min: +v || 0 }); },
   modKick(m) { const why = prompt(`👢 เตะ ${m.n} ออกจากเกม 10 นาที\nเหตุผล (ผู้เล่นจะเห็น):`); if (why != null) send({ t: 'mod', op: 'kick', ...(m.login ? { login: m.login } : { id: m.to }), why }); },
   modProf(m) { if (P.has(m.pid)) openPanel({ kind: 'player', pid: m.pid, from: 'friends' }); else toast('ผู้เล่นออฟไลน์ไปแล้ว', '⚪'); },
-  folkGo(m) { const o = P.get(m.id); if (!o) return toast('ยังไม่เห็นตัวตอนนี้ ลองดูที่แผนที่หรือเดินแถวใจกลางเมือง', '📍', false); closePanel(); autoNav = false; walkTo(o.x, o.y); toast(`📍 กำลังเดินไปหา ${o.name}`, '📍'); },
+  folkGo(m) { const o = m.id != null && P.get(m.id); const f = m.fid ? folkById(m.fid) : null; const x = o ? o.x : (f?.x ?? m.x), y = o ? o.y : (f?.y ?? m.y), ar = o ? areaOf(o.x, o.y)?.id : (f?.area ?? m.area), nm = o ? o.name : (f?.name || m.name || 'NPC'); if (x == null || y == null || !ar) return toast('ยังไม่พบพิกัดของ NPC นี้ตอนนี้', '📍', false); closePanel(); setGuide(o ? { player: o.id, label: nm } : { x, y, area: ar, label: nm }, false, true); },
   modReload() { modReps = null; send({ t: 'mod', op: 'reps' }); },
   modDone(m) { send({ t: 'mod', op: 'done', bt: m.bt, login: m.login }); },
   godUnban(m) { if (confirm(`ปลดแบน ${m.login}?`)) send({ t: 'god', op: 'unban', login: m.login }); },
@@ -6384,7 +6618,7 @@ const TALK = {
   keep_dealer: [['รุ่นนี้ขายดีที่สุดครับ!', '...รุ่นนั้นก็ขายดีที่สุด', 'ทุกรุ่นขายดีที่สุดครับ เพราะผมขายเอง 😎'], ['มีรถแล้วไปไหนก็ไว', 'อย่าลืมต่อใบขับขี่ทุกปีนะครับ ผมช่วยเตือนให้'], ['ช่างเปี๊ยกอู่ข้างๆ ชอบมาฟังเสียงเครื่องรถใหม่', 'แล้วหลับตายิ้ม', 'ผมว่าเขาอินกว่าลูกค้าอีกครับ']],
   keep_office: [['สวัสดีค่ะ ไทยเทคยินดีต้อนรับค่ะ', 'สมัครงานติดต่อคุณนภาฝ่ายบุคคลได้เลยค่ะ'], ['แพรวมาถึงออฟฟิศเจ็ดโมงทุกวันค่ะ', 'คุณนภามาเจ็ดโมงห้าสิบเก้า', 'แพรวไม่ได้นับนะคะ... แค่บังเอิญเห็นทุกวัน ✨'], ['พี่โจ้ฝ่ายเอกสารสั่งกาแฟวันละห้าแก้ว', 'แพรวเลยแอบเปลี่ยนแก้วสุดท้ายเป็นนมอุ่น', 'เขายังไม่รู้ตัวเลยค่ะ 🤫']],
   keep_rider: [['ศูนย์ไรเดอร์ สวัสดีครับ เปลี่ยน', 'อยากเป็นไรเดอร์ต้องมีใบขับขี่ คุยกับพี่ต่อได้เลยครับ เปลี่ยน'], ['ทำไมผมพูดเปลี่ยนทุกประโยค?', 'ใส่หูฟังวิทยุทั้งวันจนติดครับ เปลี่ยน', '...แม่ผมก็บ่น เปลี่ยน'], ['ฝนตกออเดอร์เข้าเยอะครับ', 'แต่ขับช้าๆ นะครับ ผมอยากได้ยินเสียงทุกคนกลับมาครบ เปลี่ยน... และจบ 🎧']],
-  town: [['ได้ยินว่าเที่ยงคืนที่มุมทะเลสาบฝั่งตะวันออก มีอะไรแปลกๆ ว่ายวนอยู่', 'ใครจะไปรู้... อาจเป็นแค่ข่าวลือก็ได้'], ['ลือกันว่านายกฯ ชอบปลอมตัวเป็นคนธรรมดามาเดินเล่นในเมือง', 'ถ้าเห็นใครท่าทางแปลกๆ ลองเดินไปทักใกล้ๆ ดูสิ'], ['เคยลองโยนเหรียญที่น้ำพุกลางเมืองไหม', 'เขาว่าน้ำพุทำนายดวงได้ บางทีก็คืนเงินให้ด้วยนะ'], ['มีคนบอกว่าเจอป้ายเล็กๆ ซ่อนอยู่ตามมุมเมืองที่ไม่ค่อยมีใครเดินไป', 'หลังตึกใหญ่ ริมขอบเมือง... ใครจะไปรู้มีกี่ป้าย'], ['ได้ยินว่ามีคนตกปลาทองคำได้ด้วยนะ', 'ฉันลองมาทั้งเดือนยังไม่เคยเห็นเลย'], ['เคยไปทะเลฝั่งตะวันออกหรือยัง', 'ตอนเย็นสวยมาก พี่โฟกัสไปนั่งรอถ่ายทุกวัน'], ['รู้ไหม ผู้กองเอกกินไอติมเดือนละสี่สิบกว่าแท่ง', 'ดาบสมศรีจดไว้หมดเลย 📒'], ['ต้มยำร้านไหนอร่อยกว่า ป้าแดงหรือเชฟหมี?', 'ทั้งเมืองเถียงกันมาสามปียังไม่จบ ลองไปชิมเองสิ'], ['ค่าไฟเดือนนี้แพงจัง', 'คงต้องเปิดแอร์น้อยลงหน่อย']],
+  town: [['ได้ยินว่าเที่ยงคืนที่มุมทะเลสาบฝั่งตะวันออก มีอะไรแปลกๆ ว่ายวนอยู่', 'ใครจะไปรู้... อาจเป็นแค่ข่าวลือก็ได้'], ['เคยลองโยนเหรียญที่น้ำพุกลางเมืองไหม', 'เขาว่าน้ำพุทำนายดวงได้ บางทีก็คืนเงินให้ด้วยนะ'], ['มีคนบอกว่าเจอป้ายเล็กๆ ซ่อนอยู่ตามมุมเมืองที่ไม่ค่อยมีใครเดินไป', 'หลังตึกใหญ่ ริมขอบเมือง... ใครจะไปรู้มีกี่ป้าย'], ['ได้ยินว่ามีคนตกปลาทองคำได้ด้วยนะ', 'ฉันลองมาทั้งเดือนยังไม่เคยเห็นเลย'], ['เคยไปทะเลฝั่งตะวันออกหรือยัง', 'ตอนเย็นสวยมาก พี่โฟกัสไปนั่งรอถ่ายทุกวัน'], ['รู้ไหม ผู้กองเอกกินไอติมเดือนละสี่สิบกว่าแท่ง', 'ดาบสมศรีจดไว้หมดเลย 📒'], ['ต้มยำร้านไหนอร่อยกว่า ป้าแดงหรือเชฟหมี?', 'ทั้งเมืองเถียงกันมาสามปียังไม่จบ ลองไปชิมเองสิ'], ['ค่าไฟเดือนนี้แพงจัง', 'คงต้องเปิดแอร์น้อยลงหน่อย']],
 };
 let dlgQ = null;
 function dlgFace(face, npc, px) {   // px: draw at this size (small list icons) instead of the dialog size
@@ -6594,7 +6828,14 @@ function sponPanel() {
     s.n && s.i !== v.mine ? '' : B(s.i === v.mine ? `ต่ออายุ ${money(v.price)}` : `จอง ${money(v.price)}`, { t: 'spon', op: 'buy', i: s.i }, 'good', v.mine >= 0 && s.i !== v.mine))).join('');
   return `<h2>🪑 ชื่อคุณบนเมือง</h2><div class="sub">ม้านั่งในเมืองมีแค่ ${v.list.length} ตัว จองแล้วชื่อคุณจะลอยอยู่บนม้านั่งให้ทุกคนเห็น ${v.days} วัน · คนละ 1 ตัว</div><div class="list">${rows}</div>`;
 }
-Object.assign(FN, { openSpon() { send({ t: 'spon' }); openPanel({ kind: 'spon' }); } });
+Object.assign(FN, {
+  openSpon() { send({ t: 'spon' }); openPanel({ kind: 'spon' }); },
+  openStalls() { send({ t: 'stall', op: 'list' }); openPanel({ kind: 'stalls' }); },
+  stallOpen(m, root) { send({ t: 'stall', op: 'open', sign: root.querySelector('#stSign')?.value || '' }); },
+  stallAdd(m, root) { send({ t: 'stall', op: 'add', item: root.querySelector('#stItem')?.value, qty: +(root.querySelector('#stQty')?.value || 1), price: +(root.querySelector('#stPrice')?.value || 0) }); },
+  nbShowAll() { try { localStorage.setItem('lt_allapps', '1'); } catch {} refreshPanel(true); },
+  shareProf() { shareCur = { k: 'profile' }; if (!window.__ref) send({ t: 'refcode' }); shareOpen(); }
+});
 $('#paperBtn')?.addEventListener('click', () => { FX.play('click'); send({ t: 'xtra' }); openPanel({ kind: 'paper' }); });
 $('#busBtn')?.addEventListener('click', () => { FX.play('click'); const m = P.get(myId); if (!BUS?.on || !m) return; if (Math.hypot(m.x - BUS.x, m.y - BUS.y) < 4) send({ t: 'ghost' }); else { setGuide('bus99', false, true); toast('🚌 รีบไป! รถเมล์จะออกใน ' + Math.max(1, Math.ceil((BUS.until - Date.now() - clockOff) / 60000)) + ' นาที', '🚌'); } });
 // 🎫 the 12 passengers of bus 99 (the night it fell off the bridge, 30 years ago): each ride you meet one you haven't met and keep their ticket
@@ -7196,8 +7437,19 @@ function shareText(o) {
   return o.k === 'fish' ? { title: `ตกได้ ${it.name}!`, sub: `ปลาระดับ${G.fishRarity[it.rar] || ''}${it.temple ? ' · หาได้เฉพาะในวัด' : ''} · ราคา ~${money(it.base)}`, bg: ['#0b4f7a', '#16a3c9'], em: '🎣' }
     : o.k === 'zn' ? { title: 'รอดชีวิตคืนปล่อยผี!', sub: 'หนีซอมบี้ทั้งเมืองจนฟ้าสาง', bg: ['#2a0f2e', '#6b1d3a'], em: '🧟' }
     : o.k === 'ww' ? { title: 'รอดคืนจันทร์เต็มดวง!', sub: 'ไม่โดนหมาป่ากัดจนถึงเช้า', bg: ['#0e1636', '#3a3f8f'], em: '🐺' }
+    : o.k === 'profile' ? { title: me?.name || 'ชาวเมือง Lifetown', sub: `${G.careers?.[me?.career]?.name || 'ชาวเมืองอิสระ'} · ทรัพย์สิน ${money(me?.worth || 0)}`, bg: ['#3b2412', '#c97b2e'], em: me?.pet && G.pets?.[me.pet]?.icon || '🏙️' }
     : { title: `ซื้อ${o.name || 'บ้าน'}หลังใหม่!`, sub: 'มีบ้านเป็นของตัวเองในเมืองแล้ว', bg: ['#6b3a12', '#e0a040'], em: '🏡' };
 }
+// 🎟️ Auto-capture ?ref=CODE from invite link and apply automatically on signup
+(() => {
+  try {
+    const c = (new URLSearchParams(location.search).get('ref') || '').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 12);
+    if (c.length >= 4) {
+      localStorage.setItem('lt_ref', c);
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  } catch {}
+})();
 const shareLink = () => location.origin + '/' + (window.__ref?.code ? '?ref=' + window.__ref.code : '');
 async function shareCard(o) {
   try { await document.fonts.ready; } catch { }
@@ -7213,7 +7465,15 @@ async function shareCard(o) {
     g.font = '300px serif'; g.globalAlpha = .9; g.fillText(T.em, 700, 640); g.globalAlpha = 1;
     const p = P.get(myId); if (p && CH_ATLAS?.h) try { g.imageSmoothingEnabled = false; drawCharTo(g, p, 420, 800, 430 / CH_ATLAS.h, 'front', 0); } catch { }
   }
-  g.font = "600 44px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#fff'; g.fillText(`— ${me?.name || ''} —`, 540, 870, 1000);
+  if (o.k === 'profile' && me?.aura) {
+    const au = (me.auraDefs || []).find(x => x.id === me.aura);
+    if (au) {
+      g.font = '56px serif'; [[260, 440], [580, 410], [230, 640], [590, 660], [320, 760]].forEach(([ax, ay]) => g.fillText(au.p || au.icon, ax, ay));
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect(300, 800, 480, 52, 26); g.fill();
+      g.font = "600 30px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = au.col || '#ffe875'; g.fillText(`${au.icon} ออร่าเดิน: ${au.name}`, 540, 836, 450);
+    }
+  }
+  g.font = "600 44px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#fff'; g.fillText(`— ${me?.name || ''} —`, 540, 892, 1000);
   g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 920, 1080, 160);
   g.fillStyle = '#ffd34d'; g.font = "700 42px Mitr, 'Noto Sans Thai', sans-serif"; g.fillText(window.__ref?.code ? `ใส่โค้ด ${window.__ref.code} รับไข่สัตว์เลี้ยงฟรี!` : 'มาเล่นด้วยกันสิ!', 540, 988, 1000);
   g.fillStyle = '#fff'; g.font = "400 34px Mitr, 'Noto Sans Thai', sans-serif"; g.fillText(`เล่นฟรีบนเว็บ ไม่ต้องโหลด · ${location.host}`, 540, 1044, 1000);
@@ -7297,6 +7557,17 @@ function storyLogPanel(p) {   // 📜 read a story back from the start
 const stTxt = l => String(l).replace(/<\/?b>/g, '').replace(/\{n\}/g, me?.name || '');
 const folkById = id => FOLKS?.find(f => f.id === id);
 const folkFace = (f, px = 66) => dlgFace(f.face || (picOf(f.name) ? 'pic:' + picOf(f.name) : NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell
+function itemWhere(id) {
+  const it = G?.items?.[id]; if (!it) return 'ตลาดกลาง / แผงลอย';
+  if ((G.cstore?.items || []).includes(id)) return 'ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง';
+  if (it.kind === 'fish') return it.temple ? 'ตกปลาสระวัด / ตลาดกลาง' : 'ตกปลาทะเลสาบ / ตลาดกลาง';
+  if (G.crops?.[id] || it.kind === 'crop') return 'ปลูกในสวน / ตลาดกลาง';
+  if (it.kind === 'meal' || it.menu || (Array.isArray(G.recipes) ? G.recipes.some(r => r.out === id || r.id === id) : !!G.recipes?.[id])) return 'ครัวใหญ่ / ร้านอาหาร / ตลาดกลาง';
+  if (Array.isArray(G.crafts) ? G.crafts.some(c => c.out === id || c.id === id) : !!G.crafts?.[id]) return 'โรงช่างคราฟต์ / ตลาดกลาง';
+  if (it.temple || ['offering', 'malai', 'khaotom', 'kanomthai', 'amulet', 'namlamyai'].includes(id)) return 'ร้านของไหว้ในวัด / ตลาดกลาง';
+  if (it.park || ['popcorn', 'meatball', 'sausage', 'coconutice', 'kanomkrok', 'quaileggs', 'thaitea', 'luukchup', 'cottoncandy', 'soda', 'hotdog', 'balloon', 'parkplush', 'icecream'].includes(id)) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
+  return 'ตลาดกลาง / แผงลอย';
+}
 function storyHint(s) {
   const st = s.step; if (s.state === 'done') return '✅ จบเรื่องแล้ว';
   if (s.state === 'locked') return `🔒 บทต่อไปเปิดเมื่อความสนิท ${s.p}/${s.need}`;
@@ -7305,7 +7576,8 @@ function storyHint(s) {
   const who = folkById(st.npc)?.name || '', it = st.item && G.items[st.item];
   const hr = st.h ? ` (ช่วง ${String(st.h[0]).padStart(2, '0')}:00–${String(st.h[1] % 24).padStart(2, '0')}:00)` : '';
   const need = st.items || (st.item ? [[st.item, st.n]] : []), list = need.map(([id, n]) => `${G.items[id]?.icon || ''}${G.items[id]?.name || id} ${Math.min(me.inv?.[id] || 0, n)}/${n}`).join(', ');
-  return st.k === 'talk' ? `💬 ไปคุยกับ${who}` : st.k === 'give' ? `🎁 เอา ${list} ไปให้${who}` : st.k === 'pay' ? `💰 จ่าย ${money(st.cost)} ให้${who}`
+  const wh = st.k === 'give' && need.length ? ` · 🛒 หาที่: ${[...new Set(need.map(([id]) => itemWhere(id)))].join(', ')}` : '';
+  return st.k === 'talk' ? `💬 ไปคุยกับ${who}` : st.k === 'give' ? `🎁 เอา ${list} ไปให้${who}${wh}` : st.k === 'pay' ? `💰 จ่าย ${money(st.cost)} ให้${who}`
     : st.k === 'do' ? `🎯 ${st.label} ${st.prog || 0}/${st.n}${who ? ` แล้วไปบอก${who}` : ''}`
     : st.k === 'go' ? `📍 ไปที่${st.label}${hr}` : `❓ ไปตอบคำถามของ${who}${st.hard ? ' (⚠️ ตอบผิดเริ่มบทใหม่)' : ''}`;
 }
@@ -7336,16 +7608,16 @@ const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 function msHint(st) {
   if (!st) return '';
   const it = st.item && G.items[st.item], f0 = st.npc && folkById(st.npc), who = f0 ? f0.name : (st.npc ? msNm(st.npc) || 'คนในเรื่อง' : '');
-  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(st.have || 0, st.n)}/${st.n})`,
+  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(st.have || 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
     do: `✅ ${st.label} (${Math.min(st.prog || 0, st.n)}/${st.n})`, choice: `❓ ${st.q}` })[st.k] || '';
 }
 function msPanel() {
   const v = MSV; if (!v) return `<h2>📕 เรื่องหลัก</h2><div class="sub">กำลังโหลด...</div>`;
   const st = v.step, f = st?.npc && folkById(st.npc);
-  const chs = v.chs.map((t, i) => `<div class="msCh ${i < v.ch || v.end ? 'done' : i === v.ch ? 'on' : ''}">${i < v.ch || v.end ? '✅' : i === v.ch ? '▶' : '🔒'} บทที่ ${i + 1} · ${i <= v.ch ? esc(t) : '???'}</div>`).join('');
+  const chs = v.chs.map((t, i) => { const done = i < v.ch || v.end; return `<div class="msCh ${done ? 'done' : i === v.ch ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${done ? '✅' : i === v.ch ? '▶' : '🔒'} บทที่ ${i + 1} · ${esc(t)}</span>${(done || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 'ms', a: 'replay', ch: i }) : ''}</div>`; }).join('');
   const npcCard = f ? `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.55)">${folkFace(f, 44)}<div><b>${esc(f.name)}</b>${f.about ? `<small style="display:block">${esc(f.about)}</small>` : ''}${f.doing ? `<small style="display:block">📌 ตอนนี้อยู่ที่: ${esc(f.doing)}</small>` : ''}</div></div>` : '';
   const act = !st ? '' : st.k === 'choice' ? B('💬 ตัดสินใจ', { fn: 'msAsk' }, 'primary') : st.k === 'scene' ? B('🎬 ดูฉากต่อ', { fn: 'msAdv' }, 'primary')
-    : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : (f && f.npc != null ? B('📍 หาตัว', { fn: 'folkGo', id: f.npc }) : '')}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
+    : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : (f && f.npc != null ? B('📍 หาตัว', { fn: 'folkGo', id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name }) : '')}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
   const cur = v.end ? `<div class="msNow"><b>🏁 จบรอบที่ ${v.run} แล้ว</b><small>อยากรู้ว่าถ้าเลือกต่างไปจะเป็นยังไง? เริ่มรอบใหม่ได้เลย เงิน บ้าน อาชีพ ไอเทม และความสนิทยังอยู่ครบ</small>${B(`🔁 เริ่มเนื้อเรื่องรอบที่ ${v.run + 1}`, { fn: 'msNew' }, 'primary')}</div>`
     : `<div class="msNow"><b>บทที่ ${v.ch + 1} "${esc(v.chs[v.ch])}" · ขั้น ${v.si + 1}/${v.sn}</b><small>${esc(msHint(st))}</small>${npcCard}<div class="rowf" style="margin-top:6px">${act}</div></div>`;
   const ends = v.endings.map(e => `<div class="msEnd ${e.name ? 'got' : ''}">${e.name ? `<img src="/assets/end/${e.k}.webp" alt="" loading="lazy">` : '<i>❔</i>'}<b>${e.tag}</b><small>${e.name ? esc(e.name) + ` · รอบ ${e.run}` : esc('คำใบ้: ' + e.hint)}</small></div>`).join('');
@@ -7353,6 +7625,8 @@ function msPanel() {
   const mem = v.log.length ? v.log.map(([c, t]) => `<div class="msMem">บท ${c + 1}: ${esc(t)}</div>`).join('') : '<small>ยังไม่ได้ตัดสินใจอะไร</small>';
   return `<h2>📕 สาย 99 ไม่เคยถึงปลายทาง</h2><div class="sub">เรื่องหลักของคุณเอง · รอบที่ ${v.run} · 🧩 ความจริง ${v.clues}/5 · ทุกการเลือกมีผลกับคนในเมืองและฉากจบ</div>
     ${cur}<div class="msChs">${chs}</div>
+    <div class="grid2" style="margin:8px 0">${B(`🕵️ ความลับเมือง (${(me.eggsFound || []).length}/18)`, { fn: 'openEggBook' }, 'primary')}${B('🔍 ถอดรหัสความทรงจำ', { fn: 'openMemLock' }, 'good')}</div>
+    ${(v.ends || []).length >= 1 ? `<div class="jobbox ok" style="margin:8px 0"><b>🌟 ภาคต่อ: หลังเที่ยวสุดท้าย (บทที่ 9–10)</b><br><small>${me.ep?.done ? '🏆 จบบทที่ 10 «ผู้พิทักษ์เมือง» แล้ว!' : (me.ep?.st || 0) >= 1 ? '✅ ผ่านบทที่ 9 แล้ว! เลือกชะตาของเมืองในบทที่ 10 ด้านล่าง' : 'บทที่ 9 «สถานีที่หายไป»: ไขมินิเกม 🔍 ถอดรหัสความทรงจำ เพื่อเปิดบันทึกผู้สร้างเมือง (รับ 6,000 LC + 💎20)'}</small>${(me.ep?.st || 0) >= 1 && !me.ep?.done ? `<div class="grid2" style="margin-top:6px">${B('🌟 เป็นผู้พิทักษ์เมือง', { t: 'epilogue', op: 'choose', id: 'guardian' }, 'primary')}${B('🏗️ เปิดประตูเมือง', { t: 'epilogue', op: 'choose', id: 'architect' }, 'good')}</div>` : ''}</div>` : ''}
     <h3>🏆 สมุดฉากจบ ${v.endings.filter(e => e.name).length}/${v.endings.length}</h3><div class="msEnds">${ends}</div>
     ${bonds ? `<h3>💞 ความผูกพันในรอบนี้</h3><div class="msBonds">${bonds}</div>` : ''}<h3>📝 ความทรงจำรอบนี้</h3>${mem}`;
 }
@@ -7421,12 +7695,23 @@ setInterval(() => {
 }, 2000);
 // a speaker standing in the same map as you: the cutscene plays over the real town (camera on them) instead of a painted backdrop
 const msWho = id => { const m = id && P.get(myId), a = m && areaOf(m.x, m.y)?.id; return a ? [...P.values()].find(p => p.fid === id && areaOf(p.x, p.y)?.id === a) : null; };
+function msBgOf(ch, st) {
+  if (ch === 0) return st <= 2 ? 'ch1_hosp' : 'ch1';
+  if (ch === 1) return (st === 3 || st === 4) ? 'ch2_pier' : 'ch2';
+  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : 'ch3';
+  if (ch === 3) return st <= 2 ? 'ch4_police' : 'ch4';
+  if (ch === 4) return (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
+  if (ch === 5) return st >= 4 ? 'ch6_merit' : 'ch6';
+  if (ch === 6) return (st === 0 || st === 1 || st === 5) ? 'ch7_pier' : 'ch7';
+  if (ch === 7) return st <= 1 ? 'ch8_talk' : 'ch8';
+  return 'epilogue';
+}
 function msCut(m) {
   const lines = [...(m.lines || [])];
   if (m.fin) lines.push({ x: `📕 จบบทที่ ${m.fin.n} "${m.fin.t}" · ได้ ${money(m.fin.pay)}`, sys: 1 });
   if (m.end) lines.push({ x: `— ${m.end.icon} ฉากจบ —`, sys: 1 }, ...m.end.lines);
   FX.play(m.end ? 'levelup' : m.fin ? 'chime' : 'click');
-  msShow({ title: m.title, lines, end: m.end });
+  msShow({ title: m.title, lines, end: m.end, ch: m.ch, st: m.st, bg: m.bg, replay: m.replay });
 }
 function msShow(q) {
   closePanel(); dialogClose();
@@ -7438,13 +7723,15 @@ function msShow(q) {
     ov.onclick = e => { if (e.target.closest('.msOpts button')) return; if (e.target.closest('.msSkip')) { msQ.i = msQ.lines.length - 1; msQ.typed = 1; return msLine(); } msTap(); };
   }
   ov.classList.remove('hidden'); ov.dataset.ch = q.bus99 ? '99' : q.side ? 'ev' : MSV?.ch ?? 0; if (q.bus99) bus99Bg(ov);
-  ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : ''; ov.classList.toggle('endBg', !!q.end);   // 🖼️ painted ending scene
-  const w = !q.end && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
+  const msBg = !q.end && !q.bus99 && !q.side ? (q.bg ? `/assets/ms/${q.bg}.webp` : (q.ch == null && (MSV?.end || String(q.title || '').includes('บทส่งท้าย'))) ? '/assets/ms/epilogue.webp' : `/assets/ms/${msBgOf(q.ch ?? MSV?.ch ?? 0, q.st ?? MSV?.si ?? 0)}.webp`) : '';
+  ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : msBg ? `url(${msBg})` : ''; ov.classList.toggle('endBg', !!(q.end || msBg)); ov.classList.toggle('msArt', !!msBg);
+  const w = !q.end && !msBg && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
   msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
 }
 function msLine() {
   const ov = $('#msCut'), l = msQ.lines[msQ.i] || { x: '' }, f = l.s && folkById(l.s), p = ov.querySelector('.msTxt p'), last = msQ.i >= msQ.lines.length - 1;
+  if (l.bg && !msQ.end) { ov.style.backgroundImage = `url(/assets/ms/${l.bg}.webp)`; ov.classList.add('endBg', 'msArt'); }
   ov.querySelector('.msFace').innerHTML = l.pf || (f ? folkFace(f, 72) : '');   // pf: a ready-made face (bus 99 passengers)
   if (msCam) { const w = msWho(l.s) || P.get(myId); if (w) { msCam.x = w.rx; msCam.y = w.ry + VH * .16 / TS; } }
   ov.querySelector('.msName').textContent = l.s ? l.nm || msNm(l.s) : '';
@@ -7523,7 +7810,7 @@ function storiesBox() {
   }).join('');
 }
 const heartBar = p => { const h = Math.min(10, Math.floor((p || 0) / 10)); return '💗'.repeat(h) + '🤍'.repeat(10 - h) + (p >= 100 ? ' <small>เต็ม 10 ดวง!</small>' : ` <small>${p || 0}/100</small>`); };   // 10 hearts, 10 points each
-const whereGet = id => { const k = G.items[id]?.kind; return k === 'crop' ? 'ปลูกที่ไร่หรือซื้อที่ตลาด' : k === 'fish' ? 'ตกปลา' : k === 'meal' ? (G.items[id]?.bake ? 'ร้านเบเกอรี่หวานใจ' : 'ร้านอาหาร/ทำอาหารเอง') : /^py_|^parkplush|balloon|popcorn|cottoncandy|hotdog/.test(id) ? 'สวนสนุก' : /malai|offering|kanomthai|khaotom|namlamyai/.test(id) ? 'แถววัด' : 'ร้านสะดวกซื้อ/ร้านค้า'; };
+const whereGet = id => { if (id === 'luukchup' || ['popcorn','cottoncandy','soda','hotdog','balloon','parkplush','thaitea','kanomkrok','sausage','meatball','quaileggs','coconutice'].includes(id)) return 'ร้านขายของในสวนสนุก 🎡 (หรือตลาดกลาง)'; const k = G.items[id]?.kind; return k === 'crop' ? 'ปลูกที่ไร่หรือซื้อที่ตลาด' : k === 'fish' ? 'ตกปลา' : k === 'meal' ? (G.items[id]?.bake ? 'ร้านเบเกอรี่หวานใจ' : 'ร้านอาหารหรือครัว') : 'ร้านสะดวกซื้อ / ตลาด'; };
 const reqTxt = r => `${G.items[r.item]?.icon || ''}${esc(G.items[r.item]?.name || r.item)} x${r.n}`;
 const FOLK_LVN = ['คนแปลกหน้า', 'คนรู้จัก', 'เพื่อน', 'เพื่อนสนิท', 'เหมือนครอบครัว', 'คนพิเศษ', 'คนสำคัญที่สุด'];
 // 📜 the journal: today's favours as a list of little stories; tap one to open it (objective, progress, reward, where to find it)
@@ -7602,6 +7889,29 @@ function folkGiftPanel(p) {
   return `<h2>🎁 ให้ของขวัญ${f ? ' · ' + esc(f.name) : ''}</h2><div class="sub">ให้ได้วันละ 1 ชิ้น · ❤️ ของที่ชอบ +3 · 💛 ของโปรด +6 · อย่างอื่น +1${f?.today ? ' · 🎂 วันนี้วันเกิด แต้ม x2!' : ''}</div><div class="list">${rows}</div>`;
 }
 const openRecs = () => { send({ t: 'frecs' }); openPanel({ kind: 'fishrecs' }); };
+let EGGBOOK = null, MEMLOCK = null, mlPick = [];
+function eggBookPanel() {
+  const book = G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), counts = EGGBOOK?.counts || {};
+  const rows = book.map(b => {
+    const ok = found.has(b.id), cnt = counts[b.id] || 0;
+    return `<div class="item ${ok ? 'done' : ''}"><div class="em">${ok ? b.icon : '❓'}</div><div class="nm"><b>${ok ? esc(b.title) : '??? ความลับที่ยังไม่ถูกค้นพบ'}</b><small>${ok ? `✅ ค้นพบแล้ว${cnt ? ` · มีผู้ค้นพบทั้งเมือง ${cnt} คน` : ''}` : `💡 คำใบ้: ${esc(b.hint)}`}</small></div></div>`;
+  }).join('');
+  return `<h2>🕵️ สมุดล่าความลับเมือง (${found.size}/${book.length})</h2><div class="sub">สำรวจเมือง ทดลองโทรเบอร์แปลก ๆ พิมพ์รหัสลับ หรือมาตามเวลาพิเศษเพื่อปลดล็อกให้ครบทั้ง 18 ความลับ!</div><div class="list">${rows}</div>`;
+}
+function memLockPanel() {
+  const M = MEMLOCK; if (!M) { send({ t: 'memlock', op: 'start' }); return '<h2>🔍 ถอดรหัสความทรงจำ</h2><div class="sub">กำลังเตรียมรหัส...</div>'; }
+  const syms = M.syms || ['🌊', '🚌', '🕯️', '🔑', '🐟', '🌸'];
+  const slots = [0, 1, 2, 3].map(i => `<span style="display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#fff8eb;border:2px solid #8a4a12;font-size:24px">${mlPick[i] != null ? syms[mlPick[i]] : '❔'}</span>`).join('');
+  const keys = syms.map((s, i) => B(s, { fn: 'mlTap', i }, 'big')).join('');
+  const hist = (M.tries || []).map((tr, idx) => `<div class="item"><div class="nm">#${idx + 1} ${tr.g.map(i => syms[i]).join(' ')}</div><b>🟢 ${tr.bull} · 🟡 ${tr.cow}</b></div>`).join('');
+  const status = M.won ? '<div class="jobbox ok">🔓 <b>ปลดล็อกสำเร็จ!</b> ความทรงจำถูกเปิดเผยแล้ว</div>'
+    : !M.left ? `<div class="jobbox">❌ หมดรอบ! รหัสที่ถูกต้องคือ ${(M.ans || []).map(i => syms[i]).join(' ')}</div>`
+    : `<div class="sub">🟢 ถูกทั้งสัญลักษณ์และตำแหน่ง · 🟡 มีสัญลักษณ์นี้แต่ผิดตำแหน่ง · เหลือ <b>${M.left}</b> ครั้ง</div>`;
+  return `<h2>🔍 ถอดรหัสความทรงจำ</h2><div class="sub">ไขรหัส 4 สัญลักษณ์เพื่อรับรางวัลรายวัน (1,500 LC + 💎5) และปลดล็อกเนื้อเรื่องบทที่ 9!</div>${status}
+    <div style="display:flex;justify-content:center;gap:8px;margin:10px 0">${slots}</div>
+    ${M.won || !M.left ? B('🔄 เล่นรอบใหม่', { fn: 'mlReset' }, 'primary big') : `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0">${keys}</div><div class="grid2">${B('⌫ ลบ', { fn: 'mlBack' })}${B('🔓 ตรวจรหัส', { fn: 'mlSubmit' }, 'primary', mlPick.length < 4)}</div>`}
+    ${hist ? `<div class="secT" style="margin-top:10px">ประวัติการลอง</div><div class="list">${hist}</div>` : ''}`;
+}
 function fishRecsPanel() {
   if (!FRECS) return `<h2>📜 สถิติปลาของเมือง</h2><div class="sub">กำลังโหลด...</div>`;
   const rows = FRECS.map((r, i) => `<div class="item"><div class="em">${itemIco(r.f)}</div><div class="nm">${esc(G.items[r.f]?.name || r.f)}${rarTag(r.f)}<small>${i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : ''}${esc(r.n)}</small></div><b>${r.kg.toFixed(2)} กก.</b></div>`).join('') || '<div class="sub">ยังไม่มีใครทำสถิติ ตกตัวแรกเลย!</div>';
@@ -8216,6 +8526,58 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega43', d: '4 ธ.ค.', items: [
+    '🎨 เพิ่มภาพประกอบคัตซีนเนื้อเรื่องหลักแยกรายฉากเพิ่มอีก 8 ภาพ (รวมครบ 17 ภาพ!) เปลี่ยนภาพอัตโนมัติตามบทสนทนาทุกฉาก ทั้งโรงพยาบาล, ท่าน้ำ, ศาลา, สถานีตำรวจ, วัด, สระบัว และลานน้ำพุ รวมถึงเปลี่ยนภาพตามฉากตอนกด 🎬 ดูย้อนหลังด้วย!'
+  ] },
+  { v: '2026-12-04mega42', d: '4 ธ.ค.', items: [
+    '🎨 แก้ภาพประกอบบทที่ 2 และบทที่ 8 ให้เรียบร้อย (ไม่มีตัวอักษรมั่ว) + แสดงภาพคัตซีนครบทุกบท พร้อมปุ่ม "🎬 ดูย้อนหลัง" ในหน้าเรื่องหลัก',
+    '💰 เพิ่มหน้าต่างยืนยันก่อนกด "ขายปลาทั้งหมด" ที่สมาคมประมง กันเผลอกดขายพลาด',
+    '🛍️ แก้บัคกดซื้อของในตลาดกลางไม่ได้ (จากแถบสินค้าขายดี/แอปมือถือ) ให้ซื้อได้ลื่นปกติแล้ว',
+    '🛡️ อุดช่องโหว่ความปลอดภัย: บันทึกโควต้าบ้านเพื่อนถาวร, กันบัญชี guest ปั่นรีวิว/บ้านเพื่อน, เช็กสถานะติดใบ้ และเพิ่มคูลดาวน์ออร่า/ธีมแผงลอย'
+  ] },
+  { v: '2026-12-04mega41', d: '4 ธ.ค.', items: [
+    '🎨 เพิ่มภาพประกอบคัตซีนเนื้อเรื่องหลักครบทั้ง 8 บท + บทส่งท้าย (9 ภาพเต็มจอสไตล์เว็บตูน ตัวละครตรงปกทุกบท!)',
+    '🛒 ปรับคำบอกแหล่งซื้อไอเทมเควสให้แม่นยำขึ้นครบทั้งอาหาร, ขนมสวนสนุก และของไหว้วัด + แก้พิมพ์รีวิวเปลี่ยนดาวแล้วข้อความไม่หาย'
+  ] },
+  { v: '2026-12-04mega39', d: '4 ธ.ค.', items: [
+    '🛒 เพิ่มคำอธิบายแหล่งหาซื้อไอเทม (เช่น ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง / สวน / ทะเลสาบ) ในเควสส่งของให้ NPC ทั้งเรื่องหลักและเรื่องชาวเมือง',
+    '🏠 เพิ่มระยะห่างระหว่างปุ่ม "แชท" กับปุ่ม "กลับบ้าน" ไม่ให้เผลอกดโดนปุ่มกลับบ้านตอนจะเปิดแชทแล้ว'
+  ] },
+  { v: '2026-12-04mega38', d: '4 ธ.ค.', items: [
+    '⭐ เพิ่มแท็บ "รีวิวเกม" ใน Lifebook! ให้คะแนน 1–5 ดาว เขียนรีวิว อ่านคะแนนเฉลี่ย และกดถูกใจรีวิวของเพื่อนๆ ได้ทันที'
+  ] },
+  { v: '2026-12-04mega37', d: '4 ธ.ค.', items: [
+    '✨ ยกเครื่องเอฟเฟกต์ออร่าเดิน 5 แบบใหม่หมด! วาดด้วยแสงเงาและอนุภาคเฉพาะตัว (กลีบซากุระปลิว, หิ่งห้อยเรืองแสง, ดาวคริสตัล 4 แฉก, สายรุ้งตามรอยเท้า, เหรียญทองหมุน 3D) พร้อมวงแสงใต้เท้า',
+    '🛠️ แก้บัคเซิร์ฟเวอร์ตอนกดปุ่มวาร์ปหาเพื่อน (blocked is not defined) เรียบร้อยแล้ว'
+  ] },
+  { v: '2026-12-04mega36', d: '4 ธ.ค.', items: [
+    '🏮 ซุ้มแผงลอยตั้งจริงบนฉากแผนที่ลานน้ำพุแล้ว! โชว์ธีมแผง (ไม้/ทอง/ซากุระ/นีออน) พร้อมป้ายชื่อ เดินมาแตะหน้าแผงซื้อของได้ทันที',
+    '📌 เพิ่มป้าย "📕 เนื้อเรื่อง" และ "📌 เควส" บนรายการสินค้าในตลาดกลางและร้านสะดวกซื้อ หาของส่งเควสง่ายขึ้นเยอะ',
+    '🏍️ ขยายขนาดซุ้มวินมอไซค์ & ป้ายรถเมล์สาย 99 ให้สมส่วนกับตัวละคร พร้อมปักหมุดบนแผนที่ใหญ่ให้กดนำทางได้',
+    '🌅 เพิ่มการ์ด "ยินดีต้อนรับกลับมา" สรุปรายได้ตอนไม่อยู่, ผักพร้อมเก็บ และจดหมายใหม่ทันทีที่เข้าเกม',
+    '✨ การ์ดอวดตัวละครโชว์ออร่าเดินที่สวมอยู่แล้ว + เพิ่มเสียงระดับตำนานและเอฟเฟกต์พลุตอนฟักไข่/ตกปลาหายาก/สวมออร่า',
+    '📡 แก้ปัญหาข้อความแจ้งเตือนหลุดสีแดงเด้งผิดพลาดตอนเข้าเกมและแก้เสียงวิน/รถเมล์ให้ดังชัดเจนแล้ว'
+  ] },
+  { v: '2026-12-04mega35', d: '4 ธ.ค.', items: [
+    '✨ ใหม่! ออร่าเดิน 5 แบบ (ซากุระ, หิ่งห้อย, ประกายดาว, รุ้ง, ฝนเหรียญ) กดเลือกได้ในหน้าโปรไฟล์ + 🎨 ธีมแต่งแผงลอย 4 แบบ',
+    '📍 เพิ่มสถานะเพื่อนสดๆ ในสมุดโทรศัพท์ (เช่น กำลังตกปลา/เปิดแผงลอย/ลุยดันเจี้ยน) และปุ่ม 📍 วาร์ปไปหาเพื่อนที่ออนไลน์ได้ทันที (คูลดาวน์ 1 นาที)',
+    '🔥 เพิ่มแถบ "สินค้าขายดีวันนี้" ในตลาดกลางและตลาดนัดแผงลอย กดดูไอเทมฮิตได้ทันที + เพิ่มเสียงเอฟเฟกต์วินมอไซค์และกระดิ่งรถเมล์',
+    '📱 แก้บัคปุ่มลบเบอร์ในมือถือ: เพิ่มโหมด "🗑️ จัดการ/ลบเบอร์" ปุ่มใหญ่กดง่าย จอไม่เลื่อนหนี',
+    '🎒 แก้บัคช่องกระเป๋าบน iPad เพี้ยนให้เรียงเป็นระเบียบเต็มช่องแล้ว',
+    '📕 แก้บัคเควสหลักช่วงเวลา (เช่น 03:00–04:00) ไม่บังปุ่มคุย/ให้ของขวัญกับ NPC แล้ว'
+  ] },
+  { v: '2026-12-04mega34', d: '4 ธ.ค.', items: [
+    '🏍️ เพิ่มซุ้มวินมอเตอร์ไซค์ & 🚌 ป้ายรถเมล์สาย 99 รอบเมือง 5 จุด เดินทางไว 5–10 LC (มือใหม่วันแรกนั่งฟรี!)',
+    '🐾 สัตว์เลี้ยงมีสกิลติดตัวแล้ว! ช่วยประหยัดแรงวิ่ง เพิ่มโชคตกปลาหายาก และเพิ่มโอกาสดรอปวัตถุดิบคราฟต์ตามระดับความหายาก',
+    '🏡 ไปบ้านเพื่อนทำกิจกรรมร่วมกันได้แล้ว: กดช่วยรดน้ำผักในสวนเพื่อนรับเงินน้ำใจ + ความสนิท และนั่งกินข้าวบ้านเพื่อนฟื้นหิว/พลังงาน',
+    '🏮 เปิดแอป "แผงลอย" ตั้งแผงขายของเองหน้าลานน้ำพุ ค่าธรรมเนียมแค่ 3% (ของคืนเข้ากระเป๋าอัตโนมัติเมื่อออกเกม)',
+    '📸 เพิ่มปุ่ม "การ์ดอวดตัวละคร" ในหน้าโปรไฟล์ + ลิงก์ชวนเพื่อน ?ref= กดแล้วรับโค้ดอัตโนมัติตอนสมัคร',
+    '🚪 ระบบนำทางเดินเข้าประตูอาคารให้อัตโนมัติ + เร่งเวลาส่งเดลิเวอรีช่วงไม่มีไรเดอร์ (30–45 วิ) + ปรับโหมดมือถือมือใหม่ให้โล่งขึ้นและแยกรูปลงดิสก์ให้เซิร์ฟลื่นกว่าเดิม'
+  ] },
+  { v: '2026-12-04livingnpc', d: '4 ธ.ค.', items: ['🚶 ชาวเมือง NPC เดินใช้ชีวิตจริง 24 ชม. ไม่วาร์ปหายแล้ว! ตอนกลางคืนเดินกลับไปพักตามสถานที่ประจำตัว (คุยทำเควสต์ได้ตลอด)', '🕵️ เปิดสมุดล่าความลับเมือง 18 จุด (ดูคำใบ้และสถิติการค้นพบได้ในหน้าเนื้อเรื่องหลัก) · 🩹 แก้เนื้อเรื่องขัดกันเรื่องบ้านมะปราง, ครัวใหญ่ และลูกชุบ', '🌟 เนื้อเรื่องภาคต่อ บทที่ 9–10 «หลังเที่ยวสุดท้าย» + มินิเกมใหม่ 🔍 ถอดรหัสความทรงจำ (เล่นรับ 1,500 LC + 💎5 ได้ทุกวัน!)'] },
+  { v: '2026-12-04partyauth', d: '4 ธ.ค.', items: ['🔑 แยกหน้าเข้าสู่ระบบและสมัครสมาชิกชัดเจน (มีช่องยืนยัน PIN และจำกัด 2 บัญชี/เครื่อง)', '🏚️ บ้านผีสิงสร้างห้องตี้เองได้แล้ว (รหัส 4 หลัก + ชวนเพื่อนในรายชื่อ) · 🏠 เพิ่มปุ่มกลับบ้านทันทีเล็ก ๆ ใต้แชท', '🧭 แก้นำทางหาตัว NPC ให้พาไปพิกัดจริงทุกห้อง · ⚡ ลดแลคบนมือถือ · 📋 ขยับป้ายประกาศเมืองขึ้นเหนือบอร์ดไม่บังชื่อ NPC และนำนายกปลอมตัวออก'] },
+  { v: '2026-12-04fishbag', d: '4 ธ.ค.', items: ['🎣 หน้าขายปลาโฉมใหม่แบบช่องไอคอน แตะล็อกปลาที่อยากเก็บ (🔒) และกดขายปลาทั้งหมดที่ไม่ได้ล็อกได้ในปุ่มเดียว', '🎒 กระเป๋าเพิ่มช่องค้นหาไอเทม · 📕 แยกแถบเควสต์เนื้อเรื่องหลักมาไว้เหนือเควสต์รายวัน เห็นชัดตลอดเวลา', '👀 แก้โหมดลองเดินชมเมืองให้โหลดแผนที่ปกติและเดินสำรวจได้ลื่นไหลแล้ว'] },
+  { v: '2026-12-04qol11', d: '4 ธ.ค.', items: ['🔑 แก้ปัญหาสมัครใหม่/ลองชมเมืองเข้าไม่ได้ · 🎁 คืนปุ่มกล่องของขวัญ 7 วันในแนวตั้ง · 📕 แถบเนื้อเรื่องหลักไม่หายหลังรับงานอาชีพ', '🗺️ แผนที่สลับดูสถานที่ / จุด NPC ได้ และกดนำทางจะหยุดรอหน้าประตู · 🧭 แก้เควสหาป้าสมใจ/พี่ดำไม่พาไปมั่ว · 🍡 ใส่คำใบ้ซื้อลูกชุบที่สวนสนุก', '💬 ลากขยายขนาดกล่องแชทได้ (มุมขวาบนกล่องแชท) · 😌 ย้ายปุ่มพักและอิโมจิออกมากดได้ทันที · 🚪 แจ้งเตือนให้ออกนอกอาคารเมื่อรับเควสในตึก'] },
   { v: '2026-12-03guestoptin', d: '3 ธ.ค.', items: ['👀 เพิ่มโหมด "ลองเดินชมเมือง" เข้าเดินดูเมืองก่อนได้โดยไม่ต้องสมัครสมาชิก', '🧟🐺 อีเวนต์คืนปล่อยผีและคืนหมาป่าจะมีหน้าต่างถามยืนยันเข้าร่วมก่อนเริ่มทุกครั้ง (ไม่บังคับดึงคนไม่สะดวกเล่น)', '🐄 แก้บัคภารกิจคนเลี้ยงสัตว์ส่งนมสดร้านเบเกอรี่พาออกทะเล และอัปเดตลิงก์แชร์เกม'] },
   { v: '2026-12-03bugfix6', d: '3 ธ.ค.', items: ['🎣 อันดับสถิติปลาและวัตถุดิบทำอาหารไม่หายตอนเซิร์ฟรีสตาร์ทแล้ว', '🏠 Slot บ้านเต็มยังกดกลับบ้านได้ · 🍲 เมนูอาหารโชว์วัตถุดิบครบก่อนทำ', '✨ แถบบัฟ/ดีบัฟแสดงครบทุกอันไม่โดนตัด และย้ายป้ายผีลงด้านล่างไม่บังแถบเควสต์'] },
   { v: '2026-12-03phase3', d: '3 ธ.ค.', items: ['🕒 เปิดอาคาร NPC อาชีพทุกแห่ง 24 ชม. (รวมบาร์เทนเดอร์) + เพิ่มเควสเตรียมร้านบาร์เทนเดอร์และงานส่งนม/ไข่ของอาชีพฟาร์ม', '🍲 ครัวใหญ่เอารูปและรายละเอียดวัตถุดิบกลับมาแสดงก่อนเลือกเมนู · 🛵 ไรเดอร์มีปุ่มดูลูกค้าด้านนอกไม่ต้องเข้ามือถือซ้ำ · 🪪 โชว์ระดับอุปกรณ์ในข้อมูลผู้เล่น', '📝 หน้าสมัครงานบอกชัดว่าต้องซื้ออุปกรณ์ชิ้นไหนพร้อมปุ่มนำทาง + สอนวิธีทำงานต่อ · 📕 แจ้งเตือนเนื้อเรื่องหลัก + อีสเตอร์เอ้ก 18 จุด + แถบปรับเสียง'] },
@@ -8237,1463 +8599,6 @@ const NEWS = [
   { v: '2026-12-03saleng', d: '3 ธ.ค.', items: ['🛵 ซาเล้งพ่วงข้าง: รูปใหม่ เห็นพ่วงข้างครบทุกมุม คนขี่นั่งบนมอไซค์ เพื่อนซ้อนนั่งในพ่วง'] },
   { v: '2026-12-03passtax', d: '3 ธ.ค.', items: ['🎟️ เงินรางวัลจากพาสเมือง ไม่ต้องเสียภาษีแล้ว (ได้เต็มจำนวน)'] },
   { v: '2026-12-03seatIn', d: '3 ธ.ค.', items: ['🛺 ตุ๊กตุ๊ก สามล้อถีบ รถกอล์ฟ อีแต๋น: เห็นคนขับนั่งในรถแล้ว · ตุ๊กตุ๊กกับรถกอล์ฟคันใหญ่ขึ้น'] },
-  { v: '2026-12-03moments1', d: '3 ธ.ค.', items: ['🧓 ลุงสมชายตื่นแล้ว! เรื่องใหม่ "กระดาษพับสามสิบปี" 10 บท (เปิดหลังจบเรื่องของหมอแพร) · ความลับของเบาะ 13', '☔ วันฝนตก ถ้าอยู่ในบ้าน เพื่อนชาวเมืองอาจมาเคาะประตูหา · 🌌 กลางคืนอยู่นอกบ้าน อาจมีคนมานั่งดูดาวด้วย', '🎪 ช่วงเทศกาลเมือง อาจเจอเรื่องไม่คาดคิด: เด็กหลง ไฟดับ แมวขโมยไส้กรอก ช่วยแล้วมีรางวัล', '☁️ จดหมายไม่ลงชื่อ ส่งมาสัปดาห์ละฉบับ รวม 7 ฉบับ ใครเขียนนะ?', '💌 ครบ 7 / 30 / 100 / 365 วันที่มาถึงเมือง ชาวเมืองที่สนิทที่สุดจะเขียนจดหมายมาหา', '📖 แก้เนื้อเรื่องให้ตรงกัน: รถสาย 99 เกิดเรื่องเมื่อ 30 ปีก่อน · คนแปลกหน้าแว่นดำบนรถผีย้ายไปยืนท้ายรถ'] },
-  { v: '2026-12-03thaiRides', d: '3 ธ.ค.', items: ['🛺 รถใหม่ 10 คันที่โชว์รูม: ตุ๊กตุ๊ก, สองแถวแดง, อีแต๋น, ฟู้ดทรัค, รถกอล์ฟ, ATV, รถจิ๋วชมพู', '🚲 จักรยานตะกร้า กับ 🛺 สามล้อถีบ ราคาถูก ไม่ต้องมีใบขับขี่', '🛵 ซาเล้งพ่วงข้าง สัตว์เลี้ยงนั่งซ้อนท้ายได้'] },
-  { v: '2026-12-03farmart', d: '3 ธ.ค.', items: ['🌱 ผักในสวนบ้านวาดใหม่ทั้ง 8 ชนิด เห็นโตทีละขั้น: เมล็ด → ต้นอ่อน → โตครึ่ง → ออกผล', '🧰 ปลูก/รดน้ำ/เก็บผัก ตัวละครถือถุงเมล็ด บัวรดน้ำ จอบ ให้เห็นจริง (คนอื่นในสวนเห็นด้วย)'] },
-  { v: '2026-12-03bagDrag', d: '3 ธ.ค.', items: ['📦 ลากของในกระเป๋าไปวางที่ปุ่ม 📦 กล่อง (ตอนอยู่บ้าน) = เก็บเข้ากล่องเลย', '🔒 ล็อกของได้: ของที่ล็อกจะทิ้งหรือขายไม่ได้ กันกดพลาด', '👆 กดค้างที่ช่องของในกระเป๋า = เด้งบอกว่าคืออะไร มีกี่ชิ้น กินแล้วได้อะไร'] },
-  { v: '2026-12-03fixbatch1', d: '3 ธ.ค.', items: ['🛠️ สมัครงานแล้วไม่มีอุปกรณ์: บอกให้ไปซื้อที่ 🛠️ ร้านอุปกรณ์ (เดิมบอกผิดเป็นโรงช่างคราฟ) · ส่งอุปกรณ์ไปอัปเกรดอยู่ก็ยังสมัคร/ทำงานได้', '💞 ซ่อนฉายาคู่แต่งงานบนหัวได้แล้ว: ตั้งค่าในหน้าแต่งตัว ข้างปุ่มซ่อนชุดอาชีพ', '↩️ เผลอซื้อรถด้วยเพชร แจ้งแอดมินขอคืนได้'] },
-  { v: '2026-12-03petrefund', d: '3 ธ.ค.', items: ['↩️ เผลอซื้อสัตว์เลี้ยงผิดตัว แจ้งแอดมินขอคืนเพชร/เงินได้แล้ว (เหมือนชุด)'] },
-  { v: '2026-12-03gemconf', d: '3 ธ.ค.', items: ['💎 ปุ่มซื้อด้วยเพชร 💎50 ขึ้นไป กลับมาถามยืนยัน "แตะอีกครั้งเพื่อซื้อ" แล้ว กันเผลอกด'] },
-  { v: '2026-12-03hamfix', d: '3 ธ.ค.', items: ['🐹 แก้แฮมสเตอร์เพชรเดินถอยหลัง หันหน้าตามทางเดินแล้ว'] },
-  { v: '2026-12-03ppvframe', d: '3 ธ.ค.', items: ['🖼️ หน้าดูตัวสัตว์เลี้ยงมีกรอบสวยตามความแรร์ ฉากท้องฟ้า (สัตว์เพชร: ฉากกลางคืนมีดาว กรอบสีรุ้ง)'] },
-  { v: '2026-12-03petrarbg', d: '3 ธ.ค.', items: ['🎨 ไอคอนสัตว์เลี้ยงมีพื้นหลังสีตามความแรร์ (เทา เขียว ฟ้า ม่วง ทอง · สัตว์เพชรสีรุ้ง)'] },
-  { v: '2026-12-03petpreview', d: '3 ธ.ค.', items: ['👁️ ร้านสัตว์เลี้ยง: กด "ดูตัว" เห็นสัตว์เดินพร้อมออร่า + เอฟเฟกต์ก่อนซื้อ'] },
-  { v: '2026-12-03spiccrop', d: '3 ธ.ค.', items: ['🖼️ รูปพื้นหลังหน้าโชว์: เลือกรูปแล้วลากเลื่อน + ซูมได้ก่อนกดใช้'] },
-  { v: '2026-12-03shadowfix', d: '3 ธ.ค.', items: ['🐈‍⬛ เสือดำเงาไม่เดินถอยหลังแล้ว'] },
-  { v: '2026-12-03minenoride', d: '3 ธ.ค.', items: ['⛏️ เหมืองป่าพิษ: ห้ามใช้พาหนะ เข้าไปแล้วลงรถเอง ต้องเดินขุด'] },
-  { v: '2026-12-03wwnoride', d: '3 ธ.ค.', items: ['🐺 คืนหมาป่า: หมาป่าขี่พาหนะไม่ได้แล้ว (กลายร่างแล้วลงรถเอง) ต้องวิ่งล่าด้วยขา'] },
-  { v: '2026-12-03pets56', d: '3 ธ.ค.', items: ['🐾 สัตว์เลี้ยงใหม่ 56 ตัว! ร้านสัตว์เลี้ยงมีหมาแมวไทย ช้าง ควาย ลูกเสือ ลูกสิงโต โคอาล่า สลอธ ฯลฯ (จ่าย LC)', '💎 สัตว์เพชร 24 ตัวพร้อมออร่า + เอฟเฟกต์ลอยตามตัว: ฟีนิกซ์ไฟ หมาป่าสายฟ้า แมวกวักเหรียญร่วง ช้างสงกรานต์พ่นน้ำ', '👻 แมวผี แกะเมฆ จานบิน ลอยได้ · กบ สไลม์ กระต่ายซากุระ เดินกระโดด'] },
-  { v: '2026-12-03fbookbg', d: '3 ธ.ค.', items: ['🐟 สมุดปลา: พื้นหลังแต่ละช่องเป็นสีตามความหายาก (เขียว ฟ้า ม่วง ทอง) · น้ำหนักไม่ทับเลขจำนวนแล้ว'] },
-  { v: '2026-12-03calmonth', d: '3 ธ.ค.', items: ['📅 แถบนาฬิกาบอกเดือนกลับมาแล้ว และในมือถือ (เช่น 4 มกราคม)'] },
-  { v: '2026-12-03fish75', d: '3 ธ.ค.', items: ['🐉 ปลาตำนานใหม่ 25 ตัวในทะเล: คราเคน เมกาโลดอน วาฬจันทรา … หายากมาก! ตัวที่หายากที่สุดคือ «จักรพรรดิมังกรทะเล»', '🎣 ปลาใหม่อีก 50 ชนิด: ปลาบึก ปลากัด อโรวาน่า แอกโซลอเติล ฉลามขาว ปลาซีลาแคนท์ …', '🐟 ปลาใหม่ทุกตัวติดเบ็ดยากกว่าปลาเดิม ต้องลุ้นหน่อย'] },
-  { v: '2026-12-03toxicNoBack', d: '3 ธ.ค.', items: ['☠️ ป่าพิษไม่มีปุ่ม «กลับเข้าเมือง» แล้ว ต้องเดินออกทางประตูเอง'] },
-  { v: '2026-12-03loveall', d: '3 ธ.ค.', items: ['💘 จีบชาวเมืองได้ทุกคนแล้ว รวมพนักงานร้าน ป้า ลุง ตา ยาย (ยกเว้นเด็กและพระ) สนิทถึง «เหมือนครอบครัว» แล้วกดสารภาพรัก'] },
-  { v: '2026-12-03mktapp', d: '3 ธ.ค.', items: ['📱🏪 แอป «ตลาดกลาง» ในมือถือ: ดู ซื้อ วางขาย ประกาศรับซื้อ ได้จากทุกที่ ไม่ต้องเดินไปตลาด'] },
-  { v: '2026-12-03bus99daily', d: '3 ธ.ค.', items: ['🚌 รถเมล์สาย 99 มาทุกคืนแล้ว (20:00–23:00 สุ่มเวลา จอด 10 นาที) ขึ้นได้สัปดาห์ละ 1 ครั้งเหมือนเดิม พลาดวันนี้ไปขึ้นพรุ่งนี้ได้'] },
-  { v: '2026-12-03zcancel', d: '3 ธ.ค.', items: ['🧟 คืนปล่อยผีค่อยๆ หนักขึ้น: ระลอกแรกผีน้อย วิ่งเร็วน้อย ไม่มีผีเฝ้าขอบแมพ (ระลอก 2 ขึ้นไปค่อยมาเต็ม) ผีโผล่ไกลตัวขึ้น', '↩️ ส่งอัปเกรดอุปกรณ์ผิด กด «ยกเลิก» ได้ คืนอุปกรณ์ เงิน และวัตถุดิบครบ', '🧁 ร้านเบเกอรี่บอกจำนวนที่มีในกระเป๋าแล้ว'] },
-  { v: '2026-12-03toolcards', d: '3 ธ.ค.', items: ['🛠️ ร้านอุปกรณ์โฉมใหม่ เป็นการ์ดมีรูปแบบร้านสัตว์เลี้ยง ดูง่ายขึ้น', '🖼️ อุปกรณ์ 7 อาชีพมีรูปใหม่ 3 ระดับ: แคชเชียร์ เด็กวัด สัปเหร่อ นักเลง บาร์เทนเดอร์ พราหมณ์ หมอผี'] },
-  { v: '2026-12-03heartq', d: '3 ธ.ค.', items: ['💛 ของโปรดชาวเมืองเปลี่ยนเป็นหัวใจสีทอง 💛+6 แยกจากของที่ชอบ ❤️+3 ชัดเจน ไม่ต้องเปิดสมุด', '💬 เควสคุยกับ NPC (เช่น อบรมปฐมพยาบาล คุยกับนุ่น): ปิดคำถามเผลอไป รอแป๊บเดียวเขาจะถามใหม่'] },
-  { v: '2026-12-03jobpay', d: '3 ธ.ค.', items: ['💼 มินิเกมงานอาชีพได้ค่าแรงเพิ่ม 5–45% (แคชเชียร์ ตำรวจ ได้มากสุด) · 🔪 หั่นผัก (ใครก็เล่นได้) ลดลงเล็กน้อย ให้งานจริงคุ้มกว่า'] },
-  { v: '2026-12-03fishtip', d: '3 ธ.ค.', items: ['🏪 ร้านสะดวกซื้อ: ของกินบอกค่าอิ่ม (🍚อิ่ม+) บนการ์ดแล้ว', '💼 หน้าสมัครงานอ่านง่ายขึ้น: รายละเอียดงานกด «ดูรายละเอียด»', '🗺️ มือถือ: ไอคอนบนแผนที่ใหญ่ขึ้น กดง่ายขึ้น', '🎣 คำแนะนำตอนปลาติดเบ็ดชัดขึ้น: กดค้าง = กรอ · สายแดง = ปล่อยนิ้ว', '💬 ข้อความเหนือหัวไม่ทับแถบข่าวด้านบนแล้ว'] },
-  { v: '2026-12-03tour', d: '3 ธ.ค.', items: ['👆 มือใหม่: มีไฟส่องสอนทีละปุ่ม (แผนที่ กระเป๋า มือถือ เมนู) · ดูซ้ำได้ที่ วิธีเล่น', '🍚 ตลาด: อาหารบอกแล้วว่ากินแล้วอิ่มเท่าไหร่', '🔋 มือถือลื่นขึ้น (โหมดประหยัดแบตวาดน้ำครั้งเดียว) · ชื่อคนไม่โดนต้นไม้บังแล้ว', '📜 คอม: ภารกิจมือใหม่ย่อเหลือข้อเดียว กดหัวข้อเพื่อดูทั้งหมด', '⌨️ ปุ่ม «คีย์ลัด» ย้ายไปกลางล่าง ไม่ทับแชท'] },
-  { v: '2026-12-03boxcook', d: '3 ธ.ค.', items: ['📦 คราฟ «กล่องเก็บของไม้» (ไม้ 8) ที่ 🔨 โรงช่างคราฟ · อยู่ในบ้านตัวเอง เปิด 🎒 กระเป๋า กด 📦 ใส่กล่อง / หยิบคืน (จุ 500 ชิ้น)', '🍳 ครัวใหญ่: เลือกทำทีละ x1–x20 จาน ทำรวดเดียวจบ', '🎒 กระเป๋าแยกหมวดใหม่: 💊 ยา · 🥬 วัตถุดิบ · 🍱 ของกิน · 🐟 ปลา · 🧰 ของใช้', '🔧 ชิ้นส่วนอุปกรณ์มีไอคอนอาชีพติดที่รูป + บอกว่าใช้อัปเกรดของอาชีพไหน'] },
-  { v: '2026-12-03list7d', d: '3 ธ.ค.', items: ['🏪 ตลาดกลาง: ของที่วางขายอยู่ได้ 7 วัน ไม่มีคนซื้อจะกลับเข้ากระเป๋าเอง (เลิกให้ NPC รับซื้อแบบอัตโนมัติ)'] },
-  { v: '2026-12-03markers', d: '3 ธ.ค.', items: ['🔴 ทางเข้าแมพ (ป่าพิษ วัด หมู่บ้าน) และศาลาประชาคมมีวงแดงบอกจุดแล้ว · ร้านที่ปิดอยู่เป็นวงเทาประ (ยังรู้ว่าประตูอยู่ตรงไหน)'] },
-  { v: '2026-12-03bids', d: '3 ธ.ค.', items: ['📢 ตลาดกลางมี <b>ประกาศรับซื้อ</b>: อยากได้อะไรตั้งราคารับซื้อได้ (กันเงินไว้ 3 วัน) คนมีของกดขายให้ได้ทันทีแม้คุณออฟไลน์', '🏷️ วางขายของที่มีคนรับซื้อในราคาเท่าหรือสูงกว่า ขายให้คนรับซื้อทันที', '💸 ถ้ามีผู้เล่นรับซื้อของชิ้นไหนอยู่ NPC จะให้แค่ครึ่งราคา'] },
-  { v: '2026-12-03gym160', d: '3 ธ.ค.', items: ['🚴 ปั่นจักรยานที่ยิมเพิ่มเพดานพลังงานได้ถึง 160 (เดิม 130)'] },
-  { v: '2026-12-03uiFix', d: '3 ธ.ค.', items: ['📱 ข้อความแจ้งเตือนย้ายไปขอบบนตอนเปิดหน้าต่าง ไม่บังรายการและปุ่มแล้ว', '🎒 กดดูอาหารในกระเป๋า เห็นบัพที่จะได้ด้วย', '🔥 ไอคอนแร่ในเตาถลุงไม่ทับชื่อแล้ว', '🧟 ป่าพิษมีซอมบี้ 5 ตัว (เดิม 7) · หนังสือพิมพ์ไม่เด้งตอนอยู่ในป่าพิษ'] },
-  { v: '2026-12-03partsPolice', d: '3 ธ.ค.', items: ['🔩 ทำงานได้ชิ้นส่วนอุปกรณ์ของอาชีพตัวเองบ่อยขึ้น 5 เท่า (10% ของชิ้นส่วนที่ตก) อัปอุปกรณ์อาชีพได้เร็วขึ้น', '👮 มินิเกมตำรวจได้เงินเพิ่ม: จับผิดภาพ 5→8 · ยิงเป้า 1.4→2.2 ต่อคะแนน (เท่าอาชีพอื่นแล้ว)'] },
-  { v: '2026-12-03freehome', d: '3 ธ.ค.', items: ['🏠 บ้านแจกฟรีทุกคน! บ้านชั้นเดียว มีเตียง สวนหน้าบ้านพร้อมแปลงผัก 2 แปลง', '💰 ใครเคยซื้อบ้านไปแล้ว ได้เงินค่าบ้านคืนเต็มราคา (ดูในจดหมาย) · ชั้น สวน เฟอร์นิเจอร์ที่ต่อเติมยังอยู่ครบ'] },
-  { v: '2026-12-02mineBal', d: '2 ธ.ค.', items: ['🧩 ตีแร่ได้ชิ้นส่วนอุปกรณ์บ่อยขึ้น (15% จาก 8%) · ชิ้นส่วนม่วง/แดงหาได้จริงแล้ว', '🧟 ซอมบี้ป่าพิษยืนข้างๆ ไม่ทับตัวเราแล้ว · กัดเบาลง: -4 ทุก 2.5 วินาที (เดิม -6 ทุก 1.5 วินาที) ตีแร่ได้นานขึ้น', '⛏️ อีเต้อ +3 ขึ้นไปตีหินแตกเร็วขึ้น (เดิมต้อง +4)', '🔥 แร่ถลุงแล้วราคาดีขึ้น ถลุงแล้วไม่ขาดทุน (ทองแดง 132 · เงิน 336 · ทอง 914 · เพชร 2,881)'] },
-  { v: '2026-12-02wolf6h', d: '2 ธ.ค.', items: ['🐺 คืนหมาป่ามาบ่อยขึ้น: สุ่มทุก 6 ชั่วโมง ห่างจากคืนปล่อยผี 2–4 ชั่วโมง เตือนล่วงหน้า 30 นาที'] },
-  { v: '2026-12-02buffs', d: '2 ธ.ค.', items: ['🍳 อาหารของเชฟให้บัพ 20 นาที: ❤️‍🩹ฟื้นเลือด ⚡ฟื้นพลังงาน 👟วิ่งเร็ว 💪ทำงานไม่ง่วง 🧣กันหวัด (ดูได้ที่ชื่ออาหาร)', '🧟 คืนปล่อยผีมาบ่อยขึ้น: สุ่มเวลาทุก 6 ชั่วโมง เตือนล่วงหน้า 30 นาที', '🏪 ตลาดกลาง: วางขายได้นาน 3 วัน ไม่มีคนซื้อ NPC รับซื้อให้ · ค้นหาอาหารตามบัพได้', '☠️ ป่าพิษมีควันพิษสีเขียว', '🪪 หน้าข้อมูลผู้เล่นโชว์ระดับอุปกรณ์', '👴 ตาเฉยนั่งอยู่แถวสมาคมประมงริมทะเลสาบทั้งวัน (หาเจอง่ายขึ้น)'] },
-  { v: '2026-12-02toxicArt', d: '2 ธ.ค.', items: ['🦺 ใส่ชุด PPE ในป่าพิษ ตัวละครจะเปลี่ยนเป็นชุด PPE 3 แบบตามระดับ พร้อมท่าตีแร่ด้วยอีเต้อ', '☠️ ป่าพิษมีรูปใหม่: พื้นดินพิษ หิน แร่ ต้นไม้ตาย เห็ดพิษ บ่อพิษ และประตูป่า', '⛏️ รูปใหม่ของอีเต้อ ชุด PPE รอกเบ็ด แร่ และชิ้นส่วน · มีเตาถลุงแร่ที่โรงช่าง'] },
-  { v: '2026-12-02toxic', d: '2 ธ.ค.', items: ['☠️ แมพใหม่ «ป่าพิษ» สุดถนนฝั่งตะวันตก: ตีหินและแร่ ทองแดง เงิน ทอง เพชร ด้วยอีเต้อ (หิน/แร่สุ่มใหม่ทุกครั้งที่เข้า) · ไม่ใส่ชุด PPE เลือดลดทุกวินาที · ระวังซอมบี้ เข้าใกล้มันจะไล่ วิ่งหนีพ้นระยะมันจะหยุด', '🛠️ อุปกรณ์อัปเกรดได้ถึง +12 (⭐เหลือง 🌟ม่วง 🔥แดง) ส่งอัปเกรดแล้วรอ 1/3/5/7 วัน · +4 ขึ้นไปใช้แร่ถลุงแล้ว + ชิ้นส่วน · ถลุงแร่ที่ 🔨 โรงช่างคราฟ (อาจล้มเหลว) · ชิ้นส่วน 4 สีได้จากการทำงาน/ตกปลา ซื้อขายที่ตลาดกลางได้', '💼 ทุกอาชีพไม่ต้องเรียน ไม่ต้องสอบ ไม่ต้องมีใบประกอบแล้ว แค่มีอุปกรณ์เริ่มต้น (300 LC) · มินิเกมอาชีพไม่มีเพดานเงินแล้ว · ใครมีงานอยู่แล้วได้อุปกรณ์ฟรี'] },
-  { v: '2026-12-02tools7', d: '2 ธ.ค.', items: ['🛠️ ร้านอุปกรณ์มีของใหม่ 7 อาชีพ พร้อมรูปใหม่ 3 ระดับ: พระ, ช่างซ่อมรถ, ช่างภาพ, นักสืบ, พนักงานส่งของ, อาจารย์, คนเลี้ยงสัตว์', '⭐ อัปได้ 3 ระดับ ได้เงินจากภารกิจ/งานอาชีพมากขึ้น (คนเลี้ยงสัตว์: ขายของฟาร์มแพงขึ้น)'] },
-  { v: '2026-12-02noFarmMis', d: '2 ธ.ค.', items: ['🧹 เก็บกวาดภารกิจเกษตรกรที่ค้างอยู่ (อาชีพนี้ปิดไปแล้ว)'] },
-  { v: '2026-12-02rodIco', d: '2 ธ.ค.', items: ['🛠️ อุปกรณ์อาชีพทั้ง 8 อย่างมีรูปใหม่ เปลี่ยนรูปตามระดับ ★ ที่อัปเกรด', '🎣 เบ็ดทั้ง 6 แบบมีรูปไอคอนใหม่ ทั้งในร้านน้าเล็กและในกระเป๋า'] },
-  { v: '2026-12-02bagGear', d: '2 ธ.ค.', items: ['🎒 เบ็ดตกปลาและอุปกรณ์อาชีพเป็นไอเท็มในกระเป๋าแล้ว (หมวด ทั้งหมด และ กิน/ใช้) แตะดูรายละเอียด/เปลี่ยนเบ็ดได้', '🧹 เอาแท็บ 📋 ข้อมูลออก กระเป๋าเหลือหน้าเดียว'] },
-  { v: '2026-12-01vpass', d: '1 ธ.ค.', items: ['🎟️ พาสเมืองโฉมใหม่! แถบรางวัลเลื่อนข้าง พรีเมียมบน ฟรีล่าง มีการ์ดใหญ่โชว์รางวัลขั้นถัดไป', '🌌 ฉากท้องฟ้ากาแล็กซี่ ตราพาสทอง และน้องชุดหิมะประจำเดือน', '👑 หน้าเปิดพาสพรีเมียมแบบการ์ด เทียบฟรี/พรีเมียม ซื้อหรือส่งของขวัญให้เพื่อนได้'] },
-  { v: '2026-12-02hud', d: '2 ธ.ค.', items: ['🗣️ จุดคุยกับคนในเมือง/พนักงานร้าน มีเสาแสงแบบเดียวกับทางเข้า', '🏪 ชื่อร้านตอนเข้าใช้ตัวอักษรใหญ่แบบเดียวกับชื่อเมือง และตัดชื่อให้สั้น ไม่บังปุ่ม', '📢 ป้ายประกาศเมืองย้ายขึ้นไปบนสุด · ปุ่มสีส้มตัวหนังสือเข้มขึ้น เห็นชัด · ฝาท่อเป็นวงรี · เอาบ้านไม้สมาคมประมง (ของตกแต่ง) ออก'] },
-  { v: '2026-12-01gtadoor', d: '1 ธ.ค.', items: ['🚪 ทางเข้าตึกขึ้นเสาแสงชมพูแดงแบบ GTA เห็นชัดจากไกล'] },
-  { v: '2026-12-01spui', d: '1 ธ.ค.', items: ['⚙️ God mode ประวัติการเงิน ความสำเร็จ และเมนูอื่นๆ หน้าตาเหมือนหน้าตั้งค่า: กล่องนุ่มๆ ปุ่มมน สวิตช์เปิด/ปิด'] },
-  { v: '2026-12-01crook', d: '1 ธ.ค.', items: ['🦹 ล้วงกระเป๋า/ทำร้าย = กลายเป็นโจร ใส่ชุดโจร ชื่อแดง ใครก็จับได้ (ได้ค่าปรับ 300 × ดาว) ติดคุกแล้วเงินที่ล้วงคืนเจ้าของเต็มจำนวน', '👮 โจร: ร้านไม่ขาย ชาวเมืองพูดถากถาง · รับเควสทำความดีชดเชยที่สถานีตำรวจ เก็บขยะตามถัง จนความดีกลับมาเป็น 0 ชุดโจรกับชื่อแดงหายไป', '🛍️ ทุกร้าน + สัตว์เลี้ยง/รถในมือถือ เป็นแบบวงกลมเหมือนกันหมด', '🗑️ กระเป๋า: ปุ่มทิ้งของแทนไปขาย · ☂️ ลุงชัยเลือกสีร่มได้'] },
-  { v: '2026-12-01spic', d: '1 ธ.ค.', items: ['📷 หน้าโชว์ใส่รูปพื้นหลังจากอัลบั้มเองได้ (✏️ แก้ไขหน้าโชว์ → พื้นหลัง → รูปของฉัน)', '🛍️ ร้านค้าเป็นวงกลมสีเหลืองส้ม ของลดราคาเป็นสีแดง'] },
-  { v: '2026-12-01wat2', d: '1 ธ.ค.', items: ['🛕 วัด: เจดีย์ หอระฆัง ร้านค้าวัด รูปใหม่', '🛍️ ร้านเฟอร์นิเจอร์ ต้นไม้ แฟชั่น สัตว์เลี้ยง: ของเป็นวงกลม ราคาใต้รูป แท็บหมวดอยู่ล่าง', '🏅 เปลี่ยนฉายาแบบใหม่: ป้ายสีตามความหายาก แตะดูวิธีได้', '⚙️ หน้าตั้งค่าใหม่: ปุ่มเปิด/ปิดแบบสวิตช์'] },
-  { v: '2026-12-01showbg', d: '1 ธ.ค.', items: ['🖼️ หน้าโชว์ตัวละครเลือกพื้นหลังได้ 12 แบบ (✏️ แก้ไขหน้าโชว์ → พื้นหลัง)', '🏙️ อยู่หมู่บ้าน/วัด มีปุ่มกลับเข้าเมืองใต้มือถือ กดแล้วกลับเลย', '📕 ตำราลับซ่อนจนกว่าจะถึงเวลาของมัน และย้ายที่ใหม่ทุกวันในเกม', '🧹 เอาพรมคาสิโน เกมยิงเป้า ต้นไม้ในทะเลออก · ม้านั่ง+รูปปั้นแมวย้ายไปริมทะเลสาบ · มินิมาร์ทสวนสนุกใหญ่เท่าสาขาอื่น'] },
-  { v: '2026-12-01xmasbuy', d: '1 ธ.ค.', items: ['🛷 รถเลื่อน + 🦌 เรนเดียร์: มีป้ายบอก กดซื้อที่มุมโชว์ริมถนนได้เลย (ไม่ขายในร้านแล้ว)', '🚪 ทางเข้าร้านมีแสงแดงเรือง เห็นง่ายว่าเข้าได้ · เข้าร้านมีชื่อร้านขึ้นกลางจอ', '🎫 ซื้อลอตเตอรี่ใช้ปุ่มใหญ่แทน ไม่มีปุ่มกลางจอเกะกะ', '📱 พับ/กางจอแล้วชื่อไม่หาย มินิแมพไม่ดำ', '🐄 ฟาร์มปศุสัตว์อยู่ในแผนที่แล้ว · 🍸 ร้านเหล้าเปิดเพลงเต็ม', '🧹 เอากระบองเพชรร้านต้นไม้ กระเป๋าในมหาลัย ตู้ในหอสมุดออก · ฝาท่อกลับเป็นแบบเก่า · เสี่ยเสือไม่ยืนซ้อนเจ๊ศรี · พื้นใต้เสาไฟหมู่บ้านไม่เป็นถนนแล้ว'] },
-  { v: '2026-12-01phdrag', d: '1 ธ.ค.', items: ['📱 ลากแอปในมือถือ: ไอคอนลอยตามนิ้วแล้ว เหมือนมือถือจริง'] },
-  { v: '2026-12-01sqsign', d: '1 ธ.ค.', items: ['📋 บอร์ดหน้าศาลาประชาคมมีป้ายชื่อ "ประกาศเมือง" แล้ว'] },
-  { v: '2026-12-01nostar', d: '1 ธ.ค.', items: ['⭐ เอาปุ่มดาวออก: 7 วัน ข่าวเมือง รถสาย 99 เทศกาล ย้ายไปอยู่ใน ☰ เมนู', '🚌 ตั๋วสาย 99 ย้ายเข้ามือถือ'] },
-  { v: '2026-12-01tlight', d: '1 ธ.ค.', items: ['🚦 ไฟจราจรวาดใหม่ คมชัด มีไฟแดง-เหลือง-เขียวเปลี่ยนจริง'] },
-  { v: '2026-12-01lampfloor', d: '1 ธ.ค.', items: ['🏮 พื้นใต้โคมไฟ/เสาไฟริมทางไม่เป็นก้อนหินเทาแล้ว ใช้พื้นเดียวกับรอบๆ'] },
-  { v: '2026-12-01qpill', d: '1 ธ.ค.', items: ['📜 ปุ่มเควสต์ 0/3 ไม่มีไอคอนซ้อนกันแล้ว (Android)', '📊 แถบ EXP อาชีพขยับซ้าย ตัวหนังสือไม่หาย'] },
-  { v: '2026-12-01eyefree', d: '1 ธ.ค.', items: ['👁️ ปุ่มตาลากไปไว้ตรงไหนก็ได้ (ขึ้น-ลงได้แล้ว)', '🏃 ป้าย "วิ่ง" ไม่หลบหลังปุ่มเพิ่มเติมแล้ว', '📅 แบนเนอร์กิจกรรมมีจุดบอกว่าปัดดูได้ · เอาแบนเนอร์ออกจากหน้ามือถือ'] },
-  { v: '2026-12-01hgwait', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิง: นับถอยหลังก่อนเข้า กด ❌ ยกเลิกได้ถ้ายังไม่เริ่ม (ทั้งเล่นคนเดียวและเล่นกับเพื่อน)'] },
-  { v: '2026-12-01phone4', d: '1 ธ.ค.', items: ['📱 แอปในมือถือแตะค้างแล้วลากย้ายที่ได้ เหมือนมือถือจริง', '📲 กิจกรรม ชาวเมือง คู่รัก แก๊ง ตู้เสื้อผ้า สัตว์เลี้ยง สมุดปลา รางวัล ย้ายเข้ามือถือแล้ว', '🏮 ตลาดนัด: เดินไปที่แผงแล้วกดปุ่มใหญ่ (เอาปุ่มบนจอออก) · ปุ่มเมนูเป็น ☰'] },
-  { v: '2026-12-01flash3', d: '1 ธ.ค.', items: ['📱 แก้จอ Android กระพริบดำ/ขาวแวบๆ', '💎 ปุ่มเพชรกลับมาข้างมือถือ', '🎉 ปุ่มเมนูเปลี่ยนเป็น 🎉 ปุ่มกิจกรรมเป็น ⭐'] },
-  { v: '2026-12-01menu2', d: '1 ธ.ค.', items: ['🎆 เมนูใหม่เป็นไอคอนพลุ: ข้างในเป็นไอคอน แตะค้างแล้วลากจัดเองได้', '🎫 คนขายลอตเตอรี่เดินขายรอบน้ำพุกลางเมือง เดินไปใกล้ ๆ แล้วกดซื้อได้เลย', '📌 หนังสือพิมพ์ + อันดับ ย้ายไปบอร์ดที่ศาลาประชาคม และมีอันดับตามอาชีพแล้ว', '💎 แตะเพชร: พาสเมือง สนับสนุน เติมเพชร', '📱 มือถือ: ตั้งค่า + แจ้งบั๊ก อยู่ในมือถือ · วอลเปเปอร์อยู่ในตั้งค่า · กลุ่มเฟสบุ๊คอยู่ใน lifebook', '👁️ ปุ่มตาโหมดถ่ายรูปกลับมา ลากย้ายได้', '📱 จอแนวนอน: ปุ่มในกล่องคุย NPC ไม่ตกขอบจอแล้ว'] },
-  { v: '2026-12-01loginlogo2', d: '1 ธ.ค.', items: ['🏡 หน้าเข้าเกมใช้โลโก้เดียวกับหน้าโหลด เอากรอบด้านล่างและปุ่มเหลืองออก เห็นภาพเมืองเต็ม ๆ'] },
-  { v: '2026-12-01hgteamnocap', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิงแบบทีม ชนะได้เงินรางวัลทุกรอบ ไม่จำกัดต่อวันแล้ว'] },
-  { v: '2026-12-01pop1', d: '1 ธ.ค.', items: ['🪟 เข้าเกมแล้วมีหน้าต่างเด้งแค่ 1 อันต่อครั้ง (หนังสือพิมพ์ ของขวัญ ข่าวอัปเดต ของคริสต์มาส ผลัดกันขึ้น) ไม่ซ้อนกันแล้ว'] },
-  { v: '2026-12-01hudtidy', d: '1 ธ.ค.', items: ['🌞 หน้าเข้าเกมเป็นภาพเมืองกลางวัน สีเข้ากับในเกม', '📷 ปุ่มโหมดถ่ายรูป (👁️) ย้ายเข้าเมนู ☰ หมวดระบบ · มือใหม่วันแรกเห็นปุ่มน้อยลง', '📢 ประกาศวิ่งด้านบนสั้นลง ขึ้น 2 รอบแล้วหยุด แตะเพื่ออ่านเต็ม'] },
-  { v: '2026-12-01logindepth', d: '1 ธ.ค.', items: ['🌤️ หน้าเข้าเกมมีมิติขึ้น: ภาพเมืองค่อย ๆ ซูม เมฆลอย แสงแดดส่อง'] },
-  { v: '2026-12-01loginsharp', d: '1 ธ.ค.', items: ['🖼️ ภาพเมืองหน้าเข้าเกมคมชัดและสีสดขึ้น'] },
-  { v: '2026-12-01tapplay', d: '1 ธ.ค.', items: ['👋 หน้าเข้าเกม: ปุ่ม "แตะเพื่อเล่น" เป็นปุ่มเหลืองบนการ์ดครีม อ่านชัดขึ้น'] },
-  { v: '2026-12-01logo', d: '1 ธ.ค.', items: ['🏙️ <b>โลโก้ใหม่ของ Lifetown ชีวิตนี้เลือกได้!</b> เห็นได้ที่หน้าเข้าเกม หน้าโหลด และไอคอนแอป'] },
-  { v: '2026-12-01calnow', d: '1 ธ.ค.', items: ['📅 หน้ากิจกรรมสั้นลง: โชว์แค่ที่กำลังเกิด/ใกล้เริ่ม ที่เหลือพับไว้ใน "กิจกรรมอื่น"', '🌱 มือใหม่: คำแนะนำขึ้นทีละอัน (ป้าย "ลากเพื่อเดิน" มาตอนต้องเดินจริง ไม่ซ้อนกับตอนตกปลา)'] },
-  { v: '2026-12-01shopwall', d: '1 ธ.ค.', items: ['🧱 ผนังในร้านไม่ซ้ำกันแล้ว: ร้านเฟอร์ฯ ร้านต้นไม้ โรงแรม = ไม้ระแนง · บาร์ ยิม คุก = อิฐ · คาสิโน ร้านตัดผม = ลายผ้า · สีของแต่ละร้านเอง'] },
-  { v: '2026-12-01tomerand', d: '1 ธ.ค.', items: ['📕 ตำราลับย้ายที่ซ่อนแบบสุ่มทุกวัน (ยังอยู่แถวตึกตามคำใบ้) · เล่มที่ยังไม่ปลด หรือยังไม่ถึงคิวของคุณ จะไม่โผล่ให้เห็นแล้ว'] },
-  { v: '2026-12-01hamgrp', d: '1 ธ.ค.', items: ['☰ เมนูจัดเป็นหมวดแล้ว: เล่น · สังคม · ผลงาน · ระบบ หาง่ายขึ้น', '✋ แตะค้างที่ปุ่มในเมนู ☰ แล้วลาก เพื่อจัดเรียงเองได้'] },
-  { v: '2026-12-01bugham', d: '1 ธ.ค.', items: ['🐞 ปุ่มแจ้งบั๊กย้ายออกมาไว้ในเมนู ☰ แล้ว หาง่าย ไม่ต้องเข้า lifebook'] },
-  { v: '2026-12-01mktqty', d: '1 ธ.ค.', items: ['🐛 ตลาดกลาง: เลือกจำนวน/ราคาที่จะขายแล้ว ไม่เด้งกลับเป็น "ทั้งหมด" เองอีก'] },
-  { v: '2026-12-01dateday', d: '1 ธ.ค.', items: ['📅 นาฬิกามุมจอโชว์แค่ "วันที่" ไม่มีชื่อเดือนแล้ว ไม่ขัดกับฤดูในเมือง'] },
-  { v: '2026-12-01snowreal', d: '1 ธ.ค.', items: ['❄️ หิมะในเมืองตามฤดูจริงแล้ว: มีแค่หน้าหนาว ธ.ค.–ก.พ. เดือนอื่นเป็นสนามหญ้าเขียว'] },
-  { v: '2026-12-01phclean', d: '1 ธ.ค.', items: ['📱 จอมือถือโล่งขึ้น: กล่องภารกิจมือใหม่โชว์แค่ข้อที่ต้องทำ (เรื่องหลัก/เป้าทั้งเมือง ซ่อนไว้ แตะหัวข้อเพื่อดูทั้งหมด)'] },
-  { v: '2026-12-01dlgnote', d: '1 ธ.ค.', items: ['💬 คุยกับชาวเมือง: แจ้งเตือน "💞 +1" ย้ายขึ้นด้านบน ไม่ซ่อนหลังรูปตัวละครแล้ว'] },
-  { v: '2026-12-01itimtxt', d: '1 ธ.ค.', items: ['🔤 ตัวหนังสือในเมืองทั้งหมด (ป้าย ชื่อ ตัวเลข) ใช้ฟอนต์ Itim อ่านง่ายเหมือนเมนู และวาดเป็นภาพครั้งเดียวแล้วใช้ซ้ำ ลื่นขึ้นบนมือถือ'] },
-  { v: '2026-12-01haunt16', d: '1 ธ.ค.', items: ['📱 บ้านผีสิงจอแนวนอน: แผนที่บ้านย้ายไปมุมขวาบน ไม่บังตัวละคร', '🔑 ข้อความเจอของไม่ซ้ำไอคอน', '🚪 ปุ่มประตูบอกชื่อห้องเต็ม ๆ ไม่โดนตัด'] },
-  { v: '2026-12-01haunt11', d: '1 ธ.ค.', items: ['👻 เข้าคิวบ้านผีสิงได้จากทุกที่ในเมือง ครบทีมพาเข้าบ้านให้เอง', '🌙 ทุกรอบสุ่มคืนพิเศษ: ไฟฉายอ่อน / ผีหิว (เงิน +25%) / มีผ้ายันต์แน่นอน · ป้ายบอกชื่อห้องบนทุกประตู', '🪵 พื้นไม้สักเก่า · ข้อความในบ้านย้ายไปด้านบน ไม่บังตัวละคร'] },
-  { v: '2026-12-01haunt10', d: '1 ธ.ค.', items: ['🗺️ บ้านผีสิงสุ่มผังประตูทุกรอบ (บางรอบมีประตูลับ) · มีแผนที่บ้านเล็ก ๆ วาดตามห้องที่เดินไปแล้ว · เวลาลอยบนหัว · จอโล่ง เหลือแค่ปุ่มเล่น', '🔊 เสียงหลอนของจริง: ประตูเอี๊ยด เสียงเคาะประตู หัวเราะแหลม ๆ เหล็กครูด เกวียนวิ่งผ่านกลางดึก · ผนังไม้สักเก่า', '👁️ …บางคนบอกว่าเห็นอะไรยืนอยู่มุมห้อง'] },
-  { v: '2026-12-01fortune', d: '1 ธ.ค.', items: ['🔮 แม่หมอจันทราดูดวงชีวิตจริงแล้ว: เลือกวันเกิดจริงของคุณ แล้วแม่หมอทำนายนิสัย การเงิน การงาน ความรัก ตามตำราไทย + สีมงคล/สีกาลกิณี'] },
-  { v: '2026-12-01haunt14', d: '1 ธ.ค.', items: ['👻 บ้านผีสิงคนเดียว: โดนเหวี่ยงกลับโถงหน้าบ้านแล้ว ไม่มีผีรออยู่ในโถง'] },
-  { v: '2026-12-01haunt13', d: '1 ธ.ค.', items: ['🐛 บ้านผีสิงคนเดียว: โดนผีจับแล้วมีเวลาหนี 5 วิ ไม่โดนจับซ้ำทันที (เดิมเสีย 60 วิในพริบตา)', '🔇 ผี 2 ตัวพุ่งพร้อมกัน เสียงไม่ซ้อนกันแล้ว'] },
-  { v: '2026-12-01haunt12', d: '1 ธ.ค.', items: ['🔊 บ้านผีสิงเสียงใหม่: โดนผีจับมีเสียงกรีดร้องจริง · เก็บของ / ขวัญหนี / ผีพุ่ง มีเสียงใหม่', '👂 บางทีจะได้ยินเสียงกระซิบข้างหู…'] },
-  { v: '2026-12-01hgcap2', d: '1 ธ.ค.', items: ['🏚️ บ้านผีสิง: เล่นคนเดียวได้วันละ 3 รอบ · เล่นเป็นทีมได้ไม่จำกัด (เงินรางวัลวันละ 3 รอบเหมือนเดิม)'] },
-  { v: '2026-12-01praewgift', d: '1 ธ.ค.', items: ['🎁 <b>ให้ของขวัญคุณแพรว (นิติบุคคลคอนโด) ได้แล้ว</b> เป็นเพื่อนกับเธอแยกจากคุณแพรวที่บริษัท'] },
-  { v: '2026-12-01haunt9', d: '1 ธ.ค.', items: ['🪵 ผนังในบ้านผีสิงเป็นไม้สักเก่าแล้ว', '💨 ผีในบ้านผีสิงพุ่งใส่ได้เมื่อเข้าใกล้ ได้ยินเสียงก่อนนิดเดียว · ทีมครบ 3 คนเจอผี 3 ตัว', '📜 บางรอบมีผ้ายันต์ซ่อนอยู่ กันผีจับได้ 1 ครั้ง · กลางรอบมีไฟดับทั้งบ้าน 25 วิ', '🕯️ เล่นคนเดียวได้เงินแล้ว (120–180 LC) · มีสถิติเวลาหนีเร็วสุดของทีม'] },
-  { v: '2026-12-01haunt8', d: '1 ธ.ค.', items: ['👻 มีคนรอเข้าบ้านผีสิง ทั้งเมืองจะเห็นประกาศพร้อมปุ่ม "ไปบ้านผีสิง" เดินไปให้เอง · มีหมุด 🏚️ บนแผนที่วัด', '🤫 อยู่ในบ้านผีสิงจะไม่มีป๊อปอัปอื่นเด้งกวน (ข่าว บทพูด ร้านอีเวนต์ เช็กคนจริง) รอจนออกมาก่อน', '🎉 หนีรอดมีฉากฉลอง · ประตูที่มีกุญแจแล้วเปลี่ยนจาก 🔒 เป็น 🚪'] },
-  { v: '2026-12-01haunt7', d: '1 ธ.ค.', items: ['📺 บ้านผีสิง: จอซ่าเหมือนทีวีเก่าโผล่มาแบบสุ่ม และซ่าเบา ๆ ตอนผีอยู่ติดตัว', '⏱️ เวลาในบ้านผีสิงเป็น 9 นาที · โดนจับตอนเล่นคนเดียวเสียเวลา 30 วิ'] },
-  { v: '2026-12-01haunt6', d: '1 ธ.ค.', items: ['🔴 ผีในบ้านผีสิงตาแดงเรืองแสง ตรงตาทุกตัวทุกท่า เห็นชัดแม้ในความมืด'] },
-  { v: '2026-12-01haunt5', d: '1 ธ.ค.', items: ['🎵 บ้านผีสิงมีเพลงประกอบของตัวเองแล้ว: ระนาดเพี้ยน ๆ กับเสียงลมหวีด และฆ้องวัดไกล ๆ'] },
-  { v: '2026-12-01haunt4', d: '1 ธ.ค.', items: ['🗝️ บ้านผีสิง: กุญแจ ธูป สายสิญจน์ น้ำมนต์ รูปถ่าย และเทียน มีรูปวาดจริงแล้ว', '👻 ในความมืดเห็นเงาผีจาง ๆ ตรงตัวจริง (เลิกใช้จุดตาแดงที่ไม่ตรงหน้า)', '⏳ ผีเริ่มจากห้องที่ล็อกไว้ มีเวลาตั้งตัวช่วงแรกก่อนผีออกมาหา'] },
-  { v: '2026-12-01haunt3', d: '1 ธ.ค.', items: ['👣 <b>บ้านผีสิงโหดขึ้น</b> ผีที่อยู่ใกล้จะตามคุณข้ามประตูมาด้วย หนีเข้าห้องเฉย ๆ ไม่รอดแล้ว', '🌧️ ฝนตก ฟ้าผ่าแลบให้เห็นทั้งห้องแวบหนึ่ง และเสียงสวดแว่ว ๆ ในบ้าน · ห้องในบ้านมีของมากขึ้น', '📱 แถบเวลา/กุญแจในบ้านผีสิงเล็กลง ย้ายไปไว้ใต้ตัวละคร ไม่บังจอแล้ว'] },
-  { v: '2026-12-01haunt2', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงโฉมใหม่</b> เรือนไม้ร้างตั้งแทนศาลาในวัด มีเต็นท์งานศพ พวงหรีด ศาลพระภูมิ และดงกล้วยรอบบ้าน', '👻 ผีครบ 5 ตัวมีหน้าตาของตัวเอง + ห้องตั้งศพ (โลง รูปผู้ตาย โต๊ะหมู่) · โดนจับมีจั๊มสแกร์ (ปิดได้ที่หน้าบ้าน)', '💓 ผีเข้าใกล้ได้ยินเสียงหัวใจเต้น · ช่วยเพื่อนแล้วผีจับซ้ำไม่ได้ 2.5 วิ'] },
-  { v: '2026-12-01haunt', d: '1 ธ.ค.', items: ['🏚️ <b>บ้านผีสิงเปิดแล้ว!</b> เรือนไม้ร้างมุมล่างซ้ายในวัด ชวนเพื่อน 2–3 คน หากุญแจ 3 ดอก + ของทำพิธี 4 อย่าง แล้วหนีออกมาให้ได้', '👻 ระวังกระสือ ปอบ กุมารทอง… โดนจับแล้วให้เพื่อนเดินมาผูกข้อมือเรียกขวัญ', '🕯️ หนีรอดได้ 400–600 LC (3 รอบ/วัน) · ฝึกเล่นคนเดียวได้ (ไม่ได้เงิน)'] },
-  { v: '2026-12-01endimg', d: '1 ธ.ค.', items: ['🖼️ <b>ฉากจบทั้ง 6 แบบ</b> มีภาพวาดของตัวเองแล้ว · ดูซ้ำได้ในสมุดฉากจบ 📕'] },
-  { v: '2026-11-30web36', d: '30 พ.ย.', items: ['🕸️ <b>กรอบใยแมงมุม</b> กรอบพิเศษเรืองแสงม่วง-แดง ได้เมื่อไขตำราลับครบ 10 เล่มเท่านั้น', '🏅 ไขครบได้ฉายาในตำนาน «ผู้ไขตำราทั้งสิบ» + 💎100'] },
-  { v: '2026-11-30dlgx', d: '30 พ.ย.', items: ['💬 คุยกับชาวเมือง: แตะที่ไหนก็ได้นอกกล่องข้อความ เพื่อออกจากบทสนทนาได้ทันที'] },
-  { v: '2026-11-30bugimg', d: '30 พ.ย.', items: ['🐞 แก้แล้ว: แจ้งบัคแบบแนบรูปส่งไม่ไป (กดแล้วเงียบ) ตอนนี้ส่งได้แล้ว ขอบคุณที่แจ้งกันมานะ'] },
-  { v: '2026-11-30tome3', d: '30 พ.ย.', items: ['📕 ชาวเมืองเริ่มลือกันเรื่องตำราที่หายไป... ลองเข้าหอสมุด บาร์ หรือร้านเบเกอรี่ดู', '🥇 ใครเจอตำราเป็นคนแรก ทั้งเมืองจะได้รู้ทันที', '✉️ มีจดหมายลึกลับส่งถึงบางคน...'] },
-  { v: '2026-11-30tome2', d: '30 พ.ย.', items: ['📕 ตำราเล่มแรกหาง่ายขึ้น: ตื่นช่วง 4 ทุ่ม–ตี 5 และมีประกายวิบวับให้เห็นเมื่อเดินเข้าใกล้', '📕 เล่ม 2 ตื่นตอนฝนตกหรือตอนกลางคืนก็ได้', '📱 หน้าตำราพอดีจอมือถือแล้ว'] },
-  { v: '2026-11-30tome1', d: '30 พ.ย.', items: ['📕 ตำราลับ 10 เล่มหายไปจากหอสมุด! ซ่อนอยู่ทั่วเมือง ตื่นเฉพาะเวลาที่ใช่ · เล่มแรกตื่นตอนทั้งเมืองหลับ', '🥇 คนแรกที่เจอแต่ละเล่ม ชื่อติดบอร์ดหอสมุดตลอดไป · ปลดเพิ่มสัปดาห์ละเล่ม', '🎮 ในตำรามีสูตรลับ ลองพิมพ์ในแชทดู...'] },
-  { v: '2026-11-30craft2', d: '30 พ.ย.', items: ['🔧 แก้บั๊กเล็ก ๆ หลายจุด'] },
-  { v: '2026-11-30deco2', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้นบนมือถือ</b>: ถือของอยู่จะมีปุ่มใหญ่ ✓ วาง · 🔄 หมุน · 📦 เก็บ · ✕ ยกเลิก (เดิมมือถือไม่มีปุ่ม ✓)', '🔄 ลากของใหม่จากคลังขึ้นมาแล้วยังถืออยู่ หมุนก่อนวางได้ · แตะของในห้อง = เลือกมาหมุน/เก็บ ของไม่กระโดดไปที่ตัวละครแล้ว', '👀 ระหว่างจัดบ้าน ซ่อนกรอบภารกิจ จอย แชท ไม่บังห้อง · ป้ายคำแนะนำย้ายลงไปไว้เหนือแถบคลัง'] },
-  { v: '2026-11-30tray1', d: '30 พ.ย.', items: ['📦 แถบคลังตอนจัดบ้าน <b>ปัดซ้าย-ขวาเพื่อเลื่อนดูของได้แล้ว</b> · ลากขึ้นหรือแตะ = หยิบมาวาง'] },
-  { v: '2026-11-30fbook1', d: '30 พ.ย.', items: ['🐟 แก้ปุ่ม <b>สมุดปลา</b> ในเมนู ☰ กดแล้วไม่ขึ้น ตอนนี้เปิดได้แล้ว'] },
-  { v: '2026-11-30catfish1', d: '30 พ.ย.', items: ['🐟 <b>ปลาดุกตกได้ที่ทะเลสาบและบ่อตกปลาแล้ว</b> (เดิมมีแค่แม่น้ำในไร่ ซึ่งยังปิดปรับปรุง) เควสต์ที่ขอปลาดุกทำได้แล้ว'] },
-  { v: '2026-11-30monkq1', d: '30 พ.ย.', items: ['🙏 แก้พระรับภารกิจไม่ได้ (ขึ้นว่าต้องกลับเข้าเมือง ทั้งที่ยืนคุยกับ NPC ในวัด) รับได้ปกติแล้ว'] },
-  { v: '2026-11-30living1', d: '30 พ.ย.', items: ['🛋️ <b>ร้านเฟอร์นิเจอร์มีชุดห้องนั่งเล่นใหม่ 20 ชิ้น</b> โซฟา อาร์มแชร์ โต๊ะยาว ตู้ไม้ พรม โคมไฟ ต้นไม้', '🔄 ชิ้นที่มีป้าย 🔄 <b>หมุนได้ 4 ทิศจริง</b> (หน้า ข้าง หลัง) ตอนจัดบ้านกดปุ่ม 🔄 หมุน', '💎 ชิ้นหมุนได้เป็นของพรีเมียม ราคาสูง สูงสุด 45,000'] },
-  { v: '2026-11-30drunk35', d: '30 พ.ย.', items: ['🍺 <b>ดื่มที่บาร์แล้วเมาจริง!</b> มีป้าย 🍺มึนๆ / 🥴เมาหนัก บอกเวลาจนสร่าง · จอโยก ขอบจอแดงเรื่อ เดินเซ', '😵 คนเมาสะอึก "ฮึก!" ให้ทุกคนเห็น (แก้บั๊กที่ท่าทางเมาไม่เคยขึ้นเลย)', '💧 อยากสร่างเร็ว: น้ำเปล่า/กาแฟดำที่บาร์'] },
-  { v: '2026-11-30snowpad34', d: '30 พ.ย.', items: ['❄️ แก้พื้นหิมะแหว่งเป็นช่องสี่เหลี่ยมใต้เสาไฟ: เสาไฟขยับขึ้นไปยืนบนฟุตบาทแล้ว'] },
-  { v: '2026-11-30ham33', d: '30 พ.ย.', items: ['☰ <b>เมนูสามขีดครบขึ้น</b>: รางวัล อันดับ เลือกตั้ง ตู้เสื้อผ้า จุดพลุ สมุดปลา ย้ายมาอยู่ในเมนู ☰ แล้ว', '📱 มือถือรวมแอปไว้หน้าเดียว ไม่ต้องปัดหาอีก'] },
-  { v: '2026-11-30sus32', d: '30 พ.ย.', items: ['🛡️ (แอดมิน) ช่องจับตาโกงแม่นขึ้น: ทะลุกำแพงจากเน็ตกระตุก 20 ครั้งแรกต่อวันไม่นับคะแนนแล้ว คนเล่นปกติจะไม่ขึ้นแดงอีก'] },
-  { v: '2026-11-30store31', d: '30 พ.ย.', items: ['📦 <b>เก็บเฟอร์นิเจอร์ง่ายขึ้น</b>: แตะของในบ้านเพื่อยก แถบล่างจะเปลี่ยนเป็นช่องใหญ่ "เก็บเข้าคลัง" แตะ หรือลากของมาปล่อยตรงนั้นได้เลย'] },
-  { v: '2026-11-30newsall30', d: '30 พ.ย.', items: ['📜 อ่านอัปเดตย้อนหลังได้ครบทุกครั้งแล้ว: ⚙️ → 🆕 อัปเดต → กด "ดูย้อนหลังเพิ่ม" (แยกตามวัน)'] },
-  { v: '2026-11-30review29', d: '30 พ.ย.', items: ['📝 <b>รีวิวจากแอดมิน</b>: เวลาแอดมินถามความเห็น (เช่น ระบบใหม่เป็นยังไง) จะมีป๊อปอัปให้โหวต 1–4 แล้วดูผลโหวตของทุกคนได้เลย'] },
-  { v: '2026-11-30deco28', d: '30 พ.ย.', items: ['🛋️ <b>จัดบ้านง่ายขึ้น</b>: กด 🏠 ในบ้าน แถบคลังของขึ้นด้านล่าง ลากของจากแถบเข้าห้องได้เลย', '✋ ลากของแล้วปล่อย = วางทันที (ไม่ต้องกด ✓) · มีเส้นตารางรอบของที่ถืออยู่ ขึ้นสีแดงถ้าวางตรงนั้นไม่ได้', '🛸 UFO ตอนบินขึ้นเห็นแค่พนักเบาะ ไม่เห็นหลังคนขับ'] },
-  { v: '2026-11-30frameall27', d: '30 พ.ย.', items: ['🖼️ <b>เปิดขายกรอบพิเศษทุกแบบ</b>: มงกุฎราชา 20,000 · ปีกเทวดา ปีศาจ เปลวเพลิง คริสตัลน้ำแข็ง 15,000 LC (กาแล็กซียังเป็นรางวัลที่ลับครบ 5 จุด)'] },
-  { v: '2026-11-30ksign26', d: '30 พ.ย.', items: ['🪧 เดินเข้าที่ไหน ชื่อสถานที่เด้งขึ้นกลางจอตัวใหญ่ สไตล์ป้ายเกม', '🎉 เลเวลอัป เควสต์สำเร็จ ปลดล็อกความสำเร็จ มีป้ายฉลองตัวใหญ่กลางจอ', '🔤 หัวเมนูและโลโก้หน้าโหลดใช้ตัวหนังสือแบบป้ายเกม ขอบหนา มีมิติ'] },
-  { v: '2026-11-30loadart24', d: '30 พ.ย.', items: ['🌅 หน้าโหลดภาพใหม่ทั้งเมือง มีชีวิตชีวา: เมฆลอย ลูกโป่งแกว่ง น้ำในบ่อกระเพื่อม โคมไฟวิบวับ', '🛵 สกู๊ตเตอร์บนถนนมีควันพ่นออกท่อ', '📱 จัดหน้าโหลดใหม่ให้เห็นเมืองเต็มตา ทั้งมือถือแนวตั้งและแนวนอน'] },
-  { v: '2026-11-30load23', d: '30 พ.ย.', items: ['🎈 หน้าโหลดเล่นได้แล้ว: แตะลูกโป่งให้แตก นับคะแนนระหว่างรอ', '🛵 รถมอเตอร์ไซค์บนแถบโหลดหันหน้าถูกทาง (วาดใหม่ เหมือนกันทุกเครื่อง)', '📯 แตะคนขี่รถ = กระโดด+บีบแตร'] },
-  { v: '2026-11-30snack22', d: '30 พ.ย.', items: ['🧋 งานวัดจบแล้ว แต่ <b>ชาเย็น ขนมครก ไส้กรอกอีสาน ลูกชิ้นปิ้ง</b> และขนมงานวัดอื่นๆ ยังซื้อได้ที่ <b>ร้านขนม & ของฝากสวนสนุก</b> 🍿 ส่งเควสให้ชาวเมืองได้ตามเดิม'] },
-  { v: '2026-11-30tool21', d: '30 พ.ย.', items: ['🔧 คำอธิบายอุปกรณ์อาชีพ (ชุดสูท จอบ รถเข็น ป้ายขอทาน มีดเชฟ) บอกครบแล้วว่าเพิ่มค่าจ้างภารกิจ/มินิเกมอาชีพ +15/30/50% ด้วย'] },
-  { v: '2026-11-30bal20', d: '30 พ.ย.', items: ['⚖️ <b>ปรับสมดุลรายได้อาชีพ</b> คนเลี้ยงสัตว์ได้ไข่ +1 นม +1 ต่อรอบ · แคชเชียร์เพดานเงินมินิเกมต่อวันเพิ่มตามเลเวล · หมอเคส ICU เลเวลสูง และตำรวจจับโจร ค่าตอบแทนลดลงเล็กน้อยให้ใกล้อาชีพอื่น', '🏢 พนักงานบริษัท: ค่าแรงขึ้นตามเลเวลอาชีพแบบเดียวกับอาชีพอื่น (เดิมพุ่งไม่มีเพดาน) ตำแหน่งยังขึ้นตามเดิม', '📈 ตลาดหุ้นตั้งแต่ 2 ธ.ค. ราคาสุ่มแบบลับ เดาล่วงหน้าไม่ได้แล้ว'] },
-  { v: '2026-11-30load19', d: '30 พ.ย.', items: ['🛵 หน้ารอโหลดมีชีวิตชีวาขึ้น: รถสกู๊ตเตอร์วิ่งตามหลอดโหลดกลับบ้าน 🏡 ลูกโป่ง โคมไฟ ปลา ลอยขึ้นฟ้า เคล็ดลับเปลี่ยนแบบค่อยๆ ขึ้น'] },
-  { v: '2026-11-30story18', d: '30 พ.ย.', items: ['📖 เควสเนื้อเรื่อง 15 บทที่เดิมเดินไปดูเฉยๆ ตอนนี้มีบทพูดของตัวละครต่อท้าย (เวรดึก พายุ โต๊ะเสร็จ ยื่นเรื่อง ฯลฯ)', '✏️ แก้เนื้อเรื่องที่ขัดกัน (นักสืบตามคดี 30 ปี เจ๊แอน 30 ปี กล่องพัสดุ) และคำผิดในเควส'] },
-  { v: '2026-11-30gk17', d: '30 พ.ย.', items: ['🧤 <b>สนามฟุตบอลมีผู้รักษาประตูแล้ว!</b> ตอนในสนามมีคนเล่นไม่เกิน 2 คน ผู้รักษาประตูฝั่งฟ้า-ชมพูออกมาเฝ้าประตู เล่นคนเดียวก็สนุก ยิงมุมถึงจะเข้า'] },
-  { v: '2026-11-30gym16', d: '30 พ.ย.', items: ['🏋️ <b>ยิมมีจังหวะแล้ว!</b> ขึ้นเครื่องแล้วปุ่มใหญ่จะเต้นตามจังหวะ กดให้ตรงจังหวะ ได้ความสุขกับสุขภาพเพิ่ม ตรงติดกัน 10 ครั้ง 💪 · เดินออกจากเครื่องเพื่อหยุด'] },
-  { v: '2026-11-30mg15', d: '30 พ.ย.', items: ['🧮 เกมฆ่าเวลาในบริษัท: คิดเลขเร็วยากขึ้นตามคะแนน · ตอบถูกติดกัน 4 ข้อ 🔥 +3 วิ (คิดเลข/เคลียร์อีเมล) · จับคู่แฟ้มได้แอบดูการ์ดทั้งหมดก่อน 1.5 วิ', '🔎 ภารกิจอาชีพที่เดินอย่างเดียว มีขั้นหาของระหว่างทาง (ภารกิจไหนๆ ก็ไม่ใช่แค่เดินแล้ว)'] },
-  { v: '2026-11-30q14', d: '30 พ.ย.', items: ['📜 เควสประจำวันแบบใหม่ 2 แบบ: 🎮 เล่นมินิเกม (ยิงเป้า หั่นผัก ตู้เกม ฯลฯ) และ 🗣️ คุยกับชาวเมือง'] },
-  { v: '2026-11-30jg13', d: '30 พ.ย.', items: ['🎮 <b>มินิเกมอาชีพสนุกขึ้น</b> ยิงเป้ามีเป้าทอง ⭐+3 และเป้าไวขึ้นเรื่อยๆ · จับผิดภาพหาโจร 8 ภาพ ฝูงชนเยอะขึ้น จับไว +2 วิ', '⚡ เติมของ/เติมตู้น้ำ มีคอมโบ ทำไวต่อเนื่อง 5 ครั้ง +1 คะแนน +2 วิ · ทอนเงินถูกติดกัน 🔥 ได้เวลาเพิ่ม · ผสมเหล้าเสิร์ฟไวได้ทิป', '🧺 ภารกิจอาชีพที่แค่เดินไปยืนรอ มีขั้น "เก็บของที่ต้องใช้" เพิ่ม (กว่า 80 ภารกิจ)'] },
-  { v: '2026-11-30play12', d: '30 พ.ย.', items: ['💪 <b>ภารกิจอาชีพขั้น "ทำงานตรงจุด" แตะปุ่มใหญ่รัวๆ เร่งงานได้</b> เสร็จไวขึ้นถึง 3 เท่า (ยืนรอเฉยๆ ก็ยังได้)', '⌨️ เกมพิมพ์เอกสาร (พนักงานบริษัท) บนมือถือ เปลี่ยนเป็นแตะคำเรียงตามต้นแบบ ไม่ต้องพิมพ์ไทยบนคีย์บอร์ดแล้ว (มีคำหลอก 2 คำ)', '🎮 เล่นมินิเกม ป้ายแจ้งเตือนย้ายขึ้นบนสุด ปุ่ม 👁 ซ่อนไป ไม่บังปุ่มเกมแล้ว'] },
-  { v: '2026-11-30gemplus0', d: '30 พ.ย.', items: ['💎 เอาปุ่ม + ข้างจำนวนเพชรออก เติมเพชรที่ปุ่มรูปเพชรข้างมือถือ'] },
-  { v: '2026-11-30gemtile', d: '30 พ.ย.', items: ['💎 ปุ่มเติมเพชรรูปเพชรข้างมือถือกลับมาแล้ว (ปุ่ม + ข้างจำนวนเพชรยังกดได้เหมือนเดิม)'] },
-  { v: '2026-11-30lkend', d: '30 พ.ย.', items: ['🏮 เทศกาลลอยกระทงจบแล้ว หน้าเข้าเกมกลับเป็นภาพเมืองตามปกติ ขอบคุณทุกคนที่มาลอยกระทงด้วยกัน 🙏'] },
-  { v: '2026-11-30truck11', d: '30 พ.ย.', items: ['🚚 ฟู้ดทรัคข้างฟาร์มจอดบนลานปูนริมฟุตบาทแล้ว ไม่จอดทับสนามหญ้า', '🪑 ม้านั่งริมหาดเปลี่ยนเป็นม้านั่งไม้หันหน้า ดูชัดขึ้น นั่งได้ 2 คนเหมือนเดิม'] },
-  { v: '2026-11-30tidy10', d: '30 พ.ย.', items: ['🧹 เก็บรายละเอียดทั้งเมือง: เอาเสาไฟที่ตั้งซ้อนกัน 2 ต้นออก · อุดหลุมหญ้ากลางลานปูนในสวนสนุก'] },
-  { v: '2026-11-30kerb9', d: '30 พ.ย.', items: ['🚶 <b>ฟุตบาทครบทุกถนน</b> เก็บจุดที่ทางเท้าขาด หัวมุมถนนต่อกันเนียนแล้ว', '💡 เสาไฟ ป้าย ตู้ไปรษณีย์ ยืนบนทางเท้าแล้ว ไม่ลอยบนพื้นหญ้า/พื้นหาย'] },
-  { v: '2026-11-30town8', d: '30 พ.ย.', items: ['🛕 <b>เมืองสวยขึ้นแบบเมืองไทยจริง</b> มีศาลพระภูมิหน้าโรงพยาบาล ตึกออฟฟิศ สถานีตำรวจ โรงเรียน ธนาคาร ปั๊ม', '🌳 ลานหญ้าโล่งๆ ปลูกต้นไม้ร่มรื่นเพิ่ม (ไม่บังทางเดิน)', '🏪 ตลาดกลางรับซื้อของที่วางขายช้าลง: ครบ <b>6 ชั่วโมง</b> (เดิม 2) ผู้เล่นมีเวลาซื้อกันเองมากขึ้น'] },
-  { v: '2026-11-30jingle1', d: '30 พ.ย.', items: ['🎵 เพลงประจำเมือง "ชี-วิต-นี้-เลือก-ได้" ดังตอนเข้าเมืองและตอนเลเวลอัป'] },
-  { v: '2026-11-30sfx2', d: '30 พ.ย.', items: ['🔊 เปิด/ปิดเมนูมีเสียงระนาดเบาๆ แล้ว', '🎁 ได้ของขวัญ · 🙏 ทำบุญ · 🔑 ได้กุญแจ · 🏡 บ้าน · 💍 แต่งงาน · 🩺 ตรวจโรค มีเสียงแล้ว'] },
-  { v: '2026-11-30ui2', d: '30 พ.ย.', items: ['💎 เติมเงินได้ที่ปุ่ม + ข้างเพชร · 🎟️ พาสเมืองย้ายไปอยู่ในปุ่ม 🎉 กิจกรรม'] },
-  { v: '2026-11-30ui1', d: '30 พ.ย.', items: ['📱 หน้าจอมือถือโล่งขึ้น: ปุ่มเรียงใต้แผนที่ กิจกรรมรวมในปุ่ม 🎉 เควสต์เป็นปุ่มเล็ก 📜 ปุ่มขี่รถอยู่ใน ⋯ เพิ่มเติม', '🎒 กระเป๋ากับ ✏️ หน้าแก้ไขโชว์ใช้ง่ายขึ้น: แตะเลือกได้เลย แบ่งแท็บชัดเจน', '📲 มือถือในเกมมีช่องค้นหาแอป นาฬิกาเล็กลง เห็นแอปมากขึ้น'] },
-  { v: '2026-11-30name1', d: '30 พ.ย.', items: ['🏙️ เมืองของเรามีชื่อเป็นทางการแล้ว: Lifetown ชีวิตนี้เลือกได้ (คาสิโน วัด แท็กซี่ หนังสือพิมพ์ ใช้ชื่อใหม่หมด)'] },
-  { v: '2026-11-30pet1', d: '30 พ.ย.', items: ['🐾 สัตว์เลี้ยงเดินตามเป็นธรรมชาติขึ้น: หมาแมวเดินโยกเบาๆ ไม่เด้งทุกก้าว กระต่ายกับลูกเจี๊ยบกระโดด ความเร็วนุ่มขึ้น ไม่หันวูบวาบ'] },
-  { v: '2026-11-30mkt2', d: '30 พ.ย.', items: ['🏆 ใครได้ฉายาจากการแข่งขันหลายอัน (บ้านสวย เศรษฐี ราชาตกปลา ฯลฯ) เลือกเองได้แล้วว่าจะโชว์อันไหน ที่หน้าเปลี่ยนฉายา', '🏪 หน้าขายของในตลาดใหม่ อ่านง่ายขึ้น: แตะของที่จะขาย แล้วเลือกราคา (−10% / ราคาตลาด / +10%) กับจำนวนในแผงด้านล่าง', '🥚 ไข่สัตว์เลี้ยงไม่โผล่ในหน้าขายแล้ว (ขายไม่ได้อยู่แล้ว)'] },
-  { v: '2026-11-29town2', d: '29 พ.ย.', items: ['🙏 อาชีพพระมีภารกิจ 20 เรื่อง รับได้ทั้งวัน เลเวลขึ้นทันอาชีพอื่นแล้ว', '🐷 ชุดนอนน้องหมูใหม่ (ชาย/หญิง) ที่ร้านแฟชั่น 29,999', '🏠 พื้นห้องใหม่ 11 แบบ ซื้อไปปูบ้านได้', '✨ เมืองสวยขึ้นตอนกลางคืน: ไฟประดับที่ลาน หิ่งห้อย ประภาคาร ดอกบัวในทะเลสาบ', '🎭 ฉากชาวเมืองในร้านขึ้นน้อยลง'] },
-  { v: '2026-11-29map1', d: '29 พ.ย.', items: ['🏮 ทางไปสวนสนุกมีโคมไฟกับกระบะดอกไม้เรียงสองข้างทาง เดินกลางคืนสวยขึ้น', '💡 หน้าฟิตเนสกับร้านสัตว์เลี้ยงสาขา 2 มีเสาไฟกับดอกไม้ มองเห็นจากไกลแล้ว', '🍸 หน้าบาร์ชิลล์ราตรีมีโคมไฟแขวนเพิ่ม'] },
-  { v: '2026-11-29gfx1', d: '29 พ.ย.', items: ['🌤️ มือถือเห็นเงาตึกและต้นไม้แล้ว (เงาหมุนตามเวลาของวัน) และเกมลื่นขึ้นทั้งกลางวัน เย็น กลางคืน', '💡 แสงไฟถนน ไฟร้าน ไฟรถ และท้องฟ้าเย็น/กลางคืน วาดแบบใหม่ เบาเครื่องขึ้นมาก หน้าตาเหมือนเดิม', '🔋 โหมดประหยัดแบตมี 2 ขั้น: เครื่องที่ยังช้าอยู่จะลดเอฟเฟกต์เล็ก ๆ (หมอก หิ่งห้อย แสงลำ) ให้เองอัตโนมัติ'] },
-  { v: '2026-11-29econ1', d: '29 พ.ย.', items: ['💰 ปรับเศรษฐกิจกันเงินเฟ้อ: รางวัลเงินเมื่อสนิทชาวเมืองขึ้นระดับใหม่เป็น 300 / 800 / 2,000 / 4,000 / 6,000 / 10,000 LC (ที่ได้ไปแล้วไม่หาย)', '📈 หุ้น: ค่าธรรมเนียม 1% · ขายได้กำไรเสียภาษี 15% ของกำไร (ขาดทุนไม่เสีย)', '🎮 มินิเกมอาชีพทุกเกมได้เงินสูงสุดเกมละ 4,000 LC ต่อวัน (EXP อาชีพยังขึ้นตามปกติ)'] },
-  { v: '2026-11-29xpcap', d: '29 พ.ย.', items: ['⭐ แก้ EXP อาชีพไม่ขึ้น: มินิเกมพิมพ์เอกสารที่ได้เงินครบ 4,000 LC แล้ว ยังได้ EXP อาชีพตามปกติ'] },
-  { v: '2026-11-29sorryfix', d: '29 พ.ย.', items: ['🛠️ แก้จดหมายชดเชยเซิร์ฟล่มที่ส่งซ้ำทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ต: จากนี้ได้คนละ 1 ครั้ง (ฉบับที่ยังไม่กดรับจะถูกลบ)'] },
-  { v: '2026-11-29savelag', d: '29 พ.ย.', items: ['⚡ แก้อาการเกมกระตุกทุก ๆ 5 นาที: ตอนเซิร์ฟเวอร์บันทึกข้อมูลทุกคน จะทยอยบันทึกทีละน้อยแทนทำรวดเดียว'] },
-  { v: '2026-11-29limo', d: '29 พ.ย.', items: ['🚘 รถใหม่ «ลีมูซีนดำ» 💎550 · แฟนธอมดำกับสไปเดอร์ขาวทองคำกลับมาเป็นโฉมเดิมแล้ว', '🌱 มือใหม่: ภารกิจข้อสุดท้ายเปลี่ยนเป็น «สมัครงานแรก» (+300 LC) แทนลูบไข่ · การ์ด «พรุ่งนี้รอคุณอยู่» ขึ้นเร็วขึ้น', '⌨️ มินิเกมพิมพ์เอกสาร (พนักงานบริษัท) ได้เงินสูงสุดวันละ 4,000 LC · เข้ากะทำงานยังได้ค่าแรงตามปกติ'] },
-  { v: '2026-11-29sorry', d: '29 พ.ย.', items: ['🙏 ขอโทษที่เซิร์ฟเวอร์ล่ม: ส่งของชดเชย 💎50 + 2,000 LC ให้ทุกคนแล้ว กดรับที่ ✉️ จดหมาย (ภายใน 3 ธ.ค.)'] },
-  { v: '2026-11-29kserve', d: '29 พ.ย.', items: ['🛎️ แก้ครัวใหญ่: กดเสิร์ฟที่เคาน์เตอร์ติดทุกครั้งแล้ว (เดิมบางทีเด้งหน้ารับออเดอร์แทน)'] },
-  { v: '2026-11-29fairvote', d: '29 พ.ย.', items: ['🗳️ เลือกตั้งนายกยุติธรรมขึ้น: 1 เครื่อง 1 เสียง · บัญชีต้องสมัครมาเกิน 7 วันและเล่นจริงรวม 60 นาทีขึ้นไปจึงโหวตได้ · โหวตจากเครื่องเดียวกับผู้สมัครไม่นับ'] },
-  { v: '2026-11-29promofix', d: '29 พ.ย.', items: ['🎊 แก้เควสต์ «ผู้จัดการไฟแรง»: นับจากตำแหน่งที่ได้จริง (ถึงผู้จัดการ = สำเร็จ) ใครเลเวลพนักงานบริษัทเกินแล้วจะได้เองตอนเข้าเกม'] },
-  { v: '2026-11-29foxsale', d: '29 พ.ย.', items: ['🦊 ชุดจิ้งจอกเก้าหาง (ชาย/หญิง) มาแล้ว! ออร่าควันชมพูลอยรอบตัว ราคาเปิดตัว 💎800 ถึง 5 ธ.ค. (หลังจากนั้น 💎1,200) ซื้อที่ร้านแฟชั่น'] },
-  { v: '2026-11-29tapplayer', d: '29 พ.ย.', items: ['👆 เอาปุ่มข้อมูล/เพิ่มเพื่อนบนหัวออกแล้ว แตะที่ตัวผู้เล่นเพื่อดูข้อมูลและกด ➕ เพิ่มเพื่อน แทน'] },
-  { v: '2026-11-29petbike', d: '29 พ.ย.', items: ['🐶 สัตว์เลี้ยงนั่งซ้อนท้ายมอเตอร์ไซค์ได้แล้ว (ตอนเบาะหลังว่าง) ลงรถแล้วมันกระโดดลงมาเดินตามต่อ', '🎵 เพลงกลางวันแบบมีแต่เมโลดี้กลับมาแล้ว (หน้าล็อกอินยังเป็นเพลงเดิม)', '💡 ย้ายเสาไฟหน้าร้านเบเกอรี่ที่ขวางถนนขึ้นไปบนสนามหญ้า'] },
-  { v: '2026-11-29mayormod', d: '29 พ.ย.', items: ['🏛️ ตั้งแต่วาระหน้า นายกเมืองได้สิทธิ์ 🛡️ ผู้ช่วยดูแล (ดูรายงาน เตะ ปิดเสียง) ตลอดวาระ ถ้าเตะหรือปิดเสียงมั่ว สิทธิ์จะถูกถอดทันที'] },
-  { v: '2026-11-29modtitle', d: '29 พ.ย.', items: ['🛡️ ผู้ช่วยดูแลได้ฉายาพิเศษ «ผู้ดูแลหมู่บ้าน» ลอยบนหัว (เปลี่ยนได้ที่เมนูฉายา) ถ้าพ้นตำแหน่ง ฉายาจะหายไปด้วย'] },
-  { v: '2026-11-29chefxp', d: '29 พ.ย.', items: ['🍳 เชฟทำอาหารเสิร์ฟที่ครัวได้ EXP อาชีพเชฟกลับมาแล้ว (อาชีพอื่นยังไม่ได้ EXP จากครัว)'] },
-  { v: '2026-11-29mods', d: '29 พ.ย.', items: ['🛡️ มียศใหม่ "ผู้ช่วยดูแล": ช่วยแอดมินตรวจรายงานผู้เล่น ปิดเสียงคนพูดไม่ดี และเตะคนก่อกวนออก 10 นาที', '🔒 ผู้ช่วยดูแลแตะเรื่องเงิน เพชร หรือ God mode ไม่ได้ เรื่องเงินยังเป็นของแอดมินเท่านั้น'] },
-  { v: '2026-11-29pinsafe', d: '29 พ.ย.', items: ['🔒 บัญชีปลอดภัยขึ้น: ใส่ PIN ผิดเกิน 3 ครั้ง บัญชีจะล็อกนานขึ้นเรื่อยๆ (สูงสุด 1 วัน) กันคนสุ่มเดา PIN', '🛡️ ถ้ามีคนใส่ PIN บัญชีคุณผิด เกมจะแจ้งเตือนคุณ · ผูก Google ที่ ⚙️ ตั้งค่า เข้าเกมได้เสมอแม้ PIN ถูกล็อก', '🔐 เก็บ PIN แบบเข้ารหัสแข็งแรงขึ้น'] },
-  { v: '2026-11-29mini', d: '29 พ.ย.', items: ['🗺️ มินิแมพใหญ่ขึ้น คมชัดขึ้น จุดตัวเราเล็กลงไม่บังแผนที่ ชื่อแผนที่อ่านง่ายขึ้น'] },
-  { v: '2026-11-29passdec', d: '29 พ.ย.', items: ['❄️ พาสเมือง ธ.ค. ขั้น 30 (พรีเมียม) ได้ชุดเทศกาลหิมะ เสื้อโค้ทน้ำเงินขนฟู ผ้าพันคอแดง มีทั้งชายและหญิง ไม่มีขายที่อื่น'] },
-  { v: '2026-11-29posnet', d: '29 พ.ย.', items: ['📡 เมืองลื่นขึ้นตอนคนเยอะ: ส่งตำแหน่งเต็มสปีดเฉพาะคนที่อยู่ใกล้ คนไกลอัปเดตบนแผนที่ทุก 2 วินาที (เน็ตมือถือใช้น้อยลงมาก)'] },
-  { v: '2026-11-29watchdog', d: '29 พ.ย.', items: ['🩺 เซิร์ฟดูแลตัวเองดีขึ้น: ถ้าค้างจะรีสตาร์ทเองภายในไม่ถึงนาที แอดมินรู้ทันทีเมื่อมี error ซ้ำๆ จะได้แก้ไว'] },
-  { v: '2026-11-29zero', d: '29 พ.ย.', items: ['📊 (แอดมิน) หน้าวัดผลบอกระบบที่ใช้น้อย 🔻 และระบบที่ไม่มีใครใช้เลย 💤 ไว้ตัดสินใจซ่อนหรือรวม'] },
-  { v: '2026-11-29passlate', d: '29 พ.ย.', items: ['🎟️ ซื้อพาสเมืองช่วง 3 วันสุดท้ายของเดือน ได้พาสเดือนหน้าด้วยฟรี ไม่ต้องกลัวซื้อแล้วหมดเร็ว'] },
-  { v: '2026-11-29paysafe', d: '29 พ.ย.', items: ['💎 เติมเงิน: ถ้าระบบอ่านเวลาในสลิปไม่ได้ หรือสลิปโอนก่อนกดสั่ง จะส่งให้แอดมินตรวจแทนการปฏิเสธ จ่ายแล้วต้องได้ของ', '🗄️ เซฟสำรองข้อมูลผู้เล่นทุกวัน เก็บย้อนหลัง 7 วัน'] },
-  { v: '2026-11-29sleigh', d: '29 พ.ย.', items: ['🛷 รถเลื่อนซานต้ากับเรนเดียร์ย้ายไปอยู่ทางเดินริมถนนข้างลานกลางเมือง (แทนกระถางดอกไม้) ไม่โดนตึกบังแล้ว'] },
-  { v: '2026-11-29use', d: '29 พ.ย.', items: ['📊 (แอดมิน) หน้าวัดผลเพิ่ม: ระบบไหนมีคนใช้จริงกี่คน/กี่ครั้ง และคนที่เลิกเล่นทำอะไรเป็นอย่างสุดท้าย เล่นกี่วัน กี่นาที เลเวลเท่าไหร่'] },
-  { v: '2026-11-29safe', d: '29 พ.ย.', items: ['🔇 บล็อกผู้เล่นได้แล้ว! แตะที่ตัวคนนั้น → 🔇 บล็อก: ไม่เห็นแชท ไม่ได้รับจดหมาย/สาย/คำขอ และเขาล้วงกระเป๋าหรือทำร้ายคุณไม่ได้', '🚩 ปุ่มรายงานผู้เล่น ส่งถึงแอดมินพร้อมแชทล่าสุดเป็นหลักฐาน · โดนรายงาน 3 คนใน 1 ชม. ปิดแชท 30 นาทีอัตโนมัติ', '🤬 คำหยาบในแชท จดหมาย และโทรศัพท์ จะกลายเป็น *** อัตโนมัติ'] },
-  { v: '2026-11-29love', d: '29 พ.ย.', items: ['💘 กด "สารภาพรัก" ชาวเมืองจะถามยืนยันก่อนแล้ว ไม่เผลอกดโดนอีก'] },
-  { v: '2026-11-29int', d: '29 พ.ย.', items: ['🏥 ในอาคารแต่งใหม่ ร.พ. โรงเรียน สถานีตำรวจ ร้านอาหาร ธนาคาร โชว์รูม ฯลฯ มีหน้าต่าง พรม ต้นไม้ ดูอบอุ่นขึ้น', '🪑 ของในอาคารรูปเก่า 11 ชิ้นเปลี่ยนเป็นรูปใหม่ (นาฬิกา โต๊ะตำรวจ ราวเสื้อ ตู้เซฟ ฯลฯ) รวมของที่ซื้อไว้ในบ้านด้วย'] },
-  { v: '2026-11-28zs', d: '28 พ.ย.', items: ['🚑 รถพยาบาล รถเมล์ รถตำรวจ และรถสปอร์ตแดงที่วิ่งในเมืองโฉมใหม่ ครบทั้งด้านข้าง หน้า และหลัง'] },
-  { v: '2026-11-28zr', d: '28 พ.ย.', items: ['🛋️ ของแต่งบ้านและของในร้านโฉมใหม่กว่า 250 ชิ้น เตียง โซฟา ตู้ ครัว เบเกอรี่ คอนโด ฟาร์ม ตุ๊กตา แหวน', '🚗 รถทุกคันโฉมใหม่! วาดใหม่ครบ 22 คัน ดูได้ทั้งด้านข้าง หน้า หลัง', '🏪 ร้านสะดวกซื้อสาขาซอยใต้ หน้าร้านใหม่ เข้ากับเมืองมากขึ้น'] },
-  { v: '2026-11-28zp', d: '28 พ.ย.', items: ['🐟 ปลาทั้ง 117 ชนิด ผลผลิตในไร่ มอนสเตอร์ ตุ๊กตา ของในร้าน บาร์ ห้องสมุด ตู้เกม วาดใหม่หมด (ไม่หนักเครื่องขึ้น)', '🎵 เพลงหน้าล็อกอินเล่นต่อเป็นเพลงกลางวัน', '🏙️ เมืองมีชีวิตขึ้น: ถังขยะข้างร้าน กรวยรอบตึกที่ปิดซ่อม จักรยานจอดหน้าโรงเรียน ถังเบียร์หน้าบาร์'] },
-  { v: '2026-11-28zo', d: '28 พ.ย.', items: ['🏙️ ตึกทั้งเมืองโฉมใหม่! วาดใหม่ 41 หลัง ตั้งแต่มหาลัย ธนาคาร ไปจนถึงคาสิโนและสวนสนุก', '🏠 บ้าน 6 แบบสวยขึ้น (บ้านที่มีอยู่แล้วเปลี่ยนให้เอง)', '🏪 ร้านสะดวกซื้อทั้ง 4 สาขาเปลี่ยนเป็นสีม่วงเหลืองของเมืองเรา', '🌳 ของตกแต่งในเมือง ต้นไม้ ร้านค้า คาสิโน วาดใหม่กว่า 190 ชิ้น (ไม่หนักเครื่องขึ้น)'] },
-  { v: '2026-11-28zn', d: '28 พ.ย.', items: ['🧑 มือถือ: ตัวละคร ชื่อบนหัว และทุกอย่างในเมืองคมชัดขึ้นทั้งจอ', '⚡ เครื่องที่ช้าจะสลับเป็นโหมดเบาให้เองอัตโนมัติ ไม่กระตุก'] },
-  { v: '2026-11-28zm', d: '28 พ.ย.', items: ['🛵 มือถือ: รถทุกคัน (รวมสกู๊ตเตอร์ รถเรืองแสง) คมชัดแล้ว'] },
-  { v: '2026-11-28zl', d: '28 พ.ย.', items: ['🌳 มือถือ: ต้นไม้ รถ ม้านั่ง ของแต่งเมือง สัตว์ในฟาร์ม และพืชผล คมชัดแล้ว', '⚡ โหลดภาพคมทีละนิดเฉพาะที่อยู่ใกล้ ไม่ทำให้เกมกระตุก'] },
-  { v: '2026-11-28zk', d: '28 พ.ย.', items: ['🏠 ร้านและอาคารคมชัดบนมือถือทุกรุ่น รวม iPhone (โหลดเฉพาะอาคารที่อยู่ใกล้ ไม่กินแรม)'] },
-  { v: '2026-11-28zj', d: '28 พ.ย.', items: ['🏠 มือถือ Android: ร้านและอาคารคมชัดแล้ว ไม่เบลอ', '📱 จอมือถือโล่งขึ้น: ปุ่มวิ่ง/พัก/อิโมจิ รวมไว้ในปุ่ม ⋯ แถบพลังย่อเหลือ 2 แถว', '💬 แชทหุบเองถ้าไม่ได้แตะ 15 วินาที'] },
-  { v: '2026-11-28zi', d: '28 พ.ย.', items: ['🎟️ ใหม่! พาสเมืองรายเดือน 30 ขั้น เริ่ม 1 ธ.ค. เล่นเก็บแต้มรับรางวัลฟรีทุกขั้น ปุ่ม 🎟️ มุมขวาบน', '👑 พาสพรีเมียม ฿59 ได้เพชร 350+ ไข่สัตว์เลี้ยง 4 ใบ รับย้อนหลังได้', '🎁 แพ็กมือใหม่ ฿19 💎120 + ไข่ 2 ใบ (ซื้อได้ครั้งเดียว)'] },
-  { v: '2026-11-28zh', d: '28 พ.ย.', items: ['🏆 ป้ายแข่งตกปลาลากไปวางตรงไหนก็ได้แล้ว (เกมจำตำแหน่งไว้ให้)'] },
-  { v: '2026-11-28zg', d: '28 พ.ย.', items: ['🚨 ติดหมายจับแล้วมีแถบบอกด้านบน ว่าจะโดนจับในกี่วินาที · สายตรวจ NPC มาจับใน 3 นาทีแม้มีตำรวจออนไลน์'] },
-  { v: '2026-11-28zf', d: '28 พ.ย.', items: ['🪟 ข้อความแจ้งเตือน (เช่น "รออีก 30 วินาที") ขึ้นทับหน้าต่างแล้ว ไม่จมอยู่ข้างหลัง'] },
-  { v: '2026-11-28ze', d: '28 พ.ย.', items: ['👁️ ลากปุ่มโหมดถ่ายรูปไปวางตรงไหนก็ได้ เกมจำตำแหน่งไว้ให้'] },
-  { v: '2026-11-28zd', d: '28 พ.ย.', items: ['🙏 ปล่อยปลาที่สระบัวในวัด ได้ค่าความดี +2 ต่อตัวด้วย (สูงสุด +50 ต่อวัน)', '📸 <b>โหมดถ่ายรูป</b> กดปุ่ม 👁️ ขวามือ ซ่อนปุ่มและกรอบทั้งหมด เหลือแค่เมืองให้แคปจอสวยๆ · กด 🙈 อีกครั้งเพื่อเอากลับมา'] },
-  { v: '2026-11-28zc', d: '28 พ.ย.', items: [
-    '🚔 <b>คุกมาแล้ว!</b> ล้วงกระเป๋า (ความดี -50, ⭐1) หรือทำร้ายคน (ความดี -100, ⭐⭐) = ติดหมายจับ มีดาวลอยบนหัวให้ทุกคนเห็น',
-    '👮 ตำรวจแตะคนติดหมายจับแล้วกด "🚔 จับกุม" ได้เงิน + EXP · ไม่มีตำรวจออนไลน์ สายตรวจ NPC จับเองใน 1 นาที (มีตำรวจออนไลน์แต่ไม่จับ 3 นาที)',
-    '🔒 ติดคุกดาวละ 2 นาที (นับต่อตอนออฟไลน์) ทำงานไม่ได้ · พับผ้าลดโทษ (ความดี +5) หรือจ่ายประกันตัว เพื่อนประกันให้ได้ที่สถานีตำรวจ',
-    '😈 ค่าความดี -500 ลงไป ชื่อเป็นสีแดง · มือใหม่ที่มาไม่ถึง 1 วันโดนทำร้ายไม่ได้',
-  ] },
-  { v: '2026-11-28zb', d: '28 พ.ย.', items: ['😇 <b>ค่าความดี</b> ใหม่! โชว์มุมขวาบนของกรอบสถานะ เริ่มที่ 0 (ต่ำสุด -1000 สูงสุด 1000) สีเขียว/ทอง = ดี สีแดง = ไม่ดี'] },
-  { v: '2026-11-28za', d: '28 พ.ย.', items: ['🟢 บนคอม จำนวนคนออนไลน์ย้ายไปอยู่ใต้แผนที่เล็กเหมือนมือถือ ไม่บังแผนที่แล้ว'] },
-  { v: '2026-11-28shm', d: '28 พ.ย.', items: ['🧿 <b>ตัวละครลึกลับในเมืองกลับมาแล้ว</b>… ระวังอย่าเข้าใกล้เกินไป'] },
-  { v: '2026-11-28v', d: '28 พ.ย.', items: ['☰ <b>ปุ่มเมนูใหม่ข้างมือถือ</b> กดแล้วกางออก: กิจกรรม คู่รัก แก๊ง สัตว์เลี้ยง ชวนเพื่อน อัปเดต ตั้งค่า สนับสนุน กลุ่มเฟสบุ๊ค', '📱 มือถือโล่งขึ้น: 🛵 เดลิเวอรีย้ายเข้าไปในแอปโทรศัพท์ · ประมูลและบ้านสวยดูได้ใน 📅 กิจกรรม · เอาเรื่องหลักกับบันทึกออก (เรื่องหลักดูได้ใต้เควสต์)'] },
-  { v: '2026-11-28u', d: '28 พ.ย.', items: ['🩺 <b>แก้ EXP หมอไม่ขึ้น</b> รักษา/ช่วยชีวิตคนไข้ ปฐมพยาบาล และภารกิจ ICU ได้ EXP เข้าอาชีพแพทย์ถูกต้องแล้ว (แอดมินที่ทำงานข้ามอาชีพด้วย)'] },
-  { v: '2026-11-28t', d: '28 พ.ย.', items: ['🏢 <b>คุณแพรวนิติบุคคลมีรูปหน้าแล้ว</b> คุยที่เคาน์เตอร์คอนโดจะเห็นหน้าคุณแพรว (ผมบ็อบใส่แว่น)'] },
-  { v: '2026-11-28s', d: '28 พ.ย.', items: ['👨‍🌾 <b>ลุงทุ่งมีรูปหน้าแล้ว</b> คุยกับลุงทุ่งที่ฟาร์มปศุสัตว์จะเห็นหน้าลุงตอนสนทนา'] },
-  { v: '2026-11-28r', d: '28 พ.ย.', items: ['🥩 <b>เนื้อวัวมาแล้ว!</b> โรงวัวให้นม + เนื้อวัว · ไข่ เนื้อหมู เนื้อวัว ขายที่ตลาดกลาง ให้เชฟซื้อไปทำอาหาร', '🍳 <b>เมนูใหม่ในครัว</b> สเต็กเนื้อย่าง · น้ำตกเนื้อ · ข้าวผัดหมูใส่ไข่'] },
-  { v: '2026-11-28q', d: '28 พ.ย.', items: ['📜 <b>เควสต์ใหม่ฟาร์มปศุสัตว์</b> คนเลี้ยงสัตว์มีเควสต์ประจำวันและรายสัปดาห์ · ทุกคนมีเควสต์กินของจากฟาร์ม (นม ไข่เจียว กะเพราหมู พุดดิ้ง)', '🗺️ <b>มินิแมพอัปเดต</b> เห็นฟาร์ม (รั้ว โรงเรือน ประตูเปิด/ปิด) และวัดจุดใหม่'] },
-  { v: '2026-11-28p', d: '28 พ.ย.', items: ['🎨 <b>ฟาร์มปศุสัตว์โฉมใหม่</b> เล้าไก่ คอกหมู โรงวัวรูปใหม่ ไก่จิกข้าว หมูนอนหลับ วัวกินหญ้า รั้วไม้ขาว ประตูเปิด-ปิดเห็นชัด ป้าย RANCH รางอาหาร บ่อโคลน'] },
-  { v: '2026-11-28o', d: '28 พ.ย.', items: [
-    '🐄 <b>ฟาร์มปศุสัตว์เปิดแล้ว!</b> (ใต้ทะเลสาบกลางเมือง) มีไก่ หมู วัว เดินในคอก มีเล้าไก่ คอกหมู โรงวัว รั้วรอบ และประตูเปิด-ปิดได้',
-    '👨‍🌾 <b>อาชีพใหม่: คนเลี้ยงสัตว์</b> สมัครกับลุงทุ่ง ให้อาหารแล้วเก็บไข่ รีดนม ได้เนื้อหมู ขายที่ตลาดกลาง · เมนูใหม่ในครัว ไข่เจียว กะเพราหมูไข่ดาว พุดดิ้งนม',
-    '🛕 <b>ย้ายทางเข้าวัด</b> ไปลานเหนือบ้านไม้ซุง ข้างลานน้ำพุ · NPC ใหม่ โค้ชบิ๊ก (ฟิตเนส) คุณแพรว (คอนโด)'] },
-  { v: '2026-11-28n', d: '28 พ.ย.', items: ['📉 <b>เพดานพลังงานลดเร็วขึ้น</b> หยุดออกกำลัง 2 ชม. เพดานลด 1 ทุก 20 นาทีจนเหลือ 100 (มีแจ้งเตือนทุกครั้งที่ลด)'] },
-  { v: '2026-11-28m', d: '28 พ.ย.', items: ['🎫 <b>ฟิตเนสมีบัตรรายวัน 150 LC</b> จ่ายตอนขึ้นเครื่องแรก เล่นได้ทุกเครื่อง 24 ชม.'] },
-  { v: '2026-11-28l', d: '28 พ.ย.', items: [
-    '🏋️ <b>ฟิตเนส โรงยิม เปิดแล้ว!</b> (ถนนเหนือ) เครื่องเล่นได้จริง ตัวละครวิ่ง ปั่น ยกเวท เล่นโยคะ',
-    '⚡ <b>เพดานพลังงานเกิน 100 ได้</b> ลู่วิ่งเพิ่มถึง 115 จักรยานถึง 130 · ไม่ออกกำลัง 2 ชม. จะค่อยๆ ลดกลับเหลือ 100',
-    '🏋️ ยกน้ำหนักเพิ่มสุขภาพเร็ว · 🧘 โยคะฟื้นพลังงานและความสุข'] },
-  { v: '2026-11-28k', d: '28 พ.ย.', items: ['📷 <b>แจ้งบัคแนบรูปได้แล้ว</b> กด "📷 แนบรูป" ในหน้าแจ้งบัค ส่งภาพหน้าจอให้ทีมงานดูได้เลย'] },
-  { v: '2026-11-28j', d: '28 พ.ย.', items: [
-    '🏢 <b>คอนโด Life Condo เปิดแล้ว!</b> ตึก 6 ชั้นหน้าลานน้ำพุ · ไม่มีบ้านก็มีที่นอน เช่าห้องสัปดาห์ละ 2,000 LC ที่เคาน์เตอร์ในล็อบบี้',
-    '🛗 ขึ้นลิฟต์ไปห้องของตัวเอง: ห้องสตูดิโอมีครัว ตู้เย็น ระเบียงวิวเมือง · นอนได้พลังงาน +50⚡',
-    '🛋️ เลือกสไตล์ห้องได้ 4 แบบ: มินิมอล · พาสเทลชมพู · ลอฟต์ · ไทยโมเดิร์น (เปลี่ยนฟรี)',
-  ] },
-  { v: '2026-11-28i', d: '28 พ.ย.', items: [
-    '🎫 <b>สะสมตั๋วรถเมล์สาย 99</b>: ขึ้นรถแต่ละครั้งได้เจอผู้โดยสาร 1 ใน 12 คน (มีรูปหน้าทุกคน) ฟังเรื่องลับของเขา แล้วเก็บตั๋วไว้',
-    '🏅 สะสม 3 ใบได้ฉายา "ขาประจำสาย 99" · ครบ 12 ใบได้ 💎100 + ฉายาหายาก "ผู้โดยสารคนที่ 13" + 👮 ชุดคนขับรถเมล์สาย 99 (ชาย/หญิง)',
-    '📱 ดูตั๋วที่สะสมได้ในแอป 🚌 ตั๋วสาย 99 ในมือถือ',
-  ] },
-  { v: '2026-11-28h', d: '28 พ.ย.', items: [
-    '🏮 ตลาดนัดเปิดวันละ 2 รอบแล้ว: 12:00–13:00 และ 21:00–22:00 · ของเติมใหม่ทุกรอบ',
-    '🚌👻 รถเมล์สาย 99 แจ้งเตือนทั้งเมืองก่อนมา 10 นาที และจอดรอนานขึ้นเป็น 10 นาที',
-    '🆕 หน้าอัปเดตโชว์แค่ 3 เรื่องเด่น กด "ดูอัปเดตทั้งหมด" เพื่ออ่านครบ',
-  ] },
-  { v: '2026-11-28g', d: '28 พ.ย.', items: [
-    '📇 รายชื่อเพื่อนในมือถือเพิ่มจาก 30 เป็น 100 คน · ถ้าเต็มจะแจ้งเตือน ไม่หายเงียบ ๆ อีก',
-    '🖱️ เล่นบนคอม: เลื่อนหน้ามือถือได้ด้วยล้อเมาส์ ลากเมาส์ หรือกดจุดด้านล่าง',
-  ] },
-  { v: '2026-11-28f', d: '28 พ.ย.', items: [
-    '🎨 รูปใหม่: แผงตลาดนัดกลางคืนตั้งอยู่หน้าศาลาประชาคมตอนเปิด และรถเมล์ผีสาย 99 ตัวจริง',
-    '🌱 ผู้เล่นใหม่: ของขวัญ 3 วันแรก เข้าเกมทุกวันรับเพชร+เงิน วันที่ 3 ใหญ่สุด',
-    '📰 หนังสือพิมพ์เมืองทุกเช้า: ข่าวเมื่อวาน คนรวยสุด วันเกิดวันนี้ (ปุ่ม 📰 ด้านบน)',
-    '🏮 ตลาดนัดกลางคืนหน้าศาลาประชาคม ทุกคืน 21:00–22:00 ของจำกัด + ถุงสุ่ม',
-    '🪑 จองม้านั่งในเมืองให้มีชื่อคุณลอยอยู่ 30 วัน (มีแค่ไม่กี่ตัว)',
-    '🚌👻 ทุกคืน รถเมล์สาย 99 จะกลับมาจอด 10 นาที... ขึ้นได้สัปดาห์ละครั้ง ได้ของพิเศษ',
-    '💌 แฟน NPC หรือเพื่อนสนิทจะส่งข้อความหาเมื่อคุณหายไป',
-    '💘 จีบชาวเมืองได้แล้ว! สนิทถึงขั้น "เหมือนครอบครัว" แล้วกด "สารภาพรัก" · มีแฟนได้ทีละคน · ชวนไปเดทได้วันละครั้ง (ความสุข +12)',
-    '🤝 เป้าหมายรวมของเมืองทุกวัน (ใต้เควสต์): ทั้งเมืองช่วยกันตกปลา ทำงาน ทำอาหาร ฯลฯ ให้ครบ ใครช่วย 5 ครั้งขึ้นไปได้ 💎3',
-    '💭 ชาวเมืองจำได้ว่าคุณเคยให้ของอะไร และขอบคุณที่ไปร่วมปาร์ตี้วันเกิด',
-    '📦 หาปุ่มลาออกง่ายขึ้น: แตะชื่องานใต้เควสต์ หรือคุยกับคนรับสมัครงานของอาชีพตัวเอง จะมีปุ่ม "ลาออก" (ถามยืนยันก่อน)',
-    '💼 ยังไม่มีงาน? ใต้เควสต์จะมีปุ่ม "เลือกงานแรก" พี่ฟ้าแนะนำงานที่สมัครได้เลยแล้วพาเดินไปสมัคร',
-    '🏦 ดอกเบี้ยเงินฝากเหลือ 0.05% ต่อวันเกม (เงินในเมืองเฟ้อเร็วเกินไป)',
-    '📈 หุ้น: ค่าธรรมเนียม 0.5% · ถือได้ตัวละไม่เกิน 150,000 LC (ที่ถือเกินอยู่แล้วไม่ต้องขาย)',
-    '💼 เพิ่มค่าจ้าง: บาร์เทนเดอร์ +20% · นักสืบ +14% · พระบิณฑบาต 140 → 170 LC',
-    '🥚 แก้ภารกิจมือใหม่ "ลูบไข่" ที่ทำไม่ผ่าน: แตะข้อนี้ในรายการแล้วผ่านเลย ตั้งชื่อไข่แล้วปุ่มลูบจะกะพริบบอก',
-    '📅 ปฏิทินในเกมครบเดือนแล้ว: เดือนละ 30 วัน (1 เดือน = 12 ชม. จริง) เริ่มนับใหม่ 1 ม.ค. 2596',
-    '🎫 ลอตเตอรี่ออกวันที่ 1 และ 16 ของเดือนในเกม เหมือนหวยจริง (ทุก 6 ชม. จริง)',
-    '🎭 คัทซีนชีวิตคนในเมือง 14 ฉาก: เดินเข้าร้านแล้วอาจเจอ NPC คุยกัน ทะเลาะกัน หรือจัดปาร์ตี้วันเกิดให้เพื่อน (วันเกิดใครก็ไปเจอที่บาร์ ร้านอาหาร หรือร้านเบเกอรี่)',
-  ] },
-  { v: '2026-11-28e', d: '28 พ.ย.', items: [
-    '📕 เรื่องหลักโชว์ใต้เควสต์วันนี้แล้ว บอกว่าต้องทำอะไรต่อ แตะเพื่อเปิดดู',
-    '🏷️ ปุ่มกลมล่างหน้าเข้าเกม มีชื่อบอกแล้ว: ติดตั้งมือถือ · แชร์ลิงก์ · ติดตั้งคอม',
-    '🎬 คัทซีนเรื่องหลักแบบใหม่: ถ้าคนที่พูดอยู่ในแผนที่เดียวกัน กล้องจะเลื่อนไปหาตัวละครในเมืองจริง',
-  ] },
-  { v: '2026-11-28d', d: '28 พ.ย.', items: [
-    '📱 หน้าจอมือถือใหม่: แอปแบ่งเป็นหน้า ปัดซ้าย-ขวาเพื่อเลื่อน ไม่ต้องเลื่อนลงแล้ว (มีจุดบอกหน้าและคำแนะนำ)',
-    '💎 เอาแอปเติมเงินออกจากมือถือ',
-    '🎒 กระเป๋า: ปุ่มคลังบ้านย้ายไปอยู่ล่างสุดของเมนูหมวดซ้ายมือ · ช่องของโชว์ 5 แถว เลื่อนลงดูที่เหลือ',
-    '💬 ชื่อในกรอบคุยยาว ๆ จะขึ้นบรรทัดใหม่ด้านบน ไม่ทับข้อความแล้ว',
-  ] },
-  { v: '2026-11-28c', d: '28 พ.ย.', items: [
-    '📱 เมนูร้านค้าแนวตั้งสูงเกือบเต็มจอ เห็นของมากขึ้นเกือบเท่าตัว · แนวนอนหัวร้านเตี้ยลง เห็นสินค้าทันที',
-    '🛒 <b>ร้านค้าแบบใหม่</b>: แตะสินค้าเพื่อเลือก แล้วซื้อจากแถบด้านล่าง กด − / + เลือกจำนวนได้ 1–10 ชิ้น (โชว์ราคารวมให้เลย)',
-    '🪙 เงินที่มีอยู่โชว์บนหัวเมนูร้าน ไม่ต้องปิดเมนูไปดู',
-    '📜 คำอธิบายร้านที่ยาวพับเหลือ 2 บรรทัด แตะ "อ่านต่อ" เพื่อดูทั้งหมด · ปุ่มในการ์ดสินค้าเรียงข้างกัน การ์ดเตี้ยลง',
-  ] },
-  { v: '2026-11-28b', d: '28 พ.ย.', items: [
-    '💬 ปรับบทพูด NPC หลายคนให้เป็นธรรมชาติขึ้น เล่าเรื่องจริงในเมืองแทนคำคม',
-  ] },
-  { v: '2026-11-28a', d: '28 พ.ย.', items: [
-    '🔍 <b>ช่องค้นหา</b> ในเมนูที่มีของเยอะ (กระเป๋า ร้านค้า อันดับ ความสำเร็จ ฯลฯ) พิมพ์ชื่อแล้วกรองให้ทันที',
-    '🏷️ ตัวเลขบนหัวเมนู (เช่น จำนวนของ · มูลค่า ในกระเป๋า) อ่านชัดขึ้น · หัวเมนูค้างอยู่ด้านบนตอนเลื่อน',
-    '📱 แนวตั้ง: หน้าต่างเมนูสูงขึ้น เห็นของมากขึ้น · แนวนอน: หน้าต่างกว้างเต็มจอ รายการเรียง 2 คอลัมน์ แท็บเลื่อนซ้าย-ขวาได้'] },
-  { v: '2026-11-27u', d: '27 พ.ย.', items: [
-    '🧁 <b>น้องภูมิย้ายมาทำงานร้านเบเกอรี่หวานใจ</b> แล้ว (เนื้อเรื่องและความสนิทยังอยู่ครบ)',
-    '🏪 ปิดร้านสะดวกซื้อสาขาหัวมุม · ภารกิจที่เคยไปสาขานี้ย้ายไปสาขาซอยใต้แทน',
-  ] },
-  { v: '2026-11-27t', d: '27 พ.ย.', items: [
-    '🧁 ร้านเบเกอรี่หวานใจได้รูปใหม่ทั้งร้าน: ตึกสีชมพูมีคัพเค้กยักษ์บนหลังคา ข้างในมีเตาอบ ตู้เค้ก ชั้นขนมปัง ชั้นขนมหวาน โต๊ะคาเฟ่ · ขนมทุกชิ้นมีไอคอนพิกเซลของตัวเอง',
-  ] },
-  { v: '2026-11-27s', d: '27 พ.ย.', items: [
-    '🧁 <b>ร้านใหม่: ร้านเบเกอรี่หวานใจ</b> ริมลานน้ำพุ ฝั่งตรงข้ามร้านสะดวกซื้อสาขาซอยใต้ เปิด 06:00–21:00 · ขนมปัง ครัวซองต์ โดนัท คัพเค้ก เค้กช็อกโกแลต เค้กมะพร้าวอ่อน ชีสเค้ก และเค้กวันเกิดทั้งก้อน · กินแล้ว<b>ความสุขเพิ่ม</b>',
-    '💬 กรอบคุยกับ NPC: เอาปุ่ม ✕ ออก (แตะอ่านจนจบ หรือกด 👋 ลาก่อน) รูปตัวละครชิดขอบขวาของกรอบ',
-    '📘 lifebook: แตะรูปหรือชื่อคนโพสต์ในฟีด ดูโปรไฟล์ได้ และ ➕ เพิ่มเพื่อนได้เลย (อีกฝ่ายต้องออนไลน์เพื่อกดรับ) หรือส่งจดหมายหาเขา',
-  ] },
-  { v: '2026-11-27r', d: '27 พ.ย.', items: [
-    '🪙 <b>เงินในเกมเปลี่ยนชื่อเป็น LifeCoin (LC)</b> · ยอดเงินเท่าเดิม แค่เปลี่ยนชื่อ (ราคาแพ็กเติมเงินยังเป็นบาทจริงเหมือนเดิม)',
-    '📕 แก้แล้ว: เรื่องหลักบทที่ 4 ขั้น "ทำงาน 3 ครั้ง" นับงานทุกอาชีพแล้ว (เดิมนับแค่ออฟฟิศ)',
-    '📱 iPad: กรอบคุยกับ NPC และฉากเนื้อเรื่องไม่ล้นจอแล้ว ตัวหนังสือไม่ขยายเองตอนหมุนจอ',
-  ] },
-  { v: '2026-11-27q', d: '27 พ.ย.', items: [
-    '🎵 เสียงใหม่ประจำเมือง: เสียงระนาดเอกสังเคราะห์ (ไม่ต้องโหลดไฟล์) · เลเวลอัป/เควสต์สำเร็จ/ได้เงิน/กดปุ่ม เป็นเสียงระนาดสเกลไทย มีท่อนกรอตอนจบ',
-  ] },
-  { v: '2026-11-27p', d: '27 พ.ย.', items: [
-    '📕 เรื่องหลัก: ไม่ต้องเปิดสมุดแล้ว · คุยกับตัวละครในเรื่องจะมีปุ่ม "📕 เรื่องหลัก" ให้กดต่อได้เลย · ดูฉากจบแล้วบอกขั้นต่อไปเป็นข้อความเด้ง',
-  ] },
-  { v: '2026-11-27o', d: '27 พ.ย.', items: [
-    '🐛 แก้แล้ว: หมอรักษาถูกแล้วได้ ฿NaN จนเงินหาย · คนที่โดนได้เงินคืนตามยอดก่อนเกิดบั๊ก',
-    '👩‍🏫 <b>อาชีพใหม่: อาจารย์</b> (ต้องจบปริญญาตรี) สมัครกับ อ.สมศรี ที่มหาวิทยาลัย · ใส่ชุดกากี · ยืนข้างโต๊ะคนที่นั่งเรียนแล้วกด "สอน" ช่วยให้เขาจบคาบเร็วขึ้น ได้ค่าสอน · ภารกิจตรวจการบ้าน ทำเอกสาร ตามเด็กโดดเรียน',
-    '🤝 หน้าแลกเปลี่ยนมีไอคอนแยกหมวด (⭐ ของโปรด 🍱 🐟 🌾 🧺) หาของง่ายขึ้น',
-    '👗 ชุดย้ายออกจากกระเป๋าไปอยู่แอป "ตู้เสื้อผ้า" ในมือถือ',
-    '📌 ตั้งรถคันประจำได้ในหน้า 🔑 รถของฉัน · กดปุ่ม 🛵 แล้วขึ้นคันนั้นเลย (กดค้างปุ่ม 🛵 เพื่อเปลี่ยนคัน)',
-  ] },
-  { v: '2026-11-27b', d: '27 พ.ย.', items: [
-    '⚖️ ปรับสมดุลอาชีพ: อุปกรณ์หมอ 🩺 และวิทยุตำรวจ 📻 ระดับสูงสุดเหลือ +40% (จาก +50%)',
-    '💬 กดคุยกับชาวเมือง เขาจะหยุดเดินแล้วหันมาคุยกับเรา (ราว 20 วินาที)',
-    '📦 กล่องเก็บความร้อนไรเดอร์ให้ค่าส่งตรงตามที่เขียนไว้ (+10/+20/+35%)',
-    '📕 ก่อนสอบนายสิบตำรวจ ต้องเรียน "หลักสูตรเตรียมนายสิบ" 3 คาบที่มหาวิทยาลัย (คนที่สอบผ่านแล้วไม่ต้องเรียนใหม่)',
-  ] },
-  { v: '2026-11-27n', d: '27 พ.ย.', items: [
-    '📕 <b>เรื่องหลักใหม่: "สาย 99 ไม่เคยถึงปลายทาง"</b> 8 บท เฉลยว่าทำไมคุณมาอยู่ในเมืองนี้ · เปิดได้ที่มือถือ → 📕 เรื่องหลัก',
-    '🎭 ทุกการเลือกเปลี่ยนเรื่อง ความผูกพันกับชาวเมือง และฉากจบ · มีฉากจบ 6 แบบ (ฉากสุดท้ายซ่อนอยู่ ต้องเล่นหลายรอบ)',
-    '🔁 จบแล้วเล่นรอบใหม่ได้ เงิน บ้าน อาชีพ ไอเทมไม่หาย · รอบใหม่มีตัวเลือกลับที่โผล่เฉพาะคนที่จำได้ 😉',
-  ] },
-  { v: '2026-11-27m', d: '27 พ.ย.', items: [
-    '🎁 ร้านเติมเงินส่งของขวัญให้เพื่อนได้แล้ว! เลือกเพื่อนในช่อง "ส่งเป็นของขวัญ" ก่อนชำระ',
-  ] },
-  { v: '2026-11-27l', d: '27 พ.ย.', items: [
-    '🛠️ แก้กรอบคุยปิดไม่ได้/ค้างบนจอ',
-  ] },
-  { v: '2026-11-27k', d: '27 พ.ย.', items: [
-    '🛠️ แก้กรอบเควสต์/แถบสถานะค้างบนจอระหว่างคุยกับ NPC',
-  ] },
-  { v: '2026-11-27j', d: '27 พ.ย.', items: [
-    '🛠️ แก้ปุ่มเมนูในกรอบคุย ตัวหนังสือยาวๆ โดนตัด อ่านครบแล้ว',
-  ] },
-  { v: '2026-11-27i', d: '27 พ.ย.', items: [
-    '💬 กรอบคุยสูงขึ้น อ่านข้อความและเลือกเมนูสบายขึ้น',
-  ] },
-  { v: '2026-11-27h', d: '27 พ.ย.', items: [
-    '💬 กรอบคุยใหม่: ซ่อนปุ่มทั้งหมดระหว่างคุย กรอบอยู่ล่างจอ รูปคนคุยใหญ่ขึ้นอยู่บนกรอบขวา ชื่ออยู่บนกรอบซ้าย',
-    '📋 เมนูหลังคุยเรียงเป็นตาราง อยู่ในกรอบขนาดเดิม',
-  ] },
-  { v: '2026-11-27g', d: '27 พ.ย.', items: [
-    'กรอบค่าสถานะเปลี่ยนเป็นสีกรมโปร่งใส เหมือนกล่องแชท',
-  ] },
-  { v: '2026-11-27f', d: '27 พ.ย.', items: [
-    '💬 คุยกับคนในเมือง: ขึ้นแค่กรอบข้อความก่อน แตะอีกครั้งถึงจะขึ้นเมนูให้เลือก',
-    '🧹 ระหว่างคุย ซ่อนกล่องสถานะ/เควสต์ให้จอโล่ง',
-  ] },
-  { v: '2026-11-27e', d: '27 พ.ย.', items: [
-    '🎨 แถบสถานะใหม่ทั้งชุด: กล่องครีมขอบน้ำเงิน เข้าชุดกับหน้าต่างในเกม อ่านง่ายขึ้น',
-    '✨ เงินหรือพลังเพิ่มลด จะมีตัวเลข +/− ลอยขึ้นให้เห็น',
-    '⚠️ ค่าไหนต่ำกว่า 25 หลอดจะกะพริบเตือน',
-  ] },
-  { v: '2026-11-27d', d: '27 พ.ย.', items: [
-    '🛠️ แก้บั๊กเล็กน้อย ให้เกมลื่นขึ้น',
-  ] },
-  { v: '2026-11-27c', d: '27 พ.ย.', items: [
-    '🎬 คนสมัครใหม่: ดูคัทซีนรถเมล์ แล้วตื่นที่โรงพยาบาล พี่ฟ้ามาทักทาย ถามชื่อ ให้เลือกตัวละคร แล้วแนะนำเมือง',
-  ] },
-  { v: '2026-11-27b', d: '27 พ.ย.', items: [
-    '🎵 เพลงหน้าล็อกอินเล่นทันทีที่เปิดเว็บ (ถ้าเบราว์เซอร์ไม่ยอม แตะครั้งแรกก็ดัง)',
-    '🎵 เพลงใหม่! หน้าล็อกอิน เพลงกลางวัน และเพลงกลางคืน (ไฟล์เล็กลง โหลดไวขึ้น)',
-  ] },
-  { v: '2026-11-27', d: '27 พ.ย.', items: [
-    '🕵️ แก้แล้ว: เรื่อง "นักสืบหัวใจ" สำรวจหน้าร้านแฟชั่นช่วงตีสี่–หกโมงได้แล้ว (ไม่ต้องเข้าร้านที่ปิดอยู่)',
-    '📱 แก้อีโมจิเพี้ยน/แยกเป็นสองตัวบน iPad',
-    '🏷️ แก้ป้ายชื่อตัวละครหายบน iPad',
-    '👟 ปุ่มวิ่งเปลี่ยนเป็นสีเขียว มีป้าย ON เวลากำลังวิ่ง',
-  ] },
-  { v: '2026-11-29d', d: '25 พ.ย.', items: [
-    '🐛 แก้แล้ว: ตลาดขึ้นราคา 0 LC ทุกรายการ และของที่ลงขายเพื่อนมองไม่เห็น · ตอนนี้ราคาและของที่ลงขายกลับมาแล้ว',
-  ] },
-  { v: '2026-11-29c', d: '25 พ.ย.', items: [
-    '🐛 แก้แล้ว: กดเมล็ด/เก็บผักแล้วหน้าข่าวอัปเดตเด้งขึ้นมาบัง จนปลูกหรือเก็บไม่ได้ · ตอนนี้ข่าวขึ้นเฉพาะตอนว่าง และขึ้นครั้งเดียว',
-  ] },
-  { v: '2026-11-29b', d: '25 พ.ย.', items: [
-    '🐛 แก้แล้ว: แถบ EXP อาชีพเคยปัดเลขขึ้นจนดูเหมือนเต็ม (เช่น 10.0/10) แต่ยังไม่อัปเลเวล · ตอนนี้แสดงตามจริง ทำงานอีกครั้งก็อัปเลเวล',
-  ] },
-  { v: '2026-11-29a', d: '25 พ.ย.', items: [
-    '🐛 แก้แล้ว: ปุ่มใหญ่ถูกแย่งเป็น "คุยกับ..." จนกดซื้อของ/เข้างาน/นอนเตียงโรงพยาบาลไม่ได้ · ตอนนี้ร้าน ประตู เตียง และงาน มาก่อนเสมอ',
-    '🐛 แก้แล้ว: พี่ฟ้า (จุดแนะนำเมือง) มีปุ่มส่งคำขอ ให้ของขวัญ และเนื้อเรื่องแล้ว',
-    '🍫 ร้านสะดวกซื้อขายช็อกโกแลตแล้ว (คำขอ/เนื้อเรื่องที่ขอช็อกโกแลตทำได้แล้ว)',
-    '🐛 แก้แล้ว: เควสเนื้อเรื่องแบบ "ตกปลา/ไหว้พระ ให้ครบ" ตัวเลขไม่ขึ้นและกดส่งไม่ได้',
-  ] },
-  { v: '2026-11-28y', d: '24 พ.ย.', items: [
-    '🏗️ สิ่งก่อสร้างที่ทั้งเมืองสร้างเสร็จ <b>โผล่ในเมืองจริง</b>: 🚌 อนุสรณ์ใต้ลานน้ำพุ · 🎡 ชิงช้าสวรรค์หมุนได้ · 🕰️ หอนาฬิกาเข็มเดินตามเวลาในเกม · 🌉 สะพานเชื่อมท่าตกปลาสองฝั่ง เดินข้ามได้จริง',
-  ] },
-  { v: '2026-11-28x', d: '24 พ.ย.', items: [
-    '🏗️ สิ่งก่อสร้างที่ทั้งเมืองสร้างเสร็จ ใช้งานได้จริง: 💐 วางพวงมาลัยที่อนุสรณ์ (ได้รับพร) · 🌉 สะพานทำให้ทั้งเมืองตกปลาหายากง่ายขึ้น · 🎡 ขึ้นชิงช้าสวรรค์ 500 LC · 🔔 ตีระฆังหอนาฬิกาได้เพชร',
-  ] },
-  { v: '2026-11-28w', d: '24 พ.ย.', items: [
-    '🏗️ <b>สร้างเมืองด้วยกัน!</b> กล่องระดมทุนหน้าน้ำพุ ทั้งเมืองลงขันสร้างทีละโปรเจกต์: 🚌 อนุสรณ์รถเมล์สาย 99 → 🌉 สะพานซอย 13 → 🎡 ชิงช้าสวรรค์ยักษ์ → 🕰️ หอนาฬิกา',
-    '🏅 ชื่อผู้ให้มากที่สุดสลักบนป้าย · ลงขันรวม 100,000 LC / 1 LC ล้าน / 10 LC ล้าน ได้ฉายา "ผู้ร่วมสร้างเมือง" / "เสาหลักของเมือง" / "ผู้สร้างตำนานเมือง"',
-  ] },
-  { v: '2026-11-28v', d: '24 พ.ย.', items: [
-    '🏆 รางวัลนักอ่านเนื้อเรื่อง: จบ 10 เรื่อง ฉายา "นักฟังเรื่องเล่า" +💎30 · 25 เรื่อง "คนที่ทั้งเมืองไว้ใจ" +💎80 · ครบ 50 เรื่อง ฉายาตำนาน "ผู้รู้ความลับของเมือง" +💎300 และ 100,000 LC',
-  ] },
-  { v: '2026-11-28u', d: '24 พ.ย.', items: [
-    '📜 อ่านเนื้อเรื่องย้อนหลังได้แล้ว: แท็บ 📖 เนื้อเรื่อง → ปุ่ม "อ่านย้อนหลัง" ของแต่ละคน (อ่านได้ทุกบทที่เล่นไปแล้ว)',
-  ] },
-  { v: '2026-11-28t', d: '24 พ.ย.', items: [
-    '📖 <b>เนื้อเรื่องครบทุกคนแล้ว 50 เรื่อง!</b> พนักงานและเจ้าของร้านอีก 31 คนมีเรื่องของตัวเอง เช่น MC ตุ๋ยเด็กวัดอยากเป็นแร็ปเปอร์ · เสี่ยเสือกลัวจิ้งจก · โต๊ะที่ทำไม่เสร็จของช่างโต · หมาที่รอที่ป้ายรถเมล์ · บัญชีที่ไม่มีใครถอน',
-    '🏅 จบแต่ละเรื่องได้ฉายาของคนนั้น รวม 50 ฉายา',
-  ] },
-  { v: '2026-11-28s', d: '24 พ.ย.', items: [
-    '🔗 ชาวเมืองมีความสัมพันธ์กันแล้ว! ครอบครัว 👪 แอบชอบ 💘 เพื่อน 🤝 คู่แข่ง ⚔️ ที่ทำงาน 💼 ศิษย์-อาจารย์ 🎓 ดูได้ที่ 💞 ชาวเมือง · บางคู่เป็นความลับ ต้องสนิทถึง "เพื่อนสนิท" ก่อน',
-    '🔗 สนิทกับใครขึ้นระดับใหม่ เขาจะเล่าเรื่องคุณให้ครอบครัวและเพื่อนฟัง ได้ความสนิทกับคนเหล่านั้นด้วย +1',
-  ] },
-  { v: '2026-11-28r', d: '24 พ.ย.', items: [
-    '💗 ความสนิทมี 10 ดวงแล้ว (ดวงละ 10 แต้ม) · เพิ่มระดับใหม่ "คนพิเศษ" (75) ได้ 12,000 LC และ "คนสำคัญที่สุด" (100) ได้ 20,000 LC · ความสนิทเดิมไม่หาย',
-    '📖 เนื้อเรื่องใหม่ของพนักงาน 10 คน: ผู้กองเอก หมอแพร หลวงพ่อเย็น น้าเล็ก เชฟหมี เจ๊ศรี ผู้กองเดช พี่ฟ้า แม่หมอจันทรา ลุงจุก',
-  ] },
-  { v: '2026-11-28q', d: '24 พ.ย.', items: [
-    '📖 เนื้อเรื่องครบชาวเมืองทั้ง 9 คนแล้ว! ใหม่: พี่โจ้ "จดหมายที่ไม่เคยส่ง" · คุณเมย์ "นักสืบหัวใจ" · ป้านวล "หัวขโมยผักยามดึก" · น้องเจมส์ "ยูทูบเบอร์ร้อยซับ"',
-    '⚠️ เควสยากแบบใหม่: บางบทต้องจ่ายเงิน หาของหลายอย่าง ทำงานให้ครบจำนวน (ตกปลา/ไหว้พระ/เก็บผัก/เล่นเครื่องเล่น) และคำถามบางข้อตอบผิดต้องเริ่มบทใหม่!',
-  ] },
-  { v: '2026-11-28p', d: '24 พ.ย.', items: [
-    '📖 เนื้อเรื่องแยกเป็นแท็บของตัวเองแล้ว (💞 ชาวเมือง → 📖 เนื้อเรื่อง)',
-    '📖 เรื่องใหม่ 3 เรื่อง: ตาเฉย "ชายผู้ไม่พูด" (ฮา→ซึ้ง) · ต้นกล้า "ตู้เกมหมายเลขศูนย์" (ไซไฟ) · น้องมะปราง "พี่เงา" (อบอุ่น ขนลุกนิด ๆ) · ปมรถเมล์สาย 99 เริ่มเฉลยแล้ว!',
-    '🖼️ รูปหน้าในรายชื่อชาวเมืองเห็นเต็มหน้าแล้ว ไม่โดนตัดครึ่ง',
-  ] },
-  { v: '2026-11-28o', d: '24 พ.ย.', items: [
-    '💞 <b>ผูกมิตรได้ทุกคนแล้ว!</b> พนักงานและเจ้าของร้านอีก 41 คน (หลวงพ่อ ผู้กอง หมอแพร เชฟหมี น้าเล็ก เจ๊ศรี ฯลฯ) คุยได้วันละครั้ง ให้ของขวัญได้ มีของชอบ วันเกิด และคำขอรายวันของตัวเอง',
-  ] },
-  { v: '2026-11-28n', d: '24 พ.ย.', items: [
-    '💬 คุยกับชาวเมืองง่ายขึ้น: เดินไปยืนใกล้ ๆ ปุ่มใหญ่จะเปลี่ยนเป็น "คุยกับ..." กดได้เลย ไม่ต้องจิ้มที่ตัวคน',
-    '🎁 ปุ่มให้ของขวัญ / เรื่องราว ขึ้นทันทีตอนเริ่มคุย ไม่ต้องอ่านจนจบ',
-  ] },
-  { v: '2026-11-28m', d: '24 พ.ย.', items: [
-    '📖 <b>เรื่องราวของชาวเมือง!</b> พี่ดำ "ตำนานเจ้าดำน้อย" (ฮา) กับป้าสมใจ "ขนมห่อที่เกิน" (ดราม่า) คนละ 10 บท มีปมให้เดา ปลดล็อกตามความสนิท วันละบท',
-    '🏅 จบเรื่องได้ฉายา "คู่หูล่าตำนาน" / "ผู้พาลูกกลับบ้าน" · ดูเรื่องราวได้ที่ 💞 ชาวเมือง',
-  ] },
-  { v: '2026-11-28l', d: '24 พ.ย.', items: [
-    '📖 ผู้เล่นใหม่: มีเรื่องเปิดตัวหลังสร้างตัวละคร (พนักงานบริษัทนั่งรถเมล์กลับบ้าน รถเกิดอุบัติเหตุ ตื่นมาในอีกโลก จำอะไรไม่ได้)',
-  ] },
-  { v: '2026-11-28k', d: '24 พ.ย.', items: [
-    '😴 ชุดใหม่ ๆ มีท่านอนจริงได้แล้ว (ไม่ใช่ท่ายืนเอียง) เริ่มเห็นเมื่อชุดนั้นมีรูปท่านอน',
-  ] },
-  { v: '2026-11-28j', d: '24 พ.ย.', items: [
-    '💰 ค่าจ้างได้เต็มทั้งวันแล้ว ไม่ลดเหลือ 50% / 20% หลังทำงานเกิน 3 / 5 ชม. อีกต่อไป',
-  ] },
-  { v: '2026-11-28i', d: '24 พ.ย.', items: [
-    '📋 ข้อความจบภารกิจบอกค่าจ้างที่ได้จริง และบอกเมื่อค่าแรงลดเพราะวันนี้ทำงานเกิน 3 ชม. (ได้ 50%) / 5 ชม. (ได้ 20%)',
-  ] },
-  { v: '2026-11-28h', d: '24 พ.ย.', items: [
-    '📌 แถบสถานะ (หิว ง่วง ป่วย บัฟ) เล็กลง เหลือแถวเดียว ไม่มีกรอบใหญ่บังจอแล้ว',
-  ] },
-  { v: '2026-11-28g', d: '24 พ.ย.', items: [
-    '🏠 แก้บั๊ก: ขายบ้านแล้วเฟอร์นิเจอร์ 💎 / ของรางวัล / ของคราฟต์ / ของประมูลไม่หายแล้ว จะเก็บไว้ให้ย้ายไปบ้านหลังใหม่',
-    '📋 แก้บั๊ก: ภารกิจอาชีพจ่ายตามเวลามาตรฐานของภารกิจ ไม่ได้มากขึ้นเพราะทำช้า (ทำเร็วยังได้โบนัส +25%)',
-    '🎊 พนักงานบริษัท: เลื่อนตำแหน่งจากภารกิจ/มินิเกมพิมพ์เอกสาร มีแจ้งเตือนเลื่อนขั้นแล้ว',
-  ] },
-  { v: '2026-11-28f', d: '24 พ.ย.', items: [
-    '🏪 วางขายที่ตลาดกลาง เลือกจำนวนชิ้นเองได้แล้ว (ช่องจำนวน + ปุ่ม "วางตามจำนวน") ไม่ต้องวางทีละ 1 หรือวางหมด',
-  ] },
-  { v: '2026-11-28e', d: '24 พ.ย.', items: [
-    '🏅 ความสำเร็จใหม่ของอาชีพ ตำรวจ พระ แคชเชียร์ เด็กวัด สัปเหร่อ ช่างซ่อมรถ นักเลง ช่างภาพ นักสืบ พนักงานส่งของ บาร์เทนเดอร์ (Lv.5 / 15 / 30)',
-    '🛠️ ความสำเร็จอุปกรณ์: อัปเกรดอุปกรณ์อาชีพ สะสมพาหนะ สะสมเบ็ดตกปลา',
-    '✨ โชว์บัฟที่ใช้อยู่ (ได้รับพรจากไหว้พระ/ตักบาตร, บุญปลา) พร้อมเวลาที่เหลือ แตะดูรายละเอียดได้',
-    '📌 แถบสถานะ (หิว ง่วง ป่วย บัฟ) ย้ายลงมาใต้เควสต์ และยังโชว์อยู่แม้ย่อแถบเควสต์',
-  ] },
-  { v: '2026-11-28d', d: '24 พ.ย.', items: [
-    '🍳 วิ่งในอาคาร (ครัว ร้านค้า บ้าน) ไม่เสียพลังงานแล้ว · วิ่งข้างนอกยังใช้พลังงานเหมือนเดิม',
-  ] },
-  { v: '2026-11-28c', d: '24 พ.ย.', items: [
-    '📈 ซื้อหุ้นง่ายขึ้น: จำนวนที่พิมพ์ไม่เด้งกลับแล้ว · บอกเงินที่มีและเงินที่ต้องใช้ (รวมค่าธรรมเนียม) ทันทีที่พิมพ์',
-    '🪪 ต่ออายุใบขับขี่ได้ทุกเมื่อที่โชว์รูมรถ (ต่อล่วงหน้าได้) · แก้ข้อความที่บอกให้ไปต่อที่มหาวิทยาลัยผิดที่',
-    '🆘 ตัวติดเดินไม่ได้? เปิดหน้า "แจ้งบั๊ก" แล้วกด "ตัวติด พากลับเมือง" ได้เลย',
-  ] },
-  { v: '2026-11-28b', d: '24 พ.ย.', items: [
-    '🩺 ชุดใหม่: ชุดหมอผ่าตัดสีเขียว 39,999 LC ที่ร้านแฟชั่น',
-    '🪑 ใส่ชุดนี้แล้วกด "พัก" หรือนั่งม้านั่ง จะนั่งท่าจริง (หันหน้า/หันหลัง/ด้านข้าง)',
-  ] },
-  { v: '2026-11-28a', d: '24 พ.ย.', items: [
-    '🖼️ ไอคอนพิกเซลชุดใหม่: กระเป๋า วิ่ง พัก อิโมจิ มือถือ แชท จดหมาย ปุ่มใช้งาน และไอคอนพลัง/อิ่ม/เลือด/สุข',
-    '🏙️ หน้าเข้าเกมมีภาพเมืองใหม่ (หลังจบเทศกาลลอยกระทง) · หน้าสร้างตัวละครมีป้ายต้อนรับ',
-  ] },
-  { v: '2026-11-27z', d: '24 พ.ย.', items: [
-    '💬 กล่องคุยกับ NPC และช่องกรอกชื่อ/ID เป็นแบบใหม่ · แก้บั๊กหน้าสร้างตัวละคร: รูปหมุดใหญ่บังชื่อหัวข้อ และปุ่ม "เข้าเมือง!" โดนตัด',
-  ] },
-  { v: '2026-11-27y', d: '24 พ.ย.', items: [
-    '🧹 จอโล่งขึ้น: ข้อความแจ้งเตือนย้ายลงไปใต้ตัวละคร ไม่ทับกล่องภารกิจแล้ว · บรรทัดรางวัลความคืบหน้าอ่านออกแล้ว',
-  ] },
-  { v: '2026-11-27x', d: '23 พ.ย.', items: [
-    '✍️ เปลี่ยนฟอนต์ทั้งเกมเป็น Itim ลายมือน่ารัก อ่านง่าย ขนาดเท่าเดิม',
-  ] },
-  { v: '2026-11-27w', d: '23 พ.ย.', items: [
-    '🛍️ ร้านค้าใหม่: ของเป็นการ์ดใหญ่ 3 ช่อง ไอคอนชัด ป้าย "แนะนำ" ของที่เงินยังไม่พอเป็นสีเทาพร้อม 🔒 · หัวข้อหน้าต่างเป็นป้ายสีฟ้า',
-  ] },
-  { v: '2026-11-27v', d: '23 พ.ย.', items: [
-    '📊 กล่องสถานะใหม่: พื้นมืดอ่านง่ายทุกฉาก ไอคอน ⚡🍚❤️😊 แทนคำ หลอดสีสดขึ้น',
-  ] },
-  { v: '2026-11-27u', d: '23 พ.ย.', items: [
-    '🎨 หน้าตาใหม่ทั้งเกม: ปุ่มนูนสีสดกดยุบได้ กรอบสะอาดอ่านง่าย ทุกอย่างอยู่ตำแหน่งเดิม ขนาดเดิม',
-  ] },
-  { v: '2026-11-27t', d: '23 พ.ย.', items: [
-    '🖼️ การ์ดวาเลนไทน์มีภาพแบนเนอร์และไอคอนหัวใจแล้ว',
-  ] },
-  { v: '2026-11-27s', d: '23 พ.ย.', items: [
-    '💘 เพิ่มเทศกาลวาเลนไทน์ (13–15 ก.พ. ทุกปี): อยู่ใกล้เพื่อนสนิทหรือคู่รัก ความสนิท/ความรักขึ้นเร็ว 2 เท่า และรับช็อกโกแลตในจดหมาย',
-  ] },
-  { v: '2026-11-27r', d: '23 พ.ย.', items: [
-    '🛠️ มือใหม่: โบนัสเข้าเกมขึ้นให้รับทันทีที่ทำภารกิจครบ · นับถอยหลังไข่ในกระเป๋าเดินเอง · ไม่ขึ้น "กำลังเดินไป" ตอนยืนอยู่ที่นั่นแล้ว',
-  ] },
-  { v: '2026-11-27q', d: '23 พ.ย.', items: [
-    '🖼️ รูปใหม่: ไข่ ของขวัญ เหรียญ พระจันทร์ในการ์ดมือใหม่ และการ์ดเทศกาลปีใหม่/ตรุษจีนพร้อมภาพแบนเนอร์',
-  ] },
-  { v: '2026-11-27p', d: '23 พ.ย.', items: [
-    '🎉 มือใหม่: ฉลองทุกครั้งที่ทำภารกิจสำเร็จ · ปลาตัวแรกโชว์ตัวใหญ่ · เงินก้อนแรกนับขึ้นให้เห็น',
-  ] },
-  { v: '2026-11-27o', d: '23 พ.ย.', items: [
-    '🎣 มือใหม่: บทสอนเหลือการ์ดเดียว สอนตอนเล่นจริง ซื้อเบ็ดแรกแตะเดียว ลูกศรพาไปปลายท่าตกปลา และปลาตัวแรกได้แน่นอน',
-  ] },
-  { v: '2026-11-27n', d: '23 พ.ย.', items: [
-    '🧘 มือใหม่: จอเริ่มต้นสะอาดขึ้น ข้อความขึ้นทีละอัน ปุ่มค่อยๆ โผล่ตามภารกิจที่ทำ',
-  ] },
-  { v: '2026-11-27m', d: '23 พ.ย.', items: [
-    '🥚 มือใหม่: ทำภารกิจ 3 ขั้นแรก (ซื้อเบ็ด ตกปลา ขายปลา) ได้ไข่สัตว์เลี้ยงที่ฟักพรุ่งนี้ + ของขวัญวันที่ 2 ในจดหมาย',
-  ] },
-  { v: '2026-11-27l', d: '23 พ.ย.', items: [
-    '🎆 ปีใหม่ (31 ธ.ค.–2 ม.ค.): นับถอยหลังบนจอ เที่ยงคืนมีพลุทั้งเมืองที่ลานน้ำพุ และรับของขวัญปีใหม่ในจดหมาย',
-    '🧧 ตรุษจีน: ช่วงเทศกาลรับอั่งเปาในจดหมายทุกวัน ลุ้นได้สูงสุด 8,888 LC',
-    '📱 แถบอีเวนต์บนมือถือไม่บังปุ่มนำทางแล้ว',
-  ] },
-  { v: '2026-11-27k', d: '23 พ.ย.', items: [
-    '💞 แก้บั๊ก: ความสนิทกับชาวเมืองหายทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ท ตอนนี้บันทึกถาวรแล้ว',
-  ] },
-  { v: '2026-11-27j', d: '23 พ.ย.', items: [
-    '🕹️ จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน (เปลี่ยนกลับเป็นแบบลอยตามนิ้วได้ที่ ⚙️ ตั้งค่า)',
-  ] },
-  { v: '2026-11-27i', d: '23 พ.ย.', items: [
-    '📱 จอมือถือโล่งขึ้น: แชทเริ่มแบบหุบไว้ (กด 💬 แชท เพื่อเปิด) · ภารกิจมือใหม่โชว์แค่ข้อที่ต้องทำ (แตะหัวข้อเพื่อดูทั้งหมด)',
-    '📢 แถบประกาศสีแดงย้ายไปด้านล่างจอ ไม่บังเงินแล้ว',
-  ] },
-  { v: '2026-11-27h', d: '23 พ.ย.', items: [
-    '🌳 ของแต่งสวน/เฟอร์นิเจอร์ที่ซื้อไม่ได้หายนะ: ส่งไปเก็บที่คลังบ้าน (🛋️ จัดบ้าน › 🌳 สวน) · ตอนนี้มีปุ่ม "เปิดคลังบ้าน" ในกระเป๋าให้กดไปหาได้เลย',
-  ] },
-  { v: '2026-11-27g', d: '23 พ.ย.', items: [
-    '🪷 ทำบุญประจำวัน: ไหว้พระที่วัดครั้งแรกของวันได้ ⚡25 + เงิน และทำบุญครบทุก 5 วันได้ 💎3',
-    '🛠️ แก้บั๊กผู้เล่น',
-  ] },
-  { v: '2026-11-27f', d: '23 พ.ย.', items: [
-    '🛕 วัดคึกคักขึ้น: มีชาวบ้านมาทำบุญ ไหว้พระ เสี่ยงเซียมซี ตีระฆัง และนั่งพักที่ศาลาทั้งวัน (กลางคืนเหลือไม่กี่คน)',
-  ] },
-  { v: '2026-11-27e', d: '23 พ.ย.', items: [
-    '🐱 แก้บั๊ก: สัตว์เลี้ยงไม่กระโดดลงสระว่ายน้ำสวนสนุกแล้ว (รอเจ้าของอยู่ริมสระ)',
-    '🚗 แก้บั๊ก: ขับ/ขี่รถลงน้ำในสระไม่ได้แล้ว',
-    '⚡ ทุกอาชีพใช้พลังงานน้อยลงอีก (ลดลงราว 1 ใน 3)',
-    '🧾 เอาระบบค่าน้ำค่าไฟออกแล้ว — บิลที่ค้างถูกล้างให้หมด และไม่โดนตัดน้ำไฟอีก',
-  ] },
-  { v: '2026-11-27d', d: '23 พ.ย.', items: [
-    '🐼 แก้ชุดแพนด้า (และชุดหมี ชุดแมว ชุดไก่): หูและลายบนฮู้ดไม่ติดสีผมแล้ว']},
-  { v: '2026-11-27c', d: '23 พ.ย.', items: [
-    '🍸 บาร์ชิลล์ราตรีโฉมใหม่! ตึกและของตกแต่งวาดใหม่ทั้งร้าน · 🪩 ไฟแสงสี สปอตไลต์ ลูกบอลดิสโก้ และ <b>เลเซอร์ยิงจากเวที</b> ตอนบาร์เปิด · มีคนร้องเพลงไฟจะเต้นเร็วขึ้น 🎤']},
-  { v: '2026-11-27b', d: '23 พ.ย.', items: [
-    '🏆 <b>อันดับเศรษฐีมีรางวัลแล้ว!</b> แจกทุกวันจันทร์ 00:00 ทางจดหมาย: 🥇 💎100 + ฉายา 💰 เศรษฐีอันดับ 1 ของเมือง 7 วัน · 🥈 💎60 · 🥉 💎40 · อันดับ 4–10 💎15']},
-  { v: '2026-11-27a', d: '23 พ.ย.', items: [
-    '🍸 <b>บาร์ชิลล์ราตรี เปิดแล้ว!</b> อยู่ข้างตึกบริษัทไทยเทค ริมถนนใหญ่ฝั่งตะวันออก เปิด 18:00–03:00',
-    '🍺 สั่งเบียร์ ค็อกเทล วิสกี้ ไวน์ ความสุขเพิ่ม · ดื่มเยอะจะเมา เดินเซ จอโยก 🥴 · น้ำเปล่า/กาแฟดำช่วยสร่างเมา',
-    '🚨 เมาหนักอาจอาละวาด! ตำรวจในเมืองได้รับแจ้ง ไประงับเหตุที่บาร์ได้รางวัล (คนก่อเรื่องโดนปรับ)',
-    '🎤 เวทีคาราโอเกะ ขึ้นร้องเพลงได้ คนในบาร์ให้ทิปนักร้องได้',
-    '🍸 อาชีพใหม่ <b>บาร์เทนเดอร์</b> สมัครกับเจ๊แอนในบาร์ ผสมเครื่องดื่มตามสูตร + ได้ทิปจากลูกค้า · ภารกิจใหม่ทั้งบาร์เทนเดอร์และตำรวจ']},
-  { v: '2026-11-26d', d: '23 พ.ย.', items: [
-    '🗝️ <b>ถ้ำสมบัติ เปิดแล้ว!</b> อยู่ข้างโรงช่างคราฟ เลือกประตูทีละชั้น เจอสมบัติ มอนสเตอร์ กับดัก น้ำพุ ห้องลึกลับ · ทุก 5 ชั้นมีบอส',
-    '🎒 ออกจากถ้ำเมื่อไหร่ก็ได้พร้อมของทั้งหมด แต่ถ้าล้มจะเหลือเงินแค่ 30% จะเสี่ยงลงต่อหรือพอแค่นี้ก็เลือกเอง · ได้ของวิเศษติดตัวระหว่างรอบ',
-    '🪙 เก็บเหรียญโบราณไปแลกคบเพลิงสำรอง ยาติดตัว เครื่องราง · 🏆 ลงลึกสุดประจำสัปดาห์ ที่ 1 ได้ฉายา <b>นักล่าสมบัติ</b> + เพชร',
-  ] },
-  { v: '2026-11-26s', d: '23 พ.ย.', items: [
-    '💒 <b>ระบบแต่งงาน!</b> อยู่กับเพื่อน (ที่บันทึกเบอร์กันทั้งคู่) บ่อยๆ จนความสนิทครบ 100 ❤️ แล้วซื้อแหวนที่ <b>ซุ้มแต่งงานในวัด</b> ขอแต่งงานได้เลย',
-    '💍 แหวน 3 แบบ: แหวนเงิน 19,999 LC · แหวนทอง 49,999 LC · แหวนเพชร 💎199 · แต่งแล้วมีชื่อคู่บนหัว ไปหาคู่ได้ทันที นอนบ้านคู่ได้พลังงานเต็ม',
-    '🎉 มีพิธีที่วัด ทั้งเมืองเห็นประกาศ แขกไปกดอวยพรรับขนมแต่งงาน จบพิธีมีพลุ · แอปใหม่ 💞 คู่รัก ในมือถือ',
-    '💗 แต่งแล้วอยู่ใกล้คู่ = ความรักเพิ่ม + ทำงานได้เงิน +10% · ความรักครบ 100 เป็น <b>คู่ทอง</b> ครบ 500 เป็น <b>คู่ตำนาน</b> (ชื่อเรืองแสง)',
-    '👑 อันดับ <b>คู่รักประจำสัปดาห์</b> ดูในแอป 💞 คู่รัก · ที่ 1 ได้ฉายา คู่รักแห่งเมือง + เพชร · ได้ชุดเจ้าบ่าว/เจ้าสาวฟรีตอนแต่ง (หรือซื้อ 💎150)',
-  ] },
-  { v: '2026-11-26q', d: '23 พ.ย.', items: [
-    '🤖 ระบบกันโปรแกรมช่วยเล่น: ถ้าเล่นต่อเนื่องนานมากหรือกดเป็นจังหวะเหมือนโปรแกรม จะมีปุ่ม "🙋 ฉันเป็นคนจริง" เด้งขึ้นมา แตะครั้งเดียวก็เล่นต่อได้ (ไม่หักของ ไม่หักเงิน)',
-  ] },
-  { v: '2026-11-26p', d: '23 พ.ย.', items: [
-    '🛋️ <b>เฟอร์นิเจอร์ใหม่อีก 18 ชิ้น</b>: ชุดเรือนไทย 🛕 (ตั่ง ตู้ลายรดน้ำ ศาลพระภูมิ) · ห้องนอนเจ้าหญิง 👑 · ห้องเกมเมอร์ 🎮 (โต๊ะจอคู่ ชุดสตรีม ตู้เกม)',
-  ] },
-  { v: '2026-11-26o', d: '23 พ.ย.', items: [
-    '👗 <b>ชุดใหม่ 4 แบบ</b> ที่ร้านแฟชั่น: ชุดฮู้ดแมวพาสเทล 🐱 (💎150) · ชุดแพนด้าตัวกลม 🐼 (💎120) · ชุดหมีน้ำตาลขนนุ่ม 🐻 (89,999 LC) · ชุดเสื้อกล้ามยีนส์ (14,999 LC ผู้หญิง)',
-    '🦊 ชุดจิ้งจอกเก้าหาง เรืองแสงออร่าสีม่วง... เร็วๆ นี้',
-  ] },
-  { v: '2026-11-26n', d: '23 พ.ย.', items: [
-    '🛋️ <b>เฟอร์นิเจอร์ใหม่ 24 ชิ้น</b> ที่ร้านเฟอร์นิเจอร์: ชุดบ้านริมทะเล 🐚 · ชุดเรือนญี่ปุ่น ⛩️ · ห้องน้ำ 🛁 (หมวดใหม่) · ครัวครบชุด 🍳',
-    '🧜 ของเด่น: น้ำพุนางเงือก · ประตูโทริอิ · บ่อปลาคาร์ป · เปลญวน (วางในสวน)',
-  ] },
-  { v: '2026-11-26m', d: '23 พ.ย.', items: [
-    '📣 แบนเนอร์กิจกรรมบนหน้าจอมือถือ: ปัดดูได้ กดแล้วไปที่กิจกรรมนั้นเลย (ประมูล · บ้านสวย · แข่งตกปลา · คราฟคริสต์มาส)',
-  ] },
-  { v: '2026-11-26l', d: '23 พ.ย.', items: [
-    '📅 แอปใหม่ <b>กิจกรรม</b> ในมือถือ: แข่งตกปลา ประมูล บ้านสวย หวย พลุ ดูเวลาที่เหลือได้ในหน้าเดียว',
-    '🔔 เปิดแจ้งเตือนไว้ จะได้รับแจ้งเตือน 10 นาทีก่อนแข่งตกปลา 20:00 ทุกวัน',
-    '🎄 1 ธ.ค. นี้ ทำงาน ตกปลา เก็บผัก มีโอกาสได้ ❄️ เกล็ดหิมะ ไปคราฟของคริสต์มาส 6 แบบที่โรงช่าง (เฉพาะเดือนธันวาคม หมดแล้วหมดเลย)',
-  ] },
-  { v: '2026-11-26k', d: '23 พ.ย.', items: [
-    '🏆 <b>ประมูลประจำสัปดาห์!</b> แอป 🏆 ประมูล ในมือถือ ทุกสัปดาห์มีเฟอร์นิเจอร์เรืองแสง 👑 ที่มีชิ้นเดียวในเมือง เสนอราคาด้วยเงิน LC เริ่ม 10,000 LC ปิดทุกวันจันทร์ 00:00 คนให้ราคาสูงสุดได้ไป',
-    '💸 เงินถูกหักตอนเสนอราคา ถ้ามีคนแซงจะได้เงินคืนทันที',
-  ] },
-  { v: '2026-11-26j', d: '23 พ.ย.', items: [
-    '🎆 <b>จุดพลุได้แล้ว!</b> แอป 🎆 จุดพลุ ในมือถือ พลุขึ้นที่ลานน้ำพุ ทุกคนในเมืองเห็นพร้อมชื่อคุณ: ดอกเล็ก 500 LC · ชุดใหญ่ 5,000 LC · มหาพลุ 50,000 LC',
-  ] },
-  { v: '2026-11-26i', d: '23 พ.ย.', items: [
-    '🏡 <b>ประกวดบ้านสวยประจำสัปดาห์!</b> ทุกบ้านเปิดให้เยี่ยมแล้ว (ไม่ต้องเป็นเพื่อนกัน) เข้าบ้านใครแล้วกดปุ่ม ❤️ ได้บ้านละ 1 ครั้งต่อวัน',
-    '📱 แอปใหม่ 🏡 บ้านสวย ในมือถือ: ดูบ้านที่เปิดอยู่ตอนนี้ กดไปเยี่ยมได้เลย และดูอันดับหัวใจของสัปดาห์',
-    '🏆 รีเซ็ตทุกวันจันทร์ 🥇 10,000 LC + 💎x3 + ฉายา 🏡 บ้านสวยที่สุดในเมือง 7 วัน 🥈 5,000 LC + 💎x2 🥉 2,500 LC + 💎x1 (ส่งทางจดหมาย)',
-  ] },
-  { v: '2026-11-26h', d: '23 พ.ย.', items: [
-    '🛡️ แอดมินตรวจสอบรายงานผู้เล่นได้ละเอียดขึ้น (ประวัติพลังงานและสถิติการรักษาของหมอ) เพื่อความแฟร์ของทุกคน',
-  ] },
-  { v: '2026-11-26g', d: '23 พ.ย.', items: [
-    '🩺 หมอ: ต้องยืนตรวจอาการข้างเตียง 2.5 วินาทีก่อนเลือกการรักษา · อาการสลับลำดับทุกครั้ง และคนไข้อาจบ่นอาการที่ไม่เกี่ยวมา 1 อย่าง ต้องอ่านให้ดี',
-    '🤒 ไอคอนป่วยบนหัวคนอื่นเป็นแบบเดียวกันหมดแล้ว (ไม่บอกชื่อโรค หมอต้องวินิจฉัยเอง)',
-  ] },
-  { v: '2026-11-26f', d: '23 พ.ย.', items: [
-    '🔨 โรงช่างคราฟหาง่ายขึ้น: มีป้ายลอยเหนือโต๊ะช่าง มีหมุดในแผนที่ และมี <b>ช่างโต</b> ยืนเฝ้า คุยกับช่างโตเพื่อเปิดหน้าคราฟได้เลย',
-  ] },
-  { v: '2026-11-26e', d: '22 พ.ย.', items: [
-    '🔨 <b>โรงช่างคราฟเปิดแล้ว!</b> โต๊ะช่างบนลานหญ้าตรงข้ามธนาคาร คราฟเฟอร์นิเจอร์ที่ร้านไหนก็ไม่มีขาย 6 แบบ',
-    '🧰 วัตถุดิบใหม่ 🪵ไม้ 🧵ผ้า 🐚เปลือกหอยมุก 💠เศษคริสตัล ได้แบบสุ่มระหว่างตกปลา เก็บผัก และทำงาน',
-    '✨ ของระดับตำนาน "ซุ้มประตูเพชรเรืองแสง" เรืองแสงในบ้าน ใช้ 💎 ชิ้นส่วนเพชร (ซื้อที่โรงช่าง หรือได้จากอันดับ 1–3 แข่งตกปลา)',
-    '🏡 ยังไม่มีบ้านก็คราฟได้ ของจะเก็บไว้ให้ มีบ้านเมื่อไหร่วางได้เลย',
-  ] },
-  { v: '2026-11-26d', d: '22 พ.ย.', items: [
-    '🏘️ <b>หมู่บ้านจัดสรรขยายแล้ว!</b> เพิ่มฝั่งตะวันตกอีก 12 แปลง รวมเป็น 24 หลัง (เดินต่อจากถนนหมู่บ้านไปทางซ้าย มีลานน้ำพุใหม่) · คนออนไลน์เยอะแค่ไหนบ้านก็ไม่ค่อยหายแล้ว',
-  ] },
-  { v: '2026-11-26c', d: '22 พ.ย.', items: [
-    '⭐ ติดดาวของในกระเป๋าได้ (กดที่ของ → ☆ ติดดาว): ของติดดาวขึ้นก่อนเสมอ ทั้งในกระเป๋าและตอนเลือกของขวัญให้ชาวเมือง',
-    '🏡 แก้บ้านหาย: เน็ตหลุดแป๊บเดียวบ้านยังอยู่ (เก็บที่ไว้ 5 นาที) · เข้าหมู่บ้านตอนที่เต็ม จะได้ที่ของคนที่ออฟไลน์หรืออยู่นอกหมู่บ้านนานสุดแทน (บ้านเขาไม่หาย แค่ย้ายแปลงตอนกลับมา)',
-    '🟫 แตะเลือกแปลงดิน/แปลงผักเพื่อย้ายหรือเก็บง่ายขึ้น (แตะโดนต้นผักก็ได้ แตะพลาดนิดหน่อยก็เลือกชิ้นที่ใกล้สุดให้)',
-  ] },
-  { v: '2026-11-26a', d: '22 พ.ย.', items: [
-    '🟫 แก้แล้ว: แปลงดินที่วางในสวนแล้ว ย้ายหรือเก็บทีละช่องได้ (จัดบ้าน → ✋ แตะของ → แตะแปลงดิน → แตะช่องใหม่ ✓ วาง หรือ 📦 เก็บ)',
-    '💬 <b>ตัวละครทั้งเมืองมีนิสัยของตัวเองแล้ว!</b> คำพูดใหม่ทั้ง 50 คน มีมุก มีคำติดปาก แถมรู้จักกันเอง ลองคุยหลายๆ รอบดูสิ (ต้มยำร้านไหนอร่อยกว่า? 🌶️)',
-    '🎨 <b>ภาพวาดตัวละครใหม่!</b> คุยกับชาวเมืองและพนักงาน 50 คนจะเห็นรูปวาดสไตล์มังฮวาเต็มกรอบ (ตำรวจ วัด ร้านค้า ตลาด และอีกเพียบ)',
-  ] },
-  { v: '2026-11-25z', d: '22 พ.ย.', items: [
-    '💞 <b>ชาวเมืองมีชีวิตแล้ว!</b> แต่ละคนมีตารางของตัวเอง ไปทำงาน พักเที่ยง เดินเล่น และกลับบ้านตอนกลางคืน',
-    '💬 ชาวเมืองจำคุณได้: คุยวันละครั้ง ให้ของขวัญวันละชิ้น (ของที่ชอบ ❤️ ของโปรด 💛) ยิ่งสนิทยิ่งทักทายเป็นกันเอง ขึ้นระดับได้เงินรางวัล',
-    '📋 ชาวเมืองขอให้ช่วยหาของวันละเรื่อง ช่วยแล้วได้เงินและความสนิท +4 · 📜 แอปบันทึกรวมคำขอเป็นเรื่องสั้นๆ แตะเพื่อดูรายละเอียด',
-    '🎂 ชาวเมืองมีวันเกิด ให้ของวันนั้นได้ความสนิท x2 · ดูทุกคนได้ในแอป 💞 ชาวเมือง ในมือถือ',
-  ] },
-  { v: '2026-11-25y', d: '22 พ.ย.', items: [
-    '🏆🎣 <b>แข่งตกปลาทุกวัน 20:00–20:15</b> ปลาตัวที่หนักที่สุดชนะ 🥇 5,000 LC + ฉายา 🎣 ราชาตกปลา 1 วัน 🥈 3,000 LC 🥉 1,500 LC คนอื่นที่ตกได้รับ 200 LC (ส่งทางจดหมาย) · เตือนก่อน 10 นาที',
-    '⚖️ ปลาทุกตัวมีน้ำหนักแล้ว ตัวที่หนักที่สุดของแต่ละชนิดบันทึกเป็นสถิติในสมุดภาพปลา',
-    '🪱 เหยื่อแข่งตกปลา ขายเฉพาะช่วงแข่ง ปลาหนักขึ้น 20–50% · 📜 สถิติปลาของเมือง ใครตกตัวหนักที่สุดของแต่ละชนิดได้ขึ้นชื่อ',
-  ] },
-  { v: '2026-11-26b', d: '22 พ.ย.', items: [
-    '🏎️ ขับรถลื่นขึ้น: กล้องติดรถไม่แกว่ง และมือถือที่กระตุกเป็นพักๆ รถไม่กระโดดไปข้างหน้าแล้ว',
-    '⚡ เกมเบาลงบนมือถือ: ป้ายชื่อร้าน ชื่อผู้เล่น ชื่อแอดมินสีรุ้ง แสงรอบรถพิเศษ และวงแหวนนางฟ้า วาดครั้งเดียวแล้วใช้ซ้ำ ปุ่มใหญ่ไม่วาดใหม่ทุกเฟรม',
-  ] },
-  { v: '2026-11-25w', d: '22 พ.ย.', items: [
-    '🚗 แก้ขับรถตามนำทาง (เช่น กลับบ้าน) แล้วรถกระตุกไปมา: ตอนนี้วิ่งลื่น ตัดมุมเป็นเส้นตรง ไม่สั่นแล้ว (มือถือที่เครื่องช้าเป็นหนักสุด)',
-  ] },
-  { v: '2026-11-25v', d: '22 พ.ย.', items: [
-    '💾 ภารกิจอาชีพและคดีนักสืบที่ทำค้างอยู่ไม่หายแล้วตอนเกมอัปเดต (เวลาหยุดนับระหว่างเซิร์ฟเวอร์ปิด)',
-  ] },
-  { v: '2026-11-25u', d: '22 พ.ย.', items: [
-    '🔎 เกมนักสืบ: จุดเบาะแสและผู้ต้องสงสัยอยู่ในที่โล่งเดินถึงเสมอ (ไม่ไปตกในแปลงดอกไม้/หลังรั้ว) และเก็บเบาะแสได้จากระยะไกลขึ้น',
-  ] },
-  { v: '2026-11-25t', d: '22 พ.ย.', items: [
-    '🕵️ <b>เกมนักสืบ "ใครคือคนร้าย?"</b> รับคดีกับผู้กองเดช (⚡8) · ผู้ต้องสงสัย 4–6 คนยืนอยู่ในเมือง ดูสีเสื้อ ผม กางเกงได้จริง · เก็บเบาะแสที่จุดเรืองแสง สอบปากคำ (คนร้ายโกหกว่าอยู่ที่ไหน กล้องวงจรปิดจะจับได้) แล้วชี้ตัวที่ 🗂️ กระดานสืบสวน · ชี้ผิดคนร้ายหนี · ยิ่งเร็วยิ่งได้มาก · คดีสุ่มใหม่ทุกครั้ง',
-    '📚 หอสมุดแต่งใหม่: กระดานสืบสวนด้ายแดง โต๊ะพิมพ์ดีด ตู้บัตรรายการ ชั้นหนังสือมีบันได ตู้โชว์ ตู้เซฟ เครื่องเล่นแผ่นเสียง พรมเขียว และป้ายสำนักงานนักสืบหน้าประตู',
-  ] },
-  { v: '2026-11-25s', d: '22 พ.ย.', items: [
-    '📚 <b>หอสมุดเมืองเปิดแล้ว!</b> (06:00–22:00) ชั้นหนังสือ โต๊ะอ่านหนังสือ มุมนั่งเล่นโซฟา · ยืมหนังสืออ่านที่เคาน์เตอร์ได้สุข +6 ทุก 10 นาที',
-    '🕵️ สำนักงานนักสืบย้ายเข้าไปอยู่มุมขวาในหอสมุด ผู้กองเดชรอรับสมัครและแจกคดีอยู่ที่โต๊ะทำงาน',
-  ] },
-  { v: '2026-11-25r', d: '22 พ.ย.', items: [
-    '🕵️ <b>อาชีพใหม่: นักสืบเอกชน</b> สมัครกับผู้กองเดชหน้าห้องสมุดเมือง (ไม่ต้องมีวุฒิ) · 20 คดี: ค้นหาของหาย ตามหาคนและสัตว์เลี้ยง ไขปริศนา สอบปากคำพยานแล้วชี้ตัวคนร้าย',
-    '🧥 ชุดนักสืบ (โค้ท หมวก แว่นขยาย) ทั้งชายและหญิง ใส่อัตโนมัติเมื่อเป็นนักสืบ',
-    '📓 สมุดคดี: คดีที่ปิดได้บันทึกไว้พร้อมเบาะแส ดูได้ที่ 💼 งานของฉัน',
-    '🔀 ตัวเลือกตอนคุยในภารกิจทุกอาชีพสลับลำดับแล้ว (คำตอบที่ถูกไม่อยู่ข้อแรกเสมอ)',
-  ] },
-  { v: '2026-11-25q', d: '22 พ.ย.', items: [
-    '⏳ ปุ่มรอภารกิจใหม่นับถอยหลังจริงทุกวินาที ครบแล้วเปลี่ยนเป็นปุ่มรับภารกิจเอง',
-    '✨ ของที่ต้องเก็บในภารกิจเห็นชัดขึ้น: ใหญ่ขึ้น มีวงแสงสีทอง ลูกศรชี้ และไม่โดนกำแพง/ต้นไม้บัง',
-  ] },
-  { v: '2026-11-25p', d: '22 พ.ย.', items: [
-    '📋 ภารกิจอาชีพเพิ่มเป็นอาชีพละ 20 แบบ: เด็กวัด สัปเหร่อ ช่างซ่อมรถ นักเลง ช่างภาพ พนักงานส่งของ (เพิ่มรวม 94 ภารกิจ)',
-  ] },
-  { v: '2026-11-25o', d: '22 พ.ย.', items: [
-    '⏳ ภารกิจอาชีพ: ปุ่มบอกเวลานับถอยหลังก่อนรับงานใหม่ได้ และมีแจ้งเตือนเด้งขึ้นเมื่อมีภารกิจใหม่',
-    '👨‍🍳 เชฟหมีกลับมายืนกลางครัวใหญ่ (ไม่หลบมุม ไม่โดนเขียงบัง)',
-  ] },
-  { v: '2026-11-25n', d: '22 พ.ย.', items: [
-    '👨‍🍳 แก้คุยกับเชฟหมีไม่ได้ (คนที่เป็นเชฟแล้วกดคุยแล้วค้าง) · ย้ายเชฟหมีมายืนข้างนอก ขวาประตูครัวใหญ่ คุยได้ตลอดแม้ครัวปิด',
-  ] },
-  { v: '2026-11-25m', d: '22 พ.ย.', items: [
-    '👆 แตะที่ตัวเจ้าหน้าที่ (เชฟหมี คนขายของ ฯลฯ) บนจอเพื่อคุยได้เลย ถ้าอยู่ไกลจะเดินเข้าไปหาให้',
-  ] },
-  { v: '2026-11-25l', d: '22 พ.ย.', items: [
-    '📋 เชฟรับภารกิจจากเชฟหมีได้แล้ว (ก่อนหน้านี้ปุ่มรับภารกิจไม่ขึ้น)',
-  ] },
-  { v: '2026-11-25k', d: '22 พ.ย.', items: [
-    '⚖️ ปรับเงินครัวไม่ให้เฟ้อ: ทิปเสิร์ฟเหลือไม่เกิน ~36 LC ต่อจาน และโอกาสได้จานแถมลดลง (กำไรเชฟใกล้เคียงอาชีพอื่น)',
-  ] },
-  { v: '2026-11-25j', d: '22 พ.ย.', items: [
-    '🍳 Cooking Battle ง่ายขึ้น: สับ/ผัดเร็วขึ้น ต้ม/ย่างไหม้ช้าลงมาก เตาย่างวางได้ 3 ชิ้น และเวลาเสิร์ฟนานขึ้น',
-  ] },
-  { v: '2026-11-25i', d: '22 พ.ย.', items: [
-    '👨‍🍳 ย้ายเชฟหมีมายืนกลางครัว (มุมซ้ายล่าง) เดินไปคุยสมัครเชฟได้แล้ว ไม่โดนเขียงบัง',
-  ] },
-  { v: '2026-11-25h', d: '22 พ.ย.', items: [
-    '🧹 เอาแผงผลไม้ในสวนตะวันออก และป้ายรถเมล์สีฟ้าที่ซ้อนกันออกแล้ว',
-    '🪑 นั่งม้านั่งแล้วตัวละครขึ้นไปนั่งบนที่นั่งจริงๆ ไม่จมลงพื้น',
-  ] },
-  { v: '2026-11-25g', d: '22 พ.ย.', items: [
-    '🟢 มือถือแนวนอน: จำนวนคนออนไลน์อยู่ใต้แผนที่เล็กเหมือนแนวตั้ง',
-  ] },
-  { v: '2026-11-25f', d: '22 พ.ย.', items: [
-    '🪑 ม้านั่งในจัตุรัสกลางเมืองเป็นม้านั่งไม้ทั้งหมด',
-    '🟢 บนมือถือ จำนวนคนออนไลน์อยู่ใต้แผนที่เล็ก',
-  ] },
-  { v: '2026-11-25e', d: '22 พ.ย.', items: [
-    '🌱 ปลูกผักแบบใหม่! ยืนข้างแปลงดินในสวนบ้าน จะมีปุ่มหกเหลี่ยมรอบตัว: เก็บ · รดน้ำ · ปลูก (พืชที่ปลูกล่าสุด) · เลือกพืช พร้อมการ์ดข้อมูลแปลง (สถานะ เวลาที่เหลือ น้ำ อากาศ ผลผลิต)',
-    '🏷️ ป้ายลอยบนแปลง บอกชื่อพืชและสถานะ (✅ เก็บได้ · 💧 ต้องรดน้ำ · ⏳ เวลาที่เหลือ) ซ่อนได้ด้วยปุ่ม ซ่อนป้าย',
-  ] },
-  { v: '2026-11-25d', d: '22 พ.ย.', items: [
-    '🎒 กระเป๋าโฉมใหม่! เปิดเต็มจอ ของเรียงเป็นช่องตาราง แท็บหมวดด้านซ้าย แตะช่องเพื่อดูรายละเอียดด้านขวา (ราคา มูลค่ารวม กินแล้วได้อะไร) พร้อมปุ่มกิน/ใช้ · เรียงตามหมวด มูลค่า จำนวน หรือชื่อได้',
-  ] },
-  { v: '2026-11-25c', d: '22 พ.ย.', items: [
-    '🐺 คืนหมาป่า: กดดมกลิ่นแล้วแผนที่เล็กซูมออกเห็นทั้งเมือง มนุษย์เป็นจุดแดงใหญ่กระพริบมีวงสัญญาณ',
-    '🎭 มนุษย์ปลอมตัวได้! กดปุ่ม ปลอมตัว (แทนปุ่มกระเป๋า) กลายเป็นชาวบ้านไม่มีชื่อ 10 วินาที หมาป่าดมกลิ่นไม่เจอ สมุนไม่ไล่ · พัก 40 วินาที',
-  ] },
-  { v: '2026-11-25b', d: '22 พ.ย.', items: [
-    '🍳 อาชีพเชฟกลับมาแล้ว! สมัครกับเชฟหมีในครัวใหญ่ · อาหารที่เชฟทำขายได้ราคาดีกว่าคนทั่วไป · มีภารกิจเชฟ 20 แบบ และชุดมีดเชฟที่ร้านอุปกรณ์ (โอกาสได้อาหารเพิ่ม)',
-  ] },
-  { v: '2026-11-25a', d: '22 พ.ย.', items: [
-    '🖐️ จัดบ้าน: กดค้างที่เฟอร์นิเจอร์แล้วลากไปวางได้เลย ปล่อยนิ้วคือวางลง · ป้ายบอกวิธีเล็กลงและหายไปเองใน 3 วินาที',
-  ] },
-  { v: '2026-11-24z', d: '22 พ.ย.', items: [
-    '⏳ มินิเกมงาน: เล่นจบแล้วปุ่ม เล่นอีกรอบ จะนับถอยหลังเวลาพักให้เห็น กดได้เมื่อครบเวลา',
-    '🟢 จำนวนคนออนไลน์ย้ายไปอยู่มุมแผนที่เล็ก (แตะเพื่อดูรายชื่อเพื่อน)',
-  ] },
-  { v: '2026-11-24y', d: '22 พ.ย.', items: [
-    '📈 ปรับสมดุลหุ้น: ราคาไม่ขึ้นลงเป็นคลื่นซ้ำๆ ที่เดาได้แล้ว หุ้นมั่นคง (ธนาคาร พลังงาน) แกว่งน้อยลงจริง มูนคอยน์ยังเสี่ยงแต่ไม่เด้งกลับแน่นอน · ถือหุ้นตัวเดียวได้ไม่เกิน 300,000 LC',
-  ] },
-  { v: '2026-11-24x', d: '22 พ.ย.', items: [
-    '💰 ค่าจ้างภารกิจอาชีพเพิ่มขึ้นราว 35% (ภารกิจ 2 นาทีได้ประมาณ 310 LC)',
-    '🧹 เอาออกทั้งเมือง: บ่อหินบัว ศาลาไม้ ร่มโต๊ะและเก้าอี้ชายหาด กระบะดอกไม้สีเหลือง',
-  ] },
-  { v: '2026-11-24w', d: '22 พ.ย.', items: [
-    '🪑 ม้านั่งใหม่ทั้งเมือง! ม้านั่งไม้และม้านั่งหิน นั่งได้ตัวละ 2 คน นั่งหันตามม้านั่ง (หันหน้า หันหลัง หันข้าง) · ริมทะเลสาบหันหน้าเข้าน้ำ ลานน้ำพุหันเข้าหาน้ำพุ',
-    '🧹 เก็บของรกออก: กระบะดอกไม้ตัวแอลในจัตุรัส กระถางและน้ำพุเล็กในสวนกลางเมือง รถไอติมลานน้ำพุ',
-  ] },
-  { v: '2026-11-24v', d: '22 พ.ย.', items: [
-    '🪑 ม้านั่งทุกตัวในเมืองนั่งได้แล้ว (ริมทะเลสาบ สวนกลางเมือง หมู่บ้าน ชายหาด) เดินไปใกล้ๆ แล้วกดปุ่ม นั่ง',
-  ] },
-  { v: '2026-11-24u', d: '22 พ.ย.', items: [
-    '🏡 ปรับโฉมย่านบ้านพัก (รอบ 4): บ้านเพิ่มอีก 3 หลังริมซอยฝั่งตะวันออก · ตู้จดหมายและต้นไม้หน้าบ้านทุกหลัง · รั้วไม้และต้นไม้ในสวนหลังบ้าน',
-  ] },
-  { v: '2026-11-24t', d: '22 พ.ย.', items: [
-    '🏞️ ปรับโฉมริมทะเลสาบ (รอบ 3): ทางเดินหินรอบทะเลสาบ ม้านั่งและโคมไฟริมน้ำ ต้นไม้เรียงเป็นแนว ศาลาพักและโต๊ะปิกนิก · มีทางเดินลงไปถึงแถวบ้านพัก',
-  ] },
-  { v: '2026-11-24s', d: '22 พ.ย.', items: [
-    '🌳 ปรับโฉมใจกลางเมือง (รอบ 2): สวนกลางเมืองฝั่งตะวันออกมีแปลงดอกไม้เลียบถนน โคมไฟริมทางเดิน ม้านั่ง ซุ้มขายของ · ป้ายรถเมล์ 2 จุดบนถนนใหญ่',
-  ] },
-  { v: '2026-11-24r', d: '22 พ.ย.', items: [
-    '🚶 ปรับโฉมถนนในเมือง (รอบ 1): ทางเท้าสองข้างถนนใหญ่ ถนนเลียบชายหาด และถนนเส้นใต้ · ทางม้าลายตรงปากแยก · ไฟถนนและต้นไม้ริมทางเรียงเป็นแถว',
-  ] },
-  { v: '2026-11-24q', d: '22 พ.ย.', items: [
-    '🛕 ทางเข้าวัดโฉมใหม่! โบสถ์สองหลังขนาบเจดีย์ทององค์ใหญ่ มีลานหินหน้าวัด ต้นลีลาวดี โคมไฟ และแปลงดอกไม้ เดินขึ้นบันไดกลางเพื่อเข้าวัด',
-  ] },
-  { v: '2026-11-24p', d: '22 พ.ย.', items: [
-    '⚖️ ปรับสมดุล: ค่าจ้างภารกิจอาชีพ (รับจาก NPC) ลดลงราวครึ่งหนึ่ง เพราะเดิมได้มากกว่างานหลักของทุกอาชีพ 2–3 เท่า',
-  ] },
-  { v: '2026-11-24o', d: '22 พ.ย.', items: [
-    '🛒 ร้านค้ากดง่ายขึ้น: แตะตรงไหนของการ์ดสินค้าก็ซื้อ/ใช้ได้ ปุ่มยุบให้เห็นทันทีที่แตะ ไม่ต้องรอ',
-    '💸 ของราคา 10,000 LC ขึ้นไป (หรือ 💎50 ขึ้นไป) ต้องแตะยืนยันอีกครั้งก่อนซื้อ กันเลื่อนดูแล้วเผลอซื้อ',
-    '🐾 แก้ซื้อของแล้วหน้าร้านไม่อัปเดต (ซื้อแล้วการ์ดยังขึ้นราคาอยู่หลายวินาที) ตอนนี้เปลี่ยนทันที',
-  ] },
-  { v: '2026-11-24n', d: '22 พ.ย.', items: [
-    '💬 แท็บ "รวม" แสดงข้อความระบบด้วยแล้ว',
-    '📶 แก้พับจอ/ล็อกจอแล้วกลับมาเล่น เกมไม่ต่อใหม่ ตอนนี้ต่อใหม่ให้เองทุกครั้ง',
-    '📱 แก้ iPhone/iPad เล่นไปนานๆ แล้วจอดำ (เกมกินหน่วยความจำภาพสะสมเรื่อยๆ) ตอนนี้ใช้น้อยลงและคืนหน่วยความจำได้',
-  ] },
-  { v: '2026-11-24m', d: '22 พ.ย.', items: [
-    '🔧 ตอนเกมอัปเดต จะขึ้นแถบ "กำลังอัปเดต" แทนการหลุดเฉยๆ แล้วต่อใหม่ให้เอง',
-    '📄 งานที่ทำค้าง (ส่งเอกสาร · เคสหมาหาย/จับโจร) ไม่หายตอนเกมอัปเดตแล้ว และเวลาเคสไม่ถูกนับช่วงที่เกมปิด',
-  ] },
-  { v: '2026-11-24l', d: '22 พ.ย.', items: [
-    '🐢 แก้ตัวละครเดิน/ขับรถช้าเป็นสโลว์โมชั่นบนมือถือที่ภาพกระตุก ตอนนี้ความเร็วเท่าเดิมแม้เครื่องช้า',
-  ] },
-  { v: '2026-11-24k', d: '22 พ.ย.', items: [
-    '🩺 แก้หมอกดตรวจร่างกายคนไข้คนเดิมรัวๆ ได้เงินซ้ำ ตอนนี้ตรวจเสร็จคนไข้ลุกจากเตียงทันที',
-    '💬 แก้เข้าเกมแล้วเห็นแต่ข้อความระบบ ไม่เห็นแชทโลก ตอนนี้แชทโลกล่าสุดขึ้นครบ',
-  ] },
-  { v: '2026-11-24j', d: '22 พ.ย.', items: [
-    '💬 เอาแท็บ <b>ใกล้ๆ</b> กลับมาในกล่องแชท (ข้อความของคนที่อยู่ใกล้คุณ พิมพ์ในแท็บนี้ = คุยกับคนใกล้ๆ)',
-  ] },
-  { v: '2026-11-24i', d: '22 พ.ย.', items: [
-    '👋 แก้ปัดปิดแอปแล้วตัวละครยังค้างอยู่ในเมือง ตอนนี้ออกจากแผนที่ภายในไม่ถึงนาที',
-  ] },
-  { v: '2026-11-24h', d: '22 พ.ย.', items: [
-    '🏎️ วาดใหม่ 5 คัน: ซุปเปอร์คาแดงเพลิง · ไฮเปอร์คาส้ม · แฟนทอมดำ · สไปเดอร์ขาว · ปอร์เช่เงิน ภาพคมขึ้น หันหัวถูกทางทุกทิศ และคันแดงเพลิงแดงสดขึ้น',
-  ] },
-  { v: '2026-11-24g', d: '22 พ.ย.', items: [
-    '🚗 แก้รถแมคลาเรนวิ่งหันท้ายไปข้างหน้า ตอนนี้หันหัวตามทางที่ขับแล้ว',
-    '🔥 แก้สับโดดกับรถ/เลื่อนเรืองแสง 💎 แล้วรูปซ้อนกัน 2 ชั้น',
-  ] },
-  { v: '2026-11-24f', d: '22 พ.ย.', items: [
-    '💡 <b>เสนอไอเดียทำเกม</b> แท็บใหม่ใน 📘 lifebook (ฟีด → 💡 เสนอไอเดีย) เลือกหมวด เขียนไอเดีย ให้เพื่อนโหวต 👍 · ไอเดียโหวตเยอะขึ้นก่อน · ผู้พัฒนาติดป้าย 📋 วางแผนจะทำ / ✅ ใส่ในเกมแล้ว และมีแจ้งเตือนไปหาเจ้าของไอเดีย',
-  ] },
-  { v: '2026-11-24e', d: '22 พ.ย.', items: [
-    '🏛️ <b>ตึกหน้าใหม่อีก 17 หลัง</b> สไตล์เดียวกันทั้งเมือง: มหาวิทยาลัย ธนาคาร สถานีตำรวจ สถานีดับเพลิง ร้านต้นไม้ ร้านอาหาร ศูนย์ไรเดอร์ ร้านแฟชั่น ร้าน 24 ชม. ร้านสัตว์เลี้ยง 2 คาสิโน ตู้คีบ ตู้ถ่ายรูป และบ้าน 4 แบบ',
-    '🎨 สีตึกรอบก่อน (กันสาดม่วง ประตูแดง) ทึบสวยขึ้น ไม่ซีดโปร่งแล้ว',
-    '🏪 ตลาดกลาง ห้องสมุด และบ้านอิฐ/บ้านหลังคาเขียว หน้าใหม่แล้ว (ครบทั้งเมือง)',
-  ] },
-  { v: '2026-11-24d', d: '22 พ.ย.', items: [
-    '🚗 แก้รถวิ่งถอยหลัง: สไปเดอร์ขาว ฮอสีเงิน และรถตำรวจบนถนน หันหัวถูกทางแล้วตอนวิ่งขึ้น/ลง',
-    '🏬 <b>ตึกในเมืองหน้าใหม่ 16 หลัง</b> วาดใหม่ให้หันหน้าตรงเข้ากับเมือง: ร้านอุปกรณ์ โชว์รูมรถ โรงพยาบาล ตึกบริษัท โรงประมูล ครัวใหญ่ สมาคมประมง ร้านขายปลา ร้าน 24 ชม. 3 สาขา ปั๊มน้ำมัน ร้านสัตว์เลี้ยง ฟิตเนส แผงผลไม้ ร้านทำผม',
-  ] },
-  { v: '2026-11-24c', d: '22 พ.ย.', items: [
-    '📕 <b>เรื่องเล่าคนทำเกม</b> หนังสือเปิดอ่านทีละหน้า จากเกมซอมบี้เกมแรก สู่เมืองวันนี้ (ล้มมาแล้ว 6 ครั้ง ❤️) · เปิดได้ที่ 📱 โทรศัพท์ → เรื่องเล่า หรือแชร์ลิงก์ให้เพื่อน',
-    '😊 สีหน้าตัวละครเนียนขึ้น: วาดอยู่ในกรอบหน้าพอดี ไม่ล้นออกนอกหน้าแล้ว',
-    '🐠 แก้บั๊ก: เมนูใส่ปลาลงตู้ กด ➕ เลือกปลาแล้วไม่เด้งปิดอีกแล้ว ใส่ได้ทีละหลายตัว (หมวดที่กางไว้ในทุกเมนูจะค้างอยู่)',
-    '💌 เรื่องเล่าคนทำเกม เพิ่มบท "ติดเกมนี้แล้ว" ข้อความจากผู้เล่นที่ทำให้ไม่ยอมแพ้',
-  ] },
-  { v: '2026-11-24b', d: '22 พ.ย.', items: [
-    '😊 <b>ตัวละครมีสีหน้าแล้ว!</b> กดอิโมจิ 😀 😂 😍 😭 😡 😱 💤 😎 หน้าตัวละครเปลี่ยนตาม (คนอื่นเห็นด้วย) · ป่วยหน้าซีด ง่วงตาปรือ เล่นเครื่องเล่นหัวเราะ เศร้าหรือหิวหน้าเศร้า',
-  ] },
-  { v: '2026-11-24a', d: '22 พ.ย.', items: [
-    '🕹️ <b>ตู้เกมในเกมเซ็นเตอร์โฉมใหม่</b> ภาพสวยทุกตู้: แข่งรถ 🏎️ ชู้ตบาส 🏀 ทุบตัวตุ่น 🔨 (มีตัวทองได้ 3 แต้ม) เต้นตามลูกศร 💃 แอร์ฮอกกี้ 🏒 และตู้คีบตุ๊กตา 🧸',
-    '🏎️ แก้เกมแข่งรถ: รถจะไม่ขวางเต็มถนนอีกแล้ว มีเลนให้หลบเสมอ',
-    '🏎️ รถของเราในเกมแข่งรถหันถูกทางแล้ว (เห็นท้ายรถ วิ่งไปข้างหน้า)',
-    '🛖 เอาศาลาไม้ข้างสวนนั่งพักออกแล้ว ทางเดินโล่งขึ้น',
-    '🌸 เอาโรงยิมมวยที่ปิดปรับปรุงในสวนฝั่งตะวันออกออกแล้ว กลายเป็นสวนนั่งพักเล็กๆ (ต้นซากุระ ม้านั่ง กระถางดอกไม้ โคมไฟ)',
-  ] },
-  { v: '2026-11-23ax', d: '21 พ.ย.', items: [
-    '🕹️ <b>เกมเซ็นเตอร์เปิดแล้วในสวนสนุก!</b> ตึกใหม่มุมตะวันออกของสวนสนุก · ตู้ชู้ตบาส 🏀 ทุบตัวตุ่น 🔨 เต้นตามลูกศร 💃 แข่งรถ 🏎️ แอร์ฮอกกี้ 🏒 ครั้งละ 20 LC ได้ตั๋วตามคะแนน',
-    '🎟️ เอาตั๋วไปแลก <b>ตุ๊กตา 9 แบบ</b> ที่เคาน์เตอร์ · 🧸 <b>ตู้คีบตุ๊กตา</b> ครั้งละ 30 LC คีบติดได้เลย (มีลุ้นหมีทองคำ 🏅) · สะสมครบ 9 ตัวรับ 💎20',
-    '📸 ตู้ถ่ายรูป ตู้คีบริมทาง และบ้านบอลเด็กเล่นในสวนสนุก',
-  ] },
-  { v: '2026-11-23aw', d: '21 พ.ย.', items: [
-    '🧱 <b>ฉากกั้นแนวตั้งมาแล้ว!</b> ผนังชมพู ครีม ฟ้าเทา เทา ไม้ระแนง ราวกั้นไม้ และกระจก แบบแนวตั้ง (ยาว 3 ช่อง) ที่ร้านเฟอร์นิเจอร์ หมวดผนัง · ต่อกับผนังแนวนอนแบ่งห้องได้แล้ว',
-  ] },
-  { v: '2026-11-23av', d: '21 พ.ย.', items: [
-    '🎄 มุมโชว์ของรุ่นจำกัดคริสต์มาสที่ลานจัตุรัส (สนามหญ้าฝั่งตะวันตกเฉียงใต้): รถเลื่อนซานต้า + เรนเดียร์ · กด 🎄 แล้วระบบพาไปร้านได้เลย',
-  ] },
-  { v: '2026-11-23au', d: '21 พ.ย.', items: [
-    '🎈 แก้ป้ายชื่อบังลูกโป่ง: ลูกโป่งลอยสูงขึ้นเหนือชื่อแล้ว',
-  ] },
-  { v: '2026-11-23at', d: '21 พ.ย.', items: [
-    '💳 <b>บัตรรายเดือน ฿39</b> รับ 💎100 ทันที + กดรับ 💎20 ทุกวัน 30 วัน รวม 💎700 (ถ้าซื้อเพชรแยก ~160 LC) · มีป้าย 💳 ข้างชื่อ · ซื้อได้ที่ 💎 เติมเงิน',
-    '🎄 <b>ของรุ่นจำกัดคริสต์มาส</b> ขายถึง 31 ธ.ค. เท่านั้น: 🦌 เรนเดียร์จมูกแดง (💎400) · 🛷 รถเลื่อนซานต้า (💎600 ไม่ต้องมีใบขับขี่) ซื้อได้ที่มุมโชว์ริมถนนลานจัตุรัส · ใส่ชุดซานต้าคู่กันเท่สุด!',
-  ] },
-  { v: '2026-11-23as', d: '21 พ.ย.', items: [
-    '🎰 <b>คาสิโน Lifetown เปิดแล้ว!</b> ตึกใหม่หัวลานจัตุรัส (ทิศเหนือ) · สล็อต 🎰 ไฮโล 🎲 รูเล็ต 🎡 แบล็กแจ็ก 🃏 · เล่นด้วยเงินในเกมเท่านั้น แทงครั้งละ 10 LC–5,000 · ได้เกิน 20,000 LC ประกาศทั้งเมือง!',
-    '📞 ตู้โทรศัพท์หน้าลานจัตุรัสย้ายไปมุมตะวันตก',
-  ] },
-  { v: '2026-11-23aq', d: '21 พ.ย.', items: [
-    '🌱 <b>ภารกิจมือใหม่ 10 นาที</b> สำหรับผู้เล่นใหม่: ซื้อเบ็ด → ตกปลา 3 ตัว → ขาย (เงินก้อนแรก) → ทักทายในแชท → ซื้อของชิ้นแรก → ส่งอีโมจิใกล้เพื่อน ทุกข้อได้รางวัลทันที ครบได้ 💎10 + 🥚 ไข่สัตว์เลี้ยง',
-    '🤝 มีคนใหม่ย้ายมาเมือง จะมีประกาศ · ทักทายเขาในแชทโลกภายใน 3 นาที รับ 50 LC (วันละ 3 ครั้ง)',
-    '📖 บทแนะนำตอนเริ่มเกมสั้นลง เหลือ 4 หน้า · ผู้เล่นใหม่จะเห็นโบนัสเข้าเกมหลังทำภารกิจมือใหม่ข้อแรกเสร็จ',
-  ] },
-  { v: '2026-11-23ap', d: '21 พ.ย.', items: [
-    '🔔 <b>แจ้งเตือนบนมือถือ/คอม</b> แม้ไม่ได้เปิดเกม: ซอมบี้/หมาป่ากำลังบุก มีคนคอมเมนต์ใน lifebook สตรีคใกล้หาย (เปิดที่ ⚙️ ตั้งค่า · ไม่เกินวันละ 4 ครั้ง · iPhone ต้องเพิ่มเกมไปหน้าจอโฮมก่อน)',
-    '📤 <b>ปุ่มแชร์การ์ด</b> ตอนได้ของเด็ด: ปลามหากาพย์/ตำนาน/ปลาวัด รอดคืนซอมบี้/หมาป่า ซื้อบ้าน → ได้รูปสวยพร้อมโค้ดชวนเพื่อน แชร์ลงเฟซ/ไลน์ได้เลย',
-  ] },
-  { v: '2026-11-23ao', d: '21 พ.ย.', items: [
-    '📊 (แอดมิน) หน้าวัดผลใน God mode: กราฟผู้เล่นใหม่ คนเข้าเล่นต่อวัน การกลับมาเล่น D1/D7 และรายได้ 30 วัน',
-  ] },
-  { v: '2026-11-23an', d: '21 พ.ย.', items: [
-    '🙏 จุด <b>ปล่อยปลาทำบุญ</b> แยกต่างหากที่ริมสระบัวด้านใต้ (ในวัด) ไม่ต้องมีเบ็ดก็ปล่อยได้',
-    '💎 ร้านเฟอร์นิเจอร์มีของพรีเมียมขายเป็นเพชร: มอเตอร์ไซค์โชว์ โต๊ะพูล เปียโนตั้งพื้น จากุซซี่ ตู้เกมอาเขต ตู้โทรศัพท์วินเทจ ซุ้มกุหลาบ น้ำพุหินเล็ก (ความสบาย +1 จากเดิม)',
-  ] },
-  { v: '2026-11-23am', d: '21 พ.ย.', items: [
-    '🐠 <b>ตู้ปลาที่บ้านเลี้ยงปลาจริงได้แล้ว!</b> ซื้อตู้ปลาที่ร้านเฟอร์นิเจอร์ แล้วเปิด 📱 → สมุดปลา → ใส่ตู้ ปลาจะว่ายโชว์ในบ้านให้เพื่อนที่มาเยี่ยมเห็น',
-    '🛋️ ปลาในตู้เพิ่มความสบายบ้าน (ไม่ธรรมดา +1 · หายาก +2 · มหากาพย์ +3 · ตำนาน +5 รวมสูงสุด +10 เกินเพดานเดิมได้) → นอนที่บ้านได้พลังงานมากขึ้น',
-  ] },
-  { v: '2026-11-23al', d: '21 พ.ย.', items: [
-    '🔔 <b>lifebook มีแจ้งเตือนแล้ว!</b> แท็บ 🔔 บอกเมื่อมีคนถูกใจ/คอมเมนต์โพสต์ เพื่อนโพสต์ใหม่ เพื่อนตกปลาหายากได้ มีคนซื้อของที่คุณวางขาย หรือแลกเบอร์กัน (ออฟไลน์อยู่ก็เก็บไว้ให้)',
-  ] },
-  { v: '2026-11-23ak', d: '21 พ.ย.', items: [
-    '📋 <b>บอร์ดออเดอร์ปลา</b> ที่สมาคมประมง! ส่งปลาตามออเดอร์ได้เงินมากกว่าขายปกติหลายเท่า (ปลาหายากแถมเพชร) · ใครส่งครบก่อนได้ก่อน ปลาไม่พอซื้อจากเพื่อนที่ตลาดได้',
-    '🙏 <b>ปล่อยปลาทำบุญ</b> ที่สระบัววัด: ได้ "บุญหนุนนำ" โชคปลาหายาก x1.3 ขยะน้อยลง ยิ่งปลาแพงยิ่งได้บุญนาน (สูงสุด 3 ชม.)',
-    '🏆 <b>เป้าสะสมปลา</b> ในสมุดภาพปลา: ครบ 10/25/40/60/80/100 ชนิด และครบชุดตามความหายาก/ปลาวัด รับเพชรสูงสุด 💎80!',
-  ] },
-  { v: '2026-11-23aj', d: '21 พ.ย.', items: [
-    '👁 <b>ตายแล้วดูคนอื่นได้!</b> คืนปล่อยผีโดนกัด (หรือคืนหมาป่าที่ไม่ได้ร่วมเล่น) กดแถบ 👁 ด้านบนเพื่อดูผู้เล่นที่ยังรอด กด ◀ ▶ เปลี่ยนคน',
-    '🧟 ซอมบี้เยอะขึ้น! โผล่ใกล้ตัวผู้รอดตลอดเวลาไม่ใช่แค่ตอนเปลี่ยนระลอก ต้องวิ่งไม่หยุด · ตัวที่ถูกทิ้งไว้ไกลๆ จะมุดดินหายไป',
-  ] },
-  { v: '2026-11-23ai', d: '21 พ.ย.', items: [
-    '🎨 ปลาวัดทั้ง 6 ชนิดมีรูปของตัวเองแล้ว (ดูในสมุดปลาได้)',
-    '🧘 <b>หลวงพ่อเดินตรวจสระบัวเป็นระยะ!</b> ถ้าเห็นคำเตือนต้องเก็บเบ็ดภายใน 10 วิ ไม่งั้นโดนไล่ออกไปหน้าวัด',
-  ] },
-  { v: '2026-11-23ah', d: '21 พ.ย.', items: [
-    '🪷 <b>ปลาพิเศษเฉพาะวัด!</b> ตกปลาที่สระบัวหน้าโบสถ์ได้ 6 ชนิดใหม่ที่ไม่มีที่อื่น: ตะเพียนทองสระบัว · หางนกยูงกลีบบัว · ไหลเผือกปล่อยบุญ · เต่าปล่อยวัดอายุร้อยปี · คาร์ปลายยันต์',
-    '🐉 ตำนานใหม่: <b>ปลาพญานาคราช</b> ซ่อนอยู่ในสระบัววัด หายากสุดๆ ลองไปเสี่ยงดู!',
-  ] },
-  { v: '2026-11-23ag', d: '21 พ.ย.', items: [
-    '🏅 แก้ฉายา/ความสำเร็จที่ทำครบแล้วแต่ไม่มีปุ่มกดรับ — เปิดหน้าความสำเร็จแล้วจะปลดล็อกให้เอง',
-  ] },
-  { v: '2026-11-23af', d: '21 พ.ย.', items: [
-    '🐠 ปลาทะเลใหม่ 32 ชนิด! ฉลามวาฬ กระเบนราหู นาร์วาล หอยงวงช้าง มังกรทะเลใบไม้ กั้งนกยูง และอีกเพียบ (ตกได้ที่ทะเล)',
-    '💎 สัตว์เลี้ยงออร่า 16 ตัว ราคา 💎300–999 มีออร่าเรืองแสงรอบตัวคนละสี (ยูนิคอร์นสายรุ้งออร่าเปลี่ยนสีได้!) ซื้อที่ร้านสัตว์เลี้ยง',
-    '🟫 แก้แปลงดินในสวนที่วางแล้วไม่ขึ้น (สวนที่มีของเยอะมาก)',
-  ] },
-  { v: '2026-11-23ae', d: '21 พ.ย.', items: [
-    '📘 รูปคนโพสต์ในฟีด lifebook ใช้รูปโปรไฟล์ที่ผู้เล่นใช้อยู่ตอนนี้',
-  ] },
-  { v: '2026-11-23ad', d: '21 พ.ย.', items: [
-    '📘 lifebook โฉมใหม่ ธีมฟ้าขาวแบบเฟซบุ๊ก หน้าไอเดียกลายเป็น 📰 ฟีด (โพสต์เดิมอยู่ครบ)',
-    '📸 ถ่ายรูปในเมืองหรือเลือกรูปจากเครื่อง แล้วโพสต์อวดลงฟีดได้แล้ว',
-    '👎 กดไม่ถูกใจโพสต์ได้แล้ว',
-    '💼 หน้างานเปลี่ยนชื่อเป็น กลุ่มหางาน',
-    '📜 รูปคนให้เควสต์ไม่ทับตัวหนังสือแล้ว',
-  ] },
-  { v: '2026-11-23ac', d: '21 พ.ย.', items: [
-    '🔢 แถบพลัง อิ่ม เลือด และสุข กลับมามีตัวเลขบอกค่าเหมือนเดิม',
-  ] },
-  { v: '2026-11-23ab', d: '21 พ.ย.', items: [
-    '🪷 กระทงที่ลอยอยู่มีชื่อคนลอยติดไว้ตลอดทาง และคนที่เพิ่งเข้าเกมก็เห็นกระทงของเพื่อนที่ลอยไว้ก่อน (5 นาที)',
-  ] },
-  { v: '2026-11-23aa', d: '21 พ.ย.', items: [
-    '👕 ชุด NPC หัวหน้าอาชีพตรงกับรูปอนิเมะแล้ว: เฮียชัย ลุงสัป ช่างเปี๊ยก เสี่ยเสือ พี่ด่วน พี่ต่อ พี่แนน พี่ตุ๋ย',
-  ] },
-  { v: '2026-11-23z', d: '21 พ.ย.', items: [
-    '🎎 ลุงจุก หลวงพ่อเย็น พี่แนน และพี่ตุ๋ย (เด็กวัด) มีรูปอนิเมะ 4 อารมณ์ + บทพูดใหม่แล้ว ครบหัวหน้าทุกอาชีพ',
-  ] },
-  { v: '2026-11-23y', d: '21 พ.ย.', items: [
-    '🎎 หัวหน้าอาชีพ 12 คนมีรูปอนิเมะครึ่งตัวตอนคุย หน้าเปลี่ยนตามอารมณ์ (ยิ้ม ตกใจ งอน)',
-    '💬 บทพูดใหม่ เผยนิสัยแต่ละคน: หมอแพร ผู้กองเอก ลุงสัป เสี่ยเสือ พี่โฟกัส ฯลฯ กด "คุยต่อ" ดูสิ',
-    '📷 พี่โฟกัสใส่ชุดช่างภาพสะพายกล้องแล้ว',
-  ] },
-  { v: '2026-11-23x', d: '21 พ.ย.', items: [
-    '💰 เควสต์หาเงินประจำอาชีพครบทุกอาชีพแล้ว: ตำรวจ ขอทาน พระ แคชเชียร์ เด็กวัด สัปเหร่อ ช่างซ่อมรถ นักเลง ช่างภาพ พนักงานส่งของ',
-    '🗓️ เควสต์รายสัปดาห์ก็มีเป้าหมายประจำอาชีพเหล่านี้ด้วย (เริ่มสัปดาห์หน้า / เควสต์รายวันเริ่มพรุ่งนี้)',
-  ] },
-  { v: '2026-11-23w', d: '21 พ.ย.', items: [
-    '🎣 กระเป๋า (แท็บทั้งหมด) แสดงเบ็ดตกปลาที่มี และกดเปลี่ยนเบ็ดที่ถือได้',
-  ] },
-  { v: '2026-11-23v', d: '21 พ.ย.', items: [
-    '🐞 แก้คุยกับ NPC อาชีพหลังจบภารกิจแล้วมีแค่ "ดูงาน" ไม่มีปุ่มรับภารกิจ (ต้องรีเฟรช) ตอนนี้ขึ้นปุ่มรับภารกิจทุกครั้ง',
-  ] },
-  { v: '2026-11-23u', d: '21 พ.ย.', items: [
-    '🎫 ลอตเตอรี่ออกตามเวลาในเกม: ทุกวันที่ 1 ของเดือนในเกม 16:00 น. (ทุก 2 ชม. จริง)',
-    '⚖️ ปรับรางวัล: 3 ตัวท้าย 6,000 LC · 2 ตัวท้าย 3,000 LC · ซื้อได้งวดละ 50 ใบ',
-  ] },
-  { v: '2026-11-23t', d: '21 พ.ย.', items: [
-    '🐞 แก้ความคืบหน้ากิจกรรมล็อกอิน 7 วัน และลอยกระทง หายทุกครั้งที่เข้าเกมใหม่ (ตอนนี้บันทึกถาวรแล้ว)',
-  ] },
-  { v: '2026-11-23s', d: '21 พ.ย.', items: [
-    '🎪 ย้ายงานวัดเข้าไปในวัดแล้ว! ลานข้างโบสถ์: ลอดซุ้มแดงจากทางเดินหลัก มีร้านเรียง 2 แถว เกมงานวัด และร้านขนม 2 ข้างบันไดโบสถ์',
-  ] },
-  { v: '2026-11-23r', d: '21 พ.ย.', items: [
-    '🪷 ลอยกระทงที่วัดได้แล้ว! ท่าลอยกระทงสระบัวหน้าโบสถ์ ประดับโคมล้านนารอบสระ (นับรวมภารกิจชุดฟรีเหมือนท่าน้ำทะเลสาบ)',
-  ] },
-  { v: '2026-11-23q', d: '21 พ.ย.', items: [
-    '🎪 <b>งานวัดมาแล้ว!</b> ลานหน้าโบสถ์ในวัด มีของกินใหม่: ลูกชิ้นปิ้ง ไส้กรอกอีสาน ขนมครก ไข่นกกระทา ไอติมกะทิ ลูกชุบ ชาเย็น',
-    '🎈 เกมงานวัดเล่นได้จริง: ปาเป้าลูกโป่ง · ปาห่วงขวด · ตกเป็ดน้อย ครั้งละ 20 LC ได้เงินรางวัลตามคะแนน คะแนนเต็มได้ตุ๊กตา + 💎',
-  ] },
-  { v: '2026-11-23p', d: '21 พ.ย.', items: [
-    '🏮 หน้าเข้าเกมเปลี่ยนเป็นโปสเตอร์ลอยกระทงช่วงเทศกาล และมีประกาศ "เร็วๆ นี้" ตอนเข้าเกม (วันละครั้ง)',
-  ] },
-  { v: '2026-11-23o', d: '21 พ.ย.', items: [
-    '🏮 <b>เทศกาลลอยกระทง</b> 21–30 พ.ย.! ลอยกระทงที่ท่าน้ำทะเลสาบ เขียนคำอธิษฐาน ลอยคู่กับเพื่อน ปล่อยโคมลอยที่วัด · ลอยครบ 3 วันรับ <b>ชุดไทยลอยกระทง</b> ฟรี · 🌕 อังคาร 24 พ.ย. คืนลอยกระทงจริง รางวัล x2 · กดไอคอน 🏮 ใต้มือถือ',
-  ] },
-  { v: '2026-11-23n', d: '23 พ.ย.', items: [
-    '🗺️ มินิแมพซูมใกล้ขึ้นและเลื่อนตามตัวเรา เห็นจุดคนชัดขึ้น ใครกำลังเดินอยู่จะมีวงกระเพื่อมรอบจุด (กดมินิแมพเพื่อดูแผนที่ทั้งเมือง)',
-  ] },
-  { v: '2026-11-23m', d: '23 พ.ย.', items: [
-    '👮 ชุดอาชีพโฉมใหม่ ทั้งชายและหญิง: ตำรวจ หมอ ไรเดอร์ (สาวไรเดอร์มีชุดของตัวเองแล้ว) และขอทาน',
-  ] },
-  { v: '2026-11-23l', d: '23 พ.ย.', items: [
-    '🎁 <b>กิจกรรมล็อกอิน 7 วัน</b> (ถึง 14 ธ.ค.) เข้าเกมวันไหนก็ได้ครบ 7 วัน รับ <b>ชุดไหมพรมกันหนาว</b> ฟรี! ระหว่างทางมีเงิน เพชร และไข่สัตว์เลี้ยง · กด ☰ เมนู แล้วเลือก 🎁 7 วัน',
-  ] },
-  { v: '2026-11-23k', d: '23 พ.ย.', items: [
-    '👗 ชุดใหม่ 6 แบบที่ร้านแฟชั่น (ซื้อด้วยเพชร 💎): 🦖 ชุดไดโนเสาร์, 🩳 ชุดเล่นน้ำ (สาวๆ เป็นบิกินี่), 🧥 โค้ทกันหนาว, 🏍️ ชุดเด็กแว้น (สาวๆ เป็นสก๊อยสายซิ่ง), 🎀 ชุดเมด',
-  ] },
-  { v: '2026-11-23j', d: '23 พ.ย.', items: [
-    '💎 แก้เติมเพชรด้วยสลิปแล้วค้าง "รอชำระ" / ขึ้นว่าสลิปเคยถูกใช้แล้ว ทั้งที่เพิ่งส่งครั้งแรก ตอนนี้ส่งสลิปซ้ำได้ ของเข้าตามปกติ',
-  ] },
-  { v: '2026-11-23i', d: '23 พ.ย.', items: [
-    '🗺️ มินิแมพและแผนที่ใหญ่อัปเดตแล้ว: เห็นย่านใต้ สวนสนุก (เครื่องเล่นแต่ละสี) สนามฟุตบอล และลานน้ำพุ กดหมุดในแผนที่เพื่อนำทางไปได้ · พื้นในแผนที่เป็นหิมะตามฤดู',
-  ] },
-  { v: '2026-11-23h', d: '23 พ.ย.', items: [
-    '⛲ ลานว่างกลางเมือง (ที่เคยเป็นซุ้มสวนสนุก) กลายเป็นลานน้ำพุ มีม้านั่งให้นั่งพัก และรถไอติม & ขนมเปิดขาย',
-  ] },
-  { v: '2026-11-23g', d: '23 พ.ย.', items: [
-    '🏙️ เมืองขยายลงทางใต้! ถนนเส้นใหม่มีทางเท้า เสาไฟ ป้ายรถเมล์ ต่อจากถนนใหญ่ทางใต้ของเมือง',
-    '🎡 สวนสนุกกับ ⚽ สนามฟุตบอลย้ายมาอยู่ในเมืองหลักแล้ว เดินลอดซุ้มประตูเข้าไปได้เลย ไม่ต้องวาร์ป ยืนดูคนเตะบอลจากริมถนนก็ได้',
-    '🚀 เกมลื่นขึ้นมาก โดยเฉพาะที่ที่คนเยอะ (ตัวละครไม่ต้องวาดใหม่ทุกเฟรมแล้ว)',
-  ] },
-  { v: '2026-11-23f', d: '23 พ.ย.', items: [
-    '🏟️ อัฒจันทร์สนามบอลขึ้นไปนั่งได้แล้ว (10 ที่นั่ง) เดินเข้าใกล้เก้าอี้แล้วกดนั่ง',
-    '⚽ สนามฟุตบอลเล็กลงครึ่งหนึ่ง เล่นกันสนุกขึ้น ไม่ต้องวิ่งไกล',
-  ] },
-  { v: '2026-11-23e', d: '23 พ.ย.', items: [
-    '⚽ เปิดสนามฟุตบอลสาธารณะ! ทางเข้าอยู่ริมถนนฝั่งซ้ายของเมือง (ทางไปไร่เก่า) หรือเรียกแท็กซี่ไปก็ได้',
-    '🥅 เตะบอลได้จริง ทุกคนในสนามเห็นลูกเดียวกัน เดินชนบอลเพื่อเลี้ยง เข้าใกล้แล้วกดปุ่ม ⚽ เตะ (ยิงไปทางที่วิ่งอยู่)',
-    '📺 ป้ายสกอร์ ฟ้า - ชมพู ยิงเข้าประตูขวา = ทีมฟ้าได้แต้ม ประตูซ้าย = ทีมชมพู คนยิงได้ความสุขเพิ่ม',
-  ] },
-  { v: '2026-11-23d', d: '23 พ.ย.', items: [
-    '📱 แก้ iPhone/iPad จอดำและขึ้น "กำลังเชื่อมต่อใหม่" วนไม่หยุด หลังอัปเดตหิมะ (ตอนนี้โหลดเบาลงมาก)',
-  ] },
-  { v: '2026-11-23c', d: '23 พ.ย.', items: [
-    '❄️ ฤดูหนาวมาแล้ว! สนามหญ้าทั้งเมืองกลายเป็นหิมะ ต้นไม้และพุ่มไม้มีหิมะเกาะ',
-    '☂️ ลุงชัยขายร่มย้ายมายืนข้างเสาไฟมุมซ้ายล่างของจัตุรัส (ทางไปร้าน 24 ชม.) เดินเข้าใกล้มีวงกลมเหลือง กดปุ่มใช้งานคุยได้เลย',
-    '👑 ชื่อแอดมินในแชทเป็นสีรุ้ง · แอดมินซ่อนสีชื่อบนหัวได้ในแผง God',
-  ]},
-  { v: '2026-11-23b', d: '23 พ.ย.', items: [
-    '🛋️ ย้ายปุ่มจัดบ้านขึ้นไปไว้เหนือปุ่มอื่น ไม่ซ้อนปุ่มอิโมจิ/ขี่รถแล้ว (ทั้งในบ้านและในลานบ้าน)',
-  ]},
-  { v: '2026-11-23a', d: '23 พ.ย.', items: [
-    '🔑 ล็อกอินด้วย Google บนมือถือ: เลือกบัญชีแล้วกลับเข้าเกมในแท็บเดิม (เดิมเด้งไปแท็บอื่น) · คนที่ผูก Google แล้วกด "เล่นต่อ" ได้เลย',
-    '🚜 เอาไร่ชานเมืองออกจากเกมและแผนที่แล้ว (ประตูทางไปไร่ทางซ้ายของเมืองหายไปด้วย) · ใครค้างอยู่ในไร่ เข้าเกมครั้งหน้าจะกลับมาที่เมือง',
-  ]},
-  { v: '2026-11-22c', d: '22 พ.ย.', items: [
-    '☂️ ร้านสะดวกซื้อมีร่มขายแล้ว ซื้อได้ทุกเวลา (ลุงชัยยังมาขายตอนฝนตกเหมือนเดิม)',
-    '🍳 ทำอาหารที่ครัวใหญ่ไม่บวก EXP อาชีพอื่นแล้ว (ได้อาหาร + ทิปเหมือนเดิม)',
-    '💼 ลาออกจากพนักงานบริษัทเอง เลเวลไม่หายแล้ว (ถ้าโดนไล่ออกยังเริ่มใหม่)',
-    '🧑‍🤝‍🧑 ภารกิจพาลูกค้า: ลูกค้าเดินลัดตามเรา ไม่เดินย้อนกลับไปทางเก่าแล้ว',
-    '💇 ย้อมผมติดทั้งหัว ไม่เหลือ 2 สี (ชุดจีน ชุดเซิร์ฟ ฯลฯ)',
-    '🪧 ป้ายทางเข้าหมู่บ้านจัดสรรกดอ่านได้แล้ว · 🛋️ ปุ่มจัดบ้านไม่ซ้อนปุ่มอิโมจิแล้ว',
-  ]},
-  { v: '2026-11-22b', d: '22 พ.ย.', items: [
-    '🔮 แม่หมอจันทรามายืนหน้าเต็นท์แล้ว (เดิมโดนเต็นท์บังมองไม่เห็น)',
-    '🃏 หน้าดูดวงใหม่: เลือกไพ่คว่ำ 3 ใบ (การเงิน/การงาน/ความรัก) แล้วไพ่พลิกเปิดพร้อมคำทำนาย',
-    '👁️ แม่หมอแม่นขึ้น: มองเห็นชีวิตจริงของคุณในเมือง (เงินเข้าออก หนี้ งาน คนในโทรศัพท์ สัตว์เลี้ยง) + เลขนำโชคและสีมงคลประจำวัน',
-  ] },
-  { v: '2026-11-22', d: '22 พ.ย.', items: [
-    '🔮 เปิดเต็นท์แม่หมอจันทรา กลางเมือง: เลือกดูการเงิน การงาน หรือความรัก เปิดไพ่ยิปซี 1 ใบ 50 LC วันละครั้ง ไพ่ดีรับโบนัส 30 LC',
-    '👗 ชุดใหม่ "ชุดแม่หมอพยากรณ์" ที่ร้านแฟชั่น (💎300)',
-  ] },
-  { v: '2026-11-21c', d: '21 พ.ย. (รอบ 74)', items: [
-    '⚡ ไฟล์เกมเล็กลง โหลดเข้าเกมเร็วขึ้น (โดยเฉพาะเน็ตมือถือ)',
-  ] },
-  { v: '2026-11-21b', d: '21 พ.ย. (รอบ 73)', items: [
-    '📣 แอดมินกดคัดลอกข่าวอัปเดตไปโพสต์ในกลุ่มเฟสได้ในคลิกเดียว (⚙️ → โพสต์ข่าวลงเฟส)'] },
-  { v: '2026-11-21a', d: '21 พ.ย. (รอบ 72)', items: [
-    '📱 <b>แก้ iPhone เด้งออก/หน้าเว็บมีปัญหา</b>: ภาพตัวละครแยกเป็นไฟล์เล็กตามชุด โหลดเฉพาะชุดที่มีคนใส่อยู่ใกล้ๆ ใช้หน่วยความจำน้อยลงมาก',
-    '⚡ เจอผู้เล่นคนอื่นแล้วไม่กระตุก (ถ้าชุดยังโหลดไม่เสร็จ จะเห็นใส่ชุดธรรมดาแป๊บเดียว)'] },
-  { v: '2026-11-20l', d: '20 พ.ย. (รอบ 71)', items: [
-    '🐺 <b>คืนหมาป่าโฉมใหม่</b>: คนที่โดนกัดจะกลายเป็น<b>หมาป่าลูกน้อง</b> ช่วยล่าคนอื่นต่อ · มนุษย์จะไม่เห็นใครบนมินิแมพ',
-    '👃 สกิลหมาป่า (แทนปุ่มเดิม): <b>ดมกลิ่น</b> (แทนกระเป๋า) มนุษย์ขึ้นจุดแดงบนแผนที่ + ลูกศรชี้ 8 วิ · <b>วิ่งไว</b> (แทนปุ่มวิ่ง) 5 วิ · <b>เรียกสมุน</b> (แทนปุ่มใช้งาน) หมาป่า 2 ตัวมาช่วยไล่ 20 วิ',
-    '💰 มนุษย์รอดถึงเช้าได้รางวัลเต็ม · ถ้ากัดหมดเมือง หมาป่าแบ่งเงินกัน โฮสได้มากสุด ที่เหลือตามจำนวนที่กัด'] },
-  { v: '2026-11-20k', d: '20 พ.ย. (รอบ 70)', items: [
-    '⚡ <b>ลดแลค</b>: เซิร์ฟเวอร์ไม่ค้างตอนบันทึกข้อมูลแล้ว (เดิมกระตุกพร้อมกันทุก 15 วินาที) · ส่งข้อมูลผู้เล่นน้อยลง',
-    '📱 มือถือจอ 90/120Hz วาดภาพไม่เกิน 60 เฟรม เครื่องไม่ร้อน ลื่นนานขึ้น'] },
-  { v: '2026-11-20j', d: '20 พ.ย. (รอบ 69)', items: [
-    '🐺 หมาป่ามีรูปใหม่ วาดเต็มตัว เดิน/วิ่งได้ทุกทิศ · มี<b>เส้นขอบสีม่วง</b>รอบตัว มองเห็นง่ายแม้กลางคืน',
-    '🌕 การ์ดเตือนคืนจันทร์เต็มดวงมีภาพใหม่'] },
-  { v: '2026-11-20i', d: '20 พ.ย. (รอบ 68)', items: [
-    '🎈 ร้านลูกโป่งลุงโป่งย้ายไปอยู่ที่<b>สวนสนุก</b> (ถนนร้านค้าด้านใต้) · ลูกโป่งที่ซื้อแล้วยังถือได้เหมือนเดิม',
-    '👗 ร้านแฟชั่นเลิกขายชุดสีพิเศษ (ใครซื้อไปแล้วยังใส่ได้จากกระเป๋า)',
-    '🚁 เฮลิคอปเตอร์ส่วนตัวในโชว์รูม ล็อกไว้ก่อน เร็วๆ นี้เปิดขาย'] },
-  { v: '2026-11-20h', d: '20 พ.ย. (รอบ 67)', items: [
-    '🌕🐺 <b>คืนหมาป่า</b> ทุกคืนจันทร์เต็มดวง 21:00 น. สุ่มคนในเมืองกลายเป็นหมาป่า ไล่ขย้ำคนอื่น · หมาป่ายืนนิ่งเกิน 3 วิ คำสาปหลุดไปหาคนใหม่ · รอดถึงเช้าได้รางวัลเต็ม ถ้าหมาป่ากินหมด โฮสหมาป่าได้ส่วนแบ่งมากสุด',
-    '💼 <b>อาชีพใหม่ 6 อาชีพ</b>: 🧒 เด็กวัด · ⚱️ สัปเหร่อ (หน้าประตูวัด) · 🔧 ช่างซ่อมรถ (หน้าโชว์รูม) · 😎 นักเลง (ตลาด) · 📷 ช่างภาพ (จัตุรัส) · 📦 พนักงานส่งของ (หน้าคลังสินค้า) ทำภารกิจเดินจริงในเมือง',
-    '📋 ภารกิจใหม่: หมอออกตรวจผู้ป่วย 5 บ้าน · ตำรวจสืบคดีงัดร้านทอง · ช่างซ่อมรถ 3 คัน · ช่างภาพถ่ายภาพ 5 สถานที่ · ส่งพัสดุ 10 ชิ้น',
-    '🎈 <b>ร้านลูกโป่งลุงโป่ง</b> ข้างน้ำพุ ซื้อแล้วถือเดินให้ทุกคนเห็น มีทรงหัวใจ ดาว และลูกโป่งทองคำ',
-    '🔔 ระฆังวัดดังบ่อยขึ้น ได้ยินถึงในเมือง (6 โมงเช้า/6 โมงเย็นตี 3 ครั้ง)',
-    '🆕 แก้หน้าข่าวอัปเดตไม่เด้ง'] },
-  { v: '2026-11-20g', d: '20 พ.ย. (รอบ 66)', items: [
-    '⌨️ <b>พนักงานบริษัท</b>: งานใหม่ "พิมพ์เอกสารตามแบบ" นั่งโต๊ะคอมพิมพ์ให้ตรงต้นแบบ (กดที่บริษัท)',
-    '📦 <b>พนักงานร้านสะดวกซื้อ</b>: งานใหม่ "เติมของและจัดเรียงชั้น" หยิบจากลังวางให้ตรงช่อง',
-    '🥤 <b>พ่อค้า</b>: งานใหม่ "ส่งของเติมตู้กดน้ำ" ทั่วเมือง เติมตู้เต็มได้โบนัส (กดที่โรงประมูล)',
-    '🧟 <b>คืนปล่อยผีโหดขึ้น</b>: ขอบเมืองทั้ง 4 ทิศมีซอมบี้วิ่งไว 2 ตัว + ซอมบี้อ้วน 1 ตัวเฝ้าอยู่ หนีไปหลบขอบแมพไม่รอดแล้ว!',
-    '🧠 ซอมบี้ฉลาดขึ้น: บางตัวไม่วิ่งตามหลัง แต่<b>ดักหน้า</b>ทางที่คุณกำลังวิ่งไป'] },
-  { v: '2026-11-20f', d: '20 พ.ย. (รอบ 65)', items: [
-    '👗 <b>ชุดแฟชั่นใหม่ 11 แบบ</b> ที่ร้านแฟชั่น (มีแบบผู้หญิงด้วย): ชุดนอนลายเสือ · ช่างภาพสายลุย · ชุดกันฝนเหลือง · นักสำรวจป่า · แมวขาวขนฟู · และชุดเพชร 💎 ไก่น้อยกุ๊กกุ๊ก · สายเซิร์ฟฮาวาย · ฮิปฮอปสตรีท · ไทยราชสำนัก · จอมยุทธ์มังกรแดง · อัศวินเกราะเงิน',
-    '🎨 <b>ชุดสีพิเศษ</b> ทั้งชุดใหม่และชุดเก่า แยกเป็นชุดละชิ้น อยู่ในแท็บ 🎨 สีพิเศษ (เปลี่ยนแค่สีผ้า ผิวกับผมเหมือนเดิม)',
-    '👗 ร้านแฟชั่นแบ่งหมวด: ลำลอง · ไทย & เทศกาล · คอสตูม · สีพิเศษ'] },
-  { v: '2026-11-20e', d: '20 พ.ย. (รอบ 64)', items: [
-    '🪪 <b>หน้าข้อมูลผู้เล่นใหม่</b>: โชว์ตัวละครในชุด สัตว์เลี้ยง และรถของคุณไว้อวด (ตัวละครอยู่หน้ารถเสมอ) · กด ✏️ เลือกเองได้จากของที่มี · คนอื่นแตะดูก็เห็น',
-    '🏅 เลือกความสำเร็จที่จะโชว์ได้เอง 3 อัน · หน้าข้อมูลเหลือแค่ทรัพย์สินรวมกับความสำเร็จ ดูสะอาดตา',
-    '🎒 แท็บชุดในกระเป๋าเป็นรูปชุดแบบเดียวกับร้านขายชุด · เอาข้อมูลเบ็ดออกจากกระเป๋า (เปลี่ยนเบ็ดได้ที่ร้านน้าเล็ก)'] },
-  { v: '2026-11-20d', d: '20 พ.ย. (รอบ 63)', items: [
-    '📐 จัดหน้าจอใหม่: รูปโปรไฟล์กับแถบสถานะชิดซ้ายขึ้น · จอแนวนอนแถบสถานะยาวเท่ากล่องเควสต์ · จอแนวตั้งเห็นเงินกับเพชรครบ',
-    '💬 <b>ลากหน้าต่างแชทได้</b> จับที่ปุ่ม ⠿ แล้วลากไปวางตรงไหนก็ได้ (แตะสองครั้งเพื่อคืนที่เดิม)',
-    '🗨️ แชทโลกขึ้นเป็นข้อความบนหัวตัวละครแล้ว',
-    '📖 สมุดภาพปลาแบ่งหมวดตามความหายาก ธรรมดา → ตำนาน',
-    '⭐ <b>ความสำเร็จเล็กๆ 20 อย่าง</b> ไม่มีฉายา แต่ได้เพชร 💎1–3',
-  ] },
-  { v: '2026-11-20c', d: '20 พ.ย. (รอบ 62)', items: [
-    '💎 <b>ร้านเติมเงินแบบใหม่</b> สแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป ระบบตรวจสลิปให้อัตโนมัติ ของเข้าทันที',
-  ] },
-  { v: '2026-11-20b', d: '20 พ.ย. (รอบ 61)', items: [
-    '🖼️ <b>วอลเปเปอร์มือถือ</b> ใส่รูปของตัวเองได้ ปรับซูม เลื่อนซ้าย-ขวา ขึ้น-ลง และความมืดได้ หรือเลือกสีพื้นฐาน (แอปวอลเปเปอร์ในมือถือ)',
-    '📱 จัดแอปในมือถือใหม่เป็นหมวด: ติดต่อ · เงินทอง · ชีวิตประจำวัน · รางวัล · อื่นๆ หาแอปง่ายขึ้น',
-    '📘 <b>LifeBook</b> แอปโซเชียลสีฟ้า รวมไอเดีย (และแจ้งบัค) เพื่อน และงาน ไว้ในแอปเดียว',
-    '😀 ปุ่มอิโมจิกลับมาแล้ว อยู่เหนือปุ่มวิ่ง',
-    '🎨 <b>เลือกสีผิว</b>ได้แล้ว 5 แบบ ฟรี ที่ร้านทำผม 💈',
-    '🏴 หัวหน้าแก๊งเปลี่ยนชื่อแก๊งได้แล้ว 💎300 (บ้านแก๊ง → เปลี่ยนชื่อแก๊ง)',
-    '🧾 ค่าน้ำค่าไฟถูกลงครึ่งหนึ่ง และไม่คิดค่าน้ำค่าไฟช่วงที่ออฟไลน์',
-    '📊 แถบสถานะดูง่ายขึ้น: ไม่มีตัวเลข หลอดอยู่ชิดชื่อ กรอบกว้างขึ้น',
-  ] },
-  { v: '2026-11-20a', d: '20 พ.ย. (รอบ 60)', items: [
-    '⚡ แก้อาการแลค: ส่งข้อมูลระหว่างเกมกับเซิร์ฟน้อยลงราว 3–4 เท่า และตัวละครวาดลื่นขึ้นในที่คนเยอะ',
-    '☂️ ร่มกันฝน! ฝนตกเมื่อไหร่ ลุงชัยจะถือร่มเดินมาขายที่จัตุรัส (มาเฉพาะตอนฝนตก) เก็บไว้ในกระเป๋า ฝนตกตอนอยู่ข้างนอกจะกางให้เอง ไม่เปียก ไม่เป็นหวัด',
-    '💇 แก้สีผมที่ย้อมไม่ขึ้นตอนใส่ชุดทำงานหรือชุดพิเศษ ตอนนี้เห็นสีผมแล้ว (ถ้าใส่หมวก จะเห็นเฉพาะผมใต้หมวก)',
-  ] },
-  { v: '2026-11-19p', d: '19 พ.ย. (รอบ 59)', items: [
-    '💎 เปิดร้านเติมเงิน! กดไอคอน 💎 ข้างมือถือได้เลย',
-    '💖 ฉายาวิ้งวับ "ผู้สนับสนุนเมือง" 30 วัน และ 😇 ชุดเทวดา/นางฟ้า ดูตัวอย่างตัวละครของเราเองก่อนซื้อได้',
-  ] },
-  { v: '2026-11-19o', d: '19 พ.ย. (รอบ 58)', items: [
-    '⚡ ทำงาน/เควสใช้พลังงานน้อยลงราว 30% ทุกอาชีพ',
-    '⏱️ คูลดาวน์เควสอาชีพสั้นลง: ภารกิจ ICU, ตามจับโจร, ตามหาหมา, ภารกิจหมอ และมินิเกมอาชีพ',
-    '🌟 ผู้สมัครนายกได้ชื่อเสียงฟรีจากการทำดีให้เมือง (เก็บขยะ ให้ทาน ทำบุญ รักษาคนไข้ ส่งของ ตั้งใจเรียน รอดคืนปล่อยผี) สูงสุด 6/วัน',
-    '🧟 คืนปล่อยผี: มีรายชื่อผู้รอดเล็กๆ ขอบซ้าย (แตะเพื่อพับ) และประกาศผู้รอดชีวิตตัวใหญ่กลางจอ ผู้รอดได้ป้าย 🏆 เหนือหัว 3 นาที',
-  ] },
-  { v: '2026-11-19n', d: '19 พ.ย. (รอบ 57)', items: [
-    '🎡 <b>สวนสนุกโฉมใหม่ กะทัดรัด</b> เครื่องเล่นทุกอย่างอยู่ใกล้กัน เดินไม่กี่ก้าว · มี<b>ถนนร้านค้า</b> ด้านใต้: 🏪 มินิมาร์ท 24 ชม., ร้านขนม & ของฝาก, ฟู้ดทรัค, รถไอศกรีม, คาเฟ่ และตู้กดน้ำ',
-  ] },
-  { v: '2026-11-19m', d: '19 พ.ย. (รอบ 56)', items: [
-    '💸 <b>ประวัติการเงิน</b> แอพใหม่ในมือถือ ดูได้ว่าเงินเข้า-ออกจากอะไร รายรับ/รายจ่ายวันนี้ และจ่ายอะไรมากสุด',
-    '✏️ <b>บัตรเปลี่ยนชื่อ 💎10</b> กด "แก้ไขชื่อ" ที่หน้าข้อมูลผู้เล่น',
-    '📜 แก้เควสต์รายสัปดาห์ที่ค้าง: เควสต์ของอาชีพเก่าเปลี่ยนเป็นเควสต์ที่ทำได้ · เควสต์ทำอาหาร 26 จาน ลดเหลือ 10 จาน (ความคืบหน้าและรางวัลเท่าเดิม)',
-  ] },
-  { v: '2026-11-19l', d: '19 พ.ย. (รอบ 55)', items: [
-    '🍳 <b>ครัวใหญ่ทำอาหารได้แล้ว ใครก็ทำได้</b> รับออเดอร์ เดินไปตู้วัตถุดิบ เขียง กระทะ หม้อ เตาย่าง แล้วจัดจานเสิร์ฟ (หั่นผักผลไม้ยังเล่นได้เหมือนเดิม) · มีเควสต์ทำอาหารให้ทุกคน',
-    '🧾 <b>ค่าจ้างบอกยอดเข้ากระเป๋าจริง</b> ถ้ามีหักภาษีหรือผ่อนเงินกู้อัตโนมัติ จะบอกว่าหักไปเท่าไร',
-    '🧟 <b>คืนปล่อยผีสู้กันในเมือง</b> สวนสนุก หมู่บ้านจัดสรร และวัด ปิดชั่วคราว ใครอยู่ข้างในจะถูกพากลับเข้าเมือง',
-    '💡 แก้บัค: พิมพ์ไอเดียแล้วข้อความหายก่อนกดโพสต์',
-    '📱 <b>อัปเดตและบทช่วยสอนย้ายไปอยู่ในมือถือ</b>',
-  ] },
-  { v: '2026-11-19k', d: '19 พ.ย. (รอบ 54)', items: [
-    '🧟 <b>ซอมบี้มีขอบแดงชัดๆ</b> และวงแดงกระพริบที่พื้น มองเห็นง่ายในที่มืด',
-    '👀 <b>คืนปล่อยผีมองเห็นชัดขึ้น</b> จอมืดน้อยลง ป้ายแจ้งเตือนเล็กลง อยู่ด้านบน ไม่บังทางวิ่ง',
-    '⏱️ <b>พืชในสวนมีเวลานับถอยหลัง</b> ใต้ต้น พร้อมแถบความคืบหน้า ขึ้นว่า "เก็บได้!" เมื่อโตเต็มที่',
-    '🎒 <b>กระเป๋าจัดหมวดหมู่</b> แยกแท็บ ของ / ชุด & เบ็ด / ข้อมูล และแยกหมวด กิน/ใช้ · ปลา · ผลผลิต · ของอื่น',
-  ] },
-  { v: '2026-11-19j', d: '19 พ.ย. (รอบ 53)', items: [
-    '🧾 <b>ลดภาษีรายได้</b> 30,000 LC แรกต่อวันไม่เสีย ส่วนที่เกินเสียแค่ 5% เกิน 100,000 LC เสีย 10% (เดิม 10% / 20%)',
-    '⛽ <b>ราคาน้ำมันขึ้นลงรายวัน</b> เหมือนปั๊มจริง ไม่เกิน ±15% และโดยรวมถูกลงกว่าเดิม ดูราคาวันนี้และพรุ่งนี้ได้ที่หน้าสถิติ',
-    '📉 <b>วันที่เศรษฐกิจซบเซา รัฐลดภาษีครึ่งหนึ่ง</b> ภาษีไม่มีวันสูงกว่าปกติ',
-  ] },
-  { v: '2026-11-19i', d: '19 พ.ย. (รอบ 52)', items: [
-    '📝 <b>ควิซระหว่างนั่งเรียน</b> มีคำถามเด้งขึ้นมาให้ตอบ ตอบถูกเรียนจบคาบเร็วขึ้น ตอนอาจารย์เรียกตอบถูกได้โบนัสเงินด้วย ตอบผิดไม่เสียอะไร',
-    '🔔 <b>แจ้งเตือนกลางจอเล็กลง</b> เป็นแถบเล็กๆ ไม่บังหน้าจอ',
-    '🐦 <b>เหตุการณ์สุ่มในห้องเรียน</b> นกบินเข้าห้อง เจอเหรียญใต้โต๊ะ เพื่อนส่งโน้ต หรือแบ่งขนมให้',
-  ] },
-  { v: '2026-11-19h', d: '19 พ.ย. (รอบ 51)', items: [
-    '🎡 <b>ย้ายทางเข้าสวนสนุกมาใกล้ๆ</b> อยู่ข้างถนนสายกลางใต้ลานเมือง เดินจากจุดเกิดไม่กี่ก้าว พร้อมซุ้มประตูใหม่ ตกแต่งลูกโป่ง ซุ้มตั๋ว และซุ้มขนม',
-  ] },
-  { v: '2026-11-19g', d: '19 พ.ย. (รอบ 50)', items: [
-    '🤧 <b>ป่วยยากขึ้น</b> โอกาสติดหวัด/ไข้หวัดใหญ่/อดนอนลดลงครึ่งหนึ่ง',
-    '🛡️ <b>ภูมิคุ้มกันนานขึ้น</b> หายป่วยแล้วกันป่วยซ้ำ 20 นาที (ออกจากโรงพยาบาล 30 นาที)',
-    '⚠️ <b>มีเตือนก่อนป่วย</b> ตากฝนใกล้เปียก หรือยืนใกล้คนป่วย จะมีข้อความเตือนให้หลบ',
-    '😌 <b>ไข้หวัดหายเองได้</b> นั่งหรือนอนพักในอาคารต่อเนื่อง 1 นาที',
-  ] },
-  { v: '2026-11-19f', d: '19 พ.ย. (รอบ 49)', items: [
-    '🌳 <b>ร้านต้นไม้เปิดแล้ว</b> (แทนร้านดอกไม้) จัดร้านเป็นระเบียบ ขายต้นไม้ในบ้านและของแต่งสวน คุยกับป้าสายใจได้เลย',
-    '🏡 <b>อสังหาริมทรัพย์เปิด 24 ชั่วโมง</b>',
-    '🖼️ <b>กรอบสายรุ้งกับนีออนวางขายแล้ว</b> 12,000 LC ที่เมนูกรอบรูป',
-    '😇 <b>ชุดเทวดา/นางฟ้ามีแอร่า</b> เทวดามีห่วงเรืองแสงกับขนนกร่วง นางฟ้ามีประกายดาวสีชมพู',
-    '🌾 <b>รูปพืชผักแบบวาดใหม่</b> ข้าว ข้าวโพด พริก ทุเรียน และพืชใหม่ในสวนบ้าน',
-    '🐞 แก้บัค: ที่นั่งบางตัวที่ลุกไม่ได้ (ติดกำแพง) ตอนนี้ขยับออกได้แล้ว',
-  ] },
-  { v: '2026-11-19e', d: '19 พ.ย. (รอบ 48)', items: [
-    '🌱 <b>ทุกคนปลูกผักในสวนบ้านได้แล้ว!</b> ซื้อ🟫 แปลงดินที่ร้านเฟอร์นิเจอร์ (แท็บสวน) วางต่อกันเป็นแปลงในสวนหลังบ้าน แล้วแตะแปลงเพื่อปลูก',
-    '💧 ผักต้อง<b>รดน้ำ</b> ไม่รดจะโตช้าลงครึ่งหนึ่ง แตะแปลงแล้วกด รดน้ำทั้งแปลง · ดินที่รดแล้วจะเป็นสีเข้ม ฝนตกก็รดให้',
-    '💦 <b>สปริงเกลอร์</b> ทองแดง (3×3) และอิริเดียม (5×5) วางกลางแปลงแล้วรดน้ำรอบตัวให้เอง ตอนวางจะเห็นกรอบสีฟ้าว่ารดถึงช่องไหน',
-    '🌿 ต้นผักโตให้เห็นทีละขั้น: เมล็ด → ต้นอ่อน → ใบเต็ม → ออกดอก → ผลสุก',
-    '🌾 อาชีพเกษตรกรปิดแล้ว ใครเป็นเกษตรกรอยู่จะกลับมาว่างงาน (เลือกอาชีพใหม่ได้) และได้คืนค่าสวนที่ไร่เต็มจำนวน',
-  ] },
-  { v: '2026-11-19d', d: '19 พ.ย. (รอบ 47)', items: [
-    '🛋️ <b>จัดบ้านใหม่!</b> กดปุ่มจัดบ้านในบ้าน แล้ว<b>แตะของในห้อง</b>เพื่อหยิบย้ายได้เลย · ปุ่ม 📦 เปิดคลังของ',
-    '🗂️ คลังเฟอร์นิเจอร์แบ่งเป็นหมวดเหมือนร้าน มีรูปของจริง ของซ้ำรวมเป็นใบเดียวพร้อมตัวเลขจำนวน',
-    '🧱 วางของทะลุกำแพงไม่ได้แล้ว (เงาจะเป็นสีแดงถ้าวางตรงนั้นไม่ได้)',
-    '🟫🎨 ร้านเฟอร์นิเจอร์ขาย<b>พื้น</b>และ<b>วอลเปเปอร์ผนัง</b>แล้ว ซื้อครั้งเดียว เลือกแต่งแยกแต่ละชั้นได้',
-  ] },
-  { v: '2026-11-19z', d: '19 พ.ย. (รอบ 46)', items: [
-    '🧟 <b>คืนปล่อยผี!</b> ทุกวันที่ 13 เวลา 20:00 น. ซอมบี้จะบุกเมือง มีเวลา 60 วินาทีให้ออกจากอาคาร ใครอยู่ข้างในจะโดนรุมแล้วฟื้นที่จัตุรัส',
-    '🏃 ซอมบี้มาเป็นระลอกตามจุดที่มีผู้เล่น ทั้งในเมือง ไร่ หมู่บ้าน สวนสนุก วัด และสวนหลังบ้าน ระวัง <b>ซอมบี้วิ่ง</b> กับ <b>ซอมบี้ยักษ์</b> ระลอกสุดท้าย',
-    '🚪 ระหว่างคืนปล่อยผี ประตูทุกอาคารถูกปิดตาย ต้องหนีอยู่ข้างนอกเท่านั้น จุดแดงบนแผนที่เล็กคือซอมบี้',
-    '📜 รอดถึงฟ้าสาง รับ <b>จดหมายผู้รอดชีวิต</b> 5,000 LC + 💎5 และฉายา «ผู้รอดชีวิต» / «นักล่าซอมบี้» (รอด 5 ครั้ง)',
-  ] },
-  { v: '2026-11-19h', d: '19 พ.ย. (รอบ 45)', items: [
-    '🎡 <b>สวนสนุกเปิดให้เล่นฟรี!</b> ทุกเครื่องเล่นไม่ต้องซื้อตั๋วแล้ว',
-    '✕ <b>ยกเลิกเควสได้ทุกที่</b> กดกากบาทบนแถบเควส (ตามหาหมา จับโจร ภารกิจอาชีพ)',
-    '🚑 หมดสติรอบที่ 2 ของวันขึ้นไป ฟื้นเร็วขึ้น: เริ่มที่ 10 วินาที แล้วค่อยๆ นานขึ้น สูงสุด 30 วินาที',
-    '🛋️ <b>จัดบ้านแบบใหม่</b> ไม่มีแถบบังกลางจอแล้ว ใช้ปุ่มขวาล่าง: ✓ วาง · ✕ ยกเลิก · 🔄 หมุน · 📦 เก็บ · ระหว่างจัดบ้านพลังงาน ความอิ่ม เลือด ความสุขไม่ลด',
-    '🛏️ <b>ย้ายเตียงประจำบ้านได้แล้ว</b> (อยู่ในรายการจัดบ้าน วางได้ที่ชั้น 1)',
-    '🏴 <b>แชทแก๊ง</b> แท็บใหม่ข้างแชทโลก ข้อความสีส้ม เห็นแค่สมาชิกแก๊ง',
-  ] },
-  { v: '2026-11-19g', d: '19 พ.ย. (รอบ 44)', items: [
-    '🎫 <b>ลอตเตอรี่มาแล้ว!</b> แอปใหม่ในมือถือ ใบละ 100 LC ออกทุกวันที่ 1 และ 16 เวลา 16:00 น. รางวัลที่ 1 3,000,000 LC · 3 ตัวท้าย · 2 ตัวท้าย · ถูกรางวัลรับเงินที่จดหมาย (ไอเดียจากคุณ Tood 💡)',
-    '👑 <b>ฉายาเศรษฐี</b> ซื้อได้ที่หน้าเปลี่ยนฉายา ตั้งแต่ 1 LC ล้าน ถึง 100 LC ล้าน',
-    '🧾 <b>ภาษีรายได้รายวัน:</b> 20,000 LC แรกของวันไม่เสีย · ส่วนที่เกินเสีย 10% · เกิน 60,000 LC เสีย 20% · ดูยอดได้ที่ข้อมูลผู้เล่น',
-    '⛽ <b>ค่าน้ำมัน:</b> ขี่รถส่วนตัวเสียค่าน้ำมันตามระยะทาง รถยิ่งแรงยิ่งกินน้ำมัน (รถไรเดอร์กับรถสายตรวจฟรี)',
-    '🥤 เครื่องดื่มชูกำลังกลับมาเพิ่มพลังงาน +20 ดื่มได้วันละ 3 ขวด',
-    '⚖️ ปรับสมดุลรายได้อาชีพ: ออฟฟิศและไรเดอร์ได้เงินเพิ่ม 25% · เคสตำรวจจ่ายตามระยะทาง · หมอไม่อยู่หน้าจอไม่ได้เงินเดือน · หั่นผักได้วันละไม่เกิน 3,000 LC',
-  ] },
-  { v: '2026-11-19f', d: '19 พ.ย. (รอบ 43)', items: [
-    '🪑 <b>นั่งพักได้พลังงานคืนนิดหน่อย</b> (นั่งต่อเนื่อง 10 วินาทีขึ้นไป ฟื้นได้ถึง 50%) · อยากเต็มหลอดต้องนอนเตียงหรือไปสวนสนุก · ขอบคุณไอเดียจากคุณสมรศรี 💡',
-    '🏷️ <b>ซ่อนป้ายเหนือหัวได้</b> ที่ ⚙️ ตั้งค่า: แสดงทั้งหมด / แค่ชื่อ / ซ่อนหมด (เหลือแต่ตัวละครกับข้อความแชท) · ไอเดียจากคุณสมรศรีเช่นกัน',
-    '🖼️ กรอบรูปไม่บังหน้าแล้ว · รูปโปรไฟล์คมขึ้น (อัปรูปใหม่อีกครั้งเพื่อให้ได้รูปคม)',
-    '🏪 ปรับสมดุลตลาด: ของที่วางขายครบ 2 ชั่วโมงแล้วไม่มีคนซื้อ ตลาดรับซื้อที่ 40% ของราคาตลาด (ดีกว่าขาย NPC แต่ขายให้ผู้เล่นด้วยกันได้ราคาดีที่สุด)',
-  ] },
-  { v: '2026-11-19e', d: '19 พ.ย. (รอบ 42)', items: [
-    '👗 <b>ชุดใหม่ 12 แบบ</b> ที่ร้านแฟชั่น! ชุดนักเรียนไทย ลูกเสือ สงกรานต์ ล้านนา ผ้าซิ่น นักมวยไทย กระต่ายชมพู ตรุษจีน/กี่เพ้า ลูกทุ่งกากเพชร ไทยจักรี · ชุดชายกับหญิงแยกแบบกัน ร้านจะโชว์เฉพาะชุดที่ใส่ได้',
-    '😇 <b>ชุดเทวดา / นางฟ้า</b> ราคาพิเศษ 💎200',
-    '🎅 <b>ของขวัญปีใหม่!</b> ชาวเมืองทุกคนที่เข้าเล่นภายใน 31 ธ.ค. 2569 รับ <b>ชุดซานต้า</b> ฟรี ไม่มีขาย ดูที่จดหมาย ✉️',
-  ] },
-  { v: '2026-11-19d', d: '19 พ.ย. (รอบ 41)', items: [
-    '🏛️ <b>ระบบนายกเมือง!</b> เลือกตั้งทุก 4 สัปดาห์ (แอป 🏛️ ในมือถือ) · ลงสมัครได้ตั้งแต่ Lv.8 โหวตได้ตั้งแต่ Lv.5 · นายกได้ฉายา เงินเดือนรายวัน เลือกนโยบายเมือง และประกาศได้วันละครั้ง',
-    '🏷️ ชื่อ แก๊ง และฉายา ไม่ซ้อนกันแล้ว · ป้ายแก๊งเล็กลงเท่าฉายา',
-    '🔋 <b>พลังงาน:</b> อาหารไม่เพิ่มพลังงานแล้ว · นั่งพักไม่ฟื้นพลังงานกับเลือด · พลังงานหมดให้ไปเล่นสวนสนุกหรือนอนเตียงที่บ้าน · มี <b>»»</b> ขึ้นหลังหลอดเวลากำลังฟื้นเร็ว',
-    '🎡 <b>สวนสนุกโฉมใหม่</b> เล็กลง เดินง่าย จัดสวยขึ้น · เครื่องเล่นฟื้นพลังงานและเลือด <b>เร็วขึ้น 4 เท่า</b> · สระว่ายน้ำเดินว่ายไปมาได้ · ร้านขายของในสวนสนุก (ป๊อปคอร์น สายไหม ลูกโป่ง ตุ๊กตา ฯลฯ)',
-    '🐶 ตั้งชื่อสัตว์เลี้ยงได้ · ใส่/ถอดสายจูงได้ (ซื้อสายจูงที่ร้านสัตว์เลี้ยง)',
-    '🏠 ซื้อบ้านได้บ้านโล่ง มีเตียงให้ แต่งเองได้เต็มที่ · <b>เพื่อนกดเข้าชมบ้านได้แล้ว</b> (จากรายชื่อเพื่อน)',
-    '💡 แอปใหม่ <b>ไอเดียทำเกม</b> เสนอไอเดีย กดถูกใจ คอมเมนต์ได้ · เอาแชทออกจากมือถือแล้ว',
-    '✉️ มีซองจดหมายเด้งบนจอเวลามีจดหมายใหม่ · เปลี่ยนฉายา/กรอบรูปเปิดเป็นหน้าใหม่ กดกลับได้',
-    '✨ ชุดไทยทองคำมีออร่าแล้ว · รถหลายคันที่เคยขี่ถอยหลัง หันถูกทางแล้ว',
-    '🚁 เฮลิคอปเตอร์กู้ภัยแดงเลิกขาย · เฮลิคอปเตอร์ขาวราคา 💎10,000',
-    '🏪 <b>ตลาดกลาง:</b> NPC เลิกขายของแล้ว · สั่งของที่ผู้เล่นวางขายได้ในแอปเดลิเวอรี (แท็บ 🏪 ของจากตลาด) ไรเดอร์รับไปส่ง · ของที่วางขายครบ 2 ชั่วโมงแล้วไม่มีคนซื้อ ตลาดรับซื้อให้ (40% ของราคาตลาด)',
-    '🎟️ <b>ชวนเพื่อน!</b> แชร์โค้ดของคุณ เพื่อนได้ 🥚 ไข่สัตว์เลี้ยง 1 ใบ · เมื่อเพื่อนเล่นครบ 30 นาที คุณได้ 🥚 ไข่สุ่ม + 💎10 (สูงสุด 20 คน) รับที่จดหมาย',
-    '🐣 ไข่สัตว์เลี้ยง: เปิดในกระเป๋าแล้วฟักเป็นสัตว์ที่ยังไม่มี',
-    '🐞 แก้ตัวเลขส่งงานบริษัทเป็น 0 · แก้นั่งเก้าอี้รัวๆ ปั๊มความสุข · แก้ขี่รถลงสระในสวนสนุก · ขี่รถตกปลาไม่ได้แล้ว (ลงจากรถก่อน)',
-  ] },
-  { v: '2026-11-19c', d: '19 พ.ย. (รอบ 40)', items: [
-    '🛕 <b>ทางเข้าวัดใหม่!</b> วัดหลังใหญ่ตั้งอยู่บนสนามหญ้าใต้บ่อน้ำในเมือง (ทางเดินหินจากถนนเส้นล่าง) เดินเข้าบันไดกลางเพื่อเข้าวัด',
-    '🙏 วัดมีชีวิตขึ้น: ญาติโยมเดินไหว้พระ นกพิราบเดินจิกพื้นลาน (เดินเข้าใกล้แล้วบินหนี) ปลาคาร์ปว่ายในสระบัว ผีเสื้อบินรอบกระถางดอกไม้',
-    '🎡 สวนสนุกคึกคัก: ครอบครัวเดินเที่ยว เด็กๆ ถือลูกโป่ง คนขายลูกโป่ง ธงราวประดับ (กลางคืนไฟกระพริบ) ฟองสบู่ข้างม้าหมุน ลานอาหารมีรถขายอาหาร ไอศกรีม และโต๊ะนั่งกิน',
-    '🔪 <b>อาชีพเชฟปิดแล้ว</b> (ใครเป็นเชฟจะกลับมาว่างงาน เลือกอาชีพใหม่ได้) · ที่ครัวใหญ่มีเกมใหม่ <b>หั่นผักผลไม้</b> ใครก็เล่นได้ ปาดนิ้วฟันให้ขาด ฟันหลายลูกได้คอมโบ ระวังระเบิด 💣',
-    '🎣 ตกปลา: กรอสายเข้ามาจนสุดแล้วปลาขึ้นฝั่งเลย ไม่ต้องกดยกอีกรอบ',
-    '🪪 สอบใบขับขี่/ต่ออายุ ย้ายไปที่ <b>โชว์รูมรถ</b> แล้ว',
-    '👗 ร้านแฟชั่นขายเฉพาะชุดพิเศษ (เลิกขายเสื้อกับกางเกงแยกชิ้น)',
-    '🔋 มือถือร้อน/แบตหมดไว: เพิ่ม <b>โหมดประหยัดแบต</b> (เปิดเองบนมือถือ ปิดได้ที่ ⚙️ ตั้งค่า) · แก้อาการเกมค้างตอนเน็ตสะดุด: ต่อใหม่ให้เองภายในไม่กี่วินาที · เอาแอปเพลงออกจากมือถือในเกม',
-  ] },
-  { v: '2026-11-19b', d: '19 พ.ย. (รอบ 39)', items: [
-    '🛕 วัดโฉมใหม่! ทางเข้าวัดย้ายมาอยู่ริมทะเลสาบ ใต้ถนนฝั่งซ้ายของเมือง เป็นซุ้มวัดหลังใหญ่สีทองอร่าม เดินเข้าประตูกลางได้เลย',
-    '🏯 ในวัดวาดใหม่ทั้งหมด: พระอุโบสถ เจดีย์ทอง ศาลาไม้ หอระฆัง ร้านค้าวัด · มีสระบัว ต้นโพธิ์ใบไม้ร่วง กระถางธูปควันลอย และโคมไฟส่องทางตอนกลางคืน',
-    '🙏 มีพระกับสามเณรเดินอยู่ในวัด · ระฆังดังเองตอน 6 โมงเช้ากับ 6 โมงเย็น · นั่งชมสระบัวได้ที่มุมสระทั้ง 4 มุม',
-    '🧡 ผู้เล่นที่เป็นพระได้ชุดจีวรตัวใหม่ เดินได้ทุกทิศ · หลวงพ่อเย็นมีรูปของท่านแล้ว',
-    '🧧 ของใหม่ที่ร้านค้าวัด: ผ้ายันต์นำโชค พกติดตัวไว้ ไหว้พระแล้วได้พรนานขึ้น 2 เท่า',
-  ] },
-  { v: '2026-11-19a', d: '19 พ.ย. (รอบ 38)', items: [
-    '🛕 แผนที่ใหม่! <b>วัด Lifetown</b> ทางเข้าอยู่สุดขอบเมืองฝั่งซ้าย (ตรงกลาง) หรือนั่งแท็กซี่ไปก็ได้',
-    '🏯 ในวัดมีโบสถ์ เจดีย์ทององค์ใหญ่ ศาลาโล่งให้นั่งเล่น ลานดินทราย และร้านค้าวัด (ชุดธูปเทียน พวงมาลัย ข้าวต้มมัด ขนมไทย น้ำลำไย)',
-    '🙏 ไหว้พระในโบสถ์ ได้รับพร 20 นาที รายได้ทุกอย่าง +5% · เขย่าเซียมซีหน้าโบสถ์ · ตีระฆังได้ทุกคน เสียงดังทั้งวัด 🔔',
-    '🧡 อาชีพใหม่ <b>พระ</b> สมัครกับหลวงพ่อเย็นที่หน้าโบสถ์ · ตื่นเช้าออกบิณฑบาต 05:00–10:00 เดินรับบาตรตามจุดสีทองในเมืองแล้วกลับวัดรับปัจจัย',
-    '🍚 พระฉันอาหารได้แค่ช่วงเช้าถึงเที่ยง (ดื่มน้ำได้) แต่หิวช้ากว่าคนทั่วไป · ผู้เล่นใส่บาตรพระได้ กดที่ตัวพระแล้วเลือกอาหาร ได้บุญ+ได้พร',
-  ] },
-  { v: '2026-11-18f', d: '18 พ.ย. (รอบ 37)', items: [
-    '🏘️ ระบบบ้านใหม่! ทุกคนมีบ้านของตัวเองได้ ไม่จำกัด 12 หลังอีกต่อไป · ซื้อกับคุณจิ๋ม สำนักงานอสังหาฯ (ทางเข้าหมู่บ้าน)',
-    '🏠 เลือกขนาดได้ 3 แบบ: บ้านเล็ก 20,000 LC · บ้านกลาง 65,000 LC (2 ชั้น) · บ้านใหญ่ 160,000 LC (3 ชั้น) และเลือกหน้าตาบ้านได้ 6 แบบ',
-    '✨ หมู่บ้านคือบ้านของคนที่ออนไลน์อยู่! ตอนคุณเข้าเกม บ้านของคุณจะไปตั้งบนแปลงว่าง ออกเกมแล้วบ้านก็หลบไปก่อน (ของในบ้านอยู่ครบ)',
-    '👥 ไปเยี่ยมบ้านเพื่อนได้ (เพื่อนต้องบันทึกเบอร์คุณไว้) · ระบบเช่าบ้านปิดแล้ว คืนค่าเช่าที่เหลือให้อัตโนมัติ · เจ้าของบ้านเดิมได้บ้านแบบใหม่พร้อมของครบ',
-  ] },
-  { v: '2026-11-18e', d: '18 พ.ย. (รอบ 36)', items: [
-    '👮 ตำรวจ: เคสใหม่ 🚨 ตามจับโจร! รับแจ้งเหตุที่สถานี แล้วขับรถสายตรวจไปตามจุดแดงบนแผนที่ โจรชื่อสีแดง ถึงตัวก็จับได้ (จับไวได้โบนัส)',
-    '🔍 ตำรวจ: เกมจับผิดภาพหาโจรปลอมตัว 5 ภาพ · 🎯 เกมซ้อมยิงเป้า (ห้ามยิงป้ายพลเมือง) ได้ค่าแรงตามคะแนน',
-    '🧾 อาชีพใหม่: พนักงานซูเปอร์มาร์เก็ต! สมัครกับพี่แนนที่ร้านสะดวกซื้อสาขาถนนเหนือ ไม่ต้องมีวุฒิ · ยืนแคชเชียร์ คิดเงินแล้วเลือกเงินทอนให้ถูก',
-    '🥬 เชฟ: เปลี่ยนจากเกมแข่งทำอาหาร เป็นเกมวิ่งเก็บผัก กระโดดข้ามน้องหมาน้องแมว เก็บผักได้มากได้เงินมาก (นับเป็นเควสปรุงอาหาร)',
-    '🔑 ผูกบัญชี Google ได้ที่ ตั้งค่า แล้วเข้าเกมด้วยปุ่ม Google ไม่ต้องจำ ID/PIN',
-    '🐞 แก้หน้าสถานีตำรวจเปิดไม่ขึ้นสำหรับตำรวจ',
-  ] },
-  { v: '2026-11-18d', d: '18 พ.ย. (รอบ 35)', items: [
-    '🛵 ซ้อนท้ายเพื่อนได้แล้ว! แตะที่เพื่อนที่ขี่มอไซค์/ขับรถ แล้วกด "ขอซ้อนท้าย" หรือ "ขอขึ้นรถ" (มอไซค์ซ้อนได้ 1 คน · รถยนต์ 3 คน · รถตู้ 5 คน) กดปุ่มใหญ่ "ลงรถ" เพื่อลง',
-    '🔥 ขี่มอไซค์แล้วกดปุ่มใหญ่ = สับโดด! ยกล้อหน้าโชว์เท่ๆ',
-    '💁 พี่ฟ้า จุดแนะนำเมือง ยืนข้างน้ำพุกลางเมือง ถามได้ทุกเรื่อง หาเงิน อาชีพ พลังงาน ที่เที่ยว และให้พี่ฟ้าชี้ทางไปที่ต่างๆ ได้',
-    '⚡ รับออเดอร์ไรเดอร์ และแข่งกับไรเดอร์ส้ม ใช้พลังงานแล้ว (ทุกงานและเควสใช้พลังงาน)',
-  ] },
-  { v: '2026-11-18c', d: '18 พ.ย. (รอบ 34)', items: [
-    '🎡 สวนสนุกโฉมใหม่! ม้าหมุน ชิงช้าสวรรค์ รถไฟเหาะ รถบั๊ม บูธยิงเป้า และสระว่ายน้ำ เปลี่ยนเป็นภาพวาดใหม่ทั้งหมด พร้อมซุ้มประตูทางเข้าสวนสนุก',
-    '🛵 ไรเดอร์ที่รับออเดอร์ไว้ เข้าไปรับอาหารได้แม้ร้านอาหารปิดแล้ว · ไรเดอร์ส้มมาแย่งลูกค้าถี่ขึ้น',
-    '🚓 ตำรวจได้รถสายตรวจขับฟรี 1 คัน (ถูกยึดคืนเมื่อเปลี่ยนอาชีพ)',
-    '😀 พิมพ์อีโมจิในแชท จะลอยขึ้นเหนือหัวตัวละคร',
-    '💬 เพิ่มแชท "รวม" (แชทโลก + คนใกล้ๆ ไม่มีข้อความระบบ) ไว้ช่องแรก',
-    '🚕 เปิดบริการแท็กซี่! โทร 888-888 หรือกดแอพแท็กซี่ในมือถือ เลือกปลายทาง รถมารับถึงที่แล้วพาไปส่งหน้าประตู (ค่าโดยสารตามระยะทาง)',
-    '🎡 ย้ายทางเข้าสวนสนุกไปไว้สุดถนนเส้นหลักด้านใต้ของเมือง',
-    '🎣 เพิ่มเสียงตกปลา: เหวี่ยงเบ็ด ทุ่นตกน้ำ ปลาวิ่ง สายขาด และตอนได้ปลา',
-  ] },
-  { v: '2026-11-18b', d: '18 พ.ย. (รอบ 33)', items: [
-    '🎡 <b>เปิดแมพใหม่ สวนสนุก!</b> เดินไปที่ป้าย 🎡 สุดถนนเส้นกลางทางใต้ของเมือง แล้วกดเข้า',
-    '🎠 ม้าหมุน · 🎡 ชิงช้าสวรรค์ · 🎢 รถไฟเหาะ · 🏊 สระว่ายน้ำ · 🚗 รถบั๊มพ์ · 🎯 เกมยิงเป้า เล่นได้จริง ซื้อตั๋วแล้วขึ้นเล่น ได้ <b>⚡ พลังงาน ❤️ เลือด 😊 ความสุข ทุกวินาที</b> แต่ละเครื่องให้ไม่เท่ากัน เดินออกเมื่อไหร่ก็ลง',
-    '🚗 <b>รถบั๊มพ์ขับเองได้จริง</b> ขับไปชนคนอื่นแล้วเด้งกระเด็น (กดปุ่มใหญ่เพื่อลงจากรถ) · 🏊 กระโดดลงสระน้ำกระจาย ว่ายแล้วมีระลอกน้ำ · 🎠🎡 เห็นคนนั่งหมุนไปกับม้าหมุนและชิงช้าสวรรค์ มีชาวเมืองมานั่งเล่นด้วย',
-    '⚡ ทำงานและทำเควสต์ใช้พลังงานมากขึ้น 30% ไปเติมพลังที่สวนสนุกกันนะ'] },
-  { v: '2026-11-18a', d: '18 พ.ย. (รอบ 32)', items: [
-    '⚖️ <b>ปรับสมดุล</b>: วิ่งช้าลง (รถทุกคันเร็วกว่าวิ่งแล้ว) · อาชีพหมอได้เงินน้อยลง (เงินเวร ค่าช่วยชีวิต และเคส ICU ลดลง เคสถัดไปรอนานขึ้น) · 🎣 ตกปลาง่ายขึ้น (ปลากินเบ็ดไวขึ้น จังหวะตวัดกว้างขึ้น สายขาดยากขึ้น ยกปลาขึ้นง่ายขึ้น) · 🥬 หิวจนหมดแรง ฟื้นใน 6 วินาที',
-    '🛵 สมัครเป็น<b>ไรเดอร์ได้มอไซค์ส่งอาหารฟรี 1 คัน</b> (ยืมใช้ ถ้าเปลี่ยนอาชีพบริษัทจะยึดคืน) · ไรเดอร์ตอนนี้ได้รถด้วย',
-    '🧑‍💼 มีพนักงานยืนหลังเคาน์เตอร์ที่ บริษัทไทยเทค · ร้านอาหาร · ร้านแฟชั่น · ศูนย์ไรเดอร์ · โชว์รูมรถ · 🏥 เดินทะลุเปลเข็นในโรงพยาบาลได้',
-    '📱 มือถือ: <b>กู้เงิน/ฝาก/ถอน และซื้อหุ้นในมือถือได้แล้ว</b> (ปุ่มกู้ใหญ่ขึ้น) · รายชื่อในโทรศัพท์เลื่อนได้ไม่เด้งกลับ · เปิดหน้าต่างแล้วไม่เด้งคีย์บอร์ดดันจอขึ้น · มีแอป 👥 กลุ่มเฟสบุ๊ค · แตะรูปในข้อมูลผู้เล่นเพื่อดูรูปใหญ่',
-    '💬 เอาแชทรวมออก <b>แชทโลกอยู่ช่องแรก</b> ใกล้ๆ อยู่ช่องถัดไป · ลิงก์แชร์เกมใหม่ is.gd/newlifetown',
-    '🐟 ร้านขายปลาเปิด 24 ชม. · สมุดภาพปลาย้ายไปอยู่ในมือถืออย่างเดียว · 🚗 รูปรถในโชว์รูมและสัตว์ในร้านสัตว์เลี้ยงเล็กลงและขนาดเท่ากันหมด · ร้านสัตว์เลี้ยงสาขา 2 แต่งร้านใหม่ไม่ซ้ำสาขาแรก',
-    '🐾 สัตว์เลี้ยงไม่กระโดดถี่ๆ ตอนวิ่งเร็ว และซ่อนตัวเมื่อเข้าอาคาร · แก้รถ/สัตว์เลี้ยงบางตัวเดินถอยหลัง · 🚪 ทางไปไร่และหมู่บ้านต้องกดเพื่อเข้า (ไม่วาร์ปเองตอนเดินผ่าน)',
-    '💻 คอม: WASD / E / Spacebar ใช้ได้แม้เปิดแป้นภาษาไทย ตกปลาบนคอมได้แล้ว · 📲 สลับแอปแล้วกลับมา ไม่จอดำแล้ว',
-    '🐞 ทีมงานตอบกลับรายงานบัคถึงกล่องจดหมายของผู้แจ้งได้แล้ว'] },
-  { v: '2026-11-16z6', d: '16 พ.ย. (รอบ 31)', items: ['📱 จัดแอปในมือถือใหม่ เอาโปรไฟล์ แผนที่ อากาศ ออก (โปรไฟล์ดูได้จากการแตะรูปตัวเอง แผนที่แตะมินิแมพ) · 💼 หน้างานของฉันไม่แสดงภารกิจอาชีพแล้ว รับภารกิจได้ที่ NPC ของแต่ละอาชีพเหมือนเดิม'] },
-  { v: '2026-11-16z5', d: '16 พ.ย. (รอบ 30)', items: ['📲 หน้าล็อกอินมีปุ่ม <b>ติดตั้งบนมือถือ</b> · <b>แชร์ลิงก์</b> (is.gd/lifetown) · <b>ติดตั้งในคอม</b> ติดตั้งแล้วมีไอคอนเกม เปิดเต็มจอเหมือนแอป', '💖 มือถือมีแอป <b>สนับสนุน</b> · ผู้จัดทำ นาย วราวุฒิ สีเสือ'] },
-  { v: '2026-11-16z4', d: '16 พ.ย. (รอบ 29)', items: [
-    '📱 <b>เอาแถบเมนูออก</b> ทุกอย่างย้ายเข้าไปอยู่ในมือถือแล้ว (เพิ่มแอป งาน · อันดับ · วิธีเล่น · แจ้งบัค) · ปุ่มมือถือใหญ่ขึ้น แนวตั้งอยู่ใต้นาฬิกา แนวนอนอยู่ข้างมินิแมพ · มีจุดแดงเตือนเมื่อมีจดหมาย บิล หรือรางวัล',
-    '💬 แนวนอน กล่องแชทกว้างเท่ากระดานเควสต์กับการ์ดสถานะ',
-    '🛵 แก้บั๊ก<b>ให้ทิปไรเดอร์ไม่ได้</b> (ช่องทิปเด้งกลับเป็น 0) · 📈 <b>ซื้อขายหุ้นผ่านมือถือได้แล้ว</b> ไม่ต้องไปธนาคาร',
-    '👥 เดินใกล้เพื่อนที่เพิ่มกันแล้ว ขึ้นแค่ปุ่ม <b>ข้อมูล</b> · รายชื่อในมือถือ <b>ปักดาว ⭐ รายการโปรด</b> (ขึ้นบนสุด) และลบได้ (มีถามยืนยัน)'] },
-  { v: '2026-11-16z3', d: '16 พ.ย. (รอบ 28)', items: ['🎵 เพลงในเกมไม่ขึ้นเป็นเครื่องเล่นเพลงบนแถบแจ้งเตือนมือถือแล้ว · เปิด YouTube/Spotify ฟังไปด้วยได้ เพลงไม่ตัดกัน (อยากฟังเพลงตัวเองอย่างเดียว ปิดเพลงในเกมที่ ⚙️ หรือแอปเพลงในมือถือ) · ออกจากเกมแล้วเสียงเกมหยุดเอง'] },
-  { v: '2026-11-16z2', d: '16 พ.ย. (รอบ 27)', items: ['🐟 การ์ดโชว์ปลาที่ตกได้เล็กลง (เล็กสุดบนมือถือ) ไม่บังน้ำกับคนอื่นแล้ว'] },
-  { v: '2026-11-16z', d: '16 พ.ย. (รอบ 26)', items: ['📱 <b>มือถือโฉมใหม่</b> เปิดมาเป็นหน้าจอโทรศัพท์จริงๆ มีวอลเปเปอร์เมือง นาฬิกา และแอป 16 อัน (โทร แชท จดหมาย เดลิเวอรี หุ้น บิล แผนที่ เพื่อน โปรไฟล์ ตั้งค่า เควสต์ รางวัล สัตว์เลี้ยง สมุดปลา อากาศ เพลง) · แตะแถบล่างหรือปุ่ม ‹ เพื่อกลับหน้าหลัก'] },
-  { v: '2026-11-16y', d: '16 พ.ย. (รอบ 25)', items: ['🥚 เพิ่มอีสเตอร์เอ้กแล้ว', '🎣 เห็นคนอื่นตกปลาแล้ว (คันเบ็ด สายเบ็ด ทุ่นลอย ทุ่นจมตอนปลากิน สายตึงตอนเย่อปลา) ไม่ใช่ยืนเฉยๆ'] },
-  { v: '2026-11-16x', d: '16 พ.ย. (รอบ 24)', items: [
-    '🚶 <b>เดินลื่นขึ้น</b> เดินเฉียดต้นไม้ เสาไฟ กระถางดอกไม้ หรือมุมตึก ตัวละครจะไถลอ้อมไปเอง ไม่ติดค้าง · นิ้วที่สองแตะจอไม่ทำให้จอยหลุดแล้ว',
-    '💬 ปุ่ม <b>คุย</b> คุยกับคนที่ยืนใกล้ที่สุด (ผู้เล่นหรือชาวเมือง) ไม่เด้งไปหาผู้กองเอกหรือพนักงานเคาน์เตอร์ทุกครั้งแล้ว',
-    '🗑️ <b>วิ่งเก็บขยะไม่แลค</b> ไม่วาดเมืองซ้อนข้างหลังตอนวิ่ง · ปัดเปลี่ยนเลน/กระโดดติดทันทีไม่ต้องรอยกนิ้ว'] },
-  { v: '2026-11-16w', d: '16 พ.ย. (รอบ 23)', items: ['💬 ตัวเลขผู้เล่นที่ออนไลน์ย้ายจากการ์ดสถานะไปอยู่ท้ายแถบแท็บในกล่องแชท แตะเพื่อดูรายชื่อคนที่ออนไลน์'] },
-  { v: '2026-11-16v', d: '16 พ.ย. (รอบ 22)', items: [
-    '👥 แตะที่ตัวผู้เล่นคนอื่น เพื่อดู <b>ข้อมูล</b> และ <b>เพิ่มเพื่อน</b>',
-    '🚁 แก้บั๊ก<b>เฮลิคอปเตอร์โดนดึงกลับ</b>ตอนบินข้ามตึก',
-    '💻 <b>เล่นบนคอมง่ายขึ้น</b> คลิกพื้นเพื่อเดิน · กดเมาส์ค้างเดินตามเมาส์ · ล้อเมาส์ซูม · M แผนที่ · Q เควสต์ · กด H ดูปุ่มลัดทั้งหมด',
-    '👆 แก้บั๊กแตะตัวผู้เล่นคนอื่นแล้วโปรไฟล์ไม่เปิด',
-    '📢 แอดมินเปลี่ยนข้อความประกาศแถบแดงด้านบนได้'] },
-  { v: '2026-11-16u', d: '16 พ.ย. (รอบ 21)', items: ['🎣 ป้ายบอกจังหวะตกปลา (รอปลากินเบ็ด / ตวัด! / กรอสาย) ย้ายขึ้นไปอยู่เหนือตัวละครและเล็กลง ไม่บังผิวน้ำ'] },
-  { v: '2026-11-16t', d: '16 พ.ย. (รอบ 20)', items: [
-    '🎣 <b>ตกปลาง่ายขึ้นมาก</b> ตวัดได้นานขึ้นเกือบเท่าตัวหลังทุ่นจม · ตวัดเร็วไปไม่เสียปลาแล้ว แค่รอทุ่นจมใหม่ · เย่อสบายขึ้น (สายขาดยากขึ้น ปลาหนียากขึ้น กรอสายเร็วขึ้น สู้สั้นลง) · ยกปลาได้ช่วงกว้างขึ้นและพลาดได้ 5 ครั้ง',
-    '🚫 เอาข้อความและปุ่มเรื่อง<b>ล้วงกระเป๋า</b>ที่หลงเหลือออกหมดแล้ว'] },
-  { v: '2026-11-16s', d: '16 พ.ย. (รอบ 19)', items: [
-    '📢 ประกาศภัยแล้งขยับขึ้นไปอยู่สูงขึ้นในจอแนวตั้ง',
-    '🚫 เอา<b>อาชีพโจร</b> (ล้วงกระเป๋า ชุดโจร สายตรวจจับโจร 191 ค่าหัว) และ<b>จุดฝูงชน</b>ออกจากเมืองทั้งหมดแล้ว · ตำรวจรับเคสตามหาหมาที่หายไปเหมือนเดิม'] },
-  { v: '2026-11-16r', d: '16 พ.ย. (รอบ 18)', items: [
-    '🎣 ปุ่มเบ็ดตกปลาวาดคันเบ็ดใหม่ให้ชัดขึ้น (ด้ามจับ รอก และสายเบ็ดอยู่ในกรอบปุ่ม)',
-    '💬 แชทโลก: ถ้าพิมพ์ถี่เกินไป (ส่งได้ทุก 3 วินาที) จะบอกเวลาที่ต้องรอ และข้อความยังค้างในช่องพิมพ์ให้ส่งใหม่ได้'] },
-  { v: '2026-11-16q', d: '16 พ.ย. (รอบ 17)', items: ['📜 แนวตั้ง: ป้ายเหตุการณ์ขยับขึ้นมาเหนือตัวละคร'] },
-  { v: '2026-11-16p', d: '16 พ.ย. (รอบ 16)', items: ['📜 แนวตั้ง: ป้ายเหตุการณ์ย้ายมาอยู่กลางจอ ยาวเต็มความกว้าง และตัวหนังสือจัดกึ่งกลาง (ถ้าข้อความยาวจะยังวิ่งวนอยู่)'] },
-  { v: '2026-11-16o', d: '16 พ.ย. (รอบ 15)', items: ['📱 แนวนอน: ปุ่มกระเป๋า พัก วิ่ง ขอทาน และปุ่มใช้งาน เลื่อนไปชิดขวาจอแล้ว (เมนูย้ายขึ้นไปด้านบนแล้ว จึงมีที่ว่างพอ)'] },
-  { v: '2026-11-16n', d: '16 พ.ย. (รอบ 14)', items: [
-    '📜 <b>ป้ายเหตุการณ์ (ฝนตกชุก ฯลฯ) เป็นแถบโปร่งใสวิ่งเหมือนประกาศเซิร์ฟเวอร์</b> ไม่บังหน้าจอแล้ว',
-    '📱 <b>แนวนอน:</b> เมนูกางออกเป็นแถวตามขอบบนจอ · <b>แนวตั้ง:</b> ป้ายเหตุการณ์ไปอยู่ชิดแถวเดียวกับเมนูด้านบน ไม่ทับมินิแมพ'] },
-  { v: '2026-11-16m', d: '16 พ.ย. (รอบ 13)', items: ['🌤️ ย้ายป้ายสภาพอากาศและเวลากลับไปไว้ที่เดิม ใต้มินิแมพ'] },
-  { v: '2026-11-16l', d: '16 พ.ย. (รอบ 12)', items: ['🛏️ ตอนหมดสติอยู่บนเตียงโรงพยาบาล ถ้ากดเดิน จะมีข้อความบอกว่าเดินไม่ได้และต้องรอเจ้าหน้าที่ (ไม่ใช่บัค)'] },
-  { v: '2026-11-16k', d: '16 พ.ย. (รอบ 11)', items: ['🗺️ ย้ายป้ายวันเวลาและสภาพอากาศไปไว้มุมบนซ้ายของมินิแมพ ไม่ดันเมนูด้านขวาลงมาแล้ว'] },
-  { v: '2026-11-16j', d: '16 พ.ย. (รอบ 10)', items: [
-    '💚 <b>ผู้เล่นใหม่ไม่ป่วยแล้ว</b> 3 ชั่วโมงแรก (หรือจนกว่าจะหาเงินได้ 3,000 LC) จะไม่ติดโรคใดๆ',
-    '🏥 <b>หมดสติแล้วฟื้นเร็วขึ้น</b> รอแค่ 25 วินาที (1 นาทีถ้ามีหมอออนไลน์) ฟื้นมาเลือด 70 <b>โรคหายหมด</b> และกันป่วยซ้ำ 10 นาที · ค่ารักษาลดเหลือ 10% (สูงสุด 600 LC) และ<b>ฟรี</b>สำหรับผู้เล่นใหม่หรือมีเงินไม่ถึง 500 LC'] },
-  { v: '2026-11-16i', d: '16 พ.ย. (รอบ 9)', items: ['🐞 แก้บัค: ตกปลาเสร็จแล้วบางครั้งเดินไม่ได้ · ถ้าตัวละครค้างเดินไม่ไป เกมจะปลดล็อกและซิงก์ตำแหน่งกับเซิร์ฟเวอร์ให้เองใน 1–2 วินาที · ขอบคุณที่แจ้งบัคค่ะ 🙏'] },
-  { v: '2026-11-16h', d: '16 พ.ย. (รอบ 8)', items: [
-    '🎬 <b>หน้าล็อกอินใหม่</b> วิดีโอโปรโมทตัวใหม่ (ฉากจริงในเกม) กรอบเรืองแสงสีรุ้งบนคอม ปุ่มเข้าเมืองมีแสงวิ่ง แตะ 🔊 เพื่อฟังเพลง',
-    '🎵 <b>เพลงประกอบใหม่</b> กลางวันกับกลางคืนมีเพลงคนละเพลง เปลี่ยนนุ่มๆ ตามเวลาในเกม (ปิด/เปิดได้ที่ ⚙️ ตั้งค่า → เพลง)'] },
-  { v: '2026-11-16g', d: '16 พ.ย. (รอบ 7)', items: ['🗺️ เอาหมุดสีม่วง (NPC อาชีพ) ออกจากแผนที่ใหญ่แล้ว แผนที่ดูโล่งขึ้น'] },
-  { v: '2026-11-16f', d: '16 พ.ย. (รอบ 6)', items: [
-    '📋 <b>ภารกิจอาชีพย้ายไปอยู่ที่ NPC ของแต่ละอาชีพ</b> เช่น ภารกิจตำรวจคุยกับจ่าที่สถานีตำรวจ ภารกิจหมอคุยกับหมอที่โรงพยาบาล ภารกิจไรเดอร์ที่ศูนย์ไรเดอร์ ฯลฯ แล้วเลือก "📋 รับภารกิจ" · เกษตรกรรับที่ประตูไร่ (ไร่ยังปิดปรับปรุง)'] },
-  { v: '2026-11-16e', d: '16 พ.ย. (รอบ 5)', items: [
-    '🎣 <b>ตกปลา: บอกจังหวะกลางจอแล้ว</b> รอปลา · ตวัด! · กดค้างกรอสาย · ปล่อยสาย! (สายจะขาด) · ยกตอนปลาโผล่ พร้อมคำแนะนำสั้นๆ และสีกระพริบตามสถานการณ์',
-    '🎣 ปุ่มใหญ่ตอนอยู่ริมน้ำเปลี่ยนเป็น<b>รูปคันเบ็ดใหม่</b> สีตามเบ็ดที่ถือ (ไม้ไผ่ ไฟเบอร์ คาร์บอน โปร ทอง มังกร) คันโค้งตามแรงปลา สายเปลี่ยนสีตามความตึง และเห็นทุ่น/ปลาที่ปลายสาย'] },
-  { v: '2026-11-16d', d: '16 พ.ย. (รอบ 4)', items: [
-    '🐞 <b>แก้บัค: วิ่งเก็บขยะขึ้น "ผลการวิ่งผิดปกติ" ไม่ได้เงิน</b> ยิ่งวิ่งนานยิ่งเจอบ่อย (ระบบนับว่าเก็บของเร็วเกินไป ทั้งที่ยิ่งวิ่งเร็วของก็มาถี่ขึ้นจริง) · ตอนนี้ตรวจจากระยะทางแทน และถ้าผิดปกติจริงจะบอกเหตุผลชัดๆ · ได้สูงสุด 400 LC ต่อรอบ บอกไว้ในหน้าสรุปแล้ว ขอบคุณที่แจ้งบัคค่ะ 🙏'] },
-  { v: '2026-11-16c', d: '16 พ.ย. (รอบ 3)', items: [
-    '🪪 รูปในหน้า<b>ข้อมูลผู้เล่น</b>เป็นวงกลมแบบเดียวกับแถบสถานะ (ทั้งของเราและของคนอื่น)'] },
-  { v: '2026-11-16b', d: '16 พ.ย. (รอบ 2)', items: [
-    '🖼️ <b>กรอบรูปโปรไฟล์ 36 แบบ!</b> กดรูปโปรไฟล์ → 🖼️ กรอบรูป · กรอบโลหะและอัญมณี (ไม้ เงิน ทอง แพลทินัม แหวนเพชร ทับทิม มรกต ไพลิน …) และกรอบน่ารัก (ซากุระ ทานตะวัน แมว กระต่าย น้องหมา ลูกกวาด …) ซื้อแล้วใส่ได้เลย ทุกคนเห็นในโปรไฟล์',
-    '✨ <b>กรอบพิเศษ 12 แบบ เรืองแสงเคลื่อนไหว</b> แต่ละแบบสีและจังหวะต่างกัน (มงกุฎราชา ปีกเทวดา ปีศาจ เปลวเพลิง น้ำแข็ง สายฟ้า กาแล็กซี สายรุ้ง นีออน ลายไทย ดอกบัว สายน้ำ) · ตอนนี้ล็อกไว้ก่อน เร็วๆ นี้!'] },
-  { v: '2026-11-16a', d: '16 พ.ย.', items: [
-    '🎨 <b>ไอคอนพิกเซลชุดใหม่ทั้งเกม!</b> ไอคอนในเมนู ปุ่ม แจ้งเตือน หน้าร้าน กระเป๋า เควสต์ อิโมจิ ฯลฯ เปลี่ยนเป็นภาพพิกเซลอาร์ตเข้ากับตัวเกม (185 ไอคอน)'] },
-  { v: '2026-11-15za', d: '15 พ.ย. (รอบ 27)', items: [
-    '🥣 <b>เปิดสมัครขอทานได้เหมือนเดิม</b> สมัครที่ศาลาประชาคม (เงินสด+เงินฝากไม่เกิน 2,000 LC) · ไม่มีการกลายเป็นขอทานอัตโนมัติแล้ว · มีเงินเกิน 2,000 LC ยังพ้นจากขอทานเหมือนเดิม'] },
-  { v: '2026-11-15z', d: '15 พ.ย. (รอบ 26)', items: [
-    '🏃 <b>ขอทาน: วิ่งเก็บขยะ!</b> (แบบ Pepsiman) ไปที่ถังขยะแล้วกดปุ่มใหญ่ วิ่งไปตามถนน 3 เลน เก็บแก้ว 🥤 กระป๋อง 🥫 ขวด 🍾 เหรียญ 🪙 · กระโดดข้ามกรวย กล่อง หมา รถเข็น · หลบรถกับถังขยะ · ยิ่งวิ่งยิ่งเร็ว จนกว่าจะชน แล้วเอาของไปขาย',
-    '🚫 เอาการเดินคุ้ยขยะออกแล้ว · <b>สมัครเป็นขอทานไม่ได้แล้ว</b> คนที่เงินหมดตัวและไม่มีงาน (เงินสด+เงินฝากไม่ถึง 100 LC) จะกลายเป็นขอทานเอง · <b>มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</b>'] },
-  { v: '2026-11-15y', d: '15 พ.ย. (รอบ 25)', items: [
-    '🧡 <b>ไรเดอร์: แย่งลูกค้า!</b> ไรเดอร์ส้มคู่แข่ง (ชุดสีส้ม) จะโผล่มาในเมืองเป็นพักๆ เพื่อแย่งลูกค้าของคุณ ตามจุดสีส้มบนมินิแมพแล้ววิ่งไปขวาง หรือกด 🔎 ออกตามหาที่ศูนย์ไรเดอร์',
-    '⚔️ <b>สู้แบบโปเกม่อน</b> ผลัดกันเลือกท่า: 🛵 บิดคันเร่ง 📍 มุดทางลัด 📣 บีบแตรข่ม 😊 ยิ้มหวานให้ลูกค้า 🧃 เครื่องดื่มชูกำลัง · แรงใจใครหมดก่อนแพ้ ชนะได้ค่าส่ง+ทิปตามเลเวล · ขี่รถอยู่ตอนเจอได้เปรียบ'] },
-  { v: '2026-11-15x', d: '15 พ.ย. (รอบ 24)', items: [
-    '🔨 <b>พ่อค้า: โรงประมูล!</b> คลังสินค้าราคาส่งกลายเป็นโรงประมูล ล็อตสินค้าขึ้นเวทีทีละล็อต (ลังสินค้า ของสด ปลา อาหาร กล่องปริศนา) มีสภาพสินค้าและช่วงราคาจากผู้ประเมิน',
-    '✉️ <b>ยื่นซองเดาราคาแข่งกับคู่แข่ง 3 คน</b> (เสี่ยเฮงใจถึง เจ๊หมวยเขี้ยว คุณหญิงมาลีรวยแต่ไม่รู้ราคา ฯลฯ) ใครเสนอสูงสุดชนะ แล้วเปิดมูลค่าจริง: <b>ซื้อต่ำกว่าราคาจริง = กำไร สูงกว่า = ขาดทุน</b> · อัปเกรดรถเข็นสินค้าให้ผู้ประเมินแม่นขึ้น'] },
-  { v: '2026-11-15w', d: '15 พ.ย. (รอบ 23)', items: [
-    '🔥 <b>เชฟ: Cooking Battle!</b> รับออเดอร์ที่เคาน์เตอร์ครัวใหญ่ แล้ววิ่งทำจริงในครัว: 🧺 หยิบวัตถุดิบ → 🔪 <b>สับ</b>ที่เขียง / 🍳 <b>ผัด</b>ที่กระทะ (ยืนทำจนเสร็จ) → 🍲 <b>ต้ม</b> / 🔥 <b>ย่าง</b> (สุกเองแต่ต้องยกให้ทัน ไม่งั้นเละ/ไหม้) → 🍽️ <b>รวมจาน</b> → 🛎️ ยกไปเสิร์ฟให้ทันเวลา · เสิร์ฟเร็วได้ทิปและมีโอกาสได้เพิ่มอีกจาน',
-    '🚑 <b>หมอ ICU ไม่ใช่มินิเกมแล้ว</b> เคสฉุกเฉิน 8 แบบ เดินไปหยิบเครื่องมือ/ยาในโรงพยาบาลจริง แล้วยืนรักษาคนไข้ที่เตียง ICU ให้ทันเวลา',
-    '🧹 <b>เอามินิเกมออกทั้งหมด</b> (มินิเกมฆ่าเวลาในออฟฟิศ/ตอนนั่งเรียน, แถบจังหวะ ICU)'] },
-  { v: '2026-11-15v', d: '15 พ.ย. (รอบ 22)', items: [
-    '📋 <b>ภารกิจอาชีพ! ทุกอาชีพมีงาน 20 แบบ สุ่มมาให้ทำ</b> เล่นกันจริงๆ ในเมือง ไม่ใช่มินิเกม: เดินไปส่งเอกสาร ตามหาของหาย เก็บของที่กระจาย ส่งของถึงมือคน ยืนทำงานจนเสร็จ ไล่จับสัตว์ที่หนี พาคนแก่/คนเจ็บเดินไปส่ง และคุยตอบคำถามให้ถูก',
-    '🧭 รับภารกิจที่เมนู 💼 งาน (⚡5) มีลูกศรชี้ทางพร้อมระยะ จุดบนมินิแมพ ป้ายบอกขั้นตอนและเวลาที่เหลือ · ค่าตอบแทนตามเวลาที่ใช้ ทำเสร็จก่อนครึ่งเวลาโบนัส +25% · หมดเวลา = ล้มเหลว · ตอบคำถามผิดเสียเวลา 20 วิ'] },
-  { v: '2026-11-15u', d: '15 พ.ย. (รอบ 21)', items: [
-    '🎣 <b>ตกปลาแบบใหม่ สมจริง ไม่มีแถบมินิเกมแล้ว</b> ยืนริมน้ำแล้วกด<b>ปุ่มใหญ่</b>เหวี่ยงเบ็ดได้เลย ทุ่นลอยอยู่ในน้ำจริง',
-    '🫧 ทุ่นไหวเบาๆ = ปลาแค่แตะเหยื่อ (ตวัดตอนนี้ปลาตกใจหนี) · <b>ทุ่นจมเมื่อไหร่ กดตวัดทันที</b>',
-    '💪 <b>เย่อเบ็ด</b>: กดค้าง = กรอสาย ปล่อย = ผ่อนสาย ปลาจะวิ่งสู้เป็นช่วงๆ คันเบ็ดโค้ง สายเปลี่ยนเป็นเหลือง/แดงเมื่อตึง ถ้าฝืนกรอตอนสายแดง <b>สายขาด</b> ปล่อยนานไปปลา<b>ลากสายหนี</b> สายหย่อนนานไป<b>เบ็ดหลุด</b> · ปลายิ่งหายากยิ่งสู้นาน',
-    '🐟 ปลาหมดแรงเข้าฝั่งแล้วจะดิ้นกระโดดโผล่ <b>กดยกให้ตรงตอนมันโผล่</b> พลาด 3 ครั้งหลุด · เบ็ดดีตวัดง่ายขึ้น สายเหนียวขึ้น จังหวะยกกว้างขึ้น'] },
-  { v: '2026-11-15t', d: '15 พ.ย. (รอบ 20)', items: [
-    '📱 <b>ลดขนาดหน้าต่างด้านล่าง (Bottom Sheet) ทุกอัน</b> เตี้ยลงและแคบลง เห็นฉากเกมด้านบนมากขึ้น พร้อมลดขนาดตัวอักษร ปุ่ม แถวรายการ การ์ด และแท็บด้านในทุกหน้า (กระเป๋า ร้านค้า สัตว์เลี้ยง เควสต์ ฯลฯ) · เลื่อนดูเนื้อหาที่เหลือได้เหมือนเดิม'] },
-  { v: '2026-11-15s', d: '15 พ.ย. (รอบ 19)', items: [
-    '🐾 <b>สัตว์เลี้ยงย้ายมาอยู่ในเมนู</b> (แถบเมนูด้านบน ปุ่ม 🐾) ไม่ต้องเปิดกระเป๋าแล้ว · สัตว์เลี้ยง<b>ระดับตำนาน</b> (🐼 แพนด้า 🐲 มังกรน้อย 🦄 ยูนิคอร์น) มี <b>ประกายระยิบระยับ</b>ตอนเดินอยู่ข้างคุณ',
-    '👮 <b>ตำรวจเปลี่ยนจากลาดตระเวน เป็นเควส "ตามหาหมาที่หายไป"</b> รับเคสที่สถานีตำรวจ หมาจะหลบอยู่ที่ไหนสักแห่งในเมือง ฟังเสียงเห่าและดูวงสีเหลืองบนมินิแมพ ค่าตอบแทน = ฐาน + ตามเวลาที่ใช้ตามหา (เจอเร็วกว่าครึ่งเวลาโบนัส +25%) · มีเวลาจำกัด 2.5–7 นาทีตามระยะทาง ถ้าไม่เจอทันถือว่าล้มเหลว'] },
-  { v: '2026-11-15r', d: '15 พ.ย. (รอบ 18)', items: [
-    '🔊 <b>เสียงสัตว์เลี้ยง!</b> หมาเห่า แมวร้องเมี้ยว ลูกเจี๊ยบเจี๊ยบ เป็ดก๊าบ กระต่ายร้องแหลมๆ แพนด้าครางเบาๆ มังกรคำราม และยูนิคอร์นมีเสียงวิบวับ · ได้ยินตอนแตะที่ตัวมัน ตอนเรียกออกมา และตอนมันกระโดดเล่นเองบางครั้ง (ปิดได้ที่ ⚙️ เสียง)'] },
-  { v: '2026-11-15q', d: '15 พ.ย. (รอบ 17)', items: [
-    '🐾 <b>เดินเข้าร้านสัตว์เลี้ยงได้แล้ว!</b> ทั้ง 2 สาขามีห้องด้านใน ตู้ปลา และสัตว์ตัวเป็นๆ เดินเล่นกระโดดอยู่ในร้าน แตะที่ตัวมันได้ · มีพนักงานประจำร้าน น้องมะลิ (สาขา 1) และ พี่ภูผา (สาขา 2) คุยแล้วดูรายการสัตว์เลี้ยงได้เลย'] },
-  { v: '2026-11-15p', d: '15 พ.ย. (รอบ 16)', items: [
-    '🐶 <b>ร้านสัตว์เลี้ยง สาขา 2</b> ย้ายมาอยู่มุมตะวันตกเฉียงเหนือแทนบ้านสองหลังเดิม · ทั้งสองสาขาอยู่ใน 🗺️ รายการสถานที่ของแผนที่ กดเพื่อเดินไปหาได้เหมือนอาคารอื่น',
-    '🤫 บอทผู้เล่นไม่พิมพ์ในแชทโลกอีกแล้ว'] },
-  { v: '2026-11-15o', d: '15 พ.ย. (รอบ 15)', items: [
-    '🐾 <b>ร้านสัตว์เลี้ยงเปิดให้บริการแล้ว!</b> ทั้ง 2 สาขา (ถนนเหนือ · ถนนเหนือฝั่งตะวันตก) เปิด 09:00–21:00 เดินไปที่เคาน์เตอร์หน้าร้านเพื่อเลือกรับเลี้ยงสัตว์ได้ทั้ง 32 ชนิด แล้วเรียกออกมาเดินตามที่เมนู 🐾 สัตว์เลี้ยง · 🏋️ ฟิตเนสและ 🥊 โรงยิมยังปิดปรับปรุง'] },
-  { v: '2026-11-15n', d: '15 พ.ย. (รอบ 14)', items: [
-    '🗺️ <b>มินิแมพ/แผนที่ใหญ่อัปเดต</b> อาคารที่ปิดปรับปรุง (ร้านสัตว์เลี้ยง ฟิตเนส โรงยิม ห้องสมุด ร้านดอกไม้ สถานีดับเพลิง) เป็นสี <b>เหลืองอำพัน</b> เห็นชัดว่าเข้าไม่ได้ และสัตว์เลี้ยงของคุณเป็น <b>จุดสีชมพู</b> บนมินิแมพ'] },
-  { v: '2026-11-15m', d: '15 พ.ย. (รอบ 13)', items: [
-    '🐾 <b>สัตว์เลี้ยง 32 ชนิด!</b> หมา แมว กระต่าย แฮมสเตอร์ เม่น กระรอก ลูกเป็ด จิ้งจอก แพนด้า เพนกวิน คาปิบาร่า ไปจนถึง 🐲 มังกรน้อย และ 🦄 ยูนิคอร์น แบ่งความหายากทั่วไป–มหากาพย์',
-    '🎒 รับเลี้ยงได้ที่ <b>กระเป๋า → 🐾 เปิดสัตว์เลี้ยง</b> (ที่ร้านสัตว์เลี้ยง) เรียกออกมาเดินตามได้ทุกที่ เข้าตึก/วาร์ปก็ตามมา และผู้เล่นคนอื่นก็เห็นสัตว์ของคุณ',
-    '🦘 <b>กระโดดน่ารัก</b> วิ่งตามแล้วเด้งดึ๋งๆ มีหายใจเบาๆ กระโดดเล่นเองเป็นพักๆ และ <b>แตะที่ตัวมัน</b>เพื่อให้กระโดดดีใจพร้อมหัวใจ ❤'] },
-  { v: '2026-11-15l', d: '15 พ.ย. (รอบ 12)', items: [
-    '🐾 <b>ร้านสัตว์เลี้ยง 2 สาขา</b> (ถนนเหนือ · ถนนเหนือฝั่งตะวันตก) และ 🏋️ <b>ฟิตเนส</b> กับ 🥊 <b>โรงยิมมวย</b> เปิดตัวบนแผนที่แล้ว · ตอนนี้ปิดปรับปรุง รอเปิดเร็วๆ นี้' ] },
-  { v: '2026-11-15k', d: '15 พ.ย. (รอบ 11)', items: [
-    '🎬 <b>หน้าล็อกอินเป็นวิดีโอโปรโมท</b> เปิดเกมมาเจอวิดีโอเมืองขยับได้ทันที (กดปุ่ม 🔊 เพื่อเปิดเสียง) · บนมือถือเต็มจอ กด "เข้าเมืองเลย!" · ถ้าเคยเล่นแล้วกด "เล่นต่อ" ได้ทันที',
-    '📦 กล่องล็อกอินเล็กลง ตัดข้อความที่ไม่จำเป็นออก เหลือแค่ช่อง ID/PIN กับปุ่มเข้าเมือง',
-    '🎞️ วิดีโอใหม่ (ไม่มีตัวหนังสือในคลิป) ขึ้นคำบรรยายตามฉาก: เลือกอาชีพ เมืองจริงผู้เล่นจริง ตกปลา ทำสวน สร้างตัวละคร ซื้อบ้าน' ] },
-  { v: '2026-11-15j', d: '15 พ.ย. (รอบ 10)', items: [
-    '🔑 <b>ฟอร์มล็อกอินใหม่</b> ช่องกรอกมีไอคอน กดดู/ซ่อน PIN ได้ ปุ่มเข้าเมืองขึ้นสถานะกำลังเข้า ใส่ผิดการ์ดสั่นเตือน มีขั้นตอน 1-2-3 และเคล็ดลับหมุนเวียน',
-    '🧍 <b>หน้าสร้างตัวละครใหม่</b> ตัวละครตัวใหญ่เดินอยู่บนแท่น กดลูกศรหมุนดูได้รอบตัว เลือกเพศและสีเสื้อแล้วเห็นผลทันที' ] },
-  { v: '2026-11-15i', d: '15 พ.ย. (รอบ 9)', items: [
-    '🌸 <b>หน้าล็อกอินใหม่</b> ชื่อเกมตัวใหญ่ ฉากเมืองขยับช้าๆ กลีบซากุระปลิวลง โชว์ชาวเมืองที่จะได้เจอ บอกว่าทำอะไรได้บ้าง และบอกจำนวนคนที่ออนไลน์ตอนนี้' ] },
-  { v: '2026-11-15h', d: '15 พ.ย. (รอบ 8)', items: [
-    '🩺 <b>หมอไม่ต้องเข้าเวรแล้ว</b> ได้เงินจาก<b>เคสฉุกเฉินที่ ICU</b> แทน (มุมขวาล่างของโรงพยาบาล)',
-    '💓 เคสสุ่ม: <b>ปั๊มหัวใจ</b> กดตอนวงแหวนหดมาแตะหัวใจให้ตรงจังหวะ 20 ครั้ง · 🔪 <b>ผ่าตัด</b> หยุดมีดให้อยู่ในแถบเขียว 5 ขั้น เร็วขึ้นเรื่อยๆ',
-    '💰 ยิ่งแม่นยิ่งได้มาก · ได้เกิน 95% ประกาศให้ทั้งเมืองรู้ · เคสใหม่เข้าทุก 30 วินาที' ] },
-  { v: '2026-11-15g', d: '15 พ.ย. (รอบ 7)', items: [
-    '👧 <b>น้องมะปราง</b> ออกมาเดินเล่นในเมืองแล้ว คุยด้วยแล้วจะเปลี่ยนสีหน้าไปตามเรื่อง (ยิ้ม เขิน ตกใจ โบกมือ)',
-    '🖼️ ชาวเมืองที่เดินเล่นทุกคนมีชื่อ หน้าตา และรูปวาดของตัวเอง: พี่โจ้ คุณเมย์ ป้าสมใจ พี่ดำ ต้นกล้า · ในหมู่บ้าน: ป้านวล ตาเฉย น้องเจมส์ · แต่ละคนมีเรื่องคุยของตัวเอง' ] },
-  { v: '2026-11-15f', d: '15 พ.ย. (รอบ 6)', items: [
-    '🖼️ <b>NPC ทุกคนที่คุยได้มีรูปวาดแล้ว</b> และหน้าตาในเกมตรงกับรูป: หมอแพร (ผอ.โรงพยาบาล) · พี่ข้าวหอม (สหกรณ์) · ลุงจุก (ศาลาประชาคม) · ยายบุญ (ร้านสะดวกซื้อสาขาหมู่บ้าน) · น้องภูมิ · น้องเก่ง · คุณจิ๋ม ฯลฯ',
-    '🤫 ผู้เล่นในเมืองเงียบลง ไม่พิมพ์แชทรบกวนแล้ว',
-    '🚶 ชาวเมือง NPC ที่เดินเล่นน้อยลง เมืองโล่งขึ้น' ] },
-  { v: '2026-11-15e', d: '15 พ.ย. (รอบ 5)', items: [
-    '💬 <b>กล่องบทสนทนา</b> คุยกับเจ้าของร้าน เจ้าหน้าที่ และชาวเมืองแล้วจะขึ้นกล่องคุย มีรูปตัวละคร ข้อความค่อยๆ พิมพ์ขึ้น แตะเพื่ออ่านต่อ',
-    '🗨️ ทุกคนมีเรื่องคุยของตัวเอง กด <b>คุยต่อ</b> ฟังเคล็ดลับและมุกของแต่ละคน · แตะรูปผู้ให้เควสต์เพื่อคุยได้ด้วย' ] },
-  { v: '2026-11-15d', d: '15 พ.ย. (รอบ 4)', items: [
-    '📜 <b>เควสต์มีผู้ให้เควสต์แล้ว</b> แต่ละเควสต์มาจากชาวเมืองที่มีรูปวาดของตัวเอง เช่น ยายศรีชวนกินข้าว น้าเล็กอยากได้ปลาสด เจ๊ศรีอยากได้ของมาขาย',
-    '🎉 ทำเควสต์สำเร็จ ผู้ให้เควสต์จะเด้งขึ้นมาขอบคุณ' ] },
-  { v: '2026-11-15c', d: '15 พ.ย. (รอบ 3)', items: [
-    '🎣 <b>ตกปลาได้ทุกที่ที่มีน้ำ</b> ไม่มีจุดตกปลาตายตัวแล้ว ยืนริมทะเลสาบ บ่อน้ำ ชายหาด หรือสะพาน แล้วกดปุ่ม 🎣 ได้เลย',
-    '🎋 <b>เบ็ดเป็นไอเท็ม</b> 6 แบบ ราคาต่างกัน: ไม้ไผ่ 150 LC · ไฟเบอร์กลาส 1,500 LC · คาร์บอน 6,000 LC · โปรตกทะเล 20,000 LC · ทองคำ 75,000 LC · มังกรทะเลลึก 250,000 LC (ซื้อกับน้าเล็ก เปลี่ยนเบ็ดได้ในกระเป๋า)',
-    '🐟 ปลาใหม่อีก 47 ชนิด รวม 79 ชนิด: น้ำจืดกับทะเลมีปลาคนละแบบ มีปลามาร์ลิน ปลาตกเบ็ด เต่าทะเล และ<b>โลมา (ตำนาน)</b>',
-    '🔄 ใครเคยอัปเกรดเบ็ดที่ร้านอุปกรณ์ ได้เบ็ดระดับที่เทียบเท่าไปแล้วในกระเป๋า' ] },
-  { v: '2026-11-15b', d: '15 พ.ย. (รอบ 2)', items: [
-    '🐟 <b>ปลาใหม่ 25 ชนิด</b> รวมเป็น 32 ชนิด มีรูปปลาของตัวเอง: ปลาทู ปลาทอง กุ้ง ปู ปลาหมึกยักษ์ ม้าน้ำ ปลากระโทงดาบ ฉลามหัวค้อน ปลาคาร์ป ฯลฯ',
-    '⭐ ปลามี<b>ความหายาก</b> 5 ระดับ: ทั่วไป · ไม่ธรรมดา · หายาก · มหากาพย์ · ตำนาน (ปลาทองคำ ✨ 5,000 LC)',
-    '📖 <b>สมุดภาพปลา</b> ที่สมาคมประมง ดูว่าตกชนิดไหนได้แล้ว · ตกได้แล้วมีป๊อปอัปโชว์ปลา',
-    '🏅 ฉายาใหม่: นักสะสมปลา · ตำนานริมน้ำ · ผู้ครอบครองปลาทองคำ' ] },
-  { v: '2026-11-15a', d: '15 พ.ย.', items: [
-    '🚧 <b>ไร่ชานเมืองปิดปรับปรุงชั่วคราว</b> ประตูทางไปไร่ปิดอยู่ ใครที่อยู่ในไร่จะกลับมาที่ประตูเมืองตอนเข้าเกม' ] },
-  { v: '2026-11-14d', d: '14 พ.ย. (รอบ 3)', items: [
-    '🪑 จัตุรัส: ย้ายม้านั่งไปชิดแนวพุ่มไม้ทั้งสองฝั่ง (4 ตัว หันหาน้ำพุ ไม่ขวางทางเดิน) เอากระถางต้นไม้ข้างม้านั่งออก',
-    '🌷 แต่งทั้งเมือง: หลังร้านค้าทุกร้านมีสวนหลังบ้านล้อมรั้วไม้ขาว แนวพุ่มไม้ แปลงดอกไม้ · สนามหญ้าโล่งๆ มีมุมสวน พุ่มไม้ ดอกไม้ ม้านั่ง' ] },
-  { v: '2026-11-14c', d: '14 พ.ย. (รอบ 2)', items: [
-    '🤵 ชุดใหม่ <b>ชุดทักซิโด้หูกระต่าย</b> ซื้อได้ที่ร้านแฟชั่น 180,000 LC',
-    '⛲ จัดจัตุรัสกลางเมืองใหม่: ทางเดินรูปกากบาทรอบน้ำพุ สนามหญ้า 4 มุมล้อมรั้วไม้ขาวและแนวพุ่มไม้ ต้นไม้ร่มรื่น แปลงดอกไม้ โคมไฟ 4 มุม ม้านั่งหันหาน้ำพุ',
-    '🍦 เอารถไอติมออกจากจัตุรัส' ] },
-  { v: '2026-11-14b', d: '14 พ.ย.', items: [
-    '👮 โต๊ะสถานีตำรวจมี <b>ดาบสมชาย</b> นั่งเวรประจำโต๊ะ',
-    '🎓 มหาวิทยาลัยมี <b>ผอ.ประเสริฐ</b> ผู้อำนวยการยืนที่โต๊ะ',
-    '🏪 ร้านสะดวกซื้อทั้ง 4 สาขามีพนักงานประจำเคาน์เตอร์',
-    '🛋️ ร้านเฟอร์นิเจอร์ และ 💈 ร้านทำผม <b>เดินเข้าไปในร้านได้แล้ว</b> จัดร้านใหม่ (โซฟา ชุดห้องนอน โต๊ะอาหาร / เก้าอี้ทำผม กระจก อ่างสระผม)',
-    '🚗 โชว์รูมรถ และ 🛠️ ร้านอุปกรณ์ มีพนักงานยืนหลังเคาน์เตอร์',
-    '🐟 เอาตู้ข้างร้านขายปลาออก ย้ายร้านขายปลาไปตั้งแทนที่',
-    '🗺️ แผนที่: เอาวงกลมดำมีตัวเลขออก ใช้สัญลักษณ์ของแต่ละที่แทน · มินิแมพแสดงตัวอาคารชัดขึ้น',
-    '🆕 มีหน้าสรุปอัปเดตแบบนี้ทุกครั้งที่อัปเดตเกม' ] },
 ];
 // 📣 the latest updates as a plain-text Facebook post (Facebook no longer lets apps post to groups, so the admin pastes it)
 const fbClean = h => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
@@ -10012,19 +8917,27 @@ function renderPanel(p) {
     case 'chair':
       return `<h2>💺 โต๊ะทำงาน</h2><div class="sub">สำหรับพนักงานบริษัท ตอนนี้งานบริษัทคือส่งเอกสาร 📄 รับงานที่ฝ่ายบุคคล (เคาน์เตอร์หน้าออฟฟิศ)</div>${needCareer('office')}`;
     case 'market': {
-      const tab = p.tab || 'buy', mk = wd?.mk || {}, cat = p.cat || 'all', q = (p.q || '').trim().toLowerCase();
+      const stM = st || 'market', tab = p.tab || 'buy', mk = wd?.mk || {}, cat = p.cat || 'all', q = (p.q || '').trim().toLowerCase();
       const tabs = `<div class="tabs">${[['buy', '🛍️ ซื้อ'], ['sell', '🏷️ ขาย'], ['bid', '📢 รับซื้อ'], ['mine', `📋 ของฉัน (${(me.listings || []).length + (me.bids || []).length})`]].map(([k, l]) => B(l, { fn: 'mtab', set: { tab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
       const cats = `<div class="tabs cats">${[['all', 'ทั้งหมด'], ...Object.entries(G.cats)].map(([k, l]) => B(l, { fn: 'mtab', set: { cat: k } }, cat === k ? 'good' : '')).join('')}</div>`;
       const search = `<input id="mSearch" placeholder="🔍 ค้นหาชื่อสินค้า หรือบัพอาหาร เช่น ปลา, วิ่งเร็ว" value="${esc(p.q || '')}" autocomplete="off"><div class="tabs cats">${Object.values(G.buffs || {}).map(b => B(`${b.icon} ${b.name}`, { fn: 'mtab', set: { q: p.q === b.name ? '' : b.name } }, p.q === b.name ? 'good' : '')).join('')}</div>`;
       const match = id => { const it = G.items[id]; return (cat === 'all' || it.kind === cat) && (!q || it.name.toLowerCase().includes(q) || id.includes(q) || buffTxt(id).includes(q)); };
       let body = '';
+      const needTag = id => {
+        const ms = MSV?.step && !MSV.end ? MSV.step : null;
+        if (ms && (ms.item === id || (ms.items || []).some(x => x[0] === id))) return '<span class="needTag ms">📕 เนื้อเรื่อง</span>';
+        if ((STORIES || []).some(s => s.state === 'on' && s.step && (s.step.item === id || (s.step.items || []).some(x => x[0] === id)))) return '<span class="needTag ms">📖 ชาวเมือง</span>';
+        if ([...(me?.quests || []), ...(me?.wquests || [])].some(q => !q.done && q.item === id)) return '<span class="needTag">📌 เควส</span>';
+        return '';
+      };
+      const hotBar = (wd?.hot || []).length ? `<div class="hotBar"><b>🔥 ขายดีวันนี้:</b>${wd.hot.map(h => { const it = G.items[h.id]; return it ? `<button class="hotChip" data-m='${JSON.stringify({ fn: 'hotPick', q: it.name })}'>${it.icon} ${esc(it.name)} <small>(${h.q})</small></button>` : ''; }).join('')}</div>` : '';
       if (tab === 'buy') {
-        body = Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).map(([id]) => {
+        body = hotBar + Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).map(([id]) => {
           const m2 = { ...(mk[id] || {}) };
           const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
           const n = Math.max(0, (m2.n || 0) - own);
           const pl = n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>';
-          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
+          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {
@@ -10090,7 +9003,7 @@ function renderPanel(p) {
     case 'pshop': {
       const rows = (STN(st)?.items || G.pshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.pshop.markup), e = it.eat || {};
         return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
-          [e.hunger && `อิ่ม +${e.hunger}`, e.happy && `สุข +${e.happy}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ')); }).join('');
+          [e.hunger && `อิ่ม +${e.hunger}`, e.happy && `สุข +${e.happy}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ') + (MSV?.step && !MSV.end && (MSV.step.item === id || (MSV.step.items || []).some(x => x[0] === id)) ? ' <span class="needTag ms">📕 เนื้อเรื่อง</span>' : [...(me?.quests || []), ...(me?.wquests || [])].some(q => !q.done && q.item === id) ? ' <span class="needTag">📌 เควส</span>' : '')); }).join('');
       return `<h2>${STN(st).icon} ${STN(st).label}</h2><div class="sub">ป๊อปคอร์น สายไหม ฮอตดอก น้ำเย็นๆ ลูกโป่ง และตุ๊กตาของฝาก · ซื้อแล้วเก็บในกระเป๋า กดใช้ได้ทุกเมื่อ</div><div class="list rlist">${rows}</div>`;
     }
     case 'tshop': {
@@ -10328,7 +9241,9 @@ function renderPanel(p) {
       const card = id => { const pt = G.pets[id], own = have.includes(id), on = me.pet === id;
         const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
         const nm = me.pnames?.[id], nameBtn = own && !shopMode ? B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
-        return `<div class="look fcard petcard ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
+        const skR = pt.gem || pt.space ? 5 : (pt.rar || 1);
+        const skTxt = skR >= 5 ? '⚡วิ่ง-20% · 🎣โชคปลา+15% · 🔨คราฟต์+20%' : skR === 4 ? '⚡วิ่ง-15% · 🎣โชคปลา+10% · 🔨คราฟต์+15%' : skR === 3 ? '⚡วิ่ง-12% · 🎣โชคปลา+8% · 🔨คราฟต์+12%' : skR === 2 ? '⚡วิ่ง-10% · 🎣โชคปลา+6% · 🔨คราฟต์+6%' : '⚡วิ่ง-8% · 🎣โชคปลา+3%';
+        return `<div class="look fcard petcard ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><span class="tag" style="font-size:10px">${skTxt}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
       const mine = ids.filter(id => have.includes(id)), shop = ids.filter(id => !have.includes(id));
       const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
         : me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';
@@ -10346,7 +9261,8 @@ function renderPanel(p) {
       const gear = [...(me.rods || []).filter(k => G.rods?.[k]).map(k => 'rod:' + k), ...Object.entries(me.tools || {}).filter(([c, t]) => t > 0 && G.shop.tools[c]).map(([c]) => 'tool:' + c)];   // 🎣🛠️ rods + career tools sit in the bag as items
       const gInfo = g => { const [k, id] = g.split(':'); if (k === 'rod') return { icon: rodIco(id, 48), big: rodIco(id, 72), name: G.rods[id].name, n: me.rodEq === id ? '✋' : '' }; const d = G.shop.tools[id], t = me.tools[id]; return { icon: toolIco(id, t, 48), big: toolIco(id, t, 72), name: d.name, n: '★'.repeat(t), t, d }; };
       const ord = { med: 0, food: 1, raw: 2, fish: 3, use: 4 };
-      const shown = ents.filter(([id]) => gcat === 'all' || catOf(id) === gcat).sort((a, b) => ord[catOf(a[0])] - ord[catOf(b[0])] || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]);
+      const bq = (p.bq || '').trim().toLowerCase();
+      const shown = ents.filter(([id]) => (gcat === 'all' || catOf(id) === gcat) && (!bq || (G.items[id]?.name || '').toLowerCase().includes(bq))).sort((a, b) => ord[catOf(a[0])] - ord[catOf(b[0])] || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]);
       const ctabs = `<div class="tabs ftabs">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { gcat: k } }, gcat === k ? 'primary' : ''); }).join('')}</div>`;
       const totalV = shown.reduce((s, [id, q]) => s + G.items[id].base * q, 0);
       const job = me.career !== 'none' && G.careers[me.career]?.where;
@@ -10381,7 +9297,7 @@ function renderPanel(p) {
         setTimeout(() => { const g = document.querySelector('.bagSlots'), f = g?.querySelector('.bslot'); if (f) g.style.maxHeight = (f.offsetHeight * 5 + 4 * 4 + 14) + 'px'; }, 0);   // the item grid shows 5 rows, scroll for more
         const eggNote = nbEggWaiting() ? (() => { const left = Math.max(0, nextThaiMidnight() - Date.now() - clockOff), h = Math.floor(left / 36e5), mm = Math.floor(left / 6e4) % 60; return `<div class="setRow nbEggRow"><span><b>ไข่รอฟัก</b><small>ฟักพรุ่งนี้ (อีก ${h}:${String(mm).padStart(2, '0')} ชม.) เข้าเกมพรุ่งนี้แล้วได้สัตว์เลี้ยงเลย</small></span>${nbImg(left < 3 * 36e5 ? 'egg_crack' : 'egg', 52)}</div>`; })() : '';
         return `<h2>🎒 กระเป๋า <small class="bagCnt">${ents.length} อย่าง · มูลค่า ${money(totalV)}</small></h2>${eggNote}
-          <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><div class="bagSlots">${slots}</div><div class="bagBar"><span>เรียง</span>${sorts}</div></div><div class="bagDet">${det}</div></div>`;
+          <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" oninput="panel.bq=this.value;refreshPanel(true)"><div class="bagSlots">${slots}</div><div class="bagBar"><span>เรียง</span>${sorts}</div></div><div class="bagDet">${det}</div></div>`;
       }
       return `<h2>👗 ตู้เสื้อผ้า</h2>
         <div class="secT">👕 ชุด</div>
@@ -10454,18 +9370,32 @@ function renderPanel(p) {
       if (!c) btn = B('🎣 เหวี่ยงเบ็ด (⚡8)', { t: 'act', st, a: 'cast' }, 'primary big');
       else if (c.state === 'wait') btn = `<div class="fishHelp" style="font-size:16px;margin:14px 0">⏳ รอปลากินเบ็ด... อย่าเพิ่งดึง!</div>${B('ดึงเบ็ด (เร็วไปปลาหนี)', { t: 'act', st, a: 'reel', pos: -1 }, 'big')}`;
       else btn = `<div class="fishHelp"><b>‼️ ปลากินเบ็ด!</b> กดตอนขีดขาวอยู่ใน<b style="color:var(--ok)">แถบเขียว</b></div><div class="fbar" id="fBar"><div class="zone" id="fZone"></div><div class="mark" id="fMark"></div></div>${B('🎣 ดึง!', { fn: 'reel' }, 'primary big pulse')}`;
-      return `${head}${meritBox(s, st)}${btn}<div class="sub" style="margin-top:8px">ปุ่มใหญ่สีเหลือง (มุมขวาล่าง) ใช้ดึงเบ็ดได้เหมือนกัน · ตกปลาจน Lv.${G.fishing.maxLv} ได้รางวัล 🎽 ชุดนักตกปลา</div>`;
+      return `${head}${meritBox(s, st)}${btn}<div class="sub" style="margin-top:8px">ปุ่มใหญ่สีแดง (มุมขวาล่าง) ใช้ดึงเบ็ดได้เหมือนกัน · ตกปลาจน Lv.${G.fishing.maxLv} ได้รางวัล 🎽 ชุดนักตกปลา</div>`;
     }
     case 'merit': return `<h2>🙏 ปล่อยปลาทำบุญ · สระบัววัด</h2><div class="sub">ปล่อยปลาจากกระเป๋าคืนสระ ได้ "บุญหนุนนำ" โชคปลาหายาก x1.3 ขยะน้อยลง ทุกที่ที่ตกปลา · ปลายิ่งแพงยิ่งได้บุญนาน (2–60 นาที/ตัว สะสมสูงสุด 3 ชม.) · ไม่ต้องมีเบ็ด</div>${meritBox(STN(st), st, true)}`;
     case 'fishclub': {
-      const fish = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id].kind === 'fish');
+      const fish = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => (G.items[b[0]].base || 0) * b[1] - (G.items[a[0]].base || 0) * a[1]);
       const fo = (wd?.fo || []).map(o => { const it = G.items[o.item], h = me.inv[o.item] || 0, left = Math.max(0, Math.ceil((o.until - (Date.now() + clockOff)) / 60e3));
-        return itemRow(o.item, B(h >= o.qty ? 'ส่งเลย' : `มี ${h}/${o.qty}`, { t: 'act', st, a: 'order', id: o.id }, 'good', h < o.qty), `ต้องการ <b>${o.qty} ตัว</b> · ค่าจ้าง <b style="color:var(--ok)">${money(o.pay)}</b>${o.gems ? ` + 💎${o.gems}` : ''} · เหลือ ${left >= 60 ? Math.floor(left / 60) + ' ชม. ' : ''}${left % 60} นาที`); }).join('');
-      const foBox = fo ? `<div class="secT" style="margin-top:10px">📋 บอร์ดออเดอร์ปลา</div><div class="sub">ส่งครบก่อนได้ก่อน! จ่ายแพงกว่ารับซื้อปกติหลายเท่า · ปลาไม่พอซื้อจากผู้เล่นอื่นที่ตลาดได้</div><div class="list">${fo}</div>` : '';
-      const rows = fish.map(([id, q]) => itemRow(id, B(`ขาย ${money((wd?.mk[id]?.farm || 0) * q)}`, { t: 'act', st, a: 'sell', item: id, qty: 'all' }, 'good'), `มี ${q} · รับซื้อ ${money(wd?.mk[id]?.farm || 0)}/ตัว`)).join('');
+        return itemRow(o.item, B(h >= o.qty ? 'ส่งเลย' : `มี ${h}/${o.qty}`, { t: 'act', st, a: 'order', id: o.id }, 'good', h < o.qty), `ต้องการ <b>${o.qty} ตัว</b> · ค่าจ้าง <b style="color:var(--acc)">${money(o.pay)}</b> · เหลือ ${left} น.`); }).join('');
+      const foBox = fo ? `<div class="secT" style="margin-top:10px">📋 บอร์ดออเดอร์ปลา</div><div class="sub">ส่งครบก่อนได้ก่อน! จ่ายแพงกว่ารับซื้อปกติหลายเท่า · ปลาไม่พอซื้อจากผู้เล่นที่ตลาดได้</div><div class="list">${fo}</div>` : '';
+      const fSel = fish.some(([id]) => id === p.fsel) ? p.fsel : fish[0]?.[0] || '';
+      const unlockFish = fish.filter(([id]) => !LOCKS.has(id) && !G.items[id].nosell);
+      const unlockCnt = unlockFish.reduce((s, [, q]) => s + q, 0);
+      const unlockVal = unlockFish.reduce((s, [id, q]) => s + (wd?.mk[id]?.farm || Math.round(G.items[id].base * .65)) * q, 0);
+      const fSlots = fish.map(([id, q]) => {
+        const it = G.items[id], lk = LOCKS.has(id);
+        return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${lk ? '<b class="bstar" style="right:2px;left:auto">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { fsel: id } }, `bslot r${it.rar || 1}${fSel === id ? ' on' : ''}`);
+      }).join('');
+      let fDet = '';
+      if (fSel) {
+        const it = G.items[fSel], q = me.inv[fSel] || 0, unit = wd?.mk[fSel]?.farm || Math.round(it.base * .65), lk = LOCKS.has(fSel);
+        fDet = `<div class="jobbox" style="margin-top:8px"><div class="bdHead">${itemIco(fSel, 60, 48)}<div><b>${esc(it.name)}</b> ${rarTag(fSel)}<small>มี ${q.toLocaleString()} ตัว · รับซื้อ ${money(unit)}/ตัว · รวม <b>${money(unit * q)}</b>${lk ? ' · 🔒 ล็อกอยู่' : ''}</small></div></div>
+          <div class="grid2" style="margin-top:6px">${B(lk ? '🔓 ปลดล็อกปลา' : '🔒 ล็อกปลาไว้', { fn: 'lock', item: fSel }, lk ? 'primary' : '')}${B(`💰 ขายชนิดนี้ (${money(unit * q)})`, { t: 'act', st, a: 'sell', item: fSel, qty: 'all' }, 'good', lk)}</div></div>`;
+      }
+      const sellAllBar = fish.length ? `<div style="margin:8px 0">${B(`💰 ขายปลาทั้งหมดที่ไม่ได้ล็อก (${unlockCnt.toLocaleString()} ตัว · ~${money(unlockVal)})`, { fn: 'fishSellAll', st, cnt: unlockCnt, val: unlockVal }, 'warn', !unlockCnt)}</div>` : '';
       return `<h2>🎣 สมาคมประมง · ร้านขายปลา</h2><div class="sub">${hoursTxt('fishclub')} · แหล่งตกปลา: 🏞️ ทะเลสาบ (ใต้เมือง) · 🌊 ทะเล (ฝั่งตะวันออก) · 🪷 สระบัววัด</div>
         <div class="jobbox">💬 ซื้อเบ็ด/อัปเกรดเบ็ด คุยกับ <b>น้าเล็ก</b> ที่ยืนอยู่ข้างๆ</div>${foBox}
-        ${fish.length ? `<div class="sub" style="margin-top:10px"><b>รับซื้อปลา</b> (ดีกว่าร้าน NPC ในตลาด แต่ถูกกว่าขายให้ผู้เล่น)</div><div class="list">${rows}</div>` : '<div class="sub">ยังไม่มีปลาในกระเป๋า</div>'}<div class="sub" style="margin-top:10px">📖 ดูสมุดภาพปลาได้ในมือถือ (แอปสมุดปลา)</div>`;
+        ${fish.length ? `<div class="secT" style="margin-top:10px">🐟 ปลาในกระเป๋า (แตะช่องเพื่อล็อกหรือขาย)</div>${sellAllBar}<div class="bagSlots">${fSlots}</div>${fDet}` : '<div class="sub" style="margin-top:10px">ยังไม่มีปลาในกระเป๋า ไปตกปลาที่ริมน้ำกันก่อน!</div>'}`;
     }
     case 'balloon': {
       const own = me.balloons || [], rows = Object.entries(G.balloons || {}).map(([k, b]) => {
@@ -10587,6 +9517,8 @@ function renderPanel(p) {
     case 'journal': return journalPanel(p);
     case 'folkgift': return folkGiftPanel(p);
     case 'fishrecs': return fishRecsPanel();
+    case 'eggbook': return eggBookPanel();
+    case 'memlock': return memLockPanel();
     case 'barber':
     case 'fashion': {
       const W = { hair: [], shirt: [], pants: [], ...(me.wardrobe || {}), skin: Object.keys(G.looks.skin || {}) }, lk = { skin: 'warm', ...(me.look || {}) };
@@ -10682,7 +9614,7 @@ function renderPanel(p) {
       return `<h2>🪪 ข้อมูลผู้เล่น</h2>
         <div class="prof"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}" alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}</div><div class="pi"><b>${me.admin ? '👑 ' : ''}${esc(me.name)}</b> ${B('✏️ แก้ไขชื่อ 💎10', { fn: 'rename' })}<div>${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} · Lv.${me.lv}</div><div>${me.admin ? titleHtml(G.adminTitle || 'นายกเทศมนตรี', 6) : ti ? titleHtml(ti.title, ti.r) : '<small>ยังไม่ได้ตั้งฉายา</small>'}</div>
           <div class="grid2" style="margin-top:6px">${B('🖼️ เปลี่ยนรูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div></div></div>
-        ${showCv(shCv)}<div class="showEdBtn">${B('✏️ แก้ไขชุด สัตว์เลี้ยง รถ พื้นหลัง', { fn: 'showEd' })}</div>
+        ${showCv(shCv)}<div class="showEdBtn" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${B('✏️ แก้ไขหน้าโชว์', { fn: 'showEd' })}${B('📸 การ์ดอวดตัวละคร', { fn: 'shareProf' }, 'primary')}${B('✨ ออร่าเดิน', { fn: 'open', kind: 'auras' }, 'primary')}</div>
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>
         ${(() => {
           const bestG = {};
@@ -10792,6 +9724,24 @@ function renderPanel(p) {
     case 'mayor': return mayorPanel();
     case 'ideas': return ideasPanel(p);
     case 'gidea': return gideaPanel(p);
+    case 'grev': {
+      const V = window.GREV || { list: [], avg: 0, n: 0, mine: null };
+      const curS = p.stars || V.mine?.stars || 5;
+      const starsHtml = [1, 2, 3, 4, 5].map(s => `<button class="${s <= curS ? 'on' : ''}" data-m='{"fn":"grevStar","s":${s}}'>${s <= curS ? '⭐' : '☆'}</button>`).join('');
+      const ago = t => { const m = Math.max(0, Math.round((Date.now() + (clockOff || 0) - t) / 60e3)); return m < 1 ? 'เมื่อกี้' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.floor(m / 60)} ชม.ที่แล้ว` : `${Math.floor(m / 1440)} วันที่แล้ว`; };
+      const cards = (V.list || []).map(r => `<div class="grevCard">
+        <div class="gTop"><b>${esc(r.name)} <span class="tag">${CAREER_ICON(r.c)} ${G.careers?.[r.c]?.name || ''}</span></b><span class="gStars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span></div>
+        <div class="gTxt">${esc(r.text)}</div>
+        <div class="gFoot"><span>${ago(r.t)}</span><div class="rowf">${B(`👍 ${r.likes || 0}`, { t: 'grev', op: 'like', id: r.id }, r.liked ? 'primary' : '')}${(r.mine || me.admin || me.mod) ? B('🗑️', { t: 'grev', op: 'del', id: r.id }) : ''}</div></div>
+      </div>`).join('');
+      return `<div class="grevAvg"><div><b>⭐ ${V.n ? V.avg.toFixed(1) : '—'}</b> <small>/ 5.0</small><div style="font-size:12px">จากรีวิวผู้เล่นทั้งหมด <b>${V.n}</b> คน</div></div><div style="font-size:26px">🎮</div></div>
+        <div class="jobbox"><b>✍️ รีวิวเกม Lifetown ที่นี่</b><div class="sub">ให้คะแนนดาวและเขียนความรู้สึกหรือคำแนะนำให้ทีมงานและเพื่อนๆ อ่านได้เลย</div>
+          <div class="grevPick">${starsHtml}</div>
+          <textarea id="grevTxt" rows="2" maxlength="240" placeholder="ชอบอะไร อยากให้เพิ่มอะไร เขียนรีวิวได้เลย..." style="width:100%;box-sizing:border-box;border-radius:8px;padding:7px;border:1px solid #cbb68a;font-family:inherit">${esc(p.draft ?? V.mine?.text ?? '')}</textarea>
+          <div class="rowf" style="margin-top:6px">${B(V.mine ? '💾 อัปเดตรีวิวของฉัน' : '⭐ ส่งรีวิวเกม', { fn: 'grevPost' }, 'primary')}</div>
+        </div>
+        ${cards || '<div class="sub" style="margin-top:10px">ยังไม่มีรีวิวเลย มาเขียนรีวิวคนแรกให้ Lifetown กันเถอะ!</div>'}`;
+    }
     case 'lotto': return lottoPanel();
     case 'invite': return invitePanel();
     case 'friends': {
@@ -10853,6 +9803,37 @@ function renderPanel(p) {
       const L = (modReps || []).map(b => `<div class="bugItem"${b.done ? ' style="opacity:.55"' : ''}><b>${esc(b.by)}</b> <small>${new Date(b.t).toLocaleString('th-TH')}${b.done ? ' · ✅ ดูแล้ว' + (b.by2 ? ' (' + esc(b.by2) + ')' : '') : ''}</small><div>${esc(b.text)}</div><small>📍 ${esc(b.where || '')}</small>
         <div class="grid2" style="margin-top:4px">${B('🔇 ปิดเสียง', { fn: 'modMute', login: b.rep, n: b.rep }, 'warn')}${B('👢 เตะ 10 นาที', { fn: 'modKick', login: b.rep, n: b.rep }, 'bad')}</div>${b.done ? '' : B('✅ ตรวจแล้ว', { fn: 'modDone', bt: b.t, login: b.login }, 'good')}</div>`).join('');
       return `<h2>🛡️ ผู้ช่วยดูแล</h2><div class="sub">ดูรายงานผู้เล่น · ปิดเสียง · เตะออก 10 นาที · เรื่องเงิน/เติมเพชร/แบนถาวร ส่งต่อแอดมิน</div>${B('🔄 โหลดใหม่', { fn: 'modReload' })}${L || '<div class="sub">ยังไม่มีรายงาน 🎉</div>'}`;
+    }
+    case 'transit': {
+      const cur = STN(st), stops = (G.stations || []).filter(s => s.type === 'transit');
+      const freeNb = nbActive(), fee = freeNb ? 0 : (cur?.fee || 5);
+      const rows = stops.filter(s => s.id !== st).map(s => itemRowRaw(s.icon, esc(s.label), s.kind === 'win' ? 'วินมอเตอร์ไซค์ · ถึงทันที' : 'ป้ายรถเมล์สาย 99 · ถึงทันที', B(fee ? `ไป (${money(fee)})` : 'ไปฟรี! 🌱', { fn: 'transitGo', from: st, to: s.id, kind: cur?.kind || s.kind }, 'primary', !freeNb && me.money < fee))).join('');
+      return `<h2>${cur?.icon || '🚌'} ${esc(cur?.label || 'จุดรับส่งรอบเมือง')}</h2><div class="sub">${cur?.kind === 'win' ? '🏍️ ซุ้มวินมอเตอร์ไซค์รับจ้าง · วาร์ปไปจุดสำคัญรอบเมืองได้ทันที' : '🚌 ป้ายรถเมล์สาย 99 · เดินทางประหยัดรอบเมือง'} ${freeNb ? '· <b>ฟรีสำหรับมือใหม่!</b>' : `· ค่าโดยสาร <b>${money(fee)}</b>`}</div><div class="list">${rows}</div>`;
+    }
+    case 'stalls': {
+      const V = window.STALLSV || { list: [], mine: null, atSq: 0 };
+      const mine = V.mine, inv = Object.entries(me.inv || {}).filter(([id, q]) => q > 0 && G.items[id] && !G.items[id].egg && !G.items[id].nosell);
+      const ownedTh = me.stallThemes || ['classic'], curTh = me.stallTheme || 'classic';
+      const thBar = `<div class="rowf" style="margin-top:6px;flex-wrap:wrap;gap:4px"><small style="opacity:.8">🎨 ธีมแผง:</small>${(me.stallThemeDefs || []).map(th => { const has = ownedTh.includes(th.id), on = curTh === th.id; const lbl = on ? `${th.icon} ${th.name} ✓` : has ? `${th.icon} ${th.name}` : `${th.icon} ${th.name} (${th.cur === 'gem' ? th.cost + '💎' : money(th.cost)})`; return B(lbl, { t: 'stalltheme', id: th.id }, on ? 'primary' : ''); }).join('')}</div>`;
+      const hotBar = (wd?.hot || []).length ? `<div class="hotBar"><b>🔥 ขายดีวันนี้:</b>${wd.hot.map(h => { const it = G.items[h.id]; return it ? `<button class="hotChip" data-m='${JSON.stringify({ fn: 'hotPick', q: it.name })}'>${it.icon} ${esc(it.name)} <small>(${h.q})</small></button>` : ''; }).join('')}</div>` : '';
+      const myBox = mine
+        ? `<div class="jobbox ok"><b>🏮 แผงของคุณ: "${esc(mine.sign)}"</b> (${mine.items.length}/3 รายการ) ${B('ปิดแผง', { t: 'stall', op: 'close' })}
+            ${thBar}
+            <div class="list" style="margin-top:6px">${mine.items.map(x => itemRow(x.item, B('เก็บคืน', { t: 'stall', op: 'rem', id: x.id }), `x${x.qty} · ชิ้นละ <b>${money(x.price)}</b>`)).join('') || '<div class="sub">ยังไม่ได้วางของขาย</div>'}</div>
+            ${mine.items.length < 3 && inv.length ? `<div class="rowf" style="margin-top:6px;flex-wrap:wrap;gap:4px"><select id="stItem" style="flex:1;min-width:120px">${inv.map(([id, q]) => `<option value="${id}">${esc(G.items[id].name)} (มี ${q} · สูงสุด ${G.items[id].base * 5})</option>`).join('')}</select><input id="stQty" type="number" min="1" value="1" style="width:54px" placeholder="จำนวน"><input id="stPrice" type="number" min="1" value="50" style="width:74px" placeholder="ราคา">${B('วางขาย', { fn: 'stallAdd' }, 'good')}</div>` : ''}
+          </div>`
+        : `<div class="jobbox">${V.atSq ? `<div class="rowf"><input id="stSign" maxlength="24" placeholder="ตั้งชื่อป้ายแผงลอยของคุณ...">${B('🏮 ตั้งแผงลอย', { fn: 'stallOpen' }, 'primary')}</div>${thBar}` : '<div class="sub">📍 เดินไปที่ลานน้ำพุ/จัตุรัสกลางเมืองเพื่อตั้งแผงลอยขายของเอง (ค่าธรรมเนียมแค่ 3%!)</div>' + thBar}</div>`;
+      const others = (V.list || []).filter(s => s.items.length > 0).map(s => `<div class="stallCard th-${esc(s.theme || 'classic')}"><div class="secT">🏮 ${esc(s.sign)} <small>โดย ${esc(s.name)}</small></div><div class="list">${s.items.map(x => itemRow(x.item, s.l === (me.login || '').toLowerCase() ? '<small>แผงของคุณ</small>' : B(`ซื้อ ${money(x.price)}`, { t: 'stall', op: 'buy', owner: s.l, id: x.id, qty: 1 }, 'good', me.money < x.price), `เหลือ <b>${x.qty}</b> ชิ้น · ชิ้นละ ${money(x.price)}`)).join('')}</div></div>`).join('');
+      return `<h2>🏮 ตลาดนัดแผงลอยชาวเมือง</h2><div class="sub">แผงขายของสดๆ จากผู้เล่นหน้าลานน้ำพุ ค่าธรรมเนียมแค่ 3% (ถูกกว่าตลาดกลาง)</div>${hotBar}${myBox}${others || '<div class="sub" style="margin-top:10px">ยังไม่มีแผงลอยเปิดขายตอนนี้ มาเปิดเป็นแผงแรกที่ลานน้ำพุเลย!</div>'}`;
+    }
+    case 'auras': {
+      const owned = me.auras || [], cur = me.aura || '';
+      const rows = (me.auraDefs || []).map(a => {
+        const has = owned.includes(a.id), on = cur === a.id;
+        const btn = on ? B('ถอดออก', { t: 'aura', id: 'off' }) : has ? B('✨ สวมใส่', { t: 'aura', id: a.id }, 'primary') : B(`ซื้อ ${a.cur === 'gem' ? a.cost + ' 💎' : money(a.cost)}`, { t: 'aura', id: a.id }, 'good', a.cur === 'gem' ? (me.gems || 0) < a.cost : me.money < a.cost);
+        return itemRowRaw(a.icon, `<b>${esc(a.name)}</b>`, has ? (on ? 'กำลังสวมใส่อยู่' : 'มีในคลังแล้ว') : (a.cur === 'gem' ? `ราคา ${a.cost} เพชร` : `ราคา ${money(a.cost)}`), btn);
+      }).join('');
+      return `<h2>✨ ออร่าเดิน (Walking Auras)</h2><div class="sub">เอฟเฟกต์พิเศษลอยตามตัวเวลาเดินรอบเมือง อวดเพื่อนได้ทั่วเมือง!</div><div class="list">${rows}</div>`;
     }
     case 'more': {                                   // everything that is not an everyday button
       const tile = (kind, icon, label, sub, badge) => `<button class="moreTile" data-m='${JSON.stringify({ fn: 'open', kind })}'><b>${icon}</b><span>${label}${badge ? ' <i class="dot"></i>' : ''}</span><small>${sub}</small></button>`;
@@ -10985,14 +9966,14 @@ const PH_APPS = [
   ['ตั้งค่า', { fn: 'open', kind: 'settings' }, 9], ['รางวัล', { fn: 'open', kind: 'achv' }, 11, 'ach'],
   ['สัตว์เลี้ยง', { fn: 'open', kind: 'pets' }, 12], ['สมุดปลา', { fn: 'qtab', set: { tab: 'fish' } }, 13]];
 // the rest of the old menu, as plain apps on the last row
-const PH_MORE = [['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['จุดพลุ', '🎆', { fn: 'openFw' }, 0, 'linear-gradient(#3b2a6e,#e0508a)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
+const PH_MORE = [['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['จุดพลุ', '🎆', { fn: 'openFw' }, 0, 'linear-gradient(#3b2a6e,#e0508a)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
   ['กลุ่มเฟสบุ๊ค', '👥', { fn: 'fbGroup' }, 0, 'linear-gradient(#7fb0ff,#1877f2)'], ['สนับสนุน', '💖', { fn: 'qtab', set: { tab: 'support' } }, 0, 'linear-gradient(#ffd0e4,#f06b9c)'],
   ['ตู้เสื้อผ้า', '👗', { fn: 'open', kind: 'bag', set: { gtab: 'wear' } }, 0, 'linear-gradient(#ffe0f0,#c95fa0)'],
   ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'], ['โหมดถ่ายรูป', '📷', { fn: 'photoMode' }, 0, 'linear-gradient(#e0e6f0,#7a8aa8)'],
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
-  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'การเงิน', 'บิล', 'หุ้น', 'กิจกรรม', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
+  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'แผงลอย', 'การเงิน', 'บิล', 'หุ้น', 'กิจกรรม', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
 const HAM = ['อัปเดต', 'เรื่องเล่า', 'เลือกตั้ง', 'ชวนเพื่อน'];
 const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'จุดพลุ', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
@@ -11077,7 +10058,8 @@ function phonePanel(p) {
     for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay))) all[a[0]] = emApp(a);
     // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
     const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order
-    const used = new Set(), pgs = PH_GROUPS.map(([t, names]) => [t, [...new Set([...phSv, ...names, ...Object.keys(all)])].filter(n => all[n]).map(n => (used.add(n), all[n])).join('')]).filter(g => g[1]);
+    const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['หุ้น', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;
+    const used = new Set(), pgs = PH_GROUPS.map(([t, names]) => [t, [...new Set([...phSv, ...names, ...Object.keys(all)])].filter(n => all[n] && !(nbHide && nbHide.has(n))).map(n => (used.add(n), all[n])).join('') + (nbHide ? `<div style="grid-column:1/-1;text-align:center;margin-top:6px">${B('🔓 แสดงแอปขั้นสูงทั้งหมด', { fn: 'nbShowAll' })}</div>` : '')]).filter(g => g[1]);
     const rest = Object.keys(all).filter(n => !used.has(n)).map(n => all[n]).join(''); if (rest) pgs.push(['อื่น ๆ', rest]);
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
@@ -11089,10 +10071,18 @@ function phonePanel(p) {
     const fMap = new Map((me.friends || []).map(f => [f.p, f]));
     const onl = new Set((me.friends || []).filter(f => f.on).map(f => f.p));
     const fav = new Set((me.friends || []).filter(f => f.fav).map(f => f.p)), list = (me.contacts || []).slice().sort((x, y) => fav.has(y.p) - fav.has(x.p) || onl.has(y.p) - onl.has(x.p) || (fMap.get(y.p)?.lastOff || 0) - (fMap.get(x.p)?.lastOff || 0));
-    const rows = list.map(c => { const f = fMap.get(c.p), cn = f?.n || c.n; const st = onl.has(c.p) ? 'ออนไลน์' : friendSeenTxt(f?.lastOff); return itemRowRaw(onl.has(c.p) ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(cn)}`, `${c.p} · ${st}`, `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}${B('🗑️', { fn: 'delContact', phone: c.p, n: cn })}</div>`); }).join('');
+    const delMode = !!p.cDel;
+    const rows = list.map(c => {
+      const f = fMap.get(c.p), cn = f?.n || c.n, isOn = onl.has(c.p);
+      const st = isOn ? (f?.where ? `ออนไลน์ · ${esc(f.where)}` : 'ออนไลน์') : friendSeenTxt(f?.lastOff);
+      const acts = delMode
+        ? B('🗑️ ลบเบอร์', { fn: 'delContact', phone: c.p, n: cn }, 'cDelBtn')
+        : `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${isOn ? B('📍', { t: 'friendgo', phone: c.p }, 'primary') : ''}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}</div>`;
+      return itemRowRaw(isOn ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(cn)}`, `${c.p} · ${st}`, acts);
+    }).join('');
     const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่ Lifetown</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
     body = `<div class="jobbox">📱 เบอร์ของคุณ: <b style="font-size:18px;letter-spacing:2px">${me.phone}</b><div class="sub">บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</div></div>
-      <div class="rowf" style="margin:8px 0 0">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}</div>
+      <div class="rowf" style="margin:8px 0 0;flex-wrap:wrap">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}${list.length ? B(delMode ? '✅ เสร็จสิ้น' : '🗑️ จัดการ/ลบเบอร์', { fn: 'qtab', set: { cDel: delMode ? 0 : 1 } }, delMode ? 'primary' : '') : ''}</div>
       <div class="rowf" style="margin:10px 0"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์ 6 หลัก">${B('📞 โทร', { fn: 'dialNum' }, 'primary')}${B('บันทึก', { fn: 'addContact' }, 'good')}</div>
       <div class="list">${taxiRow}${rows || (taxiRow ? '' : '<div class="sub">ยังไม่มีรายชื่อ</div>')}</div>`;
   } else if (tab === 'taxi') {
@@ -11882,13 +10872,14 @@ function drawLights(X, Y, dark) {
 // ------------------------------------------------------------------ navigation across maps
 const GATE_TO = { field_in: 'field', town_from_field: 'town', temple_in: 'temple', town_from_temple: 'town', farm_in: 'farm', town_from_farm: 'town', housing_in: 'housing', town_from_housing: 'town', park_in: 'park', town_from_park: 'town' };
 function targetOf(key) {
+  if (key && typeof key === 'object') return key;
   if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าอนุสรณ์', area: 'town' };
   if (key === 'nbwater') return { x: 72.2, y: 52.6, label: 'ริมทะเลสาบ (ยืนริมน้ำแล้วกดปุ่มใหญ่)', area: 'town' };   // 🌱 where a newcomer fishes: the lake edge they were born at (server D.NB_SPAWN) (the lake's own fishing spot)
   if (key && key[0] === 'p' && /^p\d+$/.test(key)) { const p = P.get(+key.slice(1)); return p && { player: p.id, label: p.name }; }
   const s = STN(key); return s && { x: s.x, y: s.y, label: s.label, area: s.area };
 }
 const CAREER_TARGET = { bartender: 'bar', monk: 'wat_pray', cashier: 'cstore', police: 'police', beggar: 'square', none: 'staff_fishing', office: 'office', farmer: 'coop', merchant: 'warehouse', doctor: 'hospital', rider: 'rider' };
-const QUEST_TARGET = { work: 'office', harvest: 'coop', fish: 'fishclub', buy: 'warehouse', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatb43.6', study: 'school' };
+const QUEST_TARGET = { work: 'office', harvest: 'door_estate', fish: 'fishclub', buy: 'cstore3', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatb43.6', study: 'school' };
 const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? CAREER_TARGET[t.slice(4)] || G.careers?.[t.slice(4)]?.where : null);
 function nbStickHint() { if (nbMoved) return; $('#stick')?.classList.add('nbHint'); setTimeout(() => $('#stick')?.classList.remove('nbHint'), 25000); }
 function setGuide(key, quiet, auto) {
@@ -11921,7 +10912,7 @@ function drawGuide(X, Y, t) {
   const m = P.get(myId); if (!m) return;
   const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
   const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
-  if (tg.final && d < 2) { const here = guide.here; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีเหลืองเพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
+  if (tg.final && d < 2) { const here = guide.here; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีแดงเพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
   const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 180) * 4;
   ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);
   ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
@@ -11936,7 +10927,7 @@ function drawGuide(X, Y, t) {
 // full-screen map of one outdoor area: a clean, simplified drawing with numbered markers
 // and a legend underneath. Tap a marker or a legend row to get the yellow guide arrow.
 const MAP_COL = { '=': '#5d636d', ',': '#c9c5b5', c: '#c4b494', w: '#5fb4e6', p: '#b48a5c', s: '#ecdcab', f: '#8a6040', B: '#9a8a7a', T: '#6fae5c', '.': '#8cc56f', o: '#8cc56f', m: '#a7d07a', k: '#e0b083', ' ': '#07090c' };
-let mapZoom = 1, mapCur = null;
+let mapZoom = 1, mapCur = null, mapMode = 'places';
 function zoomMap(z, cx, cy) {
   const box = $('#mapScroll'), old = mapZoom; mapZoom = clamp(z, 1, 5); if (mapZoom === old) return;
   const r = box.getBoundingClientRect(); cx = cx ?? r.width / 2; cy = cy ?? r.height / 2;
@@ -11994,12 +10985,12 @@ function openMap(mapId, keepScroll) {
     g.beginPath(); g.roundRect(bx + 1, by + 1, b.w * k - 2, b.h * k - 2, Math.min(6, k)); g.fill(); g.stroke();
     if (b.deco || !b.st) { if (b.label) { g.font = `${Math.max(9, k * .8)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.icon, bx + b.w * k / 2, by + b.h * k / 2); } continue; }
     const h = b.house !== undefined ? houseInfo(b) : null;
-    places.push({ key: b.house !== undefined ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
+    places.push({ key: STN('door_' + b.id) ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
       sub: b.house !== undefined ? (mineHouse ? '⭐ บ้านของฉัน' : h.label.replace(/^\S+\s/, '')) : `${isOpen(b.id) ? '🟢 เปิด' : '🔴 ปิด'} ${hoursTxt(b.id).replace('เปิด ', '')}`,
       x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, kind: b.house !== undefined ? 'home' : 'bld' });
   }
   for (const s of G.stations) {
-    if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft)$/.test(s.type)) continue;
+    if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft|transit)$/.test(s.type)) continue;
     if (s.type === 'lot' && !(me.garden?.lot === s.lot) && !(!wd?.lots?.[s.lot] && job('farmer'))) continue;
     const [x, y] = L(s.x, s.y);
     places.push({ key: s.id, icon: s.icon, label: s.type === 'lot' ? (me.garden?.lot === s.lot ? 'สวนของฉัน' : `สวนว่าง #${s.lot + 1}`) : s.label, sub: s.renov ? '🚧 ปิดปรับปรุงชั่วคราว' : s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, hl: me.garden?.lot === s.lot, kind: s.type === 'gate' ? 'gate' : 'spot' });
@@ -12014,10 +11005,18 @@ function openMap(mapId, keepScroll) {
     if (STN('pshop_sq')) pin('pshop_sq', '⛲', 'ลานน้ำพุ', 'ม้านั่ง · รถไอติม & ขนม', 56.5, 58.5);
     if (G.ranch && STN('ranch')) pin('ranch', '🐄', 'ฟาร์มปศุสัตว์', 'ไก่ หมู วัว · งานคนเลี้ยงสัตว์', (G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2);
   }
-  const staffPl = [];   // (job staff pins were taken off the map)
+  const staffPl = [];
+  if (mapMode === 'npc' || mapMode === 'all') {
+    for (const p of P.values()) {
+      if (!p.npc || !p.name) continue;
+      const q = outPos(p.x, p.y); if (mapOf(areaOf(q.x, q.y)?.id) !== mapId) continue;
+      const [nx, ny] = L(q.x, q.y);
+      staffPl.push({ key: '_npc_' + p.id, pid: p.id, ci: '🧑', icon: '🧑', label: p.name, sub: 'NPC ในเมือง', x: nx, y: ny, kind: 'spot' });
+    }
+  }
   // place markers: the place's own symbol on a light badge (no numbered black dots); job staff are person pins with their career's symbol
   const r = clamp(k * .95, TOUCH_UI ? 10.5 : 8, 14);   // phones: bigger pins, easier to tap
-  places.forEach(pl => {
+  (mapMode === 'npc' ? [] : places).forEach(pl => {
     pl.n = pl.icon;
     dot(pl.x, pl.y, r + 2, pl.hl ? '#ffc94d' : pl.kind === 'gate' ? '#2f7fd1' : pl.kind === 'home' ? '#c0623e' : pl.kind === 'spot' ? '#2e8a57' : 'rgba(255,255,255,.55)');
     dot(pl.x, pl.y, r, 'rgba(255,255,255,.92)');
@@ -12049,16 +11048,20 @@ function openMap(mapId, keepScroll) {
   // legend
   const here = roomOf(m.x, m.y);
   const row = pl => `<button data-key="${esc(pl.key)}" class="${pl.hl ? 'hl' : ''}"><i class="k-${pl.kind}">${pl.n}</i><span>${esc(pl.label)}${pl.sub ? `<small>${esc(pl.sub)}</small>` : ''}</span></button>`;
-  $('#mapLegend').innerHTML = `<div class="lgHead">⚪ คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'} · 🟢 ผู้เล่นออนไลน์บนแผนที่นี้ ${onHere} คน · แตะชื่อเพื่อนำทาง</div>`
-    + `<div class="lgSec">📍 สถานที่</div>${places.map(row).join('')}`;
-  places.push(...staffPl);
-  $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => { closeMap(); setGuide(b.dataset.key, false, true); });
+  const mToggle = `<div class="tabs" style="margin:6px 0">${[['places','📍 สถานที่'],['npc','🧑 จุด NPC'],['all','🗺️ ทั้งหมด']].map(([k,lb]) => `<button type="button" data-mm="${k}" class="${mapMode===k?'primary':''}">${lb}</button>`).join('')}</div>`;
+  const visPl = mapMode === 'npc' ? staffPl : mapMode === 'all' ? [...places, ...staffPl] : places;
+  $('#mapLegend').innerHTML = `<div class="lgHead">⚪ คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'} · 🟢 ผู้เล่นออนไลน์บนแผนที่นี้ ${onHere} คน · แตะชื่อเพื่อนำทาง</div>${mToggle}`
+    + `<div class="lgSec">${mapMode === 'npc' ? '🧑 จุด NPC' : mapMode === 'all' ? '🗺️ สถานที่ & NPC' : '📍 สถานที่'}</div>${visPl.map(row).join('') || '<div class="sub">ไม่มีจุดในแผนที่นี้</div>'}`;
+  $('#mapLegend').querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { mapMode = b.dataset.mm; openMap(mapId, true); });
+  places.length = 0; places.push(...visPl);
+  const goMapKey = k => { closeMap(); if (k.startsWith('_npc_')) setGuide({ player: +k.slice(5) }, false, true); else setGuide(k, false, true); };
+  $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => goMapKey(b.dataset.key));
   if (!keepScroll && mapZoom > 1) { const q = outPos(m.x, m.y), [x, y] = L(q.x, q.y), box = $('#mapScroll'); box.scrollLeft = x - box.clientWidth / 2; box.scrollTop = y - box.clientHeight / 2; }
   c.onclick = e => {
     const rc = c.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
     if (me.admin && me.god?.warp) { closeMap(); send({ t: 'god', op: 'warpto', x: +(A.x + x / k).toFixed(2), y: +(A.y + y / k).toFixed(2) }); return; }   // god mode: warp
     const hit = places.map(pl => [pl, Math.hypot(pl.x - x, pl.y - y)]).sort((a, b) => a[1] - b[1])[0];
-    if (hit && hit[1] < r * 2.2) { closeMap(); setGuide(hit[0].key, false, true); }
+    if (hit && hit[1] < r * 2.2) { goMapKey(hit[0].key); }
   };
 }
 function closeMap() { $('#mapView').classList.add('hidden'); }
@@ -12066,7 +11069,7 @@ function closeMap() { $('#mapView').classList.add('hidden'); }
 // first-time tutorial
 const TUT = () => [
   ['👋', 'ยินดีต้อนรับสู่เมือง!', 'ตัวคุณคือตัวละครที่มีป้ายชื่อ<b>สีเหลือง</b> คนอื่นในเมืองเป็นผู้เล่นจริงทั้งนั้น ทักทายกันได้เลย!'],
-  ['👣', 'วิธีเดิน', 'มือถือ: <b>แตะจอยสติ๊กมุมซ้ายล่างแล้วลากนิ้ว</b> (หรือแตะพื้นที่อยากไป)<br>คอม: ปุ่ม <b>W A S D</b> หรือลูกศร · ใช้งาน/เข้าประตู: <b>ปุ่มกลมสีเหลือง</b> (คอม: E)'],
+  ['👣', 'วิธีเดิน', 'มือถือ: <b>แตะจอยสติ๊กมุมซ้ายล่างแล้วลากนิ้ว</b> (หรือแตะพื้นที่อยากไป)<br>คอม: ปุ่ม <b>W A S D</b> หรือลูกศร · ใช้งาน/เข้าประตู: <b>ปุ่มกลมสีแดง</b> (คอม: E)'],
   ['🌱', 'ภารกิจมือใหม่ 10 นาที', 'ทำตามรายการ<b>ภารกิจมือใหม่</b>มุมซ้ายบน: ซื้อเบ็ด → ตกปลา → ขาย = <b>เงินก้อนแรก</b> → ซื้อของ → ทักทายเพื่อน<br>ทุกข้อได้รางวัลทันที ครบได้ 🥚 <b>ไข่สัตว์เลี้ยง</b> · แตะแต่ละข้อ ตัวละครจะเดินไปเอง'],
   ['🗺️', 'หลงทาง?', 'แตะ<b>แผนที่เล็ก</b>มุมขวาบน แล้วแตะสถานที่ จะมี<b>ลูกศรสีเหลือง</b>พาไป · หางานทำได้กับ NPC เจ้าหน้าที่ 💬 ตามร้านต่างๆ'],
 ];
@@ -13147,6 +12150,7 @@ $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
 { const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
+if ($('#goHomeBtn')) $('#goHomeBtn').onclick = () => { FX.play('click'); send({ t: 'gohome' }); };
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
 let rideHold = 0, rideLong = false;   // 🔑 long-press the ride button = pick a car (a 📌 favourite skips the picker)
