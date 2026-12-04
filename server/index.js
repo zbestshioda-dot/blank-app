@@ -759,9 +759,11 @@ function gangOp(a, m) {
     if (g.wpts < tr.goal) return toast(a, `แต้มสัปดาห์ยังไม่ถึง ${tr.goal.toLocaleString()} แต้ม`, '🏴', false);
     const myp = g.mem[me]?.p || 0;
     if (myp < GANG_W_MIN) return toast(a, `ต้องมีส่วนร่วมอย่างน้อย ${GANG_W_MIN} แต้มในสัปดาห์นี้ก่อน (ตอนนี้ ${myp})`, '🏴', false);
+    const w = weekKey();
+    if (!a.gwc || a.gwc.w !== w) a.gwc = { w, t: [] };
     const cl = g.wmsn.claimed[ti] || (g.wmsn.claimed[ti] = []);
-    if (cl.includes(me)) return toast(a, 'คุณรับรางวัลขั้นนี้ไปแล้ว', '✅', false);
-    cl.push(me); credit(a, tr.money); a.gems = (a.gems || 0) + tr.gems; joy(a, 8);
+    if (cl.includes(me) || a.gwc.t.includes(ti)) return toast(a, 'คุณรับรางวัลขั้นนี้ไปแล้วในสัปดาห์นี้', '✅', false);
+    cl.push(me); a.gwc.t.push(ti); credit(a, tr.money); a.gems = (a.gems || 0) + tr.gems; joy(a, 8);
     a.sd = true; gdirty(); markMe(a);
     return toast(a, `🏆 รับรางวัลภารกิจแก๊งประจำสัปดาห์ (${tr.name}): ${money(tr.money)} + 💎${tr.gems}!`, '🎉');
   }
@@ -2698,7 +2700,7 @@ const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastD
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'hfree', 'bf', 'bids',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
-  'cook', 'ep', 's2', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
+  'cook', 'ep', 's2', 'gwc', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
@@ -7757,9 +7759,9 @@ function onMessage0(ws, raw) {
             s2opts: st.opts.map(o => ({ id: o.id, t: o.t })) });
         }
         if (st.k === 'go' && !isAdmin(a)) {
-          const okArea = st.area && areaId(a) === st.area;
           const stObj = st.at && ST[st.at];
-          const okNear = stObj && areaId(a) === stObj.area && Math.hypot(a.x - stObj.x, a.y - stObj.y) <= (stObj.r || 2) + 3.5;
+          const okNear = stObj && areaId(a) === stObj.area && Math.hypot(a.x - stObj.x, a.y - stObj.y) <= (stObj.r || 2) + 5;
+          const okArea = st.area && st.area !== 'town' && areaId(a) === st.area;
           if (!okArea && !okNear) return toast(a, `ต้องเดินทางไปตามจุดหมายก่อน: ${st.label}`, '📍', false);
         }
         if (st.k === 'give') {
@@ -7792,7 +7794,7 @@ function onMessage0(ws, raw) {
       }
       if (m.op === 'choose' && !s2.done) {
         const lastIdx = MS.S2.length - 1, c = MS.S2[lastIdx];
-        if (s2.ch < lastIdx && !isAdmin(a)) return toast(a, 'ต้องเล่นให้ถึงบทที่ 18 ก่อนถึงจะเลือกฉากจบได้นะ', '🔒', false);
+        if ((s2.ch < lastIdx || s2.st < (c.steps?.length || 0)) && !isAdmin(a)) return toast(a, 'ต้องเล่นให้ถึงบทที่ 18 ก่อนถึงจะเลือกฉากจบได้นะ', '🔒', false);
         const ch = c.choices.find(x => x.id === m.id); if (!ch) return;
         s2.ch = MS.S2.length; s2.st = 0; s2.done = ch.id;
         earn(a, ch.reward.money); a.gems = (a.gems || 0) + ch.reward.gems; joy(a, 20);
@@ -7807,7 +7809,7 @@ function onMessage0(ws, raw) {
     }
     case 'treat': {                          // 👑 High-priced Town-Wide Treat (Gems 💎)
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะเลี้ยงคนทั้งเมืองได้', '👑', false);
-      const T = D.TREATS[String(m.k || '')]; if (!T) return;
+      const tk = String(m.k || ''), T = Object.prototype.hasOwnProperty.call(D.TREATS, tk) ? D.TREATS[tk] : null; if (!T) return;
       if (!cd(a, 'treat', 15000)) return;
       if (!godInf(a) && (a.gems || 0) < T.gems) return toast(a, `เพชรไม่พอ (ต้องใช้ 💎${T.gems})`, '💎', false);
       if (!godInf(a)) a.gems -= T.gems;
