@@ -2761,3 +2761,19 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #hgQcBar.min .hgQcGrid{display:none}
 #hgQcBar .hgQcBtn{padding:5px 8px;border-radius:999px;background:rgba(28,12,40,.9);color:#fff2ff;border:1px solid rgba(190,130,240,.55);font-size:11.5px;font-weight:700;min-height:0;touch-action:manipulation}
 #hgQcBar .hgQcBtn:active{transform:scale(.95);background:#5b2480}
+
+/* v64: furniture details in shop cards & expandable detail panel */
+#panel .looks.rshop>.look.fcard em{display:block!important;font-style:normal;font-size:.72em;line-height:1.25;color:#5c4b3a;margin:2px 0 3px;min-height:22px}
+#panel .looks.rshop>.look.fcard.picked canvas{outline:3px solid #6b4ce6;outline-offset:2px}
+#panel .looks.rshop>.look.fcard .finfo-btn{background:#f3efe6!important;color:#5c4b3a!important;border:1.5px solid #d5c7ad!important;box-shadow:none!important;font-size:.72em!important;padding:1px 7px!important;margin:1px 0 3px!important;font-weight:700}
+.finfo-box{background:#fffaf0;border:2.5px solid var(--k-ink,#3a2a1d);border-radius:14px;padding:10px 12px;margin:8px 0 10px;box-shadow:0 3px 0 rgba(58,42,29,.22)}
+.finfo-top{display:flex;align-items:center;gap:10px;position:relative}
+.finfo-top canvas{width:64px;height:56px;object-fit:contain;background:radial-gradient(circle at 50% 45%,#ffe9a8,#ffc94d);border-radius:12px;padding:4px;flex-shrink:0;image-rendering:pixelated}
+.finfo-meta{flex:1;min-width:0;text-align:left}
+.finfo-meta b{display:block;font-size:15px;color:#2b1f14;line-height:1.25}
+.finfo-cat{display:block;font-size:12px;color:#7a6550;margin-top:2px}
+.finfo-comf{font-size:12.5px;color:#3d2f1f;margin-top:4px;background:#fff1cc;display:inline-block;padding:2px 8px;border-radius:8px}
+.finfo-x{position:absolute;top:0;right:0;padding:2px 8px!important;font-size:12px!important;min-height:0!important}
+.finfo-list{margin:8px 0 6px;padding-left:18px;text-align:left;font-size:12.5px;line-height:1.45;color:#3d2f1f}
+.finfo-list li{margin:2px 0}
+.finfo-act{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}

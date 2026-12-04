@@ -8526,6 +8526,10 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega64', d: '4 ธ.ค.', items: [
+    '💇 เพิ่มสีผมใหม่ที่ร้านทำผมอีก 12 เฉด (รวม 27 สี!) ทั้งม่วงเข้ม, ม่วงอมชมพู, ม่วงองุ่น, ชมพูโรสโกลด์, น้ำตาลเทาหม่น, น้ำตาลน้ำผึ้ง, ฟ้าพาสเทล, เขียวน้ำทะเล, เขียวมะนาว, แดงสด, ส้มคอรัล และทองสว่าง',
+    '🛋️ เพิ่มรายละเอียดเฟอร์นิเจอร์ครบทุกชิ้นในร้านเฟอร์นิเจอร์, ร้านต้นไม้ และตอนจัดบ้าน บอกค่าความสบาย, ตำแหน่งวาง, คุณสมบัติพิเศษ (ตู้ปลา/สปริงเกลอร์/แปลงผัก/หมุนได้/เรืองแสง/กั้นทาง) พร้อมปุ่ม ℹ️ ดูรายละเอียดเต็ม'
+  ] },
   { v: '2026-12-04mega63', d: '4 ธ.ค.', items: [
     '🗝️ เซฟความคืบหน้าถ้ำสมบัติให้อัตโนมัติแล้ว! ชั้นที่อยู่, เลือด, ของในกระเป๋า, สมบัติ และยาฟื้นพลังไม่หายอีกต่อไปเมื่อเซิร์ฟเวอร์อัปเดตหรือรีสตาร์ท',
     '💇 เพิ่มสีผมใหม่ 8 สีที่ร้านทำผม 💈 (ม่วงสด, ม่วงพาสเทล, แดงไวน์, ฟ้ามิ้นต์, เขียวมรกต, ส้มพีช, น้ำเงินเข้ม และขาวหิมะ)'
@@ -9484,24 +9488,24 @@ function renderPanel(p) {
       if (tab === 'hfloor' || tab === 'hwall') {
         const fl = tab === 'hfloor', defs = fl ? G.shop.hfloors : G.shop.hwalls, mine = fl ? me.hfl || [] : me.hwl || [];
         const cards = Object.entries(defs).sort((a, b) => a[1].price - b[1].price).map(([id, d]) => { const has = !d.price || mine.includes(id);
-          return `<div class="look fcard ${has ? 'on' : ''}">${styleThumb(fl, id)}<small>${esc(d.name)}</small><em>${fl ? 'พื้นทั้งชั้น' : 'วอลเปเปอร์ผนังหลัง'}</em>${has ? `<span class="tag">${d.price ? 'มีแล้ว ✓' : 'ฟรี ✓'}</span>` : B(money(d.price), { t: 'act', st, a: 'buy', [fl ? 'hfloor' : 'hwall']: id }, own ? 'good' : '', !own || me.money < d.price)}</div>`; }).join('');
+          return `<div class="look fcard ${has ? 'on' : ''}">${styleThumb(fl, id)}<small>${esc(d.name)}</small><em>${fl ? '🟫 ปูพื้นได้ทุกชั้น' : '🎨 วอลเปเปอร์ผนังหลัง'}</em>${has ? `<span class="tag">${d.price ? 'มีแล้ว ✓' : 'ฟรี ✓'}</span>` : B(money(d.price), { t: 'act', st, a: 'buy', [fl ? 'hfloor' : 'hwall']: id }, own ? 'good' : '', !own || me.money < d.price)}</div>`; }).join('');
         return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ${fl ? 'พื้นบ้าน' : 'วอลเปเปอร์'}ซื้อครั้งเดียว ใช้ได้ทุกชั้น · เปลี่ยนได้ที่ 🛋️ จัดบ้าน › แท็บ 🟫 พื้น/ผนัง</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อน</div>'}
-          <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
+          <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
       }
       const list = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft && (f.cat || 'basic') === tab).sort((a, b) => !!a[1].gem - !!b[1].gem || a[1].price - b[1].price);   // 💎 pieces last
       const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
-        return `<div class="look fcard ${has ? 'on' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><em>${f.multi ? (cnt ? `มีแล้ว ${cnt} ชิ้น` : f.solid ? 'กั้นทางเดิน' : 'เดินผ่านได้') : f.comfort ? `ความสบาย +${f.comfort}` : 'ของแต่ง'}</em>${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
-      return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ซื้อแล้วส่งเข้าคลังที่บ้าน จัดวางเองด้วยปุ่ม 🛋️ จัดบ้าน · ความสบายรวมสูงสุด ⭐30${own ? ` · บ้านเลขที่ ${me.house + 1} ความสบาย ⭐ <b>${me.comfort}</b>` : ''}</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อเฟอร์นิเจอร์ได้</div>'}
-        <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
+        return `<div class="look fcard ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
+      return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ซื้อแล้วส่งเข้าคลังที่บ้าน จัดวางเองด้วยปุ่ม 🛋️ จัดบ้าน · ความสบายรวมสูงสุด ⭐30${own ? ` · บ้านเลขที่ ${me.house + 1} ความสบาย ⭐ <b>${me.comfort}</b>` : ''} · กด ℹ️ เพื่อดูคุณสมบัติเต็ม</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อเฟอร์นิเจอร์ได้</div>'}${furnDetailBox(p.fpick, st, own)}
+        <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
     }
     case 'plantshop': {
       const own = !!me.hown, cats = [['garden', '🌳 ต้นไม้ & สวน'], ['indoor', '🪴 ต้นไม้ในบ้าน']];
       const tab = cats.some(c => c[0] === p.ptab) ? p.ptab : 'garden';
       const list = Object.entries(G.shop.furniture).filter(([k, f]) => !f.gift && !f.craft && (tab === 'garden' ? f.cat === 'garden' : G.shop.plantIndoor.includes(k))).sort((a, b) => a[1].price - b[1].price);
       const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
-        return `<div class="look fcard ${has ? 'on' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><em>${f.multi ? (cnt ? `มีแล้ว ${cnt} ชิ้น` : f.solid ? 'กั้นทางเดิน' : 'เดินผ่านได้') : f.comfort ? `ความสบาย +${f.comfort}` : 'ของแต่ง'}</em>${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
-      return `<h2>🌳 ร้านต้นไม้</h2><div class="sub">${hoursTxt('flower')} · ต้นไม้ใหญ่ พุ่มไม้ ดอกไม้ และไม้ประดับ ซื้อแล้วส่งเข้าคลังที่บ้าน วางเองด้วยปุ่ม 🛋️ จัดบ้าน · 🌱 อยากปลูกผัก? ซื้อ 🟫 แปลงดิน ที่ร้านเฟอร์นิเจอร์ (แท็บสวน)</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อต้นไม้ได้</div>'}
-        <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ptab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
+        return `<div class="look fcard ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
+      return `<h2>🌳 ร้านต้นไม้</h2><div class="sub">${hoursTxt('flower')} · ต้นไม้ใหญ่ พุ่มไม้ ดอกไม้ และไม้ประดับ ซื้อแล้วส่งเข้าคลังที่บ้าน วางเองด้วยปุ่ม 🛋️ จัดบ้าน · กด ℹ️ เพื่อดูคุณสมบัติเต็ม</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อต้นไม้ได้</div>'}${furnDetailBox(p.fpick, st, own)}
+        <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ptab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
     }
     case 'fishcomp': return fishCompPanel();
     case 'cal': return calHtml();
@@ -11176,6 +11180,49 @@ function buildAreas() {
 // where a piece stands: [floor, x, y] in room tiles; [0] = put away; unplaced old pieces keep their default spot on floor 1
 const fbase = k => String(k).split('#')[0];   // partition pieces are owned many times over: wdoor, wdoor#2 ...
 const furnSpr = k => FURN_SPRITE[k] || G?.shop?.furniture?.[fbase(k)]?.spr;
+const FURN_CAT_TH = { basic: 'พื้นฐาน', live: 'ห้องนั่งเล่น', bed: 'ห้องนอน', kitchen: 'ห้องครัว', bath: 'ห้องน้ำ', deco: 'ของตกแต่ง', fun: 'บันเทิง', wall: 'ผนังกั้นห้อง', garden: 'สวนหน้าบ้าน', starter: 'ประจำบ้าน' };
+function furnShort(k, cnt) {
+  const f = G?.shop?.furniture?.[fbase(k)]; if (!f) return '';
+  if (k === 'aqua') return '🐠 ใส่ปลา 4 ตัว · ⭐+3';
+  if (k === 'xaquarium') return '🐠 ใส่ปลา 6 ตัว · ⭐+3';
+  if (f.sprk === 1) return '💦 รดน้ำ 3×3 อัตโนมัติ';
+  if (f.sprk === 2) return '💦 รดน้ำ 5×5 อัตโนมัติ';
+  if (f.field && f.tile) return '🌱 ปลูกผัก · ต่อแปลงได้';
+  if (f.field) return '🌱 ปลูกผักในสวนบ้าน';
+  const parts = [];
+  if (f.comfort) parts.push(`⭐+${f.comfort}`);
+  if (f.cat === 'wall') parts.push(f.vwall ? '🧱 กั้นแนวตั้ง 3 ช่อง' : f.solid ? '🧱 กั้นทางเดิน' : '🚪 เดินผ่านได้');
+  else if (f.cat === 'garden') parts.push(f.solid ? '🌳 ในสวน · กั้นทาง' : '🌳 ในสวน');
+  else if (f.rot) parts.push('🔄 หมุนได้ 4 ทิศ');
+  else if (f.glow) parts.push('✨ เรืองแสงกลางคืน');
+  if (f.multi && cnt) parts.push(`มี ${cnt} ชิ้น`);
+  return parts.length ? parts.join(' · ') : '🎀 ของแต่งบ้าน';
+}
+function furnDetailBox(k, st, own) {
+  const f = k && G?.shop?.furniture?.[fbase(k)]; if (!f) return '';
+  const cnt = (me.furniture || []).filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
+  const cat = FURN_CAT_TH[f.cat || 'basic'] || 'ของตกแต่ง';
+  const where = f.cat === 'garden' ? '🌳 วางได้ในสวนหน้าบ้าน' : '🏠 วางได้ในห้องภายในบ้าน';
+  const traits = [];
+  if (k === 'aqua') traits.push('🐠 ใส่ปลาที่ตกได้สูงสุด 4 ตัว ว่ายโชว์ในบ้านและเพิ่มความสบายทะลุเพดานได้อีกสูงสุด +10');
+  else if (k === 'xaquarium') traits.push('🐠 ใส่ปลาที่ตกได้สูงสุด 6 ตัว ว่ายโชว์ในบ้านและเพิ่มความสบายทะลุเพดานได้อีกสูงสุด +10');
+  if (f.sprk === 1) traits.push('💦 รดน้ำแปลงผักรอบตัวอัตโนมัติ 3×3 ช่องทุกเช้า');
+  if (f.sprk === 2) traits.push('💦 รดน้ำแปลงผักรอบตัวอัตโนมัติ 5×5 ช่องทุกเช้า');
+  if (f.field && f.tile) traits.push('🌱 แปลงดิน 1 ช่อง วางต่อกันเป็นแปลงใหญ่ได้ (สูงสุด 200 ช่อง)');
+  else if (f.field) traits.push('🌱 วางในสวนเพื่อปลูกผักและเก็บเกี่ยวผลผลิตได้');
+  if (f.rot) traits.push('🔄 หมุนหันทิศทางได้ 4 ทิศตอนจัดบ้าน');
+  if (f.glow) traits.push('✨ มีแสงเรืองรองสวยงามในตอนกลางคืน');
+  if (f.vwall) traits.push('🧱 ผนังแนวตั้งยาว 3 ช่อง สำหรับแบ่งห้องซ้าย–ขวา (เดินชนได้)');
+  else if (f.cat === 'wall') traits.push(f.solid ? '🧱 กั้นทางเดินได้ เหมาะสำหรับแบ่งห้อง' : '🚪 เดินทะลุผ่านได้ ไม่ขวางทางเดิน');
+  else if (f.cat === 'garden' && !f.field && !f.sprk) traits.push(f.solid ? '🚧 กั้นทางเดิน (เดินชนได้)' : '🚶 เดินผ่านได้ ไม่ขวางทาง');
+  traits.push(f.multi ? `📦 ซื้อซ้ำได้หลายชิ้น${cnt ? ` (มีแล้ว ${cnt} ชิ้น)` : ''}` : has ? '✅ คุณมีชิ้นนี้แล้ว (จัดวางได้ในโหมด 🛋️ จัดบ้าน)' : '📦 ซื้อครั้งเดียว เก็บไว้จัดวางในบ้านได้ตลอด');
+  const comfTxt = f.comfort ? `⭐ ความสบาย <b>+${f.comfort}</b> (นอนที่บ้านฟื้นแรงเพิ่ม +${f.comfort * 2}, ความสุข +${f.comfort})` : '🎀 ของตกแต่ง (ไม่เพิ่มค่าความสบาย)';
+  const buyBtn = has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem
+    ? B(`ซื้อ 💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf)
+    : B(`ซื้อ ${money(f.price)}`, { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price);
+  return `<div class="finfo-box"><div class="finfo-top"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><div class="finfo-meta"><b>${f.icon} ${esc(f.name)}</b><span class="finfo-cat">${cat} · ${where}</span><div class="finfo-comf">${comfTxt}</div></div>${B('✕', { fn: 'qtab', set: { fpick: '' } }, 'finfo-x')}</div><ul class="finfo-list">${traits.map(t => `<li>${t}</li>`).join('')}</ul><div class="finfo-act">${buyBtn}</div></div>`;
+}
+
 // 🔄 turned furniture: [sprite, mirror]. Pieces with views (FURNITURE.rot = [front, side, back?]) turn 4 ways: front, side, back, other side
 const furnView = (k, f) => { const R = G?.shop?.furniture?.[fbase(k)]?.rot; f = +f || 0; if (!R) return [furnSpr(k), !!f]; return [R[f & 1 ? 1 : f === 2 && R[2] ? 2 : 0], f === 3 || f === 2 && !R[2]]; };
 const furnPos = (h, k) => { const p = h[7]?.[k]; if (p) return p[0] ? p : null; return FURN_POS[k] ? [1, FURN_POS[k][0], FURN_POS[k][1]] : null; };
@@ -11276,7 +11323,7 @@ function placeBar(k) {
     layoutFurniture(); return;
   }
   placeMode(true);
-  $('#placeBar').innerHTML = `<b>${f.icon} ${esc(f.name)}</b><small>ลากหรือแตะพื้นเพื่อเลื่อน แล้วกด ✓ วาง</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
+  $('#placeBar').innerHTML = `<b>${f.icon} ${esc(f.name)}</b><small>${furnShort(fbase(k))} · ลากหรือแตะพื้นเพื่อเลื่อน แล้วกด ✓ วาง</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
   $('#placeBar').classList.remove('hidden');
   $('#placeBar').querySelectorAll('[data-nud]').forEach(b => b.onclick = () => { const d = [[-.25, 0], [0, -.25], [0, .25], [.25, 0]][+b.dataset.nud]; placing.x = clamp(placing.x + d[0], placing.bx[0], placing.bx[1]); placing.y = clamp(placing.y + d[1], placing.bx[2], placing.bx[3]); layoutFurniture(); });
   $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send({ t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip }); endPlace(); FX.play('click'); };
