@@ -1003,6 +1003,7 @@ function handle(m) {
     case 'coop': coopHud(m); break;
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
+    case 'rift': RIFT = m; riftHud(); break;
     case 'nm': NMV = m; $('#nmBtn')?.classList.toggle('hidden', !m.open); if (panel?.kind === 'nightmkt') refreshPanel(true); break;
     case 'spon': SPONV = m; if (panel?.kind === 'spon') refreshPanel(true); break;
     case 'ghosts': GHOSTS = m.list || []; break;
@@ -3659,7 +3660,10 @@ function drawPet(q, X, Y, t) {
   if (!PET_AT || !petImg) return;
   const meta = PET_AT.pets[q.id]; if (!meta) return;
   const C = PET_AT.cell, now0 = performance.now();
-  const size = TS * 1.08 * meta.sz;
+  const ow0 = P.get(q.owner);
+  const plv = Math.max(1, Math.min(10, ow0?.plv || (q.owner === myId && me?.pet === q.id ? Math.min(10, Math.floor((me.petBond?.[q.id]?.xp || 0) / 100) + 1) : 1)));
+  const grow = 0.78 + (plv - 1) * 0.044;   // 🐾 grows visibly from baby (0.78x Lv.1) to full adult (1.18x Lv.10)
+  const size = TS * 1.08 * meta.sz * grow;
   let h = 0, sx = 1, sy = 1;
   const u = (now0 - q.hop) / q.hopDur;
   if (u >= 0 && u < 1) {                                       // a hop: stretch going up, squash on landing
@@ -3681,7 +3685,7 @@ function drawPet(q, X, Y, t) {
   if (aura) petAura(px, py, h, sh, size, now0, aura);
   const pfx = G.pets?.[q.id]?.fx;
   if (pfx && now0 > (q.fxAt || 0)) { q.fxAt = now0 + (q.moving ? 420 : 1300) + Math.random() * 300; FX.float(q.x + (Math.random() - .5) * .7, q.y - .5 - h / TS, pfx, '#fff', .26 + Math.random() * .08); }   // 💎 its own particles drift up (more while it walks)
-  else if (legend) petGlow(px, py - h - sh * .45, size, now0);
+  else if (legend || plv >= 10) petGlow(px, py - h - sh * .45, size, now0);
   const ow = P.get(q.owner);
   if (ow?.pl && !ow.veh && !ow.pose) {                       // 🦮 the lead: from the owner's hand to the pet's collar, sagging a little
     const hx = Math.round(ow.rx * TS + X) + (q.x < ow.rx ? -TS * .18 : TS * .18), hy = Math.round(ow.ry * TS + Y) - TS * .1, nx = px, ny = py - h - sh * .5;
@@ -3693,7 +3697,8 @@ function drawPet(q, X, Y, t) {
   if (q.view === 'side' && q.flip !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
   ctx.drawImage(petImg, (group * 4 + fr) * C, meta.row * C, C, C, -sw / 2, -sh + size * .03, sw, sh);
   ctx.restore();
-  if (ow?.pn) sign(ow.pn, px, py - h - sh - TS * .08, { size: TS * .16, bg: 'rgba(255,248,230,.9)', color: '#6b3d1e' });   // its name
+  if (plv >= 10) { ctx.save(); ctx.font = `${Math.round(TS * .28)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('👑', px, py - h - sh - TS * .04); ctx.restore(); }
+  if (ow?.pn || plv >= 2) sign(`${plv >= 10 ? '👑 ' : ''}${ow?.pn ? ow.pn + ' ' : ''}Lv.${plv}`, px, py - h - sh - TS * (plv >= 10 ? .28 : .08), { size: TS * .15, bg: plv >= 10 ? 'rgba(254,243,199,.95)' : 'rgba(255,248,230,.9)', color: plv >= 10 ? '#92400e' : '#6b3d1e' });
 }
 // legendary pets (rarity 5) shimmer: a soft halo and four-point stars drifting around them
 function petGlow(cx, cy, size, t) {
@@ -6921,6 +6926,24 @@ function loveScene(m) {
 }
 // ---- 🌱 first three days · 📰 morning paper · 🏮 night market · 🪑 named benches · 🚌 bus 99 (server: n3View / paperView / nmOp / sponOp / ghost*)
 let N3V = null, PAPER = null, NMV = null, SPONV = null, BUS = null, xtraT = 0;
+let RIFT = null;
+function riftHud() {
+  let el = $('#riftHud');
+  if (!RIFT || !RIFT.on) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'riftHud';
+    el.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:45;background:linear-gradient(135deg,#2e1065,#4c1d95);color:#fff;border:2px solid #f59e0b;border-radius:14px;padding:7px 12px;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px;min-width:250px;max-width:92vw;font-size:12px';
+    document.body.appendChild(el);
+  }
+  const pct = Math.max(0, Math.min(100, Math.round((RIFT.hp / Math.max(1, RIFT.maxHp)) * 100)));
+  const sec = Math.max(0, Math.ceil((RIFT.endAt - Date.now()) / 1000));
+  const mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🌑 รอยแยก 03:17 · น้ำพุกลางเมือง</b><span>⏱️ ${mm}:${ss}</span></div>
+    <div style="height:8px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#c084fc,#f59e0b)"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><small>HP ${RIFT.hp}/${RIFT.maxHp} · ผู้ร่วมช่วย ${RIFT.n || 0} คน</small><div style="display:flex;gap:5px"><button type="button" data-rf="go" style="background:#312e81;color:#fff;border:1px solid #818cf8;border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer">📍 ไปน้ำพุ</button><button type="button" data-rf="hit" style="background:#f59e0b;color:#1e1b4b;font-weight:700;border:0;border-radius:8px;padding:3px 10px;font-size:11px;cursor:pointer">✨ ส่งแสงปิดรอยแยก</button></div></div>`;
+  el.querySelector('[data-rf="go"]').onclick = () => { FN.storyGuide({ at: 'wish' }); };
+  el.querySelector('[data-rf="hit"]').onclick = () => { FX.play('chime'); send({ t: 'rift', op: 'hit' }); };
+}
 const BUS_IMG = new Image(), NM_IMG = new Image(), NM_SPOT = { x: 50.6, y: 28.2 }; BUS_IMG.src = 'assets/bus99_ghost.png?v=1'; NM_IMG.src = 'assets/nightmarket_stall.png?v=1';
 let autoPop = 0;   // 🪟 one pop-up per visit (paper, gift, update news, Christmas): returning players had 3 stacked on login
 const popOnce = () => autoPop ? false : (autoPop = 1, true);
@@ -6949,6 +6972,7 @@ function paperPanel() {
     <div class="secT">📢 ข่าวเมื่อวาน</div>${news}
     <div class="npCols"><div><div class="secT">💰 รวยที่สุดในเมือง</div><div class="npItem">${rich}</div></div>
     <div><div class="secT">🎂 วันเกิดวันนี้</div><div class="npItem">${p.bday.length ? p.bday.map(esc).join(', ') + '<br><small>ให้ของขวัญวันนี้ได้ความสนิท x2</small>' : 'ไม่มีใครเกิดวันนี้'}</div></div></div>
+    <div class="secT">🗞️ พาดหัวข่าวจากชาวเมือง</div>${(p.ads && p.ads.length) ? p.ads.slice().reverse().map(a => `<div class="npItem" style="${a.gold ? 'background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:6px 8px;margin-bottom:4px' : ''}">${a.gold ? '🌟 ' : '📌 '}<b>${esc(a.by)}:</b> ${esc(a.text)}</div>`).join('') : '<div class="sub">ยังไม่มีพาดหัวข่าวจากชาวเมืองวันนี้</div>'}<div class="grid2" style="margin:6px 0">${B('📝 ลงข่าว (2,000 LC)', { fn: 'postPaperAd', gold: 0 })}${B('🌟 พาดหัวกรอบทอง (💎20)', { fn: 'postPaperAd', gold: 1 }, 'primary')}</div>
     <div class="secT">📣 โฆษณา</div><div class="npItem">🏮 ตลาดนัด หน้าศาลาประชาคม ทุกวัน 12:00–13:00 และ 21:00–22:00 · ของจำกัด!<br>🪑 อยากให้ชื่อคุณอยู่บนม้านั่งในเมือง? ${B('จองม้านั่ง', { fn: 'openSpon' })}</div></div>`;
 }
 function nmPanel() {
@@ -7780,12 +7804,13 @@ function msPanel() {
           : gated
             ? `<div class="msNow" style="background:#f3efff;border-color:#a78bfa"><b>🔒 ปลดล็อกบทที่ ${curC.ch} "${esc(curC.t)}"</b><small>ทำกิจกรรมในเมืองและอ่านจดหมายรายวันเพื่อปลดล็อกบทถัดไป:</small><div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">${gRows.map(r => `<div style="font-size:12px">${r.ok ? '✅' : '⏳'} ${GL[r.k] || r.k}: <b>${Math.min(r.cur, r.need)}/${r.need}</b></div>`).join('')}</div></div>`
             : st0 ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>${curC.icon} บทที่ ${curC.ch} "${esc(curC.t)}" · ขั้น ${(s2.st || 0) + 1}/${curC.steps.length}</b><small>${esc(st0.label || '')}${st0.k === 'give' ? ` (มี ${(me.inv?.[st0.item] || 0)}/${st0.n || 1})` : ''}</small><div class="rowf" style="margin-top:6px">${st0.at ? B('📍 นำทาง', { fn: 'storyGuide', at: st0.at }) : ''}${B(st0.k === 'choice' ? '💬 ตัดสินใจ' : st0.k === 'give' ? '🎁 มอบของ' : st0.k === 'go' ? '🔍 สำรวจตรงนี้' : '🎬 เล่นฉากนี้', { t: 's2', op: 'adv' }, 'primary')}</div></div>` : '';
-      return `<div class="jobbox" style="margin:8px 0;border-color:#7c4dff;background:linear-gradient(180deg,#f5f0ff,#fff)"><b>🌌 เนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง · เสียงเรียกตอน 03:17» (บทที่ 11–18)</b><div class="sub" style="margin:2px 0 6px">8 บทเต็ม · ผูกพันชาวเมืองระยะยาว · 3 ฉากจบระดับตำนาน · รางวัลรวม 114,000 LC + 💎290</div>${dailyBox}${nowBox}${G.s2.map((c, i) => { const dn = i < (s2.ch || 0) || !!s2.done, on = !s2.done && i === (s2.ch || 0); return `<div class="msCh ${dn ? 'done' : on ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px"><span>${dn ? '✅' : on ? c.icon : '🔒'} บทที่ ${c.ch} · ${esc(c.t)}</span>${(dn || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 's2', op: 'replay', i }) : ''}</div>`; }).join('')}</div>`;
+      return `<div class="jobbox" style="margin:8px 0;border-color:#7c4dff;background:linear-gradient(180deg,#f5f0ff,#fff)"><b>🌌 เนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง · เสียงเรียกตอน 03:17» (บทที่ 11–18)</b>${me.admin ? `<div style="margin:6px 0">${B('🌑 เปิดอีเวนต์ทั้งเมือง: เงา 03:17 บุกน้ำพุ (Admin)', { t: 'rift', op: 'start' }, 'primary')}</div>` : ''}<div class="sub" style="margin:2px 0 6px">8 บทเต็ม · ผูกพันชาวเมืองระยะยาว · 3 ฉากจบระดับตำนาน · รางวัลรวม 114,000 LC + 💎290</div>${dailyBox}${nowBox}${G.s2.map((c, i) => { const dn = i < (s2.ch || 0) || !!s2.done, on = !s2.done && i === (s2.ch || 0); return `<div class="msCh ${dn ? 'done' : on ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px"><span>${dn ? '✅' : on ? c.icon : '🔒'} บทที่ ${c.ch} · ${esc(c.t)}</span>${(dn || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 's2', op: 'replay', i }) : ''}</div>`; }).join('')}</div>`;
     })() : ''}` : ''}
     <h3>🏆 สมุดฉากจบ ${v.endings.filter(e => e.name).length}/${v.endings.length}</h3><div class="msEnds">${ends}</div>
     ${bonds ? `<h3>💞 ความผูกพันในรอบนี้</h3><div class="msBonds">${bonds}</div>` : ''}<h3>📝 ความทรงจำรอบนี้</h3>${mem}`;
 }
 Object.assign(FN, {
+  postPaperAd(m) { const gold = !!m?.gold; const txt = prompt(gold ? '🌟 เขียนพาดหัวกรอบทองหน้าหนึ่ง (ไม่เกิน 80 ตัวอักษร · ใช้ 💎20):' : '📝 เขียนข่าว/ประกาศลงหนังสือพิมพ์ (ไม่เกิน 80 ตัวอักษร · ใช้ 2,000 LC):'); if (txt && txt.trim()) send({ t: 'paperad', text: txt.trim(), gold }); },
   openMain() { send({ t: 'folks' }); send({ t: 'ms', a: 'view' }); openPanel({ kind: 'ms' }); },
   msAdv() { send({ t: 'ms', a: 'adv' }); },
   msAsk() { const st = MSV?.step; if (st?.k === 'choice') msShow({ title: MSV.chs[MSV.ch], lines: [{ s: st.npc, nm: msNm(st.npc), x: st.q }], opts: st.opts }); },
@@ -9443,14 +9468,19 @@ function renderPanel(p) {
         const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
         const nm = me.pnames?.[id], nameBtn = own && !shopMode ? B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
         const skR = pt.gem || pt.space ? 5 : (pt.rar || 1);
-        const skTxt = skR >= 5 ? '⚡วิ่ง-20% · 🎣โชคปลา+15% · 🔨คราฟต์+20%' : skR === 4 ? '⚡วิ่ง-15% · 🎣โชคปลา+10% · 🔨คราฟต์+15%' : skR === 3 ? '⚡วิ่ง-12% · 🎣โชคปลา+8% · 🔨คราฟต์+12%' : skR === 2 ? '⚡วิ่ง-10% · 🎣โชคปลา+6% · 🔨คราฟต์+6%' : '⚡วิ่ง-8% · 🎣โชคปลา+3%';
+        const skTxt = skR >= 5 ? '💰รายได้+10% · 🎣โชคปลา+15% · 🔨คราฟต์+20%' : skR === 4 ? '💰รายได้+8% · 🎣โชคปลา+10% · 🔨คราฟต์+15%' : skR === 3 ? '💰รายได้+6% · 🎣โชคปลา+8% · 🔨คราฟต์+12%' : skR === 2 ? '💰รายได้+4% · 🎣โชคปลา+6% · 🔨คราฟต์+6%' : '💰รายได้+2% · 🎣โชคปลา+3% · 🔨คราฟต์+2%';
         return `<div class="look fcard petcard ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><span class="tag" style="font-size:10px">${skTxt}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
       const mine = ids.filter(id => have.includes(id)), shop = ids.filter(id => !have.includes(id));
       const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
         : me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';
       if (shopMode) return `<h2>🐾 ${esc(STN(p.st)?.label || 'ร้านสัตว์เลี้ยง')}</h2>${leashRow}<div class="sub">${hoursTxt('petshop')} · รับเลี้ยงแล้วเรียกออกมาเดินตามได้ที่เมนู 🐾 สัตว์เลี้ยง · เลี้ยงได้ทีละ 1 ตัว · มี ${have.length}/${ids.length} ตัว</div>
         <div class="looks rshop">${ids.map(card).join('')}</div>`;
-      return `<h2>🐾 สัตว์เลี้ยง</h2><div class="sub">${me.pet ? `ตอนนี้ ${G.pets[me.pet].icon} <b>${esc(G.pets[me.pet].name)}</b> เดินตามคุณอยู่ · แตะที่ตัวมันเพื่อเล่นด้วย` : 'เรียกสัตว์เลี้ยงออกมาเดินตามคุณได้ (รับเลี้ยงเพิ่มที่ร้านสัตว์เลี้ยง 🐾 ถนนเหนือ)'} · เลี้ยงได้ทีละ 1 ตัว</div>
+      const pb = me.pet ? (me.petBond?.[me.pet] || { xp: 0, d: {} }) : null;
+      const pLv = pb ? Math.min(10, Math.floor((pb.xp || 0) / 100) + 1) : 0;
+      const pPct = pb ? (pLv >= 10 ? 100 : (pb.xp || 0) % 100) : 0;
+      const dTodayP = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      const petCareBox = me.pet && G.pets[me.pet] ? `<div class="jobbox" style="margin:8px 0;background:linear-gradient(180deg,#fff7ed,#fff);border-color:#fb923c"><b>💖 ดูแลคู่หู: ${G.pets[me.pet].icon} ${esc(me.pnames?.[me.pet] || G.pets[me.pet].name)} · Lv.${pLv}/10</b><div class="sub" style="margin:2px 0 6px">โบนัสบัฟสัตว์เลี้ยงแรงขึ้น +${(pLv - 1) * 5}% · ความสนิท ${pLv >= 10 ? 'MAX 🏆' : `${pPct}/100`}</div><div class="wbar" style="margin-bottom:8px"><u style="width:${pPct}%"></u></div><div class="rowf" style="gap:5px;flex-wrap:wrap">${B(pb.d?.pat === dTodayP && !me.admin ? '🖐️ ลูบหัวแล้ว ✓' : '🖐️ ลูบหัว (+10 ฟรี)', { t: 'petcare', op: 'pat' }, pb.d?.pat === dTodayP && !me.admin ? '' : 'good', pb.d?.pat === dTodayP && !me.admin)}${B(pb.d?.feed === dTodayP && !me.admin ? '🍖 กินแล้ว ✓' : '🍖 อาหารโปรด (+25 · 300 LC)', { t: 'petcare', op: 'feed' }, pb.d?.feed === dTodayP && !me.admin ? '' : 'primary', pb.d?.feed === dTodayP && !me.admin)}${B(pb.d?.play === dTodayP && !me.admin ? '🎾 เล่นแล้ว ✓' : '🎾 วิ่งเล่น (+40 · 💎2)', { t: 'petcare', op: 'play' }, pb.d?.play === dTodayP && !me.admin ? '' : 'primary', pb.d?.play === dTodayP && !me.admin)}</div></div>` : '';
+      return `<h2>🐾 สัตว์เลี้ยง</h2><div class="sub">${me.pet ? `ตอนนี้ ${G.pets[me.pet].icon} <b>${esc(G.pets[me.pet].name)}</b> เดินตามคุณอยู่ · แตะที่ตัวมันเพื่อเล่นด้วย` : 'เรียกสัตว์เลี้ยงออกมาเดินตามคุณได้ (รับเลี้ยงเพิ่มที่ร้านสัตว์เลี้ยง 🐾 ถนนเหนือ)'} · เลี้ยงได้ทีละ 1 ตัว</div>${petCareBox}
         ${mine.length ? leashRow : ''}
         ${mine.length ? `<div class="secT">💖 สัตว์เลี้ยงของฉัน (${mine.length})</div><div class="looks rshop">${mine.map(card).join('')}</div>` : ''}
         ${mine.length ? '' : '<div class="jobbox">ยังไม่มีสัตว์เลี้ยง · ไปรับเลี้ยงที่ร้านสัตว์เลี้ยง 🐾 (ถนนเหนือ) ได้เลย</div>'}`;
