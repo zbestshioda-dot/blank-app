@@ -594,7 +594,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   g.restore();
 }
 paintSw();
-if (creds) { $('#inName').value = creds.name; $('#inPin').value = creds.pin; }
+if (creds) { $('#inName').value = creds.name || ''; $('#inPin').value = creds.pin || ''; }
 // share the game with friends (login screen + settings)
 async function shareGame() {
   const url = 'https://is.gd/newlifetown', text = 'มาเล่น "Lifetown ชีวิตนี้เลือกได้" ด้วยกัน! เกมใช้ชีวิตออนไลน์ หางาน หาเงิน ซื้อบ้าน ตกปลา เล่นบนมือถือได้เลย';
@@ -846,6 +846,7 @@ let gPendLink = null;
   if (ge) setTimeout(() => { $('#loginErr').textContent = 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองใหม่อีกครั้ง'; promo.open(); }, 0);
   else if (mm && link) { gPendLink = mm[1]; if (creds && creds.name && (creds.pin || creds.tok)) setTimeout(() => { loginBusy(true); wantLogin = true; connect(); }, 0); }   // linking: log back in, then link
   else if (mm) setTimeout(() => { creds = { google: mm[1] }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); }, 0);
+  else if (creds && creds.name && (creds.tok || creds.pin)) setTimeout(() => { loginBusy(true); wantLogin = true; connect(); }, 120);
 }
 // ------------------------------------------------------------------ network
 let lastMsgT = 0;
@@ -7665,7 +7666,7 @@ function msHud() {
     }
   }
 }
-$('#msLine')?.addEventListener('click', () => { FX.play('click'); FN.openMain(); });
+$('#msLine')?.addEventListener('click', e => { e.stopPropagation(); FX.play('click'); FN.openMain(); });
 // 🤝 today's town co-op goal: everyone's progress together, and your share
 let COOPV = null;
 function coopHud(m) {
