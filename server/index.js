@@ -193,6 +193,7 @@ function stallView(a) {
 function stallOp(a, m) {
   const l = lk(a);
   if (m.op === 'list') return send(a, stallView(a));
+  if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะใช้งานแผงลอยได้นะ', '🏮', false);
   if (m.op === 'open') {
     if (areaId(a) !== 'town' || !ST.square || dist(a, ST.square) > 12) return toast(a, 'ต้องยืนแถวลานน้ำพุ/จัตุรัสกลางเมืองถึงจะตั้งแผงลอยได้', '🏮', false);
     const sign = cleanText(m.sign, 24) || `แผงของ ${a.name}`;
@@ -240,6 +241,15 @@ function stallOp(a, m) {
 }
 
 let gameReviews = [];   // ⭐ player game reviews inside LifeBook
+const GREV_FILE = path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), 'greviews.json');
+function saveGrevDisk() {
+  try { fs.mkdirSync(path.dirname(GREV_FILE), { recursive: true }); fs.writeFileSync(GREV_FILE + '.tmp', JSON.stringify(gameReviews)); fs.renameSync(GREV_FILE + '.tmp', GREV_FILE); }
+  catch (e) { console.error('grev save:', e.message); }
+}
+function loadGrevDisk() {
+  try { if (fs.existsSync(GREV_FILE)) { const arr = JSON.parse(fs.readFileSync(GREV_FILE, 'utf8')); if (Array.isArray(arr) && arr.length > gameReviews.length) gameReviews = arr; } }
+  catch (e) { console.error('grev load:', e.message); }
+}
 function grevView(a) {
   const l = lk(a), n = gameReviews.length;
   const avg = n ? +(gameReviews.reduce((s, r) => s + (r.stars || 5), 0) / n).toFixed(1) : 0;
@@ -2627,7 +2637,7 @@ const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastD
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -2670,7 +2680,7 @@ function hydrate(r) {
     furniture: [], bank: 0, bankT: now(), loan: 0, dz: [], awake: 0, listings: [], contacts: [], stats: {}, ach: [], title: '', jobChanges: [],
     enrolled: false, classes: 0, office: null, garden: null, rent: null, houseSale: 0, houseRent: 0, down: null,
     gender: 'm', look: null, wardrobe: null, god: null, rod: 0, hideJob: false, outfit: '', outfits: [], pets: [], pet: '', frames: [], frame: -1, licExp: {}, phoneAsk: {}, school: null,
-    happy: 80, bills: [], billMonth: null, usage: { sleep: 0 }, utilOff: false, craving: null,
+    happy: 80, bills: [], billMonth: null, usage: { sleep: 0 }, utilOff: false, craving: null, auras: [], aura: '', stallThemes: ['classic'], stallTheme: 'classic',
   }, r, { ws: null, id: null, f: 0, bed: -1, chair: -1, pose: null, seat: null, immune: {}, cd: {}, cast: null, trade: null, call: null, lastPosT: now(), moved: false, meDirty: false, desk: -1, afk: false, emo: null, thiefUntil: 0 });
   if ((a.v || 1) < 2) {                            // migrate saves from the old single-map town
     if (!D.CAREERS[a.career]) a.career = 'none';
@@ -2743,13 +2753,14 @@ function metaRec() {
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
   if (!loaded) return;
+  if (force && saving) { for (let i = 0; i < 40 && saving; i++) await new Promise(r => setTimeout(r, 50)); }
   if ((!dirty && !force) || saving) return;
   saving = true; dirty = false;
   const rec = recOf;
   const changed = [...accounts.values()].filter(a => a.ws || a.sd); changed.forEach(fixMoney);
   const meta = metaRec(), wroteBugs = bugsDirty; bugsDirty = false;
   try {
-    await store.save(changed.map(rec).concat((wroteBugs || force) ? [meta] : []), function* () { for (const a of [...accounts.values()]) yield rec(a); yield meta; }, force);   // lazy: the store encodes a few at a time
+    await store.save(changed.map(rec).concat((wroteBugs || force) ? [meta] : []), function* () { for (const a of [...accounts.values()]) yield rec(a); yield meta; }, false);   // lazy: the store encodes a few at a time
     changed.forEach(a => { if (!a.ws) a.sd = false; });
   } catch (e) { dirty = true; if (wroteBugs) bugsDirty = true; console.error('save failed:', e.message); }
   saving = false;
@@ -6743,7 +6754,7 @@ function login(ws, m, pre, gNew) {
   const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a); momentsMail(a);
   const _offMin = a.lastOff ? Math.floor((now() - a.lastOff) / 60000) : 0;
   const _offEarn = (a.led || []).reduce((s, r) => s + (r[1] > 0 ? r[1] : 0), 0);
-  const _ripe = Object.values(a.ycrops || {}).filter(c => c && c.at && now() >= c.at).length;
+  const _ripe = Object.values(a.ycrops || {}).filter(c => Array.isArray(c) && c[1] > 0 && now() >= c[1]).length;
   const _unread = (a.mail || []).filter(m => !m.read).length;
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
@@ -7209,7 +7220,7 @@ function onMessage0(ws, raw) {
         const cur = gameReviews.find(r => r.l === l);
         if (cur) { cur.stars = stars; cur.text = text; cur.name = a.name; cur.c = a.career; cur.t = now(); }
         else { const id = Math.max(0, ...gameReviews.map(r => r.id || 0)) + 1; gameReviews.push({ id, l, name: a.name, c: a.career, stars, text, t: now(), likes: [] }); }
-        gdirty(); toast(a, cur ? '⭐ อัปเดตรีวิวเกมของคุณแล้ว ขอบคุณมาก!' : '⭐ ส่งรีวิวเกมเรียบร้อย ขอบคุณสำหรับคำติชมนะ!', '⭐');
+        saveGrevDisk(); gdirty(); toast(a, cur ? '⭐ อัปเดตรีวิวเกมของคุณแล้ว ขอบคุณมาก!' : '⭐ ส่งรีวิวเกมเรียบร้อย ขอบคุณสำหรับคำติชมนะ!', '⭐');
         return send(a, grevView(a));
       }
       if (m.op === 'like') {
@@ -7218,12 +7229,12 @@ function onMessage0(ws, raw) {
         const r = gameReviews.find(x => x.id === +m.id); if (!r) return;
         const L = (r.likes ||= []), i = L.indexOf(l);
         if (i >= 0) L.splice(i, 1); else L.push(l);
-        gdirty(); return send(a, grevView(a));
+        saveGrevDisk(); gdirty(); return send(a, grevView(a));
       }
       if (m.op === 'del') {
         const r = gameReviews.find(x => x.id === +m.id); if (!r) return;
         if (r.l !== l && !isMod(a)) return;
-        gameReviews = gameReviews.filter(x => x !== r); gdirty();
+        gameReviews = gameReviews.filter(x => x !== r); saveGrevDisk(); gdirty();
         toast(a, 'ลบรีวิวแล้ว', '🗑️'); return send(a, grevView(a));
       }
       return;
@@ -7511,7 +7522,7 @@ function onMessage0(ws, raw) {
         else { if (!pay(a, def.cost)) return; }
         owned.push(id);
       }
-      a.aura = id; a.sd = true; markMe(a); sendRoster();
+      a.aura = id; a.sd = true; markMe(a); sendRoster(); save();
       return toast(a, `${def.icon} สวมออร่าเดิน "${def.name}" แล้ว!`, '✨');
     }
     case 'stalltheme': {
@@ -7524,7 +7535,7 @@ function onMessage0(ws, raw) {
         owned.push(id);
       }
       a.stallTheme = id; const st0 = stalls.get(lk(a)); if (st0) st0.theme = id;
-      a.sd = true; markMe(a); send(a, stallView(a));
+      a.sd = true; markMe(a); send(a, stallView(a)); save();
       return toast(a, `${def.icon} เปลี่ยนธีมแผงลอยเป็น "${def.name}" แล้ว!`, '🏮');
     }
     case 'friendgo': {
@@ -7534,7 +7545,7 @@ function onMessage0(ws, raw) {
       if (!friendOf(o, a) || !friendOf(a, o)) return toast(a, 'ต้องบันทึกเบอร์กันทั้งสองฝ่ายก่อนถึงจะวาร์ปหาได้', '📍', false);
       if (blocks(o, a) || blocks(a, o)) return toast(a, 'ไม่สามารถวาร์ปไปหาผู้เล่นนี้ได้', '🚫', false);
       if (inJail(o) || o.down || o.hgI != null || o.dg) return toast(a, 'เพื่อนอยู่ในพื้นที่พิเศษ วาร์ปไปไม่ได้ตอนนี้', '📍', false);
-      const ar = D.areaAt(o.x, o.y); if (!ar || ar.kind === 'room') return toast(a, 'เพื่อนอยู่ในห้อง/อาคาร ต้องรอเพื่อนออกมากลางแจ้งก่อนนะ', '📍', false);
+      const ar = D.areaAt(o.x, o.y); if (!ar || ar.kind === 'room' || ar.yard) return toast(a, 'เพื่อนอยู่ในห้อง/สวนส่วนตัว ต้องรอเพื่อนออกมากลางแจ้งก่อนนะ', '📍', false);
       if (!cd(a, 'friendgo', 60000)) return toast(a, 'รอคูลดาวน์วาร์ปหาเพื่อน 1 นาทีนะ', '⏳', false);
       standUp(a); if (a.ride) a.ride = '';
       teleport(a, o.x, o.y); markMe(a); sendRoster();
@@ -8146,6 +8157,7 @@ function resetChar(a, m) {
     .catch(() => { a._pinBusy = false; });
 }
 function resetCharNow(a, m) {
+  stallClose(a, true);
   if (a.trade) tradeClose(a.trade, `${a.name} รีเซ็ตตัวละคร`);
   if (a.call) endCall(a, 'วางสาย');
   standUp(a);
@@ -8155,7 +8167,7 @@ function resetCharNow(a, m) {
   if (a.rent && tenants[a.rent.idx] === a) tenants[a.rent.idx] = null;
   if (a.garden && lots[a.garden.lot] === a) lots[a.garden.lot] = null;
   const keep = { v: VERSION, login: a.login, name: a.name, salt: a.salt, hash: a.hash, phone: a.phone, gender: a.gender, avatar: a.avatar, contacts: a.contacts, god: a.god, pic: a.pic, spic: a.spic, mail: a.mail,
-    gsub: a.gsub, gmail: a.gmail, stok: a.stok, devs: a.devs, paidN: a.paidN, paidThb: a.paidThb, paidG: a.paidG, stBuy: a.stBuy, pwa: a.pwa, refBy: a.refBy, santa: a.santa, card: a.card, vipT: a.vipT, tpassP: a.tpassP, tpassN: a.tpassN, loan: a.loan, yfreeEver: a.yfreeEver,
+    gsub: a.gsub, gmail: a.gmail, stok: a.stok, devs: a.devs, paidN: a.paidN, paidThb: a.paidThb, paidG: a.paidG, stBuy: a.stBuy, pwa: a.pwa, refBy: a.refBy, santa: a.santa, card: a.card, vipT: a.vipT, tpassP: a.tpassP, tpassN: a.tpassN, loan: a.loan, yfreeEver: a.yfreeEver, auras: a.auras, aura: a.aura, stallThemes: a.stallThemes, stallTheme: a.stallTheme,
     look: { hair: 'brown', shirt: a.look?.shirt && D.SHIRTS.includes(a.look.shirt) ? a.look.shirt : 'white', pants: 'gray' } };
   keep.wardrobe = { hair: ['brown'], shirt: [keep.look.shirt], pants: ['gray'] };
   byPhone.delete(a.phone);

@@ -228,6 +228,16 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   // five little signs in corners nobody walks to
   [[67, 25.3], [1.6, 38.5], [1.6, 87.6], [92.5, 1.6], [98, 88]].forEach(([x, y], n) => { prop('signpost', x, y - .15, false); STATIONS.push({ id: 'secret' + n, type: 'secret', n, label: 'ป้ายเล็กๆ', icon: '🪧', x, y: y + .1, r: .9, area: 'town' }); });
   STATIONS.push({ id: 'fishclub', type: 'fishclub', label: 'สมาคมประมง · ร้านขายปลา', icon: '🎣', x: 26.5, y: 55.4, r: 1.6, area: 'town' });
+  // 🏍️ Win Motorsai & 🚌 Bus 99 Fast Travel stops around town
+  const TRANSIT_STOPS = [
+    { id: 'win_square',  kind: 'win', fee: 10, label: 'วินมอไซค์ · จัตุรัสกลางเมือง', icon: '🏍️', x: 44.9, y: 23.4 },
+    { id: 'win_lake',    kind: 'win', fee: 10, label: 'วินมอไซค์ · สมาคมประมง/ทะเลสาบ', icon: '🏍️', x: 23.5, y: 52.4 },
+    { id: 'bus_market',  kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · ตลาดกลาง', icon: '🚌', x: 60.0, y: 30.4 },
+    { id: 'bus_temple',  kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · หน้าวัด', icon: '🚌', x: 54.4, y: 70.3 },
+    { id: 'bus_housing', kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · ทางเข้าหมู่บ้าน', icon: '🚌', x: 47.0, y: 2.0 },
+  ];
+  for (const ts of TRANSIT_STOPS) STATIONS.push({ ...ts, type: 'transit', area: 'town', r: 1.9 });
+
   STATIONS.push({ id: 'pier_l1', type: 'fishspot', pool: 'lake', label: 'ท่าตกปลา (ทะเลสาบ)', icon: '🎣', x: 21, y: 62.2, r: 1.8, area: 'town' });
   STATIONS.push({ id: 'pier_l2', type: 'fishspot', pool: 'lake', label: 'ท่าตกปลา (ทะเลสาบ)', icon: '🎣', x: 32, y: 62.2, r: 1.8, area: 'town' });
   STATIONS.push({ id: 'pier_s1', type: 'fishspot', pool: 'sea', label: 'สะพานปลา (ทะเล)', icon: '🎣', x: 105, y: 61, r: 1.8, area: 'town' });
@@ -1933,7 +1943,7 @@ const COOK = { chop: 2.5, fry: 3, boil: 5, grill: 4, window: { boil: 20, grill: 
 const FISH = {
   river: [['sfish', 48], ['carp', 26], ['catfish', 24], ['tilapia', 10], ['snakehead', 4], ['eel', 3], ['guppy', 2.5], ['goldfish', 1], ['koi', 0.2], ['goldenfish', 0.02]],
   lake:  [['sfish', 34], ['carp', 20], ['catfish', 16], ['tilapia', 24], ['snakehead', 9], ['seabass', 4], ['trout', 4], ['guppy', 3], ['goldfish', 2], ['salmon', 1.2], ['koi', 0.45], ['chest', 0.1], ['goldenfish', 0.03]],
-  temple:[['sfish', 30], ['carp', 22], ['tilapia', 16], ['goldfish', 3], ['tp_tapian', 9], ['tp_lotus', 6], ['tp_merit', 1.6], ['tp_turtle', 1.2], ['tp_koi', 0.35], ['tp_naga', 0.03]],
+  temple:[['sfish', 30], ['carp', 22], ['tilapia', 16], ['goldfish', 3], ['tp_tapian', 9], ['tp_lotus', 6], ['tp_merit', 1.6], ['tp_turtle', 1.2], ['tp_koi', 0.35], ['tp_naga', 0.03], ['mayorkoi', 0.03]],
   sea:   [['sardine', 26], ['mackerel', 18], ['herring', 14], ['shrimp', 9], ['crab', 6], ['squid', 9], ['puffer', 3], ['snapper', 3], ['seabass', 4],
           ['clownfish', 1.2], ['angelfish', 1.2], ['octopus', 1.2], ['grouper', 1.2], ['tuna', 1.6], ['stingray', 0.8], ['lionfish', 0.3], ['seahorse', 0.25], ['swordfish', 0.25], ['hammerhead', 0.2], ['shark', 0.35], ['chest', 0.15], ['goldenfish', 0.025]],
 };
@@ -2675,22 +2685,22 @@ const FOLK = {
   town: [
     { id: 'joe', tales: [['งานด่วนของพี่โจ้', 'พี่โจ้ต้องปั่นงานส่งหัวหน้าทั้งวัน ตาจะปิดแล้ว ขอ{item}มาช่วยหน่อย'], ['เสบียงห้องประชุม', 'ประชุมยาวจนลืมกินข้าว พี่โจ้อยากได้{item}ไปแบ่งเพื่อนในทีม']],  asks: ['coffee', 'bento', 'kaprao', 'fried_rice'],  name: 'พี่โจ้ (พนักงานออฟฟิศ)', g: 'm', face: 'folk_m1', look: { hair: 'black', shirt: 'black', pants: 'gray' },
       likes: ['coffee', 'bento', 'bread', 'hotdog'], love: 'kaprao', bday: [2, 3], about: 'ทำงานบริษัทไทยเทค ชอบกาแฟ เลิกงานชอบไปกินข้าวที่ร้านอาหาร',
-      sched: [[0, 'home'], [7, 'hang', ['square']], [8, 'work', 'door_office'], [17, 'work', 'door_restaurant'], [19, 'stroll'], [22, 'home']] },
+      homeDoor: 'door_condo', sched: [[0, 'home'], [7, 'hang', ['square']], [8, 'work', 'door_office'], [17, 'work', 'door_restaurant'], [19, 'stroll'], [22, 'home']] },
     { id: 'may', tales: [['รางวัลให้ตัวเอง', 'คุณเมย์ยืนขายของทั้งวันจนเหนื่อย อยากได้{item}เป็นรางวัลให้ตัวเอง'], ['ของขวัญให้เพื่อน', 'เพื่อนสนิทของคุณเมย์จะย้ายบ้าน เธออยากได้{item}ไปเป็นของขวัญ']],  asks: ['thaitea', 'cottoncandy', 'sunflower', 'py_bunny'],  name: 'คุณเมย์', g: 'f', face: 'folk_f1', look: { hair: 'brown', shirt: 'black', pants: 'black' },
       likes: ['thaitea', 'coconutice', 'cottoncandy', 'malai'], love: 'py_bunny', bday: [4, 2], about: 'ทำงานร้านแฟชั่น ชอบของหวานกับตุ๊กตา',
-      sched: [[0, 'home'], [8, 'hang', ['square']], [10, 'work', 'door_fashion'], [18, 'work', 'door_cstore'], [19, 'hang', ['square', 'fishclub']], [23, 'home']] },
+      homeDoor: 'door_condo', sched: [[0, 'home'], [8, 'hang', ['square']], [10, 'work', 'door_fashion'], [18, 'work', 'door_cstore'], [19, 'hang', ['square', 'fishclub']], [23, 'home']] },
     { id: 'somjai', tales: [['ของไหว้ยามเช้า', 'พรุ่งนี้ป้าสมใจจะไปทำบุญ ขอ{item}ไปเตรียมของ'], ['ร้านต้นไม้ของป้า', 'ลูกค้าประจำสั่งของไว้ แต่ป้าสมใจหาไม่ทัน ขอ{item}หน่อยนะ']],  asks: ['tomato', 'malai', 'kanomthai', 'sunflower'],  name: 'ป้าสมใจ', g: 'f', face: 'folk_f2', look: { hair: 'black', shirt: 'white', pants: 'gray' },
       likes: ['khaotom', 'kanomthai', 'offering', 'namlamyai'], love: 'malai', bday: [7, 1], about: 'แม่ค้าใจดี ตื่นเช้าทุกวัน ชอบขนมไทยกับทำบุญ',
-      sched: [[0, 'home'], [5, 'hang', ['square']], [7, 'work', 'door_flower'], [12, 'work', 'door_restaurant'], [13, 'work', 'door_flower'], [17, 'stroll'], [20, 'home']] },
+      homeDoor: 'door_flower', sched: [[0, 'home'], [5, 'hang', ['square']], [7, 'work', 'door_flower'], [12, 'work', 'door_restaurant'], [13, 'work', 'door_flower'], [17, 'stroll'], [20, 'home']] },
     { id: 'dam', tales: [['ช่างดำทำงานดึก', 'พี่ดำซ่อมรถจนดึก ยังไม่ได้กินอะไรเลย อยากได้{item}'], ['เหยื่อล่อปลาใหญ่', 'พี่ดำได้ยินว่ามีปลายักษ์ในทะเลสาบ ขอ{item}ไปเป็นเสบียงตอนนั่งรอ']],  asks: ['tilapia', 'carp', 'grilled_fish', 'soda'],  name: 'พี่ดำ', g: 'm', face: 'folk_m2', look: { hair: 'black', shirt: 'red', pants: 'gray' },
       likes: ['sausage', 'meatball', 'soda', 'grilled_fish'], love: 'tomyum', bday: [9, 4], about: 'ช่างซ่อมรถ ชอบตกปลาตอนเย็น ชอบของปิ้งย่าง',
-      sched: [[0, 'home'], [8, 'work', 'door_toolshop'], [12, 'work', 'door_dealer'], [16, 'hang', ['fishclub']], [20, 'stroll'], [23, 'home']] },
+      homeDoor: 'door_inn', sched: [[0, 'home'], [8, 'work', 'door_toolshop'], [12, 'work', 'door_dealer'], [16, 'hang', ['fishclub']], [20, 'stroll'], [23, 'home']] },
     { id: 'tonkla', tales: [['ปาร์ตี้เกมคืนนี้', 'ต้นกล้านัดเพื่อนเล่นเกมทั้งคืน ขอ{item}ไว้กินระหว่างเล่น'], ['อ่านหนังสือสอบ', 'พรุ่งนี้ต้นกล้ามีสอบ ต้องอ่านโต้รุ่ง ขอ{item}มาเติมพลังหน่อย']],  asks: ['soda', 'popcorn', 'hotdog', 'snack'],  name: 'ต้นกล้า', g: 'm', face: 'folk_m3', look: { hair: 'brown', shirt: 'black', pants: 'gray' },
       likes: ['soda', 'popcorn', 'hotdog', 'snack'], love: 'py_dino', bday: [11, 5], about: 'นักศึกษามหาวิทยาลัย ติดเกม ชอบไปเกมเซ็นเตอร์',
-      sched: [[0, 'home'], [9, 'work', 'door_school'], [15, 'work', 'door_inn'], [17, 'work', 'door_arcade'], [21, 'stroll'], [23, 'home']] },
+      homeDoor: 'door_inn', sched: [[0, 'home'], [9, 'work', 'door_school'], [15, 'work', 'door_inn'], [17, 'work', 'door_arcade'], [21, 'stroll'], [23, 'home']] },
     { id: 'mprang', tales: [['ของขวัญให้คุณยาย', 'น้องมะปรางอยากให้ของขวัญคุณยายที่บ้าน แต่เงินในกระปุกไม่พอ ช่วยหา{item}ให้หน่อย'], ['ปาร์ตี้ตุ๊กตา', 'น้องมะปรางจะจัดปาร์ตี้ให้ตุ๊กตา ขาด{item}อีกนิดเดียว']],  asks: ['icecream', 'balloon', 'py_duck', 'cottoncandy'],  name: 'น้องมะปราง', g: 'f', face: 'mprang_happy', look: { hair: 'brown', shirt: 'pink', pants: 'gray' }, kid: 1,
       likes: ['icecream', 'cottoncandy', 'popcorn', 'py_duck'], love: 'py_star', bday: [1, 2], about: 'เด็กข้างบ้าน ชอบแลกสติกเกอร์ ชอบลูกโป่งกับตุ๊กตา',
-      sched: [[0, 'home'], [8, 'work', 'door_school'], [13, 'hang', ['square']], [16, 'work', 'door_pet1'], [18, 'hang', ['square']], [20, 'home']] },
+      homeDoor: 'door_bakery', sched: [[0, 'home'], [8, 'work', 'door_school'], [13, 'hang', ['square']], [16, 'work', 'door_pet1'], [18, 'hang', ['square']], [20, 'home']] },
   ],
   housing: [
     { id: 'nuan', tales: [['แกงหม้อใหญ่', 'ลูกหลานป้านวลจะมาเยี่ยม ป้าจะทำกับข้าวหม้อใหญ่ แต่ผักในสวนไม่พอ ขอ{item}หน่อย'], ['ตลาดนัดชุมชน', 'ป้านวลจะไปขายของที่ตลาดนัด ขอ{item}ไปวางขายเพิ่ม']],  asks: ['tomato', 'corn', 'chili', 'pumpkin'],  name: 'ป้านวล', g: 'f', face: 'folk_f3', look: { hair: 'brown', shirt: 'yellow', pants: 'gray' },
@@ -3002,7 +3012,7 @@ require('./tomes').TOMES.forEach((t, n) => { const d = STATIONS.find(s => s.id =
   { const b = BUILDINGS.find(q => q.id === 'inn'); prop('l_sign', b.x + b.w - .3, b.y + b.h + 1.0, false); }   // the detective office's sign by the library door
   { const r = ROOMS.find(q => q.id === 'r_inn');   // in the library, in front of the office desk
     STATIONS.push({ id: 'staff_detective', type: 'staff', career: 'detective', at: 'staff_detective', label: 'สำนักงานนักสืบ (ในหอสมุดเมือง)', icon: '🕵️', x: r.x + 13.0, y: r.y + 6.1, r: 1.3, area: r.id });
-    for (const [i, dx, dy] of [[1, 2.6, 11.3], [2, 12.3, 11.4], [3, 13.3, 11.4]]) STATIONS.push({ id: 'seat_lib' + i, type: 'seat', label: 'ที่นั่งอ่านหนังสือ', icon: '📖', room: r.id, x: r.x + dx, y: r.y + dy - .25, r: 1.1 }); }
+    for (const [i, dx, dy] of [[1, 2.6, 11.3], [2, 12.3, 11.4], [3, 13.3, 11.4]]) STATIONS.push({ id: 'seat_lib' + i, type: 'seat', label: 'ที่นั่งอ่านหนังสือ', icon: '📖', room: r.id, area: r.id, x: r.x + dx, y: r.y + dy - .25, r: 1.1 }); }
 }
 
 // easter eggs: the wishing fountain, the disguised mayor, the legendary fish and the secret signs
