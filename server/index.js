@@ -76,7 +76,7 @@ for (const [k, it] of Object.entries(D.ITEMS)) {
 let event = null;                           // { id, text, until }
 let nextEventAt = Date.now() + (process.env.EVENT_NOW ? 2000 : 120_000);   // EVENT_NOW=1 starts an event right away (testing)
 const chatLog = [], sysLog = [];             // world chat / town announcements, kept apart so a burst of announcements never pushes the chat out
-let announceText = '🌌 ใหม่! แยกมิติคนเล่นกับคนไม่เล่นในคืนหมาป่าและคืนปล่อยผีแล้ว! คนไม่เข้าร่วมไม่เห็นซอมบี้/หมาป่า ใช้ชีวิตและเข้าบ้านได้ปกติ 100%';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
+let announceText = '🐺 ใหม่! คืนหมาป่าเปลี่ยนสกิลเป็น 🩸 ตามทางเลือด + ⚡ วิ่งไวมาก (6 วิ) · คนไม่เข้าร่วมกิจกรรมซอมบี้/หมาป่าจะไม่ขึ้นหน้าต่างกิจกรรมกวนตาแล้ว';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
 const reqs = new Map();                     // pending requests (trade / heal / call)
 let nextId = 1, dirty = false;
 
@@ -1985,7 +1985,7 @@ setInterval(() => { try { if (online.size) hgTick(); } catch (e) { console.error
 // Humans alive at dawn get the full prize; if the wolves bite everyone, the pot is shared (the first host gets most).
 const WW = { hour: 21, warn: 30e3, dur: 4 * 60e3, afk: 3000, grace: 4000, speed: 1.25, bite: .95, prize: { money: 1500, gems: 1 }, perHead: 800, perKill: 200,   // 4 nights a day now (was 3,000 + 💎3 · 1,500 · 400 on the full moon)
   min: 2,
-  sk: { sniff: { dur: 8000, cd: 25000 }, sprint: { dur: 5000, cd: 15000, mul: 1.7 }, summon: { dur: 20000, cd: 40000, n: 2, speed: 3.1 }, hide: { dur: 10000, cd: 40000, human: 1 } } };   // hide: 🎭 a human passes for a nameless townsperson
+  sk: { sniff: { dur: 10000, cd: 22000 }, sprint: { dur: 6000, cd: 14000, mul: 2.35 }, summon: { dur: 20000, cd: 40000, n: 2, speed: 3.1 }, hide: { dur: 10000, cd: 40000, human: 1 } } };   // hide: 🎭 a human passes for a nameless townsperson
 let ww = null, wwDone = '', wwAnnounced = '', wwSeq = 0;
 const wwOn = () => ww?.ph === 'on';
 const wwWolf = a => wwOn() && ww.wolves.has(a.id);
@@ -2003,12 +2003,13 @@ function wwState(a) {
     wolves: on ? [...ww.wolves] : [], humans: on && ww.wolves.has(a.id) ? [...ww.alive] : [], ids: on && !ww.wolves.has(a.id) && !ww.alive.has(a.id) ? [...ww.alive] : [], aliveIds: on ? [...ww.alive].slice(0, 120) : [], joinedIds: ww.ph === 'warn' ? [...ww.joined].slice(0, 120) : [],
     me: !on ? '' : ww.wolves.has(a.id) ? 'wolf' : ww.alive.has(a.id) ? 'alive' : 'out', boss: ww.wolf === a.id ? 1 : 0,
     sk: s ? { sniff: s.sniffUntil || 0, sniffCd: s.sniffCd || 0, sprint: s.sprintUntil || 0, sprintCd: s.sprintCd || 0, summonCd: s.summonCd || 0, hide: s.hideUntil || 0, hideCd: s.hideCd || 0 } : null,
+    trails: on && ww.wolves.has(a.id) && (s?.sniffUntil || 0) > t ? [...ww.alive].filter(id => !((ww.sk.get(id)?.hideUntil || 0) > t)).map(id => (ww.trails?.get(id) || []).map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)])).filter(tr => tr.length > 0) : [],
     hid: on ? [...ww.alive].map(id => [id, ww.sk.get(id)?.hideUntil || 0]).filter(([, u]) => u > t) : [], ...(on ? (([w, wm]) => ({ watch: w, watchMe: wm }))(specCount(new Set([...ww.alive, ...ww.wolves]), a)) : {}) };   // who is in disguise right now (until when)
 }
 function wwSendAll() { for (const o of online.values()) send(o, wwState(o)); }
 function wwStart(t, test) {
   if (zn) return;
-  ww = { ph: 'warn', t0: t + (test ? 10e3 : WW.warn), joined: new Set(), alive: new Set(), wolves: new Set(), kills: new Map(), sk: new Map(), test, n: 0 };
+  ww = { ph: 'warn', t0: t + (test ? 10e3 : WW.warn), joined: new Set(), alive: new Set(), wolves: new Set(), kills: new Map(), sk: new Map(), trails: new Map(), test, n: 0 };
   if (!test) wwDone = GN.wolf(t).key;
   feed('🌕🐺 คืนจันทร์เต็มดวง! ใครสักคนในเมืองกำลังจะกลายเป็นหมาป่า... ออกมาข้างนอกให้หมด');
   for (const o of online.values()) toast(o, `🌕 คืนจันทร์เต็มดวง! อีก ${Math.round((ww.t0 - t) / 1000)} วินาที จะมีคนกลายเป็นหมาป่า ทุกคนจะถูกพาออกมาในเมือง`, '🐺', false);
@@ -2029,7 +2030,7 @@ function wwPickWolf(t, not) {   // a random human becomes the cursed host
   if (!ww.kills.has(w.id)) ww.kills.set(w.id, 0);
   if (w.run) { w.run = false; } w.ride = ''; w.mvb = moveCap(w); markMe(w); sendRoster();   // 🐺 wolves go on foot
   send(w, { t: 'wwturn', boss: 1 });
-  for (const o of online.values()) if (o !== w) toast(o, `🐺 ${w.name} กลายเป็นหมาป่าแล้ว! วิ่งหนีเร็ว!`, '🐺', false);
+  for (const o of online.values()) if (o !== w && wwIn(o)) toast(o, `🐺 ${w.name} กลายเป็นหมาป่าแล้ว! วิ่งหนีเร็ว!`, '🐺', false);
   wwSendAll(); return true;
 }
 function wwRelease(t, why) {   // the host is human again (back among the survivors), another human becomes the host
@@ -2055,9 +2056,9 @@ function wwSkill(a, m) {
   const s = wwSk(a);
   const cdKey = k + 'Cd'; if ((s[cdKey] || 0) > t) return toast(a, `สกิลยังไม่พร้อม รออีก ${Math.ceil((s[cdKey] - t) / 1000)} วิ`, '⏳', false);
   s[cdKey] = t + S.cd;
-  if (k === 'sniff') { s.sniffUntil = t + S.dur; toast(a, '👃 ดมกลิ่น! มนุษย์ทุกคนทั้งเมืองขึ้นจุดแดงบนแผนที่', '👃'); }
-  else if (k === 'hide') { s.hideUntil = t + S.dur; toast(a, '🎭 ปลอมตัวเป็นชาวบ้าน 10 วินาที! หมาป่าจะเห็นคุณเป็นคนเดินถนนไม่มีชื่อ และดมกลิ่นไม่เจอ', '🎭'); setTimeout(() => { if (wwOn()) wwSendAll(); }, S.dur + 50); wwSendAll(); return; }
-  else if (k === 'sprint') { s.sprintUntil = t + S.dur; s.sprinting = 1; a.run = false; markMe(a); toast(a, '⚡ วิ่งไว!', '⚡'); }
+  if (k === 'sniff') { s.sniffUntil = t + S.dur; toast(a, '🩸 ตามทางเลือด! เห็นรอยเลือดตามเส้นทางของมนุษย์ทุกคน 10 วินาที', '🩸'); }
+  else if (k === 'hide') { s.hideUntil = t + S.dur; ww.trails?.delete(a.id); toast(a, '🎭 ปลอมตัวเป็นชาวบ้าน 10 วินาที! หมาป่าจะเห็นคุณเป็นคนเดินถนนไม่มีชื่อ และลบรอยเลือดทั้งหมด', '🎭'); setTimeout(() => { if (wwOn()) wwSendAll(); }, S.dur + 50); wwSendAll(); return; }
+  else if (k === 'sprint') { s.sprintUntil = t + S.dur; s.sprinting = 1; a.run = false; a.mvb = moveCap(a); markMe(a); toast(a, '⚡ วิ่งไวมาก! (6 วินาที)', '⚡'); }
   else if (k === 'summon') {
     for (let i = 0; i < S.n; i++) {
       const p = standNear('town', a.x + rnd(-1.5, 1.5), a.y + rnd(-1.5, 1.5)) || [a.x, a.y];
@@ -2131,8 +2132,20 @@ function wwTick() {
     if (t > z.zt) { z.zt = t + 600 + Math.random() * 300; z.path = []; }
     else if (z.tgt && Math.hypot(z.tgt.x - z.x, z.tgt.y - z.y) < 1.6) z.path = [[z.tgt.x, z.tgt.y]];
   }
+  // 🩸 record recent footsteps of alive humans for the Blood Trail skill
+  if (ww.trails) {
+    for (const id of ww.alive) {
+      const o = online.get(id); if (!o || areaId(o) !== 'town' || (ww.sk.get(id)?.hideUntil || 0) > t) continue;
+      let tr = ww.trails.get(id); if (!tr) { tr = []; ww.trails.set(id, tr); }
+      const last = tr[tr.length - 1];
+      if (!last || Math.hypot(o.x - last[0], o.y - last[1]) >= .75) { tr.push([o.x, o.y, t]); }
+      while (tr.length > 26 || (tr.length && t - tr[0][2] > 18000)) tr.shift();
+    }
+    for (const id of [...ww.trails.keys()]) if (!ww.alive.has(id)) ww.trails.delete(id);
+  }
   if (t >= ww.end || !ww.alive.size) return wwEnd();
   if (t % 3000 < 250) wwSendAll();
+  else if (t % 1000 < 250) { for (const id of ww.wolves) if ((ww.sk.get(id)?.sniffUntil || 0) > t) { const o = online.get(id); if (o) send(o, wwState(o)); } }
 }
 setInterval(() => { try { if (online.size || ww) wwTick(); } catch (e) { console.error('wwTick', e); } }, 250).unref?.();
 // 🔔 lifebook notifications: kept on the account (players who are away see them next time), newest first
