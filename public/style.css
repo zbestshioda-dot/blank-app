@@ -2755,7 +2755,7 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 }
 
 /* v57: Haunted House Quick Chat bar */
-#hgQcBar{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:42;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(240px,62vw)}
+#hgQcBar{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 12px);z-index:42;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:5px;max-width:min(230px,58vw)}
 #hgQcBar .hgQcTog{padding:6px 11px;border-radius:999px;background:rgba(38,16,52,.92);color:#f3d8ff;border:1.5px solid #a864d4;font-size:12.5px;font-weight:700;min-height:0;box-shadow:0 3px 10px rgba(0,0,0,.45)}
 #hgQcBar .hgQcGrid{display:flex;flex-wrap:wrap;gap:4px}
 #hgQcBar.min .hgQcGrid{display:none}

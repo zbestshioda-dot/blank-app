@@ -4074,100 +4074,80 @@ function _auCoin(x, y, r, spin, al) {
   ctx.restore();
 }
 function drawWalkAuraBack(p, px, py, X, Y, t) {
-  const au = p.au; if (!au || p.npc || p._disg) return;
+  const au = p.au; if (!au || p.npc || p._disg || ECO) return;
   const tr = (p._auTr ||= []), wx = p.rx ?? p.x, wy = p.ry ?? p.y;
   const last = tr[tr.length - 1];
-  if (!last || Math.hypot(wx - last.x, wy - last.y) > .16) {
+  if (!last || Math.hypot(wx - last.x, wy - last.y) > .24) {
     tr.push({ x: wx, y: wy, t, s: Math.random() * 6.28 });
-    if (tr.length > 18) tr.shift();
+    if (tr.length > 8) tr.shift();
   }
-  while (tr.length && t - tr[0].t > 950) tr.shift();
+  while (tr.length && t - tr[0].t > 750) tr.shift();
   ctx.save();
-  // 1) Footstep world trail
   if (au === 'rainbow' && tr.length > 1) {
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    ctx.lineCap = 'round';
     for (let i = 1; i < tr.length; i++) {
-      const a = tr[i - 1], b = tr[i], life = 1 - (t - b.t) / 950; if (life <= 0) continue;
-      const hue = ((t * .18) + i * 24) % 360;
-      ctx.strokeStyle = `hsla(${hue},95%,65%,${(life * .55).toFixed(2)})`;
-      ctx.lineWidth = Math.max(2, TS * .26 * life);
+      const a = tr[i - 1], b = tr[i], life = 1 - (t - b.t) / 750; if (life <= 0) continue;
+      ctx.strokeStyle = `hsla(${((t * .18) + i * 32) % 360},95%,65%,${(life * .55).toFixed(2)})`;
+      ctx.lineWidth = Math.max(2, TS * .22 * life);
       ctx.beginPath(); ctx.moveTo(a.x * TS + X, a.y * TS + Y + TS * .24); ctx.lineTo(b.x * TS + X, b.y * TS + Y + TS * .24); ctx.stroke();
     }
   } else {
     for (const q of tr) {
-      const age = (t - q.t) / 950, life = 1 - age; if (life <= 0) continue;
-      const qx = q.x * TS + X + Math.sin(q.s + age * 4) * TS * .16, qy = q.y * TS + Y + TS * .2 - age * TS * .28;
-      if (au === 'sakura') _auPetal(qx, qy, TS * .14 * (.6 + life * .5), q.s + age * 5, life * .85);
+      const age = (t - q.t) / 750, life = 1 - age; if (life <= 0) continue;
+      const qx = q.x * TS + X + Math.sin(q.s + age * 4) * TS * .14, qy = q.y * TS + Y + TS * .2 - age * TS * .24;
+      if (au === 'sakura') _auPetal(qx, qy, TS * .13 * (.6 + life * .4), q.s + age * 4, life * .8);
       else if (au === 'firefly') {
-        ctx.globalCompositeOperation = 'lighter';
-        const r = TS * .22 * life, rg = ctx.createRadialGradient(qx, qy, 0, qx, qy, r);
-        rg.addColorStop(0, `rgba(255,250,170,${(life * .9).toFixed(2)})`); rg.addColorStop(.5, `rgba(180,255,90,${(life * .4).toFixed(2)})`); rg.addColorStop(1, 'rgba(180,255,90,0)');
-        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(qx, qy, r, 0, 7); ctx.fill();
+        ctx.fillStyle = `rgba(195,255,95,${(life * .32).toFixed(2)})`; ctx.beginPath(); ctx.arc(qx, qy, TS * .18 * life, 0, 7); ctx.fill();
+        ctx.fillStyle = `rgba(255,252,180,${(life * .85).toFixed(2)})`; ctx.beginPath(); ctx.arc(qx, qy, TS * .08 * life, 0, 7); ctx.fill();
       } else if (au === 'sparkle') {
-        ctx.globalCompositeOperation = 'lighter';
-        _auStar4(qx, qy, TS * .19 * life, q.s + age * 2, `rgba(95,235,255,${(life * .9).toFixed(2)})`);
+        _auStar4(qx, qy, TS * .17 * life, q.s + age * 2, `rgba(95,235,255,${(life * .85).toFixed(2)})`);
       } else if (au === 'coin') {
-        ctx.globalCompositeOperation = 'lighter';
-        _auStar4(qx, qy + age * TS * .15, TS * .14 * life, q.s, `rgba(255,215,70,${(life * .85).toFixed(2)})`);
+        _auStar4(qx, qy + age * TS * .12, TS * .13 * life, q.s, `rgba(255,215,70,${(life * .8).toFixed(2)})`);
       }
     }
   }
-  // 2) Pulsing ground halo ring under feet
-  ctx.globalCompositeOperation = 'lighter';
-  const pulse = 1 + Math.sin(t / 320) * .08, rx = TS * .56 * pulse, ry = TS * .21 * pulse;
-  const col = au === 'sakura' ? [255, 130, 185] : au === 'firefly' ? [215, 255, 110] : au === 'sparkle' ? [95, 230, 255] : au === 'coin' ? [255, 200, 50] : null;
+  const pulse = 1 + Math.sin(t / 340) * .07, rx = TS * .54 * pulse, ry = TS * .2 * pulse;
+  const col = au === 'sakura' ? '255,130,185' : au === 'firefly' ? '205,255,105' : au === 'sparkle' ? '95,230,255' : au === 'coin' ? '255,200,50' : null;
   const h0 = (t * .14) % 360;
-  const rg = ctx.createRadialGradient(px, py, 2, px, py, rx * 1.15);
-  if (col) {
-    rg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},.42)`); rg.addColorStop(.65, `rgba(${col[0]},${col[1]},${col[2]},.14)`); rg.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`);
-  } else {
-    rg.addColorStop(0, `hsla(${h0},95%,65%,.44)`); rg.addColorStop(.6, `hsla(${(h0 + 90) % 360},95%,65%,.18)`); rg.addColorStop(1, 'hsla(0,95%,65%,0)');
-  }
-  ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(px, py, rx * 1.15, ry * 1.25, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = col ? `rgba(${col[0]},${col[1]},${col[2]},.55)` : `hsla(${h0},95%,70%,.65)`;
-  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(px, py, rx * .88, ry * .88, 0, 0, 7); ctx.stroke();
+  ctx.fillStyle = col ? `rgba(${col},.22)` : `hsla(${h0},95%,65%,.24)`;
+  ctx.beginPath(); ctx.ellipse(px, py, rx * 1.1, ry * 1.15, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = col ? `rgba(${col},.55)` : `hsla(${h0},95%,70%,.65)`;
+  ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(px, py, rx * .85, ry * .85, 0, 0, 7); ctx.stroke();
   ctx.restore();
 }
 function drawWalkAuraFront(p, px, py, t) {
-  const au = p.au; if (!au || p.npc || p._disg) return;
+  const au = p.au; if (!au || p.npc || p._disg || ECO) return;
   ctx.save();
   const baseT = t / 1000;
   if (au === 'sakura') {
-    for (let i = 0; i < 4; i++) {
-      const a = baseT * 1.7 + i * 1.57, ox = Math.cos(a) * TS * .58, oy = -TS * (.35 + ((baseT * .55 + i * .25) % 1) * .95) + Math.sin(a * 2) * TS * .08;
-      _auPetal(px + ox, py + oy, TS * .14, a * 1.6, .88);
+    for (let i = 0; i < 3; i++) {
+      const a = baseT * 1.7 + i * 2.09, ox = Math.cos(a) * TS * .55, oy = -TS * (.35 + ((baseT * .55 + i * .33) % 1) * .9) + Math.sin(a * 2) * TS * .08;
+      _auPetal(px + ox, py + oy, TS * .13, a * 1.6, .85);
     }
   } else if (au === 'firefly') {
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 5; i++) {
-      const a = baseT * (1.3 + i * .18) + i * 1.25;
-      const fx = px + Math.sin(a) * TS * (.42 + (i % 2) * .22), fy = py - TS * (.35 + (i * .19)) + Math.cos(a * 1.6) * TS * .18;
-      const blink = .55 + .45 * Math.sin(baseT * 5 + i * 2.1), r = TS * .22 * blink;
-      const rg = ctx.createRadialGradient(fx, fy, 0, fx, fy, r);
-      rg.addColorStop(0, `rgba(255,255,210,${blink.toFixed(2)})`); rg.addColorStop(.45, `rgba(200,255,95,${(blink * .55).toFixed(2)})`); rg.addColorStop(1, 'rgba(200,255,95,0)');
-      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fill();
+    for (let i = 0; i < 4; i++) {
+      const a = baseT * (1.3 + i * .18) + i * 1.57;
+      const fx = px + Math.sin(a) * TS * (.4 + (i % 2) * .2), fy = py - TS * (.35 + i * .22) + Math.cos(a * 1.6) * TS * .16;
+      const blink = .55 + .45 * Math.sin(baseT * 5 + i * 2.1);
+      ctx.fillStyle = `rgba(195,255,95,${(blink * .35).toFixed(2)})`; ctx.beginPath(); ctx.arc(fx, fy, TS * .18 * blink, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,205,${blink.toFixed(2)})`; ctx.beginPath(); ctx.arc(fx, fy, TS * .08 * blink, 0, 7); ctx.fill();
     }
   } else if (au === 'sparkle') {
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 5; i++) {
-      const a = baseT * 1.4 + i * 1.26, tw = Math.pow(Math.max(0, Math.sin(baseT * 3.8 + i * 1.7)), 2);
-      if (tw < .12) continue;
-      const sx = px + Math.cos(a) * TS * (.45 + (i % 2) * .18), sy = py - TS * (.28 + i * .22) + Math.sin(a) * TS * .1;
-      _auStar4(sx, sy, TS * .22 * tw, baseT + i, `rgba(110,238,255,${(.95 * tw).toFixed(2)})`);
+    for (let i = 0; i < 4; i++) {
+      const a = baseT * 1.4 + i * 1.57, tw = Math.pow(Math.max(0, Math.sin(baseT * 3.8 + i * 1.7)), 2);
+      if (tw < .15) continue;
+      _auStar4(px + Math.cos(a) * TS * (.44 + (i % 2) * .16), py - TS * (.3 + i * .24) + Math.sin(a) * TS * .08, TS * .2 * tw, baseT + i, `rgba(110,238,255,${(.9 * tw).toFixed(2)})`);
     }
   } else if (au === 'rainbow') {
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 4; i++) {
-      const a = baseT * 2.1 + i * 1.57, hue = (baseT * 140 + i * 90) % 360;
-      const sx = px + Math.cos(a) * TS * .54, sy = py - TS * (.35 + i * .24) + Math.sin(a * 2) * TS * .09;
-      _auStar4(sx, sy, TS * .18, a, `hsla(${hue},95%,68%,.92)`);
+    for (let i = 0; i < 3; i++) {
+      const a = baseT * 2.1 + i * 2.09;
+      _auStar4(px + Math.cos(a) * TS * .52, py - TS * (.38 + i * .28) + Math.sin(a * 2) * TS * .08, TS * .17, a, `hsla(${(baseT * 140 + i * 120) % 360},95%,68%,.9)`);
     }
   } else if (au === 'coin') {
-    for (let i = 0; i < 4; i++) {
-      const ph = (baseT * .85 + i * .25) % 1, a = i * 1.57 + baseT * 1.1;
-      const cx = px + Math.cos(a) * TS * (.38 + ph * .22), cy = py - TS * (.25 + ph * 1.05);
+    for (let i = 0; i < 3; i++) {
+      const ph = (baseT * .85 + i * .33) % 1, a = i * 2.09 + baseT * 1.1;
       const al = ph < .15 ? ph / .15 : ph > .8 ? (1 - ph) / .2 : 1;
-      _auCoin(cx, cy, TS * .14, baseT * 6 + i * 1.3, al * .95);
+      _auCoin(px + Math.cos(a) * TS * (.36 + ph * .22), py - TS * (.25 + ph * 1.0), TS * .13, baseT * 6 + i * 1.3, al * .92);
     }
   }
   ctx.restore();
@@ -4857,7 +4837,7 @@ setInterval(() => {
   let bar = document.getElementById('hgQcBar');
   if (!on) return bar?.remove();
   if (!bar) {
-    bar = document.createElement('div'); bar.id = 'hgQcBar';
+    bar = document.createElement('div'); bar.id = 'hgQcBar'; bar.className = 'min';
     const items = [['ghost', '👻 ผีมา!'], ['help', '🆘 ช่วยด้วย!'], ['key', '🔑 เจอกุญแจ'], ['item', '🕯️ เจอของ'], ['rite', '🙏 มาทำพิธี'], ['run', '🚪 หนีเลย!']];
     bar.innerHTML = `<div class="hgQcGrid">${items.map(([k, l]) => `<button type="button" class="hgQcBtn" data-k="${k}">${l}</button>`).join('')}</div><button type="button" class="hgQcTog">💬 ควิกแชท</button>`;
     bar.querySelector('.hgQcTog').onclick = () => { FX.play('click'); bar.classList.toggle('min'); };
