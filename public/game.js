@@ -7738,7 +7738,7 @@ function storySay(m) {
 }
 // 📕 main story "สาย 99 ไม่เคยถึงปลายทาง" (server/mainstory.js): panel, full-screen cutscenes, ending collection
 let MSV = null;
-const msHtml = x => esc(x).replace(/&lt;(\/?)b&gt;/g, '<$1b>').replace(/\{n\}/g, `<b>${esc(me?.name || 'คุณ')}</b>`);
+const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\{n\}/g, `<b>${esc(me?.name || 'คุณ')}</b>`);
 const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 function msHint(st) {
   if (!st) return '';
@@ -7762,7 +7762,17 @@ function msPanel() {
     ${cur}<div class="msChs">${chs}</div>
     <div class="grid2" style="margin:8px 0">${B(`🕵️ ความลับเมือง (${(me.eggsFound || []).length}/18)`, { fn: 'openEggBook' }, 'primary')}${B('🔍 ถอดรหัสความทรงจำ', { fn: 'openMemLock' }, 'good')}</div>
     ${(v.endings.some(e => e.name) || me.admin) ? `<div class="jobbox ok" style="margin:8px 0"><b>🌟 ภาคต่อ: หลังเที่ยวสุดท้าย (บทที่ 9–10)</b><br><small>${me.ep?.done ? '🏆 จบบทที่ 10 «ผู้พิทักษ์เมือง» แล้ว!' : (me.ep?.st || 0) >= 1 ? '✅ ผ่านบทที่ 9 แล้ว! เลือกชะตาของเมืองในบทที่ 10 ด้านล่าง' : 'บทที่ 9 «สถานีที่หายไป»: ไขมินิเกม 🔍 ถอดรหัสความทรงจำ เพื่อเปิดบันทึกผู้สร้างเมือง (รับ 6,000 LC + 💎20)'}</small>${(me.ep?.st || 0) >= 1 && !me.ep?.done ? `<div class="grid2" style="margin-top:6px">${B('🌟 เป็นผู้พิทักษ์เมือง', { t: 'epilogue', op: 'choose', id: 'guardian' }, 'primary')}${B('🏗️ เปิดประตูเมือง', { t: 'epilogue', op: 'choose', id: 'architect' }, 'good')}</div>` : ''}</div>
-    ${G.s2 ? (() => { const s2 = me.s2 || { ch: 0, done: '' }; return `<div class="jobbox" style="margin:8px 0;border-color:#7c4dff;background:linear-gradient(180deg,#f5f0ff,#fff)"><b>🌌 เนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง» (บทที่ 11–14)</b><div class="sub" style="margin:2px 0 6px">${s2.done ? '🏆 จบซีซัน 2 แล้ว! แตะดูย้อนหลังได้ทุกบท' : 'ไขความลับใต้เรือนผีสิง ถ้ำสมบัติ และสัญญาณ 03:17 รับรวม 50,000 LC + 💎125'}</div>${G.s2.map((c, i) => { const dn = i < s2.ch || !!s2.done, open = i <= s2.ch || !!me.admin; return `<div class="msCh ${dn ? 'done' : open ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px"><span>${dn ? '✅' : open ? c.icon : '🔒'} บทที่ ${c.ch} · ${esc(c.t)}</span>${open ? B(dn ? '🎬 ดูย้อนหลัง' : '▶ เล่นบทนี้', { t: 's2', op: 'play', i }, dn ? '' : 'primary') : ''}</div>`; }).join('')}${(s2.ch >= 3 || me.admin) && !s2.done ? `<div class="grid2" style="margin-top:8px">${G.s2[3].choices.map(ch => B(ch.t, { t: 's2', op: 'choose', id: ch.id }, 'primary')).join('')}</div>` : ''}</div>`; })() : ''}` : ''}
+    ${G.s2 ? (() => {
+      const s2 = me.s2 || { ch: 0, st: 0, mem: 0, sac: 0, done: '' };
+      const ci = Math.min(s2.ch || 0, G.s2.length - 1), curC = G.s2[ci], st0 = !s2.done && curC ? curC.steps?.[s2.st || 0] : null;
+      const atFinale = !s2.done && curC?.choices && (s2.st || 0) >= (curC.steps?.length || 0);
+      const nowBox = s2.done
+        ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>🏆 จบเนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง» แล้ว!</b><small>คุณปลดล็อกฉากจบแล้ว · แตะ 🎬 ดูย้อนหลัง ได้ทุกบท</small></div>`
+        : atFinale
+          ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>🌅 บทที่ 18 · เลือกบทสรุปซีซัน 2</b><small>ทุกการตัดสินใจพาคุณมาถึงตรงนี้แล้ว เลือกตอนจบด้วยหัวใจของคุณเอง</small><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${curC.choices.map(ch => B(ch.t, { t: 's2', op: 'choose', id: ch.id }, 'primary')).join('')}</div></div>`
+          : st0 ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>${curC.icon} บทที่ ${curC.ch} "${esc(curC.t)}" · ขั้น ${(s2.st || 0) + 1}/${curC.steps.length}</b><small>${esc(st0.label || '')}${st0.k === 'give' ? ` (มี ${(me.inv?.[st0.item] || 0)}/${st0.n || 1})` : ''}</small><div class="rowf" style="margin-top:6px">${st0.at ? B('📍 นำทาง', { fn: 'storyGuide', at: st0.at }) : ''}${B(st0.k === 'choice' ? '💬 ตัดสินใจ' : st0.k === 'give' ? '🎁 มอบของ' : st0.k === 'go' ? '🔍 สำรวจตรงนี้' : '🎬 เล่นฉากนี้', { t: 's2', op: 'adv' }, 'primary')}</div></div>` : '';
+      return `<div class="jobbox" style="margin:8px 0;border-color:#7c4dff;background:linear-gradient(180deg,#f5f0ff,#fff)"><b>🌌 เนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง · เสียงเรียกตอน 03:17» (บทที่ 11–18)</b><div class="sub" style="margin:2px 0 6px">8 บทเต็ม · เล่นกับจิตใจ · 3 ฉากจบระดับตำนาน · รางวัลรวม 114,000 LC + 💎290</div>${nowBox}${G.s2.map((c, i) => { const dn = i < (s2.ch || 0) || !!s2.done, on = !s2.done && i === (s2.ch || 0); return `<div class="msCh ${dn ? 'done' : on ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px"><span>${dn ? '✅' : on ? c.icon : '🔒'} บทที่ ${c.ch} · ${esc(c.t)}</span>${(dn || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 's2', op: 'replay', i }) : ''}</div>`; }).join('')}</div>`;
+    })() : ''}` : ''}
     <h3>🏆 สมุดฉากจบ ${v.endings.filter(e => e.name).length}/${v.endings.length}</h3><div class="msEnds">${ends}</div>
     ${bonds ? `<h3>💞 ความผูกพันในรอบนี้</h3><div class="msBonds">${bonds}</div>` : ''}<h3>📝 ความทรงจำรอบนี้</h3>${mem}`;
 }
@@ -7882,6 +7892,7 @@ function msLine() {
 }
 function msTail() {   // what comes after the last line: choices, the ending card, or nothing (tap closes)
   const box = $('#msCut .msOpts');
+  if (msQ.s2opts) { box.innerHTML = msQ.s2opts.map(o => `<button type="button" data-s2="${esc(o.id)}">${esc(o.t)}</button>`).join(''); box.querySelectorAll('[data-s2]').forEach(b => b.onclick = () => { FX.play('click'); const id = b.dataset.s2; $('#msCut')?.classList.add('hidden'); msQ = null; send({ t: 's2', op: 'pick', id }); }); }
   if (msQ.opts) box.innerHTML = msQ.opts.map(o => `<button type="button" data-i="${o.i}">${esc(o.t)}</button>`).join('');
   else if (msQ.end) { const e = msQ.end; box.innerHTML = `<div class="msCard"><i>${e.icon}</i><b>${e.tag} Ending</b><span>"${esc(e.name)}"</span><small>${e.isNew ? '✨ ปลดล็อกฉากจบใหม่! ' : ''}สะสมแล้ว ${e.n}/${e.total}</small></div><button type="button" data-go="1">📕 ดูสมุดฉากจบ</button>`; }
   box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { msClose(); send({ t: 'ms', a: 'adv', c: +b.dataset.i }); });   // too far from the npc: a toast says so, and the panel button asks again
@@ -7891,7 +7902,7 @@ function msTap() {
   if (!msQ) return;
   if (!msQ.typed) return msQ.done();
   if (msQ.i < msQ.lines.length - 1) { msQ.i++; return msLine(); }
-  if (msQ.opts || msQ.end) return;   // wait for a button
+  if (msQ.opts || msQ.s2opts || msQ.end) return;   // wait for a button
   const side = msQ.side; msClose(); if (side) return;   // a townsfolk scene: nothing to advance
   const st = MSV?.step; if (st?.k === 'scene') FN.msAdv(); else if (st) toast(msHint(st), '📕');   // scenes play on by themselves; otherwise a toast says what's next (no panel to close)
 }
@@ -8667,7 +8678,7 @@ const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
   { v: '2026-12-04mega72', d: '4 ธ.ค.', items: [
     '🏴 เพิ่ม "ภารกิจแก๊งประจำสัปดาห์ 3 ขั้น" (ทองแดง 1,500 / เงิน 4,500 / ทอง 10,000 แต้ม) รับรวมสูงสุด 23,500 LC + 💎55 เพชรต่อคน และโบนัสเข้าคลังแก๊งอีก 50,000 LC!',
-    '🌌 เปิดตัว "เนื้อเรื่องหลัก ซีซัน 2: เงาใต้เมือง" (บทที่ 11–14) ไขความลับเรือนผีสิง ถ้ำสมบัติ และสัญญาณ 03:17 พร้อม 2 ฉากจบใหม่และรางวัลรวม 50,000 LC + 💎125 เพชร',
+    '🌌 เปิดตัว "เนื้อเรื่องหลัก ซีซัน 2: เงาใต้เมือง · เสียงเรียกตอน 03:17" (8 บทเต็ม บทที่ 11–18!) เนื้อหาดิ่งลึกเรียกน้ำตา + คัทซีนมันฮวาใหม่ครบ 12 ภาพ + 3 ฉากจบ พร้อมรางวัลรวม 114,000 LC + 💎290 เพชร',
     '👑 เพิ่ม "ไอเทมเลี้ยงคนทั้งเมือง" ในร้านเติมเงินและหน้าจุดพลุ (🧧 ฝนอั่งเปา 💎150 · 🍽️ งานเลี้ยงฟื้นพลัง 💎250 · 💎 ฝนเพชรมหาเศรษฐี 💎500) เปย์แจกทั้งเมืองพร้อมพลุและประกาศชื่อ!'
   ] },
   { v: '2026-12-04mega69', d: '4 ธ.ค.', items: [
