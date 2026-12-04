@@ -1934,6 +1934,12 @@ STATIONS.push({ id: 'proj_box', type: 'proj', label: 'กล่องระด�
 }
 const AUC_LOTS = ['auc_arch', 'auc_piano', 'auc_bonsai', 'auc_tank', 'auc_rocker', 'auc_lamp'];   // 🏆 weekly auction order
 // 🎆 fireworks over the fountain square, bought with baht (a money sink everyone in town sees). n bursts over dur seconds
+// 👑 High-priced town-wide treats (purchased with Gems 💎; rewards every online non-guest player + town fireworks & banner)
+const TREATS = {
+  angpao:  { id: 'angpao',  name: 'ฝนอั่งเปาเศรษฐี',         icon: '🧧', gems: 150, money: 1500, full: 0, giveGems: 0, desc: 'แจกเงินสด 1,500 LC ให้ผู้เล่นออนไลน์ทุกคนทั้งเมือง + พลุฉลอง' },
+  feast:   { id: 'feast',   name: 'งานเลี้ยงฟื้นพลังทั้งเมือง', icon: '🍽️', gems: 250, money: 2500, full: 1, giveGems: 0, desc: 'เติมพลัง/อิ่ม/ความสุขเต็ม 100% + แจก 2,500 LC ทุกคนทั้งเมือง' },
+  gemrain: { id: 'gemrain', name: 'ฝนเพชรมหาเศรษฐี',          icon: '💎', gems: 500, money: 5000, full: 1, giveGems: 10, desc: 'แจก 💎10 เพชร + 5,000 LC + ฟื้นพลังเต็ม 100% ให้ทุกคนทั้งเมือง + พลุทอง!' },
+};
 const FIREWORKS = { s: { name: 'ดอกเล็ก', price: 500, n: 4, dur: 3 }, m: { name: 'ชุดใหญ่', price: 5000, n: 12, dur: 7 }, l: { name: 'มหาพลุ', price: 50000, n: 40, dur: 15 } };
 const COOK = { chop: 2.5, fry: 3, boil: 5, grill: 4, window: { boil: 20, grill: 15 }, grillMax: 3 };   // made easier: quicker chop/fry, much longer before boil/grill burns
 // fishing pools: [id, weight]. null = junk
@@ -3081,7 +3087,7 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
   }
 }
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL,
+module.exports = { TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,
