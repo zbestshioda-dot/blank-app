@@ -1026,6 +1026,7 @@ function handle(m) {
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
+    case 'hgqc': { FX.play('pop'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
@@ -4851,6 +4852,19 @@ setInterval(() => {
   const t = L.sl || L.left ? `👻 เข้าบ้านผีสิงใน ${Math.max(0, Math.ceil(ms / 1000))} วิ` : `👻 รอเพื่อนเข้าบ้านผีสิง (${L.q.length}/3)`;
   if (b.firstChild.textContent !== t) b.firstChild.textContent = t;
 }, 250);
+setInterval(() => {
+  const on = typeof hgIn === 'function' && hgIn();
+  let bar = document.getElementById('hgQcBar');
+  if (!on) return bar?.remove();
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'hgQcBar';
+    const items = [['ghost', '👻 ผีมา!'], ['help', '🆘 ช่วยด้วย!'], ['key', '🔑 เจอกุญแจ'], ['item', '🕯️ เจอของ'], ['rite', '🙏 มาทำพิธี'], ['run', '🚪 หนีเลย!']];
+    bar.innerHTML = `<div class="hgQcGrid">${items.map(([k, l]) => `<button type="button" class="hgQcBtn" data-k="${k}">${l}</button>`).join('')}</div><button type="button" class="hgQcTog">💬 ควิกแชท</button>`;
+    bar.querySelector('.hgQcTog').onclick = () => { FX.play('click'); bar.classList.toggle('min'); };
+    bar.querySelectorAll('.hgQcBtn').forEach(btn => btn.onclick = () => { FX.play('click'); send({ t: 'haunt', op: 'qchat', k: btn.dataset.k }); });
+    document.body.appendChild(bar);
+  }
+}, 500);
 function hgHtml(st) {
   const L = HGL; if (!L || Date.now() - L._t > 5000) send({ t: 'act', st, a: 'view' });
   if (!L) return '<h2>🏚️ บ้านผีสิง</h2><div class="sub">กำลังโหลด...</div>';
@@ -8527,6 +8541,10 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega57', d: '4 ธ.ค.', items: [
+    '👻 เพิ่ม "💬 ควิกแชทบ้านผีสิง" มุมซ้ายล่าง (👻 ผีมา!, 🆘 ช่วยด้วย!, 🔑 เจอกุญแจ, 🕯️ เจอของ, 🙏 มาทำพิธี, 🚪 หนีเลย!) กดส่งสัญญาณพร้อมบอกชื่อห้องให้เพื่อนในทีมทันที',
+    '🛡️ ปรับปรุงระบบตรวจจับการเดินตอนขี่รถเร็ว ลดการแจ้งเตือนทะลุกำแพงผิดพลาดจากเน็ตมือถือกระตุก'
+  ] },
   { v: '2026-12-04mega55', d: '4 ธ.ค.', items: [
     '🙏 ขออภัยในความไม่สะดวกจากการอัพเดท! มอบชดเชย 💎50 เพชรเข้าบัญชีให้ชาวเมืองทุกคนอัตโนมัติ (รับได้ 1 ครั้ง/บัญชี)',
     '💾 อัปเกรดระบบเซฟข้อมูลถาวรตอนปิดเซิร์ฟเวอร์ (ออร่าเดิน, ธีมแผงลอย, รีวิวเกม และความลับเมืองไม่หายหลังอัพเดทแล้ว)',
