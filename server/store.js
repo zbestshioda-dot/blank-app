@@ -91,6 +91,7 @@ const okDay = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d));
 let bkTable = false;
 async function bkInit() { if (pool && !bkTable) { await pool.query('CREATE TABLE IF NOT EXISTS backups (day text PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), n int NOT NULL, data bytea NOT NULL)'); bkTable = true; } }
 async function hasBackup(day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) return false;
   if (pool) { await bkInit(); return (await pool.query('SELECT 1 FROM backups WHERE day = $1', [day])).rowCount > 0; }
   return fs.existsSync(bkFile(day));
 }
@@ -116,6 +117,7 @@ async function listBackups() {   // newest first: [{ day, n, mb }]
     .map(f => ({ day: f.slice(8, 18), n: null, mb: +(fs.statSync(path.join(BK_DIR, f)).size / 1e6).toFixed(1) }));
 }
 async function readBackup(day) {   // every record of that day's copy, or null
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) return null;
   if (!okDay(day)) return null;
   let buf;
   if (pool) { await bkInit(); const r = await pool.query('SELECT data FROM backups WHERE day = $1', [day]); buf = r.rows[0]?.data; }

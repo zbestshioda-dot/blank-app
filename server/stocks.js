@@ -11,7 +11,7 @@ function sellPay(p, q, cur, S) {
   const gross = p * q, fee = feeOf(gross, S);
   const pl0 = Math.round(gross - q * cur[1]) - fee;            // profit after the trading fee
   const tax = pl0 > 0 ? Math.round(pl0 * PROFIT_TAX) : 0;
-  return { gross, fee, tax, get: Math.floor(gross) - fee - tax, pl: pl0 - tax };
+  return { gross, fee, tax, get: Math.max(0, Math.floor(gross) - fee - tax), pl: pl0 - tax };
 }
 
 // the market's secret: a random number kept on the data volume, made once. Mixed into each candle's noise from the cutover on,
