@@ -3884,26 +3884,30 @@ function drawWolf(p, X, Y, t, sc = 1) {
   nameAndBubble(p, px, top + TS * .1, p.id === myId, t);
 }
 function wwCard(html, cls, ms) { znCard(html, cls, ms); }
+let wwSkip = 0, znSkip = 0;
 function wwMsg(m) {
-  if (m.t === 'wwturn') { FX.play('alarm'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); wwCard('<div style="font-size:64px">🐺</div><b>คุณกลายเป็นหมาป่า (โฮส)!</b><p>วิ่งชนมนุษย์เพื่อกัด คนที่โดนกัดจะกลายเป็นลูกน้องคุณ · ปุ่มเปลี่ยนเป็นสกิล 👃 ดมกลิ่น ⚡ วิ่งไว 📯 เรียกสมุน · <b>ห้ามยืนนิ่งเกิน 3 วินาที!</b></p>', 'warn', 5000); return; }
-  if (m.t === 'wwdie') { FX.play('zbite'); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); wwCard(`<div style="font-size:56px">🐺</div><b>โดนกัด! คุณกลายเป็นหมาป่าลูกน้อง</b><p>${esc(m.by || '')} กัดคุณ · ไล่กัดมนุษย์ที่เหลือต่อ ถ้ากัดหมดเมือง หมาป่าแบ่งเงินรางวัลกัน · ใช้สกิล 👃 ⚡ 📯 ได้</p>`, 'bite', 4000); return; }
-  const was = WW.ph;
+  if (m.t === 'wwturn') { FX.play('alarm'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); wwCard('<div style="font-size:64px">🐺</div><b>คุณกลายเป็นหมาป่า (โฮส)!</b><p>วิ่งชนมนุษย์เพื่อกัด คนที่โดนกัดจะกลายเป็นลูกน้องคุณ · ปุ่มเปลี่ยนเป็นสกิล 🩸 ตามทางเลือด ⚡ วิ่งไวมาก 📯 เรียกสมุน · <b>ห้ามยืนนิ่งเกิน 3 วินาที!</b></p>', 'warn', 5000); return; }
+  if (m.t === 'wwdie') { FX.play('zbite'); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); wwCard(`<div style="font-size:56px">🐺</div><b>โดนกัด! คุณกลายเป็นหมาป่าลูกน้อง</b><p>${esc(m.by || '')} กัดคุณ · ไล่กัดมนุษย์ที่เหลือต่อ ถ้ากัดหมดเมือง หมาป่าแบ่งเงินรางวัลกัน · ใช้สกิล 🩸 ⚡ 📯 ได้</p>`, 'bite', 4000); return; }
+  const was = WW.ph, wasIn = WW.me === 'wolf' || WW.me === 'alive';
   if (m.ph === 'end') {
-    WW = { ph: 'off' }; FX.play(m.won ? 'levelup' : 'chime'); if (m.won && !m.wolfWon) shareOffer({ k: 'ww' });
+    WW = { ph: 'off' }; wwSkip = 0;
+    if (!wasIn && !m.won) return;
+    FX.play(m.won ? 'levelup' : 'chime'); if (m.won && !m.wolfWon) shareOffer({ k: 'ww' });
     const d = document.createElement('div'); d.className = 'znWin';
     d.innerHTML = m.wolfWon ? `<div class="t">🐺 หมาป่าชนะ! 🐺</div><div class="y">ไม่มีใครรอดถึงเช้า · โฮสหมาป่า <b>${esc(m.host)}</b> ได้ส่วนแบ่งมากที่สุด</div>`
       : `<div class="t">🌅 ผู้รอดชีวิตคืนจันทร์เต็มดวง</div><div class="n">${(m.names || []).slice(0, 10).map(n => `<span>${esc(n)}</span>`).join('')}</div>${m.won ? '<div class="y">คุณรอด! รางวัลส่งเข้าจดหมายแล้ว 📬</div>' : ''}`;
     document.body.appendChild(d); setTimeout(() => d.remove(), 8200); return;
   }
   WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) };
-  if (m.ph === 'warn' && was !== 'warn') { FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => send({ t: 'wwjoin', ok: 1 })], ['ไม่เข้าร่วม', '', () => send({ t: 'wwjoin', ok: 0 })]], 25000); }
+  if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000); }
   if (m.ph === 'on' && was === 'warn' && m.me === 'alive') wwCard(`<div style="font-size:56px">🐺</div><b>${esc(m.wname)} คือหมาป่า!</b><p>วิ่งหนีอย่าให้โดนตัว รอดถึงเช้า = ได้รางวัลเต็ม</p>`, 'warn', 3000);
 }
 function wwHud(el) {
+  if ((WW.ph === 'warn' && wwSkip && !WW.joined) || (WW.ph === 'on' && WW.me === 'out' && !specId)) { el.classList.add('hidden'); return; }
   const left = Math.max(0, Math.ceil(((WW.endT || 0) - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   const nw = (WW.wolves || []).length;
   const title = WW.ph === 'warn' ? `🌕 หมาป่าออกล่าใน ${mm}` : WW.me === 'wolf' ? `🐺 ${WW.boss ? 'คุณคือโฮสหมาป่า' : 'คุณคือหมาป่าลูกน้อง'} · ${mm}` : `🌕 รอดอีก ${mm}`;
-  const sub = WW.ph === 'warn' ? (WW.joined ? '✅ เข้าร่วมแล้ว · เตรียมวิ่ง!' : '🛡️ ไม่ได้ร่วมกิจ (เล่นปกติได้)') : WW.me === 'wolf' ? `กัดมนุษย์ให้หมด · เหลือ ${WW.alive} คน${WW.boss ? ' · ห้ามยืนนิ่ง!' : ''}` : WW.me === 'alive' ? `หมาป่า ${nw} ตัว · มนุษย์ ${WW.alive} คน · แผนที่ไม่เห็นใคร ระวัง!` : `🛡️ ไม่ได้ร่วมกิจ (เล่น/เข้าบ้านได้ปกติ) · มนุษย์ ${WW.alive} คน`;
+  const sub = WW.ph === 'warn' ? (WW.joined ? '✅ เข้าร่วมแล้ว · เตรียมวิ่ง!' : '⏳ กดเลือกเข้าร่วมหรือไม่เข้าร่วม') : WW.me === 'wolf' ? `กัดมนุษย์ให้หมด · เหลือ ${WW.alive} คน${WW.boss ? ' · ห้ามยืนนิ่ง!' : ''}` : `หมาป่า ${nw} ตัว · มนุษย์ ${WW.alive} คน · แผนที่ไม่เห็นใคร ระวัง!`;
   el.classList.remove('hidden'); el.classList.toggle('warn', WW.ph === 'warn' || WW.me === 'wolf'); el.classList.toggle('dead', false);
   el.innerHTML = `<span style="font-size:24px">🐺</span><div><b>${title}</b><small>${esc(sub + (WW.ph === 'on' ? watchTxt(WW) : ''))}</small></div>`;
 }
@@ -3911,7 +3915,7 @@ const wwIsWolf = () => WW.ph === 'on' && WW.me === 'wolf';
 const wwNow = () => Date.now() + clockOff;
 const wwSniffing = () => wwIsWolf() && (WW.sk?.sniff || 0) > wwNow();
 // while you are a wolf the bag / run / action buttons become 👃 sniff, ⚡ sprint and 📯 summon
-const WW_BTN = { bagBtn: ['sniff', '👃', 'ดมกลิ่น'], runBtn: ['sprint', '⚡', 'วิ่งไว'], actBtn: ['summon', '📯', 'เรียกสมุน'] };
+const WW_BTN = { bagBtn: ['sniff', '🩸', 'ตามทางเลือด'], runBtn: ['sprint', '⚡', 'วิ่งไวมาก'], actBtn: ['summon', '📯', 'เรียกสมุน'] };
 const wwHuman = () => WW.ph === 'on' && WW.me === 'alive';
 const wwHidden = id => (WW.hid || []).some(([i, u]) => i === id && u > wwNow());
 const wwBtnOf = id => wwIsWolf() ? WW_BTN[id] : wwHuman() && id === 'bagBtn' ? ['hide', '🎭', 'ปลอมตัว'] : null;   // humans: 🎭 pass for a nameless townsperson
@@ -3932,27 +3936,67 @@ for (const id of Object.keys(WW_BTN)) {
   b.addEventListener('pointerdown', e => { const sk = wwBtnOf(id); if (stop(e)) { FX.play('click'); if (running && wwIsWolf()) setRun(false); send({ t: 'wwskill', k: sk[0] }); } }, true);
   b.addEventListener('pointerup', stop, true); b.addEventListener('pointercancel', stop, true); b.addEventListener('click', stop, true);
 }
-// 👃 while sniffing: a red arrow from the wolf to the nearest human
+// 🩸 Blood Trail skill + ⚡ Super-Sprint visual aura for wolves
 function drawSniff(X, Y, t) {
-  if (!wwSniffing()) return;
+  if (!wwIsWolf()) return;
   const m = P.get(myId); if (!m) return;
+  // ⚡ Super-Sprint aura ring around wolf while sprinting
+  if ((WW.sk?.sprint || 0) > wwNow()) {
+    const cx = m.rx * TS + X, cy = m.ry * TS + Y, k = (t % 380) / 380;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,60,90,${.9 - k * .7})`; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(cx, cy, TS * (.55 + k * .65), 0, 7); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,220,60,${.8 - k * .6})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, TS * (.35 + k * .5), 0, 7); ctx.stroke();
+    ctx.restore();
+  }
+  if (!wwSniffing()) return;
+  // 🩸 Draw glowing crimson blood trails left by every non-disguised human
+  const trails = WW.trails || [];
+  if (trails.length) {
+    ctx.save();
+    const pul = .75 + Math.sin(t / 160) * .25;
+    for (const tr of trails) {
+      if (tr.length >= 2) {
+        ctx.beginPath();
+        for (let i = 0; i < tr.length; i++) {
+          const sx = tr[i][0] * TS + X, sy = tr[i][1] * TS + Y;
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = `rgba(180,10,20,${.45 * pul})`; ctx.lineWidth = Math.max(4, TS * .16); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+      }
+      for (let i = 0; i < tr.length; i++) {
+        const frac = (i + 1) / tr.length, sx = tr[i][0] * TS + X, sy = tr[i][1] * TS + Y;
+        const r = Math.max(2.5, TS * (.08 + frac * .1));
+        ctx.fillStyle = `rgba(220,18,28,${(.25 + frac * .7) * pul})`;
+        ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.2, r * .8, (i * 1.3) % 3, 0, 7); ctx.fill();
+        if (i % 2 === 0) {
+          ctx.fillStyle = `rgba(255,60,70,${(.2 + frac * .6) * pul})`;
+          ctx.beginPath(); ctx.arc(sx + r * .9, sy - r * .5, r * .42, 0, 7); ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+  // 🩸 Blood-red pointer arrow to nearest human
   let best = null, bd = 1e9; for (const id of WW.humans || []) { const o = P.get(id); if (!o || wwHidden(id)) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; best = o; } }
   if (!best) return;
   const a = Math.atan2(best.ry - m.ry, best.rx - m.rx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.3 + Math.sin(t / 140) * 5;
   ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);
-  ctx.fillStyle = '#ff2a2a'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 2;
+  ctx.fillStyle = '#dc1428'; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(TS * .5, 0); ctx.lineTo(-TS * .28, -TS * .34); ctx.lineTo(-TS * .12, 0); ctx.lineTo(-TS * .28, TS * .34); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-  sign(`👃 ${best.name || ''} · ${Math.round(bd)} ม.`, cx, cy + TS * 1.05, { size: TS * .3, bg: 'rgba(200,20,20,.92)' });
+  sign(`🩸 ${best.name || ''} · ${Math.round(bd)} ม.`, cx, cy + TS * 1.05, { size: TS * .3, bg: 'rgba(175,14,24,.94)' });
 }
 function znHud() {
   const el = $('#znBar'); if (!el) return;
   znList();
   if (ZN.ph === 'off' && (WW.ph === 'warn' || WW.ph === 'on')) return wwHud(el);
   if (ZN.ph !== 'warn' && ZN.ph !== 'on') { el.classList.add('hidden'); return; }
+  if ((ZN.ph === 'warn' && znSkip && !ZN.joined) || (ZN.ph === 'on' && ZN.me === 'out' && !specId)) { el.classList.add('hidden'); return; }
   const left = Math.max(0, Math.ceil(((ZN.endT || 0) - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   let title, sub;
-  if (ZN.ph === 'warn') { title = `ซอมบี้บุกใน ${mm}`; sub = ZN.joined ? (me && roomOf(me.x, me.y) ? '✅ เข้าร่วมแล้ว · ⚠️ ออกจากอาคารด่วน!' : '✅ เข้าร่วมแล้ว · เตรียมวิ่งหนี!') : '🛡️ ไม่ได้ร่วมกิจ (เล่นปกติได้)'; }
-  else { title = `เอาตัวรอดอีก ${mm}`; sub = ZN.me === 'alive' ? `ระลอก ${ZN.wave || 1} · ผู้รอด ${ZN.alive} คน · ห้ามให้ซอมบี้ถึงตัว!` : ZN.me === 'dead' ? `คุณสลบแล้ว · ผู้รอด ${ZN.alive} คน` : `🛡️ ไม่ได้ร่วมกิจ (เล่น/เข้าบ้านได้ปกติ) · ผู้รอด ${ZN.alive} คน`; }
+  if (ZN.ph === 'warn') { title = `ซอมบี้บุกใน ${mm}`; sub = ZN.joined ? (me && roomOf(me.x, me.y) ? '✅ เข้าร่วมแล้ว · ⚠️ ออกจากอาคารด่วน!' : '✅ เข้าร่วมแล้ว · เตรียมวิ่งหนี!') : '⏳ กดเลือกเข้าร่วมหรือไม่เข้าร่วม'; }
+  else { title = `เอาตัวรอดอีก ${mm}`; sub = ZN.me === 'alive' ? `ระลอก ${ZN.wave || 1} · ผู้รอด ${ZN.alive} คน · ห้ามให้ซอมบี้ถึงตัว!` : `คุณสลบแล้ว · ผู้รอด ${ZN.alive} คน`; }
   el.classList.remove('hidden'); el.classList.toggle('warn', ZN.ph === 'warn'); el.classList.toggle('dead', ZN.me === 'dead');
   if (ZN.ph === 'on') sub += watchTxt(ZN);
   el.innerHTML = `${zIcon(ZN.ph === 'warn' ? 0 : ZN.me === 'dead' ? 6 : 1, 24)}<div><b>${title}</b><small>${sub}</small></div>`;
@@ -3965,14 +4009,16 @@ function znCard(html, cls, ms) {
 }
 function znMsg(m) {
   if (m.t === 'zn') {
-    const was = ZN.ph;
+    const was = ZN.ph, wasIn = ZN.me === 'alive' || ZN.me === 'dead';
     if (m.ph === 'end') {
-      ZN = { ph: 'off' }; znHud(); FX.play(m.won ? 'levelup' : 'chime');
+      ZN = { ph: 'off' }; znSkip = 0; znHud();
+      if (!wasIn && !m.won) return;
+      FX.play(m.won ? 'levelup' : 'chime');
       znWinner(m);
       return;
     }
     ZN = { ...m, endT: performance.now() + Math.max(0, m.end - (Date.now() + clockOff)) };
-    if (m.ph === 'warn' && was !== 'warn') { FX.play('alarm'); if (!me?.guest) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => send({ t: 'znjoin', ok: 1 })], ['ไม่เข้าร่วม', '', () => send({ t: 'znjoin', ok: 0 })]], 30000); }
+    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('alarm'); if (!me?.guest) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000); }
     if (m.ph === 'on' && was === 'warn' && m.me === 'alive') znCard(`${zIcon(1, 40)}<b>พวกมันมาแล้ว!</b><p>วิ่งหนี อย่าให้ซอมบี้เข้าใกล้ · ห้ามเข้าอาคาร</p>`, '', 2600);
     znHud();
   } else if (m.t === 'zspawn') {
@@ -3987,7 +4033,7 @@ function znMsg(m) {
 // 👁 spectating: bitten on zombie night, or sitting out werewolf night, you can watch the players still running and flip to the next one
 var specId = 0, specEl = null;
 function specList() {
-  const ids = ZN.ph === 'on' && ZN.me !== 'alive' ? ZN.ids : WW.ph === 'on' && WW.me === 'out' ? WW.ids : null;
+  const ids = ZN.ph === 'on' && ZN.me === 'dead' ? ZN.ids : null;
   return ids ? ids.filter(id => id !== myId && P.has(id)) : null;
 }
 function specGo(d) {
@@ -8570,6 +8616,10 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega67', d: '4 ธ.ค.', items: [
+    '🔕 ซ่อนหน้าต่าง/แถบเวลา/ปุ่มดูเพื่อน/ป้ายจบกิจกรรมทั้งหมดสำหรับคนที่กด "ไม่เข้าร่วม" กิจกรรมหมาป่าและซอมบี้แล้ว ไม่มีหน้าต่างกิจกรรมกวนตาแน่นอน',
+    '🩸 ปรับสกิลหมาป่าเป็น "ตามทางเลือด" (เห็นรอยเลือดสีแดงสดตามเส้นทางเดินของมนุษย์ทุกคน 10 วินาที) และอัปเกรดสกิล "⚡ วิ่งไวมาก" (พุ่งเร็วสุดขีด 6 วินาที พร้อมเอฟเฟกต์ออร่าความเร็ว!)'
+  ] },
   { v: '2026-12-04mega66', d: '4 ธ.ค.', items: [
     '🌌 แยกมิติคนเล่นกับคนไม่เล่นในคืนหมาป่าและคืนปล่อยผีแบบสมบูรณ์! คนที่กด "ไม่เข้าร่วม" จะอยู่ในมิติปกติ ไม่เห็นซอมบี้/หมาป่า/ผู้เข้าร่วม ไม่ติดหมอกเขียว เข้าบ้านและใช้ชีวิตได้ 100%',
     '🐺🧟 ผู้เข้าร่วมในมิติกิจกรรมจะเห็นเฉพาะคนเล่นด้วยกัน + ซอมบี้/หมาป่า ไม่มีคนนอกมาปน และกดดูเพื่อน (Spectate) ข้ามมิติได้เหมือนเดิม'
