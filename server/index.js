@@ -76,7 +76,7 @@ for (const [k, it] of Object.entries(D.ITEMS)) {
 let event = null;                           // { id, text, until }
 let nextEventAt = Date.now() + (process.env.EVENT_NOW ? 2000 : 120_000);   // EVENT_NOW=1 starts an event right away (testing)
 const chatLog = [], sysLog = [];             // world chat / town announcements, kept apart so a burst of announcements never pushes the chat out
-let announceText = '✨ อัพเดทใหม่! ออร่าเดิน & ธีมแผงลอย · 📍 วาร์ปหาเพื่อน + สถานะเพื่อนสดๆ · 🔥 สินค้าขายดีวันนี้ · แก้บัคปุ่มลบเบอร์มือถือ, กระเป๋าบน iPad และเควสหลักช่วง 03:00–04:00';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
+let announceText = '🛒 เพิ่มคำบอกแหล่งหาซื้อของเควส NPC · 🏠 ขยับปุ่มกลับบ้านห่างปุ่มแชทกันกดพลาด · ⭐ รีวิวเกมใน Lifebook · ✨ ออร่าเดิน 5 แบบใหม่ · 🏮 ซุ้มแผงลอยตั้งจริงบนลานน้ำพุ';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
 const reqs = new Map();                     // pending requests (trade / heal / call)
 let nextId = 1, dirty = false;
 
@@ -239,6 +239,17 @@ function stallOp(a, m) {
   }
 }
 
+let gameReviews = [];   // ⭐ player game reviews inside LifeBook
+function grevView(a) {
+  const l = lk(a), n = gameReviews.length;
+  const avg = n ? +(gameReviews.reduce((s, r) => s + (r.stars || 5), 0) / n).toFixed(1) : 0;
+  const list = [...gameReviews].sort((x, y) => (y.t || 0) - (x.t || 0)).slice(0, 60).map(r => ({
+    id: r.id, name: r.name, c: r.c || 'none', stars: r.stars, text: r.text, t: r.t,
+    likes: (r.likes || []).length, liked: (r.likes || []).includes(l) ? 1 : 0, mine: r.l === l ? 1 : 0
+  }));
+  const mine = gameReviews.find(r => r.l === l) || null;
+  return { t: 'grev', list, avg, n, mine: mine ? { stars: mine.stars, text: mine.text } : null };
+}
 let mods = [];   // 🛡️ helper logins (ผู้ช่วยดูแล), set by the admin in god mode, kept in meta
 const mayorMod = a => !!mayor?.mod && !mayor.modOff && isMayor(a);   // 🏛️ mayors elected from now on help as helpers for their term
 const isMod = a => isAdmin(a) || SF.isMod(a, mods) || mayorMod(a);   // o blocked a
@@ -2616,7 +2627,7 @@ const SAVE_KEYS = ['box', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastD
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -2727,7 +2738,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, lotto, znDone, payOrders, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -6561,7 +6572,7 @@ function wdDelta(t) {
     const s = JSON.stringify(v[k]);
     if (s !== wdSent[k]) { wdSent[k] = s; out[k] = v[k]; if (k !== 'on') n++; }
   }
-  if (n || t > wdBeat) { wdBeat = t + 10000; broadcast(out); }
+  if (n || t > wdBeat) { wdBeat = t + 5000; broadcast(out); }
 }
 function worldView() {
   const t = now();
@@ -6579,7 +6590,7 @@ function worldView() {
     houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 600) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? h.hown.style : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : []]),
     chairs: chairs.map(c => c ? c.name : ''),
     condo: condoUnits.map(o => o ? [o.name, o.condo?.style || 'min', o.condo?.no || ''] : 0),
-    ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, lbc: lbcCache, sk: stockView(), fo: fishOrders, hot: hotItems(),
+    ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, lbc: lbcCache, sk: stockView(), fo: fishOrders, hot: hotItems(), stalls: [...stalls.values()].filter(s => s.items.length > 0).map(s => ({ l: s.l, n: s.name, sign: s.sign, th: s.theme || 'classic', x: +s.x.toFixed(1), y: +s.y.toFixed(1), c: s.items.length })),
   };
 }
 function marketView() {
@@ -6706,6 +6717,10 @@ function login(ws, m, pre, gNew) {
     setTimeout(() => a.ws === ws && toast(a, `ไร่ชานเมืองปิดแล้ว คืนค่าสวนของคุณเต็มจำนวน ${money(back)} 💰`, '🌾'), 6000);
   }
   const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a); momentsMail(a);
+  const _offMin = a.lastOff ? Math.floor((now() - a.lastOff) / 60000) : 0;
+  const _offEarn = (a.led || []).reduce((s, r) => s + (r[1] > 0 ? r[1] : 0), 0);
+  const _ripe = Object.values(a.ycrops || {}).filter(c => c && c.at && now() >= c.at).length;
+  const _unread = (a.mail || []).filter(m => !m.read).length;
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street
@@ -6736,6 +6751,7 @@ function login(ws, m, pre, gNew) {
   meSend(a, true); send(a, worldView());
   send(a, { t: 'mypic', pic: a.pic || '' }); if (a.spic) send(a, { t: 'myspic', pic: a.spic }); send(a, projView(a)); send(a, { t: 'mail', list: a.mail || [] }); send(a, ev7View(a)); send(a, lkView(a)); send(a, fcView(a)); send(a, folksView(a)); { const t = now(); send(a, { t: 'lkfl', list: lkFloats.filter(f => t - f.k < 300e3).map(f => ({ ...f, age: t - f.k })) }); }
   if (daily) send(a, { t: 'daily', ...daily });
+  if (!isNew && (_offEarn > 0 || _ripe > 0 || (_offMin >= 30 && _unread > 0))) setTimeout(() => a.ws === ws && send(a, { t: 'recap', offMin: _offMin, earned: _offEarn, ripe: _ripe, unread: _unread }), 2600);
   setTimeout(() => a.ws === ws && nbDaily(a), 4000);
   setTimeout(() => a.ws === ws && promoSync(a), 4500);   // older saves: promotions missed by the old count   // 🥚 the egg hatches / the day-2 gift arrives once the phone is connected (so the hatch card shows)
   if (!a.rod && a.career === 'none' && !NBM.isV2(a)) setTimeout(() => a.ws === ws && toast(a, `💡 ยังไม่มีเงิน? ซื้อเบ็ด ${money(D.FISHING.rod)} กับน้าเล็กที่สมาคมประมง แล้วตกปลาขาย — วิธีหาเงินที่ง่ายที่สุดสำหรับมือใหม่!`, '🎣'), 6000);
@@ -7155,6 +7171,37 @@ function onMessage0(ws, raw) {
       return send(a, { t: 'review', op: 'list', list: [...reviews].reverse().map(x => RV.view(x, lk(a))) });
     }
     case 'idea': { if (!cd(a, 'idea', 300, true)) return; if (m.op === 'list') return ideaView(a, m.sort); return ideaOp(a, m); }
+    case 'grev': {
+      if (!cd(a, 'grev', 400, true)) return;
+      const l = lk(a);
+      if (m.op === 'list') return send(a, grevView(a));
+      if (m.op === 'post') {
+        if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะเขียนรีวิวเกมได้นะ', '⭐', false);
+        if (!cd(a, 'grevp', 5000)) return toast(a, 'รอสักครู่ก่อนส่งรีวิวอีกครั้ง', '⏳', false);
+        const stars = clamp(Number.isFinite(+m.stars) ? Math.floor(+m.stars) : 5, 1, 5);
+        const text = cleanText(m.text, 240);
+        if (text.length < 2) return toast(a, 'พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false);
+        const cur = gameReviews.find(r => r.l === l);
+        if (cur) { cur.stars = stars; cur.text = text; cur.name = a.name; cur.c = a.career; cur.t = now(); }
+        else { const id = Math.max(0, ...gameReviews.map(r => r.id || 0)) + 1; gameReviews.push({ id, l, name: a.name, c: a.career, stars, text, t: now(), likes: [] }); }
+        gdirty(); toast(a, cur ? '⭐ อัปเดตรีวิวเกมของคุณแล้ว ขอบคุณมาก!' : '⭐ ส่งรีวิวเกมเรียบร้อย ขอบคุณสำหรับคำติชมนะ!', '⭐');
+        return send(a, grevView(a));
+      }
+      if (m.op === 'like') {
+        if (!cd(a, 'grevl', 800, true)) return;
+        const r = gameReviews.find(x => x.id === +m.id); if (!r) return;
+        const L = (r.likes ||= []), i = L.indexOf(l);
+        if (i >= 0) L.splice(i, 1); else L.push(l);
+        gdirty(); return send(a, grevView(a));
+      }
+      if (m.op === 'del') {
+        const r = gameReviews.find(x => x.id === +m.id); if (!r) return;
+        if (r.l !== l && !isMod(a)) return;
+        gameReviews = gameReviews.filter(x => x !== r); gdirty();
+        toast(a, 'ลบรีวิวแล้ว', '🗑️'); return send(a, grevView(a));
+      }
+      return;
+    }
     case 'mayor': { if (a.down) return; if (!cd(a, 'mayor', 400, true)) return; return mayorOp(a, m); }
     case 'pay': { if (!cd(a, 'pay', 800, true)) return; return payOp(a, m); }
     case 'tpass': { if (!cd(a, 'tpass', 300, true)) return; return passOp(a, m); }
@@ -7457,7 +7504,7 @@ function onMessage0(ws, raw) {
       const o = byPhone.get(String(m.phone || ''));
       if (!o || !o.ws || hidden(o) || isAdmin(o)) return toast(a, 'เพื่อนไม่ได้ออนไลน์อยู่ตอนนี้', '📍', false);
       if (!friendOf(o, a) || !friendOf(a, o)) return toast(a, 'ต้องบันทึกเบอร์กันทั้งสองฝ่ายก่อนถึงจะวาร์ปหาได้', '📍', false);
-      if (blocked(o, a) || blocked(a, o)) return toast(a, 'ไม่สามารถวาร์ปไปหาผู้เล่นนี้ได้', '🚫', false);
+      if (blocks(o, a) || blocks(a, o)) return toast(a, 'ไม่สามารถวาร์ปไปหาผู้เล่นนี้ได้', '🚫', false);
       if (inJail(o) || o.down || o.hgI != null || o.dg) return toast(a, 'เพื่อนอยู่ในพื้นที่พิเศษ วาร์ปไปไม่ได้ตอนนี้', '📍', false);
       const ar = D.areaAt(o.x, o.y); if (!ar || ar.kind === 'room') return toast(a, 'เพื่อนอยู่ในห้อง/อาคาร ต้องรอเพื่อนออกมากลางแจ้งก่อนนะ', '📍', false);
       if (!cd(a, 'friendgo', 60000)) return toast(a, 'รอคูลดาวน์วาร์ปหาเพื่อน 1 นาทีนะ', '⏳', false);
