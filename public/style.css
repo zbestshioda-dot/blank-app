@@ -888,7 +888,7 @@ body.hasEvent #topBar{top:146px!important}
   #login.hasVid #loginForm{position:fixed;left:0;right:0;bottom:0;width:100%!important;max-width:none;border:0;border-image:none;border-top:4px solid #d9a94f;border-radius:24px 24px 0 0;
     background:linear-gradient(#fff8e6,#efd9a8);padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.5);filter:none;animation:dockUp .5s ease-out}
   @keyframes dockUp{from{transform:translateY(100%)}}
-  #login.hasVid #loginForm:not(.open)>*:not(#startBtn):not(#otherAcct):not(.lfApps){display:none!important}
+  #login.hasVid #loginForm:not(.open)>*:not(#startBtn):not(#otherAcct):not(.lfApps):not(.lfCopy){display:none!important}
   #login.hasVid #loginForm:not(.open)>#startBtn,#login.hasVid #loginForm:not(.open)>#otherAcct{display:block}
   #startBtn{font-size:22px;padding:15px;border-radius:16px;animation:glow 2.2s ease-in-out infinite}
   .linkBtn{background:none!important;border:0!important;box-shadow:none!important;color:var(--wood);text-decoration:underline;font-size:13px;padding:6px;margin:0 auto}
@@ -2428,14 +2428,13 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
   #evBtn{display:flex;align-items:center;justify-content:center;position:relative}
   #evBtn em{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:#e8453c;color:#fff;font:700 10px/16px var(--ui);font-style:normal;text-align:center;border:1.5px solid #fff}
   #evBtn em:empty{display:none}
-  #topBar:not(.evOpen)>.tile:not(#evBtn){display:none!important}
+  #topBar:not(.evOpen)>.tile:not(#evBtn):not(#ev7Btn){display:none!important}
   #topBar.evOpen #evBtn{background-image:url(assets/ui/k_slot_on.png)}
   #eyeBtn{top:calc(env(safe-area-inset-top) + 222px)!important;right:calc(48px + env(safe-area-inset-right))!important}
   #qBox:not(.nb){width:auto!important;display:inline-flex;padding:3px 8px!important;cursor:pointer}
-  #qBox:not(.nb) #qList,#qBox:not(.nb) #msLine,#qBox:not(.nb) #coopLine,#qBox:not(.nb) #cardToggle{display:none!important}
+  #qBox:not(.nb){flex-direction:column;align-items:flex-start}#qBox:not(.nb) #qList,#qBox:not(.nb) #coopLine,#qBox:not(.nb) #cardToggle{display:none!important}
   #qBox:not(.nb) .qHead span{display:none}#qBox:not(.nb) .qHead::before{content:'📜';font-size:16px}   /* (not font-size:0: Android's minimum font size still drew the old 📜 under it) */
   #qBox:not(.nb) .qHead{gap:4px}#qBox:not(.nb) #qCount{font-size:13px;font-weight:700}
-  #thumbs:not(.more) #rideBtn:not(.on){display:none!important}
 }
 /* 📱 phone home (2026-11-30): a small one-line clock, a short rotating event card, an app search box */
 .phClock.sm{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:1% 0 2%}.phClock.sm b{font-size:calc(var(--w) * .07)!important;display:inline}.phClock.sm small{font-size:11px}
@@ -2676,3 +2675,81 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #card.v2 #qBox .qRow { font-size: 11px !important; padding: 2px 4px !important; }
 #msLine { padding: 3px 5px !important; font-size: 11px !important; }
 #msLine b { font-size: 11.5px !important; }
+
+/* 🎯 button layout: hide run & more, show rest in more's slot and emo in run's slot */
+#runBtn,#moreBtn,body.tui #runBtn,body.tui #moreBtn{display:none!important}
+#restBtn,body.tui #restBtn:not(.hidden){display:flex!important;right:19px!important;bottom:100px!important;width:50px!important;height:50px!important}
+#emoBtn,body.tui #emoBtn:not(.hidden){display:flex!important;right:19px!important;bottom:158px!important;width:50px!important;height:50px!important}
+/* 💬 draggable chatbox resize grip */
+#chatBox{position:relative}
+#cbResize{position:absolute;top:2px;right:2px;z-index:5;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:rgba(255,214,140,.22);color:#ffd770;font-size:13px;line-height:1;cursor:nwse-resize;touch-action:none;display:grid;place-items:center}
+
+/* 📕 standalone main-story bar above daily quests (always visible even when #qBox is collapsed or in portrait) */
+#card.v2>#msLine{display:flex;align-items:center;gap:6px;width:min(198px,calc(100vw - 170px));margin-top:5px;padding:4px 8px;border-radius:10px;background:linear-gradient(#fff4cc,#ffd966)!important;border:2px solid var(--h-ink,#3a2410)!important;box-shadow:0 2px 0 var(--h-ink,#3a2410)!important;color:#3a2410!important;text-align:left;cursor:pointer}
+#card.v2>#msLine.hidden{display:none!important}
+#card.v2>#msLine i{font-style:normal;font-size:14px;flex:none}
+#card.v2>#msLine span{min-width:0;flex:1;line-height:1.2}
+#card.v2>#msLine b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card.v2>#msLine em{display:block;font-style:normal;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card.v2.mini>#msLine{display:flex!important}
+
+/* 🔑 login/register tabs & compact go-home pill under chat */
+.authTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
+.authTabs button{padding:7px 8px;border-radius:10px;border:2px solid #d9c2a0;background:#fff8eb;color:#5a3620;font:700 13px Mitr,sans-serif;cursor:pointer}
+.authTabs button.on{background:linear-gradient(#ffe066,#f2b636);border-color:#8a4a12;color:#3a2410;box-shadow:0 2px 0 #8a4a12}
+.regAgree{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#3a2410!important;background:rgba(255,248,235,.94);padding:6px 8px;border-radius:10px;border:1.5px solid #d9c2a0;margin:5px 0 3px;line-height:1.4;text-shadow:none!important}
+.regAgree a{color:#b84c00!important;font-weight:700;text-decoration:underline}
+.lfCopy a{color:#8a4a12;font-weight:700;text-decoration:underline}
+@media(max-width:860px){#login.townPic #loginForm .lfCopy a{color:#ffe066!important;text-shadow:0 1px 0 #1d2340,1px 0 0 #1d2340,-1px 0 0 #1d2340,0 -1px 0 #1d2340,0 2px 6px rgba(0,0,0,.6)!important}}
+.regAgree input{width:auto;margin-top:2px;flex:none}
+#goHomeBtn{pointer-events:auto;align-self:flex-start;order:2;margin-top:4px;padding:4px 10px;border-radius:999px;background:rgba(42,26,14,.86);color:#fff3d6;border:2px solid #ffd770;font:700 12px/1.2 Mitr,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+#goHomeBtn.hidden{display:none!important}
+
+.regAgree.hidden,#pin2Wrap.hidden{display:none!important}
+#loginErr{color:#d93025;font-weight:700;font-size:13px;text-align:center}
+
+/* v35: iPad bag grid fix, mobile contact delete mode, hot-selling bar, stall themes */
+.bagSlots{align-content:start}
+@media (min-width:621px) and (max-width:1180px){
+  .bagG{grid-template-columns:64px minmax(0,1fr)!important}
+  .bagDet{grid-column:1/-1}
+  .bagSlots{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));max-height:46vh;align-content:start}
+  .bagSlots .bslot{width:100%;height:62px;aspect-ratio:auto;box-sizing:border-box}
+}
+.phScr button,.phList button{touch-action:manipulation!important}
+.cDelBtn{min-width:74px!important;min-height:36px!important;padding:6px 12px!important;font-weight:700!important;background:linear-gradient(#e04848,#b52a2a)!important;color:#fff!important;border-color:#ffd0d0!important;flex:none}
+.hotBar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:7px 9px;margin:6px 0 8px;border-radius:10px;background:linear-gradient(135deg,rgba(255,140,40,.18),rgba(255,210,80,.14));border:1px solid rgba(220,120,30,.4);font-size:12px}
+.hotChip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(255,250,240,.92);border:1px solid rgba(200,130,50,.4);color:#4a2b10;font-weight:700;cursor:pointer;font-size:11.5px;min-height:0}
+.stallCard{border-radius:11px;padding:8px 10px;margin-top:8px;border:1.5px solid rgba(180,120,50,.38);background:rgba(255,248,232,.75)}
+.stallCard.th-gold{background:linear-gradient(135deg,rgba(255,240,185,.92),rgba(245,210,120,.75));border-color:#c98a18}
+.stallCard.th-sakura{background:linear-gradient(135deg,rgba(255,232,240,.94),rgba(255,205,222,.78));border-color:#d96b96}
+.stallCard.th-neon{background:linear-gradient(135deg,rgba(28,22,58,.92),rgba(46,24,82,.88));border-color:#3ef2ff;color:#f2fbff}
+.stallCard.th-neon .secT,.stallCard.th-neon small{color:#a8f7ff}
+
+/* v36: quest/story need badge in market & shops */
+.needTag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;background:#ffe9a8;color:#6b4100;border:1px solid #d9a02b;vertical-align:middle}
+.needTag.ms{background:#ffd6e5;color:#7a1338;border-color:#d85c88}
+
+/* v38: LifeBook Game Reviews */
+.grevAvg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fff8e1,#ffe8a3);border:1.5px solid #e0a82e;margin-bottom:8px;color:#4a2d08}
+.grevAvg b{font-size:24px;line-height:1;color:#c77700}
+.grevPick{display:flex;gap:4px;margin:6px 0}
+.grevPick button{font-size:20px;padding:4px 8px;min-height:0;background:rgba(255,255,255,.7);border:1px solid #d9b86c;border-radius:8px;line-height:1}
+.grevPick button.on{background:#ffd54f;border-color:#c77700;transform:scale(1.06)}
+.grevCard{background:#fff;border:1px solid #d8e0ec;border-radius:10px;padding:9px 11px;margin-top:7px;color:#1c1e21}
+.grevCard .gTop{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}
+.grevCard .gStars{color:#f5a623;letter-spacing:1px;font-size:14px}
+.grevCard .gTxt{margin:5px 0 6px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.grevCard .gFoot{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#65676b}
+
+/* v39: clear gap between Chat button and Go Home button */
+#goHomeBtn{margin-top:28px!important}
+
+/* v40: allow main story HUD hint to wrap 2 lines so item source stays visible */
+#card.v2>#msLine em{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+
+/* v41: Main Story chapter illustrations full-screen framing */
+#msCut.msArt{background-size:cover;background-position:center 38%;background-repeat:no-repeat}
+@media (max-width:640px){
+  #msCut.msArt{background-size:contain;background-position:center 34%;background-color:#121324}
+}
