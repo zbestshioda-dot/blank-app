@@ -8937,6 +8937,9 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04ham1', d: '4 ธ.ค.', items: [
+    '☰ ย้าย 👗 ตู้เสื้อผ้า 🐾 สัตว์เลี้ยง ⚙️ ตั้งค่า จากมือถือไปไว้ในปุ่ม ☰ เมนู',
+  ] },
   { v: '2026-12-04msfold1', d: '4 ธ.ค.', items: [
     '📖 ป้ายเนื้อเรื่องหลักกด ‹ หุบได้แล้ว (แตะ 📖 เพื่อขยาย) · ป้ายเควสต์วันนี้กว้างเท่ากล่องแชท',
   ] },
@@ -10504,7 +10507,7 @@ const PH_MORE = [['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
   ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'แผงลอย', 'การเงิน', 'บิล', 'หุ้น', 'กิจกรรม', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
-const HAM = ['อัปเดต', 'เรื่องเล่า', 'เลือกตั้ง', 'ชวนเพื่อน'];
+const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'เลือกตั้ง', 'ชวนเพื่อน'];
 const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'จุดพลุ', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const HAM_IC = { 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
