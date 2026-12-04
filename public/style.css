@@ -888,7 +888,7 @@ body.hasEvent #topBar{top:146px!important}
   #login.hasVid #loginForm{position:fixed;left:0;right:0;bottom:0;width:100%!important;max-width:none;border:0;border-image:none;border-top:4px solid #d9a94f;border-radius:24px 24px 0 0;
     background:linear-gradient(#fff8e6,#efd9a8);padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.5);filter:none;animation:dockUp .5s ease-out}
   @keyframes dockUp{from{transform:translateY(100%)}}
-  #login.hasVid #loginForm:not(.open)>*:not(#startBtn):not(#otherAcct):not(.lfApps){display:none!important}
+  #login.hasVid #loginForm:not(.open)>*:not(#startBtn):not(#otherAcct):not(.lfApps):not(.lfCopy){display:none!important}
   #login.hasVid #loginForm:not(.open)>#startBtn,#login.hasVid #loginForm:not(.open)>#otherAcct{display:block}
   #startBtn{font-size:22px;padding:15px;border-radius:16px;animation:glow 2.2s ease-in-out infinite}
   .linkBtn{background:none!important;border:0!important;box-shadow:none!important;color:var(--wood);text-decoration:underline;font-size:13px;padding:6px;margin:0 auto}
@@ -2697,7 +2697,10 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .authTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
 .authTabs button{padding:7px 8px;border-radius:10px;border:2px solid #d9c2a0;background:#fff8eb;color:#5a3620;font:700 13px Mitr,sans-serif;cursor:pointer}
 .authTabs button.on{background:linear-gradient(#ffe066,#f2b636);border-color:#8a4a12;color:#3a2410;box-shadow:0 2px 0 #8a4a12}
-.regAgree{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;color:#5a3620;margin:4px 0 2px;line-height:1.35}
+.regAgree{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#3a2410!important;background:rgba(255,248,235,.94);padding:6px 8px;border-radius:10px;border:1.5px solid #d9c2a0;margin:5px 0 3px;line-height:1.4;text-shadow:none!important}
+.regAgree a{color:#b84c00!important;font-weight:700;text-decoration:underline}
+.lfCopy a{color:#8a4a12;font-weight:700;text-decoration:underline}
+@media(max-width:860px){#login.townPic #loginForm .lfCopy a{color:#ffe066!important;text-shadow:0 1px 0 #1d2340,1px 0 0 #1d2340,-1px 0 0 #1d2340,0 -1px 0 #1d2340,0 2px 6px rgba(0,0,0,.6)!important}}
 .regAgree input{width:auto;margin-top:2px;flex:none}
 #goHomeBtn{pointer-events:auto;align-self:flex-start;order:2;margin-top:4px;padding:4px 10px;border-radius:999px;background:rgba(42,26,14,.86);color:#fff3d6;border:2px solid #ffd770;font:700 12px/1.2 Mitr,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
 #goHomeBtn.hidden{display:none!important}
