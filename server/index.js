@@ -6555,10 +6555,10 @@ function botTick(t) {
     const real = [...online.values()].filter(o => !isAdmin(o)).length;
     botWant = BOTS.want(real, botWant);
     const have = bots().length;
-    if (have < botWant) botJoin(false);
+    if (have < botWant) botJoin(true);
     else if (have > botWant) {
       const away = bots().filter(n => !n.inside && ![...online.values()].some(o => areaId(o) === n.area && dist(o, n) < 16));
-      if (away.length) botLeave(pick(away), false);
+      if (away.length) botLeave(pick(away), true);
     }
   }
 }
