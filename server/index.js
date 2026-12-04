@@ -7716,10 +7716,22 @@ function onMessage0(ws, raw) {
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะเล่นเนื้อเรื่องซีซัน 2 ได้', '🌌', false);
       if (!a.ep?.done && !(Object.keys(a.endings || {}).length >= 1) && !isAdmin(a)) return toast(a, 'ต้องจบเนื้อเรื่องหลักซีซัน 1 อย่างน้อย 1 ฉากจบก่อน', '📕', false);
       if (!cd(a, 's2', 600, true)) return;
-      if (!a.s2 || typeof a.s2 !== 'object') a.s2 = { ch: 0, st: 0, mem: 0, sac: 0, log: [], done: '' };
+      if (!a.s2 || typeof a.s2 !== 'object') a.s2 = { ch: 0, st: 0, mem: 0, sac: 0, log: [], done: '', shards: 0, dDay: '', dCnt: 0 };
       const s2 = a.s2;
       if (typeof s2.st !== 'number') s2.st = 0;
+      if (typeof s2.shards !== 'number') s2.shards = 0;
+      if (typeof s2.dCnt !== 'number') s2.dCnt = 0;
       if (!Array.isArray(s2.log)) s2.log = [];
+      const S2_GATE_LBL = { shards: '🧩 เศษความทรงจำ (จดหมายรายวัน)', fish: '🐟 ตกปลา', harvest: '🌾 เก็บเกี่ยวผัก', dungeon: '⛏️ ลงถ้ำสมบัติ', jobDone: '💼 ทำงานสำเร็จ', cooked: '🍳 ทำอาหาร', merit: '🙏 ทำบุญ/ใส่บาตร', missions: '📋 ภารกิจรายวัน' };
+      const s2GateMiss = c => {
+        if (!c?.gate) return [];
+        const miss = [];
+        for (const [k, need] of Object.entries(c.gate)) {
+          const cur = k === 'shards' ? (s2.shards || 0) : (a.stats?.[k] || 0);
+          if (cur < need) miss.push(`${S2_GATE_LBL[k] || k} (${cur}/${need})`);
+        }
+        return miss;
+      };
       const fmtLines = (arr, bg) => (arr || []).map(x => {
         const mm = String(x).match(/^@([a-z0-9_]+):(.*)$/i);
         return mm ? { s: mm[1], nm: msName(mm[1]), x: mm[2].replace(/\{n\}/g, a.name), bg } : { x: String(x).replace(/\{n\}/g, a.name), bg };
@@ -7737,6 +7749,18 @@ function onMessage0(ws, raw) {
         }
         return null;
       };
+      if (m.op === 'daily') {
+        const dk = dayKey();
+        if (!isAdmin(a) && s2.dDay === dk) return toast(a, 'วันนี้คุณอ่านจดหมายจากชาวเมืองไปแล้ว พรุ่งนี้แวะมาอ่านฉบับใหม่นะ 💌', '💌', false);
+        const list = MS.S2_DAILY || [];
+        const L0 = list[(s2.dCnt || 0) % Math.max(1, list.length)];
+        if (!L0) return;
+        s2.dDay = dk; s2.dCnt = (s2.dCnt || 0) + 1; s2.shards = (s2.shards || 0) + 1;
+        earn(a, 250); joy(a, 5); a.sd = true; dirty = true; markMe(a);
+        const lines = fmtLines(L0.lines, L0.bg);
+        lines.push({ x: `🧩 ได้รับ +1 เศษความทรงจำ (รวม ${s2.shards}) · +250 LC · ความสุข +5`, sys: 1, bg: L0.bg });
+        return send(a, { t: 'msplay', title: `💌 ${L0.t}`, bg: L0.bg, lines });
+      }
       if (m.op === 'replay') {
         const ci = Math.floor(+m.i), c = MS.S2[ci];
         if (!c || (ci >= s2.ch && !s2.done && !isAdmin(a))) return toast(a, 'ต้องผ่านบทนี้ก่อนถึงจะดูย้อนหลังได้นะ', '🔒', false);
@@ -7751,6 +7775,10 @@ function onMessage0(ws, raw) {
       if (m.op === 'adv') {
         if (s2.done) return toast(a, 'คุณจบซีซัน 2 แล้ว สามารถดูย้อนหลังได้ทุกบทครับ', '🌌');
         const c = MS.S2[s2.ch]; if (!c) return;
+        if (s2.st === 0 && !isAdmin(a)) {
+          const miss = s2GateMiss(c);
+          if (miss.length) return toast(a, `เงื่อนไขปลดล็อกบทที่ ${c.ch} ยังไม่ครบ: ${miss.join(' · ')}`, '🔒', false);
+        }
         const st = c.steps[s2.st];
         if (!st) return toast(a, 'เลือกฉากจบซีซัน 2 ด้านล่างได้เลย!', '🌅');
         if (st.k === 'choice') {
