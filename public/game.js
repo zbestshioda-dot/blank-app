@@ -1012,6 +1012,7 @@ function handle(m) {
     case 'folklove': loveScene(m); break;
     case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms') refreshPanel(true); break;
     case 'mscut': msCut(m); break;
+    case 'msplay': FX.play('chime'); msShow({ title: m.title, bg: m.bg, lines: m.lines || [], s2opts: m.s2opts, s2: 1 }); break;
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
     case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } gCache.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
     case 'storylog': STORYLOG = m; if (panel?.kind === 'storylog') refreshPanel(true); break;
@@ -7892,7 +7893,7 @@ function msLine() {
 }
 function msTail() {   // what comes after the last line: choices, the ending card, or nothing (tap closes)
   const box = $('#msCut .msOpts');
-  if (msQ.s2opts) { box.innerHTML = msQ.s2opts.map(o => `<button type="button" data-s2="${esc(o.id)}">${esc(o.t)}</button>`).join(''); box.querySelectorAll('[data-s2]').forEach(b => b.onclick = () => { FX.play('click'); const id = b.dataset.s2; $('#msCut')?.classList.add('hidden'); msQ = null; send({ t: 's2', op: 'pick', id }); }); }
+  if (msQ.s2opts) { box.innerHTML = msQ.s2opts.map(o => `<button type="button" data-s2="${esc(o.id)}">${esc(o.t)}</button>`).join(''); box.querySelectorAll('[data-s2]').forEach(b => b.onclick = () => { FX.play('click'); const id = b.dataset.s2; msClose(); send({ t: 's2', op: 'pick', id }); }); }
   if (msQ.opts) box.innerHTML = msQ.opts.map(o => `<button type="button" data-i="${o.i}">${esc(o.t)}</button>`).join('');
   else if (msQ.end) { const e = msQ.end; box.innerHTML = `<div class="msCard"><i>${e.icon}</i><b>${e.tag} Ending</b><span>"${esc(e.name)}"</span><small>${e.isNew ? '✨ ปลดล็อกฉากจบใหม่! ' : ''}สะสมแล้ว ${e.n}/${e.total}</small></div><button type="button" data-go="1">📕 ดูสมุดฉากจบ</button>`; }
   box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { msClose(); send({ t: 'ms', a: 'adv', c: +b.dataset.i }); });   // too far from the npc: a toast says so, and the panel button asks again
@@ -7903,7 +7904,7 @@ function msTap() {
   if (!msQ.typed) return msQ.done();
   if (msQ.i < msQ.lines.length - 1) { msQ.i++; return msLine(); }
   if (msQ.opts || msQ.s2opts || msQ.end) return;   // wait for a button
-  const side = msQ.side; msClose(); if (side) return;   // a townsfolk scene: nothing to advance
+  const side = msQ.side, s2 = msQ.s2; msClose(); if (s2) return FN.openMain(); if (side) return;   // s2 / townsfolk scene: do not advance S1
   const st = MSV?.step; if (st?.k === 'scene') FN.msAdv(); else if (st) toast(msHint(st), '📕');   // scenes play on by themselves; otherwise a toast says what's next (no panel to close)
 }
 // 🎭 townsfolk scenes: walk into a place and sometimes catch the locals living their lives (once per scene per game day)
