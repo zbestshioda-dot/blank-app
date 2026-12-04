@@ -4442,7 +4442,7 @@ function act(a, m) {
       return toast(a, `ซื้อ${it.name}แล้ว ใส่ให้เลย!`, '💇');
     }
     case 'fashion.outfit': {                // whole outfits: bought once, then worn / taken off from here or the settings
-      const it = D.OUTFITS[m.id]; if (!it) return;
+      const it = D.OUTFITS[m.id]; if (!it) return; if (it.adm && !isAdmin(a)) return toast(a, 'ชุดนี้เปิดให้เฉพาะแอดมินทดสอบก่อนครับ', '🔒', false);
       if ((a.outfits || []).includes(m.id)) { a.outfit = a.outfit === m.id ? '' : m.id; markMe(a); return sendRoster(); }
       if (!it.price && !it.gems || it.nosale) return;
       if (it.g && it.g !== a.gender) return toast(a, `ชุดนี้สำหรับ${it.g === 'f' ? 'ผู้หญิง' : 'ผู้ชาย'}เท่านั้น`, '👗', false);
