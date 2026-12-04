@@ -102,6 +102,24 @@ ITEMS_B = [
 ]
 SETS = {'a': (ITEMS, 'f4', 'xf_', 'f4_'), 'b': (ITEMS_B, 'g4', 'xg_', 'g4_')}
 
+ITEMS_C = [
+ ('gfou', 'น้ำพุหินสามชั้น', '⛲', 20000, 2, 'garden', 2.2, R), ('garc', 'ซุ้มไม้เลื้อยกุหลาบ', '🌹', 9000, 2, 'garden', 1.8, R),
+ ('gpln', 'แปลงผักไม้ยกสูง', '🥬', 5000, 1, 'garden', 1.9, R), ('gowl', 'รูปปั้นนกฮูกหิน', '🦉', 6500, 1, 'garden', 0.9, R),
+ ('hmal', 'ตู้จดหมายสีแดง', '📮', 2500, 1, 'garden', 0.8, R), ('hlmp', 'เสาโคมไฟเหล็กดัด', '🏮', 4500, 1, 'garden', 0.7, R),
+ ('hdog', 'บ้านหมาหลังคาแดง', '🐕', 6000, 1, 'garden', 1.5, R), ('hbar', 'รถเข็นสวนพร้อมพลั่ว', '🛒', 3000, 1, 'garden', 1.6, R),
+ ('wwin', 'หน้าต่างไม้พร้อมกระถางดอกไม้', '🪟', 4000, 1, 'deco', 1.6, R), ('warc', 'หน้าต่างโค้งกรอบขาว', '🪟', 5000, 1, 'deco', 1.2, R),
+ ('wgls', 'หน้าต่างกระจกสีโบสถ์', '🪟', 9000, 2, 'deco', 1.2, R), ('wpor', 'หน้าต่างกลมทรงเรือ', '🪟', 4500, 1, 'deco', 1.0, R),
+ ('ured', 'ม่านกำมะหยี่แดงขอบทอง', '🎭', 6500, 1, 'deco', 1.7, R), ('ublu', 'ม่านบางสีฟ้า', '🪟', 3000, 1, 'deco', 1.7, R),
+ ('ubld', 'มู่ลี่ไม้ไผ่', '🪟', 2800, 1, 'deco', 1.6, R), ('uflo', 'ม่านลายดอกไม้เล็ก', '🪟', 3000, 1, 'deco', 1.6, R),
+ ('fgld', 'กรอบรูปทองทิวทัศน์', '🖼️', 8000, 1, 'deco', 1.5, R), ('fnit', 'กรอบรูปคืนพระจันทร์', '🌕', 7000, 1, 'deco', 1.5, R),
+ ('fbot', 'กรอบรูปใบไม้สามใบ', '🌿', 3500, 1, 'deco', 1.5, R), ('fsun', 'กระจกทรงดวงอาทิตย์', '🪞', 7500, 1, 'deco', 1.1, R),
+ ('vshf', 'ชั้นติดผนังหนังสือและไม้เลื้อย', '📚', 3500, 1, 'deco', 1.5, R), ('vcuc', 'นาฬิกากุ๊กกู', '🕰️', 9000, 1, 'deco', 0.9, R),
+ ('vclk', 'นาฬิกาติดผนังกลม', '🕐', 2500, 1, 'deco', 0.9, R), ('vcor', 'กระดานคอร์กปักหมุด', '📌', 3000, 1, 'deco', 1.5, R),
+ ('lscn', 'โคมเทียนติดผนัง', '🕯️', 4500, 1, 'deco', 0.9, R), ('lneo', 'ป้ายนีออนถ้วยกาแฟ', '☕', 9000, 1, 'deco', 1.3, R),
+ ('lwre', 'พวงหรีดใบไม้ฤดูใบไม้ร่วง', '🍂', 3500, 1, 'deco', 1.0, R), ('ltv', 'ทีวีจอแบนติดผนัง', '📺', 14000, 2, 'live', 1.6, R),
+]
+SETS['c'] = (ITEMS_C, 'h4', 'xh_', 'h4_')
+
 def cut(sheet, r, c):
     """the item in grid cell (r, c): every blob whose centre is inside, cropped"""
     lab, n = ndimage.label(ndimage.binary_closing(~bg(sheet, False), iterations=2))
@@ -145,9 +163,12 @@ def main(items, pre, sh):
     out.save(IMG, 'WEBP', quality=92, method=6); json.dump(data, open(JS, 'w'), separators=(',', ':'))
     print('added', len(placed), 'atlas', out.size)
 
+def garden(i):   # garden pieces can be placed many times and block the path (the arch is walk-through)
+    return '' if i[5] != 'garden' else ', multi: 1' + ('' if i[0] == 'garc' else f', solid: 1, sw: {i[6] * .7:.1f}')
+
 def lines(items, idp, pre):
     return ''.join(f"  {idp}{i[0]}: {{ name: '{i[1]} 🔄', icon: '{i[2]}', price: {i[3]}, comfort: {i[4]}, cat: '{i[5]}', spr: '{pre}{i[0]}', "
-                   f"rot: [{', '.join(repr(pre + i[0] + v) for v in VIEWS[:i[7]])}] }},\n" for i in items)
+                   f"rot: [{', '.join(repr(pre + i[0] + v) for v in VIEWS[:i[7]])}]{garden(i)} }},\n" for i in items)
 
 if __name__ == '__main__':   # one command: python3 tools/add_furn4.py b   (cuts, builds all atlases, adds the shop lines to server/data.js)
     import subprocess

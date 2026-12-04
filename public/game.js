@@ -8930,6 +8930,9 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega50', d: '4 ธ.ค.', items: [
+    '🛋️ ร้านเฟอร์นิเจอร์: เพิ่มอีก 28 ชิ้น! น้ำพุ ซุ้มกุหลาบ ตู้จดหมาย หน้าต่าง ม่าน กรอบรูป นาฬิกา ป้ายนีออน ฯลฯ หมุนได้ 4 ทิศ',
+  ] },
   { v: '2026-12-04mega49', d: '4 ธ.ค.', items: [
     '🛋️ ร้านเฟอร์นิเจอร์: เฟอร์ชุดที่ 2 อีก 80 ชิ้น! ครัว ห้องน้ำ โต๊ะทำงาน เก้าอี้เกมมิ่ง ตู้กาชา ตู้ ATM ชุดร้านค้า ฯลฯ หมุนได้ 4 ทิศ',
   ] },
@@ -10688,10 +10691,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v55').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v56').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v55';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v56';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
