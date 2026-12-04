@@ -5625,10 +5625,10 @@ function openPanel(p) {
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
   if (!panel) FX.play('open');
-  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) TRYON = null; panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) { TRYON = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
-function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = null; $('#panel').classList.add('hidden'); }
+function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = null; tryPrev(); $('#panel').classList.add('hidden'); }
 // 👗 fashion shop: try an outfit on your own in-world character (client-only, no server state). Tap again / buy / close to revert.
 function tryOnToggle(id, root) {
   if (!G?.outfitDefs?.[id]) return;
@@ -5636,8 +5636,28 @@ function tryOnToggle(id, root) {
   FX.play('click');
   (root || document).querySelectorAll('.look.trying').forEach(e => e.classList.remove('trying'));
   if (TRYON) { try { (root || document).querySelector(`canvas[data-try="${CSS.escape(id)}"]`)?.closest('.look')?.classList.add('trying'); } catch { }
-    toast(`👗 กำลังลองชุด "${ofName(G.outfitDefs[id]) || id}" — มองตัวละครด้านบน · แตะชุดเดิมเพื่อยกเลิก`, '👀');
+    toast(`👗 กำลังลองชุด "${ofName(G.outfitDefs[id]) || id}" — ดูตัวอย่างด้านบน · แตะชุดเดิมเพื่อยกเลิก`, '👀');
   } else toast('↩️ เลิกลองชุด กลับไปชุดเดิม', '👚');
+  tryPrev();
+}
+// 👗 the shop sheet covers the in-world character, so show a floating live preview of my own character wearing the outfit being tried on
+let tryPrevRAF = 0;
+function tryPrev() {
+  let el = document.getElementById('tryPrev');
+  if (!TRYON || !me) { if (el) el.remove(); if (tryPrevRAF) { cancelAnimationFrame(tryPrevRAF); tryPrevRAF = 0; } return; }
+  if (!el) { el = document.createElement('canvas'); el.id = 'tryPrev'; el.width = 160; el.height = 200; document.body.appendChild(el); }
+  const g = el.getContext('2d');
+  (function draw(t) {
+    if (!TRYON || !me || !document.getElementById('tryPrev')) { tryPrevRAF = 0; return; }
+    tryPrevRAF = requestAnimationFrame(draw);
+    const W = el.width, H = el.height; g.clearRect(0, 0, W, H);
+    const gr = g.createRadialGradient(W / 2, H * .55, 8, W / 2, H * .55, W * .6); gr.addColorStop(0, 'rgba(255,236,170,.6)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(W / 2, H - 18, 42, 10, 0, 0, 7); g.fill();
+    g.fillStyle = '#e9c98a'; g.beginPath(); g.ellipse(W / 2, H - 21, 39, 8, 0, 0, 7); g.fill(); g.strokeStyle = '#a9742f'; g.lineWidth = 2; g.stroke();
+    if (!chImg || !CH_ATLAS) return;
+    const step = Math.floor(t / 150) % 4, bob = Math.abs(Math.sin(t / 150 * Math.PI / 2)) * 1.5;
+    drawCharTo(g, { g: me.gender, lk: me.look || {}, of: TRYON.of }, W / 2, H - 22 - bob, 165 / CH_ATLAS.h, 'front', step);
+  })(performance.now());
 }
 // phones: when the keyboard closes the browser can leave the whole page pushed up; put it back
 addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) { if (scrollY || document.documentElement.scrollTop) scrollTo(0, 0); } }, 80));
@@ -5796,7 +5816,7 @@ function bindPanel(root) {
     FX.play('click');
     const m = JSON.parse(b.dataset.m);
     if (m.fn) return FN[m.fn](m, root);
-    if (m.t === 'act' && m.a === 'outfit') TRYON = null;   // 👗 bought / wore it: show the real outfit, not the try-on
+    if (m.t === 'act' && m.a === 'outfit') { TRYON = null; tryPrev(); }   // 👗 bought / wore it: show the real outfit, not the try-on
     send(m);
   });
   if (root.querySelector('.bagSlots')) bagDrag(root);
@@ -8539,6 +8559,9 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-04mega45', d: '4 ธ.ค.', items: [
+    '👗 ลองชุดในร้านแฟชั่นแล้วเห็นตัวอย่างชัดขึ้น! ตอนลองชุด ตัวละครของเราจะโผล่มาโชว์ชุดด้านบนจอ (เดิมถูกหน้าต่างร้านบังจนมองไม่เห็น)'
+  ] },
   { v: '2026-12-04mega44', d: '4 ธ.ค.', items: [
     '👗 ลองชุดก่อนซื้อ! แตะชุดในร้านแฟชั่น ตัวละครของเราจะลองใส่ให้เห็นจริงในเมือง · แตะชุดเดิมอีกที / กดซื้อ / ปิดหน้าต่าง เพื่อเลิกลอง',
     '🪙 แก้อีสเตอร์เอ้ก "กระเป๋าว่าง 0 LC" — บริจาคเงินสดให้ขอทานจนเหลือ 0 บาทเป๊ะ ก็รับรางวัลได้แล้ว (เดิมบางทางไม่ติด)'
