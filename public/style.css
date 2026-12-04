@@ -2691,7 +2691,7 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #card.v2>#msLine span{min-width:0;flex:1;line-height:1.2}
 #card.v2>#msLine b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #card.v2>#msLine em{display:block;font-style:normal;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#card.v2.mini>#msLine{display:flex!important}
+#card.v2.mini>#msLine,#card.v2.mini #msLine:not(.hidden){display:flex!important}
 
 /* 🔑 login/register tabs & compact go-home pill under chat */
 .authTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
