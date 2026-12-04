@@ -2232,7 +2232,7 @@ const NB = [
   { id: 'sell', ev: 'sell', n: 1, text: 'ขายปลาที่สมาคมประมง = เงินก้อนแรก!', go: 'fishclub', money: 500 },
   { id: 'chat', ev: 'chat', n: 1, text: 'ทักทายเพื่อนในแชท', money: 100 },
   { id: 'buy', ev: 'buy', n: 1, text: 'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)', go: 'cstore3', gems: 5 },
-  { id: 'eggname', ev: 'eggname', n: 1, text: 'ตั้งชื่อไข่สัตว์เลี้ยง', gems: 5 },
+  { id: 'eggname', ev: 'eggname', n: 1, text: 'ตั้งชื่อไข่สัตว์เลี้ยง (ปลดล็อกหลังขายปลาครั้งแรก)', gems: 5 },
   { id: 'tool', ev: 'tool', n: 1, text: 'เลือกอาชีพ: ซื้ออุปกรณ์อาชีพที่อยากทำ 1 ชิ้น ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (300 LC · รอกเบ็ดไม่นับ)', go: 'toolshop', money: 200 },
   { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
 ];
@@ -7306,7 +7306,7 @@ function onMessage0(ws, raw) {
           if (firstToday) { a.mlDay = d; a.mlN = 0; earn(a, 1500); a.gems = (a.gems || 0) + 5; joy(a, 10); a.sd = true; markMe(a); toast(a, '🔓 ถอดรหัสความทรงจำสำเร็จ! รับ 1,500 LC + 💎5 (โบนัสรายวัน)', '🔍'); }
           else if ((a.mlN || 0) < 3) { a.mlN = (a.mlN || 0) + 1; earn(a, 300); joy(a, 4); a.sd = true; markMe(a); toast(a, `🔓 ถอดรหัสสำเร็จ! รับ 300 LC (รอบรอง ${a.mlN}/3 วันนี้)`, '🔍'); }
           else { joy(a, 2); markMe(a); toast(a, '🔓 ถอดรหัสสำเร็จ! (รับรางวัลครบโควตาวันนี้แล้ว)', '🔍'); }
-          if ((a.endings || []).length >= 1 && !(a.ep?.st >= 1)) {
+          if (Object.keys(a.endings || {}).length >= 1 && !(a.ep?.st >= 1)) {
             a.ep = { ...(a.ep || {}), st: 1 }; earn(a, 6000); a.gems = (a.gems || 0) + 20; a.sd = true; markMe(a);
             toast(a, '🌟 ผ่านบทที่ 9 «สถานีที่หายไป»! รับ 6,000 LC + 💎20 · ปลดล็อกบทที่ 10 แล้ว!', '📕');
           }

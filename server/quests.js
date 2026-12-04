@@ -3,7 +3,7 @@
 const DEFS = {
   // career quests: [min,max] target, reward per unit (kept small: quests should not flood the town with money)
   work:    { cat: 'career', career: 'office',   text: 'นั่งทำงานที่บริษัท {n} ชั่วโมง', n: [4, 8], per: 30 },
-  harvest: { cat: 'career', career: 'farmer',   text: 'เก็บเกี่ยวผลผลิต {n} ครั้ง', n: [3, 6], per: 60 },
+  harvest: { cat: 'life',                       text: 'เก็บเกี่ยวผักในสวนบ้าน {n} ครั้ง', n: [2, 5], per: 60 },
   fish:    { cat: 'general', text: 'ตกปลาให้ได้ {n} ตัว', n: [4, 8], per: 25 },
   buy:     { cat: 'career', career: 'merchant', text: 'ซื้อสินค้าจากคลัง {n} ชิ้น', n: [10, 20], per: 12 },
   cook:    { cat: 'social', text: 'ทำอาหารที่ครัวใหญ่ {n} จาน', n: [1, 2], per: 120 },
@@ -124,7 +124,7 @@ function reroll(a, i) {
 const WDEFS = {
   dailyall: { cat: 'core', text: 'ทำเควสต์ประจำวันครบทั้ง 3 ข้อ {n} วัน', n: [4, 5], per: 700 },
   work:    { cat: 'career', career: 'office',   text: 'นั่งทำงานที่บริษัท {n} ชั่วโมง', n: [25, 35], per: 90 },
-  harvest: { cat: 'career', career: 'farmer',   text: 'เก็บเกี่ยวผลผลิต {n} ครั้ง', n: [20, 30], per: 110 },
+  harvest: { cat: 'life',                       text: 'เก็บเกี่ยวผักในสวนบ้าน {n} ครั้ง', n: [12, 20], per: 110 },
   buy:     { cat: 'career', career: 'merchant', text: 'ซื้อสินค้าจากคลัง {n} ชิ้น', n: [80, 120], per: 25 },
   cook:    { cat: 'life', text: 'ทำอาหารที่ครัวใหญ่ {n} จาน', n: [5, 10], per: 120 },
   treat:   { cat: 'career', career: 'doctor',   text: 'รักษาคนไข้หาย {n} คน', n: [10, 15], per: 220 },
