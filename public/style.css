@@ -2707,3 +2707,21 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 
 .regAgree.hidden,#pin2Wrap.hidden{display:none!important}
 #loginErr{color:#d93025;font-weight:700;font-size:13px;text-align:center}
+
+/* v35: iPad bag grid fix, mobile contact delete mode, hot-selling bar, stall themes */
+.bagSlots{align-content:start}
+@media (min-width:621px) and (max-width:1180px){
+  .bagG{grid-template-columns:64px minmax(0,1fr)!important}
+  .bagDet{grid-column:1/-1}
+  .bagSlots{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));max-height:46vh;align-content:start}
+  .bagSlots .bslot{width:100%;height:62px;aspect-ratio:auto;box-sizing:border-box}
+}
+.phScr button,.phList button{touch-action:manipulation!important}
+.cDelBtn{min-width:74px!important;min-height:36px!important;padding:6px 12px!important;font-weight:700!important;background:linear-gradient(#e04848,#b52a2a)!important;color:#fff!important;border-color:#ffd0d0!important;flex:none}
+.hotBar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:7px 9px;margin:6px 0 8px;border-radius:10px;background:linear-gradient(135deg,rgba(255,140,40,.18),rgba(255,210,80,.14));border:1px solid rgba(220,120,30,.4);font-size:12px}
+.hotChip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(255,250,240,.92);border:1px solid rgba(200,130,50,.4);color:#4a2b10;font-weight:700;cursor:pointer;font-size:11.5px;min-height:0}
+.stallCard{border-radius:11px;padding:8px 10px;margin-top:8px;border:1.5px solid rgba(180,120,50,.38);background:rgba(255,248,232,.75)}
+.stallCard.th-gold{background:linear-gradient(135deg,rgba(255,240,185,.92),rgba(245,210,120,.75));border-color:#c98a18}
+.stallCard.th-sakura{background:linear-gradient(135deg,rgba(255,232,240,.94),rgba(255,205,222,.78));border-color:#d96b96}
+.stallCard.th-neon{background:linear-gradient(135deg,rgba(28,22,58,.92),rgba(46,24,82,.88));border-color:#3ef2ff;color:#f2fbff}
+.stallCard.th-neon .secT,.stallCard.th-neon small{color:#a8f7ff}
