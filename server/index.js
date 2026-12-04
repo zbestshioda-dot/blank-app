@@ -76,7 +76,7 @@ for (const [k, it] of Object.entries(D.ITEMS)) {
 let event = null;                           // { id, text, until }
 let nextEventAt = Date.now() + (process.env.EVENT_NOW ? 2000 : 120_000);   // EVENT_NOW=1 starts an event right away (testing)
 const chatLog = [], sysLog = [];             // world chat / town announcements, kept apart so a burst of announcements never pushes the chat out
-let announceText = '🗝️ ใหม่! เซฟความคืบหน้าถ้ำสมบัติให้อัตโนมัติแล้ว (อัปเดต/รีเซิร์ฟไม่หาย!) · 💇 เพิ่มสีผมใหม่ 8 สีที่ร้านทำผม (ม่วงสด, ม่วงพาสเทล, แดงไวน์, ฟ้ามิ้นต์, เขียวมรกต, ส้มพีช, น้ำเงินเข้ม, ขาวหิมะ)';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
+let announceText = '💇 ใหม่! ร้านทำผมเพิ่มสีผมรวม 27 เฉด (ม่วง 5 โทน + พาสเทล/เทาหม่น/โรสโกลด์ ฯลฯ) · 🛋️ ร้านเฟอร์นิเจอร์และร้านต้นไม้แสดงรายละเอียดและคุณสมบัติครบทุกชิ้นแล้ว · 🗝️ ถ้ำสมบัติเซฟอัตโนมัติไม่หายตอนอัปเดต';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
 const reqs = new Map();                     // pending requests (trade / heal / call)
 let nextId = 1, dirty = false;
 
