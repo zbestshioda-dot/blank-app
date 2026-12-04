@@ -7753,7 +7753,7 @@ function onMessage0(ws, raw) {
         if (!st) return toast(a, 'เลือกฉากจบซีซัน 2 ด้านล่างได้เลย!', '🌅');
         if (st.k === 'choice') {
           return send(a, { t: 'msplay', title: `ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: st.bg || c.bg,
-            lines: [{ x: st.q, bg: st.bg || c.bg }],
+            lines: [{ x: String(st.q || '').replace(/\{n\}/g, a.name), bg: st.bg || c.bg }],
             s2opts: st.opts.map(o => ({ id: o.id, t: o.t })) });
         }
         if (st.k === 'go' && !isAdmin(a)) {
