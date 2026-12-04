@@ -76,7 +76,7 @@ for (const [k, it] of Object.entries(D.ITEMS)) {
 let event = null;                           // { id, text, until }
 let nextEventAt = Date.now() + (process.env.EVENT_NOW ? 2000 : 120_000);   // EVENT_NOW=1 starts an event right away (testing)
 const chatLog = [], sysLog = [];             // world chat / town announcements, kept apart so a burst of announcements never pushes the chat out
-let announceText = '💇 ใหม่! ร้านทำผมเพิ่มสีผมรวม 27 เฉด (ม่วง 5 โทน + พาสเทล/เทาหม่น/โรสโกลด์ ฯลฯ) · 🛋️ ร้านเฟอร์นิเจอร์และร้านต้นไม้แสดงรายละเอียดและคุณสมบัติครบทุกชิ้นแล้ว · 🗝️ ถ้ำสมบัติเซฟอัตโนมัติไม่หายตอนอัปเดต';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
+let announceText = '🌌 ใหม่! แยกมิติคนเล่นกับคนไม่เล่นในคืนหมาป่าและคืนปล่อยผีแล้ว! คนไม่เข้าร่วมไม่เห็นซอมบี้/หมาป่า ใช้ชีวิตและเข้าบ้านได้ปกติ 100%';                      // the admin's notice in the red ticker at the top ('' = the default CBT notice); chat "all <text>"
 const reqs = new Map();                     // pending requests (trade / heal / call)
 let nextId = 1, dirty = false;
 
@@ -440,8 +440,8 @@ function enterRoom(a, m) {
   if (areaId(a) !== s.area || Math.hypot(a.x - s.x, a.y - s.y) > s.r + 1.2) return toast(a, 'เดินไปที่ประตูก่อน', '🚪', false);
   const master = isAdmin(a) && a.god?.doors;              // god mode: every door opens
   if (s.renov && !master) return toast(a, `${s.label} ปิดปรับปรุงชั่วคราว 🚧`, '🚧', false);
-  if (ww) return toast(a, '🌕 คืนหมาป่า: ประตูทุกบานปิดตาย! อยู่ข้างนอกแล้ววิ่งหนีให้รอด', '🐺', false);
-  if (znAlive(a) || zn?.ph === 'warn') return toast(a, 'ประตูถูกปิดตาย! ข้างในมีซอมบี้ อยู่นอกอาคารแล้วหนีให้รอด', '🧟', false);
+  if (wwIn(a)) return toast(a, '🌕 คืนหมาป่า: ประตูทุกบานปิดตายสำหรับผู้เข้าร่วม! อยู่ข้างนอกแล้ววิ่งหนีให้รอด', '🐺', false);
+  if (znIn(a)) return toast(a, '🧟 คืนปล่อยผี: ประตูทุกบานปิดตายสำหรับผู้เข้าร่วม! อยู่นอกอาคารแล้วหนีให้รอด', '🧟', false);
   const riderIn = s.bld === 'restaurant' && [...orders.values()].some(o => o.rider === a && o.state === 'taken');   // a rider with food to collect may slip in the back door
   if (s.house === undefined && !buildingOpen(s.bld) && !master && !riderIn) {
     const o = D.HOURS[s.bld];
@@ -1532,6 +1532,7 @@ const ZN = { warn: 60e3, dur: 5 * 60e3, waveEvery: 70e3, cap: 90,
   guard: { band: 13, side: [['run', 3.5, 'ซอมบี้วิ่งไว'], ['run', 3.5, 'ซอมบี้วิ่งไว'], ['brute', 1.7, 'ซอมบี้อ้วน']] } };
 let zn = null, znDone = '', znSeq = 0, znAnnounced = '';
 const znAlive = a => zn?.ph === 'on' && zn.alive.has(a.id);
+const znIn = a => !!(zn && (zn.ph === 'warn' ? zn.joined?.has(a.id) : zn.alive?.has(a.id)));
 const zombies = () => npcs.filter(n => n.zb && !n.mz);   // (☠️ the toxic forest's own zombies, n.mz, live by their own rules)
 function znId() { let id; do id = -(9000 + (znSeq++ % 900)); while (npcs.some(n => n.id === id)); return id; }   // ids recycle (cap < 900), never two at once
 // 👁 spectators: who (bitten / sitting out) is watching which survivor right now; survivors see how many are watching
@@ -1541,7 +1542,7 @@ function specChanged() { if (specQ) return; specQ = setTimeout(() => { specQ = n
 function znState(a) {
   if (!zn) return { t: 'zn', ph: 'off' };
   const names = zn.ph === 'on' ? [...zn.alive].map(id => online.get(id)?.name).filter(Boolean).slice(0, 30) : [];
-  return { t: 'zn', ph: zn.ph, end: zn.ph === 'warn' ? zn.t0 : zn.end, wave: zn.wave || 0, alive: zn.alive?.size || 0, joined: zn.joined?.has(a.id) ? 1 : 0, names, ids: zn.ph === 'on' && !zn.alive.has(a.id) ? [...zn.alive].slice(0, 60) : [], me: zn.ph === 'on' ? (zn.alive.has(a.id) ? 'alive' : zn.dead.has(a.id) ? 'dead' : 'out') : '', ...(zn.ph === 'on' ? (([w, wm]) => ({ watch: w, watchMe: wm }))(specCount(zn.alive, a)) : {}) };
+  return { t: 'zn', ph: zn.ph, end: zn.ph === 'warn' ? zn.t0 : zn.end, wave: zn.wave || 0, alive: zn.alive?.size || 0, joined: zn.joined?.has(a.id) ? 1 : 0, names, ids: zn.ph === 'on' && !zn.alive.has(a.id) ? [...zn.alive].slice(0, 60) : [], aliveIds: zn.ph === 'on' ? [...zn.alive].slice(0, 120) : [], deadIds: zn.ph === 'on' ? [...zn.dead].slice(0, 120) : [], joinedIds: zn.ph === 'warn' ? [...zn.joined].slice(0, 120) : [], me: zn.ph === 'on' ? (zn.alive.has(a.id) ? 'alive' : zn.dead.has(a.id) ? 'dead' : 'out') : '', ...(zn.ph === 'on' ? (([w, wm]) => ({ watch: w, watchMe: wm }))(specCount(zn.alive, a)) : {}) };
 }
 function znSendAll() { for (const o of online.values()) send(o, znState(o)); }
 function znStart(t, test) {
@@ -1867,7 +1868,7 @@ function hgEscape(a, run) {
 function hgLobbyAct(a, m) {
   if (m.a === 'view') return send(a, hgLobby(a));
   if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.delete(a.id); if (hgQ.length < 2) hgQT = 0; hgLobbyAll(); return send(a, hgLobby(a)); }   // ❌ cancel before the countdown ends
-  if (ww || zn) return toast(a, 'คืนนี้วุ่นวายเกินไป บ้านผีสิงปิดก่อน', '🏚️', false);
+  if (wwIn(a) || znIn(a)) return toast(a, 'คุณกำลังเข้าร่วมกิจกรรมคืนนี้อยู่ เข้าบ้านผีสิงไม่ได้', '🏚️', false);
   if (a.hgI != null || hgSolo.has(a.id) || !cd(a, 'hgq', 800, true)) return;
   if (m.a === 'solo' && hgDayN(a) >= HGC.perDay && !isAdmin(a)) return toast(a, `วันนี้เล่นบ้านผีสิงครบ ${HGC.perDay} รอบแล้ว พรุ่งนี้มาใหม่นะ`, '🏚️', false);
   if (m.a === 'solo') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.set(a.id, now() + HG.WAIT.solo); return send(a, hgLobby(a)); }   // ⏳ a short countdown first (can cancel)
@@ -1989,6 +1990,9 @@ let ww = null, wwDone = '', wwAnnounced = '', wwSeq = 0;
 const wwOn = () => ww?.ph === 'on';
 const wwWolf = a => wwOn() && ww.wolves.has(a.id);
 const wwAlive = a => wwOn() && ww.alive.has(a.id);
+const wwIn = a => !!(ww && (ww.ph === 'warn' ? ww.joined?.has(a.id) : (ww.alive?.has(a.id) || ww.wolves?.has(a.id))));
+const evDim = a => ww?.ph === 'on' ? (ww.wolves.has(a.id) || ww.alive.has(a.id) ? 1 : 0) : zn?.ph === 'on' ? (zn.alive.has(a.id) ? 1 : 0) : 0;
+const sameDim = (a, o) => evDim(a) === evDim(o);
 const wwSk = a => ww.sk.get(a.id) || ww.sk.set(a.id, {}).get(a.id);
 const wwSpeed = a => wwWolf(a) ? WW.speed * ((ww.sk.get(a.id)?.sprintUntil || 0) > now() ? WW.sk.sprint.mul : 1) : 1;
 const wwMinions = () => npcs.filter(n => n.wwm);
@@ -1996,7 +2000,7 @@ function wwState(a) {
   if (!ww) return { t: 'ww', ph: 'off' };
   const h = online.get(ww.wolf), on = ww.ph === 'on', s = on && (ww.wolves.has(a.id) || ww.alive.has(a.id)) ? wwSk(a) : null, t = now();
   return { t: 'ww', ph: ww.ph, end: ww.ph === 'warn' ? ww.t0 : ww.end, alive: ww.alive?.size || 0, joined: ww.joined?.has(a.id) ? 1 : 0, wolf: ww.wolf || 0, wname: h?.name || '', host: ww.host || 0,
-    wolves: on ? [...ww.wolves] : [], humans: on && ww.wolves.has(a.id) ? [...ww.alive] : [], ids: on && !ww.wolves.has(a.id) && !ww.alive.has(a.id) ? [...ww.alive] : [],
+    wolves: on ? [...ww.wolves] : [], humans: on && ww.wolves.has(a.id) ? [...ww.alive] : [], ids: on && !ww.wolves.has(a.id) && !ww.alive.has(a.id) ? [...ww.alive] : [], aliveIds: on ? [...ww.alive].slice(0, 120) : [], joinedIds: ww.ph === 'warn' ? [...ww.joined].slice(0, 120) : [],
     me: !on ? '' : ww.wolves.has(a.id) ? 'wolf' : ww.alive.has(a.id) ? 'alive' : 'out', boss: ww.wolf === a.id ? 1 : 0,
     sk: s ? { sniff: s.sniffUntil || 0, sniffCd: s.sniffCd || 0, sprint: s.sprintUntil || 0, sprintCd: s.sprintCd || 0, summonCd: s.summonCd || 0, hide: s.hideUntil || 0, hideCd: s.hideCd || 0 } : null,
     hid: on ? [...ww.alive].map(id => [id, ww.sk.get(id)?.hideUntil || 0]).filter(([, u]) => u > t) : [], ...(on ? (([w, wm]) => ({ watch: w, watchMe: wm }))(specCount(new Set([...ww.alive, ...ww.wolves]), a)) : {}) };   // who is in disguise right now (until when)
@@ -2947,7 +2951,7 @@ setInterval(() => { try {
   });
 } catch (e) { console.error('condo', e); } }, 10000).unref?.();
 function goHome(a, o = a) {
-  if (a.down || inJail(a) || a.hgI != null) return toast(a, 'ตอนนี้วาร์ปไปบ้านไม่ได้', '🔒', false);
+  if (a.down || inJail(a) || a.hgI != null || wwIn(a) || znIn(a)) return toast(a, wwIn(a) || znIn(a) ? 'คุณเข้าร่วมกิจกรรมอยู่ วาร์ปกลับบ้านไม่ได้จนกว่าจะจบ!' : 'ตอนนี้วาร์ปไปบ้านไม่ได้', '🔒', false);
   if (o !== a && (blocks(o, a) || !canVisit(a, o.house))) return toast(a, `${o.name} ยังไม่ได้บันทึกเบอร์คุณเป็นเพื่อน เข้าบ้านไม่ได้`, '🔒', false);
   const i = o === a ? plotGive(a, true) : o.house;
   if (i < 0) return toast(a, o === a ? 'หมู่บ้านเต็มชั่วคราว รอสักครู่จะมีที่ว่าง' : `${o.name} ยังไม่มีบ้านตั้งในหมู่บ้านตอนนี้`, '🏘️', false);
@@ -4290,8 +4294,8 @@ function act(a, m) {
     case 'gate.go': {
       const g = D.GATES[s.to]; if (!g) return;
       if (s.renov && !(isAdmin(a) && a.god?.doors)) return toast(a, 'ไร่ชานเมืองปิดปรับปรุงชั่วคราว 🚧', '🚧', false);
-      if (ww && D.areaAt(g.x, g.y)?.id !== 'town') return toast(a, '🌕 คืนหมาป่า: ออกนอกเมืองไม่ได้จนกว่าจะฟ้าสาง!', '🐺', false);
-      if (zn && ['park_in', 'housing_in', 'temple_in', 'field_in', 'toxic_in'].includes(s.to)) return toast(a, '🧟 คืนปล่อยผี: สวนสนุก หมู่บ้านจัดสรร และวัด ปิดชั่วคราว เอาตัวรอดในเมืองให้ได้!', '🚧', false);
+      if (wwIn(a) && D.areaAt(g.x, g.y)?.id !== 'town') return toast(a, '🌕 คืนหมาป่า: ผู้เข้าร่วมออกนอกเมืองไม่ได้จนกว่าจะฟ้าสาง!', '🐺', false);
+      if (znIn(a) && ['park_in', 'housing_in', 'temple_in', 'field_in', 'toxic_in'].includes(s.to)) return toast(a, '🧟 คืนปล่อยผี: ผู้เข้าร่วมออกนอกเมืองไม่ได้ เอาตัวรอดในเมืองให้ได้!', '🚧', false);
       if (!cd(a, 'door', 1200, true)) return;
       teleport(a, g.x, g.y); if (s.to === 'toxic_in') txEnter(a); return;
     }
@@ -7023,6 +7027,7 @@ function detach(a) {
   for (const o of [...orders.values()]) { if (o.cust === a && o.state === 'open') cancelOrder(o, 'ลูกค้าออฟไลน์'); else if (o.rider === a) { o.state = 'open'; o.rider = null; o.riderName = ''; } }
   standUp(a);
   if (zn?.alive?.delete(a.id)) zn.dead.add(a.id);   // logging off mid-wave does not count as surviving
+  zn?.joined?.delete(a.id); ww?.joined?.delete(a.id); if (ww?.alive?.delete(a.id)) wwSendAll(); if (ww?.wolves?.has(a.id) && ww.wolf !== a.id) { ww.wolves.delete(a.id); wwSendAll(); }
   online.delete(a.id); a.lastOff = now(); if (a.specOn) { a.specOn = 0; specChanged(); }
   a.ws = null; a.cast = null; a.sd = true; a.afk = false; dirty = true;
   sendRoster();
@@ -7098,8 +7103,8 @@ function onMessage0(ws, raw) {
   a.ledCtx = ledLabel(a, m);
   switch (m.t) {
     case 'p': return move(a, m);
-    case 'znjoin': { if (!zn || zn.ph !== 'warn') return; if (m.ok) { zn.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนปล่อยผีแล้ว! ออกมารอนอกอาคารเลย', '🧟'); } else { zn.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนปล่อยผีรอบนี้แล้ว เล่นต่อได้ตามปกติ', '🛡️'); } return send(a, znState(a)); }
-    case 'wwjoin': { if (!ww || ww.ph !== 'warn') return; if (m.ok) { ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว เล่นต่อได้ตามปกติ', '🛡️'); } return send(a, wwState(a)); }
+    case 'znjoin': { if (!zn || zn.ph !== 'warn') return; if (m.ok) { zn.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนปล่อยผีแล้ว! ออกมารอนอกอาคารเลย', '🧟'); } else { zn.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนปล่อยผีรอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return znSendAll(); }
+    case 'wwjoin': { if (!ww || ww.ph !== 'warn') return; if (m.ok) { ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return wwSendAll(); }
     case 'haunt': return hgOp(a, m);
     case 'kick': return fbKick(a, m);
     case 'chat': {                          // local chat: only people near you see it (bubble over your head)
@@ -7168,7 +7173,7 @@ function onMessage0(ws, raw) {
         }
       }
       let heard = 0;
-      for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
+      for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && sameDim(a, o) && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
       const nb = bots().filter(n => n.area === here && dist(n, a) <= 14).length; heard += nb; botHear(a, text, false);
       if (!heard) toast(a, 'ไม่มีใครอยู่ใกล้พอจะได้ยิน (โทรหาเพื่อนได้ใน 📱)', '💬', false);
       else if (cd(a, 'chatjoy', 20000, true)) joy(a, 2);
@@ -7559,12 +7564,12 @@ function onMessage0(ws, raw) {
       return toast(a, `${def.icon} เปลี่ยนธีมแผงลอยเป็น "${def.name}" แล้ว!`, '🏮');
     }
     case 'friendgo': {
-      if (a.down || inJail(a) || a.hgI != null || a.dg) return toast(a, 'ตอนนี้วาร์ปหาเพื่อนไม่ได้', '🚫', false);
+      if (a.down || inJail(a) || a.hgI != null || a.dg || wwIn(a) || znIn(a)) return toast(a, 'ตอนนี้วาร์ปหาเพื่อนไม่ได้', '🚫', false);
       const o = byPhone.get(String(m.phone || ''));
       if (!o || !o.ws || hidden(o) || isAdmin(o)) return toast(a, 'เพื่อนไม่ได้ออนไลน์อยู่ตอนนี้', '📍', false);
       if (!friendOf(o, a) || !friendOf(a, o)) return toast(a, 'ต้องบันทึกเบอร์กันทั้งสองฝ่ายก่อนถึงจะวาร์ปหาได้', '📍', false);
       if (blocks(o, a) || blocks(a, o)) return toast(a, 'ไม่สามารถวาร์ปไปหาผู้เล่นนี้ได้', '🚫', false);
-      if (inJail(o) || o.down || o.hgI != null || o.dg) return toast(a, 'เพื่อนอยู่ในพื้นที่พิเศษ วาร์ปไปไม่ได้ตอนนี้', '📍', false);
+      if (inJail(o) || o.down || o.hgI != null || o.dg || wwIn(o) || znIn(o)) return toast(a, 'เพื่อนอยู่ในกิจกรรม/พื้นที่พิเศษ วาร์ปไปไม่ได้ตอนนี้', '📍', false);
       const ar = D.areaAt(o.x, o.y); if (!ar || ar.kind === 'room' || ar.yard) return toast(a, 'เพื่อนอยู่ในห้อง/สวนส่วนตัว ต้องรอเพื่อนออกมากลางแจ้งก่อนนะ', '📍', false);
       if (!cd(a, 'friendgo', 60000)) return toast(a, 'รอคูลดาวน์วาร์ปหาเพื่อน 1 นาทีนะ', '⏳', false);
       standUp(a); if (a.ride) a.ride = '';
