@@ -9468,7 +9468,13 @@ function renderPanel(p) {
         const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
         const nm = me.pnames?.[id], nameBtn = own && !shopMode ? B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
         const skR = pt.gem || pt.space ? 5 : (pt.rar || 1);
-        const skTxt = skR >= 5 ? '💰รายได้+10% · 🎣โชคปลา+15% · 🔨คราฟต์+20%' : skR === 4 ? '💰รายได้+8% · 🎣โชคปลา+10% · 🔨คราฟต์+15%' : skR === 3 ? '💰รายได้+6% · 🎣โชคปลา+8% · 🔨คราฟต์+12%' : skR === 2 ? '💰รายได้+4% · 🎣โชคปลา+6% · 🔨คราฟต์+6%' : '💰รายได้+2% · 🎣โชคปลา+3% · 🔨คราฟต์+2%';
+        const cLv = own ? Math.min(10, Math.floor((me.petBond?.[id]?.xp || 0) / 100) + 1) : 1;
+        const cMul = 1 + (cLv - 1) * 0.055;
+        const bPay = skR >= 5 ? 10 : skR === 4 ? 8 : skR === 3 ? 6 : skR === 2 ? 4 : 2;
+        const bFish = skR >= 5 ? 15 : skR === 4 ? 10 : skR === 3 ? 8 : skR === 2 ? 6 : 3;
+        const bDrop = skR >= 5 ? 20 : skR === 4 ? 15 : skR === 3 ? 12 : skR === 2 ? 6 : 2;
+        const pPay = Math.min(20, Math.round(bPay * cMul)), pFish = Math.round(bFish * cMul), pDrop = Math.min(40, Math.round(bDrop * cMul));
+        const skTxt = `${cLv >= 2 ? `${cLv >= 10 ? '👑 ' : '⭐ '}Lv.${cLv} · ` : ''}💰รายได้+${pPay}% · 🎣โชคปลา+${pFish}% · 🔨คราฟต์+${pDrop}%`;
         return `<div class="look fcard petcard ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><span class="tag" style="font-size:10px">${skTxt}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
       const mine = ids.filter(id => have.includes(id)), shop = ids.filter(id => !have.includes(id));
       const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
