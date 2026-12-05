@@ -9059,6 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05freetool', d: '5 ธ.ค.', items: ['🎁 อุปกรณ์อาชีพชิ้นแรกฟรี! รับได้ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (คนละ 1 ชิ้น)'] },
   { v: '2026-12-05easyfish', d: '5 ธ.ค.', items: ['🎣 ผู้เล่นใหม่: ปลา 3 ตัวแรกกินเบ็ดไว ไม่หลุด ได้ปลาแน่นอน'] },
   { v: '2026-12-05offpay', d: '5 ธ.ค.', items: ['⚖️ พนักงานบริษัท: ค่าส่งเอกสารปรับเหลือ 40% (เดิมได้มากกว่าอาชีพอื่นหลายเท่า) · กำลังปรับให้ทุกอาชีพได้ใกล้เคียงกัน'] },
   { v: '2026-12-05admrm', d: '5 ธ.ค.', items: ['👽 ห้องลับแอดมิน: คนแรกที่หาเจอได้ 💎50 คนต่อไปได้ลดลงทีละ 1 (รับได้ครั้งเดียว)'] },
@@ -9506,7 +9507,7 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
   }).join('');
   const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
   const hasGear = k => Object.keys(inv).some(ik => inv[ik] > 0 && G.items[ik]?.kind === 'gear' && G.items[ik].gt === k) || (me.gup || []).some(u => u && u.t === k);
-  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${hasGear(k) ? '<button type="button" disabled style="opacity:.75">✅ มีแล้ว</button>' : B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>` : '';   // 🐾 same round cards as the pet shop
+  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${hasGear(k) ? '<button type="button" disabled style="opacity:.75">✅ มีแล้ว</button>' : B(!me.gt1 && G.careers[k] ? '🎁 ฟรี (ชิ้นแรก)' : money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price && !(!me.gt1 && G.careers[k]))}</div>` : '';   // 🐾 same round cards as the pet shop
   const careers = Object.keys(T).filter(k => T[k]?.career && k !== me.career && !(G.careers[k]?.secret));
   const ores = Object.entries(g.ores || {}).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
   const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 2/6/12/24 ชม. · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
