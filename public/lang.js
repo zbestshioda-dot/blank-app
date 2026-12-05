@@ -122,6 +122,13 @@
   ];
   const TH = /[฀-๿]/, LEAD = /^([^฀-๿A-Za-z0-9(←‹]*)(.*?)$/su;
   const cache = new Map();
+  // templates: EN keys with {} = a value glued in ("ได้ {} LC" → "Got {0} LC"); each value is translated too
+  let TPL = null;
+  const tplOf = core => {
+    if (!TPL) { TPL = []; for (const k in EN) if (k.includes('{}')) { const p = k.split('{}'); TPL.push([p.reduce((a, b) => b.trim().length > a.length ? b.trim() : a, ''), new RegExp('^' + p.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)') + '$', 's'), EN[k], k.length]); } TPL.sort((a, b) => b[3] - a[3]); }
+    for (const [key, re, to] of TPL) { if (key && !core.includes(key)) continue; const m = core.match(re); if (m) return to.replace(/\{(\d+)\}/g, (_, i) => tr(m[+i + 1] ?? '')); }
+  };
+  window.LT_RESET = () => { TPL = null; cache.clear(); };   // lang_en.js calls this after adding its list
   const tr = s => {
     if (L !== 'en' || !s || !TH.test(s)) return s;
     let r = cache.get(s); if (r !== undefined) return r;
@@ -129,6 +136,7 @@
     let t = EN[core];
     if (t === undefined) { const k = core.match(LEAD); if (k && EN[k[2]] !== undefined) t = k[1] + EN[k[2]]; }
     if (t === undefined) for (const [re, to] of PAT) if (re.test(core)) { t = core.replace(re, to); break; }
+    if (t === undefined || t === core) t = tplOf(core) ?? t;
     r = t === undefined ? s : m[1] + t + m[3];
     if (cache.size > 5000) cache.clear(); cache.set(s, r); return r;
   };

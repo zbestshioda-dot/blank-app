@@ -30,6 +30,10 @@ for (const f of fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.
   for (const m of fs.readFileSync(R('server/' + f), 'utf8').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`([^`$]*)`/g)) {
     const t = (m[1] ?? m[2] ?? m[3]).replace(/\\'/g, "'").replace(/\\n/g, '\n').trim(); if (TH.test(t)) out.add(t);
   }
+// 5) texts with values glued in, as templates ("ได้ {} LC"; English uses {0} {1}... for the values)
+const TPLK = require('./lang_tpl.js').keys;
+for (const f of ['public/game.js', ...fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.endsWith('.test.js') && !/^Index\.js$/.test(f)).map(f => 'server/' + f)])
+  TPLK(fs.readFileSync(R(f), 'utf8')).forEach(k => out.add(k));
 const miss = [...out].filter(t => !have.has(t));
 if (process.argv.includes('--skip')) { fs.writeFileSync(SKIP, JSON.stringify(miss.sort(), null, 0).replace(/","/g, '",\n"') + '\n'); console.log(`marked ${miss.length} as known`); process.exit(0); }
 const fresh = miss.filter(t => !skip.has(t));
