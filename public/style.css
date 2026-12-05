@@ -2630,6 +2630,7 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 /* 📢 town news bar sits on top, above the stat board (phone portrait) */
 @media (max-width:600px) and (orientation:portrait){
   #eventBar{top:calc(3px + env(safe-area-inset-top))!important}
+  body:has(#ticker:not(.hidden)) #eventBar{visibility:hidden}   /* the server announcement runs on the same top line for a moment */
   body.hasEvent #hud{padding-top:calc(30px + env(safe-area-inset-top))!important}
   body.hasEvent #card,body.hasEvent #topRight{top:calc(34px + env(safe-area-inset-top))!important}
 }

@@ -1703,7 +1703,7 @@ function placeNotices() {
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
 const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + (guide ? 36 : 6) + (db && !db.classList.contains('hidden') ? 34 : 0);
-  if (ev) { if (PORTRAIT_MQ.matches && !ev.classList.contains('hidden')) { ev.style.setProperty('top', top + 'px', 'important'); top += ev.offsetHeight + 6; } else ev.style.removeProperty('top'); }   // phones: the event line sits under the card and pushes the rest down (it used to cover the buttons there)
+  if (ev) ev.style.removeProperty('top');   // phones: the event line sits on the very top (style.css), the HUD moves down under it
   if (!$('#feed').dataset.mv) $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
 const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
@@ -9059,6 +9059,8 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06hamfin', d: '6 ธ.ค.', items: ['☰ 💸 การเงิน และ 🐞 แจ้งบั๊ก ย้ายไปอยู่ในเมนูสามขีด', '📱 🏛️ เลือกตั้ง ย้ายเข้าไปอยู่ในมือถือ'] },
+  { v: '2026-12-06evtop', d: '6 ธ.ค.', items: ['📢 แถบเหตุการณ์เมือง (ภัยแล้ง ฯลฯ) ย้ายขึ้นบนสุดของจอ ไม่บังตัวละครแล้ว'] },
   { v: '2026-12-05bugfix3', d: '5 ธ.ค.', items: ['🐄 แก้ภารกิจที่ฟาร์มค้าง (ลูกศรชี้แต่เดินไปไม่ถึง) ตอนนี้ทำต่อได้แล้ว', '🛏️ เตียงเริ่มต้นที่เก็บเข้าคลัง อยู่ในหมวด 🛏️ นอน', '🔓 ออกจากคุกแล้วไม่ใส่ชุดโจรค้าง'] },
   { v: '2026-12-05nbhud', d: '5 ธ.ค.', items: ['🌱 ผู้เล่นใหม่วันแรก: หน้าจอโล่งขึ้น ปุ่มอิโมจิ/พัก/กลับบ้านซ่อนไว้ก่อน ค่อยโผล่ตามภารกิจมือใหม่'] },
   { v: '2026-12-05freetool', d: '5 ธ.ค.', items: ['🎁 อุปกรณ์อาชีพชิ้นแรกฟรี! รับได้ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (คนละ 1 ชิ้น)'] },
@@ -10681,11 +10683,11 @@ const PH_MORE = [['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
-  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'แผงลอย', 'การเงิน', 'บิล', 'หุ้น', 'กิจกรรม', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แจ้งบั๊ก', 'God']]];
+  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
-const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'เลือกตั้ง', 'ชวนเพื่อน'];
+const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'การเงิน', 'แจ้งบั๊ก', 'ชวนเพื่อน'];
 const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'จุดพลุ', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
-const HAM_IC = { 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
+const HAM_IC = { 'การเงิน': '💸', 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
 const hamSaved = () => { try { const v = JSON.parse(localStorage.getItem('lt_ham2') || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } };
 const hamOrder = () => { const sv = (hamSaved() || []).filter(n => HAM.includes(n)); return [...new Set([...sv, ...HAM])]; };
