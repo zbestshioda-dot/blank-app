@@ -1,0 +1,11 @@
+'use strict';
+const assert = require('assert'), R = require('./rank');
+assert.equal(R.rankOf(1), 0); assert.equal(R.rankOf(4), 0); assert.equal(R.rankOf(5), 1); assert.equal(R.rankOf(50), 5);
+console.log('ok   ranks follow the job level');
+assert.equal(R.salaryDue('chef', 12, '', '2026-12-05'), 700);
+assert.equal(R.salaryDue('chef', 12, '2026-12-05', '2026-12-05'), 0);
+assert.equal(R.salaryDue('beggar', 30, '', '2026-12-05'), 0);
+console.log('ok   salary once a day, not for beggar/monk');
+const v = R.view('police', 9, '', 'd'); assert.equal(v.t, 'ประจำ'); assert.equal(v.next.L, 10); assert.equal(v.next.sal, 700);
+assert.equal(R.view('chef', 45, 'd', 'd').next, null);
+console.log('ok   view shows the next rank');
