@@ -6,4 +6,6 @@ function knock(k, now) {
   const n = k && now - k.t <= GAP ? k.n + 1 : 1;
   return n >= N ? { k: null, open: true, n } : { k: { n, t: now }, open: false, n };
 }
-module.exports = { knock, N, GAP };
+// 💎 finding the room: the 1st finder gets TOP gems, each next finder 1 less (never under 1); once per account
+const TOP = 50, gemsFor = rank => Math.max(1, TOP + 1 - rank);
+module.exports = { knock, N, GAP, TOP, gemsFor };
