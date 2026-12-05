@@ -189,7 +189,7 @@ const ofName = o => o ? (me?.gender === 'f' && o.nf ? o.nf : o.name) : '';
 // 🎨 furniture grade by comfort ⭐ (same 5 colours as pet/fish rarity)
 const FGRADE = ['', 'ธรรมดา', 'ดี', 'ดีมาก', 'หรู', 'หรูหรา'];
 // 👗 outfit rarity by price (💎 outfits are epic/legendary)
-const ofGrade = o => o.gems ? (o.gems >= 250 ? 5 : 4) : o.price >= 250000 ? 5 : o.price >= 150000 ? 4 : o.price >= 100000 ? 3 : o.price >= 50000 ? 2 : 1;
+const ofGrade = o => !o.price && !o.gems ? 3 : o.gems ? (o.gems >= 250 ? 5 : 4) : o.price >= 250000 ? 5 : o.price >= 150000 ? 4 : o.price >= 100000 ? 3 : o.price >= 50000 ? 2 : 1;
 const furnGrade = f => { const c = f.comfort || 0; return c >= 6 ? 5 : c >= 4 ? 4 : c >= 2 ? 3 : c >= 1 ? 2 : 1; };
 const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1', 'up0', 'up1'], side: ['left0', 'left1', 'left0', 'left2'] };
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)
@@ -8973,6 +8973,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05ofgrade2', d: '5 ธ.ค.', items: ['👗 ตู้เสื้อผ้า: ชุดมีสีกรอบ + ป้ายระดับความแรร์เหมือนในร้าน (ชุดรางวัล = หายาก)'] },
   { v: '2026-12-05ofgrade', d: '5 ธ.ค.', items: ['👗 ร้านแฟชั่น: ชุดมีสีกรอบ + ป้ายระดับความแรร์ (ธรรมดา → ตำนาน) แบบเดียวกับร้านสัตว์เลี้ยง/เฟอร์นิเจอร์'] },
   { v: '2026-12-05fav1', d: '5 ธ.ค.', items: [
     '⭐ ติดดาวสัตว์เลี้ยงและชุดที่ชอบได้แล้ว ตัวที่ติดดาวขึ้นก่อนเสมอ',
@@ -9850,7 +9851,7 @@ function renderPanel(p) {
       const ctabs = `<div class="tabs ftabs">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { gcat: k } }, gcat === k ? 'primary' : ''); }).join('')}</div>`;
       const totalV = shown.reduce((s, [id, q]) => s + G.items[id].base * q, 0);
       const job = me.career !== 'none' && G.careers[me.career]?.where;
-      const outfits = (me.outfits || []).length ? `<div class="looks rshop">${favSort('of', me.outfits).map(id => { const on = me.outfit === id; return `<div class="look ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(G.outfitDefs[id]) || id)}</small>${favBtn('of', id)}${B(on ? 'ถอด' : 'ใส่', { fn: 'look', set: { outfit: on ? '' : id } }, on ? '' : 'good')}</div>`; }).join('')}</div>` : '';
+      const outfits = (me.outfits || []).length ? `<div class="looks rshop">${favSort('of', me.outfits).map(id => { const on = me.outfit === id, g = ofGrade(G.outfitDefs[id] || {}); return `<div class="look graded gr${g} ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(G.outfitDefs[id]) || id)}</small><span class="rtag r${g}">${RAR[g]}</span>${favBtn('of', id)}${B(on ? 'ถอด' : 'ใส่', { fn: 'look', set: { outfit: on ? '' : id } }, on ? '' : 'good')}</div>`; }).join('')}</div>` : '';
       if (gtab === 'items') {   // 🎒 a grid of slots (like a proper RPG bag): categories down the left, the picked item's card on the right
         const sort = ['cat', 'value', 'qty', 'name'].includes(p.gsort) ? p.gsort : 'cat';
         const list = [...shown].sort(sort === 'value' ? (a, b) => G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1] : sort === 'qty' ? (a, b) => b[1] - a[1] : sort === 'name' ? (a, b) => G.items[a[0]].name.localeCompare(G.items[b[0]].name, 'th') : () => 0).sort(starFirst);
