@@ -2995,7 +2995,7 @@ function plotGive(a, force) {
   let free = houses.map((h, i) => i).filter(i => !houses[i] && !plotBusy(i));
   if (!free.length && force) {
     let cand = houses.map((o, i) => [o, i]).filter(([o, i]) => o && o !== a && !plotBusy(i) && !(o.ws && inVillage(o)))
-      .sort(([p], [q]) => (p.ws ? 1 : 0) - (q.ws ? 1 : 0) || (p.homeT || 0) - (q.homeT || 0));
+      .sort(([p], [q]) => (q.bh ? 1 : 0) - (p.bh ? 1 : 0) || (p.ws ? 1 : 0) - (q.ws ? 1 : 0) || (p.homeT || 0) - (q.homeT || 0));   // 🤖 AI players' homes give way first
     if (!cand.length) cand = houses.map((o, i) => [o, i]).filter(([o, i]) => o && o !== a && !plotBusy(i))
       .sort(([p], [q]) => (p.homeT || 0) - (q.homeT || 0));
     if (cand.length) { const [o, i] = cand[0]; houses[i] = null; o.house = -1; if (o.ws) markMe(o); free = [i]; }
@@ -3006,8 +3006,9 @@ function plotGive(a, force) {
 }
 function plotTick() {
   // a plot is kept 5 minutes after its owner disconnects (a phone dropping off the network no longer loses the house)
-  houses.forEach((o, i) => { if (o && (!o.hown || !o.ws && now() - (o.lastOff || 0) > 5 * 60e3) && !plotBusy(i, o)) { houses[i] = null; o.house = -1; wdAt = 0; } });
+  houses.forEach((o, i) => { if (o && !o.bh && (!o.hown || !o.ws && now() - (o.lastOff || 0) > 5 * 60e3) && !plotBusy(i, o)) { houses[i] = null; o.house = -1; wdAt = 0; } });
   for (const a of online.values()) if (a.ws && a.house >= 0 && PLOT_AREAS[a.house].has(areaId(a))) a.homeT = now();   // last time at home
+  for (const n of bots()) { const h = n.bot.home; if (h.house >= 0) continue; const free = houses.map((o, i) => i).filter(i => !houses[i] && !plotBusy(i)); if (free.length > 2) { const i = pick(free); houses[i] = h; h.house = i; wdAt = 0; } }   // 🤖 AI players live in the village too (2 plots kept free for people)
   for (const a of online.values()) if (a.ws && a.hown && a.house < 0 && plotGive(a, inVillage(a)) >= 0 && a.wakeHome) { a.wakeHome = 0; const y = D.YARDS[a.house]; if (y) teleport(a, y.spawn.x, y.spawn.y); }
 }
 // 🏢 Life Condo: rent a room by the week at the lobby counter (for players without a house, or anyone who wants a flat in town).
@@ -6471,6 +6472,12 @@ const stepAt = (st, d, stay, say) => { const s = ST[st]; if (!s) return null; co
 // what a bot does next: get a job first, then mostly work, with breaks for fishing, shopping and hanging around
 function botPlan(n) {
   const b = n.bot, plan = [];
+  if (n.area === 'housing') { const s = stepAt('gate_town_h', 'gate', 0); if (s) { s.to = 'town_from_housing'; b.plan = [s]; return; } }
+  const hi = b.home?.house;
+  if (hi >= 0 && Math.random() < .18) {   // 🏡 goes home a while: through the village gate, in at the front door
+    const g = stepAt('gate_housing', 'gate', 0), d = stepAt('door_house' + hi, 'home', rnd(60, 240)), back = stepAt('gate_town_h', 'gate', 0);
+    if (g && d && back) { g.to = 'housing_in'; back.to = 'town_from_housing'; d.hi = hi; b.plan = [g, d, back]; return; }
+  }
   if (n.c === 'none' || Math.random() < .04) {
     const job = pick(BOT_JOBS.filter(j => j !== n.c));
     const s = job && stepAt('staff_' + job, 'apply', rnd(3, 6)); if (s) { s.job = job; plan.push(s); }
@@ -6486,7 +6493,8 @@ function botPlan(n) {
   b.plan = plan;
 }
 function botNext(n) {
-  const b = n.bot; if (!b.plan.length) botPlan(n);
+  const b = n.bot; if (n.away) { n.away = false; npcRosterDirty = true; }   // back out of the house
+  if (!b.plan.length) botPlan(n);
   const s = b.plan[0];
   if (n.area === s.area) return [s.x, s.y];
   if (n.inside) { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; }
@@ -6501,6 +6509,8 @@ function botArrive(n) {
   b.plan.shift();
   if (s.d === 'apply') { n.c = s.job; b.xp = 0; b.lv = 1; botSay(n, pick([`สมัครเป็น${D.CAREERS[s.job].name}แล้ว!`, `ได้งาน${D.CAREERS[s.job].name}แล้ว เย้`, 'สมัครงานเรียบร้อย'])); npcRosterDirty = true; }
   if (s.d === 'work' || s.d === 'fish') b.busy = { d: s.d, until: now() + s.stay * 1000 };
+  if (s.d === 'gate') { const G = D.GATES[s.to]; if (G) { n.area = s.to === 'housing_in' ? 'housing' : 'town'; n.x = G.x; n.y = G.y; npcRosterDirty = true; } return .5; }
+  if (s.d === 'home' && b.home.house === s.hi) { n.away = true; npcRosterDirty = true; }   // 🚪 went inside (hidden until they come out)
   if (s.d === 'afk') { b.afk = now() + s.stay * 1000; npcRosterDirty = true; }   // 💤 stands still, "away from screen"
   return s.stay;
 }
@@ -6520,13 +6530,16 @@ function botJoin(quiet) {
     c: Math.random() < .5 ? 'none' : pick(BOT_JOBS) };
   if (n.c === 'none') n.bot.lv = 1;
   n.bot.sp = n.speed;
+  const fk = Object.keys(D.FURNITURE).filter(k => k !== 'sbed' && (D.FURNITURE[k].price || 0) <= 8000);
+  n.bot.home = { bh: 1, id: n.id, name, house: -1, hown: { style: rint(0, D.HOME_STYLES.length - 1), tier: 0 }, furniture: [...new Set(Array.from({ length: rint(4, 9) }, () => pick(fk)))], fpos: {}, hlv: 0, yz: [], ycrops: {}, hdeco: {} };
   n.next = () => botNext(n); n.stay = () => botArrive(n);
   npcs.push(n); npcRosterDirty = true;
   if (!quiet) feed(`👋 ${name} เข้าเมือง`);
 }
 function botLeave(n, quiet) {
   const i = npcs.indexOf(n); if (i < 0) return;
-  npcs.splice(i, 1); npcRosterDirty = true; if (!quiet) feed(`🚪 ${n.name} ออกจากเมือง`);
+  npcs.splice(i, 1); npcRosterDirty = true; const h = n.bot.home; if (h.house >= 0 && houses[h.house] === h) { houses[h.house] = null; wdAt = 0; } h.house = -1;
+  if (!quiet) feed(`🚪 ${n.name} ออกจากเมือง`);
 }
 // every so often someone logs off or a new one arrives, keeping 3–6 around; bots level up and chat
 let botLastT = now();
@@ -7712,6 +7725,7 @@ function onMessage0(ws, raw) {
       if (!cd(a, 'homeact', 3000)) return;
       const i = PLOT_AREAS.findIndex(set => set.has(areaId(a))), o = i >= 0 ? houses[i] : null;
       if (!o || o === a) return toast(a, 'ต้องอยู่ในบ้านหรือสวนของเพื่อนก่อนนะ', '🏡', false);
+      if (o.bh) return toast(a, 'เจ้าของบ้านไม่อยู่ตอนนี้ ไว้มาใหม่นะ', '🏡', false);
       if (blocks(o, a)) return toast(a, 'ทำกิจกรรมที่บ้านนี้ไม่ได้', '🚫', false);
       const dk = dayKey();
       if (m.op === 'water') {
@@ -7745,6 +7759,7 @@ function onMessage0(ws, raw) {
       if (!cd(a, 'homelike', 1500)) return;
       const i = PLOT_AREAS.findIndex(set => set.has(areaId(a))), o = i >= 0 ? houses[i] : null;
       if (!o) return toast(a, 'ต้องอยู่ในบ้านหรือสวนของคนอื่นก่อนถึงจะกดถูกใจได้', '🏡', false);
+      if (o.bh) return toast(a, `❤️ ถูกใจบ้านของ ${o.name} แล้ว`, '❤️');
       const r = HM.like(o, a, { day: dayKey(), week: weekKey(), now: now() }); if (!r.ok) return toast(a, r.msg, '❤️', false);
       o.sd = true; dirty = true;
       if (r.counted && o.ws) toast(o, `❤️ ${a.name} ถูกใจบ้านคุณ! (สัปดาห์นี้ ${o.hl.n} ❤️)`, '❤️');
@@ -8220,7 +8235,7 @@ function onMessage0(ws, raw) {
     case 'info': {                          // someone's profile: tap a player
       const bn = botById(+m.id);
       if (bn) eggMayor(a, bn);
-      if (bn) { const b = bn.bot; return send(a, { t: 'info', id: bn.id, name: bn.name, pic: '', c: bn.c, lv: b.lv, title: b.title?.title || '', tr: b.title?.r || 0, adm: 0, ach: b.title ? [[b.title.title, b.title.r]] : [], worth: b.worth, days: b.days, fishLv: b.fishLv, home: 0, degree: 0, phone: '' }); }
+      if (bn) { const b = bn.bot; return send(a, { t: 'info', id: bn.id, name: bn.name, pic: '', c: bn.c, lv: b.lv, title: b.title?.title || '', tr: b.title?.r || 0, adm: 0, ach: b.title ? [[b.title.title, b.title.r]] : [], worth: b.worth, days: b.days, fishLv: b.fishLv, home: 1, hslot: b.home.house >= 0 ? 1 : 0, degree: 0, phone: '' }); }
       const o = playerById(m.id); if (!o || o.npc) return;
       return send(a, infoOf(a, o));
     }
