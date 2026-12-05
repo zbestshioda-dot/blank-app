@@ -1231,7 +1231,7 @@ function paperAdd(text, d = dayKey()) {
   for (const k of Object.keys(paperLogs)) if (dayDiff(dayKey(), k) > 3) delete paperLogs[k]; dirty = true;
 }
 let paperRich = { d: '', top: [] };
-// 🌑 Server-Wide Co-op Event: «เงา 03:17 บุกน้ำพุกลางเมือง» (Auto Wed/Sat 20:00 TH + Admin trigger)
+// 🌑 Server-Wide Co-op Event: «เงา 03:17 บุกน้ำพุกลางเมือง» (Auto Wed/Sat 21:00 TH + Admin trigger)
 let rift = null, riftLastKey = '';
 function riftView() {
   if (!rift || !rift.on) return { t: 'rift', on: 0 };
@@ -1278,12 +1278,17 @@ function riftFinish(won) {
   }
   riftBcast();
 }
+// 📅 big town events never overlap: one waits (up to its 30-min window) while another runs or the 20:00 fishing cup is about to start
+function evBusy(me) {
+  const th = new Date(now() + 7 * 3600e3), mins = th.getUTCHours() * 60 + th.getUTCMinutes(), cup = FC.hour * 60;
+  return !!(fc || rift?.on && me !== 'rift' || zn && me !== 'zn' || ww && me !== 'ww' || me !== 'rift' && mins >= cup - 8 && mins < cup);
+}
 function riftTick() {
   if (rift && rift.on && now() >= rift.endAt) return riftFinish(false);
   if (!rift || !rift.on) {
     const dt = new Date(now() + 7 * 3600000), dow = dt.getUTCDay(), h = dt.getUTCHours(), m = dt.getUTCMinutes();
-    const key = dayKey() + '_20';
-    if ((dow === 3 || dow === 6) && h === 20 && m < 5 && riftLastKey !== key) {
+    const key = dayKey() + '_21';
+    if ((dow === 3 || dow === 6) && h === 21 && m < 30 && riftLastKey !== key && !evBusy('rift')) {
       riftLastKey = key;
       riftStart('');
     }
@@ -1784,7 +1789,7 @@ function znTick() {
       feed(`🌕 คืนปล่อยผี! ซอมบี้จะบุกเมืองเวลา ${hm} น. เตรียมตัวให้พร้อม`);
       for (const o of online.values()) toast(o, `🌕 ${hm} น. ซอมบี้จะบุกเมือง! อยู่นอกอาคารแล้วเอาตัวรอดให้ได้ รับรางวัลผู้รอดชีวิต`, '🧟');
     }
-    if (w <= 0 && w > -30 * 60e3) znStart(t);
+    if (w <= 0 && w > -30 * 60e3 && !evBusy('zn')) znStart(t);
   }
   if (!zn) return;
   if (zn.ph === 'warn' && t >= zn.t0) {
@@ -2213,7 +2218,7 @@ function wwTick() {
   if (!ww && !zn && wwDone !== wl.key && dayKey() !== D.LK.day) {   // (no werewolf night on Loy Krathong night)
     const w = wl.at - t;
     if (w > 0 && w <= 30 * 60e3 && wwAnnounced !== wl.key) { wwAnnounced = wl.key; pushAll('🐺 คืนหมาป่ากำลังมา!', `${hm} น. จะมีคนกลายเป็นหมาป่า เข้าเกมมาวิ่งหนีให้รอด`, 'ww'); feed(`🌕 คืนหมาป่า! ${hm} น. จะมีคนกลายเป็นหมาป่า เตรียมตัวให้พร้อม`); for (const o of online.values()) toast(o, `🐺 ${hm} น. คืนหมาป่า! อยู่นอกอาคารแล้ววิ่งหนีให้รอด`, '🐺'); }
-    if (w <= 0 && w > -30 * 60e3) wwStart(t);
+    if (w <= 0 && w > -30 * 60e3 && !evBusy('ww')) wwStart(t);
   }
   if (!ww) return;
   if (ww.ph === 'warn' && t >= ww.t0) {
@@ -4266,7 +4271,7 @@ function act(a, m) {
   if (!s) return;
   if (a.down) return toast(a, 'คุณหมดสติอยู่ ทำอะไรไม่ได้', '💤', false);
   const homeGate = s.type === 'gate' && s.area !== 'toxic' && /^town_from_/.test(s.to || '') && m.a === 'go';   // 🏙️ 'back to town' works from anywhere in that area (button under the phone)
-  const phoneMkt = m.ph && s.type === 'market' && /^(list|bid|unbid|fill|unlist|buy|sell|pickup)$/.test(m.a || '');   // 📱 the market app works from anywhere
+  const phoneMkt = m.ph && s.type === 'market' && /^(list|bid|unbid|fill|unlist|buy|sell|pickup)$/.test(m.a || '') || m.ph && s.type === 'furnshop' && m.a === 'buy';   // 🛋️ furniture app too   // 📱 the market app works from anywhere
   if (!phoneMkt && (areaId(a) !== s.area || !homeGate && Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9)) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
   if (s.type === 'wpray' && m.a === 'brahmin') {   // 🔱 secret career: virtue 1000 unlocks the brahmin at the temple
     if ((a.virtue || 0) < 1000) return toast(a, 'ต้องมีค่าความดีถึง 1000 ก่อน', '🔱', false);
@@ -6273,7 +6278,7 @@ function fcTick() {
     for (const o of online.values()) toast(o, `📣 อีก ${FC.warn} นาทีแข่งตกปลา (20:00) ไปรอที่ท่าตกปลาได้เลย`, '🎣');
     pushAll('🎣 อีก 10 นาทีแข่งตกปลา!', `20:00 ปลาตัวหนักที่สุดชนะ ${money(FC.prizes[0])} เข้าเกมไปรอที่ท่าตกปลาได้เลย`, 'fc');
   }
-  if (th.h === FC.hour && th.m < FC.min && fcDay !== th.day) { fcDay = th.day; fcStart(FC.min - th.m); }
+  if (th.h === FC.hour && th.m < FC.min && fcDay !== th.day && !zn && !ww && !rift?.on) { fcDay = th.day; fcStart(FC.min - th.m); }
 }
 setInterval(() => { try { fcTick(); } catch (e) { console.error('fcTick', e); } }, 1000).unref?.();
 // 🎂 a townsperson's birthday: tell the town once when the (game) day starts

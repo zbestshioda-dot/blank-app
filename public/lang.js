@@ -50,7 +50,7 @@
     'ตั้งค่า': 'Settings', 'เสียง · จอ · รีเซ็ต': 'Sound · screen · reset', 'แจ้งบัค': 'Report a bug', 'แจ้งบั๊ก': 'Report a bug', 'ส่งถึงทีมงาน': 'Send to the team',
     'ผู้ช่วยดูแล': 'Moderator', 'แอดมินเท่านั้น': 'Admins only', 'รูป · ฉายา · สถิติ': 'Picture · title · stats', 'รายงานผู้เล่น · ปิดเสียง · เตะ': 'Report · mute · kick',
     'โทรศัพท์': 'Phone', 'จดหมาย': 'Mail', 'เดลิเวอรี': 'Delivery', 'หุ้น': 'Stocks', 'รางวัล': 'Rewards', 'สัตว์เลี้ยง': 'Pets', 'สมุดปลา': 'Fish book',
-    'ตลาดกลาง': 'Market', 'แผงลอย': 'Stalls', 'คู่รัก': 'Couple', 'กิจกรรม': 'Events', 'ประมูล': 'Auction', 'กลุ่มเฟสบุ๊ค': 'Facebook group', 'สนับสนุน': 'Support',
+    'ตลาดกลาง': 'Market', 'เฟอร์นิเจอร์': 'Furniture', 'แผงลอย': 'Stalls', 'คู่รัก': 'Couple', 'กิจกรรม': 'Events', 'ประมูล': 'Auction', 'กลุ่มเฟสบุ๊ค': 'Facebook group', 'สนับสนุน': 'Support',
     'ตู้เสื้อผ้า': 'Wardrobe', 'โหมดถ่ายรูป': 'Photo mode',
     // ── settings ──
     'ตั้งค่าเกม': 'Game settings', 'ดนตรีประกอบ': 'Music', 'เสียงประกอบ': 'Sound effects', 'ระดับเสียง': 'Volume', 'ประหยัดแบต': 'Battery saver',
