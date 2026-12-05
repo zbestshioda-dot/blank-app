@@ -188,6 +188,8 @@ const OUTFIT_SHEET = { rancher: 'farmer', bartender: 'tuxedo', templeboy: 'scout
 const ofName = o => o ? (me?.gender === 'f' && o.nf ? o.nf : o.name) : '';
 // 🎨 furniture grade by comfort ⭐ (same 5 colours as pet/fish rarity)
 const FGRADE = ['', 'ธรรมดา', 'ดี', 'ดีมาก', 'หรู', 'หรูหรา'];
+// 👗 outfit rarity by price (💎 outfits are epic/legendary)
+const ofGrade = o => o.gems ? (o.gems >= 250 ? 5 : 4) : o.price >= 250000 ? 5 : o.price >= 150000 ? 4 : o.price >= 100000 ? 3 : o.price >= 50000 ? 2 : 1;
 const furnGrade = f => { const c = f.comfort || 0; return c >= 6 ? 5 : c >= 4 ? 4 : c >= 2 ? 3 : c >= 1 ? 2 : 1; };
 const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1', 'up0', 'up1'], side: ['left0', 'left1', 'left0', 'left2'] };
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)
@@ -8971,6 +8973,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05ofgrade', d: '5 ธ.ค.', items: ['👗 ร้านแฟชั่น: ชุดมีสีกรอบ + ป้ายระดับความแรร์ (ธรรมดา → ตำนาน) แบบเดียวกับร้านสัตว์เลี้ยง/เฟอร์นิเจอร์'] },
   { v: '2026-12-05fav1', d: '5 ธ.ค.', items: [
     '⭐ ติดดาวสัตว์เลี้ยงและชุดที่ชอบได้แล้ว ตัวที่ติดดาวขึ้นก่อนเสมอ',
     '📍 วาร์ปหาเพื่อนในสมุดโทรศัพท์: ถ้าเพื่อนอยู่ในร้านจะวาร์ปไปข้างๆ ถ้าอยู่ในบ้านจะวาร์ปไปหน้าประตูให้',
@@ -10120,8 +10123,8 @@ function renderPanel(p) {
           const tabs = `<div class="tabs ftabs">${CT.map(([k, l]) => { const n = Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === k).length; return B(`${l} <i class="tcnt">${n}</i>`, { fn: 'qtab', set: { oc: k } }, oc === k ? 'primary' : ''); }).join('')}</div>`;
           const cost = o => o.gems ? 1e12 + ofGems(o) : o.price;
           return `<div class="looks rshop">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([, x], [, y]) => oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y)).map(([id, o]) => {
-          const has = (me.outfits || []).includes(id), on = me.outfit === id;
-          return `<div class="look ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}${TRYON && TRYON.of === id ? ' trying' : ''}"><canvas data-of="${id}" data-try="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
+          const has = (me.outfits || []).includes(id), on = me.outfit === id, g = ofGrade(o);
+          return `<div class="look graded gr${g} ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}${TRYON && TRYON.of === id ? ' trying' : ''}"><canvas data-of="${id}" data-try="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small><span class="rtag r${g}">${RAR[g]}</span>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
         }).join('')}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
