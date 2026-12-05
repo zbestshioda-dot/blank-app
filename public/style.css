@@ -2799,3 +2799,4 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #card.v2>#msLine .msFold{text-decoration:none;flex:none;font-weight:700;font-size:15px;padding:0 4px;opacity:.75}
 #card.v2>#msLine.fold{width:auto!important;padding:4px 6px}
 #card.v2>#msLine.fold span,#card.v2>#msLine.fold .msFold{display:none}
+.look .favB{min-width:0;padding:2px 8px;font-size:15px;line-height:1.2;margin:2px 0}

@@ -2823,7 +2823,7 @@ function draw(t) {
     else if (k === 41) e.draw(X, Y, t);
     else drawPlayer(e, X, Y, t);
   }
-  } finally { const q = NAMEQ; NAMEQ = null; const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; }
+  } finally { const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; }
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) drawYardLocks(A, X, Y, t);
@@ -5446,6 +5446,22 @@ $('#keyHint').onclick = () => { FX.play('click'); openPanel({ kind: 'keys' }); }
 let NAME_MODE = 'all'; try { NAME_MODE = localStorage.getItem('lt_names') || 'all'; } catch { }
 const NAME_TXT = { all: '🏷️ ป้ายเหนือหัว: แสดงทั้งหมด', name: '🏷️ ป้ายเหนือหัว: แค่ชื่อ', none: '🏷️ ป้ายเหนือหัว: ซ่อนหมด' };
 let NAMEQ = null;   // 🏷️ name tags queued while the world is drawn, so trees and buildings never cover them
+// 🏷️ NPC name tags standing close together would pile up: nudge NPC tags upward until they clear every other tag (players' tags never move)
+function tagSpread(q) {
+  if (q.length < 2) return;
+  const fs = Math.max(10, Math.round(TS * .27)); ctx.font = `600 ${fs}px Mitr, 'Noto Sans Thai', sans-serif`;
+  const box = a => { const p = a[0], w = textW(p.name || '') + fs * 2.6, cy = a[2] - TS * .22; return { x0: a[1] - w / 2, x1: a[1] + w / 2, y0: cy - fs * .8, y1: cy + fs * .8 }; };
+  const isNpc = p => !!(p.npc || p.staff || p.wk || p.keeper) && !p.crowd;
+  const placed = q.filter(([a]) => !isNpc(a[0])).map(([a]) => box(a));
+  for (const [a] of q.filter(([a]) => isNpc(a[0])).sort((u, v) => v[0][2] - u[0][2])) {
+    let b = box(a);
+    for (let n = 0; n < 6; n++) {
+      const hit = placed.find(o => b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1); if (!hit) break;
+      const d = b.y1 - hit.y0 + 2; a[2] -= d; b = box(a);
+    }
+    placed.push(b);
+  }
+}
 function nameAndBubble(...a) { if (NAMEQ) NAMEQ.push([a, ctx.globalAlpha]); else nameAndBubble0(...a); }
 function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p._disg) return;   // 🎭 a disguised human shows no name and no chat
@@ -6310,7 +6326,12 @@ function ev7Html() {
     ${done ? '<div class="sub">🎉 รับรางวัลครบแล้ว ใส่/ถอดชุดได้ที่ ⚙️ ตั้งค่า</div>' : B(can ? '🎁 รับรางวัล' : over ? 'หมดเวลากิจกรรม' : 'พรุ่งนี้เข้ามารับรางวัลถัดไปนะ', { t: 'ev7', op: 'claim' }, can ? 'primary big' : 'big', !can)}`;
 }
 const B = (label, m, cls = '', dis = false) => `<button class="${cls}" data-m="${esc(JSON.stringify(m))}" ${dis ? 'disabled' : ''}>${label}</button>`;
+// ⭐ favourite pets / outfits: starred ones sit first in their list (kept on this phone)
+const FAV = (() => { const o = {}; for (const k of ['pet', 'of']) { try { o[k] = new Set(JSON.parse(localStorage.getItem('lt_fav_' + k) || '[]')); } catch { o[k] = new Set(); } } return o; })();
+const favBtn = (k, id) => B(FAV[k].has(id) ? '★' : '☆', { fn: 'favT', k, id }, FAV[k].has(id) ? 'primary favB' : 'favB');
+const favSort = (k, ids) => [...ids].sort((a, b) => FAV[k].has(b) - FAV[k].has(a));
 const FN = {
+  favT(m) { const S = FAV[m.k]; if (!S) return; S.has(m.id) ? S.delete(m.id) : S.add(m.id); try { localStorage.setItem('lt_fav_' + m.k, JSON.stringify([...S])); } catch { } refreshPanel(true); },
   aucBid(m) { const v = +($('#aucAmt')?.value || 0); send({ t: 'act', st: m.st, a: 'bid', amt: v }); },
   openPets() { openPanel({ kind: 'pets' }); },
   tsel(m) { panel.tsel = m.id; FX.play('click'); refreshPanel(true); },
@@ -8950,6 +8971,11 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05fav1', d: '5 ธ.ค.', items: [
+    '⭐ ติดดาวสัตว์เลี้ยงและชุดที่ชอบได้แล้ว ตัวที่ติดดาวขึ้นก่อนเสมอ',
+    '📍 วาร์ปหาเพื่อนในสมุดโทรศัพท์: ถ้าเพื่อนอยู่ในร้านจะวาร์ปไปข้างๆ ถ้าอยู่ในบ้านจะวาร์ปไปหน้าประตูให้',
+    '😎 เสี่ยเสือกลับมายืนบนทางเท้า ไม่ยืนกลางถนนแล้ว · ป้ายชื่อ NPC ที่ยืนใกล้กันจะเรียงไม่ซ้อนกัน',
+  ] },
   { v: '2026-12-05npcgap', d: '5 ธ.ค.', items: [
     '🏪 แยก NPC หน้าตลาดกลาง (เจ๊ศรี เสี่ยเสือ เจ๊หมวย) ไม่ยืนทับกัน ชื่อไม่ซ้อน กดคุยง่ายขึ้น',
   ] },
@@ -9784,7 +9810,7 @@ function renderPanel(p) {
       const shopMode = p.kind === 'petshop', have = me.pets || [], ids = Object.keys(G.pets).filter(id => (!G.pets[id].until || !shopMode && (me.pets || []).includes(id)) && (!G.pets[id].adm || (me.pets || []).includes(id))).sort((a, b) => !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
       const card = id => { const pt = G.pets[id], own = have.includes(id), on = me.pet === id;
         const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
-        const nm = me.pnames?.[id], nameBtn = own && !shopMode ? B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
+        const nm = me.pnames?.[id], nameBtn = own && !shopMode ? favBtn('pet', id) + B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
         const skR = pt.gem || pt.space ? 5 : (pt.rar || 1);
         const cLv = own ? Math.min(10, Math.floor((me.petBond?.[id]?.xp || 0) / 100) + 1) : 1;
         const cMul = 1 + (cLv - 1) * 0.055;
@@ -9794,7 +9820,7 @@ function renderPanel(p) {
         const pPay = Math.min(20, Math.round(bPay * cMul)), pFish = Math.round(bFish * cMul), pDrop = Math.min(40, Math.round(bDrop * cMul));
         const skTxt = `${cLv >= 2 ? `${cLv >= 10 ? '👑 ' : '⭐ '}Lv.${cLv} · ` : ''}💰รายได้+${pPay}% · 🎣โชคปลา+${pFish}% · 🔨คราฟต์+${pDrop}%`;
         return `<div class="look fcard petcard graded gr${skR} ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${skR}">${G.fishRarity[skR]}</span><span class="tag" style="font-size:10px">${skTxt}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
-      const mine = ids.filter(id => have.includes(id)), shop = ids.filter(id => !have.includes(id));
+      const mine = favSort('pet', ids.filter(id => have.includes(id))), shop = ids.filter(id => !have.includes(id));
       const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
         : me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';
       if (shopMode) return `<h2>🐾 ${esc(STN(p.st)?.label || 'ร้านสัตว์เลี้ยง')}</h2>${leashRow}<div class="sub">${hoursTxt('petshop')} · รับเลี้ยงแล้วเรียกออกมาเดินตามได้ที่เมนู 🐾 สัตว์เลี้ยง · เลี้ยงได้ทีละ 1 ตัว · มี ${have.length}/${ids.length} ตัว</div>
@@ -9821,7 +9847,7 @@ function renderPanel(p) {
       const ctabs = `<div class="tabs ftabs">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { gcat: k } }, gcat === k ? 'primary' : ''); }).join('')}</div>`;
       const totalV = shown.reduce((s, [id, q]) => s + G.items[id].base * q, 0);
       const job = me.career !== 'none' && G.careers[me.career]?.where;
-      const outfits = (me.outfits || []).length ? `<div class="looks rshop">${me.outfits.map(id => { const on = me.outfit === id; return `<div class="look ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(G.outfitDefs[id]) || id)}</small>${B(on ? 'ถอด' : 'ใส่', { fn: 'look', set: { outfit: on ? '' : id } }, on ? '' : 'good')}</div>`; }).join('')}</div>` : '';
+      const outfits = (me.outfits || []).length ? `<div class="looks rshop">${favSort('of', me.outfits).map(id => { const on = me.outfit === id; return `<div class="look ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(G.outfitDefs[id]) || id)}</small>${favBtn('of', id)}${B(on ? 'ถอด' : 'ใส่', { fn: 'look', set: { outfit: on ? '' : id } }, on ? '' : 'good')}</div>`; }).join('')}</div>` : '';
       if (gtab === 'items') {   // 🎒 a grid of slots (like a proper RPG bag): categories down the left, the picked item's card on the right
         const sort = ['cat', 'value', 'qty', 'name'].includes(p.gsort) ? p.gsort : 'cat';
         const list = [...shown].sort(sort === 'value' ? (a, b) => G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1] : sort === 'qty' ? (a, b) => b[1] - a[1] : sort === 'name' ? (a, b) => G.items[a[0]].name.localeCompare(G.items[b[0]].name, 'th') : () => 0).sort(starFirst);
