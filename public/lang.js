@@ -104,6 +104,16 @@
   // texts that contain numbers etc.
   const PAT = [
     [/^เลเวล (\d+)$/, 'Level $1'], [/^Lv\.? ?(\d+)$/, 'Lv $1'], [/^(\d+) วัน$/, '$1 days'], [/^(\d+) ชม\.?$/, '$1 h'], [/^(\d+) นาที$/, '$1 min'], [/^(\d+\/\d+) · แตะเพื่อไปต่อ$/, '$1 · tap to continue'], [/^(.+?) (\+\d+.*)$/, (_, a, b) => tr(a) + ' ' + b],
+    // server notices with numbers / names in them
+    [/^เงินไม่พอ \(ต้องใช้ (.+)\)$/, 'Not enough money (need $1)'], [/^เพชรไม่พอ \(ต้องใช้ (.+)\)$/, 'Not enough gems (need $1)'],
+    [/^เพชรไม่พอ ต้องใช้ (.+) \(มี (.+)\)$/, 'Not enough gems: need $1 (you have $2)'], [/^เหรียญโบราณไม่พอ \(ต้องใช้ (.+)\)$/, 'Not enough ancient coins (need $1)'],
+    [/^(?:คุณ)?มี(.+)แล้ว$/, (_, n) => { const t = tr(n); return t === n ? _ : 'You already have ' + t; }], [/^ต้องอยู่ใกล้(.+)ก่อน$/, (_, n) => 'Get closer to ' + tr(n) + ' first'],
+    [/^ต้องจบ(.+)ก่อน$/, (_, n) => 'Finish ' + tr(n) + ' first'], [/^ปลูก(.+)แล้ว$/, (_, n) => 'Planted ' + tr(n)],
+    [/^เก็บเกี่ยว (.+) ได้ (\d+) หน่วย$/, (_, n, k) => 'Harvested ' + tr(n) + ': ' + k], [/^ส่งข้อความถึง (.+) แล้ว$/, 'Message sent to $1'],
+    [/^เลิกบล็อก (.+) แล้ว$/, 'Unblocked $1'], [/^ยังมี (.+) ไม่ครบ \((\d+\/\d+)\)$/, (_, n, k) => 'Not enough ' + tr(n) + ' (' + k + ')'],
+    [/^ยังไม่ถึง(.+) · กด 📍 นำทางได้$/, (_, n) => 'Not at ' + tr(n) + ' yet · tap 📍 for directions'], [/^ต้องมาช่วง (.+) \(เวลาในเกม\)$/, 'Come between $1 (game time)'],
+    [/^(.+) ปิดแล้ว \(เปิด (.+)\)$/, (_, n, h) => tr(n) + ' is closed (open ' + h + ')'], [/^ได้ ?(\S*?)([฀-๿].*?)(!)?$/, (_, i, n, x) => { const t = tr(n); return t === n ? _ : 'Got ' + i + t + (x || ''); }],
+    [/^ซื้อ ?(\S*?)([฀-๿].*?) ?แล้ว(.*)$/, (_, i, n, r) => { const t = tr(n); return t === n ? _ : 'Bought ' + i + t + tr(r); }],
   ];
   const TH = /[฀-๿]/, LEAD = /^([^฀-๿A-Za-z0-9(←‹]*)(.*?)$/su;
   const cache = new Map();
