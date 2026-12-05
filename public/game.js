@@ -9059,6 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05bugfix3', d: '5 ธ.ค.', items: ['🐄 แก้ภารกิจที่ฟาร์มค้าง (ลูกศรชี้แต่เดินไปไม่ถึง) ตอนนี้ทำต่อได้แล้ว', '🛏️ เตียงเริ่มต้นที่เก็บเข้าคลัง อยู่ในหมวด 🛏️ นอน', '🔓 ออกจากคุกแล้วไม่ใส่ชุดโจรค้าง'] },
   { v: '2026-12-05nbhud', d: '5 ธ.ค.', items: ['🌱 ผู้เล่นใหม่วันแรก: หน้าจอโล่งขึ้น ปุ่มอิโมจิ/พัก/กลับบ้านซ่อนไว้ก่อน ค่อยโผล่ตามภารกิจมือใหม่'] },
   { v: '2026-12-05freetool', d: '5 ธ.ค.', items: ['🎁 อุปกรณ์อาชีพชิ้นแรกฟรี! รับได้ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (คนละ 1 ชิ้น)'] },
   { v: '2026-12-05easyfish', d: '5 ธ.ค.', items: ['🎣 ผู้เล่นใหม่: ปลา 3 ตัวแรกกินเบ็ดไว ไม่หลุด ได้ปลาแน่นอน'] },
@@ -9841,7 +9842,7 @@ function renderPanel(p) {
       const m0 = P.get(myId), rr = m0 && areaOf(m0.x, m0.y), inHome = rr && (rr.rk === 'house' || rr.yard) && rr.house === me.house;
       const cats = [['basic', '⭐ พื้นฐาน'], ['live', '🛋️ นั่งเล่น'], ['bed', '🛏️ นอน'], ['kitchen', '🍳 ครัว'], ['bath', '🛁 ห้องน้ำ'], ['deco', '🌿 ของแต่ง'], ['fun', '🎮 บันเทิง'], ['wall', '🧱 กั้นห้อง'], ['garden', '🌳 สวน'], ['style', '🟫 พื้น/ผนัง']];
       const own = [...new Set(['sbed', ...(me.furniture || []), ...(me.keep || [])])].filter(k => G.shop.furniture[fbase(k)]);
-      const catOf = k => G.shop.furniture[fbase(k)].cat || 'basic';
+      const catOf = k => ({ starter: 'bed' })[G.shop.furniture[fbase(k)].cat] || G.shop.furniture[fbase(k)].cat || 'basic';   // the home's own bed (cat 'starter') shows under 🛏️ นอน
       const tab = cats.some(c => c[0] === p.dtab) ? p.dtab : (cats.find(c => own.some(k => catOf(k) === c[0]))?.[0] || 'basic');
       const tabs = `<div class="tabs ftabs">${cats.map(([k, l]) => { const n = k === 'style' ? 0 : own.filter(o => catOf(o) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { dtab: k } }, tab === k ? 'primary' : ''); }).join('')}</div>`;
       const head = `<h2>🛋️ จัดบ้าน</h2><div class="sub">${inHome ? 'แตะการ์ดเพื่อวางของจากคลัง · หรือกดปุ่มด้านล่างแล้ว<b>แตะของในห้อง</b>เพื่อย้าย' : '⚠️ เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง'} · ระหว่างจัดบ้านพลังงาน/เลือด/ความสุขไม่ลด</div>

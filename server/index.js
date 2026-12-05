@@ -4158,7 +4158,7 @@ function jailUp(a, stars, by) {
   feed(`🚔 ${a.name} ถูกจับเข้าคุก ${'⭐'.repeat(stars)}`);
 }
 function jailFree(a, why) {
-  a.jail = null; const r = jailRoom();
+  a.jail = null; if (a.crook) a.crook = 2; const r = jailRoom();
   if (r && areaId(a) === 'r_jail') teleport(a, r.outside.x, r.outside.y);
   sendRoster(); markMe(a); toast(a, why || '🔓 พ้นโทษแล้ว ออกจากคุก', '🔓');
 }
@@ -5828,6 +5828,7 @@ const misLook = who => {
   const hair = kind === 'o' ? 'silver' : ['brown', 'black', 'blonde', 'red', 'brown'][h % 5], shirt = D.SHIRTS[h % D.SHIRTS.length];
   return { name, g: kind === 'f' || (kind === 'o' && h % 2) || (kind === 'k' && h % 2) ? 'f' : 'm', lk: { hair, shirt, pants: ['gray', 'blue', 'black', 'brown'][(h >> 3) % 4] }, kid: kind === 'k' };
 };
+let townReach = null;
 function misPlace(where, prev) {
   if (where === 'here') return { x: prev.x, y: prev.y, d: 0 };
   if (where === 'far' || where === 'near') {
@@ -5836,8 +5837,9 @@ function misPlace(where, prev) {
     return { x: c[0] + .5, y: c[1] + .5, d: c[2] };
   }
   const st = ST[MIS.PLACES[where] || where]; if (!st) return { x: prev.x, y: prev.y, d: 0 };
-  let x = st.x, y = st.y;
-  if (D.blocked(x, y)) { const n = standNear('town', x, y + .6); if (n) [x, y] = n; }
+  let x = st.x, y = st.y, bd = 1e9, nb = null;   // snap to the nearest tile you can really walk to (the ranch sits behind a fence)
+  for (const [tx, ty] of (townReach ||= reachFrom(D.SPAWN.x, D.SPAWN.y, 0, 9999))) { const d = Math.hypot(tx + .5 - x, ty + .5 - y); if (d < bd) { bd = d; nb = [tx + .5, ty + .5]; } }
+  if (nb && bd > 1) [x, y] = nb;
   return { x, y, d: Math.round(Math.hypot(x - prev.x, y - prev.y) * 1.4), label: st.label };
 }
 // build mission steps from raw step lists (see server/missions.js); returns { steps, est (s) }
@@ -6864,7 +6866,7 @@ function showOf(a) {                       // what the profile shows off (defaul
 }
 function outfitOf(a) {
   if (a.god?.cloak && isAdmin(a)) return 'admin';           // admin-only cloak + aura (god mode)
-  if (CRIME.crookOf(a)) return 'thief';                     // 🦹 a crook wears the thief outfit until virtue is back to 0
+  if (CRIME.crookOf(a) && a.crook !== 2) return 'thief';   // 🦹 a crook wears the thief outfit until virtue is back to 0 (off once jail is served: crook = 2)
   if (a.outfit && (a.outfits || []).includes(a.outfit)) return a.outfit;
   if (!a.hideJob && D.CAREERS[a.career]?.where) return a.career;
   return '';
