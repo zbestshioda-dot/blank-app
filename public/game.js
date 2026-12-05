@@ -2384,7 +2384,7 @@ function drawTox(n, X, Y, t) {
 function findNear() {
   const m = P.get(myId); if (!m || !G || me?.down) return null;
   const here = areaOf(m.x, m.y)?.id;
-  if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 3 ? `🔥 คอมโบ ${gymBeat.n}` : 'กดตามจังหวะ!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
+  if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === 'town' && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: c.icon || '💪', label: `${c.label} · แตะรัวๆ เร่งงาน!`, x: c.x, y: c.y }; }   // 💪 a job on the spot: tapping speeds it up (standing still still works)
   if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
     const r = roomOf(m.x, m.y);

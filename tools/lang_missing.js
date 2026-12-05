@@ -21,10 +21,15 @@ for (const m of src.matchAll(/[^<>'"`{}\n]+/g)) {
 const D = require(R('server/data.js'));
 const walk = (o, k) => { if (typeof o === 'string') { const b = o.replace(/ \+\d+.*$/, ''); if (TH.test(b) && ['name', 'label', 'title', 'short', 'unit'].includes(k)) out.add(b); } else if (o && typeof o === 'object') for (const x in o) walk(o[x], Array.isArray(o) ? k : x); };
 walk(D, '');
-// 3) fixed notices from the server
+// 3) fixed notices from the server (index.js)
 for (const f of fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.endsWith('.test.js')))
   for (const m of fs.readFileSync(R('server/' + f), 'utf8').matchAll(/toast\(a, '([^']*[฀-๿][^']*)'/g)) out.add(m[1].replace(/\\'/g, "'"));
 
+// 4) story, quest and dialogue text in the other server parts
+for (const f of fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.endsWith('.test.js') && !/^(index|Index|data)\.js$/.test(f)))
+  for (const m of fs.readFileSync(R('server/' + f), 'utf8').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`([^`$]*)`/g)) {
+    const t = (m[1] ?? m[2] ?? m[3]).replace(/\\'/g, "'").replace(/\\n/g, '\n').trim(); if (TH.test(t)) out.add(t);
+  }
 const miss = [...out].filter(t => !have.has(t));
 if (process.argv.includes('--skip')) { fs.writeFileSync(SKIP, JSON.stringify(miss.sort(), null, 0).replace(/","/g, '",\n"') + '\n'); console.log(`marked ${miss.length} as known`); process.exit(0); }
 const fresh = miss.filter(t => !skip.has(t));
