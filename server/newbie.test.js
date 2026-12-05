@@ -96,6 +96,13 @@ T('firstFish: fresh v2 only, once', () => {
   assert.equal(N.firstFish({ nb: { p: [] } }), false);
   assert.equal(N.firstFish({}), false);
 });
+T('easyFish: on until the 3-fish step is done (v2 only)', () => {
+  const a = v2(); a.nb.p = [1, 0]; a.nb.f1 = 1;
+  assert.equal(N.easyFish(a), true);
+  a.nb.p[1] = 2; assert.equal(N.easyFish(a), true);
+  a.nb.p[1] = 3; assert.equal(N.easyFish(a), false);
+  assert.equal(N.easyFish({ nb: { p: [1, 0] } }), false);
+});
 T('pickFirst: the most common fish of the rarest kind up to rarity 3', () => {
   assert.equal(N.pickFirst([[null, 50], ['a', 30], ['b', 40], ['c', 35], ['d', 1], ['e', 3], ['k', 9]], { a: { rar: 1 }, b: { rar: 2 }, c: { rar: 1 }, d: { rar: 3 }, e: { rar: 3 }, k: { rar: 4 } }), 'e');
   assert.equal(N.pickFirst([[null, 50], ['b', 40]], { b: { rar: 2 } }), 'b');

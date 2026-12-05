@@ -37,6 +37,8 @@ function view(a, day, signupDay) {
 
 // 🎣 a v2 newcomer's very first fish is sure to come home: a rare (rarity 3) fish when the pool has one, never lost to timing
 const firstFish = a => isV2(a) && !a.nb.f1;
+// 🎣 the first 3 fish (the '3 fish' step) are on easy mode: quick bite, long window, weak fish that never gets away
+const easyFish = a => isV2(a) && (!a.nb.f1 || (a.nb.p?.[1] || 0) < 3);
 function pickFirst(table, items) {
   const fish = table.filter(([id]) => id), rar = id => items[id]?.rar || 1;
   const top = Math.max(0, ...fish.map(([id]) => rar(id)).filter(r => r <= 3)), pick = fish.filter(([id]) => rar(id) === top);
@@ -52,4 +54,4 @@ function funnel(list, dayNumOf) {
   return { n: L.length, rows, back };
 }
 
-module.exports = { NBV, CLIENT_EV, SERVER_EV, start, isV2, mark, funnel, realMove, eggDue, eggReady, eggAt, GIFT2, giftDue, view, firstFish, pickFirst };
+module.exports = { NBV, CLIENT_EV, SERVER_EV, start, isV2, mark, funnel, realMove, eggDue, eggReady, eggAt, GIFT2, giftDue, view, firstFish, easyFish, pickFirst };
