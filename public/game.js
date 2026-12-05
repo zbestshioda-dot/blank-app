@@ -9059,6 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05bedst', d: '5 ธ.ค.', items: ['🛏️ เตียงที่แถมมากับบ้าน เก็บเข้าคลังได้แล้ว (กด 📦 ในจัดบ้าน) · เก็บแล้วนอนที่บ้านไม่ได้จนกว่าจะวางกลับ'] },
   { v: '2026-12-05fix6', d: '5 ธ.ค.', items: ['👥 วงแดงงานใหญ่: ทำเสร็จแล้ววงหายทันที ไม่ค้าง 95%', '🛏️ เตียงที่แถมมากับบ้าน ย้ายไปชั้น 2 ขึ้นไปได้แล้ว (นอนได้ปกติ)', '💬 คอม: ลากย้ายกล่องแชทขึ้นลงได้ + ลากมุม ⤢ ขยายกล่องได้', '💼 พนักงานบริษัท: เลเวลสูงสุด 50 · ขั้น/สอบเลื่อนขั้น/เนื้อเรื่อง ใช้เลเวลเดียวกับที่เห็น (Lv.18 สอบขั้นต่อไปได้แล้ว)'] },
   { v: '2026-12-05evsep', d: '5 ธ.ค.', items: ['📱 แอปมือถือใหม่ 🛋️ เฟอร์นิเจอร์: ซื้อของแต่งบ้านได้จากทุกที่ (ร้านต้องเปิดอยู่)', '📅 อีเวนต์ไม่ชนกันแล้ว: ซอมบี้/หมาป่า/รอยแยก รอให้อันอื่นจบก่อน', '🎣 แถบแข่งตกปลาที่ปัดหลุดจอ กลับมาอยู่ในจอเองแล้ว', '🌑 รอยแยก 03:17 ย้ายเป็น พุธ/เสาร์ 21:00 (ไม่ชนแข่งตกปลา 20:00)'] },
   { v: '2026-12-05riftfix', d: '5 ธ.ค.', items: ['🌑 รอยแยก 03:17: ปิดสำเร็จแล้วป้ายหายเอง (ไม่ค้าง) · ย้ายป้ายลงมาไม่บังแถบด้านบน'] },
@@ -9854,7 +9855,7 @@ function renderPanel(p) {
         let btns;
         if (f.tile) btns = B('🟫 วาง', { fn: 'place', k: nextSoil() || store[0] || ks[0] }, 'good', !store.length || !inHome) + (placed.length ? B('📦 เก็บหมด', { fn: 'soilStore' }) : '');
         else btns = (store.length ? B('📍 วาง', { fn: 'place', k: store[0] }, 'good', !inHome) : n === 1 ? B('✋ ย้าย', { fn: 'place', k: ks[0] }, 'good', !inHome) : '')
-          + (placed.length && b !== 'sbed' ? B('📦', { t: 'hplace', k: placed[placed.length - 1], store: 1 }) : '')
+          + (placed.length ? B('📦', { t: 'hplace', k: placed[placed.length - 1], store: 1 }) : '')
           + (f.multi && store.length ? B('♻️', { t: 'hplace', k: store[store.length - 1], del: 1 }) : '');
         return `<div class="look fcard dcard graded gr${g} ${store.length ? '' : 'on'}"><canvas data-spr="${furnSpr(ks[0])}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small>${f.icon} ${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${where}</em><div class="col2">${btns}</div></div>`;
       }).join('');

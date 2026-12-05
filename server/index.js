@@ -2478,13 +2478,13 @@ const tier = (a, c) => Math.min(3, GR.best(a, c));   // 🛠️ the tool's level
 const BOOST = [0, .15, .3, .5];
 const boost = (a, c) => ((D.TOOLS[c]?.up || BOOST)[tier(a, c)] || 0) + Math.max(0, GR.bonus(GR.best(a, c)) - GR.bonus(3));   // ⭐ +4 and up add the gear bonus on top   // tool pay bonus (doctor/police have their own, lower top tier)
 const houseOf = a => (a.house >= 0 ? a.house : -1);
-const furnOf = a => [...(a.hown ? ['sbed'] : []), ...(a.furniture || []), ...(a.keep || [])];   // sbed: the bed every home comes with (movable, cannot be stored)
+const furnOf = a => [...(a.hown ? ['sbed'] : []), ...(a.furniture || []), ...(a.keep || [])];   // sbed: the bed every home comes with (movable, can be stored: no home sleep then)
 const inOwnHome = a => { const r = D.areaAt(a.x, a.y); return !!r && r.house !== undefined && r.house === a.house && (r.rk === 'house' || r.yard); };
 // the sleep spot follows the owner's bed when they move it
 function syncBed(a) {
   const i = a.house; if (!(i >= 0)) return; const s = ST['hbed' + i]; if (!s) return;
   const room = D.ROOMS.find(r => r.id === s.room); if (!room) return;
-  const p = a.fpos?.sbed, fl = p?.[0] || 1;
+  const p = a.fpos?.sbed?.[0] ? a.fpos.sbed : null, fl = p?.[0] || 1;   // stored bed ([0]): spot back to default
   const r = fl === 1 ? room : D.ROOMS.find(q => q.id === `${room.id}_f${fl}`); if (!r) return;   // the sleep spot follows the bed to any floor
   const x = p ? p[1] : 3.4, y = p ? p[2] : 3.3;
   s.x = r.x + (r.fx || 0) + x; s.y = r.y + (r.fy || 0) + y + .4; s.area = r.id;
@@ -5293,6 +5293,7 @@ function act(a, m) {
     case 'hbed.sleep': {
       const i = s.idx, sp = !!houses[i] && !tenants[i] && a.spouse?.login === lk(houses[i]), own = (houses[i] === a || sp) && !tenants[i], rent = tenants[i] === a;   // 💞 a spouse sleeps there like the owner
       if (!own && !rent) return toast(a, houses[i] === a ? 'บ้านนี้ปล่อยเช่าอยู่ คุณนอนไม่ได้' : 'นอนได้เฉพาะเจ้าของบ้านหรือผู้เช่า', '🔒', false);
+      if (houses[i]?.fpos?.sbed && !houses[i].fpos.sbed[0]) return toast(a, 'เตียงถูกเก็บเข้าคลังอยู่ วางเตียงก่อนถึงจะนอนได้ (🛋️ จัดบ้าน)', '🛏️', false);
       if (a.utilOff) return toast(a, 'ถูกตัดน้ำตัดไฟเพราะค้างค่าน้ำค่าไฟ! จ่ายบิลที่ธนาคารหรือในแอพมือถือก่อน', '🔌', false);
       if (!cd(a, 'homesleep', 120000)) return;
       const e = 50 + (own ? comfort(houses[i]) * 2 : 0);
@@ -8341,7 +8342,7 @@ function onMessage0(ws, raw) {
         const back = a.yfree && (k === 'gfield' || k === 'gfield#2') ? 0 : Math.round(fd.price / 2);
         a.furniture = a.furniture.filter(x => x !== k); delete a.fpos[k]; if (a.ycrops) delete a.ycrops[k]; if (back) credit(a, back);
         toast(a, back ? `ขาย${fd.name}คืน ได้ ${money(back)}` : `นำ${fd.name} (ชุดแจกฟรี) ออกแล้ว`, '♻️');
-      } else if (m.store) { if (k === 'sbed') return toast(a, 'เตียงประจำบ้านเก็บเข้าคลังไม่ได้ ย้ายตำแหน่งได้อย่างเดียว', '🛏️', false); a.fpos[k] = [0]; if (fd?.tile) { if (a.ycrops) delete a.ycrops[k]; } else toast(a, `เก็บ${fd?.name || ''}เข้าคลังแล้ว`, '📦'); }
+      } else if (m.store) { a.fpos[k] = [0]; if (fd?.tile) { if (a.ycrops) delete a.ycrops[k]; } else toast(a, `เก็บ${fd?.name || ''}เข้าคลังแล้ว`, '📦'); }
       else {
         const fl = Math.round(+m.fl) || 1, x = +m.x, y = +m.y;
         if (fl === YARD_FL) {                 // out in the yard: only on ground that has been unlocked

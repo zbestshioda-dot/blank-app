@@ -15277,5 +15277,6 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "🏥 ถึงโรงพยาบาลแล้ว พร้อมรักษาคนไข้!":"🏥 Back at the hospital, ready to treat patients!",
 "🚑 อยู่นอกโรงพยาบาล? {}":"🚑 Outside the hospital? {0}",
 "คุณอยู่ในโรงพยาบาลแล้ว":"You're already in the hospital",
-"ออกไปรอข้างนอกก่อน แล้วค่อยเรียกรถโรงพยาบาล":"Go wait outside first, then call the hospital car"});
+"ออกไปรอข้างนอกก่อน แล้วค่อยเรียกรถโรงพยาบาล":"Go wait outside first, then call the hospital car",
+"เตียงถูกเก็บเข้าคลังอยู่ วางเตียงก่อนถึงจะนอนได้ (🛋️ จัดบ้าน)":"Your bed is in storage. Place it first to sleep (🛋️ Decorate)"});
 window.LT_RESET?.();

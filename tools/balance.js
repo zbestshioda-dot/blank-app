@@ -7,7 +7,7 @@ const grab = re => (src.match(re) || [])[1];
 const JOB_MAX = +grab(/const JOB_MAX = (\d+)/);
 const xpNeed = eval(grab(/const xpNeed = (L => [^;]+);/));
 const xpGain = eval(grab(/const xpGain = (L => [^;]+);/));
-const payMul = L => 1 + +grab(/const jobPay = a => 1 \+ ([\d.]+)/) * (L - 1);
+const payMul = L => D.JOB_PAY_MUL * (1 + +grab(/const jobPay = a => D.JOB_PAY_MUL \* \(1 \+ ([\d.]+)/) * (L - 1));
 const TAX = eval(grab(/const TAX = (\[\[.*?\]\]);/));
 const LOGIN = eval(grab(/const LOGIN_BONUS = (\[[^\]]+\]);/));
 const baht = n => '฿' + Math.round(n).toLocaleString();
