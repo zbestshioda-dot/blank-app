@@ -3293,7 +3293,7 @@ require('./tomes').TOMES.forEach((t, n) => { const d = STATIONS.find(s => s.id =
   const want = [...Object.entries(CAREERS).filter(([, c]) => c.where).map(([k, c]) => [k, c.where]), ['fishing', 'fishclub']];
   for (const [key, where] of want) {
     const s = STATIONS.find(x => x.id === where); if (!s) continue;
-    const fixed = { chef: [336.5, 20.4] }[key];   // Chef Mee: in the middle of the big kitchen's floor (behind the counter the chopping board took the button)
+    const fixed = { chef: [336.5, 20.4], thug: [s.x + 4.8, s.y + 1.6] }[key];   // 😎 Suea: off to the right of Jae Sri (their name tags used to pile up)   // Chef Mee: in the middle of the big kitchen's floor (behind the counter the chopping board took the button)
     const ok = fixed || spots.slice(key === 'thug' ? 1 : 0 /* 😎 not on top of Jae Sri */).map(([dx, dy]) => [s.x + dx, s.y + dy]).find(([x, y]) => areaAt(x, y)?.id === s.area && !blocked(x, y, 0.36) && !near(s, x, y)) || [s.x + 1.5, s.y];
     STATIONS.push({ id: 'staff_' + key, type: 'staff', career: key, at: where, label: 'เจ้าหน้าที่', icon: '💬', x: ok[0], y: ok[1], r: 1.3, area: fixed ? areaAt(ok[0], ok[1]).id : s.area });
   }
