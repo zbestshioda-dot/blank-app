@@ -3557,7 +3557,7 @@ function detEnts(ents, vis) {
   k.clues.forEach(q => { if (!q.found && Math.hypot(P0.rx - q.x, P0.ry - q.y) < 9) ents.push([1e7 + q.y, 7, { k: 'item', x: q.x, y: q.y, icon: q.icon, glow: 1 }]); });
 }
 function misEnts(ents, vis) {
-  if (BIGJ && vis(BIGJ.x, BIGJ.y, 4)) ents.push([-1e8, 7, { k: 'big', x: BIGJ.x, y: BIGJ.y, icon: BIGJ.icon }]);
+  if (BIGJ && vis(BIGJ.x, BIGJ.y, 4)) { ents.push([-1e8, 7, { k: 'big', x: BIGJ.x, y: BIGJ.y, icon: BIGJ.icon }]); ents.push([1e9, 7, { k: 'bigtop', x: BIGJ.x, y: BIGJ.y, icon: BIGJ.icon }]); }
   const m = me?.mis, c = m?.cur, P0 = P.get(myId);
   if (!c || !P0 || areaOf(P0.x, P0.y)?.id !== (c.area || 'town')) { MISNPC = null; return; }
   const near = (x, y, r) => Math.hypot(P0.rx - x, P0.ry - y) < r;
@@ -3600,8 +3600,11 @@ function drawMisThing(e, X, Y, t) {
     const pl = .5 + .5 * Math.sin(t / 220), pr = BIGJ ? BIGJ.prog / BIGJ.max : 0;
     ctx.strokeStyle = `rgba(255,90,70,${.6 + .4 * pl})`; ctx.lineWidth = 4; ctx.setLineDash([9, 6]); ctx.lineDashOffset = -t / 50;
     ctx.beginPath(); ctx.ellipse(px, py + TS * .25, TS * 3.2, TS * 1.3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,70,.12)'; ctx.fill();
-    ctx.font = `${Math.round(TS * .9)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(e.icon, px, py - TS * .5 + Math.sin(t / 250) * 4);
-    ctx.fillStyle = '#2b2b2b'; ctx.fillRect(px - TS, py - TS * 1.45, TS * 2, 8); ctx.fillStyle = '#ff7a5a'; ctx.fillRect(px - TS + 1, py - TS * 1.45 + 1, (TS * 2 - 2) * pr, 6);
+  } else if (e.k === 'bigtop') {   // icon + progress on top of cars/names so players see it go up
+    const pr = BIGJ ? BIGJ.prog / BIGJ.max : 0, by = py - TS * 2.6;
+    ctx.font = `${Math.round(TS * 1.2)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(e.icon, px, by + Math.sin(t / 250) * 4);
+    ctx.fillStyle = '#2b2b2b'; ctx.fillRect(px - TS * 1.5, by + TS * .45, TS * 3, 14); ctx.fillStyle = '#ff7a5a'; ctx.fillRect(px - TS * 1.5 + 2, by + TS * .45 + 2, (TS * 3 - 4) * pr, 10);
+    ctx.font = `bold ${Math.round(TS * .38)}px sans-serif`; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; const pc = `${Math.floor(pr * 100)}%`; ctx.strokeText(pc, px, by + TS * .45 + 30); ctx.fillText(pc, px, by + TS * .45 + 30);
   } else if (e.k === 'spot') {
     const p = (misLive?.k === 'work' ? misLive.prog : me.mis?.cur?.prog) || 0, sec = me.mis?.cur?.sec || 1;
     ctx.strokeStyle = 'rgba(255,214,90,.9)'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.lineDashOffset = -t / 60;
@@ -9054,6 +9057,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05bigfx', d: '5 ธ.ค.', items: ['🔥 งานใหญ่: ไอคอนกับหลอด % ลอยเหนือรถ/ชื่อคน เห็นชัดว่าช่วยแล้วขึ้นเท่าไหร่'] },
   { v: '2026-12-05misfun', d: '5 ธ.ค.', items: ['⚡ งานที่ต้องยืนรอ กลายเป็นมินิเกมตามอาชีพ (ขันน็อต ชัตเตอร์ เลือกยา แตะรัว)', '🎖️ ถึงเลเวลแล้วต้องสอบเลื่อนขั้นที่ NPC อาชีพ · 📖 เนื้อเรื่องอาชีพ 3 ตอน', '👥 งานใหญ่ประจำเมือง ช่วยกัน 2 คนขึ้นไปได้เงินก้อนโต', '⭐ จบภารกิจได้ 1–3 ดาว ได้ทิปและลูกค้าประจำ', '🔀 เหตุการณ์พลิกกลางภารกิจ ทางเลือกมีผลกับเงินและความดี', '🚑 หมออยู่นอกโรงพยาบาล เรียกรถโรงพยาบาลมารับกลับได้ (หน้าอาชีพ)'] },
   { v: '2026-12-05fix5', d: '5 ธ.ค.', items: ['🛏️ เตียงที่ย้ายไปชั้นบน นอนได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '🧸 ตู้คีบ: ขึ้นว่าได้ตุ๊กตาตรงกับที่ได้จริง', '🗺️ แผนที่: แตะตัวตึก/ป้ายชื่อบนแผนที่ได้เลย', '🐺 ร่างหมาป่า: ปุ่มเดินไม่ค้างแล้ว', '💡 ความอยากกิน: รูปขนมตรงกับในร้าน', '📷 พี่โฟกัส (ช่างภาพ) ย้ายออกมาจากหลังต้นไม้ ที่ลานหน้าศาลาประชาคม'] },
   { v: '2026-12-05rank', d: '5 ธ.ค.', items: ['🎖️ ทุกอาชีพเลื่อนขั้นได้ 6 ขั้นตามเลเวล (Lv.5/10/20/30/40) ชื่อขั้นของแต่ละอาชีพเอง เช่น พลตำรวจ → ผู้การ, ลูกมือ → เชฟมิชลิน', '💰 เงินเดือนฐานตามขั้น 50–700 LC/วัน ได้อัตโนมัติตอนทำงานครั้งแรกของวัน (ดูได้ที่ 💼 งานของฉัน)'] },
