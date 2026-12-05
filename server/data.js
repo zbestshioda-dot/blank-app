@@ -25,7 +25,7 @@ const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, 
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
 const YX0 = RX0 + 10 * 18 + 4;                           // home yards (one per house) start here: 4 per row
-const W = YX0 + 4 * 34, H = 215 + 4 * 18;   // (215 -> 287: four rows of big house ground floors that grow with the home level)   // (172 -> 215: three rows for the haunted house's copies)
+const HFLOOR_Y0 = 215 + 4 * 18, W = YX0 + 4 * 34, H = HFLOOR_Y0 + 8 * 18;   // (287 -> 431: eight rows of big upper floors)   // (215 -> 287: four rows of big house ground floors that grow with the home level)   // (172 -> 215: three rows for the haunted house's copies)
 //   // (125 -> 172: room for the floors and yards of houses 13-24)   // rows 90+ : the town's south district (amusement park + football ground)                          // 6 columns of interiors + 4 columns of upstairs floors (house expansions) + the yards
 
 // ---------------------------------------------------------------- grid helpers
@@ -776,9 +776,11 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
 {
   let fslot = 0;
   for (const g of ROOMS.filter(r => r.rk === 'house')) for (let fl = 2; fl <= HOUSE_FLOORS; fl++) {
-    const RW = 14, RH = 10, rx = RX0 + 6 * 18 + (fslot % 4) * 18, ry = 1 + Math.floor(fslot / 4) * 14; fslot++;
-    rect(rx, ry, RW, RH, '#'); rect(rx + 1, ry + 1, RW - 2, RH - 2, 'i');
-    const room = { ...g, id: `${g.id}_f${fl}`, floor: fl, x: rx, y: ry, w: RW, h: RH,
+    // 🏡 upper floors grow with the home level too: built big (HROOM) in their own rows under the ground floors, the old 14x10 frame at (fx, fy)
+    const RW = HROOM.w, RH = HROOM.h, X0 = RX0 + (fslot % 6) * 28 + 1, Y0 = HFLOOR_Y0 + Math.floor(fslot / 6) * 18 + 1; fslot++;
+    rect(X0, Y0, RW, RH, '#'); rect(X0 + 1, Y0 + 1, RW - 2, RH - 2, 'i');
+    const rx = X0 + HROOM.fx, ry = Y0 + HROOM.fy;   // the furniture frame (stairs, windows, saved positions)
+    const room = { ...g, id: `${g.id}_f${fl}`, floor: fl, x: X0, y: Y0, w: RW, h: RH, fx: HROOM.fx, fy: HROOM.fy,
       spawn: { x: rx + STAIR_DOWN[0] - 1.4, y: ry + STAIR_DOWN[1] + .3 }, exit: { x: -99, y: -99 },
       furniture: [['f_window', rx + 4, ry + 1.1], ['f_window', rx + 10, ry + 1.1], ['~stairs_d', rx + STAIR_DOWN[0], ry + STAIR_DOWN[1]]] };
     ROOMS.push(room);

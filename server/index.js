@@ -5249,7 +5249,7 @@ function act(a, m) {
       if (!cd(a, 'door', 800, true)) return;
       standUp(a);
       const st = D.STATIONS.find(x => x.type === 'hstair' && x.idx === i && x.fl === to && (s.down ? !x.down : x.down));
-      return st ? teleport(a, st.x + (s.down ? (st.x < r.x + 7 ? 1.3 : -1.3) : -1.4), st.y - .1) : teleport(a, r.spawn.x, r.spawn.y);
+      return st ? teleport(a, st.x + (s.down ? (st.x < r.x + (r.fx || 0) + 7 ? 1.3 : -1.3) : -1.4), st.y - .1) : teleport(a, r.spawn.x, r.spawn.y);
     }
     case 'hbed.sleep': {
       const i = s.idx, sp = !!houses[i] && !tenants[i] && a.spouse?.login === lk(houses[i]), own = (houses[i] === a || sp) && !tenants[i], rent = tenants[i] === a;   // 💞 a spouse sleeps there like the owner
@@ -8223,8 +8223,8 @@ function onMessage0(ws, raw) {
             markMe(a); wdAt = 0; return;
           }
         } else if (fl < 1 || fl > 1 + (a.hlv || 0)) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
-        else { const R = fl === 1 ? D.houseRect(HU.lvOf(a, D.HOME_LV)) : { x0: 0, x1: 14, y0: 0 };   // 🏡 the ground floor grows with the home level
-          if (!(x >= R.x0 + .7 && x <= R.x1 - .7 && y >= R.y0 + 1.2 && y <= 9.5)) return toast(a, fl === 1 ? 'ตรงนี้ยังไม่ได้ขยาย · อัปเกรดบ้านที่คุณจิ๋มเพื่อขยายห้อง' : 'วางตรงนี้ไม่ได้', '⚠️', false); }
+        else { const R = D.houseRect(HU.lvOf(a, D.HOME_LV));   // 🏡 every floor grows with the home level
+          if (!(x >= R.x0 + .7 && x <= R.x1 - .7 && y >= R.y0 + 1.2 && y <= 9.5)) return toast(a, 'ตรงนี้ยังไม่ได้ขยาย · อัปเกรดบ้านที่คุณจิ๋มเพื่อขยายห้อง', '⚠️', false); }
         if (k === 'sbed' && fl !== 1) return toast(a, 'เตียงประจำบ้านวางได้เฉพาะชั้น 1', '🛏️', false);
         a.fpos[k] = [fl, Math.round(x * 20) / 20, Math.round(y * 20) / 20, turnOf(fd, m.flip)];
         if (k === 'sbed') syncBed(a);
