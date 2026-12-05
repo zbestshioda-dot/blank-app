@@ -1,6 +1,6 @@
 'use strict';
 // 🎖️ career ranks + base salary: every career climbs 6 ranks by job level; the base salary is paid once a Thai day, on the first work of the day
-const RANKS = [[1, 'ฝึกหัด', 200], [5, 'ประจำ', 400], [10, 'ชำนาญการ', 700], [20, 'อาวุโส', 1100], [30, 'หัวหน้า', 1600], [40, 'ปรมาจารย์', 2500]];   // [from level, title, salary LC/day]
+const RANKS = [[1, 'ฝึกหัด', 50], [5, 'ประจำ', 100], [10, 'ชำนาญการ', 180], [20, 'อาวุโส', 300], [30, 'หัวหน้า', 450], [40, 'ปรมาจารย์', 700]];   // [from level, title, salary LC/day]
 const NO_SALARY = new Set(['none', 'beggar', 'monk']);   // the beggar must stay poor, the monk lives on alms
 const rankOf = L => { let i = 0; while (i + 1 < RANKS.length && L >= RANKS[i + 1][0]) i++; return i; };
 // what the career panel shows
