@@ -8973,6 +8973,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05notownfirst', d: '5 ธ.ค.', items: ['🛍️ ร้านสัตว์เลี้ยง เฟอร์นิเจอร์ และแฟชั่น: ของที่ยังไม่มีขึ้นก่อนเสมอ ของที่มีแล้วไปอยู่ท้าย'] },
   { v: '2026-12-05ofgrade2', d: '5 ธ.ค.', items: ['👗 ตู้เสื้อผ้า: ชุดมีสีกรอบ + ป้ายระดับความแรร์เหมือนในร้าน (ชุดรางวัล = หายาก)'] },
   { v: '2026-12-05ofgrade', d: '5 ธ.ค.', items: ['👗 ร้านแฟชั่น: ชุดมีสีกรอบ + ป้ายระดับความแรร์ (ธรรมดา → ตำนาน) แบบเดียวกับร้านสัตว์เลี้ยง/เฟอร์นิเจอร์'] },
   { v: '2026-12-05fav1', d: '5 ธ.ค.', items: [
@@ -9811,7 +9812,7 @@ function renderPanel(p) {
       return `<h2>🎓 มหาวิทยาลัย</h2><div class="sub">${hoursTxt('school')} · ลงทะเบียนที่นี่ แล้ว<b>นั่งเรียนที่โต๊ะเรียน</b>ตามเวลา · สอบใบขับขี่ย้ายไปที่โชว์รูมรถแล้ว</div><div class="list">${degRow}${rows}</div>`;
     }
     case 'pets': case 'petshop': {
-      const shopMode = p.kind === 'petshop', have = me.pets || [], ids = Object.keys(G.pets).filter(id => (!G.pets[id].until || !shopMode && (me.pets || []).includes(id)) && (!G.pets[id].adm || (me.pets || []).includes(id))).sort((a, b) => !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
+      const shopMode = p.kind === 'petshop', have = me.pets || [], ids = Object.keys(G.pets).filter(id => (!G.pets[id].until || !shopMode && (me.pets || []).includes(id)) && (!G.pets[id].adm || (me.pets || []).includes(id))).sort((a, b) => shopMode * (have.includes(a) - have.includes(b)) || !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
       const card = id => { const pt = G.pets[id], own = have.includes(id), on = me.pet === id;
         const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
         const nm = me.pnames?.[id], nameBtn = own && !shopMode ? favBtn('pet', id) + B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
@@ -10060,7 +10061,8 @@ function renderPanel(p) {
         return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ${fl ? 'พื้นบ้าน' : 'วอลเปเปอร์'}ซื้อครั้งเดียว ใช้ได้ทุกชั้น · เปลี่ยนได้ที่ 🛋️ จัดบ้าน › แท็บ 🟫 พื้น/ผนัง</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อน</div>'}
           <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
       }
-      const list = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft && (f.cat || 'basic') === tab).sort((a, b) => !!a[1].gem - !!b[1].gem || a[1].price - b[1].price);   // 💎 pieces last
+      const fown = ([k, f]) => !f.multi && me.furniture.some(x => fbase(x) === k);   // owned pieces sink to the end
+      const list = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft && (f.cat || 'basic') === tab).sort((a, b) => fown(a) - fown(b) || !!a[1].gem - !!b[1].gem || a[1].price - b[1].price);   // 💎 pieces last
       const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0, g = furnGrade(f);
         return `<div class="look fcard graded gr${g} ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
       return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ซื้อแล้วส่งเข้าคลังที่บ้าน จัดวางเองด้วยปุ่ม 🛋️ จัดบ้าน · ความสบายรวมสูงสุด ⭐30${own ? ` · บ้านเลขที่ ${me.house + 1} ความสบาย ⭐ <b>${me.comfort}</b>` : ''} · กด ℹ️ เพื่อดูคุณสมบัติเต็ม</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อเฟอร์นิเจอร์ได้</div>'}${furnDetailBox(p.fpick, st, own)}
@@ -10123,7 +10125,7 @@ function renderPanel(p) {
           const ok = ([id, o]) => (o.price || o.gems) && !o.nosale && (!o.adm || me.admin) && (!o.g || o.g === me.gender || (me.outfits || []).includes(id));
           const tabs = `<div class="tabs ftabs">${CT.map(([k, l]) => { const n = Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === k).length; return B(`${l} <i class="tcnt">${n}</i>`, { fn: 'qtab', set: { oc: k } }, oc === k ? 'primary' : ''); }).join('')}</div>`;
           const cost = o => o.gems ? 1e12 + ofGems(o) : o.price;
-          return `<div class="looks rshop">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([, x], [, y]) => oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y)).map(([id, o]) => {
+          return `<div class="looks rshop">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([i, x], [j, y]) => (me.outfits || []).includes(i) - (me.outfits || []).includes(j) || (oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y))).map(([id, o]) => {
           const has = (me.outfits || []).includes(id), on = me.outfit === id, g = ofGrade(o);
           return `<div class="look graded gr${g} ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}${TRYON && TRYON.of === id ? ' trying' : ''}"><canvas data-of="${id}" data-try="${id}" width="72" height="96"></canvas><small>${esc(ofName(o))}</small><span class="rtag r${g}">${RAR[g]}</span>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id }, ofSale(o) ? 'primary' : '')}</div>`;
         }).join('')}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
