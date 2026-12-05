@@ -104,7 +104,7 @@
   };
   // texts that contain numbers etc.
   const PAT = [
-    [/^เลเวล (\d+)$/, 'Level $1'], [/^Lv\.? ?(\d+)$/, 'Lv $1'], [/^(\d+) วัน$/, '$1 days'], [/^(\d+) ชม\.?$/, '$1 h'], [/^(\d+) นาที$/, '$1 min'], [/^(\d+\/\d+) · แตะเพื่อไปต่อ$/, '$1 · tap to continue'], [/^(.+?) (\+\d+.*)$/, (_, a, b) => tr(a) + ' ' + b],
+    [/^เลเวล (\d+)$/, 'Level $1'], [/^Lv\.? ?(\d+)$/, 'Lv $1'], [/^(\d+) วัน$/, '$1 days'], [/^(\d+) ชม\.?$/, '$1 h'], [/^(\d+) นาที$/, '$1 min'], [/^(\d+\/\d+) · แตะเพื่อไปต่อ$/, '$1 · tap to continue'], [/^(.+?) (\+\d+.*)$/, (_, a, b) => tr(a) + ' ' + tr(b)],
     // server notices with numbers / names in them
     [/^เงินไม่พอ \(ต้องใช้ (.+)\)$/, 'Not enough money (need $1)'], [/^เพชรไม่พอ \(ต้องใช้ (.+)\)$/, 'Not enough gems (need $1)'],
     [/^เพชรไม่พอ ต้องใช้ (.+) \(มี (.+)\)$/, 'Not enough gems: need $1 (you have $2)'], [/^เหรียญโบราณไม่พอ \(ต้องใช้ (.+)\)$/, 'Not enough ancient coins (need $1)'],
@@ -120,6 +120,8 @@
     [/^คำใบ้: (.+)$/s, (_, n) => 'Hint: ' + tr(n)], [/^บท (\d+): (.+)$/s, (_, c, n) => 'Ch ' + c + ': ' + tr(n)], [/^(.+) · รอบ (\d+)$/, (_, n, r) => tr(n) + ' · run ' + r],
     [/^🔥 คอมโบ (\d+) · เร็ว x2$/, '🔥 Combo $1 · speed x2'], [/^⚡ (\d+) · เร็ว x1\.5$/, '⚡ $1 · speed x1.5'], [/^💪 ตรงจังหวะ (\d+) ครั้งติด! เยี่ยมมาก$/, '💪 $1 on the beat in a row! Great'],
     [/^ซื้อ ?(\S*?)([฀-๿].*?) ?แล้ว(.*)$/, (_, i, n, r) => { const t = tr(n); return t === n ? _ : 'Bought ' + i + t + tr(r); }],
+    // last: a text with a trailing ·, a quest name + its count (only when the name has English)
+    [/^(.+?) ·$/, (_, a) => tr(a) + ' ·'], [/^(\D+?) (\d[\d,]*)( .*)?$/, (_, a, n, r) => { const t = tr(a); return t === a ? _ : t + ' ' + n + (r ? ' ' + tr(r.trim()) : ''); }],
   ];
   const TH = /[฀-๿]/, LEAD = /^([^฀-๿A-Za-z0-9(←‹]*)(.*?)$/su;
   const cache = new Map();
