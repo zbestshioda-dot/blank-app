@@ -1488,7 +1488,7 @@ setInterval(() => {
 // a v2 newcomer's first day: which HUD buttons show. ['cur', k] = from when step k is the current one (or done);
 // ['done', k] = once step k is done; 'end' = after the whole path. Anything not listed is always shown.
 const NB_N = [1, 3, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, fish ×3, sell, chat, buy, egg name, first job)
-const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], cbOpen: ['cur', 3], emoBtn: 'end', evBtn: 'end', eyeBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end' };
+const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], cbOpen: ['cur', 3], emoBtn: 'end', evBtn: 'end', eyeBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end', goHomeBtn: 'end' };
 function hudVisible(id, p, done) {
   const r = NB_HUD[id]; if (!r || done) return true;
   if (r === 'end') return false;
@@ -9059,6 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05nbhud', d: '5 ธ.ค.', items: ['🌱 ผู้เล่นใหม่วันแรก: หน้าจอโล่งขึ้น ปุ่มอิโมจิ/พัก/กลับบ้านซ่อนไว้ก่อน ค่อยโผล่ตามภารกิจมือใหม่'] },
   { v: '2026-12-05freetool', d: '5 ธ.ค.', items: ['🎁 อุปกรณ์อาชีพชิ้นแรกฟรี! รับได้ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (คนละ 1 ชิ้น)'] },
   { v: '2026-12-05easyfish', d: '5 ธ.ค.', items: ['🎣 ผู้เล่นใหม่: ปลา 3 ตัวแรกกินเบ็ดไว ไม่หลุด ได้ปลาแน่นอน'] },
   { v: '2026-12-05offpay', d: '5 ธ.ค.', items: ['⚖️ พนักงานบริษัท: ค่าส่งเอกสารปรับเหลือ 40% (เดิมได้มากกว่าอาชีพอื่นหลายเท่า) · กำลังปรับให้ทุกอาชีพได้ใกล้เคียงกัน'] },

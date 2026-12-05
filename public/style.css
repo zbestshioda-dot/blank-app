@@ -2697,8 +2697,8 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 
 /* 🎯 button layout: hide run & more, show rest in more's slot and emo in run's slot */
 #runBtn,#moreBtn,body.tui #runBtn,body.tui #moreBtn{display:none!important}
-#restBtn,body.tui #restBtn:not(.hidden){display:flex!important;right:19px!important;bottom:100px!important;width:50px!important;height:50px!important}
-#emoBtn,body.tui #emoBtn:not(.hidden){display:flex!important;right:19px!important;bottom:158px!important;width:50px!important;height:50px!important}
+#restBtn:not(.nbHide),body.tui #restBtn:not(.hidden):not(.nbHide){display:flex!important;right:19px!important;bottom:100px!important;width:50px!important;height:50px!important}
+#emoBtn:not(.nbHide),body.tui #emoBtn:not(.hidden):not(.nbHide){display:flex!important;right:19px!important;bottom:158px!important;width:50px!important;height:50px!important}
 /* 💬 draggable chatbox resize grip */
 #chatBox{position:relative}
 #cbResize{position:absolute;top:2px;right:2px;z-index:5;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:rgba(255,214,140,.22);color:#ffd770;font-size:13px;line-height:1;cursor:nwse-resize;touch-action:none;display:grid;place-items:center}
