@@ -8457,7 +8457,7 @@ function fcChip() {
   if (!FCS.on) { c.classList.add('hidden'); return; }
   const left = Math.max(0, FCS.end - Date.now() - (G?.toff || 0)), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
   const t = `🏆🎣 แข่งตกปลา ${mm}:${String(ss).padStart(2, '0')}${FCS.me ? ` · อันดับ ${FCS.me.rank} (${FCS.me.kg.toFixed(2)} กก.)` : ' · ไปตกปลาเลย!'}`;
-  if (c.textContent !== t) c.textContent = t; c.classList.remove('hidden');
+  if (c.textContent !== t) c.textContent = t; c.classList.remove('hidden'); c._fit?.();
 }
 setInterval(() => { if (FCS.on) fcChip(); }, 1000);
 function fishCompPanel() {
@@ -9047,6 +9047,8 @@ function makeDrag(e, key) {
   const put = (x, y) => { x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); for (const [k, v] of Object.entries({ left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' })) e.style.setProperty(k, v, 'important'); return [x, y]; };   // (important: beats the phone layout's fixed top/right)
   try { const v = JSON.parse(localStorage.getItem(key) || 'null'); if (v) requestAnimationFrame(() => put(v[0], v[1])); } catch { }
   e.style.touchAction = 'none';
+  e._fit = () => { if (e.style.left && e.offsetWidth) put(parseFloat(e.style.left), parseFloat(e.style.top)); };   // pull back on screen (text grew, screen turned, was hidden when loaded)
+  addEventListener('resize', e._fit);
   e.addEventListener('pointerdown', ev => { const r = e.getBoundingClientRect(); drag = [ev.clientX - r.left, ev.clientY - r.top, ev.clientX, ev.clientY]; e._moved = false; try { e.setPointerCapture(ev.pointerId); } catch { } });
   e.addEventListener('pointermove', ev => { if (!drag) return; if (!e._moved && Math.hypot(ev.clientX - drag[2], ev.clientY - drag[3]) < 6) return; e._moved = true; const p = put(ev.clientX - drag[0], ev.clientY - drag[1]); try { localStorage.setItem(key, JSON.stringify(p)); } catch { } });
   e.addEventListener('pointerup', () => { drag = null; }); e.addEventListener('pointercancel', () => { drag = null; });
@@ -9057,7 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-05evsep', d: '5 ธ.ค.', items: ['📱 แอปมือถือใหม่ 🛋️ เฟอร์นิเจอร์: ซื้อของแต่งบ้านได้จากทุกที่ (ร้านต้องเปิดอยู่)', '📅 อีเวนต์ไม่ชนกันแล้ว: ซอมบี้/หมาป่า/รอยแยก รอให้อันอื่นจบก่อน', '🌑 รอยแยก 03:17 ย้ายเป็น พุธ/เสาร์ 21:00 (ไม่ชนแข่งตกปลา 20:00)'] },
+  { v: '2026-12-05evsep', d: '5 ธ.ค.', items: ['📱 แอปมือถือใหม่ 🛋️ เฟอร์นิเจอร์: ซื้อของแต่งบ้านได้จากทุกที่ (ร้านต้องเปิดอยู่)', '📅 อีเวนต์ไม่ชนกันแล้ว: ซอมบี้/หมาป่า/รอยแยก รอให้อันอื่นจบก่อน', '🎣 แถบแข่งตกปลาที่ปัดหลุดจอ กลับมาอยู่ในจอเองแล้ว', '🌑 รอยแยก 03:17 ย้ายเป็น พุธ/เสาร์ 21:00 (ไม่ชนแข่งตกปลา 20:00)'] },
   { v: '2026-12-05riftfix', d: '5 ธ.ค.', items: ['🌑 รอยแยก 03:17: ปิดสำเร็จแล้วป้ายหายเอง (ไม่ค้าง) · ย้ายป้ายลงมาไม่บังแถบด้านบน'] },
   { v: '2026-12-05bigfx', d: '5 ธ.ค.', items: ['🔥 งานใหญ่: ไอคอนกับหลอด % ลอยเหนือรถ/ชื่อคน เห็นชัดว่าช่วยแล้วขึ้นเท่าไหร่'] },
   { v: '2026-12-05misfun', d: '5 ธ.ค.', items: ['⚡ งานที่ต้องยืนรอ กลายเป็นมินิเกมตามอาชีพ (ขันน็อต ชัตเตอร์ เลือกยา แตะรัว)', '🎖️ ถึงเลเวลแล้วต้องสอบเลื่อนขั้นที่ NPC อาชีพ · 📖 เนื้อเรื่องอาชีพ 3 ตอน', '👥 งานใหญ่ประจำเมือง ช่วยกัน 2 คนขึ้นไปได้เงินก้อนโต', '⭐ จบภารกิจได้ 1–3 ดาว ได้ทิปและลูกค้าประจำ', '🔀 เหตุการณ์พลิกกลางภารกิจ ทางเลือกมีผลกับเงินและความดี', '🚑 หมออยู่นอกโรงพยาบาล เรียกรถโรงพยาบาลมารับกลับได้ (หน้าอาชีพ)'] },
