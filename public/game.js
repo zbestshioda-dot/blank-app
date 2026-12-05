@@ -7087,7 +7087,7 @@ function riftHud() {
   if (!RIFT || !RIFT.on) { el?.remove(); return; }
   if (!el) {
     el = document.createElement('div'); el.id = 'riftHud';
-    el.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:45;background:linear-gradient(135deg,#2e1065,#4c1d95);color:#fff;border:2px solid #f59e0b;border-radius:14px;padding:7px 12px;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px;min-width:250px;max-width:92vw;font-size:12px';
+    el.style.cssText = 'position:fixed;top:max(64px,34vh);left:50%;transform:translateX(-50%);z-index:45;background:linear-gradient(135deg,#2e1065,#4c1d95);color:#fff;border:2px solid #f59e0b;border-radius:14px;padding:7px 12px;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px;min-width:250px;max-width:92vw;font-size:12px';
     document.body.appendChild(el);
   }
   const pct = Math.max(0, Math.min(100, Math.round((RIFT.hp / Math.max(1, RIFT.maxHp)) * 100)));
@@ -9057,6 +9057,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05riftfix', d: '5 ธ.ค.', items: ['🌑 รอยแยก 03:17: ปิดสำเร็จแล้วป้ายหายเอง (ไม่ค้าง) · ย้ายป้ายลงมาไม่บังแถบด้านบน'] },
   { v: '2026-12-05bigfx', d: '5 ธ.ค.', items: ['🔥 งานใหญ่: ไอคอนกับหลอด % ลอยเหนือรถ/ชื่อคน เห็นชัดว่าช่วยแล้วขึ้นเท่าไหร่'] },
   { v: '2026-12-05misfun', d: '5 ธ.ค.', items: ['⚡ งานที่ต้องยืนรอ กลายเป็นมินิเกมตามอาชีพ (ขันน็อต ชัตเตอร์ เลือกยา แตะรัว)', '🎖️ ถึงเลเวลแล้วต้องสอบเลื่อนขั้นที่ NPC อาชีพ · 📖 เนื้อเรื่องอาชีพ 3 ตอน', '👥 งานใหญ่ประจำเมือง ช่วยกัน 2 คนขึ้นไปได้เงินก้อนโต', '⭐ จบภารกิจได้ 1–3 ดาว ได้ทิปและลูกค้าประจำ', '🔀 เหตุการณ์พลิกกลางภารกิจ ทางเลือกมีผลกับเงินและความดี', '🚑 หมออยู่นอกโรงพยาบาล เรียกรถโรงพยาบาลมารับกลับได้ (หน้าอาชีพ)'] },
   { v: '2026-12-05fix5', d: '5 ธ.ค.', items: ['🛏️ เตียงที่ย้ายไปชั้นบน นอนได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '🧸 ตู้คีบ: ขึ้นว่าได้ตุ๊กตาตรงกับที่ได้จริง', '🗺️ แผนที่: แตะตัวตึก/ป้ายชื่อบนแผนที่ได้เลย', '🐺 ร่างหมาป่า: ปุ่มเดินไม่ค้างแล้ว', '💡 ความอยากกิน: รูปขนมตรงกับในร้าน', '📷 พี่โฟกัส (ช่างภาพ) ย้ายออกมาจากหลังต้นไม้ ที่ลานหน้าศาลาประชาคม'] },

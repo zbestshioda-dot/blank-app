@@ -1272,7 +1272,7 @@ function riftFinish(won) {
     }
     const mvpNames = hits.slice(0, 3).map(h => h.name).join(', ') || '-';
     const msg = `🌅 ชาวเมือง ${rewarded} คนร่วมแรงปิดรอยแยก 03:17 สำเร็จ! MVP: ${mvpNames}`;
-    feed(msg); paperLog(msg); dirty = true;
+    feed(msg); paperAdd(msg); dirty = true;
   } else {
     feed('🌑 หมดเวลา! รอยแยก 03:17 ค่อยๆ จางหายไปเอง... รอบหน้ามารวมพลังกันใหม่นะชาวเมือง!');
   }
