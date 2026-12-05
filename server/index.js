@@ -2476,7 +2476,7 @@ function syncBed(a) {
   const p = a.fpos?.sbed, fl = p?.[0] || 1;
   if (fl !== 1) return;   // only the ground floor carries the sleep spot
   const x = p ? p[1] : 3.4, y = p ? p[2] : 3.3;
-  s.x = room.x + x; s.y = room.y + y + .4;
+  s.x = room.x + (room.fx || 0) + x; s.y = room.y + (room.fy || 0) + y + .4;
 }
 const fbase = k => String(k).split('#')[0];   // partition pieces can be owned many times: wdoor, wdoor#2, wdoor#3 ...
 const FURN_MULTI_MAX = 40;
@@ -8191,7 +8191,9 @@ function onMessage0(ws, raw) {
             const n = ySprinkle(a); if (n) toast(a, `สปริงเกลอร์รดน้ำผักให้แล้ว ${n} ช่อง 💦`, '💦');
             markMe(a); wdAt = 0; return;
           }
-        } else if (fl < 1 || fl > 1 + (a.hlv || 0) || !(x >= .7 && x <= 13.3 && y >= 1.2 && y <= 9.5)) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
+        } else if (fl < 1 || fl > 1 + (a.hlv || 0)) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
+        else { const R = fl === 1 ? D.houseRect(HU.lvOf(a, D.HOME_LV)) : { x0: 0, x1: 14, y0: 0 };   // 🏡 the ground floor grows with the home level
+          if (!(x >= R.x0 + .7 && x <= R.x1 - .7 && y >= R.y0 + 1.2 && y <= 9.5)) return toast(a, fl === 1 ? 'ตรงนี้ยังไม่ได้ขยาย · อัปเกรดบ้านที่คุณจิ๋มเพื่อขยายห้อง' : 'วางตรงนี้ไม่ได้', '⚠️', false); }
         if (k === 'sbed' && fl !== 1) return toast(a, 'เตียงประจำบ้านวางได้เฉพาะชั้น 1', '🛏️', false);
         a.fpos[k] = [fl, Math.round(x * 20) / 20, Math.round(y * 20) / 20, turnOf(fd, m.flip)];
         if (k === 'sbed') syncBed(a);

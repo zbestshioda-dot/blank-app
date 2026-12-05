@@ -1947,8 +1947,22 @@ const solid = (x, y) => G.solid.includes(tileAt(Math.floor(x), Math.floor(y)));
 // home yards: which zone a spot is in, and whether the owner has opened it up yet
 const yZone = (x, y) => clamp(Math.floor((x - 1) / G.yard.zw), 0, 2) + 3 * clamp(Math.floor((y - 1) / G.yard.zh), 0, 2);
 const yzOpen = (house, z) => G.yard.start.includes(z) || (wd?.houses?.[house]?.[9] || []).includes(z);
+// 🏡 house ground floors grow with the home level: the part not open yet is shut off (same sizes as server/data.js HOUSE_LV_SIZE)
+const HLV_SIZE = [[14, 10], [16, 10], [16, 11], [18, 11], [18, 12], [20, 12], [20, 13], [22, 14], [24, 15], [26, 16]];
+const hRect = lv => { const [w, h] = HLV_SIZE[Math.max(0, Math.min(9, (lv || 1) - 1))]; return { x0: 7 - w / 2, x1: 7 + w / 2, y0: 10 - h, y1: 10 }; };
+const hLv = house => Math.max(1, wd?.houses?.[house]?.[11] || 1);
+// what a tile of a big ground floor is at its home's level: '' open as built · 'void' shut · 'back' / 'side' the walls of the open part
+function hTile(rm, tx, ty) {
+  if (!rm || rm.rk !== 'house' || !rm.fx) return '';
+  const R = hRect(hLv(rm.house)), x = tx - rm.x - rm.fx, y = ty - rm.y - rm.fy;
+  if (x < R.x0 || x >= R.x1 || y < R.y0) return 'void';
+  if (y === R.y0) return R.y0 > -rm.fy ? 'back' : '';
+  if ((x === R.x0 || x === R.x1 - 1) && R.x0 > -rm.fx) return y < R.y1 - 1 ? 'side' : '';
+  return '';
+}
+const houseLocked = (x, y) => { const rm = roomGrid[Math.floor(y) * G.map.w + Math.floor(x)]; const k = hTile(rm, Math.floor(x), Math.floor(y)); return k === 'void' || k === 'back' || k === 'side'; };
 const yardLocked = (x, y) => { if (x < G.yard.x0) return false; const a = areaOf(x, y); return !!a?.yard && !yzOpen(a.house, yZone(x - a.x, y - a.y)); };
-const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r) || roomWalls.some(b => x + r > b[0] && x - r < b[1] && y + r > b[2] && y - r < b[3]); };
+const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || houseLocked(x - r, y - r) || houseLocked(x + r, y - r) || houseLocked(x - r, y + r) || houseLocked(x + r, y + r) || solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r) || roomWalls.some(b => x + r > b[0] && x - r < b[1] && y + r > b[2] && y - r < b[3]); };
 
 // ------------------------------------------------------------------ input
 const keys = {};
@@ -8936,6 +8950,9 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05hroom1', d: '5 ธ.ค.', items: [
+    '🏠 อัปเกรดบ้านแล้วห้องชั้น 1 ขยายใหญ่ขึ้นทุกขั้น (ขั้นสูงสุดกว้างเกือบ 2 เท่า)',
+  ] },
   { v: '2026-12-05free1', d: '5 ธ.ค.', items: [
     '⛽ ขับรถไม่เสียค่าน้ำมันแล้ว!',
     '🪪 ใบขับขี่สอบครั้งเดียว ใช้ได้ตลอดชีพ ไม่ต้องต่ออายุ',
@@ -10917,6 +10934,9 @@ function drawTile(ch, tx, ty, px, py, tm) {
   if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null;
   if (TXA && tx >= TXA.x && ty >= TXA.y && tx < TXA.x + TXA.w && ty < TXA.y + TXA.h && tex(ch === 'm' ? 'tx_g2' : ch === 'c' || ch === 'w' ? 'tx_g3' : 'tx_g1', tx, ty, px, py)) return;   // ☠️ poisoned ground
   const S = Math.ceil(TS) + 1;
+  const hk = ch === 'i' || ch === '#' ? hTile(roomGrid[ty * G.map.w + tx], tx, ty) : '';   // 🏡 a home's ground floor not open yet
+  if (hk === 'void') { ctx.fillStyle = '#1d1a22'; ctx.fillRect(px, py, S, S); return; }
+  if (hk) ch = '#';
   switch (ch) {
     case '.': { const v = hash(tx >> 1, ty >> 1); tex(v < .84 ? 'g_grass' : v < .92 ? 'g_grass_dots' : 'g_grass_flowers', tx, ty, px, py); return; }
     case 'm': tex(hash(tx >> 1, ty >> 1) < .9 ? 'g_grass3' : 'g_grass_dots', tx, ty, px, py); return;
@@ -10958,7 +10978,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case 'D': { tex('fl_wood', tx, ty, px, py); ctx.fillStyle = 'rgba(160,40,40,.55)'; ctx.fillRect(px + 2, py + TS * .2, TS - 4, TS * .6); return; }
     case '#': {
       const rm = roomGrid[ty * G.map.w + tx];
-      if (rm && ty === rm.y && tx > rm.x && tx < rm.x + rm.w - 1) {
+      if (rm && (hk === 'back' || !hk && ty === rm.y && tx > rm.x && tx < rm.x + rm.w - 1)) {
         // back wall: wallpaper with a faint pattern, a chair rail, a darker wainscot and a skirting board
         if (rm.rk === 'haunt' && HG_WALL.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_WALL, (tx % 4) * 24, 0, 24, 96, px, py - TS, S, TS * 2); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(px, py + TS * .9, S, TS * .1); return; }   // 🏚️ painted teak planks
         const hw = rm.rk === 'house' ? G.shop.hwalls?.[houseStyle(rm)[1]] : rm.rk === 'haunt' ? { c: '#5b3f2c', pat: 'plank' } : null, c = hw?.c || WALL[rm.rk] || '#dddddd';   // 🏚️ the haunted house: old dark teak planks
@@ -11833,7 +11853,8 @@ function startPlace(k) {
   }
   const vw = G.shop.furniture[fbase(k)]?.vwall || 0, y0 = vw ? vw + 1 : 1.2;   // a vertical wall's top must stay inside the room
   const p0 = furnPos(wd.houses[r.house], k), here = p0 && p0[0] === (r.floor || 1);   // a piece already in this room starts where it stands
-  placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [.7, 13.3, y0, 9.5], x: here ? p0[1] : clamp(Math.round((m.x - r.x) * 2) / 2, 1, 13), y: here ? p0[2] : clamp(Math.round((m.y - r.y - .6) * 2) / 2, Math.max(1.5, y0), 9.3) };
+  const R = r.fx ? hRect(hLv(r.house)) : { x0: 0, x1: 14, y0: 0 }, fx = r.x + (r.fx || 0), fy = r.y + (r.fy || 0), Y0 = Math.max(y0, R.y0 + 1.2);   // 🏡 the open part of the floor
+  placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [R.x0 + .7, R.x1 - .7, Y0, 9.5], x: here ? p0[1] : clamp(Math.round((m.x - fx) * 2) / 2, R.x0 + 1, R.x1 - 1), y: here ? p0[2] : clamp(Math.round((m.y - fy - .6) * 2) / 2, Math.max(1.5, Y0), 9.3) };
   placeBar(k);
 }
 function placeBar(k) {
@@ -11885,7 +11906,8 @@ function placeTap(wx, wy) {
     placing.k = nk; placing.x = cx + 1.5; placing.y = cy + 1; placeBar(nk); return;
   }
   if (placing.cell) { placing.x = clamp(Math.floor(wx - r.x) + .5, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.floor(wy - r.y) + 1, placing.bx[2], placing.bx[3]); return layoutFurniture(); }
-  placing.x = clamp(Math.round((wx - r.x) * 4) / 4, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.round((wy - r.y + .3) * 4) / 4, placing.bx[2], placing.bx[3]); layoutFurniture();
+  const fx = r.x + (r.fx || 0), fy = r.y + (r.fy || 0);
+  placing.x = clamp(Math.round((wx - fx) * 4) / 4, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.round((wy - fy + .3) * 4) / 4, placing.bx[2], placing.bx[3]); layoutFurniture();
 }
 // can the piece in hand stand here? not poking into the room's walls, and not through a partition wall (nor a wall through furniture)
 const FLATF = sp => /rug|mat|carpet/.test(sp || '');
@@ -11970,7 +11992,7 @@ function addWall(f, sp, x, y) {               // solid pieces block a strip alon
 function layoutFurniture() {
   roomFurniture = []; roomWalls = []; myFurnHit = [];
   const hitAdd = (r, k, sp, pos) => { if (r.house !== me?.house) return; const a = atlas?.sprites?.[sp]; if (a) myFurnHit.push({ k, fl: pos[0], x: r.x + pos[1], y: r.y + pos[2], w: a[2] / atlas.tile, h: a[3] / atlas.tile }); };
-  for (const r of G.areas) {
+  for (let r of G.areas) {
     if (r.yard) {                              // the owner's garden pieces out in the yard (floor 9)
       const h = wd?.houses?.[r.house]; if (!h) continue;
       const soil = new Set(); for (const k of h[2]) { const p = furnPos(h, k); if (p && p[0] === 9 && G.shop.furniture[fbase(k)]?.tile) soil.add(`${Math.floor(p[1])},${Math.round(p[2]) - 1}`); }
@@ -11990,6 +12012,7 @@ function layoutFurniture() {
     for (const f of r.furniture || []) roomFurniture.push(cu && /^cs_\w+_min$/.test(f[0]) ? [f[0].replace(/_min$/, '_' + cu[1]), f[1], f[2]] : f);
     if (r.rk === 'house') {
       const h = wd?.houses?.[r.house], fl = r.floor || 1; if (!h) continue;
+      if (r.fx) r = { ...r, x: r.x + r.fx, y: r.y + r.fy };   // 🏡 big ground floors: furniture keeps the old 14x10 frame
       if (fl === 1) { const bs = G.stations.find(x => x.id === 'hbed' + r.house), bp = h[0] ? furnPos(h, 'sbed') : null; if (bs) { if (!h[0]) { bs.x = r.x + 3.4; bs.y = r.y + 3.7; } else if (bp && bp[0] === 1) { bs.x = r.x + bp[1]; bs.y = r.y + bp[2] + .4; } } }
       let aqi = 0;   // 🐠 the owner's fish fill the tanks in order
       for (const k of h[2]) {
@@ -12007,6 +12030,7 @@ const RT = { id: null, t0: 0, last: 0 };   // 🏪 the place's name shows big in
 const shortLbl = s => { s = String(s || '').split(' · ')[0]; return s.length > 16 ? s.slice(0, 15) + '…' : s; };   // room names: first part only, never long enough to cover buttons
 function drawRoomLabels(r, X, Y, t) {
   if (r.rk === 'haunt') return;   // in the dark house the status pill says it all
+  if (r.fx && hLv(r.house) < HLV_SIZE.length) { const R = hRect(hLv(r.house)); if (R.y0 + r.fy >= 2) sign(r.house === me?.house ? '🔒 อัปเกรดบ้านที่คุณจิ๋ม ห้องจะขยายใหญ่ขึ้น' : '🔒 ส่วนที่ยังไม่ได้ขยาย', (r.x + r.fx + 7) * TS + X, (r.y + r.fy + R.y0 - 1.6) * TS + Y, { size: TS * .26, bg: 'rgba(0,0,0,.55)' }); }
   if (RT.id !== r.id || t - RT.last > 1500) { RT.id = r.id; RT.t0 = t; } RT.last = t;
   if (RT.t0 === t && r.rk !== 'house') kBanner(shortLbl(r.label), '', 'place');   // same big title as walking into a town area
   const px = r.x * TS + X, py = r.y * TS + Y;

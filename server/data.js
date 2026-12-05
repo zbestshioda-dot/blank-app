@@ -25,7 +25,7 @@ const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, 
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
 const YX0 = RX0 + 10 * 18 + 4;                           // home yards (one per house) start here: 4 per row
-const W = YX0 + 4 * 34, H = 215;   // (172 -> 215: three rows for the haunted house's copies)
+const W = YX0 + 4 * 34, H = 215 + 4 * 18;   // (215 -> 287: four rows of big house ground floors that grow with the home level)   // (172 -> 215: three rows for the haunted house's copies)
 //   // (125 -> 172: room for the floors and yards of houses 13-24)   // rows 90+ : the town's south district (amusement park + football ground)                          // 6 columns of interiors + 4 columns of upstairs floors (house expansions) + the yards
 
 // ---------------------------------------------------------------- grid helpers
@@ -633,6 +633,12 @@ let slot = 0;
 // house expansions: every house owns rooms for floors 2 and 3 (unlocked by buying them), reached by stairs
 const HOUSE_FLOORS = 3, STAIR_UP = [12.6, 8.2], STAIR_DOWN = [12.6, 8.2], STAIR_UP2 = [1.4, 8.2];
 const FLOOR_PRICE = [0, 0, 60000, 150000];   // [floor] -> price to build it
+// 🏡 house ground floors are built at the biggest size (HROOM) in their own rows under everything; the home level decides how much of
+// it is open (HOUSE_LV_SIZE, grows out from the front door). Furniture keeps its old 14x10 frame: origin at (fx, fy) inside the room.
+const HROOM = { w: 26, h: 16, y0: 215, fx: 6, fy: 6 };
+const HOUSE_LV_SIZE = [[14, 10], [16, 10], [16, 11], [18, 11], [18, 12], [20, 12], [20, 13], [22, 14], [24, 15], [26, 16]];
+// open part of a ground floor at this level, in the old frame (same numbers the furniture uses): x0..x1, y0..y1 are the walls
+const houseRect = lv => { const [w, h] = HOUSE_LV_SIZE[Math.max(0, Math.min(HOUSE_LV_SIZE.length - 1, (lv || 1) - 1))]; return { x0: 7 - w / 2, x1: 7 + w / 2, y0: 10 - h, y1: 10 }; };
 function mkRoom(b) {   // one building's room (and its stations), in the next free slot
   if (!b.st) return;
   if (b.noSlot) {                       // a street counter added later: takes no room slot, so every other room keeps its place
@@ -640,9 +646,12 @@ function mkRoom(b) {   // one building's room (and its stations), in the next fr
     return;
   }
   const kind = b.rk || (b.house !== undefined ? 'house' : b.id);
-  const [RW, RH] = ROOM_SIZE[kind] || [14, 10];
+  const big = kind === 'house';        // 🏡 ground floors: their own big rows (the old slot stays used so other rooms keep their place)
+  const [RW, RH] = big ? [HROOM.w, HROOM.h] : ROOM_SIZE[kind] || [14, 10];
   if (b.id === 'cstore3') slot++;      // the removed cstore2's slot (between cstore and cstore3)
-  const rx = RX0 + (slot % 6) * 18, ry = 1 + Math.floor(slot / 6) * 14; slot++;
+  let rx = RX0 + (slot % 6) * 18, ry = 1 + Math.floor(slot / 6) * 14; slot++;
+  if (big) { rx = RX0 + (b.house % 6) * 28 + 1; ry = HROOM.y0 + Math.floor(b.house / 6) * 18 + 1; }
+  const ox = big ? HROOM.fx : 0, oy = big ? HROOM.fy : 0;   // furniture frame
   if (b.outdoor) {                     // served from the street: the counter is in front of the building (its room slot stays unused so other rooms keep their place)
     STATIONS.push({ id: b.st, type: b.st, label: b.label, icon: b.icon, x: b.x + b.w / 2, y: b.y + b.h + .45, r: 1.9, area: b.area || 'town' });
     return;
@@ -653,23 +662,23 @@ function mkRoom(b) {   // one building's room (and its stations), in the next fr
   const front = { x: b.x + b.w / 2 + (b.dx || 0), y: b.y + b.h };   // dx: the door sits off-centre in the picture
   const room = {
     id: 'r_' + b.id, kind: 'room', bld: b.id, rk: kind, house: b.house, label: b.label, icon: b.icon, area: b.area || 'town',
-    x: rx, y: ry, w: RW, h: RH, spawn: { x: rx + mx, y: ry + RH - 2.3 }, exit: { x: rx + mx, y: ry + RH - 0.5 },
+    x: rx, y: ry, w: RW, h: RH, spawn: { x: rx + mx, y: ry + RH - 2.3 }, exit: { x: rx + mx, y: ry + RH - 0.5 }, ...(big ? { fx: ox, fy: oy } : {}),
     outside: { x: front.x, y: front.y + 1.2 }, doorPt: { x: front.x, y: front.y + 0.32 }, hours: null,
   };
   ROOMS.push(room); b.room = room.id;
   const items = LAYOUT[b.layout || kind] || [];
-  room.furniture = items.map(([s, x, y, solid]) => [s, rx + x, ry + y]);
+  room.furniture = items.map(([s, x, y, solid]) => [s, rx + ox + x, ry + oy + y]);
   for (const [s, x, y, solid] of items) {
     if (solid === false || SOFT.test(s) || y < 1.3 || !ATLAS.sprites[s]) continue;
-    const w = SPR(s).w, row = ry + Math.floor(y - 0.45);
-    for (let i = Math.floor(rx + x - w / 2 + 0.3); i <= Math.floor(rx + x + w / 2 - 0.3); i++) if (get(i, row) === 'i') set(i, row, 'o');
+    const w = SPR(s).w, row = ry + oy + Math.floor(y - 0.45);
+    for (let i = Math.floor(rx + ox + x - w / 2 + 0.3); i <= Math.floor(rx + ox + x + w / 2 - 0.3); i++) if (get(i, row) === 'i') set(i, row, 'o');
   }
   STATIONS.push({ id: 'exit_' + b.id, type: 'exit', room: room.id, label: 'ออกนอกอาคาร', icon: '🚪', x: rx + mx, y: ry + RH - 0.55, r: 1.2 });
   STATIONS.push({ id: 'door_' + b.id, type: 'door', to: room.id, label: b.label, icon: b.icon, x: front.x, y: front.y + 0.6, r: 1.5, area: b.area || 'town', bld: b.id, house: b.house, renov: b.renov || undefined });
   if (kind === 'house') {
-    STATIONS.push({ id: 'hbed' + b.house, type: 'hbed', idx: b.house, room: room.id, label: 'เตียงนอน', icon: '🛏️', x: rx + 3.4, y: ry + 3.7, r: 1.4 });
-    STATIONS.push({ id: `hstair${b.house}_1`, type: 'hstair', idx: b.house, fl: 1, room: room.id, label: 'บันไดขึ้นชั้น 2', icon: '🪜', x: rx + STAIR_UP[0], y: ry + STAIR_UP[1] + .4, r: 1.1 });
-    room.furniture.push(['~stairs', rx + STAIR_UP[0], ry + STAIR_UP[1]]);
+    STATIONS.push({ id: 'hbed' + b.house, type: 'hbed', idx: b.house, room: room.id, label: 'เตียงนอน', icon: '🛏️', x: rx + ox + 3.4, y: ry + oy + 3.7, r: 1.4 });
+    STATIONS.push({ id: `hstair${b.house}_1`, type: 'hstair', idx: b.house, fl: 1, room: room.id, label: 'บันไดขึ้นชั้น 2', icon: '🪜', x: rx + ox + STAIR_UP[0], y: ry + oy + STAIR_UP[1] + .4, r: 1.1 });
+    room.furniture.push(['~stairs', rx + ox + STAIR_UP[0], ry + oy + STAIR_UP[1]]);
     return;
   }
   const s = { id: b.st, type: b.stype || b.st, label: b.label, icon: b.icon, room: room.id, x: rx + mx, y: ry + 2.6, r: 1.8 };
@@ -3324,5 +3333,5 @@ module.exports = { TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM,
   W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,
   areaAt, roomAt, blocked, DAY_MS, TIME_OFF, hourAt, dayAt, HOURS, isOpen, SHIFT,
   RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
-  VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
+  VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };
