@@ -6528,6 +6528,7 @@ const FN = {
   fs(m) { closePanel(); screenMode(m.mode); },
   toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); paintMute(); refreshPanel(true); },
   names() { const L = ['all', 'name', 'none']; NAME_MODE = L[(L.indexOf(NAME_MODE) + 1) % 3]; try { localStorage.setItem('lt_names', NAME_MODE); } catch { } refreshPanel(true); toast(NAME_TXT[NAME_MODE], '🏷️'); },
+  lang() { window.setLang?.(window.LT_LANG === 'en' ? 'th' : 'en'); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
   eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow'); localStorage.removeItem('lt_fxlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
@@ -8975,6 +8976,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05lang1', d: '5 ธ.ค.', items: ['🌐 เล่นเป็นภาษาอังกฤษได้แล้ว (ช่วงแรก): ⚙️ ตั้งค่า → 🌐 ภาษา / Language · แปลหน้าเข้าเกม ปุ่มหลัก เมนู และหน้าตั้งค่าก่อน ส่วนอื่นทยอยแปลเพิ่ม'] },
   { v: '2026-12-05boxrar', d: '5 ธ.ค.', items: ['📦 กล่องเก็บของ: ไอเทมมีสีตามระดับความแรร์ เรียงของแรร์ขึ้นก่อน'] },
   { v: '2026-12-05bagrar', d: '5 ธ.ค.', items: ['🎒 กระเป๋า: ไอเทมมีสีตามระดับความแรร์ เรียงของแรร์ขึ้นก่อนในแต่ละหมวด'] },
   { v: '2026-12-05pay20', d: '5 ธ.ค.', items: ['💰 รายได้จากงานทุกอาชีพเพิ่มขึ้น 20%', '🛋️ จัดบ้าน: เฟอร์นิเจอร์มีสีตามเกรด เรียงจากหรูสุดลงมา'] },
@@ -10459,6 +10461,7 @@ function renderPanel(p) {
         ${canFs ? '' : '<div class="sub">iPhone/iPad: กดแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดเกมจากไอคอนจะเต็มจอ</div>'}
       </div><div class="scard">
         <div class="srow"><span><b>🪪 ชื่อในเกม</b></span><b>${esc(me.name || '')}</b></div>
+        <div class="srow"><span><b>🌐 ภาษา / Language</b></span>${B(window.LT_LANG === 'en' ? 'English' : 'ไทย', { fn: 'lang' }, 'tgl on')}</div>
         ${G.gid ? (me.gmail ? `<div class="srow"><span><b>🔑 Google</b></span>${B('ผูกแล้ว ✓ · ยกเลิก', { t: 'glink', off: 1 }, 'spill ok')}</div><div class="sub">${esc(me.gmail)}</div>` : `<div class="srow"><span><b>🔑 Google</b><small>ย้ายเครื่องก็เข้าได้</small></span>${B('ผูกบัญชี Google', { fn: 'gLink' }, 'spill')}</div>`) : ''}
         <div class="secT">🔇 คนที่บล็อก</div>${(me.blk || []).length ? me.blk.map((n, i) => `<div class="srow"><span>${esc(n)}</span>${B('🔓 เลิกบล็อก', { t: 'block', op: 'off', i }, 'spill')}</div>`).join('') : '<div class="sub">ยังไม่ได้บล็อกใคร · แตะที่ตัวผู้เล่นแล้วกด 🔇 บล็อก หรือ 🚩 รายงาน ได้</div>'}
         ${me.admin ? `<div class="secT">👑 แอดมิน</div>${B('👑 เปิด God mode', { fn: 'open', kind: 'god' }, 'primary big')}` : ''}
