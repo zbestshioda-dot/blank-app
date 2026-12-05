@@ -49,7 +49,8 @@ async function loadAll() {
     try { const rows = JSON.parse(fs.readFileSync(SEED, 'utf8')); console.log('storage: restored ' + rows.length + ' records from ' + SEED); return rows; }
     catch (e) { console.error('seed unreadable:', e.message); }
   }
-  try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return []; }
+  if (!fs.existsSync(FILE)) return [];
+  return JSON.parse(fs.readFileSync(FILE, 'utf8'));   // a broken file throws: never open (and then save) an empty town over it
 }
 
 // records: array of plain objects with .name. In file mode `all` (every player) is written instead.

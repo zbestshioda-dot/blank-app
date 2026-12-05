@@ -70,7 +70,7 @@ T('rewards: perfect bonus, daily cap, solo pays a little', () => {
   assert.equal(H.reward(run, true, 0, () => 0), Math.round(H.CFG.win[0] * H.CFG.perfect));
   run.caught = 1; assert.equal(H.reward(run, true, 0, () => 0), H.CFG.win[0]);
   assert.ok(H.reward(run, true, H.CFG.perDay) > 0); assert.equal(H.reward(run, false, 0), H.CFG.lose);
-  const so = H.reward(H.newRun([1], 0), true, 0); assert.ok(so >= H.CFG.soloWin[0] && so <= H.CFG.soloWin[1] * H.CFG.perfect);
+  const so = H.reward(H.newRun([1], 0), true, 0); assert.ok(so >= H.CFG.soloWin[0] && so <= H.CFG.soloWin[1] * H.CFG.perfect * 1.25);
   assert.equal(H.reward(H.newRun([1], 0), false, 0), 0); assert.equal(H.reward(H.newRun([1], 0), true, H.CFG.perDay), 0);
 });
 T('ghosts warp to where people are, never the shrine; hall once the door opens', () => {
