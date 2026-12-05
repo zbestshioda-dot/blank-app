@@ -1243,6 +1243,7 @@ const recentToasts = new Map();
 function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + msg); toast(msg, icon); }   // keeps what is queued; it shows after this one   // time-critical (fishing cues): skip the newcomer queue
 function toastDrain() { toast.drainT = 0; const n = toast.q.shift(); if (n) toast(...n); if (toast.q.length && !toast.drainT) toast.drainT = setTimeout(toastDrain, Math.max(50, toast.busyUntil - performance.now() + 50)); }
 function toast(msg, icon = '✅', ok = true) {
+  msg = tr(msg);
   toast.q = toast.q || []; toast.busyUntil = toast.busyUntil || 0;
   // never stack the same message: identical text within 8 s is dropped
   const key = icon + msg, t0 = performance.now();
@@ -8976,6 +8977,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05lang2', d: '5 ธ.ค.', items: ['🌐 หน้าเข้าเกมมีปุ่มเลือกภาษา (มุมขวาบน)', '🌐 โหมดอังกฤษ: แปลเนื้อเรื่องตอนเริ่ม บทสอนเล่น และข้อความแจ้งเตือนที่พบบ่อยเพิ่มแล้ว'] },
   { v: '2026-12-05lang1', d: '5 ธ.ค.', items: ['🌐 เล่นเป็นภาษาอังกฤษได้แล้ว (ช่วงแรก): ⚙️ ตั้งค่า → 🌐 ภาษา / Language · แปลหน้าเข้าเกม ปุ่มหลัก เมนู และหน้าตั้งค่าก่อน ส่วนอื่นทยอยแปลเพิ่ม'] },
   { v: '2026-12-05boxrar', d: '5 ธ.ค.', items: ['📦 กล่องเก็บของ: ไอเทมมีสีตามระดับความแรร์ เรียงของแรร์ขึ้นก่อน'] },
   { v: '2026-12-05bagrar', d: '5 ธ.ค.', items: ['🎒 กระเป๋า: ไอเทมมีสีตามระดับความแรร์ เรียงของแรร์ขึ้นก่อนในแต่ละหมวด'] },
@@ -11684,14 +11686,14 @@ const TUT = () => [
 let tutStep = 0, tutPending = false, pendingDaily = null, tutFull = false;
 // 📖 opening story: a few talking faces right after the character is made, then the usual tutorial
 let storyStep = -1;
-const STORY = () => { const n = `<b>${esc(me?.name || 'คุณ')}</b>`; return [
-  ['office_f', 'พี่ฟ้า', `"${n} ชื่อเพราะจัง! ยินดีต้อนรับสู่<b>Lifetown ชีวิตนี้เลือกได้</b>นะ<br>ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน"`],
-  ['office_f', 'พี่ฟ้า', `"หมอบอกว่าน้องกระแทกหัว เลย<b>จำอะไรไม่ค่อยได้</b> ไม่ต้องห่วงนะ<br>ในกระเป๋ามีเงิน <b>${money(me?.money || 0)}</b> พอตั้งตัวได้"`],
+const STORY = () => [
+  ['office_f', 'พี่ฟ้า', `"{n} ชื่อเพราะจัง! ยินดีต้อนรับสู่<b>Lifetown ชีวิตนี้เลือกได้</b>นะ<br>ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน"`],
+  ['office_f', 'พี่ฟ้า', `"หมอบอกว่าน้องกระแทกหัว เลย<b>จำอะไรไม่ค่อยได้</b> ไม่ต้องห่วงนะ<br>ในกระเป๋ามีเงิน <b>{m}</b> พอตั้งตัวได้"`],
   ['office_f', 'พี่ฟ้า', `"เขาลือกันว่าใครเจอ<b>ที่ลับ 5 แห่ง</b>ในเมือง<br>จะรู้ความจริงว่าตัวเองมาที่นี่ได้ยังไง..."`],
   ['office_f', 'พี่ฟ้า', `"ก่อนอื่นต้องมีเงินกินข้าว! พี่พามาส่ง<b>ริมทะเลสาบ</b> แล้วนะ นี่<b>เบ็ด</b>ให้ยืม 🎣<br>เห็น<b>เงาปลาเรืองแสง</b>ตรงหน้าไหม? กดปุ่มใหญ่เหวี่ยงเบ็ดเลย!<br>สงสัยอะไร พี่ยืน<b>ข้างน้ำพุกลางเมือง</b> มาถามได้ตลอดเลย!"`],
-]; };
+];
 function showStory(i) {
-  const st = STORY(); storyStep = i; const [f, title, body] = st[i], face = /^[a-z]/.test(f) && FACES ? faceStyle(f, 96) : '';
+  const st = STORY(); storyStep = i; const [f, title, b0] = st[i], body = tr(b0).replace('{n}', `<b>${esc(me?.name || tr('คุณ'))}</b>`).replace('{m}', money(me?.money || 0)), face = /^[a-z]/.test(f) && FACES ? faceStyle(f, 96) : '';
   $('#tut').classList.remove('hidden');
   $('#tutBody').innerHTML = `<div class="storyPic">${face ? `<i class="qface" style="${face}"></i>` : `<span>${/^[a-z]/.test(f) ? '🙂' : f}</span>`}</div><h2>${esc(title)}</h2><p>${body}</p><div class="dots">${st.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
   $('#tutNext').textContent = i === st.length - 1 ? 'ไปกันเลย! →' : 'ต่อ →'; $('#tutSkip').textContent = 'ข้ามเรื่อง';
@@ -11703,7 +11705,7 @@ const tutSteps = () => tutFull || !nbDay1() ? TUT() : TUT_NB();
 const dailyWait = () => tutPending || nbQuiet() || !!(nbActive() && !(me.nb.p || []).some(Boolean));   // v2 newcomers: after the starter path (or tomorrow)
 function showTut(i = 0, full) {
   if (i === 0) tutFull = !!full;
-  tutStep = i; const steps = tutSteps(), [icon, title, body] = steps[i];
+  tutStep = i; const steps = tutSteps(), [icon, title, b0] = steps[i], body = tr(b0);
   $('#tut').classList.remove('hidden');
   $('#tutBody').innerHTML = `<div class="tutIcon">${icon}</div><h2>${esc(title)}</h2><p>${body}</p><div class="dots">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
   $('#tutNext').textContent = i === steps.length - 1 ? (nbDay1() && !tutFull ? '🎣 เริ่มตกปลาเลย!' : '🚀 เริ่มเลย! (พาไปซื้อเบ็ด)') : 'ถัดไป →';
@@ -11714,7 +11716,7 @@ $('#tutSkip').onclick = () => storyStep >= 0 ? endStory() : endTut();
 function btnTour(i = 0) {
   const S = [['#miniWrap', '🗺️ แผนที่', 'แตะดูทั้งเมือง แตะสถานที่ = มีลูกศรพาไป'], ['#bagBtn', '🎒 กระเป๋า', 'ของที่มี · กินอาหาร · ใช้ยา'], ['#phoneBtn', '📱 มือถือ', 'หางาน · เพื่อน · ร้านค้า · แอปต่างๆ'], ['#moreBtn', '⋯ เพิ่มเติม', 'วิ่ง · พัก · อิโมจิ'], ['#hamBtn', '☰ เมนู', 'ตั้งค่า · ข่าวอัปเดต · ดูวิธีเล่นซ้ำ']].filter(([q]) => $(q)?.offsetParent);
   document.getElementById('bTour')?.remove(); if (i >= S.length) { try { localStorage.setItem('lt_btour', '1'); } catch { } return; }
-  const [q, h, b] = S[i], r = $(q).getBoundingClientRect(), d = document.createElement('div'), pad = 6, below = r.top < innerHeight / 2;
+  const [q, h, b0] = S[i], b = tr(b0), r = $(q).getBoundingClientRect(), d = document.createElement('div'), pad = 6, below = r.top < innerHeight / 2;
   d.id = 'bTour'; d.innerHTML = `<i style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></i><div style="${below ? `top:${r.bottom + 14}px` : `bottom:${innerHeight - r.top + 14}px`};left:${clamp(r.left + r.width / 2 - 120, 8, innerWidth - 248)}px"><b>${h}</b><p>${b}</p><small>${i + 1}/${S.length} · แตะเพื่อไปต่อ</small></div>`;
   d.onclick = () => { FX.play('click'); btnTour(i + 1); }; document.body.appendChild(d);
 }
@@ -12899,6 +12901,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { nbFirstFish, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
+window.__lt = { nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();

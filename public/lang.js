@@ -60,10 +60,43 @@
     'วอลเปเปอร์': 'Wallpaper', 'ชื่อในเกม': 'Name', 'ย้ายเครื่องก็เข้าได้': 'Log in from any device', 'ผูกบัญชี Google': 'Link Google account',
     'คนที่บล็อก': 'Blocked players', 'เลิกบล็อก': 'Unblock', 'แอดมิน': 'Admin', 'เปิด God mode': 'Open God mode', 'รีเซ็ตตัวละคร (เริ่มใหม่)': 'Reset character (start over)',
     'รีเซ็ตตัวละคร': 'Reset character', 'PIN ของคุณ': 'Your PIN', 'ออกจากระบบ': 'Log out', 'ภาษา': 'Language',
+    // ── tutorial / opening story / button tour ──
+    'ยินดีต้อนรับสู่เมือง!': 'Welcome to town!', 'วิธีเดิน': 'How to walk', 'ภารกิจมือใหม่ 10 นาที': '10-minute starter quests', 'หลงทาง?': 'Lost?',
+    'ตัวคุณคือตัวละครที่มีป้ายชื่อ<b>สีเหลือง</b> คนอื่นในเมืองเป็นผู้เล่นจริงทั้งนั้น ทักทายกันได้เลย!': 'You are the character with the <b>yellow</b> name tag. Everyone else in town is a real player, so say hi!',
+    'มือถือ: <b>แตะจอยสติ๊กมุมซ้ายล่างแล้วลากนิ้ว</b> (หรือแตะพื้นที่อยากไป)<br>คอม: ปุ่ม <b>W A S D</b> หรือลูกศร · ใช้งาน/เข้าประตู: <b>ปุ่มกลมสีแดง</b> (คอม: E)': 'Phone: <b>touch the joystick at the bottom left and drag</b> (or tap where you want to go)<br>PC: <b>W A S D</b> or arrow keys · Use/enter doors: <b>the round red button</b> (PC: E)',
+    'ทำตามรายการ<b>ภารกิจมือใหม่</b>มุมซ้ายบน: ซื้อเบ็ด → ตกปลา → ขาย = <b>เงินก้อนแรก</b> → ซื้อของ → ทักทายเพื่อน<br>ทุกข้อได้รางวัลทันที ครบได้ 🥚 <b>ไข่สัตว์เลี้ยง</b> · แตะแต่ละข้อ ตัวละครจะเดินไปเอง': 'Follow the <b>starter quests</b> at the top left: buy a rod → fish → sell = <b>your first money</b> → buy something → greet a friend<br>Every step gives a reward right away; finish them all for a 🥚 <b>pet egg</b> · Tap a step and your character walks there',
+    'แตะ<b>แผนที่เล็ก</b>มุมขวาบน แล้วแตะสถานที่ จะมี<b>ลูกศรสีเหลือง</b>พาไป · หางานทำได้กับ NPC เจ้าหน้าที่ 💬 ตามร้านต่างๆ': 'Tap the <b>small map</b> at the top right, then tap a place and a <b>yellow arrow</b> will lead you · Get jobs from staff NPCs 💬 in the shops',
+    'ตัวคุณคือคนที่มีป้ายชื่อ<b>สีเหลือง</b><br>มี<b>เบ็ดในมือ</b>แล้ว! เห็น<b>เงาปลาเรืองแสง</b>ในน้ำตรงหน้าไหม?<br>กดปุ่มใหญ่ <b>🎣 เหวี่ยงเบ็ด</b> ได้เลย': 'You are the one with the <b>yellow</b> name tag<br>You have a <b>fishing rod</b>! See the <b>glowing fish shadow</b> in the water?<br>Press the big <b>🎣 Cast</b> button',
+    'เริ่มตกปลาเลย!': 'Start fishing!', 'เริ่มเลย! (พาไปซื้อเบ็ด)': 'Let\'s go! (to buy a rod)', 'ไปกันเลย! →': 'Let\'s go! →', 'ต่อ →': 'Next →', 'ข้ามเรื่อง': 'Skip story',
+    'พี่ฟ้า': 'Fah', 'คุณ': 'you',
+    '"{n} ชื่อเพราะจัง! ยินดีต้อนรับสู่<b>Lifetown ชีวิตนี้เลือกได้</b>นะ<br>ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน"': '"{n}, what a lovely name! Welcome to <b>Lifetown</b><br>Everyone who ends up here gets a new life"',
+    '"หมอบอกว่าน้องกระแทกหัว เลย<b>จำอะไรไม่ค่อยได้</b> ไม่ต้องห่วงนะ<br>ในกระเป๋ามีเงิน <b>{m}</b> พอตั้งตัวได้"': '"The doctor says you hit your head, so you <b>can\'t remember much</b>. Don\'t worry<br>You have <b>{m}</b> in your bag, enough to get started"',
+    '"เขาลือกันว่าใครเจอ<b>ที่ลับ 5 แห่ง</b>ในเมือง<br>จะรู้ความจริงว่าตัวเองมาที่นี่ได้ยังไง..."': '"They say whoever finds the <b>5 secret places</b> in town<br>will learn the truth about how they got here..."',
+    '"ก่อนอื่นต้องมีเงินกินข้าว! พี่พามาส่ง<b>ริมทะเลสาบ</b> แล้วนะ นี่<b>เบ็ด</b>ให้ยืม 🎣<br>เห็น<b>เงาปลาเรืองแสง</b>ตรงหน้าไหม? กดปุ่มใหญ่เหวี่ยงเบ็ดเลย!<br>สงสัยอะไร พี่ยืน<b>ข้างน้ำพุกลางเมือง</b> มาถามได้ตลอดเลย!"': '"First you need money for food! I brought you to the <b>lake</b>, here\'s a <b>rod</b> you can borrow 🎣<br>See the <b>glowing fish shadow</b>? Press the big button to cast!<br>Any questions, I\'m by the <b>fountain in the town center</b>, ask me anytime!"',
+    'แตะดูทั้งเมือง แตะสถานที่ = มีลูกศรพาไป': 'See the whole town; tap a place = an arrow leads you', 'ของที่มี · กินอาหาร · ใช้ยา': 'Your items · eat · use medicine',
+    'หางาน · เพื่อน · ร้านค้า · แอปต่างๆ': 'Jobs · friends · shops · apps', 'วิ่ง · พัก · อิโมจิ': 'Run · rest · emoji', 'ตั้งค่า · ข่าวอัปเดต · ดูวิธีเล่นซ้ำ': 'Settings · update news · how to play',
+    // ── common notices ──
+    'ลูกศรสีเหลืองจะพาไปหาน้าเล็ก ซื้อเบ็ดแล้วตกปลาหาเงินก้อนแรก!': 'The yellow arrow leads you to Uncle Lek. Buy a rod and fish for your first money!',
+    'เหวี่ยงแล้ว! รอทุ่นจม… แล้วกดปุ่มใหญ่': 'Cast! Wait for the float to sink… then press the big button', 'ไปต่อไม่ได้ มีอะไรขวางทางอยู่': 'Can\'t go on, something is in the way',
+    'ไม่มีใครอยู่ใกล้ๆ เดินเข้าไปใกล้คนที่อยากคุยก่อน': 'Nobody is nearby. Walk up to the person you want to talk to',
+    'เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน': 'Walk up to places (floating icons) to use them', 'เดินไปเองไม่ได้ ลองเดินเองตามลูกศร': 'Can\'t walk there automatically, follow the arrow',
+    'เหนื่อยเกินไป วิ่งไม่ไหว พักหรือกินอะไรก่อน': 'Too tired to run. Rest or eat something first', 'ยกเลิกการนำทางแล้ว': 'Directions cancelled',
+    'หิวมาก หิวนานๆ เลือดจะลด ถ้าหมดหลอดจะล้มนอนเป็นผัก รีบหาอะไรกิน': 'Very hungry! Staying hungry drains health, and at zero you collapse. Eat something soon',
+    'ไม่ได้นอนนานแล้ว นั่งพักหลับตา (😌) หรือนอนที่บ้าน ไม่งั้นจะป่วยเป็นอดนอน': 'You haven\'t slept in a while. Rest (😌) or sleep at home, or you\'ll get sick from lack of sleep',
+    'มีภารกิจใหม่แล้ว! ไปรับได้ที่ NPC อาชีพของคุณ': 'New mission! Get it from your job\'s NPC', '💬 มีข้อความใหม่ในมือถือ': '💬 New message on your phone',
+    'อัปเดตเสร็จแล้ว เล่นต่อได้เลย': 'Update done, keep playing', 'เปิดแจ้งเตือนแล้ว 🔔': 'Notifications on 🔔', 'เปิดแจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง': 'Couldn\'t turn on notifications, try again',
+    'โหมดถ่ายรูป: แตะ 🙈 มุมจอเพื่อแสดงปุ่มกลับมา': 'Photo mode: tap 🙈 in the corner to show buttons again', 'ล็อกจอแนวนอนแล้ว': 'Locked to landscape',
+    'อุปกรณ์นี้ล็อกแนวนอนไม่ได้ หมุนเครื่องเองได้เลย': 'This device can\'t lock landscape, just rotate it', 'เบราว์เซอร์นี้เปิดเต็มจอไม่ได้ (iPhone: แชร์ → เพิ่มไปยังหน้าจอโฮม)': 'This browser can\'t go full screen (iPhone: Share → Add to Home Screen)',
+    'พิมพ์ชื่อก่อนนะ': 'Type a name first', 'ใส่จำนวนเงินก่อน': 'Enter an amount first', 'ใส่จำนวนเงิน': 'Enter an amount', 'เลือกเพื่อนออนไลน์ก่อน': 'Pick an online friend first',
+    'พิมพ์คำว่า "รีเซ็ต" ในช่องยืนยันก่อน': 'Type "รีเซ็ต" in the confirm box first', 'เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง': 'Go into your house or garden first',
+    'แตะที่ตัวเฟอร์นิเจอร์ที่ต้องการย้าย': 'Tap the furniture you want to move', '📋 คัดลอกข้อความแชร์เรียบร้อย!': '📋 Share text copied!',
+    'โหลดระบบ Google ไม่ได้ ลองใหม่อีกครั้ง': 'Couldn\'t load Google, try again', '↩️ เลิกลองชุด กลับไปชุดเดิม': '↩️ Stopped trying on, back to your outfit',
+    '🎁 กิจกรรมล็อกอิน 7 วัน: มีรางวัลรอรับ! กด ☰ เมนู แล้วเลือก 🎁 7 วัน': '🎁 7-day login event: a reward is waiting! Open ☰ Menu and pick 🎁 7 days',
+    'ไม่ทราบ': 'Unknown', 'ไทย': 'Thai',
   };
   // texts that contain numbers etc.
   const PAT = [
-    [/^เลเวล (\d+)$/, 'Level $1'], [/^Lv\.? ?(\d+)$/, 'Lv $1'], [/^(\d+) วัน$/, '$1 days'], [/^(\d+) ชม\.?$/, '$1 h'], [/^(\d+) นาที$/, '$1 min'],
+    [/^เลเวล (\d+)$/, 'Level $1'], [/^Lv\.? ?(\d+)$/, 'Lv $1'], [/^(\d+) วัน$/, '$1 days'], [/^(\d+) ชม\.?$/, '$1 h'], [/^(\d+) นาที$/, '$1 min'], [/^(\d+\/\d+) · แตะเพื่อไปต่อ$/, '$1 · tap to continue'],
   ];
   const TH = /[฀-๿]/, LEAD = /^([^฀-๿A-Za-z0-9(←‹]*)(.*?)$/su;
   const cache = new Map();
@@ -78,15 +111,18 @@
     if (cache.size > 5000) cache.clear(); cache.set(s, r); return r;
   };
   window.tr = tr; window.LT_EN = EN;
+  const langBtn = () => { const b = document.getElementById('langBtn'); if (b) { b.textContent = L === 'en' ? '🌐 ภาษาไทย' : '🌐 English'; b.onclick = () => window.setLang(L === 'en' ? 'th' : 'en'); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', langBtn); else langBtn();
   if (L !== 'en') return;
 
   document.documentElement.lang = 'en';
+  for (const f of ['alert', 'confirm', 'prompt']) { const o = window[f]; window[f] = (m, ...a) => o.call(window, typeof m === 'string' ? tr(m) : m, ...a); }
   // canvas text (names over heads, signs, buildings)
   const P = CanvasRenderingContext2D.prototype;
   for (const f of ['fillText', 'strokeText', 'measureText']) { const o = P[f]; P[f] = function (s, ...a) { return o.call(this, typeof s === 'string' ? tr(s) : s, ...a); }; }
   // page text: translate text and tips whenever the game changes the page
   const ATTR = ['placeholder', 'title', 'aria-label'];
-  const doAttr = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v) { const t = tr(v); if (t !== v) e.setAttribute(a, t); } } };
+  const doAttr = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v) { const t = a === 'title' && v === 'ปิด' ? 'Close' : tr(v); if (t !== v) e.setAttribute(a, t); } } };
   const doText = n => { const v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t; };
   const skip = e => e.closest('script,style,textarea,[contenteditable="true"]');
   const doNode = n => {
