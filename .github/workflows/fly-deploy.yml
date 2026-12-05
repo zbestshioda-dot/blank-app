@@ -19,7 +19,7 @@ jobs:
         run: if [ -n "$FLY_API_TOKEN" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::FLY_API_TOKEN secret not set - skipping deploy"; fi
       - uses: actions/checkout@v4
         if: steps.tok.outputs.ok
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1   # 1.6, pinned: this step sees FLY_API_TOKEN
         if: steps.tok.outputs.ok
       - name: Remove the unused lifetown_data volume (players are in Postgres)
         if: steps.tok.outputs.ok

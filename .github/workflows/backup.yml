@@ -13,7 +13,7 @@ jobs:
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
     steps:
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1   # 1.6, pinned: this step sees FLY_API_TOKEN
       - name: Download players.json from the server
         run: |
           flyctl ssh sftp get /data/players.json players.json -a newlifetownth
