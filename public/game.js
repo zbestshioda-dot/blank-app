@@ -9059,6 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05nerf50', d: '5 ธ.ค.', items: ['⚖️ ปรับสมดุลเลเวลสูง: แข่งรถไรเดอร์ ฿300→฿1,180 ตามเลเวล (เดิมพุ่งถึง ฿10,000/ครั้ง) · อาจารย์สอนได้คงที่ขึ้น', '🍳 เชฟทำได้ทีละไม่เกิน 5 จาน · โบนัสเลเวลคิดเฉพาะค่าฝีมือ ไม่คูณค่าวัตถุดิบ', '🐄 ฟาร์มได้ของเพิ่มตามเลเวลสูงสุด +3 ชิ้น · 🚑 ค่าเคส ICU ลดลง'] },
   { v: '2026-12-05bedst', d: '5 ธ.ค.', items: ['🛏️ เตียงที่แถมมากับบ้าน เก็บเข้าคลังได้แล้ว (กด 📦 ในจัดบ้าน) · เก็บแล้วนอนที่บ้านไม่ได้จนกว่าจะวางกลับ'] },
   { v: '2026-12-05fix6', d: '5 ธ.ค.', items: ['👥 วงแดงงานใหญ่: ทำเสร็จแล้ววงหายทันที ไม่ค้าง 95%', '🛏️ เตียงที่แถมมากับบ้าน ย้ายไปชั้น 2 ขึ้นไปได้แล้ว (นอนได้ปกติ)', '💬 คอม: ลากย้ายกล่องแชทขึ้นลงได้ + ลากมุม ⤢ ขยายกล่องได้', '💼 พนักงานบริษัท: เลเวลสูงสุด 50 · ขั้น/สอบเลื่อนขั้น/เนื้อเรื่อง ใช้เลเวลเดียวกับที่เห็น (Lv.18 สอบขั้นต่อไปได้แล้ว)'] },
   { v: '2026-12-05evsep', d: '5 ธ.ค.', items: ['📱 แอปมือถือใหม่ 🛋️ เฟอร์นิเจอร์: ซื้อของแต่งบ้านได้จากทุกที่ (ร้านต้องเปิดอยู่)', '📅 อีเวนต์ไม่ชนกันแล้ว: ซอมบี้/หมาป่า/รอยแยก รอให้อันอื่นจบก่อน', '🎣 แถบแข่งตกปลาที่ปัดหลุดจอ กลับมาอยู่ในจอเองแล้ว', '🌑 รอยแยก 03:17 ย้ายเป็น พุธ/เสาร์ 21:00 (ไม่ชนแข่งตกปลา 20:00)'] },
@@ -9750,13 +9751,13 @@ function renderPanel(p) {
       return `<h2>🍜 ร้านอาหาร</h2><div class="sub">${hoursTxt('restaurant')} · <b>ซื้อตุนใส่กระเป๋า</b>ไว้กินทีหลังได้ (กดใช้ในกระเป๋า 🎒) · สั่งให้มาส่งได้ผ่านแอพในมือถือ 📱 · ของราคาถูกอาจทำให้🤢อาหารเป็นพิษ</div>${pick}<div class="list rlist">${rows}</div>`;
     }
     case 'kitchen': {
-      const cq = [1, 2, 5, 10, 20].includes(p.cq) ? p.cq : 1;   // 🍳 how many plates to cook in one go
+      const cq = [1, 2, 3, 5].includes(p.cq) ? p.cq : 1;   // 🍳 how many plates to cook in one go
       const rows = G.recipes.map(r => {
-        const out = G.items[r.id], mx = Math.min(20, ...Object.entries(r.in).map(([i, q]) => Math.floor((me.inv[i] || 0) / q))), n = Math.max(1, Math.min(cq, mx)), ok = mx >= 1;
+        const out = G.items[r.id], mx = Math.min(5, ...Object.entries(r.in).map(([i, q]) => Math.floor((me.inv[i] || 0) / q))), n = Math.max(1, Math.min(cq, mx)), ok = mx >= 1;
         const ing = Object.entries(r.in).map(([i, q]) => { const it = G.items[i], hv = me.inv[i] || 0, lack = hv < q * n; return `<span style="${lack ? 'color:#d94040' : 'color:#247a35'}">${it.icon}${esc(it.name)} ${hv}/${q * n}</span>`; }).join(' + ');
         return itemRow(r.id, B(me.cook ? 'กำลังทำ...' : `🔥 ทำ x${n} ⚡${12 + 6 * (n - 1)}`, { t: 'act', st, a: 'cook', rid: r.id, qty: n }, ok && !me.cook ? 'good' : '', !ok || !!me.cook), `วัตถุดิบ: ${ing}<br>${cookSteps(r)} · ขาย ~${money(out.base)}`);
       }).join('');
-      const cqTabs = `<div class="tabs"><span>ทำทีละ</span>${[1, 2, 5, 10, 20].map(k => B(`x${k}`, { fn: 'qtab', set: { cq: k } }, cq === k ? 'primary' : '')).join('')}</div>`;
+      const cqTabs = `<div class="tabs"><span>ทำทีละ</span>${[1, 2, 3, 5].map(k => B(`x${k}`, { fn: 'qtab', set: { cq: k } }, cq === k ? 'primary' : '')).join('')}</div>`;
       const ings = [...new Set(G.recipes.flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `${esc(it.name)} · มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
       return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🛒 วัตถุดิบ (ซื้อเตรียมก่อนทำ)</h3><div class="list">${ings}</div><h3>🍲 เมนูอาหาร</h3>${cqTabs}<div class="list">${rows}</div>`;
     }

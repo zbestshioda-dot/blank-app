@@ -4623,7 +4623,8 @@ function act(a, m) {
       const own = a.career === 'merchant' && it.kind === 'goods' || a.career === 'chef' && it.kind === 'meal' ? msat(a, id) : null;   // a merchant's restock sales only press their own price, not everyone's
       for (let i = 0; i < q; i++) { if (own) { total += npcBuyPrice(a, id, rate) * own[0]; own[0] = Math.max(0.55, own[0] * 0.985); } else { total += npcBuyPrice(a, id, rate); market[id].mult = Math.max(0.4, market[id].mult * 0.985); } }
       addItem(a, id, -q);
-      if ({ merchant: 'goods', farmer: 'crop', chef: 'meal' }[a.career] === it.kind && !it.ranch || a.career === 'rancher' && it.ranch) total *= jobPay(a) * (a.career === 'rancher' ? 1 + boost(a, 'rancher') : 1);   // your own trade's goods sell better the higher your job level
+      if (a.career === 'chef' && it.kind === 'meal') total += (jobPay(a) - 1) * Math.min(total, CHEF_MARGIN * q);   // 5 ธ.ค.: the level bonus counts the cook's fee only, not the ingredients
+      else if ({ merchant: 'goods', farmer: 'crop' }[a.career] === it.kind && !it.ranch || a.career === 'rancher' && it.ranch) total *= jobPay(a) * (a.career === 'rancher' ? 1 + boost(a, 'rancher') : 1);   // your own trade's goods sell better the higher your job level
       const got = earn(a, total); quest(a, 'sell', q);
       return toast(a, `ขาย ${it.icon}${it.name} x${q} ให้ NPC ได้ ${money(got)}${bidTop ? ` · NPC ให้ครึ่งราคาเพราะมีผู้เล่นรับซื้อชิ้นละ ${money(bidTop)} อยู่!` : ' (วางขายให้ผู้เล่นที่ตลาดกลางได้ราคาดีกว่ามาก)'}`, bidTop ? '📢' : '💰', !bidTop);
     }
@@ -4685,7 +4686,7 @@ function act(a, m) {
     case 'kitchen.cook': {                  // start a cooking battle: the ingredients come out of your bag onto the counter
       if (a.cook) return toast(a, 'กำลังทำออเดอร์อยู่ ทำให้เสร็จก่อนนะ', '🍳', false);
       const r = D.RECIPES.find(x => x.id === m.rid); if (!r) return;
-      const n = clamp(Math.floor(+m.qty) || 1, 1, 20);   // 🍳 cook several plates in one go
+      const n = clamp(Math.floor(+m.qty) || 1, 1, 5);   // 🍳 cook several plates in one go
       for (const [k, q] of Object.entries(r.in)) if ((a.inv[k] || 0) < q * n) return toast(a, 'วัตถุดิบไม่พอ', '🥬', false);
       if (!cd(a, 'cook', 1500) || !spend(a, 12 + 6 * (n - 1))) return;
       for (const [k, q] of Object.entries(r.in)) addItem(a, k, -q * n);
@@ -4763,7 +4764,7 @@ function act(a, m) {
       if (!cd(a, 'teach', 4000, true)) return;
       b.taughtT = now() + 60000; b.school.p = Math.min(.99, b.school.p + .35); markMe(b); joy(b, 2);
       toast(b, `อาจารย์${a.name}มาช่วยสอน! เข้าใจเร็วขึ้น คาบนี้ใกล้จบแล้ว`, '👩‍🏫');
-      const got = earn(a, (70 + 8 * lvl(a)) * jobPay(a) * (b.npc ? 1 : 1.3)); addXp(a); quest(a, 'work'); stat(a, 'taught');
+      const got = earn(a, 100 * jobPay(a) * (b.npc ? 1 : 1.3));   // 5 ธ.ค.: flat base (was 70+8*lvl on top of jobPay) addXp(a); quest(a, 'work'); stat(a, 'taught');
       return toast(a, `สอน ${b.name} เรียบร้อย ได้ค่าสอน ${money(got)}`, '👩‍🏫');
     }
     case 'rgate.use': {                       // 🐄 the ranch gate: anyone can open or close it (not on someone standing in it)
@@ -4784,7 +4785,7 @@ function act(a, m) {
       }
       if (t < r[s.k]) return toast(a, `ยังไม่พร้อม อีก ${Math.ceil((r[s.k] - t) / 1000)} วิ`, '⏳', false);
       if (!cd(a, 'rbarn', 1200)) return;
-      const it = D.ITEMS[W.item], n = W.n + Math.floor((lvl(a) - 1) / 4);
+      const it = D.ITEMS[W.item], n = W.n + Math.min(3, Math.floor((lvl(a) - 1) / 4));   // +1 per 4 levels, at most +3 (5 ธ.ค.)
       addItem(a, W.item, n); r[s.k] = 0; addXp(a, 1, 'rancher'); stat(a, 'ranch', n); quest(a, 'job_rancher'); markMe(a);
       const ex = W.extra && D.ITEMS[W.extra[0]]; if (ex) addItem(a, W.extra[0], W.extra[1]);
       return toast(a, `${W.got}ได้ ${it.icon}${it.name} x${n}${ex ? ` + ${ex.icon}${ex.name} x${W.extra[1]}` : ''} · เอาไปขายที่ตลาดกลาง ให้เชฟซื้อไปทำอาหาร`, s.icon);
@@ -4935,7 +4936,7 @@ function act(a, m) {
       if ((a.icuNext || 0) > now() && !(isAdmin(a) && a.god?.nocd)) return toast(a, `เคสถัดไปยังไม่เข้า รออีก ${Math.ceil((a.icuNext - now()) / 1000)} วินาที`, '⏳', false);
       if (!spend(a, D.ICU.energy)) return;
       const l = lvl(a, 'doctor'), base = D.ICU.pay[Math.min(l, D.ICU.pay.length) - 1];
-      a.mis = icuCase(a, pick(ICU_CASES), base * 2.2); markMe(a);
+      a.mis = icuCase(a, pick(ICU_CASES), base * 1.2); markMe(a);
       return toast(a, `🚨 ${a.mis.title} — ${a.mis.story}`, '🚑');
     }
     case 'icu.quit': { if (a.mis?.kind === 'icu') { a.mis = null; a.icuNext = now() + D.ICU.next / 2; markMe(a); toast(a, 'ส่งต่อเคสให้หมอคนอื่นแล้ว', '🚑', false); } return; }
@@ -5680,7 +5681,7 @@ function rbAct(a, m) {
   if (foe.hp <= 0 || me.hp <= 0) {
     const won = foe.hp <= 0; a.rb = null;
     if (won) {
-      const pay = Math.round((120 + 40 * lvl(a)) * jobPay(a) * (1 + boost(a, 'rider')));
+      const pay = Math.round(250 * jobPay(a) * (1 + boost(a, 'rider')));   // 5 ธ.ค.: flat base (was 120+40*lvl on top of jobPay: ~10k a win at Lv50)
       earn(a, pay); addXp(a, 1); stat(a, 'rbwin'); joy(a, 6);
       ev.push({ who: 'me', text: `${foe.name} หมดแรงใจ! ${b.cust} เลือกคุณ · ได้ค่าส่ง+ทิป ${money(pay)}`, win: 1 });
     } else { a.energy = Math.max(0, a.energy - 5); joy(a, -3); ev.push({ who: 'foe', text: `${me.name} หมดแรงใจ... ${foe.name} แย่งลูกค้าไปได้`, lose: 1 }); }
