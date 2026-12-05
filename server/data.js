@@ -315,6 +315,10 @@ const HOME_WALLS = {
   sky: { name: 'ฟ้าสดใส', c: '#c9def0', price: 2500 }, mint: { name: 'เขียวมิ้นท์', c: '#cfe8d8', price: 2500 }, lemon: { name: 'เหลืองมะนาว', c: '#f6ecb0', price: 2500 },
   lilac: { name: 'ม่วงลาเวนเดอร์', c: '#ddd0ee', price: 3000 }, sage: { name: 'เขียวเสจ', c: '#b9c9a4', price: 3000 }, plank: { name: 'ไม้ระแนง', c: '#a87a52', price: 5000, pat: 'plank' },
   brick: { name: 'อิฐแดงลอฟท์', c: '#b5654a', price: 5000, pat: 'brick' }, navy: { name: 'กรมท่าหรู', c: '#3c4a6b', price: 6000 }, gold: { name: 'ทองหรูหรา', c: '#e2c37a', price: 15000, pat: 'damask' } };
+// 🏡 home upgrade levels (tools/add_house_up.py): price = cost to reach that level; everyone starts in the cabin
+const HOME_LV = [['กระท่อมไม้ซุง', 0], ['บ้านไม้มีระเบียง', 15000], ['บ้านทิวดอร์หลังคาส้ม', 35000], ['บ้านหินหลังคากรมท่า', 70000], ['คฤหาสน์หอนาฬิกา', 120000],
+  ['บ้านวิกตอเรียนอิฐแดง', 200000], ['วิลล่าเมดิเตอร์เรเนียน', 320000], ['ชาโตว์หลังคาฟ้า', 500000], ['ปราสาทหอระฆัง', 800000], ['พระราชวังคริสตัล', 1200000]]
+  .map(([name, price], i) => ({ spr: 'hu_' + (i + 1), name, price }));
 const HOME_STYLES = [['h_cottage1', 'กระท่อมไม้'], ['h_gable_red', 'หลังคาจั่วแดง'], ['h_cottage3', 'บ้านสวนอิฐ'], ['h_cottage2', 'บ้านหลังคาเขียว'], ['h_gable_blue', 'หลังคาจั่วฟ้า'], ['h_cottage4', 'บ้านพาสเทล']];
 {
   const X = HOUSING.x;
@@ -3320,5 +3324,5 @@ module.exports = { TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM,
   W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,
   areaAt, roomAt, blocked, DAY_MS, TIME_OFF, hourAt, dayAt, HOURS, isOpen, SHIFT,
   RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
-  VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
+  VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };

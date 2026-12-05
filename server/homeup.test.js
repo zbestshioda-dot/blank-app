@@ -1,0 +1,10 @@
+const assert = require('assert'); const H = require('./homeup');
+const LV = [{ name: 'a', price: 0 }, { name: 'b', price: 100 }, { name: 'c', price: 300 }];
+const a = { hown: { style: 2, tier: 0, paid: 0 } };
+assert.strictEqual(H.lvOf(a, LV), 1);
+assert.deepStrictEqual(H.next(a, LV), { lv: 2, price: 100, name: 'b' });
+assert.strictEqual(H.apply(a, LV).lv, 2); assert.strictEqual(a.hown.paid, 100); assert.strictEqual(a.hown.style, 2);
+H.apply(a, LV); assert.strictEqual(a.hown.lv, 3); assert.strictEqual(a.hown.paid, 400);
+assert.strictEqual(H.next(a, LV), null); assert.strictEqual(H.apply(a, LV), null);
+assert.strictEqual(H.lvOf({ hown: { lv: 99 } }, LV), 3); assert.strictEqual(H.lvOf({}, LV), 1);
+console.log('homeup ok');

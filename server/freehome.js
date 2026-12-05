@@ -14,7 +14,7 @@ function refund(a) {
 // no home (new, reset, sold): a free small home. -> true when one was given
 function give(a, style) {
   if (a.hown) return false;
-  a.hown = { style, tier: 0, paid: 0 }; a.hlv = 0; a.yz = []; a.fpos = {}; a.ycrops = {};
+  a.hown = { style, tier: 0, lv: 1, paid: 0 }; a.hlv = 0; a.yz = []; a.fpos = {}; a.ycrops = {};
   a.furniture = (a.furniture || []).filter(k => !/^gfield/.test(k));
   return true;
 }

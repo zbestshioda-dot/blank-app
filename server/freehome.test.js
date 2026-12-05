@@ -8,6 +8,6 @@ T('a paid big home gets its full price back once and keeps its floors', () => {
 });
 T('no home: nothing back, a free one is given', () => {
   const a = { money: 0, furniture: ['gfield', 'sofa'] }; assert.equal(F.refund(a), 0);
-  assert.ok(F.give(a, 1)); assert.deepEqual(a.hown, { style: 1, tier: 0, paid: 0 }); assert.deepEqual(a.furniture, ['sofa']); assert.ok(!F.give(a, 0));
+  assert.ok(F.give(a, 1)); assert.deepEqual(a.hown, { style: 1, tier: 0, lv: 1, paid: 0 }); assert.deepEqual(a.furniture, ['sofa']); assert.ok(!F.give(a, 0));
 });
 T('a home bought after (bigger tier) sells for 60% of what was paid', () => assert.equal(F.sellBack({ hown: { tier: 1, paid: 65000 } }), 39000));

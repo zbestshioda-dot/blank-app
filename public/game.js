@@ -8936,6 +8936,9 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05homeup1', d: '5 ธ.ค.', items: [
+    '🏡 บ้านอัปเกรดได้ 10 ขั้น! เริ่มจากกระท่อมไม้ซุง จนถึงพระราชวังคริสตัล อัปเกรดที่คุณจิ๋ม สำนักงานอสังหาฯ',
+  ] },
   { v: '2026-12-04ham1', d: '4 ธ.ค.', items: [
     '☰ ย้าย 👗 ตู้เสื้อผ้า 🐾 สัตว์เลี้ยง ⚙️ ตั้งค่า จากมือถือไปไว้ในปุ่ม ☰ เมนู',
   ] },
@@ -9973,20 +9976,21 @@ function renderPanel(p) {
       return `<h2>${it.icon} ${esc(it.name)}</h2><div class="sub"><span class="cd" data-t="${pl[1]}"></span></div>${B('🧺 เก็บเกี่ยว (⚡6)', { t: 'act', st, a: 'harvest' }, 'primary big')}`;
     }
     case 'estate': {
-      const tiers = G.homeTiers || [], styles = G.homeStyles || [], sty = Math.max(0, Math.min(styles.length - 1, p.hstyle ?? me.hown?.style ?? 0));
-      const pickStyle = `<div class="sub" style="margin-top:8px"><b>🎨 เลือกแบบบ้าน</b></div><div class="hStyles">${styles.map(([sp, nm], k) => `<button class="look ${k === sty ? 'on' : ''}" data-m='${JSON.stringify({ fn: 'qtab', set: { hstyle: k } })}'><canvas data-spr="${sp}" width="96" height="80"></canvas><small>${esc(nm)}</small></button>`).join('')}</div>`;
+      const LV = G.homeLv || [], lv = Math.max(1, Math.min(LV.length, me.hown?.lv || 1)), nx = LV[lv];
       const mineSlot = me.house >= 0, friends = [...P.values()].filter(o => o.id !== myId && !o.npc && (me.contacts || []).some(c => c.n === o.name));
       const visit = friends.length ? `<div class="sub" style="margin-top:10px"><b>👥 ไปเยี่ยมบ้านเพื่อน</b> (เพื่อนต้องบันทึกเบอร์คุณไว้ด้วย)</div><div class="list">${friends.map(o => itemRowRaw('🏡', esc(o.name), 'ออนไลน์อยู่', B('ไปเยี่ยม', { t: 'act', st, a: 'visit', id: o.id }, 'good'))).join('')}</div>` : '';
+      const card = (L, k, cls) => `<div class="look fcard ${cls}"><canvas data-spr="${L.spr}" width="96" height="80"></canvas><small>${k + 1}. ${esc(L.name)}</small><em>${k ? money(L.price) : 'ฟรี'}</em></div>`;
+      const ladder = `<div class="sub" style="margin-top:10px"><b>🏗️ ขั้นบ้านทั้งหมด</b> · อัปเกรดทีละขั้น ราคาแพงขึ้นเรื่อยๆ</div><div class="looks rshop">${LV.map((L, k) => card(L, k, k < lv ? 'on' : '')).join('')}</div>`;
       if (me.hown) {
-        const T = tiers[me.hown.tier || 0];
+        const cur = LV[lv - 1];
         return `<h2>🏡 สำนักงานอสังหาฯ</h2><div class="sub">${hoursTxt('estate')} · คุณจิ๋มดูแลบ้านทุกหลังในหมู่บ้าน</div>
-          <div class="jobbox ok">${T?.icon || '🏠'} <b>บ้านของคุณ: ${esc(T?.name || 'บ้าน')}</b> · แบบ "${esc(styles[me.hown.style]?.[1] || '')}"<br><small>${mineSlot ? '📍 ตอนนี้ตั้งอยู่ในหมู่บ้านแล้ว' : '📍 กดปุ่มด้านล่างเพื่อเรียกตั้งบ้านและวาร์ปกลับบ้านทันที'}</small>
+          <div class="jobbox ok">🏠 <b>บ้านของคุณ: ${esc(cur?.name || 'บ้าน')}</b> · ขั้น ${lv}/${LV.length}<br><small>${mineSlot ? '📍 ตอนนี้ตั้งอยู่ในหมู่บ้านแล้ว' : '📍 กด "พาไปบ้านฉัน" เพื่อเรียกตั้งบ้านในหมู่บ้าน'}</small>
           <div class="grid2" style="margin-top:6px">${B('🏠 พาไปบ้านฉัน', { t: 'act', st, a: 'home' }, 'primary')}${B('💰 ขายบ้านคืน', { fn: 'confirmSell', st }, 'warn')}</div></div>
-          ${pickStyle}${B(sty === me.hown.style ? 'แบบปัจจุบัน' : `🎨 เปลี่ยนเป็นแบบนี้ 3,000 LC`, { t: 'act', st, a: 'style', style: sty }, 'good', sty === me.hown.style)}${visit}`;
+          ${nx ? `<div class="sub" style="margin-top:8px"><b>⬆️ อัปเกรดขั้นต่อไป</b></div>${card(nx, lv, '')}${B(`⬆️ อัปเกรดเป็น ${nx.name} ${money(nx.price)}`, { t: 'act', st, a: 'upgrade' }, 'good big', me.money < nx.price)}` : '<div class="jobbox ok">👑 บ้านของคุณอัปเกรดสูงสุดแล้ว!</div>'}
+          ${ladder}${visit}`;
       }
-      const cards = tiers.map((T, k) => itemRowRaw(T.icon, `${esc(T.name)} · <b style="color:var(--acc)">${money(T.price)}</b>`, esc(T.desc), B('ซื้อ', { t: 'act', st, a: 'buy', tier: k, style: sty }, 'good', me.money < T.price))).join('');
-      return `<h2>🏡 สำนักงานอสังหาฯ</h2><div class="sub">${hoursTxt('estate')} · <b>ทุกคนมีบ้านของตัวเองได้</b> · บ้านของคุณจะไปตั้งในหมู่บ้านตอนที่คุณออนไลน์ (หมู่บ้านคือบ้านของคนที่อยู่ในเกมตอนนั้น)</div>
-        ${pickStyle}<div class="sub" style="margin-top:10px"><b>🏠 เลือกขนาดบ้าน</b></div><div class="list">${cards}</div>${visit}`;
+      return `<h2>🏡 สำนักงานอสังหาฯ</h2><div class="sub">${hoursTxt('estate')} · <b>ทุกคนรับบ้านกระท่อมได้ฟรี</b> แล้วค่อยอัปเกรดทีละขั้น · บ้านของคุณจะไปตั้งในหมู่บ้านตอนที่คุณออนไลน์</div>
+        ${LV[0] ? card(LV[0], 0, 'on') : ''}${B('🏠 รับบ้านกระท่อมฟรี', { t: 'act', st, a: 'buy', tier: 0, style: 0 }, 'good big')}${ladder}${visit}`;
     }
     case 'door': return houseDoor(STN(st), st);
     case 'furnshop': {
@@ -10415,8 +10419,8 @@ function houseDoor(s, st) {
   const [owner, cf, furn] = h, mine = me.house === i, friend = owner && !mine && (me.contacts || []).length >= 0;
   if (!owner) return `<h2>🌱 ที่ดินว่าง</h2><div class="sub">หมู่บ้านนี้เป็นบ้านของผู้เล่นที่ออนไลน์อยู่ · แปลงนี้ว่าง รอบ้านของผู้เล่นคนต่อไป</div><div class="jobbox">🏡 อยากมีบ้าน? ซื้อได้ที่ <b>คุณจิ๋ม สำนักงานอสังหาฯ</b> (ทางเข้าหมู่บ้าน) · ซื้อได้ทุกคน ไม่จำกัด${B('📍 พาไปหาคุณจิ๋ม', { fn: 'guide', key: 'estate' }, 'good')}</div>`;
   if (mine) {
-    const T = G.homeTiers?.[me.hown?.tier || 0];
-    return `<h2>🏠 บ้านของคุณ</h2><div class="sub">${T ? `${T.icon} ${T.name} · ` : ''}ความสบาย ⭐ <b>${me.comfort}</b> → พลังงานฟื้นเร็วขึ้น +${me.comfort * 3}% · บ้านจะตั้งอยู่ในหมู่บ้านตอนคุณออนไลน์ เพื่อนที่คุณบันทึกเบอร์ไว้เข้ามาเยี่ยมได้</div>
+    const T = G.homeLv?.[(me.hown?.lv || 1) - 1];
+    return `<h2>🏠 บ้านของคุณ</h2><div class="sub">${T ? `🏠 ${T.name} · ` : ''}ความสบาย ⭐ <b>${me.comfort}</b> → พลังงานฟื้นเร็วขึ้น +${me.comfort * 3}% · บ้านจะตั้งอยู่ในหมู่บ้านตอนคุณออนไลน์ เพื่อนที่คุณบันทึกเบอร์ไว้เข้ามาเยี่ยมได้</div>
       ${B('🚪 เข้าบ้าน', { t: 'enter', st }, 'primary big')}
       <div class="sub" style="margin-top:10px">🛋️ ซื้อเฟอร์นิเจอร์ที่ร้านเฟอร์นิเจอร์ แล้วกดปุ่ม 🛋️ จัดบ้าน · 🏗️ ต่อเติมชั้นได้ที่บันไดในบ้าน · 🔓 ขยายสวนได้ที่ป้ายในสวน</div>
       ${(me.keep || []).length ? `<div class="sub" style="margin-top:8px"><b>🎁 ของพิเศษจากรางวัลเข้าเกม</b> ${me.keep.map(k => `${G.shop.furniture[k].icon} ${G.shop.furniture[k].name}`).join(' · ')}</div>` : ''}`;
@@ -10703,10 +10707,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v56').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v57').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v56';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v57';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -10990,7 +10994,7 @@ function houseInfo(b) {
 function homeSprite(b) {
   const i = b.house ?? b.yhouse; if (i === undefined) return b.sprite;
   const h = wd?.houses?.[i]; if (!h || !h[0]) return b.house !== undefined ? '' : b.sprite;
-  return G.homeStyles?.[h[11]]?.[0] || b.sprite;
+  return G.homeLv?.[(h[11] || 1) - 1]?.spr || b.sprite;
 }
 function drawBuildingSprite(b, X, Y) {
   const sp = homeSprite(b);
