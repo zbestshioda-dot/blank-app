@@ -114,7 +114,8 @@
     [/^เลิกบล็อก (.+) แล้ว$/, 'Unblocked $1'], [/^ยังมี (.+) ไม่ครบ \((\d+\/\d+)\)$/, (_, n, k) => 'Not enough ' + tr(n) + ' (' + k + ')'],
     [/^ยังไม่ถึง(.+) · กด 📍 นำทางได้$/, (_, n) => 'Not at ' + tr(n) + ' yet · tap 📍 for directions'], [/^ต้องมาช่วง (.+) \(เวลาในเกม\)$/, 'Come between $1 (game time)'],
     [/^(.+) ปิดแล้ว \(เปิด (.+)\)$/, (_, n, h) => tr(n) + ' is closed (open ' + h + ')'], [/^ได้ ?(\S*?)([฀-๿].*?)(!)?$/, (_, i, n, x) => { const t = tr(n); return t === n ? _ : 'Got ' + i + t + (x || ''); }],
-    [/^(\d+) (มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)$/, (_, d, m) => d + ' ' + 'January February March April May June July August September October November December'.split(' ')['มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' ').indexOf(m)]],
+    [/^(\D*?)(\d+) (ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)$/, (_, p, d, m) => p + d + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')['ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ').indexOf(m)]],
+    [/^(\D*?)(\d+) (มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)$/, (_, p, d, m) => p + d + ' ' + 'January February March April May June July August September October November December'.split(' ')['มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' ').indexOf(m)]],
     [/^(\d+\/\d+) ▾ ดูทั้งหมด$/, '$1 ▾ See all'],
     [/^คำใบ้: (.+)$/s, (_, n) => 'Hint: ' + tr(n)], [/^บท (\d+): (.+)$/s, (_, c, n) => 'Ch ' + c + ': ' + tr(n)], [/^(.+) · รอบ (\d+)$/, (_, n, r) => tr(n) + ' · run ' + r],
     [/^🔥 คอมโบ (\d+) · เร็ว x2$/, '🔥 Combo $1 · speed x2'], [/^⚡ (\d+) · เร็ว x1\.5$/, '⚡ $1 · speed x1.5'], [/^💪 ตรงจังหวะ (\d+) ครั้งติด! เยี่ยมมาก$/, '💪 $1 on the beat in a row! Great'],
@@ -137,7 +138,9 @@
     if (t === undefined) { const k = core.match(LEAD); if (k && EN[k[2]] !== undefined) t = k[1] + EN[k[2]]; }
     if (t === undefined) for (const [re, to] of PAT) if (re.test(core)) { t = core.replace(re, to); break; }
     if (t === undefined || t === core) t = tplOf(core) ?? t;
+    if (t === undefined && core.includes(' · ')) { const ps = core.split(' · '), q = ps.map(x => tr(x)); if (q.some((x, i) => x !== ps[i])) t = q.join(' · '); }   // "ร้านอาหาร · 🎂 3 กุมภาพันธ์": each part on its own
     r = t === undefined ? s : m[1] + t + m[3];
+    if (r === s && window.LT_MISS) window.LT_MISS.add(core);   // tools/lang_probe.js collects what is still Thai
     if (cache.size > 5000) cache.clear(); cache.set(s, r); return r;
   };
   window.tr = tr; window.LT_EN = EN;
