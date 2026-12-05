@@ -2197,7 +2197,7 @@ function autoGuide(m) {
   else if (d < 1.1 && t > autoT) {                          // at a way point: go through it
     autoT = t + 1600; autoPath = null;
     const A = areaOf(m.x, m.y);
-    if (A?.kind === 'room') return send({ t: 'exit' });
+    if (A?.kind === 'room') return tg.st ? doAct(tg.st, 'go') : send({ t: 'exit' });
     const gt = G.stations.find(s => s.type === 'gate' && s.area === A?.id && Math.hypot(s.x - tg.x, s.y - tg.y) < .2);
     if (gt) return doAct(gt.id, 'go');
     const door = G.stations.find(s => s.type === 'door' && s.area === A?.id && Math.hypot(s.x - m.x, s.y - m.y) < s.r + .6);
@@ -4235,7 +4235,7 @@ function _auCoin(x, y, r, spin, al) {
   ctx.restore();
 }
 function drawWalkAuraBack(p, px, py, X, Y, t) {
-  const au = p.au; if (!au || p.npc || p._disg || ECO) return;
+  const au = p.au; if (!au || p.npc || p._disg) return;
   const tr = (p._auTr ||= []), wx = p.rx ?? p.x, wy = p.ry ?? p.y;
   const last = tr[tr.length - 1];
   if (!last || Math.hypot(wx - last.x, wy - last.y) > .24) {
@@ -4277,7 +4277,7 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
   ctx.restore();
 }
 function drawWalkAuraFront(p, px, py, t) {
-  const au = p.au; if (!au || p.npc || p._disg || ECO) return;
+  const au = p.au; if (!au || p.npc || p._disg) return;
   ctx.save();
   const baseT = t / 1000;
   if (au === 'sakura') {
@@ -9059,6 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05aurafix', d: '5 ธ.ค.', items: ['✨ ออร่าเดิน (รุ้ง ฯลฯ) ขึ้นแล้วบนมือถือ (เดิมโหมดประหยัดแบตซ่อนไว้)', '🧭 กดเดินไปที่ต่างๆ จากชั้น 2+ ของบ้าน: ลงบันไดเองก่อน ไม่ไปติดมุมห้อง', '📖 เนื้อเรื่องอาชีพตอนถัดไป: บอกชัดว่าต้องสอบเลื่อนขั้นที่ NPC ก่อน'] },
   { v: '2026-12-05nerf50', d: '5 ธ.ค.', items: ['⚖️ ปรับสมดุลเลเวลสูง: แข่งรถไรเดอร์ ฿300→฿1,180 ตามเลเวล (เดิมพุ่งถึง ฿10,000/ครั้ง) · อาจารย์สอนได้คงที่ขึ้น', '🍳 เชฟทำได้ทีละไม่เกิน 5 จาน · โบนัสเลเวลคิดเฉพาะค่าฝีมือ ไม่คูณค่าวัตถุดิบ', '🐄 ฟาร์มได้ของเพิ่มตามเลเวลสูงสุด +3 ชิ้น · 🚑 ค่าเคส ICU ลดลง'] },
   { v: '2026-12-05bedst', d: '5 ธ.ค.', items: ['🛏️ เตียงที่แถมมากับบ้าน เก็บเข้าคลังได้แล้ว (กด 📦 ในจัดบ้าน) · เก็บแล้วนอนที่บ้านไม่ได้จนกว่าจะวางกลับ'] },
   { v: '2026-12-05fix6', d: '5 ธ.ค.', items: ['👥 วงแดงงานใหญ่: ทำเสร็จแล้ววงหายทันที ไม่ค้าง 95%', '🛏️ เตียงที่แถมมากับบ้าน ย้ายไปชั้น 2 ขึ้นไปได้แล้ว (นอนได้ปกติ)', '💬 คอม: ลากย้ายกล่องแชทขึ้นลงได้ + ลากมุม ⤢ ขยายกล่องได้', '💼 พนักงานบริษัท: เลเวลสูงสุด 50 · ขั้น/สอบเลื่อนขั้น/เนื้อเรื่อง ใช้เลเวลเดียวกับที่เห็น (Lv.18 สอบขั้นต่อไปได้แล้ว)'] },
@@ -11601,7 +11602,7 @@ function nextHop(m, g) {
   if (g.player) { const p = P.get(g.player); if (!p) return null; tgt = { x: p.x, y: p.y, area: areaOf(p.x, p.y)?.id, label: p.name }; }
   if (curA.id === tgt.area) return { ...tgt, final: true };
   if (curA.rk === 'jail') return null;   // 🔒 no way out of the cell
-  if (curA.kind === 'room') return { x: curA.exit.x, y: curA.exit.y - 1, label: 'ทางออก', area: curA.id };
+  if (curA.kind === 'room') { const sd = curA.floor > 1 && G.stations.find(s => s.type === 'hstair' && s.down && s.room === curA.id); return sd ? { x: sd.x, y: sd.y, label: sd.label, area: curA.id, st: sd.id } : { x: curA.exit.x, y: curA.exit.y - 1, label: 'ทางออก', area: curA.id }; }   // upper house floors have no exit: down the stairs first
   const tMap = mapOf(tgt.area);
   if (tMap !== curA.id) {
     const gates = G.stations.filter(s => s.type === 'gate' && s.area === curA.id);

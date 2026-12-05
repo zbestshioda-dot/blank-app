@@ -6141,7 +6141,7 @@ function misAct(a, m) {
     if (m.mode === 'arc') {    // 📖 the career's story, one episode per rank
       const A = MISARC.ARC[car], ep = a.arcEp?.[car] || 0;
       if (!A || ep >= A.length) return toast(a, 'เล่นเนื้อเรื่องอาชีพนี้ครบทุกตอนแล้ว', '📖', false);
-      if (RANK.held(L, ok) < ep) return toast(a, `ตอนที่ ${ep + 1} ปลดล็อกเมื่อได้ขั้น${RANK.titleOf(car, ep)}`, '📖', false);
+      if (RANK.held(L, ok) < ep) return toast(a, `ตอนที่ ${ep + 1} ปลดล็อกเมื่อได้ขั้น${RANK.titleOf(car, ep)} · สอบเลื่อนขั้นที่ NPC อาชีพให้ผ่านก่อน`, '📖', false);
       arc = ep + 1; def = [`📖 ตอนที่ ${arc}: ${A[ep][0]}`, A[ep][1], A[ep][2], A[ep][3]];
     }
     if (!spend(a, 5)) return;
