@@ -4421,7 +4421,7 @@ function act(a, m) {
     case 'ride.play': {                    // amusement park: buy a ticket and get on (walking away gets you off)
       const R = D.RIDES[s.k]; if (!R) return;
       if (a.fun?.k === s.k) return toast(a, `คุณเล่น${R.name}อยู่แล้ว เดินออกเพื่อลง`, 'ℹ️', false);
-      const riders = [...online.values()].filter(o => o !== a && o.fun?.k === s.k);
+      const riders = [...online.values(), ...bots()].filter(o => o !== a && o.fun?.k === s.k);
       if (riders.length >= R.cap) return toast(a, `${R.name}เต็มแล้ว (${R.cap} คน) รอคิวสักครู่`, '⏳', false);
       if (R.price && !pay(a, R.price)) return;   // the park is free now
       const used = new Set(riders.map(o => o.fun.slot)); let slot = 0; while (used.has(slot)) slot++;
@@ -6474,6 +6474,18 @@ function standNear(area, x, y) {
   return best;
 }
 const stepAt = (st, d, stay, say) => { const s = ST[st]; if (!s) return null; const p = standNear(s.area, s.x, s.y + .8); return p && { area: s.area, x: p[0], y: p[1], d, stay, say, st }; };
+// 🪑🎠 a break like a player's: sit on a free town bench, or (tired) ride the park to win energy back
+const BOT_FUN = ['carousel', 'ferris', 'coaster'];
+function botRest(n, fun) {
+  if (fun) {
+    const k = pick(BOT_FUN), R = D.RIDES[k], used = [...online.values(), ...bots()].filter(o => o.fun?.k === k);
+    const s = ST['ride_' + k]; if (s && used.length < R.cap) { const p = standNear(s.area, s.x, s.y + 1.2); if (p) return { area: s.area, x: p[0], y: p[1], d: 'ride', k, st: s.id, stay: R.mins * 60 * rnd(.6, 1) }; }
+  }
+  const taken = new Set([...online.values()].map(o => o.seat).concat(bots().map(o => o.bot.seat)));
+  const seats = D.STATIONS.filter(s => s.type === 'seat' && s.area === n.area && !taken.has(s.id)).sort((a, b) => dist(a, n) - dist(b, n)).slice(0, 6);
+  const s = pick(seats), p = s && standNear(s.area, s.x, s.y + .6);
+  return p && { area: s.area, x: p[0], y: p[1], d: 'sit', st: s.id, stay: rnd(20, 90) };
+}
 // what a bot does next: get a job first, then mostly work, with breaks for fishing, shopping and hanging around
 function botPlan(n) {
   const b = n.bot, plan = [];
@@ -6483,6 +6495,8 @@ function botPlan(n) {
     const g = stepAt('gate_housing', 'gate', 0), d = stepAt('door_house' + hi, 'home', rnd(60, 240)), back = stepAt('gate_town_h', 'gate', 0);
     if (g && d && back) { g.to = 'housing_in'; back.to = 'town_from_housing'; d.hi = hi; b.plan = [g, d, back]; return; }
   }
+  const tired = b.en < 35;
+  if (tired || Math.random() < .14) { const s = botRest(n, tired ? Math.random() < .75 : Math.random() < .3); if (s) { b.plan = [s]; return; } }
   if (n.c === 'none' || Math.random() < .04) {
     const job = pick(BOT_JOBS.filter(j => j !== n.c));
     const s = job && stepAt('staff_' + job, 'apply', rnd(3, 6)); if (s) { s.job = job; plan.push(s); }
@@ -6499,9 +6513,17 @@ function botPlan(n) {
 }
 function botNext(n) {
   const b = n.bot; if (n.away) { n.away = false; npcRosterDirty = true; }   // back out of the house
+  if (n.pose) { n.pose = null; n.fun = null; b.seat = null; if (b.back) { n.x = b.back[0]; n.y = b.back[1]; } npcRosterDirty = true; }   // get up off the bench / ride
   if (!b.plan.length) botPlan(n);
   const s = b.plan[0];
-  if (n.area === s.area) return [s.x, s.y];
+  b.pace = rnd(.8, 1.1);   // nobody walks at one speed all day
+  if (n.area === s.area) {
+    if (s.d !== 'stroll' && Math.hypot(s.x - n.x, s.y - n.y) > 18 && Math.random() < .5) {   // 🚶 not a beeline: wander via a spot off the straight line, sometimes stop and look around
+      const mx = (n.x + s.x) / 2 + rnd(-8, 8), my = (n.y + s.y) / 2 + rnd(-6, 6), w = walkableIn(n.area).filter(([x, y]) => Math.abs(x - mx) < 4 && Math.abs(y - my) < 4);
+      if (w.length) { const [x, y] = pick(w); b.plan.unshift({ area: n.area, x: x + .5, y: y + .5, d: 'stroll', stay: Math.random() < .4 ? rnd(1, 4) : 0 }); return [x + .5, y + .5]; }
+    }
+    return [s.x, s.y];
+  }
   if (n.inside) { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; }
   const door = PUBLIC_DOORS.find(d => d.to === s.area && buildingOpen(d.bld));
   if (!door) { b.plan.shift(); return null; }
@@ -6516,7 +6538,14 @@ function botArrive(n) {
   if (s.d === 'work' || s.d === 'fish') b.busy = { d: s.d, until: now() + s.stay * 1000 };
   if (s.d === 'gate') { const G = D.GATES[s.to]; if (G) { n.area = s.to === 'housing_in' ? 'housing' : 'town'; n.x = G.x; n.y = G.y; npcRosterDirty = true; } return .5; }
   if (s.d === 'home' && b.home.house === s.hi) { n.away = true; npcRosterDirty = true; }   // 🚪 went inside (hidden until they come out)
-  if (s.d === 'afk') { b.afk = now() + s.stay * 1000; npcRosterDirty = true; }   // 💤 stands still, "away from screen"
+  if (s.d === 'afk') { b.afk = now() + s.stay * 1000; npcRosterDirty = true; }
+  if (s.d === 'sit' || s.d === 'ride') {
+    const st = ST[s.st], R = s.k && D.RIDES[s.k], riders = R ? [...online.values(), ...bots()].filter(o => o.fun?.k === s.k) : [];
+    if (!st || (R ? riders.length >= R.cap : [...online.values()].some(o => o.seat === st.id) || bots().some(o => o !== n && o.bot.seat === st.id))) return rnd(1, 3);   // taken meanwhile: move on
+    b.back = [n.x, n.y]; n.x = st.x; n.y = st.y;
+    if (R) { const used = new Set(riders.map(o => o.fun.slot)); let slot = 0; while (used.has(slot)) slot++; n.pose = 'fun'; n.fun = { k: s.k, slot }; } else { n.pose = 'seat'; b.seat = st.id; }
+    npcRosterDirty = true;
+  }   // 💤 stands still, "away from screen"
   return s.stay;
 }
 const BOTS_TALK = false;   // AI players keep quiet: no chat lines, no replies, no join/leave greetings in chat
@@ -6529,8 +6558,8 @@ function botJoin(quiet) {
   const used = new Set(bots().map(n => n.name)), free = BOT_NAMES.filter(x => !used.has(x)), name = pick(free.length ? free : BOT_NAMES);
   if (!name) return;
   const sp = standNear('town', D.SPAWN.x + rnd(-3, 3), D.SPAWN.y + rnd(-2, 2)) || [D.SPAWN.x, D.SPAWN.y];
-  const g = Math.random() < .5 ? 'f' : 'm', lv = rint(1, 9), sty = BOTS.style(BOT_VEHS);
-  const n = { id: -(500 + botSeq++), bot: { plan: [], ...sty, sp: 0, xp: rnd(0, 1), lv, days: rint(1, 40), worth: rint(800, 25000), fishLv: rint(1, 6), title: Math.random() < .5 ? pick(D.ACHIEVEMENTS.filter(x => x.r <= 2 && !x.nt)) : null },
+  const g = Math.random() < .5 ? 'f' : 'm', lv = rint(1, 6), sty = BOTS.style(BOT_VEHS);
+  const n = { id: -(500 + botSeq++), bot: { plan: [], ...sty, sp: 0, pace: 1, en: rnd(40, 100), xp: rnd(0, 1), lv, days: rint(1, 6), worth: rint(300, 1500) + lv * rint(300, 900), fishLv: rint(1, 3), title: Math.random() < .2 ? pick(D.ACHIEVEMENTS.filter(x => x.r <= 2 && !x.nt)) : null },
     name, area: 'town', x: sp[0], y: sp[1], f: 6, path: [], wait: rnd(1, 3), g, look: randLook(), speed: rnd(1.5, 2.1), pickedAt: 0,
     c: Math.random() < .5 ? 'none' : pick(BOT_JOBS) };
   if (n.c === 'none') n.bot.lv = 1;
@@ -6555,7 +6584,9 @@ function botTick(t) {
     if (b.busy && t > b.busy.until) b.busy = null;
     if (b.afk && t > b.afk) { b.afk = 0; npcRosterDirty = true; }
     const rd = b.veh && n.area === 'town' && !n.inside ? b.veh : '';   // 🛵 rides outdoors only, like players
-    if (rd !== (b.rd || '')) { b.rd = rd; n.speed = b.sp * (rd ? D.VEHICLES[rd].speed : 1); npcRosterDirty = true; }
+    if (rd !== (b.rd || '')) { b.rd = rd; npcRosterDirty = true; }
+    n.speed = b.sp * (b.pace || 1) * (rd ? D.VEHICLES[rd].speed : 1);
+    b.en = clamp((b.en ?? 80) + dt * (n.pose === 'fun' ? .6 : n.pose === 'seat' ? .15 : b.busy?.d === 'work' ? -.05 : -.025), 0, 100);   // ⚡ tires out like a player, rests to fill up
     if (b.busy?.d === 'work' && n.c !== 'none' && Math.random() < dt / 60) {                 // about one bit of work a minute, levels slow down like a player's
       b.xp += 1 / (4 + 1.5 * (b.lv - 1));
       if (b.xp >= 1) { b.xp = 0; b.lv++; npcRosterDirty = true; if (Math.random() < .5) botSay(n, pick(['เลเวลอัปแล้ว! 🎉', `Lv.${b.lv} แล้ว เย้`, 'อัปเลเวลอีกแล้ว 😆'])); }
@@ -6593,7 +6624,7 @@ function botHear(a, text, world) {
     else botSay(n, line);
   }, rnd(1500, 4000));
 }
-const botPub = n => ({ id: n.id, name: n.name, av: 0, c: n.c, lv: n.bot.lv, dz: [], pose: null, title: n.bot.title?.title || '', tr: n.bot.title?.r || 0, pic: 0, w: 0, sad: 0, g: n.g, lk: n.look, adm: 0,
+const botPub = n => ({ id: n.id, name: n.name, av: 0, c: n.c, lv: n.bot.lv, dz: [], pose: n.pose || null, fn: n.fun ? `${n.fun.k}:${n.fun.slot}` : '', title: n.bot.title?.title || '', tr: n.bot.title?.r || 0, pic: 0, w: 0, sad: 0, g: n.g, lk: n.look, adm: 0,
   of: D.CAREERS[n.c]?.where ? n.c : '', th: 0, afk: n.bot.afk ? 1 : 0, veh: n.bot.rd || '', x: n.x, y: n.y, f: n.f });
 
 // worker NPCs: where they walk and what they do there (only while no player has that job)
