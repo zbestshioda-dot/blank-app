@@ -1140,7 +1140,7 @@ function adminStats() {
     const ks = Object.keys(econLog).sort(), wk = ks.slice(-7), sum = (o, k) => { for (const d of wk) for (const [n, v] of Object.entries(econLog[d][k] || {})) o[n] = (o[n] || 0) + v; return o; };
     const top = o => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 12);
     S.eco = { days: ks.map(k => { const E = econLog[k], t = o => Object.values(o).reduce((x, y) => x + y, 0); return { k, in: t(E.in), out: t(E.out), sup: E.sup ?? null }; }),
-      src: top(sum({}, 'in')), sink: top(sum({}, 'out')), car: top(sum({}, 'car')).map(([c, v]) => [D.CAREERS[c]?.name || c, v, nC[c] || 0]) }; }
+      src: top(sum({}, 'in')), sink: top(sum({}, 'out')), car: (cm => top(sum({}, 'car')).map(([c, v]) => [D.CAREERS[c]?.name || c, v, nC[c] || 0, cm[c] || 0]))(sum({}, 'cmin')) }; }
   S.on = onlineStats(); S.use = useStats(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length;
   return S;
 }
@@ -1149,7 +1149,7 @@ function refTick() {
   const t = now();
   for (const a of online.values()) {
     markSeen(a); nbDaily(a);
-    if (t - (a.lastMoveT || 0) < 120e3) { a.playMin = (a.playMin || 0) + 1; a.sd = true; passPt(a); if (a.playMin === 40) offerStarter(a, 'play'); }   // 📊 minutes of real play (for the admin stats) · 🎟️ pass points
+    if (t - (a.lastMoveT || 0) < 120e3) { a.playMin = (a.playMin || 0) + 1; a.sd = true; passPt(a); if (a.playMin === 40) offerStarter(a, 'play'); if (a.career && a.career !== 'none' && !isAdmin(a)) { const E = ecoDay(); (E.cmin ||= {})[a.career] = (E.cmin[a.career] || 0) + 1; } }   // ⏱️ active minutes per career (admin: LC per minute)   // 📊 minutes of real play (for the admin stats) · 🎟️ pass points
     if (!a.refPend || t - (a.lastMoveT || 0) > 120e3) continue;
     a.actMin = (a.actMin || 0) + 1; a.sd = true;
     if (a.actMin < REF.needMin) continue;
@@ -3337,7 +3337,7 @@ function docPickup(a) {
   }
   const pool = DOC_DESTS.filter(s => s.id !== a.lastDoc), dest = pick(pool);
   const l = Math.min(lvl(a, 'office'), D.OFFICE_WAGE.length), d = Math.hypot(dest.x - OFFICE_DOOR.x, dest.y - OFFICE_DOOR.y);
-  a.docjob = { dest: dest.id, pay: Math.round(D.OFFICE_WAGE[l - 1] * (0.2 + d / 100) * 1.25), day, t };   // ~45 LC/min of walking at Lv.1
+  a.docjob = { dest: dest.id, pay: Math.round(D.OFFICE_WAGE[l - 1] * (0.2 + d / 100) * 0.5), day, t };   // 5 ธ.ค. x0.4 (paid 135–500 LC/min, aim ≈ doctor ~70)
   a.lastDoc = dest.id; markMe(a);
   return toast(a, `📄 รับเอกสารแล้ว ส่งที่ ${dest.label} · ค่าส่ง ~${money(a.docjob.pay)}${h >= D.SHIFT.end ? ` (โอที x${D.SHIFT.otMul})` : ''}`, '📄');
 }

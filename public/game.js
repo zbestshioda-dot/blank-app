@@ -7437,7 +7437,7 @@ function asEco(E) {
   const bar = (label, v, of, col, extra = '') => `<div class="asBar"><span>${esc(label)}</span><i><u style="width:${Math.round(v / of * 100)}%;background:${col}"></u></i><b>${money(v)}${extra}</b></div>`;
   const days = E.days.slice(-7).map(d => `<div class="sub" style="margin-top:6px">${d.k.slice(5)} · สุทธิ <b style="color:${d.in - d.out >= 0 ? 'var(--ok)' : 'var(--bad)'}">${d.in - d.out >= 0 ? '+' : ''}${money(d.in - d.out)}</b>${d.sup != null ? ` · เงินทั้งเมือง ${money(d.sup)}` : ''}</div>${bar('เข้า', d.in, max, '#7fd38a')}${bar('ออก', d.out, max, '#f27b6b')}`).join('');
   const list = (rows, col) => rows.length ? rows.map(([n, v]) => bar(n, v, rows[0][1], col)).join('') : '<div class="sub">ยังไม่มีข้อมูล</div>';
-  const car = E.car.length ? E.car.map(([n, v, k]) => bar(n, v, E.car[0][1], '#8fb3ff') + (k ? `<div class="sub" style="margin:-2px 0 4px;text-align:right">${k} คน · เฉลี่ย ${money(Math.round(v / k / 7))}/คน/วัน</div>` : '')).join('') : '<div class="sub">ยังไม่มีข้อมูล</div>';
+  const car = E.car.length ? E.car.map(([n, v, k, mn]) => bar(n, v, E.car[0][1], '#8fb3ff') + (k ? `<div class="sub" style="margin:-2px 0 4px;text-align:right">${k} คน · เฉลี่ย ${money(Math.round(v / k / 7))}/คน/วัน${mn ? ` · ⏱️ ${money(Math.round(v / mn))}/นาทีที่เล่น` : ''}</div>` : '')).join('') : '<div class="sub">ยังไม่มีข้อมูล</div>';
   return `<div class="secT">💰 เงินเข้า/ออกเมือง (รายวัน)</div><div class="sub">นับทุกบรรทัดในสมุดบัญชีผู้เล่น (ไม่รวมแอดมิน) · ซื้อขายกันเองนับทั้งสองฝั่งจึงหักล้างกันในยอดสุทธิ · "เงินทั้งเมือง" = เงินสด+ธนาคาร ตอนที่เปิดหน้านี้</div>${days}
     <div class="secT">⬆️ เงินเข้ามาจากไหน (7 วัน)</div>${list(E.src, '#7fd38a')}
     <div class="secT">⬇️ เงินออกไปทางไหน (7 วัน)</div>${list(E.sink, '#f27b6b')}
@@ -9059,6 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05offpay', d: '5 ธ.ค.', items: ['⚖️ พนักงานบริษัท: ค่าส่งเอกสารปรับเหลือ 40% (เดิมได้มากกว่าอาชีพอื่นหลายเท่า) · กำลังปรับให้ทุกอาชีพได้ใกล้เคียงกัน'] },
   { v: '2026-12-05admrm', d: '5 ธ.ค.', items: ['👽 ห้องลับแอดมิน: คนแรกที่หาเจอได้ 💎50 คนต่อไปได้ลดลงทีละ 1 (รับได้ครั้งเดียว)'] },
   { v: '2026-12-05aurafix', d: '5 ธ.ค.', items: ['✨ ออร่าเดิน (รุ้ง ฯลฯ) ขึ้นแล้วบนมือถือ (เดิมโหมดประหยัดแบตซ่อนไว้)', '🧭 กดเดินไปที่ต่างๆ จากชั้น 2+ ของบ้าน: ลงบันไดเองก่อน ไม่ไปติดมุมห้อง', '📖 เนื้อเรื่องอาชีพตอนถัดไป: บอกชัดว่าต้องสอบเลื่อนขั้นที่ NPC ก่อน'] },
   { v: '2026-12-05nerf50', d: '5 ธ.ค.', items: ['⚖️ ปรับสมดุลเลเวลสูง: แข่งรถไรเดอร์ ฿300→฿1,180 ตามเลเวล (เดิมพุ่งถึง ฿10,000/ครั้ง) · อาจารย์สอนได้คงที่ขึ้น', '🍳 เชฟทำได้ทีละไม่เกิน 5 จาน · โบนัสเลเวลคิดเฉพาะค่าฝีมือ ไม่คูณค่าวัตถุดิบ', '🐄 ฟาร์มได้ของเพิ่มตามเลเวลสูงสุด +3 ชิ้น · 🚑 ค่าเคส ICU ลดลง'] },
