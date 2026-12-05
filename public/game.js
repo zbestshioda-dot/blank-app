@@ -8975,6 +8975,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05boxrar', d: '5 ธ.ค.', items: ['📦 กล่องเก็บของ: ไอเทมมีสีตามระดับความแรร์ เรียงของแรร์ขึ้นก่อน'] },
   { v: '2026-12-05bagrar', d: '5 ธ.ค.', items: ['🎒 กระเป๋า: ไอเทมมีสีตามระดับความแรร์ เรียงของแรร์ขึ้นก่อนในแต่ละหมวด'] },
   { v: '2026-12-05pay20', d: '5 ธ.ค.', items: ['💰 รายได้จากงานทุกอาชีพเพิ่มขึ้น 20%', '🛋️ จัดบ้าน: เฟอร์นิเจอร์มีสีตามเกรด เรียงจากหรูสุดลงมา'] },
   { v: '2026-12-05mypetrar', d: '5 ธ.ค.', items: ['🐾 สัตว์เลี้ยงของฉัน: เรียงจากแรร์สุด (ตำนาน) ลงมา ตัวที่ติดดาวยังอยู่บนสุด'] },
@@ -9722,7 +9723,7 @@ function renderPanel(p) {
     }
     case 'hbox': {   // 📦 the home storage box: take things back into the bag
       const bx = Object.entries(me.box || {}).filter(([id, q]) => G.items[id] && q > 0), used = bx.reduce((s0, [, q]) => s0 + q, 0);
-      const rows = bx.map(([id, q]) => itemRow(id, `<div class="col2">${B('หยิบ 1', { t: 'box', a: 'take', item: id, n: 1 })}${B(`หยิบหมด ${q}`, { t: 'box', a: 'take', item: id, n: q }, 'good')}</div>`, `ในกล่อง ${q}`)).join('');
+      const rows = bx.sort((a, b) => itemGrade(b[0]) - itemGrade(a[0]) || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]).map(([id, q]) => itemRow(id, `<div class="col2">${B('หยิบ 1', { t: 'box', a: 'take', item: id, n: 1 })}${B(`หยิบหมด ${q}`, { t: 'box', a: 'take', item: id, n: q }, 'good')}</div>`, `ในกล่อง ${q}`).replace('class="item"', `class="item ig${itemGrade(id)}"`)).join('');
       return `<h2>📦 กล่องเก็บของ <small>${used}/500</small></h2><div class="sub">เก็บของจากกระเป๋า: เปิด 🎒 กระเป๋า เลือกของ แล้วกด 📦 ใส่กล่อง (ต้องอยู่ในบ้านตัวเอง)</div><div class="list">${rows || '<div class="sub">กล่องยังว่าง</div>'}</div>${B('🎒 กลับไปกระเป๋า', { fn: 'open', kind: 'bag' })}`;
     }
     case 'homedeco': {

@@ -2801,3 +2801,6 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #card.v2>#msLine.fold{width:auto!important;padding:4px 6px}
 #card.v2>#msLine.fold span,#card.v2>#msLine.fold .msFold{display:none}
 .look .favB{min-width:0;padding:2px 8px;font-size:15px;line-height:1.2;margin:2px 0}
+
+/* 📦 storage box rows: grade colour (same 5 as the bag) */
+.item.ig1{border-left:4px solid #b9b2a4}.item.ig2{border-left:4px solid #2e9e3a;background:linear-gradient(90deg,rgba(123,224,123,.18),transparent 60%)}.item.ig3{border-left:4px solid #1d7fd6;background:linear-gradient(90deg,rgba(98,184,255,.2),transparent 60%)}.item.ig4{border-left:4px solid #9a45d6;background:linear-gradient(90deg,rgba(208,140,255,.22),transparent 60%)}.item.ig5{border-left:4px solid #e07b00;background:linear-gradient(90deg,rgba(255,200,77,.3),transparent 60%)}
