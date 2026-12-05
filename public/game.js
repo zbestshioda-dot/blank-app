@@ -1576,7 +1576,7 @@ function paintHud() {
   placeLog();
   $('#restBtn').classList.toggle('on', me.pose === 'rest');
   const atDesk = me.career === 'office' && me.chair != null && me.chair >= 0 || me.desk != null && me.desk >= 0; $('#mgBtn').classList.add('hidden'); if (!$('#mg').classList.contains('hidden') && !JG.cur && !$('#mgBody .mgEnd') && !$('#gLinkBtn')) mgClose();   // (mini-games were removed)
-  if (!placing && !picking) $('#restBtn').innerHTML = me.pose === 'rest' ? '<span>🧍</span><small>ลุก</small>' : '<span>😌</span><small>พัก</small>';
+  if (!placing && !picking) $('#restBtn').innerHTML = me.pose === 'rest' ? '<span>🧍</span><small>ลุก</small>' : me.ride && [...P.values()].some(p => p.ps === myId) ? '<span>🤸</span><small>เหวี่ยงลง</small>' : '<span>😌</span><small>พัก</small>';   // 🤸 riding with passengers: rest = fling them off
   $('#begBtn').classList.toggle('hidden', !job('beggar'));
   $('#begBtn').classList.toggle('on', me.pose === 'beg');
   $('#begBtn').innerHTML = me.pose === 'beg' ? '<span>🧍</span><small>ลุก</small>' : '<span>🥣</span><small>ขอทาน</small>';
@@ -8977,6 +8977,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05hopfree', d: '5 ธ.ค.', items: ['🛵 ซ้อนท้าย/ขึ้นรถเพื่อนได้ทันที ไม่ต้องรอให้อีกฝ่ายกดรับ', '🤸 คนขับไม่อยากให้ซ้อน กดปุ่ม 😌 พัก (กลายเป็น 🤸 เหวี่ยงลง) เพื่อเหวี่ยงคนซ้อนลงจากรถ'] },
   { v: '2026-12-05lang6', d: '5 ธ.ค.', items: ['🌐 โหมดอังกฤษ: ข้อความที่มีตัวเลข/ชื่อปนอยู่ (ราคา จำนวน เวลา ข้อความแจ้งเตือน) แปลแล้วอีกเกือบ 1,900 แบบ'] },
   { v: '2026-12-05gymx2', d: '5 ธ.ค.', items: ['🏋️ ฟิตเนส: กดตามจังหวะแล้วลู่วิ่ง/จักรยานเพิ่มเพดานพลังงานเร็วขึ้น x1.5 · คอมโบ 10 ครั้งติดขึ้นไป เร็ว x2', '🌐 โหมดอังกฤษ: แปลเนื้อเรื่องหลัก เควส บทพูดชาวเมือง และคำใบ้ฉากจบแล้ว (อีกกว่า 5,300 ข้อความ)'] },
   { v: '2026-12-05lang5', d: '5 ธ.ค.', items: ['🌐 โหมดอังกฤษ: แปลข้อความในหน้าต่างต่างๆ ของเกมอีกกว่า 4,000 ข้อความ (ร้าน กระเป๋า งาน บ้าน มินิเกม ฯลฯ)'] },
@@ -10321,7 +10322,7 @@ function renderPanel(p) {
         ${me.mod && !o.adm ? `<div class="grid2" style="margin-bottom:6px">${B('🛡️🔇 ปิดเสียง', { fn: 'modMute', to: o.id, n: o.name }, 'warn')}${B('🛡️👢 เตะออก', { fn: 'modKick', to: o.id, n: o.name }, 'bad')}</div>` : ''}
         <div class="grid2">${B('🤝 แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, 'primary', far)}${B(known ? '✓ เพื่อนกันแล้ว' : '➕ เพิ่มเพื่อน', { t: 'req', kind: 'phone', to: o.id }, 'good', far || known)}</div>
         ${o.jl || me.jail ? '' : `<div class="grid2" style="margin-top:6px">${B('👛 ล้วงกระเป๋า', { t: 'crime', k: 'pick', id: o.id }, 'bad', far)}${B('👊 ทำร้าย', { t: 'crime', k: 'hit', id: o.id }, 'bad', far)}</div><div class="sub">😈 ทำผิด = ค่าความดีลด + ติดหมายจับ ⭐ ตำรวจจับเข้าคุก</div>`}
-        ${o.veh && G.shop.vehicles[o.veh] && G.shop.vehicles[o.veh].kind !== 'heli' && o.veh !== 'escoot' ? `<div class="jobbox">${G.shop.vehicles[o.veh].kind === 'moto' ? '🛵' : '🚗'} ${esc(o.name)} กำลังขี่${esc(G.shop.vehicles[o.veh].name)}${B(me.pass === o.id ? '🚶 ลงรถ' : G.shop.vehicles[o.veh].kind === 'moto' ? '🛵 ขอซ้อนท้าย' : '🚗 ขอขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'good', far && me.pass !== o.id)}</div>` : ''}
+        ${o.veh && G.shop.vehicles[o.veh] && G.shop.vehicles[o.veh].kind !== 'heli' && o.veh !== 'escoot' ? `<div class="jobbox">${G.shop.vehicles[o.veh].kind === 'moto' ? '🛵' : '🚗'} ${esc(o.name)} กำลังขี่${esc(G.shop.vehicles[o.veh].name)}${B(me.pass === o.id ? '🚶 ลงรถ' : G.shop.vehicles[o.veh].kind === 'moto' ? '🛵 ซ้อนท้าย' : '🚗 ขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'good', far && me.pass !== o.id)}</div>` : ''}
         ${job('doctor') ? `<div class="rowf" style="margin-top:8px">ค่ารักษา ${fee} ${B('💉 เสนอปฐมพยาบาล', { fn: 'heal', to: o.id }, 'good', far)}</div>` : ''}
         ${o.c === 'monk' ? `<div class="jobbox">🙏 ใส่บาตรพระ · เลือกอาหารในกระเป๋า ได้บุญ ความสุขเพิ่ม และได้รับพร 10 นาที<div class="rowf" style="margin-top:6px;flex-wrap:wrap;gap:4px">${Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.eat?.hunger > 0).slice(0, 6).map(([id]) => B(`${G.items[id].icon} ${G.items[id].name}`, { t: 'alms_give', to: o.id, item: id }, 'good', far)).join('') || '<small>ไม่มีอาหารในกระเป๋า · ซื้อข้าวต้มมัด/ขนมไทยที่ร้านค้าวัดได้</small>'}</div></div>` : ''}
         ${o.c === 'beggar' ? `<div class="jobbox">🥣 ขอทาน · บริจาคแล้วอิ่มบุญ ความสุขเพิ่ม<div class="rowf" style="margin-top:6px"><input id="donIn" type="number" value="20" min="1" style="width:90px"> ${B('🙏 บริจาค', { fn: 'donate', to: o.id }, 'good', far)}</div></div>` : ''}`;

@@ -13,6 +13,7 @@ const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
+const HOP = require('./hop');
 const KEEPER = require('./keeper');
 const BOTS = require('./bots');
 const HU = require('./homeup');
@@ -5331,8 +5332,26 @@ function tradeConfirm(a) {
   tradeClose(tr, '✅ แลกเปลี่ยนสำเร็จ!');
 }
 // 🛵 passengers: ride pillion on a friend's bike, or in their car. The passenger just follows the driver around.
-const seatsOf = k => { const v = D.VEHICLES[k]; return !v ? 0 : v.kind === 'moto' ? (k === 'escoot' ? 0 : 1) : v.kind === 'car' ? (k === 'van' ? 5 : k === 'sports' || D.VEHICLES[k].gem ? 1 : 3) : 0; };
+const seatsOf = k => HOP.seatsOf(D.VEHICLES, k);   // rules: server/hop.js
 const passengersOf = d => [...online.values()].filter(p => p.pass === d.id);
+// driver d, rider f: f hops on if a seat is free (no asking)
+function hopOn(d, f) {
+  const why = HOP.hopWhy({ seats: riding(d) ? seatsOf(d.ride) : 0, taken: passengersOf(d).length, far: dist(d, f), busy: !!(f.pass || f.down || inJail(f) || f.hgI != null), driverBusy: !!(inJail(d) || d.hgI != null) });
+  if (why) return toast(f, { noseat: `${d.name} ไม่ได้ขี่มอไซค์หรือขับรถที่มีที่นั่งให้ซ้อนอยู่`, busy: 'ตอนนี้ขึ้นรถไม่ได้', gone: 'ขึ้นรถไม่ได้แล้ว (รถออกไปแล้ว)', full: 'รถคันนั้นเต็มแล้ว', far: `เดินเข้าไปใกล้ ${d.name} ก่อน` }[why], '🛵', false);
+  standUp(f); f.ride = ''; f.cast = null; f.pass = d.id; f.passOut = { x: f.x, y: f.y }; place(f, d.x, d.y, true); markMe(f); markMe(d); sendRoster();
+  const moto = D.VEHICLES[d.ride].kind === 'moto';
+  toast(f, `${moto ? '🛵 ซ้อนท้าย' : '🚗 ขึ้นรถ'} ${d.name} แล้ว! กดปุ่ม "ลงรถ" เพื่อลง`, moto ? '🛵' : '🚗');
+  toast(d, `${f.name} ${moto ? 'ซ้อนท้าย' : 'ขึ้นรถ'}คุณแล้ว · ไม่อยากให้ซ้อน กดปุ่ม 😌 พัก เพื่อเหวี่ยงลง`, moto ? '🛵' : '🚗');
+}
+// driver d flings every passenger off (rest button while riding with passengers)
+function flingOff(d) {
+  passengersOf(d).forEach((p, i) => {
+    p.pass = null; const to = HOP.flingTo(d.x, d.y, i), ok = D.areaAt(to.x, to.y)?.kind !== 'room' && !D.blocked(to.x, to.y + .5);
+    const o = ok ? to : p.passOut || { x: d.x, y: d.y + .9 }; place(p, o.x, o.y, true); markMe(p);
+    toast(p, `🤸 ${d.name} เหวี่ยงคุณลงจากรถ!`, '🤸', false);
+  });
+  markMe(d); sendRoster(); toast(d, '🤸 เหวี่ยงคนซ้อนลงแล้ว', '🤸');
+}
 function hopOff(p, why) {
   const d = online.get(p.pass); p.pass = null;
   const out = d && D.areaAt(d.x, d.y)?.kind !== 'room' && !D.blocked(d.x, d.y + .9) ? { x: d.x, y: d.y + .9 } : p.passOut || { x: p.x, y: p.y };
@@ -5399,11 +5418,7 @@ function request(a, m, far = false) {   // far: a phone request from the lifeboo
   } else if (m.kind === 'heal') {
     if (a.career !== 'doctor' && !allJobs(a)) return toast(a, 'ต้องเป็นแพทย์เท่านั้น', '🚫', false);
     if (o.health >= 95) return toast(a, `${o.name} สุขภาพดีอยู่แล้ว`, 'ℹ️', false);
-  } else if (m.kind === 'hop') {
-    const v = riding(o);
-    if (!v || !seatsOf(o.ride)) return toast(a, `${o.name} ไม่ได้ขี่มอไซค์หรือขับรถที่มีที่นั่งให้ซ้อนอยู่`, '🛵', false);
-    if (a.pass) return toast(a, 'คุณนั่งรถคันอื่นอยู่แล้ว', '🛵', false);
-    if (passengersOf(o).length >= seatsOf(o.ride)) return toast(a, 'รถคันนั้นเต็มแล้ว', '🛵', false);
+  } else if (m.kind === 'hop') { return hopOn(o, a);   // 🛵 no asking: hop straight on
   } else if (m.kind === 'phone') {
     if ((a.contacts || []).some(c => c.p === o.phone)) return toast(a, `มีเบอร์ ${o.name} อยู่แล้ว`, '📇', false);
     const ask = (a.phoneAsk || {})[o.login];
@@ -5423,14 +5438,7 @@ function answerReq(a, m) {
   const f = r.from;
   if (r.kind === 'call') return answerCall(a, f, m.ok);
   if (r.kind === 'phone') return answerPhone(a, f, m.ok);
-  if (r.kind === 'hop') {
-    if (!m.ok) return toast(f, `${a.name} ไม่ให้ซ้อน`, '🙅', false);
-    if (!riding(a) || passengersOf(a).length >= seatsOf(a.ride) || f.pass || f.down || inJail(f) || f.hgI != null || inJail(a) || a.hgI != null || dist(a, f) > 6) return toast(f, 'ขึ้นรถไม่ได้แล้ว (รถออกไปแล้วหรือเต็ม)', '🛵', false);
-    standUp(f); f.ride = ''; f.cast = null; f.pass = a.id; f.passOut = { x: f.x, y: f.y }; place(f, a.x, a.y, true); markMe(f); sendRoster();
-    const moto = D.VEHICLES[a.ride].kind === 'moto';
-    toast(f, `${moto ? '🛵 ซ้อนท้าย' : '🚗 ขึ้นรถ'} ${a.name} แล้ว! กดปุ่ม "ลงรถ" เพื่อลง`, moto ? '🛵' : '🚗');
-    return toast(a, `${f.name} ${moto ? 'ซ้อนท้าย' : 'ขึ้นรถ'}คุณแล้ว`, moto ? '🛵' : '🚗');
-  }
+  if (r.kind === 'hop') return m.ok ? hopOn(a, f) : toast(f, `${a.name} ไม่ให้ซ้อน`, '🙅', false);   // (requests sent before the update)
   if (!m.ok) return toast(f, `${a.name} ปฏิเสธ`, '🙅', false);
   if (!online.has(f.id) || dist(a, f) > 7 || areaId(a) !== areaId(f)) return toast(a, 'อีกฝ่ายอยู่ไกลเกินไปแล้ว', '⚠️', false);
   if (r.kind === 'trade') {
@@ -7563,6 +7571,7 @@ function onMessage0(ws, raw) {
     }
     case 'rest': {
       if (a.down) return;
+      if (riding(a) && passengersOf(a).length) return flingOff(a);   // 🤸 the driver's rest button flings passengers off
       if (m.on === false) { if (a.pose === 'rest') { a.pose = null; sendRoster(); markMe(a); } return; }
       standUp(a); a.pose = 'rest'; markMe(a); sendRoster();
       return toast(a, 'นั่งพักหลับตา ช่วยแก้ง่วง · อยากได้พลังงานและเลือดคืน ไปเล่นสวนสนุก 🎡 หรือนอนที่เตียงในบ้าน 🛏️ · เดินเพื่อลุก', '😌');

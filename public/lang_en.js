@@ -13734,5 +13734,12 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "ตรวจสลิปไม่ผ่าน ({} {})":"Slip check failed ({0} {1})",
 "คุณมี \"{}\" แล้ว ({}/10)":"You already have \"{0}\" ({1}/10)",
 "บัญชีต้องสมัครมาแล้วเกิน {} วันจึงโหวตได้":"Account must be registered over {0} days to vote",
-"ต้องเล่นจริงรวมอย่างน้อย {} นาทีจึงโหวตได้":"Must play at least {0} min in total to vote"});
+"ต้องเล่นจริงรวมอย่างน้อย {} นาทีจึงโหวตได้":"Must play at least {0} min in total to vote",
+"เหวี่ยงลง":"Fling off",
+"🛵 ซ้อนท้าย":"🛵 Hop on",
+"🚗 ขึ้นรถ":"🚗 Get in",
+"{} {}คุณแล้ว · ไม่อยากให้ซ้อน กดปุ่ม 😌 พัก เพื่อเหวี่ยงลง":"{0} is riding with you · Don't want a passenger? Tap 😌 Rest to fling them off",
+"🤸 {} เหวี่ยงคุณลงจากรถ!":"🤸 {0} flung you off the ride!",
+"🤸 เหวี่ยงคนซ้อนลงแล้ว":"🤸 Flung your passengers off",
+"ตอนนี้ขึ้นรถไม่ได้":"You can't get on right now"});
 window.LT_RESET?.();
