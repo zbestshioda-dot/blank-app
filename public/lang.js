@@ -93,10 +93,17 @@
     'โหลดระบบ Google ไม่ได้ ลองใหม่อีกครั้ง': 'Couldn\'t load Google, try again', '↩️ เลิกลองชุด กลับไปชุดเดิม': '↩️ Stopped trying on, back to your outfit',
     '🎁 กิจกรรมล็อกอิน 7 วัน: มีรางวัลรอรับ! กด ☰ เมนู แล้วเลือก 🎁 7 วัน': '🎁 7-day login event: a reward is waiting! Open ☰ Menu and pick 🎁 7 days',
     'ไม่ทราบ': 'Unknown', 'ไทย': 'Thai',
+    // ── starter quests ──
+    'รับเบ็ดคู่ใจ (อยู่ในมือแล้ว!)': 'Get your fishing rod (it\'s in your hand!)', 'ตกปลา 3 ตัว (ยืนริมน้ำ กดปุ่มใหญ่)': 'Catch 3 fish (stand by the water, press the big button)',
+    'ขายปลาที่สมาคมประมง = เงินก้อนแรก!': 'Sell fish at the Fishing Club = your first money!', 'ทักทายเพื่อนในแชท': 'Say hi in the chat',
+    'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)': 'Buy your first food or item (convenience store)', 'ตั้งชื่อไข่สัตว์เลี้ยง (ปลดล็อกหลังขายปลาครั้งแรก)': 'Name your pet egg (unlocks after your first fish sale)',
+    'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)': 'Apply for your first job with the tool you bought (tap to walk to the staff)',
+    'เลือกอาชีพ: ซื้ออุปกรณ์อาชีพที่อยากทำ 1 ชิ้น ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (300 LC · รอกเบ็ดไม่นับ)': 'Pick a job: buy 1 job tool at 🛠️ Pieak\'s Tool Shop (300 LC · fishing reels don\'t count)',
+    'ภารกิจมือใหม่': 'Starter quests', 'ดูทั้งหมด': 'See all',
   };
   // texts that contain numbers etc.
   const PAT = [
-    [/^เลเวล (\d+)$/, 'Level $1'], [/^Lv\.? ?(\d+)$/, 'Lv $1'], [/^(\d+) วัน$/, '$1 days'], [/^(\d+) ชม\.?$/, '$1 h'], [/^(\d+) นาที$/, '$1 min'], [/^(\d+\/\d+) · แตะเพื่อไปต่อ$/, '$1 · tap to continue'],
+    [/^เลเวล (\d+)$/, 'Level $1'], [/^Lv\.? ?(\d+)$/, 'Lv $1'], [/^(\d+) วัน$/, '$1 days'], [/^(\d+) ชม\.?$/, '$1 h'], [/^(\d+) นาที$/, '$1 min'], [/^(\d+\/\d+) · แตะเพื่อไปต่อ$/, '$1 · tap to continue'], [/^(.+?) (\+\d+.*)$/, (_, a, b) => tr(a) + ' ' + b],
   ];
   const TH = /[฀-๿]/, LEAD = /^([^฀-๿A-Za-z0-9(←‹]*)(.*?)$/su;
   const cache = new Map();
@@ -116,6 +123,9 @@
   if (L !== 'en') return;
 
   document.documentElement.lang = 'en';
+  document.write('<script src="lang_en.js?v=1"><\/script>');   // item / place / job names (runs before game.js)
+  const KEYS = new Set(['name', 'label', 'title', 'text', 'desc', 'sub', 'unit']);
+  window.trDeep = (o, d = 0) => { if (!o || typeof o !== 'object' || d > 8) return o; for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (KEYS.has(k)) o[k] = tr(v); } else if (v && typeof v === 'object') window.trDeep(v, d + 1); } return o; };
   for (const f of ['alert', 'confirm', 'prompt']) { const o = window[f]; window[f] = (m, ...a) => o.call(window, typeof m === 'string' ? tr(m) : m, ...a); }
   // canvas text (names over heads, signs, buildings)
   const P = CanvasRenderingContext2D.prototype;
