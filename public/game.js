@@ -8973,6 +8973,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05pay20', d: '5 ธ.ค.', items: ['💰 รายได้จากงานทุกอาชีพเพิ่มขึ้น 20%', '🛋️ จัดบ้าน: เฟอร์นิเจอร์มีสีตามเกรด เรียงจากหรูสุดลงมา'] },
   { v: '2026-12-05mypetrar', d: '5 ธ.ค.', items: ['🐾 สัตว์เลี้ยงของฉัน: เรียงจากแรร์สุด (ตำนาน) ลงมา ตัวที่ติดดาวยังอยู่บนสุด'] },
   { v: '2026-12-05notownfirst', d: '5 ธ.ค.', items: ['🛍️ ร้านสัตว์เลี้ยง เฟอร์นิเจอร์ และแฟชั่น: ของที่ยังไม่มีขึ้นก่อนเสมอ ของที่มีแล้วไปอยู่ท้าย'] },
   { v: '2026-12-05ofgrade2', d: '5 ธ.ค.', items: ['👗 ตู้เสื้อผ้า: ชุดมีสีกรอบ + ป้ายระดับความแรร์เหมือนในร้าน (ชุดรางวัล = หายาก)'] },
@@ -9742,15 +9743,15 @@ function renderPanel(p) {
       }
       // the same piece bought several times shows once, with how many you have and how many are still in storage
       const groups = new Map(); for (const k of own) if (catOf(k) === tab) { const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
-      const cards = [...groups].map(([b, ks]) => {
-        const f = G.shop.furniture[b], placed = ks.filter(k => furnPos(h, k)), store = ks.filter(k => !furnPos(h, k)), n = ks.length;
+      const cards = [...groups].sort(([x], [y]) => furnGrade(G.shop.furniture[y] || {}) - furnGrade(G.shop.furniture[x] || {})).map(([b, ks]) => {
+        const f = G.shop.furniture[b], g = furnGrade(f || {}), placed = ks.filter(k => furnPos(h, k)), store = ks.filter(k => !furnPos(h, k)), n = ks.length;
         const where = !store.length ? (n > 1 ? `วางครบ ${n} ชิ้น` : placed[0] && furnPos(h, placed[0])[0] === 9 ? 'วางในสวน' : `วางที่ชั้น ${furnPos(h, placed[0])[0]}`) : placed.length ? `วาง ${placed.length} · คลัง ${store.length}` : 'อยู่ในคลัง';
         let btns;
         if (f.tile) btns = B('🟫 วาง', { fn: 'place', k: nextSoil() || store[0] || ks[0] }, 'good', !store.length || !inHome) + (placed.length ? B('📦 เก็บหมด', { fn: 'soilStore' }) : '');
         else btns = (store.length ? B('📍 วาง', { fn: 'place', k: store[0] }, 'good', !inHome) : n === 1 ? B('✋ ย้าย', { fn: 'place', k: ks[0] }, 'good', !inHome) : '')
           + (placed.length && b !== 'sbed' ? B('📦', { t: 'hplace', k: placed[placed.length - 1], store: 1 }) : '')
           + (f.multi && store.length ? B('♻️', { t: 'hplace', k: store[store.length - 1], del: 1 }) : '');
-        return `<div class="look fcard dcard ${store.length ? '' : 'on'}"><canvas data-spr="${furnSpr(ks[0])}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small>${f.icon} ${esc(f.name)}</small><em>${where}</em><div class="col2">${btns}</div></div>`;
+        return `<div class="look fcard dcard graded gr${g} ${store.length ? '' : 'on'}"><canvas data-spr="${furnSpr(ks[0])}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small>${f.icon} ${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${where}</em><div class="col2">${btns}</div></div>`;
       }).join('');
       return head + `<div class="looks rshop">${cards || '<div class="sub">หมวดนี้ยังไม่มีของ ซื้อได้ที่ 🛋️ ร้านเฟอร์นิเจอร์ในเมือง</div>'}</div>`;
     }
