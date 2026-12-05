@@ -100,7 +100,8 @@ const ev = id => event && event.id === id;
 const JOB_MAX = 50;
 const xpNeed = L => Math.round(10 + 4 * Math.pow(L - 1, 1.4));
 function jobXp(xp) { let L = 1; xp = +xp || 0; while (L < JOB_MAX && xp >= xpNeed(L)) { xp -= xpNeed(L); L++; } return { L, cur: xp, need: xpNeed(L) }; }
-const lvl = (a, c = a.career) => c === 'office' ? Math.min(JOB_MAX, 1 + Math.floor((a.xp[c] || 0) / 3)) : jobXp(a.xp[c] || 0).L;
+const lvXp = (c, xp) => c === 'office' ? Math.min(JOB_MAX, 1 + Math.floor((+xp || 0) / 3)) : jobXp(xp).L;   // the level players see (office has its own faster ladder); ranks use this too
+const lvl = (a, c = a.career) => lvXp(c, a.xp[c] || 0);
 const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% · Lv10 58% · Lv20 40%
 const jobPay = a => D.JOB_PAY_MUL * (1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0).L : lvl(a)) - 1));   // every level pays 6% more (office: on the normal job-level curve; its title ladder runs 1 level per 3 shifts and made pay run away)
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
@@ -2725,7 +2726,7 @@ function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (ad
     const ti = D.OFFICE_TITLES[lvl(a) - 1]; feed(`🎊 ${a.name} ได้เลื่อนตำแหน่งเป็น${ti}`); toast(a, `🎊 ได้เลื่อนตำแหน่งเป็น${ti}! เงินเดือนขึ้น`, '🎊');
   }
   if (lvl(a) > before) offerStarter(a, 'lv');
-  { const L = jobXp(a.xp[c] || 0).L, d = dayKey(), bL = jobXp((a.xp[c] || 0) - g).L, ok = rkOk(a, c, bL), due = RANK.salaryDue(c, L, a.salD, d, ok);   // 💰 base salary: first work of the day
+  { const L = lvXp(c, a.xp[c] || 0), d = dayKey(), bL = lvXp(c, (a.xp[c] || 0) - g), ok = rkOk(a, c, bL), due = RANK.salaryDue(c, L, a.salD, d, ok);   // 💰 base salary: first work of the day
     if (due) { a.salD = d; credit(a, due); toast(a, `💰 เงินเดือนฐาน (${RANK.titleOf(c, RANK.held(L, ok))}) +${due.toLocaleString()} LC`, '💰'); }
     const rb = RANK.rankOf(bL), ra = RANK.rankOf(L);
     if (ra > rb && ra > ok) toast(a, `🎖️ เลเวลถึงแล้ว! ไปสอบเลื่อนขั้นเป็น${RANK.titleOf(c, ok + 1)}ที่ NPC อาชีพ`, '🎖️');   // the exam decides the promotion
@@ -6129,7 +6130,7 @@ function misAct(a, m) {
     const out = D.roomAt(a.x, a.y)?.outside, where = out ? D.areaAt(out.x, out.y)?.id : areaId(a);
     if (where !== 'town' && where !== 'temple') return toast(a, 'ภารกิจอาชีพทำในตัวเมือง กลับเข้าเมืองก่อนนะ', '🏙️', false);   // 🙏 monks / temple boys get their missions inside the temple grounds
     if (a.down) return;
-    let def = null, exam = 0, arc = 0; const L = jobXp(a.xp[car] || 0).L, ok = rkOk(a, car, L);
+    let def = null, exam = 0, arc = 0; const L = lvXp(car, a.xp[car] || 0), ok = rkOk(a, car, L);
     if (m.mode === 'exam') {   // 🎖️ promotion exam: two jobs back to back, 2+ stars to pass
       if (RANK.rankOf(L) <= ok) return toast(a, 'ยังไม่ถึงเลเวลสอบเลื่อนขั้น', '🎖️', false);
       const l = MIS.M[car], i1 = rint(0, l.length - 1), i2 = (i1 + rint(1, l.length - 1)) % l.length; exam = ok + 1;
@@ -6916,7 +6917,7 @@ function meView(a) {
     friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); const on = !!(o && o.ws && !hidden(o) && !isAdmin(o)); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: o && o.ws && o.hown ? (friendOf(o, a) ? 1 : 2) : 0, on, afk: !!(o && o.afk), where: on ? friendAct(o) : '', lastOff: on ? 0 : (o && !isAdmin(o) ? (o.lastOff || 0) : 0) }; }),
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
-    rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(jobXp(a.xp[a.career] || 0).L), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
+    rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
     earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
   };
 }
