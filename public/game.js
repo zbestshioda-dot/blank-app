@@ -8936,6 +8936,10 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05free1', d: '5 ธ.ค.', items: [
+    '⛽ ขับรถไม่เสียค่าน้ำมันแล้ว!',
+    '🪪 ใบขับขี่สอบครั้งเดียว ใช้ได้ตลอดชีพ ไม่ต้องต่ออายุ',
+  ] },
   { v: '2026-12-05homeup1', d: '5 ธ.ค.', items: [
     '🏡 บ้านอัปเกรดได้ 10 ขั้น! เริ่มจากกระท่อมไม้ซุง จนถึงพระราชวังคริสตัล อัปเกรดที่คุณจิ๋ม สำนักงานอสังหาฯ',
   ] },
@@ -9859,8 +9863,8 @@ function renderPanel(p) {
     }
     case 'dealer': {
       const dl = G.licenses.driving, hasDL = (me.licenses || []).includes('driving'), exp = me.licExp?.driving || 0, leftD = Math.round((exp - Date.now() - clockOff) / G.dayMs * 10) / 10; const yearD = 12 * (G.monthDays || 30);   // the server lets you renew while under 1 in-game year is left
-      const drive = !hasDL ? itemRowRaw('🪪', 'สอบใบขับขี่', `ค่าสอบ ${money(dl.price)} · ตอบคำถามจราจร 3 ข้อ ต้องถูกทุกข้อ · ต้องต่ออายุทุกปีในเกม (${money(dl.renew)})`, B('📝 สอบ', { t: 'act', st, a: 'dtest' }, 'good'))
-        : itemRowRaw('🪪', `ใบขับขี่ ${licExp('driving') ? '<span class="tag" style="background:var(--bad)">หมดอายุ</span>' : ''}`, licExp('driving') ? 'หมดอายุแล้ว — ต่ออายุเพื่อทำงานไรเดอร์ต่อ' : `ใช้ได้อีก ${leftD} วันในเกม (1 ปี = ${yearD} วันในเกม ≈ ${Math.round(yearD * G.dayMs / 864e5)} วันจริง) · ต่อล่วงหน้าได้`, B(`ต่ออายุ ${money(dl.renew)}`, { t: 'act', st, a: 'renew' }, licExp('driving') ? 'primary' : '', !licExp('driving') && leftD > yearD));
+      const drive = !hasDL ? itemRowRaw('🪪', 'สอบใบขับขี่', `ค่าสอบ ${money(dl.price)} · ตอบคำถามจราจร 3 ข้อ ต้องถูกทุกข้อ · ใช้ได้ตลอดชีพ`, B('📝 สอบ', { t: 'act', st, a: 'dtest' }, 'good'))
+        : itemRowRaw('🪪', 'ใบขับขี่', 'ใช้ได้ตลอดชีพ ✓', '');
       const tab = ['car', 'gem'].includes(p.vtab) ? p.vtab : 'moto', lic = (me.licenses || []).includes('driving'), mine = me.vehicles || [];
       const cards = Object.entries(G.shop.vehicles).filter(([k, v]) => (!v.hidden && (!v.admin || me.admin) && !v.until || (me.vehicles || []).includes(k)) && (tab === 'gem' ? !!v.gem : v.kind === tab && !v.gem) && (!v.job || v.job === me.career)).sort((a, b) => (a[1].gem || a[1].price) - (b[1].gem || b[1].price)).map(([key, v]) => {
         const has = mine.includes(key), on = me.ride === key, need = v.license && !lic, cost = v.gem ? `💎${v.gem.toLocaleString()}` : money(v.price), afford = v.gem ? me.gemInf || (me.gems || 0) >= v.gem : me.money >= v.price;

@@ -2250,7 +2250,7 @@ const LICENSES = {
   policeExam: { name: 'ผลสอบนายสิบตำรวจ', icon: '👮', price: 1000, need: 'polAcad', where: 'school', test: true },
   cooking:  { name: 'ใบรับรองเชฟ', icon: '📜', price: 1800, where: 'school' },
   medicine: { name: 'ใบประกอบวิชาชีพเวชกรรม', icon: '⚕️', price: 15000, need: 'degree', where: 'school' },
-  driving:  { name: 'ใบขับขี่', icon: '🪪', price: 1200, where: 'dealer', test: true, renew: 600 },
+  driving:  { name: 'ใบขับขี่', icon: '🪪', price: 1200, where: 'dealer', test: true },   // 🪪 one test, good for life (no renewal)
 };
 const DRIVING_TEST = [
   { q: 'สัญญาณไฟสีเหลือง หมายถึงอะไร', a: ['เร่งความเร็วผ่านไป', 'เตรียมหยุดรถ', 'จอดรถได้ทันที'], ok: 1 },

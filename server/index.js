@@ -668,6 +668,7 @@ setInterval(() => {
 }, 60000);
 // fuel: your own vehicles cost a little per tile driven (faster = thirstier); company vehicles (delivery bike, patrol car) are free
 function fuel(a, d) {
+  return;   // ⛽ driving is free now (no fuel bill)
   const v = riding(a); if (!v || a.ride === 'delivery' || a.ride === 'police' || !(d > 0) || d > 20 || godInf(a)) return;
   a.fuelDue = (a.fuelDue || 0) + d * 0.008 * v.speed * v.speed * econ().fuel;   // a bit cheaper than before, times today's pump price
   if (a.fuelDue < 5) return;
@@ -4770,7 +4771,8 @@ function act(a, m) {
       const L = D.LICENSES[id];
       return toast(a, `นั่งเรียน${L.name}แล้ว (คาบที่ ${(a.classes || 0) + 1}/${L.classes}) นั่งครบ 1 ชั่วโมงในเกมจะได้ 1 คาบ · เดินเพื่อลุก`, '📖');
     }
-    case 'dealer.renew': {
+    case 'dealer.renew': return toast(a, 'ใบขับขี่ใช้ได้ตลอดชีพแล้ว ไม่ต้องต่ออายุ 🪪', '🪪', false);
+    case 'dealer.renew_old': {
       const L = D.LICENSES.driving;
       if (!(a.licenses || []).includes('driving')) return toast(a, 'ยังไม่มีใบขับขี่ ต้องสอบก่อน', '🪪', false);
       const left = (a.licExp?.driving || 0) - now();
