@@ -25,7 +25,7 @@ const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, 
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
 const YX0 = RX0 + 10 * 18 + 4;                           // home yards (one per house) start here: 4 per row
-const HFLOOR_Y0 = 215 + 4 * 18, W = YX0 + 4 * 34, H = HFLOOR_Y0 + 8 * 18;   // (287 -> 431: eight rows of big upper floors)   // (215 -> 287: four rows of big house ground floors that grow with the home level)   // (172 -> 215: three rows for the haunted house's copies)
+const W = YX0 + 4 * 34, H = 215 + 19 * 18;   // (215 -> 557: big house rooms, 3 per home, 6 per row: 38 homes)   // (215 -> 287: four rows of big house ground floors that grow with the home level)   // (172 -> 215: three rows for the haunted house's copies)
 //   // (125 -> 172: room for the floors and yards of houses 13-24)   // rows 90+ : the town's south district (amusement park + football ground)                          // 6 columns of interiors + 4 columns of upstairs floors (house expansions) + the yards
 
 // ---------------------------------------------------------------- grid helpers
@@ -628,6 +628,14 @@ for (let i = 12; i < 24; i++) {
   HOUSE_PRICES.push(price); HOUSE_RENT.push(Math.round(price / 160 / 10) * 10);
   B('house' + i, HOUSE_SPRITES[(j + row + 3) % 6], x, front, { label: 'บ้าน', icon: '🏠', st: 'house' + i, house: i, area: 'housing', late: 7, vx: 1 });
 }
+// 🏘️ the north row (5 Dec): 14 more plots along a new street behind the back gardens, across both wings (houses 24-37).
+// They take no room slot (their rooms live in the big rows), so every other room keeps its place.
+const NORTH_N = 14, NORTH_FRONT = 10;
+for (let k = 0; k < NORTH_N; k++) {
+  const i = 24 + k, x = 121 + k * 9;
+  HOUSE_PRICES.push(30000); HOUSE_RENT.push(190);
+  B('house' + i, HOUSE_SPRITES[k % 6], x, NORTH_FRONT, { label: 'บ้าน', icon: '🏠', st: 'house' + i, house: i, area: 'housing', late: 7, vn: 1 });
+}
 const ROOMS = [];
 let slot = 0;
 // house expansions: every house owns rooms for floors 2 and 3 (unlocked by buying them), reached by stairs
@@ -636,6 +644,10 @@ const FLOOR_PRICE = [0, 0, 60000, 150000];   // [floor] -> price to build it
 // 🏡 house ground floors are built at the biggest size (HROOM) in their own rows under everything; the home level decides how much of
 // it is open (HOUSE_LV_SIZE, grows out from the front door). Furniture keeps its old 14x10 frame: origin at (fx, fy) inside the room.
 const HROOM = { w: 26, h: 16, y0: 215, fx: 6, fy: 6 };
+// big-room slot s -> top-left tile: 6 per row of 28 x 18. Slots 0-23 ground floors of houses 0-23, 24-71 their floors 2-3,
+// then each newer house gets 3 slots in a row (ground, 2, 3)
+const bigAt = s => [RX0 + (s % 6) * 28 + 1, HROOM.y0 + Math.floor(s / 6) * 18 + 1];
+const bigSlot = (house, fl) => house < 24 ? (fl === 1 ? house : 24 + house * 2 + fl - 2) : 72 + (house - 24) * 3 + fl - 1;
 const HOUSE_LV_SIZE = [[14, 10], [16, 10], [16, 11], [18, 11], [18, 12], [20, 12], [20, 13], [22, 14], [24, 15], [26, 16]];
 // open part of a ground floor at this level, in the old frame (same numbers the furniture uses): x0..x1, y0..y1 are the walls
 const houseRect = lv => { const [w, h] = HOUSE_LV_SIZE[Math.max(0, Math.min(HOUSE_LV_SIZE.length - 1, (lv || 1) - 1))]; return { x0: 7 - w / 2, x1: 7 + w / 2, y0: 10 - h, y1: 10 }; };
@@ -649,8 +661,8 @@ function mkRoom(b) {   // one building's room (and its stations), in the next fr
   const big = kind === 'house';        // 🏡 ground floors: their own big rows (the old slot stays used so other rooms keep their place)
   const [RW, RH] = big ? [HROOM.w, HROOM.h] : ROOM_SIZE[kind] || [14, 10];
   if (b.id === 'cstore3') slot++;      // the removed cstore2's slot (between cstore and cstore3)
-  let rx = RX0 + (slot % 6) * 18, ry = 1 + Math.floor(slot / 6) * 14; slot++;
-  if (big) { rx = RX0 + (b.house % 6) * 28 + 1; ry = HROOM.y0 + Math.floor(b.house / 6) * 18 + 1; }
+  let rx = RX0 + (slot % 6) * 18, ry = 1 + Math.floor(slot / 6) * 14; if (!b.vn) slot++;
+  if (big) [rx, ry] = bigAt(bigSlot(b.house, 1));
   const ox = big ? HROOM.fx : 0, oy = big ? HROOM.fy : 0;   // furniture frame
   if (b.outdoor) {                     // served from the street: the counter is in front of the building (its room slot stays unused so other rooms keep their place)
     STATIONS.push({ id: b.st, type: b.st, label: b.label, icon: b.icon, x: b.x + b.w / 2, y: b.y + b.h + .45, r: 1.9, area: b.area || 'town' });
@@ -774,10 +786,9 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
   STATIONS.push({ id: 'jailwork', type: 'jailwork', room: room.id, label: 'พับผ้า (ลดโทษ)', icon: '👕', x: rx + 7, y: ry + 3.7, r: 1.7 });
 }
 {
-  let fslot = 0;
   for (const g of ROOMS.filter(r => r.rk === 'house')) for (let fl = 2; fl <= HOUSE_FLOORS; fl++) {
     // 🏡 upper floors grow with the home level too: built big (HROOM) in their own rows under the ground floors, the old 14x10 frame at (fx, fy)
-    const RW = HROOM.w, RH = HROOM.h, X0 = RX0 + (fslot % 6) * 28 + 1, Y0 = HFLOOR_Y0 + Math.floor(fslot / 6) * 18 + 1; fslot++;
+    const RW = HROOM.w, RH = HROOM.h, [X0, Y0] = bigAt(bigSlot(g.house, fl));
     rect(X0, Y0, RW, RH, '#'); rect(X0 + 1, Y0 + 1, RW - 2, RH - 2, 'i');
     const rx = X0 + HROOM.fx, ry = Y0 + HROOM.fy;   // the furniture frame (stairs, windows, saved positions)
     const room = { ...g, id: `${g.id}_f${fl}`, floor: fl, x: X0, y: Y0, w: RW, h: RH, fx: HROOM.fx, fy: HROOM.fy,
@@ -1090,7 +1101,7 @@ const RIDES = {
   const inF = (x, y) => x >= FARM.x && x < FARM.x + FARM.w && y >= FARM.y && y < FARM.y + FARM.h;
   rect(FARM.x, FARM.y, FARM.w, FARM.h, ' ');
   const keep = (arr, f) => { const k = arr.filter(f); arr.length = 0; arr.push(...k); };
-  keep(BUILDINGS, b => b.vx || !inF(b.x, b.y)); keep(PROPS, p => !inF(p.x, p.y) && !(p.s === 'sign_walk' && Math.hypot(p.x - 4.6, p.y - 30.3) < .5));
+  keep(BUILDINGS, b => b.vx || b.vn || !inF(b.x, b.y)); keep(PROPS, p => !inF(p.x, p.y) && !(p.s === 'sign_walk' && Math.hypot(p.x - 4.6, p.y - 30.3) < .5));
   keep(TREES, t => !inF(t[0], t[1])); keep(STATIONS, st => st.area !== 'farm' && st.id !== 'gate_farm');
   LOTS.length = 0; delete GATES.farm_in; delete GATES.town_from_farm;
 }
@@ -1121,6 +1132,25 @@ const RIDES = {
   for (const [x, y] of [[X0 + 20, 44], [X0 + 50, 44], [X0 + 30, 46], [X0 + 40, 46]]) TREES.push([x, y, TREE_KINDS[(x * 3 + y) % TREE_KINDS.length]]), set(x, y, 'T');
   for (let k = 0; k < 9; k++) for (const [dx, y] of [[4, 5], [7.5, 10]]) { const x = Math.floor(X0 + dx + k * 7.3), y0 = y + (k % 2); if (x < X - 2 && get(x, y0) === '.') { set(x, y0, 'T'); TREES.push([x, y0, TREE_KINDS[(x * 5 + y0 * 3) % TREE_KINDS.length]]); } }   // a grove behind the back gardens
   HOUSING.x = X0; HOUSING.w = X + 70 - X0;   // the area now spans both wings
+}
+// 🏘️ the north row: clear the old grove behind the back gardens, lay a street and its pavement, link it to the village streets at both ends
+{
+  const x0 = HOUSING.x + 1, x1 = HOUSING.x + HOUSING.w - 2, y0 = 2, y1 = 15;
+  const inN = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (get(x, y) !== 'B') set(x, y, '.');
+  for (let k = TREES.length - 1; k >= 0; k--) if (inN(TREES[k][0], TREES[k][1])) TREES.splice(k, 1);
+  for (let k = PROPS.length - 1; k >= 0; k--) if (inN(PROPS[k].x, PROPS[k].y - .5)) PROPS.splice(k, 1);
+  const fy = NORTH_FRONT, L = HOUSING.x + 2, R = HOUSING.x + HOUSING.w - 4;
+  rect(L, fy + 1, R - L + 2, 2, '='); rect(L, fy, R - L + 2, 1, ',');                 // the north street and its pavement
+  rect(L, fy + 3, 2, 23 - fy - 3, '='); rect(R, fy + 3, 2, 23 - fy - 3, '=');           // side streets down to the village's north street
+  for (const b of BUILDINGS.filter(q => q.vn)) {
+    for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) if (get(i, j) === '.') set(i, j, 'B');
+    const k = b.house - 24; prop(k % 2 ? 'hedge_flower' : 'hedge', b.x - 1, b.y + b.h - .1, false);
+    if (k % 3 === 1) prop('postbox', b.x + 5.3, b.y + b.h + .05);
+    prop('o_lampball', b.x + 6.5, fy + 3.9, true);
+  }
+  for (let x = L + 3; x < R - 1; x += 6) { const t = x % 4 ? 'tree_pink' : 'bush'; if (get(x, 14) === '.') prop(t, x + .5, 14.9, false); }   // a row of trees and bushes along the back fences
+  for (let x = x0 + 1; x < x1; x += 3) if (get(x, 2) === '.') { set(x, 2, 'T'); TREES.push([x, 2, TREE_KINDS[(x * 5) % TREE_KINDS.length]]); }   // the wood behind the new homes
 }
 // ================================================================= ⚽ THE FOOTBALL GROUND (in the farm's empty space): an 18 x 10 pitch with a goal at each
 // end, stands (you can sit on them) and a scoreboard along the north, dugouts and a snack kiosk along the south. The ball is simulated by the server.
