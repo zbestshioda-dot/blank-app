@@ -2719,9 +2719,9 @@ function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (ad
   }
   if (lvl(a) > before) offerStarter(a, 'lv');
   { const L = jobXp(a.xp[c] || 0).L, d = dayKey(), due = RANK.salaryDue(c, L, a.salD, d);   // 💰 base salary: first work of the day
-    if (due) { a.salD = d; credit(a, due); toast(a, `💰 เงินเดือนฐาน (${D.CAREERS[c].name}ระดับ${RANK.RANKS[RANK.rankOf(L)][1]}) +${due.toLocaleString()} LC`, '💰'); }
+    if (due) { a.salD = d; credit(a, due); toast(a, `💰 เงินเดือนฐาน (${RANK.titleOf(c, RANK.rankOf(L))}) +${due.toLocaleString()} LC`, '💰'); }
     const bL = jobXp((a.xp[c] || 0) - g).L, rb = RANK.rankOf(bL), ra = RANK.rankOf(L);
-    if (ra > rb) { const r = RANK.RANKS[ra]; feed(`🎖️ ${a.name} เลื่อนขั้นเป็น${D.CAREERS[c].name}ระดับ${r[1]}`); toast(a, `🎖️ เลื่อนขั้นเป็น${D.CAREERS[c].name}ระดับ${r[1]}!${RANK.NO_SALARY.has(c) ? '' : ` เงินเดือนฐานเป็น ${r[2].toLocaleString()} LC/วัน`}`, '🎖️'); }
+    if (ra > rb) { const r = RANK.RANKS[ra]; feed(`🎖️ ${a.name} เลื่อนขั้นเป็น${RANK.titleOf(c, ra)}`); toast(a, `🎖️ เลื่อนขั้นเป็น${RANK.titleOf(c, ra)}!${RANK.NO_SALARY.has(c) ? '' : ` เงินเดือนฐานเป็น ${r[2].toLocaleString()} LC/วัน`}`, '🎖️'); }
   }
   if (c !== 'office' && lvl(a) > before) { toast(a, `🎉 เลเวลอาชีพ${D.CAREERS[c].name}อัปเป็น Lv.${lvl(a)}! ได้เงินจากงานเพิ่มเป็น +${Math.round((jobPay(a) - 1) * 100)}%`, '⭐'); if (lvl(a) % 5 === 0) feed(`⭐ ${a.name} เลเวล${D.CAREERS[c].name}ถึง Lv.${lvl(a)}`); }
 }
