@@ -7918,7 +7918,7 @@ function storySay(m) {
 }
 // 📕 main story "สาย 99 ไม่เคยถึงปลายทาง" (server/mainstory.js): panel, full-screen cutscenes, ending collection
 let MSV = null;
-const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\{n\}/g, `<b>${esc(me?.name || 'คุณ')}</b>`);
+const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`);
 const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 function msHint(st) {
   if (!st) return '';
