@@ -1055,6 +1055,7 @@ function handle(m) {
     case 'stalls': window.STALLSV = m; if (panel?.kind === 'stalls') refreshPanel(); break;
     case 'grev': window.GREV = m; if (panel?.kind === 'grev') refreshPanel(true); break;
     case 'fairgo': closePanel(); fairPlay(m); break;
+    case 'clawgrab': clawHold = m; break;   // 🧸 the server says whether the toy under the claw holds
     case 'lks': lkSky(m); break;
     case 'ev7': EV7 = m; ev7Ui(); if (panel?.kind === 'ev7') refreshPanel(true); break;
     case 'mail': mailList = m.list || []; if (panel?.kind === 'mail') refreshPanel(true); break;
@@ -1545,7 +1546,7 @@ function paintHud() {
   if (me.awake > 32 * 60 && !(me.dz || []).includes('insomnia')) chips.push(`<span class="chip warnc" data-dz="_sleepy">${ic('i_sleepy')} ง่วงนอน</span>`);
   if (me.hunger < 20) chips.push(`<span class="chip warnc" data-dz="_hungry">${ic('i_leg')} หิวมาก</span>`);
   if (me.happy < 20) chips.push(`<span class="chip bad" data-dz="_sad">${ic('i_sad')} ซึมเศร้า</span>`);
-  if (me.craving) chips.push(`<span class="chip crave" data-dz="_crave">${ic('i_bulb')} อยากกิน${G.items[me.craving.item].icon}${esc(G.items[me.craving.item].name)}</span>`);
+  if (me.craving) chips.push(`<span class="chip crave" data-dz="_crave">${ic('i_bulb')} อยากกิน${itemIco(me.craving.item, 24, 18)}${esc(G.items[me.craving.item].name)}</span>`);
   { const d = P.get(myId)?.dk, l = dkLv(P.get(myId)); if (l) chips.push(`<span class="chip crave" data-dz="_drunk">${l === 2 ? '🥴 เมาหนัก' : '🍺 มึนๆ'} ${Math.max(1, Math.ceil((d[0] - Date.now() - clockOff) / 60e3))}น.</span>`); }   // 🍸 how long until sober
   for (const [k, u] of me.bf || []) { const b = G.buffs?.[k], m = Math.ceil((u - Date.now() - clockOff) / 60e3); if (b && m > 0) chips.push(`<span class="chip study" data-dz="_bf" title="${esc(b.desc)}">${b.icon} ${b.name} ${m}น.</span>`); }   // 🍳 chef dish buffs
   if (me.desk >= 0 && me.enrolled) chips.push(`<span class="chip study" data-dz="_study">📖 เรียนอยู่ ${Math.round((me.study || 0) * 100)}%</span>`);
@@ -1559,7 +1560,7 @@ function paintHud() {
   { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
   paintPortrait(); $('#phoneBtn').classList.toggle('has', (me.mailN || 0) > 0 || (me.bills || []).length > 0 || achTodo().length > 0 || chatNew());
   const dzBox = $('#dzChips'); const html = chips.join('');
-  if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); }
+  if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
   if (!nbCount) $('#meMoney').textContent = me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US'); $('#meGems').textContent = me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US');
   const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? 'เควสต์ครบแล้ว ✅' : `เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); }
@@ -2135,6 +2136,7 @@ const endPtr = e => {
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 // a popup appearing under your finger used to swallow the touch: always release the stick
 addEventListener('pointerup', e => { if (joy && joy.id === e.pointerId) joyEnd(); });
+addEventListener('pointercancel', e => { if (joy && joy.id === e.pointerId) joyEnd(); });
 joyFixShow();
 
 let camLift = 0;
@@ -3912,7 +3914,7 @@ function drawWolf(p, X, Y, t, sc = 1) {
   }
   nameAndBubble(p, px, top + TS * .1, p.id === myId, t);
 }
-function wwCard(html, cls, ms) { znCard(html, cls, ms); }
+function wwCard(html, cls, ms) { if (joy) joyEnd(); keysUp(); znCard(html, cls, ms); }   // a card over the stick must not leave you walking
 let wwSkip = 0, znSkip = 0;
 function wwMsg(m) {
   if (m.t === 'wwturn') { FX.play('alarm'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); wwCard('<div style="font-size:64px">🐺</div><b>คุณกลายเป็นหมาป่า (โฮส)!</b><p>วิ่งชนมนุษย์เพื่อกัด คนที่โดนกัดจะกลายเป็นลูกน้องคุณ · ปุ่มเปลี่ยนเป็นสกิล 🩸 ตามทางเลือด ⚡ วิ่งไวมาก 📯 เรียกสมุน · <b>ห้ามยืนนิ่งเกิน 3 วินาที!</b></p>', 'warn', 5000); return; }
@@ -3964,7 +3966,8 @@ for (const id of Object.keys(WW_BTN)) {
   const b = $('#' + id);
   const stop = e => { if (!wwBtnOf(id)) return false; e.stopImmediatePropagation(); e.preventDefault(); return true; };
   b.addEventListener('pointerdown', e => { const sk = wwBtnOf(id); if (stop(e)) { FX.play('click'); if (running && wwIsWolf()) setRun(false); send({ t: 'wwskill', k: sk[0] }); } }, true);
-  b.addEventListener('pointerup', stop, true); b.addEventListener('pointercancel', stop, true); b.addEventListener('click', stop, true);
+  const up = e => { if (joy && joy.id === e.pointerId) joyEnd(); stop(e); };   // the finger on the stick may lift over a wolf button: still let go of the stick
+  b.addEventListener('pointerup', up, true); b.addEventListener('pointercancel', up, true); b.addEventListener('click', stop, true);
 }
 // 🩸 Blood Trail skill + ⚡ Super-Sprint visual aura for wolves
 function drawSniff(X, Y, t) {
@@ -6042,6 +6045,7 @@ function mgLoad() {
   fetch('assets/mg.json?v=2').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { MGJ = j; MGI = im; }; im.src = 'assets/mg.webp?v=2'; }).catch(() => { mgAsked = false; });
   const r = new Image(); r.onload = () => { MGR = r; }; r.src = 'assets/mg_road.webp?v=2';
 }
+let clawHold = null;
 function fairPlay(m) {
   mgLoad();
   const W = 340, H = 400, el = document.createElement('div'); el.id = 'fairG';
@@ -6096,7 +6100,7 @@ function fairPlay(m) {
         info.textContent = `ได้ ${score} ตัว`; if (!left) finish();
       }; },
     // ---- 🕹️ game centre (art: assets/mg.webp; plain shapes until it has loaded)
-    claw: () => { const toys = m.toys || [], L = 40, R = W - 40, FL = 330; let st = 0, t1 = 0, cx = W / 2, cy = 56, pick = -1, toyY = 0, drop = 0;
+    claw: () => { clawHold = null; const toys = m.toys || [], L = 40, R = W - 40, FL = 330; let st = 0, t1 = 0, cx = W / 2, cy = 56, pick = -1, toyY = 0, drop = 0;
       tip.textContent = 'ก้ามคีบเลื่อนไปมา — กดปล่อยตอนอยู่เหนือตุ๊กตา';
       score = -1;
       return tt => {
@@ -6105,13 +6109,13 @@ function fairPlay(m) {
         if (!mg('claw_floor', W / 2, FL + 52, W - 20, 'b')) { g.fillStyle = '#f3b6d0'; g.fillRect(16, FL + 10, W - 32, 50); }
         mg('chute', W - 36, FL + 6, 54, 'b');
         g.fillStyle = '#888'; g.fillRect(16, 22, W - 32, 8);
-        if (st === 0) { cx = L + (R - L) * (.5 + .5 * Math.sin(tt * 1.7)); info.textContent = `⏱ ${Math.max(0, 15 - tt).toFixed(0)}`; if (tap || tt > 15) { st = 1; t1 = tt; dropX = +((cx - L) / (R - L)).toFixed(3); let best = 1; toys.forEach((q, i) => { const d = Math.abs(q.x - dropX); if (d < best) { best = d; pick = i; } }); if (best > .085) pick = -1; FX.play('click'); } }
+        if (st === 0) { cx = L + (R - L) * (.5 + .5 * Math.sin(tt * 1.7)); info.textContent = `⏱ ${Math.max(0, 15 - tt).toFixed(0)}`; if (tap || tt > 15) { st = 1; t1 = tt; dropX = +((cx - L) / (R - L)).toFixed(3); let best = 1; toys.forEach((q, i) => { const d = Math.abs(q.x - dropX); if (d < best) { best = d; pick = i; } }); if (best > .085) pick = -1; send({ t: 'fair', op: 'grab', id: m.id, x: dropX }); FX.play('click'); } }
         else if (st === 1) { cy = 56 + Math.min(1, (tt - t1) / 1.1) * (FL - 120); if (tt - t1 > 1.3) { st = 2; t1 = tt; } }
-        else if (st === 2) { const k = Math.min(1, (tt - t1) / 1.2); cy = FL - 64 - k * (FL - 120); const hold = pick >= 0 && (!m.hold || m.hold[pick]);
+        else if (st === 2) { const k = Math.min(1, (tt - t1) / 1.2); cy = FL - 64 - k * (FL - 120); const hold = pick >= 0 && clawHold?.i === pick && !!clawHold.hold;
           if (pick >= 0) { if (hold || k < .45) toyY = FL - cy - 64; else { drop = Math.min(1, drop + .08); toyY = (FL - (56 + (FL - 120) * .55) - 64) * (1 - drop * drop); } }
           if (k >= 1) { st = 3; t1 = tt; if (pick >= 0 && !hold) FX.play('fail'); } }
-        else if (st === 3) { const hold = pick >= 0 && (!m.hold || m.hold[pick]); if (hold) { cx += (R + 10 - cx) * .08; if (tt - t1 > 1) { score = pick; FX.play('levelup'); info.textContent = '🎉 ได้แล้ว!'; finish(); } } else { if (!done) info.textContent = pick >= 0 ? 'หลุดซะได้!' : 'พลาด!'; finish(); } }
-        toys.forEach((q, i) => { const x = L + q.x * (R - L); if (i === pick && st >= 2) spr(q.id, st === 3 && (!m.hold || m.hold[pick]) ? cx : x, FL - toyY, q.id === 'py_gold' ? 62 : 50); else spr(q.id, x, FL, q.id === 'py_gold' ? 62 : 50); });
+        else if (st === 3) { const hold = pick >= 0 && clawHold?.i === pick && !!clawHold.hold; if (hold) { cx += (R + 10 - cx) * .08; if (tt - t1 > 1) { score = pick; FX.play('levelup'); info.textContent = '🎉 ได้แล้ว!'; finish(); } } else { if (!done) info.textContent = pick >= 0 ? 'หลุดซะได้!' : 'พลาด!'; finish(); } }
+        toys.forEach((q, i) => { const x = L + q.x * (R - L); if (i === pick && st >= 2) spr(q.id, st === 3 && clawHold?.i === pick && clawHold.hold ? cx : x, FL - toyY, q.id === 'py_gold' ? 62 : 50); else spr(q.id, x, FL, q.id === 'py_gold' ? 62 : 50); });
         g.strokeStyle = '#9aa'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, 26); g.lineTo(cx, cy); g.stroke();
         const open = st <= 1;
         if (!mg(open ? 'claw_open' : 'claw_shut', cx, cy - 6, open ? 64 : 44, 't')) { g.strokeStyle = '#aaa'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - 12, cy + 10); g.lineTo(cx - 14 - (open ? 10 : 0), cy + 34); g.moveTo(cx + 12, cy + 10); g.lineTo(cx + 14 + (open ? 10 : 0), cy + 34); g.stroke(); }
@@ -8995,6 +8999,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05fix5', d: '5 ธ.ค.', items: ['🛏️ เตียงที่ย้ายไปชั้นบน นอนได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '🧸 ตู้คีบ: ขึ้นว่าได้ตุ๊กตาตรงกับที่ได้จริง', '🗺️ แผนที่: แตะตัวตึก/ป้ายชื่อบนแผนที่ได้เลย', '🐺 ร่างหมาป่า: ปุ่มเดินไม่ค้างแล้ว', '💡 ความอยากกิน: รูปขนมตรงกับในร้าน'] },
   { v: '2026-12-05rank', d: '5 ธ.ค.', items: ['🎖️ ทุกอาชีพเลื่อนขั้นได้ 6 ขั้นตามเลเวล: ฝึกหัด → ประจำ (Lv.5) → ชำนาญการ (Lv.10) → อาวุโส (Lv.20) → หัวหน้า (Lv.30) → ปรมาจารย์ (Lv.40)', '💰 เงินเดือนฐานตามขั้น 200–2,500 LC/วัน ได้อัตโนมัติตอนทำงานครั้งแรกของวัน (ดูได้ที่ 💼 งานของฉัน)'] },
   { v: '2026-12-05lang7', d: '5 ธ.ค.', items: ['🌐 โหมดอังกฤษ: แปลข้อความที่เหลือในหน้าต่างต่างๆ อีกกว่า 700 ข้อความ (วันที่ เควสต์ คำขอชาวเมือง ร้านค้า)', '🌐 คำแปลใหม่โหลดทันทีหลังอัปเดต ไม่ค้างของเก่า'] },
   { v: '2026-12-05admr', d: '5 ธ.ค.', items: ['👽 แอดมินย้ายมาทำเกมในเกม'] },
@@ -11624,7 +11629,7 @@ function openMap(mapId, keepScroll) {
     const h = b.house !== undefined ? houseInfo(b) : null;
     places.push({ key: STN('door_' + b.id) ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
       sub: b.house !== undefined ? (mineHouse ? '⭐ บ้านของฉัน' : h.label.replace(/^\S+\s/, '')) : `${isOpen(b.id) ? '🟢 เปิด' : '🔴 ปิด'} ${hoursTxt(b.id).replace('เปิด ', '')}`,
-      x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, kind: b.house !== undefined ? 'home' : 'bld' });
+      x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, kind: b.house !== undefined ? 'home' : 'bld', box: [bx, by, b.w * k, b.h * k] });
   }
   for (const s of G.stations) {
     if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft|transit)$/.test(s.type)) continue;
@@ -11695,10 +11700,12 @@ function openMap(mapId, keepScroll) {
   $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => goMapKey(b.dataset.key));
   if (!keepScroll && mapZoom > 1) { const q = outPos(m.x, m.y), [x, y] = L(q.x, q.y), box = $('#mapScroll'); box.scrollLeft = x - box.clientWidth / 2; box.scrollTop = y - box.clientHeight / 2; }
   c.onclick = e => {
-    const rc = c.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+    const rc = c.getBoundingClientRect(), x = (e.clientX - rc.left) * W * k / (rc.width || 1), y = (e.clientY - rc.top) * H * k / (rc.height || 1);   // CSS may shrink the canvas
     if (me.admin && me.god?.warp) { closeMap(); send({ t: 'god', op: 'warpto', x: +(A.x + x / k).toFixed(2), y: +(A.y + y / k).toFixed(2) }); return; }   // god mode: warp
-    const hit = places.map(pl => [pl, Math.hypot(pl.x - x, pl.y - y)]).sort((a, b) => a[1] - b[1])[0];
-    if (hit && hit[1] < r * 2.2) { goMapKey(hit[0].key); }
+    const hit = visPl.map(pl => [pl, Math.hypot(pl.x - x, pl.y - y)]).sort((a, b) => a[1] - b[1])[0];
+    if (hit && hit[1] < r * 2.6) return goMapKey(hit[0].key);
+    const inB = visPl.find(pl => pl.box && x >= pl.box[0] && x <= pl.box[0] + pl.box[2] && y >= pl.box[1] && y <= pl.box[1] + pl.box[3]);   // a tap anywhere on a building (its name tag on the picture) opens it
+    if (inB) goMapKey(inB.key);
   };
 }
 function closeMap() { $('#mapView').classList.add('hidden'); }
@@ -12089,7 +12096,8 @@ function layoutFurniture() {
     if (r.rk === 'house') {
       const h = wd?.houses?.[r.house], fl = r.floor || 1; if (!h) continue;
       if (r.fx) r = { ...r, x: r.x + r.fx, y: r.y + r.fy };   // 🏡 big ground floors: furniture keeps the old 14x10 frame
-      if (fl === 1) { const bs = G.stations.find(x => x.id === 'hbed' + r.house), bp = h[0] ? furnPos(h, 'sbed') : null; if (bs) { if (!h[0]) { bs.x = r.x + 3.4; bs.y = r.y + 3.7; } else if (bp && bp[0] === 1) { bs.x = r.x + bp[1]; bs.y = r.y + bp[2] + .4; } } }
+      { const bs = G.stations.find(x => x.id === 'hbed' + r.house), bp = h[0] ? furnPos(h, 'sbed') : null;   // the sleep spot follows the bed to any floor
+        if (bs) { if (!h[0] || !bp) { if (fl === 1) { bs.x = r.x + 3.4; bs.y = r.y + 3.7; bs.area = r.id; } } else if (bp[0] === fl) { bs.x = r.x + bp[1]; bs.y = r.y + bp[2] + .4; bs.area = r.id; } } }
       let aqi = 0;   // 🐠 the owner's fish fill the tanks in order
       for (const k of h[2]) {
         const aqn = AQ_SLOTS[fbase(k)] || 0, aqf = aqn ? (h[15] || []).slice(aqi, aqi += aqn) : null;

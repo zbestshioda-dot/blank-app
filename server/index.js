@@ -2477,9 +2477,9 @@ function syncBed(a) {
   const i = a.house; if (!(i >= 0)) return; const s = ST['hbed' + i]; if (!s) return;
   const room = D.ROOMS.find(r => r.id === s.room); if (!room) return;
   const p = a.fpos?.sbed, fl = p?.[0] || 1;
-  if (fl !== 1) return;   // only the ground floor carries the sleep spot
+  const r = fl === 1 ? room : D.ROOMS.find(q => q.id === `${room.id}_f${fl}`); if (!r) return;   // the sleep spot follows the bed to any floor
   const x = p ? p[1] : 3.4, y = p ? p[2] : 3.3;
-  s.x = room.x + (room.fx || 0) + x; s.y = room.y + (room.fy || 0) + y + .4;
+  s.x = r.x + (r.fx || 0) + x; s.y = r.y + (r.fy || 0) + y + .4; s.area = r.id;
 }
 const fbase = k => String(k).split('#')[0];   // partition pieces can be owned many times: wdoor, wdoor#2, wdoor#3 ...
 const FURN_MULTI_MAX = 40;
@@ -3630,7 +3630,7 @@ function plushGot(a, id) {
 function arcEnd(a, g, m) {
   const secs = (now() - g.t) / 1000; if (secs > 3) quest(a, 'play');
   if (g.k === 'claw') {                 // m.score = index of the toy under the claw (-1: missed), m.x = where the claw dropped (0..1)
-    const i = Math.floor(+m.score), t = g.toys[i], x = +m.x;
+    const i = g.grab ?? Math.floor(+m.score), t = g.toys[i], x = g.gx ?? +m.x;
     const ok = t && g.hold[i] && Number.isFinite(x) && Math.abs(x - t.x) <= D.ARCADE.claw.aim && secs >= 2 && secs < 120;
     joy(a, 3); stat(a, 'claw'); markMe(a);
     if (!ok) return toast(a, t && Math.abs(x - t.x) <= D.ARCADE.claw.aim ? 'โอ๊ย! ตุ๊กตาหลุดก้ามคีบ ลองอีกทีนะ' : 'คีบพลาด ลองเล็งใหม่นะ', '🧸', false);
@@ -4254,7 +4254,7 @@ function act(a, m) {
     return apply(a, 'brahmin');
   }
   if (s.type === 'hdoor' || s.type === 'hexit') return hgAct(a, s);
-  if (s.type === 'apin') {   // 👽 knock on the old pinball 5 times: the admin's secret room
+  if (s.type === 'apin') {   // 👽 knock on the old pinball 10 times: the admin's secret room
     const r = ADMR.knock(a.knock, Date.now()); a.knock = r.k;
     if (!r.open) return toast(a, r.n === 1 ? 'ตู้พินบอลเก่า มีกระดาษแปะว่า "เสีย ห้ามเคาะ!"' : `ก๊อก${'.'.repeat(r.n)}`, '🕹️', false);
     const R = D.ROOMS.find(x => x.id === D.ADMINROOM.id); teleport(a, R.spawn.x, R.spawn.y);
@@ -7402,7 +7402,13 @@ function onMessage0(ws, raw) {
     case 'refuse': { if (!cd(a, 'refuse', 2000, true)) return; refUse(a, m.code); return send(a, { t: 'refcode', code: refCode(a), n: a.refN || 0, paid: a.refPaid || 0, max: REF.max, need: REF.needMin, by: a.refBy ? 1 : 0, canUse: 0, gems: REF.gems }); }
     case 'lotto': { if (!cd(a, 'lotto', 400, true)) return; return lottoOp(a, m); }
     case 'fair': {                       // the end of a fair mini-game: the score is checked against how long the game took
-      const g = a.fairG; if (!g || m.op !== 'end' || m.id !== g.id) return; a.fairG = null;
+      const g = a.fairG;
+      if (g && m.op === 'grab' && g.k === 'claw' && m.id === g.id && g.grab == null) {   // 🧸 the claw closes: tell only now whether that toy holds
+        const x = +m.x; if (!Number.isFinite(x)) return;
+        let i = -1, best = D.ARCADE.claw.aim; g.toys.forEach((t, j) => { const d = Math.abs(t.x - x); if (d <= best) { best = d; i = j; } });
+        g.grab = i; g.gx = x; return send(a, { t: 'clawgrab', i, hold: i >= 0 ? g.hold[i] : 0 });
+      }
+      if (!g || m.op !== 'end' || m.id !== g.id) return; a.fairG = null;
       if (g.arc) return arcEnd(a, g, m);
       const G0 = D.FAIR.games[g.k], secs = (now() - g.t) / 1000;
       const sc = Math.max(0, Math.min(G0.max, Math.floor(+m.score) || 0)), ok = secs >= G0.min && secs < 180, cash = ok ? G0.pay[Math.min(sc, G0.pay.length - 1)] || 0 : 0;

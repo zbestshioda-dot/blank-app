@@ -833,7 +833,7 @@ const HAUNT = { n: 3, y0: 173, rooms: [], entry: { x: TEMPLE.x + 8.3, y: TEMPLE.
     HAUNT.rooms.push(set6);
   }
 }
-// 👽 secret: the admin's hideout (arcade colours). No street door: knock 5 times on the old pinball in the game centre. Rules: server/adminroom.js
+// 👽 secret: the admin's hideout (arcade colours). No street door: knock 10 times on the old pinball in the game centre. Rules: server/adminroom.js
 const ADMINROOM = { id: 'r_admin', desk: null };
 { const arc = ROOMS.find(r => r.id === 'r_arcade'), RW = 16, RH = 12, rx = 366, ry = 176, mx = 8;
   rect(rx, ry, RW, RH, '#'); rect(rx + 1, ry + 1, RW - 2, RH - 2, 'i'); rect(rx + mx - 1, ry + RH - 1, 2, 1, 'D');
