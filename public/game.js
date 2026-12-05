@@ -1094,6 +1094,10 @@ function handle(m) {
     case 'bite': if (nbFishHelp()) toastNow('ทุ่นจม! กดปุ่มใหญ่เลย', '🎣'); fishBiteT = performance.now(); FX.play('bite'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 600, 1.1); FX.burst(bobber.x, bobber.y, '#dff4ff', 10); } break;
     case 'hooked': if (nbFishHelp()) toastNow('ติดเบ็ดแล้ว! กดค้างปุ่มใหญ่ = กรอ · สายเป็นสีแดง = ปล่อยนิ้ว', '🐟'); fightStart(m.fight); break;
     case 'mt': misLive = m; break;
+    case 'mini': miniOpen(m); break;
+    case 'mtw': if (!dlgQ || dlgQ.npc !== 'mistw') dialog({ name: `${m.icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [m.text], choices: m.ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); FX.play('notice'); break;
+    case 'mstar': starPop(m); break;
+    case 'bigj': BIGJ = m.bj; break;
     case 'ck': ckLive = { prog: m.prog, t: performance.now() }; break;
     case 'kfx': cookFx(m.kind); break;
     case 'rb': rbResult(m); break;
@@ -1104,7 +1108,7 @@ function handle(m) {
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;
     case 'ftool': FTOOL.set(m.id, [m.k, performance.now()]); break;
     case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
-    case 'mfx': if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
+    case 'mfx': if (m.kind === 'promo') { FX.play('levelup'); break; } if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
     case 'req': showReq(m); break;
     case 'ring': showRing(m); break;
     case 'call': {
@@ -2388,7 +2392,8 @@ function findNear() {
   const m = P.get(myId); if (!m || !G || me?.down) return null;
   const here = areaOf(m.x, m.y)?.id;
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
-  { const c = me?.mis?.cur; if (c?.k === 'work' && here === 'town' && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: c.icon || '💪', label: `${c.label} · แตะรัวๆ เร่งงาน!`, x: c.x, y: c.y }; }   // 💪 a job on the spot: tapping speeds it up (standing still still works)
+  { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
+  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)`, x: BIGJ.x, y: BIGJ.y };
   if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
     const r = roomOf(m.x, m.y);
     for (const p of P.values()) if (p.id !== myId && hgDown(p.id) && Math.hypot(p.x - m.x, p.y - m.y) < 1.5) return { id: 'hrev', type: 'hrev', icon: '🧶', label: 'ผูกข้อมือเรียกขวัญ', x: p.x, y: p.y };
@@ -2480,7 +2485,8 @@ function onAction() {
     gymBeat.n++; FX.play(gymBeat.n % 10 ? 'ding' : 'levelup'); if (navigator.vibrate) navigator.vibrate(15); if (!(gymBeat.n % 10)) toast(`💪 ตรงจังหวะ ${gymBeat.n} ครั้งติด! เยี่ยมมาก`, '💪');
     return send({ t: 'gymbeat' });
   }
-  if (near.type === 'misboost') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'boost' }); }
+  if (near.type === 'misboost') { if (t < actCd || $('#miniG')) return; actCd = t + 800; FX.play('click'); return send({ t: 'mission', op: 'mini0' }); }
+  if (near.type === 'bigj') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'big' }); }
   if (near.type === 'hpick' || near.type === 'hrev') { if (t < actCd) return; actCd = t + 350; FX.play('pop'); return send({ t: 'haunt', op: near.type === 'hpick' ? 'pick' : 'revive' }); }
   if (near.type === 'hdoor' || near.type === 'hexit') { if (t < actCd) return; actCd = t + 700; if (near.type === 'hdoor') hgSnd(Math.random() < .35 ? 'creak' : 'door', .6); return doAct(near.id, 'go'); }
   if (near.type === 'apin') { if (t < actCd) return; actCd = t + 250; FX.play('click'); if (navigator.vibrate) navigator.vibrate(15); return doAct(near.id, 'knock'); }
@@ -3428,18 +3434,58 @@ function rbResult(m) {
 // the spot to work at), a guide arrow toward it, a chip with the time left, and the questions people ask
 let misLive = null, MISNPC = null, EXAM = null;   // EXAM: the bed a doctor is examining and when the exam is done (server time)
 const MIS_CAREERS = ['office', 'monk', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher', 'bartender', 'rancher'];
-const MIS_K = { go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '🧑‍🤝‍🧑', talk: '💬' };
+let BIGJ = null;   // 👥 the town's big co-op job (server/misfun.js)
+// ⚡ the action mini-game of a work step: tap (stop the needle in the green), pick (right answers), mash (tap fast)
+function miniOpen(g) {
+  $('#miniG')?.remove();
+  const el = document.createElement('div'); el.id = 'miniG'; el.className = 'miniG'; document.body.appendChild(el);
+  const stop = e => e.stopPropagation(); for (const k of ['pointerdown', 'pointerup', 'click', 'touchstart']) el.addEventListener(k, stop);
+  const done = res => { el.remove(); send({ t: 'mission', op: 'mini', ...res }); };
+  const head = `<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}</div>`;
+  if (g.g === 'pick') {
+    const ans = []; const show = k => {
+      if (k >= g.rounds.length) return done({ ans });
+      const r = g.rounds[k]; el.innerHTML = `${head}<div class="mgQ">${k + 1}/${g.rounds.length} · ${esc(r.q)}</div><div class="mgOpts">${r.opts.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+      el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ans.push(+b.dataset.i); FX.play('pop'); show(k + 1); }));
+    }; return show(0);
+  }
+  if (g.g === 'mash') {
+    let n = 0, t0 = 0; el.innerHTML = `${head}<div class="mgBar"><i></i></div><button class="mgBig">${g.icon} แตะ!</button><div class="mgQ mgT"></div>`;
+    const bar = el.querySelector('.mgBar i'), tl = el.querySelector('.mgT');
+    el.querySelector('.mgBig').addEventListener('pointerdown', e => { e.preventDefault(); if (!t0) { t0 = performance.now(); setTimeout(() => done({ taps: n }), g.ms); } n++; bar.style.width = Math.min(100, n / g.need * 100) + '%'; FX.play('chop'); if (navigator.vibrate) navigator.vibrate(8); });
+    const tick = () => { if (!el.isConnected) return; tl.textContent = t0 ? `⏱️ ${Math.max(0, (g.ms - (performance.now() - t0)) / 1000).toFixed(1)} วิ` : 'แตะเพื่อเริ่ม'; requestAnimationFrame(tick); }; return tick();
+  }
+  let k = 0, hits = 0, z = 0, sp = 1; const zone = () => { z = .15 + Math.random() * .55; };   // tap: the needle bounces, the green zone moves each round
+  el.innerHTML = `${head}<div class="mgTrack"><b></b><i></i></div><div class="mgQ mgT"></div><button class="mgBig">${g.icon} กด!</button>`;
+  const zb = el.querySelector('.mgTrack b'), nd = el.querySelector('.mgTrack i'), tl = el.querySelector('.mgT'), t0 = performance.now(); let pos = 0;
+  const lay = () => { zb.style.left = z * 100 + '%'; zb.style.width = (22 - k * 3) + '%'; tl.textContent = `${k + 1}/${g.n} · โดน ${hits}`; }; zone(); lay();
+  el.querySelector('.mgBig').addEventListener('pointerdown', e => {
+    e.preventDefault(); const w = (22 - k * 3) / 100, hit = pos >= z && pos <= z + w; if (hit) { hits++; FX.play('ding'); } else FX.play('click');
+    if (navigator.vibrate) navigator.vibrate(hit ? 20 : 8); k++; sp += .35; if (k >= g.n) return setTimeout(() => done({ hits }), 150); zone(); lay();
+  });
+  const tick = () => { if (!el.isConnected) return; const ph = (performance.now() - t0) / 1000 * .9 * sp; pos = 1 - Math.abs(ph % 2 - 1); nd.style.left = pos * 100 + '%'; requestAnimationFrame(tick); }; tick();
+}
+// ⭐ the stars at the end of a job
+function starPop(m) {
+  const el = document.createElement('div'); el.className = 'starPop';
+  el.innerHTML = `<div>${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.tip ? `<small>💸 ทิป +${m.tip.toLocaleString()} LC</small>` : ''}${m.fans ? `<small>😍 ลูกค้าประจำ ${m.fans} คน</small>` : ''}`;
+  document.body.appendChild(el); FX.play(m.n === 3 ? 'levelup' : 'ding'); setTimeout(() => el.remove(), 2600);
+}
+const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '🧑‍🤝‍🧑', talk: '💬' };
 function misBox() {
   const m = me.mis, cd = Math.max(0, Math.ceil(((me.misNext || 0) - (Date.now() + clockOff)) / 1000));
   if (me.career === 'none' && !me.admin) return '';
   if (m?.kind === 'icu' && panel?.kind === 'career') return '<div class="jobbox">🚨 กำลังทำเคสฉุกเฉินที่ ICU</div>';
+  return (me.career === 'doctor' && AREA[areaOf(P.get(myId)?.x, P.get(myId)?.y)?.id]?.kind === 'map' ? `<div class="jobbox">🚑 อยู่นอกโรงพยาบาล? ${B('🚑 เรียกรถโรงพยาบาลมารับ (ฟรี)', { t: 'docamb' }, 'good')}</div>` : '') + misBox0(m, cd);
+}
+function misBox0(m, cd) {
   if (!m) {
     const giver = STAFF.find(x => x.career === me.career && !x.keeper), at = giver && STN(giver.st);
     const where = giver ? `คุยกับ <b>${esc(giver.short)}</b> ที่${esc(AREA[at?.area]?.label || AREA[at?.area]?.name || at?.label || '')}` : '';
     return `<div class="jobbox">📋 <b>ภารกิจอาชีพ</b> · งานจริงในเมือง 20 แบบสุ่มของ${esc(G.careers[me.career]?.name || '')} · <b>รับภารกิจได้ที่ NPC ของอาชีพ</b>${where ? `: ${where}` : ''}${cd > 0 ? `<br><small>งานใหม่เข้าในอีก ${cd} วินาที</small>` : ''}${me.admin ? `<div class="grid2">${['office', 'merchant', 'chef', 'doctor', 'police', 'beggar', 'rider'].map(c => B(`${G.careers[c].icon} ${G.careers[c].name}`, { t: 'mission', op: 'start', car: c }, c === me.career ? 'primary' : 'good')).join('')}</div><small>👑 แอดมินเลือกภารกิจของอาชีพไหนก็ได้ จากที่ไหนก็ได้</small>` : ''}</div>`;
   }
   const steps = m.steps.map((s, j) => `<li class="${s.done ? 'done' : j === m.i ? 'cur' : ''}">${s.done ? '✅' : j === m.i ? '👉' : '▫️'} ${MIS_K[s.k] || ''} ${esc(s.label)}</li>`).join('');
-  return `<div class="jobbox">${m.icon} <b>${esc(m.title)}</b> · เหลือเวลา <b class="miscd"></b><br><small>${esc(m.story)}</small><ul class="misSteps">${steps}</ul>${B('ยกเลิกภารกิจ', { t: 'mission', op: 'quit' })}</div>`;
+  return `<div class="jobbox">${m.exam ? '<b class="tag">🎖️ สอบ: ต้องได้ 2 ดาว</b> ' : ''}${m.icon} <b>${esc(m.title)}</b> · เหลือเวลา <b class="miscd"></b><br><small>${esc(m.story)}</small><ul class="misSteps">${steps}</ul>${B('ยกเลิกภารกิจ', { t: 'mission', op: 'quit' })}</div>`;
 }
 function paintMisChip() {
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
@@ -3511,6 +3557,7 @@ function detEnts(ents, vis) {
   k.clues.forEach(q => { if (!q.found && Math.hypot(P0.rx - q.x, P0.ry - q.y) < 9) ents.push([1e7 + q.y, 7, { k: 'item', x: q.x, y: q.y, icon: q.icon, glow: 1 }]); });
 }
 function misEnts(ents, vis) {
+  if (BIGJ && vis(BIGJ.x, BIGJ.y, 4)) ents.push([-1e8, 7, { k: 'big', x: BIGJ.x, y: BIGJ.y, icon: BIGJ.icon }]);
   const m = me?.mis, c = m?.cur, P0 = P.get(myId);
   if (!c || !P0 || areaOf(P0.x, P0.y)?.id !== (c.area || 'town')) { MISNPC = null; return; }
   const near = (x, y, r) => Math.hypot(P0.rx - x, P0.ry - y) < r;
@@ -3549,6 +3596,12 @@ function drawMisThing(e, X, Y, t) {
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, TS * (.5 + .08 * pl), 0, 7); ctx.stroke();
     ctx.globalAlpha = 1; ctx.font = `${Math.round(TS * .72)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(e.icon, px, py + b);
     ctx.font = `${Math.round(TS * .4)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText('⬇️', px, py - TS * .85 + Math.sin(t / 180) * 5);
+  } else if (e.k === 'big') {   // 👥 the big co-op job: a red pulsing ring + its progress
+    const pl = .5 + .5 * Math.sin(t / 220), pr = BIGJ ? BIGJ.prog / BIGJ.max : 0;
+    ctx.strokeStyle = `rgba(255,90,70,${.6 + .4 * pl})`; ctx.lineWidth = 4; ctx.setLineDash([9, 6]); ctx.lineDashOffset = -t / 50;
+    ctx.beginPath(); ctx.ellipse(px, py + TS * .25, TS * 3.2, TS * 1.3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,90,70,.12)'; ctx.fill();
+    ctx.font = `${Math.round(TS * .9)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(e.icon, px, py - TS * .5 + Math.sin(t / 250) * 4);
+    ctx.fillStyle = '#2b2b2b'; ctx.fillRect(px - TS, py - TS * 1.45, TS * 2, 8); ctx.fillStyle = '#ff7a5a'; ctx.fillRect(px - TS + 1, py - TS * 1.45 + 1, (TS * 2 - 2) * pr, 6);
   } else if (e.k === 'spot') {
     const p = (misLive?.k === 'work' ? misLive.prog : me.mis?.cur?.prog) || 0, sec = me.mis?.cur?.sec || 1;
     ctx.strokeStyle = 'rgba(255,214,90,.9)'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.lineDashOffset = -t / 60;
@@ -6996,7 +7049,9 @@ function talkTo(n, st) {
   const misOk = !n.keeper && MIS_CAREERS.includes(n.career) && job(n.career);
   const det = n.career === 'detective' && job('detective') ? [me.case ? { label: '🗂️ กระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); }, cls: 'good' } : { label: '🕵️ รับคดี "ใครคือคนร้าย?" (⚡8)', fn: () => { dialogClose(); send({ t: 'det', op: 'start' }); }, cls: 'good' }] : [];
   const take = { label: '📋 รับภารกิจ (⚡5)', fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st }); }, cls: 'good' };
-  const mis = misOk ? [me.mis ? { label: '📋 ภารกิจที่ทำอยู่', fn: () => { dialogClose(); openPanel({ kind: 'career' }); } } : misWait() > 0 ? { label: `⏳ งานใหม่ในอีก ${misWait()} วินาที`, tick: () => misWait() > 0 ? `⏳ งานใหม่ในอีก ${misWait()} วินาที` : null, next: take, fn: () => toast(`ยังไม่มีงานใหม่ รออีก ${misWait()} วินาที (จะแจ้งเตือนเมื่อพร้อม)`, '⏳', false) } : take] : [];
+  const rk = me.rank, exam = misOk && !me.mis && rk?.exam && rk.next ? [{ label: `🎖️ สอบเลื่อนขั้นเป็น${rk.next.t} (⚡5)`, fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, mode: 'exam' }); }, cls: 'primary' }] : [];
+  const arc = misOk && !me.mis && (me.arcEp || 0) < 3 && misWait() <= 0 ? [{ label: `📖 เนื้อเรื่องอาชีพ ตอนที่ ${(me.arcEp || 0) + 1} (⚡5)`, fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, mode: 'arc' }); }, cls: 'good' }] : [];
+  const mis = misOk ? [...exam, ...arc, me.mis ? { label: '📋 ภารกิจที่ทำอยู่', fn: () => { dialogClose(); openPanel({ kind: 'career' }); } } : misWait() > 0 ? { label: `⏳ งานใหม่ในอีก ${misWait()} วินาที`, tick: () => misWait() > 0 ? `⏳ งานใหม่ในอีก ${misWait()} วินาที` : null, next: take, fn: () => toast(`ยังไม่มีงานใหม่ รออีก ${misWait()} วินาที (จะแจ้งเตือนเมื่อพร้อม)`, '⏳', false) } : take] : [];
   const quit = !n.keeper && n.career && me.career === n.career ? [{ label: '📦 ลาออก', fn: () => { dialogClose(); resignAsk(); }, cls: 'warn' }] : [];
   let choices = [{ label: act, fn: openIt, cls: 'primary' }, ...det, ...mis, ...quit, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];
   if (n.career === 'fishing' && nbDay1() && !me.rod && !(me.rods || []).length) choices = [{ label: `🎣 ซื้อเบ็ดแรก ${money(G.rods?.bamboo?.price || 150)}`, fn: () => { dialogClose(); send({ t: 'act', st, a: 'rod', rod: 'bamboo' }); }, cls: 'primary' }, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];   // 🌱 a newcomer's first rod: one tap
@@ -8999,6 +9054,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05misfun', d: '5 ธ.ค.', items: ['⚡ งานที่ต้องยืนรอ กลายเป็นมินิเกมตามอาชีพ (ขันน็อต ชัตเตอร์ เลือกยา แตะรัว)', '🎖️ ถึงเลเวลแล้วต้องสอบเลื่อนขั้นที่ NPC อาชีพ · 📖 เนื้อเรื่องอาชีพ 3 ตอน', '👥 งานใหญ่ประจำเมือง ช่วยกัน 2 คนขึ้นไปได้เงินก้อนโต', '⭐ จบภารกิจได้ 1–3 ดาว ได้ทิปและลูกค้าประจำ', '🔀 เหตุการณ์พลิกกลางภารกิจ ทางเลือกมีผลกับเงินและความดี', '🚑 หมออยู่นอกโรงพยาบาล เรียกรถโรงพยาบาลมารับกลับได้ (หน้าอาชีพ)'] },
   { v: '2026-12-05fix5', d: '5 ธ.ค.', items: ['🛏️ เตียงที่ย้ายไปชั้นบน นอนได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '🧸 ตู้คีบ: ขึ้นว่าได้ตุ๊กตาตรงกับที่ได้จริง', '🗺️ แผนที่: แตะตัวตึก/ป้ายชื่อบนแผนที่ได้เลย', '🐺 ร่างหมาป่า: ปุ่มเดินไม่ค้างแล้ว', '💡 ความอยากกิน: รูปขนมตรงกับในร้าน', '📷 พี่โฟกัส (ช่างภาพ) ย้ายออกมาจากหลังต้นไม้ ที่ลานหน้าศาลาประชาคม'] },
   { v: '2026-12-05rank', d: '5 ธ.ค.', items: ['🎖️ ทุกอาชีพเลื่อนขั้นได้ 6 ขั้นตามเลเวล (Lv.5/10/20/30/40) ชื่อขั้นของแต่ละอาชีพเอง เช่น พลตำรวจ → ผู้การ, ลูกมือ → เชฟมิชลิน', '💰 เงินเดือนฐานตามขั้น 50–700 LC/วัน ได้อัตโนมัติตอนทำงานครั้งแรกของวัน (ดูได้ที่ 💼 งานของฉัน)'] },
   { v: '2026-12-05lang7', d: '5 ธ.ค.', items: ['🌐 โหมดอังกฤษ: แปลข้อความที่เหลือในหน้าต่างต่างๆ อีกกว่า 700 ข้อความ (วันที่ เควสต์ คำขอชาวเมือง ร้านค้า)', '🌐 คำแปลใหม่โหลดทันทีหลังอัปเดต ไม่ค้างของเก่า'] },
@@ -9941,7 +9997,7 @@ function renderPanel(p) {
       }).join('');
       const starter = `<div class="jobbox">💡 <b>เพิ่งเริ่มเล่น ยังไม่มีเงิน?</b> ไปซื้อเบ็ด ${money(G.fishing.rod)} กับน้าเล็กที่สมาคมประมง แล้ว<b>ตกปลาขาย</b> ทำได้ทุกคนทุกเวลาไม่ต้องสมัครงาน ${me.rod ? '' : B('🎣 ไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'good')}</div>`;
       return `<h2>💼 งานของฉัน</h2>
-        <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
+        <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
         ${me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ สมัครงานใหม่ได้ในอีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : ''}
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
         ${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
@@ -12936,6 +12992,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo };   // read-only hooks for automated UI tests
+window.__lt = { nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();

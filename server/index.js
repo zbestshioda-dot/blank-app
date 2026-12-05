@@ -16,6 +16,8 @@ const GYMBEAT = require('./gymbeat');
 const HOP = require('./hop');
 const ADMR = require('./adminroom');
 const RANK = require('./rank');
+// 🎖️ the highest rank passed by exam; players who had ranks before exams keep them (set once from the level they had)
+function rkOk(a, c, L) { if (a.rkOk?.[c] == null) a.rkOk = { ...a.rkOk, [c]: RANK.rankOf(L) }; return a.rkOk[c]; }
 const KEEPER = require('./keeper');
 const BOTS = require('./bots');
 const HU = require('./homeup');
@@ -2718,10 +2720,10 @@ function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (ad
     const ti = D.OFFICE_TITLES[lvl(a) - 1]; feed(`🎊 ${a.name} ได้เลื่อนตำแหน่งเป็น${ti}`); toast(a, `🎊 ได้เลื่อนตำแหน่งเป็น${ti}! เงินเดือนขึ้น`, '🎊');
   }
   if (lvl(a) > before) offerStarter(a, 'lv');
-  { const L = jobXp(a.xp[c] || 0).L, d = dayKey(), due = RANK.salaryDue(c, L, a.salD, d);   // 💰 base salary: first work of the day
-    if (due) { a.salD = d; credit(a, due); toast(a, `💰 เงินเดือนฐาน (${RANK.titleOf(c, RANK.rankOf(L))}) +${due.toLocaleString()} LC`, '💰'); }
-    const bL = jobXp((a.xp[c] || 0) - g).L, rb = RANK.rankOf(bL), ra = RANK.rankOf(L);
-    if (ra > rb) { const r = RANK.RANKS[ra]; feed(`🎖️ ${a.name} เลื่อนขั้นเป็น${RANK.titleOf(c, ra)}`); toast(a, `🎖️ เลื่อนขั้นเป็น${RANK.titleOf(c, ra)}!${RANK.NO_SALARY.has(c) ? '' : ` เงินเดือนฐานเป็น ${r[2].toLocaleString()} LC/วัน`}`, '🎖️'); }
+  { const L = jobXp(a.xp[c] || 0).L, d = dayKey(), bL = jobXp((a.xp[c] || 0) - g).L, ok = rkOk(a, c, bL), due = RANK.salaryDue(c, L, a.salD, d, ok);   // 💰 base salary: first work of the day
+    if (due) { a.salD = d; credit(a, due); toast(a, `💰 เงินเดือนฐาน (${RANK.titleOf(c, RANK.held(L, ok))}) +${due.toLocaleString()} LC`, '💰'); }
+    const rb = RANK.rankOf(bL), ra = RANK.rankOf(L);
+    if (ra > rb && ra > ok) toast(a, `🎖️ เลเวลถึงแล้ว! ไปสอบเลื่อนขั้นเป็น${RANK.titleOf(c, ok + 1)}ที่ NPC อาชีพ`, '🎖️');   // the exam decides the promotion
   }
   if (c !== 'office' && lvl(a) > before) { toast(a, `🎉 เลเวลอาชีพ${D.CAREERS[c].name}อัปเป็น Lv.${lvl(a)}! ได้เงินจากงานเพิ่มเป็น +${Math.round((jobPay(a) - 1) * 100)}%`, '⭐'); if (lvl(a) % 5 === 0) feed(`⭐ ${a.name} เลเวล${D.CAREERS[c].name}ถึง Lv.${lvl(a)}`); }
 }
@@ -2776,7 +2778,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['box', 'salD', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'down1129', 'admEggs', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -3130,6 +3132,23 @@ function taxiCall(a, m) {
     send(a, { t: 'taxi', phase: 'drop', x: d.x, y: d.y });
     toast(a, `🚕 ถึง${d.label}แล้ว ขอบคุณที่ใช้บริการแท็กซี่ Lifetown ครับ`, '🚕');
   }, TAXI.wait);
+}
+// 🚑 a doctor out in town calls the hospital car: it drives up, picks them up and brings them back to the hospital, free
+function docAmb(a) {
+  if (a.career !== 'doctor') return toast(a, 'เรียกรถโรงพยาบาลได้เฉพาะหมอ', '🚑', false);
+  const here = D.areaAt(a.x, a.y);
+  if (a.down || inJail(a) || a.hgI != null || a.taxi) return;
+  if (!here || here.kind !== 'map') return toast(a, areaId(a) === 'r_hospital' ? 'คุณอยู่ในโรงพยาบาลแล้ว' : 'ออกไปรอข้างนอกก่อน แล้วค่อยเรียกรถโรงพยาบาล', '🚑', false);
+  if (!cd(a, 'docamb', 20000)) return;
+  a.taxi = 'amb'; standUp(a); if (a.ride) a.ride = ''; markMe(a);
+  const ev = { t: 'amb', id: a.id, x: +a.x.toFixed(2), y: +a.y.toFixed(2), area: here.id }; for (const o of online.values()) if (areaId(o) === here.id) send(o, ev);
+  toast(a, '🚑 เรียกรถโรงพยาบาลแล้ว รถกำลังมารับ...', '🚑');
+  setTimeout(() => {
+    if (a.taxi !== 'amb') return; a.taxi = null;
+    if (!a.ws || a.down || inJail(a)) return;
+    const R = D.AREAS.find(r => r.id === 'r_hospital'), n = standNear('r_hospital', R.x + R.w / 2, R.y + R.h - 2) || [R.x + R.w / 2, R.y + R.h - 2];
+    teleport(a, n[0], n[1]); toast(a, '🏥 ถึงโรงพยาบาลแล้ว พร้อมรักษาคนไข้!', '🚑');
+  }, 4500);
 }
 function deliveryFee(x, y) {
   let area = D.areaAt(x, y)?.id || 'town'; if (area.startsWith('yard')) area = 'housing';   // a home yard is reached through the estate street
@@ -5770,7 +5789,7 @@ function cookTick(a, t, dt) {
   if (live && t > c.ckAt) { c.ckAt = t + 200; send(a, { t: 'ck', prog: c.comps.map(cp => +cp.prog.toFixed(2)) }); }
 }
 // ---- job missions (server/missions.js): a short story per career played out in town, step by step
-const MIS = require('./missions');
+const MIS = require('./missions'), MISFUN = require('./misfun'), MISARC = require('./misstory');
 const POSNET = require('./posnet'), posSt = POSNET.make();
 // reachable town tiles from (x, y): [x, y, steps] with min..max steps of walking and at least minE straight-line distance
 function reachFrom(x0, y0, min, max, minE = 0) {
@@ -5805,16 +5824,9 @@ function misPlace(where, prev) {
   if (D.blocked(x, y)) { const n = standNear('town', x, y + .6); if (n) [x, y] = n; }
   return { x, y, d: Math.round(Math.hypot(x - prev.x, y - prev.y) * 1.4), label: st.label };
 }
-function misBuild(a, car, force) {
-  const list = MIS.M[car]; if (!list) return null;
-  a.misRecent = (a.misRecent || []).filter(i => i < list.length);
-  let idx; do idx = rint(0, list.length - 1); while (a.misRecent.includes(idx) && a.misRecent.length < list.length - 1);
-  if (force != null && list[force]) idx = force;                    // (admins can pick one, for testing)
-  a.misRecent = [...a.misRecent, idx].slice(-6);
-  const [title, icon, story, raw] = list[idx];
-  const out = D.roomAt(a.x, a.y)?.outside; let prev = out ? { x: out.x, y: out.y } : { x: a.x, y: a.y };
-  if (D.areaAt(prev.x, prev.y)?.id === 'temple' && ST.gate_temple) prev = { x: ST.gate_temple.x, y: ST.gate_temple.y };   // plan the town steps from the temple gate
-  let est = 40; const steps = [];
+// build mission steps from raw step lists (see server/missions.js); returns { steps, est (s) }
+function misSteps(raw, prev) {
+  let est = 0; const steps = [];
   for (const r of raw) {
     const k = r[0], pl = misPlace(r[1], prev), st = { k, x: pl.x, y: pl.y };
     est += (pl.d || Math.hypot(pl.x - prev.x, pl.y - prev.y) * 1.4) / SPEED * 2.3;
@@ -5835,8 +5847,25 @@ function misBuild(a, car, force) {
     else if (k === 'talk') { st.who = misLook(r[2]); st.q = r[3]; const ord = r[4].map((_, i) => i).sort(() => Math.random() - .5); st.ans = ord.map(i => r[4][i]); st.right = ord.indexOf(r[5]); st.label = `คุยกับ${st.who.name}`; est += 20; }   // answers in random order (the right one is written first)
     steps.push(st); prev = { x: st.x, y: st.y };
   }
-  const limit = Math.round(clamp(est, 120, 720) * 1000), t = now();
-  return { car, idx, title, icon, story, steps, i: 0, t0: t, limit, until: t + limit, trail: [], mtAt: 0 };
+  return { steps, est };
+}
+// def = [title, icon, story, raw] to play a set mission (exam, story episode) instead of a random one
+function misBuild(a, car, force, def) {
+  const list = MIS.M[car]; if (!list) return null;
+  let idx = -1;
+  if (!def) {
+    a.misRecent = (a.misRecent || []).filter(i => i < list.length);
+    do idx = rint(0, list.length - 1); while (a.misRecent.includes(idx) && a.misRecent.length < list.length - 1);
+    if (force != null && list[force]) idx = force;                    // (admins can pick one, for testing)
+    a.misRecent = [...a.misRecent, idx].slice(-6);
+  }
+  const [title, icon, story, raw] = def || list[idx];
+  const out = D.roomAt(a.x, a.y)?.outside; let prev = out ? { x: out.x, y: out.y } : { x: a.x, y: a.y };
+  if (D.areaAt(prev.x, prev.y)?.id === 'temple' && ST.gate_temple) prev = { x: ST.gate_temple.x, y: ST.gate_temple.y };   // plan the town steps from the temple gate
+  const { steps, est } = misSteps(raw, prev), tw = MISFUN.twistRoll();
+  if (tw && steps.length) { const j = rint(1, steps.length), p = steps[j - 1]; steps.splice(j, 0, { k: 'twist', x: p.to?.x ?? p.x, y: p.to?.y ?? p.y, tw: tw[0], icon: tw[1], label: `🔀 ${tw[2]}` }); }   // 🔀 a surprise mid-way
+  const limit = Math.round(clamp(est + 40, 120, 720) * 1000), t = now();
+  return { car, idx, title, icon, story, steps, i: 0, t0: t, limit, until: t + limit, trail: [], mtAt: 0, acc: [], wrong: 0, pen: 0, bonus: 0 };
 }
 // ICU cases: steps at spots in the hospital (x, y relative to the hospital room); 'bed' = the ICU bed
 const ICU_CASES = [
@@ -5859,18 +5888,28 @@ function icuCase(a, def, pay) {
 function misView(a) {
   const m = a.mis; if (!m) return null;
   const c = m.steps[m.i];
-  const cur = c && { area: c.area || 'town', k: c.k, x: c.x, y: c.y, label: c.label, icon: c.icon, who: c.who, items: c.items, sec: c.sec, prog: c.prog, hc: c.hc, animal: c.animal, to: c.to, phase: c.phase, fx: c.fx, fy: c.fy, cx: c.cx, cy: c.cy };
-  return { kind: m.kind || '', title: m.title, icon: m.icon, story: m.story, i: m.i, until: m.until, t0: m.t0, steps: m.steps.map((s, j) => ({ k: s.k, label: s.label, done: j < m.i })), cur };
+  const cur = c && { tw: c.k === 'twist' ? MISFUN.TWISTS.find(w => w[0] === c.tw)?.[3].map(x => x[0]) : undefined, area: c.area || 'town', k: c.k, x: c.x, y: c.y, label: c.label, icon: c.icon, who: c.who, items: c.items, sec: c.sec, prog: c.prog, hc: c.hc, animal: c.animal, to: c.to, phase: c.phase, fx: c.fx, fy: c.fy, cx: c.cx, cy: c.cy };
+  return { exam: m.exam || 0, arc: m.arc || 0, kind: m.kind || '', title: m.title, icon: m.icon, story: m.story, i: m.i, until: m.until, t0: m.t0, steps: m.steps.map((s, j) => ({ k: s.k, label: s.label, done: j < m.i })), cur };
 }
 function misNext(a) {
   const m = a.mis; m.i++;
   if (m.i < m.steps.length) { FX0(a, 'step'); markMe(a); return; }
   const t = now(), min = (t - m.t0) / 60000, early = t - m.t0 < m.limit * .5;
-  const pay = m.payFixed ? Math.round(m.payFixed * 1.4 * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car))) : Math.round((115 + 75 * Math.min(min, m.limit / 60000 * .5)) * (MIS.PAY[m.car] || 1) * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car)));
+  const pay0 = m.payFixed ? Math.round(m.payFixed * 1.4 * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car))) : Math.round((115 + 75 * Math.min(min, m.limit / 60000 * .5)) * (MIS.PAY[m.car] || 1) * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, m.car)));
+  const sn = MISFUN.stars({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen }), fans = a.misFan?.[m.car] || 0;   // ⭐ 1–3 stars, tips, regulars
+  const pay1 = Math.round(pay0 * Math.max(.5, 1 + (m.bonus || 0)) * (m.arc ? 1.5 : m.exam ? 1.3 : 1)), tipv = MISFUN.tip(pay1, sn, fans), pay = pay1 + tipv;
+  if (sn === 3 && !m.kind) { a.misFan = { ...a.misFan, [m.car]: fans + 1 }; const ft = MISFUN.fanTitle(fans + 1); if (ft && ft !== MISFUN.fanTitle(fans)) feed(`⭐ ${a.name} ${ft}แล้ว! (${G_CAR_NAME(m.car)})`); }
   a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, 1.5, m.car); stat(a, 'missions'); joy(a, 6); markMe(a);
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
-  toast(a, `${m.icon} ภารกิจ "${m.title}" สำเร็จ! ใช้เวลา ${Math.floor(min)} นาที ${Math.round(min % 1 * 60)} วิ${early ? ' · ทำเร็ว โบนัส +25%' : ''} · ค่าจ้าง ${money(dd.gross ?? pay)}${dd.cap < 1 ? ` (เต็ม ${money(pay)} แต่วันนี้ทำงานเกิน ${dd.cap < .5 ? 5 : 3} ชม. ได้ ${Math.round(dd.cap * 100)}%)` : ''}${ded ? ` (หัก${ded}) เข้ากระเป๋า ${money(dd.net)}` : ''}`, '🏅');
+  send(a, { t: 'mstar', n: sn, tip: tipv, fans: sn === 3 && !m.kind ? fans + 1 : 0 });
+  toast(a, `${m.icon} ภารกิจ "${m.title}" สำเร็จ! ${'⭐'.repeat(sn)} ใช้เวลา ${Math.floor(min)} นาที ${Math.round(min % 1 * 60)} วิ${early ? ' · ทำเร็ว โบนัส +25%' : ''}${tipv ? ` · ทิป ${money(tipv)}` : ''} · ค่าจ้าง ${money(dd.gross ?? pay)}${dd.cap < 1 ? ` (เต็ม ${money(pay)} แต่วันนี้ทำงานเกิน ${dd.cap < .5 ? 5 : 3} ชม. ได้ ${Math.round(dd.cap * 100)}%)` : ''}${ded ? ` (หัก${ded}) เข้ากระเป๋า ${money(dd.net)}` : ''}`, '🏅');
+  if (m.exam) {   // 🎖️ promotion exam: 2+ stars to pass
+    if (sn >= 2) { a.rkOk = { ...a.rkOk, [m.car]: m.exam }; const nt = RANK.titleOf(m.car, m.exam); feed(`🎖️ ${a.name} สอบผ่าน เลื่อนขั้นเป็น${nt}!`); toast(a, `🎖️ สอบผ่าน! เลื่อนขั้นเป็น${nt}${RANK.NO_SALARY.has(m.car) ? '' : ` เงินเดือนฐานเป็น ${RANK.RANKS[m.exam][2].toLocaleString()} LC/วัน`}`, '🎖️'); send(a, { t: 'mfx', kind: 'promo' }); }
+    else toast(a, '😢 สอบเลื่อนขั้นไม่ผ่าน (ต้องได้ 2 ดาวขึ้นไป) ลองสอบใหม่ได้ที่ NPC อาชีพ', '🎖️', false);
+  }
+  if (m.arc) { a.arcEp = { ...a.arcEp, [m.car]: Math.max(a.arcEp?.[m.car] || 0, m.arc) }; if (m.arc >= 3) feed(`📖 ${a.name} เล่นเนื้อเรื่องอาชีพ${G_CAR_NAME(m.car)}จบครบ 3 ตอนแล้ว!`); }
 }
+const G_CAR_NAME = c => D.CAREERS?.[c]?.name || c;
 const FX0 = (a, kind) => send(a, { t: 'mfx', kind });
 function misTick(a, t, dt) {
   const m = a.mis, c = m.steps[m.i];
@@ -5882,6 +5921,7 @@ function misTick(a, t, dt) {
   switch (c.k) {
     case 'go': case 'deliver': if (d < 1.6) misNext(a); return;
     case 'find': if (d < 1.4) misNext(a); return;
+    case 'twist': m.until += dt * 1000; if (!c.sentAt || t - c.sentAt > 8000) { c.sentAt = t; const w = MISFUN.TWISTS.find(x => x[0] === c.tw); send(a, { t: 'mtw', icon: w[1], text: w[2], ch: w[3].map(x => x[0]) }); } return;   // 🔀 the clock waits for the choice
     case 'talk':
       if (d < 1.8 && !c.asked && t > (c.askAt || 0)) { c.asked = true; send(a, { t: 'mq', who: c.who, q: c.q, ans: c.ans }); }
       if (d > 4) c.asked = false;
@@ -5893,7 +5933,7 @@ function misTick(a, t, dt) {
       return;
     }
     case 'work':
-      if (d < 1.9 && !a.down) { c.prog = Math.min(c.sec, c.prog + dt); live = true; if (c.prog >= c.sec) return misNext(a); }
+      if (d < 1.9 && !a.down) { c.prog = Math.min(c.sec, c.prog + dt); live = true; if (c.prog >= c.sec) { m.acc?.push(.5); return misNext(a); } }
       break;
     case 'chase': {
       const pd = Math.hypot(a.x - c.cx, a.y - c.cy);
@@ -6021,10 +6061,56 @@ function detAct(a, m) {
     return toast(a, `✅ ปิดคดีสำเร็จ! คนร้ายคือ ${c.sus[c.ci].name} จริงๆ · ใช้เวลา ${Math.round((t - c.t0) / 1000)} วิ · ค่าจ้าง ${money(pay)}`, '🏅');
   }
 }
+// ---- 👥 the town's big co-op job (rules: server/misfun.js): one at a time, anyone helps on the spot, 2+ people needed
+let BIGJ = null, bigNextAt = Date.now() + 3 * 60000, bigSentAt = 0;
+const bigView = () => BIGJ && { title: BIGJ.title, icon: BIGJ.icon, story: BIGJ.story, x: BIGJ.x, y: BIGJ.y, prog: BIGJ.prog, max: BIGJ.max, until: BIGJ.until, n: Object.keys(BIGJ.who).length, cars: BIGJ.cars };
+function bigTick(t) {
+  if (!BIGJ) {
+    if (t < bigNextAt || online.size < 2) return;
+    const b = MISFUN.bjNew(t), st = ST[MIS.PLACES[b.place]]; if (!st) { bigNextAt = t + MISFUN.BJ_GAP; return; }
+    const n = standNear('town', st.x, st.y + 1.5) || [st.x, st.y + 1.5]; b.x = n[0]; b.y = n[1]; BIGJ = b;
+    feed(`👥 งานใหญ่! ${b.icon} ${b.title} · ต้องการคนช่วย 2 คนขึ้นไป (${b.cars.map(G_CAR_NAME).join(' ')} ได้แต้มคูณ 2)`);
+  } else if (MISFUN.bjDone(BIGJ) || t > BIGJ.until) {
+    const b = BIGJ, ok = MISFUN.bjDone(b), ids = Object.keys(b.who); BIGJ = null; bigNextAt = t + MISFUN.BJ_GAP;
+    if (ok) {
+      const names = [];
+      for (const id of ids) { const a = [...online.values()].find(x => x.id === id), pay = MISFUN.bjPay(b.who[id], ids.length); if (!a || !pay) continue; names.push(a.name); earn(a, pay); addXp(a, 2, a.career); joy(a, 10); markMe(a); toast(a, `👥 ${b.icon} งานใหญ่ "${b.title}" สำเร็จ! ได้ ${money(pay)}`, '🏆'); }
+      feed(`🏆 ${b.icon} "${b.title}" สำเร็จ! ขอบคุณ ${names.slice(0, 6).join(', ')}${names.length > 6 ? ` และอีก ${names.length - 6} คน` : ''}`);
+    } else feed(`😢 ${b.icon} งานใหญ่ "${b.title}" ไม่สำเร็จ คนช่วยไม่พอ`);
+  }
+  if (t - bigSentAt > (BIGJ ? 1000 : 10000)) { bigSentAt = t; broadcast({ t: 'bigj', bj: bigView() }); }
+}
+function bigHelp(a) {
+  if (!BIGJ || a.down || areaId(a) !== 'town' || Math.hypot(a.x - BIGJ.x, a.y - BIGJ.y) > MISFUN.BJ_R || !cd(a, 'bigj', 220, true)) return;
+  MISFUN.bjTap(BIGJ, a.id, a.career);
+  if (BIGJ.who[a.id] === MISFUN.BJ_SHARE || BIGJ.who[a.id] === MISFUN.BJ_SHARE + 1) toast(a, '👥 ได้ส่วนแบ่งแล้ว! ช่วยต่อยิ่งได้เยอะ', '👥');
+}
 function misAct(a, m) {
   if (m.op === 'boost') {   // 💪 tapping on a work step speeds it up (rules: server/misboost.js)
-    const c = a.mis?.cur, p = !a.down && areaId(a) === 'town' && c ? MISBOOST.boost(c, Math.hypot(a.x - c.x, a.y - c.y)) : null;
+    const c = a.mis?.steps[a.mis.i], p = !a.down && areaId(a) === (c?.area || 'town') && c ? MISBOOST.boost(c, Math.hypot(a.x - c.x, a.y - c.y)) : null;
     if (p != null && cd(a, 'misboost', 190, true)) c.prog = p; return;
+  }
+  if (m.op === 'big') return bigHelp(a);
+  if (m.op === 'mini0') {   // ⚡ start the action mini-game of a work step (rules: server/misfun.js)
+    const c = a.mis?.steps[a.mis.i]; if (c?.k !== 'work' || a.down || areaId(a) !== (c.area || 'town') || Math.hypot(a.x - c.x, a.y - c.y) > 2.2) return;
+    const spec = MISFUN.miniSpec(a.mis.car); a.mis.mini = { spec, t0: now(), i: a.mis.i };
+    return send(a, { t: 'mini', ...spec.pub, label: c.label });
+  }
+  if (m.op === 'mini') {
+    const mm = a.mis?.mini; if (!mm || mm.i !== a.mis.i) return;
+    const sc = MISFUN.miniScore(mm.spec, m, now() - mm.t0); a.mis.mini = null; if (sc == null) return;
+    if (sc <= 0) return toast(a, '😅 พลาด! ลองใหม่อีกที (หรือยืนทำไปเรื่อยๆ ก็ได้)', '⚡', false);
+    (a.mis.acc ||= []).push(sc); toast(a, sc >= 1 ? '⚡ เป๊ะมาก! งานเสร็จ' : `⚡ งานเสร็จ (แม่น ${Math.round(sc * 100)}%)`, '⚡'); return misNext(a);
+  }
+  if (m.op === 'twist') {   // 🔀 the choice at a twist
+    const ms = a.mis, c = ms?.steps[ms.i], tw = c?.k === 'twist' && MISFUN.TWISTS.find(w => w[0] === c.tw), ch = tw && tw[3][+m.i]; if (!ch) return;
+    const e = ch[1]; ms.bonus = (ms.bonus || 0) + (e.pay || 0); ms.pen = (ms.pen || 0) + (e.pen || 0);
+    if (e.virtue) addVirtue(a, e.virtue);
+    if (e.time) ms.until -= e.time * 1000;
+    if (e.hp) a.health = Math.max(1, (a.health || 100) + e.hp);
+    if (e.add) { const ex = misSteps(e.add, { x: a.x, y: a.y }); ms.steps.splice(ms.i + 1, 0, ...ex.steps); ms.until += Math.round((ex.est + 20) * 1000); }
+    toast(a, `${tw[1]} ${ch[0]}${e.pay > 0 ? ` · ค่าจ้าง +${Math.round(e.pay * 100)}%` : e.pay < 0 ? ` · ค่าจ้าง ${Math.round(e.pay * 100)}%` : ''}${e.virtue > 0 ? ` · ความดี +${e.virtue}` : e.virtue < 0 ? ` · ความดี ${e.virtue}` : ''}${e.pen ? ' · ดาวลด' : ''}`, tw[1]);
+    return misNext(a);
   }
   if (m.op === 'start') {
     const car = allJobs(a) && MIS.M[m.car] ? m.car : a.career;
@@ -6038,8 +6124,20 @@ function misAct(a, m) {
     const out = D.roomAt(a.x, a.y)?.outside, where = out ? D.areaAt(out.x, out.y)?.id : areaId(a);
     if (where !== 'town' && where !== 'temple') return toast(a, 'ภารกิจอาชีพทำในตัวเมือง กลับเข้าเมืองก่อนนะ', '🏙️', false);   // 🙏 monks / temple boys get their missions inside the temple grounds
     if (a.down) return;
+    let def = null, exam = 0, arc = 0; const L = jobXp(a.xp[car] || 0).L, ok = rkOk(a, car, L);
+    if (m.mode === 'exam') {   // 🎖️ promotion exam: two jobs back to back, 2+ stars to pass
+      if (RANK.rankOf(L) <= ok) return toast(a, 'ยังไม่ถึงเลเวลสอบเลื่อนขั้น', '🎖️', false);
+      const l = MIS.M[car], i1 = rint(0, l.length - 1), i2 = (i1 + rint(1, l.length - 1)) % l.length; exam = ok + 1;
+      def = [`สอบเลื่อนขั้น: ${l[i1][0]}`, '🎖️', `ข้อสอบเป็น${RANK.titleOf(car, exam)} (ต้องได้ 2 ดาว) · ${l[i1][2]} · แล้วต่อด้วย: ${l[i2][2]}`, [...l[i1][3], ...l[i2][3]]];
+    }
+    if (m.mode === 'arc') {    // 📖 the career's story, one episode per rank
+      const A = MISARC.ARC[car], ep = a.arcEp?.[car] || 0;
+      if (!A || ep >= A.length) return toast(a, 'เล่นเนื้อเรื่องอาชีพนี้ครบทุกตอนแล้ว', '📖', false);
+      if (RANK.held(L, ok) < ep) return toast(a, `ตอนที่ ${ep + 1} ปลดล็อกเมื่อได้ขั้น${RANK.titleOf(car, ep)}`, '📖', false);
+      arc = ep + 1; def = [`📖 ตอนที่ ${arc}: ${A[ep][0]}`, A[ep][1], A[ep][2], A[ep][3]];
+    }
     if (!spend(a, 5)) return;
-    a.mis = misBuild(a, car, isAdmin(a) && m.idx != null ? +m.idx : null); markMe(a);
+    a.mis = misBuild(a, car, isAdmin(a) && m.idx != null ? +m.idx : null, def); a.mis.exam = exam; a.mis.arc = arc; markMe(a);
     return toast(a, `${a.mis.icon} ภารกิจใหม่: ${a.mis.title} — ${a.mis.story} (เวลา ${Math.round(a.mis.limit / 6000) / 10} นาที)${D.roomAt(a.x, a.y) ? ' · 🚪 เดินออกนอกอาคารเพื่อเริ่มทำภารกิจ' : ''}`, '📋');
   }
   if (!a.mis) return;
@@ -6048,7 +6146,7 @@ function misAct(a, m) {
   if (m.op === 'answer') {
     const c = a.mis.steps[a.mis.i]; if (!c || c.k !== 'talk' || !c.asked) return;
     if (+m.i === c.right) { toast(a, `✅ ${c.who.name}: ขอบคุณมาก เข้าใจแล้ว!`, '💬'); return misNext(a); }
-    a.mis.until -= 20000; c.asked = false; c.askAt = now() + 2500; markMe(a);
+    a.mis.until -= 20000; a.mis.wrong = (a.mis.wrong || 0) + 1; c.asked = false; c.askAt = now() + 2500; markMe(a);
     return toast(a, `❌ ${c.who.name} ดูไม่ค่อยพอใจคำตอบนี้... (เสียเวลา 20 วิ) ลองคุยใหม่อีกครั้ง`, '💬', false);
   }
 }
@@ -6813,7 +6911,7 @@ function meView(a) {
     friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); const on = !!(o && o.ws && !hidden(o) && !isAdmin(o)); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: o && o.ws && o.hown ? (friendOf(o, a) ? 1 : 2) : 0, on, afk: !!(o && o.afk), where: on ? friendAct(o) : '', lastOff: on ? 0 : (o && !isAdmin(o) ? (o.lastOff || 0) : 0) }; }),
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
-    rank: a.career === 'none' ? null : RANK.view(a.career, jobXp(a.xp[a.career] || 0).L, a.salD, dayKey()), jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
+    rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(jobXp(a.xp[a.career] || 0).L), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
     earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
   };
 }
@@ -8160,6 +8258,7 @@ function onMessage0(ws, raw) {
     }
     case 'decor': { a.decor = m.on && inOwnHome(a) ? 1 : 0; return; }
     case 'mission': return misAct(a, m);
+    case 'docamb': return docAmb(a);
     case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(100, a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
     case 'det': return detAct(a, m);
     case 'wwskill': return wwSkill(a, m);
@@ -8763,7 +8862,7 @@ function tick() {
   lastHour = h;
 
   const slow = t > slowAt; if (slow) slowAt = t + 1000;
-  if (slow) plotTick();
+  if (slow) { plotTick(); try { bigTick(t); } catch (e) { console.error('bigTick', e); } }
   if (slow && ev('rain')) for (const a of online.values()) ySprinkle(a, true);   // rain waters every garden
   const flu = ev('flu');
   for (const a of online.values()) {

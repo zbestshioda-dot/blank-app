@@ -28,11 +28,13 @@ const TITLES = {
 };
 const titleOf = (career, i) => TITLES[career]?.[i] || RANKS[i][1];
 const rankOf = L => { let i = 0; while (i + 1 < RANKS.length && L >= RANKS[i + 1][0]) i++; return i; };
-// what the career panel shows
-function view(career, L, paidDay, today) {
-  const i = rankOf(L), r = RANKS[i], nx = RANKS[i + 1], pay = !NO_SALARY.has(career);
-  return { i, t: titleOf(career, i), sal: pay ? r[2] : 0, paid: paidDay === today ? 1 : 0, next: nx ? { L: nx[0], t: titleOf(career, i + 1), sal: pay ? nx[2] : 0 } : null };
+// 🎖️ the rank held: the level only makes you eligible; each new rank needs its promotion exam passed (ok = highest rank passed)
+const held = (L, ok) => Math.min(rankOf(L), ok ?? rankOf(L));
+// what the career panel shows (exam = 1: the level is there, the exam is waiting)
+function view(career, L, paidDay, today, ok) {
+  const i = held(L, ok), r = RANKS[i], nx = RANKS[i + 1], pay = !NO_SALARY.has(career);
+  return { i, t: titleOf(career, i), sal: pay ? r[2] : 0, paid: paidDay === today ? 1 : 0, exam: rankOf(L) > i ? 1 : 0, next: nx ? { L: nx[0], t: titleOf(career, i + 1), sal: pay ? nx[2] : 0 } : null };
 }
 // the salary due now (0 = none): first work of the day in a paid career
-const salaryDue = (career, L, paidDay, today) => NO_SALARY.has(career) || paidDay === today ? 0 : RANKS[rankOf(L)][2];
-module.exports = { TITLES, titleOf, RANKS, NO_SALARY, rankOf, view, salaryDue };
+const salaryDue = (career, L, paidDay, today, ok) => NO_SALARY.has(career) || paidDay === today ? 0 : RANKS[held(L, ok)][2];
+module.exports = { TITLES, titleOf, RANKS, NO_SALARY, rankOf, held, view, salaryDue };

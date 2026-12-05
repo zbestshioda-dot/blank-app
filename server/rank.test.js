@@ -11,3 +11,9 @@ assert.equal(R.view('chef', 45, 'd', 'd').next, null);
 console.log('ok   view shows the next rank');
 const D = require('./data'); for (const c in D.CAREERS) if (c !== 'none') assert.equal(R.TITLES[c]?.length, 6, c);
 console.log('ok   every career has 6 rank names');
+{
+  assert.equal(R.held(25, 1), 1); assert.equal(R.held(25, undefined), 3); assert.equal(R.held(3, 4), 0);
+  const v = R.view('police', 25, 0, 1, 1); assert.equal(v.i, 1); assert.equal(v.exam, 1); assert.equal(v.t, 'สิบตำรวจ');
+  assert.equal(R.view('police', 25, 0, 1, 3).exam, 0); assert.equal(R.salaryDue('police', 25, 0, 1, 1), 100);
+  console.log('ok   exam gates the rank');
+}
