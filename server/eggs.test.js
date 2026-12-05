@@ -30,6 +30,13 @@ T('secret chat triggers match location, weather, time, and birthday NPC', () => 
   assert.equal(EG.checkChat('สุขสันต์วันเกิดนะ', { bdayNpc: 'ป้าสมใจ' }).id, 'chat_hbd');
 });
 
+T('admin hotline: 1st finder 50 gems, each next one less, once each', () => {
+  const counts = {}, g = () => EG.trigger({}, 'phone_11', {}, false, counts).gems;
+  assert.equal(g(), 50); assert.equal(g(), 49); assert.equal(g(), 48);
+  counts.phone_11b = 200; assert.equal(g(), 1);
+  const a = {}; EG.trigger(a, 'phone_11', {}, false, counts); assert.equal(EG.trigger(a, 'phone_11', {}, false, counts), null);
+});
+
 T('trigger pays gems only once and increments global rank counter', () => {
   const counts = {};
   const a = {}, b = {};

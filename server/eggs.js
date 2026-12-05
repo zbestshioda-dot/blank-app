@@ -12,7 +12,7 @@ const HOOD_LINES = [
 const DEFS = {
   phone_99:     { ic: '🚌', title: 'สาย 99 ที่นั่ง 13',        gems: 5,  joy: 6,  text: '📞 "สถานีต่อไป... ชีวิตนี้เลือกได้ กรุณาตรวจตั๋วของคุณก่อนลงจากรถ"' },
   phone_00:     { ic: '🏥', title: 'สัญญาณจากเตียงศูนย์',      gems: 3,  joy: 4,  text: '📞 "ตึ๊ก... ตึ๊ก... เสียงชีพจรช้าๆ ดังลอดสาย... ยังไม่ถึงเวลาตื่น..."' },
-  phone_11:     { ic: '🛠️', title: 'สายด่วนผู้สร้างเมือง',     gems: 3,  joy: 15, text: '📞 "ฮัลโหล! แอดมินกำลังซดกาแฟแก้วที่ห้าแก้บั๊กให้อยู่ครับ ขอบคุณที่เล่นนะ!"' },
+  phone_11:     { ic: '🛠️', title: 'สายด่วนผู้สร้างเมือง',     gems: 3, top: 50, ck: 'phone_11b',  joy: 15, text: '📞 "ฮัลโหล! แอดมินกำลังซดกาแฟแก้วที่ห้าแก้บั๊กให้อยู่ครับ ขอบคุณที่เล่นนะ!"' },
   phone_self:   { ic: '🪞', title: 'เสียงสะท้อนจากอีกฝั่ง',     gems: 3,  joy: 10, text: '📞 "ฮัลโหล?... ทำไมเสียงปลายสายเหมือนคุณเป๊ะเลยล่ะ?"' },
   phone_666:    { ic: '☎️', title: 'เบอร์ต้องห้าม 666666',     gems: 5,  joy: 5,  scary: 1, text: '📞 "สวัสดี {name}... ทำงาน{job} มีเงินติดตัว {money} เองเหรอ? คืนนี้ระวังข้างหลังด้วยล่ะ..."' },
   chat_99:      { ic: '🚌', title: 'เสียงแตรตีสามสามสิบเจ็ด',   gems: 5,  joy: 8,  text: 'เสียงแตรรถเมล์ดังแผ่วๆ ผ่านสายลม ทั้งที่หน้าศาลาประชาคมไม่มีรถจอดอยู่เลย...' },
@@ -45,14 +45,14 @@ function trigger(a, id, vars = {}, repeat = false, counts = null) {
   let rank = 0;
   if (isNew) {
     st[id] = Date.now();
-    if (counts) { counts[id] = (counts[id] || 0) + 1; rank = counts[id]; }
+    if (counts) { counts[id] = (counts[id] || 0) + 1; rank = counts[id]; if (def.ck) rank = counts[def.ck] = (counts[def.ck] || 0) + 1; }   // ck: a ranking of its own (restarted), the book still counts every finder
   }
   let text = def.text;
   for (const [k, v] of Object.entries(vars)) text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v ?? ''));
   return {
     k: 'fun', id, ic: def.ic, title: def.title, text, isNew: isNew ? 1 : 0,
     scary: def.scary ? 1 : 0, hood: def.hood ? 1 : 0, rank,
-    gems: isNew ? (def.gems || 0) : 0,
+    gems: isNew ? (def.top && rank ? Math.max(1, def.top + 1 - rank) : def.gems || 0) : 0,   // top: 1st finder gets top 💎, each next one 1 less
     cash: isNew ? (def.cash || 0) : 0,
     joy: isNew ? (def.joy || 0) : (repeat ? Math.min(5, def.joy || 0) : 0),
     virtue: isNew ? (def.virtue || 0) : 0,
