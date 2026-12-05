@@ -1193,6 +1193,10 @@ if (TOUCH_UI) {
   }
   $('#qBox').addEventListener('click', e => { if ($('#qBox').classList.contains('nb') || !matchMedia('(max-width:600px) and (orientation:portrait)').matches || e.target.closest('#jobLine')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // phones: the quest chip opens the quest list
   $('#moreBtn').onclick = () => { FX.play('click'); TH.classList.toggle('more'); };
+
+  for (const id of MORE) $('#' + id)?.addEventListener('click', () => setTimeout(() => TH.classList.remove('more'), 400));
+  setInterval(() => $('#moreBtn').classList.toggle('hidden', !MORE.some(id => { const b = $('#' + id); return b && !b.classList.contains('hidden'); })), 1000);
+}
 { const cb = $('#chatBox'), grip = $('#cbResize'), msgs = $('#cbMsgs');
   if (cb && grip && msgs) {
     try { const sv = JSON.parse(localStorage.getItem('lt_cbsize') || 'null'); if (sv?.w) cb.style.width = sv.w + 'px'; if (sv?.h) msgs.style.maxHeight = sv.h + 'px'; } catch { }
@@ -1202,10 +1206,6 @@ if (TOUCH_UI) {
     const end = () => { if (!dr) return; try { localStorage.setItem('lt_cbsize', JSON.stringify({ w: cb.offsetWidth, h: parseInt(msgs.style.maxHeight, 10) || msgs.offsetHeight })); } catch { } dr = null; };
     grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
   }
-}
-
-  for (const id of MORE) $('#' + id)?.addEventListener('click', () => setTimeout(() => TH.classList.remove('more'), 400));
-  setInterval(() => $('#moreBtn').classList.toggle('hidden', !MORE.some(id => { const b = $('#' + id); return b && !b.classList.contains('hidden'); })), 1000);
 }
 document.querySelectorAll('#chatBox [data-ct]').forEach(b => b.onclick = () => {
   cbTab = b.dataset.ct; document.querySelectorAll('#chatBox [data-ct]').forEach(x => x.classList.toggle('on', x === b));
@@ -1220,10 +1220,10 @@ foldChat(cbFolded);
   const place = (x, y) => {
     const w = feed.offsetWidth || 200, h = Math.max(40, feed.offsetHeight || 40);
     x = Math.max(0, Math.min(innerWidth - Math.min(w, 120), x)); y = Math.max(0, Math.min(innerHeight - Math.min(h, 40), y));
-    feed.style.setProperty('left', x + 'px', 'important'); feed.style.setProperty('top', y + 'px', 'important'); return [x, y];
+    feed.style.setProperty('left', x + 'px', 'important'); feed.style.setProperty('top', y + 'px', 'important'); feed.dataset.mv = 1; return [x, y];
   };
   const load = () => { let v = null; try { v = JSON.parse(localStorage.getItem(key()) || 'null'); } catch { }
-    if (v) place(v[0], v[1]); else { feed.style.removeProperty('left'); feed.style.removeProperty('top'); } };
+    if (v) place(v[0], v[1]); else { delete feed.dataset.mv; feed.style.removeProperty('left'); feed.style.removeProperty('top'); } };
   let moved = false;
   const drag = el => el.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
@@ -1704,7 +1704,7 @@ function placeNotices() {
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
 const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + (guide ? 36 : 6) + (db && !db.classList.contains('hidden') ? 34 : 0);
   if (ev) { if (PORTRAIT_MQ.matches && !ev.classList.contains('hidden')) { ev.style.setProperty('top', top + 'px', 'important'); top += ev.offsetHeight + 6; } else ev.style.removeProperty('top'); }   // phones: the event line sits under the card and pushes the rest down (it used to cover the buttons there)
-  $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
+  if (!$('#feed').dataset.mv) $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
 const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
 $('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
@@ -9059,6 +9059,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05fix6', d: '5 ธ.ค.', items: ['👥 วงแดงงานใหญ่: ทำเสร็จแล้ววงหายทันที ไม่ค้าง 95%', '🛏️ เตียงที่แถมมากับบ้าน ย้ายไปชั้น 2 ขึ้นไปได้แล้ว (นอนได้ปกติ)', '💬 คอม: ลากย้ายกล่องแชทขึ้นลงได้ + ลากมุม ⤢ ขยายกล่องได้', '💼 พนักงานบริษัท: เลเวลสูงสุด 50 (ไม่พุ่งเกินแล้ว)'] },
   { v: '2026-12-05evsep', d: '5 ธ.ค.', items: ['📱 แอปมือถือใหม่ 🛋️ เฟอร์นิเจอร์: ซื้อของแต่งบ้านได้จากทุกที่ (ร้านต้องเปิดอยู่)', '📅 อีเวนต์ไม่ชนกันแล้ว: ซอมบี้/หมาป่า/รอยแยก รอให้อันอื่นจบก่อน', '🎣 แถบแข่งตกปลาที่ปัดหลุดจอ กลับมาอยู่ในจอเองแล้ว', '🌑 รอยแยก 03:17 ย้ายเป็น พุธ/เสาร์ 21:00 (ไม่ชนแข่งตกปลา 20:00)'] },
   { v: '2026-12-05riftfix', d: '5 ธ.ค.', items: ['🌑 รอยแยก 03:17: ปิดสำเร็จแล้วป้ายหายเอง (ไม่ค้าง) · ย้ายป้ายลงมาไม่บังแถบด้านบน'] },
   { v: '2026-12-05bigfx', d: '5 ธ.ค.', items: ['🔥 งานใหญ่: ไอคอนกับหลอด % ลอยเหนือรถ/ชื่อคน เห็นชัดว่าช่วยแล้วขึ้นเท่าไหร่'] },

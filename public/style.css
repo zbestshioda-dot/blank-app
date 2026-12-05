@@ -2818,3 +2818,5 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .starPop span{font-size:54px;display:inline-block;opacity:.25;animation:stIn .4s both}.starPop span.on{opacity:1}
 .starPop small{display:block;font-size:18px;margin-top:4px}
 @keyframes stIn{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1)}}
+/* 💬 resize grip stays on top of the chat tabs (tabs stop before it) */
+#chatBox #cbResize{z-index:30!important}#chatBox .cbHead{margin-right:26px}

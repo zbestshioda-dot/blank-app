@@ -100,7 +100,7 @@ const ev = id => event && event.id === id;
 const JOB_MAX = 50;
 const xpNeed = L => Math.round(10 + 4 * Math.pow(L - 1, 1.4));
 function jobXp(xp) { let L = 1; xp = +xp || 0; while (L < JOB_MAX && xp >= xpNeed(L)) { xp -= xpNeed(L); L++; } return { L, cur: xp, need: xpNeed(L) }; }
-const lvl = (a, c = a.career) => c === 'office' ? 1 + Math.floor((a.xp[c] || 0) / 3) : jobXp(a.xp[c] || 0).L;
+const lvl = (a, c = a.career) => c === 'office' ? Math.min(JOB_MAX, 1 + Math.floor((a.xp[c] || 0) / 3)) : jobXp(a.xp[c] || 0).L;
 const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% · Lv10 58% · Lv20 40%
 const jobPay = a => D.JOB_PAY_MUL * (1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0).L : lvl(a)) - 1));   // every level pays 6% more (office: on the normal job-level curve; its title ladder runs 1 level per 3 shifts and made pay run away)
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
@@ -6076,7 +6076,7 @@ function bigTick(t) {
     const n = standNear('town', st.x, st.y + 1.5) || [st.x, st.y + 1.5]; b.x = n[0]; b.y = n[1]; BIGJ = b;
     feed(`👥 งานใหญ่! ${b.icon} ${b.title} · ต้องการคนช่วย 2 คนขึ้นไป (${b.cars.map(G_CAR_NAME).join(' ')} ได้แต้มคูณ 2)`);
   } else if (MISFUN.bjDone(BIGJ) || t > BIGJ.until) {
-    const b = BIGJ, ok = MISFUN.bjDone(b), ids = Object.keys(b.who); BIGJ = null; bigNextAt = t + MISFUN.BJ_GAP;
+    const b = BIGJ, ok = MISFUN.bjDone(b), ids = Object.keys(b.who); BIGJ = null; bigNextAt = t + MISFUN.BJ_GAP; bigSentAt = t; broadcast({ t: 'bigj', bj: null });   // tell everyone now (the early return below would skip it until the next job)
     if (ok) {
       const names = [];
       for (const id of ids) { const a = [...online.values()].find(x => x.id === id), pay = MISFUN.bjPay(b.who[id], ids.length); if (!a || !pay) continue; names.push(a.name); earn(a, pay); addXp(a, 2, a.career); joy(a, 10); markMe(a); toast(a, `👥 ${b.icon} งานใหญ่ "${b.title}" สำเร็จ! ได้ ${money(pay)}`, '🏆'); }
@@ -6882,7 +6882,7 @@ function sendRosterNow() {
 }
 function jobView(a) {
   const c = a.career; if (!c || c === 'none') return null;
-  if (c === 'office') { const x = a.xp.office || 0; return { L: lvl(a), cur: x % 3, need: 3, gain: 100, pay: 0 }; }
+  if (c === 'office') { const x = a.xp.office || 0; return { L: lvl(a), cur: lvl(a) >= JOB_MAX ? 3 : x % 3, need: 3, gain: 100, pay: 0 }; }
   const j = jobXp(a.xp[c] || 0); return { L: j.L, cur: +j.cur.toFixed(2), need: j.need, gain: Math.round(xpGain(j.L) * 100), pay: Math.round((jobPay(a) - 1) * 100), max: j.L >= JOB_MAX ? 1 : 0 };
 }
 // your own state: whole on login, then only the fields that changed (it was the whole thing every 2 s and on every action)
@@ -8363,7 +8363,6 @@ function onMessage0(ws, raw) {
         } else if (fl < 1 || fl > 1 + (a.hlv || 0)) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
         else { const R = D.houseRect(HU.lvOf(a, D.HOME_LV));   // 🏡 every floor grows with the home level
           if (!(x >= R.x0 + .7 && x <= R.x1 - .7 && y >= R.y0 + 1.2 && y <= 9.5)) return toast(a, 'ตรงนี้ยังไม่ได้ขยาย · อัปเกรดบ้านที่คุณจิ๋มเพื่อขยายห้อง', '⚠️', false); }
-        if (k === 'sbed' && fl !== 1) return toast(a, 'เตียงประจำบ้านวางได้เฉพาะชั้น 1', '🛏️', false);
         a.fpos[k] = [fl, Math.round(x * 20) / 20, Math.round(y * 20) / 20, turnOf(fd, m.flip)];
         if (k === 'sbed') syncBed(a);
       }
