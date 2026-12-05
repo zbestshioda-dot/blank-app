@@ -7,6 +7,9 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
 - Every time you ship an update to the game, add a short Thai summary entry at the top of `NEWS` in `public/game.js`
   (new `v` id + date + one line per change, biggest first: the update pop-up shows only the top 3). Players see it once after the update, and under ⚙️ → 🆕 อัปเดต.
   The `v` id must be NEW (never reused anywhere in NEWS, or the pop-up never shows): check with `node tools/news.test.js`.
+- **English mode (user-set 5 Dec):** players can switch ไทย/English (login page button, ⚙️ → 🌐). Keep writing new text in Thai; then run
+  `node tools/lang_missing.js` and add English for every new text it lists to `public/lang_en.js` (Thai → English; short UI text can go in `EN` in `public/lang.js`),
+  so it prints `ok`. Texts with numbers/names glued in (`${...}`) need a pattern in `PAT` in `public/lang.js`, or stay Thai. NEWS lines stay Thai.
 - Art: follow `.claude/ART_STYLE.md` (sheet layouts, frame sizes, how to clean AI pictures, prompt skeleton).
 - Play-test in a real browser: `node tools/play.js --set career=police,virtue=1000 --out shot.png` (the game ignores synthetic clicks: use `--click "css|css"` for real taps, `--hold "ArrowRight:1500" --shots 6` to walk and grab frames, `--js` to open a panel via `__lt.openPanel`) (scratch data dir, test account,
   clears the anti-bot check + tutorial with trusted clicks, prints page/server errors). Add `--phone` for a phone screen.
