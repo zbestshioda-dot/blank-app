@@ -8400,6 +8400,8 @@ function catchPop(id, first, kg, pb) {
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
 const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
+// 🎒 item grade 1–5: its own rarity (fish, pets…), else by value
+const itemGrade = id => { const it = G.items[id] || {}, b = it.base || 0; return it.rar || (b >= 500000 ? 5 : b >= 50000 ? 4 : b >= 2000 ? 3 : b >= 200 ? 2 : 1); };
 const rarTag = id => { const r = G.items[id]?.rar; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
 const atMyHome = () => { const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); return !!(r0 && r0.rk === 'house' && r0.house === me.house && me.hown); };
 const itemRow = (id, right, sub = '', eat) => { const it = G.items[id], et = eat && it.eat ? '🍚' + eatText(it.eat) : '', tg = [et, it.buff ? buffTxt(id) : ''].filter(Boolean).join(' '); return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${tg ? ` <span class="tag">${tg}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
@@ -8973,6 +8975,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05bagrar', d: '5 ธ.ค.', items: ['🎒 กระเป๋า: ไอเทมมีสีตามระดับความแรร์ เรียงของแรร์ขึ้นก่อนในแต่ละหมวด'] },
   { v: '2026-12-05pay20', d: '5 ธ.ค.', items: ['💰 รายได้จากงานทุกอาชีพเพิ่มขึ้น 20%', '🛋️ จัดบ้าน: เฟอร์นิเจอร์มีสีตามเกรด เรียงจากหรูสุดลงมา'] },
   { v: '2026-12-05mypetrar', d: '5 ธ.ค.', items: ['🐾 สัตว์เลี้ยงของฉัน: เรียงจากแรร์สุด (ตำนาน) ลงมา ตัวที่ติดดาวยังอยู่บนสุด'] },
   { v: '2026-12-05notownfirst', d: '5 ธ.ค.', items: ['🛍️ ร้านสัตว์เลี้ยง เฟอร์นิเจอร์ และแฟชั่น: ของที่ยังไม่มีขึ้นก่อนเสมอ ของที่มีแล้วไปอยู่ท้าย'] },
@@ -9850,7 +9853,7 @@ function renderPanel(p) {
       const gInfo = g => { const [k, id] = g.split(':'); if (k === 'rod') return { icon: rodIco(id, 48), big: rodIco(id, 72), name: G.rods[id].name, n: me.rodEq === id ? '✋' : '' }; const d = G.shop.tools[id], t = me.tools[id]; return { icon: toolIco(id, t, 48), big: toolIco(id, t, 72), name: d.name, n: '★'.repeat(t), t, d }; };
       const ord = { med: 0, food: 1, raw: 2, fish: 3, use: 4 };
       const bq = (p.bq || '').trim().toLowerCase();
-      const shown = ents.filter(([id]) => (gcat === 'all' || catOf(id) === gcat) && (!bq || (G.items[id]?.name || '').toLowerCase().includes(bq))).sort((a, b) => ord[catOf(a[0])] - ord[catOf(b[0])] || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]);
+      const shown = ents.filter(([id]) => (gcat === 'all' || catOf(id) === gcat) && (!bq || (G.items[id]?.name || '').toLowerCase().includes(bq))).sort((a, b) => ord[catOf(a[0])] - ord[catOf(b[0])] || itemGrade(b[0]) - itemGrade(a[0]) || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]);
       const ctabs = `<div class="tabs ftabs">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { gcat: k } }, gcat === k ? 'primary' : ''); }).join('')}</div>`;
       const totalV = shown.reduce((s, [id, q]) => s + G.items[id].base * q, 0);
       const job = me.career !== 'none' && G.careers[me.career]?.where;
@@ -9862,7 +9865,7 @@ function renderPanel(p) {
         const sel = list.some(([id]) => id === p.gsel) || gl.includes(p.gsel) ? p.gsel : list[0]?.[0] || gl[0];
         const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) + (k === 'all' || k === 'use' ? gear.length : 0), [ic, ...nm] = l.split(' ');
           return B(`<span>${ic}</span><small>${nm.join(' ')}</small>${n ? `<i>${n}</i>` : ''}`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
-        const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}${LOCKS.has(id) ? '<b class="block">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot${it.rar ? ' r' + it.rar : ''}${id === sel ? ' on' : ''}`); }).join('')
+        const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}${LOCKS.has(id) ? '<b class="block">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot r${itemGrade(id)}${id === sel ? ' on' : ''}`); }).join('')
           + gl.map(g => { const o = gInfo(g); return B(`<b style="font-size:30px">${o.icon}</b><i>${o.n}</i><s class="bnm">${esc(o.name)}</s>`, { fn: 'qtab', set: { gsel: g } }, `bslot${g === sel ? ' on' : ''}`); }).join('')
           + '<span class="bslot empty"></span>'.repeat((5 - (list.length + gl.length) % 5) % 5);
         const CATNM = { med: 'ยา', raw: 'วัตถุดิบ', food: 'ของกิน', fish: 'ปลา', use: 'ของใช้' };

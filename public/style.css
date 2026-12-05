@@ -1606,7 +1606,8 @@ body.placing #placeBar.pick{padding:3px 9px;animation:pbFade .6s ease 3s forward
 .bagTip{position:fixed;z-index:9998;max-width:min(280px,90vw);padding:8px 10px;background:rgba(30,20,12,.96);color:#f3e2c4;border:1px solid #f2c14e;border-radius:10px;pointer-events:none;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .bagTip small{display:block;opacity:.9}
 .bagSlots .bslot.on{border:2px solid #f2c14e;box-shadow:0 0 0 2px rgba(242,193,78,.35) inset}
-.bagSlots .bslot.r2{border-color:#2e9e3a}.bagSlots .bslot.r3{border-color:#1d7fd6}.bagSlots .bslot.r4{border-color:#9a45d6}.bagSlots .bslot.r5{border-color:#e07b00}
+.bagSlots .bslot.r2{border:2px solid #2e9e3a;background:radial-gradient(circle at 50% 40%,rgba(123,224,123,.28),rgba(46,158,58,.1))}.bagSlots .bslot.r3{border:2px solid #1d7fd6;background:radial-gradient(circle at 50% 40%,rgba(98,184,255,.3),rgba(29,127,214,.1))}.bagSlots .bslot.r4{border:2px solid #9a45d6;background:radial-gradient(circle at 50% 40%,rgba(208,140,255,.32),rgba(154,69,214,.12))}.bagSlots .bslot.r5{border:2px solid #e07b00;background:radial-gradient(circle at 50% 40%,rgba(255,200,77,.38),rgba(224,123,0,.14));box-shadow:0 0 8px rgba(255,180,60,.45)}
+.bagSlots .bslot.on{border:2px solid #f2c14e;box-shadow:0 0 0 2px rgba(242,193,78,.6) inset}
 .bagBar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px}
 .bagBar button{padding:3px 9px;font-size:12px;min-height:0}
 .bagDet{background:rgba(255,248,232,.9);border:1px solid #c9a45a;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
