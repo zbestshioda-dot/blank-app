@@ -8973,6 +8973,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05mypetrar', d: '5 ธ.ค.', items: ['🐾 สัตว์เลี้ยงของฉัน: เรียงจากแรร์สุด (ตำนาน) ลงมา ตัวที่ติดดาวยังอยู่บนสุด'] },
   { v: '2026-12-05notownfirst', d: '5 ธ.ค.', items: ['🛍️ ร้านสัตว์เลี้ยง เฟอร์นิเจอร์ และแฟชั่น: ของที่ยังไม่มีขึ้นก่อนเสมอ ของที่มีแล้วไปอยู่ท้าย'] },
   { v: '2026-12-05ofgrade2', d: '5 ธ.ค.', items: ['👗 ตู้เสื้อผ้า: ชุดมีสีกรอบ + ป้ายระดับความแรร์เหมือนในร้าน (ชุดรางวัล = หายาก)'] },
   { v: '2026-12-05ofgrade', d: '5 ธ.ค.', items: ['👗 ร้านแฟชั่น: ชุดมีสีกรอบ + ป้ายระดับความแรร์ (ธรรมดา → ตำนาน) แบบเดียวกับร้านสัตว์เลี้ยง/เฟอร์นิเจอร์'] },
@@ -9825,7 +9826,7 @@ function renderPanel(p) {
         const pPay = Math.min(20, Math.round(bPay * cMul)), pFish = Math.round(bFish * cMul), pDrop = Math.min(40, Math.round(bDrop * cMul));
         const skTxt = `${cLv >= 2 ? `${cLv >= 10 ? '👑 ' : '⭐ '}Lv.${cLv} · ` : ''}💰รายได้+${pPay}% · 🎣โชคปลา+${pFish}% · 🔨คราฟต์+${pDrop}%`;
         return `<div class="look fcard petcard graded gr${skR} ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}${pt.icon} ${esc(pt.name)}${on ? ' ✓' : ''}</small>${nameBtn}<span class="rtag r${skR}">${G.fishRarity[skR]}</span><span class="tag" style="font-size:10px">${skTxt}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
-      const mine = favSort('pet', ids.filter(id => have.includes(id))), shop = ids.filter(id => !have.includes(id));
+      const pR = id => G.pets[id].gem || G.pets[id].space ? 5 : (G.pets[id].rar || 1), mine = favSort('pet', ids.filter(id => have.includes(id)).sort((a, b) => pR(b) - pR(a))), shop = ids.filter(id => !have.includes(id));
       const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
         : me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';
       if (shopMode) return `<h2>🐾 ${esc(STN(p.st)?.label || 'ร้านสัตว์เลี้ยง')}</h2>${leashRow}<div class="sub">${hoursTxt('petshop')} · รับเลี้ยงแล้วเรียกออกมาเดินตามได้ที่เมนู 🐾 สัตว์เลี้ยง · เลี้ยงได้ทีละ 1 ตัว · มี ${have.length}/${ids.length} ตัว</div>
