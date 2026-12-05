@@ -734,8 +734,8 @@ function gangRoll(g) {                       // new week: weekly points restart;
   const d = dayKey(); if (!g.msn || g.msn.d !== d) { g.msn = { d, prog: 0, done: 0 }; gdirty(); }
 }
 const gangGoal = g => GANG.msnPer * Math.max(2, Object.keys(g.mem).length);
-function gangAdd(g, login, n) {
-  gangRoll(g); g.pts += n; g.wpts += n; const m = g.mem[login]; if (m) m.p = (m.p || 0) + n;
+function gangAdd(g, login, n, gang) {   // gang = points for the gang only (donations): not the member's own weekly share
+  gangRoll(g); g.pts += n; g.wpts += n; const m = g.mem[login]; if (m && !gang) m.p = (m.p || 0) + n;
   g.msn.prog += n;
   if (!g.msn.done && g.msn.prog >= gangGoal(g)) {
     g.msn.done = 1; g.bank += GANG.msnBank;
@@ -850,7 +850,7 @@ function gangOp(a, m) {
     const amt = Number.isFinite(+m.amt) ? Math.floor(+m.amt) : 0;
     if (amt < 100 || amt > 1e9) return toast(a, 'บริจาคขั้นต่ำ 100 LC', '🏴', false);
     if (a.money < amt) return toast(a, 'เงินสดไม่พอ', '💸', false);
-    a.money -= amt; g.bank += amt; gangAdd(g, me, Math.floor(amt / 50)); a.sd = true; gdirty(); markMe(a);
+    a.money -= amt; g.bank += amt; gangAdd(g, me, Math.floor(amt / 50), true); a.sd = true; gdirty(); markMe(a);
     return toast(a, `บริจาค ${amt.toLocaleString()} LC เข้าคลังแก๊ง`, '💰');
   }
   if (op === 'rest') {
@@ -886,6 +886,7 @@ function gangOp(a, m) {
   }
   if (op === 'boss') {
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏴', false);
+    if (tl === me) return;   // handing the gang to yourself would leave it with no boss
     tm.r = 'boss'; g.mem[me].r = 'vice'; g.boss = tl; gdirty();
     if (to.ws) { toast(to, `คุณเป็นหัวหน้าแก๊ง ${g.name} แล้ว`, '👑'); markMe(to); } return markMe(a);
   }
@@ -1480,11 +1481,11 @@ function dgTopRaw(wk) { return [...accounts.values()].filter(a => a.dgw?.w === w
 const dgView = a => ({ t: 'dg', g: a.dg ? DG.view(a.dg) : null, res: a.dgRes || null, left: dgLeft(a), torch: a.dgTorch || 0, coin: a.dgc || 0, pot: a.dgPot || 0, charm: a.dgCharm || 0,
   best: a.dgBest || 0, top: dgTop(), furn: Object.entries(D.FURNITURE).filter(([, f]) => f.dgc).map(([k, f]) => ({ k, n: f.name, spr: f.spr, c: f.dgc, has: furnOf(a).includes(k) })), ticket: DGC.ticket, perDay: DGC.perDay, shop: DGC.shop, relics: DG.RELICS, hint: DG.HINT, prize: DGC.prize });
 function dgFinish(a) {
-  const g = a.dg, p = DG.payout(g), fl = g.f - (g.over === 'dead' ? 0 : 1);
+  const g = a.dg, p = DG.payout(g), fl = g.f - 1;   // the deepest floor cleared, the same whether you left or died
   if (p.money) { a.ledCtx = '🗝️ ถ้ำสมบัติ'; earn(a, p.money, true); a.ledCtx = null; }
   if (p.shard) addItem(a, 'gshard', p.shard); if (p.crystal) addItem(a, 'crystal', p.crystal); if (p.coin) a.dgc = (a.dgc || 0) + p.coin;
   a.dgBest = Math.max(a.dgBest || 0, fl); const wk = weekKey();
-  if (a.dgw?.w !== wk) a.dgw = { w: wk, f: 0 }; a.dgw.f = Math.max(a.dgw.f, fl);
+  if (a.dgw?.w !== wk) { dgTick(); a.dgw = { w: wk, f: 0 }; }   // pay last week first: a run ending in its first minute must not wipe a prize a.dgw.f = Math.max(a.dgw.f, fl);
   a.dgRes = { over: g.over, f: fl, ...p }; a.dg = null; a.sd = true; dirty = true; joy(a, 6); stat(a, 'dungeon'); markMe(a);
   if (fl >= 10) feed(`🗝️ ${a.name} ลงถ้ำสมบัติลึกถึงชั้น ${fl}!${g.over === 'out' ? ` ขนสมบัติออกมาได้ ${money(p.money)}` : ''}`);
 }
@@ -4361,13 +4362,13 @@ function act(a, m) {
       a.sd = true; markMe(a); wdAt = 0; toast(a, `ได้ ${f.icon} ${f.name}!${a.hown ? ' ส่งไปที่บ้านแล้ว' : ' เก็บไว้ให้จนกว่าจะมีบ้าน'}`, '🪙'); return send(a, dgView(a));
     }
     case 'dg.buy': {
-      const it = DGC.shop[m.k]; if (!it) return; if ((a.dgc || 0) < it.coin) return toast(a, `เหรียญโบราณไม่พอ (ต้องใช้ 🪙${it.coin})`, '🪙', false);
+      const it = Object.hasOwn(DGC.shop, m.k) && DGC.shop[m.k]; if (!it) return;   // (hasOwn: 'constructor' etc. must not count as an item) if ((a.dgc || 0) < it.coin) return toast(a, `เหรียญโบราณไม่พอ (ต้องใช้ 🪙${it.coin})`, '🪙', false);
       if (m.k === 'potion' && (a.dgPot || 0) >= 3) return toast(a, 'มียาติดตัวครบ 3 ขวดแล้ว', '🧪', false);
       a.dgc -= it.coin; if (m.k === 'torch') a.dgTorch = (a.dgTorch || 0) + 1; else if (m.k === 'potion') a.dgPot = (a.dgPot || 0) + 1; else a.dgCharm = (a.dgCharm || 0) + 1;
       a.sd = true; markMe(a); toast(a, `ได้ ${it.icon} ${it.name}`, it.icon); return send(a, dgView(a));
     }
     case 'wed.buy': {                        // 💍 a ring: one at a time, used up when a proposal is accepted
-      const R = D.RINGS[m.tier]; if (!R) return;
+      const R = Object.hasOwn(D.RINGS, m.tier) && D.RINGS[m.tier]; if (!R) return;
       if (a.ring) return toast(a, 'คุณมีแหวนอยู่แล้ว', '💍', false); if (a.spouse) return toast(a, 'คุณแต่งงานแล้ว', '💞', false);
       if (R.gems) { if ((a.gems || 0) < R.gems) return toast(a, `เพชรไม่พอ (ต้องใช้ 💎${R.gems})`, '💎', false); a.gems -= R.gems; } else if (!pay(a, R.price)) return;
       a.ring = m.tier; a.sd = true; markMe(a); send(a, wedView(a));
