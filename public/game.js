@@ -937,7 +937,7 @@ function handle(m) {
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
-      for (const id of [...P.keys()]) if (!ids.has(id)) P.delete(id);
+      for (const id of [...P.keys()]) if (!ids.has(id) && !(id === ADM_NPC && admIn())) P.delete(id);
       break;
     }
     case 'ball': fbMsg(m); break;
@@ -1034,6 +1034,7 @@ function handle(m) {
     case 'hg': case 'hglob': case 'hgend': hgMsg(m); break;
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
+    case 'adminroom': adminScene(m.desk); break;
     case 'hgqc': { FX.play('pop'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
@@ -2480,6 +2481,7 @@ function onAction() {
   if (near.type === 'misboost') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'boost' }); }
   if (near.type === 'hpick' || near.type === 'hrev') { if (t < actCd) return; actCd = t + 350; FX.play('pop'); return send({ t: 'haunt', op: near.type === 'hpick' ? 'pick' : 'revive' }); }
   if (near.type === 'hdoor' || near.type === 'hexit') { if (t < actCd) return; actCd = t + 700; if (near.type === 'hdoor') hgSnd(Math.random() < .35 ? 'creak' : 'door', .6); return doAct(near.id, 'go'); }
+  if (near.type === 'apin') { if (t < actCd) return; actCd = t + 250; FX.play('click'); if (navigator.vibrate) navigator.vibrate(15); return doAct(near.id, 'knock'); }
   if (near.type === 'seat') return doAct(near.id, 'sit');
   if (near.type === 'wbell') { if (t < actCd) return; actCd = t + 600; bellT = performance.now(); return doAct(near.id, 'ring'); }
   if (near.type === 'siamsi') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'shake'); }
@@ -2840,7 +2842,7 @@ function draw(t) {
     if (/^(door|exit|bed|hbed|chair|seat|staff|sdesk|trash|wish|secret|tome|note|gym|rgate|ranch)$/.test(s.type) && !isNear && !(s.type === 'tome' && s.n === 0 && !me?.tome?.length && (() => { const o = P.get(myId); return o && Math.hypot(o.x - s.x, o.y - s.y) < 3; })())) continue;
     if ((s.type === 'lk' || s.type === 'lksky') && !lkOnC()) continue;
     if (s.until && Date.now() + clockOff >= s.until) continue;
-    if (s.type === 'door' && s.house !== undefined) continue;
+    if (s.type === 'door' && s.house !== undefined || s.type === 'apin') continue;
     if (s.type === 'hdoor' && !hgDoor(s)) continue;
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
     if (s.type === 'proj') sign(`🏗️ สร้างเมืองด้วยกัน${PROJ?.cur ? ` · ${Math.floor(PROJ.cur.got / PROJ.cur.goal * 100)}%` : ''}`, px, py - TS * 2.6 + Math.sin(t / 500) * 3, { size: TS * .42, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' });   // big floating sign over the donation box
@@ -6885,6 +6887,22 @@ function dialog(opts) {
   if (c) whenChars(() => { const n = STAFF.find(x => x.id === c.dataset.dlg) || (c.dataset.dlg === 'misnpc' ? MISNPC : null) || P.get(+c.dataset.dlg); if (!n) return; const g = c.getContext('2d'); g.clearRect(0, 0, 84, 84); drawCharTo(g, n, 42, 150, 150 / CH_ATLAS.h, 'front', 0); });
   dlgRender();
 }
+// 👽 the admin's secret room: the green alien admin (and pet) leaves the desk and walks up to you, then talks (client only)
+const ADM_NPC = -777, admIn = () => { const o = P.get(myId); return !!o && areaOf(o.x, o.y)?.id === 'r_admin'; };
+function adminScene(desk) {
+  const a = { id: ADM_NPC, x: desk.x, y: desk.y, rx: desk.x, ry: desk.y, ox: 0, oy: 0, f: 6, bubble: '❗', bt: performance.now() + 1600, name: 'แอดมิน', lv: 99, dz: [], of: 'alien', pt: 'alienblob', pn: 'น้องเขียว', adm: 1 };
+  P.set(ADM_NPC, a); const t0 = performance.now() + 1200;
+  const walk = () => {
+    const o = P.get(myId); if (P.get(ADM_NPC) !== a || !o) return;
+    if (!admIn()) return void P.delete(ADM_NPC);
+    const now = performance.now(); if (now < t0) return requestAnimationFrame(walk);
+    const dx = o.x - a.x, dy = o.y - 1.1 - a.y, d = Math.hypot(dx, dy);
+    if (d > .12 && now - t0 < 9000) { const st = Math.min(d, .055); a.x += dx / d * st; a.y += dy / d * st; a.f = Math.round((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 4)) % 8; return requestAnimationFrame(walk); }
+    a.f = 6; FX.play('chime');
+    dialog({ name: '👽 แอดมิน', npc: String(ADM_NPC), lines: ['[h]ได้เจอตัวจริงกันสักทีนะ', 'รู้มั้ยว่าฉันลำบากแค่ไหนในการทำเกมนี้ขึ้นมาด้วยมือถือเครื่องเดียว', 'ห้องนี้ก็เป็นที่ลับของฉัน เก่งมากนะที่หาจนเจอ', '[h]ขอบคุณที่ร่วมเติบโตไปกับเกมฉันนะ', '[h]เล่นให้สนุกให้ความทุกข์ในการทำเกมเป็นของฉันพอ55555'] });
+  };
+  requestAnimationFrame(walk);
+}
 function dialogClose() { dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
 // tap anywhere outside the talk box = leave the conversation (long choice lists hid the ✕); that tap does nothing else
 addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); const mq = dlgQ.npc === 'misnpc' && dlgQ.choices; dialogClose(); if (mq) send({ t: 'mission', op: 'unask' }); }, true);   // closed a mission question without answering: the person asks again in a moment
@@ -8977,6 +8995,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-05admr', d: '5 ธ.ค.', items: ['👽 แอดมินย้ายมาทำเกมในเกม'] },
   { v: '2026-12-05hopfree', d: '5 ธ.ค.', items: ['🛵 ซ้อนท้าย/ขึ้นรถเพื่อนได้ทันที ไม่ต้องรอให้อีกฝ่ายกดรับ', '🤸 คนขับไม่อยากให้ซ้อน กดปุ่ม 😌 พัก (กลายเป็น 🤸 เหวี่ยงลง) เพื่อเหวี่ยงคนซ้อนลงจากรถ'] },
   { v: '2026-12-05lang6', d: '5 ธ.ค.', items: ['🌐 โหมดอังกฤษ: ข้อความที่มีตัวเลข/ชื่อปนอยู่ (ราคา จำนวน เวลา ข้อความแจ้งเตือน) แปลแล้วอีกเกือบ 1,900 แบบ'] },
   { v: '2026-12-05gymx2', d: '5 ธ.ค.', items: ['🏋️ ฟิตเนส: กดตามจังหวะแล้วลู่วิ่ง/จักรยานเพิ่มเพดานพลังงานเร็วขึ้น x1.5 · คอมโบ 10 ครั้งติดขึ้นไป เร็ว x2', '🌐 โหมดอังกฤษ: แปลเนื้อเรื่องหลัก เควส บทพูดชาวเมือง และคำใบ้ฉากจบแล้ว (อีกกว่า 5,300 ข้อความ)'] },
@@ -10902,10 +10921,10 @@ function wallPat(w, px, py, S, tx) {          // brick / wood plank / damask tex
 }
 const FLOOR = { condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', police: 'fl_concrete', office: 'fl_carpet_blue', market: 'fl_beige', warehouse: 'fl_concrete', rider: 'fl_stone', dealer: 'fl_white', toolshop: 'fl_concrete',
   restaurant: 'fl_checker', kitchen: 'fl_bluecheck', hospital: 'fl_mint', school: 'fl_tatami', bank: 'fl_marble', house: 'fl_wood', cstore: 'fl_white', petshop: 'fl_yellow',
-  bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate' };
+  bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', adminroom: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate' };
 const WALL = { condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
   restaurant: '#e9cfa4', kitchen: '#f3f3f3', hospital: '#e6f1f6', school: '#cfe0c4', bank: '#efe2bb', house: '#ecd2b2', cstore: '#e4efe9', petshop: '#f6e6c8',
-  furnshop: '#d9c2a0', barber: '#d7ebef', plantshop: '#cfe3bf', casino: '#6a2233', arcade: '#2f2a5c', inn: '#e8d4b0', bar: '#7a4630', bakery: '#fbe1dc', gym: '#a3acb4', jail: '#8c9096' };
+  furnshop: '#d9c2a0', barber: '#d7ebef', plantshop: '#cfe3bf', casino: '#6a2233', arcade: '#2f2a5c', adminroom: '#2f2a5c', inn: '#e8d4b0', bar: '#7a4630', bakery: '#fbe1dc', gym: '#a3acb4', jail: '#8c9096' };
 // every shop its own wall texture too (they all looked like the same plain grey wall)
 const WALL_PAT = { furnshop: 'plank', plantshop: 'plank', inn: 'plank', toolshop: 'plank', bar: 'brick', gym: 'brick', jail: 'brick', warehouse: 'brick', restaurant: 'brick', casino: 'damask', bank: 'damask', fashion: 'damask', barber: 'damask', condo: 'damask' };
 function under(tx, ty) {

@@ -14,6 +14,7 @@ const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
 const GYMBEAT = require('./gymbeat');
 const HOP = require('./hop');
+const ADMR = require('./adminroom');
 const KEEPER = require('./keeper');
 const BOTS = require('./bots');
 const HU = require('./homeup');
@@ -4247,6 +4248,12 @@ function act(a, m) {
     return apply(a, 'brahmin');
   }
   if (s.type === 'hdoor' || s.type === 'hexit') return hgAct(a, s);
+  if (s.type === 'apin') {   // 👽 knock on the old pinball 5 times: the admin's secret room
+    const r = ADMR.knock(a.knock, Date.now()); a.knock = r.k;
+    if (!r.open) return toast(a, r.n === 1 ? 'ตู้พินบอลเก่า มีกระดาษแปะว่า "เสีย ห้ามเคาะ!"' : `ก๊อก${'.'.repeat(r.n)}`, '🕹️', false);
+    const R = D.ROOMS.find(x => x.id === D.ADMINROOM.id); teleport(a, R.spawn.x, R.spawn.y);
+    return send(a, { t: 'adminroom', desk: D.ADMINROOM.desk });
+  }
   if (s.type === 'haunt') return hgLobbyAct(a, m);
   if (s.type === 'jailwork' || inJail(a)) {   // 🔒 in jail: folding laundry is the only work (cuts the sentence)
     if (!inJail(a) || s.type !== 'jailwork') return toast(a, inJail(a) ? 'อยู่ในคุก ทำอย่างอื่นไม่ได้จนกว่าจะพ้นโทษ' : 'ไม่ได้ติดคุก', '🔒', false);

@@ -833,6 +833,26 @@ const HAUNT = { n: 3, y0: 173, rooms: [], entry: { x: TEMPLE.x + 8.3, y: TEMPLE.
     HAUNT.rooms.push(set6);
   }
 }
+// 👽 secret: the admin's hideout (arcade colours). No street door: knock 5 times on the old pinball in the game centre. Rules: server/adminroom.js
+const ADMINROOM = { id: 'r_admin', desk: null };
+{ const arc = ROOMS.find(r => r.id === 'r_arcade'), RW = 16, RH = 12, rx = 366, ry = 176, mx = 8;
+  rect(rx, ry, RW, RH, '#'); rect(rx + 1, ry + 1, RW - 2, RH - 2, 'i'); rect(rx + mx - 1, ry + RH - 1, 2, 1, 'D');
+  const room = { id: 'r_admin', kind: 'room', bld: 'admin', rk: 'adminroom', label: 'ห้องลับแอดมิน', icon: '👽', area: 'town', x: rx, y: ry, w: RW, h: RH,
+    spawn: { x: rx + mx, y: ry + RH - 2.3 }, exit: { x: rx + mx, y: ry + RH - 0.5 }, outside: { x: arc.x + 10, y: arc.y + 8.7 }, doorPt: null, hours: null };
+  ROOMS.push(room);
+  const items = [['br_neon', 8, 1.2, false], ['x_wclock', 12.5, 0.95, false], ['x_pcdesk', 8, 3.0], ['x_monitor', 6.1, 2.8], ['cl_lamp', 10.3, 2.8], ['x_gchair', 8, 4.3, false],
+    ['ad_race', 1.9, 3.6], ['ad_claw', 3.7, 3.2], ['ad_pinball', 12.6, 3.4], ['ad_claw', 14.1, 3.2], ['f_rug_round', 8, 7.4, false], ['ad_neon', 8, 7.0, false],
+    ['xl_sofab', 3.2, 8.4], ['x_beanbag', 5.4, 7.4, false], ['ad_hockey', 12.4, 7.8], ['ad_dance', 2.0, 6.0], ['x_plant', 1.6, 10.4], ['x_plant', 14.4, 10.4]];
+  room.furniture = items.map(([s, x, y]) => [s, rx + x, ry + y]);
+  for (const [s, x, y, solid] of items) {
+    if (solid === false || SOFT.test(s) || y < 1.3 || !ATLAS.sprites[s]) continue;
+    const w = SPR(s).w, row = ry + Math.floor(y - 0.45);
+    for (let i = Math.floor(rx + x - w / 2 + 0.3); i <= Math.floor(rx + x + w / 2 - 0.3); i++) if (get(i, row) === 'i') set(i, row, 'o');
+  }
+  ADMINROOM.desk = { x: rx + mx, y: ry + 4.4 };
+  STATIONS.push({ id: 'exit_admin', type: 'exit', room: room.id, label: 'ออกนอกอาคาร', icon: '🚪', x: rx + mx, y: ry + RH - 0.55, r: 1.2 });
+  STATIONS.push({ id: 'ad_pinm', type: 'apin', room: arc.id, label: 'ตู้พินบอลเก่า', icon: '🕹️', x: arc.x + 9.8, y: arc.y + 7.9, r: .7 });
+}
 // ================================================================= home yards
 // Every house stands in its own big private yard (Hay Day style): the door on the estate street leads into the yard,
 // the house's own door in the yard leads inside. The yard is 3x3 zones; the middle column (house, lawn, gate) is open
@@ -3360,7 +3380,7 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
   }
 }
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
+module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,

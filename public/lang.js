@@ -146,7 +146,7 @@
   if (L !== 'en') return;
 
   document.documentElement.lang = 'en';
-  document.write('<script src="lang_en.js?v=1"><\/script>');   // item / place / job names (runs before game.js)
+  document.write('<script src="lang_en.js"><\/script>');   // item / place / job names (runs before game.js)
   const KEYS = new Set(['name', 'label', 'title', 'text', 'desc', 'sub', 'unit']);
   window.trDeep = (o, d = 0) => { if (!o || typeof o !== 'object' || d > 8) return o; for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (KEYS.has(k)) o[k] = tr(v); } else if (v && typeof v === 'object') window.trDeep(v, d + 1); } return o; };
   for (const f of ['alert', 'confirm', 'prompt']) { const o = window[f]; window[f] = (m, ...a) => o.call(window, typeof m === 'string' ? tr(m) : m, ...a); }
