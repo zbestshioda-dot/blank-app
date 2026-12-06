@@ -1128,7 +1128,7 @@ function handle(m) {
     case 'hooked': if (nbFishHelp()) toastNow('ติดเบ็ดแล้ว! กดค้างปุ่มใหญ่ = กรอ · สายเป็นสีแดง = ปล่อยนิ้ว', '🐟'); fightStart(m.fight); break;
     case 'mt': misLive = m; break;
     case 'mini': miniOpen(m); break;
-    case 'mtw': if (!dlgQ || dlgQ.npc !== 'mistw') dialog({ name: `${m.icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [m.text], choices: m.ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); FX.play('notice'); break;
+    case 'mtw': twistDlg(m.icon, m.text, m.ch); FX.play('notice'); break;
     case 'mstar': starPop(m); break;
     case 'bigj': BIGJ = m.bj; break;
     case 'ck': ckLive = { prog: m.prog, t: performance.now() }; break;
@@ -2426,6 +2426,7 @@ function findNear() {
   const here = areaOf(m.x, m.y)?.id;
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
+  { const c = me?.mis?.cur; if (c?.k === 'twist' && c.tw) return { id: 'mistw', type: 'mistw', icon: '🔀', label: 'เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก', x: m.x, y: m.y }; }
   if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => s.type === 'door' && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)`, x: BIGJ.x, y: BIGJ.y };
   if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
     const r = roomOf(m.x, m.y);
@@ -2519,6 +2520,7 @@ function onAction() {
     return send({ t: 'gymbeat' });
   }
   if (near.type === 'misboost') { if (t < actCd || $('#miniG')) return; actCd = t + 800; FX.play('click'); return send({ t: 'mission', op: 'mini0' }); }
+  if (near.type === 'mistw') { const c = me.mis.cur; return twistDlg(c.icon || '🔀', String(c.label || '').replace(/^🔀 /, ''), c.tw); }
   if (near.type === 'bigj') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'big' }); }
   if (near.type === 'hpick' || near.type === 'hrev') { if (t < actCd) return; actCd = t + 350; FX.play('pop'); return send({ t: 'haunt', op: near.type === 'hpick' ? 'pick' : 'revive' }); }
   if (near.type === 'hdoor' || near.type === 'hexit') { if (t < actCd) return; actCd = t + 700; if (near.type === 'hdoor') hgSnd(Math.random() < .35 ? 'creak' : 'door', .6); return doAct(near.id, 'go'); }
@@ -3664,7 +3666,7 @@ function drawMisThing(e, X, Y, t) {
 // where to go now: escort -> the destination once picked up; find/collect -> the hint ring's centre until you are close
 function misTarget() {
   if (!me?.mis && me?.rival) return { x: me.rival.x, y: me.rival.y };
-  const c = me?.mis?.cur; if (!c) return null;
+  const c = me?.mis?.cur; if (!c || c.k === 'twist') return null;   // 🔀 no arrow: the choice is made right here
   if (c.k === 'escort') return (misLive?.phase ?? c.phase) === 1 ? c.to : { x: misLive?.fx ?? c.fx, y: misLive?.fy ?? c.fy };
   if (c.k === 'chase') return { x: misLive?.cx ?? c.cx, y: misLive?.cy ?? c.cy };
   if (c.k === 'collect') { const it = c.items.find(i => !i[2]); return it ? { x: it[0], y: it[1], vague: 1 } : null; }
@@ -6997,6 +6999,8 @@ function adminScene(desk) {
   };
   requestAnimationFrame(walk);
 }
+// 🔀 a mission twist: the choice box (again if it got hidden: a stuck dlgQ blocked it forever, the mission stood still)
+function twistDlg(icon, text, ch) { if (dlgQ?.npc === 'mistw' && !$('#dlg')?.classList.contains('hidden')) return; dialog({ name: `${icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [text], choices: ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); }
 function dialogClose() { dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
 // tap anywhere outside the talk box = leave the conversation (long choice lists hid the ✕); that tap does nothing else
 addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); const mq = dlgQ.npc === 'misnpc' && dlgQ.choices; dialogClose(); if (mq) send({ t: 'mission', op: 'unask' }); }, true);   // closed a mission question without answering: the person asks again in a moment
@@ -9099,6 +9103,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06misfix', d: '6 ธ.ค.', items: ['🔀 ภารกิจอาชีพไม่ค้างตอน "เหตุการณ์ไม่คาดคิด" แล้ว (มีปุ่มกดเลือกเสมอ ไม่มีลูกศรหลอก)', '🛵 ไรเดอร์มีแอป 🛵 ไรเดอร์ บนหน้าจอมือถือแล้ว', '💰 แถบอาชีพบอกโบนัสรายได้จากอุปกรณ์และสัตว์เลี้ยงด้วย'] },
   { v: '2026-12-06bedfix', d: '6 ธ.ค.', items: ['🛏️ นอนเตียงในบ้านได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '👥 งานใหญ่ไม่บังประตูวัดแล้ว กดเข้าวัดได้ · ไม่มีใครช่วย 5 นาทีงานหายเอง'] },
   { v: '2026-12-06gear', d: '6 ธ.ค.', items: ['🎁 ทุกคนได้อุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ เปลี่ยนอาชีพได้ทันที (+1 ขาย/แลกไม่ได้)', '🧩 ตลาด: ชิ้นส่วนแบ่งหมวดตามอาชีพ (อาชีพเราขึ้นก่อน) มีป้ายบอกความหายาก', '🌈 กรอบไอเทมมีสีตามความหายาก: เทา เขียว ฟ้า ม่วง ส้ม'] },
   { v: '2026-12-06vip', d: '6 ธ.ค.', items: ['👑 ระดับ VIP 1–5: เติมสะสมครบยอด รับเพชรฟรี + ป้าย 👑 ข้างชื่อให้ทั้งเมืองเห็น (คนที่เคยเติมแล้วได้ย้อนหลัง)', '🔁 บัตรรายเดือน/ฉายาใกล้หมด มีจดหมายเตือน · ต่ออายุก่อนหมด 3 วันรับโบนัส 💎50', '📣 ขึ้น VIP ใหม่ ประกาศทั้งเมือง'] },
@@ -10074,7 +10079,7 @@ function renderPanel(p) {
       }).join('');
       const starter = `<div class="jobbox">💡 <b>เพิ่งเริ่มเล่น ยังไม่มีเงิน?</b> ไปซื้อเบ็ด ${money(G.fishing.rod)} กับน้าเล็กที่สมาคมประมง แล้ว<b>ตกปลาขาย</b> ทำได้ทุกคนทุกเวลาไม่ต้องสมัครงาน ${me.rod ? '' : B('🎣 ไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'good')}</div>`;
       return `<h2>💼 งานของฉัน</h2>
-        <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
+        <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%${me.jx.tool ? ` · 🛠️ อุปกรณ์ +${me.jx.tool}%` : ''}${me.jx.pet ? ` · 🐾 สัตว์เลี้ยง +${me.jx.pet}%` : ''}</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
         ${me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ สมัครงานใหม่ได้ในอีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : ''}
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
         ${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
@@ -10822,6 +10827,7 @@ function phonePanel(p) {
     const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}"><i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>${badge(bk)}<small>${l}</small></button>`;
     const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}"><i style="background:${bg}">${e}</i>${l === 'lifebook' && lbUnread() || l === 'แชท' && chatNew() ? '<em></em>' : ''}<small>${l}</small></button>`;
     const all = {}; for (const a of PH_APPS) if (!PH_OUT.has(a[0])) all[a[0]] = app(a);
+    if (job('rider')) all['ไรเดอร์'] = emApp(['ไรเดอร์', '🛵', { fn: 'qtab', set: { tab: 'rider' } }, 0, 'linear-gradient(#ffe7a8,#f08a24)']);   // 🛵 riders could not find their job list (it hid as a tab in เดลิเวอรี)
     for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay))) all[a[0]] = emApp(a);
     // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
     const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order

@@ -15336,5 +15336,9 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "🎣 ตกปลา":"🎣 Fishing",
 "⭐ อาชีพคุณ":"⭐ Your job",
 "🎁 ของขวัญ: รับอุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ ({} ชิ้น) อยู่ในกระเป๋า เปลี่ยนอาชีพได้ทันที!":"🎁 Gift: a starter tool +1 for every job ({0} pieces) is in your bag. You can switch jobs right away!",
-"{}เป็นของแจกฟรี ขายไม่ได้ · อัปเกรดเป็น +2 แล้วขายได้":"{0} is a free gift and cannot be sold · Upgrade it to +2 to sell"});
+"{}เป็นของแจกฟรี ขายไม่ได้ · อัปเกรดเป็น +2 แล้วขายได้":"{0} is a free gift and cannot be sold · Upgrade it to +2 to sell",
+"เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก":"Something unexpected · Tap to choose",
+"· 🛠️ อุปกรณ์ +{}%":"· 🛠️ tool +{0}%",
+"· 🐾 สัตว์เลี้ยง +{}%":"· 🐾 pet +{0}%",
+"⭐ EXP {}/{} · ได้ EXP {}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +{}%{}{}":"⭐ EXP {0}/{1} · EXP gain {2}% per time (higher level gains less) · job income +{3}%{4}{5}"});
 window.LT_RESET?.();
