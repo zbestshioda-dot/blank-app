@@ -7,6 +7,7 @@
   window.setLang = l => { try { localStorage.setItem('lt_lang', l); } catch { } location.reload(); };
 
   const EN = {
+    'ซ้อนท้าย': 'Hop on', 'ขึ้นรถ': 'Get in',
     '🎨 ทำสี': '🎨 Paint', 'สีเดิม': 'Original', '🎨 ทำสีนี้': '🎨 Paint this',
     // ── login / start ──
     'Lifetown ชีวิตนี้เลือกได้': 'Lifetown', 'ชีวิตนี้เลือกได้': 'Lifetown', '© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์': '© Lifetown · All rights reserved',

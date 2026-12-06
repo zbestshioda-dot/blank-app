@@ -2497,6 +2497,11 @@ const gymBeat = { n: 0 };
   setTimeout(gymPulse, 800 - performance.now() % 800);
 })();
 const nmNear = () => { const m = P.get(myId); return !!(NMV?.open && m && Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y) < 3); };   // 🏮 tap the big button at the stall
+// 🛵 a friend on a bike/car right next to you: the big button hops on
+const HN = { o: null };
+const hopNear = () => { const m = P.get(myId); if (!m || me?.ride || me?.pass || me?.pose) return null; let b = null, bd = 2.5;
+  for (const o of P.values()) { const v = o.veh && G.shop?.vehicles?.[o.veh]; if (o.id === myId || o.npc || !v || v.kind === 'heli' || o.veh === 'escoot') continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; b = o; } }
+  return b; };
 const ltsNear = () => { const m = P.get(myId); return !!(LTS.near && m && areaOf(m.x, m.y)?.id === 'town'); };
 const busNear = () => { const m = P.get(myId); return !!(BUS?.on && m && Date.now() + clockOff < BUS.until && Math.hypot(m.x - BUS.x, m.y - BUS.y) < 4); };
 // 📜 standing by something the town built (not the bridge you walk on): its plaque with the builders' names
@@ -2512,6 +2517,7 @@ function onAction() {
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
   if (nmNear()) { send({ t: 'nm', op: 'view' }); return openPanel({ kind: 'nightmkt' }); }   // 🏮 at the night-market stall
   if (!near && ltsNear()) return FN.openLotto();   // 🎫 by the lottery seller: the big button (the pop-up button was in the way)
+  if (!near) { const o = hopNear(); if (o) return send({ t: 'req', kind: 'hop', to: o.id }); }
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
@@ -2708,6 +2714,7 @@ function frame(t) {
   else if (driving()) { ab.classList.remove('idle', 'closed'); actIco('🚪'); ACT_LBL.v = 'ลงจากรถ'; }
   else if (swimming()) { ab.classList.remove('idle', 'closed'); actIco('🪜'); ACT_LBL.v = 'ขึ้นจากสระ'; }   // in a bumper car the big button gets you out
   else if (me.pass) { ab.classList.remove('idle', 'closed'); actIco('🚶'); ACT_LBL.v = 'ลงรถ'; }       // riding with a friend
+  else if (!near && (HN.o = hopNear())) { ab.classList.remove('idle', 'closed'); actIco(G.shop.vehicles[HN.o.veh].kind === 'moto' ? '🛵' : '🚗'); ACT_LBL.v = G.shop.vehicles[HN.o.veh].kind === 'moto' ? 'ซ้อนท้าย' : 'ขึ้นรถ'; }
   else if (!near && onBike()) { ab.classList.remove('idle', 'closed'); actIco('🔥'); ACT_LBL.v = 'สับโดด'; }   // on a bike with nothing around: pop a wheelie
   for (const k of ['idle', 'closed']) if (abEl.classList.contains(k) !== !!abC[k]) abEl.classList.toggle(k, !!abC[k]);
   paintFishCue();
@@ -9280,6 +9287,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06hopbtn', d: '6 ธ.ค.', items: ['🛵 ยืนใกล้เพื่อนที่ขี่รถ ปุ่มใหญ่ขึ้น "ซ้อนท้าย/ขึ้นรถ" ให้กดได้เลย'] },
   { v: '2026-12-06snappy', d: '6 ธ.ค.', items: ['⚡ กดใส่ของ ซื้อของ และปุ่มอื่นๆ ตอบสนองไวขึ้น ไม่หน่วงแล้ว'] },
   { v: '2026-12-06smooth', d: '6 ธ.ค.', items: ['📱 เล่นลื่นขึ้น: รูปเมืองจัดใหม่ ใช้หน่วยความจำมือถือน้อยลงครึ่งหนึ่ง (มือถือรุ่นเก่าไม่กระตุก)', '🌳 เงาต้นไม้/ตึกกินแรมน้อยลงมาก', '⚡ เซิร์ฟเวอร์เบาลง: เซฟเมืองไม่ถี่เกินไป ส่งข้อมูลซ้ำน้อยลง'] },
   { v: '2026-12-06folkart3', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องชาวเมือง 10 คนมีรูปฉากแล้ว รวม 80 ฉาก! (พี่ดำ ป้าสมใจ ตาเฉย มะปราง ต้นกล้า พี่โจ้ คุณเมย์ ป้านวล เจมส์ ลุงสมชาย)', '🚌 ป้ายรถเมล์ 99 ใหม่ หน้าสวนสนุก', '📕 บทที่ 1 รูปฉากตรงเนื้อเรื่องแล้ว (ป้าสมใจ · พี่ดำเจอป้ายสาย 99)'] },
