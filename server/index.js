@@ -4004,16 +4004,16 @@ function msView(a) {
     clues: MS.clues(ms), love: ms.f.love || null, b: MS.CAST.map(id => [id, ms.b[id] || 0]),
     log: ms.log, endings: MS.END_ORDER.map(k => { const e = MS.ENDS[k], got = a.endings?.[k]; return { k, icon: e.icon, tag: e.tag, name: got ? e.name : null, hint: e.hint, run: got?.run || 0 }; }) };
 }
-function msBgOf(ch, st) {
-  if (ch === 0) return st <= 2 ? 'ch1_hosp' : 'ch1';
-  if (ch === 1) return (st === 3 || st === 4) ? 'ch2_pier' : 'ch2';
-  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : 'ch3';
-  if (ch === 3) return st <= 2 ? 'ch4_police' : 'ch4';
-  if (ch === 4) return (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
-  if (ch === 5) return st >= 4 ? 'ch6_merit' : 'ch6';
-  if (ch === 6) return (st === 0 || st === 1 || st === 5) ? 'ch7_pier' : 'ch7';
-  if (ch === 7) return st <= 1 ? 'ch8_talk' : 'ch8';
-  return 'epilogue';
+function msBgOf(ch, st) {   // season 1 pictures per chapter/step (n_* = the drawn scenes made per story line)
+  if (ch === 0) return st === 0 ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st <= 4 ? 'n_town' : 'ch1';
+  if (ch === 1) return st === 1 ? 'n_joe_cafe' : (st === 3 || st === 4) ? 'ch2_pier' : st === 5 ? 'n_bbq' : 'ch2';
+  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : (st === 3 || st === 4) ? 'n_flashlight' : 'ch3';
+  if (ch === 3) return st <= 2 ? 'n_detective' : 'ch4';
+  if (ch === 4) return st === 0 ? 'n_fortune' : (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
+  if (ch === 5) return st >= 4 ? 'ch6_merit' : st >= 1 ? 'n_porch_cry' : 'ch6';
+  if (ch === 6) return st <= 1 ? 'n_sign' : st === 3 ? 'n_underwater' : (st === 2 || st === 5) ? 'ch7_pier' : 'ch7';
+  if (ch === 7) return st <= 1 ? 'n_choei_bus' : st === 2 ? 'ch8_talk' : st === 3 ? 'n_bus_night' : 'n_drive_bus';
+  return 'n_welcome';
 }
 function msAct(a, m) {
   a.endings = a.endings || {};

@@ -8303,16 +8303,16 @@ setInterval(() => {
 }, 2000);
 // a speaker standing in the same map as you: the cutscene plays over the real town (camera on them) instead of a painted backdrop
 const msWho = id => { const m = id && P.get(myId), a = m && areaOf(m.x, m.y)?.id; return a ? [...P.values()].find(p => p.fid === id && areaOf(p.x, p.y)?.id === a) : null; };
-function msBgOf(ch, st) {
-  if (ch === 0) return st <= 2 ? 'ch1_hosp' : 'ch1';
-  if (ch === 1) return (st === 3 || st === 4) ? 'ch2_pier' : 'ch2';
-  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : 'ch3';
-  if (ch === 3) return st <= 2 ? 'ch4_police' : 'ch4';
-  if (ch === 4) return (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
-  if (ch === 5) return st >= 4 ? 'ch6_merit' : 'ch6';
-  if (ch === 6) return (st === 0 || st === 1 || st === 5) ? 'ch7_pier' : 'ch7';
-  if (ch === 7) return st <= 1 ? 'ch8_talk' : 'ch8';
-  return 'epilogue';
+function msBgOf(ch, st) {   // season 1 pictures per chapter/step (n_* = the drawn scenes made per story line)
+  if (ch === 0) return st === 0 ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st <= 4 ? 'n_town' : 'ch1';
+  if (ch === 1) return st === 1 ? 'n_joe_cafe' : (st === 3 || st === 4) ? 'ch2_pier' : st === 5 ? 'n_bbq' : 'ch2';
+  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : (st === 3 || st === 4) ? 'n_flashlight' : 'ch3';
+  if (ch === 3) return st <= 2 ? 'n_detective' : 'ch4';
+  if (ch === 4) return st === 0 ? 'n_fortune' : (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
+  if (ch === 5) return st >= 4 ? 'ch6_merit' : st >= 1 ? 'n_porch_cry' : 'ch6';
+  if (ch === 6) return st <= 1 ? 'n_sign' : st === 3 ? 'n_underwater' : (st === 2 || st === 5) ? 'ch7_pier' : 'ch7';
+  if (ch === 7) return st <= 1 ? 'n_choei_bus' : st === 2 ? 'ch8_talk' : st === 3 ? 'n_bus_night' : 'n_drive_bus';
+  return 'n_welcome';
 }
 function msCut(m) {
   const lines = [...(m.lines || [])];
@@ -9262,6 +9262,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06storyart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องมีภาพวาดใหม่ 48 ฉาก ทั้งซีซัน 1, 2 และ 3 (ฉากเปลี่ยนตามเหตุการณ์)'] },
   { v: '2026-12-06wwfast', d: '6 ธ.ค.', items: ['🐺 คืนหมาป่า: หมาป่าเดินเร็วขึ้น (เร็วกว่าคนวิ่ง) ไล่ทันจริง ไม่ต้องรอสกิลวิ่งไว'] },
   { v: '2026-12-06crowdlag', d: '6 ธ.ค.', items: ['📱 ตอนคนเยอะลื่นขึ้น: รายชื่อคนออนไลน์ส่งไม่เกินวิละครั้ง และราคาตลาดส่งเฉพาะของที่เปลี่ยน (เดิมก้อนใหญ่ทุกครั้ง)'] },
   { v: '2026-12-06iplag', d: '6 ธ.ค.', items: ['📱 มือถือ (โดยเฉพาะ iPhone) ลื่นขึ้น: ปุ่ม/ป้าย VIP ที่เรืองแสงกระพริบตลอด เปลี่ยนเป็นเรืองแสงนิ่ง ไม่ต้องวาดใหม่ทุกเฟรม'] },

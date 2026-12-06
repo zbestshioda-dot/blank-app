@@ -573,4 +573,11 @@ const S2_DAILY = [
     lines: ['@d_fortune:เศษความทรงจำที่เธอสะสมมาทุกวันกำลังเริ่มส่องแสงแล้วนะ {n} อีกไม่นานความจริงทั้งหมดใต้เมืองนี้จะเปิดเผยต่อหน้าเธออย่างแน่นอน'] }
 ];
 
+// 🖼️ drawn scenes (assets/ms/n_*.webp, made per story line): season 2 steps, in step order (null = keep the old picture)
+const S2_ART = { 11: ['n_choei_shelter', 'n_watch', 'n_fortune_letter', 'n_watch'], 12: ['n_doctor', 'n_bakery_star', 'n_joe_bench', 'n_joe_bench'],
+  13: ['n_cave_runes', 'n_cave_runes', 'n_crystal_gear', 'n_cave_runes'], 14: ['n_tonkla_night', 'n_tv_317', null, null], 15: [null, null, null, 'n_somjai_hug'],
+  16: ['n_fair_star', null, null, 'n_shadow_hug'], 17: ['n_all_pier', 'n_all_pier', 'n_mailbox'], 18: ['n_stars'] };
+for (const c of S2) (S2_ART[c.ch] || []).forEach((b, i) => { if (b && c.steps?.[i]) c.steps[i].bg = b; });
+{ const c18 = S2.find(c => c.ch === 18); if (c18) c18.bg = 'n_pier_dawn'; }   // the season's last sunrise
+
 module.exports = { EPILOGUE, S2, S2_DAILY, CH, ENDS, END_ORDER, CAST, LOVE, PAY, REPLAY_PAY, fresh, cond, lines, optsOf, apply, endingOf, clues, truthReady };

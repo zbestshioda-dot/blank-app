@@ -242,4 +242,12 @@ function pick(s, id) {
 const stars = x => Math.max(0, Math.min(3, Math.floor(+x) || 0));
 const letterReady = (s, who, today) => s.dead[who] != null && !s.lt[who] && today - s.dead[who] >= LETTER_DAYS;
 
+// 🖼️ drawn scenes (assets/ms/s3_*.webp): chapter picture + one per step, in step order
+const ART = { 19: ['s3_bus_fog', 's3_bus_fog', 's3_bus_fog', 's3_tickets', 'n_ticket_somjai'], 19.1: ['s3_coffee', 's3_coffee', 's3_coffee', 's3_coffee'],
+  19.2: ['s3_dough', 's3_dough', 's3_dough', 's3_dough', 's3_dough'], 19.3: ['s3_stars', 's3_stars', 's3_stars', 's3_choei_sunset'],
+  20: ['s3_forget', 's3_forget', 's3_match', 's3_forget', 's3_party', 's3_party', 's3_walk_night', 's3_walk_night'],
+  21: ['s3_rain_pier', 's3_rain_pier', 's3_rain_pier', 's3_envelope', 's3_envelope', 's3_push', 's3_water', 's3_water', 's3_spirit', 's3_spirit'] };
+for (const c of CH) { const a = ART[c.ch]; if (!a) continue; c.bg = a[0]; c.steps.forEach((st, i) => { if (a[i + 1]) st.bg = a[i + 1]; }); }
+LETTER.dam.bg = 's3_letter';
+
 module.exports = { Q, SAMPLE, CARE, CH, LETTER, LETTER_DAYS, dayNum, fresh, norm, ok, step, locked, advance, pick, stars, letterReady };
