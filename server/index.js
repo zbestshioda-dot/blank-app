@@ -7462,7 +7462,7 @@ function onMessage0(ws, raw) {
       const runChatEgg = (a0, raw0) => {
         const h0 = areaId(a0);
         const bdayN = npcs.find(n => n.fid && areaId(n) === h0 && dist(a0, n) <= 5 && FOLK_DEF[n.fid] && folkBday(FOLK_DEF[n.fid]));
-        const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : null;
+        const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : Object.values(FOLK_DEF).find(d => d.desk && folkBday(d) && d.sts.some(id => ST[id] && (ST[id].area || 'town') === h0 && dist(a0, ST[id]) <= 6)) || null;   // 🎂 shop staff stay at their counter (not in npcs)
         const eg = EG.checkChat(raw0, {
           hour: hourNow(),
           rain: ev('rain'),
