@@ -4281,6 +4281,11 @@ function jailTick(t) {   // keep inmates in the cell, let them out on time; the 
     if (t - a.wantedT > (cops ? D.JAIL.npcMax : D.JAIL.npcAfter)) jailUp(a, w, 'สายตรวจ NPC');
   }
 }
+// 👑 the admin speaks in world chat (rainbow name), even when no admin is online
+function admSay(text) {
+  const ad = [...online.values()].find(o => isAdmin(o)), wm = { t: 'chat', w: 1, id: ad?.id || 0, name: ADMIN_NAME, c: ad?.career || 'none', text, ts: now(), adm: 1 };
+  chatLog.push(wm); if (chatLog.length > 40) chatLog.shift(); broadcast(wm);
+}
 function act(a, m) {
   if (/^hbed\d+$/.test(m.st || '')) { const o = houses[ST[m.st]?.idx]; if (o) syncBed(o); }   // the bed may have been moved
   const s = m.st === 'water' ? waterSpot(a) : ST[m.st];
@@ -4304,7 +4309,7 @@ function act(a, m) {
       const rank = eggCounts.admroom = (eggCounts.admroom || 0) + 1, g = ADMR.gemsFor(rank);
       a.admRm = 1; a.gems = (a.gems || 0) + g; a.sd = true; dirty = true; markMe(a);
       toast(a, `👽 คุณคือคนที่ ${rank} ที่หาห้องลับแอดมินเจอ! รับ 💎${g}`, '💎');
-      if (rank <= 3) feed(`👽 ${a.name} หาห้องลับแอดมินเจอเป็นคนที่ ${rank}!`);
+      admSay(`👽 ยินดีด้วย ${a.name} เข้าห้องลับแอดมินได้เป็นคนที่ ${rank}! รับ 💎${g}`);
     }
     return send(a, { t: 'adminroom', desk: D.ADMINROOM.desk });
   }
