@@ -922,7 +922,7 @@ function handle(m) {
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
-      wd = m.d && wd ? { ...wd, ...m } : m; clockOff = m.now - Date.now(); paintEvent(); if (wd.fest) festCardSoon();
+      wd = m.d && wd ? { ...wd, ...m } : m; clockOff = m.now - Date.now(); if (m.dayMs) G.dayMs = m.dayMs; paintEvent(); if (wd.fest) festCardSoon();
       if (!m.d || Object.keys(m).some(k => k !== 't' && k !== 'd' && k !== 'now' && k !== 'on')) refreshPanel();
       if (m.houses) { const hs = JSON.stringify(m.houses.map(h => [h[2], h[7], h[8], h[9], h[15]])); if (G && hs !== lastHouses) { lastHouses = hs; layoutFurniture(); } }
       if (m.condo) { const cs = JSON.stringify(m.condo); if (G && cs !== lastCondo) { lastCondo = cs; layoutFurniture(); } }   // 🏢 who is in which condo room, in what style
@@ -972,7 +972,7 @@ function handle(m) {
       if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
       if (parts.length) {
         const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
-        const btns = m.ripe > 0 ? [['🏡 กลับบ้านเก็บผัก', 'good', () => send({ t: 'gohome' })], ['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
+        const btns = m.ripe > 0 ? [['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
         popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:6px;line-height:1.6">${parts.join('<br>')}</div>`, btns, 14000);
       }
       break;
@@ -1632,7 +1632,7 @@ function paintEvent() {
   try { placeLog(); } catch { }   // (placeLog is defined further down)
 }
 // same clock as the server: days are slow, nights run twice as fast (server/data.js CLOCK)
-const hourOfPhase = m => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, dayH = c.dusk - c.dawn; return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / (24 - c.dayMin)) % 24; };
+const hourOfPhase = m => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, dayH = c.dusk - c.dawn; return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / (G.dayMs / 60000 - c.dayMin)) % 24; };
 const hourNow = () => FORCE_PHASE !== null ? +FORCE_PHASE * 24 : hourOfPhase(((((Date.now() + clockOff + (wd?.toff || 0)) % G.dayMs) + G.dayMs) % G.dayMs) / 60000);
 // ---- background music: a day track and a night track (assets/music), cross-faded as the in-game clock turns
 window.BGM_EXT = true;
@@ -1668,7 +1668,7 @@ setInterval(bgmTick, 100);
 try { FX.ensure(); } catch { }
 setInterval(() => { try { if (!me) FX.ensure(); } catch { } }, 1000);
 ['click', 'pointerup', 'touchend', 'keyup'].forEach(e => addEventListener(e, () => { try { FX.ensure(); } catch { } }, { passive: true }));
-const dayNow = () => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, mid = (c.dayMin + (24 - c.dusk) * (24 - c.dayMin) / (24 - (c.dusk - c.dawn))) * 60000; return Math.floor((Date.now() + clockOff + (wd?.toff || 0) + G.dayMs - mid) / G.dayMs); };
+const dayNow = () => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, mid = (c.dayMin + (24 - c.dusk) * (G.dayMs / 60000 - c.dayMin) / (24 - (c.dusk - c.dawn))) * 60000; return Math.floor((Date.now() + clockOff + (wd?.toff || 0) + G.dayMs - mid) / G.dayMs); };
 const isInside = rid => { const m = P.get(myId); return !!m && roomOf(m.x, m.y)?.id === rid; };
 const FORCE_PHASE = new URLSearchParams(location.search).get('phase');   // ?phase=0.95 previews a time of day
 const isOpen = (kind, h = hourNow()) => { const o = G?.hours[kind]; return !o || (h >= o[0] && h < o[1]) || (o[1] > 24 && h < o[1] - 24); };   // past 24 = after midnight (the bar)
@@ -7358,7 +7358,7 @@ function talkQuest(type) {
 function fishBook() {
   const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
   const dex = me.fishdex || {}, got = all.filter(([id]) => dex[id]).length;
-  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${esc(it.name)}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${it.tod ? (it.tod === 'n' ? '🌙' : '☀️') : ''}${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
+  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${esc(it.name)}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${it.hr ? `🌙${String(it.hr[0]).padStart(2, '0')}–${String(it.hr[1]).padStart(2, '0')} ` : it.tod ? (it.tod === 'n' ? '🌙' : '☀️') : ''}${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
   const cells = [...new Set(all.map(([, it]) => it.rar))].map(r => { const g = all.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
   return `<div class="secT" style="margin-top:14px">📖 สมุดภาพปลา ${got}/${all.length}</div>
     <div class="sub">${[1, 2, 3, 4, 5].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
@@ -9060,7 +9060,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06nightslow', d: '6 ธ.ค.', items: ['🌙 กลางคืนเดินช้าเท่ากลางวันแล้ว (กลางวัน 12 นาที · กลางคืน 12 นาที)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
+  { v: '2026-12-06nightfish', d: '6 ธ.ค.', items: ['🌙 ปลาราตรีใหม่ 8 ตัว ตกได้แค่ 21:00–04:00: มังกรจันทรา · กระเบนเนบิวลา · ราชาปลาโคมไฟเหวลึก · พญานาคออร์ฟิชดาราจักร · แมงกะพรุนสุริยุปราคา · ฉลามวิญญาณ 03:17 · หมึกยักษ์สุริยันราตรี · มังกรคริสตัลราตรี', '🌙 กลางคืนยาวเท่ากลางวันแล้ว (อย่างละ 21 นาที · 1 วันในเกม = 42 นาที)', '🏍️ กลับบ้านได้ที่วินมอไซค์/ป้ายรถเมล์ (ปุ่ม 🏠 กลับบ้านเอาออกแล้ว)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
   { v: '2026-12-06jobfix', d: '6 ธ.ค.', items: ['👨‍🏫 ครูสอนนักเรียนได้ EXP/เควสงานกลับมาแล้ว · 🔪 หั่นผักมีเพดานรายวันจริง', '🗑️ ถังขยะจุดเก็บขยะเควสตำรวจกลับมาให้เห็นแล้ว · 🙏 บิณฑบาตไม่หายตอนเซิร์ฟอัปเดต', '🐾 ชื่อสัตว์เลี้ยงผ่านตัวกรองคำหยาบ'] },
   { v: '2026-12-06clifix', d: '6 ธ.ค.', items: ['⏱️ นับถอยหลัง (คุก ลอตเตอรี่ แข่งตกปลา รอยแยก อีเวนต์) ใช้เวลาเซิร์ฟ ไม่เพี้ยนตามนาฬิกาเครื่อง', '📡 เน็ตหลุดแล้วเข้าใหม่ไม่ได้ เด้งกลับหน้าเข้าเกม ไม่ค้างเงียบ', '🌐 โหมดอังกฤษ: หมวดที่เปิดไว้ไม่ปิดเองตอนหน้าต่างรีเฟรช'] },
   { v: '2026-12-06vote', d: '6 ธ.ค.', items: ['🗳️ เลือกตั้งนายก: เน็ตบ้านเดียวกันนับได้สูงสุด 3 เสียง (กันบัญชีปลอม)', '👻 ตี้บ้านผีสิง: คนที่หัวตี้บล็อกเข้าไม่ได้ และกันสุ่มรหัสห้อง'] },
@@ -10526,6 +10526,7 @@ function renderPanel(p) {
       const cur = STN(st), stops = (G.stations || []).filter(s => s.type === 'transit');
       const freeNb = nbActive(), fee = freeNb ? 0 : (cur?.fee || 5);
       const rows = stops.filter(s => s.id !== st).map(s => itemRowRaw(s.icon, esc(s.label), s.kind === 'win' ? 'วินมอเตอร์ไซค์ · ถึงทันที' : 'ป้ายรถเมล์สาย 99 · ถึงทันที', B(fee ? `ไป (${money(fee)})` : 'ไปฟรี! 🌱', { fn: 'transitGo', from: st, to: s.id, kind: cur?.kind || s.kind }, 'primary', !freeNb && me.money < fee))).join('');
+      const home = me.hown && !me.guest ? itemRowRaw('🏠', 'ส่งกลับบ้าน', 'ถึงหน้าบ้านคุณทันที', B(fee ? `กลับบ้าน (${money(fee)})` : 'กลับบ้านฟรี! 🌱', { fn: 'transitGo', from: st, to: 'home', kind: cur?.kind }, 'good', !freeNb && me.money < fee)) : '';
       return `<h2>${cur?.icon || '🚌'} ${esc(cur?.label || 'จุดรับส่งรอบเมือง')}</h2><div class="sub">${cur?.kind === 'win' ? '🏍️ ซุ้มวินมอเตอร์ไซค์รับจ้าง · วาร์ปไปจุดสำคัญรอบเมืองได้ทันที' : '🚌 ป้ายรถเมล์สาย 99 · เดินทางประหยัดรอบเมือง'} ${freeNb ? '· <b>ฟรีสำหรับมือใหม่!</b>' : `· ค่าโดยสาร <b>${money(fee)}</b>`}</div><div class="list">${rows}</div>`;
     }
     case 'stalls': {
@@ -12927,7 +12928,6 @@ $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
 { const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
-{ let hb = $('#goHomeBtn'); if (!hb && $('#cbOpen')?.parentElement) { hb = document.createElement('button'); hb.id = 'goHomeBtn'; hb.className = 'hidden'; hb.type = 'button'; hb.title = 'วาร์ปกลับบ้านทันที'; hb.textContent = '🏠 กลับบ้าน'; $('#cbOpen').after(hb); } if (hb) hb.onclick = () => { FX.play('click'); send({ t: 'gohome' }); }; }
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
 let rideHold = 0, rideLong = false;   // 🔑 long-press the ride button = pick a car (a 📌 favourite skips the picker)

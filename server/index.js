@@ -280,6 +280,7 @@ function grevView(a) {
   const mine = gameReviews.find(r => r.l === l) || null;
   return { t: 'grev', list, avg, n, mine: mine ? { stars: mine.stars, text: mine.text } : null };
 }
+let clockSw = 0;   // 🌙 when the 42-minute day began (D.setClockSwitch)
 let mods = [];   // 🛡️ helper logins (ผู้ช่วยดูแล), set by the admin in god mode, kept in meta
 const mayorMod = a => !!mayor?.mod && !mayor.modOff && isMayor(a);   // 🏛️ mayors elected from now on help as helpers for their term
 const isMod = a => isAdmin(a) || SF.isMod(a, mods) || mayorMod(a);   // o blocked a
@@ -1577,7 +1578,7 @@ setInterval(() => { try { wedTick(); } catch (e) { console.error('wedTick', e); 
 function lottoNext(t = now()) {   // the next draw: [key 'Y-MM-DD' (game date, Buddhist year), real time]
   const C = D.CLOCK, hMs = (LOTTO.hour - C.dawn) * C.dayMin / (C.dusk - C.dawn) * 60000;   // 16:00 sits in the daytime part of a cycle
   for (let n = D.dayAt(t); ; n++) {
-    if ((n - D.YEAR0) % 15) continue;   // the 1st and 16th of each game month (every 6 real hours), like the real Thai lottery
+    if ((n - D.YEAR0) % 15) continue;   // the 1st and 16th of each game month (every 10.5 real hours), like the real Thai lottery
     const at = n * D.DAY_MS + hMs - D.TIME_OFF;
     if (at > t) { const g = D.dateAt(at); return [`${g.year}-${String(g.month + 1).padStart(2, '0')}-${String(g.day).padStart(2, '0')}`, at]; }
   }
@@ -2802,6 +2803,7 @@ async function load() {
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
+  clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
     for (const k of ['mis', 'case']) if (a[k]?.until) { a[k].until += gap; if (a[k].t0) a[k].t0 += gap; }
@@ -2910,7 +2912,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -3531,6 +3533,7 @@ function rollFish(a, pool) {
   const ws = table.map(([id, w]) => {
     if (id === null) return Math.max(5, w - l) * rod.junk;
     if (D.ITEMS[id].tod && D.ITEMS[id].tod !== tod) return 0;   // ☀️ day-only / 🌙 night-only fish
+    { const hr = D.ITEMS[id].hr; if (hr && !(h >= hr[0] || h < hr[1])) return 0; }   // 🌙 only in this game-hour window (21:00–04:00)
     const r = D.ITEMS[id].rar || 1;
     if (r >= 3) w *= rod.luck * (r >= 4 ? rod.luck : 1) ** .5 * (ev('bloom') ? 2 : 1);   // rarer fish gain the most from a good rod
     else if (r === 2) w *= Math.sqrt(rod.luck);
@@ -6961,7 +6964,7 @@ function worldView() {
     for (const a of accounts.values()) if (!isAdmin(a) && a.career && a.career !== 'none' && D.CAREERS[a.career]) (by[a.career] ||= []).push({ name: a.name, lv: lvl(a), x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a) ? 1 : 0 });
     lbcCache = Object.fromEntries(Object.entries(by).map(([c, L]) => [c, L.sort((p, q) => q.lv - p.lv || q.x - p.x).slice(0, 3).map(({ name, lv, on }) => ({ name, lv, on }))])); }
   return {
-    t: 'wd', now: t, toff: D.TIME_OFF, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length + bots().length, mk: marketView(),   // (admins never count as online)
+    t: 'wd', now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length + bots().length, mk: marketView(),   // (admins never count as online)
     stock: Object.fromEntries(Object.entries(stock).map(([k, v]) => [k, Math.floor(v)])),
     lots: lots.map(o => o && o.garden ? [o.name, o.garden.n, o.garden.crops.map(c => c ? [c[0], c[1]] : 0), o.id || 0] : 0),
     beds: beds.map(p => p ? [p.name, p.id, p.dz.length ? bedSym(p) : [], Math.floor(p.health), p.dz.length, p.npc ? 1 : 0, p.down ? 1 : 0] : 0),
@@ -7854,12 +7857,15 @@ function onMessage0(ws, raw) {
     case 'transit': {                        // 🏍️ Win Motorsai / 🚌 Bus 99 Fast Travel (5-10 LC, free for Day-1 newcomers)
       if (a.down || inJail(a) || a.hgI != null) return toast(a, 'ตอนนี้เดินทางไม่ได้', '🚫', false);
       if (!cd(a, 'transit', 3000)) return;
-      const from = ST[m.from], to = ST[m.to];
-      if (!from || from.type !== 'transit' || !to || to.type !== 'transit' || from === to) return;
+      const from = ST[m.from], home = m.to === 'home', to = home ? from : ST[m.to];
+      if (!from || from.type !== 'transit' || !to || to.type !== 'transit' || (!home && from === to)) return;
       if (areaId(a) !== from.area || Math.hypot(a.x - from.x, a.y - from.y) > (from.r || 1.9) + 1.5) return toast(a, 'เดินเข้าไปใกล้จุดวิน/ป้ายรถเมล์ก่อน', '📍', false);
+      if (home && !a.hown) return toast(a, 'คุณยังไม่มีบ้าน', '🏠', false);
+      if (home && (wwIn(a) || znIn(a))) return toast(a, 'คุณเข้าร่วมกิจกรรมอยู่ กลับบ้านไม่ได้จนกว่าจะจบ!', '🚫', false);
       const freeNb = NBM.isV2(a) && !a.nb?.done;
       const fee = freeNb ? 0 : (from.fee || 5);
       if (fee > 0 && !pay(a, fee)) return;
+      if (home) { standUp(a); if (a.ride) a.ride = ''; toast(a, `${from.icon} ${from.kind === 'win' ? 'วินมอไซค์' : 'รถเมล์สาย 99'}ส่งถึงบ้านแล้ว! ${fee ? `(ค่าโดยสาร ${money(fee)})` : '(ฟรีสำหรับมือใหม่!)'}`, from.icon); return goHome(a, a); }   // 🏠 the only ride home now (the HUD button is gone)
       standUp(a); if (a.ride) a.ride = '';
       teleport(a, to.x, to.y); markMe(a); sendRoster();
       return toast(a, `${from.icon} นั่ง${from.kind === 'win' ? 'วินมอไซค์' : 'รถเมล์สาย 99'}มาถึง ${to.label} แล้ว! ${fee ? `(ค่าโดยสาร ${money(fee)})` : '(ฟรีสำหรับมือใหม่!)'}`, from.icon);
@@ -8234,7 +8240,7 @@ function onMessage0(ws, raw) {
       }
       return;
     }
-    case 'gohome': { if (a.down) return toast(a, 'หมดสติอยู่ กลับบ้านไม่ได้', '🏥', false); if (inJail(a)) return toast(a, 'ติดคุกอยู่ กลับบ้านไม่ได้', '🔒', false); if (areaId(a) === 'haunt' || String(areaId(a) || '').startsWith('r_haunt')) return toast(a, 'อยู่ในบ้านผีสิง วาร์ปกลับไม่ได้!', '👻', false); if (!a.hown) return toast(a, 'คุณยังไม่มีบ้าน', '🏠', false); if (!cd(a, 'gohome', 5000)) return; return goHome(a, a); }
+    case 'gohome': { if (a.down) return toast(a, 'หมดสติอยู่ กลับบ้านไม่ได้', '🏥', false); if (inJail(a)) return toast(a, 'ติดคุกอยู่ กลับบ้านไม่ได้', '🔒', false); if (areaId(a) === 'haunt' || String(areaId(a) || '').startsWith('r_haunt')) return toast(a, 'อยู่ในบ้านผีสิง วาร์ปกลับไม่ได้!', '👻', false); return toast(a, 'กลับบ้านได้ที่วินมอไซค์ 🏍️ หรือป้ายรถเมล์ 🚌', '🏠', false); }   // (old clients: the free warp home is gone)
     case 'fishcol': return fishCol(a, m);
     case 'cardclaim': if (!cd(a, 'cardclaim', 1500, true)) return; cardClaim(a); return sendRoster();
     case 'aq': return aqAct(a, m);

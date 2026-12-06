@@ -1478,20 +1478,28 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
   for (const id of ['casino', 'bar']) { const b = at(id); if (b && ATLAS.sprites.ad_neon) PROPS.push({ s: 'ad_neon', x: b.x + 1.1, y: b.y + b.h + .05, z: 1.3, sc: .55, neon: 1 }); }   // neon signs on the night strip
 }
 // ================================================================= time
-// One in-game day lasts 24 real minutes; day and night pass at the same speed (see CLOCK).
-const DAY_MS = 24 * 60 * 1000;
-const TIME_OFF = +process.env.TIME_OFFSET_MS || 0;           // testing aid: shift the in-game clock
-const CLOCK = { dawn: 7, dusk: 19, dayMin: 12 };              // day 07:00–19:00 and night 19:00–07:00 both take 12 real minutes (shops are open 24h)            // the client gets the same numbers
-const hourOfPhase = m => {                                    // m = real minutes into the day (0-24)
-  const nightH = 24 - (CLOCK.dusk - CLOCK.dawn), nightMin = 24 - CLOCK.dayMin;
-  return m < CLOCK.dayMin ? CLOCK.dawn + m * (CLOCK.dusk - CLOCK.dawn) / CLOCK.dayMin : (CLOCK.dusk + (m - CLOCK.dayMin) * nightH / nightMin) % 24;
+// One in-game day lasts 42 real minutes: day 07:00–19:00 and night 19:00–07:00 both take 21 (was 24: night in 3).
+// The switch from the old 24-minute clock happens at CLK.sw (a dawn, chosen once and saved in __meta), keeping day numbers unbroken.
+const TIME_OFF0 = +process.env.TIME_OFFSET_MS || 0;           // testing aid: shift the in-game clock
+const C_OLD = { dawn: 7, dusk: 19, dayMin: 21, ms: 24 * 60000 }, CLOCK = { dawn: 7, dusk: 19, dayMin: 21 };   // the client gets the same numbers
+const C_NEW = { ...CLOCK, ms: 42 * 60000 };
+const CLK = { sw: Infinity, off: 0 };
+const clkAt = t => t < CLK.sw ? [C_OLD, t + TIME_OFF0] : [C_NEW, t + CLK.off];
+const midOf = c => (c.dayMin + (24 - c.dusk) * (c.ms / 60000 - c.dayMin) / (24 - (c.dusk - c.dawn))) * 60000;   // midnight, ms into a cycle
+// the first dawn of the new clock: the dawn just passed (the hour stays the same in daytime), or the next one if the old date already turned
+function clockSwitchAt(t) {
+  const x = t + TIME_OFF0, st = Math.floor(x / C_OLD.ms) * C_OLD.ms;
+  return (x - st < midOf(C_OLD) ? st : st + C_OLD.ms) - TIME_OFF0;
+}
+function setClockSwitch(sw) { CLK.sw = sw; CLK.off = Math.round((sw + TIME_OFF0) / C_OLD.ms) * C_NEW.ms - sw; }
+const hourOfPhase = (c, m) => {                               // m = real minutes into the cycle
+  const dayH = c.dusk - c.dawn, nightMin = c.ms / 60000 - c.dayMin;
+  return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / nightMin) % 24;
 };
-const hourAt = t => hourOfPhase((((t + TIME_OFF) % DAY_MS) + DAY_MS) % DAY_MS / 60000);
-// the date turns over at midnight (21.5 real minutes into the cycle)
-const MIDNIGHT_MS = (CLOCK.dayMin + (24 - CLOCK.dusk) * (24 - CLOCK.dayMin) / (24 - (CLOCK.dusk - CLOCK.dawn))) * 60000;
-const dayAt = t => Math.floor((t + TIME_OFF + DAY_MS - MIDNIGHT_MS) / DAY_MS);
+const hourAt = t => { const [c, x] = clkAt(t); return hourOfPhase(c, ((x % c.ms) + c.ms) % c.ms / 60000); };
+const dayAt = t => { const [c, x] = clkAt(t); return Math.floor((x + c.ms - midOf(c)) / c.ms); };
 // game hours that pass per real second at hour h
-const gameRate = h => (h >= CLOCK.dawn && h < CLOCK.dusk) ? (CLOCK.dusk - CLOCK.dawn) / (CLOCK.dayMin * 60) : (24 - (CLOCK.dusk - CLOCK.dawn)) / ((24 - CLOCK.dayMin) * 60);
+const gameRate = h => { const c = clkAt(Date.now())[0]; return (h >= c.dawn && h < c.dusk) ? (c.dusk - c.dawn) / (c.dayMin * 60) : (24 - (c.dusk - c.dawn)) / ((c.ms / 60000 - c.dayMin) * 60); };
 // opening hours [open, close) in game hours
 // ---------------------------------------------------------------- stock market (traded at the bank)
 // Prices are a deterministic random walk from a fixed start date (so restarts keep the same history): mean-reverting around a slowly
@@ -1778,6 +1786,15 @@ const ITEMS = {
   queenstar:   { name: 'ราชินีปลาดาว', icon: '⭐', kind: 'fish', base: 17200, rar: 5, w: 's', dr: 0.2 },
   dunkle:      { name: 'ปลาเกราะโบราณ', icon: '🐟', kind: 'fish', base: 17600, rar: 5, w: 's', dr: 0.2 },
   megalodon:   { name: 'เมกาโลดอน', icon: '🦈', kind: 'fish', base: 18000, rar: 5, w: 's', dr: 0.2 },
+  // 🌙 night-only fish (tools/sheets/pixel_fish_night.jpg): bite only 21:00–04:00 in game
+  moondragon:    { name: 'ปลามังกรจันทรา', icon: '🌕', kind: 'fish', base: 9000, rar: 5, w: 'f', dr: 0.2, hr: [21, 4] },
+  nebularay:     { name: 'ปลากระเบนเนบิวลา', icon: '🌌', kind: 'fish', base: 2600, rar: 4, w: 's', dr: 0.5, hr: [21, 4] },
+  abysslamp:     { name: 'ราชาปลาโคมไฟเหวลึก', icon: '🏮', kind: 'fish', base: 11000, rar: 5, w: 's', dr: 0.2, hr: [21, 4] },
+  galaxyoar:     { name: 'พญานาคออร์ฟิชดาราจักร', icon: '🐉', kind: 'fish', base: 16000, rar: 5, w: 's', dr: 0.15, hr: [21, 4] },
+  eclipsejelly:  { name: 'แมงกะพรุนสุริยุปราคา', icon: '🪼', kind: 'fish', base: 2400, rar: 4, w: 's', dr: 0.5, hr: [21, 4] },
+  ghostshark317: { name: 'ฉลามวิญญาณ 03:17', icon: '🦈', kind: 'fish', base: 13000, rar: 5, w: 's', dr: 0.2, hr: [21, 4] },
+  sunnightsquid: { name: 'หมึกยักษ์สุริยันราตรี', icon: '🦑', kind: 'fish', base: 2800, rar: 4, w: 's', dr: 0.5, hr: [21, 4] },
+  crystaldragon: { name: 'ปลามังกรคริสตัลราตรี', icon: '💎', kind: 'fish', base: 3000, rar: 4, w: 'f', dr: 0.5, hr: [21, 4] },
   serpent:     { name: 'งูทะเลยักษ์', icon: '🐍', kind: 'fish', base: 18400, rar: 5, w: 's', dr: 0.2 },
   stormfish:   { name: 'ปลาพายุ', icon: '⛈️', kind: 'fish', base: 18800, rar: 5, w: 's', dr: 0.2 },
   whirlfish:   { name: 'ปลาวังวน', icon: '🌀', kind: 'fish', base: 19200, rar: 5, w: 's', dr: 0.2 },
@@ -3383,7 +3400,7 @@ module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, 
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,
-  areaAt, roomAt, blocked, DAY_MS, TIME_OFF, hourAt, dayAt, HOURS, isOpen, SHIFT,
+  areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, dayAt, HOURS, isOpen, SHIFT,
   RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };
