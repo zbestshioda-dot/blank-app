@@ -15442,5 +15442,15 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "สมาคมประมง/ทะเลสาบ":"Fishing club / lake",
 "เลือกอาชีพ: แวะ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก ดูอุปกรณ์อาชีพ (มีครบทุกอาชีพในกระเป๋าแล้ว)":"Pick a career: visit 🛠️ Pia's tool shop to see career tools (you already have one of each in your bag)",
 "· 🐾 สัตว์เลี้ยง +{}%":"· 🐾 pet +{0}%",
-"⭐ EXP {}/{} · ได้ EXP {}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +{}%{}{}":"⭐ EXP {0}/{1} · EXP gain {2}% per time (higher level gains less) · job income +{3}%{4}{5}"});
+"⭐ EXP {}/{} · ได้ EXP {}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +{}%{}{}":"⭐ EXP {0}/{1} · EXP gain {2}% per time (higher level gains less) · job income +{3}%{4}{5}",
+"🎣 ปลาต้องตกเอง ·":"🎣 Catch the fish yourself ·",
+"ปลาทูทอดน้ำพริก":"Fried mackerel with chili dip",
+"ต้มยำกุ้ง":"Tom yum goong",
+"หมึกย่าง":"Grilled squid",
+"ข้าวผัดปู":"Crab fried rice",
+"แกงส้มปลาช่อน":"Sour snakehead curry",
+"ปลาไหลย่างซีอิ๊ว":"Soy-grilled eel",
+"สเต็กแซลมอน":"Salmon steak",
+"ยำทูน่า":"Spicy tuna salad",
+"{}วัตถุดิบ: {}":"{0}Ingredients: {1}"});
 window.LT_RESET?.();

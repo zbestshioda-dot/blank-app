@@ -1859,6 +1859,15 @@ const ITEMS = {
   steak:        { name: 'สเต็กเนื้อย่าง', icon: '🥩', kind: 'meal', base: 560, eat: { hunger: 60, energy: 15, health: 3 } },
   beef_salad:   { name: 'น้ำตกเนื้อ', icon: '🥗', kind: 'meal', base: 480, eat: { hunger: 50, energy: 12 } },
   pork_rice:    { name: 'ข้าวผัดหมูใส่ไข่', icon: '🍚', kind: 'meal', base: 400, eat: { hunger: 50, energy: 10 } },
+  // 🎣 6 Dec: dishes from fish you caught yourself (the kitchen doesn't sell these fish)
+  mackerel_fry: { name: 'ปลาทูทอดน้ำพริก', icon: '🐟', kind: 'meal', base: 300, eat: { hunger: 40, energy: 8 } },
+  goong_tomyum: { name: 'ต้มยำกุ้ง', icon: '🦐', kind: 'meal', base: 360, eat: { hunger: 45, energy: 12 } },
+  squid_grill:  { name: 'หมึกย่าง', icon: '🦑', kind: 'meal', base: 300, eat: { hunger: 35, energy: 10 } },
+  crab_rice:    { name: 'ข้าวผัดปู', icon: '🦀', kind: 'meal', base: 280, eat: { hunger: 50, energy: 10 } },
+  kaengsom:     { name: 'แกงส้มปลาช่อน', icon: '🍲', kind: 'meal', base: 450, eat: { hunger: 50, energy: 12 } },
+  eel_grill:    { name: 'ปลาไหลย่างซีอิ๊ว', icon: '🍱', kind: 'meal', base: 300, eat: { hunger: 45, energy: 12, health: 3 } },
+  salmon_steak: { name: 'สเต็กแซลมอน', icon: '🍣', kind: 'meal', base: 600, eat: { hunger: 55, energy: 15, health: 5 } },
+  tuna_yum:     { name: 'ยำทูน่า', icon: '🥗', kind: 'meal', base: 650, eat: { hunger: 45, energy: 15, happy: 4 } },
   // restaurant menu (sold at the restaurant and through the delivery app)
   kaprao:  { name: 'ข้าวกะเพรา', icon: '🍛', kind: 'meal', base: 100, eat: { hunger: 32 }, menu: 1 },
   noodle:  { name: 'ก๋วยเตี๋ยว', icon: '🍜', kind: 'meal', base: 80, eat: { hunger: 26 }, menu: 1 },
@@ -1960,6 +1969,15 @@ const RECIPES = [
   { id: 'steak',        in: { r_beef: 1, corn: 1, tomato: 1 }, ops: { r_beef: ['grill'], corn: ['boil'], tomato: ['chop'] } },
   { id: 'beef_salad',   in: { r_beef: 1, chili: 1, rice: 1 }, ops: { r_beef: ['chop', 'grill'], chili: ['chop'], rice: ['boil'] } },
   { id: 'pork_rice',    in: { r_pork: 1, r_egg: 1, rice: 2 }, ops: { r_pork: ['chop', 'fry'], r_egg: ['fry'], rice: ['fry'] } },
+  // 🎣 catch: 1 = the fish must be caught (the kitchen pantry doesn't sell it)
+  { id: 'mackerel_fry', catch: 1, in: { mackerel: 2, chili: 1 }, ops: { mackerel: ['fry'], chili: ['chop'] } },
+  { id: 'goong_tomyum', catch: 1, in: { shrimp: 3, chili: 1 }, ops: { shrimp: ['boil'], chili: ['chop'] } },
+  { id: 'squid_grill',  catch: 1, in: { squid: 2 }, ops: { squid: ['chop', 'grill'] } },
+  { id: 'crab_rice',    catch: 1, in: { crab: 1, rice: 2, r_egg: 1 }, ops: { crab: ['chop', 'fry'], rice: ['fry'], r_egg: ['fry'] } },
+  { id: 'kaengsom',     catch: 1, in: { snakehead: 2, tomato: 1, chili: 1 }, ops: { snakehead: ['chop', 'boil'], tomato: ['chop'], chili: ['chop'] } },
+  { id: 'eel_grill',    catch: 1, in: { eel: 1, rice: 1 }, ops: { eel: ['chop', 'grill'], rice: ['boil'] } },
+  { id: 'salmon_steak', catch: 1, in: { salmon: 1, corn: 1 }, ops: { salmon: ['grill'], corn: ['boil'] } },
+  { id: 'tuna_yum',     catch: 1, in: { tuna: 1, tomato: 1, chili: 1 }, ops: { tuna: ['chop'], tomato: ['chop'], chili: ['chop'] } },
 ];
 // 🔨 crafting at the town workshop: in = items used up; out = the craft-only furniture of the same id
 const CRAFTS = [

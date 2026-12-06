@@ -4738,7 +4738,7 @@ function act(a, m) {
     case 'kpantry.use': case 'kboard.use': case 'kpan.use': case 'kpot.use': case 'kgrill.use': case 'kplate.use': return cookUse(a, s);
     case 'kitchen.buy': {                   // anyone can cook now (the chef career is closed)
       const id = m.item, it = D.ITEMS[id];
-      if (!it || !D.RECIPES.some(r => id in r.in)) return;
+      if (!it || !D.RECIPES.some(r => !r.catch && id in r.in)) return;   // 🎣 catch-recipe fish are never sold here
       const q = clamp(Math.floor(+m.qty) || 1, 1, 20), cost = Math.ceil(D.ITEMS[id].base * 1.3) * q;
       if (!pay(a, cost)) return;
       addItem(a, id, q); a.sd = true; markMe(a);

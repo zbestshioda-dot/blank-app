@@ -8,9 +8,11 @@ const BUFFS = {
   tough: { name: 'ทำงานไม่ง่วง', icon: '💪', desc: 'ทำงานใช้พลังงานน้อยลง 30% และไม่ง่วง' },
   warm: { name: 'กันหวัด', icon: '🧣', desc: 'ไม่เป็นหวัด/ไข้หวัดใหญ่ แม้ตากฝน' },
 };
-const FOOD = {   // the chef's 11 dishes
+const FOOD = {   // the chef's dishes
   fried_rice: ['energy'], corn_soup: ['warm'], grilled_fish: ['run'], tomyum: ['warm', 'heal'], durian_sweet: ['energy', 'heal'],
   omelet: ['tough'], kaprao_moo: ['tough', 'run'], milk_pudding: ['heal'], steak: ['heal', 'tough'], beef_salad: ['run', 'energy'], pork_rice: ['tough', 'energy'],
+  mackerel_fry: ['energy'], goong_tomyum: ['warm', 'heal'], squid_grill: ['run'], crab_rice: ['tough', 'energy'], kaengsom: ['warm', 'energy'],
+  eel_grill: ['heal', 'tough'], salmon_steak: ['heal', 'run'], tuna_yum: ['run', 'tough'],
 };
 const RATE = 2 / 60;   // heal / energy per second
 const on = (a, k, t) => (a.bf?.[k] || 0) > t;
