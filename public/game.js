@@ -468,7 +468,7 @@ const skinMemo = new WeakMap();
 function isSkin(r, g, b) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx < 150 || r !== mx) return false;
   const s = (mx - mn) / mx; if (s < .45 || s > .76) return false;
-  const h = 60 * (g - b) / (mx - mn); return h >= 12 && h <= 28;     // the sprites' orange-tan skin; hair, shoes, khaki and straw fall outside
+  const h = 60 * (g - b) / (mx - mn); return h >= 12 && h <= 32;     // the sprites' orange-tan skin (some job sheets, e.g. fisher, paint it up to 30°: ≤28 left their faces patchy); hair, shoes, khaki and straw fall outside
 }
 function skinFix(fr, tone) {
   const T = SKIN_COL[tone]; if (!T || !fr) return fr;
@@ -9147,6 +9147,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06skinfix', d: '6 ธ.ค.', items: ['🎨 แก้บั๊ก: เปลี่ยนสีผิวแล้วใส่ชุดอาชีพบางชุด (เช่น ชุดนักตกปลา) หน้าเป็นด่างๆ ซ้อนกัน'] },
   { v: '2026-12-06garagein', d: '6 ธ.ค.', items: ['🔧 อู่ทำสีรถช่างเปี๊ยกเดินเข้าไปข้างในได้แล้ว! ลิฟต์ยกรถ ชั้นสีสเปรย์ ชั้นยาง ตู้เครื่องมือ ทำสีที่เคาน์เตอร์ป้ายไฟ'] },
   { v: '2026-12-06garage', d: '6 ธ.ค.', items: ['🎨 อู่ทำสีรถช่างเปี๊ยกเปิดแล้ว! ริมถนนเหนือ ฝั่งตะวันออก ขับไปแล้วกดใช้งานหน้าอู่', '🚗 แก้บั๊ก: ทำสีรถแล้วขี่ออกมายังเป็นสีเดิม', '👥 แก้บั๊ก: งานใหญ่ (วงกลมแตะรัวๆ ช่วยกัน) ทำสำเร็จแล้วไม่ได้เงิน ตอนนี้ได้ครบแล้ว'] },
   { v: '2026-12-06zerocash', d: '6 ธ.ค.', items: ['🥚 แก้อีสเตอร์เอ้ก "เงินเหลือ 0 LC": ฝากธนาคาร/โอน/ให้ของจนเหลือ 0 ก็ได้แล้ว (เดิมได้แค่ตอนซื้อของ)'] },
