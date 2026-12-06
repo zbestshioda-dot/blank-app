@@ -2443,7 +2443,7 @@ function findNear() {
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
   { const c = me?.mis?.cur; if (c?.k === 'twist' && c.tw) return { id: 'mistw', type: 'mistw', icon: '🔀', label: 'เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก', x: m.x, y: m.y }; }
-  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => s.type === 'door' && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)`, x: BIGJ.x, y: BIGJ.y };
+  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => s.type === 'door' && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)${(BIGJ.n || 0) < 2 ? ' · ต้องมีคนช่วย 2 คนขึ้นไป' : ''}`, x: BIGJ.x, y: BIGJ.y };
   if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
     const r = roomOf(m.x, m.y);
     for (const p of P.values()) if (p.id !== myId && hgDown(p.id) && Math.hypot(p.x - m.x, p.y - m.y) < 1.5) return { id: 'hrev', type: 'hrev', icon: '🧶', label: 'ผูกข้อมือเรียกขวัญ', x: p.x, y: p.y };
@@ -9147,7 +9147,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06garage', d: '6 ธ.ค.', items: ['🎨 อู่ทำสีรถช่างเปี๊ยกเปิดแล้ว! ริมถนนเหนือ ฝั่งตะวันออก ขับไปแล้วกดใช้งานหน้าอู่', '🚗 แก้บั๊ก: ทำสีรถแล้วขี่ออกมายังเป็นสีเดิม'] },
+  { v: '2026-12-06garage', d: '6 ธ.ค.', items: ['🎨 อู่ทำสีรถช่างเปี๊ยกเปิดแล้ว! ริมถนนเหนือ ฝั่งตะวันออก ขับไปแล้วกดใช้งานหน้าอู่', '🚗 แก้บั๊ก: ทำสีรถแล้วขี่ออกมายังเป็นสีเดิม', '👥 แก้บั๊ก: งานใหญ่ (วงกลมแตะรัวๆ ช่วยกัน) ทำสำเร็จแล้วไม่ได้เงิน ตอนนี้ได้ครบแล้ว'] },
   { v: '2026-12-06zerocash', d: '6 ธ.ค.', items: ['🥚 แก้อีสเตอร์เอ้ก "เงินเหลือ 0 LC": ฝากธนาคาร/โอน/ให้ของจนเหลือ 0 ก็ได้แล้ว (เดิมได้แค่ตอนซื้อของ)'] },
   { v: '2026-12-06tryx', d: '6 ธ.ค.', items: ['👀 ดูตัวอย่างก่อนซื้อ! แตะรูปรถในโชว์รูม / สีในอู่ทำสี / เฟอร์นิเจอร์ เห็นตัวละครเราขี่รถหรือยืนข้างของจริงด้านบน'] },
   { v: '2026-12-06carpaint', d: '6 ธ.ค.', items: ['🎨 อู่ช่างเปี๊ยกรับทำสีรถแล้ว! กดค้างปุ่ม 🛵 → 🎨 ทำสี เลือกได้ 8 สี ทุกคนเห็นสีใหม่บนถนน'] },

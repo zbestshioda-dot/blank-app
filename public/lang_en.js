@@ -15460,5 +15460,7 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "ดูตัวอย่างด้านบน · แตะรูปเดิมอีกครั้งเพื่อปิด":"Preview above · tap the same picture again to close",
 "🎨 ทำสี {} เสร็จแล้ว! ({})":"🎨 {0} painted! ({1})",
 "อู่ทำสีรถช่างเปี๊ยก":"Piak's Paint Garage",
+"👥 {} · แตะรัวๆ ช่วยกัน! ({}%){}":"👥 {0} · Tap fast to help! ({1}%){2}",
+"· ต้องมีคนช่วย 2 คนขึ้นไป":"· needs 2+ helpers",
 "{}วัตถุดิบ: {}":"{0}Ingredients: {1}"});
 window.LT_RESET?.();

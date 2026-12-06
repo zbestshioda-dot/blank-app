@@ -6113,8 +6113,8 @@ function bigTick(t) {
   } else if (MISFUN.bjDone(BIGJ) || t > BIGJ.until || (!Object.keys(BIGJ.who).length && t > BIGJ.t0 + 5 * 60e3)) {   // nobody came in 5 min → gone
     const b = BIGJ, ok = MISFUN.bjDone(b), ids = Object.keys(b.who); BIGJ = null; bigNextAt = t + MISFUN.BJ_GAP; bigSentAt = t; broadcast({ t: 'bigj', bj: null });   // tell everyone now (the early return below would skip it until the next job)
     if (ok) {
-      const names = [];
-      for (const id of ids) { const a = [...online.values()].find(x => x.id === id), pay = MISFUN.bjPay(b.who[id], ids.length); if (!a || !pay) continue; names.push(a.name); earn(a, pay); addXp(a, 2, a.career); joy(a, 10); markMe(a); toast(a, `👥 ${b.icon} งานใหญ่ "${b.title}" สำเร็จ! ได้ ${money(pay)}`, '🏆'); }
+      const names = [];   // who's keys are text, player ids are numbers: online.get(+id) (a === lookup never matched, nobody got paid)
+      for (const id of ids) { const a = online.get(+id), pay = MISFUN.bjPay(b.who[id], ids.length); if (!a || !pay) continue; names.push(a.name); earn(a, pay); addXp(a, 2, a.career); joy(a, 10); markMe(a); toast(a, `👥 ${b.icon} งานใหญ่ "${b.title}" สำเร็จ! ได้ ${money(pay)}`, '🏆'); }
       feed(`🏆 ${b.icon} "${b.title}" สำเร็จ! ขอบคุณ ${names.slice(0, 6).join(', ')}${names.length > 6 ? ` และอีก ${names.length - 6} คน` : ''}`);
     } else feed(`😢 ${b.icon} งานใหญ่ "${b.title}" ไม่สำเร็จ คนช่วยไม่พอ`);
   }
