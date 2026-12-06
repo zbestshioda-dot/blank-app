@@ -15744,4 +15744,5 @@ Object.assign(window.LT_EN, {"📉 ซบเซา":"📉 Slow","✅ ส่ง�
 Object.assign(window.LT_EN, {"ดูย้อนหลัง · {}":"Replay · {0}"});
 Object.assign(window.LT_EN, {"แตะเพื่อเอาออก 1":"Tap to take 1 out","⭐ ติดดาว":"⭐ Starred","🍱 กินได้":"🍱 Food","🌾 ผัก":"🌾 Crops","🧺 ของ":"🧺 Goods","ใส่ทั้งหมด":"Add all","แตะของด้านล่างเพื่อใส่ · แตะของฝั่งคุณเพื่อเอาออก · ยืนยันทั้งสองฝ่ายจึงแลก":"Tap items below to add · tap your side to remove · both confirm to trade","💵 ใส่เงิน":"💵 Add money","ตั้ง":"Set","🔍 หาของในกระเป๋า...":"🔍 Find in your bag...","ไม่เจอของชื่อนี้":"No item by that name","🤝 แลกกับ {}":"🤝 Trade with {0}","คุณให้ {}":"You give {0}","{} ให้ {}":"{0} gives {1}"});
 Object.assign(window.LT_EN, {"{}ยิ้มกว้าง \"ขอบคุณที่จำวันเกิดได้นะ!\" · ความสนิท +3":"{0} beams: \"Thanks for remembering my birthday!\" · Closeness +3"});
+Object.assign(window.LT_EN, {"เงินไม่พอ (ต้องใช้ {} · เงินสด+ในบัญชีไม่ถึง)":"Not enough money (need {0} · cash + bank is short)","💳 ตัดบัตร {} จากบัญชีธนาคาร":"💳 Card: {0} paid from your bank account"});
 window.LT_RESET?.();

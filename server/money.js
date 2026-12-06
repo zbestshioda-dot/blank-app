@@ -5,4 +5,12 @@ function take(a, amount) {
   if (a.money < amount) return false;
   a.money -= amount; return true;
 }
-module.exports = { take };
+// 💳 card: short on cash -> the rest comes out of the bank account (whole LC). Returns the bank part, or -1 when both together are short.
+function takeCard(a, amount) {
+  a.money = Math.round(a.money);
+  if (a.money >= amount) { a.money -= amount; return 0; }
+  const rest = amount - Math.max(0, a.money), bank = Math.floor(a.bank || 0);
+  if (rest > bank) return -1;
+  a.money -= amount - rest; a.bank -= rest; return rest;
+}
+module.exports = { take, takeCard };

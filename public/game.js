@@ -9288,6 +9288,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-07card', d: '7 ธ.ค.', items: ['💳 ตัดบัตรได้แล้ว! ซื้อของหน้าร้านแล้วเงินสดไม่พอ ระบบจะตัดส่วนที่ขาดจากบัญชีธนาคารให้เอง ไม่ต้องไปถอนเงิน'] },
   { v: '2026-12-07bugs', d: '7 ธ.ค.', items: ['🎣 ตกปลาไม่ค้างแล้ว: มีคนเดินมาใกล้ตอนทุ่นจม ปุ่มใหญ่ยังเป็น "ตวัด!" เหมือนเดิม', '🎂 อวยพรวันเกิดชาวเมืองได้ทุกคนตามวันเกิด (ได้ความสนิท +3) แม้เคยได้ไข่อีสเตอร์ไปแล้ว', '🪪 ใบขับขี่ตลอดชีพ ไม่ขึ้นป้าย "หมดอายุ" อีกแล้ว', '🔤 คำถามในมินิเกมงาน ตัวหนังสืออ่านง่ายขึ้น'] },
   { v: '2026-12-06hopbtn', d: '6 ธ.ค.', items: ['🛵 ยืนใกล้เพื่อนที่ขี่รถ ปุ่มใหญ่ขึ้น "ซ้อนท้าย/ขึ้นรถ" ให้กดได้เลย'] },
   { v: '2026-12-06snappy', d: '6 ธ.ค.', items: ['⚡ กดใส่ของ ซื้อของ และปุ่มอื่นๆ ตอบสนองไวขึ้น ไม่หน่วงแล้ว'] },
@@ -9950,7 +9951,7 @@ function renderPanel(p) {
         .tglow{animation:tglow 2.4s ease-in-out infinite}@keyframes tglow{50%{box-shadow:0 0 22px #b07cff}}</style>`;
       const head = `<h2>🔮 เต็นท์แม่หมอจันทรา</h2>`;
       if (!f || !T[f.id]) {
-        const poor = me.money < F.price; let bd = panel.bd; if (bd == null) try { bd = localStorage.lt_bd; } catch {} bd = bd == null || bd === '' ? -1 : +bd;
+        const poor = me.money + Math.max(0, me.bank || 0) < F.price; let bd = panel.bd; if (bd == null) try { bd = localStorage.lt_bd; } catch {} bd = bd == null || bd === '' ? -1 : +bd;
         const days = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((n, i) => B(n, { fn: 'fbd', d: i }, bd === i ? 'primary' : '')).join('');
         const picks = Object.entries(F.topics).map(([k, [ic, nm]]) => `<button class="tpk" data-m="${esc(JSON.stringify({ t: 'act', st, a: 'read', topic: k, bd }))}" ${poor || bd < 0 ? 'disabled' : ''}>
           <div class="tcd tbk tglow"><span style="font-size:30px;margin-bottom:10px">${ic}</span></div><b>${nm}</b></button>`).join('');
@@ -9972,13 +9973,13 @@ function renderPanel(p) {
     }
     case 'pshop': {
       const rows = (STN(st)?.items || G.pshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.pshop.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
+        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
           [e.hunger && `อิ่ม +${e.hunger}`, e.happy && `สุข +${e.happy}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ') + (MSV?.step && !MSV.end && (MSV.step.item === id || (MSV.step.items || []).some(x => x[0] === id)) ? ' <span class="needTag ms">📕 เนื้อเรื่อง</span>' : [...(Array.isArray(me?.quests) ? me.quests : me?.quests?.list || []), ...(Array.isArray(me?.wquests) ? me.wquests : me?.wquests?.list || [])].some(q => !q.done && q.item === id) ? ' <span class="needTag">📌 เควส</span>' : '')); }).join('');
       return `<h2>${STN(st).icon} ${STN(st).label}</h2><div class="sub">ป๊อปคอร์น สายไหม ฮอตดอก น้ำเย็นๆ ลูกโป่ง และตุ๊กตาของฝาก · ซื้อแล้วเก็บในกระเป๋า กดใช้ได้ทุกเมื่อ</div><div class="list rlist">${rows}</div>`;
     }
     case 'tshop': {
       const rows = (G.tshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.tshop.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
+        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
           [id === 'offering' && 'ใช้ไหว้พระในโบสถ์', id === 'malai' && 'ของฝาก ขายต่อได้', id === 'amulet' && 'พกไว้ ไหว้พระแล้วได้พรนาน 2 เท่า', e.hunger && `อิ่ม +${e.hunger}`, e.energy && `พลัง +${e.energy}`, e.happy && `สุข +${e.happy}`, `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ')); }).join('');
       return `<h2>🪔 ร้านค้าวัด</h2><div class="sub">เปิดทุกวัน · ชุดไหว้พระ พวงมาลัย ขนมไทย ของใส่บาตร · ชุดธูปเทียนใช้ไหว้พระในโบสถ์แทนการจ่ายเงิน</div><div class="list rlist">${rows}</div>`;
     }
@@ -10005,7 +10006,7 @@ function renderPanel(p) {
     }
     case 'cstore': {
       const rows = (G.cstore?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.cstore.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
+        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
           [e.hunger && `อิ่ม +${e.hunger}`, e.energy && `พลัง +${e.energy}`, e.health && `เลือด +${e.health}`, e.happy && `สุข +${e.happy}`].filter(Boolean).join(' · ') + ` · มีอยู่ ${me.inv[id] || 0}`, 1); }).join('');
       const cashier = job('cashier') ? jgBox('cash', 'เข้ากะแคชเชียร์ คิดเงินทอนลูกค้า 10 คน') + jgBox('stock', 'ของหมดชั้น! หยิบของจากลังไปเติมและจัดเรียงให้ตรงช่อง') : '';
       return cashier + `<h2>🏪 ร้านสะดวกซื้อ 24 ชม.</h2><div class="sub">เปิดตลอด 24 ชั่วโมง ของมีเสมอ ไม่ต้องรอใครวางขาย · ราคาสูงกว่าตลาดนิดหน่อย</div><div class="list rlist">${rows}</div>`;

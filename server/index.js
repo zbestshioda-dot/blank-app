@@ -2709,7 +2709,9 @@ function spend(a, e) {
   return true;
 }
 function pay(a, amount) {
-  if (!MONEY.take(a, amount)) { toast(a, `เงินไม่พอ (ต้องใช้ ${money(amount)})`, '💸', false); return false; }
+  const card = MONEY.takeCard(a, amount);   // 💳 short on cash: the rest is paid from the bank account
+  if (card < 0) { toast(a, `เงินไม่พอ (ต้องใช้ ${money(amount)} · เงินสด+ในบัญชีไม่ถึง)`, '💸', false); return false; }
+  if (card > 0) toast(a, `💳 ตัดบัตร ${money(card)} จากบัญชีธนาคาร`, '💳');
   if (amount > 0 && a.money === 0) funEgg(a, 'zero_cash');
   return true;
 }
