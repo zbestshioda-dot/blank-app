@@ -2928,3 +2928,4 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 #msCut .msVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:-1;pointer-events:none}
 @media (max-width:640px){#msCut .msVid{object-fit:contain;object-position:center 34%}}
 #dlgScene{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:54;background:#000;animation:dlgSc .5s ease}#dlgScene.hidden{display:none}@keyframes dlgSc{from{opacity:0}}
+#flyBtn{background:linear-gradient(#ffb36a,#d2521c)!important}#flyBtn.on{box-shadow:0 0 0 3px #ffd770,0 0 14px 4px rgba(255,140,40,.85)!important}

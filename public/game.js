@@ -982,7 +982,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -1580,7 +1580,7 @@ function paintHud() {
   if (window.__lastCar !== undefined && window.__lastCar === 'none' && me.career !== 'none' && CAREER_TARGET[me.career]) setGuide(CAREER_TARGET[me.career], true);   // just hired: arrow to the first workplace
   window.__lastCar = me.career;
   if ((me.docjob?.dest || '') !== (window.__docDest || '')) { window.__docDest = me.docjob?.dest || ''; if (me.docjob) setGuide(me.docjob.dest, true); }   // a new envelope: point the way
-  $('#card').classList.toggle('admin', !!me.admin); $('#godBtn').classList.toggle('hidden', !me.admin);
+  $('#card').classList.toggle('admin', !!me.admin); $('#godBtn').classList.toggle('hidden', !me.admin); { const fb = $('#flyBtn'); if (fb) { fb.classList.toggle('hidden', !me.admin); fb.classList.toggle('on', !!me.god?.fly); } }
   $('#meCareer').textContent = me.career === 'none' ? '🙂 ว่างงาน' : `${c.icon} ${c.name} Lv.${me.lv}`;
   // ring around the portrait: progress to the next job level
   const jx = me.jx, pct = !jx ? 0 : jx.max ? 100 : Math.min(100, jx.cur / jx.need * 100);
@@ -2645,8 +2645,8 @@ function frame(t) {
       const rv = me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null, sp = G.speed * (me.speedBase || me.speed || 1) * (rv ? rv.speed : running ? G.run.mul : 1) * (HGV?.on && hgIn() ? HGV.slow || 1 : 1) * mdt;
       // round to what we send so client and server always agree
       const r2 = v => Math.round(v * 100) / 100;
-      const swim = swimming(), inPool0 = nearPoolW(m.x, m.y), ar0 = rv?.fly ? areaOf(m.x, m.y) : null, stuck = !ar0 && !swim && blockedAt(m.x, m.y), free0 = (x, y) => stuck && !solid(x, y) ? true : ar0 ? x > ar0.x + .6 && y > ar0.y + .8 && x < ar0.x + ar0.w - .6 && y < ar0.y + ar0.h - .4 : !blockedAt(x, y);   // helicopters fly over everything, but stay on this map
-      const free = (x, y) => swim ? inPoolW(x, y) : nearPoolW(x, y) && (!inPool0 || poolDeep(x, y) > poolDeep(m.x, m.y) + .001) ? false : free0(x, y);   // swimmers stay in the water; nobody walks or drives into it
+      const swim = swimming(), inPool0 = nearPoolW(m.x, m.y), ar0 = rv?.fly || me.admin && me.god?.fly ? areaOf(m.x, m.y) : null, stuck = !ar0 && !swim && blockedAt(m.x, m.y), free0 = (x, y) => stuck && !solid(x, y) ? true : ar0 ? x > ar0.x + .6 && y > ar0.y + .8 && x < ar0.x + ar0.w - .6 && y < ar0.y + ar0.h - .4 : !blockedAt(x, y);   // helicopters fly over everything, but stay on this map
+      const free = (x, y) => ar0 && !rv?.fly ? free0(x, y) : swim ? inPoolW(x, y) : nearPoolW(x, y) && (!inPool0 || poolDeep(x, y) > poolDeep(m.x, m.y) + .001) ? false : free0(x, y);   // swimmers stay in the water; nobody walks or drives into it
       const bx = m.x, by = m.y;
       for (let i = 0, n = Math.max(1, Math.ceil(sp / .3)), ss = sp / n; i < n; i++) {   // long steps (fast car, slow phone) in small pieces: never jump through a wall
         const nx = r2(m.x + dx * ss); if (free(nx, m.y)) m.x = nx;
@@ -4384,7 +4384,8 @@ function drawPlayer(p, X, Y, t) {
   if (!chImg) return drawPlayerPixel(p, X, Y, t);
   const snap = v => Math.round(v * DPR) / DPR;
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
-  const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32);
+  const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32) - (p.fl && !fo ? TS * (.8 + Math.sin(t / 260) * .08) : 0);
+  if (p.fl && !fo) { const gy = py0 + TS * (.8 + Math.sin(t / 260) * .08); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(px0, gy, TS * .3, TS * .1, 0, 0, 7); ctx.fill(); ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🔥', px0, py0 + TS * .32); }   // 🔥 admin flying
   if (p.au && !fo) drawWalkAuraBack(p, px0, py0, X, Y, t);
   if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const pose = p.pose, lying = pose === 'bed' || pose === 'hosp' || pose === 'veg', sitting = pose === 'seat' || pose === 'chair' || pose === 'rest' || pose === 'beg' || pose === 'jail' || pose === 'study' || !!fo?.sit;
@@ -13229,6 +13230,9 @@ function mgClose() { mgStop(); $('#mg').classList.add('hidden'); }
 $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
 { const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
+{ const fb = document.createElement('button'); fb.id = 'flyBtn'; fb.className = 'round sm hidden'; fb.title = 'บิน (แอดมิน)'; fb.innerHTML = '<span>🔥</span><small>บิน</small>';
+  fb.style.cssText = 'position:fixed;right:19px;bottom:274px;width:50px;height:50px;z-index:30'; document.body.appendChild(fb); makeDrag(fb, 'lt_fly');
+  fb.onclick = () => { FX.play('click'); send({ t: 'god', op: 'fly' }); }; }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }

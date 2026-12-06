@@ -7,6 +7,7 @@
   window.setLang = l => { try { localStorage.setItem('lt_lang', l); } catch { } location.reload(); };
 
   const EN = {
+    'บิน (แอดมิน)': 'Fly (admin)', 'บิน': 'Fly',
     'ซ้อนท้าย': 'Hop on', 'ขึ้นรถ': 'Get in',
     '🎨 ทำสี': '🎨 Paint', 'สีเดิม': 'Original', '🎨 ทำสีนี้': '🎨 Paint this',
     // ── login / start ──
