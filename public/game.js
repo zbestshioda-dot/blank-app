@@ -8426,7 +8426,7 @@ function s3Box() {
   const now = !c ? '<div class="msNow"><b>🎫 จบภาคแรกของซีซัน 3 แล้ว</b><small>บทต่อไปกำลังมา</small></div>'
     : locked ? `<div class="msNow"><b>🌙 ${nm(c)}</b><small>เปิดพรุ่งนี้ · วันละ 1 บท</small></div>`
     : `<div class="msNow" style="background:#fff1f2;border-color:#9f1239"><b>${c.icon} ${nm(c)}</b><small>${esc(st?.label || '')}${prog}</small><div class="rowf" style="margin-top:6px">${st?.at ? B('📍 นำทาง', { fn: 'storyGuide', at: st.at }) : ''}${B(btn, { t: 's3', op: 'adv' }, 'primary')}</div></div>`;
-  const list = CH.map((x, k) => `<div class="msCh ${k < s.ch ? 'done' : k === s.ch ? 'on' : ''}" style="margin-top:4px">${k < s.ch ? '✅' : k === s.ch ? x.icon : '🔒'} ${nm(x)}</div>`).join('');
+  const list = CH.map((x, k) => `<div class="msCh ${k < s.ch ? 'done' : k === s.ch ? 'on' : ''}" style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${k < s.ch ? '✅' : k === s.ch ? x.icon : '🔒'} ${nm(x)}</span>${k < s.ch || me.admin ? B('🎬 ดูย้อนหลัง', { t: 's3', op: 'replay', i: k }) : ''}</div>`).join('');
   return `<div class="jobbox" style="margin:8px 0;border-color:#9f1239;background:linear-gradient(180deg,#fff1f2,#fff)"><b>🎫 ซีซัน 3 «คนที่คุณยังไม่ได้บอก»</b><div class="sub" style="margin:2px 0 6px">วันละ 1 บท · มีมินิเกม · คำตอบส่วนตัวเก็บไว้ในเครื่องคุณเท่านั้น</div>${letters ? `<div style="margin:4px 0">${letters}</div>` : ''}${now}${list}</div>`;
 }
 function s3Ov(h) {

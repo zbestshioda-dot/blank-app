@@ -8180,6 +8180,18 @@ function onMessage0(ws, raw) {
         s.lt[who] = 1; save();
         return send(a, { t: 'msplay', s3: 1, title: `💌 ${Lt.t}`, bg: Lt.bg, lines: fmt(Lt.lines, Lt.bg) });
       }
+      if (m.op === 'replay') {   // watch a finished chapter again (choices: the one you picked, if a flag says so; else the first)
+        const ci = Math.floor(+m.i), rc = S3.CH[ci];
+        if (!rc || (ci >= s.ch && !isAdmin(a))) return toast(a, 'ต้องผ่านบทนี้ก่อนถึงจะดูย้อนหลังได้นะ', '🔒', false);
+        const L = [];
+        for (const st0 of rc.steps) {
+          if (st0.if && !S3.ok(st0.if, s.f) && ci < s.ch) continue;
+          const bg = st0.bg || rc.bg; L.push(...fmt(st0.lines, bg));
+          if (st0.k === 'choice') { const o = st0.opts.find(x => x.f && s.f[x.f]) || st0.opts[0]; L.push(...fmt(o.lines, bg)); }
+          if (st0.k === 'mg' && st0.mg !== 'breath') L.push(...fmt((s.mg[ci] || 0) >= 3 ? st0.win : st0.lose, bg));
+        }
+        return send(a, { t: 'msplay', s3: 1, title: `ดูย้อนหลัง · ${title(rc)}`, bg: rc.bg, lines: L });
+      }
       const c = S3.CH[s.ch];
       if (!c) return toast(a, 'จบซีซัน 3 ภาคแรกแล้ว บทต่อไปกำลังมา 🎫', '🎫');
       if (S3.locked(s, today) && !isAdmin(a)) return toast(a, 'บทต่อไปเปิดพรุ่งนี้นะ วันละ 1 บท 🌙', '🌙', false);
