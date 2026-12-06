@@ -15432,6 +15432,12 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "💎{} ทันที + 💎{}/วัน × {}":"💎{0} now + 💎{1}/day × {2}",
 "· เหลือ {} วัน":"· {0} days left",
 "🎉 เติมครั้งแรก +{}%":"🎉 First top-up +{0}%",
+"เพชรของคุณ":"Your gems",
+"เติมเพชร":"Top up gems",
+"แพ็กเพชร · บัตรรายเดือน · ของพิเศษ":"Gem packs · monthly card · specials",
+"พาสเมือง":"Town Pass",
+"เล่นเก็บแต้ม รับรางวัลทุกขั้น":"Play to earn points, rewards every tier",
+"ช่วยให้เมืองอยู่ต่อ":"Help keep the town going",
 "· 🐾 สัตว์เลี้ยง +{}%":"· 🐾 pet +{0}%",
 "⭐ EXP {}/{} · ได้ EXP {}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +{}%{}{}":"⭐ EXP {0}/{1} · EXP gain {2}% per time (higher level gains less) · job income +{3}%{4}{5}"});
 window.LT_RESET?.();
