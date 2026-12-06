@@ -5726,66 +5726,23 @@ function aucTick(a, t) {
   send(a, { t: 'afx', kind: win.me ? (c.net >= 0 ? 'win' : 'lose') : 'other' }); markMe(a);
 }
 // ---- the cooking battle: carry each ingredient around the kitchen (pantry -> board / pan / pot / grill -> plate -> serve)
-const OP_AT = { chop: 'board', fry: 'pan', boil: 'pot', grill: 'grill' };
-const AT_NAME = { board: 'เขียง', pan: 'กระทะ', pot: 'หม้อ', grill: 'เตาย่าง' };
+const KITCHEN = require('./kitchen');
 function cookUse(a, s) {
   const c = a.cook; if (!c) return toast(a, 'ยังไม่มีออเดอร์ · รับออเดอร์ที่เคาน์เตอร์ครัว (ปรุงอาหาร)', '🍳', false);
-  const where = s.type.slice(1), held = typeof c.hand === 'number' && c.hand >= 0 ? c.comps[c.hand] : null, I = id => D.ITEMS[id];
-  const nextOp = cp => cp.ops[cp.k];
-  if (where === 'pantry') {
-    if (held && held.k === 0 && !held.ready) { held.at = 'pantry'; c.hand = -1; markMe(a); return; }       // put it back
-    if (held || c.hand === 'plate') return toast(a, 'มือเต็มแล้ว วางของในมือก่อน', '✋', false);
-    const i = c.comps.findIndex(cp => cp.at === 'pantry'); if (i < 0) return toast(a, 'หยิบวัตถุดิบครบแล้ว', 'ℹ️', false);
-    c.hand = i; c.comps[i].at = 'hand'; markMe(a); return send(a, { t: 'kfx', kind: 'pick' });
-  }
-  if (where === 'plate') {
-    if (held) {
-      if (held.k < held.ops.length) return toast(a, `${I(held.ing).name}ยังไม่พร้อม ต้อง${{ chop: 'สับ', fry: 'ผัด', boil: 'ต้ม', grill: 'ย่าง' }[nextOp(held)]}ก่อน`, '⚠️', false);
-      held.at = 'plate'; c.hand = -1;
-      if (c.comps.every(cp => cp.at === 'plate')) { c.plated = true; send(a, { t: 'kfx', kind: 'plated' }); toast(a, `จัดจาน ${I(c.rid).icon}${I(c.rid).name} เสร็จ! ยกไปเสิร์ฟที่เคาน์เตอร์ด้านบน`, '🍽️'); }
-      else send(a, { t: 'kfx', kind: 'drop' });
-      markMe(a); return;
-    }
-    if (c.plated && c.hand === -1) { c.hand = 'plate'; markMe(a); return send(a, { t: 'kfx', kind: 'pick' }); }
-    return toast(a, c.plated ? 'มือเต็มแล้ว' : 'เอาวัตถุดิบที่ทำเสร็จแล้วมาวางจัดจาน', 'ℹ️', false);
-  }
-  // board / pan / pot / grill
-  const here = c.comps.map((cp, i) => [cp, i]).filter(([cp]) => cp.at === where);
-  if (held) {
-    if (OP_AT[nextOp(held)] !== where) return toast(a, held.k >= held.ops.length ? `${I(held.ing).name}พร้อมแล้ว เอาไปวางที่ 🍽️ โต๊ะจัดจาน` : `${I(held.ing).name}ต้องไปที่${AT_NAME[OP_AT[nextOp(held)]]}`, '⚠️', false);
-    if ((where === 'board' || where === 'pan') && here.length) return toast(a, `${AT_NAME[where]}ไม่ว่าง`, '✋', false);
-    if (where === 'grill' && here.length >= D.COOK.grillMax) return toast(a, 'เตาย่างเต็มแล้ว', '✋', false);
-    held.at = where; held.t = now(); held.prog = 0; held.ready = false; held.burnt = false; c.hand = -1; markMe(a);
-    return send(a, { t: 'kfx', kind: where });
-  }
-  if (c.hand === 'plate') return toast(a, 'ถือจานอยู่ เอาไปเสิร์ฟที่เคาน์เตอร์', '🍽️', false);
-  if (!here.length) return toast(a, `${AT_NAME[where]}ว่างอยู่`, 'ℹ️', false);
-  const [cp, i] = here.find(([x]) => x.ready || x.burnt) || here[0];
-  if (cp.burnt) {                                       // ruined: throw it out and start that ingredient again (if you still have one)
-    if ((a.inv[cp.ing] || 0) < 1) { a.cook = null; markMe(a); send(a, { t: 'kfx', kind: 'fail' }); return toast(a, `💀 ${I(cp.ing).name}${where === 'grill' ? 'ไหม้' : 'เละ'} และไม่มีวัตถุดิบสำรอง ออเดอร์ล้มเหลว!`, '🍳', false); }
-    addItem(a, cp.ing, -1); Object.assign(cp, { k: 0, at: 'pantry', t: 0, prog: 0, ready: false, burnt: false }); markMe(a);
-    return toast(a, `🗑️ ทิ้ง${I(cp.ing).name}ที่${where === 'grill' ? 'ไหม้' : 'เละ'} ใช้วัตถุดิบสำรองจากกระเป๋าเริ่มใหม่ (หยิบที่ตู้วัตถุดิบ)`, '🍳', false);
-  }
-  if (!cp.ready) return toast(a, where === 'board' || where === 'pan' ? `ยืนอยู่ตรงนี้เพื่อ${where === 'board' ? 'สับ' : 'ผัด'}ให้เสร็จก่อน` : `${I(cp.ing).name}ยังไม่สุก รออีกนิด`, '⏳', false);
-  cp.k++; cp.ready = false; cp.at = 'hand'; c.hand = i; markMe(a); return send(a, { t: 'kfx', kind: 'pick' });
+  const r = KITCHEN.use(c, s.type.slice(1), { t: now(), item: id => D.ITEMS[id], has: id => (a.inv[id] || 0) >= 1, grillMax: D.COOK.grillMax });
+  if (r.fail) a.cook = null;
+  if (r.use) addItem(a, r.use, -1);
+  if (r.mark) markMe(a);
+  if (r.fx) send(a, { t: 'kfx', kind: r.fx });
+  if (r.say) toast(a, r.say, r.icon, r.ok);
 }
 function cookTick(a, t, dt) {
   const c = a.cook;
   if (t > c.until) { a.cook = null; markMe(a); send(a, { t: 'kfx', kind: 'fail' }); return toast(a, `⏰ หมดเวลา! ลูกค้ารอ${D.ITEMS[c.rid].name}ไม่ไหว ออเดอร์ล้มเหลว`, '😢', false); }
   const room = D.roomAt(a.x, a.y); if (room?.rk !== 'kitchen') return;
-  let live = false, changed = false;
-  for (const cp of c.comps) {
-    const op = cp.ops[cp.k];
-    if ((cp.at === 'board' || cp.at === 'pan') && !cp.ready) {        // chopping / stir-frying: only while you stand there
-      const st = ST[cp.at === 'board' ? 'k_board' : 'k_pan'];
-      if (Math.hypot(a.x - st.x, a.y - st.y) < 1.5) { cp.prog += dt; live = true; if (cp.prog >= D.COOK[op]) { cp.ready = true; changed = true; send(a, { t: 'kfx', kind: 'ready' }); } }
-    }
-    if ((cp.at === 'pot' || cp.at === 'grill') && !cp.burnt) {          // boiling / grilling: on their own, but don't forget them
-      const el = (t - cp.t) / 1000;
-      if (!cp.ready && el >= D.COOK[op]) { cp.ready = true; changed = true; send(a, { t: 'kfx', kind: 'ready' }); }
-      if (el >= D.COOK[op] + D.COOK.window[op]) { cp.burnt = true; cp.ready = false; changed = true; send(a, { t: 'kfx', kind: 'burnt' }); toast(a, `🔥 ${D.ITEMS[cp.ing].name}${cp.at === 'grill' ? 'ไหม้' : 'เละ'}แล้ว! รีบเอาไปทิ้งแล้วทำใหม่`, '💀', false); }
-    }
-  }
+  const near = at => { const st = ST[at === 'board' ? 'k_board' : 'k_pan']; return Math.hypot(a.x - st.x, a.y - st.y) < 1.5; };
+  const { changed, live, ev } = KITCHEN.tick(c, t, dt, near, D.COOK);
+  for (const e of ev) { send(a, { t: 'kfx', kind: e.fx }); if (e.fx === 'burnt') toast(a, `🔥 ${D.ITEMS[e.ing].name}${e.at === 'grill' ? 'ไหม้' : 'เละ'}แล้ว! รีบเอาไปทิ้งแล้วทำใหม่`, '💀', false); }
   if (changed) markMe(a);
   if (live && t > c.ckAt) { c.ckAt = t + 200; send(a, { t: 'ck', prog: c.comps.map(cp => +cp.prog.toFixed(2)) }); }
 }
