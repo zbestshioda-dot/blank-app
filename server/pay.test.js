@@ -77,7 +77,7 @@ const Q = s => 'QR-TEST-0000000000-' + s;   // the game wants 20+ printable char
       let o = await pay(B, await buy(B, 'p100'), slip(Q('B1'), 29)); assert.equal(o?.st, 'paid');
       assert.equal((await view(B)).gems, g0 + 150);
       o = await pay(B, await buy(B, 'p100'), slip(Q('B2'), 29)); assert.equal(o?.st, 'paid');
-      assert.equal((await view(B)).gems, g0 + 250 + 20);   // +20 = 👑 VIP 1 (paid ฿58 in all)
+      assert.equal((await view(B)).gems, g0 + 250 + 20 + 10);   // +20 = 👑 VIP 1 (paid ฿58 in all) · +10 = ✨ VIP 1 monthly shine (฿50+ this month)
     });
     await T('slip: made before the order → admin review (not a dead end), nothing given', async () => {
       const g0 = (await view(B)).gems, o = await pay(B, await buy(B, 'p50'), slip(Q('B3'), 19, { when: srvClock() - 3 * 3600e3 }));
