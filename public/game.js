@@ -796,6 +796,36 @@ $('#loginForm').onsubmit = e => {
   $('#loginErr').textContent = '';
   loginBusy(true); wantLogin = true; connect();
 };
+// 🆘 can't get in / forgot PIN: a small form on the login page that reaches the admins' bug list (server/loginhelp.js)
+if ($('#lhBtn')) $('#lhBtn').onclick = () => {
+  if ($('#lhBox')) return;
+  const w = document.createElement('div'); w.id = 'lhBox';
+  w.innerHTML = `<div class="lhCard"><h3>🆘 ขอความช่วยเหลือ</h3>
+    <div class="lhKinds"><button type="button" data-k="pin" class="on">🔑 ลืม PIN</button><button type="button" data-k="login">🚪 เข้าเกมไม่ได้</button></div>
+    <small class="lhTip" id="lhTip"></small>
+    <label class="fld"><i>👤</i><input id="lhId" maxlength="16" placeholder="ID ของคุณ" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="fld"><i>📞</i><input id="lhContact" maxlength="80" placeholder="ติดต่อกลับทาง LINE / Facebook / อีเมล"></label>
+    <textarea id="lhText" maxlength="500" rows="3" placeholder="เล่าอาการ เช่น กดเข้าเมืองแล้วค้าง, ขึ้นข้อความอะไร"></textarea>
+    <div id="lhErr"></div>
+    <a class="lhFb" href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">💬 หรือทักทีมงานในกลุ่ม Facebook</a>
+    <div class="rowf"><button type="button" id="lhX" style="flex:1">ปิด</button><button type="button" class="primary" id="lhGo" style="flex:2">📨 ส่งให้ทีมงาน</button></div></div>`;
+  $('#login').appendChild(w);
+  const tips = { pin: 'ถ้าเคยผูก Google ไว้ กดปุ่ม Google เข้าเกมได้เลย ถ้าไม่ได้ผูก ทีมงานจะตั้ง PIN ใหม่ให้แล้วติดต่อกลับ', login: 'ลองรีเฟรชหน้าเว็บหรือเปลี่ยนเน็ตก่อน ถ้ายังเข้าไม่ได้ เล่าอาการให้ทีมงานฟัง' };
+  let kind = 'pin'; const setK = k => { kind = k; w.querySelectorAll('.lhKinds button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('#lhTip').textContent = tips[k]; };
+  w.querySelectorAll('.lhKinds button').forEach(b => b.onclick = () => setK(b.dataset.k)); setK('pin');
+  $('#lhId').value = ($('#inName')?.value || '').trim();
+  $('#lhX').onclick = () => w.remove(); w.onclick = e => { if (e.target === w) w.remove(); };
+  $('#lhGo').onclick = async () => {
+    const go = $('#lhGo'); if (go.disabled) return; go.disabled = true; $('#lhErr').textContent = '';
+    try {
+      const r = await fetch('api/loginhelp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, dev: DEVID, id: $('#lhId').value, contact: $('#lhContact').value, text: $('#lhText').value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { $('#lhErr').textContent = j.err || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; go.disabled = false; return; }
+      w.querySelector('.lhCard').innerHTML = '<h3>✅ ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
+      $('#lhX2').onclick = () => w.remove();
+    } catch { $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
+  };
+};
 if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { guest: 1 }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); };
 function guestBar(on) {
   let b = $('#guestBar'); if (!on) { b?.remove(); return; }
@@ -895,8 +925,10 @@ function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a ===
 let fixId = 0;                          // the server's last position correction we have applied
 const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
 
+let freeRn = '';   // 🤬 the server swapped a rude name for "ชาวเมือง…": the next rename is free (holds that name)
 function handle(m) {
   switch (m.t) {
+    case 'nameReset': freeRn = me?.name || ' '; alert(`ชื่อเดิมของคุณมีคำไม่สุภาพ ระบบเปลี่ยนเป็น "${me?.name || ''}" ให้ก่อน · ตั้งชื่อใหม่ได้ฟรี 1 ครั้ง`); FN.rename(); break;
     case 'loginfail': if (G) { toast(m.msg, '⚠️', false); setTimeout(() => location.reload(), 2500); }   // in town already (a reconnect was refused): back to the login screen, never a frozen town
       if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
     case 'newchar':     // new ID: pick gender + first shirt once
@@ -934,7 +966,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -1096,7 +1128,7 @@ function handle(m) {
     case 'hooked': if (nbFishHelp()) toastNow('ติดเบ็ดแล้ว! กดค้างปุ่มใหญ่ = กรอ · สายเป็นสีแดง = ปล่อยนิ้ว', '🐟'); fightStart(m.fight); break;
     case 'mt': misLive = m; break;
     case 'mini': miniOpen(m); break;
-    case 'mtw': if (!dlgQ || dlgQ.npc !== 'mistw') dialog({ name: `${m.icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [m.text], choices: m.ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); FX.play('notice'); break;
+    case 'mtw': twistDlg(m.icon, m.text, m.ch); FX.play('notice'); break;
     case 'mstar': starPop(m); break;
     case 'bigj': BIGJ = m.bj; break;
     case 'ck': ckLive = { prog: m.prog, t: performance.now() }; break;
@@ -2394,7 +2426,8 @@ function findNear() {
   const here = areaOf(m.x, m.y)?.id;
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
-  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)`, x: BIGJ.x, y: BIGJ.y };
+  { const c = me?.mis?.cur; if (c?.k === 'twist' && c.tw) return { id: 'mistw', type: 'mistw', icon: '🔀', label: 'เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก', x: m.x, y: m.y }; }
+  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => s.type === 'door' && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)`, x: BIGJ.x, y: BIGJ.y };
   if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
     const r = roomOf(m.x, m.y);
     for (const p of P.values()) if (p.id !== myId && hgDown(p.id) && Math.hypot(p.x - m.x, p.y - m.y) < 1.5) return { id: 'hrev', type: 'hrev', icon: '🧶', label: 'ผูกข้อมือเรียกขวัญ', x: p.x, y: p.y };
@@ -2487,6 +2520,7 @@ function onAction() {
     return send({ t: 'gymbeat' });
   }
   if (near.type === 'misboost') { if (t < actCd || $('#miniG')) return; actCd = t + 800; FX.play('click'); return send({ t: 'mission', op: 'mini0' }); }
+  if (near.type === 'mistw') { const c = me.mis.cur; return twistDlg(c.icon || '🔀', String(c.label || '').replace(/^🔀 /, ''), c.tw); }
   if (near.type === 'bigj') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'big' }); }
   if (near.type === 'hpick' || near.type === 'hrev') { if (t < actCd) return; actCd = t + 350; FX.play('pop'); return send({ t: 'haunt', op: near.type === 'hpick' ? 'pick' : 'revive' }); }
   if (near.type === 'hdoor' || near.type === 'hexit') { if (t < actCd) return; actCd = t + 700; if (near.type === 'hdoor') hgSnd(Math.random() < .35 ? 'creak' : 'door', .6); return doAct(near.id, 'go'); }
@@ -3632,7 +3666,7 @@ function drawMisThing(e, X, Y, t) {
 // where to go now: escort -> the destination once picked up; find/collect -> the hint ring's centre until you are close
 function misTarget() {
   if (!me?.mis && me?.rival) return { x: me.rival.x, y: me.rival.y };
-  const c = me?.mis?.cur; if (!c) return null;
+  const c = me?.mis?.cur; if (!c || c.k === 'twist') return null;   // 🔀 no arrow: the choice is made right here
   if (c.k === 'escort') return (misLive?.phase ?? c.phase) === 1 ? c.to : { x: misLive?.fx ?? c.fx, y: misLive?.fy ?? c.fy };
   if (c.k === 'chase') return { x: misLive?.cx ?? c.cx, y: misLive?.cy ?? c.cy };
   if (c.k === 'collect') { const it = c.items.find(i => !i[2]); return it ? { x: it[0], y: it[1], vague: 1 } : null; }
@@ -5535,7 +5569,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };
   const icon = p.red ? '🦹' : p.umb ? '☂️' : p.keeper ? p.icon : p.c === 'waiter' ? '🍽️' : p.staff || p.wk ? CAREER_ICON(p.c) || '💬' : p.npc ? '🏘️' : CAREER_ICON(p.c);
   const admTag = p.adm && !p.ap;   // an admin can switch the coloured name tag off (God panel)
-  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
+  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? '👑' + p.vl : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
   if (admTag) premiumName(label, px, top - TS * .22, t);
   else sign(label, px, top - TS * .22, { size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
   if (p.afk) sign('💤 ไม่อยู่', px, top + TS * .12, { size: TS * .2, bg: 'rgba(60,60,80,.85)' });
@@ -6652,9 +6686,10 @@ const FN = {
   openLedger() { ledgerRes = null; send({ t: 'ledger' }); openPanel({ kind: 'ledger' }); },
   godLedger(m) { ledgerRes = null; send({ t: 'god', op: 'ledger', login: m.login }); openPanel({ kind: 'ledger', admin: 1 }); },
   rename() {
-    const nm = prompt('ชื่อใหม่ (2–16 ตัวอักษร)\nบัตรเปลี่ยนชื่อใช้ 💎10', me.name || ''); if (nm == null) return;
+    if (freeRn && me.name !== freeRn) freeRn = '';   // the free rename was used
+    const nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : 'ชื่อใหม่ (2–16 ตัวอักษร)\nบัตรเปลี่ยนชื่อใช้ 💎10', freeRn ? '' : me.name || ''); if (nm == null) return;
     if (nm.trim() === me.name) return;
-    if (!confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎10 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
+    if (!freeRn && !confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎10 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
     send({ t: 'rename', name: nm });
   },
   godSus() { send({ t: 'god', op: 'suslist' }); },
@@ -6964,6 +6999,8 @@ function adminScene(desk) {
   };
   requestAnimationFrame(walk);
 }
+// 🔀 a mission twist: the choice box (again if it got hidden: a stuck dlgQ blocked it forever, the mission stood still)
+function twistDlg(icon, text, ch) { if (dlgQ?.npc === 'mistw' && !$('#dlg')?.classList.contains('hidden')) return; dialog({ name: `${icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [text], choices: ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); }
 function dialogClose() { dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
 // tap anywhere outside the talk box = leave the conversation (long choice lists hid the ✕); that tap does nothing else
 addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); const mq = dlgQ.npc === 'misnpc' && dlgQ.choices; dialogClose(); if (mq) send({ t: 'mission', op: 'unask' }); }, true);   // closed a mission question without answering: the person asks again in a moment
@@ -8484,10 +8521,10 @@ function catchPop(id, first, kg, pb) {
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
 const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 // 🎒 item grade 1–5: its own rarity (fish, pets…), else by value
-const itemGrade = id => { const it = G.items[id] || {}, b = it.base || 0; return it.rar || (b >= 500000 ? 5 : b >= 50000 ? 4 : b >= 2000 ? 3 : b >= 200 ? 2 : 1); };
-const rarTag = id => { const r = G.items[id]?.rar; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
+const itemGrade = id => { const it = G.items[id] || {}, b = it.base || 0; return it.rar || it.pr || (b >= 500000 ? 5 : b >= 50000 ? 4 : b >= 2000 ? 3 : b >= 200 ? 2 : 1); };
+const rarTag = id => { const r = G.items[id]?.rar || G.items[id]?.pr; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
 const atMyHome = () => { const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); return !!(r0 && r0.rk === 'house' && r0.house === me.house && me.hown); };
-const itemRow = (id, right, sub = '', eat) => { const it = G.items[id], et = eat && it.eat ? '🍚' + eatText(it.eat) : '', tg = [et, it.buff ? buffTxt(id) : ''].filter(Boolean).join(' '); return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${tg ? ` <span class="tag">${tg}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
+const itemRow = (id, right, sub = '', eat) => { const it = G.items[id], et = eat && it.eat ? '🍚' + eatText(it.eat) : '', tg = [et, it.buff ? buffTxt(id) : ''].filter(Boolean).join(' '); return `<div class="item${it.rar || it.pr ? ' rr' + (it.rar || it.pr) : ''}"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${tg ? ` <span class="tag">${tg}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
 const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
 const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
@@ -8657,6 +8694,12 @@ function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎500 a day; t
   return `<div class="item" style="display:block;margin:6px 0 10px"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎500 · มี 💎${me?.gemInf ? '∞' : g.toLocaleString()}</small>
     <div class="rowf" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[10, 50, 100, 500].map(n => B(`💎${n} → ${money(n * 500)}`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
 }
+function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
+  if (!R.vip) return ''; const paid = R.paid || 0, lv = R.vip.filter(t => paid >= t.thb).length, nx = R.vip[lv];
+  const renew = [[me.card?.until, '💳 บัตรรายเดือน'], [R.vipT, '💖 ฉายา']].filter(([u]) => u > Date.now() + clockOff && u - Date.now() - clockOff <= R.rnD * 864e5).map(x => x[1]);
+  return `<div class="jobbox"><b>👑 VIP ${lv || '-'}</b> · เติมสะสม ฿${paid.toLocaleString()}${nx ? `<br><small>อีก ฿${(nx.thb - paid).toLocaleString()} ขึ้น VIP ${nx.lv} รับ 💎${nx.gems} + ป้าย 👑${nx.lv} ข้างชื่อ</small><div style="height:6px;background:#0002;border-radius:3px;margin-top:4px"><div style="height:100%;width:${Math.min(100, Math.round(paid / nx.thb * 100))}%;background:#f5b400;border-radius:3px"></div></div>` : '<br><small>VIP สูงสุดแล้ว 🏆</small>'}
+    <small style="display:block;margin-top:4px;opacity:.8">${R.vip.map(t => `${paid >= t.thb ? '✅' : '👑'}${t.lv} ฿${t.thb}→💎${t.gems}`).join(' · ')}</small>${renew.length ? `<div style="margin-top:4px;color:var(--good)">🔁 ${renew.join(' + ')} ใกล้หมด · ต่ออายุตอนนี้รับโบนัส 💎${R.rnG}</div>` : ''}</div>`;
+}
 function topupHtml() {
   const R = payRes; if (!R) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
   if (!R.on) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">ระบบเติมเงินยังไม่เปิดให้บริการ${me?.admin ? '<br>แอดมิน: ตั้งค่า SLIP2GO_SECRET และ PROMPTPAY_ID ใน Fly.io ก่อน' : ''}</div>`;
@@ -8691,7 +8734,7 @@ function topupHtml() {
   const got = (paySel.to ? `🎁 ${esc(tn)} ได้ ` : '') + (pk.kind === 'pass' ? 'พาสเมืองพรีเมียม' : pk.kind === 'starter' ? `💎${pk.gems} + ไข่ ${pk.eggs} ใบ` : pk.kind === 'card' ? 'บัตรรายเดือน 💎700' : pk.kind === 'title' ? 'ฉายาพิเศษ 30 วัน' : pk.kind === 'outfit' ? ofn : '💎' + (pk.gems + (R.first && !paySel.to ? Math.round(pk.gems * R.bonus) : 0)));
   return `<h2>💎 ร้านเติมเงิน</h2>${R.sb ? '<div class="jobbox">🧪 โหมดทดสอบ (Sandbox) ไม่ตัดเงินจริง</div>' : ''}
     <div class="sub">คุณมี 💎${(me?.gems || 0).toLocaleString()}${R.first ? ' · 🎉 เติมเพชรครั้งแรกรับโบนัส +' + Math.round(R.bonus * 100) + '%' : ''}</div>
-    <div class="secT">✨ ของพิเศษ</div><div class="grid2">${special.map(card).join('')}</div>
+    ${vipBox(R)}<div class="secT">✨ ของพิเศษ</div><div class="grid2">${special.map(card).join('')}</div>
     <div class="secT">💎 เพชร</div><div class="grid2">${gems.map(card).join('')}</div>
     ${G.treats ? `<div class="secT">👑 เปย์เลี้ยงคนทั้งเมือง (ใช้เพชร 💎)</div><div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
     ${gift}${box}<div class="sub" style="margin-top:6px">📱 จ่ายด้วยการสแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป</div>
@@ -9061,6 +9104,13 @@ function makeDrag(e, key) {
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
   { v: '2026-12-06nightfish', d: '6 ธ.ค.', items: ['🌙 ปลาราตรีใหม่ 8 ตัว ตกได้แค่ 21:00–04:00: มังกรจันทรา · กระเบนเนบิวลา · ราชาปลาโคมไฟเหวลึก · พญานาคออร์ฟิชดาราจักร · แมงกะพรุนสุริยุปราคา · ฉลามวิญญาณ 03:17 · หมึกยักษ์สุริยันราตรี · มังกรคริสตัลราตรี', '🌙 กลางคืนยาวเท่ากลางวันแล้ว (อย่างละ 21 นาที · 1 วันในเกม = 42 นาที)', '🏍️ กลับบ้านได้ที่วินมอไซค์/ป้ายรถเมล์ (ปุ่ม 🏠 กลับบ้านเอาออกแล้ว)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
+  { v: '2026-12-06misfix', d: '6 ธ.ค.', items: ['🔀 ภารกิจอาชีพไม่ค้างตอน "เหตุการณ์ไม่คาดคิด" แล้ว (มีปุ่มกดเลือกเสมอ ไม่มีลูกศรหลอก)', '🛵 ไรเดอร์มีแอป 🛵 ไรเดอร์ บนหน้าจอมือถือแล้ว', '💰 แถบอาชีพบอกโบนัสรายได้จากอุปกรณ์และสัตว์เลี้ยงด้วย'] },
+  { v: '2026-12-06bedfix', d: '6 ธ.ค.', items: ['🛏️ นอนเตียงในบ้านได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '👥 งานใหญ่ไม่บังประตูวัดแล้ว กดเข้าวัดได้ · ไม่มีใครช่วย 5 นาทีงานหายเอง'] },
+  { v: '2026-12-06gear', d: '6 ธ.ค.', items: ['🎁 ทุกคนได้อุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ เปลี่ยนอาชีพได้ทันที (+1 ขาย/แลกไม่ได้)', '🧩 ตลาด: ชิ้นส่วนแบ่งหมวดตามอาชีพ (อาชีพเราขึ้นก่อน) มีป้ายบอกความหายาก', '🌈 กรอบไอเทมมีสีตามความหายาก: เทา เขียว ฟ้า ม่วง ส้ม'] },
+  { v: '2026-12-06vip', d: '6 ธ.ค.', items: ['👑 ระดับ VIP 1–5: เติมสะสมครบยอด รับเพชรฟรี + ป้าย 👑 ข้างชื่อให้ทั้งเมืองเห็น (คนที่เคยเติมแล้วได้ย้อนหลัง)', '🔁 บัตรรายเดือน/ฉายาใกล้หมด มีจดหมายเตือน · ต่ออายุก่อนหมด 3 วันรับโบนัส 💎50', '📣 ขึ้น VIP ใหม่ ประกาศทั้งเมือง'] },
+  { v: '2026-12-06badw', d: '6 ธ.ค.', items: ['🤬 ตัวกรองคำหยาบรู้จักคำมากขึ้น รวมคำสะกดเลี่ยง ตั้งชื่อตัวละคร/ร้าน/แก๊งแบบนี้ไม่ได้แล้ว', '✏️ ใครมีชื่อหยาบอยู่แล้ว ระบบเปลี่ยนเป็น "ชาวเมือง…" และให้ตั้งชื่อใหม่ฟรี 1 ครั้ง'] },
+  { v: '2026-12-06lhelp', d: '6 ธ.ค.', items: ['🆘 หน้าล็อกอินมีปุ่ม "เข้าไม่ได้ / ลืม PIN" ส่งเรื่องถึงทีมงานได้โดยไม่ต้องเข้าเกม', '💬 ปุ่มติดต่อทีมงานผ่านกลุ่ม Facebook ที่หน้าล็อกอิน'] },
+  { v: '2026-12-06guide', d: '6 ธ.ค.', items: ['📖 หน้าคู่มือเกมใหม่ (กด 📖 คู่มือ ที่หน้าแรก): เริ่มเล่น อาชีพ กิจกรรม คำถามที่พบบ่อย'] },
   { v: '2026-12-06jobfix', d: '6 ธ.ค.', items: ['👨‍🏫 ครูสอนนักเรียนได้ EXP/เควสงานกลับมาแล้ว · 🔪 หั่นผักมีเพดานรายวันจริง', '🗑️ ถังขยะจุดเก็บขยะเควสตำรวจกลับมาให้เห็นแล้ว · 🙏 บิณฑบาตไม่หายตอนเซิร์ฟอัปเดต', '🐾 ชื่อสัตว์เลี้ยงผ่านตัวกรองคำหยาบ'] },
   { v: '2026-12-06clifix', d: '6 ธ.ค.', items: ['⏱️ นับถอยหลัง (คุก ลอตเตอรี่ แข่งตกปลา รอยแยก อีเวนต์) ใช้เวลาเซิร์ฟ ไม่เพี้ยนตามนาฬิกาเครื่อง', '📡 เน็ตหลุดแล้วเข้าใหม่ไม่ได้ เด้งกลับหน้าเข้าเกม ไม่ค้างเงียบ', '🌐 โหมดอังกฤษ: หมวดที่เปิดไว้ไม่ปิดเองตอนหน้าต่างรีเฟรช'] },
   { v: '2026-12-06vote', d: '6 ธ.ค.', items: ['🗳️ เลือกตั้งนายก: เน็ตบ้านเดียวกันนับได้สูงสุด 3 เสียง (กันบัญชีปลอม)', '👻 ตี้บ้านผีสิง: คนที่หัวตี้บล็อกเข้าไม่ได้ และกันสุ่มรหัสห้อง'] },
@@ -9634,12 +9684,16 @@ function renderPanel(p) {
       };
       const hotBar = (wd?.hot || []).length ? `<div class="hotBar"><b>🔥 ขายดีวันนี้:</b>${wd.hot.map(h => { const it = G.items[h.id]; return it ? `<button class="hotChip" data-m='${JSON.stringify({ fn: 'hotPick', q: it.name })}'>${it.icon} ${esc(it.name)} <small>(${h.q})</small></button>` : ''; }).join('')}</div>` : '';
       if (tab === 'buy') {
-        body = hotBar + Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).map(([id]) => {
+        const famN = f => f === 'mine' ? '⛏️ เหมือง' : f === 'fish' ? '🎣 ตกปลา' : `${G.careers[f]?.icon || '🛠️'} ${G.careers[f]?.name || f}`;
+        const grp = id => { const f = G.items[id].fam; return f ? (f === me.career ? 1 : 2) : 0; };   // 🧩 parts grouped by career, mine first
+        let lastF = null;
+        body = hotBar + Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).sort(([x, X], [y, Y]) => grp(x) - grp(y) || (grp(x) ? String(X.fam).localeCompare(Y.fam) || (Y.pr - X.pr) : 0)).map(([id]) => {
+          const f = G.items[id].fam, head = f && f !== lastF ? `<div class="secT famH">${famN(f)}${f === me.career ? ' <span class="needTag">⭐ อาชีพคุณ</span>' : ''}</div>` : ''; if (f) lastF = f;
           const m2 = { ...(mk[id] || {}) };
           const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
           const n = Math.max(0, (m2.n || 0) - own);
           const pl = n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>';
-          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
+          return head + itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {
@@ -10026,7 +10080,7 @@ function renderPanel(p) {
       }).join('');
       const starter = `<div class="jobbox">💡 <b>เพิ่งเริ่มเล่น ยังไม่มีเงิน?</b> ไปซื้อเบ็ด ${money(G.fishing.rod)} กับน้าเล็กที่สมาคมประมง แล้ว<b>ตกปลาขาย</b> ทำได้ทุกคนทุกเวลาไม่ต้องสมัครงาน ${me.rod ? '' : B('🎣 ไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'good')}</div>`;
       return `<h2>💼 งานของฉัน</h2>
-        <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
+        <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%${me.jx.tool ? ` · 🛠️ อุปกรณ์ +${me.jx.tool}%` : ''}${me.jx.pet ? ` · 🐾 สัตว์เลี้ยง +${me.jx.pet}%` : ''}</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
         ${me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ สมัครงานใหม่ได้ในอีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : ''}
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
         ${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
@@ -10742,7 +10796,7 @@ document.addEventListener('click', e => {
   if (h) { FX.play('click'); hamToggle(false); const m = JSON.parse(h.dataset.h); return m.fn ? FN[m.fn](m, document) : openPanel(m); }
   if (!e.target.closest?.('#hamMenu')) hamToggle(false);
 });
-const FB_GROUP = 'https://www.facebook.com/share/g/1JTskmvnm1/';   // the game's Facebook group (the 👥 app in the phone)
+const FB_GROUP = 'https://www.facebook.com/share/g/197qjw65nT/';   // the game's Facebook group (the 👥 app in the phone)
 const PH_TITLE = { chat: 'แชท', wall: 'วอลเปเปอร์', mkt: 'เดลิเวอรี', taxi: 'แท็กซี่', support: 'สนับสนุน', contacts: 'โทรศัพท์', call: 'กำลังคุย', food: 'เดลิเวอรี', rider: 'งานไรเดอร์', bills: 'บิล', fish: 'สมุดปลา', wx: 'อากาศ', music: 'เพลง' };
 let phPg = 0;   // the phone home page the player swiped to (kept across re-renders)
 // 🖱️ computers: the wheel, a mouse drag, or a tap on the dots flips the phone pages (no swiping with a mouse)
@@ -10775,6 +10829,7 @@ function phonePanel(p) {
     const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}"><i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>${badge(bk)}<small>${l}</small></button>`;
     const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}"><i style="background:${bg}">${e}</i>${l === 'lifebook' && lbUnread() || l === 'แชท' && chatNew() ? '<em></em>' : ''}<small>${l}</small></button>`;
     const all = {}; for (const a of PH_APPS) if (!PH_OUT.has(a[0])) all[a[0]] = app(a);
+    if (job('rider')) all['ไรเดอร์'] = emApp(['ไรเดอร์', '🛵', { fn: 'qtab', set: { tab: 'rider' } }, 0, 'linear-gradient(#ffe7a8,#f08a24)']);   // 🛵 riders could not find their job list (it hid as a tab in เดลิเวอรี)
     for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay))) all[a[0]] = emApp(a);
     // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
     const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order

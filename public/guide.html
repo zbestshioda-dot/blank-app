@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>รู้จักเมือง Lifetown ชีวิตนี้เลือกได้ · คู่มือเริ่มเล่น</title>
+<meta name="description" content="Lifetown ชีวิตนี้เลือกได้ คือเกมจำลองชีวิตออนไลน์บนเว็บ เล่นฟรี ไม่ต้องโหลด เลือกอาชีพ ตกปลา ทำสวน ซื้อบ้าน เลี้ยงสัตว์ และใช้ชีวิตในเมืองเดียวกับผู้เล่นจริง อ่านคู่มือเริ่มเล่นและคำถามที่พบบ่อยได้ที่นี่">
+<meta property="og:title" content="รู้จักเมือง Lifetown ชีวิตนี้เลือกได้">
+<meta property="og:description" content="คู่มือเริ่มเล่น อาชีพ กิจกรรม และคำถามที่พบบ่อย ของเกมจำลองชีวิตออนไลน์ Lifetown">
+<meta property="og:image" content="https://newlifetownth.fly.dev/og.jpg?v=2">
+<link rel="canonical" href="https://newlifetownth.fly.dev/guide.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2b1d12;--paper:#fff8ea;--paper2:#f3e6c9;--ink:#3a2a1e;--soft:#7a6250;--gold:#f0a22e;--gold2:#ffd25a;--red:#d8463c;--green:#3fa45a;--line:#e2cfa8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai','Mitr',sans-serif;line-height:1.75}
+a{color:#b5651d}
+.hero{position:relative;min-height:min(78vh,640px);display:flex;align-items:flex-end;justify-content:center;text-align:center;color:#fff;
+  background:#2b1d12 url(assets/guide/town_poster.webp) center/cover;padding:60px 18px 46px;overflow:hidden;isolation:isolate}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;image-rendering:pixelated}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(43,29,18,.15) 0,rgba(43,29,18,.45) 50%,var(--bg) 100%)}
+.logo{width:min(320px,70vw);display:block;margin:0 auto 4px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+.show{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:24px;align-items:center}
+.phone{position:relative;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#000;
+  box-shadow:0 0 0 5px #2b1d12,0 0 0 8px #d9a94f,0 18px 40px rgba(0,0,0,.45)}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.pics figure{margin:0;position:relative;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 0 var(--line),0 8px 18px rgba(0,0,0,.18);transform:rotate(-.6deg)}
+.pics figure:nth-child(2n){transform:rotate(.7deg)}
+.pics img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;image-rendering:pixelated}
+.pics figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;font-family:Mitr;font-size:13px;padding:3px 10px;border-radius:999px}
+.card.img{padding:0;overflow:hidden}.card.img img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;image-rendering:pixelated}
+.card.img .tx{padding:10px 14px 14px}
+.ban{width:100%;border-radius:14px;display:block;margin-top:12px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+@media(max-width:620px){.show{grid-template-columns:1fr}.phone{width:min(240px,70vw);margin:0 auto}.pics{grid-template-columns:1fr}}
+.hero .in{max-width:760px}
+.kick{font-family:Mitr;letter-spacing:8px;font-size:13px;color:var(--gold2);text-shadow:0 1px 0 #3a2008,0 2px 8px rgba(0,0,0,.8)}
+h1{margin:6px 0 10px;font-family:Mitr;font-weight:600;font-size:clamp(34px,7vw,60px);line-height:1.1;
+  background:linear-gradient(180deg,#fff7d8 12%,var(--gold2) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.5px rgba(70,38,8,.85);paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(60,32,6,.85)) drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.hero p{margin:0 auto;max-width:600px;font-size:clamp(15px,2.4vw,19px);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.cta{display:inline-block;margin-top:20px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#4a2a0c;font-family:Mitr;font-weight:600;font-size:19px;
+  padding:12px 30px;border-radius:999px;text-decoration:none;box-shadow:0 5px 0 #a8641a,0 10px 24px rgba(0,0,0,.45);transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 #a8641a}
+nav.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:rgba(43,29,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid #5a3e26;scrollbar-width:none}
+nav.toc a{flex:none;color:#f6e6c8;text-decoration:none;font-family:Mitr;font-size:14px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,230,170,.25)}
+nav.toc a:hover{background:rgba(255,210,90,.2)}
+main{max-width:860px;margin:0 auto;padding:22px 14px 40px}
+section{background:linear-gradient(90deg,#efe0c0 0,var(--paper) 14px);border-radius:18px;padding:24px clamp(18px,4vw,34px);margin:0 0 20px;
+  box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 0 0 1px rgba(120,90,50,.15);scroll-margin-top:60px}
+h2{font-family:Mitr;font-weight:600;font-size:clamp(22px,4vw,28px);margin:0 0 8px;line-height:1.3}
+h2 .e{margin-right:8px}
+h3{font-family:Mitr;font-weight:500;font-size:18px;margin:0 0 4px}
+p{margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 3px 0 var(--line)}
+.card .i{font-size:30px;line-height:1}
+.card p{margin:4px 0 0;font-size:14.5px;color:#5a4636}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 0}
+ol.steps li{counter-increment:s;position:relative;padding:4px 0 12px 48px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,var(--gold2),var(--gold));
+  color:#4a2a0c;font-family:Mitr;font-weight:600;display:grid;place-items:center;box-shadow:0 3px 0 #a8641a}
+details{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px}
+summary{cursor:pointer;font-family:Mitr;font-weight:500;font-size:16px}
+details p{margin:8px 0 2px;font-size:15px;color:#5a4636}
+.note{background:#fff3d6;border-left:5px solid var(--gold);border-radius:8px;padding:10px 14px;font-size:15px}
+footer{text-align:center;color:#d9c4a0;font-size:13px;padding:10px 14px 40px}
+footer a{color:var(--gold2);margin:0 6px}
+.end{text-align:center}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero"><video autoplay muted loop playsinline preload="auto" poster="assets/guide/town_poster.webp" src="assets/guide/town.mp4"></video><div class="in">
+  <div class="kick">LIFE TOWN</div>
+  <h1>Lifetown ชีวิตนี้เลือกได้</h1>
+  <p>เกมจำลองชีวิตออนไลน์บนเว็บ เล่นฟรี ไม่ต้องโหลดแอป เลือกอาชีพ ตกปลา ทำสวน ซื้อบ้าน และใช้ชีวิตในเมืองเดียวกับผู้เล่นตัวจริงจากทั่วประเทศ</p>
+  <a class="cta" href="/">▶ เข้าเมืองเลย</a>
+</div></header>
+
+<nav class="toc">
+  <a href="#about">🏙️ เกมนี้คืออะไร</a><a href="#watch">🎬 ตัวอย่าง</a><a href="#start">🚀 เริ่มเล่น</a><a href="#jobs">💼 อาชีพ</a><a href="#play">🎣 กิจกรรม</a><a href="#friends">🤝 เล่นกับเพื่อน</a><a href="#safe">🛡️ ความปลอดภัย</a><a href="#faq">❓ คำถาม</a>
+</nav>
+
+<main>
+<section id="about">
+  <h2><span class="e">🏙️</span>เกมนี้คืออะไร</h2>
+  <p><b>Lifetown ชีวิตนี้เลือกได้</b> คือเกมจำลองชีวิตแบบออนไลน์ ที่ผู้เล่นทุกคนอยู่ในเมืองเดียวกันจริงๆ คุณจะเดินสวนกับคนอื่น ทักทาย ค้าขาย ชวนกันไปตกปลา หรือแข่งกันรวยก็ได้ ทุกอย่างเล่นผ่านเบราว์เซอร์บนมือถือหรือคอมพิวเตอร์ ไม่ต้องติดตั้งอะไรเพิ่ม</p>
+  <p>เมืองนี้ไม่มีเส้นทางที่ถูกหรือผิด บางคนอยากเป็นหมอที่ช่วยชีวิตคนไข้ บางคนอยากเป็นพ่อค้าที่ซื้อมาขายไป บางคนแค่อยากนั่งตกปลาเงียบๆ ริมน้ำตอนพระอาทิตย์ตก ชื่อเกม "ชีวิตนี้เลือกได้" จึงหมายความตรงตัว ว่าคุณเป็นคนกำหนดเองว่าชีวิตในเมืองนี้จะเป็นแบบไหน</p>
+  <p>นอกจากการใช้ชีวิตประจำวัน เมืองยังมีเนื้อเรื่องลึกลับซ่อนอยู่ ตั้งแต่อุบัติเหตุรถเมล์ที่พาคุณมาถึงเมือง ไปจนถึงสถานที่ลับที่รอให้ผู้เล่นค้นพบ ใครชอบสำรวจจะเจอเรื่องราวใหม่ๆ อยู่เสมอ</p>
+  <div class="pics">
+    <figure><img src="assets/guide/square.webp" alt="ลานกลางเมือง Lifetown มีผู้เล่นเดินอยู่หลายคน" loading="lazy"><figcaption>🏛️ ลานกลางเมือง</figcaption></figure>
+    <figure><img src="assets/guide/pond.webp" alt="บ่อตกปลาและท่าเรือไม้ในเมือง" loading="lazy"><figcaption>🎣 ท่าตกปลา</figcaption></figure>
+  </div>
+  <div class="chips"><span>🆓 เล่นฟรี</span><span>📱 มือถือ & คอม</span><span>👥 ผู้เล่นจริงทั้งเมือง</span><span>🌦️ กลางวัน กลางคืน ฝนตก</span><span>🆕 อัปเดตบ่อย</span></div>
+</section>
+
+<section id="watch">
+  <div class="show">
+    <div class="phone"><video muted loop playsinline autoplay preload="metadata" poster="assets/ui/login_promo_poster.webp?v=2" src="assets/ui/login_promo.mp4"></video></div>
+    <div>
+      <h2><span class="e">🎬</span>ดูตัวอย่างในเกม</h2>
+      <p>คลิปนี้คือหน้าจอเกมจริงบนมือถือ เดินเล่นในเมือง ทักทายผู้เล่นคนอื่น ทำงาน และใช้ชีวิตได้ทั้งวันทั้งคืน ภาพทุกอย่างวาดด้วยพิกเซลอาร์ตสไตล์เมืองไทย มีวัด ตลาด ร้านริมทาง และฤดูกาลที่เปลี่ยนไปตามเดือนจริง เช่น ช่วงปลายปีที่หิมะตกทั้งเมือง</p>
+      <a class="cta" href="/">▶ ลองเล่นฟรี</a>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <h2><span class="e">🚀</span>เริ่มเล่นใน 5 ขั้น</h2>
+  <ol class="steps">
+    <li><h3>สมัครด้วย ID และ PIN</h3>ตั้ง ID เป็นภาษาอังกฤษหรือตัวเลข และตั้ง PIN 4–8 หลัก ไม่ต้องใช้อีเมลหรือเบอร์โทร ถ้ายังไม่แน่ใจ กด "ลองเดินชมเมืองก่อน" เพื่อดูเมืองโดยไม่ต้องสมัครก็ได้</li>
+    <li><h3>สร้างตัวละคร</h3>ตั้งชื่อ เลือกสีผม แล้วหมุนดูตัวละครได้รอบตัว ส่วนชุดกับทรงผม เปลี่ยนทีหลังได้ที่ร้านแฟชั่นและร้านทำผมในเมือง</li>
+    <li><h3>ฟังพี่ฟ้าแนะนำเมือง</h3>พี่ฟ้าจะพาเดินดูจุดสำคัญ สอนการเดิน การกิน และการดูแลค่าพลังงาน ความอิ่ม สุขภาพ และความสุข ซึ่งเป็นสี่ค่าหลักของตัวละคร</li>
+    <li><h3>หางานแรก</h3>เลือกอาชีพที่ชอบ ทำงานเพื่อรับเงินและประสบการณ์ ยิ่งเลเวลสูง ยิ่งได้ค่าจ้างมากขึ้น</li>
+    <li><h3>ทำเควสต์ประจำวัน</h3>ทุกวันจะมีเควสต์ใหม่ให้ทำ ช่วยบอกทางว่าวันนี้ควรทำอะไรต่อ และได้รางวัลเพิ่มด้วย</li>
+  </ol>
+</section>
+
+<section id="jobs">
+  <h2><span class="e">💼</span>อาชีพในเมือง</h2>
+  <p>เมืองนี้มีอาชีพให้เลือกหลายสิบแบบ แต่ละอาชีพมีงานและมินิเกมของตัวเอง ไม่ใช่แค่กดรอรับเงิน ตัวอย่างเช่น</p>
+  <div class="grid">
+    <div class="card"><div class="i">🩺</div><h3>หมอ</h3><p>ตรวจคนไข้ ช่วยชีวิตในห้อง ICU ต้องสอบใบประกอบวิชาชีพก่อน</p></div>
+    <div class="card"><div class="i">👮</div><h3>ตำรวจ</h3><p>ดูแลความสงบ จับคนทำผิดในเมือง ต้องสอบนายสิบตำรวจให้ผ่าน</p></div>
+    <div class="card"><div class="i">🛵</div><h3>ไรเดอร์</h3><p>ขี่รถส่งอาหารและพัสดุไปทั่วเมือง ยิ่งรู้จักทางยิ่งส่งไว</p></div>
+    <div class="card"><div class="i">🛒</div><h3>พ่อค้า</h3><p>ซื้อของจากโกดังมาขายทำกำไร เหมาะกับคนชอบคิดเลข</p></div>
+    <div class="card"><div class="i">📷</div><h3>ช่างภาพ</h3><p>ถ่ายรูปผู้คนและวิวในเมือง เก็บผลงานไว้อวดเพื่อน</p></div>
+    <div class="card"><div class="i">🔧</div><h3>ช่างซ่อมรถ</h3><p>ซ่อมรถให้ผู้เล่นคนอื่น ได้ทั้งเงินและความรู้เรื่องรถ</p></div>
+  </div>
+  <p>นอกจากนี้ยังมีนักสืบเอกชน บาร์เทนเดอร์ พนักงานส่งของ เด็กวัด สัปเหร่อ และอีกมาก บางอาชีพเป็นอาชีพลับที่ต้องค้นหาเองว่าสมัครได้ที่ไหน</p>
+</section>
+
+<section id="play">
+  <h2><span class="e">🎣</span>กิจกรรมยามว่าง</h2>
+  <div class="grid">
+    <div class="card img"><img src="assets/guide/pond.webp" alt="" loading="lazy"><div class="tx"><h3>🎣 ตกปลา</h3><p>ปลา 79 ชนิด บางตัวขึ้นแค่บางเวลาหรือบางสภาพอากาศ</p></div></div>
+    <div class="card img"><img src="assets/guide/farm.webp" alt="" loading="lazy"><div class="tx"><h3>🌾 ทำสวนและเลี้ยงไก่</h3><p>ปลูกผัก รดน้ำ เก็บเกี่ยว แล้วเอาไปขายหรือทำอาหาร</p></div></div>
+    <div class="card"><div class="i">🏠</div><h3>ซื้อและแต่งบ้าน</h3><p>เลือกเฟอร์นิเจอร์ หมุนจัดวางได้ตามใจ แล้วชวนเพื่อนมาเที่ยว</p></div>
+    <div class="card"><div class="i">🐶</div><h3>เลี้ยงสัตว์</h3><p>รับสัตว์เลี้ยงมาดูแล ให้อาหาร และพาเดินเล่นด้วยกัน</p></div>
+    <div class="card img"><img src="assets/guide/park.webp" alt="" loading="lazy"><div class="tx"><h3>🎡 สวนสนุก</h3><p>รถบั๊มชน ลูกโป่ง และร้านขนมริมทาง ชวนเพื่อนมาเล่นด้วยกัน</p></div></div>
+    <div class="card"><div class="i">📈</div><h3>ตลาดหุ้น</h3><p>ลงทุนในตลาดหุ้นจำลองของเมือง ราคาขึ้นลงตามเหตุการณ์</p></div>
+    <div class="card img"><img src="assets/guide/football.webp" alt="" loading="lazy"><div class="tx"><h3>⚽ ฟุตบอลและฟิตเนส</h3><p>ออกกำลังกายตามจังหวะเพลง เตะฟุตบอลกับผู้เล่นคนอื่น</p></div></div>
+  </div>
+  <p>เมืองยังมีเทศกาลตามฤดูกาล เช่น ลอยกระทง กิจกรรมล็อกอินรับของ และหนังสือพิมพ์ประจำเมืองที่รายงานเรื่องราวของผู้เล่นทุกวัน</p>
+  <img class="ban" src="assets/ev_fish.webp" alt="กิจกรรมแข่งตกปลาทุกวัน" loading="lazy">
+  <img class="ban" src="assets/ev_home.webp" alt="กิจกรรมประกวดบ้านสวยทุกสัปดาห์" loading="lazy">
+  <img class="ban" src="assets/ev_auc.webp" alt="กิจกรรมประมูลของหายาก" loading="lazy">
+</section>
+
+<section id="friends">
+  <h2><span class="e">🤝</span>เล่นกับเพื่อน</h2>
+  <p>ทุกคนที่คุณเห็นในเมืองคือผู้เล่นจริง พิมพ์แชตคุยได้ทันที เพิ่มเพื่อนผ่านมือถือในเกม ส่งข้อความหากัน ซ้อนท้ายรถไปด้วยกัน หรือแลกเปลี่ยนของกันผ่านหน้าต่างเทรดที่ทั้งสองฝ่ายต้องกดยืนยันก่อนเสมอ</p>
+  <p>ถ้าอยากเล่นเป็นทีม บางงานให้ผู้เล่นหลายคนช่วยกันทำ และได้รางวัลมากกว่าทำคนเดียว ชวนเพื่อนเข้าเมืองได้ง่ายๆ ด้วยปุ่มแชร์ลิงก์ในหน้าแรก</p>
+</section>
+
+<section id="safe">
+  <h2><span class="e">🛡️</span>ความปลอดภัยของผู้เล่น</h2>
+  <p>แชตในเมืองมีระบบกรองคำหยาบอัตโนมัติ ผู้เล่นทุกคนบล็อกหรือรายงานคนที่สร้างความเดือดร้อนได้ในไม่กี่แตะ ทีมงานตรวจรายงานและจัดการบัญชีที่ทำผิดกฎ ผู้เล่นที่โกงหรือทำร้ายคนอื่นในเกมจะถูกปรับและขึ้นชื่อสีแดงให้ทุกคนเห็น</p>
+  <p class="note">💡 ทีมงานจะไม่ขอ PIN ของคุณเด็ดขาด อย่าบอก PIN กับใครทั้งนั้น และอย่าซื้อขายบัญชีหรือของในเกมด้วยเงินจริงนอกระบบของเกม</p>
+</section>
+
+<section id="faq">
+  <h2><span class="e">❓</span>คำถามที่พบบ่อย</h2>
+  <details><summary>เล่นฟรีจริงไหม</summary><p>ฟรีจริง ทุกอาชีพและกิจกรรมหลักเล่นได้โดยไม่ต้องจ่ายเงิน ส่วนเพชรเป็นของเสริมสำหรับคนที่อยากสนับสนุนเกม ดูรายละเอียดได้ใน <a href="/currency.html">นโยบายเพชร</a></p></details>
+  <details><summary>ต้องโหลดแอปไหม</summary><p>ไม่ต้อง เปิดผ่านเบราว์เซอร์ได้เลย ถ้าอยากให้มีไอคอนบนหน้าจอ กด "ติดตั้งมือถือ" หรือ "ติดตั้งคอม" ที่หน้าแรก</p></details>
+  <details><summary>ลืม PIN ทำยังไง</summary><p>ถ้าเคยผูกบัญชี Google ไว้ ใช้ปุ่ม Google เข้าเกมได้เลย ถ้าไม่ได้ผูกไว้ กดปุ่ม "🆘 เข้าไม่ได้ / ลืม PIN" ที่หน้าแรก ทีมงานจะตั้ง PIN ใหม่แล้วติดต่อกลับ</p></details>
+  <details><summary>เล่นภาษาอังกฤษได้ไหม</summary><p>ได้ กดปุ่ม 🌐 English ที่หน้าแรก หรือเปลี่ยนในเมนูตั้งค่าในเกม</p></details>
+  <details><summary>เจอบั๊กต้องทำอย่างไร</summary><p>เปิดเมนูตั้งค่าในเกม แล้วกดรายงานปัญหา ทีมงานอ่านทุกรายงาน และจะส่งจดหมายแจ้งเมื่อแก้เสร็จ</p></details>
+  <details><summary>ใครเป็นคนทำเกมนี้</summary><p>เกมนี้ทำโดยนักพัฒนาอิสระชาวไทย อ่านเรื่องราวเบื้องหลังได้ที่ <a href="/story.html">เรื่องเล่าคนทำเกม</a></p></details>
+</section>
+
+<section class="end">
+  <h2>พร้อมเริ่มชีวิตใหม่หรือยัง?</h2>
+  <p>เมืองเปิดตลอด 24 ชั่วโมง เพื่อนบ้านรออยู่</p>
+  <a class="cta" href="/">▶ เข้าเมืองเลย</a>
+</section>
+</main>
+
+<footer>
+  © Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์<br>
+  <a href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">💬 กลุ่ม Facebook ติดต่อทีมงาน</a>·<a href="/story.html">เรื่องเล่าคนทำเกม</a>·<a href="/terms.html">ข้อตกลง</a>·<a href="/privacy.html">ความเป็นส่วนตัว</a>·<a href="/refund.html">คืนเงิน</a>·<a href="/currency.html">นโยบายเพชร</a>
+</footer>
+</body>
+</html>

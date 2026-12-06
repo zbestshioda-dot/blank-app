@@ -48,3 +48,10 @@ T('cancel an upgrade gives back the piece, money and materials', () => {
   assert.equal(G.cancel(a, 0, 1).ok, false);
 });
 T('a tool away being upgraded still counts as having it', () => { const a = { inv: {}, gup: [{ t: 'monk', to: 2, done: 9e15 }] }; assert.equal(G.hasTool(a, 'monk'), true); assert.equal(G.hasTool({ inv: {} }, 'monk'), false); });
+{ // 🎁 every career's starter tool, once, skipping ones already owned
+  const G2 = require('./gear'), a = { inv: { [G2.id('police', 4)]: 1 } };
+  const n = G2.giveAll(a), careers = Object.values(G2.TYPES).filter(T => T.career).length;
+  require('assert').strictEqual(n, careers - 1); require('assert').ok(!a.inv[G2.id('police', 1)]); require('assert').strictEqual(a.inv[G2.id('chef', 1)], 1);
+  require('assert').strictEqual(G2.giveAll(a), 0);
+  console.log('gear giveAll ok');
+}

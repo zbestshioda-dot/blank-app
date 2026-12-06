@@ -77,7 +77,7 @@ const Q = s => 'QR-TEST-0000000000-' + s;   // the game wants 20+ printable char
       let o = await pay(B, await buy(B, 'p100'), slip(Q('B1'), 29)); assert.equal(o?.st, 'paid');
       assert.equal((await view(B)).gems, g0 + 150);
       o = await pay(B, await buy(B, 'p100'), slip(Q('B2'), 29)); assert.equal(o?.st, 'paid');
-      assert.equal((await view(B)).gems, g0 + 250);
+      assert.equal((await view(B)).gems, g0 + 250 + 20);   // +20 = 👑 VIP 1 (paid ฿58 in all)
     });
     await T('slip: made before the order → admin review (not a dead end), nothing given', async () => {
       const g0 = (await view(B)).gems, o = await pay(B, await buy(B, 'p50'), slip(Q('B3'), 19, { when: srvClock() - 3 * 3600e3 }));
@@ -121,7 +121,7 @@ const Q = s => 'QR-TEST-0000000000-' + s;   // the game wants 20+ printable char
     await T('restart: sending the paid slip again gives nothing more', async () => { await pay(A, refPass, Q('A')); assert.equal((await view(A)).gems, gA); });
     await T('restore: /restore puts one player back to the day\'s copy, /restore undo reverts it', async () => {
       const adm = await join('adm1');
-      await pay(B2, await buy(B2, 'p1000'), slip(Q('B9'), 229)); const after = (await view(B2)).gems; assert.equal(after, gB + 1000);
+      await pay(B2, await buy(B2, 'p1000'), slip(Q('B9'), 229)); const after = (await view(B2)).gems; assert.ok(after >= gB + 1000, `gems ${after}`);   // + 👑 VIP tier rewards
       send(adm, { t: 'chat', text: '/restore payb1 2026-12-02' }); await sleep(1500);
       let b = await join('payb1'); const restored = (await view(b)).gems; b.close();
       send(adm, { t: 'chat', text: '/restore payb1 undo' }); await sleep(1500);

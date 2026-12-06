@@ -66,3 +66,7 @@ T('badName: rude words hidden by spaces/dots/digits are refused; normal names pa
   for (const n of ['ควย', 'ค.ว.ย', 'ค ว ย', 'ไอ้เหี้ย', 'f u c k', 'Fuck123', 's.h.i.t', 'อีดอก']) assert.ok(S.badName(n), n);
   for (const n of ['หีบสมบัติ', 'เหี้ยมโหด', 'ขายควาย', 'มะลิ', 'Shiitake', 'สัตว์เลี้ยง', 'Bob 99']) assert.ok(!S.badName(n), n);
 });
+{ const S = require('./safety'); const assert = require('assert');
+  for (const w of ['หรรมใหญ่', 'หำใหญ่', 'ห.ร.ร.ม', 'ไอ้สัด', 'เย้ด', 'อีดอกทอง', 'ร่านมาก', 'dick99', 'p u s s y']) assert(S.badName(w), w);
+  for (const w of ['สัดส่วน', 'กระดอง', 'อิหร่าน', 'ออร่านีออน', 'เฮี้ยน', 'เฮี้ยบ', 'ส่วนสัด', 'คุณจิ๋ม', 'Somporn', 'หนอนร่าน', 'สหัมบดี']) assert(!S.badName(w), w);
+  console.log('ok   sound-alike rude names refused, normal words kept'); }

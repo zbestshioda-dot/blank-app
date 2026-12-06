@@ -17,6 +17,7 @@ const TYPES = { pick: { name: 'อีเต้อ', icon: '⛏️', price: 500, 
 for (const [c, [name, icon]] of Object.entries(TOOLS)) TYPES[c] = { name, icon, price: 300, fam: c, career: c, img: 1 };   // every career has art in public/assets/tools/ · the starter: cheap, so a newcomer can start working
 const FAMS = [...new Set(Object.values(TYPES).map(t => t.fam))];
 const COLORS = { g: ['เทา', '⚪'], y: ['เหลือง', '🟡'], p: ['ม่วง', '🟣'], r: ['แดง', '🔴'] };
+const PART_R = { g: 1, y: 3, p: 4, r: 5 };   // part rarity → frame color / tag on the client
 const COLOR_P = [['g', .7], ['y', .2], ['p', .08], ['r', .02]];
 const ORES = { cu: ['ทองแดง', '🟤', 50, .15], ag: ['เงิน', '⚪', 120, .25], au: ['ทอง', '🟡', 300, .35], di: ['เพชร', '💎', 800, .5] };   // name, icon, smelt cost, fail chance
 const SMELT_N = 3;   // ore chips per smelt
@@ -44,12 +45,12 @@ function addItems(ITEMS, SHOP = {}, CAREERS = {}) {   // SHOP: the tool shop's o
   for (const [t, T] of Object.entries(TYPES)) for (let lv = 1; lv <= MAX; lv++) {
     let worth = T.price; for (let k = 2; k <= lv; k++) worth += money(k);
     const s = star(lv);
-    ITEMS[id(t, lv)] = { name: `${T.name} +${lv}${s ? ' ' + STAR[s] : ''}`, icon: T.icon, kind: 'gear', gt: t, glv: lv, base: Math.round(worth * .6), ...(T.img ? { img: `tools/${t}${Math.min(3, lv)}` } : {}) };
+    ITEMS[id(t, lv)] = { name: `${T.name} +${lv}${s ? ' ' + STAR[s] : ''}`, icon: T.icon, kind: 'gear', gt: t, glv: lv, base: Math.round(worth * .6), ...(T.career && lv === 1 ? { nosell: 1 } : {}), ...(T.img ? { img: `tools/${t}${Math.min(3, lv)}` } : {}) };
   }
   for (const f of FAMS) for (const [c, [cn, ci]] of Object.entries(COLORS)) {
     const fn = TYPES[f]?.name || (f === 'mine' ? 'อุปกรณ์เหมือง' : 'อุปกรณ์ตกปลา');
     const ti = TYPES[f]?.icon || (f === 'mine' ? '⛏️' : '🎣'), job = CAREERS[f]?.name;   // 🏷️ the tool's icon sits on the part's picture, so you can tell whose it is
-    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, spr: 'pt_' + c, kind: 'part', tic: ti, desc: `ใช้อัปเกรด ${ti}${fn}${job ? ` ของอาชีพ${job}` : ''} (ที่ 🛠️ ร้านอุปกรณ์${f === 'mine' ? ' / 🔨 โรงช่างคราฟ' : ''})`, base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
+    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, spr: 'pt_' + c, kind: 'part', tic: ti, pr: PART_R[c], fam: f, desc: `ใช้อัปเกรด ${ti}${fn}${job ? ` ของอาชีพ${job}` : ''} (ที่ 🛠️ ร้านอุปกรณ์${f === 'mine' ? ' / 🔨 โรงช่างคราฟ' : ''})`, base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
   }
   for (const [o, [n, ic, cost]] of Object.entries(ORES)) {
     ITEMS['or_' + o] = { name: `เศษแร่${n}`, icon: ic, spr: 'or_' + o, kind: 'mat', base: Math.round(cost / 3) };
@@ -120,4 +121,6 @@ function fishDrop(a, rnd = Math.random) {
   const k = `pt_${f}_${color(rnd())}`; add(a, k, 1); return k;
 }
 const view = a => ({ gup: a.gup || [] });
-module.exports = { MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, hours, money, mats, bonus, addItems, best, hasTool, buy, send, cancel, claim, smelt, workDrop, fishDrop, color, view };
+// 🎁 the starter tool of every career (+1) the player does not have yet; returns how many were given
+function giveAll(a) { let n = 0; for (const [t, T] of Object.entries(TYPES)) if (T.career && !hasTool(a, t)) { add(a, id(t, 1), 1); n++; } return n; }
+module.exports = { MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, hours, money, mats, bonus, addItems, best, hasTool, giveAll, buy, send, cancel, claim, smelt, workDrop, fishDrop, color, view };
