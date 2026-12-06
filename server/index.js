@@ -8180,7 +8180,7 @@ function onMessage0(ws, raw) {
         s.lt[who] = 1; save();
         return send(a, { t: 'msplay', s3: 1, title: `💌 ${Lt.t}`, bg: Lt.bg, lines: fmt(Lt.lines, Lt.bg) });
       }
-      if (m.op === 'replay') {   // watch a finished chapter again (choices: the one you picked, if a flag says so; else the first)
+      if (m.op === 'replay') {   // replay a finished chapter: the choices you picked (by flag) or the first one
         const ci = Math.floor(+m.i), rc = S3.CH[ci];
         if (!rc || (ci >= s.ch && !isAdmin(a))) return toast(a, 'ต้องผ่านบทนี้ก่อนถึงจะดูย้อนหลังได้นะ', '🔒', false);
         const L = [];
