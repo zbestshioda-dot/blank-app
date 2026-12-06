@@ -5695,22 +5695,13 @@ function rbAct(a, m) {
 // ---- the auction house (merchants): a lot comes up, you and three rival bidders each hand in one sealed bid (a guess of
 // what it is worth); the highest bid wins and pays it. The house buys the lot back from the winner at its true value,
 // so bidding under the true value is profit and bidding over it is a loss. An appraiser gives a rough range.
-const AUC_BOTS = [['เสี่ยเฮง', 'ใจถึง', .82, 1.08], ['เจ๊หมวย', 'เขี้ยว', .62, .92], ['ลุงชาญ', 'ระวังตัว', .55, .88], ['คุณหญิงมาลี', 'รวยแต่ไม่รู้ราคา', .6, 1.2], ['เฮียหมง', 'นักเก็ง', .7, 1.02], ['พี่บอย', 'มือใหม่', .45, 1.15]];
-const AUC_LOTS = [['ลังสินค้าจากโกดังปิดกิจการ', '📦', 'goods'], ['ของสดล็อตใหญ่จากสหกรณ์', '🧺', 'crop'], ['ปลาจากเรือประมงเช้านี้', '🐟', 'fish'], ['อาหารเหลือจากงานเลี้ยง', '🍱', 'meal'], ['กล่องปริศนาของสะสม', '🎁', 'mix']];
-const AUC_COND = [['ดีมาก', 1.15], ['ดี', 1], ['พอใช้', .85], ['มีตำหนิ', .65]];
+const WAUC = require('./wauc');
 function aucStart(a) {
   if (!need(a, 'merchant')) return;
   if (a.auc && a.auc.stage === 'bid') return;
   if ((a.aucNext || 0) > now()) return toast(a, 'ล็อตถัดไปกำลังขึ้นเวที รอแป๊บ', '⏳', false);
   if (!spend(a, 4)) return;
-  const [name, icon, kind] = pick(AUC_LOTS), pool = Object.entries(D.ITEMS).filter(([, it]) => it.base >= 6 && (kind === 'mix' ? true : it.kind === kind));
-  const n = kind === 'mix' ? rint(2, 4) : rint(1, 3), items = {};
-  for (let i = 0; i < n; i++) { const [id, it] = pick(pool); items[id] = (items[id] || 0) + Math.max(1, Math.round(rnd(1, 12) * Math.min(1, 300 / it.base))); }
-  const [cond, cm] = pick(AUC_COND), mk = id => market[id]?.mult || 1;
-  const real = Math.max(50, Math.round(Object.entries(items).reduce((s0, [id, q]) => s0 + D.ITEMS[id].base * q * mk(id), 0) * cm / 10) * 10);
-  const err = [.3, .22, .15, .09][tier(a, 'merchant')], c0 = real * rnd(1 - err * .6, 1 + err * .6);
-  const t = now(), bots = [...AUC_BOTS].sort(() => Math.random() - .5).slice(0, 3).map(([bn, style, lo, hi]) => ({ name: bn, style, bid: Math.round(real * rnd(lo, hi) / 10) * 10, at: t + rint(3000, 17000) }));
-  a.auc = { stage: 'bid', name, icon, items, cond, real, lo: Math.round(c0 * (1 - err) / 10) * 10, hi: Math.round(c0 * (1 + err) / 10) * 10, t0: t, until: t + 20000, bots, my: 0 };
+  a.auc = WAUC.lot(D.ITEMS, id => market[id]?.mult || 1, tier(a, 'merchant'), now());
   markMe(a); send(a, { t: 'afx', kind: 'gavel' });
 }
 function aucBid(a, m) {
@@ -5723,8 +5714,7 @@ function aucTick(a, t) {
   const c = a.auc; if (c.stage !== 'bid') return;
   for (const b of c.bots) if (!b.sent && t >= b.at) { b.sent = true; markMe(a); }
   if (t < c.until) return;
-  const all = [...c.bots.map(b => ({ name: b.name, bid: b.bid, at: b.at })), ...(c.my ? [{ name: a.name, bid: c.my, at: 0, me: 1 }] : [])].sort((x, y) => y.bid - x.bid || x.at - y.at);
-  const win = all[0]; c.stage = 'done'; c.result = all.map(x => [x.name, x.bid, x.me ? 1 : 0]); c.win = win.name;
+  const win = WAUC.close(c, a.name);
   a.aucNext = t + 2500;
   if (win.me && a.money < win.bid) {
     c.win = 'สละสิทธิ์ (เงินไม่พอ)'; toast(a, `🔨 เงินสดไม่พอจ่ายค่าประมูล ${money(win.bid)} — สละสิทธิ์รอบนี้`, '💸', false);
