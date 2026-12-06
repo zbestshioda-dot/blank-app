@@ -1478,11 +1478,10 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
   for (const id of ['casino', 'bar']) { const b = at(id); if (b && ATLAS.sprites.ad_neon) PROPS.push({ s: 'ad_neon', x: b.x + 1.1, y: b.y + b.h + .05, z: 1.3, sc: .55, neon: 1 }); }   // neon signs on the night strip
 }
 // ================================================================= time
-// One in-game day lasts 24 real minutes. Nights pass twice as fast as days:
-// 05:00-20:00 (15 game hours) take 19.5 real minutes, 20:00-05:00 (9 game hours) take 4.5 real minutes.
+// One in-game day lasts 24 real minutes; day and night pass at the same speed (see CLOCK).
 const DAY_MS = 24 * 60 * 1000;
 const TIME_OFF = +process.env.TIME_OFFSET_MS || 0;           // testing aid: shift the in-game clock
-const CLOCK = { dawn: 7, dusk: 19, dayMin: 21 };              // night 19:00–07:00 passes in 3 real minutes            // the client gets the same numbers
+const CLOCK = { dawn: 7, dusk: 19, dayMin: 12 };              // day 07:00–19:00 and night 19:00–07:00 both take 12 real minutes (shops are open 24h)            // the client gets the same numbers
 const hourOfPhase = m => {                                    // m = real minutes into the day (0-24)
   const nightH = 24 - (CLOCK.dusk - CLOCK.dawn), nightMin = 24 - CLOCK.dayMin;
   return m < CLOCK.dayMin ? CLOCK.dawn + m * (CLOCK.dusk - CLOCK.dawn) / CLOCK.dayMin : (CLOCK.dusk + (m - CLOCK.dayMin) * nightH / nightMin) % 24;
@@ -1594,33 +1593,33 @@ const ITEMS = {
   sardine:   { name: 'ปลาซาร์ดีน', icon: '🐟', kind: 'fish', base: 30, rar: 1 },
   herring:   { name: 'ปลาหลังเขียว', icon: '🐟', kind: 'fish', base: 35, rar: 1 },
   carp:      { name: 'ปลาไน', icon: '🐟', kind: 'fish', base: 40, rar: 1 },
-  catfish:   { name: 'ปลาดุก', icon: '🐟', kind: 'fish', base: 45, rar: 1 },
+  catfish:   { name: 'ปลาดุก', icon: '🐟', kind: 'fish', base: 45, rar: 1, tod: 'n' },
   mackerel:  { name: 'ปลาทู', icon: '🐟', kind: 'fish', base: 45, rar: 1 },
   shrimp:    { name: 'กุ้ง', icon: '🦐', kind: 'fish', base: 55, rar: 1 },
   tilapia:   { name: 'ปลานิล', icon: '🐠', kind: 'fish', base: 60, rar: 1 },
   crab:      { name: 'ปู', icon: '🦀', kind: 'fish', base: 75, rar: 2 },
-  squid:     { name: 'ปลาหมึก', icon: '🦑', kind: 'fish', base: 80, rar: 2 },
-  guppy:     { name: 'ปลาหางนกยูง', icon: '🐠', kind: 'fish', base: 90, rar: 2 },
+  squid:     { name: 'ปลาหมึก', icon: '🦑', kind: 'fish', base: 80, rar: 2, tod: 'n' },
+  guppy:     { name: 'ปลาหางนกยูง', icon: '🐠', kind: 'fish', base: 90, rar: 2, tod: 'd' },
   snakehead: { name: 'ปลาช่อน', icon: '🐠', kind: 'fish', base: 95, rar: 2 },
   seabass:   { name: 'ปลากะพง', icon: '🐟', kind: 'fish', base: 110, rar: 2 },
-  eel:       { name: 'ปลาไหล', icon: '🐍', kind: 'fish', base: 120, rar: 2 },
+  eel:       { name: 'ปลาไหล', icon: '🐍', kind: 'fish', base: 120, rar: 2, tod: 'n' },
   puffer:    { name: 'ปลาปักเป้า', icon: '🐡', kind: 'fish', base: 130, rar: 2 },
   trout:     { name: 'ปลาเทราต์', icon: '🐟', kind: 'fish', base: 140, rar: 2 },
   snapper:   { name: 'ปลากะพงแดง', icon: '🐟', kind: 'fish', base: 160, rar: 2 },
-  goldfish:  { name: 'ปลาทอง', icon: '🐠', kind: 'fish', base: 220, rar: 3 },
-  angelfish: { name: 'ปลาเทวดา', icon: '🐠', kind: 'fish', base: 240, rar: 3 },
-  clownfish: { name: 'ปลาการ์ตูน', icon: '🐠', kind: 'fish', base: 250, rar: 3 },
-  octopus:   { name: 'ปลาหมึกยักษ์', icon: '🐙', kind: 'fish', base: 260, rar: 3 },
+  goldfish:  { name: 'ปลาทอง', icon: '🐠', kind: 'fish', base: 220, rar: 3, tod: 'd' },
+  angelfish: { name: 'ปลาเทวดา', icon: '🐠', kind: 'fish', base: 240, rar: 3, tod: 'd' },
+  clownfish: { name: 'ปลาการ์ตูน', icon: '🐠', kind: 'fish', base: 250, rar: 3, tod: 'd' },
+  octopus:   { name: 'ปลาหมึกยักษ์', icon: '🐙', kind: 'fish', base: 260, rar: 3, tod: 'n' },
   salmon:    { name: 'ปลาแซลมอน', icon: '🐟', kind: 'fish', base: 280, rar: 3 },
   tuna:      { name: 'ทูน่า', icon: '🐋', kind: 'fish', base: 300, rar: 3 },
   grouper:   { name: 'ปลาเก๋า', icon: '🐟', kind: 'fish', base: 320, rar: 3 },
   stingray:  { name: 'ปลากระเบน', icon: '🐟', kind: 'fish', base: 360, rar: 3 },
   lionfish:  { name: 'ปลาสิงโต', icon: '🐠', kind: 'fish', base: 550, rar: 4 },
   koi:       { name: 'ปลาคาร์ป (โคอิ)', icon: '🎏', kind: 'fish', base: 650, rar: 4 },
-  seahorse:  { name: 'ม้าน้ำ', icon: '🐉', kind: 'fish', base: 750, rar: 4 },
+  seahorse:  { name: 'ม้าน้ำ', icon: '🐉', kind: 'fish', base: 750, rar: 4, tod: 'd' },
   swordfish: { name: 'ปลากระโทงดาบ', icon: '🗡️', kind: 'fish', base: 900, rar: 4 },
   hammerhead:{ name: 'ฉลามหัวค้อน', icon: '🦈', kind: 'fish', base: 1100, rar: 4 },
-  shark:     { name: 'ฉลาม', icon: '🦈', kind: 'fish', base: 1200, rar: 4 },
+  shark:     { name: 'ฉลาม', icon: '🦈', kind: 'fish', base: 1200, rar: 4, tod: 'n' },
   goldenfish:{ name: 'ปลาทองคำ', icon: '✨', kind: 'fish', base: 5000, rar: 5 },
   mayorkoi:  { name: 'ปลาทองยักษ์นายกฯ', icon: '🐡', kind: 'fish', base: 15000, rar: 5, legend: 1 },
   // temple-only fish: they live in the lotus pond of the temple and nowhere else

@@ -7358,7 +7358,7 @@ function talkQuest(type) {
 function fishBook() {
   const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
   const dex = me.fishdex || {}, got = all.filter(([id]) => dex[id]).length;
-  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${esc(it.name)}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
+  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${esc(it.name)}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${it.tod ? (it.tod === 'n' ? '🌙' : '☀️') : ''}${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
   const cells = [...new Set(all.map(([, it]) => it.rar))].map(r => { const g = all.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
   return `<div class="secT" style="margin-top:14px">📖 สมุดภาพปลา ${got}/${all.length}</div>
     <div class="sub">${[1, 2, 3, 4, 5].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
@@ -9060,6 +9060,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06nightslow', d: '6 ธ.ค.', items: ['🌙 กลางคืนเดินช้าเท่ากลางวันแล้ว (กลางวัน 12 นาที · กลางคืน 12 นาที)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
   { v: '2026-12-06jobfix', d: '6 ธ.ค.', items: ['👨‍🏫 ครูสอนนักเรียนได้ EXP/เควสงานกลับมาแล้ว · 🔪 หั่นผักมีเพดานรายวันจริง', '🗑️ ถังขยะจุดเก็บขยะเควสตำรวจกลับมาให้เห็นแล้ว · 🙏 บิณฑบาตไม่หายตอนเซิร์ฟอัปเดต', '🐾 ชื่อสัตว์เลี้ยงผ่านตัวกรองคำหยาบ'] },
   { v: '2026-12-06clifix', d: '6 ธ.ค.', items: ['⏱️ นับถอยหลัง (คุก ลอตเตอรี่ แข่งตกปลา รอยแยก อีเวนต์) ใช้เวลาเซิร์ฟ ไม่เพี้ยนตามนาฬิกาเครื่อง', '📡 เน็ตหลุดแล้วเข้าใหม่ไม่ได้ เด้งกลับหน้าเข้าเกม ไม่ค้างเงียบ', '🌐 โหมดอังกฤษ: หมวดที่เปิดไว้ไม่ปิดเองตอนหน้าต่างรีเฟรช'] },
   { v: '2026-12-06vote', d: '6 ธ.ค.', items: ['🗳️ เลือกตั้งนายก: เน็ตบ้านเดียวกันนับได้สูงสุด 3 เสียง (กันบัญชีปลอม)', '👻 ตี้บ้านผีสิง: คนที่หัวตี้บล็อกเข้าไม่ได้ และกันสุ่มรหัสห้อง'] },

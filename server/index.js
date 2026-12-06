@@ -3527,9 +3527,10 @@ function rollFish(a, pool) {
   const rod0c = a.career === 'brahmin' ? { ...rod0b, luck: rod0b.luck * 1.3 } : rod0b;   // 🔱 a brahmin's blessing: rarer fish
   const rod0d = blessed ? { ...rod0c, luck: rod0c.luck * 1.3, junk: rod0c.junk * .8 } : rod0c;
   const rod = petBuff(a).fish > 1 ? { ...rod0d, luck: rod0d.luck * petBuff(a).fish } : rod0d;
-  const table = D.FISH[pool] || D.FISH.lake;
+  const table = D.FISH[pool] || D.FISH.lake, h = hourNow(), tod = h >= D.CLOCK.dawn && h < D.CLOCK.dusk ? 'd' : 'n';
   const ws = table.map(([id, w]) => {
     if (id === null) return Math.max(5, w - l) * rod.junk;
+    if (D.ITEMS[id].tod && D.ITEMS[id].tod !== tod) return 0;   // ☀️ day-only / 🌙 night-only fish
     const r = D.ITEMS[id].rar || 1;
     if (r >= 3) w *= rod.luck * (r >= 4 ? rod.luck : 1) ** .5 * (ev('bloom') ? 2 : 1);   // rarer fish gain the most from a good rod
     else if (r === 2) w *= Math.sqrt(rod.luck);
