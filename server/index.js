@@ -15,6 +15,7 @@ const BUGAPI = require('./bugapi');
 const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
 const GYMBEAT = require('./gymbeat');
 const HOP = require('./hop');
+const MONEY = require('./money');   // 💸 pay: whole-number check
 const ADMR = require('./adminroom');
 const RANK = require('./rank');
 // 🎖️ the highest rank passed by exam; players who had ranks before exams keep them (set once from the level they had)
@@ -480,6 +481,7 @@ function enterRoom(a, m) {
   if (!cd(a, 'door', 1200, true)) return;
   if (s.yspawn) return teleport(a, s.yspawn.x, s.yspawn.y);   // the estate-street door opens onto the house's own yard
   teleport(a, room.spawn.x, room.spawn.y);
+  if (room.bld === 'toolshop') nbEv(a, 'tool');   // 🌱 newbie step: everyone already has a starter tool of every career, so the step is 'come and see'
 }
 // vegetable fields in your own yard: anyone with a house can farm here
 // soil crops need water: a dry crop grows at half speed until it is watered (watering can, a sprinkler in range, or rain)
@@ -2555,14 +2557,12 @@ const NB = [
   { id: 'chat', ev: 'chat', n: 1, text: 'ทักทายเพื่อนในแชท', money: 100 },
   { id: 'buy', ev: 'buy', n: 1, text: 'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)', go: 'cstore3', gems: 5 },
   { id: 'eggname', ev: 'eggname', n: 1, text: 'ตั้งชื่อไข่สัตว์เลี้ยง (ปลดล็อกหลังขายปลาครั้งแรก)', gems: 5 },
-  { id: 'tool', ev: 'tool', n: 1, text: 'เลือกอาชีพ: รับอุปกรณ์อาชีพที่อยากทำ 1 ชิ้น ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (ชิ้นแรกฟรี! · รอกเบ็ดไม่นับ)', go: 'toolshop', money: 200 },
+  { id: 'tool', ev: 'tool', n: 1, text: 'เลือกอาชีพ: แวะ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก ดูอุปกรณ์อาชีพ (มีครบทุกอาชีพในกระเป๋าแล้ว)', go: 'toolshop', money: 200 },
   { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
 ];
 const NB_END = { gems: 10, item: 'petegg' };
 function nbEv(a, ev, n = 1) {
   const S = a.nb; if (!S || S.done) return;
-  const ti = NB.findIndex(st => st.ev === 'tool');   // already owns a career tool (given earlier) -> the shop can't sell another, so the step never closed
-  if (ev !== 'tool' && ti >= 0 && (S.p[ti] || 0) < 1 && Object.keys(GR.TYPES).some(t => GR.TYPES[t].career && GR.hasTool(a, t))) nbEv(a, 'tool');
   let changed = false;
   NB.forEach((st, i) => {
     if (st.ev !== ev || (S.p[i] || 0) >= st.n) return;
@@ -2706,8 +2706,7 @@ function spend(a, e) {
   return true;
 }
 function pay(a, amount) {
-  if (a.money < amount) { toast(a, `เงินไม่พอ (ต้องใช้ ${money(amount)})`, '💸', false); return false; }
-  a.money -= amount;
+  if (!MONEY.take(a, amount)) { toast(a, `เงินไม่พอ (ต้องใช้ ${money(amount)})`, '💸', false); return false; }
   if (amount > 0 && a.money === 0) funEgg(a, 'zero_cash');
   return true;
 }
@@ -2799,7 +2798,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['lastOn', 'paidM', 'freeRn', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'gtool1', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['lastOn', 'paidM', 'freeRn', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -4421,16 +4420,13 @@ function act(a, m) {
     }
     case 'craft.gbuy': case 'craft.gsend': case 'craft.smelt': case 'toolshop.gbuy': case 'toolshop.gsend': case 'craft.gcancel': case 'toolshop.gcancel': {   // 🛠️ buy a starter piece, send one to be upgraded, smelt ore
       if (!cd(a, 'craft', 600)) return;
-      nbEv(a, '-');   // newbie 'tool' step catch-up (see nbEv)
+      nbEv(a, 'tool');
       if (m.a === 'gcancel') { const r = GR.cancel(a, +m.i | 0); if (r.ok) { ledSweep(a, '🛠️ ยกเลิกอัปเกรด'); markMe(a); wdAt = 0; } return toast(a, r.msg, '🛠️', r.ok); }   // ↩️ wrong tap: all back
       { const t = m.a === 'gbuy' ? String(m.g || '') : GR.parse(String(m.k || ''))?.t, mineGear = t === 'pick' || t === 'ppe';   // ⛏️🦺 only at the workshop; career tools + reel at the tool shop
         if (m.a !== 'smelt' && mineGear !== (s.type === 'craft')) return toast(a, mineGear ? 'อีเต้อและชุด PPE รับ/อัปเกรดได้ที่ 🔨 โรงช่างคราฟเท่านั้น' : 'อุปกรณ์อาชีพและรอกเบ็ด ซื้อ/อัปเกรดที่ 🛠️ ร้านอุปกรณ์', '🛠️', false); }
-      const free = m.a === 'gbuy' && GR.TYPES[m.g]?.career && !a.gtool1 && !GR.hasTool(a, m.g);   // 🎁 the first career tool is a gift
-      if (free) { a.gtool1 = 1; addItem(a, GR.id(m.g, 1), 1); nbEv(a, 'tool'); markMe(a); wdAt = 0; return toast(a, '🎁 อุปกรณ์อาชีพชิ้นแรกฟรี! ไปสมัครงานได้เลย', '🛠️'); }
       const r = m.a === 'gbuy' ? GR.buy(a, String(m.g || '')) : m.a === 'gsend' ? GR.send(a, String(m.k || '')) : GR.smelt(a, String(m.o || ''));
       if (!r.ok) return toast(a, r.need ? `ของไม่พอ: ${money(r.cost)} ${Object.entries(r.need).map(([k, q]) => `${D.ITEMS[k].icon}${D.ITEMS[k].name} ${a.inv[k] || 0}/${q}`).join(' · ')}` : r.msg, '🛠️', false);
       if (r.cost) ledSweep(a, '🛠️ โรงช่างอุปกรณ์');
-      if (m.a === 'gbuy' && GR.TYPES[m.g]?.career) nbEv(a, 'tool');   // the reel is not a career tool (bought alone it left the 'apply' step stuck)
       markMe(a); wdAt = 0; return toast(a, r.msg, r.fail ? '🔥' : '🛠️', !r.fail);
     }
     case 'craft.shard': {                 // 💎 gem shards for the legend recipes
@@ -6957,7 +6953,7 @@ function meView(a) {
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
-    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', gt1: a.gtool1 ? 1 : 0, auraDefs: AURAS, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
+    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
   };
 }
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
