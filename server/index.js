@@ -7401,6 +7401,7 @@ function onMessage(ws, raw) {
 function onMessage0(ws, raw) {
   let m; try { m = JSON.parse(raw); } catch { return; }
   if (!m || typeof m !== 'object') return;
+  for (const k in m) if (typeof m[k] === 'string' && m[k] in Object.prototype && k !== 'text') return;   // 'constructor', '__proto__'… as an id would pass lookups like D.ITEMS[m.item] (free items, NaN money)
   const a = ws.acct;
   if (m.t === 'login') { if (!a) login(ws, m); return; }
   if (m.t === 'guest') { if (!a) guestLogin(ws); return; }
