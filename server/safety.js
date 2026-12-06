@@ -2,8 +2,9 @@
 // 🛡️ players protecting themselves (no admin needed): rude-word mask, block list, reports + auto-mute.
 // Pure rules only: index.js does the talking (toasts, mail, admin notices). Tested in safety.test.js.
 
-// 🤬 rude words in anything one player shows another become *** (careful with Thai words that contain them: หีบ, เหี้ยม, ควาย, สัตว์เลี้ยง)
-const BADW = /ควย|เหี้ย(?!ม)|สัส|เย็ด|(?<!เ)หี(?![บ่้๊๋])|แตด|ระยำ|จัญไร|ตอแหล|อีดอก|ส้นตีน|ชาติหมา|(ไอ้|อี)สัตว์|f+u+c+k+|f[*.]ck|sh[i1]t|b[i1]tch|cunt|asshole|motherf\w*/gi;
+// 🤬 rude words in anything one player shows another become *** (careful with Thai words that contain them: หีบ, เหี้ยม, ควาย, สัตว์เลี้ยง,
+//    สัดส่วน, กระดอง, อิหร่าน, ออร่า, เฮี้ยน; sound-alike dodges like หรรม = หำ). New words: check them against a Thai word list first.
+const BADW = /ควย|เหี้ย(?!ม)|สัส|เย็ด|(?<!เ)หี(?![บ่้๊๋])|แตด|ระยำ|จัญไร|ตอแหล|อีดอก|ส้นตีน|ชาติหมา|(ไอ้|อี)สัตว์|หำ|หรรม|(?<!ส)หัม(?!มี)|(?<!ส่วน|ติด|เป็น|ว)สัด(?!ส่วน|จอง|เป็น)|เย้?ด|กระดอ(?![งนม])|ดอกทอง|(ไอ้|อี)กะหรี่|(?<![อห]|หนอน)ร่าน|เฮี้ย(?![นบว])|dick|pussy|n[i1]gg|f+u+c+k+|f[*.]ck|sh[i1]t|b[i1]tch|cunt|asshole|motherf\w*/gi;
 const mask = s => String(s).replace(BADW, w => '*'.repeat([...w].length));
 // 🤬 a name that hides a rude word between spaces, dots, digits or symbols (ค.ว.ย, f u c k) is refused outright
 const BADN = new RegExp(BADW.source, 'i');
