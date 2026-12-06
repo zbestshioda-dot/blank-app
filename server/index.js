@@ -1902,8 +1902,9 @@ function hgPartyOp(a, m) {
   }
   if (m.op === 'pjoin') {
     if (a.hgI != null || a.down || inJail(a)) return toast(a, 'ตอนนี้เข้าตี้ไม่ได้', '🏚️', false);
-    const code = String(m.code || '').replace(/\D/g, '').slice(0, 4), p = hgParties.get(code);
-    if (!p) return toast(a, 'ไม่พบห้องตี้รหัสนี้', '🏚️', false);
+    if (!cd(a, 'hgj', 2500, true)) return;   // no guessing 4-digit codes at speed
+    const code = String(m.code || '').replace(/\D/g, '').slice(0, 4), p = hgParties.get(code), ld = p && online.get(p.lead);
+    if (!p || (ld && blocks(ld, a))) return toast(a, 'ไม่พบห้องตี้รหัสนี้', '🏚️', false);
     if (p.mem.includes(a.id)) return send(a, hgLobby(a));
     if (p.mem.length >= 3) return toast(a, 'ตี้เต็มแล้ว (สูงสุด 3 คน)', '🏚️', false);
     hgPartyLeave(a); p.mem.push(a.id);
@@ -8517,7 +8518,7 @@ function reportPlayer(a, m) {
   const why = cleanText(m.why, 200); if (why.length < 2) return toast(a, 'บอกเหตุผลสั้นๆ ด้วยนะ', '🚩', false);
   if (o.reps?.some(r => r.l === lk(a) && now() - r.t < 3600e3)) return toast(a, `รายงาน ${o.name} ไปแล้ว แอดมินจะตรวจสอบให้`, '🚩', false);
   if (!cd(a, 'report', 30000)) return;
-  const _repOld = !a.created || now() - a.created >= 864e5, _repDupDev = (o.reps || []).some(r => { const p = accounts.get(r.l); return p && (p.devs || []).some(d => (a.devs || []).includes(d)); });
+  const _repOld = !a.created || now() - a.created >= 864e5, _repDupDev = (o.reps || []).some(r => { const p = accounts.get(r.l); return p && ((p.devs || []).some(d => (a.devs || []).includes(d)) || (p.ips || []).slice(-3).some(i => (a.ips || []).slice(-3).includes(i))); });   // same phone or same network = one reporter
   const R = _repOld && !_repDupDev ? SF.report(o, a, now(), isAdmin(o)) : { ok: true, muted: false };
   const said = (recentChat.get(lk(o)) || []).map(c => `"${c}"`).join(' · ') || '-', area = D.areaAt(o.x, o.y);
   bugs.push({ t: now(), by: a.name, login: a.login, rep: o.login, text: `🚩 รายงานผู้เล่น ${o.name} (ไอดี ${o.login}) · เหตุผล: ${why} · แชทล่าสุดของเขา: ${said}`, where: `${area?.name || area?.label || '?'} (${o.x.toFixed(1)}, ${o.y.toFixed(1)})`, build: BUILD });
