@@ -2561,6 +2561,8 @@ const NB = [
 const NB_END = { gems: 10, item: 'petegg' };
 function nbEv(a, ev, n = 1) {
   const S = a.nb; if (!S || S.done) return;
+  const ti = NB.findIndex(st => st.ev === 'tool');   // already owns a career tool (given earlier) -> the shop can't sell another, so the step never closed
+  if (ev !== 'tool' && ti >= 0 && (S.p[ti] || 0) < 1 && Object.keys(GR.TYPES).some(t => GR.TYPES[t].career && GR.hasTool(a, t))) nbEv(a, 'tool');
   let changed = false;
   NB.forEach((st, i) => {
     if (st.ev !== ev || (S.p[i] || 0) >= st.n) return;
@@ -4419,6 +4421,7 @@ function act(a, m) {
     }
     case 'craft.gbuy': case 'craft.gsend': case 'craft.smelt': case 'toolshop.gbuy': case 'toolshop.gsend': case 'craft.gcancel': case 'toolshop.gcancel': {   // 🛠️ buy a starter piece, send one to be upgraded, smelt ore
       if (!cd(a, 'craft', 600)) return;
+      nbEv(a, '-');   // newbie 'tool' step catch-up (see nbEv)
       if (m.a === 'gcancel') { const r = GR.cancel(a, +m.i | 0); if (r.ok) { ledSweep(a, '🛠️ ยกเลิกอัปเกรด'); markMe(a); wdAt = 0; } return toast(a, r.msg, '🛠️', r.ok); }   // ↩️ wrong tap: all back
       { const t = m.a === 'gbuy' ? String(m.g || '') : GR.parse(String(m.k || ''))?.t, mineGear = t === 'pick' || t === 'ppe';   // ⛏️🦺 only at the workshop; career tools + reel at the tool shop
         if (m.a !== 'smelt' && mineGear !== (s.type === 'craft')) return toast(a, mineGear ? 'อีเต้อและชุด PPE รับ/อัปเกรดได้ที่ 🔨 โรงช่างคราฟเท่านั้น' : 'อุปกรณ์อาชีพและรอกเบ็ด ซื้อ/อัปเกรดที่ 🛠️ ร้านอุปกรณ์', '🛠️', false); }
@@ -6935,7 +6938,8 @@ function meView(a) {
   const myOrders = [...orders.values()].filter(o => o.cust === a).map(orderView);
   const jobs = isRider ? [...orders.values()].filter(o => o.state === 'open' || o.rider === a).map(o => ({ ...orderView(o), mine: o.rider === a, custId: o.cust?.id || 0 })) : [];
   return {
-    t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
+    t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
+    energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
     gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
