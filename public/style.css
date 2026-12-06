@@ -2924,3 +2924,6 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .tBtns{margin-top:10px}
 /* phones (iPhone Safari above all): glowing box-shadow / filter loops repaint every frame → keep the glow, stop the loop */
 @media (pointer:coarse){#topupBtn,#passBtn.tpHas,.vpC.ok,#meGems.tpHas,.shopBal .fb,#panel .list.rlist>.item.rr5>.em{animation:none!important}.vipC.vg{animation:none!important;filter:brightness(1.15)}}
+/* 🎬 moving story scene: framed like the still picture behind it, under the text box */
+#msCut .msVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:-1;pointer-events:none}
+@media (max-width:640px){#msCut .msVid{object-fit:contain;object-position:center 34%}}

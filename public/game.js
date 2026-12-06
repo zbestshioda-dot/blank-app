@@ -8335,11 +8335,20 @@ function msShow(q) {
   ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : msBg ? `url(${msBg})` : ''; ov.classList.toggle('endBg', !!(q.end || msBg)); ov.classList.toggle('msArt', !!msBg);
   const w = !q.end && !msBg && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
   msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
+  msVid(msBg && msBg.match(/ms\/(\w+)\.webp/)?.[1]);
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
+}
+const MS_VID = new Set(['n_porch_cry']);   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays over its still picture (muted, looped)
+function msVid(k) {
+  const ov = $('#msCut'); let v = ov.querySelector('.msVid');
+  if (!k || !MS_VID.has(k)) { if (v) { v.pause(); v.remove(); } return; }
+  if (v?.dataset.k === k) return;
+  if (!v) { v = document.createElement('video'); v.className = 'msVid'; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); ov.prepend(v); }
+  v.dataset.k = k; v.src = `/assets/ms/${k}.mp4`; v.play().catch(() => { });
 }
 function msLine() {
   const ov = $('#msCut'), l = msQ.lines[msQ.i] || { x: '' }, f = l.s && folkById(l.s), p = ov.querySelector('.msTxt p'), last = msQ.i >= msQ.lines.length - 1;
-  if (l.bg && !msQ.end) { ov.style.backgroundImage = `url(/assets/ms/${l.bg}.webp)`; ov.classList.add('endBg', 'msArt'); }
+  if (l.bg && !msQ.end) { ov.style.backgroundImage = `url(/assets/ms/${l.bg}.webp)`; ov.classList.add('endBg', 'msArt'); msVid(l.bg); }
   ov.querySelector('.msFace').innerHTML = l.pf || (f ? folkFace(f, 72) : '');   // pf: a ready-made face (bus 99 passengers)
   if (msCam) { const w = msWho(l.s) || P.get(myId); if (w) { msCam.x = w.rx; msCam.y = w.ry + VH * .16 / TS; } }
   ov.querySelector('.msName').textContent = l.s ? l.nm || msNm(l.s) : '';
@@ -8522,7 +8531,7 @@ function s3Mg(id) {
   };
   raf = requestAnimationFrame(loop);
 }
-function msClose() { clearInterval(msQ?.tm); msQ = null; msCam = null; document.body.classList.remove('msw'); $('#msCut')?.classList.add('hidden'); }
+function msClose() { msVid(null); clearInterval(msQ?.tm); msQ = null; msCam = null; document.body.classList.remove('msw'); $('#msCut')?.classList.add('hidden'); }
 function storiesBox() {
   if (!STORIES.length) return '';
   return STORIES.map(s => {
@@ -9253,6 +9262,7 @@ function makeDrag(e, key) {
   e._fit = () => { if (e.style.left && e.offsetWidth) put(parseFloat(e.style.left), parseFloat(e.style.top)); };   // pull back on screen (text grew, screen turned, was hidden when loaded)
   addEventListener('resize', e._fit);
   e.addEventListener('pointerdown', ev => { const r = e.getBoundingClientRect(); drag = [ev.clientX - r.left, ev.clientY - r.top, ev.clientX, ev.clientY]; e._moved = false; try { e.setPointerCapture(ev.pointerId); } catch { } });
+  { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากแรก ที่ภาพขยับได้: ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1 บท "เสียงของคนขับ")'] },
   e.addEventListener('pointermove', ev => { if (!drag) return; if (!e._moved && Math.hypot(ev.clientX - drag[2], ev.clientY - drag[3]) < 6) return; e._moved = true; const p = put(ev.clientX - drag[0], ev.clientY - drag[1]); try { localStorage.setItem(key, JSON.stringify(p)); } catch { } });
   e.addEventListener('pointerup', () => { drag = null; }); e.addEventListener('pointercancel', () => { drag = null; });
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
