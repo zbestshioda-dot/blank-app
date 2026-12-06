@@ -2511,6 +2511,7 @@ function onAction() {
   if (driving() || swimming()) return send({ t: 'rideoff' });
   if (me.pass) return send({ t: 'hopoff' });
   if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
+  if (me?.cast && waterNear) return me.cast.state === 'fight' ? fightPress() : strike();   // 🎣 a cast is out: the button stays the rod even if a person/NPC walks up
   if (!near || near.type !== 'gate') { const n = toxNear(); if (n) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 330; const m = P.get(myId); if (m) { m.swT = t0; m.swF = n.x < m.x; } return send({ t: 'mine.hit', i: n.i }); } }   // ☠️ swing the pickaxe
   if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
