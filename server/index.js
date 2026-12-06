@@ -9457,6 +9457,7 @@ wss.on('connection', (ws, req) => {
     const t = now();
     if (t - winStart > 1000) { winStart = t; count = 0; }
     if (++count > 60) { if (count === 61 && ws.acct) sus(ws.acct, 'flood'); return; }
+    if (closing) return;   // shutting down for an update: a change made now would miss the last save (the item vanished after the restart)
     const str = raw.toString();
     if (str.length > 4096 && !str.startsWith('{"t":"pic"') && !str.startsWith('{"t":"spic"') && !str.startsWith('{"t":"idea","op":"post"') && !str.startsWith('{"t":"bug"')) return;   // only messages that carry a photo may be large (profile, LifeBook post, bug report)
     onMessage(ws, str);
@@ -9478,7 +9479,7 @@ if (SELF_URL) {
 let closing = false;
 async function shutdown() {
   if (closing) return; closing = true;
-  setTimeout(() => process.exit(0), 5000).unref();
+  setTimeout(() => process.exit(0), 25000).unref();   // fly waits kill_timeout (30 s, fly.toml) before it kills us: the last save must finish (5 s cut it mid-write = items picked up just before an update were lost)
   try { broadcast({ t: 'restart' }); } catch { }   // 🔧 tell players it's an update, not a crash: the game reconnects by itself
   for (const a of accounts.values()) stallClose(a, true);
   for (const a of accounts.values()) if (a.cook) { const r = D.RECIPES.find(x => x.id === a.cook.rid); if (r) for (const [k, q] of Object.entries(r.in)) addItem(a, k, q * (a.cook.n || 1)); a.cook = null; a.sd = true; }

@@ -3,6 +3,7 @@
 
 app = 'newlifetownth'
 primary_region = 'sin'
+kill_timeout = 30   # seconds fly waits after SIGINT: the server saves every player before it quits (default 5 s was too short)
 
 [build]
 
