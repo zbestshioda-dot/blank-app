@@ -145,7 +145,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   // สาขาหัวมุม (cstore2) closed: น้องภูมิ moved to the bakery; its room slot stays reserved below so other rooms keep their place
   CS('cstore3', 'b_cs2', 42, 45, 'สาขาซอยใต้');
   prop('o_potflower', 42.5, 45.7, false); prop('o_potflower', 48.5, 45.7, false); prop('x_aboard2', 47.6, 45.8, false);   // storefront dressing (walk-through)
-  B('garage', 'b_garage', 80, 13, { label: 'อู่ทำสีรถช่างเปี๊ยก', icon: '🎨', st: 'paintshop', stype: 'garage', noSlot: true });   // 🎨 car paint (server/vpaint.js) on the north street, no room slot
+  B('garage', 'b_garage', 80, 13, { label: 'อู่ทำสีรถช่างเปี๊ยก', icon: '🎨', st: 'paintshop', stype: 'garage', layout: 'garage', late: 12 });   // 🎨 car paint (server/vpaint.js) on the north street: a walk-in workshop, its room after the jail so every older room keeps its slot
   B('gas', 'b_gas', 65, 13, { label: 'ปั๊มน้ำมัน', icon: '⛽', deco: true });   // scenery (no vehicles in the game)
 
   // town square (the first thing a new player sees): a paved cross of walkways meeting at the fountain, four fenced
@@ -506,6 +506,10 @@ const GYM_GRACE = 2 * 3600e3, GYM_FADE = 20 * 60e3;   // the extra ceiling holds
 const ROOM_SIZE = { gym: [16, 12], condo: [16, 12], condounit: [16, 11], inn: [16, 12], office: [16, 12], hospital: [16, 11], house: [14, 10], casino: [16, 12], arcade: [16, 12], bar: [16, 12] };
 const SOFT = /rug|window|pictures|clock|welcome|bed|chair|beanbag|curtains|picture/;
 const LAYOUT = {
+  // 🎨 Piak's paint garage (14x10, art: tools/add_garage.py): spray-can shelf, tyre rack, the neon counter (paint here), tool chest and
+  // compressor along the back; a car up on the two-post lift, the engine bench and paint tins in front
+  garage: [['gr_spray', 1.7, 2.8], ['gr_tires', 3.5, 2.9], ['gr_neon', 7, 2.2], ['gr_chest', 10.2, 2.7], ['gr_compressor', 12.3, 3.3],
+    ['gr_lift', 3.4, 7.3], ['w_sedan_s', 5.2, 6.5, false], ['gr_lift', 7.0, 7.3], ['gr_bench', 11.4, 6.9], ['gr_buckets', 9.4, 8.6, false], ['gr_buckets', 1.6, 8.6, false]],
   // 🏋️ gym (16x12): lockers, mirrors, clock and water along the back wall; treadmills and bikes in the front row, weight benches
   // and yoga mats behind; the machines are not solid (players stand on them to work out, see GYM)
   gym: [['x_lockers', 1.9, 2.8], ['x_mirror', 4.2, 2.6, false], ['x_mirror', 5.4, 2.6, false], ['x_wclock', 8, 1.0, false], ['x_mirror', 10.6, 2.6, false], ['x_mirror', 11.8, 2.6, false],
@@ -787,6 +791,7 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
   }
   STATIONS.push({ id: 'jailwork', type: 'jailwork', room: room.id, label: 'พับผ้า (ลดโทษ)', icon: '👕', x: rx + 7, y: ry + 3.7, r: 1.7 });
 }
+for (const b of BUILDINGS.filter(b => +b.late === 12)) mkRoom(b);   // 🎨 the paint garage: after the jail so every older room keeps its slot
 {
   for (const g of ROOMS.filter(r => r.rk === 'house')) for (let fl = 2; fl <= HOUSE_FLOORS; fl++) {
     // 🏡 upper floors grow with the home level too: built big (HROOM) in their own rows under the ground floors, the old 14x10 frame at (fx, fy)
