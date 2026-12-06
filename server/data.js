@@ -236,6 +236,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
     { id: 'bus_market',  kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · ตลาดกลาง', icon: '🚌', x: 60.0, y: 30.4 },
     { id: 'bus_temple',  kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · หน้าวัด', icon: '🚌', x: 54.4, y: 70.3 },
     { id: 'bus_housing', kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · ทางเข้าหมู่บ้าน', icon: '🚌', x: 47.0, y: 2.0 },
+    { id: 'bus_park',    kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · หน้าสวนสนุก', icon: '🚌', x: 34.0, y: 93.4 },   // added 6 Dec, by the north gate of the amusement park
     { id: 'win_village', kind: 'win', fee: 10, label: 'วินมอไซค์ · ในหมู่บ้าน', icon: '🏍️', x: HOUSING.x + 6, y: 26, area: 'housing' },
   ];
   for (const ts of TRANSIT_STOPS) STATIONS.push({ area: 'town', ...ts, type: 'transit', r: 1.9 });

@@ -6629,7 +6629,8 @@ const BOT_DEFAULT = ['อืมๆ', 'จริงด้วย', 'ใช่ๆ',
 const BOT_VEHS = Object.keys(D.VEHICLES).filter(k => !D.VEHICLES[k].rider && k !== 'police' && D.VEHICLES[k].kind && D.VEHICLES[k].price <= 300000).map(k => [k, D.VEHICLES[k].price]);   // bots ride the cheaper everyday rides (only what their money buys)
 const BOT_FITS = Object.entries(D.OUTFITS).filter(([k, o]) => o.price > 0 && !o.gems && !o.nosale && o.cat !== 'dye' && fs.existsSync(path.join(__dirname, '../public/assets/pchar', k + '.webp'))).map(([k, o]) => [k, o.price]);   // shop outfits bots may wear
 const BOT_JOBS = Object.keys(D.CAREERS).filter(k => k !== 'none' && ST['staff_' + k] && (D.AREAS.find(r => r.id === ST['staff_' + k].area)?.kind === 'room' || ST['staff_' + k].area === 'town'));
-let botSeq = 0, botWant = 0, botEventAt = now() + 20000, botWorldAt = now() + 90000;
+const BOTS_OFF = true;
+let botSeq = 0, botWant = 0, botEventAt = now() + (BOTS_OFF ? 0 : 20000), botWorldAt = now() + 90000;
 const bots = () => npcs.filter(n => n.bot);
 const botById = id => npcs.find(n => n.bot && n.id === id);
 // nearest free tile to a point inside an area (somewhere a bot can stand)
@@ -6767,7 +6768,8 @@ function botTick(t) {
     botEventAt = t + rnd(40, 120) * 1000;
     // 🤖 a quiet town gets 3–6 AI players; they come and go one at a time (never vanishing right next to a player)
     const real = [...online.values()].filter(o => !isAdmin(o)).length;
-    botWant = BOTS.want(real, botWant);
+    botWant = BOTS_OFF ? 0 : BOTS.want(real, botWant);
+    if (BOTS_OFF) { for (const n of bots()) botLeave(n, true); return; }   // 🚫 AI players removed (user-set 6 Dec): all leave quietly, none come back
     const have = bots().length;
     if (have < botWant) botJoin(true);
     else if (have > botWant) {

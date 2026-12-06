@@ -281,5 +281,11 @@ const ART = {
   somjai: [[0, 1, 't_somjai_5'], [1, 1, 't_somjai_12'], [2, 0, 't_somjai_18'], [5, 2, 't_somjai_50'], [6, 1, 't_somjai_58'], [7, 2, 't_somjai_70'], [8, 1, 't_somjai_74'], [9, 1, 't_somjai_81']],
   choei: [[0, 1, 't_choei_4'], [1, 1, 't_choei_12'], [2, 1, 't_choei_16'], [3, 1, 't_choei_21'], [4, 1, 't_choei_27'], [5, 0, 't_choei_34'], [7, 1, 't_choei_45'], [9, 2, 't_choei_60']],
   mprang: [[0, 1, 't_mprang_4'], [1, 2, 't_mprang_15'], [3, 1, 't_mprang_27'], [5, 0, 't_mprang_41'], [6, 0, 't_mprang_43'], [7, 2, 't_mprang_56'], [8, 2, 't_mprang_61'], [9, 1, 't_mprang_66']],
+  james: [[3, 2, 't_james_18'], [0, 1, 't_james_4'], [1, 1, 't_james_8'], [2, 2, 't_james_12'], [4, 1, 't_james_26'], [5, 1, 't_james_30'], [6, 1, 't_james_39'], [9, 0, 't_james_53']],
+  somchai: [[1, 0, 't_somchai_6'], [2, 0, 't_somchai_8'], [3, 0, 't_somchai_18'], [4, 0, 't_somchai_20'], [5, 0, 't_somchai_26'], [6, 1, 't_somchai_35'], [7, 1, 't_somchai_40'], [9, 1, 't_somchai_54']],
+  may: [[0, 0, 't_may_2'], [2, 0, 't_may_14'], [3, 1, 't_may_19'], [5, 0, 't_may_24'], [6, 1, 't_may_31'], [7, 0, 't_may_33'], [8, 1, 't_may_43'], [9, 0, 't_may_46']],
+  nuan: [[0, 1, 't_nuan_5'], [1, 1, 't_nuan_13'], [3, 0, 't_nuan_18'], [4, 0, 't_nuan_22'], [5, 1, 't_nuan_31'], [6, 1, 't_nuan_36'], [7, 1, 't_nuan_39'], [8, 1, 't_nuan_43']],
+  tonkla: [[0, 1, 't_tonkla_5'], [1, 1, 't_tonkla_10'], [2, 0, 't_tonkla_15'], [3, 1, 't_tonkla_28'], [4, 0, 't_tonkla_32'], [5, 2, 't_tonkla_38'], [7, 1, 't_tonkla_56'], [9, 3, 't_tonkla_71']],
+  joe: [[0, 0, 't_joe_2'], [1, 1, 't_joe_7'], [3, 0, 't_joe_13'], [4, 1, 't_joe_24'], [5, 1, 't_joe_28'], [7, 0, 't_joe_35'], [8, 1, 't_joe_46'], [9, 0, 't_joe_48']],
 };
 for (const [o, l] of Object.entries(ART)) for (const [c, st, bg] of l) { const x = module.exports[o]?.ch[c]?.steps[st]; if (x) x.bg = bg; }
