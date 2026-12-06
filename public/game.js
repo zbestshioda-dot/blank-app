@@ -1603,7 +1603,6 @@ function paintHud() {
   { const d = P.get(myId)?.dk, l = dkLv(P.get(myId)); if (l) chips.push(`<span class="chip crave" data-dz="_drunk">${l === 2 ? '🥴 เมาหนัก' : '🍺 มึนๆ'} ${Math.max(1, Math.ceil((d[0] - Date.now() - clockOff) / 60e3))}น.</span>`); }   // 🍸 how long until sober
   for (const [k, u] of me.bf || []) { const b = G.buffs?.[k], m = Math.ceil((u - Date.now() - clockOff) / 60e3); if (b && m > 0) chips.push(`<span class="chip study" data-dz="_bf" title="${esc(b.desc)}">${b.icon} ${b.name} ${m}น.</span>`); }   // 🍳 chef dish buffs
   if (me.desk >= 0 && me.enrolled) chips.push(`<span class="chip study" data-dz="_study">📖 เรียนอยู่ ${Math.round((me.study || 0) * 100)}%</span>`);
-  if (me.licExp?.driving && me.licExp.driving < Date.now() + clockOff) chips.push('<span class="chip bad" data-dz="_lic">🪪 ใบขับขี่หมดอายุ</span>');
   if (nbEggWaiting()) chips.push(`<span class="chip study" data-dz="_nbegg">${nbImg('egg', 18)} ${me.nb.egg.n ? esc(me.nb.egg.n) : 'ไข่'} ฟักใน ${me.nb.egg.at ? Math.max(1, Math.ceil((me.nb.egg.at - Date.now() - clockOff) / 60e3)) + ' น.' : 'พรุ่งนี้'}</span>`);
   { const tn = Date.now() + clockOff, mn = x => Math.ceil((x - tn) / 60e3);   // 🙏 active buffs (blessing from praying / giving alms, merit from releasing fish)
     if ((me.bless || 0) > tn) chips.push(`<span class="chip buff" data-dz="_bless">✨ พร ${mn(me.bless)}น.</span>`);

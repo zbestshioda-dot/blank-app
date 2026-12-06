@@ -9090,7 +9090,7 @@ function tick() {
       if (a.desk >= 0) studyTick(a, h, 1);
       if (a.call?.payer) callBill(a);
       // (leaving begging is handled with the 2,000 LC rule above)
-      if ((a.licenses || []).includes('driving') && a.licExp?.driving) {
+      if ((a.licenses || []).includes('driving') && a.licExp?.driving && D.LICENSES.driving.renew) {   // lifetime now: no expiry warnings
         const left = a.licExp.driving - t;
         if (left < 0 && !a.licWarned2) { a.licWarned2 = true; toast(a, 'ใบขับขี่หมดอายุแล้ว! ต่ออายุได้ที่โชว์รูมรถ (ไรเดอร์รับออเดอร์ไม่ได้จนกว่าจะต่อ)', '🪪', false); }
         else if (left > 0 && left < LICENSE_YEAR / 12 && !a.licWarned) { a.licWarned = true; toast(a, 'ใบขับขี่ใกล้หมดอายุ (เหลือไม่ถึง 1 เดือนในเกม) ต่ออายุได้ที่โชว์รูมรถ', '🪪'); }
