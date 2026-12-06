@@ -2853,3 +2853,6 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .vipC{display:inline-block;min-width:1.5em;margin-right:3px;padding:0 3px;border-radius:3px;font:900 .8em/1.25 sans-serif;text-align:center;color:#fff;-webkit-text-stroke:.6px #2a1808;paint-order:stroke;border:1px solid rgba(0,0,0,.4);box-shadow:inset 0 2px 0 rgba(0,0,0,.25);vertical-align:1px}
 .vipC.v1{background:linear-gradient(135deg,#e7a35f,#9c5a1f)}.vipC.v2{background:linear-gradient(135deg,#eef2f7,#98a3b3)}.vipC.v3{background:linear-gradient(135deg,#ffe066,#d99a00)}.vipC.v4{background:linear-gradient(135deg,#7ff0e0,#1ea89a)}.vipC.v5{background:linear-gradient(135deg,#ff8be0,#8b5cff)}
 .vipN.v1,#cbMsgs b.vipN.v1{color:#e7a35f}.vipN.v2,#cbMsgs b.vipN.v2{color:#dfe6ee}.vipN.v3,#cbMsgs b.vipN.v3{color:#ffd23a}.vipN.v4,#cbMsgs b.vipN.v4{color:#5ee8d6}.vipN.v5,#cbMsgs b.vipN.v5{background:linear-gradient(90deg,#ff8be0,#a98bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vipC.vg{box-shadow:0 0 6px 1px #fff6b0,inset 0 2px 0 rgba(0,0,0,.25);background-size:250% 250%!important;animation:vipShine 2.4s linear infinite}
+.vipC.vg::after{content:'✨';font-size:.7em;margin-left:1px}
+@keyframes vipShine{0%{filter:brightness(1)}50%{filter:brightness(1.35)}100%{filter:brightness(1)}}

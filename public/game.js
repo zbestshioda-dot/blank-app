@@ -966,7 +966,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -1201,7 +1201,7 @@ const cbShow = m => blkd(m) ? false : cbTab === 'all' ? true : (cbTab === 'sys' 
 function paintChatBox(added) {
   const box = $('#cbMsgs'); if (!box) return;
   box.innerHTML = chatLog.filter(cbShow).slice(-40).map(m => m.sys ? `<div class="sys">• ${esc(m.text)}</div>`
-    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
+    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
   box.scrollTop = box.scrollHeight;
   if (added && cbFolded && !added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; }
 }
@@ -5571,7 +5571,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   const admTag = p.adm && !p.ap;   // an admin can switch the coloured name tag off (God panel)
   const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? (admTag ? '👑' + p.vl : '\u0001') : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
   if (admTag) premiumName(label, px, top - TS * .22, t);
-  else sign(label, px, top - TS * .22, { vl: p.vl, size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
+  else sign(label, px, top - TS * .22, { vl: p.vl, vg: p.vg, size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
   if (p.afk) sign('💤 ไม่อยู่', px, top + TS * .12, { size: TS * .2, bg: 'rgba(60,60,80,.85)' });
   // stack the labels from their real pixel sizes so they never overlap: name → gang tag → title, 3px apart
   const nY = top - TS * .22, nFs = Math.max(10, Math.round(TS * (admTag ? .29 : .27))), GAP = 3;
@@ -7716,7 +7716,7 @@ function spicCrop(im) {
   box.querySelector('.sc-ok').onclick = () => { draw(); let q = .8, d = cv.toDataURL('image/jpeg', q); while (d.length > 110000 && q > .3) { q -= .1; d = cv.toDataURL('image/jpeg', q); } send({ t: 'spic', data: d }); box.remove(); };
   draw();
 }
-const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sh.spic || '') ? `background:url(${sh.spic}) center/cover` : showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
+const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|\/u\/[\w.-]+)$/.test(sh.spic || '') ? `background:url(${sh.spic}) center/cover` : showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
 // 🐣 the egg wobbles, cracks, splits and falls apart (4 pictures), then the pet is shown
 function eggCrack(tier, done) {
   const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 กำลังฟัก...</small><canvas class="fspr" data-spr="i_egg${tier}" width="120" height="120"></canvas></div>`;
@@ -8537,7 +8537,7 @@ function worldOk(ch) {
   if (left > 0) { toast(`แชทโลกส่งได้ทุก 3 วินาที · รออีก ${left} วินาที แล้วกดส่งใหม่ได้เลย (ข้อความยังอยู่ในช่องพิมพ์)`, '💬', false); return false; }
   worldAt = Date.now(); return true;
 }
-const chatHtml = () => chatLog.filter(m => !blkd(m)).filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}">${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');
+const chatHtml = () => chatLog.filter(m => !blkd(m)).filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}">${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');
 // ---- profile photo, titles by rarity, mail
 let myPic = '', mySPic = '', mailList = [], tradeChat = [];
 const infoCache = new Map();
@@ -8698,7 +8698,7 @@ function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
   if (!R.vip) return ''; const paid = R.paid || 0, lv = R.vip.filter(t => paid >= t.thb).length, nx = R.vip[lv];
   const renew = [[me.card?.until, '💳 บัตรรายเดือน'], [R.vipT, '💖 ฉายา']].filter(([u]) => u > Date.now() + clockOff && u - Date.now() - clockOff <= R.rnD * 864e5).map(x => x[1]);
   return `<div class="jobbox"><b>👑 VIP ${lv || '-'}</b> · เติมสะสม ฿${paid.toLocaleString()}${nx ? `<br><small>อีก ฿${(nx.thb - paid).toLocaleString()} ขึ้น VIP ${nx.lv} รับ 💎${nx.gems} + ป้าย 👑${nx.lv} ข้างชื่อ</small><div style="height:6px;background:#0002;border-radius:3px;margin-top:4px"><div style="height:100%;width:${Math.min(100, Math.round(paid / nx.thb * 100))}%;background:#f5b400;border-radius:3px"></div></div>` : '<br><small>VIP สูงสุดแล้ว 🏆</small>'}
-    <small style="display:block;margin-top:4px;opacity:.8">${R.vip.map(t => `${paid >= t.thb ? '✅' : '👑'}${t.lv} ฿${t.thb}→💎${t.gems}`).join(' · ')}</small>${renew.length ? `<div style="margin-top:4px;color:var(--good)">🔁 ${renew.join(' + ')} ใกล้หมด · ต่ออายุตอนนี้รับโบนัส 💎${R.rnG}</div>` : ''}</div>`;
+    <small style="display:block;margin-top:4px;opacity:.8">${R.vip.map(t => `${paid >= t.thb ? '✅' : '👑'}${t.lv} ฿${t.thb}→💎${t.gems}`).join(' · ')}</small>${lv && R.vm ? (R.vm.thb >= R.vm.need[lv] ? `<div style="margin-top:4px">✨ <b>บัตรเรืองแสงเดือนนี้แล้ว</b> (เติมเดือนนี้ ฿${R.vm.thb.toLocaleString()})${R.vm.got ? ` · ได้ 💎${R.vm.gems[lv]} แล้ว` : ''}</div>` : `<div style="margin-top:4px">✨ เติมเดือนนี้อีก ฿${(R.vm.need[lv] - R.vm.thb).toLocaleString()} บัตร VIP ${lv} จะเรืองแสงถึงสิ้นเดือน + 💎${R.vm.gems[lv]}</div>`) : ''}${renew.length ? `<div style="margin-top:4px;color:var(--good)">🔁 ${renew.join(' + ')} ใกล้หมด · ต่ออายุตอนนี้รับโบนัส 💎${R.rnG}</div>` : ''}</div>`;
 }
 function topupHtml() {
   const R = payRes; if (!R) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
@@ -9103,6 +9103,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06night48', d: '6 ธ.ค.', items: ['🖼️ แก้บั๊ก: ใส่รูปพื้นหลังหน้าโชว์แล้วรูปไม่ขึ้น', '🌙 ปลาราตรีใหม่อีก 40 ตัว (น้ำจืด ทะเล ใต้ทะเลลึก กุ้งปู และตำนาน) แต่ละตัวมีชั่วโมงออกของตัวเอง ดูได้ในสมุดปลา', '✨ VIP รายเดือน: ระดับไม่หาย แต่ถ้าเดือนนี้เติมครบ (VIP1 ฿50 … VIP5 ฿500) บัตรจะเรืองแสงถึงสิ้นเดือน + ได้เพชรโบนัส', '🕑 ปลาราตรี 8 ตัวแรกปรับเวลาออกใหม่ (บางตัวออกแค่ตีสอง–ตีสี่) และราคาขายขึ้น'] },
   { v: '2026-12-06nightfish', d: '6 ธ.ค.', items: ['💳 ระดับ VIP บนป้ายชื่อและในแชทเป็นบัตรสีตามเลเวล ชื่อในแชทสีตามระดับด้วย (ทองแดง เงิน ทอง ฟ้าเทอร์ควอยซ์ ม่วงชมพู) มีเลขกลางบัตร', '🌙 ปลาราตรีใหม่ 8 ตัว ตกได้แค่ 21:00–04:00: มังกรจันทรา · กระเบนเนบิวลา · ราชาปลาโคมไฟเหวลึก · พญานาคออร์ฟิชดาราจักร · แมงกะพรุนสุริยุปราคา · ฉลามวิญญาณ 03:17 · หมึกยักษ์สุริยันราตรี · มังกรคริสตัลราตรี', '🌙 กลางคืนยาวเท่ากลางวันแล้ว (อย่างละ 21 นาที · 1 วันในเกม = 42 นาที)', '🏍️ กลับบ้านได้ที่วินมอไซค์/ป้ายรถเมล์ (ปุ่ม 🏠 กลับบ้านเอาออกแล้ว)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
   { v: '2026-12-06misfix', d: '6 ธ.ค.', items: ['🔀 ภารกิจอาชีพไม่ค้างตอน "เหตุการณ์ไม่คาดคิด" แล้ว (มีปุ่มกดเลือกเสมอ ไม่มีลูกศรหลอก)', '🛵 ไรเดอร์มีแอป 🛵 ไรเดอร์ บนหน้าจอมือถือแล้ว', '💰 แถบอาชีพบอกโบนัสรายได้จากอุปกรณ์และสัตว์เลี้ยงด้วย'] },
   { v: '2026-12-06bedfix', d: '6 ธ.ค.', items: ['🛏️ นอนเตียงในบ้านได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '👥 งานใหญ่ไม่บังประตูวัดแล้ว กดเข้าวัดได้ · ไม่มีใครช่วย 5 นาทีงานหายเอง'] },
@@ -10926,19 +10927,22 @@ const signCache = new Map();
 try { document.fonts?.ready?.then(() => { signCache.clear(); textWCache.clear(); }); document.fonts?.addEventListener?.("loadingdone", () => { signCache.clear(); textWCache.clear(); }); } catch { }   // Safari draws blank text while a web font loads: redraw the tags once fonts arrive
 // 💳 VIP level card in the name tag: a little bank card coloured by level, the number in the middle
 const VIP_CARD = [null, ['#e7a35f', '#9c5a1f'], ['#eef2f7', '#98a3b3'], ['#ffe066', '#d99a00'], ['#7ff0e0', '#1ea89a'], ['#ff8be0', '#8b5cff']];
-function vipCard(g, x, y, w, fs, lv) {
+function vipCard(g, x, y, w, fs, lv, glow) {   // glow = ✨ topped up this month (server/vip.js MONTH)
   const [c1, c2] = VIP_CARD[Math.min(5, Math.max(1, lv | 0))], h = fs * 1.02, t = y - h / 2 + fs * .04;
   const gr = g.createLinearGradient(x, t, x + w, t + h); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
-  g.save(); g.fillStyle = gr; g.beginPath(); g.roundRect(x, t, w, h, h * .18); g.fill();
+  g.save(); if (glow) { g.shadowColor = '#fff6b0'; g.shadowBlur = fs * .7; }
+  g.fillStyle = gr; g.beginPath(); g.roundRect(x, t, w, h, h * .18); g.fill(); g.shadowBlur = 0;
+  if (glow) { const sh = g.createLinearGradient(x, t, x + w, t + h); sh.addColorStop(.35, 'rgba(255,255,255,0)'); sh.addColorStop(.5, 'rgba(255,255,255,.75)'); sh.addColorStop(.65, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fill(); }
   g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1; g.stroke();
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 1, t + h * .14, w - 2, h * .14);   // magnetic stripe
   g.font = `900 ${Math.round(fs * .82)}px 'Mitr','Noto Sans Thai',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = Math.max(2, fs * .2); g.strokeStyle = 'rgba(40,24,8,.85)'; g.strokeText(String(lv), x + w / 2, t + h * .6); g.fillStyle = '#fff'; g.fillText(String(lv), x + w / 2, t + h * .6);
+  if (glow) { g.font = `${Math.round(fs * .6)}px sans-serif`; g.fillText('✨', x + w - fs * .05, t + fs * .05); }
   g.restore();
 }
 function sign(text, x, y, o = {}) {
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * 1.55;
-  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}|${DPR}`;
+  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
     ctx.font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`;
@@ -10950,7 +10954,7 @@ function sign(text, x, y, o = {}) {
     if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
     g.fillStyle = o.color || '#fff';
     if (parts.length < 2) g.fillText(text, 0, fs * .04);
-    else { g.textAlign = 'left'; let x = -w / 2 + fs * .45; parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x, fs * .04); x += textW(t); if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl); x += CW + 4; } }); }
+    else { g.textAlign = 'left'; let x = -w / 2 + fs * .45; parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x, fs * .04); x += textW(t); if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } }); }
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
     signCache.set(key, c);
   }
@@ -10964,10 +10968,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v58').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v59').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v58';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v59';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in

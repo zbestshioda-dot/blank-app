@@ -28,4 +28,12 @@ function remind(a, t) {
     if (until > t && until - t <= RENEW_DAYS * 864e5 && R[k] !== until) { R[k] = until; out.push({ k, until }); }
   return out;
 }
-module.exports = { TIERS, RENEW_DAYS, RENEW_GEMS, lvOf, grant, drop, next, renewBonus, remind };
+// ✨ monthly shine (hybrid): the tier stays forever; topping up MONTH[lv].thb in a Thai calendar month makes the card shine
+// for that month and gives MONTH[lv].gems once
+const MONTH = [null, { thb: 50, gems: 10 }, { thb: 100, gems: 20 }, { thb: 200, gems: 40 }, { thb: 300, gems: 60 }, { thb: 500, gems: 100 }];
+const monthKey = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 7);
+const monthOf = (a, t) => (a.paidM && a.paidM.k === monthKey(t) ? a.paidM : { k: monthKey(t), thb: 0, got: 0 });
+function addMonth(a, thb, t) { const m = monthOf(a, t); m.thb = Math.max(0, m.thb + thb); a.paidM = m; }
+const glowOn = (a, t) => { const lv = lvOf(a.paidThb); return lv > 0 && monthOf(a, t).thb >= MONTH[lv].thb; };
+function monthGrant(a, t) { if (!glowOn(a, t) || monthOf(a, t).got) return 0; const g = MONTH[lvOf(a.paidThb)].gems; a.paidM.got = 1; a.gems = (a.gems || 0) + g; return g; }
+module.exports = { MONTH, monthKey, monthOf, addMonth, glowOn, monthGrant, TIERS, RENEW_DAYS, RENEW_GEMS, lvOf, grant, drop, next, renewBonus, remind };
