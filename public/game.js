@@ -8312,7 +8312,7 @@ setInterval(() => {
 // a speaker standing in the same map as you: the cutscene plays over the real town (camera on them) instead of a painted backdrop
 const msWho = id => { const m = id && P.get(myId), a = m && areaOf(m.x, m.y)?.id; return a ? [...P.values()].find(p => p.fid === id && areaOf(p.x, p.y)?.id === a) : null; };
 function msBgOf(ch, st) {   // season 1 pictures per chapter/step (n_* = the drawn scenes made per story line)
-  if (ch === 0) return st === 0 ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st <= 4 ? 'n_town' : 'ch1';
+  if (ch === 0) return (st === 0 || st === 6) ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st === 3 ? 'n_ticket_somjai' : st === 4 ? 'ch1' : 'n_sign';   // 5: พี่ดำ hooks the 99 sign
   if (ch === 1) return st === 1 ? 'n_joe_cafe' : (st === 3 || st === 4) ? 'ch2_pier' : st === 5 ? 'n_bbq' : 'ch2';
   if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : (st === 3 || st === 4) ? 'n_flashlight' : 'ch3';
   if (ch === 3) return st <= 2 ? 'n_detective' : 'ch4';
@@ -9279,6 +9279,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06folkart2', d: '6 ธ.ค.', items: ['🖼️ เรื่องของตาเฉย กับน้องมะปราง มีรูปฉากแล้ว เรื่องละ 8 ฉาก!', '📕 บทที่ 1 รูปฉากตรงเนื้อเรื่องแล้ว (ป้าสมใจ · พี่ดำเจอป้ายสาย 99)'] },
   { v: '2026-12-06savefix', d: '6 ธ.ค.', items: ['💾 แก้ของที่เพิ่งเก็บหายตอนเกมอัปเดต: เซิร์ฟเวอร์เซฟทุกคนให้เสร็จก่อนปิด', '🌙 กลางคืนลื่นขึ้นอีกนิด (ไฟในเมืองคำนวณน้อยลง)'] },
   { v: '2026-12-06folkart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องส่วนตัวของชาวเมืองมีรูปฉากแล้ว! เริ่มจากพี่ดำ "เบ็ดคันที่ 47"', '🖥️ เล่นบน PC กระตุกน้อยลง (โหลดภาพตัวละครแบบใหม่)'] },
   { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากที่ภาพขยับได้! ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1) ตอนกอดเงาของตัวเอง (ซีซัน 2) คำลาสุดท้ายของพี่ดำ (ซีซัน 3)', '🚌 ฉากจบ «สาย 99 ถึงปลายทาง» ตาเฉยขับรถเที่ยวสุดท้ายเป็นภาพขยับแล้ว'] },

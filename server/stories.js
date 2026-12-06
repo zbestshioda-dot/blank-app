@@ -10,7 +10,7 @@ const ASK = (npc, q, opts, ok, wrong, ...lines) => ({ k: 'choice', npc, q, opts,
 module.exports = {
   dam: { name: 'ตำนานเจ้าดำน้อย', tone: 'ฮา', title: 'st_dam', ch: [
     { t: 'เบ็ดคันที่ 47', need: 0, pay: 300, steps: [
-      { bg: 't_dam_1', ...T('dam', 'เฮ้ย {n}! เห็นเบ็ดพี่ไหม... คันที่ 47 แล้วนะที่หายลงบ่อ', 'พี่บอกเลย ไม่ใช่ฝีมือคน มันคือ... <b>เจ้าดำน้อย!</b>', 'ปลาบึกยักษ์ ตัวยาวเท่ารถสองแถว ตาแดงก่ำ!', 'ช่วยพี่หน่อย ไปถามที่สมาคมประมงว่าเคยมีใครเห็นมันไหม')},
+      T('dam', 'เฮ้ย {n}! เห็นเบ็ดพี่ไหม... คันที่ 47 แล้วนะที่หายลงบ่อ', 'พี่บอกเลย ไม่ใช่ฝีมือคน มันคือ... <b>เจ้าดำน้อย!</b>', 'ปลาบึกยักษ์ ตัวยาวเท่ารถสองแถว ตาแดงก่ำ!', 'ช่วยพี่หน่อย ไปถามที่สมาคมประมงว่าเคยมีใครเห็นมันไหม'),
       GO('fishclub', 'สมาคมประมง', null, 'คนที่สมาคมหัวเราะก๊าก: "เจ้าดำน้อยอีกแล้วเหรอ? ไอ้ดำมันง่วงแล้วทำเบ็ดหล่นน้ำเองทุกที"'),
       T('dam', 'อะไรนะ! ไม่มีใครเชื่อพี่?!', 'ไม่เป็นไร... เราจะพิสูจน์กันเอง! เอ็งเป็นพยานให้พี่นะ {n}'),
     ] },
@@ -274,3 +274,11 @@ module.exports = {
 Object.assign(module.exports, require('./stories_more'));
 Object.assign(module.exports, require('./stories_desk1'));   // staff & shopkeepers, batch 1
 for (const f of ['./stories_desk2', './stories_desk3', './stories_desk4', './stories_desk5']) { try { Object.assign(module.exports, require(f)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }   // more arcs live there
+
+// 🖼️ scene pictures for townsfolk stories: [chapter, step, picture] → shown behind the lines of that step (/assets/ms/<pic>.webp)
+const ART = {
+  dam: [[0, 0, 't_dam_1']],
+  choei: [[0, 1, 't_choei_4'], [1, 1, 't_choei_12'], [2, 1, 't_choei_16'], [3, 1, 't_choei_21'], [4, 1, 't_choei_27'], [5, 0, 't_choei_34'], [7, 1, 't_choei_45'], [9, 2, 't_choei_60']],
+  mprang: [[0, 1, 't_mprang_4'], [1, 2, 't_mprang_15'], [3, 1, 't_mprang_27'], [5, 0, 't_mprang_41'], [6, 0, 't_mprang_43'], [7, 2, 't_mprang_56'], [8, 2, 't_mprang_61'], [9, 1, 't_mprang_66']],
+};
+for (const [o, l] of Object.entries(ART)) for (const [c, st, bg] of l) { const x = module.exports[o]?.ch[c]?.steps[st]; if (x) x.bg = bg; }

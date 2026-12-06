@@ -4005,7 +4005,7 @@ function msView(a) {
     log: ms.log, endings: MS.END_ORDER.map(k => { const e = MS.ENDS[k], got = a.endings?.[k]; return { k, icon: e.icon, tag: e.tag, name: got ? e.name : null, hint: e.hint, run: got?.run || 0 }; }) };
 }
 function msBgOf(ch, st) {   // season 1 pictures per chapter/step (n_* = the drawn scenes made per story line)
-  if (ch === 0) return st === 0 ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st <= 4 ? 'n_town' : 'ch1';
+  if (ch === 0) return (st === 0 || st === 6) ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st === 3 ? 'n_ticket_somjai' : st === 4 ? 'ch1' : 'n_sign';   // 5: พี่ดำ hooks the 99 sign
   if (ch === 1) return st === 1 ? 'n_joe_cafe' : (st === 3 || st === 4) ? 'ch2_pier' : st === 5 ? 'n_bbq' : 'ch2';
   if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : (st === 3 || st === 4) ? 'n_flashlight' : 'ch3';
   if (ch === 3) return st <= 2 ? 'n_detective' : 'ch4';
