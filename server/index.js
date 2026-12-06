@@ -12,6 +12,7 @@ const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
+const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
 const GYMBEAT = require('./gymbeat');
 const HOP = require('./hop');
 const ADMR = require('./adminroom');
@@ -9271,6 +9272,22 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': mt[1], 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(Buffer.from(mt[2], 'base64'));
   }
   if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
+  if (url === '/api/loginhelp' && req.method === 'POST') {   // 🆘 can't get in / forgot PIN, sent from the login page (rules in loginhelp.js)
+    let body = ''; req.on('data', c => { body += c; if (body.length > 4096) req.destroy(); });
+    req.on('end', () => {
+      const out = (code, j) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(j)); };
+      let m; try { m = JSON.parse(body); } catch { return out(400, { err: 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง' }); }
+      const r = LOGINHELP.check(m, cleanText); if (r.err) return out(400, r);
+      const ip = String(req.headers['fly-client-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      if (!LOGINHELP.allow(lhLim, ip, now())) return out(429, { err: 'ส่งไปแล้วหลายครั้ง รอทีมงานติดต่อกลับก่อนนะ' });
+      bugs.push(LOGINHELP.entry(r, cleanText(req.headers['user-agent'], 160), BUILD, now(), !!(r.id && accounts.get(r.id))));
+      if (bugs.length > 300) { const i = bugs.findIndex(b => !b.rep); bugs.splice(i < 0 ? 0 : i, bugs.length - 300); }
+      bugsDirty = true; dirty = true; console.log('[loginhelp]', r.kind, r.id || '-');
+      for (const o of online.values()) if (isAdmin(o)) toast(o, '🆘 มีคนขอความช่วยเหลือจากหน้าล็อกอิน', '🆘');
+      out(200, { ok: 1 });
+    });
+    return;
+  }
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
   const file = path.normalize(path.join(PUBLIC, url === '/' ? 'index.html' : url));
