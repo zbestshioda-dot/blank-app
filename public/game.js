@@ -8491,12 +8491,12 @@ function s3Mg(id) {
     const icons = ['🍡', '🎣', '⭐', '🎫'], deck = [...icons, ...icons].sort(() => Math.random() - .5);
     const ov = s3Ov(`<small>🃏 จับคู่ของที่ระลึก ภายใน 40 วิ</small><div class="g">${deck.map((_, k) => `<button data-k="${k}">❔</button>`).join('')}</div><small data-s></small>${skip}`);
     bindSkip(ov); const S = ov.querySelector('[data-s]'); let open = [], got = 0, miss = 0, left = 40, busy = 0;
-    ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-      if (busy || b.textContent !== '❔') return; b.textContent = deck[+b.dataset.k]; open.push(b); FX.play('click');
+    ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {   // state lives in data-up: the game swaps emoji for pixel icons, so textContent can't be trusted
+      if (busy || b.dataset.up) return; b.dataset.up = 1; b.textContent = deck[+b.dataset.k]; open.push(b); FX.play('click');
       if (open.length < 2) return;
       const [x, y] = open; open = [];
-      if (x.textContent === y.textContent) { got++; FX.play('ding'); if (got === icons.length) end(miss <= 4 ? 3 : miss <= 8 ? 2 : 1); }
-      else { miss++; busy = 1; setTimeout(() => { x.textContent = y.textContent = '❔'; busy = 0; }, 600); }
+      if (deck[+x.dataset.k] === deck[+y.dataset.k]) { got++; FX.play('ding'); if (got === icons.length) end(miss <= 4 ? 3 : miss <= 8 ? 2 : 1); }
+      else { miss++; busy = 1; setTimeout(() => { x.textContent = y.textContent = '❔'; delete x.dataset.up; delete y.dataset.up; busy = 0; }, 600); }
     });
     const tick = () => { S.textContent = `เหลือ ${left} วิ · พลาด ${miss}`; if (left-- <= 0) end(got >= 2 ? 1 : 0); }; tick(); tm = setInterval(tick, 1000); return;
   }
