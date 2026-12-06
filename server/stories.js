@@ -277,7 +277,8 @@ for (const f of ['./stories_desk2', './stories_desk3', './stories_desk4', './sto
 
 // 🖼️ scene pictures for townsfolk stories: [chapter, step, picture] → shown behind the lines of that step (/assets/ms/<pic>.webp)
 const ART = {
-  dam: [[0, 0, 't_dam_1']],
+  dam: [[0, 0, 't_dam_1'], [1, 1, 't_dam_12'], [3, 1, 't_dam_24'], [4, 1, 't_dam_37'], [6, 1, 't_dam_53'], [7, 2, 't_dam_62'], [8, 2, 't_dam_69'], [9, 2, 't_dam_76']],
+  somjai: [[0, 1, 't_somjai_5'], [1, 1, 't_somjai_12'], [2, 0, 't_somjai_18'], [5, 2, 't_somjai_50'], [6, 1, 't_somjai_58'], [7, 2, 't_somjai_70'], [8, 1, 't_somjai_74'], [9, 1, 't_somjai_81']],
   choei: [[0, 1, 't_choei_4'], [1, 1, 't_choei_12'], [2, 1, 't_choei_16'], [3, 1, 't_choei_21'], [4, 1, 't_choei_27'], [5, 0, 't_choei_34'], [7, 1, 't_choei_45'], [9, 2, 't_choei_60']],
   mprang: [[0, 1, 't_mprang_4'], [1, 2, 't_mprang_15'], [3, 1, 't_mprang_27'], [5, 0, 't_mprang_41'], [6, 0, 't_mprang_43'], [7, 2, 't_mprang_56'], [8, 2, 't_mprang_61'], [9, 1, 't_mprang_66']],
 };
