@@ -9279,7 +9279,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06savefix', d: '6 ธ.ค.', items: ['💾 แก้ของที่เพิ่งเก็บหายตอนเกมอัปเดต: เซิร์ฟเวอร์เซฟทุกคนให้เสร็จก่อนปิด'] },
+  { v: '2026-12-06savefix', d: '6 ธ.ค.', items: ['💾 แก้ของที่เพิ่งเก็บหายตอนเกมอัปเดต: เซิร์ฟเวอร์เซฟทุกคนให้เสร็จก่อนปิด', '🌙 กลางคืนลื่นขึ้นอีกนิด (ไฟในเมืองคำนวณน้อยลง)'] },
   { v: '2026-12-06folkart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องส่วนตัวของชาวเมืองมีรูปฉากแล้ว! เริ่มจากพี่ดำ "เบ็ดคันที่ 47"', '🖥️ เล่นบน PC กระตุกน้อยลง (โหลดภาพตัวละครแบบใหม่)'] },
   { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากที่ภาพขยับได้! ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1) ตอนกอดเงาของตัวเอง (ซีซัน 2) คำลาสุดท้ายของพี่ดำ (ซีซัน 3)', '🚌 ฉากจบ «สาย 99 ถึงปลายทาง» ตาเฉยขับรถเที่ยวสุดท้ายเป็นภาพขยับแล้ว'] },
   { v: '2026-12-06storyart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องมีภาพวาดใหม่ 48 ฉาก ทั้งซีซัน 1, 2 และ 3 (ฉากเปลี่ยนตามเหตุการณ์)'] },
@@ -11831,7 +11831,14 @@ function drawSirens(X, Y) {
     g.addColorStop(0, on ? 'rgba(255,40,40,.75)' : 'rgba(60,110,255,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(px - TS * 1.1, py - TS * 1.1, TS * 2.2, TS * 2.2); }
   ctx.restore();
 }
+// the props that glow, picked out once per props list (scanning every prop 3× per frame with a regex cost phones time at night)
+let LP = { src: null, n: -1 };
+function lightProps() {
+  const ps = G.props || []; if (LP.src === ps && LP.n === ps.length) return;
+  LP = { src: ps, n: ps.length, lamp: ps.filter(p => /^(lamp|o_lamp|o_lantern)/.test(p.s)), flo: ps.filter(p => p.s === 'w_krathong' || p.s === 'w_lantern'), big: ps.filter(p => p.s === 'xb_lighthouse' || p.neon) };
+}
 function drawLights(X, Y, dark) {
+  lightProps();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const glow = (px, py, r, rgb, a) => { if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) return; glowAt(glowImg(rgb, r), px, py, a); };
   // shop doors spill warm light onto the street while they are open
@@ -11841,14 +11848,14 @@ function drawLights(X, Y, dark) {
   // cars: headlights ahead, red tail lights behind
   if (drawArea?.id === 'town') for (const c of traffic) { const px = c.x * TS + X, py = c.y * TS + Y, fx = c.dx * (halfX(c) + .9), fy = c.dy * (halfY(c) + .9); glow(px + fx * TS, py + fy * TS, TS * 1.5, '255,245,200', dark * .85); glow(px - c.dx * halfX(c) * TS, py - c.dy * halfY(c) * TS, TS * .7, '255,50,30', dark * .55); }
   const lampI = glowImg('255,236,170', TS * 2.6, TS * 2.6, [[0, 1], [.18, .85 / 1.2, '255,208,120'], [1, 0, '255,190,100']]), poolI = glowImg('255,200,120', TS * 1.7, TS * 1.7 * .55), tn = performance.now();
-  for (const p of G.props) if (/^(lamp|o_lamp|o_lantern)/.test(p.s)) {
+  for (const p of LP.lamp) {
     const px = p.x * TS + X, py = (p.y - (p.s === 'o_lantern' ? .8 : p.s === 'o_lampball' ? 1.15 : 1.6)) * TS + Y; if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) continue;
     const fl = FX_LOW ? 1 : 1 + Math.sin(tn / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(tn / 61 + p.x) * .025;   // a lamp breathes a little (brighter/dimmer)
     glowAt(lampI, px, py, dark * 1.2 * fl);
     glowAt(poolI, px, py + TS * 1.5, dark * .45);   // the pool of light on the ground
   }
-  for (const p of G.props) if ((p.s === 'w_krathong' || p.s === 'w_lantern') && !(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (FX_LOW ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
-  for (const p of G.props) if (p.s === 'xb_lighthouse' || p.neon) {   // the lighthouse lamp turns slowly, neon signs buzz pink
+  for (const p of LP.flo) if (!(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (FX_LOW ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
+  for (const p of LP.big) {   // the lighthouse lamp turns slowly, neon signs buzz pink
     const px = p.x * TS + X, py = (p.y - (p.z || 0) - (p.neon ? .5 : 1.75 * (p.sc || 1))) * TS + Y;
     if (p.neon) glow(px, py, TS * 1.6, '255,90,200', dark * (FX_LOW ? .8 : .7 + Math.sin(tn / 90) * .1));
     else glow(px, py, TS * (2.4 + (FX_LOW ? 0 : Math.sin(tn / 900) * .8)), '255,240,180', dark * 1.1);
