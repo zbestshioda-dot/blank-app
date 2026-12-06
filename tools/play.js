@@ -3,7 +3,7 @@
 //   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide ("~css..." long-press first) · [--steps "c:css|d:a>b|t:x,y|k:Key:ms|w:ms|s:name"] in order · [--after "js"] print a value at the end
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--tour "x,y|x,y"] one screenshot per spot (camera only, OUT_t1..) · [--noui] hide the HUD · [--size 1600x900]
-//   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--cpu 4] slow the CPU down 4x like a phone
+//   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--prof 8] CPU profile, top functions · [--cpu 4] slow the CPU down 4x like a phone
 // Boots the game on a scratch data dir (never /data), makes a test account, optionally edits its save
 // (e.g. --set career=police,virtue=1000,x=26.5,y=50.6), logs in with a real browser, clears the
 // anti-bot check and the newcomer tutorial with trusted clicks, then screenshots and prints page errors.
@@ -104,6 +104,14 @@ const BENCH = secs => new Promise(done => {
     if (arg('noui')) await p.addStyleTag({ content: 'body > *:not(canvas):not(#game):not(#wrap) { visibility: hidden !important }' });
     for (const [i, xy] of String(arg('tour', '')).split('|').filter(Boolean).entries()) { await p.evaluate(v => { window.__camAt = v; }, xy.split(',').map(Number)); await p.waitForTimeout(900); await p.screenshot({ path: OUT.replace(/\.png$/, `_t${i + 1}.png`) }); }
     await p.screenshot({ path: OUT });
+    if (arg('prof')) {   // --prof 8: CPU profile for N seconds, prints the functions that eat the most time (self ms)
+      const cdp = await ctx.newCDPSession(p); await cdp.send('Performance.enable'); const pm = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value])), m0 = await pm(); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
+      await p.waitForTimeout(+arg('prof') * 1000); const { profile: pr } = await cdp.send('Profiler.stop'), self = {}, dt = {}, m1 = await pm();
+      console.log('metrics: ' + ['LayoutCount', 'RecalcStyleCount', 'LayoutDuration', 'RecalcStyleDuration', 'ScriptDuration', 'TaskDuration', 'Nodes', 'JSHeapUsedSize'].map(k => `${k}=${/Duration/.test(k) ? ((m1[k] - m0[k]) * 1000).toFixed(0) + 'ms' : /Count/.test(k) ? m1[k] - m0[k] : Math.round(m1[k])}`).join(' '));
+      pr.samples.forEach((id, i) => { dt[id] = (dt[id] || 0) + (pr.timeDeltas[i] || 0); });
+      for (const n of pr.nodes) { const f = n.callFrame, k = `${f.functionName || '(anon)'} ${f.url.split('/').pop()}:${f.lineNumber + 1}`; self[k] = (self[k] || 0) + (dt[n.id] || 0) / 1000; }
+      console.log('prof:\n' + Object.entries(self).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, v]) => `  ${v.toFixed(0).padStart(6)}ms  ${k}`).join('\n'));
+    }
     if (arg('bench')) console.log('bench: ' + JSON.stringify(await p.evaluate(BENCH, +arg('bench'))));
     console.log(`screenshot: ${OUT}\ndata dir: ${DIR}\npage errors: ${errs.length ? '\n  ' + errs.join('\n  ') : 'none'}`);
     const se = srv.log().split('\n').filter(l => /error|\[msg\]|\[tick\]/i.test(l)); if (se.length) console.log('server errors:\n  ' + se.join('\n  '));

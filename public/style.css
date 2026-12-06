@@ -2922,3 +2922,5 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .tTile em{position:absolute;left:3px;top:2px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#2e9e3a;border-radius:6px;padding:1px 4px}
 .tTile u{position:absolute;right:2px;top:2px;text-decoration:none;font-size:8.5px;font-weight:700;background:#3b2f5c;color:#fff;border-radius:6px;padding:1px 3px}
 .tBtns{margin-top:10px}
+/* phones (iPhone Safari above all): glowing box-shadow / filter loops repaint every frame → keep the glow, stop the loop */
+@media (pointer:coarse){#topupBtn,#passBtn.tpHas,.vpC.ok,#meGems.tpHas,.shopBal .fb,#panel .list.rlist>.item.rr5>.em{animation:none!important}.vipC.vg{animation:none!important;filter:brightness(1.15)}}
