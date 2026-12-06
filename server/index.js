@@ -939,8 +939,10 @@ function festTick() {
   for (const o of online.values()) festGive(o);
 }
 setInterval(() => { try { festTick(); riftTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
+let mailSeq = 0;
+const mailTrim = L => { for (let i = L.length - 1; L.length > 50 && i >= 0; i--) if (!(L[i].gift && !L[i].got)) L.splice(i, 1); return L; };   // the newest 50, but an unclaimed gift is never pushed out
 function sysMail(o, text, gift, from = '🏙️ เมือง Lifetown') {
-  o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from, text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])].slice(0, 50);
+  mailTrim(o.mail = [{ id: now() + '' + (mailSeq = (mailSeq + 1) % 1000), from, text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])]);
   o.sd = true; dirty = true;
   if (o.ws) { markMe(o); send(o, { t: 'mail', list: o.mail }); toast(o, 'มีจดหมายใหม่ เปิดอ่านที่ ✉️', '📬'); }
 }
@@ -1588,7 +1590,7 @@ function lottoView(a) {
 function lottoOp(a, m) {
   if (m.op === 'view') return lottoView(a);
   const [key] = lottoNext();
-  if (a.lotto?.key !== key) a.lotto = { key, nums: [] };
+  if (a.lotto?.key !== key) { lottoTick(); a.lotto = { key, nums: [] }; }   // draw (and pay) the old tickets before a new draw's list replaces them
   const L = a.lotto;
   if (m.op === 'buy') {
     let nums = [];
@@ -4138,7 +4140,7 @@ function barAct(a, s, m) {
     if (!B0.tips.includes(amt) || !cd(a, 'btip', 1500, true)) return;
     const o = online.get(st0.id); if (!o) return;
     if (!pay(a, amt)) return;
-    barStage.tips += amt; earn(o, amt, true); joy(o, 2); markMe(a);
+    barStage.tips += amt; credit(o, amt); joy(o, 2); markMe(a);
     toast(o, `💵 ${a.name} ทิปให้ ${money(amt)}! ร้องต่อเลย 🎶`, '🎤'); barTell();
     return toast(a, `💵 ทิป ${money(amt)} ให้${o.name}แล้ว`, '🎤');
   }
@@ -5363,7 +5365,7 @@ function tradeOffer(a, m) {
   const tr = a.trade; if (!tr) return;
   const o = { money: clamp(Math.floor(+m.money) || 0, 0, Math.floor(a.money)), items: {}, ok: false };
   let n = 0;
-  for (const [k, q] of Object.entries(m.items || {})) { const qq = Math.min(Math.floor(+q) || 0, a.inv[k] || 0); if (D.ITEMS[k] && qq > 0 && n++ < 12) o.items[k] = qq; }
+  for (const [k, q] of Object.entries(m.items || {})) { const qq = Math.min(Math.floor(+q) || 0, a.inv[k] || 0); if (Object.hasOwn(D.ITEMS, k) && qq > 0 && n++ < 12) o.items[k] = qq; }
   if (tr.a === a) tr.oa = o; else tr.ob = o;
   tr.oa.ok = false; tr.ob.ok = false;
   tradeState(tr.a); tradeState(tr.b);
@@ -5499,7 +5501,7 @@ function answerReq(a, m) {
     if (!cd(f, 'docheal', 15000)) return toast(a, 'หมอกำลังพักมือ รอสักครู่', '⏳', false);
     if (!spend(f, 3)) return toast(a, 'หมอเหนื่อยเกินไปตอนนี้', '⏳', false);
     if (a.money < r.fee) return toast(a, 'เงินไม่พอจ่ายค่ารักษา', '💸', false);
-    a.money -= r.fee; earn(f, r.fee);
+    a.money -= r.fee; credit(f, r.fee);
     const heal = 25 + 4 * lvl(f, 'doctor') + 8 * tier(f, 'doctor');
     a.health = Math.min(100, a.health + heal); addXp(f, 1, 'doctor');
     markMe(a); markMe(f);
@@ -6427,7 +6429,7 @@ function donate(a, m) {
   if (o.career !== 'beggar') return toast(a, `${o.name} ไม่ได้เป็นขอทาน`, '⚠️', false);
   const amt = clamp(Math.floor(+m.amt) || 0, 1, 100000);
   if (!pay(a, amt)) return;
-  earn(o, amt); stat(o, 'alms'); stat(a, 'donated'); joy(o, 4);
+  credit(o, amt); stat(o, 'alms'); stat(a, 'donated'); joy(o, 4);
   const j = Math.min(D.HAPPY.donateMax, 4 + Math.floor(amt / 15)); joy(a, j);
   toast(a, `บริจาค ${money(amt)} ให้ ${o.name} อิ่มบุญ มีความสุข +${j}`, '🙏'); toast(o, `${a.name} บริจาคให้คุณ ${money(amt)}`, '🙏');
   if (amt >= 5000) feed(`🙏 ${a.name} ใจบุญ บริจาคให้ขอทาน ${money(amt)}`);
@@ -8307,7 +8309,7 @@ function onMessage0(ws, raw) {
       if (!o || o.career !== 'monk') return toast(a, 'เดินเข้าไปใกล้พระก่อน', '🙏', false);
       if (!it?.eat || !(a.inv[id] > 0)) return toast(a, 'ไม่มีอาหารชิ้นนี้ในกระเป๋า', '🎒', false);
       if (!cd(a, 'almsg', 8000)) return;
-      addItem(a, id, -1); addItem(o, id, 1); joy(a, 6); a.bless = Math.max(a.bless || 0, now()) + 10 * 60000; stat(a, 'merit'); markMe(a); markMe(o);
+      addItem(a, id, -1); addItem(o, id, 1); joy(a, 6); a.bless = Math.min(Math.max(a.bless || 0, now()) + 10 * 60000, now() + 30 * 60000);   // stacks up to 30 min, never forever stat(a, 'merit'); markMe(a); markMe(o);
       if (cd(o, 'almsxp', 30000, true)) addXp(o, .3);
       send(a, { t: 'tfx', kind: 'pray' });
       toast(o, `🙏 ${a.name} ใส่บาตร ${it.icon}${it.name}`, '🙏');
@@ -8443,13 +8445,13 @@ function onMessage0(ws, raw) {
       if (!isAdmin(a) && muted(a)) return;
       if (!text || !to) return toast(a, 'ใส่ชื่อผู้รับและข้อความ', '✉️', false);
       const bm = bots().find(x => x.name === to);
-      if (bm) { if (!cd(a, 'mail', 5000)) return; stat(a, 'mails'); if (Math.random() < .6) setTimeout(() => { if (!a.ws) return; a.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: bm.name, text: pick(['ได้รับจดหมายแล้วนะ ขอบคุณที่ทักมา 😊', 'สวัสดีครับ ไว้เจอกันในเมืองนะ', 'ขอบคุณจ้า ว่างๆ ไปตกปลาด้วยกัน']), t: now(), read: 0 }, ...(a.mail || [])].slice(0, 50); markMe(a); send(a, { t: 'mail', list: a.mail }); toast(a, `📬 จดหมายใหม่จาก ${bm.name}`, '📬'); }, rnd(20, 60) * 1000); send(a, { t: 'mailsent', to: bm.name }); return toast(a, `ส่งข้อความถึง ${bm.name} แล้ว`, '✅'); }
+      if (bm) { if (!cd(a, 'mail', 5000)) return; stat(a, 'mails'); if (Math.random() < .6) setTimeout(() => { if (!a.ws) return; a.mail = [{ id: now() + '' + (mailSeq = (mailSeq + 1) % 1000), from: bm.name, text: pick(['ได้รับจดหมายแล้วนะ ขอบคุณที่ทักมา 😊', 'สวัสดีครับ ไว้เจอกันในเมืองนะ', 'ขอบคุณจ้า ว่างๆ ไปตกปลาด้วยกัน']), t: now(), read: 0 }, ...(a.mail || [])].slice(0, 50); markMe(a); send(a, { t: 'mail', list: a.mail }); toast(a, `📬 จดหมายใหม่จาก ${bm.name}`, '📬'); }, rnd(20, 60) * 1000); send(a, { t: 'mailsent', to: bm.name }); return toast(a, `ส่งข้อความถึง ${bm.name} แล้ว`, '✅'); }
       const o = [...accounts.values()].find(x => x.name === to);
       if (!o) return toast(a, `ไม่พบผู้เล่นชื่อ "${to}"`, '✉️', false);
       if (o === a) return toast(a, 'ส่งจดหมายถึงตัวเองไม่ได้', '✉️', false);
       if (!cd(a, 'mail', 5000)) return;
       if (blocks(o, a)) return toast(a, `ส่งข้อความถึง ${o.name} แล้ว`, '✅');   // blocked: looks sent, never arrives
-      o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: a.name, text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
+      mailTrim(o.mail = [{ id: now() + '' + (mailSeq = (mailSeq + 1) % 1000), from: a.name, text, t: now(), read: 0 }, ...(o.mail || [])]);
       markMe(o); stat(a, 'mails'); dirty = true; send(o, { t: 'mail', list: o.mail });
       if (o.ws) toast(o, `📬 จดหมายใหม่จาก ${a.name}`, '📬');
       send(a, { t: 'mailsent', to: o.name });
@@ -8477,7 +8479,7 @@ function bugFixed(b, txt) {   // 🛠️ a report is fixed: mark it done and mai
   b.done = 1; bugsDirty = true; dirty = true;
   const o = accounts.get(String(b.login || '').toLowerCase()) || [...accounts.values()].find(x => x.login === b.login || x.name === b.by); if (!o) return null;
   const text = cleanText(txt, 500) || `🛠️ บัคที่คุณแจ้งมา "${b.text.slice(0, 80)}${b.text.length > 80 ? '…' : ''}" ทีมงานแก้ไขเรียบร้อยแล้วครับ ขอบคุณมากที่ช่วยแจ้งนะครับ 🙏`;
-  o.mail = [{ id: now() + '' + Math.floor(Math.random() * 1000), from: '🛠️ ทีมงาน Lifetown', text, t: now(), read: 0 }, ...(o.mail || [])].slice(0, 50);
+  mailTrim(o.mail = [{ id: now() + '' + (mailSeq = (mailSeq + 1) % 1000), from: '🛠️ ทีมงาน Lifetown', text, t: now(), read: 0 }, ...(o.mail || [])]);
   markMe(o); send(o, { t: 'mail', list: o.mail }); if (o.ws) toast(o, '📬 จดหมายใหม่จากทีมงาน: บัคที่คุณแจ้งแก้แล้ว', '📬');
   return o;
 }
