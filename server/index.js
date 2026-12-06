@@ -7267,10 +7267,11 @@ function ev7Claim(a) {
   toast(a, 'รับรางวัลกิจกรรมแล้ว: ' + got.join(' · '), '🎁');
 }
 // ------------------------------------------------------------------ 🏮 Loy Krathong (D.LK)
-const lkOn = (t = now()) => t >= D.LK.start && t <= D.LK.end;
+const LKR = require('./lk');
+const lkOn = (t = now()) => LKR.on(D.LK, t);
 const lkFest = () => dayKey() === D.LK.day;
-function lkOf(a) { if (!a.lk || a.lk.id !== D.LK.id) a.lk = { id: D.LK.id, days: [], n: 0, nd: '', got: 0 }; return a.lk; }
-function lkView(a) { const e = lkOf(a), d = dayKey(); return { t: 'lkv', on: lkOn() ? 1 : 0, days: e.days.length, need: D.LK.need, got: e.got, today: e.days.includes(d) ? 1 : 0, left: e.nd === d ? Math.max(0, D.LK.daily - e.n) : D.LK.daily, fest: lkFest() ? 1 : 0 }; }
+const lkOf = a => LKR.of(a, D.LK);
+const lkView = a => LKR.view(lkOf(a), D.LK, dayKey(), lkOn(), lkFest());
 const lkRecent = [];   // the last floats (for floating together)
 const lkFloats = [];   // krathongs still on the water (5 min): players arriving later see them, with the floater's name
 const toArea = (area, msg) => { const m = JSON.stringify(msg); for (const o of online.values()) if (o.ws?.readyState === 1 && areaId(o) === area) o.ws.send(m); };
@@ -7280,29 +7281,23 @@ function lkFloat(a, s, m) {
   if (!cd(a, 'lkf', 4000)) return;
   if (!pay(a, K.price)) return;
   const e = lkOf(a), d = dayKey(), x2 = lkFest() ? 2 : 1, wish = cleanText(m.wish || '', 40);
-  if (e.nd !== d) { e.nd = d; e.n = 0; }
-  const got = [];
-  if (e.n < D.LK.daily) {
-    e.n++;
-    const cash = rint(30, 150) * x2; a.money += cash; a.earned = (a.earned || 0) + cash; got.push(money(cash));
-    if (Math.random() < .15) { a.gems = (a.gems || 0) + 2 * x2; got.push('💎' + 2 * x2); }
-    if (Math.random() < .01) { addItem(a, 'petegg', 1); got.push('🥚 ไข่สัตว์เลี้ยง!'); }
-  }
+  const got = [], r = LKR.float(e, D.LK, d, x2);
+  if (r.cash) { a.money += r.cash; a.earned = (a.earned || 0) + r.cash; got.push(money(r.cash)); }
+  if (r.gems) { a.gems = (a.gems || 0) + r.gems; got.push('💎' + r.gems); }
+  if (r.egg) { addItem(a, 'petegg', 1); got.push('🥚 ไข่สัตว์เลี้ยง!'); }
   joy(a, 6);
-  if (!e.days.includes(d)) e.days.push(d);
-  if (e.days.length >= D.LK.need && !e.got) {
-    e.got = 1; const O = D.OUTFITS[D.LK.outfit], nm = a.gender === 'f' && O.nf ? O.nf : O.name;
+  if (LKR.finish(e, D.LK)) {
+    const O = D.OUTFITS[D.LK.outfit], nm = a.gender === 'f' && O.nf ? O.nf : O.name;
     if ((a.outfits || []).includes(D.LK.outfit)) { a.gems = (a.gems || 0) + 100; got.push('💎100'); }
     else { a.outfits = [...(a.outfits || []), D.LK.outfit]; a.outfit = D.LK.outfit; got.push(`🎽 ${nm} (ใส่ให้แล้ว)`); sendRoster(); }
     feed(`🏮 ${a.name} ลอยกระทงครบ ${D.LK.need} วัน ได้${nm}!`);
   }
   const t = now(), x = +(s.x + rnd(-(s.fw || 2.5), s.fw || 2.5)).toFixed(2);
-  const mate = lkRecent.find(r => r.id !== a.id && t - r.t < 15000 && Math.hypot(r.x - a.x, r.y - a.y) < 6 && online.get(r.id));
-  lkRecent.push({ id: a.id, t, x: a.x, y: a.y }); while (lkRecent.length > 20) lkRecent.shift();
+  const mate = LKR.mate(lkRecent, a, t, id => online.get(id));
   if (mate) { const b = online.get(mate.id); joy(a, 5); joy(b, 5); feed(`💕 ${a.name} กับ ${b.name} ลอยกระทงคู่กัน`); got.push('💕 ลอยคู่'); markMe(b); }
   a.sd = true; markMe(a); stat(a, 'krathong');
   const fl = { t: 'lkf', k: t, sp: K.sp, x, y: s.fy || 60.4, name: a.name, wish, pair: mate ? 1 : 0, area: s.area };
-  lkFloats.push(fl); while (lkFloats.length > 40 || lkFloats.length && t - lkFloats[0].k > 300e3) lkFloats.shift();
+  LKR.keep(lkFloats, fl, t);
   toArea(s.area, fl);
   send(a, lkView(a));
   toast(a, `🪷 ลอย${K.name}แล้ว${wish ? ` · "${wish}"` : ''}${got.length ? ' · ได้ ' + got.join(' · ') : ' (วันนี้รับรางวัลครบแล้ว)'}`, '🪷');
