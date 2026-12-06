@@ -15335,5 +15335,6 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "⛏️ เหมือง":"⛏️ Mining",
 "🎣 ตกปลา":"🎣 Fishing",
 "⭐ อาชีพคุณ":"⭐ Your job",
-"🎁 ของขวัญ: รับอุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ ({} ชิ้น) อยู่ในกระเป๋า เปลี่ยนอาชีพได้ทันที!":"🎁 Gift: a starter tool +1 for every job ({0} pieces) is in your bag. You can switch jobs right away!"});
+"🎁 ของขวัญ: รับอุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ ({} ชิ้น) อยู่ในกระเป๋า เปลี่ยนอาชีพได้ทันที!":"🎁 Gift: a starter tool +1 for every job ({0} pieces) is in your bag. You can switch jobs right away!",
+"{}เป็นของแจกฟรี ขายไม่ได้ · อัปเกรดเป็น +2 แล้วขายได้":"{0} is a free gift and cannot be sold · Upgrade it to +2 to sell"});
 window.LT_RESET?.();

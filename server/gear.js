@@ -45,7 +45,7 @@ function addItems(ITEMS, SHOP = {}, CAREERS = {}) {   // SHOP: the tool shop's o
   for (const [t, T] of Object.entries(TYPES)) for (let lv = 1; lv <= MAX; lv++) {
     let worth = T.price; for (let k = 2; k <= lv; k++) worth += money(k);
     const s = star(lv);
-    ITEMS[id(t, lv)] = { name: `${T.name} +${lv}${s ? ' ' + STAR[s] : ''}`, icon: T.icon, kind: 'gear', gt: t, glv: lv, base: Math.round(worth * .6), ...(T.img ? { img: `tools/${t}${Math.min(3, lv)}` } : {}) };
+    ITEMS[id(t, lv)] = { name: `${T.name} +${lv}${s ? ' ' + STAR[s] : ''}`, icon: T.icon, kind: 'gear', gt: t, glv: lv, base: Math.round(worth * .6), ...(T.career && lv === 1 ? { nosell: 1 } : {}), ...(T.img ? { img: `tools/${t}${Math.min(3, lv)}` } : {}) };
   }
   for (const f of FAMS) for (const [c, [cn, ci]] of Object.entries(COLORS)) {
     const fn = TYPES[f]?.name || (f === 'mine' ? 'อุปกรณ์เหมือง' : 'อุปกรณ์ตกปลา');

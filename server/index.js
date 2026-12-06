@@ -4632,7 +4632,7 @@ function act(a, m) {
       const have = a.inv[id] || 0;
       let q = m.qty === 'all' ? have : Math.floor(+m.qty);
       if (!it || !(q > 0)) return toast(a, 'ไม่มีของชิ้นนี้', '⚠️', false);
-      if (it.nosell) return toast(a, `${it.name}ขายไม่ได้ เก็บไว้คราฟที่โรงช่าง 🔨`, '🚫', false);
+      if (it.nosell) return toast(a, it.kind === 'gear' ? `${it.name}เป็นของแจกฟรี ขายไม่ได้ · อัปเกรดเป็น +2 แล้วขายได้` : `${it.name}ขายไม่ได้ เก็บไว้คราฟที่โรงช่าง 🔨`, '🚫', false);
       if (it.bake) return toast(a, `${it.name}ขายคืนร้านไม่ได้ กินเองหรือฝากให้เพื่อนเลย 🧁`, '🚫', false);
       q = Math.min(q, have, 500);
       if (q <= 0) return toast(a, 'ไม่มีของชิ้นนี้', '⚠️', false);
@@ -5374,7 +5374,7 @@ function tradeOffer(a, m) {
   const tr = a.trade; if (!tr) return;
   const o = { money: clamp(Math.floor(+m.money) || 0, 0, Math.floor(a.money)), items: {}, ok: false };
   let n = 0;
-  for (const [k, q] of Object.entries(m.items || {})) { const qq = Math.min(Math.floor(+q) || 0, a.inv[k] || 0); if (Object.hasOwn(D.ITEMS, k) && qq > 0 && n++ < 12) o.items[k] = qq; }
+  for (const [k, q] of Object.entries(m.items || {})) { const qq = Math.min(Math.floor(+q) || 0, a.inv[k] || 0); if (Object.hasOwn(D.ITEMS, k) && !D.ITEMS[k].nosell && qq > 0 && n++ < 12) o.items[k] = qq; }
   if (tr.a === a) tr.oa = o; else tr.ob = o;
   tr.oa.ok = false; tr.ob.ok = false;
   tradeState(tr.a); tradeState(tr.b);
