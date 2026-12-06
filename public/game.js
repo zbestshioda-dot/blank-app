@@ -925,8 +925,10 @@ function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a ===
 let fixId = 0;                          // the server's last position correction we have applied
 const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
 
+let freeRn = '';   // 🤬 the server swapped a rude name for "ชาวเมือง…": the next rename is free (holds that name)
 function handle(m) {
   switch (m.t) {
+    case 'nameReset': freeRn = me?.name || ' '; alert(`ชื่อเดิมของคุณมีคำไม่สุภาพ ระบบเปลี่ยนเป็น "${me?.name || ''}" ให้ก่อน · ตั้งชื่อใหม่ได้ฟรี 1 ครั้ง`); FN.rename(); break;
     case 'loginfail': if (G) { toast(m.msg, '⚠️', false); setTimeout(() => location.reload(), 2500); }   // in town already (a reconnect was refused): back to the login screen, never a frozen town
       if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
     case 'newchar':     // new ID: pick gender + first shirt once
@@ -6682,9 +6684,10 @@ const FN = {
   openLedger() { ledgerRes = null; send({ t: 'ledger' }); openPanel({ kind: 'ledger' }); },
   godLedger(m) { ledgerRes = null; send({ t: 'god', op: 'ledger', login: m.login }); openPanel({ kind: 'ledger', admin: 1 }); },
   rename() {
-    const nm = prompt('ชื่อใหม่ (2–16 ตัวอักษร)\nบัตรเปลี่ยนชื่อใช้ 💎10', me.name || ''); if (nm == null) return;
+    if (freeRn && me.name !== freeRn) freeRn = '';   // the free rename was used
+    const nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : 'ชื่อใหม่ (2–16 ตัวอักษร)\nบัตรเปลี่ยนชื่อใช้ 💎10', freeRn ? '' : me.name || ''); if (nm == null) return;
     if (nm.trim() === me.name) return;
-    if (!confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎10 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
+    if (!freeRn && !confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎10 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
     send({ t: 'rename', name: nm });
   },
   godSus() { send({ t: 'god', op: 'suslist' }); },
@@ -9090,7 +9093,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06badw', d: '6 ธ.ค.', items: ['🤬 ตัวกรองคำหยาบรู้จักคำมากขึ้น รวมคำสะกดเลี่ยง ตั้งชื่อตัวละคร/ร้าน/แก๊งแบบนี้ไม่ได้แล้ว'] },
+  { v: '2026-12-06badw', d: '6 ธ.ค.', items: ['🤬 ตัวกรองคำหยาบรู้จักคำมากขึ้น รวมคำสะกดเลี่ยง ตั้งชื่อตัวละคร/ร้าน/แก๊งแบบนี้ไม่ได้แล้ว', '✏️ ใครมีชื่อหยาบอยู่แล้ว ระบบเปลี่ยนเป็น "ชาวเมือง…" และให้ตั้งชื่อใหม่ฟรี 1 ครั้ง'] },
   { v: '2026-12-06lhelp', d: '6 ธ.ค.', items: ['🆘 หน้าล็อกอินมีปุ่ม "เข้าไม่ได้ / ลืม PIN" ส่งเรื่องถึงทีมงานได้โดยไม่ต้องเข้าเกม', '💬 ปุ่มติดต่อทีมงานผ่านกลุ่ม Facebook ที่หน้าล็อกอิน'] },
   { v: '2026-12-06guide', d: '6 ธ.ค.', items: ['📖 หน้าคู่มือเกมใหม่ (กด 📖 คู่มือ ที่หน้าแรก): เริ่มเล่น อาชีพ กิจกรรม คำถามที่พบบ่อย'] },
   { v: '2026-12-06jobfix', d: '6 ธ.ค.', items: ['👨‍🏫 ครูสอนนักเรียนได้ EXP/เควสงานกลับมาแล้ว · 🔪 หั่นผักมีเพดานรายวันจริง', '🗑️ ถังขยะจุดเก็บขยะเควสตำรวจกลับมาให้เห็นแล้ว · 🙏 บิณฑบาตไม่หายตอนเซิร์ฟอัปเดต', '🐾 ชื่อสัตว์เลี้ยงผ่านตัวกรองคำหยาบ'] },

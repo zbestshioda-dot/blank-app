@@ -15312,5 +15312,9 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "🆘 เข้าไม่ได้ / ลืม PIN":"🆘 Can't get in / Forgot PIN",
 "🆘 มีคนขอความช่วยเหลือจากหน้าล็อกอิน":"🆘 Someone asked for help from the login page",
 "💬 ติดต่อทีมงาน (กลุ่ม Facebook)":"💬 Contact the team (Facebook group)",
-"💬 หรือทักทีมงานในกลุ่ม Facebook":"💬 Or message the team in our Facebook group"});
+"💬 หรือทักทีมงานในกลุ่ม Facebook":"💬 Or message the team in our Facebook group",
+"ชื่อเดิมของคุณมีคำไม่สุภาพ ระบบเปลี่ยนเป็น \"{}\" ให้ก่อน · ตั้งชื่อใหม่ได้ฟรี 1 ครั้ง":"Your old name had a rude word, so it was changed to \"{0}\" for now · You can pick a new name once for free",
+"ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)":"Pick a new name, free once (2–16 characters)",
+"ชื่อเดิมของคุณมีคำไม่สุภาพ ระบบเปลี่ยนเป็น":"Your old name had a rude word, so it was changed to",
+"ให้ก่อน · ตั้งชื่อใหม่ได้ฟรี 1 ครั้ง":"for now · You can pick a new name once for free"});
 window.LT_RESET?.();
