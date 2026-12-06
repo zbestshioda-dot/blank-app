@@ -8691,8 +8691,8 @@ function payBanner() {
 }
 function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎500 a day; the server checks)
   const g = me?.gems || 0;
-  return `<div class="item" style="display:block;margin:6px 0 10px"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎500 · มี 💎${me?.gemInf ? '∞' : g.toLocaleString()}</small>
-    <div class="rowf" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[10, 50, 100, 500].map(n => B(`💎${n} → ${money(n * 500)}`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
+  return `<div class="item swapBox"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎500</small>
+    <div class="swapG">${[10, 50, 100, 500].map(n => B(`💎${n}<small>${money(n * 500)}</small>`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
 }
 function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
   if (!R.vip) return ''; const paid = R.paid || 0, lv = R.vip.filter(t => paid >= t.thb).length, nx = R.vip[lv];
@@ -8709,14 +8709,14 @@ function topupHtml() {
   if (!R.methods[paySel.m]) paySel.m = Object.keys(R.methods)[0];
   const ofn = G.outfitDefs?.angel ? (me.gender === 'f' && G.outfitDefs.angel.nf ? G.outfitDefs.angel.nf : G.outfitDefs.angel.name) : 'ชุดเทวดา';
   const vipLeft = R.vipT > Date.now() + clockOff ? Math.ceil((R.vipT - Date.now() - clockOff) / 86400e3) : 0;
-  const card = p => { const on = p.id === paySel.pack, ok = avail(p), bon = !p.kind && R.first ? Math.round(p.gems * R.bonus) : 0;
-    const head = p.kind === 'card' ? `<b style="font-size:15px">💳 บัตรรายเดือน</b><b style="font-size:17px">รวม 💎${p.total}</b><small>💎${p.gems} ทันที + 💎${p.daily}/วัน × ${p.days} วัน<br>ถ้าซื้อเพชรแยก ~${p.worth} LC · <b style="color:var(--good)">คุ้มกว่า 4 เท่า!</b>${me.card ? `<br>✅ มีอยู่ เหลือ ${Math.ceil((me.card.until - Date.now() - clockOff) / 864e5)} วัน (ซื้อเพิ่มต่ออายุ)` : ''}</small>`
-      : p.kind === 'pass' ? `<b style="font-size:26px">🎟️</b><b style="font-size:15px">👑 พาสเมืองพรีเมียม</b><small>${!R.tpOn ? '⏳ เริ่ม 1 ธ.ค.' : R.prem && !paySel.to ? '✅ มีแล้วเดือนนี้' : R.pLate ? '🎁 ซื้อช่วงนี้ได้พาสเดือนหน้าด้วย!' : 'รางวัล 30 ขั้น · 💎350+ ไข่ 4 ใบ · รับย้อนหลังได้'}</small>`
-      : p.kind === 'starter' ? `<b style="font-size:26px">🎁</b><b style="font-size:15px">แพ็กมือใหม่</b><small>${R.stBuy ? '✅ ซื้อไปแล้ว' : `💎${p.gems} + 🥚×${p.eggs} · ครั้งเดียว`}</small>`
-      : p.kind === 'title' ? `<canvas class="ppCv" data-pp="title"></canvas><b style="font-size:15px">💖 ฉายาพิเศษ</b><div>${titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8)}</div><small>30 วัน · สีวิ้งวับ${vipLeft ? ` · เหลือ ${vipLeft} วัน (ต่ออายุได้)` : ''}</small>`
-      : p.kind === 'outfit' ? `<canvas class="ppCv" data-pp="angel"></canvas><b style="font-size:15px">😇 ${esc(ofn)}</b><small>${ok ? 'ชุดพิเศษ + ออร่า · ไม่มีขายในร้าน' : '✅ คุณมีชุดนี้แล้ว'}</small>`
-      : `<b style="font-size:18px">💎${p.gems}</b>${bon ? `<small style="color:var(--good)">+${bon} โบนัส</small>` : ''}`;
-    return `<button class="item" ${ok ? '' : 'disabled'} style="display:block;text-align:center;${on ? 'border:3px solid #2fa34a;background:#e4ffd6;box-shadow:0 0 0 2px #2fa34a' : ''}" data-m='${JSON.stringify({ fn: 'payPack', id: p.id })}'>${on ? '<small style="color:#2fa34a;font-weight:800">✓ เลือกอยู่</small>' : ''}${head}<div style="font-weight:800">฿${p.thb}</div>${p.tag && !p.kind ? `<small class="tag">${p.tag}</small>` : ''}</button>`; };
+  const card = p => { const on = p.id === paySel.pack, ok = avail(p), bon = !p.kind && R.first ? Math.round(p.gems * R.bonus) : 0, k = p.kind || 'gem';
+    const [ic, nm, mid, sm, rib] = k === 'card' ? ['💳', 'บัตรรายเดือน', `💎${p.total}`, me.card ? `✅ เหลือ ${Math.ceil((me.card.until - Date.now() - clockOff) / 864e5)} วัน · ซื้อต่ออายุ` : `💎${p.gems} ทันที + 💎${p.daily}/วัน × ${p.days}`, 'คุ้ม ×4']
+      : k === 'pass' ? ['🎟️', 'พาสพรีเมียม', '30 ขั้น', !R.tpOn ? '⏳ เริ่ม 1 ธ.ค.' : R.prem && !paySel.to ? '✅ มีแล้วเดือนนี้' : R.pLate ? '🎁 ได้พาสเดือนหน้าด้วย!' : '💎350+ · 🥚×4 · รับย้อนหลังได้', 'ฮิต']
+      : k === 'starter' ? ['🎁', 'แพ็กมือใหม่', `💎${p.gems} + 🥚×${p.eggs}`, R.stBuy ? '✅ ซื้อไปแล้ว' : 'ซื้อได้ครั้งเดียว', 'มือใหม่']
+      : k === 'title' ? ['<canvas class="ppCv" data-pp="title"></canvas>', 'ฉายาพิเศษ', titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8), `30 วัน · สีวิ้งวับ${vipLeft ? ` · เหลือ ${vipLeft} วัน` : ''}`, '']
+      : k === 'outfit' ? ['<canvas class="ppCv" data-pp="angel"></canvas>', esc(ofn), '', ok ? 'ชุดพิเศษ + ออร่า · ไม่มีขายในร้าน' : '✅ คุณมีชุดนี้แล้ว', '']
+      : ['💎', '', `💎${p.gems}`, bon ? `<b style="color:var(--good)">+${bon} โบนัส</b>` : '', p.tag || ''];
+    return `<button class="item shopT k-${k}${on ? ' on' : ''}" ${ok ? '' : 'disabled'} data-m='${JSON.stringify({ fn: 'payPack', id: p.id })}'>${rib ? `<i class="rib">${rib}</i>` : ''}${on ? '<i class="ck">✓</i>' : ''}<span class="ic">${ic}</span>${nm ? `<b class="nm2">${nm}</b>` : ''}${mid ? `<b class="mid">${mid}</b>` : ''}${sm ? `<small>${sm}</small>` : ''}<span class="pz">฿${p.thb}</span></button>`; };
   const special = R.packs.filter(p => p.kind), gems = R.packs.filter(p => !p.kind);
   const what = o => (o.pack === 'tpass' ? '🎟️ พาสเมือง' : o.pack === 'starter' ? '🎁 แพ็กมือใหม่' : o.pack === 'month' ? '💳 บัตรรายเดือน' : o.pack === 'vip' ? '💖 ฉายาพิเศษ 30 วัน' : o.pack === 'angel' ? '😇 ' + ofn : `💎${o.gems}${o.bonus ? ` +${o.bonus}` : ''}`) + (o.tn ? ` 🎁 ให้ ${esc(o.tn)}` : '');
   const cs = me.contacts || []; if (paySel.to && !cs.some(c => c.p === paySel.to)) paySel.to = '';
@@ -8733,14 +8733,16 @@ function topupHtml() {
       <button type="button" class="primary big" id="paySlipPick">📷 อัปโหลดสลิป</button><input type="file" id="paySlip" data-ref="${op.ref}" accept="image/*" hidden></div>` : '';
   const got = (paySel.to ? `🎁 ${esc(tn)} ได้ ` : '') + (pk.kind === 'pass' ? 'พาสเมืองพรีเมียม' : pk.kind === 'starter' ? `💎${pk.gems} + ไข่ ${pk.eggs} ใบ` : pk.kind === 'card' ? 'บัตรรายเดือน 💎700' : pk.kind === 'title' ? 'ฉายาพิเศษ 30 วัน' : pk.kind === 'outfit' ? ofn : '💎' + (pk.gems + (R.first && !paySel.to ? Math.round(pk.gems * R.bonus) : 0)));
   return `<h2>💎 ร้านเติมเงิน</h2>${R.sb ? '<div class="jobbox">🧪 โหมดทดสอบ (Sandbox) ไม่ตัดเงินจริง</div>' : ''}
-    <div class="sub">คุณมี 💎${(me?.gems || 0).toLocaleString()}${R.first ? ' · 🎉 เติมเพชรครั้งแรกรับโบนัส +' + Math.round(R.bonus * 100) + '%' : ''}</div>
-    ${vipBox(R)}<div class="secT">✨ ของพิเศษ</div><div class="grid2">${special.map(card).join('')}</div>
-    <div class="secT">💎 เพชร</div><div class="grid2">${gems.map(card).join('')}</div>
-    ${G.treats ? `<div class="secT">👑 เปย์เลี้ยงคนทั้งเมือง (ใช้เพชร 💎)</div><div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
-    ${gift}${box}<div class="sub" style="margin-top:6px">📱 จ่ายด้วยการสแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป</div>
+    <div class="shopBal"><span>คุณมี <b>💎${me?.gemInf ? '∞' : (me?.gems || 0).toLocaleString()}</b></span>${R.first ? `<span class="fb">🎉 เติมครั้งแรก +${Math.round(R.bonus * 100)}%</span>` : ''}</div>
+    <div class="secT">💎 เติมเพชร</div><div class="grid2 shopG">${gems.map(card).join('')}</div>
+    <div class="secT">✨ ของพิเศษ</div><div class="grid2 shopG">${special.map(card).join('')}</div>
+    ${gift}${box}
     <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
     ${B(`📱 ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
-    <small style="opacity:.75">ตรวจสลิปอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
+    <small style="opacity:.75">📱 สแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป · ตรวจอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
+    ${vipBox(R)}
+    <div class="secT">💱 ใช้เพชร</div>${gemSwapBox()}
+    ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
     <div class="sub" style="margin-top:6px;font-size:11.5px">การเติมเงินถือว่ายอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/refund.html" target="_blank">การคืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a></div>
     ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}`;
 }
@@ -9103,6 +9105,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06shopnew', d: '6 ธ.ค.', items: ['💎 ร้านเติมเงินโฉมใหม่ การ์ดสวย กดง่าย เพชรขึ้นก่อน ของพิเศษตามมา', '🏍️ หน้าวินมอไซค์/รถเมล์ใหม่ แยกกลุ่ม ปุ่มใหญ่ กดง่าย', '🏠 แก้บั๊ก: ปุ่มส่งกลับบ้านไม่ขึ้นที่วิน/ป้ายรถเมล์'] },
   { v: '2026-12-06winvillage', d: '6 ธ.ค.', items: ['👥 รายชื่อสมาชิกแก๊งบอกว่าออนไลน์ล่าสุดกี่ชั่วโมง/วันที่แล้ว', '🏍️ วินมอไซค์ในหมู่บ้าน (ข้างประตูกลับเข้าเมือง)', '🏠 ปุ่ม "ส่งกลับบ้าน" ขึ้นที่วิน/ป้ายรถเมล์ทุกจุดแล้ว (ยังไม่มีบ้านจะบอกให้ไปซื้อ/เช่า)'] },
   { v: '2026-12-06night48', d: '6 ธ.ค.', items: ['👽 ห้องลับแอดมิน: คนที่ 1 ได้ 💎50 คนที่ 2 💎25 คนที่ 3 💎10 คนต่อไป 💎1 · แอดมินประกาศลำดับในแชทโลก', '🖼️ แก้บั๊ก: ใส่รูปพื้นหลังหน้าโชว์แล้วรูปไม่ขึ้น', '🌙 ปลาราตรีใหม่อีก 40 ตัว (น้ำจืด ทะเล ใต้ทะเลลึก กุ้งปู และตำนาน) แต่ละตัวมีชั่วโมงออกของตัวเอง ดูได้ในสมุดปลา', '✨ VIP รายเดือน: ระดับไม่หาย แต่ถ้าเดือนนี้เติมครบ (VIP1 ฿50 … VIP5 ฿500) บัตรจะเรืองแสงถึงสิ้นเดือน + ได้เพชรโบนัส', '🕑 ปลาราตรี 8 ตัวแรกปรับเวลาออกใหม่ (บางตัวออกแค่ตีสอง–ตีสี่) และราคาขายขึ้น'] },
   { v: '2026-12-06nightfish', d: '6 ธ.ค.', items: ['💳 ระดับ VIP บนป้ายชื่อและในแชทเป็นบัตรสีตามเลเวล ชื่อในแชทสีตามระดับด้วย (ทองแดง เงิน ทอง ฟ้าเทอร์ควอยซ์ ม่วงชมพู) มีเลขกลางบัตร', '🌙 ปลาราตรีใหม่ 8 ตัว ตกได้แค่ 21:00–04:00: มังกรจันทรา · กระเบนเนบิวลา · ราชาปลาโคมไฟเหวลึก · พญานาคออร์ฟิชดาราจักร · แมงกะพรุนสุริยุปราคา · ฉลามวิญญาณ 03:17 · หมึกยักษ์สุริยันราตรี · มังกรคริสตัลราตรี', '🌙 กลางคืนยาวเท่ากลางวันแล้ว (อย่างละ 21 นาที · 1 วันในเกม = 42 นาที)', '🏍️ กลับบ้านได้ที่วินมอไซค์/ป้ายรถเมล์ (ปุ่ม 🏠 กลับบ้านเอาออกแล้ว)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
@@ -10359,7 +10362,7 @@ function renderPanel(p) {
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();
     case 'gems': return `<h2>💎 เพชร</h2><div class="sub">มีอยู่ ${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')} เม็ด</div><div class="grid2">${B(`🎟️ พาสเมือง${me.tp > 0 ? ` (${me.tp})` : ''}`, { fn: 'openPass' }, 'primary big')}${B('💖 สนับสนุน', { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'big')}${G.pay ? B('💎 เติมเพชร', { fn: 'openTopup' }, 'good big') : ''}</div>`;
-    case 'topup': return topupHtml().replace('</h2>', '</h2>' + gemSwapBox());
+    case 'topup': return topupHtml();
     case 'payadmin': return me.admin ? payAdminHtml() : '';
     case 'profile': {
       const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title) || (me.title === 'vip' && me.vipT > Date.now() + clockOff ? G.payTitle : me.title === 'mod' && me.mod ? { id: 'mod', title: '🛡️ ผู้ดูแลหมู่บ้าน', r: 6 } : null), got = (me.ach || []).length;
@@ -10583,9 +10586,11 @@ function renderPanel(p) {
     case 'transit': {
       const cur = STN(st), stops = (G.stations || []).filter(s => s.type === 'transit');
       const freeNb = nbActive(), fee = freeNb ? 0 : (cur?.fee || 5);
-      const rows = stops.filter(s => s.id !== st).map(s => itemRowRaw(s.icon, esc(s.label), s.kind === 'win' ? 'วินมอเตอร์ไซค์ · ถึงทันที' : 'ป้ายรถเมล์สาย 99 · ถึงทันที', B(fee ? `ไป (${money(fee)})` : 'ไปฟรี! 🌱', { fn: 'transitGo', from: st, to: s.id, kind: cur?.kind || s.kind }, 'primary', !freeNb && me.money < fee))).join('');
-      const home = me.guest ? '' : itemRowRaw('🏠', 'ส่งกลับบ้าน', me.hown ? 'ถึงหน้าบ้านคุณทันที' : 'ยังไม่มีบ้าน (ซื้อ/เช่าที่สำนักงานอสังหาฯ ในหมู่บ้าน)', B(fee ? `กลับบ้าน (${money(fee)})` : 'กลับบ้านฟรี! 🌱', { fn: 'transitGo', from: st, to: 'home', kind: cur?.kind }, 'good', !me.hown || (!freeNb && me.money < fee)));
-      return `<h2>${cur?.icon || '🚌'} ${esc(cur?.label || 'จุดรับส่งรอบเมือง')}</h2><div class="sub">${cur?.kind === 'win' ? '🏍️ ซุ้มวินมอเตอร์ไซค์รับจ้าง · วาร์ปไปจุดสำคัญรอบเมืองได้ทันที' : '🚌 ป้ายรถเมล์สาย 99 · เดินทางประหยัดรอบเมือง'} ${freeNb ? '· <b>ฟรีสำหรับมือใหม่!</b>' : `· ค่าโดยสาร <b>${money(fee)}</b>`}</div><div class="list">${rows}</div>`;
+      const short = s => esc(s.label.replace(/^[^·]*·\s*/, ''));
+      const tile = s => `<button class="trT k-${s.kind}" data-m="${esc(JSON.stringify({ fn: 'transitGo', from: st, to: s.id, kind: cur?.kind || s.kind }))}" ${!freeNb && me.money < fee ? 'disabled' : ''}><span class="ic">${s.icon}</span><b>${short(s)}</b><span class="pz">${fee ? money(fee) : 'ฟรี 🌱'}</span></button>`;
+      const grp = (k, t) => { const L = stops.filter(s => s.id !== st && s.kind === k).sort((x, y) => x.label.localeCompare(y.label, 'th')); return L.length ? `<div class="secT">${t}</div><div class="grid2 trG">${L.map(tile).join('')}</div>` : ''; };
+      const home = me.guest ? '' : `<button class="trHome" data-m="${esc(JSON.stringify({ fn: 'transitGo', from: st, to: 'home', kind: cur?.kind }))}" ${!me.hown || (!freeNb && me.money < fee) ? 'disabled' : ''}><span class="ic">🏠</span><span class="nm"><b>ส่งกลับบ้าน</b><small>${me.hown ? 'ถึงหน้าบ้านคุณทันที' : 'ยังไม่มีบ้าน · ซื้อ/เช่าที่สำนักงานอสังหาฯ ในหมู่บ้าน'}</small></span><span class="pz">${fee ? money(fee) : 'ฟรี 🌱'}</span></button>`;
+      return `<h2>${cur?.icon || '🚌'} ${esc(cur?.label || 'จุดรับส่งรอบเมือง')}</h2><div class="sub">${cur?.kind === 'win' ? '🏍️ ซุ้มวินมอเตอร์ไซค์ · ถึงทันที' : '🚌 ป้ายรถเมล์สาย 99 · ถึงทันที'} ${freeNb ? '· <b>ฟรีสำหรับมือใหม่!</b>' : `· ค่าโดยสาร <b>${money(fee)}</b>`}</div>${home}${grp('win', '🏍️ วินมอไซค์')}${grp('bus', '🚌 รถเมล์สาย 99')}`;
     }
     case 'stalls': {
       const V = window.STALLSV || { list: [], mine: null, atSq: 0 };
