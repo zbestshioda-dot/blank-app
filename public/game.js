@@ -970,7 +970,7 @@ function handle(m) {
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
-      wd = m.d && wd ? { ...wd, ...m } : m; clockOff = m.now - Date.now(); if (m.dayMs) G.dayMs = m.dayMs; paintEvent(); if (wd.fest) festCardSoon();
+      wd = m.d && wd ? { ...wd, ...m } : m; if (m.mkd) wd.mk = { ...wd.mk, ...m.mkd }; clockOff = m.now - Date.now(); if (m.dayMs) G.dayMs = m.dayMs; paintEvent(); if (wd.fest) festCardSoon();
       if (!m.d || Object.keys(m).some(k => k !== 't' && k !== 'd' && k !== 'now' && k !== 'on')) refreshPanel();
       if (m.houses) { const hs = JSON.stringify(m.houses.map(h => [h[2], h[7], h[8], h[9], h[15]])); if (G && hs !== lastHouses) { lastHouses = hs; layoutFurniture(); } }
       if (m.condo) { const cs = JSON.stringify(m.condo); if (G && cs !== lastCondo) { lastCondo = cs; layoutFurniture(); } }   // 🏢 who is in which condo room, in what style
@@ -9262,6 +9262,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06crowdlag', d: '6 ธ.ค.', items: ['📱 ตอนคนเยอะลื่นขึ้น: รายชื่อคนออนไลน์ส่งไม่เกินวิละครั้ง และราคาตลาดส่งเฉพาะของที่เปลี่ยน (เดิมก้อนใหญ่ทุกครั้ง)'] },
   { v: '2026-12-06iplag', d: '6 ธ.ค.', items: ['📱 มือถือ (โดยเฉพาะ iPhone) ลื่นขึ้น: ปุ่ม/ป้าย VIP ที่เรืองแสงกระพริบตลอด เปลี่ยนเป็นเรืองแสงนิ่ง ไม่ต้องวาดใหม่ทุกเฟรม'] },
   { v: '2026-12-06tradeui', d: '6 ธ.ค.', items: ['🤝 หน้าแลกเปลี่ยนใหม่! ของเป็นช่องเล็ก ๆ มีช่องค้นหา แตะเพื่อใส่ แตะฝั่งคุณเพื่อเอาออก'] },
   { v: '2026-12-06notax2', d: '6 ธ.ค.', items: ['💸 เอาภาษีออกจากเกมแล้ว! รายได้ทุกบาทเข้ากระเป๋าเต็ม ๆ (ขายหุ้นได้กำไรยังเสียภาษี 15% เหมือนเดิม)', '👔 พนักงานบริษัท: ส่งเอกสารครบ 4 งาน นับเป็น 1 วันทำงานทันที (ความสำเร็จ "เข้างานครบ" ขึ้นแล้ว)', '🎒 แก้บั๊ก: พิมพ์ค้นหาในกระเป๋าแล้วช่องของหดเหลือแถบเดียว', '🎂 แก้บั๊ก: อวยพรวันเกิดพนักงานร้านได้แล้ว'] },

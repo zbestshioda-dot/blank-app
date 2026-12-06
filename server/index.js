@@ -6910,7 +6910,7 @@ const castPub = a => a.cast ? ({ wait: 1, bite: 2, fight: 3 })[a.cast.state] || 
 // many things change the roster in one moment (a whole tick can call this dozens of times): send it at most ~4 times a second.
 // (every fishing bite and title change resends the whole town to every phone: at 60 ms a busy evening was megabytes a second)
 let rosterQ = null;
-function sendRoster() { if (!rosterQ) rosterQ = setTimeout(sendRosterNow, 250); }
+function sendRoster() { if (!rosterQ) rosterQ = setTimeout(sendRosterNow, 1000); }   // the whole online list to everyone: at most once a second (it was 4×/s in a busy town: big data + a hitch on phones)
 function sendRosterNow() {
   rosterQ = null;
   const all = [...online.values()].map(a => ({ ...pubInfo(a), x: a.x, y: a.y, f: a.f, _h: hidden(a) })), npc = npcs.filter(npcVisible).map(npcInfo);
@@ -6970,7 +6970,7 @@ function wdDelta(t) {
   const v = worldView(), out = { t: 'wd', d: 1, now: v.now }; let n = 0;
   for (const k in v) {
     if (k === 't' || k === 'now') continue;
-    if (k === 'mk') { const L = JSON.stringify(Object.entries(v.mk).map(([i, x]) => x.n ? [i, x.best, x.n] : 0).filter(Boolean)); if (t > mkAt || L !== wdSent.mkL) { mkAt = t + 15000; wdSent.mkL = L; out.mk = v.mk; n++; } continue; }
+    if (k === 'mk') { const L = JSON.stringify(Object.entries(v.mk).map(([i, x]) => x.n ? [i, x.best, x.n] : 0).filter(Boolean)); if (t > mkAt || L !== wdSent.mkL) { mkAt = t + 15000; wdSent.mkL = L; const I = wdSent.mkI || (wdSent.mkI = {}), ch = {}; let c = 0; for (const i in v.mk) { const j = JSON.stringify(v.mk[i]); if (I[i] !== j) { I[i] = j; ch[i] = v.mk[i]; c++; } } if (c) { out.mkd = ch; n++; } } continue; }   // only the items whose prices changed (the whole table was ~55 KB to every player)
     const s = JSON.stringify(v[k]);
     if (s !== wdSent[k]) { wdSent[k] = s; out[k] = v[k]; if (k !== 'on') n++; }
   }
