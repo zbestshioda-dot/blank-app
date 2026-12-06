@@ -9147,7 +9147,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06thaitown', d: '6 ธ.ค.', items: ['🇹🇭 เมืองแต่งใหม่สไตล์ไทย! มะพร้าวริมหาด ราชพฤกษ์ริมถนน รถเข็นขายของ แผงผลไม้ ศาลพระภูมิ โคมแดง บัวในทะเลสาบ', '🥚 แก้อีสเตอร์เอ้ก "เงินเหลือ 0 LC": ฝากธนาคาร/โอน/ให้ของจนเหลือ 0 ก็ได้แล้ว (เดิมได้แค่ตอนซื้อของ)'] },
+  { v: '2026-12-06zerocash', d: '6 ธ.ค.', items: ['🥚 แก้อีสเตอร์เอ้ก "เงินเหลือ 0 LC": ฝากธนาคาร/โอน/ให้ของจนเหลือ 0 ก็ได้แล้ว (เดิมได้แค่ตอนซื้อของ)'] },
   { v: '2026-12-06tryx', d: '6 ธ.ค.', items: ['👀 ดูตัวอย่างก่อนซื้อ! แตะรูปรถในโชว์รูม / สีในอู่ทำสี / เฟอร์นิเจอร์ เห็นตัวละครเราขี่รถหรือยืนข้างของจริงด้านบน'] },
   { v: '2026-12-06carpaint', d: '6 ธ.ค.', items: ['🎨 อู่ช่างเปี๊ยกรับทำสีรถแล้ว! กดค้างปุ่ม 🛵 → 🎨 ทำสี เลือกได้ 8 สี ทุกคนเห็นสีใหม่บนถนน'] },
   { v: '2026-12-06fishcook', d: '6 ธ.ค.', items: ['🎣 เมนูใหม่ 8 จานจากปลาที่ตกได้เอง! ต้มยำกุ้ง หมึกย่าง ข้าวผัดปู แกงส้มปลาช่อน สเต็กแซลมอน ยำทูน่า ฯลฯ ทำที่ครัวใหญ่ กินแล้วได้บัฟ'] },
@@ -11029,10 +11029,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v60').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v59').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v60';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v59';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
