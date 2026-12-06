@@ -1,6 +1,7 @@
 'use strict';
 // 🐞 bug reports over HTTP for the dev tool (skill "แก้บัค"): GET /api/bugs lists the open reports, GET /api/bugs/img?t=&login= one screenshot,
 // POST /api/bugs/done {t, login, text?} marks one fixed and mails the reporter. Needs header "Authorization: Bearer <BUG_TOKEN>";
+// GET /api/bugs/stats = the God mode 📊 graphs data (adminStats).
 // without a BUG_TOKEN (20+ chars) on the server the whole API answers 404.
 const crypto = require('crypto');
 const authed = (req, token) => {
@@ -17,6 +18,7 @@ function handle(req, res, url, o) {
   if (!authed(req, o.token)) { out(404, { err: 'not found' }); return true; }
   const q = new URL(req.url, 'http://x').searchParams, bugs = o.bugs();
   if (url === '/api/bugs' && req.method === 'GET') { out(200, open(bugs)); return true; }
+  if (url === '/api/bugs/stats' && req.method === 'GET' && o.stats) { out(200, o.stats()); return true; }   // 📊 God mode วัดผล numbers (totals only)
   if (url === '/api/bugs/img' && req.method === 'GET') {
     const mt = /^data:(image\/\w+);base64,(.*)$/.exec(find(bugs, q.get('t'), q.get('login'))?.img || '');
     if (!mt) out(404, { err: 'no image' }); else out(200, Buffer.from(mt[2], 'base64'), mt[1]);

@@ -9400,7 +9400,7 @@ const server = http.createServer((req, res) => {
     if (!mt) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': mt[1], 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(Buffer.from(mt[2], 'base64'));
   }
-  if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
+  if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name, stats: adminStats })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
   if (url === '/api/loginhelp' && req.method === 'POST') {   // 🆘 can't get in / forgot PIN, sent from the login page (rules in loginhelp.js)
     let body = ''; req.on('data', c => { body += c; if (body.length > 4096) req.destroy(); });
     req.on('end', () => {
