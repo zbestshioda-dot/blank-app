@@ -5569,9 +5569,9 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };
   const icon = p.red ? '🦹' : p.umb ? '☂️' : p.keeper ? p.icon : p.c === 'waiter' ? '🍽️' : p.staff || p.wk ? CAREER_ICON(p.c) || '💬' : p.npc ? '🏘️' : CAREER_ICON(p.c);
   const admTag = p.adm && !p.ap;   // an admin can switch the coloured name tag off (God panel)
-  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? '👑' + p.vl : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
+  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? (admTag ? '👑' + p.vl : '\u0001') : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
   if (admTag) premiumName(label, px, top - TS * .22, t);
-  else sign(label, px, top - TS * .22, { size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
+  else sign(label, px, top - TS * .22, { vl: p.vl, size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
   if (p.afk) sign('💤 ไม่อยู่', px, top + TS * .12, { size: TS * .2, bg: 'rgba(60,60,80,.85)' });
   // stack the labels from their real pixel sizes so they never overlap: name → gang tag → title, 3px apart
   const nY = top - TS * .22, nFs = Math.max(10, Math.round(TS * (admTag ? .29 : .27))), GAP = 3;
@@ -9103,7 +9103,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06nightfish', d: '6 ธ.ค.', items: ['🌙 ปลาราตรีใหม่ 8 ตัว ตกได้แค่ 21:00–04:00: มังกรจันทรา · กระเบนเนบิวลา · ราชาปลาโคมไฟเหวลึก · พญานาคออร์ฟิชดาราจักร · แมงกะพรุนสุริยุปราคา · ฉลามวิญญาณ 03:17 · หมึกยักษ์สุริยันราตรี · มังกรคริสตัลราตรี', '🌙 กลางคืนยาวเท่ากลางวันแล้ว (อย่างละ 21 นาที · 1 วันในเกม = 42 นาที)', '🏍️ กลับบ้านได้ที่วินมอไซค์/ป้ายรถเมล์ (ปุ่ม 🏠 กลับบ้านเอาออกแล้ว)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
+  { v: '2026-12-06nightfish', d: '6 ธ.ค.', items: ['💳 ระดับ VIP บนป้ายชื่อเป็นบัตรสีตามเลเวล (ทองแดง เงิน ทอง ฟ้าเทอร์ควอยซ์ ม่วงชมพู) มีเลขกลางบัตร', '🌙 ปลาราตรีใหม่ 8 ตัว ตกได้แค่ 21:00–04:00: มังกรจันทรา · กระเบนเนบิวลา · ราชาปลาโคมไฟเหวลึก · พญานาคออร์ฟิชดาราจักร · แมงกะพรุนสุริยุปราคา · ฉลามวิญญาณ 03:17 · หมึกยักษ์สุริยันราตรี · มังกรคริสตัลราตรี', '🌙 กลางคืนยาวเท่ากลางวันแล้ว (อย่างละ 21 นาที · 1 วันในเกม = 42 นาที)', '🏍️ กลับบ้านได้ที่วินมอไซค์/ป้ายรถเมล์ (ปุ่ม 🏠 กลับบ้านเอาออกแล้ว)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
   { v: '2026-12-06misfix', d: '6 ธ.ค.', items: ['🔀 ภารกิจอาชีพไม่ค้างตอน "เหตุการณ์ไม่คาดคิด" แล้ว (มีปุ่มกดเลือกเสมอ ไม่มีลูกศรหลอก)', '🛵 ไรเดอร์มีแอป 🛵 ไรเดอร์ บนหน้าจอมือถือแล้ว', '💰 แถบอาชีพบอกโบนัสรายได้จากอุปกรณ์และสัตว์เลี้ยงด้วย'] },
   { v: '2026-12-06bedfix', d: '6 ธ.ค.', items: ['🛏️ นอนเตียงในบ้านได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '👥 งานใหญ่ไม่บังประตูวัดแล้ว กดเข้าวัดได้ · ไม่มีใครช่วย 5 นาทีงานหายเอง'] },
   { v: '2026-12-06gear', d: '6 ธ.ค.', items: ['🎁 ทุกคนได้อุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ เปลี่ยนอาชีพได้ทันที (+1 ขาย/แลกไม่ได้)', '🧩 ตลาด: ชิ้นส่วนแบ่งหมวดตามอาชีพ (อาชีพเราขึ้นก่อน) มีป้ายบอกความหายาก', '🌈 กรอบไอเทมมีสีตามความหายาก: เทา เขียว ฟ้า ม่วง ส้ม'] },
@@ -10924,19 +10924,33 @@ function shade(hex, f) {
 }
 const signCache = new Map();
 try { document.fonts?.ready?.then(() => { signCache.clear(); textWCache.clear(); }); document.fonts?.addEventListener?.("loadingdone", () => { signCache.clear(); textWCache.clear(); }); } catch { }   // Safari draws blank text while a web font loads: redraw the tags once fonts arrive
+// 💳 VIP level card in the name tag: a little bank card coloured by level, the number in the middle
+const VIP_CARD = [null, ['#e7a35f', '#9c5a1f'], ['#eef2f7', '#98a3b3'], ['#ffe066', '#d99a00'], ['#7ff0e0', '#1ea89a'], ['#ff8be0', '#8b5cff']];
+function vipCard(g, x, y, w, fs, lv) {
+  const [c1, c2] = VIP_CARD[Math.min(5, Math.max(1, lv | 0))], h = fs * 1.02, t = y - h / 2 + fs * .04;
+  const gr = g.createLinearGradient(x, t, x + w, t + h); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+  g.save(); g.fillStyle = gr; g.beginPath(); g.roundRect(x, t, w, h, h * .18); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 1, t + h * .14, w - 2, h * .14);   // magnetic stripe
+  g.font = `900 ${Math.round(fs * .82)}px 'Mitr','Noto Sans Thai',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineJoin = 'round'; g.lineWidth = Math.max(2, fs * .2); g.strokeStyle = 'rgba(40,24,8,.85)'; g.strokeText(String(lv), x + w / 2, t + h * .6); g.fillStyle = '#fff'; g.fillText(String(lv), x + w / 2, t + h * .6);
+  g.restore();
+}
 function sign(text, x, y, o = {}) {
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * 1.55;
-  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${DPR}`;
+  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
     ctx.font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`;
-    const w = textW(text) + fs * .9, pad = 2;
+    const parts = text.split('\u0001'), CW = fs * 1.5, w = textW(parts.join('')) + (parts.length - 1) * (CW + 4) + fs * .9, pad = 2;   // \u0001 = 💳 VIP card
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
     const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
     g.font = ctx.font; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = o.bg || 'rgba(58,36,20,.88)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
     if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
-    g.fillStyle = o.color || '#fff'; g.fillText(text, 0, fs * .04);
+    g.fillStyle = o.color || '#fff';
+    if (parts.length < 2) g.fillText(text, 0, fs * .04);
+    else { g.textAlign = 'left'; let x = -w / 2 + fs * .45; parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x, fs * .04); x += textW(t); if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl); x += CW + 4; } }); }
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
     signCache.set(key, c);
   }
