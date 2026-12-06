@@ -287,5 +287,9 @@ const ART = {
   nuan: [[0, 1, 't_nuan_5'], [1, 1, 't_nuan_13'], [3, 0, 't_nuan_18'], [4, 0, 't_nuan_22'], [5, 1, 't_nuan_31'], [6, 1, 't_nuan_36'], [7, 1, 't_nuan_39'], [8, 1, 't_nuan_43']],
   tonkla: [[0, 1, 't_tonkla_5'], [1, 1, 't_tonkla_10'], [2, 0, 't_tonkla_15'], [3, 1, 't_tonkla_28'], [4, 0, 't_tonkla_32'], [5, 2, 't_tonkla_38'], [7, 1, 't_tonkla_56'], [9, 3, 't_tonkla_71']],
   joe: [[0, 0, 't_joe_2'], [1, 1, 't_joe_7'], [3, 0, 't_joe_13'], [4, 1, 't_joe_24'], [5, 1, 't_joe_28'], [7, 0, 't_joe_35'], [8, 1, 't_joe_46'], [9, 0, 't_joe_48']],
+  d_detective: [[0, 1, 't_detective_5'], [3, 0, 't_detective_15'], [5, 0, 't_detective_24'], [6, 1, 't_detective_28'], [7, 0, 't_detective_30'], [8, 0, 't_detective_39'], [9, 0, 't_detective_40']],
+  d_guide: [[0, 0, 't_guide_2'], [1, 0, 't_guide_5'], [2, 0, 't_guide_14'], [4, 0, 't_guide_20'], [6, 0, 't_guide_26'], [7, 1, 't_guide_30'], [8, 1, 't_guide_39'], [9, 0, 't_guide_41']],
+  d_doctor: [[0, 1, 't_doctor_5'], [2, 1, 't_doctor_13'], [3, 1, 't_doctor_15'], [4, 0, 't_doctor_17'], [5, 1, 't_doctor_24'], [7, 0, 't_doctor_32'], [8, 1, 't_doctor_38'], [9, 0, 't_doctor_40']],
+  d_fortune: [[0, 1, 't_fortune_5'], [1, 1, 't_fortune_7'], [3, 0, 't_fortune_15'], [4, 1, 't_fortune_18'], [5, 1, 't_fortune_21'], [7, 1, 't_fortune_30'], [8, 1, 't_fortune_36'], [9, 0, 't_fortune_39']],
 };
 for (const [o, l] of Object.entries(ART)) for (const [c, st, bg] of l) { const x = module.exports[o]?.ch[c]?.steps[st]; if (x) x.bg = bg; }
