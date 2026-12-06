@@ -891,17 +891,18 @@ setInterval(() => {
 }, 2000);
 function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
   if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; } else if (o.t === 'act' && panel?.ph) o.ph = 1;
-  if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+  if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else if (G && o.t === 'act' && !send.warn) { send.warn = 1; setTimeout(() => send.warn = 0, 3000); toast('ยังไม่เชื่อมต่อ ลองอีกครั้ง', '📡', false); } }
 let fixId = 0;                          // the server's last position correction we have applied
 const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
 
 function handle(m) {
   switch (m.t) {
-    case 'loginfail': if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
+    case 'loginfail': if (G) { toast(m.msg, '⚠️', false); setTimeout(() => location.reload(), 2500); }   // in town already (a reconnect was refused): back to the login screen, never a frozen town
+      if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
     case 'newchar':     // new ID: pick gender + first shirt once
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
       $('#createName').textContent = 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
-    case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); break;
+    case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
     case 'init': try { if (localStorage.getItem('lt_ref') && m.relog) setTimeout(() => send({ t: 'refcode' }), 1500); } catch {}
       if (G && G.build && m.build !== G.build) $('#updBar').classList.remove('hidden');
       if (restartAt) { restartAt = 0; restartBar(false); toast('อัปเดตเสร็จแล้ว เล่นต่อได้เลย', '✨'); }     // a new version was deployed
@@ -1826,13 +1827,13 @@ function wedHtml(st, phone) {
 let CAL = null;
 function calHtml() {
   const C = CAL; if (!C) return '<h2>📅 กิจกรรม</h2><div class="sub">กำลังโหลด...</div>';
-  const left = t => { const m = Math.max(0, Math.round((t - Date.now()) / 60000)); return m < 60 ? `อีก ${m} นาที` : m < 1440 ? `อีก ${Math.floor(m / 60)} ชม. ${m % 60} นาที` : `อีก ${Math.floor(m / 1440)} วัน ${Math.floor(m % 1440 / 60)} ชม.`; };
+  const left = t => { const m = Math.max(0, Math.round((t - (Date.now() + clockOff)) / 60000)); return m < 60 ? `อีก ${m} นาที` : m < 1440 ? `อีก ${Math.floor(m / 60)} ชม. ${m % 60} นาที` : `อีก ${Math.floor(m / 1440)} วัน ${Math.floor(m % 1440 / 60)} ชม.`; };
   const row = (ic, title, sub, btn) => `<div class="item"><div class="em">${ic}</div><div class="nm"><b>${title}</b><small>${sub}</small></div>${btn || ''}</div>`;
-  const day = 864e5, soon = C.fc.end || C.fc.at - Date.now() < 3600e3, wk = C.weekEnd - Date.now() < day;   // "now" = running, or starting / closing within the hour / day
+  const day = 864e5, soon = C.fc.end || C.fc.at - (Date.now() + clockOff) < 3600e3, wk = C.weekEnd - (Date.now() + clockOff) < day;   // "now" = running, or starting / closing within the hour / day
     const rows = [[soon, row('🎣', C.fc.end ? '<span style="color:#e05555">กำลังแข่งตกปลา!</span>' : 'แข่งตกปลา ทุกวัน 20:00', C.fc.end ? `จบ${left(C.fc.end)} · ไปที่ท่าตกปลาเลย` : `เริ่ม${left(C.fc.at)} · ปลาตัวหนักสุดชนะ ${money(C.prize)}`)],
     [wk, row('🏆', 'ประมูลประจำสัปดาห์', C.auc ? `${esc(C.auc.name)} · ${C.auc.bid ? `${money(C.auc.bid)} โดย ${esc(C.auc.by)}` : 'ยังไม่มีคนเสนอ'} · ปิด${left(C.weekEnd)}` : 'ของชุดนี้ขายหมดแล้ว', B('ดู', { fn: 'openAuc' }))],
     [wk, row('🏡', 'ประกวดบ้านสวย', `${C.home ? `นำอยู่: ${esc(C.home.n)} ❤️ ${C.home.hearts}` : 'ยังไม่มีใครได้หัวใจ'} · ตัดสิน${left(C.weekEnd)}`, B('ดู', { fn: 'openHomes' }))],
-    [C.lotto - Date.now() < 3600e3, row('🎟️', 'หวยเมือง', `ออก${left(C.lotto)}`)],
+    [C.lotto - (Date.now() + clockOff) < 3600e3, row('🎟️', 'หวยเมือง', `ออก${left(C.lotto)}`)],
     [C.xmas, row('🔨', 'โรงช่างคราฟ', C.xmas ? '🎄 เดือนนี้มีเกล็ดหิมะ ❄️ + สูตรคริสต์มาส!' : 'ลานหญ้าตรงข้ามธนาคาร · 🎄 สูตรคริสต์มาสเปิด 1 ธ.ค.')],
   ];
   const now = rows.filter(r => r[0]).map(r => r[1]).join(''), rest = rows.filter(r => !r[0]).map(r => r[1]).join('');
@@ -5924,7 +5925,7 @@ function refreshPanel(force) {
   const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
   const openD = [...body.querySelectorAll('details[open] > summary')].map(e => e.textContent.trim());   // sections the player opened stay open (they used to snap shut on every refresh)
   body.innerHTML = html; bindPanel(body); panelFind(body);
-  if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(sm.textContent.trim())) sm.parentElement.open = true;
+  if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(sm.textContent.trim()) || openD.includes(window.tr?.(sm.textContent.trim()))) sm.parentElement.open = true;
   body.parentElement.scrollTop = scroll;
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
@@ -6271,7 +6272,7 @@ function fairPlay(m) {
 // the town's own), Lanna lanterns and string lights by the landing, sky lanterns rising over the temple; event tile + panels
 let LKV = null, LKJ = null, LKIMG = null, lkAsked = false;
 const LKF = [], LKS = [];
-const lkOnC = () => !!G?.lk && Date.now() >= G.lk.start && Date.now() <= G.lk.end;
+const lkOnC = () => !!G?.lk && (Date.now() + clockOff) >= G.lk.start && (Date.now() + clockOff) <= G.lk.end;
 const lkImgReady = () => !!(LKJ && LKIMG);
 function lkLoad() { if (lkAsked) return; lkAsked = true; fetch('assets/loykrathong.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { LKJ = j; LKIMG = im; }; im.src = 'assets/loykrathong.webp?v=1'; }).catch(() => { lkAsked = false; }); }
 function lkUi() {
@@ -6362,7 +6363,7 @@ function drawLk(e, X, Y, t) {
 setInterval(() => { if (G && lkOnC()) { lkUi(); } }, 60e3);
 // ------------------------------------------------------------------ 🎁 the 7-day login event: a gift tile under the phone and its panel
 let EV7 = null;
-const ev7Ready = () => !!EV7 && EV7.n > EV7.got && Date.now() <= EV7.end;
+const ev7Ready = () => !!EV7 && EV7.n > EV7.got && (Date.now() + clockOff) <= EV7.end;
 function ev7Ui() {
   const b = $('#ev7Btn'); if (!b || !EV7) return;
   b.classList.toggle('hidden', !(EV7.on && EV7.got < 7 || ev7Ready()));
@@ -6376,14 +6377,14 @@ setInterval(() => { if (G && EV7?.on) send({ t: 'ev7' }); }, 10 * 60e3);   // st
 function ev7Html() {
   const e = EV7; if (!e) { send({ t: 'ev7' }); return '<h2>🎁 กิจกรรม</h2><div class="sub">กำลังโหลด…</div>'; }
   const end = new Date(e.end + 7 * 3600e3), ends = `${end.getUTCDate()} ${['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][end.getUTCMonth()]}`;
-  const leftD = Math.max(0, Math.ceil((e.end - Date.now()) / 86400e3));
+  const leftD = Math.max(0, Math.ceil((e.end - (Date.now() + clockOff)) / 86400e3));
   const cell = (r, i) => {
     const s = i < e.got ? 'got' : i < e.n ? 'ready' : 'lock';
     const what = r.money ? ['💰', `${r.money.toLocaleString()} LC`] : r.gems ? ['💎', `${r.gems} เพชร`] : r.egg ? ['🥚', 'ไข่สัตว์เลี้ยง'] : ['🎽', 'ชุดกันหนาว'];
     if (r.outfit) return `<div class="ev7Cell big ${s}"><small>วันที่ 7 · รางวัลใหญ่</small><canvas data-of="${r.outfit}" data-og="m" width="72" height="96"></canvas><canvas data-of="${r.outfit}" data-og="f" width="72" height="96"></canvas><br><b>ชุดไหมพรมกันหนาว</b></div>`;
     return `<div class="ev7Cell ${s}"><small>วันที่ ${i + 1}</small><i>${what[0]}</i>${what[1]}</div>`;
   };
-  const can = ev7Ready(), done = e.got >= 7, over = Date.now() > e.end;
+  const can = ev7Ready(), done = e.got >= 7, over = (Date.now() + clockOff) > e.end;
   return `<h2>🎁 ${esc(e.title)}</h2>
     <div class="ev7Ban"><div class="ev7Txt"><small>❄️ กิจกรรมฤดูหนาว · ถึง ${ends}</small><b>ล็อกอิน 7 วัน</b><span>รับชุดไหมพรมกันหนาวฟรี!</span></div><canvas data-of="winter" data-og="m" width="72" height="96"></canvas><canvas data-of="winter" data-og="f" width="72" height="96"></canvas></div>
     <div class="sub">เข้าเกมวันไหนก็ได้ ไม่ต้องติดกัน ครบ 7 วันรับชุดเลย · ล็อกอินแล้ว <b>${e.n}/7</b> วัน${e.today ? ' (วันนี้นับแล้ว ✔)' : ''} · ${over ? '⌛ หมดเวลาแล้ว' : `เหลือเวลาอีก ${leftD} วัน`}</div>
@@ -7091,7 +7092,7 @@ function riftHud() {
     document.body.appendChild(el);
   }
   const pct = Math.max(0, Math.min(100, Math.round((RIFT.hp / Math.max(1, RIFT.maxHp)) * 100)));
-  const sec = Math.max(0, Math.ceil((RIFT.endAt - Date.now()) / 1000));
+  const sec = Math.max(0, Math.ceil((RIFT.endAt - (Date.now() + clockOff)) / 1000));
   const mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
   el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🌑 รอยแยก 03:17 · น้ำพุกลางเมือง</b><span>⏱️ ${mm}:${ss}</span></div>
     <div style="height:8px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#c084fc,#f59e0b)"></div></div>
@@ -8455,14 +8456,14 @@ function fcChip() {
   let c = $('#fcChip');
   if (!c) { c = document.createElement('button'); c.id = 'fcChip'; c.onclick = () => openPanel({ kind: 'fishcomp' }); document.body.appendChild(c); makeDrag(c, 'lt_fcchip'); }
   if (!FCS.on) { c.classList.add('hidden'); return; }
-  const left = Math.max(0, FCS.end - Date.now() - (G?.toff || 0)), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
+  const left = Math.max(0, FCS.end - (Date.now() + clockOff) - (G?.toff || 0)), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
   const t = `🏆🎣 แข่งตกปลา ${mm}:${String(ss).padStart(2, '0')}${FCS.me ? ` · อันดับ ${FCS.me.rank} (${FCS.me.kg.toFixed(2)} กก.)` : ' · ไปตกปลาเลย!'}`;
   if (c.textContent !== t) c.textContent = t; c.classList.remove('hidden'); c._fit?.();
 }
 setInterval(() => { if (FCS.on) fcChip(); }, 1000);
 function fishCompPanel() {
   if (!FCS.on) return `<h2>🏆 แข่งตกปลา</h2><div class="sub">จัดทุกวัน 20:00–20:15 · ปลาตัวที่หนักที่สุดตัวเดียวของคุณคือคะแนน · รางวัล 🥇 ${money(5000)} + ฉายา 🎣 ราชาตกปลา 1 วัน 🥈 ${money(3000)} 🥉 ${money(1500)} · ร่วมสนุก ${money(200)} (ส่งทางจดหมาย) · เหยื่อแข่ง 🪱 ขายเฉพาะช่วงแข่ง</div>${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}`;
-  const left = Math.max(0, FCS.end - Date.now() - (G?.toff || 0)), medal = ['🥇', '🥈', '🥉'];
+  const left = Math.max(0, FCS.end - (Date.now() + clockOff) - (G?.toff || 0)), medal = ['🥇', '🥈', '🥉'];
   const rows = (FCS.top || []).map((e, i) => `<div class="item"><div class="em">${medal[i] || `<b>${i + 1}</b>`}</div><div class="nm">${esc(e.n)}<small>${G.items[e.f]?.icon || '🐟'} ${esc(G.items[e.f]?.name || '')}</small></div><b>${e.kg.toFixed(2)} กก.</b></div>`).join('') || '<div class="sub">ยังไม่มีใครตกได้ ตัวแรกของคุณขึ้นอันดับ 1 ทันที!</div>';
   return `<h2>🏆 แข่งตกปลา</h2><div class="sub">เหลือ ${Math.ceil(left / 60000)} นาที · ผู้ร่วมแข่ง ${FCS.n || 0} คน · ปลาตัวที่หนักที่สุดตัวเดียวของคุณคือคะแนน</div>
     ${FCS.me ? `<div class="sub" style="font-weight:700">ของคุณ: อันดับ ${FCS.me.rank} · ${G.items[FCS.me.f]?.icon || '🐟'} ${FCS.me.kg.toFixed(2)} กก.</div>` : ''}
@@ -9015,7 +9016,7 @@ const needCareer = c => job(c) || !G.careers[c] ? '' : `<div class="sub" style="
 
 // what's new: a short summary of every update (newest first). Shown once after each update; also under ⚙️ → 🆕 อัปเดต
 // 🔒 jail: countdown bar while you're inside; the police station lists inmates (online) and the wanted
-const jailLeft = () => { const ms = Math.max(0, (me?.jail?.until || 0) - Date.now()), sec = Math.ceil(ms / 1000); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
+const jailLeft = () => { const ms = Math.max(0, (me?.jail?.until || 0) - (Date.now() + clockOff)), sec = Math.ceil(ms / 1000); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
 function jailBar() {
   let e = $('#jailBar'); const j = me?.jail, w = !j && me?.wanted;
   if (w) {   // 🚨 wanted: tell the crook what happens next
@@ -9028,7 +9029,7 @@ function jailBar() {
   if (e && e.classList.contains('wd')) { e.remove(); e = null; }
   if (!j) { if (e) e.remove(); return; }
   if (!e) { e = document.createElement('div'); e.id = 'jailBar'; e.innerHTML = '<b></b><s><u></u></s><button type="button">💸 ประกันตัว</button>'; document.body.appendChild(e); e.querySelector('button').onclick = () => send({ t: 'bail' }); }
-  const tot = j.s * 120e3, left = Math.max(0, j.until - Date.now());
+  const tot = j.s * 120e3, left = Math.max(0, j.until - (Date.now() + clockOff));
   e.querySelector('b').textContent = `🔒 ติดคุก ${'⭐'.repeat(j.s)} · พ้นโทษใน ${jailLeft()} · เดินไปพับผ้าลดโทษ`;
   e.querySelector('u').style.width = (100 - left / tot * 100).toFixed(1) + '%';
   e.querySelector('button').textContent = `💸 ประกันตัว ${money(j.bail)}`;
@@ -9059,6 +9060,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06clifix', d: '6 ธ.ค.', items: ['⏱️ นับถอยหลัง (คุก ลอตเตอรี่ แข่งตกปลา รอยแยก อีเวนต์) ใช้เวลาเซิร์ฟ ไม่เพี้ยนตามนาฬิกาเครื่อง', '📡 เน็ตหลุดแล้วเข้าใหม่ไม่ได้ เด้งกลับหน้าเข้าเกม ไม่ค้างเงียบ', '🌐 โหมดอังกฤษ: หมวดที่เปิดไว้ไม่ปิดเองตอนหน้าต่างรีเฟรช'] },
   { v: '2026-12-06vote', d: '6 ธ.ค.', items: ['🗳️ เลือกตั้งนายก: เน็ตบ้านเดียวกันนับได้สูงสุด 3 เสียง (กันบัญชีปลอม)', '👻 ตี้บ้านผีสิง: คนที่หัวตี้บล็อกเข้าไม่ได้ และกันสุ่มรหัสห้อง'] },
   { v: '2026-12-06blockfix', d: '6 ธ.ค.', items: ['🚫 คนที่ถูกบล็อกเข้าบ้านคุณทางประตูไม่ได้แล้ว และไม่เห็นว่าคุณออนไลน์/อยู่ไหน'] },
   { v: '2026-12-06xfer', d: '6 ธ.ค.', items: ['📮 จดหมายของขวัญที่ยังไม่กดรับ ไม่หายแม้กล่องเต็ม 50 ฉบับ', '🎫 ซื้อลอตเตอรี่หลังเวลาออกรางวัล ไม่ลบโพยงวดเก่าแล้ว', '💸 ให้ทาน/ทิป/ค่ารักษา โอนตรงเท่าที่จ่าย (ไม่คูณโบนัสเพิ่ม)'] },
@@ -9344,7 +9346,7 @@ function invitePanel() {
 function lottoPanel() {
   const L = window.__lotto; if (!L) return '<h2>🎫 ลอตเตอรี่</h2><div class="sub">กำลังโหลด…</div>';
   const th = k => { const [y, m, d] = k.split('-').map(Number); return `${d} ${['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m - 1]} ${y < 2400 ? y + 543 : y}`; };
-  const left = Math.max(0, L.at - Date.now()), dd = Math.floor(left / 864e5), hh = Math.floor(left / 36e5) % 24, mm = Math.floor(left / 6e4) % 60;
+  const left = Math.max(0, L.at - (Date.now() + clockOff)), dd = Math.floor(left / 864e5), hh = Math.floor(left / 36e5) % 24, mm = Math.floor(left / 6e4) % 60;
   const tk = n => `<span style="display:inline-block;margin:2px;padding:3px 7px;border-radius:7px;background:#fff;border:2px solid #e0404a;font:800 14px monospace;letter-spacing:2px;color:#b0202a">${n}</span>`;
   const last = L.last ? `<div class="jobbox"><b>ผลงวด ${th(L.last.key)}</b><br>🥇 รางวัลที่ 1: <b style="font:800 20px monospace;letter-spacing:3px">${L.last.first}</b><br>3 ตัวท้าย: <b>${L.last.l3.join(' , ')}</b> · 2 ตัวท้าย: <b>${L.last.l2}</b>${L.myLast && L.myLast.key === L.last.key ? `<br>คุณซื้อ ${L.myLast.n} ใบ · ${L.myLast.won ? `🎉 ถูกรางวัล ${money(L.myLast.won)} (รับที่จดหมาย ✉️)` : 'ไม่ถูกรางวัล'}` : ''}</div>` : '';
   return `<h2>🎫 ลอตเตอรี่</h2>
