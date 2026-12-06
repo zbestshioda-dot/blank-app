@@ -6604,7 +6604,8 @@ const BOT_REPLY = [
   [/บาย|ไปก่อน|bye/i, ['บายย 👋', 'ไว้เจอกันใหม่']],
 ];
 const BOT_DEFAULT = ['อืมๆ', 'จริงด้วย', 'ใช่ๆ', 'โอเคเลย 👍', 'งั้นเหรอ', '😄'];
-const BOT_VEHS = Object.keys(D.VEHICLES).filter(k => !D.VEHICLES[k].rider && k !== 'police' && D.VEHICLES[k].kind && D.VEHICLES[k].price <= 300000);   // bots ride the cheaper everyday rides
+const BOT_VEHS = Object.keys(D.VEHICLES).filter(k => !D.VEHICLES[k].rider && k !== 'police' && D.VEHICLES[k].kind && D.VEHICLES[k].price <= 300000).map(k => [k, D.VEHICLES[k].price]);   // bots ride the cheaper everyday rides (only what their money buys)
+const BOT_FITS = Object.entries(D.OUTFITS).filter(([k, o]) => o.price > 0 && !o.gems && !o.nosale && o.cat !== 'dye' && fs.existsSync(path.join(__dirname, '../public/assets/pchar', k + '.webp'))).map(([k, o]) => [k, o.price]);   // shop outfits bots may wear
 const BOT_JOBS = Object.keys(D.CAREERS).filter(k => k !== 'none' && ST['staff_' + k] && (D.AREAS.find(r => r.id === ST['staff_' + k].area)?.kind === 'room' || ST['staff_' + k].area === 'town'));
 let botSeq = 0, botWant = 0, botEventAt = now() + 20000, botWorldAt = now() + 90000;
 const bots = () => npcs.filter(n => n.bot);
@@ -6650,7 +6651,7 @@ function botPlan(n) {
     const d = pick(PUBLIC_DOORS.filter(s => buildingOpen(s.bld)));
     const rm = d && ROOM[d.to], w = rm && walkableIn(rm.id); if (w?.length) { const [x, y] = pick(w); plan.push({ area: rm.id, x: x + .5, y: y + .5, d: 'shop', stay: rnd(8, 20) }); }
   }
-  if (!plan.length || (b.afky && Math.random() < .35)) { const [x, y] = pick(walkableIn('town')); const afk = b.afky; plan.push({ area: 'town', x: x + .5, y: y + .5, d: afk ? 'afk' : 'idle', stay: afk ? rnd(90, 360) : rnd(5, 15) }); }
+  if (!plan.length) { const [x, y] = pick(walkableIn('town')); plan.push({ area: 'town', x: x + .5, y: y + .5, d: 'idle', stay: rnd(2, 6) }); }
   b.plan = plan;
 }
 function botNext(n) {
@@ -6658,11 +6659,11 @@ function botNext(n) {
   if (n.pose) { n.pose = null; n.fun = null; b.seat = null; if (b.back) { n.x = b.back[0]; n.y = b.back[1]; } npcRosterDirty = true; }   // get up off the bench / ride
   if (!b.plan.length) botPlan(n);
   const s = b.plan[0];
-  b.pace = rnd(.8, 1.1);   // nobody walks at one speed all day
+  b.pace = rnd(.97, 1.03);   // about a player's pace
   if (n.area === s.area) {
     if (s.d !== 'stroll' && Math.hypot(s.x - n.x, s.y - n.y) > 18 && Math.random() < .5) {   // 🚶 not a beeline: wander via a spot off the straight line, sometimes stop and look around
       const mx = (n.x + s.x) / 2 + rnd(-8, 8), my = (n.y + s.y) / 2 + rnd(-6, 6), w = walkableIn(n.area).filter(([x, y]) => Math.abs(x - mx) < 4 && Math.abs(y - my) < 4);
-      if (w.length) { const [x, y] = pick(w); b.plan.unshift({ area: n.area, x: x + .5, y: y + .5, d: 'stroll', stay: Math.random() < .4 ? rnd(1, 4) : 0 }); return [x + .5, y + .5]; }
+      if (w.length) { const [x, y] = pick(w); b.plan.unshift({ area: n.area, x: x + .5, y: y + .5, d: 'stroll', stay: 0 }); return [x + .5, y + .5]; }
     }
     return [s.x, s.y];
   }
@@ -6700,9 +6701,9 @@ function botJoin(quiet) {
   const used = new Set(bots().map(n => n.name)), free = BOT_NAMES.filter(x => !used.has(x)), name = pick(free.length ? free : BOT_NAMES);
   if (!name) return;
   const sp = standNear('town', D.SPAWN.x + rnd(-3, 3), D.SPAWN.y + rnd(-2, 2)) || [D.SPAWN.x, D.SPAWN.y];
-  const g = Math.random() < .5 ? 'f' : 'm', lv = rint(1, 6), sty = BOTS.style(BOT_VEHS);
-  const n = { id: -(500 + botSeq++), bot: { plan: [], ...sty, sp: 0, pace: 1, en: rnd(40, 100), xp: rnd(0, 1), lv, days: rint(1, 6), worth: rint(300, 1500) + lv * rint(300, 900), fishLv: rint(1, 3), title: Math.random() < .2 ? pick(D.ACHIEVEMENTS.filter(x => x.r <= 2 && !x.nt)) : null },
-    name, area: 'town', x: sp[0], y: sp[1], f: 6, path: [], wait: rnd(1, 3), g, look: randLook(), speed: rnd(1.5, 2.1), pickedAt: 0,
+  const g = Math.random() < .5 ? 'f' : 'm', { days, lv, worth } = BOTS.profile(), sty = BOTS.style(worth, BOT_VEHS, BOT_FITS);
+  const n = { id: -(500 + botSeq++), bot: { plan: [], ...sty, sp: 0, pace: 1, en: rnd(40, 100), xp: rnd(0, 1), lv, days, worth, fishLv: rint(1, 3), title: Math.random() < .2 ? pick(D.ACHIEVEMENTS.filter(x => x.r <= 2 && !x.nt)) : null },
+    name, area: 'town', x: sp[0], y: sp[1], f: 6, path: [], wait: rnd(.5, 1.5), g, look: randLook(), speed: BOTS.walkSpeed(SPEED), pickedAt: 0,
     c: Math.random() < .5 ? 'none' : pick(BOT_JOBS) };
   if (n.c === 'none') n.bot.lv = 1;
   n.bot.sp = n.speed;
@@ -6767,7 +6768,7 @@ function botHear(a, text, world) {
   }, rnd(1500, 4000));
 }
 const botPub = n => ({ id: n.id, name: n.name, av: 0, c: n.c, lv: n.bot.lv, dz: [], pose: n.pose || null, fn: n.fun ? `${n.fun.k}:${n.fun.slot}` : '', title: n.bot.title?.title || '', tr: n.bot.title?.r || 0, pic: 0, w: 0, sad: 0, g: n.g, lk: n.look, adm: 0,
-  of: D.CAREERS[n.c]?.where ? n.c : '', th: 0, afk: n.bot.afk ? 1 : 0, veh: n.bot.rd || '', x: n.x, y: n.y, f: n.f });
+  of: n.bot.fit || (D.CAREERS[n.c]?.where ? n.c : ''), th: 0, afk: 0, veh: n.bot.rd || '', x: n.x, y: n.y, f: n.f });
 
 // worker NPCs: where they walk and what they do there (only while no player has that job)
 const ST_XY = id => { const s = ST[id]; return s ? [s.x, s.y] : null; };
