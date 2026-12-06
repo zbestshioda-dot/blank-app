@@ -9323,21 +9323,21 @@ const server = http.createServer((req, res) => {
     });
   }
   // Static files are read once and kept in memory with an ETag (a phone that already has the file gets a tiny "304 not changed"
-  // instead of downloading it again), text is sent gzipped, and files asked for with ?v= never change, so phones keep them for a year.
+  // instead of downloading it again), text is sent brotli/gzip, and files asked for with ?v= never change, so phones keep them for a year.
   // (Before this every visit downloaded the whole game again, ~11 MB.)
   const send1 = f => {
     const ext = path.extname(file), versioned = /[?&]v=/.test(req.url || ''), h = { 'Content-Type': MIME[ext] || 'application/octet-stream', ETag: f.etag, Vary: 'Accept-Encoding', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : 'no-cache' };
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, h); return res.end(); }
-    const gz = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
-    res.writeHead(200, { ...h, ...(gz ? { 'Content-Encoding': 'gzip' } : {}), 'Content-Length': (gz ? f.gz : f.buf).length });
-    res.end(req.method === 'HEAD' ? undefined : gz ? f.gz : f.buf);
+    const { body, enc } = STA.pick(f, req.headers['accept-encoding']);
+    res.writeHead(200, { ...h, ...(enc ? { 'Content-Encoding': enc } : {}), 'Content-Length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
   };
   const hit = STATIC.get(file); if (hit) return send1(hit);
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     if (ADS_HEAD && path.basename(file) === 'index.html') buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
-    STA.entry(file, buf, f => { if (!STATIC.has(file) && STA.keep(buf, STATIC.bytes)) { STATIC.set(file, f); STATIC.bytes += buf.length + (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
+    STA.entry(file, buf, f => { if (!STATIC.has(file) && STA.keep(buf, STATIC.bytes)) { STATIC.set(file, f); STATIC.bytes += buf.length + 2 * (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
   });
 });
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 131072, verifyClient: ({ origin, req }) => origin ? okHost(origin) : /^(::ffff:)?(127\.0\.0\.1|::1)$/.test(req?.socket?.remoteAddress || '') });
