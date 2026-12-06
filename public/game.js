@@ -7015,6 +7015,7 @@ function dialog(opts) {
     if (k && aniCell(k, 'n') !== undefined) { let cur = 'n'; opts.faces = moods.map(m => 'an:' + k + ':' + (cur = m || cur)); opts.face = opts.faces[0]; }
   }
   dlgQ = { ...opts, i: 0, shown: 0, t0: performance.now() };
+  dlgScene(opts.bg);
   let d = $('#dlg');
   if (!d) { d = document.createElement('div'); d.id = 'dlg'; document.body.appendChild(d); d.onclick = e => { if (e.target.closest('button')) return; dlgTap(); }; }
   d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div><button class="dlgX">✕</button>`;
@@ -7043,7 +7044,14 @@ function adminScene(desk) {
 }
 // 🔀 a mission twist: the choice box (again if it got hidden: a stuck dlgQ blocked it forever, the mission stood still)
 function twistDlg(icon, text, ch) { if (dlgQ?.npc === 'mistw' && !$('#dlg')?.classList.contains('hidden')) return; dialog({ name: `${icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [text], choices: ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); }
-function dialogClose() { dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
+// 🖼️ a scene picture behind the dialog (townsfolk stories: step `bg` → /assets/ms/<bg>.webp)
+function dlgScene(k) {
+  let e = $('#dlgScene');
+  if (!k) return void e?.classList.add('hidden');
+  if (!e) { e = document.createElement('img'); e.id = 'dlgScene'; e.alt = ''; document.body.appendChild(e); e.onclick = () => dlgTap(); }
+  e.src = `/assets/ms/${k}.webp`; e.classList.remove('hidden');
+}
+function dialogClose() { dlgScene(null); dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
 // tap anywhere outside the talk box = leave the conversation (long choice lists hid the ✕); that tap does nothing else
 addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); const mq = dlgQ.npc === 'misnpc' && dlgQ.choices; dialogClose(); if (mq) send({ t: 'mission', op: 'unask' }); }, true);   // closed a mission question without answering: the person asks again in a moment
 function dlgRender() {
@@ -7994,7 +8002,7 @@ function storySay(m) {
   if (m.end) lines.push(`📖 จบบท "${m.end.t}" · ได้ ${money(m.end.pay)}${m.end.last ? ' · 🏅 จบเรื่องนี้แล้ว!' : ' · บทต่อไปเปิดพรุ่งนี้'}`);
   if (!lines.length) return;
   FX.play(m.end ? 'chime' : 'click');
-  dialog({ name: f?.name || m.label || '📖 เรื่องราว', face: f?.face || null, lines, choices: [{ label: '👌 ต่อ', fn: dialogClose }, { label: '📖 ดูเนื้อเรื่อง', fn: () => { dialogClose(); FN.openStories(); } }] });
+  dialog({ name: f?.name || m.label || '📖 เรื่องราว', face: f?.face || null, bg: m.bg, lines, choices: [{ label: '👌 ต่อ', fn: dialogClose }, { label: '📖 ดูเนื้อเรื่อง', fn: () => { dialogClose(); FN.openStories(); } }] });
 }
 // 📕 main story "สาย 99 ไม่เคยถึงปลายทาง" (server/mainstory.js): panel, full-screen cutscenes, ending collection
 let MSV = null;
@@ -9271,6 +9279,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06folkart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องส่วนตัวของชาวเมืองมีรูปฉากแล้ว! เริ่มจากพี่ดำ "เบ็ดคันที่ 47"', '🖥️ เล่นบน PC กระตุกน้อยลง (โหลดภาพตัวละครแบบใหม่)'] },
   { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากที่ภาพขยับได้! ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1) ตอนกอดเงาของตัวเอง (ซีซัน 2) คำลาสุดท้ายของพี่ดำ (ซีซัน 3)', '🚌 ฉากจบ «สาย 99 ถึงปลายทาง» ตาเฉยขับรถเที่ยวสุดท้ายเป็นภาพขยับแล้ว'] },
   { v: '2026-12-06storyart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องมีภาพวาดใหม่ 48 ฉาก ทั้งซีซัน 1, 2 และ 3 (ฉากเปลี่ยนตามเหตุการณ์)'] },
   { v: '2026-12-06wwfast', d: '6 ธ.ค.', items: ['🐺 คืนหมาป่า: หมาป่าเดินเร็วขึ้น (เร็วกว่าคนวิ่ง) ไล่ทันจริง ไม่ต้องรอสกิลวิ่งไว'] },
@@ -11167,7 +11176,7 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 const HALF_ATLAS = TOUCH_UI || IOS;
 fetch('assets/atlas.json?v=v60').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
+  atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
   im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v60';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,

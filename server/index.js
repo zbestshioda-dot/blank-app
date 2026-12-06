@@ -3925,7 +3925,7 @@ function storyAdv(a, m) {
     }
   }
   a.sd = true; dirty = true; markMe(a);
-  send(a, { t: 'storysay', o, npc: st.npc || null, label: st.label || '', lines: st.lines || [], end });
+  send(a, { t: 'storysay', o, npc: st.npc || null, label: st.label || '', lines: st.lines || [], end, bg: st.bg });
   send(a, folksView(a));
 }
 // 📕 main story (server/mainstory.js): a.ms = this run's progress (the only thing a new run resets) · a.endings = collected endings (kept forever)
