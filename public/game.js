@@ -8335,16 +8335,16 @@ function msShow(q) {
   ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : msBg ? `url(${msBg})` : ''; ov.classList.toggle('endBg', !!(q.end || msBg)); ov.classList.toggle('msArt', !!msBg);
   const w = !q.end && !msBg && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
   msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
-  msVid(msBg && msBg.match(/ms\/(\w+)\.webp/)?.[1]);
+  msVid(q.end ? 'end/' + q.end.k : msBg && msBg.match(/ms\/(\w+)\.webp/)?.[1]);
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
 }
-const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit']);   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays once over its still picture (muted), then rests on its last frame
+const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit', 'end/true']);   // (end/<k> = an ending's picture in assets/end)   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays once over its still picture (muted), then rests on its last frame
 function msVid(k) {
   const ov = $('#msCut'); let v = ov.querySelector('.msVid');
   if (!k || !MS_VID.has(k)) { if (v) { v.pause(); v.remove(); } return; }
   if (v?.dataset.k === k) return;
   if (!v) { v = document.createElement('video'); v.className = 'msVid'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); ov.prepend(v); }
-  v.dataset.k = k; v.src = `/assets/ms/${k}.mp4`; v.play().catch(() => { });
+  v.dataset.k = k; v.src = `/assets/${k.includes('/') ? k : 'ms/' + k}.mp4`; v.play().catch(() => { });
 }
 function msLine() {
   const ov = $('#msCut'), l = msQ.lines[msQ.i] || { x: '' }, f = l.s && folkById(l.s), p = ov.querySelector('.msTxt p'), last = msQ.i >= msQ.lines.length - 1;
@@ -9271,7 +9271,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากที่ภาพขยับได้! ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1) ตอนกอดเงาของตัวเอง (ซีซัน 2) และคำลาสุดท้ายของพี่ดำ (ซีซัน 3)'] },
+  { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากที่ภาพขยับได้! ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1) ตอนกอดเงาของตัวเอง (ซีซัน 2) คำลาสุดท้ายของพี่ดำ (ซีซัน 3)', '🚌 ฉากจบ «สาย 99 ถึงปลายทาง» ตาเฉยขับรถเที่ยวสุดท้ายเป็นภาพขยับแล้ว'] },
   { v: '2026-12-06storyart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องมีภาพวาดใหม่ 48 ฉาก ทั้งซีซัน 1, 2 และ 3 (ฉากเปลี่ยนตามเหตุการณ์)'] },
   { v: '2026-12-06wwfast', d: '6 ธ.ค.', items: ['🐺 คืนหมาป่า: หมาป่าเดินเร็วขึ้น (เร็วกว่าคนวิ่ง) ไล่ทันจริง ไม่ต้องรอสกิลวิ่งไว'] },
   { v: '2026-12-06crowdlag', d: '6 ธ.ค.', items: ['📱 ตอนคนเยอะลื่นขึ้น: รายชื่อคนออนไลน์ส่งไม่เกินวิละครั้ง และราคาตลาดส่งเฉพาะของที่เปลี่ยน (เดิมก้อนใหญ่ทุกครั้ง)'] },
