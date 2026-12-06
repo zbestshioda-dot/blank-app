@@ -1,7 +1,7 @@
 'use strict';
 // 📈 stock market trade rules (pure): what a buy costs and what a sale pays. index.js does the paying and toasts.
 // A sale's profit pays a tax (PROFIT_TAX); a loss pays none. cur = [shares held, average price paid].
-const PROFIT_TAX = 0.15;
+const PROFIT_TAX = 0;   // 6 ธ.ค.: no tax in the game any more (user's call)
 
 const feeOf = (gross, S) => Math.max(S.feeMin, Math.round(gross * S.fee));
 

@@ -15739,4 +15739,5 @@ Object.assign(window.LT_EN, {"ใครสักคน":"Someone",
 "🎁 จบ «{}» · รับ {} + 💎{}":"🎁 Finished «{0}» · Got {1} + 💎{2}",
 "{} (ได้ 3 ดาวจะเห็นมากกว่านี้)":"{0} (get 3 stars to see more)",
 "เดินไปก่อนนะ: {}":"Go there first: {0}"});
+Object.assign(window.LT_EN, {"📉 ซบเซา":"📉 Slow","✅ ส่งครบ 4 งาน นับเป็น 1 วันทำงานแล้ว":"✅ 4 deliveries done: counts as 1 workday","ซีซัน 3 กำลังจะมาเร็ว ๆ นี้":"Season 3 is coming soon","เปิดตามเวลาธนาคาร · ราคาเปลี่ยนทุก 30 วินาที · ค่าธรรมเนียมซื้อขาย {}% (ขั้นต่ำ {}) · ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี":"Open during bank hours · prices change every 30 s · trading fee {0}% (min {1}) · prices go up and down, invest wisely"});
 window.LT_RESET?.();

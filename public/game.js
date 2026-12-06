@@ -8203,7 +8203,7 @@ function msPanel() {
             : st0 ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>${curC.icon} บทที่ ${curC.ch} "${esc(curC.t)}" · ขั้น ${(s2.st || 0) + 1}/${curC.steps.length}</b><small>${esc(st0.label || '')}${st0.k === 'give' ? ` (มี ${(me.inv?.[st0.item] || 0)}/${st0.n || 1})` : ''}</small><div class="rowf" style="margin-top:6px">${st0.at ? B('📍 นำทาง', { fn: 'storyGuide', at: st0.at }) : ''}${B(st0.k === 'choice' ? '💬 ตัดสินใจ' : st0.k === 'give' ? '🎁 มอบของ' : st0.k === 'go' ? '🔍 สำรวจตรงนี้' : '🎬 เล่นฉากนี้', { t: 's2', op: 'adv' }, 'primary')}</div></div>` : '';
       return `<div class="jobbox" style="margin:8px 0;border-color:#7c4dff;background:linear-gradient(180deg,#f5f0ff,#fff)"><b>🌌 เนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง · เสียงเรียกตอน 03:17» (บทที่ 11–18)</b>${me.admin ? `<div style="margin:6px 0">${B('🌑 เปิดอีเวนต์ทั้งเมือง: เงา 03:17 บุกน้ำพุ (Admin)', { t: 'rift', op: 'start' }, 'primary')}</div>` : ''}<div class="sub" style="margin:2px 0 6px">8 บทเต็ม · ผูกพันชาวเมืองระยะยาว · 3 ฉากจบระดับตำนาน · รางวัลรวม 114,000 LC + 💎290</div>${dailyBox}${nowBox}${G.s2.map((c, i) => { const dn = i < (s2.ch || 0) || !!s2.done, on = !s2.done && i === (s2.ch || 0); return `<div class="msCh ${dn ? 'done' : on ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px"><span>${dn ? '✅' : on ? c.icon : '🔒'} บทที่ ${c.ch} · ${esc(c.t)}</span>${(dn || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 's2', op: 'replay', i }) : ''}</div>`; }).join('')}</div>`;
     })() : ''}` : ''}
-    ${G.s3 && (me.s2?.done || me.admin) ? s3Box() : ''}
+    ${G.s3 && (me.admin || G.s3.open && me.s2?.done) ? s3Box() : ''}
     <div style="margin:8px 0">${B('🔮 ดูการ์ดตัวตนของฉัน (14 แบบ · แชร์ลง Story/TikTok)', { fn: 'openPersona' }, 'good')}</div>
     <h3>🏆 สมุดฉากจบ ${v.endings.filter(e => e.name).length}/${v.endings.length}</h3><div class="msEnds">${ends}</div>
     ${bonds ? `<h3>💞 ความผูกพันในรอบนี้</h3><div class="msBonds">${bonds}</div>` : ''}<h3>📝 ความทรงจำรอบนี้</h3>${mem}`;
@@ -8992,7 +8992,7 @@ function godFindHtml() {
 function econHtml() {   // today's pump board and the economy mood (stats panel)
   const e = me.econ; if (!e) return '';
   const d = e.next - e.litre, arr = Math.abs(d) < .05 ? 'ทรงตัว' : d > 0 ? `ขึ้น ${d.toFixed(2)} LC` : `ลง ${(-d).toFixed(2)} LC`;
-  const mood = e.mood === 'slow' ? '📉 ซบเซา (ภาษีลดครึ่ง)' : e.mood === 'boom' ? '📈 คึกคัก' : '➖ ปกติ';
+  const mood = e.mood === 'slow' ? '📉 ซบเซา' : e.mood === 'boom' ? '📈 คึกคัก' : '➖ ปกติ';
   return `<div class="grid2"><div class="item"><div class="nm">⛽ ราคาน้ำมัน<small>${e.litre.toFixed(2)} LC/ลิตร · พรุ่งนี้${arr}</small></div></div><div class="item"><div class="nm">🏛️ เศรษฐกิจวันนี้<small>${mood}</small></div></div></div>`;
 }
 function frameRows() {
@@ -9092,7 +9092,7 @@ function stockPanel(p, st) {
   const maxBuy = Math.max(0, Math.floor((me.money - G.stockFee[1]) / (price * (1 + G.stockFee[0]))));
   const pl = hold ? (price - hold[1]) * hold[0] : 0;
   const ranges = [[30, '15 นาที'], [60, '30 นาที'], [120, '1 ชม.'], [240, '2 ชม.']].map(([k, l]) => B(l, { fn: 'qtab', set: { sn: k } }, n === k ? 'primary' : '')).join('');
-  return `<div class="sub">เปิดตามเวลาธนาคาร · ราคาเปลี่ยนทุก 30 วินาที · ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% (ขั้นต่ำ ${money(G.stockFee[1])}) · ขายได้กำไรเสียภาษี 15% ของกำไร · ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</div>
+  return `<div class="sub">เปิดตามเวลาธนาคาร · ราคาเปลี่ยนทุก 30 วินาที · ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% (ขั้นต่ำ ${money(G.stockFee[1])}) · ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</div>
     <div class="jobbox">💼 พอร์ตของคุณ มูลค่า <b>${money(Math.round(port.v))}</b>${port.c ? ` · ${port.v - port.c >= 0 ? 'กำไร' : 'ขาดทุน'} <b style="color:${port.v - port.c >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(port.v - port.c)))}</b> (${((port.v / port.c - 1) * 100).toFixed(1)}%)` : ' · ยังไม่มีหุ้น'}</div>
     <div class="skList">${list}</div>
     <div class="skHead"><div>${meta.icon} <b>${row[0]}</b> ${esc(meta.name)}<small>${esc(meta.desc)}</small></div><div class="skBig">${price.toFixed(2)}<small>${pct(row[2])} <i>24 ชม.เกม</i></small></div></div>
@@ -9262,7 +9262,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06season3a', d: '6 ธ.ค.', items: ['🎫 ซีซัน 3 «คนที่คุณยังไม่ได้บอก» เปิดแล้ว! (จบซีซัน 2 ก่อน) 📕 เนื้อเรื่อง → ซีซัน 3', '💓 มินิเกมในเนื้อเรื่อง: ระลึกใจ นวดแป้ง พับดาว จับคู่ ดึงสะพาน', '🌙 วันละ 1 บท · ตาเฉยจะถามคุณ 7 ข้อ คำตอบเก็บในเครื่องคุณเท่านั้น'] },
+  { v: '2026-12-06notax', d: '6 ธ.ค.', items: ['💸 เอาภาษีออกจากเกมแล้ว! รายได้ทุกบาทเข้ากระเป๋าเต็ม ๆ ขายหุ้นได้กำไรก็ไม่เสียภาษี', '👔 พนักงานบริษัท: ส่งเอกสารครบ 4 งาน นับเป็น 1 วันทำงานทันที (ความสำเร็จ "เข้างานครบ" ขึ้นแล้ว)', '🎒 แก้บั๊ก: พิมพ์ค้นหาในกระเป๋าแล้วช่องของหดเหลือแถบเดียว', '🎂 แก้บั๊ก: อวยพรวันเกิดพนักงานร้านได้แล้ว'] },
   { v: '2026-12-06hbdstaff', d: '6 ธ.ค.', items: ['🎂 แก้อีสเตอร์เอ้ก "อวยพรวันเกิด": พิมพ์สุขสันต์วันเกิดให้พนักงานร้าน (เช่น น้องมะลิ ร้านสัตว์เลี้ยง) ในวันเกิดได้แล้ว'] },
   { v: '2026-12-06skinfix', d: '6 ธ.ค.', items: ['🎨 แก้บั๊ก: เปลี่ยนสีผิวแล้วใส่ชุดอาชีพบางชุด (เช่น ชุดนักตกปลา) หน้าเป็นด่างๆ ซ้อนกัน'] },
   { v: '2026-12-06garagein', d: '6 ธ.ค.', items: ['🔧 อู่ทำสีรถช่างเปี๊ยกเดินเข้าไปข้างในได้แล้ว! ลิฟต์ยกรถ ชั้นสีสเปรย์ ชั้นยาง ตู้เครื่องมือ ทำสีที่เคาน์เตอร์ป้ายไฟ'] },
@@ -10236,7 +10236,7 @@ function renderPanel(p) {
         // home storage sits at the bottom of the category column, like a category of its own
         const hasBox = (me.furniture || []).includes('cr_box') && atMyHome(), boxBtn = hasBox ? B(`<span>📦</span><small>กล่อง</small><i>${Object.keys(me.box || {}).length || ''}</i>`, { fn: 'open', kind: 'hbox' }, 'bcat bhome') : '';
         const homeNote = boxBtn + (me.hown && fu.length ? B(`<span>🛋️</span><small>คลังบ้าน</small><i>${fu.length}</i>`, { fn: 'open', kind: 'homedeco', set: { dtab: fg ? 'garden' : 'basic' } }, 'bcat bhome') : '');
-        setTimeout(() => { const g = document.querySelector('.bagSlots'), f = g?.querySelector('.bslot'); if (f) g.style.maxHeight = (f.offsetHeight * 5 + 4 * 4 + 14) + 'px'; }, 0);   // the item grid shows 5 rows, scroll for more
+        setTimeout(() => { const g = document.querySelector('.bagSlots'), f = g?.querySelector('.bslot:not(.pfHide)'); if (f?.offsetHeight) g.style.maxHeight = (f.offsetHeight * 5 + 4 * 4 + 14) + 'px'; }, 0);   // the item grid shows 5 rows, scroll for more
         const eggNote = nbEggWaiting() ? (() => { const left = Math.max(0, nextThaiMidnight() - Date.now() - clockOff), h = Math.floor(left / 36e5), mm = Math.floor(left / 6e4) % 60; return `<div class="setRow nbEggRow"><span><b>ไข่รอฟัก</b><small>ฟักพรุ่งนี้ (อีก ${h}:${String(mm).padStart(2, '0')} ชม.) เข้าเกมพรุ่งนี้แล้วได้สัตว์เลี้ยงเลย</small></span>${nbImg(left < 3 * 36e5 ? 'egg_crack' : 'egg', 52)}</div>`; })() : '';
         return `<h2>🎒 กระเป๋า <small class="bagCnt">${ents.length} อย่าง · มูลค่า ${money(totalV)}</small></h2>${eggNote}
           <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" oninput="panel.bq=this.value;refreshPanel(true)"><div class="bagSlots">${slots}</div><div class="bagBar"><span>เรียง</span>${sorts}</div></div><div class="bagDet">${det}</div></div>`;
