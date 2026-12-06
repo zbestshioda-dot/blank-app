@@ -6609,30 +6609,10 @@ function folkArrive(n) {
 // 3–6 make-believe townspeople who behave like players: they come and go, walk to a job's staff to apply,
 // go to work, fish, shop, take a break, chat (and answer when you talk to them). They show up as ordinary
 // online players everywhere (roster, map, online count, profiles); they just never trade or take calls.
-const BOT_NAMES = ['มิ้นท์ตี้', 'BossKung', 'น้องพลอย', 'ต้นกล้า99', 'JayZ_TH', 'ปลาทูน่า', 'KaiJeaw', 'แพรวา', 'NongBam', 'อาร์มแกร่ง', 'Fern.ny', 'บอสหนุ่ม',
-  'PimPim', 'โอ๊ตคุง', 'MaxPower', 'จุ๊บแจง', 'Toey_Nara', 'เก่งกาจ', 'บีมมี่', 'Kanomtom', 'ไอซ์ซี่', 'Nutty_99', 'ฟ้าใส', 'GolfGG'];
-const BOT_SAY = {
-  any: ['มีใครว่างบ้าง', 'วันนี้เงินเข้าดีมาก 555', 'เหนื่อยจัง', 'ใครรู้ที่ตกปลาดีๆ บ้าง', 'หิวแล้วอะ', 'เดินหลงอีกแล้ว 😅', 'สวัสดีทุกคน', 'เมืองนี้น่าอยู่ดี', 'ใกล้จะเลเวลอัปแล้ว!', 'ใครอยู่แถวนี้บ้าง'],
-  none: ['หางานอยู่ มีงานไหนดีบ้าง', 'ว่างงานอะ ไปสมัครงานก่อนดีกว่า'],
-  rider: ['ส่งของรอบที่สิบแล้ว 🛵', 'ทิปวันนี้ดีมาก'], farmer: ['ผักโตไวมากวันนี้', 'เดี๋ยวไปรดน้ำผักก่อน'], merchant: ['ของราคาส่งขึ้นอีกแล้ว', 'ใครอยากซื้อของบ้าง ราคาดี'],
-  chef: ['ทำต้มยำขายดีมาก', 'วัตถุดิบหมดอีกแล้ว'], doctor: ['ใครป่วยมาหาหมอได้นะ', 'เวรวันนี้ยาวมาก'], police: [ 'ลาดตระเวนอยู่ 👮'],
-  office: ['ประชุมอีกแล้ว', 'เงินเดือนออกพอดี'], beggar: ['ขอเศษเงินหน่อยครับ 🙏', 'วันนี้ได้นิดเดียวเอง'],
-};
-const BOT_REPLY = [
-  [/สวัสดี|หวัดดี|ดีจ้า|hello|hi\b|ทัก/i, ['สวัสดีครับ 😄', 'หวัดดีจ้า', 'ดีครับบ', 'ทักทายย 👋']],
-  [/งาน|สมัคร|อาชีพ/, ['ไปคุยกับเจ้าหน้าที่ตามตึกได้เลย', 'ไรเดอร์เงินดีนะ แต่ต้องมีใบขับขี่', 'ลองเป็นชาวไร่ดู ไม่ต้องมีวุฒิ']],
-  [/เงิน|รวย|จน/, ['ตกปลาขายก็ได้เงินนะ', 'ทำงานไปเรื่อยๆ เดี๋ยวก็รวย 555', 'จนเหมือนกัน 😭']],
-  [/ปลา|ตก/, ['ท่าตกปลาริมทะเลได้ปลาใหญ่', 'ทุ่นจมแล้วค่อยตวัดนะ']],
-  [/หิว|กิน|ข้าว/, ['ร้านอาหารอยู่ใจกลางเมือง', 'ไปกินด้วยกันมั้ย']],
-  [/เพื่อน|แอด/, ['ได้เลย 😊', 'ยินดีที่ได้รู้จักนะ']],
-  [/555|ฮา|lol/i, ['555+', 'ขำ 😂']],
-  [/บาย|ไปก่อน|bye/i, ['บายย 👋', 'ไว้เจอกันใหม่']],
-];
-const BOT_DEFAULT = ['อืมๆ', 'จริงด้วย', 'ใช่ๆ', 'โอเคเลย 👍', 'งั้นเหรอ', '😄'];
-const BOT_VEHS = Object.keys(D.VEHICLES).filter(k => !D.VEHICLES[k].rider && k !== 'police' && D.VEHICLES[k].kind && D.VEHICLES[k].price <= 300000).map(k => [k, D.VEHICLES[k].price]);   // bots ride the cheaper everyday rides (only what their money buys)
-const BOT_FITS = Object.entries(D.OUTFITS).filter(([k, o]) => o.price > 0 && !o.gems && !o.nosale && o.cat !== 'dye' && fs.existsSync(path.join(__dirname, '../public/assets/pchar', k + '.webp'))).map(([k, o]) => [k, o.price]);   // shop outfits bots may wear
+const BOT_VEHS = BOTS.vehs(D.VEHICLES);
+const BOT_FITS = BOTS.fits(D.OUTFITS, k => fs.existsSync(path.join(__dirname, '../public/assets/pchar', k + '.webp')));
 const BOT_JOBS = Object.keys(D.CAREERS).filter(k => k !== 'none' && ST['staff_' + k] && (D.AREAS.find(r => r.id === ST['staff_' + k].area)?.kind === 'room' || ST['staff_' + k].area === 'town'));
-const BOTS_OFF = true;
+const { OFF: BOTS_OFF, TALK: BOTS_TALK, SAY: BOT_SAY } = BOTS;
 let botSeq = 0, botWant = 0, botEventAt = now() + (BOTS_OFF ? 0 : 20000), botWorldAt = now() + 90000;
 const bots = () => npcs.filter(n => n.bot);
 const botById = id => npcs.find(n => n.bot && n.id === id);
@@ -6717,14 +6697,13 @@ function botArrive(n) {
   }   // 💤 stands still, "away from screen"
   return s.stay;
 }
-const BOTS_TALK = false;   // AI players keep quiet: no chat lines, no replies, no join/leave greetings in chat
 function botSay(n, text) {
   if (!BOTS_TALK) return;
   const msg = { t: 'chat', id: n.id, name: n.name, c: n.c, text, ts: now() };
   for (const o of online.values()) if (areaId(o) === n.area && dist(o, n) <= 14) send(o, msg);
 }
 function botJoin(quiet) {
-  const used = new Set(bots().map(n => n.name)), free = BOT_NAMES.filter(x => !used.has(x)), name = pick(free.length ? free : BOT_NAMES);
+  const name = BOTS.name(new Set(bots().map(n => n.name)));
   if (!name) return;
   const sp = standNear('town', D.SPAWN.x + rnd(-3, 3), D.SPAWN.y + rnd(-2, 2)) || [D.SPAWN.x, D.SPAWN.y];
   const g = Math.random() < .5 ? 'f' : 'm', { days, lv, worth } = BOTS.profile(), sty = BOTS.style(worth, BOT_VEHS, BOT_FITS);
@@ -6755,9 +6734,9 @@ function botTick(t) {
     const rd = b.veh && n.area === 'town' && !n.inside ? b.veh : '';   // 🛵 rides outdoors only, like players
     if (rd !== (b.rd || '')) { b.rd = rd; npcRosterDirty = true; }
     n.speed = b.sp * (b.pace || 1) * (rd ? D.VEHICLES[rd].speed : 1);
-    b.en = clamp((b.en ?? 80) + dt * (n.pose === 'fun' ? .6 : n.pose === 'seat' ? .15 : b.busy?.d === 'work' ? -.05 : -.025), 0, 100);   // ⚡ tires out like a player, rests to fill up
+    b.en = BOTS.energy(b.en, dt, n.pose, b.busy?.d);   // ⚡ tires out like a player, rests to fill up
     if (b.busy?.d === 'work' && n.c !== 'none' && Math.random() < dt / 60) {                 // about one bit of work a minute, levels slow down like a player's
-      b.xp += 1 / (4 + 1.5 * (b.lv - 1));
+      b.xp += BOTS.xpStep(b.lv);
       if (b.xp >= 1) { b.xp = 0; b.lv++; npcRosterDirty = true; if (Math.random() < .5) botSay(n, pick(['เลเวลอัปแล้ว! 🎉', `Lv.${b.lv} แล้ว เย้`, 'อัปเลเวลอีกแล้ว 😆'])); }
     }
     if (Math.random() < dt / 150) botSay(n, pick(Math.random() < .5 ? BOT_SAY.any : BOT_SAY[n.c] || BOT_SAY.any));
@@ -6787,15 +6766,14 @@ function botHear(a, text, world) {
   const cand = world ? bots().filter(n => text.includes(n.name)) : bots().filter(n => n.area === areaId(a) && dist(n, a) <= 8);
   const n = pick(cand); if (!n || n.bot.replyAt > now() || (!world && Math.random() < .35)) return;
   n.bot.replyAt = now() + 6000;
-  const hit = BOT_REPLY.find(([re]) => re.test(text)), line = pick(hit ? hit[1] : BOT_DEFAULT);
+  const line = BOTS.reply(text);
   setTimeout(() => {
     if (!npcs.includes(n)) return;
     if (world) { const wm = { t: 'chat', w: 1, id: n.id, name: n.name, c: n.c, text: `@${a.name} ${line}`, ts: now() }; chatLog.push(wm); if (chatLog.length > 40) chatLog.shift(); broadcast(wm); }
     else botSay(n, line);
   }, rnd(1500, 4000));
 }
-const botPub = n => ({ id: n.id, name: n.name, av: 0, c: n.c, lv: n.bot.lv, dz: [], pose: n.pose || null, fn: n.fun ? `${n.fun.k}:${n.fun.slot}` : '', title: n.bot.title?.title || '', tr: n.bot.title?.r || 0, pic: 0, w: 0, sad: 0, g: n.g, lk: n.look, adm: 0,
-  of: n.bot.fit || (D.CAREERS[n.c]?.where ? n.c : ''), th: 0, afk: 0, veh: n.bot.rd || '', x: n.x, y: n.y, f: n.f });
+const botPub = n => BOTS.pub(n, D.CAREERS);
 
 // worker NPCs: where they walk and what they do there (only while no player has that job)
 const ST_XY = id => { const s = ST[id]; return s ? [s.x, s.y] : null; };
