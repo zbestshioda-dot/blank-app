@@ -7504,7 +7504,8 @@ function onMessage0(ws, raw) {
           const e0 = eggOf(a0), dk = dayKey();
           if (e0.sathuD !== dk) { e0.sathuD = dk; if (!funEgg(a0, 'chat_sathu')) { joy(a0, 10); addVirtue(a0, 5); markMe(a0); sendRoster(); toast(a0, '🙏 สาธุ! จิตใจผ่องใส ความสุข +10 · ความดี +5', '🙏'); } }
         } else if (eg.id === 'chat_hbd' && bdayDef) {
-          if (funEgg(a0, 'chat_hbd', { npc: eg.npc })) folkAdd(a0, bdayDef, 3, '🎂 อวยพรวันเกิด');
+          const e0 = eggOf(a0), hk = bdayDef.id + '@' + JSON.stringify(D.dateAt(now()));   // 🎂 every birthday folk, once per their birthday (the egg itself pays once)
+          if (e0.hbd !== hk) { e0.hbd = hk; if (!funEgg(a0, 'chat_hbd', { npc: eg.npc })) toast(a0, `${eg.npc}ยิ้มกว้าง "ขอบคุณที่จำวันเกิดได้นะ!" · ความสนิท +3`, '🎂'); folkAdd(a0, bdayDef, 3, '🎂 อวยพรวันเกิด'); }
         } else funEgg(a0, eg.id, { name: a0.name }, true);
       };
       if (m.ch === 'gang') {                  // gang chat: only members read it (orange), kept per gang
