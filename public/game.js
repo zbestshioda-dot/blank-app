@@ -1628,7 +1628,7 @@ function paintHud() {
   { const fun = me.pose === 'fun', bed = me.pose === 'bed';   // ▶▶ next to the bars that are filling fast (park rides, sleeping)
     for (const [k, on] of [['energy', (fun || bed) && me.energy < (me.eCap || 100) || (me.pose === 'seat' || me.pose === 'rest') && me.energy < 50], ['health', fun && me.health < 100], ['happy', fun && (me.happy ?? 80) < 100]]) document.querySelector(`.bar[data-bar="${k}"]`)?.classList.toggle('boost', !!on); }
   $('#card').style.borderLeftColor = COLORS[me.avatar ?? 0] || '#999';
-  placeLog();
+  { const cd = $('#card'), k = cd.offsetHeight + 'x' + cd.offsetWidth; if (k !== paintHud.k) { paintHud.k = k; placeLog(); } }   // only when the card changed size (was every 'me' message = forced re-layout ~2×/s)
   $('#restBtn').classList.toggle('on', me.pose === 'rest');
   const atDesk = me.career === 'office' && me.chair != null && me.chair >= 0 || me.desk != null && me.desk >= 0; $('#mgBtn').classList.add('hidden'); if (!$('#mg').classList.contains('hidden') && !JG.cur && !$('#mgBody .mgEnd') && !$('#gLinkBtn')) mgClose();   // (mini-games were removed)
   if (!placing && !picking) $('#restBtn').innerHTML = me.pose === 'rest' ? '<span>🧍</span><small>ลุก</small>' : me.ride && [...P.values()].some(p => p.ps === myId) ? '<span>🤸</span><small>เหวี่ยงลง</small>' : '<span>😌</span><small>พัก</small>';   // 🤸 riding with passengers: rest = fling them off
@@ -9279,6 +9279,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06smooth', d: '6 ธ.ค.', items: ['📱 เล่นลื่นขึ้น: รูปเมืองจัดใหม่ ใช้หน่วยความจำมือถือน้อยลงครึ่งหนึ่ง (มือถือรุ่นเก่าไม่กระตุก)', '🌳 เงาต้นไม้/ตึกกินแรมน้อยลงมาก', '⚡ เซิร์ฟเวอร์เบาลง: เซฟเมืองไม่ถี่เกินไป ส่งข้อมูลซ้ำน้อยลง'] },
   { v: '2026-12-06folkart3', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องชาวเมือง 10 คนมีรูปฉากแล้ว รวม 80 ฉาก! (พี่ดำ ป้าสมใจ ตาเฉย มะปราง ต้นกล้า พี่โจ้ คุณเมย์ ป้านวล เจมส์ ลุงสมชาย)', '🚌 ป้ายรถเมล์ 99 ใหม่ หน้าสวนสนุก', '📕 บทที่ 1 รูปฉากตรงเนื้อเรื่องแล้ว (ป้าสมใจ · พี่ดำเจอป้ายสาย 99)'] },
   { v: '2026-12-06savefix', d: '6 ธ.ค.', items: ['💾 แก้ของที่เพิ่งเก็บหายตอนเกมอัปเดต: เซิร์ฟเวอร์เซฟทุกคนให้เสร็จก่อนปิด', '🌙 กลางคืนลื่นขึ้นอีกนิด (ไฟในเมืองคำนวณน้อยลง)'] },
   { v: '2026-12-06folkart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องส่วนตัวของชาวเมืองมีรูปฉากแล้ว! เริ่มจากพี่ดำ "เบ็ดคันที่ 47"', '🖥️ เล่นบน PC กระตุกน้อยลง (โหลดภาพตัวละครแบบใหม่)'] },
@@ -11176,10 +11177,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v60').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v61').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v60';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v61';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -11352,7 +11353,7 @@ function groundChunk(A, cx, cy) {
 }
 let bakeBuf = null;
 function bakeShadows(g, W, A, tx0, ty0, h) {
-  const sa = silhouettes(); if (!sa) return;
+  if (!atlasImg) return;
   const off = clamp((h - 12) / 6, -1.2, 1.2), k = 0.45 - off * 0.75, d = 0.32 + Math.abs(off) * 0.28, day = 1 - nightAt(h) / 0.55;   // same sun as the live shadows had
   if (!bakeBuf) bakeBuf = document.createElement('canvas');
   if (bakeBuf.width !== W) bakeBuf.width = bakeBuf.height = W;
@@ -11365,7 +11366,7 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
     const s = atlas.sprites[name]; if (!s || FLAT.test(name)) return;
     const w = s[2] / atlas.tile * TS, hh = s[3] / atlas.tile * TS; if (hh < TS * .7) return;
     b.setTransform(DPR, 0, -k * DPR, -d * DPR, (cx - tx0) * TS * DPR, (by - ty0) * TS * DPR);
-    b.drawImage(sa, s[0], s[1], s[2], s[3], -w / 2, -hh, w, hh); n++;
+    const sa = silOf(s); if (sa) b.drawImage(sa, -w / 2, -hh, w, hh); n++;
   };
   for (const e of G.map.buildings) one(e.sprite, e.x + e.w / 2, e.y + e.h + .02);
   for (const p of G.props) if (!p.z && !p.until && !p.open && !p.rg && !GROUND_PROP.test(p.s)) one(p.s, p.x, p.y);   // props that come and go keep no shadow
@@ -11561,16 +11562,17 @@ function drawEdges(tx, ty, px, py) {
   }
 }
 // cast shadows: every standing sprite is drawn once as a black silhouette, sheared along the sun direction
-let shadowAtlas = null, shadowBuf = null;
-function silhouettes() {
-  if (shadowAtlas || !atlasImg) return shadowAtlas;
-  const c = document.createElement('canvas'); c.width = atlasImg.width; c.height = atlasImg.height;
-  const g = c.getContext('2d'); g.drawImage(atlasImg, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-  return shadowAtlas = c;
+// (one small silhouette per sprite, made when first needed: a black copy of the whole atlas was +47 MB on phones, +188 MB on PC)
+let silMap = new WeakMap(), shadowBuf = null;
+function silOf(s) {
+  let c = silMap.get(s); if (c || !atlasImg) return c || null;
+  c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s[2])); c.height = Math.max(1, Math.round(s[3]));
+  const g = c.getContext('2d'); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  silMap.set(s, c); return c;
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
-  chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); shadowAtlas = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
@@ -11586,7 +11588,7 @@ cv.addEventListener('contextrestored', gfxRecover);
 const FLAT = /^(f_rug|flowerbed|fl_|g_|pond|grass_tuft|manhole|puddle|tuft)/;
 const GROUND_PROP = /^(manhole|puddle|tuft|grass_tuft|rp_mud|w_lotus2?|w_krathong|w_lantern)$/;
 function drawCastShadows(ents, X, Y, night) {
-  const sa = silhouettes(); if (!sa) return;
+  if (!atlasImg) return;
   const day = 1 - night / 0.55; if (day < 0.05) return;
   const h = hourNow(), off = clamp((h - 12) / 6, -1.2, 1.2);
   const k = 0.45 - off * 0.75, d = 0.32 + Math.abs(off) * 0.28;      // morning: long shadows to the right; evening: to the left
@@ -11600,7 +11602,7 @@ function drawCastShadows(ents, X, Y, night) {
     if (hh < TS * .7) return;
     const ox = (cx * TS + X) * DPR, oy = (by * TS + Y) * DPR;
     g.setTransform(DPR, 0, -k * DPR, -d * DPR, ox, oy);
-    g.drawImage(sa, s[0], s[1], s[2], s[3], -w / 2, -hh, w, hh);   // the sprite's top is sheared down and sideways, away from its base
+    { const sa = silOf(s); if (sa) g.drawImage(sa, -w / 2, -hh, w, hh); }   // the sprite's top is sheared down and sideways, away from its base
   };
   for (const [, kind, e] of ents) {   // buildings, trees and props are baked into the ground (groundChunk)
     if (kind === 5) { const [n, sc] = carSprite(e); one(n, e.x, e.y + halfY(e), sc); }

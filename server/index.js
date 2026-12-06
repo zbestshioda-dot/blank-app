@@ -6929,10 +6929,14 @@ function jobView(a) {
   const j = jobXp(a.xp[c] || 0); return { L: j.L, cur: +j.cur.toFixed(2), need: j.need, gain: Math.round(xpGain(j.L) * 100), pay: Math.round((jobPay(a) - 1) * 100), tool: Math.round(boost(a, c) * 100), pet: Math.round((petBuff(a).pay || 0) * 100), max: j.L >= JOB_MAX ? 1 : 0 };   // tool / pet: shown next to the level bonus (players thought upgrades did nothing)
 }
 // your own state: whole on login, then only the fields that changed (it was the whole thing every 2 s and on every action)
-function meSend(a, full) {
+// the quiet 2 s refresh only compares the bars that drift by themselves (ME_DRIFT); every 5th one (and any markMe) compares
+// everything (stringifying all ~150 fields of every player every 2 s was the biggest cost in the server loop)
+const ME_DRIFT = ['energy', 'eCap', 'hunger', 'health', 'happy', 'awake', 'money', 'bank', 'loan', 'x', 'y', 'dk', 'wanted', 'wantedAt', 'jail', 'down', 'pose', 'date', 'month', 'gymT', 'bf', 'speed', 'speedBase', 'comfort', 'dz', 'craving', 'bills', 'utilOff', 'econ', 'worth', 'jobWait', 'cast'];
+function meSend(a, full, drift) {
   const v = meView(a);
   if (full || !a.meSent) { a.meSent = {}; for (const k in v) a.meSent[k] = JSON.stringify(v[k]); return send(a, v); }
   const out = { t: 'me', d: 1 }; let n = 0;
+  if (drift) { for (const k of ME_DRIFT) { const s = JSON.stringify(v[k]); if (s !== a.meSent[k]) { a.meSent[k] = s; out[k] = v[k] === undefined ? null : v[k]; n++; } } if (n) send(a, out); return; }
   for (const k in v) { if (k === 't') continue; const s = JSON.stringify(v[k]); if (s !== a.meSent[k]) { a.meSent[k] = s; out[k] = v[k] === undefined ? null : v[k]; n++; } }
   for (const k in a.meSent) if (!(k in v)) { delete a.meSent[k]; out[k] = null; n++; }
   if (n) send(a, out);
@@ -9110,7 +9114,7 @@ function tick() {
     }
     if (a.trade && (dist(a.trade.a, a.trade.b) > 8 || areaId(a.trade.a) !== areaId(a.trade.b))) tradeClose(a.trade, 'อยู่ไกลกันเกินไป ยกเลิกการแลกเปลี่ยน');
     if (godLock(a)) a.energy = a.hunger = a.health = a.happy = 100;
-    if (a.meDirty || (t + a.id * 137) % 2000 < TICK) { a.meDirty = false; meSend(a); }   // the 2 s refresh is spread over the 2 s instead of everyone at once
+    if (a.meDirty) { a.meDirty = false; a.meQ = 0; meSend(a); } else if ((t + a.id * 137) % 2000 < TICK) meSend(a, false, (a.meQ = ((a.meQ || 0) + 1) % 5) !== 0);   // the 2 s refresh is spread over the 2 s instead of everyone at once
   }
   if (slow) {
     // garden: tell owners their crops are ready
@@ -9148,7 +9152,7 @@ function tick() {
   }
 
   if (t > wdAt) { wdAt = t + 1000; wdDelta(t); }
-  if (t > saveAt) { saveAt = t + 15000; save(); for (const o of [...online.values()]) if (o.guest && t - (o.lastPosT || o.loginAt || 0) > 10 * 60e3) try { o.ws?.close(); } catch {} }
+  if (t > saveAt) { saveAt = t + 60000; save(); for (const o of [...online.values()]) if (o.guest && t - (o.lastPosT || o.loginAt || 0) > 10 * 60e3) try { o.ws?.close(); } catch {} }   // save every 60 s (was 15 s: whole town file rewritten 4×/min = disk load + hitches); paid orders save at once (saveAt = 0)
 }
 
 // ------------------------------------------------------------------ 🎟️ Town Pass (monthly season; free + premium track) and 🎁 the one-time starter pack offer
@@ -9304,7 +9308,7 @@ function payCredit(o, by) {
   }
   if (rb) { x.gems = (x.gems || 0) + rb; o.gave.gems = (o.gave.gems || 0) + rb; got += ` + โบนัสต่ออายุ 💎${rb}`; }
   b.paidN = (b.paidN || 0) + 1; b.paidThb = (b.paidThb || 0) + o.thb; VIP.addMonth(b, o.thb, now());
-  o.st = 'paid'; o.paidT = now(); o.by = by; delete o.why; x.sd = b.sd = true; dirty = true; gdirty();
+  o.st = 'paid'; o.paidT = now(); o.by = by; delete o.why; x.sd = b.sd = true; dirty = true; saveAt = 0; gdirty();
   console.log('pay credited', o.ref, o.l, o.to || '', o.pack, o.thb, by);
   if (o.to) {
     sysMail(x, `🎁 คุณได้รับของขวัญจาก ${b.name}!\n\nได้รับ ${got}\n\nอย่าลืมขอบคุณเพื่อนนะ 💖`);
@@ -9357,7 +9361,7 @@ function payAdminView() {
 }
 // ------------------------------------------------------------------ http
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.webp': 'image/webp', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
-const STATIC = new Map();
+const STATIC = Object.assign(new Map(), { bytes: 0 }), STA = require('./static');
 // 🔒 copy protection: only our own site may use the game server (the socket) and embed its files (no hotlinking from a copied site).
 // Requests without an Origin/Referer (apps, link previews, health checks) are let through. More hosts: ALLOW_HOSTS=a.com,b.com
 const OK_HOSTS = new Set(['newlifetownth.fly.dev', 'localhost', '127.0.0.1', ...String(process.env.ALLOW_HOSTS || '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean)]);
@@ -9442,8 +9446,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     if (ADS_HEAD && path.basename(file) === 'index.html') buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
-    const text = /\.(html|js|css|json|svg|webmanifest)$/.test(file), f = { buf, etag: '"' + crypto.createHash('sha1').update(buf).digest('base64').slice(0, 16) + '"', gz: text ? zlib.gzipSync(buf, { level: 9 }) : null };
-    STATIC.set(file, f); send1(f);
+    STA.entry(file, buf, f => { if (!STATIC.has(file) && STA.keep(buf, STATIC.bytes)) { STATIC.set(file, f); STATIC.bytes += buf.length + (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
   });
 });
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 131072, verifyClient: ({ origin, req }) => origin ? okHost(origin) : /^(::ffff:)?(127\.0\.0\.1|::1)$/.test(req?.socket?.remoteAddress || '') });
