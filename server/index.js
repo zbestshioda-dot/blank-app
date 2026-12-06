@@ -8136,7 +8136,7 @@ function onMessage0(ws, raw) {
         s2.mem = (s2.mem || 0) + (o.mem || 0);
         s2.sac = (s2.sac || 0) + (o.sac || 0);
         s2.log.push([c.ch, o.t]);
-        const L = fmtLines(o.lines, st.bg || c.bg);
+        const L = fmtLines(o.lines, o.bg || st.bg || c.bg);
         const fin = advanceStep();
         if (fin && fin.reward) L.push({ x: `🎁 จบบทที่ ${fin.ch} «${fin.t}»! รับ ${money(fin.reward.money)} + 💎${fin.reward.gems}`, sys: 1, bg: fin.bg });
         a.sd = true; dirty = true; markMe(a);

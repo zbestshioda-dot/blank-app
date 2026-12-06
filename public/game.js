@@ -8338,7 +8338,7 @@ function msShow(q) {
   msVid(msBg && msBg.match(/ms\/(\w+)\.webp/)?.[1]);
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
 }
-const MS_VID = new Set(['n_porch_cry']);   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays over its still picture (muted, looped)
+const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug']);   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays over its still picture (muted, looped)
 function msVid(k) {
   const ov = $('#msCut'); let v = ov.querySelector('.msVid');
   if (!k || !MS_VID.has(k)) { if (v) { v.pause(); v.remove(); } return; }
@@ -9271,7 +9271,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากแรกที่ภาพขยับได้: ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1 บท «เสียงของคนขับ»)'] },
+  { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากที่ภาพขยับได้! ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1) และตอนกอดเงาของตัวเอง (ซีซัน 2)'] },
   { v: '2026-12-06storyart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องมีภาพวาดใหม่ 48 ฉาก ทั้งซีซัน 1, 2 และ 3 (ฉากเปลี่ยนตามเหตุการณ์)'] },
   { v: '2026-12-06wwfast', d: '6 ธ.ค.', items: ['🐺 คืนหมาป่า: หมาป่าเดินเร็วขึ้น (เร็วกว่าคนวิ่ง) ไล่ทันจริง ไม่ต้องรอสกิลวิ่งไว'] },
   { v: '2026-12-06crowdlag', d: '6 ธ.ค.', items: ['📱 ตอนคนเยอะลื่นขึ้น: รายชื่อคนออนไลน์ส่งไม่เกินวิละครั้ง และราคาตลาดส่งเฉพาะของที่เปลี่ยน (เดิมก้อนใหญ่ทุกครั้ง)'] },
