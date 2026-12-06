@@ -7433,6 +7433,7 @@ function onMessage(ws, raw) {
   const a = ws.acct; if (a && a.ws === ws) ledSweep(a, 'อื่นๆ');
   try { onMessage0(ws, raw); } catch (e) { logErr('msg', e, String(raw).slice(0, 120)); }
   const b = ws.acct; if (b && b.ledCtx) { ledSweep(b); b.ledCtx = null; }
+  if (b && b.meDirty && !b.meNow) { b.meNow = 1; setImmediate(() => { b.meNow = 0; if (b.meDirty && b.ws?.readyState === 1) { b.meDirty = false; b.meQ = 0; meSend(b); } }); }   // answer a tap right away, not on the next tick (equip/buy felt slow)
 }
 function onMessage0(ws, raw) {
   let m; try { m = JSON.parse(raw); } catch { return; }

@@ -5979,6 +5979,7 @@ addEventListener('focusout', () => setTimeout(() => { if (!document.activeElemen
 let panelTouchT = 0; let armed = null;   // the pricey button waiting for its confirming second tap
 addEventListener('pointerdown', e => { if (e.target.closest?.('#panel')) panelTouchT = Infinity; }, true);
 let panelLate = false;   // an update arrived while a finger was on the panel: draw it as soon as the finger lifts (it used to be dropped → stale shop cards)
+addEventListener('click', e => { if (panelTouchT !== Infinity && e.target.closest?.('#panel')) { panelTouchT = performance.now() + 40; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 50); } });   // the tap's click already ran: show its result now, not 450 ms later (equip/buy felt slow)
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (panelTouchT === Infinity) { panelTouchT = performance.now() + 450; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 470); } }, true);
 const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
 function refreshPanel(force) {
@@ -9279,6 +9280,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06snappy', d: '6 ธ.ค.', items: ['⚡ กดใส่ของ ซื้อของ และปุ่มอื่นๆ ตอบสนองไวขึ้น ไม่หน่วงแล้ว'] },
   { v: '2026-12-06smooth', d: '6 ธ.ค.', items: ['📱 เล่นลื่นขึ้น: รูปเมืองจัดใหม่ ใช้หน่วยความจำมือถือน้อยลงครึ่งหนึ่ง (มือถือรุ่นเก่าไม่กระตุก)', '🌳 เงาต้นไม้/ตึกกินแรมน้อยลงมาก', '⚡ เซิร์ฟเวอร์เบาลง: เซฟเมืองไม่ถี่เกินไป ส่งข้อมูลซ้ำน้อยลง'] },
   { v: '2026-12-06folkart3', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องชาวเมือง 10 คนมีรูปฉากแล้ว รวม 80 ฉาก! (พี่ดำ ป้าสมใจ ตาเฉย มะปราง ต้นกล้า พี่โจ้ คุณเมย์ ป้านวล เจมส์ ลุงสมชาย)', '🚌 ป้ายรถเมล์ 99 ใหม่ หน้าสวนสนุก', '📕 บทที่ 1 รูปฉากตรงเนื้อเรื่องแล้ว (ป้าสมใจ · พี่ดำเจอป้ายสาย 99)'] },
   { v: '2026-12-06savefix', d: '6 ธ.ค.', items: ['💾 แก้ของที่เพิ่งเก็บหายตอนเกมอัปเดต: เซิร์ฟเวอร์เซฟทุกคนให้เสร็จก่อนปิด', '🌙 กลางคืนลื่นขึ้นอีกนิด (ไฟในเมืองคำนวณน้อยลง)'] },
