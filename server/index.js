@@ -9307,7 +9307,7 @@ const wsPerIp = new Map();
 wss.on('connection', (ws, req) => {
   ws.ip = String(req.headers['fly-client-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const _cn = (wsPerIp.get(ws.ip) || 0) + 1;
-  if (_cn > 10) { try { ws.close(1008, 'too many connections'); } catch {} return; }
+  if (_cn > 10 && !/^(::ffff:)?(127\.0\.0\.1|::1)$/.test(ws.ip)) { try { ws.close(1008, 'too many connections'); } catch {} return; }   // (not for this machine itself: the load-test bots)
   wsPerIp.set(ws.ip, _cn);
   ws.on('close', () => { const n = (wsPerIp.get(ws.ip) || 1) - 1; if (n <= 0) wsPerIp.delete(ws.ip); else wsPerIp.set(ws.ip, n); });
   let count = 0, winStart = now();
