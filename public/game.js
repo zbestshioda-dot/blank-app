@@ -276,13 +276,29 @@ const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atl
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
 // some top views only have one picture for both directions: flip it so the nose points the way you drive
 const VEH_FLIP_B = new Set([]), VEH_FLIP_F = new Set([]);   // _B: the picture has the nose down; _F: nose up
+let VEH_HUE = 0;   // 🎨 the paint (hue degrees) of the ride being drawn now
+function hueRot(g, deg) {   // rotate every pixel's hue (greys stay grey), like CSS hue-rotate; works on every phone
+  const c = g.canvas, d = g.getImageData(0, 0, c.width, c.height), px = d.data, r = deg * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
+  const m = [.213 + cs * .787 - sn * .213, .715 - cs * .715 - sn * .715, .072 - cs * .072 + sn * .928, .213 - cs * .213 + sn * .143, .715 + cs * .285 + sn * .14, .072 - cs * .072 - sn * .283, .213 - cs * .213 - sn * .787, .715 - cs * .715 + sn * .715, .072 + cs * .928 + sn * .072];
+  for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; const R = px[i], G2 = px[i + 1], B2 = px[i + 2];
+    px[i] = m[0] * R + m[1] * G2 + m[2] * B2; px[i + 1] = m[3] * R + m[4] * G2 + m[5] * B2; px[i + 2] = m[6] * R + m[7] * G2 + m[8] * B2; }
+  g.putImageData(d, 0, 0);
+}
 function drawVeh(key, view, faceLeft, px, py, glow) {
   const flipY = view === 'back' && VEH_FLIP_B.has(key) || view === 'front' && VEH_FLIP_F.has(key);
   const s = flipY || view === 'back' && VEH_FLIP_F.has(key) ? vehSpr(key, 'front') : vehSpr(key, view); if (!s || !atlasImg) return;
   const sc = VEH_SCALE[key] || 1, w = Math.round(s[2] / atlas.tile * TS * sc), h = Math.round(s[3] / atlas.tile * TS * sc);
   ctx.save(); ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
-  if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
+  if (VEH_HUE) {   // 🎨 painted: recoloured once, cached (glow drawn after so it keeps its own colour)
+    const vk = `w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;
+    const c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}`, w, h, pad, g => {
+      const t = document.createElement('canvas'); t.width = Math.ceil(w * DPR); t.height = Math.ceil(h * DPR); const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false;
+      tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE);
+      if (glow) { g.shadowColor = glow; g.shadowBlur = TS * .4; g.drawImage(t, 0, 0, w, h); } g.drawImage(t, 0, 0, w, h);
+    });
+    ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
+  } else if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
     const vk = `w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk);
     const pad = Math.ceil(TS * .6), c = glowGet(`veh|${key}|${s[0]},${s[1]}|${glow}|${bi ? 1 : 0}`, w, h, pad, g => {   // redrawn once the sharp picture is in
       g.shadowColor = glow; g.shadowBlur = TS * .4; for (let i = 0; i < 2; i++) bi ? g.drawImage(bi, 0, 0, w, h) : g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, w, h);
@@ -4388,7 +4404,7 @@ function drawPlayer(p, X, Y, t) {
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (RV) {
     const top0 = py - (RV.kind !== 'moto' ? vehH(p.veh, view) + TS * (RV.kind === 'heli' ? 1.35 : .15) : H * .97 + TS * (p.veh === 'escoot' ? .12 : p.veh === 'sleigh' ? .55 : .32));
-    drawRide(p, RV, px, py, k, view, dir); nameAndBubble(p, px, top0, p.id === myId, t);
+    VEH_HUE = p.vc || 0; drawRide(p, RV, px, py, k, view, dir); VEH_HUE = 0; nameAndBubble(p, px, top0, p.id === myId, t);
     [...P.values()].filter(o => o.ps === p.id).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
   }
@@ -7738,7 +7754,7 @@ function bindSpr(root) {
   root.querySelectorAll('[data-spr]').forEach(c => { const draw = () => { const sp = atlas?.sprites?.[c.dataset.spr]; if (!sp || !atlasImg) return setTimeout(draw, 300);
     const fish = c.classList.contains('fspr'), fit = c.classList.contains('vfit'), g = c.getContext('2d'), k = fish ? Math.min((c.width - 2) / sp[2], (c.height - 2) / sp[3]) : fit ? Math.min((c.width - 20) / sp[2], (c.height - 14) / sp[3]) : Math.min((c.width - 8) / sp[2], (c.height - 6) / sp[3], 1.6);
     g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = !fish || k < 1;
-    g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (c.width - sp[2] * k) / 2, fish ? (c.height - sp[3] * k) / 2 : c.height - 3 - sp[3] * k, sp[2] * k, sp[3] * k); }; draw(); });
+    g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (c.width - sp[2] * k) / 2, fish ? (c.height - sp[3] * k) / 2 : c.height - 3 - sp[3] * k, sp[2] * k, sp[3] * k); if (+c.dataset.hue) hueRot(g, +c.dataset.hue); }; draw(); });
 }
 // 🔔 browser push: opt in from ⚙️ / lifebook / a one-time card; the subscription is refreshed on every login
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -9105,6 +9121,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06carpaint', d: '6 ธ.ค.', items: ['🎨 อู่ช่างเปี๊ยกรับทำสีรถแล้ว! กดค้างปุ่ม 🛵 → 🎨 ทำสี เลือกได้ 8 สี ทุกคนเห็นสีใหม่บนถนน'] },
   { v: '2026-12-06fishcook', d: '6 ธ.ค.', items: ['🎣 เมนูใหม่ 8 จานจากปลาที่ตกได้เอง! ต้มยำกุ้ง หมึกย่าง ข้าวผัดปู แกงส้มปลาช่อน สเต็กแซลมอน ยำทูน่า ฯลฯ ทำที่ครัวใหญ่ กินแล้วได้บัฟ'] },
   { v: '2026-12-06toolstep', d: '6 ธ.ค.', items: ['🌱 เควสมือใหม่ "เลือกอาชีพ" แค่แวะร้านอุปกรณ์ช่างเปี๊ยกก็ผ่าน (ทุกคนมีอุปกรณ์ครบทุกอาชีพอยู่แล้ว)', '🌐 ชื่อป้ายวิน/รถเมล์เป็นภาษาอังกฤษครบแล้ว'] },
   { v: '2026-12-06bugmoney', d: '6 ธ.ค.', items: ['💸 แก้บั๊ก: เงินโชว์ 100 แต่ซื้อของ 100 / โอนให้เพื่อน 100 ไม่ได้ (เงินมีเศษซ่อนอยู่)', '🌱 แก้บั๊ก: เควสมือใหม่ "รับอุปกรณ์อาชีพ" ค้าง ทั้งที่มีอุปกรณ์แล้ว'] },
@@ -10119,9 +10136,10 @@ function renderPanel(p) {
         <div class="list" style="margin-bottom:8px">${drive}</div><div class="tabs">${B('🏍️ มอเตอร์ไซค์', { fn: 'qtab', set: { vtab: 'moto' } }, tab === 'moto' ? 'primary' : '')}${B('🚗 รถยนต์', { fn: 'qtab', set: { vtab: 'car' } }, tab === 'car' ? 'primary' : '')}${B('💎 รุ่นพิเศษ', { fn: 'qtab', set: { vtab: 'gem' } }, tab === 'gem' ? 'primary' : '')}</div>${tab === 'gem' ? `<div class="jobbox">💎 คุณมีเพชร <b>${me.gemInf ? '∞ (แอดมิน)' : (me.gems || 0).toLocaleString()}</b> · ได้เพชรจากเข้าเกมทุกวัน (+2, ครบสัปดาห์ +10, ครบ 30 วัน +50) ความสำเร็จ (+5–15 ตามความยาก) และทำเควสต์รายสัปดาห์ครบ (+20) · รุ่นพิเศษมีออร่าเรืองแสงตอนขับ ขายคืนไม่ได้</div>` : ''}<div class="looks rshop">${cards}</div>`;
     }
     case 'garage': {
+      const pk = (me.vehicles || []).includes(p.paint) && G.shop.vehicles[p.paint] && G.vpaint ? p.paint : '';
       const fav = favCar(), rows = (me.vehicles || []).filter(k => G.shop.vehicles[k]).map(k => { const v = G.shop.vehicles[k], on = me.ride === k;
-        return `<div class="look fcard vcard ${on ? 'on' : ''}"><canvas data-spr="w_${k}_s" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small>${B(on ? '🚶 ลงรถ' : `${v.icon} ขี่`, { t: 'ride', v: k, on: on ? 0 : 1 }, on ? '' : 'good')}${B(fav === k ? '📌 คันประจำ' : '📌 ตั้งเป็นคันประจำ', { fn: 'favCar', v: k }, fav === k ? 'primary' : '')}</div>`; }).join('');
-      return `<h2>🔑 รถของฉัน</h2><div class="sub">เลือกคันที่จะขี่ · 📌 คันประจำ = กดปุ่ม 🛵 แล้วขึ้นคันนี้เลย (กดค้างปุ่ม 🛵 เพื่อเปิดหน้านี้) · ซื้อเพิ่มที่ 🚗 โชว์รูมรถ</div><div class="looks rshop">${rows || '<div class="sub">ยังไม่มีรถ</div>'}</div>`;
+        return `<div class="look fcard vcard ${on ? 'on' : ''}"><canvas data-spr="w_${k}_s" data-hue="${me.vpaint?.[k] || 0}" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small>${B(on ? '🚶 ลงรถ' : `${v.icon} ขี่`, { t: 'ride', v: k, on: on ? 0 : 1 }, on ? '' : 'good')}${B('🎨 ทำสี', { fn: 'qtab', set: { paint: k } }, p.paint === k ? 'primary' : '')}${B(fav === k ? '📌 คันประจำ' : '📌 ตั้งเป็นคันประจำ', { fn: 'favCar', v: k }, fav === k ? 'primary' : '')}</div>`; }).join('');
+      return `<h2>🔑 รถของฉัน</h2><div class="sub">เลือกคันที่จะขี่ · 📌 คันประจำ = กดปุ่ม 🛵 แล้วขึ้นคันนี้เลย (กดค้างปุ่ม 🛵 เพื่อเปิดหน้านี้) · ซื้อเพิ่มที่ 🚗 โชว์รูมรถ</div>${pk ? `<div class="jobbox">🎨 อู่ช่างเปี๊ยก · ทำสี ${esc(G.shop.vehicles[pk].name)} ครั้งละ ${money(G.vpaint.cost)} · ทุกคนเห็นสีใหม่บนถนน<div class="looks">${G.vpaint.hues.map(h => B(`<canvas data-spr="w_${pk}_s" data-hue="${h}" width="90" height="50"></canvas><br>${h ? '' : 'สีเดิม'}${(me.vpaint?.[pk] || 0) === h ? '✅' : ''}`, { t: 'vpaint', v: pk, h }, (me.vpaint?.[pk] || 0) === h ? 'primary' : '', (me.vpaint?.[pk] || 0) === h || me.money < G.vpaint.cost)).join('')}</div></div>` : ''}<div class="looks rshop">${rows || '<div class="sub">ยังไม่มีรถ</div>'}</div>`;
     }
     case 'bank': {
       const bk = G.shop.bank, btab = p.btab || 'acct';

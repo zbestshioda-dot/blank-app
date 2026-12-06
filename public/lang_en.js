@@ -15452,5 +15452,11 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "ปลาไหลย่างซีอิ๊ว":"Soy-grilled eel",
 "สเต็กแซลมอน":"Salmon steak",
 "ยำทูน่า":"Spicy tuna salad",
+"ยังไม่มีรถคันนี้":"You don't own this vehicle",
+"ไม่มีสีนี้":"No such colour",
+"รถเป็นสีนี้อยู่แล้ว":"It's already this colour",
+"เงินไม่พอทำสี":"Not enough money for paint",
+"🎨 อู่ช่างเปี๊ยก · ทำสี {} ครั้งละ {} · ทุกคนเห็นสีใหม่บนถนน":"🎨 Piak's garage · paint {0} for {1} each · everyone sees the new colour on the road",
+"🎨 ทำสี {} เสร็จแล้ว! ({})":"🎨 {0} painted! ({1})",
 "{}วัตถุดิบ: {}":"{0}Ingredients: {1}"});
 window.LT_RESET?.();

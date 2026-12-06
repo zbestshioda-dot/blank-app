@@ -7,6 +7,7 @@
   window.setLang = l => { try { localStorage.setItem('lt_lang', l); } catch { } location.reload(); };
 
   const EN = {
+    '🎨 ทำสี': '🎨 Paint', 'สีเดิม': 'Original',
     // ── login / start ──
     'Lifetown ชีวิตนี้เลือกได้': 'Lifetown', 'ชีวิตนี้เลือกได้': 'Lifetown', '© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์': '© Lifetown · All rights reserved',
     'LIFE TOWN · เล่นฟรี ไม่ต้องโหลดแอป': 'LIFE TOWN · Free to play, no app needed',
