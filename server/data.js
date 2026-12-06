@@ -3455,6 +3455,47 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
     }
   }
 }
+// 🇹🇭 6 Dec: a Thai-town dress-up (art: tools/sheets/thai_town, tools/add_thai_props.py). Each spot is checked first: it is
+// skipped when it lands on a road / path / building / door front, or too close to another prop or a station, so nothing gets blocked.
+{
+  const near = (x, y, r) => PROPS.some(q => Math.hypot(q.x - x, q.y - y) < r) || STATIONS.some(q => (q.area || 'town') === 'town' && Math.hypot(q.x - x, q.y - y) < 2.2);
+  const deco = (s, x, y, o = {}) => {   // the spot itself, else the nearest good spot within 3 tiles
+    for (let r = 0; r <= 3; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && deco1(s, x + dx, y + dy, o)) return true;
+    return false;
+  };
+  const deco1 = (s, x, y, { on = '.', solid = true, gap } = {}) => {
+    const no = why => { return false; };
+    if (!ATLAS.sprites[s] || x < 1 || y < 1 || x > TOWN.w - 2 || y > TOWN.h - 2) return false;
+    const w = SPR(s).w, tx = Math.floor(x), ty = Math.floor(y - .5);
+    for (let i = Math.floor(x - w / 2 + .2); i <= Math.floor(x + w / 2 - .2); i++) if (!on.includes(get(i, ty))) return no('tile ' + get(i, ty));
+    for (let dy = -1; dy <= 3; dy++) for (let dx = -1; dx <= 1; dx++) { const c = get(tx + dx, ty - dy); if (c === 'B' || c === 'D') return no('bld'); }   // not in front of a building / its door
+    if (near(x, y, gap ?? Math.max(1.7, w * .9))) return no('near');
+    PROPS.push({ s, x, y }); if (solid) set(tx, ty, on === 's' ? 'o' : 'g'); return true;
+  };
+  const row = (s, x0, x1, y, step, opt) => { for (let x = x0; x <= x1; x += step) deco(typeof s === 'function' ? s(x) : s, x, y, opt); };
+  // 🥥 coconut palms down the beach, swaying over the sand
+  for (let y = 14; y < 88; y += 5) deco('th_coconut', 98.6, y, { on: 's', gap: 2.4 });
+  // 🌳 shade trees and golden ratchaphruek (cassia) along the grass verges of the big roads
+  const tr = x => (x / 7 | 0) % 2 ? 'th_ratcha' : 'th_shade';
+  row(tr, 5, 45, 46.95, 7); row(tr, 57, 92, 77.95, 7); row(tr, 6, 44, 79.95, 7);
+  // 🌸 bougainvillea and hedges where the lawns meet the streets
+  row('th_bougain', 4, 94, 19.95, 11, { gap: 2 }); row('th_hedge', 8, 92, 36.95, 13, { gap: 2.2 });
+  // 🍌 a banana grove and mossy rocks around the big lake, 🪷 lotus floating on both lakes
+  for (const [x, y] of [[7, 63.9], [6, 70.9], [8, 75.9], [43, 62.9], [44, 69.9], [41, 75.9], [14, 58.9], [37, 58.9]]) deco(x % 3 ? 'th_banana' : 'th_rocks', x, y);
+  for (const [x, y] of [[14, 63], [36, 63], [18, 74], [33, 73], [25, 66], [75, 53], [84, 55], [79, 51.6]]) deco('th_lotus', x, y, { on: 'w', solid: false, gap: 2 });
+  // 🍢 street food: carts and market stalls on the lawns by the lake path and the east park (walk-through: they never block anyone)
+  const food = ['th_grillcart', 'th_noodlecart', 'th_fruitstall', 'th_snackstall'];
+  [[33, 56.9], [37, 56.9], [16, 56.9], [20, 56.9], [44, 78.9], [61, 46.9], [65, 48.9], [90, 47.9]].forEach(([x, y], i) => deco(food[i % 4], x, y, { solid: false, gap: 2.2 }));
+  // 🏮 lantern posts along the east park path
+  for (const [x, y] of [[62, 38.9], [66, 42.9], [70, 42.9], [74, 45.9], [78, 47.9], [84, 41.9], [88, 37.9]]) deco('th_lantern', x, y, { gap: 1.6 });
+  // 🙏 spirit houses in the corners of the yards, 📮 red post boxes, 🏺 dragon jars, potted monstera / marigolds and wicker bins by the shops
+  for (const [x, y] of [[4, 85.9], [17, 86.9], [27, 86.9], [37, 86.9], [51, 84.9], [60, 84.9], [72, 84.9], [92, 84.9], [8, 52.9], [90, 25.9]]) deco('th_spirit', x, y);
+  for (const [x, y] of [[23, 29.9], [70, 29.9], [30, 45.9], [62, 75.9]]) deco('th_mailbox', x, y, { gap: 1.4 });
+  const pots = ['th_jar', 'th_monstera', 'th_marigold', 'th_basket'];
+  [[13, 28.9], [27, 28.9], [36, 28.9], [62, 28.9], [76, 28.9], [6, 44.9], [27, 44.9], [53, 54.9], [66, 75.9], [86, 75.9], [56, 86.9], [69, 86.9]].forEach(([x, y], i) => deco(pots[i % 4], x, y, { gap: 1.4 }));
+  // 🥬 vegetable beds behind a bamboo fence in the south yards
+  for (const [x, y] of [[12, 83.9], [32, 83.9], [66, 82.9], [86, 82.9]]) if (deco('th_veggie', x, y, { gap: 2 })) deco('th_bamboo', x, y - 1.3, { solid: false, gap: 0 });
+}
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
 module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
