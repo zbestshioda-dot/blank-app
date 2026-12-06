@@ -2426,7 +2426,7 @@ function findNear() {
   const here = areaOf(m.x, m.y)?.id;
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
-  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)`, x: BIGJ.x, y: BIGJ.y };
+  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => s.type === 'door' && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)`, x: BIGJ.x, y: BIGJ.y };
   if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
     const r = roomOf(m.x, m.y);
     for (const p of P.values()) if (p.id !== myId && hgDown(p.id) && Math.hypot(p.x - m.x, p.y - m.y) < 1.5) return { id: 'hrev', type: 'hrev', icon: '🧶', label: 'ผูกข้อมือเรียกขวัญ', x: p.x, y: p.y };
@@ -9099,6 +9099,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06bedfix', d: '6 ธ.ค.', items: ['🛏️ นอนเตียงในบ้านได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '👥 งานใหญ่ไม่บังประตูวัดแล้ว กดเข้าวัดได้ · ไม่มีใครช่วย 5 นาทีงานหายเอง'] },
   { v: '2026-12-06gear', d: '6 ธ.ค.', items: ['🎁 ทุกคนได้อุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ เปลี่ยนอาชีพได้ทันที (+1 ขาย/แลกไม่ได้)', '🧩 ตลาด: ชิ้นส่วนแบ่งหมวดตามอาชีพ (อาชีพเราขึ้นก่อน) มีป้ายบอกความหายาก', '🌈 กรอบไอเทมมีสีตามความหายาก: เทา เขียว ฟ้า ม่วง ส้ม'] },
   { v: '2026-12-06vip', d: '6 ธ.ค.', items: ['👑 ระดับ VIP 1–5: เติมสะสมครบยอด รับเพชรฟรี + ป้าย 👑 ข้างชื่อให้ทั้งเมืองเห็น (คนที่เคยเติมแล้วได้ย้อนหลัง)', '🔁 บัตรรายเดือน/ฉายาใกล้หมด มีจดหมายเตือน · ต่ออายุก่อนหมด 3 วันรับโบนัส 💎50', '📣 ขึ้น VIP ใหม่ ประกาศทั้งเมือง'] },
   { v: '2026-12-06badw', d: '6 ธ.ค.', items: ['🤬 ตัวกรองคำหยาบรู้จักคำมากขึ้น รวมคำสะกดเลี่ยง ตั้งชื่อตัวละคร/ร้าน/แก๊งแบบนี้ไม่ได้แล้ว', '✏️ ใครมีชื่อหยาบอยู่แล้ว ระบบเปลี่ยนเป็น "ชาวเมือง…" และให้ตั้งชื่อใหม่ฟรี 1 ครั้ง'] },

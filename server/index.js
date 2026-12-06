@@ -4285,7 +4285,8 @@ function act(a, m) {
   if (a.down) return toast(a, 'คุณหมดสติอยู่ ทำอะไรไม่ได้', '💤', false);
   const homeGate = s.type === 'gate' && s.area !== 'toxic' && /^town_from_/.test(s.to || '') && m.a === 'go';   // 🏙️ 'back to town' works from anywhere in that area (button under the phone)
   const phoneMkt = m.ph && s.type === 'market' && /^(list|bid|unbid|fill|unlist|buy|sell|pickup)$/.test(m.a || '') || m.ph && s.type === 'furnshop' && m.a === 'buy';   // 🛋️ furniture app too   // 📱 the market app works from anywhere
-  if (!phoneMkt && (areaId(a) !== s.area || !homeGate && Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9)) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
+  const atHome = s.type === 'hbed' && D.areaAt(a.x, a.y)?.house === s.idx;   // 🛏️ anywhere in that house: the bed spot can lag behind a moved bed (was 'too far' while on the bed)
+  if (!phoneMkt && !atHome && (areaId(a) !== s.area || !homeGate && Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9)) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
   if (s.type === 'wpray' && m.a === 'brahmin') {   // 🔱 secret career: virtue 1000 unlocks the brahmin at the temple
     if ((a.virtue || 0) < 1000) return toast(a, 'ต้องมีค่าความดีถึง 1000 ก่อน', '🔱', false);
     return apply(a, 'brahmin');
@@ -6098,9 +6099,9 @@ function bigTick(t) {
   if (!BIGJ) {
     if (t < bigNextAt || online.size < 2) return;
     const b = MISFUN.bjNew(t), st = ST[MIS.PLACES[b.place]]; if (!st) { bigNextAt = t + MISFUN.BJ_GAP; return; }
-    const n = standNear('town', st.x, st.y + 1.5) || [st.x, st.y + 1.5]; b.x = n[0]; b.y = n[1]; BIGJ = b;
+    const n = standNear('town', st.x, st.y + 3) || [st.x, st.y + 3];   // a bit off the door so it still opens b.x = n[0]; b.y = n[1]; BIGJ = b;
     feed(`👥 งานใหญ่! ${b.icon} ${b.title} · ต้องการคนช่วย 2 คนขึ้นไป (${b.cars.map(G_CAR_NAME).join(' ')} ได้แต้มคูณ 2)`);
-  } else if (MISFUN.bjDone(BIGJ) || t > BIGJ.until) {
+  } else if (MISFUN.bjDone(BIGJ) || t > BIGJ.until || (!Object.keys(BIGJ.who).length && t > BIGJ.t0 + 5 * 60e3)) {   // nobody came in 5 min → gone
     const b = BIGJ, ok = MISFUN.bjDone(b), ids = Object.keys(b.who); BIGJ = null; bigNextAt = t + MISFUN.BJ_GAP; bigSentAt = t; broadcast({ t: 'bigj', bj: null });   // tell everyone now (the early return below would skip it until the next job)
     if (ok) {
       const names = [];
