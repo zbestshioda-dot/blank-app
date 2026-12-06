@@ -11,7 +11,7 @@ function check(m, clean) {
   if (kind === 'pin' && !id) return { err: 'ใส่ ID ที่ลืม PIN ด้วย' };
   if (contact.length < 3) return { err: 'ใส่ช่องทางติดต่อกลับ (LINE, Facebook หรืออีเมล)' };
   if (kind === 'login' && text.length < 5) return { err: 'เล่าอาการอีกนิด (อย่างน้อย 5 ตัวอักษร)' };
-  return { kind, id, contact, text };
+  return { kind, id, contact, text, dev: String(m.dev || '').replace(/[^a-z0-9]/gi, '').slice(0, 24) };
 }
 
 // limits: { ip: Map ip -> [times], all: [times] } kept by the caller; true = allowed (and counted)
@@ -23,10 +23,19 @@ function allow(lim, ip, t) {
   return true;
 }
 
+// is the sender the owner? same phone (device id in its localStorage) is strong, same network is a hint
+function seen(acc, dev, ip) {
+  if (!acc) return '';
+  if (dev && (acc.devs || []).includes(dev)) return 'dev';
+  if (ip && (acc.ips || []).includes(ip)) return 'ip';
+  return 'none';
+}
+const SEEN = { dev: ' ✅ ส่งจากเครื่องที่บัญชีนี้เคยเล่น', ip: ' 🟡 เน็ตเดียวกับที่บัญชีนี้เคยเล่น (เครื่องอื่น)', none: ' ⚠️ เครื่องและเน็ตไม่ตรงกับบัญชีนี้ ถามยืนยันตัวก่อน' };
+
 // the bug-list entry; login stays empty so "fixed" never mails whoever owns the typed ID
-function entry(r, ua, build, t, exists) {
-  const text = `🆘 ${KINDS[r.kind]} · ID: ${r.id || '-'}${r.id ? (exists ? ' (มีบัญชีนี้)' : ' (ไม่พบบัญชีนี้)') : ''} · ติดต่อกลับ: ${r.contact}${r.text ? ' · ' + r.text : ''}`;
+function entry(r, ua, build, t, exists, how = '') {
+  const text = `🆘 ${KINDS[r.kind]} · ID: ${r.id || '-'}${r.id ? (exists ? ' (มีบัญชีนี้)' : ' (ไม่พบบัญชีนี้)') : ''}${SEEN[how] || ''} · ติดต่อกลับ: ${r.contact}${r.text ? ' · ' + r.text : ''}`;
   return { t, by: '🆘 หน้าล็อกอิน', login: '', lh: 1, text, where: 'หน้าล็อกอิน', ua, build };
 }
 
-module.exports = { check, allow, entry, KINDS };
+module.exports = { check, allow, entry, seen, KINDS };

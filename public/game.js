@@ -817,7 +817,7 @@ if ($('#lhBtn')) $('#lhBtn').onclick = () => {
   $('#lhGo').onclick = async () => {
     const go = $('#lhGo'); if (go.disabled) return; go.disabled = true; $('#lhErr').textContent = '';
     try {
-      const r = await fetch('api/loginhelp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, id: $('#lhId').value, contact: $('#lhContact').value, text: $('#lhText').value }) });
+      const r = await fetch('api/loginhelp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, dev: DEVID, id: $('#lhId').value, contact: $('#lhContact').value, text: $('#lhText').value }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { $('#lhErr').textContent = j.err || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; go.disabled = false; return; }
       w.querySelector('.lhCard').innerHTML = '<h3>✅ ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
