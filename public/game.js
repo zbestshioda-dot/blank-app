@@ -982,7 +982,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -9147,6 +9147,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06garage', d: '6 ธ.ค.', items: ['🎨 อู่ทำสีรถช่างเปี๊ยกเปิดแล้ว! ริมถนนเหนือ ฝั่งตะวันออก ขับไปแล้วกดใช้งานหน้าอู่', '🚗 แก้บั๊ก: ทำสีรถแล้วขี่ออกมายังเป็นสีเดิม'] },
   { v: '2026-12-06zerocash', d: '6 ธ.ค.', items: ['🥚 แก้อีสเตอร์เอ้ก "เงินเหลือ 0 LC": ฝากธนาคาร/โอน/ให้ของจนเหลือ 0 ก็ได้แล้ว (เดิมได้แค่ตอนซื้อของ)'] },
   { v: '2026-12-06tryx', d: '6 ธ.ค.', items: ['👀 ดูตัวอย่างก่อนซื้อ! แตะรูปรถในโชว์รูม / สีในอู่ทำสี / เฟอร์นิเจอร์ เห็นตัวละครเราขี่รถหรือยืนข้างของจริงด้านบน'] },
   { v: '2026-12-06carpaint', d: '6 ธ.ค.', items: ['🎨 อู่ช่างเปี๊ยกรับทำสีรถแล้ว! กดค้างปุ่ม 🛵 → 🎨 ทำสี เลือกได้ 8 สี ทุกคนเห็นสีใหม่บนถนน'] },
@@ -10164,7 +10165,8 @@ function renderPanel(p) {
         <div class="list" style="margin-bottom:8px">${drive}</div><div class="tabs">${B('🏍️ มอเตอร์ไซค์', { fn: 'qtab', set: { vtab: 'moto' } }, tab === 'moto' ? 'primary' : '')}${B('🚗 รถยนต์', { fn: 'qtab', set: { vtab: 'car' } }, tab === 'car' ? 'primary' : '')}${B('💎 รุ่นพิเศษ', { fn: 'qtab', set: { vtab: 'gem' } }, tab === 'gem' ? 'primary' : '')}</div>${tab === 'gem' ? `<div class="jobbox">💎 คุณมีเพชร <b>${me.gemInf ? '∞ (แอดมิน)' : (me.gems || 0).toLocaleString()}</b> · ได้เพชรจากเข้าเกมทุกวัน (+2, ครบสัปดาห์ +10, ครบ 30 วัน +50) ความสำเร็จ (+5–15 ตามความยาก) และทำเควสต์รายสัปดาห์ครบ (+20) · รุ่นพิเศษมีออร่าเรืองแสงตอนขับ ขายคืนไม่ได้</div>` : ''}<div class="looks rshop">${cards}</div>`;
     }
     case 'garage': {
-      const pk = (me.vehicles || []).includes(p.paint) && G.shop.vehicles[p.paint] && G.vpaint ? p.paint : '';
+      const pk0 = p.paint || (p.st === 'paintshop' && (me.ride || (me.vehicles || []).find(k => G.shop.vehicles[k])));   // 🎨 at the garage: paint opens for the car you came in
+      const pk = (me.vehicles || []).includes(pk0) && G.shop.vehicles[pk0] && G.vpaint ? pk0 : '';
       const fav = favCar(), rows = (me.vehicles || []).filter(k => G.shop.vehicles[k]).map(k => { const v = G.shop.vehicles[k], on = me.ride === k;
         return `<div class="look fcard vcard ${on ? 'on' : ''}"><canvas data-spr="w_${k}_s" data-hue="${me.vpaint?.[k] || 0}" data-trycar="${k}" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small>${B(on ? '🚶 ลงรถ' : `${v.icon} ขี่`, { t: 'ride', v: k, on: on ? 0 : 1 }, on ? '' : 'good')}${B('🎨 ทำสี', { fn: 'qtab', set: { paint: k } }, p.paint === k ? 'primary' : '')}${B(fav === k ? '📌 คันประจำ' : '📌 ตั้งเป็นคันประจำ', { fn: 'favCar', v: k }, fav === k ? 'primary' : '')}</div>`; }).join('');
       return `<h2>🔑 รถของฉัน</h2><div class="sub">เลือกคันที่จะขี่ · 📌 คันประจำ = กดปุ่ม 🛵 แล้วขึ้นคันนี้เลย (กดค้างปุ่ม 🛵 เพื่อเปิดหน้านี้) · ซื้อเพิ่มที่ 🚗 โชว์รูมรถ</div>${pk ? `<div class="jobbox">🎨 อู่ช่างเปี๊ยก · ทำสี ${esc(G.shop.vehicles[pk].name)} ครั้งละ ${money(G.vpaint.cost)} · แตะรูปเพื่อดูตัวอย่างก่อน · ทุกคนเห็นสีใหม่บนถนน<div class="looks">${G.vpaint.hues.map(h => { const cur = (me.vpaint?.[pk] || 0) === h; return `<div class="look fcard ${cur ? 'on' : ''}"><canvas data-spr="w_${pk}_s" data-hue="${h}" data-trycar="${pk}" width="90" height="50"></canvas><small>${h ? '' : 'สีเดิม'}</small>${cur ? '<span class="tag">ใช้อยู่ ✓</span>' : B('🎨 ทำสีนี้', { t: 'vpaint', v: pk, h }, 'good', me.money < G.vpaint.cost)}</div>`; }).join('')}</div></div>` : ''}<div class="looks rshop">${rows || '<div class="sub">ยังไม่มีรถ</div>'}</div>`;
@@ -11029,10 +11031,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v59').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v60').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v59';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v60';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in

@@ -15459,5 +15459,6 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "🎨 อู่ช่างเปี๊ยก · ทำสี {} ครั้งละ {} · แตะรูปเพื่อดูตัวอย่างก่อน · ทุกคนเห็นสีใหม่บนถนน":"🎨 Piak's garage · paint {0} for {1} each · tap a picture to preview · everyone sees the new colour on the road",
 "ดูตัวอย่างด้านบน · แตะรูปเดิมอีกครั้งเพื่อปิด":"Preview above · tap the same picture again to close",
 "🎨 ทำสี {} เสร็จแล้ว! ({})":"🎨 {0} painted! ({1})",
+"อู่ทำสีรถช่างเปี๊ยก":"Piak's Paint Garage",
 "{}วัตถุดิบ: {}":"{0}Ingredients: {1}"});
 window.LT_RESET?.();

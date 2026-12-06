@@ -145,6 +145,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   // สาขาหัวมุม (cstore2) closed: น้องภูมิ moved to the bakery; its room slot stays reserved below so other rooms keep their place
   CS('cstore3', 'b_cs2', 42, 45, 'สาขาซอยใต้');
   prop('o_potflower', 42.5, 45.7, false); prop('o_potflower', 48.5, 45.7, false); prop('x_aboard2', 47.6, 45.8, false);   // storefront dressing (walk-through)
+  B('garage', 'b_garage', 80, 13, { label: 'อู่ทำสีรถช่างเปี๊ยก', icon: '🎨', st: 'paintshop', stype: 'garage', noSlot: true });   // 🎨 car paint (server/vpaint.js) on the north street, no room slot
   B('gas', 'b_gas', 65, 13, { label: 'ปั๊มน้ำมัน', icon: '⛽', deco: true });   // scenery (no vehicles in the game)
 
   // town square (the first thing a new player sees): a paved cross of walkways meeting at the fountain, four fenced
