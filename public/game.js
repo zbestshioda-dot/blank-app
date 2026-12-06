@@ -966,7 +966,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -5567,7 +5567,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };
   const icon = p.red ? '🦹' : p.umb ? '☂️' : p.keeper ? p.icon : p.c === 'waiter' ? '🍽️' : p.staff || p.wk ? CAREER_ICON(p.c) || '💬' : p.npc ? '🏘️' : CAREER_ICON(p.c);
   const admTag = p.adm && !p.ap;   // an admin can switch the coloured name tag off (God panel)
-  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
+  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? '👑' + p.vl : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
   if (admTag) premiumName(label, px, top - TS * .22, t);
   else sign(label, px, top - TS * .22, { size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
   if (p.afk) sign('💤 ไม่อยู่', px, top + TS * .12, { size: TS * .2, bg: 'rgba(60,60,80,.85)' });
@@ -8690,6 +8690,12 @@ function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎500 a day; t
   return `<div class="item" style="display:block;margin:6px 0 10px"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎500 · มี 💎${me?.gemInf ? '∞' : g.toLocaleString()}</small>
     <div class="rowf" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[10, 50, 100, 500].map(n => B(`💎${n} → ${money(n * 500)}`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
 }
+function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
+  if (!R.vip) return ''; const paid = R.paid || 0, lv = R.vip.filter(t => paid >= t.thb).length, nx = R.vip[lv];
+  const renew = [[me.card?.until, '💳 บัตรรายเดือน'], [R.vipT, '💖 ฉายา']].filter(([u]) => u > Date.now() + clockOff && u - Date.now() - clockOff <= R.rnD * 864e5).map(x => x[1]);
+  return `<div class="jobbox"><b>👑 VIP ${lv || '-'}</b> · เติมสะสม ฿${paid.toLocaleString()}${nx ? `<br><small>อีก ฿${(nx.thb - paid).toLocaleString()} ขึ้น VIP ${nx.lv} รับ 💎${nx.gems} + ป้าย 👑${nx.lv} ข้างชื่อ</small><div style="height:6px;background:#0002;border-radius:3px;margin-top:4px"><div style="height:100%;width:${Math.min(100, Math.round(paid / nx.thb * 100))}%;background:#f5b400;border-radius:3px"></div></div>` : '<br><small>VIP สูงสุดแล้ว 🏆</small>'}
+    <small style="display:block;margin-top:4px;opacity:.8">${R.vip.map(t => `${paid >= t.thb ? '✅' : '👑'}${t.lv} ฿${t.thb}→💎${t.gems}`).join(' · ')}</small>${renew.length ? `<div style="margin-top:4px;color:var(--good)">🔁 ${renew.join(' + ')} ใกล้หมด · ต่ออายุตอนนี้รับโบนัส 💎${R.rnG}</div>` : ''}</div>`;
+}
 function topupHtml() {
   const R = payRes; if (!R) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
   if (!R.on) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">ระบบเติมเงินยังไม่เปิดให้บริการ${me?.admin ? '<br>แอดมิน: ตั้งค่า SLIP2GO_SECRET และ PROMPTPAY_ID ใน Fly.io ก่อน' : ''}</div>`;
@@ -8724,7 +8730,7 @@ function topupHtml() {
   const got = (paySel.to ? `🎁 ${esc(tn)} ได้ ` : '') + (pk.kind === 'pass' ? 'พาสเมืองพรีเมียม' : pk.kind === 'starter' ? `💎${pk.gems} + ไข่ ${pk.eggs} ใบ` : pk.kind === 'card' ? 'บัตรรายเดือน 💎700' : pk.kind === 'title' ? 'ฉายาพิเศษ 30 วัน' : pk.kind === 'outfit' ? ofn : '💎' + (pk.gems + (R.first && !paySel.to ? Math.round(pk.gems * R.bonus) : 0)));
   return `<h2>💎 ร้านเติมเงิน</h2>${R.sb ? '<div class="jobbox">🧪 โหมดทดสอบ (Sandbox) ไม่ตัดเงินจริง</div>' : ''}
     <div class="sub">คุณมี 💎${(me?.gems || 0).toLocaleString()}${R.first ? ' · 🎉 เติมเพชรครั้งแรกรับโบนัส +' + Math.round(R.bonus * 100) + '%' : ''}</div>
-    <div class="secT">✨ ของพิเศษ</div><div class="grid2">${special.map(card).join('')}</div>
+    ${vipBox(R)}<div class="secT">✨ ของพิเศษ</div><div class="grid2">${special.map(card).join('')}</div>
     <div class="secT">💎 เพชร</div><div class="grid2">${gems.map(card).join('')}</div>
     ${G.treats ? `<div class="secT">👑 เปย์เลี้ยงคนทั้งเมือง (ใช้เพชร 💎)</div><div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
     ${gift}${box}<div class="sub" style="margin-top:6px">📱 จ่ายด้วยการสแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป</div>
@@ -9093,6 +9099,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06vip', d: '6 ธ.ค.', items: ['👑 ระดับ VIP 1–5: เติมสะสมครบยอด รับเพชรฟรี + ป้าย 👑 ข้างชื่อให้ทั้งเมืองเห็น (คนที่เคยเติมแล้วได้ย้อนหลัง)', '🔁 บัตรรายเดือน/ฉายาใกล้หมด มีจดหมายเตือน · ต่ออายุก่อนหมด 3 วันรับโบนัส 💎50', '📣 ขึ้น VIP ใหม่ ประกาศทั้งเมือง'] },
   { v: '2026-12-06badw', d: '6 ธ.ค.', items: ['🤬 ตัวกรองคำหยาบรู้จักคำมากขึ้น รวมคำสะกดเลี่ยง ตั้งชื่อตัวละคร/ร้าน/แก๊งแบบนี้ไม่ได้แล้ว', '✏️ ใครมีชื่อหยาบอยู่แล้ว ระบบเปลี่ยนเป็น "ชาวเมือง…" และให้ตั้งชื่อใหม่ฟรี 1 ครั้ง'] },
   { v: '2026-12-06lhelp', d: '6 ธ.ค.', items: ['🆘 หน้าล็อกอินมีปุ่ม "เข้าไม่ได้ / ลืม PIN" ส่งเรื่องถึงทีมงานได้โดยไม่ต้องเข้าเกม', '💬 ปุ่มติดต่อทีมงานผ่านกลุ่ม Facebook ที่หน้าล็อกอิน'] },
   { v: '2026-12-06guide', d: '6 ธ.ค.', items: ['📖 หน้าคู่มือเกมใหม่ (กด 📖 คู่มือ ที่หน้าแรก): เริ่มเล่น อาชีพ กิจกรรม คำถามที่พบบ่อย'] },
