@@ -2111,7 +2111,7 @@ setInterval(() => { try { if (online.size) hgTick(); } catch (e) { console.error
 // hunts too. Wolves have skills: 👃 sniff (humans show red on their minimap + an arrow), ⚡ sprint, 📯 summon two AI minions.
 // Humans see nobody on their minimap. The host must keep moving: standing still for 3 s passes the curse to a human.
 // Humans alive at dawn get the full prize; if the wolves bite everyone, the pot is shared (the first host gets most).
-const WW = { hour: 21, warn: 30e3, dur: 4 * 60e3, afk: 3000, grace: 4000, speed: 1.25, bite: .95, prize: { money: 1500, gems: 1 }, perHead: 800, perKill: 200,   // 4 nights a day now (was 3,000 + 💎3 · 1,500 · 400 on the full moon)
+const WW = { hour: 21, warn: 30e3, dur: 4 * 60e3, afk: 3000, grace: 4000, speed: 1.4, bite: .95, prize: { money: 1500, gems: 1 }, perHead: 800, perKill: 200,   // 4 nights a day now (was 3,000 + 💎3 · 1,500 · 400 on the full moon)
   min: 2,
   sk: { sniff: { dur: 10000, cd: 22000 }, sprint: { dur: 6000, cd: 14000, mul: 2.35 }, summon: { dur: 20000, cd: 40000, n: 2, speed: 3.1 }, hide: { dur: 10000, cd: 40000, human: 1 } } };   // hide: 🎭 a human passes for a nameless townsperson
 let ww = null, wwDone = '', wwAnnounced = '', wwSeq = 0;
