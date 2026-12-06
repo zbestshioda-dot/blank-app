@@ -8,9 +8,9 @@ T('buy: fee is 1% with a 5 LC minimum', () => {
   assert.deepEqual(K.buyCost(100, 100, S), { gross: 10000, fee: 100, total: 10100 });
   assert.equal(K.buyCost(1, 10, S).fee, 5);
 });
-T('sell at a profit: no tax any more', () => {
+T('sell at a profit: 15% of the profit (after fee) is taxed', () => {
   const r = K.sellPay(120, 100, [100, 100], S);   // gross 12000, fee 120, profit 1880, tax 282
-  assert.equal(r.fee, 120); assert.equal(r.tax, 0); assert.equal(r.get, 12000 - 120); assert.equal(r.pl, 1880);
+  assert.equal(r.fee, 120); assert.equal(r.tax, 282); assert.equal(r.get, 12000 - 120 - 282); assert.equal(r.pl, 1880 - 282);
 });
 T('sell at a loss: no tax', () => {
   const r = K.sellPay(80, 100, [100, 100], S);
