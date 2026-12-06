@@ -1487,7 +1487,7 @@ function dgFinish(a) {
   if (p.money) { a.ledCtx = '🗝️ ถ้ำสมบัติ'; earn(a, p.money, true); a.ledCtx = null; }
   if (p.shard) addItem(a, 'gshard', p.shard); if (p.crystal) addItem(a, 'crystal', p.crystal); if (p.coin) a.dgc = (a.dgc || 0) + p.coin;
   a.dgBest = Math.max(a.dgBest || 0, fl); const wk = weekKey();
-  if (a.dgw?.w !== wk) { dgTick(); a.dgw = { w: wk, f: 0 }; }   // pay last week first: a run ending in its first minute must not wipe a prize a.dgw.f = Math.max(a.dgw.f, fl);
+  if (a.dgw?.w !== wk) { dgTick(); a.dgw = { w: wk, f: 0 }; } a.dgw.f = Math.max(a.dgw.f, fl);   // pay last week first: a run ending in its first minute must not wipe a prize
   a.dgRes = { over: g.over, f: fl, ...p }; a.dg = null; a.sd = true; dirty = true; joy(a, 6); stat(a, 'dungeon'); markMe(a);
   if (fl >= 10) feed(`🗝️ ${a.name} ลงถ้ำสมบัติลึกถึงชั้น ${fl}!${g.over === 'out' ? ` ขนสมบัติออกมาได้ ${money(p.money)}` : ''}`);
 }
@@ -2788,7 +2788,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'down1129', 'admEggs', 'admRm', 'gtool1', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'down1129', 'admEggs', 'admRm', 'gtool1', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -4365,7 +4365,7 @@ function act(a, m) {
       a.sd = true; markMe(a); wdAt = 0; toast(a, `ได้ ${f.icon} ${f.name}!${a.hown ? ' ส่งไปที่บ้านแล้ว' : ' เก็บไว้ให้จนกว่าจะมีบ้าน'}`, '🪙'); return send(a, dgView(a));
     }
     case 'dg.buy': {
-      const it = Object.hasOwn(DGC.shop, m.k) && DGC.shop[m.k]; if (!it) return;   // (hasOwn: 'constructor' etc. must not count as an item) if ((a.dgc || 0) < it.coin) return toast(a, `เหรียญโบราณไม่พอ (ต้องใช้ 🪙${it.coin})`, '🪙', false);
+      const it = Object.hasOwn(DGC.shop, m.k) && DGC.shop[m.k]; if (!it) return; if ((a.dgc || 0) < it.coin) return toast(a, `เหรียญโบราณไม่พอ (ต้องใช้ 🪙${it.coin})`, '🪙', false);   // (hasOwn: 'constructor' etc. must not count as an item)
       if (m.k === 'potion' && (a.dgPot || 0) >= 3) return toast(a, 'มียาติดตัวครบ 3 ขวดแล้ว', '🧪', false);
       a.dgc -= it.coin; if (m.k === 'torch') a.dgTorch = (a.dgTorch || 0) + 1; else if (m.k === 'potion') a.dgPot = (a.dgPot || 0) + 1; else a.dgCharm = (a.dgCharm || 0) + 1;
       a.sd = true; markMe(a); toast(a, `ได้ ${it.icon} ${it.name}`, it.icon); return send(a, dgView(a));
@@ -4776,7 +4776,7 @@ function act(a, m) {
       if (!cd(a, 'teach', 4000, true)) return;
       b.taughtT = now() + 60000; b.school.p = Math.min(.99, b.school.p + .35); markMe(b); joy(b, 2);
       toast(b, `อาจารย์${a.name}มาช่วยสอน! เข้าใจเร็วขึ้น คาบนี้ใกล้จบแล้ว`, '👩‍🏫');
-      const got = earn(a, 100 * jobPay(a) * (b.npc ? 1 : 1.3));   // 5 ธ.ค.: flat base (was 70+8*lvl on top of jobPay) addXp(a); quest(a, 'work'); stat(a, 'taught');
+      const got = earn(a, 100 * jobPay(a) * (b.npc ? 1 : 1.3)); addXp(a); quest(a, 'work'); stat(a, 'taught');   // 5 ธ.ค.: flat base (was 70+8*lvl on top of jobPay)
       return toast(a, `สอน ${b.name} เรียบร้อย ได้ค่าสอน ${money(got)}`, '👩‍🏫');
     }
     case 'rgate.use': {                       // 🐄 the ranch gate: anyone can open or close it (not on someone standing in it)
@@ -5440,7 +5440,7 @@ function jobGame(a, m) {
     let pay = Math.round(score * J.per * (J.career ? jobPay(a) * (1 + boost(a, J.career) || 1) : 1));
     if (J.dayCap && !J.career) {   // side gigs (🛠️ 2 Dec: a career's own games have no money cap any more) anyone can play: capped per real day so they never beat a real job
       const d = new Date(now() + 7 * 3600e3).toISOString().slice(0, 10), u = a.jgDay?.d === d ? a.jgDay : (a.jgDay = { d, paid: 0 }), f = J.career ? 'p_' + k : 'paid';   // career games: own bucket each
-      pay = Math.max(0, Math.min(pay, J.dayCap * (J.career ? jobPay(a) : 1) - (u[f] || 0)));   // a career's own games: the cap grows with job level u[f] = (u[f] || 0) + pay; a.sd = true;
+      pay = Math.max(0, Math.min(pay, J.dayCap * (J.career ? jobPay(a) : 1) - (u[f] || 0))); u[f] = (u[f] || 0) + pay; a.sd = true;   // a career's own games: the cap grows with job level
       if (!pay && !J.career) toast(a, `วันนี้ได้เงินจาก${J.name}ครบ ${money(J.dayCap)} แล้ว พรุ่งนี้มาใหม่ ${J.career ? '(เข้ากะทำงานยังได้ค่าแรงตามปกติ)' : '(ไปทำอาชีพหลักได้เงินมากกว่า)'}`, J.icon, false);
     }
     if (score > 0) quest(a, 'play');
@@ -7679,7 +7679,7 @@ function onMessage0(ws, raw) {
     case 'nbev': { if (NBM.CLIENT_EV.includes(m.k)) NBM.mark(a, m.k, now()); return; }
     case 'nb.eggname': {                   // 🥚 name the newcomer's egg (the pet keeps the name)
       const e = NBM.isV2(a) && a.nb.egg; if (!e || e.h) return;
-      const nm = String(m.name ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 12); if (!nm) return;
+      const nm = clean(String(m.name ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ''), 12); if (!nm) return;
       e.n = nm; a.sd = true; markMe(a); nbEv(a, 'eggname'); return;
     }
     case 'nb.eggpet': {                    // 🤚 pat the egg
@@ -7688,7 +7688,7 @@ function onMessage0(ws, raw) {
       nbEv(a, 'eggpet'); return;
     }
     case 'nb.pwa': {                       // 📲 added to the home screen (the phone reports it runs standalone): 💎50 once
-      if (a.pwa || !m.on || !a.nb) return;
+      if (a.pwa || !m.on || !a.nb || (a.playMin || 0) < 30) return;   // after 30 minutes of real play (the phone's claim can't be checked; this keeps fresh alts from farming it)
       a.pwa = 1; a.gems = (a.gems || 0) + 50; a.sd = true; markMe(a);
       return toast(a, 'ขอบคุณที่เพิ่มเกมลงหน้าจอ! รับ 💎50 แล้ว', '📲');
     }
@@ -7696,7 +7696,7 @@ function onMessage0(ws, raw) {
     case 'pet.leash': { if (!a.leash) return toast(a, 'ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง', '🦮', false); a.leashOn = a.leashOn ? 0 : 1; markMe(a); sendRoster(); return toast(a, a.leashOn ? 'ใส่สายจูงแล้ว' : 'ถอดสายจูงแล้ว', '🦮'); }
     case 'pet.name': {
       if (!(a.pets || []).includes(m.id)) return;
-      const nm = cleanText(m.name, 12); if (nm && impersonates(nm)) return toast(a, 'ชื่อนี้ใช้ไม่ได้', '🐾', false);
+      const nm = clean(m.name, 12); if (nm && impersonates(nm)) return toast(a, 'ชื่อนี้ใช้ไม่ได้', '🐾', false);
       a.pnames = { ...(a.pnames || {}) }; if (nm) a.pnames[m.id] = nm; else delete a.pnames[m.id];
       markMe(a); sendRoster(); return toast(a, nm ? `ตั้งชื่อว่า "${nm}" แล้ว` : 'ลบชื่อแล้ว', '🐾');
     }
@@ -8310,7 +8310,7 @@ function onMessage0(ws, raw) {
       if (!o || o.career !== 'monk') return toast(a, 'เดินเข้าไปใกล้พระก่อน', '🙏', false);
       if (!it?.eat || !(a.inv[id] > 0)) return toast(a, 'ไม่มีอาหารชิ้นนี้ในกระเป๋า', '🎒', false);
       if (!cd(a, 'almsg', 8000)) return;
-      addItem(a, id, -1); addItem(o, id, 1); joy(a, 6); a.bless = Math.min(Math.max(a.bless || 0, now()) + 10 * 60000, now() + 30 * 60000);   // stacks up to 30 min, never forever stat(a, 'merit'); markMe(a); markMe(o);
+      addItem(a, id, -1); addItem(o, id, 1); joy(a, 6); a.bless = Math.min(Math.max(a.bless || 0, now()) + 10 * 60000, now() + 30 * 60000); stat(a, 'merit'); markMe(a); markMe(o);   // stacks up to 30 min, never forever
       if (cd(o, 'almsxp', 30000, true)) addXp(o, .3);
       send(a, { t: 'tfx', kind: 'pray' });
       toast(o, `🙏 ${a.name} ใส่บาตร ${it.icon}${it.name}`, '🙏');
