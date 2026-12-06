@@ -191,7 +191,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   for (const x of [16, 25, 34, 61, 70, 79, 88]) prop('o_lampball', x, 17.95, 'grass');   // between the verge trees so their crowns don't hide them
   prop('o_shelter2', 38.5, 35.2); prop('o_bikerack', 35.6, 35.9, false); prop('vending', 41.2, 29.9);
   for (const [x, y] of [[48.4, 13.95], [51.6, 13.95], [51.6, 16.95], [96.4, 30.95], [92.6, 33.95], [51.6, 75.0], [48.6, 78.95]]) prop('trafficlight', x, y); prop('postbox', 10, 33.95); prop('o_hydrant', 65.5, 33.95); prop('o_hydrant', 28, 33.95);
-  prop('o_phonebooth', 42.7, 23.9);   // moved from the casino's spot to the square's north-west corner prop('o_bin_blue', 33.8, 29.95); prop('o_bin_green', 75, 33.95); prop('o_bin', 12.2, 33.95);
+  prop('o_phonebooth', 42.7, 23.9); prop('o_bin_blue', 33.8, 29.95); prop('o_bin_green', 75, 33.95); prop('o_bin', 12.2, 33.95);   // phone booth moved from the casino's spot to the square's north-west corner
   // (no parked cars: real traffic drives the roads now)
   // parks, the lake and the beach
   prop('flowerbed', 61.5, 41.2, false); prop('flowerbed2', 70.5, 45.2, false); prop('flowerbox', 59.6, 47.5); prop('bench2', 80.5, 41.2, false); prop('flowerbed', 87.6, 47.2, false);
@@ -209,7 +209,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   for (const y of [24, 41, 58, 71, 85]) prop('rock', 100.8, y);
   prop('i_ball', 100.2, 37.6, false); prop('i_lantern', 96.6, 61.2, false); prop('bench2', 98.6, 59.2, false);
   prop('parasol', 99, 30); prop('parasol2', 99, 40); prop('deckchair', 98.6, 46); prop('deckchair', 99.8, 46); prop('palm', 98.7, 22); prop('palm_small', 98.5, 52); prop('palm', 99, 70);
-  prop('foodtruck', 89, 74.6); for (let x = 87; x <= 90; x++) for (const y of [73, 74]) if (get(x, y) === '.') set(x, y, ',');   // parked on a paved lay-by off the pavement, not on the lawn prop('tent', 60, 70); prop('campfire', 63, 70.5, false);
+  prop('foodtruck', 89, 74.6); for (let x = 87; x <= 90; x++) for (const y of [73, 74]) if (get(x, y) === '.') set(x, y, ',');   // food truck parked on a paved lay-by off the pavement, not on the lawn
   prop('o_flowercart', 18.5, 29.95, false);
   prop('crate', 20.6, 55.5); prop('barrel', 29.5, 55.5);   // the kiosk was removed: the fish stall stands in its place
   prop('cartstall', 41, 55);

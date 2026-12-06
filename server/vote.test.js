@@ -27,3 +27,9 @@ T('voteBlock: second account on the same phone refused', () => {
   assert.match(V.voteBlock(c, 'cand', A.self, g, NOW), /ผู้สมัคร/);
   assert.equal(V.voteBlock(c, 'cand', A.ok2, g, NOW), '');
 });
+T('one network counts at most 3 votes (fake device ids on one wifi)', () => {
+  const old = NOW - 30 * 864e5, mk = i => ({ created: old, playMin: 999, devs: ['d' + i], ips: ['1.2.3.4'] }), acc = { cand: { devs: ['dc'], ips: ['9.9.9.9'] } };
+  const v = {}; for (let i = 0; i < 5; i++) { acc['a' + i] = mk(i); v['a' + i] = i + 1; }
+  assert.equal(V.count({ cand: { v } }, l => acc[l], NOW).cand, 3);
+  assert.match(V.voteBlock({ cand: { v: { a0: 1, a1: 2, a2: 3 } } }, 'cand', acc.a3, l => acc[l], NOW), /เครือข่ายนี้/);
+});
