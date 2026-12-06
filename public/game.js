@@ -8338,12 +8338,12 @@ function msShow(q) {
   msVid(msBg && msBg.match(/ms\/(\w+)\.webp/)?.[1]);
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
 }
-const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit']);   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays over its still picture (muted, looped)
+const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit']);   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays once over its still picture (muted), then rests on its last frame
 function msVid(k) {
   const ov = $('#msCut'); let v = ov.querySelector('.msVid');
   if (!k || !MS_VID.has(k)) { if (v) { v.pause(); v.remove(); } return; }
   if (v?.dataset.k === k) return;
-  if (!v) { v = document.createElement('video'); v.className = 'msVid'; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); ov.prepend(v); }
+  if (!v) { v = document.createElement('video'); v.className = 'msVid'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); ov.prepend(v); }
   v.dataset.k = k; v.src = `/assets/ms/${k}.mp4`; v.play().catch(() => { });
 }
 function msLine() {
