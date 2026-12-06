@@ -15310,5 +15310,7 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "ID ใช้ภาษาอังกฤษและตัวเลข 2–16 ตัว":"ID uses 2–16 English letters and numbers",
 "ส่งไปแล้วหลายครั้ง รอทีมงานติดต่อกลับก่อนนะ":"Already sent several times, please wait for the team",
 "🆘 เข้าไม่ได้ / ลืม PIN":"🆘 Can't get in / Forgot PIN",
-"🆘 มีคนขอความช่วยเหลือจากหน้าล็อกอิน":"🆘 Someone asked for help from the login page"});
+"🆘 มีคนขอความช่วยเหลือจากหน้าล็อกอิน":"🆘 Someone asked for help from the login page",
+"💬 ติดต่อทีมงาน (กลุ่ม Facebook)":"💬 Contact the team (Facebook group)",
+"💬 หรือทักทีมงานในกลุ่ม Facebook":"💬 Or message the team in our Facebook group"});
 window.LT_RESET?.();
