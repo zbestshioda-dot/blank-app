@@ -15331,5 +15331,9 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "👑 ยินดีด้วย! คุณขึ้นเป็น VIP {}\n\nได้รับ 💎{} แล้ว · มีป้าย 👑{} ข้างชื่อให้ทุกคนเห็น{}":"👑 Congrats! You are now VIP {0}\n\nYou got 💎{1} · Everyone sees a 👑{2} badge by your name{3}",
 "👑 {} ขึ้นเป็น VIP {} ของเมือง Lifetown! ขอบคุณที่สนับสนุนเมือง 💖":"👑 {0} is now VIP {1} of Lifetown! Thanks for supporting the town 💖",
 "👑 ขึ้น VIP {}! ได้ 💎{}":"👑 VIP {0}! Got 💎{1}",
-"+ รางวัล VIP 💎{}":"+ VIP reward 💎{0}"});
+"+ รางวัล VIP 💎{}":"+ VIP reward 💎{0}",
+"⛏️ เหมือง":"⛏️ Mining",
+"🎣 ตกปลา":"🎣 Fishing",
+"⭐ อาชีพคุณ":"⭐ Your job",
+"🎁 ของขวัญ: รับอุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ ({} ชิ้น) อยู่ในกระเป๋า เปลี่ยนอาชีพได้ทันที!":"🎁 Gift: a starter tool +1 for every job ({0} pieces) is in your bag. You can switch jobs right away!"});
 window.LT_RESET?.();

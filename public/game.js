@@ -8517,10 +8517,10 @@ function catchPop(id, first, kg, pb) {
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
 const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 // 🎒 item grade 1–5: its own rarity (fish, pets…), else by value
-const itemGrade = id => { const it = G.items[id] || {}, b = it.base || 0; return it.rar || (b >= 500000 ? 5 : b >= 50000 ? 4 : b >= 2000 ? 3 : b >= 200 ? 2 : 1); };
-const rarTag = id => { const r = G.items[id]?.rar; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
+const itemGrade = id => { const it = G.items[id] || {}, b = it.base || 0; return it.rar || it.pr || (b >= 500000 ? 5 : b >= 50000 ? 4 : b >= 2000 ? 3 : b >= 200 ? 2 : 1); };
+const rarTag = id => { const r = G.items[id]?.rar || G.items[id]?.pr; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
 const atMyHome = () => { const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); return !!(r0 && r0.rk === 'house' && r0.house === me.house && me.hown); };
-const itemRow = (id, right, sub = '', eat) => { const it = G.items[id], et = eat && it.eat ? '🍚' + eatText(it.eat) : '', tg = [et, it.buff ? buffTxt(id) : ''].filter(Boolean).join(' '); return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${tg ? ` <span class="tag">${tg}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
+const itemRow = (id, right, sub = '', eat) => { const it = G.items[id], et = eat && it.eat ? '🍚' + eatText(it.eat) : '', tg = [et, it.buff ? buffTxt(id) : ''].filter(Boolean).join(' '); return `<div class="item${it.rar || it.pr ? ' rr' + (it.rar || it.pr) : ''}"><div class="em">${itemIco(id)}</div><div class="nm">${esc(it.name)}${rarTag(id)}${tg ? ` <span class="tag">${tg}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; };
 const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
 const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
@@ -9099,6 +9099,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-06gear', d: '6 ธ.ค.', items: ['🎁 ทุกคนได้อุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ เปลี่ยนอาชีพได้ทันที', '🧩 ตลาด: ชิ้นส่วนแบ่งหมวดตามอาชีพ (อาชีพเราขึ้นก่อน) มีป้ายบอกความหายาก', '🌈 กรอบไอเทมมีสีตามความหายาก: เทา เขียว ฟ้า ม่วง ส้ม'] },
   { v: '2026-12-06vip', d: '6 ธ.ค.', items: ['👑 ระดับ VIP 1–5: เติมสะสมครบยอด รับเพชรฟรี + ป้าย 👑 ข้างชื่อให้ทั้งเมืองเห็น (คนที่เคยเติมแล้วได้ย้อนหลัง)', '🔁 บัตรรายเดือน/ฉายาใกล้หมด มีจดหมายเตือน · ต่ออายุก่อนหมด 3 วันรับโบนัส 💎50', '📣 ขึ้น VIP ใหม่ ประกาศทั้งเมือง'] },
   { v: '2026-12-06badw', d: '6 ธ.ค.', items: ['🤬 ตัวกรองคำหยาบรู้จักคำมากขึ้น รวมคำสะกดเลี่ยง ตั้งชื่อตัวละคร/ร้าน/แก๊งแบบนี้ไม่ได้แล้ว', '✏️ ใครมีชื่อหยาบอยู่แล้ว ระบบเปลี่ยนเป็น "ชาวเมือง…" และให้ตั้งชื่อใหม่ฟรี 1 ครั้ง'] },
   { v: '2026-12-06lhelp', d: '6 ธ.ค.', items: ['🆘 หน้าล็อกอินมีปุ่ม "เข้าไม่ได้ / ลืม PIN" ส่งเรื่องถึงทีมงานได้โดยไม่ต้องเข้าเกม', '💬 ปุ่มติดต่อทีมงานผ่านกลุ่ม Facebook ที่หน้าล็อกอิน'] },
@@ -9676,12 +9677,16 @@ function renderPanel(p) {
       };
       const hotBar = (wd?.hot || []).length ? `<div class="hotBar"><b>🔥 ขายดีวันนี้:</b>${wd.hot.map(h => { const it = G.items[h.id]; return it ? `<button class="hotChip" data-m='${JSON.stringify({ fn: 'hotPick', q: it.name })}'>${it.icon} ${esc(it.name)} <small>(${h.q})</small></button>` : ''; }).join('')}</div>` : '';
       if (tab === 'buy') {
-        body = hotBar + Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).map(([id]) => {
+        const famN = f => f === 'mine' ? '⛏️ เหมือง' : f === 'fish' ? '🎣 ตกปลา' : `${G.careers[f]?.icon || '🛠️'} ${G.careers[f]?.name || f}`;
+        const grp = id => { const f = G.items[id].fam; return f ? (f === me.career ? 1 : 2) : 0; };   // 🧩 parts grouped by career, mine first
+        let lastF = null;
+        body = hotBar + Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).sort(([x, X], [y, Y]) => grp(x) - grp(y) || (grp(x) ? String(X.fam).localeCompare(Y.fam) || (Y.pr - X.pr) : 0)).map(([id]) => {
+          const f = G.items[id].fam, head = f && f !== lastF ? `<div class="secT famH">${famN(f)}${f === me.career ? ' <span class="needTag">⭐ อาชีพคุณ</span>' : ''}</div>` : ''; if (f) lastF = f;
           const m2 = { ...(mk[id] || {}) };
           const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
           const n = Math.max(0, (m2.n || 0) - own);
           const pl = n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>';
-          return itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
+          return head + itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {

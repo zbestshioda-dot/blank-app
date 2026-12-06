@@ -2837,3 +2837,14 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .lhTip{color:#7a6250;line-height:1.5}
 #lhText{width:100%;border:2px solid #e2cfa8;border-radius:12px;padding:8px 10px;font:inherit;resize:vertical}
 #lhErr{color:#d8463c;min-height:16px;font-size:13px}
+/* 🌈 rarity frame on the round item icons (market grid): 1 grey · 2 green · 3 blue · 4 purple · 5 orange */
+#panel .list.rlist>.famH{grid-column:1/-1;margin:6px 0 0;text-align:left}
+#panel .list.rlist>.item>.nm .rtag{display:inline-block;margin:2px 0 0;font-size:9.5px}
+#panel .list.rlist>.item.rr1>.em{background:radial-gradient(circle at 50% 40%,#f2f2f2,#c4c4c4);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 0 3px #8a8a8a}
+#panel .list.rlist>.item.rr2>.em{background:radial-gradient(circle at 50% 40%,#dcf7d8,#8fd68a);box-shadow:inset 0 -4px 0 rgba(0,80,0,.2),0 0 0 3px #2e9e3a}
+#panel .list.rlist>.item.rr3>.em{background:radial-gradient(circle at 50% 40%,#d8ecff,#7fb8f0);box-shadow:inset 0 -4px 0 rgba(0,40,120,.2),0 0 0 3px #1d7fd6}
+#panel .list.rlist>.item.rr4>.em{background:radial-gradient(circle at 50% 40%,#f0dcff,#c08ef0);box-shadow:inset 0 -4px 0 rgba(60,0,120,.2),0 0 0 3px #9a45d6,0 0 10px #b06cf0}
+#panel .list.rlist>.item.rr5>.em{background:radial-gradient(circle at 50% 40%,#fff1d0,#ffb347);box-shadow:inset 0 -4px 0 rgba(150,60,0,.2),0 0 0 3px #e07b00,0 0 14px #ffae3a;animation:rrGlow 1.6s ease-in-out infinite alternate}
+@keyframes rrGlow{to{box-shadow:inset 0 -4px 0 rgba(150,60,0,.2),0 0 0 3px #e07b00,0 0 22px #ffd27a}}
+.list:not(.rlist)>.item.rr3,.list:not(.rlist)>.item.rr4,.list:not(.rlist)>.item.rr5{box-shadow:inset 4px 0 0 var(--rrc)}
+.item.rr3{--rrc:#1d7fd6}.item.rr4{--rrc:#9a45d6}.item.rr5{--rrc:#e07b00}
