@@ -9844,9 +9844,9 @@ function gangPanel(p) {
     const staff = g.role !== 'mem', N = Object.fromEntries((C?.list || []).map(x => [x[0], x])), bk = k => k.split('#')[0], spr = k => k + (N[k]?.[3] === 'flat' ? '_rug' : ''), out = k => k[1] === 'g';
     const sub = p.gdt === 'out' ? 'out' : 'in', mine = g.gd.filter(k => out(k) === (sub === 'out'));
     const own = mine.map(k => { const d = N[bk(k)], at = g.gp[k];
-      return `<div class="item"><canvas data-spr="${spr(bk(k))}" width="64" height="54"></canvas><div class="nm">${esc(d?.[1] || k)}<small>${at ? '✅ วางแล้ว' : '📦 ในคลัง'}</small></div>${staff ? `<div class="grid2">${B(at ? '📍 ย้ายมาตรงที่ยืน' : '📍 วางตรงที่ยืน', { fn: 'gang', op: 'gdput', k }, 'primary')}${at ? B('🔄 กลับด้าน', { fn: 'gang', op: 'gdflip', k }) + B('📦 เก็บ', { fn: 'gang', op: 'gdstore', k }) : ''}${B('♻️ ขายคืน', { fn: 'gang', op: 'gdsell', k })}</div>` : ''}</div>`; }).join('');
-    const shop = (C?.list || []).filter(x => out(x[0]) === (sub === 'out')).map(([k, n, pr]) => `<div class="look fcard"><canvas data-spr="${spr(k)}" width="96" height="80"></canvas><small>${esc(n)}</small>${B(money(pr), { fn: 'gang', op: 'gdbuy', k }, 'good', !staff || g.bank < pr)}</div>`).join('');
-    body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้า/รองหัวหน้า) · คลัง ${money(g.bank)} · มี ${g.gd.length}/${C?.max || 80} ชิ้น · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
+      return `<div class="item"><canvas data-spr="${spr(bk(k))}" width="64" height="54"></canvas><div class="nm">${esc(d?.[1] || k)}<small>${at ? '✅ วางแล้ว' : '📦 ในคลัง'}</small></div>${staff ? `<div class="grid2">${B(at ? '📍 ย้ายมาตรงที่ยืน' : '📍 วางตรงที่ยืน', { fn: 'gang', op: 'gdput', k }, 'primary')}${at ? B('🔄 กลับด้าน', { fn: 'gang', op: 'gdflip', k }) + B('📦 เก็บ', { fn: 'gang', op: 'gdstore', k }) : ''}${g.role === 'boss' ? B('♻️ ขายคืน', { fn: 'gang', op: 'gdsell', k }) : ''}</div>` : ''}</div>`; }).join('');
+    const shop = (C?.list || []).filter(x => out(x[0]) === (sub === 'out')).map(([k, n, pr]) => `<div class="look fcard"><canvas data-spr="${spr(k)}" width="96" height="80"></canvas><small>${esc(n)}</small>${B(money(pr), { fn: 'gang', op: 'gdbuy', k }, 'good', g.role !== 'boss' || g.bank < pr)}</div>`).join('');
+    body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้าซื้อ/ขาย · รองหัวหน้าช่วยจัดได้) · คลัง ${money(g.bank)} · มี ${g.gd.length}/${C?.max || 80} ชิ้น · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
       <div class="tabs">${B('🏠 ในห้อง', { fn: 'gset', set: { gdt: 'in' } }, sub === 'in' ? 'primary' : '')}${B('🌳 สวน', { fn: 'gset', set: { gdt: 'out' } }, sub === 'out' ? 'primary' : '')}</div>
       ${staff && g.hq ? B('✋ แตะลากจัดฐาน (ต้องอยู่ในฐาน/สวนแก๊ง)', { fn: 'decoPick' }, 'primary big') : ''}${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`;
   } else if (gt === 'mem') {
@@ -12421,7 +12421,7 @@ function startPlace(k) {
   { const gq = ghqHere(); if (gq) {   // 🏴 a gang HQ piece: same drag-to-move, saved on the gang
     if ((k[1] === 'g') !== !!gq.gyard) return toast(k[1] === 'g' ? 'ของชิ้นนี้วางได้ในสวนแก๊งเท่านั้น' : 'ของชิ้นนี้วางได้ในห้องฐานเท่านั้น', '🏴', false);
     closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');
-    const p0 = me.gang.gp?.[k], bx = gq.gyard ? [1.5, gq.w - 1.5, 1.6, gq.h - 1.6] : [1.5, gq.w - 1.5, 1.4, gq.h - 1.4];
+    const p0 = me.gang.gp?.[k], kind = window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[3], bx = gq.gyard ? [1.5, gq.w - 1.5, 1.6, gq.h - 1.6] : [1.5, gq.w - 1.5, kind === 'wall' ? 1.4 : 2.2, gq.h - 1.4];   // same edges as server/gdecor.js spot()
     placing = { g: 1, k, fl: gq.gyard ? 9 : 1, flip: +p0?.[3] || 0, bx, x: p0 ? p0[1] : clamp(Math.round((m.x - gq.x) * 2) / 2, bx[0], bx[1]), y: p0 ? p0[2] : clamp(Math.round((m.y - gq.y - .6) * 2) / 2, bx[2], bx[3]) };
     return placeBar(k); } }
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);

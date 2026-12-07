@@ -854,7 +854,7 @@ function gangOp(a, m) {
     if (role === 'boss' && Object.keys(g.mem).length > 1) return toast(a, 'หัวหน้าต้องส่งต่อตำแหน่งให้คนอื่นก่อนออก', '🏴', false);
     if (role === 'boss') { const bk = Math.floor(g.bank * 0.5); a.money += bk; hqDrop(g); gangs.delete(g.id); toast(a, `ยุบแก๊งแล้ว คืนเงินคลัง 50% (${bk.toLocaleString()} LC)`, '🏴'); }
     else { delete g.mem[me]; toast(a, `ออกจากแก๊ง ${g.name} แล้ว`, '🏴'); }
-    a.gang = ''; a.sd = true; gdirty(); return markMe(a);
+    a.gang = ''; a.sd = true; gdirty(); if (ghqStray(a)) teleport(a, D.SPAWN.x, D.SPAWN.y); return markMe(a);
   }
   if (op === 'donate') {
     if (!cd(a, 'gdon', 2000)) return;
@@ -887,7 +887,7 @@ function gangOp(a, m) {
   if (!tm || !to) return;
   if (op === 'kick') {
     if (!staff || tm.r === 'boss' || (tm.r === 'vice' && role !== 'boss')) return toast(a, 'ไม่มีสิทธิ์ไล่คนนี้ออก', '🏴', false);
-    delete g.mem[tl]; to.gang = ''; to.sd = true; gdirty();
+    delete g.mem[tl]; to.gang = ''; to.sd = true; gdirty(); if (to.ws && ghqStray(to)) teleport(to, D.SPAWN.x, D.SPAWN.y);
     if (to.ws) { toast(to, `คุณถูกให้ออกจากแก๊ง ${g.name}`, '🏴', false); markMe(to); }
     return markMe(a);
   }
@@ -952,38 +952,24 @@ const hqMine = g => (x, y) => { const did = DSR.at(D.areaAt(x, y)?.id, x, y); re
 const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, sl: g.hq.sl, gd: Object.entries(g.gp || {}).map(([k, p]) => [k, ...p, GDC.DEC[GDC.base(k)]?.kind || '']) })) });
 const hqSlot = () => { const used = new Set([...gangs.values()].map(g => g.hq?.sl)); for (let k = 0; k < D.GHQ_ROOMS.length; k++) if (!used.has(k)) return k; return -1; };
 // 🏴 inside the HQ: go in from the map, buy decor with the gang bank (boss/vice), put it down where you stand, put away, sell back
+const ghqStray = a => { const ar = D.areaAt(a.x, a.y); return ar?.gs != null && gangOf(a)?.hq?.sl !== ar.gs; };   // standing in an HQ room/garden that isn't my gang's
 const hqSend = () => { const v = hqView(); for (const o of online.values()) send(o, v); };
 function gdOp(a, g, role, m) {
   const op = m.op;
   if (op === 'gdcat') return send(a, { t: 'gdcat', list: GDC.LIST, max: GDC.MAX });
   if (op === 'hqin') {
-    const master = isAdmin(a) && a.god?.doors, h = g?.hq && g || master && [...gangs.values()].find(o => o.hq && o.id === m.id);
-    if (!h?.hq || h.hq.sl == null) return toast(a, 'แก๊งยังไม่มีฐาน', '🏴', false);
-    if (h !== g && !master) return toast(a, 'เข้าได้เฉพาะสมาชิกแก๊ง', '🔒', false);
-    if (Math.hypot(a.x - (h.hq.tx + HQC.w / 2), a.y - (h.hq.ty + HQC.h)) > 3.5) return toast(a, 'เดินไปที่ประตูฐานก่อน', '🚪', false);
+    if (a.down) return;
+    if (wwIn(a) || znIn(a)) return toast(a, '🌙 คืนนี้คุณร่วมกิจกรรมอยู่ ประตูทุกบานปิดตาย เข้าฐานไม่ได้', '🚪', false);
+    if (g.hq?.sl == null || !D.GHQ_ROOMS[g.hq.sl]) return toast(a, 'แก๊งยังไม่มีฐาน', '🏴', false);
+    if (Math.hypot(a.x - (g.hq.tx + HQC.w / 2), a.y - (g.hq.ty + HQC.h)) > 3.5) return toast(a, 'เดินไปที่ประตูฐานก่อน', '🚪', false);
     if (!cd(a, 'door', 1200, true)) return;
-    const r = D.GHQ_ROOMS[h.hq.sl]; return teleport(a, r.spawn.x, r.spawn.y);
+    const r = D.GHQ_ROOMS[g.hq.sl]; return teleport(a, r.spawn.x, r.spawn.y);
   }
-  if (!g) return;
-  g.gd = g.gd || []; g.gp = g.gp || {};
-  if (op === 'gdbuy') {
-    const k = String(m.k || ''), err = GDC.buyWhy(g, role, k); if (err) return toast(a, err, '🏴', false);
-    if (!cd(a, 'gdbuy', 800, true)) return;
-    const d = GDC.DEC[k]; g.bank -= d.p; g.gd.push(GDC.newKey(g.gd, k)); gdirty(); markMe(a);
-    return toast(a, `ซื้อ${d.n}ด้วยเงินคลังแก๊ง (${money(d.p)}) · ไปวางในฐาน${d.out ? ' (สวน)' : ''}ได้เลย`, '🛋️');
-  }
-  const k = String(m.k || ''); if (!g.gd.includes(k)) return;
-  if (role === 'mem') return toast(a, 'เฉพาะหัวหน้า/รองหัวหน้าแก๊งจัดฐานได้', '🏴', false);
-  if (op === 'gdput') {
-    const d = GDC.DEC[GDC.base(k)], ar = D.areaAt(a.x, a.y), sl = g.hq?.sl;
-    if (sl == null || !ar || ar.gs !== sl || !!ar.gyard !== d.out) return toast(a, d.out ? 'ของในสวน: เข้าไปยืนในสวนแก๊งก่อน' : 'ของในห้อง: เข้าไปยืนในฐานแก๊งก่อน', '🏴', false);
-    const p = m.x != null ? GDC.spot(k, +m.x, +m.y) : GDC.spot(k, a.x - ar.x, a.y - ar.y - .6); if (!p) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
-    g.gp[k] = [...p, m.flip ? 1 : 0];
-  } else if (op === 'gdstore') delete g.gp[k];
-  else if (op === 'gdflip') { if (g.gp[k]) g.gp[k][3] = g.gp[k][3] ? 0 : 1; }
-  else if (op === 'gdsell') { const b = GDC.back(k); g.gd = g.gd.filter(x => x !== k); delete g.gp[k]; g.bank += b; toast(a, `ขายคืน ได้เงินเข้าคลัง ${money(b)}`, '♻️'); }
-  else return;
-  gdirty(); markMe(a); hqSend();
+  if (!cd(a, 'gdop', 300, true)) return;   // a drag or a 🔄 sends the whole HQ list to everyone: not faster than this
+  const ar = D.areaAt(a.x, a.y), r = GDC.apply(g, role, m, ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);
+  if (r.err != null) return r.err ? toast(a, r.err, '🏴', false) : undefined;
+  if (r.ok) toast(a, r.ok, op === 'gdsell' ? '♻️' : '🛋️');
+  gdirty(); markMe(a); if (op !== 'gdbuy') hqSend();
 }
 function hqTiles(h, put) {   // turn the base solid (put) or give back what was there; returns the changed tiles
   const [x0, y0, x1, y1] = GHQ.rect(h.tx, h.ty), ch = []; let i = 0;
@@ -991,7 +977,8 @@ function hqTiles(h, put) {   // turn the base solid (put) or give back what was 
   return ch;
 }
 function hqDrop(g, why) {
-  if (!g?.hq) return; const set = hqTiles(g.hq, false); g.hq = null; gdirty();
+  if (!g?.hq) return; const set = hqTiles(g.hq, false), sl = g.hq.sl, fx = g.hq.tx + HQC.w / 2, fy = g.hq.ty + HQC.h + 1; g.hq = null; gdirty();
+  for (const o of online.values()) if (D.areaAt(o.x, o.y)?.gs === sl) teleport(o, fx, fy);   // nobody stays inside: the slot goes to the next gang
   if (set.length) broadcast({ t: 'tiles', set }); const v = hqView(); for (const o of online.values()) send(o, v);
   if (why) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏚️ ฐานแก๊งถูกรื้อ: ${why}`, '🏠', true); markMe(o); } }
 }
@@ -7148,7 +7135,8 @@ function login(ws, m, pre, gNew) {
   const _unread = (a.mail || []).filter(m => !m.read).length;
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
-  { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street
+  { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }
+  if (ghqStray(a)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }   // 🏴 woke up in an HQ that is no longer my gang's   // homes move between plots: wake up on the village street
   if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; }
   { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }
     if (FH.give(a, Math.floor(Math.random() * D.HOME_STYLES.length)) && !a.yfreeEver) { a.yfreeEver = 1; starterYard(a); } a.sd = true; }   // no home yet: a free small home (a bed inside, 2 veg plots)

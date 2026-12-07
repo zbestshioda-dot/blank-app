@@ -79,24 +79,49 @@ const LIST = [
 const DEC = Object.fromEntries(LIST.map(([k, n, p, kind]) => [k, { k, n, p, kind: kind || '', out: k[1] === 'g' }]));
 const MAX = 80, ROOM = { w: 26, h: 16 }, YARD = { w: 32, h: 26 };
 const base = k => String(k).split('#')[0];
-// why the gang can't buy this (null = it can)
+// why the gang can't buy this (null = it can). Only the boss spends the bank (like upgrades and the HQ itself)
 function buyWhy(g, role, k) {
   const d = DEC[k]; if (!d) return 'ไม่มีของชิ้นนี้';
-  if (role === 'mem') return 'เฉพาะหัวหน้า/รองหัวหน้าแก๊ง';
+  if (role !== 'boss') return 'เฉพาะหัวหน้าแก๊งใช้เงินคลังได้';
   if ((g.gd || []).length >= MAX) return `ของแต่งฐานเต็มแล้ว (${MAX} ชิ้น)`;
   if ((g.bank || 0) < d.p) return `เงินคลังไม่พอ (ต้องใช้ ${d.p.toLocaleString()} LC)`;
   return null;
 }
 // the next free key for one more of k: 'gi05', 'gi05#2', ...
-function newKey(gd, k) { let n = 1, key = k; while (gd.includes(key)) key = `${k}#${++n}`; return key; }
+function newKey(gd, k) { let n = 1, key = k; while (gd.includes(key)) key = k + '#' + ++n; return key; }
 // where a piece may stand: x, y relative to the room/garden; returns [fl, x, y] or null
 function spot(k, rx, ry) {
   const d = DEC[base(k)]; if (!d || !Number.isFinite(rx) || !Number.isFinite(ry)) return null;
-  const A = d.out ? YARD : ROOM, top = d.kind === 'wall' ? 1.4 : d.out ? 1.6 : 2.2;
+  const A = d.out ? YARD : ROOM, y0 = top(k);
   if (rx < 1 || rx > A.w - 1 || ry < 1 || ry > A.h - 1) return null;
   const r = v => Math.round(v * 4) / 4;
-  return [d.out ? 9 : 1, r(Math.max(1.5, Math.min(A.w - 1.5, rx))), r(Math.max(top, Math.min(A.h - (d.out ? 1.6 : 1.4), ry)))];
+  return [d.out ? 9 : 1, r(Math.max(1.5, Math.min(A.w - 1.5, rx))), r(Math.max(y0, Math.min(A.h - (d.out ? 1.6 : 1.4), ry)))];
 }
 // sold back: half of the price into the gang bank
 const back = k => Math.floor((DEC[base(k)]?.p || 0) / 2);
-module.exports = { LIST, DEC, MAX, base, buyWhy, newKey, spot, back };
+const fmt = n => n.toLocaleString('en-US') + ' LC', say = (t, ...v) => v.reduce((s, x) => s.replace('{}', x), t);   // say: '{}' slots (lang.js translates the same keys)
+// one decor action (m.op gdbuy / gdput / gdstore / gdflip / gdsell, m.k) on gang g by a member with role.
+// at: where the player stands { gs: HQ slot, out: in the garden, x, y relative } or null.
+// returns { err } (err '' = ignore quietly) or { ok: toast text, '' for none }
+function apply(g, role, m, at) {
+  g.gd = g.gd || []; g.gp = g.gp || {};
+  const k = String(m.k || '');
+  if (m.op === 'gdbuy') { const err = buyWhy(g, role, k); if (err) return { err }; const d = DEC[k];
+    const where = d.out ? ' (สวน)' : '';
+    g.bank -= d.p; g.gd.push(newKey(g.gd, k)); return { ok: say('ซื้อ{}ด้วยเงินคลังแก๊ง ({}) · ไปวางในฐาน{}ได้เลย', d.n, fmt(d.p), where) }; }
+  if (!g.gd.includes(k)) return { err: '' };
+  if (role === 'mem') return { err: 'เฉพาะหัวหน้า/รองหัวหน้าแก๊งจัดฐานได้' };
+  if (m.op === 'gdput') {
+    const d = DEC[base(k)]; if (!at || g.hq?.sl == null || at.gs !== g.hq.sl || at.out !== d.out) return { err: d.out ? 'ของในสวน: เข้าไปยืนในสวนแก๊งก่อน' : 'ของในห้อง: เข้าไปยืนในฐานแก๊งก่อน' };
+    const p = m.x != null ? spot(k, +m.x, +m.y) : spot(k, at.x, at.y - .6); if (!p) return { err: 'วางตรงนี้ไม่ได้' };
+    g.gp[k] = [...p, m.flip ? 1 : 0]; return { ok: '' };
+  }
+  if (m.op === 'gdstore') { delete g.gp[k]; return { ok: '' }; }
+  if (m.op === 'gdflip') { if (g.gp[k]) g.gp[k][3] = g.gp[k][3] ? 0 : 1; return { ok: '' }; }
+  if (m.op === 'gdsell') { if (role !== 'boss') return { err: 'เฉพาะหัวหน้าแก๊งขายคืนได้' };
+    const b = back(k); g.gd = g.gd.filter(x => x !== k); delete g.gp[k]; g.bank += b; return { ok: say('ขายคืน ได้เงินเข้าคลัง {}', fmt(b)) }; }
+  return { err: '' };
+}
+// the room's top edge for a piece: wall pieces hang high, garden pieces stand on grass, the rest stand off the wall
+const top = k => { const d = DEC[base(k)]; return d?.kind === 'wall' ? 1.4 : d?.out ? 1.6 : 2.2; };
+module.exports = { LIST, DEC, MAX, base, buyWhy, newKey, spot, back, apply, top };
