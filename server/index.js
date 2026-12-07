@@ -872,7 +872,7 @@ function gangOp(a, m) {
     if (amt < 100 || amt > 1e9) return toast(a, 'บริจาคขั้นต่ำ 100 LC', '🏴', false);
     if (a.money < amt) return toast(a, 'เงินสดไม่พอ', '💸', false);
     a.money -= amt; g.bank += amt; gangAdd(g, me, Math.floor(amt / 50), true); a.sd = true; gdirty(); markMe(a);
-    return toast(a, `บริจาค ${amt.toLocaleString()} LC เข้าคลังแก๊ง`, '💰');
+    return toast(a, `บริจาค ${amt.toLocaleString()} LC เข้าคลังแก๊ง · แก๊ง +${Math.floor(amt / 50).toLocaleString()} แต้ม (ไม่นับเป็นแต้มส่วนตัว)`, '💰');
   }
   if (op === 'rest') {
     const L = GANG.lv[g.lvl - 1];

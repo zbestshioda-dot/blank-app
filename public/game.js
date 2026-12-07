@@ -7122,8 +7122,9 @@ function dialog(opts) {
   dlgScene(opts.bg);
   let d = $('#dlg');
   if (!d) { d = document.createElement('div'); d.id = 'dlg'; document.body.appendChild(d); d.onclick = e => { if (e.target.closest('button')) return; dlgTap(); }; }
-  d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div><button class="dlgX">✕</button>`;
+  d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div>${TTS_ON ? '<button class="dlgTts" aria-label="ฟังเสียง">🔊</button>' : ''}<button class="dlgX">✕</button>`;
   d.querySelector('.dlgX').onclick = () => dialogClose();
+  const tb = d.querySelector('.dlgTts'); if (tb) tb.onclick = e => { e.stopPropagation(); FX.play('click'); dlgSay(); };
   d.classList.remove('hasCh');
   d.classList.remove('hidden'); document.body.classList.add('dlgOn');
   const c = d.querySelector('[data-dlg]');
@@ -9392,6 +9393,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08tts2', d: '8 ธ.ค.', items: ['🔊 คุยกับ NPC มีปุ่มลำโพงแล้ว กดฟังประโยคที่กำลังพูดได้เลย', '🏴 บริจาคเข้าแก๊ง: บอกชัดว่าได้แต้มแก๊งเท่าไร (50 LC = 1 แต้ม เข้าแต้มแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
   { v: '2026-12-08bug1', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วางขายของในตลาดแล้วขึ้น "ไม่มีของ" ตอนนี้บอกชัดว่า 🏷️ ของคุณวางขายอยู่กี่ชิ้น (คนอื่นซื้อได้ปกติ)', '📕 ตำราลับ: บอร์ดหอสมุดโชว์ 🔎 เบาะแสเล่มถัดไปให้เลย ไม่ต้องเปิดหาในหน้าลับ'] },
   { v: '2026-12-08tts', d: '8 ธ.ค.', items: ['🔊 พนักงานร้านพูดได้แล้ว! กดปุ่ม 🔊 ข้างคำพูดเพื่อฟังเสียง (แต่ละตัวเสียงไม่ซ้ำกัน ตามเพศ/อายุ)'] },
   { v: '2026-12-08prof', d: '8 ธ.ค.', items: ['👤 หน้าข้อมูลผู้เล่นใหม่: ความสำเร็จขึ้นก่อน (กรอบสีตามความหายาก) · อุปกรณ์เป็นการ์ด ไอคอนใหญ่ ป้ายเลเวลสีตามขั้น อ่านง่ายขึ้น', '🐞 แก้แล้ว: ไอคอนอุปกรณ์/ความสำเร็จในหน้าข้อมูลผู้เล่นเป็นวงกลมว่าง'] },
@@ -9754,7 +9756,15 @@ function lottoPanel() {
 }
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
-document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (!b) return; ttsAu?.pause(); ttsAu = new Audio('api/tts?g=' + b.dataset.g + '&c=' + b.dataset.c + '&n=' + b.dataset.n + '&t=' + encodeURIComponent(b.dataset.tts)); ttsAu.play().catch(() => toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); });
+function ttsSay(t, g, c, n) { ttsAu?.pause(); ttsAu = new Audio('api/tts?g=' + g + '&c=' + (c || '') + '&n=' + (n || 0) + '&t=' + encodeURIComponent(t)); ttsAu.play().catch(() => toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); }
+document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (b) ttsSay(b.dataset.tts, b.dataset.g, b.dataset.c, b.dataset.n); });
+function dlgSay() {   // 🔊 in a talk box: the current line in the speaker's voice (shop staff = their own voice; others by gender, name picks one from the pool)
+  const q = dlgQ; if (!q) return; const line = unmood(q.lines[q.i] || '').trim(); if (!line) return;
+  const st = STAFF.find(x => x.id === q.npc), who = st || P.get(+q.npc);
+  if (st) return ttsSay(line, ttsG(st.career), st.career, ttsN(st.career));
+  let h = 0; for (const ch of String(q.name || '')) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  ttsSay(line, who?.g === 'f' ? 'f' : 'm', '', h % 100);
+}
 document.addEventListener('click', e => { const im = e.target.closest?.('img.zoomImg'); if (!im) return; e.preventDefault(); e.stopPropagation();
   const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
   o.innerHTML = `<img src="${im.src}" alt="" style="max-width:96vw;max-height:92vh;border-radius:8px">`; o.onclick = () => o.remove(); document.body.appendChild(o); }, true);
@@ -9877,7 +9887,7 @@ function gangPanel(p) {
     const wm = g.wmsn, wHtml = wm ? `<div class="jobbox" style="margin:8px 0"><b>🏆 ภารกิจแก๊งประจำสัปดาห์</b> <small>(แต้มแก๊งสัปดาห์นี้ <b>${g.wpts.toLocaleString()}</b> · แต้มคุณ ${g.mine.toLocaleString()}/${wm.min})</small>${wm.tiers.map(tr => `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.08)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${tr.name}</b> · เป้า ${tr.goal.toLocaleString()} แต้ม<br><small>🎁 ${money(tr.money)} + 💎${tr.gems} (คลัง +${money(tr.bank)})</small></span>${tr.claimed ? '<span class="tag">รับแล้ว ✓</span>' : tr.done ? B('🎁 รับรางวัล', { t: 'gang', op: 'wclaim', i: tr.i }, 'good', g.mine < wm.min) : `<small>${Math.min(100, Math.round(g.wpts / tr.goal * 100))}%</small>`}</div>${bar(g.wpts, tr.goal, tr.done ? 'var(--ok)' : 'var(--acc)')}</div>`).join('')}</div>` : '';
     body = `<div class="item"><div class="nm">🎯 ภารกิจแก๊งวันนี้<small>ทำแต้มรวมให้ถึง ${g.msn.goal.toLocaleString()} (${g.msn.prog.toLocaleString()} แล้ว) · สำเร็จทุกคนได้ ${money(g.msn.pay)} ${g.msn.done ? '· ✅ สำเร็จแล้ว' : ''}</small>${bar(g.msn.prog, g.msn.goal, g.msn.done ? 'var(--ok)' : 'var(--acc)')}</div></div>${wHtml}
       <div class="grid2"><div class="item"><div class="nm">💰 คลังแก๊ง<small><b style="color:var(--acc);font-size:16px">${money(g.bank)}</b></small></div></div><div class="item"><div class="nm">⭐ แต้มรวม<small><b style="font-size:16px">${g.pts.toLocaleString()}</b> · สัปดาห์นี้ ${g.wpts.toLocaleString()} · ของฉัน ${g.mine.toLocaleString()}</small></div></div></div>
-      <div class="sub">แต้มมาจากรายได้ของสมาชิกทุกคน (สูงสุด 300 แต้ม/วัน/คน) และจากการบริจาค · แก๊งอันดับ #${g.rank} ของสัปดาห์นี้</div>
+      <div class="sub">แต้มมาจากรายได้ของสมาชิกทุกคน (สูงสุด 300 แต้ม/วัน/คน) และจากการบริจาค (50 LC = 1 แต้ม เข้าแต้มแก๊ง ไม่นับเป็นแต้มส่วนตัว) · แก๊งอันดับ #${g.rank} ของสัปดาห์นี้</div>
       <div class="secT">🏠 ${g.ln} (Lv.${g.lvl})</div>
       <div class="sub">สิทธิพิเศษ: ${pc ? `รายได้ +${pc}% · ` : ''}พักฟื้นได้ +${g.rest} พลังงานทุก 30 นาที · รับสมาชิกได้ ${g.cap} คน</div>
       ${g.note ? `<div class="item"><div class="nm">📌 ประกาศแก๊ง<small>${esc(g.note)}</small></div></div>` : ''}
