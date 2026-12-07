@@ -2527,6 +2527,9 @@ function findNear() {
     if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
   }
   if (me?.gang?.id) for (const h of HQS) if (h.id === me.gang.id && h.area === here && Math.hypot(h.tx + 3 - m.x, h.ty + 3.4 - m.y) < 1.8) return { id: 'ghqd', type: 'ghqdoor', icon: '🏴', label: `เข้าฐานแก๊ง ${h.name}`, x: h.tx + 3, y: h.ty + 3.4 };   // 🏴 our HQ's front door on the map
+  { const r = areaOf(m.x, m.y), g = me?.gang;   // 🪑 my gang's HQ: sit / drink / eat / play with a placed piece
+    if (r && (r.rk === 'ghq' || r.gyard) && g?.hq?.sl === r.gs) { const h = HQS.find(q => q.sl === r.gs), fl = r.gyard ? 9 : 1;
+      for (const [k, f0, x, y, , , u] of h?.gd || []) { const L = GDU[u], d = Math.hypot(r.x + x - m.x, r.y + y - m.y); if (L && f0 === fl && d <= 2.2 && d < bd) { bd = d; best = { id: 'gdu' + k, type: 'gduse', k, icon: L[0], label: L[1], x: r.x + x, y: r.y + y, r: 2.2, area: here }; } } } }
   if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: d[1], icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
   if (here === 'town' && wd?.stalls?.length) for (const st of wd.stalls) { const d = Math.hypot(st.x - m.x, st.y - m.y); if (d <= 2.4 && d < bd) { bd = d; best = { id: 'stall_' + st.l, type: 'stall_spot', icon: '🏮', label: st.sign, x: st.x, y: st.y, r: 2.4, area: 'town' }; } }
   if (MSV?.step && !MSV.end && MSV.step.k === 'go' && MSV.step.at) { const h = MSV.step.h, nowH = hourNow(), okH = !h || (h[0] <= h[1] ? (nowH >= h[0] && nowH < h[1]) : (nowH >= h[0] || nowH < h[1])); const ms0 = okH && STN(MSV.step.at); if (ms0 && ms0.area === here && Math.hypot(ms0.x - m.x, ms0.y - m.y) <= (ms0.r || 1) + 2.5) return { id: 'ms_go', type: 'ms_go', icon: '🔍', label: 'สำรวจตรงนี้', x: ms0.x, y: ms0.y, r: (ms0.r || 1) + 2.5, area: here }; }
@@ -2591,6 +2594,7 @@ function onAction() {
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
   if (near.type === 'ghqdoor') return send({ t: 'gang', op: 'hqin' });
+  if (near.type === 'gduse') return send({ t: 'gang', op: 'gduse', k: near.k });
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
   if (near.type === 'stall_spot') return FN.openStalls();
   if (near.type === 'ball') return fbKick();
@@ -9364,6 +9368,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08gduse', d: '8 ธ.ค.', items: ['🛋️ ของแต่งฐานแก๊งใช้ได้จริงแล้ว! เดินไปใกล้ๆ แล้วกดปุ่ม: โซฟา/เก้าอี้/ม้านั่ง/เปลญวน นั่งพักฟื้นพลังงาน', '🥤 ตู้กดน้ำ บาร์ มุมกาแฟ ซื้อดื่มราคาสมาชิก 30 LC (+พลังงาน) · เตาหมูกระทะ 40 LC อิ่มท้อง เงินเข้าคลังแก๊ง', '🎉 ทีวี ตู้เพลง ตู้เกม พูล ปาเป้า กองไฟ เล่นกับเพื่อนแก๊งได้ความสุข'] },
   { v: '2026-12-07fix', d: '7 ธ.ค.', items: ['⚡ ลดอาการแลค: เกมคืนหน่วยความจำรูปที่ไม่ใช้ เล่นนานไม่หน่วง', '🗺️ อยู่ในฐาน/สวนแก๊ง ได้แต้มอิทธิพลเข้าย่านที่ฐานตั้งอยู่ (เดิมเข้าน้ำพุผิดย่าน)', '🏆 คู่แข่งในอันดับเศรษฐีกลับมาขยับตามปกติ', '🛡️ อุดช่องโหว่จ่ายเงินผิดปกติ', '💬 แชทพับอยู่ไม่นับข้อความระบบเป็นข้อความใหม่'] },
   { v: '2026-12-07ghqin', d: '7 ธ.ค.', items: ['🛋️ เข้าไปในฐานแก๊งได้แล้ว! มีห้องใหญ่ + สวนแก๊ง เดินไปหน้าฐานแล้วกด 🏴 เข้าฐาน', '🛒 ของแต่งฐาน 72 ชิ้น (ในห้อง 36 · สวน 36) ซื้อด้วยเงินคลังแก๊งเท่านั้น (หน้าแก๊ง → 🛋️ แต่งฐาน) แล้วแตะลากจัดวางได้เหมือนจัดบ้าน', '✨ ความหรูฐาน: วางของแพงในฐานเยอะ = อยู่ในฐานแล้วความสุขเพิ่ม + พักแก๊งในฐานได้พลังงานเพิ่ม', '🚩 แบนเนอร์ยึดย่านขึ้นหน้าแรกแล้ว'] },
   { v: '2026-12-07ghq', d: '7 ธ.ค.', items: ['🏠 ตั้งฐานแก๊งบนแผนที่! แก๊งที่ยึดย่านได้ เลือกอาคาร 6 แบบ วางบนพื้นว่างในย่าน (หน้าแก๊ง → 🗺️ ย่าน) มีค่าส่วนกลางรายวันจากคลังแก๊ง'] },
@@ -12355,6 +12360,7 @@ let placing = null, picking = false, decoBack = false, myFurnHit = [];
 // 🏴 our gang HQ room / garden (boss/vice may arrange it the same way as a home)
 const ghqHere = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y), g = me?.gang; return r && (r.rk === 'ghq' || r.gyard) && g?.hq && g.hq.sl === r.gs && g.role !== 'mem' ? r : null; };
 const gdName = k => window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[1] || 'ของแต่งฐาน';
+const GDU = { sit: ['🛋️', 'นั่งพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'] };
 const gdSpr = k => { const b = k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
 function startPick() {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);

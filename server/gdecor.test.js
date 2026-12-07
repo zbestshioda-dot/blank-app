@@ -33,3 +33,14 @@ ok('luxury: placed pieces only, 1 per 10k, capped', () => {
   assert.strictEqual(G.lux({ gp: Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['gi01#' + i, [1, 5, 5, 0]])) }), G.LUX_MAX);
   assert.strictEqual(G.lux(null), 0);
 });
+ok('use: only placed, own HQ, right floor, close enough', () => {
+  const g = { hq: { sl: 2 }, gp: { gi02: [1, 5, 6, 0], gg04: [9, 10, 10, 0], gi10: [1, 3, 3, 0] } }, at = (x, y, out, gs = 2) => ({ gs, out, x, y });
+  assert.strictEqual(G.useOf(g, 'gi02', at(5, 7)).u, 'sit');
+  assert.strictEqual(G.useOf(g, 'gg04', at(10, 11, true)).u, 'food');
+  assert.strictEqual(G.useOf(g, 'gi10', at(3, 4)).err, '');          // a statue: nothing to use
+  assert.strictEqual(G.useOf(g, 'gi02', at(5, 7, false, 1)).err, ''); // another gang's HQ
+  assert.strictEqual(G.useOf(g, 'gi02', at(5, 7, true)).err, '');     // garden, piece is in the room
+  assert.strictEqual(G.useOf(g, 'gi06', at(5, 7)).err, '');           // not placed
+  assert.ok(G.useOf(g, 'gi02', at(12, 12)).err);                       // too far
+  assert.strictEqual(G.useOf(g, 'gi02', null).err, '');
+});

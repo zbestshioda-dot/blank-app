@@ -953,7 +953,7 @@ setInterval(() => { try { distTick(); } catch (e) { console.error('distTick', e)
 const GHQ = require('./ghq'), HQC = GHQ.HQ, GDC = require('./gdecor');
 const hqArea = h => D.areaAt(h.tx + HQC.w / 2, h.ty + HQC.h / 2)?.id;
 const hqMine = g => (x, y) => { const did = DSR.at(D.areaAt(x, y)?.id, x, y); return !!did && dst.hold[did] === g.id; };
-const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, sl: g.hq.sl, gd: Object.entries(g.gp || {}).map(([k, p]) => [k, ...p, GDC.DEC[GDC.base(k)]?.kind || '']) })) });
+const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, sl: g.hq.sl, gd: Object.entries(g.gp || {}).map(([k, p]) => [k, ...p, GDC.DEC[GDC.base(k)]?.kind || '', GDC.USE[GDC.base(k)] || '']) })) });
 const hqSlot = () => { const used = new Set([...gangs.values()].map(g => g.hq?.sl)); for (let k = 0; k < D.GHQ_ROOMS.length; k++) if (!used.has(k)) return k; return -1; };
 // 🏴 inside the HQ: go in from the map, buy decor with the gang bank (boss/vice), put it down where you stand, put away, sell back
 const ghqStray = a => { const ar = D.areaAt(a.x, a.y); return ar?.gs != null && gangOf(a)?.hq?.sl !== ar.gs; };   // standing in an HQ room/garden that isn't my gang's
@@ -969,6 +969,24 @@ function gdOp(a, g, role, m) {
     if (Math.hypot(a.x - (g.hq.tx + HQC.w / 2), a.y - (g.hq.ty + HQC.h)) > 3.5) return toast(a, 'เดินไปที่ประตูฐานก่อน', '🚪', false);
     if (!cd(a, 'door', 1200, true)) return;
     const r = D.GHQ_ROOMS[g.hq.sl]; return teleport(a, r.spawn.x, r.spawn.y);
+  }
+  if (op === 'gduse') {   // 🪑 any member: sit / drink / eat / have fun with a placed piece (rules in gdecor.js)
+    if (a.down || !cd(a, 'gduse', 800, true)) return;
+    const ar = D.areaAt(a.x, a.y), u = GDC.useOf(g, String(m.k || ''), ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);
+    if (u.err != null) return u.err ? toast(a, u.err, '🏴', false) : undefined;
+    if (u.u === 'sit') {
+      const id = 'gd' + g.id + ':' + m.k;
+      for (const o of online.values()) if (o !== a && o.seat === id) return toast(a, 'ที่นั่งนี้มีคนนั่งแล้ว', '🪑', false);
+      standUp(a); a.pose = 'seat'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y + .15); sendRoster(); if (cd(a, 'sitjoy', 10 * 60e3, true)) joy(a, 3);
+      return toast(a, `นั่ง${u.n} พลังงานค่อยๆ ฟื้น (เดินเพื่อลุก)`, '🛋️');
+    }
+    if (u.u === 'fun') { if (!cd(a, 'gdfun', 10 * 60e3)) return; joy(a, 4); markMe(a); return toast(a, `${u.n} กับเพื่อนแก๊ง · ความสุขเพิ่ม`, '🎉'); }
+    const C = GDC.UC[u.u]; if (!cd(a, 'gdeat', 3 * 60e3)) return;
+    if (!pay(a, C.p)) { a.cd.gdeat = 0; return; }
+    g.bank += C.p; gdirty();
+    if (C.energy) { const e = Math.min(eCap(a), a.energy + C.energy) - a.energy; enLog(a, e, 'ฐานแก๊ง'); a.energy += e; }
+    if (C.hunger) a.hunger = Math.min(100, a.hunger + C.hunger);
+    markMe(a); return toast(a, `${u.n} · จ่าย ${money(C.p)} เข้าคลังแก๊ง`, u.u === 'food' ? '🍖' : '🥤');
   }
   if (!cd(a, 'gdop', 300, true)) return;   // a drag or a 🔄 sends the whole HQ list to everyone: not faster than this
   const ar = D.areaAt(a.x, a.y), r = GDC.apply(g, role, m, ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);

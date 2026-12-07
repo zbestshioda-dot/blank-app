@@ -128,4 +128,16 @@ const top = k => { const d = DEC[base(k)]; return d?.kind === 'wall' ? 1.4 : d?.
 // Inside your own HQ / garden: happiness rises like at home, and 🛋️ gang rest gives +lux energy.
 const LUX_MAX = 30;
 const lux = g => Math.min(LUX_MAX, Math.floor(Object.keys(g?.gp || {}).reduce((s, k) => s + (DEC[base(k)]?.p || 0), 0) / 10000));
-module.exports = { LIST, DEC, MAX, LUX_MAX, base, buyWhy, newKey, spot, back, apply, top, lux };
+// 🪑 using a placed piece (any member, in their own HQ / garden, next to it): sit = a seat like a bench (energy trickle, happiness),
+// drink / food = cheap, paid into the gang bank, fun = happiness (once per 10 min)
+const USE = {};
+for (const [u, ks] of [['sit', 'gi01 gi02 gi09 gg02 gg03 gg05 gg07 gg08'], ['drink', 'gi04 gi06 gi32 gi35 gg09'], ['food', 'gg04'], ['fun', 'gi05 gi07 gi14 gi23 gi24 gi33 gg06']]) for (const k of ks.split(' ')) USE[k] = u;
+const UC = { drink: { p: 30, energy: 10 }, food: { p: 40, hunger: 20 }, near: 2.2 };
+// at: as in apply. Returns { err } ('' = ignore quietly) or { u, x, y, n } (x, y relative, n = name)
+function useOf(g, k, at) {
+  const u = USE[base(k)], p = g?.gp?.[k];
+  if (!u || !p || !at || g.hq?.sl == null || at.gs !== g.hq.sl || (p[0] === 9) !== !!at.out) return { err: '' };
+  if (Math.hypot(at.x - p[1], at.y - p[2]) > UC.near) return { err: 'เดินเข้าไปใกล้ๆ ก่อน' };
+  return { u, x: p[1], y: p[2], n: DEC[base(k)].n };
+}
+module.exports = { LIST, DEC, MAX, LUX_MAX, USE, UC, base, buyWhy, newKey, spot, back, apply, top, lux, useOf };
