@@ -116,7 +116,7 @@ let CH_ATLAS = null, chImg = null; const chWait = [], chCache = new Map();
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 const CH_MAX = IOS ? 350 : 600;   // (~30 MB of small canvases; 1400 was too much for iPhones, which also cap all canvases together)
 const chGet = k => { const c = chCache.get(k); if (c) { chCache.delete(k); chCache.set(k, c); } return c; };
-const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) chCache.delete(chCache.keys().next().value); return c; };
+const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) { const k0 = chCache.keys().next().value, o = chCache.get(k0); chCache.delete(k0); if (o && o !== c) o.width = o.height = 0; } return c; };   // (shrinking frees the pixels now: iPhones cap all canvases together)
 const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // one small image per outfit sheet (public/assets/pchar/, tools/split_pchar.py), loaded the first time someone wears it:
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
@@ -261,10 +261,11 @@ function drawAura(px, py, H, t, front, gold) {
 const glowCache = new Map();
 function glowGet(key, w, h, pad, paint) {
   const k = `${key}|${Math.round(w)}|${Math.round(h)}|${DPR}`; let c = glowCache.get(k);
+  if (c) { glowCache.delete(k); glowCache.set(k, c); }   // LRU: a glow in use stays, the oldest unused one goes
   if (!c) {
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.pad = pad;
     const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false; g.translate(pad, pad); paint(g);
-    if (glowCache.size > 120) glowCache.delete(glowCache.keys().next().value);
+    if (glowCache.size > 120) { const k0 = glowCache.keys().next().value, o = glowCache.get(k0); glowCache.delete(k0); o.width = o.height = 0; }
     glowCache.set(k, c);
   }
   return c;
@@ -1282,6 +1283,7 @@ const blkd = m => !m.sys && (me?.blk || []).includes(m.name);   // 🔇 someone 
 const cbShow = m => blkd(m) ? false : cbTab === 'all' ? true : (cbTab === 'sys' ? m.sys : cbTab === 'world' ? m.w : cbTab === 'gang' ? m.g : !m.sys && !m.w && !m.g);
 function paintChatBox(added) {
   const box = $('#cbMsgs'); if (!box) return;
+  if (added && cbFolded) { if (!added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; } return; }   // folded: just count (unfolding repaints)
   box.innerHTML = chatLog.filter(cbShow).slice(-40).map(m => m.sys ? `<div class="sys">• ${esc(m.text)}</div>`
     : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
   box.scrollTop = box.scrollHeight;
@@ -2907,6 +2909,7 @@ function draw(t) {
     if (F && vis(F.cx, F.bv - 6, 16)) { loadWat(); if (WIMG) { const n = Math.ceil(F.w); for (let i = 0; i < n; i++) { const xm = F.x0 + i + .5, d = Math.min(1, Math.abs(xm - F.cx) / F.hw); ents.push([F.bv - F.lv * d + .05, 13, { s, i }]); } } else ents.push([s.y + 2.2, 13, { s }]); } }
   { const g = G.parkArch; if (A?.id === 'town' && g && vis(g.x, g.y, 8)) ents.push([g.y, 10, { x: g.x, y: g.y - .7, id: 'gate_park' }]); }
   if (A?.id === 'town' && G.ranch && vis((G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2, 20)) for (const q of ranchAnimals(Date.now() + clockOff)) ents.push([q.y, 40, q]);   // the amusement park's arch over the walk from the avenue
+  PAX.clear(); for (const p of P.values()) if (p.ps) (PAX.get(p.ps) || PAX.set(p.ps, []).get(p.ps)).push(p);   // driver id -> passengers, once a frame
   for (const p of P.values()) if (inMyDim(p) && vis(p.rx, p.ry, 3)) {
     if (p.ps && P.get(p.ps)?.veh) continue;   // passengers are drawn with the bike / inside the car they ride in
     const rs = p.pose === 'fun' && p.fn ? STN('ride_' + String(p.fn).split(':')[0]) : null;   // riders are drawn with their ride (in front of it; behind the shooting counter)
@@ -4484,7 +4487,7 @@ function drawPlayer(p, X, Y, t) {
   if (RV) {
     const top0 = py - (RV.kind !== 'moto' ? vehH(p.veh, view) + TS * (RV.kind === 'heli' ? 1.35 : .15) : H * .97 + TS * (p.veh === 'escoot' ? .12 : p.veh === 'sleigh' ? .55 : .32));
     VEH_HUE = p.vc || 0; drawRide(p, RV, px, py, k, view, dir); VEH_HUE = 0; nameAndBubble(p, px, top0, p.id === myId, t);
-    [...P.values()].filter(o => o.ps === p.id).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
+    (PAX.get(p.id) || []).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
   }
   const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
@@ -9361,6 +9364,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-07fix', d: '7 ธ.ค.', items: ['⚡ ลดอาการแลค: เกมคืนหน่วยความจำรูปที่ไม่ใช้ เล่นนานไม่หน่วง', '🏆 คู่แข่งในอันดับเศรษฐีกลับมาขยับตามปกติ', '🛡️ อุดช่องโหว่จ่ายเงินผิดปกติ', '💬 แชทพับอยู่ไม่นับข้อความระบบเป็นข้อความใหม่'] },
   { v: '2026-12-07ghqin', d: '7 ธ.ค.', items: ['🛋️ เข้าไปในฐานแก๊งได้แล้ว! มีห้องใหญ่ + สวนแก๊ง เดินไปหน้าฐานแล้วกด 🏴 เข้าฐาน', '🛒 ของแต่งฐาน 72 ชิ้น (ในห้อง 36 · สวน 36) ซื้อด้วยเงินคลังแก๊งเท่านั้น (หน้าแก๊ง → 🛋️ แต่งฐาน) แล้วแตะลากจัดวางได้เหมือนจัดบ้าน', '✨ ความหรูฐาน: วางของแพงในฐานเยอะ = อยู่ในฐานแล้วความสุขเพิ่ม + พักแก๊งในฐานได้พลังงานเพิ่ม', '🚩 แบนเนอร์ยึดย่านขึ้นหน้าแรกแล้ว'] },
   { v: '2026-12-07ghq', d: '7 ธ.ค.', items: ['🏠 ตั้งฐานแก๊งบนแผนที่! แก๊งที่ยึดย่านได้ เลือกอาคาร 6 แบบ วางบนพื้นว่างในย่าน (หน้าแก๊ง → 🗺️ ย่าน) มีค่าส่วนกลางรายวันจากคลังแก๊ง'] },
   { v: '2026-12-07twist', d: '7 ธ.ค.', items: ['🔀 เหตุการณ์ไม่คาดคิดระหว่างภารกิจ (คุณยายหลงทาง โจร หมาหลุด ฯลฯ) เกิดน้อยลงครึ่งหนึ่ง ไม่เกิน 1 ครั้ง/20 นาที ไม่เด้งซ้ำ และไม่สนใจ 30 วิ = ปล่อยผ่าน'] },
@@ -11278,7 +11282,9 @@ function sign(text, x, y, o = {}) {
   ctx.drawImage(c, Math.round((x - c.w / 2) * DPR) / DPR, Math.round((y - c.h / 2) * DPR) / DPR, c.w, c.h);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // callers draw text after a sign with these (setting the font every time is slow)
 }
-const STN = id => id === 'water' ? waterNear : G.stations.find(s => s.id === id);
+const PAX = new Map();
+let STN_M = null;   // id -> station (a find over ~1,000 stations was run several times a frame)
+const STN = id => { if (id === 'water') return waterNear; if (STN_M?.src !== G.stations) { STN_M = new Map(G.stations.map(s => [s.id, s])); STN_M.src = G.stations; } return STN_M.get(id); };
 let atlas = null, atlasImg = null;
 let PET_AT = null, petImg = null;
 fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTimeout(() => { const im = new Image(); im.onload = () => { petImg = im; }; im.src = 'assets/pets.webp?v=8'; }, 3500); }).catch(() => { });
@@ -11680,7 +11686,7 @@ function silOf(s) {
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
-  chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
@@ -12617,7 +12623,7 @@ function layoutFurniture() {
     if (r.rk === 'house') {
       const h = wd?.houses?.[r.house], fl = r.floor || 1; if (!h) continue;
       if (r.fx) r = { ...r, x: r.x + r.fx, y: r.y + r.fy };   // 🏡 big ground floors: furniture keeps the old 14x10 frame
-      { const bs = G.stations.find(x => x.id === 'hbed' + r.house), bp = h[0] ? furnPos(h, 'sbed') : null;   // the sleep spot follows the bed to any floor
+      { const bs = STN('hbed' + r.house), bp = h[0] ? furnPos(h, 'sbed') : null;   // the sleep spot follows the bed to any floor
         if (bs) { if (!h[0] || !bp) { if (fl === 1) { bs.x = r.x + 3.4; bs.y = r.y + 3.7; bs.area = r.id; } } else if (bp[0] === fl) { bs.x = r.x + bp[1]; bs.y = r.y + bp[2] + .4; bs.area = r.id; } } }
       let aqi = 0;   // 🐠 the owner's fish fill the tanks in order
       for (const k of h[2]) {

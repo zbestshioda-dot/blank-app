@@ -7,6 +7,7 @@ function take(a, amount) {
 }
 // 💳 card: short on cash -> the rest comes out of the bank account (whole LC). Returns the bank part, or -1 when both together are short.
 function takeCard(a, amount) {
+  if (!(amount >= 0 && amount < Infinity)) return -1;   // NaN or minus would print money
   a.money = Math.round(a.money);
   if (a.money >= amount) { a.money -= amount; return 0; }
   const rest = amount - Math.max(0, a.money), bank = Math.floor(a.bank || 0);

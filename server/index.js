@@ -2483,7 +2483,7 @@ function ghostLook() {   // keep the saved money, always show the current names/
 }
 const ghostTi = g => D.ACHIEVEMENTS.find(x => x.id === g.ti)?.title || '';
 const GH = { tick: 5 * 60e3, restMin: 48 * 3600e3, restMax: 72 * 3600e3, restGrow: .02, chase: .012, follow: .04, lazy: .3 };
-function ghostTick() {
+function phantomTick() {
   const R = [...accounts.values()].filter(a => !isAdmin(a)).map(a => worth(a)).sort((x, y) => y - x);
   const real = g => R[g.k];
   const want = g => real(g) !== undefined ? real(g) * (1 + g.m) : (R[R.length - 1] ?? 20000) * (.92 - g.k * .04);   // few players: the extra rivals sit below everyone
@@ -2510,8 +2510,8 @@ function ghostTick() {
   }
   gdirty();
 }
-setInterval(() => { try { ghostTick(); } catch (e) { console.error('ghostTick', e); } }, 5 * 60e3).unref?.();
-setTimeout(() => { try { ghostTick(); } catch { } }, 4000);
+setInterval(() => { try { phantomTick(); } catch (e) { console.error('phantomTick', e); } }, 5 * 60e3).unref?.();
+setTimeout(() => { try { phantomTick(); } catch { } }, 4000);
 // ------------------------------------------------------------------ city mayor (elected)
 // Every 4 weeks the town votes. Candidates pay to run and can campaign (reputation); one vote per player per cycle.
 // The winner serves the next cycle: a title, a daily salary, one city policy and a daily announcement. Two terms in a row at most.
