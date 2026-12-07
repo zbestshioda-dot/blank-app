@@ -969,7 +969,8 @@ function gdOp(a, g, role, m) {
   const ar = D.areaAt(a.x, a.y), r = GDC.apply(g, role, m, ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);
   if (r.err != null) return r.err ? toast(a, r.err, '🏴', false) : undefined;
   if (r.ok) toast(a, r.ok, op === 'gdsell' ? '♻️' : '🛋️');
-  gdirty(); markMe(a); if (op !== 'gdbuy') hqSend();
+  gdirty(); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); }   // every member's storage bar stays right
+  if (op !== 'gdbuy') hqSend();
 }
 function hqTiles(h, put) {   // turn the base solid (put) or give back what was there; returns the changed tiles
   const [x0, y0, x1, y1] = GHQ.rect(h.tx, h.ty), ch = []; let i = 0;
@@ -979,7 +980,7 @@ function hqTiles(h, put) {   // turn the base solid (put) or give back what was 
 function hqDrop(g, why) {
   if (!g?.hq) return; const set = hqTiles(g.hq, false), sl = g.hq.sl, fx = g.hq.tx + HQC.w / 2, fy = g.hq.ty + HQC.h + 1; g.hq = null; gdirty();
   for (const o of online.values()) if (D.areaAt(o.x, o.y)?.gs === sl) teleport(o, fx, fy);   // nobody stays inside: the slot goes to the next gang
-  if (set.length) broadcast({ t: 'tiles', set }); const v = hqView(); for (const o of online.values()) send(o, v);
+  if (set.length) broadcast({ t: 'tiles', set }); hqSend();
   if (why) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏚️ ฐานแก๊งถูกรื้อ: ${why}`, '🏠', true); markMe(o); } }
 }
 function hqNight() {   // after the nightly judging: lost district or no upkeep = taken down
@@ -1004,7 +1005,7 @@ function hqOp(a, g, m) {
   const [x0, y0, x1, y1] = GHQ.rect(tx, ty); let orig = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) orig += D.TILES[y][x];
   const sl = hqSlot(); if (sl < 0) return toast(a, 'ฐานแก๊งในเมืองเต็มแล้ว', '🏠', false);
   g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now(), sl }; gdirty();
-  const set = hqTiles(g.hq, true); if (set.length) broadcast({ t: 'tiles', set }); const v = hqView(); for (const o of online.values()) send(o, v);
+  const set = hqTiles(g.hq, true); if (set.length) broadcast({ t: 'tiles', set }); hqSend();
   feed(`🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2))}!`);
   for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏠 แก๊งตั้งฐาน ${HQC.styles[s]} แล้ว!`, '🎉', true); markMe(o); } }
 }
