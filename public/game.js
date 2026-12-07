@@ -5736,12 +5736,12 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
       ctx.fillStyle = g2;
     }
     else if (p.tr === 7 && !p.adm) { const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), h0 = (t / 12) % 360; for (let k = 0; k <= 6; k++) g.addColorStop(k / 6, `hsl(${(h0 + k * 60) % 360},95%,66%)`); ctx.fillStyle = g; }
-    else if (p.adm) {   // 👑 admin: neon red-pink, a white sweep and a pulsing glow
+    else if (p.tr === 6 && !p.adm) {   // 🛡️ the village helper (ผู้ดูแลหมู่บ้าน): neon red-pink, a white sweep and a pulsing glow
       const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1;
       g.addColorStop(0, '#ff2d6f'); g.addColorStop(Math.max(0, sh - .15), '#ff3d8c'); g.addColorStop(sh, '#ffe3f1'); g.addColorStop(Math.min(1, sh + .15), '#ff4fb8'); g.addColorStop(1, '#ff5ad9');
       ctx.fillStyle = g; ctx.shadowColor = '#ff2d8a'; ctx.shadowBlur = 9 + 4 * Math.sin(t / 300);
     }
-    else if (p.tr >= 5) { const c0 = RAR_COL[5], w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
+    else if (p.adm || p.tr >= 5) { const c0 = p.adm ? '#ffd34d' : RAR_COL[5], w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
     else ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d';
     ctx.fillText(`«${p.title}»`, tx, ty); ctx.shadowBlur = 0;
   }
