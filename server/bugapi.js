@@ -13,6 +13,15 @@ const open = bugs => bugs.filter(b => !b.done && !b.rep).slice(-60).map(({ img, 
 // what a player owns of gear right now + where it may have gone (bag, upgrades, market listings, last money lines)
 const gearView = a => ({ gear: Object.fromEntries(Object.entries(a.inv || {}).filter(([k]) => /^gr_/.test(k))), gup: a.gup || [],
   listings: (a.listings || []).filter(L => /^gr_/.test(L.item)), ledger: a.ledger || [] });
+// trace(all players, seller, item name, gear type/level or null, today's sold count): who was told "<seller> sold you <item>", who is upgrading that piece
+function trace(all, seller, name, g, sold) {
+  const notes = [], ups = [];
+  for (const o of all) {
+    for (const n of o.lbn || []) if (seller && n.text.includes(seller.name) && n.text.includes(name)) notes.push({ to: o.login, t: n.t, text: n.text });
+    if (g) for (const u of o.gup || []) if (u.t === g.t && u.to === g.lv + 1) ups.push({ who: o.login, to: u.to, done: u.done });
+  }
+  return { soldToday: sold || 0, notes, ups };
+}
 const find = (bugs, t, login) => bugs.find(x => x.t === +t && (x.login || '') === (login || ''));
 // handle(req, res, url, { token, bugs: () => list, done: (bug, text) => result string or null }) → true when the request was ours
 function handle(req, res, url, o) {
@@ -25,6 +34,10 @@ function handle(req, res, url, o) {
   if (url === '/api/bugs/player' && req.method === 'GET' && o.player) {   // 🔎 one reporter's gear, upgrades, listings and money history (to check "my item vanished")
     const a = o.player(String(q.get('login') || '').toLowerCase()); if (!a) { out(404, { err: 'no such player' }); return true; }
     out(200, gearView(a)); return true;
+  }
+  if (url === '/api/bugs/trace' && req.method === 'GET' && o.trace) {   // 🔎 did a reporter sell one item? (notes to buyers, today's sales count, upgrades made from it)
+    const id = String(q.get('item') || ''); if (!/^[a-z0-9_]{1,40}$/.test(id)) { out(400, { err: 'bad item' }); return true; }
+    out(200, o.trace(String(q.get('login') || '').toLowerCase(), id)); return true;
   }
   if (url === '/api/bugs/holders' && req.method === 'GET' && o.holders) {   // 🔎 who has one item (to trace a piece that changed hands)
     const id = String(q.get('item') || ''); if (!/^[a-z0-9_]{1,40}$/.test(id)) { out(400, { err: 'bad item' }); return true; }
@@ -46,4 +59,4 @@ function handle(req, res, url, o) {
   }
   out(404, { err: 'not found' }); return true;
 }
-module.exports = { authed, open, find, gearView, handle };
+module.exports = { authed, open, find, gearView, trace, handle };
