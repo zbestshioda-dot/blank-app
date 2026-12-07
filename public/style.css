@@ -2344,7 +2344,8 @@ body.msw #hud,body.msw #topBar,body.msw #topRight{opacity:0;pointer-events:none;
 #login:not(.hidden)~#eyeBtn,body:has(#login:not(.hidden)) #eyeBtn{display:none}
 body:has(#mg:not(.hidden)) #eyeBtn,body:has(#panel:not(.hidden)) #eyeBtn{display:none}   /* not over a mini-game or a panel (it sat on the timer) */
 body:has(#reqs .req.egg) #eyeBtn{display:none}   /* not over an easter-egg pop-up (it sat on the gem count) */
-body.noHud>*:not(#cv):not(#eyeBtn):not(script){visibility:hidden!important}
+body.noHud>*:not(#cv):not(#eyeBtn):not(script):not(#hud),body.noHud #hud>*:not(#stick):not(#thumbs){visibility:hidden!important}
+body.noHud #thumbs>*:not(#actBtn),body.photo #stick,body.photo #thumbs{visibility:hidden!important}   /* 👁️ only the walk stick + the big action button stay (photo mode: nothing) */
 body.noHud #eyeBtn{opacity:.75}
 #jailBar.wd{display:block;border-color:#e8b923;background:rgba(120,20,20,.9);text-align:center}
 #spiritBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 230px);z-index:40;padding:7px 16px;border-radius:20px;font-weight:700;background:linear-gradient(#5a6b9a,#2c3658);color:#fff;border:2px solid #cfe2ff;box-shadow:0 0 12px rgba(190,220,255,.7)}

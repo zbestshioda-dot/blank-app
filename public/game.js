@@ -6628,7 +6628,7 @@ const FN = {
   spDivAsk: () => { WEDDIV = true; refreshPanel(true); }, spDiv: () => { WEDDIV = false; send({ t: 'spdiv' }); },
   openCal() { send({ t: 'cal' }); openPanel({ kind: 'cal' }); },
   tbTile(m) { $('#' + m.id)?.click(); },
-  photoMode() { $('#eyeBtn')?.click(); toast('โหมดถ่ายรูป: แตะ 🙈 มุมจอเพื่อแสดงปุ่มกลับมา', '📷'); },
+  photoMode() { if (!document.body.classList.contains('noHud')) $('#eyeBtn')?.click(); document.body.classList.add('photo'); toast('โหมดถ่ายรูป: แตะ 🙈 มุมจอเพื่อแสดงปุ่มกลับมา', '📷'); },
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
   aucWBid(m, root) { send({ t: 'aucbid', amt: +(root.querySelector('#aucWAmt')?.value || 0) }); },
   openFw() { openPanel({ kind: 'fw' }); },
@@ -9372,10 +9372,11 @@ function makeDrag(e, key) {
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
-  if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
+  if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); if (!on) document.body.classList.remove('photo'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนหน้าจอ เหลือแค่ปุ่มเดินกับปุ่มใช้งาน'; }; }
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08eye', d: '8 ธ.ค.', items: ['👁️ ปุ่มลูกตาซ่อนหน้าจอแล้วยังเหลือปุ่มเดินกับปุ่มใช้งาน เดินเล่นแบบจอโล่งได้ (โหมดถ่ายรูปในเมนูยังซ่อนหมดเหมือนเดิม)'] },
   { v: '2026-12-08gtag2', d: '8 ธ.ค.', items: ['🏴 กดดูโปรไฟล์ผู้เล่น เห็นชื่อแก๊งต่อท้ายชื่อแล้ว'] },
   { v: '2026-12-08rain', d: '8 ธ.ค.', items: ['🌧️ ฝนตกในวัดเป็นเอฟเฟกต์บ้านผีสิง: ลดให้ตกแค่หน้าบ้านผีสิง และมีบอกเมื่อเดินเข้าใกล้'] },
   { v: '2026-12-08gduse', d: '8 ธ.ค.', items: ['🛋️ ของแต่งฐานแก๊งใช้ได้จริงแล้ว! เดินไปใกล้ๆ แล้วกดปุ่ม: นั่งพัก ดื่ม 30 LC กินหมูกระทะ 40 LC (เงินเข้าคลังแก๊ง)', '🎉 หัวหน้า/รองจัดปาร์ตี้หมูกระทะได้วันละครั้ง (ต้องมีเตาหรือกองไฟในสวน) ใครเข้าฐานช่วงปาร์ตี้ได้เงินงานเพิ่มสูงสุด 15%', '🕹️ ตู้เกม โต๊ะพูล ปาเป้าในฐาน เล่นฟรี ได้แต้มแก๊ง แข่งทำสถิติแก๊งประจำสัปดาห์', '📌 บอร์ดประกาศแก๊ง 📮 ตู้ไปรษณีย์ส่งจดหมายถึงทั้งแก๊ง 🗺️ บอร์ดวางแผนดูแต้มย่านสดๆ'] },
