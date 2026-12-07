@@ -9420,6 +9420,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08sunglow', d: '8 ธ.ค.', items: ['☀️ กลางวันมีแสงแดดเรืองอุ่น ๆ ส่องมาจากฝั่งดวงอาทิตย์ (เช้าซ้าย บ่ายขวา) ไม่ทำให้เครื่องหนัก'] },
   { v: '2026-12-08docfee', d: '8 ธ.ค.', items: ['🩺 รักษาที่เตียงโรงพยาบาล: หมอต้องเสนอค่ารักษาก่อน คนไข้กดตกลงแล้วจึงเริ่มตรวจได้ (จ่ายตอนรักษาสำเร็จ ไม่หักเงินเองอีกแล้ว)'] },
   { v: '2026-12-08depth', d: '8 ธ.ค.', items: ['🏢 เมืองดูมีมิติขึ้น: ผนังตึกด้านโดนแดดอุ่นสว่าง ด้านหลบแดดมืดลง ตามเวลาของดวงอาทิตย์', '🌑 เงานุ่มใต้ตัวคน รถ และฐานตึก ดูวางอยู่บนพื้นจริง ไม่ลอย']},
   { v: '2026-12-08carsm', d: '8 ธ.ค.', items: ['✨ รถทุกคัน (รถวิ่งในเมือง รถของผู้เล่น รถทาสี) คมเนียน ไม่แตกเป็นเหลี่ยมแล้ว'] },
@@ -11858,7 +11859,7 @@ function skyLayer(night, dark, rain) {
   const dusk = clamp(1 - Math.abs(h - 18) / 1.6, 0, 1), dawn = clamp(1 - Math.abs(h - 6.2) / 1.3, 0, 1);
   // 🌫️ low fog late at night / before dawn / in rain (drawn once into this cached picture, not every frame)
   const fog = FX_LOW ? 0 : Math.max(rain ? .7 : 0, h >= 23 || h < 6.5 ? clamp(1 - Math.abs(((h + 1) % 24) - 4) / 4.5, 0, 1) : 0);
-  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark), q(fog)].join();
+  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark), q(fog), h < 12 ? 1 : 0].join();
   if (key === skyKey && skyCv) return skyCv;
   skyKey = key; if (!skyCv) skyCv = document.createElement('canvas');
   if (skyCv.width !== W || skyCv.height !== H) { skyCv.width = W; skyCv.height = H; }
@@ -11883,6 +11884,8 @@ function skyLayer(night, dark, rain) {
   // deep night: cool moonlight vignette so the middle of the screen stays readable
   if (night > .25) { const k = (night - .25) / .3, v = g.createRadialGradient(VW / 2, VH * .55, Math.min(VW, VH) * .25, VW / 2, VH * .55, Math.hypot(VW, VH) * .6); v.addColorStop(0, 'rgba(60,90,180,0)'); v.addColorStop(1, `rgba(4,8,30,${.32 * k})`); g.fillStyle = v; g.fillRect(0, 0, VW, VH); }
   if (dark > 0.01) { g.fillStyle = `rgba(8,12,48,${dark})`; g.fillRect(0, 0, VW, VH); }
+  // ☀️ sun glow: a warm light leak from the sun's side of the sky (same side as the shadows' lean: morning left, afternoon right)
+  if (!rain && !FX_LOW && day > .3) { const sx = h < 12 ? 0 : VW, r = Math.hypot(VW, VH) * .7, gr = g.createRadialGradient(sx, 0, 0, sx, 0, r); gr.addColorStop(0, `rgba(255,236,190,${.28 * day})`); gr.addColorStop(.35, `rgba(255,214,150,${.1 * day})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; }
   // 🌧️ rain grade: cool teal over everything, a bit greyer at the top (wet sky), cleaner at the bottom
   if (rain && !FX_LOW) { const gr = g.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, 'rgba(70,110,130,.22)'); gr.addColorStop(1, 'rgba(20,90,110,.12)'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
   if (fog > .02) { const gr = g.createLinearGradient(0, VH * .45, 0, VH); gr.addColorStop(0, 'rgba(200,210,225,0)'); gr.addColorStop(.6, `rgba(190,200,220,${.05 * fog})`); gr.addColorStop(1, `rgba(195,205,225,${.13 * fog})`); g.fillStyle = gr; g.fillRect(0, VH * .45, VW, VH * .55); }
