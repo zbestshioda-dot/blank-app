@@ -5680,14 +5680,16 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   const icon = p.red ? '🦹' : p.umb ? '☂️' : p.keeper ? p.icon : p.c === 'waiter' ? '🍽️' : p.staff || p.wk ? CAREER_ICON(p.c) || '💬' : p.npc ? '🏘️' : CAREER_ICON(p.c);
   const admTag = p.adm && !p.ap;   // an admin can switch the coloured name tag off (God panel)
   const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? (admTag ? '👑' + p.vl : '\u0001') : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
-  if (admTag) premiumName(label, px, top - TS * .22, t);
-  else sign(label, px, top - TS * .22, { vl: p.vl, vg: p.vg, size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
+  // 🏴 the gang tag sits right after the name, the pair centred over the head
+  const GT = p.gg && !p.npc, gFs = Math.max(10, Math.round(TS * .22)), gTxt = GT ? `${p.gg[0]} ${p.gg[1]}` : '';
+  let gW = 0; if (GT) { ctx.font = `700 ${gFs}px 'Mitr','Noto Sans Thai',sans-serif`; gW = textW(gTxt) + gFs * .9 + 4; }
+  const nx = px - (GT ? (gW + 3) / 2 : 0);
+  const nW = admTag ? premiumName(label, nx, top - TS * .22, t) : sign(label, nx, top - TS * .22, { vl: p.vl, vg: p.vg, size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
   if (p.afk) sign('💤 ไม่อยู่', px, top + TS * .12, { size: TS * .2, bg: 'rgba(60,60,80,.85)' });
   // stack the labels from their real pixel sizes so they never overlap: name → gang tag → title, 3px apart
   const nY = top - TS * .22, nFs = Math.max(10, Math.round(TS * (admTag ? .29 : .27))), GAP = 3;
   let yTop = nY - nFs * (admTag ? .8 : .775);
-  const GT = p.gg && !p.npc;
-  if (GT) { const gFs = Math.max(10, Math.round(TS * .22)), gh = gFs * 1.3, gy = yTop - GAP - gh / 2, lt = /e8c83a|e8913a/.test(p.gg[2]); sign(`${p.gg[0]} ${p.gg[1]}`, px, gy, { size: gFs, h: gh, bg: p.gg[2], color: lt ? '#2a1a05' : '#fff' }); yTop = gy - gh / 2; }
+  if (GT) { const lt = /e8c83a|e8913a/.test(p.gg[2]); sign(gTxt, nx + (nW || 0) / 2 + 3 + gW / 2, nY, { size: gFs, h: gFs * 1.3, bg: p.gg[2], color: lt ? '#2a1a05' : '#fff' }); }
   const tFs = Math.max(10, Math.round(TS * .22)), ty = yTop - GAP - tFs * .6;
   if (p.title) yTop = ty - tFs * .6;
   if (p.title) {
@@ -5777,6 +5779,7 @@ function premiumName(text, x, y, t) {
   });
   ctx.drawImage(c, Math.round((x - w / 2 - pad) * DPR) / DPR, Math.round((y - h / 2 - pad) * DPR) / DPR, w + pad * 2, h + pad * 2);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  return w;
 }
 function drawPlayerPixel(p, X, Y, t) {
   const px0 = (p.rx + (p.ox || 0)) * TS + X; let py0 = (p.ry + (p.oy || 0)) * TS + Y + TS * .32;
@@ -9376,6 +9379,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08gtag', d: '8 ธ.ค.', items: ['🏴 ป้ายแก๊งย้ายมาอยู่หลังชื่อผู้เล่น อ่านง่ายขึ้น ไม่ซ้อนสูงบนหัว'] },
   { v: '2026-12-08rain', d: '8 ธ.ค.', items: ['🌧️ ฝนตกในวัดเป็นเอฟเฟกต์บ้านผีสิง: ลดให้ตกแค่หน้าบ้านผีสิง และมีบอกเมื่อเดินเข้าใกล้'] },
   { v: '2026-12-08gduse', d: '8 ธ.ค.', items: ['🛋️ ของแต่งฐานแก๊งใช้ได้จริงแล้ว! เดินไปใกล้ๆ แล้วกดปุ่ม: นั่งพัก ดื่ม 30 LC กินหมูกระทะ 40 LC (เงินเข้าคลังแก๊ง)', '🎉 หัวหน้า/รองจัดปาร์ตี้หมูกระทะได้วันละครั้ง (ต้องมีเตาหรือกองไฟในสวน) ใครเข้าฐานช่วงปาร์ตี้ได้เงินงานเพิ่มสูงสุด 15%', '🕹️ ตู้เกม โต๊ะพูล ปาเป้าในฐาน เล่นฟรี ได้แต้มแก๊ง แข่งทำสถิติแก๊งประจำสัปดาห์', '📌 บอร์ดประกาศแก๊ง 📮 ตู้ไปรษณีย์ส่งจดหมายถึงทั้งแก๊ง 🗺️ บอร์ดวางแผนดูแต้มย่านสดๆ'] },
   { v: '2026-12-07fix', d: '7 ธ.ค.', items: ['⚡ ลดอาการแลค: เกมคืนหน่วยความจำรูปที่ไม่ใช้ เล่นนานไม่หน่วง', '🗺️ อยู่ในฐาน/สวนแก๊ง ได้แต้มอิทธิพลเข้าย่านที่ฐานตั้งอยู่ (เดิมเข้าน้ำพุผิดย่าน)', '🏆 คู่แข่งในอันดับเศรษฐีกลับมาขยับตามปกติ', '🛡️ อุดช่องโหว่จ่ายเงินผิดปกติ', '💬 แชทพับอยู่ไม่นับข้อความระบบเป็นข้อความใหม่'] },
@@ -10880,6 +10884,7 @@ function renderPanel(p) {
           ${g.warp ? B('🗺️ เปิดแผนที่เพื่อวาร์ป', { fn: 'map' }, 'primary big') : ''}
           <div class="setRow"><span><b>👻 ล่องหน</b><small>คนอื่นมองไม่เห็นตัว ไม่ขึ้นในแผนที่/รายชื่อออนไลน์ (แชทใกล้ๆ ยังเห็นข้อความ)</small></span>${B(g.invis ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'invis' }, g.invis ? 'good' : '')}</div>
           <div class="setRow"><span><b>🛡️ ล็อกสเตตัสเต็ม</b><small>ไม่หิว ไม่ป่วย ไม่หมดสติ</small></span>${B(g.lock ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'lock' }, g.lock ? 'good' : '')}</div>
+          <div class="setRow"><span><b>🏴 ทดสอบแก๊ง</b><small>แก๊งของคุณยึดย่านว่างที่ยืนอยู่ + คลัง 200,000 + จัดปาร์ตี้ได้อีก (กดซ้ำในย่านเดิม = ปล่อยย่าน)</small></span>${B('ยึด/ปล่อย', { fn: 'god', op: 'gangtest' })}</div>
           <div class="setRow"><span><b>⚡ ไม่มีคูลดาวน์</b><small>ทุกอย่างไม่ต้องรอ (เปลี่ยนงาน ตกปลา ฯลฯ)</small></span>${B(g.nocd ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'nocd' }, g.nocd ? 'good' : '')}</div>`,
         me: `<div class="setRow"><span><b>♾️ เงิน/เพชรไม่จำกัด</b><small>เปิดอยู่ = ซื้อได้ทุกอย่าง ปิด = กลับไปใช้เงินจริงของคุณ</small></span>${B(me.monInf ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'inf' }, me.monInf ? 'good' : '')}</div>
           <div class="secT">💰 ปรับเงินตัวเอง${me.monInf ? ' <small>(ปิดเงินไม่จำกัดก่อนจึงลด/ตั้งได้)</small>' : ''}</div><div class="rowf"><input id="godMoney" type="number" inputmode="numeric" min="0" placeholder="จำนวนเงิน เช่น 1000000"></div><div class="grid2">${B('➕ เพิ่ม', { fn: 'godMoney' }, 'primary')}${B('➖ ลด', { fn: 'godMoney', op: 'submoney' }, '', !!me.monInf)}${B('🎯 ตั้งเป็นจำนวนนี้', { fn: 'godMoney', op: 'setmoney' }, '', !!me.monInf)}</div>
@@ -11297,6 +11302,7 @@ function sign(text, x, y, o = {}) {
   }
   ctx.drawImage(c, Math.round((x - c.w / 2) * DPR) / DPR, Math.round((y - c.h / 2) * DPR) / DPR, c.w, c.h);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // callers draw text after a sign with these (setting the font every time is slow)
+  return c.w;
 }
 const PAX = new Map();
 let STN_M = null;   // id -> station (a find over ~1,000 stations was run several times a frame)
