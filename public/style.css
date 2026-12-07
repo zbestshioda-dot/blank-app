@@ -2948,3 +2948,39 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .gearC.t4{border-color:#ff4a3a88}.gearC.t4 .gl{background:linear-gradient(#ff7a5a,#e8321f);color:#fff}
 .npcSay .ttsBtn{margin-left:auto;background:none;border:0;font-size:20px;cursor:pointer;padding:2px 4px}
 #dlg .dlgTts{position:absolute;top:6px;right:10px;width:36px;height:36px;border-radius:50%;padding:0;font-size:18px;z-index:2}
+
+/* =====================================================================================================================
+   🪵 SKIN v3 "ป้ายไม้ร้านไทย" (8 Dec): one ink for every outline, one paper, one dark board, colours taken from the
+   town itself (marigold, banana leaf, chili, lake). Panel titles are painted wooden shop signs. LOOKS ONLY, last layer.
+   ===================================================================================================================== */
+:root{--k-ink:#3d2b2e;--cw-ink:#3d2b2e;--h-ink:#3d2b2e;--k-cream:#fbf3e3;--k-cream2:#f0e1c6;--cw-cream:#fbf3e3;--cw-cream2:#f0e1c6;
+  --k-sun:#f2b33d;--k-sunDk:#b9781a;--k-berry:#d9543f;--k-berryDk:#9e3326;--k-mint:#6aa84f;--k-mintDk:#3f7a2e;
+  --k-sky:#3fa3b8;--k-skyDk:#22707f;--k-grape:#8a5a9e;--k-grapeDk:#5e3a70;--k-orange:#e7853c;--k-orangeDk:#a8541c;
+  --cw-dark:rgba(52,36,34,.88);--v3-board:rgba(52,36,34,.88);--v3-wood:#8f5b3d;--v3-woodDk:#6b4130;--v3-paper:#fbf3e3;--v3-cream:#fff3d6;
+  --v3-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* paper panels: a little paper grain so they read as printed, not flat plastic */
+.paper,#card:not(.v2),.sheet,.box,.tutCard,.mapBox,.req,#downView{background:var(--v3-grain),linear-gradient(#fffaf0,var(--v3-paper) 80px) border-box!important}
+/* the signature: titles on a painted wooden sign with two nails */
+.sheet h2,#dlg .dlgName{background:radial-gradient(circle at 12px 50%,#d9c3a0 0 2.5px,#4a2e22 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 12px) 50%,#d9c3a0 0 2.5px,#4a2e22 3px,transparent 3.5px),
+  repeating-linear-gradient(176deg,rgba(255,255,255,0) 0 7px,rgba(60,30,15,.12) 7px 8px,rgba(255,255,255,0) 8px 15px),linear-gradient(var(--v3-wood),var(--v3-woodDk))!important;
+  color:var(--v3-cream)!important;-webkit-text-stroke:3px var(--k-ink);text-shadow:none!important}
+.sheet h2{padding-left:24px!important}
+.sheet h2 small,.sheet h2 .bagCnt{color:#f3dcb4!important;text-shadow:0 1px 0 var(--k-ink)!important}
+/* buttons: flat two-tone in the town's colours (no glassy cyan shine) */
+button{background:linear-gradient(#fffaf0 0 50%,#f1e4cc 50%)}
+button.primary,.tabs button.primary{background:linear-gradient(#f8cb67 0 50%,var(--k-sun) 50%) border-box!important;color:var(--k-ink)!important;text-shadow:none!important}
+button.good{background:linear-gradient(#8cc370 0 50%,var(--k-mint) 50%);color:#fff;text-shadow:0 1px 0 var(--k-mintDk)}
+button.warn,button.x{background:linear-gradient(#e7735f 0 50%,var(--k-berry) 50%)!important}
+.tabs button{background:linear-gradient(#fffaf0 0 50%,#f1e4cc 50%) border-box!important}
+button:focus-visible{outline:3px solid var(--k-sky)!important;outline-offset:2px}
+input:focus{box-shadow:0 0 0 3px rgba(63,163,184,.3)}
+.fld:focus-within{box-shadow:0 3px 0 var(--k-ink),0 0 0 4px rgba(63,163,184,.3)!important}
+/* the clock: a paper tag like the rest instead of a cyan pill */
+#mClock{background:var(--v3-grain),linear-gradient(#fffaf0,var(--v3-paper))!important}
+#mClock *{color:var(--k-ink)!important;text-shadow:none!important}
+/* every dark see-through HUD plate (status, chat, news line) is the same cocoa board */
+#hud #ticker,#hud #chatBox,#card.v2 .sInfo,#card.v2 .bars,#hud #card.v2 .sInfo{background:var(--v3-board)!important}
+#hud #ticker{border-color:rgba(255,243,214,.25)!important}
+.secT{border-color:rgba(61,43,46,.22)}
+.sheet h2 .bagCnt{color:var(--k-ink)!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+button:disabled,button.primary:disabled,button.good:disabled,button.warn:disabled{background:#e8dfcf!important;color:#94857a!important;text-shadow:none!important;box-shadow:none!important}
