@@ -1,10 +1,10 @@
 'use strict';
 // ⚔️ weekend gang war: Sat + Sun 19:00–19:30 Thai time. During the week a gang's boss/vice signs up (fee from the gang bank).
-// In the war, every 10 s each flag goes to the signed gang with the most members standing in its ring (a tie = nobody), +1 point.
+// In the war, every 10 s each flag goes to the signed gang with the most members standing in its ring (max 3 count, a tie = nobody), +1 point.
 // Most points wins: the fees are split 60/30/10% into the top 3 gang banks (+ a town bonus for 1st); members who stood
 // on a held flag for at least 1 min get a personal prize. Fewer than 2 gangs signed = no war, fees back.
 const GW = {
-  days: [6, 0], hour: 19, dur: 30 * 60e3, tick: 10e3, warn: 10 * 60e3, fee: 5000, bonus: 10000, split: [.6, .3, .1], r: 3.5, minTicks: 6,
+  days: [6, 0], hour: 19, dur: 30 * 60e3, tick: 10e3, warn: 10 * 60e3, fee: 5000, bonus: 10000, split: [.6, .3, .1], r: 3.5, minTicks: 6, cap: 3,   // cap: members of one gang that count at one flag (a big gang can't just pile on)
   prize: [{ money: 2000, gems: 5 }, { money: 1000, gems: 3 }, { money: 500, gems: 2 }], join: 300,
   flags: [{ st: 'wish', n: 'ธงน้ำพุ' }, { st: 'fortune', n: 'ธงหมอดู' }, { st: 'pier_p', n: 'ธงท่าน้ำ' }],
 };
@@ -29,7 +29,7 @@ function holder(counts) {
 function tick(st, near) {
   const moved = [];
   near.forEach((list, i) => {
-    const counts = {}; for (const p of list) counts[p.g] = (counts[p.g] || 0) + 1;
+    const counts = {}; for (const p of list) counts[p.g] = Math.min(GW.cap, (counts[p.g] || 0) + 1);
     const h = holder(counts);
     if (h !== st.flags[i]) { st.flags[i] = h; moved.push({ i, g: h }); }
     if (!h) return;

@@ -8,6 +8,7 @@ ok(W.slotAt(s.start + 60e3).key === '2026-12-12', 'during the war the slot is th
 ok(W.slotAt(s.end).key === '2026-12-13', 'after Saturday comes Sunday');
 ok(W.slotAt(Date.parse('2026-12-13T12:30:00Z')).key === '2026-12-19', 'after Sunday comes next Saturday');
 ok(W.holder({ a: 2, b: 1 }) === 'a' && W.holder({ a: 2, b: 2 }) === null && W.holder({}) === null, 'most members holds the flag, a tie holds nothing');
+{ const t0 = W.fresh('x'); W.tick(t0, [[1, 2, 3, 4, 5].map(i => ({ l: 'a' + i, g: 'a' })).concat([1, 2, 3].map(i => ({ l: 'b' + i, g: 'b' }))), [], []]); ok(t0.flags[0] === null, '5 vs 3 at one flag is a tie: only 3 of a gang count'); }
 const st = W.fresh(s.key); st.signed = { a: 1, b: 1, c: 1 };
 const near = [[{ l: 'x', g: 'a' }, { l: 'y', g: 'a' }, { l: 'z', g: 'b' }], [{ l: 'w', g: 'b' }], []];
 const mv = W.tick(st, near);
