@@ -92,3 +92,7 @@ ok('warehouse: given once, movable, never stored/sold/bought', () => {
   assert.ok(G.buyWhy(g, 'boss', 'gw01')); assert.strictEqual(G.lux(g), 0);
   assert.strictEqual(G.useOf(g, 'gw01', { gs: 0, out: true, x: 37, y: 35 }).u, 'store');
 });
+ok('pop grows with luxury, caps grow with house level', () => {
+  assert.deepStrictEqual(G.pop(0), { e: 10, h: 5 }); assert.deepStrictEqual(G.pop(30), { e: 40, h: 20 });
+  assert.deepStrictEqual(G.capUp(10), { e: 30, h: 20 }); assert.deepStrictEqual(G.capUp(0), { e: 0, h: 0 });
+});

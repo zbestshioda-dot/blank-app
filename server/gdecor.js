@@ -194,4 +194,8 @@ function useOf(g, k, at) {
   if (Math.hypot(at.x - p[1], at.y - p[2]) > UC.near + (DEC[base(k)].kind === 'wall' ? .8 : 0)) return { err: 'เดินเข้าไปใกล้ๆ ก่อน' };
   return { u, x: p[1], y: p[2], n: DEC[base(k)].n };
 }
-module.exports = { LIST, DEC, WH, ensureWh, MAX, MAXR, MAXY, size, fit, tiles, migrate, LUX_MAX, USE, UC, GAME, GP, PARTY, gameScore, gamePts, partyWhy, partyPay, base, buyWhy, newKey, spot, back, apply, top, lux, useOf };
+// 🎢 tapping a piece pops energy + health back like a park ride; a richer HQ (✨ luxury, from the value standing in it) pops harder
+const POP = { cd: 60e3, e: 10, h: 5 }, pop = lx => ({ e: POP.e + lx, h: POP.h + Math.round(lx / 2) });
+// 🏠 the house level raises every member's max energy / health, wherever they are
+const capUp = lv => ({ e: 3 * (lv | 0), h: 2 * (lv | 0) });
+module.exports = { POP, pop, capUp, LIST, DEC, WH, ensureWh, MAX, MAXR, MAXY, size, fit, tiles, migrate, LUX_MAX, USE, UC, GAME, GP, PARTY, gameScore, gamePts, partyWhy, partyPay, base, buyWhy, newKey, spot, back, apply, top, lux, useOf };

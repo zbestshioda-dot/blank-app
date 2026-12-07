@@ -428,7 +428,8 @@ const chairs = new Array(8).fill(null);        // office chairs -> account
 const desks = new Array(8).fill(null);         // university desks -> account
 const beds = new Array(6).fill(null);          // hospital beds -> account | npc patient
 // 🏋️ gym: a.eB = extra energy ceiling (0..60) from the treadmill / bike; it fades back to 100 after GYM_GRACE without a workout
-const eCap = a => 100 + (a.eB || 0);
+const gLv = a => (a.gang && gangs.get(a.gang)?.lvl) || 0;   // 🏠 gang house level → bigger bars (gdecor.js capUp)
+const eCap = a => 100 + (a.eB || 0) + GDC.capUp(gLv(a)).e, hCap = a => 100 + GDC.capUp(gLv(a)).h;
 const gymUsers = {};   // gym station idx -> account working out on it
 function gymDecay(a, t) {
   if (!(a.eB > 0) || t - (a.gymT || 0) < D.GYM_GRACE) return;
@@ -644,6 +645,7 @@ function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not inco
   if (amount > 0 && !notax && petBuff(a).pay > 0) amount *= 1 + petBuff(a).pay;   // 🐾 companion pet work-pay bonus
   if (amount > 0 && !nocap && spouseNear(a)) amount *= 1.1;   // 💞 working near your spouse pays 10% more
   if (amount > 0 && a.gang) { const g0 = gangOf(a); if (g0) amount *= 1 + GANG.lv[g0.lvl - 1].inc + (!nocap && !notax ? (dst.hold[distOf(a)] === g0.id ? DSC.pay : 0) + GDC.partyPay(g0, lk(a), now()) : 0); }   // + 5% job pay on our gang's turf (server/district.js)   // a bigger gang house pays its members a little extra
+  if (amount > 0 && !nocap && !notax) amount *= 1 + BF.pay(a, now());   // 💰 gang HQ buff
   ledSweep(a);
   amount = Math.round(amount); const tx = amount > 0 && !notax ? taxOf(a, amount) : 0; amount -= tx; a.money += amount; a.earned += amount; markMe(a);
   ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !isAdmin(a)) { const C = ecoDay().car, c = a.career || 'none'; C[c] = (C[c] || 0) + amount + tx; } ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;
@@ -982,22 +984,22 @@ function gdOp(a, g, role, m) {
       const id = 'gd' + g.id + ':' + m.k;
       for (const o of online.values()) if (o !== a && o.seat === id) return toast(a, 'ที่นั่งนี้มีคนนั่งแล้ว', '🪑', false);
       standUp(a); a.pose = 'seat'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y + .15); sendRoster(); if (cd(a, 'sitjoy', 10 * 60e3, true)) joy(a, 3);
-      return toast(a, `นั่ง${u.n} พลังงานค่อยๆ ฟื้น (เดินเพื่อลุก)`, '🛋️');
+      return toast(a, `นั่ง${u.n}${gdPop(a, g, u.u)} (เดินเพื่อลุก)`, '🛋️');
     }
     if (u.u === 'game') {   // 🕹️ free mini-game: the end comes back through 'fair' op 'end' (hqGameEnd)
       const gk = GDC.GAME[GDC.base(m.k)], G0 = D.ARCADE.games[gk] || D.FAIR.games[gk]; if (!G0 || !cd(a, 'fairg', 1500)) return;
       a.fairG = { k: gk, t: now(), id: crypto.randomBytes(6).toString('hex'), hq: g.id }; gangRoll(g);
-      const b = g.hqb?.w === g.week && g.hqb[gk];
+      const b = g.hqb?.w === g.week && g.hqb[gk], ps = gdPop(a, g, u.u); toast(a, `🕹️ ${G0.name}${ps}`, '🕹️');
       return send(a, { t: 'fairgo', k: gk, id: a.fairG.id, name: G0.name + (b ? ` · สถิติแก๊ง ${b[1]} (${b[0]})` : ''), icon: G0.icon || '🎯' });
     }
     if (!GDC.UC[u.u] && u.u !== 'fun') return;   // plan / board / mail: the client opens those itself
-    if (u.u === 'fun') { if (!cd(a, 'gdfun', 10 * 60e3)) return; joy(a, 4); markMe(a); return toast(a, `${u.n} กับเพื่อนแก๊ง · ความสุขเพิ่ม`, '🎉'); }
+    if (u.u === 'fun') { if (!cd(a, 'gdfun', 10 * 60e3)) return; joy(a, 4); return toast(a, `${u.n} กับเพื่อนแก๊ง · ความสุขเพิ่ม${gdPop(a, g, u.u)}`, '🎉'); }
     const C = GDC.UC[u.u]; if (!cd(a, 'gdeat', 3 * 60e3)) return;
     if (!pay(a, C.p)) { a.cd.gdeat = 0; return; }
     g.bank += C.p; gdirty();
     if (C.energy) { const e = Math.min(eCap(a), a.energy + C.energy) - a.energy; enLog(a, e, 'ฐานแก๊ง'); a.energy += e; }
     if (C.hunger) a.hunger = Math.min(100, a.hunger + C.hunger);
-    markMe(a); return toast(a, `${u.n} · จ่าย ${money(C.p)} เข้าคลังแก๊ง`, u.u === 'food' ? '🍖' : '🥤');
+    return toast(a, `${u.n} · จ่าย ${money(C.p)} เข้าคลังแก๊ง${gdPop(a, g, u.u)}`, u.u === 'food' ? '🍖' : '🥤');
   }
   if (op === 'gdparty') {   // 🎉 BBQ party (rules in gdecor.js)
     const err = GDC.partyWhy(g, role, dayKey()); if (err) return toast(a, err, '🎉', false);
@@ -1028,6 +1030,16 @@ function gdOp(a, g, role, m) {
   if (r.ok) toast(a, r.ok, op === 'gdsell' ? '♻️' : '🛋️');
   gdirty(); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); }   // every member's storage bar stays right
   if (op !== 'gdbuy') hqSend();
+}
+function gdPop(a, g, u) {   // 🎢 using an HQ piece: energy + health pop (once a minute, harder in a richer HQ) + a 30-min buff by kind
+  let s = '';
+  if (cd(a, 'gdpop', GDC.POP.cd, true)) {
+    const p = GDC.pop(GDC.lux(g)), e = Math.min(eCap(a), a.energy + p.e) - a.energy, h = Math.min(hCap(a), a.health + p.h) - a.health;
+    if (e > 0) { enLog(a, e, 'ของใช้ฐานแก๊ง'); a.energy += e; } if (h > 0) a.health += h;
+    if (e > 0 || h > 0) s += ` · ⚡+${Math.round(e)} ❤️+${Math.round(h)}`;
+  }
+  const k = BF.gang(a, u, now()); if (k) s += ` · บัพ ${BF.BUFFS[k].icon}${BF.BUFFS[k].name} 30 นาที`;
+  markMe(a); return s;
 }
 function ghqFit(g) {   // 🏠 room + garden grow with the gang level (rows from gdecor.js); returns the changed tiles
   const sl = g.hq?.sl, set = []; if (sl == null) return set;
@@ -1600,7 +1612,7 @@ function projUse(a, m) {
     const e = 25; enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'เดินเล่นบนสะพาน'); a.energy = Math.min(eCap(a), a.energy + e); joy(a, 8);
     toast(a, '🌉 เดินเล่นบนสะพานใหม่ ลมเย็นสบาย · พลังงาน +25 · ความสุข +8 (และทั้งเมืองตกปลาหายากได้ง่ายขึ้นตลอดไป)', '🌉');
   } else if (id === 'wheel') {
-    joy(a, 30); a.health = Math.min(100, a.health + 10); stat(a, 'rides');
+    joy(a, 30); a.health = Math.min(hCap(a), a.health + 10); stat(a, 'rides');
     const mates = [...online.values()].filter(o => o !== a && areaId(o) === areaId(a) && dist(o, a) < 4).length;
     toast(a, `🎡 ขึ้นชิงช้าสวรรค์ เห็นทั้งเมืองจากด้านบน! ความสุข +30 · สุขภาพ +10${mates ? ` · ขึ้นกับเพื่อน ${mates} คน สนุกกว่าเดิม` : ''}`, '🎡');
     if (mates) joy(a, 10);
@@ -2907,7 +2919,7 @@ function need(a, career) {
 const promoSync = a => { if (a.xp?.office) stat(a, 'promo', Math.min(lvl(a, 'office'), D.OFFICE_TITLES.length) - 1, true); };
 function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
   if (!c || c === 'none' || !D.CAREERS[c]) return;
-  const before = lvl(a, c), g = c === 'office' ? n : n * xpGain(before);
+  const before = lvl(a, c), g = (c === 'office' ? n : n * xpGain(before)) * BF.xp(a, now());   // 📚 gang HQ buff
   if (a.inv) { const pk = GR.workDrop(a, c, n); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} · ใช้อัปเกรดอุปกรณ์ หรือขายที่ตลาดกลาง`, '🔩'); }
   a.xp[c] = +((a.xp[c] || 0) + g).toFixed(3); markMe(a);
   if (c === 'office') promoSync(a);
@@ -3260,7 +3272,7 @@ function condoAct(a, s, m) {
     if (condoUnits[s.idx] !== a || !condoOk(a)) return toast(a, 'นอนได้เฉพาะคนเช่าห้องนี้', '🔒', false);
     if (!cd(a, 'homesleep', 120000)) return;
     const e = CONDO.sleep;
-    enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่คอนโด'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(100, a.health + 5); sleepWell(a);
+    enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่คอนโด'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(hCap(a), a.health + 5); sleepWell(a);
     a.usage = { sleep: (a.usage?.sleep || 0) + 1 }; joy(a, 6); markMe(a);
     return toast(a, `นอนหลับสบายในห้อง ${a.condo.no} พลังงาน +${e} 😊`, '😴');
   }
@@ -4318,7 +4330,7 @@ function barAct(a, s, m) {
     if (d.drunk > 0 && drunkLv(a) >= B0.max - 5) return toast(a, 'บาร์เทนเดอร์ไม่ขายแอลกอฮอล์ให้แล้ว คุณเมามากเกินไป! ลองน้ำเปล่าหรือกาแฟดำก่อนนะ', '🙅', false);
     if (!pay(a, d.price)) return;
     a.dk = { v: clamp(drunkLv(a) + d.drunk, 0, B0.max), t };
-    if (d.health) a.health = clamp(a.health + d.health, 1, 100);
+    if (d.health) a.health = clamp(a.health + d.health, 1, hCap(a));
     joy(a, d.happy); stat(a, 'drinks'); markMe(a); sendRoster(); FX0(a, 'pick');
     const bt = [...online.values()].find(o => o !== a && o.career === 'bartender' && inBar(o));   // 🍸 a bartender on shift gets a tip
     if (bt) { earn(bt, Math.max(5, Math.round(d.price * .15)), true); toast(bt, `💵 ${a.name} สั่ง${d.icon}${d.name} ทิปให้คุณ ${money(Math.max(5, Math.round(d.price * .15)))}`, '🍸'); }
@@ -5073,7 +5085,7 @@ function act(a, m) {
       if (a.health >= 98 && !(a.dz || []).length) return toast(a, 'คุณสุขภาพดีอยู่แล้ว', 'ℹ️', false);
       const price = (a.dz || []).length ? 1500 + 500 * (a.dz.length - 1) : 800;
       if (!pay(a, price)) return;
-      a.health = Math.min(100, a.health + 40); for (const d of [...(a.dz || [])]) cure(a, d); markMe(a);
+      a.health = Math.min(hCap(a), a.health + 40); for (const d of [...(a.dz || [])]) cure(a, d); markMe(a);
       return toast(a, `พยาบาล NPC รักษา ${money(price)} — หายป่วยแล้ว (นอนรอหมอผู้เล่นที่เตียงถูกกว่ามาก)`, '🏥');
     }
     case 'bed.lie': {
@@ -5109,7 +5121,7 @@ function act(a, m) {
       if (!target) {                                    // check-up only
         let fee = 25;
         if (!pt.npc) { const f = Math.min(150, Math.floor(pt.money)); pt.money -= f; fee = f + 40; markMe(pt); toast(pt, `หมอ${a.name}ตรวจร่างกายให้ สุขภาพ +25`, '🩺'); }
-        pt.health = Math.min(100, pt.health + 25);
+        pt.health = Math.min(hCap(pt), pt.health + 25);
         const got = earn(a, fee * bm); addXp(a, 1, 'doctor');
         if (pt.npc) beds[s.idx] = null; else standUp(pt);   // one check-up per visit (staying in bed let a doctor tap it over and over for money)
         wdAt = 0;
@@ -5126,7 +5138,7 @@ function act(a, m) {
       let fee = 55;
       if (pt.npc) pt.dz = pt.dz.filter(x => x !== target);
       else { cure(pt, target); const f = Math.min(300, Math.floor(pt.money)); pt.money -= f; fee = f + 60; markMe(pt); toast(pt, `หมอ${a.name}รักษา${DZ[target].name}หายแล้ว! (ค่ารักษา ${money(f)})`, '💉'); }
-      pt.health = Math.min(100, pt.health + 20);
+      pt.health = Math.min(hCap(pt), pt.health + 20);
       const got = earn(a, fee * bm); addXp(a, 2, 'doctor'); quest(a, 'treat'); stat(a, 'treated');
       if (!pt.dz.length) { if (pt.npc) beds[s.idx] = null; else standUp(pt); }
       wdAt = 0;
@@ -5531,7 +5543,7 @@ function act(a, m) {
       if (a.utilOff) return toast(a, 'ถูกตัดน้ำตัดไฟเพราะค้างค่าน้ำค่าไฟ! จ่ายบิลที่ธนาคารหรือในแอพมือถือก่อน', '🔌', false);
       if (!cd(a, 'homesleep', 120000)) return;
       const e = 50 + (own ? comfort(houses[i]) * 2 : 0);
-      enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่บ้าน'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(100, a.health + 5); sleepWell(a);
+      enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่บ้าน'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(hCap(a), a.health + 5); sleepWell(a);
       a.usage = { sleep: (a.usage?.sleep || 0) + 1 }; joy(a, 6 + (own ? comfort(houses[i]) : 0));
       markMe(a);
       return toast(a, `นอนหลับสบาย พลังงาน +${e} หายง่วงแล้ว 😊`, '😴');
@@ -5557,7 +5569,7 @@ function useItem(a, id) {
   if (e.hunger) { a.hunger = Math.min(100, a.hunger + e.hunger); quest(a, 'eat'); }
   if (RANCH_FOOD.has(id)) quest(a, 'ranchfood');
   if (e.energy) { enLog(a, Math.min(eCap(a), a.energy + e.energy) - a.energy, 'กิน/ใช้ ' + it.name); a.energy = Math.min(eCap(a), a.energy + e.energy); }
-  if (e.health) a.health = Math.min(100, a.health + e.health);
+  if (e.health) a.health = Math.min(hCap(a), a.health + e.health);
   if (e.happy) joy(a, e.happy);
   const healed = (it.cures || []).filter(d => cure(a, d));
   if (healed.length) toast(a, `หายจาก${healed.map(d => DZ[d].name).join(', ')}แล้ว`, '💊');
@@ -5725,7 +5737,7 @@ function answerReq(a, m) {
     if (a.money < r.fee) return toast(a, 'เงินไม่พอจ่ายค่ารักษา', '💸', false);
     a.money -= r.fee; credit(f, r.fee);
     const heal = 25 + 4 * lvl(f, 'doctor') + 8 * tier(f, 'doctor');
-    a.health = Math.min(100, a.health + heal); addXp(f, 1, 'doctor');
+    a.health = Math.min(hCap(a), a.health + heal); addXp(f, 1, 'doctor');
     markMe(a); markMe(f);
     toast(a, `${f.name} ปฐมพยาบาลให้ สุขภาพ +${heal} (จ่าย ${money(r.fee)})`, '💉');
     toast(f, `ปฐมพยาบาล ${a.name} สำเร็จ ได้ค่ารักษา ${money(r.fee)}`, '💉');
@@ -6917,9 +6929,9 @@ function npcDoctor(n) {
   const i = beds.findIndex(b => b && (b.npc || !b.down && (b.dz || []).length) && Math.hypot(ST['bed' + beds.indexOf(b)].x - n.x, ST['bed' + beds.indexOf(b)].y + .95 - n.y) < 1.6);
   if (i < 0) return;
   const pt = beds[i]; n.busyT = now() + 9000;
-  if (pt.npc) { if (Math.random() < .5) { beds[i] = null; wdAt = 0; } else pt.health = Math.min(100, pt.health + 20); return; }
+  if (pt.npc) { if (Math.random() < .5) { beds[i] = null; wdAt = 0; } else pt.health = Math.min(hCap(pt), pt.health + 20); return; }
   const d = pt.dz[0], fee = Math.min(450, Math.floor(pt.money));
-  pt.money -= fee; cure(pt, d); pt.health = Math.min(100, pt.health + 15); markMe(pt);
+  pt.money -= fee; cure(pt, d); pt.health = Math.min(hCap(pt), pt.health + 15); markMe(pt);
   toast(pt, `${n.name} รักษา${DZ[d].name}ให้แล้ว ค่ารักษา ${money(fee)} (หมอผู้เล่นถูกกว่า)`, '🩺');
   if (!(pt.dz || []).length) standUp(pt);
 }
@@ -7038,7 +7050,7 @@ function meView(a) {
   const jobs = isRider ? [...orders.values()].filter(o => o.state === 'open' || o.rider === a).map(o => ({ ...orderView(o), mine: o.rider === a, custId: o.cust?.id || 0 })) : [];
   return {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
-    energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
+    energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
     gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
@@ -8483,7 +8495,7 @@ function onMessage0(ws, raw) {
     case 'decor': { a.decor = m.on && inOwnHome(a) ? 1 : 0; return; }
     case 'mission': return misAct(a, m);
     case 'docamb': return docAmb(a);
-    case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(100, a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
+    case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(hCap(a), a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
     case 'det': return detAct(a, m);
     case 'wwskill': return wwSkill(a, m);
     case 'rb': return rbAct(a, m);
@@ -9127,14 +9139,14 @@ function tick() {
       const R = D.RIDES[a.fun.k];
       if (!R || zoneId(a) !== 'park') standUp(a);
       else if (t > a.fun.until) { rideOff(a); markMe(a); toast(a, `หมดเวลา${R.name}แล้ว กดเล่นใหม่ได้เลย (ฟรี) เพื่อเล่นต่อได้เลย`, R.icon); }
-      else { enLog(a, Math.min(eCap(a), a.energy + R.gain.energy * dt) - a.energy, 'เครื่องเล่นสวนสนุก'); a.energy = Math.min(eCap(a), a.energy + R.gain.energy * dt); if (!a.down) a.health = Math.min(100, a.health + R.gain.health * dt); a.happy = Math.min(100, (a.happy ?? 80) + R.gain.happy * dt); }
+      else { enLog(a, Math.min(eCap(a), a.energy + R.gain.energy * dt) - a.energy, 'เครื่องเล่นสวนสนุก'); a.energy = Math.min(eCap(a), a.energy + R.gain.energy * dt); if (!a.down) a.health = Math.min(hCap(a), a.health + R.gain.health * dt); a.happy = Math.min(100, (a.happy ?? 80) + R.gain.happy * dt); }
     }
     if (a.pose === 'gym' && a.gym) {          // 🏋️ working out: each machine moves the bars its own way; the treadmill and bike raise the energy ceiling
       const M = D.GYM[a.gym.k], st = D.STATIONS.find(x => x.type === 'gym' && x.idx === a.gym.idx);
       if (!M || !st || Math.hypot(a.x - st.x, a.y - st.y) > 1) standUp(a);
       else {
         const e0 = a.energy; a.energy = Math.max(0, Math.min(eCap(a), a.energy + M.energy * dt)); enLog(a, a.energy - e0, 'ออกกำลังกาย');
-        if (!a.down) a.health = Math.min(100, a.health + M.health * dt); a.happy = Math.min(100, (a.happy ?? 80) + M.happy * dt); a.gymT = t;
+        if (!a.down) a.health = Math.min(hCap(a), a.health + M.health * dt); a.happy = Math.min(100, (a.happy ?? 80) + M.happy * dt); a.gymT = t;
         if (M.cap && (a.gym.acc += dt) >= M.cap) {
           a.gym.acc -= M.cap;
           if ((a.eB || 0) < M.max) { a.eB = (a.eB || 0) + 1; toast(a, `เพดานพลังงานเพิ่มเป็น ${eCap(a)} แล้ว! (หยุดออกกำลัง 2 ชม. เพดานจะลดลง 1 ทุก 20 นาทีจนเหลือ 100)`, '💪'); }
@@ -9145,13 +9157,14 @@ function tick() {
     }
     gymDecay(a, t);
     if (a.money >= 0 && a.money < .5) funEgg(a, 'zero_cash');   // 🥚 0 LC by any route (bank deposit, gift, market…), not only pay(); funEgg skips if already found
-    if (BF.tick(a, dt, t, eCap(a))) { markMe(a); toast(a, 'บัพจากอาหารหมดแล้ว', '🍳', false); }
+    if (BF.tick(a, dt, t, eCap(a), hCap(a))) { markMe(a); toast(a, 'บัพหมดแล้ว', '✨', false); }
+    if (a.health > hCap(a)) a.health = hCap(a);   // left the gang: back to the normal bar
     if (a.pose !== 'chair' && a.pose !== 'study' && a.pose !== 'gym') { const e0 = a.energy; a.energy = Math.min(eCap(a), a.energy + 0.15 * (depressed(a) ? 0.6 : 1) * restMul * (1 + 0.03 * comfort(a)) * dzProd(a, 'regen') * dt); enLog(a, a.energy - e0, a.pose === 'bed' || a.pose === 'hosp' ? 'นอนพัก' : 'ฟื้นเองตามเวลา'); }
     a.hunger = Math.max(0, a.hunger - 0.045 * (a.career === 'monk' ? .55 : 1) * dzProd(a, 'hunger') * (flu ? 1.3 : 1) * (a.down ? 0.2 : 1) * dt);
     if (!a.down) {
       if (a.hunger < 15) { a.lowFood = (a.lowFood || 0) + dt; if (a.lowFood > 60) a.health -= 0.08 * dt; } else a.lowFood = 0;
       if (a.hunger <= 0) a.health -= 0.25 * dt;
-      else if (a.hunger > 60 && a.health < 100 && !(a.dz || []).length) a.health = Math.min(100, a.health + 0.05 * dt);
+      else if (a.hunger > 60 && a.health < 100 && !(a.dz || []).length) a.health = Math.min(hCap(a), a.health + 0.05 * dt);
       // sitting down to rest heals (slowly while sick, not at all while starving)
       for (const d of a.dz || []) a.health -= (DZ[d].drain || 0) * (flu && (d === 'flu' || d === 'cold') ? 2.5 : 1) * dt;
       a.health = Math.max(0, a.health);
