@@ -4521,7 +4521,7 @@ function drawPlayer(p, X, Y, t) {
   let px = px0, py = py0;
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
-  if (!fo?.high && !fo?.swim) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
+  if (!fo?.high && !fo?.swim) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); sunShadow(px, py, TS * 1.5, rx); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
   const fk = fo && fo.s.k, fcol = fo && (fo.car || RIDE_COL[(+String(p.fn).split(':')[1] || 0) % RIDE_COL.length]);
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (RV) {
@@ -9421,6 +9421,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08golden', d: '8 ธ.ค.', items: ['🌇 ช่วงเย็น (4-6 โมงเย็น) แสงทองส่องเฉียงเข้าเมือง เงาทอดยาว', '👤 ตัวละครมีเงาทอดตามแดดเหมือนตึกกับต้นไม้', '🛣️ ถนนกับทางเท้ามีรายละเอียด: รอยร้าว คราบน้ำมัน ใบไม้ร่วง'] },
   { v: '2026-12-08life', d: '8 ธ.ค.', items: ['🏠 บ้านที่มีคนอยู่มีควันลอยจากหลังคา ปลิวตามลม', '💡 ไฟบ้านตอนกลางคืนทยอยดับตอนดึก (แต่ละหลังเข้านอนไม่พร้อมกัน)', '🎨 ทั้งเมืองใช้โทนสีเดียวกัน: แสงอุ่นจากด้านบน เงาเย็นด้านล่าง'] },
   { v: '2026-12-08wind', d: '8 ธ.ค.', items: ['🍃 มีลมพัดเป็นระลอก: ต้นไม้เอนไหว ใบไม้/กลีบดอกปลิวผ่านจอ มีเส้นลมบาง ๆ'] },
   { v: '2026-12-08water', d: '8 ธ.ค.', items: ['🌊 น้ำสวยขึ้น: สีไล่ตื้นไปลึกแบบเนียน มีประกายระยิบ ขอบตลิ่งเป็นคลื่นโค้ง มีฟองคลื่นริมฝั่ง ไม่เป็นเหลี่ยมบันไดแล้ว', '🌼 สนามหญ้ามีดอกไม้ ก้อนกรวด และกอหญ้าเล็ก ๆ (หน้าหนาวเป็นกองหิมะ) ขอบหญ้า/หิมะโค้งนุ่ม', '☁️ กลางวันมีเงาเมฆลอยผ่านเมืองช้า ๆ'] },
@@ -11852,7 +11853,27 @@ function shoreCut(tx, ty, px, py) {
   ctx.restore();
 }
 // 🌼 a little life on the lawns: a few tiny flowers, pebbles and grass tufts (snow: soft drifts and glints). Baked, ~1 tile in 5.
+// 🛣️ streets that look used: hairline cracks, oil stains and patched asphalt on roads; cracks, fallen leaves and damp
+// patches on pavements. Baked with the ground, ~1 tile in 6.
+function streetDeco(road, tx, ty, px, py) {
+  const hv = hash(tx * 5 + 3, ty * 7 + 1); if (hv > .17) return;
+  const q = i => hash(tx * 13 + i, ty * 17 + i * 5), S = TS, kind = Math.floor(q(0) * 3), x = px + S * (.2 + .6 * q(1)), y = py + S * (.2 + .6 * q(2));
+  if (kind === 0) {   // a crack: a few kinked hairlines
+    ctx.strokeStyle = road ? 'rgba(15,15,25,.45)' : 'rgba(70,60,50,.35)'; ctx.lineWidth = Math.max(1, S / 40); ctx.beginPath(); ctx.moveTo(x, y);
+    let cx = x, cy = y, a = q(3) * 6.28; for (let i = 0; i < 4; i++) { a += (q(i + 4) - .5) * 1.4; cx += Math.cos(a) * S * .12; cy += Math.sin(a) * S * .12; ctx.lineTo(cx, cy); if (i === 1) { ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a + 1) * S * .08, cy + Math.sin(a + 1) * S * .08); ctx.moveTo(cx, cy); } }
+    ctx.stroke();
+  } else if (kind === 1) {   // road: an oil stain · pavement: a damp patch
+    ctx.fillStyle = road ? 'rgba(10,8,20,.22)' : 'rgba(60,70,90,.13)'; ctx.beginPath(); ctx.ellipse(x, y, S * (.16 + q(5) * .1), S * (.09 + q(6) * .05), q(7) * 3, 0, 7); ctx.fill();
+    if (road) { ctx.fillStyle = 'rgba(140,90,200,.08)'; ctx.beginPath(); ctx.ellipse(x - S * .03, y - S * .02, S * .08, S * .04, q(7) * 3, 0, 7); ctx.fill(); }   // the oily rainbow sheen
+  } else if (road) {   // a patched square of newer asphalt
+    const w = S * (.25 + q(8) * .2), h = S * (.18 + q(9) * .15); ctx.fillStyle = 'rgba(25,25,35,.25)'; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+  } else if (!SNOW) {   // fallen leaves
+    for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(x + (q(i + 10) - .5) * S * .4, y + (q(i + 13) - .5) * S * .3); ctx.rotate(q(i + 16) * 6.28); ctx.fillStyle = ['#c98a3a', '#d9a441', '#9c6b2f'][i]; ctx.beginPath(); ctx.ellipse(0, 0, S * .05, S * .025, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  }
+}
 function groundDeco(tx, ty, px, py) {
+  const c0 = tileAt(tx, ty);
+  if ((c0 === '=' && !zebraAt(tx, ty) || ',ckp'.includes(c0) && c0) && !inTXA(tx, ty) && !roomGrid[ty * G.map.w + tx]) return streetDeco(c0 === '=', tx, ty, px, py);
   if (MAT(tileAt(tx, ty)) !== 'grass' || !'.f'.includes(tileAt(tx, ty)) || inTXA(tx, ty) || roomGrid[ty * G.map.w + tx]) return;
   const hv = hash(tx * 3 + 1, ty * 5 + 2); if (hv > .2) return;
   const q = i => hash(tx * 7 + i, ty * 11 + i * 3), S = TS, kind = Math.floor(q(0) * 3), n = 2 + Math.floor(q(1) * 3);
@@ -11957,9 +11978,10 @@ function skyLayer(night, dark, rain) {
   const h = hourNow(), W = Math.ceil(VW * DPR), H = Math.ceil(VH * DPR), q = v => Math.round(v * 40);
   const day = 1 - night / 0.55, gold = clamp(Math.abs(h - 12) / 6, 0, 1);
   const dusk = clamp(1 - Math.abs(h - 18) / 1.6, 0, 1), dawn = clamp(1 - Math.abs(h - 6.2) / 1.3, 0, 1);
+  const gold2 = rain || FX_LOW ? 0 : clamp(1 - Math.abs(h - 16.9) / 1.5, 0, 1);   // 🌇 golden hour (15.4-18.4)
   // 🌫️ low fog late at night / before dawn / in rain (drawn once into this cached picture, not every frame)
   const fog = FX_LOW ? 0 : Math.max(rain ? .7 : 0, h >= 23 || h < 6.5 ? clamp(1 - Math.abs(((h + 1) % 24) - 4) / 4.5, 0, 1) : 0);
-  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark), q(fog), h < 12 ? 1 : 0].join();
+  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark), q(fog), q(gold2), h < 12 ? 1 : 0].join();
   if (key === skyKey && skyCv) return skyCv;
   skyKey = key; if (!skyCv) skyCv = document.createElement('canvas');
   if (skyCv.width !== W || skyCv.height !== H) { skyCv.width = W; skyCv.height = H; }
@@ -11989,6 +12011,8 @@ function skyLayer(night, dark, rain) {
   if (!FX_LOW && day > .05) { const gr = g.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, `rgba(255,190,130,${.09 * day})`); gr.addColorStop(.55, 'rgba(210,170,200,0)'); gr.addColorStop(1, `rgba(110,120,210,${.1 * day})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
   // ☀️ sun glow: a warm light leak from the sun's side of the sky (same side as the shadows' lean: morning left, afternoon right)
   if (!rain && !FX_LOW && day > .3) { const sx = h < 12 ? 0 : VW, r = Math.hypot(VW, VH) * .7, gr = g.createRadialGradient(sx, 0, 0, sx, 0, r); gr.addColorStop(0, `rgba(255,236,190,${.28 * day})`); gr.addColorStop(.35, `rgba(255,214,150,${.1 * day})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; }
+  // 🌇 golden hour: low warm light pouring in from the sun's side (right, the afternoon side), honey tint over the town
+  if (gold2 > .02) { const gr = g.createLinearGradient(VW, VH * .2, 0, VH * .8); gr.addColorStop(0, `rgba(255,190,90,${.34 * gold2})`); gr.addColorStop(.5, `rgba(255,160,80,${.1 * gold2})`); gr.addColorStop(1, 'rgba(255,150,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(255,165,60,${.08 * gold2})`; g.fillRect(0, 0, VW, VH); }
   // 🌧️ rain grade: cool teal over everything, a bit greyer at the top (wet sky), cleaner at the bottom
   if (rain && !FX_LOW) { const gr = g.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, 'rgba(70,110,130,.22)'); gr.addColorStop(1, 'rgba(20,90,110,.12)'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
   if (fog > .02) { const gr = g.createLinearGradient(0, VH * .45, 0, VH); gr.addColorStop(0, 'rgba(200,210,225,0)'); gr.addColorStop(.6, `rgba(190,200,220,${.05 * fog})`); gr.addColorStop(1, `rgba(195,205,225,${.13 * fog})`); g.fillStyle = gr; g.fillRect(0, VH * .45, VW, VH * .55); }
@@ -12049,6 +12073,19 @@ function drawSmoke(X, Y, t) {
     }
   }
   ctx.globalAlpha = 1;
+}
+// 🌤️ the sun as the cast shadows see it (same numbers as bakeShadows): k = sideways lean, d = length down, day = strength
+let SUNV = { t: -1e9 };
+function sunVec() {
+  const n = performance.now(); if (n - SUNV.t < 1000) return SUNV;
+  const h = hourNow(), off = clamp((h - 12) / 6, -1.2, 1.2), day = drawArea?.kind === 'room' ? 0 : clamp(1 - nightAt(h) / .55, 0, 1);
+  return SUNV = { t: n, k: .45 - off * .75, d: .32 + Math.abs(off) * .28, day, gold: clamp(1 - Math.abs(h - 16.9) / 1.5, 0, 1) };
+}
+// a person's long shadow on the ground, leaning away from the sun like the trees' and buildings' (a stretched soft blob)
+function sunShadow(px, py, H, w) {
+  const v = sunVec(); if (v.day < .05 || FX_LOW) return;
+  const L = H * Math.hypot(v.k, v.d) * (1 + v.gold * .7), a = Math.atan2(v.d, v.k);
+  ctx.save(); ctx.translate(px, py); ctx.rotate(a); softShadow(L * .45, 0, L * .55, Math.max(w, TS * .2) * .9, .26 * v.day); ctx.restore();
 }
 // ☁️ cloud shadows: 3 big soft blue shadows drifting slowly across the town in the daytime (same picture as the contact shadows)
 function drawClouds(X, Y, night) {
