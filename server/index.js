@@ -3482,7 +3482,7 @@ function spawnPatient() {
 
 // ------------------------------------------------------------------ knocked out
 function knockOut(a) {
-  if (godLock(a)) { a.health = 100; return; }
+  if (godLock(a)) { a.health = hCap(a); return; }
   a.cast = null; standUp(a);
   if (a.trade) tradeClose(a.trade, `${a.name} หมดสติ`);
   if (a.hunger <= 5) {               // starving: collapse right where you are
@@ -8923,7 +8923,7 @@ function godAct(a, m) {
   if (m.op === 'nocd') { a.god.nocd = !a.god.nocd; if (a.god.nocd) a.cd = {}; toast(a, a.god.nocd ? 'God mode: ไม่มีคูลดาวน์' : 'ปิด: ไม่มีคูลดาวน์', '⚡'); }
   else if (m.op === 'lock') { a.god.lock = !a.god.lock; toast(a, a.god.lock ? 'God mode: ล็อกสเตตัสเต็ม (ไม่ป่วย/ไม่หมดสติ)' : 'ปิด: ล็อกสเตตัส', '🛡️'); }
   else if (m.op === 'fill') {
-    a.energy = a.hunger = a.health = a.happy = 100; a.awake = 0; a.lowFood = a.starve = a.wet = 0;
+    a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); a.awake = 0; a.lowFood = a.starve = a.wet = 0;
     for (const d of [...(a.dz || [])]) cure(a, d);
     if (a.down) revive(a, 100);
     toast(a, 'สเตตัสเต็มแล้ว', '💯');
@@ -9122,7 +9122,7 @@ function tick() {
     if (a.auc) aucTick(a, t);
     if (a.career === 'rider' || a.rival) rivalTick(a, t);
     if (godLock(a)) {   // god mode: locked stats
-      a.energy = a.hunger = a.health = a.happy = 100; a.awake = 0; a.lowFood = a.starve = a.wet = 0;
+      a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); a.awake = 0; a.lowFood = a.starve = a.wet = 0;   // full bars (the gang house raises the caps above 100)
       if ((a.dz || []).length) { a.dz = []; sendRoster(); }
       if (a.down) { a.down = null; sendRoster(); }
       a.craving = null; a.utilOff = false;
@@ -9226,7 +9226,7 @@ function tick() {
       else if (a.cast.state === 'fight' && t > a.cast.t0 + 150000) { a.cast = null; markMe(a); }
     }
     if (a.trade && (dist(a.trade.a, a.trade.b) > 8 || areaId(a.trade.a) !== areaId(a.trade.b))) tradeClose(a.trade, 'อยู่ไกลกันเกินไป ยกเลิกการแลกเปลี่ยน');
-    if (godLock(a)) a.energy = a.hunger = a.health = a.happy = 100;
+    if (godLock(a)) { a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); }
     if (a.meDirty) { a.meDirty = false; a.meQ = 0; meSend(a); } else if ((t + a.id * 137) % 2000 < TICK) meSend(a, false, (a.meQ = ((a.meQ || 0) + 1) % 5) !== 0);   // the 2 s refresh is spread over the 2 s instead of everyone at once
   }
   if (slow) {
