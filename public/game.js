@@ -2595,7 +2595,7 @@ const gymBeat = { n: 0 };
   const b = $('#actBtn'); if (b && me?.pose === 'gym') { b.classList.add('beatOn'); setTimeout(() => b.classList.remove('beatOn'), 160); } else gymBeat.n = 0;
   setTimeout(gymPulse, 800 - performance.now() % 800);
 })();
-const nmNear = () => { const m = P.get(myId); return !!(NMV?.open && m && Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y) < 3); };   // 🏮 tap the big button at the stall
+const nmNear = () => { const m = P.get(myId); if (!(NMV?.open && m)) return false; const d = Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y); return d < 3 && !(near && Math.hypot(m.x - near.x, m.y - near.y) < d); };   // a closer person/place (พี่โฟกัส, ลุงจุก by the hall) wins over the stall   // 🏮 tap the big button at the stall
 // 🛵 a friend on a bike/car right next to you: the big button hops on
 const HN = { o: null };
 const hopNear = () => { const m = P.get(myId); if (!m || me?.ride || me?.pass || me?.pose) return null; let b = null, bd = 2.5;
@@ -9419,6 +9419,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08nmnear', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ตอนตลาดนัดเปิด กดคุยพี่โฟกัส (ช่างภาพ) กับลุงจุกหน้าศาลาประชาคมไม่ได้ ตอนนี้ยืนใกล้ใครก็กดคนนั้น'] },
   { v: '2026-12-08ttsall', d: '8 ธ.ค.', items: ['🔊 จัดเสียงใหม่ทุกตัว: คนเฝ้าร้านทุกคนมีเสียงของตัวเองตามเพศ (ป้า/ยาย/ลุง เสียงแก่ · น้อง เสียงเด็ก) คนชื่อเดียวกันเสียงเดียวกัน'] },
   { v: '2026-12-08ttsg', d: '8 ธ.ค.', items: ['🔊 แก้เสียงไม่ตรงเพศ: คนให้ภารกิจ ผู้ต้องสงสัย คนเฝ้าตึก และชาวเมือง ใช้เสียงตามเพศตัวเองแล้ว (เด็กได้เสียงเด็ก)'] },
   { v: '2026-12-08bjspam', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: แจ้งเตือน "👥 งานใหญ่!" เด้งรัวไม่หยุด (ขออภัยด้วยนะ)'] },
