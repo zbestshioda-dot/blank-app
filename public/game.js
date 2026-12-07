@@ -2668,7 +2668,7 @@ function frame(t) {
   const idle = performance.now() - Math.max(lastInput, liveT) > 1500 && !joy;
   if (ECO && !cvNew && (idle || DPR_LOW ? t - frameT < 31 : t - frameT < 20)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
   dlgTick();
-  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
+  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = !!ghqHere() || r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
   const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
   // my own movement uses a smoothed frame time: a single slow frame (a hiccup on a phone) is spread out instead of jumping
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
@@ -9361,7 +9361,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-07ghqin', d: '7 ธ.ค.', items: ['🛋️ เข้าไปในฐานแก๊งได้แล้ว! มีห้องใหญ่ + สวนแก๊ง เดินไปหน้าฐานแล้วกด 🏴 เข้าฐาน', '🛒 ของแต่งฐาน 72 ชิ้น (ในห้อง 36 · สวน 36) ซื้อได้ด้วยเงินคลังแก๊งเท่านั้น หน้าแก๊ง → 🛋️ แต่งฐาน', '🚩 แบนเนอร์ยึดย่านขึ้นหน้าแรกแล้ว'] },
+  { v: '2026-12-07ghqin', d: '7 ธ.ค.', items: ['🛋️ เข้าไปในฐานแก๊งได้แล้ว! มีห้องใหญ่ + สวนแก๊ง เดินไปหน้าฐานแล้วกด 🏴 เข้าฐาน', '🛒 ของแต่งฐาน 72 ชิ้น (ในห้อง 36 · สวน 36) ซื้อด้วยเงินคลังแก๊งเท่านั้น (หน้าแก๊ง → 🛋️ แต่งฐาน) แล้วแตะลากจัดวางได้เหมือนจัดบ้าน', '🚩 แบนเนอร์ยึดย่านขึ้นหน้าแรกแล้ว'] },
   { v: '2026-12-07ghq', d: '7 ธ.ค.', items: ['🏠 ตั้งฐานแก๊งบนแผนที่! แก๊งที่ยึดย่านได้ เลือกอาคาร 6 แบบ วางบนพื้นว่างในย่าน (หน้าแก๊ง → 🗺️ ย่าน) มีค่าส่วนกลางรายวันจากคลังแก๊ง'] },
   { v: '2026-12-07twist', d: '7 ธ.ค.', items: ['🔀 เหตุการณ์ไม่คาดคิดระหว่างภารกิจ (คุณยายหลงทาง โจร หมาหลุด ฯลฯ) เกิดน้อยลงครึ่งหนึ่ง ไม่เกิน 1 ครั้ง/20 นาที ไม่เด้งซ้ำ และไม่สนใจ 30 วิ = ปล่อยผ่าน'] },
   { v: '2026-12-07dist', d: '7 ธ.ค.', items: ['🗺️ ยึดย่าน! แก๊งเก็บแต้มอิทธิพลในย่าน (ทำงาน/เดินในย่าน) ทุกคืน 22:00 แก๊งแต้มสูงสุดได้เป็นเจ้าถิ่น ทำงานในย่านได้เงิน +5% · ป้ายย่านขึ้นชื่อแก๊ง (หน้าแก๊ง → 🗺️ ย่าน) เริ่มนับ 22:00 คืนนี้'] },
@@ -9848,7 +9848,7 @@ function gangPanel(p) {
     const shop = (C?.list || []).filter(x => out(x[0]) === (sub === 'out')).map(([k, n, pr]) => `<div class="look fcard"><canvas data-spr="${spr(k)}" width="96" height="80"></canvas><small>${esc(n)}</small>${B(money(pr), { fn: 'gang', op: 'gdbuy', k }, 'good', !staff || g.bank < pr)}</div>`).join('');
     body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้า/รองหัวหน้า) · คลัง ${money(g.bank)} · มี ${g.gd.length}/${C?.max || 80} ชิ้น · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
       <div class="tabs">${B('🏠 ในห้อง', { fn: 'gset', set: { gdt: 'in' } }, sub === 'in' ? 'primary' : '')}${B('🌳 สวน', { fn: 'gset', set: { gdt: 'out' } }, sub === 'out' ? 'primary' : '')}</div>
-      ${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`;
+      ${staff && g.hq ? B('✋ แตะลากจัดฐาน (ต้องอยู่ในฐาน/สวนแก๊ง)', { fn: 'decoPick' }, 'primary big') : ''}${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`;
   } else if (gt === 'mem') {
     body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
       if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
@@ -12345,8 +12345,16 @@ const furnPos = (h, k) => { const p = h[7]?.[k]; if (p) return p[0] ? p : null; 
 // ---- arranging your home: pick a piece, tap the floor to move it, then confirm
 let placing = null, picking = false, decoBack = false, myFurnHit = [];
 // decorate mode without a piece in hand: tap something standing in your room to pick it up and move it
+// 🏴 our gang HQ room / garden (boss/vice may arrange it the same way as a home)
+const ghqHere = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y), g = me?.gang; return r && (r.rk === 'ghq' || r.gyard) && g?.hq && g.hq.sl === r.gs && g.role !== 'mem' ? r : null; };
+const gdName = k => window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[1] || 'ของแต่งฐาน';
+const gdSpr = k => { const b = k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
 function startPick() {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
+  if (ghqHere()) { if (!window.__gdc) send({ t: 'gang', op: 'gdcat' }); closePanel(); picking = true; decoBack = true; placeMode(true);
+    $('#placeBar').innerHTML = `<b>✋ จัดฐานแก๊ง</b><small>ลากของ = ย้าย · แตะของ = เลือก (กลับด้าน/เก็บ) · ของใหม่: ลากขึ้นจากแถบคลัง</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
+    $('#placeBar').classList.remove('hidden'); $('#placeBar').classList.add('pick'); decoTray(); setTimeout(decoTray, 600);
+    $('#plOk').onclick = $('#plX').onclick = $('#plStore').onclick = () => endPick(); return layoutFurniture(); }
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);
   closePanel(); picking = true; decoBack = true; placeMode(true);
   $('#placeBar').innerHTML = `<b>✋ จัดบ้าน</b><small>ลากของในห้อง = ย้าย · แตะของ = เลือก (หมุน/เก็บ) · ของใหม่: ลากขึ้นจากแถบคลัง</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
@@ -12360,7 +12368,7 @@ function startPick() {
 let trayTouch = false;
 function decoTray() {
   let el = $('#decoTray'); if (!el) { el = document.createElement('div'); el.id = 'decoTray'; el.className = 'hidden'; document.body.appendChild(el); }
-  const h = wd?.houses?.[me?.house], m = P.get(myId), r = m && areaOf(m.x, m.y);
+  const gq = ghqHere(), h = gq ? [] : wd?.houses?.[me?.house], m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (!(picking || placing && !placing.brush) || !h || !r) { el.classList.add('hidden'); return; }
   el.classList.toggle('store', !picking);
   if (!picking) {   // a piece in hand: one row of big buttons (drag the piece onto 📦 to put it away)
@@ -12369,13 +12377,19 @@ function decoTray() {
     el.querySelectorAll('.dtA').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.a === 'rot') rotHeld(); else $('#' + b.dataset.a)?.click(); }); return;
   }
   const yard = !!r.yard, groups = new Map();
+  if (gq) for (const k of me.gang.gd || []) { if (me.gang.gp?.[k] || (k[1] === 'g') !== !!gq.gyard) continue; const b = k.split('#')[0]; (groups.get(b) || groups.set(b, []).get(b)).push(k); }
+  if (gq) { const list = [...groups], html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 คลังแก๊ง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}"><canvas data-spr="${gdSpr(b)}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(gdName(b))}</small></div>`).join('') : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่หน้าแก๊ง → 🛋️ แต่งฐาน</span>');
+    groups.clear(); for (const [b, ks] of list) groups.set(b, ks); el.classList.remove('hidden'); if (trayTouch || el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html; return trayBind(el); }
   for (const k of new Set(me.furniture || [])) { const f = G.shop.furniture[fbase(k)]; if (!f || furnPos(h, k) || (f.tile && !yard)) continue; const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
   const fits = b => (G.shop.furniture[b].cat === 'garden') === yard;
   const list = [...groups].sort((a, b) => fits(b[0]) - fits(a[0]));
   const html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 คลัง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
     : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่ร้านเฟอร์นิเจอร์</span>');
   el.classList.remove('hidden'); if (trayTouch || el.innerHTML && el.dataset.h === html) return;   // same list, or a finger on it: keep it (and its scroll)
-  el.dataset.h = html; el.innerHTML = html; bindSpr(el); el.querySelector('.dtDone').onclick = () => { FX.play('click'); endPick(); };
+  el.dataset.h = html; el.innerHTML = html; trayBind(el);
+}
+function trayBind(el) {
+  bindSpr(el); el.querySelector('.dtDone').onclick = () => { FX.play('click'); endPick(); };
   // swipe sideways = scroll the tray; drag up (or tap) = pick the piece up
   el.querySelectorAll('.dtc').forEach(c => c.onpointerdown = e => {
     e.preventDefault(); const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, s0 = el.scrollLeft; let mode = ''; trayTouch = true;
@@ -12393,7 +12407,7 @@ function decoTray() {
 function endPick() { $('#placeBar').classList.remove('pick'); picking = false; $('#decoTray')?.classList.add('hidden'); decoBack = false; $('#placeBar').classList.add('hidden'); placeMode(false); layoutFurniture(); }
 function pickTap(wx, wy) {
   const m = P.get(myId), r = m && areaOf(m.x, m.y); if (!r) return;
-  const fl = r.yard ? 9 : r.floor || 1;
+  const fl = r.yard || r.gyard ? 9 : r.floor || 1;
   // the piece whose picture is under your finger (front-most first: the one standing lowest on screen)
   // garden plots count their crop too (it grows above the soil: tapping the plant used to miss a 1-tile soil cell), and a near miss on a phone picks the closest piece
   const tall = o => G.shop.furniture[fbase(o.k)]?.field ? o.h + 1.2 : o.h;
@@ -12404,6 +12418,12 @@ function pickTap(wx, wy) {
 }
 function startPlace(k) {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
+  { const gq = ghqHere(); if (gq) {   // 🏴 a gang HQ piece: same drag-to-move, saved on the gang
+    if ((k[1] === 'g') !== !!gq.gyard) return toast(k[1] === 'g' ? 'ของชิ้นนี้วางได้ในสวนแก๊งเท่านั้น' : 'ของชิ้นนี้วางได้ในห้องฐานเท่านั้น', '🏴', false);
+    closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');
+    const p0 = me.gang.gp?.[k], bx = gq.gyard ? [1.5, gq.w - 1.5, 1.6, gq.h - 1.6] : [1.5, gq.w - 1.5, 1.4, gq.h - 1.4];
+    placing = { g: 1, k, fl: gq.gyard ? 9 : 1, flip: +p0?.[3] || 0, bx, x: p0 ? p0[1] : clamp(Math.round((m.x - gq.x) * 2) / 2, bx[0], bx[1]), y: p0 ? p0[2] : clamp(Math.round((m.y - gq.y - .6) * 2) / 2, bx[2], bx[3]) };
+    return placeBar(k); } }
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);
   closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');   // after this piece: back to tap-to-move
   if (r.yard && G.shop.furniture[fbase(k)]?.tile && furnPos(wd.houses[r.house], k)) {   // a soil tile already in the yard: pick it up and move it to another cell (or 📦 put it away)
@@ -12440,11 +12460,11 @@ function placeBar(k) {
     layoutFurniture(); return;
   }
   placeMode(true);
-  $('#placeBar').innerHTML = `<b>${f.icon} ${esc(f.name)}</b><small>${furnShort(fbase(k))} · ลากหรือแตะพื้นเพื่อเลื่อน แล้วกด ✓ วาง</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
+  $('#placeBar').innerHTML = `<b>${placing.g ? '🏴 ' + esc(gdName(k)) : `${f.icon} ${esc(f.name)}`}</b><small>${placing.g ? 'ของแต่งฐานแก๊ง' : furnShort(fbase(k))} · ลากหรือแตะพื้นเพื่อเลื่อน แล้วกด ✓ วาง</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
   $('#placeBar').classList.remove('hidden');
   $('#placeBar').querySelectorAll('[data-nud]').forEach(b => b.onclick = () => { const d = [[-.25, 0], [0, -.25], [0, .25], [.25, 0]][+b.dataset.nud]; placing.x = clamp(placing.x + d[0], placing.bx[0], placing.bx[1]); placing.y = clamp(placing.y + d[1], placing.bx[2], placing.bx[3]); layoutFurniture(); });
-  $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send({ t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip }); endPlace(); FX.play('click'); };
-  $('#plStore').onclick = () => { send({ t: 'hplace', k, store: 1 }); endPlace(); };
+  $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send(placing.g ? { t: 'gang', op: 'gdput', k, x: placing.x, y: placing.y, flip: placing.flip } : { t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip }); endPlace(); FX.play('click'); };
+  $('#plStore').onclick = () => { send(placing.g ? { t: 'gang', op: 'gdstore', k } : { t: 'hplace', k, store: 1 }); endPlace(); };
   $('#plX').onclick = () => endPlace();
   decoTray(); layoutFurniture();
 }
@@ -12471,7 +12491,7 @@ function nextSoil(skip) {                       // the next soil tile still in s
   return (me.furniture || []).find(o => o !== skip && G.shop.furniture[fbase(o)]?.tile && !furnPos(h, o)) || null;
 }
 function placeTap(wx, wy) {
-  const r = AREA[placing.fl === 9 ? `yard${placing.house}` : `r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')]; if (!r) return;
+  const r = placing.g ? ghqHere() : AREA[placing.fl === 9 ? `yard${placing.house}` : `r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')]; if (!r) return;
   if (placing.brush) {
     const cx = Math.floor(wx - r.x), cy = Math.floor(wy - r.y);
     send({ t: 'hplace', k: placing.k, fl: 9, x: cx + .5, y: cy + 1 }); FX.play('click');
@@ -12569,8 +12589,11 @@ function layoutFurniture() {
     if (r.gyard || r.rk === 'ghq') {           // 🏴 gang HQ room / garden: the decor the gang bought (server/gdecor.js)
       for (const f of r.furniture || []) roomFurniture.push(f);
       const h = HQS.find(q => q.sl === r.gs), fl = r.gyard ? 9 : 1;
-      for (const [k, f0, x, y, flip, kind] of h?.gd || []) { if (f0 !== fl) continue; const sp = k + (kind === 'flat' ? '_rug' : '');
-        roomFurniture.push([sp, r.x + x, r.y + y, null, null, flip]); if (!kind) addWall({ solid: 1 }, sp, r.x + x, r.y + y); }
+      const mine = me?.gang?.hq?.sl === r.gs && me.gang.role !== 'mem';
+      for (const [k, f0, x, y, flip, kind] of h?.gd || []) { if (f0 !== fl || placing?.g && placing.k === k) continue; const sp = gdSpr(k);
+        roomFurniture.push([sp, r.x + x, r.y + y, null, null, flip]); if (!kind) addWall({ solid: 1 }, sp, r.x + x, r.y + y);
+        const a = mine && atlas?.sprites?.[sp]; if (a) myFurnHit.push({ k, fl, x: r.x + x, y: r.y + y, w: a[2] / atlas.tile, h: a[3] / atlas.tile }); }
+      if (placing?.g && placing.fl === fl && mine) roomFurniture.push([gdSpr(placing.k), r.x + placing.x, r.y + placing.y, 'ghost', null, placing.flip]);
       continue;
     }
     if (r.yard) {                              // the owner's garden pieces out in the yard (floor 9)
@@ -13344,7 +13367,7 @@ $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
   fb.style.cssText = 'position:fixed;right:19px;bottom:274px;width:50px;height:50px;z-index:30'; document.body.appendChild(fb); makeDrag(fb, 'lt_fly');
   fb.onclick = () => { FX.play('click'); send({ t: 'god', op: 'fly' }); }; }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
-$('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
+$('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (ghqHere() || r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
 let rideHold = 0, rideLong = false;   // 🔑 long-press the ride button = pick a car (a 📌 favourite skips the picker)
 $('#rideBtn').addEventListener('pointerdown', () => { rideLong = false; clearTimeout(rideHold); rideHold = setTimeout(() => { rideLong = true; FX.play('click'); openPanel({ kind: 'garage' }); }, 550); });

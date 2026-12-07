@@ -949,7 +949,7 @@ setInterval(() => { try { distTick(); } catch (e) { console.error('distTick', e)
 const GHQ = require('./ghq'), HQC = GHQ.HQ, GDC = require('./gdecor');
 const hqArea = h => D.areaAt(h.tx + HQC.w / 2, h.ty + HQC.h / 2)?.id;
 const hqMine = g => (x, y) => { const did = DSR.at(D.areaAt(x, y)?.id, x, y); return !!did && dst.hold[did] === g.id; };
-const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, sl: g.hq.sl, gd: Object.entries(g.gp || {}).map(([k, p]) => [GDC.base(k), ...p, GDC.DEC[GDC.base(k)]?.kind || '']) })) });
+const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, sl: g.hq.sl, gd: Object.entries(g.gp || {}).map(([k, p]) => [k, ...p, GDC.DEC[GDC.base(k)]?.kind || '']) })) });
 const hqSlot = () => { const used = new Set([...gangs.values()].map(g => g.hq?.sl)); for (let k = 0; k < D.GHQ_ROOMS.length; k++) if (!used.has(k)) return k; return -1; };
 // 🏴 inside the HQ: go in from the map, buy decor with the gang bank (boss/vice), put it down where you stand, put away, sell back
 const hqSend = () => { const v = hqView(); for (const o of online.values()) send(o, v); };
@@ -977,7 +977,7 @@ function gdOp(a, g, role, m) {
   if (op === 'gdput') {
     const d = GDC.DEC[GDC.base(k)], ar = D.areaAt(a.x, a.y), sl = g.hq?.sl;
     if (sl == null || !ar || ar.gs !== sl || !!ar.gyard !== d.out) return toast(a, d.out ? 'ของในสวน: เข้าไปยืนในสวนแก๊งก่อน' : 'ของในห้อง: เข้าไปยืนในฐานแก๊งก่อน', '🏴', false);
-    const p = GDC.spot(k, a.x - ar.x, a.y - ar.y - .6); if (!p) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
+    const p = m.x != null ? GDC.spot(k, +m.x, +m.y) : GDC.spot(k, a.x - ar.x, a.y - ar.y - .6); if (!p) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
     g.gp[k] = [...p, m.flip ? 1 : 0];
   } else if (op === 'gdstore') delete g.gp[k];
   else if (op === 'gdflip') { if (g.gp[k]) g.gp[k][3] = g.gp[k][3] ? 0 : 1; }
