@@ -844,7 +844,26 @@ function gGot(cred) {
 }
 function gButton(el, w) { try { google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'th', width: Math.min(300, w || 280) }); } catch { } }
 let TTS_ON = 0, ttsAu = null; const TTS_AGE = { rancher: 'o', undertaker: 'o', monk: 'o', beggar: 'o', teacher: 'o', templeboy: 'y' };   // voice age: o = old, y = young
-const ttsG = c => (STAFF_DEF[c]?.g || 'm') + (TTS_AGE[c] || ''), ttsN = c => Object.keys(STAFF_DEF).filter(k => ttsG(k) === ttsG(c)).indexOf(c);   // place in its voice group → its own voice   // 🔊 NPC voice (server has an ElevenLabs key)
+// 🔊 who speaks with which voice: every named NPC gets its own slot in a voice pool, in a fixed order (shop staff first, so their
+// saved clips keep their voice); women/girls past the pool's end or old/young sound different by playback pitch (free: same clip).
+const TTS_LEN = { m: 10, f: 8, mo: 4, my: 2 };   // = TTS_POOL sizes in server/index.js
+const ttsAge = (nm, kid) => kid || /^(น้อง|เด็ก)/.test(nm) ? 'y' : /^(ลุง|ตา|ยาย|ป้า|หลวง|แม่หมอ|ผอ\.|อาจารย์ใหญ่|คุณยาย|คุณตา)/.test(nm) ? 'o' : '';
+const ttsGrp = (g, age) => g === 'f' ? 'f' : 'm' + age;
+const ttsRate = (g, age, wrap) => (g === 'f' ? (age === 'o' ? .9 : age === 'y' ? 1.12 : 1) : 1) * (1 + .07 * wrap);
+let TTS_REG = null;
+function ttsVoice(who, name) {   // → { g, c, n, r }
+  if (!TTS_REG) {
+    TTS_REG = new Map(); const cnt = {}, byName = new Map();   // the same person at two counters keeps one voice
+    const add = (id, g, age, c, nm) => { const old = byName.get(nm); if (old) return TTS_REG.set(id, old); const grp = ttsGrp(g, age), i = cnt[grp] = (cnt[grp] ?? -1) + 1, v = { g: grp, c, n: i % 100, r: ttsRate(g, age, Math.floor(i / TTS_LEN[grp])) }; TTS_REG.set(id, v); byName.set(nm, v); };
+    for (const k of Object.keys(STAFF_DEF)) add('staff_' + k, STAFF_DEF[k].g || 'm', TTS_AGE[k] || '', k, STAFF_DEF[k].short);
+    for (const d of KEEPERS) add('keep_' + d.st, d.g || 'm', ttsAge(d.short), d.st, d.short);
+    add('guide', 'f', '', 'guide', 'พี่ฟ้า'); add('somchai', 'm', 'o', 'somchai', 'ลุงสมชาย');
+  }
+  const r = who && TTS_REG.get(who.id); if (r) return r;
+  const nm = String(who?.short || who?.name || name || ''), g = who?.g === 'f' ? 'f' : 'm', age = ttsAge(nm, who?.kid);
+  let h = 0; for (const ch of nm) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return { g: ttsGrp(g, age), c: '', n: h % 100, r: ttsRate(g, age, 0) };
+}
 fetch('api/gcfg').then(r => r.json()).then(j => { TTS_ON = j.tts; if (!j.gid) return; gLoad(j.gid).then(ok => { if (!ok) return; $('#gWrap').classList.remove('hidden'); gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#loginForm').clientWidth - 40); }); }).catch(() => { });
 function gLinkOpen() {
   if (!G.gid) return toast('ยังไม่เปิดใช้การผูกบัญชี Google', '🔑', false);
@@ -6093,7 +6112,7 @@ function refreshPanel(force) {
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
   if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
-  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-g="${stf.g}${TTS_AGE[stf.career] || ''}" data-c="${stf.career}" data-n="${ttsN(stf.career)}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
+  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
   if (!force && html === panelSig) return;
   const ae = document.activeElement;
   if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
@@ -9395,6 +9414,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08ttsall', d: '8 ธ.ค.', items: ['🔊 จัดเสียงใหม่ทุกตัว: คนเฝ้าร้านทุกคนมีเสียงของตัวเองตามเพศ (ป้า/ยาย/ลุง เสียงแก่ · น้อง เสียงเด็ก) คนชื่อเดียวกันเสียงเดียวกัน'] },
   { v: '2026-12-08ttsg', d: '8 ธ.ค.', items: ['🔊 แก้เสียงไม่ตรงเพศ: คนให้ภารกิจ ผู้ต้องสงสัย คนเฝ้าตึก และชาวเมือง ใช้เสียงตามเพศตัวเองแล้ว (เด็กได้เสียงเด็ก)'] },
   { v: '2026-12-08bjspam', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: แจ้งเตือน "👥 งานใหญ่!" เด้งรัวไม่หยุด (ขออภัยด้วยนะ)'] },
   { v: '2026-12-08tabs', d: '8 ธ.ค.', items: ['📑 เปิดเกมหลายแท็บเกินไปจนเชื่อมต่อไม่ได้ ตอนนี้บอกชัดให้ปิดแท็บอื่น (เดิมขึ้นแค่ "การเชื่อมต่อหลุด" ซ้ำๆ)'] },
@@ -9762,15 +9782,14 @@ function lottoPanel() {
 }
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
-function ttsSay(t, g, c, n) { ttsAu?.pause(); ttsAu = new Audio('api/tts?g=' + g + '&c=' + (c || '') + '&n=' + (n || 0) + '&t=' + encodeURIComponent(t)); ttsAu.play().catch(() => toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); }
-document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (b) ttsSay(b.dataset.tts, b.dataset.g, b.dataset.c, b.dataset.n); });
-function dlgSay() {   // 🔊 in a talk box: the current line in the speaker's voice (shop staff = their own voice; others by gender, name picks one from the pool)
+function ttsSay(t, v) { ttsAu?.pause(); const au = ttsAu = new Audio('api/tts?g=' + v.g + '&c=' + (v.c || '') + '&n=' + (v.n || 0) + '&t=' + encodeURIComponent(t)); au.preservesPitch = au.webkitPreservesPitch = au.mozPreservesPitch = false; au.playbackRate = v.r || 1; au.play().catch(() => toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); }
+document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (b) ttsSay(b.dataset.tts, ttsVoice(STAFF.find(x => x.id === b.dataset.who))); });
+function dlgSay() {   // 🔊 in a talk box: the current line in the speaker's own voice
   const q = dlgQ; if (!q) return; const line = unmood(q.lines[q.i] || '').trim(); if (!line) return;
-  const st = STAFF.find(x => x.id === q.npc), who = st || (q.npc === 'misnpc' ? MISNPC : null) || P.get(+q.npc);
-  if (st && STAFF_DEF[st.career]) return ttsSay(line, ttsG(st.career), st.career, ttsN(st.career));
-  let h = 0; for (const ch of String(q.name || '')) h = (h * 31 + ch.charCodeAt(0)) % 997;
-  ttsSay(line, (who?.g === 'f' ? 'f' : 'm') + (who?.kid ? 'y' : ''), '', h % 100);   // their own gender (mission people, keepers, townsfolk); kids sound young
+  const who = STAFF.find(x => x.id === q.npc) || (q.npc === 'misnpc' ? MISNPC : null) || WATM.find(x => x.id === q.npc) || P.get(+q.npc);
+  ttsSay(line, ttsVoice(who, q.name));
 }
+
 document.addEventListener('click', e => { const im = e.target.closest?.('img.zoomImg'); if (!im) return; e.preventDefault(); e.stopPropagation();
   const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
   o.innerHTML = `<img src="${im.src}" alt="" style="max-width:96vw;max-height:92vh;border-radius:8px">`; o.onclick = () => o.remove(); document.body.appendChild(o); }, true);

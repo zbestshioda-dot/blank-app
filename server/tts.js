@@ -35,7 +35,7 @@ function handle(req, res, url, o) {
   if (!o.apiKey || req.method !== 'GET') { out(404, '{"err":"off"}'); return true; }
   const q = new URL(req.url, 'http://x').searchParams, text = clean(q.get('t'));
   const g = /^[mf][oy]?$/.test(q.get('g') || '') ? q.get('g') : 'm';   // m/f + o (old) / y (young)
-  const c = /^[a-z]{1,20}$/.test(q.get('c') || '') ? q.get('c') : '';   // 🔒 the character's own voice first
+  const c = /^[a-z0-9]{1,20}$/.test(q.get('c') || '') ? q.get('c') : '';   // 🔒 the character's own voice first
   const pool = [].concat(o.voices[g] || o.voices[g[0]]), n = Math.min(99, Math.max(0, parseInt(q.get('n'), 10) || 0));   // n = the character's place in its group → own voice from the pool
   o = { ...o, voice: (c && o.voices['c_' + c]) || pool[n % pool.length] };   // 👩/👨 the NPC's gender + age picks the voice
   if (!text) { out(400, '{"err":"no text"}'); return true; }
