@@ -12,6 +12,7 @@ const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
+const TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
 const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
 const GYMBEAT = require('./gymbeat');
 const HOP = require('./hop');
@@ -9511,6 +9512,9 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': mt[1], 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(Buffer.from(mt[2], 'base64'));
   }
   if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name, stats: adminStats })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
+  if (TTS.handle(req, res, url, { apiKey: process.env.ELEVENLABS_API_KEY, voice: process.env.ELEVENLABS_VOICE || '21m00Tcm4TlvDq8ikWAM', model: process.env.ELEVENLABS_MODEL || 'eleven_v3',
+    dir: path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), 'tts'), cap: +process.env.TTS_DAILY || 20000, lim: ttsLim, now, fetch,
+    ip: String(req.headers['fly-client-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim() })) return;   // 🔊 NPC voice
   if (url === '/api/loginhelp' && req.method === 'POST') {   // 🆘 can't get in / forgot PIN, sent from the login page (rules in loginhelp.js)
     let body = ''; req.on('data', c => { body += c; if (body.length > 4096) req.destroy(); });
     req.on('end', () => {
@@ -9528,7 +9532,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID })); }
+  if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID, tts: process.env.ELEVENLABS_API_KEY ? 1 : 0 })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
   const file = path.normalize(path.join(PUBLIC, url === '/' ? 'index.html' : url));
   if (file !== PUBLIC && !file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }

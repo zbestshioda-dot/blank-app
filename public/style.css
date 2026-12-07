@@ -2946,3 +2946,4 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .gearC.t2{border-color:#ffc83a88}.gearC.t2 .gl{background:linear-gradient(#ffe07a,#ffc83a);color:#5a3d00}
 .gearC.t3{border-color:#a46bff88}.gearC.t3 .gl{background:linear-gradient(#c29bff,#8f55f5);color:#fff}
 .gearC.t4{border-color:#ff4a3a88}.gearC.t4 .gl{background:linear-gradient(#ff7a5a,#e8321f);color:#fff}
+.npcSay .ttsBtn{margin-left:auto;background:none;border:0;font-size:20px;cursor:pointer;padding:2px 4px}

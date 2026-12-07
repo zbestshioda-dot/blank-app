@@ -843,7 +843,8 @@ function gGot(cred) {
   creds = { google: cred }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect();
 }
 function gButton(el, w) { try { google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'th', width: Math.min(300, w || 280) }); } catch { } }
-fetch('api/gcfg').then(r => r.json()).then(j => { if (!j.gid) return; gLoad(j.gid).then(ok => { if (!ok) return; $('#gWrap').classList.remove('hidden'); gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#loginForm').clientWidth - 40); }); }).catch(() => { });
+let TTS_ON = 0, ttsAu = null;   // 🔊 NPC voice (server has an ElevenLabs key)
+fetch('api/gcfg').then(r => r.json()).then(j => { TTS_ON = j.tts; if (!j.gid) return; gLoad(j.gid).then(ok => { if (!ok) return; $('#gWrap').classList.remove('hidden'); gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#loginForm').clientWidth - 40); }); }).catch(() => { });
 function gLinkOpen() {
   if (!G.gid) return toast('ยังไม่เปิดใช้การผูกบัญชี Google', '🔑', false);
   gLoad(G.gid).then(ok => {
@@ -6089,7 +6090,7 @@ function refreshPanel(force) {
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
   if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
-  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div></div>`);
+  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
   if (!force && html === panelSig) return;
   const ae = document.activeElement;
   if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
@@ -9390,6 +9391,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08tts', d: '8 ธ.ค.', items: ['🔊 พนักงานร้านพูดได้แล้ว! กดปุ่ม 🔊 ข้างคำพูดเพื่อฟังเสียง'] },
   { v: '2026-12-08prof', d: '8 ธ.ค.', items: ['👤 หน้าข้อมูลผู้เล่นใหม่: ความสำเร็จขึ้นก่อน (กรอบสีตามความหายาก) · อุปกรณ์เป็นการ์ด ไอคอนใหญ่ ป้ายเลเวลสีตามขั้น อ่านง่ายขึ้น', '🐞 แก้แล้ว: ไอคอนอุปกรณ์/ความสำเร็จในหน้าข้อมูลผู้เล่นเป็นวงกลมว่าง'] },
   { v: '2026-12-08tag2', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ชื่อเหนือหัวตัวหนังสือขาดครึ่ง/ล้นกรอบ (Android) และฉายาเหนือหัวเพี้ยนบน iPad · ตอนนี้วัดขนาดตัวหนังสือจากที่วาดจริง'] },
   { v: '2026-12-08ipadtag', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เล่นบน iPad แล้วตัวหนังสือชื่อเหนือหัว (ผู้เล่นและ NPC) เลื่อนออกนอกกรอบ'] },
@@ -9750,6 +9752,7 @@ function lottoPanel() {
 }
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
+document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (!b) return; ttsAu?.pause(); ttsAu = new Audio('api/tts?t=' + encodeURIComponent(b.dataset.tts)); ttsAu.play().catch(() => toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); });
 document.addEventListener('click', e => { const im = e.target.closest?.('img.zoomImg'); if (!im) return; e.preventDefault(); e.stopPropagation();
   const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
   o.innerHTML = `<img src="${im.src}" alt="" style="max-width:96vw;max-height:92vh;border-radius:8px">`; o.onclick = () => o.remove(); document.body.appendChild(o); }, true);

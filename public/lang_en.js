@@ -15767,4 +15767,5 @@ Object.assign(window.LT_EN, {"บัพหมดแล้ว": "Buff ran out", "
 Object.assign(window.LT_EN, {"เครื่องนี้กระตุก เปิดโหมด 🖼️ ภาพเบาให้แล้ว · รีเฟรชหน้าเว็บ 1 ครั้งจะลื่นขึ้น (ปิดได้ที่ ⚙️)": "This device is stuttering, 🖼️ Light graphics is now on · refresh the page once to make it smoother (turn off in ⚙️)", "🖼️ ภาพเบา": "🖼️ Light graphics", "คอม/โน้ตบุ๊กกระตุก เปิดอันนี้ (โหลดหน้าใหม่)": "Computer stuttering? Turn this on (reloads the page)"});
 Object.assign(window.LT_EN, {"ลื่น กินการ์ดจอน้อย · ปิด = ภาพคมเต็ม แต่หนักเครื่อง (โหลดหน้าใหม่)": "Smooth, light on the graphics card · off = full sharp pictures but heavier (reloads the page)"});
 Object.assign(window.LT_EN, {"✏️ เลือกที่โชว์": "✏️ Pick what shows", "🛠️ อุปกรณ์ของฉัน{}": "🛠️ My gear{0}"});
+Object.assign(window.LT_EN, {"ฟังเสียง": "Listen", "เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง": "Could not play the voice, try again"});
 window.LT_RESET?.();
