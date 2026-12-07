@@ -2597,6 +2597,7 @@ function onAction() {
   if (near.type === 'gduse') {   // 🗺️ 📌 📮 open here; the rest the server does
     const g = me?.gang;
     if (near.u === 'plan') return FN.openDist();
+    if (near.u === 'store') return g?.role === 'mem' ? openPanel({ kind: 'gang', gtab: 'deco' }) : startPick();
     if (near.u === 'board') { if (g?.role === 'mem') return toast(g.note ? '📌 ' + g.note : 'ยังไม่มีประกาศ', '📌', true);
       const t = prompt('ประกาศถึงสมาชิกแก๊ง (ไม่เกิน 120 ตัว · เว้นว่าง = ลบ)', g?.note || ''); return t == null ? undefined : send({ t: 'gang', op: 'gdnote', text: t }); }
     if (near.u === 'mail') { const t = prompt('จดหมายถึงสมาชิกแก๊งทุกคน (ส่งได้ทุก 30 นาที)', ''); return t?.trim() ? send({ t: 'gang', op: 'gdmail', text: t }) : undefined; }
@@ -9380,6 +9381,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08glv10', d: '8 ธ.ค.', items: ['🏴 บ้านแก๊งอัปได้ถึง Lv.10 (ป้อมปราการ → ตำนานแห่งเมือง) ห้องฐานและสวนแก๊งกว้างขึ้นทุกเลเวล', '📦 โกดังแก๊ง (ลังไม้+ถังน้ำมัน) มีในสวนทุกฐาน ของแต่งที่ซื้อเข้าโกดัง กดที่โกดังหยิบมาวาง ย้ายโกดังได้', '🛋️ ของแต่งฐานซื้อได้ไม่จำกัดชิ้นแล้ว'] },
   { v: '2026-12-08hqlv', d: '8 ธ.ค.', items: ['🏴 ป้ายบนฐานแก๊งบอกเลเวลบ้านแก๊งด้วย อัปเกรดแล้วป้ายเปลี่ยนทันที'] },
   { v: '2026-12-08eye', d: '8 ธ.ค.', items: ['👁️ ปุ่มลูกตากดได้ 3 แบบ: ครั้งแรกซ่อนหน้าจอเหลือปุ่มเดิน+ปุ่มใช้งาน · ครั้งที่ 2 โหมดถ่ายรูปซ่อนหมด · ครั้งที่ 3 กลับมาเหมือนเดิม'] },
   { v: '2026-12-08gtag2', d: '8 ธ.ค.', items: ['🏴 กดดูโปรไฟล์ผู้เล่น เห็นชื่อแก๊งต่อท้ายชื่อแล้ว'] },
@@ -9873,7 +9875,7 @@ function gangPanel(p) {
     const own = mine.map(k => { const d = N[bk(k)], at = g.gp[k];
       return `<div class="item"><canvas data-spr="${spr(bk(k))}" width="64" height="54"></canvas><div class="nm">${esc(d?.[1] || k)}<small>${at ? '✅ วางแล้ว' : '📦 ในคลัง'}</small></div>${staff ? `<div class="grid2">${B(at ? '📍 ย้ายมาตรงที่ยืน' : '📍 วางตรงที่ยืน', { fn: 'gang', op: 'gdput', k }, 'primary')}${at ? B('🔄 กลับด้าน', { fn: 'gang', op: 'gdflip', k }) + B('📦 เก็บ', { fn: 'gang', op: 'gdstore', k }) : ''}${g.role === 'boss' ? B('♻️ ขายคืน', { fn: 'gang', op: 'gdsell', k }) : ''}</div>` : ''}</div>`; }).join('');
     const shop = (C?.list || []).filter(x => out(x[0]) === (sub === 'out')).map(([k, n, pr]) => `<div class="look fcard"><canvas data-spr="${spr(k)}" width="96" height="80"></canvas><small>${esc(n)}</small>${B(money(pr), { fn: 'gang', op: 'gdbuy', k }, 'good', g.role !== 'boss' || g.bank < pr)}</div>`).join('');
-    body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้าซื้อ/ขาย · รองหัวหน้าช่วยจัดได้) · คลัง ${money(g.bank)} · มี ${g.gd.length}/${C?.max || 80} ชิ้น · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
+    body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้าซื้อ/ขาย · รองหัวหน้าช่วยจัดได้) · คลัง ${money(g.bank)} · มี ${g.gd.length} ชิ้น (ไม่จำกัด) · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
       <div class="jobbox">✨ ความหรูฐาน <b>${g.lux || 0}/${g.luxMax || 30}</b>${bar(g.lux || 0, g.luxMax || 30, 'var(--acc)')}<small>ทุก 10,000 LC ของที่วางอยู่ = +1 · อยู่ในฐาน/สวนแก๊ง ความสุขค่อยๆ เพิ่มเหมือนอยู่บ้าน · กด 🛋️ พักแก๊งตอนอยู่ในฐาน ได้พลังงานเพิ่ม +${g.lux || 0}</small></div>
       <div class="tabs">${B('🏠 ในห้อง', { fn: 'gset', set: { gdt: 'in' } }, sub === 'in' ? 'primary' : '')}${B('🌳 สวน', { fn: 'gset', set: { gdt: 'out' } }, sub === 'out' ? 'primary' : '')}</div>
       ${staff && g.hq ? B('✋ แตะลากจัดฐาน (ต้องอยู่ในฐาน/สวนแก๊ง)', { fn: 'decoPick' }, 'primary big') : ''}${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`;
@@ -12378,7 +12380,7 @@ let placing = null, picking = false, decoBack = false, myFurnHit = [];
 // decorate mode without a piece in hand: tap something standing in your room to pick it up and move it
 // 🏴 our gang HQ room / garden (boss/vice may arrange it the same way as a home)
 const ghqHere = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y), g = me?.gang; return r && (r.rk === 'ghq' || r.gyard) && g?.hq && g.hq.sl === r.gs && g.role !== 'mem' ? r : null; };
-const gdName = k => window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[1] || 'ของแต่งฐาน';
+const gdName = k => k.split('#')[0] === 'gw01' ? 'โกดังแก๊ง' : window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[1] || 'ของแต่งฐาน';
 // 🎉 gang party: running / its bonus, or the start button (boss/vice) with why it can't start yet
 function gPartyBox(g) {
   const P = g.party; if (!P) return '';
@@ -12388,8 +12390,8 @@ function gPartyBox(g) {
   if (g.role === 'mem') return '';
   return B('🎉 จัดปาร์ตี้หมูกระทะ (' + money(P.cost) + ')', { fn: 'gang', op: 'gdparty' }, 'primary', !!P.why) + (P.why ? `<div class="sub">${esc(P.why)}</div>` : '<div class="sub">สมาชิกที่เข้าฐานระหว่างปาร์ตี้ 30 นาที ได้เงินงาน +5% บวกคนละ 1% (สูงสุด 15%) ไปจนจบปาร์ตี้แล้วอีก 1 ชม.</div>');
 }
-const GDU = { sit: ['🛋️', 'นั่งพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'], game: ['🕹️', 'เล่นเกม (ฟรี · ได้แต้มแก๊ง)'], plan: ['🗺️', 'ดูแผนชิงย่าน'], board: ['📌', 'บอร์ดประกาศแก๊ง'], mail: ['📮', 'ส่งจดหมายถึงทั้งแก๊ง'] };
-const gdSpr = k => { const b = k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
+const GDU = { sit: ['🛋️', 'นั่งพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'], game: ['🕹️', 'เล่นเกม (ฟรี · ได้แต้มแก๊ง)'], plan: ['🗺️', 'ดูแผนชิงย่าน'], board: ['📌', 'บอร์ดประกาศแก๊ง'], mail: ['📮', 'ส่งจดหมายถึงทั้งแก๊ง'], store: ['📦', 'เปิดโกดังแก๊ง'] };
+const gdSpr = k => { const b = k.split('#')[0] === 'gw01' ? 'gi34' : k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
 function startPick() {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (ghqHere()) { if (!window.__gdc) send({ t: 'gang', op: 'gdcat' }); closePanel(); picking = true; decoBack = true; placeMode(true);
@@ -12418,8 +12420,8 @@ function decoTray() {
     el.querySelectorAll('.dtA').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.a === 'rot') rotHeld(); else $('#' + b.dataset.a)?.click(); }); return;
   }
   const yard = !!r.yard, groups = new Map();
-  if (gq) for (const k of me.gang.gd || []) { if (me.gang.gp?.[k] || (k[1] === 'g') !== !!gq.gyard) continue; const b = k.split('#')[0]; (groups.get(b) || groups.set(b, []).get(b)).push(k); }
-  if (gq) { const list = [...groups], html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 คลังแก๊ง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}"><canvas data-spr="${gdSpr(b)}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(gdName(b))}</small></div>`).join('') : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่หน้าแก๊ง → 🛋️ แต่งฐาน</span>');
+  if (gq) for (const k of me.gang.gd || []) { if (me.gang.gp?.[k] || /^g[gw]/.test(k) !== !!gq.gyard) continue; const b = k.split('#')[0]; (groups.get(b) || groups.set(b, []).get(b)).push(k); }
+  if (gq) { const list = [...groups], html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 โกดังแก๊ง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}"><canvas data-spr="${gdSpr(b)}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(gdName(b))}</small></div>`).join('') : '<span class="dte">ของในโกดังวางหมดแล้ว · ซื้อเพิ่มที่หน้าแก๊ง → 🛋️ แต่งฐาน</span>');
     groups.clear(); for (const [b, ks] of list) groups.set(b, ks); el.classList.remove('hidden'); if (trayTouch || el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html; return trayBind(el); }
   for (const k of new Set(me.furniture || [])) { const f = G.shop.furniture[fbase(k)]; if (!f || furnPos(h, k) || (f.tile && !yard)) continue; const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
   const fits = b => (G.shop.furniture[b].cat === 'garden') === yard;
@@ -12460,9 +12462,9 @@ function pickTap(wx, wy) {
 function startPlace(k) {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
   { const gq = ghqHere(); if (gq) {   // 🏴 a gang HQ piece: same drag-to-move, saved on the gang
-    if ((k[1] === 'g') !== !!gq.gyard) return toast(k[1] === 'g' ? 'ของชิ้นนี้วางได้ในสวนแก๊งเท่านั้น' : 'ของชิ้นนี้วางได้ในห้องฐานเท่านั้น', '🏴', false);
+    const out = /^g[gw]/.test(k); if (out !== !!gq.gyard) return toast(out ? 'ของชิ้นนี้วางได้ในสวนแก๊งเท่านั้น' : 'ของชิ้นนี้วางได้ในห้องฐานเท่านั้น', '🏴', false);
     closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');
-    const p0 = me.gang.gp?.[k], kind = window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[3], bx = gq.gyard ? [1.5, gq.w - 1.5, 1.6, gq.h - 1.6] : [1.5, gq.w - 1.5, kind === 'wall' ? 1.4 : 2.2, gq.h - 1.4];   // same edges as server/gdecor.js spot()
+    const p0 = me.gang.gp?.[k], kind = window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[3], [x0, y0, fw, fh] = me.gang.fit?.[gq.gyard ? 1 : 0] || [0, 0, gq.w, gq.h], bx = [x0 + 1.5, x0 + fw - 1.5, y0 + (gq.gyard ? 1.6 : kind === 'wall' ? 1.4 : 2.2), y0 + fh - (gq.gyard ? 1.6 : 1.4)];   // same edges as server/gdecor.js spot()
     placing = { g: 1, k, fl: gq.gyard ? 9 : 1, flip: +p0?.[3] || 0, bx, x: p0 ? p0[1] : clamp(Math.round((m.x - gq.x) * 2) / 2, bx[0], bx[1]), y: p0 ? p0[2] : clamp(Math.round((m.y - gq.y - .6) * 2) / 2, bx[2], bx[3]) };
     return placeBar(k); } }
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);

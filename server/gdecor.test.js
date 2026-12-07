@@ -11,17 +11,18 @@ ok('only the boss with money buys', () => {
 });
 ok('second copy gets #2', () => assert.strictEqual(G.newKey(['gi05'], 'gi05'), 'gi05#2'));
 ok('spot: room vs garden, clamped', () => {
-  assert.deepStrictEqual(G.spot('gi01', 5, 5), [1, 5, 5]);
-  assert.strictEqual(G.spot('gi01', 30, 5), null);
-  assert.deepStrictEqual(G.spot('gg01#2', 30, 20), [9, 30, 20]);
-  assert.deepStrictEqual(G.spot('gi01', 1.2, 1.2), [1, 1.5, 2.25]);
+  assert.deepStrictEqual(G.spot('gi01', 14, 15, 1), [1, 14, 15]);         // Lv.1 room = x 9..35, y 10..26
+  assert.strictEqual(G.spot('gi01', 5, 15, 1), null);                       // walled off at Lv.1
+  assert.deepStrictEqual(G.spot('gi01', 5, 15, 10), [1, 5, 15]);            // open at Lv.10
+  assert.deepStrictEqual(G.spot('gg01#2', 39, 32, 1), [9, 39, 32]);
+  assert.deepStrictEqual(G.spot('gi01', 10.2, 11.2, 1), [1, 10.5, 12.25]);
 });
 ok('sell back half', () => assert.strictEqual(G.back('gi01#3'), 11000));
 ok('bank: buy takes the price, sell back gives half, vice may arrange but not sell', () => {
   const g = { bank: 50000, hq: { sl: 2 } };
   assert.ok(G.apply(g, 'boss', { op: 'gdbuy', k: 'gi01' }).ok); assert.strictEqual(g.bank, 28000); assert.deepStrictEqual(g.gd, ['gi01']);
   assert.ok(G.apply(g, 'vice', { op: 'gdbuy', k: 'gi02' }).err); assert.strictEqual(g.bank, 28000);
-  assert.strictEqual(G.apply(g, 'vice', { op: 'gdput', k: 'gi01', x: 5, y: 5 }, { gs: 2, out: false, x: 5, y: 6 }).ok, ''); assert.deepStrictEqual(g.gp.gi01, [1, 5, 5, 0]);
+  assert.strictEqual(G.apply(g, 'vice', { op: 'gdput', k: 'gi01', x: 14, y: 15 }, { gs: 2, out: false, x: 14, y: 16 }).ok, ''); assert.deepStrictEqual(g.gp.gi01, [1, 14, 15, 0]);
   assert.ok(G.apply(g, 'vice', { op: 'gdput', k: 'gi01', x: 5, y: 5 }, { gs: 3, out: false, x: 5, y: 6 }).err);   // someone else's HQ
   assert.ok(G.apply(g, 'mem', { op: 'gdstore', k: 'gi01' }).err);
   assert.ok(G.apply(g, 'vice', { op: 'gdsell', k: 'gi01' }).err); assert.strictEqual(g.bank, 28000);
@@ -68,4 +69,26 @@ ok('party pay: guests only, grows with guests, ends an hour after', () => {
   assert.strictEqual(G.partyPay(g, 'a', 1000 + 3600e3 + 1), 0);
   assert.strictEqual(G.partyPay({ party: { until: 1e9, who: Array(50).fill('a') } }, 'a', 0), G.PARTY.max);
   assert.strictEqual(G.partyPay(null, 'a', 0), 0);
+});
+ok('house level: rooms grow to the whole slot, nested, door fixed', () => {
+  assert.deepStrictEqual(G.fit(1, false), [9, 10, 26, 16]); assert.deepStrictEqual(G.fit(10, false), [0, 0, 44, 26]);
+  assert.deepStrictEqual(G.fit(1, true), [9, 12, 32, 26]); assert.deepStrictEqual(G.fit(10, true), [0, 0, 50, 38]);
+  for (let lv = 2; lv <= 10; lv++) for (const out of [false, true]) { const a = G.fit(lv - 1, out), b = G.fit(lv, out);
+    assert.ok(b[0] <= a[0] && b[1] <= a[1] && b[0] + b[2] >= a[0] + a[2] && b[1] + b[3] === a[1] + a[3]); }
+  const t = G.tiles(1, false); assert.strictEqual(t.length, 26); assert.strictEqual(t[25].slice(21, 23), 'DD'); assert.strictEqual(t[11][10], 'i'); assert.strictEqual(t[11][9], '#');
+  const y = G.tiles(10, true); assert.strictEqual(y[0][0], 'T'); assert.strictEqual(y[1][1], '.');
+});
+ok('old saves move into the Lv.1 part once', () => {
+  const g = { gp: { gi01: [1, 5, 5, 0], gg01: [9, 10, 10, 1] } };
+  assert.ok(G.migrate(g)); assert.deepStrictEqual(g.gp.gi01, [1, 14, 15, 0]); assert.deepStrictEqual(g.gp.gg01, [9, 19, 22, 1]);
+  assert.ok(!G.migrate(g)); assert.deepStrictEqual(g.gp.gi01, [1, 14, 15, 0]);
+});
+ok('no piece limit', () => { const g = { bank: 1e9, gd: Array.from({ length: 200 }, (_, i) => 'gi09#' + i) }; assert.strictEqual(G.buyWhy(g, 'boss', 'gi09'), null); });
+ok('warehouse: given once, movable, never stored/sold/bought', () => {
+  const g = { bank: 1e6, hq: { sl: 0 }, lvl: 1 };
+  assert.ok(G.ensureWh(g)); assert.ok(!G.ensureWh(g)); assert.deepStrictEqual(g.gd, ['gw01']); assert.strictEqual(g.gp.gw01[0], 9);
+  assert.ok(G.spot('gw01', 20, 20, 1));
+  assert.ok(G.apply(g, 'boss', { op: 'gdstore', k: 'gw01' }).err); assert.ok(G.apply(g, 'boss', { op: 'gdsell', k: 'gw01' }).err); assert.ok(g.gp.gw01);
+  assert.ok(G.buyWhy(g, 'boss', 'gw01')); assert.strictEqual(G.lux(g), 0);
+  assert.strictEqual(G.useOf(g, 'gw01', { gs: 0, out: true, x: 37, y: 35 }).u, 'store');
 });

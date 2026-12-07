@@ -77,25 +77,53 @@ const LIST = [
   ["gg36", "ที่จอดมอเตอร์ไซค์หน้าสวน", 15000],
 ];
 const DEC = Object.fromEntries(LIST.map(([k, n, p, kind]) => [k, { k, n, p, kind: kind || '', out: k[1] === 'g' }]));
-const MAX = 80, ROOM = { w: 26, h: 16 }, YARD = { w: 32, h: 26 };
+// 📦 the gang warehouse (crates + oil drums picture): every HQ gets one in its garden, free; bought pieces wait in it.
+// It can be moved like any piece but never stored or sold. Not in the shop list.
+const WH = 'gw01'; DEC[WH] = { k: WH, n: 'โกดังแก๊ง', p: 0, kind: '', out: true };
+function ensureWh(g) {
+  g.gd = g.gd || []; g.gp = g.gp || {}; let ch = false;
+  if (!g.gd.includes(WH)) { g.gd.push(WH); ch = true; }
+  if (!g.gp[WH]) { g.gp[WH] = [9, 37, 34, 0]; ch = true; }   // bottom right of the Lv.1 garden, beside the way in
+  return ch;
+}
+const MAX = Infinity;   // no limit on pieces (user-set 7 Dec)
+// 🏠 how big the room / garden is at gang house level lv (1..10): Lv.1 = the old 26x16 room, 32x26 garden; Lv.10 = the whole slot
+const MAXR = [44, 26], MAXY = [50, 38];
+const size = (lv, out) => { const k = Math.max(0, Math.min(9, (lv | 0) - 1)); return out ? [32 + 2 * k, 26 + Math.round(k * 12 / 9)] : [26 + 2 * k, 16 + Math.round(k * 10 / 9)]; };
+// the open part of the slot at lv: [x0, y0, w, h] relative to the slot, bottom-centred (the door and gates never move)
+function fit(lv, out) { const [w, h] = size(lv, out), [MW, MH] = out ? MAXY : MAXR; return [Math.floor((MW - w) / 2), MH - h, w, h]; }
+// the slot's tiles at lv, as rows of map chars: room = walls round a wooden floor + the door; garden = grass inside a hedge
+function tiles(lv, out) {
+  const [x0, y0, w, h] = fit(lv, out), [MW, MH] = out ? MAXY : MAXR, mx = MW / 2, rows = [];
+  for (let j = 0; j < MH; j++) { let r = '';
+    for (let i = 0; i < MW; i++) r += i > x0 && i < x0 + w - 1 && j > y0 && j < y0 + h - 1 ? (out ? '.' : 'i') : !out && j === MH - 1 && (i === mx - 1 || i === mx) ? 'D' : out ? 'T' : '#';
+    rows.push(r); }
+  return rows;
+}
+// old saves: pieces were placed in a 26x16 room / 32x26 garden at the slot's corner; now that part sits bottom-centred
+function migrate(g) {
+  if (g.gpv === 2) return false;
+  const [rx, ry] = fit(1, false), [yx, yy] = fit(1, true);
+  for (const p of Object.values(g.gp || {})) { const out = p[0] === 9; p[1] += out ? yx : rx; p[2] += out ? yy : ry; }
+  g.gpv = 2; return true;
+}
 const base = k => String(k).split('#')[0];
 // why the gang can't buy this (null = it can). Only the boss spends the bank (like upgrades and the HQ itself)
 function buyWhy(g, role, k) {
-  const d = DEC[k]; if (!d) return 'ไม่มีของชิ้นนี้';
+  const d = DEC[k]; if (!d || k === WH) return 'ไม่มีของชิ้นนี้';
   if (role !== 'boss') return 'เฉพาะหัวหน้าแก๊งใช้เงินคลังได้';
-  if ((g.gd || []).length >= MAX) return `ของแต่งฐานเต็มแล้ว (${MAX} ชิ้น)`;
   if ((g.bank || 0) < d.p) return `เงินคลังไม่พอ (ต้องใช้ ${d.p.toLocaleString()} LC)`;
   return null;
 }
 // the next free key for one more of k: 'gi05', 'gi05#2', ...
 function newKey(gd, k) { let n = 1, key = k; while (gd.includes(key)) key = k + '#' + ++n; return key; }
 // where a piece may stand: x, y relative to the room/garden; returns [fl, x, y] or null
-function spot(k, rx, ry) {
+function spot(k, rx, ry, lv) {
   const d = DEC[base(k)]; if (!d || !Number.isFinite(rx) || !Number.isFinite(ry)) return null;
-  const A = d.out ? YARD : ROOM, y0 = top(k);
-  if (rx < 1 || rx > A.w - 1 || ry < 1 || ry > A.h - 1) return null;
+  const [x0, y0, w, h] = fit(lv, d.out), t = top(k);
+  if (rx < x0 + 1 || rx > x0 + w - 1 || ry < y0 + 1 || ry > y0 + h - 1) return null;
   const r = v => Math.round(v * 4) / 4;
-  return [d.out ? 9 : 1, r(Math.max(1.5, Math.min(A.w - 1.5, rx))), r(Math.max(y0, Math.min(A.h - (d.out ? 1.6 : 1.4), ry)))];
+  return [d.out ? 9 : 1, r(Math.max(x0 + 1.5, Math.min(x0 + w - 1.5, rx))), r(Math.max(y0 + t, Math.min(y0 + h - (d.out ? 1.6 : 1.4), ry)))];
 }
 // sold back: half of the price into the gang bank
 const back = k => Math.floor((DEC[base(k)]?.p || 0) / 2);
@@ -108,14 +136,15 @@ function apply(g, role, m, at) {
   const k = String(m.k || '');
   if (m.op === 'gdbuy') { const err = buyWhy(g, role, k); if (err) return { err }; const d = DEC[k];
     const where = d.out ? ' (สวน)' : '';
-    g.bank -= d.p; g.gd.push(newKey(g.gd, k)); return { ok: say('ซื้อ{}ด้วยเงินคลังแก๊ง ({}) · ไปวางในฐาน{}ได้เลย', d.n, fmt(d.p), where) }; }
+    g.bank -= d.p; g.gd.push(newKey(g.gd, k)); return { ok: say('ซื้อ{}ด้วยเงินคลังแก๊ง ({}) · ของเข้าโกดังแก๊งแล้ว ไปหยิบมาวางในฐาน{}ได้เลย', d.n, fmt(d.p), where) }; }
   if (!g.gd.includes(k)) return { err: '' };
   if (role === 'mem') return { err: 'เฉพาะหัวหน้า/รองหัวหน้าแก๊งจัดฐานได้' };
   if (m.op === 'gdput') {
     const d = DEC[base(k)]; if (!at || g.hq?.sl == null || at.gs !== g.hq.sl || at.out !== d.out) return { err: d.out ? 'ของในสวน: เข้าไปยืนในสวนแก๊งก่อน' : 'ของในห้อง: เข้าไปยืนในฐานแก๊งก่อน' };
-    const p = m.x != null ? spot(k, +m.x, +m.y) : spot(k, at.x, at.y - .6); if (!p) return { err: 'วางตรงนี้ไม่ได้' };
+    const p = m.x != null ? spot(k, +m.x, +m.y, g.lvl) : spot(k, at.x, at.y - .6, g.lvl); if (!p) return { err: 'วางตรงนี้ไม่ได้' };
     g.gp[k] = [...p, m.flip ? 1 : 0]; return { ok: '' };
   }
+  if (base(k) === WH && (m.op === 'gdstore' || m.op === 'gdsell')) return { err: 'โกดังแก๊งเก็บหรือขายไม่ได้ ย้ายที่ได้อย่างเดียว' };
   if (m.op === 'gdstore') { delete g.gp[k]; return { ok: '' }; }
   if (m.op === 'gdflip') { if (g.gp[k]) g.gp[k][3] = g.gp[k][3] ? 0 : 1; return { ok: '' }; }
   if (m.op === 'gdsell') { if (role !== 'boss') return { err: 'เฉพาะหัวหน้าแก๊งขายคืนได้' };
@@ -132,7 +161,7 @@ const lux = g => Math.min(LUX_MAX, Math.floor(Object.keys(g?.gp || {}).reduce((s
 // drink / food = cheap, paid into the gang bank, fun = happiness (once per 10 min)
 const USE = {};
 for (const [u, ks] of [['sit', 'gi01 gi02 gi09 gg02 gg03 gg05 gg07 gg08'], ['drink', 'gi04 gi06 gi32 gi35 gg09'], ['food', 'gg04'], ['fun', 'gi14 gi24 gi33 gg06'],
-  ['game', 'gi05 gi07 gi23'], ['plan', 'gi08 gi19'], ['board', 'gg26'], ['mail', 'gg35']]) for (const k of ks.split(' ')) USE[k] = u;
+  ['game', 'gi05 gi07 gi23'], ['plan', 'gi08 gi19'], ['board', 'gg26'], ['mail', 'gg35'], ['store', WH]]) for (const k of ks.split(' ')) USE[k] = u;
 // 🕹️ game pieces play a town mini-game for free: score -> gang points (5 plays a day), and a weekly gang record per game
 const GAME = { gi05: 'hockey', gi07: 'race', gi23: 'darts' }, GP = { day: 5, per: 40 };
 // the checked score of a mini-game G0 (an ARCADE game has rate, a FAIR one not) played for secs: { sc, ok }
@@ -165,4 +194,4 @@ function useOf(g, k, at) {
   if (Math.hypot(at.x - p[1], at.y - p[2]) > UC.near + (DEC[base(k)].kind === 'wall' ? .8 : 0)) return { err: 'เดินเข้าไปใกล้ๆ ก่อน' };
   return { u, x: p[1], y: p[2], n: DEC[base(k)].n };
 }
-module.exports = { LIST, DEC, MAX, LUX_MAX, USE, UC, GAME, GP, PARTY, gameScore, gamePts, partyWhy, partyPay, base, buyWhy, newKey, spot, back, apply, top, lux, useOf };
+module.exports = { LIST, DEC, WH, ensureWh, MAX, MAXR, MAXY, size, fit, tiles, migrate, LUX_MAX, USE, UC, GAME, GP, PARTY, gameScore, gamePts, partyWhy, partyPay, base, buyWhy, newKey, spot, back, apply, top, lux, useOf };
