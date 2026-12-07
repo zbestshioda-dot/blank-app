@@ -36,6 +36,8 @@ const fake = () => { const r = { code: 0, body: null, writeHead(c) { r.code = c;
   assert.ok(vu.includes('/text-to-speech/FV'));   // no old-woman voice set → woman voice
   r = fake(); T.handle({ method: 'GET', url: '/api/tts?g=mo&c=monk&t=w' }, r, '/api/tts', { ...o, voices: { m: 'v', mo: 'OLD', c_monk: 'MONK' }, fetch: async u => { vu = u; return { ok: true, arrayBuffer: async () => Buffer.from('M') }; } }); await r.p;
   assert.ok(vu.includes('/text-to-speech/MONK'));   // locked character voice
+  const got = []; for (const n of [0, 1, 2]) { r = fake(); T.handle({ method: 'GET', url: `/api/tts?g=m&n=${n}&t=p${n}` }, r, '/api/tts', { ...o, voices: { m: ['A', 'B'] }, fetch: async u => { got.push(u.split('/').pop().split('?')[0]); return { ok: true, arrayBuffer: async () => Buffer.from('P') }; } }); await r.p; }
+  assert.deepStrictEqual(got, ['A', 'B', 'A']);   // pool hands out voices in turn
   r = fake(); T.handle({ method: 'GET', url: '/api/tts?t=bad' }, r, '/api/tts', { ...o, fetch: async () => ({ ok: false, status: 401 }) }); await r.p;
   assert.strictEqual(r.code, 502);
   fs.rmSync(dir, { recursive: true });

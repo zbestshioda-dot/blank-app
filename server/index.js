@@ -13,6 +13,11 @@ const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
 const TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
+const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each NPC sounds different (ELEVENLABS_VOICE_<group> / ELEVENLABS_VOICES override)
+  m: ['pNInz6obpgDQGcFmaJgB', 'CwhRBWXzGAHq8TQ4Fs17', 'IKne3meq5aSn9XLyUdCD', 'JBFqnCBsd6RMkjVDRZzb', 'N2lVS1w4EtoT3dr4eOWO', 'cjVigY5qzO86Huf0OWal', 'nPczCjzI2devNBz1zQrb', 'onwK4e9ZLuTAKqWW03F9'],
+  f: ['21m00Tcm4TlvDq8ikWAM', 'EXAVITQu4vr4xnZSPCtt', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'cgSgspJ2msm6clMCkdW9', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
+  fo: ['XrExE9yKIg1WjnnlVkGX'], mo: ['pqHfZKP75CvOlQylNhV4', 'nPczCjzI2devNBz1zQrb', 'JBFqnCBsd6RMkjVDRZzb', 'onwK4e9ZLuTAKqWW03F9'], my: ['TX3LPaxmHKxFdv7VOQHJ', 'bIHbv24MWmeRgasZH58o'],
+};
 const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
 const GYMBEAT = require('./gymbeat');
 const HOP = require('./hop');
@@ -9512,7 +9517,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': mt[1], 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(Buffer.from(mt[2], 'base64'));
   }
   if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name, stats: adminStats })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
-  if (TTS.handle(req, res, url, { apiKey: process.env.ELEVENLABS_API_KEY, voices: { m: 'pNInz6obpgDQGcFmaJgB', f: '21m00Tcm4TlvDq8ikWAM', mo: 'pqHfZKP75CvOlQylNhV4', my: 'TxGEqnHWrfWFTfGW9XjX', ...Object.fromEntries(['m', 'f', 'mo', 'fo', 'my', 'fy'].map(k => [k, process.env['ELEVENLABS_VOICE_' + k.toUpperCase()]]).filter(e => e[1])), ...Object.fromEntries(String(process.env.ELEVENLABS_VOICES || '').split(',').map(x => x.split('=').map(y => y.trim())).filter(e => e[0] && e[1]).map(([k, v]) => ['c_' + k, v])) }, model: process.env.ELEVENLABS_MODEL || 'eleven_v3',
+  if (TTS.handle(req, res, url, { apiKey: process.env.ELEVENLABS_API_KEY, voices: { ...TTS_POOL, ...Object.fromEntries(['m', 'f', 'mo', 'fo', 'my', 'fy'].map(k => [k, process.env['ELEVENLABS_VOICE_' + k.toUpperCase()]]).filter(e => e[1])), ...Object.fromEntries(String(process.env.ELEVENLABS_VOICES || '').split(',').map(x => x.split('=').map(y => y.trim())).filter(e => e[0] && e[1]).map(([k, v]) => ['c_' + k, v])) }, model: process.env.ELEVENLABS_MODEL || 'eleven_v3',
     dir: path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), 'tts'), cap: +process.env.TTS_DAILY || 20000, lim: ttsLim, now, fetch,
     ip: String(req.headers['fly-client-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim() })) return;   // 🔊 NPC voice
   if (url === '/api/loginhelp' && req.method === 'POST') {   // 🆘 can't get in / forgot PIN, sent from the login page (rules in loginhelp.js)
