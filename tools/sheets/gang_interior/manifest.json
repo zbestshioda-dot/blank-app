@@ -1,0 +1,1190 @@
+{
+  "pack": "lifetown-gang-interior-decor-pack",
+  "version": "1.0",
+  "style": "32-bit 2D pixel art RPG front-facing 3/4 orthogonal interior decorations for customizable wide Gang HQ maps",
+  "total_items": 36,
+  "master_spritesheet_transparent": "gang_interior_decor_spritesheet.png",
+  "master_spritesheet_magenta": "gang_interior_decor_spritesheet_magenta.png",
+  "master_grid": {
+    "cols": 6,
+    "rows": 6,
+    "cell_width": 256,
+    "cell_height": 256
+  },
+  "categories": [
+    {
+      "id": "lounge_furniture",
+      "name_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "sheet": "sheets/sheet_01_lounge_furniture.png"
+    },
+    {
+      "id": "gang_themes",
+      "name_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "sheet": "sheets/sheet_02_gang_themes.png"
+    },
+    {
+      "id": "wall_decor",
+      "name_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "sheet": "sheets/sheet_03_wall_decor.png"
+    },
+    {
+      "id": "rugs_props",
+      "name_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "sheet": "sheets/sheet_04_rugs_props.png"
+    }
+  ],
+  "items": [
+    {
+      "index": 0,
+      "id": "01_boss_throne",
+      "file": "items/01_boss_throne.png",
+      "name_th": "เก้าอี้หัวหน้าแก๊ง",
+      "name_en": "Boss Executive Throne",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 1,
+      "id": "02_velvet_sofa",
+      "file": "items/02_velvet_sofa.png",
+      "name_th": "โซฟากำมะหยี่แก๊ง",
+      "name_en": "Crimson Velvet Gang Sofa",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 2,
+      "id": "03_meeting_table",
+      "file": "items/03_meeting_table.png",
+      "name_th": "โต๊ะประชุมแก๊งยาว",
+      "name_en": "Mahogany Meeting Table",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 3,
+      "id": "04_coffee_table_tea",
+      "file": "items/04_coffee_table_tea.png",
+      "name_th": "โต๊ะกลางชุดชาไทย",
+      "name_en": "Coffee Table & Thai Tea Set",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 3,
+        "row": 0,
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 4,
+      "id": "05_pool_table",
+      "file": "items/05_pool_table.png",
+      "name_th": "โต๊ะพูลบิลเลียด",
+      "name_en": "Billiard Pool Table",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 4,
+        "row": 0,
+        "x": 1024,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 5,
+      "id": "06_bar_counter",
+      "file": "items/06_bar_counter.png",
+      "name_th": "เคาน์เตอร์บาร์เครื่องดื่ม",
+      "name_en": "Wood & Brass Bar Counter",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 5,
+        "row": 0,
+        "x": 1280,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 6,
+      "id": "07_arcade_cabinet",
+      "file": "items/07_arcade_cabinet.png",
+      "name_th": "ตู้เกมอาเขต",
+      "name_en": "Retro Arcade Cabinet",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "gang_affinity": "cyber_arcade",
+      "master_sheet": {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 7,
+      "id": "08_command_pc_desk",
+      "file": "items/08_command_pc_desk.png",
+      "name_th": "โต๊ะคอมบัญชาการ",
+      "name_en": "Dual-Monitor Command PC Desk",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "cyber_arcade",
+      "master_sheet": {
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 8,
+      "id": "09_bar_stool",
+      "file": "items/09_bar_stool.png",
+      "name_th": "เก้าอี้บาร์หนังแดง",
+      "name_en": "Crimson Bar Stool",
+      "category": "lounge_furniture",
+      "category_th": "เฟอร์นิเจอร์หลักและโซนนั่งเล่น",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 1
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_lounge_furniture.png",
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 9,
+      "id": "10_golden_tiger_statue",
+      "file": "items/10_golden_tiger_statue.png",
+      "name_th": "รูปปั้นเสือทองแท่นแดง",
+      "name_en": "Golden Tiger Statue",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "tiger_market",
+      "master_sheet": {
+        "col": 3,
+        "row": 1,
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 10,
+      "id": "11_sport_motorcycle",
+      "file": "items/11_sport_motorcycle.png",
+      "name_th": "มอเตอร์ไซค์ซิ่งตั้งโชว์",
+      "name_en": "Custom Sport Motorcycle Display",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "gang_affinity": "neon_biker",
+      "master_sheet": {
+        "col": 4,
+        "row": 1,
+        "x": 1024,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 11,
+      "id": "12_treasure_chest",
+      "file": "items/12_treasure_chest.png",
+      "name_th": "หีบสมบัติทองคำและหยก",
+      "name_en": "Gold & Jade Treasure Chest",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "dragon_port",
+      "master_sheet": {
+        "col": 5,
+        "row": 1,
+        "x": 1280,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 12,
+      "id": "13_cyber_server_rack",
+      "file": "items/13_cyber_server_rack.png",
+      "name_th": "ตู้เซิร์ฟเวอร์ไซเบอร์",
+      "name_en": "Cyber Server Rack Tower",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "gang_affinity": "cyber_arcade",
+      "master_sheet": {
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 13,
+      "id": "14_vip_champagne_tower",
+      "file": "items/14_vip_champagne_tower.png",
+      "name_th": "หอแชมเปญ VIP",
+      "name_en": "VIP Champagne Tower & Rope",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "velvet_night",
+      "master_sheet": {
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 14,
+      "id": "15_potted_sakura_tree",
+      "file": "items/15_potted_sakura_tree.png",
+      "name_th": "ต้นซากุระในกระถาง",
+      "name_en": "Potted Sakura Blossom Tree",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "sakura_breeze",
+      "master_sheet": {
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 15,
+      "id": "16_trophy_cabinet",
+      "file": "items/16_trophy_cabinet.png",
+      "name_th": "ตู้โชว์ถ้วยรางวัลแก๊ง",
+      "name_en": "Gang Trophy Display Cabinet",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 3,
+        "row": 2,
+        "x": 768,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 16,
+      "id": "17_gang_vault_safe",
+      "file": "items/17_gang_vault_safe.png",
+      "name_th": "ตู้เซฟกองกลางแก๊ง",
+      "name_en": "Heavy Steel Gang Vault Safe",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 4,
+        "row": 2,
+        "x": 1024,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 17,
+      "id": "18_gear_display_rack",
+      "file": "items/18_gear_display_rack.png",
+      "name_th": "ชั้นวางอุปกรณ์และหมวกกันน็อก",
+      "name_en": "Gang Gear & Helmet Rack",
+      "category": "gang_themes",
+      "category_th": "ของตกแต่งเอกลักษณ์ประจำแก๊งและสมบัติ",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 5,
+        "row": 2,
+        "x": 1280,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_gang_themes.png",
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 18,
+      "id": "19_strategy_war_map",
+      "file": "items/19_strategy_war_map.png",
+      "name_th": "บอร์ดวางแผนและแผนที่เมือง",
+      "name_en": "Gang Strategy War Map Board",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 0,
+        "row": 3,
+        "x": 0,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 19,
+      "id": "20_gang_crest_banner",
+      "file": "items/20_gang_crest_banner.png",
+      "name_th": "ธงตราประจำแก๊งแขวนผนัง",
+      "name_en": "Crimson & Gold Gang Banner",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 1,
+        "row": 3,
+        "x": 256,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 20,
+      "id": "21_red_lantern_string",
+      "file": "items/21_red_lantern_string.png",
+      "name_th": "โคมไฟแดงจีน-ไทยแขวนผนัง",
+      "name_en": "Red Thai-Chinese Lantern String",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 1
+      },
+      "gang_affinity": "tiger_market",
+      "master_sheet": {
+        "col": 2,
+        "row": 3,
+        "x": 512,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 21,
+      "id": "22_neon_crown_sign",
+      "file": "items/22_neon_crown_sign.png",
+      "name_th": "ป้ายไฟนีออนมงกุฎสายฟ้า",
+      "name_en": "Neon Crown & Lightning Sign",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 1
+      },
+      "gang_affinity": "velvet_night",
+      "master_sheet": {
+        "col": 3,
+        "row": 3,
+        "x": 768,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 22,
+      "id": "23_dartboard_cabinet",
+      "file": "items/23_dartboard_cabinet.png",
+      "name_th": "กระดานปาเป้าติดผนัง",
+      "name_en": "Wooden Dartboard Cabinet",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 4,
+        "row": 3,
+        "x": 1024,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 23,
+      "id": "24_wall_flatscreen_tv",
+      "file": "items/24_wall_flatscreen_tv.png",
+      "name_th": "ทีวีจอยักษ์ติดผนัง",
+      "name_en": "Large Wall-Mounted TV",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 5,
+        "row": 3,
+        "x": 1280,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 24,
+      "id": "25_wooden_bookshelf",
+      "file": "items/25_wooden_bookshelf.png",
+      "name_th": "ชั้นวางหนังสือและบัญชีแก๊ง",
+      "name_en": "Tall Wooden Bookshelf",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 0,
+        "row": 4,
+        "x": 0,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 25,
+      "id": "26_dragon_wall_painting",
+      "file": "items/26_dragon_wall_painting.png",
+      "name_th": "ภาพวาดมังกรทองกรอบทอง",
+      "name_en": "Gold-Framed Dragon Painting",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "dragon_port",
+      "master_sheet": {
+        "col": 1,
+        "row": 4,
+        "x": 256,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 26,
+      "id": "27_wall_air_conditioner",
+      "file": "items/27_wall_air_conditioner.png",
+      "name_th": "แอร์ติดผนังสไตล์ไทย",
+      "name_en": "Wall Air Conditioner Unit",
+      "category": "wall_decor",
+      "category_th": "ของแขวนผนัง ป้ายไฟ และชั้นวาง",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 1
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 2,
+        "row": 4,
+        "x": 512,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_wall_decor.png",
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 27,
+      "id": "28_ornate_red_carpet",
+      "file": "items/28_ornate_red_carpet.png",
+      "name_th": "พรมแดงลายทองขนาดใหญ่",
+      "name_en": "Ornate Red & Gold Carpet Rug",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_rug",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 3,
+        "row": 4,
+        "x": 768,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 28,
+      "id": "29_modern_dark_rug",
+      "file": "items/29_modern_dark_rug.png",
+      "name_th": "พรมโมเดิร์นสีกรมท่า-เขียว",
+      "name_en": "Modern Geometric Dark Rug",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_rug",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 4,
+        "row": 4,
+        "x": 1024,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 29,
+      "id": "30_brass_floor_lamp",
+      "file": "items/30_brass_floor_lamp.png",
+      "name_th": "โคมไฟตั้งพื้นทองเหลือง",
+      "name_en": "Brass Standing Floor Lamp",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 5,
+        "row": 4,
+        "x": 1280,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 30,
+      "id": "31_potted_monstera_palm",
+      "file": "items/31_potted_monstera_palm.png",
+      "name_th": "ต้นมอนสเตอร่าและปาล์มกระถาง",
+      "name_en": "Potted Monstera & Palm Plant",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 0,
+        "row": 5,
+        "x": 0,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 31,
+      "id": "32_vending_machine",
+      "file": "items/32_vending_machine.png",
+      "name_th": "ตู้กดน้ำและขนมอัตโนมัติ",
+      "name_en": "Drink & Snack Vending Machine",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 1,
+        "row": 5,
+        "x": 256,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 32,
+      "id": "33_retro_jukebox",
+      "file": "items/33_retro_jukebox.png",
+      "name_th": "ตู้เพลงเรโทรมีไฟ",
+      "name_en": "Retro Glowing Jukebox",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 2,
+        "row": 5,
+        "x": 512,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 33,
+      "id": "34_crates_oil_drum",
+      "file": "items/34_crates_oil_drum.png",
+      "name_th": "ลังไม้และถังน้ำมันมุมห้อง",
+      "name_en": "Shipping Crates & Oil Drum",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "neon_biker",
+      "master_sheet": {
+        "col": 3,
+        "row": 5,
+        "x": 768,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 34,
+      "id": "35_water_coffee_station",
+      "file": "items/35_water_coffee_station.png",
+      "name_th": "ตู้น้ำดื่มและมุมชงกาแฟ",
+      "name_en": "Water Cooler & Espresso Station",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 4,
+        "row": 5,
+        "x": 1024,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 35,
+      "id": "36_thai_lucky_altar",
+      "file": "items/36_thai_lucky_altar.png",
+      "name_th": "หิ้งมงคลและแมวกวักสไตล์ไทย",
+      "name_en": "Thai Lucky Altar & Beckoning Cat",
+      "category": "rugs_props",
+      "category_th": "พรม แสงไฟ ต้นไม้ และพร็อพมุมห้อง",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "gang_affinity": "all",
+      "master_sheet": {
+        "col": 5,
+        "row": 5,
+        "x": 1280,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_rugs_props.png",
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    }
+  ]
+}
