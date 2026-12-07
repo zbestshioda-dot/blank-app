@@ -977,10 +977,12 @@ function connect() {
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
   ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
-  ws.onclose = () => {
+  ws.onclose = e => {
     if (s !== ws) return;
-    if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
-    setTimeout(() => { if (wantLogin) connect(); }, 2000);
+    const many = e?.code === 1008;   // the server allows 10 game connections per internet address: too many tabs open
+    if (many) toast('เปิดเกมไว้หลายแท็บเกินไป ปิดแท็บเกมอื่นก่อนนะ แล้วจะเชื่อมต่อให้เอง', '📑', false);
+    else if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
+    setTimeout(() => { if (wantLogin) connect(); }, many ? 10000 : 2000);
   };
 }
 // 🔧 the server is restarting for an update: a calm banner instead of "connection lost", gone once we are back in
@@ -9393,6 +9395,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08tabs', d: '8 ธ.ค.', items: ['📑 เปิดเกมหลายแท็บเกินไปจนเชื่อมต่อไม่ได้ ตอนนี้บอกชัดให้ปิดแท็บอื่น (เดิมขึ้นแค่ "การเชื่อมต่อหลุด" ซ้ำๆ)'] },
   { v: '2026-12-08bjgate', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วงแดงงานใหญ่เกิดหน้าวัดแล้วกดเข้าวัดไม่ได้ ตอนนี้ยืนที่ประตูวัดกดเข้าได้เสมอ และวงย้ายห่างประตูขึ้น'] },
   { v: '2026-12-08tts2', d: '8 ธ.ค.', items: ['🔊 คุยกับ NPC มีปุ่มลำโพงแล้ว กดฟังประโยคที่กำลังพูดได้เลย', '🏴 บริจาคเข้าแก๊ง: บอกชัดว่าได้แต้มแก๊งเท่าไร (50 LC = 1 แต้ม เข้าแต้มแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
   { v: '2026-12-08bug1', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วางขายของในตลาดแล้วขึ้น "ไม่มีของ" ตอนนี้บอกชัดว่า 🏷️ ของคุณวางขายอยู่กี่ชิ้น (คนอื่นซื้อได้ปกติ)', '📕 ตำราลับ: บอร์ดหอสมุดโชว์ 🔎 เบาะแสเล่มถัดไปให้เลย ไม่ต้องเปิดหาในหน้าลับ'] },
