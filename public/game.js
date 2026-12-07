@@ -9420,6 +9420,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08crafticon', d: '8 ธ.ค.', items: ['🔨 หน้าคราฟของแต่งบ้านโชว์รูปของจริงแทนอีโมจิ แตะรูปเพื่อดูตัวอย่างวางในบ้านได้ เหมือนร้านเฟอร์นิเจอร์'] },
   { v: '2026-12-08sunglow', d: '8 ธ.ค.', items: ['☀️ กลางวันมีแสงแดดเรืองอุ่น ๆ ส่องมาจากฝั่งดวงอาทิตย์ (เช้าซ้าย บ่ายขวา) ไม่ทำให้เครื่องหนัก'] },
   { v: '2026-12-08docfee', d: '8 ธ.ค.', items: ['🩺 รักษาที่เตียงโรงพยาบาล: หมอต้องเสนอค่ารักษาก่อน คนไข้กดตกลงแล้วจึงเริ่มตรวจได้ (จ่ายตอนรักษาสำเร็จ ไม่หักเงินเองอีกแล้ว)'] },
   { v: '2026-12-08depth', d: '8 ธ.ค.', items: ['🏢 เมืองดูมีมิติขึ้น: ผนังตึกด้านโดนแดดอุ่นสว่าง ด้านหลบแดดมืดลง ตามเวลาของดวงอาทิตย์', '🌑 เงานุ่มใต้ตัวคน รถ และฐานตึก ดูวางอยู่บนพื้นจริง ไม่ลอย']},
@@ -10002,7 +10003,7 @@ function craftHtml(st) {
     const off = r.season && r.season !== new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1;   // 🎄 December-only recipes show as a teaser
     const ok = !off && Object.entries(r.in).every(([k, q]) => (inv[k] || 0) >= q);
     const need = Object.entries(r.in).map(([k, q]) => `<span style="${(inv[k] || 0) >= q ? '' : 'color:#e05555'}">${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)} ${inv[k] || 0}/${q}</span>`).join(' · ');
-    return `<div class="item"><div class="em">${f.icon}</div><div class="nm"><b>${esc(f.name)}</b>${f.glow ? ' ✨ <small>ตำนาน เรืองแสง</small>' : ''}${r.season ? ' <small>🎄 เฉพาะธันวาคม</small>' : ''}<small>ความสบาย +${f.comfort} · ${need}</small></div>${own.includes(r.id) ? '<small>✅ มีแล้ว</small>' : B('🔨 คราฟ', { t: 'act', st, a: 'make', rid: r.id }, 'primary', !ok)}</div>`;
+    return `<div class="item"><div class="em"><canvas data-spr="${furnSpr(r.id)}" data-tryfurn="${r.id}" width="56" height="46" title="แตะดูตัวอย่าง"></canvas></div><div class="nm"><b>${esc(f.name)}</b>${f.glow ? ' ✨ <small>ตำนาน เรืองแสง</small>' : ''}${r.season ? ' <small>🎄 เฉพาะธันวาคม</small>' : ''}<small>ความสบาย +${f.comfort} · ${need}</small></div>${own.includes(r.id) ? '<small>✅ มีแล้ว</small>' : B('🔨 คราฟ', { t: 'act', st, a: 'make', rid: r.id }, 'primary', !ok)}</div>`;
   }).join('');
   return gearHtml(st, 'mine') + `<h2 style="margin-top:14px">🔨 คราฟของแต่งบ้าน</h2><div class="sub">ของที่นี่ร้านไหนก็ไม่มีขาย · 🧵ผ้า 🪵ไม้ ได้ตอนทำภารกิจอาชีพเสร็จ (ทุกอาชีพ) · 🪵ไม้ได้ตอนเก็บผักด้วย · 🐚เปลือกหอยได้ตอนตกปลา · 💠คริสตัลได้ทุกทาง (ยาก) · 💎 ชิ้นส่วนเพชรซื้อที่นี่หรือได้จากอันดับ 1–3 แข่งตกปลา · ของที่คราฟส่งไปบ้าน (ยังไม่มีบ้านก็เก็บไว้ให้)</div><div class="list">${rows}</div>
     <div class="grid2" style="margin-top:8px">${B(`💎 ชิ้นส่วนเพชร x1 (💎${G.shardGems})`, { t: 'act', st, a: 'shard', n: 1 }, '', (me.gems || 0) < G.shardGems)}${B(`💎 x5 (💎${G.shardGems * 5})`, { t: 'act', st, a: 'shard', n: 5 }, '', (me.gems || 0) < G.shardGems * 5)}</div>`;
