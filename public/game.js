@@ -9390,6 +9390,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08ipadtag', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เล่นบน iPad แล้วตัวหนังสือชื่อเหนือหัว (ผู้เล่นและ NPC) เลื่อนออกนอกกรอบ'] },
   { v: '2026-12-08godcap', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: God mode ล็อก/เติมพลังงานกับเลือดค้างที่ 100 ทั้งที่เพดาน (จากบ้านแก๊ง) สูงกว่า ตอนนี้เต็มหลอดจริง'] },
   { v: '2026-12-08kttl', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ฉายาจากการแข่งขัน (เช่น คู่รักแห่งเมือง) ขึ้น "ใช้อยู่" ทั้งที่ไม่ได้ใช้ เลยกดเลือกไม่ได้ หลังเปลี่ยนไปใช้ฉายาอื่น'] },
   { v: '2026-12-08lite2', d: '8 ธ.ค.', items: ['🖼️ ย่อยรูปให้เบาลง: คอมและโน้ตบุ๊กใช้ภาพชุดเบาเป็นค่าเริ่ม (กินการ์ดจอน้อยลง ~4 เท่า ตึกยังคมชัด) อยากได้ภาพคมเต็มปิดได้ที่ ⚙️ → 🖼️ ภาพเบา', '🖼️ รูปตัวละครในบทสนทนาเล็กลงครึ่งหนึ่ง โหลดเร็วขึ้น'] },
@@ -11308,16 +11309,19 @@ function sign(text, x, y, o = {}) {
   const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
-    ctx.font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`;
-    const parts = text.split('\u0001'), CW = fs * 1.5, w = textW(parts.join('')) + (parts.length - 1) * (CW + 4) + fs * .9, pad = 2;   // \u0001 = 💳 VIP card
-    c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
-    const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
-    g.font = ctx.font; g.textAlign = 'center'; g.textBaseline = 'middle';
+    // measured and drawn on the label's own canvas, left-aligned from a computed x: Safari on iPad put the text off the
+    // pill when the width came from the main canvas and the text was centred (bug report 7 Dec)
+    const font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
+    c = document.createElement('canvas'); let g = c.getContext('2d'); g.font = font;
+    const mw = t => g.measureText(t).width, tw = parts.reduce((s, t) => s + mw(t), 0), w = tw + (parts.length - 1) * (CW + 4) + fs * .9;
+    c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
+    g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
+    g.font = font; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.fillStyle = o.bg || 'rgba(58,36,20,.88)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
     if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
     g.fillStyle = o.color || '#fff';
-    if (parts.length < 2) g.fillText(text, 0, fs * .04);
-    else { g.textAlign = 'left'; let x = -w / 2 + fs * .45; parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x, fs * .04); x += textW(t); if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } }); }
+    if (parts.length < 2) g.fillText(text, -tw / 2, fs * .04);
+    else { let x = -w / 2 + fs * .45; parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x, fs * .04); x += mw(t); if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } }); }
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
     signCache.set(key, c);
   }
