@@ -2175,19 +2175,11 @@ let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow') === '1'; 
 // lamp flicker. Shadows, the day/night sky and the night lights stay: they are cheap pictures now. Remembered per phone.
 let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
 let dwN = 0, dwS = 0;
-// 🖼️ light pictures (computers): the phone's half-size atlas (~23 MB on the graphics card instead of ~90 MB) + sharp building files.
-// Weak laptops stuttered on the full one, worst when the card ran short and swapped it out. On by itself for <= 4 GB machines,
-// or after ~15 s under 30 fps; ⚙️ → 🖼️ turns it on/off (takes a reload). Remembered per browser.
-let LITE = false; try { const v = localStorage.getItem('lt_lite'); LITE = v !== null ? v === '1' : (navigator.deviceMemory || 8) <= 4; } catch { }
-let lwN = 0, lwS = 0, lwBad = 0;
-function liteWatch(dt) {
-  if (LITE || TOUCH_UI || IOS || document.hidden || performance.now() < 15e3) return;
-  lwN++; lwS += dt; if (lwS < 5) return;
-  const fps = lwN / lwS; lwN = lwS = 0; lwBad = fps < 30 ? lwBad + 1 : 0;
-  if (lwBad >= 3) { LITE = true; try { localStorage.setItem('lt_lite', '1'); } catch { } toast('เครื่องนี้กระตุก เปิดโหมด 🖼️ ภาพเบาให้แล้ว · รีเฟรชหน้าเว็บ 1 ครั้งจะลื่นขึ้น (ปิดได้ที่ ⚙️)', '⚡'); }
-}
+// 🖼️ light pictures (computers too, 8 Dec): the phone's half-size atlas (~23 MB on the graphics card instead of ~90 MB);
+// buildings, props and cars still come sharp from their own files (assets/bld/). Laptops stuttered on the full one.
+// ⚙️ → 🖼️ turns it off (takes a reload). Remembered per browser.
+let LITE = true; try { LITE = localStorage.getItem('lt_lite') !== '0'; } catch { }
 function dprWatch(dt) {
-  liteWatch(dt);
   if (!ECO || FX_LOW || document.hidden || performance.now() < 10e3) return;
   const step1 = !DPR_LOW && DPR > 1.15;
   dwN++; dwS += dt; if (dwS < (step1 ? 3.5 : 6)) return;
@@ -7104,7 +7096,7 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'น้องภูมิ': 'poom', 'น้องแพร': 'praeshop', 'ยายบุญ': 'boon', 'เจ๊ศรี': 'sri', 'เสี่ยเสือ': 'suea', 'เฮียชัย': 'chai', 'น้องมุก': 'muk', 'ช่างโอ๋': 'oh', 'ป้าสายใจ': 'saijai', 'น้องเก่ง': 'keng',
   'ป้าแดง': 'daeng', 'เชฟหมี': 'mee', 'พี่ต่อ': 'tor', 'พี่แบงค์': 'bank', 'พี่ด่วน': 'duan', 'พี่ข้าวหอม': 'khaohom', 'น้าเล็ก': 'lek', 'พี่โฟกัส': 'focus', 'ลุงจุก': 'juk', 'ลุงชัย': 'umbrella',
   'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai' };
-const PICS_V = 5;
+const PICS_V = 6;
 const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai'];
 const PICS_COLS = 10, PICS_ROWS = 6;
 
@@ -9398,6 +9390,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08lite2', d: '8 ธ.ค.', items: ['🖼️ ย่อยรูปให้เบาลง: คอมและโน้ตบุ๊กใช้ภาพชุดเบาเป็นค่าเริ่ม (กินการ์ดจอน้อยลง ~4 เท่า ตึกยังคมชัด) อยากได้ภาพคมเต็มปิดได้ที่ ⚙️ → 🖼️ ภาพเบา', '🖼️ รูปตัวละครในบทสนทนาเล็กลงครึ่งหนึ่ง โหลดเร็วขึ้น'] },
   { v: '2026-12-08lite', d: '8 ธ.ค.', items: ['🖼️ คอม/โน้ตบุ๊กกระตุก: เพิ่มโหมดภาพเบา (ใช้ภาพแบบมือถือ กินการ์ดจอน้อยลง ~4 เท่า) เปิดเองเมื่อเครื่องช้า หรือเปิด/ปิดที่ ⚙️ → 🖼️ ภาพเบา'] },
   { v: '2026-12-08bug3', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เดินไปตามแปลงดินยาวๆ แล้วกดเก็บ/รดน้ำ/ปลูก ขึ้นว่า "เดินเข้าไปใกล้แปลงผักก่อน" ทั้งที่ยืนอยู่บนแปลง', '🐞 แก้แล้ว: บันทึกรูป QR เติมเงินบน iPhone แล้วไม่ขึ้นในคลังภาพ (ตอนนี้ขึ้นเมนูแชร์ เลือก "บันทึกภาพ")'] },
   { v: '2026-12-08bal', d: '8 ธ.ค.', items: ['⚖️ ปรับสมดุลพลังงาน: เครื่องเล่นสวนสนุกฟื้นพลังงานช้าลงครึ่งหนึ่ง (ยังเร็วที่สุดในเมือง) เตียง อาหารเชฟ และของใช้ในฐานแก๊งเลยคุ้มขึ้น', '🍳 บัพฟื้นพลังงานจากอาหารเชฟแรงขึ้น 2 เท่า (+4/นาที)', '🏴 โบนัสค่าจ้างของแก๊ง (เลเวลบ้าน + ถือย่าน + ปาร์ตี้ + บัพ) รวมกันได้ไม่เกิน +25%'] },
@@ -10997,7 +10990,7 @@ function renderPanel(p) {
       return `<h2>⚙️ ตั้งค่าเกม</h2><div class="sgrid"><div class="scard">
         ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}
         <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>
-        ${TOUCH_UI || IOS ? '' : tg('🖼️ ภาพเบา', LITE, { fn: 'lite' }, 'คอม/โน้ตบุ๊กกระตุก เปิดอันนี้ (โหลดหน้าใหม่)')}${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
+        ${TOUCH_UI || IOS ? '' : tg('🖼️ ภาพเบา', LITE, { fn: 'lite' }, 'ลื่น กินการ์ดจอน้อย · ปิด = ภาพคมเต็ม แต่หนักเครื่อง (โหลดหน้าใหม่)')}${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
         ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}
         <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>
         <div class="spills">${B(fsOn ? '↙️ ออกเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, 'spill', !canFs)}${B('🔄 แนวนอน', { fn: 'fs', mode: 'landscape' }, 'spill', !canFs)}${B('🖼️ วอลเปเปอร์', { fn: 'open', kind: 'phone', set: { tab: 'wall' } }, 'spill')}</div>
