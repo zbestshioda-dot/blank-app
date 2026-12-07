@@ -692,11 +692,16 @@ function kBanner(text, sub, cls = '') {
   document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
 }
 const PB = { id: null, t: 0 };
+let DIST = [];   // 🗺️ gang districts (server/district.js): { id, n, area, r: [x0, y0, x1, y1] | null, g: holder gang | null }
+const distAt = (area, x, y) => DIST.find(d => d.area === area && (!d.r || x >= d.r[0] && x < d.r[2] && y >= d.r[1] && y < d.r[3]));
 function placeBan(now) {   // walked or warped into another place -> its name, big, for a moment (silent the first time after login)
   if (now - PB.t < 300 || !G || !me) return; PB.t = now;
   const s = P.get(myId); if (!s) return;
   const A = G.areas.find(r => r.in && s.x >= r.x && s.x < r.x + r.w && s.y >= r.y && s.y < r.y + r.h) || areaOf(s.x, s.y);
-  if (!A || A.id === PB.id) return; const first = !PB.id; PB.id = A.id; if (first || !A.name) return;
+  const ds = A && distAt(A.id, s.x, s.y), key = A && A.id + (ds ? '|' + ds.id : '');
+  if (!A || key === PB.id) return; const first = !PB.id, same = PB.id?.split('|')[0] === A.id; PB.id = key; if (first || !A.name) return;
+  if (ds && same && PB.ds === ds.id && now - PB.dt < 20000) return;   // walking back and forth over a district edge: no banner spam
+  if (ds) { PB.ds = ds.id; PB.dt = now; } if (ds) return kBanner(ds.g ? `${ds.g.icon} ย่าน${ds.n}` : `ย่าน${ds.n}`, ds.g ? `ถิ่นของแก๊ง ${ds.g.name}${me.gang ? '' : ' · เข้าแก๊งเพื่อร่วมยึดย่าน'}` : 'ยังไม่มีเจ้าถิ่น · แก๊งไหนจะยึด?', 'place');
   kBanner(A.yard && wd?.houses?.[A.house]?.[0] ? 'บ้าน' + wd.houses[A.house][0] : A.name, '', 'place');
 }
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
@@ -1059,6 +1064,7 @@ function handle(m) {
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
     case 'rift': RIFT = m; riftHud(); break;
+    case 'dist': DIST = m.list || []; PB.id = null; break;   // the next place check is silent
     case 'nm': NMV = m; $('#nmBtn')?.classList.toggle('hidden', !m.open); if (panel?.kind === 'nightmkt') refreshPanel(true); break;
     case 'spon': SPONV = m; if (panel?.kind === 'spon') refreshPanel(true); break;
     case 'ghosts': GHOSTS = m.list || []; break;
@@ -9288,6 +9294,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-07dist', d: '7 ธ.ค.', items: ['🗺️ ยึดย่าน! แก๊งเก็บแต้มอิทธิพลในย่าน (ทำงาน/เดินในย่าน) ทุกคืน 22:00 แก๊งแต้มสูงสุดได้เป็นเจ้าถิ่น ทำงานในย่านได้เงิน +5% · ป้ายย่านขึ้นชื่อแก๊ง (หน้าแก๊ง → 🗺️ ย่าน) เริ่มนับ 22:00 คืนนี้'] },
   { v: '2026-12-07brotli', d: '7 ธ.ค.', items: ['⚡ เข้าเกมเร็วขึ้น: ไฟล์เกมที่ต้องโหลดเล็กลงอีก ~25%'] },
   { v: '2026-12-07folkart4', d: '7 ธ.ค.', items: ['🖼️ เรื่องของผู้กองเดช พี่ฟ้า หมอแพร แม่หมอจันทรา มีรูปฉากแล้ว! (+31 ฉาก)'] },
   { v: '2026-12-07fishhint', d: '7 ธ.ค.', items: ['🍲 ครัวใหญ่บอกชัดแล้ว: ปลา กุ้ง หมึก ปู ไม่มีขาย ต้องตกเองก่อนทำเมนูปลา'] },
@@ -9730,7 +9737,7 @@ function gangPanel(p) {
   const g = me.gang, gt = p.gtab || (g ? 'hq' : 'list'), GL = window.__gangs || { list: [], icons: ['🐉'], colors: ['#e0584a'], create: 20000 };
   const bar = (v, mx, col = 'var(--ok)') => `<div style="height:10px;border-radius:6px;background:rgba(0,0,0,.18);overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:${Math.min(100, mx ? v / mx * 100 : 0)}%;background:${col}"></i></div>`;
   const RL = { boss: '👑 หัวหน้า', vice: '⭐ รองหัวหน้า', mem: 'สมาชิก' };
-  const tabs = (g ? [['hq', '🏠 บ้านแก๊ง'], ['mem', '👥 สมาชิก'], ...(g.role !== 'mem' ? [['req', '📨 คำขอ' + (g.req.length ? ` (${g.req.length})` : '')]] : []), ['rank', '🏆 อันดับ']] : [['list', '🏴 แก๊งทั้งหมด'], ['new', '➕ ตั้งแก๊ง']])
+  const tabs = (g ? [['hq', '🏠 บ้านแก๊ง'], ['dist', '🗺️ ย่าน'], ['mem', '👥 สมาชิก'], ...(g.role !== 'mem' ? [['req', '📨 คำขอ' + (g.req.length ? ` (${g.req.length})` : '')]] : []), ['rank', '🏆 อันดับ']] : [['list', '🏴 แก๊งทั้งหมด'], ['new', '➕ ตั้งแก๊ง']])
     .map(([k, l]) => B(l, { fn: 'gangTab', tab: k }, gt === k ? 'primary' : '')).join('');
   const rows = GL.list.map(r => `<div class="item"><div class="nm"><span style="color:${r.color}">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : '#' + r.rank}</span> ${r.icon} ${esc(r.name)}<small>${r.ln} · ${r.n}/${r.cap} คน · หัวหน้า ${esc(r.boss)} · สัปดาห์นี้ ${r.wpts.toLocaleString()} แต้ม</small></div>${!g ? (r.asked ? '<small>รอตอบรับ…</small>' : r.n >= r.cap ? '<small>เต็ม</small>' : B('📨 ขอเข้า', { fn: 'gang', op: 'req', id: r.id }, 'good')) : g.id === r.id ? '<small>แก๊งของคุณ</small>' : ''}</div>`).join('') || '<div class="sub">ยังไม่มีแก๊งในเมือง ตั้งแก๊งแรกได้เลย!</div>';
   let body = '';
@@ -9758,6 +9765,10 @@ function gangPanel(p) {
       ${N ? `<div class="item" style="margin-top:10px"><div class="nm">⬆️ อัปเกรดเป็น ${N.n}<small>ใช้เงินคลัง ${money(N.cost)} ${g.bank >= N.cost ? '✅' : '❌'} · แต้มรวม ${N.pts.toLocaleString()} ${g.pts >= N.pts ? '✅' : '❌'} · รับได้ ${N.cap} คน${N.inc ? ` · รายได้ +${Math.round(N.inc * 100)}%` : ''} · พัก +${N.rest}</small></div>${B('อัปเกรด', { fn: 'gang', op: 'upgrade' }, g.role === 'boss' ? 'good' : '', g.role !== 'boss')}</div>` : '<div class="sub">🏆 บ้านแก๊งอัปเกรดสูงสุดแล้ว</div>'}
       ${g.role === 'boss' ? `<div class="secT">✏️ เปลี่ยนชื่อแก๊ง</div><div class="rowf"><input id="gRename" maxlength="14" placeholder="ชื่อแก๊งใหม่"></div>${B('✏️ เปลี่ยนชื่อ 💎300', { fn: 'gang', op: 'rename' }, 'primary', !me.admin && (me.gems || 0) < 300)}` : ''}
       <div class="grid2" style="margin-top:14px">${B('🚪 ออกจากแก๊ง', { fn: 'gang', op: 'leave' })}${g.role === 'boss' ? B('💥 ยุบแก๊ง', { fn: 'gang', op: 'disband' }) : ''}</div>`;
+  } else if (gt === 'dist') {   // 🗺️ who holds each district, the top 3, our influence
+    const Dg = g.dist, st = Date.now() + clockOff < Dg.start;
+    body = `<div class="sub">สมาชิกทำงาน/หาเงิน หรือเดินอยู่ในย่าน = ได้แต้มอิทธิพลให้แก๊ง (คนละไม่เกิน ${Dg.cap}/วัน · วันนี้เหลือ ${Dg.left}) · ทุกคืน 22:00 แก๊งแต้มสูงสุด (ขั้นต่ำ ${Dg.min}) ได้เป็นเจ้าถิ่น ยึดได้ไม่เกิน 2 ย่าน · หลังตัดสินแต้มลดครึ่ง · เจ้าถิ่นทำงานในย่านได้เงิน +5%${st ? '<br><b>เริ่มนับแต้ม 22:00 คืนนี้</b>' : ''}</div>`
+      + Dg.list.map(d => `<div class="item"><div class="nm">${d.g ? `<span style="color:${esc(d.g.color)}">${esc(d.g.icon)}</span>` : '🏳️'} ย่าน${esc(d.n)}<small>${d.g ? 'เจ้าถิ่น: ' + esc(d.g.name) : 'ยังไม่มีเจ้าถิ่น'} · แก๊งเรา ${d.mine} แต้ม</small>${d.top.map((x, i) => `<small>${i + 1}. ${esc(x.icon + ' ' + x.name)} ${x.p}</small>`).join('')}</div></div>`).join('');
   } else if (gt === 'mem') {
     body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
       if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
@@ -12004,6 +12015,13 @@ function openMap(mapId, keepScroll) {
     paintAtlasMap(g, A, k);
   }
   const L = (x, y) => [(x - A.x) * k, (y - A.y) * k];
+  for (const d of DIST) if (d.area === A.id) {   // 🗺️ gang districts: tinted in the holder's colour, name in the corner
+    const [x0, y0, x1, y1] = d.r || [A.x, A.y, A.x + A.w, A.y + A.h], [px, py] = L(x0, y0), w = (x1 - x0) * k, h = (y1 - y0) * k;
+    g.save(); if (d.g) { g.globalAlpha = .16; g.fillStyle = d.g.color; g.fillRect(px, py, w, h); }
+    g.globalAlpha = .7; g.setLineDash([k * 1.2, k * .8]); g.lineWidth = 2; g.strokeStyle = d.g?.color || '#fff'; g.strokeRect(px + 1, py + 1, w - 2, h - 2);
+    g.globalAlpha = 1; g.setLineDash([]); g.font = `bold ${Math.max(10, k * 1.3)}px sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)';
+    const t = `${d.g ? d.g.icon + ' ' : ''}ย่าน${d.n}${d.g ? ' · ' + d.g.name : ''}`; g.strokeText(t, px + 4, py + 4); g.fillStyle = '#fff'; g.fillText(t, px + 4, py + 4); g.restore();
+  }
   const places = [], dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   // buildings as clean blocks (or subtle highlight rings when illustrated map art is active)
   for (const b of G.map.buildings) {
