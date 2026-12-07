@@ -264,7 +264,7 @@ function glowGet(key, w, h, pad, paint) {
   if (c) { glowCache.delete(k); glowCache.set(k, c); }   // LRU: a glow in use stays, the oldest unused one goes
   if (!c) {
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.pad = pad;
-    const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false; g.translate(pad, pad); paint(g);
+    const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.translate(pad, pad); paint(g);
     if (glowCache.size > 120) { const k0 = glowCache.keys().next().value, o = glowCache.get(k0); glowCache.delete(k0); o.width = o.height = 0; }
     glowCache.set(k, c);
   }
@@ -289,13 +289,13 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
   const flipY = view === 'back' && VEH_FLIP_B.has(key) || view === 'front' && VEH_FLIP_F.has(key);
   const s = flipY || view === 'back' && VEH_FLIP_F.has(key) ? vehSpr(key, 'front') : vehSpr(key, view); if (!s || !atlasImg) return;
   const sc = VEH_SCALE[key] || 1, w = Math.round(s[2] / atlas.tile * TS * sc), h = Math.round(s[3] / atlas.tile * TS * sc);
-  ctx.save(); ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
   if (VEH_HUE) {   // 🎨 painted: recoloured once, cached (glow drawn after so it keeps its own colour)
     const vk = `w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;
-    const c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}`, w, h, pad, g => {
-      const t = document.createElement('canvas'); t.width = Math.ceil(w * DPR); t.height = Math.ceil(h * DPR); const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false;
-      tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE);
+    const bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk), c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}|${bi ? 1 : 0}`, w, h, pad, g => {
+      const t = document.createElement('canvas'); t.width = Math.ceil(w * DPR); t.height = Math.ceil(h * DPR); const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
+      bi ? tg.drawImage(bi, 0, 0, t.width, t.height) : tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE);   // the sharp picture when it is in
       if (glow) { g.shadowColor = glow; g.shadowBlur = TS * .4; g.drawImage(t, 0, 0, w, h); } g.drawImage(t, 0, 0, w, h);
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
@@ -9419,6 +9419,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08carsm', d: '8 ธ.ค.', items: ['✨ รถทุกคัน (รถวิ่งในเมือง รถของผู้เล่น รถทาสี) คมเนียน ไม่แตกเป็นเหลี่ยมแล้ว'] },
   { v: '2026-12-08gdon', d: '8 ธ.ค.', items: ['🏴 หน้าสมาชิกแก๊งโชว์ยอด 💰 บริจาคของแต่ละคนในสัปดาห์นี้ (เงินบริจาคเข้าแต้มรวมแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
   { v: '2026-12-08smooth', d: '8 ธ.ค.', items: ['✨ ภาพคมเนียนขึ้น: ตัวละคร ต้นไม้ และของในเมืองไม่แตกเป็นเหลี่ยมพิกเซลเวลาซูม/บนมือถือแล้ว'] },
   { v: '2026-12-08wetfx', d: '8 ธ.ค.', items: ['🌧️ ฝนตกกลางคืน ถนนเปียกสะท้อนแสงไฟโคมและป้ายนีออนเป็นทางยาวระยิบ', '🌫️ ดึก ๆ ถึงเช้ามืด และตอนฝนตก มีหมอกบาง ๆ ลอยต่ำและฟุ้งรอบโคมไฟ', '🎨 ฝนตกเมืองเป็นโทนฟ้าเขียวหม่น (ปิดเองเมื่อเครื่องช้า ไม่ทำให้กระตุก)'] },
@@ -11426,7 +11427,7 @@ function bldImg(name) {
 if (HALF_ATLAS) setInterval(() => { for (const [k, e] of BLDI) if (bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh) {
-  const bi = HALF_ATLAS && SHARP_OK(name, s) && bldImg(name);
+  const bi = HALF_ATLAS && SHARP_OK(name, s) && bldImg(name); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // 📱 with the half atlas, the ground/floor textures come from a small full-size sheet so lawns and floors stay sharp
