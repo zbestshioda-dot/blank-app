@@ -15,7 +15,7 @@ const BUGAPI = require('./bugapi');
 const TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
 const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each NPC sounds different (ELEVENLABS_VOICE_<group> / ELEVENLABS_VOICES override)
   m: ['pNInz6obpgDQGcFmaJgB', 'CwhRBWXzGAHq8TQ4Fs17', 'IKne3meq5aSn9XLyUdCD', 'N2lVS1w4EtoT3dr4eOWO', 'cjVigY5qzO86Huf0OWal', 'onwK4e9ZLuTAKqWW03F9', 'VR6AewLTigWG4xSOukaG', 'ErXwobaYiN019PkySvjV', 'yoZ06aMxZJJ28mfd3POQ', 'GBv7mTt0atIp3Br8iCZE'],
-  f: ['21m00Tcm4TlvDq8ikWAM', 'EXAVITQu4vr4xnZSPCtt', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'cgSgspJ2msm6clMCkdW9', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
+  f: ['21m00Tcm4TlvDq8ikWAM', 'cgSgspJ2msm6clMCkdW9', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
   fo: ['XrExE9yKIg1WjnnlVkGX'], mo: ['pqHfZKP75CvOlQylNhV4', '2EiwWnXFnvU5JabPnv8n', 'D38z5RcWu1voky8WS1ja', 'JBFqnCBsd6RMkjVDRZzb'], my: ['TX3LPaxmHKxFdv7VOQHJ', 'bIHbv24MWmeRgasZH58o'],
 };
 const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
