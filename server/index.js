@@ -770,8 +770,8 @@ function gangView(a) {
   const L = GANG.lv[g.lvl - 1], N = GANG.lv[g.lvl], my = g.mem[lk(a)], role = my.r;
   const rk = { boss: 0, vice: 1, mem: 2 };
   const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
-  const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
-  return { my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length, sl = gwNow();
+  return { war: { start: sl.start, on: gw.on, done: gw.done, signed: gw.signed[g.id] ? 1 : 0, n: Object.keys(gw.signed).length, fee: GWC.fee, prize: GWC.prize, bonus: GWC.bonus }, my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
@@ -867,6 +867,15 @@ function gangOp(a, m) {
     enLog(a, Math.min(eCap(a), a.energy + L.rest) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + L.rest); markMe(a);
     return toast(a, `พักที่${L.n}แก๊ง พลังงาน +${L.rest}`, '🛋️');
   }
+  if (op === 'wsign') {   // ⚔️ sign up for the next weekend war (fee from the gang bank)
+    if (!staff) return toast(a, 'เฉพาะหัวหน้า/รองหัวหน้า', '🏴', false);
+    gwNow(); if (gw.on || gw.done) return toast(a, 'ศึกรอบนี้เริ่มไปแล้ว รอสมัครรอบหน้า', '⚔️', false);
+    if (gw.signed[g.id]) return toast(a, 'แก๊งสมัครศึกรอบนี้แล้ว', '⚔️', false);
+    if (g.bank < GWC.fee) return toast(a, `เงินคลังไม่พอ ค่าสมัคร ${money(GWC.fee)}`, '💸', false);
+    g.bank -= GWC.fee; gw.signed[g.id] = 1; gdirty();
+    for (const o of gwMembers(g.id)) { toast(o, `⚔️ แก๊งสมัครศึกแก๊งสุดสัปดาห์แล้ว! เจอกัน 19:00 น.`, '⚔️'); markMe(o); }
+    return;
+  }
   if (op === 'upgrade') {
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏴', false);
     const N = GANG.lv[g.lvl]; if (!N) return toast(a, 'บ้านแก๊งอัปเกรดสูงสุดแล้ว', '🏴', false);
@@ -899,6 +908,63 @@ function gangOp(a, m) {
     if (to.ws) { toast(to, `คุณเป็นหัวหน้าแก๊ง ${g.name} แล้ว`, '👑'); markMe(to); } return markMe(a);
   }
 }
+// ⚔️ weekend gang war (rules in server/gwar.js): flags in town, scores every 10 s, pay at the end
+const GWR = require('./gwar'), GWC = GWR.GW;
+let gw = null;   // saved in __meta
+const gwFlags = () => GWC.flags.map(f => { const s = ST[f.st]; return { n: f.n, st: f.st, x: s.x, y: s.y, area: s.area }; });
+function gwNow() { const sl = GWR.slotAt(now()); if (!gw || gw.key !== sl.key && !gw.on) { gwRefund(); gw = GWR.fresh(sl.key); gdirty(); } return sl; }
+function gwRefund() {   // a war that never ran (server was down, or too few gangs): fees back to the banks
+  if (!gw || gw.done || gw.on) return;
+  for (const id of Object.keys(gw.signed)) { const g = gangs.get(id); if (g) g.bank += GWC.fee; }
+  gw.signed = {}; gdirty();
+}
+const gwG = id => { const g = gangs.get(id); return g ? { icon: g.icon, name: g.name, color: g.color } : null; };
+function gwView() {
+  const sl = gwNow();
+  if (!gw.on) return { t: 'gwar', on: 0, start: sl.start };
+  const fl = gwFlags().map((f, i) => ({ ...f, g: gw.flags[i] ? gwG(gw.flags[i]) : null }));
+  const top = Object.entries(gw.pts).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([id, p]) => ({ ...gwG(id), p })).filter(x => x.name);
+  return { t: 'gwar', on: 1, end: gw.end, r: GWC.r, flags: fl, top };
+}
+function gwBcast() { const v = gwView(); for (const o of online.values()) send(o, v); }
+const gwMembers = id => { const g = gangs.get(id); return g ? Object.keys(g.mem).map(l => accounts.get(l)).filter(o => o?.ws) : []; };
+function gwTick() {
+  const sl = gwNow(), t = now(), ids = Object.keys(gw.signed).filter(id => gangs.has(id));
+  if (!gw.on && !gw.done && !gw.warned && t >= sl.start - GWC.warn && t < sl.start && ids.length) {
+    gw.warned = 1; feed(`⚔️ ศึกแก๊งสุดสัปดาห์เริ่ม 19:00 น. (อีก 10 นาที) แก๊งที่สมัคร ${ids.length} แก๊ง`);
+    for (const id of ids) for (const o of gwMembers(id)) toast(o, '⚔️ อีก 10 นาทีศึกแก๊งเริ่ม! ไปยืนที่ธงในเมือง (น้ำพุ หมอดู ท่าน้ำ) ให้คนเยอะกว่าแก๊งอื่น', '⚔️', true);
+  }
+  if (!gw.on && !gw.done && t >= sl.start && t < sl.end) {
+    if (ids.length < 2) { gwRefund(); gw.done = 1; if (ids.length) feed('⚔️ ศึกแก๊งรอบนี้ยกเลิก แก๊งสมัครไม่ถึง 2 แก๊ง คืนค่าสมัครเข้าคลังแล้ว'); return; }
+    gw.on = 1; gw.end = sl.end; gdirty(); feed(`⚔️🏴 ศึกแก๊งสุดสัปดาห์เริ่มแล้ว! ${ids.length} แก๊งแย่งธง 3 จุดในเมือง 30 นาที`);
+    for (const o of online.values()) toast(o, '⚔️ ศึกแก๊งเริ่มแล้ว! แก๊งไหนยืนที่ธงคนเยอะกว่า ได้แต้ม', '⚔️', true);
+    return gwBcast();
+  }
+  if (!gw.on) return;
+  if (t >= gw.end) return gwEnd();
+  if (zn || ww) return;   // zombie / werewolf night running: the war waits
+  const fl = gwFlags(), near = fl.map(() => []);
+  for (const o of online.values()) {
+    if (!o.gang || !gw.signed[o.gang] || o.guest || isAdmin(o) || !gangOf(o)) continue;
+    fl.forEach((f, i) => { if (areaId(o) === f.area && dist(o, f) <= GWC.r) near[i].push({ l: lk(o), g: o.gang }); });
+  }
+  for (const { i, g } of GWR.tick(gw, near)) if (g) { const G = gwG(g); feed(`⚔️ แก๊ง ${G.icon} ${G.name} ยึด${fl[i].n}!`); }
+  gdirty(); gwBcast();
+}
+function gwEnd() {
+  const { rank, pay } = GWR.results(gw, (l, id) => !!gangs.get(id)?.mem[l]);
+  gw.on = 0; gw.done = 1; gdirty();
+  for (const r of rank) { const g = gangs.get(r.g); if (g && r.bank) g.bank += r.bank; }
+  for (const p of pay) {
+    const o = accounts.get(p.l); if (!o) continue;
+    credit(o, p.money); o.gems = (o.gems || 0) + p.gems; o.sd = true;
+    if (o.ws) { toast(o, `⚔️ จบศึกแก๊ง! ได้ ${money(p.money)}${p.gems ? ' + 💎' + p.gems : ''}`, '🏆', true); markMe(o); }
+  }
+  const names = rank.slice(0, 3).map((r, i) => { const G = gwG(r.g); return G ? `${['🥇', '🥈', '🥉'][i]} ${G.icon} ${G.name} (${r.pts})` : ''; }).filter(Boolean).join(' ');
+  const msg = names ? `⚔️ จบศึกแก๊ง! ${names}` : '⚔️ จบศึกแก๊ง ไม่มีแก๊งไหนยึดธงได้เลย';
+  feed(msg); paperAdd(msg); gwBcast();
+}
+setInterval(() => { try { gwTick(); } catch (e) { console.error('gwTick', e); } }, GWC.tick).unref?.();
 
 
 
@@ -1386,7 +1452,7 @@ function ghostBoard(a) {
 let ghostWas = false, ghostWarned = '';
 setInterval(() => { try { const w = ghostWin(), t = now(); if (t >= w.start - BUS99.warn * 60e3 && t < w.start && ghostWarned !== w.day) { ghostWarned = w.day; feed(`🚌 ได้ยินเสียงรถเมล์สาย 99 แว่วมาไกลๆ... อีก ${BUS99.warn} นาทีมันจะจอดหน้าอนุสรณ์`); for (const p of online.values()) toast(p, `🚌 รถเมล์สาย 99 จะมาที่ป้ายหน้าอนุสรณ์ในอีก ${BUS99.warn} นาที!`, '🚌'); }
   const o = !!ghostOn(); if (o !== ghostWas) { ghostWas = o; if (o) feed(`🚌👻 มีคนเห็นรถเมล์สาย 99 จอดอยู่หน้าอนุสรณ์!! อยู่แค่ ${BUS99.mins} นาที รีบไป!`); for (const p of online.values()) send(p, ghostView(p)); } } catch (e) { console.error('ghost', e); } }, 10000).unref?.();
-function xtraSend(a) { const n = n3View(a); if (n) send(a, n); send(a, paperView()); if (rift?.on) send(a, riftView()); send(a, nmView(a)); send(a, sponView(a)); send(a, ghostView(a)); }
+function xtraSend(a) { const n = n3View(a); if (n) send(a, n); send(a, paperView()); if (rift?.on) send(a, riftView()); if (gw?.on) send(a, gwView()); send(a, nmView(a)); send(a, sponView(a)); send(a, ghostView(a)); }
 setInterval(() => { try { const c = coopNow(), v = c.got + ':' + c.done; if (v === coopSent) return; coopSent = v; for (const o of online.values()) send(o, coopView(o)); } catch (e) { console.error('coop', e); } }, 4000).unref?.();
 const projTop = (by, n = 10) => Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, n).map(([l, v]) => [accounts.get(l)?.name || l, v]);
 function projView(a) {
@@ -2813,7 +2879,7 @@ const SAVE_KEYS = ['lastOn', 'paidM', 'freeRn', 'alms', 'dogNext', 'thiefNext', 
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.gw?.key) gw = meta.gw; bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -2926,7 +2992,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gw, mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {

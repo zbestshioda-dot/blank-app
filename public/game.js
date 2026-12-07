@@ -1059,6 +1059,7 @@ function handle(m) {
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
     case 'rift': RIFT = m; riftHud(); break;
+    case 'gwar': GWAR = m; gwarHud(); break;
     case 'nm': NMV = m; $('#nmBtn')?.classList.toggle('hidden', !m.open); if (panel?.kind === 'nightmkt') refreshPanel(true); break;
     case 'spon': SPONV = m; if (panel?.kind === 'spon') refreshPanel(true); break;
     case 'ghosts': GHOSTS = m.list || []; break;
@@ -2890,7 +2891,7 @@ function draw(t) {
     else if (k === 15) drawFb(e, X, Y, t);
     else if (k === 17) drawLk(e, X, Y, t);
     else if (k === 18) drawFair(e, X, Y, t);
-    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else drawWatFx(e, X, Y, t); }
+    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else if (e.fx === 'gwflag') drawGwFlag(e.f, X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
     else drawPlayer(e, X, Y, t);
   }
@@ -5171,6 +5172,7 @@ function crowdEnts(A, ents, vis) {
     lottoStep(dt); if (vis(LTS.x, LTS.y, 3)) ents.push([LTS.y + .3, 14, { fx: 'lotto' }]);
   }
   for (const g of GHOSTS) if (g.area === A.id && vis(g.x, g.y, 2)) ents.push([g.y + .3, 14, { fx: 'ghostw', g }]);
+  if (GWAR?.on) for (const f of GWAR.flags) if (f.area === A.id && vis(f.x, f.y, 5)) ents.push([f.y - 3, 14, { fx: 'gwflag', f }]);
   spiritBtn();
   if (A.id === 'temple' || A.id === 'town') { const me0 = P.get(myId), PIG = A.id === 'temple' ? WATB : TWNB;
     for (const b of PIG) {   // pigeons peck about the courtyard and take off when someone walks up
@@ -6636,7 +6638,7 @@ const FN = {
   gangTab(m) { panel.gtab = m.tab; if (m.tab === 'rank' || m.tab === 'list') send({ t: 'gang', op: 'list' }); refreshPanel(true); },
   gset(m, root) { panel.gnm = root.querySelector('#gName')?.value ?? panel.gnm; Object.assign(panel, m.set); refreshPanel(true); },
   gang(m, root) {
-    const SURE = { leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? สมาชิกทุกคนจะออก คลังแก๊งคืนให้หัวหน้า', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
+    const SURE = { wsign: 'สมัครศึกแก๊ง? ค่าสมัครจ่ายจากคลังแก๊ง (ไม่คืนถ้าแพ้)', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? สมาชิกทุกคนจะออก คลังแก๊งคืนให้หัวหน้า', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
     if (SURE[m.op] && !confirm(SURE[m.op])) return;
     if (m.op === 'create') return send({ t: 'gang', op: 'create', name: root.querySelector('#gName')?.value ?? panel.gnm ?? '', icon: panel.gic, color: panel.gco });
     if (m.op === 'donate') return send({ t: 'gang', op: 'donate', amt: +root.querySelector('#gAmt')?.value || 0 });
@@ -7195,6 +7197,38 @@ function riftHud() {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><small>HP ${RIFT.hp}/${RIFT.maxHp} · ผู้ร่วมช่วย ${RIFT.n || 0} คน</small><div style="display:flex;gap:5px"><button type="button" data-rf="go" style="background:#312e81;color:#fff;border:1px solid #818cf8;border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer">📍 ไปน้ำพุ</button><button type="button" data-rf="hit" style="background:#f59e0b;color:#1e1b4b;font-weight:700;border:0;border-radius:8px;padding:3px 10px;font-size:11px;cursor:pointer">✨ ส่งแสงปิดรอยแยก</button></div></div>`;
   el.querySelector('[data-rf="go"]').onclick = () => { FN.storyGuide({ at: 'wish' }); };
   el.querySelector('[data-rf="hit"]').onclick = () => { FX.play('chime'); send({ t: 'rift', op: 'hit' }); };
+}
+// ⚔️ weekend gang war (server: gwTick, rules in server/gwar.js): the score box, and the flags + their rings in town
+let GWAR = null;
+function gwarBox(g) {   // ⚔️ section in the gang house tab: next war, sign up
+  const w = g.war; if (!w) return '';
+  const day = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][new Date(w.start + 7 * 3600e3).getUTCDay()];
+  const st = w.on ? '<b style="color:var(--bad)">🔥 กำลังรบอยู่! ดูกล่องคะแนนมุมขวาบน</b>' : w.done ? 'รอบนี้จบแล้ว รอรอบหน้า' : w.signed ? `✅ แก๊งสมัครแล้ว (รวม ${w.n} แก๊ง)` : g.role !== 'mem' ? B(`⚔️ สมัครศึก ${money(w.fee)} (จ่ายจากคลัง)`, { fn: 'gang', op: 'wsign' }, 'primary', g.bank < w.fee) : `ยังไม่สมัคร · ให้หัวหน้า/รองกดสมัคร (สมัครแล้ว ${w.n} แก๊ง)`;
+  return `<div class="jobbox" style="margin:8px 0"><b>⚔️ ศึกแก๊งสุดสัปดาห์</b> <small>เสาร์-อาทิตย์ 19:00–19:30 · รอบหน้า วัน${day}</small>
+    <div class="sub">ยืนที่ธง 3 จุดในเมือง (น้ำพุ หมอดู ท่าน้ำ) ให้คนเยอะกว่าแก๊งอื่น ทุก 10 วินาทีได้ 1 แต้ม · ที่ 1 ได้ค่าสมัคร 60% + ${money(w.bonus)} เข้าคลัง · สมาชิกที่ยืนธงครบ 1 นาที: 🥇 ${money(w.prize[0].money)} + 💎${w.prize[0].gems}</div>
+    <div style="margin-top:6px">${st}</div></div>`;
+}
+function gwarHud() {
+  let el = $('#gwarHud');
+  if (!GWAR?.on) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'gwarHud';
+    el.style.cssText = 'position:fixed;top:64px;right:8px;z-index:44;background:linear-gradient(135deg,#7f1d1d,#1e1b4b);color:#fff;border:2px solid #f87171;border-radius:12px;padding:6px 10px;box-shadow:0 6px 20px rgba(0,0,0,.45);font-size:12px;max-width:min(240px,60vw)';
+    document.body.appendChild(el);
+  }
+  const min = Math.max(0, Math.ceil((GWAR.end - (Date.now() + clockOff)) / 60e3));
+  el.innerHTML = `<b>⚔️ ศึกแก๊ง</b> <small>เหลือ ${min} นาที</small>
+    ${GWAR.flags.map(f => `<div style="display:flex;justify-content:space-between;gap:6px;margin-top:3px"><button type="button" data-gw="${esc(f.st)}" style="background:#312e81;color:#fff;border:1px solid #818cf8;border-radius:8px;padding:1px 6px;font-size:11px">🚩 ${esc(f.n)}</button><small style="color:${f.g ? esc(f.g.color) : '#ccc'}">${f.g ? esc(f.g.icon + ' ' + f.g.name) : 'ว่าง'}</small></div>`).join('')}
+    <div style="margin-top:4px;border-top:1px solid rgba(255,255,255,.25);padding-top:3px">${GWAR.top.map((g, i) => `<div><small>${i + 1}. ${esc(g.icon + ' ' + g.name)} <b>${g.p}</b></small></div>`).join('') || '<small>ยังไม่มีแก๊งไหนยึดธง</small>'}</div>`;
+  el.querySelectorAll('[data-gw]').forEach(b => b.onclick = () => FN.storyGuide({ at: b.dataset.gw }));
+}
+function drawGwFlag(f, X, Y, t) {
+  const u = TS, px = f.x * u + X, py = f.y * u + Y, col = f.g?.color || '#e5e7eb';
+  ctx.save(); ctx.globalAlpha = .28 + Math.sin(t / 500) * .08; ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(px, py, GWAR.r * u, GWAR.r * u * .6, 0, 0, 7); ctx.fill();
+  ctx.globalAlpha = .9; ctx.lineWidth = Math.max(2, u * .06); ctx.strokeStyle = col; ctx.setLineDash([u * .3, u * .2]); ctx.stroke(); ctx.setLineDash([]);
+  const fx = px + u * 1.2, top = py - u * 2.6; ctx.fillStyle = '#5b4636'; ctx.fillRect(fx - u * .05, top, u * .1, u * 2.6);   // pole + waving banner
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(fx, top); for (let i = 0; i <= 6; i++) ctx.lineTo(fx + i * u * .17, top + Math.sin(t / 220 + i) * u * .06); ctx.lineTo(fx + u, top + u * .6); ctx.lineTo(fx, top + u * .7); ctx.fill(); ctx.restore();
+  const fs = Math.max(10, Math.round(u * .26)); sign(`🚩 ${f.n}${f.g ? ' · ' + f.g.icon + ' ' + f.g.name : ''}`, px, top - fs * .7, { size: fs, bg: 'rgba(30,20,60,.85)' });
 }
 const BUS_IMG = new Image(), NM_IMG = new Image(), NM_SPOT = { x: 50.6, y: 28.2 }; BUS_IMG.src = 'assets/bus99_ghost.png?v=1'; NM_IMG.src = 'assets/nightmarket_stall.png?v=1';
 let autoPop = 0;   // 🪟 one pop-up per visit (paper, gift, update news, Christmas): returning players had 3 stacked on login
@@ -9288,6 +9322,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-07gwar', d: '7 ธ.ค.', items: ['⚔️ ศึกแก๊งสุดสัปดาห์! เสาร์-อาทิตย์ 19:00 แก๊งแย่งธง 3 จุดในเมือง ที่ 1 กวาดค่าสมัครเข้าคลัง (หัวหน้า/รองสมัครที่หน้าแก๊ง)'] },
   { v: '2026-12-07brotli', d: '7 ธ.ค.', items: ['⚡ เข้าเกมเร็วขึ้น: ไฟล์เกมที่ต้องโหลดเล็กลงอีก ~25%'] },
   { v: '2026-12-07folkart4', d: '7 ธ.ค.', items: ['🖼️ เรื่องของผู้กองเดช พี่ฟ้า หมอแพร แม่หมอจันทรา มีรูปฉากแล้ว! (+31 ฉาก)'] },
   { v: '2026-12-07fishhint', d: '7 ธ.ค.', items: ['🍲 ครัวใหญ่บอกชัดแล้ว: ปลา กุ้ง หมึก ปู ไม่มีขาย ต้องตกเองก่อนทำเมนูปลา'] },
@@ -9747,7 +9782,7 @@ function gangPanel(p) {
   } else if (gt === 'hq') {
     const N = g.next, pc = Math.round(g.inc * 100);
     const wm = g.wmsn, wHtml = wm ? `<div class="jobbox" style="margin:8px 0"><b>🏆 ภารกิจแก๊งประจำสัปดาห์</b> <small>(แต้มแก๊งสัปดาห์นี้ <b>${g.wpts.toLocaleString()}</b> · แต้มคุณ ${g.mine.toLocaleString()}/${wm.min})</small>${wm.tiers.map(tr => `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.08)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${tr.name}</b> · เป้า ${tr.goal.toLocaleString()} แต้ม<br><small>🎁 ${money(tr.money)} + 💎${tr.gems} (คลัง +${money(tr.bank)})</small></span>${tr.claimed ? '<span class="tag">รับแล้ว ✓</span>' : tr.done ? B('🎁 รับรางวัล', { t: 'gang', op: 'wclaim', i: tr.i }, 'good', g.mine < wm.min) : `<small>${Math.min(100, Math.round(g.wpts / tr.goal * 100))}%</small>`}</div>${bar(g.wpts, tr.goal, tr.done ? 'var(--ok)' : 'var(--acc)')}</div>`).join('')}</div>` : '';
-    body = `<div class="item"><div class="nm">🎯 ภารกิจแก๊งวันนี้<small>ทำแต้มรวมให้ถึง ${g.msn.goal.toLocaleString()} (${g.msn.prog.toLocaleString()} แล้ว) · สำเร็จทุกคนได้ ${money(g.msn.pay)} ${g.msn.done ? '· ✅ สำเร็จแล้ว' : ''}</small>${bar(g.msn.prog, g.msn.goal, g.msn.done ? 'var(--ok)' : 'var(--acc)')}</div></div>${wHtml}
+    body = `<div class="item"><div class="nm">🎯 ภารกิจแก๊งวันนี้<small>ทำแต้มรวมให้ถึง ${g.msn.goal.toLocaleString()} (${g.msn.prog.toLocaleString()} แล้ว) · สำเร็จทุกคนได้ ${money(g.msn.pay)} ${g.msn.done ? '· ✅ สำเร็จแล้ว' : ''}</small>${bar(g.msn.prog, g.msn.goal, g.msn.done ? 'var(--ok)' : 'var(--acc)')}</div></div>${wHtml}${gwarBox(g)}
       <div class="grid2"><div class="item"><div class="nm">💰 คลังแก๊ง<small><b style="color:var(--acc);font-size:16px">${money(g.bank)}</b></small></div></div><div class="item"><div class="nm">⭐ แต้มรวม<small><b style="font-size:16px">${g.pts.toLocaleString()}</b> · สัปดาห์นี้ ${g.wpts.toLocaleString()} · ของฉัน ${g.mine.toLocaleString()}</small></div></div></div>
       <div class="sub">แต้มมาจากรายได้ของสมาชิกทุกคน (สูงสุด 300 แต้ม/วัน/คน) และจากการบริจาค · แก๊งอันดับ #${g.rank} ของสัปดาห์นี้</div>
       <div class="secT">🏠 ${g.ln} (Lv.${g.lvl})</div>
