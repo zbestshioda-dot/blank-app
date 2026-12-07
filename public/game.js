@@ -2175,7 +2175,19 @@ let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow') === '1'; 
 // lamp flicker. Shadows, the day/night sky and the night lights stay: they are cheap pictures now. Remembered per phone.
 let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
 let dwN = 0, dwS = 0;
+// 🖼️ light pictures (computers): the phone's half-size atlas (~23 MB on the graphics card instead of ~90 MB) + sharp building files.
+// Weak laptops stuttered on the full one, worst when the card ran short and swapped it out. On by itself for <= 4 GB machines,
+// or after ~15 s under 30 fps; ⚙️ → 🖼️ turns it on/off (takes a reload). Remembered per browser.
+let LITE = false; try { const v = localStorage.getItem('lt_lite'); LITE = v !== null ? v === '1' : (navigator.deviceMemory || 8) <= 4; } catch { }
+let lwN = 0, lwS = 0, lwBad = 0;
+function liteWatch(dt) {
+  if (LITE || TOUCH_UI || IOS || document.hidden || performance.now() < 15e3) return;
+  lwN++; lwS += dt; if (lwS < 5) return;
+  const fps = lwN / lwS; lwN = lwS = 0; lwBad = fps < 30 ? lwBad + 1 : 0;
+  if (lwBad >= 3) { LITE = true; try { localStorage.setItem('lt_lite', '1'); } catch { } toast('เครื่องนี้กระตุก เปิดโหมด 🖼️ ภาพเบาให้แล้ว · รีเฟรชหน้าเว็บ 1 ครั้งจะลื่นขึ้น (ปิดได้ที่ ⚙️)', '⚡'); }
+}
 function dprWatch(dt) {
+  liteWatch(dt);
   if (!ECO || FX_LOW || document.hidden || performance.now() < 10e3) return;
   const step1 = !DPR_LOW && DPR > 1.15;
   dwN++; dwS += dt; if (dwS < (step1 ? 3.5 : 6)) return;
@@ -6767,6 +6779,7 @@ const FN = {
   names() { const L = ['all', 'name', 'none']; NAME_MODE = L[(L.indexOf(NAME_MODE) + 1) % 3]; try { localStorage.setItem('lt_names', NAME_MODE); } catch { } refreshPanel(true); toast(NAME_TXT[NAME_MODE], '🏷️'); },
   lang() { window.setLang?.(window.LT_LANG === 'en' ? 'th' : 'en'); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
+  lite() { try { localStorage.setItem('lt_lite', LITE ? '0' : '1'); } catch { } location.reload(); },
   eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow'); localStorage.removeItem('lt_fxlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
   report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน ล้วงกระเป๋าซ้ำๆ โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
@@ -9385,6 +9398,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08lite', d: '8 ธ.ค.', items: ['🖼️ คอม/โน้ตบุ๊กกระตุก: เพิ่มโหมดภาพเบา (ใช้ภาพแบบมือถือ กินการ์ดจอน้อยลง ~4 เท่า) เปิดเองเมื่อเครื่องช้า หรือเปิด/ปิดที่ ⚙️ → 🖼️ ภาพเบา'] },
   { v: '2026-12-08bug3', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เดินไปตามแปลงดินยาวๆ แล้วกดเก็บ/รดน้ำ/ปลูก ขึ้นว่า "เดินเข้าไปใกล้แปลงผักก่อน" ทั้งที่ยืนอยู่บนแปลง', '🐞 แก้แล้ว: บันทึกรูป QR เติมเงินบน iPhone แล้วไม่ขึ้นในคลังภาพ (ตอนนี้ขึ้นเมนูแชร์ เลือก "บันทึกภาพ")'] },
   { v: '2026-12-08bal', d: '8 ธ.ค.', items: ['⚖️ ปรับสมดุลพลังงาน: เครื่องเล่นสวนสนุกฟื้นพลังงานช้าลงครึ่งหนึ่ง (ยังเร็วที่สุดในเมือง) เตียง อาหารเชฟ และของใช้ในฐานแก๊งเลยคุ้มขึ้น', '🍳 บัพฟื้นพลังงานจากอาหารเชฟแรงขึ้น 2 เท่า (+4/นาที)', '🏴 โบนัสค่าจ้างของแก๊ง (เลเวลบ้าน + ถือย่าน + ปาร์ตี้ + บัพ) รวมกันได้ไม่เกิน +25%'] },
   { v: '2026-12-08gbuff', d: '8 ธ.ค.', items: ['🏴 เลเวลบ้านแก๊งเพิ่มพลังงานสูงสุด (+3/เลเวล) และเลือดสูงสุด (+2/เลเวล) ให้สมาชิกทุกคน ติดตัวทุกที่', '🎢 กดใช้ของแต่งในฐานแก๊ง เด้งพลังงาน+เลือดแบบสวนสนุก ยิ่งฐานหรู ยิ่งเด้งแรง', '✨ ใช้ของแต่งแล้วได้บัพ 30 นาที: นั่ง/กิน ใช้พลังงานน้อยลง · ดื่ม/สนุก ค่าจ้างเพิ่ม · เกม XP เพิ่ม'] },
@@ -10983,7 +10997,7 @@ function renderPanel(p) {
       return `<h2>⚙️ ตั้งค่าเกม</h2><div class="sgrid"><div class="scard">
         ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}
         <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>
-        ${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
+        ${TOUCH_UI || IOS ? '' : tg('🖼️ ภาพเบา', LITE, { fn: 'lite' }, 'คอม/โน้ตบุ๊กกระตุก เปิดอันนี้ (โหลดหน้าใหม่)')}${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
         ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}
         <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>
         <div class="spills">${B(fsOn ? '↙️ ออกเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, 'spill', !canFs)}${B('🔄 แนวนอน', { fn: 'fs', mode: 'landscape' }, 'spill', !canFs)}${B('🖼️ วอลเปเปอร์', { fn: 'open', kind: 'phone', set: { tab: 'wall' } }, 'spill')}</div>
@@ -11323,7 +11337,7 @@ let PET_AT = null, petImg = null;
 fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTimeout(() => { const im = new Image(); im.onload = () => { petImg = im; }; im.src = 'assets/pets.webp?v=8'; }, 3500); }).catch(() => { });
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
-const HALF_ATLAS = TOUCH_UI || IOS;
+const HALF_ATLAS = TOUCH_UI || IOS || LITE;
 fetch('assets/atlas.json?v=v62').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
