@@ -33,6 +33,7 @@ const FLY = require('./fly');   // 🔥 admin flying
 const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
 const BF = require('./buffs');   // 🍳 food buffs from the chef's dishes
 for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buff = ks;   // shown on the item and searchable in the market
+const GB = require('./gbase');   // 🏗️ gang base: buffs, parts, shared box
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
 const EG = require('./eggs');   // 🥚 13 hidden Easter eggs
@@ -642,7 +643,7 @@ function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not inco
   if (amount > 0 && mayor?.pol === 'tax') amount *= 1 + MAYOR.tax;   // the mayor's low-tax policy
   if (amount > 0 && !notax && petBuff(a).pay > 0) amount *= 1 + petBuff(a).pay;   // 🐾 companion pet work-pay bonus
   if (amount > 0 && !nocap && spouseNear(a)) amount *= 1.1;   // 💞 working near your spouse pays 10% more
-  if (amount > 0 && a.gang) { const g0 = gangOf(a); if (g0) amount *= 1 + GANG.lv[g0.lvl - 1].inc; }   // a bigger gang house pays its members a little extra
+  if (amount > 0 && a.gang) { const g0 = gangOf(a); if (g0) amount *= 1 + GANG.lv[g0.lvl - 1].inc + GB.buffMul(g0, 'pay', now()); }   // + the gang's 💰 buff   // a bigger gang house pays its members a little extra
   ledSweep(a);
   amount = Math.round(amount); const tx = amount > 0 && !notax ? taxOf(a, amount) : 0; amount -= tx; a.money += amount; a.earned += amount; markMe(a);
   ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !isAdmin(a)) { const C = ecoDay().car, c = a.career || 'none'; C[c] = (C[c] || 0) + amount + tx; } ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;
@@ -771,7 +772,8 @@ function gangView(a) {
   const rk = { boss: 0, vice: 1, mem: 2 };
   const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length, sl = gwNow();
-  return { war: { start: sl.start, on: gw.on, done: gw.done, signed: gw.signed[g.id] ? 1 : 0, n: Object.keys(gw.signed).length, fee: GWC.fee, prize: GWC.prize, bonus: GWC.bonus }, my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  const gd = a.gbd?.d === dayKey() ? a.gbd : {};
+  return { base: { lv: g.base || {}, buff: g.buff || {}, store: g.store || {}, cap: GB.boxCap(g), log: (g.slog || []).slice(0, 15), meal: gd.meal ? 1 : 0, supply: gd.supply ? 1 : 0, defs: GB.GB }, war: { start: sl.start, on: gw.on, done: gw.done, signed: gw.signed[g.id] ? 1 : 0, n: Object.keys(gw.signed).length, fee: GWC.fee, prize: GWC.prize, bonus: GWC.bonus }, my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
@@ -863,9 +865,41 @@ function gangOp(a, m) {
   }
   if (op === 'rest') {
     const L = GANG.lv[g.lvl - 1];
-    if (!cd(a, 'gangrest', GANG.restMs)) return;
-    enLog(a, Math.min(eCap(a), a.energy + L.rest) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + L.rest); markMe(a);
-    return toast(a, `พักที่${L.n}แก๊ง พลังงาน +${L.rest}`, '🛋️');
+    const lg = GB.lv(g, 'lounge'); if (!cd(a, 'gangrest', GB.GB.restMin[lg] * 60e3)) return;
+    enLog(a, Math.min(eCap(a), a.energy + L.rest) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + L.rest); if (GB.GB.restJoy[lg]) joy(a, GB.GB.restJoy[lg]); markMe(a);
+    return toast(a, `พักที่${L.n}แก๊ง พลังงาน +${L.rest}${GB.GB.restJoy[lg] ? ' ความสุข +' + GB.GB.restJoy[lg] : ''}`, '🛋️');
+  }
+  if (op === 'build' || op === 'buff') {   // 🏗️ spend the gang bank: build a base part up a level / a 24 h buff for all
+    if (op === 'build' ? role !== 'boss' : !staff) return toast(a, op === 'build' ? 'เฉพาะหัวหน้าแก๊ง' : 'เฉพาะหัวหน้า/รองหัวหน้า', '🏴', false);
+    const r = op === 'build' ? GB.canBuild(g, m.k) : GB.canBuff(g, m.k, now()); if (r.err) return toast(a, r.err, '🏗️', false);
+    g.bank -= r.cost; if (op === 'build') { g.base = g.base || {}; g.base[m.k] = (g.base[m.k] || 0) + 1; } else { g.buff = g.buff || {}; g.buff[m.k] = r.until; }
+    const txt = op === 'build' ? `สร้าง${GB.GB.parts[m.k].n} Lv.${g.base[m.k]} แล้ว!` : `เปิดบัฟ ${GB.GB.buffs[m.k].n} ให้ทั้งแก๊งแล้ว!`;
+    gdirty(); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏗️ ${txt}`, '🎉'); markMe(o); } }
+    return;
+  }
+  if (op === 'put' || op === 'take') {   // 📦 the shared box: anyone puts, anyone takes (the last 15 moves are shown to all)
+    if (!cd(a, 'gbox', 800)) return;
+    const id = String(m.id || ''), it = Object.hasOwn(D.ITEMS, id) && D.ITEMS[id]; if (!it || !GB.lv(g, 'box')) return;
+    g.store = g.store || {};
+    let n;
+    if (op === 'put') {
+      if (it.egg || it.nosell || it.kind === 'gear') return toast(a, 'ของชิ้นนี้ฝากไม่ได้', '🚫', false);
+      const r = GB.canPut(g, id, +m.n, a.inv[id] || 0); if (r.err) return toast(a, r.err, '📦', false);
+      n = r.n; addItem(a, id, -n); g.store[id] = (g.store[id] || 0) + n;
+    } else {
+      n = Math.min(Math.floor(+m.n) || 0, g.store[id] || 0); if (n <= 0) return;
+      g.store[id] -= n; if (!g.store[id]) delete g.store[id]; addItem(a, id, n);
+    }
+    (g.slog = g.slog || []).unshift([a.name, op === 'put' ? '+' : '-', id, n, now()]); g.slog.length = Math.min(g.slog.length, 15);
+    a.sd = true; gdirty(); markMe(a); return toast(a, `${op === 'put' ? 'ฝาก' : 'หยิบ'} ${it.icon}${it.name} ×${n}`, '📦');
+  }
+  if (op === 'meal' || op === 'supply') {   // 🍳 / 🏭 once a day per member
+    const L = GB.lv(g, op === 'meal' ? 'kitchen' : 'wh'); if (!L) return;
+    const d = dayKey(); if (!a.gbd || a.gbd.d !== d) a.gbd = { d };
+    if (a.gbd[op]) return toast(a, 'วันนี้รับไปแล้ว พรุ่งนี้มาใหม่', '⏳', false);
+    a.gbd[op] = 1; a.sd = true;
+    if (op === 'meal') { a.hunger = Math.min(100, (a.hunger || 0) + GB.GB.meal[L]); markMe(a); return toast(a, `🍳 กินข้าวที่ครัวแก๊ง อิ่ม +${GB.GB.meal[L]}`, '😋'); }
+    const [id, n] = GB.GB.supply[L]; addItem(a, id, n); markMe(a); return toast(a, `🏭 รับของจากโกดัง ${D.ITEMS[id].icon}${D.ITEMS[id].name} ×${n}`, '📦');
   }
   if (op === 'wsign') {   // ⚔️ sign up for the next weekend war (fee from the gang bank)
     if (!staff) return toast(a, 'เฉพาะหัวหน้า/รองหัวหน้า', '🏴', false);
@@ -2801,7 +2835,7 @@ function need(a, career) {
 const promoSync = a => { if (a.xp?.office) stat(a, 'promo', Math.min(lvl(a, 'office'), D.OFFICE_TITLES.length) - 1, true); };
 function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
   if (!c || c === 'none' || !D.CAREERS[c]) return;
-  const before = lvl(a, c), g = c === 'office' ? n : n * xpGain(before);
+  const before = lvl(a, c), gb = a.gang ? gangOf(a) : null, g = (c === 'office' ? n : n * xpGain(before)) * (1 + (gb ? GB.buffMul(gb, 'xp', now()) : 0));   // + the gang's ⭐ buff
   if (a.inv) { const pk = GR.workDrop(a, c, n); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} · ใช้อัปเกรดอุปกรณ์ หรือขายที่ตลาดกลาง`, '🔩'); }
   a.xp[c] = +((a.xp[c] || 0) + g).toFixed(3); markMe(a);
   if (c === 'office') promoSync(a);
