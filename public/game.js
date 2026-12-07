@@ -9419,6 +9419,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08wetfx', d: '8 ธ.ค.', items: ['🌧️ ฝนตกกลางคืน ถนนเปียกสะท้อนแสงไฟโคมและป้ายนีออนเป็นทางยาวระยิบ', '🌫️ ดึก ๆ ถึงเช้ามืด และตอนฝนตก มีหมอกบาง ๆ ลอยต่ำและฟุ้งรอบโคมไฟ', '🎨 ฝนตกเมืองเป็นโทนฟ้าเขียวหม่น (ปิดเองเมื่อเครื่องช้า ไม่ทำให้กระตุก)'] },
   { v: '2026-12-08nmnear', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ตอนตลาดนัดเปิด กดคุยพี่โฟกัส (ช่างภาพ) กับลุงจุกหน้าศาลาประชาคมไม่ได้ ตอนนี้ยืนใกล้ใครก็กดคนนั้น'] },
   { v: '2026-12-08ttsall', d: '8 ธ.ค.', items: ['🔊 จัดเสียงใหม่ทุกตัว: คนเฝ้าร้านทุกคนมีเสียงของตัวเองตามเพศ (ป้า/ยาย/ลุง เสียงแก่ · น้อง เสียงเด็ก) คนชื่อเดียวกันเสียงเดียวกัน'] },
   { v: '2026-12-08ttsg', d: '8 ธ.ค.', items: ['🔊 แก้เสียงไม่ตรงเพศ: คนให้ภารกิจ ผู้ต้องสงสัย คนเฝ้าตึก และชาวเมือง ใช้เสียงตามเพศตัวเองแล้ว (เด็กได้เสียงเด็ก)'] },
@@ -11843,7 +11844,9 @@ function skyLayer(night, dark, rain) {
   const h = hourNow(), W = Math.ceil(VW * DPR), H = Math.ceil(VH * DPR), q = v => Math.round(v * 40);
   const day = 1 - night / 0.55, gold = clamp(Math.abs(h - 12) / 6, 0, 1);
   const dusk = clamp(1 - Math.abs(h - 18) / 1.6, 0, 1), dawn = clamp(1 - Math.abs(h - 6.2) / 1.3, 0, 1);
-  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark)].join();
+  // 🌫️ low fog late at night / before dawn / in rain (drawn once into this cached picture, not every frame)
+  const fog = FX_LOW ? 0 : Math.max(rain ? .7 : 0, h >= 23 || h < 6.5 ? clamp(1 - Math.abs(((h + 1) % 24) - 4) / 4.5, 0, 1) : 0);
+  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark), q(fog)].join();
   if (key === skyKey && skyCv) return skyCv;
   skyKey = key; if (!skyCv) skyCv = document.createElement('canvas');
   if (skyCv.width !== W || skyCv.height !== H) { skyCv.width = W; skyCv.height = H; }
@@ -11868,6 +11871,9 @@ function skyLayer(night, dark, rain) {
   // deep night: cool moonlight vignette so the middle of the screen stays readable
   if (night > .25) { const k = (night - .25) / .3, v = g.createRadialGradient(VW / 2, VH * .55, Math.min(VW, VH) * .25, VW / 2, VH * .55, Math.hypot(VW, VH) * .6); v.addColorStop(0, 'rgba(60,90,180,0)'); v.addColorStop(1, `rgba(4,8,30,${.32 * k})`); g.fillStyle = v; g.fillRect(0, 0, VW, VH); }
   if (dark > 0.01) { g.fillStyle = `rgba(8,12,48,${dark})`; g.fillRect(0, 0, VW, VH); }
+  // 🌧️ rain grade: cool teal over everything, a bit greyer at the top (wet sky), cleaner at the bottom
+  if (rain && !FX_LOW) { const gr = g.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, 'rgba(70,110,130,.22)'); gr.addColorStop(1, 'rgba(20,90,110,.12)'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
+  if (fog > .02) { const gr = g.createLinearGradient(0, VH * .45, 0, VH); gr.addColorStop(0, 'rgba(200,210,225,0)'); gr.addColorStop(.6, `rgba(190,200,220,${.05 * fog})`); gr.addColorStop(1, `rgba(195,205,225,${.13 * fog})`); g.fillStyle = gr; g.fillRect(0, VH * .45, VW, VH * .55); }
   return skyCv;
 }
 function drawSky(night, dark, rain) {
@@ -12064,8 +12070,11 @@ function drawLights(X, Y, dark) {
   lightProps();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const glow = (px, py, r, rgb, a) => { if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) return; glowAt(glowImg(rgb, r), px, py, a); };
+  // 🌧️ wet street: each light leaves a long wobbling streak on the wet ground; 🌫️ fog: a wide soft halo round each lamp
+  const rainy = wd?.ev?.id === 'rain', wetFx = rainy && !FX_LOW, fogFx = FX_LOW ? 0 : (rainy ? .22 : 0) + (nightLevel() > .3 && (hourNow() >= 23 || hourNow() < 6) ? .14 : 0), fogI = fogFx && glowImg('210,220,255', TS * 3.6);
+  const wetRefl = (px, py, rgb, a) => { if (a > .02) glowAt(glowImg(rgb, TS * .55, TS * 2.1, [[0, 1], [.5, .35], [1, 0]]), px, py, a); };
   // shop doors spill warm light onto the street while they are open
-  for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) glow((b.x + b.w / 2) * TS + X, (b.y + b.h) * TS + Y, TS * 2.2, '255,190,110', dark * .75);
+  for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) { const px = (b.x + b.w / 2) * TS + X, py = (b.y + b.h) * TS + Y; glow(px, py, TS * 2.2, '255,190,110', dark * .75); if (wetFx && px > -100 && px < VW + 100 && py > -100 && py < VH + 200) wetRefl(px, py + TS * 1.6, '255,190,110', dark * .35); }
   // homes with someone living in them have lit windows
   for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, '255,210,130', dark * .6);
   // cars: headlights ahead, red tail lights behind
@@ -12076,11 +12085,13 @@ function drawLights(X, Y, dark) {
     const fl = FX_LOW ? 1 : 1 + Math.sin(tn / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(tn / 61 + p.x) * .025;   // a lamp breathes a little (brighter/dimmer)
     glowAt(lampI, px, py, dark * 1.2 * fl);
     glowAt(poolI, px, py + TS * 1.5, dark * .45);   // the pool of light on the ground
+    if (wetFx) wetRefl(px + Math.sin(tn / 260 + p.x) * TS * .04, py + TS * 2.2, '255,214,140', dark * .55 * (.8 + Math.sin(tn / 330 + p.y * 2.3) * .2));
+    if (fogFx) glowAt(fogI, px, py, dark * fogFx * .55);
   }
   for (const p of LP.flo) if (!(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (FX_LOW ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
   for (const p of LP.big) {   // the lighthouse lamp turns slowly, neon signs buzz pink
     const px = p.x * TS + X, py = (p.y - (p.z || 0) - (p.neon ? .5 : 1.75 * (p.sc || 1))) * TS + Y;
-    if (p.neon) glow(px, py, TS * 1.6, '255,90,200', dark * (FX_LOW ? .8 : .7 + Math.sin(tn / 90) * .1));
+    if (p.neon) { glow(px, py, TS * 1.6, '255,90,200', dark * (FX_LOW ? .8 : .7 + Math.sin(tn / 90) * .1)); if (wetFx) wetRefl(px, py + TS * 2.4, '255,90,200', dark * .5); }
     else glow(px, py, TS * (2.4 + (FX_LOW ? 0 : Math.sin(tn / 900) * .8)), '255,240,180', dark * 1.1);
   }
   if (drawArea?.id === 'town') {
