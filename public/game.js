@@ -5071,10 +5071,11 @@ function hgScare() {
 { const st = document.createElement('style'); st.textContent = '@keyframes hgScare{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1.15) rotate(-2deg)}100%{opacity:0;transform:scale(1.4)}}'; document.head.appendChild(st); }
 let hgFlick = 0, hgNextFright = 0, hgBeat = 0, hgDashT = 0;
 let hgSt = null;
-const hgYard = () => { const m = P.get(myId), s = hgSt || (hgSt = G && STN('haunt')); return !!(m && s && areaOf(m.x, m.y)?.id === 'temple' && Math.hypot(m.x - s.x, m.y - s.y) < 10); };
-let hgThunder = 0, hgChant = 0, hgFlash = 0;
+const hgYard = () => { const m = P.get(myId), s = hgSt || (hgSt = G && STN('haunt')); return !!(m && s && areaOf(m.x, m.y)?.id === 'temple' && Math.hypot(m.x - s.x, m.y - s.y) < 6); };
+let hgThunder = 0, hgChant = 0, hgFlash = 0, hgHint = 0;
 setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd fright while you are inside
-  const inH = hgIn(), t0 = Date.now(); try { FX.rain(inH || hgYard()); } catch { }
+  const inH = hgIn(), t0 = Date.now(), hy = hgYard(); try { FX.rain(inH || hy); } catch { }
+  if (hy && !inH && !hgHint && wd?.ev?.id !== 'rain') { hgHint = 1; toast('🏚️ หน้าบ้านผีสิงฝนตกฟ้าร้องอยู่ตลอด เดินห่างออกมาแล้วฝนจะหยุดเอง', '🌧️'); }   // players thought the temple weather was broken
   if (inH || hgYard()) {
     if (!hgThunder) hgThunder = t0 + 15e3 + Math.random() * 20e3;
     if (t0 > hgThunder) { hgThunder = t0 + 25e3 + Math.random() * 35e3; hgFlash = t0 + 160; FX.play('thunder'); }
@@ -9375,6 +9376,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08rain', d: '8 ธ.ค.', items: ['🌧️ ฝนตกในวัดเป็นเอฟเฟกต์บ้านผีสิง: ลดให้ตกแค่หน้าบ้านผีสิง และมีบอกเมื่อเดินเข้าใกล้'] },
   { v: '2026-12-08gduse', d: '8 ธ.ค.', items: ['🛋️ ของแต่งฐานแก๊งใช้ได้จริงแล้ว! เดินไปใกล้ๆ แล้วกดปุ่ม: นั่งพัก ดื่ม 30 LC กินหมูกระทะ 40 LC (เงินเข้าคลังแก๊ง)', '🎉 หัวหน้า/รองจัดปาร์ตี้หมูกระทะได้วันละครั้ง (ต้องมีเตาหรือกองไฟในสวน) ใครเข้าฐานช่วงปาร์ตี้ได้เงินงานเพิ่มสูงสุด 15%', '🕹️ ตู้เกม โต๊ะพูล ปาเป้าในฐาน เล่นฟรี ได้แต้มแก๊ง แข่งทำสถิติแก๊งประจำสัปดาห์', '📌 บอร์ดประกาศแก๊ง 📮 ตู้ไปรษณีย์ส่งจดหมายถึงทั้งแก๊ง 🗺️ บอร์ดวางแผนดูแต้มย่านสดๆ'] },
   { v: '2026-12-07fix', d: '7 ธ.ค.', items: ['⚡ ลดอาการแลค: เกมคืนหน่วยความจำรูปที่ไม่ใช้ เล่นนานไม่หน่วง', '🗺️ อยู่ในฐาน/สวนแก๊ง ได้แต้มอิทธิพลเข้าย่านที่ฐานตั้งอยู่ (เดิมเข้าน้ำพุผิดย่าน)', '🏆 คู่แข่งในอันดับเศรษฐีกลับมาขยับตามปกติ', '🛡️ อุดช่องโหว่จ่ายเงินผิดปกติ', '💬 แชทพับอยู่ไม่นับข้อความระบบเป็นข้อความใหม่'] },
   { v: '2026-12-07ghqin', d: '7 ธ.ค.', items: ['🛋️ เข้าไปในฐานแก๊งได้แล้ว! มีห้องใหญ่ + สวนแก๊ง เดินไปหน้าฐานแล้วกด 🏴 เข้าฐาน', '🛒 ของแต่งฐาน 72 ชิ้น (ในห้อง 36 · สวน 36) ซื้อด้วยเงินคลังแก๊งเท่านั้น (หน้าแก๊ง → 🛋️ แต่งฐาน) แล้วแตะลากจัดวางได้เหมือนจัดบ้าน', '✨ ความหรูฐาน: วางของแพงในฐานเยอะ = อยู่ในฐานแล้วความสุขเพิ่ม + พักแก๊งในฐานได้พลังงานเพิ่ม', '🚩 แบนเนอร์ยึดย่านขึ้นหน้าแรกแล้ว'] },
