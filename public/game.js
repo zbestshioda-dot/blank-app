@@ -6628,7 +6628,6 @@ const FN = {
   spDivAsk: () => { WEDDIV = true; refreshPanel(true); }, spDiv: () => { WEDDIV = false; send({ t: 'spdiv' }); },
   openCal() { send({ t: 'cal' }); openPanel({ kind: 'cal' }); },
   tbTile(m) { $('#' + m.id)?.click(); },
-  photoMode() { if (!document.body.classList.contains('noHud')) $('#eyeBtn')?.click(); document.body.classList.add('photo'); toast('โหมดถ่ายรูป: แตะ 🙈 มุมจอเพื่อแสดงปุ่มกลับมา', '📷'); },
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
   aucWBid(m, root) { send({ t: 'aucbid', amt: +(root.querySelector('#aucWAmt')?.value || 0) }); },
   openFw() { openPanel({ kind: 'fw' }); },
@@ -9372,11 +9371,16 @@ function makeDrag(e, key) {
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
-  if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); if (!on) document.body.classList.remove('photo'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนหน้าจอ เหลือแค่ปุ่มเดินกับปุ่มใช้งาน'; }; }
+  if (e) e.onclick = () => {   // 3 taps: hide the screen (walk + action stay) → photo mode (nothing) → everything back
+    const b = document.body.classList, st = b.contains('photo') ? 0 : b.contains('noHud') ? 2 : 1;
+    b.toggle('noHud', st > 0); b.toggle('photo', st === 2);
+    e.textContent = ['👁️', '🙈', '📷'][st]; e.title = ['ซ่อนหน้าจอ เหลือแค่ปุ่มเดินกับปุ่มใช้งาน', 'แตะอีกที = โหมดถ่ายรูป ซ่อนทุกปุ่ม', 'แสดงปุ่มกลับมา'][st];
+    if (st === 2) toast('📷 โหมดถ่ายรูป · แตะ 📷 อีกทีเพื่อแสดงปุ่มกลับมา', '📷');
+  }; }
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-08eye', d: '8 ธ.ค.', items: ['👁️ ปุ่มลูกตาซ่อนหน้าจอแล้วยังเหลือปุ่มเดินกับปุ่มใช้งาน เดินเล่นแบบจอโล่งได้ (โหมดถ่ายรูปในเมนูยังซ่อนหมดเหมือนเดิม)'] },
+  { v: '2026-12-08eye', d: '8 ธ.ค.', items: ['👁️ ปุ่มลูกตากดได้ 3 แบบ: ครั้งแรกซ่อนหน้าจอเหลือปุ่มเดิน+ปุ่มใช้งาน · ครั้งที่ 2 โหมดถ่ายรูปซ่อนหมด · ครั้งที่ 3 กลับมาเหมือนเดิม'] },
   { v: '2026-12-08gtag2', d: '8 ธ.ค.', items: ['🏴 กดดูโปรไฟล์ผู้เล่น เห็นชื่อแก๊งต่อท้ายชื่อแล้ว'] },
   { v: '2026-12-08rain', d: '8 ธ.ค.', items: ['🌧️ ฝนตกในวัดเป็นเอฟเฟกต์บ้านผีสิง: ลดให้ตกแค่หน้าบ้านผีสิง และมีบอกเมื่อเดินเข้าใกล้'] },
   { v: '2026-12-08gduse', d: '8 ธ.ค.', items: ['🛋️ ของแต่งฐานแก๊งใช้ได้จริงแล้ว! เดินไปใกล้ๆ แล้วกดปุ่ม: นั่งพัก ดื่ม 30 LC กินหมูกระทะ 40 LC (เงินเข้าคลังแก๊ง)', '🎉 หัวหน้า/รองจัดปาร์ตี้หมูกระทะได้วันละครั้ง (ต้องมีเตาหรือกองไฟในสวน) ใครเข้าฐานช่วงปาร์ตี้ได้เงินงานเพิ่มสูงสุด 15%', '🕹️ ตู้เกม โต๊ะพูล ปาเป้าในฐาน เล่นฟรี ได้แต้มแก๊ง แข่งทำสถิติแก๊งประจำสัปดาห์', '📌 บอร์ดประกาศแก๊ง 📮 ตู้ไปรษณีย์ส่งจดหมายถึงทั้งแก๊ง 🗺️ บอร์ดวางแผนดูแต้มย่านสดๆ'] },
@@ -11084,7 +11088,7 @@ const PH_APPS = [
 const PH_MORE = [['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['เฟอร์นิเจอร์', '🛋️', { fn: 'open', kind: 'furnshop', set: { st: 'furnshop', ph: 1 } }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['จุดพลุ', '🎆', { fn: 'openFw' }, 0, 'linear-gradient(#3b2a6e,#e0508a)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
   ['กลุ่มเฟสบุ๊ค', '👥', { fn: 'fbGroup' }, 0, 'linear-gradient(#7fb0ff,#1877f2)'], ['สนับสนุน', '💖', { fn: 'qtab', set: { tab: 'support' } }, 0, 'linear-gradient(#ffd0e4,#f06b9c)'],
   ['ตู้เสื้อผ้า', '👗', { fn: 'open', kind: 'bag', set: { gtab: 'wear' } }, 0, 'linear-gradient(#ffe0f0,#c95fa0)'],
-  ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'], ['โหมดถ่ายรูป', '📷', { fn: 'photoMode' }, 0, 'linear-gradient(#e0e6f0,#7a8aa8)'],
+  ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'],
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
