@@ -691,6 +691,64 @@ function kBanner(text, sub, cls = '') {
   const d = document.createElement('div'); d.className = 'kBan ' + cls; d.innerHTML = `<b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
 }
+// 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet, the magenta on the sign bracket painted in the gang's colour
+let HQS = [], HQP = null;   // HQP: placing mode { s: style }
+const HQ_IMG = new Image(); HQ_IMG.src = 'assets/gang_hq.webp?v=1';
+const HQ_FW = 248, HQ_FH = 249, HQ_TINT = new Map();
+function hqFrame(s, col) {   // one building, magenta → gang colour (cached)
+  const k = s + col; if (HQ_TINT.has(k)) return HQ_TINT.get(k);
+  if (!HQ_IMG.complete || !HQ_IMG.naturalWidth) return null;
+  const c = document.createElement('canvas'); c.width = HQ_FW; c.height = HQ_FH; const g = c.getContext('2d'); g.drawImage(HQ_IMG, s * HQ_FW, 0, HQ_FW, HQ_FH, 0, 0, HQ_FW, HQ_FH);
+  const d = g.getImageData(0, 0, HQ_FW, HQ_FH), p = d.data, r = parseInt(col.slice(1, 3), 16), gg = parseInt(col.slice(3, 5), 16), b = parseInt(col.slice(5, 7), 16);
+  for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200 && p[i] > 190 && p[i + 2] > 190 && p[i + 1] < 80) { p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
+  g.putImageData(d, 0, 0); HQ_TINT.set(k, c); return c;
+}
+const hqHides = (x, y) => HQS.some(h => x >= h.tx && x < h.tx + 6 && y >= h.ty && y < h.ty + 3.4);
+function drawHQ(h, X, Y) {
+  const f = hqFrame(h.s, /^#[0-9a-f]{6}$/i.test(h.color) ? h.color : '#e0584a'); if (!f) return;
+  const w = 6 * TS, hh = w * HQ_FH / HQ_FW, px = h.tx * TS + X, by = (h.ty + 3) * TS + Y;
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(f, px, by - hh, w, hh); ctx.restore();
+  sign(`${h.icon} ${h.name}`, px + w / 2, by - hh - TS * .25, { size: Math.max(10, Math.round(TS * .3)), bg: 'rgba(30,20,60,.85)' });
+}
+// placing: the ground near you goes green (a base may stand here) or red (roads, water, buildings, doors, not our district)
+const hqMyDist = (x, y) => { const m = P.get(myId), A = m && areaOf(x, y), d = A && distAt(A.id, x, y); return !!d && !!me?.gang && d.g?.name === me.gang.name; };
+function hqTileOk(x, y) {
+  const c = G.map.tiles[y]?.[x]; if (!c || !me?.gang?.hqc?.ok.includes(c) || hqHides(x + .5, y + .5) || !hqMyDist(x + .5, y + .5)) return false;
+  return !G.stations.some(s => Math.abs(s.x - x - .5) < 1.2 && Math.abs(s.y - y - .5) < 1.2);
+}
+const hqSpot = () => { const m = P.get(myId); return m && { tx: Math.floor(m.x) - 3, ty: Math.floor(m.y) - 4 }; };
+function hqSpotOk(sp) {
+  for (let y = sp.ty; y < sp.ty + 3; y++) for (let x = sp.tx; x < sp.tx + 6; x++) if (!hqTileOk(x, y)) return false;
+  return !G.stations.some(s => s.x >= sp.tx - 1 && s.x < sp.tx + 7 && s.y >= sp.ty - 1 && s.y < sp.ty + 5) && !HQS.some(h => h.tx - 1 <= sp.tx + 5 && sp.tx - 1 <= h.tx + 5 && h.ty - 1 <= sp.ty + 2 && sp.ty - 1 <= h.ty + 2);
+}
+function drawHQZone(X, Y, t) {
+  const m = P.get(myId), sp = hqSpot(); if (!m || !sp) return;
+  ctx.save(); ctx.globalAlpha = .4;
+  for (let y = Math.floor(m.y) - 9; y <= Math.floor(m.y) + 6; y++) for (let x = Math.floor(m.x) - 10; x <= Math.floor(m.x) + 10; x++) { ctx.fillStyle = hqTileOk(x, y) ? '#22c55e' : '#ef4444'; ctx.fillRect(x * TS + X + 1, y * TS + Y + 1, TS - 2, TS - 2); }
+  const ok = hqSpotOk(sp), f = hqFrame(HQP.s, me?.gang?.color || '#e0584a'); ctx.globalAlpha = .55 + Math.sin(t / 300) * .15;
+  if (f) { const w = 6 * TS, hh = w * HQ_FH / HQ_FW; ctx.imageSmoothingEnabled = false; ctx.drawImage(f, sp.tx * TS + X, (sp.ty + 3) * TS + Y - hh, w, hh); }
+  ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = ok ? '#22c55e' : '#ef4444'; ctx.strokeRect(sp.tx * TS + X, sp.ty * TS + Y, 6 * TS, 3 * TS); ctx.restore();
+  hqHud(ok);
+}
+function gHqBox(g) {   // 🏠 the HQ part of the 🗺️ tab
+  const C = g.hqc, held = DIST.some(d => d.g?.name === g.name), boss = g.role === 'boss';
+  if (g.hq) return `<div class="jobbox" style="margin:8px 0"><b>🏠 ฐานแก๊ง: ${esc(C.styles[g.hq.s])}</b><div class="sub">ค่าส่วนกลาง ${money(C.upkeep)} ต่อวัน (หักจากคลังตอน 22:00) · เงินคลังไม่พอหรือเสียย่าน = ฐานถูกรื้อ</div>${boss ? B('🏚️ รื้อฐาน (ไม่คืนเงิน)', { fn: 'gang', op: 'hqdrop' }) : ''}</div>`;
+  const pick = C.styles.map((n, s) => `<button type="button" data-m='${esc(JSON.stringify({ fn: 'gang', op: 'hqpick', s }))}' ${!boss || !held || g.bank < C.cost ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px"><span style="display:block;width:74px;height:74px;background:url(assets/gang_hq.webp?v=1) ${-s * 74}px 0/${74 * 6}px 74px no-repeat;image-rendering:pixelated"></span><small>${esc(n)}</small></button>`).join('');
+  return `<div class="jobbox" style="margin:8px 0"><b>🏠 ตั้งฐานแก๊งในย่านที่ยึด</b><div class="sub">ราคา ${money(C.cost)} จากคลัง · ค่าส่วนกลาง ${money(C.upkeep)}/วัน · ${!held ? '❗ ต้องยึดย่านได้ก่อน' : !boss ? 'เฉพาะหัวหน้าแก๊งตั้งฐานได้' : 'เลือกแบบอาคาร แล้วเดินไปยืนบนพื้นสีเขียว'}</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${pick}</div></div>`;
+}
+function hqHud(ok) {
+  let el = $('#hqHud');
+  if (!HQP) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'hqHud';
+    el.style.cssText = 'position:fixed;bottom:max(110px,18vh);left:50%;transform:translateX(-50%);z-index:46;background:rgba(20,16,40,.92);color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;max-width:92vw';
+    el.innerHTML = `<b>🏠 เดินไปยืนหน้าจุดที่จะตั้งฐาน</b><small>🟩 วางได้ · 🟥 วางไม่ได้ (ถนน น้ำ อาคาร ประตู นอกย่านแก๊ง)</small><div style="display:flex;gap:6px"><button type="button" class="primary" data-hq="go">✅ ตั้งฐานตรงนี้</button><button type="button" data-hq="x">❌ ยกเลิก</button></div>`;
+    document.body.appendChild(el);
+    el.querySelector('[data-hq="x"]').onclick = () => { HQP = null; el.remove(); };
+    el.querySelector('[data-hq="go"]').onclick = () => { const sp = hqSpot(); if (!sp || !hqSpotOk(sp)) return toast('ตรงนี้ตั้งฐานไม่ได้ ลองขยับไปที่พื้นสีเขียว', '🚫', false); send({ t: 'gang', op: 'hq', s: HQP.s, tx: sp.tx, ty: sp.ty }); HQP = null; el.remove(); };
+  }
+  el.querySelector('[data-hq="go"]').disabled = !ok;
+}
 const PB = { id: null, t: 0 };
 let DIST = [];   // 🗺️ gang districts (server/district.js): { id, n, area, r: [x0, y0, x1, y1] | null, g: holder gang | null }
 const distAt = (area, x, y) => DIST.find(d => d.area === area && (!d.r || x >= d.r[0] && x < d.r[2] && y >= d.r[1] && y < d.r[3]));
@@ -1064,6 +1122,7 @@ function handle(m) {
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
     case 'rift': RIFT = m; riftHud(); break;
+    case 'hqs': HQS = m.list || []; break;
     case 'dist': DIST = m.list || []; PB.id = null; break;   // the next place check is silent
     case 'nm': NMV = m; $('#nmBtn')?.classList.toggle('hidden', !m.open); if (panel?.kind === 'nightmkt') refreshPanel(true); break;
     case 'spon': SPONV = m; if (panel?.kind === 'spon') refreshPanel(true); break;
@@ -2796,7 +2855,7 @@ function draw(t) {
   const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
-  for (const p of G.props) if (vis(p.x, p.y, 4) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p)) ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
+  for (const p of G.props) if (vis(p.x, p.y, 4) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p)) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
   if (PROJ?.done?.length && PART.ok && (A?.id === 'town')) for (const d of PROJ.done) { const L = G.projPlace?.[d.id]; if (!L || !vis(L.cx, L.by - 3, 10)) continue;   // 🏗️ what the town built
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
@@ -2827,7 +2886,9 @@ function draw(t) {
   if (A?.id === 'town') xtraEnts(ents, vis);
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
-  for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4)) ents.push([tr[1] + .95, 2, tr]);
+  for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
+  for (const h of HQS) if (h.area === A?.id && vis(h.tx + 3, h.ty + 3, 8)) ents.push([h.ty + 3, 14, { fx: 'ghq', h }]);
+  if (HQP && A?.id) ents.push([-1e9 + 1, 14, { fx: 'hqzone' }]);
   for (const f of roomFurniture) if (vis(f[1], f[2], 4)) ents.push([/rug|carpet|welcome|f_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2], 3, f]);   // rugs and mats lie on the floor: always under people
   if (A?.id === 'town') for (const s of G.stations) if (s.type === 'ride' && vis(s.cx, rideBottom(s), 10)) ents.push([s.k === 'pool' || s.k === 'bumper' ? -1e8 : rideBottom(s), 8, s]);
   if (A?.id === 'temple' || A?.id === 'town') crowdEnts(A, ents, vis);
@@ -2897,7 +2958,7 @@ function draw(t) {
     else if (k === 15) drawFb(e, X, Y, t);
     else if (k === 17) drawLk(e, X, Y, t);
     else if (k === 18) drawFair(e, X, Y, t);
-    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else drawWatFx(e, X, Y, t); }
+    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else if (e.fx === 'ghq') drawHQ(e.h, X, Y); else if (e.fx === 'hqzone') drawHQZone(X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
     else drawPlayer(e, X, Y, t);
   }
@@ -6644,11 +6705,12 @@ const FN = {
   gangTab(m) { panel.gtab = m.tab; if (m.tab === 'rank' || m.tab === 'list') send({ t: 'gang', op: 'list' }); refreshPanel(true); },
   gset(m, root) { panel.gnm = root.querySelector('#gName')?.value ?? panel.gnm; Object.assign(panel, m.set); refreshPanel(true); },
   gang(m, root) {
-    const SURE = { leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? สมาชิกทุกคนจะออก คลังแก๊งคืนให้หัวหน้า', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
+    const SURE = { hqdrop: 'รื้อฐานแก๊ง? ไม่คืนเงิน', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? สมาชิกทุกคนจะออก คลังแก๊งคืนให้หัวหน้า', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
     if (SURE[m.op] && !confirm(SURE[m.op])) return;
     if (m.op === 'create') return send({ t: 'gang', op: 'create', name: root.querySelector('#gName')?.value ?? panel.gnm ?? '', icon: panel.gic, color: panel.gco });
     if (m.op === 'donate') return send({ t: 'gang', op: 'donate', amt: +root.querySelector('#gAmt')?.value || 0 });
     if (m.op === 'rename') { const nm = (root.querySelector('#gRename')?.value || '').trim(); if (nm.length < 2) return toast('พิมพ์ชื่อแก๊งใหม่อย่างน้อย 2 ตัวอักษร', '🏴', false); if (!confirm(`เปลี่ยนชื่อแก๊งเป็น "${nm}" ใช้ 💎300?`)) return; return send({ t: 'gang', op: 'rename', name: nm }); }
+    if (m.op === 'hqpick') { HQP = { s: m.s }; closePanel(); return toast('เดินไปยืนหน้าพื้นสีเขียว แล้วกด ✅ ตั้งฐานตรงนี้', '🏠'); }
     send({ t: 'gang', op: m.op, l: m.l, id: m.id });
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },
@@ -9296,6 +9358,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-07ghq', d: '7 ธ.ค.', items: ['🏠 ตั้งฐานแก๊งบนแผนที่! แก๊งที่ยึดย่านได้ เลือกอาคาร 6 แบบ วางบนพื้นว่างในย่าน (หน้าแก๊ง → 🗺️ ย่าน) มีค่าส่วนกลางรายวันจากคลังแก๊ง'] },
   { v: '2026-12-07twist', d: '7 ธ.ค.', items: ['🔀 เหตุการณ์ไม่คาดคิดระหว่างภารกิจ (คุณยายหลงทาง โจร หมาหลุด ฯลฯ) เกิดน้อยลงครึ่งหนึ่ง ไม่เกิน 1 ครั้ง/20 นาที ไม่เด้งซ้ำ และไม่สนใจ 30 วิ = ปล่อยผ่าน'] },
   { v: '2026-12-07dist', d: '7 ธ.ค.', items: ['🗺️ ยึดย่าน! แก๊งเก็บแต้มอิทธิพลในย่าน (ทำงาน/เดินในย่าน) ทุกคืน 22:00 แก๊งแต้มสูงสุดได้เป็นเจ้าถิ่น ทำงานในย่านได้เงิน +5% · ป้ายย่านขึ้นชื่อแก๊ง (หน้าแก๊ง → 🗺️ ย่าน) เริ่มนับ 22:00 คืนนี้'] },
   { v: '2026-12-07brotli', d: '7 ธ.ค.', items: ['⚡ เข้าเกมเร็วขึ้น: ไฟล์เกมที่ต้องโหลดเล็กลงอีก ~25%'] },
@@ -9771,7 +9834,7 @@ function gangPanel(p) {
   } else if (gt === 'dist') {   // 🗺️ who holds each district, the top 3, our influence
     const Dg = g.dist, st = Date.now() + clockOff < Dg.start;
     body = `<div class="sub">สมาชิกทำงาน/หาเงิน หรือเดินอยู่ในย่าน = ได้แต้มอิทธิพลให้แก๊ง (คนละไม่เกิน ${Dg.cap}/วัน · วันนี้เหลือ ${Dg.left}) · ทุกคืน 22:00 แก๊งแต้มสูงสุด (ขั้นต่ำ ${Dg.min}) ได้เป็นเจ้าถิ่น ยึดได้ไม่เกิน 2 ย่าน · หลังตัดสินแต้มลดครึ่ง · เจ้าถิ่นทำงานในย่านได้เงิน +5%${st ? '<br><b>เริ่มนับแต้ม 22:00 คืนนี้</b>' : ''}</div>`
-      + Dg.list.map(d => `<div class="item"><div class="nm">${d.g ? `<span style="color:${esc(d.g.color)}">${esc(d.g.icon)}</span>` : '🏳️'} ย่าน${esc(d.n)}<small>${d.g ? 'เจ้าถิ่น: ' + esc(d.g.name) : 'ยังไม่มีเจ้าถิ่น'} · แก๊งเรา ${d.mine} แต้ม</small>${d.top.map((x, i) => `<small>${i + 1}. ${esc(x.icon + ' ' + x.name)} ${x.p}</small>`).join('')}</div></div>`).join('');
+      + gHqBox(g) + Dg.list.map(d => `<div class="item"><div class="nm">${d.g ? `<span style="color:${esc(d.g.color)}">${esc(d.g.icon)}</span>` : '🏳️'} ย่าน${esc(d.n)}<small>${d.g ? 'เจ้าถิ่น: ' + esc(d.g.name) : 'ยังไม่มีเจ้าถิ่น'} · แก๊งเรา ${d.mine} แต้ม</small>${d.top.map((x, i) => `<small>${i + 1}. ${esc(x.icon + ' ' + x.name)} ${x.p}</small>`).join('')}</div></div>`).join('');
   } else if (gt === 'mem') {
     body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
       if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
@@ -13353,6 +13416,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { tryXToggle, s3Mg, folkFace, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
+window.__lt = { hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; } }); }, tryXToggle, s3Mg, folkFace, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
