@@ -24,7 +24,7 @@ async function make(text, o) {
     method: 'POST', headers: { 'xi-api-key': o.apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
     body: JSON.stringify({ text, model_id: o.model }),
   });
-  if (!r.ok) throw new Error('elevenlabs ' + r.status);
+  if (!r.ok) { let d = ''; try { const j = await r.json(); d = String(j?.detail?.status || j?.detail?.code || '').slice(0, 40); } catch { } throw new Error('elevenlabs ' + r.status + (d ? ' ' + d : '')); }   // e.g. 401 invalid_api_key, voice_not_found
   return Buffer.from(await r.arrayBuffer());
 }
 const busy = new Map();   // same text asked twice at once → one API call
@@ -49,7 +49,7 @@ function handle(req, res, url, o) {
       p = make(text, o).then(b => { fs.mkdirSync(o.dir, { recursive: true }); fs.writeFileSync(file, b); return b; }).finally(() => busy.delete(k));
       busy.set(k, p);
     }
-    p.then(b => out(200, b, 'audio/mpeg'), e => { console.log('[tts]', e.message); out(502, '{"err":"tts"}'); });
+    p.then(b => out(200, b, 'audio/mpeg'), e => { console.log('[tts]', e.message); out(502, JSON.stringify({ err: 'tts', why: e.message.slice(0, 60) })); });
   });
   return true;
 }
