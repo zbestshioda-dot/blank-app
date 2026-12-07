@@ -9390,6 +9390,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08prof', d: '8 ธ.ค.', items: ['👤 หน้าข้อมูลผู้เล่นใหม่: ความสำเร็จขึ้นก่อน (กรอบสีตามความหายาก) · อุปกรณ์เป็นการ์ด ไอคอนใหญ่ ป้ายเลเวลสีตามขั้น อ่านง่ายขึ้น', '🐞 แก้แล้ว: ไอคอนอุปกรณ์/ความสำเร็จในหน้าข้อมูลผู้เล่นเป็นวงกลมว่าง'] },
   { v: '2026-12-08tag2', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ชื่อเหนือหัวตัวหนังสือขาดครึ่ง/ล้นกรอบ (Android) และฉายาเหนือหัวเพี้ยนบน iPad · ตอนนี้วัดขนาดตัวหนังสือจากที่วาดจริง'] },
   { v: '2026-12-08ipadtag', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เล่นบน iPad แล้วตัวหนังสือชื่อเหนือหัว (ผู้เล่นและ NPC) เลื่อนออกนอกกรอบ'] },
   { v: '2026-12-08godcap', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: God mode ล็อก/เติมพลังงานกับเลือดค้างที่ 100 ทั้งที่เพดาน (จากบ้านแก๊ง) สูงกว่า ตอนนี้เต็มหลอดจริง'] },
@@ -10751,15 +10752,15 @@ function renderPanel(p) {
           <div class="grid2" style="margin-top:6px">${B('🖼️ เปลี่ยนรูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div></div></div>
         ${showCv(shCv)}<div class="showEdBtn" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${B('✏️ แก้ไขหน้าโชว์', { fn: 'showEd' })}${B('📸 การ์ดอวดตัวละคร', { fn: 'shareProf' }, 'primary')}${B('🔮 การ์ดตัวตนของฉัน', { fn: 'openPersona' }, 'good')}${B('✨ ออร่าเดิน', { fn: 'open', kind: 'auras' }, 'primary')}</div>
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>
+        <div class="pSec"><span>🏅 ความสำเร็จ</span>${B('✏️ เลือกที่โชว์', { fn: 'showEd' }, 'spill')}</div>
+        ${top3.length ? `<div class="achRow">${top3.map(a => `<span class="achC" style="--rc:${RAR_COL[a.r || 1] || '#c9bfae'}">🏅<b class="rar${a.r || 1}">${esc(a.title)}</b></span>`).join('')}</div>` : '<div class="pEmpty">ยังไม่มี ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</div>'}
         ${(() => {
           const bestG = {};
           for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }
           for (const u of me.gup || []) if (u && u.t && !bestG[u.t]) bestG[u.t] = u.to - 1;
           const gl = Object.entries(bestG).sort((a, b) => b[1] - a[1]);
-          return `<div class="secT">🛠️ ระดับอุปกรณ์ของฉัน</div><div class="tchips">${gl.length ? gl.map(([t, lv]) => `<span style="color:${GSTAR(lv)};font-weight:700">${G.gear?.types?.[t]?.icon || '🛠️'} ${esc(G.gear?.types?.[t]?.name || t)} +${lv}</span>`).join('') : '<small>ยังไม่มีอุปกรณ์ · ซื้อได้ที่ร้านอุปกรณ์ช่างเปี๊ยก</small>'}</div>`;
-        })()}
-        <div class="secT">🏅 ความสำเร็จ</div><div class="tchips">${top3.map(a => `<span class="rar${a.r || 1}">🏅 ${esc(a.title)}</span>`).join('') || '<small>ยังไม่มี ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</small>'}</div>
-        <div class="showEdBtn">${B('✏️ เลือกความสำเร็จที่โชว์', { fn: 'showEd' })}</div>`;
+          return `<div class="pSec"><span>🛠️ อุปกรณ์ของฉัน${gl.length ? ` <small>${gl.length} ชิ้น</small>` : ''}</span></div>${gl.length ? `<div class="gearG">${gl.map(([t, lv]) => `<div class="gearC t${lv >= 10 ? 4 : lv >= 7 ? 3 : lv >= 4 ? 2 : 1}"><i class="gi">${G.gear?.types?.[t]?.icon || '🛠️'}</i><span class="gn">${esc(G.gear?.types?.[t]?.name || t)}</span><b class="gl">+${lv}</b></div>`).join('')}</div>` : '<div class="pEmpty">ยังไม่มีอุปกรณ์ · ซื้อได้ที่ร้านอุปกรณ์ช่างเปี๊ยก</div>'}`;
+        })()}`;
     }
     case 'mail': {
       if (!p.read) { p.read = 1; if ((me.mailN || 0) > 0) send({ t: 'mailread' }); }

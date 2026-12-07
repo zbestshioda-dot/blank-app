@@ -2930,3 +2930,19 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 @media (max-width:640px){#msCut .msVid{object-fit:contain;object-position:center 34%}}
 #dlgScene{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:54;background:#000;animation:dlgSc .5s ease}#dlgScene.hidden{display:none}@keyframes dlgSc{from{opacity:0}}
 #flyBtn{background:linear-gradient(#ffb36a,#d2521c)!important}#flyBtn.on{box-shadow:0 0 0 3px #ffd770,0 0 14px 4px rgba(255,140,40,.85)!important}
+
+/* 👤 profile: achievements + gear cards (own classes: the generic .tchips span rule hid the pixel icons inside) */
+.pSec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 7px;font-weight:800;font-size:14.5px}
+.pSec small{font-weight:600;font-size:11.5px;opacity:.6;margin-left:4px}#panel .pSec button{flex:none;width:auto;margin:0;padding:5px 12px;font-size:12px;min-height:0}
+.pEmpty{font-size:12.5px;opacity:.65;padding:8px 10px;border-radius:12px;background:#0000000a}
+.achRow{display:flex;flex-wrap:wrap;gap:7px}
+.achC{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:#fff;border:2px solid var(--rc);box-shadow:0 2px 0 #00000014;font-size:13px;--pxs:18px}
+.achC b{font-weight:800}
+.gearG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.gearC{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 6px;border-radius:12px;background:#fff;border:1px solid #0000001a;box-shadow:0 2px 0 #00000012;min-width:0;--pxs:26px}
+.gearC .gi{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#f3ecdf;font-style:normal;font-size:20px}
+.gearC .gn{flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gearC .gl{flex:none;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ece4d4;color:#6b5a40}
+.gearC.t2{border-color:#ffc83a88}.gearC.t2 .gl{background:linear-gradient(#ffe07a,#ffc83a);color:#5a3d00}
+.gearC.t3{border-color:#a46bff88}.gearC.t3 .gl{background:linear-gradient(#c29bff,#8f55f5);color:#fff}
+.gearC.t4{border-color:#ff4a3a88}.gearC.t4 .gl{background:linear-gradient(#ff7a5a,#e8321f);color:#fff}
