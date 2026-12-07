@@ -2868,7 +2868,7 @@ function draw(t) {
   if (A && !myRoom && atlasImg) {
     const k = TS + '|' + DPR + '|' + ECO; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
     gSun = sunKey(A); gBuilt = 0;
-    if (!ECO) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') drawTile('w', tx, ty, tx * TS + X, ty * TS + Y, tm);
+    waterLayer(A, x0, y0, x1, y1, X, Y, tm);
     for (let cy = Math.floor(y0 / GCH); cy <= Math.floor(y1 / GCH); cy++) for (let cx = Math.floor(x0 / GCH); cx <= Math.floor(x1 / GCH); cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
   } else {
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(G.map.tiles[ty][tx], tx, ty, tx * TS + X, ty * TS + Y, tm);
@@ -3059,6 +3059,7 @@ function draw(t) {
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
+  if (!myRoom && drawArea?.id === 'town') drawClouds(X, Y, night);
   if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
   else if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('sky');
@@ -9420,6 +9421,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08water', d: '8 ธ.ค.', items: ['🌊 น้ำสวยขึ้น: สีไล่ตื้นไปลึกแบบเนียน มีประกายระยิบ ขอบตลิ่งเป็นคลื่นโค้ง มีฟองคลื่นริมฝั่ง ไม่เป็นเหลี่ยมบันไดแล้ว', '🌼 สนามหญ้ามีดอกไม้ ก้อนกรวด และกอหญ้าเล็ก ๆ (หน้าหนาวเป็นกองหิมะ) ขอบหญ้า/หิมะโค้งนุ่ม', '☁️ กลางวันมีเงาเมฆลอยผ่านเมืองช้า ๆ'] },
   { v: '2026-12-08hue', d: '8 ธ.ค.', items: ['🎨 เงาในเมืองเป็นโทนเย็นน้ำเงินอมม่วงแทนสีดำ ส่วนที่โดนแดดเป็นโทนอุ่น ภาพดูมีชีวิตขึ้น'] },
   { v: '2026-12-08crafticon', d: '8 ธ.ค.', items: ['🔨 หน้าคราฟของแต่งบ้านโชว์รูปของจริงแทนอีโมจิ แตะรูปเพื่อดูตัวอย่างวางในบ้านได้ เหมือนร้านเฟอร์นิเจอร์'] },
   { v: '2026-12-08sunglow', d: '8 ธ.ค.', items: ['☀️ กลางวันมีแสงแดดเรืองอุ่น ๆ ส่องมาจากฝั่งดวงอาทิตย์ (เช้าซ้าย บ่ายขวา) ไม่ทำให้เครื่องหนัก'] },
@@ -11540,6 +11542,36 @@ function under(tx, ty) {
   return '.';
 }
 const depthCache = new Map(); let drawArea = null;
+// 🌊 water: one pixel per tile (colour by depth), stretched with smoothing = shallow-to-deep blends smoothly instead of
+// square steps. Built once per area; land pixels hold the shallow colour so the shore side is the lightest.
+const inTXA = (tx, ty) => { if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null; return !!TXA && tx >= TXA.x && ty >= TXA.y && tx < TXA.x + TXA.w && ty < TXA.y + TXA.h; };
+let WCV = null;
+function waterCv(A) {
+  if (WCV?.id === A.id) return WCV.c;
+  const c = document.createElement('canvas'); c.width = A.w; c.height = A.h;
+  const g = c.getContext('2d'), d = g.createImageData(A.w, A.h), P = [[96, 190, 232], [74, 166, 222], [60, 146, 212], [50, 128, 198], [42, 112, 184]];
+  for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const tx = x + A.x, ty = y + A.y, col = G.map.tiles[ty]?.[tx] === 'w' ? P[waterDepth(tx, ty)] : [128, 208, 238], i = (y * A.w + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); WCV = { id: A.id, c }; return c;
+}
+// paint the smooth water for tiles [tx0..tx1) x [ty0..ty1) at (px, py) (one tile of margin so the blend has no seams)
+function waterPaint(A, tx0, ty0, tx1, ty1, px, py) {
+  const ax = Math.max(A.x, tx0 - 1), ay = Math.max(A.y, ty0 - 1), bx = Math.min(A.x + A.w, tx1 + 1), by = Math.min(A.y + A.h, ty1 + 1); if (bx <= ax || by <= ay) return;
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(waterCv(A), ax - A.x, ay - A.y, bx - ax, by - ay, px + (ax - tx0) * TS, py + (ay - ty0) * TS, (bx - ax) * TS, (by - ay) * TS);
+  ctx.imageSmoothingEnabled = sm;
+}
+function waterLayer(A, x0, y0, x1, y1, X, Y, tm) {
+  let any = false; for (let ty = y0; ty <= y1 && !any; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') { any = true; break; }
+  if (!any || ECO && FX_LOW) return;
+  // ✨ sparkles that come and go, soft drifting ripple lines (a few per screen; deep water sparkles more)
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    if (G.map.tiles[ty][tx] !== 'w') continue;
+    const px = tx * TS + X, py = ty * TS + Y, dep = waterDepth(tx, ty), hv = hash(tx, ty), ph = Math.sin(tm * 1.5 + tx * .9 + ty * 1.7);
+    if (hv < .5) { ctx.fillStyle = `rgba(255,255,255,${.12 + .08 * ph})`; ctx.beginPath(); ctx.ellipse(px + TS * (.45 + ph * .12), py + TS * (.35 + hv * .4), TS * .2, Math.max(1, TS / 30), 0, 0, 7); ctx.fill(); }
+    if (dep >= 1 && hv > .72) { const sp = (tm * .9 + hash(ty, tx) * 7) % 5; if (sp < 1) { const a = Math.sin(sp * Math.PI), sx = px + TS * hash(tx + 7, ty), sy = py + TS * hash(tx, ty + 7), r = TS * .09 * a;
+      ctx.fillStyle = `rgba(255,255,240,${.85 * a})`; ctx.fillRect(sx - r, sy - .6, r * 2, 1.2); ctx.fillRect(sx - .6, sy - r, 1.2, r * 2); } }   // a twinkle: a little 4-point star
+  }
+}
 function waterDepth(tx, ty) {
   const k = ty * 4096 + tx; let d = depthCache.get(k); if (d !== undefined) return d;
   d = 4; const A = drawArea; if (!A || tx < A.x || ty < A.y || tx >= A.x + A.w || ty >= A.y + A.h) return 4;   // open sea past the map edge
@@ -11575,8 +11607,12 @@ function groundChunk(A, cx, cy) {
   const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
   ctx = g;
   try {
-    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || ECO) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
+    let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
+    if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
+    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
+    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) groundDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
+    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) shoreCut(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
   } finally { ctx = mainCtx; }
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
   if (oc) { gCache.delete(old); oc.width = oc.height = 0; }
@@ -11762,21 +11798,81 @@ function edgeCanvas(kind) {
     lin(TS * .25, [[0, 'rgba(0,0,0,0)'], [.3, 'rgba(0,0,0,.08)'], [1, 'rgba(0,0,0,0)']]);
   } else if (kind === 'grassOver' || kind === 'grassSand') {   // grass spilling over a paved/sandy edge: soft, ragged
     lin(TS * .28, SNOW ? [[0, 'rgba(110,130,160,.28)'], [1, 'rgba(110,130,160,0)']] : kind === 'grassOver' ? [[0, 'rgba(20,50,10,.38)'], [1, 'rgba(20,50,10,0)']] : [[0, 'rgba(80,140,40,.55)'], [1, 'rgba(80,140,40,0)']]);
-    let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-    for (let x = 0; x < S; x += px) {
-      const h = px * (1 + Math.floor(rnd() * 3));
-      g.fillStyle = SNOW ? (rnd() < .5 ? '#eef3f9' : '#dfe7f1') : rnd() < .5 ? '#5da535' : '#4c912a'; g.fillRect(x, 0, px, h);
-      if (rnd() < .3) { g.fillStyle = SNOW ? '#ffffff' : '#76bf45'; g.fillRect(x, h - px, px, px); }
-    }
+    // a soft wavy lip (repeats exactly every tile, so neighbours join up): no more stair-step pixel columns
+    const f = x => px * 2 + px * 1.1 * Math.sin(x / S * Math.PI * 4) + px * .25 * Math.sin(x / S * Math.PI * 6 + 1);
+    g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= S; x += 1) g.lineTo(x, f(x)); g.lineTo(S, 0); g.closePath();
+    g.fillStyle = SNOW ? '#e8eef7' : '#57a032'; g.fill();
+    g.beginPath(); for (let x = 0; x <= S; x += 1) g.lineTo(x, f(x) - px * .3); g.strokeStyle = SNOW ? 'rgba(255,255,255,.9)' : 'rgba(130,200,80,.8)'; g.lineWidth = Math.max(1, px * .6); g.stroke();
   } else if (kind === 'shore') {        // water next to land: a light shallow band with a foam line at the edge
     lin(TS * .42, [[0, 'rgba(170,230,240,.55)'], [.35, 'rgba(120,200,230,.25)'], [1, 'rgba(120,200,230,0)']]);
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 0, S, Math.max(2, px));
-    let r = 3; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-    for (let x = 0; x < S; x += px * 2) if (rnd() < .45) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x, px * (1 + Math.floor(rnd() * 3)), px * 2, px); }
+    // (the foam line itself is drawn along the wavy coast by shoreCut)
   } else if (kind === 'grassLift') {    // grass next to a lower surface: a light rim so the lawn reads as raised
     lin(TS * .14, [[0, 'rgba(255,255,220,.22)'], [1, 'rgba(255,255,220,0)']]);
   }
   return EDGE[kind] = c;
+}
+// 🏖️ the coast: land next to water gets a wavy edge (cut away, so the smooth water shows) with a foam line, and its outer
+// corners rounded off. Baked into the ground pieces once: costs nothing per frame. The wave follows world position, so tiles join.
+function shoreCut(tx, ty, px, py) {
+  const m = MAT(tileAt(tx, ty)); if (!m || inTXA(tx, ty)) return;
+  if (m === 'water') {   // inner corner (land on two touching sides): fill it with that land, rounded, so the coast has no stair steps
+    const S = TS, r = TS * .42, fw = Math.max(1.5, TS * .055), land = SIDES.map(([dx, dy]) => { const c = tileAt(tx + dx, ty + dy), k = MAT(c); return k && k !== 'water' && k !== 'road' ? c : null; });
+    for (let d = 0; d < 4; d++) {
+      const a = land[d], b = land[(d + 1) % 4]; if (!a || !b) continue;
+      const [ix, iy] = [[-1, 1], [-1, -1], [1, -1], [1, 1]][d], cx = px + (ix < 0 ? S : 0), cy = py + (iy > 0 ? 0 : S);   // corner between side d and d+1, and the way into the tile
+      const ox = cx + ix * r, oy = cy + iy * r, aA = Math.atan2(0, -ix), aB = Math.atan2(-iy, 0); let df = aB - aA; while (df > Math.PI) df -= 2 * Math.PI; while (df <= -Math.PI) df += 2 * Math.PI;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, oy); ctx.arc(ox, oy, r, aA, aB, df < 0); ctx.closePath(); ctx.clip();
+      drawTile(a, tx, ty, px, py, 0); ctx.restore();
+      ctx.beginPath(); ctx.arc(ox, oy, r + fw * .3, aA, aB, df < 0); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
+    }
+    return;
+  }
+  const w = SIDES.map(([dx, dy]) => tileAt(tx + dx, ty + dy) === 'w'); if (!w.some(Boolean)) return;
+  const S = TS, r = TS * .42, fw = Math.max(1.5, TS * .055);
+  const U = (d, x) => d === 0 ? tx * S + x : d === 1 ? ty * S + x : d === 2 ? (tx + 1) * S - x : (ty + 1) * S - x;   // along-the-coast world position
+  const f = u => S * .06 + S * .045 * Math.sin(u / S * 2.4) + S * .025 * Math.sin(u / S * 5.7 + 1);
+  const waterUnder = () => { ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); waterPaint(drawArea, tx, ty, tx + 1, ty + 1, px, py); ctx.restore(); };   // the water as it is under this tile (clip kept)
+  ctx.save(); ctx.translate(px + S / 2, py + S / 2);
+  for (let d = 0; d < 4; d++) {
+    ctx.save(); ctx.rotate(d * Math.PI / 2); ctx.translate(-S / 2, -S / 2);
+    if (w[d]) {
+      const curve = () => { for (let x = 0; x <= S; x += 2) ctx.lineTo(x, f(U(d, x))); };
+      ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); curve(); ctx.lineTo(S, 0); ctx.closePath(); ctx.clip(); waterUnder(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(0, f(U(d, 0))); curve(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
+      ctx.beginPath(); for (let x = 0; x <= S; x += 2) ctx.lineTo(x, f(U(d, x)) + fw * 1.4); ctx.strokeStyle = 'rgba(60,40,20,.12)'; ctx.lineWidth = fw; ctx.stroke();   // wet dark band on the land
+    }
+    if (w[d] && w[(d + 1) % 4]) {   // outer corner (water on this side and the next): round it
+      ctx.save(); ctx.beginPath(); ctx.moveTo(S - r, 0); ctx.lineTo(S, 0); ctx.lineTo(S, r); ctx.arc(S - r, r, r, 0, -Math.PI / 2, true); ctx.closePath(); ctx.clip(); waterUnder(); ctx.restore();
+      ctx.beginPath(); ctx.arc(S - r, r, r - fw * .3, 0, -Math.PI / 2, true); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// 🌼 a little life on the lawns: a few tiny flowers, pebbles and grass tufts (snow: soft drifts and glints). Baked, ~1 tile in 5.
+function groundDeco(tx, ty, px, py) {
+  if (MAT(tileAt(tx, ty)) !== 'grass' || !'.f'.includes(tileAt(tx, ty)) || inTXA(tx, ty) || roomGrid[ty * G.map.w + tx]) return;
+  const hv = hash(tx * 3 + 1, ty * 5 + 2); if (hv > .2) return;
+  const q = i => hash(tx * 7 + i, ty * 11 + i * 3), S = TS, kind = Math.floor(q(0) * 3), n = 2 + Math.floor(q(1) * 3);
+  for (let i = 0; i < n; i++) {
+    const x = px + S * (.15 + .7 * q(i + 2)), y = py + S * (.15 + .7 * q(i + 9)), z = S * (.03 + .02 * q(i + 4));
+    if (SNOW) {
+      if (kind < 2) { ctx.fillStyle = 'rgba(150,165,215,.35)'; ctx.beginPath(); ctx.ellipse(x, y + z * .8, z * 3, z * 1.1, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fbfdff'; ctx.beginPath(); ctx.ellipse(x, y, z * 2.6, z * 1.1, 0, 0, 7); ctx.fill(); }
+      else { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fillRect(x - z, y - .5, z * 2, 1); ctx.fillRect(x - .5, y - z, 1, z * 2); }
+    } else if (kind === 0) {   // flowers
+      const col = ['#fff6e0', '#ffd84a', '#ff9bc0', '#c9a6ff'][Math.floor(q(i + 6) * 4)];
+      ctx.fillStyle = 'rgba(40,80,20,.35)'; ctx.fillRect(x - .5, y, 1, z * 2);
+      ctx.fillStyle = col; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x + Math.cos(k * 1.57) * z * .8, y + Math.sin(k * 1.57) * z * .8, z * .7, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#f5a623'; ctx.beginPath(); ctx.arc(x, y, z * .45, 0, 7); ctx.fill();
+    } else if (kind === 1) {   // pebbles
+      ctx.fillStyle = 'rgba(40,30,70,.25)'; ctx.beginPath(); ctx.ellipse(x + z * .3, y + z * .5, z * 1.5, z * .8, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#9a9488'; ctx.beginPath(); ctx.ellipse(x, y, z * 1.4, z * .9, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,250,230,.6)'; ctx.beginPath(); ctx.ellipse(x - z * .4, y - z * .3, z * .5, z * .3, 0, 0, 7); ctx.fill();
+    } else {   // a grass tuft
+      ctx.strokeStyle = q(i + 5) < .5 ? '#3f8a24' : '#6cb53c'; ctx.lineWidth = Math.max(1, S / 28); ctx.beginPath();
+      for (let k = -1; k <= 1; k++) { ctx.moveTo(x + k * z, y + z * 1.5); ctx.quadraticCurveTo(x + k * z * 1.2, y, x + k * z * 2, y - z * 1.6); } ctx.stroke();
+    }
+  }
 }
 function edgeDraw(kind, side, px, py) {
   const c = edgeCanvas(kind), S = c.width;
@@ -11808,7 +11904,7 @@ function silOf(s) {
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
-  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadeMap = new WeakMap(); shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadeMap = new WeakMap(); WCV = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
@@ -11930,6 +12026,17 @@ function shImg(rx, ry) {
   c = document.createElement('canvas'); c.width = Math.max(2, Math.round(rx * 2 * DPR)); c.height = Math.max(2, Math.round(ry * 2 * DPR));
   const g = c.getContext('2d'); g.scale(c.width / 2, c.height / 2); const gr = g.createRadialGradient(1, 1, 0, 1, 1, 1); gr.addColorStop(0, 'rgba(28,20,72,1)'); gr.addColorStop(.45, 'rgba(32,24,82,.75)'); gr.addColorStop(1, 'rgba(40,30,96,0)');   // hue-shifted: shadows lean blue-purple, not grey
   g.fillStyle = gr; g.fillRect(0, 0, 2, 2); SHI.set(k, c); return c;
+}
+// ☁️ cloud shadows: 3 big soft blue shadows drifting slowly across the town in the daytime (same picture as the contact shadows)
+function drawClouds(X, Y, night) {
+  const day = 1 - night / .55; if (FX_LOW || day < .3 || wd?.ev?.id === 'rain') return;
+  const t = (Date.now() + clockOff) / 1000, Wm = G.map.w * TS, Hm = G.map.h * TS;
+  for (let i = 0; i < 3; i++) {
+    const rx = TS * (5 + i * 1.5), ry = rx * .55, span = Wm + rx * 4;
+    const wx = ((t * TS * .12 * (1 + i * .25) + i * span / 3) % span) - rx * 2, wy = ((hash(i, 99) * Hm + t * TS * .03) % Hm);
+    const px = wx + X, py = wy + Y; if (px < -rx * 2 || px > VW + rx * 2 || py < -ry * 2 || py > VH + ry * 2) continue;
+    softShadow(px, py, rx, ry, .1 * day); softShadow(px + rx * .45, py - ry * .2, rx * .7, ry * .7, .07 * day);
+  }
 }
 // 🌑 soft contact shadow (dark in the middle, fading out): things sit ON the ground instead of floating. Cached pictures
 const softShadow = (px, py, rx, ry, a) => { rx = Math.max(2, Math.round(rx / 2) * 2); ry = Math.max(2, Math.round(ry / 2) * 2); const im = shImg(rx, ry), ga = ctx.globalAlpha; ctx.globalAlpha = ga * a; ctx.drawImage(im, px - rx, py - ry, rx * 2, ry * 2); ctx.globalAlpha = ga; };
