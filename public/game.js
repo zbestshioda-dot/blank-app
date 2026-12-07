@@ -9420,6 +9420,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08hue', d: '8 ธ.ค.', items: ['🎨 เงาในเมืองเป็นโทนเย็นน้ำเงินอมม่วงแทนสีดำ ส่วนที่โดนแดดเป็นโทนอุ่น ภาพดูมีชีวิตขึ้น'] },
   { v: '2026-12-08crafticon', d: '8 ธ.ค.', items: ['🔨 หน้าคราฟของแต่งบ้านโชว์รูปของจริงแทนอีโมจิ แตะรูปเพื่อดูตัวอย่างวางในบ้านได้ เหมือนร้านเฟอร์นิเจอร์'] },
   { v: '2026-12-08sunglow', d: '8 ธ.ค.', items: ['☀️ กลางวันมีแสงแดดเรืองอุ่น ๆ ส่องมาจากฝั่งดวงอาทิตย์ (เช้าซ้าย บ่ายขวา) ไม่ทำให้เครื่องหนัก'] },
   { v: '2026-12-08docfee', d: '8 ธ.ค.', items: ['🩺 รักษาที่เตียงโรงพยาบาล: หมอต้องเสนอค่ารักษาก่อน คนไข้กดตกลงแล้วจึงเริ่มตรวจได้ (จ่ายตอนรักษาสำเร็จ ไม่หักเงินเองอีกแล้ว)'] },
@@ -11802,7 +11803,7 @@ let silMap = new WeakMap(), shadowBuf = null;
 function silOf(s) {
   let c = silMap.get(s); if (c || !atlasImg) return c || null;
   c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s[2])); c.height = Math.max(1, Math.round(s[3]));
-  const g = c.getContext('2d'); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  const g = c.getContext('2d'); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1e1650'; g.fillRect(0, 0, c.width, c.height);   // cool deep indigo, not black
   silMap.set(s, c); return c;
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
@@ -11927,7 +11928,7 @@ const SHI = new Map();   // the shadow pictures: own cache (sharing the lights' 
 function shImg(rx, ry) {
   const k = rx + 'x' + ry + '|' + DPR; let c = SHI.get(k); if (c) return c; if (SHI.size > 150) SHI.clear();
   c = document.createElement('canvas'); c.width = Math.max(2, Math.round(rx * 2 * DPR)); c.height = Math.max(2, Math.round(ry * 2 * DPR));
-  const g = c.getContext('2d'); g.scale(c.width / 2, c.height / 2); const gr = g.createRadialGradient(1, 1, 0, 1, 1, 1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.45, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  const g = c.getContext('2d'); g.scale(c.width / 2, c.height / 2); const gr = g.createRadialGradient(1, 1, 0, 1, 1, 1); gr.addColorStop(0, 'rgba(28,20,72,1)'); gr.addColorStop(.45, 'rgba(32,24,82,.75)'); gr.addColorStop(1, 'rgba(40,30,96,0)');   // hue-shifted: shadows lean blue-purple, not grey
   g.fillStyle = gr; g.fillRect(0, 0, 2, 2); SHI.set(k, c); return c;
 }
 // 🌑 soft contact shadow (dark in the middle, fading out): things sit ON the ground instead of floating. Cached pictures
@@ -11942,9 +11943,9 @@ function bldShade(s, x, y, w, h) {
   if (!c) {
     c = m[side] = document.createElement('canvas'); c.width = Math.max(1, Math.round(s[2])); c.height = Math.max(1, Math.round(s[3]));
     const g = c.getContext('2d'); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in';
-    const gx = g.createLinearGradient(0, 0, c.width, 0); gx.addColorStop(side, 'rgba(10,14,40,.75)'); gx.addColorStop(side ? .45 : .55, 'rgba(10,14,40,0)'); gx.addColorStop(1 - side, 'rgba(255,232,180,.4)');
+    const gx = g.createLinearGradient(0, 0, c.width, 0); gx.addColorStop(side, 'rgba(36,26,104,.75)'); gx.addColorStop(side ? .45 : .55, 'rgba(10,14,40,0)'); gx.addColorStop(1 - side, 'rgba(255,232,180,.4)');
     g.fillStyle = gx; g.fillRect(0, 0, c.width, c.height);
-    g.globalCompositeOperation = 'source-atop'; const gy = g.createLinearGradient(0, c.height * .82, 0, c.height); gy.addColorStop(0, 'rgba(10,10,20,0)'); gy.addColorStop(1, 'rgba(10,10,20,.55)'); g.fillStyle = gy; g.fillRect(0, c.height * .82, c.width, c.height * .18);
+    g.globalCompositeOperation = 'source-atop'; const gy = g.createLinearGradient(0, c.height * .82, 0, c.height); gy.addColorStop(0, 'rgba(30,22,84,0)'); gy.addColorStop(1, 'rgba(26,18,70,.55)'); g.fillStyle = gy; g.fillRect(0, c.height * .82, c.width, c.height * .18);
   }
   const ga = ctx.globalAlpha; ctx.globalAlpha = ga * day * clamp(.38 + Math.abs(k) * .35, 0, .65); ctx.drawImage(c, x, y, w, h); ctx.globalAlpha = ga;
 }
