@@ -6090,7 +6090,7 @@ function refreshPanel(force) {
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
   if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
-  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-g="${stf.g}${TTS_AGE[stf.career] || ''}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
+  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-g="${stf.g}${TTS_AGE[stf.career] || ''}" data-c="${stf.career}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
   if (!force && html === panelSig) return;
   const ae = document.activeElement;
   if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
@@ -9752,7 +9752,7 @@ function lottoPanel() {
 }
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
-document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (!b) return; ttsAu?.pause(); ttsAu = new Audio('api/tts?g=' + b.dataset.g + '&t=' + encodeURIComponent(b.dataset.tts)); ttsAu.play().catch(() => toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); });
+document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (!b) return; ttsAu?.pause(); ttsAu = new Audio('api/tts?g=' + b.dataset.g + '&c=' + b.dataset.c + '&t=' + encodeURIComponent(b.dataset.tts)); ttsAu.play().catch(() => toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); });
 document.addEventListener('click', e => { const im = e.target.closest?.('img.zoomImg'); if (!im) return; e.preventDefault(); e.stopPropagation();
   const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
   o.innerHTML = `<img src="${im.src}" alt="" style="max-width:96vw;max-height:92vh;border-radius:8px">`; o.onclick = () => o.remove(); document.body.appendChild(o); }, true);

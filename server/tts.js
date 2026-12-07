@@ -1,6 +1,7 @@
 'use strict';
 // 🔊 NPC voice via ElevenLabs: GET /api/tts?t=<text> → audio/mpeg.
-// Key = env ELEVENLABS_API_KEY (fly secret); no key → 404. Voice by ?g=m|f|mo|fo|my|fy (gender + old/young): ELEVENLABS_VOICE_M, _F, _MO, _FO, _MY, _FY (missing age → gender voice), model: ELEVENLABS_MODEL.
+// Key = env ELEVENLABS_API_KEY (fly secret); no key → 404. Voice by ?g=m|f|mo|fo|my|fy (gender + old/young): ELEVENLABS_VOICE_M, _F, _MO, _FO, _MY, _FY (missing age → gender voice);
+// one voice per character: ELEVENLABS_VOICES="monk=<id>,beggar=<id>" (?c=<career>) wins over gender/age, model: ELEVENLABS_MODEL.
 // Each text is made once and kept on disk (<DATA_DIR>/tts), so a repeat costs nothing.
 // Money guard: ≤200 chars, 20 new clips per IP per minute, TTS_DAILY chars per day (default 20000) for new clips.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -34,7 +35,8 @@ function handle(req, res, url, o) {
   if (!o.apiKey || req.method !== 'GET') { out(404, '{"err":"off"}'); return true; }
   const q = new URL(req.url, 'http://x').searchParams, text = clean(q.get('t'));
   const g = /^[mf][oy]?$/.test(q.get('g') || '') ? q.get('g') : 'm';   // m/f + o (old) / y (young)
-  o = { ...o, voice: o.voices[g] || o.voices[g[0]] };   // 👩/👨 the NPC's gender + age picks the voice
+  const c = /^[a-z]{1,20}$/.test(q.get('c') || '') ? q.get('c') : '';   // 🔒 the character's own voice first
+  o = { ...o, voice: (c && o.voices['c_' + c]) || o.voices[g] || o.voices[g[0]] };   // 👩/👨 the NPC's gender + age picks the voice
   if (!text) { out(400, '{"err":"no text"}'); return true; }
   const k = key(text, o.voice, o.model), file = path.join(o.dir, k + '.mp3');
   fs.readFile(file, (err, buf) => {
