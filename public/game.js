@@ -3059,7 +3059,7 @@ function draw(t) {
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
-  if (!myRoom && drawArea?.id === 'town') drawClouds(X, Y, night);
+  if (!myRoom && drawArea?.id === 'town') { drawSmoke(X, Y, t); drawClouds(X, Y, night); }
   if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
   else if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('sky');
@@ -9421,6 +9421,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08life', d: '8 ธ.ค.', items: ['🏠 บ้านที่มีคนอยู่มีควันลอยจากหลังคา ปลิวตามลม', '💡 ไฟบ้านตอนกลางคืนทยอยดับตอนดึก (แต่ละหลังเข้านอนไม่พร้อมกัน)', '🎨 ทั้งเมืองใช้โทนสีเดียวกัน: แสงอุ่นจากด้านบน เงาเย็นด้านล่าง'] },
   { v: '2026-12-08wind', d: '8 ธ.ค.', items: ['🍃 มีลมพัดเป็นระลอก: ต้นไม้เอนไหว ใบไม้/กลีบดอกปลิวผ่านจอ มีเส้นลมบาง ๆ'] },
   { v: '2026-12-08water', d: '8 ธ.ค.', items: ['🌊 น้ำสวยขึ้น: สีไล่ตื้นไปลึกแบบเนียน มีประกายระยิบ ขอบตลิ่งเป็นคลื่นโค้ง มีฟองคลื่นริมฝั่ง ไม่เป็นเหลี่ยมบันไดแล้ว', '🌼 สนามหญ้ามีดอกไม้ ก้อนกรวด และกอหญ้าเล็ก ๆ (หน้าหนาวเป็นกองหิมะ) ขอบหญ้า/หิมะโค้งนุ่ม', '☁️ กลางวันมีเงาเมฆลอยผ่านเมืองช้า ๆ'] },
   { v: '2026-12-08hue', d: '8 ธ.ค.', items: ['🎨 เงาในเมืองเป็นโทนเย็นน้ำเงินอมม่วงแทนสีดำ ส่วนที่โดนแดดเป็นโทนอุ่น ภาพดูมีชีวิตขึ้น'] },
@@ -11983,6 +11984,9 @@ function skyLayer(night, dark, rain) {
   // deep night: cool moonlight vignette so the middle of the screen stays readable
   if (night > .25) { const k = (night - .25) / .3, v = g.createRadialGradient(VW / 2, VH * .55, Math.min(VW, VH) * .25, VW / 2, VH * .55, Math.hypot(VW, VH) * .6); v.addColorStop(0, 'rgba(60,90,180,0)'); v.addColorStop(1, `rgba(4,8,30,${.32 * k})`); g.fillStyle = v; g.fillRect(0, 0, VW, VH); }
   if (dark > 0.01) { g.fillStyle = `rgba(8,12,48,${dark})`; g.fillRect(0, 0, VW, VH); }
+  // 🎨 one palette for the whole town: warm light from above, cool shade below, laid over everything (buildings drawn in
+  // different colours sit together). Part of this cached picture: free per frame (a soft-light pass cost ~25% more drawing)
+  if (!FX_LOW && day > .05) { const gr = g.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, `rgba(255,190,130,${.09 * day})`); gr.addColorStop(.55, 'rgba(210,170,200,0)'); gr.addColorStop(1, `rgba(110,120,210,${.1 * day})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
   // ☀️ sun glow: a warm light leak from the sun's side of the sky (same side as the shadows' lean: morning left, afternoon right)
   if (!rain && !FX_LOW && day > .3) { const sx = h < 12 ? 0 : VW, r = Math.hypot(VW, VH) * .7, gr = g.createRadialGradient(sx, 0, 0, sx, 0, r); gr.addColorStop(0, `rgba(255,236,190,${.28 * day})`); gr.addColorStop(.35, `rgba(255,214,150,${.1 * day})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; }
   // 🌧️ rain grade: cool teal over everything, a bit greyer at the top (wet sky), cleaner at the bottom
@@ -11992,7 +11996,8 @@ function skyLayer(night, dark, rain) {
 }
 function drawSky(night, dark, rain) {
   const c = skyLayer(night, dark, rain);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0);
+  ctx.restore();
 }
 // slow light shafts in the daytime (a few thin shapes, drawn live: they drift)
 function drawShafts(t, night) {
@@ -12027,6 +12032,23 @@ function shImg(rx, ry) {
   c = document.createElement('canvas'); c.width = Math.max(2, Math.round(rx * 2 * DPR)); c.height = Math.max(2, Math.round(ry * 2 * DPR));
   const g = c.getContext('2d'); g.scale(c.width / 2, c.height / 2); const gr = g.createRadialGradient(1, 1, 0, 1, 1, 1); gr.addColorStop(0, 'rgba(28,20,72,1)'); gr.addColorStop(.45, 'rgba(32,24,82,.75)'); gr.addColorStop(1, 'rgba(40,30,96,0)');   // hue-shifted: shadows lean blue-purple, not grey
   g.fillStyle = gr; g.fillRect(0, 0, 2, 2); SHI.set(k, c); return c;
+}
+// 🏠 chimney smoke: soft puffs rising from homes someone lives in, drifting with the wind (one cached puff picture, scaled)
+function drawSmoke(X, Y, t) {
+  if (FX_LOW || !atlas || wd?.ev?.id === 'rain') return;
+  const im = glowImg('238,238,244', 16, 16, [[0, .9], [.6, .45], [1, 0]]), T = t / 1000, gu = gust();
+  for (const b of G.map.buildings) {
+    if (b.house === undefined || !wd?.houses?.[b.house]?.[0]) continue;
+    const s = atlas.sprites[homeSprite(b)]; if (!s) continue;
+    const w = s[2] / atlas.tile * TS, h = s[3] / atlas.tile * TS, cx = (b.x + b.w / 2) * TS + X + w * (hash(b.x, b.y + 1) < .5 ? -.22 : .22), top = (b.y + b.h + .02) * TS + Y - h * .9;
+    if (cx < -TS * 3 || cx > VW + TS * 3 || top < -TS * 3 || top > VH + TS * 2) continue;
+    for (let i = 0; i < 5; i++) {
+      const p = (T * .22 + i / 5 + hash(b.x, b.y)) % 1, r = TS * (.14 + p * .38);
+      const x = cx + Math.sin(T * 1.3 + i * 2 + p * 4) * TS * .12 + p * TS * (.4 + gu * 1.6), y = top - p * TS * 1.9;
+      ctx.globalAlpha = .45 * Math.sin(p * Math.PI) * (1 - p * .4); ctx.drawImage(im, x - r, y - r, r * 2, r * 2);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 // ☁️ cloud shadows: 3 big soft blue shadows drifting slowly across the town in the daytime (same picture as the contact shadows)
 function drawClouds(X, Y, night) {
@@ -12227,7 +12249,8 @@ function drawLights(X, Y, dark) {
   // shop doors spill warm light onto the street while they are open
   for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) { const px = (b.x + b.w / 2) * TS + X, py = (b.y + b.h) * TS + Y; glow(px, py, TS * 2.2, '255,190,110', dark * .75); if (wetFx && px > -100 && px < VW + 100 && py > -100 && py < VH + 200) wetRefl(px, py + TS * 1.6, '255,190,110', dark * .35); }
   // homes with someone living in them have lit windows
-  for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, '255,210,130', dark * .6);
+  const hn = hourNow();
+  for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0] && (hn < 5 ? hn + 24 < 22 + hash(b.x, b.y) * 4 : hn < 22 + hash(b.x, b.y) * 4)) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, '255,210,130', dark * .6);
   // cars: headlights ahead, red tail lights behind
   if (drawArea?.id === 'town') for (const c of traffic) { const px = c.x * TS + X, py = c.y * TS + Y, fx = c.dx * (halfX(c) + .9), fy = c.dy * (halfY(c) + .9); glow(px + fx * TS, py + fy * TS, TS * 1.5, '255,245,200', dark * .85); glow(px - c.dx * halfX(c) * TS, py - c.dy * halfY(c) * TS, TS * .7, '255,50,30', dark * .55); }
   const lampI = glowImg('255,236,170', TS * 2.6, TS * 2.6, [[0, 1], [.18, .85 / 1.2, '255,208,120'], [1, 0, '255,190,100']]), poolI = glowImg('255,200,120', TS * 1.7, TS * 1.7 * .55), tn = performance.now();
