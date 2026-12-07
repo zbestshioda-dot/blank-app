@@ -8861,7 +8861,11 @@ function bindPay(root) {
     const n = q.getModuleCount(), cell = Math.max(4, Math.floor(260 / (n + 8))), sz = cell * (n + 8), g = cv.getContext('2d');
     cv.width = cv.height = sz; g.fillStyle = '#fff'; g.fillRect(0, 0, sz, sz); g.fillStyle = '#000';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + 4) * cell, (r + 4) * cell, cell, cell);
-    const sv = root.querySelector('#payQrSave'); if (sv) sv.onclick = () => { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `promptpay-${cv.dataset.ref}.png`; a.click(); };
+    const sv = root.querySelector('#payQrSave'); if (sv) sv.onclick = () => cv.toBlob(async b => {   // 📱 phones: the share sheet has "Save Image" (a download link lands in Files on iPhone, not Photos)
+      const name = `promptpay-${cv.dataset.ref}.png`, file = b && new File([b], name, { type: 'image/png' });
+      if (file && navigator.canShare?.({ files: [file] })) { try { return await navigator.share({ files: [file] }); } catch (e) { if (e?.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = name; a.click();
+    }, 'image/png');
   }).catch(() => { cv.replaceWith(Object.assign(document.createElement('div'), { className: 'sub', textContent: 'โหลด QR ไม่สำเร็จ ลองปิดแล้วเปิดใหม่ หรือโอนเข้าพร้อมเพย์ตามเลขด้านล่าง' })); });
   const f = root.querySelector('#paySlip'), pk = root.querySelector('#paySlipPick');
   if (pk && f) pk.onclick = () => f.click();
@@ -9381,6 +9385,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08bug3', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เดินไปตามแปลงดินยาวๆ แล้วกดเก็บ/รดน้ำ/ปลูก ขึ้นว่า "เดินเข้าไปใกล้แปลงผักก่อน" ทั้งที่ยืนอยู่บนแปลง', '🐞 แก้แล้ว: บันทึกรูป QR เติมเงินบน iPhone แล้วไม่ขึ้นในคลังภาพ (ตอนนี้ขึ้นเมนูแชร์ เลือก "บันทึกภาพ")'] },
   { v: '2026-12-08bal', d: '8 ธ.ค.', items: ['⚖️ ปรับสมดุลพลังงาน: เครื่องเล่นสวนสนุกฟื้นพลังงานช้าลงครึ่งหนึ่ง (ยังเร็วที่สุดในเมือง) เตียง อาหารเชฟ และของใช้ในฐานแก๊งเลยคุ้มขึ้น', '🍳 บัพฟื้นพลังงานจากอาหารเชฟแรงขึ้น 2 เท่า (+4/นาที)', '🏴 โบนัสค่าจ้างของแก๊ง (เลเวลบ้าน + ถือย่าน + ปาร์ตี้ + บัพ) รวมกันได้ไม่เกิน +25%'] },
   { v: '2026-12-08gbuff', d: '8 ธ.ค.', items: ['🏴 เลเวลบ้านแก๊งเพิ่มพลังงานสูงสุด (+3/เลเวล) และเลือดสูงสุด (+2/เลเวล) ให้สมาชิกทุกคน ติดตัวทุกที่', '🎢 กดใช้ของแต่งในฐานแก๊ง เด้งพลังงาน+เลือดแบบสวนสนุก ยิ่งฐานหรู ยิ่งเด้งแรง', '✨ ใช้ของแต่งแล้วได้บัพ 30 นาที: นั่ง/กิน ใช้พลังงานน้อยลง · ดื่ม/สนุก ค่าจ้างเพิ่ม · เกม XP เพิ่ม'] },
   { v: '2026-12-08glv10', d: '8 ธ.ค.', items: ['🏴 บ้านแก๊งอัปได้ถึง Lv.10 (ป้อมปราการ → ตำนานแห่งเมือง) ห้องฐานและสวนแก๊งกว้างขึ้นทุกเลเวล', '📦 โกดังแก๊ง (ลังไม้+ถังน้ำมัน) มีในสวนทุกฐาน ของแต่งที่ซื้อเข้าโกดัง กดที่โกดังหยิบมาวาง ย้ายโกดังได้', '🛋️ ของแต่งฐานซื้อได้ไม่จำกัดชิ้นแล้ว'] },
@@ -12603,7 +12608,8 @@ function farmHud() {
     : `<div class="fcHead"><span>🟫</span><b>แปลงดินว่าง</b></div><div class="fcRows"><span>แปลงนี้</span><b>${bed.length} ช่อง</b><span>ว่าง</span><b>${empty} ช่อง</b></div>`;
   const hx = [ripe && ['harvest', '🧺', `เก็บ ${ripe}`], dry && ['water', '💧', `รดน้ำ ${dry}`], empty && ['plant', '🌱', farmLast && G.crops[farmLast] ? `ปลูก${G.items[farmLast].name} ${empty}` : `ปลูก ${empty}`], ['pick', '📋', 'เลือกพืช'], ['tags', '🏷️', FARM_TAGS ? 'ซ่อนป้าย' : 'แสดงป้าย']].filter(Boolean);
   const sig = card + hx.map(x => x.join()).join('|');
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.dataset.k = k;
+  el.dataset.k = k;   // the tile you stand by now (a long bed looks the same tile to tile, so the sig may not change)
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig;
     el.innerHTML = `<div class="fCard">${card}</div><div class="fHex">${hx.map(([op, ic, lb], i) => `<button data-f="${op}" class="hx h${i}"><span>${ic}</span><small>${esc(lb)}</small></button>`).join('')}</div>`; }
   const m = P.get(myId); if (m) { const cm = camera(); el.style.setProperty('--px', Math.round(m.rx * TS - cm.x) + 'px'); el.style.setProperty('--py', Math.round(m.ry * TS - cm.y - TS * .7) + 'px'); }
   el.classList.remove('hidden');
