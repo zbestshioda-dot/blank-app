@@ -709,7 +709,7 @@ function drawHQ(h, X, Y) {
   const f = hqFrame(h.s, /^#[0-9a-f]{6}$/i.test(h.color) ? h.color : '#e0584a'); if (!f) return;
   const w = 6 * TS, hh = w * HQ_FH / HQ_FW, px = h.tx * TS + X, by = (h.ty + 3) * TS + Y;
   ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(f, px, by - hh, w, hh); ctx.restore();
-  sign(`${h.icon} ${h.name}`, px + w / 2, by - hh - TS * .25, { size: Math.max(10, Math.round(TS * .3)), bg: 'rgba(30,20,60,.85)' });
+  sign(`${h.icon} ${h.name}${h.lv ? ` · Lv.${h.lv} ${h.ln || ''}` : ''}`, px + w / 2, by - hh - TS * .25, { size: Math.max(10, Math.round(TS * .3)), bg: 'rgba(30,20,60,.85)' });
 }
 // placing: the ground near you goes green (a base may stand here) or red (roads, water, buildings, doors, not our district)
 const hqMyDist = (x, y) => { const m = P.get(myId), A = m && areaOf(x, y), d = A && distAt(A.id, x, y); return !!d && !!me?.gang && d.g?.name === me.gang.name; };
@@ -9380,6 +9380,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08hqlv', d: '8 ธ.ค.', items: ['🏴 ป้ายบนฐานแก๊งบอกเลเวลบ้านแก๊งด้วย อัปเกรดแล้วป้ายเปลี่ยนทันที'] },
   { v: '2026-12-08eye', d: '8 ธ.ค.', items: ['👁️ ปุ่มลูกตากดได้ 3 แบบ: ครั้งแรกซ่อนหน้าจอเหลือปุ่มเดิน+ปุ่มใช้งาน · ครั้งที่ 2 โหมดถ่ายรูปซ่อนหมด · ครั้งที่ 3 กลับมาเหมือนเดิม'] },
   { v: '2026-12-08gtag2', d: '8 ธ.ค.', items: ['🏴 กดดูโปรไฟล์ผู้เล่น เห็นชื่อแก๊งต่อท้ายชื่อแล้ว'] },
   { v: '2026-12-08rain', d: '8 ธ.ค.', items: ['🌧️ ฝนตกในวัดเป็นเอฟเฟกต์บ้านผีสิง: ลดให้ตกแค่หน้าบ้านผีสิง และมีบอกเมื่อเดินเข้าใกล้'] },
