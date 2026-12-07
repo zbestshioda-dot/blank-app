@@ -5696,13 +5696,13 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   const tFs = Math.max(10, Math.round(TS * .22)), ty = yTop - GAP - tFs * .6;
   if (p.title) yTop = ty - tFs * .6;
   if (p.title) {
-    ctx.font = `800 ${tFs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(`«${p.title}»`, px, ty);
+    ctx.font = `800 ${tFs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tb = textBox(`«${p.title}»`), tx = px + tb.dx; ctx.strokeText(`«${p.title}»`, tx, ty);   // tx: centred by the real pixels (iPad Safari)
     // title colour = rarity; legendary titles (and the mayor's) shimmer
     if (p.tr === 8 && !p.adm) {   // 💖 supporter title: pink-gold-cyan shimmer that sweeps across, with twinkling stars around it
-      const w = textW(`«${p.title}»`), g = ctx.createLinearGradient(px - w / 2, 0, px + w / 2, 0), sh = (t / 900) % 1.4 - .2;
+      const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 900) % 1.4 - .2;
       g.addColorStop(0, '#ff7ad9'); g.addColorStop(.35, '#ffd86b'); g.addColorStop(.7, '#7fe8ff'); g.addColorStop(1, '#c58bff');
-      ctx.fillStyle = g; ctx.fillText(`«${p.title}»`, px, ty);
-      const g2 = ctx.createLinearGradient(px - w / 2, 0, px + w / 2, 0), c = 'rgba(255,255,255,0)';
+      ctx.fillStyle = g; ctx.fillText(`«${p.title}»`, tx, ty);
+      const g2 = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), c = 'rgba(255,255,255,0)';
       g2.addColorStop(0, c); g2.addColorStop(Math.max(0, Math.min(1, sh - .08)), c); g2.addColorStop(Math.max(0, Math.min(1, sh)), 'rgba(255,255,255,.95)'); g2.addColorStop(Math.max(0, Math.min(1, sh + .08)), c); g2.addColorStop(1, c);
       ctx.fillStyle = g2;
       for (let k = 0; k < 5; k++) {   // little four-point stars blinking on and off around the title
@@ -5712,10 +5712,10 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
       }
       ctx.fillStyle = g2;
     }
-    else if (p.tr === 7 && !p.adm) { const w = textW(`«${p.title}»`), g = ctx.createLinearGradient(px - w / 2, 0, px + w / 2, 0), h0 = (t / 12) % 360; for (let k = 0; k <= 6; k++) g.addColorStop(k / 6, `hsl(${(h0 + k * 60) % 360},95%,66%)`); ctx.fillStyle = g; }
-    else if (p.adm || p.tr >= 5) { const c0 = p.adm ? '#ffd34d' : RAR_COL[5], w = textW(`«${p.title}»`), g = ctx.createLinearGradient(px - w / 2, 0, px + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
+    else if (p.tr === 7 && !p.adm) { const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), h0 = (t / 12) % 360; for (let k = 0; k <= 6; k++) g.addColorStop(k / 6, `hsl(${(h0 + k * 60) % 360},95%,66%)`); ctx.fillStyle = g; }
+    else if (p.adm || p.tr >= 5) { const c0 = p.adm ? '#ffd34d' : RAR_COL[5], w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
     else ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d';
-    ctx.fillText(`«${p.title}»`, px, ty);
+    ctx.fillText(`«${p.title}»`, tx, ty);
   }
   if (!p.npc) {
     let evTag = null;
@@ -9390,6 +9390,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08tag2', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ชื่อเหนือหัวตัวหนังสือขาดครึ่ง/ล้นกรอบ (Android) และฉายาเหนือหัวเพี้ยนบน iPad · ตอนนี้วัดขนาดตัวหนังสือจากที่วาดจริง'] },
   { v: '2026-12-08ipadtag', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เล่นบน iPad แล้วตัวหนังสือชื่อเหนือหัว (ผู้เล่นและ NPC) เลื่อนออกนอกกรอบ'] },
   { v: '2026-12-08godcap', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: God mode ล็อก/เติมพลังงานกับเลือดค้างที่ 100 ทั้งที่เพดาน (จากบ้านแก๊ง) สูงกว่า ตอนนี้เต็มหลอดจริง'] },
   { v: '2026-12-08kttl', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ฉายาจากการแข่งขัน (เช่น คู่รักแห่งเมือง) ขึ้น "ใช้อยู่" ทั้งที่ไม่ได้ใช้ เลยกดเลือกไม่ได้ หลังเปลี่ยนไปใช้ฉายาอื่น'] },
@@ -11288,7 +11289,7 @@ function shade(hex, f) {
   return `rgb(${Math.round((t - r) * p + r)},${Math.round((t - g) * p + g)},${Math.round((t - b) * p + b)})`;
 }
 const signCache = new Map();
-try { document.fonts?.ready?.then(() => { signCache.clear(); textWCache.clear(); }); document.fonts?.addEventListener?.("loadingdone", () => { signCache.clear(); textWCache.clear(); }); } catch { }   // Safari draws blank text while a web font loads: redraw the tags once fonts arrive
+try { document.fonts?.ready?.then(() => { signCache.clear(); textWCache.clear(); TBOX.clear(); }); document.fonts?.addEventListener?.("loadingdone", () => { signCache.clear(); textWCache.clear(); TBOX.clear(); }); } catch { }   // Safari draws blank text while a web font loads: redraw the tags once fonts arrive
 // 💳 VIP level card in the name tag: a little bank card coloured by level, the number in the middle
 const VIP_CARD = [null, ['#e7a35f', '#9c5a1f'], ['#eef2f7', '#98a3b3'], ['#ffe066', '#d99a00'], ['#7ff0e0', '#1ea89a'], ['#ff8be0', '#8b5cff']];
 function vipCard(g, x, y, w, fs, lv, glow) {   // glow = ✨ topped up this month (server/vip.js MONTH)
@@ -11304,24 +11305,36 @@ function vipCard(g, x, y, w, fs, lv, glow) {   // glow = ✨ topped up this mont
   if (glow) { g.font = `${Math.round(fs * .6)}px sans-serif`; g.fillText('✨', x + w - fs * .05, t + fs * .05); }
   g.restore();
 }
+// 📏 where a text really lands, from the pixels: drawn once, centred, on a scratch canvas. The browser's own width can be
+// off for Thai + emoji (iPad Safari by a lot, some Android a little), so tags sized from it spilled out of their pill.
+// -> { dx: nudge to add to a centred x, w: drawn width } (CSS px, cached per font + text)
+const TBOX = new Map();
+function textBox(t, font = ctx.font) {
+  const k = font + '|' + t; let b = TBOX.get(k); if (b) return b;
+  const c = textBox.c || (textBox.c = document.createElement('canvas')), g = c.getContext('2d', { willReadFrequently: true });
+  g.font = font; const est = g.measureText(t).width, fs = +(/([\d.]+)px/.exec(font)?.[1] || 16);
+  const W = Math.ceil(est * 2 + fs * 6), H = Math.ceil(fs * 3); c.width = W; c.height = H;   // resizing resets the font
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(t, W / 2, H / 2);
+  const d = g.getImageData(0, 0, W, H).data; let x0 = -1, x1 = -1;
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (d[(y * W + x) * 4 + 3] > 8) { if (x0 < 0) x0 = x; x1 = x; break; }
+  b = x0 < 0 ? { dx: 0, w: est } : { dx: W / 2 - (x0 + x1 + 1) / 2, w: x1 - x0 + 1 };
+  if (TBOX.size > 2000) TBOX.clear(); TBOX.set(k, b); return b;
+}
 function sign(text, x, y, o = {}) {
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * 1.55;
   const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
-    // measured and drawn on the label's own canvas, left-aligned from a computed x: Safari on iPad put the text off the
-    // pill when the width came from the main canvas and the text was centred (bug report 7 Dec)
     const font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
-    c = document.createElement('canvas'); let g = c.getContext('2d'); g.font = font;
-    const mw = t => g.measureText(t).width, tw = parts.reduce((s, t) => s + mw(t), 0), w = tw + (parts.length - 1) * (CW + 4) + fs * .9;
-    c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
-    g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
-    g.font = font; g.textAlign = 'left'; g.textBaseline = 'middle';
+    const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9;
+    c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
+    const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = o.bg || 'rgba(58,36,20,.88)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
     if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
     g.fillStyle = o.color || '#fff';
-    if (parts.length < 2) g.fillText(text, -tw / 2, fs * .04);
-    else { let x = -w / 2 + fs * .45; parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x, fs * .04); x += mw(t); if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } }); }
+    let x = -w / 2 + fs * .45;   // each part centred in its own measured slot
+    parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x + bx[i].w / 2 + bx[i].dx, fs * .04); x += bx[i].w; if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } });
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
     signCache.set(key, c);
   }
