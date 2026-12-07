@@ -1,6 +1,6 @@
 'use strict';
 // 🔊 NPC voice via ElevenLabs: GET /api/tts?t=<text> → audio/mpeg.
-// Key = env ELEVENLABS_API_KEY (fly secret); no key → 404. Voice: ELEVENLABS_VOICE_M / _F (by ?g=m|f), model: ELEVENLABS_MODEL.
+// Key = env ELEVENLABS_API_KEY (fly secret); no key → 404. Voice by ?g=m|f|mo|fo|my|fy (gender + old/young): ELEVENLABS_VOICE_M, _F, _MO, _FO, _MY, _FY (missing age → gender voice), model: ELEVENLABS_MODEL.
 // Each text is made once and kept on disk (<DATA_DIR>/tts), so a repeat costs nothing.
 // Money guard: ≤200 chars, 20 new clips per IP per minute, TTS_DAILY chars per day (default 20000) for new clips.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -27,13 +27,14 @@ async function make(text, o) {
   return Buffer.from(await r.arrayBuffer());
 }
 const busy = new Map();   // same text asked twice at once → one API call
-// handle(req, res, url, { apiKey, voice, model, dir, cap, lim, ip, now, fetch }) → true when the request was ours
+// handle(req, res, url, { apiKey, voices: { m, f, mo, … }, model, dir, cap, lim, ip, now, fetch }) → true when the request was ours
 function handle(req, res, url, o) {
   if (url !== '/api/tts') return false;
   const out = (code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': code === 200 ? 'public, max-age=604800' : 'no-store' }); res.end(body); };
   if (!o.apiKey || req.method !== 'GET') { out(404, '{"err":"off"}'); return true; }
   const q = new URL(req.url, 'http://x').searchParams, text = clean(q.get('t'));
-  o = { ...o, voice: q.get('g') === 'f' ? o.voiceF || o.voice : o.voiceM || o.voice };   // 👩/👨 the NPC's gender picks the voice
+  const g = /^[mf][oy]?$/.test(q.get('g') || '') ? q.get('g') : 'm';   // m/f + o (old) / y (young)
+  o = { ...o, voice: o.voices[g] || o.voices[g[0]] };   // 👩/👨 the NPC's gender + age picks the voice
   if (!text) { out(400, '{"err":"no text"}'); return true; }
   const k = key(text, o.voice, o.model), file = path.join(o.dir, k + '.mp3');
   fs.readFile(file, (err, buf) => {
