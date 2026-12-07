@@ -772,7 +772,7 @@ function gangView(a) {
   const rk = { boss: 0, vice: 1, mem: 2 };
   const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
-  return { gd: g.gd || [], gp: g.gp || {}, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  return { gd: g.gd || [], gp: g.gp || {}, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
@@ -867,8 +867,9 @@ function gangOp(a, m) {
   if (op === 'rest') {
     const L = GANG.lv[g.lvl - 1];
     if (!cd(a, 'gangrest', GANG.restMs)) return;
-    enLog(a, Math.min(eCap(a), a.energy + L.rest) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + L.rest); markMe(a);
-    return toast(a, `พักที่${L.n}แก๊ง พลังงาน +${L.rest}`, '🛋️');
+    const lx = inMyHq(a) ? GDC.lux(g) : 0, e = L.rest + lx;   // ✨ resting inside a well-decorated HQ gives more
+    enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + e); markMe(a);
+    return toast(a, `พักที่${L.n}แก๊ง พลังงาน +${e}${lx ? ` (ความหรูฐาน +${lx})` : ''}`, '🛋️');
   }
   if (op === 'upgrade') {
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏴', false);
@@ -953,6 +954,7 @@ const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).ma
 const hqSlot = () => { const used = new Set([...gangs.values()].map(g => g.hq?.sl)); for (let k = 0; k < D.GHQ_ROOMS.length; k++) if (!used.has(k)) return k; return -1; };
 // 🏴 inside the HQ: go in from the map, buy decor with the gang bank (boss/vice), put it down where you stand, put away, sell back
 const ghqStray = a => { const ar = D.areaAt(a.x, a.y); return ar?.gs != null && gangOf(a)?.hq?.sl !== ar.gs; };   // standing in an HQ room/garden that isn't my gang's
+const inMyHq = a => D.areaAt(a.x, a.y)?.gs != null && !ghqStray(a);
 const hqSend = () => { const v = hqView(); for (const o of online.values()) send(o, v); };
 function gdOp(a, g, role, m) {
   const op = m.op;
@@ -6404,6 +6406,7 @@ function moodTick(a, t, indoors) {
   if (a.afk) d = Math.max(d, 0);                  // away from the screen: nothing drifts down
   if (a.call) d += 0.04;
   if (holdsHome(a) >= 0 && D.roomAt(a.x, a.y)?.house === holdsHome(a)) d += 0.03 + 0.005 * comfort(a);
+  else if (inMyHq(a)) d += 0.03 + 0.005 * GDC.lux(gangOf(a));   // 🏴 hanging out in your gang's HQ cheers you up like home
   joy(a, d);
   // cravings: "I really want to eat X" (admins have no needs)
   if (!a.down && !godLock(a)) {

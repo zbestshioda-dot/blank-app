@@ -124,4 +124,8 @@ function apply(g, role, m, at) {
 }
 // the room's top edge for a piece: wall pieces hang high, garden pieces stand on grass, the rest stand off the wall
 const top = k => { const d = DEC[base(k)]; return d?.kind === 'wall' ? 1.4 : d?.out ? 1.6 : 2.2; };
-module.exports = { LIST, DEC, MAX, base, buyWhy, newKey, spot, back, apply, top };
+// ✨ HQ luxury: 1 point per 10,000 LC of decor standing in the HQ (stored pieces don't count), up to LUX_MAX.
+// Inside your own HQ / garden: happiness rises like at home, and 🛋️ gang rest gives +lux energy.
+const LUX_MAX = 30;
+const lux = g => Math.min(LUX_MAX, Math.floor(Object.keys(g?.gp || {}).reduce((s, k) => s + (DEC[base(k)]?.p || 0), 0) / 10000));
+module.exports = { LIST, DEC, MAX, LUX_MAX, base, buyWhy, newKey, spot, back, apply, top, lux };

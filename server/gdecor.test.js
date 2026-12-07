@@ -28,3 +28,8 @@ ok('bank: buy takes the price, sell back gives half, vice may arrange but not se
   assert.ok(G.apply(g, 'boss', { op: 'gdsell', k: 'gi01' }).ok); assert.strictEqual(g.bank, 39000); assert.deepStrictEqual(g.gd, []); assert.strictEqual(g.gp.gi01, undefined);
 });
 ok('top edge: wall 1.4, garden 1.6, floor 2.2', () => { assert.strictEqual(G.top('gi24'), 1.4); assert.strictEqual(G.top('gg01#2'), 1.6); assert.strictEqual(G.top('gi01'), 2.2); });
+ok('luxury: placed pieces only, 1 per 10k, capped', () => {
+  assert.strictEqual(G.lux({ gd: ['gi01', 'gi02'], gp: { gi01: [1, 5, 5, 0] } }), 2);   // throne 22k placed, sofa stored
+  assert.strictEqual(G.lux({ gp: Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['gi01#' + i, [1, 5, 5, 0]])) }), G.LUX_MAX);
+  assert.strictEqual(G.lux(null), 0);
+});
