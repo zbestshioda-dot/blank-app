@@ -28,6 +28,8 @@ const fake = () => { const r = { code: 0, body: null, writeHead(c) { r.code = c;
   assert.strictEqual(r.code, 200); assert.strictEqual(String(r.body), 'MP3');
   r = fake(); T.handle({ method: 'GET', url: '/api/tts?t=' + encodeURIComponent('สวัสดี') }, r, '/api/tts', o); await r.p;
   assert.strictEqual(r.code, 200); assert.strictEqual(calls, 1);   // second time from disk
+  let vu = ''; r = fake(); T.handle({ method: 'GET', url: '/api/tts?g=f&t=x' }, r, '/api/tts', { ...o, voiceF: 'FV', fetch: async u => { vu = u; return { ok: true, arrayBuffer: async () => Buffer.from('F') }; } }); await r.p;
+  assert.ok(vu.includes('/text-to-speech/FV'));   // female NPC → female voice
   r = fake(); T.handle({ method: 'GET', url: '/api/tts?t=bad' }, r, '/api/tts', { ...o, fetch: async () => ({ ok: false, status: 401 }) }); await r.p;
   assert.strictEqual(r.code, 502);
   fs.rmSync(dir, { recursive: true });

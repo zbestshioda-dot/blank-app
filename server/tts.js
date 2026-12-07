@@ -1,6 +1,6 @@
 'use strict';
 // 🔊 NPC voice via ElevenLabs: GET /api/tts?t=<text> → audio/mpeg.
-// Key = env ELEVENLABS_API_KEY (fly secret); no key → 404. Voice/model: ELEVENLABS_VOICE / ELEVENLABS_MODEL.
+// Key = env ELEVENLABS_API_KEY (fly secret); no key → 404. Voice: ELEVENLABS_VOICE_M / _F (by ?g=m|f), model: ELEVENLABS_MODEL.
 // Each text is made once and kept on disk (<DATA_DIR>/tts), so a repeat costs nothing.
 // Money guard: ≤200 chars, 20 new clips per IP per minute, TTS_DAILY chars per day (default 20000) for new clips.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -32,7 +32,8 @@ function handle(req, res, url, o) {
   if (url !== '/api/tts') return false;
   const out = (code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': code === 200 ? 'public, max-age=604800' : 'no-store' }); res.end(body); };
   if (!o.apiKey || req.method !== 'GET') { out(404, '{"err":"off"}'); return true; }
-  const text = clean(new URL(req.url, 'http://x').searchParams.get('t'));
+  const q = new URL(req.url, 'http://x').searchParams, text = clean(q.get('t'));
+  o = { ...o, voice: q.get('g') === 'f' ? o.voiceF || o.voice : o.voiceM || o.voice };   // 👩/👨 the NPC's gender picks the voice
   if (!text) { out(400, '{"err":"no text"}'); return true; }
   const k = key(text, o.voice, o.model), file = path.join(o.dir, k + '.mp3');
   fs.readFile(file, (err, buf) => {
