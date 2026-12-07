@@ -1122,7 +1122,8 @@ function handle(m) {
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
     case 'rift': RIFT = m; riftHud(); break;
-    case 'hqs': HQS = m.list || []; break;
+    case 'hqs': HQS = m.list || []; if (G) layoutFurniture(); break;
+    case 'gdcat': window.__gdc = m; if (panel?.kind === 'gang') refreshPanel(true); break;
     case 'dist': DIST = m.list || []; PB.id = null; break;   // the next place check is silent
     case 'nm': NMV = m; $('#nmBtn')?.classList.toggle('hidden', !m.open); if (panel?.kind === 'nightmkt') refreshPanel(true); break;
     case 'spon': SPONV = m; if (panel?.kind === 'spon') refreshPanel(true); break;
@@ -2523,6 +2524,7 @@ function findNear() {
     const d = Math.hypot(s.x - m.x, s.y - m.y);
     if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
   }
+  if (me?.gang?.id) for (const h of HQS) if (h.id === me.gang.id && h.area === here && Math.hypot(h.tx + 3 - m.x, h.ty + 3.4 - m.y) < 1.8) return { id: 'ghqd', type: 'ghqdoor', icon: '🏴', label: `เข้าฐานแก๊ง ${h.name}`, x: h.tx + 3, y: h.ty + 3.4 };   // 🏴 our HQ's front door on the map
   if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: d[1], icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
   if (here === 'town' && wd?.stalls?.length) for (const st of wd.stalls) { const d = Math.hypot(st.x - m.x, st.y - m.y); if (d <= 2.4 && d < bd) { bd = d; best = { id: 'stall_' + st.l, type: 'stall_spot', icon: '🏮', label: st.sign, x: st.x, y: st.y, r: 2.4, area: 'town' }; } }
   if (MSV?.step && !MSV.end && MSV.step.k === 'go' && MSV.step.at) { const h = MSV.step.h, nowH = hourNow(), okH = !h || (h[0] <= h[1] ? (nowH >= h[0] && nowH < h[1]) : (nowH >= h[0] || nowH < h[1])); const ms0 = okH && STN(MSV.step.at); if (ms0 && ms0.area === here && Math.hypot(ms0.x - m.x, ms0.y - m.y) <= (ms0.r || 1) + 2.5) return { id: 'ms_go', type: 'ms_go', icon: '🔍', label: 'สำรวจตรงนี้', x: ms0.x, y: ms0.y, r: (ms0.r || 1) + 2.5, area: here }; }
@@ -2586,6 +2588,7 @@ function onAction() {
   if (!near) { const o = hopNear(); if (o) return send({ t: 'req', kind: 'hop', to: o.id }); }
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
+  if (near.type === 'ghqdoor') return send({ t: 'gang', op: 'hqin' });
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
   if (near.type === 'stall_spot') return FN.openStalls();
   if (near.type === 'ball') return fbKick();
@@ -6705,13 +6708,13 @@ const FN = {
   gangTab(m) { panel.gtab = m.tab; if (m.tab === 'rank' || m.tab === 'list') send({ t: 'gang', op: 'list' }); refreshPanel(true); },
   gset(m, root) { panel.gnm = root.querySelector('#gName')?.value ?? panel.gnm; Object.assign(panel, m.set); refreshPanel(true); },
   gang(m, root) {
-    const SURE = { hqdrop: 'รื้อฐานแก๊ง? ไม่คืนเงิน', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? สมาชิกทุกคนจะออก คลังแก๊งคืนให้หัวหน้า', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
+    const SURE = { gdsell: 'ขายของชิ้นนี้คืน? ได้เงินเข้าคลังครึ่งราคา', hqdrop: 'รื้อฐานแก๊ง? ไม่คืนเงิน', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? สมาชิกทุกคนจะออก คลังแก๊งคืนให้หัวหน้า', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
     if (SURE[m.op] && !confirm(SURE[m.op])) return;
     if (m.op === 'create') return send({ t: 'gang', op: 'create', name: root.querySelector('#gName')?.value ?? panel.gnm ?? '', icon: panel.gic, color: panel.gco });
     if (m.op === 'donate') return send({ t: 'gang', op: 'donate', amt: +root.querySelector('#gAmt')?.value || 0 });
     if (m.op === 'rename') { const nm = (root.querySelector('#gRename')?.value || '').trim(); if (nm.length < 2) return toast('พิมพ์ชื่อแก๊งใหม่อย่างน้อย 2 ตัวอักษร', '🏴', false); if (!confirm(`เปลี่ยนชื่อแก๊งเป็น "${nm}" ใช้ 💎300?`)) return; return send({ t: 'gang', op: 'rename', name: nm }); }
     if (m.op === 'hqpick') { HQP = { s: m.s }; closePanel(); return toast('เดินไปยืนหน้าพื้นสีเขียว แล้วกด ✅ ตั้งฐานตรงนี้', '🏠'); }
-    send({ t: 'gang', op: m.op, l: m.l, id: m.id });
+    send({ t: 'gang', op: m.op, l: m.l, id: m.id, k: m.k });
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
@@ -9358,6 +9361,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-07ghqin', d: '7 ธ.ค.', items: ['🛋️ เข้าไปในฐานแก๊งได้แล้ว! มีห้องใหญ่ + สวนแก๊ง เดินไปหน้าฐานแล้วกด 🏴 เข้าฐาน', '🛒 ของแต่งฐาน 72 ชิ้น (ในห้อง 36 · สวน 36) ซื้อได้ด้วยเงินคลังแก๊งเท่านั้น หน้าแก๊ง → 🛋️ แต่งฐาน', '🚩 แบนเนอร์ยึดย่านขึ้นหน้าแรกแล้ว'] },
   { v: '2026-12-07ghq', d: '7 ธ.ค.', items: ['🏠 ตั้งฐานแก๊งบนแผนที่! แก๊งที่ยึดย่านได้ เลือกอาคาร 6 แบบ วางบนพื้นว่างในย่าน (หน้าแก๊ง → 🗺️ ย่าน) มีค่าส่วนกลางรายวันจากคลังแก๊ง'] },
   { v: '2026-12-07twist', d: '7 ธ.ค.', items: ['🔀 เหตุการณ์ไม่คาดคิดระหว่างภารกิจ (คุณยายหลงทาง โจร หมาหลุด ฯลฯ) เกิดน้อยลงครึ่งหนึ่ง ไม่เกิน 1 ครั้ง/20 นาที ไม่เด้งซ้ำ และไม่สนใจ 30 วิ = ปล่อยผ่าน'] },
   { v: '2026-12-07dist', d: '7 ธ.ค.', items: ['🗺️ ยึดย่าน! แก๊งเก็บแต้มอิทธิพลในย่าน (ทำงาน/เดินในย่าน) ทุกคืน 22:00 แก๊งแต้มสูงสุดได้เป็นเจ้าถิ่น ทำงานในย่านได้เงิน +5% · ป้ายย่านขึ้นชื่อแก๊ง (หน้าแก๊ง → 🗺️ ย่าน) เริ่มนับ 22:00 คืนนี้'] },
@@ -9803,7 +9807,7 @@ function gangPanel(p) {
   const g = me.gang, gt = p.gtab || (g ? 'hq' : 'list'), GL = window.__gangs || { list: [], icons: ['🐉'], colors: ['#e0584a'], create: 20000 };
   const bar = (v, mx, col = 'var(--ok)') => `<div style="height:10px;border-radius:6px;background:rgba(0,0,0,.18);overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:${Math.min(100, mx ? v / mx * 100 : 0)}%;background:${col}"></i></div>`;
   const RL = { boss: '👑 หัวหน้า', vice: '⭐ รองหัวหน้า', mem: 'สมาชิก' };
-  const tabs = (g ? [['hq', '🏠 บ้านแก๊ง'], ['dist', '🗺️ ย่าน'], ['mem', '👥 สมาชิก'], ...(g.role !== 'mem' ? [['req', '📨 คำขอ' + (g.req.length ? ` (${g.req.length})` : '')]] : []), ['rank', '🏆 อันดับ']] : [['list', '🏴 แก๊งทั้งหมด'], ['new', '➕ ตั้งแก๊ง']])
+  const tabs = (g ? [['hq', '🏠 บ้านแก๊ง'], ['dist', '🗺️ ย่าน'], ['deco', '🛋️ แต่งฐาน'], ['mem', '👥 สมาชิก'], ...(g.role !== 'mem' ? [['req', '📨 คำขอ' + (g.req.length ? ` (${g.req.length})` : '')]] : []), ['rank', '🏆 อันดับ']] : [['list', '🏴 แก๊งทั้งหมด'], ['new', '➕ ตั้งแก๊ง']])
     .map(([k, l]) => B(l, { fn: 'gangTab', tab: k }, gt === k ? 'primary' : '')).join('');
   const rows = GL.list.map(r => `<div class="item"><div class="nm"><span style="color:${r.color}">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : '#' + r.rank}</span> ${r.icon} ${esc(r.name)}<small>${r.ln} · ${r.n}/${r.cap} คน · หัวหน้า ${esc(r.boss)} · สัปดาห์นี้ ${r.wpts.toLocaleString()} แต้ม</small></div>${!g ? (r.asked ? '<small>รอตอบรับ…</small>' : r.n >= r.cap ? '<small>เต็ม</small>' : B('📨 ขอเข้า', { fn: 'gang', op: 'req', id: r.id }, 'good')) : g.id === r.id ? '<small>แก๊งของคุณ</small>' : ''}</div>`).join('') || '<div class="sub">ยังไม่มีแก๊งในเมือง ตั้งแก๊งแรกได้เลย!</div>';
   let body = '';
@@ -9835,6 +9839,16 @@ function gangPanel(p) {
     const Dg = g.dist, st = Date.now() + clockOff < Dg.start;
     body = `<div class="sub">สมาชิกทำงาน/หาเงิน หรือเดินอยู่ในย่าน = ได้แต้มอิทธิพลให้แก๊ง (คนละไม่เกิน ${Dg.cap}/วัน · วันนี้เหลือ ${Dg.left}) · ทุกคืน 22:00 แก๊งแต้มสูงสุด (ขั้นต่ำ ${Dg.min}) ได้เป็นเจ้าถิ่น ยึดได้ไม่เกิน 2 ย่าน · หลังตัดสินแต้มลดครึ่ง · เจ้าถิ่นทำงานในย่านได้เงิน +5%${st ? '<br><b>เริ่มนับแต้ม 22:00 คืนนี้</b>' : ''}</div>`
       + gHqBox(g) + Dg.list.map(d => `<div class="item"><div class="nm">${d.g ? `<span style="color:${esc(d.g.color)}">${esc(d.g.icon)}</span>` : '🏳️'} ย่าน${esc(d.n)}<small>${d.g ? 'เจ้าถิ่น: ' + esc(d.g.name) : 'ยังไม่มีเจ้าถิ่น'} · แก๊งเรา ${d.mine} แต้ม</small>${d.top.map((x, i) => `<small>${i + 1}. ${esc(x.icon + ' ' + x.name)} ${x.p}</small>`).join('')}</div></div>`).join('');
+  } else if (gt === 'deco') {   // 🛋️ HQ decor: bought only with the gang bank, put down where you stand inside the HQ / its garden
+    const C = window.__gdc; if (!C) send({ t: 'gang', op: 'gdcat' });
+    const staff = g.role !== 'mem', N = Object.fromEntries((C?.list || []).map(x => [x[0], x])), bk = k => k.split('#')[0], spr = k => k + (N[k]?.[3] === 'flat' ? '_rug' : ''), out = k => k[1] === 'g';
+    const sub = p.gdt === 'out' ? 'out' : 'in', mine = g.gd.filter(k => out(k) === (sub === 'out'));
+    const own = mine.map(k => { const d = N[bk(k)], at = g.gp[k];
+      return `<div class="item"><canvas data-spr="${spr(bk(k))}" width="64" height="54"></canvas><div class="nm">${esc(d?.[1] || k)}<small>${at ? '✅ วางแล้ว' : '📦 ในคลัง'}</small></div>${staff ? `<div class="grid2">${B(at ? '📍 ย้ายมาตรงที่ยืน' : '📍 วางตรงที่ยืน', { fn: 'gang', op: 'gdput', k }, 'primary')}${at ? B('🔄 กลับด้าน', { fn: 'gang', op: 'gdflip', k }) + B('📦 เก็บ', { fn: 'gang', op: 'gdstore', k }) : ''}${B('♻️ ขายคืน', { fn: 'gang', op: 'gdsell', k })}</div>` : ''}</div>`; }).join('');
+    const shop = (C?.list || []).filter(x => out(x[0]) === (sub === 'out')).map(([k, n, pr]) => `<div class="look fcard"><canvas data-spr="${spr(k)}" width="96" height="80"></canvas><small>${esc(n)}</small>${B(money(pr), { fn: 'gang', op: 'gdbuy', k }, 'good', !staff || g.bank < pr)}</div>`).join('');
+    body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้า/รองหัวหน้า) · คลัง ${money(g.bank)} · มี ${g.gd.length}/${C?.max || 80} ชิ้น · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
+      <div class="tabs">${B('🏠 ในห้อง', { fn: 'gset', set: { gdt: 'in' } }, sub === 'in' ? 'primary' : '')}${B('🌳 สวน', { fn: 'gset', set: { gdt: 'out' } }, sub === 'out' ? 'primary' : '')}</div>
+      ${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`;
   } else if (gt === 'mem') {
     body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
       if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
@@ -11270,10 +11284,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v61').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v62').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v61';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v62';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -12063,7 +12077,7 @@ function openMap(mapId, keepScroll) {
   mapCur = mapId;
   const A = AREA[mapId];
   $('#mapView').classList.remove('hidden');
-  $('#mapTabs').innerHTML = G.areas.filter(a => a.kind === 'map' && !a.yard).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
+  $('#mapTabs').innerHTML = G.areas.filter(a => a.kind === 'map' && !a.yard && !a.gyard).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
   $('#mapTabs').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { mapZoom = 1; openMap(b.dataset.map); });
   // the legend sits beside the map on wide screens and in landscape, under it on portrait phones
   const c = $('#bigMap'), W = A.w, H = A.h, land = innerWidth > innerHeight, wide = innerWidth > 820 || land;
@@ -12552,6 +12566,13 @@ function layoutFurniture() {
   roomFurniture = []; roomWalls = []; myFurnHit = [];
   const hitAdd = (r, k, sp, pos) => { if (r.house !== me?.house) return; const a = atlas?.sprites?.[sp]; if (a) myFurnHit.push({ k, fl: pos[0], x: r.x + pos[1], y: r.y + pos[2], w: a[2] / atlas.tile, h: a[3] / atlas.tile }); };
   for (let r of G.areas) {
+    if (r.gyard || r.rk === 'ghq') {           // 🏴 gang HQ room / garden: the decor the gang bought (server/gdecor.js)
+      for (const f of r.furniture || []) roomFurniture.push(f);
+      const h = HQS.find(q => q.sl === r.gs), fl = r.gyard ? 9 : 1;
+      for (const [k, f0, x, y, flip, kind] of h?.gd || []) { if (f0 !== fl) continue; const sp = k + (kind === 'flat' ? '_rug' : '');
+        roomFurniture.push([sp, r.x + x, r.y + y, null, null, flip]); if (!kind) addWall({ solid: 1 }, sp, r.x + x, r.y + y); }
+      continue;
+    }
     if (r.yard) {                              // the owner's garden pieces out in the yard (floor 9)
       const h = wd?.houses?.[r.house]; if (!h) continue;
       const soil = new Set(); for (const k of h[2]) { const p = furnPos(h, k); if (p && p[0] === 9 && G.shop.furniture[fbase(k)]?.tile) soil.add(`${Math.floor(p[1])},${Math.round(p[2]) - 1}`); }
@@ -13416,6 +13437,6 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; } }); }, tryXToggle, s3Mg, folkFace, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
+window.__lt = { hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, folkFace, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();

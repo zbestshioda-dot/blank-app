@@ -580,6 +580,7 @@ function exitRoom(a) {
   const room = D.roomAt(a.x, a.y);
   if (!room || Math.hypot(a.x - room.exit.x, a.y - room.exit.y) > 2.4) return;
   if (!cd(a, 'door', 1200, true)) return;
+  if (room.rk === 'ghq') { const h = [...gangs.values()].find(g => g.hq?.sl === room.gs)?.hq; return h ? teleport(a, h.tx + HQC.w / 2, h.ty + HQC.h + 1) : teleport(a, D.SPAWN.x, D.SPAWN.y); }   // 🏴 out the front of the gang's HQ on the map
   teleport(a, room.outside.x, room.outside.y);
 }
 
@@ -771,7 +772,7 @@ function gangView(a) {
   const rk = { boss: 0, vice: 1, mem: 2 };
   const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
-  return { hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty } : null, hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  return { gd: g.gd || [], gp: g.gp || {}, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
@@ -822,6 +823,7 @@ function gangOp(a, m) {
   const g = gangOf(a); if (!g) return toast(a, 'คุณยังไม่มีแก๊ง', '🏴', false);
   const role = g.mem[me].r, staff = role !== 'mem', tl = String(m.l || '').toLowerCase(), tm = g.mem[tl], to = accounts.get(tl);
   if (op === 'hq' || op === 'hqdrop') return hqOp(a, g, m);
+  if (/^gd|^hqin$/.test(op)) return gdOp(a, g, role, m);
   if (op === 'rename') {                   // the boss renames the gang for 💎300
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊งเปลี่ยนชื่อได้', '🏴', false);
     const name = String(m.name || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -944,10 +946,45 @@ function distTick() {
 }
 setInterval(() => { try { distTick(); } catch (e) { console.error('distTick', e); } }, 60e3).unref?.();
 // 🏠 gang HQs on the map (rules in server/ghq.js): placed in a held district, solid 6x3 base, upkeep each night
-const GHQ = require('./ghq'), HQC = GHQ.HQ;
+const GHQ = require('./ghq'), HQC = GHQ.HQ, GDC = require('./gdecor');
 const hqArea = h => D.areaAt(h.tx + HQC.w / 2, h.ty + HQC.h / 2)?.id;
 const hqMine = g => (x, y) => { const did = DSR.at(D.areaAt(x, y)?.id, x, y); return !!did && dst.hold[did] === g.id; };
-const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color })) });
+const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, sl: g.hq.sl, gd: Object.entries(g.gp || {}).map(([k, p]) => [GDC.base(k), ...p, GDC.DEC[GDC.base(k)]?.kind || '']) })) });
+const hqSlot = () => { const used = new Set([...gangs.values()].map(g => g.hq?.sl)); for (let k = 0; k < D.GHQ_ROOMS.length; k++) if (!used.has(k)) return k; return -1; };
+// 🏴 inside the HQ: go in from the map, buy decor with the gang bank (boss/vice), put it down where you stand, put away, sell back
+const hqSend = () => { const v = hqView(); for (const o of online.values()) send(o, v); };
+function gdOp(a, g, role, m) {
+  const op = m.op;
+  if (op === 'gdcat') return send(a, { t: 'gdcat', list: GDC.LIST, max: GDC.MAX });
+  if (op === 'hqin') {
+    const master = isAdmin(a) && a.god?.doors, h = g?.hq && g || master && [...gangs.values()].find(o => o.hq && o.id === m.id);
+    if (!h?.hq || h.hq.sl == null) return toast(a, 'แก๊งยังไม่มีฐาน', '🏴', false);
+    if (h !== g && !master) return toast(a, 'เข้าได้เฉพาะสมาชิกแก๊ง', '🔒', false);
+    if (Math.hypot(a.x - (h.hq.tx + HQC.w / 2), a.y - (h.hq.ty + HQC.h)) > 3.5) return toast(a, 'เดินไปที่ประตูฐานก่อน', '🚪', false);
+    if (!cd(a, 'door', 1200, true)) return;
+    const r = D.GHQ_ROOMS[h.hq.sl]; return teleport(a, r.spawn.x, r.spawn.y);
+  }
+  if (!g) return;
+  g.gd = g.gd || []; g.gp = g.gp || {};
+  if (op === 'gdbuy') {
+    const k = String(m.k || ''), err = GDC.buyWhy(g, role, k); if (err) return toast(a, err, '🏴', false);
+    if (!cd(a, 'gdbuy', 800, true)) return;
+    const d = GDC.DEC[k]; g.bank -= d.p; g.gd.push(GDC.newKey(g.gd, k)); gdirty(); markMe(a);
+    return toast(a, `ซื้อ${d.n}ด้วยเงินคลังแก๊ง (${money(d.p)}) · ไปวางในฐาน${d.out ? ' (สวน)' : ''}ได้เลย`, '🛋️');
+  }
+  const k = String(m.k || ''); if (!g.gd.includes(k)) return;
+  if (role === 'mem') return toast(a, 'เฉพาะหัวหน้า/รองหัวหน้าแก๊งจัดฐานได้', '🏴', false);
+  if (op === 'gdput') {
+    const d = GDC.DEC[GDC.base(k)], ar = D.areaAt(a.x, a.y), sl = g.hq?.sl;
+    if (sl == null || !ar || ar.gs !== sl || !!ar.gyard !== d.out) return toast(a, d.out ? 'ของในสวน: เข้าไปยืนในสวนแก๊งก่อน' : 'ของในห้อง: เข้าไปยืนในฐานแก๊งก่อน', '🏴', false);
+    const p = GDC.spot(k, a.x - ar.x, a.y - ar.y - .6); if (!p) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
+    g.gp[k] = [...p, m.flip ? 1 : 0];
+  } else if (op === 'gdstore') delete g.gp[k];
+  else if (op === 'gdflip') { if (g.gp[k]) g.gp[k][3] = g.gp[k][3] ? 0 : 1; }
+  else if (op === 'gdsell') { const b = GDC.back(k); g.gd = g.gd.filter(x => x !== k); delete g.gp[k]; g.bank += b; toast(a, `ขายคืน ได้เงินเข้าคลัง ${money(b)}`, '♻️'); }
+  else return;
+  gdirty(); markMe(a); hqSend();
+}
 function hqTiles(h, put) {   // turn the base solid (put) or give back what was there; returns the changed tiles
   const [x0, y0, x1, y1] = GHQ.rect(h.tx, h.ty), ch = []; let i = 0;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++, i++) { const c = put ? 'o' : h.orig[i]; if (D.setTile(x, y, c)) ch.push([x, y, c]); }
@@ -978,7 +1015,8 @@ function hqOp(a, g, m) {
   const err = GHQ.why(D.TILES, tx, ty, D.STATIONS.filter(t => t.area === ar), others, hqMine(g)); if (err) return toast(a, `ตั้งฐานตรงนี้ไม่ได้: ${err}`, '🚫', false);
   if (g.bank < HQC.cost) return toast(a, `เงินคลังไม่พอ ตั้งฐานใช้ ${money(HQC.cost)}`, '💸', false);
   const [x0, y0, x1, y1] = GHQ.rect(tx, ty); let orig = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) orig += D.TILES[y][x];
-  g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now() }; gdirty();
+  const sl = hqSlot(); if (sl < 0) return toast(a, 'ฐานแก๊งในเมืองเต็มแล้ว', '🏠', false);
+  g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now(), sl }; gdirty();
   const set = hqTiles(g.hq, true); if (set.length) broadcast({ t: 'tiles', set }); const v = hqView(); for (const o of online.values()) send(o, v);
   feed(`🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2))}!`);
   for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏠 แก๊งตั้งฐาน ${HQC.styles[s]} แล้ว!`, '🎉', true); markMe(o); } }
@@ -2897,7 +2935,7 @@ const SAVE_KEYS = ['lastOn', 'paidM', 'freeRn', 'alms', 'dogNext', 'thiefNext', 
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; for (const g of gangs.values()) if (g.hq) hqTiles(g.hq, true); bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;

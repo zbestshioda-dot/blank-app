@@ -897,6 +897,28 @@ for (const room of ROOMS.filter(r => r.rk === 'house' && !r.floor)) {
 }
 // which zone of a yard a spot (in yard-relative tiles) falls in
 const yardZone = (x, y) => Math.max(0, Math.min(2, Math.floor((x - 1) / YARD.zw))) + 3 * Math.max(0, Math.min(2, Math.floor((y - 1) / YARD.zh)));
+// 🏴 gang HQ insides (server/gdecor.js): one big room + one garden per HQ slot, in the empty space under the home yards.
+// A gang with an HQ on the map gets a slot; its decor is stored on the gang (bought from the gang bank only).
+const GHQ_N = 6, GHQ_ROOMS = [], GHQ_YARDS = [];
+for (let k = 0; k < GHQ_N; k++) {
+  const x = YX0 + (k % 4) * 34, y = 281 + Math.floor(k / 4) * 28;   // garden: open grass with a hedge of trees
+  const yd = { id: 'gyard' + k, kind: 'map', gyard: 1, gs: k, name: 'สวนแก๊ง', x, y, w: 32, h: 26 };
+  rect(x, y, yd.w, yd.h, '.');
+  for (let i = 0; i < yd.w; i++) { set(x + i, y, 'T'); set(x + i, y + yd.h - 1, 'T'); }
+  for (let i = 0; i < yd.h; i++) { set(x, y + i, 'T'); set(x + yd.w - 1, y + i, 'T'); }
+  for (let ty = y; ty < y + yd.h; ty++) for (let tx = x; tx < x + yd.w; tx++) if (grid[ty][tx] === 'T') TREES.push([tx, ty, TREE_KINDS[(tx * 7 + ty * 13) % TREE_KINDS.length]]);
+  yd.spawn = { x: x + 16, y: y + yd.h - 3 };
+  const RW = 26, RH = 16, rx = YX0 + (k % 4) * 28, ry = 338 + Math.floor(k / 4) * 18, mx = 13;
+  rect(rx, ry, RW, RH, '#'); rect(rx + 1, ry + 1, RW - 2, RH - 2, 'i'); rect(rx + mx - 1, ry + RH - 1, 2, 1, 'D');
+  const room = { id: 'r_ghq' + k, kind: 'room', bld: 'ghq', rk: 'ghq', gs: k, label: 'ฐานแก๊ง', icon: '🏴', area: 'town', x: rx, y: ry, w: RW, h: RH,
+    spawn: { x: rx + mx, y: ry + RH - 2.3 }, exit: { x: rx + mx, y: ry + RH - 0.5 }, outside: { x: 50, y: 36.6 }, doorPt: null, hours: null,
+    furniture: [['f_window', rx + 6, ry + 1.1], ['f_window', rx + 20, ry + 1.1]] };
+  ROOMS.push(room); GHQ_ROOMS.push(room); GHQ_YARDS.push(yd);
+  GATES['ghqg' + k] = yd.spawn; GATES['ghqr' + k] = { x: rx + RW - 3, y: ry + RH - 2.3 };
+  STATIONS.push({ id: 'exit_ghq' + k, type: 'exit', room: room.id, label: 'ออกนอกอาคาร', icon: '🚪', x: rx + mx, y: ry + RH - 0.55, r: 1.2 });
+  STATIONS.push({ id: 'ghqg' + k, type: 'gate', to: 'ghqg' + k, label: 'ไปสวนแก๊ง', icon: '🌳', x: rx + RW - 2.5, y: ry + RH - 1.6, r: 1.2, area: room.id });
+  STATIONS.push({ id: 'ghqr' + k, type: 'gate', to: 'ghqr' + k, label: 'กลับเข้าฐานแก๊ง', icon: '🏴', x: x + 16, y: y + yd.h - 1.7, r: 1.4, area: yd.id });
+}
 // the room a house floor lives in, and where you arrive on it
 const floorRoom = (house, fl) => ROOMS.find(r => r.rk === 'house' && r.house === house && (r.floor || 1) === fl);
 // ================================================================= AMUSEMENT PARK: rides you sit on for a while; every second on a ride
@@ -1397,7 +1419,7 @@ const TOXIC = { id: 'toxic', kind: 'map', name: 'ป่าพิษ', x: 114, y:
   prop('tx_gate', 1.9, 32.9, false);                                                               // the forest gate on the town side
   STATIONS.push({ id: 'gate_toxic', type: 'gate', to: 'toxic_in', label: 'ไปป่าพิษ ☠️ (ต้องใส่ชุด PPE)', icon: '☠️', x: 1.6, y: 31.6, r: 1.6, area: 'town' });
 }
-const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, ...ROOMS, ...YARDS];
+const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, ...ROOMS, ...YARDS, ...GHQ_YARDS];
 const areaAt = (x, y) => AREAS.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) || null;
 const roomAt = (x, y) => { const a = areaAt(x, y); return a && a.kind === 'room' ? a : null; };
 const ZONES = [PARK, FIELD];   // parts of a map with their own rules (rides, the ball); areaAt still says 'town' there
@@ -3466,7 +3488,7 @@ TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed 
 module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
-  W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,
+  W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, SPAWN, NB_SPAWN, RADIUS, SOLID,
   areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, dayAt, HOURS, isOpen, SHIFT,
   RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
