@@ -14,4 +14,6 @@ function takeCard(a, amount) {
   if (rest > bank) return -1;
   a.money -= amount - rest; a.bank -= rest; return rest;
 }
-module.exports = { take, takeCard };
+// 🏴 gang pay bonuses (house level + turf + BBQ party + HQ buff) stack up to a cap, so a gang never out-earns solo players by too much
+const gangBonus = (parts, max = .25) => Math.min(max, parts.reduce((s, x) => s + (+x || 0), 0));
+module.exports = { take, takeCard, gangBonus };

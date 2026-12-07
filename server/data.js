@@ -928,13 +928,13 @@ const floorRoom = (house, fl) => ROOMS.find(r => r.rk === 'house' && r.house ===
 const POOL = {};   // the park pool's water (filled in below): swimmers move freely inside it, nobody else (and no vehicle) can enter
 const JOB_PAY_MUL = 1.2;   // 💰 every career's work pay x this (5 ธ.ค.: +20%)
 const ENERGY_MUL = 0.6;   // every energy cost (jobs, quests, fishing...) x this (was 0.9, 1.3: players ran dry too fast)
-const RIDES = {
-  carousel: { name: 'ม้าหมุน', icon: '🎠', price: 0, mins: 3, cap: 6, gain: { energy: 2.0, health: 0.8, happy: .3 }, desc: 'นั่งม้าหมุนชิลๆ พลังงานคืนไว' },
-  ferris:   { name: 'ชิงช้าสวรรค์', icon: '🎡', price: 0, mins: 4, cap: 8, gain: { energy: 1.8, health: 1.2, happy: .35 }, desc: 'ขึ้นไปชมวิวทั้งสวน ได้ทุกอย่างสมดุล' },
-  coaster:  { name: 'รถไฟเหาะ', icon: '🎢', price: 0, mins: 2, cap: 6, gain: { energy: 1.2, health: 0.4, happy: .8 }, desc: 'หวาดเสียว! ความสุขพุ่งที่สุด' },
-  pool:     { name: 'สระว่ายน้ำ', icon: '🏊', price: 0, mins: 4, cap: 10, gain: { energy: 2.4, health: 2.2, happy: .3 }, desc: 'ว่ายน้ำคลายร้อน ฟื้นเลือดดีที่สุด' },
-  bumper:   { name: 'รถบั๊มพ์', icon: '🚗', price: 0, mins: 2, cap: 4, gain: { energy: 1.2, health: 0.4, happy: .6 }, desc: 'ขับชนกันสนุกๆ' },
-  shooting: { name: 'เกมยิงเป้า', icon: '🎯', price: 0, mins: 2, cap: 3, gain: { energy: 1.0, health: 0.4, happy: .45 }, desc: 'ยิงเป้าเล่นเพลินๆ ราคาถูก' },
+const RIDES = {   // energy per second halved (8 Dec balance: 120+/min made beds, chef food and the gang HQ pointless)
+  carousel: { name: 'ม้าหมุน', icon: '🎠', price: 0, mins: 3, cap: 6, gain: { energy: 1.0, health: 0.8, happy: .3 }, desc: 'นั่งม้าหมุนชิลๆ พลังงานคืนไว' },
+  ferris:   { name: 'ชิงช้าสวรรค์', icon: '🎡', price: 0, mins: 4, cap: 8, gain: { energy: 0.9, health: 1.2, happy: .35 }, desc: 'ขึ้นไปชมวิวทั้งสวน ได้ทุกอย่างสมดุล' },
+  coaster:  { name: 'รถไฟเหาะ', icon: '🎢', price: 0, mins: 2, cap: 6, gain: { energy: 0.6, health: 0.4, happy: .8 }, desc: 'หวาดเสียว! ความสุขพุ่งที่สุด' },
+  pool:     { name: 'สระว่ายน้ำ', icon: '🏊', price: 0, mins: 4, cap: 10, gain: { energy: 1.2, health: 2.2, happy: .3 }, desc: 'ว่ายน้ำคลายร้อน ฟื้นเลือดดีที่สุด' },
+  bumper:   { name: 'รถบั๊มพ์', icon: '🚗', price: 0, mins: 2, cap: 4, gain: { energy: 0.6, health: 0.4, happy: .6 }, desc: 'ขับชนกันสนุกๆ' },
+  shooting: { name: 'เกมยิงเป้า', icon: '🎯', price: 0, mins: 2, cap: 3, gain: { energy: 0.5, health: 0.4, happy: .45 }, desc: 'ยิงเป้าเล่นเพลินๆ ราคาถูก' },
 };
 {
   const X = PARK.x, Y = PARK.y, P = PARK;

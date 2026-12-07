@@ -644,8 +644,7 @@ function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not inco
   if (amount > 0 && mayor?.pol === 'tax') amount *= 1 + MAYOR.tax;   // the mayor's low-tax policy
   if (amount > 0 && !notax && petBuff(a).pay > 0) amount *= 1 + petBuff(a).pay;   // 🐾 companion pet work-pay bonus
   if (amount > 0 && !nocap && spouseNear(a)) amount *= 1.1;   // 💞 working near your spouse pays 10% more
-  if (amount > 0 && a.gang) { const g0 = gangOf(a); if (g0) amount *= 1 + GANG.lv[g0.lvl - 1].inc + (!nocap && !notax ? (dst.hold[distOf(a)] === g0.id ? DSC.pay : 0) + GDC.partyPay(g0, lk(a), now()) : 0); }   // + 5% job pay on our gang's turf (server/district.js)   // a bigger gang house pays its members a little extra
-  if (amount > 0 && !nocap && !notax) amount *= 1 + BF.pay(a, now());   // 💰 gang HQ buff
+  if (amount > 0 && a.gang) { const g0 = gangOf(a), x = !nocap && !notax; if (g0) amount *= 1 + MONEY.gangBonus([GANG.lv[g0.lvl - 1].inc, x && dst.hold[distOf(a)] === g0.id ? DSC.pay : 0, x ? GDC.partyPay(g0, lk(a), now()) : 0, x ? BF.pay(a, now()) : 0]); }   // house level + our turf (district.js) + BBQ party + HQ buff, capped at +25%
   ledSweep(a);
   amount = Math.round(amount); const tx = amount > 0 && !notax ? taxOf(a, amount) : 0; amount -= tx; a.money += amount; a.earned += amount; markMe(a);
   ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !isAdmin(a)) { const C = ecoDay().car, c = a.career || 'none'; C[c] = (C[c] || 0) + amount + tx; } ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;

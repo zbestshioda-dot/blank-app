@@ -3,7 +3,7 @@
 const DUR = 20 * 60e3;
 const BUFFS = {
   heal: { name: 'ฟื้นเลือด', icon: '❤️‍🩹', desc: 'เลือดฟื้นเอง +2/นาที' },
-  energy: { name: 'ฟื้นพลังงาน', icon: '⚡', desc: 'พลังงานฟื้นเอง +2/นาที' },
+  energy: { name: 'ฟื้นพลังงาน', icon: '⚡', desc: 'พลังงานฟื้นเอง +4/นาที' },
   run: { name: 'วิ่งเร็ว', icon: '👟', desc: 'เดิน/วิ่งเร็วขึ้น 20%' },
   tough: { name: 'ทำงานไม่ง่วง', icon: '💪', desc: 'ทำงานใช้พลังงานน้อยลง 30% และไม่ง่วง' },
   warm: { name: 'กันหวัด', icon: '🧣', desc: 'ไม่เป็นหวัด/ไข้หวัดใหญ่ แม้ตากฝน' },
@@ -19,7 +19,7 @@ const FOOD = {   // the chef's dishes
   mackerel_fry: ['energy'], goong_tomyum: ['warm', 'heal'], squid_grill: ['run'], crab_rice: ['tough', 'energy'], kaengsom: ['warm', 'energy'],
   eel_grill: ['heal', 'tough'], salmon_steak: ['heal', 'run'], tuna_yum: ['run', 'tough'],
 };
-const RATE = 2 / 60;   // heal / energy per second
+const RATE = 2 / 60, ERATE = 4 / 60;   // heal / energy per second (energy x2, 8 Dec balance: 40 a dish was nothing next to the park)
 const on = (a, k, t) => (a.bf?.[k] || 0) > t;
 function eat(a, id, t) {   // -> the buffs it gave (names for the toast)
   const ks = FOOD[id]; if (!ks) return [];
@@ -28,7 +28,7 @@ function eat(a, id, t) {   // -> the buffs it gave (names for the toast)
 function tick(a, dt, t, eCap, hCap = 100) {   // regen; -> true when a buff just ran out (the client's speed has to be resent)
   if (!a.bf) return false;
   if (on(a, 'heal', t)) a.health = Math.min(hCap, a.health + RATE * dt);
-  if (on(a, 'energy', t)) a.energy = Math.min(eCap, a.energy + RATE * dt);
+  if (on(a, 'energy', t)) a.energy = Math.min(eCap, a.energy + ERATE * dt);
   if (on(a, 'tough', t)) a.awake = Math.max(0, (a.awake || 0) - dt);   // the awake clock stands still
   let gone = false; for (const k in a.bf) if (a.bf[k] <= t) { delete a.bf[k]; gone = true; }
   if (!Object.keys(a.bf).length) delete a.bf;
