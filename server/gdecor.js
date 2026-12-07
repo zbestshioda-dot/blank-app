@@ -131,7 +131,32 @@ const lux = g => Math.min(LUX_MAX, Math.floor(Object.keys(g?.gp || {}).reduce((s
 // 🪑 using a placed piece (any member, in their own HQ / garden, next to it): sit = a seat like a bench (energy trickle, happiness),
 // drink / food = cheap, paid into the gang bank, fun = happiness (once per 10 min)
 const USE = {};
-for (const [u, ks] of [['sit', 'gi01 gi02 gi09 gg02 gg03 gg05 gg07 gg08'], ['drink', 'gi04 gi06 gi32 gi35 gg09'], ['food', 'gg04'], ['fun', 'gi05 gi07 gi14 gi23 gi24 gi33 gg06']]) for (const k of ks.split(' ')) USE[k] = u;
+for (const [u, ks] of [['sit', 'gi01 gi02 gi09 gg02 gg03 gg05 gg07 gg08'], ['drink', 'gi04 gi06 gi32 gi35 gg09'], ['food', 'gg04'], ['fun', 'gi14 gi24 gi33 gg06'],
+  ['game', 'gi05 gi07 gi23'], ['plan', 'gi08 gi19'], ['board', 'gg26'], ['mail', 'gg35']]) for (const k of ks.split(' ')) USE[k] = u;
+// 🕹️ game pieces play a town mini-game for free: score -> gang points (5 plays a day), and a weekly gang record per game
+const GAME = { gi05: 'hockey', gi07: 'race', gi23: 'darts' }, GP = { day: 5, per: 40 };
+// the checked score of a mini-game G0 (an ARCADE game has rate, a FAIR one not) played for secs: { sc, ok }
+function gameScore(G0, secs, score) {
+  const cap = G0.rate ? Math.floor(G0.rate * secs) + 1 : G0.max;
+  return { sc: Math.max(0, Math.min(G0.max, cap, Math.floor(+score) || 0)), ok: secs >= G0.min && secs < 180 };
+}
+// gang points for a score: 1..5
+const gamePts = (G0, sc) => 1 + Math.round(4 * Math.min(1, sc / G0.max));
+// 🎉 gang BBQ party: the boss/vice pays from the bank (once a day, needs a grill or campfire standing in the garden).
+// Members who come into the HQ during it get more job pay until an hour after it ends: 5% + 1% per guest, max 15%
+const PARTY = { cost: 5000, ms: 30 * 60e3, after: 60 * 60e3, base: .05, per: .01, max: .15 };
+function partyWhy(g, role, day) {
+  if (role === 'mem') return 'เฉพาะหัวหน้า/รองหัวหน้าแก๊ง';
+  if (!Object.keys(g.gp || {}).some(k => ['gg04', 'gg06'].includes(base(k)))) return 'ต้องวางเตาหมูกระทะหรือกองไฟในสวนแก๊งก่อน';
+  if (g.party?.day === day) return 'วันนี้จัดปาร์ตี้ไปแล้ว พรุ่งนี้จัดใหม่ได้';
+  if ((g.bank || 0) < PARTY.cost) return say('เงินคลังไม่พอ (ต้องใช้ {})', fmt(PARTY.cost));
+  return null;
+}
+// extra job pay for a member (login) at time t: 0 when not at today's party
+function partyPay(g, login, t) {
+  const p = g?.party; if (!p || t > p.until + PARTY.after || !p.who.includes(login)) return 0;
+  return Math.min(PARTY.max, PARTY.base + PARTY.per * p.who.length);
+}
 const UC = { drink: { p: 30, energy: 10 }, food: { p: 40, hunger: 20 }, near: 2.2 };
 // at: as in apply. Returns { err } ('' = ignore quietly) or { u, x, y, n } (x, y relative, n = name)
 function useOf(g, k, at) {
@@ -140,4 +165,4 @@ function useOf(g, k, at) {
   if (Math.hypot(at.x - p[1], at.y - p[2]) > UC.near) return { err: 'เดินเข้าไปใกล้ๆ ก่อน' };
   return { u, x: p[1], y: p[2], n: DEC[base(k)].n };
 }
-module.exports = { LIST, DEC, MAX, LUX_MAX, USE, UC, base, buyWhy, newKey, spot, back, apply, top, lux, useOf };
+module.exports = { LIST, DEC, MAX, LUX_MAX, USE, UC, GAME, GP, PARTY, gameScore, gamePts, partyWhy, partyPay, base, buyWhy, newKey, spot, back, apply, top, lux, useOf };

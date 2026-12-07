@@ -44,3 +44,27 @@ ok('use: only placed, own HQ, right floor, close enough', () => {
   assert.ok(G.useOf(g, 'gi02', at(12, 12)).err);                       // too far
   assert.strictEqual(G.useOf(g, 'gi02', null).err, '');
 });
+ok('game score: capped by time and max, too fast = not ok', () => {
+  const A = { min: 3, max: 40, rate: 2 }, F = { min: 3, max: 6 };
+  assert.deepStrictEqual(G.gameScore(A, 5, 999), { sc: 11, ok: true });
+  assert.deepStrictEqual(G.gameScore(A, 1, 3), { sc: 3, ok: false });
+  assert.deepStrictEqual(G.gameScore(F, 10, 99), { sc: 6, ok: true });
+  assert.strictEqual(G.gameScore(F, 10, 'x').sc, 0);
+  assert.strictEqual(G.gamePts(F, 0), 1); assert.strictEqual(G.gamePts(F, 6), 5);
+});
+ok('party: boss/vice, grill or campfire placed, once a day, bank', () => {
+  const g = { bank: 9999, gp: { gg06: [9, 5, 5, 0] } };
+  assert.ok(G.partyWhy(g, 'mem', 'd1'));
+  assert.strictEqual(G.partyWhy(g, 'vice', 'd1'), null);
+  assert.ok(G.partyWhy({ bank: 9999, gp: {} }, 'boss', 'd1'));
+  assert.ok(G.partyWhy({ ...g, party: { day: 'd1' } }, 'boss', 'd1'));
+  assert.ok(G.partyWhy({ ...g, bank: 10 }, 'boss', 'd1'));
+});
+ok('party pay: guests only, grows with guests, ends an hour after', () => {
+  const g = { party: { until: 1000, who: ['a', 'b', 'c'] } };
+  assert.ok(Math.abs(G.partyPay(g, 'a', 500) - .08) < 1e-9);
+  assert.strictEqual(G.partyPay(g, 'z', 500), 0);
+  assert.strictEqual(G.partyPay(g, 'a', 1000 + 3600e3 + 1), 0);
+  assert.strictEqual(G.partyPay({ party: { until: 1e9, who: Array(50).fill('a') } }, 'a', 0), G.PARTY.max);
+  assert.strictEqual(G.partyPay(null, 'a', 0), 0);
+});
