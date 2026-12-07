@@ -2517,7 +2517,7 @@ function findNear() {
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
   { const c = me?.mis?.cur; if (c?.k === 'twist' && c.tw) return { id: 'mistw', type: 'mistw', icon: '🔀', label: 'เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก', x: m.x, y: m.y }; }
-  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => s.type === 'door' && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)${(BIGJ.n || 0) < 2 ? ' · ต้องมีคนช่วย 2 คนขึ้นไป' : ''}`, x: BIGJ.x, y: BIGJ.y };
+  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => (s.type === 'door' || s.type === 'gate') && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)${(BIGJ.n || 0) < 2 ? ' · ต้องมีคนช่วย 2 คนขึ้นไป' : ''}`, x: BIGJ.x, y: BIGJ.y };
   if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
     const r = roomOf(m.x, m.y);
     for (const p of P.values()) if (p.id !== myId && hgDown(p.id) && Math.hypot(p.x - m.x, p.y - m.y) < 1.5) return { id: 'hrev', type: 'hrev', icon: '🧶', label: 'ผูกข้อมือเรียกขวัญ', x: p.x, y: p.y };
@@ -9393,6 +9393,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08bjgate', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วงแดงงานใหญ่เกิดหน้าวัดแล้วกดเข้าวัดไม่ได้ ตอนนี้ยืนที่ประตูวัดกดเข้าได้เสมอ และวงย้ายห่างประตูขึ้น'] },
   { v: '2026-12-08tts2', d: '8 ธ.ค.', items: ['🔊 คุยกับ NPC มีปุ่มลำโพงแล้ว กดฟังประโยคที่กำลังพูดได้เลย', '🏴 บริจาคเข้าแก๊ง: บอกชัดว่าได้แต้มแก๊งเท่าไร (50 LC = 1 แต้ม เข้าแต้มแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
   { v: '2026-12-08bug1', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วางขายของในตลาดแล้วขึ้น "ไม่มีของ" ตอนนี้บอกชัดว่า 🏷️ ของคุณวางขายอยู่กี่ชิ้น (คนอื่นซื้อได้ปกติ)', '📕 ตำราลับ: บอร์ดหอสมุดโชว์ 🔎 เบาะแสเล่มถัดไปให้เลย ไม่ต้องเปิดหาในหน้าลับ'] },
   { v: '2026-12-08tts', d: '8 ธ.ค.', items: ['🔊 พนักงานร้านพูดได้แล้ว! กดปุ่ม 🔊 ข้างคำพูดเพื่อฟังเสียง (แต่ละตัวเสียงไม่ซ้ำกัน ตามเพศ/อายุ)'] },

@@ -6242,7 +6242,7 @@ function bigTick(t) {
   if (!BIGJ) {
     if (t < bigNextAt || online.size < 2) return;
     const b = MISFUN.bjNew(t), st = ST[MIS.PLACES[b.place]]; if (!st) { bigNextAt = t + MISFUN.BJ_GAP; return; }
-    const n = standNear('town', st.x, st.y + 3) || [st.x, st.y + 3]; b.x = n[0]; b.y = n[1]; BIGJ = b;   // a bit off the door so it still opens
+    const n = standNear('town', st.x, st.y + (st.type === 'gate' ? 4.5 : 3)) || [st.x, st.y + 3];   // gates (temple) are wider: further off so the ring doesn't cover the way in b.x = n[0]; b.y = n[1]; BIGJ = b;   // a bit off the door so it still opens
     feed(`👥 งานใหญ่! ${b.icon} ${b.title} · ต้องการคนช่วย 2 คนขึ้นไป (${b.cars.map(G_CAR_NAME).join(' ')} ได้แต้มคูณ 2)`);
   } else if (MISFUN.bjDone(BIGJ) || t > BIGJ.until || (!Object.keys(BIGJ.who).length && t > BIGJ.t0 + 5 * 60e3)) {   // nobody came in 5 min → gone
     const b = BIGJ, ok = MISFUN.bjDone(b), ids = Object.keys(b.who); BIGJ = null; bigNextAt = t + MISFUN.BJ_GAP; bigSentAt = t; broadcast({ t: 'bigj', bj: null });   // tell everyone now (the early return below would skip it until the next job)
