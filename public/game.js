@@ -4520,7 +4520,7 @@ function drawPlayer(p, X, Y, t) {
   let px = px0, py = py0;
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
-  if (!fo?.high && !fo?.swim) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(px, py, TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32), TS * .11, 0, 0, 7); ctx.fill(); }
+  if (!fo?.high && !fo?.swim) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
   const fk = fo && fo.s.k, fcol = fo && (fo.car || RIDE_COL[(+String(p.fn).split(':')[1] || 0) % RIDE_COL.length]);
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (RV) {
@@ -9419,6 +9419,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08depth', d: '8 ธ.ค.', items: ['🏢 เมืองดูมีมิติขึ้น: ผนังตึกด้านโดนแดดอุ่นสว่าง ด้านหลบแดดมืดลง ตามเวลาของดวงอาทิตย์', '🌑 เงานุ่มใต้ตัวคน รถ และฐานตึก ดูวางอยู่บนพื้นจริง ไม่ลอย']},
   { v: '2026-12-08carsm', d: '8 ธ.ค.', items: ['✨ รถทุกคัน (รถวิ่งในเมือง รถของผู้เล่น รถทาสี) คมเนียน ไม่แตกเป็นเหลี่ยมแล้ว'] },
   { v: '2026-12-08gdon', d: '8 ธ.ค.', items: ['🏴 หน้าสมาชิกแก๊งโชว์ยอด 💰 บริจาคของแต่ละคนในสัปดาห์นี้ (เงินบริจาคเข้าแต้มรวมแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
   { v: '2026-12-08smooth', d: '8 ธ.ค.', items: ['✨ ภาพคมเนียนขึ้น: ตัวละคร ต้นไม้ และของในเมืองไม่แตกเป็นเหลี่ยมพิกเซลเวลาซูม/บนมือถือแล้ว'] },
@@ -11701,6 +11702,9 @@ function drawBuildingSprite(b, X, Y) {
     ctx.font = `${Math.round(TS * .7)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🌱', x0 + b.w * TS / 2, y0 + b.h * TS / 2);
     return;
   }
+  const s = atlas && atlasImg && atlas.sprites[sp], cx = (b.x + b.w / 2) * TS + X, by = (b.y + b.h + .02) * TS + Y;
+  if (s && !drawArea?.kind?.startsWith?.('room')) softShadow(cx, by - TS * .1, b.w * TS * .56, TS * .45, .3);   // the building's foot on the ground
+  if (s && !FX_LOW && spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y)) { const w = s[2] / atlas.tile * TS, h = s[3] / atlas.tile * TS; bldShade(s, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h)); return; }
   if (!spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y)) { ctx.fillStyle = '#8a7a6a'; ctx.fillRect(b.x * TS + X, b.y * TS + Y, b.w * TS, b.h * TS); }
 }
 function drawBuildingSign(b, X, Y) {
@@ -11796,7 +11800,7 @@ function silOf(s) {
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
-  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadeMap = new WeakMap(); shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
@@ -11910,6 +11914,31 @@ function glowImg(rgb, rx, ry = rx, stops = [[0, 1], [1, 0]]) {
 }
 // draw a glow centred on (px, py) in screen units (placed in whole device pixels; callers wrap it in save/restore)
 const glowAt = (img, px, py, a) => { if (a <= 0.003) return; ctx.globalAlpha = Math.min(1, a); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img, Math.round(px * DPR - img.width / 2), Math.round(py * DPR - img.height / 2)); };
+const SHI = new Map();   // the shadow pictures: own cache (sharing the lights' one pushed lamps out = redrawn every frame)
+function shImg(rx, ry) {
+  const k = rx + 'x' + ry + '|' + DPR; let c = SHI.get(k); if (c) return c; if (SHI.size > 150) SHI.clear();
+  c = document.createElement('canvas'); c.width = Math.max(2, Math.round(rx * 2 * DPR)); c.height = Math.max(2, Math.round(ry * 2 * DPR));
+  const g = c.getContext('2d'); g.scale(c.width / 2, c.height / 2); const gr = g.createRadialGradient(1, 1, 0, 1, 1, 1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.45, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 2); SHI.set(k, c); return c;
+}
+// 🌑 soft contact shadow (dark in the middle, fading out): things sit ON the ground instead of floating. Cached pictures
+const softShadow = (px, py, rx, ry, a) => { rx = Math.max(2, Math.round(rx / 2) * 2); ry = Math.max(2, Math.round(ry / 2) * 2); const im = shImg(rx, ry), ga = ctx.globalAlpha; ctx.globalAlpha = ga * a; ctx.drawImage(im, px - rx, py - ry, rx * 2, ry * 2); ctx.globalAlpha = ga; };
+// 🏢 walls: the side turned away from the sun is darker and the foot of the wall darker still (a shaded copy of the sprite, made once per side)
+let shadeMap = new WeakMap();
+function bldShade(s, x, y, w, h) {
+  const hr = hourNow(), day = 1 - nightLevel() / .55; if (day < .05) return;
+  const k = .45 - clamp((hr - 12) / 6, -1.2, 1.2) * .75, side = k >= 0 ? 1 : 0;   // the shadows' lean (bakeShadows): that side is the dark one
+  let m = shadeMap.get(s); if (!m) shadeMap.set(s, m = []);
+  let c = m[side];
+  if (!c) {
+    c = m[side] = document.createElement('canvas'); c.width = Math.max(1, Math.round(s[2])); c.height = Math.max(1, Math.round(s[3]));
+    const g = c.getContext('2d'); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in';
+    const gx = g.createLinearGradient(0, 0, c.width, 0); gx.addColorStop(side, 'rgba(10,14,40,.75)'); gx.addColorStop(side ? .45 : .55, 'rgba(10,14,40,0)'); gx.addColorStop(1 - side, 'rgba(255,232,180,.4)');
+    g.fillStyle = gx; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-atop'; const gy = g.createLinearGradient(0, c.height * .82, 0, c.height); gy.addColorStop(0, 'rgba(10,10,20,0)'); gy.addColorStop(1, 'rgba(10,10,20,.55)'); g.fillStyle = gy; g.fillRect(0, c.height * .82, c.width, c.height * .18);
+  }
+  const ga = ctx.globalAlpha; ctx.globalAlpha = ga * day * clamp(.38 + Math.abs(k) * .35, 0, .65); ctx.drawImage(c, x, y, w, h); ctx.globalAlpha = ga;
+}
 // ---- traffic: cars and buses drive on the left (Thai roads) along fixed routes, turn at corners, keep their distance,
 // take turns at crossings and stop for people. Cosmetic only: they never block anyone.
 const ROUTES = [
@@ -12052,6 +12081,7 @@ function drawCar(c, X, Y) {
   const [name, sc, flip] = carSprite(c), s = atlas && atlasImg && atlas.sprites[name]; if (!s) return;
   const w = s[2] / atlas.tile * TS * sc, h = s[3] / atlas.tile * TS * sc;
   const cx = Math.round(c.x * TS + X), by = Math.round((c.y + halfY(c) * (c.dx ? 1.1 : .9)) * TS + Y);
+  softShadow(cx, by - TS * .12, w * .56, Math.min(h * .5, TS * .34), .45);   // the car sits on the road
   ctx.save(); ctx.translate(cx, by); if (flip) ctx.scale(-1, 1);
   aDraw(name, s, Math.round(-w / 2), Math.round(-h), Math.round(w), Math.round(h)); ctx.restore();
 }
