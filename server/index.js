@@ -906,7 +906,10 @@ function gangOp(a, m) {
 // 🗺️ gang districts (rules in server/district.js): influence from members' pay + time in a district, holders judged at 22:00
 const DSR = require('./district'), DSC = DSR.DS;
 let dst = DSR.fresh();   // saved in __meta
-function distOf(a) { const r = D.roomAt(a.x, a.y); return r ? (r.outside ? DSR.at(r.area, r.outside.x, r.outside.y) : null) : DSR.at(areaId(a), a.x, a.y); }
+function distOf(a) {
+  const r = D.roomAt(a.x, a.y), gs = r ? (r.rk === 'ghq' ? r.gs : null) : D.GHQ_YARDS.find(y => y.id === areaId(a))?.gs;
+  if (gs != null) { const h = [...gangs.values()].find(g => g.hq?.sl === gs)?.hq; return h ? DSR.at(hqArea(h), h.tx + HQC.w / 2, h.ty + HQC.h / 2) : null; }   // 🏴 inside the HQ / its garden: the district the HQ stands in
+  return r ? (r.outside ? DSR.at(r.area, r.outside.x, r.outside.y) : null) : DSR.at(areaId(a), a.x, a.y); }
 const gInfo = id => { const g = gangs.get(id); return g ? { icon: g.icon, name: g.name, color: g.color } : null; };
 const distName = id => 'ย่าน' + (DSC.list.find(d => d.id === id)?.n || '');
 function distPts(a, n) {
