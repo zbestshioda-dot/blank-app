@@ -9395,6 +9395,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08ttsg', d: '8 ธ.ค.', items: ['🔊 แก้เสียงไม่ตรงเพศ: คนให้ภารกิจ ผู้ต้องสงสัย คนเฝ้าตึก และชาวเมือง ใช้เสียงตามเพศตัวเองแล้ว (เด็กได้เสียงเด็ก)'] },
   { v: '2026-12-08bjspam', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: แจ้งเตือน "👥 งานใหญ่!" เด้งรัวไม่หยุด (ขออภัยด้วยนะ)'] },
   { v: '2026-12-08tabs', d: '8 ธ.ค.', items: ['📑 เปิดเกมหลายแท็บเกินไปจนเชื่อมต่อไม่ได้ ตอนนี้บอกชัดให้ปิดแท็บอื่น (เดิมขึ้นแค่ "การเชื่อมต่อหลุด" ซ้ำๆ)'] },
   { v: '2026-12-08bjgate', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วงแดงงานใหญ่เกิดหน้าวัดแล้วกดเข้าวัดไม่ได้ ตอนนี้ยืนที่ประตูวัดกดเข้าได้เสมอ และวงย้ายห่างประตูขึ้น'] },
@@ -9765,10 +9766,10 @@ function ttsSay(t, g, c, n) { ttsAu?.pause(); ttsAu = new Audio('api/tts?g=' + g
 document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (b) ttsSay(b.dataset.tts, b.dataset.g, b.dataset.c, b.dataset.n); });
 function dlgSay() {   // 🔊 in a talk box: the current line in the speaker's voice (shop staff = their own voice; others by gender, name picks one from the pool)
   const q = dlgQ; if (!q) return; const line = unmood(q.lines[q.i] || '').trim(); if (!line) return;
-  const st = STAFF.find(x => x.id === q.npc), who = st || P.get(+q.npc);
-  if (st) return ttsSay(line, ttsG(st.career), st.career, ttsN(st.career));
+  const st = STAFF.find(x => x.id === q.npc), who = st || (q.npc === 'misnpc' ? MISNPC : null) || P.get(+q.npc);
+  if (st && STAFF_DEF[st.career]) return ttsSay(line, ttsG(st.career), st.career, ttsN(st.career));
   let h = 0; for (const ch of String(q.name || '')) h = (h * 31 + ch.charCodeAt(0)) % 997;
-  ttsSay(line, who?.g === 'f' ? 'f' : 'm', '', h % 100);
+  ttsSay(line, (who?.g === 'f' ? 'f' : 'm') + (who?.kid ? 'y' : ''), '', h % 100);   // their own gender (mission people, keepers, townsfolk); kids sound young
 }
 document.addEventListener('click', e => { const im = e.target.closest?.('img.zoomImg'); if (!im) return; e.preventDefault(); e.stopPropagation();
   const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
