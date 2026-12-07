@@ -1015,6 +1015,7 @@ function gdOp(a, g, role, m) {
     for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o || o === a || blocks(o, a)) continue;
       mailTrim(o.mail = [{ id: now() + '' + (mailSeq = (mailSeq + 1) % 1000), from: a.name, text: '[🏴 ' + g.name + '] ' + text, t: now(), read: 0 }, ...(o.mail || [])]);
       markMe(o); n++; if (o.ws) { send(o, { t: 'mail', list: o.mail }); toast(o, `📬 จดหมายแก๊งจาก ${a.name}`, '📬'); } }
+    if (!n) { a.cd.gdmail = 0; return toast(a, 'แก๊งยังไม่มีสมาชิกคนอื่นให้ส่ง', '📮', false); }
     dirty = true; stat(a, 'mails'); return toast(a, `ส่งจดหมายถึงสมาชิก ${n} คนแล้ว`, '📮');
   }
   if (!cd(a, 'gdop', 300, true)) return;   // a drag or a 🔄 sends the whole HQ list to everyone: not faster than this
@@ -3856,7 +3857,7 @@ function hqGameEnd(a, f, m) {
     if (a.hqgd.n < GDC.GP.day) { a.hqgd.n++; const p = GDC.gamePts(G0, sc); gangPts(a, p * GDC.GP.per); got = ` · แก๊ง +${p} แต้ม`; }
     gangRoll(g); if (g.hqb?.w !== g.week) g.hqb = { w: g.week };
     const b = g.hqb[f.k];
-    if (!b || sc > b[1]) { g.hqb[f.k] = [a.name, sc]; gdirty(); got += ' · 🏆 สถิติแก๊งใหม่!';
+    if (sc > 0 && (!b || sc > b[1])) { g.hqb[f.k] = [a.name, sc]; gdirty(); got += ' · 🏆 สถิติแก๊งใหม่!';
       if (b) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws && o !== a) toast(o, `🏆 ${a.name} ทำสถิติแก๊ง${G0.name}ใหม่ ${sc} คะแนน!`, '🏆'); } }
   }
   return toast(a, `${G0.icon || '🎯'} ${G0.name}: ${sc} คะแนน${got}`, '🕹️', !!got);

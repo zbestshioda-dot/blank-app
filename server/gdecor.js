@@ -162,7 +162,7 @@ const UC = { drink: { p: 30, energy: 10 }, food: { p: 40, hunger: 20 }, near: 2.
 function useOf(g, k, at) {
   const u = USE[base(k)], p = g?.gp?.[k];
   if (!u || !p || !at || g.hq?.sl == null || at.gs !== g.hq.sl || (p[0] === 9) !== !!at.out) return { err: '' };
-  if (Math.hypot(at.x - p[1], at.y - p[2]) > UC.near) return { err: 'เดินเข้าไปใกล้ๆ ก่อน' };
+  if (Math.hypot(at.x - p[1], at.y - p[2]) > UC.near + (DEC[base(k)].kind === 'wall' ? .8 : 0)) return { err: 'เดินเข้าไปใกล้ๆ ก่อน' };
   return { u, x: p[1], y: p[2], n: DEC[base(k)].n };
 }
 module.exports = { LIST, DEC, MAX, LUX_MAX, USE, UC, GAME, GP, PARTY, gameScore, gamePts, partyWhy, partyPay, base, buyWhy, newKey, spot, back, apply, top, lux, useOf };

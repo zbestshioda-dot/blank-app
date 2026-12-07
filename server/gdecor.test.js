@@ -42,6 +42,7 @@ ok('use: only placed, own HQ, right floor, close enough', () => {
   assert.strictEqual(G.useOf(g, 'gi02', at(5, 7, true)).err, '');     // garden, piece is in the room
   assert.strictEqual(G.useOf(g, 'gi06', at(5, 7)).err, '');           // not placed
   assert.ok(G.useOf(g, 'gi02', at(12, 12)).err);                       // too far
+  assert.strictEqual(G.useOf({ ...g, gp: { gi23: [1, 5, 1.4, 0] } }, 'gi23', at(5, 4.2)).u, 'game');   // wall piece: a bit more reach
   assert.strictEqual(G.useOf(g, 'gi02', null).err, '');
 });
 ok('game score: capped by time and max, too fast = not ok', () => {
