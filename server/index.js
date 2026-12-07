@@ -5865,7 +5865,8 @@ function misBuild(a, car, force, def) {
   const [title, icon, story, raw] = def || list[idx];
   const out = D.roomAt(a.x, a.y)?.outside; let prev = out ? { x: out.x, y: out.y } : { x: a.x, y: a.y };
   if (D.areaAt(prev.x, prev.y)?.id === 'temple' && ST.gate_temple) prev = { x: ST.gate_temple.x, y: ST.gate_temple.y };   // plan the town steps from the temple gate
-  const { steps, est } = misSteps(raw, prev), tw = MISFUN.twistRoll();
+  const { steps, est } = misSteps(raw, prev), tw = now() - (a.twAt || 0) > 20 * 60e3 && MISFUN.twistRoll();   // 🔀 at most one surprise in 20 min
+  if (tw) a.twAt = now();
   if (tw && steps.length) { const j = rint(1, steps.length), p = steps[j - 1]; steps.splice(j, 0, { k: 'twist', x: p.to?.x ?? p.x, y: p.to?.y ?? p.y, tw: tw[0], icon: tw[1], label: `🔀 ${tw[2]}` }); }   // 🔀 a surprise mid-way
   const limit = Math.round(clamp(est + 40, 120, 720) * 1000), t = now();
   return { car, idx, title, icon, story, steps, i: 0, t0: t, limit, until: t + limit, trail: [], mtAt: 0, acc: [], wrong: 0, pen: 0, bonus: 0 };
@@ -5924,7 +5925,8 @@ function misTick(a, t, dt) {
   switch (c.k) {
     case 'go': case 'deliver': if (d < 1.6) misNext(a); return;
     case 'find': if (d < 1.4) misNext(a); return;
-    case 'twist': m.until += dt * 1000; if (!c.sentAt || t - c.sentAt > 8000) { c.sentAt = t; const w = MISFUN.TWISTS.find(x => x[0] === c.tw); send(a, { t: 'mtw', icon: w[1], text: w[2], ch: w[3].map(x => x[0]) }); } return;   // 🔀 the clock waits for the choice
+    case 'twist': m.until += dt * 1000; if (c.sentAt && t - c.sentAt > 30000) { toast(a, '🔀 ปล่อยเหตุการณ์ผ่านไป ทำภารกิจต่อ', '🔀'); return misNext(a); }   // ignored for 30 s: no effect, go on
+      if (!c.sentAt) { c.sentAt = t; const w = MISFUN.TWISTS.find(x => x[0] === c.tw); send(a, { t: 'mtw', icon: w[1], text: w[2], ch: w[3].map(x => x[0]) }); } return;   // 🔀 the clock waits for the choice
     case 'talk':
       if (d < 1.8 && !c.asked && t > (c.askAt || 0)) { c.asked = true; send(a, { t: 'mq', who: c.who, q: c.q, ans: c.ans }); }
       if (d > 4) c.asked = false;

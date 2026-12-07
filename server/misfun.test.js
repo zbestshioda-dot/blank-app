@@ -27,7 +27,7 @@ T('stars', () => {
   assert.equal(F.stars({ frac: .3, acc: [1], wrong: 0, pen: 1 }), 2);
 });
 T('tips grow with regulars', () => { assert.equal(F.tip(100, 1), 0); assert.equal(F.tip(100, 2), 8); assert.equal(F.tip(100, 3), 25); assert.equal(F.tip(100, 3, 50), 45); });
-T('twists: one in three, all well formed', () => {
+T('twists: one in six, all well formed', () => {
   assert.equal(F.twistRoll(() => .5), null); assert.ok(F.twistRoll(() => .1));
   for (const [id, icon, text, ch] of F.TWISTS) { assert.ok(id && icon && text); assert.ok(ch.length >= 2); }
 });

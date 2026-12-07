@@ -1805,9 +1805,10 @@ $('#mapX').onclick = closeMap;
 $('#mapView').addEventListener('pointerdown', e => { if (e.target.id === 'mapView') closeMap(); });
 $('#panel').addEventListener('pointerdown', e => { if (e.target === $('#panel')) closePanel(); });
 // 📣 event banners: a swipeable strip on the phone home screen and the events app; tap opens the event
+const EV_DIST = new Image(); EV_DIST.src = 'assets/ev_dist.webp?v=1';   // 🗺️ shown only once the picture is uploaded
 function evBanners() {
   const mo = new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1;
-  const list = [...(mo === 11 || mo === 12 ? [['xmas', 'openCal']] : []), ['auc', 'openAuc'], ['home', 'openHomes'], ['fish', 'openCal']];
+  const list = [...(EV_DIST.naturalWidth ? [['dist', 'openDist']] : []), ...(mo === 11 || mo === 12 ? [['xmas', 'openCal']] : []), ['auc', 'openAuc'], ['home', 'openHomes'], ['fish', 'openCal']];
   return `<div class="evBan">${list.map(([k, fn]) => `<img src="assets/ev_${k}.webp?v=1" alt="" data-m='{"fn":"${fn}"}'>`).join('')}</div><div class="evDots">${list.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>`;
 }
 document.addEventListener('scroll', e => { const b = e.target; if (!b.classList?.contains('evBan')) return; const i = Math.round(b.scrollLeft / (b.clientWidth + 8)); b.nextElementSibling?.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i)); }, true);   // ● the dots under the banner follow the swipe
@@ -6639,6 +6640,7 @@ const FN = {
     send({ t: 'mayor', op: m.op, l: m.l, k: m.k });
   },
   openGang() { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang' }); },
+  openDist() { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang', gtab: me.gang ? 'dist' : 'list' }); },
   gangTab(m) { panel.gtab = m.tab; if (m.tab === 'rank' || m.tab === 'list') send({ t: 'gang', op: 'list' }); refreshPanel(true); },
   gset(m, root) { panel.gnm = root.querySelector('#gName')?.value ?? panel.gnm; Object.assign(panel, m.set); refreshPanel(true); },
   gang(m, root) {
@@ -7058,7 +7060,7 @@ function adminScene(desk) {
   requestAnimationFrame(walk);
 }
 // 🔀 a mission twist: the choice box (again if it got hidden: a stuck dlgQ blocked it forever, the mission stood still)
-function twistDlg(icon, text, ch) { if (dlgQ?.npc === 'mistw' && !$('#dlg')?.classList.contains('hidden')) return; dialog({ name: `${icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [text], choices: ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); }
+function twistDlg(icon, text, ch) { if (dlgQ?.npc === 'mistw' && !$('#dlg')?.classList.contains('hidden')) return; dialog({ name: `${icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [text], choices: ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); setTimeout(() => { if (dlgQ?.npc === 'mistw') dialogClose(); }, 30500); }   // the server lets it pass after 30 s
 // 🖼️ a scene picture behind the dialog (townsfolk stories: step `bg` → /assets/ms/<bg>.webp)
 function dlgScene(k) {
   let e = $('#dlgScene');
@@ -9294,6 +9296,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-07twist', d: '7 ธ.ค.', items: ['🔀 เหตุการณ์ไม่คาดคิดระหว่างภารกิจ (คุณยายหลงทาง โจร หมาหลุด ฯลฯ) เกิดน้อยลงครึ่งหนึ่ง ไม่เกิน 1 ครั้ง/20 นาที ไม่เด้งซ้ำ และไม่สนใจ 30 วิ = ปล่อยผ่าน'] },
   { v: '2026-12-07dist', d: '7 ธ.ค.', items: ['🗺️ ยึดย่าน! แก๊งเก็บแต้มอิทธิพลในย่าน (ทำงาน/เดินในย่าน) ทุกคืน 22:00 แก๊งแต้มสูงสุดได้เป็นเจ้าถิ่น ทำงานในย่านได้เงิน +5% · ป้ายย่านขึ้นชื่อแก๊ง (หน้าแก๊ง → 🗺️ ย่าน) เริ่มนับ 22:00 คืนนี้'] },
   { v: '2026-12-07brotli', d: '7 ธ.ค.', items: ['⚡ เข้าเกมเร็วขึ้น: ไฟล์เกมที่ต้องโหลดเล็กลงอีก ~25%'] },
   { v: '2026-12-07folkart4', d: '7 ธ.ค.', items: ['🖼️ เรื่องของผู้กองเดช พี่ฟ้า หมอแพร แม่หมอจันทรา มีรูปฉากแล้ว! (+31 ฉาก)'] },
