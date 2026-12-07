@@ -748,7 +748,7 @@ const GANG_W_TIERS = [
 const GANG_W_MIN = 50;   // minimum weekly points contributed to claim weekly tier rewards
 function gangRoll(g) {                       // new week: weekly points restart; new day: a fresh team mission
   const w = weekKey();
-  if (g.week !== w) { g.week = w; g.wpts = 0; g.wmsn = { w, claimed: {}, banked: [] }; for (const m of Object.values(g.mem)) m.p = 0; gdirty(); }
+  if (g.week !== w) { g.week = w; g.wpts = 0; g.wmsn = { w, claimed: {}, banked: [] }; for (const m of Object.values(g.mem)) { m.p = 0; delete m.dn; } gdirty(); }
   if (!g.wmsn || g.wmsn.w !== w) { g.wmsn = { w, claimed: {}, banked: [] }; gdirty(); }
   const d = dayKey(); if (!g.msn || g.msn.d !== d) { g.msn = { d, prog: 0, done: 0 }; gdirty(); }
 }
@@ -780,7 +780,7 @@ function gangView(a) {
   const g = gangOf(a); if (!g) return null; gangRoll(g);
   const L = GANG.lv[g.lvl - 1], N = GANG.lv[g.lvl], my = g.mem[lk(a)], role = my.r;
   const rk = { boss: 0, vice: 1, mem: 2 };
-  const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
+  const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, dn: v.dn || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
   return { note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
@@ -871,7 +871,7 @@ function gangOp(a, m) {
     const amt = Number.isFinite(+m.amt) ? Math.floor(+m.amt) : 0;
     if (amt < 100 || amt > 1e9) return toast(a, 'บริจาคขั้นต่ำ 100 LC', '🏴', false);
     if (a.money < amt) return toast(a, 'เงินสดไม่พอ', '💸', false);
-    a.money -= amt; g.bank += amt; gangAdd(g, me, Math.floor(amt / 50), true); a.sd = true; gdirty(); markMe(a);
+    a.money -= amt; g.bank += amt; gangAdd(g, me, Math.floor(amt / 50), true); g.mem[me].dn = (g.mem[me].dn || 0) + amt; a.sd = true; gdirty(); markMe(a);
     return toast(a, `บริจาค ${amt.toLocaleString()} LC เข้าคลังแก๊ง · แก๊ง +${Math.floor(amt / 50).toLocaleString()} แต้ม (ไม่นับเป็นแต้มส่วนตัว)`, '💰');
   }
   if (op === 'rest') {

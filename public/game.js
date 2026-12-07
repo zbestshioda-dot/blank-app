@@ -9419,6 +9419,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08gdon', d: '8 ธ.ค.', items: ['🏴 หน้าสมาชิกแก๊งโชว์ยอด 💰 บริจาคของแต่ละคนในสัปดาห์นี้ (เงินบริจาคเข้าแต้มรวมแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
   { v: '2026-12-08smooth', d: '8 ธ.ค.', items: ['✨ ภาพคมเนียนขึ้น: ตัวละคร ต้นไม้ และของในเมืองไม่แตกเป็นเหลี่ยมพิกเซลเวลาซูม/บนมือถือแล้ว'] },
   { v: '2026-12-08wetfx', d: '8 ธ.ค.', items: ['🌧️ ฝนตกกลางคืน ถนนเปียกสะท้อนแสงไฟโคมและป้ายนีออนเป็นทางยาวระยิบ', '🌫️ ดึก ๆ ถึงเช้ามืด และตอนฝนตก มีหมอกบาง ๆ ลอยต่ำและฟุ้งรอบโคมไฟ', '🎨 ฝนตกเมืองเป็นโทนฟ้าเขียวหม่น (ปิดเองเมื่อเครื่องช้า ไม่ทำให้กระตุก)'] },
   { v: '2026-12-08nmnear', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ตอนตลาดนัดเปิด กดคุยพี่โฟกัส (ช่างภาพ) กับลุงจุกหน้าศาลาประชาคมไม่ได้ ตอนนี้ยืนใกล้ใครก็กดคนนั้น'] },
@@ -9950,7 +9951,7 @@ function gangPanel(p) {
     body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
       if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
       if (g.role === 'boss' && m.r !== 'boss') act.push(B(m.r === 'vice' ? 'ปลดรอง' : '⭐ ตั้งรอง', { fn: 'gang', op: 'vice', l: m.l }), B('👑 ส่งต่อหัวหน้า', { fn: 'gang', op: 'boss', l: m.l }));
-      return `<div class="item"><div class="nm">${m.on ? '🟢' : '⚪'} ${esc(m.n)}<small>${RL[m.r]} · สัปดาห์นี้ ${m.p.toLocaleString()} แต้ม · ${m.on ? '<b style="color:var(--good)">ออนไลน์อยู่</b>' : agoTxt(m.ago, m.agd)}</small></div>${act.length ? `<div class="grid2">${act.join('')}</div>` : ''}</div>`; }).join('');
+      return `<div class="item"><div class="nm">${m.on ? '🟢' : '⚪'} ${esc(m.n)}<small>${RL[m.r]} · สัปดาห์นี้ ${m.p.toLocaleString()} แต้ม${m.dn ? ` · 💰 บริจาค ${m.dn.toLocaleString()} LC` : ''} · ${m.on ? '<b style="color:var(--good)">ออนไลน์อยู่</b>' : agoTxt(m.ago, m.agd)}</small></div>${act.length ? `<div class="grid2">${act.join('')}</div>` : ''}</div>`; }).join('');
   } else if (gt === 'req') {
     body = g.req.length ? g.req.map(r => `<div class="item"><div class="nm">📨 ${esc(r.n)}<small>ขอเข้าแก๊ง</small></div><div class="grid2">${B('✅ รับ', { fn: 'gang', op: 'accept', l: r.l }, 'good')}${B('ปฏิเสธ', { fn: 'gang', op: 'deny', l: r.l })}</div></div>`).join('') : '<div class="sub">ยังไม่มีคนขอเข้า</div>';
   } else {
