@@ -9516,7 +9516,7 @@ const server = http.createServer((req, res) => {
     if (!mt) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': mt[1], 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(Buffer.from(mt[2], 'base64'));
   }
-  if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name, stats: adminStats })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
+  if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name, stats: adminStats, player: l => accounts.get(l) || [...accounts.values()].find(x => lk(x) === l) })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
   if (TTS.handle(req, res, url, { apiKey: process.env.ELEVENLABS_API_KEY, voices: { ...TTS_POOL, ...Object.fromEntries(['m', 'f', 'mo', 'fo', 'my', 'fy'].map(k => [k, process.env['ELEVENLABS_VOICE_' + k.toUpperCase()]]).filter(e => e[1])), ...Object.fromEntries(String(process.env.ELEVENLABS_VOICES || '').split(',').map(x => x.split('=').map(y => y.trim())).filter(e => e[0] && e[1]).map(([k, v]) => ['c_' + k, v])) }, model: process.env.ELEVENLABS_MODEL || 'eleven_v3',
     dir: path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), 'tts'), cap: +process.env.TTS_DAILY || 20000, lim: ttsLim, now, fetch,
     ip: String(req.headers['fly-client-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim() })) return;   // 🔊 NPC voice

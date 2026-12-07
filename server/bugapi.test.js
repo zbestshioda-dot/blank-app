@@ -16,3 +16,8 @@ test('find by time + login', () => {
   assert.strictEqual(B.find(bugs, '5', 'b'), bugs[1]);
   assert.strictEqual(B.find(bugs, 5, 'c'), undefined);
 });
+test('gear view: only gear, upgrades, gear listings, last 80 money lines', () => {
+  const v = B.gearView({ inv: { gr_doctor_2: 1, rice: 9 }, gup: [{ t: 'doctor', to: 9 }], listings: [{ item: 'gr_doctor_8' }, { item: 'rice' }], ledger: Array.from({ length: 90 }, (_, i) => [i]) });
+  assert.deepStrictEqual(v.gear, { gr_doctor_2: 1 }); assert.strictEqual(v.gup.length, 1); assert.deepStrictEqual(v.listings, [{ item: 'gr_doctor_8' }]);
+  assert.strictEqual(v.ledger.length, 80); assert.deepStrictEqual(v.ledger[0], [10]);
+});
