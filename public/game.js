@@ -607,7 +607,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' ? skinFix(fr1, lk.skin) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
   const frx = view === 'front' && EXPR && !sitF && !slF ? faceFrame(fr, exprOf(p)) : fr;   // 😊 the face's expression (front view only)
   g.save(); g.translate(fx, fy); if (view === 'side' && !faceLeft) g.scale(-1, 1);
-  g.imageSmoothingEnabled = false;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (seated) {
     // sitting, seen from the front: the body as is, the legs (hips to feet) folded to under half their height (knees towards you)
     const hip = Math.round(ay - (ay - 4) * .34), legH = (CH_ATLAS.h - hip) * k * SEAT_LEGS, sh = CH_ATLAS.h - hip;
@@ -2845,7 +2845,7 @@ function draw(t) {
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
   const c = camera(), X = Math.round(-c.x * DPR) / DPR, Y = Math.round(-c.y * DPR) / DPR;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";   // smooth scaling: pixel art at 1.3–1.7x looked blocky
   ctx.fillStyle = '#07090c'; ctx.fillRect(0, 0, VW, VH);
   const meP = P.get(myId), A = meP ? areaOf(meP.x, meP.y) : null, myRoom = A && A.kind === 'room' ? A : null;
   let x0 = Math.max(0, Math.floor(c.x / TS)), y0 = Math.max(0, Math.floor(c.y / TS));
@@ -9419,6 +9419,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08smooth', d: '8 ธ.ค.', items: ['✨ ภาพคมเนียนขึ้น: ตัวละคร ต้นไม้ และของในเมืองไม่แตกเป็นเหลี่ยมพิกเซลเวลาซูม/บนมือถือแล้ว'] },
   { v: '2026-12-08wetfx', d: '8 ธ.ค.', items: ['🌧️ ฝนตกกลางคืน ถนนเปียกสะท้อนแสงไฟโคมและป้ายนีออนเป็นทางยาวระยิบ', '🌫️ ดึก ๆ ถึงเช้ามืด และตอนฝนตก มีหมอกบาง ๆ ลอยต่ำและฟุ้งรอบโคมไฟ', '🎨 ฝนตกเมืองเป็นโทนฟ้าเขียวหม่น (ปิดเองเมื่อเครื่องช้า ไม่ทำให้กระตุก)'] },
   { v: '2026-12-08nmnear', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ตอนตลาดนัดเปิด กดคุยพี่โฟกัส (ช่างภาพ) กับลุงจุกหน้าศาลาประชาคมไม่ได้ ตอนนี้ยืนใกล้ใครก็กดคนนั้น'] },
   { v: '2026-12-08ttsall', d: '8 ธ.ค.', items: ['🔊 จัดเสียงใหม่ทุกตัว: คนเฝ้าร้านทุกคนมีเสียงของตัวเองตามเพศ (ป้า/ยาย/ลุง เสียงแก่ · น้อง เสียงเด็ก) คนชื่อเดียวกันเสียงเดียวกัน'] },
@@ -11559,7 +11560,7 @@ function groundChunk(A, cx, cy) {
   if (oc && gBuilt >= 2) return oc;   // the sun moved: keep the last piece a moment, a couple are redrawn each frame
   gBuilt++;
   c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * DPR);
-  const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
+  const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
   ctx = g;
   try {
