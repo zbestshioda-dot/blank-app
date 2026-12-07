@@ -12,7 +12,7 @@ const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
-const DOCFEE = require('./docfee'), TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
+const DOCFEE = require('./docfee'), WWRIDE = require('./wwride'), TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
 const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each NPC sounds different (ELEVENLABS_VOICE_<group> / ELEVENLABS_VOICES override)
   m: ['pNInz6obpgDQGcFmaJgB', 'CwhRBWXzGAHq8TQ4Fs17', 'IKne3meq5aSn9XLyUdCD', 'N2lVS1w4EtoT3dr4eOWO', 'cjVigY5qzO86Huf0OWal', 'onwK4e9ZLuTAKqWW03F9', 'VR6AewLTigWG4xSOukaG', 'ErXwobaYiN019PkySvjV', 'yoZ06aMxZJJ28mfd3POQ', 'GBv7mTt0atIp3Br8iCZE'],
   f: ['21m00Tcm4TlvDq8ikWAM', 'cgSgspJ2msm6clMCkdW9', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
@@ -2426,7 +2426,7 @@ function wwTick() {
   if (!ww) return;
   if (ww.ph === 'warn' && t >= ww.t0) {
     ww.ph = 'on'; ww.end = t + (ww.test ? 150e3 : WW.dur);
-    for (const o of online.values()) if (o.login && !hidden(o) && !o.down && ww.joined?.has(o.id)) { wwBringOut(o); ww.alive.add(o.id); }
+    for (const o of online.values()) if (o.login && !hidden(o) && !o.down && ww.joined?.has(o.id)) { wwBringOut(o); ww.alive.add(o.id); if (o.ride) { o.ride = ''; o.mvb = moveCap(o); markMe(o); } }   // 🐺 humans run on foot too
     ww.n = ww.alive.size;
     if (ww.n < WW.min && !ww.test || !wwPickWolf(t)) { feed('🌕 คืนนี้คนในเมืองน้อยเกินไป หมาป่าไม่ออกล่า...'); return wwEnd(); }
     return;
@@ -8559,7 +8559,7 @@ function onMessage0(ws, raw) {
         const v = D.VEHICLES[k]; if (!v || !(a.vehicles || []).includes(k)) return;
         if (a.cast) return toast(a, 'เก็บเบ็ดก่อนถึงจะขึ้นรถได้', '🎣', false);
         if (areaId(a) === 'toxic') return toast(a, '⛏️ ในเหมืองป่าพิษห้ามใช้พาหนะ เดินเท่านั้น', '⛏️', false);
-        if (ww?.wolves.has(a.id)) return toast(a, '🐺 หมาป่าขี่พาหนะไม่ได้! วิ่งล่าด้วยขาตัวเอง', '🐺', false);
+        { const w = WWRIDE.rideBlock(ww, a.id); if (w) return toast(a, w, '🐺', false); }
         if (a.pass) hopOff(a);
         if (v.license && !hasLic(a, v.license)) return toast(a, licExpired(a, 'driving') ? 'ใบขับขี่หมดอายุ! ต่ออายุที่โชว์รูมรถก่อนขับ' : 'ต้องมีใบขับขี่ก่อน', '🪪', false);
         a.ride = k;

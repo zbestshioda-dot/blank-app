@@ -2984,3 +2984,5 @@ input:focus{box-shadow:0 0 0 3px rgba(63,163,184,.3)}
 .secT{border-color:rgba(61,43,46,.22)}
 .sheet h2 .bagCnt{color:var(--k-ink)!important;text-shadow:none!important;-webkit-text-stroke:0!important}
 button:disabled,button.primary:disabled,button.good:disabled,button.warn:disabled{background:#e8dfcf!important;color:#94857a!important;text-shadow:none!important;box-shadow:none!important}
+#dlg .dlgName{-webkit-text-stroke:0!important;text-shadow:0 2px 0 var(--k-ink),0 0 3px rgba(40,22,18,.8)!important;padding-left:24px!important;padding-right:24px!important}
+.sheet h2{paint-order:stroke fill}
