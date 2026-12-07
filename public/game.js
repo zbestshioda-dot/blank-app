@@ -2981,7 +2981,7 @@ function draw(t) {
     else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
     else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1);if (e.txt) { ctx.save(); ctx.font = `bold ${Math.round(TS * .26)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       e.txt.split('|').forEach((l, i, ls) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * .32) * TS + Y)); ctx.restore(); } }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
-    else if (k === 2) { const tr = e, sw = Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006, bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
+    else if (k === 2) { const tr = e, gu = gust(), sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
       else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
@@ -9421,6 +9421,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08wind', d: '8 ธ.ค.', items: ['🍃 มีลมพัดเป็นระลอก: ต้นไม้เอนไหว ใบไม้/กลีบดอกปลิวผ่านจอ มีเส้นลมบาง ๆ'] },
   { v: '2026-12-08water', d: '8 ธ.ค.', items: ['🌊 น้ำสวยขึ้น: สีไล่ตื้นไปลึกแบบเนียน มีประกายระยิบ ขอบตลิ่งเป็นคลื่นโค้ง มีฟองคลื่นริมฝั่ง ไม่เป็นเหลี่ยมบันไดแล้ว', '🌼 สนามหญ้ามีดอกไม้ ก้อนกรวด และกอหญ้าเล็ก ๆ (หน้าหนาวเป็นกองหิมะ) ขอบหญ้า/หิมะโค้งนุ่ม', '☁️ กลางวันมีเงาเมฆลอยผ่านเมืองช้า ๆ'] },
   { v: '2026-12-08hue', d: '8 ธ.ค.', items: ['🎨 เงาในเมืองเป็นโทนเย็นน้ำเงินอมม่วงแทนสีดำ ส่วนที่โดนแดดเป็นโทนอุ่น ภาพดูมีชีวิตขึ้น'] },
   { v: '2026-12-08crafticon', d: '8 ธ.ค.', items: ['🔨 หน้าคราฟของแต่งบ้านโชว์รูปของจริงแทนอีโมจิ แตะรูปเพื่อดูตัวอย่างวางในบ้านได้ เหมือนร้านเฟอร์นิเจอร์'] },
@@ -12930,6 +12931,7 @@ function drawRoomLabels(r, X, Y, t) {
 
 // ---- atmosphere: dusk/dawn colour grade, fireflies at night, morning mist, drifting leaves/petals, rain ripples
 const ATM = { fly: null, leaf: null, rip: [] };
+const gust = () => { const c = ((Date.now() + clockOff) / 1000) % 34; return c < 7 ? Math.sin(c / 7 * Math.PI) ** 2 : 0; };   // 0..1, a 7-second gust every 34 s
 function drawAtmos(t, night, A) {
   if (!A) return;
   const h = hourNow(), rain = wd?.ev?.id === 'rain';
@@ -12965,14 +12967,25 @@ function drawAtmos(t, night, A) {
       ctx.restore();
     }
   }
+  // 🍃 a gust every ~34 s (same moment for everyone): leaves are blown sideways, extra ones fly by, thin wind streaks, trees lean
+  const gu = gust(), dt = Math.min(.1, (t - (ATM.lt || t)) / 1000); ATM.lt = t; ATM.wx = ((ATM.wx || 0) + dt * gu * .35) % 1;
+  if (gu > .05 && !FX_LOW && A.kind === 'map') {
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,1)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) { const p = ((t / 1000) * (.55 + i * .07) + i * .23) % 1.3 - .15, y = VH * (.15 + i * .17 + Math.sin(i * 2.1) * .05), x = p * VW, L = VW * .12;
+      ctx.globalAlpha = .28 * gu * Math.sin(Math.min(1, Math.max(0, p + .15) / 1.3) * Math.PI); ctx.beginPath(); ctx.moveTo(x - L, y); ctx.bezierCurveTo(x - L * .6, y - 6, x - L * .3, y + 6, x, y - 2); ctx.stroke(); }
+    ctx.restore();
+  }
   // leaves and petals drift down in the daytime on open maps (the temple already has its own)
   if (night < .3 && !rain && A.id !== 'temple') {
     if (!ATM.leaf) ATM.leaf = Array.from({ length: ECO ? 7 : 12 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .5 + Math.random() * .7, Math.floor(Math.random() * 3)]);
     const cols = A.id === 'park' || A.id === 'housing' ? ['#ffc4d6', '#ffe0ea', '#fff3b0'] : ['#9ccc5c', '#c7d96a', '#e2b95c'];
     ctx.save();
-    for (const f of ATM.leaf) {
-      const sp = .018 * f[3], y = ((f[1] + t / 1000 * sp) % 1.1 - .05) * VH, x = ((f[0] + t / 1000 * .012 * f[3]) % 1.1 - .05) * VW + Math.sin(t / 900 * f[3] + f[2]) * 18;
-      ctx.translate(x, y); ctx.rotate(t / 700 * f[3] + f[2]); ctx.scale(1, .5 + .5 * Math.abs(Math.sin(t / 500 * f[3] + f[2]))); ctx.fillStyle = cols[f[4]]; ctx.globalAlpha = .85;
+    if (!ATM.gl) ATM.gl = Array.from({ length: ECO ? 10 : 18 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .8 + Math.random() * .8, Math.floor(Math.random() * 3)]);
+    const all = gu > .05 && !FX_LOW ? ATM.leaf.concat(ATM.gl) : ATM.leaf, nL = ATM.leaf.length;
+    for (let i = 0; i < all.length; i++) {
+      const f = all[i], sp = .018 * f[3], y = ((f[1] + t / 1000 * sp) % 1.1 - .05) * VH, x = ((f[0] + t / 1000 * .012 * f[3] + ATM.wx * f[3] * 3) % 1.1 - .05) * VW + Math.sin(t / 900 * f[3] + f[2]) * 18;
+      if (i >= nL) { ctx.globalAlpha = .85 * gu; }   // the gust's own leaves fade in and out with it
+      ctx.translate(x, y); ctx.rotate(t / 700 * f[3] + f[2]); ctx.scale(1, .5 + .5 * Math.abs(Math.sin(t / 500 * f[3] + f[2]))); ctx.fillStyle = cols[f[4]]; if (i < nL) ctx.globalAlpha = .85;
       ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 2.4, 0, 0, 7); ctx.fill(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
     ctx.restore();
