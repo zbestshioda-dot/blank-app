@@ -1456,7 +1456,7 @@ function popup(html, buttons, ms = 20000) {
   return d;
 }
 function showReq(r) {
-  const what = r.kind === 'hop' ? 'ขอซ้อนท้าย / ขึ้นรถของคุณ 🛵🚗' : r.kind === 'trade' ? 'ขอแลกเปลี่ยนของกับคุณ 🤝' : r.kind === 'phone' ? 'ขอเบอร์โทรของคุณ 📱 (ตกลง = แลกเบอร์กัน)' : `เสนอปฐมพยาบาลให้คุณ 💉 ค่ารักษา <b>${money(r.fee)}</b>`;
+  const what = r.kind === 'hop' ? 'ขอซ้อนท้าย / ขึ้นรถของคุณ 🛵🚗' : r.kind === 'trade' ? 'ขอแลกเปลี่ยนของกับคุณ 🤝' : r.kind === 'phone' ? 'ขอเบอร์โทรของคุณ 📱 (ตกลง = แลกเบอร์กัน)' : r.kind === 'docfee' ? `ขอรักษาคุณที่เตียงโรงพยาบาล 🩺 ค่ารักษา <b>${money(r.fee)}</b> ต่อการรักษา 1 ครั้ง (จ่ายตอนรักษาสำเร็จ)` : `เสนอปฐมพยาบาลให้คุณ 💉 ค่ารักษา <b>${money(r.fee)}</b>`;
   popup(`<b>${esc(r.from.name)}</b> ${CAREER_ICON(r.from.c)} ${what}`, [['ตกลง', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ปฏิเสธ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]]);
   FX.play('ding');
 }
@@ -6804,6 +6804,7 @@ const FN = {
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
   report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน ล้วงกระเป๋าซ้ำๆ โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
   block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },
+  docfee(m, root) { send({ t: 'req', kind: 'docfee', to: m.to, fee: +root.querySelector('#dfIn').value || 0 }); },
   heal(m, root) { send({ t: 'req', kind: 'heal', to: m.to, fee: +root.querySelector('#feeIn').value || 0 }); closePanel(); },
   addContact(m, root) { const ph = String(m.phone || root.querySelector('#phIn').value).replace(/\D/g, ''); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'contact_add', phone: ph }); },
   dialNum(m, root) { const ph = String(m.phone || root.querySelector('#phIn')?.value || '').replace(/\D/g, ''); if (ph.length < 6) return toast('ใส่เบอร์ 6 หลักก่อน', '📞', false); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'call', phone: ph }); },
@@ -9419,6 +9420,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08docfee', d: '8 ธ.ค.', items: ['🩺 รักษาที่เตียงโรงพยาบาล: หมอต้องเสนอค่ารักษาก่อน คนไข้กดตกลงแล้วจึงเริ่มตรวจได้ (จ่ายตอนรักษาสำเร็จ ไม่หักเงินเองอีกแล้ว)'] },
   { v: '2026-12-08depth', d: '8 ธ.ค.', items: ['🏢 เมืองดูมีมิติขึ้น: ผนังตึกด้านโดนแดดอุ่นสว่าง ด้านหลบแดดมืดลง ตามเวลาของดวงอาทิตย์', '🌑 เงานุ่มใต้ตัวคน รถ และฐานตึก ดูวางอยู่บนพื้นจริง ไม่ลอย']},
   { v: '2026-12-08carsm', d: '8 ธ.ค.', items: ['✨ รถทุกคัน (รถวิ่งในเมือง รถของผู้เล่น รถทาสี) คมเนียน ไม่แตกเป็นเหลี่ยมแล้ว'] },
   { v: '2026-12-08gdon', d: '8 ธ.ค.', items: ['🏴 หน้าสมาชิกแก๊งโชว์ยอด 💰 บริจาคของแต่ละคนในสัปดาห์นี้ (เงินบริจาคเข้าแต้มรวมแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
@@ -10256,6 +10258,9 @@ function renderPanel(p) {
       const s = STN(st), b = wd?.beds?.[s.idx];
       if (job('doctor') && b && b[1] !== myId) {
         const [name, , sym, hp, n, npc, dn] = b;
+        const deal = b[7];
+        if (!npc && !dn && !(deal && deal[0] === myId)) return `<h2>🛏️ ${esc(name)} · ❤️${hp}</h2><div class="sub">🤝 ตกลงค่ารักษากับคนไข้ก่อน คนไข้ต้องกดตกลง แล้วจึงเริ่มตรวจได้${deal ? ` · (ตกลงกับหมอคนอื่นไว้ ${money(deal[1])})` : ''}</div>
+          <div class="rowf" style="margin-top:8px">ค่ารักษา/ครั้ง <input id="dfIn" type="number" value="300" min="0" max="1000" style="width:90px"> ${B('🤝 เสนอค่ารักษา', { fn: 'docfee', to: b[1] }, 'good')}</div>`;
         if (dn) return `<h2>🚨 ${esc(name)} หมดสติ!</h2><div class="sub">ต้องช่วยให้ฟื้นก่อน แล้วค่อยวินิจฉัยโรค</div>${B('💓 ปั๊มหัวใจ / ช่วยให้ฟื้น (⚡8)', { t: 'act', st, a: 'revive' }, 'primary big pulse')}`;
         if (n) {   // 🩺 examine first (the server times it): the symptoms and the treatments show when the exam is done
           if (!EXAM || EXAM.bed !== s.idx || EXAM.pid !== b[1] || EXAM.n !== n) { if (!EXAM || EXAM.sent + 1500 < performance.now() || EXAM.bed !== s.idx || EXAM.pid !== b[1]) { EXAM = { bed: s.idx, pid: b[1], n, sent: performance.now(), ready: 0 }; send({ t: 'act', st, a: 'exam' }); } }
