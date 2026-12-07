@@ -7468,7 +7468,7 @@ function tomeBoard() {
   const got = me.tome || [], F = me.tomeF || {}, open = me.tomeOpen || 2;
   const cell = n => { const T = got.find(o => o.n === n), f = F[n];
     return `<div style="text-align:center;width:62px">${T ? B(tomeImg('c', n, .6), { fn: 'tomeRead', n }, 'tomeC') : `<span style="display:inline-block;width:58px;height:67px;line-height:67px;background:#0003;border-radius:6px;font-size:22px">${n < open ? '❔' : '🔒'}</span>`}<small style="display:block;line-height:1.1">${f ? '🥇' + esc(f.n) : n < open ? '' : 'เร็วๆ นี้'}</small></div>`; };
-  return `<div class="jobbox">📕 <b>ตำราลับ 10 เล่มหายไปจากหอสมุด</b> (${got.length}/10)<div class="sub">${got.length ? 'แตะปกเพื่ออ่านหน้าลับอีกครั้ง' : 'ข่าวลือว่า... เล่มแรกจะตื่นตอนที่ทั้งเมืองหลับ ใกล้ๆ ประตูหอสมุดนี่เอง'} · ปลดเพิ่มสัปดาห์ละเล่ม · 🥇 = คนแรกของเมืองที่เจอ</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${Array.from({ length: 10 }, (_, n) => cell(n)).join('')}</div></div>`;
+  return `<div class="jobbox">📕 <b>ตำราลับ 10 เล่มหายไปจากหอสมุด</b> (${got.length}/10)<div class="sub">${got.length ? 'แตะปกเพื่ออ่านหน้าลับอีกครั้ง' : 'ข่าวลือว่า... เล่มแรกจะตื่นตอนที่ทั้งเมืองหลับ ใกล้ๆ ประตูหอสมุดนี่เอง'} · ปลดเพิ่มสัปดาห์ละเล่ม · 🥇 = คนแรกของเมืองที่เจอ</div>${(() => { const L = got.reduce((x, o) => !x || o.n > x.n ? o : x, null); if (!L || got.length >= 10) return ''; return `<div class="sub">🔎 <b>เบาะแสเล่มถัดไป</b> (จากหน้าลับเล่มล่าสุด): <i>"${esc(L.clue)}"</i>${L.n + 1 >= open ? ' · 🔒 เล่มนี้ยังไม่ตื่น รอปลดสัปดาห์หน้า' : ''}</div>`; })()}<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${Array.from({ length: 10 }, (_, n) => cell(n)).join('')}</div></div>`;
 }
 // easter eggs: coin in the fountain, a secret sign, the disguised mayor, the legendary fish
 function eggFx(m) {
@@ -9392,6 +9392,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08bug1', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วางขายของในตลาดแล้วขึ้น "ไม่มีของ" ตอนนี้บอกชัดว่า 🏷️ ของคุณวางขายอยู่กี่ชิ้น (คนอื่นซื้อได้ปกติ)', '📕 ตำราลับ: บอร์ดหอสมุดโชว์ 🔎 เบาะแสเล่มถัดไปให้เลย ไม่ต้องเปิดหาในหน้าลับ'] },
   { v: '2026-12-08tts', d: '8 ธ.ค.', items: ['🔊 พนักงานร้านพูดได้แล้ว! กดปุ่ม 🔊 ข้างคำพูดเพื่อฟังเสียง (แต่ละตัวเสียงไม่ซ้ำกัน ตามเพศ/อายุ)'] },
   { v: '2026-12-08prof', d: '8 ธ.ค.', items: ['👤 หน้าข้อมูลผู้เล่นใหม่: ความสำเร็จขึ้นก่อน (กรอบสีตามความหายาก) · อุปกรณ์เป็นการ์ด ไอคอนใหญ่ ป้ายเลเวลสีตามขั้น อ่านง่ายขึ้น', '🐞 แก้แล้ว: ไอคอนอุปกรณ์/ความสำเร็จในหน้าข้อมูลผู้เล่นเป็นวงกลมว่าง'] },
   { v: '2026-12-08tag2', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ชื่อเหนือหัวตัวหนังสือขาดครึ่ง/ล้นกรอบ (Android) และฉายาเหนือหัวเพี้ยนบน iPad · ตอนนี้วัดขนาดตัวหนังสือจากที่วาดจริง'] },
@@ -10054,8 +10055,8 @@ function renderPanel(p) {
           const m2 = { ...(mk[id] || {}) };
           const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
           const n = Math.max(0, (m2.n || 0) - own);
-          const pl = n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>';
-          return head + itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
+          const pl = (n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : own ? '' : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>') + (own ? `${n ? ' · ' : ''}<b>🏷️ ของคุณวางขายอยู่ ${own} ชิ้น</b> (คนอื่นเห็นและซื้อได้)` : '');   // my own listing is hidden from my buy button: say so (players thought it vanished)
+          return head + itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : own ? 'ของคุณ' : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {

@@ -15768,4 +15768,5 @@ Object.assign(window.LT_EN, {"เครื่องนี้กระตุก �
 Object.assign(window.LT_EN, {"ลื่น กินการ์ดจอน้อย · ปิด = ภาพคมเต็ม แต่หนักเครื่อง (โหลดหน้าใหม่)": "Smooth, light on the graphics card · off = full sharp pictures but heavier (reloads the page)"});
 Object.assign(window.LT_EN, {"✏️ เลือกที่โชว์": "✏️ Pick what shows", "🛠️ อุปกรณ์ของฉัน{}": "🛠️ My gear{0}"});
 Object.assign(window.LT_EN, {"ฟังเสียง": "Listen", "เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง": "Could not play the voice, try again"});
+Object.assign(window.LT_EN, {"เบาะแสเล่มถัดไป": "Next tome clue", "(จากหน้าลับเล่มล่าสุด):": "(from your latest secret page):", "· 🔒 เล่มนี้ยังไม่ตื่น รอปลดสัปดาห์หน้า": "· 🔒 This tome is not awake yet, unlocks next week", "ของคุณ": "Yours", "🏷️ ของคุณวางขายอยู่ {} ชิ้น": "🏷️ You have {0} listed", "(คนอื่นเห็นและซื้อได้)": "(others can see and buy it)"});
 window.LT_RESET?.();
