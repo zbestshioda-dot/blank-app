@@ -9064,7 +9064,7 @@ function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎500 a day; t
 function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
   if (!R.vip) return ''; const paid = R.paid || 0, lv = R.vip.filter(t => paid >= t.thb).length, nx = R.vip[lv];
   const renew = [[me.card?.until, '💳 บัตรรายเดือน'], [R.vipT, '💖 ฉายา']].filter(([u]) => u > Date.now() + clockOff && u - Date.now() - clockOff <= R.rnD * 864e5).map(x => x[1]);
-  return `<div class="jobbox"><b>👑 VIP ${lv || '-'}</b> · เติมสะสม ฿${paid.toLocaleString()}${nx ? `<br><small>อีก ฿${(nx.thb - paid).toLocaleString()} ขึ้น VIP ${nx.lv} รับ 💎${nx.gems} + ป้าย 👑${nx.lv} ข้างชื่อ</small><div style="height:6px;background:#0002;border-radius:3px;margin-top:4px"><div style="height:100%;width:${Math.min(100, Math.round(paid / nx.thb * 100))}%;background:#f5b400;border-radius:3px"></div></div>` : '<br><small>VIP สูงสุดแล้ว 🏆</small>'}
+  return `<div class="jobbox"><b><img class="cardIc" src="assets/ui/c_vip.webp" alt=""> VIP ${lv || '-'}</b> · เติมสะสม ฿${paid.toLocaleString()}${nx ? `<br><small>อีก ฿${(nx.thb - paid).toLocaleString()} ขึ้น VIP ${nx.lv} รับ 💎${nx.gems} + ป้าย 👑${nx.lv} ข้างชื่อ</small><div style="height:6px;background:#0002;border-radius:3px;margin-top:4px"><div style="height:100%;width:${Math.min(100, Math.round(paid / nx.thb * 100))}%;background:#f5b400;border-radius:3px"></div></div>` : '<br><small>VIP สูงสุดแล้ว 🏆</small>'}
     <small style="display:block;margin-top:4px;opacity:.8">${R.vip.map(t => `${paid >= t.thb ? '✅' : '👑'}${t.lv} ฿${t.thb}→💎${t.gems}`).join(' · ')}</small>${lv && R.vm ? (R.vm.thb >= R.vm.need[lv] ? `<div style="margin-top:4px">✨ <b>บัตรเรืองแสงเดือนนี้แล้ว</b> (เติมเดือนนี้ ฿${R.vm.thb.toLocaleString()})${R.vm.got ? ` · ได้ 💎${R.vm.gems[lv]} แล้ว` : ''}</div>` : `<div style="margin-top:4px">✨ เติมเดือนนี้อีก ฿${(R.vm.need[lv] - R.vm.thb).toLocaleString()} บัตร VIP ${lv} จะเรืองแสงถึงสิ้นเดือน + 💎${R.vm.gems[lv]}</div>`) : ''}${renew.length ? `<div style="margin-top:4px;color:var(--good)">🔁 ${renew.join(' + ')} ใกล้หมด · ต่ออายุตอนนี้รับโบนัส 💎${R.rnG}</div>` : ''}</div>`;
 }
 function topupHtml() {
@@ -9077,7 +9077,7 @@ function topupHtml() {
   const ofn = G.outfitDefs?.angel ? (me.gender === 'f' && G.outfitDefs.angel.nf ? G.outfitDefs.angel.nf : G.outfitDefs.angel.name) : 'ชุดเทวดา';
   const vipLeft = R.vipT > Date.now() + clockOff ? Math.ceil((R.vipT - Date.now() - clockOff) / 86400e3) : 0;
   const card = p => { const on = p.id === paySel.pack, ok = avail(p), bon = !p.kind && R.first ? Math.round(p.gems * R.bonus) : 0, k = p.kind || 'gem';
-    const [ic, nm, mid, sm, rib] = k === 'card' ? ['💳', 'บัตรรายเดือน', `💎${p.total}`, me.card ? `✅ เหลือ ${Math.ceil((me.card.until - Date.now() - clockOff) / 864e5)} วัน · ซื้อต่ออายุ` : `💎${p.gems} ทันที + 💎${p.daily}/วัน × ${p.days}`, 'คุ้ม ×4']
+    const [ic, nm, mid, sm, rib] = k === 'card' ? ['<img class="cardIc big" src="assets/ui/c_month.webp" alt="">', 'บัตรรายเดือน', `💎${p.total}`, me.card ? `✅ เหลือ ${Math.ceil((me.card.until - Date.now() - clockOff) / 864e5)} วัน · ซื้อต่ออายุ` : `💎${p.gems} ทันที + 💎${p.daily}/วัน × ${p.days}`, 'คุ้ม ×4']
       : k === 'pass' ? ['🎟️', 'พาสพรีเมียม', '30 ขั้น', !R.tpOn ? '⏳ เริ่ม 1 ธ.ค.' : R.prem && !paySel.to ? '✅ มีแล้วเดือนนี้' : R.pLate ? '🎁 ได้พาสเดือนหน้าด้วย!' : '💎350+ · 🥚×4 · รับย้อนหลังได้', 'ฮิต']
       : k === 'starter' ? ['🎁', 'แพ็กมือใหม่', `💎${p.gems} + 🥚×${p.eggs}`, R.stBuy ? '✅ ซื้อไปแล้ว' : 'ซื้อได้ครั้งเดียว', 'มือใหม่']
       : k === 'title' ? ['<canvas class="ppCv" data-pp="title"></canvas>', 'ฉายาพิเศษ', titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8), `30 วัน · สีวิ้งวับ${vipLeft ? ` · เหลือ ${vipLeft} วัน` : ''}`, '']
@@ -9477,6 +9477,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08cardart', d: '8 ธ.ค.', items: ['💳 รูปบัตรใหม่: บัตรรายเดือนในร้านเพชร ปุ่มแก้ไขชื่อ และกล่อง VIP'] },
   { v: '2026-12-08auralag', d: '8 ธ.ค.', items: ['⚡ ลดแลค: ออร่าฝนเหรียญทองวาดเร็วขึ้นมาก และตัดแสงฟุ้งที่หนักเครื่องบนมือถือ'] },
   { v: '2026-12-08coinhalo', d: '8 ธ.ค.', items: ['🪙 ออร่าฝนเหรียญทอง: มีวงล้อเหรียญทองหมุนเป็นรัศมีด้านหลังตัวแบบเทพแล้ว'] },
   { v: '2026-12-08monkvoice', d: '8 ธ.ค.', items: ['🙏 เสียงหลวงพ่อเย็นทุ้มและช้าลง ฟังเป็นพระผู้ใหญ่แล้ว'] },
@@ -10877,7 +10878,7 @@ function renderPanel(p) {
       }
       const top3 = (sh.ach.length ? sh.ach.map(id => myAch.find(a => a.id === id)).filter(Boolean) : myAch).slice(0, 3);
       return `<h2>🪪 ข้อมูลผู้เล่น</h2>
-        <div class="prof"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}" alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}</div><div class="pi"><b>${me.admin ? '👑 ' : ''}${esc(me.name)}</b> ${B('✏️ แก้ไขชื่อ 💎10', { fn: 'rename' })}<div>${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} · Lv.${me.lv}</div><div>${me.admin ? titleHtml(G.adminTitle || 'นายกเทศมนตรี', 6) : ti ? titleHtml(ti.title, ti.r) : '<small>ยังไม่ได้ตั้งฉายา</small>'}</div>
+        <div class="prof"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}" alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}</div><div class="pi"><b>${me.admin ? '👑 ' : ''}${esc(me.name)}</b> ${B('<img class="cardIc" src="assets/ui/c_rename.webp" alt=""> แก้ไขชื่อ 💎10', { fn: 'rename' })}<div>${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} · Lv.${me.lv}</div><div>${me.admin ? titleHtml(G.adminTitle || 'นายกเทศมนตรี', 6) : ti ? titleHtml(ti.title, ti.r) : '<small>ยังไม่ได้ตั้งฉายา</small>'}</div>
           <div class="grid2" style="margin-top:6px">${B('🖼️ เปลี่ยนรูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div></div></div>
         ${showCv(shCv)}<div class="showEdBtn" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${B('✏️ แก้ไขหน้าโชว์', { fn: 'showEd' })}${B('📸 การ์ดอวดตัวละคร', { fn: 'shareProf' }, 'primary')}${B('🔮 การ์ดตัวตนของฉัน', { fn: 'openPersona' }, 'good')}${B('✨ ออร่าเดิน', { fn: 'open', kind: 'auras' }, 'primary')}</div>
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>
