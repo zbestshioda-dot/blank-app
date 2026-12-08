@@ -338,15 +338,15 @@ const SEAT_IN = {
   golf:   { side: [.08, .1, .4], front: [0, .12, .4], back: [0, .16, .48] },
   etaen:  { side: [.1, .26, .45], front: [0, .26, .45], back: [0, .3, .55] },
   // 🪄 fancy mounts (tools/add_mounts.py): stand on / sit in them; glass = the dome redrawn see-through over the rider (× its alpha)
-  msword:  { side: [0, .5, 0], front: [0, .45, 0], back: [0, .3, 0] },
-  mstaff:  { side: [0, .55, 0], front: [0, .45, 0], back: [0, .3, 0] },
+  msword:  { side: [.1, .5, 0], front: [0, .45, 0], back: [0, .3, 0] },
+  mstaff:  { side: [0, .55, 0], front: [0, .3, 0], back: [0, .3, 0] },
   mcloud:  { side: [0, .5, .3], front: [0, .45, .32], back: [0, .45, .32] },
   mcarpet: { side: [0, .4, 0], front: [0, .38, 0], back: [0, .38, 0] },
-  mbroom:  { side: [0, .45, .5], front: [0, .2, .5], back: [0, .3, .5] },
+  mbroom:  { side: [0, .3, .55], front: [0, .08, .5], back: [0, .3, .5] },
   mlotus:  { side: [0, .26, .55], front: [0, .26, .55], back: [0, .26, .5] },
   mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3] },
   msaucer: { side: [0, .24, .5], front: [0, .24, .5], back: [0, .24, .5], glass: .45 },
-  mduck:   { side: [-.06, .4, .38], front: [0, .4, .62], back: [0, .3, .45] },
+  mduck:   { side: [-.06, .25, .5], front: [0, .4, .62], back: [0, .22, .5] },
 };
 function drawSeated(p, so, px, py, k, view, faceLeft) {
   const c = so[view] || so.side, h = vehH(p.veh, view), w = (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS * (VEH_SCALE[p.veh] || 1);
@@ -13889,6 +13889,14 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, folkFace, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
+window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
+    const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
+    g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);
+    const me0 = { ...(P.get(myId) || {}), id: -1, g: me.gender, lk: me.look || {}, ps: 0, pt: 0, whlT: 0, pose: '' }, oc = ctx, ot = TS; ctx = g; TS = T;
+    try { keys.forEach((k, r) => [['side', 'left'], ['side', 'right'], ['front', 'down'], ['back', 'up']].forEach(([view, dir], i) => {
+      const x = cw * i + cw / 2, y = ch * r + ch - T * .5; g.strokeStyle = '#0003'; g.beginPath(); g.moveTo(cw * i + 6, y); g.lineTo(cw * i + cw - 6, y); g.stroke();
+      drawRide({ ...me0, veh: k }, G.shop.vehicles[k], x, y, T * 1.55 / CH_ATLAS.h, view, dir); g.fillStyle = '#000'; g.font = '12px sans-serif'; g.fillText(`${k} ${view}`, cw * i + 4, ch * r + 14); })); } finally { ctx = oc; TS = ot; }
+    Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
+  }, hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, folkFace, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();
