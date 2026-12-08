@@ -4415,14 +4415,21 @@ function _auPetal(x, y, sz, rot, al) {
   ctx.bezierCurveTo(sz * .8, -sz * .9, sz * .95, sz * .2, 0, sz * .85);
   ctx.fill(); ctx.restore();
 }
+// ⚡ aura pictures drawn once per tile size, then only stamped (was ~4 ms a frame on a phone)
+const _auC = {};
+function _auImg(k, w, h, draw) {
+  const z = TS * DPR, c = _auC[k]; if (c && c.z === z) return c.cv;
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(w * DPR); cv.height = Math.ceil(h * DPR);
+  const g = cv.getContext('2d'); g.scale(DPR, DPR); draw(g); _auC[k] = { z, cv }; return cv;
+}
 function _auCoin(x, y, r, spin, al) {
-  const sx = Math.max(.18, Math.abs(Math.cos(spin)));
-  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1); ctx.globalAlpha = al;
-  ctx.fillStyle = '#d48806'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
-  ctx.fillStyle = '#ffd94a'; ctx.beginPath(); ctx.arc(0, 0, r * .82, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#fff5b8'; ctx.lineWidth = Math.max(1, r * .16); ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, 7); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-r * .25, -r * .25, r * .22, r * .12, -.6, 0, 7); ctx.fill();
-  ctx.restore();
+  const R = TS * .18, im = _auImg('coin', R * 2, R * 2, g => {
+    g.translate(R, R); g.fillStyle = '#d48806'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+    g.fillStyle = '#ffd94a'; g.beginPath(); g.arc(0, 0, R * .82, 0, 7); g.fill();
+    g.strokeStyle = '#fff5b8'; g.lineWidth = Math.max(1, R * .16); g.beginPath(); g.arc(0, 0, R * .55, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(-R * .25, -R * .25, R * .22, R * .12, -.6, 0, 7); g.fill();
+  }), sx = Math.max(.18, Math.abs(Math.cos(spin)));
+  const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * al; ctx.drawImage(im, x - r * sx, y - r, r * 2 * sx, r * 2); ctx.globalAlpha = a0;
 }
 function drawWalkAuraBack(p, px, py, X, Y, t) {
   const au = p.au; if (!au || p.npc || p._disg) return;
@@ -4461,19 +4468,21 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
   }
   const pulse = 1 + Math.sin(t / 340) * .07, rx = TS * .54 * pulse, ry = TS * .2 * pulse;
   if (au === 'coin') {   // 👑 the priciest aura: a turning golden sunburst + glow under the feet
-    const g = ctx.createRadialGradient(px, py, 0, px, py, TS * 1.1); g.addColorStop(0, 'rgba(255,230,120,.55)'); g.addColorStop(.5, 'rgba(255,190,40,.22)'); g.addColorStop(1, 'rgba(255,170,0,0)');
-    ctx.save(); ctx.translate(px, py); ctx.scale(1, .36); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, TS * 1.1, 0, 7); ctx.fill();
-    ctx.globalCompositeOperation = 'lighter'; ctx.rotate(t / 1600);
-    for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillStyle = `rgba(255,215,90,${(i % 2 ? .18 : .32) * pulse})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(TS * (i % 2 ? .8 : 1.15), -TS * .09); ctx.lineTo(TS * (i % 2 ? .8 : 1.15), TS * .09); ctx.fill(); }
-    ctx.restore();
+    const F = TS * 1.15, sun = _auImg('sun', F * 2, F * 2, g => {
+      g.translate(F, F); const gr = g.createRadialGradient(0, 0, 0, 0, 0, TS * 1.1); gr.addColorStop(0, 'rgba(255,230,120,.55)'); gr.addColorStop(.5, 'rgba(255,190,40,.22)'); gr.addColorStop(1, 'rgba(255,170,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, TS * 1.1, 0, 7); g.fill();
+      for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = `rgba(255,215,90,${i % 2 ? .18 : .32})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(TS * (i % 2 ? .8 : 1.15), -TS * .09); g.lineTo(TS * (i % 2 ? .8 : 1.15), TS * .09); g.fill(); }
+    });
+    ctx.save(); ctx.translate(px, py); ctx.scale(pulse, .36 * pulse); ctx.rotate(t / 1600); ctx.drawImage(sun, -F, -F, F * 2, F * 2); ctx.restore();
     // 🪙 a god's halo: a glowing golden wheel of spinning coins turning behind the body
-    const hy = py - TS * 1.15, R = TS * 1.0, hg = ctx.createRadialGradient(px, hy, 0, px, hy, R * 1.25);
-    hg.addColorStop(0, 'rgba(255,240,170,.5)'); hg.addColorStop(.55, 'rgba(255,205,60,.28)'); hg.addColorStop(1, 'rgba(255,180,0,0)');
-    ctx.save(); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(px, hy, R * 1.25, 0, 7); ctx.fill();
-    ctx.globalCompositeOperation = 'lighter'; ctx.translate(px, hy); ctx.rotate(-t / 3000);
-    for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); ctx.fillStyle = `rgba(255,225,120,${i % 2 ? .12 : .22})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R * 1.15, -TS * .05); ctx.lineTo(R * 1.15, TS * .05); ctx.fill(); }
-    ctx.restore();
-    ctx.save(); ctx.strokeStyle = `rgba(255,214,80,${(.55 + Math.sin(t / 300) * .15).toFixed(2)})`; ctx.lineWidth = Math.max(1.5, TS * .05); ctx.beginPath(); ctx.arc(px, hy, R, 0, 7); ctx.stroke(); ctx.restore();
+    const hy = py - TS * 1.15, R = TS * 1.0, H = R * 1.25, halo = _auImg('halo', H * 2, H * 2, g => {
+      g.translate(H, H); const hg = g.createRadialGradient(0, 0, 0, 0, 0, H);
+      hg.addColorStop(0, 'rgba(255,240,170,.5)'); hg.addColorStop(.55, 'rgba(255,205,60,.28)'); hg.addColorStop(1, 'rgba(255,180,0,0)');
+      g.fillStyle = hg; g.beginPath(); g.arc(0, 0, H, 0, 7); g.fill();
+      for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = `rgba(255,235,150,${i % 2 ? .14 : .26})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(R * 1.15, -TS * .05); g.lineTo(R * 1.15, TS * .05); g.fill(); }
+      g.strokeStyle = 'rgba(255,214,80,.6)'; g.lineWidth = Math.max(1.5, TS * .05); g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
+    });
+    ctx.save(); ctx.translate(px, hy); ctx.rotate(-t / 3000); ctx.drawImage(halo, -H, -H, H * 2, H * 2); ctx.restore();
     for (let i = 0; i < 14; i++) { const a = t / 2200 + i * Math.PI / 7; _auCoin(px + Math.cos(a) * R, hy + Math.sin(a) * R, TS * .15 * (1 + Math.sin(t / 250 + i) * .08), t / 260 + i * .7, .95); }
   }
   const col = au === 'sakura' ? '255,130,185' : au === 'firefly' ? '205,255,105' : au === 'sparkle' ? '95,230,255' : au === 'coin' ? '255,200,50' : null;
@@ -5299,7 +5308,7 @@ function drawShaman(X, Y, t) {
     for (let k = 0; k < 4; k++) { const ph = (t / 2600 + k / 4) % 1; ctx.globalAlpha = (1 - ph) * .22; ctx.fillStyle = '#8a1420'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 700 + k * 1.7) * w * .35, py - h * (.15 + ph * .8), u * (.12 + ph * .18), 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // drifting smoke
     const nm = 'หมอผีสายดำ', fs = Math.max(10, Math.round(u * .28)); ctx.font = `bold ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const nw = textW(nm) + 14, ny = py - h - fs * .2; ctx.fillStyle = 'rgba(30,6,10,.82)'; ctx.beginPath(); ctx.roundRect(px - nw / 2, ny - fs * .75, nw, fs * 1.5, fs * .75); ctx.fill();
-    ctx.shadowColor = '#ff2a3a'; ctx.shadowBlur = 8; ctx.fillStyle = '#ff4a55'; ctx.fillText(nm, px, ny + 1); ctx.shadowBlur = 0;
+    if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = '#ff2a3a'; ctx.shadowBlur = 8; } ctx.fillStyle = '#ff4a55'; ctx.fillText(nm, px, ny + 1); ctx.shadowBlur = 0;
     ctx.globalAlpha = .35 + Math.sin(t / 300) * .15; ctx.fillStyle = '#7a1e2a'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 500) * u * .5, py - h * .55 + Math.cos(t / 400) * u * .3, u * .07, 0, 7); ctx.fill(); ctx.globalAlpha = 1;   // a dark wisp circling him
   }
   if (s.say && performance.now() / 1000 < s.st) chatOnly({ bubble: s.say, bt: performance.now() + 1 }, px, py - h - u * .55, t);
@@ -5784,7 +5793,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
     else if (p.tr === 6 && !p.adm) {   // 🛡️ the village helper (ผู้ดูแลหมู่บ้าน): neon red-pink, a white sweep and a pulsing glow
       const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1;
       g.addColorStop(0, '#ff2d6f'); g.addColorStop(Math.max(0, sh - .15), '#ff3d8c'); g.addColorStop(sh, '#ffe3f1'); g.addColorStop(Math.min(1, sh + .15), '#ff4fb8'); g.addColorStop(1, '#ff5ad9');
-      ctx.fillStyle = g; ctx.shadowColor = '#ff2d8a'; ctx.shadowBlur = 9 + 4 * Math.sin(t / 300);
+      ctx.fillStyle = g; if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = '#ff2d8a'; ctx.shadowBlur = 9 + 4 * Math.sin(t / 300); }
     }
     else if (p.adm || p.tr >= 5) { const c0 = p.adm ? '#ffd34d' : RAR_COL[5], w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
     else ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d';
@@ -9468,6 +9477,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08auralag', d: '8 ธ.ค.', items: ['⚡ ลดแลค: ออร่าฝนเหรียญทองวาดเร็วขึ้นมาก และตัดแสงฟุ้งที่หนักเครื่องบนมือถือ'] },
   { v: '2026-12-08coinhalo', d: '8 ธ.ค.', items: ['🪙 ออร่าฝนเหรียญทอง: มีวงล้อเหรียญทองหมุนเป็นรัศมีด้านหลังตัวแบบเทพแล้ว'] },
   { v: '2026-12-08monkvoice', d: '8 ธ.ค.', items: ['🙏 เสียงหลวงพ่อเย็นทุ้มและช้าลง ฟังเป็นพระผู้ใหญ่แล้ว'] },
   { v: '2026-12-08autovoice', d: '8 ธ.ค.', items: ['🗣️ คุยกับ NPC แล้วได้ยินเสียงพูดเองเลย ไม่ต้องกด 🔊 (ปิดได้ที่ ⚙️ → เสียงพูดอัตโนมัติ)'] },
