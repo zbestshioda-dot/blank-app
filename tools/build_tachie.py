@@ -29,6 +29,7 @@ COLS, ROWS, CELL = 10, 6, 256
 # face centre (x, y in the 768 px picture) where the skin guess hit a hand, arm or chest instead (checked by eye)
 FACE = {'dam': (384, 182), 'choei': (397, 160), 'james': (397, 212), 'tui': (371, 182), 'fah': (461, 200), 'chantra': (384, 222),
         'poom': (371, 215), 'phupha': (397, 198), 'piak': (371, 160), 'muk': (371, 218), 'thung': (255, 135)}
+FACE512 = {'yen': (253, 95)}   # same, for the 512 px manhwa pictures
 MOODS = 'nhsa'
 
 
@@ -62,7 +63,7 @@ def main(src):
         for m, im in zip(MOODS, ims):
             p = os.path.join(OUT, f'{key}_{m}.webp'); im.crop(box).save(p, 'WEBP', quality=88, alpha_quality=90, method=6); total += os.path.getsize(p)
         arr = np.asarray(ims[0]); cx, cy = head_box(arr[..., 3], arr[..., :3])
-        if key in FACE and ims[0].height == 768: cx, cy = FACE[key]   # (FACE was checked on the 768 px pictures)
+        cx, cy = (FACE if ims[0].height == 768 else FACE512).get(key, (cx, cy))
         s = 300 * ims[0].height // 768
         crop = ims[0].crop((cx - s // 2, cy - int(s * .48), cx + s // 2, cy + s - int(s * .48))).resize((CELL, CELL), Image.LANCZOS)
         i = ORDER.index(key); x, y = (i % COLS) * CELL, (i // COLS) * CELL
