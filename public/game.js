@@ -1069,7 +1069,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0 });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0 });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -3006,7 +3006,7 @@ function draw(t) {
     else if (k === 18) drawFair(e, X, Y, t);
     else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else if (e.fx === 'ghq') drawHQ(e.h, X, Y); else if (e.fx === 'hqzone') drawHQZone(X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
-    else drawPlayer(e, X, Y, t);
+    else if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t);   // 🏠 decorating: other people step out of the picture
   }
   } finally { const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; }
   pfm('sprites');
@@ -9425,6 +9425,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08bugs1', d: '8 ธ.ค.', items: ['🛠️ พื้นลานน้ำพุกลางเมืองเป็นสีดำบนมือถือบางเครื่อง แก้แล้ว', '🏠 จัดบ้าน/สวน: แถบด้านบนและคนอื่นหลบให้หมด เห็นห้องเต็มจอ ย้ายของง่ายขึ้น', '🐾 คนอื่นเห็นเลเวลสัตว์เลี้ยงเราถูกแล้ว (เดิมขึ้น Lv.1)'] },
   { v: '2026-12-08popfix', d: '8 ธ.ค.', items: ['🛠️ ป้ายยืนยัน (เช่น ขายปลาทั้งหมด) ขึ้นทับหน้าร้านแล้ว เดิมไปซ่อนอยู่ข้างหลัง ต้องปิดร้านก่อนถึงจะเห็น'] },
   { v: '2026-12-08mayorvip', d: '8 ธ.ค.', items: ['🏛️ บ้านพักนายกเมือง ริมทะเลสาบข้างท่าเรือ เดินเข้าไปได้: พื้นหินอ่อน โต๊ะทำงานนายก ธง โซฟารับแขก ตู้เซฟเมือง (โต๊ะนายกเปิดแอปเลือกตั้ง)', '🚘 นายกเมืองที่ชนะเลือกตั้งได้ขับ ลิมูซีนนายก (ทองทั้งคัน) ตลอดวาระ', '✨ นายกเมืองมีวงทองใต้เท้า เปลวไฟทองลุกรอบตัว และชาวเมืองทักทาย "สวัสดีท่านนายก!"'] },
   { v: '2026-12-08wwfoot', d: '8 ธ.ค.', items: ['🐺 คืนหมาป่า: คนที่เข้าร่วมต้องวิ่งหนีด้วยเท้า ขี่รถไม่ได้ (เดิมขี่รถหนีจนหมาป่าตามไม่ทัน)', '🪵 แก้ชื่อบนป้ายไม้ในหน้าคุยกับ NPC ให้อ่านง่าย'] },
@@ -11424,10 +11425,11 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-fetch('assets/atlas.json?v=v64').then(r => r.json()).then(j => {
+const AV = 'v64';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v64';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV;
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -11454,7 +11456,7 @@ function aDraw(name, s, dx, dy, dw, dh) {
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // 📱 with the half atlas, the ground/floor textures come from a small full-size sheet so lawns and floors stay sharp
-if (HALF_ATLAS) fetch('assets/atlas_tex.json?v=v41').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=v41'; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+if (HALF_ATLAS) fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp

@@ -2508,7 +2508,7 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 #decoTray .dtA.ok{background:#5bbf5b;color:#fff}
 #decoTray:not(.store) .dtDone{position:sticky;left:0;z-index:1;box-shadow:4px 0 6px rgba(0,0,0,.35)}
 #decoTray.store{justify-content:space-around;border-style:solid}
-body.placing :is(#qBox,#mailFab,#stick,#chatBox,#cbOpen,#reqs,#misChip,#eventBar,#ticker,#notices,#keyHint){display:none!important}
+body.placing :is(#qBox,#mailFab,#stick,#chatBox,#cbOpen,#reqs,#misChip,#eventBar,#ticker,#notices,#keyHint,#card,#statusBox,#dzChips,#topRight,#topBar,#storyBox,#updBar,#feed,#eyeBtn,#rideBtn,#moreBtn,#likeBtn){display:none!important}   /* 🏠 decorating: the whole top HUD steps aside so the top of the room is free */
 body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
 @media (max-width:600px){#decoTray .dtA{min-width:46px;font-size:19px;padding:3px 4px}#decoTray .dtA small{font-size:10px}#decoTray.store{gap:4px;padding:5px}}
 /* 👻 bus 99 ride: the animated interior sits behind the text */
