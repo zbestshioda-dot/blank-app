@@ -3089,3 +3089,4 @@ html body.royal .mapBox{box-shadow:0 0 0 3px #18223a,0 0 0 5px var(--ry-gold),0 
 }
 html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #flyBtn#flyBtn{visibility:hidden}
 @media (max-height:500px) and (min-width:601px){html body.royal #flyBtn#flyBtn{top:calc(100vh - 66px);bottom:auto;right:auto;left:calc(50% + 124px)}}
+@media (min-width:601px) and (max-width:999px){html body.royal #hud #ticker{top:calc(112px + env(safe-area-inset-top))!important;right:170px!important}}   /* mid screens: under the top-right buttons, not behind them */
