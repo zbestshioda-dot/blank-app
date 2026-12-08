@@ -16,6 +16,9 @@ const TYPES = { pick: { name: 'อีเต้อ', icon: '⛏️', price: 500, 
   reel: { name: 'รอกเบ็ด', icon: '🎣', price: 300, fam: 'fish', img: 1 } };
 for (const [c, [name, icon]] of Object.entries(TOOLS)) TYPES[c] = { name, icon, price: 300, fam: c, career: c, img: 1 };   // every career has art in public/assets/tools/ · the starter: cheap, so a newcomer can start working
 const FAMS = [...new Set(Object.values(TYPES).map(t => t.fam))];
+// 🧩 each family's part picture: cell in public/assets/parts.webp (tools/build_parts.py); families not listed keep the old gear-pile sprite
+const PART_ART = { chef: 0, mechanic: 1, detective: 2, bartender: 3, photographer: 4, doctor: 5, fish: 6, courier: 7, rider: 7, teacher: 8, rancher: 10, shaman: 12,
+  police: 13, mine: 14, merchant: 15, thug: 16, monk: 17, templeboy: 17, undertaker: 17, brahmin: 17 };
 const COLORS = { g: ['เทา', '⚪'], y: ['เหลือง', '🟡'], p: ['ม่วง', '🟣'], r: ['แดง', '🔴'] };
 const PART_R = { g: 1, y: 3, p: 4, r: 5 };   // part rarity → frame color / tag on the client
 const COLOR_P = [['g', .7], ['y', .2], ['p', .08], ['r', .02]];
@@ -50,7 +53,7 @@ function addItems(ITEMS, SHOP = {}, CAREERS = {}) {   // SHOP: the tool shop's o
   for (const f of FAMS) for (const [c, [cn, ci]] of Object.entries(COLORS)) {
     const fn = TYPES[f]?.name || (f === 'mine' ? 'อุปกรณ์เหมือง' : 'อุปกรณ์ตกปลา');
     const ti = TYPES[f]?.icon || (f === 'mine' ? '⛏️' : '🎣'), job = CAREERS[f]?.name;   // 🏷️ the tool's icon sits on the part's picture, so you can tell whose it is
-    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, spr: 'pt_' + c, kind: 'part', tic: ti, pr: PART_R[c], fam: f, desc: `ใช้อัปเกรด ${ti}${fn}${job ? ` ของอาชีพ${job}` : ''} (ที่ 🛠️ ร้านอุปกรณ์${f === 'mine' ? ' / 🔨 โรงช่างคราฟ' : ''})`, base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
+    ITEMS[`pt_${f}_${c}`] = { name: `ชิ้นส่วน${fn} (${cn})`, icon: ci, spr: 'pt_' + c, kind: 'part', tic: ti, ...(PART_ART[f] !== undefined ? { pa: PART_ART[f] } : {}), pr: PART_R[c], fam: f, desc: `ใช้อัปเกรด ${ti}${fn}${job ? ` ของอาชีพ${job}` : ''} (ที่ 🛠️ ร้านอุปกรณ์${f === 'mine' ? ' / 🔨 โรงช่างคราฟ' : ''})`, base: [40, 150, 500, 1500]['gypr'.indexOf(c)] };
   }
   for (const [o, [n, ic, cost]] of Object.entries(ORES)) {
     ITEMS['or_' + o] = { name: `เศษแร่${n}`, icon: ic, spr: 'or_' + o, kind: 'mat', base: Math.round(cost / 3) };
