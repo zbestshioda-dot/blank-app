@@ -2632,6 +2632,7 @@ function onAction() {
   }
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
   if (near.type === 'stall_spot') return FN.openStalls();
+  if (near.type === 'mayordesk') return FN.openMayor();   // 🏛️ the mayor's desk in the residence: the election / mayor app
   if (near.type === 'ball') return fbKick();
   const t = performance.now();
   const master = me.admin && me.god?.doors;
@@ -9425,7 +9426,7 @@ function makeDrag(e, key) {
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
   { v: '2026-12-08popfix', d: '8 ธ.ค.', items: ['🛠️ ป้ายยืนยัน (เช่น ขายปลาทั้งหมด) ขึ้นทับหน้าร้านแล้ว เดิมไปซ่อนอยู่ข้างหลัง ต้องปิดร้านก่อนถึงจะเห็น'] },
-  { v: '2026-12-08mayorvip', d: '8 ธ.ค.', items: ['🏛️ บ้านพักนายกเมือง ตั้งริมทะเลสาบข้างท่าเรือ', '🚘 นายกเมืองที่ชนะเลือกตั้งได้ขับ ลิมูซีนนายก (ทองทั้งคัน) ตลอดวาระ', '✨ นายกเมืองมีวงทองใต้เท้า เปลวไฟทองลุกรอบตัว และชาวเมืองทักทาย "สวัสดีท่านนายก!"'] },
+  { v: '2026-12-08mayorvip', d: '8 ธ.ค.', items: ['🏛️ บ้านพักนายกเมือง ริมทะเลสาบข้างท่าเรือ เดินเข้าไปได้: พื้นหินอ่อน โต๊ะทำงานนายก ธง โซฟารับแขก ตู้เซฟเมือง (โต๊ะนายกเปิดแอปเลือกตั้ง)', '🚘 นายกเมืองที่ชนะเลือกตั้งได้ขับ ลิมูซีนนายก (ทองทั้งคัน) ตลอดวาระ', '✨ นายกเมืองมีวงทองใต้เท้า เปลวไฟทองลุกรอบตัว และชาวเมืองทักทาย "สวัสดีท่านนายก!"'] },
   { v: '2026-12-08wwfoot', d: '8 ธ.ค.', items: ['🐺 คืนหมาป่า: คนที่เข้าร่วมต้องวิ่งหนีด้วยเท้า ขี่รถไม่ได้ (เดิมขี่รถหนีจนหมาป่าตามไม่ทัน)', '🪵 แก้ชื่อบนป้ายไม้ในหน้าคุยกับ NPC ให้อ่านง่าย'] },
   { v: '2026-12-08uiwood', d: '8 ธ.ค.', items: ['🪵 หน้าตาใหม่: หัวหน้าต่างเป็นป้ายไม้ทาสีแบบร้านไทย', '🎨 ทุกหน้าต่างใช้สีชุดเดียวกัน: ขอบน้ำตาลเข้ม กระดาษครีม ปุ่มสีดาวเรือง/ใบตอง/พริก', '📜 แผงสถานะ แชท และแถบข่าวเป็นสีเดียวกันหมด'] },
   { v: '2026-12-08golden', d: '8 ธ.ค.', items: ['🌇 ช่วงเย็น (4-6 โมงเย็น) แสงทองส่องเฉียงเข้าเมือง เงาทอดยาว', '👤 ตัวละครมีเงาทอดตามแดดเหมือนตึกกับต้นไม้', '🛣️ ถนนกับทางเท้ามีรายละเอียด: รอยร้าว คราบน้ำมัน ใบไม้ร่วง'] },
@@ -11423,10 +11424,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-fetch('assets/atlas.json?v=v63').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v64').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v63';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v64';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -11540,10 +11541,10 @@ function wallPat(w, px, py, S, tx) {          // brick / wood plank / damask tex
   else if (w.pat === 'damask') { ctx.fillStyle = shade(w.c, .25); for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { const cx = px + (c + .5 + (r % 2) * .5) * TS / 2, cy = top + (r + .5) * TS * .4; ctx.beginPath(); ctx.moveTo(cx, cy - TS * .1); ctx.lineTo(cx + TS * .07, cy); ctx.lineTo(cx, cy + TS * .1); ctx.lineTo(cx - TS * .07, cy); ctx.fill(); } }
   ctx.restore();
 }
-const FLOOR = { condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', police: 'fl_concrete', office: 'fl_carpet_blue', market: 'fl_beige', warehouse: 'fl_concrete', rider: 'fl_stone', dealer: 'fl_white', toolshop: 'fl_concrete',
+const FLOOR = { mayorhome: 'fl_mhmarble', condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', police: 'fl_concrete', office: 'fl_carpet_blue', market: 'fl_beige', warehouse: 'fl_concrete', rider: 'fl_stone', dealer: 'fl_white', toolshop: 'fl_concrete',
   restaurant: 'fl_checker', kitchen: 'fl_bluecheck', hospital: 'fl_mint', school: 'fl_tatami', bank: 'fl_marble', house: 'fl_wood', cstore: 'fl_white', petshop: 'fl_yellow',
   bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', adminroom: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate' };
-const WALL = { condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
+const WALL = { mayorhome: '#f3ead6', condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
   restaurant: '#e9cfa4', kitchen: '#f3f3f3', hospital: '#e6f1f6', school: '#cfe0c4', bank: '#efe2bb', house: '#ecd2b2', cstore: '#e4efe9', petshop: '#f6e6c8',
   furnshop: '#d9c2a0', barber: '#d7ebef', plantshop: '#cfe3bf', casino: '#6a2233', arcade: '#2f2a5c', adminroom: '#2f2a5c', inn: '#e8d4b0', bar: '#7a4630', bakery: '#fbe1dc', gym: '#a3acb4', jail: '#8c9096' };
 // every shop its own wall texture too (they all looked like the same plain grey wall)

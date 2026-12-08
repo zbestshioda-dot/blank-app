@@ -124,7 +124,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   B('kitchen', 'b_kitchen', 13, 45, { label: 'ครัวใหญ่', icon: '🍳', st: 'kitchen' });
   B('rider', 'b_rider2', 20, 45, { label: 'ศูนย์ไรเดอร์', icon: '🛵', st: 'rider' });
   B('fishstall', 'b_fishstall', 24, 55, { label: 'ร้านขายปลา', icon: '🐟', deco: true });      // the club's fish counter         // the fishing club's hut by the lake
-  B('mayorhome', 'b_mayorhome', 33, 56, { label: 'บ้านพักนายกเมือง', icon: '🏛️', deco: true });   // 🏛️ the elected mayor's residence on the lawn by the lake piers (user-picked spot)
+  B('mayorhome', 'b_mayorhome', 33, 56, { label: 'บ้านพักนายกเมือง', icon: '🏛️', st: 'mayorhome', stype: 'mayordesk', layout: 'mayorhome', late: 13 });   // 🏛️ the elected mayor's residence on the lawn by the lake piers (user-picked spot)
   B('fashion', 'b_boutique', 6, 30, { label: 'ร้านแฟชั่น', icon: '👕', st: 'fashion' });
   // 🎰 the casino: the landmark at the head of the town square (north side, east of the north road); its door opens onto the square
   B('casino', 'b_casino', 52, 24, { label: 'คาสิโน Lifetown', icon: '🎰', st: 'casino', layout: 'casino', late: 4 });
@@ -505,11 +505,15 @@ const PASS = { from: Date.parse('2026-12-01T00:00:00+07:00'), thb: 59, tiers: 30
 const GYM_PASS = { price: 150, hours: 24 };   // 🎫 day pass: bought on the first machine you step on, good for 24 real hours
 const GYM_SPR = { x_treadmill: 'tread', x_ebike: 'bike', x_wbench: 'bench', x_yoga: 'yoga' };
 const GYM_GRACE = 2 * 3600e3, GYM_FADE = 20 * 60e3;   // the extra ceiling holds 2 hours after the last workout, then loses 1 every 20 minutes back to 100
-const ROOM_SIZE = { gym: [16, 12], condo: [16, 12], condounit: [16, 11], inn: [16, 12], office: [16, 12], hospital: [16, 11], house: [14, 10], casino: [16, 12], arcade: [16, 12], bar: [16, 12] };
+const ROOM_SIZE = { mayorhome: [16, 11], gym: [16, 12], condo: [16, 12], condounit: [16, 11], inn: [16, 12], office: [16, 12], hospital: [16, 11], house: [14, 10], casino: [16, 12], arcade: [16, 12], bar: [16, 12] };
 const SOFT = /rug|window|pictures|clock|welcome|bed|chair|beanbag|curtains|picture/;
 const LAYOUT = {
   // 🎨 Piak's paint garage (14x10, art: tools/add_garage.py): spray-can shelf, tyre rack, the neon counter (paint here), tool chest and
   // compressor along the back; a car up on the two-post lift, the engine bench and paint tins in front
+  // 🏛️ the mayor's residence: desk between the flags at the top, lounge on the right, reception + meeting table on the left, a red carpet from the door between two pillars
+  mayorhome: [['mh_portrait', 4.2, 1.85, false], ['mh_map', 12.0, 1.85, false], ['mh_clock', 1.6, 3.3], ['mh_podium', 3.0, 3.5], ['mh_flag', 5.7, 3.6], ['mh_chair', 8, 3.0],
+    ['mh_desk', 8, 4.1], ['mh_flag', 10.3, 3.6], ['mh_shelf', 12.2, 3.3], ['mh_safe', 14.2, 3.4], ['mh_reception', 3.3, 6.3], ['mh_sofa', 12.3, 6.4], ['mh_tea', 12.3, 7.7],
+    ['mh_meet', 3.3, 8.9], ['mh_carpet', 8, 9.1, false], ['mh_pillar', 5.9, 9.7], ['mh_pillar', 10.1, 9.7], ['mh_box', 11.1, 9.6], ['mh_palm', 12.7, 9.8], ['mh_lamp', 14.4, 9.7]],
   garage: [['gr_spray', 1.7, 2.8], ['gr_tires', 3.5, 2.9], ['gr_neon', 7, 2.2], ['gr_chest', 10.2, 2.7], ['gr_compressor', 12.3, 3.3],
     ['gr_lift', 3.4, 7.3], ['w_sedan_s', 5.2, 6.5, false], ['gr_lift', 7.0, 7.3], ['gr_bench', 11.4, 6.9], ['gr_buckets', 9.4, 8.6, false], ['gr_buckets', 1.6, 8.6, false]],
   // 🏋️ gym (16x12): lockers, mirrors, clock and water along the back wall; treadmills and bikes in the front row, weight benches
@@ -703,6 +707,7 @@ function mkRoom(b) {   // one building's room (and its stations), in the next fr
   }
   const s = { id: b.st, type: b.stype || b.st, label: b.label, icon: b.icon, room: room.id, x: rx + mx, y: ry + 2.6, r: 1.8 };
   if (kind === 'office') { s.x = rx + 8; s.label = 'ฝ่ายบุคคล (สมัครงาน)'; }
+  if (kind === 'mayorhome') { s.x = rx + 8; s.y = ry + 5.1; s.r = 1.5; s.label = 'โต๊ะทำงานนายก'; }
   if (kind === 'condo') {               // 🏢 the counter (rent a room, pick its style) and the lifts up to the rooms
     s.x = rx + 4.7; s.y = ry + 3.6; s.r = 1.6; s.label = 'เคาน์เตอร์นิติบุคคล';
     STATIONS.push({ id: 'celev', type: 'celev', label: 'ลิฟต์ขึ้นห้องพัก', icon: '🛗', room: room.id, x: rx + 11.35, y: ry + 3.6, r: 1.7 });
@@ -794,6 +799,7 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
   STATIONS.push({ id: 'jailwork', type: 'jailwork', room: room.id, label: 'พับผ้า (ลดโทษ)', icon: '👕', x: rx + 7, y: ry + 3.7, r: 1.7 });
 }
 for (const b of BUILDINGS.filter(b => +b.late === 12)) mkRoom(b);   // 🎨 the paint garage: after the jail so every older room keeps its slot
+for (const b of BUILDINGS.filter(b => +b.late === 13)) mkRoom(b);   // 🏛️ the mayor's residence: after the paint garage
 {
   for (const g of ROOMS.filter(r => r.rk === 'house')) for (let fl = 2; fl <= HOUSE_FLOORS; fl++) {
     // 🏡 upper floors grow with the home level too: built big (HROOM) in their own rows under the ground floors, the old 14x10 frame at (fx, fy)
