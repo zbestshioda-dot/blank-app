@@ -2872,7 +2872,7 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .shopT,.trT{display:flex!important;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:12px 6px 8px!important;min-height:110px;overflow:hidden}
 .shopT{min-height:126px;outline:0!important}
 .shopT .ic,.trT .ic{font-size:30px;line-height:1.1;width:100%}
-.cardIc{height:1.5em;vertical-align:middle}.cardIc.big{height:34px}
+img.cardIc{height:1.5em!important;width:auto!important;max-width:none!important;object-fit:contain;vertical-align:middle}img.cardIc.big{height:44px!important}
 .shopT .ppCv{height:96px}
 .shopT .nm2,.trT b{font-size:14px;line-height:1.25}
 .shopT .mid{font-size:19px;font-weight:900;color:#4a2a9a}
