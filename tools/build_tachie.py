@@ -29,7 +29,7 @@ COLS, ROWS, CELL = 10, 6, 256
 # face centre (x, y in the 768 px picture) where the skin guess hit a hand, arm or chest instead (checked by eye)
 FACE = {'dam': (384, 182), 'choei': (397, 160), 'james': (397, 212), 'tui': (371, 182), 'fah': (461, 200), 'chantra': (384, 222),
         'poom': (371, 215), 'phupha': (397, 198), 'piak': (371, 160), 'muk': (371, 218), 'thung': (255, 135)}
-FACE512 = {'yen': (520, 330), 'dam': (480, 200), 'joe': (525, 300), 'may': (495, 290), 'somjai': (480, 290), 'tonkla': (600, 215), 'mprang': (510, 360), 'nuan': (515, 255), 'choei': (530, 195), 'james': (560, 300), 'tui': (535, 195), 'sap': (530, 195), 'piak': (525, 190), 'suea': (540, 190), 'det': (545, 185), 'focus': (545, 185), 'napa': (510, 250), 'lek': (500, 200), 'duan': (560, 200), 'ann': (515, 250)}   # same, for the 512 px manhwa pictures
+FACE512 = {'yen': (520, 330), 'dam': (480, 200), 'joe': (525, 300), 'may': (495, 290), 'somjai': (480, 290), 'tonkla': (600, 215), 'mprang': (510, 360), 'nuan': (515, 255), 'choei': (530, 195), 'james': (560, 300), 'tui': (535, 195), 'sap': (530, 195), 'piak': (525, 190), 'suea': (540, 190), 'det': (545, 185), 'focus': (545, 185), 'napa': (510, 250), 'lek': (500, 200), 'duan': (560, 200), 'ann': (515, 250), 'to': (520, 175), 'chantra': (515, 200)}   # same, for the 512 px manhwa pictures
 HEAD = {'joe': 600, 'may': 600, 'somjai': 600, 'dam': 470, 'tonkla': 470, 'mprang': 720, 'nuan': 560, 'choei': 470, 'james': 680, 'yen': 660, 'tui': 470, 'sap': 470, 'piak': 470, 'suea': 470, 'det': 470, 'focus': 470, 'napa': 560, 'lek': 500, 'duan': 480, 'ann': 540}   # head-icon crop size where the picture is a chest-up close-up (px in that picture)
 MOODS = 'nhsa'
 
