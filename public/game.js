@@ -1719,7 +1719,7 @@ function paintHud() {
   $('#statusBox').classList.toggle('hidden', !chips.length); guestBar(!!me?.guest);
   { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
   paintPortrait(); $('#phoneBtn').classList.toggle('has', (me.mailN || 0) > 0 || (me.bills || []).length > 0 || achTodo().length > 0 || chatNew());
-  const dzBox = $('#dzChips'); const html = chips.join('');
+  const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : chips.join('') + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>';   // 📋 tap to fold the status chips (they cover the map on phones)
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
   if (!nbCount) $('#meMoney').textContent = me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US'); $('#meGems').textContent = me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US');
@@ -9477,6 +9477,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08stfold', d: '8 ธ.ค.', items: ['📋 แถบสถานะ (บัพ/ป่วย/พร/บุญ) พับเก็บได้แล้ว: กด ◂ ซ่อน ให้เหลือปุ่มเล็ก 📋 กดอีกทีเพื่อเปิด (จำไว้ให้)'] },
   { v: '2026-12-08mounts', d: '8 ธ.ค.', items: ['🪄 เปิดขายแล้ว! พาหนะลอยฟ้า 9 แบบ ที่โชว์รูมรถ แท็บ 🪄 (ใช้เพชร ไม่ต้องมีใบขับขี่): เป็ดมงกุฎ ไม้กวาดเวท โฮเวอร์บอร์ด พรมวิเศษ กระบองหงอคง กระบี่บิน ดอกบัวทอง เมฆทอง จานบินจิ๋ว'] },
   { v: '2026-12-08evline', d: '8 ธ.ค.', items: ['☀️ มือถือจอแคบ แถบเหตุการณ์ (เช่น ภัยแล้ง) ไม่ตกเป็น 2 บรรทัดทับการ์ดตัวละครแล้ว'] },
   { v: '2026-12-08tickfit', d: '8 ธ.ค.', items: ['📢 จอขนาดกลาง แถบประกาศย้ายมาใต้ปุ่มมุมขวาบน ไม่โดนปุ่มทับแล้ว'] },
@@ -13180,6 +13181,7 @@ function drawRain(t, force) {
   ctx.stroke(); ctx.fillStyle = 'rgba(40,60,90,.12)'; ctx.fillRect(0, 0, VW, VH);
 }
 function dzInfo(id) {
+  if (id === '_fold') { lsSet('lt_stFold', lsGet('lt_stFold') === '1' ? '0' : '1'); return paintHud(); }
   if (id === '_bless') return toast(`✨ ได้รับพรจากการไหว้พระ/ตักบาตร: รายได้ทุกอย่าง +${Math.round(((G.templeq?.blessMul) || 1.05) * 100 - 100)}% · เหลืออีก ${Math.ceil((me.bless - Date.now() - clockOff) / 60e3)} นาที`, '✨');
   if (id === '_merit') return toast(`🙏 บุญจากการปล่อยปลา: โชคตกปลาหายาก x1.3 ขยะน้อยลง · เหลืออีก ${Math.ceil((me.merit - Date.now() - clockOff) / 60e3)} นาที`, '🙏');
   if (id === '_sleepy') return toast('ไม่ได้นอนนานแล้ว นั่งพักหลับตา (😌) หรือนอนที่บ้าน ไม่งั้นจะป่วยเป็นอดนอน', '🥱', false);
