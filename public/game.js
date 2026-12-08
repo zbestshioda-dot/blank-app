@@ -848,13 +848,14 @@ let TTS_ON = 0, ttsAu = null; const TTS_AGE = { rancher: 'o', undertaker: 'o', m
 // saved clips keep their voice); women/girls past the pool's end or old/young sound different by playback pitch (free: same clip).
 const TTS_LEN = { m: 10, f: 8, mo: 4, my: 2 };   // = TTS_POOL sizes in server/index.js
 const ttsAge = (nm, kid) => kid || /^(น้อง|เด็ก)/.test(nm) ? 'y' : /^(ลุง|ตา|ยาย|ป้า|หลวง|แม่หมอ|ผอ\.|อาจารย์ใหญ่|คุณยาย|คุณตา)/.test(nm) ? 'o' : '';
+const TTS_PITCH = { monk: .86 };   // 🔊 lower + slower = older (playback pitch, same saved clip)
 const ttsGrp = (g, age) => g === 'f' ? 'f' : 'm' + age;
 const ttsRate = (g, age, wrap) => (g === 'f' ? (age === 'o' ? .9 : age === 'y' ? 1.12 : 1) : 1) * (1 + .07 * wrap);
 let TTS_REG = null;
 function ttsVoice(who, name) {   // → { g, c, n, r }
   if (!TTS_REG) {
     TTS_REG = new Map(); const cnt = {}, byName = new Map();   // the same person at two counters keeps one voice
-    const add = (id, g, age, c, nm) => { const old = byName.get(nm); if (old) return TTS_REG.set(id, old); const grp = ttsGrp(g, age), i = cnt[grp] = (cnt[grp] ?? -1) + 1, v = { g: grp, c, n: i % 100, r: ttsRate(g, age, Math.floor(i / TTS_LEN[grp])) }; TTS_REG.set(id, v); byName.set(nm, v); };
+    const add = (id, g, age, c, nm) => { const old = byName.get(nm); if (old) return TTS_REG.set(id, old); const grp = ttsGrp(g, age), i = cnt[grp] = (cnt[grp] ?? -1) + 1, v = { g: grp, c, n: i % 100, r: ttsRate(g, age, Math.floor(i / TTS_LEN[grp])) * (TTS_PITCH[c] || 1) }; TTS_REG.set(id, v); byName.set(nm, v); };
     for (const k of Object.keys(STAFF_DEF)) add('staff_' + k, STAFF_DEF[k].g || 'm', TTS_AGE[k] || '', k, STAFF_DEF[k].short);
     for (const d of KEEPERS) add('keep_' + d.st, d.g || 'm', ttsAge(d.short), d.st, d.short);
     add('guide', 'f', '', 'guide', 'พี่ฟ้า'); add('somchai', 'm', 'o', 'somchai', 'ลุงสมชาย');
@@ -9426,6 +9427,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08monkvoice', d: '8 ธ.ค.', items: ['🙏 เสียงหลวงพ่อเย็นทุ้มและช้าลง ฟังเป็นพระผู้ใหญ่แล้ว'] },
   { v: '2026-12-08autovoice', d: '8 ธ.ค.', items: ['🗣️ คุยกับ NPC แล้วได้ยินเสียงพูดเองเลย ไม่ต้องกด 🔊 (ปิดได้ที่ ⚙️ → เสียงพูดอัตโนมัติ)'] },
   { v: '2026-12-08bugs1', d: '8 ธ.ค.', items: ['🛠️ พื้นลานน้ำพุกลางเมืองเป็นสีดำบนมือถือบางเครื่อง แก้แล้ว', '🏠 จัดบ้าน/สวน: แถบด้านบนและคนอื่นหลบให้หมด เห็นห้องเต็มจอ ย้ายของง่ายขึ้น', '🐾 คนอื่นเห็นเลเวลสัตว์เลี้ยงเราถูกแล้ว (เดิมขึ้น Lv.1)'] },
   { v: '2026-12-08popfix', d: '8 ธ.ค.', items: ['🛠️ ป้ายยืนยัน (เช่น ขายปลาทั้งหมด) ขึ้นทับหน้าร้านแล้ว เดิมไปซ่อนอยู่ข้างหลัง ต้องปิดร้านก่อนถึงจะเห็น'] },
