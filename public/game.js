@@ -7180,9 +7180,9 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'น้องภูมิ': 'poom', 'น้องแพร': 'praeshop', 'ยายบุญ': 'boon', 'เจ๊ศรี': 'sri', 'เสี่ยเสือ': 'suea', 'เฮียชัย': 'chai', 'น้องมุก': 'muk', 'ช่างโอ๋': 'oh', 'ป้าสายใจ': 'saijai', 'น้องเก่ง': 'keng',
   'ป้าแดง': 'daeng', 'เชฟหมี': 'mee', 'พี่ต่อ': 'tor', 'พี่แบงค์': 'bank', 'พี่ด่วน': 'duan', 'พี่ข้าวหอม': 'khaohom', 'น้าเล็ก': 'lek', 'พี่โฟกัส': 'focus', 'ลุงจุก': 'juk', 'ลุงชัย': 'umbrella',
   'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai', 'เจ๊แอน': 'ann', 'ช่างโต': 'to', 'ลุงทุ่ง': 'thung', 'อาจารย์ใหญ่สมศรี': 'deansomsri', 'โค้ชบิ๊ก': 'big' };
-const PICS_V = 8;
+const PICS_V = 9;
 // 🧍 half-body pictures, 4 moods each, no frame (assets/tachie/<key>_<n|h|s|a>.webp, tools/build_tachie.py)
-const TC_V = 1, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
+const TC_V = 2, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
   'prae', 'mee', 'tor', 'ek', 'ann', 'nan', 'juk', 'fah', 'to', 'pong', 'chantra', 'mali', 'phupha', 'daeng', 'oh', 'saijai', 'keng', 'somsri', 'prasert', 'fon', 'poom', 'praeshop', 'boon', 'sri',
   'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid', 'khaohom', 'umbrella', 'somchai', 'thung', 'deansomsri', 'big']);
 const tcSrc = (k, m) => `assets/tachie/${k}_${m}.webp?v=${TC_V}`;
@@ -9487,6 +9487,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09meenew', d: '9 ธ.ค.', items: ['👨‍🍳 เชฟหมีมีภาพใหม่ หล่อขึ้น! (ตอนคุย + รูปหน้าในรายชื่อ)'] },
   { v: '2026-12-09mountspd', d: '9 ธ.ค.', items: ['🪄 พาหนะลอยฟ้าทั้ง 9 แบบแรงขึ้น! ตอนนี้เร็วกว่ารถเพชรทุกคัน ยิ่งแพงยิ่งเร็ว (เป็ดมงกุฎ → จานบิน UFO)'] },
   { v: '2026-12-09tachie6', d: '9 ธ.ค.', items: ['🧍 ภาพครึ่งตัวใหม่อีก 6 คน: ลุงทุ่ง อาจารย์ใหญ่สมศรี โค้ชบิ๊ก พี่ข้าวหอม ลุงสมชาย ลุงชัยคนขายร่ม', '🖼️ แก้รูปหน้าเล็กของเจ๊แอนกับช่างโตที่โชว์เป็นพี่โจ้'] },
   { v: '2026-12-09parts', d: '9 ธ.ค.', items: ['🧩 ชิ้นส่วนอัปเกรดอุปกรณ์มีรูปใหม่ของตัวเองครบทุกอาชีพ (มีดเชฟ ประแจช่าง แว่นขยายนักสืบ บาตรพระ ฯลฯ) สีแสงรอบรูปบอกระดับ เทา/เหลือง/ม่วง/แดง (ไม่มีไอคอนเล็กมุมรูปแล้ว)'] },
