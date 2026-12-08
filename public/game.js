@@ -7165,6 +7165,7 @@ let dlgQ = null;
 function dlgFace(face, npc, px) {   // px: draw at this size (small list icons) instead of the dialog size
   const z = px || (innerWidth <= 600 ? 96 : 120);
   if (typeof face === 'string' && face.startsWith('pic:')) { const b = px || (innerWidth <= 600 ? 160 : 200); return `<i class="dlgPic dlgImg" style="width:${b}px;height:${b}px;background-image:url(assets/pics.webp?v=${PICS_V});${picPos(face.slice(4), b)}"></i>`; }
+  if (typeof face === 'string' && face.startsWith('tc:')) { const [, k, m] = face.split(':'); return px ? dlgFace('pic:' + k, npc, px) : `<img class="dlgPic dlgTc" src="${tcSrc(k, m)}" alt="" draggable="false">`; }
   if (typeof face === 'string' && face.startsWith('an:') && ANI) { const [, k, m] = face.split(':'), b = px || (innerWidth <= 600 ? 190 : 240); return `<i class="dlgPic dlgAni" style="width:${b}px;height:${b}px;${aniBg(k, m, b)}"></i>`; }
   if (face && FACES?.faces?.[face] !== undefined) { const i = FACES.faces[face], n = Object.keys(FACES.faces).length; return `<i class="qface dlgPic" style="width:${z}px;height:${z}px;background-size:${n * z}px ${z}px;background-position:-${i * z}px 0"></i>`; }
   return npc ? `<canvas class="dlgPic dlgPix" data-dlg="${esc(npc)}" width="84" height="84"></canvas>` : '';
@@ -7178,8 +7179,15 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'ผู้กองเอก': 'ek', 'ดาบหญิงสมศรี': 'somsri', 'ผู้กองเดช': 'det', 'หมอแพร': 'prae', 'หลวงพ่อเย็น': 'yen', 'พี่ตุ๋ย': 'tui', 'ลุงสัป': 'sap', 'แม่หมอจันทรา': 'chantra', 'พี่แนน': 'nan', 'น้องฝน': 'fon',
   'น้องภูมิ': 'poom', 'น้องแพร': 'praeshop', 'ยายบุญ': 'boon', 'เจ๊ศรี': 'sri', 'เสี่ยเสือ': 'suea', 'เฮียชัย': 'chai', 'น้องมุก': 'muk', 'ช่างโอ๋': 'oh', 'ป้าสายใจ': 'saijai', 'น้องเก่ง': 'keng',
   'ป้าแดง': 'daeng', 'เชฟหมี': 'mee', 'พี่ต่อ': 'tor', 'พี่แบงค์': 'bank', 'พี่ด่วน': 'duan', 'พี่ข้าวหอม': 'khaohom', 'น้าเล็ก': 'lek', 'พี่โฟกัส': 'focus', 'ลุงจุก': 'juk', 'ลุงชัย': 'umbrella',
-  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai' };
-const PICS_V = 6;
+  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai', 'เจ๊แอน': 'ann', 'ช่างโต': 'to' };
+const PICS_V = 7;
+// 🧍 half-body pictures, 4 moods each, no frame (assets/tachie/<key>_<n|h|s|a>.webp, tools/build_tachie.py)
+const TC_V = 1, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
+  'prae', 'mee', 'tor', 'ek', 'ann', 'nan', 'juk', 'fah', 'to', 'pong', 'chantra', 'mali', 'phupha', 'daeng', 'oh', 'saijai', 'keng', 'somsri', 'prasert', 'fon', 'poom', 'praeshop', 'boon', 'sri',
+  'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid']);
+const tcSrc = (k, m) => `assets/tachie/${k}_${m}.webp?v=${TC_V}`;
+// a line's mood: its [n|h|s|a] tag, else a guess from the words (laugh → happy, shock → surprised)
+const tcMood = l => (String(l).match(MOOD) || [])[1] || (/ฮ่า|555|หึๆ|เย้|ดีใจ|ขอบใจ|ขอบคุณ|ยินดี/.test(l) ? 'h' : /[!?]{2}|เอ๊ะ|ห๊ะ|หา[?!]|ตายแล้ว|อุ๊ย|ว้าย|จริงเหรอ/.test(l) ? 's' : 'n');
 const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai'];
 const PICS_COLS = 10, PICS_ROWS = 6;
 
@@ -7193,7 +7201,8 @@ function dialog(opts) {
   if (hgIn() && !opts.hg) return void setTimeout(() => dialog(opts), 4000);   // 🏚️ nothing pops up in the haunted house: it waits until you are out
   closePanel();
   const pk = picOf(opts.name);
-  if (pk) opts = { ...opts, face: 'pic:' + pk, faces: null, ani: null, lines: opts.lines && opts.lines.map(unmood) };   // a painted picture replaces the anime / pixel face
+  if (pk && TACHIE.has(pk)) { const fs = (opts.lines || ['']).map(l => 'tc:' + pk + ':' + tcMood(l)); opts = { ...opts, face: fs[0], faces: fs, ani: null, lines: opts.lines && opts.lines.map(unmood) }; new Set(fs).forEach(f => { new Image().src = tcSrc(pk, f.slice(-1)); }); }   // half-body picture, mood per line (preloaded)
+  else if (pk) opts = { ...opts, face: 'pic:' + pk, faces: null, ani: null, lines: opts.lines && opts.lines.map(unmood) };   // a painted picture replaces the anime / pixel face
   if (opts.lines && !pk) {   // lines may start with a mood: [n] normal [h] happy [s] surprised [a] angry — the anime portrait follows it
     const k = opts.ani || ANI_OF[opts.npc] || ANI_FACE[opts.face], moods = opts.lines.map(l => (String(l).match(MOOD) || [])[1]);
     opts = { ...opts, lines: opts.lines.map(unmood) };
@@ -7245,7 +7254,7 @@ function dlgRender() {
   const line = dlgQ.lines[dlgQ.i] || '', last = dlgQ.i >= dlgQ.lines.length - 1, done = dlgQ.shown >= line.length;
   if (TTS_ON && FX.opts.voice && dlgQ.said !== dlgQ.i && line.trim()) { dlgQ.said = dlgQ.i; dlgSay(1); }   // 🔊 each new line speaks by itself (⚙️ can turn it off)
   const fc = dlgQ.faces?.[dlgQ.i];   // a different expression for this line
-  if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old) old.outerHTML = dlgFace(fc); }
+  if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); } else if (old) old.outerHTML = dlgFace(fc); }
   d.querySelector('.dlgText').textContent = line.slice(0, Math.floor(dlgQ.shown));
   d.querySelector('.dlgNext').style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
   const ch = d.querySelector('.dlgCh');
@@ -9477,6 +9486,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08tachie', d: '8 ธ.ค.', items: ['🧍 ชาวเมือง 51 คนมีภาพใหม่! เวลาคุยจะยืนครึ่งตัวเต็มจอ ไม่มีกรอบ และเปลี่ยนสีหน้าได้ 4 แบบ (ยิ้ม/ดีใจ/ตกใจ/จริงจัง) ตามประโยค', '🖼️ รูปหน้าในรายชื่อชาวเมืองเปลี่ยนเป็นภาพใหม่ด้วย', '👩 เจ๊แอน (บาร์) กับช่างโต (โรงช่างคราฟ) มีรูปวาดแล้ว'] },
   { v: '2026-12-08stfold', d: '8 ธ.ค.', items: ['📋 แถบสถานะ (บัพ/ป่วย/พร/บุญ) พับเก็บได้แล้ว: กด ◂ ซ่อน ให้เหลือปุ่มเล็ก 📋 กดอีกทีเพื่อเปิด (จำไว้ให้)'] },
   { v: '2026-12-08mounts', d: '8 ธ.ค.', items: ['🪄 เปิดขายแล้ว! พาหนะลอยฟ้า 9 แบบ ที่โชว์รูมรถ แท็บ 🪄 (ใช้เพชร ไม่ต้องมีใบขับขี่): เป็ดมงกุฎ ไม้กวาดเวท โฮเวอร์บอร์ด พรมวิเศษ กระบองหงอคง กระบี่บิน ดอกบัวทอง เมฆทอง จานบินจิ๋ว'] },
   { v: '2026-12-08evline', d: '8 ธ.ค.', items: ['☀️ มือถือจอแคบ แถบเหตุการณ์ (เช่น ภัยแล้ง) ไม่ตกเป็น 2 บรรทัดทับการ์ดตัวละครแล้ว'] },
@@ -13929,6 +13939,6 @@ window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × 
       const x = cw * i + cw / 2, y = ch * r + ch - T * .5; g.strokeStyle = '#0003'; g.beginPath(); g.moveTo(cw * i + 6, y); g.lineTo(cw * i + cw - 6, y); g.stroke();
       drawRide({ ...me0, veh: k }, G.shop.vehicles[k], x, y, T * 1.55 / CH_ATLAS.h, view, dir); g.fillStyle = '#000'; g.font = '12px sans-serif'; g.fillText(`${k} ${view}`, cw * i + 4, ch * r + 14); })); } finally { ctx = oc; TS = ot; }
     Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
-  }, hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, folkFace, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
+  }, hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, folkFace, dialog, dlgTap, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 })();

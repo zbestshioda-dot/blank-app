@@ -3090,3 +3090,6 @@ html body.royal .mapBox{box-shadow:0 0 0 3px #18223a,0 0 0 5px var(--ry-gold),0 
 html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #flyBtn#flyBtn{visibility:hidden}
 @media (max-height:500px) and (min-width:601px){html body.royal #flyBtn#flyBtn{top:calc(100vh - 66px);bottom:auto;right:auto;left:calc(50% + 124px)}}
 @media (min-width:601px) and (max-width:999px){html body.royal #hud #ticker{top:calc(112px + env(safe-area-inset-top))!important;right:170px!important}}   /* mid screens: under the top-right buttons, not behind them */
+/* 🧍 half-body talk picture: no frame, stands on the talk box (tools/build_tachie.py) */
+#dlg .dlgTc{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:100%!important;transform:translateX(-50%)!important;height:min(58dvh,calc(100dvh - 300px),560px);width:auto;max-width:100vw;object-fit:contain;object-position:bottom;border-radius:0!important;box-shadow:none!important;background:none!important;user-select:none;-webkit-user-drag:none;animation:tcIn .3s ease-out}
+@keyframes tcIn{from{opacity:0;translate:0 14px}}

@@ -21,7 +21,7 @@ Phones (iPhone esp.) cap memory for ALL images+canvases together. Cost in memory
 6. Syntax check, NEWS line, `node tools/news.test.js`, `node tools/lang_missing.js`, commit, push session branch. Reply: file KB + memory MB.
 
 ## Portraits (dialogue faces, busts, ending pictures)
-Shown in HTML (CSS background / `<img>`), not on the canvas. Existing: `public/assets/anime.webp` (cells of 4 moods per person, `aniBg`), `portraits.webp`, `end/*.webp`.
+Shown in HTML, not on the canvas. Talk pictures = half-body, no frame: `tools/build_tachie.py <unzipped packs>` → `assets/tachie/<key>_<n|h|s|a>.webp` + head icons in `pics.webp`; add the key to `TACHIE` in game.js, bump `TC_V`. Older: `public/assets/anime.webp` (cells of 4 moods per person, `aniBg`), `portraits.webp`, `end/*.webp`.
 - Size = shown size × 2 at most (shown 160 px → cell 320 px). Never keep the AI original (1024+).
 - Painted art → lossy: `--lossy` (webp q88) or `cwebp -q 82`; 5–10× smaller than lossless, looks the same.
 - One character's moods in one small sheet / file each, loaded when their dialogue opens (CSS background only downloads when shown; `<img loading="lazy" decoding="async">` for lists).
