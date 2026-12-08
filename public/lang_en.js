@@ -15786,4 +15786,5 @@ Object.assign(window.LT_EN, {"ชื่อใหม่ (2–16 ตัวอั�
 Object.assign(window.LT_EN, {"ชื่อใหม่ (2–16 ตัวอักษร)\\nเปลี่ยนชื่อใช้ 💎100": "New name (2–16 characters)\\nRenaming costs 💎100", "ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี {} ใบ)": "New name (2–16 characters)\nUse 1 Rename Card (you have {0})"});
 Object.assign(window.LT_EN, {"รัศมีทอง": "Golden Halo"});
 Object.assign(window.LT_EN, {"◂ ซ่อน": "◂ Hide", "📋 สถานะ {} ▸": "📋 Status {0} ▸"});
+Object.assign(window.LT_EN, {"เฟรมเรทอัตโนมัติ": "Auto frame rate", "🎞️ ล็อกเฟรมเรท": "🎞️ Frame rate lock", "30 = ลื่นสม่ำเสมอ เครื่องไม่ร้อน": "30 = steady, phone stays cool", "อัตโนมัติ": "Auto", "ล็อก {} FPS": "Locked {0} FPS"});
 window.LT_RESET?.();
