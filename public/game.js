@@ -346,7 +346,7 @@ const SEAT_IN = {
   mlotus:  { side: [0, .26, .55], front: [0, .26, .55], back: [0, .26, .5], cut: [[0, .5], [.2, .45], [.3, .39], [.4, .52], [.5, .41], [.6, .52], [.7, .39], [.8, .45], [1, .5]] },   // cut: the front petals' tips (x, y from the top) instead of a straight line
   mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3] },
   msaucer: { side: [0, .24, .5], front: [0, .24, .5], back: [0, .24, .5], glass: .45 },
-  mduck:   { side: [-.06, .25, .5], front: [0, .4, .62], back: [0, .22, .5] },
+  mduck:   { side: [-.06, .25, .5], front: [0, .4, .62], back: [0, .22, .5], cut: { side: [[0, .55], [.4, .55], [.5, .5], [.55, .47], [.65, .45], [.8, .47], [.85, .5], [1, .45]], front: [[0, .62], [.12, .6], [.18, .5], [.2, .35], [.25, .22], [.35, .15], [.5, .13], [.65, .15], [.75, .22], [.8, .35], [.82, .5], [.88, .6], [1, .62]], back: [[0, .6], [.15, .55], [.3, .5], [.5, .48], [.7, .5], [.85, .55], [1, .6]] } },
 };
 function drawSeated(p, so, px, py, k, view, faceLeft) {
   const c = so[view] || so.side, h = vehH(p.veh, view), w = (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS * (VEH_SCALE[p.veh] || 1);
@@ -354,7 +354,8 @@ function drawSeated(p, so, px, py, k, view, faceLeft) {
   drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? -1 : 1) * c[0] * w : 0), py - c[1] * h, k, view, 0, faceLeft);
   if (so.glass) { ctx.save(); ctx.globalAlpha = so.glass; ctx.beginPath(); ctx.rect(px - w, py - h * 1.2, w * 2, h * (1.2 - c[2])); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore(); }   // 🛸 the glass dome over the pilot
   ctx.save(); ctx.beginPath();
-  if (so.cut) { const x0 = px - w / 2, y0 = py + TS * .06 - h; so.cut.forEach(([u, v], i) => ctx[i ? 'lineTo' : 'moveTo'](x0 + u * w, y0 + v * h)); ctx.lineTo(x0 + w, py + TS * .4); ctx.lineTo(x0, py + TS * .4); ctx.closePath(); }   // 🪷 follow the petals
+  const cut = Array.isArray(so.cut) ? so.cut : so.cut?.[view], fl = view === 'side' && !faceLeft;   // the side picture is flipped when facing right
+  if (cut) { const x0 = px - w / 2, y0 = py + TS * .06 - h; const X = u => x0 + (fl ? 1 - u : u) * w; cut.forEach(([u, v], i) => ctx[i ? 'lineTo' : 'moveTo'](X(u), y0 + v * h)); ctx.lineTo(X(cut[cut.length - 1][0]), py + TS * .4); ctx.lineTo(X(cut[0][0]), py + TS * .4); ctx.closePath(); }   // 🪷 follow the petals
   else ctx.rect(px - w, py - c[2] * h, w * 2, c[2] * h + TS * .3);
   ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore();   // the vehicle's lower part over the legs
 }
