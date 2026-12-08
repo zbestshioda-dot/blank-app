@@ -2211,7 +2211,7 @@ let FPS_CAP = 0; try { FPS_CAP = +localStorage.getItem('lt_fps') || 0; } catch {
 let zoomMul = 1; try { zoomMul = clamp(+localStorage.getItem('lt_zoom') || 1, .7, 1.6); } catch { }
 // 📱 sharpness: phones draw at 2x too (1.5x was stretched ~2x by the browser: everything looked soft); a phone that
 // can't keep ~22 fps at 2x drops to 1.5x by itself and remembers it
-let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow') === '1'; } catch { }
+let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow2') === '1'; localStorage.removeItem('lt_dprlow'); } catch { }
 // battery saver level 2 (only phones that are still slow after the 1.5x step): no light shafts, mist, fireflies, birds or
 // lamp flicker. Shadows, the day/night sky and the night lights stay: they are cheap pictures now. Remembered per phone.
 let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
@@ -2222,15 +2222,16 @@ let dwN = 0, dwS = 0;
 let LITE = true; try { LITE = localStorage.getItem('lt_lite') !== '0'; } catch { }
 function dprWatch(dt) {
   if (!ECO || FX_LOW || document.hidden || performance.now() < 10e3) return;
-  const step1 = !DPR_LOW && DPR > 1.15;
+  const step1 = !DPR_LOW && DPR > 1.5;
   dwN++; dwS += dt; if (dwS < (step1 ? 3.5 : 6)) return;
   const fps = dwN / dwS; dwN = dwS = 0;
-  if (step1) { if (fps < 26) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow', '1'); } catch { } resize(); } return; }
+  if (step1) { if (fps < 22 && performance.now() > 2e4) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow2', '1'); } catch { } resize(); } return; }
   if (fps < 22 && performance.now() > 18e3) { FX_LOW = true; try { localStorage.setItem('lt_fxlow', '1'); } catch { } }
 }
 let cvNew = false;   // canvas just resized (cleared): draw it this frame even in battery saver, or Android flashes black/white
 function resize() {
-  DPR = Math.min(ECO ? (DPR_LOW ? 1.15 : 1.5) : 2, window.devicePixelRatio || 1);
+  DPR = Math.min(DPR_LOW ? 1.5 : 2,   // sharp on phones too (was 1.15–1.5x on 3x screens = blurry)
+  window.devicePixelRatio || 1);
   VW = innerWidth; VH = innerHeight;
   const w = Math.round(VW * DPR), h = Math.round(VH * DPR);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cvNew = true; }
@@ -6858,7 +6859,7 @@ const FN = {
   lang() { window.setLang?.(window.LT_LANG === 'en' ? 'th' : 'en'); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
   lite() { try { localStorage.setItem('lt_lite', LITE ? '0' : '1'); } catch { } location.reload(); },
-  eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow'); localStorage.removeItem('lt_fxlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
+  eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow2'); localStorage.removeItem('lt_fxlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
   report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน ล้วงกระเป๋าซ้ำๆ โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
   block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },
@@ -9493,6 +9494,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09sharp', d: '9 ธ.ค.', items: ['✨ ภาพทั้งเกมคมขึ้นบนมือถือ (เดิมวาดความละเอียดต่ำแล้วยืด จึงเบลอ)'] },
   { v: '2026-12-09face3', d: '9 ธ.ค.', items: ['🎨 รูปหน้าชาวเมืองเป็นรูปใหม่ทุกที่: รายชื่อชาวเมือง เนื้อเรื่อง บันทึกคำขอ เควสต์ประจำวัน', '🎨 ฉากเปิดเกม (พี่ฟ้า) และหน้าเข้าเกมใช้รูปใหม่แล้ว'] },
   { v: '2026-12-09bug3', d: '9 ธ.ค.', items: ['🐛 ลุงสมชายย้ายมายืนทางเดินหน้าหมอแพร คุยได้แล้ว ไม่ทับเตียงคนไข้', '🐛 รูปข้าว ข้าวโพด พริก ทุเรียน ในเมนูบนมือถือไม่เพี้ยนแล้ว (คมขึ้นด้วย)', '🐛 ธีม Royal: แถบสถานะไม่ยาวเต็มจอบังตัวละครแล้ว'] },
   { v: '2026-12-09om2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 2 คน: พี่โอห์ม (เซลล์รถ) คุณนิด (ธนาคาร) (ตอนคุย + รูปหน้า)'] },
