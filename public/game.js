@@ -310,7 +310,7 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
 }
 const petOnBike = p => { const v = p.pt && p.veh && G.shop?.vehicles?.[p.veh]; return !!(v && v.kind === 'moto' && !v.mount && p.veh !== 'escoot' && p.veh !== 'sleigh' && !p.pose && !roomOf(p.x, p.y)) && ![...P.values()].some(o => o.ps === p.id); };
 function drawPetSeat(q, x, y, view, faceLeft) {   // a pet sitting on the bike's back seat (first frame of its walk sheet)
-  const meta = PET_AT?.pets[q.id]; if (!meta || !petImg) return;
+  const meta = PET_AT?.pets[q.id]; if (!meta || !petGet()) return;
   const C = PET_AT.cell, size = TS * .82 * meta.sz, g = view === 'back' ? 1 : view === 'side' ? 2 : 0, bob = Math.sin(performance.now() / 160) * TS * .015;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y + bob)); if (view === 'side' && faceLeft !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
   ctx.drawImage(petImg, g * 4 * C, meta.row * C, C, C, -size / 2, -size, size, size); ctx.restore();
@@ -3928,7 +3928,7 @@ const vis0 = q => areaOf(q.x, q.y)?.id === areaOf(P.get(myId)?.x, P.get(myId)?.y
 const PET_FACE_L = new Set(['rabbit', 'diamondham']);
 const PET_HOP = new Set(['rabbit', 'lop', 'chick', 'alienblob', 'frog', 'slime', 'sakurabun']), PET_FLOAT = new Set(['moonjelly', 'robodog', 'ghostcat', 'cloudsheep', 'ufo', 'phoenix']);   // side frames drawn facing left (the rest face right)
 function drawPet(q, X, Y, t) {
-  if (!PET_AT || !petImg) return;
+  if (!PET_AT || !petGet()) return;
   const meta = PET_AT.pets[q.id]; if (!meta) return;
   const C = PET_AT.cell, now0 = performance.now();
   const ow0 = P.get(q.owner);
@@ -6328,7 +6328,7 @@ function bindPanel(root) {
     drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
   }));
   bindSpr(root);
-  root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petImg) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
+  root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
   if (root.querySelector('canvas[data-pp]')) ppStart();
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
   root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
@@ -6766,7 +6766,7 @@ const FN = {
   },
   fbSnap: () => fbSnap(), fbAlbum: () => fbAlbum(), fbClr() { fbImg = ''; refreshPanel(true); },
   petPreview(m) {   // 👁️ try a pet before buying: it walks back and forth with its aura and effects
-    const id = m.id, pt = G.pets[id], meta = PET_AT?.pets[id]; if (!pt || !meta || !petImg) return;
+    const id = m.id, pt = G.pets[id], meta = PET_AT?.pets[id]; if (!pt || !meta || !petGet()) return;
     const W = 360, H = 220, C = PET_AT.cell, size = 110 * meta.sz;
     const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
     const gem = pt.gem || pt.adm, col = ['#bdb5a4', '#bdb5a4', '#6cc35a', '#4ea2ee', '#a56ee8', '#f5b82e'][pt.rar] || '#bdb5a4';
@@ -7926,7 +7926,7 @@ const POOL_NAME = { sea: '🌊 ทะเล', lake: '🏞️ น้ำจืด 
 // 🪪 profile showcase: the car at the back, the character always in front of it, the pet beside
 function drawShow(c) {
   const d = JSON.parse(c.dataset.show || '{}'), cs = d.car && `w_${d.car}_s`;
-  if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && (!PET_AT || !petImg))) return setTimeout(() => drawShow(c), 300);
+  if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && (!PET_AT || !petGet()))) return setTimeout(() => drawShow(c), 300);
   const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
   const sp = cs && atlas.sprites[cs];
   if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
@@ -8313,7 +8313,7 @@ function drawPersonaCard(cv, m, pr, bgImg) {
   c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(W / 2, 404, 72, 14, 0, 0, 7); c.fill();
   try {
     const pObj = P.get(myId) || { g: m.gender, lk: m.look || {}, of: m.wearing || '' };
-    const hasPet = !!(m.pet && PET_AT?.pets?.[m.pet] && petImg);
+    const hasPet = !!(m.pet && PET_AT?.pets?.[m.pet] && petGet());
     // Scale 1.48 fits character + tall ears/tails cleanly inside y=206..430!
     drawCharTo(c, pObj, hasPet ? W / 2 - 24 : W / 2, 400, 1.48, 'front', 0, 0);
     if (hasPet) {
@@ -9487,6 +9487,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09petlazy', d: '9 ธ.ค.', items: ['⚡ เกมเบาขึ้น: รูปสัตว์เลี้ยงโหลดเฉพาะตอนมีสัตว์เลี้ยงให้เห็น ประหยัดเน็ต 2.6 MB และแรมมือถือ ~20 MB'] },
   { v: '2026-12-09tcfix', d: '9 ธ.ค.', items: ['🛠️ พี่โจ้กับพี่ตุ๋ยตอนพูดประชดโจร ใช้หน้ายิ้มมุมปากแทนท่าปลดเสื้อ'] },
   { v: '2026-12-09manhwa2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่สไตล์มังฮวาอีก 4 คน: หลวงพ่อเย็น ลุงสัป แม่หมอจันทรา น้องเก่ง (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09manhwa1', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่สไตล์มังฮวา 4 คน: พี่โจ้ เมย์ พี่ตุ๋ย หมอแพร (ตอนคุย + รูปหน้า)'] },
@@ -11507,7 +11508,9 @@ let STN_M = null;   // id -> station (a find over ~1,000 stations was run severa
 const STN = id => { if (id === 'water') return waterNear; if (STN_M?.src !== G.stations) { STN_M = new Map(G.stations.map(s => [s.id, s])); STN_M.src = G.stations; } return STN_M.get(id); };
 let atlas = null, atlasImg = null;
 let PET_AT = null, petImg = null;
-fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTimeout(() => { const im = new Image(); im.onload = () => { petImg = im; }; im.src = 'assets/pets.webp?v=8'; }, 3500); }).catch(() => { });
+fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
+// 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login
+let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAsked = true; const im = new Image(); im.onload = () => { petImg = im; }; im.onerror = () => { petAsked = false; }; im.src = 'assets/pets.webp?v=8'; } return petImg; };
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
