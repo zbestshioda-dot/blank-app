@@ -7187,12 +7187,13 @@ function dlgScene(k) {
   if (!e) { e = document.createElement('img'); e.id = 'dlgScene'; e.alt = ''; document.body.appendChild(e); e.onclick = () => dlgTap(); }
   e.src = `/assets/ms/${k}.webp`; e.classList.remove('hidden');
 }
-function dialogClose() { dlgScene(null); dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
+function dialogClose() { ttsAu?.pause(); dlgScene(null); dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
 // tap anywhere outside the talk box = leave the conversation (long choice lists hid the ✕); that tap does nothing else
 addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); const mq = dlgQ.npc === 'misnpc' && dlgQ.choices; dialogClose(); if (mq) send({ t: 'mission', op: 'unask' }); }, true);   // closed a mission question without answering: the person asks again in a moment
 function dlgRender() {
   const d = $('#dlg'); if (!d || !dlgQ) return;
   const line = dlgQ.lines[dlgQ.i] || '', last = dlgQ.i >= dlgQ.lines.length - 1, done = dlgQ.shown >= line.length;
+  if (TTS_ON && FX.opts.voice && dlgQ.said !== dlgQ.i && line.trim()) { dlgQ.said = dlgQ.i; dlgSay(1); }   // 🔊 each new line speaks by itself (⚙️ can turn it off)
   const fc = dlgQ.faces?.[dlgQ.i];   // a different expression for this line
   if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old) old.outerHTML = dlgFace(fc); }
   d.querySelector('.dlgText').textContent = line.slice(0, Math.floor(dlgQ.shown));
@@ -9425,6 +9426,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08autovoice', d: '8 ธ.ค.', items: ['🗣️ คุยกับ NPC แล้วได้ยินเสียงพูดเองเลย ไม่ต้องกด 🔊 (ปิดได้ที่ ⚙️ → เสียงพูดอัตโนมัติ)'] },
   { v: '2026-12-08bugs1', d: '8 ธ.ค.', items: ['🛠️ พื้นลานน้ำพุกลางเมืองเป็นสีดำบนมือถือบางเครื่อง แก้แล้ว', '🏠 จัดบ้าน/สวน: แถบด้านบนและคนอื่นหลบให้หมด เห็นห้องเต็มจอ ย้ายของง่ายขึ้น', '🐾 คนอื่นเห็นเลเวลสัตว์เลี้ยงเราถูกแล้ว (เดิมขึ้น Lv.1)'] },
   { v: '2026-12-08popfix', d: '8 ธ.ค.', items: ['🛠️ ป้ายยืนยัน (เช่น ขายปลาทั้งหมด) ขึ้นทับหน้าร้านแล้ว เดิมไปซ่อนอยู่ข้างหลัง ต้องปิดร้านก่อนถึงจะเห็น'] },
   { v: '2026-12-08mayorvip', d: '8 ธ.ค.', items: ['🏛️ บ้านพักนายกเมือง ริมทะเลสาบข้างท่าเรือ เดินเข้าไปได้: พื้นหินอ่อน โต๊ะทำงานนายก ธง โซฟารับแขก ตู้เซฟเมือง (โต๊ะนายกเปิดแอปเลือกตั้ง)', '🚘 นายกเมืองที่ชนะเลือกตั้งได้ขับ ลิมูซีนนายก (ทองทั้งคัน) ตลอดวาระ', '✨ นายกเมืองมีวงทองใต้เท้า เปลวไฟทองลุกรอบตัว และชาวเมืองทักทาย "สวัสดีท่านนายก!"'] },
@@ -9812,12 +9814,12 @@ function lottoPanel() {
 }
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
-function ttsSay(t, v) { ttsAu?.pause(); const au = ttsAu = new Audio('api/tts?g=' + v.g + '&c=' + (v.c || '') + '&n=' + (v.n || 0) + '&t=' + encodeURIComponent(t)); au.preservesPitch = au.webkitPreservesPitch = au.mozPreservesPitch = false; au.playbackRate = v.r || 1; au.play().catch(() => toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); }
+function ttsSay(t, v, quiet) { ttsAu?.pause(); const au = ttsAu = new Audio('api/tts?g=' + v.g + '&c=' + (v.c || '') + '&n=' + (v.n || 0) + '&t=' + encodeURIComponent(t)); au.preservesPitch = au.webkitPreservesPitch = au.mozPreservesPitch = false; au.playbackRate = v.r || 1; au.volume = Math.max(0, Math.min(1, +(FX.opts.vol ?? .9))); au.play().catch(() => quiet || toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); }
 document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (b) ttsSay(b.dataset.tts, ttsVoice(STAFF.find(x => x.id === b.dataset.who))); });
-function dlgSay() {   // 🔊 in a talk box: the current line in the speaker's own voice
+function dlgSay(quiet) {   // 🔊 in a talk box: the current line in the speaker's own voice
   const q = dlgQ; if (!q) return; const line = unmood(q.lines[q.i] || '').trim(); if (!line) return;
   const who = STAFF.find(x => x.id === q.npc) || (q.npc === 'misnpc' ? MISNPC : null) || WATM.find(x => x.id === q.npc) || P.get(+q.npc);
-  ttsSay(line, ttsVoice(who, q.name));
+  ttsSay(line, ttsVoice(who, q.name), quiet);
 }
 
 document.addEventListener('click', e => { const im = e.target.closest?.('img.zoomImg'); if (!im) return; e.preventDefault(); e.stopPropagation();
@@ -11067,7 +11069,7 @@ function renderPanel(p) {
       const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
       const tg = (label, on, m, sub = '') => `<div class="srow"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${B(on ? 'เปิด' : 'ปิด', m, 'tgl' + (on ? ' on' : ''))}</div>`;
       return `<h2>⚙️ ตั้งค่าเกม</h2><div class="sgrid"><div class="scard">
-        ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}
+        ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}${TTS_ON ? tg('🗣️ เสียงพูดอัตโนมัติ', FX.opts.voice, { fn: 'toggle', k: 'voice' }, 'คุยกับ NPC แล้วพูดเอง') : ''}
         <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>
         ${TOUCH_UI || IOS ? '' : tg('🖼️ ภาพเบา', LITE, { fn: 'lite' }, 'ลื่น กินการ์ดจอน้อย · ปิด = ภาพคมเต็ม แต่หนักเครื่อง (โหลดหน้าใหม่)')}${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
         ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}

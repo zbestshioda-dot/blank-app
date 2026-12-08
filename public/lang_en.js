@@ -15778,4 +15778,5 @@ Object.assign(window.LT_EN, {"🌕 คืนหมาป่าห้ามขี
 Object.assign(window.LT_EN, {"สวัสดีท่านนายก! 🙇": "Hello, Mayor! 🙇", "ท่านนายกมาแล้ว! ยินดีต้อนรับ 🏛️": "The Mayor is here! Welcome 🏛️", "ขอบคุณที่ดูแลเมืองนะท่านนายก 🙏": "Thank you for caring for our town, Mayor 🙏", "ท่านนายกแวะมาเยี่ยม ดีใจจัง ✨": "The Mayor came to visit, how lovely ✨", "บ้านพักนายกเมือง": "Mayor's Residence", "ลิมูซีนนายกเมือง": "Mayor's Limousine"});
 Object.assign(window.LT_EN, {"🏛️ ลองชุดนายกเมือง": "🏛️ Try the mayor's look", "วงทอง เปลวไฟทอง และลิมูซีนนายก (ปกติได้เฉพาะนายกที่ชนะเลือกตั้ง)": "Gold ring, gold flames and the mayor's limousine (normally only for the elected mayor)", "🏛️ ลองชุดนายกเมือง: วงทอง เปลวไฟทอง และลิมูซีนนายก (ดูที่ปุ่มขี่รถ)": "🏛️ Trying the mayor's look: gold ring, gold flames and the mayor's limousine (see the ride button)", "ปิดชุดนายกเมืองแล้ว": "Mayor's look off"});
 Object.assign(window.LT_EN, {"โต๊ะทำงานนายก": "Mayor's desk"});
+Object.assign(window.LT_EN, {"🗣️ เสียงพูดอัตโนมัติ": "🗣️ Auto voice", "คุยกับ NPC แล้วพูดเอง": "NPCs speak when you talk to them"});
 window.LT_RESET?.();

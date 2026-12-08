@@ -2,7 +2,7 @@
 // Sound (synthesised with Web Audio, no files to download) + visual effects.
 window.FX = (() => {
   // ------------------------------------------------------------------ settings
-  const st = { sfx: true, music: true, vol: 0.9 };
+  const st = { sfx: true, music: true, vol: 0.9, voice: true };
   try { Object.assign(st, JSON.parse(localStorage.getItem('lt_audio') || '{}')); } catch { }
   const save = () => { try { localStorage.setItem('lt_audio', JSON.stringify(st)); } catch { } };
 
