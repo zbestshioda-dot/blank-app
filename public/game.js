@@ -4474,7 +4474,7 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
       for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = `rgba(255,215,90,${i % 2 ? .18 : .32})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(TS * (i % 2 ? .8 : 1.15), -TS * .09); g.lineTo(TS * (i % 2 ? .8 : 1.15), TS * .09); g.fill(); }
     });
     ctx.save(); ctx.translate(px, py); ctx.scale(pulse, .36 * pulse); ctx.rotate(t / 1600); ctx.drawImage(sun, -F, -F, F * 2, F * 2); ctx.restore();
-    // 🪙 a god's halo: a glowing golden wheel of spinning coins turning behind the body
+    // ✨ a god's halo: a glowing golden wheel turning behind the body
     const hy = py - TS * 1.15, R = TS * 1.0, H = R * 1.25, halo = _auImg('halo', H * 2, H * 2, g => {
       g.translate(H, H); const hg = g.createRadialGradient(0, 0, 0, 0, 0, H);
       hg.addColorStop(0, 'rgba(255,240,170,.5)'); hg.addColorStop(.55, 'rgba(255,205,60,.28)'); hg.addColorStop(1, 'rgba(255,180,0,0)');
@@ -4483,7 +4483,6 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
       g.strokeStyle = 'rgba(255,214,80,.6)'; g.lineWidth = Math.max(1.5, TS * .05); g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
     });
     ctx.save(); ctx.translate(px, hy); ctx.rotate(-t / 3000); ctx.drawImage(halo, -H, -H, H * 2, H * 2); ctx.restore();
-    for (let i = 0; i < 14; i++) { const a = t / 2200 + i * Math.PI / 7; _auCoin(px + Math.cos(a) * R, hy + Math.sin(a) * R, TS * .15 * (1 + Math.sin(t / 250 + i) * .08), t / 260 + i * .7, .95); }
   }
   const col = au === 'sakura' ? '255,130,185' : au === 'firefly' ? '205,255,105' : au === 'sparkle' ? '95,230,255' : au === 'coin' ? '255,200,50' : null;
   const h0 = (t * .14) % 360;
@@ -9478,6 +9477,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08halonocoin', d: '8 ธ.ค.', items: ['🪙 ออร่าฝนเหรียญทอง: เอาวงเหรียญหลังตัวออก เหลือรัศมีทองเรืองแสงดูสะอาดตา'] },
   { v: '2026-12-08cardfit', d: '8 ธ.ค.', items: ['🛠️ แก้รูปบัตรในร้านเติมเงินถูกยืดจนแบน ตอนนี้แสดงเต็มรูปแล้ว'] },
   { v: '2026-12-08rncard', d: '8 ธ.ค.', items: ['✏️ บัตรเปลี่ยนชื่อขายในร้านเติมเพชรแล้ว ใช้เปลี่ยนชื่อฟรี 1 ครั้ง', '👑 บัตร VIP: ซื้อแล้วได้พาสเมืองพรีเมียม', '✏️ เปลี่ยนชื่อด้วยเพชรตอนนี้ใช้ 💎100'] },
   { v: '2026-12-08cardart', d: '8 ธ.ค.', items: ['💳 รูปบัตรใหม่: บัตรรายเดือนในร้านเพชร ปุ่มแก้ไขชื่อ และกล่อง VIP'] },
