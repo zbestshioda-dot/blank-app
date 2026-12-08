@@ -157,7 +157,7 @@ pre{background:#3a2a1c;color:#fbecd2;border:2px solid var(--woodDk);border-radiu
 /* ---------------- map */
 #mapView{position:fixed;inset:0;z-index:8;background:rgba(20,12,6,.75);display:flex;align-items:center;justify-content:center;padding:8px}
 .mapBox{max-width:100%;max-height:97vh;display:flex;flex-direction:column;padding:2px 4px}
-.mapHead{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mapHead b{font-size:17px}.mapHead span{flex:1;color:var(--mut);font-size:12.5px}.mapHead button{padding:3px 10px}
+.mapHead{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mapHead b{font-size:17px}.mapHead>span{flex:1;color:var(--mut);font-size:12.5px}.mapHead button{padding:3px 10px}
 .mapHead .x{width:34px;height:34px}
 #mapZoomLbl{font-family:var(--px);font-size:13px!important;min-width:40px;text-align:center}
 #mapTabs{margin:0 0 6px}
@@ -369,7 +369,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper3);border:2px solid
   .mapBody{flex-direction:row}
   #mapLegend{display:flex;flex-direction:column;width:200px;max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px)}
   #mapScroll{max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px);max-width:calc(100vw - 240px)}
-  .mapHead span{display:none}.mapHead{margin-bottom:3px}#mapTabs{margin:0 0 3px}#mapTabs button{padding:3px 6px;font-size:12px}
+  .mapHead>span{display:none}.mapHead{margin-bottom:3px}#mapTabs{margin:0 0 3px}#mapTabs button{padding:3px 6px;font-size:12px}
   .mapBox{max-height:100vh;max-height:100dvh}
   #mapView{padding:4px}
 }
@@ -3072,4 +3072,20 @@ html body.royal #flyBtn#flyBtn{background-image:url(assets/royal/b_fly_wings.web
 html body.royal #flyBtn#flyBtn.on{filter:drop-shadow(0 0 8px #ffb347) brightness(1.15)}
 html body.royal #godBtn#godBtn>span,html body.royal #flyBtn#flyBtn>span{opacity:0}
 html body.royal #godBtn#godBtn small,html body.royal #flyBtn#flyBtn small{color:var(--ry-hi)!important;text-shadow:0 1px 0 #000,0 0 3px #000!important;margin-top:auto}
-html body.royal #godBtn#godBtn{top:calc(306px + env(safe-area-inset-top))}
+html body.royal #godBtn#godBtn{top:calc(100vh - 246px - env(safe-area-inset-bottom))}   /* bottom-left above the stick, clear of chat/mail (a dragged spot still wins) */
+/* admin buttons go under panels (z 5), chat, pop-ups and the map instead of floating over every window */
+html body.royal #godBtn#godBtn,html body.royal #flyBtn#flyBtn{z-index:4!important}
+/* open chat: same navy glass + gold rim as the status card */
+html body.royal #hud #chatBox{background:linear-gradient(rgba(44,60,94,.9),rgba(24,34,58,.92))!important;border:2px solid var(--ry-gold)!important;box-shadow:inset 0 0 0 1px #6b5226,0 3px 0 #0007!important}
+html body.royal #hud #cbIn{background:#0e1526!important;color:var(--ry-ink)!important;border:1.5px solid #d9b26a99!important}
+html body.royal #hud #cbIn::placeholder{color:#c9bda499}
+/* pop-up pickers: cream inside, gold + navy ring outside like the panels */
+html body.royal #hud #emoPick,html body.royal .tutCard,html body.royal .req,html body.royal #downView{box-shadow:0 0 0 3px #18223a,0 0 0 5px var(--ry-gold),0 6px 18px #0008!important}
+html body.royal .mapBox{box-shadow:0 0 0 3px #18223a,0 0 0 5px var(--ry-gold),0 6px 18px #0008!important}
+/* wide screens: the news line ends before the top-right buttons; God sits bottom-centre, right of the key hint (phones keep bottom-left) */
+@media (min-width:1000px){html body.royal #hud #ticker{right:330px!important}}
+@media (min-width:601px){
+  html body.royal #godBtn#godBtn{top:calc(100vh - 64px);left:calc(50% + 70px)}
+}
+html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #flyBtn#flyBtn{visibility:hidden}
+@media (max-height:500px) and (min-width:601px){html body.royal #flyBtn#flyBtn{top:calc(100vh - 66px);bottom:auto;right:auto;left:calc(50% + 124px)}}
