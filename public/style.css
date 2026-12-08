@@ -2990,7 +2990,7 @@ button:disabled,button.primary:disabled,button.good:disabled,button.warn:disable
 #reqTop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;display:flex;flex-direction:column;gap:8px;width:min(390px,92vw);pointer-events:none}   /* pop-ups raised while a panel is open sit over it */
 /* 👑 Royal HUD: midnight-navy glass + Thai gold (pictures: tools/hud_kit.py → assets/royal, skill hud-kit). Off = remove body.royal */
 .royal{--ry-a:#2c3c5e;--ry-b:#18223a;--ry-gold:#d9b26a;--ry-hi:#f6dc98;--ry-ink:#f8eed8;--ry-dim:#c9bda4}
-html body.royal #hud #card.v2 .sInfo,html body.royal #hud #card.v2 #qBox,html body.royal #hud #card.v2 #statusBox,html body.royal #hud #mClock,html body.royal #hud #card.v2 #msLine,html body.royal #hud #card.v2 #qline,html body.royal #hud #ticker{
+html body.royal #hud #card.v2 .sInfo,html body.royal #hud #card.v2 #qBox,html body.royal #hud #mClock,html body.royal #hud #card.v2 #msLine,html body.royal #hud #card.v2 #qline,html body.royal #hud #ticker{
   background:linear-gradient(var(--ry-a),var(--ry-b))!important;border:2px solid var(--ry-gold)!important;box-shadow:inset 0 0 0 1px #6b5226,inset 0 8px 10px -8px #ffffff40,0 3px 0 #0007!important;color:var(--ry-ink)!important}
 html body.royal #hud #card.v2 #qBox *,html body.royal #hud #card.v2 #msLine *,html body.royal #hud #mClock *{color:inherit}
 html body.royal #hud #card.v2 .qHead,html body.royal #hud #card.v2 .money,html body.royal #hud #cTime{color:var(--ry-hi)!important}

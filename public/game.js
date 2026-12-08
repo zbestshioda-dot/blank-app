@@ -5693,8 +5693,8 @@ function buildStaff() {
     if (s) { const n = { id: 'guide', staff: 1, guide: 1, career: '', c: '', of: '', g: 'f', name: 'พี่ฟ้า (จุดแนะนำเมือง)', short: 'พี่ฟ้า', st: s.id, lk: { hair: 'black', shirt: 'yellow', pants: 'blue' },
       x: s.x, y: s.y - .35, rx: s.x, ry: s.y - .35, f: 6, dz: [], line: () => ` ${GUIDE_HI[Math.floor(performance.now() / 9000) % GUIDE_HI.length]}`, greetT: 0, icon: '💁' };
       STAFF.push(n); STAFF_AT[s.id] = n; } }
-  { const s = G.stations.find(x => x.id === 'staff_doctor');   // 🧓 ลุงสมชาย recovering next to หมอแพร: shown once her story is done (the server lists him in FOLKS then)
-    if (s) { const x = s.x + 1.2, y = s.y - .35; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'silver', shirt: 'white', pants: 'gray' },
+  { const s = G.stations.find(x => x.id === 'staff_doctor');   // 🧓 ลุงสมชาย recovering in the aisle in front of หมอแพร (not on bed 1: its ring took the button): shown once her story is done (the server lists him in FOLKS then)
+    if (s) { const x = s.x + .9, y = s.y + 1.5; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'silver', shirt: 'white', pants: 'gray' },
       x, y, rx: x, ry: y, f: 6, dz: [], line: () => ` ${SOM_HI[Math.floor(performance.now() / 9000) % SOM_HI.length]}`, greetT: 0 }); } }
   // shopkeepers: stand by their counter; talking to them is the same as using the place
   for (const d of KEEPERS) {
@@ -7987,10 +7987,11 @@ function decoGrid(wx, wy, X, Y, bad) {
   ctx.restore();
 }
 function bindSpr(root) {
-  root.querySelectorAll('[data-spr]').forEach(c => { const draw = () => { const sp = atlas?.sprites?.[c.dataset.spr]; if (!sp || !atlasImg) return setTimeout(draw, 300);
+  root.querySelectorAll('[data-spr]').forEach(c => { const draw = () => { const n = c.dataset.spr, sp = atlas?.sprites?.[n]; if (!sp || !atlasImg) return setTimeout(draw, 300);
+    let src = atlasImg, r = sp; if (HALF_ATLAS && SHARP_OK(n, sp)) { const b = bldImg(n); if (b) { src = b; r = [0, 0, b.naturalWidth, b.naturalHeight]; } else if (!BLDI.get(n)?.bad) return setTimeout(draw, 150); }   // 📱 phones: the sprite's own sharp file (some Androids drew garbage from the big half atlas: crop icons showed bits of furniture)
     const fish = c.classList.contains('fspr'), fit = c.classList.contains('vfit'), g = c.getContext('2d'), k = fish ? Math.min((c.width - 2) / sp[2], (c.height - 2) / sp[3]) : fit ? Math.min((c.width - 20) / sp[2], (c.height - 14) / sp[3]) : Math.min((c.width - 8) / sp[2], (c.height - 6) / sp[3], 1.6);
     g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = !fish || k < 1;
-    g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (c.width - sp[2] * k) / 2, fish ? (c.height - sp[3] * k) / 2 : c.height - 3 - sp[3] * k, sp[2] * k, sp[3] * k); if (+c.dataset.hue) hueRot(g, +c.dataset.hue); }; draw(); });
+    g.drawImage(src, r[0], r[1], r[2], r[3], (c.width - sp[2] * k) / 2, fish ? (c.height - sp[3] * k) / 2 : c.height - 3 - sp[3] * k, sp[2] * k, sp[3] * k); if (+c.dataset.hue) hueRot(g, +c.dataset.hue); }; draw(); });
 }
 // 🔔 browser push: opt in from ⚙️ / lifebook / a one-time card; the subscription is refreshed on every login
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -9492,6 +9493,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09bug3', d: '9 ธ.ค.', items: ['🐛 ลุงสมชายย้ายมายืนทางเดินหน้าหมอแพร คุยได้แล้ว ไม่ทับเตียงคนไข้', '🐛 รูปข้าว ข้าวโพด พริก ทุเรียน ในเมนูบนมือถือไม่เพี้ยนแล้ว (คมขึ้นด้วย)', '🐛 ธีม Royal: แถบสถานะไม่ยาวเต็มจอบังตัวละครแล้ว'] },
   { v: '2026-12-09om2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 2 คน: พี่โอห์ม (เซลล์รถ) คุณนิด (ธนาคาร) (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09muk2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: คุณแพรว (คอนโด) น้องมุก พี่แบงค์ (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09sri2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: เจ๊ศรี คุณจิ๋ม คุณแพรว (ตอนคุย + รูปหน้า)'] },
