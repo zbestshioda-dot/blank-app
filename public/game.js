@@ -2726,7 +2726,7 @@ function frame(t) {
   requestAnimationFrame(frame); placeBan(t);
   // battery saver: full 60 fps while you walk, touch or anything moves near you; 30 fps only when standing idle
   const idle = performance.now() - Math.max(lastInput, liveT) > 1500 && !joy;
-  if (FPS_CAP ? !cvNew && t - frameT < (FPS_CAP < 60 ? 31 : 12) : ECO && !cvNew && (idle || DPR_LOW ? t - frameT < 31 : t - frameT < 20)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
+  if (FPS_CAP ? !cvNew && t - frameT < (FPS_CAP < 60 ? 31 : 12) : ECO && !cvNew && (idle || DPR_LOW ? t - frameT < 31 : t - frameT < 12)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
   dlgTick();
   if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = !!ghqHere() || r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
   const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
@@ -9489,7 +9489,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-09fpslock', d: '9 ธ.ค.', items: ['🎞️ ล็อกเฟรมเรทได้แล้ว: ⚙️ ตั้งค่า → อัตโนมัติ / 30 / 60 FPS (มือถือแรงเลือก 60 ลื่นขึ้น เครื่องร้อนเลือก 30)'] },
+  { v: '2026-12-09fpslock', d: '9 ธ.ค.', items: ['🎞️ ล็อกเฟรมเรทได้แล้ว: ⚙️ ตั้งค่า → อัตโนมัติ / 30 / 60 FPS (มือถือแรงเลือก 60 ลื่นขึ้น เครื่องร้อนเลือก 30)', '⚡ โหมดอัตโนมัติบนมือถือกลับมาลื่น 60 FPS ตอนเดิน (ก่อนหน้านี้ติด 30 ตลอด)'] },
   { v: '2026-12-09manhwa3', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่สไตล์มังฮวาอีก 3 คน: พี่ดำ ต้นกล้า พี่ฟ้า (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09petlazy', d: '9 ธ.ค.', items: ['⚡ เกมเบาขึ้น: รูปสัตว์เลี้ยงโหลดเฉพาะตอนมีสัตว์เลี้ยงให้เห็น ประหยัดเน็ต 2.6 MB และแรมมือถือ ~20 MB'] },
   { v: '2026-12-09tcfix', d: '9 ธ.ค.', items: ['🛠️ พี่โจ้กับพี่ตุ๋ยตอนพูดประชดโจร ใช้หน้ายิ้มมุมปากแทนท่าปลดเสื้อ'] },
