@@ -19,15 +19,16 @@ KEY = {'01_joe': 'joe', '02_may': 'may', '03_somjai': 'somjai', '04_dam': 'dam',
        '31_fortune_chandra': 'chantra', '32_pet1_mali': 'mali', '33_pet2_phupha': 'phupha', '34_restaurant_daeng': 'daeng', '35_barber_oh': 'oh',
        '36_plant_saijai': 'saijai', '37_furn_keng': 'keng', '38_policedesk_somsri': 'somsri', '39_school_prasert': 'prasert', '40_cstore1_fon': 'fon',
        '41_cstore2_phum': 'poom', '42_cstore3_prae': 'praeshop', '43_cstore4_yaiboon': 'boon', '44_market_sri': 'sri', '45_estate_jim': 'jim',
-       '46_pr_praew': 'praew', '47_condo_praew': 'praewcondo', '48_fashion_mook': 'muk', '49_riderdesk_bank': 'bank', '50_dealer_ohm': 'om', '51_bank_nid': 'nid'}
+       '46_pr_praew': 'praew', '47_condo_praew': 'praewcondo', '48_fashion_mook': 'muk', '49_riderdesk_bank': 'bank', '50_dealer_ohm': 'om', '51_bank_nid': 'nid',
+       'coop_khaohom': 'khaohom', 'rain_lungchai': 'umbrella', 'hospital_lungsomchai': 'somchai', 'farm_lungthung': 'thung', 'uni_deansomsri': 'deansomsri', 'fitness_coachbig': 'big'}
 # pics.webp grid: must match PICS_ORDER / PICS_COLS / PICS_ROWS in public/game.js (new keys appended at the end)
 ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae',
          'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank',
-         'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai', 'ann', 'to']
+         'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai', 'ann', 'to', 'thung', 'deansomsri', 'big']
 COLS, ROWS, CELL = 10, 6, 256
 # face centre (x, y in the 768 px picture) where the skin guess hit a hand, arm or chest instead (checked by eye)
 FACE = {'dam': (384, 182), 'choei': (397, 160), 'james': (397, 212), 'tui': (371, 182), 'fah': (461, 200), 'chantra': (384, 222),
-        'poom': (371, 215), 'phupha': (397, 198), 'piak': (371, 160), 'muk': (371, 218)}
+        'poom': (371, 215), 'phupha': (397, 198), 'piak': (371, 160), 'muk': (371, 218), 'thung': (255, 135)}
 MOODS = 'nhsa'
 
 
@@ -53,6 +54,7 @@ def main(src):
     total = 0
     for cid, key in KEY.items():
         files = sorted(glob.glob(os.path.join(src, '**', cid, f'{cid}_0[1-4]_*.png'), recursive=True))
+        if not files: continue   # pack not in this folder: keep what is already built
         assert len(files) == 4, (cid, files)
         ims = [Image.open(f).convert('RGBA') for f in files]
         boxes = [im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox() for im in ims]
@@ -60,7 +62,7 @@ def main(src):
         for m, im in zip(MOODS, ims):
             p = os.path.join(OUT, f'{key}_{m}.webp'); im.crop(box).save(p, 'WEBP', quality=88, alpha_quality=90, method=6); total += os.path.getsize(p)
         arr = np.asarray(ims[0]); cx, cy = head_box(arr[..., 3], arr[..., :3])
-        cx, cy = FACE.get(key, (cx, cy)); s = 300
+        cx, cy = FACE.get(key, (cx, cy)); s = 300 * ims[0].height // 768   # (FACE is in that picture's own pixels)
         crop = ims[0].crop((cx - s // 2, cy - int(s * .48), cx + s // 2, cy + s - int(s * .48))).resize((CELL, CELL), Image.LANCZOS)
         i = ORDER.index(key); x, y = (i % COLS) * CELL, (i // COLS) * CELL
         cell = Image.new('RGBA', (CELL, CELL), (233, 233, 238, 255)); cell.alpha_composite(crop); sheet.paste(cell, (x, y))

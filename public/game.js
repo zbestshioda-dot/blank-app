@@ -7179,16 +7179,16 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'ผู้กองเอก': 'ek', 'ดาบหญิงสมศรี': 'somsri', 'ผู้กองเดช': 'det', 'หมอแพร': 'prae', 'หลวงพ่อเย็น': 'yen', 'พี่ตุ๋ย': 'tui', 'ลุงสัป': 'sap', 'แม่หมอจันทรา': 'chantra', 'พี่แนน': 'nan', 'น้องฝน': 'fon',
   'น้องภูมิ': 'poom', 'น้องแพร': 'praeshop', 'ยายบุญ': 'boon', 'เจ๊ศรี': 'sri', 'เสี่ยเสือ': 'suea', 'เฮียชัย': 'chai', 'น้องมุก': 'muk', 'ช่างโอ๋': 'oh', 'ป้าสายใจ': 'saijai', 'น้องเก่ง': 'keng',
   'ป้าแดง': 'daeng', 'เชฟหมี': 'mee', 'พี่ต่อ': 'tor', 'พี่แบงค์': 'bank', 'พี่ด่วน': 'duan', 'พี่ข้าวหอม': 'khaohom', 'น้าเล็ก': 'lek', 'พี่โฟกัส': 'focus', 'ลุงจุก': 'juk', 'ลุงชัย': 'umbrella',
-  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai', 'เจ๊แอน': 'ann', 'ช่างโต': 'to' };
-const PICS_V = 7;
+  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai', 'เจ๊แอน': 'ann', 'ช่างโต': 'to', 'ลุงทุ่ง': 'thung', 'อาจารย์ใหญ่สมศรี': 'deansomsri', 'โค้ชบิ๊ก': 'big' };
+const PICS_V = 8;
 // 🧍 half-body pictures, 4 moods each, no frame (assets/tachie/<key>_<n|h|s|a>.webp, tools/build_tachie.py)
 const TC_V = 1, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
   'prae', 'mee', 'tor', 'ek', 'ann', 'nan', 'juk', 'fah', 'to', 'pong', 'chantra', 'mali', 'phupha', 'daeng', 'oh', 'saijai', 'keng', 'somsri', 'prasert', 'fon', 'poom', 'praeshop', 'boon', 'sri',
-  'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid']);
+  'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid', 'khaohom', 'umbrella', 'somchai', 'thung', 'deansomsri', 'big']);
 const tcSrc = (k, m) => `assets/tachie/${k}_${m}.webp?v=${TC_V}`;
 // a line's mood: its [n|h|s|a] tag, else a guess from the words (laugh → happy, shock → surprised)
 const tcMood = l => (String(l).match(MOOD) || [])[1] || (/ฮ่า|555|หึๆ|เย้|ดีใจ|ขอบใจ|ขอบคุณ|ยินดี/.test(l) ? 'h' : /[!?]{2}|เอ๊ะ|ห๊ะ|หา[?!]|ตายแล้ว|อุ๊ย|ว้าย|จริงเหรอ/.test(l) ? 's' : 'n');
-const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai'];
+const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai', 'ann', 'to', 'thung', 'deansomsri', 'big'];
 const PICS_COLS = 10, PICS_ROWS = 6;
 
 const picPos = (k, b) => { const i = Math.max(0, PICS_ORDER.indexOf(k)); return `background-size:${PICS_COLS * b}px ${PICS_ROWS * b}px;background-position:-${(i % PICS_COLS) * b}px -${Math.floor(i / PICS_COLS) * b}px`; };
@@ -9487,6 +9487,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09tachie6', d: '9 ธ.ค.', items: ['🧍 ภาพครึ่งตัวใหม่อีก 6 คน: ลุงทุ่ง อาจารย์ใหญ่สมศรี โค้ชบิ๊ก พี่ข้าวหอม ลุงสมชาย ลุงชัยคนขายร่ม', '🖼️ แก้รูปหน้าเล็กของเจ๊แอนกับช่างโตที่โชว์เป็นพี่โจ้'] },
   { v: '2026-12-09parts', d: '9 ธ.ค.', items: ['🧩 ชิ้นส่วนอัปเกรดอุปกรณ์มีรูปใหม่ตามอาชีพแล้ว (มีดเชฟ ประแจช่าง แว่นขยายนักสืบ ฯลฯ) สีแสงรอบรูปบอกระดับ เทา/เหลือง/ม่วง/แดง (ไม่มีไอคอนเล็กมุมรูปแล้ว)'] },
   { v: '2026-12-08tachie', d: '8 ธ.ค.', items: ['🧍 ชาวเมือง 51 คนมีภาพใหม่! เวลาคุยจะยืนครึ่งตัวเต็มจอ ไม่มีกรอบ และเปลี่ยนสีหน้าได้ 4 แบบ (ยิ้ม/ดีใจ/ตกใจ/จริงจัง) ตามประโยค', '🖼️ รูปหน้าในรายชื่อชาวเมืองเปลี่ยนเป็นภาพใหม่ด้วย', '👩 เจ๊แอน (บาร์) กับช่างโต (โรงช่างคราฟ) มีรูปวาดแล้ว'] },
   { v: '2026-12-08stfold', d: '8 ธ.ค.', items: ['📋 แถบสถานะ (บัพ/ป่วย/พร/บุญ) พับเก็บได้แล้ว: กด ◂ ซ่อน ให้เหลือปุ่มเล็ก 📋 กดอีกทีเพื่อเปิด (จำไว้ให้)'] },
