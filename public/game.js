@@ -4018,6 +4018,7 @@ function petBox(row) {
   PET_BOX.set(row, b); return b;
 }
 function drawPetIcon(c, id) {
+  if (!PET_AT || !petGet()) return c.isConnected && setTimeout(() => drawPetIcon(c, id), 300);   // pets.webp loads on first use (hatch pop-up may come first)
   const meta = PET_AT.pets[id]; if (!meta) return; const g = c.getContext('2d'), C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row);
   g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true;
   const k = Math.min(c.width * .72 / bw, c.height * .72 / bh);
@@ -9491,6 +9492,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09hatchfix', d: '9 ธ.ค.', items: ['🐞 แก้แล้ว: ฟักไข่ตอนยังไม่เคยเห็นสัตว์เลี้ยง รูปสัตว์ในป๊อปอัปว่างเปล่า'] },
   { v: '2026-12-09mali2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: น้องมะลิ พี่ภูผา ป้าแดง (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09to2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: ช่างโต ลุงโป่ง แม่หมอจันทรา (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09nan2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: พี่แนน ลุงจุก พี่ฟ้า (ตอนคุย + รูปหน้า)'] },
