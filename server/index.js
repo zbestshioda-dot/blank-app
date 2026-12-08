@@ -193,7 +193,7 @@ const AURAS = [
   { id: 'firefly', icon: '✨', name: 'หิ่งห้อยกลางคืน', cost: 30000, cur: 'lc', col: '#ffe875', p: '✨' },
   { id: 'sparkle', icon: '💎', name: 'ประกายดาว', cost: 80, cur: 'gem', col: '#8be9ff', p: '✦' },
   { id: 'rainbow', icon: '🌈', name: 'รุ้งนำทาง', cost: 150, cur: 'gem', col: '#ff8cf0', p: '🌈' },
-  { id: 'coin', icon: '🪙', name: 'ฝนเหรียญทอง', cost: 120000, cur: 'lc', col: '#ffd24c', p: '🪙' },
+  { id: 'coin', icon: '🪙', name: 'รัศมีทอง', cost: 120000, cur: 'lc', col: '#ffd24c', p: '🪙' },
 ];
 const STALL_THEMES = [
   { id: 'classic', icon: '🏮', name: 'แผงไม้คลาสสิก', cost: 0, cur: 'lc' },
