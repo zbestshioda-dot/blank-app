@@ -29,8 +29,8 @@ COLS, ROWS, CELL = 10, 6, 256
 # face centre (x, y in the 768 px picture) where the skin guess hit a hand, arm or chest instead (checked by eye)
 FACE = {'dam': (384, 182), 'choei': (397, 160), 'james': (397, 212), 'tui': (371, 182), 'fah': (461, 200), 'chantra': (384, 222),
         'poom': (371, 215), 'phupha': (397, 198), 'piak': (371, 160), 'muk': (371, 218), 'thung': (255, 135)}
-FACE512 = {'yen': (520, 330), 'dam': (480, 200), 'joe': (525, 300), 'may': (495, 290), 'somjai': (480, 290), 'tonkla': (600, 215), 'mprang': (510, 360), 'nuan': (515, 255), 'choei': (530, 195), 'james': (560, 300)}   # same, for the 512 px manhwa pictures
-HEAD = {'joe': 600, 'may': 600, 'somjai': 600, 'dam': 470, 'tonkla': 470, 'mprang': 720, 'nuan': 560, 'choei': 470, 'james': 680, 'yen': 660}   # head-icon crop size where the picture is a chest-up close-up (px in that picture)
+FACE512 = {'yen': (520, 330), 'dam': (480, 200), 'joe': (525, 300), 'may': (495, 290), 'somjai': (480, 290), 'tonkla': (600, 215), 'mprang': (510, 360), 'nuan': (515, 255), 'choei': (530, 195), 'james': (560, 300), 'tui': (535, 195), 'sap': (530, 195), 'piak': (525, 190)}   # same, for the 512 px manhwa pictures
+HEAD = {'joe': 600, 'may': 600, 'somjai': 600, 'dam': 470, 'tonkla': 470, 'mprang': 720, 'nuan': 560, 'choei': 470, 'james': 680, 'yen': 660, 'tui': 470, 'sap': 470, 'piak': 470}   # head-icon crop size where the picture is a chest-up close-up (px in that picture)
 MOODS = 'nhsa'
 
 
@@ -59,7 +59,6 @@ def main(src):
         if not files: continue   # pack not in this folder: keep what is already built
         assert len(files) == 4, (cid, files)
         ims = [Image.open(f).convert('RGBA') for f in files]
-        if key == 'tui': ims[3] = ims[1]   # his 04 is a shirt-off pose: [a] lines are sneers at crooks, use the smirk
         boxes = [im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox() for im in ims]
         box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
         for m, im in zip(MOODS, ims):
