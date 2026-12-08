@@ -271,7 +271,8 @@ function glowGet(key, w, h, pad, paint) {
   return c;
 }
 // ---- vehicles: atlas sprites w_<key>_s (side, faces left) / _f (front) / _b (back)
-const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' ? 's' : view === 'front' ? 'f' : 'b'}`];
+const VEH_SIDE_ONLY = new Set(['msword', 'mstaff', 'mbroom']);   // 🪄 long thin mounts: the side picture reads best from every angle
+const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' || VEH_SIDE_ONLY.has(key) ? 's' : view === 'front' ? 'f' : 'b'}`];
 const VEH_SCALE = { tuktuk: 1.3, golf: 1.3 };   // 🛺 roofed rides drawn bigger so the driver's head fits under the roof
 const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atlas.tile * TS * (VEH_SCALE[key] || 1) : TS; };
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
@@ -292,7 +293,7 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
   if (VEH_HUE) {   // 🎨 painted: recoloured once, cached (glow drawn after so it keeps its own colour)
-    const vk = `w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;
+    const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;
     const bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk), c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}|${bi ? 1 : 0}`, w, h, pad, g => {
       const t = document.createElement('canvas'); t.width = Math.ceil(w * DPR); t.height = Math.ceil(h * DPR); const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
       bi ? tg.drawImage(bi, 0, 0, t.width, t.height) : tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE);   // the sharp picture when it is in
@@ -300,12 +301,12 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
   } else if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
-    const vk = `w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk);
+    const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk);
     const pad = Math.ceil(TS * .6), c = glowGet(`veh|${key}|${s[0]},${s[1]}|${glow}|${bi ? 1 : 0}`, w, h, pad, g => {   // redrawn once the sharp picture is in
       g.shadowColor = glow; g.shadowBlur = TS * .4; for (let i = 0; i < 2; i++) bi ? g.drawImage(bi, 0, 0, w, h) : g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, w, h);
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
-  } else aDraw(`w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, s, Math.round(-w / 2), Math.round(-h), w, h);
+  } else aDraw(`w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, s, Math.round(-w / 2), Math.round(-h), w, h);
   ctx.restore();
 }
 const petOnBike = p => { const v = p.pt && p.veh && G.shop?.vehicles?.[p.veh]; return !!(v && v.kind === 'moto' && !v.mount && p.veh !== 'escoot' && p.veh !== 'sleigh' && !p.pose && !roomOf(p.x, p.y)) && ![...P.values()].some(o => o.ps === p.id); };
@@ -339,10 +340,10 @@ const SEAT_IN = {
   etaen:  { side: [.1, .26, .45], front: [0, .26, .45], back: [0, .3, .55] },
   // 🪄 fancy mounts (tools/add_mounts.py): stand on / sit in them
   msword:  { side: [0, .5, 0], front: [0, .5, 0], back: [0, .5, 0] },
-  mstaff:  { side: [0, .55, 0], front: [0, .5, 0], back: [0, .5, 0] },
+  mstaff:  { side: [0, .55, 0], front: [0, .55, 0], back: [0, .55, 0] },
   mcloud:  { side: [0, .5, .3], front: [0, .45, .32], back: [0, .45, .32] },
   mcarpet: { side: [0, .4, 0], front: [0, .4, 0], back: [0, .4, 0] },
-  mbroom:  { side: [0, .5, .5], front: [0, .45, .45], back: [0, .45, .45] },
+  mbroom:  { side: [0, .5, .5], front: [0, .5, .5], back: [0, .5, .5] },
   mlotus:  { side: [0, .32, .3], front: [0, .32, .3], back: [0, .32, .3] },
   mhover:  { side: [0, .45, 0], front: [0, .4, 0], back: [0, .4, 0] },
   msaucer: { side: [0, .42, .4], front: [0, .42, .4], back: [0, .42, .4] },
