@@ -343,7 +343,7 @@ const SEAT_IN = {
   mcloud:  { side: [0, .5, .3], front: [0, .45, .32], back: [0, .45, .32] },
   mcarpet: { side: [0, .4, 0], front: [0, .38, 0], back: [0, .38, 0] },
   mbroom:  { side: [0, .45, .5], front: [0, .35, .5], back: [0, .4, .5] },
-  mlotus:  { side: [0, .16, .55], front: [0, .16, .55], back: [0, .16, .5] },
+  mlotus:  { side: [0, .26, .55], front: [0, .26, .55], back: [0, .26, .5] },
   mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3] },
   msaucer: { side: [0, .24, .5], front: [0, .24, .5], back: [0, .24, .5], glass: .45 },
   mduck:   { side: [-.06, .4, .38], front: [0, .4, .62], back: [0, .3, .45] },
