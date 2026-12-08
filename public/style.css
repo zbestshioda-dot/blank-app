@@ -2988,3 +2988,64 @@ button:disabled,button.primary:disabled,button.good:disabled,button.warn:disable
 #dlg .dlgName{-webkit-text-stroke:0!important;text-shadow:0 2px 0 var(--k-ink),0 0 3px rgba(40,22,18,.8)!important;padding-left:24px!important;padding-right:24px!important}
 .sheet h2{paint-order:stroke fill}
 #reqTop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;display:flex;flex-direction:column;gap:8px;width:min(390px,92vw);pointer-events:none}   /* pop-ups raised while a panel is open sit over it */
+/* 👑 Royal HUD: midnight-navy glass + Thai gold (pictures: tools/hud_kit.py → assets/royal, skill hud-kit). Off = remove body.royal */
+.royal{--ry-a:#2c3c5e;--ry-b:#18223a;--ry-gold:#d9b26a;--ry-hi:#f6dc98;--ry-ink:#f8eed8;--ry-dim:#c9bda4}
+html body.royal #hud #card.v2 .sInfo,html body.royal #hud #card.v2 #qBox,html body.royal #hud #card.v2 #statusBox,html body.royal #hud #mClock,html body.royal #hud #card.v2 #msLine,html body.royal #hud #card.v2 #qline,html body.royal #hud #ticker{
+  background:linear-gradient(var(--ry-a),var(--ry-b))!important;border:2px solid var(--ry-gold)!important;box-shadow:inset 0 0 0 1px #6b5226,inset 0 8px 10px -8px #ffffff40,0 3px 0 #0007!important;color:var(--ry-ink)!important}
+html body.royal #hud #card.v2 #qBox *,html body.royal #hud #card.v2 #msLine *,html body.royal #hud #mClock *{color:inherit}
+html body.royal #hud #card.v2 .qHead,html body.royal #hud #card.v2 .money,html body.royal #hud #cTime{color:var(--ry-hi)!important}
+html body.royal #hud #card.v2 #mePortrait{border:3px solid var(--ry-gold)!important;box-shadow:0 0 0 2px #6b5226,0 0 10px #f6dc9866}
+html body.royal #hud #card.v2 .bar label{color:var(--ry-ink)!important}html body.royal #hud #card.v2 .bar em{color:var(--ry-dim)!important}
+html body.royal #hud #card.v2 .bar s{background:#0e1526!important;border:1.5px solid var(--ry-gold)!important;border-radius:6px!important}
+html body.royal #hud #card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/royal/i_energy.webp?v=1)!important}
+html body.royal #hud #card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/royal/i_hunger.webp?v=1)!important}
+html body.royal #hud #card.v2 .bar[data-bar=health] label::before{background-image:url(assets/royal/i_hp.webp?v=1)!important}
+html body.royal #hud #card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/royal/i_mood.webp?v=1)!important}
+html body.royal #hud #miniWrap{border:4px solid transparent!important;border-image:url(assets/royal/minimap_frame.webp?v=1) 58 / 16px / 10px stretch!important;box-shadow:none!important;background:#18223a!important;border-radius:0!important}
+html body.royal #hud #miniWrap span{background:#18223acc!important;color:var(--ry-hi)!important;border:1px solid var(--ry-gold)}
+/* round buttons: navy glass disc with a gold lotus rim; a baked icon where the kit has one */
+html body.royal #hud #thumbs .round,html body.royal #hud #topBar .tile,html body.royal #hud #mailFab,html body.royal #hud #cbOpen#cbOpen,html body.royal #eyeBtn{background:url(assets/royal/b_blank.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important}
+html body.royal #hud #thumbs .round small,html body.royal #hud #topBar .tile i{color:var(--ry-ink)!important;text-shadow:0 1px 0 #000,0 0 3px #000!important}
+html body.royal #hud #bagBtn#bagBtn{background-image:url(assets/royal/b_inventory.webp?v=1)!important}
+html body.royal #hud #restBtn#restBtn{background-image:url(assets/royal/b_rest_sleep.webp?v=1)!important}
+html body.royal #hud #emoBtn#emoBtn{background-image:url(assets/royal/b_emoji.webp?v=1)!important}
+html body.royal #hud #talkBtn#talkBtn{background-image:url(assets/royal/b_chat.webp?v=1)!important}
+html body.royal #hud #rideBtn#rideBtn{background-image:url(assets/royal/b_vehicle.webp?v=1)!important}
+html body.royal #hud #homeBtn#homeBtn{background-image:url(assets/royal/b_decorate.webp?v=1)!important}
+html body.royal #hud #moreBtn#moreBtn{background-image:url(assets/royal/b_menu_hamburger.webp?v=1)!important}
+html body.royal #hud #godBtn#godBtn{background-image:url(assets/royal/b_mayor.webp?v=1)!important}
+html body.royal #hud #phoneBtn#phoneBtn{background-image:url(assets/royal/b_smartphone.webp?v=1)!important}
+html body.royal #hud #hamBtn#hamBtn{background-image:url(assets/royal/b_menu_hamburger.webp?v=1)!important}
+html body.royal #hud #topupBtn#topupBtn{background-image:url(assets/royal/b_diamond_shop.webp?v=1)!important}
+html body.royal #hud #ev7Btn#ev7Btn{background-image:url(assets/royal/b_gift.webp?v=1)!important}
+html body.royal #hud #paperBtn#paperBtn{background-image:url(assets/royal/b_notebook.webp?v=1)!important}
+html body.royal #hud #cbOpen#cbOpen{background-image:url(assets/royal/b_chat.webp?v=1)!important}
+html body.royal #eyeBtn{background-image:url(assets/royal/b_eye_view.webp?v=1)!important}
+html body.royal #hud #bagBtn#bagBtn>span,html body.royal #hud #restBtn#restBtn>span,html body.royal #hud #emoBtn#emoBtn>span,html body.royal #hud #talkBtn#talkBtn>span,html body.royal #hud #rideBtn#rideBtn>span,html body.royal #hud #homeBtn#homeBtn>span,html body.royal #hud #moreBtn#moreBtn>span,html body.royal #hud #godBtn#godBtn>span,
+html body.royal #hud #phoneBtn#phoneBtn>img,html body.royal #hud #hamBtn#hamBtn>.q,html body.royal #hud #topupBtn#topupBtn>.q,html body.royal #hud #ev7Btn#ev7Btn>.q,html body.royal #hud #paperBtn#paperBtn>.q{opacity:0}
+html body.royal #eyeBtn{font-size:0!important}
+html body.royal #hud #actBtn#actBtn{background:url(assets/royal/big_action_blank.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:0 4px 10px #0006!important;border-radius:22%!important}
+html body.royal #hud #actBtn#actBtn small{color:var(--ry-hi)!important;text-shadow:0 1px 0 #000!important}
+html body.royal #hud #actBtn#actBtn.closed{filter:sepia(.6) hue-rotate(-30deg) saturate(1.6)}
+html body.royal #hud #actBtn#actBtn.run{filter:brightness(1.15) saturate(1.3)}
+html body.royal #hud #miniWrap{background-clip:padding-box!important}
+html body.royal #hud #mClock *,html body.royal #hud #card.v2 #qCount,html body.royal #hud #card.v2 #qCount *{color:var(--ry-hi)!important;-webkit-text-stroke:0!important;text-shadow:0 1px 0 #000!important}
+html body.royal #hud #mClock #cDate{color:var(--ry-ink)!important}
+html body.royal #hud #card.v2 #meName{background:linear-gradient(var(--ry-a),var(--ry-b))!important;border:2px solid var(--ry-gold)!important;color:var(--ry-hi)!important;box-shadow:0 2px 0 #0007!important}
+html body.royal #hud #card.v2 #cardToggle{background:linear-gradient(var(--ry-a),var(--ry-b))!important;border:1.5px solid var(--ry-gold)!important;color:var(--ry-hi)!important}
+html body.royal #hud #stick{background:radial-gradient(#18223a55,#18223a99)!important;border:2px solid #d9b26aaa!important}
+html body.royal #hud #stick i{background:radial-gradient(circle at 40% 35%,#3b4f7a,#18223a)!important;border:3px solid var(--ry-gold)!important;box-shadow:0 3px 0 #0007,inset 0 6px 8px -6px #fff8!important}
+/* 👑 royal panels: navy title plate with gold rim, the kit's ✕, navy tabs, kit slots in the bag */
+html body.royal .sheet{box-shadow:0 0 0 3px #18223a,0 0 0 5px var(--ry-gold),0 6px 18px #0008!important}
+html body.royal .sheet h2,html body.royal #dlg .dlgName{background:radial-gradient(circle at 12px 50%,var(--ry-hi) 0 2.5px,#6b5226 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 12px) 50%,var(--ry-hi) 0 2.5px,#6b5226 3px,transparent 3.5px),linear-gradient(var(--ry-a),var(--ry-b))!important;
+  border:2px solid var(--ry-gold)!important;box-shadow:inset 0 0 0 1px #6b5226,inset 0 10px 12px -10px #fff6,0 3px 0 #0006!important;color:var(--ry-hi)!important;-webkit-text-stroke:2px #0d1424}
+html body.royal .sheet h2 small,html body.royal .sheet h2 .bagCnt{color:#1b263d!important}
+html body.royal button.x{background:url(assets/royal/btn_close.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
+html body.royal button.x::before,html body.royal button.x::after{opacity:0}
+html body.royal .bagCats .bcat,html body.royal .tabs button:not(.primary):not(.on){background:linear-gradient(var(--ry-a),var(--ry-b))!important;color:var(--ry-ink)!important;border:1.5px solid var(--ry-gold)!important}
+html body.royal .bagCats .bcat.on{background:linear-gradient(#ffe7a3,#d9a742)!important;color:#2a1d0a!important;border-color:#fff3c4!important}
+html body.royal .bagSlots{background:linear-gradient(var(--ry-a),var(--ry-b))!important;border:2px solid var(--ry-gold)!important}
+html body.royal .bagSlots .bslot{background:url(assets/royal/slot_normal.webp?v=1) center/100% 100% no-repeat!important;border-color:transparent!important;border-style:solid!important}
+html body.royal .bagSlots .bslot.on{background-image:url(assets/royal/slot_active.webp?v=1)!important;box-shadow:none!important}
+html body.royal #hud #topBar{z-index:8}
+html body.royal #hamMenu{box-shadow:0 0 0 3px #18223a,0 0 0 5px var(--ry-gold),0 6px 18px #0008!important}

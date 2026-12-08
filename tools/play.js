@@ -3,7 +3,7 @@
 //   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide ("~css..." long-press first) · [--steps "c:css|d:a>b|t:x,y|k:Key:ms|w:ms|s:name"] in order · [--after "js"] print a value at the end
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--tour "x,y|x,y"] one screenshot per spot (camera only, OUT_t1..) · [--noui] hide the HUD · [--size 1600x900]
-//   [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--prof 8] CPU profile, top functions · [--cpu 4] slow the CPU down 4x like a phone
+//   [--hook file.js] run `module.exports = async page => {}` after the taps (e.g. find which CSS rule wins) · [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--prof 8] CPU profile, top functions · [--cpu 4] slow the CPU down 4x like a phone
 // Boots the game on a scratch data dir (never /data), makes a test account, optionally edits its save
 // (e.g. --set career=police,virtue=1000,x=26.5,y=50.6), logs in with a real browser, clears the
 // anti-bot check and the newcomer tutorial with trusted clicks, then screenshots and prints page errors.
@@ -95,6 +95,7 @@ const BENCH = secs => new Promise(done => {
       await p.waitForTimeout(400);
     }
     if (arg('after')) console.log('after: ' + JSON.stringify(await p.evaluate(String(arg('after'))).catch(e => 'js: ' + e.message)));   // --after "code": print a value after the taps
+    if (arg('hook')) await require(require('path').resolve(String(arg('hook'))))(p).catch(e => errs.push('hook: ' + e.message));   // --hook file.js: module.exports = async page => {...} (CSS rule hunting, custom checks)
     const shots = +arg('shots', 0);   // --shots 6: also saves OUT_1..6 every 150 ms while the keys are held (to judge motion)
     for (const kv of String(arg('hold', '')).split('|').filter(Boolean)) {
       const [key, ms] = kv.split(':'); await p.keyboard.down(key);
