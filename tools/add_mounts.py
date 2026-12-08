@@ -8,7 +8,7 @@ from add_veh_set2 import ROOT, IMG, JS
 
 KEYS = ['msword', 'mstaff', 'mcloud', 'mcarpet', 'mbroom', 'mlotus', 'mhover', 'msaucer', 'mduck']   # sheet row order
 WIDTH = {'msword': 104, 'mstaff': 104, 'mcloud': 108, 'mcarpet': 108, 'mbroom': 100, 'mlotus': 96, 'mhover': 104, 'msaucer': 104, 'mduck': 88}
-SQUASH = {'msword': .5, 'mstaff': .5, 'mbroom': .5}   # long thin mounts: front/back drawn upright in the sheet → flatten (seen from above)
+SQUASH = {'msword': .8, 'mstaff': .8, 'mbroom': .8}   # long thin mounts: front/back drawn upright in the sheet → flatten (seen from above)
 
 def cells():
     a = np.asarray(Image.open(os.path.join(ROOT, 'tools', 'sheets', 'mounts1.png')).convert('RGBA')).copy()

@@ -271,9 +271,8 @@ function glowGet(key, w, h, pad, paint) {
   return c;
 }
 // ---- vehicles: atlas sprites w_<key>_s (side, faces left) / _f (front) / _b (back)
-const VEH_SIDE_ONLY = new Set(['msword', 'mstaff', 'mbroom']);   // 🪄 long thin mounts: the side picture reads best from every angle
-const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' || VEH_SIDE_ONLY.has(key) ? 's' : view === 'front' ? 'f' : 'b'}`];
-const VEH_SCALE = { tuktuk: 1.3, golf: 1.3 };   // 🛺 roofed rides drawn bigger so the driver's head fits under the roof
+const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' ? 's' : view === 'front' ? 'f' : 'b'}`];
+const VEH_SCALE = { tuktuk: 1.3, golf: 1.3, msaucer: 1.5 };   // 🛺 roofed rides drawn bigger so the driver's head fits under the roof
 const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atlas.tile * TS * (VEH_SCALE[key] || 1) : TS; };
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
 // some top views only have one picture for both directions: flip it so the nose points the way you drive
@@ -338,21 +337,22 @@ const SEAT_IN = {
   samlor: { side: [.12, .34, .3], front: [0, .3, .35], back: [0, .3, .5] },
   golf:   { side: [.08, .1, .4], front: [0, .12, .4], back: [0, .16, .48] },
   etaen:  { side: [.1, .26, .45], front: [0, .26, .45], back: [0, .3, .55] },
-  // 🪄 fancy mounts (tools/add_mounts.py): stand on / sit in them
-  msword:  { side: [0, .5, 0], front: [0, .5, 0], back: [0, .5, 0] },
-  mstaff:  { side: [0, .55, 0], front: [0, .55, 0], back: [0, .55, 0] },
+  // 🪄 fancy mounts (tools/add_mounts.py): stand on / sit in them; glass = the dome redrawn see-through over the rider (× its alpha)
+  msword:  { side: [0, .5, 0], front: [0, .45, 0], back: [0, .5, 0] },
+  mstaff:  { side: [0, .55, 0], front: [0, .45, 0], back: [0, .5, 0] },
   mcloud:  { side: [0, .5, .3], front: [0, .45, .32], back: [0, .45, .32] },
-  mcarpet: { side: [0, .4, 0], front: [0, .4, 0], back: [0, .4, 0] },
-  mbroom:  { side: [0, .5, .5], front: [0, .5, .5], back: [0, .5, .5] },
-  mlotus:  { side: [0, .32, .3], front: [0, .32, .3], back: [0, .32, .3] },
-  mhover:  { side: [0, .45, 0], front: [0, .4, 0], back: [0, .4, 0] },
-  msaucer: { side: [0, .42, .4], front: [0, .42, .4], back: [0, .42, .4] },
-  mduck:   { side: [-.08, .55, .25], front: [0, .5, .3], back: [0, .5, .3] },
+  mcarpet: { side: [0, .4, 0], front: [0, .38, 0], back: [0, .38, 0] },
+  mbroom:  { side: [0, .45, .5], front: [0, .35, .5], back: [0, .4, .5] },
+  mlotus:  { side: [0, .16, .55], front: [0, .16, .55], back: [0, .16, .5] },
+  mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3] },
+  msaucer: { side: [0, .24, .5], front: [0, .24, .5], back: [0, .24, .5], glass: .45 },
+  mduck:   { side: [-.06, .4, .38], front: [0, .3, .62], back: [0, .3, .45] },
 };
 function drawSeated(p, so, px, py, k, view, faceLeft) {
   const c = so[view] || so.side, h = vehH(p.veh, view), w = (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS * (VEH_SCALE[p.veh] || 1);
   drawVeh(p.veh, view, faceLeft, px, py, G.shop?.vehicles?.[p.veh]?.aura);
   drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? -1 : 1) * c[0] * w : 0), py - c[1] * h, k, view, 0, faceLeft);
+  if (so.glass) { ctx.save(); ctx.globalAlpha = so.glass; ctx.beginPath(); ctx.rect(px - w, py - h * 1.2, w * 2, h * (1.2 - c[2])); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore(); }   // 🛸 the glass dome over the pilot
   ctx.save(); ctx.beginPath(); ctx.rect(px - w, py - c[2] * h, w * 2, c[2] * h + TS * .3); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore();   // the vehicle's lower part over the legs
 }
 function drawRide(p, v, px, py, k, view, dir) {
@@ -4540,7 +4540,7 @@ function drawPlayer(p, X, Y, t) {
   const fk = fo && fo.s.k, fcol = fo && (fo.car || RIDE_COL[(+String(p.fn).split(':')[1] || 0) % RIDE_COL.length]);
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (RV) {
-    const top0 = py - (RV.kind !== 'moto' ? vehH(p.veh, view) + TS * (RV.kind === 'heli' ? 1.35 : .15) : H * .97 + TS * (p.veh === 'escoot' ? .12 : p.veh === 'sleigh' ? .55 : .32));
+    const top0 = py - (RV.mount && SEAT_IN[p.veh] ? TS * .19 + (SEAT_IN[p.veh][view] || SEAT_IN[p.veh].side)[1] * vehH(p.veh, view) + H * .97 : RV.kind !== 'moto' ? vehH(p.veh, view) + TS * (RV.kind === 'heli' ? 1.35 : .15) : H * .97 + TS * (p.veh === 'escoot' ? .12 : p.veh === 'sleigh' ? .55 : .32));
     VEH_HUE = p.vc || 0; drawRide(p, RV, px, py, k, view, dir); VEH_HUE = 0; nameAndBubble(p, px, top0, p.id === myId, t);
     (PAX.get(p.id) || []).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
@@ -11442,7 +11442,7 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-const AV = 'v65';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v66';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
