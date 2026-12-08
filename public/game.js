@@ -7184,9 +7184,9 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'น้องภูมิ': 'poom', 'น้องแพร': 'praeshop', 'ยายบุญ': 'boon', 'เจ๊ศรี': 'sri', 'เสี่ยเสือ': 'suea', 'เฮียชัย': 'chai', 'น้องมุก': 'muk', 'ช่างโอ๋': 'oh', 'ป้าสายใจ': 'saijai', 'น้องเก่ง': 'keng',
   'ป้าแดง': 'daeng', 'เชฟหมี': 'mee', 'พี่ต่อ': 'tor', 'พี่แบงค์': 'bank', 'พี่ด่วน': 'duan', 'พี่ข้าวหอม': 'khaohom', 'น้าเล็ก': 'lek', 'พี่โฟกัส': 'focus', 'ลุงจุก': 'juk', 'ลุงชัย': 'umbrella',
   'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai', 'เจ๊แอน': 'ann', 'ช่างโต': 'to', 'ลุงทุ่ง': 'thung', 'อาจารย์ใหญ่สมศรี': 'deansomsri', 'โค้ชบิ๊ก': 'big' };
-const PICS_V = 22;
+const PICS_V = 23;
 // 🧍 half-body pictures, 4 moods each, no frame (assets/tachie/<key>_<n|h|s|a>.webp, tools/build_tachie.py)
-const TC_V = 16, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
+const TC_V = 17, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
   'prae', 'mee', 'tor', 'ek', 'ann', 'nan', 'juk', 'fah', 'to', 'pong', 'chantra', 'mali', 'phupha', 'daeng', 'oh', 'saijai', 'keng', 'somsri', 'prasert', 'fon', 'poom', 'praeshop', 'boon', 'sri',
   'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid', 'khaohom', 'umbrella', 'somchai', 'thung', 'deansomsri', 'big']);
 const tcSrc = (k, m) => `assets/tachie/${k}_${m}.webp?v=${TC_V}`;
@@ -9491,6 +9491,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09napa2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: คุณนภา น้าเล็ก พี่ด่วน (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09somfix', d: '9 ธ.ค.', items: ['🐞 แก้แล้ว: ในโรงพยาบาลกดปุ่มคุยกับลุงสมชายไม่ได้ (ปุ่มไปเลือกหมอ/เตียงแทน)'] },
   { v: '2026-12-09suea2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: เสือ นักสืบเดช ช่างภาพโฟกัส (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09tui2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: พี่ตุ๋ย ลุงสัป ช่างเปี๊ยก (ตอนคุย + รูปหน้า)'] },
