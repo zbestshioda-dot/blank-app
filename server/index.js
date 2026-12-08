@@ -8550,7 +8550,7 @@ function onMessage0(ws, raw) {
     case 'glink': googleLink(a, m); return;
     case 'hopoff': if (a.pass) hopOff(a); return;
     case 'wheelie': {                        // pop a wheelie on your bike (just for show, and a little fun)
-      const v = riding(a); if (!v || v.kind !== 'moto' || a.ride === 'escoot' || !cd(a, 'whl', 1800, true)) return;
+      const v = riding(a); if (!v || v.kind !== 'moto' || v.mount || a.ride === 'escoot' || !cd(a, 'whl', 1800, true)) return;
       for (const o of online.values()) if (o.ws && dist(o, a) < 30) send(o, { t: 'whl', id: a.id });
       if (cd(a, 'whlJoy', 20000, true)) joy(a, 1);
       return;

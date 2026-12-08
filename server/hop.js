@@ -1,7 +1,7 @@
 'use strict';
 // 🛵 riding pillion / in a friend's car: hop on with no asking; the driver can fling passengers off (rest button).
 // seats a vehicle has for passengers (k = vehicle id, V = D.VEHICLES)
-const seatsOf = (V, k) => { const v = V[k]; return !v ? 0 : v.kind === 'moto' ? (k === 'escoot' ? 0 : 1) : v.kind === 'car' ? (k === 'van' || k === 'limo' ? 5 : k === 'sports' || v.gem ? 1 : 3) : 0; };
+const seatsOf = (V, k) => { const v = V[k]; return !v ? 0 : v.kind === 'moto' ? (k === 'escoot' || v.mount ? 0 : 1) : v.kind === 'car' ? (k === 'van' || k === 'limo' ? 5 : k === 'sports' || v.gem ? 1 : 3) : 0; };
 const NEAR = 6;   // tiles: how close the rider must stand to hop on
 // why a rider can't hop on now ('' = ok): seats = free seats total, taken = passengers already on, far = distance, busy = rider can't move (down, jail, haunted house, already a passenger)
 function hopWhy({ seats, taken, far, busy, driverBusy }) {
