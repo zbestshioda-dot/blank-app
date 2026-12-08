@@ -62,7 +62,8 @@ def main(src):
         for m, im in zip(MOODS, ims):
             p = os.path.join(OUT, f'{key}_{m}.webp'); im.crop(box).save(p, 'WEBP', quality=88, alpha_quality=90, method=6); total += os.path.getsize(p)
         arr = np.asarray(ims[0]); cx, cy = head_box(arr[..., 3], arr[..., :3])
-        cx, cy = FACE.get(key, (cx, cy)); s = 300 * ims[0].height // 768   # (FACE is in that picture's own pixels)
+        if key in FACE and ims[0].height == 768: cx, cy = FACE[key]   # (FACE was checked on the 768 px pictures)
+        s = 300 * ims[0].height // 768
         crop = ims[0].crop((cx - s // 2, cy - int(s * .48), cx + s // 2, cy + s - int(s * .48))).resize((CELL, CELL), Image.LANCZOS)
         i = ORDER.index(key); x, y = (i % COLS) * CELL, (i // COLS) * CELL
         cell = Image.new('RGBA', (CELL, CELL), (233, 233, 238, 255)); cell.alpha_composite(crop); sheet.paste(cell, (x, y))
