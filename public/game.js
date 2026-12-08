@@ -6852,11 +6852,12 @@ const FN = {
   payMethod(m) { paySel.m = m.id; refreshPanel(true); },
   payBuy(m, root) {
     if (!root.querySelector('#payOk')?.checked) return toast('ติ๊กยืนยันก่อนชำระเงิน', '☑️');
-    send({ t: 'pay', op: 'buy', pack: paySel.pack, ...(paySel.to ? { to: paySel.to } : {}) });
+    send({ t: 'pay', op: 'buy', pack: paySel.pack, m: paySel.m, ...(paySel.to ? { to: paySel.to } : {}) });
   },
   payShow(m) { payOpenRef = m.ref; refreshPanel(true); },
   payHide() { payOpenRef = ''; refreshPanel(true); },
   payCheck(m) { send({ t: 'pay', op: 'check', ref: m.ref }); },
+  payGo(m) { if (String(m.url || '').startsWith('https:')) location.href = m.url; },
   openPayAdmin() { payAdm = null; send({ t: 'god', op: 'payorders' }); openPanel({ kind: 'payadmin' }); },
   payVoid(m) { if (confirm(m.paid ? `ดึงของจากรายการ ${m.ref} คืน?\nใช้กับรายการทดสอบ/ที่คืนเงินแล้วเท่านั้น ผู้เล่นจะได้จดหมายแจ้ง` : `ยกเลิกรายการ ${m.ref}?`)) send({ t: 'god', op: 'payvoid', ref: m.ref }); },
   payOk(m) { if (confirm(`เติมเพชรให้รายการ ${m.ref} ด้วยมือ?\nทำเฉพาะเมื่อเช็กในแอปธนาคารแล้วว่าเงินเข้าจริง`)) send({ t: 'god', op: 'payok', ref: m.ref }); },
@@ -9019,7 +9020,7 @@ function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
 }
 function topupHtml() {
   const R = payRes; if (!R) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
-  if (!R.on) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">ระบบเติมเงินยังไม่เปิดให้บริการ${me?.admin ? '<br>แอดมิน: ตั้งค่า SLIP2GO_SECRET และ PROMPTPAY_ID ใน Fly.io ก่อน' : ''}</div>`;
+  if (!R.on) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">ระบบเติมเงินยังไม่เปิดให้บริการ${me?.admin ? '<br>แอดมิน: ตั้งค่า SLIP2GO_SECRET + PROMPTPAY_ID หรือ BEAM_MERCHANT_ID + BEAM_API_KEY ใน Fly.io ก่อน' : ''}</div>`;
   const avail = p => !(p.kind === 'outfit' && R.hasAngel && !paySel.to) && !(p.kind === 'starter' && (R.stBuy || paySel.to)) && !(p.kind === 'pass' && (R.prem && !paySel.to || !R.tpOn));
   if (!R.packs.find(p => p.id === paySel.pack && avail(p))) paySel.pack = (R.packs.find(p => p.id === 'p100') || R.packs[0]).id;
   const pk = R.packs.find(p => p.id === paySel.pack);
@@ -9040,7 +9041,7 @@ function topupHtml() {
   const tn = paySel.to && cs.find(c => c.p === paySel.to).n;
   const gift = `<div class="secT">🎁 ส่งเป็นของขวัญ</div><select id="payTo" style="width:100%"><option value="">ซื้อให้ตัวเอง</option>${cs.map(c => `<option value="${esc(c.p)}" ${c.p === paySel.to ? 'selected' : ''}>🎁 ให้ ${esc(c.n)}</option>`).join('')}</select>${cs.length ? '' : '<small style="opacity:.75">ยังไม่มีเพื่อนในรายชื่อโทรศัพท์</small>'}`;
   const my = (R.my || []).map(o => { const st = PAY_ST[o.st] || [o.st, '#999'];
-    return `<div class="item"><div class="nm">${what(o)} · ฿${o.thb}<small>${new Date(o.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · #${o.ref}${o.why ? '<br>⚠️ ' + esc(o.why) : ''}</small></div><b style="color:${st[1]};white-space:nowrap">${st[0]}</b>${o.st === 'new' && o.qr && o.ref !== payOpenRef ? B('📷 ส่งสลิป', { fn: 'payShow', ref: o.ref }) : ''}</div>`; }).join('');
+    return `<div class="item"><div class="nm">${what(o)} · ฿${o.thb}<small>${new Date(o.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · #${o.ref}${o.why ? '<br>⚠️ ' + esc(o.why) : ''}</small></div><b style="color:${st[1]};white-space:nowrap">${st[0]}</b>${o.st === 'new' && o.qr && o.ref !== payOpenRef ? B('📷 ส่งสลิป', { fn: 'payShow', ref: o.ref }) : ''}${o.st === 'new' && o.url ? B('💳 จ่ายต่อ', { fn: 'payGo', url: o.url }) + B('🔄 เช็ก', { fn: 'payCheck', ref: o.ref }) : ''}</div>`; }).join('');
   const op = (R.my || []).find(o => o.ref === payOpenRef && o.st === 'new' && o.qr);
   const box = op ? `<div class="jobbox" style="text-align:center"><b>สแกนจ่าย ฿${op.thb} รับ ${what(op)}</b><br><small>#${op.ref}</small><br>
       <canvas id="payQr" data-qr="${esc(op.qr)}" data-ref="${op.ref}" style="width:220px;height:220px;max-width:100%;background:#fff;margin:6px auto;display:block"></canvas>
@@ -9053,10 +9054,10 @@ function topupHtml() {
     <div class="shopBal"><span>คุณมี <b>💎${me?.gemInf ? '∞' : (me?.gems || 0).toLocaleString()}</b></span>${R.first ? `<span class="fb">🎉 เติมครั้งแรก +${Math.round(R.bonus * 100)}%</span>` : ''}</div>
     <div class="secT">💎 เติมเพชร</div><div class="grid2 shopG">${gems.map(card).join('')}</div>
     <div class="secT">✨ ของพิเศษ</div><div class="grid2 shopG">${special.map(card).join('')}</div>
-    ${gift}${box}
+    ${gift}${Object.keys(R.methods).length > 1 ? `<div class="secT">💳 ช่องทางชำระ</div><div class="grid2">${B('📱 พร้อมเพย์ + สลิป', { fn: 'payMethod', id: 'slip' }, paySel.m === 'slip' ? 'primary' : '')}${B('💳 บัตร / พร้อมเพย์ / วอลเล็ต (Beam)', { fn: 'payMethod', id: 'beam' }, paySel.m === 'beam' ? 'primary' : '')}</div>` : ''}${box}
     <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
-    ${B(`📱 ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
-    <small style="opacity:.75">📱 สแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป · ตรวจอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
+    ${B(`${paySel.m === 'beam' ? '💳' : '📱'} ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
+    ${paySel.m === 'beam' ? '<small style="opacity:.75">💳 ไปหน้าชำระเงินของ Beam: บัตรเครดิต/เดบิต (รวมบัตรต่างประเทศ) พร้อมเพย์ วอลเล็ต แอปธนาคาร · จ่ายเสร็จกลับเข้าเกม ของเข้าอัตโนมัติ ไม่ต้องส่งสลิป · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>' : ''}<small style="opacity:.75;${paySel.m === 'beam' ? 'display:none' : ''}">📱 สแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป · ตรวจอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
     ${vipBox(R)}
     <div class="secT">💱 ใช้เพชร</div>${gemSwapBox()}
     ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
@@ -9113,7 +9114,7 @@ function payAdminHtml() {
     return `<div class="item" style="display:block"><div class="nm"><b>${esc(o.n || o.l)}</b> <span class="tag">${esc(o.l)}</span> · 💎${o.gems}${o.bonus ? '+' + o.bonus : ''} · <b>฿${o.thb}</b> ${o.sb ? '<span class="tag">🧪 ทดสอบ</span> ' : ''}<b style="color:${st[1]}">${st[0]}</b><small>#${o.ref} · ${esc(o.m)} · ${new Date(o.t).toLocaleString('th-TH')}${o.back ? ' · แจ้งล่าสุด ' + esc(o.back) : ''}${o.by ? ' · โดย ' + esc(o.by) : ''}${o.why ? '<br>⚠️ ' + esc(o.why) : ''}</small></div>
       ${o.st === 'paid' ? `<div class="grid2">${B('↩️ ดึงของคืน', { fn: 'payVoid', ref: o.ref, paid: 1 }, 'warn')}</div>` : o.st === 'void' ? `<div class="grid2">${B('✅ คืนของให้ (เงินเข้าจริง)', { fn: 'payOk', ref: o.ref }, 'warn')}</div>` : `<div class="grid2">${B('🔄 ตรวจสลิปอีกครั้ง', { fn: 'payRecheck', ref: o.ref })}${B('✅ เติมให้ด้วยมือ', { fn: 'payOk', ref: o.ref }, 'warn')}${B('🗑️ ยกเลิกรายการ', { fn: 'payVoid', ref: o.ref })}</div>`}</div>`; }).join('');
   return `<h2>${back}💎 รายการเติมเงิน</h2>
-    <div class="sub">${R.on ? '🟢 เปิดรับเงิน' : '🔴 ปิดอยู่'} · พร้อมเพย์ ${esc(R.pp || '— (ตั้ง PROMPTPAY_ID)')} · ${R.to ? 'ชื่อ ' + esc(R.to) : 'ยังไม่ได้ตั้ง PAY_NAME'} · Slip2Go ${R.sk ? '✅' : '❌ (ตั้ง SLIP2GO_SECRET)'} · ${R.recv ? 'ตรวจชื่อผู้รับ ✅' : '⚠️ ยังไม่ได้ตั้ง SLIP_RECEIVER: ทุกสลิปต้องรอแอดมินกดยืนยัน'}</div>
+    <div class="sub">${R.on ? '🟢 เปิดรับเงิน' : '🔴 ปิดอยู่'} · Beam ${R.beam ? (R.beam === 2 ? '🧪 Playground' : '✅') : '❌ (ตั้ง BEAM_MERCHANT_ID + BEAM_API_KEY)'} · พร้อมเพย์ ${esc(R.pp || '— (ตั้ง PROMPTPAY_ID)')} · ${R.to ? 'ชื่อ ' + esc(R.to) : 'ยังไม่ได้ตั้ง PAY_NAME'} · Slip2Go ${R.sk ? '✅' : '❌ (ตั้ง SLIP2GO_SECRET)'} · ${R.recv ? 'ตรวจชื่อผู้รับ ✅' : '⚠️ ยังไม่ได้ตั้ง SLIP_RECEIVER: ทุกสลิปต้องรอแอดมินกดยืนยัน'}</div>
     <div class="grid2"><div class="item"><div class="nm">วันนี้<small style="color:var(--good)">฿${R.today.toLocaleString()} (${R.todayN} รายการ)</small></div></div><div class="item"><div class="nm">รวมทั้งหมด<small style="color:var(--good)">${R.total.toLocaleString()} LC (${R.n} รายการ)</small></div></div></div>
     ${R.review ? `<div class="jobbox">🔎 รอตรวจสอบ ${R.review} รายการ: เช็กว่าเงินเข้าในแอปธนาคารก่อนกดเติมด้วยมือ</div>` : ''}
     <div class="list">${rows || '<div class="sub">ยังไม่มีรายการ</div>'}</div>`;
@@ -9427,6 +9428,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08beampay', d: '8 ธ.ค.', items: ['💳 เติมเงินช่องทางใหม่: จ่ายด้วยบัตร (รวมบัตรต่างประเทศ) พร้อมเพย์ หรือวอลเล็ต ผ่าน Beam ของเข้าเอง ไม่ต้องส่งสลิป'] },
   { v: '2026-12-08monkvoice', d: '8 ธ.ค.', items: ['🙏 เสียงหลวงพ่อเย็นทุ้มและช้าลง ฟังเป็นพระผู้ใหญ่แล้ว'] },
   { v: '2026-12-08autovoice', d: '8 ธ.ค.', items: ['🗣️ คุยกับ NPC แล้วได้ยินเสียงพูดเองเลย ไม่ต้องกด 🔊 (ปิดได้ที่ ⚙️ → เสียงพูดอัตโนมัติ)'] },
   { v: '2026-12-08bugs1', d: '8 ธ.ค.', items: ['🛠️ พื้นลานน้ำพุกลางเมืองเป็นสีดำบนมือถือบางเครื่อง แก้แล้ว', '🏠 จัดบ้าน/สวน: แถบด้านบนและคนอื่นหลบให้หมด เห็นห้องเต็มจอ ย้ายของง่ายขึ้น', '🐾 คนอื่นเห็นเลเวลสัตว์เลี้ยงเราถูกแล้ว (เดิมขึ้น Lv.1)'] },

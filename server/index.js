@@ -54,7 +54,8 @@ const hcSend = (a, why) => { if (a.hgI != null) return;   // 🏚️ not in the 
   const q = GD.ask(a, why, now()); if (q) { send(a, { t: 'hc', ...q, sec: 90 }); toast(a, '🙋 ช่วยแตะปุ่มยืนยันว่าเป็นคนจริงก่อนนะ (ป้องกันโปรแกรมช่วยเล่น)', '🤖'); } };   // 🩺 doctor answer-timing flags (sus / bot)   // 🏆 weekly one-of-a-kind auction   // 🏡 house contest (hearts, weekly prizes)   // 🔨 crafting rules (drops, recipes, gem shards)
 const PUSH = require('./push');
 let vapidKeys = null;
-const PAY = require('./pay');
+const PAY = require('./pay'), BEAM = require('./beam');
+const payOn = () => PAY.ON || BEAM.ON;
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -7274,7 +7275,7 @@ function login(ws, m, pre, gNew) {
     t: 'init', id: a.id, parkArch: D.PARK_ARCH, relog: (a.stok || (a.stok = crypto.randomBytes(16).toString('hex'), a.sd = true, dirty = true, a.stok)) ? { name: a.login, tok: a.stok } : null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
     items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, vpaint: { cost: VP.COST, hues: VP.HUES }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
-    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: PAY.ON || isAdmin(a) ? { on: PAY.ON ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
+    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: payOn() || isAdmin(a) ? { on: payOn() ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
     eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, lotsDef: D.LOTS, garden: D.GARDEN, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
   });
@@ -9298,7 +9299,7 @@ const passPrem = a => a.tpassP === passSeason() || a.tpassN === passSeason();
 const passNext = () => { const [y, m] = passSeason().split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
 const passLate = () => passEnd() - now() < 3 * 864e5;
 const passCanBuy = a => !passPrem(a) || passLate() && a.tpassN !== passNext();
-const passView = a => { const P = passOf(a); return { t: 'tpass', s: P.s, p: P.p, f: P.f, g: P.g, prem: passPrem(a) ? 1 : 0, end: passEnd(), pts: D.PASS.pts, free: D.PASS.free, premR: D.PASS.prem, of: D.PASS.outfit[P.s] || '', ofG: D.PASS.ofGems, thb: D.PASS.thb, pay: PAY.ON ? 1 : 0, from: passOn() ? 0 : D.PASS.from }; };
+const passView = a => { const P = passOf(a); return { t: 'tpass', s: P.s, p: P.p, f: P.f, g: P.g, prem: passPrem(a) ? 1 : 0, end: passEnd(), pts: D.PASS.pts, free: D.PASS.free, premR: D.PASS.prem, of: D.PASS.outfit[P.s] || '', ofG: D.PASS.ofGems, thb: D.PASS.thb, pay: payOn() ? 1 : 0, from: passOn() ? 0 : D.PASS.from }; };
 function passPt(a) {
   if (!passOn()) return;
   const before = passTier(a); passOf(a).p++;
@@ -9334,7 +9335,7 @@ function passOp(a, m) {
   send(a, passView(a));
 }
 function offerStarter(a, why) {
-  if (!PAY.ON || a.stBuy || !a.ws || now() - (a.offT || 0) < 20 * 3600e3 || (a.offN || 0) >= 6) return;
+  if (!payOn() || a.stBuy || !a.ws || now() - (a.offT || 0) < 20 * 3600e3 || (a.offN || 0) >= 6) return;
   const pk = PAY.PACKS.find(p => p.kind === 'starter'); if (!pk) return;
   a.offT = now(); a.offN = (a.offN || 0) + 1; a.sd = true;
   setTimeout(() => { if (a.ws && !a.stBuy) send(a, { t: 'offer', why, pk }); }, 2500);   // after the level-up toast
@@ -9345,9 +9346,10 @@ let paidSlips = [];   // transRefs of paid orders that payPrune dropped (so an o
 let payOrders = {};   // ref -> { ref, l, n, pack, gems, thb, m, t, st: new|paid|review|exp|void, why, bonus, slip, qr, tries, paidT, by }
 const PAY_OPEN = 6;   // at most this many unpaid orders per player in 15 minutes
 const PAY_TTL = 24 * 3600e3;
-function payMine(a) { const l = lk(a); return Object.values(payOrders).filter(o => o.l === l && o.st !== 'exp').sort((x, y) => y.t - x.t).slice(0, 10).map(o => ({ ref: o.ref, pack: o.pack, gems: o.gems, bonus: o.bonus || 0, thb: o.thb, m: o.m, t: o.t, st: o.st, why: o.st === 'review' ? o.why || '' : '', ...(o.st === 'new' && o.m === 'slip' ? { qr: PAY.promptPayQR(o.thb) } : {}) })); }
+function payMine(a) { const l = lk(a); return Object.values(payOrders).filter(o => o.l === l && o.st !== 'exp').sort((x, y) => y.t - x.t).slice(0, 10).map(o => ({ ref: o.ref, pack: o.pack, gems: o.gems, bonus: o.bonus || 0, thb: o.thb, m: o.m, t: o.t, st: o.st, why: o.st === 'review' ? o.why || '' : '', ...(o.st === 'new' && o.m === 'slip' ? { qr: PAY.promptPayQR(o.thb) } : {}), ...(o.st === 'new' && o.m === 'beam' && o.url ? { url: o.url } : {}) })); }
+const payMethods = () => ({ ...(PAY.ON ? { slip: 1 } : {}), ...(BEAM.ON ? { beam: 1 } : {}) });
 function payView(a) {
-  return { t: 'pay', on: PAY.ON ? 1 : 0, sb: 0, packs: PAY.PACKS, first: a.paidG ? 0 : 1, bonus: PAY.FIRST_BONUS, methods: {}, banks: {}, my: payMine(a), gems: a.gems || 0,
+  return { t: 'pay', on: payOn() ? 1 : 0, sb: BEAM.ON && BEAM.SANDBOX ? 1 : 0, packs: PAY.PACKS, first: a.paidG ? 0 : 1, bonus: PAY.FIRST_BONUS, methods: payMethods(), banks: {}, my: payMine(a), gems: a.gems || 0,
     vipT: a.vipT || 0, stBuy: a.stBuy ? 1 : 0, tpOn: passOn() ? 1 : 0, prem: passCanBuy(a) ? 0 : 1, pLate: passLate() ? 1 : 0, hasAngel: (a.outfits || []).includes('angel') ? 1 : 0, paid: a.paidThb || 0, vip: VIP.TIERS, vm: { ...VIP.monthOf(a, now()), need: VIP.MONTH.map(x => x && x.thb), gems: VIP.MONTH.map(x => x && x.gems) }, rnD: VIP.RENEW_DAYS, rnG: VIP.RENEW_GEMS, to: PAY.NAME, pp: PAY.ppShow() };
 }
 function payOp(a, m) {
@@ -9355,7 +9357,8 @@ function payOp(a, m) {
   if (m.op === 'check' || m.op === 'slip') {
     const o = payOrders[String(m.ref || '')]; if (!o || o.l !== lk(a)) return send(a, payView(a));
     if (o.st === 'paid') { send(a, payView(a)); return toast(a, 'รายการนี้สำเร็จแล้ว ของเข้าบัญชีเรียบร้อย ดูรายละเอียดในจดหมาย ✉️', '💎'); }
-    if (m.op === 'check') return send(a, payView(a));
+    if (m.op === 'check') { if (o.m === 'beam' && o.st === 'new') return beamVerify(o.ref, 'player').then(() => send(a, payView(a))); return send(a, payView(a)); }
+    if (o.m !== 'slip') return;
     const qr = String(m.qr || '').trim();
     if (!/^[\x20-\x7e]{20,400}$/.test(qr)) return toast(a, 'อ่าน QR บนสลิปไม่ได้ ลองใช้รูปสลิปเต็มๆ ที่บันทึกจากแอปธนาคาร', '📷', false);
     if (o.st !== 'new' && o.st !== 'review') return toast(a, 'รายการนี้ปิดไปแล้ว กดชำระใหม่อีกครั้ง', '⏳', false);
@@ -9368,7 +9371,8 @@ function payOp(a, m) {
     });
   }
   if (m.op !== 'buy') return;
-  if (!PAY.ON) return toast(a, 'ระบบเติมเงินยังไม่เปิดให้บริการ', '💎', false);
+  const how = m.m === 'beam' ? 'beam' : 'slip';
+  if (!payMethods()[how]) return toast(a, payOn() ? 'ช่องทางนี้ยังไม่เปิด เลือกช่องทางอื่น' : 'ระบบเติมเงินยังไม่เปิดให้บริการ', '💎', false);
   const pk = PAY.PACKS.find(p => p.id === m.pack);
   if (!pk) return toast(a, 'เลือกแพ็กก่อน', '💎', false);
   const g = m.to ? byPhone.get(String(m.to)) : null;   // 🎁 gift to a friend in my contacts
@@ -9378,16 +9382,41 @@ function payOp(a, m) {
   if (!g && pk.kind === 'pass' && !passCanBuy(a)) return toast(a, passLate() ? 'คุณมีพาสเมืองเดือนนี้และเดือนหน้าแล้ว' : 'คุณมีพาสเมืองเดือนนี้แล้ว', '🎟️', false);
   if (!g && pk.kind === 'outfit' && (a.outfits || []).includes(pk.of)) return toast(a, 'คุณมีชุดนี้แล้ว', '👗', false);
   const l = lk(a), t = now(), to = g ? lk(g) : undefined;
-  const same = Object.values(payOrders).find(o => o.l === l && o.st === 'new' && o.pack === pk.id && o.to === to && t - o.t < 30 * 60e3);
-  if (same) { send(a, payView(a)); return send(a, { t: 'payqr', ref: same.ref }); }   // reuse the open order of the same pack
+  const same = Object.values(payOrders).find(o => o.l === l && o.st === 'new' && o.pack === pk.id && o.to === to && o.m === how && t - o.t < 30 * 60e3 && (how === 'slip' || o.url));
+  if (same) { send(a, payView(a)); return send(a, how === 'beam' ? { t: 'payredir', url: same.url } : { t: 'payqr', ref: same.ref }); }   // reuse the open order of the same pack
   if (Object.values(payOrders).filter(o => o.l === l && o.st === 'new' && t - o.t < 15 * 60e3).length >= PAY_OPEN) return toast(a, 'มีรายการที่ยังไม่จ่ายหลายรายการแล้ว รอสักครู่ค่อยลองใหม่', '⏳', false);
   let ref; do ref = PAY.newRef(); while (payOrders[ref]);
-  payOrders[ref] = { ref, l, n: a.name, pack: pk.id, gems: pk.gems, thb: pk.thb, m: 'slip', t, st: 'new', ...(g ? { to, tn: g.name } : {}) };
+  payOrders[ref] = { ref, l, n: a.name, pack: pk.id, gems: pk.gems, thb: pk.thb, m: how, t, st: 'new', ...(g ? { to, tn: g.name } : {}) };
   payPrune(); gdirty();
-  send(a, payView(a)); send(a, { t: 'payqr', ref });
+  if (how === 'slip') { send(a, payView(a)); return send(a, { t: 'payqr', ref }); }
+  const o = payOrders[ref];   // 💳 Beam: make a payment link, send the player there; back to /?paid=<ref>
+  BEAM.createLink(ref, pk.thb, (pk.name || `💎${pk.gems}`) + ' · Lifetown', (PAY.BASE || '') + '/?paid=' + ref).then(r => {
+    if (!r.ok) { o.st = 'void'; o.why = r.why; gdirty(); console.log('beam link fail', ref, r.why); send(a, payView(a)); return toast(a, 'เปิดหน้าชำระเงิน Beam ไม่สำเร็จ ลองใหม่ หรือใช้ช่องทางอื่น', '💳', false); }
+    o.bid = r.id; o.url = r.url; gdirty(); send(a, payView(a)); send(a, { t: 'payredir', url: r.url });
+  });
 }
+// 💳 ask Beam whether this order's link was paid (return link, webhook, poll, admin) -> credit once
+async function beamVerify(ref, src) {
+  const o = payOrders[ref]; if (!o || o.m !== 'beam' || o.st !== 'new' && o.st !== 'review' || o.busy || !o.bid) return;
+  o.busy = 1;
+  try {
+    const r = await BEAM.checkLink(o);
+    if (payOrders[ref] !== o || o.st === 'paid' || o.st === 'void') return;
+    if (r.st === 'paid') { o.slip = 'beam:' + o.bid; return payCredit(o, 'beam'); }
+    if (r.st === 'dead' && o.st === 'new') { o.st = 'exp'; gdirty(); return; }
+    if (r.st === 'bad' && o.st === 'new') { o.st = 'review'; o.why = r.why; gdirty(); console.log('beam review', ref, src, r.why); return; }
+    if (r.why && src !== 'poll') console.log('beam check', ref, src, r.why);
+  } finally { delete o.busy; }
+}
+let beamTick = 0;
+setInterval(() => {   // 💳 webhooks can be lost: look at open Beam orders every minute for 2 h, then every 10 min until they expire
+  if (!BEAM.ON) return; beamTick++; const t = now();
+  const open = Object.values(payOrders).filter(o => o.m === 'beam' && o.st === 'new' && o.bid && (t - o.t < 2 * 3600e3 || beamTick % 10 === 0)).slice(0, 30);
+  (async () => { for (const o of open) await beamVerify(o.ref, 'poll'); })().catch(e => console.error('beamPoll', e));
+}, 60e3).unref?.();
 const slipBusy = new Set();
 async function payVerify(ref, src) {
+  if (payOrders[ref]?.m === 'beam') return beamVerify(ref, src);
   const o = payOrders[ref]; if (!o || o.st === 'paid' || o.st === 'void' || o.busy || o.m !== 'slip' || !o.qr) return;
   if (slipBusy.has(o.qr)) return;
   o.busy = 1; slipBusy.add(o.qr);
@@ -9488,7 +9517,7 @@ function payPrune() {
 function payAdminView() {
   const all = Object.values(payOrders).sort((x, y) => y.t - x.t), paid = all.filter(o => o.st === 'paid'), d = dayKey();
   const sum = l => l.reduce((s, o) => s + o.thb, 0), today = paid.filter(o => new Date(o.paidT + 7 * 3600e3).toISOString().slice(0, 10) === d);
-  return { t: 'payadmin', on: PAY.ON ? 1 : 0, sb: 0, sk: PAY.SK ? 1 : 0, pp: PAY.ppShow(), to: PAY.NAME, recv: PAY.RECV ? 1 : 0, total: sum(paid), n: paid.length, today: sum(today), todayN: today.length,
+  return { t: 'payadmin', on: payOn() ? 1 : 0, beam: BEAM.ON ? (BEAM.SANDBOX ? 2 : 1) : 0, sb: 0, sk: PAY.SK ? 1 : 0, pp: PAY.ppShow(), to: PAY.NAME, recv: PAY.RECV ? 1 : 0, total: sum(paid), n: paid.length, today: sum(today), todayN: today.length,
     review: all.filter(o => o.st === 'review').length, list: all.filter(o => o.st !== 'exp').slice(0, 60).map(({ busy, ...o }) => o) };
 }
 // ------------------------------------------------------------------ http
@@ -9502,6 +9531,12 @@ const server = http.createServer((req, res) => {
   let url; try { url = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); return res.end('bad url'); }
   if (/^\/(assets\/|game\.js|style\.css)/.test(url) && !okHost(req.headers.referer)) { res.writeHead(403); return res.end(); }
   if (url === '/healthz') { res.writeHead(200); return res.end('ok'); }
+  if (url === '/beam/hook' && req.method === 'POST') {   // 💳 Beam webhook: only a nudge — beamVerify asks Beam itself
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 65536) req.destroy(); });
+    req.on('end', () => { let ref = ''; try { ref = BEAM.hookRef(JSON.parse(body)); } catch { } if (ref && payOrders[ref]?.m === 'beam') beamVerify(ref, 'hook'); res.writeHead(200); res.end('ok'); });
+    return;
+  }
   if (url === '/ads.txt') { res.writeHead(ADS_CLIENT ? 200 : 404, { 'Content-Type': 'text/plain' }); return res.end(ADS_CLIENT ? `google.com, ${ADS_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n` : ''); }   // AdSense checks this file
   if (url === '/gauth' && req.method === 'POST') {   // 🔑 Google sign-in (redirect mode) posts the credential here; hand it to the page in the fragment
     let body = '';
