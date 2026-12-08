@@ -3144,7 +3144,7 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "ในช่องยืนยันก่อน":"in the confirm box first",
 "ยืนยันรีเซ็ตตัวละคร? เงิน ของ บ้าน สวน งาน และความสำเร็จทั้งหมดจะหายไป (ID/PIN/ชื่อ/เบอร์โทรยังอยู่)":"Confirm character reset? All money, items, house, garden, jobs and achievements will be lost (ID/PIN/name/phone stay)",
 "ติ๊กยืนยันก่อนชำระเงิน":"Tick the confirmation before paying",
-"ชื่อใหม่ (2–16 ตัวอักษร)\\nบัตรเปลี่ยนชื่อใช้ 💎10":"New name (2–16 characters)\\nRename card costs 💎10",
+"ชื่อใหม่ (2–16 ตัวอักษร)\\nบัตรเปลี่ยนชื่อใช้ 💎100":"New name (2–16 characters)\\nRename card costs 💎100",
 "เปลี่ยนชื่อเป็น":"Rename to",
 "โอน":"Transfer",
 "หัก":"Deduct",
@@ -5741,7 +5741,7 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "🏅 เปลี่ยนฉายา":"🏅 Change Title",
 "🖼️ กรอบรูป":"🖼️ Photo Frame",
 "✏️ แก้ไขชื่อ 💎10":"✏️ Edit Name 💎10",
-"แก้ไขชื่อ 💎10":"Edit Name 💎10",
+"แก้ไขชื่อ 💎100":"Edit Name 💎100",
 "นายกเทศมนตรี":"Mayor",
 "ยังไม่ได้ตั้งฉายา":"No title set yet",
 "🖼️ เปลี่ยนรูปจากอัลบั้ม":"🖼️ Change Photo from Album",
@@ -12065,7 +12065,7 @@ Object.assign(window.LT_EN, {"พราหมณ์":"Brahmin",
 "ดึงของจากรายการ {} คืน?\nใช้กับรายการทดสอบ/ที่คืนเงินแล้วเท่านั้น ผู้เล่นจะได้จดหมายแจ้ง":"Pull items back from entry {0}?\nOnly for test/already-refunded entries. The player gets a notice letter",
 "ยกเลิกรายการ {}?":"Cancel entry {0}?",
 "เติมเพชรให้รายการ {} ด้วยมือ?\nทำเฉพาะเมื่อเช็กในแอปธนาคารแล้วว่าเงินเข้าจริง":"Top up gems manually for entry {0}?\nOnly after checking the bank app that the money really arrived",
-"เปลี่ยนชื่อเป็น \"{}\"\nใช้ 💎10 (มี 💎{}) ยืนยันไหม?":"Rename to \"{0}\"\nCosts 💎10 (you have 💎{1}). Confirm?",
+"เปลี่ยนชื่อเป็น \"{}\"\nใช้ 💎100 (มี 💎{}) ยืนยันไหม?":"Rename to \"{0}\"\nCosts 💎100 (you have 💎{1}). Confirm?",
 "{}เงินธนาคาร {} {} {}?":"{0}Bank money {1} {2} {3}?",
 "รีเซ็ตเลเวลพนักงานบริษัทของ {} เป็น Lv.1?":"Reset {0}'s company employee level to Lv.1?",
 "คืน \"{}\" ให้ {}?\nของจะถูกเอาออก และคืนเงิน/เพชร":"Return \"{0}\" to {1}?\nThe item will be removed and money/gems refunded",
@@ -15782,4 +15782,6 @@ Object.assign(window.LT_EN, {"โต๊ะทำงานนายก": "Mayor's
 Object.assign(window.LT_EN, {"🗣️ เสียงพูดอัตโนมัติ": "🗣️ Auto voice", "คุยกับ NPC แล้วพูดเอง": "NPCs speak when you talk to them"});
 Object.assign(window.LT_EN, {"แอดมิน: ตั้งค่า SLIP2GO_SECRET + PROMPTPAY_ID หรือ BEAM_MERCHANT_ID + BEAM_API_KEY ใน Fly.io ก่อน": "Admin: set SLIP2GO_SECRET + PROMPTPAY_ID or BEAM_MERCHANT_ID + BEAM_API_KEY in Fly.io first", "💳 จ่ายต่อ": "💳 Continue paying", "🔄 เช็ก": "🔄 Check", "💳 ช่องทางชำระ": "💳 Payment method", "📱 พร้อมเพย์ + สลิป": "📱 PromptPay + slip", "💳 บัตร / พร้อมเพย์ / วอลเล็ต (Beam)": "💳 Card / PromptPay / wallet (Beam)", "💳 ไปหน้าชำระเงินของ Beam: บัตรเครดิต/เดบิต (รวมบัตรต่างประเทศ) พร้อมเพย์ วอลเล็ต แอปธนาคาร · จ่ายเสร็จกลับเข้าเกม ของเข้าอัตโนมัติ ไม่ต้องส่งสลิป · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ": "💳 Pay on Beam's page: credit/debit card (foreign cards too), PromptPay, wallets, bank apps · come back to the game and your items arrive by themselves, no slip needed · problems? tell an admin the order number", "❌ (ตั้ง BEAM_MERCHANT_ID + BEAM_API_KEY)": "❌ (set BEAM_MERCHANT_ID + BEAM_API_KEY)", "เปิดหน้าชำระเงิน Beam ไม่สำเร็จ ลองใหม่ หรือใช้ช่องทางอื่น": "Couldn't open the Beam payment page. Try again or use another method", "ช่องทางนี้ยังไม่เปิด เลือกช่องทางอื่น": "This method isn't open yet. Pick another one", "เลขรายการจาก Beam ไม่ตรงกัน": "Beam's order number doesn't match", "Beam แจ้งว่ารายการนี้คืนเงินแล้ว": "Beam says this order was refunded", "ติดต่อ Beam ไม่ได้": "Can't reach Beam", "ยอดที่ Beam รับ ({}) ไม่ถึงราคา ฿{}": "Beam received ({0}), less than the price ฿{1}"});
 Object.assign(window.LT_EN, {"🪄 แฟชั่น": "🪄 Fancy", "เป็ดเหลืองยักษ์ใส่มงกุฎ": "Giant Crowned Rubber Duck", "ไม้กวาดเวทมนตร์": "Magic Broomstick", "โฮเวอร์บอร์ดนีออน": "Neon Hoverboard", "พรมวิเศษลอยฟ้า": "Flying Magic Carpet", "กระบองทองหงอคง": "Golden Monkey Staff", "กระบี่บินเซียน": "Immortal Flying Sword", "ดอกบัวทองลอยฟ้า": "Floating Golden Lotus", "ก้อนเมฆสีทอง": "Golden Cloud", "จานบิน UFO จิ๋ว": "Mini UFO Saucer"});
+Object.assign(window.LT_EN, {"ชื่อใหม่ (2–16 ตัวอักษร)": "New name (2–16 characters)", "ชื่อใหม่ (2–16 ตัวอักษร)\nเปลี่ยนชื่อใช้ 💎100": "New name (2–16 characters)\nRenaming costs 💎100", "บัตร VIP": "VIP Card", "บัตร VIP (พาสเมืองพรีเมียม)": "VIP Card (Premium Town Pass)", "บัตรเปลี่ยนชื่อ": "Rename Card", "บัตรเปลี่ยนชื่อ 1 ใบ": "1 Rename Card", "เปลี่ยนชื่อฟรี 1 ครั้ง": "1 free rename", "เปลี่ยนชื่อฟรี 1 ครั้ง (ปกติ 💎100)": "1 free rename (normally 💎100)", "เปลี่ยนชื่อเป็น \"{}\" แล้ว · ใช้บัตรเปลี่ยนชื่อ 1 ใบ": "Renamed to \"{0}\" · used 1 Rename Card", "เพชรไม่พอ เปลี่ยนชื่อใช้ 💎{} (มี 💎{})": "Not enough gems, renaming costs 💎{0} (have 💎{1})", "แก้ไขชื่อ (บัตร ×{})": "Edit Name (card ×{0})", "ใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี {} ใบ)": "Use 1 Rename Card (you have {0})", "✅ มีอยู่ {} ใบ · ใช้ที่ ✏️ แก้ไขชื่อ": "✅ You have {0} · use at ✏️ Edit Name", "✏️ บัตรเปลี่ยนชื่อ": "✏️ Rename Card", "👑 บัตร VIP (พาสเมือง)": "👑 VIP Card (Town Pass)", "บัตรเปลี่ยนชื่อ 1 ใบ (กด ✏️ แก้ไขชื่อ ในโปรไฟล์ ใช้ได้ฟรี)": "1 Rename Card (tap ✏️ Edit Name in your profile to use it free)", "พาสเมืองพรีเมียม": "Premium Town Pass"});
+Object.assign(window.LT_EN, {"ชื่อใหม่ (2–16 ตัวอักษร)\\nเปลี่ยนชื่อใช้ 💎100": "New name (2–16 characters)\\nRenaming costs 💎100", "ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี {} ใบ)": "New name (2–16 characters)\nUse 1 Rename Card (you have {0})"});
 window.LT_RESET?.();
