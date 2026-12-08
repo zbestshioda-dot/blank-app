@@ -2584,6 +2584,7 @@ function findNear() {
   }
   // ☂️ the umbrella man (only around while it rains): a yellow ring and the action button talk to him
   for (const p of P.values()) if (p.umb && p.npc) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d <= 1.8 && d < bd) { bd = d; best = { id: 'umbman', type: 'umb', npc: p, label: 'คุยกับลุงชัย (ซื้อร่ม)', icon: '☂️', x: p.x, y: p.y, r: 1.8, area: here }; } }
+  for (const n of STAFF) if (n.som && !somOff(n) && areaOf(n.rx, n.ry)?.id === here) { const d = Math.hypot(n.rx - m.x, n.ry - m.y); if (d <= 1.3 && d < bd) { bd = d; best = { id: 'som', type: 'som', npc: n, label: 'คุยกับลุงสมชาย', icon: '🧓', x: n.rx, y: n.ry, r: 1.3, area: here }; } }   // 🧓 he has no spot of his own (stands between the doctor and a bed)
   if (here === 'town' && FBALL && zoneOf(m.x, m.y) === 'field') { const d = Math.hypot(FBALL.rx - m.x, FBALL.ry - (m.y - .1)); if (d <= 1.25 && d < bd + .6) { bd = d; best = { id: 'fbball', type: 'ball', icon: '⚽', label: '⚽ เตะ!' }; } }   // ⚽ near the ball: the action button kicks it
   // vegetable fields laid out in a home yard
   const ya = AREA[here];
@@ -2696,6 +2697,7 @@ function onAction() {
     return strike();
   }
   if (near.type === 'umb') return talkToTown(near.npc);
+  if (near.type === 'som') return somTalk(near.npc);
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'detc') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'clue', i: near.i }); }
   if (near.type === 'note') return dialog({ name: near.label, face: null, lines: [near.text], choices: [{ label: '👌 โอเค', fn: dialogClose }] });   // a plain readable sign
@@ -2913,7 +2915,7 @@ function draw(t) {
     }
     if (isNear) { ctx.fillStyle = 'rgba(255,201,77,.35)'; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, TS * .85, TS * .4, 0, 0, 7); ctx.fill(); ctx.stroke(); }
   }
-  if (near?.type === 'umb') { const u = near.npc, px = (u.rx ?? u.x) * TS + X, py = (u.ry ?? u.y) * TS + Y, pr = 1 + Math.sin(t / 220) * .06; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .05, TS * .75 * pr, TS * .38 * pr, 0, 0, 7); ctx.stroke(); }
+  if (near?.type === 'umb' || near?.type === 'som') { const u = near.npc, px = (u.rx ?? u.x) * TS + X, py = (u.ry ?? u.y) * TS + Y, pr = 1 + Math.sin(t / 220) * .06; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .05, TS * .75 * pr, TS * .38 * pr, 0, 0, 7); ctx.stroke(); }
   if (near?.type === 'deliver') { const px = near.x * TS + X, py = near.y * TS + Y; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .2, TS * .9, TS * .45, 0, 0, 7); ctx.stroke(); }
   const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
@@ -9489,6 +9491,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09somfix', d: '9 ธ.ค.', items: ['🐞 แก้แล้ว: ในโรงพยาบาลกดปุ่มคุยกับลุงสมชายไม่ได้ (ปุ่มไปเลือกหมอ/เตียงแทน)'] },
   { v: '2026-12-09suea2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: เสือ นักสืบเดช ช่างภาพโฟกัส (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09tui2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: พี่ตุ๋ย ลุงสัป ช่างเปี๊ยก (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09yen2', d: '9 ธ.ค.', items: ['🧍 หลวงพ่อเย็นภาพใหม่: ถือลูกประคำ (ตอนคุย + รูปหน้า)'] },

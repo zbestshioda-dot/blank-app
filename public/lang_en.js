@@ -15787,4 +15787,5 @@ Object.assign(window.LT_EN, {"ชื่อใหม่ (2–16 ตัวอั�
 Object.assign(window.LT_EN, {"รัศมีทอง": "Golden Halo"});
 Object.assign(window.LT_EN, {"◂ ซ่อน": "◂ Hide", "📋 สถานะ {} ▸": "📋 Status {0} ▸"});
 Object.assign(window.LT_EN, {"เฟรมเรทอัตโนมัติ": "Auto frame rate", "🎞️ ล็อกเฟรมเรท": "🎞️ Frame rate lock", "30 = ลื่นสม่ำเสมอ เครื่องไม่ร้อน": "30 = steady, phone stays cool", "อัตโนมัติ": "Auto", "ล็อก {} FPS": "Locked {0} FPS"});
+Object.assign(window.LT_EN, {"คุยกับลุงสมชาย": "Talk to Uncle Somchai"});
 window.LT_RESET?.();
