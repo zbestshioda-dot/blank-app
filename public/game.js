@@ -343,7 +343,7 @@ const SEAT_IN = {
   mcloud:  { side: [0, .5, .3], front: [0, .45, .32], back: [0, .45, .32] },
   mcarpet: { side: [0, .4, 0], front: [0, .38, 0], back: [0, .38, 0] },
   mbroom:  { side: [0, .3, .55], front: [0, .08, .5], back: [0, .3, .5] },
-  mlotus:  { side: [0, .26, .55], front: [0, .26, .55], back: [0, .26, .5] },
+  mlotus:  { side: [0, .26, .55], front: [0, .26, .55], back: [0, .26, .5], cut: [[0, .5], [.2, .45], [.3, .39], [.4, .52], [.5, .41], [.6, .52], [.7, .39], [.8, .45], [1, .5]] },   // cut: the front petals' tips (x, y from the top) instead of a straight line
   mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3] },
   msaucer: { side: [0, .24, .5], front: [0, .24, .5], back: [0, .24, .5], glass: .45 },
   mduck:   { side: [-.06, .25, .5], front: [0, .4, .62], back: [0, .22, .5] },
@@ -353,7 +353,10 @@ function drawSeated(p, so, px, py, k, view, faceLeft) {
   drawVeh(p.veh, view, faceLeft, px, py, G.shop?.vehicles?.[p.veh]?.aura);
   drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? -1 : 1) * c[0] * w : 0), py - c[1] * h, k, view, 0, faceLeft);
   if (so.glass) { ctx.save(); ctx.globalAlpha = so.glass; ctx.beginPath(); ctx.rect(px - w, py - h * 1.2, w * 2, h * (1.2 - c[2])); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore(); }   // 🛸 the glass dome over the pilot
-  ctx.save(); ctx.beginPath(); ctx.rect(px - w, py - c[2] * h, w * 2, c[2] * h + TS * .3); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore();   // the vehicle's lower part over the legs
+  ctx.save(); ctx.beginPath();
+  if (so.cut) { const x0 = px - w / 2, y0 = py + TS * .06 - h; so.cut.forEach(([u, v], i) => ctx[i ? 'lineTo' : 'moveTo'](x0 + u * w, y0 + v * h)); ctx.lineTo(x0 + w, py + TS * .4); ctx.lineTo(x0, py + TS * .4); ctx.closePath(); }   // 🪷 follow the petals
+  else ctx.rect(px - w, py - c[2] * h, w * 2, c[2] * h + TS * .3);
+  ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore();   // the vehicle's lower part over the legs
 }
 function drawRide(p, v, px, py, k, view, dir) {
   const faceLeft = dir === 'left', t = performance.now();
