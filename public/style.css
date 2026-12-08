@@ -3096,3 +3096,6 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 /* 🧩 job part picture (assets/parts.webp), glow = rarity colour */
 .ptA{display:inline-block;background:url(assets/parts.webp?v=2) no-repeat}
 .ptA-y{filter:drop-shadow(0 0 2px #ffc93a) drop-shadow(0 0 1px #ffc93a)}.ptA-p{filter:drop-shadow(0 0 2px #b25cff) drop-shadow(0 0 1px #b25cff)}.ptA-r{filter:drop-shadow(0 0 2px #ff3b3b) drop-shadow(0 0 1px #ff3b3b)}
+/* 🎨 new painted faces in old round-face spots (login cast, story intro, quest list) */
+.storyPic .dlgPic,#heroCast .dlgPic{border-radius:50%!important;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.3)!important}
+.qitem .em .dlgPic,.questPop .dlgPic{position:static!important;transform:none!important;margin:0!important;border-radius:10px!important;box-shadow:none!important}

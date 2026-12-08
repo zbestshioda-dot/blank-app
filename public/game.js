@@ -690,7 +690,7 @@ function introWake(ov) {
   const show = () => {
     if (i >= L.length) return introDone();
     const [f, t, b] = L[i], fs = /^[a-z]/.test(f) && FACES ? faceStyle(f, 88) : '';
-    ov.innerHTML = `<div class="ioTalk"><div class="storyPic">${fs ? `<i class="qface" style="${fs}"></i>` : `<span>${/^[a-z]/.test(f) ? '👩' : f}</span>`}</div><h2>${t}</h2><p>${b}</p><button type="button" class="primary">${i === L.length - 1 ? '✏️ บอกชื่อพี่ฟ้า' : 'ต่อ →'}</button></div>`;
+    ov.innerHTML = `<div class="ioTalk"><div class="storyPic">${picOf(t) ? dlgFace('pic:' + picOf(t), null, 88) : fs ? `<i class="qface" style="${fs}"></i>` : `<span>${/^[a-z]/.test(f) ? '👩' : f}</span>`}</div><h2>${t}</h2><p>${b}</p><button type="button" class="primary">${i === L.length - 1 ? '✏️ บอกชื่อพี่ฟ้า' : 'ต่อ →'}</button></div>`;
     ov.querySelector('button').onclick = () => { FX.play('click'); i++; show(); };
   }; show();
 }
@@ -7005,8 +7005,8 @@ function faceStyle(f, px) {
 // ---- login screen: townsfolk to meet, falling petals, live online count
 function buildCast() {
   const box = document.getElementById('heroCast'); if (!box || !FACES) return;
-  const cast = [['office_f', 'นภา'], ['fisher_m', 'น้าเล็ก'], ['doctor_f', 'หมอแพร'], ['chef_m', 'เชฟหมี'], ['mprang_happy', 'มะปราง'], ['rider_m', 'พี่ต่อ'], ['farmer_f', 'ข้าวหอม'], ['police_f', 'ดาบสมศรี']], n = Object.keys(FACES.faces).length, px = innerWidth <= 860 ? 42 : 58;
-  box.innerHTML = cast.map(([f, nm]) => { const st = faceStyle(f, px); return st ? `<div class="cm"><i class="qface" style="${st}"></i>${nm}</div>` : ''; }).join('');
+  const cast = [['office_f', 'นภา', 'napa'], ['fisher_m', 'น้าเล็ก', 'lek'], ['doctor_f', 'หมอแพร', 'prae'], ['chef_m', 'เชฟหมี', 'mee'], ['mprang_happy', 'มะปราง', 'mprang'], ['rider_m', 'พี่ต่อ', 'tor'], ['farmer_f', 'ข้าวหอม', 'khaohom'], ['police_f', 'ดาบสมศรี', 'somsri']], n = Object.keys(FACES.faces).length, px = innerWidth <= 860 ? 42 : 58;
+  box.innerHTML = cast.map(([f, nm, k]) => { const st = faceStyle(f, px); return PICS_ORDER.includes(k) ? `<div class="cm">${dlgFace('pic:' + k, null, px)}${nm}</div>` : st ? `<div class="cm"><i class="qface" style="${st}"></i>${nm}</div>` : ''; }).join('');
 }
 (function loginFx() {
   const cv = document.getElementById('petals'), login = document.getElementById('login'); if (!cv || !login) return;
@@ -7032,7 +7032,7 @@ function buildCast() {
 })();
 fetch('assets/portraits.json?v=6').then(r => r.json()).then(j => { FACES = j; buildCast(); }).catch(() => { });
 fetch('assets/anime.json?v=2').then(r => r.json()).then(j => { ANI = j; buildCast(); }).catch(() => { });
-const faceHtml = (type, px = 46, alt) => { const g = QUEST_GIVER[type], st = faceStyle(alt || g?.f, px) || faceStyle(g?.f, px); return st ? `<i class="qface" style="${st}"></i>` : ''; };
+const faceHtml = (type, px = 46, alt) => { const g = QUEST_GIVER[type], pk = picOf(g?.name); if (pk) return dlgFace('pic:' + pk, null, px); const st = faceStyle(alt || g?.f, px) || faceStyle(g?.f, px); return st ? `<i class="qface" style="${st}"></i>` : ''; };
 function questPop(type, title, line, reward) {
   const g = QUEST_GIVER[type]; if (!g || !FACES) return;
   document.querySelector('.questPop')?.remove();
@@ -8162,7 +8162,7 @@ function storyLogPanel(p) {   // 📜 read a story back from the start
 }
 const stTxt = l => String(l).replace(/<\/?b>/g, '').replace(/\{n\}/g, me?.name || '');
 const folkById = id => FOLKS?.find(f => f.id === id);
-const folkFace = (f, px = 66) => dlgFace(f.face || (picOf(f.name) ? 'pic:' + picOf(f.name) : NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell
+const folkFace = (f, px = 66) => dlgFace((picOf(f.name) ? 'pic:' + picOf(f.name) : f.face) || (NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell
 function itemWhere(id) {
   const it = G?.items?.[id]; if (!it) return 'ตลาดกลาง / แผงลอย';
   if ((G.cstore?.items || []).includes(id)) return 'ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง';
@@ -8765,7 +8765,7 @@ function journalPanel(p) {
     const r = f.req, have = Math.min(me.inv?.[r.item] || 0, r.n), on = open === f.id, nm = f.name.replace(/ \(.*\)$/, '');
     return `<div class="jEntry${r.done ? ' done' : ''}${on ? ' on' : ''}" data-m='${JSON.stringify({ fn: 'jOpen', id: on ? '' : f.id })}'>
       <div class="jHead"><i>${r.done ? '✅' : '❗'}</i><b>${esc(r.title)}</b></div>
-      ${on ? `<div class="jBody"><div class="jStory">${dlgFace(f.face) || ''}<p>${esc(r.story)}</p></div>
+      ${on ? `<div class="jBody"><div class="jStory">${folkFace(f, innerWidth <= 600 ? 96 : 120) || ''}<p>${esc(r.story)}</p></div>
         <div class="jGoal">▶ นำ ${reqTxt(r)} ไปให้${esc(nm)} ${r.done ? '' : `<span>(${have}/${r.n})</span>`}</div>
         <div class="jMeta">${r.done ? '✅ ทำเสร็จแล้ววันนี้' : `📍 ${esc(f.doing || '')} · 🔎 หาได้ที่${whereGet(r.item)}`}</div>
         <div class="jMeta">🎁 รางวัล ${money(r.pay)} · 💞 ความสนิท +4</div></div>` : ''}
@@ -9493,6 +9493,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09face3', d: '9 ธ.ค.', items: ['🎨 รูปหน้าชาวเมืองเป็นรูปใหม่ทุกที่: รายชื่อชาวเมือง เนื้อเรื่อง บันทึกคำขอ เควสต์ประจำวัน', '🎨 ฉากเปิดเกม (พี่ฟ้า) และหน้าเข้าเกมใช้รูปใหม่แล้ว'] },
   { v: '2026-12-09bug3', d: '9 ธ.ค.', items: ['🐛 ลุงสมชายย้ายมายืนทางเดินหน้าหมอแพร คุยได้แล้ว ไม่ทับเตียงคนไข้', '🐛 รูปข้าว ข้าวโพด พริก ทุเรียน ในเมนูบนมือถือไม่เพี้ยนแล้ว (คมขึ้นด้วย)', '🐛 ธีม Royal: แถบสถานะไม่ยาวเต็มจอบังตัวละครแล้ว'] },
   { v: '2026-12-09om2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 2 คน: พี่โอห์ม (เซลล์รถ) คุณนิด (ธนาคาร) (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09muk2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: คุณแพรว (คอนโด) น้องมุก พี่แบงค์ (ตอนคุย + รูปหน้า)'] },
@@ -12712,7 +12713,7 @@ const STORY = () => [
 function showStory(i) {
   const st = STORY(); storyStep = i; const [f, title, b0] = st[i], body = tr(b0).replace('{n}', `<b>${esc(me?.name || tr('คุณ'))}</b>`).replace('{m}', money(me?.money || 0)), face = /^[a-z]/.test(f) && FACES ? faceStyle(f, 96) : '';
   $('#tut').classList.remove('hidden');
-  $('#tutBody').innerHTML = `<div class="storyPic">${face ? `<i class="qface" style="${face}"></i>` : `<span>${/^[a-z]/.test(f) ? '🙂' : f}</span>`}</div><h2>${esc(title)}</h2><p>${body}</p><div class="dots">${st.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
+  $('#tutBody').innerHTML = `<div class="storyPic">${picOf(title) ? dlgFace('pic:' + picOf(title), null, 96) : face ? `<i class="qface" style="${face}"></i>` : `<span>${/^[a-z]/.test(f) ? '🙂' : f}</span>`}</div><h2>${esc(title)}</h2><p>${body}</p><div class="dots">${st.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
   $('#tutNext').textContent = i === st.length - 1 ? 'ไปกันเลย! →' : 'ต่อ →'; $('#tutSkip').textContent = 'ข้ามเรื่อง';
 }
 function endStory() { storyStep = -1; $('#tutSkip').textContent = 'ข้าม'; showTut(0); }
