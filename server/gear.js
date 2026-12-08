@@ -16,9 +16,9 @@ const TYPES = { pick: { name: 'อีเต้อ', icon: '⛏️', price: 500, 
   reel: { name: 'รอกเบ็ด', icon: '🎣', price: 300, fam: 'fish', img: 1 } };
 for (const [c, [name, icon]] of Object.entries(TOOLS)) TYPES[c] = { name, icon, price: 300, fam: c, career: c, img: 1 };   // every career has art in public/assets/tools/ · the starter: cheap, so a newcomer can start working
 const FAMS = [...new Set(Object.values(TYPES).map(t => t.fam))];
-// 🧩 each family's part picture: cell in public/assets/parts.webp (tools/build_parts.py); families not listed keep the old gear-pile sprite
-const PART_ART = { chef: 0, mechanic: 1, detective: 2, bartender: 3, photographer: 4, doctor: 5, fish: 6, courier: 7, rider: 7, teacher: 8, rancher: 10, shaman: 12,
-  police: 13, mine: 14, merchant: 15, thug: 16, monk: 17, templeboy: 17, undertaker: 17, brahmin: 17 };
+// 🧩 each family's part picture: cell in public/assets/parts.webp (tools/build_parts.py)
+const PART_ART = { chef: 0, mechanic: 1, detective: 2, bartender: 3, photographer: 4, doctor: 5, fish: 6, courier: 7, teacher: 8, police: 13, mine: 14, merchant: 15, thug: 16,
+  office: 18, beggar: 19, cashier: 20, rider: 21, monk: 22, templeboy: 23, undertaker: 24, brahmin: 25, rancher: 26, shaman: 27 };   // 9 workshop, 10 farming, 11 fashion, 12 fortune, 17 temple: spare
 const COLORS = { g: ['เทา', '⚪'], y: ['เหลือง', '🟡'], p: ['ม่วง', '🟣'], r: ['แดง', '🔴'] };
 const PART_R = { g: 1, y: 3, p: 4, r: 5 };   // part rarity → frame color / tag on the client
 const COLOR_P = [['g', .7], ['y', .2], ['p', .08], ['r', .02]];

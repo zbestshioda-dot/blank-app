@@ -1,12 +1,12 @@
 """Upgrade-part pictures, one per job (lifetown-job-parts-pack zip, transparent 256 px; kept out of the repo).
-    python3 tools/build_parts.py <folder with items_256/>
-Out: public/assets/parts.webp — 18 cells of 96 px in a row, in the pack's order (index = `pa` in server/gear.js PART_ART).
+    python3 tools/build_parts.py <folder with items_256/> [more folders…]   (all packs: part_01..part_28)
+Out: public/assets/parts.webp — one 96 px cell per part of 96 px in a row, in the pack's order (index = `pa` in server/gear.js PART_ART).
 The rarity colour (grey/yellow/purple/red) is a glow added by CSS (.ptA-y …), so one picture serves all 4 colours."""
 import glob, os, sys
 from PIL import Image
 N = 96
-files = sorted(glob.glob(os.path.join(sys.argv[1], 'items_256', 'part_*.png')))
-assert len(files) == 18, files
+files = sorted((f for d in sys.argv[1:] for f in glob.glob(os.path.join(d, 'items_256', 'part_*.png'))), key=os.path.basename)
+assert [int(os.path.basename(f)[5:7]) for f in files] == list(range(1, len(files) + 1)), files   # no gaps: the index is the cell
 out = Image.new('RGBA', (N * len(files), N))
 for i, f in enumerate(files):
     im = Image.open(f).convert('RGBA'); im = im.crop(im.getbbox()); im.thumbnail((N - 6, N - 6), Image.LANCZOS)

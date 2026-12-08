@@ -8890,7 +8890,7 @@ function catchPop(id, first, kg, pb) {
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
-const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.pa !== undefined) return `<i class="ptA ptA-${id.slice(-1)}" style="width:${h}px;height:${h}px;background-size:${18 * h}px ${h}px;background-position:-${it.pa * h}px 0"></i>`;   // 🧩 the job's own part picture, glow = rarity colour
+const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.pa !== undefined) return `<i class="ptA ptA-${id.slice(-1)}" style="width:${h}px;height:${h}px;background-size:${28 * h}px ${h}px;background-position:-${it.pa * h}px 0"></i>`;   // 🧩 the job's own part picture, glow = rarity colour
   if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 // 🎒 item grade 1–5: its own rarity (fish, pets…), else by value
 const itemGrade = id => { const it = G.items[id] || {}, b = it.base || 0; return it.rar || it.pr || (b >= 500000 ? 5 : b >= 50000 ? 4 : b >= 2000 ? 3 : b >= 200 ? 2 : 1); };
@@ -9488,7 +9488,7 @@ function makeDrag(e, key) {
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
   { v: '2026-12-09tachie6', d: '9 ธ.ค.', items: ['🧍 ภาพครึ่งตัวใหม่อีก 6 คน: ลุงทุ่ง อาจารย์ใหญ่สมศรี โค้ชบิ๊ก พี่ข้าวหอม ลุงสมชาย ลุงชัยคนขายร่ม', '🖼️ แก้รูปหน้าเล็กของเจ๊แอนกับช่างโตที่โชว์เป็นพี่โจ้'] },
-  { v: '2026-12-09parts', d: '9 ธ.ค.', items: ['🧩 ชิ้นส่วนอัปเกรดอุปกรณ์มีรูปใหม่ตามอาชีพแล้ว (มีดเชฟ ประแจช่าง แว่นขยายนักสืบ ฯลฯ) สีแสงรอบรูปบอกระดับ เทา/เหลือง/ม่วง/แดง (ไม่มีไอคอนเล็กมุมรูปแล้ว)'] },
+  { v: '2026-12-09parts', d: '9 ธ.ค.', items: ['🧩 ชิ้นส่วนอัปเกรดอุปกรณ์มีรูปใหม่ของตัวเองครบทุกอาชีพ (มีดเชฟ ประแจช่าง แว่นขยายนักสืบ บาตรพระ ฯลฯ) สีแสงรอบรูปบอกระดับ เทา/เหลือง/ม่วง/แดง (ไม่มีไอคอนเล็กมุมรูปแล้ว)'] },
   { v: '2026-12-08tachie', d: '8 ธ.ค.', items: ['🧍 ชาวเมือง 51 คนมีภาพใหม่! เวลาคุยจะยืนครึ่งตัวเต็มจอ ไม่มีกรอบ และเปลี่ยนสีหน้าได้ 4 แบบ (ยิ้ม/ดีใจ/ตกใจ/จริงจัง) ตามประโยค', '🖼️ รูปหน้าในรายชื่อชาวเมืองเปลี่ยนเป็นภาพใหม่ด้วย', '👩 เจ๊แอน (บาร์) กับช่างโต (โรงช่างคราฟ) มีรูปวาดแล้ว'] },
   { v: '2026-12-08stfold', d: '8 ธ.ค.', items: ['📋 แถบสถานะ (บัพ/ป่วย/พร/บุญ) พับเก็บได้แล้ว: กด ◂ ซ่อน ให้เหลือปุ่มเล็ก 📋 กดอีกทีเพื่อเปิด (จำไว้ให้)'] },
   { v: '2026-12-08mounts', d: '8 ธ.ค.', items: ['🪄 เปิดขายแล้ว! พาหนะลอยฟ้า 9 แบบ ที่โชว์รูมรถ แท็บ 🪄 (ใช้เพชร ไม่ต้องมีใบขับขี่): เป็ดมงกุฎ ไม้กวาดเวท โฮเวอร์บอร์ด พรมวิเศษ กระบองหงอคง กระบี่บิน ดอกบัวทอง เมฆทอง จานบินจิ๋ว'] },
