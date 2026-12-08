@@ -29,7 +29,7 @@ COLS, ROWS, CELL = 10, 6, 256
 # face centre (x, y in the 768 px picture) where the skin guess hit a hand, arm or chest instead (checked by eye)
 FACE = {'dam': (384, 182), 'choei': (397, 160), 'james': (397, 212), 'tui': (371, 182), 'fah': (461, 200), 'chantra': (384, 222),
         'poom': (371, 215), 'phupha': (397, 198), 'piak': (371, 160), 'muk': (371, 218), 'thung': (255, 135)}
-FACE512 = {'yen': (253, 95)}   # same, for the 512 px manhwa pictures
+FACE512 = {'yen': (253, 95), 'dam': (258, 100)}   # same, for the 512 px manhwa pictures
 MOODS = 'nhsa'
 
 
