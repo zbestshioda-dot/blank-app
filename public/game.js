@@ -7182,7 +7182,7 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai', 'เจ๊แอน': 'ann', 'ช่างโต': 'to', 'ลุงทุ่ง': 'thung', 'อาจารย์ใหญ่สมศรี': 'deansomsri', 'โค้ชบิ๊ก': 'big' };
 const PICS_V = 11;
 // 🧍 half-body pictures, 4 moods each, no frame (assets/tachie/<key>_<n|h|s|a>.webp, tools/build_tachie.py)
-const TC_V = 4, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
+const TC_V = 5, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
   'prae', 'mee', 'tor', 'ek', 'ann', 'nan', 'juk', 'fah', 'to', 'pong', 'chantra', 'mali', 'phupha', 'daeng', 'oh', 'saijai', 'keng', 'somsri', 'prasert', 'fon', 'poom', 'praeshop', 'boon', 'sri',
   'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid', 'khaohom', 'umbrella', 'somchai', 'thung', 'deansomsri', 'big']);
 const tcSrc = (k, m) => `assets/tachie/${k}_${m}.webp?v=${TC_V}`;
@@ -9487,6 +9487,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09tcfix', d: '9 ธ.ค.', items: ['🛠️ พี่โจ้กับพี่ตุ๋ยตอนพูดประชดโจร ใช้หน้ายิ้มมุมปากแทนท่าปลดเสื้อ'] },
   { v: '2026-12-09manhwa2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่สไตล์มังฮวาอีก 4 คน: หลวงพ่อเย็น ลุงสัป แม่หมอจันทรา น้องเก่ง (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09manhwa1', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่สไตล์มังฮวา 4 คน: พี่โจ้ เมย์ พี่ตุ๋ย หมอแพร (ตอนคุย + รูปหน้า)'] },
   { v: '2026-12-09meenew', d: '9 ธ.ค.', items: ['👨‍🍳 เชฟหมีมีภาพใหม่ หล่อขึ้น! (ตอนคุย + รูปหน้าในรายชื่อ)'] },

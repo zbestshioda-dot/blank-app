@@ -58,6 +58,7 @@ def main(src):
         if not files: continue   # pack not in this folder: keep what is already built
         assert len(files) == 4, (cid, files)
         ims = [Image.open(f).convert('RGBA') for f in files]
+        if key in ('joe', 'tui'): ims[3] = ims[1]   # their 04 is a shirt-off pose: [a] lines are sneers at crooks, use the smirk
         boxes = [im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox() for im in ims]
         box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
         for m, im in zip(MOODS, ims):
