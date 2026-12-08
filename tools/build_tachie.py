@@ -29,7 +29,8 @@ COLS, ROWS, CELL = 10, 6, 256
 # face centre (x, y in the 768 px picture) where the skin guess hit a hand, arm or chest instead (checked by eye)
 FACE = {'dam': (384, 182), 'choei': (397, 160), 'james': (397, 212), 'tui': (371, 182), 'fah': (461, 200), 'chantra': (384, 222),
         'poom': (371, 215), 'phupha': (397, 198), 'piak': (371, 160), 'muk': (371, 218), 'thung': (255, 135)}
-FACE512 = {'yen': (253, 95), 'dam': (258, 100)}   # same, for the 512 px manhwa pictures
+FACE512 = {'yen': (253, 95), 'dam': (258, 100), 'joe': (525, 300)}   # same, for the 512 px manhwa pictures
+HEAD = {'joe': 600}   # head-icon crop size where the picture is a chest-up close-up (px in that picture)
 MOODS = 'nhsa'
 
 
@@ -58,14 +59,14 @@ def main(src):
         if not files: continue   # pack not in this folder: keep what is already built
         assert len(files) == 4, (cid, files)
         ims = [Image.open(f).convert('RGBA') for f in files]
-        if key in ('joe', 'tui'): ims[3] = ims[1]   # their 04 is a shirt-off pose: [a] lines are sneers at crooks, use the smirk
+        if key == 'tui': ims[3] = ims[1]   # his 04 is a shirt-off pose: [a] lines are sneers at crooks, use the smirk
         boxes = [im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox() for im in ims]
         box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
         for m, im in zip(MOODS, ims):
             p = os.path.join(OUT, f'{key}_{m}.webp'); im.crop(box).save(p, 'WEBP', quality=88, alpha_quality=90, method=6); total += os.path.getsize(p)
         arr = np.asarray(ims[0]); cx, cy = head_box(arr[..., 3], arr[..., :3])
         cx, cy = (FACE if ims[0].height == 768 else FACE512).get(key, (cx, cy))
-        s = 300 * ims[0].height // 768
+        s = HEAD.get(key, 300 * ims[0].height // 768)
         crop = ims[0].crop((cx - s // 2, cy - int(s * .48), cx + s // 2, cy + s - int(s * .48))).resize((CELL, CELL), Image.LANCZOS)
         i = ORDER.index(key); x, y = (i % COLS) * CELL, (i // COLS) * CELL
         cell = Image.new('RGBA', (CELL, CELL), (233, 233, 238, 255)); cell.alpha_composite(crop); sheet.paste(cell, (x, y))
