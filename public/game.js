@@ -346,7 +346,7 @@ const SEAT_IN = {
   mlotus:  { side: [0, .16, .55], front: [0, .16, .55], back: [0, .16, .5] },
   mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3] },
   msaucer: { side: [0, .24, .5], front: [0, .24, .5], back: [0, .24, .5], glass: .45 },
-  mduck:   { side: [-.06, .4, .38], front: [0, .3, .62], back: [0, .3, .45] },
+  mduck:   { side: [-.06, .4, .38], front: [0, .4, .62], back: [0, .3, .45] },
 };
 function drawSeated(p, so, px, py, k, view, faceLeft) {
   const c = so[view] || so.side, h = vehH(p.veh, view), w = (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS * (VEH_SCALE[p.veh] || 1);
@@ -4448,12 +4448,21 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
         ctx.fillStyle = `rgba(255,252,180,${(life * .85).toFixed(2)})`; ctx.beginPath(); ctx.arc(qx, qy, TS * .08 * life, 0, 7); ctx.fill();
       } else if (au === 'sparkle') {
         _auStar4(qx, qy, TS * .17 * life, q.s + age * 2, `rgba(95,235,255,${(life * .85).toFixed(2)})`);
-      } else if (au === 'coin') {
-        _auStar4(qx, qy + age * TS * .12, TS * .13 * life, q.s, `rgba(255,215,70,${(life * .8).toFixed(2)})`);
+      } else if (au === 'coin') {   // 🪙 coins dropped behind you bounce and glint
+        const bz = Math.abs(Math.sin(age * 7 + q.s)) * TS * .16 * life;
+        _auCoin(qx, qy + age * TS * .2 - bz, TS * .12 * (.6 + life * .4), q.s + t / 120, life);
+        if ((q.s * 10 | 0) % 2) _auStar4(qx + TS * .1, qy - bz - TS * .1, TS * .12 * life, q.s, `rgba(255,248,200,${(life * .9).toFixed(2)})`);
       }
     }
   }
   const pulse = 1 + Math.sin(t / 340) * .07, rx = TS * .54 * pulse, ry = TS * .2 * pulse;
+  if (au === 'coin') {   // 👑 the priciest aura: a turning golden sunburst + glow under the feet
+    const g = ctx.createRadialGradient(px, py, 0, px, py, TS * 1.1); g.addColorStop(0, 'rgba(255,230,120,.55)'); g.addColorStop(.5, 'rgba(255,190,40,.22)'); g.addColorStop(1, 'rgba(255,170,0,0)');
+    ctx.save(); ctx.translate(px, py); ctx.scale(1, .36); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, TS * 1.1, 0, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter'; ctx.rotate(t / 1600);
+    for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillStyle = `rgba(255,215,90,${(i % 2 ? .18 : .32) * pulse})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(TS * (i % 2 ? .8 : 1.15), -TS * .09); ctx.lineTo(TS * (i % 2 ? .8 : 1.15), TS * .09); ctx.fill(); }
+    ctx.restore();
+  }
   const col = au === 'sakura' ? '255,130,185' : au === 'firefly' ? '205,255,105' : au === 'sparkle' ? '95,230,255' : au === 'coin' ? '255,200,50' : null;
   const h0 = (t * .14) % 360;
   ctx.fillStyle = col ? `rgba(${col},.22)` : `hsla(${h0},95%,65%,.24)`;
@@ -4490,11 +4499,22 @@ function drawWalkAuraFront(p, px, py, t) {
       const a = baseT * 2.1 + i * 2.09;
       _auStar4(px + Math.cos(a) * TS * .52, py - TS * (.38 + i * .28) + Math.sin(a * 2) * TS * .08, TS * .17, a, `hsla(${(baseT * 140 + i * 120) % 360},95%,68%,.9)`);
     }
-  } else if (au === 'coin') {
-    for (let i = 0; i < 3; i++) {
-      const ph = (baseT * .85 + i * .33) % 1, a = i * 2.09 + baseT * 1.1;
-      const al = ph < .15 ? ph / .15 : ph > .8 ? (1 - ph) / .2 : 1;
-      _auCoin(px + Math.cos(a) * TS * (.36 + ph * .22), py - TS * (.25 + ph * 1.0), TS * .13, baseT * 6 + i * 1.3, al * .92);
+  } else if (au === 'coin') {   // 👑 coins gush up from the feet and rain back down, golden rings rise, glints around the head
+    for (let i = 0; i < 2; i++) {
+      const ph = (baseT * .7 + i * .5) % 1;
+      ctx.strokeStyle = `rgba(255,214,80,${((1 - ph) * .7).toFixed(2)})`; ctx.lineWidth = Math.max(1.5, TS * .06 * (1 - ph));
+      ctx.beginPath(); ctx.ellipse(px, py - TS * ph * 1.5, TS * (.55 - ph * .15), TS * (.2 - ph * .05), 0, 0, 7); ctx.stroke();
+    }
+    for (let i = 0; i < 7; i++) {
+      const ph = (baseT * .9 + i / 7) % 1, side = i % 2 ? 1 : -1, sp = .25 + (i * .37 % 1) * .5;
+      const al = ph < .1 ? ph / .1 : ph > .85 ? (1 - ph) / .15 : 1;
+      _auCoin(px + side * sp * ph * TS * 1.1, py - TS * (.3 + 4.2 * ph * (1 - ph) * (1 + (i % 3) * .2)), TS * (.12 + (i % 3) * .02), baseT * 7 + i, al);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const tw = Math.pow(Math.max(0, Math.sin(baseT * 4.2 + i * 1.9)), 3); if (tw < .1) continue;
+      const a = i * 1.57 + baseT * .8;
+      _auStar4(px + Math.cos(a) * TS * .5, py - TS * (1.1 + (i % 2) * .35) + Math.sin(a) * TS * .1, TS * .24 * tw, a, `rgba(255,240,170,${tw.toFixed(2)})`);
     }
   }
   ctx.restore();
