@@ -2497,16 +2497,16 @@ const VEHICLES = {   // bought at the car showroom; ride outdoors (🛵 button) 
   mlimo:   { name: 'ลิมูซีนนายกเมือง', icon: '🏛️', price: 0, speed: 2.3, kind: 'car', aura: '#ffd34d', hidden: 1, mayor: 1 },   // 🏛️ only the elected mayor drives it, for the term (server/mayorperk.js)
   spider:  { name: 'สไปเดอร์ขาวทองคำ', icon: '🏎️', gem: 650, speed: 2.3, kind: 'car', license: 'driving', aura: '#ffd34d' },
   sleigh:  { name: 'รถเลื่อนซานต้า', icon: '🛷', gem: 600, speed: 1.6, kind: 'moto', aura: '#ff4d4d', until: XMAS_END },   // 🎄 limited, no licence needed
-  // 🪄 fancy mounts (tools/add_mounts.py): 🔒 admin try-out for now (hidden + adm: given to admins at login; drop both to sell), 💎 only, float a little above the road, no licence, no passenger
-  mduck:   { name: 'เป็ดเหลืองยักษ์ใส่มงกุฎ', icon: '🦆', gem: 800, speed: 2.0, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#ffe04a' },
-  mbroom:  { name: 'ไม้กวาดเวทมนตร์', icon: '🧹', gem: 900, speed: 2.1, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#ffb347' },
-  mhover:  { name: 'โฮเวอร์บอร์ดนีออน', icon: '🛹', gem: 900, speed: 2.15, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#3fd8ff' },
-  mcarpet: { name: 'พรมวิเศษลอยฟ้า', icon: '🧞', gem: 1000, speed: 2.1, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#ff5a7a' },
-  mstaff:  { name: 'กระบองทองหงอคง', icon: '🐒', gem: 1100, speed: 2.15, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#ffcc33' },
-  msword:  { name: 'กระบี่บินเซียน', icon: '🗡️', gem: 1200, speed: 2.2, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#9fe8ff' },
-  mlotus:  { name: 'ดอกบัวทองลอยฟ้า', icon: '🪷', gem: 1200, speed: 2.1, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#ffa0c8' },
-  mcloud:  { name: 'ก้อนเมฆสีทอง', icon: '☁️', gem: 1500, speed: 2.2, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#fff0b0' },
-  msaucer: { name: 'จานบิน UFO จิ๋ว', icon: '🛸', gem: 1800, speed: 2.25, kind: 'moto', mount: 1, hidden: 1, adm: 1, aura: '#b48cff' },
+  // 🪄 fancy mounts (tools/add_mounts.py): 💎 only, float a little above the road, no licence, no passenger
+  mduck:   { name: 'เป็ดเหลืองยักษ์ใส่มงกุฎ', icon: '🦆', gem: 800, speed: 2.0, kind: 'moto', mount: 1, aura: '#ffe04a' },
+  mbroom:  { name: 'ไม้กวาดเวทมนตร์', icon: '🧹', gem: 900, speed: 2.1, kind: 'moto', mount: 1, aura: '#ffb347' },
+  mhover:  { name: 'โฮเวอร์บอร์ดนีออน', icon: '🛹', gem: 900, speed: 2.15, kind: 'moto', mount: 1, aura: '#3fd8ff' },
+  mcarpet: { name: 'พรมวิเศษลอยฟ้า', icon: '🧞', gem: 1000, speed: 2.1, kind: 'moto', mount: 1, aura: '#ff5a7a' },
+  mstaff:  { name: 'กระบองทองหงอคง', icon: '🐒', gem: 1100, speed: 2.15, kind: 'moto', mount: 1, aura: '#ffcc33' },
+  msword:  { name: 'กระบี่บินเซียน', icon: '🗡️', gem: 1200, speed: 2.2, kind: 'moto', mount: 1, aura: '#9fe8ff' },
+  mlotus:  { name: 'ดอกบัวทองลอยฟ้า', icon: '🪷', gem: 1200, speed: 2.1, kind: 'moto', mount: 1, aura: '#ffa0c8' },
+  mcloud:  { name: 'ก้อนเมฆสีทอง', icon: '☁️', gem: 1500, speed: 2.2, kind: 'moto', mount: 1, aura: '#fff0b0' },
+  msaucer: { name: 'จานบิน UFO จิ๋ว', icon: '🛸', gem: 1800, speed: 2.25, kind: 'moto', mount: 1, aura: '#b48cff' },
   heli:    { name: 'เฮลิคอปเตอร์ส่วนตัว', icon: '🚁', admin: 1, gem: 10000, speed: 2.4, kind: 'heli', license: 'driving', aura: '#ffd34d', fly: 1 },   // admin: only admins see / buy it
   ufo:     { name: 'ยาน UFO', icon: '🛸', hidden: 1, adm: 1, speed: 2.6, kind: 'heli', aura: '#7dffb0', fly: 1 },   // 👽 admin-only for now (given at login, never sold)
   heli2:   { name: 'เฮลิคอปเตอร์ VIP น้ำเงิน', icon: '🚁', admin: 1, gem: 2000, speed: 2.6, kind: 'heli', license: 'driving', aura: '#6aa8ff', fly: 1 },
