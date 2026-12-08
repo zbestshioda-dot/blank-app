@@ -339,12 +339,12 @@ const SEAT_IN = {
   etaen:  { side: [.1, .26, .45], front: [0, .26, .45], back: [0, .3, .55] },
   // 🪄 fancy mounts (tools/add_mounts.py): stand on / sit in them; glass = the dome redrawn see-through over the rider (× its alpha)
   msword:  { side: [.1, .5, 0], front: [0, .45, 0], back: [0, .3, 0] },
-  mstaff:  { side: [0, .55, 0], front: [0, .3, 0], back: [0, .3, 0] },
+  mstaff:  { side: [0, .55, 0], front: [0, .5, 0], back: [0, .5, 0] },
   mcloud:  { side: [0, .5, .3], front: [0, .45, .32], back: [0, .45, .32] },
   mcarpet: { side: [0, .55, 0], front: [0, .62, 0], back: [0, .62, 0] },   // stand in the middle of the carpet, not on its front fringe
   mbroom:  { side: [0, .3, .55], front: [0, .08, .5], back: [0, .3, .5] },
   mlotus:  { side: [0, .26, .55], front: [0, .26, .55], back: [0, .26, .5], cut: [[0, .5], [.2, .45], [.3, .39], [.4, .52], [.5, .41], [.6, .52], [.7, .39], [.8, .45], [1, .5]] },   // cut: the front petals' tips (x, y from the top) instead of a straight line
-  mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3] },
+  mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3], cut: { front: [[0, .35], [.25, .35], [.3, .5], [.7, .5], [.75, .35], [1, .35]] } },
   msaucer: { side: [0, .24, .5], front: [0, .24, .5], back: [0, .24, .5], glass: .45 },
   mduck:   { side: [-.06, .25, .5], front: [0, .4, .62], back: [0, .22, .5], cut: { side: [[0, .55], [.4, .55], [.5, .5], [.55, .47], [.65, .45], [.8, .47], [.85, .5], [1, .45]], front: [[0, .62], [.12, .6], [.18, .5], [.2, .35], [.25, .22], [.35, .15], [.5, .13], [.65, .15], [.75, .22], [.8, .35], [.82, .5], [.88, .6], [1, .62]], back: [[0, .6], [.15, .55], [.3, .5], [.5, .48], [.7, .5], [.85, .55], [1, .6]] } },
 };
