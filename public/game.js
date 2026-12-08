@@ -341,7 +341,7 @@ const SEAT_IN = {
   msword:  { side: [.1, .5, 0], front: [0, .45, 0], back: [0, .3, 0] },
   mstaff:  { side: [0, .55, 0], front: [0, .3, 0], back: [0, .3, 0] },
   mcloud:  { side: [0, .5, .3], front: [0, .45, .32], back: [0, .45, .32] },
-  mcarpet: { side: [0, .4, 0], front: [0, .38, 0], back: [0, .38, 0] },
+  mcarpet: { side: [0, .55, 0], front: [0, .62, 0], back: [0, .62, 0] },   // stand in the middle of the carpet, not on its front fringe
   mbroom:  { side: [0, .3, .55], front: [0, .08, .5], back: [0, .3, .5] },
   mlotus:  { side: [0, .26, .55], front: [0, .26, .55], back: [0, .26, .5], cut: [[0, .5], [.2, .45], [.3, .39], [.4, .52], [.5, .41], [.6, .52], [.7, .39], [.8, .45], [1, .5]] },   // cut: the front petals' tips (x, y from the top) instead of a straight line
   mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3] },
