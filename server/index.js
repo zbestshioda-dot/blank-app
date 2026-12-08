@@ -12,7 +12,7 @@ const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
-const DOCFEE = require('./docfee'), WWRIDE = require('./wwride'), TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
+const DOCFEE = require('./docfee'), WWRIDE = require('./wwride'), MPERK = require('./mayorperk'), TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
 const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each NPC sounds different (ELEVENLABS_VOICE_<group> / ELEVENLABS_VOICES override)
   m: ['pNInz6obpgDQGcFmaJgB', 'CwhRBWXzGAHq8TQ4Fs17', 'IKne3meq5aSn9XLyUdCD', 'N2lVS1w4EtoT3dr4eOWO', 'cjVigY5qzO86Huf0OWal', 'onwK4e9ZLuTAKqWW03F9', 'VR6AewLTigWG4xSOukaG', 'ErXwobaYiN019PkySvjV', 'yoZ06aMxZJJ28mfd3POQ', 'GBv7mTt0atIp3Br8iCZE'],
   f: ['21m00Tcm4TlvDq8ikWAM', 'cgSgspJ2msm6clMCkdW9', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
@@ -2621,10 +2621,10 @@ function mayorRoll() {
     if (win) {
       const o = accounts.get(win.l);
       mayor = { l: win.l, n: o?.name || win.n, pol: '', terms: old && old.l === win.l ? (old.terms || 1) + 1 : 1, at: now(), ann: '', annD: '', salD: '', mod: 1, ml: [] };
-      for (const l of [old?.l, win.l]) { const x = l && accounts.get(l); if (x?.ws) markMe(x); }   // helper rights move with the seat
+      for (const l of [old?.l, win.l]) { const x = l && accounts.get(l); if (x) MPERK.syncLimo(x, isMayor(x), D.VEHICLES); if (x?.ws) markMe(x); }   // helper rights and the 🏛️ limousine move with the seat
       feed(`🏛️ ผลเลือกตั้ง: ${mayor.n} ได้เป็นนายกเมืองคนใหม่ ด้วย ${win.vt} คะแนนเสียง!`);
       if (o?.ws) toast(o, `คุณได้เป็นนายกเมือง! เปิดแอป 🏛️ เลือกนโยบายและรับเงินเดือนได้เลย · ได้สิทธิ์ 🛡️ ผู้ช่วยดูแลตลอดวาระ (เตะ/ปิดเสียงมั่วเกิน ${SF.MAYOR_MOD_MAX} ครั้ง/ชม. สิทธิ์ถูกถอดทันที)`, '🏛️');
-    } else if (old) { mayor = null; feed('🏛️ สิ้นสุดวาระนายกเมือง ไม่มีผู้ชนะการเลือกตั้งรอบนี้ ตำแหน่งว่างลง'); const x = accounts.get(old.l); if (x?.ws) markMe(x); }
+    } else if (old) { mayor = null; feed('🏛️ สิ้นสุดวาระนายกเมือง ไม่มีผู้ชนะการเลือกตั้งรอบนี้ ตำแหน่งว่างลง'); const x = accounts.get(old.l); if (x) MPERK.syncLimo(x, false, D.VEHICLES); if (x?.ws) markMe(x); }
     sendRoster();
   }
   elect = { cy, c: {} }; gdirty();
@@ -7022,7 +7022,7 @@ function outfitOf(a) {
 function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || []).includes(f.id) || f.locked && isAdmin(a)) ? f.id : -1; }
 function pubInfo(a) {
   return { id: a.id, name: a.name, av: a.avatar, c: a.career, lv: lvl(a), dz: (a.dz || []).map(() => '🤒'),   // which disease it is: only the patient knows (a doctor reads the symptoms)
-    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
+    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: isMayor(a) ? 1 : 0, pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
     of: outfitOf(a), pp: Math.min(3, GR.best(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', fl: FLY.flying(a, isAdmin) ? 1 : 0, veh: a.ride || '', vc: VP.hueOf(a), ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, vl: VIP.lvOf(a.paidThb), vg: VIP.glowOn(a, now()) ? 1 : 0, fc: castPub(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
 }
 // others see you fishing: 1 waiting, 2 a bite, 3 fighting a fish
@@ -7255,6 +7255,7 @@ function login(ws, m, pre, gNew) {
   { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }
     if (FH.give(a, Math.floor(Math.random() * D.HOME_STYLES.length)) && !a.yfreeEver) { a.yfreeEver = 1; starterYard(a); } a.sd = true; }   // no home yet: a free small home (a bed inside, 2 veg plots)
   if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];
+  MPERK.syncLimo(a, isMayor(a), D.VEHICLES);   // 🏛️ the mayor's limousine: only while in office
   if (isAdmin(a)) {   // 👽 admin-only pets and vehicles, and one of each new egg once (to try the hatching before eggs go on sale)
     for (const [id, p] of Object.entries(D.PETS)) if (p.adm && !(a.pets || []).includes(id)) a.pets = [...(a.pets || []), id];
     for (const [id, v] of Object.entries(D.VEHICLES)) if (v.adm && !(a.vehicles || []).includes(id)) a.vehicles = [...(a.vehicles || []), id];

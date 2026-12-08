@@ -124,6 +124,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   B('kitchen', 'b_kitchen', 13, 45, { label: 'ครัวใหญ่', icon: '🍳', st: 'kitchen' });
   B('rider', 'b_rider2', 20, 45, { label: 'ศูนย์ไรเดอร์', icon: '🛵', st: 'rider' });
   B('fishstall', 'b_fishstall', 24, 55, { label: 'ร้านขายปลา', icon: '🐟', deco: true });      // the club's fish counter         // the fishing club's hut by the lake
+  B('mayorhome', 'b_mayorhome', 33, 56, { label: 'บ้านพักนายกเมือง', icon: '🏛️', deco: true });   // 🏛️ the elected mayor's residence on the lawn by the lake piers (user-picked spot)
   B('fashion', 'b_boutique', 6, 30, { label: 'ร้านแฟชั่น', icon: '👕', st: 'fashion' });
   // 🎰 the casino: the landmark at the head of the town square (north side, east of the north road); its door opens onto the square
   B('casino', 'b_casino', 52, 24, { label: 'คาสิโน Lifetown', icon: '🎰', st: 'casino', layout: 'casino', late: 4 });
@@ -2487,6 +2488,7 @@ const VEHICLES = {   // bought at the car showroom; ride outdoors (🛵 button) 
   porsche: { name: 'คลาสสิกเงินยวง', icon: '🚗', gem: 450, speed: 2.2, kind: 'car', license: 'driving', aura: '#cfe3ff' },
   jag:     { name: 'คลาสสิกเขียวมรกต', icon: '🚗', gem: 500, speed: 2.2, kind: 'car', license: 'driving', aura: '#3fe08a' },
   limo:    { name: 'ลีมูซีนดำ', icon: '🚘', gem: 550, speed: 2.2, kind: 'car', license: 'driving', aura: '#e8d9a8' },
+  mlimo:   { name: 'ลิมูซีนนายกเมือง', icon: '🏛️', price: 0, speed: 2.3, kind: 'car', aura: '#ffd34d', hidden: 1, mayor: 1 },   // 🏛️ only the elected mayor drives it, for the term (server/mayorperk.js)
   spider:  { name: 'สไปเดอร์ขาวทองคำ', icon: '🏎️', gem: 650, speed: 2.3, kind: 'car', license: 'driving', aura: '#ffd34d' },
   sleigh:  { name: 'รถเลื่อนซานต้า', icon: '🛷', gem: 600, speed: 1.6, kind: 'moto', aura: '#ff4d4d', until: XMAS_END },   // 🎄 limited, no licence needed
   heli:    { name: 'เฮลิคอปเตอร์ส่วนตัว', icon: '🚁', admin: 1, gem: 10000, speed: 2.4, kind: 'heli', license: 'driving', aura: '#ffd34d', fly: 1 },   // admin: only admins see / buy it

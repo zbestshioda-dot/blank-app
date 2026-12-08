@@ -1069,7 +1069,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0 });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -4522,6 +4522,7 @@ function drawPlayer(p, X, Y, t) {
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
   if (!fo?.high && !fo?.swim) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); sunShadow(px, py, TS * 1.5, rx); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
+  if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, performance.now(), RV ? (view === 'side' ? 1.25 : .8) : 0);   // 🏛️ the elected mayor: gold ring + gold flames
   const fk = fo && fo.s.k, fcol = fo && (fo.car || RIDE_COL[(+String(p.fn).split(':')[1] || 0) % RIDE_COL.length]);
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (RV) {
@@ -4542,6 +4543,7 @@ function drawPlayer(p, X, Y, t) {
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (aura) drawAura(px, py, H, now0, true, gold);
+  if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, now0, 0, true);   // 🏛️ the front flames over the body
   if ((p.of === 'alien' || p.of === 'alien2') && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
   if (!lying && !sitting && !fo) drawFTool(p, px, py, H, dir);
   const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
@@ -5678,7 +5680,7 @@ const KEEPERS = [   // shopkeepers, each matching their painted portrait (NPC_FA
 ];
 function staffGreet(n) {
   const t = performance.now(); if (t - n.greetT < 20000) return;
-  n.greetT = t; if (n.his) n.cur = n.his[Math.floor(Math.random() * n.his.length)]; n.bubble = me?.crook ? SARC_OPEN[Math.random() * SARC_OPEN.length | 0].replace(/^\[\w\]/, '') : n.line(me).trim(); n.bt = t + 5000;
+  n.greetT = t; if (n.his) n.cur = n.his[Math.floor(Math.random() * n.his.length)]; n.bubble = me?.crook ? SARC_OPEN[Math.random() * SARC_OPEN.length | 0].replace(/^\[\w\]/, '') : n.line(me).trim(); if (!me?.crook && P.get(myId)?.mayo && Math.random() < .6) n.bubble = MAYOR_HI[Math.random() * MAYOR_HI.length | 0]; n.bt = t + 5000;   // 🏛️ the town greets its mayor
 }
 $('#keyHint').onclick = () => { FX.play('click'); openPanel({ kind: 'keys' }); };
 let NAME_MODE = 'all'; try { NAME_MODE = localStorage.getItem('lt_names') || 'all'; } catch { }
@@ -7259,6 +7261,7 @@ function misReadyWatch() {
   clearTimeout(misReadyT); const w = misWait(); if (!w || me.mis) return;
   misReadyT = setTimeout(() => { if (me && !me.mis && !misWait()) { FX.play('chime'); toast('มีภารกิจใหม่แล้ว! ไปรับได้ที่ NPC อาชีพของคุณ', '📋'); } }, w * 1000 + 300);
 }
+const MAYOR_HI = ['สวัสดีท่านนายก! 🙇', 'ท่านนายกมาแล้ว! ยินดีต้อนรับ 🏛️', 'ขอบคุณที่ดูแลเมืองนะท่านนายก 🙏', 'ท่านนายกแวะมาเยี่ยม ดีใจจัง ✨'];
 function talkTo(n, st) {
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'talk' });
   const now = performance.now(), quick = now - (talkedAt[n.id] || -1e9) < 90000; talkedAt[n.id] = now;
@@ -9421,6 +9424,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-08mayorvip', d: '8 ธ.ค.', items: ['🏛️ บ้านพักนายกเมือง ตั้งริมทะเลสาบข้างท่าเรือ', '🚘 นายกเมืองที่ชนะเลือกตั้งได้ขับ ลิมูซีนนายก (ทองทั้งคัน) ตลอดวาระ', '✨ นายกเมืองมีวงทองใต้เท้า เปลวไฟทองลุกรอบตัว และชาวเมืองทักทาย "สวัสดีท่านนายก!"'] },
   { v: '2026-12-08wwfoot', d: '8 ธ.ค.', items: ['🐺 คืนหมาป่า: คนที่เข้าร่วมต้องวิ่งหนีด้วยเท้า ขี่รถไม่ได้ (เดิมขี่รถหนีจนหมาป่าตามไม่ทัน)', '🪵 แก้ชื่อบนป้ายไม้ในหน้าคุยกับ NPC ให้อ่านง่าย'] },
   { v: '2026-12-08uiwood', d: '8 ธ.ค.', items: ['🪵 หน้าตาใหม่: หัวหน้าต่างเป็นป้ายไม้ทาสีแบบร้านไทย', '🎨 ทุกหน้าต่างใช้สีชุดเดียวกัน: ขอบน้ำตาลเข้ม กระดาษครีม ปุ่มสีดาวเรือง/ใบตอง/พริก', '📜 แผงสถานะ แชท และแถบข่าวเป็นสีเดียวกันหมด'] },
   { v: '2026-12-08golden', d: '8 ธ.ค.', items: ['🌇 ช่วงเย็น (4-6 โมงเย็น) แสงทองส่องเฉียงเข้าเมือง เงาทอดยาว', '👤 ตัวละครมีเงาทอดตามแดดเหมือนตึกกับต้นไม้', '🛣️ ถนนกับทางเท้ามีรายละเอียด: รอยร้าว คราบน้ำมัน ใบไม้ร่วง'] },
@@ -11417,10 +11421,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-fetch('assets/atlas.json?v=v62').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v63').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v62';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v63';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -12088,6 +12092,29 @@ function sunShadow(px, py, H, w) {
   const v = sunVec(); if (v.day < .05 || FX_LOW) return;
   const L = H * Math.hypot(v.k, v.d) * (1 + v.gold * .7), a = Math.atan2(v.d, v.k);
   ctx.save(); ctx.translate(px, py); ctx.rotate(a); softShadow(L * .45, 0, L * .55, Math.max(w, TS * .2) * .9, .26 * v.day); ctx.restore();
+}
+// 🏛️ the elected mayor: a gold ring on the floor (sparks running round it) and gold flames licking up around them (or their car: car = its half-width in tiles)
+function drawMayorFx(px, py, H, t, car, front) {
+  const rx = TS * (car || .5), ry = rx * (car ? .28 : .34), lo = FX_LOW || ECO, pul = .8 + Math.sin(t / 420) * .2;
+  ctx.save();
+  if (!front) {
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 * pul; ctx.drawImage(glowImg('255,170,40', 24), px - rx * 1.4, py - ry * 1.7, rx * 2.8, ry * 3.4);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.lineWidth = Math.max(3, TS * .085); ctx.strokeStyle = 'rgba(120,70,8,.85)'; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();   // a dark rim so it reads on snow too
+  ctx.lineWidth = Math.max(2, TS * .05); ctx.strokeStyle = `rgb(255,${200 + pul * 30 | 0},70)`; ctx.stroke();
+  ctx.lineWidth = Math.max(1, TS * .018); ctx.strokeStyle = 'rgba(255,248,210,.9)'; ctx.beginPath(); ctx.ellipse(px, py - ry * .06, rx * .97, ry * .9, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+  const sp = glowImg('255,236,160', 8); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < (lo ? 3 : 6); i++) { const a = t / 600 + i * Math.PI * 2 / (lo ? 3 : 6), s = TS * .1; ctx.drawImage(sp, px + Math.cos(a) * rx - s, py + Math.sin(a) * ry - s, s * 2, s * 2); }
+  }
+  // flames: gold-orange tongues rising from the ring, shrinking and fading as they climb (drawn solid so they show on light ground)
+  ctx.globalCompositeOperation = 'source-over';
+  const fl = glowImg('255,150,20', 16, 16, [[0, 1, '255,240,150'], [.35, .9, '255,196,50'], [.7, .45], [1, 0]]), n = lo ? 10 : 22, Hh = car ? TS * 1.1 : H * .85;
+  for (let i = 0; i < n; i++) {
+    const ph = (t / (800 + (i % 4) * 90) + i * .618) % 1, a = i * 2.39996; if (!car && (Math.sin(a) > 0) !== !!front) continue;   // front half after the body, back half behind it
+    const x = px + Math.cos(a) * rx * 1.02 + Math.sin(t / 260 + i) * TS * .05, y = py + Math.sin(a) * ry - ph * Hh * (.7 + (i % 3) * .15);
+    const w = TS * .13 * (1 - ph * .55), h = w * 2.8; ctx.globalAlpha = (1 - ph) * (front ? .6 : .95); ctx.drawImage(fl, x - w, y - h, w * 2, h * 2);
+  }
+  ctx.restore();
 }
 // ☁️ cloud shadows: 3 big soft blue shadows drifting slowly across the town in the daytime (same picture as the contact shadows)
 function drawClouds(X, Y, night) {
