@@ -3155,7 +3155,7 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 @keyframes lbCov{80%{opacity:1}to{transform:rotateY(-180deg);opacity:0}}
 .lbook.cov .lbBody{animation:lbSlide 1s .45s cubic-bezier(.45,.05,.4,1) both}
 .lbook.cov .lbOpen{-webkit-mask:linear-gradient(90deg,transparent 50%,#000 50%) 50% 0/200% 100% no-repeat;mask:linear-gradient(90deg,transparent 50%,#000 50%) 50% 0/200% 100% no-repeat;animation:lbReveal 1s .45s linear both}
-.lbook.cov .lbTabs,.lbook.cov .lbNav{animation:lbFade .4s 1.3s both}
+.lbook.cov .lbTabs,.lbook.cov .lbNav,.lbook.cov .lbX{animation:lbFade .4s 1.3s both}
 @keyframes lbSlide{from{transform:translateX(-20.75%)}}
 @keyframes lbReveal{0%,48%{-webkit-mask-position:50% 0;mask-position:50% 0}52%,to{-webkit-mask-position:100% 0;mask-position:100% 0}}
 @keyframes lbFade{from{opacity:0}}

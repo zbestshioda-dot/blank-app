@@ -7686,7 +7686,7 @@ function lbPaginate(blocks, g) {
   if (cur.length || !pages.length) flush();
   return pages;
 }
-const lbCell = (on, gold, pic, name) => `<div class="fbook ${on ? 'got' : 'lbSil'}${gold ? ' lbG' : ''}">${pic}<small>${on ? esc(name) : '???'}</small></div>`;
+const lbCell = (on, gold, pic, name) => `<div class="fbook ${on ? 'got' : 'lbSil'}${gold ? ' lbG' : ''}"${on ? ` title="${esc(name)}"` : ''}>${pic}<small>${on ? esc(name) : '???'}</small></div>`;
 function lbBlocks(t, cats) {
   const C = k => cats.find(c => c[0] === k) || [k, '', '', 0, 0], grid = (cells, cont) => ({ cells, cw: 64, ch: 76, gap: 4, cls: 'lbGrid', cont });
   if (t === 'fish') {
@@ -7696,7 +7696,7 @@ function lbBlocks(t, cats) {
   }
   if (t === 'pet') {
     const toys = Object.keys(G.arcade?.prizes || {}), pets = lbPetIds().sort((x, y) => (G.pets[x].rar || 0) - (G.pets[y].rar || 0)), ct = C('toy'), cp = C('pet');
-    return [lbH(`🧸 ตุ๊กตา ${ct[3]}/${ct[4]}`), lbS('ได้จากเคาน์เตอร์แลกรางวัล / ตู้คีบในเกมเซ็นเตอร์'), grid(toys.map(id => lbCell(lbOwn(me.pyd, id), 0, itemIco(id, 44, 38), G.items[id]?.name || '')), '🧸 ตุ๊กตา'), { br: 1 },
+    return [lbH(`🧸 ตุ๊กตา ${ct[3]}/${ct[4]}`), lbS('ได้จากเคาน์เตอร์แลกรางวัล / ตู้คีบในเกมเซ็นเตอร์'), grid(toys.map(id => lbCell(lbOwn(me.pyd, id), 0, itemIco(id, 44, 38), window.LT_LANG === 'en' ? G.items[id]?.name || '' : (G.items[id]?.name || '').replace('ตุ๊กตา', ''))), '🧸 ตุ๊กตา'), { br: 1 },
       lbH(`🐾 สัตว์เลี้ยง ${cp[3]}/${cp[4]}`), lbT(lbBar(cp[3], cp[4]), 24), grid(pets.map(id => lbCell(lbOwn(me.pets, id), G.pets[id].rar >= 4, `<canvas data-pet="${id}" width="48" height="48"></canvas>`, G.pets[id].name)), '🐾 สัตว์เลี้ยง')];
   }
   if (t === 'of') {
