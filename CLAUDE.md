@@ -13,6 +13,7 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
 - Art: follow `.claude/ART_STYLE.md` (sheet layouts, frame sizes, how to clean AI pictures, prompt skeleton).
 - Play-test in a real browser: `node tools/play.js --set career=police,virtue=1000 --out shot.png` (`--meta file.json` merges town data such as `{"gangs":[…]}`, "LOGIN" = test account) (the game ignores synthetic clicks: use `--click "css|css"` for real taps, `--hold "ArrowRight:1500" --shots 6` to walk and grab frames, `--js` to open a panel via `__lt.openPanel`) (scratch data dir, test account,
   clears the anti-bot check + tutorial with trusted clicks, prints page/server errors). Add `--phone` for a phone screen.
+- Explorer bots (bug hunt, no AI, scratch town): `node tools/explore.js --min 5 --out <scratchpad>/ex` → read only `<out>/report.md` (errors, stuck, empty menus, dead buttons, spill, jank + one screenshot each). Jank is noisy here (4 browsers on a shared CPU).
 - Character sprites: the game loads `public/assets/pchar/<sheet>.webp` (one per outfit). After any change to `pchar.webp` (add_fashion.py, dye_masks.py, …) run `python3 tools/split_pchar.py` and bump `CH_V` in `public/game.js`.
 - Room interiors are laid out in slots in declaration order; buildings added later use `late` (1, 2, …) so existing rooms keep their place.
 
