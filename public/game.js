@@ -9242,17 +9242,17 @@ function topupHtml() {
   const got = (paySel.to ? `🎁 ${esc(tn)} ได้ ` : '') + (pk.kind === 'rename' ? 'บัตรเปลี่ยนชื่อ 1 ใบ' : pk.kind === 'pass' ? 'บัตร VIP (พาสเมืองพรีเมียม)' : pk.kind === 'starter' ? `💎${pk.gems} + ไข่ ${pk.eggs} ใบ` : pk.kind === 'card' ? 'บัตรรายเดือน 💎700' : pk.kind === 'title' ? 'ฉายาพิเศษ 30 วัน' : pk.kind === 'outfit' ? ofn : '💎' + (pk.gems + (R.first && !paySel.to ? Math.round(pk.gems * R.bonus) : 0)));
   return `<h2>💎 ร้านเติมเงิน</h2>${R.sb ? '<div class="jobbox">🧪 โหมดทดสอบ (Sandbox) ไม่ตัดเงินจริง</div>' : ''}
     <div class="shopBal"><span>คุณมี <b>💎${me?.gemInf ? '∞' : (me?.gems || 0).toLocaleString()}</b></span>${R.first ? `<span class="fb">🎉 เติมครั้งแรก +${Math.round(R.bonus * 100)}%</span>` : ''}</div>
+    ${vipBox(R)}
     <div class="secT">💎 เติมเพชร</div><div class="grid2 shopG">${gems.map(card).join('')}</div>
     <div class="secT">✨ ของพิเศษ</div><div class="grid2 shopG">${special.map(card).join('')}</div>
     ${gift}${Object.keys(R.methods).length > 1 ? `<div class="secT">💳 ช่องทางชำระ</div><div class="grid2">${B('📱 พร้อมเพย์ + สลิป', { fn: 'payMethod', id: 'slip' }, paySel.m === 'slip' ? 'primary' : '')}${B('💳 บัตร / พร้อมเพย์ / วอลเล็ต (Beam)', { fn: 'payMethod', id: 'beam' }, paySel.m === 'beam' ? 'primary' : '')}</div>` : ''}${box}
     <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
     ${B(`${paySel.m === 'beam' ? '💳' : '📱'} ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
     ${paySel.m === 'beam' ? '<small style="opacity:.75">💳 ไปหน้าชำระเงินของ Beam: บัตรเครดิต/เดบิต (รวมบัตรต่างประเทศ) พร้อมเพย์ วอลเล็ต แอปธนาคาร · จ่ายเสร็จกลับเข้าเกม ของเข้าอัตโนมัติ ไม่ต้องส่งสลิป · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>' : ''}<small style="opacity:.75;${paySel.m === 'beam' ? 'display:none' : ''}">📱 สแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป · ตรวจอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
-    ${vipBox(R)}
-    <div class="secT">💱 ใช้เพชร</div>${gemSwapBox()}
-    ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
     <div class="sub" style="margin-top:6px;font-size:11.5px">การเติมเงินถือว่ายอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/refund.html" target="_blank">การคืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a></div>
-    ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}`;
+    ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}
+    <div class="secT">💱 ใช้เพชร</div>${gemSwapBox()}
+    ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}`;
 }
 // 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
 let passRes = null, passShop = false;
@@ -9618,6 +9618,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09shopord', d: '9 ธ.ค.', items: ['💎 ร้านเติมเพชรจัดใหม่: VIP อยู่บนสุด ส่วนใช้เพชรย้ายไปล่างสุด'] },
   { v: '2026-12-09paperord', d: '9 ธ.ค.', items: ['📰 หนังสือพิมพ์จัดใหม่: พาดหัวข่าวชาวเมืองอยู่บนสุด ต่อด้วยรวยที่สุด โฆษณา แล้วข่าวเมื่อวาน'] },
   { v: '2026-12-09gdis24', d: '9 ธ.ค.', items: ['⏳ กดยุบแก๊งแล้ว จะยุบจริงหลัง 24 ชม. หัวหน้ากดยกเลิกได้ สมาชิกได้แจ้งเตือนทันที', '🗄️ แอดมินกู้แก๊งที่ถูกยุบคืนได้ภายใน 30 วัน', '🐟 เอาสมุดปลาออกจากมือถือ (ดูปลาที่ตกได้ในสมุดชีวิต 📖)'] },
   { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '💎 สะสมหมวดไหนครบ ได้ตราปั๊ม + รับเพชร: ปลา 150 · สัตว์เลี้ยง 120 · ชุด 120 · ฉากจบ 60 · ความลับ 50 · ตำรา 40 · ตุ๊กตา 20 · มีของใหม่มาเพิ่ม ตรายังอยู่ สะสมครบอีกรอบรับเพิ่ม 30%', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '📖 รูปเยอะจะต่อหน้าใหม่ให้เอง แตะริบบิ้นไปหมวดที่อยากดูได้เลย · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
