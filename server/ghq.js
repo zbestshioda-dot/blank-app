@@ -23,4 +23,11 @@ function why(tiles, tx, ty, spots, others, mine) {
   if (others.some(o => near(r, o, 1))) return 'ชิดฐานแก๊งอื่นเกินไป';
   return null;
 }
-module.exports = { HQ, rect, why };
+// where you step out of an HQ: in front of its door, or the nearest free spot there (a rock or tree on that spot wedged players in)
+function exitAt(tx, ty, blocked) {
+  const x0 = tx + HQ.w / 2, y0 = ty + HQ.h + 1, c = [];
+  for (let dy = -.5; dy <= 4; dy += .5) for (let dx = -4; dx <= 4; dx += .5) c.push([x0 + dx, y0 + dy, Math.hypot(dx, dy)]);
+  const f = c.sort((p, q) => p[2] - q[2]).find(([x, y]) => !blocked(x, y));
+  return f ? { x: f[0], y: f[1] } : null;
+}
+module.exports = { HQ, rect, why, exitAt };

@@ -589,7 +589,7 @@ function exitRoom(a) {
   const room = D.roomAt(a.x, a.y);
   if (!room || Math.hypot(a.x - room.exit.x, a.y - room.exit.y) > 2.4) return;
   if (!cd(a, 'door', 1200, true)) return;
-  if (room.rk === 'ghq') { const h = [...gangs.values()].find(g => g.hq?.sl === room.gs)?.hq; return h ? teleport(a, h.tx + HQC.w / 2, h.ty + HQC.h + 1) : teleport(a, D.SPAWN.x, D.SPAWN.y); }   // 🏴 out the front of the gang's HQ on the map
+  if (room.rk === 'ghq') { const h = [...gangs.values()].find(g => g.hq?.sl === room.gs)?.hq; const e = h && GHQ.exitAt(h.tx, h.ty, D.blocked) || D.SPAWN; return teleport(a, e.x, e.y); }   // 🏴 out the front of the gang's HQ on the map
   teleport(a, room.outside.x, room.outside.y);
 }
 
@@ -895,14 +895,14 @@ function gangOp(a, m) {
   }
   if (op === 'disband') {
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏴', false);
-    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) { o.gang = ''; o.sd = true; if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบ`, '🏴'); markMe(o); } } }
+    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) { o.gang = ''; o.sd = true; if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบ`, '🏴'); markMe(o); } else if (o !== a) sysMail(o, `🏴 แก๊ง ${g.name} ถูกหัวหน้ายุบแล้ว · ตั้งแก๊งใหม่หรือขอเข้าแก๊งอื่นได้ที่เมนูแก๊ง`); } }
     const bk = Math.floor(g.bank * 0.5); a.money += bk; hqDrop(g); gangs.delete(g.id); gdirty(); markMe(a); return toast(a, `ยุบแก๊งแล้ว คืนเงินคลัง 50% (${bk.toLocaleString()} LC)`, '🏴');
   }
   if (!tm || !to) return;
   if (op === 'kick') {
     if (!staff || tm.r === 'boss' || (tm.r === 'vice' && role !== 'boss')) return toast(a, 'ไม่มีสิทธิ์ไล่คนนี้ออก', '🏴', false);
     delete g.mem[tl]; to.gang = ''; to.sd = true; gdirty(); if (to.ws && ghqStray(to)) teleport(to, D.SPAWN.x, D.SPAWN.y);
-    if (to.ws) { toast(to, `คุณถูกให้ออกจากแก๊ง ${g.name}`, '🏴', false); markMe(to); }
+    if (to.ws) { toast(to, `คุณถูกให้ออกจากแก๊ง ${g.name}`, '🏴', false); markMe(to); } else sysMail(to, `🏴 คุณถูกให้ออกจากแก๊ง ${g.name} · ขอเข้าแก๊งอื่นหรือตั้งแก๊งใหม่ได้ที่เมนูแก๊ง`);
     return markMe(a);
   }
   if (op === 'vice') {
