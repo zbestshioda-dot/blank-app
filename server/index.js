@@ -723,6 +723,12 @@ function credit(o, amount) {          // pay someone who may be offline
 const gangs = new Map();   // id -> gang; saved inside the __meta record
 let gangSeq = 1, gangsGone = [];   // gangsGone: disbanded gangs kept 30 days (gdisband.js), saved in __meta
 const GDB = require('./gdisband');
+function gangDisband(g) {   // 💥 the 24 h are up: the gang goes, members get their share
+  const a = accounts.get(g.boss) || { login: g.boss }, r = gangGone(g, a);
+  for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; o.gang = ''; o.sd = true; if (o.ws && ghqStray(o)) teleport(o, D.SPAWN.x, D.SPAWN.y); const v = r[l] ? ` · ได้เงินที่ลงไว้คืน ${money(r[l])}` : '';
+    if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบแล้ว${v}`, '🏴'); markMe(o); } else sysMail(o, `🏴 แก๊ง ${g.name} ถูกหัวหน้ายุบแล้ว${v} · ตั้งแก๊งใหม่หรือขอเข้าแก๊งอื่นได้ที่เมนูแก๊ง`); }
+}
+setInterval(() => { try { const t = now(); for (const g of [...gangs.values()]) if (GDB.due(g, t)) gangDisband(g); } catch (e) { logErr('gdisband', e); } }, 60e3).unref?.();
 function gangGone(g, a) {   // 💥 disband: half the bank back to members by what each donated, keep a copy, take the HQ down → { login: LC }
   const r = GDB.refund(g); gangsGone = GDB.archive(gangsGone, g, now(), lk(a)); hqDrop(g); gangs.delete(g.id); gdirty();
   for (const [l, v] of Object.entries(r)) { const o = accounts.get(l); if (o) { o.money += v; o.sd = true; } }
@@ -790,7 +796,7 @@ function gangView(a) {
   const rk = { boss: 0, vice: 1, mem: 2 };
   const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, dn: v.dn || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
-  return { note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, gst: g.gst || [], gfl: g.gfl || [], gwl: g.gwl || [], stMul: GST.MUL, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  return { dis: g.dis || 0, note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, gst: g.gst || [], gfl: g.gfl || [], gwl: g.gwl || [], stMul: GST.MUL, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
@@ -899,12 +905,14 @@ function gangOp(a, m) {
     for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `บ้านแก๊งอัปเป็น ${N.n}! 🎉`, '🏠'); markMe(o); } }
     return;
   }
-  if (op === 'disband') {
+  if (op === 'disband' || op === 'disundo') {   // 💥 asks for a disband in 24 h / takes it back (boss only)
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏴', false);
-    const r = gangGone(g, a);
-    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; o.gang = ''; o.sd = true; if (o === a) continue; const v = r[l] ? ` · ได้เงินที่ลงไว้คืน ${money(r[l])}` : '';
-      if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบ${v}`, '🏴'); markMe(o); } else sysMail(o, `🏴 แก๊ง ${g.name} ถูกหัวหน้ายุบแล้ว${v} · ตั้งแก๊งใหม่หรือขอเข้าแก๊งอื่นได้ที่เมนูแก๊ง`); }
-    markMe(a); return toast(a, `ยุบแก๊งแล้ว · เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้ (คุณได้ ${money(r[me] || 0)})`, '🏴');
+    if (op === 'disband' && g.dis) return toast(a, 'กดยุบไว้แล้ว รอครบ 24 ชม. (กดยกเลิกได้)', '🏴', false);
+    if (op === 'disundo' && !g.dis) return;
+    if (op === 'disband') g.dis = now() + GDB.WAIT; else delete g.dis; gdirty();
+    const msg = op === 'disband' ? `⏳ หัวหน้ากดยุบแก๊ง ${g.name} · จะยุบจริงใน 24 ชม. ถ้าไม่เห็นด้วยคุยกับหัวหน้าได้ (หัวหน้ากดยกเลิกได้)` : `↩️ หัวหน้ายกเลิกการยุบแก๊ง ${g.name} แล้ว`;
+    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; if (o.ws) { toast(o, msg, '🏴'); markMe(o); } else sysMail(o, '🏴 ' + msg); }
+    return;
   }
   if (!tm || !to) return;
   if (op === 'kick') {

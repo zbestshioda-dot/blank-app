@@ -13,3 +13,5 @@ console.log('ok gdisband');
   assert(r.g.id === 'g9' && r.g.boss === 'v' && r.g.mem.v.r === 'boss' && !r.g.mem.b && r.g.hq === null && r.g.bank === 501 && !r.g.gone && !r.g.req.length && r.lost[0] === 'b' && old.mem.b, 'revived');
   assert(R.revive(old, () => false, () => true, () => 'x').err, 'nobody left'); assert(R.revive(old, () => false, () => false).g.id === 'g5', 'id kept when free'); }
 console.log('ok revive');
+{ const R = require('./gdisband'); assert(!R.due({}, 9e15) && !R.due({ dis: 100 }, 99) && R.due({ dis: 100 }, 100), 'due'); }
+console.log('ok wait');

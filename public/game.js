@@ -6821,7 +6821,7 @@ const FN = {
   gangTab(m) { panel.gtab = m.tab; if (m.tab === 'rank' || m.tab === 'list') send({ t: 'gang', op: 'list' }); refreshPanel(true); },
   gset(m, root) { panel.gnm = root.querySelector('#gName')?.value ?? panel.gnm; Object.assign(panel, m.set); refreshPanel(true); },
   gang(m, root) {
-    const SURE = { gdparty: 'จัดปาร์ตี้หมูกระทะ ใช้เงินคลัง 5,000 LC? (วันละครั้ง)', gdsell: 'ขายของชิ้นนี้คืน? ได้เงินเข้าคลังครึ่งราคา', hqdrop: 'รื้อฐานแก๊ง? ไม่คืนเงิน', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? สมาชิกทุกคนจะออก เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
+    const SURE = { gdparty: 'จัดปาร์ตี้หมูกระทะ ใช้เงินคลัง 5,000 LC? (วันละครั้ง)', gdsell: 'ขายของชิ้นนี้คืน? ได้เงินเข้าคลังครึ่งราคา', hqdrop: 'รื้อฐานแก๊ง? ไม่คืนเงิน', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? จะยุบจริงใน 24 ชม. (ยกเลิกได้ระหว่างนั้น) · สมาชิกทุกคนจะออก เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
     if (SURE[m.op] && !confirm(SURE[m.op])) return;
     if (m.op === 'create') return send({ t: 'gang', op: 'create', name: root.querySelector('#gName')?.value ?? panel.gnm ?? '', icon: panel.gic, color: panel.gco });
     if (m.op === 'donate') return send({ t: 'gang', op: 'donate', amt: +root.querySelector('#gAmt')?.value || 0 });
@@ -9618,6 +9618,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09gdis24', d: '9 ธ.ค.', items: ['⏳ กดยุบแก๊งแล้ว จะยุบจริงหลัง 24 ชม. หัวหน้ากดยกเลิกได้ สมาชิกได้แจ้งเตือนทันที', '🗄️ แอดมินกู้แก๊งที่ถูกยุบคืนได้ภายใน 30 วัน'] },
   { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '💎 สะสมหมวดไหนครบ ได้ตราปั๊ม + รับเพชร: ปลา 150 · สัตว์เลี้ยง 120 · ชุด 120 · ฉากจบ 60 · ความลับ 50 · ตำรา 40 · ตุ๊กตา 20 · มีของใหม่มาเพิ่ม ตรายังอยู่ สะสมครบอีกรอบรับเพิ่ม 30%', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '📖 รูปเยอะจะต่อหน้าใหม่ให้เอง แตะริบบิ้นไปหมวดที่อยากดูได้เลย · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
   { v: '2026-12-09gsty', d: '9 ธ.ค.', items: ['🎨 ฐานแก๊งเปลี่ยนพื้นและผนังได้แล้ว! ลายพื้น 22 แบบ ผนัง 12 แบบ ซื้อด้วยเงินคลังแก๊ง (แก๊ง → แต่งฐาน → 🎨 พื้น/ผนัง)'] },
   { v: '2026-12-09ghqout', d: '9 ธ.ค.', items: ['🚪 ประตูฐานแก๊งมีวงไฟเรืองแสงเหมือนประตูร้าน หาทางเข้าง่ายขึ้น', '🐛 ออกจากฐานแก๊งแล้วตัวติดเดินไม่ได้: แก้แล้ว ประตูจะพาไปยืนจุดว่างที่ใกล้ที่สุดเสมอ', '💰 ยุบแก๊ง: เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้ (เดิมเข้าหัวหน้าคนเดียว)', '📬 ถูกให้ออกจากแก๊ง หรือแก๊งถูกยุบตอนไม่ได้ออนไลน์ จะได้จดหมายแจ้งในกล่องจดหมาย'] },
@@ -10204,7 +10205,7 @@ function gangPanel(p) {
       ${B('💰 บริจาคเข้าคลังแก๊ง', { fn: 'gang', op: 'donate' }, 'primary')}
       ${N ? `<div class="item" style="margin-top:10px"><div class="nm">⬆️ อัปเกรดเป็น ${N.n}<small>ใช้เงินคลัง ${money(N.cost)} ${g.bank >= N.cost ? '✅' : '❌'} · แต้มรวม ${N.pts.toLocaleString()} ${g.pts >= N.pts ? '✅' : '❌'} · รับได้ ${N.cap} คน${N.inc ? ` · รายได้ +${Math.round(N.inc * 100)}%` : ''} · พัก +${N.rest} · สมาชิกพลังงานสูงสุด +${3 * (g.lvl + 1)} เลือดสูงสุด +${2 * (g.lvl + 1)}</small></div>${B('อัปเกรด', { fn: 'gang', op: 'upgrade' }, g.role === 'boss' ? 'good' : '', g.role !== 'boss')}</div>` : '<div class="sub">🏆 บ้านแก๊งอัปเกรดสูงสุดแล้ว</div>'}
       ${g.role === 'boss' ? `<div class="secT">✏️ เปลี่ยนชื่อแก๊ง</div><div class="rowf"><input id="gRename" maxlength="14" placeholder="ชื่อแก๊งใหม่"></div>${B('✏️ เปลี่ยนชื่อ 💎300', { fn: 'gang', op: 'rename' }, 'primary', !me.admin && (me.gems || 0) < 300)}` : ''}
-      <div class="grid2" style="margin-top:14px">${B('🚪 ออกจากแก๊ง', { fn: 'gang', op: 'leave' })}${g.role === 'boss' ? B('💥 ยุบแก๊ง', { fn: 'gang', op: 'disband' }) : ''}</div>`;
+      <div class="grid2" style="margin-top:14px">${B('🚪 ออกจากแก๊ง', { fn: 'gang', op: 'leave' })}${g.role === 'boss' ? (g.dis ? B('↩️ ยกเลิกยุบแก๊ง', { fn: 'gang', op: 'disundo' }) : B('💥 ยุบแก๊ง', { fn: 'gang', op: 'disband' })) : ''}</div>${g.dis ? `<div class="sub" style="margin-top:6px;color:#e57373">⏳ แก๊งจะถูกยุบในอีก ${Math.max(1, Math.ceil((g.dis - Date.now() - clockOff) / 36e5))} ชม.</div>` : ''}`;
   } else if (gt === 'dist') {   // 🗺️ who holds each district, the top 3, our influence
     const Dg = g.dist, st = Date.now() + clockOff < Dg.start;
     body = `<div class="sub">สมาชิกทำงาน/หาเงิน หรือเดินอยู่ในย่าน = ได้แต้มอิทธิพลให้แก๊ง (คนละไม่เกิน ${Dg.cap}/วัน · วันนี้เหลือ ${Dg.left}) · ทุกคืน 22:00 แก๊งแต้มสูงสุด (ขั้นต่ำ ${Dg.min}) ได้เป็นเจ้าถิ่น ยึดได้ไม่เกิน 2 ย่าน · หลังตัดสินแต้มลดครึ่ง · เจ้าถิ่นทำงานในย่านได้เงิน +5%${st ? '<br><b>เริ่มนับแต้ม 22:00 คืนนี้</b>' : ''}</div>`
