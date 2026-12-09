@@ -53,3 +53,7 @@ T('school step ticks for players who already graduated', () => {
   const a = { tg: { c: TG.CH.findIndex(c => c.id === 'pro'), s: {}, t0: 1 }, licenses: ['degree'] };
   const r = TG.step(a, 'q.work', 10, 2); assert.ok(r && r.got.some(s => s.id === 'school'));
 });
+T('love step ticks for players who already have a partner or are married', () => {
+  const c = TG.CH.findIndex(c => c.id === 'pro');
+  for (const x of [{ npcLove: { id: 'nuan' } }, { spouse: { login: 'b' } }]) { const a = { tg: { c, s: {}, t0: 1 }, ...x }; assert.ok(TG.step(a, 'q.work', 10, 2).got.some(s => s.id === 'love')); }
+});
