@@ -100,12 +100,16 @@ function tiles(lv, out) {
     rows.push(r); }
   return rows;
 }
-// old saves: pieces were placed in a 26x16 room / 32x26 garden at the slot's corner; now that part sits bottom-centred
+// gpv 2: old saves moved once into the bottom-centred Lv.1 part. Gangs made later had no gpv, so a restart moved their pieces
+// again (down-right, some off the room). gpv 3: no gpv = a new gang, nothing to move; gpv 2 with a piece off the room = moved twice, move back
 function migrate(g) {
-  if (g.gpv === 2) return false;
-  const [rx, ry] = fit(1, false), [yx, yy] = fit(1, true);
-  for (const p of Object.values(g.gp || {})) { const out = p[0] === 9; p[1] += out ? yx : rx; p[2] += out ? yy : ry; }
-  g.gpv = 2; return true;
+  if (g.gpv === 3) return false;
+  const gp = g.gp || {}, [rx, ry] = fit(1, false), [yx, yy] = fit(1, true);
+  const off = ([fl, x, y]) => { const [x0, y0, w, h] = fit(g.lvl, fl === 9); return x < x0 + 1 || x > x0 + w - 1 || y < y0 + 1 || y > y0 + h - 1; };
+  if (g.gpv === 2 && Object.values(gp).some(off)) for (const p of Object.values(gp)) { const out = p[0] === 9; p[1] -= out ? yx : rx; p[2] -= out ? yy : ry; }
+  for (const [k, p] of Object.entries(gp)) if (off(p)) { const [x0, y0, w, h] = fit(g.lvl, p[0] === 9);   // still off: stand it at the nearest spot inside
+    p[1] = Math.max(x0 + 1.5, Math.min(x0 + w - 1.5, p[1])); p[2] = Math.max(y0 + top(k), Math.min(y0 + h - (p[0] === 9 ? 1.6 : 1.4), p[2])); }
+  g.gpv = 3; return true;
 }
 const base = k => String(k).split('#')[0];
 // why the gang can't buy this (null = it can). Only the boss spends the bank (like upgrades and the HQ itself)

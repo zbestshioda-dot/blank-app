@@ -78,10 +78,13 @@ ok('house level: rooms grow to the whole slot, nested, door fixed', () => {
   const t = G.tiles(1, false); assert.strictEqual(t.length, 26); assert.strictEqual(t[25].slice(21, 23), 'DD'); assert.strictEqual(t[11][10], 'i'); assert.strictEqual(t[11][9], '#');
   const y = G.tiles(10, true); assert.strictEqual(y[0][0], 'T'); assert.strictEqual(y[1][1], '.');
 });
-ok('old saves move into the Lv.1 part once', () => {
-  const g = { gp: { gi01: [1, 5, 5, 0], gg01: [9, 10, 10, 1] } };
-  assert.ok(G.migrate(g)); assert.deepStrictEqual(g.gp.gi01, [1, 14, 15, 0]); assert.deepStrictEqual(g.gp.gg01, [9, 19, 22, 1]);
-  assert.ok(!G.migrate(g)); assert.deepStrictEqual(g.gp.gi01, [1, 14, 15, 0]);
+ok('migrate: new gangs untouched, pieces moved twice go back, nothing left off the room', () => {
+  const n = { lvl: 1, gp: { gi01: [1, 14, 15, 0] } }; assert.ok(G.migrate(n)); assert.deepStrictEqual(n.gp.gi01, [1, 14, 15, 0]); assert.ok(!G.migrate(n));
+  const g = { lvl: 1, gpv: 2, gp: { gi01: [1, 23, 25, 0], gw01: [9, 46, 46, 0] } }; assert.ok(G.migrate(g));
+  assert.deepStrictEqual(g.gp.gi01, [1, 14, 15, 0]); assert.deepStrictEqual(g.gp.gw01, [9, 37, 34, 0]);
+  const ok2 = { lvl: 1, gpv: 2, gp: { gi01: [1, 14, 15, 0] } }; G.migrate(ok2); assert.deepStrictEqual(ok2.gp.gi01, [1, 14, 15, 0]);
+  const far = { lvl: 1, gpv: 2, gp: { gi01: [1, 60, 60, 0] } }; G.migrate(far); const [x0, y0, w, h] = G.fit(1, false);
+  assert.ok(far.gp.gi01[1] <= x0 + w - 1 && far.gp.gi01[2] <= y0 + h - 1);
 });
 ok('no piece limit', () => { const g = { bank: 1e9, gd: Array.from({ length: 200 }, (_, i) => 'gi09#' + i) }; assert.strictEqual(G.buyWhy(g, 'boss', 'gi09'), null); });
 ok('warehouse: given once, movable, never stored/sold/bought', () => {
