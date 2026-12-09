@@ -1,6 +1,6 @@
 'use strict';
 // node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms] [--js "code run in the page"]
-//   [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide ("~css..." long-press first) · [--steps "c:css|d:a>b|t:x,y|k:Key:ms|w:ms|s:name"] in order · [--after "js"] print a value at the end
+//   [--meta gangs.json] town data ·  [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide ("~css..." long-press first) · [--steps "c:css|d:a>b|t:x,y|k:Key:ms|w:ms|s:name"] in order · [--after "js"] print a value at the end
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--tour "x,y|x,y"] one screenshot per spot (camera only, OUT_t1..) · [--noui] hide the HUD · [--size 1600x900]
 //   [--hook file.js] run `module.exports = async page => {}` after the taps (e.g. find which CSS rule wins) · [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--prof 8] CPU profile, top functions · [--cpu 4] slow the CPU down 4x like a phone
@@ -55,6 +55,10 @@ const BENCH = secs => new Promise(done => {
       for (const kv of String(set).split(',')) { const [k, v] = kv.split('='); a[k] = v === '' ? '' : v[0] === '{' ? JSON.parse(v.replace(/;/g, ',')) : v[0] === '[' ? v.slice(1, -1).split('|').filter(Boolean).map(x => isNaN(+x) ? x : +x) : isNaN(+v) ? v : +v; }   // {"a":1;"b":2} = an object (; for commas)
       if (!set.includes('created=')) a.created = 1;   // an "old" account (crimes and similar need 1 day)
       fs.writeFileSync(f, JSON.stringify(all));
+    }
+    if (arg('meta')) {   // --meta file.json: merge into the town's shared data (gangs, districts…); "LOGIN" in it = the test account
+      const f = path.join(DIR, 'players.json'), all = JSON.parse(fs.readFileSync(f)); let mt = all.find(x => x && x.login === '__meta'); if (!mt) all.push(mt = { login: '__meta' });
+      Object.assign(mt, JSON.parse(fs.readFileSync(arg('meta'), 'utf8').replace(/LOGIN/g, LOGIN))); fs.writeFileSync(f, JSON.stringify(all));
     }
     await boot();
     const b = await chromium.launch(), ctx = await b.newContext(arg('phone') ? { ...devices['Pixel 7'], ...(arg('size') ? { viewport: { width: +String(arg('size')).split('x')[0], height: +String(arg('size')).split('x')[1] } } : {}) } : { viewport: { width: +String(arg('size', '1100x650')).split('x')[0], height: +String(arg('size', '1100x650')).split('x')[1] }, deviceScaleFactor: 1 });
