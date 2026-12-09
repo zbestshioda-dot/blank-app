@@ -1173,7 +1173,7 @@ function handle(m) {
     case 'ghostride': busRide(m); break;
     case 'moment': msShow({ title: m.title, side: 1, lines: m.lines }); FX.play('chime'); break;   // ☔🌌 server/moments.js
     case 'folklove': loveScene(m); break;
-    case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms') refreshPanel(true); break;
+    case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'mscut': msCut(m); break;
     case 'msplay': FX.play('chime'); msShow({ title: m.title, bg: m.bg, lines: m.lines || [], s2opts: m.s2opts, s2: !m.s3, s3: m.s3, s3opts: m.s3opts, s3quiz: m.s3quiz, s3mg: m.s3mg, more: m.more }); break;
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
@@ -1192,7 +1192,7 @@ function handle(m) {
     case 'hgcall': hgCall(m); break;
     case 'adminroom': adminScene(m.desk); break;
     case 'hgqc': { FX.play('pop'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
-    case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook') refreshPanel(true); break;
+    case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
@@ -6099,7 +6099,7 @@ function openPanel(p) {
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
   if (!panel) FX.play('open');
-  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
 function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = TRYX = null; tryPrev(); $('#panel').classList.add('hidden'); }
@@ -6732,6 +6732,7 @@ const FN = {
   hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
   hgInvFriend(m, root) { const ph = root.querySelector('#hgInvSel')?.value; if (!ph) return toast('เลือกเพื่อนออนไลน์ก่อน', '🏚️', false); send({ t: 'haunt', op: 'pinvite', phone: ph }); },
   openEggBook() { send({ t: 'eggbook' }); openPanel({ kind: 'eggbook' }); },
+  openLBook() { send({ t: 'eggbook' }); send({ t: 'ms', a: 'view' }); openPanel({ kind: 'lbook', lb: 'id', cov: 1 }); },
   openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
   mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },
   mlBack() { mlPick.pop(); refreshPanel(true); },
@@ -7643,6 +7644,57 @@ function talkQuest(type) {
   const g = QUEST_GIVER[type], x = me.quests?.list.find(q => q.type === type) || me.wquests?.list.find(q => q.type === type); if (!g) return;
   const lines = x?.done ? [g.thx, 'มีอะไรให้ช่วยอีกก็มาบอกนะ'] : [g.ask, x ? `ฝากด้วยนะ: ${x.text} (ตอนนี้ ${x.p.toLocaleString()}/${x.n.toLocaleString()})` : 'ฝากด้วยนะ', `ทำสำเร็จ ได้รางวัล ${money(x?.reward || 0)}`];
   dialog({ name: g.name, face: g.f, lines, choices: [{ label: '📜 กลับไปหน้าเควสต์', fn: () => { dialogClose(); openPanel({ kind: 'quests' }); }, cls: 'primary' }, { label: '👋 ลาก่อน', fn: dialogClose }] });
+}
+// 📖 สมุดชีวิต: one leather book over every collection (assets/ui/book: cover, open spread, 6 ribbon tabs, 3 stamps, labels, tape)
+const LB_TABS = [['id', '🪪', 'บัตร'], ['fish', '🐟', 'ปลา'], ['pet', '🐾', 'สัตว์'], ['of', '👗', 'ชุด'], ['story', '📜', 'เรื่องราว'], ['stamp', '🏅', 'ตรา']];
+function lbCats() {
+  const fish = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr), pets = Object.keys(G.pets).filter(id => !G.pets[id].adm),
+    toys = Object.keys(G.arcade?.prizes || {}), ofs = Object.keys(G.outfitDefs || {}).filter(id => !G.outfitDefs[id].adm && (!G.outfitDefs[id].g || G.outfitDefs[id].g === me.gender)),
+    eb = EGGBOOK?.book || G.eggBook || [], ends = MSV?.endings || [];
+  return [['🐟', 'ปลา', fish.filter(([id]) => me.fishdex?.[id]).length, fish.length], ['🐾', 'สัตว์เลี้ยง', pets.filter(id => (me.pets || []).includes(id)).length, pets.length],
+    ['🧸', 'ตุ๊กตา', toys.filter(id => (me.pyd || []).includes(id)).length, toys.length], ['👗', 'ชุด', ofs.filter(id => (me.outfits || []).includes(id)).length, ofs.length],
+    ['📕', 'ตำราลับ', (me.tome || []).length, 10], ['🕵️', 'ความลับเมือง', new Set(EGGBOOK?.found || me.eggsFound || []).size, eb.length], ['🚌', 'ฉากจบสาย 99', ends.filter(e => e.name).length, ends.length]]
+    .filter(c => c[3] > 0);
+}
+const lbBar = (g, n) => `<div class="lbBar"><i style="width:${n ? Math.round(g / n * 100) : 0}%"></i></div>`;
+function lbPages(t) {
+  const cats = lbCats(), half = a => [a.slice(0, Math.ceil(a.length / 2)), a.slice(Math.ceil(a.length / 2))];
+  if (t === 'fish') {
+    const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base), dex = me.fishdex || {};
+    const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}${it.rar >= 4 ? ' lbG' : ''}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${dex[id] ? esc(it.name) : '???'}</small></div>`;
+    const [a, b] = half(all), c = cats[0];
+    return [`<h3>🐟 สมุดภาพปลา</h3><div class="sub">${c[2]}/${c[3]} ชนิด</div>${lbBar(c[2], c[3])}<div class="lbGrid">${a.map(cell).join('')}</div>`, `<div class="lbGrid">${b.map(cell).join('')}</div>${B('🎣 ดูสมุดปลาเต็ม', { fn: 'open', kind: 'phone', set: { tab: 'fish' } })}`];
+  }
+  if (t === 'pet') {
+    const toys = Object.keys(G.arcade?.prizes || {}), pets = Object.keys(G.pets).filter(id => !G.pets[id].adm).sort((x, y) => (G.pets[x].rar || 0) - (G.pets[y].rar || 0)), mine = new Set(me.pets || []), pyd = me.pyd || [];
+    return [`<h3>🧸 ตุ๊กตา ${pyd.length}/${toys.length}</h3><div class="lbGrid">${toys.map(id => `<div class="fbook ${pyd.includes(id) ? 'got' : 'lbSil'}">${itemIco(id, 44, 38)}<small>${pyd.includes(id) ? esc(G.items[id]?.name || '') : '???'}</small></div>`).join('')}</div><div class="sub">ได้จากเคาน์เตอร์แลกรางวัล / ตู้คีบในเกมเซ็นเตอร์</div>`,
+      `<h3>🐾 สัตว์เลี้ยง ${pets.filter(id => mine.has(id)).length}/${pets.length}</h3>${lbBar(pets.filter(id => mine.has(id)).length, pets.length)}<div class="lbGrid">${pets.map(id => `<div class="fbook ${mine.has(id) ? 'got' : 'lbSil'}${G.pets[id].rar >= 4 ? ' lbG' : ''}"><canvas data-pet="${id}" width="48" height="48"></canvas><small>${mine.has(id) ? esc(G.pets[id].name) : '???'}</small></div>`).join('')}</div>`];
+  }
+  if (t === 'of') {
+    const ids = Object.keys(G.outfitDefs || {}).filter(id => !G.outfitDefs[id].adm && (!G.outfitDefs[id].g || G.outfitDefs[id].g === me.gender)), own = ids.filter(id => (me.outfits || []).includes(id)), not = ids.filter(id => !own.includes(id));
+    return [`<h3>👗 ชุดที่มี ${own.length}/${ids.length}</h3>${lbBar(own.length, ids.length)}<div class="lbGrid">${own.map(id => `<div class="fbook got"><canvas data-of="${id}" data-og="${me.gender}" width="48" height="64"></canvas><small>${esc(G.outfitDefs[id].name)}</small></div>`).join('') || '<div class="sub">ยังไม่มีชุด</div>'}</div>`,
+      `<h3>❔ ยังไม่มี ${not.length}</h3><div class="lbList">${not.map(id => `<div><b>${esc(G.outfitDefs[id].name)}</b><small>${esc(G.outfitDefs[id].how || '')}</small></div>`).join('')}</div>`];
+  }
+  if (t === 'story') {
+    const row = c => `<div class="lbRow"><span>${c[0]} ${c[1]}</span><b>${c[2]}/${c[3]}</b>${lbBar(c[2], c[3])}</div>`;
+    return [`<h3>📜 เรื่องราวของเมือง</h3>${cats.slice(4).map(row).join('')}<div class="sub">ทุกเรื่องในเมืองถูกบันทึกไว้ที่นี่ ยิ่งสำรวจยิ่งเปิดหน้าใหม่</div>`,
+      `<h3>📖 เปิดอ่าน</h3><div class="lbBtns">${B('🚌 สาย 99 · สมุดฉากจบ', { fn: 'openMain' })}${B('🕵️ สมุดล่าความลับเมือง', { fn: 'openEggBook' })}${B('💞 ชาวเมือง', { fn: 'openFolks' })}</div><div class="sub">📕 ตำราลับอ่านได้ที่บอร์ดในหอสมุดเมือง</div>`];
+  }
+  if (t === 'stamp') {
+    const st = (c, i) => { const ok = c[3] && c[2] >= c[3]; return `<div class="lbStamp ${ok ? 'ok' : ''}"><img src="assets/ui/book/stamp${i % 3}.webp" alt=""><b>${c[0]} ${c[1]}</b><small>${ok ? '✅ ครบแล้ว!' : `${c[2]}/${c[3]} · ${Math.floor(c[2] / c[3] * 100)}%`}</small></div>`; };
+    const s = cats.map(st), [a, b] = half(s);
+    return [`<h3>🏅 ตราประทับ</h3><div class="sub">สะสมหมวดไหนครบ ได้ตราปั๊มลงสมุด</div><div class="lbStamps">${a.join('')}</div>`, `<div class="lbStamps">${b.join('')}</div>`];
+  }
+  const sh = { of: '', pet: '', car: '', ...(me.show || {}) }, g = cats.reduce((s, c) => s + c[2], 0), n = cats.reduce((s, c) => s + c[3], 0), done = cats.filter(c => c[2] >= c[3]).length;
+  const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title);
+  return [`<div class="lbPhoto">${showCv({ of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} }, 160, 220)}<img src="assets/ui/book/photo.webp" alt=""></div><div class="lbName"><b>${esc(me.name)}</b>${ti ? titleHtml(ti.title, ti.r) : ''}</div>`,
+    `<h3>🪪 บัตรชาวเมือง Lifetown</h3><div class="lbRow"><span>💼 อาชีพ</span><b>${esc(G.careers[me.career]?.name || 'ยังไม่มีงาน')}</b></div><div class="lbRow"><span>⭐ เลเวล</span><b>${me.lv || 1}</b></div><div class="lbRow"><span>🐟 ตกปลาไปแล้ว</span><b>${(me.stats?.fish || 0).toLocaleString()} ตัว</b></div><div class="lbRow"><span>🏅 ตราประทับ</span><b>${done}/${cats.length}</b></div>
+    <h3>📖 สมุดเต็มแล้ว ${n ? Math.floor(g / n * 100) : 0}%</h3>${lbBar(g, n)}<div class="sub">${g}/${n} อย่าง · แตะริบบิ้นด้านบนเพื่อเปิดแต่ละหมวด</div>`];
+}
+function lbookPanel(p) {
+  const t = p.lb || 'id', [L, R] = lbPages(t), cov = p.cov; p.cov = 0;
+  return `<div class="lbook${cov ? ' cov' : ''}"><div class="lbTabs">${LB_TABS.map(([k, ic, nm], i) => `<button class="lbTab${k === t ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'qtab', set: { lb: k } }))}"><img src="assets/ui/book/tab${i}.webp" alt=""><span>${ic}<small>${nm}</small></span></button>`).join('')}</div>
+    <div class="lbOpen"><div class="lbPg">${L}</div><div class="lbPg">${R}</div></div>${cov ? '<div class="lbCover"></div>' : ''}</div>`;
 }
 // 📖 fish book: every species with its sprite; ones you have not caught yet are dark silhouettes
 function fishBook() {
@@ -9494,6 +9546,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '🏅 สะสมหมวดไหนครบ ได้ตราปั๊มลงสมุด · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
   { v: '2026-12-09ghqfix', d: '9 ธ.ค.', items: ['🐛 ฐานแก๊ง: ของตกแต่งที่ขยับเองหรือหลุดออกนอกห้อง/สวน กลับมาอยู่ที่เดิมแล้ว และจะไม่ขยับเองอีก'] },
   { v: '2026-12-09sharp', d: '9 ธ.ค.', items: ['✨ ภาพทั้งเกมคมขึ้นบนมือถือ (เดิมวาดความละเอียดต่ำแล้วยืด จึงเบลอ)'] },
   { v: '2026-12-09face3', d: '9 ธ.ค.', items: ['🎨 รูปหน้าชาวเมืองเป็นรูปใหม่ทุกที่: รายชื่อชาวเมือง เนื้อเรื่อง บันทึกคำขอ เควสต์ประจำวัน', '🎨 ฉากเปิดเกม (พี่ฟ้า) และหน้าเข้าเกมใช้รูปใหม่แล้ว'] },
@@ -10848,6 +10901,7 @@ function renderPanel(p) {
     case 'folkgift': return folkGiftPanel(p);
     case 'fishrecs': return fishRecsPanel();
     case 'eggbook': return eggBookPanel();
+    case 'lbook': return lbookPanel(p);
     case 'memlock': return memLockPanel();
     case 'barber':
     case 'fashion': {
@@ -11307,7 +11361,7 @@ const PH_APPS = [
   ['ตั้งค่า', { fn: 'open', kind: 'settings' }, 9], ['รางวัล', { fn: 'open', kind: 'achv' }, 11, 'ach'],
   ['สัตว์เลี้ยง', { fn: 'open', kind: 'pets' }, 12], ['สมุดปลา', { fn: 'qtab', set: { tab: 'fish' } }, 13]];
 // the rest of the old menu, as plain apps on the last row
-const PH_MORE = [['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['เฟอร์นิเจอร์', '🛋️', { fn: 'open', kind: 'furnshop', set: { st: 'furnshop', ph: 1 } }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['จุดพลุ', '🎆', { fn: 'openFw' }, 0, 'linear-gradient(#3b2a6e,#e0508a)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
+const PH_MORE = [['สมุดชีวิต', '📖', { fn: 'openLBook' }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['เฟอร์นิเจอร์', '🛋️', { fn: 'open', kind: 'furnshop', set: { st: 'furnshop', ph: 1 } }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['จุดพลุ', '🎆', { fn: 'openFw' }, 0, 'linear-gradient(#3b2a6e,#e0508a)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
   ['กลุ่มเฟสบุ๊ค', '👥', { fn: 'fbGroup' }, 0, 'linear-gradient(#7fb0ff,#1877f2)'], ['สนับสนุน', '💖', { fn: 'qtab', set: { tab: 'support' } }, 0, 'linear-gradient(#ffd0e4,#f06b9c)'],
   ['ตู้เสื้อผ้า', '👗', { fn: 'open', kind: 'bag', set: { gtab: 'wear' } }, 0, 'linear-gradient(#ffe0f0,#c95fa0)'],
   ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'],

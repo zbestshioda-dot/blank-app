@@ -3099,3 +3099,43 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 /* 🎨 new painted faces in old round-face spots (login cast, story intro, quest list) */
 .storyPic .dlgPic,#heroCast .dlgPic{border-radius:50%!important;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.3)!important}
 .qitem .em .dlgPic,.questPop .dlgPic{position:static!important;transform:none!important;margin:0!important;border-radius:10px!important;box-shadow:none!important}
+/* 📖 สมุดชีวิต (assets/ui/book) */
+#panel.bookMode{align-items:center;background:rgba(20,12,6,.45)}
+#panel.bookMode .sheet{zoom:1;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;max-height:none!important;overflow:visible!important;width:auto!important;max-width:none!important}
+#panel.bookMode #panelX{z-index:5}
+.lbook{position:relative;width:min(1000px,96vw,calc((92vh - 70px) * 1.5));color:#4a3423;perspective:1400px}
+.lbTabs{display:flex;justify-content:center;gap:2px;position:relative;z-index:0;margin-bottom:-7%}
+.lbTab{position:relative;width:64px;height:54px;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;font-size:20px;line-height:1;padding:0!important;color:#4a3423!important;text-shadow:none!important;opacity:.85;transition:transform .15s}
+.lbTab img{position:absolute;inset:0;width:100%;height:100%}.lbTab span{position:relative;display:block;padding-top:7px}
+.lbTab small{display:block;font-size:10px;font-weight:700}
+.lbTab.on{opacity:1;transform:translateY(-6px) scale(1.08)}
+.lbOpen{position:relative;z-index:1;aspect-ratio:1200/801;background:url(assets/ui/book/open.webp) center/100% 100% no-repeat}
+.lbPg{position:absolute;top:11%;bottom:13%;overflow:auto;padding:0 6px;font-size:12.5px}
+.lbPg:first-child{left:13.5%;width:35%}.lbPg:last-child{left:51.5%;width:34.5%}
+.lbPg h3{margin:4px 0;font-size:15px;color:#6b3f1d}
+.lbPg .sub{color:#7a5a3e!important}
+.lbGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:6px 0}
+.lbGrid .fbook{background:url(assets/ui/book/slot.webp) center/100% 100% no-repeat;border:0;padding:9px 6px 8px}.lbGrid .fbook.lbG{background-image:url(assets/ui/book/slotg.webp)}
+.lbGrid .fbook canvas[data-pet]{width:40px;height:40px}.lbGrid .fbook canvas[data-of]{width:42px;height:56px;filter:none}
+.lbSil canvas,.lbSil img{filter:brightness(0) opacity(.28)!important}
+.lbBar{height:7px;background:#0001;border-radius:4px;overflow:hidden;margin:3px 0}.lbBar i{display:block;height:100%;background:linear-gradient(90deg,#e0a050,#b8652a)}
+.lbRow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:4px 0;border-bottom:1px dashed #b99a7a}.lbRow .lbBar{flex-basis:100%}
+.lbList div{padding:3px 0;border-bottom:1px dashed #d8c3a5}.lbList small{display:block;color:#8a6a4e;font-size:10.5px}
+.lbBtns{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.lbStamps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.lbStamp{text-align:center}.lbStamp img{width:84px;height:84px;filter:grayscale(1) opacity(.22)}.lbStamp.ok img{filter:none;transform:rotate(-9deg);animation:lbStampIn .35s ease-out}
+.lbStamp b,.lbStamp small{display:block}.lbStamp small{font-size:10.5px;color:#8a6a4e}
+@keyframes lbStampIn{from{transform:scale(1.6) rotate(-9deg);opacity:0}}
+.lbPhoto{position:relative;width:180px;aspect-ratio:3/4;margin:8px auto 0;transform:rotate(-2deg);filter:drop-shadow(0 3px 5px #0004)}
+.lbPhoto>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lbPhoto .showBox{position:absolute;left:10%;top:11.5%;width:81%;height:73.5%;max-width:none;overflow:hidden;margin:0;padding:0;border:0;border-radius:0;align-items:flex-end}.lbPhoto canvas{width:100%;height:100%;object-fit:cover}
+.lbName{background:url(assets/ui/book/label0.webp) center/100% 100% no-repeat;padding:16px 22px;text-align:center;margin:8px auto 0;max-width:260px}
+.lbName b{display:block;font-size:16px}
+.lbCover{position:absolute;z-index:3;top:38px;bottom:0;left:50%;width:42%;background:url(assets/ui/book/cover.webp) center/100% 100% no-repeat;transform-origin:left center;animation:lbCov .75s .2s ease-in forwards;pointer-events:none}
+@keyframes lbCov{to{transform:rotateY(-100deg);opacity:0}}
+@media (max-width:720px){
+  .lbOpen{aspect-ratio:auto;height:74vh;height:74dvh;overflow:auto;background:#f6ecd2;border:10px solid #a4632f;border-radius:14px;box-shadow:inset 0 0 24px #b8865a66;padding:12px 10px}
+  .lbPg{position:static;width:auto!important;overflow:visible}
+  .lbTabs{margin-bottom:-4px}.lbTab{width:52px;height:46px;font-size:17px}
+  .lbCover{left:4%;width:92%;top:36px}
+}
