@@ -2768,7 +2768,7 @@ function accrue(a) {
 // all six = a pet egg. Shown in place of today's quests until done. Players who started before this keep playing as they were.
 const NB = [
   { id: 'rod', ev: 'rod', n: 1, text: 'รับเบ็ดคู่ใจ (อยู่ในมือแล้ว!)', go: 'staff_fishing', money: 100 },   // v2: done at signup
-  { id: 'fish', ev: 'fish', n: 3, text: 'ตกปลา 3 ตัว (ยืนริมน้ำ กดปุ่มใหญ่)', go: 'fishclub', money: 150 },
+  { id: 'fish', ev: 'fish', n: 1, text: 'ตกปลาตัวแรก (ยืนริมน้ำ กดปุ่มใหญ่)', go: 'fishclub', money: 150 },
   { id: 'sell', ev: 'sell', n: 1, text: 'ขายปลาที่สมาคมประมง = เงินก้อนแรก!', go: 'fishclub', money: 500 },
   { id: 'chat', ev: 'chat', n: 1, text: 'ทักทายเพื่อนในแชท', money: 100 },
   { id: 'buy', ev: 'buy', n: 1, text: 'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)', go: 'cstore3', gems: 5 },
@@ -2789,9 +2789,8 @@ function nbEv(a, ev, n = 1) {
     toast(a, `🌱 ภารกิจมือใหม่สำเร็จ: ${st.text} · ได้ ${st.money ? money(st.money) : `💎${st.gems}`}`, '🌱');
     send(a, { t: 'nbstep', i });
   });
-  if (!changed) return;
-  if (NBM.eggDue(a)) { S.egg = { d: dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); send(a, { t: 'nbegg', at: S.egg.at }); }   // 🥚 hatches in 30 min – 2 h
-  nbCheckDone(a);
+  if (NBM.eggDue(a)) { S.egg = { d: dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); send(a, { t: 'nbegg', at: S.egg.at }); }   // 🥚 hatches in 30 min – 2 h (checked even when nothing moved: old 2-of-3 fish players)
+  if (changed) nbCheckDone(a);
 }
 function nbCheckDone(a) {
   const S = a.nb; if (!S || S.done) return;

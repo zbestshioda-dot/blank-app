@@ -97,7 +97,7 @@
     '🎁 กิจกรรมล็อกอิน 7 วัน: มีรางวัลรอรับ! กด ☰ เมนู แล้วเลือก 🎁 7 วัน': '🎁 7-day login event: a reward is waiting! Open ☰ Menu and pick 🎁 7 days',
     'ไม่ทราบ': 'Unknown', 'ไทย': 'Thai',
     // ── starter quests ──
-    'รับเบ็ดคู่ใจ (อยู่ในมือแล้ว!)': 'Get your fishing rod (it\'s in your hand!)', 'ตกปลา 3 ตัว (ยืนริมน้ำ กดปุ่มใหญ่)': 'Catch 3 fish (stand by the water, press the big button)',
+    'รับเบ็ดคู่ใจ (อยู่ในมือแล้ว!)': 'Get your fishing rod (it\'s in your hand!)', 'ตกปลาตัวแรก (ยืนริมน้ำ กดปุ่มใหญ่)': 'Catch your first fish (stand by the water, tap the big button)',
     'ขายปลาที่สมาคมประมง = เงินก้อนแรก!': 'Sell fish at the Fishing Club = your first money!', 'ทักทายเพื่อนในแชท': 'Say hi in the chat',
     'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)': 'Buy your first food or item (convenience store)', 'ตั้งชื่อไข่สัตว์เลี้ยง (ปลดล็อกหลังขายปลาครั้งแรก)': 'Name your pet egg (unlocks after your first fish sale)',
     'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)': 'Apply for your first job with the tool you bought (tap to walk to the staff)',

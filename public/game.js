@@ -1066,7 +1066,7 @@ function handle(m) {
       { let tutDone = false; try { tutDone = !!localStorage.getItem('lt_tut2'); } catch { } tutPending = !!(m.isNew || !tutDone); }
       $('#topupBtn').classList.remove('hidden'); $('#topupBtn').onclick = () => { FX.play('click'); openPanel({ kind: 'gems' }); }; $('#passBtn').onclick = () => FN.openPass(); $('#meGems').onclick = e => { e.stopPropagation(); FX.play('click'); openPanel({ kind: 'gems' }); };
       if (tutPending) setTimeout(() => me && (m.isNew ? showStory(0) : showTut(0)), 400);   // 📖 brand-new characters get the opening story first
-      else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
+      else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); if (nbActive() && G.nbSteps && $('#tut').classList.contains('hidden') && !panel) nbAutoGuide(); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
       break;
     case 'me': { if (!me) { try { const rc = localStorage.getItem('ltRef'); if (rc) { localStorage.removeItem('ltRef'); setTimeout(() => send({ t: 'refuse', code: rc }), 2500); } } catch { } }
@@ -1526,8 +1526,9 @@ function nbQuiet() { return nbFirstDay() && nbActive(); }   // the newcomer's fi
 const nbTapped = new Set();   // starter steps the player tapped: their buttons show at once (the list points at them)
 const NB_HUD_NAME = { runBtn: '👟 วิ่ง (กดค้าง = วิ่ง)', restBtn: '😌 พัก (นั่งพักฟื้นพลัง)', cbOpen: '💬 แชท', emoBtn: '😀 อิโมจิ' };
 let nbHudShown = null;
+const nbHudQuiet = () => nbActive() && nbDay1() && (nbFirstDay() || (me.lv || 1) < 3);   // 🌱 fewer buttons: first day, or until Lv.3 while the starter path runs
 function nbHudApply() {
-  const on = nbQuiet(), p = me?.nb?.p || [], done = !!me?.nb?.done, was = nbHudShown; nbHudShown = {};
+  const on = nbHudQuiet(), p = me?.nb?.p || [], done = !!me?.nb?.done, was = nbHudShown; nbHudShown = {};
   for (const id of Object.keys(NB_HUD)) {
     const el = $('#' + id); if (!el) continue;
     const vis = !on || hudVisible(id, p, done) || (NB_HUD[id][0] === 'cur' && nbTapped.has(NB_HUD[id][1])); nbHudShown[id] = vis;
@@ -1629,7 +1630,7 @@ const nbImg = (n, px, cls = '') => `<img class="nbI ${cls}" src="assets/nb/${n}.
 function nbTomorrowCard() {
   try { localStorage.setItem('lt_nbcard', '1'); } catch { }
   const e = me.nb?.egg, tmr = me.login?.tomorrow || 0, d = document.createElement('div'); d.className = 'hatchPop nbCard';
-  const egg = e && !e.h ? `ไข่ของคุณฟักใน ${e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'เร็วๆ นี้'}` : 'ตกปลา 3 ตัว + ขายปลา = ได้ไข่สัตว์เลี้ยง';
+  const egg = e && !e.h ? `ไข่ของคุณฟักใน ${e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'เร็วๆ นี้'}` : 'ตกปลา 1 ตัว + ขายปลา = ได้ไข่สัตว์เลี้ยง';
   d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><span>${nbImg('gift', 30)} พรุ่งนี้เข้าเกม รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี</b> + ${money(500)}</span><span>${nbImg('egg', 30)} ${egg}</span>${tmr ? `<span>${nbImg('coin', 30)} โบนัสเข้าเกม ${money(tmr)}</span>` : ''}<button class="primary">โอเค! พรุ่งนี้เจอกัน</button></div>`;
   d.onclick = () => { d.remove(); };
   document.body.appendChild(d); FX.play('chime');
@@ -1644,8 +1645,8 @@ setInterval(() => {
 // ---- NB_HUD start (pure: tools/hud.test.js reads this block)
 // a v2 newcomer's first day: which HUD buttons show. ['cur', k] = from when step k is the current one (or done);
 // ['done', k] = once step k is done; 'end' = after the whole path. Anything not listed is always shown.
-const NB_N = [1, 3, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, fish ×3, sell, chat, buy, egg name, first job)
-const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], cbOpen: ['cur', 3], emoBtn: 'end', evBtn: 'end', eyeBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end', goHomeBtn: 'end' };
+const NB_N = [1, 1, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, first fish, sell, chat, buy, egg name, first job)
+const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], phoneBtn: ['done', 2], cbOpen: ['cur', 3], emoBtn: 'end', passBtn: 'end', busBtn: 'end', spiritBtn: 'end', evBtn: 'end', eyeBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end', goHomeBtn: 'end' };
 function hudVisible(id, p, done) {
   const r = NB_HUD[id]; if (!r || done) return true;
   if (r === 'end') return false;
@@ -2215,6 +2216,7 @@ let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow2') === '1';
 // battery saver level 2 (only phones that are still slow after the 1.5x step): no light shafts, mist, fireflies, birds or
 // lamp flicker. Shadows, the day/night sky and the night lights stay: they are cheap pictures now. Remembered per phone.
 let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
+if (TOUCH_UI && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4)) FX_LOW = true;   // 📱 weak phone (≤4 GB / ≤4 cores): no mist, fog, fireflies, sparkles, petals from the start
 let dwN = 0, dwS = 0;
 // 🖼️ light pictures (computers too, 8 Dec): the phone's half-size atlas (~23 MB on the graphics card instead of ~90 MB);
 // buildings, props and cars still come sharp from their own files (assets/bld/). Laptops stuttered on the full one.
@@ -9618,6 +9620,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09nbeasy', d: '9 ธ.ค.', items: ['🎣 มือใหม่: ตกปลาแค่ตัวเดียวก็ไปขายได้เลย ได้ไข่สัตว์เลี้ยงเร็วขึ้น', '🧹 มือใหม่เห็นปุ่มน้อยลงจนถึง Lv.3 และลูกศรเหลืองพาไปภารกิจถัดไปทุกครั้งที่เข้าเกม', '📱 มือถือสเปกต่ำ: ปิดหมอก แสงวิบวับ ใบไม้ร่วงให้อัตโนมัติ เล่นลื่นขึ้น'] },
   { v: '2026-12-09fbimgfix', d: '9 ธ.ค.', items: ['🐛 แก้รูปในโพสต์ชีวิตบุ๊กขึ้นเป็นรูปของโพสต์เก่าที่ถูกลบไปแล้ว'] },
   { v: '2026-12-09shopord', d: '9 ธ.ค.', items: ['💎 ร้านเติมเพชรจัดใหม่: VIP อยู่บนสุด ส่วนใช้เพชรย้ายไปล่างสุด'] },
   { v: '2026-12-09paperord', d: '9 ธ.ค.', items: ['📰 หนังสือพิมพ์จัดใหม่: พาดหัวข่าวชาวเมืองอยู่บนสุด ต่อด้วยรวยที่สุด โฆษณา แล้วข่าวเมื่อวาน'] },
@@ -12881,14 +12884,15 @@ function btnTour(i = 0) {
   d.id = 'bTour'; d.innerHTML = `<i style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></i><div style="${below ? `top:${r.bottom + 14}px` : `bottom:${innerHeight - r.top + 14}px`};left:${clamp(r.left + r.width / 2 - 120, 8, innerWidth - 248)}px"><b>${h}</b><p>${b}</p><small>${i + 1}/${S.length} · แตะเพื่อไปต่อ</small></div>`;
   d.onclick = () => { FX.play('click'); btnTour(i + 1); }; document.body.appendChild(d);
 }
+function nbAutoGuide() { const p = me.nb.p || [], i = G.nbSteps.findIndex((st, j) => (p[j] || 0) < st.n); if (i >= 0 && nbGo(i)) setGuide(nbGo(i), false, true); }   // 🧭 yellow arrow to the next starter step
 function btnTourOnce() { try { if (localStorage.getItem('lt_btour')) return; } catch { } if (panel || !$('#tut').classList.contains('hidden')) return void setTimeout(btnTourOnce, 3000); btnTour(); }
 function endTut() {
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'tut' });
-  if (nbQuiet() && JOYFIX && TOUCH_UI && !nbMoved && (me.nb?.p?.[1] || 0) >= 3) nbStickHint();   // 🕹️ show where to drag, until the first drag (at the lake start no walk is needed yet: one hint at a time)
+  if (nbQuiet() && JOYFIX && TOUCH_UI && !nbMoved && (me.nb?.p?.[1] || 0) >= 1) nbStickHint();   // 🕹️ show where to drag, until the first drag (at the lake start no walk is needed yet: one hint at a time)
   tutPending = false; if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 600); }
   $('#tut').classList.add('hidden'); try { localStorage.setItem('lt_tut2', '1'); } catch { }
   if (tutFull) return void setTimeout(() => btnTour(), 400);   // help → วิธีเล่น: also walk through the buttons
-  if (nbActive() && G.nbSteps) { const p = me.nb.p || [], i = G.nbSteps.findIndex((st, j) => (p[j] || 0) < st.n); if (i >= 0 && nbGo(i)) setGuide(nbGo(i), false, true); }
+  if (nbActive() && G.nbSteps) nbAutoGuide();
   else if (me && me.career === 'none' && !me.rod) { setGuide('staff_fishing', true); toast('ลูกศรสีเหลืองจะพาไปหาน้าเล็ก ซื้อเบ็ดแล้วตกปลาหาเงินก้อนแรก!', '🎣'); }
   else if (me && me.career === 'none') openPanel({ kind: 'career' });
 }
@@ -13338,7 +13342,7 @@ function drawAtmos(t, night, A) {
     ctx.restore();
   }
   // leaves and petals drift down in the daytime on open maps (the temple already has its own)
-  if (night < .3 && !rain && A.id !== 'temple') {
+  if (night < .3 && !rain && !FX_LOW && A.id !== 'temple') {
     if (!ATM.leaf) ATM.leaf = Array.from({ length: ECO ? 7 : 12 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .5 + Math.random() * .7, Math.floor(Math.random() * 3)]);
     const cols = A.id === 'park' || A.id === 'housing' ? ['#ffc4d6', '#ffe0ea', '#fff3b0'] : ['#9ccc5c', '#c7d96a', '#e2b95c'];
     ctx.save();

@@ -48,6 +48,8 @@ T('realMove: ignores the spawn nudge right after login', () => {
 T('egg: needs steps 0-2', () => {
   assert.equal(N.eggDue(v2({ p: [1, 3, 0] })), false);
   assert.equal(N.eggDue(v2({ p: [1, 3, 1] })), true);
+  assert.equal(N.eggDue(v2({ p: [1, 1, 1] })), true);   // one fish is enough now
+  assert.equal(N.eggDue(v2({ p: [1, 0, 1] })), false);
 });
 T('egg out of order: chat undone still gets it, never twice', () => {
   const a = v2({ p: [1, 3, 1, 0, 0, 0] });
@@ -96,11 +98,10 @@ T('firstFish: fresh v2 only, once', () => {
   assert.equal(N.firstFish({ nb: { p: [] } }), false);
   assert.equal(N.firstFish({}), false);
 });
-T('easyFish: on until the 3-fish step is done (v2 only)', () => {
+T('easyFish: on until the first-fish step is done (v2 only)', () => {
   const a = v2(); a.nb.p = [1, 0]; a.nb.f1 = 1;
   assert.equal(N.easyFish(a), true);
-  a.nb.p[1] = 2; assert.equal(N.easyFish(a), true);
-  a.nb.p[1] = 3; assert.equal(N.easyFish(a), false);
+  a.nb.p[1] = 1; assert.equal(N.easyFish(a), false);
   assert.equal(N.easyFish({ nb: { p: [1, 0] } }), false);
 });
 T('pickFirst: the most common fish of the rarest kind up to rarity 3', () => {
