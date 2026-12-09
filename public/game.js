@@ -8648,7 +8648,7 @@ function coopHud(m) {
 }
 $('#coopLine')?.addEventListener('click', e => { e.stopPropagation(); FX.play('click'); const m = COOPV; if (m) toast(`🤝 เป้าหมายวันนี้ของทั้งเมือง: ${m.name} ให้ครบ ${m.n.toLocaleString()} ${m.unit} · ใครช่วย ${m.min} ${m.unit}ขึ้นไป ได้ 💎${m.gems} ตอนครบ · เปลี่ยนเป้าทุกวัน`, '🤝'); });
 // 💼 first job: unemployed players who finished the starter path get a line under the quests + a once-a-day nudge from พี่ฟ้า
-const FIRST_JOBS = ['courier', 'cashier', 'chef', 'mechanic', 'photographer'];
+const FIRST_JOBS = ['police', 'courier', 'chef', 'mechanic', 'photographer'];
 function jobPick() {
   const picks = FIRST_JOBS.filter(id => G.careers[id] && !(G.careers[id].need || []).length).slice(0, 4);
   dialog({ name: 'พี่ฟ้า', face: 'office_f', lines: ['[h]มีงานทำแล้วได้เงินทุกวัน เลเวลอาชีพขึ้นยิ่งได้เยอะ!', 'งานพวกนี้สมัครได้เลย ไม่ต้องมีใบอะไร เลือกมาสักงานสิจ๊ะ พี่พาเดินไปหาคนรับสมัคร'],
@@ -9648,6 +9648,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09nbpolice', d: '9 ธ.ค.', items: ['👮 มือใหม่: ภารกิจสมัครงานแรกพาไปสมัครตำรวจแทนแคชเชียร์ (เลือกงานอื่นเองได้เหมือนเดิม)'] },
   { v: '2026-12-09tguide', d: '9 ธ.ค.', items: ['📘 ใหม่! คู่มือเมือง: จบภารกิจมือใหม่แล้วจะพาลองทุกระบบในเมืองทีละบท (งาน บ้าน สัตว์เลี้ยง เพื่อน ชาวเมือง สวน ครัว เดินทาง วัด ดวง ตลาด หุ้น) ทุกบทได้เงินหรือเพชรทันที', '🧭 แตะข้อในการ์ดภารกิจ = ลูกศรพาไป หรือเปิดแอปนั้นให้เลย · แตะหัวข้อ 📘 ดูทุกบท', '🏆 จบครบ 11 บท: +2,000 LC + 💎20'] },
   { v: '2026-12-09nbeasy', d: '9 ธ.ค.', items: ['🎣 มือใหม่: ตกปลาแค่ตัวเดียวก็ไปขายได้เลย ได้ไข่สัตว์เลี้ยงเร็วขึ้น', '🧹 มือใหม่เห็นปุ่มน้อยลงจนถึง Lv.3 และลูกศรเหลืองพาไปภารกิจถัดไปทุกครั้งที่เข้าเกม', '📱 มือถือสเปกต่ำ: ปิดหมอก แสงวิบวับ ใบไม้ร่วงให้อัตโนมัติ เล่นลื่นขึ้น'] },
   { v: '2026-12-09fbimgfix', d: '9 ธ.ค.', items: ['🐛 แก้รูปในโพสต์ชีวิตบุ๊กขึ้นเป็นรูปของโพสต์เก่าที่ถูกลบไปแล้ว'] },
