@@ -9646,6 +9646,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09fishrank', d: '9 ธ.ค.', items: ['🏆 อันดับปลาของเมืองกลับมาแล้ว: มือถือ → 🐠 ตู้ปลา → 📜 สถิติปลาของเมือง (ปลาหนักสุดแต่ละชนิด) และ 🏆 แข่งตกปลา', '🐡 ปลาทองยักษ์นายกฯ มีรูปแล้ว (ปลาทองคำใส่มงกุฎ)'] },
   { v: '2026-12-09fwoff', d: '9 ธ.ค.', items: ['🎆 เอาร้านซื้อพลุออกแล้ว (พลุปีใหม่และพลุตอนมีคนเลี้ยงทั้งเมืองยังมีเหมือนเดิม · ไอเทมเลี้ยงทั้งเมืองอยู่ที่ร้าน 💎)'] },
   { v: '2026-12-09aqapp', d: '9 ธ.ค.', items: ['🐠 จัดตู้ปลากลับมาแล้ว: มือถือ → 🐠 ตู้ปลา (หายไปตอนย้ายสมุดปลาเข้าสมุดชีวิต)'] },
   { v: '2026-12-09sttrade', d: '9 ธ.ค.', items: ['📖 เควสต์เรื่องราว "ช่วยขายของ" / "แลกของ" บอกวิธีชัดขึ้น: แตะตัวผู้เล่น → 🤝 แลกเปลี่ยน 1 ครั้ง (ซื้อ/ขายหุ้นก็นับ)'] },
@@ -11627,7 +11628,7 @@ function phonePanel(p) {
   else if (tab === 'bills') body = billsBox();
   else if (tab === 'chat') { chatSeen(); body = chatBody(); }
   else if (tab === 'fish') body = fishBook();
-  else if (tab === 'aq') body = aqBox();
+  else if (tab === 'aq') body = aqBox() + `<div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div>`;   // the town fish records + contest lived in the old fish book app
   else if (tab === 'support') body = `<div class="phSup"><div class="big">💖</div><b>สนับสนุน Lifetown ชีวิตนี้เลือกได้</b><small>ขอบคุณที่เล่นด้วยกันนะครับ ทุกการสนับสนุนช่วยให้เซิร์ฟเวอร์เปิดต่อและมีอัปเดตใหม่ๆ</small>
     <div class="qrBox"><img src="assets/ui/support_qr.png?v=1" alt="QR สนับสนุน" onerror="this.parentNode.classList.add('none')"><span>QR สนับสนุนเร็วๆ นี้</span></div>
     <a class="qrSave" href="assets/ui/support_qr.png?v=1" download="lifetown-support-qr.png">📥 บันทึกรูป QR</a><small class="qrHint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</small>
@@ -11719,7 +11720,7 @@ let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAske
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-const AV = 'v66';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v67';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
