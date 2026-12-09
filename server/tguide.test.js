@@ -49,3 +49,7 @@ T('skip ends it; view and pub carry no functions', () => {
 T('every step can be ticked (a key or a check)', () => {
   for (const ch of TG.CH) for (const st of ch.steps) assert.ok((st.did && st.did.length) || st.chk, ch.id + '.' + st.id);
 });
+T('school step ticks for players who already graduated', () => {
+  const a = { tg: { c: TG.CH.findIndex(c => c.id === 'pro'), s: {}, t0: 1 }, licenses: ['degree'] };
+  const r = TG.step(a, 'q.work', 10, 2); assert.ok(r && r.got.some(s => s.id === 'school'));
+});
