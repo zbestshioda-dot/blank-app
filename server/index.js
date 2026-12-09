@@ -9722,9 +9722,13 @@ async function dailyBackup(boot) {
 async function adminGangRestore(a, text) {   // admin chat: "/restoregang <gang name>" brings a disbanded gang back (30-day list first, then the daily backups, newest first)
   const name = text.replace(/^\/restoregang\s*/, '').trim(), key = nameKey(name); if (!key) return toast(a, 'ใช้: /restoregang <ชื่อแก๊ง>', '🗄️', false);
   if ([...gangs.values()].some(g => nameKey(g.name) === key)) return toast(a, `แก๊ง ${name} ยังอยู่ (หรือมีแก๊งชื่อนี้แล้ว)`, '🗄️', false);
-  let old = [...gangsGone].reverse().find(g => nameKey(g.name) === key), from = 'รายการแก๊งที่ถูกยุบ';
-  if (!old) for (const b of await store.listBackups().catch(() => [])) { const rows = await store.readBackup(b.day).catch(() => null); old = rows?.find(r => r?.login === '__meta')?.gangs?.find(g => nameKey(g.name) === key); if (old) { from = 'สำรองวันที่ ' + b.day; break; } }
-  if (!old) return toast(a, `ไม่พบแก๊ง ${name} ในข้อมูลสำรอง 7 วัน`, '🗄️', false);
+  toast(a, `🔎 กำลังค้นแก๊ง ${name} ในข้อมูลสำรอง… รอสักครู่`, '🗄️');
+  const live = new Set([...gangs.values()].map(g => nameKey(g.name))), gone = new Set(), hit = g => g && (nameKey(g.name) === key || g.id === name || nameKey(g.name).includes(key));
+  let old = [...gangsGone].reverse().find(hit), from = 'รายการแก๊งที่ถูกยุบ';
+  try { if (!old) for (const b of await store.listBackups()) { const rows = await store.readBackup(b.day); const gs = rows?.find(r => r?.login === '__meta')?.gangs || [];
+    for (const g of gs) if (!live.has(nameKey(g.name))) gone.add(g.name); old = gs.find(g => !live.has(nameKey(g.name)) && hit(g)); if (old) { from = 'สำรองวันที่ ' + b.day; break; } } }
+  catch (e) { logErr('restoregang', e); return toast(a, 'อ่านข้อมูลสำรองไม่ได้: ' + e.message, '🗄️', false); }
+  if (!old) return sysMail(a, `🗄️ ไม่พบแก๊ง ${name} ในข้อมูลสำรอง 7 วัน\n\nแก๊งที่หายไปแล้วแต่ยังอยู่ในสำรอง:\n${[...gone].slice(0, 30).map(n => '• ' + n).join('\n') || 'ไม่มี'}`), toast(a, `ไม่พบแก๊ง ${name} · ดูรายชื่อแก๊งที่กู้ได้ในจดหมาย`, '🗄️', false);
   const inGang = l => { const o = accounts.get(l), g = o?.gang && gangs.get(o.gang); return !!g?.mem?.[l]; };
   const r = GDB.revive(old, id => gangs.has(id), inGang, () => 'g' + gangSeq++); if (r.err) return toast(a, r.err, '🗄️', false);
   const g = r.g; gangs.set(g.id, g); gangsGone = gangsGone.filter(x => x !== old);
