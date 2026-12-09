@@ -12,4 +12,16 @@ function refund(g) {
   return out;
 }
 const archive = (list, g, t, by) => [...(Array.isArray(list) ? list : []).filter(x => t - x.gone < KEEP), { ...JSON.parse(JSON.stringify(g)), gone: t, by }].slice(-50);
-module.exports = { KEEP, refund, archive };
+// bring a disbanded gang back from a saved copy (the 30-day list or a daily backup): a new id if its id is taken now,
+// only members who haven't joined another gang since, the HQ left down (its decor stays in the gang's storage),
+// and the bank minus the half already given back at disband. taken(id) / inGang(login) → bool, newId() → id
+function revive(old, taken, inGang, newId) {
+  const g = JSON.parse(JSON.stringify(old)), mem = {}, lost = []; delete g.gone; delete g.by;
+  for (const [l, m] of Object.entries(g.mem || {})) if (inGang(l)) lost.push(l); else mem[l] = m;
+  if (!Object.keys(mem).length) return { err: 'สมาชิกทุกคนไปอยู่แก๊งอื่นแล้ว' };
+  if (!mem[g.boss]) { g.boss = Object.keys(mem).find(l => mem[l].r === 'vice') || Object.keys(mem)[0]; mem[g.boss].r = 'boss'; }
+  if (taken(g.id)) g.id = newId();
+  g.mem = mem; g.hq = null; g.req = []; g.bank = (g.bank || 0) - Math.floor((g.bank || 0) / 2);
+  return { g, lost };
+}
+module.exports = { KEEP, refund, archive, revive };

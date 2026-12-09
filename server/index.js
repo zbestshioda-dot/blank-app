@@ -7601,6 +7601,7 @@ function onMessage0(ws, raw) {
     case 'kick': return fbKick(a, m);
     case 'chat': {                          // local chat: only people near you see it (bubble over your head)
       const raw = cleanText(m.text, 120), text = clean(m.text, 120); if (!text) return;
+      if (isAdmin(a) && /^\/restoregang\b/.test(raw)) return adminGangRestore(a, raw);
       if (isAdmin(a) && /^\/(backup|restore)\b/.test(raw)) return adminBackupCmd(a, raw);
       if (isAdmin(a) && /^all(\s|$)/i.test(text)) {   // admin: "all <text>" replaces the ticker notice for everyone, "all" alone restores the CBT notice
         announceText = text.slice(3).trim();
@@ -9717,6 +9718,20 @@ async function dailyBackup(boot) {
     const size = await store.backup(d, rows); bkDay = d;
     console.log(`[backup] ${d}: ${rows.length} records, ${(size / 1e6).toFixed(1)} MB`);
   } catch (e) { console.error('backup failed:', e.message); }
+}
+async function adminGangRestore(a, text) {   // admin chat: "/restoregang <gang name>" brings a disbanded gang back (30-day list first, then the daily backups, newest first)
+  const name = text.replace(/^\/restoregang\s*/, '').trim(), key = nameKey(name); if (!key) return toast(a, 'ใช้: /restoregang <ชื่อแก๊ง>', '🗄️', false);
+  if ([...gangs.values()].some(g => nameKey(g.name) === key)) return toast(a, `แก๊ง ${name} ยังอยู่ (หรือมีแก๊งชื่อนี้แล้ว)`, '🗄️', false);
+  let old = [...gangsGone].reverse().find(g => nameKey(g.name) === key), from = 'รายการแก๊งที่ถูกยุบ';
+  if (!old) for (const b of await store.listBackups().catch(() => [])) { const rows = await store.readBackup(b.day).catch(() => null); old = rows?.find(r => r?.login === '__meta')?.gangs?.find(g => nameKey(g.name) === key); if (old) { from = 'สำรองวันที่ ' + b.day; break; } }
+  if (!old) return toast(a, `ไม่พบแก๊ง ${name} ในข้อมูลสำรอง 7 วัน`, '🗄️', false);
+  const inGang = l => { const o = accounts.get(l), g = o?.gang && gangs.get(o.gang); return !!g?.mem?.[l]; };
+  const r = GDB.revive(old, id => gangs.has(id), inGang, () => 'g' + gangSeq++); if (r.err) return toast(a, r.err, '🗄️', false);
+  const g = r.g; gangs.set(g.id, g); gangsGone = gangsGone.filter(x => x !== old);
+  for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; o.gang = g.id; o.sd = true; const msg = `🏴 แก๊ง ${g.name} กลับมาแล้ว! แอดมินกู้แก๊งคืนให้ (สมาชิก แต้ม เลเวล ของแต่ง และเงินคลังส่วนที่เหลือ) · ฐานบนแผนที่ต้องตั้งใหม่`;
+    if (o.ws) { toast(o, msg, '🏴'); markMe(o); } else sysMail(o, msg); }
+  gdirty(); dirty = true; await save(true); sendRoster(); console.log(`[restoregang] ${a.login} restored ${g.id} ${g.name} from ${from}`);
+  return toast(a, `กู้แก๊ง ${g.name} จาก${from}แล้ว · สมาชิก ${Object.keys(g.mem).length} คน${r.lost.length ? ` (${r.lost.length} คนอยู่แก๊งอื่นแล้ว ไม่ได้ดึงกลับ)` : ''} · คลัง ${money(g.bank)}`, '🗄️');
 }
 async function adminBackupCmd(a, text) {   // admin chat: "/backup" lists the copies · "/restore <id> <YYYY-MM-DD>" puts one player back · "/restore <id> undo"
   const [cmd, who, day] = text.trim().split(/\s+/);
