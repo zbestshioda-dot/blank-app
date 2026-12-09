@@ -3118,12 +3118,16 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 .lbGrid .fbook{background:url(assets/ui/book/slot.webp) center/100% 100% no-repeat;border:0;padding:9px 6px 8px}.lbGrid .fbook.lbG{background-image:url(assets/ui/book/slotg.webp)}
 .lbGrid .fbook canvas[data-pet]{width:40px;height:40px}.lbGrid .fbook canvas[data-of]{width:42px;height:56px;filter:none}
 .lbSil canvas,.lbSil img{filter:brightness(0) opacity(.28)!important}
-.lbBar{height:7px;background:#0001;border-radius:4px;overflow:hidden;margin:3px 0}.lbBar i{display:block;height:100%;background:linear-gradient(90deg,#e0a050,#b8652a)}
+.lbBar{height:16px;background:url(assets/ui/book/bar.webp) center/100% 100% no-repeat;padding:4px 6px;margin:3px 0;box-sizing:border-box}.lbBar i{display:block;height:100%;background:url(assets/ui/book/barfill.webp) center/100% 100% no-repeat;border-radius:5px}
 .lbRow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:4px 0;border-bottom:1px dashed #b99a7a}.lbRow .lbBar{flex-basis:100%}
 .lbList div{padding:3px 0;border-bottom:1px dashed #d8c3a5}.lbList small{display:block;color:#8a6a4e;font-size:10.5px}
 .lbBtns{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 .lbStamps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.lbStamp{text-align:center}.lbStamp img{width:84px;height:84px;filter:grayscale(1) opacity(.22)}.lbStamp.ok img{filter:none;transform:rotate(-9deg);animation:lbStampIn .35s ease-out}
+.lbStamp{text-align:center}.lbSImg{position:relative;display:inline-block;width:84px;height:84px}.lbSImg img{width:100%;height:100%;opacity:.55}.lbStamp.ok .lbSImg{transform:rotate(-9deg);animation:lbStampIn .35s ease-out}.lbStamp.ok img{opacity:1}
+.lbSImg i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;font-style:normal;filter:sepia(.6) saturate(1.4) hue-rotate(-15deg)}
+.lbUnk{width:20px;height:20px;float:left;margin:2px 6px 0 0}
+.lbNav{position:absolute;z-index:4;bottom:5%;width:46px;height:46px;padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}.lbNav img{width:100%;height:100%}.lbNav.prev{left:15%}.lbNav.next{right:15%}
+#panel.bookMode #panelX{width:50px;height:50px;background:url(assets/ui/book/close.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important}#panel.bookMode #panelX::before{content:none}
 .lbStamp b,.lbStamp small{display:block}.lbStamp small{font-size:10.5px;color:#8a6a4e}
 @keyframes lbStampIn{from{transform:scale(1.6) rotate(-9deg);opacity:0}}
 .lbPhoto{position:relative;width:180px;aspect-ratio:3/4;margin:8px auto 0;transform:rotate(-2deg);filter:drop-shadow(0 3px 5px #0004)}
@@ -3136,6 +3140,7 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 @media (max-width:720px){
   .lbOpen{aspect-ratio:auto;height:74vh;height:74dvh;overflow:auto;background:#f6ecd2;border:10px solid #a4632f;border-radius:14px;box-shadow:inset 0 0 24px #b8865a66;padding:12px 10px}
   .lbPg{position:static;width:auto!important;overflow:visible}
+  .lbNav{bottom:-8px}.lbNav.prev{left:3%}.lbNav.next{right:3%}
   .lbTabs{margin-bottom:-4px}.lbTab{width:52px;height:46px;font-size:17px}
   .lbCover{left:4%;width:92%;top:36px}
 }

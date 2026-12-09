@@ -7673,7 +7673,7 @@ function lbPages(t) {
   if (t === 'of') {
     const ids = Object.keys(G.outfitDefs || {}).filter(id => !G.outfitDefs[id].adm && (!G.outfitDefs[id].g || G.outfitDefs[id].g === me.gender)), own = ids.filter(id => (me.outfits || []).includes(id)), not = ids.filter(id => !own.includes(id));
     return [`<h3>👗 ชุดที่มี ${own.length}/${ids.length}</h3>${lbBar(own.length, ids.length)}<div class="lbGrid">${own.map(id => `<div class="fbook got"><canvas data-of="${id}" data-og="${me.gender}" width="48" height="64"></canvas><small>${esc(G.outfitDefs[id].name)}</small></div>`).join('') || '<div class="sub">ยังไม่มีชุด</div>'}</div>`,
-      `<h3>❔ ยังไม่มี ${not.length}</h3><div class="lbList">${not.map(id => `<div><b>${esc(G.outfitDefs[id].name)}</b><small>${esc(G.outfitDefs[id].how || '')}</small></div>`).join('')}</div>`];
+      `<h3>❔ ยังไม่มี ${not.length}</h3><div class="lbList">${not.map(id => `<div><img class="lbUnk" src="assets/ui/book/unk.webp" alt=""><b>${esc(G.outfitDefs[id].name)}</b><small>${esc(G.outfitDefs[id].how || '')}</small></div>`).join('')}</div>`];
   }
   if (t === 'story') {
     const row = c => `<div class="lbRow"><span>${c[0]} ${c[1]}</span><b>${c[2]}/${c[3]}</b>${lbBar(c[2], c[3])}</div>`;
@@ -7681,7 +7681,7 @@ function lbPages(t) {
       `<h3>📖 เปิดอ่าน</h3><div class="lbBtns">${B('🚌 สาย 99 · สมุดฉากจบ', { fn: 'openMain' })}${B('🕵️ สมุดล่าความลับเมือง', { fn: 'openEggBook' })}${B('💞 ชาวเมือง', { fn: 'openFolks' })}</div><div class="sub">📕 ตำราลับอ่านได้ที่บอร์ดในหอสมุดเมือง</div>`];
   }
   if (t === 'stamp') {
-    const st = (c, i) => { const ok = c[3] && c[2] >= c[3]; return `<div class="lbStamp ${ok ? 'ok' : ''}"><img src="assets/ui/book/stamp${i % 3}.webp" alt=""><b>${c[0]} ${c[1]}</b><small>${ok ? '✅ ครบแล้ว!' : `${c[2]}/${c[3]} · ${Math.floor(c[2] / c[3] * 100)}%`}</small></div>`; };
+    const st = (c, i) => { const ok = c[3] && c[2] >= c[3]; return `<div class="lbStamp ${ok ? 'ok' : ''}"><span class="lbSImg"><img src="assets/ui/book/${!ok ? 'lock' : i < 3 ? 'stamp' + i : 'stampE'}.webp" alt="">${ok && i >= 3 ? `<i>${c[0]}</i>` : ''}</span><b>${c[0]} ${c[1]}</b><small>${ok ? '✅ ครบแล้ว!' : `${c[2]}/${c[3]} · ${Math.floor(c[2] / c[3] * 100)}%`}</small></div>`; };
     const s = cats.map(st), [a, b] = half(s);
     return [`<h3>🏅 ตราประทับ</h3><div class="sub">สะสมหมวดไหนครบ ได้ตราปั๊มลงสมุด</div><div class="lbStamps">${a.join('')}</div>`, `<div class="lbStamps">${b.join('')}</div>`];
   }
@@ -7694,7 +7694,7 @@ function lbPages(t) {
 function lbookPanel(p) {
   const t = p.lb || 'id', [L, R] = lbPages(t), cov = p.cov; p.cov = 0;
   return `<div class="lbook${cov ? ' cov' : ''}"><div class="lbTabs">${LB_TABS.map(([k, ic, nm], i) => `<button class="lbTab${k === t ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'qtab', set: { lb: k } }))}"><img src="assets/ui/book/tab${i}.webp" alt=""><span>${ic}<small>${nm}</small></span></button>`).join('')}</div>
-    <div class="lbOpen"><div class="lbPg">${L}</div><div class="lbPg">${R}</div></div>${cov ? '<div class="lbCover"></div>' : ''}</div>`;
+    <div class="lbOpen"><div class="lbPg">${L}</div><div class="lbPg">${R}</div></div>${[-1, 1].map(d => { const j = LB_TABS.findIndex(x => x[0] === t) + d; return j < 0 || j >= LB_TABS.length ? '' : `<button class="lbNav ${d < 0 ? 'prev' : 'next'}" data-m="${esc(JSON.stringify({ fn: 'qtab', set: { lb: LB_TABS[j][0] } }))}"><img src="assets/ui/book/${d < 0 ? 'prev' : 'next'}.webp" alt=""></button>`; }).join('')}${cov ? '<div class="lbCover"></div>' : ''}</div>`;
 }
 // 📖 fish book: every species with its sprite; ones you have not caught yet are dark silhouettes
 function fishBook() {
