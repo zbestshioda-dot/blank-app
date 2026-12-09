@@ -1138,6 +1138,7 @@ function handle(m) {
     case 'siamsi': FX.play('chime'); siamsiPop(m); break;
     case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => { try { msHud(); } catch { } }, 2500); setTimeout(() => nbEggCard(), $('.nbStepCard') ? 1800 : 0); break;   // after the step card, not on top of it
     case 'nbdone': setTimeout(nbPwaCard, 2600); break;
+    case 'tgfin': FX.play('levelup'); setTimeout(() => { const T = me?.tg, ch = T && !T.done && G.tguide?.ch[T.c], k = ch && !(ch.lv && (me.lv || 1) < ch.lv) && tgGo(ch.steps.find(st => !T.s?.[st.id])); if (k && targetOf(k) && !panel) setGuide(k, true); }, 2500); break;   // 📘 next chapter: arrow to its first step
     case 'nbfish': nbFirstFish(m.id); break;
     case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
@@ -1663,22 +1664,48 @@ function paintNb(box) {
   if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
   box.querySelectorAll('[data-nb]').forEach(b => b.onclick = () => { if (b.dataset.nb !== '') nbTap(+b.dataset.nb); });
 }
+// 📘 town guide (rules: server/tguide.js): the current chapter sits on top of today's quests; tap a step = arrow there / open its app
+function tgRows() {
+  const T = me?.tg, C = G.tguide?.ch, ch = T && !T.done && C?.[T.c]; if (!ch) return '';
+  const s = T.s || {}, first = ch.steps.findIndex(st => !s[st.id]);
+  const head = `<button class="qRow tgHead" data-tgp="1"><i>📘</i><span>คู่มือเมือง บทที่ ${T.c + 1}/${C.length}: ${ch.icon} ${esc(ch.name)} <small>+${money(ch.money)}${ch.gems ? ' 💎' + ch.gems : ''} ›</small></span></button>`;
+  if (ch.lv && (me.lv || 1) < ch.lv) return head + `<div class="qRow"><i>🔒</i><span>อาชีพถึง Lv.${ch.lv} แล้วบทนี้จะเปิด</span></div>`;
+  return head + ch.steps.map((st, i) => `<button class="qRow tg ${s[st.id] ? 'done' : ''} ${i === first ? 'cur' : ''}" data-tg="${s[st.id] ? '' : st.id}"><i>${s[st.id] ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)}</span></button>`).join('');
+}
+const tgGo = st => st?.go === '@job' ? CAREER_TARGET[me.career] || G.careers?.[me.career]?.where : st?.go;
+function tgTap(id) {
+  const ch = G.tguide.ch[me.tg.c], st = ch?.steps.find(x => x.id === id); if (!st) return; FX.play('click');
+  const k = tgGo(st); if (k && targetOf(k)) return setGuide(k, false, true);
+  if (st.open === 'pets') return FN.openPets(); if (st.open === 'ideas') return FN.openIdeas(); if (st.open === 'folks') return FN.openFolks();
+  toast(st.text, ch.icon);
+}
+function tguidePanel() {
+  const C = G.tguide?.ch || [], T = me.tg;
+  if (!T) return '<h2>📘 คู่มือเมือง</h2><div class="sub">ทำภารกิจมือใหม่ให้ครบก่อน แล้วคู่มือเมืองจะเปิดให้ทีละบท</div>';
+  const rows = C.map((ch, i) => { const ok = i < T.c, cur = i === T.c && !T.done, lock = cur && ch.lv && (me.lv || 1) < ch.lv;
+    return `<div class="item ${ok ? 'done' : ''}" style="${cur ? 'outline:2px solid #c9a45a' : ''}"><div class="em">${ok ? '✅' : ch.icon}</div><div class="nm">บทที่ ${i + 1}: ${esc(ch.name)}${ch.lv ? ` <small>(Lv.${ch.lv})</small>` : ''}<small>${ch.steps.map(st => (cur && T.s?.[st.id] ? '☑ ' : '• ') + esc(st.text)).join('<br>')}</small></div><div style="margin-left:auto;text-align:right;font-size:12px;font-weight:700;white-space:nowrap">${lock ? '🔒' : `+${money(ch.money)}${ch.gems ? `<br>💎${ch.gems}` : ''}`}</div></div>`; }).join('');
+  return `<h2>📘 คู่มือเมือง</h2><div class="sub">${T.done ? 'จบคู่มือเมืองแล้ว เก่งมาก!' : `ทำทีละบท ทุกบทได้รางวัลทันที · จบครบ ${C.length} บท: +${money(G.tguide.end.money)} + 💎${G.tguide.end.gems}`}</div>
+    <div class="list">${rows}</div>${T.done ? '' : `<div style="text-align:center;margin-top:10px">${B('🙈 ไม่ต้องแนะนำแล้ว', { fn: 'tgSkip' })}</div>`}`;
+}
 function paintQuestBox() {
   const q = me.quests, box = $('#qList'); if (!box) return;
   if (nbActive() && G.nbSteps) return paintNb(box);
-  $('#qBox').classList.remove('nb');
-  { const hd = $('#qBox .qHead span'); if (hd && hd.textContent !== '📜 เควสต์วันนี้') { hd.textContent = '📜 เควสต์วันนี้'; box.dataset.h = ''; } }
+  const tgr = tgRows(); $('#qBox').classList.toggle('nb', !!tgr);   // 📘 guide running: the compact card shows its current step (phones too)
+  if (tgr && !paintQuestBox.tgOpen) { paintQuestBox.tgOpen = 1; if ($('#card')?.classList.contains('mini')) setCard(false); }   // open once per visit, like the starter list
+  { const t = tgr ? '📘 คู่มือเมือง' : '📜 เควสต์วันนี้', hd = $('#qBox .qHead span'); if (hd && hd.textContent !== t) { hd.textContent = t; box.dataset.h = ''; } }
   if (!q) return;
   const jt = me.jobTip ? `<div class="qRow cur"><i>💼</i><span>${esc(me.jobTip)}</span></div>` : '';
-  const done = q.list.filter(x => x.done).length; $('#qCount').textContent = `${done}/3`;
-  const first = q.list.findIndex(x => !x.done);
-  const html = jt + q.list.map((x, i) => {
+  const done = q.list.filter(x => x.done).length; $('#qCount').textContent = tgr ? `${me.tg.c + 1}/${G.tguide.ch.length}` : `${done}/3`;
+  const first = tgr ? -1 : q.list.findIndex(x => !x.done);
+  const html = tgr + jt + q.list.map((x, i) => {
     const tgt = x.type === 'earn' ? CAREER_TARGET[me.career] : questTgt(x.type);
     return `<button class="qRow ${x.done ? 'done' : ''} ${i === first ? 'cur' : ''}" data-q="${x.done ? '' : tgt || ''}"><i>${x.done ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(x.text)} <small>(${Math.min(x.p, x.n)}/${x.n})</small>${i === first && tgt ? '<em>› แตะเพื่อเดินไปอัตโนมัติ</em>' : ''}</span></button>`;
   }).join('') + `<button class="qRow rew" data-open-r="1"><i>🎁</i><span>รางวัลความคืบหน้า${achTodo().length ? ' <i class="dot"></i>' : ''} <small>เข้าเกม ${me.login?.streak || 0} วันติด</small></span></button><button class="qRow more" data-open-q="1"><span>ดูเควสต์ทั้งหมด ›</span></button>`;
   if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
   box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.q) setGuide(b.dataset.q, false, true); else openPanel({ kind: 'quests' }); });
   box.querySelector('[data-open-q]').onclick = () => { FX.play('click'); openPanel({ kind: 'quests' }); };
+  box.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { if (b.dataset.tg) tgTap(b.dataset.tg); });
+  box.querySelector('[data-tgp]')?.addEventListener('click', () => { FX.play('click'); openPanel({ kind: 'tguide' }); });
   box.querySelector('[data-open-r]').onclick = () => { FX.play('click'); openPanel({ kind: 'rewards' }); };
 }
 function paintHud() {
@@ -6669,6 +6696,7 @@ const FN = {
   favT(m) { const S = FAV[m.k]; if (!S) return; S.has(m.id) ? S.delete(m.id) : S.add(m.id); try { localStorage.setItem('lt_fav_' + m.k, JSON.stringify([...S])); } catch { } refreshPanel(true); },
   aucBid(m) { const v = +($('#aucAmt')?.value || 0); send({ t: 'act', st: m.st, a: 'bid', amt: v }); },
   openPets() { openPanel({ kind: 'pets' }); },
+  tgSkip() { popup('ปิดคู่มือเมือง? (จะไม่ได้รางวัลบทที่เหลือ)', [['ปิดเลย', 'warn', () => { send({ t: 'tg', op: 'skip' }); closePanel(); }], ['เล่นต่อ', 'good', () => { }]], 10000); },
   tsel(m) { panel.tsel = m.id; FX.play('click'); refreshPanel(true); },
   titles: () => { panel.titles = !panel.titles; panel.frames = false; refreshPanel(true); const b = document.querySelector('#panelBody'); if (b) b.scrollTop = 0; },
   frames: () => { panel.frames = !panel.frames; panel.titles = false; refreshPanel(true); const b = document.querySelector('#panelBody'); if (b) b.scrollTop = 0; },
@@ -9620,6 +9648,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09tguide', d: '9 ธ.ค.', items: ['📘 ใหม่! คู่มือเมือง: จบภารกิจมือใหม่แล้วจะพาลองทุกระบบในเมืองทีละบท (งาน บ้าน สัตว์เลี้ยง เพื่อน ชาวเมือง สวน ครัว เดินทาง วัด ดวง ตลาด หุ้น) ทุกบทได้เงินหรือเพชรทันที', '🧭 แตะข้อในการ์ดภารกิจ = ลูกศรพาไป หรือเปิดแอปนั้นให้เลย · แตะหัวข้อ 📘 ดูทุกบท', '🏆 จบครบ 11 บท: +2,000 LC + 💎20'] },
   { v: '2026-12-09nbeasy', d: '9 ธ.ค.', items: ['🎣 มือใหม่: ตกปลาแค่ตัวเดียวก็ไปขายได้เลย ได้ไข่สัตว์เลี้ยงเร็วขึ้น', '🧹 มือใหม่เห็นปุ่มน้อยลงจนถึง Lv.3 และลูกศรเหลืองพาไปภารกิจถัดไปทุกครั้งที่เข้าเกม', '📱 มือถือสเปกต่ำ: ปิดหมอก แสงวิบวับ ใบไม้ร่วงให้อัตโนมัติ เล่นลื่นขึ้น'] },
   { v: '2026-12-09fbimgfix', d: '9 ธ.ค.', items: ['🐛 แก้รูปในโพสต์ชีวิตบุ๊กขึ้นเป็นรูปของโพสต์เก่าที่ถูกลบไปแล้ว'] },
   { v: '2026-12-09shopord', d: '9 ธ.ค.', items: ['💎 ร้านเติมเพชรจัดใหม่: VIP อยู่บนสุด ส่วนใช้เพชรย้ายไปล่างสุด'] },
@@ -11044,6 +11073,7 @@ function renderPanel(p) {
     }
     case 'achv': return achvPanel();
     case 'rewards': return rewardsPanel();
+    case 'tguide': return tguidePanel();
     case 'ach':
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();

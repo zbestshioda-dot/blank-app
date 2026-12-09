@@ -590,6 +590,7 @@ body.hasEvent #topBar{top:146px!important}
 #card.v2 .qRow small{color:#bfae92}
 #card.v2 .qRow em{display:block;font-style:normal;font-size:10px;color:#d9c7a8}
 #card.v2 .qRow.cur{background:rgba(201,164,90,.28);border:1px solid #c9a45a}
+#qList .qRow.tgHead span{color:#3aa6f5;font-weight:700}
 #card.v2 .qRow.done span{text-decoration:line-through;color:#9c8c72}
 #card.v2 .qRow.more{justify-content:flex-end;color:#ffd770;font-size:10.5px;padding:1px 5px}
 #clock{display:none!important}
