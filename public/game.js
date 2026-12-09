@@ -7649,7 +7649,7 @@ function talkQuest(type) {
   dialog({ name: g.name, face: g.f, lines, choices: [{ label: '📜 กลับไปหน้าเควสต์', fn: () => { dialogClose(); openPanel({ kind: 'quests' }); }, cls: 'primary' }, { label: '👋 ลาก่อน', fn: dialogClose }] });
 }
 // 📖 สมุดชีวิต: one leather book over every collection (assets/ui/book). Counts follow server/lbook.js (same rules), 💎 per finished set.
-const lbOwn = (arr, id) => (arr || []).includes(id), lbNow = () => Date.now() + clockOff;
+const lbOwn = (arr, id) => Array.isArray(arr) && arr.includes(id), lbNow = () => Date.now() + clockOff;
 const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].until || lbNow() < G.pets[id].until || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned
 const lbOfIds = () => Object.keys(G.outfitDefs || {}).filter(id => { const o = G.outfitDefs[id]; return !o.adm && (!o.g || o.g === me.gender) && (lbOwn(me.outfits, id) || !(o.nosale || /ไม่มีขาย/.test(o.how || '')) && (!o.sale || lbNow() < o.sale)); });
 const lbFish = () => Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
