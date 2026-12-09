@@ -7093,7 +7093,7 @@ function sendRosterNow() {
 }
 function jobView(a) {
   const c = a.career; if (!c || c === 'none') return null;
-  if (c === 'office') { const x = a.xp.office || 0; return { L: lvl(a), cur: lvl(a) >= JOB_MAX ? 3 : +(x % 3).toFixed(2), need: 3, gain: Math.round(xpGain(lvl(a)) * 100), pay: 0 }; }
+  if (c === 'office') { const x = a.xp.office || 0; return { L: lvl(a), cur: lvl(a) >= JOB_MAX ? 3 : +(x % 3).toFixed(4), need: 3, gain: Math.round(xpGain(lvl(a)) * 100), pay: 0 }; }
   const j = jobXp(a.xp[c] || 0); return { L: j.L, cur: +j.cur.toFixed(2), need: j.need, gain: Math.round(xpGain(j.L) * 100), pay: Math.round((jobPay(a) - 1) * 100), tool: Math.round(boost(a, c) * 100), pet: Math.round((petBuff(a).pay || 0) * 100), max: j.L >= JOB_MAX ? 1 : 0 };   // tool / pet: shown next to the level bonus (players thought upgrades did nothing)
 }
 // your own state: whole on login, then only the fields that changed (it was the whole thing every 2 s and on every action)

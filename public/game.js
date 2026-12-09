@@ -1723,7 +1723,7 @@ function paintHud() {
   $('#jx').classList.toggle('hidden', !jx);
   if (jx) {
     $('#jxL').textContent = `EXP ${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
-    $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
+    $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ · ${pct.toFixed(1)}%` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
     $('#jxU').style.width = pct + '%';
   }
   $('#lvRing').style.background = `conic-gradient(#ffc94d ${pct}%, rgba(255,255,255,.12) 0)`; $('#lvPct').textContent = `★ ${pct.toFixed(1)}%`;
@@ -6855,7 +6855,7 @@ const FN = {
     if (m.op === 'donate') return send({ t: 'gang', op: 'donate', amt: +root.querySelector('#gAmt')?.value || 0 });
     if (m.op === 'rename') { const nm = (root.querySelector('#gRename')?.value || '').trim(); if (nm.length < 2) return toast('พิมพ์ชื่อแก๊งใหม่อย่างน้อย 2 ตัวอักษร', '🏴', false); if (!confirm(`เปลี่ยนชื่อแก๊งเป็น "${nm}" ใช้ 💎300?`)) return; return send({ t: 'gang', op: 'rename', name: nm }); }
     if (m.op === 'hqpick') { HQP = { s: m.s }; closePanel(); return toast('เดินไปยืนหน้าพื้นสีเขียว แล้วกด ✅ ตั้งฐานตรงนี้', '🏠'); }
-    send({ t: 'gang', op: m.op, l: m.l, id: m.id, k: m.k });
+    send({ t: 'gang', op: m.op, l: m.l, id: m.id, k: m.k, w: m.w });   // w: floor / wallpaper (gdstyle)
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
@@ -9646,6 +9646,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09bugfix3', d: '9 ธ.ค.', items: ['🎨 แก้แล้ว: ซื้อพื้นฐานแก๊งไม่ได้ (กดซื้อแล้วขึ้น "ไม่มีลายนี้")', '💼 พนักงานบริษัท: แถบ EXP บอกเป็น % ด้วย เห็นว่าภารกิจ/มินิเกมทำให้ขึ้นทีละนิด (เดิมเห็นแค่ 0/3 กะ เลยดูไม่ขยับ)'] },
   { v: '2026-12-09rift2', d: '9 ธ.ค.', items: ['🌑 แก้แล้ว: อัปเดตเกมแล้วรอยแยก 03:17 / คืนหมาป่า เปิดซ้ำอีกรอบ (ตอนนี้จำได้ว่าวันนี้เปิดไปแล้ว)', '📘 คู่มือเมือง ข้อ "จีบชาวเมือง": ใครมีแฟนหรือแต่งงานแล้ว ผ่านให้เองเลย'] },
   { v: '2026-12-09tgschool', d: '9 ธ.ค.', items: ['📘 คู่มือเมือง บท "ชีวิตขั้นสูง": ใครเรียนจบมหาวิทยาลัยไปแล้ว ข้อ "เรียนที่มหาวิทยาลัย" ผ่านให้เองเลย (ทำอะไรก็ได้ 1 อย่างแล้วติ๊กถูก)'] },
   { v: '2026-12-09xpfair', d: '9 ธ.ค.', items: ['⚖️ ปรับเลเวลอาชีพให้ขึ้นเร็วใกล้กันทุกอาชีพ: สัปเหร่อ ช่างซ่อมรถ นักเลง ช่างภาพ พนักงานส่งของ เด็กวัด พระ นักสืบ ได้ EXP ภารกิจ 1.5 → 2.5', '🏢 พนักงานบริษัท: เกมพิมพ์งานและภารกิจให้ EXP ตามเส้นเดียวกับอาชีพอื่น (เดิมขึ้นเร็วกว่าอาชีพอื่นมาก) · ส่งเอกสารครบกะยังได้เท่าเดิม · เลเวลที่มีอยู่ไม่ลด'] },
