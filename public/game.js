@@ -9618,6 +9618,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09fbimgfix', d: '9 ธ.ค.', items: ['🐛 แก้รูปในโพสต์ชีวิตบุ๊กขึ้นเป็นรูปของโพสต์เก่าที่ถูกลบไปแล้ว'] },
   { v: '2026-12-09shopord', d: '9 ธ.ค.', items: ['💎 ร้านเติมเพชรจัดใหม่: VIP อยู่บนสุด ส่วนใช้เพชรย้ายไปล่างสุด'] },
   { v: '2026-12-09paperord', d: '9 ธ.ค.', items: ['📰 หนังสือพิมพ์จัดใหม่: พาดหัวข่าวชาวเมืองอยู่บนสุด ต่อด้วยรวยที่สุด โฆษณา แล้วข่าวเมื่อวาน'] },
   { v: '2026-12-09gdis24', d: '9 ธ.ค.', items: ['⏳ กดยุบแก๊งแล้ว จะยุบจริงหลัง 24 ชม. หัวหน้ากดยกเลิกได้ สมาชิกได้แจ้งเตือนทันที', '🗄️ แอดมินกู้แก๊งที่ถูกยุบคืนได้ภายใน 30 วัน', '🐟 เอาสมุดปลาออกจากมือถือ (ดูปลาที่ตกได้ในสมุดชีวิต 📖)'] },
@@ -10119,7 +10120,7 @@ function ideasPanel(p) {
   const I = window.__ideas, ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาที' : m < 1440 ? Math.floor(m / 60) + ' ชม.' : Math.floor(m / 1440) + ' วัน'; };
   const posts = !I ? '<div class="sub">กำลังโหลด…</div>' : I.list.map(i => `<div class="fbPost">
       <div class="fbTop"><span class="fbWho" data-m="${esc(JSON.stringify({ fn: 'fbWho', id: i.id }))}">${i.av ? `<img class="fbAv" src="fbav/${i.id}?v=${i.av}" alt="">` : fbAv(i.n)}<span><b>${esc(i.n)}</b><small>${ago(i.t)} · 🌐</small></span></span>${i.mine ? `<span style="margin-left:auto">${B('🗑️', { fn: 'idea', op: 'del', id: i.id })}</span>` : ''}</div>
-      ${i.text ? `<p class="fbTxt">${esc(i.text)}</p>` : ''}${i.img ? `<img class="fbPic phZoom" src="fbimg/${i.id}" alt="" loading="lazy">` : ''}
+      ${i.text ? `<p class="fbTxt">${esc(i.text)}</p>` : ''}${i.img ? `<img class="fbPic phZoom" src="fbimg/${i.id}?t=${i.t}" alt="" loading="lazy">` : ''}
       <div class="fbCnt"><span>${i.likes ? '👍 ' + i.likes : ''}${i.dislikes ? ' 👎 ' + i.dislikes : ''}</span><span>${i.cm.length ? i.cm.length + ' คอมเมนต์' : ''}</span></div>
       <div class="fbAct">${B(`👍 ${i.liked ? 'ถูกใจแล้ว' : 'ถูกใจ'}`, { fn: 'idea', op: 'like', id: i.id }, i.liked ? 'on' : '')}${B(`👎 ${i.disliked ? 'ไม่ถูกใจแล้ว' : 'ไม่ถูกใจ'}`, { fn: 'idea', op: 'unlike', id: i.id }, i.disliked ? 'onN' : '')}${B('💬 คอมเมนต์', { fn: 'idea', op: 'open', id: i.id })}</div>
       ${p.open === i.id ? `<div class="fbCms">${i.cm.map(c => `<div class="fbCm">${fbAv(c.n)}<div><b>${c.a ? '👑 ' : ''}${esc(c.n)}</b> <small>${ago(c.t)}</small><br>${esc(c.text)}</div></div>`).join('') || '<small>ยังไม่มีคอมเมนต์</small>'}
