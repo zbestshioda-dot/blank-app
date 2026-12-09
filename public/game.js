@@ -6169,6 +6169,7 @@ for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if
 const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
 function refreshPanel(force) {
   if (!panel || !me) return;
+  if (panel.kind === 'lbook' && performance.now() < lbHoldT) { clearTimeout(lbLate); lbLate = setTimeout(() => refreshPanel(), lbHoldT - performance.now() + 30); return; }   // 📖 don't redraw under a cover / page that is still moving
   if (!force && performance.now() < panelTouchT) { panelLate = true; return; }
   panelLate = false;
   let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
@@ -6732,7 +6733,8 @@ const FN = {
   hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
   hgInvFriend(m, root) { const ph = root.querySelector('#hgInvSel')?.value; if (!ph) return toast('เลือกเพื่อนออนไลน์ก่อน', '🏚️', false); send({ t: 'haunt', op: 'pinvite', phone: ph }); },
   openEggBook() { send({ t: 'eggbook' }); openPanel({ kind: 'eggbook' }); },
-  openLBook() { send({ t: 'eggbook' }); send({ t: 'ms', a: 'view' }); openPanel({ kind: 'lbook', lb: 'id', cov: 1 }); },
+  openLBook() { send({ t: 'eggbook' }); send({ t: 'ms', a: 'view' }); lbHoldT = 0; openPanel({ kind: 'lbook', lb: 'id', cov: 1 }); lbHoldT = performance.now() + 1600; FX.play('book'); },
+  lbTurn(m) { lbTurn(m.lb); },
   openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
   mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },
   mlBack() { mlPick.pop(); refreshPanel(true); },
@@ -7695,9 +7697,38 @@ function lbPages(t) {
 }
 function lbookPanel(p) {
   const t = p.lb || 'id', [L, R] = lbPages(t), cov = p.cov; p.cov = 0;
-  return `<div class="lbook${cov ? ' cov' : ''}"><div class="lbTabs">${LB_TABS.map(([k, ic, nm], i) => `<button class="lbTab${k === t ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'qtab', set: { lb: k } }))}"><img src="assets/ui/book/tab${i}.webp" alt=""><span>${ic}<small>${nm}</small></span></button>`).join('')}</div>
-    <div class="lbOpen"><div class="lbPg">${L}</div><div class="lbPg">${R}</div></div>${[-1, 1].map(d => { const j = LB_TABS.findIndex(x => x[0] === t) + d; return j < 0 || j >= LB_TABS.length ? '' : `<button class="lbNav ${d < 0 ? 'prev' : 'next'}" data-m="${esc(JSON.stringify({ fn: 'qtab', set: { lb: LB_TABS[j][0] } }))}"><img src="assets/ui/book/${d < 0 ? 'prev' : 'next'}.webp" alt=""></button>`; }).join('')}${cov ? '<div class="lbCover"></div>' : ''}</div>`;
+  const go = k => esc(JSON.stringify({ fn: 'lbTurn', lb: k }));
+  return `<div class="lbook${cov ? ' cov' : ''}"><div class="lbTabs">${LB_TABS.map(([k, ic, nm], i) => `<button class="lbTab${k === t ? ' on' : ''}" data-m="${go(k)}"><img src="assets/ui/book/tab${i}.webp" alt=""><span>${ic}<small>${nm}</small></span></button>`).join('')}</div>
+    <div class="lbBody"><div class="lbOpen"><div class="lbPg lbL">${L}</div><div class="lbPg lbR">${R}</div></div>${cov ? '<div class="lbCover"><i></i></div>' : ''}</div>${[-1, 1].map(d => { const j = LB_TABS.findIndex(x => x[0] === t) + d; return j < 0 || j >= LB_TABS.length ? '' : `<button class="lbNav ${d < 0 ? 'prev' : 'next'}" data-m="${go(LB_TABS[j][0])}"><img src="assets/ui/book/${d < 0 ? 'prev' : 'next'}.webp" alt=""></button>`; }).join('')}</div>`;
 }
+// 📖 turning a real page: the old page is copied onto a paper leaf that swings over the spine (phones: one page peels away)
+let lbFlipT = 0, lbHoldT = 0, lbLate = 0;
+const lbClone = el => { const c = el.cloneNode(true), a = el.querySelectorAll('canvas'), b = c.querySelectorAll('canvas'); a.forEach((x, i) => { try { b[i].getContext('2d').drawImage(x, 0, 0); } catch { } }); return c; };
+function lbTurn(k) {
+  if (!panel || panel.kind !== 'lbook' || (panel.lb || 'id') === k || performance.now() < lbFlipT) return;
+  const ix = x => LB_TABS.findIndex(o => o[0] === x), dir = ix(k) > ix(panel.lb || 'id') ? 1 : -1, op = $('#panelBody .lbOpen');
+  const old = op ? [...op.querySelectorAll('.lbPg')].map(e => ({ c: lbClone(e), l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, sc: e.scrollTop })) : [], oSc = op?.scrollTop || 0;
+  lbHoldT = 0; panel.lb = k; refreshPanel(true); FX.play('page'); lbFlipT = performance.now() + 450; lbHoldT = performance.now() + 700;
+  const np = $('#panelBody .lbOpen'); if (!np || old.length < 2) return;
+  const two = getComputedStyle(np.querySelector('.lbPg')).position === 'absolute', W = np.clientWidth, H = np.clientHeight, put = (box, o, x, y) => { const c = o.c; c.style.cssText = `position:absolute;left:${o.l - x}px;top:${o.t - y}px;width:${o.w}px;height:${o.h}px;overflow:hidden;margin:0`; box.appendChild(c); c.scrollTop = o.sc; };
+  const leaf = document.createElement('div'), tmp = [leaf]; leaf.className = 'lbLeaf ' + (two ? '' : 'one ') + (dir > 0 ? 'nx' : 'pv');
+  if (two) {
+    const pgE = [...np.querySelectorAll('.lbPg')], pg = pgE.map(e => ({ c: lbClone(e), l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, sc: 0 })), S = W / 2, pad = H * .02;
+    pg.forEach((o, i) => [120, 300, 450].forEach(ms => setTimeout(() => { const a = pgE[i].querySelectorAll('canvas'), b = o.c.querySelectorAll('canvas'); a.forEach((x, j) => { try { b[j].getContext('2d').drawImage(x, 0, 0); } catch { } }); }, ms)));   // new page icons draw a moment later: copy them onto the turning leaf too
+    const src = dir > 0 ? old[1] : old[0], top = src.t - pad, w = dir > 0 ? src.l + src.w + pad - S : S - (src.l - pad), x0 = dir > 0 ? S : S - w;
+    const under = document.createElement('div'), ux = dir > 0 ? 0 : S; under.className = 'lbUnder'; under.style.cssText = `left:${ux}px;top:0;width:${S}px;height:${H}px;background-size:${W}px ${H}px;background-position:${-ux}px 0`; put(under, dir > 0 ? old[0] : old[1], ux, 0); np.appendChild(under); tmp.push(under);   // the far page keeps showing the old one until the leaf lands on it
+    leaf.style.cssText = `left:${x0}px;top:${top}px;width:${w}px;height:${src.h + pad * 2}px`;
+    const face = (o, fx, back) => { const f = document.createElement('div'); f.className = 'lbFace' + (back ? ' bk' : ''); f.style.backgroundSize = `${W}px ${H}px`; f.style.backgroundPosition = `${-fx}px ${-top}px`; put(f, o, fx, top); leaf.appendChild(f); };
+    face(src, x0, 0); face(dir > 0 ? pg[0] : pg[1], dir > 0 ? S - w : S, 1);
+  } else {
+    leaf.style.cssText = `left:0;top:${np.scrollTop}px;width:${W}px;height:${H}px`;
+    const f = document.createElement('div'); f.className = 'lbFace one'; const inner = document.createElement('div'); inner.style.cssText = `padding:12px 10px;margin-top:${-oSc}px`; old.forEach(o => { o.c.style.cssText = 'position:static'; inner.appendChild(o.c); }); f.appendChild(inner); leaf.appendChild(f);
+  }
+  np.appendChild(leaf); const end = () => tmp.forEach(e => e.remove()); leaf.addEventListener('animationend', e => e.target === leaf && end()); setTimeout(end, 2500);
+}
+// swipe the open book left / right to turn pages
+addEventListener('pointerdown', e => { const o = e.target.closest?.('.lbOpen'); if (!o) return; const x = e.clientX, y = e.clientY;
+  addEventListener('pointerup', u => { const dx = u.clientX - x, dy = u.clientY - y; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || panel?.kind !== 'lbook') return; const j = LB_TABS.findIndex(o => o[0] === (panel.lb || 'id')) + (dx < 0 ? 1 : -1); if (LB_TABS[j]) lbTurn(LB_TABS[j][0]); }, { once: true }); });
 // 📖 fish book: every species with its sprite; ones you have not caught yet are dark silhouettes
 function fishBook() {
   const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
@@ -9548,7 +9579,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '🏅 สะสมหมวดไหนครบ ได้ตราปั๊มลงสมุด · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
+  { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '🏅 สะสมหมวดไหนครบ ได้ตราปั๊มลงสมุด · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
   { v: '2026-12-09ghqfix', d: '9 ธ.ค.', items: ['🐛 ฐานแก๊ง: ของตกแต่งที่ขยับเองหรือหลุดออกนอกห้อง/สวน กลับมาอยู่ที่เดิมแล้ว และจะไม่ขยับเองอีก'] },
   { v: '2026-12-09sharp', d: '9 ธ.ค.', items: ['✨ ภาพทั้งเกมคมขึ้นบนมือถือ (เดิมวาดความละเอียดต่ำแล้วยืด จึงเบลอ)'] },
   { v: '2026-12-09face3', d: '9 ธ.ค.', items: ['🎨 รูปหน้าชาวเมืองเป็นรูปใหม่ทุกที่: รายชื่อชาวเมือง เนื้อเรื่อง บันทึกคำขอ เควสต์ประจำวัน', '🎨 ฉากเปิดเกม (พี่ฟ้า) และหน้าเข้าเกมใช้รูปใหม่แล้ว'] },

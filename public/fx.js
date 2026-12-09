@@ -137,6 +137,8 @@ window.FX = (() => {
     landfish() { noise(0.5, { filter: 'lowpass', freq: 2600, sweep: 300, vol: 0.28 }); [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, 0.22, { type: 'triangle', vol: 0.12, at: 0.18 + i * 0.07 })); },
     open() { if (busy()) return; ranat(T(9), 0, .3); noise(0.08, { freq: 1600, sweep: 3200, q: 0.8, vol: 0.05 }); },   // menu opens: soft wooden tap + paper swish
     close() { if (busy()) return; ranat(T(5), 0, .22); noise(0.07, { freq: 2600, sweep: 1200, q: 0.8, vol: 0.04 }); },
+    page() { noise(0.2, { freq: 1800, sweep: 4200, q: 0.6, vol: 0.06 }); noise(0.07, { filter: 'highpass', freq: 5000, vol: 0.03, at: 0.16 }); },   // 📖 paper page turning
+    book() { noise(0.35, { freq: 700, sweep: 2600, q: 0.5, vol: 0.06, at: 0.3 }); tone(95, 0.16, { type: 'triangle', vol: 0.14, at: 0.95 }); noise(0.06, { freq: 300, vol: 0.08, at: 0.95 }); },   // 📖 leather cover swings open and lands
     whoosh() { noise(0.25, { freq: 400, sweep: 2500, q: 0.7, vol: 0.12 }); },
     moto() { tone(85, 0.16, { type: 'sawtooth', vol: 0.11, to: 175 }); tone(175, 0.24, { type: 'sawtooth', at: 0.15, vol: 0.09, to: 110 }); noise(0.22, { freq: 700, sweep: 1400, q: 1.2, vol: 0.06 }); },
     busbell() { tone(1318, 0.26, { type: 'sine', vol: 0.13 }); tone(1976, 0.30, { type: 'triangle', at: 0.04, vol: 0.09 }); },
