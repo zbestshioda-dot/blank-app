@@ -2918,6 +2918,10 @@ function draw(t) {
   }
   if (near?.type === 'umb' || near?.type === 'som') { const u = near.npc, px = (u.rx ?? u.x) * TS + X, py = (u.ry ?? u.y) * TS + Y, pr = 1 + Math.sin(t / 220) * .06; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .05, TS * .75 * pr, TS * .38 * pr, 0, 0, 7); ctx.stroke(); }
   if (near?.type === 'deliver') { const px = near.x * TS + X, py = near.y * TS + Y; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .2, TS * .9, TS * .45, 0, 0, 7); ctx.stroke(); }
+  if (me?.gang?.id) for (const h of HQS) if (h.id === me.gang.id && h.area === A?.id) {   // 🏴 my gang's HQ door: the same glowing marker + light column as a shop door
+    const x = h.tx + 3, y = h.ty + 3.4, px = x * TS + X, py = y * TS + Y, on = near?.type === 'ghqdoor', a = (on ? 1 : .7) + Math.sin(t / 380) * .15;
+    doorCols.push([y + 2, 7, { k: 'dcol', x, y, a, hh: TS * (on ? 1.9 : 1.5) }]); ctx.fillStyle = `rgba(255,60,110,${a * .35})`; ctx.strokeStyle = `rgba(255,90,130,${Math.min(1, a)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.fill(); ctx.stroke();
+  }
   const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
@@ -9615,7 +9619,7 @@ function makeDrag(e, key) {
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
   { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '💎 สะสมหมวดไหนครบ ได้ตราปั๊ม + รับเพชร: ปลา 150 · สัตว์เลี้ยง 120 · ชุด 120 · ฉากจบ 60 · ความลับ 50 · ตำรา 40 · ตุ๊กตา 20 · มีของใหม่มาเพิ่ม ตรายังอยู่ สะสมครบอีกรอบรับเพิ่ม 30%', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '📖 รูปเยอะจะต่อหน้าใหม่ให้เอง แตะริบบิ้นไปหมวดที่อยากดูได้เลย · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
-  { v: '2026-12-09ghqout', d: '9 ธ.ค.', items: ['🐛 ออกจากฐานแก๊งแล้วตัวติดเดินไม่ได้: แก้แล้ว ประตูจะพาไปยืนจุดว่างที่ใกล้ที่สุดเสมอ', '📬 ถูกให้ออกจากแก๊ง หรือแก๊งถูกยุบตอนไม่ได้ออนไลน์ จะได้จดหมายแจ้งในกล่องจดหมาย'] },
+  { v: '2026-12-09ghqout', d: '9 ธ.ค.', items: ['🚪 ประตูฐานแก๊งมีวงไฟเรืองแสงเหมือนประตูร้าน หาทางเข้าง่ายขึ้น', '🐛 ออกจากฐานแก๊งแล้วตัวติดเดินไม่ได้: แก้แล้ว ประตูจะพาไปยืนจุดว่างที่ใกล้ที่สุดเสมอ', '📬 ถูกให้ออกจากแก๊ง หรือแก๊งถูกยุบตอนไม่ได้ออนไลน์ จะได้จดหมายแจ้งในกล่องจดหมาย'] },
   { v: '2026-12-09ghqfix', d: '9 ธ.ค.', items: ['🐛 ฐานแก๊ง: ของตกแต่งที่ขยับเองหรือหลุดออกนอกห้อง/สวน กลับมาอยู่ที่เดิมแล้ว และจะไม่ขยับเองอีก'] },
   { v: '2026-12-09sharp', d: '9 ธ.ค.', items: ['✨ ภาพทั้งเกมคมขึ้นบนมือถือ (เดิมวาดความละเอียดต่ำแล้วยืด จึงเบลอ)'] },
   { v: '2026-12-09face3', d: '9 ธ.ค.', items: ['🎨 รูปหน้าชาวเมืองเป็นรูปใหม่ทุกที่: รายชื่อชาวเมือง เนื้อเรื่อง บันทึกคำขอ เควสต์ประจำวัน', '🎨 ฉากเปิดเกม (พี่ฟ้า) และหน้าเข้าเกมใช้รูปใหม่แล้ว'] },
