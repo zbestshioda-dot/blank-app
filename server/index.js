@@ -8039,16 +8039,7 @@ function onMessage0(ws, raw) {
       feed(`🏆 ${a.name} เสนอราคา ${money(amt)} ประมูล ${D.FURNITURE[auc.lot].name}`);
       send(a, aucView(a)); return toast(a, `เสนอราคา ${money(amt)} แล้ว คุณนำอยู่!`, '🏆');
     }
-    case 'fw': {                             // 🎆 fireworks over the fountain square: everyone in town sees them
-      const f = D.FIREWORKS[m.k]; if (!f) return;
-      if (areaId(a) !== 'town') return toast(a, 'จุดพลุได้เฉพาะตอนอยู่ในตัวเมือง (พลุขึ้นที่ลานน้ำพุ)', '🎆', false);
-      if (!cd(a, 'fw', 10000)) return;
-      if (!pay(a, f.price)) return;
-      stat(a, 'fireworks'); joy(a, 10); markMe(a);
-      for (const o of online.values()) send(o, { t: 'fw', k: m.k, n: a.name });
-      if (f.price >= 5000) feed(`🎆 ${a.name} จุดพลุ${f.name}ที่ลานน้ำพุ!`);
-      return;
-    }
+    // (🎆 buying fireworks was removed 9 Dec: the town's own new-year/treat fireworks still play)
     case 'hc': { const r = GD.answer(a, m.tok, now()); if (!r.ok) return; if (r.fast) sus(a, 'hcfast'); a.sd = true; return toast(a, 'ขอบคุณ! เล่นต่อได้เลย', '🙋'); }
     case 'untr': if (cd(a, 'untr', 60000, true)) { sus(a, 'untrusted'); if (a.ws) hcSend(a, 'untr'); } return;   // the client saw clicks made by a script, not a finger
     case 'transit': {                        // 🏍️ Win Motorsai / 🚌 Bus 99 Fast Travel (5-10 LC, free for Day-1 newcomers)
