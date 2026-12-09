@@ -7423,11 +7423,11 @@ function paperPanel() {
   const news = p.items.length ? p.items.slice().reverse().map(x => `<div class="npItem">${esc(x)}</div>`).join('') : '<div class="sub">เมื่อวานเมืองเงียบสงบ... วันนี้มาสร้างข่าวกันเถอะ!</div>';
   const rich = p.rich.length ? p.rich.map((r, i) => `${['🥇', '🥈', '🥉'][i]} <b>${esc(r[0])}</b> ${money(r[1])}`).join('<br>') : '-';
   return `<div class="npPaper"><div class="npHead"><b>หนังสือพิมพ์ Lifetown</b><small>ฉบับวันที่ ${date} · ราคา 0 LC</small></div>
-    <div class="secT">📢 ข่าวเมื่อวาน</div>${news}
+    <div class="secT">🗞️ พาดหัวข่าวจากชาวเมือง</div>${(p.ads && p.ads.length) ? p.ads.slice().reverse().map(a => `<div class="npItem" style="${a.gold ? 'background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:6px 8px;margin-bottom:4px' : ''}">${a.gold ? '🌟 ' : '📌 '}<b>${esc(a.by)}:</b> ${esc(a.text)}</div>`).join('') : '<div class="sub">ยังไม่มีพาดหัวข่าวจากชาวเมืองวันนี้</div>'}<div class="grid2" style="margin:6px 0">${B('📝 ลงข่าว (2,000 LC)', { fn: 'postPaperAd', gold: 0 })}${B('🌟 พาดหัวกรอบทอง (💎20)', { fn: 'postPaperAd', gold: 1 }, 'primary')}</div>
     <div class="npCols"><div><div class="secT">💰 รวยที่สุดในเมือง</div><div class="npItem">${rich}</div></div>
     <div><div class="secT">🎂 วันเกิดวันนี้</div><div class="npItem">${p.bday.length ? p.bday.map(esc).join(', ') + '<br><small>ให้ของขวัญวันนี้ได้ความสนิท x2</small>' : 'ไม่มีใครเกิดวันนี้'}</div></div></div>
-    <div class="secT">🗞️ พาดหัวข่าวจากชาวเมือง</div>${(p.ads && p.ads.length) ? p.ads.slice().reverse().map(a => `<div class="npItem" style="${a.gold ? 'background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:6px 8px;margin-bottom:4px' : ''}">${a.gold ? '🌟 ' : '📌 '}<b>${esc(a.by)}:</b> ${esc(a.text)}</div>`).join('') : '<div class="sub">ยังไม่มีพาดหัวข่าวจากชาวเมืองวันนี้</div>'}<div class="grid2" style="margin:6px 0">${B('📝 ลงข่าว (2,000 LC)', { fn: 'postPaperAd', gold: 0 })}${B('🌟 พาดหัวกรอบทอง (💎20)', { fn: 'postPaperAd', gold: 1 }, 'primary')}</div>
-    <div class="secT">📣 โฆษณา</div><div class="npItem">🏮 ตลาดนัด หน้าศาลาประชาคม ทุกวัน 12:00–13:00 และ 21:00–22:00 · ของจำกัด!<br>🪑 อยากให้ชื่อคุณอยู่บนม้านั่งในเมือง? ${B('จองม้านั่ง', { fn: 'openSpon' })}</div></div>`;
+    <div class="secT">📣 โฆษณา</div><div class="npItem">🏮 ตลาดนัด หน้าศาลาประชาคม ทุกวัน 12:00–13:00 และ 21:00–22:00 · ของจำกัด!<br>🪑 อยากให้ชื่อคุณอยู่บนม้านั่งในเมือง? ${B('จองม้านั่ง', { fn: 'openSpon' })}</div>
+    <div class="secT">📢 ข่าวเมื่อวาน</div>${news}</div>`;
 }
 function nmPanel() {
   const v = NMV; if (!v) return '<h2>🏮 ตลาดนัดกลางคืน</h2>';
@@ -9618,6 +9618,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09paperord', d: '9 ธ.ค.', items: ['📰 หนังสือพิมพ์จัดใหม่: พาดหัวข่าวชาวเมืองอยู่บนสุด ต่อด้วยรวยที่สุด โฆษณา แล้วข่าวเมื่อวาน'] },
   { v: '2026-12-09gdis24', d: '9 ธ.ค.', items: ['⏳ กดยุบแก๊งแล้ว จะยุบจริงหลัง 24 ชม. หัวหน้ากดยกเลิกได้ สมาชิกได้แจ้งเตือนทันที', '🗄️ แอดมินกู้แก๊งที่ถูกยุบคืนได้ภายใน 30 วัน', '🐟 เอาสมุดปลาออกจากมือถือ (ดูปลาที่ตกได้ในสมุดชีวิต 📖)'] },
   { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '💎 สะสมหมวดไหนครบ ได้ตราปั๊ม + รับเพชร: ปลา 150 · สัตว์เลี้ยง 120 · ชุด 120 · ฉากจบ 60 · ความลับ 50 · ตำรา 40 · ตุ๊กตา 20 · มีของใหม่มาเพิ่ม ตรายังอยู่ สะสมครบอีกรอบรับเพิ่ม 30%', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '📖 รูปเยอะจะต่อหน้าใหม่ให้เอง แตะริบบิ้นไปหมวดที่อยากดูได้เลย · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
   { v: '2026-12-09gsty', d: '9 ธ.ค.', items: ['🎨 ฐานแก๊งเปลี่ยนพื้นและผนังได้แล้ว! ลายพื้น 22 แบบ ผนัง 12 แบบ ซื้อด้วยเงินคลังแก๊ง (แก๊ง → แต่งฐาน → 🎨 พื้น/ผนัง)'] },
