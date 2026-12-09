@@ -17,11 +17,13 @@ function cats(a, d, t) {
     ['end', d.endOrder.filter(k => a.endings?.[k]).length, d.endOrder.length],
   ].map(([k, got, n]) => ({ k, got, n, gems: REWARD[k] }));
 }
-// → { gems } once per collection, or { err }
+const AGAIN = .3;   // new things added to a finished set: complete it again for 30% more
+// a.lbc[k] = how many things the set had when last claimed (the stamp stays for good).
+// → { gems, again } or { err }
 function claim(a, k, d, t) {
   const c = cats(a, d, t).find(x => x.k === k); if (!c) return { err: 'ไม่มีหมวดนี้' };
-  a.lbc = a.lbc || {}; if (a.lbc[k]) return { err: 'รับรางวัลหมวดนี้ไปแล้ว' };
+  a.lbc = a.lbc || {}; const was = a.lbc[k] || 0; if (was && c.n <= was) return { err: 'รับรางวัลหมวดนี้ไปแล้ว' };
   if (!c.n || c.got < c.n) return { err: `ยังไม่ครบ (${c.got}/${c.n})` };
-  a.lbc[k] = t; return { gems: c.gems };
+  a.lbc[k] = c.n; return was ? { gems: Math.ceil(c.gems * AGAIN), again: 1 } : { gems: c.gems };
 }
-module.exports = { REWARD, notSold, cats, claim };
+module.exports = { REWARD, AGAIN, notSold, cats, claim };

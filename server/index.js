@@ -3785,7 +3785,7 @@ function lbClaim(a, m) {
   const r = LB.claim(a, String(m.k || ''), lbData(), now()); if (r.err) return toast(a, r.err, '📖', false);
   a.gems = (a.gems || 0) + r.gems; a.sd = true; dirty = true; markMe(a);
   if (r.gems >= 100) feed(`📖 ${a.name} สะสมสมุดชีวิตครบหมวด! รับ 💎${r.gems}`);
-  return toast(a, `🏅 ปั๊มตราลงสมุดแล้ว · ได้ 💎${r.gems}!`, '💎');
+  return toast(a, r.again ? `🆕 สะสมของใหม่ครบ · ได้ 💎${r.gems}!` : `🏅 ปั๊มตราลงสมุดแล้ว · ได้ 💎${r.gems}!`, '💎');
 }
 // ------------------------------------------------------------------ 🎰 casino (in-game baht only)
 const CZ = D.CASINO;

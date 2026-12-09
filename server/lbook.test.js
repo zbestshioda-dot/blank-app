@@ -13,8 +13,11 @@ assert.deepStrictEqual(C({ gender: 'f' }).of, [0, 3]);
 // claim: only when complete, only once
 const b = { gender: 'm', fishdex: { f1: 1 } };
 assert(L.claim(b, 'fish', d, 50).err); b.fishdex.f2 = 3;
-assert.deepStrictEqual(L.claim(b, 'fish', d, 50), { gems: L.REWARD.fish }); assert(L.claim(b, 'fish', d, 60).err && b.lbc.fish === 50);
+assert.deepStrictEqual(L.claim(b, 'fish', d, 50), { gems: L.REWARD.fish }); assert(L.claim(b, 'fish', d, 60).err && b.lbc.fish === 2);
 assert(L.claim(b, 'nope', d, 50).err);
+// a new fish added later: stamp stays, not claimable till caught, then 30% once
+d.items.f3 = { kind: 'fish', rar: 1, spr: 's' }; assert(L.claim(b, 'fish', d, 70).err && b.lbc.fish === 2); b.fishdex.f3 = 1;
+assert.deepStrictEqual(L.claim(b, 'fish', d, 80), { gems: Math.ceil(L.REWARD.fish * L.AGAIN), again: 1 }); assert(L.claim(b, 'fish', d, 90).err && b.lbc.fish === 3); delete d.items.f3;
 const e = { egg: { x: { e1: 1 } }, eggs: { e2: 1 }, endings: { a: {}, b: {} }, tome: new Array(12).fill({}) };
 assert.deepStrictEqual([C(e).egg, C(e).end, C(e).tome], [[2, 2], [2, 2], [10, 10]]);
 assert.strictEqual(L.claim(e, 'end', d, 1).gems, L.REWARD.end);
