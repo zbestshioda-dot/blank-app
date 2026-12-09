@@ -6733,8 +6733,9 @@ const FN = {
   hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
   hgInvFriend(m, root) { const ph = root.querySelector('#hgInvSel')?.value; if (!ph) return toast('เลือกเพื่อนออนไลน์ก่อน', '🏚️', false); send({ t: 'haunt', op: 'pinvite', phone: ph }); },
   openEggBook() { send({ t: 'eggbook' }); openPanel({ kind: 'eggbook' }); },
-  openLBook() { send({ t: 'eggbook' }); send({ t: 'ms', a: 'view' }); lbHoldT = 0; openPanel({ kind: 'lbook', lb: 'id', cov: 1 }); lbHoldT = performance.now() + 1600; FX.play('book'); },
-  lbTurn(m) { lbTurn(m.lb); },
+  openLBook() { send({ t: 'eggbook' }); send({ t: 'ms', a: 'view' }); lbHoldT = 0; openPanel({ kind: 'lbook', pg: 0, cov: 1 }); lbHoldT = performance.now() + 1600; FX.play('book'); },
+  lbTurn(m) { lbTurn(+m.pg || 0); },
+  lbClose() { closePanel(); },
   openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
   mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },
   mlBack() { mlPick.pop(); refreshPanel(true); },
@@ -7647,89 +7648,121 @@ function talkQuest(type) {
   const lines = x?.done ? [g.thx, 'มีอะไรให้ช่วยอีกก็มาบอกนะ'] : [g.ask, x ? `ฝากด้วยนะ: ${x.text} (ตอนนี้ ${x.p.toLocaleString()}/${x.n.toLocaleString()})` : 'ฝากด้วยนะ', `ทำสำเร็จ ได้รางวัล ${money(x?.reward || 0)}`];
   dialog({ name: g.name, face: g.f, lines, choices: [{ label: '📜 กลับไปหน้าเควสต์', fn: () => { dialogClose(); openPanel({ kind: 'quests' }); }, cls: 'primary' }, { label: '👋 ลาก่อน', fn: dialogClose }] });
 }
-// 📖 สมุดชีวิต: one leather book over every collection (assets/ui/book: cover, open spread, 6 ribbon tabs, 3 stamps, labels, tape)
-const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].until || Date.now() + clockOff < G.pets[id].until || (me.pets || []).includes(id)));   // limited ones count only while on sale or owned
-const lbOfIds = () => Object.keys(G.outfitDefs || {}).filter(id => { const o = G.outfitDefs[id]; return !o.adm && (!o.g || o.g === me.gender) && (!o.sale || ofSale(o) || (me.outfits || []).includes(id)); });
+// 📖 สมุดชีวิต: one leather book over every collection (assets/ui/book). Counts follow server/lbook.js (same rules), 💎 per finished set.
+const lbOwn = (arr, id) => (arr || []).includes(id), lbNow = () => Date.now() + clockOff;
+const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].until || lbNow() < G.pets[id].until || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned
+const lbOfIds = () => Object.keys(G.outfitDefs || {}).filter(id => { const o = G.outfitDefs[id]; return !o.adm && (!o.g || o.g === me.gender) && (lbOwn(me.outfits, id) || !(o.nosale || /ไม่มีขาย/.test(o.how || '')) && (!o.sale || lbNow() < o.sale)); });
+const lbFish = () => Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
 const LB_TABS = [['id', '🪪', 'บัตร'], ['fish', '🐟', 'ปลา'], ['pet', '🐾', 'สัตว์'], ['of', '👗', 'ชุด'], ['story', '📜', 'เรื่องราว'], ['stamp', '🏅', 'ตรา']];
+const LB_GEMS = { fish: 150, pet: 120, toy: 20, of: 120, tome: 40, egg: 50, end: 60 };   // = server/lbook.js REWARD
 function lbCats() {
-  const fish = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr), pets = lbPetIds(),
-    toys = Object.keys(G.arcade?.prizes || {}), ofs = lbOfIds(),
-    eb = EGGBOOK?.book || G.eggBook || [], ends = MSV?.endings || [];
-  return [['🐟', 'ปลา', fish.filter(([id]) => me.fishdex?.[id]).length, fish.length], ['🐾', 'สัตว์เลี้ยง', pets.filter(id => (me.pets || []).includes(id)).length, pets.length],
-    ['🧸', 'ตุ๊กตา', toys.filter(id => (me.pyd || []).includes(id)).length, toys.length], ['👗', 'ชุด', ofs.filter(id => (me.outfits || []).includes(id)).length, ofs.length],
-    ['📕', 'ตำราลับ', (me.tome || []).length, 10], ['🕵️', 'ความลับเมือง', new Set(EGGBOOK?.found || me.eggsFound || []).size, eb.length], ['🚌', 'ฉากจบสาย 99', ends.filter(e => e.name).length, ends.length]]
-    .filter(c => c[3] > 0);
+  const toys = Object.keys(G.arcade?.prizes || {}), eb = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), ends = MSV?.endings || [], pets = lbPetIds(), ofs = lbOfIds(), fish = lbFish();
+  return [['fish', '🐟', 'ปลา', fish.filter(([id]) => me.fishdex?.[id]).length, fish.length], ['pet', '🐾', 'สัตว์เลี้ยง', pets.filter(id => lbOwn(me.pets, id)).length, pets.length],
+    ['toy', '🧸', 'ตุ๊กตา', toys.filter(id => lbOwn(me.pyd, id)).length, toys.length], ['of', '👗', 'ชุด', ofs.filter(id => lbOwn(me.outfits, id)).length, ofs.length],
+    ['tome', '📕', 'ตำราลับ', Math.min(10, (me.tome || []).length), 10], ['egg', '🕵️', 'ความลับเมือง', eb.filter(b => found.has(b.id)).length, eb.length], ['end', '🚌', 'ฉากจบสาย 99', ends.filter(e => e.name).length, ends.length]]
+    .filter(c => c[4] > 0);
 }
 const lbBar = (g, n) => `<div class="lbBar"><i style="width:${n ? Math.round(g / n * 100) : 0}%"></i></div>`;
-function lbPages(t) {
-  const cats = lbCats(), half = a => [a.slice(0, Math.ceil(a.length / 2)), a.slice(Math.ceil(a.length / 2))];
+// the writing area of one page, in CSS px (must match the .lbook / .lbPg sizes in style.css)
+function lbGeom() {
+  const iw = innerWidth, ih = innerHeight;
+  if (iw > 720) { const W = Math.min(1000, iw * .9, (ih * .88 - 70) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .31 - 4, ph: H * .67 }; }
+  const W = Math.min(480, iw * .92), H = Math.min(ih * .72, W * 1.62); return { two: 0, pw: W - 20 - 36, ph: H - 20 - 22 - 36 };
+}
+// blocks → pages: text blocks keep together; a grid fills whole rows and carries on over the page (with a small "(ต่อ)" title)
+const lbT = (html, h) => ({ html, h }), lbH = t => lbT(`<h3>${t}</h3>`, 36), lbS = t => lbT(`<div class="sub">${t}</div>`, 6 + 18 * Math.ceil(String(t).replace(/<[^>]+>/g, '').length * 6.4 / Math.max(120, lbGeom().pw)));
+function lbPaginate(blocks, g) {
+  const pages = []; let cur = [], used = 0; const flush = () => { pages.push(cur.join('')); cur = []; used = 0; };
+  for (const b of blocks) {
+    if (b.br) { if (cur.length) flush(); continue; }
+    if (!b.cells) { if (used + b.h > g.ph && cur.length) flush(); cur.push(b.html); used += b.h; continue; }
+    const cols = Math.max(1, Math.floor((g.pw + b.gap) / (b.cw + b.gap)));
+    for (let i = 0; i < b.cells.length;) {
+      if (used + b.ch > g.ph && cur.length) { flush(); if (b.cont) { cur.push(`<h4>${b.cont} <small>(ต่อ)</small></h4>`); used = 30; } }
+      const rows = Math.max(1, Math.floor((g.ph - used + b.gap) / (b.ch + b.gap))), take = b.cells.slice(i, i + rows * cols); i += take.length;
+      cur.push(`<div class="${b.cls}" style="grid-template-columns:repeat(${cols},1fr)">${take.join('')}</div>`); used += Math.ceil(take.length / cols) * (b.ch + b.gap) + 6;
+    }
+  }
+  if (cur.length || !pages.length) flush();
+  return pages;
+}
+const lbCell = (on, gold, pic, name) => `<div class="fbook ${on ? 'got' : 'lbSil'}${gold ? ' lbG' : ''}">${pic}<small>${on ? esc(name) : '???'}</small></div>`;
+function lbBlocks(t, cats) {
+  const C = k => cats.find(c => c[0] === k) || [k, '', '', 0, 0], grid = (cells, cont) => ({ cells, cw: 64, ch: 76, gap: 4, cls: 'lbGrid', cont });
   if (t === 'fish') {
-    const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base), dex = me.fishdex || {};
-    const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}${it.rar >= 4 ? ' lbG' : ''}">${atlas?.sprites?.[it.spr] ? `<canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas>` : `<span class="lbEm">${it.icon}</span>`}<small>${dex[id] ? esc(it.name) : '???'}</small></div>`;
-    const [a, b] = half(all), c = cats[0];
-    return [`<h3>🐟 สมุดภาพปลา</h3><div class="sub">${c[2]}/${c[3]} ชนิด</div>${lbBar(c[2], c[3])}<div class="lbGrid">${a.map(cell).join('')}</div>`, `<div class="lbGrid">${b.map(cell).join('')}</div>${B('🎣 ดูสมุดปลาเต็ม', { fn: 'open', kind: 'phone', set: { tab: 'fish' } })}`];
+    const dex = me.fishdex || {}, c = C('fish');
+    return [lbH('🐟 สมุดภาพปลา'), lbS(`${c[3]}/${c[4]} ชนิด · ยิ่งหายากยิ่งเป็นกรอบทอง`), lbT(lbBar(c[3], c[4]), 24),
+      grid(lbFish().map(([id, it]) => lbCell(dex[id], it.rar >= 4, atlas?.sprites?.[it.spr] ? `<canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas>` : `<span class="lbEm">${it.icon}</span>`, it.name)), '🐟 สมุดภาพปลา')];
   }
   if (t === 'pet') {
-    const toys = Object.keys(G.arcade?.prizes || {}), pets = lbPetIds().sort((x, y) => (G.pets[x].rar || 0) - (G.pets[y].rar || 0)), mine = new Set(me.pets || []), pyd = me.pyd || [];
-    return [`<h3>🧸 ตุ๊กตา ${pyd.length}/${toys.length}</h3><div class="lbGrid">${toys.map(id => `<div class="fbook ${pyd.includes(id) ? 'got' : 'lbSil'}">${itemIco(id, 44, 38)}<small>${pyd.includes(id) ? esc(G.items[id]?.name || '') : '???'}</small></div>`).join('')}</div><div class="sub">ได้จากเคาน์เตอร์แลกรางวัล / ตู้คีบในเกมเซ็นเตอร์</div>`,
-      `<h3>🐾 สัตว์เลี้ยง ${pets.filter(id => mine.has(id)).length}/${pets.length}</h3>${lbBar(pets.filter(id => mine.has(id)).length, pets.length)}<div class="lbGrid">${pets.map(id => `<div class="fbook ${mine.has(id) ? 'got' : 'lbSil'}${G.pets[id].rar >= 4 ? ' lbG' : ''}"><canvas data-pet="${id}" width="48" height="48"></canvas><small>${mine.has(id) ? esc(G.pets[id].name) : '???'}</small></div>`).join('')}</div>`];
+    const toys = Object.keys(G.arcade?.prizes || {}), pets = lbPetIds().sort((x, y) => (G.pets[x].rar || 0) - (G.pets[y].rar || 0)), ct = C('toy'), cp = C('pet');
+    return [lbH(`🧸 ตุ๊กตา ${ct[3]}/${ct[4]}`), lbS('ได้จากเคาน์เตอร์แลกรางวัล / ตู้คีบในเกมเซ็นเตอร์'), grid(toys.map(id => lbCell(lbOwn(me.pyd, id), 0, itemIco(id, 44, 38), G.items[id]?.name || '')), '🧸 ตุ๊กตา'), { br: 1 },
+      lbH(`🐾 สัตว์เลี้ยง ${cp[3]}/${cp[4]}`), lbT(lbBar(cp[3], cp[4]), 24), grid(pets.map(id => lbCell(lbOwn(me.pets, id), G.pets[id].rar >= 4, `<canvas data-pet="${id}" width="48" height="48"></canvas>`, G.pets[id].name)), '🐾 สัตว์เลี้ยง')];
   }
   if (t === 'of') {
-    const ids = lbOfIds(), own = ids.filter(id => (me.outfits || []).includes(id)), not = ids.filter(id => !own.includes(id));
-    return [`<h3>👗 ชุดที่มี ${own.length}/${ids.length}</h3>${lbBar(own.length, ids.length)}<div class="lbGrid">${own.map(id => `<div class="fbook got"><canvas data-of="${id}" data-og="${me.gender}" width="48" height="64"></canvas><small>${esc(ofName(G.outfitDefs[id]))}</small></div>`).join('') || '<div class="sub">ยังไม่มีชุด</div>'}</div>`,
-      `<h3>❔ ยังไม่มี ${not.length}</h3><div class="lbList">${not.map(id => `<div><img class="lbUnk" src="assets/ui/book/unk.webp" alt=""><b>${esc(ofName(G.outfitDefs[id]))}</b><small>${esc(G.outfitDefs[id].how || '')}</small></div>`).join('')}</div>`];
+    const ids = lbOfIds(), own = ids.filter(id => lbOwn(me.outfits, id)), not = ids.filter(id => !own.includes(id));
+    return [lbH(`👗 ชุดที่มี ${own.length}/${ids.length}`), lbT(lbBar(own.length, ids.length), 24), own.length ? grid(own.map(id => lbCell(1, 0, `<canvas data-of="${id}" data-og="${me.gender}" width="48" height="64"></canvas>`, ofName(G.outfitDefs[id]))), '👗 ชุดที่มี') : lbS('ยังไม่มีชุด · ไปเลือกซื้อที่ร้านแฟชั่นได้เลย'), own.length ? { br: 1 } : lbT('', 0),
+      lbH(`❔ ยังไม่มี ${not.length}`), { cells: not.map(id => `<div><img class="lbUnk" src="assets/ui/book/unk.webp" alt=""><b>${esc(ofName(G.outfitDefs[id]))}</b><small>${esc(G.outfitDefs[id].how || '')}</small></div>`), cw: 9999, ch: 40, gap: 0, cls: 'lbList', cont: '❔ ยังไม่มี' }];
   }
   if (t === 'story') {
-    const row = c => `<div class="lbRow"><span>${c[0]} ${c[1]}</span><b>${c[2]}/${c[3]}</b>${lbBar(c[2], c[3])}</div>`;
-    return [`<h3>📜 เรื่องราวของเมือง</h3>${cats.slice(4).map(row).join('')}<div class="sub">ทุกเรื่องในเมืองถูกบันทึกไว้ที่นี่ ยิ่งสำรวจยิ่งเปิดหน้าใหม่</div>`,
-      `<h3>📖 เปิดอ่าน</h3><div class="lbBtns">${B('🚌 สาย 99 · สมุดฉากจบ', { fn: 'openMain' })}${B('🕵️ สมุดล่าความลับเมือง', { fn: 'openEggBook' })}${B('💞 ชาวเมือง', { fn: 'openFolks' })}</div><div class="sub">📕 ตำราลับอ่านได้ที่บอร์ดในหอสมุดเมือง</div>`];
+    const row = c => lbT(`<div class="lbRow"><span>${c[1]} ${c[2]}</span><b>${c[3]}/${c[4]}</b>${lbBar(c[3], c[4])}</div>`, 58);
+    return [lbH('📜 เรื่องราวของเมือง'), ...cats.filter(c => ['tome', 'egg', 'end'].includes(c[0])).map(row), lbS('ทุกเรื่องในเมืองถูกบันทึกไว้ที่นี่ ยิ่งสำรวจยิ่งเปิดหน้าใหม่'), { br: 1 },
+      lbH('📖 เปิดอ่าน'), ...[B('🚌 สาย 99 · สมุดฉากจบ', { fn: 'openMain' }), B('🕵️ สมุดล่าความลับเมือง', { fn: 'openEggBook' }), B('💞 ชาวเมือง', { fn: 'openFolks' })].map(b => lbT(`<div class="lbBtns">${b}</div>`, 48)), lbS('📕 ตำราลับอ่านได้ที่บอร์ดในหอสมุดเมือง')];
   }
   if (t === 'stamp') {
-    const st = (c, i) => { const ok = c[3] && c[2] >= c[3]; return `<div class="lbStamp ${ok ? 'ok' : ''}"><span class="lbSImg"><img src="assets/ui/book/${!ok ? 'lock' : i < 3 ? 'stamp' + i : 'stampE'}.webp" alt="">${ok && i >= 3 ? `<i>${c[0]}</i>` : ''}</span><b>${c[0]} ${c[1]}</b><small>${ok ? '✅ ครบแล้ว!' : `${c[2]}/${c[3]} · ${Math.floor(c[2] / c[3] * 100)}%`}</small></div>`; };
-    const s = cats.map(st), [a, b] = half(s);
-    return [`<h3>🏅 ตราประทับ</h3><div class="sub">สะสมหมวดไหนครบ ได้ตราปั๊มลงสมุด</div><div class="lbStamps">${a.join('')}</div>`, `<div class="lbStamps">${b.join('')}</div>`];
+    const got = me.lbc || {}, st = (c, i) => { const ok = c[3] >= c[4], g = LB_GEMS[c[0]];
+      return `<div class="lbStamp ${ok ? 'ok' : ''}"><span class="lbSImg"><img src="assets/ui/book/${!ok ? 'lock' : i < 3 ? 'stamp' + i : 'stampE'}.webp" alt="">${ok && i >= 3 ? `<i>${c[1]}</i>` : ''}</span><b>${c[1]} ${c[2]}</b><small>${c[3]}/${c[4]} · ${Math.floor(c[3] / c[4] * 100)}%</small>${got[c[0]] ? `<em>✅ รับ 💎${g} แล้ว</em>` : ok ? B(`รับ 💎${g}`, { t: 'lbclaim', k: c[0] }, 'good') : `<em>ครบรับ 💎${g}</em>`}</div>`; };
+    return [lbH('🏅 ตราประทับ'), lbS('ครบหมวดไหน ได้ตราปั๊ม + รับเพชร'), { cells: cats.map(st), cw: 108, ch: 128, gap: 8, cls: 'lbStamps', cont: '🏅 ตราประทับ' }];
   }
-  const sh = { of: '', pet: '', car: '', ...(me.show || {}) }, g = cats.reduce((s, c) => s + c[2], 0), n = cats.reduce((s, c) => s + c[3], 0), done = cats.filter(c => c[2] >= c[3]).length;
-  const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title);
-  return [`<div class="lbPhoto">${showCv({ of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} }, 180, 180)}<img src="assets/ui/book/photo.webp" alt=""></div><div class="lbName"><b>${esc(me.name)}</b>${ti ? titleHtml(ti.title, ti.r) : ''}</div>`,
-    `<h3>🪪 บัตรชาวเมือง Lifetown</h3><div class="lbRow"><span>💼 อาชีพ</span><b>${esc(G.careers[me.career]?.name || 'ยังไม่มีงาน')}</b></div><div class="lbRow"><span>⭐ เลเวล</span><b>${me.lv || 1}</b></div><div class="lbRow"><span>🐟 ตกปลาไปแล้ว</span><b>${(me.stats?.fish || 0).toLocaleString()} ตัว</b></div><div class="lbRow"><span>🏅 ตราประทับ</span><b>${done}/${cats.length}</b></div>
-    <h3>📖 สมุดเต็มแล้ว ${n ? Math.floor(g / n * 100) : 0}%</h3>${lbBar(g, n)}<div class="sub">${g}/${n} อย่าง · แตะริบบิ้นด้านบนเพื่อเปิดแต่ละหมวด</div>`];
+  const sh = { of: '', pet: '', car: '', ...(me.show || {}) }, g = cats.reduce((s, c) => s + c[3], 0), n = cats.reduce((s, c) => s + c[4], 0), done = cats.filter(c => c[3] >= c[4]).length;
+  const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title), r = (a, b) => lbT(`<div class="lbRow"><span>${a}</span><b>${b}</b></div>`, 32);
+  return [lbT(`<div class="lbPhoto">${showCv({ of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} }, 180, 180)}<img src="assets/ui/book/photo.webp" alt=""></div>`, 250), lbT(`<div class="lbName"><b>${esc(me.name)}</b>${ti ? titleHtml(ti.title, ti.r) : ''}</div>`, 80), { br: 1 },
+    lbH('🪪 บัตรชาวเมือง Lifetown'), r('💼 อาชีพ', esc(G.careers[me.career]?.name || 'ยังไม่มีงาน')), r('⭐ เลเวล', me.lv || 1), r('🐟 ตกปลาไปแล้ว', `${(me.stats?.fish || 0).toLocaleString()} ตัว`), r('🏅 ตราประทับ', `${done}/${cats.length}`),
+    lbH(`📖 สมุดเต็มแล้ว ${n ? Math.floor(g / n * 100) : 0}%`), lbT(lbBar(g, n), 24), lbS(`${g}/${n} อย่าง · ปัดหรือแตะลูกศรเพื่อพลิกหน้า`)];
+}
+// every page of the book in order; a computer shows two at a time (each section starts on a left page), a phone one
+function lbViews() {
+  const g = lbGeom(), cats = lbCats(), views = [], start = {}; let num = 1;
+  for (const [k] of LB_TABS) {
+    const pages = lbPaginate(lbBlocks(k, cats), g); start[k] = views.length;
+    if (g.two) { if (pages.length % 2) pages.push(''); for (let i = 0; i < pages.length; i += 2, num += 2) views.push({ t: k, L: pages[i], R: pages[i + 1], n: num }); }
+    else for (const p of pages) views.push({ t: k, L: p, n: num++ });
+  }
+  return { g, views, start };
 }
 function lbookPanel(p) {
-  const t = p.lb || 'id', [L, R] = lbPages(t), cov = p.cov; p.cov = 0;
-  const go = k => esc(JSON.stringify({ fn: 'lbTurn', lb: k }));
-  return `<div class="lbook${cov ? ' cov' : ''}"><div class="lbTabs">${LB_TABS.map(([k, ic, nm], i) => `<button class="lbTab${k === t ? ' on' : ''}" data-m="${go(k)}"><img src="assets/ui/book/tab${i}.webp" alt=""><span>${ic}<small>${nm}</small></span></button>`).join('')}</div>
-    <div class="lbBody"><div class="lbOpen"><div class="lbPg lbL">${L}</div><div class="lbPg lbR">${R}</div></div>${cov ? '<div class="lbCover"><i></i></div>' : ''}</div>${[-1, 1].map(d => { const j = LB_TABS.findIndex(x => x[0] === t) + d; return j < 0 || j >= LB_TABS.length ? '' : `<button class="lbNav ${d < 0 ? 'prev' : 'next'}" data-m="${go(LB_TABS[j][0])}"><img src="assets/ui/book/${d < 0 ? 'prev' : 'next'}.webp" alt=""></button>`; }).join('')}</div>`;
+  const { g, views, start } = lbViews(), cov = p.cov; p.cov = 0; p.pg = Math.max(0, Math.min(views.length - 1, p.pg || 0)); const v = views[p.pg];
+  const go = n => esc(JSON.stringify({ fn: 'lbTurn', pg: n })), num = (n, s) => `<span class="lbNum ${s}">${n}</span>`;
+  return `<div class="lbook${cov ? ' cov' : ''}${g.two ? '' : ' one'}"><div class="lbTabs">${LB_TABS.map(([k, ic, nm], i) => `<button class="lbTab${k === v.t ? ' on' : ''}" title="${nm}" aria-label="${nm}" data-m="${go(start[k])}"><img src="assets/ui/book/tab${i}.webp" alt=""><span>${ic}</span></button>`).join('')}</div>
+    <div class="lbBody"><div class="lbOpen"><div class="lbPg lbL">${v.L}</div>${g.two ? `<div class="lbPg lbR">${v.R || ''}</div>${v.L ? num(v.n, 'l') : ''}${v.R ? num(v.n + 1, 'r') : ''}` : num(v.n, 'c')}</div>${cov ? '<div class="lbCover"><i></i></div>' : ''}
+    <button class="lbX" title="ปิด" data-m="${esc(JSON.stringify({ fn: 'lbClose' }))}">✕</button>${p.pg > 0 ? `<button class="lbNav prev" data-m="${go(p.pg - 1)}"><img src="assets/ui/book/prev.webp" alt=""></button>` : ''}${p.pg < views.length - 1 ? `<button class="lbNav next" data-m="${go(p.pg + 1)}"><img src="assets/ui/book/next.webp" alt=""></button>` : ''}</div></div>`;
 }
-// 📖 turning a real page: the old page is copied onto a paper leaf that swings over the spine (phones: one page peels away)
+// 📖 turning a real page: the old page is copied onto a paper leaf that swings over the spine (phones: the page peels away)
 let lbFlipT = 0, lbHoldT = 0, lbLate = 0;
 const lbClone = el => { const c = el.cloneNode(true), a = el.querySelectorAll('canvas'), b = c.querySelectorAll('canvas'); a.forEach((x, i) => { try { b[i].getContext('2d').drawImage(x, 0, 0); } catch { } }); return c; };
-function lbTurn(k) {
-  if (!panel || panel.kind !== 'lbook' || (panel.lb || 'id') === k || performance.now() < lbFlipT) return;
-  const ix = x => LB_TABS.findIndex(o => o[0] === x), dir = ix(k) > ix(panel.lb || 'id') ? 1 : -1, op = $('#panelBody .lbOpen');
-  const old = op ? [...op.querySelectorAll('.lbPg')].map(e => ({ c: lbClone(e), l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, sc: e.scrollTop })) : [], oSc = op?.scrollTop || 0;
-  lbHoldT = 0; panel.lb = k; refreshPanel(true); FX.play('page'); lbFlipT = performance.now() + 450; lbHoldT = performance.now() + 700;
-  const np = $('#panelBody .lbOpen'); if (!np || old.length < 2) return;
-  const two = getComputedStyle(np.querySelector('.lbPg')).position === 'absolute', W = np.clientWidth, H = np.clientHeight, put = (box, o, x, y) => { const c = o.c; c.style.cssText = `position:absolute;left:${o.l - x}px;top:${o.t - y}px;width:${o.w}px;height:${o.h}px;overflow:hidden;margin:0`; box.appendChild(c); c.scrollTop = o.sc; };
+function lbTurn(n) {
+  if (!panel || panel.kind !== 'lbook' || (panel.pg || 0) === n || n < 0 || performance.now() < lbFlipT) return;
+  const dir = n > (panel.pg || 0) ? 1 : -1, op = $('#panelBody .lbOpen'), snap = e => ({ c: lbClone(e), l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight });
+  const old = op ? [...op.querySelectorAll('.lbPg')].map(snap) : [];
+  lbHoldT = 0; panel.pg = n; refreshPanel(true); FX.play('page'); lbFlipT = performance.now() + 450; lbHoldT = performance.now() + 700;
+  const np = $('#panelBody .lbOpen'); if (!np || !old.length) return;
+  const pgE = [...np.querySelectorAll('.lbPg')], pg = pgE.map(snap), two = pgE.length > 1, W = np.clientWidth, H = np.clientHeight;
+  pg.forEach((o, i) => [120, 300, 450].forEach(ms => setTimeout(() => { const a = pgE[i].querySelectorAll('canvas'), b = o.c.querySelectorAll('canvas'); a.forEach((x, j) => { try { b[j].getContext('2d').drawImage(x, 0, 0); } catch { } }); }, ms)));   // new page icons draw a moment later: copy them onto the turning leaf too
+  const put = (box, o, x, y) => { const c = o.c; c.style.cssText = `position:absolute;left:${o.l - x}px;top:${o.t - y}px;width:${o.w}px;height:${o.h}px;margin:0`; box.appendChild(c); };
   const leaf = document.createElement('div'), tmp = [leaf]; leaf.className = 'lbLeaf ' + (two ? '' : 'one ') + (dir > 0 ? 'nx' : 'pv');
+  const face = (o, fx, top, back) => { const f = document.createElement('div'); f.className = 'lbFace' + (back ? ' bk' : '') + (two ? '' : ' one'); if (two) { f.style.backgroundSize = `${W}px ${H}px`; f.style.backgroundPosition = `${-fx}px ${-top}px`; } put(f, o, fx, top); leaf.appendChild(f); };
   if (two) {
-    const pgE = [...np.querySelectorAll('.lbPg')], pg = pgE.map(e => ({ c: lbClone(e), l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, sc: 0 })), S = W / 2, pad = H * .02;
-    pg.forEach((o, i) => [120, 300, 450].forEach(ms => setTimeout(() => { const a = pgE[i].querySelectorAll('canvas'), b = o.c.querySelectorAll('canvas'); a.forEach((x, j) => { try { b[j].getContext('2d').drawImage(x, 0, 0); } catch { } }); }, ms)));   // new page icons draw a moment later: copy them onto the turning leaf too
-    const src = dir > 0 ? old[1] : old[0], top = src.t - pad, w = dir > 0 ? src.l + src.w + pad - S : S - (src.l - pad), x0 = dir > 0 ? S : S - w;
-    const under = document.createElement('div'), ux = dir > 0 ? 0 : S; under.className = 'lbUnder'; under.style.cssText = `left:${ux}px;top:0;width:${S}px;height:${H}px;background-size:${W}px ${H}px;background-position:${-ux}px 0`; put(under, dir > 0 ? old[0] : old[1], ux, 0); np.appendChild(under); tmp.push(under);   // the far page keeps showing the old one until the leaf lands on it
+    const S = W / 2, pad = H * .04, src = dir > 0 ? old[1] : old[0], top = src.t - pad, w = dir > 0 ? src.l + src.w + pad - S : S - (src.l - pad), x0 = dir > 0 ? S : S - w;
+    const under = document.createElement('div'), ux = dir > 0 ? 0 : S; under.className = 'lbUnder'; under.style.cssText = `left:${ux}px;top:0;width:${S}px;height:${H}px;background-size:${W}px ${H}px;background-position:${-ux}px 0`; put(under, dir > 0 ? old[0] : old[1], ux, 0); np.appendChild(under); tmp.push(under);   // the far page keeps the old one until the leaf lands on it
     leaf.style.cssText = `left:${x0}px;top:${top}px;width:${w}px;height:${src.h + pad * 2}px`;
-    const face = (o, fx, back) => { const f = document.createElement('div'); f.className = 'lbFace' + (back ? ' bk' : ''); f.style.backgroundSize = `${W}px ${H}px`; f.style.backgroundPosition = `${-fx}px ${-top}px`; put(f, o, fx, top); leaf.appendChild(f); };
-    face(src, x0, 0); face(dir > 0 ? pg[0] : pg[1], dir > 0 ? S - w : S, 1);
-  } else {
-    leaf.style.cssText = `left:0;top:${np.scrollTop}px;width:${W}px;height:${H}px`;
-    const f = document.createElement('div'); f.className = 'lbFace one'; const inner = document.createElement('div'); inner.style.cssText = `padding:12px 10px;margin-top:${-oSc}px`; old.forEach(o => { o.c.style.cssText = 'position:static'; inner.appendChild(o.c); }); f.appendChild(inner); leaf.appendChild(f);
-  }
-  const cast = document.createElement('div'); cast.className = 'lbCast ' + (dir > 0 ? 'nx' : 'pv'); cast.style.cssText = two ? `left:${dir > 0 ? W / 2 : 0}px;top:0;width:${W / 2}px;height:${H}px` : `left:0;top:${np.scrollTop}px;width:${W}px;height:${H}px`; np.appendChild(cast); tmp.push(cast);   // the shadow the lifting page throws on the page below
+    face(src, x0, top, 0); face(dir > 0 ? pg[0] : pg[1], dir > 0 ? S - w : S, top, 1);
+  } else { leaf.style.cssText = `left:0;top:0;width:${W}px;height:${H}px`; face(old[0], 0, 0, 0); }
+  const cast = document.createElement('div'); cast.className = 'lbCast ' + (dir > 0 ? 'nx' : 'pv'); cast.style.cssText = two ? `left:${dir > 0 ? W / 2 : 0}px;top:0;width:${W / 2}px;height:${H}px` : `left:0;top:0;width:${W}px;height:${H}px`; np.appendChild(cast); tmp.push(cast);   // the shadow the lifting page throws on the page below
   np.appendChild(leaf); const end = () => tmp.forEach(e => e.remove()); leaf.addEventListener('animationend', e => e.target === leaf && end()); setTimeout(end, 2500);
 }
 // swipe the open book left / right to turn pages
 addEventListener('pointerdown', e => { const o = e.target.closest?.('.lbOpen'); if (!o) return; const x = e.clientX, y = e.clientY;
-  addEventListener('pointerup', u => { const dx = u.clientX - x, dy = u.clientY - y; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || panel?.kind !== 'lbook') return; const j = LB_TABS.findIndex(o => o[0] === (panel.lb || 'id')) + (dx < 0 ? 1 : -1); if (LB_TABS[j]) lbTurn(LB_TABS[j][0]); }, { once: true }); });
+  addEventListener('pointerup', u => { const dx = u.clientX - x, dy = u.clientY - y; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || panel?.kind !== 'lbook') return; lbTurn((panel.pg || 0) + (dx < 0 ? 1 : -1)); }, { once: true }); });
 // 📖 fish book: every species with its sprite; ones you have not caught yet are dark silhouettes
 function fishBook() {
   const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
@@ -9580,7 +9613,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '🏅 สะสมหมวดไหนครบ ได้ตราปั๊มลงสมุด · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
+  { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '💎 สะสมหมวดไหนครบ ได้ตราปั๊ม + รับเพชร: ปลา 150 · สัตว์เลี้ยง 120 · ชุด 120 · ฉากจบ 60 · ความลับ 50 · ตำรา 40 · ตุ๊กตา 20', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '📖 รูปเยอะจะต่อหน้าใหม่ให้เอง แตะริบบิ้นไปหมวดที่อยากดูได้เลย · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
   { v: '2026-12-09ghqfix', d: '9 ธ.ค.', items: ['🐛 ฐานแก๊ง: ของตกแต่งที่ขยับเองหรือหลุดออกนอกห้อง/สวน กลับมาอยู่ที่เดิมแล้ว และจะไม่ขยับเองอีก'] },
   { v: '2026-12-09sharp', d: '9 ธ.ค.', items: ['✨ ภาพทั้งเกมคมขึ้นบนมือถือ (เดิมวาดความละเอียดต่ำแล้วยืด จึงเบลอ)'] },
   { v: '2026-12-09face3', d: '9 ธ.ค.', items: ['🎨 รูปหน้าชาวเมืองเป็นรูปใหม่ทุกที่: รายชื่อชาวเมือง เนื้อเรื่อง บันทึกคำขอ เควสต์ประจำวัน', '🎨 ฉากเปิดเกม (พี่ฟ้า) และหน้าเข้าเกมใช้รูปใหม่แล้ว'] },
