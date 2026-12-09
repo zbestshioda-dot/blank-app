@@ -9648,6 +9648,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09fwapp', d: '9 ธ.ค.', items: ['🎆 แอปจุดพลุกลับมาในมือถือแล้ว (ปุ่มหายไปตั้งแต่ 1 ธ.ค.)'] },
   { v: '2026-12-09aqapp', d: '9 ธ.ค.', items: ['🐠 จัดตู้ปลากลับมาแล้ว: มือถือ → 🐠 ตู้ปลา (หายไปตอนย้ายสมุดปลาเข้าสมุดชีวิต)'] },
   { v: '2026-12-09sttrade', d: '9 ธ.ค.', items: ['📖 เควสต์เรื่องราว "ช่วยขายของ" / "แลกของ" บอกวิธีชัดขึ้น: แตะตัวผู้เล่น → 🤝 แลกเปลี่ยน 1 ครั้ง (ซื้อ/ขายหุ้นก็นับ)'] },
   { v: '2026-12-09nbpolice', d: '9 ธ.ค.', items: ['👮 มือใหม่: ภารกิจสมัครงานแรกพาไปสมัครตำรวจแทนแคชเชียร์ (เลือกงานอื่นเองได้เหมือนเดิม)'] },
@@ -11486,7 +11487,7 @@ const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' r
   ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'ตู้ปลา', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
 const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'การเงิน', 'แจ้งบั๊ก', 'ชวนเพื่อน'];
-const PH_OUT = new Set(['สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'จุดพลุ', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
+const PH_OUT = new Set(['สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const HAM_IC = { 'การเงิน': '💸', 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
 const hamSaved = () => { try { const v = JSON.parse(localStorage.getItem('lt_ham2') || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } };

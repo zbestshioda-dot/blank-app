@@ -24,6 +24,7 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
   Run it before pushing anything that touches money, saves or a moved part.
 - **Never wipe or reset player progress (user-set 9 Dec):** every update runs skill `save-guard` / `node tools/savekeys.test.js` (in `npm test`).
 - **Hide / merge systems only from numbers**, never by guess: God mode → 📊 วัดผล → 🧭 (🔻 = under 5% of the week's players, 💤 = nobody in 7 days).
+  Hiding a button/app must never strand a screen: `node tools/reach.test.js` (in `npm test`) fails if a hidden app or phone tab has no other way in.
 
 ## How to work with this user (save tokens, keep quality)
 - Reply in short, plain Thai: the answer first, then at most 3–5 bullets. No jargon; if a command is needed, give it in one block with one line saying what it does.
