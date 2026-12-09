@@ -110,13 +110,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const ev = id => event && event.id === id;
 // job levels: each level needs more experience than the last, and each action gives less the higher you are
-// (office keeps its own ladder: 3 good shifts per promotion)
-const JOB_MAX = 50;
-const xpNeed = L => Math.round(10 + 4 * Math.pow(L - 1, 1.4));
-function jobXp(xp) { let L = 1; xp = +xp || 0; while (L < JOB_MAX && xp >= xpNeed(L)) { xp -= xpNeed(L); L++; } return { L, cur: xp, need: xpNeed(L) }; }
-const lvXp = (c, xp) => c === 'office' ? Math.min(JOB_MAX, 1 + Math.floor((+xp || 0) / 3)) : jobXp(xp).L;   // the level players see (office has its own faster ladder); ranks use this too
+// (office keeps its own ladder of 3 office-XP per level, filled at the same speed as other jobs)
+const JX = require('./jobxp'), { JOB_MAX, jobXp, lvXp, xpGain } = JX;   // 📈 job level curve + XP per action (rules + tests in jobxp.js)
 const lvl = (a, c = a.career) => lvXp(c, a.xp[c] || 0);
-const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% · Lv10 58% · Lv20 40%
+
 const jobPay = a => D.JOB_PAY_MUL * (1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0).L : lvl(a)) - 1));   // every level pays 6% more (office: on the normal job-level curve; its title ladder runs 1 level per 3 shifts and made pay run away)
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
@@ -2967,9 +2964,9 @@ function need(a, career) {
 }
 // 🎊 promotions = office titles reached (Lv.2 … CEO); counted from the level, so a jump of several levels or work past CEO still counts
 const promoSync = a => { if (a.xp?.office) stat(a, 'promo', Math.min(lvl(a, 'office'), D.OFFICE_TITLES.length) - 1, true); };
-function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
+function addXp(a, n = 1, c = a.career, raw) {   // raw: office shift (a whole office-XP)   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
   if (!c || c === 'none' || !D.CAREERS[c]) return;
-  const before = lvl(a, c), g = (c === 'office' ? n : n * xpGain(before)) * BF.xp(a, now());   // 📚 gang HQ buff
+  const before = lvl(a, c), g = JX.gain(c, before, n, raw) * BF.xp(a, now());   // 📚 gang HQ buff
   if (a.inv) { const pk = GR.workDrop(a, c, n); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} · ใช้อัปเกรดอุปกรณ์ หรือขายที่ตลาดกลาง`, '🔩'); }
   a.xp[c] = +((a.xp[c] || 0) + g).toFixed(3); markMe(a);
   if (c === 'office') promoSync(a);
@@ -3612,7 +3609,7 @@ function officeTick(a, t, h, dt) {
   if (o.day === day && h >= D.SHIFT.ot && o.closed !== day) {
     o.closed = day;
     const before = lvl(a, 'office');
-    if ((o.n || 0) >= 4) { addXp(a); if (o.sh !== day) { o.sh = day; stat(a, 'shifts'); } }
+    if ((o.n || 0) >= 4) { addXp(a, 1, 'office', true); if (o.sh !== day) { o.sh = day; stat(a, 'shifts'); } }
     let msg = `เลิกงานแล้ว! วันนี้ส่งเอกสาร ${o.n || 0} งาน`;
     if (lvl(a, 'office') > before && lvl(a, 'office') <= D.OFFICE_TITLES.length) {
       msg += ` 🎊 เลื่อนเป็น${D.OFFICE_TITLES[lvl(a, 'office') - 1]}`;   // stat + feed already done in addXp
@@ -6135,7 +6132,7 @@ function misNext(a) {
   const sn = MISFUN.stars({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen }), fans = a.misFan?.[m.car] || 0;   // ⭐ 1–3 stars, tips, regulars
   const pay1 = Math.round(pay0 * Math.max(.5, 1 + (m.bonus || 0)) * (m.arc ? 1.5 : m.exam ? 1.3 : 1)), tipv = MISFUN.tip(pay1, sn, fans), pay = pay1 + tipv;
   if (sn === 3 && !m.kind) { a.misFan = { ...a.misFan, [m.car]: fans + 1 }; const ft = MISFUN.fanTitle(fans + 1); if (ft && ft !== MISFUN.fanTitle(fans)) feed(`⭐ ${a.name} ${ft}แล้ว! (${G_CAR_NAME(m.car)})`); }
-  a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, 1.5, m.car); stat(a, 'missions'); joy(a, 6); markMe(a);
+  a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, JX.misXp(m.car), m.car); stat(a, 'missions'); joy(a, 6); markMe(a);   // save-ok: the finished mission clears itself
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
   send(a, { t: 'mstar', n: sn, tip: tipv, fans: sn === 3 && !m.kind ? fans + 1 : 0 });
   toast(a, `${m.icon} ภารกิจ "${m.title}" สำเร็จ! ${'⭐'.repeat(sn)} ใช้เวลา ${Math.floor(min)} นาที ${Math.round(min % 1 * 60)} วิ${early ? ' · ทำเร็ว โบนัส +25%' : ''}${tipv ? ` · ทิป ${money(tipv)}` : ''} · ค่าจ้าง ${money(dd.gross ?? pay)}${dd.cap < 1 ? ` (เต็ม ${money(pay)} แต่วันนี้ทำงานเกิน ${dd.cap < .5 ? 5 : 3} ชม. ได้ ${Math.round(dd.cap * 100)}%)` : ''}${ded ? ` (หัก${ded}) เข้ากระเป๋า ${money(dd.net)}` : ''}`, '🏅');
@@ -7096,7 +7093,7 @@ function sendRosterNow() {
 }
 function jobView(a) {
   const c = a.career; if (!c || c === 'none') return null;
-  if (c === 'office') { const x = a.xp.office || 0; return { L: lvl(a), cur: lvl(a) >= JOB_MAX ? 3 : x % 3, need: 3, gain: 100, pay: 0 }; }
+  if (c === 'office') { const x = a.xp.office || 0; return { L: lvl(a), cur: lvl(a) >= JOB_MAX ? 3 : +(x % 3).toFixed(2), need: 3, gain: Math.round(xpGain(lvl(a)) * 100), pay: 0 }; }
   const j = jobXp(a.xp[c] || 0); return { L: j.L, cur: +j.cur.toFixed(2), need: j.need, gain: Math.round(xpGain(j.L) * 100), pay: Math.round((jobPay(a) - 1) * 100), tool: Math.round(boost(a, c) * 100), pet: Math.round((petBuff(a).pay || 0) * 100), max: j.L >= JOB_MAX ? 1 : 0 };   // tool / pet: shown next to the level bonus (players thought upgrades did nothing)
 }
 // your own state: whole on login, then only the fields that changed (it was the whole thing every 2 s and on every action)
