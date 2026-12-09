@@ -3144,3 +3144,4 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
   .lbTabs{margin-bottom:-4px}.lbTab{width:52px;height:46px;font-size:17px}
   .lbCover{left:4%;width:92%;top:36px}
 }
+.lbEm{display:block;font-size:26px;line-height:40px}.lbGrid .fbook:not(.got) .lbEm{filter:brightness(0) opacity(.28)}

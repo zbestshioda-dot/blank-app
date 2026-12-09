@@ -7646,10 +7646,12 @@ function talkQuest(type) {
   dialog({ name: g.name, face: g.f, lines, choices: [{ label: '📜 กลับไปหน้าเควสต์', fn: () => { dialogClose(); openPanel({ kind: 'quests' }); }, cls: 'primary' }, { label: '👋 ลาก่อน', fn: dialogClose }] });
 }
 // 📖 สมุดชีวิต: one leather book over every collection (assets/ui/book: cover, open spread, 6 ribbon tabs, 3 stamps, labels, tape)
+const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].until || Date.now() + clockOff < G.pets[id].until || (me.pets || []).includes(id)));   // limited ones count only while on sale or owned
+const lbOfIds = () => Object.keys(G.outfitDefs || {}).filter(id => { const o = G.outfitDefs[id]; return !o.adm && (!o.g || o.g === me.gender) && (!o.sale || ofSale(o) || (me.outfits || []).includes(id)); });
 const LB_TABS = [['id', '🪪', 'บัตร'], ['fish', '🐟', 'ปลา'], ['pet', '🐾', 'สัตว์'], ['of', '👗', 'ชุด'], ['story', '📜', 'เรื่องราว'], ['stamp', '🏅', 'ตรา']];
 function lbCats() {
-  const fish = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr), pets = Object.keys(G.pets).filter(id => !G.pets[id].adm),
-    toys = Object.keys(G.arcade?.prizes || {}), ofs = Object.keys(G.outfitDefs || {}).filter(id => !G.outfitDefs[id].adm && (!G.outfitDefs[id].g || G.outfitDefs[id].g === me.gender)),
+  const fish = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr), pets = lbPetIds(),
+    toys = Object.keys(G.arcade?.prizes || {}), ofs = lbOfIds(),
     eb = EGGBOOK?.book || G.eggBook || [], ends = MSV?.endings || [];
   return [['🐟', 'ปลา', fish.filter(([id]) => me.fishdex?.[id]).length, fish.length], ['🐾', 'สัตว์เลี้ยง', pets.filter(id => (me.pets || []).includes(id)).length, pets.length],
     ['🧸', 'ตุ๊กตา', toys.filter(id => (me.pyd || []).includes(id)).length, toys.length], ['👗', 'ชุด', ofs.filter(id => (me.outfits || []).includes(id)).length, ofs.length],
@@ -7661,19 +7663,19 @@ function lbPages(t) {
   const cats = lbCats(), half = a => [a.slice(0, Math.ceil(a.length / 2)), a.slice(Math.ceil(a.length / 2))];
   if (t === 'fish') {
     const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base), dex = me.fishdex || {};
-    const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}${it.rar >= 4 ? ' lbG' : ''}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${dex[id] ? esc(it.name) : '???'}</small></div>`;
+    const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}${it.rar >= 4 ? ' lbG' : ''}">${atlas?.sprites?.[it.spr] ? `<canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas>` : `<span class="lbEm">${it.icon}</span>`}<small>${dex[id] ? esc(it.name) : '???'}</small></div>`;
     const [a, b] = half(all), c = cats[0];
     return [`<h3>🐟 สมุดภาพปลา</h3><div class="sub">${c[2]}/${c[3]} ชนิด</div>${lbBar(c[2], c[3])}<div class="lbGrid">${a.map(cell).join('')}</div>`, `<div class="lbGrid">${b.map(cell).join('')}</div>${B('🎣 ดูสมุดปลาเต็ม', { fn: 'open', kind: 'phone', set: { tab: 'fish' } })}`];
   }
   if (t === 'pet') {
-    const toys = Object.keys(G.arcade?.prizes || {}), pets = Object.keys(G.pets).filter(id => !G.pets[id].adm).sort((x, y) => (G.pets[x].rar || 0) - (G.pets[y].rar || 0)), mine = new Set(me.pets || []), pyd = me.pyd || [];
+    const toys = Object.keys(G.arcade?.prizes || {}), pets = lbPetIds().sort((x, y) => (G.pets[x].rar || 0) - (G.pets[y].rar || 0)), mine = new Set(me.pets || []), pyd = me.pyd || [];
     return [`<h3>🧸 ตุ๊กตา ${pyd.length}/${toys.length}</h3><div class="lbGrid">${toys.map(id => `<div class="fbook ${pyd.includes(id) ? 'got' : 'lbSil'}">${itemIco(id, 44, 38)}<small>${pyd.includes(id) ? esc(G.items[id]?.name || '') : '???'}</small></div>`).join('')}</div><div class="sub">ได้จากเคาน์เตอร์แลกรางวัล / ตู้คีบในเกมเซ็นเตอร์</div>`,
       `<h3>🐾 สัตว์เลี้ยง ${pets.filter(id => mine.has(id)).length}/${pets.length}</h3>${lbBar(pets.filter(id => mine.has(id)).length, pets.length)}<div class="lbGrid">${pets.map(id => `<div class="fbook ${mine.has(id) ? 'got' : 'lbSil'}${G.pets[id].rar >= 4 ? ' lbG' : ''}"><canvas data-pet="${id}" width="48" height="48"></canvas><small>${mine.has(id) ? esc(G.pets[id].name) : '???'}</small></div>`).join('')}</div>`];
   }
   if (t === 'of') {
-    const ids = Object.keys(G.outfitDefs || {}).filter(id => !G.outfitDefs[id].adm && (!G.outfitDefs[id].g || G.outfitDefs[id].g === me.gender)), own = ids.filter(id => (me.outfits || []).includes(id)), not = ids.filter(id => !own.includes(id));
-    return [`<h3>👗 ชุดที่มี ${own.length}/${ids.length}</h3>${lbBar(own.length, ids.length)}<div class="lbGrid">${own.map(id => `<div class="fbook got"><canvas data-of="${id}" data-og="${me.gender}" width="48" height="64"></canvas><small>${esc(G.outfitDefs[id].name)}</small></div>`).join('') || '<div class="sub">ยังไม่มีชุด</div>'}</div>`,
-      `<h3>❔ ยังไม่มี ${not.length}</h3><div class="lbList">${not.map(id => `<div><img class="lbUnk" src="assets/ui/book/unk.webp" alt=""><b>${esc(G.outfitDefs[id].name)}</b><small>${esc(G.outfitDefs[id].how || '')}</small></div>`).join('')}</div>`];
+    const ids = lbOfIds(), own = ids.filter(id => (me.outfits || []).includes(id)), not = ids.filter(id => !own.includes(id));
+    return [`<h3>👗 ชุดที่มี ${own.length}/${ids.length}</h3>${lbBar(own.length, ids.length)}<div class="lbGrid">${own.map(id => `<div class="fbook got"><canvas data-of="${id}" data-og="${me.gender}" width="48" height="64"></canvas><small>${esc(ofName(G.outfitDefs[id]))}</small></div>`).join('') || '<div class="sub">ยังไม่มีชุด</div>'}</div>`,
+      `<h3>❔ ยังไม่มี ${not.length}</h3><div class="lbList">${not.map(id => `<div><img class="lbUnk" src="assets/ui/book/unk.webp" alt=""><b>${esc(ofName(G.outfitDefs[id]))}</b><small>${esc(G.outfitDefs[id].how || '')}</small></div>`).join('')}</div>`];
   }
   if (t === 'story') {
     const row = c => `<div class="lbRow"><span>${c[0]} ${c[1]}</span><b>${c[2]}/${c[3]}</b>${lbBar(c[2], c[3])}</div>`;
