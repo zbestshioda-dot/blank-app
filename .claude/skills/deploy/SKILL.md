@@ -8,7 +8,7 @@ description: Prepare a safe release of the game to fly.io (app newlifetownth) an
 `fly` is not installed in the cloud session. Every push to `main` deploys by itself (GitHub Action fly-deploy.yml); the Fly dashboard has no deploy button.
 The user gave standing permission to push the working branch to `main` when they ask to deploy.
 
-1. `git pull -q`; make sure everything is committed and pushed on the working branch.
+2. Run /check (syntax + boot + page load) and `npm test` if server/money/save code changed. Always run skill `save-guard` (`node tools/savekeys.test.js`): no saved field removed or reset. Stop on any failure.
 2. Run /check (syntax + boot + page load) and `npm test` if server/money/save code changed. Stop on any failure.
 3. Confirm the latest `NEWS` entry matches what's shipping, and that no player data files or secrets are in the diff (`git diff origin/main --stat`).
 4. Note anything risky for live data (save-format change, storage change) and how it's migrated. Players are on the volume `/data` (STORAGE=file).
