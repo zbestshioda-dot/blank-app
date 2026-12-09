@@ -3100,26 +3100,34 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 .storyPic .dlgPic,#heroCast .dlgPic{border-radius:50%!important;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.3)!important}
 .qitem .em .dlgPic,.questPop .dlgPic{position:static!important;transform:none!important;margin:0!important;border-radius:10px!important;box-shadow:none!important}
 /* 📖 สมุดชีวิต (assets/ui/book) */
-#panel.bookMode{align-items:center;background:rgba(20,12,6,.45)}
+#panel.bookMode{align-items:center;background:rgba(20,12,6,.55);z-index:40}
 #panel.bookMode .sheet{zoom:1;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;max-height:none!important;overflow:visible!important;width:auto!important;max-width:none!important}
 #panel.bookMode #panelX{z-index:5}
 .lbook{position:relative;width:min(1000px,96vw,calc((92vh - 70px) * 1.5));color:#4a3423;perspective:1400px}
-.lbTabs{display:flex;justify-content:center;gap:2px;position:relative;z-index:0;margin-bottom:-7%}
+.lbTabs{display:flex;justify-content:center;gap:2px;position:relative;z-index:2;margin-bottom:calc(-6.3% - 12px);pointer-events:none}.lbTabs>*{pointer-events:auto}
 .lbTab{position:relative;width:64px;height:54px;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;font-size:20px;line-height:1;padding:0!important;color:#4a3423!important;text-shadow:none!important;opacity:.85;transition:transform .15s}
-.lbTab img{position:absolute;inset:0;width:100%;height:100%}.lbTab span{position:relative;display:block;padding-top:7px}
+.lbTab>img{position:absolute;inset:0;width:100%;height:100%}.lbTab>span{position:absolute;left:0;right:0;top:0;height:80%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.lbTab .pxi{--pxs:22px;vertical-align:0;margin:0}
 .lbTab small{display:block;font-size:10px;font-weight:700}
 .lbTab.on{opacity:1;transform:translateY(-6px) scale(1.08)}
 .lbOpen{position:relative;z-index:1;aspect-ratio:1200/801;background:url(assets/ui/book/open.webp) center/100% 100% no-repeat}
-.lbPg{position:absolute;top:11%;bottom:13%;overflow:auto;padding:0 6px;font-size:12.5px}
+.lbPg{position:absolute;top:11%;bottom:13%;overflow:auto;padding:0 6px;font:500 13px/1.45 'Mali','ItimUI',var(--ui);color:#4b2e1a;text-shadow:0 0 .6px #4b2e1a66}
+.lbPg b,.lbPg small,.lbPg .sub,.lbPg h3{font-family:'Mali','ItimUI',var(--ui)}
+.lbPg .pxi{vertical-align:-.25em}
 .lbPg.lbL{left:13.5%;width:35%}.lbPg.lbR{left:51.5%;width:34.5%}
-.lbPg h3{margin:4px 0;font-size:15px;color:#6b3f1d}
+.lbPg h3{display:flex;align-items:center;gap:5px;margin:4px 0 6px;font-size:16px;font-weight:700;color:#6b3410;border-bottom:2px solid #6b341026;padding-bottom:2px}
 .lbPg .sub{color:#7a5a3e!important}
 .lbGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:6px 0}
-.lbGrid .fbook{background:url(assets/ui/book/slot.webp) center/100% 100% no-repeat;border:0;padding:9px 6px 8px}.lbGrid .fbook.lbG{background-image:url(assets/ui/book/slotg.webp)}
-.lbGrid .fbook canvas[data-pet]{width:40px;height:40px}.lbGrid .fbook canvas[data-of]{width:42px;height:56px;filter:none}
+/* a cell = the slot frame (58px) with the picture inside it, the name written under the frame */
+.lbGrid .fbook{background:none!important;border:0!important;box-shadow:none!important;padding:0 0 2px;min-height:78px;display:flex;flex-direction:column;align-items:center}
+.lbGrid .fbook::before{content:'';position:absolute;left:50%;top:0;width:58px;height:58px;margin-left:-29px;background:url(assets/ui/book/slot.webp) 0 0/100% 100% no-repeat}
+.lbGrid .fbook.lbG::before{background-image:url(assets/ui/book/slotg.webp)}
+.lbGrid .fbook>:not(small){position:relative;display:block;margin:11px auto 0;width:36px;height:36px}.lbGrid .fbook canvas{width:36px;height:36px;object-fit:contain}.lbGrid .fbook .ptI b{display:none}
+.lbGrid .fbook>canvas[data-of]{margin-top:6px;width:34px;height:46px;filter:none}
+.lbGrid .fbook small{position:relative;margin-top:13px;max-width:100%;font-size:10px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.lbGrid .fbook>canvas[data-of]+small{margin-top:8px}
 .lbSil canvas,.lbSil img{filter:brightness(0) opacity(.28)!important}
 .lbBar{height:16px;background:url(assets/ui/book/bar.webp) center/100% 100% no-repeat;padding:4px 6px;margin:3px 0;box-sizing:border-box}.lbBar i{display:block;height:100%;background:url(assets/ui/book/barfill.webp) center/100% 100% no-repeat;border-radius:5px}
-.lbRow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:4px 0;border-bottom:1px dashed #b99a7a}.lbRow .lbBar{flex-basis:100%}
+.lbRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:5px 2px 3px;border-bottom:1px solid #7a9cc43d}.lbRow>span{display:inline-flex;align-items:center;gap:5px}.lbRow>b{color:#2f4f86;font-weight:700}.lbRow .lbBar{flex-basis:100%}
 .lbList div{padding:3px 0;border-bottom:1px dashed #d8c3a5}.lbList small{display:block;color:#8a6a4e;font-size:10.5px}
 .lbBtns{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 .lbStamps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
@@ -3128,16 +3136,16 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 .lbUnk{width:20px;height:20px;float:left;margin:2px 6px 0 0}
 .lbNav{position:absolute;z-index:4;bottom:5%;width:46px;height:46px;padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}.lbNav img{width:100%;height:100%}.lbNav.prev{left:15%}.lbNav.next{right:15%}
 #panel.bookMode #panelX{width:50px;height:50px;background:url(assets/ui/book/close.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important}#panel.bookMode #panelX::before{content:none}
-.lbStamp b,.lbStamp small{display:block}.lbStamp small{font-size:10.5px;color:#8a6a4e}
+.lbStamp b,.lbStamp small{display:flex;align-items:center;justify-content:center;gap:4px}.lbStamp small{font-size:10.5px;color:#8a6a4e}
 @keyframes lbStampIn{from{transform:scale(1.6) rotate(-9deg);opacity:0}}
-.lbPhoto{position:relative;width:180px;aspect-ratio:3/4;margin:8px auto 0;transform:rotate(-2deg);filter:drop-shadow(0 3px 5px #0004)}
+.lbPhoto{position:relative;width:180px;aspect-ratio:300/380;margin:8px auto 0;transform:rotate(-2deg);filter:drop-shadow(0 3px 5px #0004)}
 .lbPhoto>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.lbPhoto .showBox{position:absolute;left:10%;top:11.5%;width:81%;height:73.5%;max-width:none;overflow:hidden;margin:0;padding:0;border:0;border-radius:0;align-items:flex-end}.lbPhoto canvas{width:100%;height:100%;object-fit:cover}
+.lbPhoto .showBox{position:absolute;left:10%;top:14.5%;width:79.7%;height:64.5%;max-width:none;overflow:hidden;margin:0;padding:0;border:0;border-radius:0;align-items:flex-end}.lbPhoto canvas{width:100%;height:100%;object-fit:cover}
 .lbName{background:url(assets/ui/book/label0.webp) center/100% 100% no-repeat;padding:16px 22px;text-align:center;margin:8px auto 0;max-width:260px}
-.lbName b{display:block;font-size:16px}
+.lbName b{display:block;font:700 18px 'Mali',var(--ui);color:#4b2e1a}
 .lbBody{position:relative;perspective:1800px}
 .lbOpen{perspective:1600px;filter:drop-shadow(0 8px 14px #0006)}
-.lbCover{position:absolute;z-index:3;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;transform-style:preserve-3d;animation:lbCov 1s .45s cubic-bezier(.45,.05,.4,1) forwards;pointer-events:none}
+.lbCover{position:absolute;z-index:3;top:9.36%;height:80.8%;left:50%;width:41.5%;transform-origin:left center;transform-style:preserve-3d;animation:lbCov 1s .45s cubic-bezier(.45,.05,.4,1) forwards;pointer-events:none}
 .lbCover::before,.lbCover i{content:'';position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .lbCover::before{background:url(assets/ui/book/cover.webp) center/100% 100% no-repeat}
 .lbCover i{transform:rotateY(180deg);background:#9a5a2c;border-radius:10px;box-shadow:inset 0 0 0 6px #7a4420,inset 0 0 30px #0005}
@@ -3145,7 +3153,7 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 .lbook.cov .lbBody{animation:lbSlide 1s .45s cubic-bezier(.45,.05,.4,1) both}
 .lbook.cov .lbOpen{-webkit-mask:linear-gradient(90deg,transparent 50%,#000 50%) 50% 0/200% 100% no-repeat;mask:linear-gradient(90deg,transparent 50%,#000 50%) 50% 0/200% 100% no-repeat;animation:lbReveal 1s .45s linear both}
 .lbook.cov .lbTabs,.lbook.cov .lbNav{animation:lbFade .4s 1.3s both}
-@keyframes lbSlide{from{transform:translateX(-25%)}}
+@keyframes lbSlide{from{transform:translateX(-20.75%)}}
 @keyframes lbReveal{0%,48%{-webkit-mask-position:50% 0;mask-position:50% 0}52%,to{-webkit-mask-position:100% 0;mask-position:100% 0}}
 @keyframes lbFade{from{opacity:0}}
 .lbUnder{position:absolute;pointer-events:none;z-index:2;overflow:hidden;background-image:url(assets/ui/book/open.webp);background-repeat:no-repeat;animation:lbUnd .6s steps(1,end) forwards}
@@ -3154,10 +3162,13 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 .lbLeaf.nx{transform-origin:left center}.lbLeaf.pv{transform-origin:right center;animation-name:lbFlipP}
 .lbFace{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-image:url(assets/ui/book/open.webp);background-repeat:no-repeat}
 .lbFace.bk{transform:rotateY(180deg)}
-.lbFace::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000,#3a200c55 50%,#0000);opacity:0;animation:lbShade .6s forwards;pointer-events:none}
-.lbLeaf.pv .lbFace::after{background:linear-gradient(270deg,#0000,#3a200c55 50%,#0000)}
+.lbFace::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000 30%,#3a200c66 46%,#fff6 52%,#3a200c22 58%,#0000 72%) 100% 0/300% 100% no-repeat;opacity:0;animation:lbShade .6s forwards;pointer-events:none}
+.lbLeaf.pv .lbFace::after{background-image:linear-gradient(270deg,#0000 30%,#3a200c66 46%,#fff6 52%,#3a200c22 58%,#0000 72%);animation-name:lbShadeP}
+.lbCast{position:absolute;z-index:2;pointer-events:none;background:linear-gradient(90deg,#2a1406aa,#2a140633 35%,#0000 70%) 0 0/100% 100% no-repeat;opacity:0;animation:lbCastA .6s cubic-bezier(.4,.1,.35,1) forwards}
+.lbCast.pv{background-image:linear-gradient(270deg,#2a1406aa,#2a140633 35%,#0000 70%);background-position:100% 0}
+@keyframes lbCastA{0%{opacity:.9;background-size:100% 100%}60%{opacity:.5}to{opacity:0;background-size:0% 100%}}
 @keyframes lbFlipN{to{transform:rotateY(-180deg)}}@keyframes lbFlipP{to{transform:rotateY(180deg)}}
-@keyframes lbShade{50%{opacity:1}}
+@keyframes lbShade{0%{background-position:100% 0}45%{opacity:1}to{opacity:0;background-position:0 0}}@keyframes lbShadeP{0%{background-position:0 0}45%{opacity:1}to{opacity:0;background-position:100% 0}}
 .lbLeaf.one{animation-name:lbPeelN}.lbLeaf.one.pv{animation-name:lbPeelP}.lbFace.one{background:#f6ecd2;box-shadow:4px 0 14px #0004}
 @keyframes lbPeelN{to{transform:rotateY(-100deg)}}@keyframes lbPeelP{to{transform:rotateY(100deg)}}
 @media (max-width:720px){
@@ -3165,8 +3176,8 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
   .lbPg{position:static;width:auto!important;overflow:visible}
   .lbNav{bottom:-8px}.lbNav.prev{left:3%}.lbNav.next{right:3%}
   .lbTabs{margin-bottom:-4px}.lbTab{width:52px;height:46px;font-size:17px}
-  .lbCover{left:0;width:100%;border-radius:14px;overflow:hidden}
+  .lbCover{left:0;top:0;width:100%;height:100%;border-radius:14px}
   .lbook.cov .lbPg{animation:lbFade .3s 1.1s both}.lbook.cov .lbBody{animation:none}.lbook.cov .lbOpen{-webkit-mask:none;mask:none;animation:none}
   .lbOpen{filter:none}
 }
-.lbEm{display:block;font-size:26px;line-height:40px}.lbGrid .fbook:not(.got) .lbEm{filter:brightness(0) opacity(.28)}
+.lbEm{font-size:24px;line-height:36px;text-align:center}.lbGrid .fbook:not(.got) .lbEm{filter:brightness(0) opacity(.28)}

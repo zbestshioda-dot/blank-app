@@ -7691,7 +7691,7 @@ function lbPages(t) {
   }
   const sh = { of: '', pet: '', car: '', ...(me.show || {}) }, g = cats.reduce((s, c) => s + c[2], 0), n = cats.reduce((s, c) => s + c[3], 0), done = cats.filter(c => c[2] >= c[3]).length;
   const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title);
-  return [`<div class="lbPhoto">${showCv({ of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} }, 160, 220)}<img src="assets/ui/book/photo.webp" alt=""></div><div class="lbName"><b>${esc(me.name)}</b>${ti ? titleHtml(ti.title, ti.r) : ''}</div>`,
+  return [`<div class="lbPhoto">${showCv({ of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} }, 180, 180)}<img src="assets/ui/book/photo.webp" alt=""></div><div class="lbName"><b>${esc(me.name)}</b>${ti ? titleHtml(ti.title, ti.r) : ''}</div>`,
     `<h3>🪪 บัตรชาวเมือง Lifetown</h3><div class="lbRow"><span>💼 อาชีพ</span><b>${esc(G.careers[me.career]?.name || 'ยังไม่มีงาน')}</b></div><div class="lbRow"><span>⭐ เลเวล</span><b>${me.lv || 1}</b></div><div class="lbRow"><span>🐟 ตกปลาไปแล้ว</span><b>${(me.stats?.fish || 0).toLocaleString()} ตัว</b></div><div class="lbRow"><span>🏅 ตราประทับ</span><b>${done}/${cats.length}</b></div>
     <h3>📖 สมุดเต็มแล้ว ${n ? Math.floor(g / n * 100) : 0}%</h3>${lbBar(g, n)}<div class="sub">${g}/${n} อย่าง · แตะริบบิ้นด้านบนเพื่อเปิดแต่ละหมวด</div>`];
 }
@@ -7724,6 +7724,7 @@ function lbTurn(k) {
     leaf.style.cssText = `left:0;top:${np.scrollTop}px;width:${W}px;height:${H}px`;
     const f = document.createElement('div'); f.className = 'lbFace one'; const inner = document.createElement('div'); inner.style.cssText = `padding:12px 10px;margin-top:${-oSc}px`; old.forEach(o => { o.c.style.cssText = 'position:static'; inner.appendChild(o.c); }); f.appendChild(inner); leaf.appendChild(f);
   }
+  const cast = document.createElement('div'); cast.className = 'lbCast ' + (dir > 0 ? 'nx' : 'pv'); cast.style.cssText = two ? `left:${dir > 0 ? W / 2 : 0}px;top:0;width:${W / 2}px;height:${H}px` : `left:0;top:${np.scrollTop}px;width:${W}px;height:${H}px`; np.appendChild(cast); tmp.push(cast);   // the shadow the lifting page throws on the page below
   np.appendChild(leaf); const end = () => tmp.forEach(e => e.remove()); leaf.addEventListener('animationend', e => e.target === leaf && end()); setTimeout(end, 2500);
 }
 // swipe the open book left / right to turn pages
