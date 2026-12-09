@@ -721,7 +721,13 @@ function credit(o, amount) {          // pay someone who may be offline
 // A gang is a team: members' income earns gang points, a daily team mission pays everyone, the bank
 // funds a bigger gang house (more members, a bonus on income, a quick energy refill).
 const gangs = new Map();   // id -> gang; saved inside the __meta record
-let gangSeq = 1;
+let gangSeq = 1, gangsGone = [];   // gangsGone: disbanded gangs kept 30 days (gdisband.js), saved in __meta
+const GDB = require('./gdisband');
+function gangGone(g, a) {   // 💥 disband: half the bank back to members by what each donated, keep a copy, take the HQ down → { login: LC }
+  const r = GDB.refund(g); gangsGone = GDB.archive(gangsGone, g, now(), lk(a)); hqDrop(g); gangs.delete(g.id); gdirty();
+  for (const [l, v] of Object.entries(r)) { const o = accounts.get(l); if (o) { o.money += v; o.sd = true; } }
+  return r;
+}
 const GANG = {
   rename: 300,   // 💎 to rename a gang (boss only)
   create: 20000, dayCap: 300, perPt: 40, msnPer: 150, msnPay: 800, msnBank: 500, restMs: 30 * 60e3,
@@ -864,7 +870,7 @@ function gangOp(a, m) {
   }
   if (op === 'leave') {
     if (role === 'boss' && Object.keys(g.mem).length > 1) return toast(a, 'หัวหน้าต้องส่งต่อตำแหน่งให้คนอื่นก่อนออก', '🏴', false);
-    if (role === 'boss') { const bk = Math.floor(g.bank * 0.5); a.money += bk; hqDrop(g); gangs.delete(g.id); toast(a, `ยุบแก๊งแล้ว คืนเงินคลัง 50% (${bk.toLocaleString()} LC)`, '🏴'); }
+    if (role === 'boss') { const bk = gangGone(g, a)[me] || 0; toast(a, `ยุบแก๊งแล้ว คืนเงินคลัง 50% (${bk.toLocaleString()} LC)`, '🏴'); }
     else { delete g.mem[me]; toast(a, `ออกจากแก๊ง ${g.name} แล้ว`, '🏴'); }
     a.gang = ''; a.sd = true; gdirty(); if (ghqStray(a)) teleport(a, D.SPAWN.x, D.SPAWN.y); return markMe(a);
   }
@@ -895,8 +901,10 @@ function gangOp(a, m) {
   }
   if (op === 'disband') {
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏴', false);
-    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) { o.gang = ''; o.sd = true; if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบ`, '🏴'); markMe(o); } else if (o !== a) sysMail(o, `🏴 แก๊ง ${g.name} ถูกหัวหน้ายุบแล้ว · ตั้งแก๊งใหม่หรือขอเข้าแก๊งอื่นได้ที่เมนูแก๊ง`); } }
-    const bk = Math.floor(g.bank * 0.5); a.money += bk; hqDrop(g); gangs.delete(g.id); gdirty(); markMe(a); return toast(a, `ยุบแก๊งแล้ว คืนเงินคลัง 50% (${bk.toLocaleString()} LC)`, '🏴');
+    const r = gangGone(g, a);
+    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; o.gang = ''; o.sd = true; if (o === a) continue; const v = r[l] ? ` · ได้เงินที่ลงไว้คืน ${money(r[l])}` : '';
+      if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบ${v}`, '🏴'); markMe(o); } else sysMail(o, `🏴 แก๊ง ${g.name} ถูกหัวหน้ายุบแล้ว${v} · ตั้งแก๊งใหม่หรือขอเข้าแก๊งอื่นได้ที่เมนูแก๊ง`); }
+    markMe(a); return toast(a, `ยุบแก๊งแล้ว · เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้ (คุณได้ ${money(r[me] || 0)})`, '🏴');
   }
   if (!tm || !to) return;
   if (op === 'kick') {
@@ -3010,7 +3018,7 @@ const SAVE_KEYS = ['lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'th
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
@@ -3123,7 +3131,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], dst, mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
