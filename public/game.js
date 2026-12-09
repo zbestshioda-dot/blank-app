@@ -9619,6 +9619,7 @@ function makeDrag(e, key) {
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
   { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '💎 สะสมหมวดไหนครบ ได้ตราปั๊ม + รับเพชร: ปลา 150 · สัตว์เลี้ยง 120 · ชุด 120 · ฉากจบ 60 · ความลับ 50 · ตำรา 40 · ตุ๊กตา 20 · มีของใหม่มาเพิ่ม ตรายังอยู่ สะสมครบอีกรอบรับเพิ่ม 30%', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '📖 รูปเยอะจะต่อหน้าใหม่ให้เอง แตะริบบิ้นไปหมวดที่อยากดูได้เลย · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
+  { v: '2026-12-09gsty', d: '9 ธ.ค.', items: ['🎨 ฐานแก๊งเปลี่ยนพื้นและผนังได้แล้ว! ลายพื้น 22 แบบ ผนัง 12 แบบ ซื้อด้วยเงินคลังแก๊ง (แก๊ง → แต่งฐาน → 🎨 พื้น/ผนัง)'] },
   { v: '2026-12-09ghqout', d: '9 ธ.ค.', items: ['🚪 ประตูฐานแก๊งมีวงไฟเรืองแสงเหมือนประตูร้าน หาทางเข้าง่ายขึ้น', '🐛 ออกจากฐานแก๊งแล้วตัวติดเดินไม่ได้: แก้แล้ว ประตูจะพาไปยืนจุดว่างที่ใกล้ที่สุดเสมอ', '📬 ถูกให้ออกจากแก๊ง หรือแก๊งถูกยุบตอนไม่ได้ออนไลน์ จะได้จดหมายแจ้งในกล่องจดหมาย'] },
   { v: '2026-12-09ghqfix', d: '9 ธ.ค.', items: ['🐛 ฐานแก๊ง: ของตกแต่งที่ขยับเองหรือหลุดออกนอกห้อง/สวน กลับมาอยู่ที่เดิมแล้ว และจะไม่ขยับเองอีก'] },
   { v: '2026-12-09sharp', d: '9 ธ.ค.', items: ['✨ ภาพทั้งเกมคมขึ้นบนมือถือ (เดิมวาดความละเอียดต่ำแล้วยืด จึงเบลอ)'] },
@@ -10217,8 +10218,8 @@ function gangPanel(p) {
     const shop = (C?.list || []).filter(x => out(x[0]) === (sub === 'out')).map(([k, n, pr]) => `<div class="look fcard"><canvas data-spr="${spr(k)}" width="96" height="80"></canvas><small>${esc(n)}</small>${B(money(pr), { fn: 'gang', op: 'gdbuy', k }, 'good', g.role !== 'boss' || g.bank < pr)}</div>`).join('');
     body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้าซื้อ/ขาย · รองหัวหน้าช่วยจัดได้) · คลัง ${money(g.bank)} · มี ${g.gd.length} ชิ้น (ไม่จำกัด) · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
       <div class="jobbox">✨ ความหรูฐาน <b>${g.lux || 0}/${g.luxMax || 30}</b>${bar(g.lux || 0, g.luxMax || 30, 'var(--acc)')}<small>ทุก 10,000 LC ของที่วางอยู่ = +1 · อยู่ในฐาน/สวนแก๊ง ความสุขค่อยๆ เพิ่มเหมือนอยู่บ้าน · กด 🛋️ พักแก๊งตอนอยู่ในฐาน ได้พลังงานเพิ่ม +${g.lux || 0} · กดใช้ของในฐาน เด้ง ⚡+${10 + (g.lux || 0)} ❤️+${5 + Math.round((g.lux || 0) / 2)} (นาทีละครั้ง) + บัพ 30 นาที (🛋️นั่ง/กิน = ใช้พลังงานน้อยลง 10% · 🥤ดื่ม/สนุก = ค่าจ้าง +5% · 🕹️เกม = XP +10%) · บ้านเลเวล ${g.lvl}: พลังงานสูงสุด +${3 * g.lvl} เลือดสูงสุด +${2 * g.lvl}</small></div>
-      <div class="tabs">${B('🏠 ในห้อง', { fn: 'gset', set: { gdt: 'in' } }, sub === 'in' ? 'primary' : '')}${B('🌳 สวน', { fn: 'gset', set: { gdt: 'out' } }, sub === 'out' ? 'primary' : '')}</div>
-      ${staff && g.hq ? B('✋ แตะลากจัดฐาน (ต้องอยู่ในฐาน/สวนแก๊ง)', { fn: 'decoPick' }, 'primary big') : ''}${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`;
+      <div class="tabs">${B('🏠 ในห้อง', { fn: 'gset', set: { gdt: 'in' } }, sub === 'in' ? 'primary' : '')}${B('🌳 สวน', { fn: 'gset', set: { gdt: 'out' } }, sub === 'out' ? 'primary' : '')}${B('🎨 พื้น/ผนัง', { fn: 'gset', set: { gdt: 'sty' } }, p.gdt === 'sty' ? 'primary' : '')}</div>
+      ${p.gdt === 'sty' ? gStyleBox(g) : `${staff && g.hq ? B('✋ แตะลากจัดฐาน (ต้องอยู่ในฐาน/สวนแก๊ง)', { fn: 'decoPick' }, 'primary big') : ''}${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`}`;
   } else if (gt === 'mem') {
     body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
       if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
@@ -11785,10 +11786,18 @@ function tex(name, tx, ty, px, py) {
 }
 // your own house: the floor / wallpaper picked for this storey (wd.houses[i][14] = { storey: [floor, wall] })
 // shop / home-menu preview of a floor (the real floor texture) or a wallpaper (its colour and pattern)
+// 🎨 gang HQ floor / wallpaper: the house styles, bought with the gang bank (server/gstyle.js: boss buys, boss/vice switch)
+function gStyleBox(g) {
+  const sec = (fl, defs, mine, cur) => Object.entries(defs).map(([id, d]) => { const has = !d.price || mine.includes(id), on = cur === id || !cur && !d.price, pr = d.price * (g.stMul || 2);
+    return `<div class="look fcard ${on ? 'on' : ''}">${styleThumb(fl, id)}<small>${esc(d.name)}</small>${on ? '<em>✅ ใช้อยู่</em>' : has ? B('ใช้ลายนี้', { fn: 'gang', op: 'gdstyle', w: fl ? 'fl' : 'wl', id }, '', g.role === 'mem') : B(money(pr), { fn: 'gang', op: 'gdstyle', w: fl ? 'fl' : 'wl', id }, 'good', g.role !== 'boss' || g.bank < pr)}</div>`; }).join('');
+  return `<div class="sub">เปลี่ยนพื้นและผนังในฐานแก๊ง · ซื้อด้วยเงินคลังแก๊ง (หัวหน้าซื้อ · หัวหน้า/รองสลับลายได้) · ซื้อครั้งเดียวใช้ได้ตลอด · คลัง ${money(g.bank)}</div>
+    <div class="secT">🟫 พื้น</div><div class="looks rshop">${sec(true, G.shop.hfloors, g.gfl || [], g.gst?.[0])}</div><div class="secT">🎨 ผนัง</div><div class="looks rshop">${sec(false, G.shop.hwalls, g.gwl || [], g.gst?.[1])}</div>`;
+}
 function styleThumb(isFloor, id) {
   if (isFloor) return `<canvas class="fspr" data-spr="${id}" width="96" height="80"></canvas>`;
   const w = G.shop.hwalls[id]; return `<div class="wallSw ${w.pat || ''}" style="--c:${w.c};--d:${shade(w.c, -.3)};--e:${shade(w.c, -.18)}"></div>`;
 }
+const ghqSt = (rm, i) => HQS.find(h => h.sl === rm.gs)?.st?.[i];   // 🎨 the gang's chosen floor (0) / wallpaper (1) for its HQ room
 const houseStyle = rm => wd?.houses?.[rm.house]?.[14]?.[rm.floor || 1] || ['fl_wood', 'cream'];
 function wallPat(w, px, py, S, tx) {          // brick / wood plank / damask texture over the wallpaper (upper band + wall, above the wainscot)
   const top = py - TS, h = TS * 1.58; ctx.save(); ctx.beginPath(); ctx.rect(px, top + TS * .1, S, h - TS * .1); ctx.clip();
@@ -11961,14 +11970,14 @@ function drawTile(ch, tx, ty, px, py, tm) {
       return;
     }
     case 'i': { const rm = roomGrid[ty * G.map.w + tx]; if (rm?.rk === 'haunt' && HG_FLOOR.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_FLOOR, (tx % 2) * 48, (ty % 2) * 48, 48, 48, px, py, S, S); return; }
-      if (!tex((rm?.rk === 'house' && houseStyle(rm)[0]) || FLOOR[rm?.rk] || 'fl_wood', tx, ty, px, py)) { ctx.fillStyle = '#b89a78'; ctx.fillRect(px, py, S, S); } return; }
+      if (!tex((rm?.rk === 'house' && houseStyle(rm)[0]) || (rm?.rk === 'ghq' && ghqSt(rm, 0)) || FLOOR[rm?.rk] || 'fl_wood', tx, ty, px, py)) { ctx.fillStyle = '#b89a78'; ctx.fillRect(px, py, S, S); } return; }
     case 'D': { tex('fl_wood', tx, ty, px, py); ctx.fillStyle = 'rgba(160,40,40,.55)'; ctx.fillRect(px + 2, py + TS * .2, TS - 4, TS * .6); return; }
     case '#': {
       const rm = roomGrid[ty * G.map.w + tx];
-      if (rm && (hk === 'back' || !hk && ty === rm.y && tx > rm.x && tx < rm.x + rm.w - 1)) {
+      if (rm && (hk === 'back' || !hk && ty === rm.y && tx > rm.x && tx < rm.x + rm.w - 1 || rm.rk === 'ghq' && ghqSt(rm, 1) && tileAt(tx, ty + 1) === 'i')) {   // 🎨 a gang HQ's wall sits inside its slot: the row above the floor
         // back wall: wallpaper with a faint pattern, a chair rail, a darker wainscot and a skirting board
         if (rm.rk === 'haunt' && HG_WALL.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_WALL, (tx % 4) * 24, 0, 24, 96, px, py - TS, S, TS * 2); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(px, py + TS * .9, S, TS * .1); return; }   // 🏚️ painted teak planks
-        const hw = rm.rk === 'house' ? G.shop.hwalls?.[houseStyle(rm)[1]] : rm.rk === 'haunt' ? { c: '#5b3f2c', pat: 'plank' } : null, c = hw?.c || WALL[rm.rk] || '#dddddd';   // 🏚️ the haunted house: old dark teak planks
+        const hw = rm.rk === 'house' ? G.shop.hwalls?.[houseStyle(rm)[1]] : rm.rk === 'ghq' && ghqSt(rm, 1) ? G.shop.hwalls?.[ghqSt(rm, 1)] : rm.rk === 'haunt' ? { c: '#5b3f2c', pat: 'plank' } : null, c = hw?.c || WALL[rm.rk] || '#dddddd';   // 🏚️ the haunted house: old dark teak planks
         // the back wall stands taller than one tile: an upper band (with a cornice) above the room
         ctx.fillStyle = shade(c, .05); ctx.fillRect(px, py - TS, S, S);
         ctx.fillStyle = 'rgba(255,255,255,.10)'; for (let i = 0; i < 4; i++) ctx.fillRect(px + i * TS / 4 + TS / 8 - 1, py - TS + TS * .2, 2, TS * .8);

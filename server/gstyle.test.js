@@ -1,0 +1,12 @@
+const assert = require('assert'), S = require('./gstyle');
+const defs = { floors: { fl_wood: { name: 'ไม้', price: 0 }, fl_marble: { name: 'หินอ่อน', price: 15000 } }, walls: { cream: { name: 'ครีม', price: 0 }, gold: { name: 'ทอง', price: 15000 } } };
+const g = { bank: 40000 };
+assert(S.style(g, { w: 'fl', id: 'fl_marble' }, 'mem', defs).err, 'members cannot');
+assert(S.style(g, { w: 'fl', id: 'nope' }, 'boss', defs).err && S.style(g, { w: 'fl', id: 'toString' }, 'boss', defs).err, 'unknown id');
+assert(S.style(g, { w: 'fl', id: 'fl_marble' }, 'vice', defs).err && g.bank === 40000, 'vice cannot buy');
+assert.deepStrictEqual(S.style(g, { w: 'fl', id: 'fl_marble' }, 'boss', defs), { paid: 30000, name: 'หินอ่อน' });
+assert(g.bank === 10000 && g.gfl.includes('fl_marble') && g.gst[0] === 'fl_marble' && g.gst[1] === null, 'bought x2 and in use');
+assert(S.style(g, { w: 'wl', id: 'gold' }, 'boss', defs).err && g.bank === 10000 && !g.gwl.length, 'not enough bank: nothing changes');
+assert.deepStrictEqual(S.style(g, { w: 'fl', id: 'fl_wood' }, 'vice', defs), { paid: 0, name: 'ไม้' }); assert(g.gst[0] === 'fl_wood', 'free one: vice switches');
+assert.deepStrictEqual(S.style(g, { w: 'fl', id: 'fl_marble' }, 'vice', defs), { paid: 0, name: 'หินอ่อน' }); assert(g.bank === 10000, 'owned: switch back free');
+console.log('ok gstyle');

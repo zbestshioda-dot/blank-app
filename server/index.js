@@ -784,7 +784,7 @@ function gangView(a) {
   const rk = { boss: 0, vice: 1, mem: 2 };
   const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, dn: v.dn || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
-  return { note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  return { note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, gst: g.gst || [], gfl: g.gfl || [], gwl: g.gwl || [], stMul: GST.MUL, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
@@ -963,10 +963,10 @@ function distTick() {
 }
 setInterval(() => { try { distTick(); } catch (e) { console.error('distTick', e); } }, 60e3).unref?.();
 // 🏠 gang HQs on the map (rules in server/ghq.js): placed in a held district, solid 6x3 base, upkeep each night
-const GHQ = require('./ghq'), HQC = GHQ.HQ, GDC = require('./gdecor');
+const GHQ = require('./ghq'), HQC = GHQ.HQ, GDC = require('./gdecor'), GST = require('./gstyle');
 const hqArea = h => D.areaAt(h.tx + HQC.w / 2, h.ty + HQC.h / 2)?.id;
 const hqMine = g => (x, y) => { const did = DSR.at(D.areaAt(x, y)?.id, x, y); return !!did && dst.hold[did] === g.id; };
-const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, lv: g.lvl, ln: GANG.lv[g.lvl - 1]?.n, sl: g.hq.sl, gd: Object.entries(g.gp || {}).map(([k, p]) => [k, ...p, GDC.DEC[GDC.base(k)]?.kind || '', GDC.USE[GDC.base(k)] || '']) })) });
+const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, lv: g.lvl, ln: GANG.lv[g.lvl - 1]?.n, sl: g.hq.sl, st: g.gst || null, gd: Object.entries(g.gp || {}).map(([k, p]) => [k, ...p, GDC.DEC[GDC.base(k)]?.kind || '', GDC.USE[GDC.base(k)] || '']) })) });
 const hqSlot = () => { const used = new Set([...gangs.values()].map(g => g.hq?.sl)); for (let k = 0; k < D.GHQ_ROOMS.length; k++) if (!used.has(k)) return k; return -1; };
 // 🏴 inside the HQ: go in from the map, buy decor with the gang bank (boss/vice), put it down where you stand, put away, sell back
 const ghqStray = a => { const ar = D.areaAt(a.x, a.y); return ar?.gs != null && gangOf(a)?.hq?.sl !== ar.gs; };   // standing in an HQ room/garden that isn't my gang's
@@ -1032,6 +1032,11 @@ function gdOp(a, g, role, m) {
     dirty = true; stat(a, 'mails'); return toast(a, `ส่งจดหมายถึงสมาชิก ${n} คนแล้ว`, '📮');
   }
   if (!cd(a, 'gdop', 300, true)) return;   // a drag or a 🔄 sends the whole HQ list to everyone: not faster than this
+  if (op === 'gdstyle') {   // 🎨 HQ floor / wallpaper (rules in gstyle.js)
+    const r = GST.style(g, m, role, { floors: D.HOME_FLOORS, walls: D.HOME_WALLS }); if (r.err) return toast(a, r.err, '🎨', false);
+    gdirty(); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); } hqSend();
+    return toast(a, r.paid ? `ซื้อลาย${r.name} ${money(r.paid)} จากคลังแก๊ง` : `เปลี่ยนเป็นลาย${r.name}แล้ว`, '🎨');
+  }
   const ar = D.areaAt(a.x, a.y), r = GDC.apply(g, role, m, ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);
   if (r.err != null) return r.err ? toast(a, r.err, '🏴', false) : undefined;
   if (r.ok) toast(a, r.ok, op === 'gdsell' ? '♻️' : '🛋️');
