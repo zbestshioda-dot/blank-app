@@ -7735,7 +7735,7 @@ function lbookPanel(p) {
   const go = n => esc(JSON.stringify({ fn: 'lbTurn', pg: n })), num = (n, s) => `<span class="lbNum ${s}">${n}</span>`;
   return `<div class="lbook${cov ? ' cov' : ''}${g.two ? '' : ' one'}"><div class="lbTabs">${LB_TABS.map(([k, ic, nm], i) => `<button class="lbTab${k === v.t ? ' on' : ''}" title="${nm}" aria-label="${nm}" data-m="${go(start[k])}"><img src="assets/ui/book/tab${i}.webp" alt=""><span>${ic}</span></button>`).join('')}</div>
     <div class="lbBody"><div class="lbOpen"><div class="lbPg lbL">${v.L}</div>${g.two ? `<div class="lbPg lbR">${v.R || ''}</div>${v.L ? num(v.n, 'l') : ''}${v.R ? num(v.n + 1, 'r') : ''}` : num(v.n, 'c')}</div>${cov ? '<div class="lbCover"><i></i></div>' : ''}
-    <button class="lbX" title="ปิด" data-m="${esc(JSON.stringify({ fn: 'lbClose' }))}">✕</button>${p.pg > 0 ? `<button class="lbNav prev" data-m="${go(p.pg - 1)}"><img src="assets/ui/book/prev.webp" alt=""></button>` : ''}${p.pg < views.length - 1 ? `<button class="lbNav next" data-m="${go(p.pg + 1)}"><img src="assets/ui/book/next.webp" alt=""></button>` : ''}</div></div>`;
+    <button class="lbX" title="ปิด" data-m="${esc(JSON.stringify({ fn: 'lbClose' }))}"><img src="assets/ui/book/close.webp" alt="✕"></button>${p.pg > 0 ? `<button class="lbNav prev" data-m="${go(p.pg - 1)}"><img src="assets/ui/book/prev.webp" alt=""></button>` : ''}${p.pg < views.length - 1 ? `<button class="lbNav next" data-m="${go(p.pg + 1)}"><img src="assets/ui/book/next.webp" alt=""></button>` : ''}</div></div>`;
 }
 // 📖 turning a real page: the old page is copied onto a paper leaf that swings over the spine (phones: the page peels away)
 let lbFlipT = 0, lbHoldT = 0, lbLate = 0;
