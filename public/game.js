@@ -9646,7 +9646,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
-  { v: '2026-12-09fishrank', d: '9 ธ.ค.', items: ['🏆 อันดับปลาของเมืองกลับมาแล้ว: มือถือ → 🐠 ตู้ปลา → 📜 สถิติปลาของเมือง (ปลาหนักสุดแต่ละชนิด) และ 🏆 แข่งตกปลา', '🐡 ปลาทองยักษ์นายกฯ มีรูปแล้ว (ปลาทองคำใส่มงกุฎ)'] },
+  { v: '2026-12-09fishrank', d: '9 ธ.ค.', items: ['🏆 อันดับปลาของเมืองกลับมาแล้ว: ไปที่ 📋 ประกาศเมือง (ศาลาประชาคม ข้างลุงจุก) → 📜 สถิติปลาของเมือง (ปลาหนักสุดแต่ละชนิด) และ 🎣 แข่งตกปลา', '🐡 ปลาทองยักษ์นายกฯ มีรูปแล้ว (ปลาทองคำใส่มงกุฎ)'] },
   { v: '2026-12-09fwoff', d: '9 ธ.ค.', items: ['🎆 เอาร้านซื้อพลุออกแล้ว (พลุปีใหม่และพลุตอนมีคนเลี้ยงทั้งเมืองยังมีเหมือนเดิม · ไอเทมเลี้ยงทั้งเมืองอยู่ที่ร้าน 💎)'] },
   { v: '2026-12-09aqapp', d: '9 ธ.ค.', items: ['🐠 จัดตู้ปลากลับมาแล้ว: มือถือ → 🐠 ตู้ปลา (หายไปตอนย้ายสมุดปลาเข้าสมุดชีวิต)'] },
   { v: '2026-12-09sttrade', d: '9 ธ.ค.', items: ['📖 เควสต์เรื่องราว "ช่วยขายของ" / "แลกของ" บอกวิธีชัดขึ้น: แตะตัวผู้เล่น → 🤝 แลกเปลี่ยน 1 ครั้ง (ซื้อ/ขายหุ้นก็นับ)'] },
@@ -11035,7 +11035,7 @@ function renderPanel(p) {
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
     case 'police': return `<h2>👮 สถานีตำรวจ</h2>${me.crook ? `<div class="jobbox" style="border-color:#e0332a">🦹 <b>เควสพิเศษ: ทำความดีชดเชย</b><br>ความดีของคุณ <b style="color:#e0332a">${me.virtue}</b> · เก็บขยะที่ถังขยะทั่วเมือง ถังละ +20 ความดี (ไม่ได้เงิน) จนกลับมาเป็น 0 แล้วชุดโจรกับชื่อแดงจะหายไป${me.redeem ? '<br>✅ รับเควสแล้ว · เดินไปที่ถังขยะแล้วกด 🧹 เก็บขยะ' : B('👮 รับเควส', { t: 'act', st, a: 'redeem' }, 'primary big')}</div>` : ''}<div class="sub">เปิด 24 ชม. · ตำรวจรับเคสตามจับโจร 🚨 เคสหมาหาย 🐕 เล่นจับผิดภาพหาโจร 🔍 และซ้อมยิงเป้า 🎯 · ได้รถสายตรวจขับฟรี · ต้องจบ ม.6 และสอบนายสิบตำรวจที่มหาวิทยาลัย</div>${staffHint('police')}${job('police') ? dogBox(st) : ''}${jailList()}`;
-    case 'square': return `<h2>📋 ศาลาประชาคม</h2><div class="secT">📌 บอร์ดประกาศ</div><div class="grid2">${B('📰 หนังสือพิมพ์เมือง', { fn: 'paper' }, 'primary big')}${B('🏆 อันดับ', { fn: 'open', kind: 'rank' }, 'big')}</div><div class="sub">${hoursTxt('square')} · สมัครเป็นขอทานได้ที่นี่ (เงินสด+ฝากไม่เกิน 2,000 LC) · หาเงินโดย<b>วิ่งเก็บขยะ</b>ที่ถังขยะ หรือนั่งขอทาน (ปุ่ม 🥣) · มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</div>${staffHint('beggar')}`;
+    case 'square': return `<h2>📋 ศาลาประชาคม</h2><div class="secT">📌 บอร์ดประกาศ</div><div class="grid2">${B('📰 หนังสือพิมพ์เมือง', { fn: 'paper' }, 'primary big')}${B('🏆 อันดับ', { fn: 'open', kind: 'rank' }, 'big')}${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🎣 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="sub">${hoursTxt('square')} · สมัครเป็นขอทานได้ที่นี่ (เงินสด+ฝากไม่เกิน 2,000 LC) · หาเงินโดย<b>วิ่งเก็บขยะ</b>ที่ถังขยะ หรือนั่งขอทาน (ปุ่ม 🥣) · มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</div>${staffHint('beggar')}`;
     case 'ride': {
       const S = STN(st), R = G.rides?.[S?.k]; if (!R) return '';
       const mine = P.get(myId), on = mine?.pose === 'fun' && String(mine.fn).startsWith(S.k + ':'), n = ridersOf(S.k).size;
@@ -11628,7 +11628,7 @@ function phonePanel(p) {
   else if (tab === 'bills') body = billsBox();
   else if (tab === 'chat') { chatSeen(); body = chatBody(); }
   else if (tab === 'fish') body = fishBook();
-  else if (tab === 'aq') body = aqBox() + `<div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div>`;   // the town fish records + contest lived in the old fish book app
+  else if (tab === 'aq') body = aqBox();
   else if (tab === 'support') body = `<div class="phSup"><div class="big">💖</div><b>สนับสนุน Lifetown ชีวิตนี้เลือกได้</b><small>ขอบคุณที่เล่นด้วยกันนะครับ ทุกการสนับสนุนช่วยให้เซิร์ฟเวอร์เปิดต่อและมีอัปเดตใหม่ๆ</small>
     <div class="qrBox"><img src="assets/ui/support_qr.png?v=1" alt="QR สนับสนุน" onerror="this.parentNode.classList.add('none')"><span>QR สนับสนุนเร็วๆ นี้</span></div>
     <a class="qrSave" href="assets/ui/support_qr.png?v=1" download="lifetown-support-qr.png">📥 บันทึกรูป QR</a><small class="qrHint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</small>
