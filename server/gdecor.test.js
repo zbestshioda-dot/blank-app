@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('assert'), G = require('./gdecor');
 const ok = (n, f) => { f(); console.log('ok  ', n); };
-ok('72 pieces, garden ones go outside', () => { assert.strictEqual(G.LIST.length, 72); assert.ok(G.DEC.gg01.out); assert.ok(!G.DEC.gi01.out); });
+ok('73 pieces, garden ones go outside', () => { assert.strictEqual(G.LIST.length, 73); assert.ok(G.DEC.gg01.out); assert.ok(!G.DEC.gi01.out); });
 ok('only the boss with money buys', () => {
   assert.ok(G.buyWhy({ bank: 1e6 }, 'mem', 'gi01'));
   assert.ok(G.buyWhy({ bank: 1e6 }, 'vice', 'gi01'));
@@ -37,6 +37,7 @@ ok('luxury: placed pieces only, 1 per 10k, capped', () => {
 ok('use: only placed, own HQ, right floor, close enough', () => {
   const g = { hq: { sl: 2 }, gp: { gi02: [1, 5, 6, 0], gg04: [9, 10, 10, 0], gi10: [1, 3, 3, 0] } }, at = (x, y, out, gs = 2) => ({ gs, out, x, y });
   assert.strictEqual(G.useOf(g, 'gi02', at(5, 7)).u, 'sit');
+  assert.strictEqual(G.USE.gi37, 'sleep'); assert.ok(G.DEC.gi37.p > 0);   // 🛏️ gang bed
   assert.strictEqual(G.useOf(g, 'gg04', at(10, 11, true)).u, 'food');
   assert.strictEqual(G.useOf(g, 'gi10', at(3, 4)).err, '');          // a statue: nothing to use
   assert.strictEqual(G.useOf(g, 'gi02', at(5, 7, false, 1)).err, ''); // another gang's HQ

@@ -9646,6 +9646,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-09gbed', d: '9 ธ.ค.', items: ['🛏️ ใหม่! เตียงนอนพักแก๊ง (15,000 LC จากคลังแก๊ง): วางในฐานแก๊ง แตะนอนพัก ได้พลังงานเหมือนนอนบ้าน + บัพพักที่ฐานแก๊ง'] },
   { v: '2026-12-09fishrank', d: '9 ธ.ค.', items: ['🏆 อันดับปลาของเมืองกลับมาแล้ว: ไปที่ 📋 ประกาศเมือง (ศาลาประชาคม ข้างลุงจุก) → 📜 สถิติปลาของเมือง (ปลาหนักสุดแต่ละชนิด) และ 🎣 แข่งตกปลา', '🐡 ปลาทองยักษ์นายกฯ มีรูปแล้ว (ปลาทองคำใส่มงกุฎ)'] },
   { v: '2026-12-09fwoff', d: '9 ธ.ค.', items: ['🎆 เอาร้านซื้อพลุออกแล้ว (พลุปีใหม่และพลุตอนมีคนเลี้ยงทั้งเมืองยังมีเหมือนเดิม · ไอเทมเลี้ยงทั้งเมืองอยู่ที่ร้าน 💎)'] },
   { v: '2026-12-09aqapp', d: '9 ธ.ค.', items: ['🐠 จัดตู้ปลากลับมาแล้ว: มือถือ → 🐠 ตู้ปลา (หายไปตอนย้ายสมุดปลาเข้าสมุดชีวิต)'] },
@@ -11720,7 +11721,7 @@ let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAske
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-const AV = 'v67';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v68';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
@@ -13030,7 +13031,7 @@ function gPartyBox(g) {
   if (g.role === 'mem') return '';
   return B('🎉 จัดปาร์ตี้หมูกระทะ (' + money(P.cost) + ')', { fn: 'gang', op: 'gdparty' }, 'primary', !!P.why) + (P.why ? `<div class="sub">${esc(P.why)}</div>` : '<div class="sub">สมาชิกที่เข้าฐานระหว่างปาร์ตี้ 30 นาที ได้เงินงาน +5% บวกคนละ 1% (สูงสุด 15%) ไปจนจบปาร์ตี้แล้วอีก 1 ชม.</div>');
 }
-const GDU = { sit: ['🛋️', 'นั่งพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'], game: ['🕹️', 'เล่นเกม (ฟรี · ได้แต้มแก๊ง)'], plan: ['🗺️', 'ดูแผนชิงย่าน'], board: ['📌', 'บอร์ดประกาศแก๊ง'], mail: ['📮', 'ส่งจดหมายถึงทั้งแก๊ง'], store: ['📦', 'เปิดโกดังแก๊ง'] };
+const GDU = { sit: ['🛋️', 'นั่งพัก'], sleep: ['🛏️', 'นอนพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'], game: ['🕹️', 'เล่นเกม (ฟรี · ได้แต้มแก๊ง)'], plan: ['🗺️', 'ดูแผนชิงย่าน'], board: ['📌', 'บอร์ดประกาศแก๊ง'], mail: ['📮', 'ส่งจดหมายถึงทั้งแก๊ง'], store: ['📦', 'เปิดโกดังแก๊ง'] };
 const gdSpr = k => { const b = k.split('#')[0] === 'gw01' ? 'gi34' : k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
 function startPick() {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);

@@ -11,7 +11,7 @@ const BUFFS = {
   gPay: { name: 'ฮึกเหิมกับแก๊ง', icon: '💰', desc: 'ค่าจ้าง +5%' },
   gXp: { name: 'ฝึกฝีมือที่ฐาน', icon: '📚', desc: 'XP งาน +10%' },
 };
-const GDUR = 30 * 60e3, GKIND = { sit: 'gEco', food: 'gEco', drink: 'gPay', fun: 'gPay', game: 'gXp' };
+const GDUR = 30 * 60e3, GKIND = { sit: 'gEco', sleep: 'gEco', food: 'gEco', drink: 'gPay', fun: 'gPay', game: 'gXp' };
 function gang(a, u, t) { const k = GKIND[u]; if (!k) return null; a.bf = a.bf || {}; a.bf[k] = t + GDUR; return k; }   // -> the buff given
 const FOOD = {   // the chef's dishes
   fried_rice: ['energy'], corn_soup: ['warm'], grilled_fish: ['run'], tomyum: ['warm', 'heal'], durian_sweet: ['energy', 'heal'],

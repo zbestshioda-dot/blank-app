@@ -1004,9 +1004,16 @@ function gdOp(a, g, role, m) {
     if (a.down || !cd(a, 'gduse', 800, true)) return;
     const ar = D.areaAt(a.x, a.y), u = GDC.useOf(g, String(m.k || ''), ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);
     if (u.err != null) return u.err ? toast(a, u.err, '🏴', false) : undefined;
-    if (u.u === 'sit') {
+    if (u.u === 'sit' || u.u === 'sleep') {
       const id = 'gd' + g.id + ':' + m.k;
-      for (const o of online.values()) if (o !== a && o.seat === id) return toast(a, 'ที่นั่งนี้มีคนนั่งแล้ว', '🪑', false);
+      for (const o of online.values()) if (o !== a && o.seat === id) return toast(a, u.u === 'sleep' ? 'เตียงนี้มีคนนอนแล้ว' : 'ที่นั่งนี้มีคนนั่งแล้ว', '🪑', false);
+      if (u.u === 'sleep') {   // 🛏️ gang bed: lie down (energy x2 while lying) + a nap like at home, sharing its 2-min wait
+        standUp(a); a.pose = 'bed'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y); sendRoster();
+        if (!cd(a, 'homesleep', 120000, true)) return toast(a, `นอนพักบน${u.n} (เดินเพื่อลุก)`, '😴');
+        const e = Math.min(eCap(a), a.energy + GDC.UC.sleep.energy) - a.energy; enLog(a, e, 'นอนที่ฐานแก๊ง'); a.energy += e;
+        a.health = Math.min(hCap(a), a.health + 3); sleepWell(a); joy(a, 3); markMe(a);
+        return toast(a, `นอนหลับบน${u.n} พลังงาน +${Math.round(e)}${gdPop(a, g, u.u)} (เดินเพื่อลุก)`, '😴');
+      }
       standUp(a); a.pose = 'seat'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y + .15); sendRoster(); if (cd(a, 'sitjoy', 10 * 60e3, true)) joy(a, 3);
       return toast(a, `นั่ง${u.n}${gdPop(a, g, u.u)} (เดินเพื่อลุก)`, '🛋️');
     }

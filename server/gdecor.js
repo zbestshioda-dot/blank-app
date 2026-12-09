@@ -39,6 +39,7 @@ const LIST = [
   ["gi34", "ลังไม้และถังน้ำมันมุมห้อง", 11000],
   ["gi35", "ตู้น้ำดื่มและมุมชงกาแฟ", 11000],
   ["gi36", "หิ้งมงคลและแมวกวักสไตล์ไทย", 11000],
+  ["gi37", "เตียงนอนพักแก๊ง", 15000],
   ["gg01", "ศาลาไม้ทรงไทยในสวน", 42000],
   ["gg02", "ม้านั่งหินในสวน", 7000],
   ["gg03", "โต๊ะปิกนิกไม้ไผ่", 15000],
@@ -162,9 +163,9 @@ const top = k => { const d = DEC[base(k)]; return d?.kind === 'wall' ? 1.4 : d?.
 const LUX_MAX = 30;
 const lux = g => Math.min(LUX_MAX, Math.floor(Object.keys(g?.gp || {}).reduce((s, k) => s + (DEC[base(k)]?.p || 0), 0) / 10000));
 // 🪑 using a placed piece (any member, in their own HQ / garden, next to it): sit = a seat like a bench (energy trickle, happiness),
-// drink / food = cheap, paid into the gang bank, fun = happiness (once per 10 min)
+// sleep = lie down (energy x2) + a nap like at home (shares its 2-min wait), drink / food = cheap, paid into the gang bank, fun = happiness (once per 10 min)
 const USE = {};
-for (const [u, ks] of [['sit', 'gi01 gi02 gi09 gg02 gg03 gg05 gg07 gg08'], ['drink', 'gi04 gi06 gi32 gi35 gg09'], ['food', 'gg04'], ['fun', 'gi14 gi24 gi33 gg06'],
+for (const [u, ks] of [['sit', 'gi01 gi02 gi09 gg02 gg03 gg05 gg07 gg08'], ['sleep', 'gi37'], ['drink', 'gi04 gi06 gi32 gi35 gg09'], ['food', 'gg04'], ['fun', 'gi14 gi24 gi33 gg06'],
   ['game', 'gi05 gi07 gi23'], ['plan', 'gi08 gi19'], ['board', 'gg26'], ['mail', 'gg35'], ['store', WH]]) for (const k of ks.split(' ')) USE[k] = u;
 // 🕹️ game pieces play a town mini-game for free: score -> gang points (5 plays a day), and a weekly gang record per game
 const GAME = { gi05: 'hockey', gi07: 'race', gi23: 'darts' }, GP = { day: 5, per: 40 };
@@ -190,7 +191,7 @@ function partyPay(g, login, t) {
   const p = g?.party; if (!p || t > p.until + PARTY.after || !p.who.includes(login)) return 0;
   return Math.min(PARTY.max, PARTY.base + PARTY.per * p.who.length);
 }
-const UC = { drink: { p: 30, energy: 10 }, food: { p: 40, hunger: 20 }, near: 2.2 };
+const UC = { drink: { p: 30, energy: 10 }, food: { p: 40, hunger: 20 }, sleep: { energy: 40 }, near: 2.2 };
 // at: as in apply. Returns { err } ('' = ignore quietly) or { u, x, y, n } (x, y relative, n = name)
 function useOf(g, k, at) {
   const u = USE[base(k)], p = g?.gp?.[k];
