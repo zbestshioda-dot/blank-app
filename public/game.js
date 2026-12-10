@@ -1347,7 +1347,7 @@ function paintChatBox(added) {
   if (added && cbFolded && !added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; }
 }
 function foldChat(f) {
-  cbFolded = f; $('#chatBox').classList.toggle('hidden', f); $('#cbOpen').classList.toggle('hidden', !f); ($(f ? '#cbOpen' : '#chatBox')).appendChild($('#cbOn'));
+  cbFolded = f; $('#chatBox').classList.toggle('hidden', f); $('#cbOpen').classList.toggle('hidden', !f);
   if (!f) { cbUnread = 0; $('#cbNew').textContent = ''; paintChatBox(); }
   try { localStorage.setItem('lt_cb', f ? '1' : '0'); } catch { }
 }
@@ -1513,7 +1513,7 @@ const quitAsk = (txt, go) => popup(txt, [['ยกเลิกเลย', 'warn',
 $('#dogChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); const q = me?.dogq; if (q) quitAsk(q.kind === 'thief' ? `ยกเลิกเคสจับโจร "${esc(q.name)}"?` : `ยกเลิกเคสตามหาน้อง${esc(q.name)}?`, () => send({ t: 'questquit' })); }, true);
 $('#misChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); if (me?.case && !me.mis) return quitAsk('ส่งคดีนี้คืนผู้กอง? (คดีจะปิดไม่สำเร็จ)', () => send({ t: 'det', op: 'quit' })); const m = me?.mis; if (m) quitAsk(`ยกเลิกภารกิจ "${esc(m.title)}"?`, () => send({ t: 'mission', op: 'quit' })); }, true);
 $('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า`, [['ตกลง', 'good', () => { }]], 8000); };
-$('#cbOpen').appendChild($('#cbOn'));   /* 🟢 lives in the chat button (in the chat box head while the chat is open) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
+$('#chatBox .cbHead').appendChild($('#cbOn'));   /* 🟢 sits in the chat head, right after the ระบบ tab */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
 $('#callChip').onclick = () => openPanel({ kind: 'phone', tab: 'call' });
 const CAREER_ICON = c => G?.careers[c]?.icon || '';
 
@@ -1522,7 +1522,6 @@ function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
   $('#cTime').textContent = hhmm(h);
   if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
-  { const on = $('#cbOn'), host = $('#cbOpen').classList.contains('hidden') ? $('#chatBox') : $('#cbOpen'); if (host && on.parentNode !== host) host.appendChild(on); }
   $('#cWx').textContent = wd?.ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️';
 }
 // today's quests listed in the card: tap one and you walk there by yourself
@@ -9806,6 +9805,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10cbOnTab', d: '10 ธ.ค.', items: ['💬 ปุ่มแชทเหลือแค่คำว่า "แชท" · จำนวนคนออนไลน์ย้ายไปต่อท้ายแท็บ ระบบ ไม่บังข้อความแล้ว'] },
   { v: '2026-12-10homeIn', d: '10 ธ.ค.', items: ['🎒 กระเป๋าไม่มีอุปกรณ์ปนแล้ว (ดูอุปกรณ์ที่ ข้อมูลผู้เล่น → 🛠️ อุปกรณ์)', '🏠 เดินถึงประตูบ้านแล้วกดปุ่มเข้าได้เลย ไม่ต้องผ่านหน้าต่างถามอีก (บ้านตัวเองและบ้านเพื่อน)', '🌙 นอนบนเตียงที่บ้าน/คอนโด/ฐานแก๊ง จอมืดสนิทเหมือนหลับจริง แล้วค่อยสว่างขึ้นตอนตื่น'] },
   { v: '2026-12-10cbOnBox', d: '10 ธ.ค.', items: ['📖 สมุดชีวิตบนมือถือแนวนอน: เล่มใหญ่ขึ้น หน้ากว้างขึ้น ไม่ล้นทับกัน · หน้าบัตรมีสรุปทุกหมวด (ปลา สัตว์ ชุด…) พร้อมแถบความคืบหน้า', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปอยู่มุมขวาบนในกล่องแชท (หุบแชทแล้วจะอยู่ที่ปุ่มแชท)'] },
   { v: '2026-12-10hudMove2', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 📜 เควสต์ประจำวันแล้ว', '💼 ปุ่มกลับไปที่ทำงานย้ายไปใต้กล่องสถานะทางซ้าย ไม่บังเควสแล้ว', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปในปุ่มแชท · ปุ่มอิโมจิ/พักขยับขึ้น', '🛵 ปุ่มขี่รถอยู่ข้างกระเป๋า · 🗺️ ปุ่มปิดแผนที่อยู่ขวาสุด'] },
