@@ -6555,6 +6555,7 @@ let fishRecs = {};   // 📜 the town's all-time records: { fishId: { n: name, l
 function townRec(a, id, kg) {
   const r = fishRecs[id]; if (r && r.kg >= kg) return '';
   fishRecs[id] = { n: a.name, l: lk(a), kg, t: now() }; bugsDirty = true; dirty = true;
+  if (r) feed(`📜 ${a.name} ทำลายสถิติเมือง! ${D.ITEMS[id]?.icon || ''}${D.ITEMS[id]?.name || ''} ${kgTxt(kg)} (เดิม ${r.n} ${kgTxt(r.kg)})`);
   return r ? ' · 📜 สถิติเมืองใหม่!' : '';
 }
 function recView() { return { t: 'frecs', list: Object.entries(fishRecs).map(([id, r]) => ({ f: id, n: r.n, kg: r.kg, t: r.t })).sort((x, y) => y.kg - x.kg) }; }
@@ -6642,7 +6643,8 @@ function giveCatch(a, id) {
   if (rar >= 4) stat(a, 'epicfish');
   a.fishdex = a.fishdex || {}; const first = !a.fishdex[id]; a.fishdex[id] = (a.fishdex[id] || 0) + 1;
   stat(a, 'fishdex', Object.keys(a.fishdex).filter(k => D.ITEMS[k]?.rar).length, true);
-  if (it.legend) { eggOf(a).ld = dayKey(); stat(a, 'legendfish'); send(a, { t: 'egg', k: 'legend' }); }   // (no town-wide announcement for rare fish: user 10 Dec)
+  if (it.legend) { eggOf(a).ld = dayKey(); stat(a, 'legendfish'); feed(`🎉 ${a.name} พบปลาในตำนาน! ${it.icon} ${it.name}`); send(a, { t: 'egg', k: 'legend' }); }
+  else if (rar >= 4 || it.base >= 1000) feed(`${it.icon} ${a.name} ตกได้ ${it.name} [${rn}]!!`);
   if (rar >= 4 || it.legend) for (const o of friendsOf(a)) lbNote(o, '🎣', `${a.name} เพื่อนของคุณตกได้ ${it.icon}${it.name} [${rn}]!`);
 
   let kg = fishKg(id); const bait = fc && now() < fc.end && (a.inv.fcbait || 0) > 0;
