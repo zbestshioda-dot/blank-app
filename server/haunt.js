@@ -142,9 +142,9 @@ function over(run, t) {
 }
 // what one escaped / losing player gets (n = rounds already paid today)
 function reward(run, won, n, r = Math.random) {
+  if (n >= CFG.perDay) return 0;   // play as often as you like, but only the first 3 escapes of the day pay (team and solo)
   if (!won) return run.solo ? 0 : CFG.lose;
-  if (run.solo && n >= CFG.perDay) return 0;   // team wins always pay; solo keeps 3 a day
-  const W = run.solo ? CFG.soloWin : CFG.win, base = W[0] + Math.floor(r() * (W[1] - W[0] + 1));   // practising alone pays a little (same 3 a day)
+  const W = run.solo ? CFG.soloWin : CFG.win, base = W[0] + Math.floor(r() * (W[1] - W[0] + 1));   // practising alone pays a little
   return Math.round(base * (run.caught ? 1 : CFG.perfect) * (run.mod === 'fast' ? 1.25 : 1));
 }
 // a ghost with nobody to chase moves to a room where someone is (never the shrine); once the door is open they all wait in the hall
