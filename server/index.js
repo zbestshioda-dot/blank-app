@@ -5402,8 +5402,8 @@ function act(a, m) {
       if (c.state === 'wait') { c.bite = Math.max(c.bite, now() + 1500); markMe(a); return toast(a, 'ยังไม่ใช่! ทุ่นแค่ไหว รอให้ทุ่นจมก่อนค่อยตวัด', '⏳', false); }
       if (c.state !== 'bite') return;
       const id = NBM.firstFish(a) ? NBM.pickFirst(D.FISH[c.pool] || D.FISH.lake, D.ITEMS) : legendRoll(a, c) || rollFish(a, c.pool) || (NBM.easyFish(a) ? (D.FISH[c.pool] || D.FISH.lake).filter(([i]) => i).sort((x, y) => y[1] - x[1])[0]?.[0] : null), it = id ? D.ITEMS[id] : null, rar = it ? it.rar || 1 : 0, r = rodOf(a) || D.RODS.bamboo;
-      const pow = NBM.easyFish(a) ? .1 : id ? clamp(.14 + .085 * rar + (it.base >= 1500 ? .04 : 0), .12, .62) : .1;
-      c.state = 'fight'; c.fish = id; c.t0 = now(); c.min = Math.round((0.6 + rar * 0.6) * 1000);
+      const pow = NBM.easyFish(a) ? .1 : id ? clamp([.1, .15, .25, .38, .52, .66][Math.min(rar, 5)] + (it.base >= 1500 ? .04 : 0), .1, .7) : .1;   // the rarer the fish, the harder it fights
+      c.state = 'fight'; c.fish = id; c.t0 = now(); c.min = Math.round([.5, .6, 1.2, 2.2, 3.5, 5][Math.min(rar, 5)] * 1000);
       c.fight = { pow: +pow.toFixed(2), str: +(1 + (r.zone - .2) * 2.6 + .02 * fishLv(a)).toFixed(2), land: Math.round(1100 + r.zone * 1300), seed: rint(1, 1e9), min: c.min };
       markMe(a); return send(a, { t: 'hooked', fight: c.fight });
     }
@@ -6555,7 +6555,6 @@ let fishRecs = {};   // 📜 the town's all-time records: { fishId: { n: name, l
 function townRec(a, id, kg) {
   const r = fishRecs[id]; if (r && r.kg >= kg) return '';
   fishRecs[id] = { n: a.name, l: lk(a), kg, t: now() }; bugsDirty = true; dirty = true;
-  if (r) feed(`📜 ${a.name} ทำลายสถิติเมือง! ${D.ITEMS[id]?.icon || ''}${D.ITEMS[id]?.name || ''} ${kgTxt(kg)} (เดิม ${r.n} ${kgTxt(r.kg)})`);
   return r ? ' · 📜 สถิติเมืองใหม่!' : '';
 }
 function recView() { return { t: 'frecs', list: Object.entries(fishRecs).map(([id, r]) => ({ f: id, n: r.n, kg: r.kg, t: r.t })).sort((x, y) => y.kg - x.kg) }; }
@@ -6643,8 +6642,7 @@ function giveCatch(a, id) {
   if (rar >= 4) stat(a, 'epicfish');
   a.fishdex = a.fishdex || {}; const first = !a.fishdex[id]; a.fishdex[id] = (a.fishdex[id] || 0) + 1;
   stat(a, 'fishdex', Object.keys(a.fishdex).filter(k => D.ITEMS[k]?.rar).length, true);
-  if (it.legend) { eggOf(a).ld = dayKey(); stat(a, 'legendfish'); feed(`🎉 ${a.name} พบปลาในตำนาน! ${it.icon} ${it.name}`); send(a, { t: 'egg', k: 'legend' }); }
-  else if (rar >= 4 || it.base >= 1000) feed(`${it.icon} ${a.name} ตกได้ ${it.name} [${rn}]!!`);
+  if (it.legend) { eggOf(a).ld = dayKey(); stat(a, 'legendfish'); send(a, { t: 'egg', k: 'legend' }); }   // (no town-wide announcement for rare fish: user 10 Dec)
   if (rar >= 4 || it.legend) for (const o of friendsOf(a)) lbNote(o, '🎣', `${a.name} เพื่อนของคุณตกได้ ${it.icon}${it.name} [${rn}]!`);
 
   let kg = fishKg(id); const bait = fc && now() < fc.end && (a.inv.fcbait || 0) > 0;
