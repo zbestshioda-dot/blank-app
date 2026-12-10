@@ -9717,7 +9717,7 @@ function makeDrag(e, key) {
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }
 makeDrag(document.getElementById('misChip'), 'lt_mis');   // 🔵 quest chip + 📢 event bar: drag them out of the way
-{ const e = document.getElementById('eventBar'); if (e) { e._keepW = 1; e.style.setProperty('pointer-events', 'auto', 'important'); makeDrag(e, 'lt_evbar'); } }
+{ const e = document.getElementById('eventBar'); if (e) { e._keepW = 1; e.style.setProperty('max-width', 'calc(100vw - 12px)', 'important'); e.style.setProperty('pointer-events', 'auto', 'important'); makeDrag(e, 'lt_evbar'); } }
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => {   // 3 taps: hide the screen (walk + action stay) → photo mode (nothing) → everything back
     const b = document.body.classList, st = b.contains('photo') ? 0 : b.contains('noHud') ? 2 : 1;
