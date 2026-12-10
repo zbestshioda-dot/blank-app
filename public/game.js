@@ -1346,7 +1346,7 @@ function paintChatBox(added) {
   if (added && cbFolded && !added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; }
 }
 function foldChat(f) {
-  cbFolded = f; $('#chatBox').classList.toggle('hidden', f); $('#cbOpen').classList.toggle('hidden', !f);
+  cbFolded = f; $('#chatBox').classList.toggle('hidden', f); $('#cbOpen').classList.toggle('hidden', !f); ($(f ? '#cbOpen' : '#chatBox')).appendChild($('#cbOn'));
   if (!f) { cbUnread = 0; $('#cbNew').textContent = ''; paintChatBox(); }
   try { localStorage.setItem('lt_cb', f ? '1' : '0'); } catch { }
 }
@@ -1521,7 +1521,7 @@ function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
   $('#cTime').textContent = hhmm(h);
   if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
-  { const on = $('#cbOn'), host = $('#cbOpen').classList.contains('hidden') ? $('#chatBox .cbHead') : $('#cbOpen'); if (host && on.parentNode !== host) host.appendChild(on); }
+  { const on = $('#cbOn'), host = $('#cbOpen').classList.contains('hidden') ? $('#chatBox') : $('#cbOpen'); if (host && on.parentNode !== host) host.appendChild(on); }
   $('#cWx').textContent = wd?.ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️';
 }
 // today's quests listed in the card: tap one and you walk there by yourself
@@ -9802,6 +9802,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10cbOnBox', d: '10 ธ.ค.', items: ['🟢 จำนวนคนออนไลน์ย้ายเข้าไปอยู่มุมขวาบนในกล่องแชท (หุบแชทแล้วจะอยู่ที่ปุ่มแชท)'] },
   { v: '2026-12-10hudMove2', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 📜 เควสต์ประจำวันแล้ว', '💼 ปุ่มกลับไปที่ทำงานย้ายไปใต้กล่องสถานะทางซ้าย ไม่บังเควสแล้ว', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปในปุ่มแชท · ปุ่มอิโมจิ/พักขยับขึ้น', '🛵 ปุ่มขี่รถอยู่ข้างกระเป๋า · 🗺️ ปุ่มปิดแผนที่อยู่ขวาสุด'] },
   { v: '2026-12-10hgCallX', d: '10 ธ.ค.', items: ['👻 ปุ่มชวนเข้าบ้านผีสิงมี ✕ ปิดได้แล้ว'] },
   { v: '2026-12-10msPickAny', d: '10 ธ.ค.', items: ['📕 เรื่องหลัก: ตอนต้องตัดสินใจ กดเลือกได้ทุกที่ ไม่ต้องยืนข้างตัวละคร (แก้ตาเฉยหายแล้วกดไม่ได้)'] },

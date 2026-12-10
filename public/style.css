@@ -3337,3 +3337,6 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 #cbOpen #cbOn{display:inline-block;margin:0 0 0 6px;padding:0;background:none;font-size:11px}
 #cbOpen #cbOn i{display:inline}
 @media (orientation:landscape){html body #hud #thumbs #emoBtn:not(.hidden):not(.nbHide){bottom:184px!important}html body #hud #thumbs #restBtn:not(.hidden):not(.nbHide){bottom:126px!important}}
+
+/* 🟢 online count sits inside the open chat box (top-right of the messages) */
+#chatBox{position:relative}#chatBox>#cbOn{position:absolute;top:30px;right:8px;margin:0;padding:1px 7px 1px 5px;border-radius:9px;background:rgba(20,16,12,.7);font-size:10.5px;line-height:1.6;z-index:3}#chatBox>#cbOn i{display:inline}
