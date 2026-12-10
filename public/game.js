@@ -9706,7 +9706,7 @@ function jailList() {
 function makeDrag(e, key) {
   if (!e || e._drag) return; e._drag = 1;
   let drag = null; e._moved = false;
-  const put = (x, y) => { x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); for (const [k, v] of Object.entries({ left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' })) e.style.setProperty(k, v, 'important'); return [x, y]; };   // (important: beats the phone layout's fixed top/right)
+  const put = (x, y) => { if (e._keepW && !e.style.width && e.offsetWidth) e.style.setProperty('width', e.offsetWidth + 'px', 'important'); x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); for (const [k, v] of Object.entries({ left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' })) e.style.setProperty(k, v, 'important'); return [x, y]; };   // (important: beats the phone layout's fixed top/right)
   try { const v = JSON.parse(localStorage.getItem(key) || 'null'); if (v) requestAnimationFrame(() => put(v[0], v[1])); } catch { }
   e.style.touchAction = 'none';
   e._fit = () => { if (e.style.left && e.offsetWidth) put(parseFloat(e.style.left), parseFloat(e.style.top)); };   // pull back on screen (text grew, screen turned, was hidden when loaded)
@@ -9716,6 +9716,8 @@ function makeDrag(e, key) {
   e.addEventListener('pointerup', () => { drag = null; }); e.addEventListener('pointercancel', () => { drag = null; });
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }
+makeDrag(document.getElementById('misChip'), 'lt_mis');   // 🔵 quest chip + 📢 event bar: drag them out of the way
+{ const e = document.getElementById('eventBar'); if (e) { e._keepW = 1; e.style.setProperty('pointer-events', 'auto', 'important'); makeDrag(e, 'lt_evbar'); } }
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => {   // 3 taps: hide the screen (walk + action stay) → photo mode (nothing) → everything back
     const b = document.body.classList, st = b.contains('photo') ? 0 : b.contains('noHud') ? 2 : 1;
@@ -9759,6 +9761,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10dragchip', d: '10 ธ.ค.', items: ['✋ ป้ายเควสสีฟ้า และป้ายกิจกรรมด้านบน ลากไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้ให้)'] },
   { v: '2026-12-10fbsmall', d: '10 ธ.ค.', items: ['📱 จอแนวนอน: ป๊อปอัปไข่/โบนัส/การ์ดต่างๆ เล็กลง ไม่บังจอ', '📊 แถบพลังงาน/เงินมุมซ้ายเล็กลง ป้ายสถานะย้ายไปอยู่ใต้ EXP', '📘 ชีวิตบุ๊กและหน้าร้านค้ากะทัดรัดขึ้น ไม่ล้นจอ (โดยเฉพาะจอแนวนอน)'] },
   { v: '2026-12-10xpfloat', d: '10 ธ.ค.', items: ['⭐ ทำงานแล้วมีตัวเลข +EXP ลอยขึ้นบนหัว เห็นว่าได้เท่าไหร่'] },
   { v: '2026-12-10jobxpeasy', d: '10 ธ.ค.', items: ['📈 เลเวลอาชีพขึ้นง่ายขึ้น ~2.5 เท่า (Lv20 จากเดิม ~4,700 ครั้ง เหลือ ~1,900) เลเวลเก่าไม่ลด อาจขึ้นทันที'] },
