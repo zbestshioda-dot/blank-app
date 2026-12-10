@@ -1206,6 +1206,7 @@ function handle(m) {
     case 'hgcall': hgCall(m); break;
     case 'adminroom': adminScene(m.desk); break;
     case 'hgqc': { FX.play('pop'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
+    case 'sleepfx': sleepFade(); break;
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
@@ -2716,6 +2717,7 @@ function onAction() {
   const t = performance.now();
   const master = me.admin && me.god?.doors;
   if (near.type === 'door' && near.renov && !master) return toast(`${near.label} ปิดปรับปรุงชั่วคราว 🚧`, '🚧', false);
+  if (near.type === 'door' && near.house !== undefined && wd?.houses?.[near.house]?.[0]) { if (t < actCd) return; actCd = t + 1300; return send({ t: 'enter', st: near.id }); }   // 🏠 a house with an owner: walk straight in like any building (the server checks who may enter)
   if (near.type === 'door' && near.house === undefined) {
     if (t < actCd) return; actCd = t + 1300;
     if (!isOpen(near.bld) && !master) { const o = G.hours[near.bld]; return toast(`${near.label} ปิดอยู่ (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
@@ -2896,7 +2898,7 @@ function frame(t) {
     if (/^k(pantry|board|pan|pot|grill|plate)$/.test(near.type) || near.type === 'kitchen' && me.cook) ico = cookCue(near)[0];
     if (near.type === 'trash' && me.redeem && me.crook) ico = '🧹';
     if (near.type === 'pier') actRod(); else actIco(ico);
-    ACT_LBL.v = near.type === 'trash' && me.redeem && me.crook ? 'เก็บขยะ' : stf ? `คุยกับ${stf.short}` : near.type === 'door' ? (near.house !== undefined ? `บ้าน #${near.house + 1}` : near.renov ? '🚧 ปิดปรับปรุง' : closed ? '🔒 ปิดอยู่' : 'เข้า ' + near.label)
+    ACT_LBL.v = near.type === 'trash' && me.redeem && me.crook ? 'เก็บขยะ' : stf ? `คุยกับ${stf.short}` : near.type === 'door' ? (near.house !== undefined ? (me.house === near.house ? 'เข้าบ้าน' : `บ้าน #${near.house + 1}`) : near.renov ? '🚧 ปิดปรับปรุง' : closed ? '🔒 ปิดอยู่' : 'เข้า ' + near.label)
       : near.type === 'exit' ? 'ออกจากอาคาร' : near.type === 'gate' ? (near.renov ? '🚧 ปิดปรับปรุง' : near.label) : near.type === 'seat' ? 'นั่ง' : near.type === 'rgate' ? (ranchOpen() ? '🚪 ปิดประตู' : '🚪 เปิดประตู') : near.type === 'rbarn' ? rbarnLbl(near) : near.type === 'gym' ? (me.pose === 'gym' && Math.hypot(me.x - near.x, me.y - near.y) < .5 ? '⏹️ หยุด' : near.label + (me.gymPass > Date.now() + clockOff ? '' : ` 🎫${G.gymPass?.price || ''}`)) : near.type === 'sdesk' ? (me.career === 'teacher' ? '👩‍🏫 สอน' : 'นั่งเรียน')
       : near.type === 'pier' ? (me.cast ? fishCue()[1] : 'เหวี่ยงเบ็ด') : /^k(pantry|board|pan|pot|grill|plate)$/.test(near.type) || near.type === 'kitchen' && me.cook ? cookCue(near)[1] : near.label;
     ab.classList.toggle('closed', closed);
@@ -8478,7 +8480,7 @@ const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 function sleepFade() {
   if (document.getElementById('sleepFade')) return;
   const d = document.createElement('div'); d.id = 'sleepFade'; d.innerHTML = '<span>💤 Zzz…</span>';
-  document.body.appendChild(d); setTimeout(() => d.remove(), 5200);
+  document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
 }
 function msHint(st) {
   if (!st) return '';
@@ -9804,6 +9806,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10homeIn', d: '10 ธ.ค.', items: ['🏠 เดินถึงประตูบ้านแล้วกดปุ่มเข้าได้เลย ไม่ต้องผ่านหน้าต่างถามอีก (บ้านตัวเองและบ้านเพื่อน)', '🌙 นอนบนเตียงที่บ้าน/คอนโด/ฐานแก๊ง จอมืดสนิทเหมือนหลับจริง แล้วค่อยสว่างขึ้นตอนตื่น'] },
   { v: '2026-12-10cbOnBox', d: '10 ธ.ค.', items: ['📖 สมุดชีวิตบนมือถือแนวนอน: เล่มใหญ่ขึ้น หน้ากว้างขึ้น ไม่ล้นทับกัน · หน้าบัตรมีสรุปทุกหมวด (ปลา สัตว์ ชุด…) พร้อมแถบความคืบหน้า', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปอยู่มุมขวาบนในกล่องแชท (หุบแชทแล้วจะอยู่ที่ปุ่มแชท)'] },
   { v: '2026-12-10hudMove2', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 📜 เควสต์ประจำวันแล้ว', '💼 ปุ่มกลับไปที่ทำงานย้ายไปใต้กล่องสถานะทางซ้าย ไม่บังเควสแล้ว', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปในปุ่มแชท · ปุ่มอิโมจิ/พักขยับขึ้น', '🛵 ปุ่มขี่รถอยู่ข้างกระเป๋า · 🗺️ ปุ่มปิดแผนที่อยู่ขวาสุด'] },
   { v: '2026-12-10hgCallX', d: '10 ธ.ค.', items: ['👻 ปุ่มชวนเข้าบ้านผีสิงมี ✕ ปิดได้แล้ว'] },
@@ -11604,8 +11607,8 @@ function houseDoor(s, st) {
   if (mine) {
     const T = G.homeLv?.[(me.hown?.lv || 1) - 1];
     return `<h2>🏠 บ้านของคุณ</h2><div class="sub">${T ? `🏠 ${T.name} · ` : ''}ความสบาย ⭐ <b>${me.comfort}</b> → พลังงานฟื้นเร็วขึ้น +${me.comfort * 3}% · บ้านจะตั้งอยู่ในหมู่บ้านตอนคุณออนไลน์ เพื่อนที่คุณบันทึกเบอร์ไว้เข้ามาเยี่ยมได้</div>
-      ${B('🚪 เข้าบ้าน', { t: 'enter', st }, 'primary big')}
-      <div class="sub" style="margin-top:10px">🛋️ ซื้อเฟอร์นิเจอร์ที่ร้านเฟอร์นิเจอร์ แล้วกดปุ่ม 🛋️ จัดบ้าน · 🏗️ ต่อเติมชั้นได้ที่บันไดในบ้าน · 🔓 ขยายสวนได้ที่ป้ายในสวน</div>
+      <div style="height:10px"></div>${B('🚪 เข้าบ้าน', { t: 'enter', st }, 'primary big')}
+      <div class="sub" style="margin-top:14px;line-height:1.7">🛋️ ซื้อเฟอร์นิเจอร์ที่ร้านเฟอร์นิเจอร์ แล้วกดปุ่ม 🛋️ จัดบ้าน · 🏗️ ต่อเติมชั้นได้ที่บันไดในบ้าน · 🔓 ขยายสวนได้ที่ป้ายในสวน</div>
       ${(me.keep || []).length ? `<div class="sub" style="margin-top:8px"><b>🎁 ของพิเศษจากรางวัลเข้าเกม</b> ${me.keep.map(k => `${G.shop.furniture[k].icon} ${G.shop.furniture[k].name}`).join(' · ')}</div>` : ''}`;
   }
   return `<h2>🏠 บ้านของ ${esc(owner)}</h2><div class="sub">ความสบาย ⭐ ${cf} ${furn.length ? furn.slice(0, 20).map(k => G.shop.furniture[fbase(k)]?.icon || '').join('') : ''}</div>

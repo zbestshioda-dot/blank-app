@@ -426,7 +426,7 @@ function cure(a, id) {
   a.immune = { ...(a.immune || {}), [id]: now() + 20 * 60000 };   // 20 minutes of immunity after recovering
   markMe(a); sendRoster(); return true;
 }
-function sleepWell(a) { a.awake = 0; cure(a, 'insomnia'); cure(a, 'exhaust'); }
+function sleepWell(a) { a.awake = 0; cure(a, 'insomnia'); cure(a, 'exhaust'); send(a, { t: 'sleepfx' }); }   // 🌙 the screen goes dark like real sleep // save-ok (awake=0 was already here)
 
 // ------------------------------------------------------------------ positions, rooms, seats
 const ROOM = Object.fromEntries(D.ROOMS.map(r => [r.id, r]));

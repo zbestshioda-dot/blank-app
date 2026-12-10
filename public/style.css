@@ -3306,9 +3306,9 @@ html body #hud #topRight #mClock #cWx{font-size:9px!important;line-height:1.1}
 html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.1;white-space:nowrap}
 @media (max-width:600px) and (orientation:portrait){html body #topBar,html body.hasEvent #topBar{top:calc(174px + env(safe-area-inset-top))!important}}
 /* 🛏️ falling asleep in bed: dark for a moment, then back */
-#sleepFade{position:fixed;inset:0;z-index:40;pointer-events:none;background:#05070f;display:flex;align-items:center;justify-content:center;animation:sleepFade 5.2s ease-in-out forwards}
+#sleepFade{position:fixed;inset:0;z-index:9999;pointer-events:none;background:#05070f;display:flex;align-items:center;justify-content:center;animation:sleepFade 6s ease-in-out forwards}
 #sleepFade span{color:#cfd8ff;font-size:28px;font-weight:700;opacity:.85;animation:sleepZ 1.6s ease-in-out infinite alternate}
-@keyframes sleepFade{0%{opacity:0}25%{opacity:.96}70%{opacity:.96}100%{opacity:0}}
+@keyframes sleepFade{0%{opacity:0}22%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @keyframes sleepZ{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
 /* 10 Dec: phone portrait: every window (profile, shops, lists) smaller, more game shows above */
 @media (max-width:600px) and (orientation:portrait){
