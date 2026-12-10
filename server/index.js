@@ -6252,7 +6252,7 @@ function misTick(a, t, dt) {
     case 'escort': {
       if (c.phase === 0) { if (Math.hypot(a.x - c.fx, a.y - c.fy) < 1.6) { c.phase = 1; m.trail = [[a.x, a.y]]; markMe(a); } live = true; break; }
       const fd = Math.hypot(a.x - c.fx, a.y - c.fy); c.wait = fd > 9;
-      if (fd > 1.4 && !c.wait) {                         // follow your footsteps (never through walls)
+      if (fd > 1.4) {                         // follow your footsteps (never through walls); far behind = still walks on (used to stand frozen: "ยายค้าง")
         while (m.trail.length > 1 && Math.hypot(m.trail[0][0] - c.fx, m.trail[0][1] - c.fy) < .3) m.trail.shift();
         // cut corners: head for the newest footstep in clear view, so backtracking / overshooting the customer does not make them walk the detour too
         const clear = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / .3); for (let i = 1; i <= n; i++) if (D.blocked(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; };

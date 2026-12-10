@@ -1513,7 +1513,7 @@ const quitAsk = (txt, go) => popup(txt, [['ยกเลิกเลย', 'warn',
 $('#dogChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); const q = me?.dogq; if (q) quitAsk(q.kind === 'thief' ? `ยกเลิกเคสจับโจร "${esc(q.name)}"?` : `ยกเลิกเคสตามหาน้อง${esc(q.name)}?`, () => send({ t: 'questquit' })); }, true);
 $('#misChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); if (me?.case && !me.mis) return quitAsk('ส่งคดีนี้คืนผู้กอง? (คดีจะปิดไม่สำเร็จ)', () => send({ t: 'det', op: 'quit' })); const m = me?.mis; if (m) quitAsk(`ยกเลิกภารกิจ "${esc(m.title)}"?`, () => send({ t: 'mission', op: 'quit' })); }, true);
 $('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า`, [['ตกลง', 'good', () => { }]], 8000); };
-$('#chatBox .cbHead').appendChild($('#cbOn'));   /* 🟢 sits in the chat head, right after the ระบบ tab */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
+$('#miniWrap').appendChild($('#cbOn'));   /* 🟢 top-right corner of the minimap (taps go through to the map) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
 $('#callChip').onclick = () => openPanel({ kind: 'phone', tab: 'call' });
 const CAREER_ICON = c => G?.careers[c]?.icon || '';
 
@@ -3137,6 +3137,11 @@ function draw(t) {
     const gl = ctx.createRadialGradient(cx, cy - TS, TS, cx, cy, R0);
     gl.addColorStop(0, 'rgba(255,214,150,.10)'); gl.addColorStop(.7, 'rgba(255,200,140,0)'); gl.addColorStop(1, 'rgba(30,15,5,.28)');
     ctx.fillStyle = gl; ctx.fillRect(r.x * TS + X, r.y * TS + Y, r.w * TS, r.h * TS);
+  }
+  if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = glowImg('255,205,130', TS * 2.4), pulse = .3 + Math.sin(t / 900) * .03;
+    for (const f of roomFurniture) if (f[3] !== 'ghost' && /lamp|lantern|candle|chandel/.test(f[0]) && vis(f[1], f[2], 4)) glowAt(lg, f[1] * TS + X, (f[2] - 1.1) * TS + Y, pulse);
+    ctx.restore();
   }
   if (myRoom?.rk === 'bar') drawBarFx(myRoom, X, Y, t);
   pfm('sunlight');
@@ -6326,9 +6331,9 @@ function refreshPanel(force) {
   const scroll = body.parentElement.scrollTop;
   const keepSc = [...body.querySelectorAll('*')].filter(e => e.scrollTop > 0 || e.scrollLeft > 0).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
   const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
-  const openD = [...body.querySelectorAll('details[open] > summary')].map(e => e.textContent.trim());   // sections the player opened stay open (they used to snap shut on every refresh)
+  const dK = t => (t || '').replace(/[^\p{L}\p{M}\p{N}]/gu, ''), openD = [...body.querySelectorAll('details[open] > summary')].map(e => dK(e.textContent));   // emoji may turn into icons after drawing: compare letters only   // sections the player opened stay open (they used to snap shut on every refresh)
   body.innerHTML = html; bindPanel(body); panelFind(body);
-  if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(sm.textContent.trim()) || openD.includes(window.tr?.(sm.textContent.trim()))) sm.parentElement.open = true;
+  if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(dK(sm.textContent)) || openD.includes(dK(window.tr?.(sm.textContent.trim())))) sm.parentElement.open = true;
   body.parentElement.scrollTop = scroll;
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
@@ -6997,7 +7002,7 @@ const FN = {
   map() { closePanel(); openMap(); },
   logout() { localStorage.removeItem('lt_creds'); wantLogin = false; location.reload(); },
   fs(m) { closePanel(); screenMode(m.mode); },
-  toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); paintMute(); refreshPanel(true); },
+  toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); if (!FX.opts.voice || !FX.opts.sfx) ttsAu?.pause(); paintMute(); refreshPanel(true); },
   names() { const L = ['all', 'name', 'none']; NAME_MODE = L[(L.indexOf(NAME_MODE) + 1) % 3]; try { localStorage.setItem('lt_names', NAME_MODE); } catch { } refreshPanel(true); toast(NAME_TXT[NAME_MODE], '🏷️'); },
   fps() { const L = [0, 30, 60]; FPS_CAP = L[(L.indexOf(FPS_CAP) + 1) % 3]; try { localStorage.setItem('lt_fps', FPS_CAP); } catch { } refreshPanel(true); toast(FPS_CAP ? `ล็อก ${FPS_CAP} FPS` : 'เฟรมเรทอัตโนมัติ', '🎞️'); },
   lang() { window.setLang?.(window.LT_LANG === 'en' ? 'th' : 'en'); },
@@ -7402,7 +7407,7 @@ addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d
 function dlgRender() {
   const d = $('#dlg'); if (!d || !dlgQ) return;
   const line = dlgQ.lines[dlgQ.i] || '', last = dlgQ.i >= dlgQ.lines.length - 1, done = dlgQ.shown >= line.length;
-  if (TTS_ON && FX.opts.voice && dlgQ.said !== dlgQ.i && line.trim()) { dlgQ.said = dlgQ.i; dlgSay(1); }   // 🔊 each new line speaks by itself (⚙️ can turn it off)
+  if (TTS_ON && FX.opts.voice && FX.opts.sfx && dlgQ.said !== dlgQ.i && line.trim()) { dlgQ.said = dlgQ.i; dlgSay(1); }   // 🔊 each new line speaks by itself (⚙️ can turn it off)
   const fc = dlgQ.faces?.[dlgQ.i];   // a different expression for this line
   if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); } else if (old) old.outerHTML = dlgFace(fc); }
   d.querySelector('.dlgText').textContent = line.slice(0, Math.floor(dlgQ.shown));
@@ -9805,6 +9810,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10bugfix4', d: '10 ธ.ค.', items: ['🟢 จำนวนคนออนไลน์ย้ายไปมุมขวาบนของมินิแมพ (กดดูแผนที่ได้เหมือนเดิม)', '💡 โคมไฟในบ้านส่องแสงแล้ว', '👵 พาคุณยายไปส่ง: ยายเดินตามต่อแม้เราเดินไปไกล ไม่ยืนค้าง', '🐠 ปุ่ม "เลือกปลาจากกระเป๋าใส่ตู้" ไม่ดีดปิดเองแล้ว', '🔇 ปิดเสียงประกอบ/เสียงพูดแล้ว NPC (เช่น เชฟหมี) หยุดพูดทันที'] },
   { v: '2026-12-10cbOnTab', d: '10 ธ.ค.', items: ['💬 ปุ่มแชทเหลือแค่คำว่า "แชท" · จำนวนคนออนไลน์ย้ายไปต่อท้ายแท็บ ระบบ ไม่บังข้อความแล้ว'] },
   { v: '2026-12-10homeIn', d: '10 ธ.ค.', items: ['🎒 กระเป๋าไม่มีอุปกรณ์ปนแล้ว (ดูอุปกรณ์ที่ ข้อมูลผู้เล่น → 🛠️ อุปกรณ์)', '🏠 เดินถึงประตูบ้านแล้วกดปุ่มเข้าได้เลย ไม่ต้องผ่านหน้าต่างถามอีก (บ้านตัวเองและบ้านเพื่อน)', '🌙 นอนบนเตียงที่บ้าน/คอนโด/ฐานแก๊ง จอมืดสนิทเหมือนหลับจริง แล้วค่อยสว่างขึ้นตอนตื่น'] },
   { v: '2026-12-10cbOnBox', d: '10 ธ.ค.', items: ['📖 สมุดชีวิตบนมือถือแนวนอน: เล่มใหญ่ขึ้น หน้ากว้างขึ้น ไม่ล้นทับกัน · หน้าบัตรมีสรุปทุกหมวด (ปลา สัตว์ ชุด…) พร้อมแถบความคืบหน้า', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปอยู่มุมขวาบนในกล่องแชท (หุบแชทแล้วจะอยู่ที่ปุ่มแชท)'] },
