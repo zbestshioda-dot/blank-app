@@ -2620,23 +2620,12 @@ setTimeout(() => { try { phantomTick(); } catch { } }, 4000);
 // ------------------------------------------------------------------ city mayor (elected)
 // Every 4 weeks the town votes. Candidates pay to run and can campaign (reputation); one vote per player per cycle.
 // The winner serves the next cycle: a title, a daily salary, one city policy and a daily announcement. Two terms in a row at most.
-const MAYOR = { minLv: 8, voteLv: 5, fee: 50000, camp: 10000, campDay: 4, salary: 3000, care: 400, tax: .03, maxTerms: 2, weeks: 4,
-  pol: { tax: { n: '💹 กระตุ้นเศรษฐกิจ', d: 'รายได้ของทุกคนในเมือง +3%' }, care: { n: '🎁 เบี้ยเมือง', d: 'ทุกคนรับเบี้ยเมือง 400 LCทุกวัน' } } };
+const MY = require('./mayor'), { MAYOR, REP_DAY } = MY;   // rules: server/mayor.js
 let mayor = null;                // { l, n, pol, terms, at, ann, annD, salD }
 let elect = { cy: '', c: {} };   // c: login -> { n, rep, v: { voter: 1 }, t, rd: { d, n } }
-// candidates also earn reputation by doing good for the town (free, capped per day); paid campaigning stays on top
-const REP_SRC = { donated: [1, 'ให้ทานผู้อื่น'], treated: [.5, 'รักษาคนไข้'], revived: [1, 'ช่วยชีวิตคน'], missions: [.5, 'ทำภารกิจช่วยเมือง'],
-  delivered: [.5, 'ส่งของให้ชาวเมือง'], trash: [.05, 'เก็บขยะให้เมือง'], pray: [.25, 'ทำบุญที่วัด'], zsurvive: [3, 'รอดจากคืนปล่อยผี'], quizOk: [.2, 'ตั้งใจเรียน'] };
-const REP_DAY = 6;
 function repFrom(a, key, n) {
-  const src = REP_SRC[key]; if (!src || !a?.login) return;
-  const c = elect.c[lk(a)]; if (!c) return;
-  const d = dayKey(); if (!c.ad || c.ad.d !== d) c.ad = { d, n: 0 };
-  if (c.ad.n >= REP_DAY) return;
-  c.fr = (c.fr || 0) + src[0] * n;
-  const g = Math.min(Math.floor(c.fr), REP_DAY - c.ad.n); if (g <= 0) return;
-  c.fr -= Math.floor(c.fr); c.rep += g; c.ad.n += g; gdirty();
-  toast(a, `ชื่อเสียง +${g} จาก${src[1]} (รวม ${c.rep})${c.ad.n >= REP_DAY ? ' · วันนี้ได้ครบแล้ว' : ''}`, '🌟');
+  const c = a?.login && elect.c[lk(a)], g = MY.repGain(c, key, n, dayKey()); if (!g) return;
+  gdirty(); toast(a, `ชื่อเสียง +${g} จาก${MY.REP_SRC[key][1]} (รวม ${c.rep})${c.ad.n >= REP_DAY ? ' · วันนี้ได้ครบแล้ว' : ''}`, '🌟');
 }
 const cycleKey = () => String(Math.floor(Date.parse(weekKey()) / 604800e3 / MAYOR.weeks));
 const isMayor = a => !!mayor && mayor.l === lk(a);
@@ -2645,8 +2634,7 @@ const voteCount = () => VT.count(elect.c, l => accounts.get(l), now());
 function mayorRoll() {
   const cy = cycleKey(); if (elect.cy === cy) return;
   if (elect.cy) {                                   // the last election just ended
-    const vc = voteCount(), old = mayor, win = Object.entries(elect.c).map(([l, c]) => ({ l, n: c.n, t: c.t, vt: vc[l], s: vc[l] * 10 + c.rep }))
-      .filter(c => c.vt > 0 && !(old && c.l === old.l && (old.terms || 1) >= MAYOR.maxTerms)).sort((x, y) => y.s - x.s || x.t - y.t)[0];
+    const old = mayor, win = MY.pickWinner(elect.c, voteCount(), old);
     if (win) {
       const o = accounts.get(win.l);
       mayor = { l: win.l, n: o?.name || win.n, pol: '', terms: old && old.l === win.l ? (old.terms || 1) + 1 : 1, at: now(), ann: '', annD: '', salD: '', mod: 1, ml: [] };
@@ -2671,10 +2659,7 @@ function mayorOp(a, m) {
   mayorRoll(); const op = m.op, me = lk(a), d = dayKey();
   if (op === 'view') return send(a, mayorView(a));
   if (op === 'run') {
-    if (lvl(a) < MAYOR.minLv) return toast(a, `ต้องเลเวล ${MAYOR.minLv} ขึ้นไปจึงลงสมัครได้`, '🏛️', false);
-    if (elect.c[me]) return toast(a, 'คุณลงสมัครแล้ว', '🏛️', false);
-    if (mayor && mayor.l === me && (mayor.terms || 1) >= MAYOR.maxTerms) return toast(a, `เป็นนายกครบ ${MAYOR.maxTerms} วาระติดแล้ว ต้องพักหนึ่งสมัย`, '🏛️', false);
-    if (a.money < MAYOR.fee) return toast(a, `ค่าสมัคร ${MAYOR.fee.toLocaleString()} LC`, '💸', false);
+    const rb = MY.runBlock(me, lvl(a), a.money, elect.c, mayor); if (rb) return toast(a, rb, a.money < MAYOR.fee && lvl(a) >= MAYOR.minLv ? '💸' : '🏛️', false);
     a.money -= MAYOR.fee; elect.c[me] = { n: a.name, rep: 0, v: {}, t: now(), rd: null }; gdirty(); markMe(a);
     feed(`🗳️ ${a.name} ลงสมัครรับเลือกตั้งนายกเมือง!`); toast(a, 'ลงสมัครแล้ว! หาเสียงเพื่อเพิ่มชื่อเสียงได้ทุกวัน', '🗳️');
   } else if (op === 'camp') {
