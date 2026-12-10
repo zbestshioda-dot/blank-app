@@ -3384,3 +3384,14 @@ html body #hud #card.v2 .bar[data-bar=happy] label::before{background-image:url(
 /* 🧸 kit 3+4: talk box + toasts = cream plate, tail-less (tools/kit_cut2.py) */
 html body #dlg{background:none!important;border:0!important;border-image:url(assets/kit/c10.webp?v=1) 50 fill/26px/0 stretch!important;box-shadow:none!important;border-radius:0!important;padding:10px 14px 12px 8px!important}
 html body .toast{background:none!important;border:0!important;border-image:url(assets/kit/c10.webp?v=1) 50 fill/20px/0 stretch!important;box-shadow:none!important;border-radius:0!important;padding:4px 8px!important}
+/* 🎨 login page = pure CSS + inline SVG (user ask 10 Dec): no photo, no video, no logo image */
+#login,#login.hasVid{background:#3a2a6b}
+#login::before,#login.hasVid::before{content:none!important;background:none!important}
+#login::after,#login.hasVid::after{background:radial-gradient(ellipse at 50% 55%,rgba(20,12,40,0),rgba(20,12,40,.5) 90%)!important}
+#loginArt{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+#loginArt .lgC1{animation:lgDrift 70s linear infinite alternate}#loginArt .lgC2{animation:lgDrift 95s linear infinite alternate-reverse}
+#loginArt .lgFl{animation:lgBlink 2.4s ease-in-out infinite}
+@keyframes lgDrift{to{transform:translateX(120px)}}@keyframes lgBlink{50%{opacity:.25}}
+#promo,#heroCast{display:none!important}
+.lfHead svg.lfLogo,#loginForm .lfHead svg.lfLogo{width:56px;height:56px;flex:none}
+@media(prefers-reduced-motion:reduce){#loginArt .lgC1,#loginArt .lgC2,#loginArt .lgFl{animation:none}}
