@@ -13,6 +13,9 @@ jobs:
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       BUG_TOKEN: ${{ secrets.BUG_TOKEN }}   # optional: opens /api/bugs for the "แก้บัค" skill (same value saved as the Claude session's credential)
+      BEAM_MERCHANT_ID: ${{ secrets.BEAM_MERCHANT_ID }}   # optional: 💳 Beam Checkout keys (Beam dashboard); both set = Beam turns on
+      BEAM_API_KEY: ${{ secrets.BEAM_API_KEY }}
+      BEAM_SANDBOX: ${{ secrets.BEAM_SANDBOX }}   # optional: 1 = Beam Playground (no real money), empty/0 = real money
     steps:
       - name: Check token
         id: tok
@@ -41,6 +44,9 @@ jobs:
       - name: Bug report API token (repo secret BUG_TOKEN, optional)
         if: steps.tok.outputs.ok && env.BUG_TOKEN != ''
         run: flyctl secrets set BUG_TOKEN="$BUG_TOKEN" --stage
+      - name: Beam Checkout keys (repo secrets BEAM_MERCHANT_ID + BEAM_API_KEY, optional)
+        if: steps.tok.outputs.ok && env.BEAM_MERCHANT_ID != '' && env.BEAM_API_KEY != ''
+        run: flyctl secrets set BEAM_MERCHANT_ID="$BEAM_MERCHANT_ID" BEAM_API_KEY="$BEAM_API_KEY" BEAM_SANDBOX="${BEAM_SANDBOX:-0}" --stage
       - name: Deploy
         if: steps.tok.outputs.ok
         # One machine only: the town lives in one server's memory, a second machine would split players into two towns.

@@ -21,6 +21,7 @@ Goal: finish with the fewest tokens read and written. Never read whole big files
    New buildings' rooms: use `late: n` so existing rooms keep their slots.
 6. Check: `node --check public/game.js && node --check server/index.js` (plus any other edited .js).
    For server changes also: `timeout 5 node server/index.js` and make sure it starts without errors.
+6b. Save guard (skill `save-guard`): `node tools/savekeys.test.js` must print ok — no saved field removed or reset.
 7. Commit (short English message) and `git push -u origin HEAD`.
 8. Reply in Thai: one sentence of what changed + ≤3 bullets. Remind that the live site
    only changes after `fly deploy` (app `newlifetownth`) when the change should go live.

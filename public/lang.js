@@ -7,13 +7,16 @@
   window.setLang = l => { try { localStorage.setItem('lt_lang', l); } catch { } location.reload(); };
 
   const EN = {
+    'บิน (แอดมิน)': 'Fly (admin)', 'บิน': 'Fly',
+    'ซ้อนท้าย': 'Hop on', 'ขึ้นรถ': 'Get in',
+    '🎨 ทำสี': '🎨 Paint', 'สีเดิม': 'Original', '🎨 ทำสีนี้': '🎨 Paint this',
     // ── login / start ──
     'Lifetown ชีวิตนี้เลือกได้': 'Lifetown', 'ชีวิตนี้เลือกได้': 'Lifetown', '© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์': '© Lifetown · All rights reserved',
     'LIFE TOWN · เล่นฟรี ไม่ต้องโหลดแอป': 'LIFE TOWN · Free to play, no app needed',
     'เลือกอาชีพ ตกปลา ทำสวน สร้างบ้าน': 'Pick a job, fish, farm, build a home', 'ในเมืองเดียวกับผู้เล่นตัวจริง': 'in one town with real players',
     'กำลังเชื่อมต่อ...': 'Connecting...', 'แตะเพื่อเปิดเสียง': 'Tap to turn on sound', 'แตะลูกโป่งเล่นระหว่างรอ': 'Pop balloons while you wait',
     'เข้าสู่ระบบ': 'Log in', 'สมัครสมาชิก': 'Sign up', 'เข้าเมือง': 'Enter town', 'เข้าเมือง!': 'Enter town!', 'เข้าเมืองเลย!': 'Enter town now!',
-    'ลองเดินชมเมืองก่อน (ไม่ต้องสมัคร)': 'Look around first (no sign-up)', 'ใช้บัญชีอื่น': 'Use another account', '(จำกัด 2 บัญชี/เครื่อง)': '(max 2 accounts per device)',
+    'เล่นเลย ไม่ต้องสมัคร (ผูกบัญชีทีหลังได้)': 'Play now, no sign-up (bind later)', 'ใช้บัญชีอื่น': 'Use another account', '(จำกัด 2 บัญชี/เครื่อง)': '(max 2 accounts per device)',
     'ID ใช้ภาษาอังกฤษและตัวเลข 2–16 ตัว': 'ID: English letters and digits, 2–16 characters',
     'ID ของคุณ เช่น somchai99': 'Your ID, e.g. somchai99', 'PIN 4-8 หลัก': 'PIN, 4-8 digits', 'ยืนยัน PIN อีกครั้ง': 'Type PIN again',
     'ตั้งชื่อตัวละคร (ไทย/อังกฤษ 2-16 ตัว)': 'Character name (2-16 letters)', 'แสดง/ซ่อน PIN': 'Show/hide PIN',
@@ -94,7 +97,7 @@
     '🎁 กิจกรรมล็อกอิน 7 วัน: มีรางวัลรอรับ! กด ☰ เมนู แล้วเลือก 🎁 7 วัน': '🎁 7-day login event: a reward is waiting! Open ☰ Menu and pick 🎁 7 days',
     'ไม่ทราบ': 'Unknown', 'ไทย': 'Thai',
     // ── starter quests ──
-    'รับเบ็ดคู่ใจ (อยู่ในมือแล้ว!)': 'Get your fishing rod (it\'s in your hand!)', 'ตกปลา 3 ตัว (ยืนริมน้ำ กดปุ่มใหญ่)': 'Catch 3 fish (stand by the water, press the big button)',
+    'รับเบ็ดคู่ใจ (อยู่ในมือแล้ว!)': 'Get your fishing rod (it\'s in your hand!)', 'ตกปลาตัวแรก (ยืนริมน้ำ กดปุ่มใหญ่)': 'Catch your first fish (stand by the water, tap the big button)',
     'ขายปลาที่สมาคมประมง = เงินก้อนแรก!': 'Sell fish at the Fishing Club = your first money!', 'ทักทายเพื่อนในแชท': 'Say hi in the chat',
     'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)': 'Buy your first food or item (convenience store)', 'ตั้งชื่อไข่สัตว์เลี้ยง (ปลดล็อกหลังขายปลาครั้งแรก)': 'Name your pet egg (unlocks after your first fish sale)',
     'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)': 'Apply for your first job with the tool you bought (tap to walk to the staff)',

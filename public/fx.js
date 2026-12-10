@@ -2,12 +2,12 @@
 // Sound (synthesised with Web Audio, no files to download) + visual effects.
 window.FX = (() => {
   // ------------------------------------------------------------------ settings
-  const st = { sfx: true, music: true, vol: 0.9 };
+  const st = { sfx: true, music: true, vol: 0.9, voice: true };
   try { Object.assign(st, JSON.parse(localStorage.getItem('lt_audio') || '{}')); } catch { }
   const save = () => { try { localStorage.setItem('lt_audio', JSON.stringify(st)); } catch { } };
 
   // ------------------------------------------------------------------ audio graph
-  let ac = null, master, sfxBus, musicBus, noiseBuf;
+  let ac = null, master, sfxBus, musicBus, noiseBuf, uiBus;
   function ensure() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return ac; }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -15,6 +15,10 @@ window.FX = (() => {
     ac = new AC();
     master = ac.createGain(); master.gain.value = Number.isFinite(+st.vol) ? Math.max(0, Math.min(1, +st.vol)) : 0.9; master.connect(ac.destination);
     sfxBus = ac.createGain(); sfxBus.gain.value = st.sfx ? 0.55 : 0; sfxBus.connect(master);
+    uiBus = ac.createGain(); uiBus.connect(sfxBus);   // 🫧 cozy UI voice: dry + a soft, dark little room echo
+    { const d = ac.createDelay(0.5), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
+      d.delayTime.value = 0.13; fb.gain.value = 0.28; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = 0.22;
+      uiBus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(sfxBus); }
     musicBus = ac.createGain(); musicBus.gain.value = st.music ? 0.16 : 0; musicBus.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -65,6 +69,16 @@ window.FX = (() => {
     tone(f * 5.4, 0.03, { vol: 0.025 * v, at, attack: 0.001 });
     noise(0.018, { filter: 'highpass', freq: 3500, vol: 0.09 * v, at });
   }
+  // 🫧 cozy UI voice (kalimba / music box): round sine body, a faint tine shimmer, a felt-soft thump; all in G major pentatonic
+  // so every button, menu and chime shares the same notes (the town's 'sound logo' = K(0) K(2) K(4): G-B-D rising)
+  const KP = [0, 2, 4, 7, 9], K = i => 392 * 2 ** ((KP[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);   // K(0)=G4 · K(5)=G5 · K(10)=G6
+  function kal(f, at = 0, v = 1, d = 0.5) {
+    if (!ac) return;
+    tone(f, d, { vol: 0.13 * v, at, attack: 0.006, dest: uiBus });
+    tone(f * 2, d * 0.35, { vol: 0.035 * v, at, attack: 0.004, dest: uiBus });
+    tone(f * 5.95, d * 0.12, { vol: 0.012 * v, at, attack: 0.002, dest: uiBus });   // the tine's bright, slightly-off overtone
+    noise(0.025, { filter: 'lowpass', freq: 900, vol: 0.05 * v, at, dest: uiBus });   // felt thumb on the tine
+  }
   // กรอ: fast octave roll like a ranat player ending a phrase
   function roll(f, at, n = 7, v = 1) { for (let i = 0; i < n; i++) ranat(i % 2 ? f / 2 : f, at + i * 0.045, v * (1 - i / (n + 2))); }
   const SFX = {
@@ -72,10 +86,11 @@ window.FX = (() => {
       ranat(T(4), 0, .8); ranat(T(9), 0.07);
       if (big) roll(T(11), 0.16, 6, .8);
     },
-    spend() { tone(660, 0.07, { type: 'triangle', vol: 0.08 }); tone(440, 0.1, { type: 'triangle', vol: 0.08, at: 0.05 }); },
-    fail() { tone(220, 0.18, { type: 'square', vol: 0.07, slide: 140 }); },
-    pop() { tone(500, 0.08, { vol: 0.2, slide: 950 }); },
-    click() { ranat(T(14), 0, .25); },
+    spend() { kal(K(8), 0, .6, .25); kal(K(5), 0.07, .6, .35); },   // 🫧 a soft step down: money went out
+    lose() { [N.G5, N.E5, N.C5].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.1, at: i * 0.16 })); },   // lost a match / auction (clip: falling pizzicato)
+    fail() { kal(K(2), 0, .8, .3); kal(K(1) * 0.94, 0.1, .7, .45); },   // 🫧 a gentle 'uh-oh' (two low notes, the second a little flat), never a buzzer
+    pop() { tone(520, 0.09, { vol: 0.09, slide: 900, attack: 0.004, dest: uiBus }); kal(K(9), 0.035, .5, .25); },   // 🫧 a bubble + a tiny bell
+    click() { kal(K(7), 0, .45, .16); },   // 🫧 the softest tap (it plays on almost every button)
     step(kind) {
       if (kind === 'p') { tone(170 + Math.random() * 30, 0.06, { type: 'triangle', vol: 0.07 }); return; }
       noise(0.05, { freq: kind === '=' || kind === ',' ? 2600 : 900, q: 1.5, vol: kind === 's' ? 0.05 : 0.035 });
@@ -87,13 +102,13 @@ window.FX = (() => {
       roll(T(14), 0.74, 8, k * .8); tone(T(11), 1.1, { vol: 0.07 * k, at: 0.6, attack: 0.04 }); tone(T(4) / 2, 1.2, { vol: 0.06 * k, at: 0.6, attack: 0.05 });
     },
     levelup() { SFX.jingle(); },
-    chime() { [T(4), T(7), T(11)].forEach((f, i) => ranat(f, i * 0.09, .8)); },
+    chime() { [K(5), K(6), K(7), K(10)].forEach((f, i) => kal(f, i * 0.075, .75, i === 3 ? .8 : .4)); },   // 🫧 the sound logo + the octave: 'done!'
     bell(k = 1) {   // big temple bell: low gong with slow-beating partials and a long tail (k: loudness, <1 = far away)
       [[98, .3], [196.5, .16], [262, .1], [331, .07], [494, .04]].forEach(([f, v]) => { tone(f, 4.2, { vol: v * k, attack: 0.004 }); tone(f * 1.006, 3.6, { vol: v * .5 * k, attack: 0.004 }); });
       noise(0.08, { filter: 'lowpass', freq: 900, vol: 0.18 * k });
     },
     pray() { [N.C5, N.G5].forEach((f, i) => tone(f, 1.6, { vol: 0.1, at: i * 0.25, attack: 0.05 })); },
-    ding() { ranat(T(7), 0); ranat(T(11), 0.12); },
+    ding() { kal(K(9), 0, .8); kal(K(12), 0.1, .8, .6); },
     bite() { for (let i = 0; i < 3; i++) tone(N.A5, 0.07, { type: 'square', vol: 0.12, at: i * 0.1 }); noise(0.3, { filter: 'lowpass', freq: 1500, sweep: 300, vol: 0.25, at: 0.05 }); },
     alarm() { for (let i = 0; i < 4; i++) { tone(620, 0.32, { type: 'sawtooth', vol: 0.07, at: i * 0.6, slide: 880 }); tone(880, 0.26, { type: 'sawtooth', vol: 0.07, at: i * 0.6 + 0.32, slide: 620 }); } },
     groan() { tone(140 + Math.random() * 40, 0.9, { type: 'sawtooth', vol: 0.05, slide: 85, attack: 0.15 }); noise(0.7, { filter: 'lowpass', freq: 500, sweep: 200, vol: 0.06, at: 0.1 }); },
@@ -111,7 +126,7 @@ window.FX = (() => {
     munch() { for (let i = 0; i < 3; i++) noise(0.06, { freq: 700, q: 2, vol: 0.18, at: i * 0.13 }); },
     sleep() { tone(392, 0.6, { vol: 0.08, attack: 0.1 }); tone(330, 0.8, { vol: 0.08, at: 0.3, attack: 0.1 }); },
     heal() { [N.E5, N.A5, N.C6].forEach((f, i) => tone(f, 0.4, { vol: 0.1, at: i * 0.1, attack: 0.02 })); },
-    notice() { ranat(T(4), 0, .45); ranat(T(7), 0.08, .45); },
+    notice() { kal(K(7), 0, .6, .35); kal(K(10), 0.09, .6, .5); },   // 🫧 'psst' (a soft rising 4th)
     // pet voices: arg = [kind, volume scale]; each kind is a few short synthesised notes with a little random pitch so it never sounds the same twice
     pet(arg) {
       const [k, v = 1] = Array.isArray(arg) ? arg : [arg], r = 1 + (Math.random() - .5) * .14;
@@ -135,15 +150,25 @@ window.FX = (() => {
     zing() { noise(0.35, { freq: 4200, q: 6, vol: 0.06, sweep: 2200 }); tone(1300, 0.3, { type: 'sawtooth', vol: 0.02, slide: 700 }); },
     snap() { noise(0.06, { filter: 'highpass', freq: 3000, vol: 0.3 }); tone(900, 0.12, { type: 'square', vol: 0.06, slide: 120, at: 0.02 }); },
     landfish() { noise(0.5, { filter: 'lowpass', freq: 2600, sweep: 300, vol: 0.28 }); [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, 0.22, { type: 'triangle', vol: 0.12, at: 0.18 + i * 0.07 })); },
-    open() { if (busy()) return; ranat(T(9), 0, .3); noise(0.08, { freq: 1600, sweep: 3200, q: 0.8, vol: 0.05 }); },   // menu opens: soft wooden tap + paper swish
-    close() { if (busy()) return; ranat(T(5), 0, .22); noise(0.07, { freq: 2600, sweep: 1200, q: 0.8, vol: 0.04 }); },
+    open() { if (busy()) return; kal(K(5), 0, .4, .25); kal(K(7), 0.05, .45, .35); noise(0.1, { freq: 900, sweep: 2200, q: 0.6, vol: 0.025, dest: uiBus }); },   // 🫧 menu opens: two notes up + a soft paper swish
+    close() { if (busy()) return; kal(K(7), 0, .35, .2); kal(K(5), 0.05, .35, .3); },   // 🫧 the same two notes, back down
+    page() { noise(0.2, { freq: 1800, sweep: 4200, q: 0.6, vol: 0.06 }); noise(0.07, { filter: 'highpass', freq: 5000, vol: 0.03, at: 0.16 }); },   // 📖 paper page turning
+    book() { noise(0.35, { freq: 700, sweep: 2600, q: 0.5, vol: 0.06, at: 0.3 }); tone(95, 0.16, { type: 'triangle', vol: 0.14, at: 0.95 }); noise(0.06, { freq: 300, vol: 0.08, at: 0.95 }); },   // 📖 leather cover swings open and lands
     whoosh() { noise(0.25, { freq: 400, sweep: 2500, q: 0.7, vol: 0.12 }); },
     moto() { tone(85, 0.16, { type: 'sawtooth', vol: 0.11, to: 175 }); tone(175, 0.24, { type: 'sawtooth', at: 0.15, vol: 0.09, to: 110 }); noise(0.22, { freq: 700, sweep: 1400, q: 1.2, vol: 0.06 }); },
     busbell() { tone(1318, 0.26, { type: 'sine', vol: 0.13 }); tone(1976, 0.30, { type: 'triangle', at: 0.04, vol: 0.09 }); },
     legend() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, { type: 'triangle', at: i * 0.07, vol: 0.12 })); },
   };
   let lastT = -1, prevT = -1; const busy = () => ac && ac.currentTime - prevT < 0.12;   // menu sounds stay quiet when a button sound just played
-  function play(name, arg) { if (!st.sfx) return; ensure(); prevT = lastT; lastT = ac ? ac.currentTime : -1; try { SFX[name] && SFX[name](arg); } catch { } }
+  // 🔊 level-up / legend / lose jingles from recorded clips (assets/sfx/<name>.mp3, Kenney CC0, 1–12 KB each): fetched after the first tap, synth plays until they arrive
+  const CLIP = { levelup: .4, legend: .4, lose: .4 }, clipBuf = {};
+  function clips() { if (clips.on || !ac) return; clips.on = 1; for (const k in CLIP) fetch(`assets/sfx/${k}.mp3?v=1`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(x => new Promise((ok, no) => ac.decodeAudioData(x, ok, no))).then(b => { clipBuf[k] = b; }).catch(() => { }); }
+  function clip(name) {
+    const b = clipBuf[name]; if (!b) return false;
+    if ((name === 'open' || name === 'close') && busy()) return true;
+    const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = CLIP[name]; src.connect(g); g.connect(sfxBus); src.start(); return true;
+  }
+  function play(name, arg) { if (!st.sfx) return; ensure(); clips(); prevT = lastT; lastT = ac ? ac.currentTime : -1; try { if (ac && CLIP[name] && clip(name)) return; SFX[name] && SFX[name](arg); } catch { } }
 
   // ------------------------------------------------------------------ background music
   // gentle generative tune: a 4-chord pad loop with random pentatonic plucks

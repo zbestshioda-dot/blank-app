@@ -10,4 +10,4 @@ description: Write story, NPC dialogue, character arcs, quests and event text in
 3. Chapters: 10 per NPC unlocked by closeness (1–2 รู้จัก · 3–5 เพื่อน · 6–8 สนิท · 9–10 ครอบครัว); a hook to guess, peak ch.7–8, reveal ch.10.
 4. Lines: spoken Thai, short (≤ ~60 chars per bubble, phone), each NPC has a verbal tic; 2–3 player choices max, every choice gets a reply. Family-friendly; no real people/brands.
 5. Data goes in the matching `server/stories*.js` format (copy an existing entry's shape); rewards via skill `balance` numbers. Art prompts → `docs/*_art_prompts.md` per `.claude/ART_STYLE.md`.
-6. Ship with skill `update` (NEWS line). Run `humanizer` mentally: no stiff/AI-sounding Thai.
+6. Ship with skill `update` (NEWS line). Keep the Thai natural, not stiff or AI-sounding.

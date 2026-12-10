@@ -22,3 +22,11 @@ T('sell at break-even after fee: no tax', () => {
 T('salt: made once, the same number every time after', () => { const os = require('os'), fs = require('fs'), path = require('path'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'salt-')); const a = K.salt(d), b = K.salt(d); assert.ok(a > 0); assert.equal(a, b); });
 T('salt: an unwritable place gives 0 (old prices)', () => assert.equal(K.salt('/proc/nope/nope'), 0));
 console.log(`stocks.test: ${n} passed`);
+{ // price model: same inputs = same candles (history replays identically every restart), price stays within 0.12×–8× base
+  const D = require('./data'), mk = () => D.STOCKS.map(s => ({ ...s, lp: Math.log(s.base), hist: [] }));
+  const m1 = mk(), m2 = mk();
+  for (let i = 1; i <= 3000; i++) { K.candle(m1, i, null, 1000, 2000, 7, 500); K.candle(m2, i, null, 1000, 2000, 7, 500); }
+  assert.deepStrictEqual(m1.map(s => s.hist), m2.map(s => s.hist));
+  for (const s of m1) { assert.strictEqual(s.hist.length, 500); for (const h of s.hist) assert(h[3] >= s.base * .119 && h[3] <= s.base * 8.01 && h[1] >= h[2]); }
+  console.log('ok stock price model');
+}

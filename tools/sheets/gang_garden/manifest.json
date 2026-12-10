@@ -1,0 +1,1154 @@
+{
+  "pack": "lifetown-gang-garden-decor-pack",
+  "version": "1.0",
+  "style": "32-bit 2D pixel art RPG front-facing 3/4 orthogonal outdoor garden decorations for customizable Gang HQ courtyards",
+  "total_items": 36,
+  "master_spritesheet_transparent": "gang_garden_decor_spritesheet.png",
+  "master_spritesheet_magenta": "gang_garden_decor_spritesheet_magenta.png",
+  "master_grid": {
+    "cols": 6,
+    "rows": 6,
+    "cell_width": 256,
+    "cell_height": 256
+  },
+  "categories": [
+    {
+      "id": "pavilion_seating",
+      "name_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "sheet": "sheets/sheet_01_pavilion_seating.png"
+    },
+    {
+      "id": "trees_flowers",
+      "name_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "sheet": "sheets/sheet_02_trees_flowers.png"
+    },
+    {
+      "id": "water_landmarks",
+      "name_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "sheet": "sheets/sheet_03_water_landmarks.png"
+    },
+    {
+      "id": "lights_props",
+      "name_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "sheet": "sheets/sheet_04_lights_props.png"
+    }
+  ],
+  "items": [
+    {
+      "index": 0,
+      "id": "01_thai_garden_sala",
+      "file": "items/01_thai_garden_sala.png",
+      "name_th": "ศาลาไม้ทรงไทยในสวน",
+      "name_en": "Thai Garden Sala Pavilion",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 1,
+      "id": "02_stone_garden_bench",
+      "file": "items/02_stone_garden_bench.png",
+      "name_th": "ม้านั่งหินในสวน",
+      "name_en": "Carved Stone Park Bench",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 1
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 2,
+      "id": "03_bamboo_picnic_table",
+      "file": "items/03_bamboo_picnic_table.png",
+      "name_th": "โต๊ะปิกนิกไม้ไผ่",
+      "name_en": "Bamboo Picnic Table",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 3,
+      "id": "04_bbq_grill_station",
+      "file": "items/04_bbq_grill_station.png",
+      "name_th": "เตาปิ้งย่างหมูกระทะ",
+      "name_en": "Charcoal BBQ Grill Station",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 0,
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 4,
+      "id": "05_wooden_swing_bench",
+      "file": "items/05_wooden_swing_bench.png",
+      "name_th": "ชิงช้าไม้ซุ้มเถาวัลย์",
+      "name_en": "Covered Vine Swing Bench",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 0,
+        "x": 1024,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 5,
+      "id": "06_campfire_pit",
+      "file": "items/06_campfire_pit.png",
+      "name_th": "กองไฟลานแก๊ง",
+      "name_en": "Stone Ring Campfire Pit",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 0,
+        "x": 1280,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 6,
+      "id": "07_patio_umbrella_set",
+      "file": "items/07_patio_umbrella_set.png",
+      "name_th": "โต๊ะสนามร่มกันแดด",
+      "name_en": "Patio Umbrella Table Set",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 7,
+      "id": "08_hammock_stand",
+      "file": "items/08_hammock_stand.png",
+      "name_th": "เปลญวนพักผ่อน",
+      "name_en": "Woven Garden Hammock",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 1
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 8,
+      "id": "09_outdoor_bar_cart",
+      "file": "items/09_outdoor_bar_cart.png",
+      "name_th": "รถเข็นเครื่องดื่มในสวน",
+      "name_en": "Outdoor Drink & Snack Cart",
+      "category": "pavilion_seating",
+      "category_th": "ศาลา ซุ้มนั่งเล่น และจุดสังสรรค์",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_01_pavilion_seating.png",
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 9,
+      "id": "10_golden_shower_tree",
+      "file": "items/10_golden_shower_tree.png",
+      "name_th": "ต้นราชพฤกษ์ดอกเหลือง",
+      "name_en": "Thai Golden Shower Tree",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 1,
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 10,
+      "id": "11_bougainvillea_arch",
+      "file": "items/11_bougainvillea_arch.png",
+      "name_th": "ซุ้มประตูไม้เฟื่องฟ้า",
+      "name_en": "Bougainvillea Trellis Arch",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 1,
+        "x": 1024,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 11,
+      "id": "12_frangipani_tree",
+      "file": "items/12_frangipani_tree.png",
+      "name_th": "ต้นลีลาวดี",
+      "name_en": "Thai Frangipani Tree",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 1,
+        "x": 1280,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 12,
+      "id": "13_trimmed_boxwood_hedge",
+      "file": "items/13_trimmed_boxwood_hedge.png",
+      "name_th": "พุ่มไม้ตัดแต่งประดับดอก",
+      "name_en": "Trimmed Flowering Hedge",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 1
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 13,
+      "id": "14_marigold_flowerbed",
+      "file": "items/14_marigold_flowerbed.png",
+      "name_th": "แปลงดอกดาวเรือง",
+      "name_en": "Brick Marigold Flowerbed",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 1
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 14,
+      "id": "15_bamboo_grove_cluster",
+      "file": "items/15_bamboo_grove_cluster.png",
+      "name_th": "กอไผ่เขียวประดับสวน",
+      "name_en": "Bamboo Grove Cluster",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 15,
+      "id": "16_banana_palm_cluster",
+      "file": "items/16_banana_palm_cluster.png",
+      "name_th": "ต้นกล้วยสวนไทย",
+      "name_en": "Tropical Thai Banana Plant",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 2,
+        "x": 768,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 16,
+      "id": "17_lotus_clay_bowl",
+      "file": "items/17_lotus_clay_bowl.png",
+      "name_th": "อ่างบัวดินเผา",
+      "name_en": "Ceramic Thai Lotus Basin",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 2,
+        "x": 1024,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 17,
+      "id": "18_bonsai_pot_stand",
+      "file": "items/18_bonsai_pot_stand.png",
+      "name_th": "ต้นบอนไซบนแท่นหิน",
+      "name_en": "Bonsai Tree on Stone Stand",
+      "category": "trees_flowers",
+      "category_th": "ต้นไม้ พุ่มไม้ และแปลงดอกไม้สวนไทย",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 2,
+        "x": 1280,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_02_trees_flowers.png",
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 18,
+      "id": "19_tiered_stone_fountain",
+      "file": "items/19_tiered_stone_fountain.png",
+      "name_th": "น้ำพุหินกลางสวน",
+      "name_en": "Tiered Stone Water Fountain",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 3,
+        "x": 0,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 19,
+      "id": "20_koi_fish_pond",
+      "file": "items/20_koi_fish_pond.png",
+      "name_th": "บ่อปลาคาร์ฟประดับหิน",
+      "name_en": "Rock-Rimmed Koi Fish Pond",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "ground_decor",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 3,
+        "x": 256,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 20,
+      "id": "21_wooden_garden_bridge",
+      "file": "items/21_wooden_garden_bridge.png",
+      "name_th": "สะพานไม้โค้งข้ามบ่อ",
+      "name_en": "Arched Red Garden Bridge",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "ground_decor",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 3,
+        "x": 512,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 21,
+      "id": "22_thai_spirit_house",
+      "file": "items/22_thai_spirit_house.png",
+      "name_th": "ศาลพระภูมิประจำแก๊ง",
+      "name_en": "Thai Spirit House Shrine",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 3,
+        "x": 768,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 22,
+      "id": "23_stone_lion_guardian",
+      "file": "items/23_stone_lion_guardian.png",
+      "name_th": "รูปปั้นสิงห์เฝ้าหน้าสวน",
+      "name_en": "Stone Guardian Singha Lion",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 3,
+        "x": 1024,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 23,
+      "id": "24_gang_flagpole",
+      "file": "items/24_gang_flagpole.png",
+      "name_th": "เสาธงประจำแก๊ง",
+      "name_en": "Crimson Gang Flagpole",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 3,
+        "x": 1280,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 24,
+      "id": "25_gang_welcome_arch",
+      "file": "items/25_gang_welcome_arch.png",
+      "name_th": "ซุ้มประตูทางเข้าสวนแก๊ง",
+      "name_en": "Thai Gang Courtyard Gate",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 4,
+        "x": 0,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 25,
+      "id": "26_gang_notice_board",
+      "file": "items/26_gang_notice_board.png",
+      "name_th": "บอร์ดประกาศข่าวสารหน้าแก๊ง",
+      "name_en": "Outdoor Gang Notice Board",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 4,
+        "x": 256,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 26,
+      "id": "27_golden_trophy_monument",
+      "file": "items/27_golden_trophy_monument.png",
+      "name_th": "อนุสาวรีย์เกียรติยศแก๊ง",
+      "name_en": "Golden Gang Trophy Monument",
+      "category": "water_landmarks",
+      "category_th": "น้ำพุ บ่อปลา รูปปั้น และซุ้มประตูแก๊ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 4,
+        "x": 512,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_03_water_landmarks.png",
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 27,
+      "id": "28_stone_garden_lantern",
+      "file": "items/28_stone_garden_lantern.png",
+      "name_th": "โคมไฟหินตั้งสวน",
+      "name_en": "Stone Garden Lantern",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 4,
+        "x": 768,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 28,
+      "id": "29_vintage_street_lamp",
+      "file": "items/29_vintage_street_lamp.png",
+      "name_th": "เสาไฟสวนคลาสสิก",
+      "name_en": "Twin-Globe Park Street Lamp",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 4,
+        "x": 1024,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 29,
+      "id": "30_string_lantern_poles",
+      "file": "items/30_string_lantern_poles.png",
+      "name_th": "เสาไฟราวปาร์ตี้ในสวน",
+      "name_en": "Festive Fairy Light Poles",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 4,
+        "x": 1280,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 30,
+      "id": "31_wooden_garden_fence",
+      "file": "items/31_wooden_garden_fence.png",
+      "name_th": "รั้วไม้กั้นเขตสวน",
+      "name_en": "Wooden Courtyard Fence",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 1
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 5,
+        "x": 0,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 31,
+      "id": "32_stone_stepping_path",
+      "file": "items/32_stone_stepping_path.png",
+      "name_th": "แผ่นหินทางเดินในสวน",
+      "name_en": "Cobblestone Stepping Path",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "ground_decor",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 5,
+        "x": 256,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 32,
+      "id": "33_wooden_wishing_well",
+      "file": "items/33_wooden_wishing_well.png",
+      "name_th": "บ่อน้ำโบราณประดับสวน",
+      "name_en": "Rustic Stone Wishing Well",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 5,
+        "x": 512,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 33,
+      "id": "34_garden_tool_shed",
+      "file": "items/34_garden_tool_shed.png",
+      "name_th": "โรงเก็บอุปกรณ์ทำสวน",
+      "name_en": "Wooden Garden Tool Shed",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 5,
+        "x": 768,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 34,
+      "id": "35_thai_red_mailbox",
+      "file": "items/35_thai_red_mailbox.png",
+      "name_th": "ตู้ไปรษณีย์ประจำแก๊ง",
+      "name_en": "Classic Red Thai Mailbox",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 5,
+        "x": 1024,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 35,
+      "id": "36_scooter_parking_rack",
+      "file": "items/36_scooter_parking_rack.png",
+      "name_th": "ที่จอดมอเตอร์ไซค์หน้าสวน",
+      "name_en": "Scooter & Bike Parking Rack",
+      "category": "lights_props",
+      "category_th": "โคมไฟสนาม รั้ว ทางเดิน และพร็อพกลางแจ้ง",
+      "placement_layer": "outdoor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 5,
+        "x": 1280,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "category_sheet": {
+        "file": "sheets/sheet_04_lights_props.png",
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    }
+  ]
+}

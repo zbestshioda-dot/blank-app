@@ -67,8 +67,8 @@ const TWISTS = [
   ['grandma', '👵', 'คุณยายยืนงงอยู่ริมถนน จะไปตลาดแต่หลงทาง', [['🤝 พาคุณยายไปตลาด', { add: [['escort', 'here', 'market', 'o:คุณยายหลงทาง', 'พาคุณยายไปตลาด']], virtue: 4, pay: .1 }], ['🗺️ ชี้ทางให้', { virtue: 1 }]]],
   ['fan', '🤳', 'มีแฟนคลับจำได้ ขอถ่ายรูปด้วย!', [['📸 ถ่ายเลย', { time: 8, pay: .05 }], ['🏃 ขอตัวก่อนนะ', {}]]],
 ];
-// one in three missions gets a twist after the first step
-const twistRoll = (r = Math.random) => r() < 1 / 3 ? TWISTS[Math.floor(r() * TWISTS.length)] : null;
+// one in six missions gets a twist after the first step (one in three was too often)
+const twistRoll = (r = Math.random) => r() < 1 / 6 ? TWISTS[Math.floor(r() * TWISTS.length)] : null;
 
 // 👥 the big co-op job of the town: anyone helps by tapping on the spot; matching careers count double; needs 2+ helpers
 const BIG = [

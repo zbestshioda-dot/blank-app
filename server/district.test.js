@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('assert'), S = require('./district'), { DS } = S;
+const ok = (c, m) => { assert.ok(c, m); console.log('ok  ', m); };
+ok(S.at('town', 63, 30) === 'market' && S.at('town', 48, 26) === 'square' && S.at('town', 46, 13) === 'bank' && S.at('town', 30, 62) === 'lake' && S.at('town', 22, 104) === 'fun', 'town spots fall in the right district');
+ok(S.at('temple', 200, 60) === 'temple' && S.at('housing', 120, 10) === null, 'temple is one district; housing is none');
+ok(S.nightKey(Date.parse('2026-12-08T22:00:00+07:00')) === '2026-12-08' && S.nightKey(Date.parse('2026-12-08T21:59:00+07:00')) === '2026-12-07', 'the night turns at 22:00 Thai time');
+const pp = {}; ok(S.take(pp, 'd1', 150) === 150 && S.take(pp, 'd1', 100) === 50 && S.take(pp, 'd1', 5) === 0 && S.take(pp, 'd2', 5) === 5, `max ${DS.cap} a day each`);
+const st = S.fresh(), alive = g => g !== 'dead';
+S.add(st, 'market', 'a', 100); S.add(st, 'market', 'b', 80); S.add(st, 'bank', 'a', 90); S.add(st, 'lake', 'a', 70); S.add(st, 'lake', 'b', 60); S.add(st, 'fun', 'c', 10); S.add(st, 'square', 'dead', 500);
+const ch = S.judge(st, alive);
+ok(st.hold.market === 'a' && st.hold.bank === 'a' && st.hold.lake === 'b', 'most influence wins; max 2 districts a gang (lake goes to the next gang)');
+ok(!st.hold.fun && !st.hold.square && ch.length === 3, `under ${DS.min} or a gone gang holds nothing`);
+ok(st.pts.market.a === 50 && st.pts.fun.c === 5, 'influence halves each night');
+st.pts = {}; S.judge(st, alive); ok(st.hold.market === 'a' && st.hold.lake === 'b', 'nobody strong enough: holders stay');

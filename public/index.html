@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="image" href="assets/ui/load_v.webp?v=2" media="(max-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/ui/load_h.webp?v=2" media="(min-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/ui/load_logo.webp?v=1">
 </head>
-<body>
+<body class="royal">
 <canvas id="cv"></canvas>
-<button id="eyeBtn" type="button" title="ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)">👁️</button>
+<button id="eyeBtn" type="button" title="ซ่อนหน้าจอ เหลือแค่ปุ่มเดินกับปุ่มใช้งาน">👁️</button>
 <button id="keyHint" type="button">⌨️ คีย์ลัด <kbd>H</kbd></button>
 
 <div id="hud" class="hidden">
@@ -46,6 +46,7 @@
           <div class="bar" data-bar="happy" title="ความสุข (แตะดูวิธีเพิ่ม)"><label>สุข<em id="vJ"></em></label><s><u id="bJ"></u></s></div>
           <div id="jx" class="hidden" title="ประสบการณ์อาชีพ: เลเวลสูงขึ้น ได้เงินจากงานมากขึ้น แต่ต้องใช้ EXP มากขึ้นและได้ EXP ต่อครั้งน้อยลง"><label><span id="jxL"></span><em id="jxV"></em></label><s><u id="jxU"></u></s></div>
         </div>
+        <div id="statusBox"><div id="dzChips"></div></div>
       </div>
     </div>
     <div id="qBox">
@@ -56,7 +57,6 @@
     </div>
     <button id="msLine" class="hidden" type="button"></button>
     <button id="qline" class="hidden" data-open="quests"></button>
-    <div id="statusBox"><div id="dzChips"></div></div>
   </div>
   <div id="topRight">
     <div id="clock"></div>
@@ -84,7 +84,6 @@
       <form id="cbForm" autocomplete="off"><input id="cbIn" maxlength="120" placeholder="แตะเพื่อพิมพ์ · แชทโลก (ทุกคนในเมืองเห็น)"><button type="submit" class="primary">ส่ง</button></form>
     </div>
     <button id="cbOpen" class="hidden"><img class="hudI" src="assets/hud/chat.webp?v=1" alt=""> แชท <b id="cbNew"></b></button>
-    <button id="goHomeBtn" class="hidden" type="button" title="วาร์ปกลับบ้านทันที">🏠 กลับบ้าน</button>
     <button id="mailFab" class="hidden" title="มีจดหมายใหม่ · แตะเพื่ออ่าน"><img class="hudI" src="assets/hud/mail.webp?v=1" alt="✉️"><b id="mailFabN"></b></button>
   </div>
   <div id="reqs"></div>
@@ -116,6 +115,7 @@
 
 <div id="notices"></div>
 <div id="panel" class="hidden"><div class="sheet"><button class="x" id="panelX" title="ปิด"></button><div id="panelBody"></div></div></div>
+<div id="reqTop"></div>
 <div id="mapView" class="hidden"><div class="mapBox"><div class="mapHead"><b>🗺️ แผนที่</b><span>แตะสถานที่เพื่อนำทาง · ซูม: ปุ่ม / ล้อเมาส์ / สองนิ้ว</span><button id="mapOut">➖</button><b id="mapZoomLbl">100%</b><button id="mapIn">➕</button><button id="mapX" class="x" title="ปิด"></button></div><div id="mapTabs" class="tabs"></div><div class="mapBody"><div id="mapScroll"><canvas id="bigMap"></canvas></div><div id="mapLegend"></div></div></div></div>
 <div id="placeBar" class="hidden"></div>
 <div id="crop" class="hidden"><div class="sheet"><button class="x" id="cropX" title="ปิด"></button><h2>🖼️ ปรับรูปโปรไฟล์</h2><div class="sub">ลากเพื่อเลื่อนตำแหน่ง · ถ่างสองนิ้วหรือเลื่อนแถบเพื่อซูม · ในวงกลมคือส่วนที่คนอื่นเห็น</div>
@@ -152,12 +152,12 @@
     <label class="regAgree hidden" id="regAgreeWrap"><input type="checkbox" id="regAgree"><span>ยอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> และ <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> (จำกัด 2 บัญชี/เครื่อง)</span></label>
     <div id="loginErr"></div>
     <button class="primary" type="submit" id="loginGo"><span>🚪 เข้าเมือง</span></button>
-    <button type="button" id="guestBtn" style="margin-top:6px;width:100%;background:#fff3d6;color:#5a3620;border:2px solid #c9a45a;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer">👀 ลองเดินชมเมืองก่อน (ไม่ต้องสมัคร)</button>
+    <button type="button" id="guestBtn" style="margin-top:6px;width:100%;background:#fff3d6;color:#5a3620;border:2px solid #c9a45a;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer">🎮 เล่นเลย ไม่ต้องสมัคร (ผูกบัญชีทีหลังได้)</button>
     <div id="lhRow"><button type="button" id="lhBtn" class="linkBtn">🆘 เข้าไม่ได้ / ลืม PIN</button><a id="fbTeam" href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">💬 ติดต่อทีมงาน (กลุ่ม Facebook)</a></div>
     <div id="gWrap" class="hidden"><div class="gOr">หรือ</div><div id="gBtn"></div></div>
     <div class="lfTip" id="loginTip"></div>
     <div class="lfApps"><button type="button" class="instBtn" data-inst="m">📱<span>ติดตั้งมือถือ</span></button><button type="button" class="shareBtn">🔗<span>แชร์ลิงก์</span></button><button type="button" class="instBtn" data-inst="pc">💻<span>ติดตั้งคอม</span></button></div>
-    <div class="lfCopy" style="text-align:center;font-size:11px;opacity:.72;margin-top:6px;line-height:1.5">© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์<br><a href="/guide.html" target="_blank" class="lfGuide">📖 คู่มือ</a> · <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> · <a href="/refund.html" target="_blank">คืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a></div>
+    <div class="lfCopy" style="text-align:center;font-size:11px;opacity:.72;margin-top:6px;line-height:1.5">© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์<br><a href="/guide.html" target="_blank" class="lfGuide">📖 คู่มือ</a> · <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> · <a href="/pricing" target="_blank">ราคา</a> · <a href="/refund.html" target="_blank">คืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a></div>
     <div class="lfFoot"><span class="by">ผู้จัดทำ นาย วราวุฒิ สีเสือ</span></div>
   </form>
   <div id="createBox" class="box hidden">

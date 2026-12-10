@@ -1,0 +1,535 @@
+{
+  "pack": "lifetown-mayor-interior-tileset-pack",
+  "version": "1.0",
+  "decor_spritesheet_transparent": "mayor_interior_decor_spritesheet.png",
+  "decor_spritesheet_magenta": "mayor_interior_decor_spritesheet_magenta.png",
+  "decor_grid": {
+    "cols": 6,
+    "rows": 3,
+    "cell_width": 256,
+    "cell_height": 256
+  },
+  "tileset_256": "mayor_floor_wall_tileset_256.png",
+  "tileset_64": "mayor_floor_wall_tileset_64.png",
+  "tileset_grid": {
+    "cols": 3,
+    "rows": 3
+  },
+  "decor_items": [
+    {
+      "index": 0,
+      "id": "01_mayor_executive_desk",
+      "file": "items/01_mayor_executive_desk.png",
+      "name_th": "โต๊ะทำงานนายกไม้สักทอง",
+      "name_en": "Mayor Executive Desk",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 1,
+      "id": "02_mayor_navy_chair",
+      "file": "items/02_mayor_navy_chair.png",
+      "name_th": "เก้าอี้นายกหนังกรมท่า-ทอง",
+      "name_en": "Royal Navy Executive Chair",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 0,
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 2,
+      "id": "03_vip_guest_sofa",
+      "file": "items/03_vip_guest_sofa.png",
+      "name_th": "โซฟารับรองแขก VIP",
+      "name_en": "Cream & Gold VIP Sofa",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 0,
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 3,
+      "id": "04_marble_tea_table",
+      "file": "items/04_marble_tea_table.png",
+      "name_th": "โต๊ะกลางหินอ่อนชุดน้ำชา",
+      "name_en": "Marble Tea & Orchid Table",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 0,
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 4,
+      "id": "05_cabinet_meeting_table",
+      "file": "items/05_cabinet_meeting_table.png",
+      "name_th": "โต๊ะประชุมคณะทำงานพร้อมค้อน",
+      "name_en": "Cabinet Meeting Table",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 0,
+        "x": 1024,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 5,
+      "id": "06_mayor_speech_podium",
+      "file": "items/06_mayor_speech_podium.png",
+      "name_th": "โพเดียมแถลงข่าวนายก",
+      "name_en": "Mayor Official Podium",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 0,
+        "x": 1280,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 6,
+      "id": "07_antique_law_bookshelf",
+      "file": "items/07_antique_law_bookshelf.png",
+      "name_th": "ตู้หนังสือและลูกโลกทอง",
+      "name_en": "Antique Law Bookshelf",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 7,
+      "id": "08_city_treasury_safe",
+      "file": "items/08_city_treasury_safe.png",
+      "name_th": "ตู้เซฟคลังเมืองสีกรมท่า-ทอง",
+      "name_en": "City Treasury Vault Safe",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 1,
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 8,
+      "id": "09_marble_reception_desk",
+      "file": "items/09_marble_reception_desk.png",
+      "name_th": "เคาน์เตอร์ต้อนรับหินอ่อน",
+      "name_en": "Marble Lobby Reception Desk",
+      "category": "office_furniture",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 1,
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 9,
+      "id": "10_royal_red_carpet",
+      "file": "items/10_royal_red_carpet.png",
+      "name_th": "พรมแดงขอบลายทองไทย",
+      "name_en": "Royal Red & Gold Carpet",
+      "category": "vip_decor",
+      "placement_layer": "floor_rug",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 1,
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 10,
+      "id": "11_marble_gold_pillar",
+      "file": "items/11_marble_gold_pillar.png",
+      "name_th": "เสาหินอ่อนหัวเสาทอง",
+      "name_en": "White & Gold Marble Pillar",
+      "category": "vip_decor",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 1,
+        "x": 1024,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 11,
+      "id": "12_golden_floor_lamp",
+      "file": "items/12_golden_floor_lamp.png",
+      "name_th": "โคมไฟตั้งพื้นเชิงเทียนทอง",
+      "name_en": "Golden 3-Globe Floor Lamp",
+      "category": "vip_decor",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 1,
+        "x": 1280,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 12,
+      "id": "13_ceremonial_city_flag",
+      "file": "items/13_ceremonial_city_flag.png",
+      "name_th": "เสาธงประจำเมืองในอาคาร",
+      "name_en": "Ceremonial City Flag Stand",
+      "category": "vip_decor",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 13,
+      "id": "14_gold_framed_town_map",
+      "file": "items/14_gold_framed_town_map.png",
+      "name_th": "แผนที่เมืองกรอบทองติดผนัง",
+      "name_en": "Gold-Framed Town Map",
+      "category": "vip_decor",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 3,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 1,
+        "row": 2,
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 14,
+      "id": "15_hall_of_mayors_portrait",
+      "file": "items/15_hall_of_mayors_portrait.png",
+      "name_th": "กรอบรูปทำเนียบอดีตนายก",
+      "name_en": "Hall of Mayors Portrait",
+      "category": "vip_decor",
+      "placement_layer": "wall",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 2,
+        "row": 2,
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 15,
+      "id": "16_gold_urn_palm",
+      "file": "items/16_gold_urn_palm.png",
+      "name_th": "ต้นปาล์มกระถางทองหรู",
+      "name_en": "Potted Palm in Gold Urn",
+      "category": "vip_decor",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 2,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 3,
+        "row": 2,
+        "x": 768,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 16,
+      "id": "17_citizen_suggestion_box",
+      "file": "items/17_citizen_suggestion_box.png",
+      "name_th": "กล่องรับเรื่องร้องเรียนชาวเมือง",
+      "name_en": "Citizen Suggestion Box",
+      "category": "vip_decor",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 2
+      },
+      "master_sheet": {
+        "col": 4,
+        "row": 2,
+        "x": 1024,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "index": 17,
+      "id": "18_grandfather_clock",
+      "file": "items/18_grandfather_clock.png",
+      "name_th": "นาฬิกาตั้งพื้นไม้สักโบราณ",
+      "name_en": "Antique Grandfather Clock",
+      "category": "vip_decor",
+      "placement_layer": "floor_object",
+      "footprint_tiles": {
+        "w": 1,
+        "h": 3
+      },
+      "master_sheet": {
+        "col": 5,
+        "row": 2,
+        "x": 1280,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      }
+    }
+  ],
+  "floor_wall_tiles": [
+    {
+      "index": 0,
+      "id": "tile_01_white_marble_floor",
+      "name_th": "พื้นหินอ่อนขาวลายทอง",
+      "name_en": "White Gold-Vein Marble Floor",
+      "type": "floor_tile",
+      "file_256": "tiles_256/tile_01_white_marble_floor.png",
+      "file_64": "tiles_64/tile_01_white_marble_floor.png",
+      "col": 0,
+      "row": 0,
+      "x_256": 0,
+      "y_256": 0,
+      "x_64": 0,
+      "y_64": 0
+    },
+    {
+      "index": 1,
+      "id": "tile_02_checker_marble_floor",
+      "name_th": "พื้นหินอ่อนลายตารางกรมท่า-ขาว",
+      "name_en": "Navy & Cream Checker Marble",
+      "type": "floor_tile",
+      "file_256": "tiles_256/tile_02_checker_marble_floor.png",
+      "file_64": "tiles_64/tile_02_checker_marble_floor.png",
+      "col": 1,
+      "row": 0,
+      "x_256": 256,
+      "y_256": 0,
+      "x_64": 64,
+      "y_64": 0
+    },
+    {
+      "index": 2,
+      "id": "tile_03_teak_parquet_floor",
+      "name_th": "พื้นไม้สักปาร์เก้ก้างปลา",
+      "name_en": "Herringbone Teak Parquet",
+      "type": "floor_tile",
+      "file_256": "tiles_256/tile_03_teak_parquet_floor.png",
+      "file_64": "tiles_64/tile_03_teak_parquet_floor.png",
+      "col": 2,
+      "row": 0,
+      "x_256": 512,
+      "y_256": 0,
+      "x_64": 128,
+      "y_64": 0
+    },
+    {
+      "index": 3,
+      "id": "tile_04_colonial_wall_plain",
+      "name_th": "กำแพงครีมบัวทอง-ไม้สัก",
+      "name_en": "Colonial Wainscot Wall",
+      "type": "wall_tile",
+      "file_256": "tiles_256/tile_04_colonial_wall_plain.png",
+      "file_64": "tiles_64/tile_04_colonial_wall_plain.png",
+      "col": 0,
+      "row": 1,
+      "x_256": 0,
+      "y_256": 256,
+      "x_64": 0,
+      "y_64": 64
+    },
+    {
+      "index": 4,
+      "id": "tile_05_colonial_wall_pillar",
+      "name_th": "กำแพงครีมพร้อมเสาหลอกทอง",
+      "name_en": "Colonial Pilaster Wall",
+      "type": "wall_tile",
+      "file_256": "tiles_256/tile_05_colonial_wall_pillar.png",
+      "file_64": "tiles_64/tile_05_colonial_wall_pillar.png",
+      "col": 1,
+      "row": 1,
+      "x_256": 256,
+      "y_256": 256,
+      "x_64": 64,
+      "y_64": 64
+    },
+    {
+      "index": 5,
+      "id": "tile_06_colonial_wall_window",
+      "name_th": "กำแพงหน้าต่างโค้งกรอบน้ำเงิน",
+      "name_en": "Arched Blue Window Wall",
+      "type": "wall_tile",
+      "file_256": "tiles_256/tile_06_colonial_wall_window.png",
+      "file_64": "tiles_64/tile_06_colonial_wall_window.png",
+      "col": 2,
+      "row": 1,
+      "x_256": 512,
+      "y_256": 256,
+      "x_64": 128,
+      "y_64": 64
+    },
+    {
+      "index": 6,
+      "id": "tile_07_colonial_wall_sconce",
+      "name_th": "กำแพงโคมไฟกิ่งทองเหลือง",
+      "name_en": "Wall Sconce Lamp Panel",
+      "type": "wall_tile",
+      "file_256": "tiles_256/tile_07_colonial_wall_sconce.png",
+      "file_64": "tiles_64/tile_07_colonial_wall_sconce.png",
+      "col": 0,
+      "row": 2,
+      "x_256": 0,
+      "y_256": 512,
+      "x_64": 0,
+      "y_64": 128
+    },
+    {
+      "index": 7,
+      "id": "tile_08_grand_double_door",
+      "name_th": "ประตูคู่ไม้สักแกะสลักซุ้มทอง",
+      "name_en": "Grand Teak Double Doors",
+      "type": "wall_door",
+      "file_256": "tiles_256/tile_08_grand_double_door.png",
+      "file_64": "tiles_64/tile_08_grand_double_door.png",
+      "col": 1,
+      "row": 2,
+      "x_256": 256,
+      "y_256": 512,
+      "x_64": 64,
+      "y_64": 128
+    },
+    {
+      "index": 8,
+      "id": "tile_09_marble_red_stairs",
+      "name_th": "บันไดหินอ่อนปูพรมแดง",
+      "name_en": "Marble Red-Carpet Stairs",
+      "type": "stairs_tile",
+      "file_256": "tiles_256/tile_09_marble_red_stairs.png",
+      "file_64": "tiles_64/tile_09_marble_red_stairs.png",
+      "col": 2,
+      "row": 2,
+      "x_256": 512,
+      "y_256": 512,
+      "x_64": 128,
+      "y_64": 128
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lifetown · ชำระเงิน</title>
+<style>body{margin:0;font:16px system-ui,sans-serif;background:#1d1b26;color:#eee;display:grid;place-items:center;min-height:100vh;text-align:center}a{color:#ffd36b}</style></head>
+<body><p id="m">กำลังเปิดหน้าชำระเงิน…<br><small><a href="/">← กลับเข้าเกม</a></small></p>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+const q = new URLSearchParams(location.search), ref = (q.get('ref') || '').replace(/\D/g, '');
+const back = () => location.replace('/?paid=' + ref);
+try {
+  %SANDBOX%
+  Paddle.Initialize({ token: %TOKEN%, checkout: { settings: { displayMode: 'overlay', locale: 'th', allowLogout: false } },
+    eventCallback: e => { if (e.name === 'checkout.completed') setTimeout(back, 1500); if (e.name === 'checkout.closed') back(); } });
+  if (!q.get('_ptxn')) back();
+} catch (e) { document.getElementById('m').innerHTML = 'เปิดหน้าชำระเงินไม่ได้<br><a href="/">← กลับเข้าเกม</a>'; }
+</script></body></html>

@@ -124,6 +124,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   B('kitchen', 'b_kitchen', 13, 45, { label: 'ครัวใหญ่', icon: '🍳', st: 'kitchen' });
   B('rider', 'b_rider2', 20, 45, { label: 'ศูนย์ไรเดอร์', icon: '🛵', st: 'rider' });
   B('fishstall', 'b_fishstall', 24, 55, { label: 'ร้านขายปลา', icon: '🐟', deco: true });      // the club's fish counter         // the fishing club's hut by the lake
+  B('mayorhome', 'b_mayorhome', 33, 56, { label: 'บ้านพักนายกเมือง', icon: '🏛️', st: 'mayorhome', stype: 'mayordesk', layout: 'mayorhome', late: 13 });   // 🏛️ the elected mayor's residence on the lawn by the lake piers (user-picked spot)
   B('fashion', 'b_boutique', 6, 30, { label: 'ร้านแฟชั่น', icon: '👕', st: 'fashion' });
   // 🎰 the casino: the landmark at the head of the town square (north side, east of the north road); its door opens onto the square
   B('casino', 'b_casino', 52, 24, { label: 'คาสิโน Lifetown', icon: '🎰', st: 'casino', layout: 'casino', late: 4 });
@@ -145,6 +146,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   // สาขาหัวมุม (cstore2) closed: น้องภูมิ moved to the bakery; its room slot stays reserved below so other rooms keep their place
   CS('cstore3', 'b_cs2', 42, 45, 'สาขาซอยใต้');
   prop('o_potflower', 42.5, 45.7, false); prop('o_potflower', 48.5, 45.7, false); prop('x_aboard2', 47.6, 45.8, false);   // storefront dressing (walk-through)
+  B('garage', 'b_garage', 80, 13, { label: 'อู่ทำสีรถช่างเปี๊ยก', icon: '🎨', st: 'paintshop', stype: 'garage', layout: 'garage', late: 12 });   // 🎨 car paint (server/vpaint.js) on the north street: a walk-in workshop, its room after the jail so every older room keeps its slot
   B('gas', 'b_gas', 65, 13, { label: 'ปั๊มน้ำมัน', icon: '⛽', deco: true });   // scenery (no vehicles in the game)
 
   // town square (the first thing a new player sees): a paved cross of walkways meeting at the fountain, four fenced
@@ -235,8 +237,10 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
     { id: 'bus_market',  kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · ตลาดกลาง', icon: '🚌', x: 60.0, y: 30.4 },
     { id: 'bus_temple',  kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · หน้าวัด', icon: '🚌', x: 54.4, y: 70.3 },
     { id: 'bus_housing', kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · ทางเข้าหมู่บ้าน', icon: '🚌', x: 47.0, y: 2.0 },
+    { id: 'bus_park',    kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · หน้าสวนสนุก', icon: '🚌', x: 34.0, y: 93.4 },   // added 6 Dec, by the north gate of the amusement park
+    { id: 'win_village', kind: 'win', fee: 10, label: 'วินมอไซค์ · ในหมู่บ้าน', icon: '🏍️', x: HOUSING.x + 6, y: 26, area: 'housing' },
   ];
-  for (const ts of TRANSIT_STOPS) STATIONS.push({ ...ts, type: 'transit', area: 'town', r: 1.9 });
+  for (const ts of TRANSIT_STOPS) STATIONS.push({ area: 'town', ...ts, type: 'transit', r: 1.9 });
 
   STATIONS.push({ id: 'pier_l1', type: 'fishspot', pool: 'lake', label: 'ท่าตกปลา (ทะเลสาบ)', icon: '🎣', x: 21, y: 62.2, r: 1.8, area: 'town' });
   STATIONS.push({ id: 'pier_l2', type: 'fishspot', pool: 'lake', label: 'ท่าตกปลา (ทะเลสาบ)', icon: '🎣', x: 32, y: 62.2, r: 1.8, area: 'town' });
@@ -501,9 +505,17 @@ const PASS = { from: Date.parse('2026-12-01T00:00:00+07:00'), thb: 59, tiers: 30
 const GYM_PASS = { price: 150, hours: 24 };   // 🎫 day pass: bought on the first machine you step on, good for 24 real hours
 const GYM_SPR = { x_treadmill: 'tread', x_ebike: 'bike', x_wbench: 'bench', x_yoga: 'yoga' };
 const GYM_GRACE = 2 * 3600e3, GYM_FADE = 20 * 60e3;   // the extra ceiling holds 2 hours after the last workout, then loses 1 every 20 minutes back to 100
-const ROOM_SIZE = { gym: [16, 12], condo: [16, 12], condounit: [16, 11], inn: [16, 12], office: [16, 12], hospital: [16, 11], house: [14, 10], casino: [16, 12], arcade: [16, 12], bar: [16, 12] };
+const ROOM_SIZE = { mayorhome: [16, 11], gym: [16, 12], condo: [16, 12], condounit: [16, 11], inn: [16, 12], office: [16, 12], hospital: [16, 11], house: [14, 10], casino: [16, 12], arcade: [16, 12], bar: [16, 12] };
 const SOFT = /rug|window|pictures|clock|welcome|bed|chair|beanbag|curtains|picture/;
 const LAYOUT = {
+  // 🎨 Piak's paint garage (14x10, art: tools/add_garage.py): spray-can shelf, tyre rack, the neon counter (paint here), tool chest and
+  // compressor along the back; a car up on the two-post lift, the engine bench and paint tins in front
+  // 🏛️ the mayor's residence: desk between the flags at the top, lounge on the right, reception + meeting table on the left, a red carpet from the door between two pillars
+  mayorhome: [['mh_portrait', 4.2, 1.85, false], ['mh_map', 12.0, 1.85, false], ['mh_clock', 1.6, 3.3], ['mh_podium', 3.0, 3.5], ['mh_flag', 5.7, 3.6], ['mh_chair', 8, 3.0],
+    ['mh_desk', 8, 4.1], ['mh_flag', 10.3, 3.6], ['mh_shelf', 12.2, 3.3], ['mh_safe', 14.2, 3.4], ['mh_reception', 3.3, 6.3], ['mh_sofa', 12.3, 6.4], ['mh_tea', 12.3, 7.7],
+    ['mh_meet', 3.3, 8.9], ['mh_carpet', 8, 9.1, false], ['mh_pillar', 5.9, 9.7], ['mh_pillar', 10.1, 9.7], ['mh_box', 11.1, 9.6], ['mh_palm', 12.7, 9.8], ['mh_lamp', 14.4, 9.7]],
+  garage: [['gr_spray', 1.7, 2.8], ['gr_tires', 3.5, 2.9], ['gr_neon', 7, 2.2], ['gr_chest', 10.2, 2.7], ['gr_compressor', 12.3, 3.3],
+    ['gr_lift', 3.4, 7.3], ['w_sedan_s', 5.2, 6.5, false], ['gr_lift', 7.0, 7.3], ['gr_bench', 11.4, 6.9], ['gr_buckets', 9.4, 8.6, false], ['gr_buckets', 1.6, 8.6, false]],
   // 🏋️ gym (16x12): lockers, mirrors, clock and water along the back wall; treadmills and bikes in the front row, weight benches
   // and yoga mats behind; the machines are not solid (players stand on them to work out, see GYM)
   gym: [['x_lockers', 1.9, 2.8], ['x_mirror', 4.2, 2.6, false], ['x_mirror', 5.4, 2.6, false], ['x_wclock', 8, 1.0, false], ['x_mirror', 10.6, 2.6, false], ['x_mirror', 11.8, 2.6, false],
@@ -695,6 +707,7 @@ function mkRoom(b) {   // one building's room (and its stations), in the next fr
   }
   const s = { id: b.st, type: b.stype || b.st, label: b.label, icon: b.icon, room: room.id, x: rx + mx, y: ry + 2.6, r: 1.8 };
   if (kind === 'office') { s.x = rx + 8; s.label = 'ฝ่ายบุคคล (สมัครงาน)'; }
+  if (kind === 'mayorhome') { s.x = rx + 8; s.y = ry + 5.1; s.r = 1.5; s.label = 'โต๊ะทำงานนายก'; }
   if (kind === 'condo') {               // 🏢 the counter (rent a room, pick its style) and the lifts up to the rooms
     s.x = rx + 4.7; s.y = ry + 3.6; s.r = 1.6; s.label = 'เคาน์เตอร์นิติบุคคล';
     STATIONS.push({ id: 'celev', type: 'celev', label: 'ลิฟต์ขึ้นห้องพัก', icon: '🛗', room: room.id, x: rx + 11.35, y: ry + 3.6, r: 1.7 });
@@ -785,6 +798,8 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
   }
   STATIONS.push({ id: 'jailwork', type: 'jailwork', room: room.id, label: 'พับผ้า (ลดโทษ)', icon: '👕', x: rx + 7, y: ry + 3.7, r: 1.7 });
 }
+for (const b of BUILDINGS.filter(b => +b.late === 12)) mkRoom(b);   // 🎨 the paint garage: after the jail so every older room keeps its slot
+for (const b of BUILDINGS.filter(b => +b.late === 13)) mkRoom(b);   // 🏛️ the mayor's residence: after the paint garage
 {
   for (const g of ROOMS.filter(r => r.rk === 'house')) for (let fl = 2; fl <= HOUSE_FLOORS; fl++) {
     // 🏡 upper floors grow with the home level too: built big (HROOM) in their own rows under the ground floors, the old 14x10 frame at (fx, fy)
@@ -889,6 +904,28 @@ for (const room of ROOMS.filter(r => r.rk === 'house' && !r.floor)) {
 }
 // which zone of a yard a spot (in yard-relative tiles) falls in
 const yardZone = (x, y) => Math.max(0, Math.min(2, Math.floor((x - 1) / YARD.zw))) + 3 * Math.max(0, Math.min(2, Math.floor((y - 1) / YARD.zh)));
+// 🏴 gang HQ insides (server/gdecor.js): one room + one garden per HQ slot, east of the home rooms (x 424+).
+// Each slot is built at the Lv.10 size; the server walls off what the gang's house level hasn't opened yet
+// (bottom-centred, so the door and the gates stay put). The gang's decor is stored on the gang (gang bank only).
+const GHQ_N = 6, GHQ_ROOMS = [], GHQ_YARDS = [], GHQ_MAX = { room: [44, 26], yard: [50, 38] };
+for (let k = 0; k < GHQ_N; k++) {
+  const [YW, YH] = GHQ_MAX.yard, [RW, RH] = GHQ_MAX.room, x = 424 + (k % 3) * 51, y = 281 + Math.floor(k / 3) * 67;   // garden on top, room under it
+  const yd = { id: 'gyard' + k, kind: 'map', gyard: 1, gs: k, name: 'สวนแก๊ง', x, y, w: YW, h: YH };
+  rect(x, y, YW, YH, '.');
+  for (let i = 0; i < YW; i++) { set(x + i, y, 'T'); set(x + i, y + YH - 1, 'T'); }
+  for (let i = 0; i < YH; i++) { set(x, y + i, 'T'); set(x + YW - 1, y + i, 'T'); }
+  for (let ty = y; ty < y + YH; ty++) for (let tx = x; tx < x + YW; tx++) if (grid[ty][tx] === 'T') TREES.push([tx, ty, TREE_KINDS[(tx * 7 + ty * 13) % TREE_KINDS.length]]);
+  yd.spawn = { x: x + YW / 2, y: y + YH - 3 };
+  const rx = x + 3, ry = y + YH + 1, mx = RW / 2;
+  rect(rx, ry, RW, RH, '#'); rect(rx + 1, ry + 1, RW - 2, RH - 2, 'i'); rect(rx + mx - 1, ry + RH - 1, 2, 1, 'D');
+  const room = { id: 'r_ghq' + k, kind: 'room', bld: 'ghq', rk: 'ghq', gs: k, label: 'ฐานแก๊ง', icon: '🏴', area: 'town', x: rx, y: ry, w: RW, h: RH,
+    spawn: { x: rx + mx, y: ry + RH - 2.3 }, exit: { x: rx + mx, y: ry + RH - 0.5 }, outside: { x: 50, y: 36.6 }, doorPt: null, hours: null, furniture: [] };
+  ROOMS.push(room); GHQ_ROOMS.push(room); GHQ_YARDS.push(yd);
+  GATES['ghqg' + k] = yd.spawn; GATES['ghqr' + k] = { x: rx + mx + 10, y: ry + RH - 2.3 };   // inside the Lv.1 part (26 wide, centred)
+  STATIONS.push({ id: 'exit_ghq' + k, type: 'exit', room: room.id, label: 'ออกนอกอาคาร', icon: '🚪', x: rx + mx, y: ry + RH - 0.55, r: 1.2 });
+  STATIONS.push({ id: 'ghqg' + k, type: 'gate', to: 'ghqg' + k, label: 'ไปสวนแก๊ง', icon: '🌳', x: rx + mx + 10.5, y: ry + RH - 1.6, r: 1.2, area: room.id });
+  STATIONS.push({ id: 'ghqr' + k, type: 'gate', to: 'ghqr' + k, label: 'กลับเข้าฐานแก๊ง', icon: '🏴', x: x + YW / 2, y: y + YH - 1.7, r: 1.4, area: yd.id });
+}
 // the room a house floor lives in, and where you arrive on it
 const floorRoom = (house, fl) => ROOMS.find(r => r.rk === 'house' && r.house === house && (r.floor || 1) === fl);
 // ================================================================= AMUSEMENT PARK: rides you sit on for a while; every second on a ride
@@ -898,13 +935,13 @@ const floorRoom = (house, fl) => ROOMS.find(r => r.rk === 'house' && r.house ===
 const POOL = {};   // the park pool's water (filled in below): swimmers move freely inside it, nobody else (and no vehicle) can enter
 const JOB_PAY_MUL = 1.2;   // 💰 every career's work pay x this (5 ธ.ค.: +20%)
 const ENERGY_MUL = 0.6;   // every energy cost (jobs, quests, fishing...) x this (was 0.9, 1.3: players ran dry too fast)
-const RIDES = {
-  carousel: { name: 'ม้าหมุน', icon: '🎠', price: 0, mins: 3, cap: 6, gain: { energy: 2.0, health: 0.8, happy: .3 }, desc: 'นั่งม้าหมุนชิลๆ พลังงานคืนไว' },
-  ferris:   { name: 'ชิงช้าสวรรค์', icon: '🎡', price: 0, mins: 4, cap: 8, gain: { energy: 1.8, health: 1.2, happy: .35 }, desc: 'ขึ้นไปชมวิวทั้งสวน ได้ทุกอย่างสมดุล' },
-  coaster:  { name: 'รถไฟเหาะ', icon: '🎢', price: 0, mins: 2, cap: 6, gain: { energy: 1.2, health: 0.4, happy: .8 }, desc: 'หวาดเสียว! ความสุขพุ่งที่สุด' },
-  pool:     { name: 'สระว่ายน้ำ', icon: '🏊', price: 0, mins: 4, cap: 10, gain: { energy: 2.4, health: 2.2, happy: .3 }, desc: 'ว่ายน้ำคลายร้อน ฟื้นเลือดดีที่สุด' },
-  bumper:   { name: 'รถบั๊มพ์', icon: '🚗', price: 0, mins: 2, cap: 4, gain: { energy: 1.2, health: 0.4, happy: .6 }, desc: 'ขับชนกันสนุกๆ' },
-  shooting: { name: 'เกมยิงเป้า', icon: '🎯', price: 0, mins: 2, cap: 3, gain: { energy: 1.0, health: 0.4, happy: .45 }, desc: 'ยิงเป้าเล่นเพลินๆ ราคาถูก' },
+const RIDES = {   // energy per second halved (8 Dec balance: 120+/min made beds, chef food and the gang HQ pointless)
+  carousel: { name: 'ม้าหมุน', icon: '🎠', price: 0, mins: 3, cap: 6, gain: { energy: 1.0, health: 0.8, happy: .3 }, desc: 'นั่งม้าหมุนชิลๆ พลังงานคืนไว' },
+  ferris:   { name: 'ชิงช้าสวรรค์', icon: '🎡', price: 0, mins: 4, cap: 8, gain: { energy: 0.9, health: 1.2, happy: .35 }, desc: 'ขึ้นไปชมวิวทั้งสวน ได้ทุกอย่างสมดุล' },
+  coaster:  { name: 'รถไฟเหาะ', icon: '🎢', price: 0, mins: 2, cap: 6, gain: { energy: 0.6, health: 0.4, happy: .8 }, desc: 'หวาดเสียว! ความสุขพุ่งที่สุด' },
+  pool:     { name: 'สระว่ายน้ำ', icon: '🏊', price: 0, mins: 4, cap: 10, gain: { energy: 1.2, health: 2.2, happy: .3 }, desc: 'ว่ายน้ำคลายร้อน ฟื้นเลือดดีที่สุด' },
+  bumper:   { name: 'รถบั๊มพ์', icon: '🚗', price: 0, mins: 2, cap: 4, gain: { energy: 0.6, health: 0.4, happy: .6 }, desc: 'ขับชนกันสนุกๆ' },
+  shooting: { name: 'เกมยิงเป้า', icon: '🎯', price: 0, mins: 2, cap: 3, gain: { energy: 0.5, health: 0.4, happy: .45 }, desc: 'ยิงเป้าเล่นเพลินๆ ราคาถูก' },
 };
 {
   const X = PARK.x, Y = PARK.y, P = PARK;
@@ -1389,7 +1426,7 @@ const TOXIC = { id: 'toxic', kind: 'map', name: 'ป่าพิษ', x: 114, y:
   prop('tx_gate', 1.9, 32.9, false);                                                               // the forest gate on the town side
   STATIONS.push({ id: 'gate_toxic', type: 'gate', to: 'toxic_in', label: 'ไปป่าพิษ ☠️ (ต้องใส่ชุด PPE)', icon: '☠️', x: 1.6, y: 31.6, r: 1.6, area: 'town' });
 }
-const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, ...ROOMS, ...YARDS];
+const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, ...ROOMS, ...YARDS, ...GHQ_YARDS];
 const areaAt = (x, y) => AREAS.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) || null;
 const roomAt = (x, y) => { const a = areaAt(x, y); return a && a.kind === 'room' ? a : null; };
 const ZONES = [PARK, FIELD];   // parts of a map with their own rules (rides, the ball); areaAt still says 'town' there
@@ -1478,21 +1515,28 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
   for (const id of ['casino', 'bar']) { const b = at(id); if (b && ATLAS.sprites.ad_neon) PROPS.push({ s: 'ad_neon', x: b.x + 1.1, y: b.y + b.h + .05, z: 1.3, sc: .55, neon: 1 }); }   // neon signs on the night strip
 }
 // ================================================================= time
-// One in-game day lasts 24 real minutes. Nights pass twice as fast as days:
-// 05:00-20:00 (15 game hours) take 19.5 real minutes, 20:00-05:00 (9 game hours) take 4.5 real minutes.
-const DAY_MS = 24 * 60 * 1000;
-const TIME_OFF = +process.env.TIME_OFFSET_MS || 0;           // testing aid: shift the in-game clock
-const CLOCK = { dawn: 7, dusk: 19, dayMin: 21 };              // night 19:00–07:00 passes in 3 real minutes            // the client gets the same numbers
-const hourOfPhase = m => {                                    // m = real minutes into the day (0-24)
-  const nightH = 24 - (CLOCK.dusk - CLOCK.dawn), nightMin = 24 - CLOCK.dayMin;
-  return m < CLOCK.dayMin ? CLOCK.dawn + m * (CLOCK.dusk - CLOCK.dawn) / CLOCK.dayMin : (CLOCK.dusk + (m - CLOCK.dayMin) * nightH / nightMin) % 24;
+// One in-game day lasts 42 real minutes: day 07:00–19:00 and night 19:00–07:00 both take 21 (was 24: night in 3).
+// The switch from the old 24-minute clock happens at CLK.sw (a dawn, chosen once and saved in __meta), keeping day numbers unbroken.
+const TIME_OFF0 = +process.env.TIME_OFFSET_MS || 0;           // testing aid: shift the in-game clock
+const C_OLD = { dawn: 7, dusk: 19, dayMin: 21, ms: 24 * 60000 }, CLOCK = { dawn: 7, dusk: 19, dayMin: 21 };   // the client gets the same numbers
+const C_NEW = { ...CLOCK, ms: 42 * 60000 };
+const CLK = { sw: Infinity, off: 0 };
+const clkAt = t => t < CLK.sw ? [C_OLD, t + TIME_OFF0] : [C_NEW, t + CLK.off];
+const midOf = c => (c.dayMin + (24 - c.dusk) * (c.ms / 60000 - c.dayMin) / (24 - (c.dusk - c.dawn))) * 60000;   // midnight, ms into a cycle
+// the first dawn of the new clock: the dawn just passed (the hour stays the same in daytime), or the next one if the old date already turned
+function clockSwitchAt(t) {
+  const x = t + TIME_OFF0, st = Math.floor(x / C_OLD.ms) * C_OLD.ms;
+  return (x - st < midOf(C_OLD) ? st : st + C_OLD.ms) - TIME_OFF0;
+}
+function setClockSwitch(sw) { CLK.sw = sw; CLK.off = Math.round((sw + TIME_OFF0) / C_OLD.ms) * C_NEW.ms - sw; }
+const hourOfPhase = (c, m) => {                               // m = real minutes into the cycle
+  const dayH = c.dusk - c.dawn, nightMin = c.ms / 60000 - c.dayMin;
+  return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / nightMin) % 24;
 };
-const hourAt = t => hourOfPhase((((t + TIME_OFF) % DAY_MS) + DAY_MS) % DAY_MS / 60000);
-// the date turns over at midnight (21.5 real minutes into the cycle)
-const MIDNIGHT_MS = (CLOCK.dayMin + (24 - CLOCK.dusk) * (24 - CLOCK.dayMin) / (24 - (CLOCK.dusk - CLOCK.dawn))) * 60000;
-const dayAt = t => Math.floor((t + TIME_OFF + DAY_MS - MIDNIGHT_MS) / DAY_MS);
+const hourAt = t => { const [c, x] = clkAt(t); return hourOfPhase(c, ((x % c.ms) + c.ms) % c.ms / 60000); };
+const dayAt = t => { const [c, x] = clkAt(t); return Math.floor((x + c.ms - midOf(c)) / c.ms); };
 // game hours that pass per real second at hour h
-const gameRate = h => (h >= CLOCK.dawn && h < CLOCK.dusk) ? (CLOCK.dusk - CLOCK.dawn) / (CLOCK.dayMin * 60) : (24 - (CLOCK.dusk - CLOCK.dawn)) / ((24 - CLOCK.dayMin) * 60);
+const gameRate = h => { const c = clkAt(Date.now())[0]; return (h >= c.dawn && h < c.dusk) ? (c.dusk - c.dawn) / (c.dayMin * 60) : (24 - (c.dusk - c.dawn)) / ((c.ms / 60000 - c.dayMin) * 60); };
 // opening hours [open, close) in game hours
 // ---------------------------------------------------------------- stock market (traded at the bank)
 // Prices are a deterministic random walk from a fixed start date (so restarts keep the same history): mean-reverting around a slowly
@@ -1594,33 +1638,33 @@ const ITEMS = {
   sardine:   { name: 'ปลาซาร์ดีน', icon: '🐟', kind: 'fish', base: 30, rar: 1 },
   herring:   { name: 'ปลาหลังเขียว', icon: '🐟', kind: 'fish', base: 35, rar: 1 },
   carp:      { name: 'ปลาไน', icon: '🐟', kind: 'fish', base: 40, rar: 1 },
-  catfish:   { name: 'ปลาดุก', icon: '🐟', kind: 'fish', base: 45, rar: 1 },
+  catfish:   { name: 'ปลาดุก', icon: '🐟', kind: 'fish', base: 45, rar: 1, tod: 'n' },
   mackerel:  { name: 'ปลาทู', icon: '🐟', kind: 'fish', base: 45, rar: 1 },
   shrimp:    { name: 'กุ้ง', icon: '🦐', kind: 'fish', base: 55, rar: 1 },
   tilapia:   { name: 'ปลานิล', icon: '🐠', kind: 'fish', base: 60, rar: 1 },
   crab:      { name: 'ปู', icon: '🦀', kind: 'fish', base: 75, rar: 2 },
-  squid:     { name: 'ปลาหมึก', icon: '🦑', kind: 'fish', base: 80, rar: 2 },
-  guppy:     { name: 'ปลาหางนกยูง', icon: '🐠', kind: 'fish', base: 90, rar: 2 },
+  squid:     { name: 'ปลาหมึก', icon: '🦑', kind: 'fish', base: 80, rar: 2, tod: 'n' },
+  guppy:     { name: 'ปลาหางนกยูง', icon: '🐠', kind: 'fish', base: 90, rar: 2, tod: 'd' },
   snakehead: { name: 'ปลาช่อน', icon: '🐠', kind: 'fish', base: 95, rar: 2 },
   seabass:   { name: 'ปลากะพง', icon: '🐟', kind: 'fish', base: 110, rar: 2 },
-  eel:       { name: 'ปลาไหล', icon: '🐍', kind: 'fish', base: 120, rar: 2 },
+  eel:       { name: 'ปลาไหล', icon: '🐍', kind: 'fish', base: 120, rar: 2, tod: 'n' },
   puffer:    { name: 'ปลาปักเป้า', icon: '🐡', kind: 'fish', base: 130, rar: 2 },
   trout:     { name: 'ปลาเทราต์', icon: '🐟', kind: 'fish', base: 140, rar: 2 },
   snapper:   { name: 'ปลากะพงแดง', icon: '🐟', kind: 'fish', base: 160, rar: 2 },
-  goldfish:  { name: 'ปลาทอง', icon: '🐠', kind: 'fish', base: 220, rar: 3 },
-  angelfish: { name: 'ปลาเทวดา', icon: '🐠', kind: 'fish', base: 240, rar: 3 },
-  clownfish: { name: 'ปลาการ์ตูน', icon: '🐠', kind: 'fish', base: 250, rar: 3 },
-  octopus:   { name: 'ปลาหมึกยักษ์', icon: '🐙', kind: 'fish', base: 260, rar: 3 },
+  goldfish:  { name: 'ปลาทอง', icon: '🐠', kind: 'fish', base: 220, rar: 3, tod: 'd' },
+  angelfish: { name: 'ปลาเทวดา', icon: '🐠', kind: 'fish', base: 240, rar: 3, tod: 'd' },
+  clownfish: { name: 'ปลาการ์ตูน', icon: '🐠', kind: 'fish', base: 250, rar: 3, tod: 'd' },
+  octopus:   { name: 'ปลาหมึกยักษ์', icon: '🐙', kind: 'fish', base: 260, rar: 3, tod: 'n' },
   salmon:    { name: 'ปลาแซลมอน', icon: '🐟', kind: 'fish', base: 280, rar: 3 },
   tuna:      { name: 'ทูน่า', icon: '🐋', kind: 'fish', base: 300, rar: 3 },
   grouper:   { name: 'ปลาเก๋า', icon: '🐟', kind: 'fish', base: 320, rar: 3 },
   stingray:  { name: 'ปลากระเบน', icon: '🐟', kind: 'fish', base: 360, rar: 3 },
   lionfish:  { name: 'ปลาสิงโต', icon: '🐠', kind: 'fish', base: 550, rar: 4 },
   koi:       { name: 'ปลาคาร์ป (โคอิ)', icon: '🎏', kind: 'fish', base: 650, rar: 4 },
-  seahorse:  { name: 'ม้าน้ำ', icon: '🐉', kind: 'fish', base: 750, rar: 4 },
+  seahorse:  { name: 'ม้าน้ำ', icon: '🐉', kind: 'fish', base: 750, rar: 4, tod: 'd' },
   swordfish: { name: 'ปลากระโทงดาบ', icon: '🗡️', kind: 'fish', base: 900, rar: 4 },
   hammerhead:{ name: 'ฉลามหัวค้อน', icon: '🦈', kind: 'fish', base: 1100, rar: 4 },
-  shark:     { name: 'ฉลาม', icon: '🦈', kind: 'fish', base: 1200, rar: 4 },
+  shark:     { name: 'ฉลาม', icon: '🦈', kind: 'fish', base: 1200, rar: 4, tod: 'n' },
   goldenfish:{ name: 'ปลาทองคำ', icon: '✨', kind: 'fish', base: 5000, rar: 5 },
   mayorkoi:  { name: 'ปลาทองยักษ์นายกฯ', icon: '🐡', kind: 'fish', base: 15000, rar: 5, legend: 1 },
   // temple-only fish: they live in the lotus pond of the temple and nowhere else
@@ -1779,6 +1823,56 @@ const ITEMS = {
   queenstar:   { name: 'ราชินีปลาดาว', icon: '⭐', kind: 'fish', base: 17200, rar: 5, w: 's', dr: 0.2 },
   dunkle:      { name: 'ปลาเกราะโบราณ', icon: '🐟', kind: 'fish', base: 17600, rar: 5, w: 's', dr: 0.2 },
   megalodon:   { name: 'เมกาโลดอน', icon: '🦈', kind: 'fish', base: 18000, rar: 5, w: 's', dr: 0.2 },
+  // 🌙 night-only fish (tools/sheets/pixel_fish_night.jpg): bite only 21:00–04:00 in game
+  moondragon:    { name: 'ปลามังกรจันทรา', icon: '🌕', kind: 'fish', base: 6750, rar: 5, w: 'f', dr: 0.2, hr: [21, 4] },
+  nebularay:     { name: 'ปลากระเบนเนบิวลา', icon: '🌌', kind: 'fish', base: 7800, rar: 5, w: 's', dr: 0.5, hr: [22, 4] },
+  abysslamp:     { name: 'ราชาปลาโคมไฟเหวลึก', icon: '🏮', kind: 'fish', base: 8700, rar: 5, w: 's', dr: 0.2, hr: [22, 4] },
+  galaxyoar:     { name: 'พญานาคออร์ฟิชดาราจักร', icon: '🐉', kind: 'fish', base: 10200, rar: 5, w: 's', dr: 0.15, hr: [23, 4] },
+  eclipsejelly:  { name: 'แมงกะพรุนสุริยุปราคา', icon: '🪼', kind: 'fish', base: 6300, rar: 5, w: 's', dr: 0.5, hr: [21, 3] },
+  ghostshark317: { name: 'ฉลามวิญญาณ 03:17', icon: '🦈', kind: 'fish', base: 12750, rar: 5, w: 's', dr: 0.2, hr: [2, 4] },
+  sunnightsquid: { name: 'หมึกยักษ์สุริยันราตรี', icon: '🦑', kind: 'fish', base: 9000, rar: 5, w: 's', dr: 0.5, hr: [22, 4] },
+  crystaldragon: { name: 'ปลามังกรคริสตัลราตรี', icon: '💎', kind: 'fish', base: 10800, rar: 5, w: 'f', dr: 0.5, hr: [21, 4] },
+  // 🌙 night pack (tools/sheets/night48, add_fish_night2.py): bite only in their hours; price = suggested x0.25–1.5 by rarity
+  n_night_catfish: { name: 'ปลาดุกดำราตรี', icon: '🐠', kind: 'fish', base: 60, rar: 1, w: 'f', dr: 0.5, hr: [19, 5] },
+  n_spark_eel: { name: 'ปลาไหลไฟฟ้าจิ๋ว', icon: '🐍', kind: 'fish', base: 130, rar: 2, w: 'f', dr: 0.5, hr: [20, 4] },
+  n_moon_snakehead: { name: 'ปลาช่อนเงาจันทร์', icon: '🐠', kind: 'fish', base: 120, rar: 2, w: 'f', dr: 0.5, hr: [19, 5] },
+  n_silver_feather: { name: 'ปลากรายเงิน', icon: '🐠', kind: 'fish', base: 140, rar: 2, w: 'f', dr: 0.5, hr: [20, 4] },
+  n_pearl_barb: { name: 'ปลาตะเพียนเกล็ดมุก', icon: '🐠', kind: 'fish', base: 55, rar: 1, w: 'f', dr: 0.5, hr: [19, 5] },
+  n_dusk_goby: { name: 'ปลาบู่ทรายราตรี', icon: '🐠', kind: 'fish', base: 50, rar: 1, w: 'f', dr: 0.5, hr: [19, 5] },
+  n_fire_spiny_eel: { name: 'ปลากระทิงไฟ', icon: '🐍', kind: 'fish', base: 295, rar: 3, w: 'f', dr: 0.6, hr: [21, 4] },
+  n_indigo_perch: { name: 'ปลาหมอสีคราม', icon: '🐠', kind: 'fish', base: 105, rar: 2, w: 'f', dr: 0.5, hr: [19, 5] },
+  n_mid_lionfish: { name: 'ปลาสิงโตมิดไนท์', icon: '🐠', kind: 'fish', base: 375, rar: 3, w: 's', dr: 0.6, hr: [20, 4] },
+  n_glow_puffer: { name: 'ปลาปักเป้าเรืองแสง', icon: '🐡', kind: 'fish', base: 170, rar: 2, w: 's', dr: 0.5, hr: [20, 4] },
+  n_emerald_moray: { name: 'ปลาไหลมอเรย์มรกต', icon: '🌌', kind: 'fish', base: 355, rar: 3, w: 's', dr: 0.6, hr: [21, 4] },
+  n_crimson_snapper: { name: 'ปลากะพงแดงราตรี', icon: '🐠', kind: 'fish', base: 150, rar: 2, w: 's', dr: 0.5, hr: [19, 5] },
+  n_star_clown: { name: 'ปลาการ์ตูนแสงดาว', icon: '🐠', kind: 'fish', base: 160, rar: 2, w: 's', dr: 0.5, hr: [20, 4] },
+  n_dusk_batfish: { name: 'ปลาค้างคาวปีกราตรี', icon: '🐠', kind: 'fish', base: 315, rar: 3, w: 's', dr: 0.6, hr: [20, 4] },
+  n_lunar_seahorse: { name: 'ม้าน้ำจันทรา', icon: '🐉', kind: 'fish', base: 420, rar: 3, w: 's', dr: 0.6, hr: [21, 4] },
+  n_noct_butterfly: { name: 'ปลาผีเสื้อรัตติกาล', icon: '🐠', kind: 'fish', base: 180, rar: 2, w: 's', dr: 0.5, hr: [20, 4] },
+  n_barreleye: { name: 'ปลาหัวใสเหวลึก', icon: '🐠', kind: 'fish', base: 1440, rar: 4, w: 's', dr: 0.6, hr: [22, 4] },
+  n_fangtooth: { name: 'ปลาแวมไพร์เขี้ยวเงิน', icon: '🐠', kind: 'fish', base: 495, rar: 3, w: 's', dr: 0.6, hr: [22, 4] },
+  n_viperfish: { name: 'ปลาไวเปอร์เรืองแสง', icon: '🐠', kind: 'fish', base: 1380, rar: 4, w: 's', dr: 0.6, hr: [22, 4] },
+  n_frogfish: { name: 'ปลากบน้ำลึก', icon: '🐠', kind: 'fish', base: 435, rar: 3, w: 's', dr: 0.6, hr: [21, 4] },
+  n_cutlassfish: { name: 'ปลาดาบแสงจันทร์', icon: '🐠', kind: 'fish', base: 1290, rar: 4, w: 's', dr: 0.6, hr: [21, 4] },
+  n_nautilus: { name: 'ปลาหอยงวงช้างโบราณ', icon: '🐚', kind: 'fish', base: 1560, rar: 4, w: 's', dr: 0.6, hr: [22, 4] },
+  n_seadevil: { name: 'ปลาปิศาจทะเลดำ', icon: '🐠', kind: 'fish', base: 1680, rar: 4, w: 's', dr: 0.6, hr: [23, 4] },
+  n_chimaera: { name: 'ปลาคิเมร่าปีกแก้ว', icon: '🐠', kind: 'fish', base: 1770, rar: 4, w: 's', dr: 0.6, hr: [22, 4] },
+  n_crystal_lobster: { name: 'กุ้งมังกรคริสตัล', icon: '🦞', kind: 'fish', base: 1860, rar: 4, w: 's', dr: 0.6, hr: [21, 4] },
+  n_star_hermit: { name: 'ปูเสฉวนเปลือกดาว', icon: '🦀', kind: 'fish', base: 405, rar: 3, w: 's', dr: 0.6, hr: [20, 4] },
+  n_spider_crab: { name: 'ปูแมงมุมยักษ์ราตรี', icon: '🦀', kind: 'fish', base: 1650, rar: 4, w: 's', dr: 0.6, hr: [22, 4] },
+  n_vampire_squid: { name: 'หมึกแวมไพร์ทะเลลึก', icon: '🦑', kind: 'fish', base: 1740, rar: 4, w: 's', dr: 0.6, hr: [22, 4] },
+  n_dumbo_octo: { name: 'หมึกดัมโบ้เรืองแสง', icon: '🐙', kind: 'fish', base: 525, rar: 3, w: 's', dr: 0.6, hr: [21, 4] },
+  n_neon_mantis: { name: 'กั้งตั๊กแตนสายรุ้งราตรี', icon: '🦐', kind: 'fish', base: 1500, rar: 4, w: 's', dr: 0.6, hr: [21, 4] },
+  n_star_turtle: { name: 'เต่าทะเลแสงดาว', icon: '🐢', kind: 'fish', base: 2040, rar: 4, w: 's', dr: 0.6, hr: [21, 4] },
+  n_jewel_cucumber: { name: 'ปลิงทะเลอัญมณี', icon: '🥒', kind: 'fish', base: 450, rar: 3, w: 's', dr: 0.6, hr: [20, 4] },
+  n_yinyang_koi: { name: 'ปลาคาร์ปสุริยันจันทรา', icon: '🐠', kind: 'fish', base: 8400, rar: 5, w: 'f', dr: 0.3, hr: [22, 4] },
+  n_galaxy_whale: { name: 'ปลาวาฬแคระดาราจักร', icon: '🐋', kind: 'fish', base: 11700, rar: 5, w: 's', dr: 0.3, hr: [23, 4] },
+  n_cyber_0317: { name: 'ปลานีออนไซเบอร์ 03:17', icon: '🐠', kind: 'fish', base: 13800, rar: 5, w: 's', dr: 0.3, hr: [3, 4] },
+  n_phoenix_betta: { name: 'ปลาวิหคเพลิงราตรี', icon: '🐠', kind: 'fish', base: 9600, rar: 5, w: 'f', dr: 0.3, hr: [22, 4] },
+  n_seraph_ray: { name: 'ปลากระเบนปีกทอง', icon: '🌌', kind: 'fish', base: 11250, rar: 5, w: 's', dr: 0.3, hr: [22, 4] },
+  n_sakura_goldfish: { name: 'ปลาซากุระเที่ยงคืน', icon: '🐠', kind: 'fish', base: 2280, rar: 4, w: 'f', dr: 0.6, hr: [21, 4] },
+  n_cursed_bone: { name: 'ปลาโครงกระดูกต้องสาป', icon: '💀', kind: 'fish', base: 2460, rar: 4, w: 's', dr: 0.6, hr: [0, 4] },
+  n_baby_leviathan: { name: 'ปลาเลวีอาธานจิ๋ว', icon: '🐉', kind: 'fish', base: 14700, rar: 5, w: 's', dr: 0.3, hr: [2, 4] },
   serpent:     { name: 'งูทะเลยักษ์', icon: '🐍', kind: 'fish', base: 18400, rar: 5, w: 's', dr: 0.2 },
   stormfish:   { name: 'ปลาพายุ', icon: '⛈️', kind: 'fish', base: 18800, rar: 5, w: 's', dr: 0.2 },
   whirlfish:   { name: 'ปลาวังวน', icon: '🌀', kind: 'fish', base: 19200, rar: 5, w: 's', dr: 0.2 },
@@ -1801,6 +1895,15 @@ const ITEMS = {
   steak:        { name: 'สเต็กเนื้อย่าง', icon: '🥩', kind: 'meal', base: 560, eat: { hunger: 60, energy: 15, health: 3 } },
   beef_salad:   { name: 'น้ำตกเนื้อ', icon: '🥗', kind: 'meal', base: 480, eat: { hunger: 50, energy: 12 } },
   pork_rice:    { name: 'ข้าวผัดหมูใส่ไข่', icon: '🍚', kind: 'meal', base: 400, eat: { hunger: 50, energy: 10 } },
+  // 🎣 6 Dec: dishes from fish you caught yourself (the kitchen doesn't sell these fish)
+  mackerel_fry: { name: 'ปลาทูทอดน้ำพริก', icon: '🐟', kind: 'meal', base: 300, eat: { hunger: 40, energy: 8 } },
+  goong_tomyum: { name: 'ต้มยำกุ้ง', icon: '🦐', kind: 'meal', base: 360, eat: { hunger: 45, energy: 12 } },
+  squid_grill:  { name: 'หมึกย่าง', icon: '🦑', kind: 'meal', base: 300, eat: { hunger: 35, energy: 10 } },
+  crab_rice:    { name: 'ข้าวผัดปู', icon: '🦀', kind: 'meal', base: 280, eat: { hunger: 50, energy: 10 } },
+  kaengsom:     { name: 'แกงส้มปลาช่อน', icon: '🍲', kind: 'meal', base: 450, eat: { hunger: 50, energy: 12 } },
+  eel_grill:    { name: 'ปลาไหลย่างซีอิ๊ว', icon: '🍱', kind: 'meal', base: 300, eat: { hunger: 45, energy: 12, health: 3 } },
+  salmon_steak: { name: 'สเต็กแซลมอน', icon: '🍣', kind: 'meal', base: 600, eat: { hunger: 55, energy: 15, health: 5 } },
+  tuna_yum:     { name: 'ยำทูน่า', icon: '🥗', kind: 'meal', base: 650, eat: { hunger: 45, energy: 15, happy: 4 } },
   // restaurant menu (sold at the restaurant and through the delivery app)
   kaprao:  { name: 'ข้าวกะเพรา', icon: '🍛', kind: 'meal', base: 100, eat: { hunger: 32 }, menu: 1 },
   noodle:  { name: 'ก๋วยเตี๋ยว', icon: '🍜', kind: 'meal', base: 80, eat: { hunger: 26 }, menu: 1 },
@@ -1902,6 +2005,15 @@ const RECIPES = [
   { id: 'steak',        in: { r_beef: 1, corn: 1, tomato: 1 }, ops: { r_beef: ['grill'], corn: ['boil'], tomato: ['chop'] } },
   { id: 'beef_salad',   in: { r_beef: 1, chili: 1, rice: 1 }, ops: { r_beef: ['chop', 'grill'], chili: ['chop'], rice: ['boil'] } },
   { id: 'pork_rice',    in: { r_pork: 1, r_egg: 1, rice: 2 }, ops: { r_pork: ['chop', 'fry'], r_egg: ['fry'], rice: ['fry'] } },
+  // 🎣 catch: 1 = the fish must be caught (the kitchen pantry doesn't sell it)
+  { id: 'mackerel_fry', catch: 1, in: { mackerel: 2, chili: 1 }, ops: { mackerel: ['fry'], chili: ['chop'] } },
+  { id: 'goong_tomyum', catch: 1, in: { shrimp: 3, chili: 1 }, ops: { shrimp: ['boil'], chili: ['chop'] } },
+  { id: 'squid_grill',  catch: 1, in: { squid: 2 }, ops: { squid: ['chop', 'grill'] } },
+  { id: 'crab_rice',    catch: 1, in: { crab: 1, rice: 2, r_egg: 1 }, ops: { crab: ['chop', 'fry'], rice: ['fry'], r_egg: ['fry'] } },
+  { id: 'kaengsom',     catch: 1, in: { snakehead: 2, tomato: 1, chili: 1 }, ops: { snakehead: ['chop', 'boil'], tomato: ['chop'], chili: ['chop'] } },
+  { id: 'eel_grill',    catch: 1, in: { eel: 1, rice: 1 }, ops: { eel: ['chop', 'grill'], rice: ['boil'] } },
+  { id: 'salmon_steak', catch: 1, in: { salmon: 1, corn: 1 }, ops: { salmon: ['grill'], corn: ['boil'] } },
+  { id: 'tuna_yum',     catch: 1, in: { tuna: 1, tomato: 1, chili: 1 }, ops: { tuna: ['chop'], tomato: ['chop'], chili: ['chop'] } },
 ];
 // 🔨 crafting at the town workshop: in = items used up; out = the craft-only furniture of the same id
 const CRAFTS = [
@@ -2382,8 +2494,19 @@ const VEHICLES = {   // bought at the car showroom; ride outdoors (🛵 button) 
   porsche: { name: 'คลาสสิกเงินยวง', icon: '🚗', gem: 450, speed: 2.2, kind: 'car', license: 'driving', aura: '#cfe3ff' },
   jag:     { name: 'คลาสสิกเขียวมรกต', icon: '🚗', gem: 500, speed: 2.2, kind: 'car', license: 'driving', aura: '#3fe08a' },
   limo:    { name: 'ลีมูซีนดำ', icon: '🚘', gem: 550, speed: 2.2, kind: 'car', license: 'driving', aura: '#e8d9a8' },
+  mlimo:   { name: 'ลิมูซีนนายกเมือง', icon: '🏛️', price: 0, speed: 2.3, kind: 'car', aura: '#ffd34d', hidden: 1, mayor: 1 },   // 🏛️ only the elected mayor drives it, for the term (server/mayorperk.js)
   spider:  { name: 'สไปเดอร์ขาวทองคำ', icon: '🏎️', gem: 650, speed: 2.3, kind: 'car', license: 'driving', aura: '#ffd34d' },
   sleigh:  { name: 'รถเลื่อนซานต้า', icon: '🛷', gem: 600, speed: 1.6, kind: 'moto', aura: '#ff4d4d', until: XMAS_END },   // 🎄 limited, no licence needed
+  // 🪄 fancy mounts (tools/add_mounts.py): 💎 only, float a little above the road, no licence, no passenger · speed 2.3–2.4: never slower than the cheaper 💎 cars (players said they felt slow)
+  mduck:   { name: 'เป็ดเหลืองยักษ์ใส่มงกุฎ', icon: '🦆', gem: 800, speed: 2.3, kind: 'moto', mount: 1, aura: '#ffe04a' },
+  mbroom:  { name: 'ไม้กวาดเวทมนตร์', icon: '🧹', gem: 900, speed: 2.32, kind: 'moto', mount: 1, aura: '#ffb347' },
+  mhover:  { name: 'โฮเวอร์บอร์ดนีออน', icon: '🛹', gem: 900, speed: 2.32, kind: 'moto', mount: 1, aura: '#3fd8ff' },
+  mcarpet: { name: 'พรมวิเศษลอยฟ้า', icon: '🧞', gem: 1000, speed: 2.34, kind: 'moto', mount: 1, aura: '#ff5a7a' },
+  mstaff:  { name: 'กระบองทองหงอคง', icon: '🐒', gem: 1100, speed: 2.34, kind: 'moto', mount: 1, aura: '#ffcc33' },
+  msword:  { name: 'กระบี่บินเซียน', icon: '🗡️', gem: 1200, speed: 2.36, kind: 'moto', mount: 1, aura: '#9fe8ff' },
+  mlotus:  { name: 'ดอกบัวทองลอยฟ้า', icon: '🪷', gem: 1200, speed: 2.36, kind: 'moto', mount: 1, aura: '#ffa0c8' },
+  mcloud:  { name: 'ก้อนเมฆสีทอง', icon: '☁️', gem: 1500, speed: 2.38, kind: 'moto', mount: 1, aura: '#fff0b0' },
+  msaucer: { name: 'จานบิน UFO จิ๋ว', icon: '🛸', gem: 1800, speed: 2.4, kind: 'moto', mount: 1, aura: '#b48cff' },
   heli:    { name: 'เฮลิคอปเตอร์ส่วนตัว', icon: '🚁', admin: 1, gem: 10000, speed: 2.4, kind: 'heli', license: 'driving', aura: '#ffd34d', fly: 1 },   // admin: only admins see / buy it
   ufo:     { name: 'ยาน UFO', icon: '🛸', hidden: 1, adm: 1, speed: 2.6, kind: 'heli', aura: '#7dffb0', fly: 1 },   // 👽 admin-only for now (given at login, never sold)
   heli2:   { name: 'เฮลิคอปเตอร์ VIP น้ำเงิน', icon: '🚁', admin: 1, gem: 2000, speed: 2.6, kind: 'heli', license: 'driving', aura: '#6aa8ff', fly: 1 },
@@ -3383,8 +3506,8 @@ TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed 
 module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
-  W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, SPAWN, NB_SPAWN, RADIUS, SOLID,
-  areaAt, roomAt, blocked, DAY_MS, TIME_OFF, hourAt, dayAt, HOURS, isOpen, SHIFT,
+  W, H, TILES, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, RADIUS, SOLID,
+  areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, dayAt, HOURS, isOpen, SHIFT,
   RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };

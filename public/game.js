@@ -58,7 +58,7 @@ const hhmm = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.
 // ------------------------------------------------------------------ state
 let ws, G = null, lastHouses = '', lastCondo = '';
 let me = null, wd = null, myId = 0;
-let TRYON = null;   // 👗 fashion shop: client-only try-on (my own character wears this outfit until I buy / close / tap again)
+let TRYON = null, TRYX = null;   // TRYX: 🚗 a vehicle (+ paint) or 🛋️ a furniture piece previewed next to my character   // 👗 fashion shop: client-only try-on (my own character wears this outfit until I buy / close / tap again)
 const P = new Map();                    // id -> player sprite
 let clockOff = 0;
 let panel = null, panelSig = '', tarotSeen = '';
@@ -116,7 +116,7 @@ let CH_ATLAS = null, chImg = null; const chWait = [], chCache = new Map();
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 const CH_MAX = IOS ? 350 : 600;   // (~30 MB of small canvases; 1400 was too much for iPhones, which also cap all canvases together)
 const chGet = k => { const c = chCache.get(k); if (c) { chCache.delete(k); chCache.set(k, c); } return c; };
-const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) chCache.delete(chCache.keys().next().value); return c; };
+const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) { const k0 = chCache.keys().next().value, o = chCache.get(k0); chCache.delete(k0); if (o && o !== c) o.width = o.height = 0; } return c; };   // (shrinking frees the pixels now: iPhones cap all canvases together)
 const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // one small image per outfit sheet (public/assets/pchar/, tools/split_pchar.py), loaded the first time someone wears it:
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
@@ -208,6 +208,14 @@ function eyeBeams(px, py, H, t, sx, hue) {
   }
   ctx.restore();
 }
+// ❄️ a few flakes drifting down around the player (no state: worked out from the clock)
+function winterSnow(px, py, H, t, seed) {
+  ctx.save(); ctx.fillStyle = '#fff';
+  for (let i = 0; i < 12; i++) { const ph = (t / 2400 + i * .113 + (seed % 7) * .07) % 1, a = Math.sin(ph * Math.PI);
+    const x = px + Math.sin(i * 12.9 + seed) * TS * .6 + Math.sin(t / 650 + i * 2.1) * TS * .07, y = py - H * 1.2 + ph * H * 1.15, r = TS * (.035 + (i % 3) * .015);
+    ctx.globalAlpha = a * .9; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
 function drawAura(px, py, H, t, front, gold) {
   const fox = gold === 'fox', reap = gold === 'reaper', al = gold === 'alien' ? 112 : gold === 'alien2' ? 282 : null; if (fox || reap || al != null) gold = false;   // 👽 aliens glow in their own colour (al = hue)   // 💀 reaper: a blood-red glow, red embers and dark red smoke   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
   const cy = py - H * .45, angel = gold === 'angel', fairy = gold === 'fairy', soft = angel || fairy;   // 😇 angel: white-gold light, halo and falling feathers · 🧚 fairy: pink-lilac glitter
@@ -261,39 +269,56 @@ function drawAura(px, py, H, t, front, gold) {
 const glowCache = new Map();
 function glowGet(key, w, h, pad, paint) {
   const k = `${key}|${Math.round(w)}|${Math.round(h)}|${DPR}`; let c = glowCache.get(k);
+  if (c) { glowCache.delete(k); glowCache.set(k, c); }   // LRU: a glow in use stays, the oldest unused one goes
   if (!c) {
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.pad = pad;
-    const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false; g.translate(pad, pad); paint(g);
-    if (glowCache.size > 120) glowCache.delete(glowCache.keys().next().value);
+    const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.translate(pad, pad); paint(g);
+    if (glowCache.size > 120) { const k0 = glowCache.keys().next().value, o = glowCache.get(k0); glowCache.delete(k0); o.width = o.height = 0; }
     glowCache.set(k, c);
   }
   return c;
 }
 // ---- vehicles: atlas sprites w_<key>_s (side, faces left) / _f (front) / _b (back)
 const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' ? 's' : view === 'front' ? 'f' : 'b'}`];
-const VEH_SCALE = { tuktuk: 1.3, golf: 1.3 };   // 🛺 roofed rides drawn bigger so the driver's head fits under the roof
+const VEH_SCALE = { tuktuk: 1.3, golf: 1.3, msaucer: 1.5 };   // 🛺 roofed rides drawn bigger so the driver's head fits under the roof
 const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atlas.tile * TS * (VEH_SCALE[key] || 1) : TS; };
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
 // some top views only have one picture for both directions: flip it so the nose points the way you drive
 const VEH_FLIP_B = new Set([]), VEH_FLIP_F = new Set([]);   // _B: the picture has the nose down; _F: nose up
+let VEH_HUE = 0;   // 🎨 the paint (hue degrees) of the ride being drawn now
+function hueRot(g, deg) {   // rotate every pixel's hue (greys stay grey), like CSS hue-rotate; works on every phone
+  const c = g.canvas, d = g.getImageData(0, 0, c.width, c.height), px = d.data, r = deg * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
+  const m = [.213 + cs * .787 - sn * .213, .715 - cs * .715 - sn * .715, .072 - cs * .072 + sn * .928, .213 - cs * .213 + sn * .143, .715 + cs * .285 + sn * .14, .072 - cs * .072 - sn * .283, .213 - cs * .213 - sn * .787, .715 - cs * .715 + sn * .715, .072 + cs * .928 + sn * .072];
+  for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; const R = px[i], G2 = px[i + 1], B2 = px[i + 2];
+    px[i] = m[0] * R + m[1] * G2 + m[2] * B2; px[i + 1] = m[3] * R + m[4] * G2 + m[5] * B2; px[i + 2] = m[6] * R + m[7] * G2 + m[8] * B2; }
+  g.putImageData(d, 0, 0);
+}
 function drawVeh(key, view, faceLeft, px, py, glow) {
   const flipY = view === 'back' && VEH_FLIP_B.has(key) || view === 'front' && VEH_FLIP_F.has(key);
   const s = flipY || view === 'back' && VEH_FLIP_F.has(key) ? vehSpr(key, 'front') : vehSpr(key, view); if (!s || !atlasImg) return;
   const sc = VEH_SCALE[key] || 1, w = Math.round(s[2] / atlas.tile * TS * sc), h = Math.round(s[3] / atlas.tile * TS * sc);
-  ctx.save(); ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
-  if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
-    const vk = `w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk);
+  if (VEH_HUE) {   // 🎨 painted: recoloured once, cached (glow drawn after so it keeps its own colour)
+    const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;
+    const bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk), c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}|${bi ? 1 : 0}`, w, h, pad, g => {
+      const t = document.createElement('canvas'); t.width = Math.ceil(w * DPR); t.height = Math.ceil(h * DPR); const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
+      bi ? tg.drawImage(bi, 0, 0, t.width, t.height) : tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE);   // the sharp picture when it is in
+      if (glow) { g.shadowColor = glow; g.shadowBlur = TS * .4; g.drawImage(t, 0, 0, w, h); } g.drawImage(t, 0, 0, w, h);
+    });
+    ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
+  } else if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
+    const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk);
     const pad = Math.ceil(TS * .6), c = glowGet(`veh|${key}|${s[0]},${s[1]}|${glow}|${bi ? 1 : 0}`, w, h, pad, g => {   // redrawn once the sharp picture is in
       g.shadowColor = glow; g.shadowBlur = TS * .4; for (let i = 0; i < 2; i++) bi ? g.drawImage(bi, 0, 0, w, h) : g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, w, h);
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
-  } else aDraw(`w_${key}_${s === vehSpr(key, 'front') ? 'f' : s === vehSpr(key, 'side') ? 's' : 'b'}`, s, Math.round(-w / 2), Math.round(-h), w, h);
+  } else aDraw(`w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, s, Math.round(-w / 2), Math.round(-h), w, h);
   ctx.restore();
 }
-const petOnBike = p => { const v = p.pt && p.veh && G.shop?.vehicles?.[p.veh]; return !!(v && v.kind === 'moto' && p.veh !== 'escoot' && p.veh !== 'sleigh' && !p.pose && !roomOf(p.x, p.y)) && ![...P.values()].some(o => o.ps === p.id); };
+const petOnBike = p => { const v = p.pt && p.veh && G.shop?.vehicles?.[p.veh]; return !!(v && v.kind === 'moto' && !v.mount && p.veh !== 'escoot' && p.veh !== 'sleigh' && !p.pose && !roomOf(p.x, p.y)) && ![...P.values()].some(o => o.ps === p.id); };
 function drawPetSeat(q, x, y, view, faceLeft) {   // a pet sitting on the bike's back seat (first frame of its walk sheet)
-  const meta = PET_AT?.pets[q.id]; if (!meta || !petImg) return;
+  const meta = PET_AT?.pets[q.id]; if (!meta || !petGet()) return;
   const C = PET_AT.cell, size = TS * .82 * meta.sz, g = view === 'back' ? 1 : view === 'side' ? 2 : 0, bob = Math.sin(performance.now() / 160) * TS * .015;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y + bob)); if (view === 'side' && faceLeft !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
   ctx.drawImage(petImg, g * 4 * C, meta.row * C, C, C, -size / 2, -size, size, size); ctx.restore();
@@ -320,16 +345,32 @@ const SEAT_IN = {
   samlor: { side: [.12, .34, .3], front: [0, .3, .35], back: [0, .3, .5] },
   golf:   { side: [.08, .1, .4], front: [0, .12, .4], back: [0, .16, .48] },
   etaen:  { side: [.1, .26, .45], front: [0, .26, .45], back: [0, .3, .55] },
+  // 🪄 fancy mounts (tools/add_mounts.py): stand on / sit in them; glass = the dome redrawn see-through over the rider (× its alpha)
+  msword:  { side: [.1, .5, 0], front: [0, .45, 0], back: [0, .3, 0] },
+  mstaff:  { side: [0, .55, 0], front: [0, .5, 0], back: [0, .5, 0] },
+  mcloud:  { side: [0, .5, .3], front: [0, .45, .32], back: [0, .45, .32] },
+  mcarpet: { side: [0, .55, 0], front: [0, .62, 0], back: [0, .62, 0] },   // stand in the middle of the carpet, not on its front fringe
+  mbroom:  { side: [0, .3, .55], front: [0, .08, .5], back: [0, .3, .5] },
+  mlotus:  { side: [0, .26, .55], front: [0, .26, .55], back: [0, .26, .5], cut: [[0, .5], [.2, .45], [.3, .39], [.4, .52], [.5, .41], [.6, .52], [.7, .39], [.8, .45], [1, .5]] },   // cut: the front petals' tips (x, y from the top) instead of a straight line
+  mhover:  { side: [0, .48, 0], front: [0, .3, .55], back: [0, .3, .3], cut: { front: [[0, .35], [.25, .35], [.3, .5], [.7, .5], [.75, .35], [1, .35]] } },
+  msaucer: { side: [0, .24, .5], front: [0, .24, .5], back: [0, .24, .5], glass: .45 },
+  mduck:   { side: [-.06, .25, .5], front: [0, .4, .62], back: [0, .22, .5], cut: { side: [[0, .55], [.4, .55], [.5, .5], [.55, .47], [.65, .45], [.8, .47], [.85, .5], [1, .45]], front: [[0, .62], [.12, .6], [.18, .5], [.2, .35], [.25, .22], [.35, .15], [.5, .13], [.65, .15], [.75, .22], [.8, .35], [.82, .5], [.88, .6], [1, .62]], back: [[0, .6], [.15, .55], [.3, .5], [.5, .48], [.7, .5], [.85, .55], [1, .6]] } },
 };
 function drawSeated(p, so, px, py, k, view, faceLeft) {
   const c = so[view] || so.side, h = vehH(p.veh, view), w = (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS * (VEH_SCALE[p.veh] || 1);
-  drawVeh(p.veh, view, faceLeft, px, py);
+  drawVeh(p.veh, view, faceLeft, px, py, G.shop?.vehicles?.[p.veh]?.aura);
   drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? -1 : 1) * c[0] * w : 0), py - c[1] * h, k, view, 0, faceLeft);
-  ctx.save(); ctx.beginPath(); ctx.rect(px - w, py - c[2] * h, w * 2, c[2] * h + TS * .3); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore();   // the vehicle's lower part over the legs
+  if (so.glass) { ctx.save(); ctx.globalAlpha = so.glass; ctx.beginPath(); ctx.rect(px - w, py - h * 1.2, w * 2, h * (1.2 - c[2])); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore(); }   // 🛸 the glass dome over the pilot
+  ctx.save(); ctx.beginPath();
+  const cut = Array.isArray(so.cut) ? so.cut : so.cut?.[view], fl = view === 'side' && !faceLeft;   // the side picture is flipped when facing right
+  if (cut) { const x0 = px - w / 2, y0 = py + TS * .06 - h; const X = u => x0 + (fl ? 1 - u : u) * w; cut.forEach(([u, v], i) => ctx[i ? 'lineTo' : 'moveTo'](X(u), y0 + v * h)); ctx.lineTo(X(cut[cut.length - 1][0]), py + TS * .4); ctx.lineTo(X(cut[0][0]), py + TS * .4); ctx.closePath(); }   // 🪷 follow the petals
+  else ctx.rect(px - w, py - c[2] * h, w * 2, c[2] * h + TS * .3);
+  ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore();   // the vehicle's lower part over the legs
 }
 function drawRide(p, v, px, py, k, view, dir) {
   const faceLeft = dir === 'left', t = performance.now();
   if (v.kind === 'heli') py -= TS * (1.2 + Math.sin(t / 420) * .12);           // hovering above its shadow
+  if (v.mount) py -= TS * (.14 + Math.sin(t / 480) * .05);                       // 🪄 fancy mounts float a little
   if (v.aura) {                                                                  // 💎 specials glow around their outline + sparkles
     if (v.kind !== 'moto' || view !== 'side' && p.veh === 'sleigh') drawVeh(p.veh, view, faceLeft, px, py, v.aura);   // a bike glows later, tilted with the wheelie
     const h = vehH(p.veh, view), w = (vehSpr(p.veh, view)?.[2] || 48) / atlas.tile * TS;
@@ -452,7 +493,7 @@ const skinMemo = new WeakMap();
 function isSkin(r, g, b) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx < 150 || r !== mx) return false;
   const s = (mx - mn) / mx; if (s < .45 || s > .76) return false;
-  const h = 60 * (g - b) / (mx - mn); return h >= 12 && h <= 28;     // the sprites' orange-tan skin; hair, shoes, khaki and straw fall outside
+  const h = 60 * (g - b) / (mx - mn); return h >= 12 && h <= 32;     // the sprites' orange-tan skin (some job sheets, e.g. fisher, paint it up to 30°: ≤28 left their faces patchy); hair, shoes, khaki and straw fall outside
 }
 function skinFix(fr, tone) {
   const T = SKIN_COL[tone]; if (!T || !fr) return fr;
@@ -590,7 +631,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' ? skinFix(fr1, lk.skin) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
   const frx = view === 'front' && EXPR && !sitF && !slF ? faceFrame(fr, exprOf(p)) : fr;   // 😊 the face's expression (front view only)
   g.save(); g.translate(fx, fy); if (view === 'side' && !faceLeft) g.scale(-1, 1);
-  g.imageSmoothingEnabled = false;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (seated) {
     // sitting, seen from the front: the body as is, the legs (hips to feet) folded to under half their height (knees towards you)
     const hip = Math.round(ay - (ay - 4) * .34), legH = (CH_ATLAS.h - hip) * k * SEAT_LEGS, sh = CH_ATLAS.h - hip;
@@ -657,7 +698,7 @@ function introWake(ov) {
   const show = () => {
     if (i >= L.length) return introDone();
     const [f, t, b] = L[i], fs = /^[a-z]/.test(f) && FACES ? faceStyle(f, 88) : '';
-    ov.innerHTML = `<div class="ioTalk"><div class="storyPic">${fs ? `<i class="qface" style="${fs}"></i>` : `<span>${/^[a-z]/.test(f) ? '👩' : f}</span>`}</div><h2>${t}</h2><p>${b}</p><button type="button" class="primary">${i === L.length - 1 ? '✏️ บอกชื่อพี่ฟ้า' : 'ต่อ →'}</button></div>`;
+    ov.innerHTML = `<div class="ioTalk"><div class="storyPic">${picOf(t) ? dlgFace('pic:' + picOf(t), null, 88) : fs ? `<i class="qface" style="${fs}"></i>` : `<span>${/^[a-z]/.test(f) ? '👩' : f}</span>`}</div><h2>${t}</h2><p>${b}</p><button type="button" class="primary">${i === L.length - 1 ? '✏️ บอกชื่อพี่ฟ้า' : 'ต่อ →'}</button></div>`;
     ov.querySelector('button').onclick = () => { FX.play('click'); i++; show(); };
   }; show();
 }
@@ -675,12 +716,80 @@ function kBanner(text, sub, cls = '') {
   const d = document.createElement('div'); d.className = 'kBan ' + cls; d.innerHTML = `<b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
 }
+function turfText(t) {   // 🏴 red words painted on the ground, slowly fading
+  document.querySelector('.gTurf')?.remove();
+  const d = document.createElement('div'); d.className = 'gTurf'; d.innerHTML = `<b>${esc(t)}</b>`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+}
+// 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet, the magenta on the sign bracket painted in the gang's colour
+let HQS = [], HQP = null;   // HQP: placing mode { s: style }
+const HQ_IMG = new Image(); HQ_IMG.src = 'assets/gang_hq.webp?v=1';
+const HQ_FW = 248, HQ_FH = 249, HQ_TINT = new Map();
+function hqFrame(s, col) {   // one building, magenta → gang colour (cached)
+  const k = s + col; if (HQ_TINT.has(k)) return HQ_TINT.get(k);
+  if (!HQ_IMG.complete || !HQ_IMG.naturalWidth) return null;
+  const c = document.createElement('canvas'); c.width = HQ_FW; c.height = HQ_FH; const g = c.getContext('2d'); g.drawImage(HQ_IMG, s * HQ_FW, 0, HQ_FW, HQ_FH, 0, 0, HQ_FW, HQ_FH);
+  const d = g.getImageData(0, 0, HQ_FW, HQ_FH), p = d.data, r = parseInt(col.slice(1, 3), 16), gg = parseInt(col.slice(3, 5), 16), b = parseInt(col.slice(5, 7), 16);
+  for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200 && p[i] > 190 && p[i + 2] > 190 && p[i + 1] < 80) { p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
+  g.putImageData(d, 0, 0); HQ_TINT.set(k, c); return c;
+}
+const hqHides = (x, y) => HQS.some(h => x >= h.tx && x < h.tx + 6 && y >= h.ty && y < h.ty + 3.4);
+function drawHQ(h, X, Y) {
+  const f = hqFrame(h.s, /^#[0-9a-f]{6}$/i.test(h.color) ? h.color : '#e0584a'); if (!f) return;
+  const w = 6 * TS, hh = w * HQ_FH / HQ_FW, px = h.tx * TS + X, by = (h.ty + 3) * TS + Y;
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(f, px, by - hh, w, hh); ctx.restore();
+  sign(`${h.icon} ${h.name}${h.lv ? ` · Lv.${h.lv} ${h.ln || ''}` : ''}`, px + w / 2, by - hh - TS * .25, { size: Math.max(10, Math.round(TS * .3)), bg: 'rgba(30,20,60,.85)' });
+}
+// placing: the ground near you goes green (a base may stand here) or red (roads, water, buildings, doors, not our district)
+const hqMyDist = (x, y) => { const m = P.get(myId), A = m && areaOf(x, y), d = A && distAt(A.id, x, y); return !!d && !!me?.gang && d.g?.name === me.gang.name; };
+function hqTileOk(x, y) {
+  const c = G.map.tiles[y]?.[x]; if (!c || !me?.gang?.hqc?.ok.includes(c) || hqHides(x + .5, y + .5) || !hqMyDist(x + .5, y + .5)) return false;
+  return !G.stations.some(s => Math.abs(s.x - x - .5) < 1.2 && Math.abs(s.y - y - .5) < 1.2);
+}
+const hqSpot = () => { const m = P.get(myId); return m && { tx: Math.floor(m.x) - 3, ty: Math.floor(m.y) - 4 }; };
+function hqSpotOk(sp) {
+  for (let y = sp.ty; y < sp.ty + 3; y++) for (let x = sp.tx; x < sp.tx + 6; x++) if (!hqTileOk(x, y)) return false;
+  return !G.stations.some(s => s.x >= sp.tx - 1 && s.x < sp.tx + 7 && s.y >= sp.ty - 1 && s.y < sp.ty + 5) && !HQS.some(h => h.tx - 1 <= sp.tx + 5 && sp.tx - 1 <= h.tx + 5 && h.ty - 1 <= sp.ty + 2 && sp.ty - 1 <= h.ty + 2);
+}
+function drawHQZone(X, Y, t) {
+  const m = P.get(myId), sp = hqSpot(); if (!m || !sp) return;
+  ctx.save(); ctx.globalAlpha = .4;
+  for (let y = Math.floor(m.y) - 9; y <= Math.floor(m.y) + 6; y++) for (let x = Math.floor(m.x) - 10; x <= Math.floor(m.x) + 10; x++) { ctx.fillStyle = hqTileOk(x, y) ? '#22c55e' : '#ef4444'; ctx.fillRect(x * TS + X + 1, y * TS + Y + 1, TS - 2, TS - 2); }
+  const ok = hqSpotOk(sp), f = hqFrame(HQP.s, me?.gang?.color || '#e0584a'); ctx.globalAlpha = .55 + Math.sin(t / 300) * .15;
+  if (f) { const w = 6 * TS, hh = w * HQ_FH / HQ_FW; ctx.imageSmoothingEnabled = false; ctx.drawImage(f, sp.tx * TS + X, (sp.ty + 3) * TS + Y - hh, w, hh); }
+  ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = ok ? '#22c55e' : '#ef4444'; ctx.strokeRect(sp.tx * TS + X, sp.ty * TS + Y, 6 * TS, 3 * TS); ctx.restore();
+  hqHud(ok);
+}
+function gHqBox(g) {   // 🏠 the HQ part of the 🗺️ tab
+  const C = g.hqc, held = DIST.some(d => d.g?.name === g.name), boss = g.role === 'boss';
+  if (g.hq) return `<div class="jobbox" style="margin:8px 0"><b>🏠 ฐานแก๊ง: ${esc(C.styles[g.hq.s])}</b><div class="sub">ค่าส่วนกลาง ${money(C.upkeep)} ต่อวัน (หักจากคลังตอน 22:00) · เงินคลังไม่พอหรือเสียย่าน = ฐานถูกรื้อ</div>${boss ? B('🏚️ รื้อฐาน (ไม่คืนเงิน)', { fn: 'gang', op: 'hqdrop' }) : ''}</div>`;
+  const pick = C.styles.map((n, s) => `<button type="button" data-m='${esc(JSON.stringify({ fn: 'gang', op: 'hqpick', s }))}' ${!boss || !held || g.bank < C.cost ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px"><span style="display:block;width:74px;height:74px;background:url(assets/gang_hq.webp?v=1) ${-s * 74}px 0/${74 * 6}px 74px no-repeat;image-rendering:pixelated"></span><small>${esc(n)}</small></button>`).join('');
+  return `<div class="jobbox" style="margin:8px 0"><b>🏠 ตั้งฐานแก๊งในย่านที่ยึด</b><div class="sub">ราคา ${money(C.cost)} จากคลัง · ค่าส่วนกลาง ${money(C.upkeep)}/วัน · ${!held ? '❗ ต้องยึดย่านได้ก่อน' : !boss ? 'เฉพาะหัวหน้าแก๊งตั้งฐานได้' : 'เลือกแบบอาคาร แล้วเดินไปยืนบนพื้นสีเขียว'}</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${pick}</div></div>`;
+}
+function hqHud(ok) {
+  let el = $('#hqHud');
+  if (!HQP) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'hqHud';
+    el.style.cssText = 'position:fixed;bottom:max(110px,18vh);left:50%;transform:translateX(-50%);z-index:46;background:rgba(20,16,40,.92);color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;max-width:92vw';
+    el.innerHTML = `<b>🏠 เดินไปยืนหน้าจุดที่จะตั้งฐาน</b><small>🟩 วางได้ · 🟥 วางไม่ได้ (ถนน น้ำ อาคาร ประตู นอกย่านแก๊ง)</small><div style="display:flex;gap:6px"><button type="button" class="primary" data-hq="go">✅ ตั้งฐานตรงนี้</button><button type="button" data-hq="x">❌ ยกเลิก</button></div>`;
+    document.body.appendChild(el);
+    el.querySelector('[data-hq="x"]').onclick = () => { HQP = null; el.remove(); };
+    el.querySelector('[data-hq="go"]').onclick = () => { const sp = hqSpot(); if (!sp || !hqSpotOk(sp)) return toast('ตรงนี้ตั้งฐานไม่ได้ ลองขยับไปที่พื้นสีเขียว', '🚫', false); send({ t: 'gang', op: 'hq', s: HQP.s, tx: sp.tx, ty: sp.ty }); HQP = null; el.remove(); };
+  }
+  el.querySelector('[data-hq="go"]').disabled = !ok;
+}
 const PB = { id: null, t: 0 };
+let DIST = [];   // 🗺️ gang districts (server/district.js): { id, n, area, r: [x0, y0, x1, y1] | null, g: holder gang | null }
+const distAt = (area, x, y) => DIST.find(d => d.area === area && (!d.r || x >= d.r[0] && x < d.r[2] && y >= d.r[1] && y < d.r[3]));
 function placeBan(now) {   // walked or warped into another place -> its name, big, for a moment (silent the first time after login)
   if (now - PB.t < 300 || !G || !me) return; PB.t = now;
   const s = P.get(myId); if (!s) return;
   const A = G.areas.find(r => r.in && s.x >= r.x && s.x < r.x + r.w && s.y >= r.y && s.y < r.y + r.h) || areaOf(s.x, s.y);
-  if (!A || A.id === PB.id) return; const first = !PB.id; PB.id = A.id; if (first || !A.name) return;
+  const ds = A && distAt(A.id, s.x, s.y), key = A && A.id + (ds ? '|' + ds.id : '');
+  if (!A || key === PB.id) return; const first = !PB.id, same = PB.id?.split('|')[0] === A.id; PB.id = key; if (first || !A.name) return;
+  if (ds && same && PB.ds === ds.id && now - PB.dt < 20000) return;   // walking back and forth over a district edge: no banner spam
+  if (ds) { PB.ds = ds.id; PB.dt = now; kBanner(`ย่าน${ds.n}`, '', 'place'); if (ds.g) turfText(`ถิ่นของแก๊ง ${ds.g.name}`); return; }
   kBanner(A.yard && wd?.houses?.[A.house]?.[0] ? 'บ้าน' + wd.houses[A.house][0] : A.name, '', 'place');
 }
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
@@ -763,7 +872,29 @@ function gGot(cred) {
   creds = { google: cred }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect();
 }
 function gButton(el, w) { try { google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'th', width: Math.min(300, w || 280) }); } catch { } }
-fetch('api/gcfg').then(r => r.json()).then(j => { if (!j.gid) return; gLoad(j.gid).then(ok => { if (!ok) return; $('#gWrap').classList.remove('hidden'); gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#loginForm').clientWidth - 40); }); }).catch(() => { });
+let TTS_ON = 0, ttsAu = null; const TTS_AGE = { rancher: 'o', undertaker: 'o', monk: 'o', beggar: 'o', teacher: 'o', templeboy: 'y' };   // voice age: o = old, y = young
+// 🔊 who speaks with which voice: every named NPC gets its own slot in a voice pool, in a fixed order (shop staff first, so their
+// saved clips keep their voice); women/girls past the pool's end or old/young sound different by playback pitch (free: same clip).
+const TTS_LEN = { m: 10, f: 8, mo: 4, my: 2 };   // = TTS_POOL sizes in server/index.js
+const ttsAge = (nm, kid) => kid || /^(น้อง|เด็ก)/.test(nm) ? 'y' : /^(ลุง|ตา|ยาย|ป้า|หลวง|แม่หมอ|ผอ\.|อาจารย์ใหญ่|คุณยาย|คุณตา)/.test(nm) ? 'o' : '';
+const TTS_PITCH = { monk: .86 };   // 🔊 lower + slower = older (playback pitch, same saved clip)
+const ttsGrp = (g, age) => g === 'f' ? 'f' : 'm' + age;
+const ttsRate = (g, age, wrap) => (g === 'f' ? (age === 'o' ? .9 : age === 'y' ? 1.12 : 1) : 1) * (1 + .07 * wrap);
+let TTS_REG = null;
+function ttsVoice(who, name) {   // → { g, c, n, r }
+  if (!TTS_REG) {
+    TTS_REG = new Map(); const cnt = {}, byName = new Map();   // the same person at two counters keeps one voice
+    const add = (id, g, age, c, nm) => { const old = byName.get(nm); if (old) return TTS_REG.set(id, old); const grp = ttsGrp(g, age), i = cnt[grp] = (cnt[grp] ?? -1) + 1, v = { g: grp, c, n: i % 100, r: ttsRate(g, age, Math.floor(i / TTS_LEN[grp])) * (TTS_PITCH[c] || 1) }; TTS_REG.set(id, v); byName.set(nm, v); };
+    for (const k of Object.keys(STAFF_DEF)) add('staff_' + k, STAFF_DEF[k].g || 'm', TTS_AGE[k] || '', k, STAFF_DEF[k].short);
+    for (const d of KEEPERS) add('keep_' + d.st, d.g || 'm', ttsAge(d.short), d.st, d.short);
+    add('guide', 'f', '', 'guide', 'พี่ฟ้า'); add('somchai', 'm', 'o', 'somchai', 'ลุงสมชาย');
+  }
+  const r = who && TTS_REG.get(who.id); if (r) return r;
+  const nm = String(who?.short || who?.name || name || ''), g = who?.g === 'f' ? 'f' : 'm', age = ttsAge(nm, who?.kid);
+  let h = 0; for (const ch of nm) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return { g: ttsGrp(g, age), c: '', n: h % 100, r: ttsRate(g, age, 0) };
+}
+fetch('api/gcfg').then(r => r.json()).then(j => { TTS_ON = j.tts; if (!j.gid) return; gLoad(j.gid).then(ok => { if (!ok) return; $('#gWrap').classList.remove('hidden'); gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#loginForm').clientWidth - 40); }); }).catch(() => { });
 function gLinkOpen() {
   if (!G.gid) return toast('ยังไม่เปิดใช้การผูกบัญชี Google', '🔑', false);
   gLoad(G.gid).then(ok => {
@@ -826,7 +957,8 @@ if ($('#lhBtn')) $('#lhBtn').onclick = () => {
     } catch { $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
   };
 };
-if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { guest: 1 }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); };
+if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { quick: 1 };   // 🎮 play now: a real character, bound to an ID + PIN / Google later in ⚙️
+  $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); };
 function guestBar(on) {
   let b = $('#guestBar'); if (!on) { b?.remove(); return; }
   if (!b) {
@@ -895,10 +1027,12 @@ function connect() {
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
   ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
-  ws.onclose = () => {
+  ws.onclose = e => {
     if (s !== ws) return;
-    if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
-    setTimeout(() => { if (wantLogin) connect(); }, 2000);
+    const many = e?.code === 1008;   // the server allows 10 game connections per internet address: too many tabs open
+    if (many) toast('เปิดเกมไว้หลายแท็บเกินไป ปิดแท็บเกมอื่นก่อนนะ แล้วจะเชื่อมต่อให้เอง', '📑', false);
+    else if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
+    setTimeout(() => { if (wantLogin) connect(); }, many ? 10000 : 2000);
   };
 }
 // 🔧 the server is restarting for an update: a calm banner instead of "connection lost", gone once we are back in
@@ -933,7 +1067,7 @@ function handle(m) {
       if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
     case 'newchar':     // new ID: pick gender + first shirt once
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
-      $('#createName').textContent = 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
+      $('#createName').textContent = m.quick ? '🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
     case 'init': try { if (localStorage.getItem('lt_ref') && m.relog) setTimeout(() => send({ t: 'refcode' }), 1500); } catch {}
       if (G && G.build && m.build !== G.build) $('#updBar').classList.remove('hidden');
@@ -946,15 +1080,15 @@ function handle(m) {
       { let tutDone = false; try { tutDone = !!localStorage.getItem('lt_tut2'); } catch { } tutPending = !!(m.isNew || !tutDone); }
       $('#topupBtn').classList.remove('hidden'); $('#topupBtn').onclick = () => { FX.play('click'); openPanel({ kind: 'gems' }); }; $('#passBtn').onclick = () => FN.openPass(); $('#meGems').onclick = e => { e.stopPropagation(); FX.play('click'); openPanel({ kind: 'gems' }); };
       if (tutPending) setTimeout(() => me && (m.isNew ? showStory(0) : showTut(0)), 400);   // 📖 brand-new characters get the opening story first
-      else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
+      else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); if (nbActive() && G.nbSteps && $('#tut').classList.contains('hidden') && !panel) nbAutoGuide(); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
       break;
     case 'me': { if (!me) { try { const rc = localStorage.getItem('ltRef'); if (rc) { localStorage.removeItem('ltRef'); setTimeout(() => send({ t: 'refuse', code: rc }), 2500); } } catch { } }
-      const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; paintHud(); refreshPanel(); if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
+      const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; paintHud(); refreshPanel(); if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
-      wd = m.d && wd ? { ...wd, ...m } : m; clockOff = m.now - Date.now(); paintEvent(); if (wd.fest) festCardSoon();
+      wd = m.d && wd ? { ...wd, ...m } : m; if (m.mkd) wd.mk = { ...wd.mk, ...m.mkd }; clockOff = m.now - Date.now(); if (m.dayMs) G.dayMs = m.dayMs; paintEvent(); if (wd.fest) festCardSoon();
       if (!m.d || Object.keys(m).some(k => k !== 't' && k !== 'd' && k !== 'now' && k !== 'on')) refreshPanel();
       if (m.houses) { const hs = JSON.stringify(m.houses.map(h => [h[2], h[7], h[8], h[9], h[15]])); if (G && hs !== lastHouses) { lastHouses = hs; layoutFurniture(); } }
       if (m.condo) { const cs = JSON.stringify(m.condo); if (G && cs !== lastCondo) { lastCondo = cs; layoutFurniture(); } }   // 🏢 who is in which condo room, in what style
@@ -966,7 +1100,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', ps: p.ps || 0, pt: p.pt || '', pn: p.pn || '', pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, umb: p.umb || 0, id: p.id, name: p.name, av: p.av, c: p.c, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0 });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -1004,8 +1138,8 @@ function handle(m) {
       if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
       if (parts.length) {
         const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
-        const btns = m.ripe > 0 ? [['🏡 กลับบ้านเก็บผัก', 'good', () => send({ t: 'gohome' })], ['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
-        popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:6px;line-height:1.6">${parts.join('<br>')}</div>`, btns, 14000);
+        const btns = m.ripe > 0 ? [['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
+        popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000);
       }
       break;
     }
@@ -1018,6 +1152,7 @@ function handle(m) {
     case 'siamsi': FX.play('chime'); siamsiPop(m); break;
     case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => { try { msHud(); } catch { } }, 2500); setTimeout(() => nbEggCard(), $('.nbStepCard') ? 1800 : 0); break;   // after the step card, not on top of it
     case 'nbdone': setTimeout(nbPwaCard, 2600); break;
+    case 'tgfin': FX.play('levelup'); setTimeout(() => { const T = me?.tg, ch = T && !T.done && G.tguide?.ch[T.c], k = ch && !(ch.lv && (me.lv || 1) < ch.lv) && tgGo(ch.steps.find(st => !T.s?.[st.id])); if (k && targetOf(k) && !panel) setGuide(k, true); }, 2500); break;   // 📘 next chapter: arrow to its first step
     case 'nbfish': nbFirstFish(m.id); break;
     case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
@@ -1043,6 +1178,9 @@ function handle(m) {
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
     case 'rift': RIFT = m; riftHud(); break;
+    case 'hqs': HQS = m.list || []; if (G) layoutFurniture(); break;
+    case 'gdcat': window.__gdc = m; if (panel?.kind === 'gang') refreshPanel(true); break;
+    case 'dist': DIST = m.list || []; PB.id = null; break;   // the next place check is silent
     case 'nm': NMV = m; $('#nmBtn')?.classList.toggle('hidden', !m.open); if (panel?.kind === 'nightmkt') refreshPanel(true); break;
     case 'spon': SPONV = m; if (panel?.kind === 'spon') refreshPanel(true); break;
     case 'ghosts': GHOSTS = m.list || []; break;
@@ -1050,9 +1188,9 @@ function handle(m) {
     case 'ghostride': busRide(m); break;
     case 'moment': msShow({ title: m.title, side: 1, lines: m.lines }); FX.play('chime'); break;   // ☔🌌 server/moments.js
     case 'folklove': loveScene(m); break;
-    case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms') refreshPanel(true); break;
+    case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'mscut': msCut(m); break;
-    case 'msplay': FX.play('chime'); msShow({ title: m.title, bg: m.bg, lines: m.lines || [], s2opts: m.s2opts, s2: 1 }); break;
+    case 'msplay': FX.play('chime'); msShow({ title: m.title, bg: m.bg, lines: m.lines || [], s2opts: m.s2opts, s2: !m.s3, s3: m.s3, s3opts: m.s3opts, s3quiz: m.s3quiz, s3mg: m.s3mg, more: m.more }); break;
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
     case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } gCache.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
     case 'storylog': STORYLOG = m; if (panel?.kind === 'storylog') refreshPanel(true); break;
@@ -1069,11 +1207,13 @@ function handle(m) {
     case 'hgcall': hgCall(m); break;
     case 'adminroom': adminScene(m.desk); break;
     case 'hgqc': { FX.play('pop'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
-    case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook') refreshPanel(true); break;
+    case 'sleepfx': sleepFade(); break;
+    case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
+    case 'cu': case 'curole': case 'cureveal': cuMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'myspic': mySPic = m.pic || ''; if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -1108,7 +1248,7 @@ function handle(m) {
         if (em) { s.emo = em; s.emoT = performance.now() + 4500; }
         if (!only) { s.bubble = m.text; s.bt = performance.now() + 6500; }
       }
-      if (m.sys) { if (/🦈|💎|🎊|🏅|🎓/.test(m.text)) FX.play('notice'); } else if (m.id !== myId) FX.play('pop');
+      if (m.sys) { if (/🦈|💎|🎊|🏅|🎓/.test(m.text)) FX.play('notice'); } else if (m.g && m.id !== myId) FX.play('pop');   // 🔇 town chat is silent (user-set 10 Dec), gang chat still pops
       if (panel?.kind === 'chat') refreshPanel(true);
       break;
     }
@@ -1136,11 +1276,12 @@ function handle(m) {
     case 'rb': rbResult(m); break;
     case 'trashrun': runStart(m.seed); break;
     case 'rbfx': FX.play('notice'); if (navigator.vibrate) navigator.vibrate([40, 40, 40]); break;
-    case 'afx': if (m.kind === 'gavel') { FX.play('ding'); } else if (m.kind === 'bid') FX.play('pop'); else if (m.kind === 'win') { FX.play('coin', true); FX.play('levelup'); } else if (m.kind === 'lose') FX.play('fail'); else FX.play('notice'); if (panel?.kind === 'warehouse') refreshPanel(true); break;
+    case 'afx': if (m.kind === 'gavel') { FX.play('ding'); } else if (m.kind === 'bid') FX.play('pop'); else if (m.kind === 'win') { FX.play('coin', true); FX.play('levelup'); } else if (m.kind === 'lose') FX.play('lose'); else FX.play('notice'); if (panel?.kind === 'warehouse') refreshPanel(true); break;
     case 'mq': misAsk(m); break;
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;
     case 'ftool': FTOOL.set(m.id, [m.k, performance.now()]); break;
-    case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
+    case 'detlook': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `🔍 สังเกต${m.name}`, npc: 'misnpc', lines: [m.sign, 'ร่องรอยนี้มาจากที่ไหน... ตรงกับคำให้การไหม?'], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ปิด', fn: dialogClose }] }); break;
+    case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🔍 สังเกตแบบเชอร์ล็อก (⚡1)', cls: 'good', fn: () => { dialogClose(); send({ t: 'det', op: 'look', i: m.i }); } }, { label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
     case 'mfx': if (m.kind === 'promo') { FX.play('levelup'); break; } if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
     case 'req': showReq(m); break;
     case 'ring': showRing(m); break;
@@ -1200,8 +1341,9 @@ const blkd = m => !m.sys && (me?.blk || []).includes(m.name);   // 🔇 someone 
 const cbShow = m => blkd(m) ? false : cbTab === 'all' ? true : (cbTab === 'sys' ? m.sys : cbTab === 'world' ? m.w : cbTab === 'gang' ? m.g : !m.sys && !m.w && !m.g);
 function paintChatBox(added) {
   const box = $('#cbMsgs'); if (!box) return;
+  if (added && cbFolded) { if (!added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; } return; }   // folded: just count (unfolding repaints)
   box.innerHTML = chatLog.filter(cbShow).slice(-40).map(m => m.sys ? `<div class="sys">• ${esc(m.text)}</div>`
-    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}<b${m.adm ? ' class="admN"' : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
+    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
   box.scrollTop = box.scrollHeight;
   if (added && cbFolded && !added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; }
 }
@@ -1345,11 +1487,12 @@ function popup(html, buttons, ms = 20000) {
   const d = document.createElement('div'); d.className = 'req';
   d.innerHTML = `<div>${html}</div><div class="btns"></div>`;
   for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => { fn(); d.remove(); }; d.querySelector('.btns').appendChild(b); }
-  $('#reqs').appendChild(d); setTimeout(() => d.remove(), ms);
+  const x = document.createElement('button'); x.className = 'reqX'; x.textContent = '✕'; x.onclick = () => d.remove(); d.appendChild(x);   // ✕ close without answering
+  (panel ? $('#reqTop') : $('#reqs')).appendChild(d); setTimeout(() => d.remove(), ms);   // over an open panel it goes on top (it was hidden behind it)
   return d;
 }
 function showReq(r) {
-  const what = r.kind === 'hop' ? 'ขอซ้อนท้าย / ขึ้นรถของคุณ 🛵🚗' : r.kind === 'trade' ? 'ขอแลกเปลี่ยนของกับคุณ 🤝' : r.kind === 'phone' ? 'ขอเบอร์โทรของคุณ 📱 (ตกลง = แลกเบอร์กัน)' : `เสนอปฐมพยาบาลให้คุณ 💉 ค่ารักษา <b>${money(r.fee)}</b>`;
+  const what = r.kind === 'hop' ? 'ขอซ้อนท้าย / ขึ้นรถของคุณ 🛵🚗' : r.kind === 'trade' ? 'ขอแลกเปลี่ยนของกับคุณ 🤝' : r.kind === 'phone' ? 'ขอเบอร์โทรของคุณ 📱 (ตกลง = แลกเบอร์กัน)' : r.kind === 'docfee' ? `ขอรักษาคุณที่เตียงโรงพยาบาล 🩺 ค่ารักษา <b>${money(r.fee)}</b> ต่อการรักษา 1 ครั้ง (จ่ายตอนรักษาสำเร็จ)` : `เสนอปฐมพยาบาลให้คุณ 💉 ค่ารักษา <b>${money(r.fee)}</b>`;
   popup(`<b>${esc(r.from.name)}</b> ${CAREER_ICON(r.from.c)} ${what}`, [['ตกลง', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ปฏิเสธ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]]);
   FX.play('ding');
 }
@@ -1371,7 +1514,7 @@ const quitAsk = (txt, go) => popup(txt, [['ยกเลิกเลย', 'warn',
 $('#dogChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); const q = me?.dogq; if (q) quitAsk(q.kind === 'thief' ? `ยกเลิกเคสจับโจร "${esc(q.name)}"?` : `ยกเลิกเคสตามหาน้อง${esc(q.name)}?`, () => send({ t: 'questquit' })); }, true);
 $('#misChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); if (me?.case && !me.mis) return quitAsk('ส่งคดีนี้คืนผู้กอง? (คดีจะปิดไม่สำเร็จ)', () => send({ t: 'det', op: 'quit' })); const m = me?.mis; if (m) quitAsk(`ยกเลิกภารกิจ "${esc(m.title)}"?`, () => send({ t: 'mission', op: 'quit' })); }, true);
 $('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า`, [['ตกลง', 'good', () => { }]], 8000); };
-$('#miniWrap').after($('#cbOn'));   /* under the minimap on every screen */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
+$('#topRight').appendChild($('#cbOn'));   /* 🟢 under the clock, top right (user-set 10 Dec) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
 $('#callChip').onclick = () => openPanel({ kind: 'phone', tab: 'call' });
 const CAREER_ICON = c => G?.careers[c]?.icon || '';
 
@@ -1402,8 +1545,9 @@ function nbQuiet() { return nbFirstDay() && nbActive(); }   // the newcomer's fi
 const nbTapped = new Set();   // starter steps the player tapped: their buttons show at once (the list points at them)
 const NB_HUD_NAME = { runBtn: '👟 วิ่ง (กดค้าง = วิ่ง)', restBtn: '😌 พัก (นั่งพักฟื้นพลัง)', cbOpen: '💬 แชท', emoBtn: '😀 อิโมจิ' };
 let nbHudShown = null;
+const nbHudQuiet = () => nbActive() && nbDay1() && (nbFirstDay() || (me.lv || 1) < 3);   // 🌱 fewer buttons: first day, or until Lv.3 while the starter path runs
 function nbHudApply() {
-  const on = nbQuiet(), p = me?.nb?.p || [], done = !!me?.nb?.done, was = nbHudShown; nbHudShown = {};
+  const on = nbHudQuiet(), p = me?.nb?.p || [], done = !!me?.nb?.done, was = nbHudShown; nbHudShown = {};
   for (const id of Object.keys(NB_HUD)) {
     const el = $('#' + id); if (!el) continue;
     const vis = !on || hudVisible(id, p, done) || (NB_HUD[id][0] === 'cur' && nbTapped.has(NB_HUD[id][1])); nbHudShown[id] = vis;
@@ -1505,7 +1649,7 @@ const nbImg = (n, px, cls = '') => `<img class="nbI ${cls}" src="assets/nb/${n}.
 function nbTomorrowCard() {
   try { localStorage.setItem('lt_nbcard', '1'); } catch { }
   const e = me.nb?.egg, tmr = me.login?.tomorrow || 0, d = document.createElement('div'); d.className = 'hatchPop nbCard';
-  const egg = e && !e.h ? `ไข่ของคุณฟักใน ${e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'เร็วๆ นี้'}` : 'ตกปลา 3 ตัว + ขายปลา = ได้ไข่สัตว์เลี้ยง';
+  const egg = e && !e.h ? `ไข่ของคุณฟักใน ${e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'เร็วๆ นี้'}` : 'ตกปลา 1 ตัว + ขายปลา = ได้ไข่สัตว์เลี้ยง';
   d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><span>${nbImg('gift', 30)} พรุ่งนี้เข้าเกม รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี</b> + ${money(500)}</span><span>${nbImg('egg', 30)} ${egg}</span>${tmr ? `<span>${nbImg('coin', 30)} โบนัสเข้าเกม ${money(tmr)}</span>` : ''}<button class="primary">โอเค! พรุ่งนี้เจอกัน</button></div>`;
   d.onclick = () => { d.remove(); };
   document.body.appendChild(d); FX.play('chime');
@@ -1520,8 +1664,8 @@ setInterval(() => {
 // ---- NB_HUD start (pure: tools/hud.test.js reads this block)
 // a v2 newcomer's first day: which HUD buttons show. ['cur', k] = from when step k is the current one (or done);
 // ['done', k] = once step k is done; 'end' = after the whole path. Anything not listed is always shown.
-const NB_N = [1, 3, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, fish ×3, sell, chat, buy, egg name, first job)
-const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], cbOpen: ['cur', 3], emoBtn: 'end', evBtn: 'end', eyeBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end', goHomeBtn: 'end' };
+const NB_N = [1, 1, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, first fish, sell, chat, buy, egg name, first job)
+const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], phoneBtn: ['done', 2], cbOpen: ['cur', 3], emoBtn: 'end', passBtn: 'end', busBtn: 'end', spiritBtn: 'end', evBtn: 'end', eyeBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end', goHomeBtn: 'end' };
 function hudVisible(id, p, done) {
   const r = NB_HUD[id]; if (!r || done) return true;
   if (r === 'end') return false;
@@ -1532,28 +1676,54 @@ function hudVisible(id, p, done) {
 function paintNb(box) {
   if (!paintNb.opened) { paintNb.opened = 1; if ($('#card')?.classList.contains('mini')) setCard(false); }   // newcomers see the list open (once; they can fold it)
   const S = G.nbSteps, p = me.nb.p || [], done = S.filter((st, i) => (p[i] || 0) >= st.n).length, first = S.findIndex((st, i) => (p[i] || 0) < st.n);
-  $('#qBox').classList.add('nb'); $('#qCount').textContent = `${done}/${S.length}`; const hd = $('#qBox .qHead span'); if (hd) hd.textContent = '🌱 ภารกิจมือใหม่';
+  $('#qBox').classList.add('nb'); $('#qBox').classList.remove('qDone'); $('#qCount').textContent = `${done}/${S.length}`; const hd = $('#qBox .qHead span'); if (hd) hd.textContent = '🌱 ภารกิจมือใหม่';
   const html = S.map((st, i) => { const ok = (p[i] || 0) >= st.n; return `<button class="qRow ${ok ? 'done' : ''} ${i === first ? 'cur' : ''}" data-nb="${ok ? '' : i}"><i>${ok ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)} <small>${st.n > 1 ? `(${Math.min(p[i] || 0, st.n)}/${st.n}) ` : ''}${st.money ? '+' + money(st.money) : '+💎' + st.gems}</small></span></button>`; }).join('')
     + `<div class="qRow rew"><i>🎁</i><span>ครบ ${S.length} ข้อ: 💎${G.nbEnd.gems} + 🥚 ไข่สัตว์เลี้ยง</span></div>`;
   if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
   box.querySelectorAll('[data-nb]').forEach(b => b.onclick = () => { if (b.dataset.nb !== '') nbTap(+b.dataset.nb); });
 }
+// 📘 town guide (rules: server/tguide.js): the current chapter sits on top of today's quests; tap a step = arrow there / open its app
+function tgRows() {
+  const T = me?.tg, C = G.tguide?.ch, ch = T && !T.done && C?.[T.c]; if (!ch) return '';
+  const s = T.s || {}, first = ch.steps.findIndex(st => !s[st.id]);
+  const head = `<button class="qRow tgHead" data-tgp="1"><i>📘</i><span>คู่มือเมือง บทที่ ${T.c + 1}/${C.length}: ${ch.icon} ${esc(ch.name)} <small>+${money(ch.money)}${ch.gems ? ' 💎' + ch.gems : ''} ›</small></span></button>`;
+  if (ch.lv && (me.lv || 1) < ch.lv) return '';   // nothing to do until that level: hide the guide (it comes back at the level)
+  return head + ch.steps.map((st, i) => `<button class="qRow tg ${s[st.id] ? 'done' : ''} ${i === first ? 'cur' : ''}" data-tg="${s[st.id] ? '' : st.id}"><i>${s[st.id] ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)}${i === first && (tgGo(st) || st.open) ? `<em>› แตะเพื่อ${tgGo(st) ? 'เดินไปอัตโนมัติ' : 'เปิดเลย'}</em>` : ''}</span></button>`).join('');
+}
+const tgGo = st => st?.go === '@job' ? CAREER_TARGET[me.career] || G.careers?.[me.career]?.where : st?.go;
+function tgTap(id) {
+  const ch = G.tguide.ch[me.tg.c], st = ch?.steps.find(x => x.id === id); if (!st) return; FX.play('click');
+  const k = tgGo(st); if (k && targetOf(k)) return setGuide(k, false, true);
+  if (st.open === 'pets') return FN.openPets(); if (st.open === 'ideas') return FN.openIdeas(); if (st.open === 'folks') return FN.openFolks(); if (st.open === 'gang') return FN.openGang();
+  toast(st.text, ch.icon);
+}
+function tguidePanel() {
+  const C = G.tguide?.ch || [], T = me.tg;
+  if (!T) return '<h2>📘 คู่มือเมือง</h2><div class="sub">ทำภารกิจมือใหม่ให้ครบก่อน แล้วคู่มือเมืองจะเปิดให้ทีละบท</div>';
+  const rows = C.map((ch, i) => { const ok = i < T.c, cur = i === T.c && !T.done, lock = cur && ch.lv && (me.lv || 1) < ch.lv;
+    return `<div class="item ${ok ? 'done' : ''}" style="${cur ? 'outline:2px solid #c9a45a' : ''}"><div class="em">${ok ? '✅' : ch.icon}</div><div class="nm">บทที่ ${i + 1}: ${esc(ch.name)}${ch.lv ? ` <small>(Lv.${ch.lv})</small>` : ''}<small>${ch.steps.map(st => (cur && T.s?.[st.id] ? '☑ ' : '• ') + esc(st.text)).join('<br>')}</small></div><div style="margin-left:auto;text-align:right;font-size:12px;font-weight:700;white-space:nowrap">${lock ? '🔒' : `+${money(ch.money)}${ch.gems ? `<br>💎${ch.gems}` : ''}`}</div></div>`; }).join('');
+  return `<h2>📘 คู่มือเมือง</h2><div class="sub">${T.done ? 'จบคู่มือเมืองแล้ว เก่งมาก!' : `ทำทีละบท ทุกบทได้รางวัลทันที · จบครบ ${C.length} บท: +${money(G.tguide.end.money)} + 💎${G.tguide.end.gems}`}</div>
+    <div class="list">${rows}</div>${T.done ? '' : `<div style="text-align:center;margin-top:10px">${B('🙈 ไม่ต้องแนะนำแล้ว', { fn: 'tgSkip' })}</div>`}`;
+}
 function paintQuestBox() {
   const q = me.quests, box = $('#qList'); if (!box) return;
   if (nbActive() && G.nbSteps) return paintNb(box);
-  $('#qBox').classList.remove('nb');
-  { const hd = $('#qBox .qHead span'); if (hd && hd.textContent !== '📜 เควสต์วันนี้') { hd.textContent = '📜 เควสต์วันนี้'; box.dataset.h = ''; } }
+  const tgr = tgRows(); $('#qBox').classList.toggle('nb', !!tgr);   // 📘 guide running: the compact card shows its current step (phones too)
+  if (tgr && !paintQuestBox.tgOpen) { paintQuestBox.tgOpen = 1; if ($('#card')?.classList.contains('mini')) setCard(false); }   // open once per visit, like the starter list
+  { const t = tgr ? '📘 คู่มือเมือง' : '📜 เควสต์วันนี้', hd = $('#qBox .qHead span'); if (hd && hd.textContent !== t) { hd.textContent = t; box.dataset.h = ''; } }
   if (!q) return;
   const jt = me.jobTip ? `<div class="qRow cur"><i>💼</i><span>${esc(me.jobTip)}</span></div>` : '';
-  const done = q.list.filter(x => x.done).length; $('#qCount').textContent = `${done}/3`;
-  const first = q.list.findIndex(x => !x.done);
-  const html = jt + q.list.map((x, i) => {
+  const done = q.list.filter(x => x.done).length; $('#qBox').classList.toggle('qDone', !tgr && !jt && done === 3); $('#qCount').textContent = tgr ? `${me.tg.c + 1}/${G.tguide.ch.length}` : `${done}/3`;
+  const first = tgr ? -1 : q.list.findIndex(x => !x.done);
+  const html = tgr + jt + q.list.map((x, i) => {
     const tgt = x.type === 'earn' ? CAREER_TARGET[me.career] : questTgt(x.type);
     return `<button class="qRow ${x.done ? 'done' : ''} ${i === first ? 'cur' : ''}" data-q="${x.done ? '' : tgt || ''}"><i>${x.done ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(x.text)} <small>(${Math.min(x.p, x.n)}/${x.n})</small>${i === first && tgt ? '<em>› แตะเพื่อเดินไปอัตโนมัติ</em>' : ''}</span></button>`;
   }).join('') + `<button class="qRow rew" data-open-r="1"><i>🎁</i><span>รางวัลความคืบหน้า${achTodo().length ? ' <i class="dot"></i>' : ''} <small>เข้าเกม ${me.login?.streak || 0} วันติด</small></span></button><button class="qRow more" data-open-q="1"><span>ดูเควสต์ทั้งหมด ›</span></button>`;
   if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
   box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.q) setGuide(b.dataset.q, false, true); else openPanel({ kind: 'quests' }); });
   box.querySelector('[data-open-q]').onclick = () => { FX.play('click'); openPanel({ kind: 'quests' }); };
+  box.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { if (b.dataset.tg) tgTap(b.dataset.tg); });
+  box.querySelector('[data-tgp]')?.addEventListener('click', () => { FX.play('click'); openPanel({ kind: 'tguide' }); });
   box.querySelector('[data-open-r]').onclick = () => { FX.play('click'); openPanel({ kind: 'rewards' }); };
 }
 function paintHud() {
@@ -1564,15 +1734,16 @@ function paintHud() {
   if (window.__lastCar !== undefined && window.__lastCar === 'none' && me.career !== 'none' && CAREER_TARGET[me.career]) setGuide(CAREER_TARGET[me.career], true);   // just hired: arrow to the first workplace
   window.__lastCar = me.career;
   if ((me.docjob?.dest || '') !== (window.__docDest || '')) { window.__docDest = me.docjob?.dest || ''; if (me.docjob) setGuide(me.docjob.dest, true); }   // a new envelope: point the way
-  $('#card').classList.toggle('admin', !!me.admin); $('#godBtn').classList.toggle('hidden', !me.admin);
+  $('#card').classList.toggle('admin', !!me.admin); $('#godBtn').classList.toggle('hidden', !me.admin); { const fb = $('#flyBtn'); if (fb) { fb.classList.toggle('hidden', !me.admin); fb.classList.toggle('on', !!me.god?.fly); } }
   $('#meCareer').textContent = me.career === 'none' ? '🙂 ว่างงาน' : `${c.icon} ${c.name} Lv.${me.lv}`;
   // ring around the portrait: progress to the next job level
   const jx = me.jx, pct = !jx ? 0 : jx.max ? 100 : Math.min(100, jx.cur / jx.need * 100);
   $('#jx').classList.toggle('hidden', !jx);
   if (jx) {
     $('#jxL').textContent = `EXP ${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
-    $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
+    $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ · ${pct.toFixed(1)}%` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
     $('#jxU').style.width = pct + '%';
+    { const pj = window.__jxP, k = me.career; if (pj && pj.k === k && !jx.max) { const d = jx.L === pj.L ? jx.cur - pj.cur : 0; const p0 = d > 0.004 && P.get(myId); if (p0) FX.float(p0.x, p0.y - 1.3, `+${d < 1 ? d.toFixed(2) : d.toFixed(1)} EXP`, '#9be7ff', .5); } window.__jxP = { k, L: jx.L, cur: jx.cur }; }   // ⭐ show the EXP each action gave
   }
   $('#lvRing').style.background = `conic-gradient(#ffc94d ${pct}%, rgba(255,255,255,.12) 0)`; $('#lvPct').textContent = `★ ${pct.toFixed(1)}%`;
   paintQuestBox();
@@ -1587,7 +1758,6 @@ function paintHud() {
   { const d = P.get(myId)?.dk, l = dkLv(P.get(myId)); if (l) chips.push(`<span class="chip crave" data-dz="_drunk">${l === 2 ? '🥴 เมาหนัก' : '🍺 มึนๆ'} ${Math.max(1, Math.ceil((d[0] - Date.now() - clockOff) / 60e3))}น.</span>`); }   // 🍸 how long until sober
   for (const [k, u] of me.bf || []) { const b = G.buffs?.[k], m = Math.ceil((u - Date.now() - clockOff) / 60e3); if (b && m > 0) chips.push(`<span class="chip study" data-dz="_bf" title="${esc(b.desc)}">${b.icon} ${b.name} ${m}น.</span>`); }   // 🍳 chef dish buffs
   if (me.desk >= 0 && me.enrolled) chips.push(`<span class="chip study" data-dz="_study">📖 เรียนอยู่ ${Math.round((me.study || 0) * 100)}%</span>`);
-  if (me.licExp?.driving && me.licExp.driving < Date.now() + clockOff) chips.push('<span class="chip bad" data-dz="_lic">🪪 ใบขับขี่หมดอายุ</span>');
   if (nbEggWaiting()) chips.push(`<span class="chip study" data-dz="_nbegg">${nbImg('egg', 18)} ${me.nb.egg.n ? esc(me.nb.egg.n) : 'ไข่'} ฟักใน ${me.nb.egg.at ? Math.max(1, Math.ceil((me.nb.egg.at - Date.now() - clockOff) / 60e3)) + ' น.' : 'พรุ่งนี้'}</span>`);
   { const tn = Date.now() + clockOff, mn = x => Math.ceil((x - tn) / 60e3);   // 🙏 active buffs (blessing from praying / giving alms, merit from releasing fish)
     if ((me.bless || 0) > tn) chips.push(`<span class="chip buff" data-dz="_bless">✨ พร ${mn(me.bless)}น.</span>`);
@@ -1596,23 +1766,23 @@ function paintHud() {
   $('#statusBox').classList.toggle('hidden', !chips.length); guestBar(!!me?.guest);
   { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
   paintPortrait(); $('#phoneBtn').classList.toggle('has', (me.mailN || 0) > 0 || (me.bills || []).length > 0 || achTodo().length > 0 || chatNew());
-  const dzBox = $('#dzChips'); const html = chips.join('');
+  const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : chips.join('') + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>';   // 📋 tap to fold the status chips (they cover the map on phones)
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
   if (!nbCount) $('#meMoney').textContent = me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US'); $('#meGems').textContent = me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US');
-  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? 'เควสต์ครบแล้ว ✅' : `เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); }
+  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? 'เควสต์ครบแล้ว ✅' : `เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();
   { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.textContent !== t) { e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; } }
   $('#bJ').style.background = me.happy < 20 ? '#7d7d9c' : me.happy < 45 ? '#d9a94a' : '#f08ad0';
-  $('#bE').style.width = Math.min(100, me.energy / (me.eCap || 100) * 100) + '%'; $('#bH').style.width = me.hunger + '%'; $('#bL').style.width = me.health + '%';
-  $('#vE').textContent = Math.floor(me.energy) + (me.eCap > 100 ? '/' + me.eCap : ''); $('#vH').textContent = Math.floor(me.hunger); $('#vL').textContent = Math.floor(me.health);
+  $('#bE').style.width = Math.min(100, me.energy / (me.eCap || 100) * 100) + '%'; $('#bH').style.width = me.hunger + '%'; $('#bL').style.width = Math.min(100, me.health / (me.hCap || 100) * 100) + '%';
+  $('#vE').textContent = Math.floor(me.energy) + (me.eCap > 100 ? '/' + me.eCap : ''); $('#vH').textContent = Math.floor(me.hunger); $('#vL').textContent = Math.floor(me.health) + (me.hCap > 100 ? '/' + me.hCap : '');
   hudDelta('money', me.monInf ? null : me.money, $('#card .l1'), 1);   // floating +n / -n on the HUD when a value really moves
   for (const [k, v] of [['energy', me.energy], ['hunger', me.hunger], ['health', me.health], ['happy', me.happy ?? 80]]) { const b = $(`.bar[data-bar="${k}"]`); if (!b) continue; b.classList.toggle('low', v < 25); hudDelta(k, v, b, 3); }
   { const fun = me.pose === 'fun', bed = me.pose === 'bed';   // ▶▶ next to the bars that are filling fast (park rides, sleeping)
-    for (const [k, on] of [['energy', (fun || bed) && me.energy < (me.eCap || 100) || (me.pose === 'seat' || me.pose === 'rest') && me.energy < 50], ['health', fun && me.health < 100], ['happy', fun && (me.happy ?? 80) < 100]]) document.querySelector(`.bar[data-bar="${k}"]`)?.classList.toggle('boost', !!on); }
+    for (const [k, on] of [['energy', (fun || bed) && me.energy < (me.eCap || 100) || (me.pose === 'seat' || me.pose === 'rest') && me.energy < 50], ['health', fun && me.health < (me.hCap || 100)], ['happy', fun && (me.happy ?? 80) < 100]]) document.querySelector(`.bar[data-bar="${k}"]`)?.classList.toggle('boost', !!on); }
   $('#card').style.borderLeftColor = COLORS[me.avatar ?? 0] || '#999';
-  placeLog();
+  { const cd = $('#card'), k = cd.offsetHeight + 'x' + cd.offsetWidth; if (k !== paintHud.k) { paintHud.k = k; placeLog(); } }   // only when the card changed size (was every 'me' message = forced re-layout ~2×/s)
   $('#restBtn').classList.toggle('on', me.pose === 'rest');
   const atDesk = me.career === 'office' && me.chair != null && me.chair >= 0 || me.desk != null && me.desk >= 0; $('#mgBtn').classList.add('hidden'); if (!$('#mg').classList.contains('hidden') && !JG.cur && !$('#mgBody .mgEnd') && !$('#gLinkBtn')) mgClose();   // (mini-games were removed)
   if (!placing && !picking) $('#restBtn').innerHTML = me.pose === 'rest' ? '<span>🧍</span><small>ลุก</small>' : me.ride && [...P.values()].some(p => p.ps === myId) ? '<span>🤸</span><small>เหวี่ยงลง</small>' : '<span>😌</span><small>พัก</small>';   // 🤸 riding with passengers: rest = fling them off
@@ -1658,13 +1828,14 @@ function festCard() {   // 🎉 a festival's card with its banner, once a day (n
 }
 function paintEvent() {
   const e = $('#eventBar'), ev = wd?.ev || (wd?.fest ? { text: festText() } : null);
-  if (ev) { if (e.dataset.t !== ev.text) { e.dataset.t = ev.text; e.innerHTML = `<span>${esc(ev.text)}</span>`; }
-    requestAnimationFrame(() => { const sp = e.firstElementChild; if (sp) e.classList.toggle('still', sp.offsetWidth <= e.clientWidth - 16); }); e.classList.remove('hidden'); } else { e.classList.add('hidden'); e.dataset.t = ''; }
-  document.body.classList.toggle('hasEvent', !!ev);
+  // 📢 a new event runs once along the top, then goes away (still in 📱 weather + 📅 events)
+  if (ev) { if (e.dataset.t !== ev.text) { e.dataset.t = ev.text; e.innerHTML = `<span>${esc(ev.text)}</span>`; e.classList.remove('hidden');
+    e.firstElementChild.addEventListener('animationend', () => e.classList.add('hidden'), { once: true }); } } else { e.classList.add('hidden'); e.dataset.t = ''; }
+  document.body.classList.toggle('hasEvent', false);
   try { placeLog(); } catch { }   // (placeLog is defined further down)
 }
 // same clock as the server: days are slow, nights run twice as fast (server/data.js CLOCK)
-const hourOfPhase = m => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, dayH = c.dusk - c.dawn; return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / (24 - c.dayMin)) % 24; };
+const hourOfPhase = m => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, dayH = c.dusk - c.dawn; return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / (G.dayMs / 60000 - c.dayMin)) % 24; };
 const hourNow = () => FORCE_PHASE !== null ? +FORCE_PHASE * 24 : hourOfPhase(((((Date.now() + clockOff + (wd?.toff || 0)) % G.dayMs) + G.dayMs) % G.dayMs) / 60000);
 // ---- background music: a day track and a night track (assets/music), cross-faded as the in-game clock turns
 window.BGM_EXT = true;
@@ -1700,7 +1871,7 @@ setInterval(bgmTick, 100);
 try { FX.ensure(); } catch { }
 setInterval(() => { try { if (!me) FX.ensure(); } catch { } }, 1000);
 ['click', 'pointerup', 'touchend', 'keyup'].forEach(e => addEventListener(e, () => { try { FX.ensure(); } catch { } }, { passive: true }));
-const dayNow = () => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, mid = (c.dayMin + (24 - c.dusk) * (24 - c.dayMin) / (24 - (c.dusk - c.dawn))) * 60000; return Math.floor((Date.now() + clockOff + (wd?.toff || 0) + G.dayMs - mid) / G.dayMs); };
+const dayNow = () => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, mid = (c.dayMin + (24 - c.dusk) * (G.dayMs / 60000 - c.dayMin) / (24 - (c.dusk - c.dawn))) * 60000; return Math.floor((Date.now() + clockOff + (wd?.toff || 0) + G.dayMs - mid) / G.dayMs); };
 const isInside = rid => { const m = P.get(myId); return !!m && roomOf(m.x, m.y)?.id === rid; };
 const FORCE_PHASE = new URLSearchParams(location.search).get('phase');   // ?phase=0.95 previews a time of day
 const isOpen = (kind, h = hourNow()) => { const o = G?.hours[kind]; return !o || (h >= o[0] && h < o[1]) || (o[1] > 24 && h < o[1] - 24); };   // past 24 = after midnight (the bar)
@@ -1735,7 +1906,7 @@ function placeNotices() {
   box.style.top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)) + 'px';
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
-const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + (guide ? 36 : 6) + (db && !db.classList.contains('hidden') ? 34 : 0);
+const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + 6; if (db && !db.classList.contains('hidden') && db.offsetTop >= top - 8) top = Math.max(top, db.offsetTop + db.offsetHeight + 6);   // the chat goes under 💼 back-to-work
   if (ev) ev.style.removeProperty('top');   // phones: the event line sits on the very top (style.css), the HUD moves down under it
   if (!$('#feed').dataset.mv) $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
@@ -1756,16 +1927,27 @@ function paintNav() {
   const b = $('#navX');
   if (!guide) { b.classList.add('hidden'); return; }
   b.classList.remove('hidden'); b.textContent = `✖ ยกเลิกนำทาง${guide.label ? ': ' + guide.label : ''}`;
-  const cd = $('#card'); b.style.top = (cd.offsetTop + cd.offsetHeight + 4) + 'px';
 }
 // office runners: after an envelope is delivered, one tap walks you back to the office front desk for the next one
 function paintDocBack() {
   const b = $('#docBack'), m = P.get(myId), h = hourNow(), r = m && areaOf(m.x, m.y);
-  const show = me?.career === 'office' && !me.docjob && me.office?.day === dayNow() && me.office?.closed !== dayNow() && h >= G.shift.start && h < G.shift.ot && r?.id !== 'r_office' && guide?.label !== STN('office')?.label;
+  const tg = me?.career !== 'office' && !['none', 'beggar', 'police'].includes(me?.career) && CAREER_TARGET[me?.career], st = tg && STN(tg);   // other careers: back to the workplace while it is open
+  const show = me?.career === 'office' ? !me.docjob && me.office?.day === dayNow() && me.office?.closed !== dayNow() && h >= G.shift.start && h < G.shift.ot && r?.id !== 'r_office' && guide?.label !== STN('office')?.label
+    : !!st && m && (G.hours?.[tg] ? isOpen(tg, h) : h >= G.shift.start && h < G.shift.ot) && !(r && (r.id === st.room || r.id === st.area)) && Math.hypot(m.x - st.x, m.y - st.y) > 6 && guide?.label !== st.label;
+  const tx = me?.career === 'office' || !st ? '🏢 กลับไปรับงานที่ออฟฟิศ' : `${st.icon || '💼'} กลับไปที่ทำงาน`; if (b.dataset.tx !== tx) { b.dataset.tx = tx; b.textContent = tx; }
   const was = !b.classList.contains('hidden'); b.classList.toggle('hidden', !show); if (was !== show) placeLog(); if (!show) return;
-  const cd = $('#card'), nx = $('#navX'); b.style.top = (cd.offsetTop + cd.offsetHeight + 4 + (nx.classList.contains('hidden') ? 0 : nx.offsetHeight + 6)) + 'px';
 }
-$('#docBack').onclick = () => { FX.play('click'); setGuide('office', false, true); paintDocBack(); };
+function pinMine(c) {   // 📍 cancel-guide floats over your head (above the title), 💼 back-to-work under your feet
+  const m = P.get(myId), nx = $('#navX'), db = $('#docBack'); if (!m) return;
+  const x = Math.round(m.rx * TS - c.x) + 'px';
+  if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
+  if (!db.classList.contains('hidden')) {   // 💼 back-to-work sits under the status card (beside the folded 📖 if that is the last thing there), never over the quests
+    const cd = $('#card'), cr = cd.getBoundingClientRect(), last = [...cd.children].filter(e => e.offsetParent && e.offsetHeight).pop(), lr = last?.getBoundingClientRect(), hr = $('#hud').getBoundingClientRect();
+    const side = lr && lr.width < 90 && lr.bottom >= cr.bottom - 2, L = side ? lr.right + 8 : cr.left, T = side ? lr.top + (lr.height - db.offsetHeight) / 2 : cr.bottom + 6;
+    const l = Math.round(L - hr.left) + 'px', t = Math.round(T - hr.top) + 'px'; if (db.style.left !== l) db.style.left = l; if (db.style.top !== t) { db.style.top = t; placeLog(); }
+  }
+}
+$('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
 // fullscreen / landscape (Android Chrome & desktop; iOS only via "Add to Home Screen" + the manifest)
 async function screenMode(mode) {
@@ -1784,9 +1966,10 @@ $('#mapX').onclick = closeMap;
 $('#mapView').addEventListener('pointerdown', e => { if (e.target.id === 'mapView') closeMap(); });
 $('#panel').addEventListener('pointerdown', e => { if (e.target === $('#panel')) closePanel(); });
 // 📣 event banners: a swipeable strip on the phone home screen and the events app; tap opens the event
+const EV_DIST = new Image(); EV_DIST.src = 'assets/ev_dist.webp?v=1';   // 🗺️ shown only once the picture is uploaded
 function evBanners() {
   const mo = new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1;
-  const list = [...(mo === 11 || mo === 12 ? [['xmas', 'openCal']] : []), ['auc', 'openAuc'], ['home', 'openHomes'], ['fish', 'openCal']];
+  const list = [...(EV_DIST.naturalWidth ? [['dist', 'openDist']] : []), ...(mo === 11 || mo === 12 ? [['xmas', 'openCal']] : []), ['auc', 'openAuc'], ['home', 'openHomes'], ['fish', 'openCal']];
   return `<div class="evBan">${list.map(([k, fn]) => `<img src="assets/ev_${k}.webp?v=1" alt="" data-m='{"fn":"${fn}"}'>`).join('')}</div><div class="evDots">${list.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>`;
 }
 document.addEventListener('scroll', e => { const b = e.target; if (!b.classList?.contains('evBan')) return; const i = Math.round(b.scrollLeft / (b.clientWidth + 8)); b.nextElementSibling?.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i)); }, true);   // ● the dots under the banner follow the swipe
@@ -2082,26 +2265,33 @@ const TXT = new Map(), TXT_SEEN = new Map();
 let TS = 40, VW = 0, VH = 0, DPR = 1;
 // battery saver (on by default on phones): 30 frames a second, a lighter canvas, no cast shadows, a slower minimap. Phones ran hot at 60 fps.
 let ECO = TOUCH_UI; try { const v = localStorage.getItem('lt_eco'); if (v !== null) ECO = v === '1'; } catch { }
+let FPS_CAP = 0; try { FPS_CAP = +localStorage.getItem('lt_fps') || 0; } catch { }   // 🎞️ frame-rate lock: 0 auto, 30, 60
 // the mouse wheel zooms the town in and out (computers); kept between visits
 let zoomMul = 1; try { zoomMul = clamp(+localStorage.getItem('lt_zoom') || 1, .7, 1.6); } catch { }
 // 📱 sharpness: phones draw at 2x too (1.5x was stretched ~2x by the browser: everything looked soft); a phone that
 // can't keep ~22 fps at 2x drops to 1.5x by itself and remembers it
-let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow') === '1'; } catch { }
+let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow2') === '1'; localStorage.removeItem('lt_dprlow'); } catch { }
 // battery saver level 2 (only phones that are still slow after the 1.5x step): no light shafts, mist, fireflies, birds or
 // lamp flicker. Shadows, the day/night sky and the night lights stay: they are cheap pictures now. Remembered per phone.
 let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
+if (TOUCH_UI && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4)) FX_LOW = true;   // 📱 weak phone (≤4 GB / ≤4 cores): no mist, fog, fireflies, sparkles, petals from the start
 let dwN = 0, dwS = 0;
+// 🖼️ light pictures (computers too, 8 Dec): the phone's half-size atlas (~23 MB on the graphics card instead of ~90 MB);
+// buildings, props and cars still come sharp from their own files (assets/bld/). Laptops stuttered on the full one.
+// ⚙️ → 🖼️ turns it off (takes a reload). Remembered per browser.
+let LITE = true; try { LITE = localStorage.getItem('lt_lite') !== '0'; } catch { }
 function dprWatch(dt) {
   if (!ECO || FX_LOW || document.hidden || performance.now() < 10e3) return;
-  const step1 = !DPR_LOW && DPR > 1.15;
+  const step1 = !DPR_LOW && DPR > 1.5;
   dwN++; dwS += dt; if (dwS < (step1 ? 3.5 : 6)) return;
   const fps = dwN / dwS; dwN = dwS = 0;
-  if (step1) { if (fps < 26) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow', '1'); } catch { } resize(); } return; }
+  if (step1) { if (fps < 22 && performance.now() > 2e4) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow2', '1'); } catch { } resize(); } return; }
   if (fps < 22 && performance.now() > 18e3) { FX_LOW = true; try { localStorage.setItem('lt_fxlow', '1'); } catch { } }
 }
 let cvNew = false;   // canvas just resized (cleared): draw it this frame even in battery saver, or Android flashes black/white
 function resize() {
-  DPR = Math.min(ECO ? (DPR_LOW ? 1.15 : 1.5) : 2, window.devicePixelRatio || 1);
+  DPR = Math.min(DPR_LOW ? 1.5 : 2,   // sharp on phones too (was 1.15–1.5x on 3x screens = blurry)
+  window.devicePixelRatio || 1);
   VW = innerWidth; VH = innerHeight;
   const w = Math.round(VW * DPR), h = Math.round(VH * DPR);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cvNew = true; }
@@ -2298,7 +2488,7 @@ function talkTarget() {
     if (!p.npc || p.bot || p.zb || p.hg || p.id === myId || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
   }
-  if (!best || near && (near.type !== 'pier' || bd > 1.3)) return null;   // a counter, door, bed or job in reach always wins (it stole the button in shops and the hospital); by the water only someone right beside you
+  if (!best || near && !(near.type === 'pier' && bd <= 1.3 || near.type === 'seat' && (bd <= 1.5 || bd < Math.hypot(near.x - m.x, near.y - m.y)))) return null;   // a counter, door, bed or job in reach always wins (it stole the button in shops and the hospital); by the water only someone right beside you
   return best;
 }
 function talk() {
@@ -2427,7 +2617,7 @@ function findNear() {
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
   { const c = me?.mis?.cur; if (c?.k === 'twist' && c.tw) return { id: 'mistw', type: 'mistw', icon: '🔀', label: 'เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก', x: m.x, y: m.y }; }
-  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => s.type === 'door' && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)`, x: BIGJ.x, y: BIGJ.y };
+  if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => (s.type === 'door' || s.type === 'gate') && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)${(BIGJ.n || 0) < 2 ? ' · ต้องมีคนช่วย 2 คนขึ้นไป' : ''}`, x: BIGJ.x, y: BIGJ.y };
   if (hgIn()) {   // 🏚️ a frozen friend to revive, or something on the floor to pick up
     const r = roomOf(m.x, m.y);
     for (const p of P.values()) if (p.id !== myId && hgDown(p.id) && Math.hypot(p.x - m.x, p.y - m.y) < 1.5) return { id: 'hrev', type: 'hrev', icon: '🧶', label: 'ผูกข้อมือเรียกขวัญ', x: p.x, y: p.y };
@@ -2442,6 +2632,10 @@ function findNear() {
     const d = Math.hypot(s.x - m.x, s.y - m.y);
     if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
   }
+  if (me?.gang?.id) for (const h of HQS) if (h.id === me.gang.id && h.area === here && Math.hypot(h.tx + 3 - m.x, h.ty + 3.4 - m.y) < 1.8) return { id: 'ghqd', type: 'ghqdoor', icon: '🏴', label: `เข้าฐานแก๊ง ${h.name}`, x: h.tx + 3, y: h.ty + 3.4 };   // 🏴 our HQ's front door on the map
+  { const r = areaOf(m.x, m.y), g = me?.gang;   // 🪑 my gang's HQ: sit / drink / eat / play with a placed piece
+    if (r && (r.rk === 'ghq' || r.gyard) && g?.hq?.sl === r.gs) { const h = HQS.find(q => q.sl === r.gs), fl = r.gyard ? 9 : 1;
+      for (const [k, f0, x, y, , kd, u] of h?.gd || []) { const L = GDU[u], d = Math.hypot(r.x + x - m.x, r.y + y - m.y); if (L && f0 === fl && d <= (kd === 'wall' ? 3 : 2.2) && d < bd) { bd = d; best = { id: 'gdu' + k, type: 'gduse', k, u, icon: L[0], label: L[1], x: r.x + x, y: r.y + y, r: 2.2, area: here }; } } } }
   if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: d[1], icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
   if (here === 'town' && wd?.stalls?.length) for (const st of wd.stalls) { const d = Math.hypot(st.x - m.x, st.y - m.y); if (d <= 2.4 && d < bd) { bd = d; best = { id: 'stall_' + st.l, type: 'stall_spot', icon: '🏮', label: st.sign, x: st.x, y: st.y, r: 2.4, area: 'town' }; } }
   if (MSV?.step && !MSV.end && MSV.step.k === 'go' && MSV.step.at) { const h = MSV.step.h, nowH = hourNow(), okH = !h || (h[0] <= h[1] ? (nowH >= h[0] && nowH < h[1]) : (nowH >= h[0] || nowH < h[1])); const ms0 = okH && STN(MSV.step.at); if (ms0 && ms0.area === here && Math.hypot(ms0.x - m.x, ms0.y - m.y) <= (ms0.r || 1) + 2.5) return { id: 'ms_go', type: 'ms_go', icon: '🔍', label: 'สำรวจตรงนี้', x: ms0.x, y: ms0.y, r: (ms0.r || 1) + 2.5, area: here }; }
@@ -2451,6 +2645,7 @@ function findNear() {
   }
   // ☂️ the umbrella man (only around while it rains): a yellow ring and the action button talk to him
   for (const p of P.values()) if (p.umb && p.npc) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d <= 1.8 && d < bd) { bd = d; best = { id: 'umbman', type: 'umb', npc: p, label: 'คุยกับลุงชัย (ซื้อร่ม)', icon: '☂️', x: p.x, y: p.y, r: 1.8, area: here }; } }
+  for (const n of STAFF) if (n.som && !somOff(n) && areaOf(n.rx, n.ry)?.id === here) { const d = Math.hypot(n.rx - m.x, n.ry - m.y); if (d <= 1.3 && d < bd) { bd = d; best = { id: 'som', type: 'som', npc: n, label: 'คุยกับลุงสมชาย', icon: '🧓', x: n.rx, y: n.ry, r: 1.3, area: here }; } }   // 🧓 he has no spot of his own (stands between the doctor and a bed)
   if (here === 'town' && FBALL && zoneOf(m.x, m.y) === 'field') { const d = Math.hypot(FBALL.rx - m.x, FBALL.ry - (m.y - .1)); if (d <= 1.25 && d < bd + .6) { bd = d; best = { id: 'fbball', type: 'ball', icon: '⚽', label: '⚽ เตะ!' }; } }   // ⚽ near the ball: the action button kicks it
   // vegetable fields laid out in a home yard
   const ya = AREA[here];
@@ -2473,14 +2668,19 @@ function findNear() {
   }
   return best;
 }
-const onBike = () => { const m = P.get(myId), v = me?.ride && G.shop?.vehicles?.[me.ride]; return !!(v && v.kind === 'moto' && me.ride !== 'escoot' && m && !roomOf(m.x, m.y) && !me.pose); };
+const onBike = () => { const m = P.get(myId), v = me?.ride && G.shop?.vehicles?.[me.ride]; return !!(v && v.kind === 'moto' && !v.mount && me.ride !== 'escoot' && m && !roomOf(m.x, m.y) && !me.pose); };
 let nbGlowDone = false;
 const gymBeat = { n: 0 };
 (function gymPulse() {   // the button pulses on every 800 ms beat (performance.now() % 800 ≈ 0), the same clock the tap is judged by
   const b = $('#actBtn'); if (b && me?.pose === 'gym') { b.classList.add('beatOn'); setTimeout(() => b.classList.remove('beatOn'), 160); } else gymBeat.n = 0;
   setTimeout(gymPulse, 800 - performance.now() % 800);
 })();
-const nmNear = () => { const m = P.get(myId); return !!(NMV?.open && m && Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y) < 3); };   // 🏮 tap the big button at the stall
+const nmNear = () => { const m = P.get(myId); if (!(NMV?.open && m)) return false; const d = Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y); return d < 3 && !(near && Math.hypot(m.x - near.x, m.y - near.y) < d); };   // a closer person/place (พี่โฟกัส, ลุงจุก by the hall) wins over the stall   // 🏮 tap the big button at the stall
+// 🛵 a friend on a bike/car right next to you: the big button hops on
+const HN = { o: null };
+const hopNear = () => { const m = P.get(myId); if (!m || me?.ride || me?.pass || me?.pose) return null; let b = null, bd = 2.5;
+  for (const o of P.values()) { const v = o.veh && G.shop?.vehicles?.[o.veh]; if (o.id === myId || o.npc || !v || v.kind === 'heli' || v.mount || o.veh === 'escoot') continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; b = o; } }
+  return b; };
 const ltsNear = () => { const m = P.get(myId); return !!(LTS.near && m && areaOf(m.x, m.y)?.id === 'town'); };
 const busNear = () => { const m = P.get(myId); return !!(BUS?.on && m && Date.now() + clockOff < BUS.until && Math.hypot(m.x - BUS.x, m.y - BUS.y) < 4); };
 // 📜 standing by something the town built (not the bridge you walk on): its plaque with the builders' names
@@ -2491,19 +2691,33 @@ function onAction() {
   if (driving() || swimming()) return send({ t: 'rideoff' });
   if (me.pass) return send({ t: 'hopoff' });
   if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
+  if (me?.cast && waterNear) return me.cast.state === 'fight' ? fightPress() : strike();   // 🎣 a cast is out: the button stays the rod even if a person/NPC walks up
   if (!near || near.type !== 'gate') { const n = toxNear(); if (n) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 330; const m = P.get(myId); if (m) { m.swT = t0; m.swF = n.x < m.x; } return send({ t: 'mine.hit', i: n.i }); } }   // ☠️ swing the pickaxe
   if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
   if (nmNear()) { send({ t: 'nm', op: 'view' }); return openPanel({ kind: 'nightmkt' }); }   // 🏮 at the night-market stall
   if (!near && ltsNear()) return FN.openLotto();   // 🎫 by the lottery seller: the big button (the pop-up button was in the way)
+  if (!near) { const o = hopNear(); if (o) return send({ t: 'req', kind: 'hop', to: o.id }); }
   if (!near && onBike()) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 1800; return send({ t: 'wheelie' }); }
   if (!near) { toast('เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน', '👣', true); return; }
+  if (near.type === 'ghqdoor') return send({ t: 'gang', op: 'hqin' });
+  if (near.type === 'gduse') {   // 🗺️ 📌 📮 open here; the rest the server does
+    const g = me?.gang;
+    if (near.u === 'plan') return FN.openDist();
+    if (near.u === 'store') return g?.role === 'mem' ? openPanel({ kind: 'gang', gtab: 'deco' }) : startPick();
+    if (near.u === 'board') { if (g?.role === 'mem') return toast(g.note ? '📌 ' + g.note : 'ยังไม่มีประกาศ', '📌', true);
+      const t = prompt('ประกาศถึงสมาชิกแก๊ง (ไม่เกิน 120 ตัว · เว้นว่าง = ลบ)', g?.note || ''); return t == null ? undefined : send({ t: 'gang', op: 'gdnote', text: t }); }
+    if (near.u === 'mail') { const t = prompt('จดหมายถึงสมาชิกแก๊งทุกคน (ส่งได้ทุก 30 นาที)', ''); return t?.trim() ? send({ t: 'gang', op: 'gdmail', text: t }) : undefined; }
+    return send({ t: 'gang', op: 'gduse', k: near.k });
+  }
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
   if (near.type === 'stall_spot') return FN.openStalls();
+  if (near.type === 'mayordesk') return FN.openMayor();   // 🏛️ the mayor's desk in the residence: the election / mayor app
   if (near.type === 'ball') return fbKick();
   const t = performance.now();
   const master = me.admin && me.god?.doors;
   if (near.type === 'door' && near.renov && !master) return toast(`${near.label} ปิดปรับปรุงชั่วคราว 🚧`, '🚧', false);
+  if (near.type === 'door' && near.house !== undefined && wd?.houses?.[near.house]?.[0]) { if (t < actCd) return; actCd = t + 1300; return send({ t: 'enter', st: near.id }); }   // 🏠 a house with an owner: walk straight in like any building (the server checks who may enter)
   if (near.type === 'door' && near.house === undefined) {
     if (t < actCd) return; actCd = t + 1300;
     if (!isOpen(near.bld) && !master) { const o = G.hours[near.bld]; return toast(`${near.label} ปิดอยู่ (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
@@ -2545,6 +2759,7 @@ function onAction() {
     return strike();
   }
   if (near.type === 'umb') return talkToTown(near.npc);
+  if (near.type === 'som') return somTalk(near.npc);
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'detc') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'clue', i: near.i }); }
   if (near.type === 'note') return dialog({ name: near.label, face: null, lines: [near.text], choices: [{ label: '👌 โอเค', fn: dialogClose }] });   // a plain readable sign
@@ -2575,9 +2790,9 @@ function frame(t) {
   requestAnimationFrame(frame); placeBan(t);
   // battery saver: full 60 fps while you walk, touch or anything moves near you; 30 fps only when standing idle
   const idle = performance.now() - Math.max(lastInput, liveT) > 1500 && !joy;
-  if (ECO && !cvNew && (idle || DPR_LOW ? t - frameT < 31 : t - frameT < 20)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
+  if (FPS_CAP ? !cvNew && t - frameT < (FPS_CAP < 60 ? 31 : 12) : ECO && !cvNew && (idle || DPR_LOW ? t - frameT < 31 : t - frameT < 12)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
   dlgTick();
-  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
+  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = !!ghqHere() || r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
   const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
   // my own movement uses a smoothed frame time: a single slow frame (a hiccup on a phone) is spread out instead of jumping
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
@@ -2623,8 +2838,8 @@ function frame(t) {
       const rv = me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null, sp = G.speed * (me.speedBase || me.speed || 1) * (rv ? rv.speed : running ? G.run.mul : 1) * (HGV?.on && hgIn() ? HGV.slow || 1 : 1) * mdt;
       // round to what we send so client and server always agree
       const r2 = v => Math.round(v * 100) / 100;
-      const swim = swimming(), inPool0 = nearPoolW(m.x, m.y), ar0 = rv?.fly ? areaOf(m.x, m.y) : null, stuck = !ar0 && !swim && blockedAt(m.x, m.y), free0 = (x, y) => stuck && !solid(x, y) ? true : ar0 ? x > ar0.x + .6 && y > ar0.y + .8 && x < ar0.x + ar0.w - .6 && y < ar0.y + ar0.h - .4 : !blockedAt(x, y);   // helicopters fly over everything, but stay on this map
-      const free = (x, y) => swim ? inPoolW(x, y) : nearPoolW(x, y) && (!inPool0 || poolDeep(x, y) > poolDeep(m.x, m.y) + .001) ? false : free0(x, y);   // swimmers stay in the water; nobody walks or drives into it
+      const swim = swimming(), inPool0 = nearPoolW(m.x, m.y), ar0 = rv?.fly || me.admin && me.god?.fly ? areaOf(m.x, m.y) : null, stuck = !ar0 && !swim && blockedAt(m.x, m.y), free0 = (x, y) => stuck && !solid(x, y) ? true : ar0 ? x > ar0.x + .6 && y > ar0.y + .8 && x < ar0.x + ar0.w - .6 && y < ar0.y + ar0.h - .4 : !blockedAt(x, y);   // helicopters fly over everything, but stay on this map
+      const free = (x, y) => ar0 && !rv?.fly ? free0(x, y) : swim ? inPoolW(x, y) : nearPoolW(x, y) && (!inPool0 || poolDeep(x, y) > poolDeep(m.x, m.y) + .001) ? false : free0(x, y);   // swimmers stay in the water; nobody walks or drives into it
       const bx = m.x, by = m.y;
       for (let i = 0, n = Math.max(1, Math.ceil(sp / .3)), ss = sp / n; i < n; i++) {   // long steps (fast car, slow phone) in small pieces: never jump through a wall
         const nx = r2(m.x + dx * ss); if (free(nx, m.y)) m.x = nx;
@@ -2683,7 +2898,7 @@ function frame(t) {
     if (/^k(pantry|board|pan|pot|grill|plate)$/.test(near.type) || near.type === 'kitchen' && me.cook) ico = cookCue(near)[0];
     if (near.type === 'trash' && me.redeem && me.crook) ico = '🧹';
     if (near.type === 'pier') actRod(); else actIco(ico);
-    ACT_LBL.v = near.type === 'trash' && me.redeem && me.crook ? 'เก็บขยะ' : stf ? `คุยกับ${stf.short}` : near.type === 'door' ? (near.house !== undefined ? `บ้าน #${near.house + 1}` : near.renov ? '🚧 ปิดปรับปรุง' : closed ? '🔒 ปิดอยู่' : 'เข้า ' + near.label)
+    ACT_LBL.v = near.type === 'trash' && me.redeem && me.crook ? 'เก็บขยะ' : stf ? `คุยกับ${stf.short}` : near.type === 'door' ? (near.house !== undefined ? (me.house === near.house ? 'เข้าบ้าน' : `บ้าน #${near.house + 1}`) : near.renov ? '🚧 ปิดปรับปรุง' : closed ? '🔒 ปิดอยู่' : 'เข้า ' + near.label)
       : near.type === 'exit' ? 'ออกจากอาคาร' : near.type === 'gate' ? (near.renov ? '🚧 ปิดปรับปรุง' : near.label) : near.type === 'seat' ? 'นั่ง' : near.type === 'rgate' ? (ranchOpen() ? '🚪 ปิดประตู' : '🚪 เปิดประตู') : near.type === 'rbarn' ? rbarnLbl(near) : near.type === 'gym' ? (me.pose === 'gym' && Math.hypot(me.x - near.x, me.y - near.y) < .5 ? '⏹️ หยุด' : near.label + (me.gymPass > Date.now() + clockOff ? '' : ` 🎫${G.gymPass?.price || ''}`)) : near.type === 'sdesk' ? (me.career === 'teacher' ? '👩‍🏫 สอน' : 'นั่งเรียน')
       : near.type === 'pier' ? (me.cast ? fishCue()[1] : 'เหวี่ยงเบ็ด') : /^k(pantry|board|pan|pot|grill|plate)$/.test(near.type) || near.type === 'kitchen' && me.cook ? cookCue(near)[1] : near.label;
     ab.classList.toggle('closed', closed);
@@ -2692,6 +2907,7 @@ function frame(t) {
   else if (driving()) { ab.classList.remove('idle', 'closed'); actIco('🚪'); ACT_LBL.v = 'ลงจากรถ'; }
   else if (swimming()) { ab.classList.remove('idle', 'closed'); actIco('🪜'); ACT_LBL.v = 'ขึ้นจากสระ'; }   // in a bumper car the big button gets you out
   else if (me.pass) { ab.classList.remove('idle', 'closed'); actIco('🚶'); ACT_LBL.v = 'ลงรถ'; }       // riding with a friend
+  else if (!near && (HN.o = hopNear())) { ab.classList.remove('idle', 'closed'); actIco(G.shop.vehicles[HN.o.veh].kind === 'moto' ? '🛵' : '🚗'); ACT_LBL.v = G.shop.vehicles[HN.o.veh].kind === 'moto' ? 'ซ้อนท้าย' : 'ขึ้นรถ'; }
   else if (!near && onBike()) { ab.classList.remove('idle', 'closed'); actIco('🔥'); ACT_LBL.v = 'สับโดด'; }   // on a bike with nothing around: pop a wheelie
   for (const k of ['idle', 'closed']) if (abEl.classList.contains(k) !== !!abC[k]) abEl.classList.toggle(k, !!abC[k]);
   paintFishCue();
@@ -2712,7 +2928,7 @@ function draw(t) {
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
   const c = camera(), X = Math.round(-c.x * DPR) / DPR, Y = Math.round(-c.y * DPR) / DPR;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";   // smooth scaling: pixel art at 1.3–1.7x looked blocky
   ctx.fillStyle = '#07090c'; ctx.fillRect(0, 0, VW, VH);
   const meP = P.get(myId), A = meP ? areaOf(meP.x, meP.y) : null, myRoom = A && A.kind === 'room' ? A : null;
   let x0 = Math.max(0, Math.floor(c.x / TS)), y0 = Math.max(0, Math.floor(c.y / TS));
@@ -2735,7 +2951,7 @@ function draw(t) {
   if (A && !myRoom && atlasImg) {
     const k = TS + '|' + DPR + '|' + ECO; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
     gSun = sunKey(A); gBuilt = 0;
-    if (!ECO) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') drawTile('w', tx, ty, tx * TS + X, ty * TS + Y, tm);
+    waterLayer(A, x0, y0, x1, y1, X, Y, tm);
     for (let cy = Math.floor(y0 / GCH); cy <= Math.floor(y1 / GCH); cy++) for (let cx = Math.floor(x0 / GCH); cx <= Math.floor(x1 / GCH); cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
   } else {
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(G.map.tiles[ty][tx], tx, ty, tx * TS + X, ty * TS + Y, tm);
@@ -2752,7 +2968,7 @@ function draw(t) {
     if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
     if (s.type === 'gplot') { drawPlot(s, px, py, t); continue; }
     const isNear = near && near.id === s.id;
-    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
+    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
       if (s.type === 'door' && s.house === undefined && !isOpen(s.bld)) { ctx.strokeStyle = 'rgba(150,150,160,.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); continue; }   // closed for the night: a grey ring, so the door can still be found
       const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
@@ -2761,12 +2977,16 @@ function draw(t) {
     }
     if (isNear) { ctx.fillStyle = 'rgba(255,201,77,.35)'; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, TS * .85, TS * .4, 0, 0, 7); ctx.fill(); ctx.stroke(); }
   }
-  if (near?.type === 'umb') { const u = near.npc, px = (u.rx ?? u.x) * TS + X, py = (u.ry ?? u.y) * TS + Y, pr = 1 + Math.sin(t / 220) * .06; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .05, TS * .75 * pr, TS * .38 * pr, 0, 0, 7); ctx.stroke(); }
+  if (near?.type === 'umb' || near?.type === 'som') { const u = near.npc, px = (u.rx ?? u.x) * TS + X, py = (u.ry ?? u.y) * TS + Y, pr = 1 + Math.sin(t / 220) * .06; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .05, TS * .75 * pr, TS * .38 * pr, 0, 0, 7); ctx.stroke(); }
   if (near?.type === 'deliver') { const px = near.x * TS + X, py = near.y * TS + Y; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .2, TS * .9, TS * .45, 0, 0, 7); ctx.stroke(); }
+  if (me?.gang?.id) for (const h of HQS) if (h.id === me.gang.id && h.area === A?.id) {   // 🏴 my gang's HQ door: the same glowing marker + light column as a shop door
+    const x = h.tx + 3, y = h.ty + 3.4, px = x * TS + X, py = y * TS + Y, on = near?.type === 'ghqdoor', a = (on ? 1 : .7) + Math.sin(t / 380) * .15;
+    doorCols.push([y + 2, 7, { k: 'dcol', x, y, a, hh: TS * (on ? 1.9 : 1.5) }]); ctx.fillStyle = `rgba(255,60,110,${a * .35})`; ctx.strokeStyle = `rgba(255,90,130,${Math.min(1, a)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.fill(); ctx.stroke();
+  }
   const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
-  for (const p of G.props) if (vis(p.x, p.y, 4) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p)) ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
+  for (const p of G.props) if (vis(p.x, p.y, 4) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p)) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
   if (PROJ?.done?.length && PART.ok && (A?.id === 'town')) for (const d of PROJ.done) { const L = G.projPlace?.[d.id]; if (!L || !vis(L.cx, L.by - 3, 10)) continue;   // 🏗️ what the town built
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
@@ -2794,10 +3014,12 @@ function draw(t) {
       ctx.restore();
     } }]);
   }
-  if (A?.id === 'town') xtraEnts(ents, vis);
+  if (A?.id === 'town') { xtraEnts(ents, vis); cuEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
-  for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4)) ents.push([tr[1] + .95, 2, tr]);
+  for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
+  for (const h of HQS) if (h.area === A?.id && vis(h.tx + 3, h.ty + 3, 8)) ents.push([h.ty + 3, 14, { fx: 'ghq', h }]);
+  if (HQP && A?.id) ents.push([-1e9 + 1, 14, { fx: 'hqzone' }]);
   for (const f of roomFurniture) if (vis(f[1], f[2], 4)) ents.push([/rug|carpet|welcome|f_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2], 3, f]);   // rugs and mats lie on the floor: always under people
   if (A?.id === 'town') for (const s of G.stations) if (s.type === 'ride' && vis(s.cx, rideBottom(s), 10)) ents.push([s.k === 'pool' || s.k === 'bumper' ? -1e8 : rideBottom(s), 8, s]);
   if (A?.id === 'temple' || A?.id === 'town') crowdEnts(A, ents, vis);
@@ -2813,6 +3035,7 @@ function draw(t) {
     if (F && vis(F.cx, F.bv - 6, 16)) { loadWat(); if (WIMG) { const n = Math.ceil(F.w); for (let i = 0; i < n; i++) { const xm = F.x0 + i + .5, d = Math.min(1, Math.abs(xm - F.cx) / F.hw); ents.push([F.bv - F.lv * d + .05, 13, { s, i }]); } } else ents.push([s.y + 2.2, 13, { s }]); } }
   { const g = G.parkArch; if (A?.id === 'town' && g && vis(g.x, g.y, 8)) ents.push([g.y, 10, { x: g.x, y: g.y - .7, id: 'gate_park' }]); }
   if (A?.id === 'town' && G.ranch && vis((G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2, 20)) for (const q of ranchAnimals(Date.now() + clockOff)) ents.push([q.y, 40, q]);   // the amusement park's arch over the walk from the avenue
+  PAX.clear(); for (const p of P.values()) if (p.ps) (PAX.get(p.ps) || PAX.set(p.ps, []).get(p.ps)).push(p);   // driver id -> passengers, once a frame
   for (const p of P.values()) if (inMyDim(p) && vis(p.rx, p.ry, 3)) {
     if (p.ps && P.get(p.ps)?.veh) continue;   // passengers are drawn with the bike / inside the car they ride in
     const rs = p.pose === 'fun' && p.fn ? STN('ride_' + String(p.fn).split(':')[0]) : null;   // riders are drawn with their ride (in front of it; behind the shooting counter)
@@ -2845,7 +3068,7 @@ function draw(t) {
     else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
     else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1);if (e.txt) { ctx.save(); ctx.font = `bold ${Math.round(TS * .26)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       e.txt.split('|').forEach((l, i, ls) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * .32) * TS + Y)); ctx.restore(); } }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
-    else if (k === 2) { const tr = e, sw = Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006, bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
+    else if (k === 2) { const tr = e, gu = gust(), sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
       else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
@@ -2867,11 +3090,11 @@ function draw(t) {
     else if (k === 15) drawFb(e, X, Y, t);
     else if (k === 17) drawLk(e, X, Y, t);
     else if (k === 18) drawFair(e, X, Y, t);
-    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else drawWatFx(e, X, Y, t); }
+    else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else if (e.fx === 'ghq') drawHQ(e.h, X, Y); else if (e.fx === 'hqzone') drawHQZone(X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
-    else drawPlayer(e, X, Y, t);
+    else if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t);   // 🏠 decorating: other people step out of the picture
   }
-  } finally { const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; }
+  } finally { const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) drawYardLocks(A, X, Y, t);
@@ -2916,6 +3139,11 @@ function draw(t) {
     gl.addColorStop(0, 'rgba(255,214,150,.10)'); gl.addColorStop(.7, 'rgba(255,200,140,0)'); gl.addColorStop(1, 'rgba(30,15,5,.28)');
     ctx.fillStyle = gl; ctx.fillRect(r.x * TS + X, r.y * TS + Y, r.w * TS, r.h * TS);
   }
+  if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = glowImg('255,205,130', TS * 2.4), pulse = .3 + Math.sin(t / 900) * .03;
+    for (const f of roomFurniture) if (f[3] !== 'ghost' && /lamp|lantern|candle|chandel/.test(f[0]) && vis(f[1], f[2], 4)) glowAt(lg, f[1] * TS + X, (f[2] - 1.1) * TS + Y, pulse);
+    ctx.restore();
+  }
   if (myRoom?.rk === 'bar') drawBarFx(myRoom, X, Y, t);
   pfm('sunlight');
   if (!myRoom) { const hy = hgYard(); drawRain(t, hy); if (hy && Date.now() < hgFlash) { ctx.fillStyle = 'rgba(220,230,255,.4)'; ctx.fillRect(0, 0, VW, VH); } drawAtmos(t, night, A); if (A?.id === 'toxic') drawToxFog(t); }
@@ -2923,6 +3151,7 @@ function draw(t) {
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
+  if (!myRoom && drawArea?.id === 'town') { drawSmoke(X, Y, t); drawClouds(X, Y, night); }
   if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
   else if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('sky');
@@ -3460,7 +3689,7 @@ function rbResult(m) {
     if (e.dmg) { RB.shown[e.tgt] = Math.max(0, RB.shown[e.tgt] - e.dmg); rbShake(e.tgt, 'rbHit'); FX.play(e.crit ? 'bite' : 'fail'); if (navigator.vibrate) navigator.vibrate(e.crit ? 80 : 40); rbBars(); }
     if (e.heal) { RB.shown[e.tgt] += e.heal; rbShake(e.tgt, 'rbHeal'); rbBars(); }
     if (e.miss) FX.play('click');
-    if (e.win) FX.play('levelup'); if (e.lose) FX.play('fail');
+    if (e.win) FX.play('levelup'); if (e.lose) FX.play('lose');
   } }));
   if (m.st) RB.st = { ...RB.st, ...m.st };
   rbSay(lines, () => { if (m.end) setTimeout(() => { $('#rbWin')?.classList.add('hidden'); RB = null; }, 900); else rbMenu(); });
@@ -3525,10 +3754,16 @@ function misBox0(m, cd) {
 function paintMisChip() {
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
   const c = $('#misChip'), m = me?.mis;
+  if (!m && !me?.case && me?.sh) {   // 🔐 a Shadow letter: tapping opens it
+    const k = me.sh, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
+    c.classList.remove('hidden'); c.classList.toggle('late', l < 60);
+    const html = `${esc(`🔐 จดหมายจากเงา · ${k.decoded ? (k.ev.length ? 'สรุปคดี' : 'ไป' + k.place) : 'ถอดรหัส'} · ${tm}`)}`; if (c.innerHTML !== html) c.innerHTML = html;
+    document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; }); return;
+  }
   if (!m && me?.case) {   // 🕵️ a detective case: title, clues found and the clock; tapping opens the case board
     const k = me.case, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
     c.classList.remove('hidden'); c.classList.toggle('late', l < 45);
-    const html = `${esc(`🗂️ ${k.title} · เบาะแส ${k.clues.filter(q => q.found).length}/${k.clues.length} · ${tm}`)}<span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;
+    const html = `<span class="mcL">${esc(`🗂️ ${k.title}`)}</span><b class="mcT">${esc(` · เบาะแส ${k.clues.filter(q => q.found).length}/${k.clues.length} · ${tm}`)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;
     document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
     return;
   }
@@ -3550,12 +3785,13 @@ function paintMisChip() {
   if (cur?.k === 'work') extra = ` ${Math.floor(((misLive?.k === 'work' ? misLive.prog : cur.prog) || 0) / cur.sec * 100)}%`;
   if (cur?.k === 'escort' && misLive?.wait) extra = ' · รอด้วย!';
   c.classList.remove('hidden'); c.classList.toggle('late', left < 30);
-  const html = `${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}${extra} · ${tm}`)}<span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;
+  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(`${extra} · ${tm}`)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // the label shrinks first: % / time / ✕ always stay visible
   document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
 }
 setInterval(paintMisChip, 250);
 $('#misChip').onclick = () => {
   if (me?.case && !me.mis) return openPanel({ kind: 'detcase' });
+  if (me?.sh && !me.mis) return openPanel({ kind: 'shadow' });
   if (me?.cook && !me.mis) return toast('ทำทีละขั้น: 🧺 หยิบวัตถุดิบ → 🔪 สับ / 🍳 ผัด (ยืนทำ) → 🍲 ต้ม / 🔥 ย่าง (ทิ้งไว้ได้ ระวังไหม้) → 🍽️ โต๊ะจัดจาน → เสิร์ฟที่เคาน์เตอร์', '🍳');
   if (me?.mis) return openPanel({ kind: 'career' });
   const pk = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
@@ -3773,7 +4009,7 @@ const vis0 = q => areaOf(q.x, q.y)?.id === areaOf(P.get(myId)?.x, P.get(myId)?.y
 const PET_FACE_L = new Set(['rabbit', 'diamondham']);
 const PET_HOP = new Set(['rabbit', 'lop', 'chick', 'alienblob', 'frog', 'slime', 'sakurabun']), PET_FLOAT = new Set(['moonjelly', 'robodog', 'ghostcat', 'cloudsheep', 'ufo', 'phoenix']);   // side frames drawn facing left (the rest face right)
 function drawPet(q, X, Y, t) {
-  if (!PET_AT || !petImg) return;
+  if (!PET_AT || !petGet()) return;
   const meta = PET_AT.pets[q.id]; if (!meta) return;
   const C = PET_AT.cell, now0 = performance.now();
   const ow0 = P.get(q.owner);
@@ -3860,6 +4096,7 @@ function petBox(row) {
   PET_BOX.set(row, b); return b;
 }
 function drawPetIcon(c, id) {
+  if (!PET_AT || !petGet()) return c.isConnected && setTimeout(() => drawPetIcon(c, id), 300);   // pets.webp loads on first use (hatch pop-up may come first)
   const meta = PET_AT.pets[id]; if (!meta) return; const g = c.getContext('2d'), C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row);
   g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true;
   const k = Math.min(c.width * .72 / bw, c.height * .72 / bh);
@@ -3903,8 +4140,10 @@ function drawZombie(p, X, Y, t) {
 function myDim() {
   if (WW.ph === 'on') return (WW.me === 'wolf' || WW.me === 'alive' || !!specId) ? 1 : 0;
   if (ZN.ph === 'on') return (ZN.me === 'alive' || !!specId) ? 1 : 0;
+  if (cuDim()) return CU.me ? 1 : 0;
   return 0;
 }
+const cuDim = () => (CU.ph === 'play' || CU.ph === 'vote') && WW.ph !== 'on' && ZN.ph !== 'on';   // 🕵️ culprit game: players and non-players don't see each other
 function pDim(p) {
   if (!p) return 0;
   if (p.id === myId) return myDim();
@@ -3918,9 +4157,10 @@ function pDim(p) {
     if (p.npc) return -1;
     return ZN.aliveIds?.includes(p.id) ? 1 : 0;
   }
+  if (cuDim()) return p.npc ? -1 : CU.ids?.includes(p.id) ? 1 : 0;
   return 0;
 }
-function inMyDim(p) { if (WW.ph !== 'on' && ZN.ph !== 'on') return true; const d = pDim(p); return d < 0 || d === myDim(); }
+function inMyDim(p) { if (WW.ph !== 'on' && ZN.ph !== 'on' && !cuDim()) return true; const d = pDim(p); return d < 0 || d === myDim(); }
 let zGroanT = 0;
 function drawZDecals(X, Y, t, A) {
   if (ZN.ph === 'on' && myDim() !== 1) return;
@@ -4023,6 +4263,68 @@ function wwMsg(m) {
   WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) };
   if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000); }
   if (m.ph === 'on' && was === 'warn' && m.me === 'alive') wwCard(`<div style="font-size:56px">🐺</div><b>${esc(m.wname)} คือหมาป่า!</b><p>วิ่งหนีอย่าให้โดนตัว รอดถึงเช้า = ได้รางวัลเต็ม</p>`, 'warn', 3000);
+}
+// 🕵️ ใครคือคนร้าย (server/culprit.js): rules paper, role card, bar, vote list, 💎/🧩 on the map
+let CU = { ph: 'off' }, cuSkip = 0, cuRead = 0;
+const CU_RULES = `<div class="t">📜 ใครคือคนร้าย — กติกา</div>
+<p><b>🎭 บทของคุณ</b><br>• ตอนเริ่ม ทุกคนได้การ์ดลับ 1 ใบ เห็นแค่ตัวเอง<br>• 🔍 ชาวเมือง (คนส่วนใหญ่) / 🤫 คนร้าย (1 คน ต่อผู้เล่นทุก 10 คน)<br>• พูดอะไรก็ได้ คนร้ายโกหกได้!</p>
+<p><b>⏱ เล่น 3 รอบ</b> · รอบละ 5 นาที + โหวต 30 วินาที</p>
+<p><b>🔍 ถ้าคุณเป็นชาวเมือง</b><br>1. เดินเก็บเบาะแส 🧩 ที่เรืองแสงทั่วเมือง เช่น "คนร้ายมีอาชีพตำรวจ"<br>2. เห็น 👀 "มีคนทำอะไรแปลก ๆ ใกล้คุณ" = คนร้ายอยู่ใกล้!<br>3. ตอนโหวต คุยกันในแชท แล้วโหวตคนที่สงสัยที่สุด</p>
+<p><b>🤫 ถ้าคุณเป็นคนร้าย</b><br>1. ไปยืนนิ่งที่ 💎 3 วินาที = ขโมยได้ 1 ชิ้น<br>2. ระวัง! คนที่อยู่ใกล้ 3 ช่องจะรู้ว่ามีคนทำอะไรแปลก ๆ<br>3. ทำตัวเนียน เก็บเบาะแสเหมือนชาวเมือง และโหวตคนอื่นเบี่ยงความสงสัย</p>
+<p><b>🗳️ การโหวต</b><br>• โหวตได้รอบละ 1 ครั้ง · โหวตตัวเองไม่ได้ · ไม่โหวตก็ได้<br>• คนได้โหวตมากสุดโดนจับ แล้วเฉลยทันทีว่าใช่คนร้ายไหม<br>• คะแนนเท่ากัน = ไม่มีใครโดนจับ<br>• คนโดนจับออกจากเกม แต่ดูต่อได้ (ห้ามบอกใบ้!)</p>
+<p><b>🏆 ใครชนะ</b><br>• 🔍 ชาวเมือง: จับคนร้ายได้ครบ<br>• 🤫 คนร้าย: รอดครบ 3 รอบ หรือขโมยครบ 💎 5 ชิ้น หรือชาวเมืองเหลือเท่าคนร้าย</p>
+<p><b>🎁 รางวัล</b> (ส่งทางจดหมาย ✉️)<br>• ชาวเมืองชนะ 300 LC · คนร้ายชนะ 800 LC<br>• โหวตถูกตัวคนร้าย +100 LC ต่อครั้ง<br>• ฝั่งแพ้ 80 LC (ต้องเก็บเบาะแสหรือขโมยได้อย่างน้อย 1)<br>• รับรางวัลได้วันละ 1 เกม</p>
+<p><b>⚠️ ห้าม</b><br>• ใช้หลายบัญชีเล่นเกมเดียวกัน<br>• ออกเกมกลางคัน = ไม่ได้รางวัล</p>`;
+function cuSheet(html, btns) {
+  $('#cuSheet')?.remove();
+  const d = document.createElement('div'); d.id = 'cuSheet';
+  d.innerHTML = `<div class="cuPaper">${html}<div class="btns"></div></div>`;
+  for (const [label, cls, fn] of btns) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => { FX.play('click'); d.remove(); fn?.(); }; d.querySelector('.btns').appendChild(b); }
+  document.body.appendChild(d); if (joy) joyEnd(); keysUp();
+}
+const cuRules = (join) => cuSheet(CU_RULES, join ? [['อ่านแล้ว เข้าใจ ✅ เข้าร่วม', 'primary', () => { cuRead = 1; cuSkip = 0; send({ t: 'cujoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { cuSkip = 1; send({ t: 'cujoin', ok: 0 }); }]] : [['ปิด', 'primary']]);
+function cuNotes() {
+  const n = CU.notes || [];
+  cuSheet(`<div class="t">🧩 เบาะแสของคุณ</div>${n.length ? n.map(s => `<p>• ${esc(s)}</p>`).join('') : '<p>ยังไม่มีเบาะแส เดินเก็บ 🧩 ที่เรืองแสงในเมือง</p>'}<p><small>💎 ถูกขโมยแล้ว ${CU.stolen || 0}/${CU.need || 5}</small></p>`, [['📜 ดูกติกา', '', () => cuRules(0)], ['ปิด', 'primary']]);
+}
+function cuVote() {
+  const L = (CU.players || []).filter(([id]) => id !== myId);
+  cuSheet(`<div class="t">🗳️ โหวตจับคนร้าย (รอบ ${CU.round}/${CU.rounds})</div><p><small>โหวตได้ครั้งเดียว · ไม่โหวตก็ได้ · คะแนนเท่ากัน = ไม่มีใครโดนจับ</small></p><div class="cuVL"></div>`, [['ยังไม่โหวต', '']]);
+  const box = $('#cuSheet .cuVL');
+  for (const [id, nm] of L) { const b = document.createElement('button'); b.textContent = `🫵 ${nm}${(CU.mates || []).includes(id) ? ' 🤫' : ''}`; b.className = CU.vote === id ? 'good' : ''; b.disabled = !!CU.vote;
+    b.onclick = () => { FX.play('click'); send({ t: 'cuvote', id }); $('#cuSheet')?.remove(); }; box.appendChild(b); }
+}
+function cuMsg(m) {
+  if (m.t === 'curole') { FX.play('alarm'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); return wwCard(m.crook ? `<div style="font-size:60px">🤫</div><b>คุณคือคนร้าย!</b><p>ไปยืนนิ่งที่ 💎 3 วินาทีเพื่อขโมย อย่าให้ใครจับได้${m.n > 1 ? ` (มีคนร้าย ${m.n} คน เพื่อนมี 🤫 ในรายชื่อโหวต)` : ''}</p>` : `<div style="font-size:60px">🔍</div><b>คุณคือชาวเมือง</b><p>เก็บเบาะแส 🧩 แล้วโหวตจับคนร้ายให้ได้ (มีคนร้าย ${m.n} คน)</p>`, '', 5000); }
+  if (m.t === 'cureveal') { FX.play(m.crook ? 'levelup' : 'fail'); return wwCard(`<div style="font-size:52px">${m.crook ? '🚔' : '😱'}</div><b>${esc(m.txt)}</b>`, '', 3500); }
+  const was = CU.ph; CU = { ...m, endT: performance.now() + (m.left || 0) };
+  if (m.ph === 'warn' && was !== 'warn' && !me?.guest) { cuSkip = 0; FX.play('alarm'); cuRules(1); }
+  if (m.ph === 'vote' && was !== 'vote' && m.me && m.me !== 'out') { FX.play('alarm'); cuVote(); }
+  if (m.ph === 'off' && was !== 'off') { $('#cuSheet')?.remove(); if (m.fin) { const won = (m.fin.w === 'crook') === (m.fin.mine === 'crook'); FX.play(won ? 'levelup' : 'chime'); cuSheet(`<div class="t">${won ? '🎉 ฝั่งคุณชนะ!' : '😢 ฝั่งคุณแพ้'}</div><p>${esc(m.fin.txt)}</p><p><small>รางวัลส่งไปที่จดหมาย ✉️</small></p>`, [['ปิด', 'primary']]); } }
+  cuHud();
+}
+function cuHud() {
+  let el = $('#cuBar');
+  if (CU.ph === 'off' || (CU.ph === 'warn' && cuSkip && !CU.joined) || (CU.ph !== 'warn' && !CU.me)) { el?.classList.add('hidden'); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'cuBar'; document.body.appendChild(el); el.onclick = () => { FX.play('click'); CU.ph === 'warn' ? cuRules(!CU.joined) : CU.ph === 'vote' && CU.me !== 'out' && !CU.vote ? cuVote() : cuNotes(); }; }
+  const left = Math.max(0, Math.ceil((CU.endT - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const title = CU.ph === 'warn' ? `ใครคือคนร้าย เริ่มใน ${mm}` : CU.ph === 'vote' ? `🗳️ โหวต! ${mm}` : `รอบ ${CU.round}/${CU.rounds} · ${mm}`;
+  const sub = CU.ph === 'warn' ? (CU.joined ? `✅ เข้าร่วมแล้ว (${CU.nj} คน) · แตะดูกติกา` : 'แตะเพื่ออ่านกติกาและเข้าร่วม') : CU.me === 'out' ? '👻 คุณโดนจับแล้ว ดูต่อได้ ห้ามบอกใบ้' :
+    `${CU.me === 'crook' ? '🤫 คุณคือคนร้าย' : '🔍 คุณคือชาวเมือง'} · 💎 ${CU.stolen}/${CU.need} · 🧩 ${(CU.notes || []).length} · แตะดู${CU.ph === 'vote' && !CU.vote ? 'รายชื่อโหวต' : 'เบาะแส'}`;
+  el.classList.remove('hidden'); el.classList.toggle('warn', CU.ph === 'vote');
+  el.innerHTML = `<span style="font-size:22px">🕵️</span><div><b>${title}</b><small>${esc(sub)}</small></div>`;
+}
+setInterval(() => { if (CU.ph !== 'off') cuHud(); }, 500);
+function cuEnts(ents, vis) {
+  if (CU.ph !== 'play' || !CU.me) return;
+  for (const [x, y] of CU.gems || []) if (vis(x, y, 2)) ents.push([y, 41, { draw(X, Y, t) { cuMark(x * TS + X, y * TS + Y, t, '💎', '#5fd3ff'); } }]);
+  for (const [x, y] of CU.clues || []) if (vis(x, y, 2)) ents.push([y, 41, { draw(X, Y, t) { cuMark(x * TS + X, y * TS + Y, t, '🧩', '#ffd24a'); } }]);
+}
+function cuMark(cx, cy, t, em, col) {
+  const b = Math.sin(t / 300 + cx) * TS * .06;
+  ctx.save(); ctx.globalAlpha = .35 + .2 * Math.sin(t / 250); ctx.fillStyle = col;
+  ctx.beginPath(); ctx.ellipse(cx, cy, TS * .42, TS * .2, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.font = `${Math.round(TS * .62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(em, cx, cy - TS * .45 + b); ctx.restore();
 }
 function wwHud(el) {
   if ((WW.ph === 'warn' && wwSkip && !WW.joined) || (WW.ph === 'on' && WW.me === 'out' && !specId)) { el.classList.add('hidden'); return; }
@@ -4260,14 +4562,21 @@ function _auPetal(x, y, sz, rot, al) {
   ctx.bezierCurveTo(sz * .8, -sz * .9, sz * .95, sz * .2, 0, sz * .85);
   ctx.fill(); ctx.restore();
 }
+// ⚡ aura pictures drawn once per tile size, then only stamped (was ~4 ms a frame on a phone)
+const _auC = {};
+function _auImg(k, w, h, draw) {
+  const z = TS * DPR, c = _auC[k]; if (c && c.z === z) return c.cv;
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(w * DPR); cv.height = Math.ceil(h * DPR);
+  const g = cv.getContext('2d'); g.scale(DPR, DPR); draw(g); _auC[k] = { z, cv }; return cv;
+}
 function _auCoin(x, y, r, spin, al) {
-  const sx = Math.max(.18, Math.abs(Math.cos(spin)));
-  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1); ctx.globalAlpha = al;
-  ctx.fillStyle = '#d48806'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
-  ctx.fillStyle = '#ffd94a'; ctx.beginPath(); ctx.arc(0, 0, r * .82, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#fff5b8'; ctx.lineWidth = Math.max(1, r * .16); ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, 7); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-r * .25, -r * .25, r * .22, r * .12, -.6, 0, 7); ctx.fill();
-  ctx.restore();
+  const R = TS * .18, im = _auImg('coin', R * 2, R * 2, g => {
+    g.translate(R, R); g.fillStyle = '#d48806'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+    g.fillStyle = '#ffd94a'; g.beginPath(); g.arc(0, 0, R * .82, 0, 7); g.fill();
+    g.strokeStyle = '#fff5b8'; g.lineWidth = Math.max(1, R * .16); g.beginPath(); g.arc(0, 0, R * .55, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(-R * .25, -R * .25, R * .22, R * .12, -.6, 0, 7); g.fill();
+  }), sx = Math.max(.18, Math.abs(Math.cos(spin)));
+  const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * al; ctx.drawImage(im, x - r * sx, y - r, r * 2 * sx, r * 2); ctx.globalAlpha = a0;
 }
 function drawWalkAuraBack(p, px, py, X, Y, t) {
   const au = p.au; if (!au || p.npc || p._disg) return;
@@ -4297,12 +4606,31 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
         ctx.fillStyle = `rgba(255,252,180,${(life * .85).toFixed(2)})`; ctx.beginPath(); ctx.arc(qx, qy, TS * .08 * life, 0, 7); ctx.fill();
       } else if (au === 'sparkle') {
         _auStar4(qx, qy, TS * .17 * life, q.s + age * 2, `rgba(95,235,255,${(life * .85).toFixed(2)})`);
-      } else if (au === 'coin') {
-        _auStar4(qx, qy + age * TS * .12, TS * .13 * life, q.s, `rgba(255,215,70,${(life * .8).toFixed(2)})`);
+      } else if (au === 'coin') {   // 🪙 coins dropped behind you bounce and glint
+        const bz = Math.abs(Math.sin(age * 7 + q.s)) * TS * .16 * life;
+        _auCoin(qx, qy + age * TS * .2 - bz, TS * .12 * (.6 + life * .4), q.s + t / 120, life);
+        if ((q.s * 10 | 0) % 2) _auStar4(qx + TS * .1, qy - bz - TS * .1, TS * .12 * life, q.s, `rgba(255,248,200,${(life * .9).toFixed(2)})`);
       }
     }
   }
   const pulse = 1 + Math.sin(t / 340) * .07, rx = TS * .54 * pulse, ry = TS * .2 * pulse;
+  if (au === 'coin') {   // 👑 the priciest aura: a turning golden sunburst + glow under the feet
+    const F = TS * 1.15, sun = _auImg('sun', F * 2, F * 2, g => {
+      g.translate(F, F); const gr = g.createRadialGradient(0, 0, 0, 0, 0, TS * 1.1); gr.addColorStop(0, 'rgba(255,230,120,.55)'); gr.addColorStop(.5, 'rgba(255,190,40,.22)'); gr.addColorStop(1, 'rgba(255,170,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, TS * 1.1, 0, 7); g.fill();
+      for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = `rgba(255,215,90,${i % 2 ? .18 : .32})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(TS * (i % 2 ? .8 : 1.15), -TS * .09); g.lineTo(TS * (i % 2 ? .8 : 1.15), TS * .09); g.fill(); }
+    });
+    ctx.save(); ctx.translate(px, py); ctx.scale(pulse, .36 * pulse); ctx.rotate(t / 1600); ctx.drawImage(sun, -F, -F, F * 2, F * 2); ctx.restore();
+    // ✨ a god's halo: a glowing golden wheel turning behind the body
+    const hy = py - TS * 1.15, R = TS * 1.0, H = R * 1.25, halo = _auImg('halo', H * 2, H * 2, g => {
+      g.translate(H, H); const hg = g.createRadialGradient(0, 0, 0, 0, 0, H);
+      hg.addColorStop(0, 'rgba(255,240,170,.5)'); hg.addColorStop(.55, 'rgba(255,205,60,.28)'); hg.addColorStop(1, 'rgba(255,180,0,0)');
+      g.fillStyle = hg; g.beginPath(); g.arc(0, 0, H, 0, 7); g.fill();
+      for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = `rgba(255,235,150,${i % 2 ? .14 : .26})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(R * 1.15, -TS * .05); g.lineTo(R * 1.15, TS * .05); g.fill(); }
+      g.strokeStyle = 'rgba(255,214,80,.6)'; g.lineWidth = Math.max(1.5, TS * .05); g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
+    });
+    ctx.save(); ctx.translate(px, hy); ctx.rotate(-t / 3000); ctx.drawImage(halo, -H, -H, H * 2, H * 2); ctx.restore();
+  }
   const col = au === 'sakura' ? '255,130,185' : au === 'firefly' ? '205,255,105' : au === 'sparkle' ? '95,230,255' : au === 'coin' ? '255,200,50' : null;
   const h0 = (t * .14) % 360;
   ctx.fillStyle = col ? `rgba(${col},.22)` : `hsla(${h0},95%,65%,.24)`;
@@ -4339,11 +4667,17 @@ function drawWalkAuraFront(p, px, py, t) {
       const a = baseT * 2.1 + i * 2.09;
       _auStar4(px + Math.cos(a) * TS * .52, py - TS * (.38 + i * .28) + Math.sin(a * 2) * TS * .08, TS * .17, a, `hsla(${(baseT * 140 + i * 120) % 360},95%,68%,.9)`);
     }
-  } else if (au === 'coin') {
-    for (let i = 0; i < 3; i++) {
-      const ph = (baseT * .85 + i * .33) % 1, a = i * 2.09 + baseT * 1.1;
-      const al = ph < .15 ? ph / .15 : ph > .8 ? (1 - ph) / .2 : 1;
-      _auCoin(px + Math.cos(a) * TS * (.36 + ph * .22), py - TS * (.25 + ph * 1.0), TS * .13, baseT * 6 + i * 1.3, al * .92);
+  } else if (au === 'coin') {   // 👑 coins gush up from the feet and rain back down, golden rings rise, glints around the head
+    for (let i = 0; i < 2; i++) {
+      const ph = (baseT * .7 + i * .5) % 1;
+      ctx.strokeStyle = `rgba(255,214,80,${((1 - ph) * .7).toFixed(2)})`; ctx.lineWidth = Math.max(1.5, TS * .06 * (1 - ph));
+      ctx.beginPath(); ctx.ellipse(px, py - TS * ph * 1.5, TS * (.55 - ph * .15), TS * (.2 - ph * .05), 0, 0, 7); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const tw = Math.pow(Math.max(0, Math.sin(baseT * 4.2 + i * 1.9)), 3); if (tw < .1) continue;
+      const a = i * 1.57 + baseT * .8;
+      _auStar4(px + Math.cos(a) * TS * .5, py - TS * (1.1 + (i % 2) * .35) + Math.sin(a) * TS * .1, TS * .24 * tw, a, `rgba(255,240,170,${tw.toFixed(2)})`);
     }
   }
   ctx.restore();
@@ -4361,7 +4695,8 @@ function drawPlayer(p, X, Y, t) {
   if (!chImg) return drawPlayerPixel(p, X, Y, t);
   const snap = v => Math.round(v * DPR) / DPR;
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
-  const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32);
+  const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32) - (p.fl && !fo ? TS * (.8 + Math.sin(t / 260) * .08) : 0);
+  if (p.fl && !fo) { const gy = py0 + TS * (.8 + Math.sin(t / 260) * .08); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(px0, gy, TS * .3, TS * .1, 0, 0, 7); ctx.fill(); ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🔥', px0, py0 + TS * .32); }   // 🔥 admin flying
   if (p.au && !fo) drawWalkAuraBack(p, px0, py0, X, Y, t);
   if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const pose = p.pose, lying = pose === 'bed' || pose === 'hosp' || pose === 'veg', sitting = pose === 'seat' || pose === 'chair' || pose === 'rest' || pose === 'beg' || pose === 'jail' || pose === 'study' || !!fo?.sit;
@@ -4383,16 +4718,17 @@ function drawPlayer(p, X, Y, t) {
   let px = px0, py = py0;
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
-  if (!fo?.high && !fo?.swim) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(px, py, TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32), TS * .11, 0, 0, 7); ctx.fill(); }
+  if (!fo?.high && !fo?.swim) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); sunShadow(px, py, TS * 1.5, rx); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
+  if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, performance.now(), RV ? (view === 'side' ? 1.25 : .8) : 0);   // 🏛️ the elected mayor: gold ring + gold flames
   const fk = fo && fo.s.k, fcol = fo && (fo.car || RIDE_COL[(+String(p.fn).split(':')[1] || 0) % RIDE_COL.length]);
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (RV) {
-    const top0 = py - (RV.kind !== 'moto' ? vehH(p.veh, view) + TS * (RV.kind === 'heli' ? 1.35 : .15) : H * .97 + TS * (p.veh === 'escoot' ? .12 : p.veh === 'sleigh' ? .55 : .32));
-    drawRide(p, RV, px, py, k, view, dir); nameAndBubble(p, px, top0, p.id === myId, t);
-    [...P.values()].filter(o => o.ps === p.id).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
+    const top0 = py - (RV.mount && SEAT_IN[p.veh] ? TS * .19 + (SEAT_IN[p.veh][view] || SEAT_IN[p.veh].side)[1] * vehH(p.veh, view) + H * .97 : RV.kind !== 'moto' ? vehH(p.veh, view) + TS * (RV.kind === 'heli' ? 1.35 : .15) : H * .97 + TS * (p.veh === 'escoot' ? .12 : p.veh === 'sleigh' ? .55 : .32));
+    VEH_HUE = p.vc || 0; drawRide(p, RV, px, py, k, view, dir); VEH_HUE = 0; nameAndBubble(p, px, top0, p.id === myId, t);
+    (PAX.get(p.id) || []).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
   }
-  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
+  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying && !p.crowd, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
   ctx.save();
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
@@ -4404,7 +4740,9 @@ function drawPlayer(p, X, Y, t) {
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (aura) drawAura(px, py, H, now0, true, gold);
-  if ((p.of === 'alien' || p.of === 'alien2') && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
+  if (p.of === 'winter' && !lying && !fo) winterSnow(px, py, H, now0, +p.id || 0);   // ❄️ knit winter outfit: snow falls around the wearer
+  if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, now0, 0, true);   // 🏛️ the front flames over the body
+  if ((p.of === 'alien' || p.of === 'alien2') && !p.crowd && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
   if (!lying && !sitting && !fo) drawFTool(p, px, py, H, dir);
   const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
   if (umb) drawUmbrella(px, py - H * .97 - bob + (sitting ? H * .19 : 0), H, p.id, now0, p.id === myId ? me?.umbc ?? -1 : p.um > 1 ? p.um - 2 : -1);   // ☂️ in the rain (the name tag moves up above it)
@@ -4962,10 +5300,11 @@ function hgScare() {
 { const st = document.createElement('style'); st.textContent = '@keyframes hgScare{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1.15) rotate(-2deg)}100%{opacity:0;transform:scale(1.4)}}'; document.head.appendChild(st); }
 let hgFlick = 0, hgNextFright = 0, hgBeat = 0, hgDashT = 0;
 let hgSt = null;
-const hgYard = () => { const m = P.get(myId), s = hgSt || (hgSt = G && STN('haunt')); return !!(m && s && areaOf(m.x, m.y)?.id === 'temple' && Math.hypot(m.x - s.x, m.y - s.y) < 10); };
-let hgThunder = 0, hgChant = 0, hgFlash = 0;
+const hgYard = () => { const m = P.get(myId), s = hgSt || (hgSt = G && STN('haunt')); return !!(m && s && areaOf(m.x, m.y)?.id === 'temple' && Math.hypot(m.x - s.x, m.y - s.y) < 6); };
+let hgThunder = 0, hgChant = 0, hgFlash = 0, hgHint = 0;
 setInterval(() => {   // 4 Hz: rain, chanting, thunder, heartbeat + the odd fright while you are inside
-  const inH = hgIn(), t0 = Date.now(); try { FX.rain(inH || hgYard()); } catch { }
+  const inH = hgIn(), t0 = Date.now(), hy = hgYard(); try { FX.rain(inH || hy); } catch { }
+  if (hy && !inH && !hgHint && wd?.ev?.id !== 'rain') { hgHint = 1; toast('🏚️ หน้าบ้านผีสิงฝนตกฟ้าร้องอยู่ตลอด เดินห่างออกมาแล้วฝนจะหยุดเอง', '🌧️'); }   // players thought the temple weather was broken
   if (inH || hgYard()) {
     if (!hgThunder) hgThunder = t0 + 15e3 + Math.random() * 20e3;
     if (t0 > hgThunder) { hgThunder = t0 + 25e3 + Math.random() * 35e3; hgFlash = t0 + 160; FX.play('thunder'); }
@@ -5020,6 +5359,8 @@ function hgCall(m) {
   const b = document.createElement('button'); b.id = 'hgCallB'; b.textContent = '👻 ไปบ้านผีสิง';
   b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);z-index:40;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
   b.textContent = '👻 เข้าคิวเลย (พาไปเอง)'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบ 2 คนนับถอยหลังแล้วพาเข้าบ้าน (กด ❌ ยกเลิกได้)', '🏚️'); };
+  const x = document.createElement('span'); x.textContent = '✕'; x.style.cssText = 'margin-left:10px;padding:0 4px;border-left:1px solid #b06ad0;padding-left:9px;opacity:.85';   // ✕ close without joining
+  x.onclick = e => { e.stopPropagation(); FX.play('click'); b.remove(); }; b.appendChild(x);
   document.body.appendChild(b); setTimeout(() => b.remove(), 45000);
 }
 // ⏳ waiting to go in: a countdown with a cancel button, wherever you are in town
@@ -5054,7 +5395,7 @@ function hgHtml(st) {
         : `<div class="jobbox" style="margin:8px 0"><b>👥 ตั้งตี้บ้านผีสิงเอง (2–3 คน)</b><div class="rowf" style="margin-top:6px">${B('➕ สร้างห้องตี้', { t: 'haunt', op: 'pcreate' }, 'good')}<input id="hgCodeIn" inputmode="numeric" maxlength="4" placeholder="รหัส 4 หลัก" style="width:96px">${B('🔑 เข้าตี้', { fn: 'hgJoinCode' }, 'primary')}</div></div>`;
   return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><img src="assets/haunt_banner.webp?v=1" alt="" style="width:100%;border-radius:10px;image-rendering:pixelated;margin:4px 0">
     <div class="sub">🗝️ หากุญแจ 3 + ของทำพิธี 4 → 🕯️ ทุกคนยืนบนเทียนในห้องตั้งศพ → 🚪 หนีออกประตูหน้า · ${L.mins} นาที</div>
-    <div class="jobbox">😱 โดนจับ = ขวัญหนี ให้เพื่อนมาผูกข้อมือ · 📜 เจอผ้ายันต์กันจับได้ 1 ครั้ง · 🙏 ห้องตั้งศพผีเข้าไม่ได้<br>💰 ทีม ${money(L.win[0])}–${money(L.win[1])} (ค่าเข้า ${money(L.fee)}) · คนเดียว ${money(L.soloWin?.[0] || 0)}–${money(L.soloWin?.[1] || 0)} ฟรี · วันละ ${L.perDay} รอบ (${L.n}/${L.perDay})${L.best ? `<br>⏱️ สถิติทีมของคุณ ${mm(L.best)} นาที` : ''}</div>
+    <div class="jobbox">😱 โดนจับ = ขวัญหนี ให้เพื่อนมาผูกข้อมือ · 📜 เจอผ้ายันต์กันจับได้ 1 ครั้ง · 🙏 ห้องตั้งศพผีเข้าไม่ได้<br>💰 ทีม ${money(L.win[0])}–${money(L.win[1])} (ค่าเข้า ${money(L.fee)}) · คนเดียว ${money(L.soloWin?.[0] || 0)}–${money(L.soloWin?.[1] || 0)} ฟรี<br>🏆 ได้เงินวันละ ${L.perDay} รอบแรก (${Math.min(L.n, L.perDay)}/${L.perDay}) · ครบแล้วเล่นต่อได้ฟรี ไม่จำกัด${L.best ? `<br>⏱️ สถิติทีมของคุณ ${mm(L.best)} นาที` : ''}</div>
     ${ptBox}
     <div class="sub">คิวสุ่ม: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนนับถอยหลัง 10 วิ · บ้านว่าง ${L.free}/3</div>
     ${L.inQ || L.sl ? B('❌ ยกเลิก', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big') + B('🕯️ เล่นคนเดียว', { t: 'act', st, a: 'solo' })}
@@ -5063,9 +5404,9 @@ function hgHtml(st) {
 setInterval(function townBtn() {   // 🏙️ in the village / the temple grounds: a 'back to town' button right under the phone
   const m = myId != null && P.get(myId), A = m && areaOf(m.x, m.y), g = A && A.id !== 'toxic' && !roomOf(m.x, m.y) && G.stations.find(s => s.type === 'gate' && s.area === A.id && /^town_from_/.test(s.to || ''));   // ☠️ toxic forest: walk out yourself
   let b = $('#townBtn'); if (!g) { b?.classList.add('hidden'); return; }
-  if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); }
-  const r = $('#phoneBtn')?.getBoundingClientRect(); if (r) { b.style.top = r.bottom + 8 + 'px'; b.style.left = r.left + r.width / 2 + 'px'; }
-  b.onclick = () => { FX.play('click'); doAct(g.id, 'go'); }; b.classList.remove('hidden');
+  if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); makeDrag(b, 'lt_townbtn'); }
+  const r = !b.style.getPropertyPriority('left') && $('#phoneBtn')?.getBoundingClientRect(); if (r) { b.style.top = r.bottom + 8 + 'px'; b.style.left = r.left + r.width / 2 + 'px'; }
+  b.onclick = () => { FX.play('click'); doAct(g.id, 'go'); }; if (b.classList.contains('hidden')) { b.classList.remove('hidden'); b._fit?.(); }
 }, 500);
 function spiritBtn() {   // a talk button when you stand by a ghost (seers) or by the black shaman (virtue -1000)
   const m = P.get(myId); let b = $('#spiritBtn'), act = null;
@@ -5116,7 +5457,7 @@ function drawShaman(X, Y, t) {
     for (let k = 0; k < 4; k++) { const ph = (t / 2600 + k / 4) % 1; ctx.globalAlpha = (1 - ph) * .22; ctx.fillStyle = '#8a1420'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 700 + k * 1.7) * w * .35, py - h * (.15 + ph * .8), u * (.12 + ph * .18), 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // drifting smoke
     const nm = 'หมอผีสายดำ', fs = Math.max(10, Math.round(u * .28)); ctx.font = `bold ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const nw = textW(nm) + 14, ny = py - h - fs * .2; ctx.fillStyle = 'rgba(30,6,10,.82)'; ctx.beginPath(); ctx.roundRect(px - nw / 2, ny - fs * .75, nw, fs * 1.5, fs * .75); ctx.fill();
-    ctx.shadowColor = '#ff2a3a'; ctx.shadowBlur = 8; ctx.fillStyle = '#ff4a55'; ctx.fillText(nm, px, ny + 1); ctx.shadowBlur = 0;
+    if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = '#ff2a3a'; ctx.shadowBlur = 8; } ctx.fillStyle = '#ff4a55'; ctx.fillText(nm, px, ny + 1); ctx.shadowBlur = 0;
     ctx.globalAlpha = .35 + Math.sin(t / 300) * .15; ctx.fillStyle = '#7a1e2a'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 500) * u * .5, py - h * .55 + Math.cos(t / 400) * u * .3, u * .07, 0, 7); ctx.fill(); ctx.globalAlpha = 1;   // a dark wisp circling him
   }
   if (s.say && performance.now() / 1000 < s.st) chatOnly({ bubble: s.say, bt: performance.now() + 1 }, px, py - h - u * .55, t);
@@ -5124,6 +5465,7 @@ function drawShaman(X, Y, t) {
 function crowdEnts(A, ents, vis) {
   const L = CROWD[A.id] || crowdMake(A), now0 = performance.now(), dt = Math.min(.1, (now0 - (CROWD['t' + A.id] || now0)) / 1000); CROWD['t' + A.id] = now0;
   for (const m of L) {
+    if (m.crowd && m.of !== 'alien' && m.of !== 'alien2') m.of = m.id.charCodeAt(m.id.length - 1) % 2 ? 'alien' : 'alien2';   // 👽 nameless townsfolk wear the green / purple alien suit (no aura: see drawPlayer)
     if (m.path) {
       if (m.wait > 0) m.wait -= dt;
       else { const [tx, ty] = m.path[m.i], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
@@ -5498,8 +5840,8 @@ function buildStaff() {
     if (s) { const n = { id: 'guide', staff: 1, guide: 1, career: '', c: '', of: '', g: 'f', name: 'พี่ฟ้า (จุดแนะนำเมือง)', short: 'พี่ฟ้า', st: s.id, lk: { hair: 'black', shirt: 'yellow', pants: 'blue' },
       x: s.x, y: s.y - .35, rx: s.x, ry: s.y - .35, f: 6, dz: [], line: () => ` ${GUIDE_HI[Math.floor(performance.now() / 9000) % GUIDE_HI.length]}`, greetT: 0, icon: '💁' };
       STAFF.push(n); STAFF_AT[s.id] = n; } }
-  { const s = G.stations.find(x => x.id === 'staff_doctor');   // 🧓 ลุงสมชาย recovering next to หมอแพร: shown once her story is done (the server lists him in FOLKS then)
-    if (s) { const x = s.x + 1.2, y = s.y - .35; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'silver', shirt: 'white', pants: 'gray' },
+  { const s = G.stations.find(x => x.id === 'staff_doctor');   // 🧓 ลุงสมชาย recovering in the aisle in front of หมอแพร (not on bed 1: its ring took the button): shown once her story is done (the server lists him in FOLKS then)
+    if (s) { const x = s.x + .9, y = s.y + 1.5; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'silver', shirt: 'white', pants: 'gray' },
       x, y, rx: x, ry: y, f: 6, dz: [], line: () => ` ${SOM_HI[Math.floor(performance.now() / 9000) % SOM_HI.length]}`, greetT: 0 }); } }
   // shopkeepers: stand by their counter; talking to them is the same as using the place
   for (const d of KEEPERS) {
@@ -5539,7 +5881,7 @@ const KEEPERS = [   // shopkeepers, each matching their painted portrait (NPC_FA
 ];
 function staffGreet(n) {
   const t = performance.now(); if (t - n.greetT < 20000) return;
-  n.greetT = t; if (n.his) n.cur = n.his[Math.floor(Math.random() * n.his.length)]; n.bubble = me?.crook ? SARC_OPEN[Math.random() * SARC_OPEN.length | 0].replace(/^\[\w\]/, '') : n.line(me).trim(); n.bt = t + 5000;
+  n.greetT = t; if (n.his) n.cur = n.his[Math.floor(Math.random() * n.his.length)]; n.bubble = me?.crook ? SARC_OPEN[Math.random() * SARC_OPEN.length | 0].replace(/^\[\w\]/, '') : n.line(me).trim(); if (!me?.crook && P.get(myId)?.mayo && Math.random() < .6) n.bubble = MAYOR_HI[Math.random() * MAYOR_HI.length | 0]; n.bt = t + 5000;   // 🏛️ the town greets its mayor
 }
 $('#keyHint').onclick = () => { FX.play('click'); openPanel({ kind: 'keys' }); };
 let NAME_MODE = 'all'; try { NAME_MODE = localStorage.getItem('lt_names') || 'all'; } catch { }
@@ -5562,6 +5904,7 @@ function tagSpread(q) {
   }
 }
 function nameAndBubble(...a) { if (NAMEQ) NAMEQ.push([a, ctx.globalAlpha]); else nameAndBubble0(...a); }
+let MYTAG = 0;   // screen y of the top of your own name/title stack
 function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p._disg) return;   // 🎭 a disguised human shows no name and no chat
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
@@ -5569,9 +5912,9 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };
   const icon = p.red ? '🦹' : p.umb ? '☂️' : p.keeper ? p.icon : p.c === 'waiter' ? '🍽️' : p.staff || p.wk ? CAREER_ICON(p.c) || '💬' : p.npc ? '🏘️' : CAREER_ICON(p.c);
   const admTag = p.adm && !p.ap;   // an admin can switch the coloured name tag off (God panel)
-  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? '👑' + p.vl : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
+  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? (admTag ? '👑' + p.vl : '\u0001') : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
   if (admTag) premiumName(label, px, top - TS * .22, t);
-  else sign(label, px, top - TS * .22, { size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
+  else sign(label, px, top - TS * .22, { vl: p.vl, vg: p.vg, size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
   if (p.afk) sign('💤 ไม่อยู่', px, top + TS * .12, { size: TS * .2, bg: 'rgba(60,60,80,.85)' });
   // stack the labels from their real pixel sizes so they never overlap: name → gang tag → title, 3px apart
   const nY = top - TS * .22, nFs = Math.max(10, Math.round(TS * (admTag ? .29 : .27))), GAP = 3;
@@ -5580,14 +5923,15 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (GT) { const gFs = Math.max(10, Math.round(TS * .22)), gh = gFs * 1.3, gy = yTop - GAP - gh / 2, lt = /e8c83a|e8913a/.test(p.gg[2]); sign(`${p.gg[0]} ${p.gg[1]}`, px, gy, { size: gFs, h: gh, bg: p.gg[2], color: lt ? '#2a1a05' : '#fff' }); yTop = gy - gh / 2; }
   const tFs = Math.max(10, Math.round(TS * .22)), ty = yTop - GAP - tFs * .6;
   if (p.title) yTop = ty - tFs * .6;
+  if (mine) MYTAG = yTop;
   if (p.title) {
-    ctx.font = `800 ${tFs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(`«${p.title}»`, px, ty);
+    ctx.font = `800 ${tFs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tb = textBox(`«${p.title}»`), tx = px + tb.dx; ctx.strokeText(`«${p.title}»`, tx, ty);   // tx: centred by the real pixels (iPad Safari)
     // title colour = rarity; legendary titles (and the mayor's) shimmer
     if (p.tr === 8 && !p.adm) {   // 💖 supporter title: pink-gold-cyan shimmer that sweeps across, with twinkling stars around it
-      const w = textW(`«${p.title}»`), g = ctx.createLinearGradient(px - w / 2, 0, px + w / 2, 0), sh = (t / 900) % 1.4 - .2;
+      const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 900) % 1.4 - .2;
       g.addColorStop(0, '#ff7ad9'); g.addColorStop(.35, '#ffd86b'); g.addColorStop(.7, '#7fe8ff'); g.addColorStop(1, '#c58bff');
-      ctx.fillStyle = g; ctx.fillText(`«${p.title}»`, px, ty);
-      const g2 = ctx.createLinearGradient(px - w / 2, 0, px + w / 2, 0), c = 'rgba(255,255,255,0)';
+      ctx.fillStyle = g; ctx.fillText(`«${p.title}»`, tx, ty);
+      const g2 = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), c = 'rgba(255,255,255,0)';
       g2.addColorStop(0, c); g2.addColorStop(Math.max(0, Math.min(1, sh - .08)), c); g2.addColorStop(Math.max(0, Math.min(1, sh)), 'rgba(255,255,255,.95)'); g2.addColorStop(Math.max(0, Math.min(1, sh + .08)), c); g2.addColorStop(1, c);
       ctx.fillStyle = g2;
       for (let k = 0; k < 5; k++) {   // little four-point stars blinking on and off around the title
@@ -5597,10 +5941,15 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
       }
       ctx.fillStyle = g2;
     }
-    else if (p.tr === 7 && !p.adm) { const w = textW(`«${p.title}»`), g = ctx.createLinearGradient(px - w / 2, 0, px + w / 2, 0), h0 = (t / 12) % 360; for (let k = 0; k <= 6; k++) g.addColorStop(k / 6, `hsl(${(h0 + k * 60) % 360},95%,66%)`); ctx.fillStyle = g; }
-    else if (p.adm || p.tr >= 5) { const c0 = p.adm ? '#ffd34d' : RAR_COL[5], w = textW(`«${p.title}»`), g = ctx.createLinearGradient(px - w / 2, 0, px + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
+    else if (p.tr === 7 && !p.adm) { const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), h0 = (t / 12) % 360; for (let k = 0; k <= 6; k++) g.addColorStop(k / 6, `hsl(${(h0 + k * 60) % 360},95%,66%)`); ctx.fillStyle = g; }
+    else if (p.tr === 6 && !p.adm) {   // 🛡️ the village helper (ผู้ดูแลหมู่บ้าน): neon red-pink, a white sweep and a pulsing glow
+      const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1;
+      g.addColorStop(0, '#ff2d6f'); g.addColorStop(Math.max(0, sh - .15), '#ff3d8c'); g.addColorStop(sh, '#ffe3f1'); g.addColorStop(Math.min(1, sh + .15), '#ff4fb8'); g.addColorStop(1, '#ff5ad9');
+      ctx.fillStyle = g; if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = '#ff2d8a'; ctx.shadowBlur = 9 + 4 * Math.sin(t / 300); }
+    }
+    else if (p.adm || p.tr >= 5) { const c0 = p.adm ? '#ffd34d' : RAR_COL[5], w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
     else ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d';
-    ctx.fillText(`«${p.title}»`, px, ty);
+    ctx.fillText(`«${p.title}»`, tx, ty); ctx.shadowBlur = 0;
   }
   if (!p.npc) {
     let evTag = null;
@@ -5898,10 +6247,10 @@ function openPanel(p) {
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
   if (!panel) FX.play('open');
-  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) { TRYON = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); refreshPanel(true);
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
-function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = null; tryPrev(); $('#panel').classList.add('hidden'); }
+function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = TRYX = null; tryPrev(); $('#panel').classList.add('hidden'); }
 // 👗 fashion shop: try an outfit on your own in-world character (client-only, no server state). Tap again / buy / close to revert.
 function tryOnToggle(id, root) {
   if (!G?.outfitDefs?.[id]) return;
@@ -5913,22 +6262,47 @@ function tryOnToggle(id, root) {
   } else toast('↩️ เลิกลองชุด กลับไปชุดเดิม', '👚');
   tryPrev();
 }
+// 🚗🛋️ tap a car / paint colour / furniture picture: preview it with my character (client-only, like the outfit try-on)
+function tryXToggle(x, c, root) {
+  const same = TRYX && JSON.stringify(TRYX) === JSON.stringify(x); TRYON = null; TRYX = same ? null : x; FX.play('click');
+  (root || document).querySelectorAll('.look.trying').forEach(e => e.classList.remove('trying'));
+  if (TRYX) { c?.closest('.look')?.classList.add('trying'); toast('ดูตัวอย่างด้านบน · แตะรูปเดิมอีกครั้งเพื่อปิด', '👀'); }
+  tryPrev();
+}
+function drawTryX(g, W, H, step) {
+  const me0 = { ...(P.get(myId) || {}), id: -1, g: me.gender, lk: me.look || {}, ps: 0, pt: 0, whlT: 0, pose: '' };
+  if (TRYX.car) {
+    const v = G.shop.vehicles[TRYX.car], sp = vehSpr(TRYX.car, 'side'); if (!v || !sp) return;
+    const T = Math.min(56, (W - 30) / (sp[2] / atlas.tile * (VEH_SCALE[TRYX.car] || 1)), (H - 70) / (sp[3] / atlas.tile * (VEH_SCALE[TRYX.car] || 1)));
+    const oc = ctx, ot = TS; ctx = g; TS = T; VEH_HUE = TRYX.hue || 0;
+    try { drawRide({ ...me0, veh: TRYX.car }, v, W / 2, H - 22 + (v.kind === 'heli' ? T * 1.2 : 0), T * 1.55 / CH_ATLAS.h, 'side', 'left'); } finally { ctx = oc; TS = ot; VEH_HUE = 0; }
+  } else if (TRYX.furn) {
+    const sp = atlas?.sprites?.[furnSpr(TRYX.furn)]; if (!sp) return;
+    const wT = sp[2] / atlas.tile, hT = sp[3] / atlas.tile, T = Math.min(48, (W - 80) / wT, (H - 30) / Math.max(hT, 1.7)), fw = wT * T, fh = hT * T, fx = W - 14 - fw;
+    g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], fx, H - 20 - fh, fw, fh);
+    drawCharTo(g, me0, Math.min(fx - 22, W * .3), H - 20, T * 1.55 / CH_ATLAS.h, 'front', 0);
+  }
+}
 // 👗 the shop sheet covers the in-world character, so show a floating live preview of my own character wearing the outfit being tried on
 let tryPrevRAF = 0;
 function tryPrev() {
   let el = document.getElementById('tryPrev');
-  if (!TRYON || !me) { if (el) el.remove(); if (tryPrevRAF) { cancelAnimationFrame(tryPrevRAF); tryPrevRAF = 0; } return; }
-  if (!el) { el = document.createElement('canvas'); el.id = 'tryPrev'; el.width = 160; el.height = 200; document.body.appendChild(el); }
+  if (!(TRYON || TRYX) || !me) { if (el) el.remove(); if (tryPrevRAF) { cancelAnimationFrame(tryPrevRAF); tryPrevRAF = 0; } return; }
+  if (!el) { el = document.createElement('canvas'); el.id = 'tryPrev'; document.body.appendChild(el); }
+  const ew = TRYX ? 260 : 160, eh = TRYX ? 180 : 200; if (el.width !== ew || el.height !== eh) { el.width = ew; el.height = eh; }
+  if (tryPrevRAF) { cancelAnimationFrame(tryPrevRAF); tryPrevRAF = 0; }
   const g = el.getContext('2d');
   (function draw(t) {
-    if (!TRYON || !me || !document.getElementById('tryPrev')) { tryPrevRAF = 0; return; }
+    if (!(TRYON || TRYX) || !me || !document.getElementById('tryPrev')) { tryPrevRAF = 0; return; }
     tryPrevRAF = requestAnimationFrame(draw);
     const W = el.width, H = el.height; g.clearRect(0, 0, W, H);
     const gr = g.createRadialGradient(W / 2, H * .55, 8, W / 2, H * .55, W * .6); gr.addColorStop(0, 'rgba(255,236,170,.6)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(W / 2, H - 18, 42, 10, 0, 0, 7); g.fill();
-    g.fillStyle = '#e9c98a'; g.beginPath(); g.ellipse(W / 2, H - 21, 39, 8, 0, 0, 7); g.fill(); g.strokeStyle = '#a9742f'; g.lineWidth = 2; g.stroke();
+    const rw = TRYX ? W * .42 : 42;
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(W / 2, H - 18, rw, 10, 0, 0, 7); g.fill();
+    g.fillStyle = '#e9c98a'; g.beginPath(); g.ellipse(W / 2, H - 21, rw - 3, 8, 0, 0, 7); g.fill(); g.strokeStyle = '#a9742f'; g.lineWidth = 2; g.stroke();
     if (!chImg || !CH_ATLAS) return;
     const step = Math.floor(t / 150) % 4, bob = Math.abs(Math.sin(t / 150 * Math.PI / 2)) * 1.5;
+    if (TRYX) { if (atlasImg) drawTryX(g, W, H, step); return; }
     drawCharTo(g, { g: me.gender, lk: me.look || {}, of: TRYON.of }, W / 2, H - 22 - bob, 165 / CH_ATLAS.h, 'front', step);
   })(performance.now());
 }
@@ -5938,17 +6312,19 @@ addEventListener('focusout', () => setTimeout(() => { if (!document.activeElemen
 let panelTouchT = 0; let armed = null;   // the pricey button waiting for its confirming second tap
 addEventListener('pointerdown', e => { if (e.target.closest?.('#panel')) panelTouchT = Infinity; }, true);
 let panelLate = false;   // an update arrived while a finger was on the panel: draw it as soon as the finger lifts (it used to be dropped → stale shop cards)
+addEventListener('click', e => { if (panelTouchT !== Infinity && e.target.closest?.('#panel')) { panelTouchT = performance.now() + 40; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 50); } });   // the tap's click already ran: show its result now, not 450 ms later (equip/buy felt slow)
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (panelTouchT === Infinity) { panelTouchT = performance.now() + 450; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 470); } }, true);
 const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
 function refreshPanel(force) {
   if (!panel || !me) return;
+  if (panel.kind === 'lbook' && performance.now() < lbHoldT) { clearTimeout(lbLate); lbLate = setTimeout(() => refreshPanel(), lbHoldT - performance.now() + 30); return; }   // 📖 don't redraw under a cover / page that is still moving
   if (!force && performance.now() < panelTouchT) { panelLate = true; return; }
   panelLate = false;
   let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
   if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
-  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div></div>`);
+  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
   if (!force && html === panelSig) return;
   const ae = document.activeElement;
   if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
@@ -5957,9 +6333,9 @@ function refreshPanel(force) {
   const scroll = body.parentElement.scrollTop;
   const keepSc = [...body.querySelectorAll('*')].filter(e => e.scrollTop > 0 || e.scrollLeft > 0).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
   const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
-  const openD = [...body.querySelectorAll('details[open] > summary')].map(e => e.textContent.trim());   // sections the player opened stay open (they used to snap shut on every refresh)
+  const dK = t => (t || '').replace(/[^\p{L}\p{M}\p{N}]/gu, ''), openD = [...body.querySelectorAll('details[open] > summary')].map(e => dK(e.textContent));   // emoji may turn into icons after drawing: compare letters only   // sections the player opened stay open (they used to snap shut on every refresh)
   body.innerHTML = html; bindPanel(body); panelFind(body);
-  if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(sm.textContent.trim()) || openD.includes(window.tr?.(sm.textContent.trim()))) sm.parentElement.open = true;
+  if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(dK(sm.textContent)) || openD.includes(dK(window.tr?.(sm.textContent.trim())))) sm.parentElement.open = true;
   body.parentElement.scrollTop = scroll;
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
@@ -5970,7 +6346,7 @@ function refreshPanel(force) {
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
-  if (!panel || panel.kind === 'phone' || panel.kind === 'chat') return;
+  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch')) return;   // the bag has its own search box
   const all = [...body.querySelectorAll(PF_SEL)];
   if (all.length < 12) return;
   const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
@@ -6039,7 +6415,7 @@ function bindPanel(root) {
       if (panel?.pick === k) { sel = it; it.classList.add('sel'); }
       it.onclick = () => { if (!panel || panel.pick === k) return; FX.play('click'); panel.pick = k; panel.pq = 1; refreshPanel(true); }; });
     const dock = document.createElement('div'); dock.className = 'pDock';
-    if (!sel) { dock.innerHTML = '<div class="pHint">👆 แตะสินค้าเพื่อดูรายละเอียดและซื้อ</div>'; l.after(dock); return; }
+    if (!sel) { dock.classList.add('hint'); dock.innerHTML = '<div class="pHint">👆 แตะสินค้าเพื่อดูรายละเอียดและซื้อ</div>'; l.after(dock); return; }
     const q = clamp(panel.pq || 1, 1, 10), bs = [...sel.querySelectorAll('[data-m]')].map(b => [b, mOf(b)]);
     const hasQ = bs.some(([, m]) => m.qty !== undefined), acts = bs.filter(([, m]) => !(m.qty > 1 && bs.some(([, o]) => o.a === m.a && o.qty === 1)));
     const nm = sel.querySelector('.nm');
@@ -6089,7 +6465,7 @@ function bindPanel(root) {
     FX.play('click');
     const m = JSON.parse(b.dataset.m);
     if (m.fn) return FN[m.fn](m, root);
-    if (m.t === 'act' && m.a === 'outfit') { TRYON = null; tryPrev(); }   // 👗 bought / wore it: show the real outfit, not the try-on
+    if (m.t === 'act' && m.a === 'outfit' || m.t === 'vpaint') { TRYON = TRYX = null; tryPrev(); }   // 👗 bought / wore it: show the real outfit, not the try-on
     send(m);
   });
   if (root.querySelector('.bagSlots')) bagDrag(root);
@@ -6106,11 +6482,12 @@ function bindPanel(root) {
     drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
   }));
   bindSpr(root);
-  root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petImg) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
+  root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
   if (root.querySelector('canvas[data-pp]')) ppStart();
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
   root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
   root.querySelectorAll('[data-of]').forEach(drawOfCv);
+  root.querySelectorAll('canvas[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
   root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character
   const ms = root.querySelector('#mSearch'); if (ms) ms.oninput = () => { panel.q = ms.value; refreshPanel(true); }; const mq = root.querySelector('#mqIn'); if (mq) mq.oninput = () => { panel.mq = mq.value; refreshPanel(true); };
 }
@@ -6434,6 +6811,7 @@ const FN = {
   favT(m) { const S = FAV[m.k]; if (!S) return; S.has(m.id) ? S.delete(m.id) : S.add(m.id); try { localStorage.setItem('lt_fav_' + m.k, JSON.stringify([...S])); } catch { } refreshPanel(true); },
   aucBid(m) { const v = +($('#aucAmt')?.value || 0); send({ t: 'act', st: m.st, a: 'bid', amt: v }); },
   openPets() { openPanel({ kind: 'pets' }); },
+  tgSkip() { popup('ปิดคู่มือเมือง? (จะไม่ได้รางวัลบทที่เหลือ)', [['ปิดเลย', 'warn', () => { send({ t: 'tg', op: 'skip' }); closePanel(); }], ['เล่นต่อ', 'good', () => { }]], 10000); },
   tsel(m) { panel.tsel = m.id; FX.play('click'); refreshPanel(true); },
   titles: () => { panel.titles = !panel.titles; panel.frames = false; refreshPanel(true); const b = document.querySelector('#panelBody'); if (b) b.scrollTop = 0; },
   frames: () => { panel.frames = !panel.frames; panel.titles = false; refreshPanel(true); const b = document.querySelector('#panelBody'); if (b) b.scrollTop = 0; },
@@ -6491,12 +6869,9 @@ const FN = {
   spDivAsk: () => { WEDDIV = true; refreshPanel(true); }, spDiv: () => { WEDDIV = false; send({ t: 'spdiv' }); },
   openCal() { send({ t: 'cal' }); openPanel({ kind: 'cal' }); },
   tbTile(m) { $('#' + m.id)?.click(); },
-  photoMode() { $('#eyeBtn')?.click(); toast('โหมดถ่ายรูป: แตะ 🙈 มุมจอเพื่อแสดงปุ่มกลับมา', '📷'); },
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
   aucWBid(m, root) { send({ t: 'aucbid', amt: +(root.querySelector('#aucWAmt')?.value || 0) }); },
-  openFw() { openPanel({ kind: 'fw' }); },
   paper() { send({ t: 'xtra' }); openPanel({ kind: 'paper' }); },
-  fw: m => { send({ t: 'fw', k: m.k }); closePanel(); },
   openHomes() { send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
   homeVisit: m => { send({ t: 'homevisit', id: m.id }); closePanel(); },
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
@@ -6505,6 +6880,9 @@ const FN = {
   hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
   hgInvFriend(m, root) { const ph = root.querySelector('#hgInvSel')?.value; if (!ph) return toast('เลือกเพื่อนออนไลน์ก่อน', '🏚️', false); send({ t: 'haunt', op: 'pinvite', phone: ph }); },
   openEggBook() { send({ t: 'eggbook' }); openPanel({ kind: 'eggbook' }); },
+  openLBook() { send({ t: 'eggbook' }); send({ t: 'ms', a: 'view' }); lbHoldT = 0; openPanel({ kind: 'lbook', pg: 0, cov: 1 }); lbHoldT = performance.now() + 1600; FX.play('book'); },
+  lbTurn(m) { lbTurn(+m.pg || 0); },
+  lbClose() { closePanel(); },
   openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
   mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },
   mlBack() { mlPick.pop(); refreshPanel(true); },
@@ -6544,7 +6922,7 @@ const FN = {
   },
   fbSnap: () => fbSnap(), fbAlbum: () => fbAlbum(), fbClr() { fbImg = ''; refreshPanel(true); },
   petPreview(m) {   // 👁️ try a pet before buying: it walks back and forth with its aura and effects
-    const id = m.id, pt = G.pets[id], meta = PET_AT?.pets[id]; if (!pt || !meta || !petImg) return;
+    const id = m.id, pt = G.pets[id], meta = PET_AT?.pets[id]; if (!pt || !meta || !petGet()) return;
     const W = 360, H = 220, C = PET_AT.cell, size = 110 * meta.sz;
     const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
     const gem = pt.gem || pt.adm, col = ['#bdb5a4', '#bdb5a4', '#6cc35a', '#4ea2ee', '#a56ee8', '#f5b82e'][pt.rar] || '#bdb5a4';
@@ -6582,15 +6960,17 @@ const FN = {
     send({ t: 'mayor', op: m.op, l: m.l, k: m.k });
   },
   openGang() { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang' }); },
+  openDist() { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang', gtab: me.gang ? 'dist' : 'list' }); },
   gangTab(m) { panel.gtab = m.tab; if (m.tab === 'rank' || m.tab === 'list') send({ t: 'gang', op: 'list' }); refreshPanel(true); },
   gset(m, root) { panel.gnm = root.querySelector('#gName')?.value ?? panel.gnm; Object.assign(panel, m.set); refreshPanel(true); },
   gang(m, root) {
-    const SURE = { leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? สมาชิกทุกคนจะออก คลังแก๊งคืนให้หัวหน้า', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
+    const SURE = { gdparty: 'จัดปาร์ตี้หมูกระทะ ใช้เงินคลัง 5,000 LC? (วันละครั้ง)', gdsell: 'ขายของชิ้นนี้คืน? ได้เงินเข้าคลังครึ่งราคา', hqdrop: 'รื้อฐานแก๊ง? ไม่คืนเงิน', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? จะยุบจริงใน 24 ชม. (ยกเลิกได้ระหว่างนั้น) · สมาชิกทุกคนจะออก เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
     if (SURE[m.op] && !confirm(SURE[m.op])) return;
     if (m.op === 'create') return send({ t: 'gang', op: 'create', name: root.querySelector('#gName')?.value ?? panel.gnm ?? '', icon: panel.gic, color: panel.gco });
     if (m.op === 'donate') return send({ t: 'gang', op: 'donate', amt: +root.querySelector('#gAmt')?.value || 0 });
     if (m.op === 'rename') { const nm = (root.querySelector('#gRename')?.value || '').trim(); if (nm.length < 2) return toast('พิมพ์ชื่อแก๊งใหม่อย่างน้อย 2 ตัวอักษร', '🏴', false); if (!confirm(`เปลี่ยนชื่อแก๊งเป็น "${nm}" ใช้ 💎300?`)) return; return send({ t: 'gang', op: 'rename', name: nm }); }
-    send({ t: 'gang', op: m.op, l: m.l, id: m.id });
+    if (m.op === 'hqpick') { HQP = { s: m.s }; closePanel(); return toast('เดินไปยืนหน้าพื้นสีเขียว แล้วกด ✅ ตั้งฐานตรงนี้', '🏠'); }
+    send({ t: 'gang', op: m.op, l: m.l, id: m.id, k: m.k, w: m.w });   // w: floor / wallpaper (gdstyle)
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
@@ -6624,14 +7004,17 @@ const FN = {
   map() { closePanel(); openMap(); },
   logout() { localStorage.removeItem('lt_creds'); wantLogin = false; location.reload(); },
   fs(m) { closePanel(); screenMode(m.mode); },
-  toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); paintMute(); refreshPanel(true); },
+  toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); if (!FX.opts.voice || !FX.opts.sfx) ttsAu?.pause(); paintMute(); refreshPanel(true); },
   names() { const L = ['all', 'name', 'none']; NAME_MODE = L[(L.indexOf(NAME_MODE) + 1) % 3]; try { localStorage.setItem('lt_names', NAME_MODE); } catch { } refreshPanel(true); toast(NAME_TXT[NAME_MODE], '🏷️'); },
+  fps() { const L = [0, 30, 60]; FPS_CAP = L[(L.indexOf(FPS_CAP) + 1) % 3]; try { localStorage.setItem('lt_fps', FPS_CAP); } catch { } refreshPanel(true); toast(FPS_CAP ? `ล็อก ${FPS_CAP} FPS` : 'เฟรมเรทอัตโนมัติ', '🎞️'); },
   lang() { window.setLang?.(window.LT_LANG === 'en' ? 'th' : 'en'); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
-  eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow'); localStorage.removeItem('lt_fxlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
+  lite() { try { localStorage.setItem('lt_lite', LITE ? '0' : '1'); } catch { } location.reload(); },
+  eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow2'); localStorage.removeItem('lt_fxlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
   report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน ล้วงกระเป๋าซ้ำๆ โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
   block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },
+  docfee(m, root) { send({ t: 'req', kind: 'docfee', to: m.to, fee: +root.querySelector('#dfIn').value || 0 }); },
   heal(m, root) { send({ t: 'req', kind: 'heal', to: m.to, fee: +root.querySelector('#feeIn').value || 0 }); closePanel(); },
   addContact(m, root) { const ph = String(m.phone || root.querySelector('#phIn').value).replace(/\D/g, ''); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'contact_add', phone: ph }); },
   dialNum(m, root) { const ph = String(m.phone || root.querySelector('#phIn')?.value || '').replace(/\D/g, ''); if (ph.length < 6) return toast('ใส่เบอร์ 6 หลักก่อน', '📞', false); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'call', phone: ph }); },
@@ -6674,11 +7057,12 @@ const FN = {
   payMethod(m) { paySel.m = m.id; refreshPanel(true); },
   payBuy(m, root) {
     if (!root.querySelector('#payOk')?.checked) return toast('ติ๊กยืนยันก่อนชำระเงิน', '☑️');
-    send({ t: 'pay', op: 'buy', pack: paySel.pack, ...(paySel.to ? { to: paySel.to } : {}) });
+    send({ t: 'pay', op: 'buy', pack: paySel.pack, m: paySel.m, ...(paySel.to ? { to: paySel.to } : {}) });
   },
   payShow(m) { payOpenRef = m.ref; refreshPanel(true); },
   payHide() { payOpenRef = ''; refreshPanel(true); },
   payCheck(m) { send({ t: 'pay', op: 'check', ref: m.ref }); },
+  payGo(m) { if (String(m.url || '').startsWith('https:')) location.href = m.url; },
   openPayAdmin() { payAdm = null; send({ t: 'god', op: 'payorders' }); openPanel({ kind: 'payadmin' }); },
   payVoid(m) { if (confirm(m.paid ? `ดึงของจากรายการ ${m.ref} คืน?\nใช้กับรายการทดสอบ/ที่คืนเงินแล้วเท่านั้น ผู้เล่นจะได้จดหมายแจ้ง` : `ยกเลิกรายการ ${m.ref}?`)) send({ t: 'god', op: 'payvoid', ref: m.ref }); },
   payOk(m) { if (confirm(`เติมเพชรให้รายการ ${m.ref} ด้วยมือ?\nทำเฉพาะเมื่อเช็กในแอปธนาคารแล้วว่าเงินเข้าจริง`)) send({ t: 'god', op: 'payok', ref: m.ref }); },
@@ -6687,9 +7071,9 @@ const FN = {
   godLedger(m) { ledgerRes = null; send({ t: 'god', op: 'ledger', login: m.login }); openPanel({ kind: 'ledger', admin: 1 }); },
   rename() {
     if (freeRn && me.name !== freeRn) freeRn = '';   // the free rename was used
-    const nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : 'ชื่อใหม่ (2–16 ตัวอักษร)\nบัตรเปลี่ยนชื่อใช้ 💎10', freeRn ? '' : me.name || ''); if (nm == null) return;
+    const card = !freeRn && me.rnCard > 0, nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : card ? `ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี ${me.rnCard} ใบ)` : 'ชื่อใหม่ (2–16 ตัวอักษร)\nเปลี่ยนชื่อใช้ 💎100', freeRn ? '' : me.name || ''); if (nm == null) return;
     if (nm.trim() === me.name) return;
-    if (!freeRn && !confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎10 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
+    if (!freeRn && !card && !confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎100 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
     send({ t: 'rename', name: nm });
   },
   godSus() { send({ t: 'god', op: 'suslist' }); },
@@ -6773,8 +7157,8 @@ function faceStyle(f, px) {
 // ---- login screen: townsfolk to meet, falling petals, live online count
 function buildCast() {
   const box = document.getElementById('heroCast'); if (!box || !FACES) return;
-  const cast = [['office_f', 'นภา'], ['fisher_m', 'น้าเล็ก'], ['doctor_f', 'หมอแพร'], ['chef_m', 'เชฟหมี'], ['mprang_happy', 'มะปราง'], ['rider_m', 'พี่ต่อ'], ['farmer_f', 'ข้าวหอม'], ['police_f', 'ดาบสมศรี']], n = Object.keys(FACES.faces).length, px = innerWidth <= 860 ? 42 : 58;
-  box.innerHTML = cast.map(([f, nm]) => { const st = faceStyle(f, px); return st ? `<div class="cm"><i class="qface" style="${st}"></i>${nm}</div>` : ''; }).join('');
+  const cast = [['office_f', 'นภา', 'napa'], ['fisher_m', 'น้าเล็ก', 'lek'], ['doctor_f', 'หมอแพร', 'prae'], ['chef_m', 'เชฟหมี', 'mee'], ['mprang_happy', 'มะปราง', 'mprang'], ['rider_m', 'พี่ต่อ', 'tor'], ['farmer_f', 'ข้าวหอม', 'khaohom'], ['police_f', 'ดาบสมศรี', 'somsri']], n = Object.keys(FACES.faces).length, px = innerWidth <= 860 ? 42 : 58;
+  box.innerHTML = cast.map(([f, nm, k]) => { const st = faceStyle(f, px); return PICS_ORDER.includes(k) ? `<div class="cm">${dlgFace('pic:' + k, null, px)}${nm}</div>` : st ? `<div class="cm"><i class="qface" style="${st}"></i>${nm}</div>` : ''; }).join('');
 }
 (function loginFx() {
   const cv = document.getElementById('petals'), login = document.getElementById('login'); if (!cv || !login) return;
@@ -6800,7 +7184,7 @@ function buildCast() {
 })();
 fetch('assets/portraits.json?v=6').then(r => r.json()).then(j => { FACES = j; buildCast(); }).catch(() => { });
 fetch('assets/anime.json?v=2').then(r => r.json()).then(j => { ANI = j; buildCast(); }).catch(() => { });
-const faceHtml = (type, px = 46, alt) => { const g = QUEST_GIVER[type], st = faceStyle(alt || g?.f, px) || faceStyle(g?.f, px); return st ? `<i class="qface" style="${st}"></i>` : ''; };
+const faceHtml = (type, px = 46, alt) => { const g = QUEST_GIVER[type], pk = picOf(g?.name); if (pk) return dlgFace('pic:' + pk, null, px); const st = faceStyle(alt || g?.f, px) || faceStyle(g?.f, px); return st ? `<i class="qface" style="${st}"></i>` : ''; };
 function questPop(type, title, line, reward) {
   const g = QUEST_GIVER[type]; if (!g || !FACES) return;
   document.querySelector('.questPop')?.remove();
@@ -6938,6 +7322,7 @@ let dlgQ = null;
 function dlgFace(face, npc, px) {   // px: draw at this size (small list icons) instead of the dialog size
   const z = px || (innerWidth <= 600 ? 96 : 120);
   if (typeof face === 'string' && face.startsWith('pic:')) { const b = px || (innerWidth <= 600 ? 160 : 200); return `<i class="dlgPic dlgImg" style="width:${b}px;height:${b}px;background-image:url(assets/pics.webp?v=${PICS_V});${picPos(face.slice(4), b)}"></i>`; }
+  if (typeof face === 'string' && face.startsWith('tc:')) { const [, k, m] = face.split(':'); return px ? dlgFace('pic:' + k, npc, px) : `<img class="dlgPic dlgTc" src="${tcSrc(k, m)}" alt="" draggable="false">`; }
   if (typeof face === 'string' && face.startsWith('an:') && ANI) { const [, k, m] = face.split(':'), b = px || (innerWidth <= 600 ? 190 : 240); return `<i class="dlgPic dlgAni" style="width:${b}px;height:${b}px;${aniBg(k, m, b)}"></i>`; }
   if (face && FACES?.faces?.[face] !== undefined) { const i = FACES.faces[face], n = Object.keys(FACES.faces).length; return `<i class="qface dlgPic" style="width:${z}px;height:${z}px;background-size:${n * z}px ${z}px;background-position:-${i * z}px 0"></i>`; }
   return npc ? `<canvas class="dlgPic dlgPix" data-dlg="${esc(npc)}" width="84" height="84"></canvas>` : '';
@@ -6951,9 +7336,16 @@ const PICS = { 'พี่โจ้': 'joe', 'คุณเมย์': 'may', 'ป
   'ผู้กองเอก': 'ek', 'ดาบหญิงสมศรี': 'somsri', 'ผู้กองเดช': 'det', 'หมอแพร': 'prae', 'หลวงพ่อเย็น': 'yen', 'พี่ตุ๋ย': 'tui', 'ลุงสัป': 'sap', 'แม่หมอจันทรา': 'chantra', 'พี่แนน': 'nan', 'น้องฝน': 'fon',
   'น้องภูมิ': 'poom', 'น้องแพร': 'praeshop', 'ยายบุญ': 'boon', 'เจ๊ศรี': 'sri', 'เสี่ยเสือ': 'suea', 'เฮียชัย': 'chai', 'น้องมุก': 'muk', 'ช่างโอ๋': 'oh', 'ป้าสายใจ': 'saijai', 'น้องเก่ง': 'keng',
   'ป้าแดง': 'daeng', 'เชฟหมี': 'mee', 'พี่ต่อ': 'tor', 'พี่แบงค์': 'bank', 'พี่ด่วน': 'duan', 'พี่ข้าวหอม': 'khaohom', 'น้าเล็ก': 'lek', 'พี่โฟกัส': 'focus', 'ลุงจุก': 'juk', 'ลุงชัย': 'umbrella',
-  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai' };
-const PICS_V = 5;
-const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai'];
+  'น้องมะลิ': 'mali', 'พี่ภูผา': 'phupha', 'ลุงโป่ง': 'pong', 'ช่างเปี๊ยก': 'piak', 'คุณแพรว (นิติบุคคลคอนโด)': 'praewcondo', 'ลุงสมชาย': 'somchai', 'เจ๊แอน': 'ann', 'ช่างโต': 'to', 'ลุงทุ่ง': 'thung', 'อาจารย์ใหญ่สมศรี': 'deansomsri', 'โค้ชบิ๊ก': 'big' };
+const PICS_V = 34;
+// 🧍 half-body pictures, 4 moods each, no frame (assets/tachie/<key>_<n|h|s|a>.webp, tools/build_tachie.py)
+const TC_V = 28, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
+  'prae', 'mee', 'tor', 'ek', 'ann', 'nan', 'juk', 'fah', 'to', 'pong', 'chantra', 'mali', 'phupha', 'daeng', 'oh', 'saijai', 'keng', 'somsri', 'prasert', 'fon', 'poom', 'praeshop', 'boon', 'sri',
+  'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid', 'khaohom', 'umbrella', 'somchai', 'thung', 'deansomsri', 'big']);
+const tcSrc = (k, m) => `assets/tachie/${k}_${m}.webp?v=${TC_V}`;
+// a line's mood: its [n|h|s|a] tag, else a guess from the words (laugh → happy, shock → surprised)
+const tcMood = l => (String(l).match(MOOD) || [])[1] || (/ฮ่า|555|หึๆ|เย้|ดีใจ|ขอบใจ|ขอบคุณ|ยินดี/.test(l) ? 'h' : /[!?]{2}|เอ๊ะ|ห๊ะ|หา[?!]|ตายแล้ว|อุ๊ย|ว้าย|จริงเหรอ/.test(l) ? 's' : 'n');
+const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai', 'ann', 'to', 'thung', 'deansomsri', 'big'];
 const PICS_COLS = 10, PICS_ROWS = 6;
 
 const picPos = (k, b) => { const i = Math.max(0, PICS_ORDER.indexOf(k)); return `background-size:${PICS_COLS * b}px ${PICS_ROWS * b}px;background-position:-${(i % PICS_COLS) * b}px -${Math.floor(i / PICS_COLS) * b}px`; };
@@ -6966,17 +7358,20 @@ function dialog(opts) {
   if (hgIn() && !opts.hg) return void setTimeout(() => dialog(opts), 4000);   // 🏚️ nothing pops up in the haunted house: it waits until you are out
   closePanel();
   const pk = picOf(opts.name);
-  if (pk) opts = { ...opts, face: 'pic:' + pk, faces: null, ani: null, lines: opts.lines && opts.lines.map(unmood) };   // a painted picture replaces the anime / pixel face
+  if (pk && TACHIE.has(pk)) { const fs = (opts.lines || ['']).map(l => 'tc:' + pk + ':' + tcMood(l)); opts = { ...opts, face: fs[0], faces: fs, ani: null, lines: opts.lines && opts.lines.map(unmood) }; new Set(fs).forEach(f => { new Image().src = tcSrc(pk, f.slice(-1)); }); }   // half-body picture, mood per line (preloaded)
+  else if (pk) opts = { ...opts, face: 'pic:' + pk, faces: null, ani: null, lines: opts.lines && opts.lines.map(unmood) };   // a painted picture replaces the anime / pixel face
   if (opts.lines && !pk) {   // lines may start with a mood: [n] normal [h] happy [s] surprised [a] angry — the anime portrait follows it
     const k = opts.ani || ANI_OF[opts.npc] || ANI_FACE[opts.face], moods = opts.lines.map(l => (String(l).match(MOOD) || [])[1]);
     opts = { ...opts, lines: opts.lines.map(unmood) };
     if (k && aniCell(k, 'n') !== undefined) { let cur = 'n'; opts.faces = moods.map(m => 'an:' + k + ':' + (cur = m || cur)); opts.face = opts.faces[0]; }
   }
   dlgQ = { ...opts, i: 0, shown: 0, t0: performance.now() };
+  dlgScene(opts.bg);
   let d = $('#dlg');
   if (!d) { d = document.createElement('div'); d.id = 'dlg'; document.body.appendChild(d); d.onclick = e => { if (e.target.closest('button')) return; dlgTap(); }; }
-  d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div><button class="dlgX">✕</button>`;
+  d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div>${TTS_ON && FX.opts.voice ? '<button class="dlgTts" aria-label="ฟังเสียง">🔊</button>' : ''}<button class="dlgX">✕</button>`;
   d.querySelector('.dlgX').onclick = () => dialogClose();
+  const tb = d.querySelector('.dlgTts'); if (tb) tb.onclick = e => { e.stopPropagation(); FX.play('click'); dlgSay(); };
   d.classList.remove('hasCh');
   d.classList.remove('hidden'); document.body.classList.add('dlgOn');
   const c = d.querySelector('[data-dlg]');
@@ -7000,15 +7395,23 @@ function adminScene(desk) {
   requestAnimationFrame(walk);
 }
 // 🔀 a mission twist: the choice box (again if it got hidden: a stuck dlgQ blocked it forever, the mission stood still)
-function twistDlg(icon, text, ch) { if (dlgQ?.npc === 'mistw' && !$('#dlg')?.classList.contains('hidden')) return; dialog({ name: `${icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [text], choices: ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); }
-function dialogClose() { dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
+function twistDlg(icon, text, ch) { if (dlgQ?.npc === 'mistw' && !$('#dlg')?.classList.contains('hidden')) return; dialog({ name: `${icon} เหตุการณ์ไม่คาดคิด!`, npc: 'mistw', lines: [text], choices: ch.map((label, i) => ({ label, fn: () => { dialogClose(); send({ t: 'mission', op: 'twist', i }); } })) }); setTimeout(() => { if (dlgQ?.npc === 'mistw') dialogClose(); }, 30500); }   // the server lets it pass after 30 s
+// 🖼️ a scene picture behind the dialog (townsfolk stories: step `bg` → /assets/ms/<bg>.webp)
+function dlgScene(k) {
+  let e = $('#dlgScene');
+  if (!k) return void e?.classList.add('hidden');
+  if (!e) { e = document.createElement('img'); e.id = 'dlgScene'; e.alt = ''; document.body.appendChild(e); e.onclick = () => dlgTap(); }
+  e.src = `/assets/ms/${k}.webp`; e.classList.remove('hidden');
+}
+function dialogClose() { ttsAu?.pause(); dlgScene(null); dlgQ = null; $('#dlg')?.classList.add('hidden'); document.body.classList.remove('dlgOn'); }
 // tap anywhere outside the talk box = leave the conversation (long choice lists hid the ✕); that tap does nothing else
 addEventListener('pointerdown', e => { const d = $('#dlg'); if (!dlgQ || !d || d.classList.contains('hidden') || e.target.closest?.('#dlg,#reqs,#toast,#toasts')) return; e.preventDefault(); e.stopPropagation(); const mq = dlgQ.npc === 'misnpc' && dlgQ.choices; dialogClose(); if (mq) send({ t: 'mission', op: 'unask' }); }, true);   // closed a mission question without answering: the person asks again in a moment
 function dlgRender() {
   const d = $('#dlg'); if (!d || !dlgQ) return;
   const line = dlgQ.lines[dlgQ.i] || '', last = dlgQ.i >= dlgQ.lines.length - 1, done = dlgQ.shown >= line.length;
+  if (TTS_ON && FX.opts.voice && FX.opts.sfx && dlgQ.said !== dlgQ.i && line.trim()) { dlgQ.said = dlgQ.i; dlgSay(1); }   // 🔊 each new line speaks by itself (⚙️ can turn it off)
   const fc = dlgQ.faces?.[dlgQ.i];   // a different expression for this line
-  if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old) old.outerHTML = dlgFace(fc); }
+  if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); } else if (old) old.outerHTML = dlgFace(fc); }
   d.querySelector('.dlgText').textContent = line.slice(0, Math.floor(dlgQ.shown));
   d.querySelector('.dlgNext').style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
   const ch = d.querySelector('.dlgCh');
@@ -7076,6 +7479,7 @@ function misReadyWatch() {
   clearTimeout(misReadyT); const w = misWait(); if (!w || me.mis) return;
   misReadyT = setTimeout(() => { if (me && !me.mis && !misWait()) { FX.play('chime'); toast('มีภารกิจใหม่แล้ว! ไปรับได้ที่ NPC อาชีพของคุณ', '📋'); } }, w * 1000 + 300);
 }
+const MAYOR_HI = ['สวัสดีท่านนายก! 🙇', 'ท่านนายกมาแล้ว! ยินดีต้อนรับ 🏛️', 'ขอบคุณที่ดูแลเมืองนะท่านนายก 🙏', 'ท่านนายกแวะมาเยี่ยม ดีใจจัง ✨'];
 function talkTo(n, st) {
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'talk' });
   const now = performance.now(), quick = now - (talkedAt[n.id] || -1e9) < 90000; talkedAt[n.id] = now;
@@ -7088,13 +7492,14 @@ function talkTo(n, st) {
   const more = () => dialog({ ...base, lines: [...topics[Math.floor(Math.random() * topics.length)]], choices });
   const base = { name: n.name, face: NPC_FACE[n.id], npc: n.id };
   const misOk = !n.keeper && MIS_CAREERS.includes(n.career) && job(n.career);
+  const shd = n.career === 'detective' ? [me.sh ? { label: '🔐 เปิดจดหมายจากเงา', fn: () => { dialogClose(); openPanel({ kind: 'shadow' }); }, cls: 'good' } : { label: `🔐 จดหมายจากเงา (⚡6)${(me.shNext || 0) > Date.now() + clockOff ? ' · ยังไม่มา' : ''}`, fn: () => { dialogClose(); send({ t: 'shadow', op: 'start' }); } }] : [];
   const det = n.career === 'detective' && job('detective') ? [me.case ? { label: '🗂️ กระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); }, cls: 'good' } : { label: '🕵️ รับคดี "ใครคือคนร้าย?" (⚡8)', fn: () => { dialogClose(); send({ t: 'det', op: 'start' }); }, cls: 'good' }] : [];
   const take = { label: '📋 รับภารกิจ (⚡5)', fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st }); }, cls: 'good' };
   const rk = me.rank, exam = misOk && !me.mis && rk?.exam && rk.next ? [{ label: `🎖️ สอบเลื่อนขั้นเป็น${rk.next.t} (⚡5)`, fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, mode: 'exam' }); }, cls: 'primary' }] : [];
   const arc = misOk && !me.mis && (me.arcEp || 0) < 3 && misWait() <= 0 ? [{ label: `📖 เนื้อเรื่องอาชีพ ตอนที่ ${(me.arcEp || 0) + 1} (⚡5)`, fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, mode: 'arc' }); }, cls: 'good' }] : [];
   const mis = misOk ? [...exam, ...arc, me.mis ? { label: '📋 ภารกิจที่ทำอยู่', fn: () => { dialogClose(); openPanel({ kind: 'career' }); } } : misWait() > 0 ? { label: `⏳ งานใหม่ในอีก ${misWait()} วินาที`, tick: () => misWait() > 0 ? `⏳ งานใหม่ในอีก ${misWait()} วินาที` : null, next: take, fn: () => toast(`ยังไม่มีงานใหม่ รออีก ${misWait()} วินาที (จะแจ้งเตือนเมื่อพร้อม)`, '⏳', false) } : take] : [];
   const quit = !n.keeper && n.career && me.career === n.career ? [{ label: '📦 ลาออก', fn: () => { dialogClose(); resignAsk(); }, cls: 'warn' }] : [];
-  let choices = [{ label: act, fn: openIt, cls: 'primary' }, ...det, ...mis, ...quit, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];
+  let choices = [{ label: act, fn: openIt, cls: 'primary' }, ...det, ...shd, ...mis, ...quit, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];
   if (n.career === 'fishing' && nbDay1() && !me.rod && !(me.rods || []).length) choices = [{ label: `🎣 ซื้อเบ็ดแรก ${money(G.rods?.bamboo?.price || 150)}`, fn: () => { dialogClose(); send({ t: 'act', st, a: 'rod', rod: 'bamboo' }); }, cls: 'primary' }, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];   // 🌱 a newcomer's first rod: one tap
   const hi = String((n.lineRaw ? n.lineRaw(me) : n.line ? n.line(me) : '') || '').trim() || 'สวัสดี';   // never crash on a missing line
   if (fd) choices = [choices[0], ...staffFolkChoices(n, fd), ...choices.slice(1)];
@@ -7162,11 +7567,11 @@ function paperPanel() {
   const news = p.items.length ? p.items.slice().reverse().map(x => `<div class="npItem">${esc(x)}</div>`).join('') : '<div class="sub">เมื่อวานเมืองเงียบสงบ... วันนี้มาสร้างข่าวกันเถอะ!</div>';
   const rich = p.rich.length ? p.rich.map((r, i) => `${['🥇', '🥈', '🥉'][i]} <b>${esc(r[0])}</b> ${money(r[1])}`).join('<br>') : '-';
   return `<div class="npPaper"><div class="npHead"><b>หนังสือพิมพ์ Lifetown</b><small>ฉบับวันที่ ${date} · ราคา 0 LC</small></div>
-    <div class="secT">📢 ข่าวเมื่อวาน</div>${news}
+    <div class="secT">🗞️ พาดหัวข่าวจากชาวเมือง</div>${(p.ads && p.ads.length) ? p.ads.slice().reverse().map(a => `<div class="npItem" style="${a.gold ? 'background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:6px 8px;margin-bottom:4px' : ''}">${a.gold ? '🌟 ' : '📌 '}<b>${esc(a.by)}:</b> ${esc(a.text)}</div>`).join('') : '<div class="sub">ยังไม่มีพาดหัวข่าวจากชาวเมืองวันนี้</div>'}<div class="grid2" style="margin:6px 0">${B('📝 ลงข่าว (2,000 LC)', { fn: 'postPaperAd', gold: 0 })}${B('🌟 พาดหัวกรอบทอง (💎20)', { fn: 'postPaperAd', gold: 1 }, 'primary')}</div>
     <div class="npCols"><div><div class="secT">💰 รวยที่สุดในเมือง</div><div class="npItem">${rich}</div></div>
     <div><div class="secT">🎂 วันเกิดวันนี้</div><div class="npItem">${p.bday.length ? p.bday.map(esc).join(', ') + '<br><small>ให้ของขวัญวันนี้ได้ความสนิท x2</small>' : 'ไม่มีใครเกิดวันนี้'}</div></div></div>
-    <div class="secT">🗞️ พาดหัวข่าวจากชาวเมือง</div>${(p.ads && p.ads.length) ? p.ads.slice().reverse().map(a => `<div class="npItem" style="${a.gold ? 'background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:6px 8px;margin-bottom:4px' : ''}">${a.gold ? '🌟 ' : '📌 '}<b>${esc(a.by)}:</b> ${esc(a.text)}</div>`).join('') : '<div class="sub">ยังไม่มีพาดหัวข่าวจากชาวเมืองวันนี้</div>'}<div class="grid2" style="margin:6px 0">${B('📝 ลงข่าว (2,000 LC)', { fn: 'postPaperAd', gold: 0 })}${B('🌟 พาดหัวกรอบทอง (💎20)', { fn: 'postPaperAd', gold: 1 }, 'primary')}</div>
-    <div class="secT">📣 โฆษณา</div><div class="npItem">🏮 ตลาดนัด หน้าศาลาประชาคม ทุกวัน 12:00–13:00 และ 21:00–22:00 · ของจำกัด!<br>🪑 อยากให้ชื่อคุณอยู่บนม้านั่งในเมือง? ${B('จองม้านั่ง', { fn: 'openSpon' })}</div></div>`;
+    <div class="secT">📣 โฆษณา</div><div class="npItem">🏮 ตลาดนัด หน้าศาลาประชาคม ทุกวัน 12:00–13:00 และ 21:00–22:00 · ของจำกัด!<br>🪑 อยากให้ชื่อคุณอยู่บนม้านั่งในเมือง? ${B('จองม้านั่ง', { fn: 'openSpon' })}</div>
+    <div class="secT">📢 ข่าวเมื่อวาน</div>${news}</div>`;
 }
 function nmPanel() {
   const v = NMV; if (!v) return '<h2>🏮 ตลาดนัดกลางคืน</h2>';
@@ -7255,7 +7660,7 @@ function bus99Panel() {
   const mine = BUS?.mine || [], rows = PAX99.map((P, i) => mine.includes(i)
     ? itemRowRaw(paxFace(i, 56), `${P.st || `เบาะ ${i + 1}`} · ${esc(P.n)} <small>${esc(P.who)}</small>`, P.l.map(x => esc(x)).join('<br>'), '')
     : itemRowRaw('❔', `${PAX99[i].st || `เบาะ ${i + 1}`} · ???`, 'ยังไม่เคยเจอ', '')).join('');
-  return `<h2>🎫 ตั๋วรถเมล์สาย 99 (${mine.length}/12)</h2><div class="sub">ทุกคืน (20:00–23:00) รถสาย 99 จะจอดหน้าอนุสรณ์ 10 นาที · ขึ้นได้สัปดาห์ละ 1 ครั้ง · ขึ้นรถแล้วได้เจอผู้โดยสาร 1 คนที่ยังไม่เคยเจอ · ครบ 12 ใบได้ 💎100 + ฉายา "ผู้โดยสารคนที่ 13" + ชุดคนขับรถเมล์สาย 99</div><div class="list">${rows}</div>`;
+  return `<h2>🎫 ตั๋วรถเมล์สาย 99 (${mine.length}/12)</h2><div class="sub">ทุกคืน (20:00–23:00) รถสาย 99 จะจอดหน้าวัด 10 นาที · ขึ้นได้สัปดาห์ละ 1 ครั้ง · ขึ้นรถแล้วได้เจอผู้โดยสาร 1 คนที่ยังไม่เคยเจอ · ครบ 12 ใบได้ 💎100 + ฉายา "ผู้โดยสารคนที่ 13" + ชุดคนขับรถเมล์สาย 99</div><div class="list">${rows}</div>`;
 }
 // 🏮 the market stall and 🚌 the ghost bus stand in the world (sorted by depth with people)
 function xtraEnts(ents, vis) {
@@ -7314,7 +7719,7 @@ function tomeBoard() {
   const got = me.tome || [], F = me.tomeF || {}, open = me.tomeOpen || 2;
   const cell = n => { const T = got.find(o => o.n === n), f = F[n];
     return `<div style="text-align:center;width:62px">${T ? B(tomeImg('c', n, .6), { fn: 'tomeRead', n }, 'tomeC') : `<span style="display:inline-block;width:58px;height:67px;line-height:67px;background:#0003;border-radius:6px;font-size:22px">${n < open ? '❔' : '🔒'}</span>`}<small style="display:block;line-height:1.1">${f ? '🥇' + esc(f.n) : n < open ? '' : 'เร็วๆ นี้'}</small></div>`; };
-  return `<div class="jobbox">📕 <b>ตำราลับ 10 เล่มหายไปจากหอสมุด</b> (${got.length}/10)<div class="sub">${got.length ? 'แตะปกเพื่ออ่านหน้าลับอีกครั้ง' : 'ข่าวลือว่า... เล่มแรกจะตื่นตอนที่ทั้งเมืองหลับ ใกล้ๆ ประตูหอสมุดนี่เอง'} · ปลดเพิ่มสัปดาห์ละเล่ม · 🥇 = คนแรกของเมืองที่เจอ</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${Array.from({ length: 10 }, (_, n) => cell(n)).join('')}</div></div>`;
+  return `<div class="jobbox">📕 <b>ตำราลับ 10 เล่มหายไปจากหอสมุด</b> (${got.length}/10)<div class="sub">${got.length ? 'แตะปกเพื่ออ่านหน้าลับอีกครั้ง' : 'ข่าวลือว่า... เล่มแรกจะตื่นตอนที่ทั้งเมืองหลับ ใกล้ๆ ประตูหอสมุดนี่เอง'} · ปลดเพิ่มสัปดาห์ละเล่ม · 🥇 = คนแรกของเมืองที่เจอ</div>${(() => { const L = got.reduce((x, o) => !x || o.n > x.n ? o : x, null); if (!L || got.length >= 10) return ''; return `<div class="sub">🔎 <b>เบาะแสเล่มถัดไป</b> (จากหน้าลับเล่มล่าสุด): <i>"${esc(L.clue)}"</i>${L.n + 1 >= open ? ' · 🔒 เล่มนี้ยังไม่ตื่น รอปลดสัปดาห์หน้า' : ''}</div>`; })()}<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${Array.from({ length: 10 }, (_, n) => cell(n)).join('')}</div></div>`;
 }
 // easter eggs: coin in the fountain, a secret sign, the disguised mayor, the legendary fish
 function eggFx(m) {
@@ -7391,11 +7796,129 @@ function talkQuest(type) {
   const lines = x?.done ? [g.thx, 'มีอะไรให้ช่วยอีกก็มาบอกนะ'] : [g.ask, x ? `ฝากด้วยนะ: ${x.text} (ตอนนี้ ${x.p.toLocaleString()}/${x.n.toLocaleString()})` : 'ฝากด้วยนะ', `ทำสำเร็จ ได้รางวัล ${money(x?.reward || 0)}`];
   dialog({ name: g.name, face: g.f, lines, choices: [{ label: '📜 กลับไปหน้าเควสต์', fn: () => { dialogClose(); openPanel({ kind: 'quests' }); }, cls: 'primary' }, { label: '👋 ลาก่อน', fn: dialogClose }] });
 }
+// 📖 สมุดชีวิต: one leather book over every collection (assets/ui/book). Counts follow server/lbook.js (same rules), 💎 per finished set.
+const lbOwn = (arr, id) => Array.isArray(arr) && arr.includes(id), lbNow = () => Date.now() + clockOff;
+const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].until || lbNow() < G.pets[id].until || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned
+const lbOfIds = () => Object.keys(G.outfitDefs || {}).filter(id => { const o = G.outfitDefs[id]; return !o.adm && (!o.g || o.g === me.gender) && (lbOwn(me.outfits, id) || !(o.nosale || /ไม่มีขาย/.test(o.how || '')) && (!o.sale || lbNow() < o.sale)); });
+const lbFish = () => Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
+const LB_TABS = [['id', '🪪', 'บัตร'], ['fish', '🐟', 'ปลา'], ['pet', '🐾', 'สัตว์'], ['of', '👗', 'ชุด'], ['story', '📜', 'เรื่องราว'], ['stamp', '🏅', 'ตรา']];
+const LB_GEMS = { fish: 150, pet: 120, toy: 20, of: 120, tome: 40, egg: 50, end: 60 };   // = server/lbook.js REWARD
+function lbCats() {
+  const toys = Object.keys(G.arcade?.prizes || {}), eb = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), ends = MSV?.endings || [], pets = lbPetIds(), ofs = lbOfIds(), fish = lbFish();
+  return [['fish', '🐟', 'ปลา', fish.filter(([id]) => me.fishdex?.[id]).length, fish.length], ['pet', '🐾', 'สัตว์เลี้ยง', pets.filter(id => lbOwn(me.pets, id)).length, pets.length],
+    ['toy', '🧸', 'ตุ๊กตา', toys.filter(id => lbOwn(me.pyd, id)).length, toys.length], ['of', '👗', 'ชุด', ofs.filter(id => lbOwn(me.outfits, id)).length, ofs.length],
+    ['tome', '📕', 'ตำราลับ', Math.min(10, (me.tome || []).length), 10], ['egg', '🕵️', 'ความลับเมือง', eb.filter(b => found.has(b.id)).length, eb.length], ['end', '🚌', 'ฉากจบสาย 99', ends.filter(e => e.name).length, ends.length]]
+    .filter(c => c[4] > 0);
+}
+const lbBar = (g, n) => `<div class="lbBar"><i style="width:${n ? Math.round(g / n * 100) : 0}%"></i></div>`;
+// the writing area of one page, in CSS px (must match the .lbook / .lbPg sizes in style.css)
+function lbGeom() {
+  const iw = innerWidth, ih = innerHeight;
+  if (iw > 720 && ih <= 520 && iw > ih) { const W = Math.min(iw * .9, (ih - 30) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .31 - 4, ph: H * .67 - 4 }; }   // landscape phone: bigger book (style.css)
+  if (iw > 720) { const W = Math.min(1000, iw * .9, (ih * .88 - 70) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .31 - 24, ph: H * .67 - 8 }; }
+  const W = Math.min(480, iw * .92), H = Math.min(ih * .72, W * 1.62); return { two: 0, pw: W - 20 - 36, ph: H - 20 - 22 - 36 };
+}
+// blocks → pages: text blocks keep together; a grid fills whole rows and carries on over the page (with a small "(ต่อ)" title)
+const lbT = (html, h) => ({ html, h }), lbH = t => lbT(`<h3>${t}</h3>`, 36), lbS = t => lbT(`<div class="sub">${t}</div>`, 6 + 18 * Math.ceil(String(t).replace(/<[^>]+>/g, '').length * 6.4 / Math.max(120, lbGeom().pw)));
+function lbPaginate(blocks, g) {
+  const pages = []; let cur = [], used = 0; const flush = () => { pages.push(cur.join('')); cur = []; used = 0; };
+  for (const b of blocks) {
+    if (b.br) { if (cur.length) flush(); continue; }
+    if (!b.cells) { if (used + b.h > g.ph && cur.length) flush(); cur.push(b.html); used += b.h; continue; }
+    const cols = Math.max(1, Math.floor((g.pw + b.gap) / (b.cw + b.gap)));
+    for (let i = 0; i < b.cells.length;) {
+      if (used + b.ch > g.ph && cur.length) { flush(); if (b.cont) { cur.push(`<h4>${b.cont} <small>(ต่อ)</small></h4>`); used = 30; } }
+      const rows = Math.max(1, Math.floor((g.ph - used + b.gap) / (b.ch + b.gap))), take = b.cells.slice(i, i + rows * cols); i += take.length;
+      cur.push(`<div class="${b.cls}" style="grid-template-columns:repeat(${cols},1fr)">${take.join('')}</div>`); used += Math.ceil(take.length / cols) * (b.ch + b.gap) + 6;
+    }
+  }
+  if (cur.length || !pages.length) flush();
+  return pages;
+}
+const lbCell = (on, gold, pic, name) => `<div class="fbook ${on ? 'got' : 'lbSil'}${gold ? ' lbG' : ''}"${on ? ` title="${esc(name)}"` : ''}>${pic}<small>${on ? esc(name) : '???'}</small></div>`;
+function lbBlocks(t, cats) {
+  const C = k => cats.find(c => c[0] === k) || [k, '', '', 0, 0], grid = (cells, cont) => ({ cells, cw: 64, ch: 76, gap: 4, cls: 'lbGrid', cont });
+  if (t === 'fish') {
+    const dex = me.fishdex || {}, c = C('fish');
+    return [lbH('🐟 สมุดภาพปลา'), lbS(`${c[3]}/${c[4]} ชนิด · ยิ่งหายากยิ่งเป็นกรอบทอง`), lbT(lbBar(c[3], c[4]), 24),
+      grid(lbFish().map(([id, it]) => lbCell(dex[id], it.rar >= 4, atlas?.sprites?.[it.spr] ? `<canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas>` : `<span class="lbEm">${it.icon}</span>`, it.name)), '🐟 สมุดภาพปลา')];
+  }
+  if (t === 'pet') {
+    const toys = Object.keys(G.arcade?.prizes || {}), pets = lbPetIds().sort((x, y) => (G.pets[x].rar || 0) - (G.pets[y].rar || 0)), ct = C('toy'), cp = C('pet');
+    return [lbH(`🧸 ตุ๊กตา ${ct[3]}/${ct[4]}`), lbS('ได้จากเคาน์เตอร์แลกรางวัล / ตู้คีบในเกมเซ็นเตอร์'), grid(toys.map(id => lbCell(lbOwn(me.pyd, id), 0, itemIco(id, 44, 38), window.LT_LANG === 'en' ? G.items[id]?.name || '' : (G.items[id]?.name || '').replace('ตุ๊กตา', ''))), '🧸 ตุ๊กตา'), { br: 1 },
+      lbH(`🐾 สัตว์เลี้ยง ${cp[3]}/${cp[4]}`), lbT(lbBar(cp[3], cp[4]), 24), grid(pets.map(id => lbCell(lbOwn(me.pets, id), G.pets[id].rar >= 4, `<canvas data-pet="${id}" width="48" height="48"></canvas>`, G.pets[id].name)), '🐾 สัตว์เลี้ยง')];
+  }
+  if (t === 'of') {
+    const ids = lbOfIds(), own = ids.filter(id => lbOwn(me.outfits, id)), not = ids.filter(id => !own.includes(id));
+    return [lbH(`👗 ชุดที่มี ${own.length}/${ids.length}`), lbT(lbBar(own.length, ids.length), 24), own.length ? grid(own.map(id => lbCell(1, 0, `<canvas data-of="${id}" data-og="${me.gender}" width="48" height="64"></canvas>`, ofName(G.outfitDefs[id]))), '👗 ชุดที่มี') : lbS('ยังไม่มีชุด · ไปเลือกซื้อที่ร้านแฟชั่นได้เลย'), own.length ? { br: 1 } : lbT('', 0),
+      lbH(`❔ ยังไม่มี ${not.length}`), { cells: not.map(id => `<div><img class="lbUnk" src="assets/ui/book/unk.webp" alt=""><b>${esc(ofName(G.outfitDefs[id]))}</b><small>${esc(G.outfitDefs[id].how || '')}</small></div>`), cw: 9999, ch: 40, gap: 0, cls: 'lbList', cont: '❔ ยังไม่มี' }];
+  }
+  if (t === 'story') {
+    const row = c => lbT(`<div class="lbRow"><span>${c[1]} ${c[2]}</span><b>${c[3]}/${c[4]}</b>${lbBar(c[3], c[4])}</div>`, 58);
+    return [lbH('📜 เรื่องราวของเมือง'), ...cats.filter(c => ['tome', 'egg', 'end'].includes(c[0])).map(row), lbS('ทุกเรื่องในเมืองถูกบันทึกไว้ที่นี่ ยิ่งสำรวจยิ่งเปิดหน้าใหม่'), { br: 1 },
+      lbH('📖 เปิดอ่าน'), ...[B('🚌 สาย 99 · สมุดฉากจบ', { fn: 'openMain' }), B('🕵️ สมุดล่าความลับเมือง', { fn: 'openEggBook' }), B('💞 ชาวเมือง', { fn: 'openFolks' })].map(b => lbT(`<div class="lbBtns">${b}</div>`, 48)), lbS('📕 ตำราลับอ่านได้ที่บอร์ดในหอสมุดเมือง')];
+  }
+  if (t === 'stamp') {
+    const got = me.lbc || {}, st = (c, i) => { const was = got[c[0]] || 0, ok = c[3] >= c[4], on = ok || was, nw = was ? c[4] - was : 0, g = LB_GEMS[c[0]], g2 = Math.ceil(g * .3);   // a claimed stamp stays; new things → claim again for 30%
+      const end = nw > 0 ? (ok ? B(`🆕 รับ 💎${g2}`, { t: 'lbclaim', k: c[0] }, 'good') : `<em class="lbNew">🆕 ใหม่ +${nw} · 💎${g2}</em>`) : was ? `<em>✅ รับ 💎${g} แล้ว</em>` : ok ? B(`รับ 💎${g}`, { t: 'lbclaim', k: c[0] }, 'good') : `<em>ครบรับ 💎${g}</em>`;
+      return `<div class="lbStamp ${on ? 'ok' : ''}"><span class="lbSImg"><img src="assets/ui/book/${!on ? 'lock' : i < 3 ? 'stamp' + i : 'stampE'}.webp" alt="">${on && i >= 3 ? `<i>${c[1]}</i>` : ''}</span><b>${c[1]} ${c[2]}</b><small>${c[3]}/${c[4]} · ${Math.floor(c[3] / c[4] * 100)}%</small>${end}</div>`; };
+    return [lbH('🏅 ตราประทับ'), lbS('ครบหมวดไหน ได้ตราปั๊ม + รับเพชร'), { cells: cats.map(st), cw: 108, ch: 132, gap: 8, cls: 'lbStamps', cont: '🏅 ตราประทับ' }];
+  }
+  const sh = { of: '', pet: '', car: '', ...(me.show || {}) }, g = cats.reduce((s, c) => s + c[3], 0), n = cats.reduce((s, c) => s + c[4], 0), done = cats.filter(c => c[3] >= c[4]).length;
+  const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title), r = (a, b) => lbT(`<div class="lbRow"><span>${a}</span><b>${b}</b></div>`, 32);
+  return [lbT(`<div class="lbPhoto">${showCv({ of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} }, 180, 180)}<img src="assets/ui/book/photo.webp" alt=""></div>`, 250), lbT(`<div class="lbName"><b>${esc(me.name)}</b>${ti ? titleHtml(ti.title, ti.r) : ''}</div>`, 80), { br: 1 },
+    lbH('🪪 บัตรชาวเมือง'), r('💼 อาชีพ', esc(G.careers[me.career]?.name || 'ยังไม่มีงาน')), r('⭐ เลเวล', me.lv || 1), r('🐟 ปลาที่ตก', `${(me.stats?.fish || 0).toLocaleString()} ตัว`), r('🏅 ตราประทับ', `${done}/${cats.length}`),
+    { br: 1 }, lbH(`📖 สมุดเต็มแล้ว ${n ? Math.floor(g / n * 100) : 0}%`), lbT(lbBar(g, n), 24),
+    lbT(`<div class="lbChips">${cats.map(c => `<div class="lbChip${c[3] >= c[4] ? ' ok' : ''}" title="${c[2]}"><span>${c[1]}</span><b>${c[3]}/${c[4]}</b>${lbBar(c[3], c[4])}</div>`).join('')}</div>`, 30 * Math.ceil(cats.length / 2) + 4)];
+}
+// every page of the book in order; a computer shows two at a time (each section starts on a left page), a phone one
+function lbViews() {
+  const g = lbGeom(), cats = lbCats(), views = [], start = {}; let num = 1;
+  for (const [k] of LB_TABS) {
+    const pages = lbPaginate(lbBlocks(k, cats), g); start[k] = views.length;
+    if (g.two) { if (pages.length % 2) pages.push(''); for (let i = 0; i < pages.length; i += 2, num += 2) views.push({ t: k, L: pages[i], R: pages[i + 1], n: num }); }
+    else for (const p of pages) views.push({ t: k, L: p, n: num++ });
+  }
+  return { g, views, start };
+}
+function lbookPanel(p) {
+  const { g, views, start } = lbViews(), cov = p.cov; p.cov = 0; p.pg = Math.max(0, Math.min(views.length - 1, p.pg || 0)); const v = views[p.pg];
+  const go = n => esc(JSON.stringify({ fn: 'lbTurn', pg: n })), num = (n, s) => `<span class="lbNum ${s}">${n}</span>`;
+  return `<div class="lbook${cov ? ' cov' : ''}${g.two ? '' : ' one'}"><div class="lbTabs">${LB_TABS.map(([k, ic, nm], i) => `<button class="lbTab${k === v.t ? ' on' : ''}" title="${nm}" aria-label="${nm}" data-m="${go(start[k])}"><img src="assets/ui/book/tab${i}.webp" alt=""><span>${ic}</span></button>`).join('')}</div>
+    <div class="lbBody"><div class="lbOpen"><div class="lbPg lbL">${v.L}</div>${g.two ? `<div class="lbPg lbR">${v.R || ''}</div>${v.L ? num(v.n, 'l') : ''}${v.R ? num(v.n + 1, 'r') : ''}` : num(v.n, 'c')}</div>${cov ? '<div class="lbCover"><i></i></div>' : ''}
+    <button class="lbX" title="ปิด" data-m="${esc(JSON.stringify({ fn: 'lbClose' }))}"><img src="assets/ui/book/close.webp" alt="✕"></button>${p.pg > 0 ? `<button class="lbNav prev" data-m="${go(p.pg - 1)}"><img src="assets/ui/book/prev.webp" alt=""></button>` : ''}${p.pg < views.length - 1 ? `<button class="lbNav next" data-m="${go(p.pg + 1)}"><img src="assets/ui/book/next.webp" alt=""></button>` : ''}</div></div>`;
+}
+// 📖 turning a real page: the old page is copied onto a paper leaf that swings over the spine (phones: the page peels away)
+let lbFlipT = 0, lbHoldT = 0, lbLate = 0;
+const lbClone = el => { const c = el.cloneNode(true), a = el.querySelectorAll('canvas'), b = c.querySelectorAll('canvas'); a.forEach((x, i) => { try { b[i].getContext('2d').drawImage(x, 0, 0); } catch { } }); return c; };
+function lbTurn(n) {
+  if (!panel || panel.kind !== 'lbook' || (panel.pg || 0) === n || n < 0 || performance.now() < lbFlipT) return;
+  const dir = n > (panel.pg || 0) ? 1 : -1, op = $('#panelBody .lbOpen'), snap = e => ({ c: lbClone(e), l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight });
+  const old = op ? [...op.querySelectorAll('.lbPg')].map(snap) : [];
+  lbHoldT = 0; panel.pg = n; refreshPanel(true); FX.play('page'); lbFlipT = performance.now() + 450; lbHoldT = performance.now() + 700;
+  const np = $('#panelBody .lbOpen'); if (!np || !old.length) return;
+  const pgE = [...np.querySelectorAll('.lbPg')], pg = pgE.map(snap), two = pgE.length > 1, W = np.clientWidth, H = np.clientHeight;
+  pg.forEach((o, i) => [120, 300, 450].forEach(ms => setTimeout(() => { const a = pgE[i].querySelectorAll('canvas'), b = o.c.querySelectorAll('canvas'); a.forEach((x, j) => { try { b[j].getContext('2d').drawImage(x, 0, 0); } catch { } }); }, ms)));   // new page icons draw a moment later: copy them onto the turning leaf too
+  const put = (box, o, x, y) => { const c = o.c; c.style.cssText = `position:absolute;left:${o.l - x}px;top:${o.t - y}px;width:${o.w}px;height:${o.h}px;margin:0`; box.appendChild(c); };
+  const leaf = document.createElement('div'), tmp = [leaf]; leaf.className = 'lbLeaf ' + (two ? '' : 'one ') + (dir > 0 ? 'nx' : 'pv');
+  const face = (o, fx, top, back) => { const f = document.createElement('div'); f.className = 'lbFace' + (back ? ' bk' : '') + (two ? '' : ' one'); if (two) { f.style.backgroundSize = `${W}px ${H}px`; f.style.backgroundPosition = `${-fx}px ${-top}px`; } put(f, o, fx, top); leaf.appendChild(f); };
+  if (two) {
+    const S = W / 2, pad = H * .04, src = dir > 0 ? old[1] : old[0], top = src.t - pad, w = dir > 0 ? src.l + src.w + pad - S : S - (src.l - pad), x0 = dir > 0 ? S : S - w;
+    const under = document.createElement('div'), ux = dir > 0 ? 0 : S; under.className = 'lbUnder'; under.style.cssText = `left:${ux}px;top:0;width:${S}px;height:${H}px;background-size:${W}px ${H}px;background-position:${-ux}px 0`; put(under, dir > 0 ? old[0] : old[1], ux, 0); np.appendChild(under); tmp.push(under);   // the far page keeps the old one until the leaf lands on it
+    leaf.style.cssText = `left:${x0}px;top:${top}px;width:${w}px;height:${src.h + pad * 2}px`;
+    face(src, x0, top, 0); face(dir > 0 ? pg[0] : pg[1], dir > 0 ? S - w : S, top, 1);
+  } else { leaf.style.cssText = `left:0;top:0;width:${W}px;height:${H}px`; face(old[0], 0, 0, 0); }
+  const cast = document.createElement('div'); cast.className = 'lbCast ' + (dir > 0 ? 'nx' : 'pv'); cast.style.cssText = two ? `left:${dir > 0 ? W / 2 : 0}px;top:0;width:${W / 2}px;height:${H}px` : `left:0;top:0;width:${W}px;height:${H}px`; np.appendChild(cast); tmp.push(cast);   // the shadow the lifting page throws on the page below
+  np.appendChild(leaf); const end = () => tmp.forEach(e => e.remove()); leaf.addEventListener('animationend', e => e.target === leaf && end()); setTimeout(end, 2500);
+}
+// swipe the open book left / right to turn pages
+addEventListener('pointerdown', e => { const o = e.target.closest?.('.lbOpen'); if (!o) return; const x = e.clientX, y = e.clientY;
+  addEventListener('pointerup', u => { const dx = u.clientX - x, dy = u.clientY - y; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || panel?.kind !== 'lbook') return; lbTurn((panel.pg || 0) + (dx < 0 ? 1 : -1)); }, { once: true }); });
 // 📖 fish book: every species with its sprite; ones you have not caught yet are dark silhouettes
 function fishBook() {
   const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
   const dex = me.fishdex || {}, got = all.filter(([id]) => dex[id]).length;
-  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${esc(it.name)}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
+  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${esc(it.name)}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${it.hr ? `🌙${String(it.hr[0]).padStart(2, '0')}–${String(it.hr[1]).padStart(2, '0')} ` : it.tod ? (it.tod === 'n' ? '🌙' : '☀️') : ''}${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
   const cells = [...new Set(all.map(([, it]) => it.rar))].map(r => { const g = all.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
   return `<div class="secT" style="margin-top:14px">📖 สมุดภาพปลา ${got}/${all.length}</div>
     <div class="sub">${[1, 2, 3, 4, 5].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
@@ -7679,7 +8202,7 @@ const POOL_NAME = { sea: '🌊 ทะเล', lake: '🏞️ น้ำจืด 
 // 🪪 profile showcase: the car at the back, the character always in front of it, the pet beside
 function drawShow(c) {
   const d = JSON.parse(c.dataset.show || '{}'), cs = d.car && `w_${d.car}_s`;
-  if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && (!PET_AT || !petImg))) return setTimeout(() => drawShow(c), 300);
+  if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && (!PET_AT || !petGet()))) return setTimeout(() => drawShow(c), 300);
   const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
   const sp = cs && atlas.sprites[cs];
   if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
@@ -7716,7 +8239,7 @@ function spicCrop(im) {
   box.querySelector('.sc-ok').onclick = () => { draw(); let q = .8, d = cv.toDataURL('image/jpeg', q); while (d.length > 110000 && q > .3) { q -= .1; d = cv.toDataURL('image/jpeg', q); } send({ t: 'spic', data: d }); box.remove(); };
   draw();
 }
-const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(sh.spic || '') ? `background:url(${sh.spic}) center/cover` : showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
+const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|\/u\/[\w.-]+)$/.test(sh.spic || '') ? `background:url(${sh.spic}) center/cover` : showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
 // 🐣 the egg wobbles, cracks, splits and falls apart (4 pictures), then the pet is shown
 function eggCrack(tier, done) {
   const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 กำลังฟัก...</small><canvas class="fspr" data-spr="i_egg${tier}" width="120" height="120"></canvas></div>`;
@@ -7735,10 +8258,11 @@ function decoGrid(wx, wy, X, Y, bad) {
   ctx.restore();
 }
 function bindSpr(root) {
-  root.querySelectorAll('[data-spr]').forEach(c => { const draw = () => { const sp = atlas?.sprites?.[c.dataset.spr]; if (!sp || !atlasImg) return setTimeout(draw, 300);
+  root.querySelectorAll('[data-spr]').forEach(c => { const draw = () => { const n = c.dataset.spr, sp = atlas?.sprites?.[n]; if (!sp || !atlasImg) return setTimeout(draw, 300);
+    let src = atlasImg, r = sp; if (HALF_ATLAS && SHARP_OK(n, sp)) { const b = bldImg(n); if (b) { src = b; r = [0, 0, b.naturalWidth, b.naturalHeight]; } else if (!BLDI.get(n)?.bad) return setTimeout(draw, 150); }   // 📱 phones: the sprite's own sharp file (some Androids drew garbage from the big half atlas: crop icons showed bits of furniture)
     const fish = c.classList.contains('fspr'), fit = c.classList.contains('vfit'), g = c.getContext('2d'), k = fish ? Math.min((c.width - 2) / sp[2], (c.height - 2) / sp[3]) : fit ? Math.min((c.width - 20) / sp[2], (c.height - 14) / sp[3]) : Math.min((c.width - 8) / sp[2], (c.height - 6) / sp[3], 1.6);
     g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = !fish || k < 1;
-    g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (c.width - sp[2] * k) / 2, fish ? (c.height - sp[3] * k) / 2 : c.height - 3 - sp[3] * k, sp[2] * k, sp[3] * k); }; draw(); });
+    g.drawImage(src, r[0], r[1], r[2], r[3], (c.width - sp[2] * k) / 2, fish ? (c.height - sp[3] * k) / 2 : c.height - 3 - sp[3] * k, sp[2] * k, sp[3] * k); if (+c.dataset.hue) hueRot(g, +c.dataset.hue); }; draw(); });
 }
 // 🔔 browser push: opt in from ⚙️ / lifebook / a one-time card; the subscription is refreshed on every login
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -7909,7 +8433,7 @@ function storyLogPanel(p) {   // 📜 read a story back from the start
 }
 const stTxt = l => String(l).replace(/<\/?b>/g, '').replace(/\{n\}/g, me?.name || '');
 const folkById = id => FOLKS?.find(f => f.id === id);
-const folkFace = (f, px = 66) => dlgFace(f.face || (picOf(f.name) ? 'pic:' + picOf(f.name) : NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell
+const folkFace = (f, px = 66) => dlgFace((picOf(f.name) ? 'pic:' + picOf(f.name) : f.face) || (NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell
 function itemWhere(id) {
   const it = G?.items?.[id]; if (!it) return 'ตลาดกลาง / แผงลอย';
   if ((G.cstore?.items || []).includes(id)) return 'ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง';
@@ -7952,16 +8476,22 @@ function storySay(m) {
   if (m.end) lines.push(`📖 จบบท "${m.end.t}" · ได้ ${money(m.end.pay)}${m.end.last ? ' · 🏅 จบเรื่องนี้แล้ว!' : ' · บทต่อไปเปิดพรุ่งนี้'}`);
   if (!lines.length) return;
   FX.play(m.end ? 'chime' : 'click');
-  dialog({ name: f?.name || m.label || '📖 เรื่องราว', face: f?.face || null, lines, choices: [{ label: '👌 ต่อ', fn: dialogClose }, { label: '📖 ดูเนื้อเรื่อง', fn: () => { dialogClose(); FN.openStories(); } }] });
+  dialog({ name: f?.name || m.label || '📖 เรื่องราว', face: f?.face || null, bg: m.bg, lines, choices: [{ label: '👌 ต่อ', fn: dialogClose }, { label: '📖 ดูเนื้อเรื่อง', fn: () => { dialogClose(); FN.openStories(); } }] });
 }
 // 📕 main story "สาย 99 ไม่เคยถึงปลายทาง" (server/mainstory.js): panel, full-screen cutscenes, ending collection
 let MSV = null;
-const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`);
+const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`).replace(/\{q([1-7])\}/g, (_, i) => esc(s3q(i)));   // {qN}: season 3 answers, from this browser only
 const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
+// 🛏️ lying down in bed: the screen slowly goes dark for a moment, then wakes back up (like really falling asleep)
+function sleepFade() {
+  if (document.getElementById('sleepFade')) return;
+  const d = document.createElement('div'); d.id = 'sleepFade'; d.innerHTML = '<span>💤 Zzz…</span>';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+}
 function msHint(st) {
   if (!st) return '';
   const it = st.item && G.items[st.item], f0 = st.npc && folkById(st.npc), who = f0 ? f0.name : (st.npc ? msNm(st.npc) || 'คนในเรื่อง' : '');
-  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(st.have || 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
+  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(me?.inv?.[st.item] ?? st.have ?? 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
     do: `✅ ${st.label} (${Math.min(st.prog || 0, st.n)}/${st.n})`, choice: `❓ ${st.q}` })[st.k] || '';
 }
 // 🔮 14-Type Viral Personality Wrapped Card (9:16 PNG for IG Story / TikTok)
@@ -8066,7 +8596,7 @@ function drawPersonaCard(cv, m, pr, bgImg) {
   c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(W / 2, 404, 72, 14, 0, 0, 7); c.fill();
   try {
     const pObj = P.get(myId) || { g: m.gender, lk: m.look || {}, of: m.wearing || '' };
-    const hasPet = !!(m.pet && PET_AT?.pets?.[m.pet] && petImg);
+    const hasPet = !!(m.pet && PET_AT?.pets?.[m.pet] && petGet());
     // Scale 1.48 fits character + tall ears/tails cleanly inside y=206..430!
     drawCharTo(c, pObj, hasPet ? W / 2 - 24 : W / 2, 400, 1.48, 'front', 0, 0);
     if (hasPet) {
@@ -8161,6 +8691,7 @@ function msPanel() {
             : st0 ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>${curC.icon} บทที่ ${curC.ch} "${esc(curC.t)}" · ขั้น ${(s2.st || 0) + 1}/${curC.steps.length}</b><small>${esc(st0.label || '')}${st0.k === 'give' ? ` (มี ${(me.inv?.[st0.item] || 0)}/${st0.n || 1})` : ''}</small><div class="rowf" style="margin-top:6px">${st0.at ? B('📍 นำทาง', { fn: 'storyGuide', at: st0.at }) : ''}${B(st0.k === 'choice' ? '💬 ตัดสินใจ' : st0.k === 'give' ? '🎁 มอบของ' : st0.k === 'go' ? '🔍 สำรวจตรงนี้' : '🎬 เล่นฉากนี้', { t: 's2', op: 'adv' }, 'primary')}</div></div>` : '';
       return `<div class="jobbox" style="margin:8px 0;border-color:#7c4dff;background:linear-gradient(180deg,#f5f0ff,#fff)"><b>🌌 เนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง · เสียงเรียกตอน 03:17» (บทที่ 11–18)</b>${me.admin ? `<div style="margin:6px 0">${B('🌑 เปิดอีเวนต์ทั้งเมือง: เงา 03:17 บุกน้ำพุ (Admin)', { t: 'rift', op: 'start' }, 'primary')}</div>` : ''}<div class="sub" style="margin:2px 0 6px">8 บทเต็ม · ผูกพันชาวเมืองระยะยาว · 3 ฉากจบระดับตำนาน · รางวัลรวม 114,000 LC + 💎290</div>${dailyBox}${nowBox}${G.s2.map((c, i) => { const dn = i < (s2.ch || 0) || !!s2.done, on = !s2.done && i === (s2.ch || 0); return `<div class="msCh ${dn ? 'done' : on ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px"><span>${dn ? '✅' : on ? c.icon : '🔒'} บทที่ ${c.ch} · ${esc(c.t)}</span>${(dn || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 's2', op: 'replay', i }) : ''}</div>`; }).join('')}</div>`;
     })() : ''}` : ''}
+    ${G.s3 && (me.admin || G.s3.open && me.s2?.done) ? s3Box() : ''}
     <div style="margin:8px 0">${B('🔮 ดูการ์ดตัวตนของฉัน (14 แบบ · แชร์ลง Story/TikTok)', { fn: 'openPersona' }, 'good')}</div>
     <h3>🏆 สมุดฉากจบ ${v.endings.filter(e => e.name).length}/${v.endings.length}</h3><div class="msEnds">${ends}</div>
     ${bonds ? `<h3>💞 ความผูกพันในรอบนี้</h3><div class="msBonds">${bonds}</div>` : ''}<h3>📝 ความทรงจำรอบนี้</h3>${mem}`;
@@ -8227,6 +8758,12 @@ function msHud() {
 $('#msLine')?.addEventListener('click', e => {
   e.stopPropagation(); FX.play('click'); const el = $('#msLine');
   if (e.target.closest('.msFold') || el.classList.contains('fold')) { const f = el.classList.toggle('fold'); try { localStorage.setItem('lt_ms_fold', f ? '1' : ''); } catch { } return; }   // ‹ หุบ / แตะ 📖 เพื่อขยาย
+  const st = MSV?.step, f = st?.npc && folkById(st.npc);   // 📍 a step with a place/person: walk there by itself (the panel only when there's nowhere to go)
+  if (st && !MSV.end && st.k !== 'scene' && st.k !== 'choice') {
+    const g0 = guide; if (st.nav) setGuide(st.nav, false, true); else if (f && f.npc != null) FN.folkGo({ id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name });
+    if (guide && guide !== g0 && !guide.here) return;
+  }
+  if (st && !MSV.end && st.k === 'choice') return FN.msAsk();   // ❓ a decision: straight to the choice screen
   FN.openMain();
 });
 try { if (localStorage.getItem('lt_ms_fold')) $('#msLine')?.classList.add('fold'); } catch { }
@@ -8239,7 +8776,7 @@ function coopHud(m) {
 }
 $('#coopLine')?.addEventListener('click', e => { e.stopPropagation(); FX.play('click'); const m = COOPV; if (m) toast(`🤝 เป้าหมายวันนี้ของทั้งเมือง: ${m.name} ให้ครบ ${m.n.toLocaleString()} ${m.unit} · ใครช่วย ${m.min} ${m.unit}ขึ้นไป ได้ 💎${m.gems} ตอนครบ · เปลี่ยนเป้าทุกวัน`, '🤝'); });
 // 💼 first job: unemployed players who finished the starter path get a line under the quests + a once-a-day nudge from พี่ฟ้า
-const FIRST_JOBS = ['courier', 'cashier', 'chef', 'mechanic', 'photographer'];
+const FIRST_JOBS = ['police', 'courier', 'chef', 'mechanic', 'photographer'];
 function jobPick() {
   const picks = FIRST_JOBS.filter(id => G.careers[id] && !(G.careers[id].need || []).length).slice(0, 4);
   dialog({ name: 'พี่ฟ้า', face: 'office_f', lines: ['[h]มีงานทำแล้วได้เงินทุกวัน เลเวลอาชีพขึ้นยิ่งได้เยอะ!', 'งานพวกนี้สมัครได้เลย ไม่ต้องมีใบอะไร เลือกมาสักงานสิจ๊ะ พี่พาเดินไปหาคนรับสมัคร'],
@@ -8260,16 +8797,16 @@ setInterval(() => {
 }, 2000);
 // a speaker standing in the same map as you: the cutscene plays over the real town (camera on them) instead of a painted backdrop
 const msWho = id => { const m = id && P.get(myId), a = m && areaOf(m.x, m.y)?.id; return a ? [...P.values()].find(p => p.fid === id && areaOf(p.x, p.y)?.id === a) : null; };
-function msBgOf(ch, st) {
-  if (ch === 0) return st <= 2 ? 'ch1_hosp' : 'ch1';
-  if (ch === 1) return (st === 3 || st === 4) ? 'ch2_pier' : 'ch2';
-  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : 'ch3';
-  if (ch === 3) return st <= 2 ? 'ch4_police' : 'ch4';
-  if (ch === 4) return (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
-  if (ch === 5) return st >= 4 ? 'ch6_merit' : 'ch6';
-  if (ch === 6) return (st === 0 || st === 1 || st === 5) ? 'ch7_pier' : 'ch7';
-  if (ch === 7) return st <= 1 ? 'ch8_talk' : 'ch8';
-  return 'epilogue';
+function msBgOf(ch, st) {   // season 1 pictures per chapter/step (n_* = the drawn scenes made per story line)
+  if (ch === 0) return (st === 0 || st === 6) ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st === 3 ? 'n_ticket_somjai' : st === 4 ? 'ch1' : 'n_sign';   // 5: พี่ดำ hooks the 99 sign
+  if (ch === 1) return st === 1 ? 'n_joe_cafe' : (st === 3 || st === 4) ? 'ch2_pier' : st === 5 ? 'n_bbq' : 'ch2';
+  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : (st === 3 || st === 4) ? 'n_flashlight' : 'ch3';
+  if (ch === 3) return st <= 2 ? 'n_detective' : 'ch4';
+  if (ch === 4) return st === 0 ? 'n_fortune' : (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
+  if (ch === 5) return st >= 4 ? 'ch6_merit' : st >= 1 ? 'n_porch_cry' : 'ch6';
+  if (ch === 6) return st <= 1 ? 'n_sign' : st === 3 ? 'n_underwater' : (st === 2 || st === 5) ? 'ch7_pier' : 'ch7';
+  if (ch === 7) return st <= 1 ? 'n_choei_bus' : st === 2 ? 'ch8_talk' : st === 3 ? 'n_bus_night' : 'n_drive_bus';
+  return 'n_welcome';
 }
 function msCut(m) {
   const lines = [...(m.lines || [])];
@@ -8292,11 +8829,20 @@ function msShow(q) {
   ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : msBg ? `url(${msBg})` : ''; ov.classList.toggle('endBg', !!(q.end || msBg)); ov.classList.toggle('msArt', !!msBg);
   const w = !q.end && !msBg && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
   msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
+  msVid(q.end ? 'end/' + q.end.k : msBg && msBg.match(/ms\/(\w+)\.webp/)?.[1]);
   msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
+}
+const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit', 'end/true']);   // (end/<k> = an ending's picture in assets/end)   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays once over its still picture (muted), then rests on its last frame
+function msVid(k) {
+  const ov = $('#msCut'); let v = ov.querySelector('.msVid');
+  if (!k || !MS_VID.has(k)) { if (v) { v.pause(); v.remove(); } return; }
+  if (v?.dataset.k === k) return;
+  if (!v) { v = document.createElement('video'); v.className = 'msVid'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); ov.prepend(v); }
+  v.dataset.k = k; v.src = `/assets/${k.includes('/') ? k : 'ms/' + k}.mp4`; v.play().catch(() => { });
 }
 function msLine() {
   const ov = $('#msCut'), l = msQ.lines[msQ.i] || { x: '' }, f = l.s && folkById(l.s), p = ov.querySelector('.msTxt p'), last = msQ.i >= msQ.lines.length - 1;
-  if (l.bg && !msQ.end) { ov.style.backgroundImage = `url(/assets/ms/${l.bg}.webp)`; ov.classList.add('endBg', 'msArt'); }
+  if (l.bg && !msQ.end) { ov.style.backgroundImage = `url(/assets/ms/${l.bg}.webp)`; ov.classList.add('endBg', 'msArt'); msVid(l.bg); }
   ov.querySelector('.msFace').innerHTML = l.pf || (f ? folkFace(f, 72) : '');   // pf: a ready-made face (bus 99 passengers)
   if (msCam) { const w = msWho(l.s) || P.get(myId); if (w) { msCam.x = w.rx; msCam.y = w.ry + VH * .16 / TS; } }
   ov.querySelector('.msName').textContent = l.s ? l.nm || msNm(l.s) : '';
@@ -8310,6 +8856,7 @@ function msLine() {
 function msTail() {   // what comes after the last line: choices, the ending card, or nothing (tap closes)
   const box = $('#msCut .msOpts');
   if (msQ.s2opts) { box.innerHTML = msQ.s2opts.map(o => `<button type="button" data-s2="${esc(o.id)}">${esc(o.t)}</button>`).join(''); box.querySelectorAll('[data-s2]').forEach(b => b.onclick = () => { FX.play('click'); const id = b.dataset.s2; msClose(); send({ t: 's2', op: 'pick', id }); }); }
+  if (msQ.s3opts) { box.innerHTML = msQ.s3opts.map(o => `<button type="button" data-s3="${esc(o.id)}">${esc(o.t)}</button>`).join(''); box.querySelectorAll('[data-s3]').forEach(b => b.onclick = () => { FX.play('click'); const id = b.dataset.s3; msClose(); send({ t: 's3', op: 'pick', id }); }); }
   if (msQ.opts) box.innerHTML = msQ.opts.map(o => `<button type="button" data-i="${o.i}">${esc(o.t)}</button>`).join('');
   else if (msQ.end) { const e = msQ.end; box.innerHTML = `<div class="msCard"><i>${e.icon}</i><b>${e.tag} Ending</b><span>"${esc(e.name)}"</span><small>${e.isNew ? '✨ ปลดล็อกฉากจบใหม่! ' : ''}สะสมแล้ว ${e.n}/${e.total}</small></div><button type="button" data-go="1">📕 ดูสมุดฉากจบ</button>`; }
   box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { msClose(); send({ t: 'ms', a: 'adv', c: +b.dataset.i }); });   // too far from the npc: a toast says so, and the panel button asks again
@@ -8319,7 +8866,8 @@ function msTap() {
   if (!msQ) return;
   if (!msQ.typed) return msQ.done();
   if (msQ.i < msQ.lines.length - 1) { msQ.i++; return msLine(); }
-  if (msQ.opts || msQ.s2opts || msQ.end) return;   // wait for a button
+  if (msQ.opts || msQ.s2opts || msQ.s3opts || msQ.end) return;   // wait for a button
+  if (msQ.s3) { const q = msQ; msClose(); return q.s3quiz ? s3Quiz() : q.s3mg ? s3Mg(q.s3mg) : q.more ? send({ t: 's3', op: 'adv' }) : FN.openMain(); }
   const side = msQ.side, s2 = msQ.s2; msClose(); if (s2) return FN.openMain(); if (side) return;   // s2 / townsfolk scene: do not advance S1
   const st = MSV?.step; if (st?.k === 'scene') FN.msAdv(); else if (st) toast(msHint(st), '📕');   // scenes play on by themselves; otherwise a toast says what's next (no panel to close)
 }
@@ -8364,8 +8912,120 @@ function nevTick() {
   nevMark(ev.id + '_' + day); nevT = Date.now(); if (ev.id.startsWith('bd_')) try { localStorage.setItem('nevbd_' + ev.id.slice(3), 1); } catch { }
   setTimeout(() => { if (msQ || panel || dlgQ) return; FX.play('chime'); msShow({ title: ev.t, side: 1, lines: ev.L.map(([s, x]) => s ? { s, nm: msNm(s), x } : { x }) }); }, 900);
 }
-setInterval(() => { try { nevTick(); } catch (e) { console.error('nev', e); } }, 1000);
-function msClose() { clearInterval(msQ?.tm); msQ = null; msCam = null; document.body.classList.remove('msw'); $('#msCut')?.classList.add('hidden'); }
+// setInterval(() => { try { nevTick(); } catch (e) { console.error('nev', e); } }, 1000);   // off (user-set 10 Dec): scenes popped up by themselves when walking into a shop
+// 🎫 Season 3 «คนที่คุณยังไม่ได้บอก»: panel, the 7 questions (answers stay in this browser only) and the story minigames
+const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
+function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
+function s3q(i) { return String(s3ans()[i] || '').trim() || S3Q_FB[i] || ''; }
+function s3Box() {
+  const s = me.s3 || { ch: 0, st: 0, f: {}, cday: -1, dead: {}, lt: {} }, CH = G.s3.ch, c = CH[s.ch], f = s.f || {};
+  const today = Math.floor((Date.now() + 7 * 3600e3) / 864e5), ok = x => !x || (x[0] === '!' ? !f[x.slice(1)] : !!f[x]);
+  let i = s.st || 0; while (c && c.steps[i] && !ok(c.steps[i].if)) i++;
+  const st = c?.steps[i], locked = c && !me.admin && (s.st || 0) === 0 && s.ch > 0 && today <= s.cday;
+  const nm = x => `${Number.isInteger(x.ch) ? `บทที่ ${x.ch} · ` : ''}${esc(x.t)}`;
+  const letters = Object.entries(G.s3.letter).filter(([w]) => s.dead?.[w] != null && !s.lt?.[w]).map(([w, t]) => { const left = G.s3.ld - (today - s.dead[w]); return left <= 0 || me.admin ? B(`💌 ${esc(t)}`, { t: 's3', op: 'letter', who: w }, 'good') : `<small>💌 มีจดหมายบางฉบับกำลังเดินทางมา... (อีก ${left} วัน)</small>`; }).join('');
+  const prog = st?.k === 'stat' && s.sb != null ? ` (${Math.max(0, (me.stats?.[st.stat] || 0) - s.sb)}/${st.n})` : '';
+  const btn = st?.k === 'go' ? '🔍 สำรวจตรงนี้' : st?.k === 'stat' && s.sb != null ? '✅ รายงานผล' : '🎬 เล่นฉากนี้';
+  const now = !c ? '<div class="msNow"><b>🎫 จบภาคแรกของซีซัน 3 แล้ว</b><small>บทต่อไปกำลังมา</small></div>'
+    : locked ? `<div class="msNow"><b>🌙 ${nm(c)}</b><small>เปิดพรุ่งนี้ · วันละ 1 บท</small></div>`
+    : `<div class="msNow" style="background:#fff1f2;border-color:#9f1239"><b>${c.icon} ${nm(c)}</b><small>${esc(st?.label || '')}${prog}</small><div class="rowf" style="margin-top:6px">${st?.at ? B('📍 นำทาง', { fn: 'storyGuide', at: st.at }) : ''}${B(btn, { t: 's3', op: 'adv' }, 'primary')}</div></div>`;
+  const list = CH.map((x, k) => `<div class="msCh ${k < s.ch ? 'done' : k === s.ch ? 'on' : ''}" style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${k < s.ch ? '✅' : k === s.ch ? x.icon : '🔒'} ${nm(x)}</span>${k < s.ch || me.admin ? B('🎬 ดูย้อนหลัง', { t: 's3', op: 'replay', i: k }) : ''}</div>`).join('');
+  return `<div class="jobbox" style="margin:8px 0;border-color:#9f1239;background:linear-gradient(180deg,#fff1f2,#fff)"><b>🎫 ซีซัน 3 «คนที่คุณยังไม่ได้บอก»</b><div class="sub" style="margin:2px 0 6px">วันละ 1 บท · มีมินิเกม · คำตอบส่วนตัวเก็บไว้ในเครื่องคุณเท่านั้น</div>${letters ? `<div style="margin:4px 0">${letters}</div>` : ''}${now}${list}</div>`;
+}
+function s3Ov(h) {
+  let ov = $('#s3ov');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 's3ov'; document.body.appendChild(ov);
+    const css = document.createElement('style'); css.textContent = '#s3ov{position:fixed;inset:0;z-index:9999;background:rgba(12,8,24,.94);display:flex;align-items:center;justify-content:center;padding:16px;color:#fff;font-size:17px;text-align:center;user-select:none;touch-action:manipulation}#s3ov .c{max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px}#s3ov button{padding:12px;border-radius:12px;border:0;font-size:16px;background:#3b2f5c;color:#fff}#s3ov button.p{background:#be123c}#s3ov textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}#s3ov small{opacity:.7}#s3ov .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#s3ov .g button{font-size:30px;aspect-ratio:1}';
+    document.head.appendChild(css);
+  }
+  ov.innerHTML = `<div class="c">${h}</div>`; return ov;
+}
+function s3Quiz() {
+  const Q = G.s3.q, ans = s3ans(); let i = 0;
+  const keep = () => { try { localStorage.setItem('lt_s3q', JSON.stringify(ans)); } catch { } };
+  const none = v => /^(ไม่มี|ไม่มีใคร|ไม่มีเลย|ไม่มีสักคน|ไม่มีอะไร|nobody|noone|none|no)$/i.test(v.replace(/\s|\.|!/g, ''));
+  const fill = x => esc(x).replace(/\{q([1-7])\}/g, (_, k) => esc(s3q(k)));
+  const done = () => { $('#s3ov')?.remove(); send({ t: 's3', op: 'quiz' }); };
+  const say = (txt, next) => { const ov = s3Ov(`<p><b>ตาเฉย</b><br>${txt}</p><button class="p" data-n>ต่อ ▶</button>`); ov.querySelector('[data-n]').onclick = () => { FX.play('click'); next(); }; };
+  const care = next => { const ov = s3Ov(G.s3.care.map(x => `<p>${esc(x)}</p>`).join('') + '<button class="p" data-n>ขอบคุณนะ ▶</button>'); ov.querySelector('[data-n]').onclick = next; };
+  const ask = () => {
+    if (i >= Q.length) return done();
+    const q = Q[i];
+    const ov = s3Ov(`<small>คำถามที่ ${i + 1}/${Q.length} · ข้ามได้ทุกข้อ</small><p><b>ตาเฉย</b><br>${esc(q.q)}</p>`
+      + (q.opts ? q.opts.map((o, k) => `<button data-o="${k}">${esc(o)}</button>`).join('') : `<textarea maxlength="300" rows="${q.long ? 4 : 1}" placeholder="${esc(q.ph || '')}">${esc(ans[i + 1] || '')}</textarea><button class="p" data-ok>ตอบ</button>`)
+      + '<button data-sk>ข้าม</button>' + (i === 0 ? '<button data-sm>ใช้คำตอบตัวอย่างทั้งหมด</button>' : ''));
+    const go = (v, reply, after) => { ans[i + 1] = v; keep(); i++; say(fill(reply), after ? () => care(ask) : ask); };
+    ov.querySelectorAll('[data-o]').forEach(b => b.onclick = () => go(q.opts[+b.dataset.o], q.rs[+b.dataset.o]));
+    ov.querySelector('[data-ok]')?.addEventListener('click', () => {
+      const v = ov.querySelector('textarea').value.trim(); if (!v) return;
+      if (none(v)) go('', q.none || '(ตาเฉยเงียบไป แล้วหันมามองคุณนานกว่าทุกครั้ง)', q.care); else go(v, q.r);
+    });
+    ov.querySelector('[data-sk]').onclick = () => go('', q.none || (q.opts ? '...' : q.r));
+    ov.querySelector('[data-sm]')?.addEventListener('click', () => { G.s3.sample.forEach((v, k) => ans[k + 1] = v); keep(); done(); });
+  };
+  ask();
+}
+// story minigames: each ends with 0–3 stars sent to the server (stars only unlock extra lines, never block the story)
+function s3Mg(id) {
+  let over = 0; const end = n => { if (over) return; over = 1; cancelAnimationFrame(raf); clearInterval(tm); removeEventListener('keydown', key); $('#s3ov')?.remove(); FX.play(n >= 3 ? 'levelup' : 'click'); send({ t: 's3', op: 'mg', n }); };
+  let raf = 0, tm = 0, key = () => { };
+  const skip = '<button data-skip>ข้าม</button>', bindSkip = ov => ov.querySelector('[data-skip]').onclick = e => { e.stopPropagation(); end(0); };
+  if (id === 'heart' || id === 'dough') {   // a ring closes on the heart: tap when it lands
+    const P = id === 'heart' ? 1100 : 1300, N = 8, word = ['หนึ่ง', 'สอง', 'สาม'];
+    const ov = s3Ov(`<small>${id === 'heart' ? '💓 แตะตอนวงแสงทับหัวใจพอดี' : '🍲 แตะตอนวงแสงทับแป้งพอดี ตามป้านับ'}</small><div data-z style="position:relative;height:240px;display:flex;align-items:center;justify-content:center"><i data-r style="position:absolute;width:90px;height:90px;border:4px solid #fda4af;border-radius:50%"></i><b data-h style="font-size:70px">${id === 'heart' ? '💗' : '🫓'}</b></div><p data-t>&nbsp;</p><small data-s>0/${N}</small>${skip}`);
+    bindSkip(ov);
+    let beat = 0, hits = 0, t0 = performance.now() + 600, hit = 0;
+    const R = ov.querySelector('[data-r]'), H = ov.querySelector('[data-h]'), T = ov.querySelector('[data-t]'), S = ov.querySelector('[data-s]');
+    const next = () => { beat++; S.textContent = `${hits}/${N}`; if (beat >= N) return end(hits >= 7 ? 3 : hits >= 5 ? 2 : hits >= 3 ? 1 : 0); t0 = performance.now() + 250; hit = 0; };
+    const tap = () => { const d = performance.now() - (t0 + P); if (hit || d < -220) return; if (Math.abs(d) <= 220) { hit = 1; hits++; FX.play('ding'); H.style.transform = 'scale(1.35)'; setTimeout(() => H.style.transform = '', 150); T.textContent = id === 'dough' ? word[beat % 3] : 'ตึก'; } };
+    ov.querySelector('[data-z]').onpointerdown = tap; key = e => { if (e.code === 'Space') tap(); }; addEventListener('keydown', key);
+    const loop = () => { const k = (performance.now() - t0) / P; R.style.transform = `scale(${Math.max(1, 3 - 2 * Math.max(0, k))})`; R.style.opacity = k < 0 ? 0 : 1; if (k > 1.25) { if (!hit) T.textContent = '...'; next(); } if (!over) raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop); return;
+  }
+  if (id === 'star') {   // fold the star: tap the dots in order, 12 s
+    const N = 6, ov = s3Ov(`<small>⭐ แตะจุดตามเลข 1 → ${N} ภายใน 12 วิ</small><div data-z style="position:relative;height:300px;background:#2a2145;border-radius:16px"></div><small data-s></small>${skip}`);
+    bindSkip(ov); const Z = ov.querySelector('[data-z]'), S = ov.querySelector('[data-s]'); let n = 1, miss = 0, left = 12;
+    const cell = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5);   // 3×2 cells, a little jitter, never overlapping
+    for (let k = 1; k <= N; k++) { const b = document.createElement('button'), c = cell[k - 1]; b.textContent = k; b.style.cssText = `position:absolute;left:${6 + (c % 3) * 32 + Math.random() * 14}%;top:${8 + Math.floor(c / 3) * 48 + Math.random() * 22}%;width:48px;height:48px;border-radius:50%;padding:0;background:#7c3aed`; b.onpointerdown = () => { if (+b.textContent === n) { b.style.visibility = 'hidden'; FX.play('ding'); if (++n > N) end(miss === 0 ? 3 : miss <= 2 ? 2 : 1); } else { miss++; FX.play('click'); } }; Z.appendChild(b); }
+    const tick = () => { S.textContent = `เหลือ ${left} วิ · พลาด ${miss}`; if (left-- <= 0) end(0); }; tick(); tm = setInterval(tick, 1000); return;
+  }
+  if (id === 'match') {   // memory cards, 40 s
+    const icons = ['🍡', '🎣', '⭐', '🎫'], deck = [...icons, ...icons].sort(() => Math.random() - .5);
+    const ov = s3Ov(`<small>🃏 จับคู่ของที่ระลึก ภายใน 40 วิ</small><div class="g">${deck.map((_, k) => `<button data-k="${k}">❔</button>`).join('')}</div><small data-s></small>${skip}`);
+    bindSkip(ov); const S = ov.querySelector('[data-s]'); let open = [], got = 0, miss = 0, left = 40, busy = 0;
+    ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {   // state lives in data-up: the game swaps emoji for pixel icons, so textContent can't be trusted
+      if (busy || b.dataset.up) return; b.dataset.up = 1; b.textContent = deck[+b.dataset.k]; open.push(b); FX.play('click');
+      if (open.length < 2) return;
+      const [x, y] = open; open = [];
+      if (deck[+x.dataset.k] === deck[+y.dataset.k]) { got++; FX.play('ding'); if (got === icons.length) end(miss <= 4 ? 3 : miss <= 8 ? 2 : 1); }
+      else { miss++; busy = 1; setTimeout(() => { x.textContent = y.textContent = '❔'; delete x.dataset.up; delete y.dataset.up; busy = 0; }, 600); }
+    });
+    const tick = () => { S.textContent = `เหลือ ${left} วิ · พลาด ${miss}`; if (left-- <= 0) end(got >= 2 ? 1 : 0); }; tick(); tm = setInterval(tick, 1000); return;
+  }
+  if (id === 'pull') {   // hold on: press the arrow shown, faster and faster
+    const N = 12, ov = s3Ov(`<small>🎣 กดลูกศรตามที่ขึ้นให้ทัน!</small><b data-a style="font-size:90px;height:120px">⬅️</b><div style="display:flex;gap:10px"><button data-d="0" style="flex:1;font-size:40px">⬅️</button><button data-d="1" style="flex:1;font-size:40px">➡️</button></div><small data-s></small>${skip}`);
+    bindSkip(ov); const A = ov.querySelector('[data-a]'), S = ov.querySelector('[data-s]'); let k = 0, hits = 0, want = 0, t0 = 0, done1 = 0;
+    const show = () => { if (k >= N) return end(hits >= 11 ? 3 : hits >= 8 ? 2 : hits >= 5 ? 1 : 0); want = Math.random() < .5 ? 0 : 1; A.textContent = want ? '➡️' : '⬅️'; t0 = performance.now(); done1 = 0; S.textContent = `${hits}/${N}`; };
+    const press = d => { if (done1) return; done1 = 1; if (d === want) { hits++; FX.play('ding'); } else FX.play('click'); k++; setTimeout(show, 120); };
+    ov.querySelectorAll('[data-d]').forEach(b => b.onpointerdown = () => press(+b.dataset.d)); key = e => { if (e.key === 'ArrowLeft') press(0); if (e.key === 'ArrowRight') press(1); }; addEventListener('keydown', key);
+    const loop = () => { if (!done1 && performance.now() - t0 > 1100 - k * 40) { done1 = 1; k++; FX.play('click'); setTimeout(show, 120); } if (!over) raf = requestAnimationFrame(loop); };
+    show(); raf = requestAnimationFrame(loop); return;
+  }
+  // breath: hold to breathe in (4 s), let go to breathe out (6 s), 3 times
+  const ov = s3Ov('<small>🫁 กดค้างไว้ = หายใจเข้า · ปล่อย = หายใจออก</small><div data-z style="height:260px;display:flex;align-items:center;justify-content:center"><i data-c style="width:80px;height:80px;border-radius:50%;background:#93c5fd;transition:transform .1s"></i></div><p data-t>กดค้างไว้ แล้วหายใจเข้า...</p><small data-s>1/3</small>' + skip);
+  bindSkip(ov); const Z = ov.querySelector('[data-z]'), C = ov.querySelector('[data-c]'), T = ov.querySelector('[data-t]'), S = ov.querySelector('[data-s]');
+  let hold = 0, ph = 0, p = 0, round = 0, last = performance.now();
+  Z.onpointerdown = () => hold = 1; Z.onpointerup = Z.onpointerleave = () => hold = 0;
+  const loop = t => {
+    const dt = (t - last) / 1000; last = t;
+    if (ph === 0 && hold) { p += dt / 4; if (p >= 1) { ph = 1; p = 1; T.textContent = 'ปล่อย แล้วหายใจออกช้า ๆ...'; } }
+    if (ph === 1 && !hold) { p -= dt / 6; if (p <= 0) { p = 0; ph = 0; round++; S.textContent = `${Math.min(3, round + 1)}/3`; T.textContent = 'กดค้างไว้ แล้วหายใจเข้า...'; if (round >= 3) return end(3); } }
+    C.style.transform = `scale(${1 + p * 2})`; if (!over) raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+}
+function msClose() { msVid(null); clearInterval(msQ?.tm); msQ = null; msCam = null; document.body.classList.remove('msw'); $('#msCut')?.classList.add('hidden'); }
 function storiesBox() {
   if (!STORIES.length) return '';
   return STORIES.map(s => {
@@ -8388,7 +9048,7 @@ function journalPanel(p) {
     const r = f.req, have = Math.min(me.inv?.[r.item] || 0, r.n), on = open === f.id, nm = f.name.replace(/ \(.*\)$/, '');
     return `<div class="jEntry${r.done ? ' done' : ''}${on ? ' on' : ''}" data-m='${JSON.stringify({ fn: 'jOpen', id: on ? '' : f.id })}'>
       <div class="jHead"><i>${r.done ? '✅' : '❗'}</i><b>${esc(r.title)}</b></div>
-      ${on ? `<div class="jBody"><div class="jStory">${dlgFace(f.face) || ''}<p>${esc(r.story)}</p></div>
+      ${on ? `<div class="jBody"><div class="jStory">${folkFace(f, innerWidth <= 600 ? 96 : 120) || ''}<p>${esc(r.story)}</p></div>
         <div class="jGoal">▶ นำ ${reqTxt(r)} ไปให้${esc(nm)} ${r.done ? '' : `<span>(${have}/${r.n})</span>`}</div>
         <div class="jMeta">${r.done ? '✅ ทำเสร็จแล้ววันนี้' : `📍 ${esc(f.doing || '')} · 🔎 หาได้ที่${whereGet(r.item)}`}</div>
         <div class="jMeta">🎁 รางวัล ${money(r.pay)} · 💞 ความสนิท +4</div></div>` : ''}
@@ -8519,7 +9179,8 @@ function catchPop(id, first, kg, pb) {
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
-const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
+const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.pa !== undefined) return `<i class="ptA ptA-${id.slice(-1)}" style="width:${h}px;height:${h}px;background-size:${28 * h}px ${h}px;background-position:-${it.pa * h}px 0"></i>`;   // 🧩 the job's own part picture, glow = rarity colour
+  if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 // 🎒 item grade 1–5: its own rarity (fish, pets…), else by value
 const itemGrade = id => { const it = G.items[id] || {}, b = it.base || 0; return it.rar || it.pr || (b >= 500000 ? 5 : b >= 50000 ? 4 : b >= 2000 ? 3 : b >= 200 ? 2 : 1); };
 const rarTag = id => { const r = G.items[id]?.rar || G.items[id]?.pr; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
@@ -8537,7 +9198,7 @@ function worldOk(ch) {
   if (left > 0) { toast(`แชทโลกส่งได้ทุก 3 วินาที · รออีก ${left} วินาที แล้วกดส่งใหม่ได้เลย (ข้อความยังอยู่ในช่องพิมพ์)`, '💬', false); return false; }
   worldAt = Date.now(); return true;
 }
-const chatHtml = () => chatLog.filter(m => !blkd(m)).filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}"><b${m.adm ? ' class="admN"' : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');
+const chatHtml = () => chatLog.filter(m => !blkd(m)).filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}">${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');
 // ---- profile photo, titles by rarity, mail
 let myPic = '', mySPic = '', mailList = [], tradeChat = [];
 const infoCache = new Map();
@@ -8590,7 +9251,11 @@ function bindPay(root) {
     const n = q.getModuleCount(), cell = Math.max(4, Math.floor(260 / (n + 8))), sz = cell * (n + 8), g = cv.getContext('2d');
     cv.width = cv.height = sz; g.fillStyle = '#fff'; g.fillRect(0, 0, sz, sz); g.fillStyle = '#000';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + 4) * cell, (r + 4) * cell, cell, cell);
-    const sv = root.querySelector('#payQrSave'); if (sv) sv.onclick = () => { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `promptpay-${cv.dataset.ref}.png`; a.click(); };
+    const sv = root.querySelector('#payQrSave'); if (sv) sv.onclick = () => cv.toBlob(async b => {   // 📱 phones: the share sheet has "Save Image" (a download link lands in Files on iPhone, not Photos)
+      const name = `promptpay-${cv.dataset.ref}.png`, file = b && new File([b], name, { type: 'image/png' });
+      if (file && navigator.canShare?.({ files: [file] })) { try { return await navigator.share({ files: [file] }); } catch (e) { if (e?.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = name; a.click();
+    }, 'image/png');
   }).catch(() => { cv.replaceWith(Object.assign(document.createElement('div'), { className: 'sub', textContent: 'โหลด QR ไม่สำเร็จ ลองปิดแล้วเปิดใหม่ หรือโอนเข้าพร้อมเพย์ตามเลขด้านล่าง' })); });
   const f = root.querySelector('#paySlip'), pk = root.querySelector('#paySlipPick');
   if (pk && f) pk.onclick = () => f.click();
@@ -8689,41 +9354,43 @@ function payBanner() {
   el.querySelector('.pbGo').onclick = () => { close(); FN.openTopup(); };
   document.body.appendChild(el); ppStart();
 }
-function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎500 a day; the server checks)
+function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎100 a day; the server checks)
   const g = me?.gems || 0;
-  return `<div class="item" style="display:block;margin:6px 0 10px"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎500 · มี 💎${me?.gemInf ? '∞' : g.toLocaleString()}</small>
-    <div class="rowf" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[10, 50, 100, 500].map(n => B(`💎${n} → ${money(n * 500)}`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
+  return `<div class="item swapBox"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎100</small>
+    <div class="swapG">${[10, 50, 100].map(n => B(`💎${n}<small>${money(n * 500)}</small>`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
 }
 function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
   if (!R.vip) return ''; const paid = R.paid || 0, lv = R.vip.filter(t => paid >= t.thb).length, nx = R.vip[lv];
   const renew = [[me.card?.until, '💳 บัตรรายเดือน'], [R.vipT, '💖 ฉายา']].filter(([u]) => u > Date.now() + clockOff && u - Date.now() - clockOff <= R.rnD * 864e5).map(x => x[1]);
-  return `<div class="jobbox"><b>👑 VIP ${lv || '-'}</b> · เติมสะสม ฿${paid.toLocaleString()}${nx ? `<br><small>อีก ฿${(nx.thb - paid).toLocaleString()} ขึ้น VIP ${nx.lv} รับ 💎${nx.gems} + ป้าย 👑${nx.lv} ข้างชื่อ</small><div style="height:6px;background:#0002;border-radius:3px;margin-top:4px"><div style="height:100%;width:${Math.min(100, Math.round(paid / nx.thb * 100))}%;background:#f5b400;border-radius:3px"></div></div>` : '<br><small>VIP สูงสุดแล้ว 🏆</small>'}
-    <small style="display:block;margin-top:4px;opacity:.8">${R.vip.map(t => `${paid >= t.thb ? '✅' : '👑'}${t.lv} ฿${t.thb}→💎${t.gems}`).join(' · ')}</small>${renew.length ? `<div style="margin-top:4px;color:var(--good)">🔁 ${renew.join(' + ')} ใกล้หมด · ต่ออายุตอนนี้รับโบนัส 💎${R.rnG}</div>` : ''}</div>`;
+  return `<div class="jobbox"><b><img class="cardIc" src="assets/ui/c_vip.webp" alt=""> VIP ${lv || '-'}</b> · เติมสะสม ฿${paid.toLocaleString()}${nx ? `<br><small>อีก ฿${(nx.thb - paid).toLocaleString()} ขึ้น VIP ${nx.lv} รับ 💎${nx.gems} + ป้าย 👑${nx.lv} ข้างชื่อ</small><div style="height:6px;background:#0002;border-radius:3px;margin-top:4px"><div style="height:100%;width:${Math.min(100, Math.round(paid / nx.thb * 100))}%;background:#f5b400;border-radius:3px"></div></div>` : '<br><small>VIP สูงสุดแล้ว 🏆</small>'}
+    <small style="display:block;margin-top:4px;opacity:.8">${R.vip.map(t => `${paid >= t.thb ? '✅' : '👑'}${t.lv} ฿${t.thb}→💎${t.gems}`).join(' · ')}</small>${lv && R.vm ? (R.vm.thb >= R.vm.need[lv] ? `<div style="margin-top:4px">✨ <b>บัตรเรืองแสงเดือนนี้แล้ว</b> (เติมเดือนนี้ ฿${R.vm.thb.toLocaleString()})${R.vm.got ? ` · ได้ 💎${R.vm.gems[lv]} แล้ว` : ''}</div>` : `<div style="margin-top:4px">✨ เติมเดือนนี้อีก ฿${(R.vm.need[lv] - R.vm.thb).toLocaleString()} บัตร VIP ${lv} จะเรืองแสงถึงสิ้นเดือน + 💎${R.vm.gems[lv]}</div>`) : ''}${renew.length ? `<div style="margin-top:4px;color:var(--good)">🔁 ${renew.join(' + ')} ใกล้หมด · ต่ออายุตอนนี้รับโบนัส 💎${R.rnG}</div>` : ''}</div>`;
 }
 function topupHtml() {
   const R = payRes; if (!R) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
-  if (!R.on) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">ระบบเติมเงินยังไม่เปิดให้บริการ${me?.admin ? '<br>แอดมิน: ตั้งค่า SLIP2GO_SECRET และ PROMPTPAY_ID ใน Fly.io ก่อน' : ''}</div>`;
+  if (!R.on) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">ระบบเติมเงินยังไม่เปิดให้บริการ${me?.admin ? '<br>แอดมิน: ตั้งค่า SLIP2GO_SECRET + PROMPTPAY_ID หรือ BEAM_MERCHANT_ID + BEAM_API_KEY ใน Fly.io ก่อน' : ''}</div>`;
   const avail = p => !(p.kind === 'outfit' && R.hasAngel && !paySel.to) && !(p.kind === 'starter' && (R.stBuy || paySel.to)) && !(p.kind === 'pass' && (R.prem && !paySel.to || !R.tpOn));
   if (!R.packs.find(p => p.id === paySel.pack && avail(p))) paySel.pack = (R.packs.find(p => p.id === 'p100') || R.packs[0]).id;
   const pk = R.packs.find(p => p.id === paySel.pack);
   if (!R.methods[paySel.m]) paySel.m = Object.keys(R.methods)[0];
   const ofn = G.outfitDefs?.angel ? (me.gender === 'f' && G.outfitDefs.angel.nf ? G.outfitDefs.angel.nf : G.outfitDefs.angel.name) : 'ชุดเทวดา';
   const vipLeft = R.vipT > Date.now() + clockOff ? Math.ceil((R.vipT - Date.now() - clockOff) / 86400e3) : 0;
-  const card = p => { const on = p.id === paySel.pack, ok = avail(p), bon = !p.kind && R.first ? Math.round(p.gems * R.bonus) : 0;
-    const head = p.kind === 'card' ? `<b style="font-size:15px">💳 บัตรรายเดือน</b><b style="font-size:17px">รวม 💎${p.total}</b><small>💎${p.gems} ทันที + 💎${p.daily}/วัน × ${p.days} วัน<br>ถ้าซื้อเพชรแยก ~${p.worth} LC · <b style="color:var(--good)">คุ้มกว่า 4 เท่า!</b>${me.card ? `<br>✅ มีอยู่ เหลือ ${Math.ceil((me.card.until - Date.now() - clockOff) / 864e5)} วัน (ซื้อเพิ่มต่ออายุ)` : ''}</small>`
-      : p.kind === 'pass' ? `<b style="font-size:26px">🎟️</b><b style="font-size:15px">👑 พาสเมืองพรีเมียม</b><small>${!R.tpOn ? '⏳ เริ่ม 1 ธ.ค.' : R.prem && !paySel.to ? '✅ มีแล้วเดือนนี้' : R.pLate ? '🎁 ซื้อช่วงนี้ได้พาสเดือนหน้าด้วย!' : 'รางวัล 30 ขั้น · 💎350+ ไข่ 4 ใบ · รับย้อนหลังได้'}</small>`
-      : p.kind === 'starter' ? `<b style="font-size:26px">🎁</b><b style="font-size:15px">แพ็กมือใหม่</b><small>${R.stBuy ? '✅ ซื้อไปแล้ว' : `💎${p.gems} + 🥚×${p.eggs} · ครั้งเดียว`}</small>`
-      : p.kind === 'title' ? `<canvas class="ppCv" data-pp="title"></canvas><b style="font-size:15px">💖 ฉายาพิเศษ</b><div>${titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8)}</div><small>30 วัน · สีวิ้งวับ${vipLeft ? ` · เหลือ ${vipLeft} วัน (ต่ออายุได้)` : ''}</small>`
-      : p.kind === 'outfit' ? `<canvas class="ppCv" data-pp="angel"></canvas><b style="font-size:15px">😇 ${esc(ofn)}</b><small>${ok ? 'ชุดพิเศษ + ออร่า · ไม่มีขายในร้าน' : '✅ คุณมีชุดนี้แล้ว'}</small>`
-      : `<b style="font-size:18px">💎${p.gems}</b>${bon ? `<small style="color:var(--good)">+${bon} โบนัส</small>` : ''}`;
-    return `<button class="item" ${ok ? '' : 'disabled'} style="display:block;text-align:center;${on ? 'border:3px solid #2fa34a;background:#e4ffd6;box-shadow:0 0 0 2px #2fa34a' : ''}" data-m='${JSON.stringify({ fn: 'payPack', id: p.id })}'>${on ? '<small style="color:#2fa34a;font-weight:800">✓ เลือกอยู่</small>' : ''}${head}<div style="font-weight:800">฿${p.thb}</div>${p.tag && !p.kind ? `<small class="tag">${p.tag}</small>` : ''}</button>`; };
+  const card = p => { const on = p.id === paySel.pack, ok = avail(p), bon = !p.kind && R.first ? Math.round(p.gems * R.bonus) : 0, k = p.kind || 'gem';
+    const [ic, nm, mid, sm, rib] = k === 'card' ? ['<img class="cardIc big" src="assets/ui/c_month.webp" alt="">', 'บัตรรายเดือน', `💎${p.total}`, me.card ? `✅ เหลือ ${Math.ceil((me.card.until - Date.now() - clockOff) / 864e5)} วัน · ซื้อต่ออายุ` : `💎${p.gems} ทันที + 💎${p.daily}/วัน × ${p.days}`, 'คุ้ม ×4']
+      : k === 'rename' ? ['<img class="cardIc big" src="assets/ui/c_rename.webp" alt="">', 'บัตรเปลี่ยนชื่อ', '', me.rnCard ? `✅ มีอยู่ ${me.rnCard} ใบ · ใช้ที่ ✏️ แก้ไขชื่อ` : 'เปลี่ยนชื่อฟรี 1 ครั้ง (ปกติ 💎100)', '']
+      : k === 'pass' ? ['<img class="cardIc big" src="assets/ui/c_vip.webp" alt="">', 'บัตร VIP', 'พาสเมืองพรีเมียม', !R.tpOn ? '⏳ เริ่ม 1 ธ.ค.' : R.prem && !paySel.to ? '✅ มีแล้วเดือนนี้' : R.pLate ? '🎁 ได้พาสเดือนหน้าด้วย!' : '💎350+ · 🥚×4 · รับย้อนหลังได้', 'ฮิต']
+      : k === 'starter' ? ['🎁', 'แพ็กมือใหม่', `💎${p.gems} + 🥚×${p.eggs}`, R.stBuy ? '✅ ซื้อไปแล้ว' : 'ซื้อได้ครั้งเดียว', 'มือใหม่']
+      : k === 'title' ? ['<canvas class="ppCv" data-pp="title"></canvas>', 'ฉายาพิเศษ', titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8), `30 วัน · สีวิ้งวับ${vipLeft ? ` · เหลือ ${vipLeft} วัน` : ''}`, '']
+      : k === 'outfit' ? ['<canvas class="ppCv" data-pp="angel"></canvas>', esc(ofn), '', ok ? 'ชุดพิเศษ + ออร่า · ไม่มีขายในร้าน' : '✅ คุณมีชุดนี้แล้ว', '']
+      : ['💎', '', `💎${p.gems}`, bon ? `<b style="color:var(--good)">+${bon} โบนัส</b>` : '', p.tag || ''];
+    return `<button class="item shopT k-${k}${on ? ' on' : ''}" ${ok ? '' : 'disabled'} data-m='${JSON.stringify({ fn: 'payPack', id: p.id })}'>${rib ? `<i class="rib">${rib}</i>` : ''}${on ? '<i class="ck">✓</i>' : ''}<span class="ic">${ic}</span>${nm ? `<b class="nm2">${nm}</b>` : ''}${mid ? `<b class="mid">${mid}</b>` : ''}${sm ? `<small>${sm}</small>` : ''}<span class="pz">฿${p.thb}</span></button>`; };
   const special = R.packs.filter(p => p.kind), gems = R.packs.filter(p => !p.kind);
-  const what = o => (o.pack === 'tpass' ? '🎟️ พาสเมือง' : o.pack === 'starter' ? '🎁 แพ็กมือใหม่' : o.pack === 'month' ? '💳 บัตรรายเดือน' : o.pack === 'vip' ? '💖 ฉายาพิเศษ 30 วัน' : o.pack === 'angel' ? '😇 ' + ofn : `💎${o.gems}${o.bonus ? ` +${o.bonus}` : ''}`) + (o.tn ? ` 🎁 ให้ ${esc(o.tn)}` : '');
+  const what = o => (o.pack === 'tpass' ? '👑 บัตร VIP (พาสเมือง)' : o.pack === 'rncard' ? '✏️ บัตรเปลี่ยนชื่อ' : o.pack === 'starter' ? '🎁 แพ็กมือใหม่' : o.pack === 'month' ? '💳 บัตรรายเดือน' : o.pack === 'vip' ? '💖 ฉายาพิเศษ 30 วัน' : o.pack === 'angel' ? '😇 ' + ofn : `💎${o.gems}${o.bonus ? ` +${o.bonus}` : ''}`) + (o.tn ? ` 🎁 ให้ ${esc(o.tn)}` : '');
+  if (!R.methods[paySel.m] && Object.keys(R.methods).length) paySel.m = Object.keys(R.methods)[0];   // only one way open
   const cs = me.contacts || []; if (paySel.to && !cs.some(c => c.p === paySel.to)) paySel.to = '';
   const tn = paySel.to && cs.find(c => c.p === paySel.to).n;
   const gift = `<div class="secT">🎁 ส่งเป็นของขวัญ</div><select id="payTo" style="width:100%"><option value="">ซื้อให้ตัวเอง</option>${cs.map(c => `<option value="${esc(c.p)}" ${c.p === paySel.to ? 'selected' : ''}>🎁 ให้ ${esc(c.n)}</option>`).join('')}</select>${cs.length ? '' : '<small style="opacity:.75">ยังไม่มีเพื่อนในรายชื่อโทรศัพท์</small>'}`;
   const my = (R.my || []).map(o => { const st = PAY_ST[o.st] || [o.st, '#999'];
-    return `<div class="item"><div class="nm">${what(o)} · ฿${o.thb}<small>${new Date(o.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · #${o.ref}${o.why ? '<br>⚠️ ' + esc(o.why) : ''}</small></div><b style="color:${st[1]};white-space:nowrap">${st[0]}</b>${o.st === 'new' && o.qr && o.ref !== payOpenRef ? B('📷 ส่งสลิป', { fn: 'payShow', ref: o.ref }) : ''}</div>`; }).join('');
+    return `<div class="item"><div class="nm">${what(o)} · ฿${o.thb}<small>${new Date(o.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · #${o.ref}${o.why ? '<br>⚠️ ' + esc(o.why) : ''}</small></div><b style="color:${st[1]};white-space:nowrap">${st[0]}</b>${o.st === 'new' && o.qr && o.ref !== payOpenRef ? B('📷 ส่งสลิป', { fn: 'payShow', ref: o.ref }) : ''}${o.st === 'new' && o.url ? B('💳 จ่ายต่อ', { fn: 'payGo', url: o.url }) + B('🔄 เช็ก', { fn: 'payCheck', ref: o.ref }) : ''}</div>`; }).join('');
   const op = (R.my || []).find(o => o.ref === payOpenRef && o.st === 'new' && o.qr);
   const box = op ? `<div class="jobbox" style="text-align:center"><b>สแกนจ่าย ฿${op.thb} รับ ${what(op)}</b><br><small>#${op.ref}</small><br>
       <canvas id="payQr" data-qr="${esc(op.qr)}" data-ref="${op.ref}" style="width:220px;height:220px;max-width:100%;background:#fff;margin:6px auto;display:block"></canvas>
@@ -8731,18 +9398,20 @@ function topupHtml() {
       <div class="grid2" style="margin-top:6px"><button type="button" id="payQrSave">💾 บันทึกรูป QR</button>${B('✖ ปิด', { fn: 'payHide' })}</div>
       <div class="sub" style="margin-top:8px">โอนเสร็จแล้ว ส่งรูปสลิปจากแอปธนาคาร ของจะเข้าทันทีเมื่อตรวจผ่าน</div>
       <button type="button" class="primary big" id="paySlipPick">📷 อัปโหลดสลิป</button><input type="file" id="paySlip" data-ref="${op.ref}" accept="image/*" hidden></div>` : '';
-  const got = (paySel.to ? `🎁 ${esc(tn)} ได้ ` : '') + (pk.kind === 'pass' ? 'พาสเมืองพรีเมียม' : pk.kind === 'starter' ? `💎${pk.gems} + ไข่ ${pk.eggs} ใบ` : pk.kind === 'card' ? 'บัตรรายเดือน 💎700' : pk.kind === 'title' ? 'ฉายาพิเศษ 30 วัน' : pk.kind === 'outfit' ? ofn : '💎' + (pk.gems + (R.first && !paySel.to ? Math.round(pk.gems * R.bonus) : 0)));
+  const got = (paySel.to ? `🎁 ${esc(tn)} ได้ ` : '') + (pk.kind === 'rename' ? 'บัตรเปลี่ยนชื่อ 1 ใบ' : pk.kind === 'pass' ? 'บัตร VIP (พาสเมืองพรีเมียม)' : pk.kind === 'starter' ? `💎${pk.gems} + ไข่ ${pk.eggs} ใบ` : pk.kind === 'card' ? 'บัตรรายเดือน 💎700' : pk.kind === 'title' ? 'ฉายาพิเศษ 30 วัน' : pk.kind === 'outfit' ? ofn : '💎' + (pk.gems + (R.first && !paySel.to ? Math.round(pk.gems * R.bonus) : 0)));
   return `<h2>💎 ร้านเติมเงิน</h2>${R.sb ? '<div class="jobbox">🧪 โหมดทดสอบ (Sandbox) ไม่ตัดเงินจริง</div>' : ''}
-    <div class="sub">คุณมี 💎${(me?.gems || 0).toLocaleString()}${R.first ? ' · 🎉 เติมเพชรครั้งแรกรับโบนัส +' + Math.round(R.bonus * 100) + '%' : ''}</div>
-    ${vipBox(R)}<div class="secT">✨ ของพิเศษ</div><div class="grid2">${special.map(card).join('')}</div>
-    <div class="secT">💎 เพชร</div><div class="grid2">${gems.map(card).join('')}</div>
-    ${G.treats ? `<div class="secT">👑 เปย์เลี้ยงคนทั้งเมือง (ใช้เพชร 💎)</div><div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
-    ${gift}${box}<div class="sub" style="margin-top:6px">📱 จ่ายด้วยการสแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป</div>
+    <div class="shopBal"><span>คุณมี <b>💎${me?.gemInf ? '∞' : (me?.gems || 0).toLocaleString()}</b></span>${R.first ? `<span class="fb">🎉 เติมครั้งแรก +${Math.round(R.bonus * 100)}%</span>` : ''}</div>
+    ${vipBox(R)}
+    <div class="secT">💎 เติมเพชร</div><div class="grid2 shopG">${gems.map(card).join('')}</div>
+    <div class="secT">✨ ของพิเศษ</div><div class="grid2 shopG">${special.map(card).join('')}</div>
+    ${gift}${Object.keys(R.methods).length > 1 ? `<div class="secT">💳 ช่องทางชำระ</div><div class="grid2">${B('📱 พร้อมเพย์ + สลิป', { fn: 'payMethod', id: 'slip' }, paySel.m === 'slip' ? 'primary' : '')}${B('💳 บัตร / PayPal / Apple·Google Pay', { fn: 'payMethod', id: 'paddle' }, paySel.m === 'paddle' ? 'primary' : '')}</div>` : ''}${box}
     <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
-    ${B(`📱 ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
-    <small style="opacity:.75">ตรวจสลิปอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
+    ${B(`${paySel.m === 'paddle' ? '💳' : '📱'} ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
+    ${paySel.m === 'paddle' ? '<small style="opacity:.75">💳 ไปหน้าชำระเงินของ Paddle: บัตรเครดิต/เดบิต (รวมบัตรต่างประเทศ) PayPal Apple Pay Google Pay · จ่ายเสร็จกลับเข้าเกม ของเข้าอัตโนมัติ ไม่ต้องส่งสลิป · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>' : ''}<small style="opacity:.75;${paySel.m === 'paddle' ? 'display:none' : ''}">📱 สแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป · ตรวจอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
     <div class="sub" style="margin-top:6px;font-size:11.5px">การเติมเงินถือว่ายอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/refund.html" target="_blank">การคืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a></div>
-    ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}`;
+    ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}
+    <div class="secT">💱 ใช้เพชร</div>${gemSwapBox()}
+    ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}`;
 }
 // 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
 let passRes = null, passShop = false;
@@ -8794,7 +9463,7 @@ function payAdminHtml() {
     return `<div class="item" style="display:block"><div class="nm"><b>${esc(o.n || o.l)}</b> <span class="tag">${esc(o.l)}</span> · 💎${o.gems}${o.bonus ? '+' + o.bonus : ''} · <b>฿${o.thb}</b> ${o.sb ? '<span class="tag">🧪 ทดสอบ</span> ' : ''}<b style="color:${st[1]}">${st[0]}</b><small>#${o.ref} · ${esc(o.m)} · ${new Date(o.t).toLocaleString('th-TH')}${o.back ? ' · แจ้งล่าสุด ' + esc(o.back) : ''}${o.by ? ' · โดย ' + esc(o.by) : ''}${o.why ? '<br>⚠️ ' + esc(o.why) : ''}</small></div>
       ${o.st === 'paid' ? `<div class="grid2">${B('↩️ ดึงของคืน', { fn: 'payVoid', ref: o.ref, paid: 1 }, 'warn')}</div>` : o.st === 'void' ? `<div class="grid2">${B('✅ คืนของให้ (เงินเข้าจริง)', { fn: 'payOk', ref: o.ref }, 'warn')}</div>` : `<div class="grid2">${B('🔄 ตรวจสลิปอีกครั้ง', { fn: 'payRecheck', ref: o.ref })}${B('✅ เติมให้ด้วยมือ', { fn: 'payOk', ref: o.ref }, 'warn')}${B('🗑️ ยกเลิกรายการ', { fn: 'payVoid', ref: o.ref })}</div>`}</div>`; }).join('');
   return `<h2>${back}💎 รายการเติมเงิน</h2>
-    <div class="sub">${R.on ? '🟢 เปิดรับเงิน' : '🔴 ปิดอยู่'} · พร้อมเพย์ ${esc(R.pp || '— (ตั้ง PROMPTPAY_ID)')} · ${R.to ? 'ชื่อ ' + esc(R.to) : 'ยังไม่ได้ตั้ง PAY_NAME'} · Slip2Go ${R.sk ? '✅' : '❌ (ตั้ง SLIP2GO_SECRET)'} · ${R.recv ? 'ตรวจชื่อผู้รับ ✅' : '⚠️ ยังไม่ได้ตั้ง SLIP_RECEIVER: ทุกสลิปต้องรอแอดมินกดยืนยัน'}</div>
+    <div class="sub">${R.on ? '🟢 เปิดรับเงิน' : '🔴 ปิดอยู่'} · Paddle ${R.beam ? (R.beam === 2 ? '🧪 Sandbox' : '✅') : '❌ (ตั้ง PADDLE_API_KEY + PADDLE_CLIENT_TOKEN)'} · พร้อมเพย์ ${esc(R.pp || '— (ตั้ง PROMPTPAY_ID)')} · ${R.to ? 'ชื่อ ' + esc(R.to) : 'ยังไม่ได้ตั้ง PAY_NAME'} · Slip2Go ${R.sk ? '✅' : '❌ (ตั้ง SLIP2GO_SECRET)'} · ${R.recv ? 'ตรวจชื่อผู้รับ ✅' : '⚠️ ยังไม่ได้ตั้ง SLIP_RECEIVER: ทุกสลิปต้องรอแอดมินกดยืนยัน'}</div>
     <div class="grid2"><div class="item"><div class="nm">วันนี้<small style="color:var(--good)">฿${R.today.toLocaleString()} (${R.todayN} รายการ)</small></div></div><div class="item"><div class="nm">รวมทั้งหมด<small style="color:var(--good)">${R.total.toLocaleString()} LC (${R.n} รายการ)</small></div></div></div>
     ${R.review ? `<div class="jobbox">🔎 รอตรวจสอบ ${R.review} รายการ: เช็กว่าเงินเข้าในแอปธนาคารก่อนกดเติมด้วยมือ</div>` : ''}
     <div class="list">${rows || '<div class="sub">ยังไม่มีรายการ</div>'}</div>`;
@@ -8833,7 +9502,7 @@ function godFindHtml() {
 function econHtml() {   // today's pump board and the economy mood (stats panel)
   const e = me.econ; if (!e) return '';
   const d = e.next - e.litre, arr = Math.abs(d) < .05 ? 'ทรงตัว' : d > 0 ? `ขึ้น ${d.toFixed(2)} LC` : `ลง ${(-d).toFixed(2)} LC`;
-  const mood = e.mood === 'slow' ? '📉 ซบเซา (ภาษีลดครึ่ง)' : e.mood === 'boom' ? '📈 คึกคัก' : '➖ ปกติ';
+  const mood = e.mood === 'slow' ? '📉 ซบเซา' : e.mood === 'boom' ? '📈 คึกคัก' : '➖ ปกติ';
   return `<div class="grid2"><div class="item"><div class="nm">⛽ ราคาน้ำมัน<small>${e.litre.toFixed(2)} LC/ลิตร · พรุ่งนี้${arr}</small></div></div><div class="item"><div class="nm">🏛️ เศรษฐกิจวันนี้<small>${mood}</small></div></div></div>`;
 }
 function frameRows() {
@@ -8858,7 +9527,11 @@ function pickPhoto() {
     const f = inp.files?.[0]; if (!f) return;
     const url = URL.createObjectURL(f), im = new Image();
     im.onload = () => { URL.revokeObjectURL(url); cropOpen(im); };
-    im.onerror = () => toast('เปิดรูปนี้ไม่ได้', '🖼️', false);
+    im.onerror = async () => {   // some phones' photos (HEIC…) won't open as an <img>: try the decoder once more, then say what to do
+      URL.revokeObjectURL(url);
+      try { const bm = await createImageBitmap(f), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); const m2 = new Image(); m2.onload = () => cropOpen(m2); m2.src = c.toDataURL('image/jpeg', .92); }
+      catch { toast('เปิดรูปนี้ไม่ได้ (ไฟล์แบบ HEIC/RAW) · ลองแคปหน้าจอรูปนั้นแล้วเลือกรูปแคปแทน', '🖼️', false); }
+    };
     im.src = url;
   };
   inp.click();
@@ -9033,6 +9706,25 @@ function staffHint(career) {
   return `<div class="jobbox">💬 อยากเป็น ${c.icon} <b>${c.name}</b>? คุยกับ <b>${esc(n?.name || 'เจ้าหน้าที่')}</b> ที่ยืนอยู่ข้างๆ เพื่อสมัครงาน</div>`;
 }
 // 🕵️ the detective's case notebook: every closed case with its clues (newest first)
+// 💼 every job's level + rank (worked ones first, from me.jh); tap a name to walk to where you apply · ℹ️ = what the job does · own job: 📦 resign
+function jobLvHtml(p) {
+  const h = new Map((me.jh || []).map(j => [j.c, j])), stOf = id => STAFF.find(x => x.career === id && !x.keeper)?.st || G.stations.find(x => x.type === 'staff' && x.career === id)?.id || CAREER_TARGET[id] || G.careers[id]?.where;
+  const goBtn = (id, c) => `<button class="jobGo" data-m='${JSON.stringify({ fn: 'guide', key: stOf(id) })}'>${c.icon} ${esc(c.name)} 📍</button>`;
+  if (p.jinfo && G.careers[p.jinfo]) {   // ℹ️ one job: what you do, where to apply, what you need
+    const id = p.jinfo, c = G.careers[id], j = h.get(id), stf = STAFF.find(x => x.career === id && !x.keeper), where = STN(c.where);
+    const need = (c.need || []).map(l => `${licOk(l) ? '✅' : '❌'} ${esc(G.licenses[l]?.name || l)}`).join(' · ');
+    return `${B('‹ กลับ', { fn: 'mtab', set: { jinfo: '' } })}<div class="jobbox ok" style="margin-top:6px"><b style="font-size:16px">${goBtn(id, c)}</b>${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}<br><small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div>
+      <div class="secT">🛠️ ทำอะไรได้บ้าง</div><div class="sub" style="font-size:13px;line-height:1.55">${c.desc || '-'}</div>
+      <div class="secT">📍 สมัครที่ไหน</div><div class="sub">คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${esc(where?.label || '-')}</div>
+      ${need ? `<div class="secT">🪪 ต้องมี</div><div class="sub">${need}</div>` : ''}
+      <div class="grid2" style="margin-top:8px">${me.career === id ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : B('🚶 เดินไปสมัคร', { fn: 'guide', key: stOf(id) }, 'good')}</div>`;
+  }
+  const all = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || h.has(id)));
+  all.sort((x, y) => (y[0] === me.career) - (x[0] === me.career) || (h.get(y[0])?.L || 0) - (h.get(x[0])?.L || 0));
+  const rows = all.map(([id, c]) => { const j = h.get(id), mine = me.career === id;
+    return `<div class="item${j ? '' : ' off'}"><div class="nm">${goBtn(id, c)}${mine ? ' <span class="tag">ปัจจุบัน</span>' : ''}<small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div><div class="jobAct">${mine ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}${B('ℹ️ ดูข้อมูล', { fn: 'mtab', set: { jinfo: id } })}</div></div>`; }).join('');
+  return `<div class="sub">เลเวลของทุกอาชีพที่เคยทำ · แตะชื่ออาชีพเพื่อเดินไปสมัคร</div><div class="list">${rows}</div>`;
+}
 function caseBook() {
   const cs = me.cases || []; if (me.career !== 'detective' && !cs.length) return '';
   const rows = cs.slice().reverse().map(c => `<div class="item" style="display:block"><b>${c.i || '🔎'} ${esc(c.t)}</b> <span class="tag">ปิดคดีแล้ว</span>
@@ -9088,7 +9780,7 @@ function jailList() {
 function makeDrag(e, key) {
   if (!e || e._drag) return; e._drag = 1;
   let drag = null; e._moved = false;
-  const put = (x, y) => { x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); for (const [k, v] of Object.entries({ left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' })) e.style.setProperty(k, v, 'important'); return [x, y]; };   // (important: beats the phone layout's fixed top/right)
+  const put = (x, y) => { if (e._keepW && !e.style.width && e.offsetWidth) e.style.setProperty('width', e.offsetWidth + 'px', 'important'); x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); for (const [k, v] of Object.entries({ left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' })) e.style.setProperty(k, v, 'important'); return [x, y]; };   // (important: beats the phone layout's fixed top/right)
   try { const v = JSON.parse(localStorage.getItem(key) || 'null'); if (v) requestAnimationFrame(() => put(v[0], v[1])); } catch { }
   e.style.touchAction = 'none';
   e._fit = () => { if (e.style.left && e.offsetWidth) put(parseFloat(e.style.left), parseFloat(e.style.top)); };   // pull back on screen (text grew, screen turned, was hidden when loaded)
@@ -9098,12 +9790,268 @@ function makeDrag(e, key) {
   e.addEventListener('pointerup', () => { drag = null; }); e.addEventListener('pointercancel', () => { drag = null; });
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }
+makeDrag(document.getElementById('misChip'), 'lt_mis');   // 🔵 quest chip + 📢 event bar: drag them out of the way
+try { localStorage.removeItem('lt_evbar'); } catch { }   // 📢 event bar is a top ticker now (no dragging)
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
-  if (e) e.onclick = () => { const on = document.body.classList.toggle('noHud'); e.textContent = on ? '🙈' : '👁️'; e.title = on ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด (โหมดถ่ายรูป)'; }; }
+  if (e) e.onclick = () => {   // 3 taps: hide the screen (walk + action stay) → photo mode (nothing) → everything back
+    const b = document.body.classList, st = b.contains('photo') ? 0 : b.contains('noHud') ? 2 : 1;
+    b.toggle('noHud', st > 0); b.toggle('photo', st === 2);
+    e.textContent = ['👁️', '🙈', '📷'][st]; e.title = ['ซ่อนหน้าจอ เหลือแค่ปุ่มเดินกับปุ่มใช้งาน', 'แตะอีกที = โหมดถ่ายรูป ซ่อนทุกปุ่ม', 'แสดงปุ่มกลับมา'][st];
+    if (st === 2) toast('📷 โหมดถ่ายรูป · แตะ 📷 อีกทีเพื่อแสดงปุ่มกลับมา', '📷');
+  }; }
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
+// ---- 🔐 Shadow Letters: the coded letter, then the mind palace (who / why / how, each pinned to evidence). Rules: server/shadow.js
+let SHP = null;   // this letter's draft: { id, who, why, how, pins: { who: [], why: [], how: [] }, sel }
+const shDraft = k => { const id = k.code.join(''); if (SHP?.id !== id) SHP = { id, who: null, why: null, how: null, pins: { who: [], why: [], how: [] }, sel: null }; return SHP; };
+function shadowPanel() {
+  const k = me.sh; if (!k) return `<h2>🔐 จดหมายจากเงา</h2><div class="sub">ยังไม่มีจดหมาย · รับได้ที่ผู้กองเดชในหอสมุดเมือง</div>`;
+  const P = shDraft(k), L = k.letter || [], cell = e => `<span style="display:inline-flex;flex-direction:column;align-items:center;margin:2px;padding:4px 6px;border-radius:8px;background:#f5ead2;min-width:34px"><span style="font-size:22px">${e}</span><b style="min-height:20px">${k.decoded ? '' : esc(k.known[e] || '_')}</b></span>`;
+  const paper = `<div style="background:url(assets/shadow_paper.webp?v=1) center/100% 100% no-repeat;padding:26px 30px 30%;font-family:serif;color:#3b2a1a;margin:6px 0"><img src="assets/shadow_face.webp?v=1" alt="" style="float:left;width:56px;height:56px;border-radius:50%;margin:0 8px 4px 0;box-shadow:0 0 0 2px #5a1a1a">${L.map(l => esc(l)).join('<br>').replace(/⟨[^⟩]*⟩/, '')}<div style="margin-top:6px;text-align:center">${k.code.map(cell).join('')}</div>${k.decoded ? `<div style="text-align:center"><b>= ${esc(k.place)}</b></div>` : ''}</div>`;
+  const head = `<h2>🔐 จดหมายจากเงา</h2><div class="sub">เหลือเวลา <b class="miscd"></b>${k.wrongs ? ` · 🎭 เงาจำความผิดพลาดของคุณได้ ${k.wrongs} ครั้ง (ค่าจ้างคดีนี้สูงขึ้น)` : ''}</div>`;
+  if (!k.decoded) {
+    const lock = Math.max(0, k.lockUntil - Date.now() - clockOff);
+    return `${head}${paper}<div class="jobbox">🧩 อีโมจิ 1 ตัว = ตัวอักษรไทย 1 ตัว (สระ วรรณยุกต์ก็นับ) · ตัวเดียวกันใช้อีโมจิเดียวกัน · ดูรูปคำแล้วเลือกสถานที่${lock ? `<br>🧠 สมองตื้อ... รออีก ${Math.ceil(lock / 1000)} วินาที` : ''}</div>
+      <div class="grid2">${k.places.map(n => B(esc(n), { t: 'shadow', op: 'guess', name: n }, '', !!lock)).join('')}</div>${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+  }
+  if (!k.ev.length) {
+    const s = G.stations.find(q => q.id === k.st);
+    return `${head}${paper}<div class="jobbox">🏃 ไปที่ <b>${esc(k.place)}</b> ให้ทัน แล้วกดตรวจที่เกิดเหตุ</div><div class="grid2">${s ? `<button data-detnav="${s.x},${s.y}" data-label="${esc(k.place)}">📍 นำทาง</button>` : ''}${B('🔎 ตรวจที่เกิดเหตุ', { t: 'shadow', op: 'look' }, 'primary')}</div>${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+  }
+  const evOf = id => k.ev.find(e => e.id === id), sel = P.sel;
+  const cards = k.ev.map(e => `<div class="item" style="display:block;${sel === e.id ? 'outline:3px solid #c0392b' : ''}">${esc(e.text)}<div style="text-align:right">${B(sel === e.id ? '📌 กำลังถือ · แตะช่องด้านล่าง' : '📌 หยิบไปปัก', { fn: 'shSel', id: e.id }, 'mini')}</div></div>`).join('');
+  const slot = (key, title, opts) => `<div class="jobbox"><b>${title}</b><div class="grid2" style="margin:4px 0">${opts.map((o, i) => B(esc(o), { fn: 'shPick', key, i }, P[key] === i ? 'primary' : '')).join('')}</div>
+    ${P.pins[key].map(id => `<div style="color:#c0392b">🧵 ${esc((evOf(id)?.text || '').slice(0, 60))}…</div>`).join('') || '<small>ยังไม่ได้ปักหลักฐาน</small>'}${sel ? `<div>${B(P.pins[key].includes(sel) ? '✂️ ดึงหลักฐานออก' : '🧵 ปักหลักฐานที่ถืออยู่ที่นี่', { fn: 'shPin', key }, 'mini good')}</div>` : ''}</div>`;
+  const ready = ['who', 'why', 'how'].every(q => P[q] != null && P.pins[q].length);
+  return `${head}<img src="assets/shadow_board.webp?v=1" alt="" style="display:block;width:100%;max-height:110px;object-fit:cover;border-radius:10px;margin:4px 0"><div class="jobbox">🧠 <b>วังความทรงจำ</b> · หยิบหลักฐานไปปักใต้ข้อสรุปแต่ละช่อง แล้วยื่นสรุป · เกมจะไม่บอกว่าถูกจนกว่าจะยื่น (สรุปผิดก็ปิดคดีได้... แต่เงาจะจำ)</div>
+    <h3>🗂️ หลักฐานจาก${esc(k.place)} · ${esc(k.loot)}หาย</h3><div class="list">${cards}</div>
+    ${slot('who', '👤 ใครทำ?', k.sus.map(q => `${q.name} · ถนัด${q.hand} · ${q.job}`))}${slot('why', '💭 ทำไม?', k.motives)}${slot('how', '🚪 อย่างไร?', k.methods)}
+    ${B('📜 ยื่นสรุปคดี', { fn: 'shSolve' }, 'primary big', !ready)}${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+}
+Object.assign(FN, {
+  shSel: m => { SHP.sel = SHP.sel === m.id ? null : m.id; FX.play('click'); refreshPanel(); },
+  shPick: m => { SHP[m.key] = m.i; FX.play('click'); refreshPanel(); },
+  shPin: m => { const a = SHP.pins[m.key], i = a.indexOf(SHP.sel); i < 0 ? a.push(SHP.sel) : a.splice(i, 1); SHP.sel = null; FX.play('click'); refreshPanel(); },
+  shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
+});
 const NEWS = [
-  { v: '2026-12-10bldclean', d: '10 ธ.ค.', items: ['🏠 อาคารทั้งเมืองคมขึ้น: ขอบไม่ฟุ้ง สีเป็นพิกเซลชัดเจน'] },
+  { v: '2026-12-10nofog', d: '10 ธ.ค.', items: ['🌫️ กลางคืนภาพไม่หมอกขุ่นแล้ว (เอาหมอกดึกออก เหลือเฉพาะตอนฝนตก) · ไฟประดับลานน้ำพุเล็กลง คมขึ้น'] },
+  { v: '2026-12-10voiceoff', d: '10 ธ.ค.', items: ['💼 แอปงานย้ายออกจากมือถือแล้ว ไปอยู่ที่การ์ดข้อมูลผู้เล่น → แท็บอาชีพ: กด ℹ️ ดูข้อมูลว่าอาชีพทำอะไรได้บ้าง และลาออกได้จากตรงนั้น', '🔇 ปิด "เสียงพูดอัตโนมัติ" แล้ว NPC ไม่พูดเลย (ปุ่ม 🔊 ในกล่องคุยหายไปด้วย)', '🔵 แถบฟ้าภารกิจกลับมาแสดงข้อความ เวลา และปุ่ม ✕ แล้ว'] },
+  { v: '2026-12-10ptabjobs', d: '10 ธ.ค.', items: ['💼 การ์ดข้อมูลผู้เล่นมีแท็บใหม่ "อาชีพ" (ต่อจากอุปกรณ์): ดูเลเวลและขั้นของทุกอาชีพ แตะชื่ออาชีพเพื่อเดินไปสมัครได้เลย'] },
+  { v: '2026-12-10bugs2', d: '10 ธ.ค.', items: ['🩺 แถบภารกิจ (เช่นเคสหมอ) ชื่อยาวแล้วไม่บังเวลาที่เหลือและปุ่ม ✕ ยกเลิกอีก', '🖼️ เปลี่ยนรูปโปรไฟล์: รูปบางแบบที่เคยเปิดไม่ได้ ลองเปิดอีกทาง ถ้ายังไม่ได้จะบอกวิธีแก้'] },
+  { v: '2026-12-10bedwait', d: '10 ธ.ค.', items: ['🛏️ นอนซ้ำเร็วไป: บอกชัดว่าทุกเตียงใช้เวลาพักร่วมกัน และนอนได้อีกกี่วินาที'] },
+  { v: '2026-12-10hudtop', d: '10 ธ.ค.', items: ['👥 จำนวนคนออนไลน์กลับมาอยู่ใต้เวลาเหมือนเดิม', '📣 ป้ายกิจกรรม (หมาป่า ซอมบี้ ใครคือคนร้าย) ย้ายขึ้นบนสุดของจอ'] },
+  { v: '2026-12-10jobhist', d: '10 ธ.ค.', items: ['💼 แอปงานในมือถือ: โชว์ทุกงานที่เคยทำ พร้อมเลเวลและขั้นของแต่ละงาน'] },
+  { v: '2026-12-10busmove', d: '10 ธ.ค.', items: ['🚌 รถเมล์ผีสาย 99 ย้ายมาจอดบนถนนหน้าวัด', '🔇 แชทรวมไม่มีเสียงตึ้งๆ แล้ว (แชทแก๊งยังมีเสียง)'] },
+  { v: '2026-12-10cozysfx', d: '10 ธ.ค.', items: ['🎵 เสียงกดปุ่ม เปิด/ปิดหน้าต่าง แจ้งเตือน สำเร็จ และผิดพลาด ชุดใหม่ทั้งหมด นุ่มละมุนแบบคาลิมบา'] },
+  { v: '2026-12-10quick', d: '10 ธ.ค.', items: ['🎮 ปุ่มใหม่ "เล่นเลย ไม่ต้องสมัคร" เล่นได้ทั้งเกมทันที แล้วค่อยผูกบัญชี (ตั้ง PIN หรือ Google) ที่ ⚙️ ตั้งค่า'] },
+  { v: '2026-12-10hgfree', d: '10 ธ.ค.', items: ['🏚️ บ้านผีสิงเล่นได้ไม่จำกัดรอบแล้ว (ได้เงิน 3 รอบแรกของวัน ครบแล้วเข้าฟรี)', '👀 โหมดชมเมือง (guest) ก็เข้าเล่นบ้านผีสิงได้แล้ว ฟรี ไม่มีเงินรางวัล'] },
+  { v: '2026-12-10phfriend', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 👥 เพื่อน แล้ว กดดูว่าเพื่อนคนไหนออนไลน์อยู่ได้เลย'] },
+  { v: '2026-12-10jingle', d: '10 ธ.ค.', items: ['🎵 เสียงแพ้ใหม่ (ไล่โน้ตลง) ตอนแพ้ประมูลโกดังและแพ้ศึกไรเดอร์', '🎵 เสียงเลเวลอัปใหม่ (พิณดีดไล่โน้ตขึ้น) และเสียงตอนได้ของระดับตำนานใหม่ (กลองสตีลดรัม)'] },
+  { v: '2026-12-10uisfx', d: '10 ธ.ค.', items: ['🔊 เสียงกดปุ่ม เปิด/ปิดหน้าต่าง และเสียงผิดพลาดใหม่ ชัดและนุ่มขึ้น (ไฟล์เล็กมาก ไม่หนักเครื่อง)'] },
+  { v: '2026-12-10gemcap', d: '10 ธ.ค.', items: ['💱 แลกเพชรเป็นเงินได้วันละไม่เกิน 💎100 (1💎 = 500 LC เท่าเดิม) กันเงินล้นเมือง'] },
+  { v: '2026-12-10sec1', d: '10 ธ.ค.', items: ['🛡️ ปิดช่องโหว่ความปลอดภัย: ห้ามตั้งชื่อซ้ำกับชื่อบัญชีแอดมิน'] },
+  { v: '2026-12-10treefix', d: '10 ธ.ค.', items: ['🌳 แก้ต้นไม้บนมือถือยังเป็นภาพเก่า ตอนนี้เห็นต้นไม้ใหม่แล้ว'] },
+  { v: '2026-12-10cozy1', d: '10 ธ.ค.', items: ['🌳 ต้นไม้ พุ่มไม้ และพื้นทั้งเมืองเปลี่ยนเป็นภาพใหม่ สไตล์ cozy ละมุนตา', '🏆 อันดับเศรษฐีเหลือแต่ผู้เล่นจริง ไม่มีบอทแล้ว', '👽 ชาวเมืองที่เดินเล่น (ไม่มีชื่อบนหัว) ใส่ชุดเอเลี่ยนสีเขียว/ม่วง'] },
+  { v: '2026-12-10bugfix4', d: '10 ธ.ค.', items: ['🟢 จำนวนคนออนไลน์ย้ายไปมุมขวาบนของมินิแมพ (กดดูแผนที่ได้เหมือนเดิม)', '💡 โคมไฟในบ้านส่องแสงแล้ว', '👵 พาคุณยายไปส่ง: ยายเดินตามต่อแม้เราเดินไปไกล ไม่ยืนค้าง', '🐠 ปุ่ม "เลือกปลาจากกระเป๋าใส่ตู้" ไม่ดีดปิดเองแล้ว', '🔇 ปิดเสียงประกอบ/เสียงพูดแล้ว NPC (เช่น เชฟหมี) หยุดพูดทันที'] },
+  { v: '2026-12-10cbOnTab', d: '10 ธ.ค.', items: ['💬 ปุ่มแชทเหลือแค่คำว่า "แชท" · จำนวนคนออนไลน์ย้ายไปต่อท้ายแท็บ ระบบ ไม่บังข้อความแล้ว'] },
+  { v: '2026-12-10homeIn', d: '10 ธ.ค.', items: ['🎒 กระเป๋าไม่มีอุปกรณ์ปนแล้ว (ดูอุปกรณ์ที่ ข้อมูลผู้เล่น → 🛠️ อุปกรณ์)', '🏠 เดินถึงประตูบ้านแล้วกดปุ่มเข้าได้เลย ไม่ต้องผ่านหน้าต่างถามอีก (บ้านตัวเองและบ้านเพื่อน)', '🌙 นอนบนเตียงที่บ้าน/คอนโด/ฐานแก๊ง จอมืดสนิทเหมือนหลับจริง แล้วค่อยสว่างขึ้นตอนตื่น'] },
+  { v: '2026-12-10cbOnBox', d: '10 ธ.ค.', items: ['📖 สมุดชีวิตบนมือถือแนวนอน: เล่มใหญ่ขึ้น หน้ากว้างขึ้น ไม่ล้นทับกัน · หน้าบัตรมีสรุปทุกหมวด (ปลา สัตว์ ชุด…) พร้อมแถบความคืบหน้า', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปอยู่มุมขวาบนในกล่องแชท (หุบแชทแล้วจะอยู่ที่ปุ่มแชท)'] },
+  { v: '2026-12-10hudMove2', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 📜 เควสต์ประจำวันแล้ว', '💼 ปุ่มกลับไปที่ทำงานย้ายไปใต้กล่องสถานะทางซ้าย ไม่บังเควสแล้ว', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปในปุ่มแชท · ปุ่มอิโมจิ/พักขยับขึ้น', '🛵 ปุ่มขี่รถอยู่ข้างกระเป๋า · 🗺️ ปุ่มปิดแผนที่อยู่ขวาสุด'] },
+  { v: '2026-12-10hgCallX', d: '10 ธ.ค.', items: ['👻 ปุ่มชวนเข้าบ้านผีสิงมี ✕ ปิดได้แล้ว'] },
+  { v: '2026-12-10msPickAny', d: '10 ธ.ค.', items: ['📕 เรื่องหลัก: ตอนต้องตัดสินใจ กดเลือกได้ทุกที่ ไม่ต้องยืนข้างตัวละคร (แก้ตาเฉยหายแล้วกดไม่ได้)'] },
+  { v: '2026-12-10turfTall', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งบนพื้นยืดสูงขึ้น อ่านง่ายขึ้น'] },
+  { v: '2026-12-10turfV1', d: '10 ธ.ค.', items: ['🏴 ถิ่นแก๊ง: กลับเป็นตัวแดงลอยบนพื้นแบบแรก ค่อยๆ จางหาย'] },
+  { v: '2026-12-10turfHK', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งแบบหนังฮ่องกงกลับมาแล้ว (กระแทกเข้าจอ ขอบทอง + เสียงฆ้อง)'] },
+  { v: '2026-12-10pshopRing', d: '10 ธ.ค.', items: ['🍿 ร้านขนมสวนสนุกมีวงแดงเรืองแสงเหมือนทางเข้าร้านอื่น หาเจอง่ายขึ้น'] },
+  { v: '2026-12-10turfFeet', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งขึ้นที่พื้นใต้เท้าตัวละคร ฟีลหนังฮ่องกง: ตัวหนากระแทกเข้าจอ ขอบทอง + เสียงฆ้อง'] },
+  { v: '2026-12-10topRun', d: '10 ธ.ค.', items: ['📢 ประกาศตัววิ่งอยู่บนสุดของจอ เต็มความกว้าง กดปุ่มข้างหลังได้ปกติ', '🙈 เควสต์วันนี้ทำครบ 3/3 แล้ว ซ่อนกรอบเควสต์ไปเลย'] },
+  { v: '2026-12-10reqX', d: '10 ธ.ค.', items: ['✕ ป๊อปอัปคำชวน (บ้านผีสิง ฯลฯ) มีปุ่มกากบาทปิดทิ้งได้แล้ว'] },
+  { v: '2026-12-10hudPin', d: '10 ธ.ค.', items: ['📍 ปุ่มยกเลิกนำทางย้ายไปอยู่บนหัวตัวละคร · 💼 ปุ่มกลับไปที่ทำงานอยู่ใต้เท้า', '📱 มือถือมีแอป 💼 งาน · แอปเยอะเกินจอย้ายไปหน้าถัดไป (ปัดดู) ไม่หายแล้ว', '🏴 ตัวแดงถิ่นแก๊งใหญ่ขึ้น จางไวเท่าป้ายย่าน ไม่ทับหน้าต่างอื่น', '🙈 เควสต์ครบ/คู่มือเมืองไม่มีอะไรให้ทำ ซ่อนไว้ไม่รก · เอาไอคอนหน้านาฬิกาออก', '🔵 ป้ายภารกิจสีฟ้าด้านบนเล็กลง'] },
+  { v: '2026-12-10turf', d: '10 ธ.ค.', items: ['📖 แตะเนื้อเรื่องใต้เควส: ถ้าถึงตอนตัดสินใจ เด้งหน้าเลือกเลย', '🏴 เข้าถิ่นแก๊ง: ชื่อแก๊งเป็นตัวแดงบนพื้นแล้วค่อยๆ จางหาย', '🗺️ ป้ายเข้าย่านเหลือแค่ชื่อย่าน'] },
+  { v: '2026-12-10panSm', d: '10 ธ.ค.', items: ['📱 มือถือแนวตั้ง: หน้าต่างทุกบาน (ข้อมูลผู้เล่น ร้านค้า รายการ) เล็กลง เห็นเกมด้านบนมากขึ้น'] },
+  { v: '2026-12-10sleepClk', d: '10 ธ.ค.', items: ['🛏️ นอนบนเตียงแล้วจอค่อยๆ มืดลงสักพัก เหมือนหลับจริง', '🕐 นาฬิกาย้ายมาอยู่ใต้แผนที่ เล็กลง ปุ่มอื่นขยับขึ้นมา'] },
+  { v: '2026-12-10snowKnit', d: '10 ธ.ค.', items: ['❄️ ใส่ชุดไหมพรมกันหนาว มีหิมะโปรยรอบตัว', '📱 ป๊อปอัป (ยินดีต้อนรับกลับมา คำขอต่างๆ) บนมือถือเล็กลง กระชับขึ้น', '🛠️ เควสเนื้อเรื่อง "นำของไปให้": ซื้อของแล้วตัวนับ (มี x/n) อัปเดตทันที'] },
+  { v: '2026-12-10evRun', d: '10 ธ.ค.', items: ['📢 เหตุการณ์เมือง (ปลาชุกชุม ฝนตก ฯลฯ) เป็นตัววิ่งด้านบนแล้วหายไป ไม่บังจอ', '📱 จอแนวนอน: กรอบซ้าย (สถานะ คู่มือ เนื้อเรื่อง) กระชับขึ้น ตัวหนังสือไม่ขาด'] },
+  { v: '2026-12-10dlgSm', d: '10 ธ.ค.', items: ['💬 กล่องคุยกับ NPC ทุกคนเล็กลง พอดีปุ่ม ไม่บังจอ'] },
+  { v: '2026-12-10panelSm', d: '10 ธ.ค.', items: ['📏 มือถือแนวนอน: หน้าต่าง/กระเป๋าเล็กลง ไม่เต็มจอ', '🔍 กระเป๋าเหลือช่องค้นหาช่องเดียว'] },
+  { v: '2026-12-10townbtndrag', d: '10 ธ.ค.', items: ['✋ ปุ่ม 🏙️ กลับเข้าเมือง ลากย้ายไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้)'] },
+  { v: '2026-12-10ptabSm', d: '10 ธ.ค.', items: ['📏 แท็บข้อมูลผู้เล่น/อุปกรณ์เล็กลง ไม่กินที่จอ'] },
+  { v: '2026-12-10seatTalk', d: '10 ธ.ค.', items: ['💬 ยืนใกล้เก้าอี้แล้วกดคุยกับคนในเรื่องได้แล้ว (เดิมปุ่มขึ้นแต่ "นั่ง")'] },
+  { v: '2026-12-10gearTab', d: '10 ธ.ค.', items: ['🛠️ ข้อมูลผู้เล่น: ย้ายอุปกรณ์ไปแท็บใหม่ "🛠️ อุปกรณ์" เป็นแถบระดับ +1..+12 (สีเทา = ยังไม่ถึง) กด + เดินไปอัปที่ร้านช่างเปี๊ยกเลย', '📏 หน้าข้อมูลผู้เล่นสั้นลง ไม่ยาวล้นจอ'] },
+  { v: '2026-12-10tgwalk', d: '10 ธ.ค.', items: ['📕 แถบเรื่องหลัก: แตะแล้วเดินไปหาคน/ที่ในเรื่องเลย (ไม่เปิดหน้าชาวเมือง) ถึงแล้วค่อยเปิดเรื่อง', '🧭 คู่มือเมือง: แตะข้อที่ทำอยู่ = เดินไปให้อัตโนมัติ (ลอตเตอรี่เดินไปหาคนขายเลย) · ข้อแก๊งเปิดแอปให้', '📏 กางคู่มือเมือง/ภารกิจแล้วไม่ล้นจอ เลื่อนดูในกล่องได้'] },
+  { v: '2026-12-10panelroom', d: '10 ธ.ค.', items: ['📏 หน้าต่างร้าน/สถานที่ทุกอัน (จอแนวนอน): หัวบางลง สูงขึ้น เห็นของมากขึ้น แถบ "แตะสินค้า" ไม่บังรายการแล้ว'] },
+  { v: '2026-12-10phland', d: '10 ธ.ค.', items: ['📱 จอแนวนอน: มือถือในเกมใหญ่ขึ้น ย้ายไปชิดขวา ยังเห็นตัวละครกับแชท ชื่อแอปไม่โดนตัด'] },
+  { v: '2026-12-10dragchip', d: '10 ธ.ค.', items: ['✋ ป้ายเควสสีฟ้า และป้ายกิจกรรมด้านบน ลากไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้ให้)'] },
+  { v: '2026-12-10fbsmall', d: '10 ธ.ค.', items: ['📱 จอแนวนอน: ป๊อปอัปไข่/โบนัส/การ์ดต่างๆ เล็กลง ไม่บังจอ', '📊 แถบพลังงาน/เงินมุมซ้ายเล็กลง ป้ายสถานะย้ายไปอยู่ใต้ EXP', '📘 ชีวิตบุ๊กและหน้าร้านค้ากะทัดรัดขึ้น ไม่ล้นจอ (โดยเฉพาะจอแนวนอน)'] },
+  { v: '2026-12-10xpfloat', d: '10 ธ.ค.', items: ['⭐ ทำงานแล้วมีตัวเลข +EXP ลอยขึ้นบนหัว เห็นว่าได้เท่าไหร่'] },
+  { v: '2026-12-10jobxpeasy', d: '10 ธ.ค.', items: ['📈 เลเวลอาชีพขึ้นง่ายขึ้น ~2.5 เท่า (Lv20 จากเดิม ~4,700 ครั้ง เหลือ ~1,900) เลเวลเก่าไม่ลด อาจขึ้นทันที'] },
+  { v: '2026-12-10tghome', d: '10 ธ.ค.', items: ['🏠 แก้บั๊ก: คู่มือเมือง "กลับบ้าน" ไม่ติ๊ก ตอนนี้นั่งวิน/รถเมล์ หรือเดินเข้าสวน/บ้านตัวเอง นับแล้ว'] },
+  { v: '2026-12-10landapp', d: '10 ธ.ค.', items: ['🔄 มือถือในเกมมีแอป "แนวนอน" แตะทีเดียว เต็มจอ + หมุนเป็นแนวนอน'] },
+  { v: '2026-12-10backwork', d: '10 ธ.ค.', items: ['💼 ทุกอาชีพมีปุ่ม "กลับไปที่ทำงาน" ตอนเดินออกไปไกลในเวลางาน (แบบพนักงานบริษัท) แตะทีเดียวลูกศรพากลับ'] },
+  { v: '2026-12-10popland', d: '10 ธ.ค.', items: ['📱 แก้แล้ว: ป๊อปอัปโบนัสรายวัน/ฟักไข่/อื่นๆ ล้นจอตอนถือโทรศัพท์แนวนอน ตอนนี้เห็นปุ่มครบ'] },
+  { v: '2026-12-10culprit1', d: '10 ธ.ค.', items: ['🕵️ ใหม่! เกม "ใครคือคนร้าย" อังคาร/ศุกร์ 3 ทุ่ม: มีคนร้ายแฝงอยู่ในหมู่ผู้เล่น เก็บเบาะแส 🧩 แล้วโหวตจับให้ได้', '🤫 ถ้าได้เป็นคนร้าย แอบยืนขโมย 💎 ให้รอดครบ 3 รอบ รับ 800 LC', '📜 อ่านกติกาก่อนเล่นได้ทุกเมื่อ แตะแถบ 🕵️ บนจอ', '🌌 ระหว่างเกม คนเล่นเห็นแค่กันเอง ไม่ปนกับคนที่ไม่ได้เล่น'] },
+  { v: '2026-12-10hudsee1', d: '10 ธ.ค.', items: ['👀 กล่องค่าพลัง เควสต์ การ์ดสาย 99 ป้ายข่าว และปุ่มแชท โปร่งใสขึ้น มองเห็นเมืองข้างหลังได้'] },
+  { v: '2026-12-10shadow1', d: '10 ธ.ค.', items: ['🔐 จดหมายจากเงา (มีภาพเงา จดหมาย และกระดานสืบสวน)! ถอดรหัสอีโมจิ ตามไปที่เกิดเหตุ แล้วสรุปเองว่าใคร ทำไม อย่างไร (รับที่ผู้กองเดช · ทุกอาชีพเล่นได้)', '🎭 สรุปผิดได้ไม่มี Game Over... แต่เงาจะจำ จดหมายฉบับต่อไปยากขึ้นและค่าจ้างสูงขึ้น', '🧠 ทุกคนได้คดีไม่เหมือนกัน ก๊อปคำตอบเพื่อนไม่ได้'] },
+  { v: '2026-12-10sherlock1', d: '10 ธ.ค.', items: ['🔍 นักสืบสังเกตผู้ต้องสงสัยแบบเชอร์ล็อกได้แล้ว! ร่องรอยบนตัวบอกว่าไปไหนมาจริง จับโกหกเอง', '🎩 ชี้ตัวถูกโดยไม่ใช้กล้องวงจรปิด ได้ค่าจ้างเพิ่ม +20%'] },
+  { v: '2026-12-10en1', d: '10 ธ.ค.', items: ['🌐 โหมดภาษาอังกฤษ: แปลข้อความที่ยังขาดเพิ่ม 37 จุด (ถ้ำ เหมือง อัปเกรดอุปกรณ์ ครัว เลือกตั้งนายก)'] },
+  { v: '2026-12-10paddle1', d: '10 ธ.ค.', items: ['💳 ร้านเติมเงิน: จ่ายบัตรเปลี่ยนเป็น Paddle (บัตรเครดิต/เดบิต PayPal Apple Pay Google Pay) แทน Beam', '🏷️ หน้าราคาสินค้า /pricing'] },
+  { v: '2026-12-10bugfix1', d: '10 ธ.ค.', items: ['🍜 แก้แล้ว: ถือมือถือแนวนอน กดกิน/ใช้ของในกระเป๋าไม่ได้ (การ์ดของย้ายมาอยู่ข้างขวา)', '📜 แก้แล้ว: ตัวหนังสือเควสต์วันนี้สีจมกับพื้นน้ำเงิน อ่านไม่ออก'] },
+  { v: '2026-12-09bugfix3', d: '9 ธ.ค.', items: ['🎨 แก้แล้ว: ซื้อพื้นฐานแก๊งไม่ได้ (กดซื้อแล้วขึ้น "ไม่มีลายนี้")', '💼 พนักงานบริษัท: แถบ EXP บอกเป็น % ด้วย เห็นว่าภารกิจ/มินิเกมทำให้ขึ้นทีละนิด (เดิมเห็นแค่ 0/3 กะ เลยดูไม่ขยับ)'] },
+  { v: '2026-12-09rift2', d: '9 ธ.ค.', items: ['🌑 แก้แล้ว: อัปเดตเกมแล้วรอยแยก 03:17 / คืนหมาป่า เปิดซ้ำอีกรอบ (ตอนนี้จำได้ว่าวันนี้เปิดไปแล้ว)', '📘 คู่มือเมือง ข้อ "จีบชาวเมือง": ใครมีแฟนหรือแต่งงานแล้ว ผ่านให้เองเลย'] },
+  { v: '2026-12-09tgschool', d: '9 ธ.ค.', items: ['📘 คู่มือเมือง บท "ชีวิตขั้นสูง": ใครเรียนจบมหาวิทยาลัยไปแล้ว ข้อ "เรียนที่มหาวิทยาลัย" ผ่านให้เองเลย (ทำอะไรก็ได้ 1 อย่างแล้วติ๊กถูก)'] },
+  { v: '2026-12-09xpfair', d: '9 ธ.ค.', items: ['⚖️ ปรับเลเวลอาชีพให้ขึ้นเร็วใกล้กันทุกอาชีพ: สัปเหร่อ ช่างซ่อมรถ นักเลง ช่างภาพ พนักงานส่งของ เด็กวัด พระ นักสืบ ได้ EXP ภารกิจ 1.5 → 2.5', '🏢 พนักงานบริษัท: เกมพิมพ์งานและภารกิจให้ EXP ตามเส้นเดียวกับอาชีพอื่น (เดิมขึ้นเร็วกว่าอาชีพอื่นมาก) · ส่งเอกสารครบกะยังได้เท่าเดิม · เลเวลที่มีอยู่ไม่ลด'] },
+  { v: '2026-12-09gbed', d: '9 ธ.ค.', items: ['🛏️ ใหม่! เตียงนอนพักแก๊ง (15,000 LC จากคลังแก๊ง): วางในฐานแก๊ง แตะนอนพัก ได้พลังงานเหมือนนอนบ้าน + บัพพักที่ฐานแก๊ง'] },
+  { v: '2026-12-09fishrank', d: '9 ธ.ค.', items: ['🏆 อันดับปลาของเมืองกลับมาแล้ว: ไปที่ 📋 ประกาศเมือง (ศาลาประชาคม ข้างลุงจุก) → 📜 สถิติปลาของเมือง (ปลาหนักสุดแต่ละชนิด) และ 🎣 แข่งตกปลา', '🐡 ปลาทองยักษ์นายกฯ มีรูปแล้ว (ปลาทองคำใส่มงกุฎ)'] },
+  { v: '2026-12-09fwoff', d: '9 ธ.ค.', items: ['🎆 เอาร้านซื้อพลุออกแล้ว (พลุปีใหม่และพลุตอนมีคนเลี้ยงทั้งเมืองยังมีเหมือนเดิม · ไอเทมเลี้ยงทั้งเมืองอยู่ที่ร้าน 💎)'] },
+  { v: '2026-12-09aqapp', d: '9 ธ.ค.', items: ['🐠 จัดตู้ปลากลับมาแล้ว: มือถือ → 🐠 ตู้ปลา (หายไปตอนย้ายสมุดปลาเข้าสมุดชีวิต)'] },
+  { v: '2026-12-09sttrade', d: '9 ธ.ค.', items: ['📖 เควสต์เรื่องราว "ช่วยขายของ" / "แลกของ" บอกวิธีชัดขึ้น: แตะตัวผู้เล่น → 🤝 แลกเปลี่ยน 1 ครั้ง (ซื้อ/ขายหุ้นก็นับ)'] },
+  { v: '2026-12-09nbpolice', d: '9 ธ.ค.', items: ['👮 มือใหม่: ภารกิจสมัครงานแรกพาไปสมัครตำรวจแทนแคชเชียร์ (เลือกงานอื่นเองได้เหมือนเดิม)'] },
+  { v: '2026-12-09tguide', d: '9 ธ.ค.', items: ['📘 ใหม่! คู่มือเมือง: จบภารกิจมือใหม่แล้วจะพาลองทุกระบบในเมืองทีละบท (งาน บ้าน สัตว์เลี้ยง เพื่อน ชาวเมือง สวน ครัว เดินทาง วัด ดวง ตลาด หุ้น) ทุกบทได้เงินหรือเพชรทันที', '🧭 แตะข้อในการ์ดภารกิจ = ลูกศรพาไป หรือเปิดแอปนั้นให้เลย · แตะหัวข้อ 📘 ดูทุกบท', '🏆 จบครบ 11 บท: +2,000 LC + 💎20'] },
+  { v: '2026-12-09nbeasy', d: '9 ธ.ค.', items: ['🎣 มือใหม่: ตกปลาแค่ตัวเดียวก็ไปขายได้เลย ได้ไข่สัตว์เลี้ยงเร็วขึ้น', '🧹 มือใหม่เห็นปุ่มน้อยลงจนถึง Lv.3 และลูกศรเหลืองพาไปภารกิจถัดไปทุกครั้งที่เข้าเกม', '📱 มือถือสเปกต่ำ: ปิดหมอก แสงวิบวับ ใบไม้ร่วงให้อัตโนมัติ เล่นลื่นขึ้น'] },
+  { v: '2026-12-09fbimgfix', d: '9 ธ.ค.', items: ['🐛 แก้รูปในโพสต์ชีวิตบุ๊กขึ้นเป็นรูปของโพสต์เก่าที่ถูกลบไปแล้ว'] },
+  { v: '2026-12-09shopord', d: '9 ธ.ค.', items: ['💎 ร้านเติมเพชรจัดใหม่: VIP อยู่บนสุด ส่วนใช้เพชรย้ายไปล่างสุด'] },
+  { v: '2026-12-09paperord', d: '9 ธ.ค.', items: ['📰 หนังสือพิมพ์จัดใหม่: พาดหัวข่าวชาวเมืองอยู่บนสุด ต่อด้วยรวยที่สุด โฆษณา แล้วข่าวเมื่อวาน'] },
+  { v: '2026-12-09gdis24', d: '9 ธ.ค.', items: ['⏳ กดยุบแก๊งแล้ว จะยุบจริงหลัง 24 ชม. หัวหน้ากดยกเลิกได้ สมาชิกได้แจ้งเตือนทันที', '🗄️ แอดมินกู้แก๊งที่ถูกยุบคืนได้ภายใน 30 วัน', '🐟 เอาสมุดปลาออกจากมือถือ (ดูปลาที่ตกได้ในสมุดชีวิต 📖)'] },
+  { v: '2026-12-09lbook', d: '9 ธ.ค.', items: ['📖 ใหม่! สมุดชีวิต (มือถือ → 📖 สมุดชีวิต): สมุดหนังเล่มเดียวรวมปลา สัตว์เลี้ยง ตุ๊กตา ชุด และเรื่องราวของเมือง', '💎 สะสมหมวดไหนครบ ได้ตราปั๊ม + รับเพชร: ปลา 150 · สัตว์เลี้ยง 120 · ชุด 120 · ฉากจบ 60 · ความลับ 50 · ตำรา 40 · ตุ๊กตา 20 · มีของใหม่มาเพิ่ม ตรายังอยู่ สะสมครบอีกรอบรับเพิ่ม 30%', '📖 เหมือนเปิดสมุดจริง: ปกหนังพลิกเปิด กระดาษพลิกทีละแผ่นพร้อมเสียง ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า', '📖 รูปเยอะจะต่อหน้าใหม่ให้เอง แตะริบบิ้นไปหมวดที่อยากดูได้เลย · หน้าแรกเป็นบัตรชาวเมืองพร้อมรูปตัวเรา'] },
+  { v: '2026-12-09gsty', d: '9 ธ.ค.', items: ['🎨 ฐานแก๊งเปลี่ยนพื้นและผนังได้แล้ว! ลายพื้น 22 แบบ ผนัง 12 แบบ ซื้อด้วยเงินคลังแก๊ง (แก๊ง → แต่งฐาน → 🎨 พื้น/ผนัง)'] },
+  { v: '2026-12-09ghqout', d: '9 ธ.ค.', items: ['🚪 ประตูฐานแก๊งมีวงไฟเรืองแสงเหมือนประตูร้าน หาทางเข้าง่ายขึ้น', '🐛 ออกจากฐานแก๊งแล้วตัวติดเดินไม่ได้: แก้แล้ว ประตูจะพาไปยืนจุดว่างที่ใกล้ที่สุดเสมอ', '💰 ยุบแก๊ง: เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้ (เดิมเข้าหัวหน้าคนเดียว)', '📬 ถูกให้ออกจากแก๊ง หรือแก๊งถูกยุบตอนไม่ได้ออนไลน์ จะได้จดหมายแจ้งในกล่องจดหมาย'] },
+  { v: '2026-12-09ghqfix', d: '9 ธ.ค.', items: ['🐛 ฐานแก๊ง: ของตกแต่งที่ขยับเองหรือหลุดออกนอกห้อง/สวน กลับมาอยู่ที่เดิมแล้ว และจะไม่ขยับเองอีก'] },
+  { v: '2026-12-09sharp', d: '9 ธ.ค.', items: ['✨ ภาพทั้งเกมคมขึ้นบนมือถือ (เดิมวาดความละเอียดต่ำแล้วยืด จึงเบลอ)'] },
+  { v: '2026-12-09face3', d: '9 ธ.ค.', items: ['🎨 รูปหน้าชาวเมืองเป็นรูปใหม่ทุกที่: รายชื่อชาวเมือง เนื้อเรื่อง บันทึกคำขอ เควสต์ประจำวัน', '🎨 ฉากเปิดเกม (พี่ฟ้า) และหน้าเข้าเกมใช้รูปใหม่แล้ว'] },
+  { v: '2026-12-09bug3', d: '9 ธ.ค.', items: ['🐛 ลุงสมชายย้ายมายืนทางเดินหน้าหมอแพร คุยได้แล้ว ไม่ทับเตียงคนไข้', '🐛 รูปข้าว ข้าวโพด พริก ทุเรียน ในเมนูบนมือถือไม่เพี้ยนแล้ว (คมขึ้นด้วย)', '🐛 ธีม Royal: แถบสถานะไม่ยาวเต็มจอบังตัวละครแล้ว'] },
+  { v: '2026-12-09om2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 2 คน: พี่โอห์ม (เซลล์รถ) คุณนิด (ธนาคาร) (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09muk2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: คุณแพรว (คอนโด) น้องมุก พี่แบงค์ (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09sri2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: เจ๊ศรี คุณจิ๋ม คุณแพรว (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09poom2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: น้องภูมิ น้องแพร ยายบุญ (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09somsri2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: ดาบหญิงสมศรี ครูประเสริฐ น้องฝน (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09oh2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: ช่างโอ๋ ป้าสายใจ น้องเก่ง (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09hatchfix', d: '9 ธ.ค.', items: ['🐞 แก้แล้ว: ฟักไข่ตอนยังไม่เคยเห็นสัตว์เลี้ยง รูปสัตว์ในป๊อปอัปว่างเปล่า'] },
+  { v: '2026-12-09mali2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: น้องมะลิ พี่ภูผา ป้าแดง (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09to2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: ช่างโต ลุงโป่ง แม่หมอจันทรา (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09nan2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: พี่แนน ลุงจุก พี่ฟ้า (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09en110', d: '9 ธ.ค.', items: ['🌐 โหมดภาษาอังกฤษ: แปลข้อความที่ยังเป็นไทยอีก 110 ข้อความ (แชทผู้เล่น AI, ประมูลโกดัง, แข่งไรเดอร์, ครัว)'] },
+  { v: '2026-12-09tor2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: พี่ต่อ ผู้กองเอก เจ๊แอน (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09chai2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: เฮียชัย หมอแพร เชฟหมี (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09napa2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: คุณนภา น้าเล็ก พี่ด่วน (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09somfix', d: '9 ธ.ค.', items: ['🐞 แก้แล้ว: ในโรงพยาบาลกดปุ่มคุยกับลุงสมชายไม่ได้ (ปุ่มไปเลือกหมอ/เตียงแทน)'] },
+  { v: '2026-12-09suea2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: เสือ นักสืบเดช ช่างภาพโฟกัส (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09tui2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: พี่ตุ๋ย ลุงสัป ช่างเปี๊ยก (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09yen2', d: '9 ธ.ค.', items: ['🧍 หลวงพ่อเย็นภาพใหม่: ถือลูกประคำ (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09nuan2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่อีก 3 คน: ป้านวล ตาเฉย เจมส์ (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09mprang2', d: '9 ธ.ค.', items: ['🧍 น้องมะปรางภาพใหม่: ผมแกละ ชุดเอี๊ยม (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09tonkla2', d: '9 ธ.ค.', items: ['🧍 ต้นกล้าภาพใหม่: ฮู้ดดำ + หูฟัง (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09dam2', d: '9 ธ.ค.', items: ['🧍 พี่ดำภาพใหม่: เสื้อเชิ้ตแดง (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09somjai2', d: '9 ธ.ค.', items: ['🧍 ป้าสมใจภาพใหม่ (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09may2', d: '9 ธ.ค.', items: ['🧍 เมย์ภาพใหม่: ชุดดำผมยาวลอน (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09joe2', d: '9 ธ.ค.', items: ['🧍 พี่โจ้ภาพใหม่: ชุดสูทถือกาแฟ (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09fpslock', d: '9 ธ.ค.', items: ['🎞️ ล็อกเฟรมเรทได้แล้ว: ⚙️ ตั้งค่า → อัตโนมัติ / 30 / 60 FPS (มือถือแรงเลือก 60 ลื่นขึ้น เครื่องร้อนเลือก 30)', '⚡ โหมดอัตโนมัติบนมือถือกลับมาลื่น 60 FPS ตอนเดิน (ก่อนหน้านี้ติด 30 ตลอด)'] },
+  { v: '2026-12-09manhwa3', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่สไตล์มังฮวาอีก 3 คน: พี่ดำ ต้นกล้า พี่ฟ้า (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09petlazy', d: '9 ธ.ค.', items: ['⚡ เกมเบาขึ้น: รูปสัตว์เลี้ยงโหลดเฉพาะตอนมีสัตว์เลี้ยงให้เห็น ประหยัดเน็ต 2.6 MB และแรมมือถือ ~20 MB'] },
+  { v: '2026-12-09tcfix', d: '9 ธ.ค.', items: ['🛠️ พี่โจ้กับพี่ตุ๋ยตอนพูดประชดโจร ใช้หน้ายิ้มมุมปากแทนท่าปลดเสื้อ'] },
+  { v: '2026-12-09manhwa2', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่สไตล์มังฮวาอีก 4 คน: หลวงพ่อเย็น ลุงสัป แม่หมอจันทรา น้องเก่ง (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09manhwa1', d: '9 ธ.ค.', items: ['🧍 ภาพใหม่สไตล์มังฮวา 4 คน: พี่โจ้ เมย์ พี่ตุ๋ย หมอแพร (ตอนคุย + รูปหน้า)'] },
+  { v: '2026-12-09meenew', d: '9 ธ.ค.', items: ['👨‍🍳 เชฟหมีมีภาพใหม่ หล่อขึ้น! (ตอนคุย + รูปหน้าในรายชื่อ)'] },
+  { v: '2026-12-09mountspd', d: '9 ธ.ค.', items: ['🪄 พาหนะลอยฟ้าทั้ง 9 แบบแรงขึ้น! ตอนนี้เร็วกว่ารถเพชรทุกคัน ยิ่งแพงยิ่งเร็ว (เป็ดมงกุฎ → จานบิน UFO)'] },
+  { v: '2026-12-09tachie6', d: '9 ธ.ค.', items: ['🧍 ภาพครึ่งตัวใหม่อีก 6 คน: ลุงทุ่ง อาจารย์ใหญ่สมศรี โค้ชบิ๊ก พี่ข้าวหอม ลุงสมชาย ลุงชัยคนขายร่ม', '🖼️ แก้รูปหน้าเล็กของเจ๊แอนกับช่างโตที่โชว์เป็นพี่โจ้'] },
+  { v: '2026-12-09parts', d: '9 ธ.ค.', items: ['🧩 ชิ้นส่วนอัปเกรดอุปกรณ์มีรูปใหม่ของตัวเองครบทุกอาชีพ (มีดเชฟ ประแจช่าง แว่นขยายนักสืบ บาตรพระ ฯลฯ) สีแสงรอบรูปบอกระดับ เทา/เหลือง/ม่วง/แดง (ไม่มีไอคอนเล็กมุมรูปแล้ว)'] },
+  { v: '2026-12-08tachie', d: '8 ธ.ค.', items: ['🧍 ชาวเมือง 51 คนมีภาพใหม่! เวลาคุยจะยืนครึ่งตัวเต็มจอ ไม่มีกรอบ และเปลี่ยนสีหน้าได้ 4 แบบ (ยิ้ม/ดีใจ/ตกใจ/จริงจัง) ตามประโยค', '🖼️ รูปหน้าในรายชื่อชาวเมืองเปลี่ยนเป็นภาพใหม่ด้วย', '👩 เจ๊แอน (บาร์) กับช่างโต (โรงช่างคราฟ) มีรูปวาดแล้ว'] },
+  { v: '2026-12-08stfold', d: '8 ธ.ค.', items: ['📋 แถบสถานะ (บัพ/ป่วย/พร/บุญ) พับเก็บได้แล้ว: กด ◂ ซ่อน ให้เหลือปุ่มเล็ก 📋 กดอีกทีเพื่อเปิด (จำไว้ให้)'] },
+  { v: '2026-12-08mounts', d: '8 ธ.ค.', items: ['🪄 เปิดขายแล้ว! พาหนะลอยฟ้า 9 แบบ ที่โชว์รูมรถ แท็บ 🪄 (ใช้เพชร ไม่ต้องมีใบขับขี่): เป็ดมงกุฎ ไม้กวาดเวท โฮเวอร์บอร์ด พรมวิเศษ กระบองหงอคง กระบี่บิน ดอกบัวทอง เมฆทอง จานบินจิ๋ว'] },
+  { v: '2026-12-08evline', d: '8 ธ.ค.', items: ['☀️ มือถือจอแคบ แถบเหตุการณ์ (เช่น ภัยแล้ง) ไม่ตกเป็น 2 บรรทัดทับการ์ดตัวละครแล้ว'] },
+  { v: '2026-12-08tickfit', d: '8 ธ.ค.', items: ['📢 จอขนาดกลาง แถบประกาศย้ายมาใต้ปุ่มมุมขวาบน ไม่โดนปุ่มทับแล้ว'] },
+  { v: '2026-12-08hudfit2', d: '8 ธ.ค.', items: ['🗺️ ปุ่มซูม − + ในแผนที่กลับมาแล้ว', '💬 กล่องแชท อิโมจิ หน้าต่างแจ้งเตือน เป็นธีมกรมท่า-ทองครบ', '📱 จอแนวนอน ปุ่มไม่ทับมินิแมพ/หน้าต่างแล้ว'] },
+  { v: '2026-12-08hudfit', d: '8 ธ.ค.', items: ['📱 จัด HUD ใหม่ให้พอดีจอมือถือเล็ก: แถบพลังมีตัวเลขในแถบ ไม่ถูกบีบจนหาย', '💬 ปุ่มแชทและแถบข่าวกิจกรรมไม่ซ้อนกันแล้ว'] },
+  { v: '2026-12-08royalhud', d: '8 ธ.ค.', items: ['👑 หน้าตาใหม่ทั้งเมือง: ปุ่ม แถบพลัง แผนที่ นาฬิกา และหน้าต่างทุกบาน เปลี่ยนเป็นธีมกรมท่า-ทองลายไทย'] },
+  { v: '2026-12-08halonm', d: '8 ธ.ค.', items: ['✨ ออร่าฝนเหรียญทอง เปลี่ยนชื่อเป็น ออร่ารัศมีทอง'] },
+  { v: '2026-12-08halonocoin', d: '8 ธ.ค.', items: ['🪙 ออร่าฝนเหรียญทอง: เอาวงเหรียญหลังตัวออก เหลือรัศมีทองเรืองแสงดูสะอาดตา'] },
+  { v: '2026-12-08cardfit', d: '8 ธ.ค.', items: ['🛠️ แก้รูปบัตรในร้านเติมเงินถูกยืดจนแบน ตอนนี้แสดงเต็มรูปแล้ว'] },
+  { v: '2026-12-08rncard', d: '8 ธ.ค.', items: ['✏️ บัตรเปลี่ยนชื่อขายในร้านเติมเพชรแล้ว ใช้เปลี่ยนชื่อฟรี 1 ครั้ง', '👑 บัตร VIP: ซื้อแล้วได้พาสเมืองพรีเมียม', '✏️ เปลี่ยนชื่อด้วยเพชรตอนนี้ใช้ 💎100'] },
+  { v: '2026-12-08cardart', d: '8 ธ.ค.', items: ['💳 รูปบัตรใหม่: บัตรรายเดือนในร้านเพชร ปุ่มแก้ไขชื่อ และกล่อง VIP'] },
+  { v: '2026-12-08auralag', d: '8 ธ.ค.', items: ['⚡ ลดแลค: ออร่าฝนเหรียญทองวาดเร็วขึ้นมาก และตัดแสงฟุ้งที่หนักเครื่องบนมือถือ'] },
+  { v: '2026-12-08coinhalo', d: '8 ธ.ค.', items: ['🪙 ออร่าฝนเหรียญทอง: มีวงล้อเหรียญทองหมุนเป็นรัศมีด้านหลังตัวแบบเทพแล้ว'] },
+  { v: '2026-12-08monkvoice', d: '8 ธ.ค.', items: ['🙏 เสียงหลวงพ่อเย็นทุ้มและช้าลง ฟังเป็นพระผู้ใหญ่แล้ว'] },
+  { v: '2026-12-08autovoice', d: '8 ธ.ค.', items: ['🗣️ คุยกับ NPC แล้วได้ยินเสียงพูดเองเลย ไม่ต้องกด 🔊 (ปิดได้ที่ ⚙️ → เสียงพูดอัตโนมัติ)'] },
+  { v: '2026-12-08bugs1', d: '8 ธ.ค.', items: ['🛠️ พื้นลานน้ำพุกลางเมืองเป็นสีดำบนมือถือบางเครื่อง แก้แล้ว', '🏠 จัดบ้าน/สวน: แถบด้านบนและคนอื่นหลบให้หมด เห็นห้องเต็มจอ ย้ายของง่ายขึ้น', '🐾 คนอื่นเห็นเลเวลสัตว์เลี้ยงเราถูกแล้ว (เดิมขึ้น Lv.1)'] },
+  { v: '2026-12-08popfix', d: '8 ธ.ค.', items: ['🛠️ ป้ายยืนยัน (เช่น ขายปลาทั้งหมด) ขึ้นทับหน้าร้านแล้ว เดิมไปซ่อนอยู่ข้างหลัง ต้องปิดร้านก่อนถึงจะเห็น'] },
+  { v: '2026-12-08mayorvip', d: '8 ธ.ค.', items: ['🏛️ บ้านพักนายกเมือง ริมทะเลสาบข้างท่าเรือ เดินเข้าไปได้: พื้นหินอ่อน โต๊ะทำงานนายก ธง โซฟารับแขก ตู้เซฟเมือง (โต๊ะนายกเปิดแอปเลือกตั้ง)', '🚘 นายกเมืองที่ชนะเลือกตั้งได้ขับ ลิมูซีนนายก (ทองทั้งคัน) ตลอดวาระ', '✨ นายกเมืองมีวงทองใต้เท้า เปลวไฟทองลุกรอบตัว และชาวเมืองทักทาย "สวัสดีท่านนายก!"'] },
+  { v: '2026-12-08wwfoot', d: '8 ธ.ค.', items: ['🐺 คืนหมาป่า: คนที่เข้าร่วมต้องวิ่งหนีด้วยเท้า ขี่รถไม่ได้ (เดิมขี่รถหนีจนหมาป่าตามไม่ทัน)', '🪵 แก้ชื่อบนป้ายไม้ในหน้าคุยกับ NPC ให้อ่านง่าย'] },
+  { v: '2026-12-08uiwood', d: '8 ธ.ค.', items: ['🪵 หน้าตาใหม่: หัวหน้าต่างเป็นป้ายไม้ทาสีแบบร้านไทย', '🎨 ทุกหน้าต่างใช้สีชุดเดียวกัน: ขอบน้ำตาลเข้ม กระดาษครีม ปุ่มสีดาวเรือง/ใบตอง/พริก', '📜 แผงสถานะ แชท และแถบข่าวเป็นสีเดียวกันหมด'] },
+  { v: '2026-12-08golden', d: '8 ธ.ค.', items: ['🌇 ช่วงเย็น (4-6 โมงเย็น) แสงทองส่องเฉียงเข้าเมือง เงาทอดยาว', '👤 ตัวละครมีเงาทอดตามแดดเหมือนตึกกับต้นไม้', '🛣️ ถนนกับทางเท้ามีรายละเอียด: รอยร้าว คราบน้ำมัน ใบไม้ร่วง'] },
+  { v: '2026-12-08life', d: '8 ธ.ค.', items: ['🏠 บ้านที่มีคนอยู่มีควันลอยจากหลังคา ปลิวตามลม', '💡 ไฟบ้านตอนกลางคืนทยอยดับตอนดึก (แต่ละหลังเข้านอนไม่พร้อมกัน)', '🎨 ทั้งเมืองใช้โทนสีเดียวกัน: แสงอุ่นจากด้านบน เงาเย็นด้านล่าง'] },
+  { v: '2026-12-08wind', d: '8 ธ.ค.', items: ['🍃 มีลมพัดเป็นระลอก: ต้นไม้เอนไหว ใบไม้/กลีบดอกปลิวผ่านจอ มีเส้นลมบาง ๆ'] },
+  { v: '2026-12-08water', d: '8 ธ.ค.', items: ['🌊 น้ำสวยขึ้น: สีไล่ตื้นไปลึกแบบเนียน มีประกายระยิบ ขอบตลิ่งเป็นคลื่นโค้ง มีฟองคลื่นริมฝั่ง ไม่เป็นเหลี่ยมบันไดแล้ว', '🌼 สนามหญ้ามีดอกไม้ ก้อนกรวด และกอหญ้าเล็ก ๆ (หน้าหนาวเป็นกองหิมะ) ขอบหญ้า/หิมะโค้งนุ่ม', '☁️ กลางวันมีเงาเมฆลอยผ่านเมืองช้า ๆ'] },
+  { v: '2026-12-08hue', d: '8 ธ.ค.', items: ['🎨 เงาในเมืองเป็นโทนเย็นน้ำเงินอมม่วงแทนสีดำ ส่วนที่โดนแดดเป็นโทนอุ่น ภาพดูมีชีวิตขึ้น'] },
+  { v: '2026-12-08crafticon', d: '8 ธ.ค.', items: ['🔨 หน้าคราฟของแต่งบ้านโชว์รูปของจริงแทนอีโมจิ แตะรูปเพื่อดูตัวอย่างวางในบ้านได้ เหมือนร้านเฟอร์นิเจอร์'] },
+  { v: '2026-12-08sunglow', d: '8 ธ.ค.', items: ['☀️ กลางวันมีแสงแดดเรืองอุ่น ๆ ส่องมาจากฝั่งดวงอาทิตย์ (เช้าซ้าย บ่ายขวา) ไม่ทำให้เครื่องหนัก'] },
+  { v: '2026-12-08docfee', d: '8 ธ.ค.', items: ['🩺 รักษาที่เตียงโรงพยาบาล: หมอต้องเสนอค่ารักษาก่อน คนไข้กดตกลงแล้วจึงเริ่มตรวจได้ (จ่ายตอนรักษาสำเร็จ ไม่หักเงินเองอีกแล้ว)'] },
+  { v: '2026-12-08depth', d: '8 ธ.ค.', items: ['🏢 เมืองดูมีมิติขึ้น: ผนังตึกด้านโดนแดดอุ่นสว่าง ด้านหลบแดดมืดลง ตามเวลาของดวงอาทิตย์', '🌑 เงานุ่มใต้ตัวคน รถ และฐานตึก ดูวางอยู่บนพื้นจริง ไม่ลอย']},
+  { v: '2026-12-08carsm', d: '8 ธ.ค.', items: ['✨ รถทุกคัน (รถวิ่งในเมือง รถของผู้เล่น รถทาสี) คมเนียน ไม่แตกเป็นเหลี่ยมแล้ว'] },
+  { v: '2026-12-08gdon', d: '8 ธ.ค.', items: ['🏴 หน้าสมาชิกแก๊งโชว์ยอด 💰 บริจาคของแต่ละคนในสัปดาห์นี้ (เงินบริจาคเข้าแต้มรวมแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
+  { v: '2026-12-08smooth', d: '8 ธ.ค.', items: ['✨ ภาพคมเนียนขึ้น: ตัวละคร ต้นไม้ และของในเมืองไม่แตกเป็นเหลี่ยมพิกเซลเวลาซูม/บนมือถือแล้ว'] },
+  { v: '2026-12-08wetfx', d: '8 ธ.ค.', items: ['🌧️ ฝนตกกลางคืน ถนนเปียกสะท้อนแสงไฟโคมและป้ายนีออนเป็นทางยาวระยิบ', '🌫️ ดึก ๆ ถึงเช้ามืด และตอนฝนตก มีหมอกบาง ๆ ลอยต่ำและฟุ้งรอบโคมไฟ', '🎨 ฝนตกเมืองเป็นโทนฟ้าเขียวหม่น (ปิดเองเมื่อเครื่องช้า ไม่ทำให้กระตุก)'] },
+  { v: '2026-12-08nmnear', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ตอนตลาดนัดเปิด กดคุยพี่โฟกัส (ช่างภาพ) กับลุงจุกหน้าศาลาประชาคมไม่ได้ ตอนนี้ยืนใกล้ใครก็กดคนนั้น'] },
+  { v: '2026-12-08ttsall', d: '8 ธ.ค.', items: ['🔊 จัดเสียงใหม่ทุกตัว: คนเฝ้าร้านทุกคนมีเสียงของตัวเองตามเพศ (ป้า/ยาย/ลุง เสียงแก่ · น้อง เสียงเด็ก) คนชื่อเดียวกันเสียงเดียวกัน'] },
+  { v: '2026-12-08ttsg', d: '8 ธ.ค.', items: ['🔊 แก้เสียงไม่ตรงเพศ: คนให้ภารกิจ ผู้ต้องสงสัย คนเฝ้าตึก และชาวเมือง ใช้เสียงตามเพศตัวเองแล้ว (เด็กได้เสียงเด็ก)'] },
+  { v: '2026-12-08bjspam', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: แจ้งเตือน "👥 งานใหญ่!" เด้งรัวไม่หยุด (ขออภัยด้วยนะ)'] },
+  { v: '2026-12-08tabs', d: '8 ธ.ค.', items: ['📑 เปิดเกมหลายแท็บเกินไปจนเชื่อมต่อไม่ได้ ตอนนี้บอกชัดให้ปิดแท็บอื่น (เดิมขึ้นแค่ "การเชื่อมต่อหลุด" ซ้ำๆ)'] },
+  { v: '2026-12-08bjgate', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วงแดงงานใหญ่เกิดหน้าวัดแล้วกดเข้าวัดไม่ได้ ตอนนี้ยืนที่ประตูวัดกดเข้าได้เสมอ และวงย้ายห่างประตูขึ้น'] },
+  { v: '2026-12-08tts2', d: '8 ธ.ค.', items: ['🔊 คุยกับ NPC มีปุ่มลำโพงแล้ว กดฟังประโยคที่กำลังพูดได้เลย', '🏴 บริจาคเข้าแก๊ง: บอกชัดว่าได้แต้มแก๊งเท่าไร (50 LC = 1 แต้ม เข้าแต้มแก๊ง ไม่นับเป็นแต้มส่วนตัว)'] },
+  { v: '2026-12-08bug1', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: วางขายของในตลาดแล้วขึ้น "ไม่มีของ" ตอนนี้บอกชัดว่า 🏷️ ของคุณวางขายอยู่กี่ชิ้น (คนอื่นซื้อได้ปกติ)', '📕 ตำราลับ: บอร์ดหอสมุดโชว์ 🔎 เบาะแสเล่มถัดไปให้เลย ไม่ต้องเปิดหาในหน้าลับ'] },
+  { v: '2026-12-08tts', d: '8 ธ.ค.', items: ['🔊 พนักงานร้านพูดได้แล้ว! กดปุ่ม 🔊 ข้างคำพูดเพื่อฟังเสียง (แต่ละตัวเสียงไม่ซ้ำกัน ตามเพศ/อายุ)'] },
+  { v: '2026-12-08prof', d: '8 ธ.ค.', items: ['👤 หน้าข้อมูลผู้เล่นใหม่: ความสำเร็จขึ้นก่อน (กรอบสีตามความหายาก) · อุปกรณ์เป็นการ์ด ไอคอนใหญ่ ป้ายเลเวลสีตามขั้น อ่านง่ายขึ้น', '🐞 แก้แล้ว: ไอคอนอุปกรณ์/ความสำเร็จในหน้าข้อมูลผู้เล่นเป็นวงกลมว่าง'] },
+  { v: '2026-12-08tag2', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ชื่อเหนือหัวตัวหนังสือขาดครึ่ง/ล้นกรอบ (Android) และฉายาเหนือหัวเพี้ยนบน iPad · ตอนนี้วัดขนาดตัวหนังสือจากที่วาดจริง'] },
+  { v: '2026-12-08ipadtag', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เล่นบน iPad แล้วตัวหนังสือชื่อเหนือหัว (ผู้เล่นและ NPC) เลื่อนออกนอกกรอบ'] },
+  { v: '2026-12-08godcap', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: God mode ล็อก/เติมพลังงานกับเลือดค้างที่ 100 ทั้งที่เพดาน (จากบ้านแก๊ง) สูงกว่า ตอนนี้เต็มหลอดจริง'] },
+  { v: '2026-12-08kttl', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: ฉายาจากการแข่งขัน (เช่น คู่รักแห่งเมือง) ขึ้น "ใช้อยู่" ทั้งที่ไม่ได้ใช้ เลยกดเลือกไม่ได้ หลังเปลี่ยนไปใช้ฉายาอื่น'] },
+  { v: '2026-12-08lite2', d: '8 ธ.ค.', items: ['🖼️ ย่อยรูปให้เบาลง: คอมและโน้ตบุ๊กใช้ภาพชุดเบาเป็นค่าเริ่ม (กินการ์ดจอน้อยลง ~4 เท่า ตึกยังคมชัด) อยากได้ภาพคมเต็มปิดได้ที่ ⚙️ → 🖼️ ภาพเบา', '🖼️ รูปตัวละครในบทสนทนาเล็กลงครึ่งหนึ่ง โหลดเร็วขึ้น'] },
+  { v: '2026-12-08lite', d: '8 ธ.ค.', items: ['🖼️ คอม/โน้ตบุ๊กกระตุก: เพิ่มโหมดภาพเบา (ใช้ภาพแบบมือถือ กินการ์ดจอน้อยลง ~4 เท่า) เปิดเองเมื่อเครื่องช้า หรือเปิด/ปิดที่ ⚙️ → 🖼️ ภาพเบา'] },
+  { v: '2026-12-08bug3', d: '8 ธ.ค.', items: ['🐞 แก้แล้ว: เดินไปตามแปลงดินยาวๆ แล้วกดเก็บ/รดน้ำ/ปลูก ขึ้นว่า "เดินเข้าไปใกล้แปลงผักก่อน" ทั้งที่ยืนอยู่บนแปลง', '🐞 แก้แล้ว: บันทึกรูป QR เติมเงินบน iPhone แล้วไม่ขึ้นในคลังภาพ (ตอนนี้ขึ้นเมนูแชร์ เลือก "บันทึกภาพ")'] },
+  { v: '2026-12-08bal', d: '8 ธ.ค.', items: ['⚖️ ปรับสมดุลพลังงาน: เครื่องเล่นสวนสนุกฟื้นพลังงานช้าลงครึ่งหนึ่ง (ยังเร็วที่สุดในเมือง) เตียง อาหารเชฟ และของใช้ในฐานแก๊งเลยคุ้มขึ้น', '🍳 บัพฟื้นพลังงานจากอาหารเชฟแรงขึ้น 2 เท่า (+4/นาที)', '🏴 โบนัสค่าจ้างของแก๊ง (เลเวลบ้าน + ถือย่าน + ปาร์ตี้ + บัพ) รวมกันได้ไม่เกิน +25%'] },
+  { v: '2026-12-08gbuff', d: '8 ธ.ค.', items: ['🏴 เลเวลบ้านแก๊งเพิ่มพลังงานสูงสุด (+3/เลเวล) และเลือดสูงสุด (+2/เลเวล) ให้สมาชิกทุกคน ติดตัวทุกที่', '🎢 กดใช้ของแต่งในฐานแก๊ง เด้งพลังงาน+เลือดแบบสวนสนุก ยิ่งฐานหรู ยิ่งเด้งแรง', '✨ ใช้ของแต่งแล้วได้บัพ 30 นาที: นั่ง/กิน ใช้พลังงานน้อยลง · ดื่ม/สนุก ค่าจ้างเพิ่ม · เกม XP เพิ่ม'] },
+  { v: '2026-12-08glv10', d: '8 ธ.ค.', items: ['🏴 บ้านแก๊งอัปได้ถึง Lv.10 (ป้อมปราการ → ตำนานแห่งเมือง) ห้องฐานและสวนแก๊งกว้างขึ้นทุกเลเวล', '📦 โกดังแก๊ง (ลังไม้+ถังน้ำมัน) มีในสวนทุกฐาน ของแต่งที่ซื้อเข้าโกดัง กดที่โกดังหยิบมาวาง ย้ายโกดังได้', '🛋️ ของแต่งฐานซื้อได้ไม่จำกัดชิ้นแล้ว'] },
+  { v: '2026-12-08hqlv', d: '8 ธ.ค.', items: ['🏴 ป้ายบนฐานแก๊งบอกเลเวลบ้านแก๊งด้วย อัปเกรดแล้วป้ายเปลี่ยนทันที'] },
+  { v: '2026-12-08eye', d: '8 ธ.ค.', items: ['👁️ ปุ่มลูกตากดได้ 3 แบบ: ครั้งแรกซ่อนหน้าจอเหลือปุ่มเดิน+ปุ่มใช้งาน · ครั้งที่ 2 โหมดถ่ายรูปซ่อนหมด · ครั้งที่ 3 กลับมาเหมือนเดิม'] },
+  { v: '2026-12-08gtag2', d: '8 ธ.ค.', items: ['🏴 กดดูโปรไฟล์ผู้เล่น เห็นชื่อแก๊งต่อท้ายชื่อแล้ว'] },
+  { v: '2026-12-08rain', d: '8 ธ.ค.', items: ['🌧️ ฝนตกในวัดเป็นเอฟเฟกต์บ้านผีสิง: ลดให้ตกแค่หน้าบ้านผีสิง และมีบอกเมื่อเดินเข้าใกล้'] },
+  { v: '2026-12-08gduse', d: '8 ธ.ค.', items: ['🛋️ ของแต่งฐานแก๊งใช้ได้จริงแล้ว! เดินไปใกล้ๆ แล้วกดปุ่ม: นั่งพัก ดื่ม 30 LC กินหมูกระทะ 40 LC (เงินเข้าคลังแก๊ง)', '🎉 หัวหน้า/รองจัดปาร์ตี้หมูกระทะได้วันละครั้ง (ต้องมีเตาหรือกองไฟในสวน) ใครเข้าฐานช่วงปาร์ตี้ได้เงินงานเพิ่มสูงสุด 15%', '🕹️ ตู้เกม โต๊ะพูล ปาเป้าในฐาน เล่นฟรี ได้แต้มแก๊ง แข่งทำสถิติแก๊งประจำสัปดาห์', '📌 บอร์ดประกาศแก๊ง 📮 ตู้ไปรษณีย์ส่งจดหมายถึงทั้งแก๊ง 🗺️ บอร์ดวางแผนดูแต้มย่านสดๆ'] },
+  { v: '2026-12-07fix', d: '7 ธ.ค.', items: ['⚡ ลดอาการแลค: เกมคืนหน่วยความจำรูปที่ไม่ใช้ เล่นนานไม่หน่วง', '🗺️ อยู่ในฐาน/สวนแก๊ง ได้แต้มอิทธิพลเข้าย่านที่ฐานตั้งอยู่ (เดิมเข้าน้ำพุผิดย่าน)', '🏆 คู่แข่งในอันดับเศรษฐีกลับมาขยับตามปกติ', '🛡️ อุดช่องโหว่จ่ายเงินผิดปกติ', '💬 แชทพับอยู่ไม่นับข้อความระบบเป็นข้อความใหม่'] },
+  { v: '2026-12-07ghqin', d: '7 ธ.ค.', items: ['🛋️ เข้าไปในฐานแก๊งได้แล้ว! มีห้องใหญ่ + สวนแก๊ง เดินไปหน้าฐานแล้วกด 🏴 เข้าฐาน', '🛒 ของแต่งฐาน 72 ชิ้น (ในห้อง 36 · สวน 36) ซื้อด้วยเงินคลังแก๊งเท่านั้น (หน้าแก๊ง → 🛋️ แต่งฐาน) แล้วแตะลากจัดวางได้เหมือนจัดบ้าน', '✨ ความหรูฐาน: วางของแพงในฐานเยอะ = อยู่ในฐานแล้วความสุขเพิ่ม + พักแก๊งในฐานได้พลังงานเพิ่ม', '🚩 แบนเนอร์ยึดย่านขึ้นหน้าแรกแล้ว'] },
+  { v: '2026-12-07ghq', d: '7 ธ.ค.', items: ['🏠 ตั้งฐานแก๊งบนแผนที่! แก๊งที่ยึดย่านได้ เลือกอาคาร 6 แบบ วางบนพื้นว่างในย่าน (หน้าแก๊ง → 🗺️ ย่าน) มีค่าส่วนกลางรายวันจากคลังแก๊ง'] },
+  { v: '2026-12-07twist', d: '7 ธ.ค.', items: ['🔀 เหตุการณ์ไม่คาดคิดระหว่างภารกิจ (คุณยายหลงทาง โจร หมาหลุด ฯลฯ) เกิดน้อยลงครึ่งหนึ่ง ไม่เกิน 1 ครั้ง/20 นาที ไม่เด้งซ้ำ และไม่สนใจ 30 วิ = ปล่อยผ่าน'] },
+  { v: '2026-12-07dist', d: '7 ธ.ค.', items: ['🗺️ ยึดย่าน! แก๊งเก็บแต้มอิทธิพลในย่าน (ทำงาน/เดินในย่าน) ทุกคืน 22:00 แก๊งแต้มสูงสุดได้เป็นเจ้าถิ่น ทำงานในย่านได้เงิน +5% · ป้ายย่านขึ้นชื่อแก๊ง (หน้าแก๊ง → 🗺️ ย่าน) เริ่มนับ 22:00 คืนนี้'] },
+  { v: '2026-12-07brotli', d: '7 ธ.ค.', items: ['⚡ เข้าเกมเร็วขึ้น: ไฟล์เกมที่ต้องโหลดเล็กลงอีก ~25%'] },
+  { v: '2026-12-07folkart4', d: '7 ธ.ค.', items: ['🖼️ เรื่องของผู้กองเดช พี่ฟ้า หมอแพร แม่หมอจันทรา มีรูปฉากแล้ว! (+31 ฉาก)'] },
+  { v: '2026-12-07fishhint', d: '7 ธ.ค.', items: ['🍲 ครัวใหญ่บอกชัดแล้ว: ปลา กุ้ง หมึก ปู ไม่มีขาย ต้องตกเองก่อนทำเมนูปลา'] },
+  { v: '2026-12-07card', d: '7 ธ.ค.', items: ['💳 ตัดบัตรได้แล้ว! ซื้อของหน้าร้านแล้วเงินสดไม่พอ ระบบจะตัดส่วนที่ขาดจากบัญชีธนาคารให้เอง ไม่ต้องไปถอนเงิน'] },
+  { v: '2026-12-07bugs', d: '7 ธ.ค.', items: ['🎣 ตกปลาไม่ค้างแล้ว: มีคนเดินมาใกล้ตอนทุ่นจม ปุ่มใหญ่ยังเป็น "ตวัด!" เหมือนเดิม', '🎂 อวยพรวันเกิดชาวเมืองได้ทุกคนตามวันเกิด (ได้ความสนิท +3) แม้เคยได้ไข่อีสเตอร์ไปแล้ว', '🪪 ใบขับขี่ตลอดชีพ ไม่ขึ้นป้าย "หมดอายุ" อีกแล้ว', '🔤 คำถามในมินิเกมงาน ตัวหนังสืออ่านง่ายขึ้น'] },
+  { v: '2026-12-06hopbtn', d: '6 ธ.ค.', items: ['🛵 ยืนใกล้เพื่อนที่ขี่รถ ปุ่มใหญ่ขึ้น "ซ้อนท้าย/ขึ้นรถ" ให้กดได้เลย'] },
+  { v: '2026-12-06snappy', d: '6 ธ.ค.', items: ['⚡ กดใส่ของ ซื้อของ และปุ่มอื่นๆ ตอบสนองไวขึ้น ไม่หน่วงแล้ว'] },
+  { v: '2026-12-06smooth', d: '6 ธ.ค.', items: ['📱 เล่นลื่นขึ้น: รูปเมืองจัดใหม่ ใช้หน่วยความจำมือถือน้อยลงครึ่งหนึ่ง (มือถือรุ่นเก่าไม่กระตุก)', '🌳 เงาต้นไม้/ตึกกินแรมน้อยลงมาก', '⚡ เซิร์ฟเวอร์เบาลง: เซฟเมืองไม่ถี่เกินไป ส่งข้อมูลซ้ำน้อยลง'] },
+  { v: '2026-12-06folkart3', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องชาวเมือง 10 คนมีรูปฉากแล้ว รวม 80 ฉาก! (พี่ดำ ป้าสมใจ ตาเฉย มะปราง ต้นกล้า พี่โจ้ คุณเมย์ ป้านวล เจมส์ ลุงสมชาย)', '🚌 ป้ายรถเมล์ 99 ใหม่ หน้าสวนสนุก', '📕 บทที่ 1 รูปฉากตรงเนื้อเรื่องแล้ว (ป้าสมใจ · พี่ดำเจอป้ายสาย 99)'] },
+  { v: '2026-12-06savefix', d: '6 ธ.ค.', items: ['💾 แก้ของที่เพิ่งเก็บหายตอนเกมอัปเดต: เซิร์ฟเวอร์เซฟทุกคนให้เสร็จก่อนปิด', '🌙 กลางคืนลื่นขึ้นอีกนิด (ไฟในเมืองคำนวณน้อยลง)'] },
+  { v: '2026-12-06folkart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องส่วนตัวของชาวเมืองมีรูปฉากแล้ว! เริ่มจากพี่ดำ "เบ็ดคันที่ 47"', '🖥️ เล่นบน PC กระตุกน้อยลง (โหลดภาพตัวละครแบบใหม่)'] },
+  { v: '2026-12-06storyvid', d: '6 ธ.ค.', items: ['🎬 ฉากที่ภาพขยับได้! ตาเฉยสารภาพความจริงตอนกินต้มยำ (ซีซัน 1) ตอนกอดเงาของตัวเอง (ซีซัน 2) คำลาสุดท้ายของพี่ดำ (ซีซัน 3)', '🚌 ฉากจบ «สาย 99 ถึงปลายทาง» ตาเฉยขับรถเที่ยวสุดท้ายเป็นภาพขยับแล้ว'] },
+  { v: '2026-12-06storyart', d: '6 ธ.ค.', items: ['🖼️ เนื้อเรื่องมีภาพวาดใหม่ 48 ฉาก ทั้งซีซัน 1, 2 และ 3 (ฉากเปลี่ยนตามเหตุการณ์)'] },
+  { v: '2026-12-06wwfast', d: '6 ธ.ค.', items: ['🐺 คืนหมาป่า: หมาป่าเดินเร็วขึ้น (เร็วกว่าคนวิ่ง) ไล่ทันจริง ไม่ต้องรอสกิลวิ่งไว'] },
+  { v: '2026-12-06crowdlag', d: '6 ธ.ค.', items: ['📱 ตอนคนเยอะลื่นขึ้น: รายชื่อคนออนไลน์ส่งไม่เกินวิละครั้ง และราคาตลาดส่งเฉพาะของที่เปลี่ยน (เดิมก้อนใหญ่ทุกครั้ง)'] },
+  { v: '2026-12-06iplag', d: '6 ธ.ค.', items: ['📱 มือถือ (โดยเฉพาะ iPhone) ลื่นขึ้น: ปุ่ม/ป้าย VIP ที่เรืองแสงกระพริบตลอด เปลี่ยนเป็นเรืองแสงนิ่ง ไม่ต้องวาดใหม่ทุกเฟรม'] },
+  { v: '2026-12-06tradeui', d: '6 ธ.ค.', items: ['🤝 หน้าแลกเปลี่ยนใหม่! ของเป็นช่องเล็ก ๆ มีช่องค้นหา แตะเพื่อใส่ แตะฝั่งคุณเพื่อเอาออก'] },
+  { v: '2026-12-06notax2', d: '6 ธ.ค.', items: ['💸 เอาภาษีออกจากเกมแล้ว! รายได้ทุกบาทเข้ากระเป๋าเต็ม ๆ (ขายหุ้นได้กำไรยังเสียภาษี 15% เหมือนเดิม)', '👔 พนักงานบริษัท: ส่งเอกสารครบ 4 งาน นับเป็น 1 วันทำงานทันที (ความสำเร็จ "เข้างานครบ" ขึ้นแล้ว)', '🎒 แก้บั๊ก: พิมพ์ค้นหาในกระเป๋าแล้วช่องของหดเหลือแถบเดียว', '🎂 แก้บั๊ก: อวยพรวันเกิดพนักงานร้านได้แล้ว'] },
+  { v: '2026-12-06hbdstaff', d: '6 ธ.ค.', items: ['🎂 แก้อีสเตอร์เอ้ก "อวยพรวันเกิด": พิมพ์สุขสันต์วันเกิดให้พนักงานร้าน (เช่น น้องมะลิ ร้านสัตว์เลี้ยง) ในวันเกิดได้แล้ว'] },
+  { v: '2026-12-06skinfix', d: '6 ธ.ค.', items: ['🎨 แก้บั๊ก: เปลี่ยนสีผิวแล้วใส่ชุดอาชีพบางชุด (เช่น ชุดนักตกปลา) หน้าเป็นด่างๆ ซ้อนกัน'] },
+  { v: '2026-12-06garagein', d: '6 ธ.ค.', items: ['🔧 อู่ทำสีรถช่างเปี๊ยกเดินเข้าไปข้างในได้แล้ว! ลิฟต์ยกรถ ชั้นสีสเปรย์ ชั้นยาง ตู้เครื่องมือ ทำสีที่เคาน์เตอร์ป้ายไฟ'] },
+  { v: '2026-12-06garage', d: '6 ธ.ค.', items: ['🎨 อู่ทำสีรถช่างเปี๊ยกเปิดแล้ว! ริมถนนเหนือ ฝั่งตะวันออก ขับไปแล้วกดใช้งานหน้าอู่', '🚗 แก้บั๊ก: ทำสีรถแล้วขี่ออกมายังเป็นสีเดิม', '👥 แก้บั๊ก: งานใหญ่ (วงกลมแตะรัวๆ ช่วยกัน) ทำสำเร็จแล้วไม่ได้เงิน ตอนนี้ได้ครบแล้ว'] },
+  { v: '2026-12-06zerocash', d: '6 ธ.ค.', items: ['🥚 แก้อีสเตอร์เอ้ก "เงินเหลือ 0 LC": ฝากธนาคาร/โอน/ให้ของจนเหลือ 0 ก็ได้แล้ว (เดิมได้แค่ตอนซื้อของ)'] },
+  { v: '2026-12-06tryx', d: '6 ธ.ค.', items: ['👀 ดูตัวอย่างก่อนซื้อ! แตะรูปรถในโชว์รูม / สีในอู่ทำสี / เฟอร์นิเจอร์ เห็นตัวละครเราขี่รถหรือยืนข้างของจริงด้านบน'] },
+  { v: '2026-12-06carpaint', d: '6 ธ.ค.', items: ['🎨 อู่ช่างเปี๊ยกรับทำสีรถแล้ว! กดค้างปุ่ม 🛵 → 🎨 ทำสี เลือกได้ 8 สี ทุกคนเห็นสีใหม่บนถนน'] },
+  { v: '2026-12-06fishcook', d: '6 ธ.ค.', items: ['🎣 เมนูใหม่ 8 จานจากปลาที่ตกได้เอง! ต้มยำกุ้ง หมึกย่าง ข้าวผัดปู แกงส้มปลาช่อน สเต็กแซลมอน ยำทูน่า ฯลฯ ทำที่ครัวใหญ่ กินแล้วได้บัฟ'] },
+  { v: '2026-12-06toolstep', d: '6 ธ.ค.', items: ['🌱 เควสมือใหม่ "เลือกอาชีพ" แค่แวะร้านอุปกรณ์ช่างเปี๊ยกก็ผ่าน (ทุกคนมีอุปกรณ์ครบทุกอาชีพอยู่แล้ว)', '🌐 ชื่อป้ายวิน/รถเมล์เป็นภาษาอังกฤษครบแล้ว'] },
+  { v: '2026-12-06bugmoney', d: '6 ธ.ค.', items: ['💸 แก้บั๊ก: เงินโชว์ 100 แต่ซื้อของ 100 / โอนให้เพื่อน 100 ไม่ได้ (เงินมีเศษซ่อนอยู่)', '🌱 แก้บั๊ก: เควสมือใหม่ "รับอุปกรณ์อาชีพ" ค้าง ทั้งที่มีอุปกรณ์แล้ว'] },
+  { v: '2026-12-06shopnew', d: '6 ธ.ค.', items: ['💎 หน้าเพชร + ร้านเติมเงินโฉมใหม่ การ์ดสวย กดง่าย เพชรขึ้นก่อน ของพิเศษตามมา', '🏍️ หน้าวินมอไซค์/รถเมล์ใหม่ แยกกลุ่ม ปุ่มใหญ่ กดง่าย', '🏠 แก้บั๊ก: ปุ่มส่งกลับบ้านไม่ขึ้นที่วิน/ป้ายรถเมล์'] },
+  { v: '2026-12-06winvillage', d: '6 ธ.ค.', items: ['👥 รายชื่อสมาชิกแก๊งบอกว่าออนไลน์ล่าสุดกี่ชั่วโมง/วันที่แล้ว', '🏍️ วินมอไซค์ในหมู่บ้าน (ข้างประตูกลับเข้าเมือง)', '🏠 ปุ่ม "ส่งกลับบ้าน" ขึ้นที่วิน/ป้ายรถเมล์ทุกจุดแล้ว (ยังไม่มีบ้านจะบอกให้ไปซื้อ/เช่า)'] },
+  { v: '2026-12-06night48', d: '6 ธ.ค.', items: ['👽 ห้องลับแอดมิน: คนที่ 1 ได้ 💎50 คนที่ 2 💎25 คนที่ 3 💎10 คนต่อไป 💎1 · แอดมินประกาศลำดับในแชทโลก', '🖼️ แก้บั๊ก: ใส่รูปพื้นหลังหน้าโชว์แล้วรูปไม่ขึ้น', '🌙 ปลาราตรีใหม่อีก 40 ตัว (น้ำจืด ทะเล ใต้ทะเลลึก กุ้งปู และตำนาน) แต่ละตัวมีชั่วโมงออกของตัวเอง ดูได้ในสมุดปลา', '✨ VIP รายเดือน: ระดับไม่หาย แต่ถ้าเดือนนี้เติมครบ (VIP1 ฿50 … VIP5 ฿500) บัตรจะเรืองแสงถึงสิ้นเดือน + ได้เพชรโบนัส', '🕑 ปลาราตรี 8 ตัวแรกปรับเวลาออกใหม่ (บางตัวออกแค่ตีสอง–ตีสี่) และราคาขายขึ้น'] },
+  { v: '2026-12-06nightfish', d: '6 ธ.ค.', items: ['💳 ระดับ VIP บนป้ายชื่อและในแชทเป็นบัตรสีตามเลเวล ชื่อในแชทสีตามระดับด้วย (ทองแดง เงิน ทอง ฟ้าเทอร์ควอยซ์ ม่วงชมพู) มีเลขกลางบัตร', '🌙 ปลาราตรีใหม่ 8 ตัว ตกได้แค่ 21:00–04:00: มังกรจันทรา · กระเบนเนบิวลา · ราชาปลาโคมไฟเหวลึก · พญานาคออร์ฟิชดาราจักร · แมงกะพรุนสุริยุปราคา · ฉลามวิญญาณ 03:17 · หมึกยักษ์สุริยันราตรี · มังกรคริสตัลราตรี', '🌙 กลางคืนยาวเท่ากลางวันแล้ว (อย่างละ 21 นาที · 1 วันในเกม = 42 นาที)', '🏍️ กลับบ้านได้ที่วินมอไซค์/ป้ายรถเมล์ (ปุ่ม 🏠 กลับบ้านเอาออกแล้ว)', '🎣 ปลาบางตัวตกได้แค่กลางวัน ☀️ (หางนกยูง ปลาทอง เทวดา การ์ตูน ม้าน้ำ) บางตัวแค่กลางคืน 🌙 (ปลาดุก ไหล หมึก หมึกยักษ์ ฉลาม) ดูได้ในสมุดปลา'] },
   { v: '2026-12-06misfix', d: '6 ธ.ค.', items: ['🔀 ภารกิจอาชีพไม่ค้างตอน "เหตุการณ์ไม่คาดคิด" แล้ว (มีปุ่มกดเลือกเสมอ ไม่มีลูกศรหลอก)', '🛵 ไรเดอร์มีแอป 🛵 ไรเดอร์ บนหน้าจอมือถือแล้ว', '💰 แถบอาชีพบอกโบนัสรายได้จากอุปกรณ์และสัตว์เลี้ยงด้วย'] },
   { v: '2026-12-06bedfix', d: '6 ธ.ค.', items: ['🛏️ นอนเตียงในบ้านได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '👥 งานใหญ่ไม่บังประตูวัดแล้ว กดเข้าวัดได้ · ไม่มีใครช่วย 5 นาทีงานหายเอง'] },
   { v: '2026-12-06gear', d: '6 ธ.ค.', items: ['🎁 ทุกคนได้อุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ เปลี่ยนอาชีพได้ทันที (+1 ขาย/แลกไม่ได้)', '🧩 ตลาด: ชิ้นส่วนแบ่งหมวดตามอาชีพ (อาชีพเราขึ้นก่อน) มีป้ายบอกความหายาก', '🌈 กรอบไอเทมมีสีตามความหายาก: เทา เขียว ฟ้า ม่วง ส้ม'] },
@@ -9411,6 +10359,15 @@ function lottoPanel() {
 }
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
+function ttsSay(t, v, quiet) { ttsAu?.pause(); if (!FX.opts.voice || !FX.opts.sfx) return;   // 🔇 voice off in ⚙️ = NPCs never speak, not even from a stray tap on 🔊 (bug 10 Dec)
+  const au = ttsAu = new Audio('api/tts?g=' + v.g + '&c=' + (v.c || '') + '&n=' + (v.n || 0) + '&t=' + encodeURIComponent(t)); au.preservesPitch = au.webkitPreservesPitch = au.mozPreservesPitch = false; au.playbackRate = v.r || 1; au.volume = Math.max(0, Math.min(1, +(FX.opts.vol ?? .9))); au.play().catch(() => quiet || toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); }
+document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (b) ttsSay(b.dataset.tts, ttsVoice(STAFF.find(x => x.id === b.dataset.who))); });
+function dlgSay(quiet) {   // 🔊 in a talk box: the current line in the speaker's own voice
+  const q = dlgQ; if (!q) return; const line = unmood(q.lines[q.i] || '').trim(); if (!line) return;
+  const who = STAFF.find(x => x.id === q.npc) || (q.npc === 'misnpc' ? MISNPC : null) || WATM.find(x => x.id === q.npc) || P.get(+q.npc);
+  ttsSay(line, ttsVoice(who, q.name), quiet);
+}
+
 document.addEventListener('click', e => { const im = e.target.closest?.('img.zoomImg'); if (!im) return; e.preventDefault(); e.stopPropagation();
   const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
   o.innerHTML = `<img src="${im.src}" alt="" style="max-width:96vw;max-height:92vh;border-radius:8px">`; o.onclick = () => o.remove(); document.body.appendChild(o); }, true);
@@ -9455,7 +10412,7 @@ function ideasPanel(p) {
   const I = window.__ideas, ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาที' : m < 1440 ? Math.floor(m / 60) + ' ชม.' : Math.floor(m / 1440) + ' วัน'; };
   const posts = !I ? '<div class="sub">กำลังโหลด…</div>' : I.list.map(i => `<div class="fbPost">
       <div class="fbTop"><span class="fbWho" data-m="${esc(JSON.stringify({ fn: 'fbWho', id: i.id }))}">${i.av ? `<img class="fbAv" src="fbav/${i.id}?v=${i.av}" alt="">` : fbAv(i.n)}<span><b>${esc(i.n)}</b><small>${ago(i.t)} · 🌐</small></span></span>${i.mine ? `<span style="margin-left:auto">${B('🗑️', { fn: 'idea', op: 'del', id: i.id })}</span>` : ''}</div>
-      ${i.text ? `<p class="fbTxt">${esc(i.text)}</p>` : ''}${i.img ? `<img class="fbPic phZoom" src="fbimg/${i.id}" alt="" loading="lazy">` : ''}
+      ${i.text ? `<p class="fbTxt">${esc(i.text)}</p>` : ''}${i.img ? `<img class="fbPic phZoom" src="fbimg/${i.id}?t=${i.t}" alt="" loading="lazy">` : ''}
       <div class="fbCnt"><span>${i.likes ? '👍 ' + i.likes : ''}${i.dislikes ? ' 👎 ' + i.dislikes : ''}</span><span>${i.cm.length ? i.cm.length + ' คอมเมนต์' : ''}</span></div>
       <div class="fbAct">${B(`👍 ${i.liked ? 'ถูกใจแล้ว' : 'ถูกใจ'}`, { fn: 'idea', op: 'like', id: i.id }, i.liked ? 'on' : '')}${B(`👎 ${i.disliked ? 'ไม่ถูกใจแล้ว' : 'ไม่ถูกใจ'}`, { fn: 'idea', op: 'unlike', id: i.id }, i.disliked ? 'onN' : '')}${B('💬 คอมเมนต์', { fn: 'idea', op: 'open', id: i.id })}</div>
       ${p.open === i.id ? `<div class="fbCms">${i.cm.map(c => `<div class="fbCm">${fbAv(c.n)}<div><b>${c.a ? '👑 ' : ''}${esc(c.n)}</b> <small>${ago(c.t)}</small><br>${esc(c.text)}</div></div>`).join('') || '<small>ยังไม่มีคอมเมนต์</small>'}
@@ -9508,11 +10465,13 @@ function mayorPanel() {
     <div class="sub">คะแนนรวม = คะแนนเสียง×10 + ชื่อเสียง · ใครสูงสุดเมื่อครบรอบได้เป็นนายก 1 วาระ (4 สัปดาห์) · โหวตได้ 1 เครื่อง 1 เสียง · ต้องเลเวล ${K.voteLv}+ สมัครมาเกิน 7 วัน และเล่นจริงรวม 60 นาทีขึ้นไป ${M.voted ? '· ✅ คุณโหวตแล้ว' : ''}</div>
     ${runBox}${rows}`;
 }
+// 👥 'last online' for gang members (ms ago from the server; null = unknown)
+const agoTxt = (ms, d) => ms == null ? (d == null ? 'ยังไม่เคยออนไลน์' : d ? `ออนไลน์ล่าสุด ${d} วันที่แล้ว` : 'ออนไลน์ล่าสุดวันนี้') : ms < 3600e3 ? 'ออนไลน์ล่าสุด ไม่ถึง 1 ชม.ที่แล้ว' : ms < 864e5 ? `ออนไลน์ล่าสุด ${Math.floor(ms / 3600e3)} ชม.ที่แล้ว` : `ออนไลน์ล่าสุด ${Math.floor(ms / 864e5)} วันที่แล้ว`;
 function gangPanel(p) {
   const g = me.gang, gt = p.gtab || (g ? 'hq' : 'list'), GL = window.__gangs || { list: [], icons: ['🐉'], colors: ['#e0584a'], create: 20000 };
   const bar = (v, mx, col = 'var(--ok)') => `<div style="height:10px;border-radius:6px;background:rgba(0,0,0,.18);overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:${Math.min(100, mx ? v / mx * 100 : 0)}%;background:${col}"></i></div>`;
   const RL = { boss: '👑 หัวหน้า', vice: '⭐ รองหัวหน้า', mem: 'สมาชิก' };
-  const tabs = (g ? [['hq', '🏠 บ้านแก๊ง'], ['mem', '👥 สมาชิก'], ...(g.role !== 'mem' ? [['req', '📨 คำขอ' + (g.req.length ? ` (${g.req.length})` : '')]] : []), ['rank', '🏆 อันดับ']] : [['list', '🏴 แก๊งทั้งหมด'], ['new', '➕ ตั้งแก๊ง']])
+  const tabs = (g ? [['hq', '🏠 บ้านแก๊ง'], ['dist', '🗺️ ย่าน'], ['deco', '🛋️ แต่งฐาน'], ['mem', '👥 สมาชิก'], ...(g.role !== 'mem' ? [['req', '📨 คำขอ' + (g.req.length ? ` (${g.req.length})` : '')]] : []), ['rank', '🏆 อันดับ']] : [['list', '🏴 แก๊งทั้งหมด'], ['new', '➕ ตั้งแก๊ง']])
     .map(([k, l]) => B(l, { fn: 'gangTab', tab: k }, gt === k ? 'primary' : '')).join('');
   const rows = GL.list.map(r => `<div class="item"><div class="nm"><span style="color:${r.color}">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : '#' + r.rank}</span> ${r.icon} ${esc(r.name)}<small>${r.ln} · ${r.n}/${r.cap} คน · หัวหน้า ${esc(r.boss)} · สัปดาห์นี้ ${r.wpts.toLocaleString()} แต้ม</small></div>${!g ? (r.asked ? '<small>รอตอบรับ…</small>' : r.n >= r.cap ? '<small>เต็ม</small>' : B('📨 ขอเข้า', { fn: 'gang', op: 'req', id: r.id }, 'good')) : g.id === r.id ? '<small>แก๊งของคุณ</small>' : ''}</div>`).join('') || '<div class="sub">ยังไม่มีแก๊งในเมือง ตั้งแก๊งแรกได้เลย!</div>';
   let body = '';
@@ -9531,20 +10490,37 @@ function gangPanel(p) {
     const wm = g.wmsn, wHtml = wm ? `<div class="jobbox" style="margin:8px 0"><b>🏆 ภารกิจแก๊งประจำสัปดาห์</b> <small>(แต้มแก๊งสัปดาห์นี้ <b>${g.wpts.toLocaleString()}</b> · แต้มคุณ ${g.mine.toLocaleString()}/${wm.min})</small>${wm.tiers.map(tr => `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.08)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${tr.name}</b> · เป้า ${tr.goal.toLocaleString()} แต้ม<br><small>🎁 ${money(tr.money)} + 💎${tr.gems} (คลัง +${money(tr.bank)})</small></span>${tr.claimed ? '<span class="tag">รับแล้ว ✓</span>' : tr.done ? B('🎁 รับรางวัล', { t: 'gang', op: 'wclaim', i: tr.i }, 'good', g.mine < wm.min) : `<small>${Math.min(100, Math.round(g.wpts / tr.goal * 100))}%</small>`}</div>${bar(g.wpts, tr.goal, tr.done ? 'var(--ok)' : 'var(--acc)')}</div>`).join('')}</div>` : '';
     body = `<div class="item"><div class="nm">🎯 ภารกิจแก๊งวันนี้<small>ทำแต้มรวมให้ถึง ${g.msn.goal.toLocaleString()} (${g.msn.prog.toLocaleString()} แล้ว) · สำเร็จทุกคนได้ ${money(g.msn.pay)} ${g.msn.done ? '· ✅ สำเร็จแล้ว' : ''}</small>${bar(g.msn.prog, g.msn.goal, g.msn.done ? 'var(--ok)' : 'var(--acc)')}</div></div>${wHtml}
       <div class="grid2"><div class="item"><div class="nm">💰 คลังแก๊ง<small><b style="color:var(--acc);font-size:16px">${money(g.bank)}</b></small></div></div><div class="item"><div class="nm">⭐ แต้มรวม<small><b style="font-size:16px">${g.pts.toLocaleString()}</b> · สัปดาห์นี้ ${g.wpts.toLocaleString()} · ของฉัน ${g.mine.toLocaleString()}</small></div></div></div>
-      <div class="sub">แต้มมาจากรายได้ของสมาชิกทุกคน (สูงสุด 300 แต้ม/วัน/คน) และจากการบริจาค · แก๊งอันดับ #${g.rank} ของสัปดาห์นี้</div>
+      <div class="sub">แต้มมาจากรายได้ของสมาชิกทุกคน (สูงสุด 300 แต้ม/วัน/คน) และจากการบริจาค (50 LC = 1 แต้ม เข้าแต้มแก๊ง ไม่นับเป็นแต้มส่วนตัว) · แก๊งอันดับ #${g.rank} ของสัปดาห์นี้</div>
       <div class="secT">🏠 ${g.ln} (Lv.${g.lvl})</div>
       <div class="sub">สิทธิพิเศษ: ${pc ? `รายได้ +${pc}% · ` : ''}พักฟื้นได้ +${g.rest} พลังงานทุก 30 นาที · รับสมาชิกได้ ${g.cap} คน</div>
+      ${g.note ? `<div class="item"><div class="nm">📌 ประกาศแก๊ง<small>${esc(g.note)}</small></div></div>` : ''}
+      ${gPartyBox(g)}
       ${B(g.restLeft ? `🛋️ พักได้อีก ${Math.ceil(g.restLeft / 60)} นาที` : `🛋️ พักที่บ้านแก๊ง +${g.rest}⚡`, { fn: 'gang', op: 'rest' }, 'good', !!g.restLeft)}
       <div class="rowf" style="margin-top:10px"><input id="gAmt" type="number" min="100" value="1000" inputmode="numeric"></div>
       ${B('💰 บริจาคเข้าคลังแก๊ง', { fn: 'gang', op: 'donate' }, 'primary')}
-      ${N ? `<div class="item" style="margin-top:10px"><div class="nm">⬆️ อัปเกรดเป็น ${N.n}<small>ใช้เงินคลัง ${money(N.cost)} ${g.bank >= N.cost ? '✅' : '❌'} · แต้มรวม ${N.pts.toLocaleString()} ${g.pts >= N.pts ? '✅' : '❌'} · รับได้ ${N.cap} คน${N.inc ? ` · รายได้ +${Math.round(N.inc * 100)}%` : ''} · พัก +${N.rest}</small></div>${B('อัปเกรด', { fn: 'gang', op: 'upgrade' }, g.role === 'boss' ? 'good' : '', g.role !== 'boss')}</div>` : '<div class="sub">🏆 บ้านแก๊งอัปเกรดสูงสุดแล้ว</div>'}
+      ${N ? `<div class="item" style="margin-top:10px"><div class="nm">⬆️ อัปเกรดเป็น ${N.n}<small>ใช้เงินคลัง ${money(N.cost)} ${g.bank >= N.cost ? '✅' : '❌'} · แต้มรวม ${N.pts.toLocaleString()} ${g.pts >= N.pts ? '✅' : '❌'} · รับได้ ${N.cap} คน${N.inc ? ` · รายได้ +${Math.round(N.inc * 100)}%` : ''} · พัก +${N.rest} · สมาชิกพลังงานสูงสุด +${3 * (g.lvl + 1)} เลือดสูงสุด +${2 * (g.lvl + 1)}</small></div>${B('อัปเกรด', { fn: 'gang', op: 'upgrade' }, g.role === 'boss' ? 'good' : '', g.role !== 'boss')}</div>` : '<div class="sub">🏆 บ้านแก๊งอัปเกรดสูงสุดแล้ว</div>'}
       ${g.role === 'boss' ? `<div class="secT">✏️ เปลี่ยนชื่อแก๊ง</div><div class="rowf"><input id="gRename" maxlength="14" placeholder="ชื่อแก๊งใหม่"></div>${B('✏️ เปลี่ยนชื่อ 💎300', { fn: 'gang', op: 'rename' }, 'primary', !me.admin && (me.gems || 0) < 300)}` : ''}
-      <div class="grid2" style="margin-top:14px">${B('🚪 ออกจากแก๊ง', { fn: 'gang', op: 'leave' })}${g.role === 'boss' ? B('💥 ยุบแก๊ง', { fn: 'gang', op: 'disband' }) : ''}</div>`;
+      <div class="grid2" style="margin-top:14px">${B('🚪 ออกจากแก๊ง', { fn: 'gang', op: 'leave' })}${g.role === 'boss' ? (g.dis ? B('↩️ ยกเลิกยุบแก๊ง', { fn: 'gang', op: 'disundo' }) : B('💥 ยุบแก๊ง', { fn: 'gang', op: 'disband' })) : ''}</div>${g.dis ? `<div class="sub" style="margin-top:6px;color:#e57373">⏳ แก๊งจะถูกยุบในอีก ${Math.max(1, Math.ceil((g.dis - Date.now() - clockOff) / 36e5))} ชม.</div>` : ''}`;
+  } else if (gt === 'dist') {   // 🗺️ who holds each district, the top 3, our influence
+    const Dg = g.dist, st = Date.now() + clockOff < Dg.start;
+    body = `<div class="sub">สมาชิกทำงาน/หาเงิน หรือเดินอยู่ในย่าน = ได้แต้มอิทธิพลให้แก๊ง (คนละไม่เกิน ${Dg.cap}/วัน · วันนี้เหลือ ${Dg.left}) · ทุกคืน 22:00 แก๊งแต้มสูงสุด (ขั้นต่ำ ${Dg.min}) ได้เป็นเจ้าถิ่น ยึดได้ไม่เกิน 2 ย่าน · หลังตัดสินแต้มลดครึ่ง · เจ้าถิ่นทำงานในย่านได้เงิน +5%${st ? '<br><b>เริ่มนับแต้ม 22:00 คืนนี้</b>' : ''}</div>`
+      + gHqBox(g) + Dg.list.map(d => `<div class="item"><div class="nm">${d.g ? `<span style="color:${esc(d.g.color)}">${esc(d.g.icon)}</span>` : '🏳️'} ย่าน${esc(d.n)}<small>${d.g ? 'เจ้าถิ่น: ' + esc(d.g.name) : 'ยังไม่มีเจ้าถิ่น'} · แก๊งเรา ${d.mine} แต้ม</small>${d.top.map((x, i) => `<small>${i + 1}. ${esc(x.icon + ' ' + x.name)} ${x.p}</small>`).join('')}</div></div>`).join('');
+  } else if (gt === 'deco') {   // 🛋️ HQ decor: bought only with the gang bank, put down where you stand inside the HQ / its garden
+    const C = window.__gdc; if (!C) send({ t: 'gang', op: 'gdcat' });
+    const staff = g.role !== 'mem', N = Object.fromEntries((C?.list || []).map(x => [x[0], x])), bk = k => k.split('#')[0], spr = k => k + (N[k]?.[3] === 'flat' ? '_rug' : ''), out = k => k[1] === 'g';
+    const sub = p.gdt === 'out' ? 'out' : 'in', mine = g.gd.filter(k => out(k) === (sub === 'out'));
+    const own = mine.map(k => { const d = N[bk(k)], at = g.gp[k];
+      return `<div class="item"><canvas data-spr="${spr(bk(k))}" width="64" height="54"></canvas><div class="nm">${esc(d?.[1] || k)}<small>${at ? '✅ วางแล้ว' : '📦 ในคลัง'}</small></div>${staff ? `<div class="grid2">${B(at ? '📍 ย้ายมาตรงที่ยืน' : '📍 วางตรงที่ยืน', { fn: 'gang', op: 'gdput', k }, 'primary')}${at ? B('🔄 กลับด้าน', { fn: 'gang', op: 'gdflip', k }) + B('📦 เก็บ', { fn: 'gang', op: 'gdstore', k }) : ''}${g.role === 'boss' ? B('♻️ ขายคืน', { fn: 'gang', op: 'gdsell', k }) : ''}</div>` : ''}</div>`; }).join('');
+    const shop = (C?.list || []).filter(x => out(x[0]) === (sub === 'out')).map(([k, n, pr]) => `<div class="look fcard"><canvas data-spr="${spr(k)}" width="96" height="80"></canvas><small>${esc(n)}</small>${B(money(pr), { fn: 'gang', op: 'gdbuy', k }, 'good', g.role !== 'boss' || g.bank < pr)}</div>`).join('');
+    body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้าซื้อ/ขาย · รองหัวหน้าช่วยจัดได้) · คลัง ${money(g.bank)} · มี ${g.gd.length} ชิ้น (ไม่จำกัด) · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
+      <div class="jobbox">✨ ความหรูฐาน <b>${g.lux || 0}/${g.luxMax || 30}</b>${bar(g.lux || 0, g.luxMax || 30, 'var(--acc)')}<small>ทุก 10,000 LC ของที่วางอยู่ = +1 · อยู่ในฐาน/สวนแก๊ง ความสุขค่อยๆ เพิ่มเหมือนอยู่บ้าน · กด 🛋️ พักแก๊งตอนอยู่ในฐาน ได้พลังงานเพิ่ม +${g.lux || 0} · กดใช้ของในฐาน เด้ง ⚡+${10 + (g.lux || 0)} ❤️+${5 + Math.round((g.lux || 0) / 2)} (นาทีละครั้ง) + บัพ 30 นาที (🛋️นั่ง/กิน = ใช้พลังงานน้อยลง 10% · 🥤ดื่ม/สนุก = ค่าจ้าง +5% · 🕹️เกม = XP +10%) · บ้านเลเวล ${g.lvl}: พลังงานสูงสุด +${3 * g.lvl} เลือดสูงสุด +${2 * g.lvl}</small></div>
+      <div class="tabs">${B('🏠 ในห้อง', { fn: 'gset', set: { gdt: 'in' } }, sub === 'in' ? 'primary' : '')}${B('🌳 สวน', { fn: 'gset', set: { gdt: 'out' } }, sub === 'out' ? 'primary' : '')}${B('🎨 พื้น/ผนัง', { fn: 'gset', set: { gdt: 'sty' } }, p.gdt === 'sty' ? 'primary' : '')}</div>
+      ${p.gdt === 'sty' ? gStyleBox(g) : `${staff && g.hq ? B('✋ แตะลากจัดฐาน (ต้องอยู่ในฐาน/สวนแก๊ง)', { fn: 'decoPick' }, 'primary big') : ''}${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`}`;
   } else if (gt === 'mem') {
     body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
       if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
       if (g.role === 'boss' && m.r !== 'boss') act.push(B(m.r === 'vice' ? 'ปลดรอง' : '⭐ ตั้งรอง', { fn: 'gang', op: 'vice', l: m.l }), B('👑 ส่งต่อหัวหน้า', { fn: 'gang', op: 'boss', l: m.l }));
-      return `<div class="item"><div class="nm">${m.on ? '🟢' : '⚪'} ${esc(m.n)}<small>${RL[m.r]} · สัปดาห์นี้ ${m.p.toLocaleString()} แต้ม</small></div>${act.length ? `<div class="grid2">${act.join('')}</div>` : ''}</div>`; }).join('');
+      return `<div class="item"><div class="nm">${m.on ? '🟢' : '⚪'} ${esc(m.n)}<small>${RL[m.r]} · สัปดาห์นี้ ${m.p.toLocaleString()} แต้ม${m.dn ? ` · 💰 บริจาค ${m.dn.toLocaleString()} LC` : ''} · ${m.on ? '<b style="color:var(--good)">ออนไลน์อยู่</b>' : agoTxt(m.ago, m.agd)}</small></div>${act.length ? `<div class="grid2">${act.join('')}</div>` : ''}</div>`; }).join('');
   } else if (gt === 'req') {
     body = g.req.length ? g.req.map(r => `<div class="item"><div class="nm">📨 ${esc(r.n)}<small>ขอเข้าแก๊ง</small></div><div class="grid2">${B('✅ รับ', { fn: 'gang', op: 'accept', l: r.l }, 'good')}${B('ปฏิเสธ', { fn: 'gang', op: 'deny', l: r.l })}</div></div>`).join('') : '<div class="sub">ยังไม่มีคนขอเข้า</div>';
   } else {
@@ -9570,7 +10546,7 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
   }).join('');
   const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
   const hasGear = k => Object.keys(inv).some(ik => inv[ik] > 0 && G.items[ik]?.kind === 'gear' && G.items[ik].gt === k) || (me.gup || []).some(u => u && u.t === k);
-  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${hasGear(k) ? '<button type="button" disabled style="opacity:.75">✅ มีแล้ว</button>' : B(!me.gt1 && G.careers[k] ? '🎁 ฟรี (ชิ้นแรก)' : money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price && !(!me.gt1 && G.careers[k]))}</div>` : '';   // 🐾 same round cards as the pet shop
+  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${hasGear(k) ? '<button type="button" disabled style="opacity:.75">✅ มีแล้ว</button>' : B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>` : '';   // 🐾 same round cards as the pet shop
   const careers = Object.keys(T).filter(k => T[k]?.career && k !== me.career && !(G.careers[k]?.secret));
   const ores = Object.entries(g.ores || {}).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
   const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 2/6/12/24 ชม. · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
@@ -9590,7 +10566,7 @@ function craftHtml(st) {
     const off = r.season && r.season !== new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1;   // 🎄 December-only recipes show as a teaser
     const ok = !off && Object.entries(r.in).every(([k, q]) => (inv[k] || 0) >= q);
     const need = Object.entries(r.in).map(([k, q]) => `<span style="${(inv[k] || 0) >= q ? '' : 'color:#e05555'}">${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)} ${inv[k] || 0}/${q}</span>`).join(' · ');
-    return `<div class="item"><div class="em">${f.icon}</div><div class="nm"><b>${esc(f.name)}</b>${f.glow ? ' ✨ <small>ตำนาน เรืองแสง</small>' : ''}${r.season ? ' <small>🎄 เฉพาะธันวาคม</small>' : ''}<small>ความสบาย +${f.comfort} · ${need}</small></div>${own.includes(r.id) ? '<small>✅ มีแล้ว</small>' : B('🔨 คราฟ', { t: 'act', st, a: 'make', rid: r.id }, 'primary', !ok)}</div>`;
+    return `<div class="item"><div class="em"><canvas data-spr="${furnSpr(r.id)}" data-tryfurn="${r.id}" width="56" height="46" title="แตะดูตัวอย่าง"></canvas></div><div class="nm"><b>${esc(f.name)}</b>${f.glow ? ' ✨ <small>ตำนาน เรืองแสง</small>' : ''}${r.season ? ' <small>🎄 เฉพาะธันวาคม</small>' : ''}<small>ความสบาย +${f.comfort} · ${need}</small></div>${own.includes(r.id) ? '<small>✅ มีแล้ว</small>' : B('🔨 คราฟ', { t: 'act', st, a: 'make', rid: r.id }, 'primary', !ok)}</div>`;
   }).join('');
   return gearHtml(st, 'mine') + `<h2 style="margin-top:14px">🔨 คราฟของแต่งบ้าน</h2><div class="sub">ของที่นี่ร้านไหนก็ไม่มีขาย · 🧵ผ้า 🪵ไม้ ได้ตอนทำภารกิจอาชีพเสร็จ (ทุกอาชีพ) · 🪵ไม้ได้ตอนเก็บผักด้วย · 🐚เปลือกหอยได้ตอนตกปลา · 💠คริสตัลได้ทุกทาง (ยาก) · 💎 ชิ้นส่วนเพชรซื้อที่นี่หรือได้จากอันดับ 1–3 แข่งตกปลา · ของที่คราฟส่งไปบ้าน (ยังไม่มีบ้านก็เก็บไว้ให้)</div><div class="list">${rows}</div>
     <div class="grid2" style="margin-top:8px">${B(`💎 ชิ้นส่วนเพชร x1 (💎${G.shardGems})`, { t: 'act', st, a: 'shard', n: 1 }, '', (me.gems || 0) < G.shardGems)}${B(`💎 x5 (💎${G.shardGems * 5})`, { t: 'act', st, a: 'shard', n: 5 }, '', (me.gems || 0) < G.shardGems * 5)}</div>`;
@@ -9692,8 +10668,8 @@ function renderPanel(p) {
           const m2 = { ...(mk[id] || {}) };
           const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
           const n = Math.max(0, (m2.n || 0) - own);
-          const pl = n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>';
-          return head + itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
+          const pl = (n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : own ? '' : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>') + (own ? `${n ? ' · ' : ''}<b>🏷️ ของคุณวางขายอยู่ ${own} ชิ้น</b> (คนอื่นเห็นและซื้อได้)` : '');   // my own listing is hidden from my buy button: say so (players thought it vanished)
+          return head + itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : own ? 'ของคุณ' : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
         }).join('');
         body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
       } else if (tab === 'sell') {
@@ -9736,7 +10712,7 @@ function renderPanel(p) {
         .tglow{animation:tglow 2.4s ease-in-out infinite}@keyframes tglow{50%{box-shadow:0 0 22px #b07cff}}</style>`;
       const head = `<h2>🔮 เต็นท์แม่หมอจันทรา</h2>`;
       if (!f || !T[f.id]) {
-        const poor = me.money < F.price; let bd = panel.bd; if (bd == null) try { bd = localStorage.lt_bd; } catch {} bd = bd == null || bd === '' ? -1 : +bd;
+        const poor = me.money + Math.max(0, me.bank || 0) < F.price; let bd = panel.bd; if (bd == null) try { bd = localStorage.lt_bd; } catch {} bd = bd == null || bd === '' ? -1 : +bd;
         const days = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((n, i) => B(n, { fn: 'fbd', d: i }, bd === i ? 'primary' : '')).join('');
         const picks = Object.entries(F.topics).map(([k, [ic, nm]]) => `<button class="tpk" data-m="${esc(JSON.stringify({ t: 'act', st, a: 'read', topic: k, bd }))}" ${poor || bd < 0 ? 'disabled' : ''}>
           <div class="tcd tbk tglow"><span style="font-size:30px;margin-bottom:10px">${ic}</span></div><b>${nm}</b></button>`).join('');
@@ -9758,13 +10734,13 @@ function renderPanel(p) {
     }
     case 'pshop': {
       const rows = (STN(st)?.items || G.pshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.pshop.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
+        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
           [e.hunger && `อิ่ม +${e.hunger}`, e.happy && `สุข +${e.happy}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ') + (MSV?.step && !MSV.end && (MSV.step.item === id || (MSV.step.items || []).some(x => x[0] === id)) ? ' <span class="needTag ms">📕 เนื้อเรื่อง</span>' : [...(Array.isArray(me?.quests) ? me.quests : me?.quests?.list || []), ...(Array.isArray(me?.wquests) ? me.wquests : me?.wquests?.list || [])].some(q => !q.done && q.item === id) ? ' <span class="needTag">📌 เควส</span>' : '')); }).join('');
       return `<h2>${STN(st).icon} ${STN(st).label}</h2><div class="sub">ป๊อปคอร์น สายไหม ฮอตดอก น้ำเย็นๆ ลูกโป่ง และตุ๊กตาของฝาก · ซื้อแล้วเก็บในกระเป๋า กดใช้ได้ทุกเมื่อ</div><div class="list rlist">${rows}</div>`;
     }
     case 'tshop': {
       const rows = (G.tshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.tshop.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
+        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
           [id === 'offering' && 'ใช้ไหว้พระในโบสถ์', id === 'malai' && 'ของฝาก ขายต่อได้', id === 'amulet' && 'พกไว้ ไหว้พระแล้วได้พรนาน 2 เท่า', e.hunger && `อิ่ม +${e.hunger}`, e.energy && `พลัง +${e.energy}`, e.happy && `สุข +${e.happy}`, `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ')); }).join('');
       return `<h2>🪔 ร้านค้าวัด</h2><div class="sub">เปิดทุกวัน · ชุดไหว้พระ พวงมาลัย ขนมไทย ของใส่บาตร · ชุดธูปเทียนใช้ไหว้พระในโบสถ์แทนการจ่ายเงิน</div><div class="list rlist">${rows}</div>`;
     }
@@ -9791,7 +10767,7 @@ function renderPanel(p) {
     }
     case 'cstore': {
       const rows = (G.cstore?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.cstore.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
+        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
           [e.hunger && `อิ่ม +${e.hunger}`, e.energy && `พลัง +${e.energy}`, e.health && `เลือด +${e.health}`, e.happy && `สุข +${e.happy}`].filter(Boolean).join(' · ') + ` · มีอยู่ ${me.inv[id] || 0}`, 1); }).join('');
       const cashier = job('cashier') ? jgBox('cash', 'เข้ากะแคชเชียร์ คิดเงินทอนลูกค้า 10 คน') + jgBox('stock', 'ของหมดชั้น! หยิบของจากลังไปเติมและจัดเรียงให้ตรงช่อง') : '';
       return cashier + `<h2>🏪 ร้านสะดวกซื้อ 24 ชม.</h2><div class="sub">เปิดตลอด 24 ชั่วโมง ของมีเสมอ ไม่ต้องรอใครวางขาย · ราคาสูงกว่าตลาดนิดหน่อย</div><div class="list rlist">${rows}</div>`;
@@ -9827,17 +10803,17 @@ function renderPanel(p) {
       const rows = G.recipes.map(r => {
         const out = G.items[r.id], mx = Math.min(5, ...Object.entries(r.in).map(([i, q]) => Math.floor((me.inv[i] || 0) / q))), n = Math.max(1, Math.min(cq, mx)), ok = mx >= 1;
         const ing = Object.entries(r.in).map(([i, q]) => { const it = G.items[i], hv = me.inv[i] || 0, lack = hv < q * n; return `<span style="${lack ? 'color:#d94040' : 'color:#247a35'}">${it.icon}${esc(it.name)} ${hv}/${q * n}</span>`; }).join(' + ');
-        return itemRow(r.id, B(me.cook ? 'กำลังทำ...' : `🔥 ทำ x${n} ⚡${12 + 6 * (n - 1)}`, { t: 'act', st, a: 'cook', rid: r.id, qty: n }, ok && !me.cook ? 'good' : '', !ok || !!me.cook), `วัตถุดิบ: ${ing}<br>${cookSteps(r)} · ขาย ~${money(out.base)}`);
+        return itemRow(r.id, B(me.cook ? 'กำลังทำ...' : `🔥 ทำ x${n} ⚡${12 + 6 * (n - 1)}`, { t: 'act', st, a: 'cook', rid: r.id, qty: n }, ok && !me.cook ? 'good' : '', !ok || !!me.cook), `${r.catch ? '🎣 ปลาต้องตกเอง · ' : ''}วัตถุดิบ: ${ing}<br>${cookSteps(r)} · ขาย ~${money(out.base)}`);
       }).join('');
       const cqTabs = `<div class="tabs"><span>ทำทีละ</span>${[1, 2, 3, 5].map(k => B(`x${k}`, { fn: 'qtab', set: { cq: k } }, cq === k ? 'primary' : '')).join('')}</div>`;
-      const ings = [...new Set(G.recipes.flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `${esc(it.name)} · มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
-      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🛒 วัตถุดิบ (ซื้อเตรียมก่อนทำ)</h3><div class="list">${ings}</div><h3>🍲 เมนูอาหาร</h3>${cqTabs}<div class="list">${rows}</div>`;
+      const ings = [...new Set(G.recipes.filter(r => !r.catch).flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `${esc(it.name)} · มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
+      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}<div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🛒 วัตถุดิบ (ซื้อเตรียมก่อนทำ)</h3><div class="sub">🎣 ปลา กุ้ง หมึก ปู ไม่มีขายที่ครัว ต้องตกเองก่อน แล้วมาทำเมนูปลาได้</div><div class="list">${ings}</div><h3>🍲 เมนูอาหาร</h3>${cqTabs}<div class="list">${rows}</div>`;
     }
     case 'hospital': {
       const dz = me.dz || [], price = dz.length ? 1500 + 500 * (dz.length - 1) : 800, waiting = (wd?.beds || []).filter(Boolean).length;
       const mine = dz.map(d => itemRowRaw(G.diseases[d].icon, G.diseases[d].name, `${G.diseases[d].sym.join(' · ')}<br>${G.diseases[d].self}`, '')).join('');
       const shift = job('doctor') ? `<div class="jobbox ok">🚨 หมอไม่ต้องเข้าเวรแล้ว · ไปที่ <b>ICU</b> (มุมขวาล่างของโรงพยาบาล) รับเคสฉุกเฉิน แล้วลงมือรักษาในห้องจริง ได้ค่ารักษาทุกเคส</div>${B('📍 ไป ICU', { fn: 'guide', key: 'icu' }, 'good')}` : '';
-      return `<h2>🏥 โรงพยาบาล</h2><div class="sub">เปิด 24 ชม. · สุขภาพ ${Math.floor(me.health)}/100 · <b>ถูกกว่า:</b> นอนที่ <b>เตียงคนไข้</b> รอหมอรักษา (~300 LC) · ตอนนี้มีคนไข้ ${waiting} เตียง</div>${shift}
+      return `<h2>🏥 โรงพยาบาล</h2><div class="sub">เปิด 24 ชม. · สุขภาพ ${Math.floor(me.health)}/${me.hCap || 100} · <b>ถูกกว่า:</b> นอนที่ <b>เตียงคนไข้</b> รอหมอรักษา (~300 LC) · ตอนนี้มีคนไข้ ${waiting} เตียง</div>${shift}
         ${mine ? `<div class="list">${mine}</div>` : '<div class="sub">✅ ตอนนี้คุณไม่ได้ป่วย</div>'}
         <h3>💊 ร้านขายยา</h3><div class="sub">ซื้อยาให้ตรงกับอาการ แล้วกดใช้ในกระเป๋า 🎒 (ถูกกว่าให้พยาบาลรักษา)</div><div class="list rlist">${Object.entries(G.items).filter(([, it]) => it.pharmacy).map(([id, it]) => itemRow(id, B(`ซื้อ ${money(it.base)}`, { t: 'act', st, a: 'medbuy', item: id }, it.cures?.some(d => dz.includes(d)) ? 'good pulse' : '', me.money < it.base), `${it.cures ? `รักษา <b>${it.cures.map(d => G.diseases[d].icon + G.diseases[d].name).join(', ')}</b>${it.cures.some(d => dz.includes(d)) ? ' ✅ ตรงอาการคุณ' : ''} · ` : ''}${eatText(it.eat)} · มีในกระเป๋า ${me.inv[id] || 0}`)).join('')}</div>
         ${B(`💉 ให้พยาบาล NPC รักษาทันที ${money(price)}${dz.length ? ' (หายทุกโรค)' : ' (❤️ +40)'}`, { t: 'act', st, a: 'heal' }, 'big')}
@@ -9847,6 +10823,9 @@ function renderPanel(p) {
       const s = STN(st), b = wd?.beds?.[s.idx];
       if (job('doctor') && b && b[1] !== myId) {
         const [name, , sym, hp, n, npc, dn] = b;
+        const deal = b[7];
+        if (!npc && !dn && !(deal && deal[0] === myId)) return `<h2>🛏️ ${esc(name)} · ❤️${hp}</h2><div class="sub">🤝 ตกลงค่ารักษากับคนไข้ก่อน คนไข้ต้องกดตกลง แล้วจึงเริ่มตรวจได้${deal ? ` · (ตกลงกับหมอคนอื่นไว้ ${money(deal[1])})` : ''}</div>
+          <div class="rowf" style="margin-top:8px">ค่ารักษา/ครั้ง <input id="dfIn" type="number" value="300" min="0" max="1000" style="width:90px"> ${B('🤝 เสนอค่ารักษา', { fn: 'docfee', to: b[1] }, 'good')}</div>`;
         if (dn) return `<h2>🚨 ${esc(name)} หมดสติ!</h2><div class="sub">ต้องช่วยให้ฟื้นก่อน แล้วค่อยวินิจฉัยโรค</div>${B('💓 ปั๊มหัวใจ / ช่วยให้ฟื้น (⚡8)', { t: 'act', st, a: 'revive' }, 'primary big pulse')}`;
         if (n) {   // 🩺 examine first (the server times it): the symptoms and the treatments show when the exam is done
           if (!EXAM || EXAM.bed !== s.idx || EXAM.pid !== b[1] || EXAM.n !== n) { if (!EXAM || EXAM.sent + 1500 < performance.now() || EXAM.bed !== s.idx || EXAM.pid !== b[1]) { EXAM = { bed: s.idx, pid: b[1], n, sent: performance.now(), ready: 0 }; send({ t: 'act', st, a: 'exam' }); } }
@@ -9930,7 +10909,7 @@ function renderPanel(p) {
         else btns = (store.length ? B('📍 วาง', { fn: 'place', k: store[0] }, 'good', !inHome) : n === 1 ? B('✋ ย้าย', { fn: 'place', k: ks[0] }, 'good', !inHome) : '')
           + (placed.length ? B('📦', { t: 'hplace', k: placed[placed.length - 1], store: 1 }) : '')
           + (f.multi && store.length ? B('♻️', { t: 'hplace', k: store[store.length - 1], del: 1 }) : '');
-        return `<div class="look fcard dcard graded gr${g} ${store.length ? '' : 'on'}"><canvas data-spr="${furnSpr(ks[0])}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small>${f.icon} ${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${where}</em><div class="col2">${btns}</div></div>`;
+        return `<div class="look fcard dcard graded gr${g} ${store.length ? '' : 'on'}"><canvas data-spr="${furnSpr(ks[0])}" data-tryfurn="${ks[0]}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small>${f.icon} ${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${where}</em><div class="col2">${btns}</div></div>`;
       }).join('');
       return head + `<div class="looks rshop">${cards || '<div class="sub">หมวดนี้ยังไม่มีของ ซื้อได้ที่ 🛋️ ร้านเฟอร์นิเจอร์ในเมือง</div>'}</div>`;
     }
@@ -9956,15 +10935,16 @@ function renderPanel(p) {
       const s = STN(st), h = wd?.houses?.[s.idx], own = me.house === s.idx && !(h && h[5]), rent = me.rent && me.rent.idx === s.idx;
       return own || rent ? `<h2>🛏️ เตียงนอน</h2><div class="sub">นอนแล้วได้พลังงาน หายง่วง หายอ่อนเพลีย (ทุก 2 นาที)</div>${B(`😴 นอนพัก (+${50 + (own ? me.comfort * 2 : 0)}⚡)`, { t: 'act', st, a: 'sleep' }, 'primary big')}` : '<h2>🛏️ เตียงนอน</h2><div class="sub">นอนได้เฉพาะเจ้าของบ้านหรือผู้เช่า</div>';
     }
+    case 'shadow': return shadowPanel();
     case 'detcase': {   // 🗂️ the case board: suspects (what they said), clues found, cross people out, name the culprit
       const k = me.case; if (!k) return `<h2>🗂️ กระดานสืบสวน</h2><div class="sub">ยังไม่มีคดี · รับคดีได้ที่ผู้กองเดชในหอสมุดเมือง</div>`;
       const nav = (x, y, label) => `<button class="mini" data-detnav="${x},${y}" data-label="${esc(label)}">📍 นำทาง</button>`;
       const cl = k.clues.map((q, i) => itemRowRaw(q.found ? q.icon : '❓', q.found ? esc(q.text) : `เบาะแสจุดที่ ${i + 1} (ยังไม่เจอ)`, q.found ? 'เก็บแล้ว' : 'ไปตรวจที่จุดเรืองแสง', q.found ? '' : nav(q.x, q.y, 'เบาะแส'))).join('');
       const su = k.sus.map((q, i) => { const x = DETX.has(i);
-        return itemRowRaw(x ? '❌' : '🧑', `<span style="${x ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(q.name)}</span>`, `${esc(q.desc)}<br>${q.said ? `💬 "${esc(q.said)}"` : '<i>ยังไม่ได้สอบปากคำ</i>'}`,
+        return itemRowRaw(x ? '❌' : '🧑', `<span style="${x ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(q.name)}</span>`, `${esc(q.desc)}<br>${q.said ? `💬 "${esc(q.said)}"` : '<i>ยังไม่ได้สอบปากคำ</i>'}${q.sign ? `<br>🔍 ${esc(q.sign)}` : ''}`,
           `<div class="col2">${q.said ? '' : nav(q.x, q.y, q.name)}<button class="mini" data-detx="${i}">${x ? '↩️ คืน' : '✖️ ตัดออก'}</button><button class="mini bad" data-detacc="${i}">👉 ชี้ตัว</button></div>`); }).join('');
       return `<h2>🗂️ ${k.icon} ${esc(k.title)}</h2><div class="sub">ที่เกิดเหตุ: ${esc(k.scene)} · เหลือเวลา <b class="miscd"></b> · ชี้ตัวผิด = คนร้ายหนี</div>
-        <div class="jobbox">💡 วิธีสืบ: เก็บเบาะแสทุกจุด → สอบปากคำทุกคน (คนร้ายจะโกหกว่าอยู่ที่ไหน) → ตัดคนที่ไม่ตรงกับเบาะแสออก → ชี้ตัวคนร้าย</div>
+        <div class="jobbox">💡 วิธีสืบ: เก็บเบาะแสทุกจุด → สอบปากคำทุกคน (คนร้ายจะโกหกว่าอยู่ที่ไหน) → ตัดคนที่ไม่ตรงกับเบาะแสออก → ชี้ตัวคนร้าย<br>🎩 คุยแล้วกด 🔍 สังเกต: ร่องรอยบนตัวบอกว่าไปไหนมาจริง ถ้าไม่ตรงกับคำให้การ = โกหก · ชี้ถูกโดยไม่ใช้กล้อง 📹 ได้ค่าจ้าง +20%</div>
         <h3>🔎 เบาะแส</h3><div class="list">${cl}</div><h3>🧑‍🤝‍🧑 ผู้ต้องสงสัย</h3><div class="list">${su}</div>
         ${B('🏳️ ส่งคดีคืน', { t: 'det', op: 'quit' }, 'warn')}`;
     }
@@ -10024,7 +11004,7 @@ function renderPanel(p) {
     case 'bag': {
       const CATS = [['all', '📦 ทั้งหมด'], ['med', '💊 ยา'], ['raw', '🥬 วัตถุดิบ'], ['food', '🍱 ของกิน'], ['fish', '🐟 ปลา'], ['use', '🧰 ของใช้']];
       const catOf = id => { const it = G.items[id]; return it.pharmacy ? 'med' : it.kind === 'crop' ? 'raw' : it.kind === 'fish' ? 'fish' : it.eat && !it.egg ? 'food' : 'use'; };
-      const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0), gcat = CATS.some(c => c[0] === p.gcat) ? p.gcat : 'all', gtab = p.gtab === 'wear' ? 'wear' : 'items';
+      const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0 && G.items[id].kind !== 'gear'), gcat = CATS.some(c => c[0] === p.gcat) ? p.gcat : 'all', gtab = p.gtab === 'wear' ? 'wear' : 'items';
       const gear = [...(me.rods || []).filter(k => G.rods?.[k]).map(k => 'rod:' + k), ...Object.entries(me.tools || {}).filter(([c, t]) => t > 0 && G.shop.tools[c]).map(([c]) => 'tool:' + c)];   // 🎣🛠️ rods + career tools sit in the bag as items
       const gInfo = g => { const [k, id] = g.split(':'); if (k === 'rod') return { icon: rodIco(id, 48), big: rodIco(id, 72), name: G.rods[id].name, n: me.rodEq === id ? '✋' : '' }; const d = G.shop.tools[id], t = me.tools[id]; return { icon: toolIco(id, t, 48), big: toolIco(id, t, 72), name: d.name, n: '★'.repeat(t), t, d }; };
       const ord = { med: 0, food: 1, raw: 2, fish: 3, use: 4 };
@@ -10037,9 +11017,9 @@ function renderPanel(p) {
       if (gtab === 'items') {   // 🎒 a grid of slots (like a proper RPG bag): categories down the left, the picked item's card on the right
         const sort = ['cat', 'value', 'qty', 'name'].includes(p.gsort) ? p.gsort : 'cat';
         const list = [...shown].sort(sort === 'value' ? (a, b) => G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1] : sort === 'qty' ? (a, b) => b[1] - a[1] : sort === 'name' ? (a, b) => G.items[a[0]].name.localeCompare(G.items[b[0]].name, 'th') : () => 0).sort(starFirst);
-        const gl = gcat === 'all' || gcat === 'use' ? gear : [];
+        const gl = [];   // 🛠️ tools/rods no longer sit in the bag: see ข้อมูลผู้เล่น → 🛠️ อุปกรณ์ (rods: fishing shop)
         const sel = list.some(([id]) => id === p.gsel) || gl.includes(p.gsel) ? p.gsel : list[0]?.[0] || gl[0];
-        const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) + (k === 'all' || k === 'use' ? gear.length : 0), [ic, ...nm] = l.split(' ');
+        const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) , [ic, ...nm] = l.split(' ');
           return B(`<span>${ic}</span><small>${nm.join(' ')}</small>${n ? `<i>${n}</i>` : ''}`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
         const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}${LOCKS.has(id) ? '<b class="block">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot r${itemGrade(id)}${id === sel ? ' on' : ''}`); }).join('')
           + gl.map(g => { const o = gInfo(g); return B(`<b style="font-size:30px">${o.icon}</b><i>${o.n}</i><s class="bnm">${esc(o.name)}</s>`, { fn: 'qtab', set: { gsel: g } }, `bslot${g === sel ? ' on' : ''}`); }).join('')
@@ -10061,7 +11041,7 @@ function renderPanel(p) {
         // home storage sits at the bottom of the category column, like a category of its own
         const hasBox = (me.furniture || []).includes('cr_box') && atMyHome(), boxBtn = hasBox ? B(`<span>📦</span><small>กล่อง</small><i>${Object.keys(me.box || {}).length || ''}</i>`, { fn: 'open', kind: 'hbox' }, 'bcat bhome') : '';
         const homeNote = boxBtn + (me.hown && fu.length ? B(`<span>🛋️</span><small>คลังบ้าน</small><i>${fu.length}</i>`, { fn: 'open', kind: 'homedeco', set: { dtab: fg ? 'garden' : 'basic' } }, 'bcat bhome') : '');
-        setTimeout(() => { const g = document.querySelector('.bagSlots'), f = g?.querySelector('.bslot'); if (f) g.style.maxHeight = (f.offsetHeight * 5 + 4 * 4 + 14) + 'px'; }, 0);   // the item grid shows 5 rows, scroll for more
+        setTimeout(() => { const g = document.querySelector('.bagSlots'), f = g?.querySelector('.bslot:not(.pfHide)'); if (f?.offsetHeight) g.style.maxHeight = (f.offsetHeight * 5 + 4 * 4 + 14) + 'px'; }, 0);   // the item grid shows 5 rows, scroll for more
         const eggNote = nbEggWaiting() ? (() => { const left = Math.max(0, nextThaiMidnight() - Date.now() - clockOff), h = Math.floor(left / 36e5), mm = Math.floor(left / 6e4) % 60; return `<div class="setRow nbEggRow"><span><b>ไข่รอฟัก</b><small>ฟักพรุ่งนี้ (อีก ${h}:${String(mm).padStart(2, '0')} ชม.) เข้าเกมพรุ่งนี้แล้วได้สัตว์เลี้ยงเลย</small></span>${nbImg(left < 3 * 36e5 ? 'egg_crack' : 'egg', 52)}</div>`; })() : '';
         return `<h2>🎒 กระเป๋า <small class="bagCnt">${ents.length} อย่าง · มูลค่า ${money(totalV)}</small></h2>${eggNote}
           <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" oninput="panel.bq=this.value;refreshPanel(true)"><div class="bagSlots">${slots}</div><div class="bagBar"><span>เรียง</span>${sorts}</div></div><div class="bagDet">${det}</div></div>`;
@@ -10100,18 +11080,20 @@ function renderPanel(p) {
       const dl = G.licenses.driving, hasDL = (me.licenses || []).includes('driving'), exp = me.licExp?.driving || 0, leftD = Math.round((exp - Date.now() - clockOff) / G.dayMs * 10) / 10; const yearD = 12 * (G.monthDays || 30);   // the server lets you renew while under 1 in-game year is left
       const drive = !hasDL ? itemRowRaw('🪪', 'สอบใบขับขี่', `ค่าสอบ ${money(dl.price)} · ตอบคำถามจราจร 3 ข้อ ต้องถูกทุกข้อ · ใช้ได้ตลอดชีพ`, B('📝 สอบ', { t: 'act', st, a: 'dtest' }, 'good'))
         : itemRowRaw('🪪', 'ใบขับขี่', 'ใช้ได้ตลอดชีพ ✓', '');
-      const tab = ['car', 'gem'].includes(p.vtab) ? p.vtab : 'moto', lic = (me.licenses || []).includes('driving'), mine = me.vehicles || [];
-      const cards = Object.entries(G.shop.vehicles).filter(([k, v]) => (!v.hidden && (!v.admin || me.admin) && !v.until || (me.vehicles || []).includes(k)) && (tab === 'gem' ? !!v.gem : v.kind === tab && !v.gem) && (!v.job || v.job === me.career)).sort((a, b) => (a[1].gem || a[1].price) - (b[1].gem || b[1].price)).map(([key, v]) => {
+      const tab = ['car', 'gem', 'mount'].includes(p.vtab) ? p.vtab : 'moto', lic = (me.licenses || []).includes('driving'), mine = me.vehicles || [];
+      const cards = Object.entries(G.shop.vehicles).filter(([k, v]) => (!v.hidden && (!v.admin || me.admin) && !v.until || (me.vehicles || []).includes(k)) && (tab === 'mount' ? !!v.mount : tab === 'gem' ? !!v.gem && !v.mount : v.kind === tab && !v.gem) && (!v.job || v.job === me.career)).sort((a, b) => (a[1].gem || a[1].price) - (b[1].gem || b[1].price)).map(([key, v]) => {
         const has = mine.includes(key), on = me.ride === key, need = v.license && !lic, cost = v.gem ? `💎${v.gem.toLocaleString()}` : money(v.price), afford = v.gem ? me.gemInf || (me.gems || 0) >= v.gem : me.money >= v.price;
         const btn = has ? `<div class="col2">${B(on ? '✓ ใช้อยู่' : `${v.icon} ขี่`, { t: 'ride', v: key, on: 1 }, on ? 'primary' : 'good', on)}${v.gem ? '' : B(`ขาย ${money(Math.round(v.price * .6))}`, { t: 'act', st, a: 'sell', v: key }, 'warn')}</div>` : v.locked ? B('🔒 เร็วๆ นี้', { t: 'act', st, a: 'buy', v: key }, '', true) : B(need ? '🪪 ต้องมีใบขับขี่' : cost, { t: 'act', st, a: 'buy', v: key }, need ? '' : v.gem ? 'primary' : 'good', need || !afford);
-        return `<div class="look fcard vcard ${has ? 'on' : ''}"><canvas class="vfit" data-spr="w_${key}_s" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small><em>ความเร็ว ×${v.speed}${v.license ? '' : ' · ไม่ต้องมีใบขับขี่'}${v.job ? ' · เฉพาะตำรวจ' : ''}${v.aura ? ' · ✨ออร่า' : ''}${v.fly ? ' · บินข้ามทุกอย่าง' : ''}</em>${v.until && !has ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; }).join('');
+        return `<div class="look fcard vcard ${has ? 'on' : ''}"><canvas class="vfit" data-spr="w_${key}_s" data-trycar="${key}" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small><em>ความเร็ว ×${v.speed}${v.license ? '' : ' · ไม่ต้องมีใบขับขี่'}${v.job ? ' · เฉพาะตำรวจ' : ''}${v.aura ? ' · ✨ออร่า' : ''}${v.fly ? ' · บินข้ามทุกอย่าง' : ''}</em>${v.until && !has ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; }).join('');
       return `<h2>🚗 โชว์รูมรถ</h2><div class="sub">${hoursTxt('dealer')} · ขี่/ขับได้ทุกที่นอกอาคาร (เร็วกว่าวิ่ง ไม่เปลืองพลังงาน) · กดปุ่ม 🛵 มุมขวาล่างเพื่อขึ้น/ลงรถ · ขายคืนได้ 60%${lic ? '' : ' · <b>รถส่วนใหญ่ต้องมีใบขับขี่</b> สอบได้ที่นี่เลย'}</div>
-        <div class="list" style="margin-bottom:8px">${drive}</div><div class="tabs">${B('🏍️ มอเตอร์ไซค์', { fn: 'qtab', set: { vtab: 'moto' } }, tab === 'moto' ? 'primary' : '')}${B('🚗 รถยนต์', { fn: 'qtab', set: { vtab: 'car' } }, tab === 'car' ? 'primary' : '')}${B('💎 รุ่นพิเศษ', { fn: 'qtab', set: { vtab: 'gem' } }, tab === 'gem' ? 'primary' : '')}</div>${tab === 'gem' ? `<div class="jobbox">💎 คุณมีเพชร <b>${me.gemInf ? '∞ (แอดมิน)' : (me.gems || 0).toLocaleString()}</b> · ได้เพชรจากเข้าเกมทุกวัน (+2, ครบสัปดาห์ +10, ครบ 30 วัน +50) ความสำเร็จ (+5–15 ตามความยาก) และทำเควสต์รายสัปดาห์ครบ (+20) · รุ่นพิเศษมีออร่าเรืองแสงตอนขับ ขายคืนไม่ได้</div>` : ''}<div class="looks rshop">${cards}</div>`;
+        <div class="list" style="margin-bottom:8px">${drive}</div><div class="tabs">${B('🏍️ มอเตอร์ไซค์', { fn: 'qtab', set: { vtab: 'moto' } }, tab === 'moto' ? 'primary' : '')}${B('🚗 รถยนต์', { fn: 'qtab', set: { vtab: 'car' } }, tab === 'car' ? 'primary' : '')}${B('💎 รุ่นพิเศษ', { fn: 'qtab', set: { vtab: 'gem' } }, tab === 'gem' ? 'primary' : '')}${me.admin || Object.values(G.shop.vehicles).some(v => v.mount && !v.hidden) ? B('🪄 แฟชั่น', { fn: 'qtab', set: { vtab: 'mount' } }, tab === 'mount' ? 'primary' : '') : ''}</div>${tab === 'gem' ? `<div class="jobbox">💎 คุณมีเพชร <b>${me.gemInf ? '∞ (แอดมิน)' : (me.gems || 0).toLocaleString()}</b> · ได้เพชรจากเข้าเกมทุกวัน (+2, ครบสัปดาห์ +10, ครบ 30 วัน +50) ความสำเร็จ (+5–15 ตามความยาก) และทำเควสต์รายสัปดาห์ครบ (+20) · รุ่นพิเศษมีออร่าเรืองแสงตอนขับ ขายคืนไม่ได้</div>` : ''}<div class="looks rshop">${cards}</div>`;
     }
     case 'garage': {
+      const pk0 = p.paint || (p.st === 'paintshop' && (me.ride || (me.vehicles || []).find(k => G.shop.vehicles[k])));   // 🎨 at the garage: paint opens for the car you came in
+      const pk = (me.vehicles || []).includes(pk0) && G.shop.vehicles[pk0] && G.vpaint ? pk0 : '';
       const fav = favCar(), rows = (me.vehicles || []).filter(k => G.shop.vehicles[k]).map(k => { const v = G.shop.vehicles[k], on = me.ride === k;
-        return `<div class="look fcard vcard ${on ? 'on' : ''}"><canvas data-spr="w_${k}_s" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small>${B(on ? '🚶 ลงรถ' : `${v.icon} ขี่`, { t: 'ride', v: k, on: on ? 0 : 1 }, on ? '' : 'good')}${B(fav === k ? '📌 คันประจำ' : '📌 ตั้งเป็นคันประจำ', { fn: 'favCar', v: k }, fav === k ? 'primary' : '')}</div>`; }).join('');
-      return `<h2>🔑 รถของฉัน</h2><div class="sub">เลือกคันที่จะขี่ · 📌 คันประจำ = กดปุ่ม 🛵 แล้วขึ้นคันนี้เลย (กดค้างปุ่ม 🛵 เพื่อเปิดหน้านี้) · ซื้อเพิ่มที่ 🚗 โชว์รูมรถ</div><div class="looks rshop">${rows || '<div class="sub">ยังไม่มีรถ</div>'}</div>`;
+        return `<div class="look fcard vcard ${on ? 'on' : ''}"><canvas data-spr="w_${k}_s" data-hue="${me.vpaint?.[k] || 0}" data-trycar="${k}" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small>${B(on ? '🚶 ลงรถ' : `${v.icon} ขี่`, { t: 'ride', v: k, on: on ? 0 : 1 }, on ? '' : 'good')}${B('🎨 ทำสี', { fn: 'qtab', set: { paint: k } }, p.paint === k ? 'primary' : '')}${B(fav === k ? '📌 คันประจำ' : '📌 ตั้งเป็นคันประจำ', { fn: 'favCar', v: k }, fav === k ? 'primary' : '')}</div>`; }).join('');
+      return `<h2>🔑 รถของฉัน</h2><div class="sub">เลือกคันที่จะขี่ · 📌 คันประจำ = กดปุ่ม 🛵 แล้วขึ้นคันนี้เลย (กดค้างปุ่ม 🛵 เพื่อเปิดหน้านี้) · ซื้อเพิ่มที่ 🚗 โชว์รูมรถ</div>${pk ? `<div class="jobbox">🎨 อู่ช่างเปี๊ยก · ทำสี ${esc(G.shop.vehicles[pk].name)} ครั้งละ ${money(G.vpaint.cost)} · แตะรูปเพื่อดูตัวอย่างก่อน · ทุกคนเห็นสีใหม่บนถนน<div class="looks">${G.vpaint.hues.map(h => { const cur = (me.vpaint?.[pk] || 0) === h; return `<div class="look fcard ${cur ? 'on' : ''}"><canvas data-spr="w_${pk}_s" data-hue="${h}" data-trycar="${pk}" width="90" height="50"></canvas><small>${h ? '' : 'สีเดิม'}</small>${cur ? '<span class="tag">ใช้อยู่ ✓</span>' : B('🎨 ทำสีนี้', { t: 'vpaint', v: pk, h }, 'good', me.money < G.vpaint.cost)}</div>`; }).join('')}</div></div>` : ''}<div class="looks rshop">${rows || '<div class="sub">ยังไม่มีรถ</div>'}</div>`;
     }
     case 'bank': {
       const bk = G.shop.bank, btab = p.btab || 'acct';
@@ -10245,7 +11227,7 @@ function renderPanel(p) {
       const fown = ([k, f]) => !f.multi && me.furniture.some(x => fbase(x) === k);   // owned pieces sink to the end
       const list = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft && (f.cat || 'basic') === tab).sort((a, b) => fown(a) - fown(b) || !!a[1].gem - !!b[1].gem || a[1].price - b[1].price);   // 💎 pieces last
       const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0, g = furnGrade(f);
-        return `<div class="look fcard graded gr${g} ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
+        return `<div class="look fcard graded gr${g} ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" data-tryfurn="${k}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
       return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ซื้อแล้วส่งเข้าคลังที่บ้าน จัดวางเองด้วยปุ่ม 🛋️ จัดบ้าน · ความสบายรวมสูงสุด ⭐30${own ? ` · บ้านเลขที่ ${me.house + 1} ความสบาย ⭐ <b>${me.comfort}</b>` : ''} · กด ℹ️ เพื่อดูคุณสมบัติเต็ม</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อเฟอร์นิเจอร์ได้</div>'}${furnDetailBox(p.fpick, st, own)}
         <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
     }
@@ -10254,7 +11236,7 @@ function renderPanel(p) {
       const tab = cats.some(c => c[0] === p.ptab) ? p.ptab : 'garden';
       const list = Object.entries(G.shop.furniture).filter(([k, f]) => !f.gift && !f.craft && (tab === 'garden' ? f.cat === 'garden' : G.shop.plantIndoor.includes(k))).sort((a, b) => a[1].price - b[1].price);
       const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
-        return `<div class="look fcard ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
+        return `<div class="look fcard ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" data-tryfurn="${k}" width="96" height="80"></canvas><small>${f.icon} ${esc(f.name)}</small><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
       return `<h2>🌳 ร้านต้นไม้</h2><div class="sub">${hoursTxt('flower')} · ต้นไม้ใหญ่ พุ่มไม้ ดอกไม้ และไม้ประดับ ซื้อแล้วส่งเข้าคลังที่บ้าน วางเองด้วยปุ่ม 🛋️ จัดบ้าน · กด ℹ️ เพื่อดูคุณสมบัติเต็ม</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อต้นไม้ได้</div>'}${furnDetailBox(p.fpick, st, own)}
         <div class="looks rshop">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ptab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
     }
@@ -10265,9 +11247,6 @@ function renderPanel(p) {
     case 'couple': return wedHtml(null, true);
     case 'wedask': return `<h2>💍 ขอแต่งงาน</h2><div class="sub" style="font-size:16px"><b>${esc(p.name)}</b> ขอคุณแต่งงานด้วย${G.rings?.[p.ring] ? ' ' + G.rings[p.ring].icon : ''} 💞<br>ถ้าตกลง ทั้งคู่ต้องไปที่ซุ้มแต่งงานในวัดภายใน 15 นาที</div><div class="grid2">${B('💞 ตกลง', { fn: 'wedAns', yes: 1 }, 'primary')}${B('ยังก่อน', { fn: 'wedAns', yes: 0 })}</div>`;
     case 'auc': return aucWHtml();
-    case 'fw': return `<h2>🎆 จุดพลุ & เลี้ยงทั้งเมือง</h2><div class="sub">พลุขึ้นที่ลานน้ำพุ ทุกคนในเมืองเห็นพร้อมชื่อคุณ · หรือเปย์ไอเทมเลี้ยงชาวเมืองทุกคนด้วยเพชร 💎</div>
-      ${G.treats ? `<div class="secT">👑 ไอเทมเลี้ยงคนทั้งเมือง (ใช้เพชร 💎)</div><div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}
-      <div class="secT">🎆 พลุฉลองที่ลานน้ำพุ</div><div class="list">${Object.entries(G.fireworks || {}).map(([k, f]) => `<div class="item"><div class="em">🎆</div><div class="nm"><b>พลุ${f.name}</b><small>${f.n} ลูก · ${f.dur} วินาที</small></div>${B(money(f.price), { fn: 'fw', k }, 'primary', me.money < f.price)}</div>`).join('')}</div>`;
     case 'homes': return homesPanel();
     case 'folks': return folksPanel();
     case 'proj': return projPanel(p);
@@ -10290,6 +11269,7 @@ function renderPanel(p) {
     case 'folkgift': return folkGiftPanel(p);
     case 'fishrecs': return fishRecsPanel();
     case 'eggbook': return eggBookPanel();
+    case 'lbook': return lbookPanel(p);
     case 'memlock': return memLockPanel();
     case 'barber':
     case 'fashion': {
@@ -10313,7 +11293,7 @@ function renderPanel(p) {
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
     case 'police': return `<h2>👮 สถานีตำรวจ</h2>${me.crook ? `<div class="jobbox" style="border-color:#e0332a">🦹 <b>เควสพิเศษ: ทำความดีชดเชย</b><br>ความดีของคุณ <b style="color:#e0332a">${me.virtue}</b> · เก็บขยะที่ถังขยะทั่วเมือง ถังละ +20 ความดี (ไม่ได้เงิน) จนกลับมาเป็น 0 แล้วชุดโจรกับชื่อแดงจะหายไป${me.redeem ? '<br>✅ รับเควสแล้ว · เดินไปที่ถังขยะแล้วกด 🧹 เก็บขยะ' : B('👮 รับเควส', { t: 'act', st, a: 'redeem' }, 'primary big')}</div>` : ''}<div class="sub">เปิด 24 ชม. · ตำรวจรับเคสตามจับโจร 🚨 เคสหมาหาย 🐕 เล่นจับผิดภาพหาโจร 🔍 และซ้อมยิงเป้า 🎯 · ได้รถสายตรวจขับฟรี · ต้องจบ ม.6 และสอบนายสิบตำรวจที่มหาวิทยาลัย</div>${staffHint('police')}${job('police') ? dogBox(st) : ''}${jailList()}`;
-    case 'square': return `<h2>📋 ศาลาประชาคม</h2><div class="secT">📌 บอร์ดประกาศ</div><div class="grid2">${B('📰 หนังสือพิมพ์เมือง', { fn: 'paper' }, 'primary big')}${B('🏆 อันดับ', { fn: 'open', kind: 'rank' }, 'big')}</div><div class="sub">${hoursTxt('square')} · สมัครเป็นขอทานได้ที่นี่ (เงินสด+ฝากไม่เกิน 2,000 LC) · หาเงินโดย<b>วิ่งเก็บขยะ</b>ที่ถังขยะ หรือนั่งขอทาน (ปุ่ม 🥣) · มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</div>${staffHint('beggar')}`;
+    case 'square': return `<h2>📋 ศาลาประชาคม</h2><div class="secT">📌 บอร์ดประกาศ</div><div class="grid2">${B('📰 หนังสือพิมพ์เมือง', { fn: 'paper' }, 'primary big')}${B('🏆 อันดับ', { fn: 'open', kind: 'rank' }, 'big')}${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🎣 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="sub">${hoursTxt('square')} · สมัครเป็นขอทานได้ที่นี่ (เงินสด+ฝากไม่เกิน 2,000 LC) · หาเงินโดย<b>วิ่งเก็บขยะ</b>ที่ถังขยะ หรือนั่งขอทาน (ปุ่ม 🥣) · มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</div>${staffHint('beggar')}`;
     case 'ride': {
       const S = STN(st), R = G.rides?.[S?.k]; if (!R) return '';
       const mine = P.get(myId), on = mine?.pose === 'fun' && String(mine.fn).startsWith(S.k + ':'), n = ridersOf(S.k).size;
@@ -10351,17 +11331,22 @@ function renderPanel(p) {
     }
     case 'achv': return achvPanel();
     case 'rewards': return rewardsPanel();
+    case 'tguide': return tguidePanel();
     case 'ach':
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();
-    case 'gems': return `<h2>💎 เพชร</h2><div class="sub">มีอยู่ ${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')} เม็ด</div><div class="grid2">${B(`🎟️ พาสเมือง${me.tp > 0 ? ` (${me.tp})` : ''}`, { fn: 'openPass' }, 'primary big')}${B('💖 สนับสนุน', { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'big')}${G.pay ? B('💎 เติมเพชร', { fn: 'openTopup' }, 'good big') : ''}</div>`;
-    case 'topup': return topupHtml().replace('</h2>', '</h2>' + gemSwapBox());
+    case 'gems': { const T = (m, c, ic, nm, sm, bd) => `<button class="gemT ${c}" data-m="${esc(JSON.stringify(m))}">${bd ? `<i class="bd">${bd}</i>` : ''}<span class="ic">${ic}</span><span class="nm"><b>${nm}</b><small>${sm}</small></span><span class="go">›</span></button>`;
+      return `<h2>💎 เพชร</h2><div class="gemHero"><span class="gi">💎</span><span><small>เพชรของคุณ</small><b>${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')}</b></span></div>
+        ${G.pay ? T({ fn: 'openTopup' }, 'g-top', '💎', 'เติมเพชร', 'แพ็กเพชร · บัตรรายเดือน · ของพิเศษ', '') : ''}
+        ${T({ fn: 'openPass' }, 'g-pass', '🎟️', 'พาสเมือง', 'เล่นเก็บแต้ม รับรางวัลทุกขั้น', me.tp > 0 ? me.tp : '')}
+        ${T({ fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'g-sup', '💖', 'สนับสนุน', 'ช่วยให้เมืองอยู่ต่อ', '')}`; }
+    case 'topup': return topupHtml();
     case 'payadmin': return me.admin ? payAdminHtml() : '';
     case 'profile': {
       const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title) || (me.title === 'vip' && me.vipT > Date.now() + clockOff ? G.payTitle : me.title === 'mod' && me.mod ? { id: 'mod', title: '🛡️ ผู้ดูแลหมู่บ้าน', r: 6 } : null), got = (me.ach || []).length;
       // changing the title or the frame opens its own page with a back button
       if (p.titles) return `<h2>${B('‹ กลับ', { fn: 'titles' })} 🏅 เปลี่ยนฉายา</h2><div class="sub">สีบอกความหายาก: ${[1, 2, 3, 4, 5].map(r => `<span class="rtag r${r}">${RAR[r]}</span>`).join('')}</div>
-        <div class="sub">ตั้งฉายาที่ปลดล็อกแล้วให้ลอยบนหัว ทุกคนในเมืองเห็น · แตะป้ายเพื่อดูวิธีได้</div>${achGrid()}${me.kings?.length ? `<div class="secT">🏆 ฉายาจากการแข่งขัน (เลือกอันที่จะโชว์)</div><div class="list">${[...me.kings, ['none', '🏅 ใช้ฉายาปกติของฉันแทน']].map(([k, t], i) => { const on = me.kpick === k || !me.kpick && i === 0 || me.kpick && k !== 'none' && !me.kings.some(([x]) => x === me.kpick) && i === 0;
+        <div class="sub">ตั้งฉายาที่ปลดล็อกแล้วให้ลอยบนหัว ทุกคนในเมืองเห็น · แตะป้ายเพื่อดูวิธีได้</div>${achGrid()}${me.kings?.length ? `<div class="secT">🏆 ฉายาจากการแข่งขัน (เลือกอันที่จะโชว์)</div><div class="list">${[...me.kings, ['none', '🏅 ใช้ฉายาปกติของฉันแทน']].map(([k, t], i) => { const on = me.kpick === k || !me.kpick && i === 0 || me.kpick && me.kpick !== 'none' && k !== 'none' && !me.kings.some(([x]) => x === me.kpick) && i === 0;   // 'none' = my own title: only that row is on
           return `<div class="item ${on ? 'done' : ''}"><div class="nm">${esc(t)}</div>${on ? '<span class="tag">✅ ใช้อยู่</span>' : B('ใช้', { t: 'ktitle', k }, 'primary')}</div>`; }).join('')}</div>` : ''}${me.mod && !me.admin ? (() => { const on = me.title === 'mod'; return `<div class="secT">🛡️ ฉายาผู้ช่วยดูแล</div><div class="list"><div class="item done"><div class="em">🛡️</div><div class="nm">${titleHtml('🛡️ ผู้ดูแลหมู่บ้าน', 6)}<span class="rtag r6">${RAR[6]}</span><small>ใช้ได้ตลอดที่เป็นผู้ช่วยดูแล</small></div>${B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : 'mod' }, on ? 'primary' : 'good')}</div></div>`; })() : ''}${(() => { const T = G.payTitle; if (!T) return ''; const has = me.vipT > Date.now() + clockOff, on = me.title === T.id; const left = has ? Math.ceil((me.vipT - Date.now() - clockOff) / 86400e3) : 0;
           return `<div class="secT">💖 ฉายาผู้สนับสนุน</div><div class="list"><div class="item ${has ? 'done' : ''}"><div class="em">💖</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r8">${RAR[8]}</span><small>${has ? `เหลืออีก ${left} วัน` : 'ได้จากแพ็กเติมเงิน ฿49 (30 วัน)'}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : G.pay ? B('ดูแพ็ก', { fn: 'openTopup' }) : ''}</div></div>`; })()}<div class="secT">👑 ฉายาเศรษฐี (ซื้อด้วยเงิน)</div><div class="list">${(G.lux || []).map(T => { const has = (me.luxT || []).includes(T.id), on = me.title === T.id;
           return `<div class="item ${has ? 'done' : ''}"><div class="em">👑</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r${T.r}">${RAR[T.r] || ''}</span><small>${has ? 'เป็นเจ้าของแล้ว' : money(T.price)}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : B(`ซื้อ ${money(T.price)}`, { t: 'luxbuy', id: T.id }, '', me.money < T.price)}</div>`; }).join('')}</div>
@@ -10383,20 +11368,24 @@ function renderPanel(p) {
           ${grid ? `<div class="sub">แตะเพื่อเลือก · อันที่มีกรอบทองคืออันที่โชว์อยู่</div><div class="shGrid">${grid.join('')}</div>` : `<div class="list">${achs || '<div class="sub">ยังไม่มีความสำเร็จ</div>'}</div>`}`;
       }
       const top3 = (sh.ach.length ? sh.ach.map(id => myAch.find(a => a.id === id)).filter(Boolean) : myAch).slice(0, 3);
-      return `<h2>🪪 ข้อมูลผู้เล่น</h2>
-        <div class="prof"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}" alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}</div><div class="pi"><b>${me.admin ? '👑 ' : ''}${esc(me.name)}</b> ${B('✏️ แก้ไขชื่อ 💎10', { fn: 'rename' })}<div>${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} · Lv.${me.lv}</div><div>${me.admin ? titleHtml(G.adminTitle || 'นายกเทศมนตรี', 6) : ti ? titleHtml(ti.title, ti.r) : '<small>ยังไม่ได้ตั้งฉายา</small>'}</div>
+      const ptabs = `<div class="tabs pTabs">${B('🪪 ข้อมูล', { fn: 'mtab', set: { ptab: '' } }, p.ptab ? '' : 'primary')}${B('🛠️ อุปกรณ์', { fn: 'mtab', set: { ptab: 'gear' } }, p.ptab === 'gear' ? 'primary' : '')}${B('💼 อาชีพ', { fn: 'mtab', set: { ptab: 'jobs', jinfo: '' } }, p.ptab === 'jobs' ? 'primary' : '')}</div>`;
+      if (p.ptab === 'jobs') return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}${jobLvHtml(p)}`;
+      if (p.ptab === 'gear') {   // 🛠️ every tool as a level bar (grey = not reached yet), + walks to the tool shop
+        const bestG = {}, MX = (G.gear?.cost?.length || 13) - 1;
+        for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }
+        for (const u of me.gup || []) if (u && u.t && !bestG[u.t]) bestG[u.t] = u.to - 1;
+        const T = G.gear?.types || {}, ks = Object.keys(T).sort((a, b) => (b === me.career) - (a === me.career) || (bestG[b] || 0) - (bestG[a] || 0));
+        const rows = ks.map(t => { const lv = bestG[t] || 0;
+          return `<div class="gLv${lv ? '' : ' off'}"><i class="gi">${T[t].icon || '🛠️'}</i><span class="gn">${esc(T[t].name || t)}</span><span class="gPips">${Array.from({ length: MX }, (_, i) => `<i class="${i < lv ? 't' + (i >= 9 ? 4 : i >= 6 ? 3 : i >= 3 ? 2 : 1) : ''}${i % 3 === 2 ? ' big' : ''}"></i>`).join('')}</span><b class="gNum">${lv}</b>${lv < MX ? B('+', { fn: 'guide', key: 'toolshop' }, 'good gPlus') : '<span class="gPlus">✓</span>'}</div>`; }).join('');
+        return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}<div class="sub">ระดับอุปกรณ์ทุกชิ้น (สูงสุด +${MX}) · สีเทา = ยังอัปไม่ถึง · กด + เพื่อเดินไปอัปที่ร้านช่างเปี๊ยก</div><div class="gLvList">${rows}</div>`;
+      }
+      return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}
+        <div class="prof"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}" alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}</div><div class="pi"><b>${me.admin ? '👑 ' : ''}${esc(me.name)}</b> ${B(`<img class="cardIc" src="assets/ui/c_rename.webp" alt=""> ${me.rnCard > 0 ? `แก้ไขชื่อ (บัตร ×${me.rnCard})` : 'แก้ไขชื่อ 💎100'}`, { fn: 'rename' })}<div>${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} · Lv.${me.lv}</div><div>${me.admin ? titleHtml(G.adminTitle || 'นายกเทศมนตรี', 6) : ti ? titleHtml(ti.title, ti.r) : '<small>ยังไม่ได้ตั้งฉายา</small>'}</div>
           <div class="grid2" style="margin-top:6px">${B('🖼️ เปลี่ยนรูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div></div></div>
         ${showCv(shCv)}<div class="showEdBtn" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${B('✏️ แก้ไขหน้าโชว์', { fn: 'showEd' })}${B('📸 การ์ดอวดตัวละคร', { fn: 'shareProf' }, 'primary')}${B('🔮 การ์ดตัวตนของฉัน', { fn: 'openPersona' }, 'good')}${B('✨ ออร่าเดิน', { fn: 'open', kind: 'auras' }, 'primary')}</div>
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>
-        ${(() => {
-          const bestG = {};
-          for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }
-          for (const u of me.gup || []) if (u && u.t && !bestG[u.t]) bestG[u.t] = u.to - 1;
-          const gl = Object.entries(bestG).sort((a, b) => b[1] - a[1]);
-          return `<div class="secT">🛠️ ระดับอุปกรณ์ของฉัน</div><div class="tchips">${gl.length ? gl.map(([t, lv]) => `<span style="color:${GSTAR(lv)};font-weight:700">${G.gear?.types?.[t]?.icon || '🛠️'} ${esc(G.gear?.types?.[t]?.name || t)} +${lv}</span>`).join('') : '<small>ยังไม่มีอุปกรณ์ · ซื้อได้ที่ร้านอุปกรณ์ช่างเปี๊ยก</small>'}</div>`;
-        })()}
-        <div class="secT">🏅 ความสำเร็จ</div><div class="tchips">${top3.map(a => `<span class="rar${a.r || 1}">🏅 ${esc(a.title)}</span>`).join('') || '<small>ยังไม่มี ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</small>'}</div>
-        <div class="showEdBtn">${B('✏️ เลือกความสำเร็จที่โชว์', { fn: 'showEd' })}</div>`;
+        <div class="pSec"><span>🏅 ความสำเร็จ</span>${B('✏️ เลือกที่โชว์', { fn: 'showEd' }, 'spill')}</div>
+        ${top3.length ? `<div class="achRow">${top3.map(a => `<span class="achC" style="--rc:${RAR_COL[a.r || 1] || '#c9bfae'}">🏅<b class="rar${a.r || 1}">${esc(a.title)}</b></span>`).join('')}</div>` : '<div class="pEmpty">ยังไม่มี ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</div>'}`;
     }
     case 'mail': {
       if (!p.read) { p.read = 1; if ((me.mailN || 0) > 0) send({ t: 'mailread' }); }
@@ -10479,7 +11468,7 @@ function renderPanel(p) {
         ${inf?.gear?.length ? `<div class="tchips">${inf.gear.map(([t, lv]) => `<span style="color:${GSTAR(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('')}</div>` : ''}
         ${inf?.sh ? showCv(inf.sh) : ''}${inf?.ach?.length ? `<div class="tchips">${inf.ach.slice(0, 3).map(([t, r]) => `<span class="rar${r}">🏅 ${esc(t)}</span>`).join('')}</div>` : ''}`;
       const back = p.from === 'friends' ? B('← กลับรายชื่อ', { fn: 'open', kind: 'friends' }) : '';
-      return `${back}<h2>${o.adm ? '👑 ' : ''}${esc(o.name)}${o.afk ? ' <span class="tag">💤 ไม่อยู่</span>' : ''}</h2>${prof}
+      return `${back}<h2>${o.adm ? '👑 ' : ''}${esc(o.name)}${o.gg ? ` <span class="tag" style="background:${esc(o.gg[2])};color:${/e8c83a|e8913a/.test(o.gg[2]) ? '#2a1a05' : '#fff'}">${esc(o.gg[0])} ${esc(o.gg[1])}</span>` : ''}${o.afk ? ' <span class="tag">💤 ไม่อยู่</span>' : ''}</h2>${prof}
         <div class="grid2" style="margin-bottom:6px">${B('✉️ ส่งจดหมาย', { fn: 'open', kind: 'mail', set: { to: o.name } })}</div>
         <div class="sub">${far ? '⚠️ อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน' : 'อยู่ใกล้พอที่จะติดต่อกันได้'}</div>
         ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && !me.crook ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
@@ -10487,7 +11476,7 @@ function renderPanel(p) {
         ${me.mod && !o.adm ? `<div class="grid2" style="margin-bottom:6px">${B('🛡️🔇 ปิดเสียง', { fn: 'modMute', to: o.id, n: o.name }, 'warn')}${B('🛡️👢 เตะออก', { fn: 'modKick', to: o.id, n: o.name }, 'bad')}</div>` : ''}
         <div class="grid2">${B('🤝 แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, 'primary', far)}${B(known ? '✓ เพื่อนกันแล้ว' : '➕ เพิ่มเพื่อน', { t: 'req', kind: 'phone', to: o.id }, 'good', far || known)}</div>
         ${o.jl || me.jail ? '' : `<div class="grid2" style="margin-top:6px">${B('👛 ล้วงกระเป๋า', { t: 'crime', k: 'pick', id: o.id }, 'bad', far)}${B('👊 ทำร้าย', { t: 'crime', k: 'hit', id: o.id }, 'bad', far)}</div><div class="sub">😈 ทำผิด = ค่าความดีลด + ติดหมายจับ ⭐ ตำรวจจับเข้าคุก</div>`}
-        ${o.veh && G.shop.vehicles[o.veh] && G.shop.vehicles[o.veh].kind !== 'heli' && o.veh !== 'escoot' ? `<div class="jobbox">${G.shop.vehicles[o.veh].kind === 'moto' ? '🛵' : '🚗'} ${esc(o.name)} กำลังขี่${esc(G.shop.vehicles[o.veh].name)}${B(me.pass === o.id ? '🚶 ลงรถ' : G.shop.vehicles[o.veh].kind === 'moto' ? '🛵 ซ้อนท้าย' : '🚗 ขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'good', far && me.pass !== o.id)}</div>` : ''}
+        ${o.veh && G.shop.vehicles[o.veh] && G.shop.vehicles[o.veh].kind !== 'heli' && !G.shop.vehicles[o.veh].mount && o.veh !== 'escoot' ? `<div class="jobbox">${G.shop.vehicles[o.veh].kind === 'moto' ? '🛵' : '🚗'} ${esc(o.name)} กำลังขี่${esc(G.shop.vehicles[o.veh].name)}${B(me.pass === o.id ? '🚶 ลงรถ' : G.shop.vehicles[o.veh].kind === 'moto' ? '🛵 ซ้อนท้าย' : '🚗 ขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'good', far && me.pass !== o.id)}</div>` : ''}
         ${job('doctor') ? `<div class="rowf" style="margin-top:8px">ค่ารักษา ${fee} ${B('💉 เสนอปฐมพยาบาล', { fn: 'heal', to: o.id }, 'good', far)}</div>` : ''}
         ${o.c === 'monk' ? `<div class="jobbox">🙏 ใส่บาตรพระ · เลือกอาหารในกระเป๋า ได้บุญ ความสุขเพิ่ม และได้รับพร 10 นาที<div class="rowf" style="margin-top:6px;flex-wrap:wrap;gap:4px">${Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.eat?.hunger > 0).slice(0, 6).map(([id]) => B(`${G.items[id].icon} ${G.items[id].name}`, { t: 'alms_give', to: o.id, item: id }, 'good', far)).join('') || '<small>ไม่มีอาหารในกระเป๋า · ซื้อข้าวต้มมัด/ขนมไทยที่ร้านค้าวัดได้</small>'}</div></div>` : ''}
         ${o.c === 'beggar' ? `<div class="jobbox">🥣 ขอทาน · บริจาคแล้วอิ่มบุญ ความสุขเพิ่ม<div class="rowf" style="margin-top:6px"><input id="donIn" type="number" value="20" min="1" style="width:90px"> ${B('🙏 บริจาค', { fn: 'donate', to: o.id }, 'good', far)}</div></div>` : ''}`;
@@ -10544,6 +11533,7 @@ function renderPanel(p) {
           ${g.warp ? B('🗺️ เปิดแผนที่เพื่อวาร์ป', { fn: 'map' }, 'primary big') : ''}
           <div class="setRow"><span><b>👻 ล่องหน</b><small>คนอื่นมองไม่เห็นตัว ไม่ขึ้นในแผนที่/รายชื่อออนไลน์ (แชทใกล้ๆ ยังเห็นข้อความ)</small></span>${B(g.invis ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'invis' }, g.invis ? 'good' : '')}</div>
           <div class="setRow"><span><b>🛡️ ล็อกสเตตัสเต็ม</b><small>ไม่หิว ไม่ป่วย ไม่หมดสติ</small></span>${B(g.lock ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'lock' }, g.lock ? 'good' : '')}</div>
+          <div class="setRow"><span><b>🏴 ทดสอบแก๊ง</b><small>แก๊งของคุณยึดย่านว่างที่ยืนอยู่ + คลัง 200,000 + จัดปาร์ตี้ได้อีก (กดซ้ำในย่านเดิม = ปล่อยย่าน)</small></span>${B('ยึด/ปล่อย', { fn: 'god', op: 'gangtest' })}</div>
           <div class="setRow"><span><b>⚡ ไม่มีคูลดาวน์</b><small>ทุกอย่างไม่ต้องรอ (เปลี่ยนงาน ตกปลา ฯลฯ)</small></span>${B(g.nocd ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'nocd' }, g.nocd ? 'good' : '')}</div>`,
         me: `<div class="setRow"><span><b>♾️ เงิน/เพชรไม่จำกัด</b><small>เปิดอยู่ = ซื้อได้ทุกอย่าง ปิด = กลับไปใช้เงินจริงของคุณ</small></span>${B(me.monInf ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'inf' }, me.monInf ? 'good' : '')}</div>
           <div class="secT">💰 ปรับเงินตัวเอง${me.monInf ? ' <small>(ปิดเงินไม่จำกัดก่อนจึงลด/ตั้งได้)</small>' : ''}</div><div class="rowf"><input id="godMoney" type="number" inputmode="numeric" min="0" placeholder="จำนวนเงิน เช่น 1000000"></div><div class="grid2">${B('➕ เพิ่ม', { fn: 'godMoney' }, 'primary')}${B('➖ ลด', { fn: 'godMoney', op: 'submoney' }, '', !!me.monInf)}${B('🎯 ตั้งเป็นจำนวนนี้', { fn: 'godMoney', op: 'setmoney' }, '', !!me.monInf)}</div>
@@ -10552,10 +11542,12 @@ function renderPanel(p) {
           <div class="setRow"><span><b>💼 ทำงานได้ทุกอาชีพ</b><small>ปิดแล้วจะทำได้เฉพาะงานของอาชีพตัวเองเหมือนผู้เล่นทั่วไป</small></span>${B(g.alljobs !== false ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'alljobs' }, g.alljobs !== false ? 'good' : '')}</div>`,
         look: `<div class="secT">✏️ เปลี่ยนชื่อตัวเอง</div><div class="rowf"><input id="godName" maxlength="16" placeholder="ชื่อใหม่ 2–16 ตัว" value="${esc(me.name || '')}">${B('บันทึก', { fn: 'godName' }, 'good')}</div>
           <div class="setRow"><span><b>🌑 ชุดคลุมแอดมิน + ออร่า</b><small>ชุดเฉพาะแอดมิน ไม่มีขาย · ทุกคนเห็นออร่ารอบตัว</small></span>${B(g.cloak ? 'ใส่อยู่' : 'ซ่อนอยู่', { fn: 'god', op: 'cloak' }, g.cloak ? 'good' : '')}</div>
+          <div class="setRow"><span><b>🏛️ ลองชุดนายกเมือง</b><small>วงทอง เปลวไฟทอง และลิมูซีนนายก (ปกติได้เฉพาะนายกที่ชนะเลือกตั้ง)</small></span>${B(g.mayorTry ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'mayortry' }, g.mayorTry ? 'good' : '')}</div>
           <div class="setRow"><span><b>🏅 ฉายา «${esc(G.adminTitle || 'นายกเทศมนตรี')}»</b><small>ปิดแล้วบนหัวจะขึ้นฉายาจากความสำเร็จที่เลือกไว้แทน</small></span>${B(!g.notitle ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'notitle' }, !g.notitle ? 'good' : '')}</div>
           <div class="setRow"><span><b>🏷️ ซ่อนสีชื่อแอดมินบนหัว</b><small>ป้ายชื่อบนหัวเป็นแบบธรรมดา ไม่มีสีรุ้ง/มงกุฎ (คนอื่นก็เห็นแบบนี้) · ชื่อในแชทยังเป็นสีพิเศษ</small></span>${B(g.plain ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'plain' }, g.plain ? 'primary' : '')}</div>`,
         event: `<div class="secT">🧪 ทดสอบอีเวนต์</div><div class="setRow"><span><b>🏆 แข่งตกปลา</b><small>ปกติเริ่มเองทุกวัน 20:00 (15 นาที) · กดเพื่อเริ่มตอนนี้ หรือกดอีกครั้งเพื่อจบและส่งรางวัล</small></span>${B(FCS.on ? 'จบ' : 'เริ่ม', { fn: 'god', op: 'fishcomp' }, FCS.on ? 'bad' : 'primary')}</div>
           <div class="setRow"><span><b>🌧️ ให้ฝนตก</b><small>ฝนตก 4 นาที (ทดสอบร่ม/พืช) กดอีกครั้งเพื่อหยุด</small></span>${B(wd?.ev?.id === 'rain' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'rain' }, wd?.ev?.id === 'rain' ? 'bad' : '')}</div>
+          <div class="setRow"><span><b>🕵️ ทดสอบใครคือคนร้าย</b><small>เริ่มเลย (เตือน 20 วิ · รอบละ 1.5 นาที · 2 คนก็เล่นได้) กดอีกครั้งเพื่อหยุด</small></span>${B(CU.ph !== 'off' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'culprit' }, CU.ph !== 'off' ? 'bad' : '')}</div>
           <div class="setRow"><span><b>🐺 ทดสอบคืนหมาป่า</b><small>เริ่มเลยตอนนี้ (เตือน 10 วิ · ยาว 2.5 นาที) กดอีกครั้งเพื่อหยุด</small></span>${B(WW.ph !== 'off' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'werewolf' }, WW.ph !== 'off' ? 'bad' : '')}</div>
           <div class="setRow"><span><b>🎉 ทดสอบเทศกาล</b><small>เปิดให้ทุกคนเห็น 10 นาที (ของขวัญได้เฉพาะแอดมิน) กดอีกครั้งเพื่อปิด</small></span>${B('🎆 ปีใหม่', { fn: 'god', op: 'fest', id: 'newyear' }, wd?.fest?.id === 'newyear' ? 'good' : '')}${B('🧧 ตรุษจีน', { fn: 'god', op: 'fest', id: 'cny' }, wd?.fest?.id === 'cny' ? 'good' : '')}${B('💘 วาเลนไทน์', { fn: 'god', op: 'fest', id: 'valentine' }, wd?.fest?.id === 'valentine' ? 'good' : '')}</div>
           <div class="setRow"><span><b>🧟 ทดสอบคืนปล่อยผี</b><small>เริ่มเลยตอนนี้ (เตือน 15 วิ · ยาว 2.5 นาที) กดอีกครั้งเพื่อหยุด</small></span>${B(ZN.ph !== 'off' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'zombie' }, ZN.ph !== 'off' ? 'bad' : '')}</div>
@@ -10579,8 +11571,11 @@ function renderPanel(p) {
     case 'transit': {
       const cur = STN(st), stops = (G.stations || []).filter(s => s.type === 'transit');
       const freeNb = nbActive(), fee = freeNb ? 0 : (cur?.fee || 5);
-      const rows = stops.filter(s => s.id !== st).map(s => itemRowRaw(s.icon, esc(s.label), s.kind === 'win' ? 'วินมอเตอร์ไซค์ · ถึงทันที' : 'ป้ายรถเมล์สาย 99 · ถึงทันที', B(fee ? `ไป (${money(fee)})` : 'ไปฟรี! 🌱', { fn: 'transitGo', from: st, to: s.id, kind: cur?.kind || s.kind }, 'primary', !freeNb && me.money < fee))).join('');
-      return `<h2>${cur?.icon || '🚌'} ${esc(cur?.label || 'จุดรับส่งรอบเมือง')}</h2><div class="sub">${cur?.kind === 'win' ? '🏍️ ซุ้มวินมอเตอร์ไซค์รับจ้าง · วาร์ปไปจุดสำคัญรอบเมืองได้ทันที' : '🚌 ป้ายรถเมล์สาย 99 · เดินทางประหยัดรอบเมือง'} ${freeNb ? '· <b>ฟรีสำหรับมือใหม่!</b>' : `· ค่าโดยสาร <b>${money(fee)}</b>`}</div><div class="list">${rows}</div>`;
+      const short = s => esc(s.label.replace(/^[^·]*·\s*/, ''));
+      const tile = s => `<button class="trT k-${s.kind}" data-m="${esc(JSON.stringify({ fn: 'transitGo', from: st, to: s.id, kind: cur?.kind || s.kind }))}" ${!freeNb && me.money < fee ? 'disabled' : ''}><span class="ic">${s.icon}</span><b>${short(s)}</b><span class="pz">${fee ? money(fee) : 'ฟรี 🌱'}</span></button>`;
+      const grp = (k, t) => { const L = stops.filter(s => s.id !== st && s.kind === k).sort((x, y) => x.label.localeCompare(y.label, 'th')); return L.length ? `<div class="secT">${t}</div><div class="grid2 trG">${L.map(tile).join('')}</div>` : ''; };
+      const home = me.guest ? '' : `<button class="trHome" data-m="${esc(JSON.stringify({ fn: 'transitGo', from: st, to: 'home', kind: cur?.kind }))}" ${!me.hown || (!freeNb && me.money < fee) ? 'disabled' : ''}><span class="ic">🏠</span><span class="nm"><b>ส่งกลับบ้าน</b><small>${me.hown ? 'ถึงหน้าบ้านคุณทันที' : 'ยังไม่มีบ้าน · ซื้อ/เช่าที่สำนักงานอสังหาฯ ในหมู่บ้าน'}</small></span><span class="pz">${fee ? money(fee) : 'ฟรี 🌱'}</span></button>`;
+      return `<h2>${cur?.icon || '🚌'} ${esc(cur?.label || 'จุดรับส่งรอบเมือง')}</h2><div class="sub">${cur?.kind === 'win' ? '🏍️ ซุ้มวินมอเตอร์ไซค์ · ถึงทันที' : '🚌 ป้ายรถเมล์สาย 99 · ถึงทันที'} ${freeNb ? '· <b>ฟรีสำหรับมือใหม่!</b>' : `· ค่าโดยสาร <b>${money(fee)}</b>`}</div>${home}${grp('win', '🏍️ วินมอไซค์')}${grp('bus', '🚌 รถเมล์สาย 99')}`;
     }
     case 'stalls': {
       const V = window.STALLSV || { list: [], mine: null, atSq: 0 };
@@ -10625,16 +11620,18 @@ function renderPanel(p) {
       const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
       const tg = (label, on, m, sub = '') => `<div class="srow"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${B(on ? 'เปิด' : 'ปิด', m, 'tgl' + (on ? ' on' : ''))}</div>`;
       return `<h2>⚙️ ตั้งค่าเกม</h2><div class="sgrid"><div class="scard">
-        ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}
+        ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}${TTS_ON ? tg('🗣️ เสียงพูดอัตโนมัติ', FX.opts.voice, { fn: 'toggle', k: 'voice' }, 'คุยกับ NPC แล้วพูดเอง') : ''}
         <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>
-        ${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
+        ${TOUCH_UI || IOS ? '' : tg('🖼️ ภาพเบา', LITE, { fn: 'lite' }, 'ลื่น กินการ์ดจอน้อย · ปิด = ภาพคมเต็ม แต่หนักเครื่อง (โหลดหน้าใหม่)')}${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
         ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}
+        <div class="srow"><span><b>🎞️ ล็อกเฟรมเรท</b><small>30 = ลื่นสม่ำเสมอ เครื่องไม่ร้อน</small></span>${B(FPS_CAP ? FPS_CAP + ' FPS' : 'อัตโนมัติ', { fn: 'fps' }, 'tgl on')}</div>
         <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>
         <div class="spills">${B(fsOn ? '↙️ ออกเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, 'spill', !canFs)}${B('🔄 แนวนอน', { fn: 'fs', mode: 'landscape' }, 'spill', !canFs)}${B('🖼️ วอลเปเปอร์', { fn: 'open', kind: 'phone', set: { tab: 'wall' } }, 'spill')}</div>
         ${canFs ? '' : '<div class="sub">iPhone/iPad: กดแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดเกมจากไอคอนจะเต็มจอ</div>'}
       </div><div class="scard">
         <div class="srow"><span><b>🪪 ชื่อในเกม</b></span><b>${esc(me.name || '')}</b></div>
         <div class="srow"><span><b>🌐 ภาษา / Language</b></span>${B(window.LT_LANG === 'en' ? 'English' : 'ไทย', { fn: 'lang' }, 'tgl on')}</div>
+        ${me.quick ? `<div class="secT">⚠️ ยังไม่ได้ผูกบัญชี</div><div class="sub">ตอนนี้ตัวละครอยู่แค่ในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง จะเข้าไม่ได้ · ตั้ง PIN เพื่อเข้าด้วย ID <b>${esc(me.qid || '')}</b> หรือผูก Google</div><div class="srow"><input id="qPinIn" inputmode="numeric" maxlength="8" placeholder="ตั้ง PIN 4-8 หลัก" style="flex:1;min-width:0">${B('🔑 ผูกด้วย PIN', { fn: 'qPin' }, 'spill')}</div>` : ''}
         ${G.gid ? (me.gmail ? `<div class="srow"><span><b>🔑 Google</b></span>${B('ผูกแล้ว ✓ · ยกเลิก', { t: 'glink', off: 1 }, 'spill ok')}</div><div class="sub">${esc(me.gmail)}</div>` : `<div class="srow"><span><b>🔑 Google</b><small>ย้ายเครื่องก็เข้าได้</small></span>${B('ผูกบัญชี Google', { fn: 'gLink' }, 'spill')}</div>`) : ''}
         <div class="secT">🔇 คนที่บล็อก</div>${(me.blk || []).length ? me.blk.map((n, i) => `<div class="srow"><span>${esc(n)}</span>${B('🔓 เลิกบล็อก', { t: 'block', op: 'off', i }, 'spill')}</div>`).join('') : '<div class="sub">ยังไม่ได้บล็อกใคร · แตะที่ตัวผู้เล่นแล้วกด 🔇 บล็อก หรือ 🚩 รายงาน ได้</div>'}
         ${me.admin ? `<div class="secT">👑 แอดมิน</div>${B('👑 เปิด God mode', { fn: 'open', kind: 'god' }, 'primary big')}` : ''}
@@ -10739,17 +11736,19 @@ const PH_APPS = [
   ['ตั้งค่า', { fn: 'open', kind: 'settings' }, 9], ['รางวัล', { fn: 'open', kind: 'achv' }, 11, 'ach'],
   ['สัตว์เลี้ยง', { fn: 'open', kind: 'pets' }, 12], ['สมุดปลา', { fn: 'qtab', set: { tab: 'fish' } }, 13]];
 // the rest of the old menu, as plain apps on the last row
-const PH_MORE = [['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['เฟอร์นิเจอร์', '🛋️', { fn: 'open', kind: 'furnshop', set: { st: 'furnshop', ph: 1 } }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['จุดพลุ', '🎆', { fn: 'openFw' }, 0, 'linear-gradient(#3b2a6e,#e0508a)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
+const PH_MORE = [['งาน', '💼', { fn: 'open', kind: 'career' }, 0, 'linear-gradient(#d6ecff,#3f7fd6)'], ['เควสต์', '📜', { fn: 'open', kind: 'quests' }, 0, 'linear-gradient(#fff3c4,#e0a83a)'], ['สมุดชีวิต', '📖', { fn: 'openLBook' }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['เฟอร์นิเจอร์', '🛋️', { fn: 'open', kind: 'furnshop', set: { st: 'furnshop', ph: 1 } }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เพื่อน', '👥', { fn: 'open', kind: 'friends' }, 0, 'linear-gradient(#c8f0ff,#2f9be0)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
   ['กลุ่มเฟสบุ๊ค', '👥', { fn: 'fbGroup' }, 0, 'linear-gradient(#7fb0ff,#1877f2)'], ['สนับสนุน', '💖', { fn: 'qtab', set: { tab: 'support' } }, 0, 'linear-gradient(#ffd0e4,#f06b9c)'],
   ['ตู้เสื้อผ้า', '👗', { fn: 'open', kind: 'bag', set: { gtab: 'wear' } }, 0, 'linear-gradient(#ffe0f0,#c95fa0)'],
-  ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'], ['โหมดถ่ายรูป', '📷', { fn: 'photoMode' }, 0, 'linear-gradient(#e0e6f0,#7a8aa8)'],
+  ['ตู้ปลา', '🐠', { fn: 'qtab', set: { tab: 'aq' } }, 0, 'linear-gradient(#cdefff,#2f8fd8)'],   // 🐠 home tank (it lived in the old fish book app)
+  ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'],
+  ['แนวนอน', '🔄', { fn: 'fs', mode: 'landscape' }, 0, 'linear-gradient(#d8e6ff,#5a7bd8)'],   // 🔄 full screen + landscape (same as ⚙️)
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
-  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'God']]];
+  ['แอป', ['งาน', 'เควสต์', 'โทรศัพท์', 'จดหมาย', 'เพื่อน', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'ตู้ปลา', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แนวนอน', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
 const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'การเงิน', 'แจ้งบั๊ก', 'ชวนเพื่อน'];
-const PH_OUT = new Set(['เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'จุดพลุ', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
+const PH_OUT = new Set(['งาน', 'สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const HAM_IC = { 'การเงิน': '💸', 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
 const hamSaved = () => { try { const v = JSON.parse(localStorage.getItem('lt_ham2') || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } };
@@ -10835,6 +11834,7 @@ function phonePanel(p) {
     const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['หุ้น', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;
     const used = new Set(), pgs = PH_GROUPS.map(([t, names]) => [t, [...new Set([...phSv, ...names, ...Object.keys(all)])].filter(n => all[n] && !(nbHide && nbHide.has(n))).map(n => (used.add(n), all[n])).join('') + (nbHide ? `<div style="grid-column:1/-1;text-align:center;margin-top:6px">${B('🔓 แสดงแอปขั้นสูงทั้งหมด', { fn: 'nbShowAll' })}</div>` : '')]).filter(g => g[1]);
     const rest = Object.keys(all).filter(n => !used.has(n)).map(n => all[n]).join(''); if (rest) pgs.push(['อื่น ๆ', rest]);
+    if (!nbHide) { const per = 16, out = []; for (const [t, h] of pgs) { const a = h.split('<button class="phApp').slice(1).map(x => '<button class="phApp' + x); for (let i = 0; i < a.length; i += per) out.push([i ? t + ' ' + (i / per + 1) : t, a.slice(i, i + per).join('')]); } pgs.splice(0, pgs.length, ...out); }   // 📱 16 icons a page, the rest on the next page (swipe): none fall off the screen
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
@@ -10894,6 +11894,7 @@ function phonePanel(p) {
   else if (tab === 'bills') body = billsBox();
   else if (tab === 'chat') { chatSeen(); body = chatBody(); }
   else if (tab === 'fish') body = fishBook();
+  else if (tab === 'aq') body = aqBox();
   else if (tab === 'support') body = `<div class="phSup"><div class="big">💖</div><b>สนับสนุน Lifetown ชีวิตนี้เลือกได้</b><small>ขอบคุณที่เล่นด้วยกันนะครับ ทุกการสนับสนุนช่วยให้เซิร์ฟเวอร์เปิดต่อและมีอัปเดตใหม่ๆ</small>
     <div class="qrBox"><img src="assets/ui/support_qr.png?v=1" alt="QR สนับสนุน" onerror="this.parentNode.classList.add('none')"><span>QR สนับสนุนเร็วๆ นี้</span></div>
     <a class="qrSave" href="assets/ui/support_qr.png?v=1" download="lifetown-support-qr.png">📥 บันทึกรูป QR</a><small class="qrHint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</small>
@@ -10922,37 +11923,74 @@ function shade(hex, f) {
   return `rgb(${Math.round((t - r) * p + r)},${Math.round((t - g) * p + g)},${Math.round((t - b) * p + b)})`;
 }
 const signCache = new Map();
-try { document.fonts?.ready?.then(() => { signCache.clear(); textWCache.clear(); }); document.fonts?.addEventListener?.("loadingdone", () => { signCache.clear(); textWCache.clear(); }); } catch { }   // Safari draws blank text while a web font loads: redraw the tags once fonts arrive
+try { document.fonts?.ready?.then(() => { signCache.clear(); textWCache.clear(); TBOX.clear(); }); document.fonts?.addEventListener?.("loadingdone", () => { signCache.clear(); textWCache.clear(); TBOX.clear(); }); } catch { }   // Safari draws blank text while a web font loads: redraw the tags once fonts arrive
+// 💳 VIP level card in the name tag: a little bank card coloured by level, the number in the middle
+const VIP_CARD = [null, ['#e7a35f', '#9c5a1f'], ['#eef2f7', '#98a3b3'], ['#ffe066', '#d99a00'], ['#7ff0e0', '#1ea89a'], ['#ff8be0', '#8b5cff']];
+function vipCard(g, x, y, w, fs, lv, glow) {   // glow = ✨ topped up this month (server/vip.js MONTH)
+  const [c1, c2] = VIP_CARD[Math.min(5, Math.max(1, lv | 0))], h = fs * 1.02, t = y - h / 2 + fs * .04;
+  const gr = g.createLinearGradient(x, t, x + w, t + h); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+  g.save(); if (glow) { g.shadowColor = '#fff6b0'; g.shadowBlur = fs * .7; }
+  g.fillStyle = gr; g.beginPath(); g.roundRect(x, t, w, h, h * .18); g.fill(); g.shadowBlur = 0;
+  if (glow) { const sh = g.createLinearGradient(x, t, x + w, t + h); sh.addColorStop(.35, 'rgba(255,255,255,0)'); sh.addColorStop(.5, 'rgba(255,255,255,.75)'); sh.addColorStop(.65, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fill(); }
+  g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 1, t + h * .14, w - 2, h * .14);   // magnetic stripe
+  g.font = `900 ${Math.round(fs * .82)}px 'Mitr','Noto Sans Thai',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineJoin = 'round'; g.lineWidth = Math.max(2, fs * .2); g.strokeStyle = 'rgba(40,24,8,.85)'; g.strokeText(String(lv), x + w / 2, t + h * .6); g.fillStyle = '#fff'; g.fillText(String(lv), x + w / 2, t + h * .6);
+  if (glow) { g.font = `${Math.round(fs * .6)}px sans-serif`; g.fillText('✨', x + w - fs * .05, t + fs * .05); }
+  g.restore();
+}
+// 📏 where a text really lands, from the pixels: drawn once, centred, on a scratch canvas. The browser's own width can be
+// off for Thai + emoji (iPad Safari by a lot, some Android a little), so tags sized from it spilled out of their pill.
+// -> { dx: nudge to add to a centred x, w: drawn width } (CSS px, cached per font + text)
+const TBOX = new Map();
+function textBox(t, font = ctx.font) {
+  const k = font + '|' + t; let b = TBOX.get(k); if (b) return b;
+  const c = textBox.c || (textBox.c = document.createElement('canvas')), g = c.getContext('2d', { willReadFrequently: true });
+  g.font = font; const est = g.measureText(t).width, fs = +(/([\d.]+)px/.exec(font)?.[1] || 16);
+  const W = Math.ceil(est * 2 + fs * 6), H = Math.ceil(fs * 3); c.width = W; c.height = H;   // resizing resets the font
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(t, W / 2, H / 2);
+  const d = g.getImageData(0, 0, W, H).data; let x0 = -1, x1 = -1;
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (d[(y * W + x) * 4 + 3] > 8) { if (x0 < 0) x0 = x; x1 = x; break; }
+  b = x0 < 0 ? { dx: 0, w: est } : { dx: W / 2 - (x0 + x1 + 1) / 2, w: x1 - x0 + 1 };
+  if (TBOX.size > 2000) TBOX.clear(); TBOX.set(k, b); return b;
+}
 function sign(text, x, y, o = {}) {
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * 1.55;
-  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${DPR}`;
+  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
-    ctx.font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`;
-    const w = textW(text) + fs * .9, pad = 2;
+    const font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
+    const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9;
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
     const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
-    g.font = ctx.font; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = o.bg || 'rgba(58,36,20,.88)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
     if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
-    g.fillStyle = o.color || '#fff'; g.fillText(text, 0, fs * .04);
+    g.fillStyle = o.color || '#fff';
+    let x = -w / 2 + fs * .45;   // each part centred in its own measured slot
+    parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x + bx[i].w / 2 + bx[i].dx, fs * .04); x += bx[i].w; if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } });
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
     signCache.set(key, c);
   }
   ctx.drawImage(c, Math.round((x - c.w / 2) * DPR) / DPR, Math.round((y - c.h / 2) * DPR) / DPR, c.w, c.h);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // callers draw text after a sign with these (setting the font every time is slow)
 }
-const STN = id => id === 'water' ? waterNear : G.stations.find(s => s.id === id);
+const PAX = new Map();
+let STN_M = null;   // id -> station (a find over ~1,000 stations was run several times a frame)
+const STN = id => { if (id === 'water') return waterNear; if (STN_M?.src !== G.stations) { STN_M = new Map(G.stations.map(s => [s.id, s])); STN_M.src = G.stations; } return STN_M.get(id); };
 let atlas = null, atlasImg = null;
 let PET_AT = null, petImg = null;
-fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTimeout(() => { const im = new Image(); im.onload = () => { petImg = im; }; im.src = 'assets/pets.webp?v=8'; }, 3500); }).catch(() => { });
+fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
+// 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login
+let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAsked = true; const im = new Image(); im.onload = () => { petImg = im; }; im.onerror = () => { petAsked = false; }; im.src = 'assets/pets.webp?v=8'; } return petImg; };
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
-const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v58').then(r => r.json()).then(j => {
+const HALF_ATLAS = TOUCH_UI || IOS || LITE;
+const AV = 'v69';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v58';
+  atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV;
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -10964,7 +12002,7 @@ function bldPump() {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
     bldBusy++; const done = ok => { bldBusy--; if (ok) e.ok = true; else e.bad = true; bldPump(); };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=12`;
+    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=${AV}`;
   }
 }
 function bldImg(name) {
@@ -10975,11 +12013,11 @@ function bldImg(name) {
 if (HALF_ATLAS) setInterval(() => { for (const [k, e] of BLDI) if (bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh) {
-  const bi = HALF_ATLAS && SHARP_OK(name, s) && bldImg(name);
+  const bi = HALF_ATLAS && SHARP_OK(name, s) && bldImg(name); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // 📱 with the half atlas, the ground/floor textures come from a small full-size sheet so lawns and floors stay sharp
-if (HALF_ATLAS) fetch('assets/atlas_tex.json?v=v41').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=v41'; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+if (HALF_ATLAS) fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
@@ -11053,10 +12091,18 @@ function tex(name, tx, ty, px, py) {
 }
 // your own house: the floor / wallpaper picked for this storey (wd.houses[i][14] = { storey: [floor, wall] })
 // shop / home-menu preview of a floor (the real floor texture) or a wallpaper (its colour and pattern)
+// 🎨 gang HQ floor / wallpaper: the house styles, bought with the gang bank (server/gstyle.js: boss buys, boss/vice switch)
+function gStyleBox(g) {
+  const sec = (fl, defs, mine, cur) => Object.entries(defs).map(([id, d]) => { const has = !d.price || mine.includes(id), on = cur === id || !cur && !d.price, pr = d.price * (g.stMul || 2);
+    return `<div class="look fcard ${on ? 'on' : ''}">${styleThumb(fl, id)}<small>${esc(d.name)}</small>${on ? '<em>✅ ใช้อยู่</em>' : has ? B('ใช้ลายนี้', { fn: 'gang', op: 'gdstyle', w: fl ? 'fl' : 'wl', id }, '', g.role === 'mem') : B(money(pr), { fn: 'gang', op: 'gdstyle', w: fl ? 'fl' : 'wl', id }, 'good', g.role !== 'boss' || g.bank < pr)}</div>`; }).join('');
+  return `<div class="sub">เปลี่ยนพื้นและผนังในฐานแก๊ง · ซื้อด้วยเงินคลังแก๊ง (หัวหน้าซื้อ · หัวหน้า/รองสลับลายได้) · ซื้อครั้งเดียวใช้ได้ตลอด · คลัง ${money(g.bank)}</div>
+    <div class="secT">🟫 พื้น</div><div class="looks rshop">${sec(true, G.shop.hfloors, g.gfl || [], g.gst?.[0])}</div><div class="secT">🎨 ผนัง</div><div class="looks rshop">${sec(false, G.shop.hwalls, g.gwl || [], g.gst?.[1])}</div>`;
+}
 function styleThumb(isFloor, id) {
   if (isFloor) return `<canvas class="fspr" data-spr="${id}" width="96" height="80"></canvas>`;
   const w = G.shop.hwalls[id]; return `<div class="wallSw ${w.pat || ''}" style="--c:${w.c};--d:${shade(w.c, -.3)};--e:${shade(w.c, -.18)}"></div>`;
 }
+const ghqSt = (rm, i) => HQS.find(h => h.sl === rm.gs)?.st?.[i];   // 🎨 the gang's chosen floor (0) / wallpaper (1) for its HQ room
 const houseStyle = rm => wd?.houses?.[rm.house]?.[14]?.[rm.floor || 1] || ['fl_wood', 'cream'];
 function wallPat(w, px, py, S, tx) {          // brick / wood plank / damask texture over the wallpaper (upper band + wall, above the wainscot)
   const top = py - TS, h = TS * 1.58; ctx.save(); ctx.beginPath(); ctx.rect(px, top + TS * .1, S, h - TS * .1); ctx.clip();
@@ -11066,10 +12112,10 @@ function wallPat(w, px, py, S, tx) {          // brick / wood plank / damask tex
   else if (w.pat === 'damask') { ctx.fillStyle = shade(w.c, .25); for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { const cx = px + (c + .5 + (r % 2) * .5) * TS / 2, cy = top + (r + .5) * TS * .4; ctx.beginPath(); ctx.moveTo(cx, cy - TS * .1); ctx.lineTo(cx + TS * .07, cy); ctx.lineTo(cx, cy + TS * .1); ctx.lineTo(cx - TS * .07, cy); ctx.fill(); } }
   ctx.restore();
 }
-const FLOOR = { condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', police: 'fl_concrete', office: 'fl_carpet_blue', market: 'fl_beige', warehouse: 'fl_concrete', rider: 'fl_stone', dealer: 'fl_white', toolshop: 'fl_concrete',
+const FLOOR = { mayorhome: 'fl_mhmarble', condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', police: 'fl_concrete', office: 'fl_carpet_blue', market: 'fl_beige', warehouse: 'fl_concrete', rider: 'fl_stone', dealer: 'fl_white', toolshop: 'fl_concrete',
   restaurant: 'fl_checker', kitchen: 'fl_bluecheck', hospital: 'fl_mint', school: 'fl_tatami', bank: 'fl_marble', house: 'fl_wood', cstore: 'fl_white', petshop: 'fl_yellow',
   bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', adminroom: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate' };
-const WALL = { condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
+const WALL = { mayorhome: '#f3ead6', condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
   restaurant: '#e9cfa4', kitchen: '#f3f3f3', hospital: '#e6f1f6', school: '#cfe0c4', bank: '#efe2bb', house: '#ecd2b2', cstore: '#e4efe9', petshop: '#f6e6c8',
   furnshop: '#d9c2a0', barber: '#d7ebef', plantshop: '#cfe3bf', casino: '#6a2233', arcade: '#2f2a5c', adminroom: '#2f2a5c', inn: '#e8d4b0', bar: '#7a4630', bakery: '#fbe1dc', gym: '#a3acb4', jail: '#8c9096' };
 // every shop its own wall texture too (they all looked like the same plain grey wall)
@@ -11079,6 +12125,36 @@ function under(tx, ty) {
   return '.';
 }
 const depthCache = new Map(); let drawArea = null;
+// 🌊 water: one pixel per tile (colour by depth), stretched with smoothing = shallow-to-deep blends smoothly instead of
+// square steps. Built once per area; land pixels hold the shallow colour so the shore side is the lightest.
+const inTXA = (tx, ty) => { if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null; return !!TXA && tx >= TXA.x && ty >= TXA.y && tx < TXA.x + TXA.w && ty < TXA.y + TXA.h; };
+let WCV = null;
+function waterCv(A) {
+  if (WCV?.id === A.id) return WCV.c;
+  const c = document.createElement('canvas'); c.width = A.w; c.height = A.h;
+  const g = c.getContext('2d'), d = g.createImageData(A.w, A.h), P = [[96, 190, 232], [74, 166, 222], [60, 146, 212], [50, 128, 198], [42, 112, 184]];
+  for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const tx = x + A.x, ty = y + A.y, col = G.map.tiles[ty]?.[tx] === 'w' ? P[waterDepth(tx, ty)] : [128, 208, 238], i = (y * A.w + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); WCV = { id: A.id, c }; return c;
+}
+// paint the smooth water for tiles [tx0..tx1) x [ty0..ty1) at (px, py) (one tile of margin so the blend has no seams)
+function waterPaint(A, tx0, ty0, tx1, ty1, px, py) {
+  const ax = Math.max(A.x, tx0 - 1), ay = Math.max(A.y, ty0 - 1), bx = Math.min(A.x + A.w, tx1 + 1), by = Math.min(A.y + A.h, ty1 + 1); if (bx <= ax || by <= ay) return;
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(waterCv(A), ax - A.x, ay - A.y, bx - ax, by - ay, px + (ax - tx0) * TS, py + (ay - ty0) * TS, (bx - ax) * TS, (by - ay) * TS);
+  ctx.imageSmoothingEnabled = sm;
+}
+function waterLayer(A, x0, y0, x1, y1, X, Y, tm) {
+  let any = false; for (let ty = y0; ty <= y1 && !any; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') { any = true; break; }
+  if (!any || ECO && FX_LOW) return;
+  // ✨ sparkles that come and go, soft drifting ripple lines (a few per screen; deep water sparkles more)
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    if (G.map.tiles[ty][tx] !== 'w') continue;
+    const px = tx * TS + X, py = ty * TS + Y, dep = waterDepth(tx, ty), hv = hash(tx, ty), ph = Math.sin(tm * 1.5 + tx * .9 + ty * 1.7);
+    if (hv < .5) { ctx.fillStyle = `rgba(255,255,255,${.12 + .08 * ph})`; ctx.beginPath(); ctx.ellipse(px + TS * (.45 + ph * .12), py + TS * (.35 + hv * .4), TS * .2, Math.max(1, TS / 30), 0, 0, 7); ctx.fill(); }
+    if (dep >= 1 && hv > .72) { const sp = (tm * .9 + hash(ty, tx) * 7) % 5; if (sp < 1) { const a = Math.sin(sp * Math.PI), sx = px + TS * hash(tx + 7, ty), sy = py + TS * hash(tx, ty + 7), r = TS * .09 * a;
+      ctx.fillStyle = `rgba(255,255,240,${.85 * a})`; ctx.fillRect(sx - r, sy - .6, r * 2, 1.2); ctx.fillRect(sx - .6, sy - r, 1.2, r * 2); } }   // a twinkle: a little 4-point star
+  }
+}
 function waterDepth(tx, ty) {
   const k = ty * 4096 + tx; let d = depthCache.get(k); if (d !== undefined) return d;
   d = 4; const A = drawArea; if (!A || tx < A.x || ty < A.y || tx >= A.x + A.w || ty >= A.y + A.h) return 4;   // open sea past the map edge
@@ -11110,12 +12186,16 @@ function groundChunk(A, cx, cy) {
   if (oc && gBuilt >= 2) return oc;   // the sun moved: keep the last piece a moment, a couple are redrawn each frame
   gBuilt++;
   c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * DPR);
-  const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
+  const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
   ctx = g;
   try {
-    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || ECO) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
+    let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
+    if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
+    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
+    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) groundDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
+    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) shoreCut(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
   } finally { ctx = mainCtx; }
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
   if (oc) { gCache.delete(old); oc.width = oc.height = 0; }
@@ -11125,7 +12205,7 @@ function groundChunk(A, cx, cy) {
 }
 let bakeBuf = null;
 function bakeShadows(g, W, A, tx0, ty0, h) {
-  const sa = silhouettes(); if (!sa) return;
+  if (!atlasImg) return;
   const off = clamp((h - 12) / 6, -1.2, 1.2), k = 0.45 - off * 0.75, d = 0.32 + Math.abs(off) * 0.28, day = 1 - nightAt(h) / 0.55;   // same sun as the live shadows had
   if (!bakeBuf) bakeBuf = document.createElement('canvas');
   if (bakeBuf.width !== W) bakeBuf.width = bakeBuf.height = W;
@@ -11138,7 +12218,7 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
     const s = atlas.sprites[name]; if (!s || FLAT.test(name)) return;
     const w = s[2] / atlas.tile * TS, hh = s[3] / atlas.tile * TS; if (hh < TS * .7) return;
     b.setTransform(DPR, 0, -k * DPR, -d * DPR, (cx - tx0) * TS * DPR, (by - ty0) * TS * DPR);
-    b.drawImage(sa, s[0], s[1], s[2], s[3], -w / 2, -hh, w, hh); n++;
+    const sa = silOf(s); if (sa) b.drawImage(sa, -w / 2, -hh, w, hh); n++;
   };
   for (const e of G.map.buildings) one(e.sprite, e.x + e.w / 2, e.y + e.h + .02);
   for (const p of G.props) if (!p.z && !p.until && !p.open && !p.rg && !GROUND_PROP.test(p.s)) one(p.s, p.x, p.y);   // props that come and go keep no shadow
@@ -11195,14 +12275,14 @@ function drawTile(ch, tx, ty, px, py, tm) {
       return;
     }
     case 'i': { const rm = roomGrid[ty * G.map.w + tx]; if (rm?.rk === 'haunt' && HG_FLOOR.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_FLOOR, (tx % 2) * 48, (ty % 2) * 48, 48, 48, px, py, S, S); return; }
-      if (!tex((rm?.rk === 'house' && houseStyle(rm)[0]) || FLOOR[rm?.rk] || 'fl_wood', tx, ty, px, py)) { ctx.fillStyle = '#b89a78'; ctx.fillRect(px, py, S, S); } return; }
+      if (!tex((rm?.rk === 'house' && houseStyle(rm)[0]) || (rm?.rk === 'ghq' && ghqSt(rm, 0)) || FLOOR[rm?.rk] || 'fl_wood', tx, ty, px, py)) { ctx.fillStyle = '#b89a78'; ctx.fillRect(px, py, S, S); } return; }
     case 'D': { tex('fl_wood', tx, ty, px, py); ctx.fillStyle = 'rgba(160,40,40,.55)'; ctx.fillRect(px + 2, py + TS * .2, TS - 4, TS * .6); return; }
     case '#': {
       const rm = roomGrid[ty * G.map.w + tx];
-      if (rm && (hk === 'back' || !hk && ty === rm.y && tx > rm.x && tx < rm.x + rm.w - 1)) {
+      if (rm && (hk === 'back' || !hk && ty === rm.y && tx > rm.x && tx < rm.x + rm.w - 1 || rm.rk === 'ghq' && ghqSt(rm, 1) && tileAt(tx, ty + 1) === 'i')) {   // 🎨 a gang HQ's wall sits inside its slot: the row above the floor
         // back wall: wallpaper with a faint pattern, a chair rail, a darker wainscot and a skirting board
         if (rm.rk === 'haunt' && HG_WALL.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_WALL, (tx % 4) * 24, 0, 24, 96, px, py - TS, S, TS * 2); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(px, py + TS * .9, S, TS * .1); return; }   // 🏚️ painted teak planks
-        const hw = rm.rk === 'house' ? G.shop.hwalls?.[houseStyle(rm)[1]] : rm.rk === 'haunt' ? { c: '#5b3f2c', pat: 'plank' } : null, c = hw?.c || WALL[rm.rk] || '#dddddd';   // 🏚️ the haunted house: old dark teak planks
+        const hw = rm.rk === 'house' ? G.shop.hwalls?.[houseStyle(rm)[1]] : rm.rk === 'ghq' && ghqSt(rm, 1) ? G.shop.hwalls?.[ghqSt(rm, 1)] : rm.rk === 'haunt' ? { c: '#5b3f2c', pat: 'plank' } : null, c = hw?.c || WALL[rm.rk] || '#dddddd';   // 🏚️ the haunted house: old dark teak planks
         // the back wall stands taller than one tile: an upper band (with a cornice) above the room
         ctx.fillStyle = shade(c, .05); ctx.fillRect(px, py - TS, S, S);
         ctx.fillStyle = 'rgba(255,255,255,.10)'; for (let i = 0; i < 4; i++) ctx.fillRect(px + i * TS / 4 + TS / 8 - 1, py - TS + TS * .2, 2, TS * .8);
@@ -11249,6 +12329,9 @@ function drawBuildingSprite(b, X, Y) {
     ctx.font = `${Math.round(TS * .7)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🌱', x0 + b.w * TS / 2, y0 + b.h * TS / 2);
     return;
   }
+  const s = atlas && atlasImg && atlas.sprites[sp], cx = (b.x + b.w / 2) * TS + X, by = (b.y + b.h + .02) * TS + Y;
+  if (s && !drawArea?.kind?.startsWith?.('room')) softShadow(cx, by - TS * .1, b.w * TS * .56, TS * .45, .3);   // the building's foot on the ground
+  if (s && !FX_LOW && spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y)) { const w = s[2] / atlas.tile * TS, h = s[3] / atlas.tile * TS; bldShade(s, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h)); return; }
   if (!spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y)) { ctx.fillStyle = '#8a7a6a'; ctx.fillRect(b.x * TS + X, b.y * TS + Y, b.w * TS, b.h * TS); }
 }
 function drawBuildingSign(b, X, Y) {
@@ -11298,21 +12381,101 @@ function edgeCanvas(kind) {
     lin(TS * .25, [[0, 'rgba(0,0,0,0)'], [.3, 'rgba(0,0,0,.08)'], [1, 'rgba(0,0,0,0)']]);
   } else if (kind === 'grassOver' || kind === 'grassSand') {   // grass spilling over a paved/sandy edge: soft, ragged
     lin(TS * .28, SNOW ? [[0, 'rgba(110,130,160,.28)'], [1, 'rgba(110,130,160,0)']] : kind === 'grassOver' ? [[0, 'rgba(20,50,10,.38)'], [1, 'rgba(20,50,10,0)']] : [[0, 'rgba(80,140,40,.55)'], [1, 'rgba(80,140,40,0)']]);
-    let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-    for (let x = 0; x < S; x += px) {
-      const h = px * (1 + Math.floor(rnd() * 3));
-      g.fillStyle = SNOW ? (rnd() < .5 ? '#eef3f9' : '#dfe7f1') : rnd() < .5 ? '#5da535' : '#4c912a'; g.fillRect(x, 0, px, h);
-      if (rnd() < .3) { g.fillStyle = SNOW ? '#ffffff' : '#76bf45'; g.fillRect(x, h - px, px, px); }
-    }
+    // a soft wavy lip (repeats exactly every tile, so neighbours join up): no more stair-step pixel columns
+    const f = x => px * 2 + px * 1.1 * Math.sin(x / S * Math.PI * 4) + px * .25 * Math.sin(x / S * Math.PI * 6 + 1);
+    g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= S; x += 1) g.lineTo(x, f(x)); g.lineTo(S, 0); g.closePath();
+    g.fillStyle = SNOW ? '#e8eef7' : '#57a032'; g.fill();
+    g.beginPath(); for (let x = 0; x <= S; x += 1) g.lineTo(x, f(x) - px * .3); g.strokeStyle = SNOW ? 'rgba(255,255,255,.9)' : 'rgba(130,200,80,.8)'; g.lineWidth = Math.max(1, px * .6); g.stroke();
   } else if (kind === 'shore') {        // water next to land: a light shallow band with a foam line at the edge
     lin(TS * .42, [[0, 'rgba(170,230,240,.55)'], [.35, 'rgba(120,200,230,.25)'], [1, 'rgba(120,200,230,0)']]);
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 0, S, Math.max(2, px));
-    let r = 3; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-    for (let x = 0; x < S; x += px * 2) if (rnd() < .45) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x, px * (1 + Math.floor(rnd() * 3)), px * 2, px); }
+    // (the foam line itself is drawn along the wavy coast by shoreCut)
   } else if (kind === 'grassLift') {    // grass next to a lower surface: a light rim so the lawn reads as raised
     lin(TS * .14, [[0, 'rgba(255,255,220,.22)'], [1, 'rgba(255,255,220,0)']]);
   }
   return EDGE[kind] = c;
+}
+// 🏖️ the coast: land next to water gets a wavy edge (cut away, so the smooth water shows) with a foam line, and its outer
+// corners rounded off. Baked into the ground pieces once: costs nothing per frame. The wave follows world position, so tiles join.
+function shoreCut(tx, ty, px, py) {
+  const m = MAT(tileAt(tx, ty)); if (!m || inTXA(tx, ty)) return;
+  if (m === 'water') {   // inner corner (land on two touching sides): fill it with that land, rounded, so the coast has no stair steps
+    const S = TS, r = TS * .42, fw = Math.max(1.5, TS * .055), land = SIDES.map(([dx, dy]) => { const c = tileAt(tx + dx, ty + dy), k = MAT(c); return k && k !== 'water' && k !== 'road' ? c : null; });
+    for (let d = 0; d < 4; d++) {
+      const a = land[d], b = land[(d + 1) % 4]; if (!a || !b) continue;
+      const [ix, iy] = [[-1, 1], [-1, -1], [1, -1], [1, 1]][d], cx = px + (ix < 0 ? S : 0), cy = py + (iy > 0 ? 0 : S);   // corner between side d and d+1, and the way into the tile
+      const ox = cx + ix * r, oy = cy + iy * r, aA = Math.atan2(0, -ix), aB = Math.atan2(-iy, 0); let df = aB - aA; while (df > Math.PI) df -= 2 * Math.PI; while (df <= -Math.PI) df += 2 * Math.PI;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, oy); ctx.arc(ox, oy, r, aA, aB, df < 0); ctx.closePath(); ctx.clip();
+      drawTile(a, tx, ty, px, py, 0); ctx.restore();
+      ctx.beginPath(); ctx.arc(ox, oy, r + fw * .3, aA, aB, df < 0); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
+    }
+    return;
+  }
+  const w = SIDES.map(([dx, dy]) => tileAt(tx + dx, ty + dy) === 'w'); if (!w.some(Boolean)) return;
+  const S = TS, r = TS * .42, fw = Math.max(1.5, TS * .055);
+  const U = (d, x) => d === 0 ? tx * S + x : d === 1 ? ty * S + x : d === 2 ? (tx + 1) * S - x : (ty + 1) * S - x;   // along-the-coast world position
+  const f = u => S * .06 + S * .045 * Math.sin(u / S * 2.4) + S * .025 * Math.sin(u / S * 5.7 + 1);
+  const waterUnder = () => { ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); waterPaint(drawArea, tx, ty, tx + 1, ty + 1, px, py); ctx.restore(); };   // the water as it is under this tile (clip kept)
+  ctx.save(); ctx.translate(px + S / 2, py + S / 2);
+  for (let d = 0; d < 4; d++) {
+    ctx.save(); ctx.rotate(d * Math.PI / 2); ctx.translate(-S / 2, -S / 2);
+    if (w[d]) {
+      const curve = () => { for (let x = 0; x <= S; x += 2) ctx.lineTo(x, f(U(d, x))); };
+      ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); curve(); ctx.lineTo(S, 0); ctx.closePath(); ctx.clip(); waterUnder(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(0, f(U(d, 0))); curve(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
+      ctx.beginPath(); for (let x = 0; x <= S; x += 2) ctx.lineTo(x, f(U(d, x)) + fw * 1.4); ctx.strokeStyle = 'rgba(60,40,20,.12)'; ctx.lineWidth = fw; ctx.stroke();   // wet dark band on the land
+    }
+    if (w[d] && w[(d + 1) % 4]) {   // outer corner (water on this side and the next): round it
+      ctx.save(); ctx.beginPath(); ctx.moveTo(S - r, 0); ctx.lineTo(S, 0); ctx.lineTo(S, r); ctx.arc(S - r, r, r, 0, -Math.PI / 2, true); ctx.closePath(); ctx.clip(); waterUnder(); ctx.restore();
+      ctx.beginPath(); ctx.arc(S - r, r, r - fw * .3, 0, -Math.PI / 2, true); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// 🌼 a little life on the lawns: a few tiny flowers, pebbles and grass tufts (snow: soft drifts and glints). Baked, ~1 tile in 5.
+// 🛣️ streets that look used: hairline cracks, oil stains and patched asphalt on roads; cracks, fallen leaves and damp
+// patches on pavements. Baked with the ground, ~1 tile in 6.
+function streetDeco(road, tx, ty, px, py) {
+  const hv = hash(tx * 5 + 3, ty * 7 + 1); if (hv > .17) return;
+  const q = i => hash(tx * 13 + i, ty * 17 + i * 5), S = TS, kind = Math.floor(q(0) * 3), x = px + S * (.2 + .6 * q(1)), y = py + S * (.2 + .6 * q(2));
+  if (kind === 0) {   // a crack: a few kinked hairlines
+    ctx.strokeStyle = road ? 'rgba(15,15,25,.45)' : 'rgba(70,60,50,.35)'; ctx.lineWidth = Math.max(1, S / 40); ctx.beginPath(); ctx.moveTo(x, y);
+    let cx = x, cy = y, a = q(3) * 6.28; for (let i = 0; i < 4; i++) { a += (q(i + 4) - .5) * 1.4; cx += Math.cos(a) * S * .12; cy += Math.sin(a) * S * .12; ctx.lineTo(cx, cy); if (i === 1) { ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a + 1) * S * .08, cy + Math.sin(a + 1) * S * .08); ctx.moveTo(cx, cy); } }
+    ctx.stroke();
+  } else if (kind === 1) {   // road: an oil stain · pavement: a damp patch
+    ctx.fillStyle = road ? 'rgba(10,8,20,.22)' : 'rgba(60,70,90,.13)'; ctx.beginPath(); ctx.ellipse(x, y, S * (.16 + q(5) * .1), S * (.09 + q(6) * .05), q(7) * 3, 0, 7); ctx.fill();
+    if (road) { ctx.fillStyle = 'rgba(140,90,200,.08)'; ctx.beginPath(); ctx.ellipse(x - S * .03, y - S * .02, S * .08, S * .04, q(7) * 3, 0, 7); ctx.fill(); }   // the oily rainbow sheen
+  } else if (road) {   // a patched square of newer asphalt
+    const w = S * (.25 + q(8) * .2), h = S * (.18 + q(9) * .15); ctx.fillStyle = 'rgba(25,25,35,.25)'; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+  } else if (!SNOW) {   // fallen leaves
+    for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(x + (q(i + 10) - .5) * S * .4, y + (q(i + 13) - .5) * S * .3); ctx.rotate(q(i + 16) * 6.28); ctx.fillStyle = ['#c98a3a', '#d9a441', '#9c6b2f'][i]; ctx.beginPath(); ctx.ellipse(0, 0, S * .05, S * .025, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  }
+}
+function groundDeco(tx, ty, px, py) {
+  const c0 = tileAt(tx, ty);
+  if ((c0 === '=' && !zebraAt(tx, ty) || ',ckp'.includes(c0) && c0) && !inTXA(tx, ty) && !roomGrid[ty * G.map.w + tx]) return streetDeco(c0 === '=', tx, ty, px, py);
+  if (MAT(tileAt(tx, ty)) !== 'grass' || !'.f'.includes(tileAt(tx, ty)) || inTXA(tx, ty) || roomGrid[ty * G.map.w + tx]) return;
+  const hv = hash(tx * 3 + 1, ty * 5 + 2); if (hv > .2) return;
+  const q = i => hash(tx * 7 + i, ty * 11 + i * 3), S = TS, kind = Math.floor(q(0) * 3), n = 2 + Math.floor(q(1) * 3);
+  for (let i = 0; i < n; i++) {
+    const x = px + S * (.15 + .7 * q(i + 2)), y = py + S * (.15 + .7 * q(i + 9)), z = S * (.03 + .02 * q(i + 4));
+    if (SNOW) {
+      if (kind < 2) { ctx.fillStyle = 'rgba(150,165,215,.35)'; ctx.beginPath(); ctx.ellipse(x, y + z * .8, z * 3, z * 1.1, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fbfdff'; ctx.beginPath(); ctx.ellipse(x, y, z * 2.6, z * 1.1, 0, 0, 7); ctx.fill(); }
+      else { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fillRect(x - z, y - .5, z * 2, 1); ctx.fillRect(x - .5, y - z, 1, z * 2); }
+    } else if (kind === 0) {   // flowers
+      const col = ['#fff6e0', '#ffd84a', '#ff9bc0', '#c9a6ff'][Math.floor(q(i + 6) * 4)];
+      ctx.fillStyle = 'rgba(40,80,20,.35)'; ctx.fillRect(x - .5, y, 1, z * 2);
+      ctx.fillStyle = col; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x + Math.cos(k * 1.57) * z * .8, y + Math.sin(k * 1.57) * z * .8, z * .7, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#f5a623'; ctx.beginPath(); ctx.arc(x, y, z * .45, 0, 7); ctx.fill();
+    } else if (kind === 1) {   // pebbles
+      ctx.fillStyle = 'rgba(40,30,70,.25)'; ctx.beginPath(); ctx.ellipse(x + z * .3, y + z * .5, z * 1.5, z * .8, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#9a9488'; ctx.beginPath(); ctx.ellipse(x, y, z * 1.4, z * .9, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,250,230,.6)'; ctx.beginPath(); ctx.ellipse(x - z * .4, y - z * .3, z * .5, z * .3, 0, 0, 7); ctx.fill();
+    } else {   // a grass tuft
+      ctx.strokeStyle = q(i + 5) < .5 ? '#3f8a24' : '#6cb53c'; ctx.lineWidth = Math.max(1, S / 28); ctx.beginPath();
+      for (let k = -1; k <= 1; k++) { ctx.moveTo(x + k * z, y + z * 1.5); ctx.quadraticCurveTo(x + k * z * 1.2, y, x + k * z * 2, y - z * 1.6); } ctx.stroke();
+    }
+  }
 }
 function edgeDraw(kind, side, px, py) {
   const c = edgeCanvas(kind), S = c.width;
@@ -11334,16 +12497,17 @@ function drawEdges(tx, ty, px, py) {
   }
 }
 // cast shadows: every standing sprite is drawn once as a black silhouette, sheared along the sun direction
-let shadowAtlas = null, shadowBuf = null;
-function silhouettes() {
-  if (shadowAtlas || !atlasImg) return shadowAtlas;
-  const c = document.createElement('canvas'); c.width = atlasImg.width; c.height = atlasImg.height;
-  const g = c.getContext('2d'); g.drawImage(atlasImg, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-  return shadowAtlas = c;
+// (one small silhouette per sprite, made when first needed: a black copy of the whole atlas was +47 MB on phones, +188 MB on PC)
+let silMap = new WeakMap(), shadowBuf = null;
+function silOf(s) {
+  let c = silMap.get(s); if (c || !atlasImg) return c || null;
+  c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s[2])); c.height = Math.max(1, Math.round(s[3]));
+  const g = c.getContext('2d'); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1e1650'; g.fillRect(0, 0, c.width, c.height);   // cool deep indigo, not black
+  silMap.set(s, c); return c;
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
-  chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); shadowAtlas = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadeMap = new WeakMap(); WCV = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
@@ -11359,7 +12523,7 @@ cv.addEventListener('contextrestored', gfxRecover);
 const FLAT = /^(f_rug|flowerbed|fl_|g_|pond|grass_tuft|manhole|puddle|tuft)/;
 const GROUND_PROP = /^(manhole|puddle|tuft|grass_tuft|rp_mud|w_lotus2?|w_krathong|w_lantern)$/;
 function drawCastShadows(ents, X, Y, night) {
-  const sa = silhouettes(); if (!sa) return;
+  if (!atlasImg) return;
   const day = 1 - night / 0.55; if (day < 0.05) return;
   const h = hourNow(), off = clamp((h - 12) / 6, -1.2, 1.2);
   const k = 0.45 - off * 0.75, d = 0.32 + Math.abs(off) * 0.28;      // morning: long shadows to the right; evening: to the left
@@ -11373,7 +12537,7 @@ function drawCastShadows(ents, X, Y, night) {
     if (hh < TS * .7) return;
     const ox = (cx * TS + X) * DPR, oy = (by * TS + Y) * DPR;
     g.setTransform(DPR, 0, -k * DPR, -d * DPR, ox, oy);
-    g.drawImage(sa, s[0], s[1], s[2], s[3], -w / 2, -hh, w, hh);   // the sprite's top is sheared down and sideways, away from its base
+    { const sa = silOf(s); if (sa) g.drawImage(sa, -w / 2, -hh, w, hh); }   // the sprite's top is sheared down and sideways, away from its base
   };
   for (const [, kind, e] of ents) {   // buildings, trees and props are baked into the ground (groundChunk)
     if (kind === 5) { const [n, sc] = carSprite(e); one(n, e.x, e.y + halfY(e), sc); }
@@ -11394,7 +12558,10 @@ function skyLayer(night, dark, rain) {
   const h = hourNow(), W = Math.ceil(VW * DPR), H = Math.ceil(VH * DPR), q = v => Math.round(v * 40);
   const day = 1 - night / 0.55, gold = clamp(Math.abs(h - 12) / 6, 0, 1);
   const dusk = clamp(1 - Math.abs(h - 18) / 1.6, 0, 1), dawn = clamp(1 - Math.abs(h - 6.2) / 1.3, 0, 1);
-  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark)].join();
+  const gold2 = rain || FX_LOW ? 0 : clamp(1 - Math.abs(h - 16.9) / 1.5, 0, 1);   // 🌇 golden hour (15.4-18.4)
+  // 🌫️ low fog late at night / before dawn / in rain (drawn once into this cached picture, not every frame)
+  const fog = FX_LOW ? 0 : rain ? .7 : 0;   // (the late-night fog made the town look hazy/washed out: rain only now, 10 Dec)
+  const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark), q(fog), q(gold2), h < 12 ? 1 : 0].join();
   if (key === skyKey && skyCv) return skyCv;
   skyKey = key; if (!skyCv) skyCv = document.createElement('canvas');
   if (skyCv.width !== W || skyCv.height !== H) { skyCv.width = W; skyCv.height = H; }
@@ -11419,11 +12586,22 @@ function skyLayer(night, dark, rain) {
   // deep night: cool moonlight vignette so the middle of the screen stays readable
   if (night > .25) { const k = (night - .25) / .3, v = g.createRadialGradient(VW / 2, VH * .55, Math.min(VW, VH) * .25, VW / 2, VH * .55, Math.hypot(VW, VH) * .6); v.addColorStop(0, 'rgba(60,90,180,0)'); v.addColorStop(1, `rgba(4,8,30,${.32 * k})`); g.fillStyle = v; g.fillRect(0, 0, VW, VH); }
   if (dark > 0.01) { g.fillStyle = `rgba(8,12,48,${dark})`; g.fillRect(0, 0, VW, VH); }
+  // 🎨 one palette for the whole town: warm light from above, cool shade below, laid over everything (buildings drawn in
+  // different colours sit together). Part of this cached picture: free per frame (a soft-light pass cost ~25% more drawing)
+  if (!FX_LOW && day > .05) { const gr = g.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, `rgba(255,190,130,${.09 * day})`); gr.addColorStop(.55, 'rgba(210,170,200,0)'); gr.addColorStop(1, `rgba(110,120,210,${.1 * day})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
+  // ☀️ sun glow: a warm light leak from the sun's side of the sky (same side as the shadows' lean: morning left, afternoon right)
+  if (!rain && !FX_LOW && day > .3) { const sx = h < 12 ? 0 : VW, r = Math.hypot(VW, VH) * .7, gr = g.createRadialGradient(sx, 0, 0, sx, 0, r); gr.addColorStop(0, `rgba(255,236,190,${.28 * day})`); gr.addColorStop(.35, `rgba(255,214,150,${.1 * day})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; }
+  // 🌇 golden hour: low warm light pouring in from the sun's side (right, the afternoon side), honey tint over the town
+  if (gold2 > .02) { const gr = g.createLinearGradient(VW, VH * .2, 0, VH * .8); gr.addColorStop(0, `rgba(255,190,90,${.34 * gold2})`); gr.addColorStop(.5, `rgba(255,160,80,${.1 * gold2})`); gr.addColorStop(1, 'rgba(255,150,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(255,165,60,${.08 * gold2})`; g.fillRect(0, 0, VW, VH); }
+  // 🌧️ rain grade: cool teal over everything, a bit greyer at the top (wet sky), cleaner at the bottom
+  if (rain && !FX_LOW) { const gr = g.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, 'rgba(70,110,130,.22)'); gr.addColorStop(1, 'rgba(20,90,110,.12)'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
+  if (fog > .02) { const gr = g.createLinearGradient(0, VH * .45, 0, VH); gr.addColorStop(0, 'rgba(200,210,225,0)'); gr.addColorStop(.6, `rgba(190,200,220,${.05 * fog})`); gr.addColorStop(1, `rgba(195,205,225,${.13 * fog})`); g.fillStyle = gr; g.fillRect(0, VH * .45, VW, VH * .55); }
   return skyCv;
 }
 function drawSky(night, dark, rain) {
   const c = skyLayer(night, dark, rain);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0);
+  ctx.restore();
 }
 // slow light shafts in the daytime (a few thin shapes, drawn live: they drift)
 function drawShafts(t, night) {
@@ -11452,6 +12630,95 @@ function glowImg(rgb, rx, ry = rx, stops = [[0, 1], [1, 0]]) {
 }
 // draw a glow centred on (px, py) in screen units (placed in whole device pixels; callers wrap it in save/restore)
 const glowAt = (img, px, py, a) => { if (a <= 0.003) return; ctx.globalAlpha = Math.min(1, a); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img, Math.round(px * DPR - img.width / 2), Math.round(py * DPR - img.height / 2)); };
+const SHI = new Map();   // the shadow pictures: own cache (sharing the lights' one pushed lamps out = redrawn every frame)
+function shImg(rx, ry) {
+  const k = rx + 'x' + ry + '|' + DPR; let c = SHI.get(k); if (c) return c; if (SHI.size > 150) SHI.clear();
+  c = document.createElement('canvas'); c.width = Math.max(2, Math.round(rx * 2 * DPR)); c.height = Math.max(2, Math.round(ry * 2 * DPR));
+  const g = c.getContext('2d'); g.scale(c.width / 2, c.height / 2); const gr = g.createRadialGradient(1, 1, 0, 1, 1, 1); gr.addColorStop(0, 'rgba(28,20,72,1)'); gr.addColorStop(.45, 'rgba(32,24,82,.75)'); gr.addColorStop(1, 'rgba(40,30,96,0)');   // hue-shifted: shadows lean blue-purple, not grey
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 2); SHI.set(k, c); return c;
+}
+// 🏠 chimney smoke: soft puffs rising from homes someone lives in, drifting with the wind (one cached puff picture, scaled)
+function drawSmoke(X, Y, t) {
+  if (FX_LOW || !atlas || wd?.ev?.id === 'rain') return;
+  const im = glowImg('238,238,244', 16, 16, [[0, .9], [.6, .45], [1, 0]]), T = t / 1000, gu = gust();
+  for (const b of G.map.buildings) {
+    if (b.house === undefined || !wd?.houses?.[b.house]?.[0]) continue;
+    const s = atlas.sprites[homeSprite(b)]; if (!s) continue;
+    const w = s[2] / atlas.tile * TS, h = s[3] / atlas.tile * TS, cx = (b.x + b.w / 2) * TS + X + w * (hash(b.x, b.y + 1) < .5 ? -.22 : .22), top = (b.y + b.h + .02) * TS + Y - h * .9;
+    if (cx < -TS * 3 || cx > VW + TS * 3 || top < -TS * 3 || top > VH + TS * 2) continue;
+    for (let i = 0; i < 5; i++) {
+      const p = (T * .22 + i / 5 + hash(b.x, b.y)) % 1, r = TS * (.14 + p * .38);
+      const x = cx + Math.sin(T * 1.3 + i * 2 + p * 4) * TS * .12 + p * TS * (.4 + gu * 1.6), y = top - p * TS * 1.9;
+      ctx.globalAlpha = .45 * Math.sin(p * Math.PI) * (1 - p * .4); ctx.drawImage(im, x - r, y - r, r * 2, r * 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+// 🌤️ the sun as the cast shadows see it (same numbers as bakeShadows): k = sideways lean, d = length down, day = strength
+let SUNV = { t: -1e9 };
+function sunVec() {
+  const n = performance.now(); if (n - SUNV.t < 1000) return SUNV;
+  const h = hourNow(), off = clamp((h - 12) / 6, -1.2, 1.2), day = drawArea?.kind === 'room' ? 0 : clamp(1 - nightAt(h) / .55, 0, 1);
+  return SUNV = { t: n, k: .45 - off * .75, d: .32 + Math.abs(off) * .28, day, gold: clamp(1 - Math.abs(h - 16.9) / 1.5, 0, 1) };
+}
+// a person's long shadow on the ground, leaning away from the sun like the trees' and buildings' (a stretched soft blob)
+function sunShadow(px, py, H, w) {
+  const v = sunVec(); if (v.day < .05 || FX_LOW) return;
+  const L = H * Math.hypot(v.k, v.d) * (1 + v.gold * .7), a = Math.atan2(v.d, v.k);
+  ctx.save(); ctx.translate(px, py); ctx.rotate(a); softShadow(L * .45, 0, L * .55, Math.max(w, TS * .2) * .9, .26 * v.day); ctx.restore();
+}
+// 🏛️ the elected mayor: a gold ring on the floor (sparks running round it) and gold flames licking up around them (or their car: car = its half-width in tiles)
+function drawMayorFx(px, py, H, t, car, front) {
+  const rx = TS * (car || .5), ry = rx * (car ? .28 : .34), lo = FX_LOW || ECO, pul = .8 + Math.sin(t / 420) * .2;
+  ctx.save();
+  if (!front) {
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 * pul; ctx.drawImage(glowImg('255,170,40', 24), px - rx * 1.4, py - ry * 1.7, rx * 2.8, ry * 3.4);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.lineWidth = Math.max(3, TS * .085); ctx.strokeStyle = 'rgba(120,70,8,.85)'; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();   // a dark rim so it reads on snow too
+  ctx.lineWidth = Math.max(2, TS * .05); ctx.strokeStyle = `rgb(255,${200 + pul * 30 | 0},70)`; ctx.stroke();
+  ctx.lineWidth = Math.max(1, TS * .018); ctx.strokeStyle = 'rgba(255,248,210,.9)'; ctx.beginPath(); ctx.ellipse(px, py - ry * .06, rx * .97, ry * .9, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+  const sp = glowImg('255,236,160', 8); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < (lo ? 3 : 6); i++) { const a = t / 600 + i * Math.PI * 2 / (lo ? 3 : 6), s = TS * .1; ctx.drawImage(sp, px + Math.cos(a) * rx - s, py + Math.sin(a) * ry - s, s * 2, s * 2); }
+  }
+  // flames: gold-orange tongues rising from the ring, shrinking and fading as they climb (drawn solid so they show on light ground)
+  ctx.globalCompositeOperation = 'source-over';
+  const fl = glowImg('255,150,20', 16, 16, [[0, 1, '255,240,150'], [.35, .9, '255,196,50'], [.7, .45], [1, 0]]), n = lo ? 10 : 22, Hh = car ? TS * 1.1 : H * .85;
+  for (let i = 0; i < n; i++) {
+    const ph = (t / (800 + (i % 4) * 90) + i * .618) % 1, a = i * 2.39996; if (!car && (Math.sin(a) > 0) !== !!front) continue;   // front half after the body, back half behind it
+    const x = px + Math.cos(a) * rx * 1.02 + Math.sin(t / 260 + i) * TS * .05, y = py + Math.sin(a) * ry - ph * Hh * (.7 + (i % 3) * .15);
+    const w = TS * .13 * (1 - ph * .55), h = w * 2.8; ctx.globalAlpha = (1 - ph) * (front ? .6 : .95); ctx.drawImage(fl, x - w, y - h, w * 2, h * 2);
+  }
+  ctx.restore();
+}
+// ☁️ cloud shadows: 3 big soft blue shadows drifting slowly across the town in the daytime (same picture as the contact shadows)
+function drawClouds(X, Y, night) {
+  const day = 1 - night / .55; if (FX_LOW || day < .3 || wd?.ev?.id === 'rain') return;
+  const t = (Date.now() + clockOff) / 1000, Wm = G.map.w * TS, Hm = G.map.h * TS;
+  for (let i = 0; i < 3; i++) {
+    const rx = TS * (5 + i * 1.5), ry = rx * .55, span = Wm + rx * 4;
+    const wx = ((t * TS * .12 * (1 + i * .25) + i * span / 3) % span) - rx * 2, wy = ((hash(i, 99) * Hm + t * TS * .03) % Hm);
+    const px = wx + X, py = wy + Y; if (px < -rx * 2 || px > VW + rx * 2 || py < -ry * 2 || py > VH + ry * 2) continue;
+    softShadow(px, py, rx, ry, .1 * day); softShadow(px + rx * .45, py - ry * .2, rx * .7, ry * .7, .07 * day);
+  }
+}
+// 🌑 soft contact shadow (dark in the middle, fading out): things sit ON the ground instead of floating. Cached pictures
+const softShadow = (px, py, rx, ry, a) => { rx = Math.max(2, Math.round(rx / 2) * 2); ry = Math.max(2, Math.round(ry / 2) * 2); const im = shImg(rx, ry), ga = ctx.globalAlpha; ctx.globalAlpha = ga * a; ctx.drawImage(im, px - rx, py - ry, rx * 2, ry * 2); ctx.globalAlpha = ga; };
+// 🏢 walls: the side turned away from the sun is darker and the foot of the wall darker still (a shaded copy of the sprite, made once per side)
+let shadeMap = new WeakMap();
+function bldShade(s, x, y, w, h) {
+  const hr = hourNow(), day = 1 - nightLevel() / .55; if (day < .05) return;
+  const k = .45 - clamp((hr - 12) / 6, -1.2, 1.2) * .75, side = k >= 0 ? 1 : 0;   // the shadows' lean (bakeShadows): that side is the dark one
+  let m = shadeMap.get(s); if (!m) shadeMap.set(s, m = []);
+  let c = m[side];
+  if (!c) {
+    c = m[side] = document.createElement('canvas'); c.width = Math.max(1, Math.round(s[2])); c.height = Math.max(1, Math.round(s[3]));
+    const g = c.getContext('2d'); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in';
+    const gx = g.createLinearGradient(0, 0, c.width, 0); gx.addColorStop(side, 'rgba(36,26,104,.75)'); gx.addColorStop(side ? .45 : .55, 'rgba(10,14,40,0)'); gx.addColorStop(1 - side, 'rgba(255,232,180,.4)');
+    g.fillStyle = gx; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-atop'; const gy = g.createLinearGradient(0, c.height * .82, 0, c.height); gy.addColorStop(0, 'rgba(30,22,84,0)'); gy.addColorStop(1, 'rgba(26,18,70,.55)'); g.fillStyle = gy; g.fillRect(0, c.height * .82, c.width, c.height * .18);
+  }
+  const ga = ctx.globalAlpha; ctx.globalAlpha = ga * day * clamp(.38 + Math.abs(k) * .35, 0, .65); ctx.drawImage(c, x, y, w, h); ctx.globalAlpha = ga;
+}
 // ---- traffic: cars and buses drive on the left (Thai roads) along fixed routes, turn at corners, keep their distance,
 // take turns at crossings and stop for people. Cosmetic only: they never block anyone.
 const ROUTES = [
@@ -11594,6 +12861,7 @@ function drawCar(c, X, Y) {
   const [name, sc, flip] = carSprite(c), s = atlas && atlasImg && atlas.sprites[name]; if (!s) return;
   const w = s[2] / atlas.tile * TS * sc, h = s[3] / atlas.tile * TS * sc;
   const cx = Math.round(c.x * TS + X), by = Math.round((c.y + halfY(c) * (c.dx ? 1.1 : .9)) * TS + Y);
+  softShadow(cx, by - TS * .12, w * .56, Math.min(h * .5, TS * .34), .45);   // the car sits on the road
   ctx.save(); ctx.translate(cx, by); if (flip) ctx.scale(-1, 1);
   aDraw(name, s, Math.round(-w / 2), Math.round(-h), Math.round(w), Math.round(h)); ctx.restore();
 }
@@ -11605,35 +12873,48 @@ function drawSirens(X, Y) {
     g.addColorStop(0, on ? 'rgba(255,40,40,.75)' : 'rgba(60,110,255,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(px - TS * 1.1, py - TS * 1.1, TS * 2.2, TS * 2.2); }
   ctx.restore();
 }
+// the props that glow, picked out once per props list (scanning every prop 3× per frame with a regex cost phones time at night)
+let LP = { src: null, n: -1 };
+function lightProps() {
+  const ps = G.props || []; if (LP.src === ps && LP.n === ps.length) return;
+  LP = { src: ps, n: ps.length, lamp: ps.filter(p => /^(lamp|o_lamp|o_lantern)/.test(p.s)), flo: ps.filter(p => p.s === 'w_krathong' || p.s === 'w_lantern'), big: ps.filter(p => p.s === 'xb_lighthouse' || p.neon) };
+}
 function drawLights(X, Y, dark) {
+  lightProps();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const glow = (px, py, r, rgb, a) => { if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) return; glowAt(glowImg(rgb, r), px, py, a); };
+  // 🌧️ wet street: each light leaves a long wobbling streak on the wet ground; 🌫️ fog: a wide soft halo round each lamp
+  const rainy = wd?.ev?.id === 'rain', wetFx = rainy && !FX_LOW, fogFx = FX_LOW ? 0 : (rainy ? .22 : 0), fogI = fogFx && glowImg('210,220,255', TS * 3.6);
+  const wetRefl = (px, py, rgb, a) => { if (a > .02) glowAt(glowImg(rgb, TS * .55, TS * 2.1, [[0, 1], [.5, .35], [1, 0]]), px, py, a); };
   // shop doors spill warm light onto the street while they are open
-  for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) glow((b.x + b.w / 2) * TS + X, (b.y + b.h) * TS + Y, TS * 2.2, '255,190,110', dark * .75);
+  for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) { const px = (b.x + b.w / 2) * TS + X, py = (b.y + b.h) * TS + Y; glow(px, py, TS * 2.2, '255,190,110', dark * .75); if (wetFx && px > -100 && px < VW + 100 && py > -100 && py < VH + 200) wetRefl(px, py + TS * 1.6, '255,190,110', dark * .35); }
   // homes with someone living in them have lit windows
-  for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, '255,210,130', dark * .6);
+  const hn = hourNow();
+  for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0] && (hn < 5 ? hn + 24 < 22 + hash(b.x, b.y) * 4 : hn < 22 + hash(b.x, b.y) * 4)) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, '255,210,130', dark * .6);
   // cars: headlights ahead, red tail lights behind
   if (drawArea?.id === 'town') for (const c of traffic) { const px = c.x * TS + X, py = c.y * TS + Y, fx = c.dx * (halfX(c) + .9), fy = c.dy * (halfY(c) + .9); glow(px + fx * TS, py + fy * TS, TS * 1.5, '255,245,200', dark * .85); glow(px - c.dx * halfX(c) * TS, py - c.dy * halfY(c) * TS, TS * .7, '255,50,30', dark * .55); }
   const lampI = glowImg('255,236,170', TS * 2.6, TS * 2.6, [[0, 1], [.18, .85 / 1.2, '255,208,120'], [1, 0, '255,190,100']]), poolI = glowImg('255,200,120', TS * 1.7, TS * 1.7 * .55), tn = performance.now();
-  for (const p of G.props) if (/^(lamp|o_lamp|o_lantern)/.test(p.s)) {
+  for (const p of LP.lamp) {
     const px = p.x * TS + X, py = (p.y - (p.s === 'o_lantern' ? .8 : p.s === 'o_lampball' ? 1.15 : 1.6)) * TS + Y; if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) continue;
     const fl = FX_LOW ? 1 : 1 + Math.sin(tn / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(tn / 61 + p.x) * .025;   // a lamp breathes a little (brighter/dimmer)
-    glowAt(lampI, px, py, dark * 1.2 * fl);
-    glowAt(poolI, px, py + TS * 1.5, dark * .45);   // the pool of light on the ground
+    glowAt(lampI, px, py, dark * .8 * fl);   // (was 1.2: big bright halos washed the night town out, 10 Dec)
+    glowAt(poolI, px, py + TS * 1.5, dark * .38);   // the pool of light on the ground
+    if (wetFx) wetRefl(px + Math.sin(tn / 260 + p.x) * TS * .04, py + TS * 2.2, '255,214,140', dark * .55 * (.8 + Math.sin(tn / 330 + p.y * 2.3) * .2));
+    if (fogFx) glowAt(fogI, px, py, dark * fogFx * .55);
   }
-  for (const p of G.props) if ((p.s === 'w_krathong' || p.s === 'w_lantern') && !(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (FX_LOW ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
-  for (const p of G.props) if (p.s === 'xb_lighthouse' || p.neon) {   // the lighthouse lamp turns slowly, neon signs buzz pink
+  for (const p of LP.flo) if (!(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (FX_LOW ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
+  for (const p of LP.big) {   // the lighthouse lamp turns slowly, neon signs buzz pink
     const px = p.x * TS + X, py = (p.y - (p.z || 0) - (p.neon ? .5 : 1.75 * (p.sc || 1))) * TS + Y;
-    if (p.neon) glow(px, py, TS * 1.6, '255,90,200', dark * (FX_LOW ? .8 : .7 + Math.sin(tn / 90) * .1));
+    if (p.neon) { glow(px, py, TS * 1.6, '255,90,200', dark * (FX_LOW ? .8 : .7 + Math.sin(tn / 90) * .1)); if (wetFx) wetRefl(px, py + TS * 2.4, '255,90,200', dark * .5); }
     else glow(px, py, TS * (2.4 + (FX_LOW ? 0 : Math.sin(tn / 900) * .8)), '255,240,180', dark * 1.1);
   }
   if (drawArea?.id === 'town') {
     // string lights over the town square: bulbs on sagging wires, warm white / pink / blue / green
-    const cols = ['255,236,170', '255,150,200', '150,200,255', '170,255,170'], bI = cols.map(c => glowImg(c, TS * .32));
+    const cols = ['255,236,170', '255,150,200', '150,200,255', '170,255,170'], bI = cols.map(c => glowImg(c, TS * .2));   // small, crisp bulbs (big soft ones read as a blurry haze)
     for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 39.5, 57.5, 39.5], [42.5, 24.5, 57.5, 39.5], [57.5, 24.5, 42.5, 39.5]]) {
       const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / .8);
       for (let i = 0; i <= n; i++) { const t = i / n, px = (x0 + (x1 - x0) * t) * TS + X, py = (y0 + (y1 - y0) * t - 2.2 + Math.sin(Math.PI * t) * .9) * TS + Y;
-        if (px > -50 && py > -50 && px < VW + 50 && py < VH + 50) glowAt(bI[i % 4], px, py, dark * (FX_LOW ? 1 : .85 + Math.sin(tn / 400 + i) * .15)); }
+        if (px > -50 && py > -50 && px < VW + 50 && py < VH + 50) { glowAt(bI[i % 4], px, py, dark * (FX_LOW ? .8 : .65 + Math.sin(tn / 400 + i) * .12)); ctx.fillStyle = `rgba(${cols[i % 4]},${Math.min(1, dark * 1.2)})`; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); } }
     }
     // fireflies drift over the east park and round the lake
     if (!FX_LOW) { const fI = glowImg('200,255,120', TS * .22);
@@ -11650,8 +12931,9 @@ function drawLights(X, Y, dark) {
 const GATE_TO = { field_in: 'field', town_from_field: 'town', temple_in: 'temple', town_from_temple: 'town', farm_in: 'farm', town_from_farm: 'town', housing_in: 'housing', town_from_housing: 'town', park_in: 'park', town_from_park: 'town' };
 function targetOf(key) {
   if (key && typeof key === 'object') return key;
-  if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าอนุสรณ์', area: 'town' };
+  if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าวัด', area: 'town' };
   if (key === 'nbwater') return { x: 72.2, y: 52.6, label: 'ริมทะเลสาบ (ยืนริมน้ำแล้วกดปุ่มใหญ่)', area: 'town' };   // 🌱 where a newcomer fishes: the lake edge they were born at (server D.NB_SPAWN) (the lake's own fishing spot)
+  if (key === 'lotto') return { x: LTS.x, y: LTS.y, label: 'คนขายลอตเตอรี่', area: 'town' };   // 🎫 walks round the fountain: aim at where he is now
   if (key && key[0] === 'p' && /^p\d+$/.test(key)) { const p = P.get(+key.slice(1)); return p && { player: p.id, label: p.name }; }
   const s = STN(key); return s && { x: s.x, y: s.y, label: s.label, area: s.area };
 }
@@ -11734,7 +13016,7 @@ function openMap(mapId, keepScroll) {
   mapCur = mapId;
   const A = AREA[mapId];
   $('#mapView').classList.remove('hidden');
-  $('#mapTabs').innerHTML = G.areas.filter(a => a.kind === 'map' && !a.yard).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
+  $('#mapTabs').innerHTML = G.areas.filter(a => a.kind === 'map' && !a.yard && !a.gyard).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
   $('#mapTabs').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { mapZoom = 1; openMap(b.dataset.map); });
   // the legend sits beside the map on wide screens and in landscape, under it on portrait phones
   const c = $('#bigMap'), W = A.w, H = A.h, land = innerWidth > innerHeight, wide = innerWidth > 820 || land;
@@ -11752,6 +13034,13 @@ function openMap(mapId, keepScroll) {
     paintAtlasMap(g, A, k);
   }
   const L = (x, y) => [(x - A.x) * k, (y - A.y) * k];
+  for (const d of DIST) if (d.area === A.id) {   // 🗺️ gang districts: tinted in the holder's colour, name in the corner
+    const [x0, y0, x1, y1] = d.r || [A.x, A.y, A.x + A.w, A.y + A.h], [px, py] = L(x0, y0), w = (x1 - x0) * k, h = (y1 - y0) * k;
+    g.save(); if (d.g) { g.globalAlpha = .16; g.fillStyle = d.g.color; g.fillRect(px, py, w, h); }
+    g.globalAlpha = .7; g.setLineDash([k * 1.2, k * .8]); g.lineWidth = 2; g.strokeStyle = d.g?.color || '#fff'; g.strokeRect(px + 1, py + 1, w - 2, h - 2);
+    g.globalAlpha = 1; g.setLineDash([]); g.font = `bold ${Math.max(10, k * 1.3)}px sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)';
+    const t = `${d.g ? d.g.icon + ' ' : ''}ย่าน${d.n}${d.g ? ' · ' + d.g.name : ''}`; g.strokeText(t, px + 4, py + 4); g.fillStyle = '#fff'; g.fillText(t, px + 4, py + 4); g.restore();
+  }
   const places = [], dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   // buildings as clean blocks (or subtle highlight rings when illustrated map art is active)
   for (const b of G.map.buildings) {
@@ -11869,7 +13158,7 @@ const STORY = () => [
 function showStory(i) {
   const st = STORY(); storyStep = i; const [f, title, b0] = st[i], body = tr(b0).replace('{n}', `<b>${esc(me?.name || tr('คุณ'))}</b>`).replace('{m}', money(me?.money || 0)), face = /^[a-z]/.test(f) && FACES ? faceStyle(f, 96) : '';
   $('#tut').classList.remove('hidden');
-  $('#tutBody').innerHTML = `<div class="storyPic">${face ? `<i class="qface" style="${face}"></i>` : `<span>${/^[a-z]/.test(f) ? '🙂' : f}</span>`}</div><h2>${esc(title)}</h2><p>${body}</p><div class="dots">${st.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
+  $('#tutBody').innerHTML = `<div class="storyPic">${picOf(title) ? dlgFace('pic:' + picOf(title), null, 96) : face ? `<i class="qface" style="${face}"></i>` : `<span>${/^[a-z]/.test(f) ? '🙂' : f}</span>`}</div><h2>${esc(title)}</h2><p>${body}</p><div class="dots">${st.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
   $('#tutNext').textContent = i === st.length - 1 ? 'ไปกันเลย! →' : 'ต่อ →'; $('#tutSkip').textContent = 'ข้ามเรื่อง';
 }
 function endStory() { storyStep = -1; $('#tutSkip').textContent = 'ข้าม'; showTut(0); }
@@ -11894,14 +13183,15 @@ function btnTour(i = 0) {
   d.id = 'bTour'; d.innerHTML = `<i style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></i><div style="${below ? `top:${r.bottom + 14}px` : `bottom:${innerHeight - r.top + 14}px`};left:${clamp(r.left + r.width / 2 - 120, 8, innerWidth - 248)}px"><b>${h}</b><p>${b}</p><small>${i + 1}/${S.length} · แตะเพื่อไปต่อ</small></div>`;
   d.onclick = () => { FX.play('click'); btnTour(i + 1); }; document.body.appendChild(d);
 }
+function nbAutoGuide() { const p = me.nb.p || [], i = G.nbSteps.findIndex((st, j) => (p[j] || 0) < st.n); if (i >= 0 && nbGo(i)) setGuide(nbGo(i), false, true); }   // 🧭 yellow arrow to the next starter step
 function btnTourOnce() { try { if (localStorage.getItem('lt_btour')) return; } catch { } if (panel || !$('#tut').classList.contains('hidden')) return void setTimeout(btnTourOnce, 3000); btnTour(); }
 function endTut() {
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'tut' });
-  if (nbQuiet() && JOYFIX && TOUCH_UI && !nbMoved && (me.nb?.p?.[1] || 0) >= 3) nbStickHint();   // 🕹️ show where to drag, until the first drag (at the lake start no walk is needed yet: one hint at a time)
+  if (nbQuiet() && JOYFIX && TOUCH_UI && !nbMoved && (me.nb?.p?.[1] || 0) >= 1) nbStickHint();   // 🕹️ show where to drag, until the first drag (at the lake start no walk is needed yet: one hint at a time)
   tutPending = false; if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 600); }
   $('#tut').classList.add('hidden'); try { localStorage.setItem('lt_tut2', '1'); } catch { }
   if (tutFull) return void setTimeout(() => btnTour(), 400);   // help → วิธีเล่น: also walk through the buttons
-  if (nbActive() && G.nbSteps) { const p = me.nb.p || [], i = G.nbSteps.findIndex((st, j) => (p[j] || 0) < st.n); if (i >= 0 && nbGo(i)) setGuide(nbGo(i), false, true); }
+  if (nbActive() && G.nbSteps) nbAutoGuide();
   else if (me && me.career === 'none' && !me.rod) { setGuide('staff_fishing', true); toast('ลูกศรสีเหลืองจะพาไปหาน้าเล็ก ซื้อเบ็ดแล้วตกปลาหาเงินก้อนแรก!', '🎣'); }
   else if (me && me.career === 'none') openPanel({ kind: 'career' });
 }
@@ -11986,7 +13276,7 @@ function furnDetailBox(k, st, own) {
   const buyBtn = has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem
     ? B(`ซื้อ 💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf)
     : B(`ซื้อ ${money(f.price)}`, { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price);
-  return `<div class="finfo-box"><div class="finfo-top"><canvas data-spr="${furnSpr(k)}" width="96" height="80"></canvas><div class="finfo-meta"><b>${f.icon} ${esc(f.name)}</b><span class="finfo-cat">${cat} · ${where}</span><div class="finfo-comf">${comfTxt}</div></div>${B('✕', { fn: 'qtab', set: { fpick: '' } }, 'finfo-x')}</div><ul class="finfo-list">${traits.map(t => `<li>${t}</li>`).join('')}</ul><div class="finfo-act">${buyBtn}</div></div>`;
+  return `<div class="finfo-box"><div class="finfo-top"><canvas data-spr="${furnSpr(k)}" data-tryfurn="${k}" width="96" height="80"></canvas><div class="finfo-meta"><b>${f.icon} ${esc(f.name)}</b><span class="finfo-cat">${cat} · ${where}</span><div class="finfo-comf">${comfTxt}</div></div>${B('✕', { fn: 'qtab', set: { fpick: '' } }, 'finfo-x')}</div><ul class="finfo-list">${traits.map(t => `<li>${t}</li>`).join('')}</ul><div class="finfo-act">${buyBtn}</div></div>`;
 }
 
 // 🔄 turned furniture: [sprite, mirror]. Pieces with views (FURNITURE.rot = [front, side, back?]) turn 4 ways: front, side, back, other side
@@ -11995,8 +13285,26 @@ const furnPos = (h, k) => { const p = h[7]?.[k]; if (p) return p[0] ? p : null; 
 // ---- arranging your home: pick a piece, tap the floor to move it, then confirm
 let placing = null, picking = false, decoBack = false, myFurnHit = [];
 // decorate mode without a piece in hand: tap something standing in your room to pick it up and move it
+// 🏴 our gang HQ room / garden (boss/vice may arrange it the same way as a home)
+const ghqHere = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y), g = me?.gang; return r && (r.rk === 'ghq' || r.gyard) && g?.hq && g.hq.sl === r.gs && g.role !== 'mem' ? r : null; };
+const gdName = k => k.split('#')[0] === 'gw01' ? 'โกดังแก๊ง' : window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[1] || 'ของแต่งฐาน';
+// 🎉 gang party: running / its bonus, or the start button (boss/vice) with why it can't start yet
+function gPartyBox(g) {
+  const P = g.party; if (!P) return '';
+  const left = Math.ceil((P.until - Date.now() - clockOff) / 60000);
+  if (left > 0) return `<div class="item"><div class="nm">🎉 ปาร์ตี้หมูกระทะกำลังจัด! อีก ${left} นาที<small>แขก ${P.n} คน · ${P.pay ? `คุณได้เงินงาน +${Math.round(P.pay * 100)}%` : 'เข้าฐานแก๊งตอนนี้ รับเงินงานเพิ่ม'}</small></div></div>`;
+  if (P.pay) return `<div class="sub">🎉 โบนัสปาร์ตี้: เงินงาน +${Math.round(P.pay * 100)}%</div>`;
+  if (g.role === 'mem') return '';
+  return B('🎉 จัดปาร์ตี้หมูกระทะ (' + money(P.cost) + ')', { fn: 'gang', op: 'gdparty' }, 'primary', !!P.why) + (P.why ? `<div class="sub">${esc(P.why)}</div>` : '<div class="sub">สมาชิกที่เข้าฐานระหว่างปาร์ตี้ 30 นาที ได้เงินงาน +5% บวกคนละ 1% (สูงสุด 15%) ไปจนจบปาร์ตี้แล้วอีก 1 ชม.</div>');
+}
+const GDU = { sit: ['🛋️', 'นั่งพัก'], sleep: ['🛏️', 'นอนพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'], game: ['🕹️', 'เล่นเกม (ฟรี · ได้แต้มแก๊ง)'], plan: ['🗺️', 'ดูแผนชิงย่าน'], board: ['📌', 'บอร์ดประกาศแก๊ง'], mail: ['📮', 'ส่งจดหมายถึงทั้งแก๊ง'], store: ['📦', 'เปิดโกดังแก๊ง'] };
+const gdSpr = k => { const b = k.split('#')[0] === 'gw01' ? 'gi34' : k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
 function startPick() {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
+  if (ghqHere()) { if (!window.__gdc) send({ t: 'gang', op: 'gdcat' }); closePanel(); picking = true; decoBack = true; placeMode(true);
+    $('#placeBar').innerHTML = `<b>✋ จัดฐานแก๊ง</b><small>ลากของ = ย้าย · แตะของ = เลือก (กลับด้าน/เก็บ) · ของใหม่: ลากขึ้นจากแถบคลัง</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
+    $('#placeBar').classList.remove('hidden'); $('#placeBar').classList.add('pick'); decoTray(); setTimeout(decoTray, 600);
+    $('#plOk').onclick = $('#plX').onclick = $('#plStore').onclick = () => endPick(); return layoutFurniture(); }
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);
   closePanel(); picking = true; decoBack = true; placeMode(true);
   $('#placeBar').innerHTML = `<b>✋ จัดบ้าน</b><small>ลากของในห้อง = ย้าย · แตะของ = เลือก (หมุน/เก็บ) · ของใหม่: ลากขึ้นจากแถบคลัง</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
@@ -12010,7 +13318,7 @@ function startPick() {
 let trayTouch = false;
 function decoTray() {
   let el = $('#decoTray'); if (!el) { el = document.createElement('div'); el.id = 'decoTray'; el.className = 'hidden'; document.body.appendChild(el); }
-  const h = wd?.houses?.[me?.house], m = P.get(myId), r = m && areaOf(m.x, m.y);
+  const gq = ghqHere(), h = gq ? [] : wd?.houses?.[me?.house], m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (!(picking || placing && !placing.brush) || !h || !r) { el.classList.add('hidden'); return; }
   el.classList.toggle('store', !picking);
   if (!picking) {   // a piece in hand: one row of big buttons (drag the piece onto 📦 to put it away)
@@ -12019,13 +13327,19 @@ function decoTray() {
     el.querySelectorAll('.dtA').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.a === 'rot') rotHeld(); else $('#' + b.dataset.a)?.click(); }); return;
   }
   const yard = !!r.yard, groups = new Map();
+  if (gq) for (const k of me.gang.gd || []) { if (me.gang.gp?.[k] || /^g[gw]/.test(k) !== !!gq.gyard) continue; const b = k.split('#')[0]; (groups.get(b) || groups.set(b, []).get(b)).push(k); }
+  if (gq) { const list = [...groups], html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 โกดังแก๊ง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}"><canvas data-spr="${gdSpr(b)}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(gdName(b))}</small></div>`).join('') : '<span class="dte">ของในโกดังวางหมดแล้ว · ซื้อเพิ่มที่หน้าแก๊ง → 🛋️ แต่งฐาน</span>');
+    groups.clear(); for (const [b, ks] of list) groups.set(b, ks); el.classList.remove('hidden'); if (trayTouch || el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html; return trayBind(el); }
   for (const k of new Set(me.furniture || [])) { const f = G.shop.furniture[fbase(k)]; if (!f || furnPos(h, k) || (f.tile && !yard)) continue; const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
   const fits = b => (G.shop.furniture[b].cat === 'garden') === yard;
   const list = [...groups].sort((a, b) => fits(b[0]) - fits(a[0]));
   const html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 คลัง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
     : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่ร้านเฟอร์นิเจอร์</span>');
   el.classList.remove('hidden'); if (trayTouch || el.innerHTML && el.dataset.h === html) return;   // same list, or a finger on it: keep it (and its scroll)
-  el.dataset.h = html; el.innerHTML = html; bindSpr(el); el.querySelector('.dtDone').onclick = () => { FX.play('click'); endPick(); };
+  el.dataset.h = html; el.innerHTML = html; trayBind(el);
+}
+function trayBind(el) {
+  bindSpr(el); el.querySelector('.dtDone').onclick = () => { FX.play('click'); endPick(); };
   // swipe sideways = scroll the tray; drag up (or tap) = pick the piece up
   el.querySelectorAll('.dtc').forEach(c => c.onpointerdown = e => {
     e.preventDefault(); const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, s0 = el.scrollLeft; let mode = ''; trayTouch = true;
@@ -12043,7 +13357,7 @@ function decoTray() {
 function endPick() { $('#placeBar').classList.remove('pick'); picking = false; $('#decoTray')?.classList.add('hidden'); decoBack = false; $('#placeBar').classList.add('hidden'); placeMode(false); layoutFurniture(); }
 function pickTap(wx, wy) {
   const m = P.get(myId), r = m && areaOf(m.x, m.y); if (!r) return;
-  const fl = r.yard ? 9 : r.floor || 1;
+  const fl = r.yard || r.gyard ? 9 : r.floor || 1;
   // the piece whose picture is under your finger (front-most first: the one standing lowest on screen)
   // garden plots count their crop too (it grows above the soil: tapping the plant used to miss a 1-tile soil cell), and a near miss on a phone picks the closest piece
   const tall = o => G.shop.furniture[fbase(o.k)]?.field ? o.h + 1.2 : o.h;
@@ -12054,6 +13368,12 @@ function pickTap(wx, wy) {
 }
 function startPlace(k) {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
+  { const gq = ghqHere(); if (gq) {   // 🏴 a gang HQ piece: same drag-to-move, saved on the gang
+    const out = /^g[gw]/.test(k); if (out !== !!gq.gyard) return toast(out ? 'ของชิ้นนี้วางได้ในสวนแก๊งเท่านั้น' : 'ของชิ้นนี้วางได้ในห้องฐานเท่านั้น', '🏴', false);
+    closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');
+    const p0 = me.gang.gp?.[k], kind = window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[3], [x0, y0, fw, fh] = me.gang.fit?.[gq.gyard ? 1 : 0] || [0, 0, gq.w, gq.h], bx = [x0 + 1.5, x0 + fw - 1.5, y0 + (gq.gyard ? 1.6 : kind === 'wall' ? 1.4 : 2.2), y0 + fh - (gq.gyard ? 1.6 : 1.4)];   // same edges as server/gdecor.js spot()
+    placing = { g: 1, k, fl: gq.gyard ? 9 : 1, flip: +p0?.[3] || 0, bx, x: p0 ? p0[1] : clamp(Math.round((m.x - gq.x) * 2) / 2, bx[0], bx[1]), y: p0 ? p0[2] : clamp(Math.round((m.y - gq.y - .6) * 2) / 2, bx[2], bx[3]) };
+    return placeBar(k); } }
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);
   closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');   // after this piece: back to tap-to-move
   if (r.yard && G.shop.furniture[fbase(k)]?.tile && furnPos(wd.houses[r.house], k)) {   // a soil tile already in the yard: pick it up and move it to another cell (or 📦 put it away)
@@ -12090,11 +13410,11 @@ function placeBar(k) {
     layoutFurniture(); return;
   }
   placeMode(true);
-  $('#placeBar').innerHTML = `<b>${f.icon} ${esc(f.name)}</b><small>${furnShort(fbase(k))} · ลากหรือแตะพื้นเพื่อเลื่อน แล้วกด ✓ วาง</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
+  $('#placeBar').innerHTML = `<b>${placing.g ? '🏴 ' + esc(gdName(k)) : `${f.icon} ${esc(f.name)}`}</b><small>${placing.g ? 'ของแต่งฐานแก๊ง' : furnShort(fbase(k))} · ลากหรือแตะพื้นเพื่อเลื่อน แล้วกด ✓ วาง</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
   $('#placeBar').classList.remove('hidden');
   $('#placeBar').querySelectorAll('[data-nud]').forEach(b => b.onclick = () => { const d = [[-.25, 0], [0, -.25], [0, .25], [.25, 0]][+b.dataset.nud]; placing.x = clamp(placing.x + d[0], placing.bx[0], placing.bx[1]); placing.y = clamp(placing.y + d[1], placing.bx[2], placing.bx[3]); layoutFurniture(); });
-  $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send({ t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip }); endPlace(); FX.play('click'); };
-  $('#plStore').onclick = () => { send({ t: 'hplace', k, store: 1 }); endPlace(); };
+  $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send(placing.g ? { t: 'gang', op: 'gdput', k, x: placing.x, y: placing.y, flip: placing.flip } : { t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip }); endPlace(); FX.play('click'); };
+  $('#plStore').onclick = () => { send(placing.g ? { t: 'gang', op: 'gdstore', k } : { t: 'hplace', k, store: 1 }); endPlace(); };
   $('#plX').onclick = () => endPlace();
   decoTray(); layoutFurniture();
 }
@@ -12121,7 +13441,7 @@ function nextSoil(skip) {                       // the next soil tile still in s
   return (me.furniture || []).find(o => o !== skip && G.shop.furniture[fbase(o)]?.tile && !furnPos(h, o)) || null;
 }
 function placeTap(wx, wy) {
-  const r = AREA[placing.fl === 9 ? `yard${placing.house}` : `r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')]; if (!r) return;
+  const r = placing.g ? ghqHere() : AREA[placing.fl === 9 ? `yard${placing.house}` : `r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')]; if (!r) return;
   if (placing.brush) {
     const cx = Math.floor(wx - r.x), cy = Math.floor(wy - r.y);
     send({ t: 'hplace', k: placing.k, fl: 9, x: cx + .5, y: cy + 1 }); FX.play('click');
@@ -12188,7 +13508,8 @@ function farmHud() {
     : `<div class="fcHead"><span>🟫</span><b>แปลงดินว่าง</b></div><div class="fcRows"><span>แปลงนี้</span><b>${bed.length} ช่อง</b><span>ว่าง</span><b>${empty} ช่อง</b></div>`;
   const hx = [ripe && ['harvest', '🧺', `เก็บ ${ripe}`], dry && ['water', '💧', `รดน้ำ ${dry}`], empty && ['plant', '🌱', farmLast && G.crops[farmLast] ? `ปลูก${G.items[farmLast].name} ${empty}` : `ปลูก ${empty}`], ['pick', '📋', 'เลือกพืช'], ['tags', '🏷️', FARM_TAGS ? 'ซ่อนป้าย' : 'แสดงป้าย']].filter(Boolean);
   const sig = card + hx.map(x => x.join()).join('|');
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.dataset.k = k;
+  el.dataset.k = k;   // the tile you stand by now (a long bed looks the same tile to tile, so the sig may not change)
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig;
     el.innerHTML = `<div class="fCard">${card}</div><div class="fHex">${hx.map(([op, ic, lb], i) => `<button data-f="${op}" class="hx h${i}"><span>${ic}</span><small>${esc(lb)}</small></button>`).join('')}</div>`; }
   const m = P.get(myId); if (m) { const cm = camera(); el.style.setProperty('--px', Math.round(m.rx * TS - cm.x) + 'px'); el.style.setProperty('--py', Math.round(m.ry * TS - cm.y - TS * .7) + 'px'); }
   el.classList.remove('hidden');
@@ -12216,6 +13537,16 @@ function layoutFurniture() {
   roomFurniture = []; roomWalls = []; myFurnHit = [];
   const hitAdd = (r, k, sp, pos) => { if (r.house !== me?.house) return; const a = atlas?.sprites?.[sp]; if (a) myFurnHit.push({ k, fl: pos[0], x: r.x + pos[1], y: r.y + pos[2], w: a[2] / atlas.tile, h: a[3] / atlas.tile }); };
   for (let r of G.areas) {
+    if (r.gyard || r.rk === 'ghq') {           // 🏴 gang HQ room / garden: the decor the gang bought (server/gdecor.js)
+      for (const f of r.furniture || []) roomFurniture.push(f);
+      const h = HQS.find(q => q.sl === r.gs), fl = r.gyard ? 9 : 1;
+      const mine = me?.gang?.hq?.sl === r.gs && me.gang.role !== 'mem';
+      for (const [k, f0, x, y, flip, kind] of h?.gd || []) { if (f0 !== fl || placing?.g && placing.k === k) continue; const sp = gdSpr(k);
+        roomFurniture.push([sp, r.x + x, r.y + y, null, null, flip]); if (!kind) addWall({ solid: 1 }, sp, r.x + x, r.y + y);
+        const a = mine && atlas?.sprites?.[sp]; if (a) myFurnHit.push({ k, fl, x: r.x + x, y: r.y + y, w: a[2] / atlas.tile, h: a[3] / atlas.tile }); }
+      if (placing?.g && placing.fl === fl && mine) roomFurniture.push([gdSpr(placing.k), r.x + placing.x, r.y + placing.y, 'ghost', null, placing.flip]);
+      continue;
+    }
     if (r.yard) {                              // the owner's garden pieces out in the yard (floor 9)
       const h = wd?.houses?.[r.house]; if (!h) continue;
       const soil = new Set(); for (const k of h[2]) { const p = furnPos(h, k); if (p && p[0] === 9 && G.shop.furniture[fbase(k)]?.tile) soil.add(`${Math.floor(p[1])},${Math.round(p[2]) - 1}`); }
@@ -12236,7 +13567,7 @@ function layoutFurniture() {
     if (r.rk === 'house') {
       const h = wd?.houses?.[r.house], fl = r.floor || 1; if (!h) continue;
       if (r.fx) r = { ...r, x: r.x + r.fx, y: r.y + r.fy };   // 🏡 big ground floors: furniture keeps the old 14x10 frame
-      { const bs = G.stations.find(x => x.id === 'hbed' + r.house), bp = h[0] ? furnPos(h, 'sbed') : null;   // the sleep spot follows the bed to any floor
+      { const bs = STN('hbed' + r.house), bp = h[0] ? furnPos(h, 'sbed') : null;   // the sleep spot follows the bed to any floor
         if (bs) { if (!h[0] || !bp) { if (fl === 1) { bs.x = r.x + 3.4; bs.y = r.y + 3.7; bs.area = r.id; } } else if (bp[0] === fl) { bs.x = r.x + bp[1]; bs.y = r.y + bp[2] + .4; bs.area = r.id; } } }
       let aqi = 0;   // 🐠 the owner's fish fill the tanks in order
       for (const k of h[2]) {
@@ -12265,6 +13596,7 @@ function drawRoomLabels(r, X, Y, t) {
 
 // ---- atmosphere: dusk/dawn colour grade, fireflies at night, morning mist, drifting leaves/petals, rain ripples
 const ATM = { fly: null, leaf: null, rip: [] };
+const gust = () => { const c = ((Date.now() + clockOff) / 1000) % 34; return c < 7 ? Math.sin(c / 7 * Math.PI) ** 2 : 0; };   // 0..1, a 7-second gust every 34 s
 function drawAtmos(t, night, A) {
   if (!A) return;
   const h = hourNow(), rain = wd?.ev?.id === 'rain';
@@ -12300,14 +13632,25 @@ function drawAtmos(t, night, A) {
       ctx.restore();
     }
   }
+  // 🍃 a gust every ~34 s (same moment for everyone): leaves are blown sideways, extra ones fly by, thin wind streaks, trees lean
+  const gu = gust(), dt = Math.min(.1, (t - (ATM.lt || t)) / 1000); ATM.lt = t; ATM.wx = ((ATM.wx || 0) + dt * gu * .35) % 1;
+  if (gu > .05 && !FX_LOW && A.kind === 'map') {
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,1)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) { const p = ((t / 1000) * (.55 + i * .07) + i * .23) % 1.3 - .15, y = VH * (.15 + i * .17 + Math.sin(i * 2.1) * .05), x = p * VW, L = VW * .12;
+      ctx.globalAlpha = .28 * gu * Math.sin(Math.min(1, Math.max(0, p + .15) / 1.3) * Math.PI); ctx.beginPath(); ctx.moveTo(x - L, y); ctx.bezierCurveTo(x - L * .6, y - 6, x - L * .3, y + 6, x, y - 2); ctx.stroke(); }
+    ctx.restore();
+  }
   // leaves and petals drift down in the daytime on open maps (the temple already has its own)
-  if (night < .3 && !rain && A.id !== 'temple') {
+  if (night < .3 && !rain && !FX_LOW && A.id !== 'temple') {
     if (!ATM.leaf) ATM.leaf = Array.from({ length: ECO ? 7 : 12 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .5 + Math.random() * .7, Math.floor(Math.random() * 3)]);
     const cols = A.id === 'park' || A.id === 'housing' ? ['#ffc4d6', '#ffe0ea', '#fff3b0'] : ['#9ccc5c', '#c7d96a', '#e2b95c'];
     ctx.save();
-    for (const f of ATM.leaf) {
-      const sp = .018 * f[3], y = ((f[1] + t / 1000 * sp) % 1.1 - .05) * VH, x = ((f[0] + t / 1000 * .012 * f[3]) % 1.1 - .05) * VW + Math.sin(t / 900 * f[3] + f[2]) * 18;
-      ctx.translate(x, y); ctx.rotate(t / 700 * f[3] + f[2]); ctx.scale(1, .5 + .5 * Math.abs(Math.sin(t / 500 * f[3] + f[2]))); ctx.fillStyle = cols[f[4]]; ctx.globalAlpha = .85;
+    if (!ATM.gl) ATM.gl = Array.from({ length: ECO ? 10 : 18 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .8 + Math.random() * .8, Math.floor(Math.random() * 3)]);
+    const all = gu > .05 && !FX_LOW ? ATM.leaf.concat(ATM.gl) : ATM.leaf, nL = ATM.leaf.length;
+    for (let i = 0; i < all.length; i++) {
+      const f = all[i], sp = .018 * f[3], y = ((f[1] + t / 1000 * sp) % 1.1 - .05) * VH, x = ((f[0] + t / 1000 * .012 * f[3] + ATM.wx * f[3] * 3) % 1.1 - .05) * VW + Math.sin(t / 900 * f[3] + f[2]) * 18;
+      if (i >= nL) { ctx.globalAlpha = .85 * gu; }   // the gust's own leaves fade in and out with it
+      ctx.translate(x, y); ctx.rotate(t / 700 * f[3] + f[2]); ctx.scale(1, .5 + .5 * Math.abs(Math.sin(t / 500 * f[3] + f[2]))); ctx.fillStyle = cols[f[4]]; if (i < nL) ctx.globalAlpha = .85;
       ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 2.4, 0, 0, 7); ctx.fill(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
     ctx.restore();
@@ -12341,6 +13684,7 @@ function drawRain(t, force) {
   ctx.stroke(); ctx.fillStyle = 'rgba(40,60,90,.12)'; ctx.fillRect(0, 0, VW, VH);
 }
 function dzInfo(id) {
+  if (id === '_fold') { lsSet('lt_stFold', lsGet('lt_stFold') === '1' ? '0' : '1'); return paintHud(); }
   if (id === '_bless') return toast(`✨ ได้รับพรจากการไหว้พระ/ตักบาตร: รายได้ทุกอย่าง +${Math.round(((G.templeq?.blessMul) || 1.05) * 100 - 100)}% · เหลืออีก ${Math.ceil((me.bless - Date.now() - clockOff) / 60e3)} นาที`, '✨');
   if (id === '_merit') return toast(`🙏 บุญจากการปล่อยปลา: โชคตกปลาหายาก x1.3 ขยะน้อยลง · เหลืออีก ${Math.ceil((me.merit - Date.now() - clockOff) / 60e3)} นาที`, '🙏');
   if (id === '_sleepy') return toast('ไม่ได้นอนนานแล้ว นั่งพักหลับตา (😌) หรือนอนที่บ้าน ไม่งั้นจะป่วยเป็นอดนอน', '🥱', false);
@@ -12598,39 +13942,41 @@ function drawBobber(X, Y, t) {
 }
 
 // ------------------------------------------------------------------ trade window
-let tradeCat = 'all';
+let tradeCat = 'all', tradeQ = '';
 function renderTrade() {
   const w = $('#tradeWin');
-  if (!trade) { w.classList.add('hidden'); tradeSig = ''; tradeChat = []; return; }
+  if (!trade) { w.classList.add('hidden'); tradeSig = ''; tradeChat = []; tradeQ = ''; return; }
   if (w.classList.contains('hidden')) paintTradeChat();
   w.classList.remove('hidden'); closePanel();
   const { mine, theirs } = trade;
-  const col = o => {
-    const items = Object.entries(o.items).map(([id, q]) => `<div class="item" style="padding:4px 6px"><span class="em" style="font-size:18px;width:22px">${G.items[id].icon}</span><span class="nm">${esc(G.items[id].name)}</span><b>x${q}</b></div>`).join('');
-    return `${items || '<div class="sub">— ยังไม่ใส่ของ —</div>'}<div style="margin-top:6px">💵 <b>${money(o.money)}</b></div>`;
+  const ico = id => itemIco(id, 40, 30), TT_OUT = 'แตะเพื่อเอาออก 1';
+  const col = (o, me0) => {   // the offer: small tiles; on my side a tap takes one back out
+    const items = Object.entries(o.items).filter(([id]) => G.items[id]).map(([id, q]) => `<button class="tChip${me0 ? '' : ' them'}" ${me0 ? `data-ti="${id}" data-d="-1" title="${TT_OUT}"` : ''}>${ico(id)}<i>${q}</i><s>${esc(G.items[id].name)}</s></button>`).join('');
+    return `<div class="tOffer">${items || '<div class="sub tEmpty">— ยังไม่ใส่ของ —</div>'}</div><div class="tMon">💵 <b>${money(o.money)}</b></div>`;
   };
-  const TC = [['all', '📦'], ['star', '⭐'], ['use', '🍱'], ['fish', '🐟'], ['crop', '🌾'], ['goods', '🧺']], tcOf = id => { const it = G.items[id]; return it.eat || it.egg ? 'use' : it.kind === 'fish' ? 'fish' : it.kind === 'crop' ? 'crop' : 'goods'; };
+  const TC = [['all', '📦 ทั้งหมด'], ['star', '⭐ ติดดาว'], ['use', '🍱 กินได้'], ['fish', '🐟 ปลา'], ['crop', '🌾 ผัก'], ['goods', '🧺 ของ']], tcOf = id => { const it = G.items[id]; return it.eat || it.egg ? 'use' : it.kind === 'fish' ? 'fish' : it.kind === 'crop' ? 'crop' : 'goods'; };
   const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0), inC = (id, k) => k === 'all' || (k === 'star' ? STARS.has(id) : tcOf(id) === k);
-  const tcat = TC.some(c => c[0] === tradeCat) ? tradeCat : 'all';
-  const ttabs = `<div class="tTabs">${TC.map(([k, ic]) => { const n = ents.filter(([id]) => inC(id, k) || mine.items[id] && k === 'all').length; return `<button data-tc="${k}" class="${tcat === k ? 'on' : ''}">${ic}${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}</div>`;
-  const inv = ents.filter(([id]) => inC(id, tcat) || mine.items[id]).sort(([a], [b]) => !!mine.items[b] - !!mine.items[a]).map(([id, q]) => {
-    const cur = mine.items[id] || 0;
-    return `<div class="item" style="padding:4px 6px"><span class="em" style="font-size:18px;width:22px">${G.items[id].icon}</span><span class="nm">${esc(G.items[id].name)} <small>มี ${q}</small></span>
-      <span class="step"><button data-ti="${id}" data-d="-1">−</button><b>${cur}</b><button data-ti="${id}" data-d="1">+</button><button data-ti="${id}" data-d="all">ทั้งหมด</button></span></div>`;
+  const tcat = TC.some(c => c[0] === tradeCat) ? tradeCat : 'all', q0 = tradeQ.trim().toLowerCase();
+  const ttabs = `<div class="tTabs">${TC.map(([k, l]) => { const n = ents.filter(([id]) => inC(id, k)).length; return n || k === 'all' ? `<button data-tc="${k}" class="${tcat === k ? 'on' : ''}">${l}<i>${n}</i></button>` : ''; }).join('')}</div>`;
+  const inv = ents.filter(([id]) => inC(id, tcat) && (!q0 || G.items[id].name.toLowerCase().includes(q0))).sort(([a], [b]) => STARS.has(b) - STARS.has(a) || G.items[a].name.localeCompare(G.items[b].name, 'th')).map(([id, q]) => {
+    const cur = mine.items[id] || 0, left = q - cur;
+    return `<button class="tTile r${itemGrade(id)}${cur ? ' on' : ''}${left ? '' : ' full'}" data-ti="${id}" data-d="1" title="${esc(G.items[id].name)}">${ico(id)}<i>${left}</i>${cur ? `<em>+${cur}</em>` : ''}<s>${esc(G.items[id].name)}</s>${cur && left > 0 ? `<u data-ti="${id}" data-d="all" title="ใส่ทั้งหมด">ทั้งหมด</u>` : ''}</button>`;
   }).join('');
-  const html = `<h2>🤝 แลกเปลี่ยนกับ ${esc(trade.with.name)}</h2><div class="sub">ใส่ของ/เงิน แล้วกดยืนยันทั้งสองฝ่ายจึงจะแลก (ถ้ามีใครแก้ ต้องยืนยันใหม่)</div>
-    <div class="trade"><div class="col ${mine.ok ? 'ok' : ''}"><b>คุณให้</b> ${mine.ok ? '✅' : ''}${col(mine)}</div><div class="col ${theirs.ok ? 'ok' : ''}"><b>${esc(trade.with.name)} ให้</b> ${theirs.ok ? '✅' : ''}${col(theirs)}</div></div>
-    <div class="sub" style="margin-top:10px">เงินที่ให้ (${me.money.toLocaleString()} LC ที่มี)</div>
-    <div class="rowf"><input id="tMoney" type="number" min="0" value="${mine.money}"><button id="tSet">ตั้งเงิน</button></div>
-    <div class="sub" style="margin-top:10px">ของในกระเป๋า</div>${ttabs}<div class="list">${inv || '<div class="sub">ไม่มีของ</div>'}</div>
-    <div class="rowf" style="margin-top:12px"><button class="warn" id="tCancel" style="flex:1">ยกเลิก</button><button class="primary" id="tOk" style="flex:2">${mine.ok ? '⏳ รออีกฝ่ายยืนยัน' : '✅ ยืนยันการแลกเปลี่ยน'}</button></div>`;
+  const html = `<h2>🤝 แลกกับ ${esc(trade.with.name)}</h2><div class="sub">แตะของด้านล่างเพื่อใส่ · แตะของฝั่งคุณเพื่อเอาออก · ยืนยันทั้งสองฝ่ายจึงแลก</div>
+    <div class="trade"><div class="col ${mine.ok ? 'ok' : ''}"><b>คุณให้ ${mine.ok ? '✅' : ''}</b>${col(mine, 1)}</div><div class="col ${theirs.ok ? 'ok' : ''}"><b>${esc(trade.with.name)} ให้ ${theirs.ok ? '✅' : ''}</b>${col(theirs, 0)}</div></div>
+    <div class="rowf tMoneyRow"><span>💵 ใส่เงิน</span><input id="tMoney" type="number" min="0" value="${mine.money}" placeholder="0"><button id="tSet">ตั้ง</button></div>
+    <div class="tFind"><input id="tQ" type="search" placeholder="🔍 หาของในกระเป๋า..." value="${esc(tradeQ)}" autocomplete="off"></div>${ttabs}
+    <div class="tGrid">${inv || `<div class="sub">${q0 ? 'ไม่เจอของชื่อนี้' : 'ไม่มีของ'}</div>`}</div>
+    <div class="rowf tBtns"><button class="warn" id="tCancel" style="flex:1">ยกเลิก</button><button class="primary" id="tOk" style="flex:2">${mine.ok ? '⏳ รออีกฝ่ายยืนยัน' : '✅ ยืนยันการแลกเปลี่ยน'}</button></div>`;
   const body = $('#tradeBody');
   if (html === tradeSig) return; tradeSig = html;
-  const keep = document.activeElement?.id === 'tMoney' ? document.activeElement.value : null;
-  body.innerHTML = html;
-  if (keep !== null) { $('#tMoney').value = keep; $('#tMoney').focus(); }
+  const sc = body.querySelector('.tGrid')?.scrollTop || 0, fid = document.activeElement?.id, keep = fid === 'tMoney' || fid === 'tQ' ? document.activeElement.value : null;
+  body.innerHTML = html; bindSpr(body);
+  const g0 = body.querySelector('.tGrid'); if (g0) g0.scrollTop = sc;
+  if (keep !== null) { const n = $('#' + fid); n.value = keep; n.focus(); try { n.setSelectionRange(keep.length, keep.length); } catch { } }
+  $('#tQ').oninput = e => { tradeQ = e.target.value; tradeSig = ''; renderTrade(); };
   const sendOffer = (items, mon) => send({ t: 'trade_offer', items, money: mon });
-  body.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => {
+  body.querySelectorAll('[data-ti]').forEach(b => b.onclick = e => { e.stopPropagation(); FX.play('click');
     const id = b.dataset.ti, d = b.dataset.d, items = { ...mine.items }, have = me.inv[id] || 0;
     let v = d === 'all' ? have : (items[id] || 0) + +d; v = clamp(v, 0, have);
     if (v) items[id] = v; else delete items[id];
@@ -12677,6 +14023,7 @@ function jgFinish(g) {
   }, tm = setInterval(paint, 250); paint();
 }
 FN.gLink = gLinkOpen;
+FN.qPin = () => { const v = ($('#qPinIn')?.value || '').trim(); if (!/^\d{4,8}$/.test(v)) return toast('PIN ต้องเป็นตัวเลข 4-8 หลัก', '🔑', false); if (confirm(`จำไว้นะ: ID ${me.qid} · PIN ${v}`)) send({ t: 'qpin', pin: v }); };
 FN.adReward = () => adReward();
 FN.confirmSell = m => popup('💰 ขายบ้านคืนโครงการ? เฟอร์นิเจอร์และสวนจะหายไปด้วย (ได้เงินคืนบางส่วน)', [['ขายเลย', 'warn', () => send({ t: 'act', st: m.st, a: 'sell' })], ['ยกเลิก', '', () => { }]]);
 FN.jgGo = m => send({ t: 'jg', op: 'start', k: m.k });
@@ -12981,9 +14328,11 @@ function mgClose() { mgStop(); $('#mg').classList.add('hidden'); }
 $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
 { const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
+{ const fb = document.createElement('button'); fb.id = 'flyBtn'; fb.className = 'round sm hidden'; fb.title = 'บิน (แอดมิน)'; fb.innerHTML = '<span>🔥</span><small>บิน</small>';
+  fb.style.cssText = 'position:fixed;right:19px;bottom:274px;width:50px;height:50px;z-index:30'; document.body.appendChild(fb); makeDrag(fb, 'lt_fly');
+  fb.onclick = () => { FX.play('click'); send({ t: 'god', op: 'fly' }); }; }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
-{ let hb = $('#goHomeBtn'); if (!hb && $('#cbOpen')?.parentElement) { hb = document.createElement('button'); hb.id = 'goHomeBtn'; hb.className = 'hidden'; hb.type = 'button'; hb.title = 'วาร์ปกลับบ้านทันที'; hb.textContent = '🏠 กลับบ้าน'; $('#cbOpen').after(hb); } if (hb) hb.onclick = () => { FX.play('click'); send({ t: 'gohome' }); }; }
-$('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
+$('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (ghqHere() || r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
 let rideHold = 0, rideLong = false;   // 🔑 long-press the ride button = pick a car (a 📌 favourite skips the picker)
 $('#rideBtn').addEventListener('pointerdown', () => { rideLong = false; clearTimeout(rideHold); rideHold = setTimeout(() => { rideLong = true; FX.play('click'); openPanel({ kind: 'garage' }); }, 550); });
@@ -13076,6 +14425,16 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__lt = { nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
+window.__ltCu = { send: o => send(o), cu: () => CU, me: () => me, pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
+window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
+    const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
+    g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);
+    const me0 = { ...(P.get(myId) || {}), id: -1, g: me.gender, lk: me.look || {}, ps: 0, pt: 0, whlT: 0, pose: '' }, oc = ctx, ot = TS; ctx = g; TS = T;
+    try { keys.forEach((k, r) => [['side', 'left'], ['side', 'right'], ['front', 'down'], ['back', 'up']].forEach(([view, dir], i) => {
+      const x = cw * i + cw / 2, y = ch * r + ch - T * .5; g.strokeStyle = '#0003'; g.beginPath(); g.moveTo(cw * i + 6, y); g.lineTo(cw * i + cw - 6, y); g.stroke();
+      drawRide({ ...me0, veh: k }, G.shop.vehicles[k], x, y, T * 1.55 / CH_ATLAS.h, view, dir); g.fillStyle = '#000'; g.font = '12px sans-serif'; g.fillText(`${k} ${view}`, cw * i + 4, ch * r + 14); })); } finally { ctx = oc; TS = ot; }
+    Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
+  }, hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, folkFace, dialog, dlgTap, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get apath() { return autoPath ? 1 : 0; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
+window.__lt && (window.__lt.guide = k => setGuide(k, false, true));   // 🧪 tools/play.js
 })();

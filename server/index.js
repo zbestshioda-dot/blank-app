@@ -12,14 +12,22 @@ const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const BUGAPI = require('./bugapi');
+const DOCFEE = require('./docfee'), WWRIDE = require('./wwride'), MPERK = require('./mayorperk'), TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
+const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each NPC sounds different (ELEVENLABS_VOICE_<group> / ELEVENLABS_VOICES override)
+  m: ['pNInz6obpgDQGcFmaJgB', 'CwhRBWXzGAHq8TQ4Fs17', 'IKne3meq5aSn9XLyUdCD', 'N2lVS1w4EtoT3dr4eOWO', 'cjVigY5qzO86Huf0OWal', 'onwK4e9ZLuTAKqWW03F9', 'VR6AewLTigWG4xSOukaG', 'ErXwobaYiN019PkySvjV', 'yoZ06aMxZJJ28mfd3POQ', 'GBv7mTt0atIp3Br8iCZE'],
+  f: ['21m00Tcm4TlvDq8ikWAM', 'cgSgspJ2msm6clMCkdW9', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
+  fo: ['XrExE9yKIg1WjnnlVkGX'], mo: ['pqHfZKP75CvOlQylNhV4', '2EiwWnXFnvU5JabPnv8n', 'D38z5RcWu1voky8WS1ja', 'JBFqnCBsd6RMkjVDRZzb'], my: ['TX3LPaxmHKxFdv7VOQHJ', 'bIHbv24MWmeRgasZH58o'],
+};
 const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
 const GYMBEAT = require('./gymbeat');
 const HOP = require('./hop');
+const MONEY = require('./money');   // 💸 pay: whole-number check
 const ADMR = require('./adminroom');
 const RANK = require('./rank');
 // 🎖️ the highest rank passed by exam; players who had ranks before exams keep them (set once from the level they had)
 function rkOk(a, c, L) { if (a.rkOk?.[c] == null) a.rkOk = { ...a.rkOk, [c]: RANK.rankOf(L) }; return a.rkOk[c]; }
 const KEEPER = require('./keeper');
+const VP = require('./vpaint');   // 🎨 car paint
 const BOTS = require('./bots');
 const HU = require('./homeup');
 const CR = require('./craft');
@@ -27,14 +35,17 @@ const BOX = require('./box');
 const BD = require('./bids');   // 📢 buy orders (ประกาศรับซื้อ)
 const RF = require('./refund');
 const VIP = require('./vip');   // 👑 VIP tiers from total paid, renewal reminder + bonus   // ↩️ admin refunds: outfit / pet / vehicle bought by mistake
+const FLY = require('./fly');   // 🔥 admin flying
 const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
 const BF = require('./buffs');   // 🍳 food buffs from the chef's dishes
 for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buff = ks;   // shown on the item and searchable in the market
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
-const EG = require('./eggs');   // 🥚 13 hidden Easter eggs
+const EG = require('./eggs');
+const LB = require('./lbook'), SHL = require('./sherlock'), SHD = require('./shadow');   // 📖 Life Book: collection counts + 💎 for completing one   // 🥚 13 hidden Easter eggs
 const HM = require('./homes');
 const NBM = require('./newbie');
+const TGD = require('./tguide');   // 📘 town guide (คู่มือเมือง): one chapter at a time after the starter path
 const SK = require('./stocks');   // 📈 stock trade rules (fee, profit tax)   // 🌱 newcomer (v2) rules: event log, egg, day-2 gift, first fish
 const AU = require('./auction');
 const { docFlag } = require('./doc');
@@ -45,7 +56,8 @@ const hcSend = (a, why) => { if (a.hgI != null) return;   // 🏚️ not in the 
   const q = GD.ask(a, why, now()); if (q) { send(a, { t: 'hc', ...q, sec: 90 }); toast(a, '🙋 ช่วยแตะปุ่มยืนยันว่าเป็นคนจริงก่อนนะ (ป้องกันโปรแกรมช่วยเล่น)', '🤖'); } };   // 🩺 doctor answer-timing flags (sus / bot)   // 🏆 weekly one-of-a-kind auction   // 🏡 house contest (hearts, weekly prizes)   // 🔨 crafting rules (drops, recipes, gem shards)
 const PUSH = require('./push');
 let vapidKeys = null;
-const PAY = require('./pay');
+const PAY = require('./pay'), BEAM = require('./beam'), PADDLE = require('./paddle');   // Beam: only checks old open orders now
+const payOn = () => PAY.ON || PADDLE.ON;
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -54,7 +66,7 @@ const TICK = 100;
 // admins (lower-case login IDs). Admins play with normal stats; the god-mode menu can switch on
 // "no cooldowns" / "locked full stats" and top up money. Extra admins via ADMINS=a,b
 const ADMINS = new Set(['james2324', ...String(process.env.ADMINS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean)]);
-const isAdmin = a => !!a && ADMINS.has(String(a.login || a.name).toLowerCase());
+const isAdmin = a => !!a && ADMINS.has(String(a.login ?? a.name ?? '').toLowerCase());   // guests have login '' -> never admin, whatever their name
 const godInf = a => isAdmin(a) && a.god?.inf !== false;   // admins: unlimited money + gems unless switched off
 const INF_MONEY = 1e9;
 function godTop(a) { if (!godInf(a)) return; a.god = a.god || {}; if (a.god.real === undefined) { a.god.real = Math.min(a.money, INF_MONEY - 1); a.god.realG = a.gems || 0; } if (a.money < INF_MONEY) a.money = INF_MONEY; if ((a.gems || 0) < 1e6) a.gems = 1e6; }   // the real wallet is kept aside for when it is switched off
@@ -66,7 +78,7 @@ const RESERVED = ['อนุทิน', 'นายกเทศ', 'แอดม�
 // compare names loosely: no spaces/punctuation/zero-width/tone marks, look-alike digits folded into letters
 const nameKey = n => String(n).normalize('NFKC').toLowerCase().replace(/[\s._\-\u200b-\u200d\u2060\ufeff]/g, '').replace(/[่้๊๋็์ํ]/g, '')
   .replace(/[0@]/g, 'o').replace(/[1!|l]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
-const impersonates = n => SF.badName(n) || (n => { const k = nameKey(n); return RESERVED.some(r => { const rk = nameKey(r); return rk.length <= 3 ? k === rk : k.includes(rk); }); })(n);   // 🤬 rude names are refused too
+const impersonates = n => SF.badName(n) || (n => { const k = nameKey(n); return ADMINS.has(String(n).trim().toLowerCase()) || RESERVED.some(r => { const rk = nameKey(r); return rk.length <= 3 ? k === rk : k.includes(rk); }); })(n);   // 🤬 rude names are refused too
 const VERSION = 4;                          // save-format version (2 = new world, 3 = happiness/bills/ม.6, 4 = no thief/fisher jobs, no vehicles)
 // a hash of the client files: when it changes (a new deploy) open games are told to refresh
 const BUILD = crypto.createHash('sha1').update(['index.html', 'game.js', 'style.css', 'fx.js', 'lang.js', 'lang_en.js', 'assets/atlas.json'].map(f => { try { return fs.readFileSync(path.join(__dirname, '..', 'public', f)); } catch { return ''; } }).join('|')).digest('hex').slice(0, 10);
@@ -98,13 +110,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const ev = id => event && event.id === id;
 // job levels: each level needs more experience than the last, and each action gives less the higher you are
-// (office keeps its own ladder: 3 good shifts per promotion)
-const JOB_MAX = 50;
-const xpNeed = L => Math.round(10 + 4 * Math.pow(L - 1, 1.4));
-function jobXp(xp) { let L = 1; xp = +xp || 0; while (L < JOB_MAX && xp >= xpNeed(L)) { xp -= xpNeed(L); L++; } return { L, cur: xp, need: xpNeed(L) }; }
-const lvXp = (c, xp) => c === 'office' ? Math.min(JOB_MAX, 1 + Math.floor((+xp || 0) / 3)) : jobXp(xp).L;   // the level players see (office has its own faster ladder); ranks use this too
+// (office keeps its own ladder of 3 office-XP per level, filled at the same speed as other jobs)
+const JX = require('./jobxp'), { JOB_MAX, jobXp, lvXp, xpGain } = JX;   // 📈 job level curve + XP per action (rules + tests in jobxp.js)
 const lvl = (a, c = a.career) => lvXp(c, a.xp[c] || 0);
-const xpGain = L => 1 / (1 + 0.08 * (L - 1));          // Lv1 100% · Lv5 76% · Lv10 58% · Lv20 40%
+
 const jobPay = a => D.JOB_PAY_MUL * (1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0).L : lvl(a)) - 1));   // every level pays 6% more (office: on the normal job-level curve; its title ladder runs 1 level per 3 shifts and made pay run away)
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
@@ -183,7 +192,7 @@ const AURAS = [
   { id: 'firefly', icon: '✨', name: 'หิ่งห้อยกลางคืน', cost: 30000, cur: 'lc', col: '#ffe875', p: '✨' },
   { id: 'sparkle', icon: '💎', name: 'ประกายดาว', cost: 80, cur: 'gem', col: '#8be9ff', p: '✦' },
   { id: 'rainbow', icon: '🌈', name: 'รุ้งนำทาง', cost: 150, cur: 'gem', col: '#ff8cf0', p: '🌈' },
-  { id: 'coin', icon: '🪙', name: 'ฝนเหรียญทอง', cost: 120000, cur: 'lc', col: '#ffd24c', p: '🪙' },
+  { id: 'coin', icon: '🪙', name: 'รัศมีทอง', cost: 120000, cur: 'lc', col: '#ffd24c', p: '🪙' },
 ];
 const STALL_THEMES = [
   { id: 'classic', icon: '🏮', name: 'แผงไม้คลาสสิก', cost: 0, cur: 'lc' },
@@ -282,6 +291,7 @@ function grevView(a) {
   const mine = gameReviews.find(r => r.l === l) || null;
   return { t: 'grev', list, avg, n, mine: mine ? { stars: mine.stars, text: mine.text } : null };
 }
+let clockSw = 0;   // 🌙 when the 42-minute day began (D.setClockSwitch)
 let mods = [];   // 🛡️ helper logins (ผู้ช่วยดูแล), set by the admin in god mode, kept in meta
 const mayorMod = a => !!mayor?.mod && !mayor.modOff && isMayor(a);   // 🏛️ mayors elected from now on help as helpers for their term
 const isMod = a => isAdmin(a) || SF.isMod(a, mods) || mayorMod(a);   // o blocked a
@@ -416,7 +426,7 @@ function cure(a, id) {
   a.immune = { ...(a.immune || {}), [id]: now() + 20 * 60000 };   // 20 minutes of immunity after recovering
   markMe(a); sendRoster(); return true;
 }
-function sleepWell(a) { a.awake = 0; cure(a, 'insomnia'); cure(a, 'exhaust'); }
+function sleepWell(a) { a.awake = 0; cure(a, 'insomnia'); cure(a, 'exhaust'); send(a, { t: 'sleepfx' }); }   // 🌙 the screen goes dark like real sleep // save-ok (awake=0 was already here)
 
 // ------------------------------------------------------------------ positions, rooms, seats
 const ROOM = Object.fromEntries(D.ROOMS.map(r => [r.id, r]));
@@ -424,7 +434,8 @@ const chairs = new Array(8).fill(null);        // office chairs -> account
 const desks = new Array(8).fill(null);         // university desks -> account
 const beds = new Array(6).fill(null);          // hospital beds -> account | npc patient
 // 🏋️ gym: a.eB = extra energy ceiling (0..60) from the treadmill / bike; it fades back to 100 after GYM_GRACE without a workout
-const eCap = a => 100 + (a.eB || 0);
+const gLv = a => (a.gang && gangs.get(a.gang)?.lvl) || 0;   // 🏠 gang house level → bigger bars (gdecor.js capUp)
+const eCap = a => 100 + (a.eB || 0) + GDC.capUp(gLv(a)).e, hCap = a => 100 + GDC.capUp(gLv(a)).h;
 const gymUsers = {};   // gym station idx -> account working out on it
 function gymDecay(a, t) {
   if (!(a.eB > 0) || t - (a.gymT || 0) < D.GYM_GRACE) return;
@@ -436,7 +447,7 @@ function standUp(a) {
   if (a.chair >= 0) { if (chairs[a.chair] === a) chairs[a.chair] = null; a.chair = -1; }
   if (a.desk >= 0) { if (desks[a.desk] === a) desks[a.desk] = null; a.desk = -1; }
   if (a.gym) { if (gymUsers[a.gym.idx] === a) delete gymUsers[a.gym.idx]; a.gym = null; }
-  if (a.bed >= 0) { if (beds[a.bed] === a) beds[a.bed] = null; a.bed = -1; wdAt = 0; }
+  if (a.bed >= 0) { if (beds[a.bed] === a) beds[a.bed] = null; a.bed = -1; a.docFee = null; wdAt = 0; }
   if (a.pose) { a.pose = null; a.seat = null; }
   const wasSwim = a.fun?.k === 'pool'; a.fun = null;
   if (wasSwim && D.POOL.x0 && nearPool(a.x, a.y)) { const s = D.STATIONS.find(x => x.id === 'ride_pool'); if (s) place(a, s.x, s.y, true); }   // out of the water onto the deck
@@ -479,6 +490,7 @@ function enterRoom(a, m) {
   if (!cd(a, 'door', 1200, true)) return;
   if (s.yspawn) return teleport(a, s.yspawn.x, s.yspawn.y);   // the estate-street door opens onto the house's own yard
   teleport(a, room.spawn.x, room.spawn.y);
+  if (room.bld === 'toolshop') nbEv(a, 'tool');   // 🌱 newbie step: everyone already has a starter tool of every career, so the step is 'come and see'
 }
 // vegetable fields in your own yard: anyone with a house can farm here
 // soil crops need water: a dry crop grows at half speed until it is watered (watering can, a sprinkler in range, or rain)
@@ -575,6 +587,7 @@ function exitRoom(a) {
   const room = D.roomAt(a.x, a.y);
   if (!room || Math.hypot(a.x - room.exit.x, a.y - room.exit.y) > 2.4) return;
   if (!cd(a, 'door', 1200, true)) return;
+  if (room.rk === 'ghq') { const h = [...gangs.values()].find(g => g.hq?.sl === room.gs)?.hq; const e = h && GHQ.exitAt(h.tx, h.ty, D.blocked) || D.SPAWN; return teleport(a, e.x, e.y); }   // 🏴 out the front of the gang's HQ on the map
   teleport(a, room.outside.x, room.outside.y);
 }
 
@@ -637,13 +650,13 @@ function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not inco
   if (amount > 0 && mayor?.pol === 'tax') amount *= 1 + MAYOR.tax;   // the mayor's low-tax policy
   if (amount > 0 && !notax && petBuff(a).pay > 0) amount *= 1 + petBuff(a).pay;   // 🐾 companion pet work-pay bonus
   if (amount > 0 && !nocap && spouseNear(a)) amount *= 1.1;   // 💞 working near your spouse pays 10% more
-  if (amount > 0 && a.gang) { const g0 = gangOf(a); if (g0) amount *= 1 + GANG.lv[g0.lvl - 1].inc; }   // a bigger gang house pays its members a little extra
+  if (amount > 0 && a.gang) { const g0 = gangOf(a), x = !nocap && !notax; if (g0) amount *= 1 + MONEY.gangBonus([GANG.lv[g0.lvl - 1].inc, x && dst.hold[distOf(a)] === g0.id ? DSC.pay : 0, x ? GDC.partyPay(g0, lk(a), now()) : 0, x ? BF.pay(a, now()) : 0]); }   // house level + our turf (district.js) + BBQ party + HQ buff, capped at +25%
   ledSweep(a);
   amount = Math.round(amount); const tx = amount > 0 && !notax ? taxOf(a, amount) : 0; amount -= tx; a.money += amount; a.earned += amount; markMe(a);
   ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !isAdmin(a)) { const C = ecoDay().car, c = a.career || 'none'; C[c] = (C[c] || 0) + amount + tx; } ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;
   let rp = 0;
   if (amount > 0) {
-    quest(a, 'earn', amount); gangPts(a, amount);
+    quest(a, 'earn', amount); gangPts(a, amount); distPts(a, Math.max(1, Math.round(amount / DSC.perLC)));
     if (a.loan > 0) { rp = Math.min(a.loan, Math.ceil(amount * D.BANK.repayShare)); a.money -= rp; a.loan -= rp; ledAdd(a, -rp, '🏦 ผ่อนเงินกู้อัตโนมัติ'); }   // loans auto-repay from income
   }
   a.lastDed = { tax: tx, loan: rp, net: amount - rp, gross: amount + tx, cap: capMul };
@@ -672,7 +685,7 @@ let econDay = '';
 setInterval(() => {
   const dk = dayKey(); if (dk === econDay) return; const first = !econDay; econDay = dk; if (first) return;
   const v = econView(), d = v.next - v.litre;
-  feed(`⛽ ราคาน้ำมันวันนี้ ${v.litre.toFixed(2)} LC/ลิตร${v.mood === 'slow' ? ' · 📉 เศรษฐกิจซบเซา รัฐลดภาษีรายได้ครึ่งหนึ่งวันนี้' : v.mood === 'boom' ? ' · 📈 เศรษฐกิจคึกคัก' : ''}`);
+  feed(`⛽ ราคาน้ำมันวันนี้ ${v.litre.toFixed(2)} LC/ลิตร${v.mood === 'slow' ? ' · 📉 เศรษฐกิจซบเซา' : v.mood === 'boom' ? ' · 📈 เศรษฐกิจคึกคัก' : ''}`);
 }, 60000);
 // fuel: your own vehicles cost a little per tile driven (faster = thirstier); company vehicles (delivery bike, patrol car) are free
 function fuel(a, d) {
@@ -687,6 +700,7 @@ function fuel(a, d) {
 // income tax by the real (Bangkok) day: the first 20,000 LC is free, then 10%, and 20% above 60,000 LC
 const TAX = [[30000, 0], [100000, .05], [Infinity, .1]];   // lowered: 30k LC free, then 5%, 10% above 100k LC
 function taxOf(a, amount) {
+  return 0;   // 6 ธ.ค.: income tax removed from the game (user's call)
   if (!(amount > 0) || isAdmin(a)) return 0;
   const d = dayKey(), T = a.tax?.d === d ? a.tax : (a.tax = { d, e: 0, paid: 0 });
   let rest = amount, e = T.e, due = 0, lo = 0; const tm = econ().taxMul;
@@ -705,14 +719,29 @@ function credit(o, amount) {          // pay someone who may be offline
 // A gang is a team: members' income earns gang points, a daily team mission pays everyone, the bank
 // funds a bigger gang house (more members, a bonus on income, a quick energy refill).
 const gangs = new Map();   // id -> gang; saved inside the __meta record
-let gangSeq = 1;
+let gangSeq = 1, gangsGone = [];   // gangsGone: disbanded gangs kept 30 days (gdisband.js), saved in __meta
+const GDB = require('./gdisband');
+function gangDisband(g) {   // 💥 the 24 h are up: the gang goes, members get their share
+  const a = accounts.get(g.boss) || { login: g.boss }, r = gangGone(g, a);
+  for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; o.gang = ''; o.sd = true; if (o.ws && ghqStray(o)) teleport(o, D.SPAWN.x, D.SPAWN.y); const v = r[l] ? ` · ได้เงินที่ลงไว้คืน ${money(r[l])}` : '';
+    if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบแล้ว${v}`, '🏴'); markMe(o); } else sysMail(o, `🏴 แก๊ง ${g.name} ถูกหัวหน้ายุบแล้ว${v} · ตั้งแก๊งใหม่หรือขอเข้าแก๊งอื่นได้ที่เมนูแก๊ง`); }
+}
+setInterval(() => { try { const t = now(); for (const g of [...gangs.values()]) if (GDB.due(g, t)) gangDisband(g); } catch (e) { logErr('gdisband', e); } }, 60e3).unref?.();
+function gangGone(g, a) {   // 💥 disband: half the bank back to members by what each donated, keep a copy, take the HQ down → { login: LC }
+  const r = GDB.refund(g); gangsGone = GDB.archive(gangsGone, g, now(), lk(a)); hqDrop(g); gangs.delete(g.id); gdirty();
+  for (const [l, v] of Object.entries(r)) { const o = accounts.get(l); if (o) { o.money += v; o.sd = true; } }
+  return r;
+}
 const GANG = {
   rename: 300,   // 💎 to rename a gang (boss only)
   create: 20000, dayCap: 300, perPt: 40, msnPer: 150, msnPay: 800, msnBank: 500, restMs: 30 * 60e3,
   icons: ['🐉', '🦅', '🌸', '⚡', '🔥', '🐯', '🐺', '🦈', '🌙', '👑'],
   colors: ['#e0584a', '#e8913a', '#e8c83a', '#5cb85c', '#3aa6c9', '#5b6fd8', '#a65bd8', '#e86fa6'],
   lv: [{ n: 'กระท่อม', cap: 10, inc: 0, rest: 30, cost: 0, pts: 0 }, { n: 'บ้านแก๊ง', cap: 15, inc: .02, rest: 50, cost: 30000, pts: 1000 },
-    { n: 'คลับเฮาส์', cap: 20, inc: .03, rest: 70, cost: 150000, pts: 6000 }, { n: 'คฤหาสน์', cap: 30, inc: .05, rest: 100, cost: 600000, pts: 25000 }],
+    { n: 'คลับเฮาส์', cap: 20, inc: .03, rest: 70, cost: 150000, pts: 6000 }, { n: 'คฤหาสน์', cap: 30, inc: .05, rest: 100, cost: 600000, pts: 25000 },
+    { n: 'ป้อมปราการ', cap: 35, inc: .06, rest: 110, cost: 1200000, pts: 50000 }, { n: 'วังแก๊ง', cap: 40, inc: .07, rest: 120, cost: 2000000, pts: 90000 },
+    { n: 'ตึกระฟ้า', cap: 45, inc: .08, rest: 130, cost: 3500000, pts: 150000 }, { n: 'อาณาจักร', cap: 50, inc: .085, rest: 140, cost: 5500000, pts: 240000 },
+    { n: 'จักรวรรดิ', cap: 55, inc: .09, rest: 145, cost: 8000000, pts: 350000 }, { n: 'ตำนานแห่งเมือง', cap: 60, inc: .1, rest: 150, cost: 12000000, pts: 500000 }],
 };
 const gdirty = () => { bugsDirty = true; dirty = true; };
 const weekKey = () => { const d = new Date(now() + 7 * 3600e3), day = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - day * 86400e3).toISOString().slice(0, 10); };
@@ -731,7 +760,7 @@ const GANG_W_TIERS = [
 const GANG_W_MIN = 50;   // minimum weekly points contributed to claim weekly tier rewards
 function gangRoll(g) {                       // new week: weekly points restart; new day: a fresh team mission
   const w = weekKey();
-  if (g.week !== w) { g.week = w; g.wpts = 0; g.wmsn = { w, claimed: {}, banked: [] }; for (const m of Object.values(g.mem)) m.p = 0; gdirty(); }
+  if (g.week !== w) { g.week = w; g.wpts = 0; g.wmsn = { w, claimed: {}, banked: [] }; for (const m of Object.values(g.mem)) { m.p = 0; delete m.dn; } gdirty(); }
   if (!g.wmsn || g.wmsn.w !== w) { g.wmsn = { w, claimed: {}, banked: [] }; gdirty(); }
   const d = dayKey(); if (!g.msn || g.msn.d !== d) { g.msn = { d, prog: 0, done: 0 }; gdirty(); }
 }
@@ -763,9 +792,9 @@ function gangView(a) {
   const g = gangOf(a); if (!g) return null; gangRoll(g);
   const L = GANG.lv[g.lvl - 1], N = GANG.lv[g.lvl], my = g.mem[lk(a)], role = my.r;
   const rk = { boss: 0, vice: 1, mem: 2 };
-  const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); return { l, n: o?.name || l, r: v.r, p: v.p || 0, on: o?.ws && !isAdmin(o) ? 1 : 0 }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
+  const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, dn: v.dn || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
-  return { my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  return { dis: g.dis || 0, note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, gst: g.gst || [], gfl: g.gfl || [], gwl: g.gwl || [], stMul: GST.MUL, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
@@ -815,6 +844,8 @@ function gangOp(a, m) {
   }
   const g = gangOf(a); if (!g) return toast(a, 'คุณยังไม่มีแก๊ง', '🏴', false);
   const role = g.mem[me].r, staff = role !== 'mem', tl = String(m.l || '').toLowerCase(), tm = g.mem[tl], to = accounts.get(tl);
+  if (op === 'hq' || op === 'hqdrop') return hqOp(a, g, m);
+  if (/^gd|^hqin$/.test(op)) return gdOp(a, g, role, m);
   if (op === 'rename') {                   // the boss renames the gang for 💎300
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊งเปลี่ยนชื่อได้', '🏴', false);
     const name = String(m.name || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -843,43 +874,49 @@ function gangOp(a, m) {
   }
   if (op === 'leave') {
     if (role === 'boss' && Object.keys(g.mem).length > 1) return toast(a, 'หัวหน้าต้องส่งต่อตำแหน่งให้คนอื่นก่อนออก', '🏴', false);
-    if (role === 'boss') { const bk = Math.floor(g.bank * 0.5); a.money += bk; gangs.delete(g.id); toast(a, `ยุบแก๊งแล้ว คืนเงินคลัง 50% (${bk.toLocaleString()} LC)`, '🏴'); }
+    if (role === 'boss') { const bk = gangGone(g, a)[me] || 0; toast(a, `ยุบแก๊งแล้ว คืนเงินคลัง 50% (${bk.toLocaleString()} LC)`, '🏴'); }
     else { delete g.mem[me]; toast(a, `ออกจากแก๊ง ${g.name} แล้ว`, '🏴'); }
-    a.gang = ''; a.sd = true; gdirty(); return markMe(a);
+    a.gang = ''; a.sd = true; gdirty(); if (ghqStray(a)) teleport(a, D.SPAWN.x, D.SPAWN.y); return markMe(a);
   }
   if (op === 'donate') {
     if (!cd(a, 'gdon', 2000)) return;
     const amt = Number.isFinite(+m.amt) ? Math.floor(+m.amt) : 0;
     if (amt < 100 || amt > 1e9) return toast(a, 'บริจาคขั้นต่ำ 100 LC', '🏴', false);
     if (a.money < amt) return toast(a, 'เงินสดไม่พอ', '💸', false);
-    a.money -= amt; g.bank += amt; gangAdd(g, me, Math.floor(amt / 50), true); a.sd = true; gdirty(); markMe(a);
-    return toast(a, `บริจาค ${amt.toLocaleString()} LC เข้าคลังแก๊ง`, '💰');
+    a.money -= amt; g.bank += amt; gangAdd(g, me, Math.floor(amt / 50), true); g.mem[me].dn = (g.mem[me].dn || 0) + amt; a.sd = true; gdirty(); markMe(a);
+    return toast(a, `บริจาค ${amt.toLocaleString()} LC เข้าคลังแก๊ง · แก๊ง +${Math.floor(amt / 50).toLocaleString()} แต้ม (ไม่นับเป็นแต้มส่วนตัว)`, '💰');
   }
   if (op === 'rest') {
     const L = GANG.lv[g.lvl - 1];
     if (!cd(a, 'gangrest', GANG.restMs)) return;
-    enLog(a, Math.min(eCap(a), a.energy + L.rest) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + L.rest); markMe(a);
-    return toast(a, `พักที่${L.n}แก๊ง พลังงาน +${L.rest}`, '🛋️');
+    const lx = inMyHq(a) ? GDC.lux(g) : 0, e = L.rest + lx;   // ✨ resting inside a well-decorated HQ gives more
+    enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + e); markMe(a);
+    return toast(a, `พักที่${L.n}แก๊ง พลังงาน +${e}${lx ? ` (ความหรูฐาน +${lx})` : ''}`, '🛋️');
   }
   if (op === 'upgrade') {
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏴', false);
     const N = GANG.lv[g.lvl]; if (!N) return toast(a, 'บ้านแก๊งอัปเกรดสูงสุดแล้ว', '🏴', false);
     if (g.bank < N.cost) return toast(a, `เงินคลังไม่พอ ต้องใช้ ${N.cost.toLocaleString()} LC`, '💸', false);
     if (g.pts < N.pts) return toast(a, `แต้มแก๊งไม่พอ ต้องมี ${N.pts.toLocaleString()} แต้ม`, '🏴', false);
-    g.bank -= N.cost; g.lvl++; gdirty();
+    g.bank -= N.cost; g.lvl++; gdirty(); hqSend();   // the HQ sign shows the new level
+    { const ch = ghqFit(g); if (ch.length) broadcast({ t: 'tiles', set: ch }); }
     for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `บ้านแก๊งอัปเป็น ${N.n}! 🎉`, '🏠'); markMe(o); } }
     return;
   }
-  if (op === 'disband') {
+  if (op === 'disband' || op === 'disundo') {   // 💥 asks for a disband in 24 h / takes it back (boss only)
     if (role !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏴', false);
-    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) { o.gang = ''; o.sd = true; if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบ`, '🏴'); markMe(o); } } }
-    const bk = Math.floor(g.bank * 0.5); a.money += bk; gangs.delete(g.id); gdirty(); markMe(a); return toast(a, `ยุบแก๊งแล้ว คืนเงินคลัง 50% (${bk.toLocaleString()} LC)`, '🏴');
+    if (op === 'disband' && g.dis) return toast(a, 'กดยุบไว้แล้ว รอครบ 24 ชม. (กดยกเลิกได้)', '🏴', false);
+    if (op === 'disundo' && !g.dis) return;
+    if (op === 'disband') g.dis = now() + GDB.WAIT; else delete g.dis; gdirty();
+    const msg = op === 'disband' ? `⏳ หัวหน้ากดยุบแก๊ง ${g.name} · จะยุบจริงใน 24 ชม. ถ้าไม่เห็นด้วยคุยกับหัวหน้าได้ (หัวหน้ากดยกเลิกได้)` : `↩️ หัวหน้ายกเลิกการยุบแก๊ง ${g.name} แล้ว`;
+    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; if (o.ws) { toast(o, msg, '🏴'); markMe(o); } else sysMail(o, '🏴 ' + msg); }
+    return;
   }
   if (!tm || !to) return;
   if (op === 'kick') {
     if (!staff || tm.r === 'boss' || (tm.r === 'vice' && role !== 'boss')) return toast(a, 'ไม่มีสิทธิ์ไล่คนนี้ออก', '🏴', false);
-    delete g.mem[tl]; to.gang = ''; to.sd = true; gdirty();
-    if (to.ws) { toast(to, `คุณถูกให้ออกจากแก๊ง ${g.name}`, '🏴', false); markMe(to); }
+    delete g.mem[tl]; to.gang = ''; to.sd = true; gdirty(); if (to.ws && ghqStray(to)) teleport(to, D.SPAWN.x, D.SPAWN.y);
+    if (to.ws) { toast(to, `คุณถูกให้ออกจากแก๊ง ${g.name}`, '🏴', false); markMe(to); } else sysMail(to, `🏴 คุณถูกให้ออกจากแก๊ง ${g.name} · ขอเข้าแก๊งอื่นหรือตั้งแก๊งใหม่ได้ที่เมนูแก๊ง`);
     return markMe(a);
   }
   if (op === 'vice') {
@@ -892,6 +929,192 @@ function gangOp(a, m) {
     tm.r = 'boss'; g.mem[me].r = 'vice'; g.boss = tl; gdirty();
     if (to.ws) { toast(to, `คุณเป็นหัวหน้าแก๊ง ${g.name} แล้ว`, '👑'); markMe(to); } return markMe(a);
   }
+}
+// 🗺️ gang districts (rules in server/district.js): influence from members' pay + time in a district, holders judged at 22:00
+const DSR = require('./district'), DSC = DSR.DS;
+let dst = DSR.fresh();   // saved in __meta
+function distOf(a) {
+  const r = D.roomAt(a.x, a.y), gs = r ? (r.rk === 'ghq' ? r.gs : null) : D.GHQ_YARDS.find(y => y.id === areaId(a))?.gs;
+  if (gs != null) { const h = [...gangs.values()].find(g => g.hq?.sl === gs)?.hq; return h ? DSR.at(hqArea(h), h.tx + HQC.w / 2, h.ty + HQC.h / 2) : null; }   // 🏴 inside the HQ / its garden: the district the HQ stands in
+  return r ? (r.outside ? DSR.at(r.area, r.outside.x, r.outside.y) : null) : DSR.at(areaId(a), a.x, a.y); }
+const gInfo = id => { const g = gangs.get(id); return g ? { icon: g.icon, name: g.name, color: g.color } : null; };
+const distName = id => 'ย่าน' + (DSC.list.find(d => d.id === id)?.n || '');
+function distPts(a, n) {
+  if (now() < DSC.start || !a.gang || a.guest || isAdmin(a)) return;
+  const g = gangOf(a), did = g && distOf(a); if (!did) return;
+  const day = dayKey(); a.dpp = a.dpp || {}; if (a.dpp.d !== day) a.dpp.s = [];
+  const k = DSR.take(a.dpp, day, n); if (!k) return;
+  DSR.add(dst, did, g.id, k); a.sd = true; gdirty();
+  if (!a.dpp.s.includes(did)) { a.dpp.s.push(did); if (a.ws) toast(a, `🗺️ ได้แต้มอิทธิพล${distName(did)}ให้แก๊ง`, '🗺️'); }
+}
+const distView = () => ({ t: 'dist', list: DSC.list.map(d => ({ id: d.id, n: d.n, area: d.area, r: d.r, g: gInfo(dst.hold[d.id]) })) });
+function distGang(a, g) {   // the 🗺️ tab in the gang panel: each district's holder, top 3, my gang's influence
+  return { start: DSC.start, min: DSC.min, cap: DSC.cap, left: Math.max(0, DSC.cap - (a.dpp?.d === dayKey() ? a.dpp.n : 0)), list: DSC.list.map(d => { const p = dst.pts[d.id] || {};
+    return { n: d.n, g: gInfo(dst.hold[d.id]), mine: p[g.id] || 0, top: Object.entries(p).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id, n]) => ({ ...gInfo(id), p: n })).filter(x => x.name) }; }) };
+}
+function distTick() {
+  const t = now(); if (t < DSC.start) return;
+  for (const o of online.values()) if (!o.afk) distPts(o, 1);   // 1 a minute just for being there
+  if (t < DSC.start + 864e5 - 3600e3) return;
+  const k = DSR.nightKey(t), day = dayKey();
+  if (bkHour() === DSC.hour - 1 && dst.warned !== day) {   // an hour before: everyone hears about it
+    dst.warned = day; gdirty();
+    feed('🗺️ อีก 1 ชม. (22:00) ตัดสินเจ้าถิ่นแต่ละย่าน! สมาชิกแก๊งไปทำงานหรือเดินในย่านเพื่อเก็บแต้มอิทธิพล');
+    for (const o of online.values()) toast(o, '🗺️ 22:00 คืนนี้ตัดสินเจ้าถิ่นย่าน! แก๊งไหนมีแต้มอิทธิพลมากสุดได้ยึดย่าน', '🗺️');
+    for (const o of accounts.values()) if (o.gang && o.push?.length && !o.ws) PUSH.send(o, '🗺️ คืนนี้ 22:00 ตัดสินเจ้าถิ่นย่าน!', 'เข้าเกมมาช่วยแก๊งเก็บแต้มอิทธิพลก่อนตัดสิน', { tag: 'dist' });
+  }
+  if (t < DSC.start + 864e5 || dst.last === k) return;
+  dst.last = k; const ch = DSR.judge(dst, id => gangs.has(id)); gdirty(); hqNight();
+  for (const c of ch) {
+    const to = gInfo(c.to), from = gInfo(c.from), msg = to ? `🗺️ แก๊ง ${to.icon} ${to.name} ยึด${distName(c.did)}ได้แล้ว!` : `🗺️ ${distName(c.did)}ไม่มีเจ้าถิ่นแล้ว`;
+    feed(msg); paperAdd(msg);
+    for (const [id, txt] of [[c.to, `🎉 แก๊งเราได้เป็นเจ้าถิ่น${distName(c.did)}! ทำงานในย่านนี้ได้เงิน +5%`], [c.from, `😢 แก๊งเราเสีย${distName(c.did)}${to ? ' ให้แก๊ง ' + to.name : ''}`]]) {
+      const g = id && gangs.get(id); if (g) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) toast(o, txt, '🗺️', true); }
+    }
+  }
+  if (!ch.length) feed('🗺️ ตัดสินเจ้าถิ่นแล้ว ทุกย่านยังเป็นของเจ้าเดิม');
+  const v = distView(); for (const o of online.values()) send(o, v);
+}
+setInterval(() => { try { distTick(); } catch (e) { console.error('distTick', e); } }, 60e3).unref?.();
+// 🏠 gang HQs on the map (rules in server/ghq.js): placed in a held district, solid 6x3 base, upkeep each night
+const GHQ = require('./ghq'), HQC = GHQ.HQ, GDC = require('./gdecor'), GST = require('./gstyle');
+const hqArea = h => D.areaAt(h.tx + HQC.w / 2, h.ty + HQC.h / 2)?.id;
+const hqMine = g => (x, y) => { const did = DSR.at(D.areaAt(x, y)?.id, x, y); return !!did && dst.hold[did] === g.id; };
+const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, lv: g.lvl, ln: GANG.lv[g.lvl - 1]?.n, sl: g.hq.sl, st: g.gst || null, gd: Object.entries(g.gp || {}).map(([k, p]) => [k, ...p, GDC.DEC[GDC.base(k)]?.kind || '', GDC.USE[GDC.base(k)] || '']) })) });
+const hqSlot = () => { const used = new Set([...gangs.values()].map(g => g.hq?.sl)); for (let k = 0; k < D.GHQ_ROOMS.length; k++) if (!used.has(k)) return k; return -1; };
+// 🏴 inside the HQ: go in from the map, buy decor with the gang bank (boss/vice), put it down where you stand, put away, sell back
+const ghqStray = a => { const ar = D.areaAt(a.x, a.y); return ar?.gs != null && gangOf(a)?.hq?.sl !== ar.gs; };   // standing in an HQ room/garden that isn't my gang's
+const inMyHq = a => D.areaAt(a.x, a.y)?.gs != null && !ghqStray(a);
+const hqSend = () => { const v = hqView(); for (const o of online.values()) send(o, v); };
+function gdOp(a, g, role, m) {
+  const op = m.op;
+  if (op === 'gdcat') return send(a, { t: 'gdcat', list: GDC.LIST, max: GDC.MAX });
+  if (op === 'hqin') {
+    if (a.down) return;
+    if (wwIn(a) || znIn(a)) return toast(a, '🌙 คืนนี้คุณร่วมกิจกรรมอยู่ ประตูทุกบานปิดตาย เข้าฐานไม่ได้', '🚪', false);
+    if (g.hq?.sl == null || !D.GHQ_ROOMS[g.hq.sl]) return toast(a, 'แก๊งยังไม่มีฐาน', '🏴', false);
+    if (Math.hypot(a.x - (g.hq.tx + HQC.w / 2), a.y - (g.hq.ty + HQC.h)) > 3.5) return toast(a, 'เดินไปที่ประตูฐานก่อน', '🚪', false);
+    if (!cd(a, 'door', 1200, true)) return;
+    const r = D.GHQ_ROOMS[g.hq.sl]; if (g.note) toast(a, `📌 ประกาศแก๊ง: ${g.note}`, '📌'); return teleport(a, r.spawn.x, r.spawn.y);
+  }
+  if (op === 'gduse') {   // 🪑 any member: sit / drink / eat / have fun with a placed piece (rules in gdecor.js)
+    if (a.down || !cd(a, 'gduse', 800, true)) return;
+    const ar = D.areaAt(a.x, a.y), u = GDC.useOf(g, String(m.k || ''), ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);
+    if (u.err != null) return u.err ? toast(a, u.err, '🏴', false) : undefined;
+    if (u.u === 'sit' || u.u === 'sleep') {
+      const id = 'gd' + g.id + ':' + m.k;
+      for (const o of online.values()) if (o !== a && o.seat === id) return toast(a, u.u === 'sleep' ? 'เตียงนี้มีคนนอนแล้ว' : 'ที่นั่งนี้มีคนนั่งแล้ว', '🪑', false);
+      if (u.u === 'sleep') {   // 🛏️ gang bed: lie down (energy x2 while lying) + a nap like at home, sharing its 2-min wait
+        standUp(a); a.pose = 'bed'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y); sendRoster();
+        if (!sleepCd(a, true)) return toast(a, `นอนพักบน${u.n} (เดินเพื่อลุก) · ทุกเตียงใช้เวลาพักร่วมกัน นอนได้อีกใน ${Math.ceil(((a.cd.homesleep || 0) - now()) / 1000)} วินาที`, '😴');
+        const e = Math.min(eCap(a), a.energy + GDC.UC.sleep.energy) - a.energy; enLog(a, e, 'นอนที่ฐานแก๊ง'); a.energy += e;
+        a.health = Math.min(hCap(a), a.health + 3); sleepWell(a); joy(a, 3); markMe(a);
+        return toast(a, `นอนหลับบน${u.n} พลังงาน +${Math.round(e)}${gdPop(a, g, u.u)} (เดินเพื่อลุก)`, '😴');
+      }
+      standUp(a); a.pose = 'seat'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y + .15); sendRoster(); if (cd(a, 'sitjoy', 10 * 60e3, true)) joy(a, 3);
+      return toast(a, `นั่ง${u.n}${gdPop(a, g, u.u)} (เดินเพื่อลุก)`, '🛋️');
+    }
+    if (u.u === 'game') {   // 🕹️ free mini-game: the end comes back through 'fair' op 'end' (hqGameEnd)
+      const gk = GDC.GAME[GDC.base(m.k)], G0 = D.ARCADE.games[gk] || D.FAIR.games[gk]; if (!G0 || !cd(a, 'fairg', 1500)) return;
+      a.fairG = { k: gk, t: now(), id: crypto.randomBytes(6).toString('hex'), hq: g.id }; gangRoll(g);
+      const b = g.hqb?.w === g.week && g.hqb[gk], ps = gdPop(a, g, u.u); toast(a, `🕹️ ${G0.name}${ps}`, '🕹️');
+      return send(a, { t: 'fairgo', k: gk, id: a.fairG.id, name: G0.name + (b ? ` · สถิติแก๊ง ${b[1]} (${b[0]})` : ''), icon: G0.icon || '🎯' });
+    }
+    if (!GDC.UC[u.u] && u.u !== 'fun') return;   // plan / board / mail: the client opens those itself
+    if (u.u === 'fun') { if (!cd(a, 'gdfun', 10 * 60e3)) return; joy(a, 4); return toast(a, `${u.n} กับเพื่อนแก๊ง · ความสุขเพิ่ม${gdPop(a, g, u.u)}`, '🎉'); }
+    const C = GDC.UC[u.u]; if (!cd(a, 'gdeat', 3 * 60e3)) return;
+    if (!pay(a, C.p)) { a.cd.gdeat = 0; return; }
+    g.bank += C.p; gdirty();
+    if (C.energy) { const e = Math.min(eCap(a), a.energy + C.energy) - a.energy; enLog(a, e, 'ฐานแก๊ง'); a.energy += e; }
+    if (C.hunger) a.hunger = Math.min(100, a.hunger + C.hunger);
+    return toast(a, `${u.n} · จ่าย ${money(C.p)} เข้าคลังแก๊ง${gdPop(a, g, u.u)}`, u.u === 'food' ? '🍖' : '🥤');
+  }
+  if (op === 'gdparty') {   // 🎉 BBQ party (rules in gdecor.js)
+    const err = GDC.partyWhy(g, role, dayKey()); if (err) return toast(a, err, '🎉', false);
+    g.bank -= GDC.PARTY.cost; g.party = { day: dayKey(), until: now() + GDC.PARTY.ms, who: [] }; gdirty();
+    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🎉 ${a.name} จัดปาร์ตี้หมูกระทะที่ฐานแก๊ง! เข้าฐานภายใน 30 นาที รับเงินงานเพิ่ม (ยิ่งคนมาเยอะยิ่งได้มาก)`, '🎉', true); markMe(o); } }
+    return;
+  }
+  if (op === 'gdnote') {   // 📌 the boss/vice pins a note on the gang board
+    if (role === 'mem') return toast(a, 'เฉพาะหัวหน้า/รองหัวหน้าแก๊ง', '📌', false);
+    if (muted(a) || !cd(a, 'gdnote', 5000)) return;
+    g.note = clean(m.text, 120); gdirty();
+    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { if (g.note && o !== a) toast(o, `📌 ประกาศแก๊ง: ${g.note}`, '📌'); markMe(o); } }
+    return toast(a, g.note ? 'ติดประกาศแล้ว' : 'ลบประกาศแล้ว', '📌');
+  }
+  if (op === 'gdmail') {   // 📮 the gang mailbox: one letter to every member (in the HQ, once per 30 min)
+    const text = clean(m.text, 300); if (!text || muted(a) || !inMyHq(a)) return;
+    if (!cd(a, 'gdmail', 30 * 60e3)) return;
+    let n = 0;
+    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o || o === a || blocks(o, a)) continue;
+      mailTrim(o.mail = [{ id: now() + '' + (mailSeq = (mailSeq + 1) % 1000), from: a.name, text: '[🏴 ' + g.name + '] ' + text, t: now(), read: 0 }, ...(o.mail || [])]);
+      markMe(o); n++; if (o.ws) { send(o, { t: 'mail', list: o.mail }); toast(o, `📬 จดหมายแก๊งจาก ${a.name}`, '📬'); } }
+    if (!n) { a.cd.gdmail = 0; return toast(a, 'แก๊งยังไม่มีสมาชิกคนอื่นให้ส่ง', '📮', false); }
+    dirty = true; stat(a, 'mails'); return toast(a, `ส่งจดหมายถึงสมาชิก ${n} คนแล้ว`, '📮');
+  }
+  if (!cd(a, 'gdop', 300, true)) return;   // a drag or a 🔄 sends the whole HQ list to everyone: not faster than this
+  if (op === 'gdstyle') {   // 🎨 HQ floor / wallpaper (rules in gstyle.js)
+    const r = GST.style(g, m, role, { floors: D.HOME_FLOORS, walls: D.HOME_WALLS }); if (r.err) return toast(a, r.err, '🎨', false);
+    gdirty(); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); } hqSend();
+    return toast(a, r.paid ? `ซื้อลาย${r.name} ${money(r.paid)} จากคลังแก๊ง` : `เปลี่ยนเป็นลาย${r.name}แล้ว`, '🎨');
+  }
+  const ar = D.areaAt(a.x, a.y), r = GDC.apply(g, role, m, ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);
+  if (r.err != null) return r.err ? toast(a, r.err, '🏴', false) : undefined;
+  if (r.ok) toast(a, r.ok, op === 'gdsell' ? '♻️' : '🛋️');
+  gdirty(); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); }   // every member's storage bar stays right
+  if (op !== 'gdbuy') hqSend();
+}
+function gdPop(a, g, u) {   // 🎢 using an HQ piece: energy + health pop (once a minute, harder in a richer HQ) + a 30-min buff by kind
+  let s = '';
+  if (cd(a, 'gdpop', GDC.POP.cd, true)) {
+    const p = GDC.pop(GDC.lux(g)), e = Math.min(eCap(a), a.energy + p.e) - a.energy, h = Math.min(hCap(a), a.health + p.h) - a.health;
+    if (e > 0) { enLog(a, e, 'ของใช้ฐานแก๊ง'); a.energy += e; } if (h > 0) a.health += h;
+    if (e > 0 || h > 0) s += ` · ⚡+${Math.round(e)} ❤️+${Math.round(h)}`;
+  }
+  const k = BF.gang(a, u, now()); if (k) s += ` · บัพ ${BF.BUFFS[k].icon}${BF.BUFFS[k].name} 30 นาที`;
+  markMe(a); return s;
+}
+function ghqFit(g) {   // 🏠 room + garden grow with the gang level (rows from gdecor.js); returns the changed tiles
+  const sl = g.hq?.sl, set = []; if (sl == null) return set;
+  for (const [A, out] of [[D.GHQ_ROOMS[sl], false], [D.GHQ_YARDS[sl], true]]) if (A) GDC.tiles(g.lvl, out).forEach((row, j) => [...row].forEach((c, i) => { if (D.setTile(A.x + i, A.y + j, c)) set.push([A.x + i, A.y + j, c]); }));
+  return set;
+}
+function hqTiles(h, put) {   // turn the base solid (put) or give back what was there; returns the changed tiles
+  const [x0, y0, x1, y1] = GHQ.rect(h.tx, h.ty), ch = []; let i = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++, i++) { const c = put ? 'o' : h.orig[i]; if (D.setTile(x, y, c)) ch.push([x, y, c]); }
+  return ch;
+}
+function hqDrop(g, why) {
+  if (!g?.hq) return; const set = hqTiles(g.hq, false), sl = g.hq.sl, fx = g.hq.tx + HQC.w / 2, fy = g.hq.ty + HQC.h + 1; g.hq = null; gdirty();
+  for (const o of online.values()) if (D.areaAt(o.x, o.y)?.gs === sl) teleport(o, fx, fy);   // nobody stays inside: the slot goes to the next gang
+  if (set.length) broadcast({ t: 'tiles', set }); hqSend();
+  if (why) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏚️ ฐานแก๊งถูกรื้อ: ${why}`, '🏠', true); markMe(o); } }
+}
+function hqNight() {   // after the nightly judging: lost district or no upkeep = taken down
+  for (const g of gangs.values()) {
+    if (!g.hq) continue;
+    if (!hqMine(g)(g.hq.tx + HQC.w / 2, g.hq.ty + HQC.h / 2)) { hqDrop(g, 'แก๊งเสียย่านนี้ไปแล้ว'); continue; }
+    if (g.bank < HQC.upkeep) { hqDrop(g, `เงินคลังไม่พอจ่ายค่าส่วนกลาง ${money(HQC.upkeep)}`); continue; }
+    g.bank -= HQC.upkeep; gdirty();
+  }
+}
+function hqOp(a, g, m) {
+  if (m.op === 'hqdrop') { if (g.mem[lk(a)].r !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏠', false); hqDrop(g, `${a.name} รื้อฐานเอง`); return; }
+  if (g.mem[lk(a)].r !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊งตั้งฐานได้', '🏠', false);
+  if (g.hq) return toast(a, 'แก๊งมีฐานแล้ว รื้อฐานเดิมก่อนถึงจะย้ายได้', '🏠', false);
+  const s = Math.floor(+m.s), tx = Math.floor(+m.tx), ty = Math.floor(+m.ty);
+  if (!HQC.styles[s] || !Number.isFinite(tx) || !Number.isFinite(ty)) return;
+  if (Math.hypot(a.x - (tx + HQC.w / 2), a.y - (ty + HQC.h)) > 6) return toast(a, 'ต้องยืนอยู่ตรงจุดที่จะตั้งฐาน', '🏠', false);
+  const ar = D.areaAt(tx + HQC.w / 2, ty + HQC.h / 2)?.id;
+  const others = [...gangs.values()].filter(o => o.hq).map(o => GHQ.rect(o.hq.tx, o.hq.ty));
+  const err = GHQ.why(D.TILES, tx, ty, D.STATIONS.filter(t => t.area === ar), others, hqMine(g)); if (err) return toast(a, `ตั้งฐานตรงนี้ไม่ได้: ${err}`, '🚫', false);
+  if (g.bank < HQC.cost) return toast(a, `เงินคลังไม่พอ ตั้งฐานใช้ ${money(HQC.cost)}`, '💸', false);
+  const [x0, y0, x1, y1] = GHQ.rect(tx, ty); let orig = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) orig += D.TILES[y][x];
+  const sl = hqSlot(); if (sl < 0) return toast(a, 'ฐานแก๊งในเมืองเต็มแล้ว', '🏠', false);
+  g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now(), sl }; gdirty();
+  GDC.ensureWh(g); const set = [...hqTiles(g.hq, true), ...ghqFit(g)]; if (set.length) broadcast({ t: 'tiles', set }); hqSend();
+  feed(`🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2))}!`);
+  for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏠 แก๊งตั้งฐาน ${HQC.styles[s]} แล้ว!`, '🎉', true); markMe(o); } }
 }
 
 
@@ -1288,7 +1511,7 @@ function riftFinish(won) {
 // 📅 big town events never overlap: one waits (up to its 30-min window) while another runs or the 20:00 fishing cup is about to start
 function evBusy(me) {
   const th = new Date(now() + 7 * 3600e3), mins = th.getUTCHours() * 60 + th.getUTCMinutes(), cup = FC.hour * 60;
-  return !!(fc || rift?.on && me !== 'rift' || zn && me !== 'zn' || ww && me !== 'ww' || me !== 'rift' && mins >= cup - 8 && mins < cup);
+  return !!(fc || rift?.on && me !== 'rift' || zn && me !== 'zn' || ww && me !== 'ww' || cu && me !== 'cu' || me !== 'rift' && mins >= cup - 8 && mins < cup);
 }
 function riftTick() {
   if (rift && rift.on && now() >= rift.endAt) return riftFinish(false);
@@ -1296,7 +1519,7 @@ function riftTick() {
     const dt = new Date(now() + 7 * 3600000), dow = dt.getUTCDay(), h = dt.getUTCHours(), m = dt.getUTCMinutes();
     const key = dayKey() + '_21';
     if ((dow === 3 || dow === 6) && h === 21 && m < 30 && riftLastKey !== key && !evBusy('rift')) {
-      riftLastKey = key;
+      riftLastKey = key; dirty = true;
       riftStart('');
     }
   }
@@ -1356,7 +1579,7 @@ function sponOp(a, m) {
   for (const o of online.values()) send(o, sponView(o));
 }
 // 🚌 bus 99 comes back: every evening at a random time (20:00–22:55 Thai time), but each player may ride once a week (key = the week) it waits at the memorial for 10 minutes; the town hears about it 10 minutes before
-const BUS99 = { x: 60.8, y: 63.8, mins: 10, warn: 10, gems: 10, seats: 12, fullGems: 100 };   // each ride: talk to one passenger you haven't met → their ticket (a.bus99 = seat numbers)
+const BUS99 = { x: 50, y: 63.5, mins: 10, warn: 10, gems: 10, seats: 12, fullGems: 100 };   // each ride: talk to one passenger you haven't met → their ticket (a.bus99 = seat numbers)
 function ghostWin(t = now()) {
   const bk = t + 7 * 3600e3, day = Math.floor(bk / 864e5), mon = day - ((day + 3) % 7);   // Monday (Thai) of this week
   let h = day * 2654435761 >>> 0; h = (h ^ (h >>> 13)) >>> 0; const mm = 20 * 60 + (h >>> 3) % 175;
@@ -1366,7 +1589,7 @@ const ghostOn = () => { const w = ghostWin(); return now() >= w.start && now() <
 const ghostView = a => { const w = ghostOn(); return { t: 'ghost', on: w ? 1 : 0, x: BUS99.x, y: BUS99.y, until: w ? w.end : 0, mine: a?.bus99 || [] }; };
 function ghostBoard(a) {
   const w = ghostOn(); if (!w) return toast(a, 'รถเมล์ไปแล้ว... หรือว่ามันไม่เคยมาจริงๆ?', '🚌', false);
-  if (areaId(a) !== 'town' || dist(a, BUS99) > 4) return toast(a, '🚌 ต้องไปยืนที่ป้ายหน้าอนุสรณ์ก่อน', '🚌', false);
+  if (areaId(a) !== 'town' || dist(a, BUS99) > 4) return toast(a, '🚌 ต้องไปยืนที่ป้ายหน้าวัดก่อน', '🚌', false);
   if (a.ghostGot === w.key) return toast(a, 'สัปดาห์นี้คุณขึ้นรถสาย 99 ไปแล้ว รอสัปดาห์หน้านะ (เริ่มนับใหม่ทุกวันจันทร์)', '🚌', false);
   a.ghostGot = w.key; a.gems = (a.gems || 0) + BUS99.gems; addItem(a, 'amulet', 1); joy(a, 10);
   const got = a.bus99 = Array.isArray(a.bus99) ? a.bus99 : [], miss = [...Array(BUS99.seats).keys()].filter(i => !got.includes(i));
@@ -1378,9 +1601,9 @@ function ghostBoard(a) {
   send(a, { t: 'ghostride', gems: BUS99.gems, seat, isNew: isNew ? 1 : 0, full: full ? BUS99.fullGems : 0, mine: got }); paperAdd(`🚌 ${a.name} ขึ้นรถเมล์สาย 99 ในคืนที่มันกลับมา`);
 }
 let ghostWas = false, ghostWarned = '';
-setInterval(() => { try { const w = ghostWin(), t = now(); if (t >= w.start - BUS99.warn * 60e3 && t < w.start && ghostWarned !== w.day) { ghostWarned = w.day; feed(`🚌 ได้ยินเสียงรถเมล์สาย 99 แว่วมาไกลๆ... อีก ${BUS99.warn} นาทีมันจะจอดหน้าอนุสรณ์`); for (const p of online.values()) toast(p, `🚌 รถเมล์สาย 99 จะมาที่ป้ายหน้าอนุสรณ์ในอีก ${BUS99.warn} นาที!`, '🚌'); }
-  const o = !!ghostOn(); if (o !== ghostWas) { ghostWas = o; if (o) feed(`🚌👻 มีคนเห็นรถเมล์สาย 99 จอดอยู่หน้าอนุสรณ์!! อยู่แค่ ${BUS99.mins} นาที รีบไป!`); for (const p of online.values()) send(p, ghostView(p)); } } catch (e) { console.error('ghost', e); } }, 10000).unref?.();
-function xtraSend(a) { const n = n3View(a); if (n) send(a, n); send(a, paperView()); if (rift?.on) send(a, riftView()); send(a, nmView(a)); send(a, sponView(a)); send(a, ghostView(a)); }
+setInterval(() => { try { const w = ghostWin(), t = now(); if (t >= w.start - BUS99.warn * 60e3 && t < w.start && ghostWarned !== w.day) { ghostWarned = w.day; feed(`🚌 ได้ยินเสียงรถเมล์สาย 99 แว่วมาไกลๆ... อีก ${BUS99.warn} นาทีมันจะจอดหน้าวัด`); for (const p of online.values()) toast(p, `🚌 รถเมล์สาย 99 จะมาที่ป้ายหน้าวัดในอีก ${BUS99.warn} นาที!`, '🚌'); }
+  const o = !!ghostOn(); if (o !== ghostWas) { ghostWas = o; if (o) feed(`🚌👻 มีคนเห็นรถเมล์สาย 99 จอดอยู่หน้าวัด!! อยู่แค่ ${BUS99.mins} นาที รีบไป!`); for (const p of online.values()) send(p, ghostView(p)); } } catch (e) { console.error('ghost', e); } }, 10000).unref?.();
+function xtraSend(a) { const n = n3View(a); if (n) send(a, n); send(a, paperView()); if (rift?.on) send(a, riftView()); send(a, distView()); send(a, hqView()); send(a, nmView(a)); send(a, sponView(a)); send(a, ghostView(a)); }
 setInterval(() => { try { const c = coopNow(), v = c.got + ':' + c.done; if (v === coopSent) return; coopSent = v; for (const o of online.values()) send(o, coopView(o)); } catch (e) { console.error('coop', e); } }, 4000).unref?.();
 const projTop = (by, n = 10) => Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, n).map(([l, v]) => [accounts.get(l)?.name || l, v]);
 function projView(a) {
@@ -1422,7 +1645,7 @@ function projUse(a, m) {
     const e = 25; enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'เดินเล่นบนสะพาน'); a.energy = Math.min(eCap(a), a.energy + e); joy(a, 8);
     toast(a, '🌉 เดินเล่นบนสะพานใหม่ ลมเย็นสบาย · พลังงาน +25 · ความสุข +8 (และทั้งเมืองตกปลาหายากได้ง่ายขึ้นตลอดไป)', '🌉');
   } else if (id === 'wheel') {
-    joy(a, 30); a.health = Math.min(100, a.health + 10); stat(a, 'rides');
+    joy(a, 30); a.health = Math.min(hCap(a), a.health + 10); stat(a, 'rides');
     const mates = [...online.values()].filter(o => o !== a && areaId(o) === areaId(a) && dist(o, a) < 4).length;
     toast(a, `🎡 ขึ้นชิงช้าสวรรค์ เห็นทั้งเมืองจากด้านบน! ความสุข +30 · สุขภาพ +10${mates ? ` · ขึ้นกับเพื่อน ${mates} คน สนุกกว่าเดิม` : ''}`, '🎡');
     if (mates) joy(a, 10);
@@ -1506,7 +1729,7 @@ setInterval(() => { try { dgTick(); } catch (e) { console.error('dgTick', e); } 
 // The board is the one players see (AI rivals keep their places but get nothing). richWk = the week already paid (saved in __meta).
 const RICH = { gems: [100, 60, 40, 15, 15, 15, 15, 15, 15, 15] };
 let richWk = '';
-const richBoard = () => [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ a, w: worth(a) })).concat((ghostLook(), ghosts).map(g => ({ a: null, w: g.w }))).sort((x, y) => y.w - x.w).slice(0, RICH.gems.length);
+const richBoard = () => [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ a, w: worth(a) })).sort((x, y) => y.w - x.w).slice(0, RICH.gems.length);
 function richTick() {
   const wk = weekKey(); if (!richWk) { richWk = wk; gdirty(); return; } if (richWk === wk) return;
   richWk = wk; gdirty(); dirty = true;
@@ -1580,7 +1803,7 @@ setInterval(() => { try { wedTick(); } catch (e) { console.error('wedTick', e); 
 function lottoNext(t = now()) {   // the next draw: [key 'Y-MM-DD' (game date, Buddhist year), real time]
   const C = D.CLOCK, hMs = (LOTTO.hour - C.dawn) * C.dayMin / (C.dusk - C.dawn) * 60000;   // 16:00 sits in the daytime part of a cycle
   for (let n = D.dayAt(t); ; n++) {
-    if ((n - D.YEAR0) % 15) continue;   // the 1st and 16th of each game month (every 6 real hours), like the real Thai lottery
+    if ((n - D.YEAR0) % 15) continue;   // the 1st and 16th of each game month (every 10.5 real hours), like the real Thai lottery
     const at = n * D.DAY_MS + hMs - D.TIME_OFF;
     if (at > t) { const g = D.dateAt(at); return [`${g.year}-${String(g.month + 1).padStart(2, '0')}-${String(g.day).padStart(2, '0')}`, at]; }
   }
@@ -1927,7 +2150,7 @@ function hgPartyOp(a, m) {
   }
   if (m.op === 'pstart') {
     const p = hgPartyOf(a.id); if (!p || p.lead !== a.id) return toast(a, 'เฉพาะหัวตี้เท่านั้นที่กดเริ่มได้', '🏚️', false);
-    const ids = p.mem.filter(id => { const o = online.get(id); return o && o.ws && o.hgI == null && !o.down && !inJail(o) && (isAdmin(o) || hgDayN(o) < HGC.perDay); });
+    const ids = p.mem.filter(id => { const o = online.get(id); return o && o.ws && o.hgI == null && !o.down && !inJail(o); });
     if (ids.length < 2) return toast(a, 'ต้องมีสมาชิกในตี้ที่พร้อมอย่างน้อย 2 คน (ถ้าเล่นคนเดียวกดปุ่มเล่นคนเดียวได้เลย)', '🏚️', false);
     if (!hgStart(ids, now())) return toast(a, 'บ้านผีสิงเต็มทั้ง 3 หลัง รอสักครู่แล้วกดเริ่มใหม่', '🏚️', false);
     hgParties.delete(p.code); return;
@@ -1939,13 +2162,15 @@ const hgLobbyAll = () => { for (const id of hgQ) { const o = online.get(id); if 
 function hgOut(a) { a.hgI = null; a.hgLast = ''; teleport(a, D.HAUNT.entry.x, D.HAUNT.entry.y); send(a, { t: 'hg', on: 0 }); }
 function hgStart(ids, t) {
   const inst = hgRuns.findIndex(r => !r); if (inst < 0) return false;
-  const solo = ids.length < 2, go = [];
+  const solo = ids.length < 2, go = [], paid = new Set();
   for (const id of ids) {
     const a = online.get(id); if (!a || a.hgI != null || a.down || inJail(a)) continue;   // (queued from anywhere: they are brought in)
-    if (!solo && !pay(a, HGC.fee)) continue;
+    const fee = !solo && !a.guest && hgDayN(a) < HGC.perDay;   // 🕯️ once today's 3 paid rounds are done, team entry is free too (no prize either)
+    if (fee && !pay(a, HGC.fee)) continue;
+    if (fee) paid.add(a);
     go.push(a);
   }
-  if (!solo && go.length < 2) { for (const a of go) { a.money += HGC.fee; toast(a, 'เพื่อนเข้าไม่ได้ คืนค่าธูปเทียนให้ · เล่นคนเดียวแทน', '🏚️', false); } }
+  if (!solo && go.length < 2) { for (const a of go) { if (paid.has(a)) a.money += HGC.fee; toast(a, 'เพื่อนเข้าไม่ได้ คืนค่าธูปเทียนให้ · เล่นคนเดียวแทน', '🏚️', false); } }
   if (!go.length) return true;
   const run = hgRuns[inst] = HG.newRun(go.map(a => a.id), t); run.solo = solo || go.length < 2;
   const R = D.HAUNT.rooms[inst];
@@ -1973,19 +2198,19 @@ function hgEnd(inst, res) {
   npcRosterDirty = true;
   for (const id of run.ids) {
     const a = online.get(id); if (!a || run.out.includes(id)) continue;
-    const got = HG.reward(run, false, 0); if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
+    const got = a.guest ? 0 : HG.reward(run, false, hgDayN(a)); if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
     hgOut(a); send(a, { t: 'hgend', won: 0, got, why: Date.now() >= run.end ? 'time' : 'all' });
     toast(a, `💀 ${Date.now() >= run.end ? 'หมดเวลา' : 'ขวัญหนีกันหมดทีม'}… ผีไล่ออกมาจากบ้าน${got ? ` (ได้ค่าปลอบใจ ${money(got)})` : ''}`, '👻', false);
   }
   if (res === 'win' && run.out.length && !run.solo) feed(`🏚️ ${run.out.map(id => run.names?.[id]).filter(Boolean).join(', ')} ทำพิธีไล่ผีสำเร็จ หนีออกจากบ้านผีสิงได้!`);
 }
 function hgEscape(a, run) {
-  const n = hgDayN(a), got = HG.reward(run, true, n);
+  const n = hgDayN(a), got = a.guest ? 0 : HG.reward(run, true, n);
   a.hgd = { d: dayKey(), n: n + 1 }; a.hgw = (a.hgw || 0) + 1;
   const sec = Math.round((now() - run.t0) / 1000), rec = !run.solo && (!a.hgBest || sec < a.hgBest); if (rec) a.hgBest = sec;   // ⏱️ personal best (team runs)
   if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
   joy(a, 8); a.sd = true; dirty = true; markMe(a);
-  hgOut(a); send(a, { t: 'hgend', won: 1, got, perfect: run.caught ? 0 : 1, cap: run.solo && n >= HGC.perDay ? 1 : 0, solo: run.solo ? 1 : 0, sec, rec: rec ? 1 : 0 });
+  hgOut(a); send(a, { t: 'hgend', won: 1, got, perfect: run.caught ? 0 : 1, cap: n >= HGC.perDay ? 1 : 0, solo: run.solo ? 1 : 0, sec, rec: rec ? 1 : 0 });
   if (rec && sec < 240) feed(`⏱️ ${a.name} หนีออกจากบ้านผีสิงได้ใน ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} นาที!`);
 }
 function hgLobbyAct(a, m) {
@@ -1993,10 +2218,9 @@ function hgLobbyAct(a, m) {
   if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.delete(a.id); if (hgQ.length < 2) hgQT = 0; hgLobbyAll(); return send(a, hgLobby(a)); }   // ❌ cancel before the countdown ends
   if (wwIn(a) || znIn(a)) return toast(a, 'คุณกำลังเข้าร่วมกิจกรรมคืนนี้อยู่ เข้าบ้านผีสิงไม่ได้', '🏚️', false);
   if (a.hgI != null || hgSolo.has(a.id) || !cd(a, 'hgq', 800, true)) return;
-  if (m.a === 'solo' && hgDayN(a) >= HGC.perDay && !isAdmin(a)) return toast(a, `วันนี้เล่นบ้านผีสิงครบ ${HGC.perDay} รอบแล้ว พรุ่งนี้มาใหม่นะ`, '🏚️', false);
   if (m.a === 'solo') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.set(a.id, now() + HG.WAIT.solo); return send(a, hgLobby(a)); }   // ⏳ a short countdown first (can cancel)
   if (m.a === 'queue') {
-    if (a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
+    if (!a.guest && hgDayN(a) < HGC.perDay && a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
     if (!hgQ.includes(a.id)) hgQ.push(a.id);
     hgQT = HG.qDue(hgQ.length, hgQT, now());
     if (hgQ.length < HGC.max && now() > hgCallT) {   // 📣 call the town (at most every 2 min)
@@ -2106,7 +2330,7 @@ setInterval(() => { try { if (online.size) hgTick(); } catch (e) { console.error
 // hunts too. Wolves have skills: 👃 sniff (humans show red on their minimap + an arrow), ⚡ sprint, 📯 summon two AI minions.
 // Humans see nobody on their minimap. The host must keep moving: standing still for 3 s passes the curse to a human.
 // Humans alive at dawn get the full prize; if the wolves bite everyone, the pot is shared (the first host gets most).
-const WW = { hour: 21, warn: 30e3, dur: 4 * 60e3, afk: 3000, grace: 4000, speed: 1.25, bite: .95, prize: { money: 1500, gems: 1 }, perHead: 800, perKill: 200,   // 4 nights a day now (was 3,000 + 💎3 · 1,500 · 400 on the full moon)
+const WW = { hour: 21, warn: 30e3, dur: 4 * 60e3, afk: 3000, grace: 4000, speed: 1.4, bite: .95, prize: { money: 1500, gems: 1 }, perHead: 800, perKill: 200,   // 4 nights a day now (was 3,000 + 💎3 · 1,500 · 400 on the full moon)
   min: 2,
   sk: { sniff: { dur: 10000, cd: 22000 }, sprint: { dur: 6000, cd: 14000, mul: 2.35 }, summon: { dur: 20000, cd: 40000, n: 2, speed: 3.1 }, hide: { dur: 10000, cd: 40000, human: 1 } } };   // hide: 🎭 a human passes for a nameless townsperson
 let ww = null, wwDone = '', wwAnnounced = '', wwSeq = 0;
@@ -2114,7 +2338,7 @@ const wwOn = () => ww?.ph === 'on';
 const wwWolf = a => wwOn() && ww.wolves.has(a.id);
 const wwAlive = a => wwOn() && ww.alive.has(a.id);
 const wwIn = a => !!(ww && (ww.ph === 'warn' ? ww.joined?.has(a.id) : (ww.alive?.has(a.id) || ww.wolves?.has(a.id))));
-const evDim = a => ww?.ph === 'on' ? (ww.wolves.has(a.id) || ww.alive.has(a.id) ? 1 : 0) : zn?.ph === 'on' ? (zn.alive.has(a.id) ? 1 : 0) : 0;
+const evDim = a => ww?.ph === 'on' ? (ww.wolves.has(a.id) || ww.alive.has(a.id) ? 1 : 0) : zn?.ph === 'on' ? (zn.alive.has(a.id) ? 1 : 0) : cu && cu.ph !== 'warn' ? (cu.all.has(a.id) ? 1 : 0) : 0;   // 🕵️ culprit game: players only see each other
 const sameDim = (a, o) => evDim(a) === evDim(o);
 const wwSk = a => ww.sk.get(a.id) || ww.sk.set(a.id, {}).get(a.id);
 const wwSpeed = a => wwWolf(a) ? WW.speed * ((ww.sk.get(a.id)?.sprintUntil || 0) > now() ? WW.sk.sprint.mul : 1) : 1;
@@ -2133,7 +2357,7 @@ function wwSendAll() { for (const o of online.values()) send(o, wwState(o)); }
 function wwStart(t, test) {
   if (zn) return;
   ww = { ph: 'warn', t0: t + (test ? 10e3 : WW.warn), joined: new Set(), alive: new Set(), wolves: new Set(), kills: new Map(), sk: new Map(), trails: new Map(), test, n: 0 };
-  if (!test) wwDone = GN.wolf(t).key;
+  if (!test) { wwDone = GN.wolf(t).key; dirty = true; }
   feed('🌕🐺 คืนจันทร์เต็มดวง! ใครสักคนในเมืองกำลังจะกลายเป็นหมาป่า... ออกมาข้างนอกให้หมด');
   for (const o of online.values()) toast(o, `🌕 คืนจันทร์เต็มดวง! อีก ${Math.round((ww.t0 - t) / 1000)} วินาที จะมีคนกลายเป็นหมาป่า ทุกคนจะถูกพาออกมาในเมือง`, '🐺', false);
   wwSendAll();
@@ -2231,7 +2455,7 @@ function wwTick() {
   if (!ww) return;
   if (ww.ph === 'warn' && t >= ww.t0) {
     ww.ph = 'on'; ww.end = t + (ww.test ? 150e3 : WW.dur);
-    for (const o of online.values()) if (o.login && !hidden(o) && !o.down && ww.joined?.has(o.id)) { wwBringOut(o); ww.alive.add(o.id); }
+    for (const o of online.values()) if (o.login && !hidden(o) && !o.down && ww.joined?.has(o.id)) { wwBringOut(o); ww.alive.add(o.id); if (o.ride) { o.ride = ''; o.mvb = moveCap(o); markMe(o); } }   // 🐺 humans run on foot too
     ww.n = ww.alive.size;
     if (ww.n < WW.min && !ww.test || !wwPickWolf(t)) { feed('🌕 คืนนี้คนในเมืองน้อยเกินไป หมาป่าไม่ออกล่า...'); return wwEnd(); }
     return;
@@ -2271,6 +2495,106 @@ function wwTick() {
   else if (t % 1000 < 250) { for (const id of ww.wolves) if ((ww.sk.get(id)?.sniffUntil || 0) > t) { const o = online.get(id); if (o) send(o, wwState(o)); } }
 }
 setInterval(() => { try { if (online.size || ww) wwTick(); } catch (e) { console.error('wwTick', e); } }, 250).unref?.();
+// 🕵️ ใครคือคนร้าย: rules in server/culprit.js; here only timers, sends, toasts, mail
+const CUL = require('./culprit'), CUR = CUL.CU;
+let cu = null, cuKey = '';
+function cuState(a) {
+  if (!cu) return { t: 'cu', ph: 'off' };
+  const me = cu.alive.has(a.id) ? (cu.crooks.has(a.id) ? 'crook' : 'town') : cu.out.has(a.id) ? 'out' : '';
+  return { t: 'cu', ph: cu.ph, left: Math.max(0, cu.end - now()), round: cu.round, rounds: CUR.rounds, joined: cu.joined.has(a.id) ? 1 : 0, nj: cu.joined.size, me,
+    stolen: cu.stolen, need: CUR.gems, gems: me ? cu.gems.filter(g => !g.gone).map(g => [g.x, g.y]) : [], clues: me && me !== 'out' ? cu.clues.filter(c => !c.got.has(a.id)).map(c => [c.x, c.y]) : [],
+    players: me ? [...cu.alive].map(id => [id, online.get(id)?.name || '?']) : [], notes: cu.notes.get(a.id) || [], vote: cu.votes.get(a.id) || 0, mates: me === 'crook' ? [...cu.crooks] : [], ids: cu.ph !== 'warn' ? [...cu.all] : [] };
+}
+function cuSendAll() { for (const o of online.values()) send(o, cuState(o)); }
+function cuStart(test) {
+  cu = { ph: 'warn', end: now() + (test ? 20e3 : CUR.warn), test, joined: new Set(), alive: new Set(), crooks: new Set(), allCrooks: new Set(), out: new Set(), all: new Set(),
+    round: 0, stolen: 0, gems: [], clues: [], votes: new Map(), hits: new Map(), did: new Set(), notes: new Map(), still: new Map() };
+  feed('🕵️ ใครคือคนร้าย! มีคนร้ายแฝงตัวอยู่ในเมือง กดเข้าร่วมภายใน 3 นาที');
+  for (const o of online.values()) toast(o, '🕵️ เกม "ใครคือคนร้าย" กำลังจะเริ่ม! อ่านกติกาแล้วกดเข้าร่วม', '🕵️');
+  cuSendAll();
+}
+function cuRound(t) {
+  cu.round++; cu.ph = 'play'; cu.end = t + (cu.test ? 90e3 : CUR.round); cu.votes.clear();
+  const tiles = walkableIn('town').filter(([x, y]) => !D.roomAt(x + .5, y + .5));
+  cu.gems = CUL.spread(tiles, CUR.spots); cu.clues = CUL.spread(tiles, CUR.clues, Math.random, 4).map(c => ({ ...c, got: new Set() }));
+  if (cu.test) for (const id of cu.alive) { const o = online.get(id), g = standNear('town', o.x, o.y + 2), c = standNear('town', o.x, o.y - 2); if (g) cu.gems.push({ x: g[0], y: g[1] }); if (c) cu.clues.push({ x: c[0], y: c[1], got: new Set() }); }   // 🧪 admin test: one 💎 + 🧩 right beside each player
+  feed(`🕵️ รอบ ${cu.round}/${CUR.rounds} เริ่มแล้ว! ชาวเมืองเก็บเบาะแส 🧩 · คนร้ายแอบขโมย 💎`);
+  cuSendAll();
+}
+function cuBegin(t) {
+  for (const id of cu.joined) { const o = online.get(id); if (o?.ws && !o.down && !hidden(o)) { wwBringOut(o); cu.alive.add(id); } }
+  if (cu.alive.size < (cu.test ? 2 : CUR.min)) { feed(`🕵️ คนเข้าร่วมไม่ถึง ${CUR.min} คน ยกเลิกเกมคืนนี้`); return cuEnd(''); }
+  for (const id of CUL.pickCrooks([...cu.alive])) { cu.crooks.add(id); cu.allCrooks.add(id); }
+  cu.all = new Set(cu.alive);
+  for (const id of cu.alive) send(online.get(id), { t: 'curole', crook: cu.crooks.has(id) ? 1 : 0, n: cu.crooks.size });
+  cuRound(t);
+}
+function cuClue(o, c) {
+  c.got.add(o.id); cu.did.add(o.id);
+  const cr = [...cu.crooks].map(id => online.get(id)).filter(Boolean); if (!cr.length) return;
+  const txt = CUL.clueText(pick(cr), pick(CUL.KINDS), D.SPAWN, k => D.CAREERS[k]?.name || 'ว่างงาน');
+  cu.notes.set(o.id, [...(cu.notes.get(o.id) || []), txt]);
+  toast(o, '🧩 เบาะแส: ' + txt, '🧩'); send(o, cuState(o));
+}
+function cuSteal(o, g) {
+  g.gone = 1; cu.stolen++; cu.did.add(o.id);
+  toast(o, `💎 ขโมยสำเร็จ! (${cu.stolen}/${CUR.gems})`, '🤫');
+  for (const id of cu.all) { const q = online.get(id); if (!q || q === o) continue;
+    toast(q, cu.alive.has(id) && Math.hypot(q.x - o.x, q.y - o.y) <= CUR.see ? '👀 มีคนทำอะไรแปลก ๆ ใกล้คุณ!' : `🚨 ของมีค่าหายไปแถว${CUL.side(g, D.SPAWN)}ของน้ำพุ! (${cu.stolen}/${CUR.gems})`, cu.alive.has(id) && Math.hypot(q.x - o.x, q.y - o.y) <= CUR.see ? '👀' : '🚨'); }
+  const w = CUL.winner(cu.crooks, cu.stolen, cu.round, false, cu.test ? 99 : cu.alive.size);
+  if (w) return cuEnd(w);
+  cuSendAll();
+}
+function cuVoteEnd(t) {
+  const id = CUL.tally(cu.votes, cu.alive), was = cu.crooks.has(id), nm = online.get(id)?.name || '?';
+  for (const [v, tg] of cu.votes) if (cu.crooks.has(tg)) cu.hits.set(v, (cu.hits.get(v) || 0) + 1);
+  if (id) { cu.alive.delete(id); cu.crooks.delete(id); cu.out.add(id); }
+  const txt = id ? `🗳️ ${nm} โดนจับ... ${was ? 'เป็นคนร้ายจริง! 🎉' : 'เป็นชาวเมืองบริสุทธิ์ 😱'}` : '🗳️ คะแนนเท่ากันหรือไม่มีใครโหวต ไม่มีใครโดนจับ';
+  feed(txt);
+  for (const q of cu.all) { const o = online.get(q); if (o) send(o, { t: 'cureveal', txt, crook: was ? 1 : 0 }); }
+  const w = CUL.winner(cu.crooks, cu.stolen, cu.round, true, cu.test ? 99 : cu.alive.size);
+  if (w) return cuEnd(w);
+  cuRound(t);
+}
+function cuEnd(w) {
+  const was = cu; cu = null; let fin = null;
+  if (w) {
+    const day = dayKey(), names = [...was.allCrooks].map(id => online.get(id)?.name || '?').join(', ');
+    for (const id of was.all) {
+      const o = online.get(id); if (!o) continue;   // left mid-game: no prize
+      const crook = was.allCrooks.has(id), won = (w === 'crook') === crook, v = CUL.prize(crook, won, was.did.has(id), was.hits.get(id) || 0, o.cul?.day === day);
+      o.cul = { ...(o.cul || {}), g: (o.cul?.g || 0) + 1, w: (o.cul?.w || 0) + (won ? 1 : 0), ...(v ? { day } : {}) }; o.sd = true; dirty = true;
+      if (v) sysMail(o, `🕵️ ใครคือคนร้าย: ${won ? 'ฝั่งคุณชนะ! 🎉' : 'ฝั่งคุณแพ้'}\n\nคนร้ายคือ ${names}\nรางวัล ${money(v)}`, { money: v });
+    }
+    const txt = w === 'town' ? `🎉 ชาวเมืองชนะ! จับคนร้ายได้ครบ: ${names}` : `🤫 คนร้ายชนะ! ${names} รอดไปได้ (ขโมย 💎 ${was.stolen})`;
+    feed(txt); fin = { w, txt };
+  }
+  for (const o of online.values()) send(o, { t: 'cu', ph: 'off', ...(fin && was.all.has(o.id) ? { fin: { ...fin, mine: was.allCrooks.has(o.id) ? 'crook' : 'town' } } : {}) });
+}
+function cuTick() {
+  const t = now();
+  if (!cu) {
+    const th = new Date(t + 7 * 3600e3), key = dayKey();
+    if (CUR.days.includes(th.getUTCDay()) && th.getUTCHours() === CUR.hour && th.getUTCMinutes() < 5 && cuKey !== key && !evBusy('cu')) { cuKey = key; cuStart(false); }
+    return;
+  }
+  if (cu.ph === 'warn') { if (t >= cu.end) cuBegin(t); else if (t % 3000 < 500) cuSendAll(); return; }
+  for (const id of [...cu.alive]) { const o = online.get(id); if (!o?.ws) { cu.alive.delete(id); cu.crooks.delete(id); cu.all.delete(id); } }   // left the game
+  const w0 = CUL.winner(cu.crooks, cu.stolen, cu.round, false, cu.test ? 99 : cu.alive.size); if (w0) return cuEnd(w0);
+  if (cu.ph === 'play') {
+    for (const id of cu.alive) {
+      const o = online.get(id); if (areaId(o) !== 'town' || D.roomAt(o.x, o.y)) wwBringOut(o);
+      for (const c of cu.clues) if (!c.got.has(id) && Math.hypot(o.x - c.x, o.y - c.y) < CUR.reach) cuClue(o, c);
+      if (!cu.crooks.has(id)) continue;
+      const s = cu.still.get(id);
+      if (!s || s.x !== o.x || s.y !== o.y) cu.still.set(id, { x: o.x, y: o.y, t });
+      else if (t - s.t >= CUR.still) { const g = cu.gems.find(g => !g.gone && Math.hypot(o.x - g.x, o.y - g.y) < CUR.reach); if (g) { s.t = t; cuSteal(o, g); if (!cu) return; } }
+    }
+    if (t >= cu.end) { cu.ph = 'vote'; cu.end = t + CUR.vote; feed(`🗳️ หมดเวลารอบ ${cu.round}! โหวตจับคนร้าย 30 วินาที`); cuSendAll(); return; }
+  } else if (cu.ph === 'vote' && t >= cu.end) return cuVoteEnd(t);
+  if (t % 3000 < 500) cuSendAll();
+}
+setInterval(() => { try { if (online.size || cu) cuTick(); } catch (e) { console.error('cuTick', e); } }, 500).unref?.();
 // 🔔 lifebook notifications: kept on the account (players who are away see them next time), newest first
 // 🔔 push to everyone who turned notifications on and is not in the game right now
 function pushAll(title, body, tag) { for (const o of accounts.values()) if (o.push?.length && !o.ws) PUSH.send(o, title, body, { tag }); }
@@ -2348,7 +2672,7 @@ function ideaOp(a, m) {
     i.st = m.st; const o = accounts.get(i.l);
     if (o && m.st) lbNote(o, m.st === 'done' ? '✅' : '📋', m.st === 'done' ? `ไอเดียของคุณได้ใส่ในเกมแล้ว! "${i.text.slice(0, 40)}"` : `ผู้พัฒนาวางแผนจะทำไอเดียของคุณ: "${i.text.slice(0, 40)}"`);
     if (m.st === 'done') feed(`💡 ไอเดียของ ${i.n} ได้ใส่ในเกมแล้ว!`);
-  } else if (m.op === 'del') { if (i.l !== me && !isAdmin(a)) return; ideas = ideas.filter(x => x !== i); }
+  } else if (m.op === 'del') { if (i.l !== me && !isAdmin(a)) return; ideas = ideas.filter(x => x !== i); if (i.img) delUpload(i.img); }
   gdirty(); ideaView(a, m.sort);
 }
 // ------------------------------------------------------------------ leaderboard rivals
@@ -2365,7 +2689,7 @@ function ghostLook() {   // keep the saved money, always show the current names/
 }
 const ghostTi = g => D.ACHIEVEMENTS.find(x => x.id === g.ti)?.title || '';
 const GH = { tick: 5 * 60e3, restMin: 48 * 3600e3, restMax: 72 * 3600e3, restGrow: .02, chase: .012, follow: .04, lazy: .3 };
-function ghostTick() {
+function phantomTick() {
   const R = [...accounts.values()].filter(a => !isAdmin(a)).map(a => worth(a)).sort((x, y) => y - x);
   const real = g => R[g.k];
   const want = g => real(g) !== undefined ? real(g) * (1 + g.m) : (R[R.length - 1] ?? 20000) * (.92 - g.k * .04);   // few players: the extra rivals sit below everyone
@@ -2392,44 +2716,33 @@ function ghostTick() {
   }
   gdirty();
 }
-setInterval(() => { try { ghostTick(); } catch (e) { console.error('ghostTick', e); } }, 5 * 60e3).unref?.();
-setTimeout(() => { try { ghostTick(); } catch { } }, 4000);
+setInterval(() => { try { phantomTick(); } catch (e) { console.error('phantomTick', e); } }, 5 * 60e3).unref?.();
+setTimeout(() => { try { phantomTick(); } catch { } }, 4000);
 // ------------------------------------------------------------------ city mayor (elected)
 // Every 4 weeks the town votes. Candidates pay to run and can campaign (reputation); one vote per player per cycle.
 // The winner serves the next cycle: a title, a daily salary, one city policy and a daily announcement. Two terms in a row at most.
-const MAYOR = { minLv: 8, voteLv: 5, fee: 50000, camp: 10000, campDay: 4, salary: 3000, care: 400, tax: .03, maxTerms: 2, weeks: 4,
-  pol: { tax: { n: '💹 ลดภาษี', d: 'รายได้ของทุกคนในเมือง +3%' }, care: { n: '🎁 เบี้ยเมือง', d: 'ทุกคนรับเบี้ยเมือง 400 LCทุกวัน' } } };
+const MY = require('./mayor'), { MAYOR, REP_DAY } = MY;   // rules: server/mayor.js
 let mayor = null;                // { l, n, pol, terms, at, ann, annD, salD }
 let elect = { cy: '', c: {} };   // c: login -> { n, rep, v: { voter: 1 }, t, rd: { d, n } }
-// candidates also earn reputation by doing good for the town (free, capped per day); paid campaigning stays on top
-const REP_SRC = { donated: [1, 'ให้ทานผู้อื่น'], treated: [.5, 'รักษาคนไข้'], revived: [1, 'ช่วยชีวิตคน'], missions: [.5, 'ทำภารกิจช่วยเมือง'],
-  delivered: [.5, 'ส่งของให้ชาวเมือง'], trash: [.05, 'เก็บขยะให้เมือง'], pray: [.25, 'ทำบุญที่วัด'], zsurvive: [3, 'รอดจากคืนปล่อยผี'], quizOk: [.2, 'ตั้งใจเรียน'] };
-const REP_DAY = 6;
 function repFrom(a, key, n) {
-  const src = REP_SRC[key]; if (!src || !a?.login) return;
-  const c = elect.c[lk(a)]; if (!c) return;
-  const d = dayKey(); if (!c.ad || c.ad.d !== d) c.ad = { d, n: 0 };
-  if (c.ad.n >= REP_DAY) return;
-  c.fr = (c.fr || 0) + src[0] * n;
-  const g = Math.min(Math.floor(c.fr), REP_DAY - c.ad.n); if (g <= 0) return;
-  c.fr -= Math.floor(c.fr); c.rep += g; c.ad.n += g; gdirty();
-  toast(a, `ชื่อเสียง +${g} จาก${src[1]} (รวม ${c.rep})${c.ad.n >= REP_DAY ? ' · วันนี้ได้ครบแล้ว' : ''}`, '🌟');
+  const c = a?.login && elect.c[lk(a)], g = MY.repGain(c, key, n, dayKey()); if (!g) return;
+  gdirty(); toast(a, `ชื่อเสียง +${g} จาก${MY.REP_SRC[key][1]} (รวม ${c.rep})${c.ad.n >= REP_DAY ? ' · วันนี้ได้ครบแล้ว' : ''}`, '🌟');
 }
 const cycleKey = () => String(Math.floor(Date.parse(weekKey()) / 604800e3 / MAYOR.weeks));
 const isMayor = a => !!mayor && mayor.l === lk(a);
+const mayorPerk = a => isMayor(a) || isAdmin(a) && !!a.god?.mayorTry;   // 🏛️ the mayor's looks + limousine (admins can try them from God mode)
 const voteCount = () => VT.count(elect.c, l => accounts.get(l), now());
 function mayorRoll() {
   const cy = cycleKey(); if (elect.cy === cy) return;
   if (elect.cy) {                                   // the last election just ended
-    const vc = voteCount(), old = mayor, win = Object.entries(elect.c).map(([l, c]) => ({ l, n: c.n, t: c.t, vt: vc[l], s: vc[l] * 10 + c.rep }))
-      .filter(c => c.vt > 0 && !(old && c.l === old.l && (old.terms || 1) >= MAYOR.maxTerms)).sort((x, y) => y.s - x.s || x.t - y.t)[0];
+    const old = mayor, win = MY.pickWinner(elect.c, voteCount(), old);
     if (win) {
       const o = accounts.get(win.l);
       mayor = { l: win.l, n: o?.name || win.n, pol: '', terms: old && old.l === win.l ? (old.terms || 1) + 1 : 1, at: now(), ann: '', annD: '', salD: '', mod: 1, ml: [] };
-      for (const l of [old?.l, win.l]) { const x = l && accounts.get(l); if (x?.ws) markMe(x); }   // helper rights move with the seat
+      for (const l of [old?.l, win.l]) { const x = l && accounts.get(l); if (x) MPERK.syncLimo(x, mayorPerk(x), D.VEHICLES); if (x?.ws) markMe(x); }   // helper rights and the 🏛️ limousine move with the seat
       feed(`🏛️ ผลเลือกตั้ง: ${mayor.n} ได้เป็นนายกเมืองคนใหม่ ด้วย ${win.vt} คะแนนเสียง!`);
       if (o?.ws) toast(o, `คุณได้เป็นนายกเมือง! เปิดแอป 🏛️ เลือกนโยบายและรับเงินเดือนได้เลย · ได้สิทธิ์ 🛡️ ผู้ช่วยดูแลตลอดวาระ (เตะ/ปิดเสียงมั่วเกิน ${SF.MAYOR_MOD_MAX} ครั้ง/ชม. สิทธิ์ถูกถอดทันที)`, '🏛️');
-    } else if (old) { mayor = null; feed('🏛️ สิ้นสุดวาระนายกเมือง ไม่มีผู้ชนะการเลือกตั้งรอบนี้ ตำแหน่งว่างลง'); const x = accounts.get(old.l); if (x?.ws) markMe(x); }
+    } else if (old) { mayor = null; feed('🏛️ สิ้นสุดวาระนายกเมือง ไม่มีผู้ชนะการเลือกตั้งรอบนี้ ตำแหน่งว่างลง'); const x = accounts.get(old.l); if (x) MPERK.syncLimo(x, mayorPerk(x), D.VEHICLES); if (x?.ws) markMe(x); }
     sendRoster();
   }
   elect = { cy, c: {} }; gdirty();
@@ -2447,10 +2760,7 @@ function mayorOp(a, m) {
   mayorRoll(); const op = m.op, me = lk(a), d = dayKey();
   if (op === 'view') return send(a, mayorView(a));
   if (op === 'run') {
-    if (lvl(a) < MAYOR.minLv) return toast(a, `ต้องเลเวล ${MAYOR.minLv} ขึ้นไปจึงลงสมัครได้`, '🏛️', false);
-    if (elect.c[me]) return toast(a, 'คุณลงสมัครแล้ว', '🏛️', false);
-    if (mayor && mayor.l === me && (mayor.terms || 1) >= MAYOR.maxTerms) return toast(a, `เป็นนายกครบ ${MAYOR.maxTerms} วาระติดแล้ว ต้องพักหนึ่งสมัย`, '🏛️', false);
-    if (a.money < MAYOR.fee) return toast(a, `ค่าสมัคร ${MAYOR.fee.toLocaleString()} LC`, '💸', false);
+    const rb = MY.runBlock(me, lvl(a), a.money, elect.c, mayor); if (rb) return toast(a, rb, a.money < MAYOR.fee && lvl(a) >= MAYOR.minLv ? '💸' : '🏛️', false);
     a.money -= MAYOR.fee; elect.c[me] = { n: a.name, rep: 0, v: {}, t: now(), rd: null }; gdirty(); markMe(a);
     feed(`🗳️ ${a.name} ลงสมัครรับเลือกตั้งนายกเมือง!`); toast(a, 'ลงสมัครแล้ว! หาเสียงเพื่อเพิ่มชื่อเสียงได้ทุกวัน', '🗳️');
   } else if (op === 'camp') {
@@ -2549,13 +2859,13 @@ function accrue(a) {
 // all six = a pet egg. Shown in place of today's quests until done. Players who started before this keep playing as they were.
 const NB = [
   { id: 'rod', ev: 'rod', n: 1, text: 'รับเบ็ดคู่ใจ (อยู่ในมือแล้ว!)', go: 'staff_fishing', money: 100 },   // v2: done at signup
-  { id: 'fish', ev: 'fish', n: 3, text: 'ตกปลา 3 ตัว (ยืนริมน้ำ กดปุ่มใหญ่)', go: 'fishclub', money: 150 },
+  { id: 'fish', ev: 'fish', n: 1, text: 'ตกปลาตัวแรก (ยืนริมน้ำ กดปุ่มใหญ่)', go: 'fishclub', money: 150 },
   { id: 'sell', ev: 'sell', n: 1, text: 'ขายปลาที่สมาคมประมง = เงินก้อนแรก!', go: 'fishclub', money: 500 },
   { id: 'chat', ev: 'chat', n: 1, text: 'ทักทายเพื่อนในแชท', money: 100 },
   { id: 'buy', ev: 'buy', n: 1, text: 'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)', go: 'cstore3', gems: 5 },
   { id: 'eggname', ev: 'eggname', n: 1, text: 'ตั้งชื่อไข่สัตว์เลี้ยง (ปลดล็อกหลังขายปลาครั้งแรก)', gems: 5 },
-  { id: 'tool', ev: 'tool', n: 1, text: 'เลือกอาชีพ: รับอุปกรณ์อาชีพที่อยากทำ 1 ชิ้น ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (ชิ้นแรกฟรี! · รอกเบ็ดไม่นับ)', go: 'toolshop', money: 200 },
-  { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)', go: 'staff_cashier', money: 300 },   // was 'pat the egg' (only 13% found it)
+  { id: 'tool', ev: 'tool', n: 1, text: 'เลือกอาชีพ: แวะ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก ดูอุปกรณ์อาชีพ (มีครบทุกอาชีพในกระเป๋าแล้ว)', go: 'toolshop', money: 200 },
+  { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)', go: 'staff_police', money: 300 },   // was 'pat the egg' (only 13% found it)
 ];
 const NB_END = { gems: 10, item: 'petegg' };
 function nbEv(a, ev, n = 1) {
@@ -2570,9 +2880,23 @@ function nbEv(a, ev, n = 1) {
     toast(a, `🌱 ภารกิจมือใหม่สำเร็จ: ${st.text} · ได้ ${st.money ? money(st.money) : `💎${st.gems}`}`, '🌱');
     send(a, { t: 'nbstep', i });
   });
-  if (!changed) return;
-  if (NBM.eggDue(a)) { S.egg = { d: dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); send(a, { t: 'nbegg', at: S.egg.at }); }   // 🥚 hatches in 30 min – 2 h
-  nbCheckDone(a);
+  if (NBM.eggDue(a)) { S.egg = { d: dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); send(a, { t: 'nbegg', at: S.egg.at }); }   // 🥚 hatches in 30 min – 2 h (checked even when nothing moved: old 2-of-3 fish players)
+  if (changed) nbCheckDone(a);
+}
+// 📘 town guide: an action key ('' = state checks only) ticks the current chapter's steps; a finished chapter pays at once
+function tgRun(a, key) {
+  if (!a.tg && a.nb?.done && TGD.start(a, now())) toast(a, '📘 เปิด "คู่มือเมือง" แล้ว! ทำทีละบท ได้รางวัลทุกบท ดูที่การ์ดภารกิจ', '📘');
+  if (!a.tg || a.tg.done) return;
+  if (key !== 'gohome' && a.house >= 0) { const ar = areaId(a), rm = D.ROOMS.find(x => x.id === ar); if (ar === 'yard' + a.house || (rm?.rk === 'house' && rm.house === a.house)) tgRun(a, 'gohome'); }   // 🏠 standing in your own yard/house = "came home" (win/bus/walk all count)
+  const r = TGD.step(a, key, lvl(a), now()); if (!r) return;
+  for (const st of r.got) toast(a, `📘 คู่มือเมือง ✓ ${st.text.replace(/\s*\(.*\)$/, '')}`, '📘');
+  if (r.fin) {
+    const f = r.fin; if (f.money) earn(a, f.money, true); if (f.gems) a.gems = (a.gems || 0) + f.gems;
+    toast(a, `🎉 จบบท ${f.icon} ${f.name} · ได้ ${money(f.money)}${f.gems ? ` + 💎${f.gems}` : ''}`, '🎉'); send(a, { t: 'tgfin', id: f.id });
+  }
+  if (r.all) { earn(a, TGD.END.money, true); a.gems = (a.gems || 0) + TGD.END.gems; toast(a, `🏆 เรียนจบคู่มือเมืองครบทุกบท! ได้ ${money(TGD.END.money)} + 💎${TGD.END.gems}`, '🏆'); feed(`📘 ${a.name} เรียนจบคู่มือเมืองครบทุกบทแล้ว!`); }
+  markMe(a);
+  if (r.fin && !r.all) tgRun(a, '');   // the next chapter's steps may already be done (has a pet, money in the bank…)
 }
 function nbCheckDone(a) {
   const S = a.nb; if (!S || S.done) return;
@@ -2600,8 +2924,8 @@ function nbWelcomeChat(a) {
 }
 function quest(a, type, n = 1) {
   ledSweep(a);
-  if ((type === 'work' || type === 'deliver' || type === 'treat' || type.startsWith('job_') || type === 'sell' && a.career === 'merchant') && now() - (a._jd || 0) > 1500) { a._jd = now(); stat(a, 'jobDone'); }   // 📕 any career task (one per action, even if it fires two quest types)
-  nbEv(a, type === 'eat' ? 'buy' : type, n); coopEv(a, type, n);
+  if ((type === 'work' || type === 'deliver' || type === 'treat' || type.startsWith('job_') || type === 'sell' && a.career === 'merchant') && now() - (a._jd || 0) > 1500) { a._jd = now(); stat(a, 'jobDone'); tgRun(a, 'job'); }   // 📕 any career task (one per action, even if it fires two quest types)
+  nbEv(a, type === 'eat' ? 'buy' : type, n); coopEv(a, type, n); tgRun(a, 'q.' + type);
   const evs = Q.progress(a, type, n); ledSweep(a, '📜 รางวัลเควสต์');
   for (const e of evs) {
     send(a, { t: 'quest', ...e });
@@ -2703,11 +3027,14 @@ function spend(a, e) {
   return true;
 }
 function pay(a, amount) {
-  if (a.money < amount) { toast(a, `เงินไม่พอ (ต้องใช้ ${money(amount)})`, '💸', false); return false; }
-  a.money -= amount;
+  const card = MONEY.takeCard(a, amount);   // 💳 short on cash: the rest is paid from the bank account
+  if (card < 0) { toast(a, `เงินไม่พอ (ต้องใช้ ${money(amount)} · เงินสด+ในบัญชีไม่ถึง)`, '💸', false); return false; }
+  if (card > 0) toast(a, `💳 ตัดบัตร ${money(card)} จากบัญชีธนาคาร`, '💳');
   if (amount > 0 && a.money === 0) funEgg(a, 'zero_cash');
   return true;
 }
+// 🛏️ every bed (home, condo, gang base) shares one 2-minute sleep wait; say clearly how long is left (user-set 10 Dec)
+function sleepCd(a, quiet) { const t = now(), left = (a.cd.homesleep || 0) - t; if (left > 0 && !godNoCd(a)) { if (!quiet) toast(a, `😴 เพิ่งนอนไป ทุกเตียงใช้เวลาพักร่วมกัน · นอนได้อีกใน ${Math.ceil(left / 1000)} วินาที`, '⏳', false); return false; } return cd(a, 'homesleep', 120000, true); }
 function cd(a, key, ms, quiet) {
   const t = now();
   if (godNoCd(a)) { a.cd[key] = 0; return true; }
@@ -2726,9 +3053,9 @@ function need(a, career) {
 }
 // 🎊 promotions = office titles reached (Lv.2 … CEO); counted from the level, so a jump of several levels or work past CEO still counts
 const promoSync = a => { if (a.xp?.office) stat(a, 'promo', Math.min(lvl(a, 'office'), D.OFFICE_TITLES.length) - 1, true); };
-function addXp(a, n = 1, c = a.career) {   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
+function addXp(a, n = 1, c = a.career, raw) {   // raw: office shift (a whole office-XP)   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
   if (!c || c === 'none' || !D.CAREERS[c]) return;
-  const before = lvl(a, c), g = c === 'office' ? n : n * xpGain(before);
+  const before = lvl(a, c), g = JX.gain(c, before, n, raw) * BF.xp(a, now());   // 📚 gang HQ buff
   if (a.inv) { const pk = GR.workDrop(a, c, n); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} · ใช้อัปเกรดอุปกรณ์ หรือขายที่ตลาดกลาง`, '🔩'); }
   a.xp[c] = +((a.xp[c] || 0) + g).toFixed(3); markMe(a);
   if (c === 'office') promoSync(a);
@@ -2796,23 +3123,24 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['freeRn', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'gtool1', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
-  'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
+  'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
-  'hfree', 'bf', 'bids',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
-  'cook', 'ep', 's2', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
+  'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
+  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = 1 + Math.max(0, ...ideas.map(x => x.id)); } if (meta.elect) elect = meta.elect; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.riftLastKey) riftLastKey = meta.riftLastKey; if (meta.wwDone) wwDone = meta.wwDone; /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
+  clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
-    for (const k of ['mis', 'case']) if (a[k]?.until) { a[k].until += gap; if (a[k].t0) a[k].t0 += gap; }
+    for (const k of ['mis', 'case']) if (a[k]?.until) { a[k].until += gap; if (a[k].t0) a[k].t0 += gap; } if (a.sh?.cur) a.sh.until += gap;
     if (a.cook) { const _r = D.RECIPES.find(x => x.id === a.cook.rid); if (_r) for (const [_k, _q] of Object.entries(_r.in)) addItem(a, _k, _q * (a.cook.n || 1)); a.cook = null; a.sd = true; dirty = true; }
     if (a.fishRec && a.login && a.login !== '__meta') { for (const [_fid, _kg] of Object.entries(a.fishRec)) if (_kg > 0 && (!fishRecs[_fid] || _kg > fishRecs[_fid].kg)) { fishRecs[_fid] = { n: a.name, l: lk(a), kg: _kg, t: now() }; bugsDirty = true; dirty = true; } }
     accounts.set(a.login.toLowerCase(), a); }   // (a job mission / detective case in progress survives a deploy, its clock paused while the server was down)
@@ -2918,7 +3246,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], mayor, elect, ghosts, richWk, ideas, reviews, gameReviews, lotto, znDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -2937,34 +3265,11 @@ async function save(force) {
 }
 
 // ------------------------------------------------------------------ stock market
-const sHash = (i, k) => { let h = Math.imul(i, 374761393) ^ Math.imul(k + 1, 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-const sGauss = (i, k) => Math.sqrt(-2 * Math.log(Math.max(1e-9, sHash(i, k)))) * Math.cos(2 * Math.PI * sHash(i, k + 7919));
 const mkt = D.STOCKS.map(s => ({ ...s, lp: Math.log(s.base), hist: [] }));
 let stockI = 0;                                         // index of the last finished candle
 const STOCK_V2 = Math.floor((Date.parse('2026-11-23T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs);   // candles from here on use the calmer model
-// a slow wandering level under the fair value: a new random target every 12 hours, eased into
-const stockLevel = (i, si, vol) => { const K = 1440, k = Math.floor(i / K), f = (1 - Math.cos(Math.PI * (i / K - k))) / 2, r = j => (sHash(j, si * 17 + 9) - 0.5) * 2 * vol * 25; return r(k) * (1 - f) + r(k + 1) * f; };
 const STOCK_CAP = 150000, STOCK_V3 = Math.floor((Date.parse('2026-12-02T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs), STOCK_SALT = SK.salt(process.env.DATA_DIR || path.join(__dirname, '..', 'data'));   // v3: secret noise from 2 Dec   // most a player may have in one stock (at today's price): the market is a side bet, not a money press
-function stockCandle(i, bias) {
-  for (let si = 0; si < mkt.length; si++) {
-    // v2 (from STOCK_V2): the fair value used to be the same big, regular wave for every stock (even the 'stable' bank swung ±35%
-    // every ~4 days, so buying the trough was free money) and prices snapped back to it hard (MOON dips were a sure bounce).
-    // Now the wave scales with each stock's volatility, wanders on a slow random level, and the pull back is gentle.
-    const s = mkt[si], v2 = i >= STOCK_V2, vol = v2 ? s.vol2 || s.vol : s.vol;
-    const fair = Math.log(s.base) + (v2 ? vol * 12 * (0.6 * Math.sin(i / 2300 + si * 2.1 + 0.8 * Math.sin(i / 5300 + si)) + 0.4 * Math.sin(i / 880 + si * 1.3)) + stockLevel(i, si, vol)
-      : 0.3 * Math.sin(i / 1700 + si * 2.1) + 0.12 * Math.sin(i / 370 + si));
-    const trend = (sHash(Math.floor(i / 160), si * 13 + 3) - 0.5) * vol * 0.35, pull = v2 ? 0.0006 : 0.004;
-    const o = Math.exp(s.lp); let hi = o, lo = o;
-    for (let k = 0; k < 5; k++) {
-      s.lp += pull * (fair - s.lp) + (trend + (bias?.[si] || 0)) / 5 + vol / 2.236 * sGauss(i * 5 + k, si * 101 + (i >= STOCK_V3 ? STOCK_SALT : 0));
-      const p = Math.exp(s.lp); hi = Math.max(hi, p); lo = Math.min(lo, p);
-    }
-    if (sHash(i, si * 31 + 5) < 0.003) { s.lp += (sHash(i, si * 31 + 6) < 0.5 ? -1 : 1) * vol * (4 + 4 * sHash(i, si * 31 + 7)); const p = Math.exp(s.lp); hi = Math.max(hi, p); lo = Math.min(lo, p); }   // news
-    s.lp = Math.max(Math.log(s.base * 0.12), Math.min(Math.log(s.base * 8), s.lp));
-    const c = Math.exp(s.lp), v = Math.round(1000 * (0.5 + sHash(i, si * 57)) * (1 + Math.abs(Math.log(c / o)) * 60));
-    s.hist.push([+o.toFixed(2), +hi.toFixed(2), +lo.toFixed(2), +c.toFixed(2), v]); if (s.hist.length > D.STOCK.keep) s.hist.shift();
-  }
-}
+const stockCandle = (i, bias) => SK.candle(mkt, i, bias, STOCK_V2, STOCK_V3, STOCK_SALT, D.STOCK.keep);   // price model: server/stocks.js
 { const n = Math.floor((Date.now() - D.STOCK.epoch) / D.STOCK.candleMs); for (let i = 1; i <= n; i++) stockCandle(i); stockI = n; }
 const stockPrice = id => { const s = mkt.find(x => x.id === id); return s ? s.hist[s.hist.length - 1][3] : 0; };
 function stockTick() {
@@ -3078,9 +3383,9 @@ function condoAct(a, s, m) {
   }
   if (k === 'cbed.sleep') {
     if (condoUnits[s.idx] !== a || !condoOk(a)) return toast(a, 'นอนได้เฉพาะคนเช่าห้องนี้', '🔒', false);
-    if (!cd(a, 'homesleep', 120000)) return;
+    if (!sleepCd(a)) return;
     const e = CONDO.sleep;
-    enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่คอนโด'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(100, a.health + 5); sleepWell(a);
+    enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่คอนโด'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(hCap(a), a.health + 5); sleepWell(a);
     a.usage = { sleep: (a.usage?.sleep || 0) + 1 }; joy(a, 6); markMe(a);
     return toast(a, `นอนหลับสบายในห้อง ${a.condo.no} พลังงาน +${e} 😊`, '😴');
   }
@@ -3291,7 +3596,7 @@ function spawnPatient() {
 
 // ------------------------------------------------------------------ knocked out
 function knockOut(a) {
-  if (godLock(a)) { a.health = 100; return; }
+  if (godLock(a)) { a.health = hCap(a); return; }
   a.cast = null; standUp(a);
   if (a.trade) tradeClose(a.trade, `${a.name} หมดสติ`);
   if (a.hunger <= 5) {               // starving: collapse right where you are
@@ -3361,14 +3666,16 @@ function officeTick(a, t, h, dt) {
     else if (D.roomAt(a.x, a.y)?.bld === s.bld || areaId(a) === s.area && Math.hypot(a.x - s.x, a.y - s.y) < 2.2) {
       const ot = h >= D.SHIFT.end;
       const got = earn(a, D.JOB_PAY_MUL * j.pay * (ot ? D.SHIFT.otMul : 1) * (o.late ? 0.7 : 1) * wellbeing(a) * (1 + [0, .1, .2, .3][tier(a, 'office')]));
-      a.docjob = null; o.n = (o.n || 0) + 1; o.hours += 1; quest(a, 'work'); stat(a, 'docs'); joy(a, 1); markMe(a);
+      a.docjob = null; o.n = (o.n || 0) + 1; o.hours += 1; quest(a, 'work'); stat(a, 'docs'); joy(a, 1);
+      if (o.n === 4 && o.sh !== day) { o.sh = day; stat(a, 'shifts'); toast(a, '✅ ส่งครบ 4 งาน นับเป็น 1 วันทำงานแล้ว', '🏢'); }   // count the day now: waiting for 21:00 missed players who logged off
+      markMe(a);
       toast(a, `ส่งเอกสารที่ ${s.label} เรียบร้อย ได้ ${money(got)}${ot ? ' (โอที)' : ''} · กลับไปรับงานต่อที่บริษัท (วันนี้ ${o.n} งาน)`, '✅');
     }
   }
   if (o.day === day && h >= D.SHIFT.ot && o.closed !== day) {
     o.closed = day;
     const before = lvl(a, 'office');
-    if ((o.n || 0) >= 4) { addXp(a); stat(a, 'shifts'); }
+    if ((o.n || 0) >= 4) { addXp(a, 1, 'office', true); if (o.sh !== day) { o.sh = day; stat(a, 'shifts'); } }
     let msg = `เลิกงานแล้ว! วันนี้ส่งเอกสาร ${o.n || 0} งาน`;
     if (lvl(a, 'office') > before && lvl(a, 'office') <= D.OFFICE_TITLES.length) {
       msg += ` 🎊 เลื่อนเป็น${D.OFFICE_TITLES[lvl(a, 'office') - 1]}`;   // stat + feed already done in addXp
@@ -3535,9 +3842,11 @@ function rollFish(a, pool) {
   const rod0c = a.career === 'brahmin' ? { ...rod0b, luck: rod0b.luck * 1.3 } : rod0b;   // 🔱 a brahmin's blessing: rarer fish
   const rod0d = blessed ? { ...rod0c, luck: rod0c.luck * 1.3, junk: rod0c.junk * .8 } : rod0c;
   const rod = petBuff(a).fish > 1 ? { ...rod0d, luck: rod0d.luck * petBuff(a).fish } : rod0d;
-  const table = D.FISH[pool] || D.FISH.lake;
+  const table = D.FISH[pool] || D.FISH.lake, h = hourNow(), tod = h >= D.CLOCK.dawn && h < D.CLOCK.dusk ? 'd' : 'n';
   const ws = table.map(([id, w]) => {
     if (id === null) return Math.max(5, w - l) * rod.junk;
+    if (D.ITEMS[id].tod && D.ITEMS[id].tod !== tod) return 0;   // ☀️ day-only / 🌙 night-only fish
+    { const hr = D.ITEMS[id].hr; if (hr && !(hr[0] < hr[1] ? h >= hr[0] && h < hr[1] : h >= hr[0] || h < hr[1])) return 0; }   // 🌙 only in its game-hour window (e.g. 21:00–04:00, 02:00–04:00)
     const r = D.ITEMS[id].rar || 1;
     if (r >= 3) w *= rod.luck * (r >= 4 ? rod.luck : 1) ** .5 * (ev('bloom') ? 2 : 1);   // rarer fish gain the most from a good rod
     else if (r === 2) w *= Math.sqrt(rod.luck);
@@ -3574,6 +3883,14 @@ function fishCol(a, m) {
   a.fcol.push(g.id); a.gems = (a.gems || 0) + g.gems; a.sd = true; dirty = true; markMe(a);
   if (g.gems >= 40) feed(`📖 ${a.name} สะสม${g.name}! รับ 💎${g.gems}`);
   return toast(a, `📖 ${g.name} · ได้ 💎${g.gems}!`, '💎');
+}
+// 📖 Life Book: 💎 once for each completed collection (server/lbook.js)
+const lbData = () => ({ items: D.ITEMS, pets: D.PETS, prizes: D.ARCADE.prizes, outfits: D.OUTFITS, eggBook: EG.BOOK, endOrder: MS.END_ORDER });
+function lbClaim(a, m) {
+  const r = LB.claim(a, String(m.k || ''), lbData(), now()); if (r.err) return toast(a, r.err, '📖', false);
+  a.gems = (a.gems || 0) + r.gems; a.sd = true; dirty = true; markMe(a);
+  if (r.gems >= 100) feed(`📖 ${a.name} สะสมสมุดชีวิตครบหมวด! รับ 💎${r.gems}`);
+  return toast(a, r.again ? `🆕 สะสมของใหม่ครบ · ได้ 💎${r.gems}!` : `🏅 ปั๊มตราลงสมุดแล้ว · ได้ 💎${r.gems}!`, '💎');
 }
 // ------------------------------------------------------------------ 🎰 casino (in-game baht only)
 const CZ = D.CASINO;
@@ -3663,6 +3980,29 @@ function plushGot(a, id) {
     a.pydSet = 1; a.gems = (a.gems || 0) + D.ARCADE.setGems;
     feed(`🧸 ${a.name} สะสมตุ๊กตาเกมเซ็นเตอร์ครบทั้ง 9 ตัว!`); toast(a, `🧸 สะสมตุ๊กตาครบชุด! รับ 💎${D.ARCADE.setGems}`, '💎');
   }
+}
+// 🕹️ a mini-game played on a gang HQ piece: gang points (5 plays a day) + the gang's weekly record per game
+// 🎉 in the HQ during the gang party: join the guest list (once) and feel happier
+function partyIn(a, g) {
+  const p = g?.party; if (!p || now() > p.until) return false;
+  const l = lk(a); if (p.who.includes(l)) return true;
+  p.who.push(l); gdirty(); markMe(a);
+  toast(a, `🎉 ร่วมปาร์ตี้แก๊งแล้ว! เงินจากงาน +${Math.round(GDC.partyPay(g, l, now()) * 100)}% จนถึง 1 ชม. หลังปาร์ตี้จบ`, '🎉', true);
+  return true;
+}
+function hqGameEnd(a, f, m) {
+  const G0 = D.ARCADE.games[f.k] || D.FAIR.games[f.k], g = gangs.get(f.hq); if (!G0) return;
+  const { sc, ok } = GDC.gameScore(G0, (now() - f.t) / 1000, m.score); joy(a, 4); quest(a, 'play'); markMe(a);
+  let got = '';
+  if (ok && g && gangOf(a) === g) {
+    const d = dayKey(); if (a.hqgd?.d !== d) a.hqgd = { d, n: 0 };
+    if (a.hqgd.n < GDC.GP.day) { a.hqgd.n++; const p = GDC.gamePts(G0, sc); gangPts(a, p * GDC.GP.per); got = ` · แก๊ง +${p} แต้ม`; }
+    gangRoll(g); if (g.hqb?.w !== g.week) g.hqb = { w: g.week };
+    const b = g.hqb[f.k];
+    if (sc > 0 && (!b || sc > b[1])) { g.hqb[f.k] = [a.name, sc]; gdirty(); got += ' · 🏆 สถิติแก๊งใหม่!';
+      if (b) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws && o !== a) toast(o, `🏆 ${a.name} ทำสถิติแก๊ง${G0.name}ใหม่ ${sc} คะแนน!`, '🏆'); } }
+  }
+  return toast(a, `${G0.icon || '🎯'} ${G0.name}: ${sc} คะแนน${got}`, '🕹️', !!got);
 }
 function arcEnd(a, g, m) {
   const secs = (now() - g.t) / 1000; if (secs > 3) quest(a, 'play');
@@ -3916,11 +4256,13 @@ function storyAdv(a, m) {
     }
   }
   a.sd = true; dirty = true; markMe(a);
-  send(a, { t: 'storysay', o, npc: st.npc || null, label: st.label || '', lines: st.lines || [], end });
+  send(a, { t: 'storysay', o, npc: st.npc || null, label: st.label || '', lines: st.lines || [], end, bg: st.bg });
   send(a, folksView(a));
 }
 // 📕 main story (server/mainstory.js): a.ms = this run's progress (the only thing a new run resets) · a.endings = collected endings (kept forever)
 const MS = require('./mainstory');
+const S3 = require('./season3');   // 🎫 season 3 story rules
+const S3_OPEN = false;   // false = only admins see season 3 (play-test); true = everyone who finished season 2
 const TM = require('./tomes');
 const TOME_SALT = process.env.TOME_SALT || require('crypto').randomBytes(8).toString('hex');   // 🎲 the tome spots cannot be worked out from the public code
 const TOME_C = TM.TOMES.map((t, n) => { const s = ST['tome' + n]; return s ? TM.spotCands(s.bx, s.by, (x, y) => !D.blocked(x, y, .45), D.STATIONS.filter(o => o.area === s.area && o.type !== 'tome' && o.type !== 'fishspot')) : []; });
@@ -3993,16 +4335,16 @@ function msView(a) {
     clues: MS.clues(ms), love: ms.f.love || null, b: MS.CAST.map(id => [id, ms.b[id] || 0]),
     log: ms.log, endings: MS.END_ORDER.map(k => { const e = MS.ENDS[k], got = a.endings?.[k]; return { k, icon: e.icon, tag: e.tag, name: got ? e.name : null, hint: e.hint, run: got?.run || 0 }; }) };
 }
-function msBgOf(ch, st) {
-  if (ch === 0) return st <= 2 ? 'ch1_hosp' : 'ch1';
-  if (ch === 1) return (st === 3 || st === 4) ? 'ch2_pier' : 'ch2';
-  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : 'ch3';
-  if (ch === 3) return st <= 2 ? 'ch4_police' : 'ch4';
-  if (ch === 4) return (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
-  if (ch === 5) return st >= 4 ? 'ch6_merit' : 'ch6';
-  if (ch === 6) return (st === 0 || st === 1 || st === 5) ? 'ch7_pier' : 'ch7';
-  if (ch === 7) return st <= 1 ? 'ch8_talk' : 'ch8';
-  return 'epilogue';
+function msBgOf(ch, st) {   // season 1 pictures per chapter/step (n_* = the drawn scenes made per story line)
+  if (ch === 0) return (st === 0 || st === 6) ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st === 3 ? 'n_ticket_somjai' : st === 4 ? 'ch1' : 'n_sign';   // 5: พี่ดำ hooks the 99 sign
+  if (ch === 1) return st === 1 ? 'n_joe_cafe' : (st === 3 || st === 4) ? 'ch2_pier' : st === 5 ? 'n_bbq' : 'ch2';
+  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : (st === 3 || st === 4) ? 'n_flashlight' : 'ch3';
+  if (ch === 3) return st <= 2 ? 'n_detective' : 'ch4';
+  if (ch === 4) return st === 0 ? 'n_fortune' : (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
+  if (ch === 5) return st >= 4 ? 'ch6_merit' : st >= 1 ? 'n_porch_cry' : 'ch6';
+  if (ch === 6) return st <= 1 ? 'n_sign' : st === 3 ? 'n_underwater' : (st === 2 || st === 5) ? 'ch7_pier' : 'ch7';
+  if (ch === 7) return st <= 1 ? 'n_choei_bus' : st === 2 ? 'ch8_talk' : st === 3 ? 'n_bus_night' : 'n_drive_bus';
+  return 'n_welcome';
 }
 function msAct(a, m) {
   a.endings = a.endings || {};
@@ -4028,7 +4370,8 @@ function msAct(a, m) {
   }
   if (m.a !== 'adv' || ms.end) return;
   const ch = MS.CH[ms.ch], st = ch?.steps[ms.st], _curCh = ms.ch, _curSt = ms.st; if (!st || !cd(a, 'ms', 600, true)) return;
-  if (st.npc) { const def = FOLK_DEF[st.npc]; if (!def || !folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${def?.name || 'คนนั้น'}ก่อน · กด 📍 นำทางได้`, '📕', false); }
+  if (st.npc && st.k !== 'choice') {   // ❓ a decision can be made anywhere (the HUD opens it; the npc may have gone home for the night)
+    const def = FOLK_DEF[st.npc]; if (!def || !folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${def?.name || 'คนนั้น'}ก่อน · กด 📍 นำทางได้`, '📕', false); }
   if (st.k === 'go') {
     const p = ST[st.at]; if (!p) return;
     if (areaId(a) !== p.area || dist(a, p) > (p.r || 1) + 2.5) return toast(a, `ยังไม่ถึง${st.label} · กด 📍 นำทางได้`, '📕', false);
@@ -4109,7 +4452,7 @@ function barAct(a, s, m) {
     if (d.drunk > 0 && drunkLv(a) >= B0.max - 5) return toast(a, 'บาร์เทนเดอร์ไม่ขายแอลกอฮอล์ให้แล้ว คุณเมามากเกินไป! ลองน้ำเปล่าหรือกาแฟดำก่อนนะ', '🙅', false);
     if (!pay(a, d.price)) return;
     a.dk = { v: clamp(drunkLv(a) + d.drunk, 0, B0.max), t };
-    if (d.health) a.health = clamp(a.health + d.health, 1, 100);
+    if (d.health) a.health = clamp(a.health + d.health, 1, hCap(a));
     joy(a, d.happy); stat(a, 'drinks'); markMe(a); sendRoster(); FX0(a, 'pick');
     const bt = [...online.values()].find(o => o !== a && o.career === 'bartender' && inBar(o));   // 🍸 a bartender on shift gets a tip
     if (bt) { earn(bt, Math.max(5, Math.round(d.price * .15)), true); toast(bt, `💵 ${a.name} สั่ง${d.icon}${d.name} ทิปให้คุณ ${money(Math.max(5, Math.round(d.price * .15)))}`, '🍸'); }
@@ -4277,6 +4620,11 @@ function jailTick(t) {   // keep inmates in the cell, let them out on time; the 
     if (t - a.wantedT > (cops ? D.JAIL.npcMax : D.JAIL.npcAfter)) jailUp(a, w, 'สายตรวจ NPC');
   }
 }
+// 👑 the admin speaks in world chat (rainbow name), even when no admin is online
+function admSay(text) {
+  const ad = [...online.values()].find(o => isAdmin(o)), wm = { t: 'chat', w: 1, id: ad?.id || 0, name: ADMIN_NAME, c: ad?.career || 'none', text, ts: now(), adm: 1 };
+  chatLog.push(wm); if (chatLog.length > 40) chatLog.shift(); broadcast(wm);
+}
 function act(a, m) {
   if (/^hbed\d+$/.test(m.st || '')) { const o = houses[ST[m.st]?.idx]; if (o) syncBed(o); }   // the bed may have been moved
   const s = m.st === 'water' ? waterSpot(a) : ST[m.st];
@@ -4300,7 +4648,7 @@ function act(a, m) {
       const rank = eggCounts.admroom = (eggCounts.admroom || 0) + 1, g = ADMR.gemsFor(rank);
       a.admRm = 1; a.gems = (a.gems || 0) + g; a.sd = true; dirty = true; markMe(a);
       toast(a, `👽 คุณคือคนที่ ${rank} ที่หาห้องลับแอดมินเจอ! รับ 💎${g}`, '💎');
-      if (rank <= 3) feed(`👽 ${a.name} หาห้องลับแอดมินเจอเป็นคนที่ ${rank}!`);
+      admSay(`👽 ยินดีด้วย ${a.name} เข้าห้องลับแอดมินได้เป็นคนที่ ${rank}! รับ 💎${g}`);
     }
     return send(a, { t: 'adminroom', desk: D.ADMINROOM.desk });
   }
@@ -4410,15 +4758,13 @@ function act(a, m) {
     }
     case 'craft.gbuy': case 'craft.gsend': case 'craft.smelt': case 'toolshop.gbuy': case 'toolshop.gsend': case 'craft.gcancel': case 'toolshop.gcancel': {   // 🛠️ buy a starter piece, send one to be upgraded, smelt ore
       if (!cd(a, 'craft', 600)) return;
+      nbEv(a, 'tool');
       if (m.a === 'gcancel') { const r = GR.cancel(a, +m.i | 0); if (r.ok) { ledSweep(a, '🛠️ ยกเลิกอัปเกรด'); markMe(a); wdAt = 0; } return toast(a, r.msg, '🛠️', r.ok); }   // ↩️ wrong tap: all back
       { const t = m.a === 'gbuy' ? String(m.g || '') : GR.parse(String(m.k || ''))?.t, mineGear = t === 'pick' || t === 'ppe';   // ⛏️🦺 only at the workshop; career tools + reel at the tool shop
         if (m.a !== 'smelt' && mineGear !== (s.type === 'craft')) return toast(a, mineGear ? 'อีเต้อและชุด PPE รับ/อัปเกรดได้ที่ 🔨 โรงช่างคราฟเท่านั้น' : 'อุปกรณ์อาชีพและรอกเบ็ด ซื้อ/อัปเกรดที่ 🛠️ ร้านอุปกรณ์', '🛠️', false); }
-      const free = m.a === 'gbuy' && GR.TYPES[m.g]?.career && !a.gtool1 && !GR.hasTool(a, m.g);   // 🎁 the first career tool is a gift
-      if (free) { a.gtool1 = 1; addItem(a, GR.id(m.g, 1), 1); nbEv(a, 'tool'); markMe(a); wdAt = 0; return toast(a, '🎁 อุปกรณ์อาชีพชิ้นแรกฟรี! ไปสมัครงานได้เลย', '🛠️'); }
       const r = m.a === 'gbuy' ? GR.buy(a, String(m.g || '')) : m.a === 'gsend' ? GR.send(a, String(m.k || '')) : GR.smelt(a, String(m.o || ''));
       if (!r.ok) return toast(a, r.need ? `ของไม่พอ: ${money(r.cost)} ${Object.entries(r.need).map(([k, q]) => `${D.ITEMS[k].icon}${D.ITEMS[k].name} ${a.inv[k] || 0}/${q}`).join(' · ')}` : r.msg, '🛠️', false);
       if (r.cost) ledSweep(a, '🛠️ โรงช่างอุปกรณ์');
-      if (m.a === 'gbuy' && GR.TYPES[m.g]?.career) nbEv(a, 'tool');   // the reel is not a career tool (bought alone it left the 'apply' step stuck)
       markMe(a); wdAt = 0; return toast(a, r.msg, r.fail ? '🔥' : '🛠️', !r.fail);
     }
     case 'craft.shard': {                 // 💎 gem shards for the legend recipes
@@ -4730,7 +5076,7 @@ function act(a, m) {
     case 'kpantry.use': case 'kboard.use': case 'kpan.use': case 'kpot.use': case 'kgrill.use': case 'kplate.use': return cookUse(a, s);
     case 'kitchen.buy': {                   // anyone can cook now (the chef career is closed)
       const id = m.item, it = D.ITEMS[id];
-      if (!it || !D.RECIPES.some(r => id in r.in)) return;
+      if (!it || !D.RECIPES.some(r => !r.catch && id in r.in)) return;   // 🎣 catch-recipe fish are never sold here
       const q = clamp(Math.floor(+m.qty) || 1, 1, 20), cost = Math.ceil(D.ITEMS[id].base * 1.3) * q;
       if (!pay(a, cost)) return;
       addItem(a, id, q); a.sd = true; markMe(a);
@@ -4861,7 +5207,7 @@ function act(a, m) {
       if (a.health >= 98 && !(a.dz || []).length) return toast(a, 'คุณสุขภาพดีอยู่แล้ว', 'ℹ️', false);
       const price = (a.dz || []).length ? 1500 + 500 * (a.dz.length - 1) : 800;
       if (!pay(a, price)) return;
-      a.health = Math.min(100, a.health + 40); for (const d of [...(a.dz || [])]) cure(a, d); markMe(a);
+      a.health = Math.min(hCap(a), a.health + 40); for (const d of [...(a.dz || [])]) cure(a, d); markMe(a);
       return toast(a, `พยาบาล NPC รักษา ${money(price)} — หายป่วยแล้ว (นอนรอหมอผู้เล่นที่เตียงถูกกว่ามาก)`, '🏥');
     }
     case 'bed.lie': {
@@ -4871,11 +5217,12 @@ function act(a, m) {
       sendRoster(); wdAt = 0; markMe(a);
       const docs = [...online.values()].filter(o => o.career === 'doctor' && o !== a);
       for (const d of docs) toast(d, `🛏️ ${a.name} นอนรอหมออยู่ที่โรงพยาบาล เตียง ${s.idx + 1}`, '🩺');
-      return toast(a, docs.length ? `นอนรอหมอแล้ว (หมอออนไลน์ ${docs.length} คน) ค่ารักษาประมาณ 300 LC` : 'นอนรอหมอแล้ว ตอนนี้ไม่มีหมอผู้เล่น หมอเวร NPC จะเดินมารักษาให้ (~450 LC)', '🛏️');
+      return toast(a, docs.length ? `นอนรอหมอแล้ว (หมอออนไลน์ ${docs.length} คน) หมอจะเสนอค่ารักษาให้คุณกดตกลงก่อน` : 'นอนรอหมอแล้ว ตอนนี้ไม่มีหมอผู้เล่น หมอเวร NPC จะเดินมารักษาให้ (~450 LC)', '🛏️');
     }
     case 'bed.exam': {                    // 🩺 a doctor starts examining this bed's patient: the treatment can be chosen once the exam is done
       if (!need(a, 'doctor')) return;
       const pt = beds[s.idx]; if (!pt || pt === a) return;
+      if (!pt.npc && !DOCFEE.ok(pt, a.id, now())) return;   // a player patient: the fee is agreed first (the bed panel asks)
       if (!(a.exam && a.exam.bed === s.idx && a.exam.pid === pt.id && a.exam.dz === (pt.dz || [])[0])) a.exam = { bed: s.idx, pid: pt.id, dz: (pt.dz || [])[0], t: now() };
       return send(a, { t: 'exam', bed: s.idx, ready: a.exam.t + EXAM_MS });
     }
@@ -4893,15 +5240,16 @@ function act(a, m) {
         return toast(a, `ช่วยให้ ${pt.name} ฟื้นแล้ว ได้ ${money(got)} · ต่อไปวินิจฉัยโรคที่ป่วยอยู่`, '💓');
       }
       if (pt.down) return toast(a, 'คนไข้หมดสติอยู่ ต้องช่วยให้ฟื้นก่อน', '💓', false);
+      if (!pt.npc && !DOCFEE.ok(pt, a.id, now())) return toast(a, '🤝 เสนอค่ารักษาให้คนไข้กดตกลงก่อน', '🤝', false);
       const target = (pt.dz || [])[0];
       if (!target) {                                    // check-up only
-        let fee = 25;
-        if (!pt.npc) { const f = Math.min(150, Math.floor(pt.money)); pt.money -= f; fee = f + 40; markMe(pt); toast(pt, `หมอ${a.name}ตรวจร่างกายให้ สุขภาพ +25`, '🩺'); }
-        pt.health = Math.min(100, pt.health + 25);
+        let fee = 25, paid = 0;
+        if (!pt.npc) { const f = paid = DOCFEE.take(pt); credit(a, f); fee = 40; markMe(pt); toast(pt, `หมอ${a.name}ตรวจร่างกายให้ สุขภาพ +25 (ค่ารักษา ${money(f)})`, '🩺'); }   // the agreed fee goes straight to the doctor; the town adds a small bonus
+        pt.health = Math.min(hCap(pt), pt.health + 25);
         const got = earn(a, fee * bm); addXp(a, 1, 'doctor');
         if (pt.npc) beds[s.idx] = null; else standUp(pt);   // one check-up per visit (staying in bed let a doctor tap it over and over for money)
         wdAt = 0;
-        return toast(a, `ตรวจร่างกาย ${pt.name} เรียบร้อย ได้ ${money(got)}`, '🩺');
+        return toast(a, `ตรวจร่างกาย ${pt.name} เรียบร้อย ได้ ${money(got + paid)}`, '🩺');
       }
       if (!(a.exam && a.exam.bed === s.idx && a.exam.pid === pt.id && a.exam.dz === target && now() - a.exam.t >= EXAM_MS - 300)) return toast(a, '🩺 ตรวจอาการคนไข้ให้เสร็จก่อน แล้วค่อยเลือกการรักษา', '🩺', false);
       docLog(a, now() - a.exam.t - EXAM_MS, DZ[target].cure === m.tx);
@@ -4911,15 +5259,15 @@ function act(a, m) {
         wdAt = 0;
         return toast(a, 'วินิจฉัยผิด! คนไข้ไม่ได้เป็นโรคที่รักษานี้ ลองเลือกวิธีรักษาอื่นได้เลย', '❌', false);
       }
-      let fee = 55;
+      let fee = 55, paid = 0;
       if (pt.npc) pt.dz = pt.dz.filter(x => x !== target);
-      else { cure(pt, target); const f = Math.min(300, Math.floor(pt.money)); pt.money -= f; fee = f + 60; markMe(pt); toast(pt, `หมอ${a.name}รักษา${DZ[target].name}หายแล้ว! (ค่ารักษา ${money(f)})`, '💉'); }
-      pt.health = Math.min(100, pt.health + 20);
+      else { cure(pt, target); const f = paid = DOCFEE.take(pt); credit(a, f); fee = 60; markMe(pt); toast(pt, `หมอ${a.name}รักษา${DZ[target].name}หายแล้ว! (ค่ารักษา ${money(f)})`, '💉'); }
+      pt.health = Math.min(hCap(pt), pt.health + 20);
       const got = earn(a, fee * bm); addXp(a, 2, 'doctor'); quest(a, 'treat'); stat(a, 'treated');
       if (!pt.dz.length) { if (pt.npc) beds[s.idx] = null; else standUp(pt); }
       wdAt = 0;
       if (!pt.npc) feed(`🩺 หมอ${a.name} รักษา${DZ[target].name}ให้ ${pt.name} สำเร็จ`);
-      return toast(a, `วินิจฉัยถูกต้อง! รักษา${DZ[target].name}หาย ได้ ${money(got)}`, '💉');
+      return toast(a, `วินิจฉัยถูกต้อง! รักษา${DZ[target].name}หาย ได้ ${money(got + paid)}`, '💉');
     }
     // ---------------- fishing (anyone with a rod)
     // ---------------- ICU: emergency cases (doctors). A random case: CPR (press on the beat) or surgery (stop the marker in the zone)
@@ -5059,8 +5407,8 @@ function act(a, m) {
       if (c.state === 'wait') { c.bite = Math.max(c.bite, now() + 1500); markMe(a); return toast(a, 'ยังไม่ใช่! ทุ่นแค่ไหว รอให้ทุ่นจมก่อนค่อยตวัด', '⏳', false); }
       if (c.state !== 'bite') return;
       const id = NBM.firstFish(a) ? NBM.pickFirst(D.FISH[c.pool] || D.FISH.lake, D.ITEMS) : legendRoll(a, c) || rollFish(a, c.pool) || (NBM.easyFish(a) ? (D.FISH[c.pool] || D.FISH.lake).filter(([i]) => i).sort((x, y) => y[1] - x[1])[0]?.[0] : null), it = id ? D.ITEMS[id] : null, rar = it ? it.rar || 1 : 0, r = rodOf(a) || D.RODS.bamboo;
-      const pow = NBM.easyFish(a) ? .1 : id ? clamp(.14 + .085 * rar + (it.base >= 1500 ? .04 : 0), .12, .62) : .1;
-      c.state = 'fight'; c.fish = id; c.t0 = now(); c.min = Math.round((0.6 + rar * 0.6) * 1000);
+      const pow = NBM.easyFish(a) ? .1 : id ? clamp([.1, .15, .25, .38, .52, .66][Math.min(rar, 5)] + (it.base >= 1500 ? .04 : 0), .1, .7) : .1;   // the rarer the fish, the harder it fights
+      c.state = 'fight'; c.fish = id; c.t0 = now(); c.min = Math.round([.5, .6, 1.2, 2.2, 3.5, 5][Math.min(rar, 5)] * 1000);
       c.fight = { pow: +pow.toFixed(2), str: +(1 + (r.zone - .2) * 2.6 + .02 * fishLv(a)).toFixed(2), land: Math.round(1100 + r.zone * 1300), seed: rint(1, 1e9), min: c.min };
       markMe(a); return send(a, { t: 'hooked', fight: c.fight });
     }
@@ -5317,9 +5665,9 @@ function act(a, m) {
       if (!own && !rent) return toast(a, houses[i] === a ? 'บ้านนี้ปล่อยเช่าอยู่ คุณนอนไม่ได้' : 'นอนได้เฉพาะเจ้าของบ้านหรือผู้เช่า', '🔒', false);
       if (houses[i]?.fpos?.sbed && !houses[i].fpos.sbed[0]) return toast(a, 'เตียงถูกเก็บเข้าคลังอยู่ วางเตียงก่อนถึงจะนอนได้ (🛋️ จัดบ้าน)', '🛏️', false);
       if (a.utilOff) return toast(a, 'ถูกตัดน้ำตัดไฟเพราะค้างค่าน้ำค่าไฟ! จ่ายบิลที่ธนาคารหรือในแอพมือถือก่อน', '🔌', false);
-      if (!cd(a, 'homesleep', 120000)) return;
+      if (!sleepCd(a)) return;
       const e = 50 + (own ? comfort(houses[i]) * 2 : 0);
-      enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่บ้าน'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(100, a.health + 5); sleepWell(a);
+      enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่บ้าน'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(hCap(a), a.health + 5); sleepWell(a);
       a.usage = { sleep: (a.usage?.sleep || 0) + 1 }; joy(a, 6 + (own ? comfort(houses[i]) : 0));
       markMe(a);
       return toast(a, `นอนหลับสบาย พลังงาน +${e} หายง่วงแล้ว 😊`, '😴');
@@ -5345,7 +5693,7 @@ function useItem(a, id) {
   if (e.hunger) { a.hunger = Math.min(100, a.hunger + e.hunger); quest(a, 'eat'); }
   if (RANCH_FOOD.has(id)) quest(a, 'ranchfood');
   if (e.energy) { enLog(a, Math.min(eCap(a), a.energy + e.energy) - a.energy, 'กิน/ใช้ ' + it.name); a.energy = Math.min(eCap(a), a.energy + e.energy); }
-  if (e.health) a.health = Math.min(100, a.health + e.health);
+  if (e.health) a.health = Math.min(hCap(a), a.health + e.health);
   if (e.happy) joy(a, e.happy);
   const healed = (it.cures || []).filter(d => cure(a, d));
   if (healed.length) toast(a, `หายจาก${healed.map(d => DZ[d].name).join(', ')}แล้ว`, '💊');
@@ -5479,6 +5827,9 @@ function request(a, m, far = false) {   // far: a phone request from the lifeboo
   } else if (m.kind === 'heal') {
     if (a.career !== 'doctor' && !allJobs(a)) return toast(a, 'ต้องเป็นแพทย์เท่านั้น', '🚫', false);
     if (o.health >= 95) return toast(a, `${o.name} สุขภาพดีอยู่แล้ว`, 'ℹ️', false);
+  } else if (m.kind === 'docfee') {   // 🩺 hospital bed: agree the price first
+    if (a.career !== 'doctor' && !allJobs(a)) return toast(a, 'ต้องเป็นแพทย์เท่านั้น', '🚫', false);
+    if (!(o.bed >= 0)) return toast(a, `${o.name} ไม่ได้นอนรอหมอที่เตียง`, 'ℹ️', false);
   } else if (m.kind === 'hop') { return hopOn(o, a);   // 🛵 no asking: hop straight on
   } else if (m.kind === 'phone') {
     if ((a.contacts || []).some(c => c.p === o.phone)) return toast(a, `มีเบอร์ ${o.name} อยู่แล้ว`, '📇', false);
@@ -5486,7 +5837,7 @@ function request(a, m, far = false) {   // far: a phone request from the lifeboo
     if (ask && ask.until > now() && !godNoCd(a)) return toast(a, `${o.name} ปฏิเสธไป 2 ครั้งแล้ว ขอเบอร์คนนี้ได้อีกใน ${Math.ceil((ask.until - now()) / 60000)} นาที`, '⏳', false);
   } else return;
   for (const r of reqs.values()) if (r.from === a && r.to === o && r.kind === m.kind) return toast(a, 'ส่งคำขอไปแล้ว รอสักครู่', '⏳', false);
-  const fee = m.kind === 'heal' ? clamp(Math.floor(+m.fee) || 0, 0, 1000) : 0;
+  const fee = m.kind === 'heal' || m.kind === 'docfee' ? DOCFEE.fee(m.fee) : 0;
   const id = nextId++;
   reqs.set(id, { id, kind: m.kind, from: a, to: o, fee, exp: now() + 20000 });
   send(o, { t: 'req', id, kind: m.kind, from: pubInfo(a), fee });
@@ -5506,6 +5857,11 @@ function answerReq(a, m) {
     if (a.trade || f.trade) return toast(a, 'กำลังแลกเปลี่ยนอยู่', '⚠️', false);
     const tr = { a: f, b: a, oa: { money: 0, items: {}, ok: false }, ob: { money: 0, items: {}, ok: false } };
     f.trade = a.trade = tr; tradeState(f); tradeState(a);
+  } else if (r.kind === 'docfee') {
+    if (!(a.bed >= 0)) return toast(a, 'คุณลุกจากเตียงแล้ว', 'ℹ️', false);
+    DOCFEE.agree(a, f.id, r.fee, now()); wdAt = 0;
+    toast(a, `ตกลงค่ารักษากับหมอ${f.name} ${money(r.fee)} ต่อการรักษา 1 ครั้ง`, '🤝');
+    toast(f, `${a.name} ตกลงค่ารักษา ${money(r.fee)} แล้ว เริ่มตรวจได้เลย`, '🤝');
   } else if (r.kind === 'heal') {
     if (a.health >= 95) return toast(a, 'สุขภาพดีอยู่แล้ว ไม่ต้องปฐมพยาบาล', 'ℹ️', false);
     if (!cd(f, 'docheal', 15000)) return toast(a, 'หมอกำลังพักมือ รอสักครู่', '⏳', false);
@@ -5513,7 +5869,7 @@ function answerReq(a, m) {
     if (a.money < r.fee) return toast(a, 'เงินไม่พอจ่ายค่ารักษา', '💸', false);
     a.money -= r.fee; credit(f, r.fee);
     const heal = 25 + 4 * lvl(f, 'doctor') + 8 * tier(f, 'doctor');
-    a.health = Math.min(100, a.health + heal); addXp(f, 1, 'doctor');
+    a.health = Math.min(hCap(a), a.health + heal); addXp(f, 1, 'doctor');
     markMe(a); markMe(f);
     toast(a, `${f.name} ปฐมพยาบาลให้ สุขภาพ +${heal} (จ่าย ${money(r.fee)})`, '💉');
     toast(f, `ปฐมพยาบาล ${a.name} สำเร็จ ได้ค่ารักษา ${money(r.fee)}`, '💉');
@@ -5635,16 +5991,12 @@ function holdsHome(a) {
   return -1;
 }
 // ---- riders: "steal the customer" - an orange rival rider shows up in town; walk into them and it is a turn-based battle
-const RB_NAMES = ['บอย', 'แจ็ค', 'ต้อม', 'เบียร์', 'ก้อง', 'นัท', 'ปอนด์', 'ตี๋'];
-const RB_CUST = ['ป้าแดง', 'คุณนายใจดี', 'พี่ต้นออฟฟิศ', 'น้องข้าวหอม', 'ลุงจุก', 'คุณแพร'];
-const RB_MOVES = { dash: ['บิดคันเร่ง', 22, .95], cut: ['มุดทางลัด', 34, .72], honk: ['บีบแตรข่ม', 0, .9], smile: ['ยิ้มหวานให้ลูกค้า', 0, 1] };
-const RB_FOE = { block: ['ปาดหน้า', 24, .9], corner: ['เลี้ยวมุมแคบ', 32, .7], shout: ['ตะโกนข่ม', 0, .85], call: ['โทรหาลูกค้าก่อน', 0, 1] };
-function rbStats(L, bonus = 0) { return { lv: L, max: 60 + 8 * L, hp: 60 + 8 * L, atk: 10 + 2 * L + bonus, def: 8 + L + bonus * .5, spd: 10 + L + bonus, deb: 0, cd: 0 }; }
+const RB = require('./rbattle'), rbStats = RB.stats;
 function rivalSpawn(a, force) {
   if (a.career !== 'rider' && !allJobs(a) || a.rb || a.rival || areaId(a) !== 'town') return false;
   const opts = reachFrom(a.x, a.y, 16, 45, 9); if (!opts.length) return false;
   const c = pick(opts), L = Math.max(1, lvl(a) + rint(-1, 1));
-  a.rival = { x: c[0] + .5, y: c[1] + .5, until: now() + 180000, name: `ไรเดอร์ส้ม${pick(RB_NAMES)}`, lv: L, cust: pick(RB_CUST) };
+  a.rival = { x: c[0] + .5, y: c[1] + .5, until: now() + 180000, name: `ไรเดอร์ส้ม${pick(RB.NAMES)}`, lv: L, cust: pick(RB.CUST) };
   markMe(a); send(a, { t: 'rbfx', kind: 'spawn' });
   toast(a, `📣 ${a.rival.name} กำลังจะไปแย่งลูกค้า (${a.rival.cust}) ของคุณ! ตามไปขวางเลย (จุดสีส้มบนมินิแมพ)`, '🧡');
   return true;
@@ -5663,44 +6015,13 @@ function rivalTick(a, t) {
   }
 }
 const rbView = a => a.rb && { foe: a.rb.foe, me: a.rb.me, cust: a.rb.cust };
-function rbHit(att, dfn, pow, ev, who, mvName) {
-  const crit = Math.random() < 1 / 12, d = Math.max(1, Math.round(pow * (att.atk * (att.deb > 0 ? .75 : 1)) / dfn.def * rnd(.85, 1) * (crit ? 1.5 : 1)));
-  dfn.hp = Math.max(0, dfn.hp - d); ev.push({ who, text: crit ? 'ได้ผลดีเยี่ยม! (คริติคอล)' : `ได้ผล! ${dfn.name} เสียแรงใจ ${d}`, dmg: d, tgt: who === 'me' ? 'foe' : 'me', crit });
-}
 function rbAct(a, m) {
   const b = a.rb; if (!b) return;
-  const me = b.me, foe = b.foe, ev = [];
+  const me = b.me, foe = b.foe;
   if (m.mv === 'run') { a.rb = null; joy(a, -2); markMe(a); return send(a, { t: 'rb', end: 'run', ev: [{ who: 'me', text: `${me.name} ยอมถอย... ${foe.name} แย่งลูกค้าไปได้` }] }); }
-  const myTurn = () => {
-    if (m.mv === 'drink') {
-      if (me.drinks <= 0) { ev.push({ who: 'me', text: 'เครื่องดื่มชูกำลังหมดแล้ว!' }); return; }
-      me.drinks--; const h = Math.min(me.max - me.hp, 35); me.hp += h; ev.push({ who: 'me', text: `${me.name} ดื่มเครื่องดื่มชูกำลัง! แรงใจ +${h}`, heal: h, tgt: 'me' }); return;
-    }
-    const mv = RB_MOVES[m.mv]; if (!mv) return;
-    ev.push({ who: 'me', text: `${me.name} ใช้ ${mv[0]}!`, mv: m.mv });
-    if (m.mv === 'smile') {
-      if (me.cd > 0) { ev.push({ who: 'me', text: 'ยิ้มบ่อยไปลูกค้าเริ่มเขิน... ไม่ได้ผล' }); return; }
-      const h = Math.min(me.max - me.hp, Math.round(me.max * .28)); me.hp += h; me.cd = 2; ev.push({ who: 'me', text: `ลูกค้าประทับใจ! แรงใจ +${h}`, heal: h, tgt: 'me' }); return;
-    }
-    if (Math.random() > mv[2]) { ev.push({ who: 'me', text: 'แต่พลาด!', miss: 1 }); return; }
-    if (m.mv === 'honk') { foe.deb = 3; ev.push({ who: 'me', text: `${foe.name} ตกใจ! พลังโจมตีลดลง`, tgt: 'foe', debuff: 1 }); return; }
-    rbHit(me, foe, mv[1], ev, 'me');
-  };
-  const foeTurn = () => {
-    let k = 'block'; const r = Math.random();
-    if (foe.hp < foe.max * .35 && foe.cd <= 0) k = 'call'; else if (me.deb <= 0 && r < .22) k = 'shout'; else k = r < .62 ? 'block' : 'corner';
-    const mv = RB_FOE[k]; ev.push({ who: 'foe', text: `${foe.name} ใช้ ${mv[0]}!`, mv: k });
-    if (k === 'call') { const h = Math.min(foe.max - foe.hp, Math.round(foe.max * .3)); foe.hp += h; foe.cd = 3; ev.push({ who: 'foe', text: `ลูกค้าใจอ่อน! ${foe.name} แรงใจ +${h}`, heal: h, tgt: 'foe' }); return; }
-    if (Math.random() > mv[2]) { ev.push({ who: 'foe', text: 'แต่พลาด!', miss: 1 }); return; }
-    if (k === 'shout') { me.deb = 3; ev.push({ who: 'foe', text: `${me.name} เสียขวัญ! พลังโจมตีลดลง`, tgt: 'me', debuff: 1 }); return; }
-    rbHit(foe, me, mv[1], ev, 'foe');
-  };
-  const first = me.spd > foe.spd || me.spd === foe.spd && Math.random() < .5;
-  for (const f of first ? [myTurn, foeTurn] : [foeTurn, myTurn]) { f(); if (me.hp <= 0 || foe.hp <= 0) break; }
-  for (const x of [me, foe]) { if (x.deb > 0) x.deb--; if (x.cd > 0) x.cd--; }
-  b.turn++;
-  if (foe.hp <= 0 || me.hp <= 0) {
-    const won = foe.hp <= 0; a.rb = null;
+  const { ev, end } = RB.round(b, m.mv);
+  if (end) {
+    const won = end === 'win'; a.rb = null;
     if (won) {
       const pay = Math.round(250 * jobPay(a) * (1 + boost(a, 'rider')));   // 5 ธ.ค.: flat base (was 120+40*lvl on top of jobPay: ~10k a win at Lv50)
       earn(a, pay); addXp(a, 1); stat(a, 'rbwin'); joy(a, 6);
@@ -5713,22 +6034,13 @@ function rbAct(a, m) {
 // ---- the auction house (merchants): a lot comes up, you and three rival bidders each hand in one sealed bid (a guess of
 // what it is worth); the highest bid wins and pays it. The house buys the lot back from the winner at its true value,
 // so bidding under the true value is profit and bidding over it is a loss. An appraiser gives a rough range.
-const AUC_BOTS = [['เสี่ยเฮง', 'ใจถึง', .82, 1.08], ['เจ๊หมวย', 'เขี้ยว', .62, .92], ['ลุงชาญ', 'ระวังตัว', .55, .88], ['คุณหญิงมาลี', 'รวยแต่ไม่รู้ราคา', .6, 1.2], ['เฮียหมง', 'นักเก็ง', .7, 1.02], ['พี่บอย', 'มือใหม่', .45, 1.15]];
-const AUC_LOTS = [['ลังสินค้าจากโกดังปิดกิจการ', '📦', 'goods'], ['ของสดล็อตใหญ่จากสหกรณ์', '🧺', 'crop'], ['ปลาจากเรือประมงเช้านี้', '🐟', 'fish'], ['อาหารเหลือจากงานเลี้ยง', '🍱', 'meal'], ['กล่องปริศนาของสะสม', '🎁', 'mix']];
-const AUC_COND = [['ดีมาก', 1.15], ['ดี', 1], ['พอใช้', .85], ['มีตำหนิ', .65]];
+const WAUC = require('./wauc');
 function aucStart(a) {
   if (!need(a, 'merchant')) return;
   if (a.auc && a.auc.stage === 'bid') return;
   if ((a.aucNext || 0) > now()) return toast(a, 'ล็อตถัดไปกำลังขึ้นเวที รอแป๊บ', '⏳', false);
   if (!spend(a, 4)) return;
-  const [name, icon, kind] = pick(AUC_LOTS), pool = Object.entries(D.ITEMS).filter(([, it]) => it.base >= 6 && (kind === 'mix' ? true : it.kind === kind));
-  const n = kind === 'mix' ? rint(2, 4) : rint(1, 3), items = {};
-  for (let i = 0; i < n; i++) { const [id, it] = pick(pool); items[id] = (items[id] || 0) + Math.max(1, Math.round(rnd(1, 12) * Math.min(1, 300 / it.base))); }
-  const [cond, cm] = pick(AUC_COND), mk = id => market[id]?.mult || 1;
-  const real = Math.max(50, Math.round(Object.entries(items).reduce((s0, [id, q]) => s0 + D.ITEMS[id].base * q * mk(id), 0) * cm / 10) * 10);
-  const err = [.3, .22, .15, .09][tier(a, 'merchant')], c0 = real * rnd(1 - err * .6, 1 + err * .6);
-  const t = now(), bots = [...AUC_BOTS].sort(() => Math.random() - .5).slice(0, 3).map(([bn, style, lo, hi]) => ({ name: bn, style, bid: Math.round(real * rnd(lo, hi) / 10) * 10, at: t + rint(3000, 17000) }));
-  a.auc = { stage: 'bid', name, icon, items, cond, real, lo: Math.round(c0 * (1 - err) / 10) * 10, hi: Math.round(c0 * (1 + err) / 10) * 10, t0: t, until: t + 20000, bots, my: 0 };
+  a.auc = WAUC.lot(D.ITEMS, id => market[id]?.mult || 1, tier(a, 'merchant'), now());
   markMe(a); send(a, { t: 'afx', kind: 'gavel' });
 }
 function aucBid(a, m) {
@@ -5741,8 +6053,7 @@ function aucTick(a, t) {
   const c = a.auc; if (c.stage !== 'bid') return;
   for (const b of c.bots) if (!b.sent && t >= b.at) { b.sent = true; markMe(a); }
   if (t < c.until) return;
-  const all = [...c.bots.map(b => ({ name: b.name, bid: b.bid, at: b.at })), ...(c.my ? [{ name: a.name, bid: c.my, at: 0, me: 1 }] : [])].sort((x, y) => y.bid - x.bid || x.at - y.at);
-  const win = all[0]; c.stage = 'done'; c.result = all.map(x => [x.name, x.bid, x.me ? 1 : 0]); c.win = win.name;
+  const win = WAUC.close(c, a.name);
   a.aucNext = t + 2500;
   if (win.me && a.money < win.bid) {
     c.win = 'สละสิทธิ์ (เงินไม่พอ)'; toast(a, `🔨 เงินสดไม่พอจ่ายค่าประมูล ${money(win.bid)} — สละสิทธิ์รอบนี้`, '💸', false);
@@ -5754,66 +6065,23 @@ function aucTick(a, t) {
   send(a, { t: 'afx', kind: win.me ? (c.net >= 0 ? 'win' : 'lose') : 'other' }); markMe(a);
 }
 // ---- the cooking battle: carry each ingredient around the kitchen (pantry -> board / pan / pot / grill -> plate -> serve)
-const OP_AT = { chop: 'board', fry: 'pan', boil: 'pot', grill: 'grill' };
-const AT_NAME = { board: 'เขียง', pan: 'กระทะ', pot: 'หม้อ', grill: 'เตาย่าง' };
+const KITCHEN = require('./kitchen');
 function cookUse(a, s) {
   const c = a.cook; if (!c) return toast(a, 'ยังไม่มีออเดอร์ · รับออเดอร์ที่เคาน์เตอร์ครัว (ปรุงอาหาร)', '🍳', false);
-  const where = s.type.slice(1), held = typeof c.hand === 'number' && c.hand >= 0 ? c.comps[c.hand] : null, I = id => D.ITEMS[id];
-  const nextOp = cp => cp.ops[cp.k];
-  if (where === 'pantry') {
-    if (held && held.k === 0 && !held.ready) { held.at = 'pantry'; c.hand = -1; markMe(a); return; }       // put it back
-    if (held || c.hand === 'plate') return toast(a, 'มือเต็มแล้ว วางของในมือก่อน', '✋', false);
-    const i = c.comps.findIndex(cp => cp.at === 'pantry'); if (i < 0) return toast(a, 'หยิบวัตถุดิบครบแล้ว', 'ℹ️', false);
-    c.hand = i; c.comps[i].at = 'hand'; markMe(a); return send(a, { t: 'kfx', kind: 'pick' });
-  }
-  if (where === 'plate') {
-    if (held) {
-      if (held.k < held.ops.length) return toast(a, `${I(held.ing).name}ยังไม่พร้อม ต้อง${{ chop: 'สับ', fry: 'ผัด', boil: 'ต้ม', grill: 'ย่าง' }[nextOp(held)]}ก่อน`, '⚠️', false);
-      held.at = 'plate'; c.hand = -1;
-      if (c.comps.every(cp => cp.at === 'plate')) { c.plated = true; send(a, { t: 'kfx', kind: 'plated' }); toast(a, `จัดจาน ${I(c.rid).icon}${I(c.rid).name} เสร็จ! ยกไปเสิร์ฟที่เคาน์เตอร์ด้านบน`, '🍽️'); }
-      else send(a, { t: 'kfx', kind: 'drop' });
-      markMe(a); return;
-    }
-    if (c.plated && c.hand === -1) { c.hand = 'plate'; markMe(a); return send(a, { t: 'kfx', kind: 'pick' }); }
-    return toast(a, c.plated ? 'มือเต็มแล้ว' : 'เอาวัตถุดิบที่ทำเสร็จแล้วมาวางจัดจาน', 'ℹ️', false);
-  }
-  // board / pan / pot / grill
-  const here = c.comps.map((cp, i) => [cp, i]).filter(([cp]) => cp.at === where);
-  if (held) {
-    if (OP_AT[nextOp(held)] !== where) return toast(a, held.k >= held.ops.length ? `${I(held.ing).name}พร้อมแล้ว เอาไปวางที่ 🍽️ โต๊ะจัดจาน` : `${I(held.ing).name}ต้องไปที่${AT_NAME[OP_AT[nextOp(held)]]}`, '⚠️', false);
-    if ((where === 'board' || where === 'pan') && here.length) return toast(a, `${AT_NAME[where]}ไม่ว่าง`, '✋', false);
-    if (where === 'grill' && here.length >= D.COOK.grillMax) return toast(a, 'เตาย่างเต็มแล้ว', '✋', false);
-    held.at = where; held.t = now(); held.prog = 0; held.ready = false; held.burnt = false; c.hand = -1; markMe(a);
-    return send(a, { t: 'kfx', kind: where });
-  }
-  if (c.hand === 'plate') return toast(a, 'ถือจานอยู่ เอาไปเสิร์ฟที่เคาน์เตอร์', '🍽️', false);
-  if (!here.length) return toast(a, `${AT_NAME[where]}ว่างอยู่`, 'ℹ️', false);
-  const [cp, i] = here.find(([x]) => x.ready || x.burnt) || here[0];
-  if (cp.burnt) {                                       // ruined: throw it out and start that ingredient again (if you still have one)
-    if ((a.inv[cp.ing] || 0) < 1) { a.cook = null; markMe(a); send(a, { t: 'kfx', kind: 'fail' }); return toast(a, `💀 ${I(cp.ing).name}${where === 'grill' ? 'ไหม้' : 'เละ'} และไม่มีวัตถุดิบสำรอง ออเดอร์ล้มเหลว!`, '🍳', false); }
-    addItem(a, cp.ing, -1); Object.assign(cp, { k: 0, at: 'pantry', t: 0, prog: 0, ready: false, burnt: false }); markMe(a);
-    return toast(a, `🗑️ ทิ้ง${I(cp.ing).name}ที่${where === 'grill' ? 'ไหม้' : 'เละ'} ใช้วัตถุดิบสำรองจากกระเป๋าเริ่มใหม่ (หยิบที่ตู้วัตถุดิบ)`, '🍳', false);
-  }
-  if (!cp.ready) return toast(a, where === 'board' || where === 'pan' ? `ยืนอยู่ตรงนี้เพื่อ${where === 'board' ? 'สับ' : 'ผัด'}ให้เสร็จก่อน` : `${I(cp.ing).name}ยังไม่สุก รออีกนิด`, '⏳', false);
-  cp.k++; cp.ready = false; cp.at = 'hand'; c.hand = i; markMe(a); return send(a, { t: 'kfx', kind: 'pick' });
+  const r = KITCHEN.use(c, s.type.slice(1), { t: now(), item: id => D.ITEMS[id], has: id => (a.inv[id] || 0) >= 1, grillMax: D.COOK.grillMax });
+  if (r.fail) a.cook = null;
+  if (r.use) addItem(a, r.use, -1);
+  if (r.mark) markMe(a);
+  if (r.fx) send(a, { t: 'kfx', kind: r.fx });
+  if (r.say) toast(a, r.say, r.icon, r.ok);
 }
 function cookTick(a, t, dt) {
   const c = a.cook;
   if (t > c.until) { a.cook = null; markMe(a); send(a, { t: 'kfx', kind: 'fail' }); return toast(a, `⏰ หมดเวลา! ลูกค้ารอ${D.ITEMS[c.rid].name}ไม่ไหว ออเดอร์ล้มเหลว`, '😢', false); }
   const room = D.roomAt(a.x, a.y); if (room?.rk !== 'kitchen') return;
-  let live = false, changed = false;
-  for (const cp of c.comps) {
-    const op = cp.ops[cp.k];
-    if ((cp.at === 'board' || cp.at === 'pan') && !cp.ready) {        // chopping / stir-frying: only while you stand there
-      const st = ST[cp.at === 'board' ? 'k_board' : 'k_pan'];
-      if (Math.hypot(a.x - st.x, a.y - st.y) < 1.5) { cp.prog += dt; live = true; if (cp.prog >= D.COOK[op]) { cp.ready = true; changed = true; send(a, { t: 'kfx', kind: 'ready' }); } }
-    }
-    if ((cp.at === 'pot' || cp.at === 'grill') && !cp.burnt) {          // boiling / grilling: on their own, but don't forget them
-      const el = (t - cp.t) / 1000;
-      if (!cp.ready && el >= D.COOK[op]) { cp.ready = true; changed = true; send(a, { t: 'kfx', kind: 'ready' }); }
-      if (el >= D.COOK[op] + D.COOK.window[op]) { cp.burnt = true; cp.ready = false; changed = true; send(a, { t: 'kfx', kind: 'burnt' }); toast(a, `🔥 ${D.ITEMS[cp.ing].name}${cp.at === 'grill' ? 'ไหม้' : 'เละ'}แล้ว! รีบเอาไปทิ้งแล้วทำใหม่`, '💀', false); }
-    }
-  }
+  const near = at => { const st = ST[at === 'board' ? 'k_board' : 'k_pan']; return Math.hypot(a.x - st.x, a.y - st.y) < 1.5; };
+  const { changed, live, ev } = KITCHEN.tick(c, t, dt, near, D.COOK);
+  for (const e of ev) { send(a, { t: 'kfx', kind: e.fx }); if (e.fx === 'burnt') toast(a, `🔥 ${D.ITEMS[e.ing].name}${e.at === 'grill' ? 'ไหม้' : 'เละ'}แล้ว! รีบเอาไปทิ้งแล้วทำใหม่`, '💀', false); }
   if (changed) markMe(a);
   if (live && t > c.ckAt) { c.ckAt = t + 200; send(a, { t: 'ck', prog: c.comps.map(cp => +cp.prog.toFixed(2)) }); }
 }
@@ -5893,7 +6161,8 @@ function misBuild(a, car, force, def) {
   const [title, icon, story, raw] = def || list[idx];
   const out = D.roomAt(a.x, a.y)?.outside; let prev = out ? { x: out.x, y: out.y } : { x: a.x, y: a.y };
   if (D.areaAt(prev.x, prev.y)?.id === 'temple' && ST.gate_temple) prev = { x: ST.gate_temple.x, y: ST.gate_temple.y };   // plan the town steps from the temple gate
-  const { steps, est } = misSteps(raw, prev), tw = MISFUN.twistRoll();
+  const { steps, est } = misSteps(raw, prev), tw = now() - (a.twAt || 0) > 20 * 60e3 && MISFUN.twistRoll();   // 🔀 at most one surprise in 20 min
+  if (tw) a.twAt = now();
   if (tw && steps.length) { const j = rint(1, steps.length), p = steps[j - 1]; steps.splice(j, 0, { k: 'twist', x: p.to?.x ?? p.x, y: p.to?.y ?? p.y, tw: tw[0], icon: tw[1], label: `🔀 ${tw[2]}` }); }   // 🔀 a surprise mid-way
   const limit = Math.round(clamp(est + 40, 120, 720) * 1000), t = now();
   return { car, idx, title, icon, story, steps, i: 0, t0: t, limit, until: t + limit, trail: [], mtAt: 0, acc: [], wrong: 0, pen: 0, bonus: 0 };
@@ -5930,7 +6199,7 @@ function misNext(a) {
   const sn = MISFUN.stars({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen }), fans = a.misFan?.[m.car] || 0;   // ⭐ 1–3 stars, tips, regulars
   const pay1 = Math.round(pay0 * Math.max(.5, 1 + (m.bonus || 0)) * (m.arc ? 1.5 : m.exam ? 1.3 : 1)), tipv = MISFUN.tip(pay1, sn, fans), pay = pay1 + tipv;
   if (sn === 3 && !m.kind) { a.misFan = { ...a.misFan, [m.car]: fans + 1 }; const ft = MISFUN.fanTitle(fans + 1); if (ft && ft !== MISFUN.fanTitle(fans)) feed(`⭐ ${a.name} ${ft}แล้ว! (${G_CAR_NAME(m.car)})`); }
-  a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, 1.5, m.car); stat(a, 'missions'); joy(a, 6); markMe(a);
+  a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, JX.misXp(m.car), m.car); stat(a, 'missions'); joy(a, 6); markMe(a);   // save-ok: the finished mission clears itself
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
   send(a, { t: 'mstar', n: sn, tip: tipv, fans: sn === 3 && !m.kind ? fans + 1 : 0 });
   toast(a, `${m.icon} ภารกิจ "${m.title}" สำเร็จ! ${'⭐'.repeat(sn)} ใช้เวลา ${Math.floor(min)} นาที ${Math.round(min % 1 * 60)} วิ${early ? ' · ทำเร็ว โบนัส +25%' : ''}${tipv ? ` · ทิป ${money(tipv)}` : ''} · ค่าจ้าง ${money(dd.gross ?? pay)}${dd.cap < 1 ? ` (เต็ม ${money(pay)} แต่วันนี้ทำงานเกิน ${dd.cap < .5 ? 5 : 3} ชม. ได้ ${Math.round(dd.cap * 100)}%)` : ''}${ded ? ` (หัก${ded}) เข้ากระเป๋า ${money(dd.net)}` : ''}`, '🏅');
@@ -5952,7 +6221,8 @@ function misTick(a, t, dt) {
   switch (c.k) {
     case 'go': case 'deliver': if (d < 1.6) misNext(a); return;
     case 'find': if (d < 1.4) misNext(a); return;
-    case 'twist': m.until += dt * 1000; if (!c.sentAt || t - c.sentAt > 8000) { c.sentAt = t; const w = MISFUN.TWISTS.find(x => x[0] === c.tw); send(a, { t: 'mtw', icon: w[1], text: w[2], ch: w[3].map(x => x[0]) }); } return;   // 🔀 the clock waits for the choice
+    case 'twist': m.until += dt * 1000; if (c.sentAt && t - c.sentAt > 30000) { toast(a, '🔀 ปล่อยเหตุการณ์ผ่านไป ทำภารกิจต่อ', '🔀'); return misNext(a); }   // ignored for 30 s: no effect, go on
+      if (!c.sentAt) { c.sentAt = t; const w = MISFUN.TWISTS.find(x => x[0] === c.tw); send(a, { t: 'mtw', icon: w[1], text: w[2], ch: w[3].map(x => x[0]) }); } return;   // 🔀 the clock waits for the choice
     case 'talk':
       if (d < 1.8 && !c.asked && t > (c.askAt || 0)) { c.asked = true; send(a, { t: 'mq', who: c.who, q: c.q, ans: c.ans }); }
       if (d > 4) c.asked = false;
@@ -5985,7 +6255,7 @@ function misTick(a, t, dt) {
     case 'escort': {
       if (c.phase === 0) { if (Math.hypot(a.x - c.fx, a.y - c.fy) < 1.6) { c.phase = 1; m.trail = [[a.x, a.y]]; markMe(a); } live = true; break; }
       const fd = Math.hypot(a.x - c.fx, a.y - c.fy); c.wait = fd > 9;
-      if (fd > 1.4 && !c.wait) {                         // follow your footsteps (never through walls)
+      if (fd > 1.4) {                         // follow your footsteps (never through walls); far behind = still walks on (used to stand frozen: "ยายค้าง")
         while (m.trail.length > 1 && Math.hypot(m.trail[0][0] - c.fx, m.trail[0][1] - c.fy) < .3) m.trail.shift();
         // cut corners: head for the newest footstep in clear view, so backtracking / overshooting the customer does not make them walk the detour too
         const clear = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / .3); for (let i = 1; i <= n; i++) if (D.blocked(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; };
@@ -6019,7 +6289,7 @@ const detTrait = (k, v, g) => k === 'g' ? (v === 'f' ? '👣 รอยรอง�
 function detView(a) {
   const c = a.case; if (!c) return null;
   return { title: c.title, icon: c.icon, t0: c.t0, until: c.until, scene: c.scene,
-    sus: c.sus.map(q => ({ name: q.name, g: q.g, lk: q.lk, x: q.x, y: q.y, desc: q.desc, said: q.said || '' })),
+    sus: c.sus.map(q => ({ name: q.name, g: q.g, lk: q.lk, x: q.x, y: q.y, desc: q.desc, said: q.said || '', sign: q.sign || '' })),
     clues: c.clues.map(q => ({ x: q.x, y: q.y, icon: q.icon, found: !!q.found, text: q.found ? q.text : '' })) };
 }
 function detBuild(a) {
@@ -6056,6 +6326,41 @@ function detBuild(a) {
   clues.push({ k: 'cctv', icon: '📹', text: `📹 กล้องวงจรปิดแถว${S[ci].place}: ช่วงเกิดเหตุไม่มีใครอยู่ที่นั่นเลย`, x: cam[0] + .5, y: cam[1] + .5 });
   return { title, icon, scene: st.label, t0: now(), until: now() + DET.limit, ci, sus: S, clues };
 }
+// ---- 🔐 Shadow Letters (rules: server/shadow.js): a per-player case: decode the place, see raw evidence there, conclude who / why / how
+function shadowAct(a, m) {
+  const t = now(), S = a.sh || (a.sh = { wrongs: 0, goat: '', n: 0, next: 0 }), god = isAdmin(a) && a.god?.nocd;
+  if (m.op === 'start') {
+    if (S.cur) return toast(a, 'จดหมายฉบับเดิมยังไขไม่จบ', '🔐', false);
+    const st = ST.staff_detective; if (!st || areaId(a) !== st.area || Math.hypot(a.x - st.x, a.y - st.y) > 4) return toast(a, 'รับจดหมายได้ที่ผู้กองเดชในหอสมุดเมือง', '🕵️', false);
+    if (S.next > t && !god) return toast(a, `เงายังเงียบอยู่... จดหมายฉบับต่อไปมาในอีก ${Math.ceil((S.next - t) / 60e3)} นาที`, '🌑', false);
+    if (a.down || !spend(a, SHD.EN)) return;
+    S.cur = SHD.makeCase(S.wrongs, S.goat); S.until = t + SHD.LIMIT; markMe(a);
+    return toast(a, '📬 จดหมายจากเงามาถึงแล้ว! ถอดรหัสให้ได้ว่ามันจะไปที่ไหน (10 นาที)', '🔐');
+  }
+  const c = S.cur; if (!c) return;
+  const close = (msg, ic, ok) => { S.cur = null; S.next = t + SHD.CD; markMe(a); return toast(a, msg, ic, ok); };
+  if (m.op === 'quit') return close('ทิ้งจดหมายของเงาแล้ว', 'ℹ️', false);
+  if (t > S.until) { S.wrongs++; S.goat = ''; return close('⏰ ช้าไป! เงาลงมือเสร็จแล้วหายตัวไป', '🌑', false); }
+  if (m.op === 'guess') {
+    if (c.decoded) return; if (c.lockUntil > t) return toast(a, 'สมองตื้อ... รอสักครู่ค่อยเดาใหม่', '🧠', false);
+    if (!SHD.guess(c, m.name)) { c.lockUntil = t + SHD.LOCK; markMe(a); return toast(a, '❌ ไม่ใช่ที่นั่น · ลองดูรูปคำอีกที (รอ 30 วินาที)', '🔐', false); }
+    c.decoded = true; markMe(a); return toast(a, `💡 ถอดได้แล้ว! "${c.place}" · รีบไปที่นั่นก่อนเงาจะหนี`, '🔐');
+  }
+  if (m.op === 'look') {
+    const s = ST[c.st]; if (!c.decoded || c.seen || !s || areaId(a) !== s.area || Math.hypot(a.x - s.x, a.y - s.y) > 4) return;
+    c.seen = true; FX0(a, 'pick'); markMe(a); return toast(a, '🔎 ถึงที่เกิดเหตุ! จดหลักฐานลงสมุดแล้ว · เปิดวังความทรงจำเพื่อสรุปคดี', '🔎');
+  }
+  if (m.op === 'solve') {
+    if (!c.seen) return; const ans = { who: +m.who, why: +m.why, how: +m.how, pins: m.pins };
+    if (!SHD.filed(ans) || !c.sus[ans.who]) return toast(a, 'ทุกช่องต้องเลือกคำตอบและปักหลักฐานอย่างน้อย 1 ชิ้น', '🧠', false);
+    const j = SHD.judge(c, ans), pay = Math.round(j.pay * SHD.payMul(S.wrongs, a.career === 'detective'));
+    S.n++; if (j.all) S.wrongs = 0, S.goat = ''; else S.wrongs++, S.goat = j.goat;
+    if (pay) earn(a, pay); if (a.career === 'detective') addXp(a, 1 + j.n); joy(a, j.all ? 10 : 2);
+    const tick = k => j.ok[k] ? '✅' : '❓';
+    if (j.all) feed(`🔐 ${a.name} ไขจดหมายของเงาได้ทั้งหมด! (${c.place})`);
+    return close(j.all ? `🎉 ยูเรก้า! ใคร ✅ ทำไม ✅ อย่างไร ✅ · ได้ ${money(pay)}` : `📁 ปิดคดีแล้ว · ใคร ${tick('who')} ทำไม ${tick('why')} อย่างไร ${tick('how')}${j.goat ? ` · ${j.goat}ถูกจับ...` : ''}${pay ? ` · ได้ ${money(pay)}` : ''} · เงาจะส่งจดหมายฉบับต่อไปมา`, j.all ? '🏅' : '🎭', j.all);
+  }
+}
 function detAct(a, m) {
   const t = now();
   if (m.op === 'start') {
@@ -6076,6 +6381,11 @@ function detAct(a, m) {
     q.said = q.said || `ตอนเกิดเหตุ${q.g === 'f' ? 'ฉัน' : 'ผม'}อยู่ที่${q.place}${pick([' มีคนเห็นด้วยนะ', ' ไปทำธุระอยู่', ' ถามคนที่นั่นได้เลย', ' ทั้งช่วงเลย', ' ไม่ได้ไปไหนเลย'])}`;   // the culprit lies in the same tone
     markMe(a); return send(a, { t: 'detsay', i: +m.i, name: q.name, g: q.g, lk: q.lk, say: q.said });
   }
+  if (m.op === 'look') {   // 🔍 Sherlock look (rules: server/sherlock.js, SHL)
+    const i = +m.i, q = c.sus[i]; if (!q || areaId(a) !== 'town' || Math.hypot(a.x - q.x, a.y - q.y) > 2.4) return;
+    if (!q.sign) { if (!spend(a, 1)) return; q.sign = SHL.signFor(c.sus, i, c.ci); }
+    markMe(a); return send(a, { t: 'detlook', i, name: q.name, sign: q.sign });
+  }
   if (m.op === 'clue') {
     const q = c.clues[+m.i]; if (!q || q.found || areaId(a) !== 'town' || Math.hypot(a.x - q.x, a.y - q.y) > 2.8) return;
     q.found = true; FX0(a, 'pick'); markMe(a); return toast(a, `🔎 เจอเบาะแส! ${q.text}`, '🔎');
@@ -6084,12 +6394,12 @@ function detAct(a, m) {
     const i = +m.i; if (!c.sus[i]) return;
     a.case = null; a.detNext = t + DET.cd;
     if (i !== c.ci) { joy(a, -3); markMe(a); return toast(a, `❌ จับผิดตัว! ${c.sus[i].name} มีพยานยืนยัน ส่วนคนร้ายตัวจริงคือ ${c.sus[c.ci].name} (${c.sus[c.ci].desc}) หนีไปแล้ว`, '🕵️', false); }
-    const left = Math.max(0, (c.until - t) / DET.limit), N = c.sus.length;
-    const pay = Math.round((120 + 30 * N) * (1 + .4 * left) * jobPay(a) * (1 + boost(a, 'detective')));
+    const left = Math.max(0, (c.until - t) / DET.limit), N = c.sus.length, eye = SHL.eyeBonus(c.clues);
+    const pay = Math.round((120 + 30 * N) * (1 + .4 * left) * jobPay(a) * (1 + boost(a, 'detective')) * (eye ? 1 + SHL.BONUS : 1));
     a.cases = [...(a.cases || []), { t: c.title, i: c.icon, d: t, c: [...c.clues.filter(q => q.found).map(q => q.text.replace(/\s*\(.*\)$/, '')), `คนร้าย: ${c.sus[c.ci].name}`].slice(0, 5) }].slice(-40);
     quest(a, 'job_detective'); stat(a, 'missions'); earn(a, pay); addXp(a, 2); joy(a, 8); markMe(a);
     feed(`🕵️ นักสืบ${a.name} ปิดคดี "${c.title}" จับ${c.sus[c.ci].name}ได้สำเร็จ`);
-    return toast(a, `✅ ปิดคดีสำเร็จ! คนร้ายคือ ${c.sus[c.ci].name} จริงๆ · ใช้เวลา ${Math.round((t - c.t0) / 1000)} วิ · ค่าจ้าง ${money(pay)}`, '🏅');
+    return toast(a, `✅ ปิดคดีสำเร็จ! คนร้ายคือ ${c.sus[c.ci].name} จริงๆ · ใช้เวลา ${Math.round((t - c.t0) / 1000)} วิ · ค่าจ้าง ${money(pay)}${eye ? ' (🎩 ตาเชอร์ล็อก +20%)' : ''}`, '🏅');
   }
 }
 // ---- 👥 the town's big co-op job (rules: server/misfun.js): one at a time, anyone helps on the spot, 2+ people needed
@@ -6099,13 +6409,13 @@ function bigTick(t) {
   if (!BIGJ) {
     if (t < bigNextAt || online.size < 2) return;
     const b = MISFUN.bjNew(t), st = ST[MIS.PLACES[b.place]]; if (!st) { bigNextAt = t + MISFUN.BJ_GAP; return; }
-    const n = standNear('town', st.x, st.y + 3) || [st.x, st.y + 3]; b.x = n[0]; b.y = n[1]; BIGJ = b;   // a bit off the door so it still opens
+    const n = standNear('town', st.x, st.y + (st.type === 'gate' ? 4.5 : 3)) || [st.x, st.y + 3]; b.x = n[0]; b.y = n[1]; BIGJ = b;   // a bit off the door so it still opens (gates like the temple are wider: further off)
     feed(`👥 งานใหญ่! ${b.icon} ${b.title} · ต้องการคนช่วย 2 คนขึ้นไป (${b.cars.map(G_CAR_NAME).join(' ')} ได้แต้มคูณ 2)`);
   } else if (MISFUN.bjDone(BIGJ) || t > BIGJ.until || (!Object.keys(BIGJ.who).length && t > BIGJ.t0 + 5 * 60e3)) {   // nobody came in 5 min → gone
     const b = BIGJ, ok = MISFUN.bjDone(b), ids = Object.keys(b.who); BIGJ = null; bigNextAt = t + MISFUN.BJ_GAP; bigSentAt = t; broadcast({ t: 'bigj', bj: null });   // tell everyone now (the early return below would skip it until the next job)
     if (ok) {
-      const names = [];
-      for (const id of ids) { const a = [...online.values()].find(x => x.id === id), pay = MISFUN.bjPay(b.who[id], ids.length); if (!a || !pay) continue; names.push(a.name); earn(a, pay); addXp(a, 2, a.career); joy(a, 10); markMe(a); toast(a, `👥 ${b.icon} งานใหญ่ "${b.title}" สำเร็จ! ได้ ${money(pay)}`, '🏆'); }
+      const names = [];   // who's keys are text, player ids are numbers: online.get(+id) (a === lookup never matched, nobody got paid)
+      for (const id of ids) { const a = online.get(+id), pay = MISFUN.bjPay(b.who[id], ids.length); if (!a || !pay) continue; names.push(a.name); earn(a, pay); addXp(a, 2, a.career); joy(a, 10); markMe(a); toast(a, `👥 ${b.icon} งานใหญ่ "${b.title}" สำเร็จ! ได้ ${money(pay)}`, '🏆'); }
       feed(`🏆 ${b.icon} "${b.title}" สำเร็จ! ขอบคุณ ${names.slice(0, 6).join(', ')}${names.length > 6 ? ` และอีก ${names.length - 6} คน` : ''}`);
     } else feed(`😢 ${b.icon} งานใหญ่ "${b.title}" ไม่สำเร็จ คนช่วยไม่พอ`);
   }
@@ -6363,6 +6673,7 @@ function moodTick(a, t, indoors) {
   if (a.afk) d = Math.max(d, 0);                  // away from the screen: nothing drifts down
   if (a.call) d += 0.04;
   if (holdsHome(a) >= 0 && D.roomAt(a.x, a.y)?.house === holdsHome(a)) d += 0.03 + 0.005 * comfort(a);
+  else if (inMyHq(a)) { const g = gangOf(a); d += 0.03 + 0.005 * GDC.lux(g) + (partyIn(a, g) ? .05 : 0); }   // 🏴 hanging out in your gang's HQ cheers you up like home
   joy(a, d);
   // cravings: "I really want to eat X" (admins have no needs)
   if (!a.down && !godLock(a)) {
@@ -6592,30 +6903,11 @@ function folkArrive(n) {
 // 3–6 make-believe townspeople who behave like players: they come and go, walk to a job's staff to apply,
 // go to work, fish, shop, take a break, chat (and answer when you talk to them). They show up as ordinary
 // online players everywhere (roster, map, online count, profiles); they just never trade or take calls.
-const BOT_NAMES = ['มิ้นท์ตี้', 'BossKung', 'น้องพลอย', 'ต้นกล้า99', 'JayZ_TH', 'ปลาทูน่า', 'KaiJeaw', 'แพรวา', 'NongBam', 'อาร์มแกร่ง', 'Fern.ny', 'บอสหนุ่ม',
-  'PimPim', 'โอ๊ตคุง', 'MaxPower', 'จุ๊บแจง', 'Toey_Nara', 'เก่งกาจ', 'บีมมี่', 'Kanomtom', 'ไอซ์ซี่', 'Nutty_99', 'ฟ้าใส', 'GolfGG'];
-const BOT_SAY = {
-  any: ['มีใครว่างบ้าง', 'วันนี้เงินเข้าดีมาก 555', 'เหนื่อยจัง', 'ใครรู้ที่ตกปลาดีๆ บ้าง', 'หิวแล้วอะ', 'เดินหลงอีกแล้ว 😅', 'สวัสดีทุกคน', 'เมืองนี้น่าอยู่ดี', 'ใกล้จะเลเวลอัปแล้ว!', 'ใครอยู่แถวนี้บ้าง'],
-  none: ['หางานอยู่ มีงานไหนดีบ้าง', 'ว่างงานอะ ไปสมัครงานก่อนดีกว่า'],
-  rider: ['ส่งของรอบที่สิบแล้ว 🛵', 'ทิปวันนี้ดีมาก'], farmer: ['ผักโตไวมากวันนี้', 'เดี๋ยวไปรดน้ำผักก่อน'], merchant: ['ของราคาส่งขึ้นอีกแล้ว', 'ใครอยากซื้อของบ้าง ราคาดี'],
-  chef: ['ทำต้มยำขายดีมาก', 'วัตถุดิบหมดอีกแล้ว'], doctor: ['ใครป่วยมาหาหมอได้นะ', 'เวรวันนี้ยาวมาก'], police: [ 'ลาดตระเวนอยู่ 👮'],
-  office: ['ประชุมอีกแล้ว', 'เงินเดือนออกพอดี'], beggar: ['ขอเศษเงินหน่อยครับ 🙏', 'วันนี้ได้นิดเดียวเอง'],
-};
-const BOT_REPLY = [
-  [/สวัสดี|หวัดดี|ดีจ้า|hello|hi\b|ทัก/i, ['สวัสดีครับ 😄', 'หวัดดีจ้า', 'ดีครับบ', 'ทักทายย 👋']],
-  [/งาน|สมัคร|อาชีพ/, ['ไปคุยกับเจ้าหน้าที่ตามตึกได้เลย', 'ไรเดอร์เงินดีนะ แต่ต้องมีใบขับขี่', 'ลองเป็นชาวไร่ดู ไม่ต้องมีวุฒิ']],
-  [/เงิน|รวย|จน/, ['ตกปลาขายก็ได้เงินนะ', 'ทำงานไปเรื่อยๆ เดี๋ยวก็รวย 555', 'จนเหมือนกัน 😭']],
-  [/ปลา|ตก/, ['ท่าตกปลาริมทะเลได้ปลาใหญ่', 'ทุ่นจมแล้วค่อยตวัดนะ']],
-  [/หิว|กิน|ข้าว/, ['ร้านอาหารอยู่ใจกลางเมือง', 'ไปกินด้วยกันมั้ย']],
-  [/เพื่อน|แอด/, ['ได้เลย 😊', 'ยินดีที่ได้รู้จักนะ']],
-  [/555|ฮา|lol/i, ['555+', 'ขำ 😂']],
-  [/บาย|ไปก่อน|bye/i, ['บายย 👋', 'ไว้เจอกันใหม่']],
-];
-const BOT_DEFAULT = ['อืมๆ', 'จริงด้วย', 'ใช่ๆ', 'โอเคเลย 👍', 'งั้นเหรอ', '😄'];
-const BOT_VEHS = Object.keys(D.VEHICLES).filter(k => !D.VEHICLES[k].rider && k !== 'police' && D.VEHICLES[k].kind && D.VEHICLES[k].price <= 300000).map(k => [k, D.VEHICLES[k].price]);   // bots ride the cheaper everyday rides (only what their money buys)
-const BOT_FITS = Object.entries(D.OUTFITS).filter(([k, o]) => o.price > 0 && !o.gems && !o.nosale && o.cat !== 'dye' && fs.existsSync(path.join(__dirname, '../public/assets/pchar', k + '.webp'))).map(([k, o]) => [k, o.price]);   // shop outfits bots may wear
+const BOT_VEHS = BOTS.vehs(D.VEHICLES);
+const BOT_FITS = BOTS.fits(D.OUTFITS, k => fs.existsSync(path.join(__dirname, '../public/assets/pchar', k + '.webp')));
 const BOT_JOBS = Object.keys(D.CAREERS).filter(k => k !== 'none' && ST['staff_' + k] && (D.AREAS.find(r => r.id === ST['staff_' + k].area)?.kind === 'room' || ST['staff_' + k].area === 'town'));
-let botSeq = 0, botWant = 0, botEventAt = now() + 20000, botWorldAt = now() + 90000;
+const { OFF: BOTS_OFF, TALK: BOTS_TALK, SAY: BOT_SAY } = BOTS;
+let botSeq = 0, botWant = 0, botEventAt = now() + (BOTS_OFF ? 0 : 20000), botWorldAt = now() + 90000;
 const bots = () => npcs.filter(n => n.bot);
 const botById = id => npcs.find(n => n.bot && n.id === id);
 // nearest free tile to a point inside an area (somewhere a bot can stand)
@@ -6699,14 +6991,13 @@ function botArrive(n) {
   }   // 💤 stands still, "away from screen"
   return s.stay;
 }
-const BOTS_TALK = false;   // AI players keep quiet: no chat lines, no replies, no join/leave greetings in chat
 function botSay(n, text) {
   if (!BOTS_TALK) return;
   const msg = { t: 'chat', id: n.id, name: n.name, c: n.c, text, ts: now() };
   for (const o of online.values()) if (areaId(o) === n.area && dist(o, n) <= 14) send(o, msg);
 }
 function botJoin(quiet) {
-  const used = new Set(bots().map(n => n.name)), free = BOT_NAMES.filter(x => !used.has(x)), name = pick(free.length ? free : BOT_NAMES);
+  const name = BOTS.name(new Set(bots().map(n => n.name)));
   if (!name) return;
   const sp = standNear('town', D.SPAWN.x + rnd(-3, 3), D.SPAWN.y + rnd(-2, 2)) || [D.SPAWN.x, D.SPAWN.y];
   const g = Math.random() < .5 ? 'f' : 'm', { days, lv, worth } = BOTS.profile(), sty = BOTS.style(worth, BOT_VEHS, BOT_FITS);
@@ -6737,9 +7028,9 @@ function botTick(t) {
     const rd = b.veh && n.area === 'town' && !n.inside ? b.veh : '';   // 🛵 rides outdoors only, like players
     if (rd !== (b.rd || '')) { b.rd = rd; npcRosterDirty = true; }
     n.speed = b.sp * (b.pace || 1) * (rd ? D.VEHICLES[rd].speed : 1);
-    b.en = clamp((b.en ?? 80) + dt * (n.pose === 'fun' ? .6 : n.pose === 'seat' ? .15 : b.busy?.d === 'work' ? -.05 : -.025), 0, 100);   // ⚡ tires out like a player, rests to fill up
+    b.en = BOTS.energy(b.en, dt, n.pose, b.busy?.d);   // ⚡ tires out like a player, rests to fill up
     if (b.busy?.d === 'work' && n.c !== 'none' && Math.random() < dt / 60) {                 // about one bit of work a minute, levels slow down like a player's
-      b.xp += 1 / (4 + 1.5 * (b.lv - 1));
+      b.xp += BOTS.xpStep(b.lv);
       if (b.xp >= 1) { b.xp = 0; b.lv++; npcRosterDirty = true; if (Math.random() < .5) botSay(n, pick(['เลเวลอัปแล้ว! 🎉', `Lv.${b.lv} แล้ว เย้`, 'อัปเลเวลอีกแล้ว 😆'])); }
     }
     if (Math.random() < dt / 150) botSay(n, pick(Math.random() < .5 ? BOT_SAY.any : BOT_SAY[n.c] || BOT_SAY.any));
@@ -6753,7 +7044,8 @@ function botTick(t) {
     botEventAt = t + rnd(40, 120) * 1000;
     // 🤖 a quiet town gets 3–6 AI players; they come and go one at a time (never vanishing right next to a player)
     const real = [...online.values()].filter(o => !isAdmin(o)).length;
-    botWant = BOTS.want(real, botWant);
+    botWant = BOTS_OFF ? 0 : BOTS.want(real, botWant);
+    if (BOTS_OFF) { for (const n of bots()) botLeave(n, true); return; }   // 🚫 AI players removed (user-set 6 Dec): all leave quietly, none come back
     const have = bots().length;
     if (have < botWant) botJoin(true);
     else if (have > botWant) {
@@ -6768,15 +7060,14 @@ function botHear(a, text, world) {
   const cand = world ? bots().filter(n => text.includes(n.name)) : bots().filter(n => n.area === areaId(a) && dist(n, a) <= 8);
   const n = pick(cand); if (!n || n.bot.replyAt > now() || (!world && Math.random() < .35)) return;
   n.bot.replyAt = now() + 6000;
-  const hit = BOT_REPLY.find(([re]) => re.test(text)), line = pick(hit ? hit[1] : BOT_DEFAULT);
+  const line = BOTS.reply(text);
   setTimeout(() => {
     if (!npcs.includes(n)) return;
     if (world) { const wm = { t: 'chat', w: 1, id: n.id, name: n.name, c: n.c, text: `@${a.name} ${line}`, ts: now() }; chatLog.push(wm); if (chatLog.length > 40) chatLog.shift(); broadcast(wm); }
     else botSay(n, line);
   }, rnd(1500, 4000));
 }
-const botPub = n => ({ id: n.id, name: n.name, av: 0, c: n.c, lv: n.bot.lv, dz: [], pose: n.pose || null, fn: n.fun ? `${n.fun.k}:${n.fun.slot}` : '', title: n.bot.title?.title || '', tr: n.bot.title?.r || 0, pic: 0, w: 0, sad: 0, g: n.g, lk: n.look, adm: 0,
-  of: n.bot.fit || (D.CAREERS[n.c]?.where ? n.c : ''), th: 0, afk: 0, veh: n.bot.rd || '', x: n.x, y: n.y, f: n.f });
+const botPub = n => BOTS.pub(n, D.CAREERS);
 
 // worker NPCs: where they walk and what they do there (only while no player has that job)
 const ST_XY = id => { const s = ST[id]; return s ? [s.x, s.y] : null; };
@@ -6810,9 +7101,9 @@ function npcDoctor(n) {
   const i = beds.findIndex(b => b && (b.npc || !b.down && (b.dz || []).length) && Math.hypot(ST['bed' + beds.indexOf(b)].x - n.x, ST['bed' + beds.indexOf(b)].y + .95 - n.y) < 1.6);
   if (i < 0) return;
   const pt = beds[i]; n.busyT = now() + 9000;
-  if (pt.npc) { if (Math.random() < .5) { beds[i] = null; wdAt = 0; } else pt.health = Math.min(100, pt.health + 20); return; }
+  if (pt.npc) { if (Math.random() < .5) { beds[i] = null; wdAt = 0; } else pt.health = Math.min(hCap(pt), pt.health + 20); return; }
   const d = pt.dz[0], fee = Math.min(450, Math.floor(pt.money));
-  pt.money -= fee; cure(pt, d); pt.health = Math.min(100, pt.health + 15); markMe(pt);
+  pt.money -= fee; cure(pt, d); pt.health = Math.min(hCap(pt), pt.health + 15); markMe(pt);
   toast(pt, `${n.name} รักษา${DZ[d].name}ให้แล้ว ค่ารักษา ${money(fee)} (หมอผู้เล่นถูกกว่า)`, '🩺');
   if (!(pt.dz || []).length) standUp(pt);
 }
@@ -6888,15 +7179,15 @@ function outfitOf(a) {
 function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || []).includes(f.id) || f.locked && isAdmin(a)) ? f.id : -1; }
 function pubInfo(a) {
   return { id: a.id, name: a.name, av: a.avatar, c: a.career, lv: lvl(a), dz: (a.dz || []).map(() => '🤒'),   // which disease it is: only the patient knows (a doctor reads the symptoms)
-    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
-    of: outfitOf(a), pp: Math.min(3, GR.best(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', veh: a.ride || '', ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, vl: VIP.lvOf(a.paidThb), fc: castPub(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
+    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: mayorPerk(a) ? 1 : 0, pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
+    of: outfitOf(a), pp: Math.min(3, GR.best(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', fl: FLY.flying(a, isAdmin) ? 1 : 0, veh: a.ride || '', vc: VP.hueOf(a), ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, vl: VIP.lvOf(a.paidThb), vg: VIP.glowOn(a, now()) ? 1 : 0, fc: castPub(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
 }
 // others see you fishing: 1 waiting, 2 a bite, 3 fighting a fish
 const castPub = a => a.cast ? ({ wait: 1, bite: 2, fight: 3 })[a.cast.state] || 1 : 0;
 // many things change the roster in one moment (a whole tick can call this dozens of times): send it at most ~4 times a second.
 // (every fishing bite and title change resends the whole town to every phone: at 60 ms a busy evening was megabytes a second)
 let rosterQ = null;
-function sendRoster() { if (!rosterQ) rosterQ = setTimeout(sendRosterNow, 250); }
+function sendRoster() { if (!rosterQ) rosterQ = setTimeout(sendRosterNow, 1000); }   // the whole online list to everyone: at most once a second (it was 4×/s in a busy town: big data + a hitch on phones)
 function sendRosterNow() {
   rosterQ = null;
   const all = [...online.values()].map(a => ({ ...pubInfo(a), x: a.x, y: a.y, f: a.f, _h: hidden(a) })), npc = npcs.filter(npcVisible).map(npcInfo);
@@ -6907,16 +7198,22 @@ function sendRosterNow() {
     else o.ws.send(pub);
   }
 }
+// 💼 every job you have ever worked (XP > 0): level + rank title, best first (shown in the phone's job app)
+const jobHist = a => Object.entries(a.xp || {}).filter(([c, x]) => D.CAREERS[c] && c !== 'none' && +x > 0).map(([c, x]) => { const L = lvXp(c, x); return { c, L, t: RANK.titleOf(c, RANK.held(L, a.rkOk?.[c] ?? RANK.rankOf(L))) }; }).sort((x, y) => y.L - x.L);
 function jobView(a) {
   const c = a.career; if (!c || c === 'none') return null;
-  if (c === 'office') { const x = a.xp.office || 0; return { L: lvl(a), cur: lvl(a) >= JOB_MAX ? 3 : x % 3, need: 3, gain: 100, pay: 0 }; }
+  if (c === 'office') { const x = a.xp.office || 0; return { L: lvl(a), cur: lvl(a) >= JOB_MAX ? 3 : +(x % 3).toFixed(4), need: 3, gain: Math.round(xpGain(lvl(a)) * 100), pay: 0 }; }
   const j = jobXp(a.xp[c] || 0); return { L: j.L, cur: +j.cur.toFixed(2), need: j.need, gain: Math.round(xpGain(j.L) * 100), pay: Math.round((jobPay(a) - 1) * 100), tool: Math.round(boost(a, c) * 100), pet: Math.round((petBuff(a).pay || 0) * 100), max: j.L >= JOB_MAX ? 1 : 0 };   // tool / pet: shown next to the level bonus (players thought upgrades did nothing)
 }
 // your own state: whole on login, then only the fields that changed (it was the whole thing every 2 s and on every action)
-function meSend(a, full) {
+// the quiet 2 s refresh only compares the bars that drift by themselves (ME_DRIFT); every 5th one (and any markMe) compares
+// everything (stringifying all ~150 fields of every player every 2 s was the biggest cost in the server loop)
+const ME_DRIFT = ['energy', 'eCap', 'hunger', 'health', 'happy', 'awake', 'money', 'bank', 'loan', 'x', 'y', 'dk', 'wanted', 'wantedAt', 'jail', 'down', 'pose', 'date', 'month', 'gymT', 'bf', 'speed', 'speedBase', 'comfort', 'dz', 'craving', 'bills', 'utilOff', 'econ', 'worth', 'jobWait', 'cast'];
+function meSend(a, full, drift) {
   const v = meView(a);
   if (full || !a.meSent) { a.meSent = {}; for (const k in v) a.meSent[k] = JSON.stringify(v[k]); return send(a, v); }
   const out = { t: 'me', d: 1 }; let n = 0;
+  if (drift) { for (const k of ME_DRIFT) { const s = JSON.stringify(v[k]); if (s !== a.meSent[k]) { a.meSent[k] = s; out[k] = v[k] === undefined ? null : v[k]; n++; } } if (n) send(a, out); return; }
   for (const k in v) { if (k === 't') continue; const s = JSON.stringify(v[k]); if (s !== a.meSent[k]) { a.meSent[k] = s; out[k] = v[k] === undefined ? null : v[k]; n++; } }
   for (const k in a.meSent) if (!(k in v)) { delete a.meSent[k]; out[k] = null; n++; }
   if (n) send(a, out);
@@ -6926,14 +7223,15 @@ function meView(a) {
   const myOrders = [...orders.values()].filter(o => o.cust === a).map(orderView);
   const jobs = isRider ? [...orders.values()].filter(o => o.state === 'open' || o.rider === a).map(o => ({ ...orderView(o), mine: o.rider === a, custId: o.cust?.id || 0 })) : [];
   return {
-    t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: Math.round(a.money), energy: a.energy, eCap: eCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
-    career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
-    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
+    energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
+    career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), jh: jobHist(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
     gender: a.gender, look: a.look, wardrobe: a.wardrobe, admin: isAdmin(a), mod: isMod(a) ? 1 : 0, god: isAdmin(a) ? (a.god || {}) : null,
-    run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
+    run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
     licExp: a.licExp || {}, desk: a.desk ?? -1, study: a.school ? +(a.school.p || 0).toFixed(3) : 0,
     mis: misView(a), misNext: a.misNext || 0, rival: a.rival ? { x: a.rival.x, y: a.rival.y, name: a.rival.name, until: a.rival.until, lv: a.rival.lv } : null, rb: a.rb ? 1 : 0,
     auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, until: a.auc.until, my: a.auc.my, bots: a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
@@ -6943,8 +7241,8 @@ function meView(a) {
     friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); const on = !!(o && o.ws && !hidden(o) && !isAdmin(o) && !blocks(o, a)); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: o && o.ws && o.hown ? (friendOf(o, a) ? 1 : 2) : 0, on, afk: !!(o && o.afk), where: on ? friendAct(o) : '', lastOff: on ? 0 : (o && !isAdmin(o) ? (o.lastOff || 0) : 0) }; }),
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
-    rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
-    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', gt1: a.gtool1 ? 1 : 0, auraDefs: AURAS, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
+    rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), sh: a.sh?.cur ? { ...SHD.view(a.sh.cur, a.sh.until), letter: SHD.letter(a.sh.cur) } : null, shNext: a.sh?.next || 0, shN: a.sh?.n || 0, detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
+    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
   };
 }
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
@@ -6955,7 +7253,7 @@ function wdDelta(t) {
   const v = worldView(), out = { t: 'wd', d: 1, now: v.now }; let n = 0;
   for (const k in v) {
     if (k === 't' || k === 'now') continue;
-    if (k === 'mk') { const L = JSON.stringify(Object.entries(v.mk).map(([i, x]) => x.n ? [i, x.best, x.n] : 0).filter(Boolean)); if (t > mkAt || L !== wdSent.mkL) { mkAt = t + 15000; wdSent.mkL = L; out.mk = v.mk; n++; } continue; }
+    if (k === 'mk') { const L = JSON.stringify(Object.entries(v.mk).map(([i, x]) => x.n ? [i, x.best, x.n] : 0).filter(Boolean)); if (t > mkAt || L !== wdSent.mkL) { mkAt = t + 15000; wdSent.mkL = L; const I = wdSent.mkI || (wdSent.mkI = {}), ch = {}; let c = 0; for (const i in v.mk) { const j = JSON.stringify(v.mk[i]); if (I[i] !== j) { I[i] = j; ch[i] = v.mk[i]; c++; } } if (c) { out.mkd = ch; n++; } } continue; }   // only the items whose prices changed (the whole table was ~55 KB to every player)
     const s = JSON.stringify(v[k]);
     if (s !== wdSent[k]) { wdSent[k] = s; out[k] = v[k]; if (k !== 'on') n++; }
   }
@@ -6964,16 +7262,15 @@ function wdDelta(t) {
 function worldView() {
   const t = now();
   const lb = lbAt > t && lbCache ? lbCache : (lbAt = t + 15000, lbCache = [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ name: a.name, av: a.avatar, c: a.career, w: Math.round(worth(a)), on: !!a.ws && !hidden(a), ti: titleOf(a) }))
-    .concat((ghostLook(), ghosts).map(g => ({ name: g.n, c: g.c, w: Math.round(g.w), on: 0, ti: ghostTi(g) })))
     .sort((x, y) => y.w - x.w).slice(0, 10));
   if (lbAt !== lbcAt) { lbcAt = lbAt; const by = {};   // 💼 top 3 of each career, by level then experience (refreshed with the rich list)
     for (const a of accounts.values()) if (!isAdmin(a) && a.career && a.career !== 'none' && D.CAREERS[a.career]) (by[a.career] ||= []).push({ name: a.name, lv: lvl(a), x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a) ? 1 : 0 });
     lbcCache = Object.fromEntries(Object.entries(by).map(([c, L]) => [c, L.sort((p, q) => q.lv - p.lv || q.x - p.x).slice(0, 3).map(({ name, lv, on }) => ({ name, lv, on }))])); }
   return {
-    t: 'wd', now: t, toff: D.TIME_OFF, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length + bots().length, mk: marketView(),   // (admins never count as online)
+    t: 'wd', now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length + bots().length, mk: marketView(),   // (admins never count as online)
     stock: Object.fromEntries(Object.entries(stock).map(([k, v]) => [k, Math.floor(v)])),
     lots: lots.map(o => o && o.garden ? [o.name, o.garden.n, o.garden.crops.map(c => c ? [c[0], c[1]] : 0), o.id || 0] : 0),
-    beds: beds.map(p => p ? [p.name, p.id, p.dz.length ? bedSym(p) : [], Math.floor(p.health), p.dz.length, p.npc ? 1 : 0, p.down ? 1 : 0] : 0),
+    beds: beds.map(p => p ? [p.name, p.id, p.dz.length ? bedSym(p) : [], Math.floor(p.health), p.dz.length, p.npc ? 1 : 0, p.down ? 1 : 0, p.docFee ? [p.docFee.by, p.docFee.fee] : 0] : 0),
     houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 600) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? HU.lvOf(h, D.HOME_LV) : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : []]),
     chairs: chairs.map(c => c ? c.name : ''),
     condo: condoUnits.map(o => o ? [o.name, o.condo?.style || 'min', o.condo?.no || ''] : 0),
@@ -7035,11 +7332,25 @@ async function googleLink(a, m) {
   const g = await googleCheck(m.google);
   if (!g) return toast(a, 'ผูกบัญชี Google ไม่สำเร็จ ลองใหม่อีกครั้ง', '🔑', false);
   const o = byGsub(g.sub); if (o && o !== a) return toast(a, 'บัญชี Google นี้ผูกกับตัวละครอื่นไปแล้ว', '🔑', false);
-  a.gsub = g.sub; a.gmail = g.email; a.sd = true; dirty = true; markMe(a);
+  a.gsub = g.sub; a.gmail = g.email; a.quick = 0; a.sd = true; dirty = true; markMe(a);
   toast(a, `ผูกบัญชี Google (${g.email}) แล้ว! ครั้งหน้ากด "เข้าสู่ระบบด้วย Google" ได้เลย ไม่ต้องจำ PIN`, '🔑');
+}
+// 🎮 play now, no sign-up: a real saved character with a made-up ID and an unknown PIN; this device keeps the session key,
+// and the player binds it later (⚙️: set their own PIN, or Google) so it works on another phone
+const quickId = () => { for (;;) { const id = 'lt' + crypto.randomInt(1e6, 1e7); if (!accounts.has(id)) return id; } };
+function quickPin(a, m) {
+  const pin = String(m.pin ?? '');
+  if (!/^\d{4,8}$/.test(pin)) return toast(a, 'PIN ต้องเป็นตัวเลข 4-8 หลัก', '🔑', false);
+  if (!a.quick || !cd(a, 'qpin', 3000, true)) return;   // only the made-up PIN of a play-now character (others change it with the old PIN / support)
+  a.salt = crypto.randomBytes(8).toString('hex'); a.hash = PIN.hashPinSync(pin, a.salt); a.quick = 0; a.pinLock = null; a.sd = true; dirty = true; markMe(a);   // save-ok: new PIN, old lock-out cleared
+  toast(a, `ผูกบัญชีแล้ว! เข้าเครื่องอื่นได้ด้วย ID "${a.login}" + PIN ที่ตั้งไว้`, '🔑');
 }
 function login(ws, m, pre, gNew) {
   if (m.google && !pre) { googleLogin(ws, m); return; }
+  if (m.quick && !pre) {
+    if (!m.create) return ws.send(JSON.stringify({ t: 'newchar', name: '', quick: 1 }));
+    return login(ws, { ...m, quick: undefined, tok: undefined, mode: 'register', name: quickId(), pin: String(crypto.randomInt(1e7, 1e8)), qk: 1 });
+  }
   if (!pre && m.tok && typeof m.tok === 'string') {          // the session key left on this device
     const t0 = accounts.get(cleanText(m.name, 16).toLowerCase());
     const b1 = t0?.stok ? Buffer.from(String(t0.stok)) : null, b2 = Buffer.from(m.tok);
@@ -7085,6 +7396,7 @@ function login(ws, m, pre, gNew) {
     const sh = D.SHIRTS.includes(m.shirt) ? m.shirt : 'white';
     a = hydrate({ v: VERSION, created: now(), login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
       look: { hair: 'brown', shirt: sh, pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
+    if (m.qk) a.quick = 1;   // 🎮 play-now character: reminded to bind it
     if (gNew) { a.gsub = gNew.sub; a.gmail = gNew.email; a.stok = crypto.randomBytes(16).toString('hex'); }
     if (ws.ip) { const _rk = dayKey(), _re = regPerIp.get(ws.ip); regPerIp.set(ws.ip, _re && _re.d === _rk ? { d: _rk, n: _re.n + 1 } : { d: _rk, n: 1 }); }
     accounts.set(lname, a); isNew = true; a.nb = NBM.start(now());
@@ -7110,11 +7422,13 @@ function login(ws, m, pre, gNew) {
   const _unread = (a.mail || []).filter(m => !m.read).length;
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
-  { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }   // homes move between plots: wake up on the village street
+  { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }
+  if (ghqStray(a)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }   // 🏴 woke up in an HQ that is no longer my gang's   // homes move between plots: wake up on the village street
   if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; }
   { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }
     if (FH.give(a, Math.floor(Math.random() * D.HOME_STYLES.length)) && !a.yfreeEver) { a.yfreeEver = 1; starterYard(a); } a.sd = true; }   // no home yet: a free small home (a bed inside, 2 veg plots)
   if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];
+  MPERK.syncLimo(a, mayorPerk(a), D.VEHICLES);   // 🏛️ the mayor's limousine: only while in office
   if (isAdmin(a)) {   // 👽 admin-only pets and vehicles, and one of each new egg once (to try the hatching before eggs go on sale)
     for (const [id, p] of Object.entries(D.PETS)) if (p.adm && !(a.pets || []).includes(id)) a.pets = [...(a.pets || []), id];
     for (const [id, v] of Object.entries(D.VEHICLES)) if (v.adm && !(a.vehicles || []).includes(id)) a.vehicles = [...(a.vehicles || []), id];
@@ -7131,9 +7445,9 @@ function login(ws, m, pre, gNew) {
   send(a, {
     t: 'init', id: a.id, parkArch: D.PARK_ARCH, relog: (a.stok || (a.stok = crypto.randomBytes(16).toString('hex'), a.sd = true, dirty = true, a.stok)) ? { name: a.login, tok: a.stok } : null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
-    items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
-    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: PAY.ON || isAdmin(a) ? { on: PAY.ON ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
-    eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, lotsDef: D.LOTS, garden: D.GARDEN, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, s2: MS.S2, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
+    items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, vpaint: { cost: VP.COST, hues: VP.HUES }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
+    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: payOn() || isAdmin(a) ? { on: payOn() ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
+    eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, lotsDef: D.LOTS, garden: D.GARDEN, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, tguide: TGD.pub(), pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
   });
   meSend(a, true); send(a, worldView()); send(a, msView(a));
@@ -7158,9 +7472,9 @@ function guestLogin(ws) {
   send(a, {
     t: 'init', id: a.id, parkArch: D.PARK_ARCH, relog: null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
-    items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
+    items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, vpaint: { cost: VP.COST, hues: VP.HUES }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
     titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew: 0, dayMs: D.DAY_MS, hours: D.HOURS, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
-    eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, lotsDef: D.LOTS, garden: D.GARDEN, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, s2: MS.S2, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
+    eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, lotsDef: D.LOTS, garden: D.GARDEN, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, tguide: TGD.pub(), pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
   });
   meSend(a, true); send(a, worldView()); send(a, msView(a)); sendRoster();
@@ -7192,6 +7506,10 @@ function pinLogin(ws, m, a, pin) {
 // on login: tell the owner about wrong PINs while they were away; nudge players who paid to link Google
 function pinWarn(a, ws) {
   if (a.pinBad?.n) { const b = a.pinBad; a.pinBad = null; a.sd = true; setTimeout(() => a.ws === ws && toast(a, PIN.warnText(b, !!a.gsub), '🛡️', false), 5000); }
+  else if (a.quick && now() - (a.created || 0) > 30 * 60e3 && dayKey() !== a.qNudge) {   // 🎮 play-now character: once a day, ask them to bind it
+    a.qNudge = dayKey(); a.sd = true;
+    setTimeout(() => a.ws === ws && toast(a, '⚠️ ยังไม่ได้ผูกบัญชี! ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ตัวละครจะหาย · ไปที่ ⚙️ ตั้งค่า ตั้ง PIN หรือผูก Google', '🔑', false), 60e3);
+  }
   else if (a.paidN && !a.gsub && GOOGLE_ID && dayKey() !== a.gNudge) {
     a.gNudge = dayKey();
     setTimeout(() => a.ws === ws && toast(a, '🔑 บัญชีคุณมีเพชร/พาสที่ซื้อด้วยเงินจริง ผูกบัญชี Google ที่ ⚙️ ตั้งค่า กันคนเดา PIN และเข้าเกมได้แม้ลืม PIN', '🛡️'), 6000);
@@ -7265,10 +7583,11 @@ function ev7Claim(a) {
   toast(a, 'รับรางวัลกิจกรรมแล้ว: ' + got.join(' · '), '🎁');
 }
 // ------------------------------------------------------------------ 🏮 Loy Krathong (D.LK)
-const lkOn = (t = now()) => t >= D.LK.start && t <= D.LK.end;
+const LKR = require('./lk');
+const lkOn = (t = now()) => LKR.on(D.LK, t);
 const lkFest = () => dayKey() === D.LK.day;
-function lkOf(a) { if (!a.lk || a.lk.id !== D.LK.id) a.lk = { id: D.LK.id, days: [], n: 0, nd: '', got: 0 }; return a.lk; }
-function lkView(a) { const e = lkOf(a), d = dayKey(); return { t: 'lkv', on: lkOn() ? 1 : 0, days: e.days.length, need: D.LK.need, got: e.got, today: e.days.includes(d) ? 1 : 0, left: e.nd === d ? Math.max(0, D.LK.daily - e.n) : D.LK.daily, fest: lkFest() ? 1 : 0 }; }
+const lkOf = a => LKR.of(a, D.LK);
+const lkView = a => LKR.view(lkOf(a), D.LK, dayKey(), lkOn(), lkFest());
 const lkRecent = [];   // the last floats (for floating together)
 const lkFloats = [];   // krathongs still on the water (5 min): players arriving later see them, with the floater's name
 const toArea = (area, msg) => { const m = JSON.stringify(msg); for (const o of online.values()) if (o.ws?.readyState === 1 && areaId(o) === area) o.ws.send(m); };
@@ -7278,29 +7597,23 @@ function lkFloat(a, s, m) {
   if (!cd(a, 'lkf', 4000)) return;
   if (!pay(a, K.price)) return;
   const e = lkOf(a), d = dayKey(), x2 = lkFest() ? 2 : 1, wish = cleanText(m.wish || '', 40);
-  if (e.nd !== d) { e.nd = d; e.n = 0; }
-  const got = [];
-  if (e.n < D.LK.daily) {
-    e.n++;
-    const cash = rint(30, 150) * x2; a.money += cash; a.earned = (a.earned || 0) + cash; got.push(money(cash));
-    if (Math.random() < .15) { a.gems = (a.gems || 0) + 2 * x2; got.push('💎' + 2 * x2); }
-    if (Math.random() < .01) { addItem(a, 'petegg', 1); got.push('🥚 ไข่สัตว์เลี้ยง!'); }
-  }
+  const got = [], r = LKR.float(e, D.LK, d, x2);
+  if (r.cash) { a.money += r.cash; a.earned = (a.earned || 0) + r.cash; got.push(money(r.cash)); }
+  if (r.gems) { a.gems = (a.gems || 0) + r.gems; got.push('💎' + r.gems); }
+  if (r.egg) { addItem(a, 'petegg', 1); got.push('🥚 ไข่สัตว์เลี้ยง!'); }
   joy(a, 6);
-  if (!e.days.includes(d)) e.days.push(d);
-  if (e.days.length >= D.LK.need && !e.got) {
-    e.got = 1; const O = D.OUTFITS[D.LK.outfit], nm = a.gender === 'f' && O.nf ? O.nf : O.name;
+  if (LKR.finish(e, D.LK)) {
+    const O = D.OUTFITS[D.LK.outfit], nm = a.gender === 'f' && O.nf ? O.nf : O.name;
     if ((a.outfits || []).includes(D.LK.outfit)) { a.gems = (a.gems || 0) + 100; got.push('💎100'); }
     else { a.outfits = [...(a.outfits || []), D.LK.outfit]; a.outfit = D.LK.outfit; got.push(`🎽 ${nm} (ใส่ให้แล้ว)`); sendRoster(); }
     feed(`🏮 ${a.name} ลอยกระทงครบ ${D.LK.need} วัน ได้${nm}!`);
   }
   const t = now(), x = +(s.x + rnd(-(s.fw || 2.5), s.fw || 2.5)).toFixed(2);
-  const mate = lkRecent.find(r => r.id !== a.id && t - r.t < 15000 && Math.hypot(r.x - a.x, r.y - a.y) < 6 && online.get(r.id));
-  lkRecent.push({ id: a.id, t, x: a.x, y: a.y }); while (lkRecent.length > 20) lkRecent.shift();
+  const mate = LKR.mate(lkRecent, a, t, id => online.get(id));
   if (mate) { const b = online.get(mate.id); joy(a, 5); joy(b, 5); feed(`💕 ${a.name} กับ ${b.name} ลอยกระทงคู่กัน`); got.push('💕 ลอยคู่'); markMe(b); }
   a.sd = true; markMe(a); stat(a, 'krathong');
   const fl = { t: 'lkf', k: t, sp: K.sp, x, y: s.fy || 60.4, name: a.name, wish, pair: mate ? 1 : 0, area: s.area };
-  lkFloats.push(fl); while (lkFloats.length > 40 || lkFloats.length && t - lkFloats[0].k > 300e3) lkFloats.shift();
+  LKR.keep(lkFloats, fl, t);
   toArea(s.area, fl);
   send(a, lkView(a));
   toast(a, `🪷 ลอย${K.name}แล้ว${wish ? ` · "${wish}"` : ''}${got.length ? ' · ได้ ' + got.join(' · ') : ' (วันนี้รับรางวัลครบแล้ว)'}`, '🪷');
@@ -7335,7 +7648,7 @@ function dailyLogin(a) {
   return { streak: a.loginStreak, reward, gems, table: LOGIN_BONUS, days: a.loginDays, big, login: loginView(a) };
 }
 // achievements: each one has a cash reward by rarity, collected from the achievements page
-const GEM_RATE = 500, GEM_DAY = 500;   // 💎 → ฿ exchange
+const GEM_RATE = 500, GEM_DAY = 100;   // 💎 → ฿ exchange
 const ACH_GEMS = [0, 5, 7, 10, 12, 15, 15, 20];   // achievements pay 💎 diamonds by rarity (no cash)
 function achClaim(a, id) {
   const got = a.achGot || [], todo = (a.ach || []).filter(x => !got.includes(x) && (id === 'all' || x === id));
@@ -7348,6 +7661,7 @@ function achClaim(a, id) {
 
 function detach(a) {
   hgPartyLeave(a); stallClose(a, true);
+  a.lastOn = now(); a.sd = true;   // 👥 'last online' for the gang list
   if (a.guest) { online.delete(a.id); a.ws = null; sendRoster(); return; }
   if (!a.id) return;
   if (a.trade) tradeClose(a.trade, `${a.name} ออกจากเกม`);
@@ -7379,7 +7693,7 @@ function move(a, m) {
   const swim = a.pose === 'fun' && a.fun?.k === 'pool';
   const trapped = d > 0.01 && D.blocked(a.x, a.y, D.RADIUS - 0.04) && !D.blocked(x, y, D.RADIUS - 0.04) && D.areaAt(x, y)?.id === D.areaAt(a.x, a.y)?.id && !swim;   // standing inside a wall margin (a bad seat spot): any step out to open ground is allowed
   if (d > a.mvb + 0.05) { if (d > a.mvb + 1.5) sus(a, 'speed'); return place(a, a.x, a.y); }   // (small overshoots are phone lag: only clear jumps are counted)
-  if ((swim ? !inPoolWater(x, y) : !trapped && !(riding(a)?.fly ? flyClear(a.x, a.y, x, y) : pathClear(a.x, a.y, x, y)) || D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
+  if ((swim ? !inPoolWater(x, y) : !trapped && !(riding(a)?.fly || FLY.flying(a, isAdmin) ? flyClear(a.x, a.y, x, y) : pathClear(a.x, a.y, x, y)) || !(FLY.flying(a, isAdmin)) && D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
   a.mvb -= d;
   if (d > 0.04 && (a.pose || a.chair >= 0 || a.bed >= 0 || a.desk >= 0) && a.fun?.k !== 'bumper' && !swim) standUp(a);   // (bumper cars are driven, swimmers swim: moving keeps you on)
   if (d > 0.04 && a.afk) { a.afk = false; sendRoster(); }
@@ -7411,6 +7725,7 @@ function onMessage(ws, raw) {
   const a = ws.acct; if (a && a.ws === ws) ledSweep(a, 'อื่นๆ');
   try { onMessage0(ws, raw); } catch (e) { logErr('msg', e, String(raw).slice(0, 120)); }
   const b = ws.acct; if (b && b.ledCtx) { ledSweep(b); b.ledCtx = null; }
+  if (b && b.meDirty && !b.meNow) { b.meNow = 1; setImmediate(() => { b.meNow = 0; if (b.meDirty && b.ws?.readyState === 1) { b.meDirty = false; b.meQ = 0; meSend(b); } }); }   // answer a tap right away, not on the next tick (equip/buy felt slow)
 }
 function onMessage0(ws, raw) {
   let m; try { m = JSON.parse(raw); } catch { return; }
@@ -7423,22 +7738,28 @@ function onMessage0(ws, raw) {
   if (a.guest) {
     if (m.t === 'p') return move(a, m);
     if (m.t === 'ping') return send(a, { t: 'pong', now: now() });
-    if (m.t === 'act' && /^(door|exit|gate)$/.test(ST[m.st]?.type || '')) return act(a, m);
+    if (m.t === 'act' && /^(door|exit|gate|haunt|hdoor|hexit|hpick|hrev)$/.test(ST[m.st]?.type || '')) return act(a, m);
+    if (m.t === 'haunt') return hgOp(a, m);   // 🏚️ guests may play the haunted house too (free, no prize)
     if (['look', 'info', 'homes', 'frecs', 'cal', 'spec', 'afk'].includes(m.t)) return;
     return toast(a, '👀 โหมดชมเมืองเดินดูได้อย่างเดียว กด "สมัคร / เข้าเล่นจริง" ด้านล่างเพื่อเริ่มเล่น!', '🚪', false);
   }
   godTop(a); useMark(a, m);
+  if (a.tg ? !a.tg.done : a.nb?.done) { const s = m.t === 'act' && ST[m.st], k = s ? s.type + '.' + m.a : typeof m.t === 'string' && !USE_SKIP.has(m.t) ? m.t + (typeof m.op === 'string' ? '.' + m.op : '') : '';
+    if (k) setImmediate(() => { try { if (a.ws) tgRun(a, k); } catch (e) { console.error('tgRun', e.message); } }); }   // 📘 after the action ran: its result counts
   if (m.t === 'act' && !isAdmin(a)) { botBeat(a); if (GD.run(a, now())) { sus(a, 'marathon'); hcSend(a, 'run'); }
     else if (!a.hc && now() - (a.hcOk || 0) > 20 * 60e3 && now() - (a.hcWatchT || 0) > 20 * 60e3 && susSum(a).score >= 10) { a.hcWatchT = now(); hcSend(a, 'watch'); } }   // watched accounts are asked more often
   a.ledCtx = ledLabel(a, m);
   switch (m.t) {
     case 'p': return move(a, m);
     case 'znjoin': { if (!zn || zn.ph !== 'warn') return; if (m.ok) { zn.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนปล่อยผีแล้ว! ออกมารอนอกอาคารเลย', '🧟'); } else { zn.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนปล่อยผีรอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return znSendAll(); }
+    case 'cujoin': { if (!cu || cu.ph !== 'warn' || a.guest) return; if (m.ok) { cu.joined.add(a.id); toast(a, '✅ เข้าร่วม "ใครคือคนร้าย" แล้ว! รอเริ่มเกม', '🕵️'); } else cu.joined.delete(a.id); cuSendAll(); return; }
+    case 'cuvote': { if (!cu || cu.ph !== 'vote' || !cu.alive.has(a.id)) return; const v = +m.id; if (cu.votes.has(a.id)) return toast(a, 'โหวตไปแล้วรอบนี้', '🗳️', false); if (v === a.id || !cu.alive.has(v)) return; cu.votes.set(a.id, v); toast(a, `🗳️ โหวต ${online.get(v)?.name || ''} แล้ว`, '🗳️'); send(a, cuState(a)); return; }
     case 'wwjoin': { if (!ww || ww.ph !== 'warn') return; if (m.ok) { ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return wwSendAll(); }
     case 'haunt': return hgOp(a, m);
     case 'kick': return fbKick(a, m);
     case 'chat': {                          // local chat: only people near you see it (bubble over your head)
       const raw = cleanText(m.text, 120), text = clean(m.text, 120); if (!text) return;
+      if (isAdmin(a) && /^\/restoregang\b/.test(raw)) return adminGangRestore(a, raw);
       if (isAdmin(a) && /^\/(backup|restore)\b/.test(raw)) return adminBackupCmd(a, raw);
       if (isAdmin(a) && /^all(\s|$)/i.test(text)) {   // admin: "all <text>" replaces the ticker notice for everyone, "all" alone restores the CBT notice
         announceText = text.slice(3).trim();
@@ -7451,7 +7772,7 @@ function onMessage0(ws, raw) {
       const runChatEgg = (a0, raw0) => {
         const h0 = areaId(a0);
         const bdayN = npcs.find(n => n.fid && areaId(n) === h0 && dist(a0, n) <= 5 && FOLK_DEF[n.fid] && folkBday(FOLK_DEF[n.fid]));
-        const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : null;
+        const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : Object.values(FOLK_DEF).find(d => d.desk && folkBday(d) && d.sts.some(id => ST[id] && (ST[id].area || 'town') === h0 && dist(a0, ST[id]) <= 6)) || null;   // 🎂 shop staff stay at their counter (not in npcs)
         const eg = EG.checkChat(raw0, {
           hour: hourNow(),
           rain: ev('rain'),
@@ -7480,20 +7801,21 @@ function onMessage0(ws, raw) {
           const e0 = eggOf(a0), dk = dayKey();
           if (e0.sathuD !== dk) { e0.sathuD = dk; if (!funEgg(a0, 'chat_sathu')) { joy(a0, 10); addVirtue(a0, 5); markMe(a0); sendRoster(); toast(a0, '🙏 สาธุ! จิตใจผ่องใส ความสุข +10 · ความดี +5', '🙏'); } }
         } else if (eg.id === 'chat_hbd' && bdayDef) {
-          if (funEgg(a0, 'chat_hbd', { npc: eg.npc })) folkAdd(a0, bdayDef, 3, '🎂 อวยพรวันเกิด');
+          const e0 = eggOf(a0), hk = bdayDef.id + '@' + JSON.stringify(D.dateAt(now()));   // 🎂 every birthday folk, once per their birthday (the egg itself pays once)
+          if (e0.hbd !== hk) { e0.hbd = hk; if (!funEgg(a0, 'chat_hbd', { npc: eg.npc })) toast(a0, `${eg.npc}ยิ้มกว้าง "ขอบคุณที่จำวันเกิดได้นะ!" · ความสนิท +3`, '🎂'); folkAdd(a0, bdayDef, 3, '🎂 อวยพรวันเกิด'); }
         } else funEgg(a0, eg.id, { name: a0.name }, true);
       };
       if (m.ch === 'gang') {                  // gang chat: only members read it (orange), kept per gang
         const g = gangOf(a); if (!g) return toast(a, 'คุณยังไม่มีแก๊ง เข้าร่วมหรือตั้งแก๊งได้ในแอป 🏴', '🏴', false);
         if (!cd(a, 'gchat', 1200)) return;
-        const gm = { t: 'chat', g: 1, gn: g.name, id: a.id, name: a.name, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
+        const gm = { t: 'chat', g: 1, gn: g.name, id: a.id, name: a.name, c: a.career, text, ts: now(), vl: VIP.lvOf(a.paidThb) || 0, vg: VIP.glowOn(a, now()) ? 1 : 0, ...(isAdmin(a) ? { adm: 1 } : {}) };
         g.chat = [...(g.chat || []), gm].slice(-30); gdirty();
         for (const o of online.values()) if (o.gang === g.id && g.mem[lk(o)] && !blocks(o, a)) send(o, gm);
         return quest(a, 'chat');
       }
       if (m.ch === 'world') {                 // town-wide chat: everyone reads it in the chat box, no bubble over the head
         if (!cd(a, 'wchat', 3000)) return;
-        const wm = { t: 'chat', w: 1, id: a.id, name: a.name, c: a.career, text, ts: now(), ...(isAdmin(a) ? { adm: 1 } : {}) };
+        const wm = { t: 'chat', w: 1, id: a.id, name: a.name, c: a.career, text, ts: now(), vl: VIP.lvOf(a.paidThb) || 0, vg: VIP.glowOn(a, now()) ? 1 : 0, ...(isAdmin(a) ? { adm: 1 } : {}) };
         chatLog.push(wm); if (chatLog.length > 40) chatLog.shift();
         for (const o of online.values()) if (!blocks(o, a)) send(o, wm); botHear(a, text, true); nbWelcomeChat(a);
         if (sig0337.until > now() && raw.includes('ฉันอยู่ตรงนี้')) { sig0337.until = 0; funEgg(a, 'signal_0337', { name: a.name }, true); feed(`📡✨ ${a.name} ตอบรับสัญญาณแทรก 03:37 เป็นคนแรกของเมือง!`); }
@@ -7520,11 +7842,11 @@ function onMessage0(ws, raw) {
       if (nm === a.name) return toast(a, 'ชื่อนี้คือชื่อเดิมของคุณ', '✏️', false);
       if (impersonates(nm)) return toast(a, SF.badName(nm) ? 'ชื่อนี้มีคำไม่สุภาพ ลองชื่ออื่นนะ' : 'ห้ามตั้งชื่อเลียนแบบแอดมินหรือทีมงาน', '✏️', false);
       if ([...accounts.values()].some(o => o !== a && String(o.name).toLowerCase() === nm.toLowerCase()) || ghosts?.some?.(g => String(g.name).toLowerCase() === nm.toLowerCase())) return toast(a, 'ชื่อนี้มีคนใช้แล้ว', '✏️', false);
-      const cost = a.freeRn ? 0 : 10; if (!godInf(a) && (a.gems || 0) < cost) return toast(a, `เพชรไม่พอ บัตรเปลี่ยนชื่อใช้ 💎${cost} (มี 💎${a.gems || 0})`, '💎', false);
-      if (!godInf(a)) a.gems -= cost; a.freeRn = 0;
+      const card = !a.freeRn && (a.rnCard || 0) > 0, cost = a.freeRn || card ? 0 : 100; if (!godInf(a) && (a.gems || 0) < cost) return toast(a, `เพชรไม่พอ เปลี่ยนชื่อใช้ 💎${cost} (มี 💎${a.gems || 0})`, '💎', false);
+      if (!godInf(a)) a.gems -= cost; if (card) a.rnCard--; a.freeRn = 0;
       const old = a.name; a.name = nm; a.sd = true; dirty = true; markMe(a); sendRoster();
       feed(`✏️ ${old} เปลี่ยนชื่อเป็น ${nm}`);
-      return toast(a, `เปลี่ยนชื่อเป็น "${nm}" แล้ว · ใช้ 💎${cost}`, '✏️');
+      return toast(a, card ? `เปลี่ยนชื่อเป็น "${nm}" แล้ว · ใช้บัตรเปลี่ยนชื่อ 1 ใบ` : `เปลี่ยนชื่อเป็น "${nm}" แล้ว · ใช้ 💎${cost}`, '✏️');
     }
     case 'gang': { if (a.down) return; if (!cd(a, 'gang', 300, true)) return; gangOp(a, m); if (['create', 'accept', 'leave', 'kick', 'disband', 'rename'].includes(m.op)) sendRoster(); return; }
     case 'visit': { if (a.down) return; const o = byPhone.get(String(m.p || '')); if (!o || !o.ws || !o.hown || hidden(o)) return toast(a, 'เพื่อนคนนี้ไม่ได้ออนไลน์อยู่ หรือยังไม่มีบ้าน', '🏡', false); return goHome(a, o); }
@@ -7541,6 +7863,7 @@ function onMessage0(ws, raw) {
         g.grab = i; g.gx = x; return send(a, { t: 'clawgrab', i, hold: i >= 0 ? g.hold[i] : 0 });
       }
       if (!g || m.op !== 'end' || m.id !== g.id) return; a.fairG = null;
+      if (g.hq) return hqGameEnd(a, g, m);
       if (g.arc) return arcEnd(a, g, m);
       const G0 = D.FAIR.games[g.k], secs = (now() - g.t) / 1000;
       const sc = Math.max(0, Math.min(G0.max, Math.floor(+m.score) || 0)), ok = secs >= G0.min && secs < 180, cash = ok ? G0.pay[Math.min(sc, G0.pay.length - 1)] || 0 : 0;
@@ -7645,6 +7968,7 @@ function onMessage0(ws, raw) {
     case 'folktalk': return folkTalkDesk(a, m);
     case 'story': return storyAdv(a, m);
     case 'ms': return msAct(a, m);
+    case 'tg': { if (m.op === 'skip' && TGD.skip(a, now())) { markMe(a); toast(a, 'ปิดคู่มือเมืองแล้ว', '📘'); } return; }
     case 'storylog': return storyLog(a, m);
     case 'folks': return send(a, folksView(a));
     case 'coop': return send(a, coopView(a));
@@ -7849,27 +8173,21 @@ function onMessage0(ws, raw) {
       feed(`🏆 ${a.name} เสนอราคา ${money(amt)} ประมูล ${D.FURNITURE[auc.lot].name}`);
       send(a, aucView(a)); return toast(a, `เสนอราคา ${money(amt)} แล้ว คุณนำอยู่!`, '🏆');
     }
-    case 'fw': {                             // 🎆 fireworks over the fountain square: everyone in town sees them
-      const f = D.FIREWORKS[m.k]; if (!f) return;
-      if (areaId(a) !== 'town') return toast(a, 'จุดพลุได้เฉพาะตอนอยู่ในตัวเมือง (พลุขึ้นที่ลานน้ำพุ)', '🎆', false);
-      if (!cd(a, 'fw', 10000)) return;
-      if (!pay(a, f.price)) return;
-      stat(a, 'fireworks'); joy(a, 10); markMe(a);
-      for (const o of online.values()) send(o, { t: 'fw', k: m.k, n: a.name });
-      if (f.price >= 5000) feed(`🎆 ${a.name} จุดพลุ${f.name}ที่ลานน้ำพุ!`);
-      return;
-    }
+    // (🎆 buying fireworks was removed 9 Dec: the town's own new-year/treat fireworks still play)
     case 'hc': { const r = GD.answer(a, m.tok, now()); if (!r.ok) return; if (r.fast) sus(a, 'hcfast'); a.sd = true; return toast(a, 'ขอบคุณ! เล่นต่อได้เลย', '🙋'); }
     case 'untr': if (cd(a, 'untr', 60000, true)) { sus(a, 'untrusted'); if (a.ws) hcSend(a, 'untr'); } return;   // the client saw clicks made by a script, not a finger
     case 'transit': {                        // 🏍️ Win Motorsai / 🚌 Bus 99 Fast Travel (5-10 LC, free for Day-1 newcomers)
       if (a.down || inJail(a) || a.hgI != null) return toast(a, 'ตอนนี้เดินทางไม่ได้', '🚫', false);
       if (!cd(a, 'transit', 3000)) return;
-      const from = ST[m.from], to = ST[m.to];
-      if (!from || from.type !== 'transit' || !to || to.type !== 'transit' || from === to) return;
+      const from = ST[m.from], home = m.to === 'home', to = home ? from : ST[m.to];
+      if (!from || from.type !== 'transit' || !to || to.type !== 'transit' || (!home && from === to)) return;
       if (areaId(a) !== from.area || Math.hypot(a.x - from.x, a.y - from.y) > (from.r || 1.9) + 1.5) return toast(a, 'เดินเข้าไปใกล้จุดวิน/ป้ายรถเมล์ก่อน', '📍', false);
+      if (home && !a.hown) return toast(a, 'คุณยังไม่มีบ้าน', '🏠', false);
+      if (home && (wwIn(a) || znIn(a))) return toast(a, 'คุณเข้าร่วมกิจกรรมอยู่ กลับบ้านไม่ได้จนกว่าจะจบ!', '🚫', false);
       const freeNb = NBM.isV2(a) && !a.nb?.done;
       const fee = freeNb ? 0 : (from.fee || 5);
       if (fee > 0 && !pay(a, fee)) return;
+      if (home) { standUp(a); if (a.ride) a.ride = ''; toast(a, `${from.icon} ${from.kind === 'win' ? 'วินมอไซค์' : 'รถเมล์สาย 99'}ส่งถึงบ้านแล้ว! ${fee ? `(ค่าโดยสาร ${money(fee)})` : '(ฟรีสำหรับมือใหม่!)'}`, from.icon); return goHome(a, a); }   // 🏠 the only ride home now (the HUD button is gone)
       standUp(a); if (a.ride) a.ride = '';
       teleport(a, to.x, to.y); markMe(a); sendRoster();
       return toast(a, `${from.icon} นั่ง${from.kind === 'win' ? 'วินมอไซค์' : 'รถเมล์สาย 99'}มาถึง ${to.label} แล้ว! ${fee ? `(ค่าโดยสาร ${money(fee)})` : '(ฟรีสำหรับมือใหม่!)'}`, from.icon);
@@ -8060,7 +8378,7 @@ function onMessage0(ws, raw) {
         if (!L0) return;
         s2.dDay = dk; s2.dCnt = (s2.dCnt || 0) + 1; s2.shards = (s2.shards || 0) + 1;
         earn(a, 250); joy(a, 5); a.sd = true; dirty = true; markMe(a);
-        const lines = fmtLines(L0.lines, L0.bg);
+        const lines = a.s3?.dead?.[L0.who] != null ? [{ x: `📭 วันนี้ไม่มีจดหมายจาก${msName(L0.who)}`, bg: L0.bg }] : fmtLines(L0.lines, L0.bg);
         lines.push({ x: `🧩 ได้รับ +1 เศษความทรงจำ (รวม ${s2.shards}) · +250 LC · ความสุข +5`, sys: 1, bg: L0.bg });
         return send(a, { t: 'msplay', title: `💌 ${L0.t}`, bg: L0.bg, lines });
       }
@@ -8117,7 +8435,7 @@ function onMessage0(ws, raw) {
         s2.mem = (s2.mem || 0) + (o.mem || 0);
         s2.sac = (s2.sac || 0) + (o.sac || 0);
         s2.log.push([c.ch, o.t]);
-        const L = fmtLines(o.lines, st.bg || c.bg);
+        const L = fmtLines(o.lines, o.bg || st.bg || c.bg);
         const fin = advanceStep();
         if (fin && fin.reward) L.push({ x: `🎁 จบบทที่ ${fin.ch} «${fin.t}»! รับ ${money(fin.reward.money)} + 💎${fin.reward.gems}`, sys: 1, bg: fin.bg });
         a.sd = true; dirty = true; markMe(a);
@@ -8137,6 +8455,81 @@ function onMessage0(ws, raw) {
         return toast(a, `🌌 จบซีซัน 2 สำเร็จ! รับ ${money(ch.reward.money)} + 💎${ch.reward.gems}`, '🏆');
       }
       return;
+    }
+    case 's3': {                             // 🎫 Season 3 «คนที่คุณยังไม่ได้บอก» (rules: server/season3.js)
+      if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะเล่นซีซัน 3 ได้', '🎫', false);
+      if (!S3_OPEN && !isAdmin(a)) return toast(a, 'ซีซัน 3 กำลังจะมาเร็ว ๆ นี้', '🎫', false);   // admins test it first
+      if (!a.s2?.done && !isAdmin(a)) return toast(a, 'ต้องจบซีซัน 2 ก่อนถึงจะเริ่มซีซัน 3 ได้', '🌌', false);
+      if (!cd(a, 's3', 600, true)) return;
+      const s = a.s3 = S3.norm(a.s3), today = S3.dayNum(now());
+      const fmt = (arr, bg) => (arr || []).map(x => { const mm = String(x).match(/^@([a-z0-9_]+):(.*)$/i); return mm ? { s: mm[1], nm: msName(mm[1]), x: mm[2], bg } : { x: String(x), bg }; });
+      const title = c => `ซีซัน 3 · ${Number.isInteger(c.ch) ? `บทที่ ${c.ch}: ` : ''}${c.t}`;
+      const save = () => { a.sd = true; dirty = true; markMe(a); };
+      const out = (c, st, L, x) => send(a, { t: 'msplay', s3: 1, title: title(c), bg: st?.bg || c.bg, lines: L, ...x });
+      const finish = (c, L) => {   // after a step: pay a finished chapter, say if the next step plays straight on
+        const fin = S3.advance(s, today);
+        if (fin) { earn(a, fin.reward.money); a.gems = (a.gems || 0) + fin.reward.gems; joy(a, 10); if (!fin.silent) L.push({ x: `🎁 จบ «${fin.t}» · รับ ${money(fin.reward.money)} + 💎${fin.reward.gems}`, sys: 1, bg: c.bg }); }
+        if (fin && S3.CH[s.ch]) L.push({ x: '🌙 บทต่อไปเปิดพรุ่งนี้', sys: 1, bg: c.bg });
+        save(); const nx = !fin && S3.step(s);
+        return { more: nx && ['scene', 'choice', 'mg', 'quiz'].includes(nx.k) ? 1 : 0 };
+      };
+      if (m.op === 'letter') {
+        const who = String(m.who || ''), Lt = Object.prototype.hasOwnProperty.call(S3.LETTER, who) ? S3.LETTER[who] : null;
+        if (!Lt || (!S3.letterReady(s, who, today) && !(isAdmin(a) && s.dead[who] != null))) return;
+        s.lt[who] = 1; save();
+        return send(a, { t: 'msplay', s3: 1, title: `💌 ${Lt.t}`, bg: Lt.bg, lines: fmt(Lt.lines, Lt.bg) });
+      }
+      if (m.op === 'replay') {   // replay a finished chapter: the choices you picked (by flag) or the first one
+        const ci = Math.floor(+m.i), rc = S3.CH[ci];
+        if (!rc || (ci >= s.ch && !isAdmin(a))) return toast(a, 'ต้องผ่านบทนี้ก่อนถึงจะดูย้อนหลังได้นะ', '🔒', false);
+        const L = [];
+        for (const st0 of rc.steps) {
+          if (st0.if && !S3.ok(st0.if, s.f) && ci < s.ch) continue;
+          const bg = st0.bg || rc.bg; L.push(...fmt(st0.lines, bg));
+          if (st0.k === 'choice') { const o = st0.opts.find(x => x.f && s.f[x.f]) || st0.opts[0]; L.push(...fmt(o.lines, bg)); }
+          if (st0.k === 'mg' && st0.mg !== 'breath') L.push(...fmt((s.mg[ci] || 0) >= 3 ? st0.win : st0.lose, bg));
+        }
+        return send(a, { t: 'msplay', s3: 1, title: `ดูย้อนหลัง · ${title(rc)}`, bg: rc.bg, lines: L });
+      }
+      const c = S3.CH[s.ch];
+      if (!c) return toast(a, 'จบซีซัน 3 ภาคแรกแล้ว บทต่อไปกำลังมา 🎫', '🎫');
+      if (S3.locked(s, today) && !isAdmin(a)) return toast(a, 'บทต่อไปเปิดพรุ่งนี้นะ วันละ 1 บท 🌙', '🌙', false);
+      const st = S3.step(s); if (!st) return;
+      if (m.op === 'pick') {
+        const o = S3.pick(s, String(m.id || '')); if (!o) return;
+        const L = fmt(o.lines, st.bg || c.bg);
+        return out(c, st, L, finish(c, L));
+      }
+      if (m.op === 'mg') {
+        if (st.k !== 'mg') return;
+        const n = S3.stars(m.n); s.mg[s.ch] = Math.max(s.mg[s.ch] || 0, n);
+        const L = fmt(n >= 3 ? st.win : st.lose, st.bg || c.bg);
+        if (st.mg !== 'breath') L.push({ x: n >= 3 ? '⭐⭐⭐ ปลดบทพูดลับ' : `${'⭐'.repeat(n) || '☆'} (ได้ 3 ดาวจะเห็นมากกว่านี้)`, sys: 1, bg: st.bg || c.bg });
+        return out(c, st, L, finish(c, L));
+      }
+      if (m.op === 'quiz') {   // the answers stay in the player's browser: the server only hears "done"
+        if (st.k !== 'quiz') return;
+        const L = [{ x: 'ตาเฉยพับกระดาษแผ่นเล็กใส่กระเป๋าเสื้อ โดยไม่อ่าน', bg: c.bg }];
+        return out(c, st, L, finish(c, L));
+      }
+      if (m.op !== 'adv') return;
+      if (st.k === 'go' && !isAdmin(a)) {
+        const p = ST[st.at];
+        if (!(p && areaId(a) === p.area && Math.hypot(a.x - p.x, a.y - p.y) <= (p.r || 2) + 5)) return toast(a, `เดินไปก่อนนะ: ${st.label}`, '📍', false);
+      }
+      if (st.k === 'stat') {
+        const cur = a.stats?.[st.stat] || 0;
+        if (s.sb == null) { s.sb = cur; save(); return out(c, st, fmt(st.lines, st.bg || c.bg)); }
+        if (cur - s.sb < st.n && !isAdmin(a)) return toast(a, `${st.label} (${cur - s.sb}/${st.n})`, '📋', false);
+        toast(a, `✅ ${st.label}`, '📋');
+        const L = []; const x = finish(c, L);
+        return L.length ? out(c, st, L, x) : x.more ? out(c, st, [{ x: '...', bg: c.bg }], x) : null;
+      }
+      const L = fmt(st.lines, st.bg || c.bg);
+      if (st.k === 'choice') return out(c, st, [...L, { x: String(st.q || ''), bg: st.bg || c.bg }], { s3opts: st.opts.map(o => ({ id: o.id, t: o.t.replace(/\{n\}/g, a.name) })) });
+      if (st.k === 'quiz') return out(c, st, L, { s3quiz: 1 });
+      if (st.k === 'mg') return out(c, st, L, { s3mg: st.mg });
+      return out(c, st, L, finish(c, L));
     }
     case 'treat': {                          // 👑 High-priced Town-Wide Treat (Gems 💎)
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะเลี้ยงคนทั้งเมืองได้', '👑', false);
@@ -8244,8 +8637,9 @@ function onMessage0(ws, raw) {
       }
       return;
     }
-    case 'gohome': { if (a.down) return toast(a, 'หมดสติอยู่ กลับบ้านไม่ได้', '🏥', false); if (inJail(a)) return toast(a, 'ติดคุกอยู่ กลับบ้านไม่ได้', '🔒', false); if (areaId(a) === 'haunt' || String(areaId(a) || '').startsWith('r_haunt')) return toast(a, 'อยู่ในบ้านผีสิง วาร์ปกลับไม่ได้!', '👻', false); if (!a.hown) return toast(a, 'คุณยังไม่มีบ้าน', '🏠', false); if (!cd(a, 'gohome', 5000)) return; return goHome(a, a); }
+    case 'gohome': { if (a.down) return toast(a, 'หมดสติอยู่ กลับบ้านไม่ได้', '🏥', false); if (inJail(a)) return toast(a, 'ติดคุกอยู่ กลับบ้านไม่ได้', '🔒', false); if (areaId(a) === 'haunt' || String(areaId(a) || '').startsWith('r_haunt')) return toast(a, 'อยู่ในบ้านผีสิง วาร์ปกลับไม่ได้!', '👻', false); return toast(a, 'กลับบ้านได้ที่วินมอไซค์ 🏍️ หรือป้ายรถเมล์ 🚌', '🏠', false); }   // (old clients: the free warp home is gone)
     case 'fishcol': return fishCol(a, m);
+    case 'lbclaim': return lbClaim(a, m);
     case 'cardclaim': if (!cd(a, 'cardclaim', 1500, true)) return; cardClaim(a); return sendRoster();
     case 'aq': return aqAct(a, m);
     case 'pushsub': { if (!cd(a, 'pushsub', 3000, true)) return; const ok = PUSH.subscribe(a, m.sub); markMe(a); if (ok && m.first) PUSH.send(a, '🔔 เปิดแจ้งเตือนแล้ว!', 'เราจะเตือนตอนซอมบี้/หมาป่าบุก มีคนคอมเมนต์ หรือสตรีคใกล้หาย (ไม่เกินวันละ 4 ครั้ง)', { force: true }); return; }
@@ -8293,8 +8687,9 @@ function onMessage0(ws, raw) {
     case 'decor': { a.decor = m.on && inOwnHome(a) ? 1 : 0; return; }
     case 'mission': return misAct(a, m);
     case 'docamb': return docAmb(a);
-    case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(100, a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
+    case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(hCap(a), a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
     case 'det': return detAct(a, m);
+    case 'shadow': return shadowAct(a, m);
     case 'wwskill': return wwSkill(a, m);
     case 'rb': return rbAct(a, m);
     case 'rbseek': { if (a.career !== 'rider' && !allJobs(a)) return; if (a.rival || a.rb) return toast(a, 'มีไรเดอร์ส้มอยู่แล้ว ตามจุดสีส้มบนมินิแมพ', '🧡', false); if (now() < (a.rbSeekAt || 0)) return toast(a, `ยังไม่มีข่าว รออีก ${Math.ceil((a.rbSeekAt - now()) / 1000)} วินาที`, '⏳', false); a.rbSeekAt = now() + 60000; if (!rivalSpawn(a, 1)) toast(a, 'ออกไปข้างนอกในตัวเมืองก่อนนะ', '🏙️', false); return; }
@@ -8328,9 +8723,10 @@ function onMessage0(ws, raw) {
       return toast(a, `🙏 ใส่บาตร ${it.icon}${it.name} ให้${o.name}แล้ว ได้บุญ ความสุขเพิ่ม และได้รับพร 10 นาที (รายได้ +5%)`, '🙏');
     }
     case 'glink': googleLink(a, m); return;
+    case 'qpin': quickPin(a, m); return;
     case 'hopoff': if (a.pass) hopOff(a); return;
     case 'wheelie': {                        // pop a wheelie on your bike (just for show, and a little fun)
-      const v = riding(a); if (!v || v.kind !== 'moto' || a.ride === 'escoot' || !cd(a, 'whl', 1800, true)) return;
+      const v = riding(a); if (!v || v.kind !== 'moto' || v.mount || a.ride === 'escoot' || !cd(a, 'whl', 1800, true)) return;
       for (const o of online.values()) if (o.ws && dist(o, a) < 30) send(o, { t: 'whl', id: a.id });
       if (cd(a, 'whlJoy', 20000, true)) joy(a, 1);
       return;
@@ -8342,12 +8738,16 @@ function onMessage0(ws, raw) {
         const v = D.VEHICLES[k]; if (!v || !(a.vehicles || []).includes(k)) return;
         if (a.cast) return toast(a, 'เก็บเบ็ดก่อนถึงจะขึ้นรถได้', '🎣', false);
         if (areaId(a) === 'toxic') return toast(a, '⛏️ ในเหมืองป่าพิษห้ามใช้พาหนะ เดินเท่านั้น', '⛏️', false);
-        if (ww?.wolves.has(a.id)) return toast(a, '🐺 หมาป่าขี่พาหนะไม่ได้! วิ่งล่าด้วยขาตัวเอง', '🐺', false);
+        { const w = WWRIDE.rideBlock(ww, a.id); if (w) return toast(a, w, '🐺', false); }
         if (a.pass) hopOff(a);
         if (v.license && !hasLic(a, v.license)) return toast(a, licExpired(a, 'driving') ? 'ใบขับขี่หมดอายุ! ต่ออายุที่โชว์รูมรถก่อนขับ' : 'ต้องมีใบขับขี่ก่อน', '🪪', false);
         a.ride = k;
       }
       a.mvb = moveCap(a); markMe(a); return sendRoster();
+    }
+    case 'vpaint': {                         // 🎨 paint one of your vehicles (server/vpaint.js)
+      const k = String(m.v || ''), e = VP.paint(a, k, m.h, pay); if (e) return toast(a, e, '🎨', false);
+      a.sd = true; markMe(a); sendRoster(); return toast(a, `🎨 ทำสี ${D.VEHICLES[k]?.name || ''} เสร็จแล้ว! (${money(VP.COST)})`, '🎨');
     }
     case 'wear': return wear(a, m);
     case 'yfarm': return yardFarm(a, m);
@@ -8698,6 +9098,7 @@ function godAct(a, m) {
     const e = D.EVENTS.find(x => x.id === 'rain'); if (!e) return;
     event = { ...e, until: now() + 240e3 }; nextEventAt = event.until + 150e3; feed(e.text); wdAt = 0; return toast(a, 'ฝนตก 4 นาที', '🌧️');
   }
+  if (m.op === 'culprit') { if (cu) { cuEnd(''); return toast(a, 'หยุดเกมใครคือคนร้ายแล้ว', '🕵️'); } return cuStart(true); }
   if (m.op === 'werewolf') { if (ww) { ww.n = 0; wwEnd(); return toast(a, 'หยุดคืนหมาป่าแล้ว', '🐺'); } wwDone = ''; return wwStart(now(), true); }
   if (m.op === 'fest') {                    // 🎉 preview a festival for 10 minutes (everyone sees it; gifts are marked as test gifts)
     const id = String(m.id || ''); if (!id || festForce?.id === id) { festForce = null; toast(a, 'ปิดเทศกาลทดสอบแล้ว', '🎉'); }
@@ -8705,10 +9106,20 @@ function godAct(a, m) {
     return send(a, worldView());
   }
   if (m.op === 'zombie') { if (zn) { for (const z of zombies()) npcs.splice(npcs.indexOf(z), 1); zn = null; npcRosterDirty = true; znSendAll(); return toast(a, 'หยุดคืนปล่อยผีแล้ว', '🧟'); } znDone = ''; return znStart(now(), true); }
+  if (m.op === 'gangtest') {   // 🏴 admin test: my gang takes (or lets go of) the free district I stand in + 200k in the bank, party again today
+    const g = gangOf(a); if (!g) return toast(a, 'ตั้งหรือเข้าแก๊งก่อน แล้วค่อยกดทดสอบ', '🏴', false);
+    const did = distOf(a); if (!did) return toast(a, 'ยืนในย่านก่อน (ในเมืองหรือวัด)', '🗺️', false);
+    const h = dst.hold[did];
+    if (h && h !== g.id && gangs.has(h)) return toast(a, 'ย่านนี้มีแก๊งผู้เล่นยึดอยู่ ไปทดสอบย่านที่ว่าง', '🗺️', false);
+    if (h === g.id) { delete dst.hold[did]; if (dst.pts[did]) delete dst.pts[did][g.id]; if (g.hq && hqArea(g.hq) && DSR.at(hqArea(g.hq), g.hq.tx + HQC.w / 2, g.hq.ty + HQC.h / 2) === did) hqDrop(g, 'แอดมินปล่อยย่าน'); }
+    else { dst.hold[did] = g.id; (dst.pts[did] = dst.pts[did] || {})[g.id] = Math.max(dst.pts[did][g.id] || 0, DSC.min); g.bank += 200000; delete g.party; }
+    gdirty(); broadcast(distView()); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); }
+    return toast(a, h === g.id ? `ปล่อย${distName(did)}แล้ว` : `🏴 ทดสอบ: แก๊งยึด${distName(did)} · คลัง +200,000 · จัดปาร์ตี้ได้อีก`, '🏴');
+  }
   if (m.op === 'nocd') { a.god.nocd = !a.god.nocd; if (a.god.nocd) a.cd = {}; toast(a, a.god.nocd ? 'God mode: ไม่มีคูลดาวน์' : 'ปิด: ไม่มีคูลดาวน์', '⚡'); }
   else if (m.op === 'lock') { a.god.lock = !a.god.lock; toast(a, a.god.lock ? 'God mode: ล็อกสเตตัสเต็ม (ไม่ป่วย/ไม่หมดสติ)' : 'ปิด: ล็อกสเตตัส', '🛡️'); }
   else if (m.op === 'fill') {
-    a.energy = a.hunger = a.health = a.happy = 100; a.awake = 0; a.lowFood = a.starve = a.wet = 0;
+    a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); a.awake = 0; a.lowFood = a.starve = a.wet = 0;
     for (const d of [...(a.dz || [])]) cure(a, d);
     if (a.down) revive(a, 100);
     toast(a, 'สเตตัสเต็มแล้ว', '💯');
@@ -8724,6 +9135,7 @@ function godAct(a, m) {
   else if (m.op === 'setmoney') { if (godInf(a)) return toast(a, 'ปิดเงินไม่จำกัดก่อน', '💰', false); const v = Math.floor(+m.v); if (!Number.isSafeInteger(v) || v < 0) return toast(a, 'ใส่จำนวนเงินให้ถูกต้อง', '💰', false); a.money = v; toast(a, `ตั้งเงินเป็น ${money(v)} แล้ว`, '💰'); }
   else if (m.op === 'addmoney') { const v = Math.floor(+m.v); if (!Number.isSafeInteger(v) || v <= 0 || a.money + v > Number.MAX_SAFE_INTEGER) return toast(a, 'ใส่จำนวนเงินให้ถูกต้อง', '💰', false); a.money += v; toast(a, `เพิ่มเงิน ${money(v)} แล้ว`, '💰'); }
   else if (m.op === 'alljobs') { a.god.alljobs = a.god.alljobs === false; ordersChanged(); toast(a, a.god.alljobs === false ? 'ปิดแล้ว: ทำได้เฉพาะงานของอาชีพตัวเอง' : 'เปิดแล้ว: ทำงานได้ทุกอาชีพ', '💼'); }
+  else if (m.op === 'mayortry') { a.god.mayorTry = !a.god.mayorTry; MPERK.syncLimo(a, mayorPerk(a), D.VEHICLES); markMe(a); sendRoster(); toast(a, a.god.mayorTry ? '🏛️ ลองชุดนายกเมือง: วงทอง เปลวไฟทอง และลิมูซีนนายก (ดูที่ปุ่มขี่รถ)' : 'ปิดชุดนายกเมืองแล้ว', '🏛️'); }
   else if (m.op === 'notitle') { a.god.notitle = !a.god.notitle; sendRoster(); toast(a, a.god.notitle ? 'ซ่อนฉายานายกเทศมนตรีแล้ว (ใช้ฉายาของตัวเองแทน)' : 'แสดงฉายานายกเทศมนตรีแล้ว', '🏅'); }
   else if (m.op === 'rename') {
     const nm = String(m.name || '').replace(/[\u0000-\u001f<>]/g, '').trim();
@@ -8738,6 +9150,7 @@ function godAct(a, m) {
     const ar = D.areaAt(x, y); if (!ar || D.blocked(x, y)) return toast(a, 'วาร์ปไปตรงนั้นไม่ได้ (ติดสิ่งกีดขวาง)', '✨', false);
     if (a.down) return; teleport(a, x, y); sendRoster(); return;
   }
+  else if (m.op === 'fly') { FLY.toggle(a); markMe(a); sendRoster(); }
   else if (m.op === 'doors') { a.god.doors = !a.god.doors; toast(a, a.god.doors ? 'God mode: เข้าได้ทุกอาคาร แม้ปิดแล้ว' : 'ปิด: เข้าได้ทุกอาคาร', '🚪'); }
   else if (m.op === 'plain') { a.god.plain = !a.god.plain; toast(a, a.god.plain ? 'ป้ายชื่อบนหัวเป็นแบบธรรมดาแล้ว (ไม่มีสีแอดมิน)' : 'ป้ายชื่อแอดมินบนหัวกลับมาแล้ว', '👑'); }
   else if (m.op === 'invis') { a.god.invis = !a.god.invis; toast(a, a.god.invis ? 'God mode: ล่องหน คนอื่นมองไม่เห็นคุณ' : 'ปิดล่องหน คนอื่นเห็นคุณแล้ว', '👻'); }
@@ -8770,7 +9183,7 @@ function resetCharNow(a, m) {
   if (a.rent && tenants[a.rent.idx] === a) tenants[a.rent.idx] = null;
   if (a.garden && lots[a.garden.lot] === a) lots[a.garden.lot] = null;
   const keep = { v: VERSION, login: a.login, name: a.name, salt: a.salt, hash: a.hash, phone: a.phone, gender: a.gender, avatar: a.avatar, contacts: a.contacts, god: a.god, pic: a.pic, spic: a.spic, mail: a.mail,
-    gsub: a.gsub, gmail: a.gmail, stok: a.stok, devs: a.devs, paidN: a.paidN, paidThb: a.paidThb, paidG: a.paidG, stBuy: a.stBuy, pwa: a.pwa, refBy: a.refBy, santa: a.santa, card: a.card, vipT: a.vipT, tpassP: a.tpassP, tpassN: a.tpassN, loan: a.loan, yfreeEver: a.yfreeEver, apology1204: a.apology1204, auras: a.auras, aura: a.aura, stallThemes: a.stallThemes, stallTheme: a.stallTheme,
+    gsub: a.gsub, gmail: a.gmail, quick: a.quick, stok: a.stok, devs: a.devs, paidN: a.paidN, paidThb: a.paidThb, paidG: a.paidG, stBuy: a.stBuy, rnCard: a.rnCard || 0, pwa: a.pwa, refBy: a.refBy, santa: a.santa, card: a.card, vipT: a.vipT, tpassP: a.tpassP, tpassN: a.tpassN, loan: a.loan, yfreeEver: a.yfreeEver, apology1204: a.apology1204, auras: a.auras, aura: a.aura, stallThemes: a.stallThemes, stallTheme: a.stallTheme,
     look: { hair: 'brown', shirt: a.look?.shirt && D.SHIRTS.includes(a.look.shirt) ? a.look.shirt : 'white', pants: 'gray' } };
   keep.wardrobe = { hair: ['brown'], shirt: [keep.look.shirt], pants: ['gray'] };
   byPhone.delete(a.phone);
@@ -8906,7 +9319,7 @@ function tick() {
     if (a.auc) aucTick(a, t);
     if (a.career === 'rider' || a.rival) rivalTick(a, t);
     if (godLock(a)) {   // god mode: locked stats
-      a.energy = a.hunger = a.health = a.happy = 100; a.awake = 0; a.lowFood = a.starve = a.wet = 0;
+      a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); a.awake = 0; a.lowFood = a.starve = a.wet = 0;   // full bars (the gang house raises the caps above 100)
       if ((a.dz || []).length) { a.dz = []; sendRoster(); }
       if (a.down) { a.down = null; sendRoster(); }
       a.craving = null; a.utilOff = false;
@@ -8922,14 +9335,14 @@ function tick() {
       const R = D.RIDES[a.fun.k];
       if (!R || zoneId(a) !== 'park') standUp(a);
       else if (t > a.fun.until) { rideOff(a); markMe(a); toast(a, `หมดเวลา${R.name}แล้ว กดเล่นใหม่ได้เลย (ฟรี) เพื่อเล่นต่อได้เลย`, R.icon); }
-      else { enLog(a, Math.min(eCap(a), a.energy + R.gain.energy * dt) - a.energy, 'เครื่องเล่นสวนสนุก'); a.energy = Math.min(eCap(a), a.energy + R.gain.energy * dt); if (!a.down) a.health = Math.min(100, a.health + R.gain.health * dt); a.happy = Math.min(100, (a.happy ?? 80) + R.gain.happy * dt); }
+      else { enLog(a, Math.min(eCap(a), a.energy + R.gain.energy * dt) - a.energy, 'เครื่องเล่นสวนสนุก'); a.energy = Math.min(eCap(a), a.energy + R.gain.energy * dt); if (!a.down) a.health = Math.min(hCap(a), a.health + R.gain.health * dt); a.happy = Math.min(100, (a.happy ?? 80) + R.gain.happy * dt); }
     }
     if (a.pose === 'gym' && a.gym) {          // 🏋️ working out: each machine moves the bars its own way; the treadmill and bike raise the energy ceiling
       const M = D.GYM[a.gym.k], st = D.STATIONS.find(x => x.type === 'gym' && x.idx === a.gym.idx);
       if (!M || !st || Math.hypot(a.x - st.x, a.y - st.y) > 1) standUp(a);
       else {
         const e0 = a.energy; a.energy = Math.max(0, Math.min(eCap(a), a.energy + M.energy * dt)); enLog(a, a.energy - e0, 'ออกกำลังกาย');
-        if (!a.down) a.health = Math.min(100, a.health + M.health * dt); a.happy = Math.min(100, (a.happy ?? 80) + M.happy * dt); a.gymT = t;
+        if (!a.down) a.health = Math.min(hCap(a), a.health + M.health * dt); a.happy = Math.min(100, (a.happy ?? 80) + M.happy * dt); a.gymT = t;
         if (M.cap && (a.gym.acc += dt) >= M.cap) {
           a.gym.acc -= M.cap;
           if ((a.eB || 0) < M.max) { a.eB = (a.eB || 0) + 1; toast(a, `เพดานพลังงานเพิ่มเป็น ${eCap(a)} แล้ว! (หยุดออกกำลัง 2 ชม. เพดานจะลดลง 1 ทุก 20 นาทีจนเหลือ 100)`, '💪'); }
@@ -8939,13 +9352,15 @@ function tick() {
       }
     }
     gymDecay(a, t);
-    if (BF.tick(a, dt, t, eCap(a))) { markMe(a); toast(a, 'บัพจากอาหารหมดแล้ว', '🍳', false); }
+    if (a.money >= 0 && a.money < .5) funEgg(a, 'zero_cash');   // 🥚 0 LC by any route (bank deposit, gift, market…), not only pay(); funEgg skips if already found
+    if (BF.tick(a, dt, t, eCap(a), hCap(a))) { markMe(a); toast(a, 'บัพหมดแล้ว', '✨', false); }
+    if (a.health > hCap(a)) a.health = hCap(a);   // left the gang: back to the normal bar
     if (a.pose !== 'chair' && a.pose !== 'study' && a.pose !== 'gym') { const e0 = a.energy; a.energy = Math.min(eCap(a), a.energy + 0.15 * (depressed(a) ? 0.6 : 1) * restMul * (1 + 0.03 * comfort(a)) * dzProd(a, 'regen') * dt); enLog(a, a.energy - e0, a.pose === 'bed' || a.pose === 'hosp' ? 'นอนพัก' : 'ฟื้นเองตามเวลา'); }
     a.hunger = Math.max(0, a.hunger - 0.045 * (a.career === 'monk' ? .55 : 1) * dzProd(a, 'hunger') * (flu ? 1.3 : 1) * (a.down ? 0.2 : 1) * dt);
     if (!a.down) {
       if (a.hunger < 15) { a.lowFood = (a.lowFood || 0) + dt; if (a.lowFood > 60) a.health -= 0.08 * dt; } else a.lowFood = 0;
       if (a.hunger <= 0) a.health -= 0.25 * dt;
-      else if (a.hunger > 60 && a.health < 100 && !(a.dz || []).length) a.health = Math.min(100, a.health + 0.05 * dt);
+      else if (a.hunger > 60 && a.health < 100 && !(a.dz || []).length) a.health = Math.min(hCap(a), a.health + 0.05 * dt);
       // sitting down to rest heals (slowly while sick, not at all while starving)
       for (const d of a.dz || []) a.health -= (DZ[d].drain || 0) * (flu && (d === 'flu' || d === 'cold') ? 2.5 : 1) * dt;
       a.health = Math.max(0, a.health);
@@ -8981,7 +9396,7 @@ function tick() {
       if (a.desk >= 0) studyTick(a, h, 1);
       if (a.call?.payer) callBill(a);
       // (leaving begging is handled with the 2,000 LC rule above)
-      if ((a.licenses || []).includes('driving') && a.licExp?.driving) {
+      if ((a.licenses || []).includes('driving') && a.licExp?.driving && D.LICENSES.driving.renew) {   // lifetime now: no expiry warnings
         const left = a.licExp.driving - t;
         if (left < 0 && !a.licWarned2) { a.licWarned2 = true; toast(a, 'ใบขับขี่หมดอายุแล้ว! ต่ออายุได้ที่โชว์รูมรถ (ไรเดอร์รับออเดอร์ไม่ได้จนกว่าจะต่อ)', '🪪', false); }
         else if (left > 0 && left < LICENSE_YEAR / 12 && !a.licWarned) { a.licWarned = true; toast(a, 'ใบขับขี่ใกล้หมดอายุ (เหลือไม่ถึง 1 เดือนในเกม) ต่ออายุได้ที่โชว์รูมรถ', '🪪'); }
@@ -9008,8 +9423,8 @@ function tick() {
       else if (a.cast.state === 'fight' && t > a.cast.t0 + 150000) { a.cast = null; markMe(a); }
     }
     if (a.trade && (dist(a.trade.a, a.trade.b) > 8 || areaId(a.trade.a) !== areaId(a.trade.b))) tradeClose(a.trade, 'อยู่ไกลกันเกินไป ยกเลิกการแลกเปลี่ยน');
-    if (godLock(a)) a.energy = a.hunger = a.health = a.happy = 100;
-    if (a.meDirty || (t + a.id * 137) % 2000 < TICK) { a.meDirty = false; meSend(a); }   // the 2 s refresh is spread over the 2 s instead of everyone at once
+    if (godLock(a)) { a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); }
+    if (a.meDirty) { a.meDirty = false; a.meQ = 0; meSend(a); } else if ((t + a.id * 137) % 2000 < TICK) meSend(a, false, (a.meQ = ((a.meQ || 0) + 1) % 5) !== 0);   // the 2 s refresh is spread over the 2 s instead of everyone at once
   }
   if (slow) {
     // garden: tell owners their crops are ready
@@ -9018,7 +9433,7 @@ function tick() {
     tenants.forEach((a, i) => { if (a && a.rent && a.rent.until < t) { tenants[i] = null; a.rent = null; a.sd = true; if (a.ws) { toast(a, 'สัญญาเช่าบ้านหมดแล้ว ต่อสัญญาได้ที่หน้าบ้าน', '🔑', false); markMe(a); } wdAt = 0; } });
     // NPC patients
     for (let i = 0; i < beds.length; i++) { const b = beds[i]; if (b && b.npc && b.until < t) { beds[i] = null; wdAt = 0; } }
-    if (t > npcPatientAt) { const docs = [...online.values()].some(o => o.career === 'doctor'); npcPatientAt = t + (docs ? rnd(60000, 120000) : rnd(150000, 300000)); spawnPatient(); }
+    // (NPC patients in the beds were switched off on 8 Dec: they looked like AI players lying there. spawnPatient() kept for later)
     // food delivery
     for (const o of [...orders.values()]) {
       if (o.state === 'open' && !o.npc && t - o.t > (o.src === 'market' ? (ridersOnline().length ? 600000 : 45000) : ridersOnline().length ? 90000 : 30000)) finishOrder(o, null);
@@ -9047,7 +9462,7 @@ function tick() {
   }
 
   if (t > wdAt) { wdAt = t + 1000; wdDelta(t); }
-  if (t > saveAt) { saveAt = t + 15000; save(); for (const o of [...online.values()]) if (o.guest && t - (o.lastPosT || o.loginAt || 0) > 10 * 60e3) try { o.ws?.close(); } catch {} }
+  if (t > saveAt) { saveAt = t + 60000; save(); for (const o of [...online.values()]) if (o.guest && t - (o.lastPosT || o.loginAt || 0) > 10 * 60e3) try { o.ws?.close(); } catch {} }   // save every 60 s (was 15 s: whole town file rewritten 4×/min = disk load + hitches); paid orders save at once (saveAt = 0)
 }
 
 // ------------------------------------------------------------------ 🎟️ Town Pass (monthly season; free + premium track) and 🎁 the one-time starter pack offer
@@ -9061,7 +9476,7 @@ const passPrem = a => a.tpassP === passSeason() || a.tpassN === passSeason();
 const passNext = () => { const [y, m] = passSeason().split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
 const passLate = () => passEnd() - now() < 3 * 864e5;
 const passCanBuy = a => !passPrem(a) || passLate() && a.tpassN !== passNext();
-const passView = a => { const P = passOf(a); return { t: 'tpass', s: P.s, p: P.p, f: P.f, g: P.g, prem: passPrem(a) ? 1 : 0, end: passEnd(), pts: D.PASS.pts, free: D.PASS.free, premR: D.PASS.prem, of: D.PASS.outfit[P.s] || '', ofG: D.PASS.ofGems, thb: D.PASS.thb, pay: PAY.ON ? 1 : 0, from: passOn() ? 0 : D.PASS.from }; };
+const passView = a => { const P = passOf(a); return { t: 'tpass', s: P.s, p: P.p, f: P.f, g: P.g, prem: passPrem(a) ? 1 : 0, end: passEnd(), pts: D.PASS.pts, free: D.PASS.free, premR: D.PASS.prem, of: D.PASS.outfit[P.s] || '', ofG: D.PASS.ofGems, thb: D.PASS.thb, pay: payOn() ? 1 : 0, from: passOn() ? 0 : D.PASS.from }; };
 function passPt(a) {
   if (!passOn()) return;
   const before = passTier(a); passOf(a).p++;
@@ -9097,7 +9512,7 @@ function passOp(a, m) {
   send(a, passView(a));
 }
 function offerStarter(a, why) {
-  if (!PAY.ON || a.stBuy || !a.ws || now() - (a.offT || 0) < 20 * 3600e3 || (a.offN || 0) >= 6) return;
+  if (!payOn() || a.stBuy || !a.ws || now() - (a.offT || 0) < 20 * 3600e3 || (a.offN || 0) >= 6) return;
   const pk = PAY.PACKS.find(p => p.kind === 'starter'); if (!pk) return;
   a.offT = now(); a.offN = (a.offN || 0) + 1; a.sd = true;
   setTimeout(() => { if (a.ws && !a.stBuy) send(a, { t: 'offer', why, pk }); }, 2500);   // after the level-up toast
@@ -9108,17 +9523,19 @@ let paidSlips = [];   // transRefs of paid orders that payPrune dropped (so an o
 let payOrders = {};   // ref -> { ref, l, n, pack, gems, thb, m, t, st: new|paid|review|exp|void, why, bonus, slip, qr, tries, paidT, by }
 const PAY_OPEN = 6;   // at most this many unpaid orders per player in 15 minutes
 const PAY_TTL = 24 * 3600e3;
-function payMine(a) { const l = lk(a); return Object.values(payOrders).filter(o => o.l === l && o.st !== 'exp').sort((x, y) => y.t - x.t).slice(0, 10).map(o => ({ ref: o.ref, pack: o.pack, gems: o.gems, bonus: o.bonus || 0, thb: o.thb, m: o.m, t: o.t, st: o.st, why: o.st === 'review' ? o.why || '' : '', ...(o.st === 'new' && o.m === 'slip' ? { qr: PAY.promptPayQR(o.thb) } : {}) })); }
+function payMine(a) { const l = lk(a); return Object.values(payOrders).filter(o => o.l === l && o.st !== 'exp').sort((x, y) => y.t - x.t).slice(0, 10).map(o => ({ ref: o.ref, pack: o.pack, gems: o.gems, bonus: o.bonus || 0, thb: o.thb, m: o.m, t: o.t, st: o.st, why: o.st === 'review' ? o.why || '' : '', ...(o.st === 'new' && o.m === 'slip' ? { qr: PAY.promptPayQR(o.thb) } : {}), ...(o.st === 'new' && o.m !== 'slip' && o.url ? { url: o.url } : {}) })); }
+const payMethods = () => ({ ...(PAY.ON ? { slip: 1 } : {}), ...(PADDLE.ON ? { paddle: 1 } : {}) });
 function payView(a) {
-  return { t: 'pay', on: PAY.ON ? 1 : 0, sb: 0, packs: PAY.PACKS, first: a.paidG ? 0 : 1, bonus: PAY.FIRST_BONUS, methods: {}, banks: {}, my: payMine(a), gems: a.gems || 0,
-    vipT: a.vipT || 0, stBuy: a.stBuy ? 1 : 0, tpOn: passOn() ? 1 : 0, prem: passCanBuy(a) ? 0 : 1, pLate: passLate() ? 1 : 0, hasAngel: (a.outfits || []).includes('angel') ? 1 : 0, paid: a.paidThb || 0, vip: VIP.TIERS, rnD: VIP.RENEW_DAYS, rnG: VIP.RENEW_GEMS, to: PAY.NAME, pp: PAY.ppShow() };
+  return { t: 'pay', on: payOn() ? 1 : 0, sb: PADDLE.ON && PADDLE.SANDBOX ? 1 : 0, packs: PAY.PACKS, first: a.paidG ? 0 : 1, bonus: PAY.FIRST_BONUS, methods: payMethods(), banks: {}, my: payMine(a), gems: a.gems || 0,
+    vipT: a.vipT || 0, stBuy: a.stBuy ? 1 : 0, tpOn: passOn() ? 1 : 0, prem: passCanBuy(a) ? 0 : 1, pLate: passLate() ? 1 : 0, hasAngel: (a.outfits || []).includes('angel') ? 1 : 0, paid: a.paidThb || 0, vip: VIP.TIERS, vm: { ...VIP.monthOf(a, now()), need: VIP.MONTH.map(x => x && x.thb), gems: VIP.MONTH.map(x => x && x.gems) }, rnD: VIP.RENEW_DAYS, rnG: VIP.RENEW_GEMS, to: PAY.NAME, pp: PAY.ppShow() };
 }
 function payOp(a, m) {
   if (m.op === 'view') return send(a, payView(a));
   if (m.op === 'check' || m.op === 'slip') {
     const o = payOrders[String(m.ref || '')]; if (!o || o.l !== lk(a)) return send(a, payView(a));
     if (o.st === 'paid') { send(a, payView(a)); return toast(a, 'รายการนี้สำเร็จแล้ว ของเข้าบัญชีเรียบร้อย ดูรายละเอียดในจดหมาย ✉️', '💎'); }
-    if (m.op === 'check') return send(a, payView(a));
+    if (m.op === 'check') { if (o.m !== 'slip' && o.st === 'new') return cardVerify(o.ref, 'player').then(() => send(a, payView(a))); return send(a, payView(a)); }
+    if (o.m !== 'slip') return;
     const qr = String(m.qr || '').trim();
     if (!/^[\x20-\x7e]{20,400}$/.test(qr)) return toast(a, 'อ่าน QR บนสลิปไม่ได้ ลองใช้รูปสลิปเต็มๆ ที่บันทึกจากแอปธนาคาร', '📷', false);
     if (o.st !== 'new' && o.st !== 'review') return toast(a, 'รายการนี้ปิดไปแล้ว กดชำระใหม่อีกครั้ง', '⏳', false);
@@ -9131,7 +9548,8 @@ function payOp(a, m) {
     });
   }
   if (m.op !== 'buy') return;
-  if (!PAY.ON) return toast(a, 'ระบบเติมเงินยังไม่เปิดให้บริการ', '💎', false);
+  const how = m.m === 'paddle' ? 'paddle' : 'slip';
+  if (!payMethods()[how]) return toast(a, payOn() ? 'ช่องทางนี้ยังไม่เปิด เลือกช่องทางอื่น' : 'ระบบเติมเงินยังไม่เปิดให้บริการ', '💎', false);
   const pk = PAY.PACKS.find(p => p.id === m.pack);
   if (!pk) return toast(a, 'เลือกแพ็กก่อน', '💎', false);
   const g = m.to ? byPhone.get(String(m.to)) : null;   // 🎁 gift to a friend in my contacts
@@ -9141,16 +9559,41 @@ function payOp(a, m) {
   if (!g && pk.kind === 'pass' && !passCanBuy(a)) return toast(a, passLate() ? 'คุณมีพาสเมืองเดือนนี้และเดือนหน้าแล้ว' : 'คุณมีพาสเมืองเดือนนี้แล้ว', '🎟️', false);
   if (!g && pk.kind === 'outfit' && (a.outfits || []).includes(pk.of)) return toast(a, 'คุณมีชุดนี้แล้ว', '👗', false);
   const l = lk(a), t = now(), to = g ? lk(g) : undefined;
-  const same = Object.values(payOrders).find(o => o.l === l && o.st === 'new' && o.pack === pk.id && o.to === to && t - o.t < 30 * 60e3);
-  if (same) { send(a, payView(a)); return send(a, { t: 'payqr', ref: same.ref }); }   // reuse the open order of the same pack
+  const same = Object.values(payOrders).find(o => o.l === l && o.st === 'new' && o.pack === pk.id && o.to === to && o.m === how && t - o.t < 30 * 60e3 && (how === 'slip' || o.url));
+  if (same) { send(a, payView(a)); return send(a, how !== 'slip' ? { t: 'payredir', url: same.url } : { t: 'payqr', ref: same.ref }); }   // reuse the open order of the same pack
   if (Object.values(payOrders).filter(o => o.l === l && o.st === 'new' && t - o.t < 15 * 60e3).length >= PAY_OPEN) return toast(a, 'มีรายการที่ยังไม่จ่ายหลายรายการแล้ว รอสักครู่ค่อยลองใหม่', '⏳', false);
   let ref; do ref = PAY.newRef(); while (payOrders[ref]);
-  payOrders[ref] = { ref, l, n: a.name, pack: pk.id, gems: pk.gems, thb: pk.thb, m: 'slip', t, st: 'new', ...(g ? { to, tn: g.name } : {}) };
+  payOrders[ref] = { ref, l, n: a.name, pack: pk.id, gems: pk.gems, thb: pk.thb, m: how, t, st: 'new', ...(g ? { to, tn: g.name } : {}) };
   payPrune(); gdirty();
-  send(a, payView(a)); send(a, { t: 'payqr', ref });
+  if (how === 'slip') { send(a, payView(a)); return send(a, { t: 'payqr', ref }); }
+  const o = payOrders[ref];   // 💳 Paddle: make a transaction, send the player to /pay (Paddle overlay); back to /?paid=<ref>
+  PADDLE.createTxn(ref, pk.thb, (pk.name || `💎${pk.gems}`) + ' · Lifetown', PAY.BASE ? PAY.BASE + '/pay?ref=' + ref : '').then(r => {
+    if (!r.ok) { o.st = 'void'; o.why = r.why; gdirty(); console.log('paddle txn fail', ref, r.why); send(a, payView(a)); return toast(a, 'เปิดหน้าชำระเงินไม่สำเร็จ ลองใหม่ หรือใช้ช่องทางอื่น', '💳', false); }
+    o.bid = r.id; o.url = r.url; gdirty(); send(a, payView(a)); send(a, { t: 'payredir', url: r.url });
+  });
 }
+// 💳 ask Paddle (or Beam, old orders) whether this order was paid (return link, webhook, poll, admin) -> credit once
+async function cardVerify(ref, src) {
+  const o = payOrders[ref]; if (!o || o.m !== 'beam' && o.m !== 'paddle' || o.st !== 'new' && o.st !== 'review' || o.busy || !o.bid) return;
+  o.busy = 1;
+  try {
+    const r = await (o.m === 'paddle' ? PADDLE.checkTxn(o) : BEAM.checkLink(o));
+    if (payOrders[ref] !== o || o.st === 'paid' || o.st === 'void') return;
+    if (r.st === 'paid') { o.slip = o.m + ':' + o.bid; return payCredit(o, o.m); }
+    if (r.st === 'dead' && o.st === 'new') { o.st = 'exp'; gdirty(); return; }
+    if (r.st === 'bad' && o.st === 'new') { o.st = 'review'; o.why = r.why; gdirty(); console.log(o.m + ' review', ref, src, r.why); return; }
+    if (r.why && src !== 'poll') console.log(o.m + ' check', ref, src, r.why);
+  } finally { delete o.busy; }
+}
+let beamTick = 0;
+setInterval(() => {   // 💳 webhooks can be lost: look at open card orders every minute for 2 h, then every 10 min until they expire
+  if (!BEAM.ON && !PADDLE.ON) return; beamTick++; const t = now();
+  const open = Object.values(payOrders).filter(o => (o.m === 'beam' ? BEAM.ON : o.m === 'paddle' && PADDLE.ON) && o.st === 'new' && o.bid && (t - o.t < 2 * 3600e3 || beamTick % 10 === 0)).slice(0, 30);
+  (async () => { for (const o of open) await cardVerify(o.ref, 'poll'); })().catch(e => console.error('beamPoll', e));
+}, 60e3).unref?.();
 const slipBusy = new Set();
 async function payVerify(ref, src) {
+  if (payOrders[ref]?.m === 'beam' || payOrders[ref]?.m === 'paddle') return cardVerify(ref, src);
   const o = payOrders[ref]; if (!o || o.st === 'paid' || o.st === 'void' || o.busy || o.m !== 'slip' || !o.qr) return;
   if (slipBusy.has(o.qr)) return;
   o.busy = 1; slipBusy.add(o.qr);
@@ -9187,6 +9630,8 @@ function payCredit(o, by) {
       if (late) { x.tpassN = passNext(); o.gave.next = x.tpassN; }
       got = had ? `พาสเมืองพรีเมียมเดือนหน้า (${x.tpassN})` : `พาสเมืองพรีเมียมเดือนนี้${late ? ` + เดือนหน้า (${x.tpassN}) ฟรี เพราะซื้อช่วง 3 วันสุดท้ายของเดือน` : ''} (รับรางวัลย้อนหลังได้ทุกขั้นที่ปุ่ม 🎟️)`;
     }
+  } else if (pk.kind === 'rename') {         // ✏️ rename card: one free rename, kept until used
+    o.bonus = 0; x.rnCard = (x.rnCard || 0) + 1; o.gave = { rn: 1 }; got = 'บัตรเปลี่ยนชื่อ 1 ใบ (กด ✏️ แก้ไขชื่อ ในโปรไฟล์ ใช้ได้ฟรี)';
   } else if (pk.kind === 'starter') {        // 🎁 one-time starter pack
     o.bonus = 0; x.stBuy = 1; x.gems = (x.gems || 0) + pk.gems; addItem(x, 'petegg', pk.eggs); o.gave = { gems: pk.gems, eggs: pk.eggs, st: 1 };
     got = `💎${pk.gems} + 🥚 ไข่สัตว์เลี้ยง x${pk.eggs} (เปิดไข่ได้ในกระเป๋า 🎒)`;
@@ -9202,14 +9647,15 @@ function payCredit(o, by) {
     x.gems = (x.gems || 0) + o.gems + o.bonus; o.gave = { gems: o.gems + o.bonus, fb: o.bonus ? 1 : 0 }; got = `💎${o.gems}${o.bonus ? ` + โบนัสเติมครั้งแรก 💎${o.bonus}` : ''}`;
   }
   if (rb) { x.gems = (x.gems || 0) + rb; o.gave.gems = (o.gave.gems || 0) + rb; got += ` + โบนัสต่ออายุ 💎${rb}`; }
-  b.paidN = (b.paidN || 0) + 1; b.paidThb = (b.paidThb || 0) + o.thb;
-  o.st = 'paid'; o.paidT = now(); o.by = by; delete o.why; x.sd = b.sd = true; dirty = true; gdirty();
+  b.paidN = (b.paidN || 0) + 1; b.paidThb = (b.paidThb || 0) + o.thb; VIP.addMonth(b, o.thb, now());
+  o.st = 'paid'; o.paidT = now(); o.by = by; delete o.why; x.sd = b.sd = true; dirty = true; saveAt = 0; gdirty();
   console.log('pay credited', o.ref, o.l, o.to || '', o.pack, o.thb, by);
   if (o.to) {
     sysMail(x, `🎁 คุณได้รับของขวัญจาก ${b.name}!\n\nได้รับ ${got}\n\nอย่าลืมขอบคุณเพื่อนนะ 💖`);
     sysMail(b, `🎁 ส่งของขวัญสำเร็จ!\n\n${o.tn || x.name} ได้รับ ${got.replace(/ \(ใส่ให้แล้ว.*\)$/, '')}\nยอดชำระ ฿${o.thb} · รายการ ${o.ref}\n\nขอบคุณที่สนับสนุนเมืองของเรานะ 💖`);
   } else sysMail(x, `💖 ชำระเงินสำเร็จ!\n\nได้รับ ${got}\nยอดชำระ ฿${o.thb} · รายการ ${o.ref}\n\nขอบคุณที่สนับสนุนเมืองของเรานะ 💖${x.gsub ? '' : '\n\n🔑 แนะนำ: ผูกบัญชี Google ที่ ⚙️ ตั้งค่า กันคนเดา PIN และเข้าเกมได้แม้ลืม PIN'}`);
   vipGive(b, true);
+  { const mg = VIP.monthGrant(b, now()); if (mg) { const lv = VIP.lvOf(b.paidThb); sysMail(b, `✨ บัตร VIP ${lv} ของคุณเรืองแสงเดือนนี้แล้ว!\n\nเติมเดือนนี้ครบ ฿${VIP.MONTH[lv].thb} ได้รับ 💎${mg}\nบัตรบนป้ายชื่อและในแชทจะวิบวับถึงสิ้นเดือน`); if (b.ws) toast(b, `✨ บัตร VIP เรืองแสงเดือนนี้! +💎${mg}`, '💳'); } }
   for (const y of new Set([x, b])) if (y.ws) { markMe(y); sendRoster(); send(y, payView(y)); }
 }
 // 👑 reached a new VIP tier: 💎 by mail + tell the town (loud only on a real payment, not the login catch-up)
@@ -9230,10 +9676,11 @@ function payRevoke(o, by) {
     if (gave.vip) { x.vipT = Math.max(0, (x.vipT || 0) - gave.vip); if (x.vipT <= now()) { x.vipT = 0; if (x.title === D.PAY_TITLE.id) x.title = ''; } what = 'ฉายาผู้สนับสนุน 30 วัน'; }
     if (gave.pass && x.tpassP === gave.pass) { x.tpassP = ''; what = 'พาสเมืองพรีเมียม'; }
     if (gave.next && x.tpassN === gave.next) { x.tpassN = ''; what = (what ? what + ' + ' : '') + 'พาสเดือนหน้า'; }
+    if (gave.rn) { x.rnCard = Math.max(0, (x.rnCard || 0) - gave.rn); what = 'บัตรเปลี่ยนชื่อ + '; }
     if (gave.st) { x.stBuy = 0; if (gave.eggs) addItem(x, 'petegg', -Math.min(gave.eggs, x.inv?.petegg || 0)); what = 'แพ็กมือใหม่ + '; }
     if (gave.of) { x.outfits = (x.outfits || []).filter(i => i !== gave.of); if (x.outfit === gave.of) x.outfit = ''; what = 'ชุดเทวดา/นางฟ้า'; }
     if (gave.gems) { const had = x.gems || 0; x.gems = Math.max(0, had - gave.gems); if (gave.fb) x.paidG = 0; what = `💎${gave.gems}` + (had < gave.gems ? ` (มีเหลือ 💎${had} จึงหักได้เท่านั้น)` : ''); }
-    if (b) { b.paidN = Math.max(0, (b.paidN || 0) - 1); b.paidThb = Math.max(0, (b.paidThb || 0) - o.thb); const dg = VIP.drop(b); if (dg) what += ` + รางวัล VIP 💎${dg}`; b.sd = true; } x.sd = true; dirty = true;
+    if (b) { b.paidN = Math.max(0, (b.paidN || 0) - 1); b.paidThb = Math.max(0, (b.paidThb || 0) - o.thb); if (b.paidM && b.paidM.k === VIP.monthKey(o.paidT || 0)) VIP.addMonth(b, -o.thb, o.paidT); const dg = VIP.drop(b); if (dg) what += ` + รางวัล VIP 💎${dg}`; b.sd = true; } x.sd = true; dirty = true;
     sysMail(x, `ℹ️ รายการเติมเงิน ${o.ref} ถูกยกเลิก\n\nรายการนี้ไม่ได้มีการชำระเงินจริง (เช่น จ่ายในโหมดทดสอบ) ระบบจึงดึง ${what} คืน\nถ้าคิดว่าผิดพลาด แจ้งแอดมินพร้อมเลขรายการได้เลย`);
     if (x.ws) { markMe(x); sendRoster(); send(x, payView(x)); }
   }
@@ -9250,12 +9697,12 @@ function payPrune() {
 function payAdminView() {
   const all = Object.values(payOrders).sort((x, y) => y.t - x.t), paid = all.filter(o => o.st === 'paid'), d = dayKey();
   const sum = l => l.reduce((s, o) => s + o.thb, 0), today = paid.filter(o => new Date(o.paidT + 7 * 3600e3).toISOString().slice(0, 10) === d);
-  return { t: 'payadmin', on: PAY.ON ? 1 : 0, sb: 0, sk: PAY.SK ? 1 : 0, pp: PAY.ppShow(), to: PAY.NAME, recv: PAY.RECV ? 1 : 0, total: sum(paid), n: paid.length, today: sum(today), todayN: today.length,
+  return { t: 'payadmin', on: payOn() ? 1 : 0, beam: PADDLE.ON ? (PADDLE.SANDBOX ? 2 : 1) : 0, sb: 0, sk: PAY.SK ? 1 : 0, pp: PAY.ppShow(), to: PAY.NAME, recv: PAY.RECV ? 1 : 0, total: sum(paid), n: paid.length, today: sum(today), todayN: today.length,
     review: all.filter(o => o.st === 'review').length, list: all.filter(o => o.st !== 'exp').slice(0, 60).map(({ busy, ...o }) => o) };
 }
 // ------------------------------------------------------------------ http
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.webp': 'image/webp', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
-const STATIC = new Map();
+const STATIC = Object.assign(new Map(), { bytes: 0 }), STA = require('./static');
 // 🔒 copy protection: only our own site may use the game server (the socket) and embed its files (no hotlinking from a copied site).
 // Requests without an Origin/Referer (apps, link previews, health checks) are let through. More hosts: ALLOW_HOSTS=a.com,b.com
 const OK_HOSTS = new Set(['newlifetownth.fly.dev', 'localhost', '127.0.0.1', ...String(process.env.ALLOW_HOSTS || '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean)]);
@@ -9264,6 +9711,20 @@ const server = http.createServer((req, res) => {
   let url; try { url = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); return res.end('bad url'); }
   if (/^\/(assets\/|game\.js|style\.css)/.test(url) && !okHost(req.headers.referer)) { res.writeHead(403); return res.end(); }
   if (url === '/healthz') { res.writeHead(200); return res.end('ok'); }
+  if (url === '/paddle/hook' && req.method === 'POST') {   // 💳 Paddle webhook: only a nudge — cardVerify asks Paddle itself
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 65536) req.destroy(); });
+    req.on('end', () => { let ref = ''; try { ref = PADDLE.hookRef(JSON.parse(body)); } catch { } if (ref && payOrders[ref]?.m === 'paddle') cardVerify(ref, 'hook'); res.writeHead(200); res.end('ok'); });
+    return;
+  }
+  if (url === '/pricing' || url === '/pricing.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(PADDLE.pricingPage(PAY.PACKS, PAY.FIRST_BONUS)); }   // 💳 public price list
+  if (url === '/pay') { res.writeHead(PADDLE.ON ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(PADDLE.ON ? PADDLE.payPage() : ''); }   // 💳 Paddle default payment link
+  if (url === '/beam/hook' && req.method === 'POST') {   // 💳 Beam webhook: only a nudge — beamVerify asks Beam itself
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 65536) req.destroy(); });
+    req.on('end', () => { let ref = ''; try { ref = BEAM.hookRef(JSON.parse(body)); } catch { } if (ref && payOrders[ref]?.m === 'beam') cardVerify(ref, 'hook'); res.writeHead(200); res.end('ok'); });
+    return;
+  }
   if (url === '/ads.txt') { res.writeHead(ADS_CLIENT ? 200 : 404, { 'Content-Type': 'text/plain' }); return res.end(ADS_CLIENT ? `google.com, ${ADS_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n` : ''); }   // AdSense checks this file
   if (url === '/gauth' && req.method === 'POST') {   // 🔑 Google sign-in (redirect mode) posts the credential here; hand it to the page in the fragment
     let body = '';
@@ -9291,7 +9752,15 @@ const server = http.createServer((req, res) => {
     if (!mt) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': mt[1], 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(Buffer.from(mt[2], 'base64'));
   }
-  if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
+  if (BUGAPI.handle(req, res, url, { token: process.env.BUG_TOKEN, bugs: () => bugs, done: (b, t) => bugFixed(b, t)?.name, stats: adminStats, player: l => accounts.get(l) || [...accounts.values()].find(x => lk(x) === l),
+    trace: (l, id) => { const a = accounts.get(l) || [...accounts.values()].find(x => lk(x) === l), m = /^gr_([a-z]+)_(\d+)$/.exec(id);
+      return BUGAPI.trace([...accounts.values()], a, (D.ITEMS[id]?.name || id).replace(/\s*[⭐🌟🔥]$/u, ''), m && { t: m[1], lv: +m[2] }, daySold.d === dayKey() ? daySold.m[id] : 0); },
+    give: (l, id, q, text) => { const a = accounts.get(l) || [...accounts.values()].find(x => lk(x) === l); if (!a || !D.ITEMS[id]) return null; console.log('[bugs] give', id, q);
+      sysMail(a, text || `ทีมงานคืน ${D.ITEMS[id].icon}${D.ITEMS[id].name} x${q} ที่หายไปเพราะบัค ขออภัยด้วยนะ`, { items: { [id]: q } }, '🛠️ ทีมงาน Lifetown'); return a.name; },
+    holders: id => [...accounts.values()].map(x => [lk(x), (x.inv?.[id] || 0) + (x.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0)]).filter(e => e[1] > 0) })) return;   // 🐞 dev tool: read / close bug reports (skill แก้บัค)
+  if (TTS.handle(req, res, url, { apiKey: process.env.ELEVENLABS_API_KEY, voices: { ...TTS_POOL, ...Object.fromEntries(['m', 'f', 'mo', 'fo', 'my', 'fy'].map(k => [k, process.env['ELEVENLABS_VOICE_' + k.toUpperCase()]]).filter(e => e[1])), ...Object.fromEntries(String(process.env.ELEVENLABS_VOICES || '').split(',').map(x => x.split('=').map(y => y.trim())).filter(e => e[0] && e[1]).map(([k, v]) => ['c_' + k, v])) }, model: process.env.ELEVENLABS_MODEL || 'eleven_v3',
+    dir: path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), 'tts'), cap: +process.env.TTS_DAILY || 20000, lim: ttsLim, now, fetch,
+    ip: String(req.headers['fly-client-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim() })) return;   // 🔊 NPC voice
   if (url === '/api/loginhelp' && req.method === 'POST') {   // 🆘 can't get in / forgot PIN, sent from the login page (rules in loginhelp.js)
     let body = ''; req.on('data', c => { body += c; if (body.length > 4096) req.destroy(); });
     req.on('end', () => {
@@ -9309,7 +9778,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID })); }
+  if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID, tts: process.env.ELEVENLABS_API_KEY ? 1 : 0 })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
   const file = path.normalize(path.join(PUBLIC, url === '/' ? 'index.html' : url));
   if (file !== PUBLIC && !file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
@@ -9326,22 +9795,21 @@ const server = http.createServer((req, res) => {
     });
   }
   // Static files are read once and kept in memory with an ETag (a phone that already has the file gets a tiny "304 not changed"
-  // instead of downloading it again), text is sent gzipped, and files asked for with ?v= never change, so phones keep them for a year.
+  // instead of downloading it again), text is sent brotli/gzip, and files asked for with ?v= never change, so phones keep them for a year.
   // (Before this every visit downloaded the whole game again, ~11 MB.)
   const send1 = f => {
     const ext = path.extname(file), versioned = /[?&]v=/.test(req.url || ''), h = { 'Content-Type': MIME[ext] || 'application/octet-stream', ETag: f.etag, Vary: 'Accept-Encoding', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : 'no-cache' };
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, h); return res.end(); }
-    const gz = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
-    res.writeHead(200, { ...h, ...(gz ? { 'Content-Encoding': 'gzip' } : {}), 'Content-Length': (gz ? f.gz : f.buf).length });
-    res.end(req.method === 'HEAD' ? undefined : gz ? f.gz : f.buf);
+    const { body, enc } = STA.pick(f, req.headers['accept-encoding']);
+    res.writeHead(200, { ...h, ...(enc ? { 'Content-Encoding': enc } : {}), 'Content-Length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
   };
   const hit = STATIC.get(file); if (hit) return send1(hit);
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     if (ADS_HEAD && path.basename(file) === 'index.html') buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
-    const text = /\.(html|js|css|json|svg|webmanifest)$/.test(file), f = { buf, etag: '"' + crypto.createHash('sha1').update(buf).digest('base64').slice(0, 16) + '"', gz: text ? zlib.gzipSync(buf, { level: 9 }) : null };
-    STATIC.set(file, f); send1(f);
+    STA.entry(file, buf, f => { if (!STATIC.has(file) && STA.keep(buf, STATIC.bytes)) { STATIC.set(file, f); STATIC.bytes += buf.length + 2 * (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
   });
 });
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 131072, verifyClient: ({ origin, req }) => origin ? okHost(origin) : /^(::ffff:)?(127\.0\.0\.1|::1)$/.test(req?.socket?.remoteAddress || '') });
@@ -9357,6 +9825,7 @@ wss.on('connection', (ws, req) => {
     const t = now();
     if (t - winStart > 1000) { winStart = t; count = 0; }
     if (++count > 60) { if (count === 61 && ws.acct) sus(ws.acct, 'flood'); return; }
+    if (closing) return;   // shutting down for an update: a change made now would miss the last save (the item vanished after the restart)
     const str = raw.toString();
     if (str.length > 4096 && !str.startsWith('{"t":"pic"') && !str.startsWith('{"t":"spic"') && !str.startsWith('{"t":"idea","op":"post"') && !str.startsWith('{"t":"bug"')) return;   // only messages that carry a photo may be large (profile, LifeBook post, bug report)
     onMessage(ws, str);
@@ -9378,7 +9847,7 @@ if (SELF_URL) {
 let closing = false;
 async function shutdown() {
   if (closing) return; closing = true;
-  setTimeout(() => process.exit(0), 5000).unref();
+  setTimeout(() => process.exit(0), 25000).unref();   // fly waits kill_timeout (30 s, fly.toml) before it kills us: the last save must finish (5 s cut it mid-write = items picked up just before an update were lost)
   try { broadcast({ t: 'restart' }); } catch { }   // 🔧 tell players it's an update, not a crash: the game reconnects by itself
   for (const a of accounts.values()) stallClose(a, true);
   for (const a of accounts.values()) if (a.cook) { const r = D.RECIPES.find(x => x.id === a.cook.rid); if (r) for (const [k, q] of Object.entries(r.in)) addItem(a, k, q * (a.cook.n || 1)); a.cook = null; a.sd = true; }
@@ -9410,6 +9879,24 @@ async function dailyBackup(boot) {
     const size = await store.backup(d, rows); bkDay = d;
     console.log(`[backup] ${d}: ${rows.length} records, ${(size / 1e6).toFixed(1)} MB`);
   } catch (e) { console.error('backup failed:', e.message); }
+}
+async function adminGangRestore(a, text) {   // admin chat: "/restoregang <gang name>" brings a disbanded gang back (30-day list first, then the daily backups, newest first)
+  const name = text.replace(/^\/restoregang\s*/, '').trim(), key = nameKey(name); if (!key) return toast(a, 'ใช้: /restoregang <ชื่อแก๊ง>', '🗄️', false);
+  if ([...gangs.values()].some(g => nameKey(g.name) === key)) return toast(a, `แก๊ง ${name} ยังอยู่ (หรือมีแก๊งชื่อนี้แล้ว)`, '🗄️', false);
+  toast(a, `🔎 กำลังค้นแก๊ง ${name} ในข้อมูลสำรอง… รอสักครู่`, '🗄️');
+  const live = new Set([...gangs.values()].map(g => nameKey(g.name))), gone = new Set(), hit = g => g && (nameKey(g.name) === key || g.id === name || nameKey(g.name).includes(key));
+  let old = [...gangsGone].reverse().find(hit), from = 'รายการแก๊งที่ถูกยุบ';
+  try { if (!old) for (const b of await store.listBackups()) { const rows = await store.readBackup(b.day); const gs = rows?.find(r => r?.login === '__meta')?.gangs || [];
+    for (const g of gs) if (!live.has(nameKey(g.name))) gone.add(g.name); old = gs.find(g => !live.has(nameKey(g.name)) && hit(g)); if (old) { from = 'สำรองวันที่ ' + b.day; break; } } }
+  catch (e) { logErr('restoregang', e); return toast(a, 'อ่านข้อมูลสำรองไม่ได้: ' + e.message, '🗄️', false); }
+  if (!old) return sysMail(a, `🗄️ ไม่พบแก๊ง ${name} ในข้อมูลสำรอง 7 วัน\n\nแก๊งที่หายไปแล้วแต่ยังอยู่ในสำรอง:\n${[...gone].slice(0, 30).map(n => '• ' + n).join('\n') || 'ไม่มี'}`), toast(a, `ไม่พบแก๊ง ${name} · ดูรายชื่อแก๊งที่กู้ได้ในจดหมาย`, '🗄️', false);
+  const inGang = l => { const o = accounts.get(l), g = o?.gang && gangs.get(o.gang); return !!g?.mem?.[l]; };
+  const r = GDB.revive(old, id => gangs.has(id), inGang, () => 'g' + gangSeq++); if (r.err) return toast(a, r.err, '🗄️', false);
+  const g = r.g; gangs.set(g.id, g); gangsGone = gangsGone.filter(x => x !== old);
+  for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; o.gang = g.id; o.sd = true; const msg = `🏴 แก๊ง ${g.name} กลับมาแล้ว! แอดมินกู้แก๊งคืนให้ (สมาชิก แต้ม เลเวล ของแต่ง และเงินคลังส่วนที่เหลือ) · ฐานบนแผนที่ต้องตั้งใหม่`;
+    if (o.ws) { toast(o, msg, '🏴'); markMe(o); } else sysMail(o, msg); }
+  gdirty(); dirty = true; await save(true); sendRoster(); console.log(`[restoregang] ${a.login} restored ${g.id} ${g.name} from ${from}`);
+  return toast(a, `กู้แก๊ง ${g.name} จาก${from}แล้ว · สมาชิก ${Object.keys(g.mem).length} คน${r.lost.length ? ` (${r.lost.length} คนอยู่แก๊งอื่นแล้ว ไม่ได้ดึงกลับ)` : ''} · คลัง ${money(g.bank)}`, '🗄️');
 }
 async function adminBackupCmd(a, text) {   // admin chat: "/backup" lists the copies · "/restore <id> <YYYY-MM-DD>" puts one player back · "/restore <id> undo"
   const [cmd, who, day] = text.trim().split(/\s+/);

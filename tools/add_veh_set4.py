@@ -12,8 +12,8 @@ SHEETS = {1: ['bicycle', 'tuktuk', 'samlor', 'saleng'], 2: ['songthaew', 'etaen'
 WIDTH = {'bicycle': 90, 'tuktuk': 125, 'samlor': 120, 'saleng': 96, 'songthaew': 150, 'etaen': 150, 'golf': 120, 'atv': 92, 'foodtruck': 145, 'kei': 100}
 DBG = sys.argv[1] if len(sys.argv) > 1 else None
 
-def sheet(n):
-    a = np.asarray(Image.open(os.path.join(ROOT, 'tools', 'sheets', f'veh4_{n}.jpg')).convert('RGB')).astype(int)
+def sheet(n, pre='veh4', cut=(.48, .74)):
+    a = np.asarray(Image.open(os.path.join(ROOT, 'tools', 'sheets', f'{pre}_{n}.jpg')).convert('RGB')).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     pink = (g < np.minimum(r, b) * .45) & (np.minimum(r, b) > 100) & (np.abs(r - b) < 90)
     fg = ndimage.binary_opening(~pink, iterations=1)
@@ -23,7 +23,7 @@ def sheet(n):
     for p, q in zip(rows, rows[1:]):
         if q - p > 10: bands.append((s, p + 1)); s = q
     bands.append((s, rows[-1] + 1))
-    W = a.shape[1]; cuts = [0, int(W * .48), int(W * .74), W]; out = []
+    W = a.shape[1]; cuts = [0, int(W * cut[0]), int(W * cut[1]), W]; out = []
     for y0, y1 in bands:
         cells = []
         for c in range(3):
