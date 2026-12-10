@@ -3366,6 +3366,14 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 .jobAct{display:flex;gap:4px;flex:none;align-items:center}.jobAct button{padding:4px 8px;font-size:12px;min-height:0}
 
 /* 🧸 Cute kit (user kit 10 Dec): cream + wood pill buttons, ribbon plates, round cream slots (pictures: tools/kit_cut.py → assets/kit). Royal navy is off (body has no .royal) */
+html body button:not(.x):not(.round):not(.bcat):not(.bslot):not(.tile){border:0!important;border-image:url(assets/kit/bar_cream.webp?v=1) 34 fill/14px/0 stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 6px!important}
+html body button.primary:not(.x){border-image-source:url(assets/kit/bar_yellow.webp?v=1)!important}
+html body button.good:not(.x){border-image-source:url(assets/kit/bar_green.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #2f6a2a!important}
+html body button.warn:not(.x){border-image-source:url(assets/kit/bar_red.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #8a2b2b!important}
+html body button.info:not(.x){border-image-source:url(assets/kit/bar_blue.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #2d5f86!important}
+html body .sheet h2{background:none!important;border:0!important;border-image:url(assets/kit/rib_yellow2.webp?v=1) 40 fill/22px/0 stretch!important;box-shadow:none!important;color:#5a3a12!important;text-shadow:none!important}
+html body .bagSlots .bslot{background:url(assets/kit/slot1.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+html body .bagSlots .bslot.on{background-image:url(assets/kit/slot3.webp?v=1)!important}
 html body button.x{background:url(assets/kit/close.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important}
 html body button.x::before,html body button.x::after{opacity:0!important}
 html body #hud #thumbs .round,html body #hud #topBar .tile{background:url(assets/kit/slot_round.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
