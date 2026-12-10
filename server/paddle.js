@@ -71,4 +71,18 @@ function hookRef(j) { return String(j?.data?.custom_data?.ref || '').replace(/\D
 const PAGE = require('fs').readFileSync(__dirname + '/paddle_page.html', 'utf8');
 const payPage = () => PAGE.replace('%SANDBOX%', SANDBOX ? "Paddle.Environment.set('sandbox');" : '').replace('%TOKEN%', JSON.stringify(TOKEN));
 
-module.exports = { ON, SANDBOX, amt, txnBody, createTxn, judge, checkTxn, hookRef, payPage };
+// /pricing: public price list (Paddle website review). Built from PAY.PACKS so it never drifts.
+const EN = { month: '30-day monthly card (100 💎 now + 20 💎 a day)', tpass: 'VIP pass (premium town pass, this month)', rncard: 'Rename card (1 free name change)', starter: 'Starter pack (120 💎 + 2 pet eggs, once per account)', vip: 'Special title, 30 days', angel: 'Angel outfit (cosmetic)' };
+const esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+function pricingPage(packs, firstBonus) {
+  const row = p => '<tr><td>' + esc(EN[p.id] || p.gems + ' 💎 diamonds') + '</td><td>THB ' + p.thb + '</td></tr>';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pricing · Lifetown</title>'
+    + '<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px 16px;line-height:1.7;background:#fbf4e6;color:#3a2410}table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #e3d3b5}td:last-child{text-align:right;font-weight:bold}a{color:#a0521d}</style></head><body>'
+    + '<h1>Lifetown Pricing</h1><p>Lifetown is free to play in your web browser. Everything below is optional digital content for your game account, delivered instantly. One-time payments in Thai baht (THB), no subscriptions. In-game items have no cash value.</p>'
+    + '<h2>Diamonds (in-game currency)</h2><table>' + packs.filter(p => !p.kind).map(row).join('') + '</table><p>First diamond top-up on each account: +' + Math.round(firstBonus * 100) + '% bonus diamonds.</p>'
+    + '<h2>Special items</h2><table>' + packs.filter(p => p.kind).map(row).join('') + '</table>'
+    + '<p>Pay by PromptPay, or by card / PayPal / Apple Pay / Google Pay through Paddle.com (Merchant of Record). Refunds within 14 days: see the <a href="/refund.html">Refund Policy</a>.</p>'
+    + '<p><a href="/">Play Lifetown</a> · <a href="/terms.html">Terms of Service</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/refund.html">Refund Policy</a></p></body></html>';
+}
+
+module.exports = { ON, SANDBOX, amt, txnBody, createTxn, judge, checkTxn, hookRef, payPage, pricingPage };

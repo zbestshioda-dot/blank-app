@@ -9584,6 +9584,7 @@ const server = http.createServer((req, res) => {
     req.on('end', () => { let ref = ''; try { ref = PADDLE.hookRef(JSON.parse(body)); } catch { } if (ref && payOrders[ref]?.m === 'paddle') cardVerify(ref, 'hook'); res.writeHead(200); res.end('ok'); });
     return;
   }
+  if (url === '/pricing' || url === '/pricing.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(PADDLE.pricingPage(PAY.PACKS, PAY.FIRST_BONUS)); }   // 💳 public price list
   if (url === '/pay') { res.writeHead(PADDLE.ON ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(PADDLE.ON ? PADDLE.payPage() : ''); }   // 💳 Paddle default payment link
   if (url === '/beam/hook' && req.method === 'POST') {   // 💳 Beam webhook: only a nudge — beamVerify asks Beam itself
     let body = '';
