@@ -1485,6 +1485,7 @@ function popup(html, buttons, ms = 20000) {
   const d = document.createElement('div'); d.className = 'req';
   d.innerHTML = `<div>${html}</div><div class="btns"></div>`;
   for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => { fn(); d.remove(); }; d.querySelector('.btns').appendChild(b); }
+  const x = document.createElement('button'); x.className = 'reqX'; x.textContent = '✕'; x.onclick = () => d.remove(); d.appendChild(x);   // ✕ close without answering
   (panel ? $('#reqTop') : $('#reqs')).appendChild(d); setTimeout(() => d.remove(), ms);   // over an open panel it goes on top (it was hidden behind it)
   return d;
 }
@@ -9794,6 +9795,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10reqX', d: '10 ธ.ค.', items: ['✕ ป๊อปอัปคำชวน (บ้านผีสิง ฯลฯ) มีปุ่มกากบาทปิดทิ้งได้แล้ว'] },
   { v: '2026-12-10hudPin', d: '10 ธ.ค.', items: ['📍 ปุ่มยกเลิกนำทางย้ายไปอยู่บนหัวตัวละคร · 💼 ปุ่มกลับไปที่ทำงานอยู่ใต้เท้า', '📱 มือถือมีแอป 💼 งาน · แอปเยอะเกินจอย้ายไปหน้าถัดไป (ปัดดู) ไม่หายแล้ว', '🏴 ตัวแดงถิ่นแก๊งใหญ่ขึ้น จางไวเท่าป้ายย่าน ไม่ทับหน้าต่างอื่น', '🙈 เควสต์ครบ/คู่มือเมืองไม่มีอะไรให้ทำ ซ่อนไว้ไม่รก · เอาไอคอนหน้านาฬิกาออก', '🔵 ป้ายภารกิจสีฟ้าด้านบนเล็กลง'] },
   { v: '2026-12-10turf', d: '10 ธ.ค.', items: ['📖 แตะเนื้อเรื่องใต้เควส: ถ้าถึงตอนตัดสินใจ เด้งหน้าเลือกเลย', '🏴 เข้าถิ่นแก๊ง: ชื่อแก๊งเป็นตัวแดงบนพื้นแล้วค่อยๆ จางหาย', '🗺️ ป้ายเข้าย่านเหลือแค่ชื่อย่าน'] },
   { v: '2026-12-10panSm', d: '10 ธ.ค.', items: ['📱 มือถือแนวตั้ง: หน้าต่างทุกบาน (ข้อมูลผู้เล่น ร้านค้า รายการ) เล็กลง เห็นเกมด้านบนมากขึ้น'] },
