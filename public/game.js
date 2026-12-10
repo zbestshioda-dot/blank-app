@@ -3763,7 +3763,7 @@ function paintMisChip() {
   if (!m && me?.case) {   // 🕵️ a detective case: title, clues found and the clock; tapping opens the case board
     const k = me.case, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
     c.classList.remove('hidden'); c.classList.toggle('late', l < 45);
-    const html = `${esc(`🗂️ ${k.title} · เบาะแส ${k.clues.filter(q => q.found).length}/${k.clues.length} · ${tm}`)}<span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;
+    const html = `<span class="mcL">${esc(`🗂️ ${k.title}`)}</span><b class="mcT">${esc(` · เบาะแส ${k.clues.filter(q => q.found).length}/${k.clues.length} · ${tm}`)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;
     document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
     return;
   }
@@ -3785,7 +3785,7 @@ function paintMisChip() {
   if (cur?.k === 'work') extra = ` ${Math.floor(((misLive?.k === 'work' ? misLive.prog : cur.prog) || 0) / cur.sec * 100)}%`;
   if (cur?.k === 'escort' && misLive?.wait) extra = ' · รอด้วย!';
   c.classList.remove('hidden'); c.classList.toggle('late', left < 30);
-  const html = `${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}${extra} · ${tm}`)}<span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;
+  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(`${extra} · ${tm}`)}</b><span class="chipX">✕</span>`;   // the label shrinks first: % / time / ✕ always stay visible if (c.innerHTML !== html) c.innerHTML = html;
   document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
 }
 setInterval(paintMisChip, 250);
@@ -9527,7 +9527,11 @@ function pickPhoto() {
     const f = inp.files?.[0]; if (!f) return;
     const url = URL.createObjectURL(f), im = new Image();
     im.onload = () => { URL.revokeObjectURL(url); cropOpen(im); };
-    im.onerror = () => toast('เปิดรูปนี้ไม่ได้', '🖼️', false);
+    im.onerror = async () => {   // some phones' photos (HEIC…) won't open as an <img>: try the decoder once more, then say what to do
+      URL.revokeObjectURL(url);
+      try { const bm = await createImageBitmap(f), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); const m2 = new Image(); m2.onload = () => cropOpen(m2); m2.src = c.toDataURL('image/jpeg', .92); }
+      catch { toast('เปิดรูปนี้ไม่ได้ (ไฟล์แบบ HEIC/RAW) · ลองแคปหน้าจอรูปนั้นแล้วเลือกรูปแคปแทน', '🖼️', false); }
+    };
     im.src = url;
   };
   inp.click();
@@ -9818,6 +9822,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10bugs2', d: '10 ธ.ค.', items: ['🩺 แถบภารกิจ (เช่นเคสหมอ) ชื่อยาวแล้วไม่บังเวลาที่เหลือและปุ่ม ✕ ยกเลิกอีก', '🖼️ เปลี่ยนรูปโปรไฟล์: รูปบางแบบที่เคยเปิดไม่ได้ ลองเปิดอีกทาง ถ้ายังไม่ได้จะบอกวิธีแก้'] },
   { v: '2026-12-10bedwait', d: '10 ธ.ค.', items: ['🛏️ นอนซ้ำเร็วไป: บอกชัดว่าทุกเตียงใช้เวลาพักร่วมกัน และนอนได้อีกกี่วินาที'] },
   { v: '2026-12-10hudtop', d: '10 ธ.ค.', items: ['👥 จำนวนคนออนไลน์กลับมาอยู่ใต้เวลาเหมือนเดิม', '📣 ป้ายกิจกรรม (หมาป่า ซอมบี้ ใครคือคนร้าย) ย้ายขึ้นบนสุดของจอ'] },
   { v: '2026-12-10jobhist', d: '10 ธ.ค.', items: ['💼 แอปงานในมือถือ: โชว์ทุกงานที่เคยทำ พร้อมเลเวลและขั้นของแต่ละงาน'] },
