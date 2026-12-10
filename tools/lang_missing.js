@@ -27,7 +27,7 @@ for (const f of fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.
 
 // 4) story, quest and dialogue text in the other server parts
 for (const f of fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.endsWith('.test.js') && !/^(index|Index|data)\.js$/.test(f)))
-  for (const m of fs.readFileSync(R('server/' + f), 'utf8').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`([^`$]*)`/g)) {
+  for (const m of fs.readFileSync(R('server/' + f), 'utf8').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`([^`$\n]*)`/g)) {
     const t = (m[1] ?? m[2] ?? m[3]).replace(/\\'/g, "'").replace(/\\n/g, '\n').trim(); if (TH.test(t)) out.add(t);
   }
 // 5) texts with values glued in, as templates ("ได้ {} LC"; English uses {0} {1}... for the values)
