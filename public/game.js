@@ -1248,7 +1248,7 @@ function handle(m) {
         if (em) { s.emo = em; s.emoT = performance.now() + 4500; }
         if (!only) { s.bubble = m.text; s.bt = performance.now() + 6500; }
       }
-      if (m.sys) { if (/🦈|💎|🎊|🏅|🎓/.test(m.text)) FX.play('notice'); } else if (m.id !== myId) FX.play('pop');
+      if (m.sys) { if (/🦈|💎|🎊|🏅|🎓/.test(m.text)) FX.play('notice'); } else if (m.g && m.id !== myId) FX.play('pop');   // 🔇 town chat is silent (user-set 10 Dec), gang chat still pops
       if (panel?.kind === 'chat') refreshPanel(true);
       break;
     }
@@ -7660,7 +7660,7 @@ function bus99Panel() {
   const mine = BUS?.mine || [], rows = PAX99.map((P, i) => mine.includes(i)
     ? itemRowRaw(paxFace(i, 56), `${P.st || `เบาะ ${i + 1}`} · ${esc(P.n)} <small>${esc(P.who)}</small>`, P.l.map(x => esc(x)).join('<br>'), '')
     : itemRowRaw('❔', `${PAX99[i].st || `เบาะ ${i + 1}`} · ???`, 'ยังไม่เคยเจอ', '')).join('');
-  return `<h2>🎫 ตั๋วรถเมล์สาย 99 (${mine.length}/12)</h2><div class="sub">ทุกคืน (20:00–23:00) รถสาย 99 จะจอดหน้าอนุสรณ์ 10 นาที · ขึ้นได้สัปดาห์ละ 1 ครั้ง · ขึ้นรถแล้วได้เจอผู้โดยสาร 1 คนที่ยังไม่เคยเจอ · ครบ 12 ใบได้ 💎100 + ฉายา "ผู้โดยสารคนที่ 13" + ชุดคนขับรถเมล์สาย 99</div><div class="list">${rows}</div>`;
+  return `<h2>🎫 ตั๋วรถเมล์สาย 99 (${mine.length}/12)</h2><div class="sub">ทุกคืน (20:00–23:00) รถสาย 99 จะจอดหน้าวัด 10 นาที · ขึ้นได้สัปดาห์ละ 1 ครั้ง · ขึ้นรถแล้วได้เจอผู้โดยสาร 1 คนที่ยังไม่เคยเจอ · ครบ 12 ใบได้ 💎100 + ฉายา "ผู้โดยสารคนที่ 13" + ชุดคนขับรถเมล์สาย 99</div><div class="list">${rows}</div>`;
 }
 // 🏮 the market stall and 🚌 the ghost bus stand in the world (sorted by depth with people)
 function xtraEnts(ents, vis) {
@@ -9812,6 +9812,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10busmove', d: '10 ธ.ค.', items: ['🚌 รถเมล์ผีสาย 99 ย้ายมาจอดบนถนนหน้าวัด', '🔇 แชทรวมไม่มีเสียงตึ้งๆ แล้ว (แชทแก๊งยังมีเสียง)'] },
   { v: '2026-12-10cozysfx', d: '10 ธ.ค.', items: ['🎵 เสียงกดปุ่ม เปิด/ปิดหน้าต่าง แจ้งเตือน สำเร็จ และผิดพลาด ชุดใหม่ทั้งหมด นุ่มละมุนแบบคาลิมบา'] },
   { v: '2026-12-10quick', d: '10 ธ.ค.', items: ['🎮 ปุ่มใหม่ "เล่นเลย ไม่ต้องสมัคร" เล่นได้ทั้งเกมทันที แล้วค่อยผูกบัญชี (ตั้ง PIN หรือ Google) ที่ ⚙️ ตั้งค่า'] },
   { v: '2026-12-10hgfree', d: '10 ธ.ค.', items: ['🏚️ บ้านผีสิงเล่นได้ไม่จำกัดรอบแล้ว (ได้เงิน 3 รอบแรกของวัน ครบแล้วเข้าฟรี)', '👀 โหมดชมเมือง (guest) ก็เข้าเล่นบ้านผีสิงได้แล้ว ฟรี ไม่มีเงินรางวัล'] },
@@ -12898,7 +12899,7 @@ function drawLights(X, Y, dark) {
 const GATE_TO = { field_in: 'field', town_from_field: 'town', temple_in: 'temple', town_from_temple: 'town', farm_in: 'farm', town_from_farm: 'town', housing_in: 'housing', town_from_housing: 'town', park_in: 'park', town_from_park: 'town' };
 function targetOf(key) {
   if (key && typeof key === 'object') return key;
-  if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าอนุสรณ์', area: 'town' };
+  if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าวัด', area: 'town' };
   if (key === 'nbwater') return { x: 72.2, y: 52.6, label: 'ริมทะเลสาบ (ยืนริมน้ำแล้วกดปุ่มใหญ่)', area: 'town' };   // 🌱 where a newcomer fishes: the lake edge they were born at (server D.NB_SPAWN) (the lake's own fishing spot)
   if (key === 'lotto') return { x: LTS.x, y: LTS.y, label: 'คนขายลอตเตอรี่', area: 'town' };   // 🎫 walks round the fountain: aim at where he is now
   if (key && key[0] === 'p' && /^p\d+$/.test(key)) { const p = P.get(+key.slice(1)); return p && { player: p.id, label: p.name }; }
