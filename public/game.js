@@ -1078,7 +1078,7 @@ function handle(m) {
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
       break;
     case 'me': { if (!me) { try { const rc = localStorage.getItem('ltRef'); if (rc) { localStorage.removeItem('ltRef'); setTimeout(() => send({ t: 'refuse', code: rc }), 2500); } } catch { } }
-      const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; paintHud(); refreshPanel(); if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
+      const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; paintHud(); refreshPanel(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
@@ -8456,7 +8456,7 @@ const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 function msHint(st) {
   if (!st) return '';
   const it = st.item && G.items[st.item], f0 = st.npc && folkById(st.npc), who = f0 ? f0.name : (st.npc ? msNm(st.npc) || 'คนในเรื่อง' : '');
-  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(st.have || 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
+  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(me?.inv?.[st.item] ?? st.have ?? 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
     do: `✅ ${st.label} (${Math.min(st.prog || 0, st.n)}/${st.n})`, choice: `❓ ${st.q}` })[st.k] || '';
 }
 // 🔮 14-Type Viral Personality Wrapped Card (9:16 PNG for IG Story / TikTok)
@@ -9776,7 +9776,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10snowKnit', d: '10 ธ.ค.', items: ['❄️ ใส่ชุดไหมพรมกันหนาว มีหิมะโปรยรอบตัว', '📱 ป๊อปอัป (ยินดีต้อนรับกลับมา คำขอต่างๆ) บนมือถือเล็กลง กระชับขึ้น'] },
+  { v: '2026-12-10snowKnit', d: '10 ธ.ค.', items: ['❄️ ใส่ชุดไหมพรมกันหนาว มีหิมะโปรยรอบตัว', '📱 ป๊อปอัป (ยินดีต้อนรับกลับมา คำขอต่างๆ) บนมือถือเล็กลง กระชับขึ้น', '🛠️ เควสเนื้อเรื่อง "นำของไปให้": ซื้อของแล้วตัวนับ (มี x/n) อัปเดตทันที'] },
   { v: '2026-12-10evRun', d: '10 ธ.ค.', items: ['📢 เหตุการณ์เมือง (ปลาชุกชุม ฝนตก ฯลฯ) เป็นตัววิ่งด้านบนแล้วหายไป ไม่บังจอ', '📱 จอแนวนอน: กรอบซ้าย (สถานะ คู่มือ เนื้อเรื่อง) กระชับขึ้น ตัวหนังสือไม่ขาด'] },
   { v: '2026-12-10dlgSm', d: '10 ธ.ค.', items: ['💬 กล่องคุยกับ NPC ทุกคนเล็กลง พอดีปุ่ม ไม่บังจอ'] },
   { v: '2026-12-10panelSm', d: '10 ธ.ค.', items: ['📏 มือถือแนวนอน: หน้าต่าง/กระเป๋าเล็กลง ไม่เต็มจอ', '🔍 กระเป๋าเหลือช่องค้นหาช่องเดียว'] },
