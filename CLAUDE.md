@@ -46,24 +46,5 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
 - After code changes, verify without the browser: syntax check + `node tools/news.test.js` (+ `npm test` when money/saves/moved part). **Skip the browser playtest/screenshot on normal updates** (slow, and `openPanel` doesn't render in `tools/play.js`). Only playtest in a real browser for big UI work or image/visual bugs — and only when asked.
 
 ## Global rules (user-set)
-- Output: strict caveman mode (anthropic-skills:caveman) — ultra-terse, zero fluff. Thai replies stay short.
-- Coding: strict ponytail mode (anthropic-skills:ponytail) — minimal diffs, no bloat.
-- Auto-invoke other skills (karpathy-guidelines, humanizer, impeccable, find-skills, last30days) when task fits.
-- Save tokens: delegate simple/search work to smaller models (Haiku/Sonnet subagents); compress context, keep quality.
-- Usage check: `npx ccusage@latest`.
-
-## FluctlightDB (project memory)
-
-This monorepo uses FluctlightDB (`blank-app`) for durable agent memory:
-
-- Hub: `.fluctlight/project/` (shared decisions + handoffs)
-- Spokes: `.fluctlight/agents/{cursor,claude,codex}/`
-
-Use `from fluctlightdb import connect_project` and call `session_context()`, `recall()`, `remember()`, and `handoff()` when switching agents or resuming work. See `.claude/skills/fluctlight-memory/SKILL.md`.
-
-## Global rules (user-set)
-- All replies: caveman mode, ultra-terse, zero fluff (skill `anthropic-skills:caveman`, level ultra). Still Thai.
-- Coding: ponytail mode, minimal diffs, no bloat (skill `anthropic-skills:ponytail`).
-- Other skills: auto-invoke when task fits.
-- Tokens: send grep/search/simple edits to cheaper subagents (Explore / model haiku or sonnet); keep context small.
-- Token skills, use auto: `save-tokens` (always first), `jump` (code tasks: tools/recent.sh, tools/map.sh), caveman, ponytail (+ audit/debt/gain/review), strategic-compact (long sessions), karpathy-guidelines (coding).
+- Replies: ultra-terse Thai (caveman). Code: minimal diffs (ponytail).
+- Save tokens: open a skill only when the task needs it; `jump` / `grep -n` before reading code; `/clear` between unrelated tasks; avoid screenshots unless asked.
