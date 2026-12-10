@@ -11,12 +11,12 @@ let fails = 0; const T = async (name, fn) => { try { await fn(); console.log('ok
 // ---- fake Slip2Go: qrCode -> what it answers
 const slips = {}; let srvClock = 0;   // the game server's (shifted) now
 const slip = (qr, amount, o = {}) => { slips[qr] = { code: o.code || '200000', data: { transRef: o.ref || 'TR' + qr, amount, dateTime: o.noTime ? undefined : new Date(o.when ?? srvClock() + 60e3).toISOString(), receiver: { account: { name: { th: o.to || 'ร้านทดสอบ', en: 'TESTSHOP' } } } }, http: o.http }; return qr; };
-const links = {}; let linkN = 0;   // fake Beam: payment links by id
+const links = {}; let linkN = 0;   // fake Paddle: transactions by id
 const mock = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d); q.on('end', () => {
-  if (q.url.startsWith('/api/v1/payment-links')) {   // 💳 fake Beam
+  if (q.url.startsWith('/transactions')) {   // 💳 fake Paddle
     r.writeHead(200, { 'Content-Type': 'application/json' });
-    if (q.method === 'POST') { const j = JSON.parse(b), id = 'pl_' + (++linkN); links[id] = { paymentLinkId: id, status: 'ACTIVE', order: j.order, auth: q.headers.authorization }; return r.end(JSON.stringify({ id, url: 'https://pay.example/' + id })); }
-    return r.end(JSON.stringify(links[q.url.split('/').pop()] || {}));
+    if (q.method === 'POST') { const j = JSON.parse(b), id = 'txn_' + (++linkN); links[id] = { id, status: 'ready', currency_code: j.currency_code, custom_data: j.custom_data, items: j.items, details: { totals: { grand_total: j.items[0].price.unit_price.amount } }, auth: q.headers.authorization }; return r.end(JSON.stringify({ data: { id, checkout: { url: 'https://pay.example/' + id } } })); }
+    return r.end(JSON.stringify({ data: links[q.url.split('/').pop()] || {} }));
   }
   const qr = JSON.parse(b || '{}').payload?.qrCode, s = slips[qr];
   if (!s) { r.writeHead(200, { 'Content-Type': 'application/json' }); return r.end(JSON.stringify({ code: '200404', message: 'not found' })); }
@@ -27,7 +27,7 @@ let srv = null, log = '';
 async function boot(shift) {
   srvClock = () => Date.now() + shift; log = '';
   srv = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, env: { ...process.env, FLY_APP_NAME: '', DATABASE_URL: '', PORT, DATA_DIR: DIR, ADMINS: 'adm1',
-    TEST_CLOCK_SHIFT: String(shift), SLIP2GO_SECRET: 'test', SLIP2GO_API: `http://localhost:${MOCK}`, PROMPTPAY_ID: '0812345678', PAY_NAME: 'ทดสอบ', SLIP_RECEIVER: 'ร้านทดสอบ', BEAM_MERCHANT_ID: 'm1', BEAM_API_KEY: 'k1', BEAM_API: `http://localhost:${MOCK}` }, stdio: ['ignore', 'pipe', 'pipe'] });
+    TEST_CLOCK_SHIFT: String(shift), SLIP2GO_SECRET: 'test', SLIP2GO_API: `http://localhost:${MOCK}`, PROMPTPAY_ID: '0812345678', PAY_NAME: 'ทดสอบ', SLIP_RECEIVER: 'ร้านทดสอบ', PADDLE_API_KEY: 'k1', PADDLE_CLIENT_TOKEN: 'test_t1', PADDLE_API: `http://localhost:${MOCK}` }, stdio: ['ignore', 'pipe', 'pipe'] });
   srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
   for (let i = 0; i < 80 && !/running on/.test(log); i++) await sleep(250);
   if (!/running on/.test(log)) throw new Error('server did not boot:\n' + log);
@@ -109,21 +109,21 @@ const Q = s => 'QR-TEST-0000000000-' + s;   // the game wants 20+ printable char
       const ref = await buy(C, 'p50'), g0 = (await view(A)).gems; const o = await pay(A, ref, slip(Q('A9'), 19));
       assert.equal(o, undefined); assert.equal((await view(A)).gems, g0);
     });
-    await T('beam: buy → link with the right amount → not paid yet → nothing; PAID → gems once (webhook nudge + check)', async () => {
-      const g0 = (await view(C)).gems; C.got = []; send(C, { t: 'pay', op: 'buy', pack: 'p300', m: 'beam' }); await sleep(1200);
+    await T('paddle: buy → transaction with the right amount → not paid yet → nothing; PAID → gems once (webhook nudge + check)', async () => {
+      const g0 = (await view(C)).gems; C.got = []; send(C, { t: 'pay', op: 'buy', pack: 'p300', m: 'paddle' }); await sleep(1200);
       const url = last(C, 'payredir')?.url, id = url?.split('/').pop(), L = links[id]; assert.ok(L, 'no link ' + JSON.stringify(C.got.map(m => m.t)));
-      assert.equal(L.order.netAmount, 7900); assert.equal(L.auth, 'Basic ' + Buffer.from('m1:k1').toString('base64'));
-      const ref = L.order.referenceId; C.got = []; send(C, { t: 'pay', op: 'check', ref }); await sleep(900); assert.equal(last(C, 'pay').my.find(o => o.ref === ref)?.st, 'new');
-      L.status = 'PAID';
-      await fetch(`http://localhost:${PORT}/beam/hook`, { method: 'POST', body: JSON.stringify({ status: 'PAID', order: { referenceId: ref } }) }); await sleep(900);
+      assert.equal(L.items[0].price.unit_price.amount, '7900'); assert.equal(L.auth, 'Bearer k1');
+      const ref = L.custom_data.ref; C.got = []; send(C, { t: 'pay', op: 'check', ref }); await sleep(900); assert.equal(last(C, 'pay').my.find(o => o.ref === ref)?.st, 'new');
+      L.status = 'completed';
+      await fetch(`http://localhost:${PORT}/paddle/hook`, { method: 'POST', body: JSON.stringify({ event_type: 'transaction.completed', data: { custom_data: { ref } } }) }); await sleep(900);
       assert.equal((await view(C)).my.find(o => o.ref === ref)?.st, 'paid'); const g1 = (await view(C)).gems; assert.ok(g1 >= g0 + 300 && g1 <= g0 + 330, g1 - g0 + '');   // +VIP bonus
       send(C, { t: 'pay', op: 'check', ref }); await sleep(900); assert.equal((await view(C)).gems, g1);
     });
-    await T('beam: PAID but less than the price → admin review, nothing given', async () => {
-      const g0 = (await view(C)).gems; C.got = []; send(C, { t: 'pay', op: 'buy', pack: 'p1000', m: 'beam' }); await sleep(1200);
-      const L = links[last(C, 'payredir')?.url?.split('/').pop()]; L.status = 'PAID'; L.order = { ...L.order, netAmount: 100 };
-      send(C, { t: 'pay', op: 'check', ref: L.order.referenceId }); await sleep(900);
-      assert.equal((await view(C)).my.find(o => o.ref === L.order.referenceId)?.st, 'review'); assert.equal((await view(C)).gems, g0);
+    await T('paddle: paid but less than the price → admin review, nothing given', async () => {
+      const g0 = (await view(C)).gems; C.got = []; send(C, { t: 'pay', op: 'buy', pack: 'p1000', m: 'paddle' }); await sleep(1200);
+      const L = links[last(C, 'payredir')?.url?.split('/').pop()]; L.status = 'completed'; L.details.totals.grand_total = '100';
+      send(C, { t: 'pay', op: 'check', ref: L.custom_data.ref }); await sleep(900);
+      assert.equal((await view(C)).my.find(o => o.ref === L.custom_data.ref)?.st, 'review'); assert.equal((await view(C)).gems, g0);
     });
     const gA = (await view(A)).gems, gB = (await view(B)).gems;
     await T('backup: a copy of today is taken shortly after boot', async () => {
