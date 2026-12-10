@@ -3161,34 +3161,11 @@ async function save(force) {
 }
 
 // ------------------------------------------------------------------ stock market
-const sHash = (i, k) => { let h = Math.imul(i, 374761393) ^ Math.imul(k + 1, 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-const sGauss = (i, k) => Math.sqrt(-2 * Math.log(Math.max(1e-9, sHash(i, k)))) * Math.cos(2 * Math.PI * sHash(i, k + 7919));
 const mkt = D.STOCKS.map(s => ({ ...s, lp: Math.log(s.base), hist: [] }));
 let stockI = 0;                                         // index of the last finished candle
 const STOCK_V2 = Math.floor((Date.parse('2026-11-23T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs);   // candles from here on use the calmer model
-// a slow wandering level under the fair value: a new random target every 12 hours, eased into
-const stockLevel = (i, si, vol) => { const K = 1440, k = Math.floor(i / K), f = (1 - Math.cos(Math.PI * (i / K - k))) / 2, r = j => (sHash(j, si * 17 + 9) - 0.5) * 2 * vol * 25; return r(k) * (1 - f) + r(k + 1) * f; };
 const STOCK_CAP = 150000, STOCK_V3 = Math.floor((Date.parse('2026-12-02T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs), STOCK_SALT = SK.salt(process.env.DATA_DIR || path.join(__dirname, '..', 'data'));   // v3: secret noise from 2 Dec   // most a player may have in one stock (at today's price): the market is a side bet, not a money press
-function stockCandle(i, bias) {
-  for (let si = 0; si < mkt.length; si++) {
-    // v2 (from STOCK_V2): the fair value used to be the same big, regular wave for every stock (even the 'stable' bank swung ±35%
-    // every ~4 days, so buying the trough was free money) and prices snapped back to it hard (MOON dips were a sure bounce).
-    // Now the wave scales with each stock's volatility, wanders on a slow random level, and the pull back is gentle.
-    const s = mkt[si], v2 = i >= STOCK_V2, vol = v2 ? s.vol2 || s.vol : s.vol;
-    const fair = Math.log(s.base) + (v2 ? vol * 12 * (0.6 * Math.sin(i / 2300 + si * 2.1 + 0.8 * Math.sin(i / 5300 + si)) + 0.4 * Math.sin(i / 880 + si * 1.3)) + stockLevel(i, si, vol)
-      : 0.3 * Math.sin(i / 1700 + si * 2.1) + 0.12 * Math.sin(i / 370 + si));
-    const trend = (sHash(Math.floor(i / 160), si * 13 + 3) - 0.5) * vol * 0.35, pull = v2 ? 0.0006 : 0.004;
-    const o = Math.exp(s.lp); let hi = o, lo = o;
-    for (let k = 0; k < 5; k++) {
-      s.lp += pull * (fair - s.lp) + (trend + (bias?.[si] || 0)) / 5 + vol / 2.236 * sGauss(i * 5 + k, si * 101 + (i >= STOCK_V3 ? STOCK_SALT : 0));
-      const p = Math.exp(s.lp); hi = Math.max(hi, p); lo = Math.min(lo, p);
-    }
-    if (sHash(i, si * 31 + 5) < 0.003) { s.lp += (sHash(i, si * 31 + 6) < 0.5 ? -1 : 1) * vol * (4 + 4 * sHash(i, si * 31 + 7)); const p = Math.exp(s.lp); hi = Math.max(hi, p); lo = Math.min(lo, p); }   // news
-    s.lp = Math.max(Math.log(s.base * 0.12), Math.min(Math.log(s.base * 8), s.lp));
-    const c = Math.exp(s.lp), v = Math.round(1000 * (0.5 + sHash(i, si * 57)) * (1 + Math.abs(Math.log(c / o)) * 60));
-    s.hist.push([+o.toFixed(2), +hi.toFixed(2), +lo.toFixed(2), +c.toFixed(2), v]); if (s.hist.length > D.STOCK.keep) s.hist.shift();
-  }
-}
+const stockCandle = (i, bias) => SK.candle(mkt, i, bias, STOCK_V2, STOCK_V3, STOCK_SALT, D.STOCK.keep);   // price model: server/stocks.js
 { const n = Math.floor((Date.now() - D.STOCK.epoch) / D.STOCK.candleMs); for (let i = 1; i <= n; i++) stockCandle(i); stockI = n; }
 const stockPrice = id => { const s = mkt.find(x => x.id === id); return s ? s.hist[s.hist.length - 1][3] : 0; };
 function stockTick() {
