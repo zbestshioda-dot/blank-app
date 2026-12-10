@@ -17,6 +17,8 @@ no text baked into pictures, no drop shadow (the game draws its own).
 - AI tools often paint a fake checkerboard instead of real transparency: remove it (neutral gray pixels below
   brightness ~200 = background), keep the biggest blobs, crop each frame, scale all frames with ONE factor so the
   bob/size changes stay, align to the bottom of the cell.
+- Icons/props on a plain bg: `python3 tools/pixclean.py in.jpg out.png 48 24` (or `from pixclean import clean`): flood-fill bg from the
+  edges only (beige inside the item stays), trim + center, BOX downscale, alpha 0/255 only, 24 colours (5th arg = palette png).
 - Always look at the cut result on a solid colour before wiring it in.
 
 ## Prompt skeleton (copy, fill the [ ])
