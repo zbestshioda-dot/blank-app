@@ -1450,16 +1450,16 @@ body:has(#panel:not(.hidden)):has(#notices>.notice) #ticker{opacity:0;transition
 .socSub button{padding:3px 6px;font-size:12px}
 .fbGrp{background:linear-gradient(135deg,#1877f2,#5ea3ff);color:#fff;border-radius:10px;padding:12px;margin-bottom:8px}.fbGrp b{display:block;font-size:16px}.fbGrp small{opacity:.9;font-size:11px}
 #panel.soc .item{background:#fff!important;border:0!important;border-radius:10px!important;box-shadow:0 1px 2px rgba(0,0,0,.15)!important;color:#1c1e21}
-.fbPost{background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.18);padding:10px 12px;margin:8px 0;color:#1c1e21}
+.fbPost{background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.18);padding:8px 10px;margin:6px auto;max-width:460px;color:#1c1e21}
 .fbTop{display:flex;gap:10px;align-items:center}.fbTop b{display:block;font-size:14px}.fbTop small{color:#65676b;font-size:11px}
-.fbAv{flex:none;width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
+.fbAv{flex:none;width:32px;height:32px;border-radius:50%;color:#fff;font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
 .fbNew textarea{flex:1;border:0;background:#f0f2f5;border-radius:18px;padding:9px 12px;font:inherit;resize:none;color:#1c1e21}
 .fbTxt{margin:8px 0;white-space:pre-wrap;word-break:break-word;font-size:14px}
-.fbPic{display:block;width:calc(100% + 24px);margin:6px -12px;max-height:340px;object-fit:cover;background:#ddd}
+.fbPic{display:block;width:calc(100% + 20px);margin:6px -10px;max-height:min(240px,38vh);object-fit:cover;background:#ddd}
 .fbPrev{position:relative;margin-top:8px}.fbPrev img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:8px}.fbPrev button{position:absolute;top:6px;right:6px;min-width:0;padding:2px 8px}
 .fbCnt{display:flex;justify-content:space-between;color:#65676b;font-size:12px;padding:4px 0;border-bottom:1px solid #e4e6eb;min-height:16px}
 .fbAct{display:flex;gap:4px;padding-top:4px}
-.fbAct button{flex:1;background:transparent!important;color:#65676b!important;border:0!important;box-shadow:none!important;font-weight:700;font-size:12.5px;padding:6px 2px}
+.fbAct button{flex:1;background:transparent!important;color:#65676b!important;border:0!important;box-shadow:none!important;font-weight:700;font-size:12px;padding:3px 2px;min-height:0}
 .fbAct button.on{color:#1877f2!important}.fbAct button.onN{color:#e4405f!important}
 .fbAct button.primary{background:#1877f2!important;color:#fff!important;border-radius:6px!important}
 .fbCms{margin-top:6px}.fbCm{display:flex;gap:6px;margin:5px 0}.fbCm .fbAv{width:28px;height:28px;font-size:13px}.fbCm>div{background:#f0f2f5;border-radius:14px;padding:5px 10px;font-size:13px}.fbCm small{color:#65676b}
