@@ -73,6 +73,7 @@ window.FX = (() => {
       if (big) roll(T(11), 0.16, 6, .8);
     },
     spend() { tone(660, 0.07, { type: 'triangle', vol: 0.08 }); tone(440, 0.1, { type: 'triangle', vol: 0.08, at: 0.05 }); },
+    lose() { [N.G5, N.E5, N.C5].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.1, at: i * 0.16 })); },   // lost a match / auction (clip: falling pizzicato)
     fail() { tone(220, 0.18, { type: 'square', vol: 0.07, slide: 140 }); },
     pop() { tone(500, 0.08, { vol: 0.2, slide: 950 }); },
     click() { ranat(T(14), 0, .25); },
@@ -146,7 +147,7 @@ window.FX = (() => {
   };
   let lastT = -1, prevT = -1; const busy = () => ac && ac.currentTime - prevT < 0.12;   // menu sounds stay quiet when a button sound just played
   // 🔊 UI clicks + level-up/legend jingles from recorded clips (assets/sfx/<name>.mp3, Kenney CC0, 1–12 KB each): fetched after the first tap, synth plays until they arrive
-  const CLIP = { click: .7, pop: .6, open: .45, close: .45, fail: .55, levelup: .4, legend: .4 }, clipBuf = {};
+  const CLIP = { click: .7, pop: .6, open: .45, close: .45, fail: .55, levelup: .4, legend: .4, lose: .4 }, clipBuf = {};
   function clips() { if (clips.on || !ac) return; clips.on = 1; for (const k in CLIP) fetch(`assets/sfx/${k}.mp3?v=1`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(x => new Promise((ok, no) => ac.decodeAudioData(x, ok, no))).then(b => { clipBuf[k] = b; }).catch(() => { }); }
   function clip(name) {
     const b = clipBuf[name]; if (!b) return false;

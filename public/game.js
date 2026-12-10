@@ -1275,7 +1275,7 @@ function handle(m) {
     case 'rb': rbResult(m); break;
     case 'trashrun': runStart(m.seed); break;
     case 'rbfx': FX.play('notice'); if (navigator.vibrate) navigator.vibrate([40, 40, 40]); break;
-    case 'afx': if (m.kind === 'gavel') { FX.play('ding'); } else if (m.kind === 'bid') FX.play('pop'); else if (m.kind === 'win') { FX.play('coin', true); FX.play('levelup'); } else if (m.kind === 'lose') FX.play('fail'); else FX.play('notice'); if (panel?.kind === 'warehouse') refreshPanel(true); break;
+    case 'afx': if (m.kind === 'gavel') { FX.play('ding'); } else if (m.kind === 'bid') FX.play('pop'); else if (m.kind === 'win') { FX.play('coin', true); FX.play('levelup'); } else if (m.kind === 'lose') FX.play('lose'); else FX.play('notice'); if (panel?.kind === 'warehouse') refreshPanel(true); break;
     case 'mq': misAsk(m); break;
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;
     case 'ftool': FTOOL.set(m.id, [m.k, performance.now()]); break;
@@ -3688,7 +3688,7 @@ function rbResult(m) {
     if (e.dmg) { RB.shown[e.tgt] = Math.max(0, RB.shown[e.tgt] - e.dmg); rbShake(e.tgt, 'rbHit'); FX.play(e.crit ? 'bite' : 'fail'); if (navigator.vibrate) navigator.vibrate(e.crit ? 80 : 40); rbBars(); }
     if (e.heal) { RB.shown[e.tgt] += e.heal; rbShake(e.tgt, 'rbHeal'); rbBars(); }
     if (e.miss) FX.play('click');
-    if (e.win) FX.play('levelup'); if (e.lose) FX.play('fail');
+    if (e.win) FX.play('levelup'); if (e.lose) FX.play('lose');
   } }));
   if (m.st) RB.st = { ...RB.st, ...m.st };
   rbSay(lines, () => { if (m.end) setTimeout(() => { $('#rbWin')?.classList.add('hidden'); RB = null; }, 900); else rbMenu(); });
@@ -9811,7 +9811,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10jingle', d: '10 ธ.ค.', items: ['🎵 เสียงเลเวลอัปใหม่ (พิณดีดไล่โน้ตขึ้น) และเสียงตอนได้ของระดับตำนานใหม่ (กลองสตีลดรัม)'] },
+  { v: '2026-12-10jingle', d: '10 ธ.ค.', items: ['🎵 เสียงแพ้ใหม่ (ไล่โน้ตลง) ตอนแพ้ประมูลโกดังและแพ้ศึกไรเดอร์', '🎵 เสียงเลเวลอัปใหม่ (พิณดีดไล่โน้ตขึ้น) และเสียงตอนได้ของระดับตำนานใหม่ (กลองสตีลดรัม)'] },
   { v: '2026-12-10uisfx', d: '10 ธ.ค.', items: ['🔊 เสียงกดปุ่ม เปิด/ปิดหน้าต่าง และเสียงผิดพลาดใหม่ ชัดและนุ่มขึ้น (ไฟล์เล็กมาก ไม่หนักเครื่อง)'] },
   { v: '2026-12-10gemcap', d: '10 ธ.ค.', items: ['💱 แลกเพชรเป็นเงินได้วันละไม่เกิน 💎100 (1💎 = 500 LC เท่าเดิม) กันเงินล้นเมือง'] },
   { v: '2026-12-10sec1', d: '10 ธ.ค.', items: ['🛡️ ปิดช่องโหว่ความปลอดภัย: ห้ามตั้งชื่อซ้ำกับชื่อบัญชีแอดมิน'] },
