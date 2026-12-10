@@ -3225,3 +3225,12 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 @media (orientation:landscape) and (max-height:600px){
   .hatchPop>div,.tutCard{zoom:.72;max-height:125dvh!important;overflow:auto}
 }
+/* 📱 landscape phones: the in-game phone lies sideways (wide screen, more apps per row) */
+@media (max-height:520px) and (orientation:landscape){
+  .phone{--w:min(86dvh,50vw);width:calc(var(--w) * 1046 / 562);aspect-ratio:1046/562}
+  .phFrame{inset:auto;left:50%;top:50%;width:var(--w);height:calc(var(--w) * 1046 / 562);transform:translate(-50%,-50%) rotate(-90deg)}
+  .phScr{left:3.1%;right:3.1%;top:7.6%;bottom:7.3%;padding-left:5%}
+  .phScr.home .phClock{display:none}
+  .phApps,.phPages.srch{grid-template-columns:repeat(7,1fr)}
+  .phApp i{width:calc(var(--w) * .13)}
+}
