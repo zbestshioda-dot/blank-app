@@ -2165,7 +2165,7 @@ function hgStart(ids, t) {
   const solo = ids.length < 2, go = [], paid = new Set();
   for (const id of ids) {
     const a = online.get(id); if (!a || a.hgI != null || a.down || inJail(a)) continue;   // (queued from anywhere: they are brought in)
-    const fee = !solo && hgDayN(a) < HGC.perDay;   // 🕯️ once today's 3 paid rounds are done, team entry is free too (no prize either)
+    const fee = !solo && !a.guest && hgDayN(a) < HGC.perDay;   // 🕯️ once today's 3 paid rounds are done, team entry is free too (no prize either)
     if (fee && !pay(a, HGC.fee)) continue;
     if (fee) paid.add(a);
     go.push(a);
@@ -2198,14 +2198,14 @@ function hgEnd(inst, res) {
   npcRosterDirty = true;
   for (const id of run.ids) {
     const a = online.get(id); if (!a || run.out.includes(id)) continue;
-    const got = HG.reward(run, false, hgDayN(a)); if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
+    const got = a.guest ? 0 : HG.reward(run, false, hgDayN(a)); if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
     hgOut(a); send(a, { t: 'hgend', won: 0, got, why: Date.now() >= run.end ? 'time' : 'all' });
     toast(a, `💀 ${Date.now() >= run.end ? 'หมดเวลา' : 'ขวัญหนีกันหมดทีม'}… ผีไล่ออกมาจากบ้าน${got ? ` (ได้ค่าปลอบใจ ${money(got)})` : ''}`, '👻', false);
   }
   if (res === 'win' && run.out.length && !run.solo) feed(`🏚️ ${run.out.map(id => run.names?.[id]).filter(Boolean).join(', ')} ทำพิธีไล่ผีสำเร็จ หนีออกจากบ้านผีสิงได้!`);
 }
 function hgEscape(a, run) {
-  const n = hgDayN(a), got = HG.reward(run, true, n);
+  const n = hgDayN(a), got = a.guest ? 0 : HG.reward(run, true, n);
   a.hgd = { d: dayKey(), n: n + 1 }; a.hgw = (a.hgw || 0) + 1;
   const sec = Math.round((now() - run.t0) / 1000), rec = !run.solo && (!a.hgBest || sec < a.hgBest); if (rec) a.hgBest = sec;   // ⏱️ personal best (team runs)
   if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
@@ -2220,7 +2220,7 @@ function hgLobbyAct(a, m) {
   if (a.hgI != null || hgSolo.has(a.id) || !cd(a, 'hgq', 800, true)) return;
   if (m.a === 'solo') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.set(a.id, now() + HG.WAIT.solo); return send(a, hgLobby(a)); }   // ⏳ a short countdown first (can cancel)
   if (m.a === 'queue') {
-    if (hgDayN(a) < HGC.perDay && a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
+    if (!a.guest && hgDayN(a) < HGC.perDay && a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
     if (!hgQ.includes(a.id)) hgQ.push(a.id);
     hgQT = HG.qDue(hgQ.length, hgQT, now());
     if (hgQ.length < HGC.max && now() > hgCallT) {   // 📣 call the town (at most every 2 min)
@@ -7715,7 +7715,8 @@ function onMessage0(ws, raw) {
   if (a.guest) {
     if (m.t === 'p') return move(a, m);
     if (m.t === 'ping') return send(a, { t: 'pong', now: now() });
-    if (m.t === 'act' && /^(door|exit|gate)$/.test(ST[m.st]?.type || '')) return act(a, m);
+    if (m.t === 'act' && /^(door|exit|gate|haunt|hdoor|hexit|hpick|hrev)$/.test(ST[m.st]?.type || '')) return act(a, m);
+    if (m.t === 'haunt') return hgOp(a, m);   // 🏚️ guests may play the haunted house too (free, no prize)
     if (['look', 'info', 'homes', 'frecs', 'cal', 'spec', 'afk'].includes(m.t)) return;
     return toast(a, '👀 โหมดชมเมืองเดินดูได้อย่างเดียว กด "สมัคร / เข้าเล่นจริง" ด้านล่างเพื่อเริ่มเล่น!', '🚪', false);
   }
