@@ -3357,3 +3357,5 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 
 
 .cbHead #cbOn{position:static;margin:0 0 0 4px;padding:1px 4px;background:none}.cbHead #cbOn i{display:none}
+/* 📣 event banners (werewolf / zombies / culprit) sit at the very top of the screen (user-set 10 Dec) */
+#znBar,#cuBar{top:calc(env(safe-area-inset-top) + 4px)!important;bottom:auto!important;z-index:40}

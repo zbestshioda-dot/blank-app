@@ -1514,7 +1514,7 @@ const quitAsk = (txt, go) => popup(txt, [['ยกเลิกเลย', 'warn',
 $('#dogChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); const q = me?.dogq; if (q) quitAsk(q.kind === 'thief' ? `ยกเลิกเคสจับโจร "${esc(q.name)}"?` : `ยกเลิกเคสตามหาน้อง${esc(q.name)}?`, () => send({ t: 'questquit' })); }, true);
 $('#misChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); if (me?.case && !me.mis) return quitAsk('ส่งคดีนี้คืนผู้กอง? (คดีจะปิดไม่สำเร็จ)', () => send({ t: 'det', op: 'quit' })); const m = me?.mis; if (m) quitAsk(`ยกเลิกภารกิจ "${esc(m.title)}"?`, () => send({ t: 'mission', op: 'quit' })); }, true);
 $('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า`, [['ตกลง', 'good', () => { }]], 8000); };
-$('#miniWrap').appendChild($('#cbOn'));   /* 🟢 top-right corner of the minimap (taps go through to the map) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
+$('#topRight').appendChild($('#cbOn'));   /* 🟢 under the clock, top right (user-set 10 Dec) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
 $('#callChip').onclick = () => openPanel({ kind: 'phone', tab: 'call' });
 const CAREER_ICON = c => G?.careers[c]?.icon || '';
 
@@ -9818,6 +9818,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10hudtop', d: '10 ธ.ค.', items: ['👥 จำนวนคนออนไลน์กลับมาอยู่ใต้เวลาเหมือนเดิม', '📣 ป้ายกิจกรรม (หมาป่า ซอมบี้ ใครคือคนร้าย) ย้ายขึ้นบนสุดของจอ'] },
   { v: '2026-12-10jobhist', d: '10 ธ.ค.', items: ['💼 แอปงานในมือถือ: โชว์ทุกงานที่เคยทำ พร้อมเลเวลและขั้นของแต่ละงาน'] },
   { v: '2026-12-10busmove', d: '10 ธ.ค.', items: ['🚌 รถเมล์ผีสาย 99 ย้ายมาจอดบนถนนหน้าวัด', '🔇 แชทรวมไม่มีเสียงตึ้งๆ แล้ว (แชทแก๊งยังมีเสียง)'] },
   { v: '2026-12-10cozysfx', d: '10 ธ.ค.', items: ['🎵 เสียงกดปุ่ม เปิด/ปิดหน้าต่าง แจ้งเตือน สำเร็จ และผิดพลาด ชุดใหม่ทั้งหมด นุ่มละมุนแบบคาลิมบา'] },
