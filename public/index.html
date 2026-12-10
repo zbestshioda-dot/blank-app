@@ -128,27 +128,39 @@
 <div id="tradeWin" class="hidden"><div class="sheet"><div id="tradeBody"></div><div class="tchat"><b>💬 คุยต่อรอง</b><div class="log" id="tchatLog"></div><form id="tchatForm" class="rowf"><input id="tchatIn" maxlength="120" placeholder="พิมพ์คุยกับอีกฝ่าย..." autocomplete="off"><button class="primary" type="submit">ส่ง</button></form></div></div></div>
 
 <div id="login">
-  <svg id="loginArt" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
-<linearGradient id="lgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a6b"/><stop offset=".45" stop-color="#e07a5f"/><stop offset=".8" stop-color="#ffd59a"/></linearGradient>
-<radialGradient id="lgSun"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffd25a"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
-<linearGradient id="lgPond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8e8"/><stop offset="1" stop-color="#3f8fc4"/></linearGradient>
-<g id="lgHouse"><rect x="-60" y="-70" width="120" height="70" rx="4" fill="#f6e2b8" stroke="#6b4a2a" stroke-width="4"/><path d="M-76 -68 L0 -128 L76 -68Z" fill="#d6563f" stroke="#6b4a2a" stroke-width="4" stroke-linejoin="round"/><rect x="-14" y="-40" width="28" height="40" rx="14 14 0 0" fill="#9a6a3a" stroke="#6b4a2a" stroke-width="3"/><rect x="26" y="-56" width="22" height="22" rx="3" fill="#bfe6f5" stroke="#6b4a2a" stroke-width="3"/><rect x="38" y="-122" width="16" height="30" fill="#b9553f" stroke="#6b4a2a" stroke-width="3"/></g>
-<g id="lgTree"><rect x="-7" y="-50" width="14" height="50" fill="#8a5a33" stroke="#5b3a1f" stroke-width="3"/><circle cx="0" cy="-78" r="42" fill="#5fae5a" stroke="#2f6b34" stroke-width="4"/><circle cx="-18" cy="-92" r="12" fill="#86cc7c" opacity=".7"/></g>
-<g id="lgBlossom"><rect x="-8" y="-56" width="16" height="56" fill="#7a4f2e" stroke="#4d2f18" stroke-width="3"/><circle cx="0" cy="-88" r="50" fill="#ffb7cf" stroke="#d9709a" stroke-width="4"/><circle cx="-22" cy="-100" r="14" fill="#ffd6e4" opacity=".8"/></g>
-<g id="lgCloud"><path d="M0 40 a30 30 0 0 1 30 -30 a40 40 0 0 1 76 -6 a30 30 0 0 1 44 36Z" fill="#fff" opacity=".85"/></g>
-</defs>
-<rect width="1600" height="900" fill="url(#lgSky)"/>
-<circle cx="1180" cy="470" r="260" fill="url(#lgSun)"/><circle cx="1180" cy="470" r="70" fill="#fff0b0"/>
-<g class="lgC1"><use href="#lgCloud" x="140" y="150"/><use href="#lgCloud" x="980" y="90" transform="translate(0 0) scale(1.2)"/></g>
-<g class="lgC2"><use href="#lgCloud" x="520" y="260"/><use href="#lgCloud" x="1300" y="240"/></g>
-<path d="M0 560 Q200 430 420 540 T820 520 T1240 530 T1600 480 V900 H0Z" fill="#8a6fb0" opacity=".75"/>
-<path d="M0 640 Q260 540 520 620 T1000 600 T1600 590 V900 H0Z" fill="#6fa86a"/>
-<g transform="translate(250 650)"><use href="#lgHouse"/></g><g transform="translate(470 668) scale(.8)"><use href="#lgHouse"/></g>
-<g transform="translate(1060 660) scale(.9)"><use href="#lgHouse"/></g><g transform="translate(1340 650)"><use href="#lgHouse"/></g>
-<use href="#lgBlossom" x="90" y="690"/><use href="#lgTree" x="660" y="680"/><use href="#lgBlossom" x="1190" y="700"/><use href="#lgTree" x="1520" y="690"/>
-<path d="M0 720 Q400 680 800 720 T1600 700 V900 H0Z" fill="#8fc66a"/>
-<ellipse cx="820" cy="800" rx="260" ry="48" fill="url(#lgPond)" stroke="#2f6f9a" stroke-width="5"/><path d="M700 796 q30 -10 60 0 M860 806 q30 -10 60 0" stroke="#fff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
-<g class="lgFl"><circle cx="360" cy="780" r="6" fill="#ffd25a"/><circle cx="1020" cy="760" r="5" fill="#ffd25a"/><circle cx="1450" cy="800" r="6" fill="#ffd25a"/></g>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="lgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2063"/><stop offset=".42" stop-color="#9a4f8a"/><stop offset=".7" stop-color="#f08a6a"/><stop offset="1" stop-color="#ffd59a"/></linearGradient>
+<radialGradient id="lgSun"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
+<linearGradient id="lgPond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ee"/><stop offset="1" stop-color="#3f8fc4"/></linearGradient>
+<g id="lgHouse"><rect x="-60" y="-70" width="120" height="70" rx="4" fill="#f6e2b8" stroke="#5b3a1f" stroke-width="4"/><path d="M-76 -68 L0 -128 L76 -68Z" fill="#d6563f" stroke="#5b3a1f" stroke-width="4" stroke-linejoin="round"/><path d="M-60 -68 L0 -118 L60 -68" fill="none" stroke="#ef8a6a" stroke-width="5" opacity=".6"/><rect x="-14" y="-40" width="28" height="40" rx="12" ry="12" fill="#9a6a3a" stroke="#5b3a1f" stroke-width="3"/><rect x="26" y="-56" width="22" height="22" rx="3" fill="#ffe9a8" stroke="#5b3a1f" stroke-width="3"/><rect x="-48" y="-56" width="22" height="22" rx="3" fill="#ffe9a8" stroke="#5b3a1f" stroke-width="3"/><rect x="38" y="-124" width="16" height="30" fill="#b9553f" stroke="#5b3a1f" stroke-width="3"/></g>
+<g id="lgTree"><rect x="-7" y="-50" width="14" height="50" fill="#8a5a33" stroke="#4d2f18" stroke-width="3"/><circle cx="0" cy="-78" r="42" fill="#4f9a56" stroke="#2a5f30" stroke-width="4"/><circle cx="-16" cy="-92" r="12" fill="#86cc7c" opacity=".6"/></g>
+<g id="lgBlossom"><rect x="-8" y="-56" width="16" height="56" fill="#7a4f2e" stroke="#4d2f18" stroke-width="3"/><circle cx="0" cy="-88" r="50" fill="#ffb7cf" stroke="#c9608c" stroke-width="4"/><circle cx="-22" cy="-100" r="14" fill="#ffd6e4" opacity=".8"/></g>
+<g id="lgLamp"><rect x="-3" y="-70" width="6" height="70" fill="#4d2f18"/><circle cx="0" cy="-76" r="11" fill="#ffe08a" stroke="#4d2f18" stroke-width="3"/><circle cx="0" cy="-76" r="30" fill="url(#lgSun)"/></g>
+<g id="lgCloud"><path d="M0 40 a30 30 0 0 1 30 -30 a40 40 0 0 1 76 -6 a30 30 0 0 1 44 36Z" fill="#ffd9e0" opacity=".8"/></g>
+<g id="lgStars" fill="#fff6d8"><circle cx="60" cy="50" r="2.4"/><circle cx="210" cy="110" r="1.8"/><circle cx="330" cy="40" r="2.6"/><circle cx="470" cy="90" r="1.8"/><circle cx="590" cy="30" r="2.2"/><circle cx="720" cy="120" r="2"/><circle cx="880" cy="50" r="2.6"/><circle cx="1010" cy="100" r="1.8"/><circle cx="1150" cy="36" r="2.2"/><circle cx="1290" cy="96" r="2"/><circle cx="1430" cy="48" r="2.6"/><circle cx="1540" cy="120" r="1.8"/></g>
+</defs></svg>
+<svg id="loginArt" class="lgL" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="1600" height="900" fill="url(#lgSky)"/><use href="#lgStars" class="lgFl"/>
+<circle cx="520" cy="560" r="330" fill="url(#lgSun)"/><circle cx="520" cy="580" r="78" fill="#fff0b0"/>
+<g class="lgC1"><use href="#lgCloud" x="120" y="170"/><use href="#lgCloud" x="860" y="120"/></g><g class="lgC2"><use href="#lgCloud" x="420" y="300"/><use href="#lgCloud" x="1260" y="250"/></g>
+<path d="M0 590 Q240 470 470 560 T900 540 T1300 560 T1600 500 V900 H0Z" fill="#6b4f9a" opacity=".85"/>
+<path d="M0 650 Q300 570 580 640 T1100 625 T1600 610 V900 H0Z" fill="#5f9e62"/>
+<use href="#lgHouse" transform="translate(190 700) scale(.82)"/><use href="#lgHouse" transform="translate(395 716) scale(.64)"/><use href="#lgHouse" transform="translate(1090 704) scale(.86)"/><use href="#lgHouse" transform="translate(1390 700)"/>
+<use href="#lgBlossom" x="60" y="740"/><use href="#lgTree" x="290" y="742"/><use href="#lgTree" x="970" y="736"/><use href="#lgBlossom" x="1250" y="748"/><use href="#lgTree" x="1540" y="742"/>
+<path d="M0 760 Q420 720 820 760 T1600 745 V900 H0Z" fill="#8cc56a"/>
+<use href="#lgLamp" x="700" y="790"/><use href="#lgLamp" x="1010" y="798"/>
+<ellipse cx="540" cy="835" rx="240" ry="38" fill="url(#lgPond)" stroke="#2a6a96" stroke-width="5"/><path d="M430 830 q28 -9 56 0 M570 842 q28 -9 56 0" stroke="#fff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
+<path d="M0 870 Q500 845 1000 870 T1600 860 V900 H0Z" fill="#74b05a"/></svg>
+<svg id="loginArtP" class="lgP" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="600" height="1000" fill="url(#lgSky)"/><g class="lgFl"><use href="#lgStars" transform="scale(.4 1)"/></g>
+<circle cx="300" cy="330" r="260" fill="url(#lgSun)"/><circle cx="300" cy="340" r="62" fill="#fff0b0"/>
+<g class="lgC1"><use href="#lgCloud" x="40" y="140" transform="scale(.9)"/><use href="#lgCloud" x="330" y="220"/></g>
+<path d="M0 760 Q150 690 300 750 T600 720 V1000 H0Z" fill="#6b4f9a" opacity=".85"/>
+<path d="M0 800 Q200 740 400 790 T600 780 V1000 H0Z" fill="#5f9e62"/>
+<use href="#lgHouse" transform="translate(120 880) scale(.7)"/><use href="#lgHouse" transform="translate(490 888) scale(.76)"/>
+<use href="#lgBlossom" x="285" y="880" transform="translate(0 0)"/><use href="#lgTree" x="30" y="900" transform="scale(.8)"/>
+<path d="M0 890 Q300 860 600 890 V1000 H0Z" fill="#8cc56a"/>
+<ellipse cx="300" cy="960" rx="190" ry="30" fill="url(#lgPond)" stroke="#2a6a96" stroke-width="5"/>
 </svg>
   <button type="button" id="langBtn">🌐 English</button>
   <canvas id="petals"></canvas>
