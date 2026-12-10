@@ -3260,3 +3260,10 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 /* 🪪 profile tabs: small pills, not full-width bars */
 #panel .tabs.pTabs{justify-content:flex-start;gap:5px;margin:2px 0 6px}
 #panel .tabs.pTabs button{flex:none!important;min-height:0!important;font-size:12px!important;padding:3px 12px!important;border-radius:999px!important}
+/* 📱 phone sideways: windows were nearly full screen — smaller sheet, smaller bag slots (10 Dec) */
+@media (orientation:landscape) and (max-height:520px){
+  #panel .sheet,#tradeWin .sheet,#mg .sheet{zoom:.78;max-width:min(640px,80vw)}
+  #panel.bagMode .sheet{zoom:.78;width:min(860px,86vw);max-width:none}
+  #panel.bagMode .bagSlots{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
+  .bagSlots .bslot{height:auto!important;aspect-ratio:1!important}
+}

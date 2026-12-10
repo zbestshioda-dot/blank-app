@@ -6309,7 +6309,7 @@ function refreshPanel(force) {
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
-  if (!panel || panel.kind === 'phone' || panel.kind === 'chat') return;
+  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch')) return;   // the bag has its own search box
   const all = [...body.querySelectorAll(PF_SEL)];
   if (all.length < 12) return;
   const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
@@ -9766,6 +9766,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10panelSm', d: '10 ธ.ค.', items: ['📏 มือถือแนวนอน: หน้าต่าง/กระเป๋าเล็กลง ไม่เต็มจอ', '🔍 กระเป๋าเหลือช่องค้นหาช่องเดียว'] },
   { v: '2026-12-10townbtndrag', d: '10 ธ.ค.', items: ['✋ ปุ่ม 🏙️ กลับเข้าเมือง ลากย้ายไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้)'] },
   { v: '2026-12-10ptabSm', d: '10 ธ.ค.', items: ['📏 แท็บข้อมูลผู้เล่น/อุปกรณ์เล็กลง ไม่กินที่จอ'] },
   { v: '2026-12-10seatTalk', d: '10 ธ.ค.', items: ['💬 ยืนใกล้เก้าอี้แล้วกดคุยกับคนในเรื่องได้แล้ว (เดิมปุ่มขึ้นแต่ "นั่ง")'] },
