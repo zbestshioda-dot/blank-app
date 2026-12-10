@@ -208,6 +208,14 @@ function eyeBeams(px, py, H, t, sx, hue) {
   }
   ctx.restore();
 }
+// ❄️ a few flakes drifting down around the player (no state: worked out from the clock)
+function winterSnow(px, py, H, t, seed) {
+  ctx.save(); ctx.fillStyle = '#fff';
+  for (let i = 0; i < 12; i++) { const ph = (t / 2400 + i * .113 + (seed % 7) * .07) % 1, a = Math.sin(ph * Math.PI);
+    const x = px + Math.sin(i * 12.9 + seed) * TS * .6 + Math.sin(t / 650 + i * 2.1) * TS * .07, y = py - H * 1.2 + ph * H * 1.15, r = TS * (.035 + (i % 3) * .015);
+    ctx.globalAlpha = a * .9; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
 function drawAura(px, py, H, t, front, gold) {
   const fox = gold === 'fox', reap = gold === 'reaper', al = gold === 'alien' ? 112 : gold === 'alien2' ? 282 : null; if (fox || reap || al != null) gold = false;   // 👽 aliens glow in their own colour (al = hue)   // 💀 reaper: a blood-red glow, red embers and dark red smoke   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
   const cy = py - H * .45, angel = gold === 'angel', fairy = gold === 'fairy', soft = angel || fairy;   // 😇 angel: white-gold light, halo and falling feathers · 🧚 fairy: pink-lilac glitter
@@ -1125,7 +1133,7 @@ function handle(m) {
       if (parts.length) {
         const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
         const btns = m.ripe > 0 ? [['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
-        popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:6px;line-height:1.6">${parts.join('<br>')}</div>`, btns, 14000);
+        popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000);
       }
       break;
     }
@@ -4710,6 +4718,7 @@ function drawPlayer(p, X, Y, t) {
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (aura) drawAura(px, py, H, now0, true, gold);
+  if (p.of === 'winter' && !lying && !fo) winterSnow(px, py, H, now0, +p.id || 0);   // ❄️ knit winter outfit: snow falls around the wearer
   if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, now0, 0, true);   // 🏛️ the front flames over the body
   if ((p.of === 'alien' || p.of === 'alien2') && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
   if (!lying && !sitting && !fo) drawFTool(p, px, py, H, dir);
@@ -9767,6 +9776,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10snowKnit', d: '10 ธ.ค.', items: ['❄️ ใส่ชุดไหมพรมกันหนาว มีหิมะโปรยรอบตัว', '📱 ป๊อปอัป (ยินดีต้อนรับกลับมา คำขอต่างๆ) บนมือถือเล็กลง กระชับขึ้น'] },
   { v: '2026-12-10evRun', d: '10 ธ.ค.', items: ['📢 เหตุการณ์เมือง (ปลาชุกชุม ฝนตก ฯลฯ) เป็นตัววิ่งด้านบนแล้วหายไป ไม่บังจอ', '📱 จอแนวนอน: กรอบซ้าย (สถานะ คู่มือ เนื้อเรื่อง) กระชับขึ้น ตัวหนังสือไม่ขาด'] },
   { v: '2026-12-10dlgSm', d: '10 ธ.ค.', items: ['💬 กล่องคุยกับ NPC ทุกคนเล็กลง พอดีปุ่ม ไม่บังจอ'] },
   { v: '2026-12-10panelSm', d: '10 ธ.ค.', items: ['📏 มือถือแนวนอน: หน้าต่าง/กระเป๋าเล็กลง ไม่เต็มจอ', '🔍 กระเป๋าเหลือช่องค้นหาช่องเดียว'] },
