@@ -7806,6 +7806,7 @@ const lbBar = (g, n) => `<div class="lbBar"><i style="width:${n ? Math.round(g /
 // the writing area of one page, in CSS px (must match the .lbook / .lbPg sizes in style.css)
 function lbGeom() {
   const iw = innerWidth, ih = innerHeight;
+  if (iw > 720 && ih <= 520 && iw > ih) { const W = Math.min(iw * .9, (ih - 50) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .34 - 4, ph: H * .67 }; }   // landscape phone: bigger book (style.css)
   if (iw > 720) { const W = Math.min(1000, iw * .9, (ih * .88 - 70) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .31 - 4, ph: H * .67 }; }
   const W = Math.min(480, iw * .92), H = Math.min(ih * .72, W * 1.62); return { two: 0, pw: W - 20 - 36, ph: H - 20 - 22 - 36 };
 }
@@ -7858,7 +7859,7 @@ function lbBlocks(t, cats) {
   const sh = { of: '', pet: '', car: '', ...(me.show || {}) }, g = cats.reduce((s, c) => s + c[3], 0), n = cats.reduce((s, c) => s + c[4], 0), done = cats.filter(c => c[3] >= c[4]).length;
   const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title), r = (a, b) => lbT(`<div class="lbRow"><span>${a}</span><b>${b}</b></div>`, 32);
   return [lbT(`<div class="lbPhoto">${showCv({ of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} }, 180, 180)}<img src="assets/ui/book/photo.webp" alt=""></div>`, 250), lbT(`<div class="lbName"><b>${esc(me.name)}</b>${ti ? titleHtml(ti.title, ti.r) : ''}</div>`, 80), { br: 1 },
-    lbH('🪪 บัตรชาวเมือง Lifetown'), r('💼 อาชีพ', esc(G.careers[me.career]?.name || 'ยังไม่มีงาน')), r('⭐ เลเวล', me.lv || 1), r('🐟 ตกปลาไปแล้ว', `${(me.stats?.fish || 0).toLocaleString()} ตัว`), r('🏅 ตราประทับ', `${done}/${cats.length}`),
+    lbH('🪪 บัตรชาวเมือง'), r('💼 อาชีพ', esc(G.careers[me.career]?.name || 'ยังไม่มีงาน')), r('⭐ เลเวล', me.lv || 1), r('🐟 ตกปลาไปแล้ว', `${(me.stats?.fish || 0).toLocaleString()} ตัว`), r('🏅 ตราประทับ', `${done}/${cats.length}`),
     lbH(`📖 สมุดเต็มแล้ว ${n ? Math.floor(g / n * 100) : 0}%`), lbT(lbBar(g, n), 24), lbS(`${g}/${n} อย่าง · ปัดหรือแตะลูกศรเพื่อพลิกหน้า`)];
 }
 // every page of the book in order; a computer shows two at a time (each section starts on a left page), a phone one
@@ -9802,7 +9803,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10cbOnBox', d: '10 ธ.ค.', items: ['🟢 จำนวนคนออนไลน์ย้ายเข้าไปอยู่มุมขวาบนในกล่องแชท (หุบแชทแล้วจะอยู่ที่ปุ่มแชท)'] },
+  { v: '2026-12-10cbOnBox', d: '10 ธ.ค.', items: ['📖 สมุดชีวิตบนมือถือแนวนอน: เล่มใหญ่ขึ้น หน้ากว้างขึ้น หัวข้อไม่ล้นทับกันแล้ว', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปอยู่มุมขวาบนในกล่องแชท (หุบแชทแล้วจะอยู่ที่ปุ่มแชท)'] },
   { v: '2026-12-10hudMove2', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 📜 เควสต์ประจำวันแล้ว', '💼 ปุ่มกลับไปที่ทำงานย้ายไปใต้กล่องสถานะทางซ้าย ไม่บังเควสแล้ว', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปในปุ่มแชท · ปุ่มอิโมจิ/พักขยับขึ้น', '🛵 ปุ่มขี่รถอยู่ข้างกระเป๋า · 🗺️ ปุ่มปิดแผนที่อยู่ขวาสุด'] },
   { v: '2026-12-10hgCallX', d: '10 ธ.ค.', items: ['👻 ปุ่มชวนเข้าบ้านผีสิงมี ✕ ปิดได้แล้ว'] },
   { v: '2026-12-10msPickAny', d: '10 ธ.ค.', items: ['📕 เรื่องหลัก: ตอนต้องตัดสินใจ กดเลือกได้ทุกที่ ไม่ต้องยืนข้างตัวละคร (แก้ตาเฉยหายแล้วกดไม่ได้)'] },

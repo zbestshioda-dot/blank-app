@@ -3340,3 +3340,14 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 
 /* 🟢 online count sits inside the open chat box (top-right of the messages) */
 #chatBox{position:relative}#chatBox>#cbOn{position:absolute;top:30px;right:8px;margin:0;padding:1px 7px 1px 5px;border-radius:9px;background:rgba(20,16,12,.7);font-size:10.5px;line-height:1.6;z-index:3}#chatBox>#cbOn i{display:inline}
+/* 📖 Life Book on a landscape phone: bigger book, slim tabs, smaller text so pages aren't 6 letters wide */
+@media (orientation:landscape) and (max-height:520px){
+  .lbook{width:min(90vw,calc((100vh - 50px) * 1.5));width:min(90vw,calc((100dvh - 50px) * 1.5));padding-top:2px}
+  .lbTabs{margin-bottom:calc(-6.3% - 6px)}.lbTab{width:46px;height:38px}.lbTab .pxi{--pxs:17px}.lbTab small{display:none}.lbTab.on{transform:translateY(-3px) scale(1.05)}
+  .lbPg.lbL{left:13.5%;width:34%}.lbPg.lbR{left:52.5%;width:34%}.lbNum.l{left:13.5%;width:34%}.lbNum.r{left:52.5%;width:34%}
+  .lbX{width:28px;height:28px;top:7%;right:11%}
+  .lbNav{width:34px;height:34px;bottom:2%}.lbNav.prev{left:12%}.lbNav.next{right:12%}
+  .lbNum{font-size:10px;top:86%}
+  .lbPg h3{font-size:14px;gap:4px}
+}
+.lbPg h3{white-space:nowrap;overflow:hidden}
