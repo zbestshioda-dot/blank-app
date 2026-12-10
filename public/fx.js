@@ -15,7 +15,7 @@ window.FX = (() => {
     ac = new AC();
     master = ac.createGain(); master.gain.value = Number.isFinite(+st.vol) ? Math.max(0, Math.min(1, +st.vol)) : 0.9; master.connect(ac.destination);
     sfxBus = ac.createGain(); sfxBus.gain.value = st.sfx ? 0.55 : 0; sfxBus.connect(master);
-    uiBus = ac.createGain(); uiBus.gain.value = 6; uiBus.connect(sfxBus);   // 🫧 cozy UI voice: dry + a soft, dark little room echo
+    uiBus = ac.createGain(); uiBus.connect(sfxBus);   // 🫧 cozy UI voice: dry + a soft, dark little room echo
     { const d = ac.createDelay(0.5), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
       d.delayTime.value = 0.13; fb.gain.value = 0.28; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = 0.22;
       uiBus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(sfxBus); }
@@ -90,7 +90,7 @@ window.FX = (() => {
     lose() { [N.G5, N.E5, N.C5].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.1, at: i * 0.16 })); },   // lost a match / auction (clip: falling pizzicato)
     fail() { kal(K(2), 0, .8, .3); kal(K(1) * 0.94, 0.1, .7, .45); },   // 🫧 a gentle 'uh-oh' (two low notes, the second a little flat), never a buzzer
     pop() { tone(520, 0.09, { vol: 0.09, slide: 900, attack: 0.004, dest: uiBus }); kal(K(9), 0.035, .5, .25); },   // 🫧 a bubble + a tiny bell
-    click() { kal(K(7), 0, .6, .16); },   // 🫧 the softest tap (it plays on almost every button)
+    click() { kal(K(7), 0, .45, .16); },   // 🫧 the softest tap (it plays on almost every button)
     step(kind) {
       if (kind === 'p') { tone(170 + Math.random() * 30, 0.06, { type: 'triangle', vol: 0.07 }); return; }
       noise(0.05, { freq: kind === '=' || kind === ',' ? 2600 : 900, q: 1.5, vol: kind === 's' ? 0.05 : 0.035 });
