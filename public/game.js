@@ -4727,7 +4727,7 @@ function drawPlayer(p, X, Y, t) {
     (PAX.get(p.id) || []).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
   }
-  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
+  const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying && !p.crowd, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
   ctx.save();
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
@@ -4741,7 +4741,7 @@ function drawPlayer(p, X, Y, t) {
   if (aura) drawAura(px, py, H, now0, true, gold);
   if (p.of === 'winter' && !lying && !fo) winterSnow(px, py, H, now0, +p.id || 0);   // ❄️ knit winter outfit: snow falls around the wearer
   if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, now0, 0, true);   // 🏛️ the front flames over the body
-  if ((p.of === 'alien' || p.of === 'alien2') && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
+  if ((p.of === 'alien' || p.of === 'alien2') && !p.crowd && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
   if (!lying && !sitting && !fo) drawFTool(p, px, py, H, dir);
   const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
   if (umb) drawUmbrella(px, py - H * .97 - bob + (sitting ? H * .19 : 0), H, p.id, now0, p.id === myId ? me?.umbc ?? -1 : p.um > 1 ? p.um - 2 : -1);   // ☂️ in the rain (the name tag moves up above it)
@@ -5464,6 +5464,7 @@ function drawShaman(X, Y, t) {
 function crowdEnts(A, ents, vis) {
   const L = CROWD[A.id] || crowdMake(A), now0 = performance.now(), dt = Math.min(.1, (now0 - (CROWD['t' + A.id] || now0)) / 1000); CROWD['t' + A.id] = now0;
   for (const m of L) {
+    if (m.crowd && m.of !== 'alien' && m.of !== 'alien2') m.of = m.id.charCodeAt(m.id.length - 1) % 2 ? 'alien' : 'alien2';   // 👽 nameless townsfolk wear the green / purple alien suit (no aura: see drawPlayer)
     if (m.path) {
       if (m.wait > 0) m.wait -= dt;
       else { const [tx, ty] = m.path[m.i], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
@@ -9810,6 +9811,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10cozy1', d: '10 ธ.ค.', items: ['🌳 ต้นไม้ พุ่มไม้ และพื้นทั้งเมืองเปลี่ยนเป็นภาพใหม่ สไตล์ cozy ละมุนตา', '🏆 อันดับเศรษฐีเหลือแต่ผู้เล่นจริง ไม่มีบอทแล้ว', '👽 ชาวเมืองที่เดินเล่น (ไม่มีชื่อบนหัว) ใส่ชุดเอเลี่ยนสีเขียว/ม่วง'] },
   { v: '2026-12-10bugfix4', d: '10 ธ.ค.', items: ['🟢 จำนวนคนออนไลน์ย้ายไปมุมขวาบนของมินิแมพ (กดดูแผนที่ได้เหมือนเดิม)', '💡 โคมไฟในบ้านส่องแสงแล้ว', '👵 พาคุณยายไปส่ง: ยายเดินตามต่อแม้เราเดินไปไกล ไม่ยืนค้าง', '🐠 ปุ่ม "เลือกปลาจากกระเป๋าใส่ตู้" ไม่ดีดปิดเองแล้ว', '🔇 ปิดเสียงประกอบ/เสียงพูดแล้ว NPC (เช่น เชฟหมี) หยุดพูดทันที'] },
   { v: '2026-12-10cbOnTab', d: '10 ธ.ค.', items: ['💬 ปุ่มแชทเหลือแค่คำว่า "แชท" · จำนวนคนออนไลน์ย้ายไปต่อท้ายแท็บ ระบบ ไม่บังข้อความแล้ว'] },
   { v: '2026-12-10homeIn', d: '10 ธ.ค.', items: ['🎒 กระเป๋าไม่มีอุปกรณ์ปนแล้ว (ดูอุปกรณ์ที่ ข้อมูลผู้เล่น → 🛠️ อุปกรณ์)', '🏠 เดินถึงประตูบ้านแล้วกดปุ่มเข้าได้เลย ไม่ต้องผ่านหน้าต่างถามอีก (บ้านตัวเองและบ้านเพื่อน)', '🌙 นอนบนเตียงที่บ้าน/คอนโด/ฐานแก๊ง จอมืดสนิทเหมือนหลับจริง แล้วค่อยสว่างขึ้นตอนตื่น'] },
@@ -11940,7 +11942,7 @@ let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAske
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-const AV = 'v68';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v69';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)

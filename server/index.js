@@ -1729,7 +1729,7 @@ setInterval(() => { try { dgTick(); } catch (e) { console.error('dgTick', e); } 
 // The board is the one players see (AI rivals keep their places but get nothing). richWk = the week already paid (saved in __meta).
 const RICH = { gems: [100, 60, 40, 15, 15, 15, 15, 15, 15, 15] };
 let richWk = '';
-const richBoard = () => [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ a, w: worth(a) })).concat((ghostLook(), ghosts).map(g => ({ a: null, w: g.w }))).sort((x, y) => y.w - x.w).slice(0, RICH.gems.length);
+const richBoard = () => [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ a, w: worth(a) })).sort((x, y) => y.w - x.w).slice(0, RICH.gems.length);
 function richTick() {
   const wk = weekKey(); if (!richWk) { richWk = wk; gdirty(); return; } if (richWk === wk) return;
   richWk = wk; gdirty(); dirty = true;
@@ -7257,7 +7257,6 @@ function wdDelta(t) {
 function worldView() {
   const t = now();
   const lb = lbAt > t && lbCache ? lbCache : (lbAt = t + 15000, lbCache = [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ name: a.name, av: a.avatar, c: a.career, w: Math.round(worth(a)), on: !!a.ws && !hidden(a), ti: titleOf(a) }))
-    .concat((ghostLook(), ghosts).map(g => ({ name: g.n, c: g.c, w: Math.round(g.w), on: 0, ti: ghostTi(g) })))
     .sort((x, y) => y.w - x.w).slice(0, 10));
   if (lbAt !== lbcAt) { lbcAt = lbAt; const by = {};   // 💼 top 3 of each career, by level then experience (refreshed with the rich list)
     for (const a of accounts.values()) if (!isAdmin(a) && a.career && a.career !== 'none' && D.CAREERS[a.career]) (by[a.career] ||= []).push({ name: a.name, lv: lvl(a), x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a) ? 1 : 0 });
