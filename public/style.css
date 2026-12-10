@@ -3297,3 +3297,16 @@ html body #eventBar#eventBar>span{display:inline-block!important;white-space:now
   html body .req .btns{margin-top:6px;gap:6px}
   html body .req .btns button{padding:6px 8px!important;font-size:13px!important;min-height:0!important}
 }
+/* 10 Dec: the clock sits right under the minimap, half its width, centred; the online pill and buttons move up */
+html body #hud #topRight #mClock{order:1;align-self:center;width:50%!important;min-width:0!important;margin:3px 0 0!important;padding:2px 3px!important;column-gap:2px!important;row-gap:0!important;justify-content:center;border-radius:8px!important}
+html body #hud #topRight #miniWrap{order:0}
+html body #hud #topRight #cbOn{order:2;align-self:center;margin-top:3px!important}
+html body #hud #topRight #mClock #cTime{font-size:10px!important;line-height:1.1}
+html body #hud #topRight #mClock #cWx{font-size:9px!important;line-height:1.1}
+html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.1;white-space:nowrap}
+@media (max-width:600px) and (orientation:portrait){html body #topBar,html body.hasEvent #topBar{top:calc(174px + env(safe-area-inset-top))!important}}
+/* 🛏️ falling asleep in bed: dark for a moment, then back */
+#sleepFade{position:fixed;inset:0;z-index:40;pointer-events:none;background:#05070f;display:flex;align-items:center;justify-content:center;animation:sleepFade 5.2s ease-in-out forwards}
+#sleepFade span{color:#cfd8ff;font-size:28px;font-weight:700;opacity:.85;animation:sleepZ 1.6s ease-in-out infinite alternate}
+@keyframes sleepFade{0%{opacity:0}25%{opacity:.96}70%{opacity:.96}100%{opacity:0}}
+@keyframes sleepZ{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
