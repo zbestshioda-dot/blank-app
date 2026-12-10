@@ -3785,7 +3785,7 @@ function paintMisChip() {
   if (cur?.k === 'work') extra = ` ${Math.floor(((misLive?.k === 'work' ? misLive.prog : cur.prog) || 0) / cur.sec * 100)}%`;
   if (cur?.k === 'escort' && misLive?.wait) extra = ' · รอด้วย!';
   c.classList.remove('hidden'); c.classList.toggle('late', left < 30);
-  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(`${extra} · ${tm}`)}</b><span class="chipX">✕</span>`;   // the label shrinks first: % / time / ✕ always stay visible if (c.innerHTML !== html) c.innerHTML = html;
+  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(`${extra} · ${tm}`)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // the label shrinks first: % / time / ✕ always stay visible
   document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
 }
 setInterval(paintMisChip, 250);
@@ -6324,7 +6324,7 @@ function refreshPanel(force) {
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
   if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
-  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
+  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
   if (!force && html === panelSig) return;
   const ae = document.activeElement;
   if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
@@ -7369,7 +7369,7 @@ function dialog(opts) {
   dlgScene(opts.bg);
   let d = $('#dlg');
   if (!d) { d = document.createElement('div'); d.id = 'dlg'; document.body.appendChild(d); d.onclick = e => { if (e.target.closest('button')) return; dlgTap(); }; }
-  d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div>${TTS_ON ? '<button class="dlgTts" aria-label="ฟังเสียง">🔊</button>' : ''}<button class="dlgX">✕</button>`;
+  d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div>${TTS_ON && FX.opts.voice ? '<button class="dlgTts" aria-label="ฟังเสียง">🔊</button>' : ''}<button class="dlgX">✕</button>`;
   d.querySelector('.dlgX').onclick = () => dialogClose();
   const tb = d.querySelector('.dlgTts'); if (tb) tb.onclick = e => { e.stopPropagation(); FX.play('click'); dlgSay(); };
   d.classList.remove('hasCh');
@@ -9706,13 +9706,23 @@ function staffHint(career) {
   return `<div class="jobbox">💬 อยากเป็น ${c.icon} <b>${c.name}</b>? คุยกับ <b>${esc(n?.name || 'เจ้าหน้าที่')}</b> ที่ยืนอยู่ข้างๆ เพื่อสมัครงาน</div>`;
 }
 // 🕵️ the detective's case notebook: every closed case with its clues (newest first)
-// 💼 every job's level + rank (worked ones first, from me.jh); tap a name to walk to where you apply
-function jobLvHtml() {
-  const h = new Map((me.jh || []).map(j => [j.c, j])), all = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || h.has(id)));
-  all.sort((x, y) => (h.get(y[0])?.L || 0) - (h.get(x[0])?.L || 0));
-  const rows = all.map(([id, c]) => { const j = h.get(id), st = G.stations.find(x => x.type === 'staff' && x.career === id)?.id || CAREER_TARGET[id] || c.where;
-    const nm = `<button class="jobGo" data-m='${JSON.stringify({ fn: 'guide', key: st })}'>${c.icon} ${esc(c.name)} 📍</button>${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}`;
-    return `<div class="item${j ? '' : ' off'}"><div class="nm">${nm}<small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div><span class="tag">${j ? 'Lv.' + j.L : '-'}</span></div>`; }).join('');
+// 💼 every job's level + rank (worked ones first, from me.jh); tap a name to walk to where you apply · ℹ️ = what the job does · own job: 📦 resign
+function jobLvHtml(p) {
+  const h = new Map((me.jh || []).map(j => [j.c, j])), stOf = id => STAFF.find(x => x.career === id && !x.keeper)?.st || G.stations.find(x => x.type === 'staff' && x.career === id)?.id || CAREER_TARGET[id] || G.careers[id]?.where;
+  const goBtn = (id, c) => `<button class="jobGo" data-m='${JSON.stringify({ fn: 'guide', key: stOf(id) })}'>${c.icon} ${esc(c.name)} 📍</button>`;
+  if (p.jinfo && G.careers[p.jinfo]) {   // ℹ️ one job: what you do, where to apply, what you need
+    const id = p.jinfo, c = G.careers[id], j = h.get(id), stf = STAFF.find(x => x.career === id && !x.keeper), where = STN(c.where);
+    const need = (c.need || []).map(l => `${licOk(l) ? '✅' : '❌'} ${esc(G.licenses[l]?.name || l)}`).join(' · ');
+    return `${B('‹ กลับ', { fn: 'mtab', set: { jinfo: '' } })}<div class="jobbox ok" style="margin-top:6px"><b style="font-size:16px">${goBtn(id, c)}</b>${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}<br><small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div>
+      <div class="secT">🛠️ ทำอะไรได้บ้าง</div><div class="sub" style="font-size:13px;line-height:1.55">${c.desc || '-'}</div>
+      <div class="secT">📍 สมัครที่ไหน</div><div class="sub">คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${esc(where?.label || '-')}</div>
+      ${need ? `<div class="secT">🪪 ต้องมี</div><div class="sub">${need}</div>` : ''}
+      <div class="grid2" style="margin-top:8px">${me.career === id ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : B('🚶 เดินไปสมัคร', { fn: 'guide', key: stOf(id) }, 'good')}</div>`;
+  }
+  const all = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || h.has(id)));
+  all.sort((x, y) => (y[0] === me.career) - (x[0] === me.career) || (h.get(y[0])?.L || 0) - (h.get(x[0])?.L || 0));
+  const rows = all.map(([id, c]) => { const j = h.get(id), mine = me.career === id;
+    return `<div class="item${j ? '' : ' off'}"><div class="nm">${goBtn(id, c)}${mine ? ' <span class="tag">ปัจจุบัน</span>' : ''}<small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div><div class="jobAct">${mine ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}${B('ℹ️ ดูข้อมูล', { fn: 'mtab', set: { jinfo: id } })}</div></div>`; }).join('');
   return `<div class="sub">เลเวลของทุกอาชีพที่เคยทำ · แตะชื่ออาชีพเพื่อเดินไปสมัคร</div><div class="list">${rows}</div>`;
 }
 function caseBook() {
@@ -9825,6 +9835,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10voiceoff', d: '10 ธ.ค.', items: ['💼 แอปงานย้ายออกจากมือถือแล้ว ไปอยู่ที่การ์ดข้อมูลผู้เล่น → แท็บอาชีพ: กด ℹ️ ดูข้อมูลว่าอาชีพทำอะไรได้บ้าง และลาออกได้จากตรงนั้น', '🔇 ปิด "เสียงพูดอัตโนมัติ" แล้ว NPC ไม่พูดเลย (ปุ่ม 🔊 ในกล่องคุยหายไปด้วย)', '🔵 แถบฟ้าภารกิจกลับมาแสดงข้อความ เวลา และปุ่ม ✕ แล้ว'] },
   { v: '2026-12-10ptabjobs', d: '10 ธ.ค.', items: ['💼 การ์ดข้อมูลผู้เล่นมีแท็บใหม่ "อาชีพ" (ต่อจากอุปกรณ์): ดูเลเวลและขั้นของทุกอาชีพ แตะชื่ออาชีพเพื่อเดินไปสมัครได้เลย'] },
   { v: '2026-12-10bugs2', d: '10 ธ.ค.', items: ['🩺 แถบภารกิจ (เช่นเคสหมอ) ชื่อยาวแล้วไม่บังเวลาที่เหลือและปุ่ม ✕ ยกเลิกอีก', '🖼️ เปลี่ยนรูปโปรไฟล์: รูปบางแบบที่เคยเปิดไม่ได้ ลองเปิดอีกทาง ถ้ายังไม่ได้จะบอกวิธีแก้'] },
   { v: '2026-12-10bedwait', d: '10 ธ.ค.', items: ['🛏️ นอนซ้ำเร็วไป: บอกชัดว่าทุกเตียงใช้เวลาพักร่วมกัน และนอนได้อีกกี่วินาที'] },
@@ -10347,7 +10358,8 @@ function lottoPanel() {
 }
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
-function ttsSay(t, v, quiet) { ttsAu?.pause(); const au = ttsAu = new Audio('api/tts?g=' + v.g + '&c=' + (v.c || '') + '&n=' + (v.n || 0) + '&t=' + encodeURIComponent(t)); au.preservesPitch = au.webkitPreservesPitch = au.mozPreservesPitch = false; au.playbackRate = v.r || 1; au.volume = Math.max(0, Math.min(1, +(FX.opts.vol ?? .9))); au.play().catch(() => quiet || toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); }
+function ttsSay(t, v, quiet) { ttsAu?.pause(); if (!FX.opts.voice || !FX.opts.sfx) return;   // 🔇 voice off in ⚙️ = NPCs never speak, not even from a stray tap on 🔊 (bug 10 Dec)
+  const au = ttsAu = new Audio('api/tts?g=' + v.g + '&c=' + (v.c || '') + '&n=' + (v.n || 0) + '&t=' + encodeURIComponent(t)); au.preservesPitch = au.webkitPreservesPitch = au.mozPreservesPitch = false; au.playbackRate = v.r || 1; au.volume = Math.max(0, Math.min(1, +(FX.opts.vol ?? .9))); au.play().catch(() => quiet || toast('เล่นเสียงไม่ได้ ลองใหม่อีกครั้ง', '🔊')); }
 document.addEventListener('click', e => { const b = e.target.closest?.('.ttsBtn'); if (b) ttsSay(b.dataset.tts, ttsVoice(STAFF.find(x => x.id === b.dataset.who))); });
 function dlgSay(quiet) {   // 🔊 in a talk box: the current line in the speaker's own voice
   const q = dlgQ; if (!q) return; const line = unmood(q.lines[q.i] || '').trim(); if (!line) return;
@@ -11355,8 +11367,8 @@ function renderPanel(p) {
           ${grid ? `<div class="sub">แตะเพื่อเลือก · อันที่มีกรอบทองคืออันที่โชว์อยู่</div><div class="shGrid">${grid.join('')}</div>` : `<div class="list">${achs || '<div class="sub">ยังไม่มีความสำเร็จ</div>'}</div>`}`;
       }
       const top3 = (sh.ach.length ? sh.ach.map(id => myAch.find(a => a.id === id)).filter(Boolean) : myAch).slice(0, 3);
-      const ptabs = `<div class="tabs pTabs">${B('🪪 ข้อมูล', { fn: 'mtab', set: { ptab: '' } }, p.ptab ? '' : 'primary')}${B('🛠️ อุปกรณ์', { fn: 'mtab', set: { ptab: 'gear' } }, p.ptab === 'gear' ? 'primary' : '')}${B('💼 อาชีพ', { fn: 'mtab', set: { ptab: 'jobs' } }, p.ptab === 'jobs' ? 'primary' : '')}</div>`;
-      if (p.ptab === 'jobs') return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}${jobLvHtml()}`;
+      const ptabs = `<div class="tabs pTabs">${B('🪪 ข้อมูล', { fn: 'mtab', set: { ptab: '' } }, p.ptab ? '' : 'primary')}${B('🛠️ อุปกรณ์', { fn: 'mtab', set: { ptab: 'gear' } }, p.ptab === 'gear' ? 'primary' : '')}${B('💼 อาชีพ', { fn: 'mtab', set: { ptab: 'jobs', jinfo: '' } }, p.ptab === 'jobs' ? 'primary' : '')}</div>`;
+      if (p.ptab === 'jobs') return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}${jobLvHtml(p)}`;
       if (p.ptab === 'gear') {   // 🛠️ every tool as a level bar (grey = not reached yet), + walks to the tool shop
         const bestG = {}, MX = (G.gear?.cost?.length || 13) - 1;
         for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }
@@ -11735,7 +11747,7 @@ const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' r
   ['แอป', ['งาน', 'เควสต์', 'โทรศัพท์', 'จดหมาย', 'เพื่อน', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'ตู้ปลา', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แนวนอน', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
 const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'การเงิน', 'แจ้งบั๊ก', 'ชวนเพื่อน'];
-const PH_OUT = new Set(['สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
+const PH_OUT = new Set(['งาน', 'สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const HAM_IC = { 'การเงิน': '💸', 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
 const hamSaved = () => { try { const v = JSON.parse(localStorage.getItem('lt_ham2') || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } };

@@ -3363,3 +3363,4 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 #misChip:not(.hidden){display:flex;align-items:center;gap:2px}#misChip .mcL{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#misChip .mcT{flex:none;font-weight:700;white-space:nowrap}#misChip .chipX{flex:none;margin-left:4px}
 /* 💼 profile → อาชีพ tab: the job name is a button that walks you to where you apply */
 .jobGo{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--acc,#2a6fb0);text-decoration:underline dotted;cursor:pointer;box-shadow:none;min-height:0}.list .item.off{opacity:.6}
+.jobAct{display:flex;gap:4px;flex:none;align-items:center}.jobAct button{padding:4px 8px;font-size:12px;min-height:0}
