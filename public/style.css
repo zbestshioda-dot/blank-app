@@ -3217,3 +3217,6 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
   .hatchPop>div{max-height:94vh;max-height:94dvh;overflow:auto;padding:8px 18px;gap:2px}
   .hatchPop canvas,.hatchPop .nbEggPic,.hatchPop>div>img:first-child{width:64px!important;height:64px!important}.nbCard button{margin-top:4px}
 }
+/* 10 Dec: smaller top-left stats card (money + bars + status under EXP) */
+#card.v2 .sTop{zoom:.82}
+#card.v2 .sInfo #statusBox{margin-top:3px!important}
