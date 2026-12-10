@@ -9353,10 +9353,10 @@ function payBanner() {
   el.querySelector('.pbGo').onclick = () => { close(); FN.openTopup(); };
   document.body.appendChild(el); ppStart();
 }
-function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎500 a day; the server checks)
+function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎100 a day; the server checks)
   const g = me?.gems || 0;
-  return `<div class="item swapBox"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎500</small>
-    <div class="swapG">${[10, 50, 100, 500].map(n => B(`💎${n}<small>${money(n * 500)}</small>`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
+  return `<div class="item swapBox"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎100</small>
+    <div class="swapG">${[10, 50, 100].map(n => B(`💎${n}<small>${money(n * 500)}</small>`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
 }
 function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
   if (!R.vip) return ''; const paid = R.paid || 0, lv = R.vip.filter(t => paid >= t.thb).length, nx = R.vip[lv];
@@ -9811,6 +9811,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10gemcap', d: '10 ธ.ค.', items: ['💱 แลกเพชรเป็นเงินได้วันละไม่เกิน 💎100 (1💎 = 500 LC เท่าเดิม) กันเงินล้นเมือง'] },
   { v: '2026-12-10sec1', d: '10 ธ.ค.', items: ['🛡️ ปิดช่องโหว่ความปลอดภัย: ห้ามตั้งชื่อซ้ำกับชื่อบัญชีแอดมิน'] },
   { v: '2026-12-10treefix', d: '10 ธ.ค.', items: ['🌳 แก้ต้นไม้บนมือถือยังเป็นภาพเก่า ตอนนี้เห็นต้นไม้ใหม่แล้ว'] },
   { v: '2026-12-10cozy1', d: '10 ธ.ค.', items: ['🌳 ต้นไม้ พุ่มไม้ และพื้นทั้งเมืองเปลี่ยนเป็นภาพใหม่ สไตล์ cozy ละมุนตา', '🏆 อันดับเศรษฐีเหลือแต่ผู้เล่นจริง ไม่มีบอทแล้ว', '👽 ชาวเมืองที่เดินเล่น (ไม่มีชื่อบนหัว) ใส่ชุดเอเลี่ยนสีเขียว/ม่วง'] },

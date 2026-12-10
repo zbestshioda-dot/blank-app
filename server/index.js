@@ -7624,7 +7624,7 @@ function dailyLogin(a) {
   return { streak: a.loginStreak, reward, gems, table: LOGIN_BONUS, days: a.loginDays, big, login: loginView(a) };
 }
 // achievements: each one has a cash reward by rarity, collected from the achievements page
-const GEM_RATE = 500, GEM_DAY = 500;   // 💎 → ฿ exchange
+const GEM_RATE = 500, GEM_DAY = 100;   // 💎 → ฿ exchange
 const ACH_GEMS = [0, 5, 7, 10, 12, 15, 15, 20];   // achievements pay 💎 diamonds by rarity (no cash)
 function achClaim(a, id) {
   const got = a.achGot || [], todo = (a.ach || []).filter(x => !got.includes(x) && (id === 'all' || x === id));
