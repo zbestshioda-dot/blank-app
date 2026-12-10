@@ -3194,3 +3194,15 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 }
 }
 .lbEm{font-size:24px;line-height:36px;text-align:center}.lbGrid .fbook:not(.got) .lbEm{filter:brightness(0) opacity(.28)}
+
+#cuBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 222px);transform:translateX(-50%);max-width:calc(100vw - 24px);z-index:8;display:flex;align-items:center;gap:7px;padding:4px 11px 4px 6px;border-radius:11px;background:rgba(20,16,40,.9);border:2px solid #b48cff;color:#fff;cursor:pointer}
+#cuBar b{display:block;font-size:14px;text-shadow:0 2px 0 #000}#cuBar small{display:block;font-size:11px;opacity:.92}
+#cuBar.warn{border-color:#ff4a3a;animation:znPulse 1s infinite}
+#cuSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#cuSheet .cuPaper{max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow:auto;background:#fbf3dc;color:#3a2a14;border-radius:10px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:2px solid #c9a86a;font-size:14px;line-height:1.5}
+#cuSheet .t{font-size:18px;font-weight:700;text-align:center;margin-bottom:8px}#cuSheet p{margin:8px 0}
+#cuSheet .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+#cuSheet .cuVL{display:flex;flex-direction:column;gap:6px}#cuSheet .cuVL button{text-align:left}
+/* 👀 see-through HUD boxes (user ask 10 Dec): the town shows behind the stats, quests, story line, news bar and chat button */
+html body.royal #hud #card.v2 .sInfo,html body.royal #hud #card.v2 #qBox,html body.royal #hud #card.v2 #msLine,html body.royal #hud #card.v2 #qline,html body.royal #hud #ticker,html body.royal #eventBar,html body.royal #hud #cbOpen#cbOpen{
+  background:linear-gradient(rgba(44,60,94,.55),rgba(24,34,58,.55))!important;text-shadow:0 1px 2px #000!important}

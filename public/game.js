@@ -1198,6 +1198,7 @@ function handle(m) {
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
+    case 'cu': case 'curole': case 'cureveal': cuMsg(m); break;
     case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'myspic': mySPic = m.pic || ''; if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -2983,7 +2984,7 @@ function draw(t) {
       ctx.restore();
     } }]);
   }
-  if (A?.id === 'town') xtraEnts(ents, vis);
+  if (A?.id === 'town') { xtraEnts(ents, vis); cuEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
@@ -4224,6 +4225,68 @@ function wwMsg(m) {
   WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) };
   if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000); }
   if (m.ph === 'on' && was === 'warn' && m.me === 'alive') wwCard(`<div style="font-size:56px">🐺</div><b>${esc(m.wname)} คือหมาป่า!</b><p>วิ่งหนีอย่าให้โดนตัว รอดถึงเช้า = ได้รางวัลเต็ม</p>`, 'warn', 3000);
+}
+// 🕵️ ใครคือคนร้าย (server/culprit.js): rules paper, role card, bar, vote list, 💎/🧩 on the map
+let CU = { ph: 'off' }, cuSkip = 0, cuRead = 0;
+const CU_RULES = `<div class="t">📜 ใครคือคนร้าย — กติกา</div>
+<p><b>🎭 บทของคุณ</b><br>• ตอนเริ่ม ทุกคนได้การ์ดลับ 1 ใบ เห็นแค่ตัวเอง<br>• 🔍 ชาวเมือง (คนส่วนใหญ่) / 🤫 คนร้าย (1 คน ต่อผู้เล่นทุก 10 คน)<br>• พูดอะไรก็ได้ คนร้ายโกหกได้!</p>
+<p><b>⏱ เล่น 3 รอบ</b> · รอบละ 5 นาที + โหวต 30 วินาที</p>
+<p><b>🔍 ถ้าคุณเป็นชาวเมือง</b><br>1. เดินเก็บเบาะแส 🧩 ที่เรืองแสงทั่วเมือง เช่น "คนร้ายมีอาชีพตำรวจ"<br>2. เห็น 👀 "มีคนทำอะไรแปลก ๆ ใกล้คุณ" = คนร้ายอยู่ใกล้!<br>3. ตอนโหวต คุยกันในแชท แล้วโหวตคนที่สงสัยที่สุด</p>
+<p><b>🤫 ถ้าคุณเป็นคนร้าย</b><br>1. ไปยืนนิ่งที่ 💎 3 วินาที = ขโมยได้ 1 ชิ้น<br>2. ระวัง! คนที่อยู่ใกล้ 3 ช่องจะรู้ว่ามีคนทำอะไรแปลก ๆ<br>3. ทำตัวเนียน เก็บเบาะแสเหมือนชาวเมือง และโหวตคนอื่นเบี่ยงความสงสัย</p>
+<p><b>🗳️ การโหวต</b><br>• โหวตได้รอบละ 1 ครั้ง · โหวตตัวเองไม่ได้ · ไม่โหวตก็ได้<br>• คนได้โหวตมากสุดโดนจับ แล้วเฉลยทันทีว่าใช่คนร้ายไหม<br>• คะแนนเท่ากัน = ไม่มีใครโดนจับ<br>• คนโดนจับออกจากเกม แต่ดูต่อได้ (ห้ามบอกใบ้!)</p>
+<p><b>🏆 ใครชนะ</b><br>• 🔍 ชาวเมือง: จับคนร้ายได้ครบ<br>• 🤫 คนร้าย: รอดครบ 3 รอบ หรือขโมยครบ 💎 5 ชิ้น หรือชาวเมืองเหลือเท่าคนร้าย</p>
+<p><b>🎁 รางวัล</b> (ส่งทางจดหมาย ✉️)<br>• ชาวเมืองชนะ 300 LC · คนร้ายชนะ 800 LC<br>• โหวตถูกตัวคนร้าย +100 LC ต่อครั้ง<br>• ฝั่งแพ้ 80 LC (ต้องเก็บเบาะแสหรือขโมยได้อย่างน้อย 1)<br>• รับรางวัลได้วันละ 1 เกม</p>
+<p><b>⚠️ ห้าม</b><br>• ใช้หลายบัญชีเล่นเกมเดียวกัน<br>• ออกเกมกลางคัน = ไม่ได้รางวัล</p>`;
+function cuSheet(html, btns) {
+  $('#cuSheet')?.remove();
+  const d = document.createElement('div'); d.id = 'cuSheet';
+  d.innerHTML = `<div class="cuPaper">${html}<div class="btns"></div></div>`;
+  for (const [label, cls, fn] of btns) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => { FX.play('click'); d.remove(); fn?.(); }; d.querySelector('.btns').appendChild(b); }
+  document.body.appendChild(d); if (joy) joyEnd(); keysUp();
+}
+const cuRules = (join) => cuSheet(CU_RULES, join ? [['อ่านแล้ว เข้าใจ ✅ เข้าร่วม', 'primary', () => { cuRead = 1; cuSkip = 0; send({ t: 'cujoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { cuSkip = 1; send({ t: 'cujoin', ok: 0 }); }]] : [['ปิด', 'primary']]);
+function cuNotes() {
+  const n = CU.notes || [];
+  cuSheet(`<div class="t">🧩 เบาะแสของคุณ</div>${n.length ? n.map(s => `<p>• ${esc(s)}</p>`).join('') : '<p>ยังไม่มีเบาะแส เดินเก็บ 🧩 ที่เรืองแสงในเมือง</p>'}<p><small>💎 ถูกขโมยแล้ว ${CU.stolen || 0}/${CU.need || 5}</small></p>`, [['📜 ดูกติกา', '', () => cuRules(0)], ['ปิด', 'primary']]);
+}
+function cuVote() {
+  const L = (CU.players || []).filter(([id]) => id !== myId);
+  cuSheet(`<div class="t">🗳️ โหวตจับคนร้าย (รอบ ${CU.round}/${CU.rounds})</div><p><small>โหวตได้ครั้งเดียว · ไม่โหวตก็ได้ · คะแนนเท่ากัน = ไม่มีใครโดนจับ</small></p><div class="cuVL"></div>`, [['ยังไม่โหวต', '']]);
+  const box = $('#cuSheet .cuVL');
+  for (const [id, nm] of L) { const b = document.createElement('button'); b.textContent = `🫵 ${nm}${(CU.mates || []).includes(id) ? ' 🤫' : ''}`; b.className = CU.vote === id ? 'good' : ''; b.disabled = !!CU.vote;
+    b.onclick = () => { FX.play('click'); send({ t: 'cuvote', id }); $('#cuSheet')?.remove(); }; box.appendChild(b); }
+}
+function cuMsg(m) {
+  if (m.t === 'curole') { FX.play('alarm'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); return wwCard(m.crook ? `<div style="font-size:60px">🤫</div><b>คุณคือคนร้าย!</b><p>ไปยืนนิ่งที่ 💎 3 วินาทีเพื่อขโมย อย่าให้ใครจับได้${m.n > 1 ? ` (มีคนร้าย ${m.n} คน เพื่อนมี 🤫 ในรายชื่อโหวต)` : ''}</p>` : `<div style="font-size:60px">🔍</div><b>คุณคือชาวเมือง</b><p>เก็บเบาะแส 🧩 แล้วโหวตจับคนร้ายให้ได้ (มีคนร้าย ${m.n} คน)</p>`, '', 5000); }
+  if (m.t === 'cureveal') { FX.play(m.crook ? 'levelup' : 'fail'); return wwCard(`<div style="font-size:52px">${m.crook ? '🚔' : '😱'}</div><b>${esc(m.txt)}</b>`, '', 3500); }
+  const was = CU.ph; CU = { ...m, endT: performance.now() + (m.left || 0) };
+  if (m.ph === 'warn' && was !== 'warn' && !me?.guest) { cuSkip = 0; FX.play('alarm'); cuRules(1); }
+  if (m.ph === 'vote' && was !== 'vote' && m.me && m.me !== 'out') { FX.play('alarm'); cuVote(); }
+  if (m.ph === 'off' && was !== 'off') { $('#cuSheet')?.remove(); if (m.fin) { const won = (m.fin.w === 'crook') === (m.fin.mine === 'crook'); FX.play(won ? 'levelup' : 'chime'); cuSheet(`<div class="t">${won ? '🎉 ฝั่งคุณชนะ!' : '😢 ฝั่งคุณแพ้'}</div><p>${esc(m.fin.txt)}</p><p><small>รางวัลส่งไปที่จดหมาย ✉️</small></p>`, [['ปิด', 'primary']]); } }
+  cuHud();
+}
+function cuHud() {
+  let el = $('#cuBar');
+  if (CU.ph === 'off' || (CU.ph === 'warn' && cuSkip && !CU.joined) || (CU.ph !== 'warn' && !CU.me)) { el?.classList.add('hidden'); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'cuBar'; document.body.appendChild(el); el.onclick = () => { FX.play('click'); CU.ph === 'warn' ? cuRules(!CU.joined) : CU.ph === 'vote' && CU.me !== 'out' && !CU.vote ? cuVote() : cuNotes(); }; }
+  const left = Math.max(0, Math.ceil((CU.endT - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const title = CU.ph === 'warn' ? `ใครคือคนร้าย เริ่มใน ${mm}` : CU.ph === 'vote' ? `🗳️ โหวต! ${mm}` : `รอบ ${CU.round}/${CU.rounds} · ${mm}`;
+  const sub = CU.ph === 'warn' ? (CU.joined ? `✅ เข้าร่วมแล้ว (${CU.nj} คน) · แตะดูกติกา` : 'แตะเพื่ออ่านกติกาและเข้าร่วม') : CU.me === 'out' ? '👻 คุณโดนจับแล้ว ดูต่อได้ ห้ามบอกใบ้' :
+    `${CU.me === 'crook' ? '🤫 คุณคือคนร้าย' : '🔍 คุณคือชาวเมือง'} · 💎 ${CU.stolen}/${CU.need} · 🧩 ${(CU.notes || []).length} · แตะดู${CU.ph === 'vote' && !CU.vote ? 'รายชื่อโหวต' : 'เบาะแส'}`;
+  el.classList.remove('hidden'); el.classList.toggle('warn', CU.ph === 'vote');
+  el.innerHTML = `<span style="font-size:22px">🕵️</span><div><b>${title}</b><small>${esc(sub)}</small></div>`;
+}
+setInterval(() => { if (CU.ph !== 'off') cuHud(); }, 500);
+function cuEnts(ents, vis) {
+  if (CU.ph !== 'play' || !CU.me) return;
+  for (const [x, y] of CU.gems || []) if (vis(x, y, 2)) ents.push([y, 41, { draw(X, Y, t) { cuMark(x * TS + X, y * TS + Y, t, '💎', '#5fd3ff'); } }]);
+  for (const [x, y] of CU.clues || []) if (vis(x, y, 2)) ents.push([y, 41, { draw(X, Y, t) { cuMark(x * TS + X, y * TS + Y, t, '🧩', '#ffd24a'); } }]);
+}
+function cuMark(cx, cy, t, em, col) {
+  const b = Math.sin(t / 300 + cx) * TS * .06;
+  ctx.save(); ctx.globalAlpha = .35 + .2 * Math.sin(t / 250); ctx.fillStyle = col;
+  ctx.beginPath(); ctx.ellipse(cx, cy, TS * .42, TS * .2, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.font = `${Math.round(TS * .62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(em, cx, cy - TS * .45 + b); ctx.restore();
 }
 function wwHud(el) {
   if ((WW.ph === 'warn' && wwSkip && !WW.joined) || (WW.ph === 'on' && WW.me === 'out' && !specId)) { el.classList.add('hidden'); return; }
@@ -9689,6 +9752,8 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10culprit1', d: '10 ธ.ค.', items: ['🕵️ ใหม่! เกม "ใครคือคนร้าย" อังคาร/ศุกร์ 3 ทุ่ม: มีคนร้ายแฝงอยู่ในหมู่ผู้เล่น เก็บเบาะแส 🧩 แล้วโหวตจับให้ได้', '🤫 ถ้าได้เป็นคนร้าย แอบยืนขโมย 💎 ให้รอดครบ 3 รอบ รับ 800 LC', '📜 อ่านกติกาก่อนเล่นได้ทุกเมื่อ แตะแถบ 🕵️ บนจอ'] },
+  { v: '2026-12-10hudsee1', d: '10 ธ.ค.', items: ['👀 กล่องค่าพลัง เควสต์ การ์ดสาย 99 ป้ายข่าว และปุ่มแชท โปร่งใสขึ้น มองเห็นเมืองข้างหลังได้'] },
   { v: '2026-12-10shadow1', d: '10 ธ.ค.', items: ['🔐 จดหมายจากเงา (มีภาพเงา จดหมาย และกระดานสืบสวน)! ถอดรหัสอีโมจิ ตามไปที่เกิดเหตุ แล้วสรุปเองว่าใคร ทำไม อย่างไร (รับที่ผู้กองเดช · ทุกอาชีพเล่นได้)', '🎭 สรุปผิดได้ไม่มี Game Over... แต่เงาจะจำ จดหมายฉบับต่อไปยากขึ้นและค่าจ้างสูงขึ้น', '🧠 ทุกคนได้คดีไม่เหมือนกัน ก๊อปคำตอบเพื่อนไม่ได้'] },
   { v: '2026-12-10sherlock1', d: '10 ธ.ค.', items: ['🔍 นักสืบสังเกตผู้ต้องสงสัยแบบเชอร์ล็อกได้แล้ว! ร่องรอยบนตัวบอกว่าไปไหนมาจริง จับโกหกเอง', '🎩 ชี้ตัวถูกโดยไม่ใช้กล้องวงจรปิด ได้ค่าจ้างเพิ่ม +20%'] },
   { v: '2026-12-10en1', d: '10 ธ.ค.', items: ['🌐 โหมดภาษาอังกฤษ: แปลข้อความที่ยังขาดเพิ่ม 37 จุด (ถ้ำ เหมือง อัปเกรดอุปกรณ์ ครัว เลือกตั้งนายก)'] },
@@ -11339,6 +11404,7 @@ function renderPanel(p) {
           <div class="setRow"><span><b>🏷️ ซ่อนสีชื่อแอดมินบนหัว</b><small>ป้ายชื่อบนหัวเป็นแบบธรรมดา ไม่มีสีรุ้ง/มงกุฎ (คนอื่นก็เห็นแบบนี้) · ชื่อในแชทยังเป็นสีพิเศษ</small></span>${B(g.plain ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'plain' }, g.plain ? 'primary' : '')}</div>`,
         event: `<div class="secT">🧪 ทดสอบอีเวนต์</div><div class="setRow"><span><b>🏆 แข่งตกปลา</b><small>ปกติเริ่มเองทุกวัน 20:00 (15 นาที) · กดเพื่อเริ่มตอนนี้ หรือกดอีกครั้งเพื่อจบและส่งรางวัล</small></span>${B(FCS.on ? 'จบ' : 'เริ่ม', { fn: 'god', op: 'fishcomp' }, FCS.on ? 'bad' : 'primary')}</div>
           <div class="setRow"><span><b>🌧️ ให้ฝนตก</b><small>ฝนตก 4 นาที (ทดสอบร่ม/พืช) กดอีกครั้งเพื่อหยุด</small></span>${B(wd?.ev?.id === 'rain' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'rain' }, wd?.ev?.id === 'rain' ? 'bad' : '')}</div>
+          <div class="setRow"><span><b>🕵️ ทดสอบใครคือคนร้าย</b><small>เริ่มเลย (เตือน 20 วิ · รอบละ 1.5 นาที · 2 คนก็เล่นได้) กดอีกครั้งเพื่อหยุด</small></span>${B(CU.ph !== 'off' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'culprit' }, CU.ph !== 'off' ? 'bad' : '')}</div>
           <div class="setRow"><span><b>🐺 ทดสอบคืนหมาป่า</b><small>เริ่มเลยตอนนี้ (เตือน 10 วิ · ยาว 2.5 นาที) กดอีกครั้งเพื่อหยุด</small></span>${B(WW.ph !== 'off' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'werewolf' }, WW.ph !== 'off' ? 'bad' : '')}</div>
           <div class="setRow"><span><b>🎉 ทดสอบเทศกาล</b><small>เปิดให้ทุกคนเห็น 10 นาที (ของขวัญได้เฉพาะแอดมิน) กดอีกครั้งเพื่อปิด</small></span>${B('🎆 ปีใหม่', { fn: 'god', op: 'fest', id: 'newyear' }, wd?.fest?.id === 'newyear' ? 'good' : '')}${B('🧧 ตรุษจีน', { fn: 'god', op: 'fest', id: 'cny' }, wd?.fest?.id === 'cny' ? 'good' : '')}${B('💘 วาเลนไทน์', { fn: 'god', op: 'fest', id: 'valentine' }, wd?.fest?.id === 'valentine' ? 'good' : '')}</div>
           <div class="setRow"><span><b>🧟 ทดสอบคืนปล่อยผี</b><small>เริ่มเลยตอนนี้ (เตือน 15 วิ · ยาว 2.5 นาที) กดอีกครั้งเพื่อหยุด</small></span>${B(ZN.ph !== 'off' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'zombie' }, ZN.ph !== 'off' ? 'bad' : '')}</div>
@@ -14211,6 +14277,7 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
+window.__ltCu = { send: o => send(o), cu: () => CU, me: () => me, pos: () => [...P.values()].map(p => [p.id, p.x, p.y]) };   // 🧪 tools: culprit playtest
 window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
     g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);

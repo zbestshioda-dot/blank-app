@@ -1511,7 +1511,7 @@ function riftFinish(won) {
 // 📅 big town events never overlap: one waits (up to its 30-min window) while another runs or the 20:00 fishing cup is about to start
 function evBusy(me) {
   const th = new Date(now() + 7 * 3600e3), mins = th.getUTCHours() * 60 + th.getUTCMinutes(), cup = FC.hour * 60;
-  return !!(fc || rift?.on && me !== 'rift' || zn && me !== 'zn' || ww && me !== 'ww' || me !== 'rift' && mins >= cup - 8 && mins < cup);
+  return !!(fc || rift?.on && me !== 'rift' || zn && me !== 'zn' || ww && me !== 'ww' || cu && me !== 'cu' || me !== 'rift' && mins >= cup - 8 && mins < cup);
 }
 function riftTick() {
   if (rift && rift.on && now() >= rift.endAt) return riftFinish(false);
@@ -2494,6 +2494,106 @@ function wwTick() {
   else if (t % 1000 < 250) { for (const id of ww.wolves) if ((ww.sk.get(id)?.sniffUntil || 0) > t) { const o = online.get(id); if (o) send(o, wwState(o)); } }
 }
 setInterval(() => { try { if (online.size || ww) wwTick(); } catch (e) { console.error('wwTick', e); } }, 250).unref?.();
+// 🕵️ ใครคือคนร้าย: rules in server/culprit.js; here only timers, sends, toasts, mail
+const CUL = require('./culprit'), CUR = CUL.CU;
+let cu = null, cuKey = '';
+function cuState(a) {
+  if (!cu) return { t: 'cu', ph: 'off' };
+  const me = cu.alive.has(a.id) ? (cu.crooks.has(a.id) ? 'crook' : 'town') : cu.out.has(a.id) ? 'out' : '';
+  return { t: 'cu', ph: cu.ph, left: Math.max(0, cu.end - now()), round: cu.round, rounds: CUR.rounds, joined: cu.joined.has(a.id) ? 1 : 0, nj: cu.joined.size, me,
+    stolen: cu.stolen, need: CUR.gems, gems: me ? cu.gems.filter(g => !g.gone).map(g => [g.x, g.y]) : [], clues: me && me !== 'out' ? cu.clues.filter(c => !c.got.has(a.id)).map(c => [c.x, c.y]) : [],
+    players: me ? [...cu.alive].map(id => [id, online.get(id)?.name || '?']) : [], notes: cu.notes.get(a.id) || [], vote: cu.votes.get(a.id) || 0, mates: me === 'crook' ? [...cu.crooks] : [] };
+}
+function cuSendAll() { for (const o of online.values()) send(o, cuState(o)); }
+function cuStart(test) {
+  cu = { ph: 'warn', end: now() + (test ? 20e3 : CUR.warn), test, joined: new Set(), alive: new Set(), crooks: new Set(), allCrooks: new Set(), out: new Set(), all: new Set(),
+    round: 0, stolen: 0, gems: [], clues: [], votes: new Map(), hits: new Map(), did: new Set(), notes: new Map(), still: new Map() };
+  feed('🕵️ ใครคือคนร้าย! มีคนร้ายแฝงตัวอยู่ในเมือง กดเข้าร่วมภายใน 3 นาที');
+  for (const o of online.values()) toast(o, '🕵️ เกม "ใครคือคนร้าย" กำลังจะเริ่ม! อ่านกติกาแล้วกดเข้าร่วม', '🕵️');
+  cuSendAll();
+}
+function cuRound(t) {
+  cu.round++; cu.ph = 'play'; cu.end = t + (cu.test ? 90e3 : CUR.round); cu.votes.clear();
+  const tiles = walkableIn('town').filter(([x, y]) => !D.roomAt(x + .5, y + .5));
+  cu.gems = CUL.spread(tiles, CUR.spots); cu.clues = CUL.spread(tiles, CUR.clues, Math.random, 4).map(c => ({ ...c, got: new Set() }));
+  if (cu.test) for (const id of cu.alive) { const o = online.get(id), g = standNear('town', o.x, o.y + 2), c = standNear('town', o.x, o.y - 2); if (g) cu.gems.push({ x: g[0], y: g[1] }); if (c) cu.clues.push({ x: c[0], y: c[1], got: new Set() }); }   // 🧪 admin test: one 💎 + 🧩 right beside each player
+  feed(`🕵️ รอบ ${cu.round}/${CUR.rounds} เริ่มแล้ว! ชาวเมืองเก็บเบาะแส 🧩 · คนร้ายแอบขโมย 💎`);
+  cuSendAll();
+}
+function cuBegin(t) {
+  for (const id of cu.joined) { const o = online.get(id); if (o?.ws && !o.down && !hidden(o)) { wwBringOut(o); cu.alive.add(id); } }
+  if (cu.alive.size < (cu.test ? 2 : CUR.min)) { feed(`🕵️ คนเข้าร่วมไม่ถึง ${CUR.min} คน ยกเลิกเกมคืนนี้`); return cuEnd(''); }
+  for (const id of CUL.pickCrooks([...cu.alive])) { cu.crooks.add(id); cu.allCrooks.add(id); }
+  cu.all = new Set(cu.alive);
+  for (const id of cu.alive) send(online.get(id), { t: 'curole', crook: cu.crooks.has(id) ? 1 : 0, n: cu.crooks.size });
+  cuRound(t);
+}
+function cuClue(o, c) {
+  c.got.add(o.id); cu.did.add(o.id);
+  const cr = [...cu.crooks].map(id => online.get(id)).filter(Boolean); if (!cr.length) return;
+  const txt = CUL.clueText(pick(cr), pick(CUL.KINDS), D.SPAWN, k => D.CAREERS[k]?.name || 'ว่างงาน');
+  cu.notes.set(o.id, [...(cu.notes.get(o.id) || []), txt]);
+  toast(o, '🧩 เบาะแส: ' + txt, '🧩'); send(o, cuState(o));
+}
+function cuSteal(o, g) {
+  g.gone = 1; cu.stolen++; cu.did.add(o.id);
+  toast(o, `💎 ขโมยสำเร็จ! (${cu.stolen}/${CUR.gems})`, '🤫');
+  for (const id of cu.all) { const q = online.get(id); if (!q || q === o) continue;
+    toast(q, cu.alive.has(id) && Math.hypot(q.x - o.x, q.y - o.y) <= CUR.see ? '👀 มีคนทำอะไรแปลก ๆ ใกล้คุณ!' : `🚨 ของมีค่าหายไปแถว${CUL.side(g, D.SPAWN)}ของน้ำพุ! (${cu.stolen}/${CUR.gems})`, cu.alive.has(id) && Math.hypot(q.x - o.x, q.y - o.y) <= CUR.see ? '👀' : '🚨'); }
+  const w = CUL.winner(cu.crooks, cu.stolen, cu.round, false, cu.test ? 99 : cu.alive.size);
+  if (w) return cuEnd(w);
+  cuSendAll();
+}
+function cuVoteEnd(t) {
+  const id = CUL.tally(cu.votes, cu.alive), was = cu.crooks.has(id), nm = online.get(id)?.name || '?';
+  for (const [v, tg] of cu.votes) if (cu.crooks.has(tg)) cu.hits.set(v, (cu.hits.get(v) || 0) + 1);
+  if (id) { cu.alive.delete(id); cu.crooks.delete(id); cu.out.add(id); }
+  const txt = id ? `🗳️ ${nm} โดนจับ... ${was ? 'เป็นคนร้ายจริง! 🎉' : 'เป็นชาวเมืองบริสุทธิ์ 😱'}` : '🗳️ คะแนนเท่ากันหรือไม่มีใครโหวต ไม่มีใครโดนจับ';
+  feed(txt);
+  for (const q of cu.all) { const o = online.get(q); if (o) send(o, { t: 'cureveal', txt, crook: was ? 1 : 0 }); }
+  const w = CUL.winner(cu.crooks, cu.stolen, cu.round, true, cu.test ? 99 : cu.alive.size);
+  if (w) return cuEnd(w);
+  cuRound(t);
+}
+function cuEnd(w) {
+  const was = cu; cu = null; let fin = null;
+  if (w) {
+    const day = dayKey(), names = [...was.allCrooks].map(id => online.get(id)?.name || '?').join(', ');
+    for (const id of was.all) {
+      const o = online.get(id); if (!o) continue;   // left mid-game: no prize
+      const crook = was.allCrooks.has(id), won = (w === 'crook') === crook, v = CUL.prize(crook, won, was.did.has(id), was.hits.get(id) || 0, o.cul?.day === day);
+      o.cul = { ...(o.cul || {}), g: (o.cul?.g || 0) + 1, w: (o.cul?.w || 0) + (won ? 1 : 0), ...(v ? { day } : {}) }; o.sd = true; dirty = true;
+      if (v) sysMail(o, `🕵️ ใครคือคนร้าย: ${won ? 'ฝั่งคุณชนะ! 🎉' : 'ฝั่งคุณแพ้'}\n\nคนร้ายคือ ${names}\nรางวัล ${money(v)}`, { money: v });
+    }
+    const txt = w === 'town' ? `🎉 ชาวเมืองชนะ! จับคนร้ายได้ครบ: ${names}` : `🤫 คนร้ายชนะ! ${names} รอดไปได้ (ขโมย 💎 ${was.stolen})`;
+    feed(txt); fin = { w, txt };
+  }
+  for (const o of online.values()) send(o, { t: 'cu', ph: 'off', ...(fin && was.all.has(o.id) ? { fin: { ...fin, mine: was.allCrooks.has(o.id) ? 'crook' : 'town' } } : {}) });
+}
+function cuTick() {
+  const t = now();
+  if (!cu) {
+    const th = new Date(t + 7 * 3600e3), key = dayKey();
+    if (CUR.days.includes(th.getUTCDay()) && th.getUTCHours() === CUR.hour && th.getUTCMinutes() < 5 && cuKey !== key && !evBusy('cu')) { cuKey = key; cuStart(false); }
+    return;
+  }
+  if (cu.ph === 'warn') { if (t >= cu.end) cuBegin(t); else if (t % 3000 < 500) cuSendAll(); return; }
+  for (const id of [...cu.alive]) { const o = online.get(id); if (!o?.ws) { cu.alive.delete(id); cu.crooks.delete(id); cu.all.delete(id); } }   // left the game
+  const w0 = CUL.winner(cu.crooks, cu.stolen, cu.round, false, cu.test ? 99 : cu.alive.size); if (w0) return cuEnd(w0);
+  if (cu.ph === 'play') {
+    for (const id of cu.alive) {
+      const o = online.get(id); if (areaId(o) !== 'town' || D.roomAt(o.x, o.y)) wwBringOut(o);
+      for (const c of cu.clues) if (!c.got.has(id) && Math.hypot(o.x - c.x, o.y - c.y) < CUR.reach) cuClue(o, c);
+      if (!cu.crooks.has(id)) continue;
+      const s = cu.still.get(id);
+      if (!s || s.x !== o.x || s.y !== o.y) cu.still.set(id, { x: o.x, y: o.y, t });
+      else if (t - s.t >= CUR.still) { const g = cu.gems.find(g => !g.gone && Math.hypot(o.x - g.x, o.y - g.y) < CUR.reach); if (g) { s.t = t; cuSteal(o, g); if (!cu) return; } }
+    }
+    if (t >= cu.end) { cu.ph = 'vote'; cu.end = t + CUR.vote; feed(`🗳️ หมดเวลารอบ ${cu.round}! โหวตจับคนร้าย 30 วินาที`); cuSendAll(); return; }
+  } else if (cu.ph === 'vote' && t >= cu.end) return cuVoteEnd(t);
+  if (t % 3000 < 500) cuSendAll();
+}
+setInterval(() => { try { if (online.size || cu) cuTick(); } catch (e) { console.error('cuTick', e); } }, 500).unref?.();
 // 🔔 lifebook notifications: kept on the account (players who are away see them next time), newest first
 // 🔔 push to everyone who turned notifications on and is not in the game right now
 function pushAll(title, body, tag) { for (const o of accounts.values()) if (o.push?.length && !o.ws) PUSH.send(o, title, body, { tag }); }
@@ -3019,7 +3119,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -7626,6 +7726,8 @@ function onMessage0(ws, raw) {
   switch (m.t) {
     case 'p': return move(a, m);
     case 'znjoin': { if (!zn || zn.ph !== 'warn') return; if (m.ok) { zn.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนปล่อยผีแล้ว! ออกมารอนอกอาคารเลย', '🧟'); } else { zn.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนปล่อยผีรอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return znSendAll(); }
+    case 'cujoin': { if (!cu || cu.ph !== 'warn' || a.guest) return; if (m.ok) { cu.joined.add(a.id); toast(a, '✅ เข้าร่วม "ใครคือคนร้าย" แล้ว! รอเริ่มเกม', '🕵️'); } else cu.joined.delete(a.id); cuSendAll(); return; }
+    case 'cuvote': { if (!cu || cu.ph !== 'vote' || !cu.alive.has(a.id)) return; const v = +m.id; if (cu.votes.has(a.id)) return toast(a, 'โหวตไปแล้วรอบนี้', '🗳️', false); if (v === a.id || !cu.alive.has(v)) return; cu.votes.set(a.id, v); toast(a, `🗳️ โหวต ${online.get(v)?.name || ''} แล้ว`, '🗳️'); send(a, cuState(a)); return; }
     case 'wwjoin': { if (!ww || ww.ph !== 'warn') return; if (m.ok) { ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return wwSendAll(); }
     case 'haunt': return hgOp(a, m);
     case 'kick': return fbKick(a, m);
@@ -8969,6 +9071,7 @@ function godAct(a, m) {
     const e = D.EVENTS.find(x => x.id === 'rain'); if (!e) return;
     event = { ...e, until: now() + 240e3 }; nextEventAt = event.until + 150e3; feed(e.text); wdAt = 0; return toast(a, 'ฝนตก 4 นาที', '🌧️');
   }
+  if (m.op === 'culprit') { if (cu) { cuEnd(''); return toast(a, 'หยุดเกมใครคือคนร้ายแล้ว', '🕵️'); } return cuStart(true); }
   if (m.op === 'werewolf') { if (ww) { ww.n = 0; wwEnd(); return toast(a, 'หยุดคืนหมาป่าแล้ว', '🐺'); } wwDone = ''; return wwStart(now(), true); }
   if (m.op === 'fest') {                    // 🎉 preview a festival for 10 minutes (everyone sees it; gifts are marked as test gifts)
     const id = String(m.id || ''); if (!id || festForce?.id === id) { festForce = null; toast(a, 'ปิดเทศกาลทดสอบแล้ว', '🎉'); }
