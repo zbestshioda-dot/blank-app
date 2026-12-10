@@ -3221,3 +3221,7 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 #card.v2 .sTop{zoom:.82}
 #card.v2 .sInfo #statusBox{margin-top:3px!important}
 @media (orientation:landscape){#card.v2 .sInfo{flex:0 1 auto;width:250px;max-width:250px}#card.v2 .sInfo .bars{min-width:0!important}}
+/* 10 Dec: phone landscape pop-ups (egg, daily bonus, cards) smaller so the game shows behind */
+@media (orientation:landscape) and (max-height:600px){
+  .hatchPop>div,.tutCard{zoom:.72;max-height:125dvh!important;overflow:auto}
+}
