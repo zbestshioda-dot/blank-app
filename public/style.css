@@ -3351,3 +3351,5 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
   .lbPg h3{font-size:14px;gap:4px}
 }
 .lbPg h3{white-space:nowrap;overflow:hidden}
+.lbChips{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:27px;gap:3px 6px}.lbChip{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:3px;font-size:12px;line-height:16px;min-width:0}.lbChip b{color:#2f4f86;text-align:right;white-space:nowrap}.lbChip.ok b{color:#3f7a3a}.lbChip .lbBar{grid-column:1/-1;height:9px;padding:2px 3px;margin:1px 0 0}
+.lbRow{flex-wrap:nowrap}.lbRow>span{min-width:0;white-space:nowrap;overflow:hidden}.lbRow>b{white-space:nowrap}.lbRow:has(.lbBar){flex-wrap:wrap}
