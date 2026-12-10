@@ -9706,11 +9706,14 @@ function staffHint(career) {
   return `<div class="jobbox">💬 อยากเป็น ${c.icon} <b>${c.name}</b>? คุยกับ <b>${esc(n?.name || 'เจ้าหน้าที่')}</b> ที่ยืนอยู่ข้างๆ เพื่อสมัครงาน</div>`;
 }
 // 🕵️ the detective's case notebook: every closed case with its clues (newest first)
-// 💼 jobs you have worked before: level + rank (server sends me.jh, best first)
-function jobHistHtml() {
-  const h = (me.jh || []).filter(j => G.careers[j.c]); if (!h.length) return '';
-  return `<div class="secT">📜 งานที่เคยทำ (${h.length})</div><div class="list">${h.map(j => { const c = G.careers[j.c];
-    return itemRowRaw(c.icon, `${esc(c.name)}${me.career === j.c ? ' <span class="tag">ปัจจุบัน</span>' : ''}`, `Lv.${j.L} · ขั้น ${esc(j.t)}`, `<span class="tag">Lv.${j.L}</span>`); }).join('')}</div>`;
+// 💼 every job's level + rank (worked ones first, from me.jh); tap a name to walk to where you apply
+function jobLvHtml() {
+  const h = new Map((me.jh || []).map(j => [j.c, j])), all = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || h.has(id)));
+  all.sort((x, y) => (h.get(y[0])?.L || 0) - (h.get(x[0])?.L || 0));
+  const rows = all.map(([id, c]) => { const j = h.get(id), st = G.stations.find(x => x.type === 'staff' && x.career === id)?.id || CAREER_TARGET[id] || c.where;
+    const nm = `<button class="jobGo" data-m='${JSON.stringify({ fn: 'guide', key: st })}'>${c.icon} ${esc(c.name)} 📍</button>${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}`;
+    return `<div class="item${j ? '' : ' off'}"><div class="nm">${nm}<small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div><span class="tag">${j ? 'Lv.' + j.L : '-'}</span></div>`; }).join('');
+  return `<div class="sub">เลเวลของทุกอาชีพที่เคยทำ · แตะชื่ออาชีพเพื่อเดินไปสมัคร</div><div class="list">${rows}</div>`;
 }
 function caseBook() {
   const cs = me.cases || []; if (me.career !== 'detective' && !cs.length) return '';
@@ -9822,6 +9825,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10ptabjobs', d: '10 ธ.ค.', items: ['💼 การ์ดข้อมูลผู้เล่นมีแท็บใหม่ "อาชีพ" (ต่อจากอุปกรณ์): ดูเลเวลและขั้นของทุกอาชีพ แตะชื่ออาชีพเพื่อเดินไปสมัครได้เลย'] },
   { v: '2026-12-10bugs2', d: '10 ธ.ค.', items: ['🩺 แถบภารกิจ (เช่นเคสหมอ) ชื่อยาวแล้วไม่บังเวลาที่เหลือและปุ่ม ✕ ยกเลิกอีก', '🖼️ เปลี่ยนรูปโปรไฟล์: รูปบางแบบที่เคยเปิดไม่ได้ ลองเปิดอีกทาง ถ้ายังไม่ได้จะบอกวิธีแก้'] },
   { v: '2026-12-10bedwait', d: '10 ธ.ค.', items: ['🛏️ นอนซ้ำเร็วไป: บอกชัดว่าทุกเตียงใช้เวลาพักร่วมกัน และนอนได้อีกกี่วินาที'] },
   { v: '2026-12-10hudtop', d: '10 ธ.ค.', items: ['👥 จำนวนคนออนไลน์กลับมาอยู่ใต้เวลาเหมือนเดิม', '📣 ป้ายกิจกรรม (หมาป่า ซอมบี้ ใครคือคนร้าย) ย้ายขึ้นบนสุดของจอ'] },
@@ -11046,7 +11050,7 @@ function renderPanel(p) {
         <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%${me.jx.tool ? ` · 🛠️ อุปกรณ์ +${me.jx.tool}%` : ''}${me.jx.pet ? ` · 🐾 สัตว์เลี้ยง +${me.jx.pet}%` : ''}</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
         ${me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ สมัครงานใหม่ได้ในอีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : ''}
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
-        ${jobHistHtml()}${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
+        ${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
     }
     case 'toolshop': return gearHtml(st, 'tool');
     case 'toolshop_old': {
@@ -11351,7 +11355,8 @@ function renderPanel(p) {
           ${grid ? `<div class="sub">แตะเพื่อเลือก · อันที่มีกรอบทองคืออันที่โชว์อยู่</div><div class="shGrid">${grid.join('')}</div>` : `<div class="list">${achs || '<div class="sub">ยังไม่มีความสำเร็จ</div>'}</div>`}`;
       }
       const top3 = (sh.ach.length ? sh.ach.map(id => myAch.find(a => a.id === id)).filter(Boolean) : myAch).slice(0, 3);
-      const ptabs = `<div class="tabs pTabs">${B('🪪 ข้อมูล', { fn: 'mtab', set: { ptab: '' } }, p.ptab ? '' : 'primary')}${B('🛠️ อุปกรณ์', { fn: 'mtab', set: { ptab: 'gear' } }, p.ptab === 'gear' ? 'primary' : '')}</div>`;
+      const ptabs = `<div class="tabs pTabs">${B('🪪 ข้อมูล', { fn: 'mtab', set: { ptab: '' } }, p.ptab ? '' : 'primary')}${B('🛠️ อุปกรณ์', { fn: 'mtab', set: { ptab: 'gear' } }, p.ptab === 'gear' ? 'primary' : '')}${B('💼 อาชีพ', { fn: 'mtab', set: { ptab: 'jobs' } }, p.ptab === 'jobs' ? 'primary' : '')}</div>`;
+      if (p.ptab === 'jobs') return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}${jobLvHtml()}`;
       if (p.ptab === 'gear') {   // 🛠️ every tool as a level bar (grey = not reached yet), + walks to the tool shop
         const bestG = {}, MX = (G.gear?.cost?.length || 13) - 1;
         for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }
