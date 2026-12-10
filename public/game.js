@@ -9811,6 +9811,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10treefix', d: '10 ธ.ค.', items: ['🌳 แก้ต้นไม้บนมือถือยังเป็นภาพเก่า ตอนนี้เห็นต้นไม้ใหม่แล้ว'] },
   { v: '2026-12-10cozy1', d: '10 ธ.ค.', items: ['🌳 ต้นไม้ พุ่มไม้ และพื้นทั้งเมืองเปลี่ยนเป็นภาพใหม่ สไตล์ cozy ละมุนตา', '🏆 อันดับเศรษฐีเหลือแต่ผู้เล่นจริง ไม่มีบอทแล้ว', '👽 ชาวเมืองที่เดินเล่น (ไม่มีชื่อบนหัว) ใส่ชุดเอเลี่ยนสีเขียว/ม่วง'] },
   { v: '2026-12-10bugfix4', d: '10 ธ.ค.', items: ['🟢 จำนวนคนออนไลน์ย้ายไปมุมขวาบนของมินิแมพ (กดดูแผนที่ได้เหมือนเดิม)', '💡 โคมไฟในบ้านส่องแสงแล้ว', '👵 พาคุณยายไปส่ง: ยายเดินตามต่อแม้เราเดินไปไกล ไม่ยืนค้าง', '🐠 ปุ่ม "เลือกปลาจากกระเป๋าใส่ตู้" ไม่ดีดปิดเองแล้ว', '🔇 ปิดเสียงประกอบ/เสียงพูดแล้ว NPC (เช่น เชฟหมี) หยุดพูดทันที'] },
   { v: '2026-12-10cbOnTab', d: '10 ธ.ค.', items: ['💬 ปุ่มแชทเหลือแค่คำว่า "แชท" · จำนวนคนออนไลน์ย้ายไปต่อท้ายแท็บ ระบบ ไม่บังข้อความแล้ว'] },
@@ -11958,7 +11959,7 @@ function bldPump() {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
     bldBusy++; const done = ok => { bldBusy--; if (ok) e.ok = true; else e.bad = true; bldPump(); };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=11`;
+    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=${AV}`;
   }
 }
 function bldImg(name) {
