@@ -15,7 +15,7 @@ window.FX = (() => {
     ac = new AC();
     master = ac.createGain(); master.gain.value = Number.isFinite(+st.vol) ? Math.max(0, Math.min(1, +st.vol)) : 0.9; master.connect(ac.destination);
     sfxBus = ac.createGain(); sfxBus.gain.value = st.sfx ? 0.55 : 0; sfxBus.connect(master);
-    uiBus = ac.createGain(); uiBus.gain.value = 4; uiBus.connect(sfxBus);   // 🫧 cozy UI voice: dry + a soft, dark little room echo
+    uiBus = ac.createGain(); uiBus.gain.value = 6; uiBus.connect(sfxBus);   // 🫧 cozy UI voice: dry + a soft, dark little room echo
     { const d = ac.createDelay(0.5), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
       d.delayTime.value = 0.13; fb.gain.value = 0.28; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = 0.22;
       uiBus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(sfxBus); }
