@@ -3242,3 +3242,6 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
   #panel .sheet .x{width:34px!important;height:34px!important}
 }
 @supports (zoom:.5){@media (orientation:landscape) and (max-height:520px){#panel:not(.phMode):not(.bagMode):not(.bookMode) .sheet{max-height:112dvh}}}
+/* 📘 the open guide/starter list: scrolls inside the card instead of running down over the chat and buttons */
+#qBox.nb.all #qList{max-height:min(34vh,300px);overflow-y:auto;overscroll-behavior:contain}
+@media (orientation:landscape) and (max-height:560px){#qBox.nb.all #qList{max-height:max(90px,calc(100dvh - 200px))}}

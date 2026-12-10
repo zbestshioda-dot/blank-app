@@ -1672,13 +1672,13 @@ function tgRows() {
   const s = T.s || {}, first = ch.steps.findIndex(st => !s[st.id]);
   const head = `<button class="qRow tgHead" data-tgp="1"><i>📘</i><span>คู่มือเมือง บทที่ ${T.c + 1}/${C.length}: ${ch.icon} ${esc(ch.name)} <small>+${money(ch.money)}${ch.gems ? ' 💎' + ch.gems : ''} ›</small></span></button>`;
   if (ch.lv && (me.lv || 1) < ch.lv) return head + `<div class="qRow"><i>🔒</i><span>อาชีพถึง Lv.${ch.lv} แล้วบทนี้จะเปิด</span></div>`;
-  return head + ch.steps.map((st, i) => `<button class="qRow tg ${s[st.id] ? 'done' : ''} ${i === first ? 'cur' : ''}" data-tg="${s[st.id] ? '' : st.id}"><i>${s[st.id] ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)}</span></button>`).join('');
+  return head + ch.steps.map((st, i) => `<button class="qRow tg ${s[st.id] ? 'done' : ''} ${i === first ? 'cur' : ''}" data-tg="${s[st.id] ? '' : st.id}"><i>${s[st.id] ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)}${i === first && (tgGo(st) || st.open) ? `<em>› แตะเพื่อ${tgGo(st) ? 'เดินไปอัตโนมัติ' : 'เปิดเลย'}</em>` : ''}</span></button>`).join('');
 }
 const tgGo = st => st?.go === '@job' ? CAREER_TARGET[me.career] || G.careers?.[me.career]?.where : st?.go;
 function tgTap(id) {
   const ch = G.tguide.ch[me.tg.c], st = ch?.steps.find(x => x.id === id); if (!st) return; FX.play('click');
   const k = tgGo(st); if (k && targetOf(k)) return setGuide(k, false, true);
-  if (st.open === 'pets') return FN.openPets(); if (st.open === 'ideas') return FN.openIdeas(); if (st.open === 'folks') return FN.openFolks();
+  if (st.open === 'pets') return FN.openPets(); if (st.open === 'ideas') return FN.openIdeas(); if (st.open === 'folks') return FN.openFolks(); if (st.open === 'gang') return FN.openGang();
   toast(st.text, ch.icon);
 }
 function tguidePanel() {
@@ -9761,6 +9761,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10tgwalk', d: '10 ธ.ค.', items: ['🧭 คู่มือเมือง: แตะข้อที่ทำอยู่ = เดินไปให้อัตโนมัติ (ลอตเตอรี่เดินไปหาคนขายเลย) · ข้อแก๊งเปิดแอปให้', '📏 กางคู่มือเมือง/ภารกิจแล้วไม่ล้นจอ เลื่อนดูในกล่องได้'] },
   { v: '2026-12-10panelroom', d: '10 ธ.ค.', items: ['📏 หน้าต่างร้าน/สถานที่ทุกอัน (จอแนวนอน): หัวบางลง สูงขึ้น เห็นของมากขึ้น แถบ "แตะสินค้า" ไม่บังรายการแล้ว'] },
   { v: '2026-12-10phland', d: '10 ธ.ค.', items: ['📱 จอแนวนอน: มือถือในเกมใหญ่ขึ้น ย้ายไปชิดขวา ยังเห็นตัวละครกับแชท ชื่อแอปไม่โดนตัด'] },
   { v: '2026-12-10dragchip', d: '10 ธ.ค.', items: ['✋ ป้ายเควสสีฟ้า และป้ายกิจกรรมด้านบน ลากไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้ให้)'] },
@@ -12807,6 +12808,7 @@ function targetOf(key) {
   if (key && typeof key === 'object') return key;
   if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าอนุสรณ์', area: 'town' };
   if (key === 'nbwater') return { x: 72.2, y: 52.6, label: 'ริมทะเลสาบ (ยืนริมน้ำแล้วกดปุ่มใหญ่)', area: 'town' };   // 🌱 where a newcomer fishes: the lake edge they were born at (server D.NB_SPAWN) (the lake's own fishing spot)
+  if (key === 'lotto') return { x: LTS.x, y: LTS.y, label: 'คนขายลอตเตอรี่', area: 'town' };   // 🎫 walks round the fountain: aim at where he is now
   if (key && key[0] === 'p' && /^p\d+$/.test(key)) { const p = P.get(+key.slice(1)); return p && { player: p.id, label: p.name }; }
   const s = STN(key); return s && { x: s.x, y: s.y, label: s.label, area: s.area };
 }

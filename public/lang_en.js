@@ -15814,4 +15814,5 @@ Object.assign(window.LT_EN, {"📜 ใครคือคนร้าย — ก�
 Object.assign(window.LT_EN, {"ใครคือคนร้าย เริ่มใน {}": "Who's the Culprit starts in {0}", "รอบ {}/{} · {}": "Round {0}/{1} · {2}"});
 Object.assign(window.LT_EN, {"🏢 กลับไปรับงานที่ออฟฟิศ": "🏢 Go back to the office for work", "{} กลับไปที่ทำงาน": "{0} Back to work"});
 Object.assign(window.LT_EN, {"กลับบ้าน (นั่งวินมอไซค์/รถเมล์ หรือเดินไปเอง)": "Go home (motorbike taxi/bus, or walk there)"});
+Object.assign(window.LT_EN, {"เดินไปอัตโนมัติ": "auto-walk", "คนขายลอตเตอรี่": "Lottery seller", "› แตะเพื่อ{}": "› Tap to {0}", "เปิดเลย": "open"});
 window.LT_RESET?.();
