@@ -3207,3 +3207,13 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 html body.royal #hud #card.v2 .sInfo,html body.royal #hud #card.v2 #qBox,html body.royal #hud #card.v2 #msLine,html body.royal #hud #card.v2 #qline,html body.royal #hud #ticker,html body.royal #eventBar,html body.royal #hud #cbOpen#cbOpen{
   background:linear-gradient(rgba(44,60,94,.55),rgba(24,34,58,.55))!important;text-shadow:0 1px 2px #000!important}
 html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .qHead *,html body.royal #hud #card.v2 #qBox #qCount{color:var(--ry-hi)!important;text-shadow:0 1px 2px #000!important}   /* readable on the see-through box */
+/* phone landscape: pop-ups (daily bonus, egg hatch, quizzes…) fit the short screen so the buttons show */
+@media (orientation:landscape) and (max-height:500px){
+  .tutCard{max-height:96vh;max-height:96dvh}
+  .tutIcon{font-size:28px}.tutIcon img,.tutIcon canvas{height:36px!important;width:auto!important}
+  .tutCard h2{font-size:16px;margin:0 0 2px}.tutCard p{margin:0 0 4px;line-height:1.4}
+  .days{margin:2px 0 4px}.days div{padding:2px 0}
+  .big-reward{font-size:22px;margin:0 0 2px}
+  .hatchPop>div{max-height:94vh;max-height:94dvh;overflow:auto;padding:8px 18px;gap:2px}
+  .hatchPop canvas,.hatchPop .nbEggPic,.hatchPop>div>img:first-child{width:64px!important;height:64px!important}.nbCard button{margin-top:4px}
+}
