@@ -720,6 +720,7 @@ function turfText(t) {   // 🏴 red words painted on the ground, slowly fading
   document.querySelector('.gTurf')?.remove();
   const d = document.createElement('div'); d.className = 'gTurf'; d.innerHTML = `<b>${esc(t)}</b>`;
   document.body.insertBefore(d, $('#hud')); setTimeout(() => d.remove(), 2300);   // under the HUD: windows stay on top
+  const b = d.firstChild, w = b.scrollWidth, mx = innerWidth * .94; if (w > mx) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * mx / w + 'px';   // portrait: shrink to fit the whole name
 }
 // 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet, the magenta on the sign bracket painted in the gang's colour
 let HQS = [], HQP = null;   // HQP: placing mode { s: style }
@@ -1940,7 +1941,7 @@ function pinMine(c) {   // 📍 cancel-guide floats over your head (above the ti
   const x = Math.round(m.rx * TS - c.x) + 'px';
   if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
   if (!db.classList.contains('hidden')) { db.style.left = x; db.style.top = Math.round(m.ry * TS - c.y + 30) + 'px'; }
-  const tf = document.querySelector('.gTurf'); if (tf) { tf.style.left = x; tf.style.top = Math.round(m.ry * TS - c.y + 2) + 'px'; }   // 🏴 gang turf words lie at your feet
+  const tf = document.querySelector('.gTurf'); if (tf) { const hw = tf.offsetWidth / 2 + 4; tf.style.left = Math.min(innerWidth - hw, Math.max(hw, m.rx * TS - c.x)) + 'px'; tf.style.top = Math.round(m.ry * TS - c.y + 2) + 'px'; }   // 🏴 gang turf words lie at your feet
 }
 $('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
