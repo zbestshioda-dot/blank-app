@@ -1938,7 +1938,7 @@ function pinMine(c) {   // 📍 cancel-guide floats over your head (above the ti
   const m = P.get(myId), nx = $('#navX'), db = $('#docBack'); if (!m) return;
   const x = Math.round(m.rx * TS - c.x) + 'px';
   if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
-  if (!db.classList.contains('hidden')) { db.style.left = x; db.style.top = Math.round(m.ry * TS - c.y + 8) + 'px'; }
+  if (!db.classList.contains('hidden')) { db.style.left = x; db.style.top = Math.round(m.ry * TS - c.y + 30) + 'px'; }
 }
 $('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };

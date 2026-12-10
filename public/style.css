@@ -3319,7 +3319,7 @@ html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.
 
 .gTurf{position:fixed;left:50%;top:calc(18% + clamp(40px,8vw,56px));z-index:59;pointer-events:none;perspective:320px;transform:translateX(-50%);width:max-content;max-width:62vw;white-space:nowrap;animation:gTurf 2.3s ease-out forwards}
 .gTurf b{display:block;font:400 clamp(26px,5.2vw,46px)/1.2 var(--k-head);color:#e8262b;text-shadow:0 3px 0 rgba(60,0,0,.55);transform:rotateX(40deg);letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
-@keyframes gTurf{0%{opacity:0}12%{opacity:.95}60%{opacity:.9;margin-top:0}100%{opacity:0;margin-top:-12px}}
+@keyframes gTurf{0%{opacity:0}12%{opacity:.7}60%{opacity:.65;margin-top:0}100%{opacity:0;margin-top:-12px}}
 
 #navX,#docBack{transform:translate(-50%,-100%);z-index:5}
 #docBack{transform:translateX(-50%)}
