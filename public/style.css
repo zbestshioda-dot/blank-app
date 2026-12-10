@@ -1012,7 +1012,7 @@ body.hasEvent #topBar{top:146px!important}
 
 /* pixel icons that replace emoji in the UI */
 :root{--pxs:1.2em}
-.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=3) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,12) * var(--pxs));font-style:normal;flex:none}
+.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=4) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,12) * var(--pxs));font-style:normal;flex:none}
 
 /* profile frames over the profile photo; the special ones glow (each its own colours and motion) */
 .pfx{position:absolute;left:50%;top:50%;width:var(--fs);height:var(--fs);background:url(assets/frames.webp?v=3) no-repeat;background-size:calc(6 * var(--fs)) calc(7 * var(--fs));pointer-events:none;z-index:3}
@@ -3364,3 +3364,12 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 /* 💼 profile → อาชีพ tab: the job name is a button that walks you to where you apply */
 .jobGo{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--acc,#2a6fb0);text-decoration:underline dotted;cursor:pointer;box-shadow:none;min-height:0}.list .item.off{opacity:.6}
 .jobAct{display:flex;gap:4px;flex:none;align-items:center}.jobAct button{padding:4px 8px;font-size:12px;min-height:0}
+
+/* 🧸 Cute kit (user kit 10 Dec): cream + wood pill buttons, ribbon plates, round cream slots (pictures: tools/kit_cut.py → assets/kit). Royal navy is off (body has no .royal) */
+html body button.x{background:url(assets/kit/close.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important}
+html body button.x::before,html body button.x::after{opacity:0!important}
+html body #hud #thumbs .round,html body #hud #topBar .tile{background:url(assets/kit/slot_round.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+html body #hud #card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/kit/i_bolt.webp?v=1)!important}
+html body #hud #card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/kit/i_apple.webp?v=1)!important}
+html body #hud #card.v2 .bar[data-bar=health] label::before{background-image:url(assets/kit/i_heart.webp?v=1)!important}
+html body #hud #card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/kit/i_smile.webp?v=1)!important}

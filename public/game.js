@@ -41,7 +41,7 @@ function pxIconize(root) {
   for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
   list.forEach(doNode);
 }
-fetch('assets/icons.json?v=3').then(r => r.json()).then(j => {
+fetch('assets/icons.json?v=4').then(r => r.json()).then(j => {
   PXI.map = {}; for (const [k, v] of Object.entries(j.map)) PXI.map[k.replace(/️/g, '')] = v;
   PXI.cols = j.cols; PXI.rows = j.rows;
   document.documentElement.style.setProperty('--pxrows', j.rows); document.documentElement.style.setProperty('--pxcols', j.cols);
@@ -9835,6 +9835,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10kit', d: '10 ธ.ค.', items: ['🧸 ไอคอนใหม่ทั้งเมือง: เหรียญ เพชร ฟ้าผ่า หัวใจ กระเป๋า บ้าน ร้าน แผนที่ ฯลฯ เป็นสไตล์การ์ตูนน่ารัก', '🎨 หน้าตาเมนูกลับเป็นครีม-ไม้ พร้อมปุ่มปิดและช่องกลมแบบใหม่'] },
   { v: '2026-12-10nofog', d: '10 ธ.ค.', items: ['🌫️ กลางคืนภาพไม่หมอกขุ่นแล้ว (เอาหมอกดึกออก เหลือเฉพาะตอนฝนตก) · ไฟประดับลานน้ำพุเล็กลง คมขึ้น'] },
   { v: '2026-12-10voiceoff', d: '10 ธ.ค.', items: ['💼 แอปงานย้ายออกจากมือถือแล้ว ไปอยู่ที่การ์ดข้อมูลผู้เล่น → แท็บอาชีพ: กด ℹ️ ดูข้อมูลว่าอาชีพทำอะไรได้บ้าง และลาออกได้จากตรงนั้น', '🔇 ปิด "เสียงพูดอัตโนมัติ" แล้ว NPC ไม่พูดเลย (ปุ่ม 🔊 ในกล่องคุยหายไปด้วย)', '🔵 แถบฟ้าภารกิจกลับมาแสดงข้อความ เวลา และปุ่ม ✕ แล้ว'] },
   { v: '2026-12-10ptabjobs', d: '10 ธ.ค.', items: ['💼 การ์ดข้อมูลผู้เล่นมีแท็บใหม่ "อาชีพ" (ต่อจากอุปกรณ์): ดูเลเวลและขั้นของทุกอาชีพ แตะชื่ออาชีพเพื่อเดินไปสมัครได้เลย'] },
