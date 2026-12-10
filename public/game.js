@@ -1914,11 +1914,14 @@ function paintNav() {
 // office runners: after an envelope is delivered, one tap walks you back to the office front desk for the next one
 function paintDocBack() {
   const b = $('#docBack'), m = P.get(myId), h = hourNow(), r = m && areaOf(m.x, m.y);
-  const show = me?.career === 'office' && !me.docjob && me.office?.day === dayNow() && me.office?.closed !== dayNow() && h >= G.shift.start && h < G.shift.ot && r?.id !== 'r_office' && guide?.label !== STN('office')?.label;
+  const tg = me?.career !== 'office' && !['none', 'beggar', 'police'].includes(me?.career) && CAREER_TARGET[me?.career], st = tg && STN(tg);   // other careers: back to the workplace while it is open
+  const show = me?.career === 'office' ? !me.docjob && me.office?.day === dayNow() && me.office?.closed !== dayNow() && h >= G.shift.start && h < G.shift.ot && r?.id !== 'r_office' && guide?.label !== STN('office')?.label
+    : !!st && m && (G.hours?.[tg] ? isOpen(tg, h) : h >= G.shift.start && h < G.shift.ot) && !(r && (r.id === st.room || r.id === st.area)) && Math.hypot(m.x - st.x, m.y - st.y) > 6 && guide?.label !== st.label;
+  const tx = me?.career === 'office' || !st ? '🏢 กลับไปรับงานที่ออฟฟิศ' : `${st.icon || '💼'} กลับไปที่ทำงาน`; if (b.dataset.tx !== tx) { b.dataset.tx = tx; b.textContent = tx; }
   const was = !b.classList.contains('hidden'); b.classList.toggle('hidden', !show); if (was !== show) placeLog(); if (!show) return;
   const cd = $('#card'), nx = $('#navX'); b.style.top = (cd.offsetTop + cd.offsetHeight + 4 + (nx.classList.contains('hidden') ? 0 : nx.offsetHeight + 6)) + 'px';
 }
-$('#docBack').onclick = () => { FX.play('click'); setGuide('office', false, true); paintDocBack(); };
+$('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
 // fullscreen / landscape (Android Chrome & desktop; iOS only via "Add to Home Screen" + the manifest)
 async function screenMode(mode) {
@@ -9755,6 +9758,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10backwork', d: '10 ธ.ค.', items: ['💼 ทุกอาชีพมีปุ่ม "กลับไปที่ทำงาน" ตอนเดินออกไปไกลในเวลางาน (แบบพนักงานบริษัท) แตะทีเดียวลูกศรพากลับ'] },
   { v: '2026-12-10popland', d: '10 ธ.ค.', items: ['📱 แก้แล้ว: ป๊อปอัปโบนัสรายวัน/ฟักไข่/อื่นๆ ล้นจอตอนถือโทรศัพท์แนวนอน ตอนนี้เห็นปุ่มครบ'] },
   { v: '2026-12-10culprit1', d: '10 ธ.ค.', items: ['🕵️ ใหม่! เกม "ใครคือคนร้าย" อังคาร/ศุกร์ 3 ทุ่ม: มีคนร้ายแฝงอยู่ในหมู่ผู้เล่น เก็บเบาะแส 🧩 แล้วโหวตจับให้ได้', '🤫 ถ้าได้เป็นคนร้าย แอบยืนขโมย 💎 ให้รอดครบ 3 รอบ รับ 800 LC', '📜 อ่านกติกาก่อนเล่นได้ทุกเมื่อ แตะแถบ 🕵️ บนจอ', '🌌 ระหว่างเกม คนเล่นเห็นแค่กันเอง ไม่ปนกับคนที่ไม่ได้เล่น'] },
   { v: '2026-12-10hudsee1', d: '10 ธ.ค.', items: ['👀 กล่องค่าพลัง เควสต์ การ์ดสาย 99 ป้ายข่าว และปุ่มแชท โปร่งใสขึ้น มองเห็นเมืองข้างหลังได้'] },
