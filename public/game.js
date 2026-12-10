@@ -1940,6 +1940,7 @@ function pinMine(c) {   // 📍 cancel-guide floats over your head (above the ti
   const x = Math.round(m.rx * TS - c.x) + 'px';
   if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
   if (!db.classList.contains('hidden')) { db.style.left = x; db.style.top = Math.round(m.ry * TS - c.y + 30) + 'px'; }
+  const tf = document.querySelector('.gTurf'); if (tf) { tf.style.left = x; tf.style.top = Math.round(m.ry * TS - c.y - 4) + 'px'; }   // 🏴 gang turf words lie at your feet
 }
 $('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
@@ -9795,6 +9796,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10turfFeet', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งขึ้นที่พื้นใต้เท้าตัวละคร เหมือนในหนัง'] },
   { v: '2026-12-10topRun', d: '10 ธ.ค.', items: ['📢 ประกาศตัววิ่งอยู่บนสุดของจอ เต็มความกว้าง กดปุ่มข้างหลังได้ปกติ', '🙈 เควสต์วันนี้ทำครบ 3/3 แล้ว ซ่อนกรอบเควสต์ไปเลย'] },
   { v: '2026-12-10reqX', d: '10 ธ.ค.', items: ['✕ ป๊อปอัปคำชวน (บ้านผีสิง ฯลฯ) มีปุ่มกากบาทปิดทิ้งได้แล้ว'] },
   { v: '2026-12-10hudPin', d: '10 ธ.ค.', items: ['📍 ปุ่มยกเลิกนำทางย้ายไปอยู่บนหัวตัวละคร · 💼 ปุ่มกลับไปที่ทำงานอยู่ใต้เท้า', '📱 มือถือมีแอป 💼 งาน · แอปเยอะเกินจอย้ายไปหน้าถัดไป (ปัดดู) ไม่หายแล้ว', '🏴 ตัวแดงถิ่นแก๊งใหญ่ขึ้น จางไวเท่าป้ายย่าน ไม่ทับหน้าต่างอื่น', '🙈 เควสต์ครบ/คู่มือเมืองไม่มีอะไรให้ทำ ซ่อนไว้ไม่รก · เอาไอคอนหน้านาฬิกาออก', '🔵 ป้ายภารกิจสีฟ้าด้านบนเล็กลง'] },
