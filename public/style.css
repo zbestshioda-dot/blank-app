@@ -3206,3 +3206,4 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 /* 👀 see-through HUD boxes (user ask 10 Dec): the town shows behind the stats, quests, story line, news bar and chat button */
 html body.royal #hud #card.v2 .sInfo,html body.royal #hud #card.v2 #qBox,html body.royal #hud #card.v2 #msLine,html body.royal #hud #card.v2 #qline,html body.royal #hud #ticker,html body.royal #eventBar,html body.royal #hud #cbOpen#cbOpen{
   background:linear-gradient(rgba(44,60,94,.55),rgba(24,34,58,.55))!important;text-shadow:0 1px 2px #000!important}
+html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .qHead *,html body.royal #hud #card.v2 #qBox #qCount{color:var(--ry-hi)!important;text-shadow:0 1px 2px #000!important}   /* readable on the see-through box */
