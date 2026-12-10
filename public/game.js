@@ -5394,7 +5394,7 @@ function hgHtml(st) {
         : `<div class="jobbox" style="margin:8px 0"><b>👥 ตั้งตี้บ้านผีสิงเอง (2–3 คน)</b><div class="rowf" style="margin-top:6px">${B('➕ สร้างห้องตี้', { t: 'haunt', op: 'pcreate' }, 'good')}<input id="hgCodeIn" inputmode="numeric" maxlength="4" placeholder="รหัส 4 หลัก" style="width:96px">${B('🔑 เข้าตี้', { fn: 'hgJoinCode' }, 'primary')}</div></div>`;
   return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><img src="assets/haunt_banner.webp?v=1" alt="" style="width:100%;border-radius:10px;image-rendering:pixelated;margin:4px 0">
     <div class="sub">🗝️ หากุญแจ 3 + ของทำพิธี 4 → 🕯️ ทุกคนยืนบนเทียนในห้องตั้งศพ → 🚪 หนีออกประตูหน้า · ${L.mins} นาที</div>
-    <div class="jobbox">😱 โดนจับ = ขวัญหนี ให้เพื่อนมาผูกข้อมือ · 📜 เจอผ้ายันต์กันจับได้ 1 ครั้ง · 🙏 ห้องตั้งศพผีเข้าไม่ได้<br>💰 ทีม ${money(L.win[0])}–${money(L.win[1])} (ค่าเข้า ${money(L.fee)}) · คนเดียว ${money(L.soloWin?.[0] || 0)}–${money(L.soloWin?.[1] || 0)} ฟรี · วันละ ${L.perDay} รอบ (${L.n}/${L.perDay})${L.best ? `<br>⏱️ สถิติทีมของคุณ ${mm(L.best)} นาที` : ''}</div>
+    <div class="jobbox">😱 โดนจับ = ขวัญหนี ให้เพื่อนมาผูกข้อมือ · 📜 เจอผ้ายันต์กันจับได้ 1 ครั้ง · 🙏 ห้องตั้งศพผีเข้าไม่ได้<br>💰 ทีม ${money(L.win[0])}–${money(L.win[1])} (ค่าเข้า ${money(L.fee)}) · คนเดียว ${money(L.soloWin?.[0] || 0)}–${money(L.soloWin?.[1] || 0)} ฟรี (ได้เงินวันละ ${L.perDay} รอบ ${Math.min(L.n, L.perDay)}/${L.perDay}) · เล่นกี่รอบก็ได้${L.best ? `<br>⏱️ สถิติทีมของคุณ ${mm(L.best)} นาที` : ''}</div>
     ${ptBox}
     <div class="sub">คิวสุ่ม: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนนับถอยหลัง 10 วิ · บ้านว่าง ${L.free}/3</div>
     ${L.inQ || L.sl ? B('❌ ยกเลิก', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big') + B('🕯️ เล่นคนเดียว', { t: 'act', st, a: 'solo' })}
@@ -9811,6 +9811,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10hgfree', d: '10 ธ.ค.', items: ['🏚️ บ้านผีสิงเล่นได้ไม่จำกัดรอบแล้ว (เล่นคนเดียวได้เงิน 3 รอบแรกของวัน)'] },
   { v: '2026-12-10phfriend', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 👥 เพื่อน แล้ว กดดูว่าเพื่อนคนไหนออนไลน์อยู่ได้เลย'] },
   { v: '2026-12-10jingle', d: '10 ธ.ค.', items: ['🎵 เสียงแพ้ใหม่ (ไล่โน้ตลง) ตอนแพ้ประมูลโกดังและแพ้ศึกไรเดอร์', '🎵 เสียงเลเวลอัปใหม่ (พิณดีดไล่โน้ตขึ้น) และเสียงตอนได้ของระดับตำนานใหม่ (กลองสตีลดรัม)'] },
   { v: '2026-12-10uisfx', d: '10 ธ.ค.', items: ['🔊 เสียงกดปุ่ม เปิด/ปิดหน้าต่าง และเสียงผิดพลาดใหม่ ชัดและนุ่มขึ้น (ไฟล์เล็กมาก ไม่หนักเครื่อง)'] },

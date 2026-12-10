@@ -2150,7 +2150,7 @@ function hgPartyOp(a, m) {
   }
   if (m.op === 'pstart') {
     const p = hgPartyOf(a.id); if (!p || p.lead !== a.id) return toast(a, 'เฉพาะหัวตี้เท่านั้นที่กดเริ่มได้', '🏚️', false);
-    const ids = p.mem.filter(id => { const o = online.get(id); return o && o.ws && o.hgI == null && !o.down && !inJail(o) && (isAdmin(o) || hgDayN(o) < HGC.perDay); });
+    const ids = p.mem.filter(id => { const o = online.get(id); return o && o.ws && o.hgI == null && !o.down && !inJail(o); });
     if (ids.length < 2) return toast(a, 'ต้องมีสมาชิกในตี้ที่พร้อมอย่างน้อย 2 คน (ถ้าเล่นคนเดียวกดปุ่มเล่นคนเดียวได้เลย)', '🏚️', false);
     if (!hgStart(ids, now())) return toast(a, 'บ้านผีสิงเต็มทั้ง 3 หลัง รอสักครู่แล้วกดเริ่มใหม่', '🏚️', false);
     hgParties.delete(p.code); return;
@@ -2216,7 +2216,6 @@ function hgLobbyAct(a, m) {
   if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.delete(a.id); if (hgQ.length < 2) hgQT = 0; hgLobbyAll(); return send(a, hgLobby(a)); }   // ❌ cancel before the countdown ends
   if (wwIn(a) || znIn(a)) return toast(a, 'คุณกำลังเข้าร่วมกิจกรรมคืนนี้อยู่ เข้าบ้านผีสิงไม่ได้', '🏚️', false);
   if (a.hgI != null || hgSolo.has(a.id) || !cd(a, 'hgq', 800, true)) return;
-  if (m.a === 'solo' && hgDayN(a) >= HGC.perDay && !isAdmin(a)) return toast(a, `วันนี้เล่นบ้านผีสิงครบ ${HGC.perDay} รอบแล้ว พรุ่งนี้มาใหม่นะ`, '🏚️', false);
   if (m.a === 'solo') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.set(a.id, now() + HG.WAIT.solo); return send(a, hgLobby(a)); }   // ⏳ a short countdown first (can cancel)
   if (m.a === 'queue') {
     if (a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
