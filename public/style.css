@@ -3267,3 +3267,10 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
   #panel.bagMode .bagSlots{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
   .bagSlots .bslot{height:auto!important;aspect-ratio:1!important}
 }
+/* 💬 talk box: smaller, fits its content (user 10 Dec) */
+#dlg{width:min(540px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)))!important;height:auto!important;min-height:0;max-height:min(170px,42dvh)!important;padding:18px 12px 10px!important}
+#dlg .dlgBody{height:auto}
+#dlg .dlgText{height:auto;min-height:60px;max-height:calc(min(170px,42dvh) - 30px);font-size:14px}
+#dlg .dlgCh{height:auto;max-height:calc(min(170px,42dvh) - 30px);gap:4px}
+#dlg .dlgCh button{font-size:12px!important;min-height:30px!important;padding:3px 5px!important}
+#dlg .dlgName{font-size:13px;top:-15px;padding:2px 12px}
