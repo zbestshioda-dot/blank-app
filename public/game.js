@@ -719,7 +719,7 @@ function kBanner(text, sub, cls = '') {
 function turfText(t) {   // 🏴 red words painted on the ground, slowly fading
   document.querySelector('.gTurf')?.remove();
   const d = document.createElement('div'); d.className = 'gTurf'; d.innerHTML = `<b>${esc(t)}</b>`;
-  document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
 }
 // 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet, the magenta on the sign bracket painted in the gang's colour
 let HQS = [], HQP = null;   // HQP: placing mode { s: style }
@@ -1684,7 +1684,7 @@ function tgRows() {
   const T = me?.tg, C = G.tguide?.ch, ch = T && !T.done && C?.[T.c]; if (!ch) return '';
   const s = T.s || {}, first = ch.steps.findIndex(st => !s[st.id]);
   const head = `<button class="qRow tgHead" data-tgp="1"><i>📘</i><span>คู่มือเมือง บทที่ ${T.c + 1}/${C.length}: ${ch.icon} ${esc(ch.name)} <small>+${money(ch.money)}${ch.gems ? ' 💎' + ch.gems : ''} ›</small></span></button>`;
-  if (ch.lv && (me.lv || 1) < ch.lv) return head + `<div class="qRow"><i>🔒</i><span>อาชีพถึง Lv.${ch.lv} แล้วบทนี้จะเปิด</span></div>`;
+  if (ch.lv && (me.lv || 1) < ch.lv) return '';   // nothing to do until that level: hide the guide (it comes back at the level)
   return head + ch.steps.map((st, i) => `<button class="qRow tg ${s[st.id] ? 'done' : ''} ${i === first ? 'cur' : ''}" data-tg="${s[st.id] ? '' : st.id}"><i>${s[st.id] ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)}${i === first && (tgGo(st) || st.open) ? `<em>› แตะเพื่อ${tgGo(st) ? 'เดินไปอัตโนมัติ' : 'เปิดเลย'}</em>` : ''}</span></button>`).join('');
 }
 const tgGo = st => st?.go === '@job' ? CAREER_TARGET[me.career] || G.careers?.[me.career]?.where : st?.go;
@@ -1767,7 +1767,7 @@ function paintHud() {
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
   if (!nbCount) $('#meMoney').textContent = me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US'); $('#meGems').textContent = me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US');
-  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? 'เควสต์ครบแล้ว ✅' : `เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); }
+  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? 'เควสต์ครบแล้ว ✅' : `เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();
   { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.textContent !== t) { e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; } }
@@ -1903,7 +1903,7 @@ function placeNotices() {
   box.style.top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)) + 'px';
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
-const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + (guide ? 36 : 6) + (db && !db.classList.contains('hidden') ? 34 : 0);
+const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + 6;
   if (ev) ev.style.removeProperty('top');   // phones: the event line sits on the very top (style.css), the HUD moves down under it
   if (!$('#feed').dataset.mv) $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
@@ -1924,7 +1924,6 @@ function paintNav() {
   const b = $('#navX');
   if (!guide) { b.classList.add('hidden'); return; }
   b.classList.remove('hidden'); b.textContent = `✖ ยกเลิกนำทาง${guide.label ? ': ' + guide.label : ''}`;
-  const cd = $('#card'); b.style.top = (cd.offsetTop + cd.offsetHeight + 4) + 'px';
 }
 // office runners: after an envelope is delivered, one tap walks you back to the office front desk for the next one
 function paintDocBack() {
@@ -1934,7 +1933,12 @@ function paintDocBack() {
     : !!st && m && (G.hours?.[tg] ? isOpen(tg, h) : h >= G.shift.start && h < G.shift.ot) && !(r && (r.id === st.room || r.id === st.area)) && Math.hypot(m.x - st.x, m.y - st.y) > 6 && guide?.label !== st.label;
   const tx = me?.career === 'office' || !st ? '🏢 กลับไปรับงานที่ออฟฟิศ' : `${st.icon || '💼'} กลับไปที่ทำงาน`; if (b.dataset.tx !== tx) { b.dataset.tx = tx; b.textContent = tx; }
   const was = !b.classList.contains('hidden'); b.classList.toggle('hidden', !show); if (was !== show) placeLog(); if (!show) return;
-  const cd = $('#card'), nx = $('#navX'); b.style.top = (cd.offsetTop + cd.offsetHeight + 4 + (nx.classList.contains('hidden') ? 0 : nx.offsetHeight + 6)) + 'px';
+}
+function pinMine(c) {   // 📍 cancel-guide floats over your head (above the title), 💼 back-to-work under your feet
+  const m = P.get(myId), nx = $('#navX'), db = $('#docBack'); if (!m) return;
+  const x = Math.round(m.rx * TS - c.x) + 'px';
+  if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
+  if (!db.classList.contains('hidden')) { db.style.left = x; db.style.top = Math.round(m.ry * TS - c.y + 8) + 'px'; }
 }
 $('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
@@ -3082,7 +3086,7 @@ function draw(t) {
     else if (k === 41) e.draw(X, Y, t);
     else if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t);   // 🏠 decorating: other people step out of the picture
   }
-  } finally { const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; }
+  } finally { const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) drawYardLocks(A, X, Y, t);
@@ -5884,6 +5888,7 @@ function tagSpread(q) {
   }
 }
 function nameAndBubble(...a) { if (NAMEQ) NAMEQ.push([a, ctx.globalAlpha]); else nameAndBubble0(...a); }
+let MYTAG = 0;   // screen y of the top of your own name/title stack
 function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p._disg) return;   // 🎭 a disguised human shows no name and no chat
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
@@ -5902,6 +5907,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (GT) { const gFs = Math.max(10, Math.round(TS * .22)), gh = gFs * 1.3, gy = yTop - GAP - gh / 2, lt = /e8c83a|e8913a/.test(p.gg[2]); sign(`${p.gg[0]} ${p.gg[1]}`, px, gy, { size: gFs, h: gh, bg: p.gg[2], color: lt ? '#2a1a05' : '#fff' }); yTop = gy - gh / 2; }
   const tFs = Math.max(10, Math.round(TS * .22)), ty = yTop - GAP - tFs * .6;
   if (p.title) yTop = ty - tFs * .6;
+  if (mine) MYTAG = yTop;
   if (p.title) {
     ctx.font = `800 ${tFs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tb = textBox(`«${p.title}»`), tx = px + tb.dx; ctx.strokeText(`«${p.title}»`, tx, ty);   // tx: centred by the real pixels (iPad Safari)
     // title colour = rarity; legendary titles (and the mayor's) shimmer
@@ -9788,6 +9794,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10hudPin', d: '10 ธ.ค.', items: ['📍 ปุ่มยกเลิกนำทางย้ายไปอยู่บนหัวตัวละคร · 💼 ปุ่มกลับไปที่ทำงานอยู่ใต้เท้า', '📱 มือถือมีแอป 💼 งาน · แอปเยอะเกินจอย้ายไปหน้าถัดไป (ปัดดู) ไม่หายแล้ว', '🏴 ตัวแดงถิ่นแก๊งใหญ่ขึ้น จางไวเท่าป้ายย่าน ไม่ทับหน้าต่างอื่น', '🙈 เควสต์ครบ/คู่มือเมืองไม่มีอะไรให้ทำ ซ่อนไว้ไม่รก · เอาไอคอนหน้านาฬิกาออก'] },
   { v: '2026-12-10turf', d: '10 ธ.ค.', items: ['📖 แตะเนื้อเรื่องใต้เควส: ถ้าถึงตอนตัดสินใจ เด้งหน้าเลือกเลย', '🏴 เข้าถิ่นแก๊ง: ชื่อแก๊งเป็นตัวแดงบนพื้นแล้วค่อยๆ จางหาย', '🗺️ ป้ายเข้าย่านเหลือแค่ชื่อย่าน'] },
   { v: '2026-12-10panSm', d: '10 ธ.ค.', items: ['📱 มือถือแนวตั้ง: หน้าต่างทุกบาน (ข้อมูลผู้เล่น ร้านค้า รายการ) เล็กลง เห็นเกมด้านบนมากขึ้น'] },
   { v: '2026-12-10sleepClk', d: '10 ธ.ค.', items: ['🛏️ นอนบนเตียงแล้วจอค่อยๆ มืดลงสักพัก เหมือนหลับจริง', '🕐 นาฬิกาย้ายมาอยู่ใต้แผนที่ เล็กลง ปุ่มอื่นขยับขึ้นมา'] },
@@ -11653,7 +11660,7 @@ const PH_APPS = [
   ['ตั้งค่า', { fn: 'open', kind: 'settings' }, 9], ['รางวัล', { fn: 'open', kind: 'achv' }, 11, 'ach'],
   ['สัตว์เลี้ยง', { fn: 'open', kind: 'pets' }, 12], ['สมุดปลา', { fn: 'qtab', set: { tab: 'fish' } }, 13]];
 // the rest of the old menu, as plain apps on the last row
-const PH_MORE = [['สมุดชีวิต', '📖', { fn: 'openLBook' }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['เฟอร์นิเจอร์', '🛋️', { fn: 'open', kind: 'furnshop', set: { st: 'furnshop', ph: 1 } }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
+const PH_MORE = [['งาน', '💼', { fn: 'open', kind: 'career' }, 0, 'linear-gradient(#d6ecff,#3f7fd6)'], ['สมุดชีวิต', '📖', { fn: 'openLBook' }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['เฟอร์นิเจอร์', '🛋️', { fn: 'open', kind: 'furnshop', set: { st: 'furnshop', ph: 1 } }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🎟️', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
   ['กลุ่มเฟสบุ๊ค', '👥', { fn: 'fbGroup' }, 0, 'linear-gradient(#7fb0ff,#1877f2)'], ['สนับสนุน', '💖', { fn: 'qtab', set: { tab: 'support' } }, 0, 'linear-gradient(#ffd0e4,#f06b9c)'],
   ['ตู้เสื้อผ้า', '👗', { fn: 'open', kind: 'bag', set: { gtab: 'wear' } }, 0, 'linear-gradient(#ffe0f0,#c95fa0)'],
   ['ตู้ปลา', '🐠', { fn: 'qtab', set: { tab: 'aq' } }, 0, 'linear-gradient(#cdefff,#2f8fd8)'],   // 🐠 home tank (it lived in the old fish book app)
@@ -11662,7 +11669,7 @@ const PH_MORE = [['สมุดชีวิต', '📖', { fn: 'openLBook' }, 0,
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
-  ['แอป', ['โทรศัพท์', 'จดหมาย', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'ตู้ปลา', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แนวนอน', 'God']]];
+  ['แอป', ['งาน', 'โทรศัพท์', 'จดหมาย', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'ตู้ปลา', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แนวนอน', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
 const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'การเงิน', 'แจ้งบั๊ก', 'ชวนเพื่อน'];
 const PH_OUT = new Set(['สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
@@ -11751,6 +11758,7 @@ function phonePanel(p) {
     const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['หุ้น', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;
     const used = new Set(), pgs = PH_GROUPS.map(([t, names]) => [t, [...new Set([...phSv, ...names, ...Object.keys(all)])].filter(n => all[n] && !(nbHide && nbHide.has(n))).map(n => (used.add(n), all[n])).join('') + (nbHide ? `<div style="grid-column:1/-1;text-align:center;margin-top:6px">${B('🔓 แสดงแอปขั้นสูงทั้งหมด', { fn: 'nbShowAll' })}</div>` : '')]).filter(g => g[1]);
     const rest = Object.keys(all).filter(n => !used.has(n)).map(n => all[n]).join(''); if (rest) pgs.push(['อื่น ๆ', rest]);
+    if (!nbHide) { const per = 16, out = []; for (const [t, h] of pgs) { const a = h.split('<button class="phApp').slice(1).map(x => '<button class="phApp' + x); for (let i = 0; i < a.length; i += per) out.push([i ? t + ' ' + (i / per + 1) : t, a.slice(i, i + per).join('')]); } pgs.splice(0, pgs.length, ...out); }   // 📱 16 icons a page, the rest on the next page (swipe): none fall off the screen
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
@@ -14351,4 +14359,5 @@ window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × 
     Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
   }, hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, folkFace, dialog, dlgTap, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get apath() { return autoPath ? 1 : 0; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
+window.__lt && (window.__lt.guide = k => setGuide(k, false, true));   // 🧪 tools/play.js
 })();

@@ -15818,3 +15818,4 @@ Object.assign(window.LT_EN, {"เดินไปอัตโนมัติ": "a
 window.LT_RESET?.();
 Object.assign(window.LT_EN, {"🪪 ข้อมูล": "🪪 Info", "🛠️ อุปกรณ์": "🛠️ Gear", "ระดับอุปกรณ์ทุกชิ้น (สูงสุด +{}) · สีเทา = ยังอัปไม่ถึง · กด + เพื่อเดินไปอัปที่ร้านช่างเปี๊ยก": "Every tool's level (max +{0}) · grey = not reached yet · tap + to walk to Piak's tool shop"});
 Object.assign(window.LT_EN, {"ถิ่นของแก๊ง {}": "Turf of gang {0}"});
+Object.assign(window.LT_EN, {"งาน": "Jobs"});
