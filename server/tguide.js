@@ -8,7 +8,7 @@ const CH = [
     { id: 'job', text: 'ทำงานตามอาชีพ 1 ครั้ง (ไปที่ทำงาน แล้วกดปุ่มใหญ่)', did: ['job'], go: '@job' },
     { id: 'bank', text: 'ฝากเงินที่ 🏦 ธนาคาร (เงินในธนาคารได้ดอกเบี้ย ไม่โดนล้วง)', did: ['bank.deposit', 'bankop'], chk: a => (a.bank || 0) > 0, go: 'bank' }] },
   { id: 'home', icon: '🏠', name: 'บ้านของฉัน', money: 300, gems: 2, steps: [
-    { id: 'go', text: 'กลับบ้าน (ปุ่ม 🏠 บนจอ หรือเดินไปเอง)', did: ['gohome', 'hbed', 'hplace', 'hstair', 'decor', 'hstyle'] },
+    { id: 'go', text: 'กลับบ้าน (นั่งวินมอไซค์/รถเมล์ หรือเดินไปเอง)', did: ['gohome', 'hbed', 'hplace', 'hstair', 'decor', 'hstyle'] },
     { id: 'furn', text: 'จัดวางเฟอร์นิเจอร์ 1 ชิ้น (ในบ้าน กดปุ่ม 🛋️ จัดบ้าน)', did: ['hplace', 'decor'] },
     { id: 'bed', text: 'นอนบนเตียงที่บ้าน เติมพลังเต็ม', did: ['hbed.sleep'] }] },
   { id: 'pet', icon: '🐶', name: 'สัตว์เลี้ยง', money: 300, gems: 2, steps: [
