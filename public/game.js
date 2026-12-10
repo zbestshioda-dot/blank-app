@@ -1727,6 +1727,7 @@ function paintHud() {
     $('#jxL').textContent = `EXP ${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
     $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ · ${pct.toFixed(1)}%` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
     $('#jxU').style.width = pct + '%';
+    { const pj = window.__jxP, k = me.career; if (pj && pj.k === k && !jx.max) { const d = jx.L === pj.L ? jx.cur - pj.cur : 0; const p0 = d > 0.004 && P.get(myId); if (p0) FX.float(p0.x, p0.y - 1.3, `+${d < 1 ? d.toFixed(2) : d.toFixed(1)} EXP`, '#9be7ff', .5); } window.__jxP = { k, L: jx.L, cur: jx.cur }; }   // ⭐ show the EXP each action gave
   }
   $('#lvRing').style.background = `conic-gradient(#ffc94d ${pct}%, rgba(255,255,255,.12) 0)`; $('#lvPct').textContent = `★ ${pct.toFixed(1)}%`;
   paintQuestBox();
@@ -9758,6 +9759,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10xpfloat', d: '10 ธ.ค.', items: ['⭐ ทำงานแล้วมีตัวเลข +EXP ลอยขึ้นบนหัว เห็นว่าได้เท่าไหร่'] },
   { v: '2026-12-10jobxpeasy', d: '10 ธ.ค.', items: ['📈 เลเวลอาชีพขึ้นง่ายขึ้น ~2.5 เท่า (Lv20 จากเดิม ~4,700 ครั้ง เหลือ ~1,900) เลเวลเก่าไม่ลด อาจขึ้นทันที'] },
   { v: '2026-12-10tghome', d: '10 ธ.ค.', items: ['🏠 แก้บั๊ก: คู่มือเมือง "กลับบ้าน" ไม่ติ๊ก ตอนนี้นั่งวิน/รถเมล์ หรือเดินเข้าสวน/บ้านตัวเอง นับแล้ว'] },
   { v: '2026-12-10landapp', d: '10 ธ.ค.', items: ['🔄 มือถือในเกมมีแอป "แนวนอน" แตะทีเดียว เต็มจอ + หมุนเป็นแนวนอน'] },
