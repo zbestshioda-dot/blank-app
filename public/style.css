@@ -3225,12 +3225,10 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 @media (orientation:landscape) and (max-height:600px){
   .hatchPop>div,.tutCard{zoom:.72;max-height:125dvh!important;overflow:auto}
 }
-/* 📱 landscape phones: the in-game phone lies sideways (wide screen, more apps per row) */
+/* 📱 landscape phones: the in-game phone stands on the right, taller; the town (you + chat) stays visible on the left */
 @media (max-height:520px) and (orientation:landscape){
-  .phone{--w:min(86dvh,50vw);width:calc(var(--w) * 1046 / 562);aspect-ratio:1046/562}
-  .phFrame{inset:auto;left:50%;top:50%;width:var(--w);height:calc(var(--w) * 1046 / 562);transform:translate(-50%,-50%) rotate(-90deg)}
-  .phScr{left:3.1%;right:3.1%;top:7.6%;bottom:7.3%;padding-left:5%}
-  .phScr.home .phClock{display:none}
-  .phApps,.phPages.srch{grid-template-columns:repeat(7,1fr)}
-  .phApp i{width:calc(var(--w) * .13)}
+  #panel.phMode{justify-content:flex-end;background:linear-gradient(90deg,transparent 40%,rgba(20,12,6,.45))}
+  #panel.phMode .sheet{margin-right:calc(var(--miniW,128px) + 24px + env(safe-area-inset-right))!important}
+  .phone{--w:min(300px,calc(96dvh * 562 / 1046))}
+  .phApp small{white-space:normal;line-height:1.1;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:9px}
 }
