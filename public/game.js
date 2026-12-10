@@ -9766,6 +9766,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10ptabSm', d: '10 ธ.ค.', items: ['📏 แท็บข้อมูลผู้เล่น/อุปกรณ์เล็กลง ไม่กินที่จอ'] },
   { v: '2026-12-10seatTalk', d: '10 ธ.ค.', items: ['💬 ยืนใกล้เก้าอี้แล้วกดคุยกับคนในเรื่องได้แล้ว (เดิมปุ่มขึ้นแต่ "นั่ง")'] },
   { v: '2026-12-10gearTab', d: '10 ธ.ค.', items: ['🛠️ ข้อมูลผู้เล่น: ย้ายอุปกรณ์ไปแท็บใหม่ "🛠️ อุปกรณ์" เป็นแถบระดับ +1..+12 (สีเทา = ยังไม่ถึง) กด + เดินไปอัปที่ร้านช่างเปี๊ยกเลย', '📏 หน้าข้อมูลผู้เล่นสั้นลง ไม่ยาวล้นจอ'] },
   { v: '2026-12-10tgwalk', d: '10 ธ.ค.', items: ['📕 แถบเรื่องหลัก: แตะแล้วเดินไปหาคน/ที่ในเรื่องเลย (ไม่เปิดหน้าชาวเมือง) ถึงแล้วค่อยเปิดเรื่อง', '🧭 คู่มือเมือง: แตะข้อที่ทำอยู่ = เดินไปให้อัตโนมัติ (ลอตเตอรี่เดินไปหาคนขายเลย) · ข้อแก๊งเปิดแอปให้', '📏 กางคู่มือเมือง/ภารกิจแล้วไม่ล้นจอ เลื่อนดูในกล่องได้'] },
@@ -11256,7 +11257,7 @@ function renderPanel(p) {
           ${grid ? `<div class="sub">แตะเพื่อเลือก · อันที่มีกรอบทองคืออันที่โชว์อยู่</div><div class="shGrid">${grid.join('')}</div>` : `<div class="list">${achs || '<div class="sub">ยังไม่มีความสำเร็จ</div>'}</div>`}`;
       }
       const top3 = (sh.ach.length ? sh.ach.map(id => myAch.find(a => a.id === id)).filter(Boolean) : myAch).slice(0, 3);
-      const ptabs = `<div class="tabs">${B('🪪 ข้อมูล', { fn: 'mtab', set: { ptab: '' } }, p.ptab ? '' : 'primary')}${B('🛠️ อุปกรณ์', { fn: 'mtab', set: { ptab: 'gear' } }, p.ptab === 'gear' ? 'primary' : '')}</div>`;
+      const ptabs = `<div class="tabs pTabs">${B('🪪 ข้อมูล', { fn: 'mtab', set: { ptab: '' } }, p.ptab ? '' : 'primary')}${B('🛠️ อุปกรณ์', { fn: 'mtab', set: { ptab: 'gear' } }, p.ptab === 'gear' ? 'primary' : '')}</div>`;
       if (p.ptab === 'gear') {   // 🛠️ every tool as a level bar (grey = not reached yet), + walks to the tool shop
         const bestG = {}, MX = (G.gear?.cost?.length || 13) - 1;
         for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }

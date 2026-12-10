@@ -3257,3 +3257,6 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 .gPips i.t1{background:#c8553d}.gPips i.t2{background:#f2b632}.gPips i.t3{background:#9a5cf0}.gPips i.t4{background:#e8321f}
 .gLv .gNum{flex:none;width:20px;text-align:center;font-weight:800}
 .gLv .gPlus{flex:none;min-width:30px;padding:2px 8px;font-weight:900}
+/* 🪪 profile tabs: small pills, not full-width bars */
+#panel .tabs.pTabs{justify-content:flex-start;gap:5px;margin:2px 0 6px}
+#panel .tabs.pTabs button{flex:none!important;min-height:0!important;font-size:12px!important;padding:3px 12px!important;border-radius:999px!important}
