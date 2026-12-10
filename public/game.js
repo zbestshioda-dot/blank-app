@@ -1674,7 +1674,7 @@ function hudVisible(id, p, done) {
 function paintNb(box) {
   if (!paintNb.opened) { paintNb.opened = 1; if ($('#card')?.classList.contains('mini')) setCard(false); }   // newcomers see the list open (once; they can fold it)
   const S = G.nbSteps, p = me.nb.p || [], done = S.filter((st, i) => (p[i] || 0) >= st.n).length, first = S.findIndex((st, i) => (p[i] || 0) < st.n);
-  $('#qBox').classList.add('nb'); $('#qCount').textContent = `${done}/${S.length}`; const hd = $('#qBox .qHead span'); if (hd) hd.textContent = '🌱 ภารกิจมือใหม่';
+  $('#qBox').classList.add('nb'); $('#qBox').classList.remove('qDone'); $('#qCount').textContent = `${done}/${S.length}`; const hd = $('#qBox .qHead span'); if (hd) hd.textContent = '🌱 ภารกิจมือใหม่';
   const html = S.map((st, i) => { const ok = (p[i] || 0) >= st.n; return `<button class="qRow ${ok ? 'done' : ''} ${i === first ? 'cur' : ''}" data-nb="${ok ? '' : i}"><i>${ok ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)} <small>${st.n > 1 ? `(${Math.min(p[i] || 0, st.n)}/${st.n}) ` : ''}${st.money ? '+' + money(st.money) : '+💎' + st.gems}</small></span></button>`; }).join('')
     + `<div class="qRow rew"><i>🎁</i><span>ครบ ${S.length} ข้อ: 💎${G.nbEnd.gems} + 🥚 ไข่สัตว์เลี้ยง</span></div>`;
   if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
@@ -1711,7 +1711,7 @@ function paintQuestBox() {
   { const t = tgr ? '📘 คู่มือเมือง' : '📜 เควสต์วันนี้', hd = $('#qBox .qHead span'); if (hd && hd.textContent !== t) { hd.textContent = t; box.dataset.h = ''; } }
   if (!q) return;
   const jt = me.jobTip ? `<div class="qRow cur"><i>💼</i><span>${esc(me.jobTip)}</span></div>` : '';
-  const done = q.list.filter(x => x.done).length; $('#qCount').textContent = tgr ? `${me.tg.c + 1}/${G.tguide.ch.length}` : `${done}/3`;
+  const done = q.list.filter(x => x.done).length; $('#qBox').classList.toggle('qDone', !tgr && !jt && done === 3); $('#qCount').textContent = tgr ? `${me.tg.c + 1}/${G.tguide.ch.length}` : `${done}/3`;
   const first = tgr ? -1 : q.list.findIndex(x => !x.done);
   const html = tgr + jt + q.list.map((x, i) => {
     const tgt = x.type === 'earn' ? CAREER_TARGET[me.career] : questTgt(x.type);
@@ -9795,6 +9795,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10topRun', d: '10 ธ.ค.', items: ['📢 ประกาศตัววิ่งอยู่บนสุดของจอ เต็มความกว้าง กดปุ่มข้างหลังได้ปกติ', '🙈 เควสต์วันนี้ทำครบ 3/3 แล้ว ซ่อนกรอบเควสต์ไปเลย'] },
   { v: '2026-12-10reqX', d: '10 ธ.ค.', items: ['✕ ป๊อปอัปคำชวน (บ้านผีสิง ฯลฯ) มีปุ่มกากบาทปิดทิ้งได้แล้ว'] },
   { v: '2026-12-10hudPin', d: '10 ธ.ค.', items: ['📍 ปุ่มยกเลิกนำทางย้ายไปอยู่บนหัวตัวละคร · 💼 ปุ่มกลับไปที่ทำงานอยู่ใต้เท้า', '📱 มือถือมีแอป 💼 งาน · แอปเยอะเกินจอย้ายไปหน้าถัดไป (ปัดดู) ไม่หายแล้ว', '🏴 ตัวแดงถิ่นแก๊งใหญ่ขึ้น จางไวเท่าป้ายย่าน ไม่ทับหน้าต่างอื่น', '🙈 เควสต์ครบ/คู่มือเมืองไม่มีอะไรให้ทำ ซ่อนไว้ไม่รก · เอาไอคอนหน้านาฬิกาออก', '🔵 ป้ายภารกิจสีฟ้าด้านบนเล็กลง'] },
   { v: '2026-12-10turf', d: '10 ธ.ค.', items: ['📖 แตะเนื้อเรื่องใต้เควส: ถ้าถึงตอนตัดสินใจ เด้งหน้าเลือกเลย', '🏴 เข้าถิ่นแก๊ง: ชื่อแก๊งเป็นตัวแดงบนพื้นแล้วค่อยๆ จางหาย', '🗺️ ป้ายเข้าย่านเหลือแค่ชื่อย่าน'] },
