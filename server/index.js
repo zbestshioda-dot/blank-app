@@ -1006,7 +1006,7 @@ function gdOp(a, g, role, m) {
       for (const o of online.values()) if (o !== a && o.seat === id) return toast(a, u.u === 'sleep' ? 'เตียงนี้มีคนนอนแล้ว' : 'ที่นั่งนี้มีคนนั่งแล้ว', '🪑', false);
       if (u.u === 'sleep') {   // 🛏️ gang bed: lie down (energy x2 while lying) + a nap like at home, sharing its 2-min wait
         standUp(a); a.pose = 'bed'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y); sendRoster();
-        if (!cd(a, 'homesleep', 120000, true)) return toast(a, `นอนพักบน${u.n} (เดินเพื่อลุก)`, '😴');
+        if (!sleepCd(a, true)) return toast(a, `นอนพักบน${u.n} (เดินเพื่อลุก) · ทุกเตียงใช้เวลาพักร่วมกัน นอนได้อีกใน ${Math.ceil(((a.cd.homesleep || 0) - now()) / 1000)} วินาที`, '😴');
         const e = Math.min(eCap(a), a.energy + GDC.UC.sleep.energy) - a.energy; enLog(a, e, 'นอนที่ฐานแก๊ง'); a.energy += e;
         a.health = Math.min(hCap(a), a.health + 3); sleepWell(a); joy(a, 3); markMe(a);
         return toast(a, `นอนหลับบน${u.n} พลังงาน +${Math.round(e)}${gdPop(a, g, u.u)} (เดินเพื่อลุก)`, '😴');
@@ -3033,6 +3033,8 @@ function pay(a, amount) {
   if (amount > 0 && a.money === 0) funEgg(a, 'zero_cash');
   return true;
 }
+// 🛏️ every bed (home, condo, gang base) shares one 2-minute sleep wait; say clearly how long is left (user-set 10 Dec)
+function sleepCd(a, quiet) { const t = now(), left = (a.cd.homesleep || 0) - t; if (left > 0 && !godNoCd(a)) { if (!quiet) toast(a, `😴 เพิ่งนอนไป ทุกเตียงใช้เวลาพักร่วมกัน · นอนได้อีกใน ${Math.ceil(left / 1000)} วินาที`, '⏳', false); return false; } return cd(a, 'homesleep', 120000, true); }
 function cd(a, key, ms, quiet) {
   const t = now();
   if (godNoCd(a)) { a.cd[key] = 0; return true; }
@@ -3381,7 +3383,7 @@ function condoAct(a, s, m) {
   }
   if (k === 'cbed.sleep') {
     if (condoUnits[s.idx] !== a || !condoOk(a)) return toast(a, 'นอนได้เฉพาะคนเช่าห้องนี้', '🔒', false);
-    if (!cd(a, 'homesleep', 120000)) return;
+    if (!sleepCd(a)) return;
     const e = CONDO.sleep;
     enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่คอนโด'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(hCap(a), a.health + 5); sleepWell(a);
     a.usage = { sleep: (a.usage?.sleep || 0) + 1 }; joy(a, 6); markMe(a);
@@ -5663,7 +5665,7 @@ function act(a, m) {
       if (!own && !rent) return toast(a, houses[i] === a ? 'บ้านนี้ปล่อยเช่าอยู่ คุณนอนไม่ได้' : 'นอนได้เฉพาะเจ้าของบ้านหรือผู้เช่า', '🔒', false);
       if (houses[i]?.fpos?.sbed && !houses[i].fpos.sbed[0]) return toast(a, 'เตียงถูกเก็บเข้าคลังอยู่ วางเตียงก่อนถึงจะนอนได้ (🛋️ จัดบ้าน)', '🛏️', false);
       if (a.utilOff) return toast(a, 'ถูกตัดน้ำตัดไฟเพราะค้างค่าน้ำค่าไฟ! จ่ายบิลที่ธนาคารหรือในแอพมือถือก่อน', '🔌', false);
-      if (!cd(a, 'homesleep', 120000)) return;
+      if (!sleepCd(a)) return;
       const e = 50 + (own ? comfort(houses[i]) * 2 : 0);
       enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่บ้าน'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(hCap(a), a.health + 5); sleepWell(a);
       a.usage = { sleep: (a.usage?.sleep || 0) + 1 }; joy(a, 6 + (own ? comfort(houses[i]) : 0));
