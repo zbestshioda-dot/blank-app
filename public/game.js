@@ -8713,6 +8713,11 @@ function msHud() {
 $('#msLine')?.addEventListener('click', e => {
   e.stopPropagation(); FX.play('click'); const el = $('#msLine');
   if (e.target.closest('.msFold') || el.classList.contains('fold')) { const f = el.classList.toggle('fold'); try { localStorage.setItem('lt_ms_fold', f ? '1' : ''); } catch { } return; }   // ‹ หุบ / แตะ 📖 เพื่อขยาย
+  const st = MSV?.step, f = st?.npc && folkById(st.npc);   // 📍 a step with a place/person: walk there by itself (the panel only when there's nowhere to go)
+  if (st && !MSV.end && st.k !== 'scene' && st.k !== 'choice') {
+    const g0 = guide; if (st.nav) setGuide(st.nav, false, true); else if (f && f.npc != null) FN.folkGo({ id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name });
+    if (guide && guide !== g0 && !guide.here) return;
+  }
   FN.openMain();
 });
 try { if (localStorage.getItem('lt_ms_fold')) $('#msLine')?.classList.add('fold'); } catch { }
@@ -9761,7 +9766,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10tgwalk', d: '10 ธ.ค.', items: ['🧭 คู่มือเมือง: แตะข้อที่ทำอยู่ = เดินไปให้อัตโนมัติ (ลอตเตอรี่เดินไปหาคนขายเลย) · ข้อแก๊งเปิดแอปให้', '📏 กางคู่มือเมือง/ภารกิจแล้วไม่ล้นจอ เลื่อนดูในกล่องได้'] },
+  { v: '2026-12-10tgwalk', d: '10 ธ.ค.', items: ['📕 แถบเรื่องหลัก: แตะแล้วเดินไปหาคน/ที่ในเรื่องเลย (ไม่เปิดหน้าชาวเมือง) ถึงแล้วค่อยเปิดเรื่อง', '🧭 คู่มือเมือง: แตะข้อที่ทำอยู่ = เดินไปให้อัตโนมัติ (ลอตเตอรี่เดินไปหาคนขายเลย) · ข้อแก๊งเปิดแอปให้', '📏 กางคู่มือเมือง/ภารกิจแล้วไม่ล้นจอ เลื่อนดูในกล่องได้'] },
   { v: '2026-12-10panelroom', d: '10 ธ.ค.', items: ['📏 หน้าต่างร้าน/สถานที่ทุกอัน (จอแนวนอน): หัวบางลง สูงขึ้น เห็นของมากขึ้น แถบ "แตะสินค้า" ไม่บังรายการแล้ว'] },
   { v: '2026-12-10phland', d: '10 ธ.ค.', items: ['📱 จอแนวนอน: มือถือในเกมใหญ่ขึ้น ย้ายไปชิดขวา ยังเห็นตัวละครกับแชท ชื่อแอปไม่โดนตัด'] },
   { v: '2026-12-10dragchip', d: '10 ธ.ค.', items: ['✋ ป้ายเควสสีฟ้า และป้ายกิจกรรมด้านบน ลากไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้ให้)'] },
