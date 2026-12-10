@@ -2246,9 +2246,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #panel .sheet .tabs button{min-height:34px}
 @media (orientation:portrait){#panel:not(.phMode):not(.bagMode) .sheet{max-height:72vh;max-height:72dvh}}
 @media (orientation:landscape) and (max-height:520px){
-  #panel:not(.phMode):not(.bagMode) .sheet{width:min(880px,calc(100vw - 24px));max-height:92vh;max-height:92dvh}
-  #panel:not(.phMode) .sheet .list:not(.shop){display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px;align-items:start}
-  #panel:not(.phMode) .sheet .list.shop{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  #panel:not(.phMode):not(.bagMode) .sheet{width:min(700px,calc(100vw - 24px));max-height:86vh;max-height:86dvh}
+  #panel:not(.phMode) .sheet .list:not(.shop){display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;align-items:start}
+  #panel:not(.phMode) .sheet .list.shop{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
   #panel .sheet .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   #panel .sheet .tabs button{white-space:nowrap}
 }
@@ -2264,7 +2264,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sheet .list.shop .item>div:last-child:not(.nm) button{flex:1 1 auto;width:auto!important;margin:0!important;min-width:0}
 @supports (zoom:.5){   /* the sheet is zoomed .86, so these are ~90% / ~93% of the real screen */
   @media (orientation:portrait){#panel:not(.phMode):not(.bagMode) .sheet{max-height:104dvh}}
-  @media (orientation:landscape) and (max-height:520px){#panel:not(.phMode):not(.bagMode) .sheet{max-height:108dvh}}
+  @media (orientation:landscape) and (max-height:520px){#panel:not(.phMode):not(.bagMode) .sheet{max-height:100dvh}}
 }
 @media (orientation:landscape) and (max-height:520px){
   #panel .sheet .npcSay{padding:2px 8px 2px 4px;margin:3px 0 4px;font-size:12px}
