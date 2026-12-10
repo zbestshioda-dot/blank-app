@@ -1512,7 +1512,7 @@ const quitAsk = (txt, go) => popup(txt, [['ยกเลิกเลย', 'warn',
 $('#dogChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); const q = me?.dogq; if (q) quitAsk(q.kind === 'thief' ? `ยกเลิกเคสจับโจร "${esc(q.name)}"?` : `ยกเลิกเคสตามหาน้อง${esc(q.name)}?`, () => send({ t: 'questquit' })); }, true);
 $('#misChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); if (me?.case && !me.mis) return quitAsk('ส่งคดีนี้คืนผู้กอง? (คดีจะปิดไม่สำเร็จ)', () => send({ t: 'det', op: 'quit' })); const m = me?.mis; if (m) quitAsk(`ยกเลิกภารกิจ "${esc(m.title)}"?`, () => send({ t: 'mission', op: 'quit' })); }, true);
 $('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า`, [['ตกลง', 'good', () => { }]], 8000); };
-$('#miniWrap').after($('#cbOn'));   /* under the minimap on every screen */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
+$('#cbOpen').appendChild($('#cbOn'));   /* 🟢 lives in the chat button (in the chat box head while the chat is open) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
 $('#callChip').onclick = () => openPanel({ kind: 'phone', tab: 'call' });
 const CAREER_ICON = c => G?.careers[c]?.icon || '';
 
@@ -1521,6 +1521,7 @@ function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
   $('#cTime').textContent = hhmm(h);
   if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
+  { const on = $('#cbOn'), host = $('#cbOpen').classList.contains('hidden') ? $('#chatBox .cbHead') : $('#cbOpen'); if (host && on.parentNode !== host) host.appendChild(on); }
   $('#cWx').textContent = wd?.ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️';
 }
 // today's quests listed in the card: tap one and you walk there by yourself
@@ -1904,7 +1905,7 @@ function placeNotices() {
   box.style.top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)) + 'px';
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
-const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + 6;
+const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + 6; if (db && !db.classList.contains('hidden') && db.offsetTop >= top - 8) top = Math.max(top, db.offsetTop + db.offsetHeight + 6);   // the chat goes under 💼 back-to-work
   if (ev) ev.style.removeProperty('top');   // phones: the event line sits on the very top (style.css), the HUD moves down under it
   if (!$('#feed').dataset.mv) $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
@@ -1939,7 +1940,11 @@ function pinMine(c) {   // 📍 cancel-guide floats over your head (above the ti
   const m = P.get(myId), nx = $('#navX'), db = $('#docBack'); if (!m) return;
   const x = Math.round(m.rx * TS - c.x) + 'px';
   if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
-  if (!db.classList.contains('hidden')) { db.style.left = x; db.style.top = Math.round(m.ry * TS - c.y + 30) + 'px'; }
+  if (!db.classList.contains('hidden')) {   // 💼 back-to-work sits under the status card (beside the folded 📖 if that is the last thing there), never over the quests
+    const cd = $('#card'), cr = cd.getBoundingClientRect(), last = [...cd.children].filter(e => e.offsetParent && e.offsetHeight).pop(), lr = last?.getBoundingClientRect(), hr = $('#hud').getBoundingClientRect();
+    const side = lr && lr.width < 90 && lr.bottom >= cr.bottom - 2, L = side ? lr.right + 8 : cr.left, T = side ? lr.top + (lr.height - db.offsetHeight) / 2 : cr.bottom + 6;
+    const l = Math.round(L - hr.left) + 'px', t = Math.round(T - hr.top) + 'px'; if (db.style.left !== l) db.style.left = l; if (db.style.top !== t) { db.style.top = t; placeLog(); }
+  }
 }
 $('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
@@ -9797,6 +9802,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10hudMove2', d: '10 ธ.ค.', items: ['💼 ปุ่มกลับไปที่ทำงานย้ายไปใต้กล่องสถานะทางซ้าย ไม่บังเควสแล้ว', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปในปุ่มแชท · ปุ่มอิโมจิ/พักขยับขึ้น', '🛵 ปุ่มขี่รถอยู่ข้างกระเป๋า · 🗺️ ปุ่มปิดแผนที่อยู่ขวาสุด'] },
   { v: '2026-12-10hgCallX', d: '10 ธ.ค.', items: ['👻 ปุ่มชวนเข้าบ้านผีสิงมี ✕ ปิดได้แล้ว'] },
   { v: '2026-12-10msPickAny', d: '10 ธ.ค.', items: ['📕 เรื่องหลัก: ตอนต้องตัดสินใจ กดเลือกได้ทุกที่ ไม่ต้องยืนข้างตัวละคร (แก้ตาเฉยหายแล้วกดไม่ได้)'] },
   { v: '2026-12-10turfTall', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งบนพื้นยืดสูงขึ้น อ่านง่ายขึ้น'] },

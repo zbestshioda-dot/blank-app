@@ -3322,7 +3322,7 @@ html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.
 @keyframes gTurf{0%{opacity:0}12%{opacity:.92}55%{opacity:.85;margin-top:0}100%{opacity:0;margin-top:-14px}}
 
 #navX,#docBack{transform:translate(-50%,-100%);z-index:5}
-#docBack{transform:translateX(-50%)}
+#docBack{transform:none;white-space:nowrap}
 #cWx{display:none!important}
 .phPage{overflow-y:auto;scrollbar-width:none}
 #misChip{font-size:12px!important;padding:3px 10px!important;max-width:min(380px,60vw)!important;min-height:0!important;line-height:1.3}#misChip *{font-size:inherit}#misChip .chipX{width:18px;height:18px;font-size:11px!important}
@@ -3331,3 +3331,9 @@ html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.
 html body:not(.x) #hud #ticker#ticker{position:fixed!important;left:0!important;right:0!important;top:calc(2px + env(safe-area-inset-top))!important;bottom:auto!important;width:auto!important;max-width:none!important;height:22px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:none!important;z-index:9;opacity:1}
 html body:not(.x) #hud #ticker#ticker span{padding:2px 14px;border-radius:999px;background:rgba(20,14,8,.72);text-shadow:0 1px 2px #000;top:0}
 html body #card #qline.hidden,html body #card #qBox.qDone{display:none!important}
+/* 10 Dec HUD: 🗺️ map ✕ on the far right · 🛵 ride beside the bag (left of it) · 🟢 online count inside the chat button · landscape: emoji/rest move up into the space it left */
+#mapX{margin-left:auto}
+html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:auto!important;width:46px!important;height:46px!important}
+#cbOpen #cbOn{display:inline-block;margin:0 0 0 6px;padding:0;background:none;font-size:11px}
+#cbOpen #cbOn i{display:inline}
+@media (orientation:landscape){html body #hud #thumbs #emoBtn:not(.hidden):not(.nbHide){bottom:184px!important}html body #hud #thumbs #restBtn:not(.hidden):not(.nbHide){bottom:126px!important}}
