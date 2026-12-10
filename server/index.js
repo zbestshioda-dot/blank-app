@@ -4367,7 +4367,8 @@ function msAct(a, m) {
   }
   if (m.a !== 'adv' || ms.end) return;
   const ch = MS.CH[ms.ch], st = ch?.steps[ms.st], _curCh = ms.ch, _curSt = ms.st; if (!st || !cd(a, 'ms', 600, true)) return;
-  if (st.npc) { const def = FOLK_DEF[st.npc]; if (!def || !folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${def?.name || 'คนนั้น'}ก่อน · กด 📍 นำทางได้`, '📕', false); }
+  if (st.npc && st.k !== 'choice') {   // ❓ a decision can be made anywhere (the HUD opens it; the npc may have gone home for the night)
+    const def = FOLK_DEF[st.npc]; if (!def || !folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${def?.name || 'คนนั้น'}ก่อน · กด 📍 นำทางได้`, '📕', false); }
   if (st.k === 'go') {
     const p = ST[st.at]; if (!p) return;
     if (areaId(a) !== p.area || dist(a, p) > (p.r || 1) + 2.5) return toast(a, `ยังไม่ถึง${st.label} · กด 📍 นำทางได้`, '📕', false);
