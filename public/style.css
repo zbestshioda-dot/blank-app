@@ -3220,3 +3220,4 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 /* 10 Dec: smaller top-left stats card (money + bars + status under EXP) */
 #card.v2 .sTop{zoom:.82}
 #card.v2 .sInfo #statusBox{margin-top:3px!important}
+@media (orientation:landscape){#card.v2 .sInfo{flex:0 1 auto;width:250px;max-width:250px}#card.v2 .sInfo .bars{min-width:0!important}}
