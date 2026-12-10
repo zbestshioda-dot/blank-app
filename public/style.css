@@ -3364,3 +3364,35 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 /* 💼 profile → อาชีพ tab: the job name is a button that walks you to where you apply */
 .jobGo{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--acc,#2a6fb0);text-decoration:underline dotted;cursor:pointer;box-shadow:none;min-height:0}.list .item.off{opacity:.6}
 .jobAct{display:flex;gap:4px;flex:none;align-items:center}.jobAct button{padding:4px 8px;font-size:12px;min-height:0}
+
+#login button:not(.x){border:0!important;border-image:url(assets/kit/bar_cream.webp?v=1) 34 fill/14px/0 stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:7px 14px!important;line-height:1.35}
+#login button.primary{border-image-source:url(assets/kit/bar_yellow.webp?v=1)!important}
+/* 🎨 login page = pure CSS + inline SVG (user ask 10 Dec): no photo, no video, no logo image */
+#login,#login.hasVid{background:#3a2a6b}
+#login::before,#login.hasVid::before{content:none!important;background:none!important}
+#login::after,#login.hasVid::after{background:radial-gradient(ellipse at 50% 55%,rgba(20,12,40,0),rgba(20,12,40,.5) 90%)!important}
+#loginArt,#loginArtP{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+#loginArt .lgC1{animation:lgDrift 70s linear infinite alternate}#loginArt .lgC2{animation:lgDrift 95s linear infinite alternate-reverse}
+#loginArt .lgFl{animation:lgBlink 2.4s ease-in-out infinite}
+@keyframes lgDrift{to{transform:translateX(120px)}}@keyframes lgBlink{50%{opacity:.25}}
+#promo,#heroCast{display:none!important}
+.lfHead svg.lfLogo,#loginForm .lfHead svg.lfLogo{width:56px;height:56px;flex:none}
+@media(prefers-reduced-motion:reduce){#loginArt .lgC1,#loginArt .lgC2,#loginArt .lgFl{animation:none}}
+#loginArtP{display:none}@media(max-width:860px){#loginArt{display:none}#loginArtP{display:block}}
+#loginHero h1{text-wrap:balance}
+/* 🪵 login (10 Dec): cream-wood page, taller buttons with room for the text */
+#login,#login.hasVid{background:repeating-linear-gradient(90deg,#f6e7c8 0 118px,#efdcb6 118px 120px,#f3e2bf 120px 238px,#ead5ab 238px 240px)!important}
+#login::after,#login.hasVid::after{background:radial-gradient(ellipse at 50% 45%,rgba(255,248,230,.0),rgba(150,100,50,.18) 95%)!important}
+#loginArt,#loginArtP{display:none!important}
+#loginHero,#loginHero h1,#loginHero .heroTag,#loginHero .heroKicker{color:#5a3620!important;text-shadow:0 2px 0 #fff8e8!important}
+#loginHero .heroChips span{color:#5a3620!important;background:#fff8e8!important;border:2px solid #c9a46a!important}
+#loginForm button,#createBox button{min-height:44px;padding:9px 16px!important;line-height:1.35!important}
+#loginForm .authTabs button{min-height:46px}
+#loginForm>button[type=submit],#loginGo{min-height:56px}
+#loginForm .lfApps button{min-height:58px;padding:8px 6px!important}
+#loginForm button.linkBtn{min-height:40px}
+#langBtn{min-height:38px;padding:6px 14px!important}
+#login{gap:clamp(20px,5vw,64px)}#loginForm{gap:10px!important}
+#loginHero h1{filter:none!important;-webkit-text-stroke:0!important}
+#loginGo,#startBtn,#createOk{border-image-source:url(assets/kit/bar_yellow.webp?v=1)!important;color:#4a2c10!important}
+#login #loginGo,#login #startBtn,#login #createOk{border-image:none!important;background:linear-gradient(#b5804c 0 48%,#93603a 52%)!important;border:3px solid #5b3a1f!important;border-radius:16px!important;box-shadow:inset 0 2px 0 #d9a873,0 4px 0 #5b3a1f!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10!important}
