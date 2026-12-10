@@ -8911,7 +8911,7 @@ function nevTick() {
   nevMark(ev.id + '_' + day); nevT = Date.now(); if (ev.id.startsWith('bd_')) try { localStorage.setItem('nevbd_' + ev.id.slice(3), 1); } catch { }
   setTimeout(() => { if (msQ || panel || dlgQ) return; FX.play('chime'); msShow({ title: ev.t, side: 1, lines: ev.L.map(([s, x]) => s ? { s, nm: msNm(s), x } : { x }) }); }, 900);
 }
-setInterval(() => { try { nevTick(); } catch (e) { console.error('nev', e); } }, 1000);
+// setInterval(() => { try { nevTick(); } catch (e) { console.error('nev', e); } }, 1000);   // off (user-set 10 Dec): scenes popped up by themselves when walking into a shop
 // 🎫 Season 3 «คนที่คุณยังไม่ได้บอก»: panel, the 7 questions (answers stay in this browser only) and the story minigames
 const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
 function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
@@ -9811,6 +9811,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10nonev', d: '10 ธ.ค.', items: ['🎭 เดินเข้าร้านแล้วไม่มีฉากชาวเมืองเด้งขึ้นมาขัดจังหวะอีก'] },
   { v: '2026-12-10phfriend', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 👥 เพื่อน แล้ว กดดูว่าเพื่อนคนไหนออนไลน์อยู่ได้เลย'] },
   { v: '2026-12-10jingle', d: '10 ธ.ค.', items: ['🎵 เสียงแพ้ใหม่ (ไล่โน้ตลง) ตอนแพ้ประมูลโกดังและแพ้ศึกไรเดอร์', '🎵 เสียงเลเวลอัปใหม่ (พิณดีดไล่โน้ตขึ้น) และเสียงตอนได้ของระดับตำนานใหม่ (กลองสตีลดรัม)'] },
   { v: '2026-12-10uisfx', d: '10 ธ.ค.', items: ['🔊 เสียงกดปุ่ม เปิด/ปิดหน้าต่าง และเสียงผิดพลาดใหม่ ชัดและนุ่มขึ้น (ไฟล์เล็กมาก ไม่หนักเครื่อง)'] },
