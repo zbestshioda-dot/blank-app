@@ -42,7 +42,7 @@ for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buf
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
 const EG = require('./eggs');
-const LB = require('./lbook');   // 📖 Life Book: collection counts + 💎 for completing one   // 🥚 13 hidden Easter eggs
+const LB = require('./lbook'), SHL = require('./sherlock');   // 📖 Life Book: collection counts + 💎 for completing one   // 🥚 13 hidden Easter eggs
 const HM = require('./homes');
 const NBM = require('./newbie');
 const TGD = require('./tguide');   // 📘 town guide (คู่มือเมือง): one chapter at a time after the starter path
@@ -6184,7 +6184,7 @@ const detTrait = (k, v, g) => k === 'g' ? (v === 'f' ? '👣 รอยรอง�
 function detView(a) {
   const c = a.case; if (!c) return null;
   return { title: c.title, icon: c.icon, t0: c.t0, until: c.until, scene: c.scene,
-    sus: c.sus.map(q => ({ name: q.name, g: q.g, lk: q.lk, x: q.x, y: q.y, desc: q.desc, said: q.said || '' })),
+    sus: c.sus.map(q => ({ name: q.name, g: q.g, lk: q.lk, x: q.x, y: q.y, desc: q.desc, said: q.said || '', sign: q.sign || '' })),
     clues: c.clues.map(q => ({ x: q.x, y: q.y, icon: q.icon, found: !!q.found, text: q.found ? q.text : '' })) };
 }
 function detBuild(a) {
@@ -6241,6 +6241,11 @@ function detAct(a, m) {
     q.said = q.said || `ตอนเกิดเหตุ${q.g === 'f' ? 'ฉัน' : 'ผม'}อยู่ที่${q.place}${pick([' มีคนเห็นด้วยนะ', ' ไปทำธุระอยู่', ' ถามคนที่นั่นได้เลย', ' ทั้งช่วงเลย', ' ไม่ได้ไปไหนเลย'])}`;   // the culprit lies in the same tone
     markMe(a); return send(a, { t: 'detsay', i: +m.i, name: q.name, g: q.g, lk: q.lk, say: q.said });
   }
+  if (m.op === 'look') {   // 🔍 Sherlock look (rules: server/sherlock.js, SHL)
+    const i = +m.i, q = c.sus[i]; if (!q || areaId(a) !== 'town' || Math.hypot(a.x - q.x, a.y - q.y) > 2.4) return;
+    if (!q.sign) { if (!spend(a, 1)) return; q.sign = SHL.signFor(c.sus, i, c.ci); }
+    markMe(a); return send(a, { t: 'detlook', i, name: q.name, sign: q.sign });
+  }
   if (m.op === 'clue') {
     const q = c.clues[+m.i]; if (!q || q.found || areaId(a) !== 'town' || Math.hypot(a.x - q.x, a.y - q.y) > 2.8) return;
     q.found = true; FX0(a, 'pick'); markMe(a); return toast(a, `🔎 เจอเบาะแส! ${q.text}`, '🔎');
@@ -6249,12 +6254,12 @@ function detAct(a, m) {
     const i = +m.i; if (!c.sus[i]) return;
     a.case = null; a.detNext = t + DET.cd;
     if (i !== c.ci) { joy(a, -3); markMe(a); return toast(a, `❌ จับผิดตัว! ${c.sus[i].name} มีพยานยืนยัน ส่วนคนร้ายตัวจริงคือ ${c.sus[c.ci].name} (${c.sus[c.ci].desc}) หนีไปแล้ว`, '🕵️', false); }
-    const left = Math.max(0, (c.until - t) / DET.limit), N = c.sus.length;
-    const pay = Math.round((120 + 30 * N) * (1 + .4 * left) * jobPay(a) * (1 + boost(a, 'detective')));
+    const left = Math.max(0, (c.until - t) / DET.limit), N = c.sus.length, eye = SHL.eyeBonus(c.clues);
+    const pay = Math.round((120 + 30 * N) * (1 + .4 * left) * jobPay(a) * (1 + boost(a, 'detective')) * (eye ? 1 + SHL.BONUS : 1));
     a.cases = [...(a.cases || []), { t: c.title, i: c.icon, d: t, c: [...c.clues.filter(q => q.found).map(q => q.text.replace(/\s*\(.*\)$/, '')), `คนร้าย: ${c.sus[c.ci].name}`].slice(0, 5) }].slice(-40);
     quest(a, 'job_detective'); stat(a, 'missions'); earn(a, pay); addXp(a, 2); joy(a, 8); markMe(a);
     feed(`🕵️ นักสืบ${a.name} ปิดคดี "${c.title}" จับ${c.sus[c.ci].name}ได้สำเร็จ`);
-    return toast(a, `✅ ปิดคดีสำเร็จ! คนร้ายคือ ${c.sus[c.ci].name} จริงๆ · ใช้เวลา ${Math.round((t - c.t0) / 1000)} วิ · ค่าจ้าง ${money(pay)}`, '🏅');
+    return toast(a, `✅ ปิดคดีสำเร็จ! คนร้ายคือ ${c.sus[c.ci].name} จริงๆ · ใช้เวลา ${Math.round((t - c.t0) / 1000)} วิ · ค่าจ้าง ${money(pay)}${eye ? ' (🎩 ตาเชอร์ล็อก +20%)' : ''}`, '🏅');
   }
 }
 // ---- 👥 the town's big co-op job (rules: server/misfun.js): one at a time, anyone helps on the spot, 2+ people needed

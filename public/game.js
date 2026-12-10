@@ -1264,7 +1264,8 @@ function handle(m) {
     case 'mq': misAsk(m); break;
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;
     case 'ftool': FTOOL.set(m.id, [m.k, performance.now()]); break;
-    case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
+    case 'detlook': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `🔍 สังเกต${m.name}`, npc: 'misnpc', lines: [m.sign, 'ร่องรอยนี้มาจากที่ไหน... ตรงกับคำให้การไหม?'], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ปิด', fn: dialogClose }] }); break;
+    case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🔍 สังเกตแบบเชอร์ล็อก (⚡1)', cls: 'good', fn: () => { dialogClose(); send({ t: 'det', op: 'look', i: m.i }); } }, { label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
     case 'mfx': if (m.kind === 'promo') { FX.play('levelup'); break; } if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
     case 'req': showReq(m); break;
     case 'ring': showRing(m); break;
@@ -9647,6 +9648,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-10sherlock1', d: '10 ธ.ค.', items: ['🔍 นักสืบสังเกตผู้ต้องสงสัยแบบเชอร์ล็อกได้แล้ว! ร่องรอยบนตัวบอกว่าไปไหนมาจริง จับโกหกเอง', '🎩 ชี้ตัวถูกโดยไม่ใช้กล้องวงจรปิด ได้ค่าจ้างเพิ่ม +20%'] },
   { v: '2026-12-10en1', d: '10 ธ.ค.', items: ['🌐 โหมดภาษาอังกฤษ: แปลข้อความที่ยังขาดเพิ่ม 37 จุด (ถ้ำ เหมือง อัปเกรดอุปกรณ์ ครัว เลือกตั้งนายก)'] },
   { v: '2026-12-10paddle1', d: '10 ธ.ค.', items: ['💳 ร้านเติมเงิน: จ่ายบัตรเปลี่ยนเป็น Paddle (บัตรเครดิต/เดบิต PayPal Apple Pay Google Pay) แทน Beam', '🏷️ หน้าราคาสินค้า /pricing'] },
   { v: '2026-12-10bugfix1', d: '10 ธ.ค.', items: ['🍜 แก้แล้ว: ถือมือถือแนวนอน กดกิน/ใช้ของในกระเป๋าไม่ได้ (การ์ดของย้ายมาอยู่ข้างขวา)', '📜 แก้แล้ว: ตัวหนังสือเควสต์วันนี้สีจมกับพื้นน้ำเงิน อ่านไม่ออก'] },
@@ -10692,10 +10694,10 @@ function renderPanel(p) {
       const nav = (x, y, label) => `<button class="mini" data-detnav="${x},${y}" data-label="${esc(label)}">📍 นำทาง</button>`;
       const cl = k.clues.map((q, i) => itemRowRaw(q.found ? q.icon : '❓', q.found ? esc(q.text) : `เบาะแสจุดที่ ${i + 1} (ยังไม่เจอ)`, q.found ? 'เก็บแล้ว' : 'ไปตรวจที่จุดเรืองแสง', q.found ? '' : nav(q.x, q.y, 'เบาะแส'))).join('');
       const su = k.sus.map((q, i) => { const x = DETX.has(i);
-        return itemRowRaw(x ? '❌' : '🧑', `<span style="${x ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(q.name)}</span>`, `${esc(q.desc)}<br>${q.said ? `💬 "${esc(q.said)}"` : '<i>ยังไม่ได้สอบปากคำ</i>'}`,
+        return itemRowRaw(x ? '❌' : '🧑', `<span style="${x ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(q.name)}</span>`, `${esc(q.desc)}<br>${q.said ? `💬 "${esc(q.said)}"` : '<i>ยังไม่ได้สอบปากคำ</i>'}${q.sign ? `<br>🔍 ${esc(q.sign)}` : ''}`,
           `<div class="col2">${q.said ? '' : nav(q.x, q.y, q.name)}<button class="mini" data-detx="${i}">${x ? '↩️ คืน' : '✖️ ตัดออก'}</button><button class="mini bad" data-detacc="${i}">👉 ชี้ตัว</button></div>`); }).join('');
       return `<h2>🗂️ ${k.icon} ${esc(k.title)}</h2><div class="sub">ที่เกิดเหตุ: ${esc(k.scene)} · เหลือเวลา <b class="miscd"></b> · ชี้ตัวผิด = คนร้ายหนี</div>
-        <div class="jobbox">💡 วิธีสืบ: เก็บเบาะแสทุกจุด → สอบปากคำทุกคน (คนร้ายจะโกหกว่าอยู่ที่ไหน) → ตัดคนที่ไม่ตรงกับเบาะแสออก → ชี้ตัวคนร้าย</div>
+        <div class="jobbox">💡 วิธีสืบ: เก็บเบาะแสทุกจุด → สอบปากคำทุกคน (คนร้ายจะโกหกว่าอยู่ที่ไหน) → ตัดคนที่ไม่ตรงกับเบาะแสออก → ชี้ตัวคนร้าย<br>🎩 คุยแล้วกด 🔍 สังเกต: ร่องรอยบนตัวบอกว่าไปไหนมาจริง ถ้าไม่ตรงกับคำให้การ = โกหก · ชี้ถูกโดยไม่ใช้กล้อง 📹 ได้ค่าจ้าง +20%</div>
         <h3>🔎 เบาะแส</h3><div class="list">${cl}</div><h3>🧑‍🤝‍🧑 ผู้ต้องสงสัย</h3><div class="list">${su}</div>
         ${B('🏳️ ส่งคดีคืน', { t: 'det', op: 'quit' }, 'warn')}`;
     }
