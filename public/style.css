@@ -3317,6 +3317,10 @@ html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.
   #panel .showBox canvas{max-height:100px;width:auto!important;max-width:100%}
 }
 
+.gTurf{position:fixed;left:50%;top:60%;pointer-events:none;perspective:320px;transform:translateX(-50%);width:max-content;white-space:nowrap;animation:gTurf 2.3s ease-out forwards}
+.gTurf b{display:block;font:400 clamp(30px,7vw,56px)/1.25 'Chonburi',var(--k-head);color:#d9151b;-webkit-text-stroke:1.5px #2a0303;text-shadow:0 0 2px #ffcf4a,0 0 10px rgba(255,190,60,.55),0 4px 0 #3a0000,0 8px 14px rgba(0,0,0,.6);transform:rotateX(22deg) scaleY(1.35);letter-spacing:.06em;animation:gSlam .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes gSlam{0%{transform:rotateX(22deg) scale(2.6,3.4);filter:blur(6px);opacity:0}55%{transform:rotateX(22deg) scale(.96,1.3);filter:blur(0);opacity:1}70%{transform:rotateX(22deg) translateX(-4px) scale(1,1.35)}80%{transform:rotateX(22deg) translateX(4px) scale(1,1.35)}100%{transform:rotateX(22deg) scale(1,1.35)}}
+@keyframes gTurf{0%{opacity:.75}12%{opacity:.75}60%{opacity:.65;margin-top:0}100%{opacity:0;margin-top:-12px}}
 
 #navX,#docBack{transform:translate(-50%,-100%);z-index:5}
 #docBack{transform:translateX(-50%)}
