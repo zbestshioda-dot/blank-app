@@ -720,6 +720,7 @@ function turfText(t) {   // 🏴 red words painted on the ground, slowly fading
   document.querySelector('.gTurf')?.remove();
   const d = document.createElement('div'); d.className = 'gTurf'; d.innerHTML = `<b>${esc(t)}</b>`;
   document.body.insertBefore(d, $('#hud')); setTimeout(() => d.remove(), 2300);   // under the HUD: windows stay on top
+  FX.play('bell', .45); navigator.vibrate?.(40);   // 🎬 Hong Kong movie title: slam + gong
   const b = d.firstChild, w = b.scrollWidth, mx = innerWidth * .94; if (w > mx) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * mx / w + 'px';   // portrait: shrink to fit the whole name
 }
 // 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet, the magenta on the sign bracket painted in the gang's colour
@@ -9797,7 +9798,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10turfFeet', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งขึ้นที่พื้นใต้เท้าตัวละคร เหมือนในหนัง'] },
+  { v: '2026-12-10turfFeet', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งขึ้นที่พื้นใต้เท้าตัวละคร ฟีลหนังฮ่องกง: ตัวหนากระแทกเข้าจอ ขอบทอง + เสียงฆ้อง'] },
   { v: '2026-12-10topRun', d: '10 ธ.ค.', items: ['📢 ประกาศตัววิ่งอยู่บนสุดของจอ เต็มความกว้าง กดปุ่มข้างหลังได้ปกติ', '🙈 เควสต์วันนี้ทำครบ 3/3 แล้ว ซ่อนกรอบเควสต์ไปเลย'] },
   { v: '2026-12-10reqX', d: '10 ธ.ค.', items: ['✕ ป๊อปอัปคำชวน (บ้านผีสิง ฯลฯ) มีปุ่มกากบาทปิดทิ้งได้แล้ว'] },
   { v: '2026-12-10hudPin', d: '10 ธ.ค.', items: ['📍 ปุ่มยกเลิกนำทางย้ายไปอยู่บนหัวตัวละคร · 💼 ปุ่มกลับไปที่ทำงานอยู่ใต้เท้า', '📱 มือถือมีแอป 💼 งาน · แอปเยอะเกินจอย้ายไปหน้าถัดไป (ปัดดู) ไม่หายแล้ว', '🏴 ตัวแดงถิ่นแก๊งใหญ่ขึ้น จางไวเท่าป้ายย่าน ไม่ทับหน้าต่างอื่น', '🙈 เควสต์ครบ/คู่มือเมืองไม่มีอะไรให้ทำ ซ่อนไว้ไม่รก · เอาไอคอนหน้านาฬิกาออก', '🔵 ป้ายภารกิจสีฟ้าด้านบนเล็กลง'] },
