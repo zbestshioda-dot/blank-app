@@ -2886,6 +2886,7 @@ function nbEv(a, ev, n = 1) {
 function tgRun(a, key) {
   if (!a.tg && a.nb?.done && TGD.start(a, now())) toast(a, '📘 เปิด "คู่มือเมือง" แล้ว! ทำทีละบท ได้รางวัลทุกบท ดูที่การ์ดภารกิจ', '📘');
   if (!a.tg || a.tg.done) return;
+  if (key !== 'gohome' && a.house >= 0) { const ar = areaId(a), rm = D.ROOMS.find(x => x.id === ar); if (ar === 'yard' + a.house || (rm?.rk === 'house' && rm.house === a.house)) tgRun(a, 'gohome'); }   // 🏠 standing in your own yard/house = "came home" (win/bus/walk all count)
   const r = TGD.step(a, key, lvl(a), now()); if (!r) return;
   for (const st of r.got) toast(a, `📘 คู่มือเมือง ✓ ${st.text.replace(/\s*\(.*\)$/, '')}`, '📘');
   if (r.fin) {
