@@ -1750,7 +1750,7 @@ function paintHud() {
   $('#statusBox').classList.toggle('hidden', !chips.length); guestBar(!!me?.guest);
   { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
   paintPortrait(); $('#phoneBtn').classList.toggle('has', (me.mailN || 0) > 0 || (me.bills || []).length > 0 || achTodo().length > 0 || chatNew());
-  const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : (window.__dzAll ? chips : chips.slice(0, 5)).join('') + (!window.__dzAll && chips.length > 5 ? `<span class="chip" data-dz="_more">+${chips.length - 5}</span>` : '') + '<span class="chip" data-dz="_fold">◂</span>';   // 📋 tap to fold the status chips (they cover the map on phones)
+  const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : chips.join('') + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>';   // 📋 tap to fold the status chips (they cover the map on phones)
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
   if (!nbCount) $('#meMoney').textContent = me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US'); $('#meGems').textContent = me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US');
@@ -9759,7 +9759,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10fbsmall', d: '10 ธ.ค.', items: ['📋 ป้ายสถานะจอซ้ายเล็กลง โชว์ 5 อัน ที่เหลือกด +', '📘 ชีวิตบุ๊กและหน้าร้านค้ากะทัดรัดขึ้น ไม่ล้นจอ (โดยเฉพาะจอแนวนอน)'] },
+  { v: '2026-12-10fbsmall', d: '10 ธ.ค.', items: ['📘 ชีวิตบุ๊กและหน้าร้านค้ากะทัดรัดขึ้น ไม่ล้นจอ (โดยเฉพาะจอแนวนอน)'] },
   { v: '2026-12-10xpfloat', d: '10 ธ.ค.', items: ['⭐ ทำงานแล้วมีตัวเลข +EXP ลอยขึ้นบนหัว เห็นว่าได้เท่าไหร่'] },
   { v: '2026-12-10jobxpeasy', d: '10 ธ.ค.', items: ['📈 เลเวลอาชีพขึ้นง่ายขึ้น ~2.5 เท่า (Lv20 จากเดิม ~4,700 ครั้ง เหลือ ~1,900) เลเวลเก่าไม่ลด อาจขึ้นทันที'] },
   { v: '2026-12-10tghome', d: '10 ธ.ค.', items: ['🏠 แก้บั๊ก: คู่มือเมือง "กลับบ้าน" ไม่ติ๊ก ตอนนี้นั่งวิน/รถเมล์ หรือเดินเข้าสวน/บ้านตัวเอง นับแล้ว'] },
@@ -13552,8 +13552,7 @@ function drawRain(t, force) {
   ctx.stroke(); ctx.fillStyle = 'rgba(40,60,90,.12)'; ctx.fillRect(0, 0, VW, VH);
 }
 function dzInfo(id) {
-  if (id === '_more') { window.__dzAll = 1; return paintHud(); }
-  if (id === '_fold') { window.__dzAll = 0; lsSet('lt_stFold', lsGet('lt_stFold') === '1' ? '0' : '1'); return paintHud(); }
+  if (id === '_fold') { lsSet('lt_stFold', lsGet('lt_stFold') === '1' ? '0' : '1'); return paintHud(); }
   if (id === '_bless') return toast(`✨ ได้รับพรจากการไหว้พระ/ตักบาตร: รายได้ทุกอย่าง +${Math.round(((G.templeq?.blessMul) || 1.05) * 100 - 100)}% · เหลืออีก ${Math.ceil((me.bless - Date.now() - clockOff) / 60e3)} นาที`, '✨');
   if (id === '_merit') return toast(`🙏 บุญจากการปล่อยปลา: โชคตกปลาหายาก x1.3 ขยะน้อยลง · เหลืออีก ${Math.ceil((me.merit - Date.now() - clockOff) / 60e3)} นาที`, '🙏');
   if (id === '_sleepy') return toast('ไม่ได้นอนนานแล้ว นั่งพักหลับตา (😌) หรือนอนที่บ้าน ไม่งั้นจะป่วยเป็นอดนอน', '🥱', false);

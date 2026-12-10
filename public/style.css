@@ -1935,7 +1935,7 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 /* status pills: one slim row under the quests, no panel behind them (players found the box too big) */
 #card #statusBox,#card.v2 #statusBox{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:3px!important}
 #dzChips{flex-wrap:wrap!important;overflow:visible!important;gap:3px;max-width:100%}
-#dzChips .chip{flex:none;white-space:nowrap;font-size:10px;line-height:1.2;padding:1px 6px 1px 3px;gap:2px;max-width:86px;overflow:hidden;text-overflow:ellipsis}
+#dzChips .chip{flex:none;white-space:nowrap;font-size:10px;line-height:1.2;padding:1px 6px 1px 3px;gap:2px}
 #dzChips .chip img{width:12px;height:12px}
 /* 📖 opening story: a big round face (or the bus) above the line */
 .storyPic{display:flex;justify-content:center;margin:2px 0 4px}.storyPic .qface{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.3)}.storyPic span{font-size:64px;line-height:1.3}
