@@ -716,6 +716,11 @@ function kBanner(text, sub, cls = '') {
   const d = document.createElement('div'); d.className = 'kBan ' + cls; d.innerHTML = `<b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
 }
+function turfText(t) {   // 🏴 red words painted on the ground, slowly fading
+  document.querySelector('.gTurf')?.remove();
+  const d = document.createElement('div'); d.className = 'gTurf'; d.innerHTML = `<b>${esc(t)}</b>`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+}
 // 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet, the magenta on the sign bracket painted in the gang's colour
 let HQS = [], HQP = null;   // HQP: placing mode { s: style }
 const HQ_IMG = new Image(); HQ_IMG.src = 'assets/gang_hq.webp?v=1';
@@ -784,7 +789,7 @@ function placeBan(now) {   // walked or warped into another place -> its name, b
   const ds = A && distAt(A.id, s.x, s.y), key = A && A.id + (ds ? '|' + ds.id : '');
   if (!A || key === PB.id) return; const first = !PB.id, same = PB.id?.split('|')[0] === A.id; PB.id = key; if (first || !A.name) return;
   if (ds && same && PB.ds === ds.id && now - PB.dt < 20000) return;   // walking back and forth over a district edge: no banner spam
-  if (ds) { PB.ds = ds.id; PB.dt = now; } if (ds) return kBanner(ds.g ? `${ds.g.icon} ย่าน${ds.n}` : `ย่าน${ds.n}`, ds.g ? `ถิ่นของแก๊ง ${ds.g.name}${me.gang ? '' : ' · เข้าแก๊งเพื่อร่วมยึดย่าน'}` : 'ยังไม่มีเจ้าถิ่น · แก๊งไหนจะยึด?', 'place');
+  if (ds) { PB.ds = ds.id; PB.dt = now; kBanner(`ย่าน${ds.n}`, '', 'place'); if (ds.g) turfText(`ถิ่นของแก๊ง ${ds.g.name}`); return; }
   kBanner(A.yard && wd?.houses?.[A.house]?.[0] ? 'บ้าน' + wd.houses[A.house][0] : A.name, '', 'place');
 }
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
@@ -8734,6 +8739,7 @@ $('#msLine')?.addEventListener('click', e => {
     const g0 = guide; if (st.nav) setGuide(st.nav, false, true); else if (f && f.npc != null) FN.folkGo({ id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name });
     if (guide && guide !== g0 && !guide.here) return;
   }
+  if (st && !MSV.end && st.k === 'choice') return FN.msAsk();   // ❓ a decision: straight to the choice screen
   FN.openMain();
 });
 try { if (localStorage.getItem('lt_ms_fold')) $('#msLine')?.classList.add('fold'); } catch { }
@@ -9782,6 +9788,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10turf', d: '10 ธ.ค.', items: ['📖 แตะเนื้อเรื่องใต้เควส: ถ้าถึงตอนตัดสินใจ เด้งหน้าเลือกเลย', '🏴 เข้าถิ่นแก๊ง: ชื่อแก๊งเป็นตัวแดงบนพื้นแล้วค่อยๆ จางหาย', '🗺️ ป้ายเข้าย่านเหลือแค่ชื่อย่าน'] },
   { v: '2026-12-10panSm', d: '10 ธ.ค.', items: ['📱 มือถือแนวตั้ง: หน้าต่างทุกบาน (ข้อมูลผู้เล่น ร้านค้า รายการ) เล็กลง เห็นเกมด้านบนมากขึ้น'] },
   { v: '2026-12-10sleepClk', d: '10 ธ.ค.', items: ['🛏️ นอนบนเตียงแล้วจอค่อยๆ มืดลงสักพัก เหมือนหลับจริง', '🕐 นาฬิกาย้ายมาอยู่ใต้แผนที่ เล็กลง ปุ่มอื่นขยับขึ้นมา'] },
   { v: '2026-12-10snowKnit', d: '10 ธ.ค.', items: ['❄️ ใส่ชุดไหมพรมกันหนาว มีหิมะโปรยรอบตัว', '📱 ป๊อปอัป (ยินดีต้อนรับกลับมา คำขอต่างๆ) บนมือถือเล็กลง กระชับขึ้น', '🛠️ เควสเนื้อเรื่อง "นำของไปให้": ซื้อของแล้วตัวนับ (มี x/n) อัปเดตทันที'] },
