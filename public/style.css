@@ -3310,3 +3310,9 @@ html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.
 #sleepFade span{color:#cfd8ff;font-size:28px;font-weight:700;opacity:.85;animation:sleepZ 1.6s ease-in-out infinite alternate}
 @keyframes sleepFade{0%{opacity:0}25%{opacity:.96}70%{opacity:.96}100%{opacity:0}}
 @keyframes sleepZ{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
+/* 10 Dec: phone portrait: every window (profile, shops, lists) smaller, more game shows above */
+@media (max-width:600px) and (orientation:portrait){
+  #panel .sheet,#tradeWin .sheet,#mg .sheet{zoom:.76}
+  #panel .showBox{max-width:220px;margin-left:auto;margin-right:auto}
+  #panel .showBox canvas{max-height:100px;width:auto!important;max-width:100%}
+}
