@@ -2964,7 +2964,7 @@ function draw(t) {
     if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
     if (s.type === 'gplot') { drawPlot(s, px, py, t); continue; }
     const isNear = near && near.id === s.id;
-    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
+    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
       if (s.type === 'door' && s.house === undefined && !isOpen(s.bld)) { ctx.strokeStyle = 'rgba(150,150,160,.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); continue; }   // closed for the night: a grey ring, so the door can still be found
       const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
@@ -9798,6 +9798,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10pshopRing', d: '10 ธ.ค.', items: ['🍿 ร้านขนมสวนสนุกมีวงแดงเรืองแสงเหมือนทางเข้าร้านอื่น หาเจอง่ายขึ้น'] },
   { v: '2026-12-10turfFeet', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งขึ้นที่พื้นใต้เท้าตัวละคร ฟีลหนังฮ่องกง: ตัวหนากระแทกเข้าจอ ขอบทอง + เสียงฆ้อง'] },
   { v: '2026-12-10topRun', d: '10 ธ.ค.', items: ['📢 ประกาศตัววิ่งอยู่บนสุดของจอ เต็มความกว้าง กดปุ่มข้างหลังได้ปกติ', '🙈 เควสต์วันนี้ทำครบ 3/3 แล้ว ซ่อนกรอบเควสต์ไปเลย'] },
   { v: '2026-12-10reqX', d: '10 ธ.ค.', items: ['✕ ป๊อปอัปคำชวน (บ้านผีสิง ฯลฯ) มีปุ่มกากบาทปิดทิ้งได้แล้ว'] },
