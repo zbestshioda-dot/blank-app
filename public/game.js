@@ -1812,9 +1812,10 @@ function festCard() {   // 🎉 a festival's card with its banner, once a day (n
 }
 function paintEvent() {
   const e = $('#eventBar'), ev = wd?.ev || (wd?.fest ? { text: festText() } : null);
-  if (ev) { if (e.dataset.t !== ev.text) { e.dataset.t = ev.text; e.innerHTML = `<span>${esc(ev.text)}</span>`; }
-    requestAnimationFrame(() => { const sp = e.firstElementChild; if (sp) e.classList.toggle('still', sp.offsetWidth <= e.clientWidth - 16); }); e.classList.remove('hidden'); } else { e.classList.add('hidden'); e.dataset.t = ''; }
-  document.body.classList.toggle('hasEvent', !!ev);
+  // 📢 a new event runs once along the top, then goes away (still in 📱 weather + 📅 events)
+  if (ev) { if (e.dataset.t !== ev.text) { e.dataset.t = ev.text; e.innerHTML = `<span>${esc(ev.text)}</span>`; e.classList.remove('hidden');
+    e.firstElementChild.addEventListener('animationend', () => e.classList.add('hidden'), { once: true }); } } else { e.classList.add('hidden'); e.dataset.t = ''; }
+  document.body.classList.toggle('hasEvent', false);
   try { placeLog(); } catch { }   // (placeLog is defined further down)
 }
 // same clock as the server: days are slow, nights run twice as fast (server/data.js CLOCK)
@@ -9722,7 +9723,7 @@ function makeDrag(e, key) {
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }
 makeDrag(document.getElementById('misChip'), 'lt_mis');   // 🔵 quest chip + 📢 event bar: drag them out of the way
-{ const e = document.getElementById('eventBar'); if (e) { e._keepW = 1; e.style.setProperty('max-width', 'calc(100vw - 12px)', 'important'); e.style.setProperty('pointer-events', 'auto', 'important'); makeDrag(e, 'lt_evbar'); } }
+try { localStorage.removeItem('lt_evbar'); } catch { }   // 📢 event bar is a top ticker now (no dragging)
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
   if (e) e.onclick = () => {   // 3 taps: hide the screen (walk + action stay) → photo mode (nothing) → everything back
     const b = document.body.classList, st = b.contains('photo') ? 0 : b.contains('noHud') ? 2 : 1;
@@ -9766,6 +9767,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10evRun', d: '10 ธ.ค.', items: ['📢 เหตุการณ์เมือง (ปลาชุกชุม ฝนตก ฯลฯ) เป็นตัววิ่งด้านบนแล้วหายไป ไม่บังจอ', '📱 จอแนวนอน: กรอบซ้าย (สถานะ คู่มือ เนื้อเรื่อง) กระชับขึ้น ตัวหนังสือไม่ขาด'] },
   { v: '2026-12-10dlgSm', d: '10 ธ.ค.', items: ['💬 กล่องคุยกับ NPC ทุกคนเล็กลง พอดีปุ่ม ไม่บังจอ'] },
   { v: '2026-12-10panelSm', d: '10 ธ.ค.', items: ['📏 มือถือแนวนอน: หน้าต่าง/กระเป๋าเล็กลง ไม่เต็มจอ', '🔍 กระเป๋าเหลือช่องค้นหาช่องเดียว'] },
   { v: '2026-12-10townbtndrag', d: '10 ธ.ค.', items: ['✋ ปุ่ม 🏙️ กลับเข้าเมือง ลากย้ายไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้)'] },

@@ -3274,3 +3274,19 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 #dlg .dlgCh{height:auto;max-height:calc(min(170px,42dvh) - 30px);gap:4px}
 #dlg .dlgCh button{font-size:12px!important;min-height:30px!important;padding:3px 5px!important}
 #dlg .dlgName{font-size:13px;top:-15px;padding:2px 12px}
+/* 📢 town event: one run along the top edge, then gone (paintEvent hides it on animationend) */
+html body #eventBar#eventBar{position:fixed!important;left:0!important;right:0!important;top:calc(2px + env(safe-area-inset-top))!important;bottom:auto!important;width:auto!important;max-width:none!important;max-height:none!important;height:auto!important;transform:none!important;margin:0!important;padding:2px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:hidden!important;text-align:left!important;pointer-events:none!important;z-index:30!important;font-size:13px!important;line-height:1.4!important;color:#fff3d6!important}
+html body #eventBar#eventBar>span{display:inline-block!important;white-space:nowrap!important;padding:2px 14px!important;border-radius:999px;background:rgba(20,14,8,.72);text-shadow:0 1px 2px #000;animation:evRun 16s linear 1 forwards!important}
+@keyframes evRun{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+/* 10 Dec: sideways phone: the left stack (stats, guide, story) tighter; story text wraps instead of being cut */
+@media (max-height:520px) and (orientation:landscape){
+  html body #hud #card.v2 .sTop{zoom:.74}
+  html body #hud #card.v2 .sInfo{width:226px;max-width:226px}
+  html body #hud #card.v2 #qBox{padding-top:3px!important;padding-bottom:3px!important}
+  html body #hud #card.v2 #qBox .qHead{flex-wrap:nowrap!important;white-space:nowrap!important;min-height:0!important;height:auto!important;font-size:11px!important;gap:4px!important;margin:0 0 2px!important}
+  html body #hud #card.v2 #qBox .qHead *,html body #hud #card.v2 #qCount{white-space:nowrap!important;font-size:10px!important;line-height:1.2!important}
+  html body #hud #card.v2 #qList .qRow{font-size:10.5px!important;line-height:1.25!important;padding-top:2px!important;padding-bottom:2px!important}
+  html body #hud #card.v2>#msLine{padding-top:3px!important;padding-bottom:3px!important;height:auto!important;min-height:0!important}
+  html body #hud #card.v2>#msLine b{white-space:normal!important;font-size:10.5px!important;line-height:1.2}
+  html body #hud #card.v2>#msLine em{white-space:normal!important;display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;font-size:9.5px!important;line-height:1.2}
+}
