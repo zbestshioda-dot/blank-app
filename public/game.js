@@ -9103,6 +9103,7 @@ function makeDrag(e, key) {
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
 const NEWS = [
+  { v: '2026-12-10bldclean', d: '10 ธ.ค.', items: ['🏠 อาคารทั้งเมืองคมขึ้น: ขอบไม่ฟุ้ง สีเป็นพิกเซลชัดเจน'] },
   { v: '2026-12-06misfix', d: '6 ธ.ค.', items: ['🔀 ภารกิจอาชีพไม่ค้างตอน "เหตุการณ์ไม่คาดคิด" แล้ว (มีปุ่มกดเลือกเสมอ ไม่มีลูกศรหลอก)', '🛵 ไรเดอร์มีแอป 🛵 ไรเดอร์ บนหน้าจอมือถือแล้ว', '💰 แถบอาชีพบอกโบนัสรายได้จากอุปกรณ์และสัตว์เลี้ยงด้วย'] },
   { v: '2026-12-06bedfix', d: '6 ธ.ค.', items: ['🛏️ นอนเตียงในบ้านได้แล้ว (ไม่ขึ้นว่าอยู่ไกล)', '👥 งานใหญ่ไม่บังประตูวัดแล้ว กดเข้าวัดได้ · ไม่มีใครช่วย 5 นาทีงานหายเอง'] },
   { v: '2026-12-06gear', d: '6 ธ.ค.', items: ['🎁 ทุกคนได้อุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ เปลี่ยนอาชีพได้ทันที (+1 ขาย/แลกไม่ได้)', '🧩 ตลาด: ชิ้นส่วนแบ่งหมวดตามอาชีพ (อาชีพเราขึ้นก่อน) มีป้ายบอกความหายาก', '🌈 กรอบไอเทมมีสีตามความหายาก: เทา เขียว ฟ้า ม่วง ส้ม'] },
@@ -10948,10 +10949,10 @@ fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; setTim
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS;
-fetch('assets/atlas.json?v=v57').then(r => r.json()).then(j => {
+fetch('assets/atlas.json?v=v58').then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = () => { atlasImg = im; };
-  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v57';
+  im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=v58';
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
@@ -10963,7 +10964,7 @@ function bldPump() {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
     bldBusy++; const done = ok => { bldBusy--; if (ok) e.ok = true; else e.bad = true; bldPump(); };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=11`;
+    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=12`;
   }
 }
 function bldImg(name) {
