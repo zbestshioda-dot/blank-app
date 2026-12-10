@@ -957,7 +957,8 @@ if ($('#lhBtn')) $('#lhBtn').onclick = () => {
     } catch { $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
   };
 };
-if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { guest: 1 }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); };
+if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { quick: 1 };   // 🎮 play now: a real character, bound to an ID + PIN / Google later in ⚙️
+  $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); };
 function guestBar(on) {
   let b = $('#guestBar'); if (!on) { b?.remove(); return; }
   if (!b) {
@@ -1066,7 +1067,7 @@ function handle(m) {
       if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
     case 'newchar':     // new ID: pick gender + first shirt once
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
-      $('#createName').textContent = 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
+      $('#createName').textContent = m.quick ? '🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
     case 'init': try { if (localStorage.getItem('lt_ref') && m.relog) setTimeout(() => send({ t: 'refcode' }), 1500); } catch {}
       if (G && G.build && m.build !== G.build) $('#updBar').classList.remove('hidden');
@@ -9811,6 +9812,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10quick', d: '10 ธ.ค.', items: ['🎮 ปุ่มใหม่ "เล่นเลย ไม่ต้องสมัคร" เล่นได้ทั้งเกมทันที แล้วค่อยผูกบัญชี (ตั้ง PIN หรือ Google) ที่ ⚙️ ตั้งค่า'] },
   { v: '2026-12-10hgfree', d: '10 ธ.ค.', items: ['🏚️ บ้านผีสิงเล่นได้ไม่จำกัดรอบแล้ว (ได้เงิน 3 รอบแรกของวัน ครบแล้วเข้าฟรี)', '👀 โหมดชมเมือง (guest) ก็เข้าเล่นบ้านผีสิงได้แล้ว ฟรี ไม่มีเงินรางวัล'] },
   { v: '2026-12-10phfriend', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 👥 เพื่อน แล้ว กดดูว่าเพื่อนคนไหนออนไลน์อยู่ได้เลย'] },
   { v: '2026-12-10jingle', d: '10 ธ.ค.', items: ['🎵 เสียงแพ้ใหม่ (ไล่โน้ตลง) ตอนแพ้ประมูลโกดังและแพ้ศึกไรเดอร์', '🎵 เสียงเลเวลอัปใหม่ (พิณดีดไล่โน้ตขึ้น) และเสียงตอนได้ของระดับตำนานใหม่ (กลองสตีลดรัม)'] },
@@ -11595,6 +11597,7 @@ function renderPanel(p) {
       </div><div class="scard">
         <div class="srow"><span><b>🪪 ชื่อในเกม</b></span><b>${esc(me.name || '')}</b></div>
         <div class="srow"><span><b>🌐 ภาษา / Language</b></span>${B(window.LT_LANG === 'en' ? 'English' : 'ไทย', { fn: 'lang' }, 'tgl on')}</div>
+        ${me.quick ? `<div class="secT">⚠️ ยังไม่ได้ผูกบัญชี</div><div class="sub">ตอนนี้ตัวละครอยู่แค่ในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง จะเข้าไม่ได้ · ตั้ง PIN เพื่อเข้าด้วย ID <b>${esc(me.qid || '')}</b> หรือผูก Google</div><div class="srow"><input id="qPinIn" inputmode="numeric" maxlength="8" placeholder="ตั้ง PIN 4-8 หลัก" style="flex:1;min-width:0">${B('🔑 ผูกด้วย PIN', { fn: 'qPin' }, 'spill')}</div>` : ''}
         ${G.gid ? (me.gmail ? `<div class="srow"><span><b>🔑 Google</b></span>${B('ผูกแล้ว ✓ · ยกเลิก', { t: 'glink', off: 1 }, 'spill ok')}</div><div class="sub">${esc(me.gmail)}</div>` : `<div class="srow"><span><b>🔑 Google</b><small>ย้ายเครื่องก็เข้าได้</small></span>${B('ผูกบัญชี Google', { fn: 'gLink' }, 'spill')}</div>`) : ''}
         <div class="secT">🔇 คนที่บล็อก</div>${(me.blk || []).length ? me.blk.map((n, i) => `<div class="srow"><span>${esc(n)}</span>${B('🔓 เลิกบล็อก', { t: 'block', op: 'off', i }, 'spill')}</div>`).join('') : '<div class="sub">ยังไม่ได้บล็อกใคร · แตะที่ตัวผู้เล่นแล้วกด 🔇 บล็อก หรือ 🚩 รายงาน ได้</div>'}
         ${me.admin ? `<div class="secT">👑 แอดมิน</div>${B('👑 เปิด God mode', { fn: 'open', kind: 'god' }, 'primary big')}` : ''}
@@ -13986,6 +13989,7 @@ function jgFinish(g) {
   }, tm = setInterval(paint, 250); paint();
 }
 FN.gLink = gLinkOpen;
+FN.qPin = () => { const v = ($('#qPinIn')?.value || '').trim(); if (!/^\d{4,8}$/.test(v)) return toast('PIN ต้องเป็นตัวเลข 4-8 หลัก', '🔑', false); if (confirm(`จำไว้นะ: ID ${me.qid} · PIN ${v}`)) send({ t: 'qpin', pin: v }); };
 FN.adReward = () => adReward();
 FN.confirmSell = m => popup('💰 ขายบ้านคืนโครงการ? เฟอร์นิเจอร์และสวนจะหายไปด้วย (ได้เงินคืนบางส่วน)', [['ขายเลย', 'warn', () => send({ t: 'act', st: m.st, a: 'sell' })], ['ยกเลิก', '', () => { }]]);
 FN.jgGo = m => send({ t: 'jg', op: 'start', k: m.k });

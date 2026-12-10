@@ -7222,7 +7222,7 @@ function meView(a) {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
     energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
-    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
@@ -7328,11 +7328,25 @@ async function googleLink(a, m) {
   const g = await googleCheck(m.google);
   if (!g) return toast(a, 'ผูกบัญชี Google ไม่สำเร็จ ลองใหม่อีกครั้ง', '🔑', false);
   const o = byGsub(g.sub); if (o && o !== a) return toast(a, 'บัญชี Google นี้ผูกกับตัวละครอื่นไปแล้ว', '🔑', false);
-  a.gsub = g.sub; a.gmail = g.email; a.sd = true; dirty = true; markMe(a);
+  a.gsub = g.sub; a.gmail = g.email; a.quick = 0; a.sd = true; dirty = true; markMe(a);
   toast(a, `ผูกบัญชี Google (${g.email}) แล้ว! ครั้งหน้ากด "เข้าสู่ระบบด้วย Google" ได้เลย ไม่ต้องจำ PIN`, '🔑');
+}
+// 🎮 play now, no sign-up: a real saved character with a made-up ID and an unknown PIN; this device keeps the session key,
+// and the player binds it later (⚙️: set their own PIN, or Google) so it works on another phone
+const quickId = () => { for (;;) { const id = 'lt' + crypto.randomInt(1e6, 1e7); if (!accounts.has(id)) return id; } };
+function quickPin(a, m) {
+  const pin = String(m.pin ?? '');
+  if (!/^\d{4,8}$/.test(pin)) return toast(a, 'PIN ต้องเป็นตัวเลข 4-8 หลัก', '🔑', false);
+  if (!a.quick || !cd(a, 'qpin', 3000, true)) return;   // only the made-up PIN of a play-now character (others change it with the old PIN / support)
+  a.salt = crypto.randomBytes(8).toString('hex'); a.hash = PIN.hashPinSync(pin, a.salt); a.quick = 0; a.pinLock = null; a.sd = true; dirty = true; markMe(a);   // save-ok: new PIN, old lock-out cleared
+  toast(a, `ผูกบัญชีแล้ว! เข้าเครื่องอื่นได้ด้วย ID "${a.login}" + PIN ที่ตั้งไว้`, '🔑');
 }
 function login(ws, m, pre, gNew) {
   if (m.google && !pre) { googleLogin(ws, m); return; }
+  if (m.quick && !pre) {
+    if (!m.create) return ws.send(JSON.stringify({ t: 'newchar', name: '', quick: 1 }));
+    return login(ws, { ...m, quick: undefined, tok: undefined, mode: 'register', name: quickId(), pin: String(crypto.randomInt(1e7, 1e8)), qk: 1 });
+  }
   if (!pre && m.tok && typeof m.tok === 'string') {          // the session key left on this device
     const t0 = accounts.get(cleanText(m.name, 16).toLowerCase());
     const b1 = t0?.stok ? Buffer.from(String(t0.stok)) : null, b2 = Buffer.from(m.tok);
@@ -7378,6 +7392,7 @@ function login(ws, m, pre, gNew) {
     const sh = D.SHIRTS.includes(m.shirt) ? m.shirt : 'white';
     a = hydrate({ v: VERSION, created: now(), login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
       look: { hair: 'brown', shirt: sh, pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
+    if (m.qk) a.quick = 1;   // 🎮 play-now character: reminded to bind it
     if (gNew) { a.gsub = gNew.sub; a.gmail = gNew.email; a.stok = crypto.randomBytes(16).toString('hex'); }
     if (ws.ip) { const _rk = dayKey(), _re = regPerIp.get(ws.ip); regPerIp.set(ws.ip, _re && _re.d === _rk ? { d: _rk, n: _re.n + 1 } : { d: _rk, n: 1 }); }
     accounts.set(lname, a); isNew = true; a.nb = NBM.start(now());
@@ -7487,6 +7502,10 @@ function pinLogin(ws, m, a, pin) {
 // on login: tell the owner about wrong PINs while they were away; nudge players who paid to link Google
 function pinWarn(a, ws) {
   if (a.pinBad?.n) { const b = a.pinBad; a.pinBad = null; a.sd = true; setTimeout(() => a.ws === ws && toast(a, PIN.warnText(b, !!a.gsub), '🛡️', false), 5000); }
+  else if (a.quick && now() - (a.created || 0) > 30 * 60e3 && dayKey() !== a.qNudge) {   // 🎮 play-now character: once a day, ask them to bind it
+    a.qNudge = dayKey(); a.sd = true;
+    setTimeout(() => a.ws === ws && toast(a, '⚠️ ยังไม่ได้ผูกบัญชี! ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ตัวละครจะหาย · ไปที่ ⚙️ ตั้งค่า ตั้ง PIN หรือผูก Google', '🔑', false), 60e3);
+  }
   else if (a.paidN && !a.gsub && GOOGLE_ID && dayKey() !== a.gNudge) {
     a.gNudge = dayKey();
     setTimeout(() => a.ws === ws && toast(a, '🔑 บัญชีคุณมีเพชร/พาสที่ซื้อด้วยเงินจริง ผูกบัญชี Google ที่ ⚙️ ตั้งค่า กันคนเดา PIN และเข้าเกมได้แม้ลืม PIN', '🛡️'), 6000);
@@ -8700,6 +8719,7 @@ function onMessage0(ws, raw) {
       return toast(a, `🙏 ใส่บาตร ${it.icon}${it.name} ให้${o.name}แล้ว ได้บุญ ความสุขเพิ่ม และได้รับพร 10 นาที (รายได้ +5%)`, '🙏');
     }
     case 'glink': googleLink(a, m); return;
+    case 'qpin': quickPin(a, m); return;
     case 'hopoff': if (a.pass) hopOff(a); return;
     case 'wheelie': {                        // pop a wheelie on your bike (just for show, and a little fun)
       const v = riding(a); if (!v || v.kind !== 'moto' || v.mount || a.ride === 'escoot' || !cd(a, 'whl', 1800, true)) return;
@@ -9159,7 +9179,7 @@ function resetCharNow(a, m) {
   if (a.rent && tenants[a.rent.idx] === a) tenants[a.rent.idx] = null;
   if (a.garden && lots[a.garden.lot] === a) lots[a.garden.lot] = null;
   const keep = { v: VERSION, login: a.login, name: a.name, salt: a.salt, hash: a.hash, phone: a.phone, gender: a.gender, avatar: a.avatar, contacts: a.contacts, god: a.god, pic: a.pic, spic: a.spic, mail: a.mail,
-    gsub: a.gsub, gmail: a.gmail, stok: a.stok, devs: a.devs, paidN: a.paidN, paidThb: a.paidThb, paidG: a.paidG, stBuy: a.stBuy, rnCard: a.rnCard || 0, pwa: a.pwa, refBy: a.refBy, santa: a.santa, card: a.card, vipT: a.vipT, tpassP: a.tpassP, tpassN: a.tpassN, loan: a.loan, yfreeEver: a.yfreeEver, apology1204: a.apology1204, auras: a.auras, aura: a.aura, stallThemes: a.stallThemes, stallTheme: a.stallTheme,
+    gsub: a.gsub, gmail: a.gmail, quick: a.quick, stok: a.stok, devs: a.devs, paidN: a.paidN, paidThb: a.paidThb, paidG: a.paidG, stBuy: a.stBuy, rnCard: a.rnCard || 0, pwa: a.pwa, refBy: a.refBy, santa: a.santa, card: a.card, vipT: a.vipT, tpassP: a.tpassP, tpassN: a.tpassN, loan: a.loan, yfreeEver: a.yfreeEver, apology1204: a.apology1204, auras: a.auras, aura: a.aura, stallThemes: a.stallThemes, stallTheme: a.stallTheme,
     look: { hair: 'brown', shirt: a.look?.shirt && D.SHIRTS.includes(a.look.shirt) ? a.look.shirt : 'white', pants: 'gray' } };
   keep.wardrobe = { hair: ['brown'], shirt: [keep.look.shirt], pants: ['gray'] };
   byPhone.delete(a.phone);
