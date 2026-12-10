@@ -6378,7 +6378,7 @@ function bindPanel(root) {
       if (panel?.pick === k) { sel = it; it.classList.add('sel'); }
       it.onclick = () => { if (!panel || panel.pick === k) return; FX.play('click'); panel.pick = k; panel.pq = 1; refreshPanel(true); }; });
     const dock = document.createElement('div'); dock.className = 'pDock';
-    if (!sel) { dock.innerHTML = '<div class="pHint">👆 แตะสินค้าเพื่อดูรายละเอียดและซื้อ</div>'; l.after(dock); return; }
+    if (!sel) { dock.classList.add('hint'); dock.innerHTML = '<div class="pHint">👆 แตะสินค้าเพื่อดูรายละเอียดและซื้อ</div>'; l.after(dock); return; }
     const q = clamp(panel.pq || 1, 1, 10), bs = [...sel.querySelectorAll('[data-m]')].map(b => [b, mOf(b)]);
     const hasQ = bs.some(([, m]) => m.qty !== undefined), acts = bs.filter(([, m]) => !(m.qty > 1 && bs.some(([, o]) => o.a === m.a && o.qty === 1)));
     const nm = sel.querySelector('.nm');
@@ -9761,6 +9761,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10panelroom', d: '10 ธ.ค.', items: ['📏 หน้าต่างร้าน/สถานที่ทุกอัน (จอแนวนอน): หัวบางลง สูงขึ้น เห็นของมากขึ้น แถบ "แตะสินค้า" ไม่บังรายการแล้ว'] },
   { v: '2026-12-10phland', d: '10 ธ.ค.', items: ['📱 จอแนวนอน: มือถือในเกมใหญ่ขึ้น ย้ายไปชิดขวา ยังเห็นตัวละครกับแชท ชื่อแอปไม่โดนตัด'] },
   { v: '2026-12-10dragchip', d: '10 ธ.ค.', items: ['✋ ป้ายเควสสีฟ้า และป้ายกิจกรรมด้านบน ลากไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้ให้)'] },
   { v: '2026-12-10fbsmall', d: '10 ธ.ค.', items: ['📱 จอแนวนอน: ป๊อปอัปไข่/โบนัส/การ์ดต่างๆ เล็กลง ไม่บังจอ', '📊 แถบพลังงาน/เงินมุมซ้ายเล็กลง ป้ายสถานะย้ายไปอยู่ใต้ EXP', '📘 ชีวิตบุ๊กและหน้าร้านค้ากะทัดรัดขึ้น ไม่ล้นจอ (โดยเฉพาะจอแนวนอน)'] },
