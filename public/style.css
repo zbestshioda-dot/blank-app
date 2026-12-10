@@ -3366,7 +3366,7 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 .jobAct{display:flex;gap:4px;flex:none;align-items:center}.jobAct button{padding:4px 8px;font-size:12px;min-height:0}
 
 /* 🧸 Cute kit (user kit 10 Dec): cream + wood pill buttons, ribbon plates, round cream slots (pictures: tools/kit_cut.py → assets/kit). Royal navy is off (body has no .royal) */
-html body button:not(.x):not(.round):not(.bcat):not(.bslot):not(.tile){border:0!important;border-image:url(assets/kit/bar_cream.webp?v=1) 34 fill/14px/0 stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 6px!important}
+html body button:not(.x):not(.round):not(.bcat):not(.bslot):not(.tile){border:0!important;border-image:url(assets/kit/bar_cream.webp?v=1) 34 fill/14px/0 stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:7px 14px!important;line-height:1.35}
 html body button.primary:not(.x){border-image-source:url(assets/kit/bar_yellow.webp?v=1)!important}
 html body button.good:not(.x){border-image-source:url(assets/kit/bar_green.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #2f6a2a!important}
 html body button.warn:not(.x){border-image-source:url(assets/kit/bar_red.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #8a2b2b!important}
@@ -3397,3 +3397,18 @@ html body .toast{background:none!important;border:0!important;border-image:url(a
 @media(prefers-reduced-motion:reduce){#loginArt .lgC1,#loginArt .lgC2,#loginArt .lgFl{animation:none}}
 #loginArtP{display:none}@media(max-width:860px){#loginArt{display:none}#loginArtP{display:block}}
 #loginHero h1{text-wrap:balance}
+/* 🪵 login (10 Dec): cream-wood page, taller buttons with room for the text */
+#login,#login.hasVid{background:repeating-linear-gradient(90deg,#f6e7c8 0 118px,#efdcb6 118px 120px,#f3e2bf 120px 238px,#ead5ab 238px 240px)!important}
+#login::after,#login.hasVid::after{background:radial-gradient(ellipse at 50% 45%,rgba(255,248,230,.0),rgba(150,100,50,.18) 95%)!important}
+#loginArt,#loginArtP{display:none!important}
+#loginHero,#loginHero h1,#loginHero .heroTag,#loginHero .heroKicker{color:#5a3620!important;text-shadow:0 2px 0 #fff8e8!important}
+#loginHero .heroChips span{color:#5a3620!important;background:#fff8e8!important;border:2px solid #c9a46a!important}
+#loginForm button,#createBox button{min-height:44px;padding:9px 16px!important;line-height:1.35!important}
+#loginForm .authTabs button{min-height:46px}
+#loginForm>button[type=submit],#loginGo{min-height:56px}
+#loginForm .lfApps button{min-height:58px;padding:8px 6px!important}
+#loginForm button.linkBtn{min-height:40px}
+#langBtn{min-height:38px;padding:6px 14px!important}
+#login{gap:clamp(20px,5vw,64px)}#loginForm{gap:10px!important}
+#loginHero h1{filter:none!important;-webkit-text-stroke:0!important}
+#loginGo,#startBtn,#createOk{border-image-source:url(assets/kit/bar_yellow.webp?v=1)!important;color:#4a2c10!important}
