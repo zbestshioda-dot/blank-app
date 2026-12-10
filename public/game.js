@@ -2463,7 +2463,7 @@ function talkTarget() {
     if (!p.npc || p.bot || p.zb || p.hg || p.id === myId || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
   }
-  if (!best || near && (near.type !== 'pier' || bd > 1.3)) return null;   // a counter, door, bed or job in reach always wins (it stole the button in shops and the hospital); by the water only someone right beside you
+  if (!best || near && !(near.type === 'pier' && bd <= 1.3 || near.type === 'seat' && (bd <= 1.5 || bd < Math.hypot(near.x - m.x, near.y - m.y)))) return null;   // a counter, door, bed or job in reach always wins (it stole the button in shops and the hospital); by the water only someone right beside you
   return best;
 }
 function talk() {
@@ -9766,6 +9766,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10seatTalk', d: '10 ธ.ค.', items: ['💬 ยืนใกล้เก้าอี้แล้วกดคุยกับคนในเรื่องได้แล้ว (เดิมปุ่มขึ้นแต่ "นั่ง")'] },
   { v: '2026-12-10gearTab', d: '10 ธ.ค.', items: ['🛠️ ข้อมูลผู้เล่น: ย้ายอุปกรณ์ไปแท็บใหม่ "🛠️ อุปกรณ์" เป็นแถบระดับ +1..+12 (สีเทา = ยังไม่ถึง) กด + เดินไปอัปที่ร้านช่างเปี๊ยกเลย', '📏 หน้าข้อมูลผู้เล่นสั้นลง ไม่ยาวล้นจอ'] },
   { v: '2026-12-10tgwalk', d: '10 ธ.ค.', items: ['📕 แถบเรื่องหลัก: แตะแล้วเดินไปหาคน/ที่ในเรื่องเลย (ไม่เปิดหน้าชาวเมือง) ถึงแล้วค่อยเปิดเรื่อง', '🧭 คู่มือเมือง: แตะข้อที่ทำอยู่ = เดินไปให้อัตโนมัติ (ลอตเตอรี่เดินไปหาคนขายเลย) · ข้อแก๊งเปิดแอปให้', '📏 กางคู่มือเมือง/ภารกิจแล้วไม่ล้นจอ เลื่อนดูในกล่องได้'] },
   { v: '2026-12-10panelroom', d: '10 ธ.ค.', items: ['📏 หน้าต่างร้าน/สถานที่ทุกอัน (จอแนวนอน): หัวบางลง สูงขึ้น เห็นของมากขึ้น แถบ "แตะสินค้า" ไม่บังรายการแล้ว'] },
