@@ -9835,6 +9835,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10nofog', d: '10 ธ.ค.', items: ['🌫️ กลางคืนภาพไม่หมอกขุ่นแล้ว (เอาหมอกดึกออก เหลือเฉพาะตอนฝนตก) · ไฟประดับลานน้ำพุเล็กลง คมขึ้น'] },
   { v: '2026-12-10voiceoff', d: '10 ธ.ค.', items: ['💼 แอปงานย้ายออกจากมือถือแล้ว ไปอยู่ที่การ์ดข้อมูลผู้เล่น → แท็บอาชีพ: กด ℹ️ ดูข้อมูลว่าอาชีพทำอะไรได้บ้าง และลาออกได้จากตรงนั้น', '🔇 ปิด "เสียงพูดอัตโนมัติ" แล้ว NPC ไม่พูดเลย (ปุ่ม 🔊 ในกล่องคุยหายไปด้วย)', '🔵 แถบฟ้าภารกิจกลับมาแสดงข้อความ เวลา และปุ่ม ✕ แล้ว'] },
   { v: '2026-12-10ptabjobs', d: '10 ธ.ค.', items: ['💼 การ์ดข้อมูลผู้เล่นมีแท็บใหม่ "อาชีพ" (ต่อจากอุปกรณ์): ดูเลเวลและขั้นของทุกอาชีพ แตะชื่ออาชีพเพื่อเดินไปสมัครได้เลย'] },
   { v: '2026-12-10bugs2', d: '10 ธ.ค.', items: ['🩺 แถบภารกิจ (เช่นเคสหมอ) ชื่อยาวแล้วไม่บังเวลาที่เหลือและปุ่ม ✕ ยกเลิกอีก', '🖼️ เปลี่ยนรูปโปรไฟล์: รูปบางแบบที่เคยเปิดไม่ได้ ลองเปิดอีกทาง ถ้ายังไม่ได้จะบอกวิธีแก้'] },
@@ -12559,7 +12560,7 @@ function skyLayer(night, dark, rain) {
   const dusk = clamp(1 - Math.abs(h - 18) / 1.6, 0, 1), dawn = clamp(1 - Math.abs(h - 6.2) / 1.3, 0, 1);
   const gold2 = rain || FX_LOW ? 0 : clamp(1 - Math.abs(h - 16.9) / 1.5, 0, 1);   // 🌇 golden hour (15.4-18.4)
   // 🌫️ low fog late at night / before dawn / in rain (drawn once into this cached picture, not every frame)
-  const fog = FX_LOW ? 0 : Math.max(rain ? .7 : 0, h >= 23 || h < 6.5 ? clamp(1 - Math.abs(((h + 1) % 24) - 4) / 4.5, 0, 1) : 0);
+  const fog = FX_LOW ? 0 : rain ? .7 : 0;   // (the late-night fog made the town look hazy/washed out: rain only now, 10 Dec)
   const key = [W, H, rain ? 1 : 0, q(day), q(gold), q(dusk), q(dawn), q(night), q(dark), q(fog), q(gold2), h < 12 ? 1 : 0].join();
   if (key === skyKey && skyCv) return skyCv;
   skyKey = key; if (!skyCv) skyCv = document.createElement('canvas');
@@ -12883,7 +12884,7 @@ function drawLights(X, Y, dark) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const glow = (px, py, r, rgb, a) => { if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) return; glowAt(glowImg(rgb, r), px, py, a); };
   // 🌧️ wet street: each light leaves a long wobbling streak on the wet ground; 🌫️ fog: a wide soft halo round each lamp
-  const rainy = wd?.ev?.id === 'rain', wetFx = rainy && !FX_LOW, fogFx = FX_LOW ? 0 : (rainy ? .22 : 0) + (nightLevel() > .3 && (hourNow() >= 23 || hourNow() < 6) ? .14 : 0), fogI = fogFx && glowImg('210,220,255', TS * 3.6);
+  const rainy = wd?.ev?.id === 'rain', wetFx = rainy && !FX_LOW, fogFx = FX_LOW ? 0 : (rainy ? .22 : 0), fogI = fogFx && glowImg('210,220,255', TS * 3.6);
   const wetRefl = (px, py, rgb, a) => { if (a > .02) glowAt(glowImg(rgb, TS * .55, TS * 2.1, [[0, 1], [.5, .35], [1, 0]]), px, py, a); };
   // shop doors spill warm light onto the street while they are open
   for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) { const px = (b.x + b.w / 2) * TS + X, py = (b.y + b.h) * TS + Y; glow(px, py, TS * 2.2, '255,190,110', dark * .75); if (wetFx && px > -100 && px < VW + 100 && py > -100 && py < VH + 200) wetRefl(px, py + TS * 1.6, '255,190,110', dark * .35); }
@@ -12896,8 +12897,8 @@ function drawLights(X, Y, dark) {
   for (const p of LP.lamp) {
     const px = p.x * TS + X, py = (p.y - (p.s === 'o_lantern' ? .8 : p.s === 'o_lampball' ? 1.15 : 1.6)) * TS + Y; if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) continue;
     const fl = FX_LOW ? 1 : 1 + Math.sin(tn / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(tn / 61 + p.x) * .025;   // a lamp breathes a little (brighter/dimmer)
-    glowAt(lampI, px, py, dark * 1.2 * fl);
-    glowAt(poolI, px, py + TS * 1.5, dark * .45);   // the pool of light on the ground
+    glowAt(lampI, px, py, dark * .8 * fl);   // (was 1.2: big bright halos washed the night town out, 10 Dec)
+    glowAt(poolI, px, py + TS * 1.5, dark * .38);   // the pool of light on the ground
     if (wetFx) wetRefl(px + Math.sin(tn / 260 + p.x) * TS * .04, py + TS * 2.2, '255,214,140', dark * .55 * (.8 + Math.sin(tn / 330 + p.y * 2.3) * .2));
     if (fogFx) glowAt(fogI, px, py, dark * fogFx * .55);
   }
@@ -12909,11 +12910,11 @@ function drawLights(X, Y, dark) {
   }
   if (drawArea?.id === 'town') {
     // string lights over the town square: bulbs on sagging wires, warm white / pink / blue / green
-    const cols = ['255,236,170', '255,150,200', '150,200,255', '170,255,170'], bI = cols.map(c => glowImg(c, TS * .32));
+    const cols = ['255,236,170', '255,150,200', '150,200,255', '170,255,170'], bI = cols.map(c => glowImg(c, TS * .2));   // small, crisp bulbs (big soft ones read as a blurry haze)
     for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 39.5, 57.5, 39.5], [42.5, 24.5, 57.5, 39.5], [57.5, 24.5, 42.5, 39.5]]) {
       const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / .8);
       for (let i = 0; i <= n; i++) { const t = i / n, px = (x0 + (x1 - x0) * t) * TS + X, py = (y0 + (y1 - y0) * t - 2.2 + Math.sin(Math.PI * t) * .9) * TS + Y;
-        if (px > -50 && py > -50 && px < VW + 50 && py < VH + 50) glowAt(bI[i % 4], px, py, dark * (FX_LOW ? 1 : .85 + Math.sin(tn / 400 + i) * .15)); }
+        if (px > -50 && py > -50 && px < VW + 50 && py < VH + 50) { glowAt(bI[i % 4], px, py, dark * (FX_LOW ? .8 : .65 + Math.sin(tn / 400 + i) * .12)); ctx.fillStyle = `rgba(${cols[i % 4]},${Math.min(1, dark * 1.2)})`; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); } }
     }
     // fireflies drift over the east park and round the lake
     if (!FX_LOW) { const fI = glowImg('200,255,120', TS * .22);
