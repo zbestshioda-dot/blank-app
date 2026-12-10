@@ -2337,7 +2337,7 @@ const wwOn = () => ww?.ph === 'on';
 const wwWolf = a => wwOn() && ww.wolves.has(a.id);
 const wwAlive = a => wwOn() && ww.alive.has(a.id);
 const wwIn = a => !!(ww && (ww.ph === 'warn' ? ww.joined?.has(a.id) : (ww.alive?.has(a.id) || ww.wolves?.has(a.id))));
-const evDim = a => ww?.ph === 'on' ? (ww.wolves.has(a.id) || ww.alive.has(a.id) ? 1 : 0) : zn?.ph === 'on' ? (zn.alive.has(a.id) ? 1 : 0) : 0;
+const evDim = a => ww?.ph === 'on' ? (ww.wolves.has(a.id) || ww.alive.has(a.id) ? 1 : 0) : zn?.ph === 'on' ? (zn.alive.has(a.id) ? 1 : 0) : cu && cu.ph !== 'warn' ? (cu.all.has(a.id) ? 1 : 0) : 0;   // 🕵️ culprit game: players only see each other
 const sameDim = (a, o) => evDim(a) === evDim(o);
 const wwSk = a => ww.sk.get(a.id) || ww.sk.set(a.id, {}).get(a.id);
 const wwSpeed = a => wwWolf(a) ? WW.speed * ((ww.sk.get(a.id)?.sprintUntil || 0) > now() ? WW.sk.sprint.mul : 1) : 1;
@@ -2502,7 +2502,7 @@ function cuState(a) {
   const me = cu.alive.has(a.id) ? (cu.crooks.has(a.id) ? 'crook' : 'town') : cu.out.has(a.id) ? 'out' : '';
   return { t: 'cu', ph: cu.ph, left: Math.max(0, cu.end - now()), round: cu.round, rounds: CUR.rounds, joined: cu.joined.has(a.id) ? 1 : 0, nj: cu.joined.size, me,
     stolen: cu.stolen, need: CUR.gems, gems: me ? cu.gems.filter(g => !g.gone).map(g => [g.x, g.y]) : [], clues: me && me !== 'out' ? cu.clues.filter(c => !c.got.has(a.id)).map(c => [c.x, c.y]) : [],
-    players: me ? [...cu.alive].map(id => [id, online.get(id)?.name || '?']) : [], notes: cu.notes.get(a.id) || [], vote: cu.votes.get(a.id) || 0, mates: me === 'crook' ? [...cu.crooks] : [] };
+    players: me ? [...cu.alive].map(id => [id, online.get(id)?.name || '?']) : [], notes: cu.notes.get(a.id) || [], vote: cu.votes.get(a.id) || 0, mates: me === 'crook' ? [...cu.crooks] : [], ids: cu.ph !== 'warn' ? [...cu.all] : [] };
 }
 function cuSendAll() { for (const o of online.values()) send(o, cuState(o)); }
 function cuStart(test) {

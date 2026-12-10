@@ -4105,8 +4105,10 @@ function drawZombie(p, X, Y, t) {
 function myDim() {
   if (WW.ph === 'on') return (WW.me === 'wolf' || WW.me === 'alive' || !!specId) ? 1 : 0;
   if (ZN.ph === 'on') return (ZN.me === 'alive' || !!specId) ? 1 : 0;
+  if (cuDim()) return CU.me ? 1 : 0;
   return 0;
 }
+const cuDim = () => (CU.ph === 'play' || CU.ph === 'vote') && WW.ph !== 'on' && ZN.ph !== 'on';   // 🕵️ culprit game: players and non-players don't see each other
 function pDim(p) {
   if (!p) return 0;
   if (p.id === myId) return myDim();
@@ -4120,9 +4122,10 @@ function pDim(p) {
     if (p.npc) return -1;
     return ZN.aliveIds?.includes(p.id) ? 1 : 0;
   }
+  if (cuDim()) return p.npc ? -1 : CU.ids?.includes(p.id) ? 1 : 0;
   return 0;
 }
-function inMyDim(p) { if (WW.ph !== 'on' && ZN.ph !== 'on') return true; const d = pDim(p); return d < 0 || d === myDim(); }
+function inMyDim(p) { if (WW.ph !== 'on' && ZN.ph !== 'on' && !cuDim()) return true; const d = pDim(p); return d < 0 || d === myDim(); }
 let zGroanT = 0;
 function drawZDecals(X, Y, t, A) {
   if (ZN.ph === 'on' && myDim() !== 1) return;
@@ -9752,7 +9755,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10culprit1', d: '10 ธ.ค.', items: ['🕵️ ใหม่! เกม "ใครคือคนร้าย" อังคาร/ศุกร์ 3 ทุ่ม: มีคนร้ายแฝงอยู่ในหมู่ผู้เล่น เก็บเบาะแส 🧩 แล้วโหวตจับให้ได้', '🤫 ถ้าได้เป็นคนร้าย แอบยืนขโมย 💎 ให้รอดครบ 3 รอบ รับ 800 LC', '📜 อ่านกติกาก่อนเล่นได้ทุกเมื่อ แตะแถบ 🕵️ บนจอ'] },
+  { v: '2026-12-10culprit1', d: '10 ธ.ค.', items: ['🕵️ ใหม่! เกม "ใครคือคนร้าย" อังคาร/ศุกร์ 3 ทุ่ม: มีคนร้ายแฝงอยู่ในหมู่ผู้เล่น เก็บเบาะแส 🧩 แล้วโหวตจับให้ได้', '🤫 ถ้าได้เป็นคนร้าย แอบยืนขโมย 💎 ให้รอดครบ 3 รอบ รับ 800 LC', '📜 อ่านกติกาก่อนเล่นได้ทุกเมื่อ แตะแถบ 🕵️ บนจอ', '🌌 ระหว่างเกม คนเล่นเห็นแค่กันเอง ไม่ปนกับคนที่ไม่ได้เล่น'] },
   { v: '2026-12-10hudsee1', d: '10 ธ.ค.', items: ['👀 กล่องค่าพลัง เควสต์ การ์ดสาย 99 ป้ายข่าว และปุ่มแชท โปร่งใสขึ้น มองเห็นเมืองข้างหลังได้'] },
   { v: '2026-12-10shadow1', d: '10 ธ.ค.', items: ['🔐 จดหมายจากเงา (มีภาพเงา จดหมาย และกระดานสืบสวน)! ถอดรหัสอีโมจิ ตามไปที่เกิดเหตุ แล้วสรุปเองว่าใคร ทำไม อย่างไร (รับที่ผู้กองเดช · ทุกอาชีพเล่นได้)', '🎭 สรุปผิดได้ไม่มี Game Over... แต่เงาจะจำ จดหมายฉบับต่อไปยากขึ้นและค่าจ้างสูงขึ้น', '🧠 ทุกคนได้คดีไม่เหมือนกัน ก๊อปคำตอบเพื่อนไม่ได้'] },
   { v: '2026-12-10sherlock1', d: '10 ธ.ค.', items: ['🔍 นักสืบสังเกตผู้ต้องสงสัยแบบเชอร์ล็อกได้แล้ว! ร่องรอยบนตัวบอกว่าไปไหนมาจริง จับโกหกเอง', '🎩 ชี้ตัวถูกโดยไม่ใช้กล้องวงจรปิด ได้ค่าจ้างเพิ่ม +20%'] },
@@ -14277,7 +14280,7 @@ function mgEnd(key, score) {
 }
 FN.mgAgain = m => mgStart(m.key);
 FN.mgMenu = () => mgMenu();
-window.__ltCu = { send: o => send(o), cu: () => CU, me: () => me, pos: () => [...P.values()].map(p => [p.id, p.x, p.y]) };   // 🧪 tools: culprit playtest
+window.__ltCu = { send: o => send(o), cu: () => CU, me: () => me, pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
 window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
     g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);
