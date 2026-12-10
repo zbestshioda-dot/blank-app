@@ -9702,6 +9702,12 @@ function staffHint(career) {
   return `<div class="jobbox">💬 อยากเป็น ${c.icon} <b>${c.name}</b>? คุยกับ <b>${esc(n?.name || 'เจ้าหน้าที่')}</b> ที่ยืนอยู่ข้างๆ เพื่อสมัครงาน</div>`;
 }
 // 🕵️ the detective's case notebook: every closed case with its clues (newest first)
+// 💼 jobs you have worked before: level + rank (server sends me.jh, best first)
+function jobHistHtml() {
+  const h = (me.jh || []).filter(j => G.careers[j.c]); if (!h.length) return '';
+  return `<div class="secT">📜 งานที่เคยทำ (${h.length})</div><div class="list">${h.map(j => { const c = G.careers[j.c];
+    return itemRowRaw(c.icon, `${esc(c.name)}${me.career === j.c ? ' <span class="tag">ปัจจุบัน</span>' : ''}`, `Lv.${j.L} · ขั้น ${esc(j.t)}`, `<span class="tag">Lv.${j.L}</span>`); }).join('')}</div>`;
+}
 function caseBook() {
   const cs = me.cases || []; if (me.career !== 'detective' && !cs.length) return '';
   const rows = cs.slice().reverse().map(c => `<div class="item" style="display:block"><b>${c.i || '🔎'} ${esc(c.t)}</b> <span class="tag">ปิดคดีแล้ว</span>
@@ -9812,6 +9818,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10jobhist', d: '10 ธ.ค.', items: ['💼 แอปงานในมือถือ: โชว์ทุกงานที่เคยทำ พร้อมเลเวลและขั้นของแต่ละงาน'] },
   { v: '2026-12-10busmove', d: '10 ธ.ค.', items: ['🚌 รถเมล์ผีสาย 99 ย้ายมาจอดบนถนนหน้าวัด', '🔇 แชทรวมไม่มีเสียงตึ้งๆ แล้ว (แชทแก๊งยังมีเสียง)'] },
   { v: '2026-12-10cozysfx', d: '10 ธ.ค.', items: ['🎵 เสียงกดปุ่ม เปิด/ปิดหน้าต่าง แจ้งเตือน สำเร็จ และผิดพลาด ชุดใหม่ทั้งหมด นุ่มละมุนแบบคาลิมบา'] },
   { v: '2026-12-10quick', d: '10 ธ.ค.', items: ['🎮 ปุ่มใหม่ "เล่นเลย ไม่ต้องสมัคร" เล่นได้ทั้งเกมทันที แล้วค่อยผูกบัญชี (ตั้ง PIN หรือ Google) ที่ ⚙️ ตั้งค่า'] },
@@ -11032,7 +11039,7 @@ function renderPanel(p) {
         <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%${me.jx.tool ? ` · 🛠️ อุปกรณ์ +${me.jx.tool}%` : ''}${me.jx.pet ? ` · 🐾 สัตว์เลี้ยง +${me.jx.pet}%` : ''}</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
         ${me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ สมัครงานใหม่ได้ในอีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : ''}
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
-        ${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
+        ${jobHistHtml()}${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
     }
     case 'toolshop': return gearHtml(st, 'tool');
     case 'toolshop_old': {
