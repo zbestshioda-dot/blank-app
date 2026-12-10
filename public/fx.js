@@ -145,7 +145,15 @@ window.FX = (() => {
     legend() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, { type: 'triangle', at: i * 0.07, vol: 0.12 })); },
   };
   let lastT = -1, prevT = -1; const busy = () => ac && ac.currentTime - prevT < 0.12;   // menu sounds stay quiet when a button sound just played
-  function play(name, arg) { if (!st.sfx) return; ensure(); prevT = lastT; lastT = ac ? ac.currentTime : -1; try { SFX[name] && SFX[name](arg); } catch { } }
+  // 🔊 UI clicks from recorded clips (assets/sfx/<name>.mp3, Kenney CC0, ~1 KB each): fetched after the first tap, synth plays until they arrive
+  const CLIP = { click: .7, pop: .6, open: .45, close: .45, fail: .55 }, clipBuf = {};
+  function clips() { if (clips.on || !ac) return; clips.on = 1; for (const k in CLIP) fetch(`assets/sfx/${k}.mp3?v=1`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(x => new Promise((ok, no) => ac.decodeAudioData(x, ok, no))).then(b => { clipBuf[k] = b; }).catch(() => { }); }
+  function clip(name) {
+    const b = clipBuf[name]; if (!b) return false;
+    if ((name === 'open' || name === 'close') && busy()) return true;
+    const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = CLIP[name]; src.connect(g); g.connect(sfxBus); src.start(); return true;
+  }
+  function play(name, arg) { if (!st.sfx) return; ensure(); clips(); prevT = lastT; lastT = ac ? ac.currentTime : -1; try { if (ac && CLIP[name] && clip(name)) return; SFX[name] && SFX[name](arg); } catch { } }
 
   // ------------------------------------------------------------------ background music
   // gentle generative tune: a 4-chord pad loop with random pentatonic plucks
