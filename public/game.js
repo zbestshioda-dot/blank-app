@@ -5370,9 +5370,9 @@ function hgHtml(st) {
 setInterval(function townBtn() {   // 🏙️ in the village / the temple grounds: a 'back to town' button right under the phone
   const m = myId != null && P.get(myId), A = m && areaOf(m.x, m.y), g = A && A.id !== 'toxic' && !roomOf(m.x, m.y) && G.stations.find(s => s.type === 'gate' && s.area === A.id && /^town_from_/.test(s.to || ''));   // ☠️ toxic forest: walk out yourself
   let b = $('#townBtn'); if (!g) { b?.classList.add('hidden'); return; }
-  if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); }
-  const r = $('#phoneBtn')?.getBoundingClientRect(); if (r) { b.style.top = r.bottom + 8 + 'px'; b.style.left = r.left + r.width / 2 + 'px'; }
-  b.onclick = () => { FX.play('click'); doAct(g.id, 'go'); }; b.classList.remove('hidden');
+  if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); makeDrag(b, 'lt_townbtn'); }
+  const r = !b.style.getPropertyPriority('left') && $('#phoneBtn')?.getBoundingClientRect(); if (r) { b.style.top = r.bottom + 8 + 'px'; b.style.left = r.left + r.width / 2 + 'px'; }
+  b.onclick = () => { FX.play('click'); doAct(g.id, 'go'); }; if (b.classList.contains('hidden')) { b.classList.remove('hidden'); b._fit?.(); }
 }, 500);
 function spiritBtn() {   // a talk button when you stand by a ghost (seers) or by the black shaman (virtue -1000)
   const m = P.get(myId); let b = $('#spiritBtn'), act = null;
@@ -9766,6 +9766,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10townbtndrag', d: '10 ธ.ค.', items: ['✋ ปุ่ม 🏙️ กลับเข้าเมือง ลากย้ายไปวางตรงไหนก็ได้แล้ว (จำตำแหน่งไว้)'] },
   { v: '2026-12-10ptabSm', d: '10 ธ.ค.', items: ['📏 แท็บข้อมูลผู้เล่น/อุปกรณ์เล็กลง ไม่กินที่จอ'] },
   { v: '2026-12-10seatTalk', d: '10 ธ.ค.', items: ['💬 ยืนใกล้เก้าอี้แล้วกดคุยกับคนในเรื่องได้แล้ว (เดิมปุ่มขึ้นแต่ "นั่ง")'] },
   { v: '2026-12-10gearTab', d: '10 ธ.ค.', items: ['🛠️ ข้อมูลผู้เล่น: ย้ายอุปกรณ์ไปแท็บใหม่ "🛠️ อุปกรณ์" เป็นแถบระดับ +1..+12 (สีเทา = ยังไม่ถึง) กด + เดินไปอัปที่ร้านช่างเปี๊ยกเลย', '📏 หน้าข้อมูลผู้เล่นสั้นลง ไม่ยาวล้นจอ'] },
