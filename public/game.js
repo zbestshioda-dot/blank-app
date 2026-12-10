@@ -9661,7 +9661,7 @@ const shDraft = k => { const id = k.code.join(''); if (SHP?.id !== id) SHP = { i
 function shadowPanel() {
   const k = me.sh; if (!k) return `<h2>🔐 จดหมายจากเงา</h2><div class="sub">ยังไม่มีจดหมาย · รับได้ที่ผู้กองเดชในหอสมุดเมือง</div>`;
   const P = shDraft(k), L = k.letter || [], cell = e => `<span style="display:inline-flex;flex-direction:column;align-items:center;margin:2px;padding:4px 6px;border-radius:8px;background:#f5ead2;min-width:34px"><span style="font-size:22px">${e}</span><b style="min-height:20px">${k.decoded ? '' : esc(k.known[e] || '_')}</b></span>`;
-  const paper = `<div class="jobbox" style="background:#fbf3df;font-family:serif">${L.map(l => esc(l)).join('<br>').replace(/⟨[^⟩]*⟩/, '')}<div style="margin-top:6px;text-align:center">${k.code.map(cell).join('')}</div>${k.decoded ? `<div style="text-align:center"><b>= ${esc(k.place)}</b></div>` : ''}</div>`;
+  const paper = `<div style="background:url(assets/shadow_paper.webp?v=1) center/100% 100% no-repeat;padding:26px 30px 30%;font-family:serif;color:#3b2a1a;margin:6px 0"><img src="assets/shadow_face.webp?v=1" alt="" style="float:left;width:56px;height:56px;border-radius:50%;margin:0 8px 4px 0;box-shadow:0 0 0 2px #5a1a1a">${L.map(l => esc(l)).join('<br>').replace(/⟨[^⟩]*⟩/, '')}<div style="margin-top:6px;text-align:center">${k.code.map(cell).join('')}</div>${k.decoded ? `<div style="text-align:center"><b>= ${esc(k.place)}</b></div>` : ''}</div>`;
   const head = `<h2>🔐 จดหมายจากเงา</h2><div class="sub">เหลือเวลา <b class="miscd"></b>${k.wrongs ? ` · 🎭 เงาจำความผิดพลาดของคุณได้ ${k.wrongs} ครั้ง (ค่าจ้างคดีนี้สูงขึ้น)` : ''}</div>`;
   if (!k.decoded) {
     const lock = Math.max(0, k.lockUntil - Date.now() - clockOff);
@@ -9677,7 +9677,7 @@ function shadowPanel() {
   const slot = (key, title, opts) => `<div class="jobbox"><b>${title}</b><div class="grid2" style="margin:4px 0">${opts.map((o, i) => B(esc(o), { fn: 'shPick', key, i }, P[key] === i ? 'primary' : '')).join('')}</div>
     ${P.pins[key].map(id => `<div style="color:#c0392b">🧵 ${esc((evOf(id)?.text || '').slice(0, 60))}…</div>`).join('') || '<small>ยังไม่ได้ปักหลักฐาน</small>'}${sel ? `<div>${B(P.pins[key].includes(sel) ? '✂️ ดึงหลักฐานออก' : '🧵 ปักหลักฐานที่ถืออยู่ที่นี่', { fn: 'shPin', key }, 'mini good')}</div>` : ''}</div>`;
   const ready = ['who', 'why', 'how'].every(q => P[q] != null && P.pins[q].length);
-  return `${head}<div class="jobbox">🧠 <b>วังความทรงจำ</b> · หยิบหลักฐานไปปักใต้ข้อสรุปแต่ละช่อง แล้วยื่นสรุป · เกมจะไม่บอกว่าถูกจนกว่าจะยื่น (สรุปผิดก็ปิดคดีได้... แต่เงาจะจำ)</div>
+  return `${head}<img src="assets/shadow_board.webp?v=1" alt="" style="display:block;width:100%;max-height:110px;object-fit:cover;border-radius:10px;margin:4px 0"><div class="jobbox">🧠 <b>วังความทรงจำ</b> · หยิบหลักฐานไปปักใต้ข้อสรุปแต่ละช่อง แล้วยื่นสรุป · เกมจะไม่บอกว่าถูกจนกว่าจะยื่น (สรุปผิดก็ปิดคดีได้... แต่เงาจะจำ)</div>
     <h3>🗂️ หลักฐานจาก${esc(k.place)} · ${esc(k.loot)}หาย</h3><div class="list">${cards}</div>
     ${slot('who', '👤 ใครทำ?', k.sus.map(q => `${q.name} · ถนัด${q.hand} · ${q.job}`))}${slot('why', '💭 ทำไม?', k.motives)}${slot('how', '🚪 อย่างไร?', k.methods)}
     ${B('📜 ยื่นสรุปคดี', { fn: 'shSolve' }, 'primary big', !ready)}${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
@@ -9689,7 +9689,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10shadow1', d: '10 ธ.ค.', items: ['🔐 จดหมายจากเงา! ถอดรหัสอีโมจิ ตามไปที่เกิดเหตุ แล้วสรุปเองว่าใคร ทำไม อย่างไร (รับที่ผู้กองเดช · ทุกอาชีพเล่นได้)', '🎭 สรุปผิดได้ไม่มี Game Over... แต่เงาจะจำ จดหมายฉบับต่อไปยากขึ้นและค่าจ้างสูงขึ้น', '🧠 ทุกคนได้คดีไม่เหมือนกัน ก๊อปคำตอบเพื่อนไม่ได้'] },
+  { v: '2026-12-10shadow1', d: '10 ธ.ค.', items: ['🔐 จดหมายจากเงา (มีภาพเงา จดหมาย และกระดานสืบสวน)! ถอดรหัสอีโมจิ ตามไปที่เกิดเหตุ แล้วสรุปเองว่าใคร ทำไม อย่างไร (รับที่ผู้กองเดช · ทุกอาชีพเล่นได้)', '🎭 สรุปผิดได้ไม่มี Game Over... แต่เงาจะจำ จดหมายฉบับต่อไปยากขึ้นและค่าจ้างสูงขึ้น', '🧠 ทุกคนได้คดีไม่เหมือนกัน ก๊อปคำตอบเพื่อนไม่ได้'] },
   { v: '2026-12-10sherlock1', d: '10 ธ.ค.', items: ['🔍 นักสืบสังเกตผู้ต้องสงสัยแบบเชอร์ล็อกได้แล้ว! ร่องรอยบนตัวบอกว่าไปไหนมาจริง จับโกหกเอง', '🎩 ชี้ตัวถูกโดยไม่ใช้กล้องวงจรปิด ได้ค่าจ้างเพิ่ม +20%'] },
   { v: '2026-12-10en1', d: '10 ธ.ค.', items: ['🌐 โหมดภาษาอังกฤษ: แปลข้อความที่ยังขาดเพิ่ม 37 จุด (ถ้ำ เหมือง อัปเกรดอุปกรณ์ ครัว เลือกตั้งนายก)'] },
   { v: '2026-12-10paddle1', d: '10 ธ.ค.', items: ['💳 ร้านเติมเงิน: จ่ายบัตรเปลี่ยนเป็น Paddle (บัตรเครดิต/เดบิต PayPal Apple Pay Google Pay) แทน Beam', '🏷️ หน้าราคาสินค้า /pricing'] },
