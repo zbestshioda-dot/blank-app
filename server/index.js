@@ -9255,7 +9255,12 @@ function tick() {
 
   // events
   if (event && t > event.until) { event = null; feed('🌤️ เหตุการณ์พิเศษจบลงแล้ว'); wdAt = 0; }
-  // random town events (festival, drought, rain, flu…) turned off 10 Dec (user): only an admin can start rain now
+  if (!event && t > nextEventAt) {
+    const e = D.EVENTS[rint(0, D.EVENTS.length - 1)];
+    event = { ...e, until: t + rnd(150, 240) * 1000 };
+    nextEventAt = event.until + rnd(150, 300) * 1000;
+    feed(e.text); wdAt = 0;
+  }
   // market recovery + wholesale refill
   for (const k in market) {
     const mk = market[k];
