@@ -61,7 +61,8 @@ const BENCH = secs => new Promise(done => {
       Object.assign(mt, JSON.parse(fs.readFileSync(arg('meta'), 'utf8').replace(/LOGIN/g, LOGIN))); fs.writeFileSync(f, JSON.stringify(all));
     }
     await boot();
-    const b = await chromium.launch(), ctx = await b.newContext(arg('phone') ? { ...devices['Pixel 7'], ...(arg('size') ? { viewport: { width: +String(arg('size')).split('x')[0], height: +String(arg('size')).split('x')[1] } } : {}) } : { viewport: { width: +String(arg('size', '1100x650')).split('x')[0], height: +String(arg('size', '1100x650')).split('x')[1] }, deviceScaleFactor: 1 });
+    const VID = arg('video') ? { recordVideo: { dir: String(arg('video')), size: arg('phone') ? { width: 540, height: 960 } : { width: 1280, height: 720 } } } : {};   // --video dir: record a .webm
+    const b = await chromium.launch(), ctx = await b.newContext(arg('phone') ? { ...VID,  ...devices['Pixel 7'], ...(arg('size') ? { viewport: { width: +String(arg('size')).split('x')[0], height: +String(arg('size')).split('x')[1] } } : {}) } : { ...VID, viewport: { width: +String(arg('size', '1100x650')).split('x')[0], height: +String(arg('size', '1100x650')).split('x')[1] }, deviceScaleFactor: 1 });
     const p = await ctx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(process.env.PW_STACK ? e.stack : e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     if (arg('eco') != null) await p.addInitScript(v => { try { localStorage.setItem('lt_eco', v); } catch { } }, String(arg('eco')));
