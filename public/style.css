@@ -1012,7 +1012,7 @@ body.hasEvent #topBar{top:146px!important}
 
 /* pixel icons that replace emoji in the UI */
 :root{--pxs:1.2em}
-.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=4) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,12) * var(--pxs));font-style:normal;flex:none}
+.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=5) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,12) * var(--pxs));font-style:normal;flex:none}
 
 /* profile frames over the profile photo; the special ones glow (each its own colours and motion) */
 .pfx{position:absolute;left:50%;top:50%;width:var(--fs);height:var(--fs);background:url(assets/frames.webp?v=3) no-repeat;background-size:calc(6 * var(--fs)) calc(7 * var(--fs));pointer-events:none;z-index:3}
@@ -3381,3 +3381,6 @@ html body #hud #card.v2 .bar[data-bar=energy] label::before{background-image:url
 html body #hud #card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/kit/i_apple.webp?v=1)!important}
 html body #hud #card.v2 .bar[data-bar=health] label::before{background-image:url(assets/kit/i_heart.webp?v=1)!important}
 html body #hud #card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/kit/i_smile.webp?v=1)!important}
+/* 🧸 kit 3+4: talk box + toasts = cream plate, tail-less (tools/kit_cut2.py) */
+html body #dlg{background:none!important;border:0!important;border-image:url(assets/kit/c10.webp?v=1) 50 fill/26px/0 stretch!important;box-shadow:none!important;border-radius:0!important;padding:10px 14px 12px 8px!important}
+html body .toast{background:none!important;border:0!important;border-image:url(assets/kit/c10.webp?v=1) 50 fill/20px/0 stretch!important;box-shadow:none!important;border-radius:0!important;padding:4px 8px!important}
