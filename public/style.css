@@ -3122,6 +3122,7 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 .lbPg b,.lbPg small,.lbPg .sub,.lbPg h3{font-family:'Mali','ItimUI',var(--ui)}
 .lbPg .pxi{vertical-align:-.25em}
 .lbPg.lbL{left:15.5%;width:31%}.lbPg.lbR{left:53.5%;width:31%}
+#panel .lbook:not(.one) .lbPg{padding:6px 12px 2px}   /* 📖 text off the paper edges (lbGeom pw −24 / ph −8) */
 .lbPg h4{margin:0 0 8px;height:22px;font:700 13px/22px 'Mali',var(--ui);color:#8a5a30;display:flex;align-items:center;gap:4px}.lbPg h4 small{font-weight:500;color:#a08060}
 .lbNum{position:absolute;z-index:2;top:83%;font:700 12px 'Mali',var(--ui);color:#7a5a3e;text-align:center;pointer-events:none}.lbNum.l{left:15.5%;width:31%}.lbNum.r{left:53.5%;width:31%}.lbNum.c{left:0;right:0;top:auto;bottom:10px}
 .lbX{position:absolute;z-index:5;top:10%;right:13.2%;width:34px;height:34px;padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;font:700 19px/28px var(--ui);color:#6b3410!important;text-shadow:none!important;cursor:pointer;filter:drop-shadow(0 1px 1px #0004)}.lbX img{width:100%;height:100%;display:block}.lbX::before,.lbX::after{content:none!important}.lbX:hover{transform:scale(1.12) rotate(-6deg)}
@@ -3342,14 +3343,15 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 #chatBox{position:relative}#chatBox>#cbOn{position:absolute;top:30px;right:8px;margin:0;padding:1px 7px 1px 5px;border-radius:9px;background:rgba(20,16,12,.7);font-size:10.5px;line-height:1.6;z-index:3}#chatBox>#cbOn i{display:inline}
 /* 📖 Life Book on a landscape phone: bigger book, slim tabs, smaller text so pages aren't 6 letters wide */
 @media (orientation:landscape) and (max-height:520px){
-  .lbook{width:min(90vw,calc((100vh - 50px) * 1.5));width:min(90vw,calc((100dvh - 50px) * 1.5));padding-top:2px}
+  .lbook{width:min(90vw,calc((100vh - 30px) * 1.5));width:min(90vw,calc((100dvh - 30px) * 1.5));padding-top:2px}
   .lbTabs{margin-bottom:calc(-6.3% - 6px)}.lbTab{width:46px;height:38px}.lbTab .pxi{--pxs:17px}.lbTab small{display:none}.lbTab.on{transform:translateY(-3px) scale(1.05)}
-  .lbPg.lbL{left:13.5%;width:34%}.lbPg.lbR{left:52.5%;width:34%}.lbNum.l{left:13.5%;width:34%}.lbNum.r{left:52.5%;width:34%}
+  #panel .lbook:not(.one) .lbPg{padding:2px 2px}.lbPg h3{font-size:13.5px}
   .lbX{width:28px;height:28px;top:7%;right:11%}
   .lbNav{width:34px;height:34px;bottom:2%}.lbNav.prev{left:12%}.lbNav.next{right:12%}
   .lbNum{font-size:10px;top:86%}
-  .lbPg h3{font-size:14px;gap:4px}
+  .lbPg h3{gap:4px}
 }
 .lbPg h3{white-space:nowrap;overflow:hidden}
 .lbChips{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:27px;gap:3px 6px}.lbChip{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:3px;font-size:12px;line-height:16px;min-width:0}.lbChip b{color:#2f4f86;text-align:right;white-space:nowrap}.lbChip.ok b{color:#3f7a3a}.lbChip .lbBar{grid-column:1/-1;height:9px;padding:2px 3px;margin:1px 0 0}
 .lbRow{flex-wrap:nowrap}.lbRow>span{min-width:0;white-space:nowrap;overflow:hidden}.lbRow>b{white-space:nowrap}.lbRow:has(.lbBar){flex-wrap:wrap}
+

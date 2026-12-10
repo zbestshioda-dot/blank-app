@@ -7808,8 +7808,8 @@ const lbBar = (g, n) => `<div class="lbBar"><i style="width:${n ? Math.round(g /
 // the writing area of one page, in CSS px (must match the .lbook / .lbPg sizes in style.css)
 function lbGeom() {
   const iw = innerWidth, ih = innerHeight;
-  if (iw > 720 && ih <= 520 && iw > ih) { const W = Math.min(iw * .9, (ih - 50) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .34 - 4, ph: H * .67 }; }   // landscape phone: bigger book (style.css)
-  if (iw > 720) { const W = Math.min(1000, iw * .9, (ih * .88 - 70) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .31 - 4, ph: H * .67 }; }
+  if (iw > 720 && ih <= 520 && iw > ih) { const W = Math.min(iw * .9, (ih - 30) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .31 - 4, ph: H * .67 - 4 }; }   // landscape phone: bigger book (style.css)
+  if (iw > 720) { const W = Math.min(1000, iw * .9, (ih * .88 - 70) * 1.5), H = W * 801 / 1200; return { two: 1, pw: W * .31 - 24, ph: H * .67 - 8 }; }
   const W = Math.min(480, iw * .92), H = Math.min(ih * .72, W * 1.62); return { two: 0, pw: W - 20 - 36, ph: H - 20 - 22 - 36 };
 }
 // blocks → pages: text blocks keep together; a grid fills whole rows and carries on over the page (with a small "(ต่อ)" title)
@@ -11607,8 +11607,8 @@ function houseDoor(s, st) {
   if (mine) {
     const T = G.homeLv?.[(me.hown?.lv || 1) - 1];
     return `<h2>🏠 บ้านของคุณ</h2><div class="sub">${T ? `🏠 ${T.name} · ` : ''}ความสบาย ⭐ <b>${me.comfort}</b> → พลังงานฟื้นเร็วขึ้น +${me.comfort * 3}% · บ้านจะตั้งอยู่ในหมู่บ้านตอนคุณออนไลน์ เพื่อนที่คุณบันทึกเบอร์ไว้เข้ามาเยี่ยมได้</div>
-      <div style="height:10px"></div>${B('🚪 เข้าบ้าน', { t: 'enter', st }, 'primary big')}
-      <div class="sub" style="margin-top:14px;line-height:1.7">🛋️ ซื้อเฟอร์นิเจอร์ที่ร้านเฟอร์นิเจอร์ แล้วกดปุ่ม 🛋️ จัดบ้าน · 🏗️ ต่อเติมชั้นได้ที่บันไดในบ้าน · 🔓 ขยายสวนได้ที่ป้ายในสวน</div>
+      ${B('🚪 เข้าบ้าน', { t: 'enter', st }, 'primary big')}
+      <div class="sub" style="margin-top:10px">🛋️ ซื้อเฟอร์นิเจอร์ที่ร้านเฟอร์นิเจอร์ แล้วกดปุ่ม 🛋️ จัดบ้าน · 🏗️ ต่อเติมชั้นได้ที่บันไดในบ้าน · 🔓 ขยายสวนได้ที่ป้ายในสวน</div>
       ${(me.keep || []).length ? `<div class="sub" style="margin-top:8px"><b>🎁 ของพิเศษจากรางวัลเข้าเกม</b> ${me.keep.map(k => `${G.shop.furniture[k].icon} ${G.shop.furniture[k].name}`).join(' · ')}</div>` : ''}`;
   }
   return `<h2>🏠 บ้านของ ${esc(owner)}</h2><div class="sub">ความสบาย ⭐ ${cf} ${furn.length ? furn.slice(0, 20).map(k => G.shop.furniture[fbase(k)]?.icon || '').join('') : ''}</div>
