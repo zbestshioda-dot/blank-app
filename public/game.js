@@ -9766,6 +9766,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10gearTab', d: '10 ธ.ค.', items: ['🛠️ ข้อมูลผู้เล่น: ย้ายอุปกรณ์ไปแท็บใหม่ "🛠️ อุปกรณ์" เป็นแถบระดับ +1..+12 (สีเทา = ยังไม่ถึง) กด + เดินไปอัปที่ร้านช่างเปี๊ยกเลย', '📏 หน้าข้อมูลผู้เล่นสั้นลง ไม่ยาวล้นจอ'] },
   { v: '2026-12-10tgwalk', d: '10 ธ.ค.', items: ['📕 แถบเรื่องหลัก: แตะแล้วเดินไปหาคน/ที่ในเรื่องเลย (ไม่เปิดหน้าชาวเมือง) ถึงแล้วค่อยเปิดเรื่อง', '🧭 คู่มือเมือง: แตะข้อที่ทำอยู่ = เดินไปให้อัตโนมัติ (ลอตเตอรี่เดินไปหาคนขายเลย) · ข้อแก๊งเปิดแอปให้', '📏 กางคู่มือเมือง/ภารกิจแล้วไม่ล้นจอ เลื่อนดูในกล่องได้'] },
   { v: '2026-12-10panelroom', d: '10 ธ.ค.', items: ['📏 หน้าต่างร้าน/สถานที่ทุกอัน (จอแนวนอน): หัวบางลง สูงขึ้น เห็นของมากขึ้น แถบ "แตะสินค้า" ไม่บังรายการแล้ว'] },
   { v: '2026-12-10phland', d: '10 ธ.ค.', items: ['📱 จอแนวนอน: มือถือในเกมใหญ่ขึ้น ย้ายไปชิดขวา ยังเห็นตัวละครกับแชท ชื่อแอปไม่โดนตัด'] },
@@ -11254,20 +11255,23 @@ function renderPanel(p) {
           ${grid ? `<div class="sub">แตะเพื่อเลือก · อันที่มีกรอบทองคืออันที่โชว์อยู่</div><div class="shGrid">${grid.join('')}</div>` : `<div class="list">${achs || '<div class="sub">ยังไม่มีความสำเร็จ</div>'}</div>`}`;
       }
       const top3 = (sh.ach.length ? sh.ach.map(id => myAch.find(a => a.id === id)).filter(Boolean) : myAch).slice(0, 3);
-      return `<h2>🪪 ข้อมูลผู้เล่น</h2>
+      const ptabs = `<div class="tabs">${B('🪪 ข้อมูล', { fn: 'mtab', set: { ptab: '' } }, p.ptab ? '' : 'primary')}${B('🛠️ อุปกรณ์', { fn: 'mtab', set: { ptab: 'gear' } }, p.ptab === 'gear' ? 'primary' : '')}</div>`;
+      if (p.ptab === 'gear') {   // 🛠️ every tool as a level bar (grey = not reached yet), + walks to the tool shop
+        const bestG = {}, MX = (G.gear?.cost?.length || 13) - 1;
+        for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }
+        for (const u of me.gup || []) if (u && u.t && !bestG[u.t]) bestG[u.t] = u.to - 1;
+        const T = G.gear?.types || {}, ks = Object.keys(T).sort((a, b) => (b === me.career) - (a === me.career) || (bestG[b] || 0) - (bestG[a] || 0));
+        const rows = ks.map(t => { const lv = bestG[t] || 0;
+          return `<div class="gLv${lv ? '' : ' off'}"><i class="gi">${T[t].icon || '🛠️'}</i><span class="gn">${esc(T[t].name || t)}</span><span class="gPips">${Array.from({ length: MX }, (_, i) => `<i class="${i < lv ? 't' + (i >= 9 ? 4 : i >= 6 ? 3 : i >= 3 ? 2 : 1) : ''}${i % 3 === 2 ? ' big' : ''}"></i>`).join('')}</span><b class="gNum">${lv}</b>${lv < MX ? B('+', { fn: 'guide', key: 'toolshop' }, 'good gPlus') : '<span class="gPlus">✓</span>'}</div>`; }).join('');
+        return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}<div class="sub">ระดับอุปกรณ์ทุกชิ้น (สูงสุด +${MX}) · สีเทา = ยังอัปไม่ถึง · กด + เพื่อเดินไปอัปที่ร้านช่างเปี๊ยก</div><div class="gLvList">${rows}</div>`;
+      }
+      return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}
         <div class="prof"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}" alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}</div><div class="pi"><b>${me.admin ? '👑 ' : ''}${esc(me.name)}</b> ${B(`<img class="cardIc" src="assets/ui/c_rename.webp" alt=""> ${me.rnCard > 0 ? `แก้ไขชื่อ (บัตร ×${me.rnCard})` : 'แก้ไขชื่อ 💎100'}`, { fn: 'rename' })}<div>${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} · Lv.${me.lv}</div><div>${me.admin ? titleHtml(G.adminTitle || 'นายกเทศมนตรี', 6) : ti ? titleHtml(ti.title, ti.r) : '<small>ยังไม่ได้ตั้งฉายา</small>'}</div>
           <div class="grid2" style="margin-top:6px">${B('🖼️ เปลี่ยนรูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div></div></div>
         ${showCv(shCv)}<div class="showEdBtn" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${B('✏️ แก้ไขหน้าโชว์', { fn: 'showEd' })}${B('📸 การ์ดอวดตัวละคร', { fn: 'shareProf' }, 'primary')}${B('🔮 การ์ดตัวตนของฉัน', { fn: 'openPersona' }, 'good')}${B('✨ ออร่าเดิน', { fn: 'open', kind: 'auras' }, 'primary')}</div>
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>
         <div class="pSec"><span>🏅 ความสำเร็จ</span>${B('✏️ เลือกที่โชว์', { fn: 'showEd' }, 'spill')}</div>
-        ${top3.length ? `<div class="achRow">${top3.map(a => `<span class="achC" style="--rc:${RAR_COL[a.r || 1] || '#c9bfae'}">🏅<b class="rar${a.r || 1}">${esc(a.title)}</b></span>`).join('')}</div>` : '<div class="pEmpty">ยังไม่มี ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</div>'}
-        ${(() => {
-          const bestG = {};
-          for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const gt = G.items[k].gt, glv = G.items[k].glv; if (!bestG[gt] || glv > bestG[gt]) bestG[gt] = glv; }
-          for (const u of me.gup || []) if (u && u.t && !bestG[u.t]) bestG[u.t] = u.to - 1;
-          const gl = Object.entries(bestG).sort((a, b) => b[1] - a[1]);
-          return `<div class="pSec"><span>🛠️ อุปกรณ์ของฉัน${gl.length ? ` <small>${gl.length} ชิ้น</small>` : ''}</span></div>${gl.length ? `<div class="gearG">${gl.map(([t, lv]) => `<div class="gearC t${lv >= 10 ? 4 : lv >= 7 ? 3 : lv >= 4 ? 2 : 1}"><i class="gi">${G.gear?.types?.[t]?.icon || '🛠️'}</i><span class="gn">${esc(G.gear?.types?.[t]?.name || t)}</span><b class="gl">+${lv}</b></div>`).join('')}</div>` : '<div class="pEmpty">ยังไม่มีอุปกรณ์ · ซื้อได้ที่ร้านอุปกรณ์ช่างเปี๊ยก</div>'}`;
-        })()}`;
+        ${top3.length ? `<div class="achRow">${top3.map(a => `<span class="achC" style="--rc:${RAR_COL[a.r || 1] || '#c9bfae'}">🏅<b class="rar${a.r || 1}">${esc(a.title)}</b></span>`).join('')}</div>` : '<div class="pEmpty">ยังไม่มี ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</div>'}`;
     }
     case 'mail': {
       if (!p.read) { p.read = 1; if ((me.mailN || 0) > 0) send({ t: 'mailread' }); }

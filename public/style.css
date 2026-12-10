@@ -3245,3 +3245,15 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 /* 📘 the open guide/starter list: scrolls inside the card instead of running down over the chat and buttons */
 #qBox.nb.all #qList{max-height:min(34vh,300px);overflow-y:auto;overscroll-behavior:contain}
 @media (orientation:landscape) and (max-height:560px){#qBox.nb.all #qList{max-height:max(90px,calc(100dvh - 200px))}}
+/* 🛠️ profile gear tab: level bars */
+.gLvList{display:flex;flex-direction:column;gap:6px}
+.gLv{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#fff;border:1px solid #0000001a}
+.gLv.off{opacity:.55;filter:grayscale(1)}
+.gLv .gi{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#f3ecdf;font-style:normal;font-size:19px}
+.gLv .gn{flex:0 1 110px;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gPips{flex:1;display:flex;gap:3px;min-width:0}
+.gPips i{flex:1;max-width:18px;height:16px;border-radius:4px;background:#d6d0c6;box-shadow:inset 0 -2px 0 #0000001f}
+.gPips i.big{flex:1.6;max-width:28px}
+.gPips i.t1{background:#c8553d}.gPips i.t2{background:#f2b632}.gPips i.t3{background:#9a5cf0}.gPips i.t4{background:#e8321f}
+.gLv .gNum{flex:none;width:20px;text-align:center;font-weight:800}
+.gLv .gPlus{flex:none;min-width:30px;padding:2px 8px;font-weight:900}
