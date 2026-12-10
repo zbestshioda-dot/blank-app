@@ -5347,6 +5347,8 @@ function hgCall(m) {
   const b = document.createElement('button'); b.id = 'hgCallB'; b.textContent = '👻 ไปบ้านผีสิง';
   b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);z-index:40;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
   b.textContent = '👻 เข้าคิวเลย (พาไปเอง)'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบ 2 คนนับถอยหลังแล้วพาเข้าบ้าน (กด ❌ ยกเลิกได้)', '🏚️'); };
+  const x = document.createElement('span'); x.textContent = '✕'; x.style.cssText = 'margin-left:10px;padding:0 4px;border-left:1px solid #b06ad0;padding-left:9px;opacity:.85';   // ✕ close without joining
+  x.onclick = e => { e.stopPropagation(); FX.play('click'); b.remove(); }; b.appendChild(x);
   document.body.appendChild(b); setTimeout(() => b.remove(), 45000);
 }
 // ⏳ waiting to go in: a countdown with a cancel button, wherever you are in town
@@ -9795,6 +9797,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10hgCallX', d: '10 ธ.ค.', items: ['👻 ปุ่มชวนเข้าบ้านผีสิงมี ✕ ปิดได้แล้ว'] },
   { v: '2026-12-10msPickAny', d: '10 ธ.ค.', items: ['📕 เรื่องหลัก: ตอนต้องตัดสินใจ กดเลือกได้ทุกที่ ไม่ต้องยืนข้างตัวละคร (แก้ตาเฉยหายแล้วกดไม่ได้)'] },
   { v: '2026-12-10turfTall', d: '10 ธ.ค.', items: ['🏴 ตัวแดงถิ่นแก๊งบนพื้นยืดสูงขึ้น อ่านง่ายขึ้น'] },
   { v: '2026-12-10turfV1', d: '10 ธ.ค.', items: ['🏴 ถิ่นแก๊ง: กลับเป็นตัวแดงลอยบนพื้นแบบแรก ค่อยๆ จางหาย'] },
