@@ -42,7 +42,7 @@ for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buf
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
 const EG = require('./eggs');
-const LB = require('./lbook'), SHL = require('./sherlock');   // 📖 Life Book: collection counts + 💎 for completing one   // 🥚 13 hidden Easter eggs
+const LB = require('./lbook'), SHL = require('./sherlock'), SHD = require('./shadow');   // 📖 Life Book: collection counts + 💎 for completing one   // 🥚 13 hidden Easter eggs
 const HM = require('./homes');
 const NBM = require('./newbie');
 const TGD = require('./tguide');   // 📘 town guide (คู่มือเมือง): one chapter at a time after the starter path
@@ -3019,7 +3019,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -3036,7 +3036,7 @@ async function load() {
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
-    for (const k of ['mis', 'case']) if (a[k]?.until) { a[k].until += gap; if (a[k].t0) a[k].t0 += gap; }
+    for (const k of ['mis', 'case']) if (a[k]?.until) { a[k].until += gap; if (a[k].t0) a[k].t0 += gap; } if (a.sh?.cur) a.sh.until += gap;
     if (a.cook) { const _r = D.RECIPES.find(x => x.id === a.cook.rid); if (_r) for (const [_k, _q] of Object.entries(_r.in)) addItem(a, _k, _q * (a.cook.n || 1)); a.cook = null; a.sd = true; dirty = true; }
     if (a.fishRec && a.login && a.login !== '__meta') { for (const [_fid, _kg] of Object.entries(a.fishRec)) if (_kg > 0 && (!fishRecs[_fid] || _kg > fishRecs[_fid].kg)) { fishRecs[_fid] = { n: a.name, l: lk(a), kg: _kg, t: now() }; bugsDirty = true; dirty = true; } }
     accounts.set(a.login.toLowerCase(), a); }   // (a job mission / detective case in progress survives a deploy, its clock paused while the server was down)
@@ -6221,6 +6221,41 @@ function detBuild(a) {
   clues.push({ k: 'cctv', icon: '📹', text: `📹 กล้องวงจรปิดแถว${S[ci].place}: ช่วงเกิดเหตุไม่มีใครอยู่ที่นั่นเลย`, x: cam[0] + .5, y: cam[1] + .5 });
   return { title, icon, scene: st.label, t0: now(), until: now() + DET.limit, ci, sus: S, clues };
 }
+// ---- 🔐 Shadow Letters (rules: server/shadow.js): a per-player case: decode the place, see raw evidence there, conclude who / why / how
+function shadowAct(a, m) {
+  const t = now(), S = a.sh || (a.sh = { wrongs: 0, goat: '', n: 0, next: 0 }), god = isAdmin(a) && a.god?.nocd;
+  if (m.op === 'start') {
+    if (S.cur) return toast(a, 'จดหมายฉบับเดิมยังไขไม่จบ', '🔐', false);
+    const st = ST.staff_detective; if (!st || areaId(a) !== st.area || Math.hypot(a.x - st.x, a.y - st.y) > 4) return toast(a, 'รับจดหมายได้ที่ผู้กองเดชในหอสมุดเมือง', '🕵️', false);
+    if (S.next > t && !god) return toast(a, `เงายังเงียบอยู่... จดหมายฉบับต่อไปมาในอีก ${Math.ceil((S.next - t) / 60e3)} นาที`, '🌑', false);
+    if (a.down || !spend(a, SHD.EN)) return;
+    S.cur = SHD.makeCase(S.wrongs, S.goat); S.until = t + SHD.LIMIT; markMe(a);
+    return toast(a, '📬 จดหมายจากเงามาถึงแล้ว! ถอดรหัสให้ได้ว่ามันจะไปที่ไหน (10 นาที)', '🔐');
+  }
+  const c = S.cur; if (!c) return;
+  const close = (msg, ic, ok) => { S.cur = null; S.next = t + SHD.CD; markMe(a); return toast(a, msg, ic, ok); };
+  if (m.op === 'quit') return close('ทิ้งจดหมายของเงาแล้ว', 'ℹ️', false);
+  if (t > S.until) { S.wrongs++; S.goat = ''; return close('⏰ ช้าไป! เงาลงมือเสร็จแล้วหายตัวไป', '🌑', false); }
+  if (m.op === 'guess') {
+    if (c.decoded) return; if (c.lockUntil > t) return toast(a, 'สมองตื้อ... รอสักครู่ค่อยเดาใหม่', '🧠', false);
+    if (!SHD.guess(c, m.name)) { c.lockUntil = t + SHD.LOCK; markMe(a); return toast(a, '❌ ไม่ใช่ที่นั่น · ลองดูรูปคำอีกที (รอ 30 วินาที)', '🔐', false); }
+    c.decoded = true; markMe(a); return toast(a, `💡 ถอดได้แล้ว! "${c.place}" · รีบไปที่นั่นก่อนเงาจะหนี`, '🔐');
+  }
+  if (m.op === 'look') {
+    const s = ST[c.st]; if (!c.decoded || c.seen || !s || areaId(a) !== s.area || Math.hypot(a.x - s.x, a.y - s.y) > 4) return;
+    c.seen = true; FX0(a, 'pick'); markMe(a); return toast(a, '🔎 ถึงที่เกิดเหตุ! จดหลักฐานลงสมุดแล้ว · เปิดวังความทรงจำเพื่อสรุปคดี', '🔎');
+  }
+  if (m.op === 'solve') {
+    if (!c.seen) return; const ans = { who: +m.who, why: +m.why, how: +m.how, pins: m.pins };
+    if (!SHD.filed(ans) || !c.sus[ans.who]) return toast(a, 'ทุกช่องต้องเลือกคำตอบและปักหลักฐานอย่างน้อย 1 ชิ้น', '🧠', false);
+    const j = SHD.judge(c, ans), pay = Math.round(j.pay * SHD.payMul(S.wrongs, a.career === 'detective'));
+    S.n++; if (j.all) S.wrongs = 0, S.goat = ''; else S.wrongs++, S.goat = j.goat;
+    if (pay) earn(a, pay); if (a.career === 'detective') addXp(a, 1 + j.n); joy(a, j.all ? 10 : 2);
+    const tick = k => j.ok[k] ? '✅' : '❓';
+    if (j.all) feed(`🔐 ${a.name} ไขจดหมายของเงาได้ทั้งหมด! (${c.place})`);
+    return close(j.all ? `🎉 ยูเรก้า! ใคร ✅ ทำไม ✅ อย่างไร ✅ · ได้ ${money(pay)}` : `📁 ปิดคดีแล้ว · ใคร ${tick('who')} ทำไม ${tick('why')} อย่างไร ${tick('how')}${j.goat ? ` · ${j.goat}ถูกจับ...` : ''}${pay ? ` · ได้ ${money(pay)}` : ''} · เงาจะส่งจดหมายฉบับต่อไปมา`, j.all ? '🏅' : '🎭', j.all);
+  }
+}
 function detAct(a, m) {
   const t = now();
   if (m.op === 'start') {
@@ -7099,7 +7134,7 @@ function meView(a) {
     friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); const on = !!(o && o.ws && !hidden(o) && !isAdmin(o) && !blocks(o, a)); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: o && o.ws && o.hown ? (friendOf(o, a) ? 1 : 2) : 0, on, afk: !!(o && o.afk), where: on ? friendAct(o) : '', lastOff: on ? 0 : (o && !isAdmin(o) ? (o.lastOff || 0) : 0) }; }),
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
-    rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
+    rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), sh: a.sh?.cur ? { ...SHD.view(a.sh.cur, a.sh.until), letter: SHD.letter(a.sh.cur) } : null, shNext: a.sh?.next || 0, shN: a.sh?.n || 0, detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
     earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
   };
 }
@@ -8526,6 +8561,7 @@ function onMessage0(ws, raw) {
     case 'docamb': return docAmb(a);
     case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(hCap(a), a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
     case 'det': return detAct(a, m);
+    case 'shadow': return shadowAct(a, m);
     case 'wwskill': return wwSkill(a, m);
     case 'rb': return rbAct(a, m);
     case 'rbseek': { if (a.career !== 'rider' && !allJobs(a)) return; if (a.rival || a.rb) return toast(a, 'มีไรเดอร์ส้มอยู่แล้ว ตามจุดสีส้มบนมินิแมพ', '🧡', false); if (now() < (a.rbSeekAt || 0)) return toast(a, `ยังไม่มีข่าว รออีก ${Math.ceil((a.rbSeekAt - now()) / 1000)} วินาที`, '⏳', false); a.rbSeekAt = now() + 60000; if (!rivalSpawn(a, 1)) toast(a, 'ออกไปข้างนอกในตัวเมืองก่อนนะ', '🏙️', false); return; }

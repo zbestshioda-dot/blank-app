@@ -3718,6 +3718,12 @@ function misBox0(m, cd) {
 function paintMisChip() {
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
   const c = $('#misChip'), m = me?.mis;
+  if (!m && !me?.case && me?.sh) {   // 🔐 a Shadow letter: tapping opens it
+    const k = me.sh, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
+    c.classList.remove('hidden'); c.classList.toggle('late', l < 60);
+    const html = `${esc(`🔐 จดหมายจากเงา · ${k.decoded ? (k.ev.length ? 'สรุปคดี' : 'ไป' + k.place) : 'ถอดรหัส'} · ${tm}`)}`; if (c.innerHTML !== html) c.innerHTML = html;
+    document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; }); return;
+  }
   if (!m && me?.case) {   // 🕵️ a detective case: title, clues found and the clock; tapping opens the case board
     const k = me.case, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
     c.classList.remove('hidden'); c.classList.toggle('late', l < 45);
@@ -3749,6 +3755,7 @@ function paintMisChip() {
 setInterval(paintMisChip, 250);
 $('#misChip').onclick = () => {
   if (me?.case && !me.mis) return openPanel({ kind: 'detcase' });
+  if (me?.sh && !me.mis) return openPanel({ kind: 'shadow' });
   if (me?.cook && !me.mis) return toast('ทำทีละขั้น: 🧺 หยิบวัตถุดิบ → 🔪 สับ / 🍳 ผัด (ยืนทำ) → 🍲 ต้ม / 🔥 ย่าง (ทิ้งไว้ได้ ระวังไหม้) → 🍽️ โต๊ะจัดจาน → เสิร์ฟที่เคาน์เตอร์', '🍳');
   if (me?.mis) return openPanel({ kind: 'career' });
   const pk = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
@@ -7378,13 +7385,14 @@ function talkTo(n, st) {
   const more = () => dialog({ ...base, lines: [...topics[Math.floor(Math.random() * topics.length)]], choices });
   const base = { name: n.name, face: NPC_FACE[n.id], npc: n.id };
   const misOk = !n.keeper && MIS_CAREERS.includes(n.career) && job(n.career);
+  const shd = n.career === 'detective' ? [me.sh ? { label: '🔐 เปิดจดหมายจากเงา', fn: () => { dialogClose(); openPanel({ kind: 'shadow' }); }, cls: 'good' } : { label: `🔐 จดหมายจากเงา (⚡6)${(me.shNext || 0) > Date.now() + clockOff ? ' · ยังไม่มา' : ''}`, fn: () => { dialogClose(); send({ t: 'shadow', op: 'start' }); } }] : [];
   const det = n.career === 'detective' && job('detective') ? [me.case ? { label: '🗂️ กระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); }, cls: 'good' } : { label: '🕵️ รับคดี "ใครคือคนร้าย?" (⚡8)', fn: () => { dialogClose(); send({ t: 'det', op: 'start' }); }, cls: 'good' }] : [];
   const take = { label: '📋 รับภารกิจ (⚡5)', fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st }); }, cls: 'good' };
   const rk = me.rank, exam = misOk && !me.mis && rk?.exam && rk.next ? [{ label: `🎖️ สอบเลื่อนขั้นเป็น${rk.next.t} (⚡5)`, fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, mode: 'exam' }); }, cls: 'primary' }] : [];
   const arc = misOk && !me.mis && (me.arcEp || 0) < 3 && misWait() <= 0 ? [{ label: `📖 เนื้อเรื่องอาชีพ ตอนที่ ${(me.arcEp || 0) + 1} (⚡5)`, fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, mode: 'arc' }); }, cls: 'good' }] : [];
   const mis = misOk ? [...exam, ...arc, me.mis ? { label: '📋 ภารกิจที่ทำอยู่', fn: () => { dialogClose(); openPanel({ kind: 'career' }); } } : misWait() > 0 ? { label: `⏳ งานใหม่ในอีก ${misWait()} วินาที`, tick: () => misWait() > 0 ? `⏳ งานใหม่ในอีก ${misWait()} วินาที` : null, next: take, fn: () => toast(`ยังไม่มีงานใหม่ รออีก ${misWait()} วินาที (จะแจ้งเตือนเมื่อพร้อม)`, '⏳', false) } : take] : [];
   const quit = !n.keeper && n.career && me.career === n.career ? [{ label: '📦 ลาออก', fn: () => { dialogClose(); resignAsk(); }, cls: 'warn' }] : [];
-  let choices = [{ label: act, fn: openIt, cls: 'primary' }, ...det, ...mis, ...quit, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];
+  let choices = [{ label: act, fn: openIt, cls: 'primary' }, ...det, ...shd, ...mis, ...quit, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];
   if (n.career === 'fishing' && nbDay1() && !me.rod && !(me.rods || []).length) choices = [{ label: `🎣 ซื้อเบ็ดแรก ${money(G.rods?.bamboo?.price || 150)}`, fn: () => { dialogClose(); send({ t: 'act', st, a: 'rod', rod: 'bamboo' }); }, cls: 'primary' }, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];   // 🌱 a newcomer's first rod: one tap
   const hi = String((n.lineRaw ? n.lineRaw(me) : n.line ? n.line(me) : '') || '').trim() || 'สวัสดี';   // never crash on a missing line
   if (fd) choices = [choices[0], ...staffFolkChoices(n, fd), ...choices.slice(1)];
@@ -9647,7 +9655,41 @@ function makeDrag(e, key) {
   }; }
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
+// ---- 🔐 Shadow Letters: the coded letter, then the mind palace (who / why / how, each pinned to evidence). Rules: server/shadow.js
+let SHP = null;   // this letter's draft: { id, who, why, how, pins: { who: [], why: [], how: [] }, sel }
+const shDraft = k => { const id = k.code.join(''); if (SHP?.id !== id) SHP = { id, who: null, why: null, how: null, pins: { who: [], why: [], how: [] }, sel: null }; return SHP; };
+function shadowPanel() {
+  const k = me.sh; if (!k) return `<h2>🔐 จดหมายจากเงา</h2><div class="sub">ยังไม่มีจดหมาย · รับได้ที่ผู้กองเดชในหอสมุดเมือง</div>`;
+  const P = shDraft(k), L = k.letter || [], cell = e => `<span style="display:inline-flex;flex-direction:column;align-items:center;margin:2px;padding:4px 6px;border-radius:8px;background:#f5ead2;min-width:34px"><span style="font-size:22px">${e}</span><b style="min-height:20px">${k.decoded ? '' : esc(k.known[e] || '_')}</b></span>`;
+  const paper = `<div class="jobbox" style="background:#fbf3df;font-family:serif">${L.map(l => esc(l)).join('<br>').replace(/⟨[^⟩]*⟩/, '')}<div style="margin-top:6px;text-align:center">${k.code.map(cell).join('')}</div>${k.decoded ? `<div style="text-align:center"><b>= ${esc(k.place)}</b></div>` : ''}</div>`;
+  const head = `<h2>🔐 จดหมายจากเงา</h2><div class="sub">เหลือเวลา <b class="miscd"></b>${k.wrongs ? ` · 🎭 เงาจำความผิดพลาดของคุณได้ ${k.wrongs} ครั้ง (ค่าจ้างคดีนี้สูงขึ้น)` : ''}</div>`;
+  if (!k.decoded) {
+    const lock = Math.max(0, k.lockUntil - Date.now() - clockOff);
+    return `${head}${paper}<div class="jobbox">🧩 อีโมจิ 1 ตัว = ตัวอักษรไทย 1 ตัว (สระ วรรณยุกต์ก็นับ) · ตัวเดียวกันใช้อีโมจิเดียวกัน · ดูรูปคำแล้วเลือกสถานที่${lock ? `<br>🧠 สมองตื้อ... รออีก ${Math.ceil(lock / 1000)} วินาที` : ''}</div>
+      <div class="grid2">${k.places.map(n => B(esc(n), { t: 'shadow', op: 'guess', name: n }, '', !!lock)).join('')}</div>${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+  }
+  if (!k.ev.length) {
+    const s = G.stations.find(q => q.id === k.st);
+    return `${head}${paper}<div class="jobbox">🏃 ไปที่ <b>${esc(k.place)}</b> ให้ทัน แล้วกดตรวจที่เกิดเหตุ</div><div class="grid2">${s ? `<button data-detnav="${s.x},${s.y}" data-label="${esc(k.place)}">📍 นำทาง</button>` : ''}${B('🔎 ตรวจที่เกิดเหตุ', { t: 'shadow', op: 'look' }, 'primary')}</div>${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+  }
+  const evOf = id => k.ev.find(e => e.id === id), sel = P.sel;
+  const cards = k.ev.map(e => `<div class="item" style="display:block;${sel === e.id ? 'outline:3px solid #c0392b' : ''}">${esc(e.text)}<div style="text-align:right">${B(sel === e.id ? '📌 กำลังถือ · แตะช่องด้านล่าง' : '📌 หยิบไปปัก', { fn: 'shSel', id: e.id }, 'mini')}</div></div>`).join('');
+  const slot = (key, title, opts) => `<div class="jobbox"><b>${title}</b><div class="grid2" style="margin:4px 0">${opts.map((o, i) => B(esc(o), { fn: 'shPick', key, i }, P[key] === i ? 'primary' : '')).join('')}</div>
+    ${P.pins[key].map(id => `<div style="color:#c0392b">🧵 ${esc((evOf(id)?.text || '').slice(0, 60))}…</div>`).join('') || '<small>ยังไม่ได้ปักหลักฐาน</small>'}${sel ? `<div>${B(P.pins[key].includes(sel) ? '✂️ ดึงหลักฐานออก' : '🧵 ปักหลักฐานที่ถืออยู่ที่นี่', { fn: 'shPin', key }, 'mini good')}</div>` : ''}</div>`;
+  const ready = ['who', 'why', 'how'].every(q => P[q] != null && P.pins[q].length);
+  return `${head}<div class="jobbox">🧠 <b>วังความทรงจำ</b> · หยิบหลักฐานไปปักใต้ข้อสรุปแต่ละช่อง แล้วยื่นสรุป · เกมจะไม่บอกว่าถูกจนกว่าจะยื่น (สรุปผิดก็ปิดคดีได้... แต่เงาจะจำ)</div>
+    <h3>🗂️ หลักฐานจาก${esc(k.place)} · ${esc(k.loot)}หาย</h3><div class="list">${cards}</div>
+    ${slot('who', '👤 ใครทำ?', k.sus.map(q => `${q.name} · ถนัด${q.hand} · ${q.job}`))}${slot('why', '💭 ทำไม?', k.motives)}${slot('how', '🚪 อย่างไร?', k.methods)}
+    ${B('📜 ยื่นสรุปคดี', { fn: 'shSolve' }, 'primary big', !ready)}${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+}
+Object.assign(FN, {
+  shSel: m => { SHP.sel = SHP.sel === m.id ? null : m.id; FX.play('click'); refreshPanel(); },
+  shPick: m => { SHP[m.key] = m.i; FX.play('click'); refreshPanel(); },
+  shPin: m => { const a = SHP.pins[m.key], i = a.indexOf(SHP.sel); i < 0 ? a.push(SHP.sel) : a.splice(i, 1); SHP.sel = null; FX.play('click'); refreshPanel(); },
+  shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
+});
 const NEWS = [
+  { v: '2026-12-10shadow1', d: '10 ธ.ค.', items: ['🔐 จดหมายจากเงา! ถอดรหัสอีโมจิ ตามไปที่เกิดเหตุ แล้วสรุปเองว่าใคร ทำไม อย่างไร (รับที่ผู้กองเดช · ทุกอาชีพเล่นได้)', '🎭 สรุปผิดได้ไม่มี Game Over... แต่เงาจะจำ จดหมายฉบับต่อไปยากขึ้นและค่าจ้างสูงขึ้น', '🧠 ทุกคนได้คดีไม่เหมือนกัน ก๊อปคำตอบเพื่อนไม่ได้'] },
   { v: '2026-12-10sherlock1', d: '10 ธ.ค.', items: ['🔍 นักสืบสังเกตผู้ต้องสงสัยแบบเชอร์ล็อกได้แล้ว! ร่องรอยบนตัวบอกว่าไปไหนมาจริง จับโกหกเอง', '🎩 ชี้ตัวถูกโดยไม่ใช้กล้องวงจรปิด ได้ค่าจ้างเพิ่ม +20%'] },
   { v: '2026-12-10en1', d: '10 ธ.ค.', items: ['🌐 โหมดภาษาอังกฤษ: แปลข้อความที่ยังขาดเพิ่ม 37 จุด (ถ้ำ เหมือง อัปเกรดอุปกรณ์ ครัว เลือกตั้งนายก)'] },
   { v: '2026-12-10paddle1', d: '10 ธ.ค.', items: ['💳 ร้านเติมเงิน: จ่ายบัตรเปลี่ยนเป็น Paddle (บัตรเครดิต/เดบิต PayPal Apple Pay Google Pay) แทน Beam', '🏷️ หน้าราคาสินค้า /pricing'] },
@@ -10689,6 +10731,7 @@ function renderPanel(p) {
       const s = STN(st), h = wd?.houses?.[s.idx], own = me.house === s.idx && !(h && h[5]), rent = me.rent && me.rent.idx === s.idx;
       return own || rent ? `<h2>🛏️ เตียงนอน</h2><div class="sub">นอนแล้วได้พลังงาน หายง่วง หายอ่อนเพลีย (ทุก 2 นาที)</div>${B(`😴 นอนพัก (+${50 + (own ? me.comfort * 2 : 0)}⚡)`, { t: 'act', st, a: 'sleep' }, 'primary big')}` : '<h2>🛏️ เตียงนอน</h2><div class="sub">นอนได้เฉพาะเจ้าของบ้านหรือผู้เช่า</div>';
     }
+    case 'shadow': return shadowPanel();
     case 'detcase': {   // 🗂️ the case board: suspects (what they said), clues found, cross people out, name the culprit
       const k = me.case; if (!k) return `<h2>🗂️ กระดานสืบสวน</h2><div class="sub">ยังไม่มีคดี · รับคดีได้ที่ผู้กองเดชในหอสมุดเมือง</div>`;
       const nav = (x, y, label) => `<button class="mini" data-detnav="${x},${y}" data-label="${esc(label)}">📍 นำทาง</button>`;
