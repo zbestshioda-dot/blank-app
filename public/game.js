@@ -9835,6 +9835,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-10bldclean', d: '10 ธ.ค.', items: ['🏠 อาคารทั้งเมืองคมขึ้น: ขอบไม่ฟุ้ง ไม่มีจุดสีขยะ สีเข้าชุดกันทั้งเมือง'] },
   { v: '2026-12-10nofog', d: '10 ธ.ค.', items: ['🌫️ กลางคืนภาพไม่หมอกขุ่นแล้ว (เอาหมอกดึกออก เหลือเฉพาะตอนฝนตก) · ไฟประดับลานน้ำพุเล็กลง คมขึ้น'] },
   { v: '2026-12-10voiceoff', d: '10 ธ.ค.', items: ['💼 แอปงานย้ายออกจากมือถือแล้ว ไปอยู่ที่การ์ดข้อมูลผู้เล่น → แท็บอาชีพ: กด ℹ️ ดูข้อมูลว่าอาชีพทำอะไรได้บ้าง และลาออกได้จากตรงนั้น', '🔇 ปิด "เสียงพูดอัตโนมัติ" แล้ว NPC ไม่พูดเลย (ปุ่ม 🔊 ในกล่องคุยหายไปด้วย)', '🔵 แถบฟ้าภารกิจกลับมาแสดงข้อความ เวลา และปุ่ม ✕ แล้ว'] },
   { v: '2026-12-10ptabjobs', d: '10 ธ.ค.', items: ['💼 การ์ดข้อมูลผู้เล่นมีแท็บใหม่ "อาชีพ" (ต่อจากอุปกรณ์): ดูเลเวลและขั้นของทุกอาชีพ แตะชื่ออาชีพเพื่อเดินไปสมัครได้เลย'] },
@@ -11986,7 +11987,7 @@ let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAske
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-const AV = 'v69';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v70';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
