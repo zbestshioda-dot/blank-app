@@ -9806,7 +9806,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-10homeIn', d: '10 ธ.ค.', items: ['🏠 เดินถึงประตูบ้านแล้วกดปุ่มเข้าได้เลย ไม่ต้องผ่านหน้าต่างถามอีก (บ้านตัวเองและบ้านเพื่อน)', '🌙 นอนบนเตียงที่บ้าน/คอนโด/ฐานแก๊ง จอมืดสนิทเหมือนหลับจริง แล้วค่อยสว่างขึ้นตอนตื่น'] },
+  { v: '2026-12-10homeIn', d: '10 ธ.ค.', items: ['🎒 กระเป๋าไม่มีอุปกรณ์ปนแล้ว (ดูอุปกรณ์ที่ ข้อมูลผู้เล่น → 🛠️ อุปกรณ์)', '🏠 เดินถึงประตูบ้านแล้วกดปุ่มเข้าได้เลย ไม่ต้องผ่านหน้าต่างถามอีก (บ้านตัวเองและบ้านเพื่อน)', '🌙 นอนบนเตียงที่บ้าน/คอนโด/ฐานแก๊ง จอมืดสนิทเหมือนหลับจริง แล้วค่อยสว่างขึ้นตอนตื่น'] },
   { v: '2026-12-10cbOnBox', d: '10 ธ.ค.', items: ['📖 สมุดชีวิตบนมือถือแนวนอน: เล่มใหญ่ขึ้น หน้ากว้างขึ้น ไม่ล้นทับกัน · หน้าบัตรมีสรุปทุกหมวด (ปลา สัตว์ ชุด…) พร้อมแถบความคืบหน้า', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปอยู่มุมขวาบนในกล่องแชท (หุบแชทแล้วจะอยู่ที่ปุ่มแชท)'] },
   { v: '2026-12-10hudMove2', d: '10 ธ.ค.', items: ['📱 มือถือมีแอป 📜 เควสต์ประจำวันแล้ว', '💼 ปุ่มกลับไปที่ทำงานย้ายไปใต้กล่องสถานะทางซ้าย ไม่บังเควสแล้ว', '🟢 จำนวนคนออนไลน์ย้ายเข้าไปในปุ่มแชท · ปุ่มอิโมจิ/พักขยับขึ้น', '🛵 ปุ่มขี่รถอยู่ข้างกระเป๋า · 🗺️ ปุ่มปิดแผนที่อยู่ขวาสุด'] },
   { v: '2026-12-10hgCallX', d: '10 ธ.ค.', items: ['👻 ปุ่มชวนเข้าบ้านผีสิงมี ✕ ปิดได้แล้ว'] },
@@ -10954,7 +10954,7 @@ function renderPanel(p) {
     case 'bag': {
       const CATS = [['all', '📦 ทั้งหมด'], ['med', '💊 ยา'], ['raw', '🥬 วัตถุดิบ'], ['food', '🍱 ของกิน'], ['fish', '🐟 ปลา'], ['use', '🧰 ของใช้']];
       const catOf = id => { const it = G.items[id]; return it.pharmacy ? 'med' : it.kind === 'crop' ? 'raw' : it.kind === 'fish' ? 'fish' : it.eat && !it.egg ? 'food' : 'use'; };
-      const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0), gcat = CATS.some(c => c[0] === p.gcat) ? p.gcat : 'all', gtab = p.gtab === 'wear' ? 'wear' : 'items';
+      const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0 && G.items[id].kind !== 'gear'), gcat = CATS.some(c => c[0] === p.gcat) ? p.gcat : 'all', gtab = p.gtab === 'wear' ? 'wear' : 'items';
       const gear = [...(me.rods || []).filter(k => G.rods?.[k]).map(k => 'rod:' + k), ...Object.entries(me.tools || {}).filter(([c, t]) => t > 0 && G.shop.tools[c]).map(([c]) => 'tool:' + c)];   // 🎣🛠️ rods + career tools sit in the bag as items
       const gInfo = g => { const [k, id] = g.split(':'); if (k === 'rod') return { icon: rodIco(id, 48), big: rodIco(id, 72), name: G.rods[id].name, n: me.rodEq === id ? '✋' : '' }; const d = G.shop.tools[id], t = me.tools[id]; return { icon: toolIco(id, t, 48), big: toolIco(id, t, 72), name: d.name, n: '★'.repeat(t), t, d }; };
       const ord = { med: 0, food: 1, raw: 2, fish: 3, use: 4 };
@@ -10967,9 +10967,9 @@ function renderPanel(p) {
       if (gtab === 'items') {   // 🎒 a grid of slots (like a proper RPG bag): categories down the left, the picked item's card on the right
         const sort = ['cat', 'value', 'qty', 'name'].includes(p.gsort) ? p.gsort : 'cat';
         const list = [...shown].sort(sort === 'value' ? (a, b) => G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1] : sort === 'qty' ? (a, b) => b[1] - a[1] : sort === 'name' ? (a, b) => G.items[a[0]].name.localeCompare(G.items[b[0]].name, 'th') : () => 0).sort(starFirst);
-        const gl = gcat === 'all' || gcat === 'use' ? gear : [];
+        const gl = [];   // 🛠️ tools/rods no longer sit in the bag: see ข้อมูลผู้เล่น → 🛠️ อุปกรณ์ (rods: fishing shop)
         const sel = list.some(([id]) => id === p.gsel) || gl.includes(p.gsel) ? p.gsel : list[0]?.[0] || gl[0];
-        const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) + (k === 'all' || k === 'use' ? gear.length : 0), [ic, ...nm] = l.split(' ');
+        const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) , [ic, ...nm] = l.split(' ');
           return B(`<span>${ic}</span><small>${nm.join(' ')}</small>${n ? `<i>${n}</i>` : ''}`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
         const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}${LOCKS.has(id) ? '<b class="block">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot r${itemGrade(id)}${id === sel ? ' on' : ''}`); }).join('')
           + gl.map(g => { const o = gInfo(g); return B(`<b style="font-size:30px">${o.icon}</b><i>${o.n}</i><s class="bnm">${esc(o.name)}</s>`, { fn: 'qtab', set: { gsel: g } }, `bslot${g === sel ? ' on' : ''}`); }).join('')
