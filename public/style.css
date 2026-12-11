@@ -3669,3 +3669,17 @@ html body #login #loginForm .authTabs button{min-height:34px!important;height:34
 }
 html body #login #loginForm .gOr{display:flex;align-items:center;gap:10px;width:100%;font-family:var(--f-body);font-size:12px;line-height:1;color:rgba(110,78,45,.8)}
 html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after{content:'';flex:1;height:1px;background:rgba(110,78,45,.35);box-shadow:0 1px 0 rgba(255,250,235,.7)}
+/* 📐 landscape phones: the whole login fits one screen height, no scrolling (11 Dec) */
+@media(max-height:520px) and (orientation:landscape){
+  html body #login{padding:0 8px!important;align-items:center!important;overflow:hidden auto}
+  html body #login #loginForm.box{margin:30px 37px 26px!important;padding:6px 14px 24px!important;gap:4px!important;width:min(400px,calc(100vw - 280px))!important;min-width:300px}
+  html body #login #loginForm .authTabs button{min-height:30px!important;height:30px}
+  html body #login #loginForm .fld{min-height:34px!important}
+  html body #login #loginForm .fld input{padding-block:5px!important}
+  html body #login #loginForm #loginGo{min-height:36px!important}
+  html body #login #loginForm #guestBtn{min-height:30px!important}
+  html body #login #loginForm .lfApps{margin-block:2px 0!important}
+  html body #login #loginForm .lfApps button{min-height:26px!important}
+  html body #login #loginForm .lfCopy{font-size:10.5px!important;line-height:1.3!important}
+  html body #login #loginForm .lfFoot{font-size:9.5px!important}
+}
