@@ -84,7 +84,7 @@ function paintSw() {
   const lab = document.createElement('div'); lab.className = 'lbl'; lab.textContent = 'สีเสื้อตัวแรก'; sw.appendChild(lab);
   const shirts = document.createElement('div'); shirts.className = 'shirts';
   SHIRT_IDS.forEach((id, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (i === avatar ? ' on' : ''); b.style.setProperty('background', STARTER_COLORS.shirt[id], 'important'); b.title = id;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (i === avatar ? ' on' : ''); const chip = document.createElement('i'); chip.style.background = STARTER_COLORS.shirt[id]; b.appendChild(chip); b.title = id; b.setAttribute('aria-label', id);
     b.onclick = () => { avatar = i; paintSw(); }; shirts.appendChild(b);
   });
   sw.appendChild(shirts);

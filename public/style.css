@@ -3585,8 +3585,12 @@ html body #createBox #swatches .genders button{flex:1;min-height:40px!important;
 html body #createBox #swatches .genders button.on{background-image:url(assets/login/tab_on.webp?v=2)!important;filter:none}
 html body #createBox #swatches .lbl{padding:0 4px;font-size:13px;font-weight:700;color:rgba(78,48,20,.92);text-shadow:0 1px 0 rgba(255,250,235,.8)}
 html body #createBox #swatches .shirts{display:flex;gap:14px;justify-content:center}
-html body #createBox #swatches .dot{flex:0 0 40px;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:3px solid #5a3414!important;
-  box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 2px rgba(255,255,255,.35),0 3px 2px rgba(22,11,2,.5)!important;transform:none;transition:transform .15s}
-html body #createBox #swatches .dot.on{transform:translateY(-3px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 2px rgba(255,255,255,.35),0 0 0 3px #f1dfb8,0 0 0 5px #5a3414,0 5px 3px rgba(22,11,2,.5)!important}
+html body #createBox #swatches .dot{position:relative;flex:0 0 52px;width:52px!important;height:52px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:url(assets/login/i_plain.webp?v=2) center/100% 100% no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.55));transform:none;transition:transform .15s}
+html body #createBox #swatches .dot>i{position:absolute;inset:13px;border-radius:50%;border:2px solid rgba(60,34,12,.75);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 2px rgba(255,255,255,.35)}
+html body #createBox #swatches .dot.on{transform:translateY(-4px)}
+html body #createBox #swatches .dot.on::after{content:'';position:absolute;right:-8px;top:-8px;width:24px;height:24px;background:url(assets/login/i_ok.webp?v=2) center/100% no-repeat}
+html body #createBox .lfHead .lfLogo,html body #createBox .lfHead img{display:none!important}
+html body #createBox .lfHead{justify-content:center!important;text-align:center}
 html body #createBox .hint{padding:0 4px;text-align:center}
 html body #createBox .fld input::placeholder{font-size:14px}
