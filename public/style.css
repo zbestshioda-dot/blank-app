@@ -72,7 +72,7 @@ button.x{width:38px;height:38px;padding:0;border:0;background:url(assets/ui/b_cl
 .tile i{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:600;color:#fbecd2;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
 #menuToggle{background:linear-gradient(#b67c46,#7f4c26) ;}
 #menuToggle::after{content:'';position:absolute;inset:4px;background:url(assets/ui/b_close.png) center/contain no-repeat}
-#menuToggle.closed::after{background:none;content:'☰';display:flex;align-items:center;justify-content:center;font-size:24px;color:#fbecd2;inset:0;text-shadow:0 2px 0 #3e2414}
+#menuToggle.closed::after{background:none;content:'';display:flex;align-items:center;justify-content:center;font-size:24px;color:#fbecd2;inset:0;text-shadow:0 2px 0 #3e2414}
 #qBtn.has::after,#phoneBtn.has::after,#mailBtn.has::after{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#e04a35;border:2px solid #fbecd2}
 
 #eventBar{position:absolute;top:calc(6px + env(safe-area-inset-top));left:8px;right:8px;z-index:4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 12px;border-radius:12px;font-size:13px;font-weight:600;color:#fff1d2;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 3px,transparent 3px 22px),linear-gradient(#a8703f,#7b4a26);border:2px solid var(--woodDk);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(0,0,0,.35);pointer-events:none!important}
@@ -196,7 +196,7 @@ pre{background:#3a2a1c;color:#fbecd2;border:2px solid var(--woodDk);border-radiu
 .look.on{border-color:var(--acc);background:#ffe8a8}
 .look{position:relative}
 .look.trying{border-color:#e85aa0;background:#ffe3f1;box-shadow:0 0 0 2px #e85aa055}
-.look.trying::after{content:"👀 กำลังลอง";position:absolute;top:2px;right:4px;font-size:9px;background:#e85aa0;color:#fff;padding:1px 5px;border-radius:7px}
+.look.trying::after{content:"กำลังลอง";position:absolute;top:2px;right:4px;font-size:9px;background:#e85aa0;color:#fff;padding:1px 5px;border-radius:7px}
 .look canvas{width:72px;height:96px}.look small{font-size:11px;color:var(--mut);min-height:28px}.look button{padding:4px 8px;font-size:12px}
 
 /* ---------------- phones */
@@ -232,7 +232,7 @@ pre{background:#3a2a1c;color:#fbecd2;border:2px solid var(--woodDk);border-radiu
   #clock{order:-1;width:92px;padding:3px 4px;font-size:10.5px;line-height:1.35;text-align:center;border-radius:10px}
   #clock span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#clock i{display:none}
 }
-#card.admin #meName::before{content:'👑 ';font-size:13px}
+#card.admin #meName::before{content:'';font-size:13px}
 #createName{font-family:var(--ui)!important;letter-spacing:0!important;font-size:13px!important}
 
 /* ---- landscape phones: low screens get a compact right column ---- */
@@ -300,7 +300,7 @@ body.hasEvent #topBar{top:46px}
 #begBtn{right:166px;bottom:10px;width:50px;height:50px}
 #actBtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #actBtn.run{background:radial-gradient(circle at 50% 35%,#ffc38a,#e8763c 70%)}
-#actBtn.run::after{content:'🏃 วิ่ง';position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#a8401a;color:#fff;font-size:11px;padding:2px 8px;border-radius:9px;white-space:nowrap}
+#actBtn.run::after{content:'วิ่ง';position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#a8401a;color:#fff;font-size:11px;padding:2px 8px;border-radius:9px;white-space:nowrap}
 #thumbs .sm span{font-size:20px}
 #restBtn.on,#begBtn.on{background:linear-gradient(#5c8fb8,#2f5878)}
 #emoPick{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(170px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,44px);gap:6px;padding:8px;border-radius:14px;background:rgba(43,29,18,.9);border:2px solid #3e2414;z-index:6}
@@ -706,7 +706,7 @@ body.hasEvent #topBar{top:146px!important}
 #rideBtn.on{background:linear-gradient(#5c8fb8,#2f5878)}
 .look.vcard canvas{width:100%;max-width:150px;height:auto;aspect-ratio:15/8}
 
-#meGems{font-size:11px;color:#9fe8ff;white-space:nowrap;flex:none}#meGems::before{content:'💎';margin-right:2px}
+#meGems{font-size:11px;color:#9fe8ff;white-space:nowrap;flex:none}#meGems::before{content:'';margin-right:2px}
 #card.v2 .sInfo .l3 #meMoney{flex:none}
 #card.v2 .sInfo .l3 #cOn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
 
@@ -1506,7 +1506,7 @@ body:has(#panel:not(.hidden)):has(#notices>.notice) #ticker{opacity:0;transition
 @keyframes ev7Wig{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-14deg)}84%{transform:rotate(12deg)}92%{transform:rotate(-6deg)}}
 .ev7Ban{position:relative;overflow:hidden;border-radius:14px;padding:14px 12px 10px;margin:4px 0 10px;min-height:120px;display:flex;align-items:flex-end;gap:6px;
   background:radial-gradient(circle at 80% 10%,rgba(255,255,255,.55),transparent 40%),linear-gradient(160deg,#3d6fb0,#7fb2e0 55%,#e8f2fb);border:3px solid #2b4f80;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.ev7Ban::before{content:'❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅';position:absolute;inset:-4px 0 auto 0;color:rgba(255,255,255,.55);font-size:15px;letter-spacing:14px;white-space:nowrap;animation:ev7Fall 6s linear infinite}
+.ev7Ban::before{content:'';position:absolute;inset:-4px 0 auto 0;color:rgba(255,255,255,.55);font-size:15px;letter-spacing:14px;white-space:nowrap;animation:ev7Fall 6s linear infinite}
 .ev7Ban::after{content:'';position:absolute;left:0;right:0;bottom:0;height:22px;background:#f4f8fc;border-radius:50% 50% 0 0/100% 100% 0 0}
 @keyframes ev7Fall{to{transform:translateY(26px)}}
 .ev7Txt{position:relative;z-index:1;flex:1;align-self:center;color:#fff;text-shadow:0 2px 0 #1e3a63,0 0 6px rgba(0,0,0,.35)}
@@ -1516,7 +1516,7 @@ body:has(#panel:not(.hidden)):has(#notices>.notice) #ticker{opacity:0;transition
 .ev7Cell{position:relative;border-radius:10px;padding:8px 4px 6px;text-align:center;background:#fff8ea;border:2px solid #d9c3a0;font-size:12px;line-height:1.25}
 .ev7Cell i{display:block;font-style:normal;font-size:22px;margin:2px 0}.ev7Cell small{display:block;font-weight:700;color:#7a5a36}
 .ev7Cell.ready{border-color:#e0952a;background:#fff1c9;box-shadow:0 0 10px rgba(255,190,70,.8);animation:ev7Glow2 1.2s ease-in-out infinite}
-.ev7Cell.got{opacity:.55}.ev7Cell.got::after{content:'✔';position:absolute;right:5px;top:3px;color:#2f8a3e;font-weight:900}
+.ev7Cell.got{opacity:.55}.ev7Cell.got::after{content:'';position:absolute;right:5px;top:3px;color:#2f8a3e;font-weight:900}
 .ev7Cell.lock{filter:grayscale(.6);opacity:.8}
 .ev7Cell.big{grid-column:span 2;background:linear-gradient(#e9f3ff,#cfe4fb);border-color:#5b8fd0}
 .ev7Cell.big canvas{width:40px;height:54px;image-rendering:pixelated;vertical-align:middle}
@@ -1719,7 +1719,7 @@ body.placing #placeBar.pick{padding:3px 9px;animation:pbFade .6s ease 3s forward
 body.drunk1 #cv { animation: drunkSway 6s ease-in-out infinite }
 body.drunk2 #cv { animation: drunkSway 3.2s ease-in-out infinite }
 /* 🥴 a warm flush round the screen edges while drunk (one fixed layer, no filter) */
-body.drunk1::after, body.drunk2::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at center, transparent 55%, rgba(255, 90, 140, .18)); animation: drunkPulse 4s ease-in-out infinite }
+body.drunk1::after, body.drunk2::after { content:''; position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at center, transparent 55%, rgba(255, 90, 140, .18)); animation: drunkPulse 4s ease-in-out infinite }
 body.drunk2::after { background: radial-gradient(ellipse at center, transparent 40%, rgba(255, 70, 120, .32)) }
 @keyframes drunkPulse { 0%, 100% { opacity: .7 } 50% { opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { body.drunk1 #cv, body.drunk2 #cv { animation: none } }
@@ -1847,8 +1847,8 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 #card.v2 .money{color:#ffd45c!important}#card.v2 #meGems{color:#c9b5ff!important}#card.v2 #meCareer{color:#c9d0ea!important}
 #card.v2 .bar label{font-size:0!important;width:auto!important;gap:4px;align-items:center;color:#fff!important}
 #card.v2 .bar label::before{font-size:8.5px;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #fff;line-height:1;flex:none}
-#card.v2 .bar[data-bar=energy] label::before{content:'⚡';background:var(--k-sun)}#card.v2 .bar[data-bar=hunger] label::before{content:'🍚';background:var(--k-mint)}
-#card.v2 .bar[data-bar=health] label::before{content:'❤';color:#fff;background:var(--k-berry)}#card.v2 .bar[data-bar=happy] label::before{content:'😊';background:var(--k-sky)}
+#card.v2 .bar[data-bar=energy] label::before{content:'';background:var(--k-sun)}#card.v2 .bar[data-bar=hunger] label::before{content:'';background:var(--k-mint)}
+#card.v2 .bar[data-bar=health] label::before{content:'';color:#fff;background:var(--k-berry)}#card.v2 .bar[data-bar=happy] label::before{content:'';background:var(--k-sky)}
 #card.v2 .bar em{font-size:11px!important;font-weight:700;color:#fff!important}
 #card.v2 .bar s{height:10px!important;background:rgba(255,255,255,.15)!important;border-color:rgba(255,255,255,.4)!important;border-radius:7px!important}
 /* 🛍️ shop lists as card grids (bindPanel marks them .shop): big icon, name, short note, price button; can't afford = grey + 🔒 */
@@ -1863,7 +1863,7 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 .sheet .list.shop .item>button:not(:disabled){background:linear-gradient(#ffe37a 0 46%,var(--k-sun) 47%)}
 .sheet .list.shop .item:has(>button:disabled){background:#f1ede4 border-box!important}
 .sheet .list.shop .item:has(>button:disabled) .em{filter:grayscale(.75);opacity:.6}
-.sheet .list.shop .item>button:disabled::before{content:'🔒';margin-right:2px}
+.sheet .list.shop .item>button:disabled::before{content:'';margin-right:2px}
 .sheet .list.shop .rib,.rib{position:absolute;top:-10px;left:-6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--k-berry);border:2px solid var(--k-ink);border-radius:8px;padding:0 6px;transform:rotate(-8deg);z-index:1}
 @media (min-width:700px){.sheet .list.shop{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* panel titles: a blue sign; the shopkeeper talks in a speech bubble */
@@ -2278,7 +2278,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sheet .list.shop.picker .item.sel{outline:3px solid var(--k-sun,#ffd34d);outline-offset:2px;background:#fff8dc border-box!important}
 .sheet .list.shop.picker .item.no{background:#f1ede4 border-box!important}.sheet .list.shop.picker .item.no .em{filter:grayscale(.75);opacity:.6}
 .pTag{margin-top:auto;text-align:center;font-size:12px;font-weight:800;color:var(--k-ink,#2b2340);background:#fff3c4;border:2px solid var(--k-ink,#2b2340);border-radius:10px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item.no .pTag{background:#e6e1d6;color:#7a6a55}.item.no .pTag::before{content:'🔒'}
+.item.no .pTag{background:#e6e1d6;color:#7a6a55}.item.no .pTag::before{content:''}
 .pDock{position:sticky;bottom:calc(-10px - env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px -6px calc(-10px - env(safe-area-inset-bottom));padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#fffaf0;border-top:3px solid var(--k-ink,#2b2340);box-shadow:0 -4px 12px rgba(0,0,0,.18)}
 .pHint{flex:1;text-align:center;font-size:12.5px;font-weight:700;color:#7a6a55;padding:4px}
 .pInfo{display:flex;align-items:center;gap:8px;flex:1 1 180px;min-width:0}
@@ -2442,7 +2442,7 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
   #eyeBtn{top:calc(env(safe-area-inset-top) + 222px)!important;right:calc(48px + env(safe-area-inset-right))!important}
   #qBox:not(.nb){width:auto!important;display:inline-flex;padding:3px 8px!important;cursor:pointer}
   #qBox:not(.nb){flex-direction:column;align-items:flex-start}#qBox:not(.nb) #qList,#qBox:not(.nb) #coopLine,#qBox:not(.nb) #cardToggle{display:none!important}
-  #qBox:not(.nb) .qHead span{display:none}#qBox:not(.nb) .qHead::before{content:'📜';font-size:16px}   /* (not font-size:0: Android's minimum font size still drew the old 📜 under it) */
+  #qBox:not(.nb) .qHead span{display:none}#qBox:not(.nb) .qHead::before{content:'';font-size:16px}   /* (not font-size:0: Android's minimum font size still drew the old 📜 under it) */
   #qBox:not(.nb) .qHead{gap:4px}#qBox:not(.nb) #qCount{font-size:13px;font-weight:700}
 }
 /* 📱 phone home (2026-11-30): a small one-line clock, a short rotating event card, an app search box */
@@ -2578,7 +2578,7 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .tprev .tpin{position:absolute;left:50%;top:-8px;width:16px;height:22px;margin-left:-8px;border-radius:8px;background:#ddd;border:2px solid #aaa}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;background:#f5efe2;border-radius:14px}
 .tchip{position:relative;min-height:44px;padding:6px 4px;border-radius:10px;border:3px solid transparent;font-size:.82em;font-weight:700;color:#3a2a1a;line-height:1.2;box-shadow:none}
-.tchip.lock::before{content:'🔒';position:absolute;left:-6px;top:-8px;font-size:14px}
+.tchip.lock::before{content:'';position:absolute;left:-6px;top:-8px;font-size:14px}
 .tchip.lock{filter:saturate(.35) brightness(.95);opacity:.8}
 .tchip.sel{border-color:#3d8bfd}.tchip.on::after{content:'✓';position:absolute;right:4px;top:2px;color:#1f7a3a}
 .q1{background:#e8e2cc}.q2{background:#b6e37c}.q3{background:#7ec8dd}.q4{background:#dc9fe8}.q5{background:#f6c94a}.q6{background:#ff9a8a}.q7{background:linear-gradient(90deg,#ffb3b3,#ffe08a,#b3ffb8,#9fd8ff,#e0b3ff)}.q8{background:#ffb6d9}
@@ -2862,7 +2862,7 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .vipC.v1{background:linear-gradient(135deg,#e7a35f,#9c5a1f)}.vipC.v2{background:linear-gradient(135deg,#eef2f7,#98a3b3)}.vipC.v3{background:linear-gradient(135deg,#ffe066,#d99a00)}.vipC.v4{background:linear-gradient(135deg,#7ff0e0,#1ea89a)}.vipC.v5{background:linear-gradient(135deg,#ff8be0,#8b5cff)}
 .vipN.v1,#cbMsgs b.vipN.v1{color:#e7a35f}.vipN.v2,#cbMsgs b.vipN.v2{color:#dfe6ee}.vipN.v3,#cbMsgs b.vipN.v3{color:#ffd23a}.vipN.v4,#cbMsgs b.vipN.v4{color:#5ee8d6}.vipN.v5,#cbMsgs b.vipN.v5{background:linear-gradient(90deg,#ff8be0,#a98bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vipC.vg{box-shadow:0 0 6px 1px #fff6b0,inset 0 2px 0 rgba(0,0,0,.25);background-size:250% 250%!important;animation:vipShine 2.4s linear infinite}
-.vipC.vg::after{content:'✨';font-size:.7em;margin-left:1px}
+.vipC.vg::after{content:'';font-size:.7em;margin-left:1px}
 @keyframes vipShine{0%{filter:brightness(1)}50%{filter:brightness(1.35)}100%{filter:brightness(1)}}
 /* 💎 shop / gems hub / 🏍️ transit tiles: one base, color per kind via --c1 --c2 --bd */
 .shopT,.trT,.gemT,.trHome{--c1:#fff;--c2:#f1ecff;--bd:#b9a6e0;position:relative;border-radius:16px!important;border:2px solid var(--bd)!important;background:linear-gradient(180deg,var(--c1),var(--c2))!important;box-shadow:0 3px 0 var(--bd)!important;color:#3a2a4a}
