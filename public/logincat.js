@@ -17,6 +17,8 @@
   function stage() {   // the cat just sits on the top plank of the login frame, near the right corner
     const f = document.getElementById('loginForm'), r = f && f.offsetParent ? f.getBoundingClientRect() : null;
     const size = innerWidth <= 860 ? 58 : 72;
+    if (r && innerHeight <= 520 && innerWidth > innerHeight && W - r.right > 160)   // landscape phones: no room above the frame, so it sits on the ground right of it
+      return { y: H - 8, size, sitX: r.right + (W - r.right) * .45, min: 0, max: W, spots: [[0, W]], speed: 40 };
     if (r) return { y: r.top - 6, size, sitX: r.right + size * .2, min: 0, max: W, spots: [[0, W]], speed: 40 };
     return { y: H - 6, size, sitX: W - 60, min: 0, max: W, spots: [[0, W]], speed: 40 };
   }
