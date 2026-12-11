@@ -3703,7 +3703,7 @@ html body #loadScr .ldwLogo{container-type:inline-size}html body #loadScr .ldwLo
    Frames go around what was there; insides keep their own colours. Off = remove body.hw */
 .hw{--hw-ink:#4e3014;--hw-cream:#fff6e0}
 /* boxes: the vine plank frame (border only) */
-html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline,html body.hw #hud #chatBox{
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
   border:11px solid transparent!important;border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 / 11px / 4px 3px stretch!important;background-clip:padding-box!important;border-radius:2px!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.45))}
 /* stat bars: empty wood trough, the fill sits in its channel */
 html body.hw #hud #card.v2 .sInfo .bar s{height:15px!important;padding:4px 6px!important;box-sizing:border-box;border:0!important;border-radius:0!important;
@@ -3764,13 +3764,12 @@ html body.hw #hamMenu button *{color:var(--hw-cream)!important}
 .hw{--hw-head:'Playpen Sans Thai','Mali','Mitr',sans-serif;--hw-body:'Mali','Playpen Sans Thai','Mitr',sans-serif;
   --hw-carve:rgba(52,30,10,.88);--hw-carve-sh:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)}
 /* HUD boxes: the board's paper fills the frame */
-html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline,html body.hw #hud #chatBox{
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
   border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 11px / 4px 3px stretch!important;background:none!important;backdrop-filter:none!important}
 html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline *{background-color:transparent!important;background-image:none!important;box-shadow:none!important}
-html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 .sInfo *,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline,html body.hw #hud #card.v2 #qline *,html body.hw #hud #chatBox,html body.hw #hud #chatBox *{
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 .sInfo *,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline,html body.hw #hud #card.v2 #qline *{
   font-family:var(--hw-body)!important;color:var(--hw-ink)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
 html body.hw #hud #card.v2 .sInfo .money,html body.hw #hud #card.v2 .qHead,html body.hw #hud #card.v2 #qBox b,html body.hw #hud #card.v2 #msLine b{font-family:var(--hw-head)!important;font-weight:700}
-html body.hw #hud #chatBox input,html body.hw #hud #cbIn{background:rgba(255,250,235,.6)!important;border:1.5px solid #b07a42!important;color:var(--hw-ink)!important}
 /* panels + menu: the kit's paper sheet inside the wood frame */
 html body.hw .sheet,html body.hw #hamMenu{background:url(assets/hudw/paper.webp?v=1) center/cover,#f3e4c3!important;background-clip:padding-box!important}
 html body.hw .sheet,html body.hw .sheet :is(p,label,small,span,div,li,td,th){font-family:var(--hw-body)}
@@ -3796,7 +3795,7 @@ html body.hw #hud #mClock #cDate{font-size:11px!important;line-height:1.2!import
 html body.hw #hud #mClock #cTime{order:-1}
 @media (orientation:portrait){html body.hw #hud #topBar{margin-top:16px!important}}   /* the bigger clock pushes the online line down; the menu button steps down with it */
 /* HUD frames: beams at their drawn thickness (not squeezed into thin grooves), laid outside the box; no outlines/inner lines on the paper */
-html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline,html body.hw #hud #chatBox{
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
   border-width:9px!important;border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 19px 17px 19px 19px / 9px 8px 8px 9px stretch!important;outline:0!important}
 html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #qline *,html body.hw #hud #card.v2 #msLine *{border-color:transparent!important;outline:0!important}
 html body.hw #hud #card.v2 #qline::before{display:none!important}
