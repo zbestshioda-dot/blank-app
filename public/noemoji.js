@@ -23,7 +23,25 @@
 
   // page: text nodes + the attributes people read
   const ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
-  const fixText = n => { const v = n.nodeValue, s = strip(v); if (s !== v) n.nodeValue = s; };
+  // emoji that have a drawn icon (assets/hud, sheet 11 Dec) become that picture instead of vanishing
+  const ICO = { '💎': 'gem', '⚡': 'energy', '❤': 'heart', '🍚': 'rice', '😊': 'smile', '🙂': 'smile', '👽': 'alien', '🥣': 'bowl', '📜': 'scroll',
+    '📖': 'book', '📕': 'book', '🙏': 'welcome', '💬': 'chat', '🪽': 'run', '📱': 'phone', '☰': 'menu', '👁': 'eye', '😂': 'laugh', '😆': 'laugh',
+    '😄': 'laugh', '😌': 'rest', '🚕': 'taxi', '🎒': 'bag', '🗑': 'trash', '🪙': 'coin', '💰': 'coin' };
+  const IRE = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'u'), ISPLIT = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'gu');
+  const NOIMG = /^(OPTION|SELECT|TEXTAREA|TITLE)$/;
+  const fixText = n => {
+    const v = n.nodeValue; if (!v || !QUICK.test(v)) return;
+    const p = n.parentNode;
+    if (p && p.nodeType === 1 && !NOIMG.test(p.tagName) && !p.isContentEditable && IRE.test(v)) {
+      const f = document.createDocumentFragment();
+      v.split(ISPLIT).forEach((t, i) => {
+        if (i % 2) { const im = document.createElement('img'); im.className = 'emi'; im.alt = ''; im.draggable = false; im.src = 'assets/hud/' + ICO[t] + '.webp?v=2'; f.appendChild(im); }
+        else { t = strip(t); if (t) f.appendChild(document.createTextNode(t)); }
+      });
+      return p.replaceChild(f, n);
+    }
+    const s = strip(v); if (s !== v) n.nodeValue = s;
+  };
   const fixEl = el => { for (const a of ATTR) { const v = el.getAttribute(a); if (v) { const s = strip(v); if (s !== v) el.setAttribute(a, s); } }
     if (el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit') && el.value) { const s = strip(el.value); if (s !== el.value) el.value = s; } };
   const walk = root => {
@@ -32,11 +50,13 @@
     if (root.tagName === 'SCRIPT' || root.tagName === 'STYLE') return;
     fixEl(root);
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-    for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? fixText(n) : fixEl(n);
+    const texts = [];   // fix after the walk: swapping in an icon detaches the node the walker stands on
+    for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? texts.push(n) : fixEl(n);
+    texts.forEach(fixText);
   };
   const mo = new MutationObserver(list => {
     for (const m of list) {
-      if (m.type === 'characterData') { if (!m.target.parentElement || m.target.parentElement.tagName !== 'TEXTAREA') fixText(m.target); }
+      if (m.type === 'characterData') { const pe = m.target.parentElement; if (pe && pe.tagName !== 'TEXTAREA') fixText(m.target); }
       else if (m.type === 'attributes') fixEl(m.target);
       else for (const n of m.addedNodes) walk(n);
     }

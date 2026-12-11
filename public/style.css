@@ -1908,18 +1908,18 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 #mailFab .hudI{width:30px;height:30px;display:block}
 #thumbs>button>span:first-child{background:center/contain no-repeat;image-rendering:pixelated}
 #thumbs #bagBtn>span:first-child,#thumbs #runBtn>span:first-child,#thumbs #restBtn>span:first-child,#thumbs #emoBtn>span:first-child,#thumbs #talkBtn>span:first-child{font-size:0!important;width:26px;height:26px;display:block;margin:0 auto 1px}
-#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=1)}
-#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=1)}
-#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=1)}
-#thumbs #emoBtn>span:first-child{background-image:url(assets/hud/laugh.webp?v=1)}
-#thumbs #talkBtn>span:first-child{background-image:url(assets/hud/chat.webp?v=1)}
-#phoneBtn img{content:url(assets/hud/phone.webp?v=1);object-fit:contain;image-rendering:pixelated}
+#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=2)}
+#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=2)}
+#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=2)}
+#thumbs #emoBtn>span:first-child{background-image:url(assets/hud/laugh.webp?v=2)}
+#thumbs #talkBtn>span:first-child{background-image:url(assets/hud/chat.webp?v=2)}
+#phoneBtn img{content:url(assets/hud/phone.webp?v=2);object-fit:contain;image-rendering:pixelated}
 #card.v2 .bar label::before{content:''!important;background:center/contain no-repeat!important;border:0!important;image-rendering:pixelated;width:15px!important;height:15px!important}
-#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=1)!important}
-#card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/hud/rice.webp?v=1)!important}
-#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=1)!important}
-#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=1)!important}
-#createBox .lfHead img{content:url(assets/hud/welcome.webp?v=1);object-fit:contain;image-rendering:pixelated}
+#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=2)!important}
+#card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/hud/rice.webp?v=2)!important}
+#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=2)!important}
+#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=2)!important}
+#createBox .lfHead img{content:url(assets/hud/welcome.webp?v=2);object-fit:contain;image-rendering:pixelated}
 /* 🏙️ login without an event: the town picture with the game's name on its sky */
 .townLogo{position:absolute;left:50%;top:calc(6% + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:2;pointer-events:none;width:max-content;max-width:92%}
 .townLogo img{width:58px;height:58px;border-radius:14px;border:3px solid var(--k-ink);box-shadow:0 4px 0 var(--k-ink)}
@@ -3787,7 +3787,7 @@ html body.hw #hud #card.v2 #jx{margin:3px 0 0!important}
 html body.hw #hud #card.v2 #jx label{font-family:var(--hw-head)!important;font-weight:700;font-size:10px!important;color:var(--hw-ink)!important}
 html body.hw #hud #card.v2 #jx s{height:12px!important;padding:3px 5px!important;box-sizing:border-box;border:0!important;border-radius:0!important;margin-top:1px;background:url(assets/hudw/bar.webp?v=1) center/100% 100% no-repeat!important;overflow:visible!important}
 html body.hw #hud #card.v2 #jx u{border-radius:2px!important;background:linear-gradient(#ffe48a,#e6a93a)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)!important}
-html body.hw #hud #mClock#mClock{align-self:stretch;width:100%!important;max-width:none!important;box-sizing:border-box;margin:2px 0 0!important;min-height:46px;display:flex!important;flex-direction:column;align-items:center;justify-content:center}   /* old clock frame (user 11 Dec), just as wide as the minimap */
+html body.hw #hud #mClock#mClock{align-self:center;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box;margin:-5px 0 0!important;padding:4px 14px 5px!important;min-height:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center}   /* old clock frame (user 11 Dec), just as wide as the minimap */
 html body.hw #hud #mClock #cTime{font-size:19px!important;line-height:1!important}
 html body.hw #hud #mClock #cDate{font-size:11px!important;line-height:1.2!important}
 html body.hw #hud #mClock #cTime{order:-1}
@@ -3805,6 +3805,12 @@ html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::before,html body.hw
 html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::before{left:-17.6px;top:-17.2px;width:62px!important;height:49px!important;background-image:url(assets/hudw/vine_tl.webp?v=1)!important}
 html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::after{right:-17.6px;bottom:-17.6px;width:54px!important;height:49.4px!important;background-image:url(assets/hudw/vine_br.webp?v=1)!important}
 /* clock on the same dark glass as the online pill (user 11 Dec) */
-html body.hw #hud #mClock#mClock{background:rgba(20,16,12,.7)!important;border:0!important;box-shadow:none!important;border-radius:12px!important;filter:none!important;min-height:40px}
+html body.hw #hud #mClock#mClock{background:rgba(20,16,12,.7)!important;border:0!important;box-shadow:none!important;border-radius:0 0 12px 12px!important;filter:none!important}
 html body.hw #hud #mClock#mClock *{color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 1px 2px rgba(0,0,0,.5)!important;font-family:var(--hw-head)!important}
 html body.hw #hud #mClock#mClock #cDate{color:#e8dcc4!important}
+/* 🖼️ drawn icons from the 11 Dec sheet: emoji with a picture become <img class=emi> (noemoji.js); smooth art, not pixel art */
+img.emi{display:inline-block;height:1.15em;width:auto;max-width:1.6em;vertical-align:-.22em;object-fit:contain;margin:0 .08em;pointer-events:none;-webkit-user-drag:none}
+#hamBtn b.q img.emi{height:26px;max-width:28px;vertical-align:middle}
+#thumbs>button>span:first-child,#phoneBtn img,#card.v2 .bar label::before,#createBox .lfHead img{image-rendering:auto!important}
+.money::before{background-image:url(assets/hud/coin.webp?v=2)!important}
+#meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=2) center/contain no-repeat}

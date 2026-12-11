@@ -1770,7 +1770,7 @@ function paintHud() {
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
   if (!nbCount) $('#meMoney').textContent = me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US'); $('#meGems').textContent = me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US');
-  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? 'เควสต์ครบแล้ว ✅' : `เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
+  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();
   { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.textContent !== t) { e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; } }
@@ -9849,7 +9849,8 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-11boardnostretch', d: '11 ธ.ค.', items: ['🪵 กรอบสถานะ/เควสต์ไม่ยืดภาพแล้ว ไม้ต่อกันเป็นท่อน เถาวัลย์อยู่ที่มุม', '🕰️ นาฬิกาใช้พื้นดำใสแบบเดียวกับป้ายคนออนไลน์'] },
+  { v: '2026-12-11iconset', d: '11 ธ.ค.', items: ['🎨 ไอคอนวาดใหม่ทั้งชุด: เหรียญ เพชร พลัง หัวใจ ข้าว ม้วนเควสต์ หนังสือ เมนู กระเป๋า แท็กซี่ ถังขยะ ฯลฯ', '🖼️ ที่เคยเป็นอิโมจิ ถ้ามีรูปวาดจะขึ้นเป็นรูปแทน'] },
+  { v: '2026-12-11boardnostretch', d: '11 ธ.ค.', items: ['🪵 กรอบสถานะ/เควสต์ไม่ยืดภาพแล้ว ไม้ต่อกันเป็นท่อน เถาวัลย์อยู่ที่มุม', '🕰️ นาฬิกาพื้นดำใส ห้อยชิดใต้แผนที่'] },
   { v: '2026-12-11hudfix', d: '11 ธ.ค.', items: ['📊 แถบสถานะแคบลง มีแถบ EXP อาชีพใต้แถบพลัง', '🕰️ นาฬิกาใหญ่ขึ้น ชิดใต้แผนที่', '🪵 กรอบไม้ HUD หนาเต็มเนื้อไม้ ไม่มีขอบดำ/เส้นร่องบนกระดาษ', '💬 กล่องแชทกลับเป็นแบบใสเหมือนเดิม'] },
   { v: '2026-12-11paperfont', d: '11 ธ.ค.', items: ['📜 ข้างในกรอบไม้ทุกอันเป็นกระดาษเก่า ตัวหนังสือบนไม้เป็นแบบตอกลงเนื้อไม้ ฟอนต์เดียวกับหน้าล็อกอิน'] },
   { v: '2026-12-11noemoji', d: '11 ธ.ค.', items: ['🧹 เอาอิโมจิออกจากทั้งเกม: ตัวหนังสือ ปุ่ม ป้ายชื่อ และในแผนที่ เหลือแต่ภาพไอคอนพิกเซล'] },
