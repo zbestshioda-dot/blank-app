@@ -125,3 +125,23 @@
   }).catch(() => { });
   setInterval(wake, 1500);   // comes back after a logout
 })();
+// 📐 Login fits one screen on short phones: shrink the logo + form together (CSS zoom) instead of scrolling.
+(() => {
+  const login = document.getElementById('login'); if (!login || !('zoom' in document.body.style)) return;
+  const parts = ['loginHero', 'loginForm', 'createBox'].map(id => document.getElementById(id)).filter(Boolean);
+  let busy = false;
+  function fit() {
+    if (busy || login.classList.contains('hidden')) return; busy = true;
+    parts.forEach(p => p.style.zoom = '');
+    const over = login.scrollHeight - login.clientHeight;
+    if (over > 0 && innerWidth <= 860) {
+      let z = 1;
+      for (let i = 0; i < 4 && login.scrollHeight > login.clientHeight && z > .72; i++) {
+        z = Math.max(.72, z * (login.clientHeight - 6) / login.scrollHeight); parts.forEach(p => p.style.zoom = z.toFixed(3));
+      }
+    }
+    busy = false;
+  }
+  addEventListener('resize', fit); new ResizeObserver(fit).observe(login);
+  if (document.fonts) document.fonts.ready.then(fit); setTimeout(fit, 300); fit();
+})();

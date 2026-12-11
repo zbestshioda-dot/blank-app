@@ -15,6 +15,7 @@
     'LIFE TOWN · เล่นฟรี ไม่ต้องโหลดแอป': 'LIFE TOWN · Free to play, no app needed',
     'เลือกอาชีพ ตกปลา ทำสวน สร้างบ้าน': 'Pick a job, fish, farm, build a home', 'ในเมืองเดียวกับผู้เล่นตัวจริง': 'in one town with real players',
     'กำลังเชื่อมต่อ...': 'Connecting...', 'แตะเพื่อเปิดเสียง': 'Tap to turn on sound', 'แตะลูกโป่งเล่นระหว่างรอ': 'Pop balloons while you wait',
+    'เข้าไม่ได้ / ลืม PIN': "Can't get in / Forgot PIN", 'เล่นเลย ไม่ต้องสมัคร': 'Play now, no sign-up', 'กลับ': 'Back', 'คู่มือ': 'Guide',
     'เข้าสู่ระบบ': 'Log in', 'สมัครสมาชิก': 'Sign up', 'เข้าเมือง': 'Enter town', 'เข้าเมือง!': 'Enter town!', 'เข้าเมืองเลย!': 'Enter town now!',
     'เล่นเลย ไม่ต้องสมัคร (ผูกบัญชีทีหลังได้)': 'Play now, no sign-up (bind later)', 'ใช้บัญชีอื่น': 'Use another account', '(จำกัด 2 บัญชี/เครื่อง)': '(max 2 accounts per device)',
     'ID ใช้ภาษาอังกฤษและตัวเลข 2–16 ตัว': 'ID: English letters and digits, 2–16 characters',
@@ -149,7 +150,7 @@
     if (cache.size > 5000) cache.clear(); cache.set(s, r); return r;
   };
   window.tr = tr; window.LT_EN = EN;
-  const langBtn = () => { const b = document.getElementById('langBtn'); if (b) { b.textContent = L === 'en' ? '🌐 ภาษาไทย' : '🌐 English'; b.onclick = () => window.setLang(L === 'en' ? 'th' : 'en'); } };
+  const langBtn = () => { const b = document.getElementById('langBtn'); if (b) { b.textContent = L === 'en' ? 'ภาษาไทย' : 'English'; b.onclick = () => window.setLang(L === 'en' ? 'th' : 'en'); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', langBtn); else langBtn();
   if (L !== 'en') return;
 

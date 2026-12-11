@@ -162,7 +162,7 @@
 <path d="M0 890 Q300 860 600 890 V1000 H0Z" fill="#8cc56a"/>
 <ellipse cx="300" cy="960" rx="190" ry="30" fill="url(#lgPond)" stroke="#2a6a96" stroke-width="5"/>
 </svg>
-  <div id="lgTop"><button type="button" id="langBtn">🌐 English</button><button type="button" id="lhBtn">🆘 เข้าไม่ได้ / ลืม PIN</button></div>
+  <div id="lgTop"><button type="button" id="langBtn">English</button><button type="button" id="lhBtn">เข้าไม่ได้ / ลืม PIN</button></div>
   <canvas id="petals"></canvas>
   <div id="loginHero">
     <span class="heroKicker">LIFE TOWN</span>
@@ -171,31 +171,31 @@
     <div class="heroOnline" id="heroOnline"></div>
   </div>
   <form id="loginForm" class="box" autocomplete="off" novalidate>
-    <button type="button" class="primary" id="startBtn">▶ เข้าเมืองเลย!</button><button type="button" id="otherAcct" class="linkBtn">ใช้บัญชีอื่น</button>
+    <button type="button" class="primary" id="startBtn">เข้าเมืองเลย!</button><button type="button" id="otherAcct" class="linkBtn">ใช้บัญชีอื่น</button>
     
-    <div class="authTabs" id="authTabs"><button type="button" class="on" data-auth="login">🔑 เข้าสู่ระบบ</button><button type="button" data-auth="register">✨ สมัครสมาชิก</button></div>
-    <label class="fld"><i>👤</i><input id="inName" maxlength="16" placeholder="ID ของคุณ เช่น somchai99" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+    <div class="authTabs" id="authTabs"><button type="button" class="on" data-auth="login">เข้าสู่ระบบ</button><button type="button" data-auth="register">สมัครสมาชิก</button></div>
+    <label class="fld"><i></i><input id="inName" maxlength="16" placeholder="ID ของคุณ เช่น somchai99" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
     <small class="hint">ID ใช้ภาษาอังกฤษและตัวเลข 2–16 ตัว</small>
-    <label class="fld"><i>🔑</i><input id="inPin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="PIN 4-8 หลัก" type="password" required><button type="button" id="pinEye" title="แสดง/ซ่อน PIN">👁</button></label>
-    <label class="fld hidden" id="pin2Wrap"><i>🔒</i><input id="inPin2" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="ยืนยัน PIN อีกครั้ง" type="password"></label>
+    <label class="fld"><i></i><input id="inPin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="PIN 4-8 หลัก" type="password" required><button type="button" id="pinEye" title="แสดง/ซ่อน PIN" aria-label="แสดง/ซ่อน PIN"></button></label>
+    <label class="fld hidden" id="pin2Wrap"><i></i><input id="inPin2" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="ยืนยัน PIN อีกครั้ง" type="password"></label>
     <label class="regAgree hidden" id="regAgreeWrap"><input type="checkbox" id="regAgree"><span>ยอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> และ <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> (จำกัด 2 บัญชี/เครื่อง)</span></label>
     <div id="loginErr"></div>
-    <button class="primary" type="submit" id="loginGo"><span>🚪 เข้าเมือง</span></button>
-    <button type="button" id="guestBtn" style="margin-top:6px;width:100%;background:#fff3d6;color:#5a3620;border:2px solid #c9a45a;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer">🎮 เล่นเลย ไม่ต้องสมัคร (ผูกบัญชีทีหลังได้)</button>
+    <button class="primary" type="submit" id="loginGo"><span>เข้าเมือง</span></button>
+    <button type="button" id="guestBtn" style="margin-top:6px;width:100%;background:#fff3d6;color:#5a3620;border:2px solid #c9a45a;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer">เล่นเลย ไม่ต้องสมัคร</button>
     <div id="gWrap" class="hidden"><div class="gOr">หรือ</div><div id="gBtn"></div></div>
     <div class="lfTip" id="loginTip"></div>
-    <div class="lfApps"><button type="button" class="instBtn" data-inst="m">📱<span>ติดตั้งมือถือ</span></button><button type="button" class="shareBtn">🔗<span>แชร์ลิงก์</span></button><button type="button" class="instBtn" data-inst="pc">💻<span>ติดตั้งคอม</span></button></div>
-    <div class="lfCopy" style="text-align:center;font-size:11px;opacity:.72;margin-top:6px;line-height:1.5">© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์<br><a href="/guide.html" target="_blank" class="lfGuide">📖 คู่มือ</a> · <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> · <a href="/pricing" target="_blank">ราคา</a> · <a href="/refund.html" target="_blank">คืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a></div>
+    <div class="lfApps"><button type="button" class="instBtn" data-inst="m"><span>ติดตั้งมือถือ</span></button><button type="button" class="shareBtn"><span>แชร์ลิงก์</span></button><button type="button" class="instBtn" data-inst="pc"><span>ติดตั้งคอม</span></button></div>
+    <div class="lfCopy" style="text-align:center;font-size:11px;opacity:.72;margin-top:6px;line-height:1.5">© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์<br><a href="/guide.html" target="_blank" class="lfGuide">คู่มือ</a> · <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> · <a href="/pricing" target="_blank">ราคา</a> · <a href="/refund.html" target="_blank">คืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a></div>
     <div class="lfFoot"><span class="by">ผู้จัดทำ นาย วราวุฒิ สีเสือ</span></div>
   </form>
   <div id="createBox" class="box hidden">
-    <div class="lfHead"><svg class="lfLogo" viewBox="0 0 48 48" role="img" aria-label="Lifetown"><circle cx="24" cy="24" r="22" fill="#b07a48" stroke="#5b3a1f" stroke-width="3"/><path d="M10 25 L24 12 L38 25Z" fill="#6b4226" stroke="#6b4a2a" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="25" width="20" height="12" fill="#fff3d6" stroke="#6b4a2a" stroke-width="2.5"/><rect x="21" y="29" width="6" height="8" fill="#9a6a3a"/></svg><div><h2>💁 พี่ฟ้า: น้องชื่ออะไรจ๊ะ?</h2><small id="createName"></small></div></div>
-    <div class="cbStage"><button type="button" class="rot" id="rotL" title="หมุน">◀</button><canvas id="cbPrev" width="200" height="250"></canvas><button type="button" class="rot" id="rotR" title="หมุน">▶</button></div>
-    <label class="fld"><i>✏️</i><input id="inCname" maxlength="16" placeholder="ตั้งชื่อตัวละคร (ไทย/อังกฤษ 2-16 ตัว)" autocomplete="off"></label>
+    <div class="lfHead"><svg class="lfLogo" viewBox="0 0 48 48" role="img" aria-label="Lifetown"><circle cx="24" cy="24" r="22" fill="#b07a48" stroke="#5b3a1f" stroke-width="3"/><path d="M10 25 L24 12 L38 25Z" fill="#6b4226" stroke="#6b4a2a" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="25" width="20" height="12" fill="#fff3d6" stroke="#6b4a2a" stroke-width="2.5"/><rect x="21" y="29" width="6" height="8" fill="#9a6a3a"/></svg><div><h2>พี่ฟ้า: น้องชื่ออะไรจ๊ะ?</h2><small id="createName"></small></div></div>
+    <div class="cbStage"><button type="button" class="rot" id="rotL" title="หมุน" aria-label="หมุน"></button><canvas id="cbPrev" width="200" height="250"></canvas><button type="button" class="rot" id="rotR" title="หมุน" aria-label="หมุน"></button></div>
+    <label class="fld"><i></i><input id="inCname" maxlength="16" placeholder="ตั้งชื่อตัวละคร (ไทย/อังกฤษ 2-16 ตัว)" autocomplete="off"></label>
     <div id="swatches"></div>
     <small class="hint">ย้อมผมที่ร้านทำผม เปลี่ยนชุดที่ร้านแฟชั่นได้ทีหลัง</small>
     <div id="createErr" style="color:var(--bad);min-height:16px;font-size:13px"></div>
-    <div class="rowf"><button type="button" id="createBack" style="flex:1">← กลับ</button><button type="button" class="primary" id="createOk" style="flex:2">✨ เข้าเมือง!</button></div>
+    <div class="rowf"><button type="button" id="createBack" style="flex:1">กลับ</button><button type="button" class="primary" id="createOk" style="flex:2">เข้าเมือง!</button></div>
   </div>
 </div>
 <script src="fx.js"></script>
