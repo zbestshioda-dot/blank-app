@@ -3656,3 +3656,16 @@ html body #login #loginForm{justify-content:flex-start!important}html body #logi
 html body #login #loginForm>.fld,html body #login #loginForm>#loginGo,html body #login #loginForm>#guestBtn{margin-top:auto!important}   /* login tab: spare height shared out above Google (register has none), so Google and below never move */
 html body #login #loginForm .authTabs{width:auto!important;max-width:none!important;align-self:stretch!important;margin-inline:-24px!important;padding:3px!important;gap:3px!important}@media(max-width:860px){html body #login #loginForm .authTabs{margin-inline:-20px!important}}
 html body #login #loginForm .authTabs button{min-height:34px!important;height:34px;padding-block:0!important;line-height:1.1!important;flex:1 1 0!important;margin:0!important}   /* tabs: post to post, low */
+/* 📐 Login layout pass (phones): logo sits on the frame's top plank, one spacing rhythm, footer compact — so the box keeps its full width instead of being zoomed down */
+@media(max-width:860px){
+  html body #login{padding-top:46px!important}
+  html body #login #loginHero{margin-bottom:-40px!important;position:relative;z-index:3;pointer-events:none}
+  html body #login #loginForm.box{gap:7px!important;padding-top:12px!important;padding-bottom:30px!important}
+  html body #login #loginForm .fld{min-height:44px!important}
+  html body #login #loginForm #loginGo{min-height:46px!important}
+  html body #login #loginForm #gWrap{gap:4px!important}
+  html body #login #loginForm .lfApps{margin-block:4px 0!important}
+  html body #login #loginForm .lfCopy{font-size:11.5px!important;line-height:1.35!important;margin:0!important}
+}
+html body #login #loginForm .gOr{display:flex;align-items:center;gap:10px;width:100%;font-family:var(--f-body);font-size:12px;line-height:1;color:rgba(110,78,45,.8)}
+html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after{content:'';flex:1;height:1px;background:rgba(110,78,45,.35);box-shadow:0 1px 0 rgba(255,250,235,.7)}
