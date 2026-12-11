@@ -3682,4 +3682,10 @@ html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after
   html body #login #loginForm .lfApps button{min-height:26px!important}
   html body #login #loginForm .lfCopy{font-size:10.5px!important;line-height:1.3!important}
   html body #login #loginForm .lfFoot{font-size:9.5px!important}
+  /* composition: frame left, the town's logo on the right (balances the empty half), spare height shared evenly between the rows */
+  html body #login #loginForm .authTabs{margin-bottom:auto!important}
+  html body #login{justify-content:center!important;gap:clamp(8px,4vw,48px)!important}
+  html body #login #loginHero{display:flex!important;order:2;flex:0 1 auto;width:auto;margin:0 0 12vh!important;padding:0!important;align-items:center}
+  html body #login #loginHero .heroKicker,html body #login #loginHero .heroCast{display:none!important}
+  html body #login #loginHero .lgLogo img{width:min(calc(100vw - 460px),62vh * 1.42,380px)!important}
 }
