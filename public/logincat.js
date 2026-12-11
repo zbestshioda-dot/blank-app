@@ -135,7 +135,7 @@
       let z = base, hz = 9;
       const hero = document.getElementById('loginHero'), cb = document.getElementById('createBox');
       if (hero && cb?.classList.contains('hidden')) {   // login page: shrink the logo first, keep the form big
-        const hh = hero.offsetHeight; hz = Math.max(.55, (hh - over - 6) / hh); hero.style.zoom = (hz * base).toFixed(3);
+        const hh = hero.offsetHeight; hz = Math.max(innerHeight < 620 ? .6 : .85, (hh - over - 6) / hh); hero.style.zoom = (hz * base).toFixed(3);
       }
       for (let i = 0; i < 4 && login.scrollHeight > login.clientHeight && z > .66; i++) {
         z = Math.max(.66, z * (login.clientHeight - 6) / login.scrollHeight); parts.forEach(p => p.style.zoom = (p === hero ? Math.min(z, hz * base) : z).toFixed(3));
