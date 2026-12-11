@@ -198,9 +198,19 @@
     <div class="rowf"><button type="button" id="createBack" style="flex:1">กลับ</button><button type="button" class="primary" id="createOk" style="flex:2">กลับบ้าน!</button></div>
   </div>
 </div>
+<div id="loadScr" class="hidden">
+  <canvas id="ldLeaves" aria-hidden="true"></canvas>
+  <div class="ldw">
+    <div class="ldwLogo"><img src="assets/login/logo.webp?v=2" alt="Lifetown"><span>ชีวิตนี้เลือกได้</span></div>
+    <div class="ldwBar" role="progressbar" aria-label="กำลังโหลด"><canvas id="ldCat" aria-hidden="true"></canvas><div class="ldwTrack"><div class="ldwChan"><div class="ldwFill" id="ldFill"></div></div></div><b id="ldPct">0%</b></div>
+    <div id="ldMsg">กำลังเชื่อมต่อ...</div>
+    <div class="ldTip" id="ldTip"></div>
+  </div>
+</div>
 <script src="fx.js"></script>
 <script src="lang.js"></script>
 <script src="game.js"></script>
+<script src="loadscr.js"></script>
 <script src="logincat.js" defer></script>
 </body>
 </html>

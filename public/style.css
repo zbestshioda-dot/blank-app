@@ -3539,3 +3539,26 @@ html body #login .fld input::placeholder{color:rgba(96,64,32,.82)!important}
   html body #login .box{zoom:1.12}
 }
 @media(max-width:860px){html body #loginHero .lgLogo img{width:min(84vw,calc(24vh * 1.42))}}
+/* 🐈 Loading screen: garden, logo, wooden bar built from kit pieces (never stretched), cat walks on it, leaves drift */
+html body #loadScr{background:#3b5f39!important;isolation:isolate;display:flex;align-items:center;justify-content:center;font-family:Mitr,'Noto Sans Thai',sans-serif}
+html body #loadScr.hidden{display:none!important}
+html body #loadScr::before{content:'';position:fixed;inset:-24px;z-index:-2;background:url(assets/login/garden.webp?v=2) center/cover no-repeat;filter:blur(6px) brightness(.82)}
+html body #loadScr::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(20,12,4,.45))}
+#ldLeaves{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+html body #loadScr .ldw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(560px,calc(100vw - 32px))}
+html body #loadScr .ldwLogo{position:relative;width:min(78vw,400px);filter:drop-shadow(0 4px 3px rgba(22,11,2,.55))}html body #loadScr .ldwLogo img{display:block;width:100%;height:auto}
+html body #loadScr .ldwLogo span{position:absolute;left:24%;right:24%;top:80.5%;bottom:3%;display:flex;align-items:center;justify-content:center;font:700 clamp(14px,3.6vw,24px) Mitr,sans-serif;line-height:1;color:rgba(78,46,18,.92);text-shadow:0 1px 0 rgba(255,226,170,.6),0 -1px 0 rgba(40,20,5,.35);white-space:nowrap}
+html body #loadScr .ldwBar{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:46px;margin-top:40px}
+html body #loadScr .ldwTrack{position:relative;flex:1;height:46px;min-width:200px;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
+html body #loadScr .ldwTrack::before{content:'';position:absolute;inset:0 95px 0 88px;background:url(assets/login/lb_c.webp?v=2) left center/329.5px 46px repeat-x}
+html body #loadScr .ldwTrack::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:url(assets/login/lb_l.webp?v=2) left center/90px 46px no-repeat,url(assets/login/lb_r.webp?v=2) right center/97.5px 46px no-repeat}
+html body #loadScr .ldwChan{position:absolute;left:25px;right:13px;top:16px;height:15px;z-index:2}
+html body #loadScr .ldwFill{--p:0;position:relative;height:15px;width:calc(16px + (100% - 16px) * var(--p));opacity:clamp(0,calc(var(--p) * 40),1);transition:width .5s cubic-bezier(.2,.8,.2,1),opacity .3s;
+  border-radius:8px;background:url(assets/login/lf_c.webp?v=2) left center/255px 15px repeat-x;box-shadow:inset 0 0 0 1px rgba(110,70,10,.45)}
+html body #loadScr #ldCat{position:absolute;left:-36px;right:30px;bottom:34px;height:72px;width:calc(100% - 30px);pointer-events:none;z-index:3}
+html body #loadScr #ldPct{position:static!important;flex:0 0 62px;height:34px;display:flex;align-items:center;justify-content:center;font-size:15px!important;font-weight:700;
+  background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6));font-variant-numeric:tabular-nums}
+html body #loadScr #ldMsg,html body #loadScr .ldTip{color:#fff4dc;text-shadow:0 1px 0 rgba(20,10,2,.8),0 2px 6px rgba(20,10,2,.6);text-align:center;margin:0}
+html body #loadScr #ldMsg{font-size:15px;font-weight:600;margin-top:-6px}
+html body #loadScr .ldTip{font-size:13px;line-height:1.5;max-width:420px;min-height:40px;padding:0 8px}
+@media(max-width:860px){html body #loadScr .ldw{gap:14px}html body #loadScr .ldwLogo{width:min(80vw,calc(26vh * 1.42))}}

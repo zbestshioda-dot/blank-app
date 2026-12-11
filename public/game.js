@@ -813,7 +813,7 @@ function loadTick() {
   const tot = steps.reduce((a, s) => a + s[2], 0), done = steps.reduce((a, s) => a + (s[1] ? s[2] : 0), 0), cur = steps.find(s => !s[1]);
   const goal = done / tot, el = (performance.now() - LD.t0) / 1000, creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
   LD.shown = Math.max(LD.shown, Math.min(.99, goal + creep)); if (!cur) LD.shown = 1;
-  $('#ldFill').style.width = (LD.shown * 100).toFixed(0) + '%'; $('#ldPct').textContent = Math.floor(LD.shown * 100) + '%'; { const r = $('#ldRider'); if (r) r.style.left = (LD.shown * 100).toFixed(1) + '%'; }   // 🛵 rides along the bar to the home
+  $('#ldFill').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = Math.floor(LD.shown * 100) + '%'; { const r = $('#ldRider'); if (r) r.style.left = (LD.shown * 100).toFixed(1) + '%'; }   // 🛵 rides along the bar to the home
   $('#ldMsg').textContent = cur ? `กำลัง${cur[0]}...` : 'พร้อมแล้ว!';
   if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); const tp = $('#ldTip'); tp.textContent = LD_TIPS[(LD.tip * 3) % LD_TIPS.length]; tp.classList.remove('in'); void tp.offsetWidth; tp.classList.add('in'); }
   if (!cur && me) return setTimeout(() => loadScr(false), 250);
@@ -854,7 +854,7 @@ function loginBusy(on) {
   if (on) loadScr(true); else if (!G) loadScr(false);
   const b = $('#loginGo'), c = $('#createOk'); clearTimeout(busyT);
   b.disabled = c.disabled = !!on; b.classList.toggle('busy', !!on);
-  b.firstElementChild.textContent = on ? '⏳ กำลังเข้าเมือง...' : (typeof authMode !== 'undefined' && authMode === 'register' ? '✨ สมัครสมาชิก' : '🚪 เข้าเมือง');
+  b.firstElementChild.textContent = on ? 'กำลังกลับบ้าน...' : (typeof authMode !== 'undefined' && authMode === 'register' ? 'สมัครสมาชิก' : 'กลับบ้าน');
   if (on) busyT = setTimeout(() => loginBusy(false), 9000);
 }
 function loginShake() { const f = $('#createBox').classList.contains('hidden') ? $('#loginForm') : $('#createBox'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
@@ -7154,22 +7154,15 @@ function faceStyle(f, px) {
   const i = FACES?.faces?.[f]; if (i === undefined) return null; const n = Object.keys(FACES.faces).length;
   return `width:${px}px;height:${px}px;background-size:${n * px}px ${px}px;background-position:-${i * px}px 0`;
 }
-// ---- login screen: townsfolk to meet, falling petals, live online count
-function buildCast() {
-  const box = document.getElementById('heroCast'); if (!box || !FACES) return;
-  const cast = [['office_f', 'นภา', 'napa'], ['fisher_m', 'น้าเล็ก', 'lek'], ['doctor_f', 'หมอแพร', 'prae'], ['chef_m', 'เชฟหมี', 'mee'], ['mprang_happy', 'มะปราง', 'mprang'], ['rider_m', 'พี่ต่อ', 'tor'], ['farmer_f', 'ข้าวหอม', 'khaohom'], ['police_f', 'ดาบสมศรี', 'somsri']], n = Object.keys(FACES.faces).length, px = innerWidth <= 860 ? 42 : 58;
-  box.innerHTML = cast.map(([f, nm, k]) => { const st = faceStyle(f, px); return PICS_ORDER.includes(k) ? `<div class="cm">${dlgFace('pic:' + k, null, px)}${nm}</div>` : st ? `<div class="cm"><i class="qface" style="${st}"></i>${nm}</div>` : ''; }).join('');
-}
-(function loginFx() {
-  const cv = document.getElementById('petals'), login = document.getElementById('login'); if (!cv || !login) return;
-  // 🍃 a few hand-drawn leaves drift by on a soft breeze (sheet: 2 rows x 8 frames, 64 px cells; row 0 flutters, row 1 tumbles)
-  const g = cv.getContext('2d'), lf = new Image(); let W = 0, H = 0, dpr = 1, ps = [], wind = 0, windTo = 0, gustT = 0;
-  lf.src = 'assets/login/leaves.webp?v=1';
+// 🍃 hand-drawn leaves drifting on a soft breeze over a full-screen canvas, until alive() says stop (login + loading screens)
+function leafLoop(cv, alive) {
+  const g = cv.getContext('2d'), lf = leafLoop.img || (leafLoop.img = new Image()); let W = 0, H = 0, dpr = 1, ps = [], wind = 0, windTo = 0, gustT = 0;
+  if (!lf.src) lf.src = 'assets/login/leaves.webp?v=1';
   const fit = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ps = Array.from({ length: Math.max(3, Math.min(8, Math.round(W / 120))) }, () => mk(true)); };
   const mk = init => { const z = .55 + Math.random() * .45; return { x: init ? Math.random() * W : -30 - Math.random() * W * .3, y: init ? Math.random() * H : -30 - Math.random() * H * .5, z, sz: 28 + z * 22, vy: 10 + z * 18, vx: 8 + Math.random() * 10, ph: Math.random() * 7, row: Math.random() < .55 ? 0 : 1, f: Math.random() * 8, fps: 3 + Math.random() * 2.5, fl: Math.random() < .5 ? -1 : 1 }; };
   let last = performance.now();
   function tick(t) {
-    if (login.classList.contains('hidden') || !login.isConnected || getComputedStyle(login).display === 'none') return;
+    if (!alive()) { removeEventListener('resize', fit); cv.width = cv.height = 0; return; }
     requestAnimationFrame(tick);
     const dt = Math.min(.05, (t - last) / 1000); last = t;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -7187,8 +7180,19 @@ function buildCast() {
       g.restore();
     }
   }
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   fit(); addEventListener('resize', fit); requestAnimationFrame(tick);
+}
+window.leafLoop = leafLoop;   // loadscr.js uses it too
+// ---- login screen: townsfolk to meet, falling petals, live online count
+function buildCast() {
+  const box = document.getElementById('heroCast'); if (!box || !FACES) return;
+  const cast = [['office_f', 'นภา', 'napa'], ['fisher_m', 'น้าเล็ก', 'lek'], ['doctor_f', 'หมอแพร', 'prae'], ['chef_m', 'เชฟหมี', 'mee'], ['mprang_happy', 'มะปราง', 'mprang'], ['rider_m', 'พี่ต่อ', 'tor'], ['farmer_f', 'ข้าวหอม', 'khaohom'], ['police_f', 'ดาบสมศรี', 'somsri']], n = Object.keys(FACES.faces).length, px = innerWidth <= 860 ? 42 : 58;
+  box.innerHTML = cast.map(([f, nm, k]) => { const st = faceStyle(f, px); return PICS_ORDER.includes(k) ? `<div class="cm">${dlgFace('pic:' + k, null, px)}${nm}</div>` : st ? `<div class="cm"><i class="qface" style="${st}"></i>${nm}</div>` : ''; }).join('');
+}
+(function loginFx() {
+  const cv = document.getElementById('petals'), login = document.getElementById('login'); if (!cv || !login) return;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  leafLoop(cv, () => !login.classList.contains('hidden') && login.isConnected && getComputedStyle(login).display !== 'none');
   const online = () => fetch('/api/status').then(r => r.json()).then(j => { for (const id of ['heroOnline', 'promoOnline']) { const e = document.getElementById(id); if (e) e.innerHTML = j.online > 0 ? `<i></i>ตอนนี้มีคนออนไลน์ ${j.online} คน` : '<i></i>🌸 เมืองกำลังรอคุณอยู่'; } }).catch(() => { });
   online(); setInterval(() => { if (!login.classList.contains('hidden')) online(); }, 20000);
 })();
@@ -9845,7 +9849,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-11garden', d: '11 ธ.ค.', items: ['🪵 กรอบไม้หน้าเข้าสู่ระบบใหม่ ประกอบจากชิ้นไม้จริง ไม่ยืด เงาเข้มรอบปุ่ม ปุ่มไม่กะพริบแล้ว ตัวหนังสือเหมือนปั๊มลงบนไม้ · จัดหน้าใหม่ ปุ่มหลักเด่นชัด ปุ่มรองเล็กลง ท้ายหน้าไม่รก · ปุ่มเข้าเกมเปลี่ยนเป็น "กลับบ้าน"','📱 หน้าเข้าสู่ระบบพอดีจอมือถือ ไม่ต้องเลื่อน ปุ่มสะอาดตา แท็บเข้าสู่ระบบ/สมัครอยู่ในรางไม้','🐈 แมวทักซิโด้มาเดินเล่นหน้าเข้าสู่ระบบ: กระโดดเข้ามาจากข้างจอ นั่งเลียขน โบกมือ ปิดตา ร้องเหมียว แตะแมวแล้วมันจะทักกลับ','🌿 หน้าเข้าสู่ระบบใหม่: โลโก้ Lifetown ใหม่ ฉากบ้านสวนในป่า กรอบไม้มีเถาวัลย์ ปุ่มแผ่นไม้','⚡ ตัดหน้าโหลดออก กดกลับบ้านแล้วเข้าเกมเลย','🆘 ปุ่มเข้าไม่ได้/ลืม PIN ย้ายไปมุมขวาบน ข้างปุ่มเปลี่ยนภาษา'] },
+  { v: '2026-12-11garden', d: '11 ธ.ค.', items: ['🐈 หน้าโหลดใหม่: แมวเดินเล่นบนแถบโหลดไม้ตามเปอร์เซ็นต์ ใบไม้วาดมือปลิวตามลมทั้งหน้าเข้าสู่ระบบและหน้าโหลด','🪵 กรอบไม้หน้าเข้าสู่ระบบใหม่ ประกอบจากชิ้นไม้จริง ไม่ยืด เงาเข้มรอบปุ่ม ปุ่มไม่กะพริบแล้ว ตัวหนังสือเหมือนปั๊มลงบนไม้ · จัดหน้าใหม่ ปุ่มหลักเด่นชัด ปุ่มรองเล็กลง ท้ายหน้าไม่รก · ปุ่มเข้าเกมเปลี่ยนเป็น "กลับบ้าน"','📱 หน้าเข้าสู่ระบบพอดีจอมือถือ ไม่ต้องเลื่อน ปุ่มสะอาดตา แท็บเข้าสู่ระบบ/สมัครอยู่ในรางไม้','🐈 แมวทักซิโด้มาเดินเล่นหน้าเข้าสู่ระบบ: กระโดดเข้ามาจากข้างจอ นั่งเลียขน โบกมือ ปิดตา ร้องเหมียว แตะแมวแล้วมันจะทักกลับ','🌿 หน้าเข้าสู่ระบบใหม่: โลโก้ Lifetown ใหม่ ฉากบ้านสวนในป่า กรอบไม้มีเถาวัลย์ ปุ่มแผ่นไม้','⚡ ตัดหน้าโหลดออก กดกลับบ้านแล้วเข้าเกมเลย','🆘 ปุ่มเข้าไม่ได้/ลืม PIN ย้ายไปมุมขวาบน ข้างปุ่มเปลี่ยนภาษา'] },
   { v: '2026-12-10bagLand', d: '10 ธ.ค.', items: ['🎒 แก้แล้ว: มือถือจอเล็กแนวนอน การ์ดของบังช่องกระเป๋าจนมองไม่เห็นของ (ย้ายการ์ดไปไว้ข้างขวา)'] },
   { v: '2026-12-10kit', d: '10 ธ.ค.', items: ['🪵 หน้าเข้าสู่ระบบใหม่: พื้นครีมลายไม้ ปุ่มใหญ่ขึ้น อ่านง่าย โหลดไว ไม่มีวิดีโอ','💬 กล่องคุยกับ NPC และข้อความแจ้งเตือนเป็นแผ่นครีมแบบใหม่ ไอคอนอารมณ์ ❓❗💡💤✨ ก็เปลี่ยน', '🧸 ไอคอนใหม่ทั้งเมือง: เหรียญ เพชร ฟ้าผ่า หัวใจ กระเป๋า บ้าน ร้าน แผนที่ ฯลฯ เป็นสไตล์การ์ตูนน่ารัก', '🎨 หน้าตาเมนูกลับเป็นครีม-ไม้ พร้อมปุ่มปิดและช่องกลมแบบใหม่'] },
   { v: '2026-12-10nofog', d: '10 ธ.ค.', items: ['🌫️ กลางคืนภาพไม่หมอกขุ่นแล้ว (เอาหมอกดึกออก เหลือเฉพาะตอนฝนตก) · ไฟประดับลานน้ำพุเล็กลง คมขึ้น'] },
