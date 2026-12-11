@@ -3594,3 +3594,18 @@ html body #createBox .lfHead .lfLogo,html body #createBox .lfHead img{display:no
 html body #createBox .lfHead{justify-content:center!important;text-align:center}
 html body #createBox .hint{padding:0 4px;text-align:center}
 html body #createBox .fld input::placeholder{font-size:14px}
+/* ✏️ Type for the way home (login, register, character maker, loading): Playpen Sans Thai = buttons + headings (hand-lettered),
+   Mali = typing and small print (school-notebook hand). */
+html body #login,html body #loadScr{--f-head:'Playpen Sans Thai','Mali',sans-serif;--f-body:'Mali','Playpen Sans Thai',sans-serif;font-family:var(--f-body)!important}
+html body #login button,html body #login button span,html body #login h1,html body #login h2,html body #login .lgLogo span,html body #lgTop button,
+html body #loadScr #ldMsg,html body #loadScr #ldPct,html body #loadScr .ldwLogo span{font-family:var(--f-head)!important;letter-spacing:0!important}
+html body #login button,html body #lgTop button{font-weight:600!important}
+html body #login #loginGo,html body #login #startBtn,html body #login #createOk{font-weight:700!important}
+html body #login input,html body #login input::placeholder,html body #login .hint,html body #login small,html body #login .lfCopy,html body #login .lfCopy a,html body #login .lfFoot,
+html body #login .regAgree,html body #login .regAgree a,html body #login #loginErr,html body #login #createErr,html body #login #swatches .lbl,html body #login .lfApps button,
+html body #loadScr .ldTip{font-family:var(--f-body)!important}
+html body #login .lfApps button{font-weight:600!important}
+html body #login input{font-weight:500!important}
+html body #createBox h2{font-weight:700!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.25!important;text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.25)!important;color:rgba(78,46,18,.95)!important}
+html body #login .lfCopy{text-wrap:balance}
+html body #createBox #swatches .shirts{margin-top:8px}

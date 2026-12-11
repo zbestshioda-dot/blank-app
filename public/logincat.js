@@ -133,9 +133,10 @@
   function fit() {
     if (busy || login.classList.contains('hidden')) return; busy = true;
     parts.forEach(p => p.style.zoom = '');
+    const base = innerWidth > 860 ? 1.12 : 1;   // desktop .box is drawn at 1.12 by CSS
     const over = login.scrollHeight - login.clientHeight;
-    if (over > 0 && innerWidth <= 860) {
-      let z = 1;
+    if (over > 0) {   // phones, and short desktop windows (the character maker is tall)
+      let z = base;
       for (let i = 0; i < 4 && login.scrollHeight > login.clientHeight && z > .66; i++) {
         z = Math.max(.66, z * (login.clientHeight - 6) / login.scrollHeight); parts.forEach(p => p.style.zoom = z.toFixed(3));
       }
