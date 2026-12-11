@@ -3759,3 +3759,28 @@ html body.hw #hamMenu button:active{border-image-source:url(assets/hudw/sq_down.
 /* quest box inside lines: brown ink, not black */
 html body.hw #hud #card.v2 #qBox *{border-color:#9a6634!important}
 html body.hw #hamMenu button *{color:var(--hw-cream)!important}
+/* 📜 11 Dec (user): inside every wood frame = the kit's own paper (no home-made fills); text = login fonts,
+   carved into the wood on planks/discs (dark letters, light edge below, shade above), ink on paper */
+.hw{--hw-head:'Playpen Sans Thai','Mali','Mitr',sans-serif;--hw-body:'Mali','Playpen Sans Thai','Mitr',sans-serif;
+  --hw-carve:rgba(52,30,10,.88);--hw-carve-sh:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)}
+/* HUD boxes: the board's paper fills the frame */
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline,html body.hw #hud #chatBox{
+  border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 11px / 4px 3px stretch!important;background:none!important;backdrop-filter:none!important}
+html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline *{background-color:transparent!important;background-image:none!important;box-shadow:none!important}
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 .sInfo *,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline,html body.hw #hud #card.v2 #qline *,html body.hw #hud #chatBox,html body.hw #hud #chatBox *{
+  font-family:var(--hw-body)!important;color:var(--hw-ink)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+html body.hw #hud #card.v2 .sInfo .money,html body.hw #hud #card.v2 .qHead,html body.hw #hud #card.v2 #qBox b,html body.hw #hud #card.v2 #msLine b{font-family:var(--hw-head)!important;font-weight:700}
+html body.hw #hud #chatBox input,html body.hw #hud #cbIn{background:rgba(255,250,235,.6)!important;border:1.5px solid #b07a42!important;color:var(--hw-ink)!important}
+/* panels + menu: the kit's paper sheet inside the wood frame */
+html body.hw .sheet,html body.hw #hamMenu{background:url(assets/hudw/paper.webp?v=1) center/cover,#f3e4c3!important;background-clip:padding-box!important}
+html body.hw .sheet,html body.hw .sheet :is(p,label,small,span,div,li,td,th){font-family:var(--hw-body)}
+/* carved letters on every wooden piece */
+html body.hw .sheet h2,html body.hw #dlg .dlgName,html body.hw .bagCats .bcat,html body.hw .bagBar button,html body.hw #hamMenu button,html body.hw #hamMenu button *,
+html body.hw #hud #thumbs .round small,html body.hw #hud #topBar .tile i,html body.hw #hud #actBtn#actBtn small,html body.hw #hud #card.v2 .pfp #meName,html body.hw #hud #mClock *{
+  font-family:var(--hw-head)!important;font-weight:700!important;color:var(--hw-carve)!important;-webkit-text-stroke:0!important;text-shadow:var(--hw-carve-sh)!important}
+html body.hw .bagCats .bcat.on,html body.hw .bagBar button.primary{color:rgba(70,40,10,.92)!important;text-shadow:0 1px 0 rgba(255,244,205,.7),0 -1px 0 rgba(90,55,10,.4)!important}
+html body.hw .sheet button.primary,html body.hw .sheet .primary:is(button,a){font-family:var(--hw-head)!important;font-weight:700!important;color:rgba(80,18,6,.9)!important;text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important}
+html body.hw .sheet h2 small,html body.hw .sheet h2 .bagCnt{font-family:var(--hw-body)!important;text-shadow:none!important}
+html body.hw #hamMenu button,html body.hw #hamMenu button *{font-size:14px!important;white-space:nowrap}
+html body.hw #hud #card.v2 .sInfo #meGems,html body.hw #hud #card.v2 .sInfo #meGems *{color:#5b2ea6!important;font-weight:700}
+html body.hw .bagDet{background:transparent!important}
