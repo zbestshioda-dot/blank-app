@@ -136,12 +136,12 @@
     const over = login.scrollHeight - login.clientHeight;
     if (over > 0 && innerWidth <= 860) {
       let z = 1;
-      for (let i = 0; i < 4 && login.scrollHeight > login.clientHeight && z > .72; i++) {
-        z = Math.max(.72, z * (login.clientHeight - 6) / login.scrollHeight); parts.forEach(p => p.style.zoom = z.toFixed(3));
+      for (let i = 0; i < 4 && login.scrollHeight > login.clientHeight && z > .66; i++) {
+        z = Math.max(.66, z * (login.clientHeight - 6) / login.scrollHeight); parts.forEach(p => p.style.zoom = z.toFixed(3));
       }
     }
     busy = false;
   }
-  addEventListener('resize', fit); new ResizeObserver(fit).observe(login);
+  addEventListener('resize', fit); const ro = new ResizeObserver(fit); ro.observe(login); parts.forEach(p => ro.observe(p));   // tab switch (register adds rows) refits too
   if (document.fonts) document.fonts.ready.then(fit); setTimeout(fit, 300); fit();
 })();

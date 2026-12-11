@@ -79,12 +79,12 @@ let prevView = 'front';
 function paintSw() {
   sw.innerHTML = '';
   const row = document.createElement('div'); row.className = 'genders';
-  for (const [g, l] of [['m', '👦 ชาย'], ['f', '👧 หญิง']]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.className = g === gender ? 'on' : ''; b.onclick = () => { gender = g; paintSw(); }; row.appendChild(b); }
+  for (const [g, l] of [['m', 'ชาย'], ['f', 'หญิง']]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.className = g === gender ? 'on' : ''; b.onclick = () => { gender = g; paintSw(); }; row.appendChild(b); }
   sw.appendChild(row);
   const lab = document.createElement('div'); lab.className = 'lbl'; lab.textContent = 'สีเสื้อตัวแรก'; sw.appendChild(lab);
   const shirts = document.createElement('div'); shirts.className = 'shirts';
   SHIRT_IDS.forEach((id, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (i === avatar ? ' on' : ''); b.style.background = STARTER_COLORS.shirt[id]; b.title = id;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (i === avatar ? ' on' : ''); b.style.setProperty('background', STARTER_COLORS.shirt[id], 'important'); b.title = id;
     b.onclick = () => { avatar = i; paintSw(); }; shirts.appendChild(b);
   });
   sw.appendChild(shirts);
@@ -794,8 +794,7 @@ function placeBan(now) {   // walked or warped into another place -> its name, b
 }
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
 const LD = { on: false, t0: 0, shown: 0, tip: 0 };
-const LD_TIPS = ['💡 มือใหม่ซื้อเบ็ดกับน้าเล็กไปตกปลาขาย หาเงินง่ายที่สุด', '🛕 วัดอยู่บนสนามหญ้าใต้บ่อน้ำกลางเมือง ไหว้พระได้พรรายได้ +5%', '🎡 สวนสนุกเล่นเครื่องเล่นแล้วพลังงานกับความสุขเพิ่ม',
-  '🔪 ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้', '🏠 ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน', '🔋 เครื่องร้อน? เปิดโหมดประหยัดแบตที่ ⚙️ ตั้งค่า', '📱 กดค้างปุ่มใช้งาน = วิ่ง'];
+const LD_TIPS = ['มือใหม่ซื้อเบ็ดกับน้าเล็กไปตกปลาขาย หาเงินง่ายที่สุด', 'วัดอยู่บนสนามหญ้าใต้บ่อน้ำกลางเมือง ไหว้พระได้พรรายได้ +5%', 'สวนสนุกเล่นเครื่องเล่นแล้วพลังงานกับความสุขเพิ่ม', 'ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้', 'ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน', 'เครื่องร้อน? เปิดโหมดประหยัดแบตที่ ⚙️ ตั้งค่า', 'กดค้างปุ่มใช้งาน = วิ่ง'];
 function loadScr(on) {
   const el = $('#loadScr'); if (!el) return;
   if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); $('#ldTip').textContent = LD_TIPS[Math.floor(Math.random() * LD_TIPS.length)]; loadTick(); }
@@ -814,7 +813,7 @@ function loadTick() {
   const goal = done / tot, el = (performance.now() - LD.t0) / 1000, creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
   LD.shown = Math.max(LD.shown, Math.min(.99, goal + creep)); if (!cur) LD.shown = 1;
   $('#ldFill').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = Math.floor(LD.shown * 100) + '%'; { const r = $('#ldRider'); if (r) r.style.left = (LD.shown * 100).toFixed(1) + '%'; }   // 🛵 rides along the bar to the home
-  $('#ldMsg').textContent = cur ? `กำลัง${cur[0]}...` : 'พร้อมแล้ว!';
+  $('#ldMsg').textContent = cur ? 'กำลังพากลับบ้าน...' : 'ถึงบ้านแล้ว!';
   if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); const tp = $('#ldTip'); tp.textContent = LD_TIPS[(LD.tip * 3) % LD_TIPS.length]; tp.classList.remove('in'); void tp.offsetWidth; tp.classList.add('in'); }
   if (!cur && me) return setTimeout(() => loadScr(false), 250);
   setTimeout(loadTick, 120);
@@ -9849,7 +9848,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-11garden', d: '11 ธ.ค.', items: ['🐈 หน้าโหลดใหม่: แมวเดินเล่นบนแถบโหลดไม้ตามเปอร์เซ็นต์ ใบไม้วาดมือปลิวตามลมทั้งหน้าเข้าสู่ระบบและหน้าโหลด','🪵 กรอบไม้หน้าเข้าสู่ระบบใหม่ ประกอบจากชิ้นไม้จริง ไม่ยืด เงาเข้มรอบปุ่ม ปุ่มไม่กะพริบแล้ว ตัวหนังสือเหมือนปั๊มลงบนไม้ · จัดหน้าใหม่ ปุ่มหลักเด่นชัด ปุ่มรองเล็กลง ท้ายหน้าไม่รก · ปุ่มเข้าเกมเปลี่ยนเป็น "กลับบ้าน"','📱 หน้าเข้าสู่ระบบพอดีจอมือถือ ไม่ต้องเลื่อน ปุ่มสะอาดตา แท็บเข้าสู่ระบบ/สมัครอยู่ในรางไม้','🐈 แมวทักซิโด้มาเดินเล่นหน้าเข้าสู่ระบบ: กระโดดเข้ามาจากข้างจอ นั่งเลียขน โบกมือ ปิดตา ร้องเหมียว แตะแมวแล้วมันจะทักกลับ','🌿 หน้าเข้าสู่ระบบใหม่: โลโก้ Lifetown ใหม่ ฉากบ้านสวนในป่า กรอบไม้มีเถาวัลย์ ปุ่มแผ่นไม้','⚡ ตัดหน้าโหลดออก กดกลับบ้านแล้วเข้าเกมเลย','🆘 ปุ่มเข้าไม่ได้/ลืม PIN ย้ายไปมุมขวาบน ข้างปุ่มเปลี่ยนภาษา'] },
+  { v: '2026-12-11garden', d: '11 ธ.ค.', items: ['🐈 หน้าโหลดใหม่: แมวเดินเล่นบนแถบโหลดไม้ตามเปอร์เซ็นต์ ใบไม้วาดมือปลิวตามลมทั้งหน้าเข้าสู่ระบบและหน้าโหลด ระหว่างรอมีโน้ตกระดาษบอกเคล็ดลับ','🪵 กรอบไม้หน้าเข้าสู่ระบบใหม่ ประกอบจากชิ้นไม้จริง ไม่ยืด เงาเข้มรอบปุ่ม ปุ่มไม่กะพริบแล้ว ตัวหนังสือเหมือนปั๊มลงบนไม้ · ช่องติ๊กยอมรับ ปุ่มเลือกเพศ และสีเสื้อตอนสร้างตัวละครเป็นงานไม้เข้าชุดกัน · จัดหน้าใหม่ ปุ่มหลักเด่นชัด ปุ่มรองเล็กลง ท้ายหน้าไม่รก · ปุ่มเข้าเกมเปลี่ยนเป็น "กลับบ้าน"','📱 หน้าเข้าสู่ระบบพอดีจอมือถือ ไม่ต้องเลื่อน ปุ่มสะอาดตา แท็บเข้าสู่ระบบ/สมัครอยู่ในรางไม้','🐈 แมวทักซิโด้มาเดินเล่นหน้าเข้าสู่ระบบ: กระโดดเข้ามาจากข้างจอ นั่งเลียขน โบกมือ ปิดตา ร้องเหมียว แตะแมวแล้วมันจะทักกลับ','🌿 หน้าเข้าสู่ระบบใหม่: โลโก้ Lifetown ใหม่ ฉากบ้านสวนในป่า กรอบไม้มีเถาวัลย์ ปุ่มแผ่นไม้','⚡ ตัดหน้าโหลดออก กดกลับบ้านแล้วเข้าเกมเลย','🆘 ปุ่มเข้าไม่ได้/ลืม PIN ย้ายไปมุมขวาบน ข้างปุ่มเปลี่ยนภาษา'] },
   { v: '2026-12-10bagLand', d: '10 ธ.ค.', items: ['🎒 แก้แล้ว: มือถือจอเล็กแนวนอน การ์ดของบังช่องกระเป๋าจนมองไม่เห็นของ (ย้ายการ์ดไปไว้ข้างขวา)'] },
   { v: '2026-12-10kit', d: '10 ธ.ค.', items: ['🪵 หน้าเข้าสู่ระบบใหม่: พื้นครีมลายไม้ ปุ่มใหญ่ขึ้น อ่านง่าย โหลดไว ไม่มีวิดีโอ','💬 กล่องคุยกับ NPC และข้อความแจ้งเตือนเป็นแผ่นครีมแบบใหม่ ไอคอนอารมณ์ ❓❗💡💤✨ ก็เปลี่ยน', '🧸 ไอคอนใหม่ทั้งเมือง: เหรียญ เพชร ฟ้าผ่า หัวใจ กระเป๋า บ้าน ร้าน แผนที่ ฯลฯ เป็นสไตล์การ์ตูนน่ารัก', '🎨 หน้าตาเมนูกลับเป็นครีม-ไม้ พร้อมปุ่มปิดและช่องกลมแบบใหม่'] },
   { v: '2026-12-10nofog', d: '10 ธ.ค.', items: ['🌫️ กลางคืนภาพไม่หมอกขุ่นแล้ว (เอาหมอกดึกออก เหลือเฉพาะตอนฝนตก) · ไฟประดับลานน้ำพุเล็กลง คมขึ้น'] },

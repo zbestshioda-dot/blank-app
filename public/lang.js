@@ -24,7 +24,7 @@
     'พี่ฟ้า: น้องชื่ออะไรจ๊ะ?': 'Fah: What\'s your name, dear?', 'ย้อมผมที่ร้านทำผม เปลี่ยนชุดที่ร้านแฟชั่นได้ทีหลัง': 'You can dye your hair at the salon and change clothes at the fashion shop later',
     'แตะเลือกงานแรก พี่ฟ้าพาไปสมัคร': 'Tap your first job, Fah will take you to apply', 'ยังว่างงาน': 'No job yet',
     'ยอมรับ': 'I accept', 'ข้อตกลง': 'Terms', 'นโยบายความเป็นส่วนตัว': 'Privacy policy', 'นโยบายเพชร': 'Gem policy', '📖 คู่มือ': '📖 Guide', 'คืนเงิน': 'Refunds', 'และ': 'and', 'หรือ': 'or',
-    'ผู้จัดทำ นาย วราวุฒิ สีเสือ': 'Made by Warawut Seesuea', 'ติดตั้งมือถือ': 'Install on phone', 'ความเป็นส่วนตัว': 'Privacy', 'กำลังกลับบ้าน...': 'Going home...', 'กำลังโหลด': 'Loading', 'ติดตั้งคอม': 'Install on PC', 'แชร์ลิงก์': 'Share link',
+    'ผู้จัดทำ นาย วราวุฒิ สีเสือ': 'Made by Warawut Seesuea', 'ติดตั้งมือถือ': 'Install on phone', 'ความเป็นส่วนตัว': 'Privacy', 'ชาย': 'Boy', 'หญิง': 'Girl', 'ชื่อตัวละคร 2-16 ตัว': 'Character name, 2-16 letters', 'กำลังกลับบ้าน...': 'Going home...', 'กำลังพากลับบ้าน...': 'Taking you home...', 'ถึงบ้านแล้ว!': 'Home at last!', 'กำลังโหลด': 'Loading', 'ติดตั้งคอม': 'Install on PC', 'แชร์ลิงก์': 'Share link',
     'ใช้รูปนี้': 'Use this picture', 'ปรับรูปโปรไฟล์': 'Adjust profile picture', 'มีอัปเดตเกมใหม่': 'New game update', 'รีเฟรช': 'Refresh',
     // ── HUD ──
     'เมนู': 'Menu', 'กระเป๋า': 'Bag', 'มือถือ': 'Phone', 'โปรไฟล์': 'Profile', 'เพชร': 'Gems', 'ข่าวเมือง': 'Town news', 'หนังสือพิมพ์เมือง': 'Town newspaper',

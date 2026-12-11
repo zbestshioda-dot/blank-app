@@ -3558,7 +3558,35 @@ html body #loadScr .ldwFill{--p:0;position:relative;height:15px;width:calc(16px 
 html body #loadScr #ldCat{position:absolute;left:-36px;right:30px;bottom:34px;height:72px;width:calc(100% - 30px);pointer-events:none;z-index:3}
 html body #loadScr #ldPct{position:static!important;flex:0 0 62px;height:34px;display:flex;align-items:center;justify-content:center;font-size:15px!important;font-weight:700;
   background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6));font-variant-numeric:tabular-nums}
-html body #loadScr #ldMsg,html body #loadScr .ldTip{color:#fff4dc;text-shadow:0 1px 0 rgba(20,10,2,.8),0 2px 6px rgba(20,10,2,.6);text-align:center;margin:0}
-html body #loadScr #ldMsg{font-size:15px;font-weight:600;margin-top:-6px}
-html body #loadScr .ldTip{font-size:13px;line-height:1.5;max-width:420px;min-height:40px;padding:0 8px}
+html body #loadScr .ldwNote{position:relative;width:min(360px,100%);padding:12px 18px 12px;transform:rotate(-.8deg);border-radius:3px 6px 4px 7px;
+  background:url(assets/login/fk_paper.webp?v=2) center/cover,#f3e3c1;box-shadow:inset 0 0 14px rgba(120,80,30,.25),0 4px 3px rgba(22,11,2,.45),0 1px 0 rgba(22,11,2,.35)}
+html body #loadScr .ldwNote::before{content:'';position:absolute;left:50%;top:-7px;width:54px;height:16px;margin-left:-27px;transform:rotate(2.5deg);background:rgba(236,222,186,.82);box-shadow:0 1px 2px rgba(40,25,8,.25)}
+html body #loadScr #ldMsg,html body #loadScr .ldTip{color:rgba(78,48,20,.92);text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.2);text-align:center;margin:0}
+html body #loadScr #ldMsg{font-size:15px;font-weight:700}
+html body #loadScr .ldTip{font-size:13px;line-height:1.55;min-height:40px;margin-top:4px}
+html body #loadScr .ldTip:empty{display:none}
 @media(max-width:860px){html body #loadScr .ldw{gap:14px}html body #loadScr .ldwLogo{width:min(80vw,calc(26vh * 1.42))}}
+/* ✍️ register: the agreement line is ink on the paper with a hand-made tick box, not a web card */
+html body #login .regAgree{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 2px!important;margin:0!important;align-items:center!important;gap:8px!important;
+  font-size:12px!important;line-height:1.45!important;color:rgba(78,48,20,.92)!important;text-shadow:0 1px 0 rgba(255,250,235,.8)!important}
+html body #login .regAgree a{color:#8a3410!important;text-underline-offset:2px}
+html body #login .regAgree input{-webkit-appearance:none;appearance:none;flex:0 0 20px;width:20px!important;height:20px!important;margin:0!important;padding:0!important;cursor:pointer;
+  border:2px solid #6e4220;border-radius:3px 4px 3px 5px;background:#f1dfb8;box-shadow:inset 0 2px 3px rgba(90,55,20,.3),0 1px 0 rgba(255,250,235,.7)}
+html body #login .regAgree input:checked{background:#f1dfb8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4.2L16.5 4.8' fill='none' stroke='%235a2c0c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/86% no-repeat}
+html body #login .regAgree input:focus-visible{outline:2px solid #b8742a;outline-offset:2px}
+html body #loadScr .ldTip{min-height:0!important}
+html body #login .regAgree{flex-wrap:nowrap!important;flex-direction:row!important}html body #login .regAgree>span{flex:1 1 auto;min-width:0}
+/* 🧵 character maker: wooden gender tabs, shirt colours as painted wooden buttons, even spacing */
+html body #createBox{padding-bottom:30px!important}
+html body #createBox #swatches{display:flex;flex-direction:column;gap:10px}
+html body #createBox #swatches .genders{display:flex;gap:5px!important;padding:5px!important;background:linear-gradient(#6e4523,#80522b)!important;border:2px solid #4a2c10!important;border-radius:12px!important;box-shadow:inset 0 2px 4px rgba(30,15,4,.55),0 3px 2px rgba(22,11,2,.55)!important}
+html body #createBox #swatches .genders button{flex:1;min-height:40px!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:15px!important;font-weight:700;
+  background:url(assets/login/tab_off.webp?v=2) center/100% 100% no-repeat!important;filter:brightness(.92) saturate(.85)}
+html body #createBox #swatches .genders button.on{background-image:url(assets/login/tab_on.webp?v=2)!important;filter:none}
+html body #createBox #swatches .lbl{padding:0 4px;font-size:13px;font-weight:700;color:rgba(78,48,20,.92);text-shadow:0 1px 0 rgba(255,250,235,.8)}
+html body #createBox #swatches .shirts{display:flex;gap:14px;justify-content:center}
+html body #createBox #swatches .dot{flex:0 0 40px;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:3px solid #5a3414!important;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 2px rgba(255,255,255,.35),0 3px 2px rgba(22,11,2,.5)!important;transform:none;transition:transform .15s}
+html body #createBox #swatches .dot.on{transform:translateY(-3px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 2px rgba(255,255,255,.35),0 0 0 3px #f1dfb8,0 0 0 5px #5a3414,0 5px 3px rgba(22,11,2,.5)!important}
+html body #createBox .hint{padding:0 4px;text-align:center}
+html body #createBox .fld input::placeholder{font-size:14px}

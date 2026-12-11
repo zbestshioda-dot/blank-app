@@ -191,7 +191,7 @@
   <div id="createBox" class="box hidden">
     <div class="lfHead"><svg class="lfLogo" viewBox="0 0 48 48" role="img" aria-label="Lifetown"><circle cx="24" cy="24" r="22" fill="#b07a48" stroke="#5b3a1f" stroke-width="3"/><path d="M10 25 L24 12 L38 25Z" fill="#6b4226" stroke="#6b4a2a" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="25" width="20" height="12" fill="#fff3d6" stroke="#6b4a2a" stroke-width="2.5"/><rect x="21" y="29" width="6" height="8" fill="#9a6a3a"/></svg><div><h2>พี่ฟ้า: น้องชื่ออะไรจ๊ะ?</h2><small id="createName"></small></div></div>
     <div class="cbStage"><button type="button" class="rot" id="rotL" title="หมุน" aria-label="หมุน"></button><canvas id="cbPrev" width="200" height="250"></canvas><button type="button" class="rot" id="rotR" title="หมุน" aria-label="หมุน"></button></div>
-    <label class="fld"><i></i><input id="inCname" maxlength="16" placeholder="ตั้งชื่อตัวละคร (ไทย/อังกฤษ 2-16 ตัว)" autocomplete="off"></label>
+    <label class="fld"><i></i><input id="inCname" maxlength="16" placeholder="ชื่อตัวละคร 2-16 ตัว" autocomplete="off"></label>
     <div id="swatches"></div>
     <small class="hint">ย้อมผมที่ร้านทำผม เปลี่ยนชุดที่ร้านแฟชั่นได้ทีหลัง</small>
     <div id="createErr" style="color:var(--bad);min-height:16px;font-size:13px"></div>
@@ -203,8 +203,8 @@
   <div class="ldw">
     <div class="ldwLogo"><img src="assets/login/logo.webp?v=2" alt="Lifetown"><span>ชีวิตนี้เลือกได้</span></div>
     <div class="ldwBar" role="progressbar" aria-label="กำลังโหลด"><canvas id="ldCat" aria-hidden="true"></canvas><div class="ldwTrack"><div class="ldwChan"><div class="ldwFill" id="ldFill"></div></div></div><b id="ldPct">0%</b></div>
-    <div id="ldMsg">กำลังเชื่อมต่อ...</div>
-    <div class="ldTip" id="ldTip"></div>
+    <div class="ldwNote"><div id="ldMsg">กำลังพากลับบ้าน...</div>
+    <div class="ldTip" id="ldTip"></div></div>
   </div>
 </div>
 <script src="fx.js"></script>
