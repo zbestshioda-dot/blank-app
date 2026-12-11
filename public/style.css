@@ -3689,3 +3689,13 @@ html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after
   html body #login #loginHero .heroKicker,html body #login #loginHero .heroCast{display:none!important}
   html body #login #loginHero .lgLogo img{width:min(calc(100vw - 460px),62vh * 1.42,380px)!important}
 }
+/* 📐 loading screen: the plank text under the logo grows with the logo, so it never spills off the plank */
+html body #loadScr .ldwLogo{container-type:inline-size}html body #loadScr .ldwLogo span{font-size:6cqw!important}
+/* landscape phones: logo on the left, bar + note on the right, all inside one screen height (11 Dec) */
+@media(max-height:520px) and (orientation:landscape){
+  html body #loadScr .ldw{display:grid!important;grid-template-columns:auto minmax(300px,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:clamp(16px,4vw,48px);row-gap:clamp(10px,4vh,22px);width:min(920px,calc(100vw - 40px))}
+  html body #loadScr .ldwLogo{grid-row:1/3;width:min(40vw,calc(68vh * 1.6),420px)!important}
+  html body #loadScr .ldwBar{margin-top:56px;align-self:end}
+  html body #loadScr .ldwNote{align-self:start;justify-self:center;width:min(360px,100%)}
+  html body #loadScr .ldTip{font-size:12.5px;line-height:1.45;text-wrap:balance}
+}
