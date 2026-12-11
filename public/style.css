@@ -3634,8 +3634,17 @@ html body #login .howTo .howCard>button,html body #login .howTo .cpyLnk{min-heig
   font-family:var(--f-head)!important;font-weight:700!important;font-size:17px!important;background:url(assets/login/btn_red.webp?v=2) center/100% 100% no-repeat!important;color:rgba(80,18,6,.9)!important;
   text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
 html body #login .howTo .cpyLnk{background-image:url(assets/login/btn_wood.webp?v=2)!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;font-size:15px!important}
-html body #login #gBtn{padding:7px 9px;background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px rgba(22,11,2,.55));border-radius:6px}
-html body #login #gBtn>div{box-shadow:inset 0 0 0 1px rgba(74,44,16,.5);border-radius:20px}
 html body #login #pinEye{position:relative}
 html body #login #pinEye.off::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:3px;border-radius:2px;background:#5a3412;box-shadow:0 1px 0 rgba(255,240,210,.85);transform:translate(-50%,-50%) rotate(-40deg)}
 html body #login #petals{z-index:40!important;pointer-events:none!important}   /* leaves drift over the login box */
+/* 🪵 Google login = a full wooden button like the others; Google's own button sits on top, invisible, so the tap still signs in */
+html body #login #gWrap{width:100%;margin-top:4px}
+html body #login .gHold{position:relative;width:100%}
+html body #login #gFace{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:9px;background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;font-family:var(--f-head)!important;font-weight:700;font-size:15px!important;filter:var(--ui-sh)!important;pointer-events:none}
+html body #login #gFace i{width:24px;height:24px;display:grid;place-items:center;background:#fff8ea;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(74,44,16,.55),0 1px 0 rgba(255,236,200,.5)}
+html body #login #gFace svg{width:15px;height:15px}
+html body #login #gBtn{position:absolute;inset:0;opacity:.01;overflow:hidden;display:flex;align-items:center;justify-content:center}
+html body #login #gBtn>div,html body #login #gBtn iframe{transform:scale(1.1,1.15)}
+html body #login .gHold:hover #gFace{filter:var(--ui-sh) brightness(1.07)!important}
+html body #login .gHold:active #gFace{transform:translateY(2px)}
