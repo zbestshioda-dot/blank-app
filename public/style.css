@@ -3434,7 +3434,7 @@ html body #login .fld:has(#inName)>i{background-image:url(assets/login/i_pad.web
 html body #login .fld:has(input[type=password])>i,html body #login .fld:has(#inPin)>i{background-image:url(assets/login/i_key.webp?v=2)}
 html body #login .fld input{color:var(--lg-ink)!important;font-size:15px!important;padding:8px 8px!important}
 html body #login .fld input::placeholder{color:#8a6a48}
-html body #login #pinEye{width:34px;height:34px;min-height:0!important;padding:0!important;font-size:0!important;background:url(assets/login/i_eye.webp?v=2) center/100% no-repeat!important;border:0!important;margin-right:-2px}
+html body #login :is(#pinEye,#pin2Eye){width:34px;height:34px;min-height:0!important;padding:0!important;font-size:0!important;background:url(assets/login/i_eye.webp?v=2) center/100% no-repeat!important;border:0!important;margin-right:-2px}
 html body #login #loginGo,html body #login #startBtn,html body #login #createOk{background:url(assets/login/btn_red.webp?v=2) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 2px 0 #7a2a10!important;min-height:52px!important;font-size:18px!important;animation:none!important;transition:transform .12s ease-out,filter .12s}
 html body #login #guestBtn,html body #login #createBack{background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10;min-height:44px;font-size:14px!important}
 html body #login #loginGo:hover,html body #login #startBtn:hover,html body #login #guestBtn:hover{filter:brightness(1.07)}
@@ -3634,8 +3634,8 @@ html body #login .howTo .howCard>button,html body #login .howTo .cpyLnk{min-heig
   font-family:var(--f-head)!important;font-weight:700!important;font-size:17px!important;background:url(assets/login/btn_red.webp?v=2) center/100% 100% no-repeat!important;color:rgba(80,18,6,.9)!important;
   text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
 html body #login .howTo .cpyLnk{background-image:url(assets/login/btn_wood.webp?v=2)!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;font-size:15px!important}
-html body #login #pinEye{position:relative}
-html body #login #pinEye.off::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:3px;border-radius:2px;background:#5a3412;box-shadow:0 1px 0 rgba(255,240,210,.85);transform:translate(-50%,-50%) rotate(-40deg)}
+html body #login :is(#pinEye,#pin2Eye){position:relative}
+html body #login :is(#pinEye,#pin2Eye).off::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:3px;border-radius:2px;background:#5a3412;box-shadow:0 1px 0 rgba(255,240,210,.85);transform:translate(-50%,-50%) rotate(-40deg)}
 html body #login #petals{z-index:40!important;pointer-events:none!important}   /* leaves drift over the login box */
 /* 🪵 Google login = a full wooden button like the others; Google's own button sits on top, invisible, so the tap still signs in */
 html body #login #gWrap{width:100%;margin-top:4px}
@@ -3648,3 +3648,8 @@ html body #login #gBtn{position:absolute;inset:0;opacity:.01;overflow:hidden;dis
 html body #login #gBtn>div,html body #login #gBtn iframe{transform:scale(1.1,1.15)}
 html body #login .gHold:hover #gFace{filter:var(--ui-sh) brightness(1.07)!important}
 html body #login .gHold:active #gFace{transform:translateY(2px)}
+@media(max-width:860px){html body #login{padding-inline:4px!important}html body #login #loginForm.box{width:calc(100vw - 82px)!important;max-width:380px!important}}   /* wider login box on phones */
+html body #login #loginForm.box{padding-inline:32px!important}@media(max-width:860px){html body #login #loginForm.box{padding-inline:30px!important}}   /* buttons breathe away from the posts */
+html body #login #loginForm{flex-shrink:0!important}   /* never squash the box below its content (zoom fits it instead) */
+html body #login #loginForm{justify-content:space-between!important}html body #login #loginForm .lfApps,html body #login #loginForm .authTabs+.fld{margin-top:0!important}   /* login tab: spare height spread evenly, no big hole */
+html body #login #loginForm .authTabs{width:auto!important;margin-inline:-14px!important}@media(max-width:860px){html body #login #loginForm .authTabs{margin-inline:-18px!important}}   /* tabs keep their old width */

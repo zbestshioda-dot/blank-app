@@ -909,6 +909,7 @@ function setAuthMode(m) {
   document.querySelectorAll('#authTabs button').forEach(b => b.classList.toggle('on', b.dataset.auth === authMode));
   $('#pin2Wrap')?.classList.toggle('hidden', authMode !== 'register');
   $('#regAgreeWrap')?.classList.toggle('hidden', authMode !== 'register');
+  $('#guestBtn')?.classList.toggle('hidden', authMode === 'register');   // play-now belongs to the login tab only
   const go = $('#loginGo'); if (go?.firstElementChild) go.firstElementChild.textContent = authMode === 'register' ? 'สมัครสมาชิก' : 'กลับบ้าน';
   $('#loginErr').textContent = '';
 }
@@ -968,7 +969,7 @@ function guestBar(on) {
     document.body.appendChild(b);
   }
 }
-$('#pinEye').onclick = () => { const i = $('#inPin'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pinEye').classList.toggle('off', !show); };
+[['#pinEye', '#inPin'], ['#pin2Eye', '#inPin2']].forEach(([b, f]) => { const e = $(b); if (e) e.onclick = () => { const i = $(f), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.classList.toggle('off', !show); }; });
 { // one tip at a time under the button
   const tips = ['🎣 ตกปลาได้ทุกที่ที่มีน้ำ ปลาทองคำราคา 5,000 LC', '🩺 หมอรับเคส ICU: ปั๊มหัวใจ ผ่าตัด ให้ตรงจังหวะ', '🏠 บ้านฟรีในหมู่บ้านจัดสรร ปลูกผักในลานบ้านของตัวเองได้', '🛵 เป็นไรเดอร์ ส่งอาหารให้ผู้เล่นตัวจริง', '📈 เล่นหุ้นที่ธนาคาร ซื้อถูก ขายแพง', '🤝 แลกของ คุยโทรศัพท์ กับเพื่อนในเมืองได้'];
   let k = Math.floor(Math.random() * tips.length); const el = $('#loginTip');
@@ -9848,6 +9849,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-11roomy', d: '11 ธ.ค.', items: ['🪵 กรอบ login กว้างขึ้น ปุ่มเว้นห่างจากกรอบ ไม่มีช่องโหว่ตรงกลาง', '🐈 แมวนั่งเฝ้าบนกรอบไม้ ไม่เดินไปมาแล้ว', '👁 ช่องยืนยัน PIN มีลูกตาดูรหัสด้วย · แท็บสมัครสมาชิกไม่มีปุ่มเล่นเลยแล้ว'] },
   { v: '2026-12-11instframe', d: '11 ธ.ค.', items: ['🪵 ปุ่มเข้าด้วย Google เป็นแผ่นไม้เหมือนปุ่มอื่น · ป็อปอัปติดตั้งมือถือ/คอมใส่กรอบไม้', '🍃 ใบไม้ปลิวผ่านหน้ากรอบ login', '👁 ลูกตา PIN มีขีดฆ่าตอนซ่อนรหัส'] },
   { v: '2026-12-11helpcraft', d: '11 ธ.ค.', items: ['🪵 หน้าขอความช่วยเหลือ (ลืม PIN/เข้าเกมไม่ได้) ใส่กรอบไม้ ดูเป็นงานมือ', '🐈 แมวเดินเข้ามาเอง ไม่กระโดดเข้ากรอบแล้ว'] },
   { v: '2026-12-11loginlock', d: '11 ธ.ค.', items: ['🐈 แมวเดินนิ่งแล้ว ไม่เป๋ ไม่กระตุก · สลับแท็บเข้าสู่ระบบ/สมัครสมาชิก กรอบไม่ยืดหดแล้ว'] },
