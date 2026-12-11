@@ -129,10 +129,24 @@
 (() => {
   const login = document.getElementById('login'); if (!login || !('zoom' in document.body.style)) return;
   const parts = ['loginHero', 'loginForm', 'createBox'].map(id => document.getElementById(id)).filter(Boolean);
-  let busy = false;
+  let busy = false, lastKey = '';
+  // one box height for both tabs: measure the taller register layout and keep it, so switching tabs never resizes the page
+  const form = document.getElementById('loginForm'), extra = ['pin2Wrap', 'regAgreeWrap'].map(id => document.getElementById(id)).filter(Boolean);
+  function lockH() {
+    if (!form || form.classList.contains('hidden')) return;
+    const was = extra.map(e => e.classList.contains('hidden'));
+    form.style.minHeight = ''; extra.forEach(e => e.classList.remove('hidden'));
+    const h = form.offsetHeight;
+    extra.forEach((e, i) => e.classList.toggle('hidden', was[i]));
+    form.style.minHeight = (h + 1) + 'px';   // +1: offsetHeight rounds down a fraction
+  }
   function fit() {
-    if (busy || login.classList.contains('hidden')) return; busy = true;
+    if (busy || login.classList.contains('hidden')) return;
+    const key = innerWidth + 'x' + innerHeight + (document.getElementById('createBox')?.classList.contains('hidden') ? '' : 'c');
+    if (key === lastKey) return;   // same screen, same page: keep the size (tab switches must not re-zoom)
+    busy = true; lastKey = key;
     parts.forEach(p => p.style.zoom = '');
+    lockH();
     const base = innerWidth > 860 ? 1.12 : 1;   // desktop .box is drawn at 1.12 by CSS
     const over = login.scrollHeight - login.clientHeight;
     if (over > 0) {   // phones, and short desktop windows (the character maker is tall)
@@ -144,5 +158,6 @@
     busy = false;
   }
   addEventListener('resize', fit); const ro = new ResizeObserver(fit); ro.observe(login); parts.forEach(p => ro.observe(p));   // tab switch (register adds rows) refits too
-  if (document.fonts) document.fonts.ready.then(fit); setTimeout(fit, 300); fit();
+  const refit = () => { lastKey = ''; fit(); };   // fonts/images arrived: measure again once
+  if (document.fonts) document.fonts.ready.then(refit); setTimeout(refit, 300); addEventListener('load', refit); fit();
 })();

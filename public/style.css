@@ -3590,3 +3590,7 @@ html body #login input{font-weight:500!important}
 html body #createBox h2{font-weight:700!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.25!important;text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.25)!important;color:rgba(78,46,18,.95)!important}
 html body #login .lfCopy{text-wrap:balance}
 html body #createBox #swatches .shirts{margin-top:8px}
+html body #login #loginForm{box-sizing:border-box}html body #login #loginForm .lfApps{margin-top:auto!important}
+/* locked box height: the spare room of the shorter login tab is shared above the fields and above the footer, not left as one hole */
+html body #login #loginForm .authTabs+.fld{margin-top:auto!important}
+html body #login .authTabs button{font-size:min(14px,3.8vw)!important;padding-inline:4px!important}
