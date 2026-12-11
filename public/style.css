@@ -3814,3 +3814,9 @@ img.emi{display:inline-block;height:1.15em;width:auto;max-width:1.6em;vertical-a
 #thumbs>button>span:first-child,#phoneBtn img,#card.v2 .bar label::before,#createBox .lfHead img{image-rendering:auto!important}
 .money::before{background-image:url(assets/hud/coin.webp?v=2)!important}
 #meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=2) center/contain no-repeat}
+/* bigger portrait ring + name plank (user 11 Dec) */
+html body.hw #hud #card.v2{width:min(274px,calc(100vw - 142px - env(safe-area-inset-right)))!important}
+html body.hw #hud #card.v2 .pfp{width:84px!important;height:84px!important;margin-bottom:16px}
+html body.hw #hud #card.v2 #mePortrait{inset:7px!important;width:70px!important;height:70px!important}
+html body.hw #hud #card.v2 .pfp #meName{font-size:14.5px!important;max-width:108px;bottom:-17px!important}
+#hamMenu img.emi{height:30px;max-width:34px;display:block;margin:0 auto 3px;vertical-align:0}

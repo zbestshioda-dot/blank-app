@@ -11,11 +11,14 @@ green = (g > r + 8) & (g > b + 8) & (al > 40)
 white = (r > 235) & (g > 225) & (b > 215) & (al > 40)
 near = nd.binary_dilation(green, iterations=6)
 pink = (r > 225) & (b > 150) & (g < 215) & (r - b < 90)
-vine = green | ((white | pink) & nd.binary_dilation(green, iterations=4))   # leaves, flowers
+vine = green.copy()   # leaves (flowers come from the circles below; loose white specks were wood highlights)
 vine = nd.binary_closing(vine, iterations=2)
 yy, xx = np.mgrid[:H, :W]
-for cx, cy in ((49, 44), (564, 171)):   # the two flowers: keep the whole blossom
-    vine |= (xx - cx) ** 2 + (yy - cy) ** 2 < 13 ** 2
+bright = (r + g + b > 600) | (r > 238)
+for cx, cy in ((49, 44), (564, 171)):   # the two flowers: petals + centre (+ their ink line), not the wood behind
+    disc = (xx - cx) ** 2 + (yy - cy) ** 2 < 14 ** 2
+    fl = nd.binary_fill_holes(nd.binary_closing(bright & disc, iterations=2))
+    vine |= nd.binary_dilation(fl, iterations=1) & disc
 vine = nd.binary_dilation(vine, iterations=1) & (al > 10)
 # clean board: the vine-free bottom-left corner (bottom 70 rows, left 300 cols) mirrored into all four corners
 q = a[H - 70:, :300]
