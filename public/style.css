@@ -3423,15 +3423,18 @@ html body .toast{background:none!important;border:0!important;border-image:url(a
   .bagSlots,#panel.bagMode .bagSlots{max-height:calc(100dvh - 150px)!important;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
 }
 /* 🌿 Garden login (11 Dec, user UI set): garden picture behind, vine wood frame, plank tabs/buttons, wood fields. Pieces: tools/login_kit.py → assets/login/ */
-html body #login{--lg-ink:#4a2c10;--lg-soft:#6e4a26;--lg-paper:#fbf2dc;background:#3b5f39 url(assets/login/garden.webp?v=1) center/cover no-repeat!important}
-html body #login::before,html body #login::after,html body #loginArt,html body #loginArtP{display:none!important}
+html body #login{--lg-ink:#4a2c10;--lg-soft:#6e4a26;--lg-paper:#fbf2dc;background:#3b5f39!important;isolation:isolate}
+html body #login::after,html body #loginArt,html body #loginArtP{display:none!important}
 html body #login::after{display:block!important;content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(30,20,8,0) 40%,rgba(30,20,8,.45))!important}
 html body #login .heroKicker{display:none!important}
-html body #loginHero h1{color:#fff8e6!important;-webkit-text-stroke:0!important;text-shadow:0 3px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 6px 14px rgba(20,10,0,.45)!important;background:none!important}
-html body #loginHero .heroTag{display:inline-block;background:rgba(251,242,220,.92)!important;color:var(--lg-ink)!important;border:2px solid #8a5a2e;border-radius:999px;padding:3px 14px!important;font-weight:700;text-shadow:none!important}
+html body #loginHero h1.lgLogo{position:relative;margin:0 auto!important;line-height:0!important;text-shadow:none!important;font-size:0!important}
+html body #loginHero .lgLogo img{width:min(460px,88vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 6px 10px rgba(30,18,6,.45))}
+html body #loginHero .lgLogo span{position:absolute;left:24%;right:24%;top:80.5%;bottom:3%;display:flex;align-items:center;justify-content:center;font:700 clamp(15px,3.8vw,26px) Mitr,sans-serif;line-height:1;color:#5b3a1f!important;text-shadow:0 1px 0 #f6d9a2!important;white-space:nowrap}
+html body #loginHero h1:not(.lgLogo){color:#fff8e6!important;-webkit-text-stroke:0!important;text-shadow:0 3px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 6px 14px rgba(20,10,0,.45)!important;background:none!important}
+html body #loginHero .heroTag{display:block;width:fit-content;margin-inline:auto!important;background:rgba(251,242,220,.92)!important;color:var(--lg-ink)!important;border:2px solid #8a5a2e;border-radius:999px;padding:3px 14px!important;font-weight:700;text-shadow:none!important}
 html body #login .box{--s:.42;background:none!important;border-style:solid!important;border-color:transparent!important;border-radius:0!important;box-shadow:none!important;outline:0!important;color:var(--lg-ink)!important;
   border-width:12px 12px 10px!important;margin-block:calc(34px*var(--s)/.42)!important;
-  border-image:url(assets/login/frame.webp?v=1) 130 200 170 200 fill / calc(130px*var(--s)) calc(200px*var(--s)) calc(170px*var(--s)) calc(200px*var(--s)) / calc(85px*var(--s) - 8px) calc(75px*var(--s) - 6px) calc(65px*var(--s) - 6px) stretch!important;padding:2px 4px calc(110px*var(--s))!important;filter:drop-shadow(0 10px 18px rgba(30,18,6,.45))}
+  border-image:url(assets/login/frame.webp?v=1) 130 200 170 200 fill / calc(130px*var(--s)) calc(200px*var(--s)) calc(170px*var(--s)) calc(200px*var(--s)) / calc(85px*var(--s) - 8px) calc(75px*var(--s) - 6px) calc(65px*var(--s) - 6px) stretch!important;padding:6px 20px calc(110px*var(--s))!important;filter:drop-shadow(0 10px 18px rgba(30,18,6,.45))}
 @media(min-width:861px){html body #login .box{--s:.5}}
 html body #login .box>*{max-width:100%;box-sizing:border-box}html body #login .authTabs,html body #login .fld,html body #login #loginGo,html body #login #guestBtn,html body #login .lfApps{width:100%!important}
 html body #login .box h2,html body #login .box label,html body #login .box small{color:var(--lg-ink)!important}
@@ -3452,9 +3455,12 @@ html body #login #guestBtn,html body #login #createBack{background:url(assets/lo
 html body #login #loginGo:hover,html body #login #startBtn:hover,html body #login #guestBtn:hover{filter:brightness(1.07)}
 html body #login #loginGo:active,html body #login #startBtn:active,html body #login #guestBtn:active,html body #login #createOk:active{transform:translateY(2px)}
 html body #login .lfApps button{background:url(assets/login/i_plain.webp?v=1) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10}
-html body #login #lhBtn#lhBtn{color:var(--lg-soft)!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 8px!important}
 html body #login .authTabs button{white-space:nowrap;font-size:14px!important}
 html body #login .linkBtn{color:var(--lg-soft)!important;text-decoration:underline;text-underline-offset:3px}
 html body #login .lfCopy,html body #login .lfCopy a,html body #login .lfFoot{color:var(--lg-soft)!important;opacity:1!important}
 html body #login #loginErr{color:#b3261e!important;font-weight:700}
-html body #langBtn{background:url(assets/login/btn_wood.webp?v=1) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10;padding:8px 14px!important}
+html body #login::before{display:block!important;content:''!important;position:fixed;inset:-24px;z-index:-1;background:url(assets/login/garden.webp?v=1) center/cover no-repeat!important;filter:blur(5px) saturate(1.05)!important;transform:none!important;animation:none!important}
+html body #lgTop{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:60;display:flex;gap:6px;align-items:center}
+html body #lgTop #langBtn{position:static!important;margin:0!important}
+html body #lgTop #lhBtn,html body #langBtn{background:url(assets/login/btn_wood.webp?v=1) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10;padding:8px 14px!important}
+@media(max-width:860px){html body #loginHero{padding-top:calc(40px + env(safe-area-inset-top))!important}}

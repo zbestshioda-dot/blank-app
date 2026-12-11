@@ -162,11 +162,11 @@
 <path d="M0 890 Q300 860 600 890 V1000 H0Z" fill="#8cc56a"/>
 <ellipse cx="300" cy="960" rx="190" ry="30" fill="url(#lgPond)" stroke="#2a6a96" stroke-width="5"/>
 </svg>
-  <button type="button" id="langBtn">🌐 English</button>
+  <div id="lgTop"><button type="button" id="langBtn">🌐 English</button><button type="button" id="lhBtn">🆘 เข้าไม่ได้ / ลืม PIN</button></div>
   <canvas id="petals"></canvas>
   <div id="loginHero">
     <span class="heroKicker">LIFE TOWN</span>
-    <h1>Lifetown<br>ชีวิตนี้เลือกได้</h1>
+    <h1 class="lgLogo"><img src="assets/login/logo.webp?v=1" alt="Lifetown"><span>ชีวิตนี้เลือกได้</span></h1>
     <p class="heroTag">เลือกอาชีพ ตกปลา ทำสวน สร้างบ้าน</p>
     <div class="heroCast" id="heroCast"></div>
     <div class="heroOnline" id="heroOnline"></div>
@@ -183,7 +183,6 @@
     <div id="loginErr"></div>
     <button class="primary" type="submit" id="loginGo"><span>🚪 เข้าเมือง</span></button>
     <button type="button" id="guestBtn" style="margin-top:6px;width:100%;background:#fff3d6;color:#5a3620;border:2px solid #c9a45a;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer">🎮 เล่นเลย ไม่ต้องสมัคร (ผูกบัญชีทีหลังได้)</button>
-    <div id="lhRow"><button type="button" id="lhBtn" class="linkBtn">🆘 เข้าไม่ได้ / ลืม PIN</button></div>
     <div id="gWrap" class="hidden"><div class="gOr">หรือ</div><div id="gBtn"></div></div>
     <div class="lfTip" id="loginTip"></div>
     <div class="lfApps"><button type="button" class="instBtn" data-inst="m">📱<span>ติดตั้งมือถือ</span></button><button type="button" class="shareBtn">🔗<span>แชร์ลิงก์</span></button><button type="button" class="instBtn" data-inst="pc">💻<span>ติดตั้งคอม</span></button></div>
