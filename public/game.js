@@ -930,15 +930,15 @@ $('#loginForm').onsubmit = e => {
 if ($('#lhBtn')) $('#lhBtn').onclick = () => {
   if ($('#lhBox')) return;
   const w = document.createElement('div'); w.id = 'lhBox';
-  w.innerHTML = `<div class="lhCard"><h3>🆘 ขอความช่วยเหลือ</h3>
-    <div class="lhKinds"><button type="button" data-k="pin" class="on">🔑 ลืม PIN</button><button type="button" data-k="login">🚪 เข้าเกมไม่ได้</button></div>
+  w.innerHTML = `<div class="lhCard box"><h3>ขอความช่วยเหลือ</h3>
+    <div class="lhKinds"><button type="button" data-k="pin" class="on">ลืม PIN</button><button type="button" data-k="login">เข้าเกมไม่ได้</button></div>
     <small class="lhTip" id="lhTip"></small>
-    <label class="fld"><i>👤</i><input id="lhId" maxlength="16" placeholder="ID ของคุณ" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label class="fld"><i>📞</i><input id="lhContact" maxlength="80" placeholder="ติดต่อกลับทาง LINE / Facebook / อีเมล"></label>
+    <label class="fld"><i></i><input id="lhId" maxlength="16" placeholder="ID ของคุณ" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="fld lhC"><i></i><input id="lhContact" maxlength="80" placeholder="ติดต่อกลับทาง LINE / Facebook / อีเมล"></label>
     <textarea id="lhText" maxlength="500" rows="3" placeholder="เล่าอาการ เช่น กดเข้าเมืองแล้วค้าง, ขึ้นข้อความอะไร"></textarea>
     <div id="lhErr"></div>
-    <a class="lhFb" href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">💬 หรือทักทีมงานในกลุ่ม Facebook</a>
-    <div class="rowf"><button type="button" id="lhX" style="flex:1">ปิด</button><button type="button" class="primary" id="lhGo" style="flex:2">📨 ส่งให้ทีมงาน</button></div></div>`;
+    <a class="lhFb" href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">หรือทักทีมงานในกลุ่ม Facebook</a>
+    <div class="rowf"><button type="button" id="lhX" style="flex:1">ปิด</button><button type="button" class="primary" id="lhGo" style="flex:2">ส่งให้ทีมงาน</button></div></div>`;
   $('#login').appendChild(w);
   const tips = { pin: 'ถ้าเคยผูก Google ไว้ กดปุ่ม Google เข้าเกมได้เลย ถ้าไม่ได้ผูก ทีมงานจะตั้ง PIN ใหม่ให้แล้วติดต่อกลับ', login: 'ลองรีเฟรชหน้าเว็บหรือเปลี่ยนเน็ตก่อน ถ้ายังเข้าไม่ได้ เล่าอาการให้ทีมงานฟัง' };
   let kind = 'pin'; const setK = k => { kind = k; w.querySelectorAll('.lhKinds button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('#lhTip').textContent = tips[k]; };
@@ -951,7 +951,7 @@ if ($('#lhBtn')) $('#lhBtn').onclick = () => {
       const r = await fetch('api/loginhelp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, dev: DEVID, id: $('#lhId').value, contact: $('#lhContact').value, text: $('#lhText').value }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { $('#lhErr').textContent = j.err || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; go.disabled = false; return; }
-      w.querySelector('.lhCard').innerHTML = '<h3>✅ ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
+      w.querySelector('.lhCard').innerHTML = '<h3>ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
       $('#lhX2').onclick = () => w.remove();
     } catch { $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
   };
@@ -9848,6 +9848,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-11helpcraft', d: '11 ธ.ค.', items: ['🪵 หน้าขอความช่วยเหลือ (ลืม PIN/เข้าเกมไม่ได้) ใส่กรอบไม้ ดูเป็นงานมือ', '🐈 แมวเดินเข้ามาเอง ไม่กระโดดเข้ากรอบแล้ว'] },
   { v: '2026-12-11loginlock', d: '11 ธ.ค.', items: ['🐈 แมวเดินนิ่งแล้ว ไม่เป๋ ไม่กระตุก · สลับแท็บเข้าสู่ระบบ/สมัครสมาชิก กรอบไม่ยืดหดแล้ว'] },
   { v: '2026-12-11garden', d: '11 ธ.ค.', items: ['✏️ ฟอนต์ลายมือใหม่ทุกหน้าก่อนเข้าเมือง: Playpen Sans Thai ที่ปุ่มและหัวข้อ, Mali ในช่องกรอกและตัวหนังสือเล็ก','🐈 หน้าโหลดใหม่: แมวเดินเล่นบนแถบโหลดไม้ตามเปอร์เซ็นต์ ใบไม้วาดมือปลิวตามลมทั้งหน้าเข้าสู่ระบบและหน้าโหลด ระหว่างรอมีโน้ตกระดาษบอกเคล็ดลับ','🪵 กรอบไม้หน้าเข้าสู่ระบบใหม่ ประกอบจากชิ้นไม้จริง ไม่ยืด เงาเข้มรอบปุ่ม ปุ่มไม่กะพริบแล้ว ตัวหนังสือเหมือนปั๊มลงบนไม้ · ช่องติ๊กยอมรับ ปุ่มเลือกเพศ และสีเสื้อตอนสร้างตัวละครเป็นงานไม้เข้าชุดกัน · จัดหน้าใหม่ ปุ่มหลักเด่นชัด ปุ่มรองเล็กลง ท้ายหน้าไม่รก · ปุ่มเข้าเกมเปลี่ยนเป็น "กลับบ้าน"','📱 หน้าเข้าสู่ระบบพอดีจอมือถือ ไม่ต้องเลื่อน ปุ่มสะอาดตา แท็บเข้าสู่ระบบ/สมัครอยู่ในรางไม้','🐈 แมวทักซิโด้มาเดินเล่นหน้าเข้าสู่ระบบ: กระโดดเข้ามาจากข้างจอ นั่งเลียขน โบกมือ ปิดตา ร้องเหมียว แตะแมวแล้วมันจะทักกลับ','🌿 หน้าเข้าสู่ระบบใหม่: โลโก้ Lifetown ใหม่ ฉากบ้านสวนในป่า กรอบไม้มีเถาวัลย์ ปุ่มแผ่นไม้','⚡ ตัดหน้าโหลดออก กดกลับบ้านแล้วเข้าเกมเลย','🆘 ปุ่มเข้าไม่ได้/ลืม PIN ย้ายไปมุมขวาบน ข้างปุ่มเปลี่ยนภาษา'] },
   { v: '2026-12-10bagLand', d: '10 ธ.ค.', items: ['🎒 แก้แล้ว: มือถือจอเล็กแนวนอน การ์ดของบังช่องกระเป๋าจนมองไม่เห็นของ (ย้ายการ์ดไปไว้ข้างขวา)'] },

@@ -3594,3 +3594,30 @@ html body #login #loginForm{box-sizing:border-box}html body #login #loginForm .l
 /* locked box height: the spare room of the shorter login tab is shared above the fields and above the footer, not left as one hole */
 html body #login #loginForm .authTabs+.fld{margin-top:auto!important}
 html body #login .authTabs button{font-size:min(14px,3.8vw)!important;padding-inline:4px!important}
+/* 🪵 help form (can't get in / forgot PIN): same wooden frame + paper as the login, no emoji, wood tabs and plank buttons */
+html body #lhBox{background:rgba(24,14,4,.55)!important;backdrop-filter:blur(2px);overflow:auto}
+html body #lhBox .lhCard.box{margin:34px 37px 30px!important;width:min(340px,calc(100vw - 86px))!important;border-radius:2px!important;padding:12px 14px 22px!important;gap:10px!important;
+  display:flex!important;flex-direction:column;color:rgba(78,48,20,.95)!important;font-family:var(--f-body)!important;animation:none!important;box-shadow:inset 0 0 18px rgba(120,80,30,.22)!important}
+html body #lhBox h3{font-family:var(--f-head)!important;font-weight:700;font-size:20px;color:rgba(78,46,18,.95);text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.25)}
+html body #lhBox .lhKinds{display:flex;gap:5px;padding:5px;background:linear-gradient(#6e4523,#80522b);border:2px solid #4a2c10;border-radius:12px;box-shadow:inset 0 2px 4px rgba(30,15,4,.55),0 3px 2px rgba(22,11,2,.55)}
+html body #lhBox .lhKinds button{flex:1;min-height:38px!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:min(14px,3.8vw)!important;padding:0 4px!important;
+  background:url(assets/login/tab_off.webp?v=2) center/100% 100% no-repeat!important;filter:brightness(.92) saturate(.85)}
+html body #lhBox .lhKinds button.on{background-image:url(assets/login/tab_on.webp?v=2)!important;filter:none}
+html body #lhBox .lhTip{font-size:12.5px;line-height:1.5;color:rgba(78,48,20,.9);text-shadow:0 1px 0 rgba(255,250,235,.8);padding:0 2px}
+html body #lhBox .fld.lhC>i{background-image:url(assets/login/i_help.webp?v=2)!important}
+html body #lhBox textarea{font-family:var(--f-body)!important;font-size:14px;color:rgba(70,42,16,.95);resize:none;min-height:84px;padding:10px 12px;border-radius:4px 6px 5px 7px;
+  background:#f6ead0;border:2px solid #8a5a2e;box-shadow:inset 0 2px 5px rgba(90,55,20,.28),0 2px 1px rgba(22,11,2,.35);outline:0}
+html body #lhBox textarea::placeholder{color:rgba(110,78,45,.75)}
+html body #lhBox textarea:focus{border-color:#6e4220;box-shadow:inset 0 2px 5px rgba(90,55,20,.28),0 0 0 2px rgba(184,116,42,.35)}
+html body #lhBox .lhFb{align-self:center;font-family:var(--f-body)!important;font-weight:600;font-size:13px;color:#8a3410!important;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 0 rgba(255,250,235,.8)}
+html body #lhBox #lhErr:empty{display:none}html body #lhBox #lhErr{color:#9a2a14;font-size:13px;text-align:center}
+html body #lhBox .rowf{display:flex;gap:8px}
+html body #lhBox #lhX,html body #lhBox #lhGo,html body #lhBox #lhX2{min-height:46px!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-family:var(--f-head)!important;font-weight:700!important;
+  filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
+html body #lhBox #lhX{background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important}
+html body #lhBox #lhGo,html body #lhBox #lhX2{background:url(assets/login/btn_red.webp?v=2) center/100% 100% no-repeat!important;color:rgba(80,18,6,.9)!important;text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;font-size:17px!important}
+html body #lhBox p{font-family:var(--f-body);color:rgba(78,48,20,.92)}
+html body #lhBox{align-items:safe center!important}
+html body #lhBox #lhX,html body #lhBox #lhGo{white-space:nowrap;padding-inline:6px!important}
+@media(max-height:700px){html body #lhBox .lhCard.box{zoom:.86}html body #lhBox textarea{min-height:64px}}
+@media(max-height:600px){html body #lhBox .lhCard.box{zoom:.76}}

@@ -34,7 +34,7 @@
   function queueVisit(st) {
     const fromLeft = Math.random() < .5, s1 = pick(st.spots), land = fromLeft ? st.min + rnd(30, 90) : st.max - rnd(30, 90);
     cat.dir = fromLeft ? 1 : -1; cat.x = fromLeft ? -st.size * 1.3 : W + st.size * 1.3; cat.on = true;
-    plan = [{ k: 'jump', to: Math.min(Math.max(land, st.min), st.max), dur: 820 }];
+    plan = [{ k: 'walk', to: Math.min(Math.max(land, st.min), st.max), stroll: 1 }];   // strolls in from the side (no jump)
     const n = 1 + (Math.random() < .55 ? 1 : 0);
     for (let i = 0; i < n; i++) {
       const s = i ? pick(st.spots) : s1;
@@ -77,8 +77,8 @@
     const p = Math.min(1, cur.t / cur.dur);
     if (cur.k === 'jump') { cat.x = cur.from + (cur.to - cur.from) * easeOut(p); cat.lift = Math.sin(Math.PI * Math.min(1, p / .82)) * st.size * .75; }
     else cat.lift = 0;
-    if (cur.k === 'walk') cat.x = cur.from + (cur.to - cur.from) * (cur.off ? p : easeIO(p) * .15 + p * .85);
-    cat.x = cur.off || cur.k === 'jump' ? cat.x : Math.min(Math.max(cat.x, st.min), st.max);
+    if (cur.k === 'walk') cat.x = cur.from + (cur.to - cur.from) * (cur.off || cur.stroll ? p : easeIO(p) * .15 + p * .85);
+    cat.x = cur.off || cur.stroll || cur.k === 'jump' ? cat.x : Math.min(Math.max(cat.x, st.min), st.max);
     if (cur.t >= cur.dur) next(st);
   }
   function drawFrame(idx, x, lift, dir, size, gy, alpha) {
