@@ -5,7 +5,8 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "test": "for f in server/*.test.js tools/*.test.js; do echo \"== $f\"; node \"$f\" || exit 1; done"
+    "test": "for f in server/*.test.js tools/*.test.js; do [ \"$f\" = server/pay.test.js ] && continue; echo \"== $f\"; node \"$f\" || exit 1; done",
+    "test:pay": "node server/pay.test.js"
   },
   "engines": {
     "node": ">=18"

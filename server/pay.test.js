@@ -32,7 +32,17 @@ async function boot(shift) {
   for (let i = 0; i < 80 && !/running on/.test(log); i++) await sleep(250);
   if (!/running on/.test(log)) throw new Error('server did not boot:\n' + log);
 }
-async function stop() { srv.kill('SIGINT'); await new Promise(r => srv.on('exit', r)); }
+// stop the test server: ask nicely (it saves first), force it after 8 s, and never wait on one that already exited
+async function stop() {
+  if (!srv || srv.exitCode !== null || srv.signalCode !== null) return;
+  const gone = new Promise(r => srv.once('exit', r)); srv.kill('SIGINT');
+  if (await Promise.race([gone.then(() => 1), sleep(8000).then(() => 0)])) return;
+  srv.kill('SIGKILL'); await gone;
+}
+// never hang the whole `npm test`: give up after 4 minutes, kill the server, report it
+const WATCHDOG = setTimeout(() => { console.log('FAIL (timeout): pay test took over 4 min\n' + log.split('\n').slice(-15).join('\n')); try { srv?.kill('SIGKILL'); } catch { } process.exit(1); }, 240000);
+WATCHDOG.unref();
+process.on('exit', () => { try { if (srv && srv.exitCode === null) srv.kill('SIGKILL'); } catch { } });
 function join(name) {
   return new Promise((res, rej) => {
     const w = new WS(`ws://localhost:${PORT}/ws`, { headers: { Origin: `http://localhost:${PORT}` } }); w.got = [];
