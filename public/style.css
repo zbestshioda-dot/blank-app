@@ -3824,3 +3824,52 @@ html body.hw #hud #card.v2 .pfp #meName{font-size:14.5px!important;max-width:108
 html body.hw #hud #mClock#mClock{border-radius:999px!important;padding:4px 18px 5px!important}
 html body.hw #hud #mClock#mClock #cTime{color:#9be15d!important}
 html body.hw #hud #mClock#mClock #cDate{color:#c9eeb0!important}
+/* ===== 11 Dec review fixes ===== */
+/* (4) the three quest strips are ONE board: quest box on top, chapter + quest line as rows under it */
+html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{align-self:stretch!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}
+html body.hw #hud #card.v2:has(#msLine:not(.hidden)) #qBox,html body.hw #hud #card.v2:has(#qline:not(.hidden)) #qBox{
+  border-bottom-width:0!important;border-image-width:19px 19px 0 19px!important;border-image-outset:9px 8px 0 9px!important;margin-bottom:0!important;padding-bottom:4px!important;border-radius:0!important}
+html body.hw #hud #card.v2 #msLine:not(.hidden),html body.hw #hud #card.v2 #qline:not(.hidden){
+  border-top-width:0!important;border-image-width:0 19px 19px 19px!important;border-image-outset:0 8px 8px 9px!important;margin-top:0!important;border-radius:0!important}
+html body.hw #hud #card.v2:has(#qline:not(.hidden)) #msLine:not(.hidden){border-bottom-width:0!important;border-image-width:0 19px 0 19px!important;border-image-outset:0 8px 0 9px!important;margin-bottom:0!important}
+html body.hw #hud #card.v2:has(#msLine:not(.hidden)) #qBox::after,html body.hw #hud #card.v2:has(#qline:not(.hidden)) #qBox::after,
+html body.hw #hud #card.v2:has(#qline:not(.hidden)) #msLine::after{display:none!important}
+html body.hw #hud #card.v2 #msLine#msLine::before,html body.hw #hud #card.v2 #qline#qline::before{
+  left:6px!important;right:6px!important;top:0!important;width:auto!important;height:1px!important;background:repeating-linear-gradient(90deg,rgba(78,48,20,.4) 0 6px,transparent 6px 11px)!important}
+/* (5) quest head on one line */
+html body.hw #hud #card.v2 #qBox .qHead{flex-wrap:nowrap!important;white-space:nowrap;gap:6px}
+html body.hw #hud #card.v2 #qBox .qHead>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+html body.hw #hud #card.v2 #qBox #qCount{white-space:nowrap;flex:none;font-size:12px}
+/* (6) status numbers readable, job EXP shows its numbers */
+html body.hw #hud #card.v2 .sInfo .bar em{font-size:13px!important}
+html body.hw #hud #card.v2 #jx label{display:flex!important;justify-content:space-between;gap:6px}
+html body.hw #hud #card.v2 #jx #jxL{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html body.hw #hud #card.v2 #jx em{display:inline!important;flex:none;font:700 10px/1.1 var(--hw-head)!important;color:var(--hw-ink)!important;font-variant-numeric:tabular-nums}
+/* (8) date as green as the time, a touch softer */
+html body.hw #hud #mClock#mClock #cDate,html body.hw #hud #mClock#mClock #cDate *{color:#9be15d!important;opacity:.82}
+/* (1)(2) landscape phones: a tighter quest board so the chat never covers it; the menu button clears the news ticker */
+@media (orientation:landscape) and (max-height:520px){
+  html body.hw #hud #card.v2 #qList{font-size:11.5px!important;line-height:1.25!important}
+  html body.hw #hud #card.v2 #qBox .qHead{font-size:12px}
+  html body.hw #hud #card.v2 #msLine small,html body.hw #hud #card.v2 #msLine em,html body.hw #hud #card.v2 #msLine span>span:last-child{display:none!important}
+  html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{padding-top:2px!important;padding-bottom:2px!important;min-height:0!important}
+  html body.hw #hud #topBar{margin-top:26px!important}
+  html body.hw #hud #card.v2 #qList .qRow,html body.hw #hud #card.v2 #qList .qRow *{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+  html body.hw #hud #card.v2 #qBox{padding-top:2px!important}
+  html body.hw #feed>#chatBox#chatBox{translate:0 0!important}
+  html body.hw #hud #feed{translate:0 14px}
+}
+/* (3) bag: every category visible (wraps instead of scrolling off), the sort label stays inside, a real empty state */
+html body.hw .sheet .bagCats{flex-wrap:wrap!important;overflow:visible!important;gap:5px!important;justify-content:flex-start}
+html body.hw .sheet .bagCats .bcat{flex:0 0 auto!important}
+html body.hw .sheet .bagBar{flex-wrap:wrap;align-items:center;gap:5px;padding-left:2px}
+html body.hw .sheet .bagBar>span{flex:none;margin:0 2px 0 0!important;font-family:var(--hw-head);font-weight:700;color:var(--hw-ink)}
+.bagSlots:has(>.bagEmpty){display:block!important}
+.bagEmpty{grid-column:1/-1;text-align:center;padding:22px 10px;font:700 15px/1.4 var(--hw-head,inherit);color:rgba(52,30,10,.85)}
+.bagEmpty .emi{height:34px!important;max-width:40px;display:block;margin:0 auto 6px}
+.bagEmpty small{display:block;font-weight:400;font-size:12px;opacity:.75;margin-top:4px}
+.bagG:has(.bagEmpty) .bagDet{display:none!important}
+/* (7) round buttons: icon above, label below, no overlap; ride gets the car picture */
+html body.hw #hud #thumbs .round>span:first-child{width:22px!important;height:22px!important;margin:0 auto 2px!important}
+html body.hw #hud #thumbs .round small{font-size:9.5px!important;line-height:1!important;position:relative;z-index:1}
+html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=2) center/contain no-repeat!important}
