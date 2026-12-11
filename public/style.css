@@ -3652,5 +3652,7 @@ html body #login .gHold:active #gFace{transform:translateY(2px)}
 html body #login #loginForm.box{padding-inline:32px!important}@media(max-width:860px){html body #login #loginForm.box{padding-inline:30px!important}}   /* buttons breathe away from the posts */
 html body #login #loginForm{flex-shrink:0!important}   /* never squash the box below its content (zoom fits it instead) */
 html body #login #loginForm{justify-content:space-between!important}html body #login #loginForm .lfApps,html body #login #loginForm .authTabs+.fld{margin-top:0!important}   /* login tab: spare height spread evenly, no big hole */
-html body #login #loginForm .authTabs{width:auto!important;margin-inline:-14px!important}@media(max-width:860px){html body #login #loginForm .authTabs{margin-inline:-18px!important}}   /* tabs keep their old width */
+html body #login #loginForm .authTabs{width:auto!important;margin-inline:-22px!important}@media(max-width:860px){html body #login #loginForm .authTabs{margin-inline:-24px!important}}   /* tabs keep their old width */
 html body #login #loginForm{justify-content:flex-start!important}html body #login #loginForm #gWrap{margin-top:auto!important}html body #login #loginForm:has(#gWrap.hidden) .lfApps{margin-top:auto!important}   /* Google button and everything below stay put when tabs switch */
+html body #login #loginForm .authTabs{padding:4px!important;gap:4px!important}html body #login #loginForm .authTabs button{flex:1 1 0!important;margin:0!important}
+html body #login #loginForm>.fld,html body #login #loginForm>#loginGo,html body #login #loginForm>#guestBtn{margin-top:auto!important}   /* login tab: spare height shared out above Google (register has none), so Google and below never move */
