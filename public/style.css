@@ -3621,3 +3621,21 @@ html body #lhBox{align-items:safe center!important}
 html body #lhBox #lhX,html body #lhBox #lhGo{white-space:nowrap;padding-inline:6px!important}
 @media(max-height:700px){html body #lhBox .lhCard.box{zoom:.86}html body #lhBox textarea{min-height:64px}}
 @media(max-height:600px){html body #lhBox .lhCard.box{zoom:.76}}
+/* 🪵 Login: install how-to card framed, Google button in a wooden plank, PIN eye slashed when hidden */
+html body #login .howTo.lgHow{background:rgba(24,14,4,.55)!important;backdrop-filter:blur(2px);overflow:auto;align-items:safe center!important;z-index:60}
+html body #login .howTo .howCard.box{margin:34px 37px 30px!important;width:min(340px,calc(100vw - 86px))!important;max-width:none!important;border:0!important;border-radius:2px!important;padding:12px 16px 20px!important;
+  color:rgba(78,48,20,.95)!important;font-family:var(--f-body)!important;box-shadow:inset 0 0 18px rgba(120,80,30,.22)!important;display:flex!important;flex-direction:column;gap:8px}
+html body #login .howTo h3{margin:0 0 2px;text-align:center;font-family:var(--f-head)!important;font-weight:700;font-size:19px;color:rgba(78,46,18,.95);text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.25)}
+html body #login .howTo ol{margin:0;padding-left:22px;line-height:1.6;font-size:14px}
+html body #login .howTo ol li::marker{font-family:var(--f-head);font-weight:700;color:#8a5a2e}
+html body #login .howTo b{color:rgba(70,36,10,.98)}
+html body #login .howTo small{display:block;color:rgba(110,78,45,.9);font-size:12.5px;line-height:1.5;margin:0}
+html body #login .howTo .howCard>button,html body #login .howTo .cpyLnk{min-height:46px!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;width:100%;
+  font-family:var(--f-head)!important;font-weight:700!important;font-size:17px!important;background:url(assets/login/btn_red.webp?v=2) center/100% 100% no-repeat!important;color:rgba(80,18,6,.9)!important;
+  text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
+html body #login .howTo .cpyLnk{background-image:url(assets/login/btn_wood.webp?v=2)!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;font-size:15px!important}
+html body #login #gBtn{padding:7px 9px;background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px rgba(22,11,2,.55));border-radius:6px}
+html body #login #gBtn>div{box-shadow:inset 0 0 0 1px rgba(74,44,16,.5);border-radius:20px}
+html body #login #pinEye{position:relative}
+html body #login #pinEye.off::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:3px;border-radius:2px;background:#5a3412;box-shadow:0 1px 0 rgba(255,240,210,.85);transform:translate(-50%,-50%) rotate(-40deg)}
+html body #login #petals{z-index:40!important;pointer-events:none!important}   /* leaves drift over the login box */

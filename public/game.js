@@ -658,16 +658,16 @@ if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches
 try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); } catch { }
 function howTo(html) {
   document.querySelector('.howTo')?.remove();
-  const d = document.createElement('div'); d.className = 'howTo'; d.innerHTML = `<div class="howCard">${html}<button type="button" class="primary">เข้าใจแล้ว</button></div>`;
-  d.onclick = e => { if (e.target === d || e.target.tagName === 'BUTTON') d.remove(); }; document.body.appendChild(d);
+  const d = document.createElement('div'); const lg = document.getElementById('login'), inLg = lg && !lg.classList.contains('hidden'); d.className = 'howTo' + (inLg ? ' lgHow' : ''); d.innerHTML = `<div class="howCard${inLg ? ' box' : ''}">${html}<button type="button" class="primary">เข้าใจแล้ว</button></div>`;
+  d.onclick = e => { if (e.target === d || e.target.tagName === 'BUTTON' && !e.target.dataset.keep) d.remove(); }; (inLg ? lg : document.body).appendChild(d);
 }
 document.querySelectorAll('.instBtn').forEach(b => b.onclick = async () => {
   if (installEvt) { const e = installEvt; installEvt = null; try { await e.prompt(); await e.userChoice; } catch { } return; }
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inApp = /FBAN|FBAV|Line\/|Instagram|TikTok|Bytedance/i.test(ua);
   if (b.dataset.inst === 'm') howTo(ios
-    ? `<h3>📱 ติดตั้งบน iPhone / iPad</h3>${inApp ? '<div style="background:#fff3cd;border:1.5px solid #e0a800;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;color:#5a3b00">⚠️ <b>ตอนนี้เปิดผ่านแอป Facebook / LINE อยู่</b> จึงยังไม่เห็นปุ่มแชร์สำหรับติดตั้งครับ</div>' : ''}<ol><li>${inApp ? 'แตะปุ่ม <b>⋯</b> (มุมขวาล่างหรือขวาบน) แล้วเลือก <b>"เปิดใน Safari"</b> ก่อน (หรือกดคัดลอกลิงก์ด้านล่างไปวางใน Safari)' : 'เปิดเกมใน <b>Safari</b> (ถ้าเข้าจากลิงก์ใน Facebook / LINE ให้แตะ <b>⋯ → เปิดใน Safari</b> ก่อน)'}</li><li>แตะปุ่ม <b>แชร์ ⬆️</b> (สี่เหลี่ยมมีลูกศรขึ้นด้านล่าง · ถ้าแถบซ่อนอยู่ให้แตะขอบล่างหรือปุ่ม <b>⋯</b> ก่อน)</li><li>เลื่อนลงเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด <b>เพิ่ม</b></li></ol><button type="button" class="primary" style="width:100%;margin:6px 0 8px" onclick="navigator.clipboard?.writeText(location.href).then(()=>this.textContent='✅ คัดลอกลิงก์แล้ว เอาไปวางใน Safari ได้เลย').catch(()=>{prompt('คัดลอกลิงก์นี้ไปเปิดใน Safari:',location.href)})">📋 คัดลอกลิงก์ไปเปิดใน Safari</button><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>`
-    : '<h3>📱 ติดตั้งบนมือถือ Android</h3><ol><li>เปิดเกมใน <b>Chrome</b></li><li>แตะเมนู <b>⋮</b> มุมขวาบน</li><li>เลือก <b>"ติดตั้งแอป"</b> หรือ <b>"เพิ่มลงในหน้าจอหลัก"</b></li></ol><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>');
-  else howTo('<h3>💻 ติดตั้งในคอม</h3><ol><li>เปิดเกมใน <b>Chrome</b> หรือ <b>Edge</b></li><li>กดไอคอน <b>ติดตั้ง ⊕</b> ทางขวาของช่องที่อยู่เว็บ<br><small>(หรือเมนู ⋮ → บันทึกและแชร์ → ติดตั้งหน้าเป็นแอป)</small></li><li>กด <b>ติดตั้ง</b></li></ol><small>จะมีไอคอนเกมบนเดสก์ท็อปและเมนูเริ่ม เปิดเป็นหน้าต่างแยก</small>');
+    ? `<h3>ติดตั้งบน iPhone / iPad</h3>${inApp ? '<div style="background:#fff3cd;border:1.5px solid #e0a800;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;color:#5a3b00"><b>ตอนนี้เปิดผ่านแอป Facebook / LINE อยู่</b> จึงยังไม่เห็นปุ่มแชร์สำหรับติดตั้งครับ</div>' : ''}<ol><li>${inApp ? 'แตะปุ่ม <b>⋯</b> (มุมขวาล่างหรือขวาบน) แล้วเลือก <b>"เปิดใน Safari"</b> ก่อน (หรือกดคัดลอกลิงก์ด้านล่างไปวางใน Safari)' : 'เปิดเกมใน <b>Safari</b> (ถ้าเข้าจากลิงก์ใน Facebook / LINE ให้แตะ <b>⋯ → เปิดใน Safari</b> ก่อน)'}</li><li>แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้นด้านล่าง · ถ้าแถบซ่อนอยู่ให้แตะขอบล่างหรือปุ่ม <b>⋯</b> ก่อน)</li><li>เลื่อนลงเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด <b>เพิ่ม</b></li></ol><button type="button" class="primary cpyLnk" data-keep="1" style="width:100%;margin:6px 0 8px" onclick="navigator.clipboard?.writeText(location.href).then(()=>this.textContent='คัดลอกลิงก์แล้ว เอาไปวางใน Safari ได้เลย').catch(()=>{prompt('คัดลอกลิงก์นี้ไปเปิดใน Safari:',location.href)})">คัดลอกลิงก์ไปเปิดใน Safari</button><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>`
+    : '<h3>ติดตั้งบนมือถือ Android</h3><ol><li>เปิดเกมใน <b>Chrome</b></li><li>แตะเมนู <b>⋮</b> มุมขวาบน</li><li>เลือก <b>"ติดตั้งแอป"</b> หรือ <b>"เพิ่มลงในหน้าจอหลัก"</b></li></ol><small>จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป</small>');
+  else howTo('<h3>ติดตั้งในคอม</h3><ol><li>เปิดเกมใน <b>Chrome</b> หรือ <b>Edge</b></li><li>กดไอคอน <b>ติดตั้ง ⊕</b> ทางขวาของช่องที่อยู่เว็บ<br><small>(หรือเมนู ⋮ → บันทึกและแชร์ → ติดตั้งหน้าเป็นแอป)</small></li><li>กด <b>ติดตั้ง</b></li></ol><small>จะมีไอคอนเกมบนเดสก์ท็อปและเมนูเริ่ม เปิดเป็นหน้าต่างแยก</small>');
 });
 const nameErr = v => /[^\x20-\x7e]/.test(v) ? 'ชื่อตัวละครใช้ได้เฉพาะภาษาอังกฤษและตัวเลขเท่านั้น' : /\s/.test(v) ? 'ชื่อห้ามมีเว้นวรรค' : '';
 $('#inName').addEventListener('input', e => { $('#loginErr').textContent = nameErr(e.target.value) ? nameErr(e.target.value).replace('ชื่อตัวละคร', 'ID') + ' (บัญชีเก่าที่เป็นภาษาไทยยังเข้าได้)' : ''; });
@@ -893,7 +893,7 @@ function ttsVoice(who, name) {   // → { g, c, n, r }
   let h = 0; for (const ch of nm) h = (h * 31 + ch.charCodeAt(0)) % 997;
   return { g: ttsGrp(g, age), c: '', n: h % 100, r: ttsRate(g, age, 0) };
 }
-fetch('api/gcfg').then(r => r.json()).then(j => { TTS_ON = j.tts; if (!j.gid) return; gLoad(j.gid).then(ok => { if (!ok) return; $('#gWrap').classList.remove('hidden'); gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#loginForm').clientWidth - 40); }); }).catch(() => { });
+fetch('api/gcfg').then(r => r.json()).then(j => { TTS_ON = j.tts; if (!j.gid) return; gLoad(j.gid).then(ok => { if (!ok) return; $('#gWrap').classList.remove('hidden'); gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#loginForm').clientWidth - 60); }); }).catch(() => { });
 function gLinkOpen() {
   if (!G.gid) return toast('ยังไม่เปิดใช้การผูกบัญชี Google', '🔑', false);
   gLoad(G.gid).then(ok => {
@@ -968,7 +968,7 @@ function guestBar(on) {
     document.body.appendChild(b);
   }
 }
-$('#pinEye').onclick = () => { const i = $('#inPin'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pinEye').textContent = show ? '🙈' : '👁'; };
+$('#pinEye').onclick = () => { const i = $('#inPin'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pinEye').classList.toggle('off', !show); };
 { // one tip at a time under the button
   const tips = ['🎣 ตกปลาได้ทุกที่ที่มีน้ำ ปลาทองคำราคา 5,000 LC', '🩺 หมอรับเคส ICU: ปั๊มหัวใจ ผ่าตัด ให้ตรงจังหวะ', '🏠 บ้านฟรีในหมู่บ้านจัดสรร ปลูกผักในลานบ้านของตัวเองได้', '🛵 เป็นไรเดอร์ ส่งอาหารให้ผู้เล่นตัวจริง', '📈 เล่นหุ้นที่ธนาคาร ซื้อถูก ขายแพง', '🤝 แลกของ คุยโทรศัพท์ กับเพื่อนในเมืองได้'];
   let k = Math.floor(Math.random() * tips.length); const el = $('#loginTip');
@@ -9848,6 +9848,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-11instframe', d: '11 ธ.ค.', items: ['🪵 ป็อปอัปติดตั้งมือถือ/คอม และปุ่ม Google ใส่กรอบไม้แล้ว', '🍃 ใบไม้ปลิวผ่านหน้ากรอบ login', '👁 ลูกตา PIN มีขีดฆ่าตอนซ่อนรหัส'] },
   { v: '2026-12-11helpcraft', d: '11 ธ.ค.', items: ['🪵 หน้าขอความช่วยเหลือ (ลืม PIN/เข้าเกมไม่ได้) ใส่กรอบไม้ ดูเป็นงานมือ', '🐈 แมวเดินเข้ามาเอง ไม่กระโดดเข้ากรอบแล้ว'] },
   { v: '2026-12-11loginlock', d: '11 ธ.ค.', items: ['🐈 แมวเดินนิ่งแล้ว ไม่เป๋ ไม่กระตุก · สลับแท็บเข้าสู่ระบบ/สมัครสมาชิก กรอบไม่ยืดหดแล้ว'] },
   { v: '2026-12-11garden', d: '11 ธ.ค.', items: ['✏️ ฟอนต์ลายมือใหม่ทุกหน้าก่อนเข้าเมือง: Playpen Sans Thai ที่ปุ่มและหัวข้อ, Mali ในช่องกรอกและตัวหนังสือเล็ก','🐈 หน้าโหลดใหม่: แมวเดินเล่นบนแถบโหลดไม้ตามเปอร์เซ็นต์ ใบไม้วาดมือปลิวตามลมทั้งหน้าเข้าสู่ระบบและหน้าโหลด ระหว่างรอมีโน้ตกระดาษบอกเคล็ดลับ','🪵 กรอบไม้หน้าเข้าสู่ระบบใหม่ ประกอบจากชิ้นไม้จริง ไม่ยืด เงาเข้มรอบปุ่ม ปุ่มไม่กะพริบแล้ว ตัวหนังสือเหมือนปั๊มลงบนไม้ · ช่องติ๊กยอมรับ ปุ่มเลือกเพศ และสีเสื้อตอนสร้างตัวละครเป็นงานไม้เข้าชุดกัน · จัดหน้าใหม่ ปุ่มหลักเด่นชัด ปุ่มรองเล็กลง ท้ายหน้าไม่รก · ปุ่มเข้าเกมเปลี่ยนเป็น "กลับบ้าน"','📱 หน้าเข้าสู่ระบบพอดีจอมือถือ ไม่ต้องเลื่อน ปุ่มสะอาดตา แท็บเข้าสู่ระบบ/สมัครอยู่ในรางไม้','🐈 แมวทักซิโด้มาเดินเล่นหน้าเข้าสู่ระบบ: กระโดดเข้ามาจากข้างจอ นั่งเลียขน โบกมือ ปิดตา ร้องเหมียว แตะแมวแล้วมันจะทักกลับ','🌿 หน้าเข้าสู่ระบบใหม่: โลโก้ Lifetown ใหม่ ฉากบ้านสวนในป่า กรอบไม้มีเถาวัลย์ ปุ่มแผ่นไม้','⚡ ตัดหน้าโหลดออก กดกลับบ้านแล้วเข้าเกมเลย','🆘 ปุ่มเข้าไม่ได้/ลืม PIN ย้ายไปมุมขวาบน ข้างปุ่มเปลี่ยนภาษา'] },
