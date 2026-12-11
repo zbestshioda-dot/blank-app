@@ -1012,7 +1012,7 @@ body.hasEvent #topBar{top:146px!important}
 
 /* pixel icons that replace emoji in the UI */
 :root{--pxs:1.2em}
-.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=5) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,12) * var(--pxs));font-style:normal;flex:none}
+.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=3) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,12) * var(--pxs));font-style:normal;flex:none}
 
 /* profile frames over the profile photo; the special ones glow (each its own colours and motion) */
 .pfx{position:absolute;left:50%;top:50%;width:var(--fs);height:var(--fs);background:url(assets/frames.webp?v=3) no-repeat;background-size:calc(6 * var(--fs)) calc(7 * var(--fs));pointer-events:none;z-index:3}
@@ -3365,25 +3365,6 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 .jobGo{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--acc,#2a6fb0);text-decoration:underline dotted;cursor:pointer;box-shadow:none;min-height:0}.list .item.off{opacity:.6}
 .jobAct{display:flex;gap:4px;flex:none;align-items:center}.jobAct button{padding:4px 8px;font-size:12px;min-height:0}
 
-/* 🧸 Cute kit (user kit 10 Dec): cream + wood pill buttons, ribbon plates, round cream slots (pictures: tools/kit_cut.py → assets/kit). Royal navy is off (body has no .royal) */
-html body button:not(.x):not(.round):not(.bcat):not(.bslot):not(.tile){border:0!important;border-image:url(assets/kit/bar_cream.webp?v=1) 34 fill/14px/0 stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:7px 14px!important;line-height:1.35}
-html body button.primary:not(.x){border-image-source:url(assets/kit/bar_yellow.webp?v=1)!important}
-html body button.good:not(.x){border-image-source:url(assets/kit/bar_green.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #2f6a2a!important}
-html body button.warn:not(.x){border-image-source:url(assets/kit/bar_red.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #8a2b2b!important}
-html body button.info:not(.x){border-image-source:url(assets/kit/bar_blue.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #2d5f86!important}
-html body .sheet h2{background:none!important;border:0!important;border-image:url(assets/kit/rib_yellow2.webp?v=1) 40 fill/22px/0 stretch!important;box-shadow:none!important;color:#5a3a12!important;text-shadow:none!important}
-html body .bagSlots .bslot{background:url(assets/kit/slot1.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
-html body .bagSlots .bslot.on{background-image:url(assets/kit/slot3.webp?v=1)!important}
-html body button.x{background:url(assets/kit/close.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important}
-html body button.x::before,html body button.x::after{opacity:0!important}
-html body #hud #thumbs .round,html body #hud #topBar .tile{background:url(assets/kit/slot_round.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
-html body #hud #card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/kit/i_bolt.webp?v=1)!important}
-html body #hud #card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/kit/i_apple.webp?v=1)!important}
-html body #hud #card.v2 .bar[data-bar=health] label::before{background-image:url(assets/kit/i_heart.webp?v=1)!important}
-html body #hud #card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/kit/i_smile.webp?v=1)!important}
-/* 🧸 kit 3+4: talk box + toasts = cream plate, tail-less (tools/kit_cut2.py) */
-html body #dlg{background:none!important;border:0!important;border-image:url(assets/kit/c10.webp?v=1) 50 fill/26px/0 stretch!important;box-shadow:none!important;border-radius:0!important;padding:10px 14px 12px 8px!important}
-html body .toast{background:none!important;border:0!important;border-image:url(assets/kit/c10.webp?v=1) 50 fill/20px/0 stretch!important;box-shadow:none!important;border-radius:0!important;padding:4px 8px!important}
 /* 🎨 login page = pure CSS + inline SVG (user ask 10 Dec): no photo, no video, no logo image */
 #login,#login.hasVid{background:#3a2a6b}
 #login::before,#login.hasVid::before{content:none!important;background:none!important}
