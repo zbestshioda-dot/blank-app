@@ -3413,3 +3413,23 @@ html body .toast{background:none!important;border:0!important;border-image:url(a
 #loginHero h1{filter:none!important;-webkit-text-stroke:0!important}
 #loginGo,#startBtn,#createOk{border-image-source:url(assets/kit/bar_yellow.webp?v=1)!important;color:#4a2c10!important}
 #loginGo,#startBtn,#createOk{border-image:none!important;background:linear-gradient(#b5804c 0 48%,#93603a 52%)!important;border:3px solid #5b3a1f!important;border-radius:16px!important;box-shadow:inset 0 2px 0 #d9a873,0 4px 0 #5b3a1f!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10!important}
+/* 🎨 login palette (skill color, ① cream-wood): 60 base cream · 30 card ivory/frames · 10 wood accent on the one main button */
+#login{--c-base:#f6e7c8;--c-2nd:#fff8e8;--c-frame:#c9a46a;--c-acc:#93603a;--c-accDk:#5b3a1f;--c-ink:#4a2c10;--c-soft:#7a5a3a;--c-on-acc:#fff8e8}
+#login #loginHero h1,#login #loginHero .heroTag{color:var(--c-ink)!important}
+#login .box,#loginForm{background:var(--c-2nd)!important;border-color:var(--c-accDk)!important;color:var(--c-ink)}
+#login #loginForm .lfCopy,#login #loginForm .lfFoot,#login #loginForm .lfCopy a{color:var(--c-soft)!important}
+#login #loginGo,#login #startBtn,#login #createOk{background:linear-gradient(#a8724a 0 48%,var(--c-acc) 52%)!important;border-color:var(--c-accDk)!important;color:var(--c-on-acc)!important}
+/* 📐 compact login (10 Dec): whole form fits a phone screen without scrolling */
+#login .heroKicker{display:none!important}
+#login #loginHero h1{font-size:clamp(26px,4.6vw,46px)!important;line-height:1.08!important}
+#login #loginHero .heroTag{font-size:13px!important;margin:2px 0 0!important}
+#login #loginForm{gap:7px!important;padding:12px 14px!important}
+#login #loginForm button{min-height:38px!important;padding:6px 12px!important;font-size:14px!important}
+#login #loginForm .authTabs button{min-height:40px!important}
+#login #loginForm #loginGo{min-height:48px!important;font-size:18px!important}
+#login #loginForm .lfApps button{min-height:44px!important;padding:4px!important;font-size:12px!important}
+#login #loginForm .fld{min-height:44px}#login #loginForm .fld input{padding-top:8px!important;padding-bottom:8px!important}
+#login #loginForm #pinEye{min-height:34px!important;padding:2px 8px!important}
+#login #loginForm .hint,#login #loginForm .lfTip:empty{display:none!important}
+#login #loginForm .lfCopy{font-size:10.5px!important;margin-top:2px!important;line-height:1.4!important}#login #loginForm .lfFoot{font-size:10px!important}
+@media(max-width:860px){#login{gap:6px!important;padding-top:calc(8px + env(safe-area-inset-top))!important}#loginHero{gap:2px!important}}
