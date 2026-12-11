@@ -3820,3 +3820,7 @@ html body.hw #hud #card.v2 .pfp{width:84px!important;height:84px!important;margi
 html body.hw #hud #card.v2 #mePortrait{inset:7px!important;width:70px!important;height:70px!important}
 html body.hw #hud #card.v2 .pfp #meName{font-size:14.5px!important;max-width:108px;bottom:-17px!important}
 #hamMenu img.emi{height:30px;max-width:34px;display:block;margin:0 auto 3px;vertical-align:0}
+/* clock: green numbers + round ends, like the online pill (user 11 Dec) */
+html body.hw #hud #mClock#mClock{border-radius:999px!important;padding:4px 18px 5px!important}
+html body.hw #hud #mClock#mClock #cTime{color:#9be15d!important}
+html body.hw #hud #mClock#mClock #cDate{color:#c9eeb0!important}
