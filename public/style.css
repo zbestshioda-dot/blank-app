@@ -3727,3 +3727,35 @@ html body.hw #hud #actBtn#actBtn.run{filter:drop-shadow(0 0 8px #ffd46a) brightn
 /* joystick: soft wood-tone ring + the wooden knob */
 html body.hw #hud #stick{background:radial-gradient(rgba(78,48,20,.12),rgba(78,48,20,.3))!important;border:4px solid rgba(160,104,52,.8)!important;box-shadow:0 0 0 2px rgba(78,48,20,.55),inset 0 0 0 2px rgba(78,48,20,.45)!important}
 html body.hw #hud #stick i{background:url(assets/hudw/knob.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:0 3px 3px rgba(22,11,2,.35)!important}
+/* 🪵 Wood panels (tools/panel_wood.py → hudw/frame.webp: corners as drawn, beams/posts repeated, never stretched).
+   border-image, not ::before, because the sheet scrolls: the frame stays put while the list moves */
+html body.hw .sheet{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;
+  border-radius:0!important;box-shadow:none!important;padding-inline:14px!important;padding-top:12px!important;background-clip:padding-box!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))!important}
+html body.hw .sheet h2,html body.hw #dlg .dlgName{border:0 solid transparent!important;border-width:0 18px!important;border-image:url(assets/hudw/title.webp?v=1) 0 40 fill / 0 18px stretch!important;background:none!important;box-shadow:none!important;
+  color:var(--hw-cream)!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #3a200a,0 0 3px #3a200a!important}
+html body.hw .sheet h2 small,html body.hw .sheet h2 .bagCnt{background:#fff3d6!important;color:var(--hw-ink)!important;text-shadow:none!important}
+html body.hw button.x{background:url(assets/hudw/x.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.4))}
+html body.hw button.x::before,html body.hw button.x::after{opacity:0}
+html body.hw .bagCats .bcat{border:0 solid transparent!important;border-width:0 12px!important;padding-inline:2px!important;border-image:url(assets/hudw/tab_off.webp?v=1) 0 28 fill / 0 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important}
+html body.hw .bagCats .bcat.on{border-image-source:url(assets/hudw/tab_on.webp?v=1)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
+html body.hw .bagSlots .bslot{background:url(assets/hudw/slot.webp?v=1) center/100% 100% no-repeat!important;border-color:transparent!important;border-radius:4px!important;box-shadow:none!important}
+html body.hw .bagSlots .bslot.on{background-image:url(assets/hudw/slot_on.webp?v=1)!important}
+/* 🪵 wood controls inside panels (tools/btn_wood.py): text fields, the main button, sort chips, check boxes, the hamburger menu */
+html body.hw .sheet input[type=search],html body.hw .sheet input[type=text],html body.hw .sheet input:not([type]),html body.hw .sheet input[type=number],html body.hw .sheet textarea{
+  border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=1) 26 34 26 34 fill / 12px 16px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-ink)!important;padding:4px 6px!important}
+html body.hw .sheet button.primary,html body.hw .sheet .primary:is(button,a){border:0 solid transparent!important;border-width:0 14px!important;border-image:url(assets/hudw/b_red.webp?v=1) 0 30 fill / 0 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;
+  color:#fff6e0!important;text-shadow:0 1px 0 #5a1a06,0 0 3px #5a1a06!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.35))}
+html body.hw .sheet button.primary:active{filter:brightness(.9)}
+html body.hw .bagBar button{border:0 solid transparent!important;border-width:0 12px!important;border-image:url(assets/hudw/tab_off.webp?v=1) 0 28 fill / 0 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important;filter:none}
+html body.hw .bagBar button.primary{border-image-source:url(assets/hudw/tab_on.webp?v=1)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
+html body.hw .bagSlots{background:rgba(120,78,36,.12)!important;border:2px solid #b07a42!important;border-radius:8px!important;box-shadow:inset 0 2px 4px rgba(78,48,20,.25)!important}
+html body.hw .bagDet{border-color:#b07a42!important;box-shadow:none!important}
+html body.hw .sheet input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;margin:0 4px 0 0;border:0!important;background:url(assets/hudw/cb.webp?v=1) center/contain no-repeat!important;vertical-align:middle;cursor:pointer}
+html body.hw .sheet input[type=checkbox]:checked{background-image:url(assets/hudw/cb_on.webp?v=1)!important}
+/* hamburger menu: wood frame, square wooden tiles */
+html body.hw #hamMenu{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;background:#fbf0d6!important;background-clip:padding-box!important;border-radius:0!important;padding:14px!important;box-shadow:none!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))}
+html body.hw #hamMenu button{border:0 solid transparent!important;border-width:7px!important;padding:2px!important;border-image:url(assets/hudw/sq.webp?v=1) 26 fill / 10px / 3px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
+html body.hw #hamMenu button:active{border-image-source:url(assets/hudw/sq_down.webp?v=1)!important}
+/* quest box inside lines: brown ink, not black */
+html body.hw #hud #card.v2 #qBox *{border-color:#9a6634!important}
+html body.hw #hamMenu button *{color:var(--hw-cream)!important}
