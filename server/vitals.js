@@ -8,9 +8,12 @@ function pin(a) {
   if (OFF.happy) a.happy = 100;
   return a;
 }
+// food: with hunger off, what used to fill you up gives energy instead (user ask 12 Dec), half as much (1 hunger = 0.5 energy)
+const FOOD_E = 0.5;
+const foodEnergy = e => OFF.hunger ? Math.round((e?.hunger || 0) * FOOD_E) : 0;
 // what eating gave, for the toast: only the stats that still exist
 function eatTxt(e) {
   if (!e) return '';
-  return [!OFF.hunger && e.hunger && `อิ่ม +${e.hunger}`, e.energy && `พลัง +${e.energy}`, e.health && `เลือด +${e.health}`, !OFF.happy && e.happy && `สุข +${e.happy}`].filter(Boolean).join(' · ');
+  return [!OFF.hunger && e.hunger && `อิ่ม +${e.hunger}`, ((e.energy || 0) + foodEnergy(e)) && `พลัง +${(e.energy || 0) + foodEnergy(e)}`, e.health && `เลือด +${e.health}`, !OFF.happy && e.happy && `สุข +${e.happy}`].filter(Boolean).join(' · ');
 }
-module.exports = { OFF, pin, eatTxt };
+module.exports = { OFF, FOOD_E, foodEnergy, pin, eatTxt };

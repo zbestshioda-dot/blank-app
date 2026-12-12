@@ -1678,7 +1678,8 @@ const itemRow = (id, right, sub = '', eat) => { const it = G.items[id], et = eat
 const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
 const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
-const eatText = e => [e.energy && `⚡+${e.energy}`, e.health && `❤️+${e.health}`].filter(Boolean).join(' ');
+const foodE = e => (e?.energy || 0) + Math.round((e?.hunger || 0) * (G?.foodE || 0));   // 🍗 hunger off: food gives energy (server/vitals.js)
+const eatText = e => [foodE(e) && `⚡+${foodE(e)}`, e.health && `❤️+${e.health}`].filter(Boolean).join(' ');
 let chatTab = 'all', worldAt = 0, godTab = 'quick';
 // world chat: one line every 3 seconds. Too soon -> say so and keep what was typed, so nothing is lost
 function worldOk(ch) {
