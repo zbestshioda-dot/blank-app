@@ -3827,15 +3827,6 @@ html body.hw #hud #mClock#mClock #cDate{color:#c9eeb0!important}
 /* ===== 11 Dec review fixes ===== */
 /* (4) the three quest strips are ONE board: quest box on top, chapter + quest line as rows under it */
 html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{align-self:stretch!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}
-html body.hw #hud #card.v2:has(#msLine:not(.hidden)) #qBox,html body.hw #hud #card.v2:has(#qline:not(.hidden)) #qBox{
-  border-bottom-width:0!important;border-image-width:19px 19px 0 19px!important;border-image-outset:9px 8px 0 9px!important;margin-bottom:0!important;padding-bottom:4px!important;border-radius:0!important}
-html body.hw #hud #card.v2 #msLine:not(.hidden),html body.hw #hud #card.v2 #qline:not(.hidden){
-  border-top-width:0!important;border-image-width:0 19px 19px 19px!important;border-image-outset:0 8px 8px 9px!important;margin-top:0!important;border-radius:0!important}
-html body.hw #hud #card.v2:has(#qline:not(.hidden)) #msLine:not(.hidden){border-bottom-width:0!important;border-image-width:0 19px 0 19px!important;border-image-outset:0 8px 0 9px!important;margin-bottom:0!important}
-html body.hw #hud #card.v2:has(#msLine:not(.hidden)) #qBox::after,html body.hw #hud #card.v2:has(#qline:not(.hidden)) #qBox::after,
-html body.hw #hud #card.v2:has(#qline:not(.hidden)) #msLine::after{display:none!important}
-html body.hw #hud #card.v2 #msLine#msLine::before,html body.hw #hud #card.v2 #qline#qline::before{
-  left:6px!important;right:6px!important;top:0!important;width:auto!important;height:1px!important;background:repeating-linear-gradient(90deg,rgba(78,48,20,.4) 0 6px,transparent 6px 11px)!important}
 /* (5) quest head on one line */
 html body.hw #hud #card.v2 #qBox .qHead{flex-wrap:nowrap!important;white-space:nowrap;gap:6px}
 html body.hw #hud #card.v2 #qBox .qHead>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
@@ -3952,10 +3943,6 @@ html body.hw #hud #card.v2 .sInfo .bar em{position:absolute!important;right:9px;
 html body.hw #hud #card.v2 .sInfo #jx label{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 html body.hw #hud #card.v2 .sInfo #jx #jxL{overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* folded story line: keep the chapter title on its row (no lonely book icon) */
-html body.hw #hud #card.v2>#msLine.fold span{display:block!important;min-width:0;overflow:hidden;flex:1}
-html body.hw #hud #card.v2>#msLine.fold em{display:none!important}
-html body.hw #hud #card.v2>#msLine.fold b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.hw #hud #card.v2>#msLine.fold{padding-top:3px!important;padding-bottom:3px!important}
 /* a bought profile frame replaces the wood ring (never both) */
 html body.hw #hud #card.v2 .pfp.hasFrame::after{display:none!important}
 /* long names: smaller letters instead of "..." */
@@ -3984,3 +3971,14 @@ html body.hw #panel.phMode .sheet{outline:0!important}
 html body.hw #panel#panel#panel .phone input.phSearch{border:1px solid rgba(255,255,255,.55)!important;border-image:none!important;border-radius:999px!important;background:rgba(255,255,255,.38)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 1px 3px rgba(40,20,10,.18)!important;color:#3b2410!important;padding:6px 14px!important;min-height:0!important;font-size:13px!important}
 html body.hw #panel#panel#panel .phone input.phSearch::placeholder{color:rgba(59,36,16,.7)}
 html body.hw #panel#panel#panel .phone :is(.phSearch)::before,html body.hw #panel#panel#panel .phone :is(.phSearch)::after{display:none}
+/* ===== 12 Dec: daily quests + story line are icon tiles under the profile (user-set) ===== */
+html body.hw #hud #card.v2>:is(#msLine,#qline):not(.hidden){display:flex!important;align-items:center;justify-content:center;align-self:flex-start!important;width:44px!important;height:44px!important;min-height:0!important;max-width:none!important;padding:0!important;margin:6px 0 0!important;
+  border:0 solid transparent!important;border-image:url(assets/hudw/p_sq.webp?v=3) 50 fill / 11px round!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.45));font-size:0!important;line-height:0!important;overflow:visible!important;cursor:pointer}
+html body.hw #hud #card.v2>:is(#msLine,#qline)::before,html body.hw #hud #card.v2>:is(#msLine,#qline)::after{display:none!important}
+html body.hw #hud #card.v2>#msLine>:not(i),html body.hw #hud #card.v2>#msLine>i>:not(img){display:none!important}
+html body.hw #hud #card.v2>#msLine>i{display:block!important;font-size:0!important;margin:0!important;width:auto!important;height:auto!important;background:none!important}
+html body.hw #hud #card#card.v2>:is(#msLine,#qline) img.emi{display:block!important;height:28px!important;width:28px!important;min-width:28px!important;max-width:none!important;object-fit:contain;margin:0!important}
+html body.hw #hud #card.v2>#qline img.emi~img.emi{display:none!important}
+/* side by side: the daily-quest tile sits right of the story tile */
+html body.hw #hud #card.v2>#msLine:not(.hidden)+#qline:not(.hidden){margin:-44px 0 0 52px!important}
+html body.hw #hud #card.v2>#qline.done{opacity:.6}

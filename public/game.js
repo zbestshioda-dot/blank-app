@@ -1770,7 +1770,7 @@ function paintHud() {
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
   if (!nbCount) $('#meMoney').textContent = me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US'); $('#meGems').textContent = me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US');
-  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
+  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.title = d === 3 ? 'เควสต์ครบแล้ว' : `เควสต์ ${d}/3`; ql.classList.toggle('done', d === 3); ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();
   { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.textContent !== t) { e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; e.dataset.tier = v >= 500 ? 'gold' : v > 0 ? 'good' : v < 0 ? 'bad' : 'zero'; } }
@@ -8771,7 +8771,7 @@ function msHud() {
 }
 $('#msLine')?.addEventListener('click', e => {
   e.stopPropagation(); FX.play('click'); const el = $('#msLine');
-  if (e.target.closest('.msFold') || el.classList.contains('fold')) { const f = el.classList.toggle('fold'); try { localStorage.setItem('lt_ms_fold', f ? '1' : ''); } catch { } return; }   // ‹ หุบ / แตะ 📖 เพื่อขยาย
+  if (!document.body.classList.contains('hw') && (e.target.closest('.msFold') || el.classList.contains('fold'))) { const f = el.classList.toggle('fold'); try { localStorage.setItem('lt_ms_fold', f ? '1' : ''); } catch { } return; }   // ‹ หุบ / แตะ 📖 เพื่อขยาย
   const st = MSV?.step, f = st?.npc && folkById(st.npc);   // 📍 a step with a place/person: walk there by itself (the panel only when there's nowhere to go)
   if (st && !MSV.end && st.k !== 'scene' && st.k !== 'choice') {
     const g0 = guide; if (st.nav) setGuide(st.nav, false, true); else if (f && f.npc != null) FN.folkGo({ id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name });
@@ -9849,6 +9849,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12qicons', d: '12 ธ.ค.', items: ['📖 เควสต์รายวันกับเนื้อเรื่องใต้โปรไฟล์ เหลือแค่ไอคอน แตะเปิดได้เลย จอโล่งขึ้น'] },
   { v: '2026-12-12phoneicons', d: '12 ธ.ค.', items: ['📱 ไอคอนแอปในมือถือวาดใหม่ทั้งชุด 22 แอป บนแผ่นกระดาษเดียวกัน', '🔤 ชื่อแอปไม่ถูกตัดแล้ว · ช่องค้นหาแอปเป็นกระจกใสแบบมือถือจริง'] },
   { v: '2026-12-12hudphone', d: '12 ธ.ค.', items: ['📊 หลอดพลัง/อิ่ม/เลือด/สุข ยาวขึ้น ตัวเลขอยู่ในหลอด ไม่บีบจนสั้นบนมือถือจอแคบ', '💼 ปุ่มกลับไปที่ทำงานเป็นป้ายไม้ · ปุ่ม God/บิน เป็นไม้เข้าธีม', '📖 ย่อเนื้อเรื่องแล้วยังเห็นชื่อบท · กรอบโปรไฟล์ที่ซื้อแสดงแทนวงไม้'] },
   { v: '2026-12-12pfpring', d: '12 ธ.ค.', items: ['🖼️ รูปตัวละครบนจอ: วงไม้มีดอกไม้ ป้ายชื่อไม้แยกชิ้นอยู่ด้านล่าง', '😇 ป้ายค่าความดีเป็นแผ่นไม้ตามสี: ไม้ (0) เขียว (ดี) ทอง (ดีมาก) แดง (ร้าย)'] },
