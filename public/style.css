@@ -3989,3 +3989,32 @@ html body.hw #hud #cbOpen#cbOpen:active{transform:translateY(1px);box-shadow:non
 img.emi,img.hudI,#thumbs .round>span:first-child,.bslot :is(img,canvas),.item .em :is(img,canvas),.bagDet :is(img,canvas),img.rodI,canvas.fspr,#topBar .tile img,#phoneBtn img{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
 .phApp i.pi,.phApp.em i.pi{position:relative;background:linear-gradient(#fff8e6,#f0dcb0)!important}
 .phApp i.pi::after{content:'';position:absolute;inset:10%;background:var(--pi) center/contain no-repeat;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
+/* 🖼️ photo crop on a short (landscape) screen: picture left, buttons right, so "use this photo" is always on screen (bug 12 Dec) */
+@media (orientation:landscape) and (max-height:560px){
+  #crop .sheet{width:min(680px,100%)!important;max-height:96dvh;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr auto;column-gap:14px;align-content:start}
+  #crop .sheet>h2,#crop .sheet>.sub{grid-column:2}
+  #crop .sheet{position:relative}#crop .sheet>#cropX{position:absolute!important;right:8px;top:8px;grid-column:auto}
+  #cropCv{grid-column:1;grid-row:1/span 4;width:min(300px,calc(96dvh - 60px))!important;margin:4px 0!important}
+  #crop .cropZ,#crop .col2{grid-column:2}
+  #crop .col2{align-self:end}
+}
+/* the crop buttons sit side by side (the wood theme stacked them) */
+#crop .col2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+/* ===== 12 Dec: HUD clean-up (user-set) ===== */
+/* the long daily-quest board is gone (daily quests = the scroll tile); the box stays only for the starter list / town guide / a job tip */
+html body.hw #hud #card.v2 #qBox:not(.nb):not(.hasJt):not(:has(#jobLine:not(.hidden))):not(:has(#coopLine:not(.hidden))){display:none!important}
+/* the three round buttons top-right: bigger discs, same-size pictures inside */
+html body.hw #hud #topBar .tile{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center}
+html body.hw #hud #topBar #phoneBtn img{width:28px!important;height:28px!important}
+html body.hw #hud #topBar .tile b.q,html body.hw #hud #topBar .tile b.q img.emi{width:auto!important;height:28px!important;max-width:32px!important;font-size:0}
+html body.hw #hud #topBar .tile b.q img.emi{height:26px!important}
+/* bottom HUD buttons: pictures only, no words under them */
+html body.hw #hud #thumbs .round:not(#godBtn) small,html body.hw #hud #actBtn#actBtn small{display:none!important}
+html body.hw #hud #thumbs .round>span:first-child{margin:0 auto!important}
+/* a button with no drawn picture yet keeps its word (never a blank disc) */
+html body.hw #hud #thumbs .round:not(#rideBtn):not(:has(>span:first-child img)) small{display:block!important}
+html body.hw #docBack[style*="important"]{margin-left:0!important}
+/* status chips under EXP: readable cream pills with dark ink (they were brown on brown · 12 Dec) */
+html body.hw #hud #card.v2 #dzChips .chip,html body.hw #hud #card.v2 #statusBox .chip{background:#fff6dc!important;border:1.5px solid #9a6a36!important;border-radius:999px!important;color:#3b2410!important;text-shadow:none!important;box-shadow:0 1px 0 rgba(60,30,8,.35)!important;font-weight:700!important;padding:1px 7px!important}
+html body.hw #hud #card.v2 #dzChips .chip.buff{background:#e9f7d6!important;border-color:#5f8f2e!important;color:#2b4a10!important}
+html body.hw #hud #card.v2 #dzChips .chip.bad{background:#ffe1d6!important;border-color:#b5482a!important;color:#6a1a08!important}

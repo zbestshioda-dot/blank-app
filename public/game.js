@@ -1713,7 +1713,7 @@ function paintQuestBox() {
   { const t = tgr ? '📘 คู่มือเมือง' : '📜 เควสต์วันนี้', hd = $('#qBox .qHead span'); if (hd && hd.textContent !== t) { hd.textContent = t; box.dataset.h = ''; } }
   if (!q) return;
   const jt = me.jobTip ? `<div class="qRow cur"><i>💼</i><span>${esc(me.jobTip)}</span></div>` : '';
-  const done = q.list.filter(x => x.done).length; $('#qBox').classList.toggle('qDone', !tgr && !jt && done === 3); $('#qCount').textContent = tgr ? `${me.tg.c + 1}/${G.tguide.ch.length}` : `${done}/3`;
+  const done = q.list.filter(x => x.done).length; $('#qBox').classList.toggle('qDone', !tgr && !jt && done === 3); $('#qBox').classList.toggle('hasJt', !!jt); $('#qCount').textContent = tgr ? `${me.tg.c + 1}/${G.tguide.ch.length}` : `${done}/3`;
   const first = tgr ? -1 : q.list.findIndex(x => !x.done);
   const html = tgr + jt + q.list.map((x, i) => {
     const tgt = x.type === 'earn' ? CAREER_TARGET[me.career] : questTgt(x.type);
@@ -1941,12 +1941,13 @@ function pinMine(c) {   // 📍 cancel-guide floats over your head (above the ti
   const m = P.get(myId), nx = $('#navX'), db = $('#docBack'); if (!m) return;
   const x = Math.round(m.rx * TS - c.x) + 'px';
   if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
-  if (!db.classList.contains('hidden')) {   // 💼 back-to-work sits under the status card (beside the folded 📖 if that is the last thing there), never over the quests
+  if (!db.classList.contains('hidden') && db.style.getPropertyPriority('left') !== 'important') {   // (dragged by the player: stays where they put it) 💼 back-to-work sits under the status card (beside the folded 📖 if that is the last thing there), never over the quests
     const cd = $('#card'), cr = cd.getBoundingClientRect(), last = [...cd.children].filter(e => e.offsetParent && e.offsetHeight).pop(), lr = last?.getBoundingClientRect(), hr = $('#hud').getBoundingClientRect();
     const side = lr && lr.width < 90 && lr.bottom >= cr.bottom - 2, L = side ? lr.right + 8 : cr.left, T = side ? lr.top + (lr.height - db.offsetHeight) / 2 : cr.bottom + 6;
     const l = Math.round(L - hr.left) + 'px', t = Math.round(T - hr.top) + 'px'; if (db.style.left !== l) db.style.left = l; if (db.style.top !== t) { db.style.top = t; placeLog(); }
   }
 }
+makeDrag($('#docBack'), 'lt_docb');   // 💼 drag it anywhere (user-set 12 Dec); a tap still walks you to work
 $('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
 // fullscreen / landscape (Android Chrome & desktop; iOS only via "Add to Home Screen" + the manifest)
@@ -3142,6 +3143,11 @@ function draw(t) {
   if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = glowImg('255,205,130', TS * 2.4), pulse = .3 + Math.sin(t / 900) * .03;
     for (const f of roomFurniture) if (f[3] !== 'ghost' && /lamp|lantern|candle|chandel/.test(f[0]) && vis(f[1], f[2], 4)) glowAt(lg, f[1] * TS + X, (f[2] - 1.1) * TS + Y, pulse);
+    ctx.restore();
+  }
+  else if (night > .15) {   // 🌙 garden lamps / lanterns in yards light up after dark too (bug 12 Dec: only indoor ones did)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = glowImg('255,205,130', TS * 2.6), pulse = Math.min(1, night / .55) * (.36 + Math.sin(t / 900) * .03);
+    for (const f of roomFurniture) if (f[3] !== 'ghost' && /lamp|lantern|candle|chandel|xh_hlmp/.test(f[0]) && vis(f[1], f[2], 4)) glowAt(lg, f[1] * TS + X, (f[2] - 1.1) * TS + Y, pulse);
     ctx.restore();
   }
   if (myRoom?.rk === 'bar') drawBarFx(myRoom, X, Y, t);
@@ -9855,6 +9861,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12bugfix1', d: '12 ธ.ค.', items: ['🛠️ แก้: ค้นหาของในกระเป๋าพิมพ์แล้วไม่กรอง · ฉายามหาเศรษฐีไม่ขยับ · เสาไฟสวนไม่สว่างตอนกลางคืน', '🖼️ เปลี่ยนรูปจากอัลบั้มตอนจอแนวนอน ปุ่มใช้รูปนี้ไม่ตกขอบจอแล้ว', '🧭 HUD โล่งขึ้น: เอาแถบเควสต์ยาวออก ปุ่มขวาบนใหญ่ขึ้น ปุ่มล่างเหลือแต่รูป · ลากปุ่มกลับไปที่ทำงานได้', '🟢 จำนวนออนไลน์นับเฉพาะคนจริง · ป้ายสถานะใต้ EXP อ่านชัดขึ้น'] },
   { v: '2026-12-12whitetxt', d: '12 ธ.ค.', items: ['📘 lifebook กลับมาเป็นสีฟ้า-ขาวแบบเดิม', '🕒 ตัวเลขนาฬิกากับปุ่มแชทตอนพับเป็นตัวหนังสือสีขาว อ่านง่ายขึ้น'] },
   { v: '2026-12-12norclick', d: '12 ธ.ค.', items: ['🖱️ คลิกขวา/กดค้างในเกมไม่มีเมนูเด้งแล้ว (ช่องพิมพ์ยังคัดลอก-วางได้)'] },
   { v: '2026-12-12qicons', d: '12 ธ.ค.', items: ['📖 เควสต์รายวันกับเนื้อเรื่องใต้โปรไฟล์ เหลือแค่ไอคอน แตะเปิดได้เลย จอโล่งขึ้น', '🎒 ของในกระเป๋าที่เคยเป็นช่องว่าง (มะเขือเทศ นม ไข่ ฟักทอง ไม้ ฯลฯ) มีรูปแล้ว', '🔍 ช่องค้นหาไม่มีรอยต่อกลางแผ่นแล้ว · ไอคอนทุกชิ้นมีเงาใต้ · ปุ่มแชทตอนพับสีเดียวกับป้ายออนไลน์'] },
@@ -11091,7 +11098,7 @@ function renderPanel(p) {
         setTimeout(() => { const g = document.querySelector('.bagSlots'), f = g?.querySelector('.bslot:not(.pfHide)'); if (f?.offsetHeight) g.style.maxHeight = (f.offsetHeight * 5 + 4 * 4 + 14) + 'px'; }, 0);   // the item grid shows 5 rows, scroll for more
         const eggNote = nbEggWaiting() ? (() => { const left = Math.max(0, nextThaiMidnight() - Date.now() - clockOff), h = Math.floor(left / 36e5), mm = Math.floor(left / 6e4) % 60; return `<div class="setRow nbEggRow"><span><b>ไข่รอฟัก</b><small>ฟักพรุ่งนี้ (อีก ${h}:${String(mm).padStart(2, '0')} ชม.) เข้าเกมพรุ่งนี้แล้วได้สัตว์เลี้ยงเลย</small></span>${nbImg(left < 3 * 36e5 ? 'egg_crack' : 'egg', 52)}</div>`; })() : '';
         return `<h2>🎒 กระเป๋า <small class="bagCnt">${ents.length} อย่าง · มูลค่า ${money(totalV)}</small></h2>${eggNote}
-          <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" oninput="panel.bq=this.value;refreshPanel(true)"><div class="bagSlots">${slots || (panel.bq ? `<div class="bagEmpty">ไม่เจอของที่ค้นหา</div>` : `<div class="bagEmpty">🎒 กระเป๋ายังว่าง<br><small>ตกปลา ปลูกผัก หรือซื้อของในร้าน ของจะมาอยู่ตรงนี้</small></div>`)}</div><div class="bagBar"><span>เรียง</span>${sorts}</div></div><div class="bagDet">${det}</div></div>`;
+          <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" ><div class="bagSlots">${slots || (panel.bq ? `<div class="bagEmpty">ไม่เจอของที่ค้นหา</div>` : `<div class="bagEmpty">🎒 กระเป๋ายังว่าง<br><small>ตกปลา ปลูกผัก หรือซื้อของในร้าน ของจะมาอยู่ตรงนี้</small></div>`)}</div><div class="bagBar"><span>เรียง</span>${sorts}</div></div><div class="bagDet">${det}</div></div>`;
       }
       return `<h2>👗 ตู้เสื้อผ้า</h2>
         <div class="secT">👕 ชุด</div>
@@ -11864,6 +11871,12 @@ function phFind(q) {
 }
 setInterval(() => { const b = document.querySelector('.phScr.home .evBan'); if (!b || b.matches(':hover') || b.children.length < 2) return; const w = b.clientWidth, n = Math.round(b.scrollLeft / Math.max(1, w)) + 1; b.scrollTo({ left: n >= b.children.length ? 0 : n * w, behavior: 'smooth' }); }, 5000);   // the event cards rotate
 // 📱 drawn app icons (12 Dec sheet, tools/phone_icons.py): app name -> assets/phapp/<file>.webp
+// 🎒 bag search: typing filters the bag (the old inline oninput could not reach the game's code, so nothing happened · bug 12 Dec)
+document.addEventListener('input', e => {
+  if (e.target.id !== 'bagSrch' || panel?.kind !== 'bag') return;
+  const v = e.target.value, at = e.target.selectionStart; panel.bq = v; refreshPanel(true);
+  const n = document.getElementById('bagSrch'); if (n && n !== e.target) { n.focus(); try { n.setSelectionRange(at, at); } catch { } }
+});
 const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'แผงลอย': 'stall', 'บิล': 'bill', 'หุ้น': 'stock', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote',
   'ชาวเมือง': 'town', 'คู่รัก': 'couple', 'แก๊ง': 'gang', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards', 'ตั๋วสาย 99': 'bus99', 'ดูโฆษณา': 'ads', 'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'God': 'god',
   'แชท': 'hud/chat', 'สมุดชีวิต': 'hud/book', 'ตลาดกลาง': 'hud/coin', 'เฟอร์นิเจอร์': 'hud/wardrobe', 'แจ้งบั๊ก': 'hud/bug', 'ชวนเพื่อน': 'hud/invite', 'อัปเดต': 'hud/update', 'การเงิน': 'hud/money' };   // not on the sheet: the HUD icon set

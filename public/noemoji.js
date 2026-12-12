@@ -31,7 +31,8 @@
     '📖': 'book', '📕': 'book', '🙏': 'welcome', '💬': 'chat', '🪽': 'run', '📱': 'phone', '☰': 'menu', '👁': 'eye', '😂': 'laugh', '😆': 'laugh',
     '😄': 'laugh', '😌': 'rest', '🚕': 'taxi', '🎒': 'bag', '🗑': 'trash', '🪙': 'coin', '💰': 'coin',
     '🆕': 'update', '👗': 'wardrobe', '🐾': 'pet', '⚙': 'settings', '💸': 'money', '🐞': 'bug', '🤝': 'invite',
-    '🔄': 'update', '♻': 'update', '📞': 'phone', '📦': 'wardrobe', '✖': 'close', '📍': 'run' };
+    '🔄': 'update', '♻': 'update', '📞': 'phone', '📦': 'wardrobe', '✖': 'close', '📍': 'run',
+    '🎁': 'phapp/rewards.webp?v=1', '📰': 'bld/i_news.webp', '🚌': 'phapp/bus99.webp?v=1', '🏮': 'bld/i_lantern.webp', '🎟': 'phapp/bus99.webp?v=1', '⭐': 'kit/i_star.webp' };   // a value with '/' = any picture under assets/
   const IRE = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'u'), ISPLIT = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'gu');
   const NOIMG = /^(OPTION|SELECT|TEXTAREA|TITLE)$/;
   const fixText = n => {
@@ -41,7 +42,7 @@
     if (p && p.nodeType === 1 && !NOIMG.test(p.tagName) && !p.isContentEditable && IRE.test(v)) {
       const f = document.createDocumentFragment();
       v.split(ISPLIT).forEach((t, i) => {
-        if (i % 2) { const im = document.createElement('img'); im.className = 'emi'; im.alt = ''; im.draggable = false; im.src = 'assets/hud/' + ICO[t] + '.webp?v=2'; f.appendChild(im); }
+        if (i % 2) { const im = document.createElement('img'); im.className = 'emi'; im.alt = ''; im.draggable = false; im.src = ICO[t].includes('/') ? 'assets/' + ICO[t] : 'assets/hud/' + ICO[t] + '.webp?v=2'; f.appendChild(im); }
         else { t = strip(t); if (t) f.appendChild(document.createTextNode(t)); }
       });
       return p.replaceChild(f, n);
