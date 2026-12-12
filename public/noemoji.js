@@ -27,7 +27,8 @@
   const ICO = { '💎': 'gem', '⚡': 'energy', '❤': 'heart', '🍚': 'rice', '😊': 'smile', '🙂': 'smile', '👽': 'alien', '🥣': 'bowl', '📜': 'scroll',
     '📖': 'book', '📕': 'book', '🙏': 'welcome', '💬': 'chat', '🪽': 'run', '📱': 'phone', '☰': 'menu', '👁': 'eye', '😂': 'laugh', '😆': 'laugh',
     '😄': 'laugh', '😌': 'rest', '🚕': 'taxi', '🎒': 'bag', '🗑': 'trash', '🪙': 'coin', '💰': 'coin',
-    '🆕': 'update', '👗': 'wardrobe', '🐾': 'pet', '⚙': 'settings', '💸': 'money', '🐞': 'bug', '🤝': 'invite' };
+    '🆕': 'update', '👗': 'wardrobe', '🐾': 'pet', '⚙': 'settings', '💸': 'money', '🐞': 'bug', '🤝': 'invite',
+    '🔄': 'update', '♻': 'update', '📞': 'phone', '📦': 'wardrobe', '✖': 'close', '📍': 'run' };
   const IRE = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'u'), ISPLIT = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'gu');
   const NOIMG = /^(OPTION|SELECT|TEXTAREA|TITLE)$/;
   const fixText = n => {

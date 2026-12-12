@@ -3704,10 +3704,10 @@ html body #loadScr .ldwLogo{container-type:inline-size}html body #loadScr .ldwLo
 .hw{--hw-ink:#4e3014;--hw-cream:#fff6e0}
 /* boxes: the vine plank frame (border only) */
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
-  border:11px solid transparent!important;border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 / 11px / 4px 3px stretch!important;background-clip:padding-box!important;border-radius:2px!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.45))}
+  border:11px solid transparent!important;border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 / 11px / 4px 3px round!important;background-clip:padding-box!important;border-radius:2px!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.45))}
 /* stat bars: empty wood trough, the fill sits in its channel */
 html body.hw #hud #card.v2 .sInfo .bar s{height:15px!important;padding:4px 6px!important;box-sizing:border-box;border:0!important;border-radius:0!important;
-  background:url(assets/hudw/bar.webp?v=1) center/100% 100% no-repeat!important;overflow:visible!important}
+  background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=2) 14 16 fill / 4px 5px round!important;overflow:visible!important}
 html body.hw #hud #card.v2 .sInfo .bar u{height:100%!important;border-radius:3px!important}
 /* portrait: wooden ring over the face, the name sits on its plank */
 html body.hw #hud #card.v2 .pfp::after{content:'';position:absolute;left:50%;top:-6%;width:116%;aspect-ratio:208/232;transform:translateX(-50%);background:url(assets/hudw/ring.webp?v=1) top/100% auto no-repeat;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 2px rgba(22,11,2,.45))}
@@ -3715,7 +3715,7 @@ html body.hw #hud #card.v2 #mePortrait{border:0!important;box-shadow:none!import
 html body.hw #hud #card.v2 .pfp #meName{background:none!important;border:0!important;box-shadow:none!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #3a200a,0 0 3px #3a200a!important;z-index:5}
 /* clock on the paper plaque */
 /* minimap: square vine frame laid outside the map (outset, nothing moves) */
-html body.hw #hud #miniWrap{border:6px solid transparent!important;border-image:url(assets/hudw/square.webp?v=1) 44 / 14px / 9px stretch!important;border-radius:0!important;box-shadow:none!important;background-clip:padding-box!important}
+html body.hw #hud #miniWrap{border:6px solid transparent!important;border-image:url(assets/hudw/square.webp?v=2) 44 / 14px / 9px round!important;border-radius:0!important;box-shadow:none!important;background-clip:padding-box!important}
 /* round buttons: plain wooden disc, the icon stays on top */
 html body.hw #hud #thumbs .round,html body.hw #hud #topBar .tile,html body.hw #hud #mailFab,html body.hw #eyeBtn,html body.hw #hud #hamBtn{background:url(assets/hudw/disc.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.4))}
 html body.hw #hud #thumbs .round small,html body.hw #hud #topBar .tile i{color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606,0 0 1px #2a1606!important}
@@ -3729,30 +3729,30 @@ html body.hw #hud #stick i{background:url(assets/hudw/knob.webp?v=1) center/cont
    border-image, not ::before, because the sheet scrolls: the frame stays put while the list moves */
 html body.hw .sheet{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;
   border-radius:0!important;box-shadow:none!important;padding-inline:14px!important;padding-top:12px!important;background-clip:padding-box!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))!important}
-html body.hw .sheet h2,html body.hw #dlg .dlgName{border:0 solid transparent!important;border-width:0 18px!important;border-image:url(assets/hudw/title.webp?v=1) 0 40 fill / 0 18px stretch!important;background:none!important;box-shadow:none!important;
+html body.hw .sheet h2,html body.hw #dlg .dlgName{border:0 solid transparent!important;border-width:0 18px!important;border-image:url(assets/hudw/title.webp?v=2) 0 40 fill / 0 18px round!important;background:none!important;box-shadow:none!important;
   color:var(--hw-cream)!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #3a200a,0 0 3px #3a200a!important}
 html body.hw .sheet h2 small,html body.hw .sheet h2 .bagCnt{background:#fff3d6!important;color:var(--hw-ink)!important;text-shadow:none!important}
 html body.hw button.x{background:url(assets/hudw/x.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.4))}
 html body.hw button.x::before,html body.hw button.x::after{opacity:0}
-html body.hw .bagCats .bcat{border:0 solid transparent!important;border-width:0 12px!important;padding-inline:2px!important;border-image:url(assets/hudw/tab_off.webp?v=1) 0 28 fill / 0 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important}
-html body.hw .bagCats .bcat.on{border-image-source:url(assets/hudw/tab_on.webp?v=1)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
-html body.hw .bagSlots .bslot{background:url(assets/hudw/slot.webp?v=1) center/100% 100% no-repeat!important;border-color:transparent!important;border-radius:4px!important;box-shadow:none!important}
-html body.hw .bagSlots .bslot.on{background-image:url(assets/hudw/slot_on.webp?v=1)!important}
+html body.hw .bagCats .bcat{border:0 solid transparent!important;border-width:0 12px!important;padding-inline:2px!important;border-image:url(assets/hudw/tab_off.webp?v=2) 0 28 fill / 0 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important}
+html body.hw .bagCats .bcat.on{border-image-source:url(assets/hudw/tab_on.webp?v=2)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
+html body.hw .bagSlots .bslot{background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/slot.webp?v=2) 24 fill / 8px round!important;border-radius:4px!important;box-shadow:none!important}
+html body.hw .bagSlots .bslot.on{border-image-source:url(assets/hudw/slot_on.webp?v=2)!important}
 /* 🪵 wood controls inside panels (tools/btn_wood.py): text fields, the main button, sort chips, check boxes, the hamburger menu */
 html body.hw .sheet input[type=search],html body.hw .sheet input[type=text],html body.hw .sheet input:not([type]),html body.hw .sheet input[type=number],html body.hw .sheet textarea{
-  border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=1) 26 34 26 34 fill / 12px 16px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-ink)!important;padding:4px 6px!important}
-html body.hw .sheet button.primary,html body.hw .sheet .primary:is(button,a){border:0 solid transparent!important;border-width:0 14px!important;border-image:url(assets/hudw/b_red.webp?v=1) 0 30 fill / 0 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;
+  border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=2) 26 34 26 34 fill / 12px 16px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-ink)!important;padding:4px 6px!important}
+html body.hw .sheet button.primary,html body.hw .sheet .primary:is(button,a){border:0 solid transparent!important;border-width:0 14px!important;border-image:url(assets/hudw/b_red.webp?v=2) 0 30 fill / 0 14px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;
   color:#fff6e0!important;text-shadow:0 1px 0 #5a1a06,0 0 3px #5a1a06!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.35))}
 html body.hw .sheet button.primary:active{filter:brightness(.9)}
-html body.hw .bagBar button{border:0 solid transparent!important;border-width:0 12px!important;border-image:url(assets/hudw/tab_off.webp?v=1) 0 28 fill / 0 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important;filter:none}
-html body.hw .bagBar button.primary{border-image-source:url(assets/hudw/tab_on.webp?v=1)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
+html body.hw .bagBar button{border:0 solid transparent!important;border-width:0 12px!important;border-image:url(assets/hudw/tab_off.webp?v=2) 0 28 fill / 0 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important;filter:none}
+html body.hw .bagBar button.primary{border-image-source:url(assets/hudw/tab_on.webp?v=2)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
 html body.hw .bagSlots{background:rgba(120,78,36,.12)!important;border:2px solid #b07a42!important;border-radius:8px!important;box-shadow:inset 0 2px 4px rgba(78,48,20,.25)!important}
 html body.hw .bagDet{border-color:#b07a42!important;box-shadow:none!important}
 html body.hw .sheet input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;margin:0 4px 0 0;border:0!important;background:url(assets/hudw/cb.webp?v=1) center/contain no-repeat!important;vertical-align:middle;cursor:pointer}
 html body.hw .sheet input[type=checkbox]:checked{background-image:url(assets/hudw/cb_on.webp?v=1)!important}
 /* hamburger menu: wood frame, square wooden tiles */
 html body.hw #hamMenu{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;background:#fbf0d6!important;background-clip:padding-box!important;border-radius:0!important;padding:14px!important;box-shadow:none!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))}
-html body.hw #hamMenu button{border:0 solid transparent!important;border-width:7px!important;padding:2px!important;border-image:url(assets/hudw/sq.webp?v=1) 26 fill / 10px / 3px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
+html body.hw #hamMenu button{border:0 solid transparent!important;border-width:7px!important;padding:2px!important;border-image:url(assets/hudw/sq.webp?v=2) 26 fill / 10px / 3px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
 html body.hw #hamMenu button:active{border-image-source:url(assets/hudw/sq_down.webp?v=1)!important}
 /* quest box inside lines: brown ink, not black */
 html body.hw #hud #card.v2 #qBox *{border-color:#9a6634!important}
@@ -3763,7 +3763,7 @@ html body.hw #hamMenu button *{color:var(--hw-cream)!important}
   --hw-carve:rgba(52,30,10,.88);--hw-carve-sh:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)}
 /* HUD boxes: the board's paper fills the frame */
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
-  border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 11px / 4px 3px stretch!important;background:none!important;backdrop-filter:none!important}
+  border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 11px / 4px 3px round!important;background:none!important;backdrop-filter:none!important}
 html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline *{background-color:transparent!important;background-image:none!important;box-shadow:none!important}
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 .sInfo *,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline,html body.hw #hud #card.v2 #qline *{
   font-family:var(--hw-body)!important;color:var(--hw-ink)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
@@ -3785,7 +3785,7 @@ html body.hw .bagDet{background:transparent!important}
 html body.hw #hud #card.v2{width:min(252px,calc(100vw - 150px - env(safe-area-inset-right)))!important}
 html body.hw #hud #card.v2 #jx{margin:3px 0 0!important}
 html body.hw #hud #card.v2 #jx label{font-family:var(--hw-head)!important;font-weight:700;font-size:10px!important;color:var(--hw-ink)!important}
-html body.hw #hud #card.v2 #jx s{height:12px!important;padding:3px 5px!important;box-sizing:border-box;border:0!important;border-radius:0!important;margin-top:1px;background:url(assets/hudw/bar.webp?v=1) center/100% 100% no-repeat!important;overflow:visible!important}
+html body.hw #hud #card.v2 #jx s{height:12px!important;padding:3px 5px!important;box-sizing:border-box;border:0!important;border-radius:0!important;margin-top:1px;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=2) 14 16 fill / 4px 5px round!important;overflow:visible!important}
 html body.hw #hud #card.v2 #jx u{border-radius:2px!important;background:linear-gradient(#ffe48a,#e6a93a)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)!important}
 html body.hw #hud #mClock#mClock{align-self:center;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box;margin:-5px 0 0!important;padding:4px 14px 5px!important;min-height:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center}   /* old clock frame (user 11 Dec), just as wide as the minimap */
 html body.hw #hud #mClock #cTime{font-size:19px!important;line-height:1!important}
@@ -3794,7 +3794,7 @@ html body.hw #hud #mClock #cTime{order:-1}
 @media (orientation:portrait){html body.hw #hud #topBar{margin-top:16px!important}}   /* the bigger clock pushes the online line down; the menu button steps down with it */
 /* HUD frames: beams at their drawn thickness (not squeezed into thin grooves), laid outside the box; no outlines/inner lines on the paper */
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
-  border-width:9px!important;border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 19px 17px 19px 19px / 9px 8px 8px 9px stretch!important;outline:0!important}
+  border-width:9px!important;border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 19px 17px 19px 19px / 9px 8px 8px 9px round!important;outline:0!important}
 html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #qline *,html body.hw #hud #card.v2 #msLine *{border-color:transparent!important;outline:0!important}
 html body.hw #hud #card.v2 #qline::before{display:none!important}
 /* HUD boards never stretch (11 Dec): vine-free board tiles its beams (round), the corner vines ride on top at the art's own size */
@@ -3873,3 +3873,40 @@ html body.hw .sheet .bagBar>span{flex:none;margin:0 2px 0 0!important;font-famil
 html body.hw #hud #thumbs .round>span:first-child{width:22px!important;height:22px!important;margin:0 auto 2px!important}
 html body.hw #hud #thumbs .round small{font-size:9.5px!important;line-height:1!important;position:relative;z-index:1}
 html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=2) center/contain no-repeat!important}
+/* ===== 11 Dec: Player Profile sheet pieces (tools/prof_wood.py → hudw/p_*) replace every remaining system-looking box/button in windows ===== */
+html body.hw #panel .sheet{--pw-txt:#fff3d6;--pw-sh:0 1px 0 #3a200a,0 0 2px #3a200a}
+/* tabs: wood plank, the active one gold */
+html body.hw #panel .sheet .tabs button{border:0 solid transparent!important;border-width:10px 13px!important;border-image:url(assets/hudw/p_tab.webp?v=2) 40 50 fill / 10px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 4px!important;min-height:0!important;line-height:1.5!important}
+html body.hw #panel .sheet .tabs button.primary{border-image-source:url(assets/hudw/p_tab_on.webp?v=2)!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
+/* plain buttons + pills: small wood plank; green = good; red = warn; gold pill = pick/show */
+html body.hw #panel .sheet button:not(.x):not(.primary):not(.good):not(.warn):not(.tgl):not(.bcat):not(.bslot):not([class*=sq]):not(.msFold):not(.tabs *):not(.bagBar *),
+html body.hw #panel .sheet button.spill{border:0 solid transparent!important;border-width:9px 11px!important;border-image:url(assets/hudw/p_sub_w.webp?v=2) 40 45 fill / 9px 11px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 6px!important;min-height:0!important}
+html body.hw #panel .sheet button.good{border:0 solid transparent!important;border-width:9px 13px!important;border-image:url(assets/hudw/p_green.webp?v=2) 45 60 fill / 9px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #213a12,0 0 2px #213a12!important;padding:0 6px!important}
+html body.hw #panel .sheet button.warn{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq_red.webp?v=2) 32 fill / 9px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #5a1a0a,0 0 2px #5a1a0a!important;padding:0 6px!important}
+html body.hw #panel .sheet button.spill[style*="ffb347"],html body.hw #panel .sheet .secT button.spill,html body.hw #panel .sheet .secT+* button.spill:first-child{border-image-source:url(assets/hudw/p_pill.webp?v=2)!important;border-image-slice:50 55 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,246,220,.8)!important}
+/* on/off switches */
+html body.hw #panel .sheet button.tgl{border:0 solid transparent!important;border-width:8px 12px!important;border-image:url(assets/hudw/p_tab_dk.webp?v=2) 40 50 fill / 8px 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#e8dcc4!important;text-shadow:var(--pw-sh)!important;padding:0 4px!important}
+html body.hw #panel .sheet button.tgl.on{border-image-source:url(assets/hudw/p_sub_g.webp?v=2)!important;border-image-slice:40 45 fill!important;color:var(--pw-txt)!important}
+html body.hw #panel .sheet button.tgl::before,html body.hw #panel .sheet button.tgl::after{display:none!important}
+/* cards / rows / lists: cream board with a wood rim */
+html body.hw #panel .sheet .item,html body.hw #panel .sheet .scard,html body.hw #panel .sheet .list,html body.hw #panel .sheet .jobbox,html body.hw #panel .sheet .box{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq.webp?v=3) 50 fill / 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body.hw #panel .sheet .scard .item{border-image-source:none!important;border-width:0 0 1px!important;border-style:dashed!important;border-color:rgba(78,48,20,.3)!important}
+html body.hw #panel .sheet .list:has(>.item){border-image-source:none!important;border-width:0!important}
+html body.hw #panel .sheet .setRow{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq.webp?v=3) 50 fill / 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body.hw #panel .sheet .showBox{background-clip:padding-box!important}
+html body.hw #panel .sheet img.ph{box-shadow:none!important;outline:0!important}
+html body.hw #panel .sheet input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=2) 14 16 fill / 5px 6px round!important}
+html body.hw #panel .sheet input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border:0;border-radius:50%;background:url(assets/hudw/knob.webp?v=1) center/contain no-repeat}
+html body.hw #panel .sheet input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;background:url(assets/hudw/knob.webp?v=1) center/contain no-repeat}
+/* the character showcase in a vine frame; the portrait in the round wood ring */
+html body.hw #panel .sheet .showBox{border:0 solid transparent!important;border-width:16px 18px!important;border-image:url(assets/hudw/p_show.webp?v=2) 70 90 / 16px 18px / 4px round!important;box-shadow:none!important;border-radius:0!important}
+html body.hw #panel .sheet img.ph{border:0!important;box-sizing:border-box;padding:9%!important;background:url(assets/hudw/p_ring.webp?v=1) center/contain no-repeat,radial-gradient(#f6e7c8 60%,transparent 61%)!important;border-radius:0!important;object-fit:cover;clip-path:none!important}
+/* progress bars in windows: the wood trough */
+html body.hw #panel .sheet .qbar{border:0!important;border-radius:0!important;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=2) 14 16 fill / 4px 5px round!important;padding:2px 4px;box-sizing:border-box;height:12px!important}
+html body.hw #panel .sheet .qbar>i{border-radius:2px!important;background:linear-gradient(#ffe48a,#e6a93a)!important}
+/* plain fields (pin, numbers) + range */
+html body.hw #panel .sheet input[type=password],html body.hw #panel .sheet input[type=tel]{border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=2) 26 34 26 34 fill / 12px 16px round!important;background:none!important;border-radius:0!important;box-shadow:none!important;padding:0 2px!important}
+html body.hw #panel .sheet input[type=range]{accent-color:#7a9a3a}
+/* section heads sit on the vine branch */
+html body.hw #panel .sheet .secT{border-bottom:0!important;background:none!important;position:relative;padding-bottom:14px!important}
+html body.hw #panel .sheet .secT::after{content:'';position:absolute;left:0;right:0;bottom:0;height:12px;border:0 solid transparent;border-width:0 26px;border-image:url(assets/hudw/p_divider.webp?v=2) 0 90 fill / 0 26px round;pointer-events:none}
