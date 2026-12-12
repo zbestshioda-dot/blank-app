@@ -112,10 +112,11 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
     if (v) pf.append(v);
     const x = document.createElement('button'); x.type = 'button'; x.id = 'fmXp'; x.title = 'EXP อาชีพ'; x.innerHTML = '<u></u>'; pf.append(x);
     x.addEventListener('click', e => {
-      e.stopPropagation(); FX.play('click'); $('#fmXpTip')?.remove();
+      e.stopPropagation(); FX.play('click'); if ($('#fmXpTip')) { $('#fmXpTip').remove(); if (me?.career && me.career !== 'none') openPanel({ kind: 'career' }); return; }   // 2nd tap: my job
       const L = ($('#jxL')?.textContent || '').trim(), V = ($('#jxV')?.textContent || '').trim(), d = document.createElement('div'); d.id = 'fmXpTip';
-      d.innerHTML = `<b>${esc(L || 'EXP')}</b>${V ? `<span>EXP ${esc(V)}</span>` : ''}`; pf.append(d); setTimeout(() => d.remove(), 3500);
+      d.innerHTML = `<b>${esc(L || 'EXP')}</b>${V ? `<span>EXP ${esc(V)}</span>` : ''}${me?.career && me.career !== 'none' ? `<em>${tr('แตะอีกครั้ง ดูงานของฉัน')}</em>` : ''}`; pf.append(d); setTimeout(() => d.remove(), 3500);
     });
     setInterval(() => { const w = $('#jxU')?.style.width || '0%', u = x.firstChild; if (u.style.height !== w) u.style.height = w; }, 500);
   }
 }
+$('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qRow'); if (r) { e.stopPropagation(); r.classList.toggle('open'); } });   // 💼 job tip: tap to read the whole line

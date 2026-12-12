@@ -1271,7 +1271,7 @@ $('#jobLine')?.addEventListener('click', e => { e.stopPropagation(); FX.play('cl
 const resignAsk = () => { const c = G.careers[me?.career]; if (c && confirm(`ลาออกจาก${c.name}?\nเลเวลอาชีพยังเก็บไว้ · สมัครงานใหม่ได้หลังรอ 5 นาที`)) send({ t: 'resign' }); };
 setInterval(() => {
   const el = $('#jobLine'), on = !!(G && me && me.career === 'none' && !nbActive()), c = G && me && G.careers[me.career]; if (!el) return;
-  el.classList.toggle('hidden', !(on || (c && me.career !== 'none' && !nbActive())));
+  el.classList.toggle('hidden', !(on || (c && me.career !== 'none' && !nbActive()))); el.classList.toggle('emp', !on);   // (farm HUD: the job shortcut lives on the 📈 EXP bar)
   const h = on ? '<i>💼</i><span><b>ยังว่างงาน</b><em>แตะเลือกงานแรก พี่ฟ้าพาไปสมัคร</em></span>' : c ? `<i>${c.icon}</i><span><b>${esc(c.name)} Lv.${me.lv || 1}</b><em>แตะดูงานของฉัน · เปลี่ยนงาน · ลาออก</em></span>` : '';
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
   if (!on || panel || dlgQ || msQ) return;

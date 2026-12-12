@@ -15848,3 +15848,4 @@ Object.assign(window.LT_EN, { '💎 ใช้เพชร': '💎 Spend', '💎 
 Object.assign(window.LT_EN, { 'หิวจัง… หาอะไรกินดีกว่า': 'So hungry… time for a snack', 'ท้องเริ่มร้องแล้วนะ': 'My tummy is rumbling', 'อยากกินข้าวมันไก่จัง': 'I could really go for chicken rice', 'หิวมากเลย ไม่ไหวแล้ว': "I'm starving, can't go on", 'ท้องร้องจ๊อกๆ เลย': 'Grumble grumble goes my tummy', 'ขอข้าวสักจานเถอะ': 'Just one plate of rice, please', 'หิวจนตาลาย… ต้องกินเดี๋ยวนี้!': 'So hungry I feel dizzy… must eat now!', 'ไม่มีแรงแล้ว ขอกินก่อน': 'No strength left, need food first', '🙋 จะไปไหนดี?': '🙋 Where to?', '💼 กลับไปทำงาน': '💼 Back to work', '🏠 กลับบ้าน': '🏠 Go home' });
 Object.assign(window.LT_EN, { 'EXP อาชีพ': 'Job EXP' });
 Object.assign(window.LT_EN, { 'ซ่อนปุ่มทั้งหมด': 'Hide all buttons', 'ซ่อนปุ่มทั้งหมดแล้ว · แตะรูปตาอีกทีเพื่อแสดงกลับมา': 'All buttons hidden · tap the eye again to show them' });
+Object.assign(window.LT_EN, { 'แตะอีกครั้ง ดูงานของฉัน': 'Tap again for my job' });
