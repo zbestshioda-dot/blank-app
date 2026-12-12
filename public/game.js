@@ -9849,6 +9849,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12phoneicons', d: '12 ธ.ค.', items: ['📱 ไอคอนแอปในมือถือวาดใหม่ทั้งชุด 22 แอป บนแผ่นกระดาษเดียวกัน', '🔤 ชื่อแอปไม่ถูกตัดแล้ว'] },
   { v: '2026-12-12hudphone', d: '12 ธ.ค.', items: ['📊 หลอดพลัง/อิ่ม/เลือด/สุข ยาวขึ้น ตัวเลขอยู่ในหลอด ไม่บีบจนสั้นบนมือถือจอแคบ', '💼 ปุ่มกลับไปที่ทำงานเป็นป้ายไม้ · ปุ่ม God/บิน เป็นไม้เข้าธีม', '📖 ย่อเนื้อเรื่องแล้วยังเห็นชื่อบท · กรอบโปรไฟล์ที่ซื้อแสดงแทนวงไม้'] },
   { v: '2026-12-12pfpring', d: '12 ธ.ค.', items: ['🖼️ รูปตัวละครบนจอ: วงไม้มีดอกไม้ ป้ายชื่อไม้แยกชิ้นอยู่ด้านล่าง', '😇 ป้ายค่าความดีเป็นแผ่นไม้ตามสี: ไม้ (0) เขียว (ดี) ทอง (ดีมาก) แดง (ร้าย)'] },
   { v: '2026-12-12woodall', d: '12 ธ.ค.', items: ['🪵 ป๊อปอัป กล่องบทพูด กล่องแจ้งเตือน และแผนที่ เปลี่ยนเป็นไม้ชุดเดียวกับหน้าต่าง', '📜 กล่องบทพูดเป็นม้วนกระดาษมีเสาไม้ ปุ่มปิดเป็นปุ่มไม้กลม', '🗺️ แผนที่: ปุ่มซูม − + กลับมามีเครื่องหมาย รายชื่อสถานที่เป็นป้ายไม้'] },
@@ -11853,6 +11854,12 @@ function phFind(q) {
   let no = el.querySelector('.phNone'); if (q && !n) { if (!no) { no = document.createElement('div'); no.className = 'phNone'; el.appendChild(no); } no.textContent = 'ไม่พบแอปชื่อ "' + q + '"'; } else no?.remove();
 }
 setInterval(() => { const b = document.querySelector('.phScr.home .evBan'); if (!b || b.matches(':hover') || b.children.length < 2) return; const w = b.clientWidth, n = Math.round(b.scrollLeft / Math.max(1, w)) + 1; b.scrollTo({ left: n >= b.children.length ? 0 : n * w, behavior: 'smooth' }); }, 5000);   // the event cards rotate
+// 📱 drawn app icons (12 Dec sheet, tools/phone_icons.py): app name -> assets/phapp/<file>.webp
+const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'แผงลอย': 'stall', 'บิล': 'bill', 'หุ้น': 'stock', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote',
+  'ชาวเมือง': 'town', 'คู่รัก': 'couple', 'แก๊ง': 'gang', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards', 'ตั๋วสาย 99': 'bus99', 'ดูโฆษณา': 'ads', 'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'God': 'god',
+  'แชท': 'hud/chat', 'สมุดชีวิต': 'hud/book', 'ตลาดกลาง': 'hud/coin', 'เฟอร์นิเจอร์': 'hud/wardrobe', 'แจ้งบั๊ก': 'hud/bug', 'ชวนเพื่อน': 'hud/invite', 'อัปเดต': 'hud/update', 'การเงิน': 'hud/money' };   // not on the sheet: the HUD icon set
+const phLong = l => l.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length > 7;   // Thai marks take no width
+const phIco = l => PH_ICO[l] ? `<i class="pi" style="--pi:url(assets/${PH_ICO[l].includes('/') ? PH_ICO[l] + '.webp?v=2' : 'phapp/' + PH_ICO[l] + '.webp?v=1'})"></i>` : '';
 function phonePanel(p) {
   const tab = p.tab || (call ? 'call' : 'home');
   const dt = me?.date, clock = hhmm(hourNow());
@@ -11861,8 +11868,8 @@ function phonePanel(p) {
     const hint0 = (() => { try { if (localStorage.getItem('lt_phHint')) return ''; localStorage.setItem('lt_phHint', 1); } catch { } return '<div class="phHint">👆 ปัดซ้าย-ขวา เพื่อดูแอปอื่น</div>'; })();   // the swipe tip shows once
     if (phQ) setTimeout(() => phFind(phQ), 0);   // the panel redraws now and then: keep the search
     const badge = k => (k === 'call' && call) || (k === 'mail' && (me.mailN || 0) > 0) || (k === 'bills' && (me.bills || []).length) || (k === 'ach' && achTodo().length) ? '<em></em>' : '';
-    const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}"><i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>${badge(bk)}<small>${l}</small></button>`;
-    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}"><i style="background:${bg}">${e}</i>${l === 'lifebook' && lbUnread() || l === 'แชท' && chatNew() ? '<em></em>' : ''}<small>${l}</small></button>`;
+    const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>`}${badge(bk)}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
+    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background:${bg}">${e}</i>`}${l === 'lifebook' && lbUnread() || l === 'แชท' && chatNew() ? '<em></em>' : ''}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
     const all = {}; for (const a of PH_APPS) if (!PH_OUT.has(a[0])) all[a[0]] = app(a);
     if (job('rider')) all['ไรเดอร์'] = emApp(['ไรเดอร์', '🛵', { fn: 'qtab', set: { tab: 'rider' } }, 0, 'linear-gradient(#ffe7a8,#f08a24)']);   // 🛵 riders could not find their job list (it hid as a tab in เดลิเวอรี)
     for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay))) all[a[0]] = emApp(a);
