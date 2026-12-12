@@ -3822,7 +3822,7 @@ html body.hw #hud #card.v2 .pfp #meName{font-size:14.5px!important;max-width:108
 #hamMenu img.emi{height:30px;max-width:34px;display:block;margin:0 auto 3px;vertical-align:0}
 /* clock: green numbers + round ends, like the online pill (user 11 Dec) */
 html body.hw #hud #mClock#mClock{border-radius:999px!important;padding:4px 18px 5px!important}
-html body.hw #hud #mClock#mClock #cTime{color:#9be15d!important}
+html body.hw #hud #mClock#mClock #cTime{color:#fff!important}
 html body.hw #hud #mClock#mClock #cDate{color:#c9eeb0!important}
 /* ===== 11 Dec review fixes ===== */
 /* (4) the three quest strips are ONE board: quest box on top, chapter + quest line as rows under it */
@@ -3983,7 +3983,7 @@ html body.hw #hud #card.v2>#qline img.emi~img.emi{display:none!important}
 html body.hw #hud #card.v2>#msLine:not(.hidden)+#qline:not(.hidden){margin:-44px 0 0 52px!important}
 html body.hw #hud #card.v2>#qline.done{opacity:.6}
 /* 💬 folded chat button: same dark glass + green as the online pill */
-html body.hw #hud #cbOpen#cbOpen{background:rgba(20,16,12,.7)!important;background-image:none!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;color:#9be15d!important;text-shadow:none!important}
+html body.hw #hud #cbOpen#cbOpen{background:rgba(20,16,12,.7)!important;background-image:none!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;color:#fff!important;text-shadow:none!important}
 html body.hw #hud #cbOpen#cbOpen:active{transform:translateY(1px);box-shadow:none!important}
 /* every drawn icon gets a soft dark shadow under it (user-set 12 Dec) */
 img.emi,img.hudI,#thumbs .round>span:first-child,.bslot :is(img,canvas),.item .em :is(img,canvas),.bagDet :is(img,canvas),img.rodI,canvas.fspr,#topBar .tile img,#phoneBtn img{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
