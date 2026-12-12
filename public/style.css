@@ -4280,3 +4280,17 @@ html body.farm #fmPick button.on { background: #ffe9a8; box-shadow: inset 0 0 0 
 html body.farm #fmPick button > span { width: 30px; height: 30px; background: var(--ic) center / contain no-repeat }
 html body.farm #fmPick button > small { font: 800 10.5px/1.1 var(--font-ui, system-ui) }
 @media (orientation: landscape) { html body.farm #fmPick { bottom: calc(96px + env(safe-area-inset-bottom)) } }
+/* 💎 gem button in the dock (user ask 12 Dec); the dock never runs under the big disc (5 buttons when a vehicle shows) */
+html body.farm #fmGem#fmGem > span { background-image: url(assets/hud/gem.webp?v=1) !important }
+html body.farm #fmRow#fmRow { max-width: calc(100vw - 156px) }
+html body.farm #fmRow#fmRow > button { flex: 0 1 56px !important; min-width: 42px }
+@media (orientation: landscape) { html body.farm #fmRow#fmRow { max-width: none } }
+/* 🌾 hotbar cells sit exactly on the 5 cream slots painted in bar5.webp (444x122: slots 61 px wide from x=31, 20 px apart, y 31-91) — user: the gold frame was off its slot */
+html body.farm #fmBar#fmBar { padding: 0 !important; column-gap: 0 !important; row-gap: 0 !important; grid-template-columns: 31fr 61fr 19fr 61fr 19fr 61fr 19fr 61fr 20fr 60fr 32fr !important; grid-template-rows: 31fr 61fr 30fr !important; aspect-ratio: 444 / 122 !important; height: auto !important }
+html body.farm #fmBar#fmBar > button { grid-row: 2 !important; margin: 0 !important; background: none !important }
+html body.farm #fmBar#fmBar > button:nth-child(1) { grid-column: 2 !important } html body.farm #fmBar#fmBar > button:nth-child(2) { grid-column: 4 !important }
+html body.farm #fmBar#fmBar > button:nth-child(3) { grid-column: 6 !important } html body.farm #fmBar#fmBar > button:nth-child(4) { grid-column: 8 !important }
+html body.farm #fmBar#fmBar > button:nth-child(5) { grid-column: 10 !important }
+html body.farm #fmBar#fmBar > #fmPhone#fmPhone { background: none !important }
+html body.farm #fmBar#fmBar > #fmPhone#fmPhone::before { content: ''; position: absolute; inset: -9%; background: url(assets/farm/gold.webp?v=1) center / 100% 100% no-repeat; pointer-events: none }
+html body.farm #fmBar#fmBar > button > span { inset: 10% !important }

@@ -14,7 +14,8 @@ function farmHud() {
   // the wood row under it: bag · quests · ride · map
   const row = document.createElement('div'); row.id = 'fmRow';
   row.append($('#bagBtn'), mk('fmQuest', 'เควสต์', 'เควสต์', () => panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' })),
-    $('#rideBtn'), mk('fmMap', 'แผนที่', 'แผนที่เมือง', () => openMap()));
+    $('#rideBtn'), mk('fmMap', 'แผนที่', 'แผนที่เมือง', () => openMap()),
+    mk('fmGem', 'เพชร', 'เติมเพชร', () => panel?.kind === 'gems' ? closePanel() : openPanel({ kind: 'gems' })));   // 💎 user ask 12 Dec
   const floor = document.createElement('div'); floor.id = 'fmFloor';   // the wood floor under the hotbar, the dock and the big disc
   $('#hud').prepend(floor); $('#hud').append(bar, row);
   farmHot(bar, mk);
@@ -40,7 +41,7 @@ function farmHud() {
 const HOT = {
   emo: ['#emoBtn', 'อิโมจิ', 'smile'], rest: ['#restBtn', 'พัก', 'rest'], run: ['#runBtn', 'วิ่ง', 'run'], set: ['#fmSet', 'ตั้งค่า', 'settings'], phone: ['#fmPhone', 'มือถือ', 'phone'],
   bag: [() => $('#bagBtn')?.click(), 'กระเป๋า', 'bag'], quest: [() => panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }), 'เควสต์', 'book'],
-  map: [() => openMap(), 'แผนที่', 'scroll'], ride: [() => $('#rideBtn')?.click(), 'ขี่รถ', 'taxi'], mail: [() => $('#mailFab')?.click(), 'จดหมาย', 'mail'], chat: [() => $('#cbOpen')?.click(), 'แชท', 'chat'],
+  map: [() => openMap(), 'แผนที่', 'scroll'], ride: [() => $('#rideBtn')?.click(), 'ขี่รถ', 'taxi'], mail: [() => $('#mailFab')?.click(), 'จดหมาย', 'mail'], chat: [() => $('#cbOpen')?.click(), 'แชท', 'chat'], gem: [() => $('#fmGem')?.click(), 'เพชร', 'gem'],
 };
 const HOT0 = ['emo', 'rest', 'run', 'set', 'phone'];
 function farmHot(bar, mk) {
