@@ -18,4 +18,13 @@ function pick(f, ae = '') {
   if (f.gz && /\bgzip\b/.test(ae)) return { body: f.gz, enc: 'gzip' };
   return { body: f.buf, enc: null };
 }
-module.exports = { entry, pick, keep, isText, KEEP_MAX, BUDGET };
+// 🧩 the page code is split into parts (public/ground.js, …) but must run inside game.js's one wrapper (it keeps its names
+// private): a line `//#part ground.js` in game.js is replaced by that file when game.js is served. read(name) gives the text.
+const PART = /^\/\/#part ([\w.-]+\.js)[ \t]*$/gm;
+function parts(file, buf, read) {
+  if (!/(^|[\\/])game\.js$/.test(file)) return buf;
+  const s = buf.toString('utf8'); if (!s.includes('//#part ')) return buf;
+  return Buffer.from(s.replace(PART, (_, n) => read(n).replace(/^'use strict';\n/, '')));
+}
+const partNames = src => [...src.matchAll(PART)].map(m => m[1]);
+module.exports = { entry, pick, keep, isText, parts, partNames, KEEP_MAX, BUDGET };

@@ -1,7 +1,7 @@
 """Cut the 20 four-view furniture sheets (tools/sheets/f4/f4_NN.jpg: 4 rows x 4 cols on magenta; cols = front, side, back, side)
 into the atlas as xf_<id>, xf_<id>_s, xf_<id>_b (front / side / back, one scale per item) and print the server/data.js lines.
 
-    python3 tools/add_furn4.py a|b    (all steps: cut, atlases, shop lines in server/data.js; then bump atlas ?v= + NEWS in game.js)
+    python3 tools/add_furn4.py a|b    (all steps: cut, atlases, shop lines in server/data.js; then bump atlas ?v= + NEWS in news.js)
 """
 import json, os, sys
 import numpy as np

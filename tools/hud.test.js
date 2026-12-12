@@ -1,7 +1,7 @@
 'use strict';
 // node tools/hud.test.js — which HUD buttons a v2 newcomer sees (reads NB_HUD + hudVisible straight out of public/game.js)
 const assert = require('node:assert/strict');
-const src = require('fs').readFileSync(require('path').join(__dirname, '../public/game.js'), 'utf8');
+const src = require('./client_src.js').src();
 const i = src.indexOf('// ---- NB_HUD start'), j = src.indexOf('// ---- NB_HUD end');
 if (i < 0 || j < 0) { console.log('FAIL NB_HUD block not found'); process.exit(1); }
 const { NB_HUD, hudVisible } = new Function(src.slice(i, j) + '; return { NB_HUD, hudVisible };')();

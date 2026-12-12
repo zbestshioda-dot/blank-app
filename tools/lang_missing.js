@@ -11,7 +11,7 @@ const SKIP = R('tools/lang_skip.json'), skip = new Set(fs.existsSync(SKIP) ? JSO
 const TH = /[฀-๿]/, out = new Set();
 
 // 1) texts in the page code (whole text pieces, not the ones glued to ${...})
-const src = fs.readFileSync(R('public/game.js'), 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l) && !/^\s*\{ v: '/.test(l)).map(l => l.replace(/\s\/\/ .*$/, '')).join('\n');
+const src = require('./client_src.js').src().split('\n').filter(l => !/^\s*\/\//.test(l) && !/^\s*\{ v: '/.test(l)).map(l => l.replace(/\s\/\/ .*$/, '')).join('\n');
 for (const m of src.matchAll(/[^<>'"`{}\n]+/g)) {
   const r = m[0]; if (r.endsWith('$') || src[m.index - 1] === '}') continue;
   const t = r.trim(); if (!TH.test(t) || t.replace(/[^฀-๿]/g, '').length < 2 || t.length > 200 || /=>|\(\)|;\s|\|\||&&/.test(t)) continue;
@@ -32,7 +32,7 @@ for (const f of fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.
   }
 // 5) texts with values glued in, as templates ("ได้ {} LC"; English uses {0} {1}... for the values)
 const TPLK = require('./lang_tpl.js').keys;
-for (const f of ['public/game.js', ...fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.endsWith('.test.js') && !/^Index\.js$/.test(f)).map(f => 'server/' + f)])
+for (const f of [...require('./client_src.js').files(), ...fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.endsWith('.test.js') && !/^Index\.js$/.test(f)).map(f => 'server/' + f)])
   TPLK(fs.readFileSync(R(f), 'utf8')).forEach(k => out.add(k));
 const miss = [...out].filter(t => !have.has(t));
 if (process.argv.includes('--skip')) { fs.writeFileSync(SKIP, JSON.stringify(miss.sort(), null, 0).replace(/","/g, '",\n"') + '\n'); console.log(`marked ${miss.length} as known`); process.exit(0); }

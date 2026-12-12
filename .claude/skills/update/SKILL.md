@@ -14,7 +14,7 @@ Goal: finish with the fewest tokens read and written. Never read whole big files
    then `sed -n 'A,Bp' file | cut -c1-220` for a small range (≤60 lines). Widen only if needed.
    Before saying something is missing, grep the code and `NEWS` — it may already exist.
 3. Edit with small, exact `Edit` calls (or `sed -i` for one-liners). No refactors, no rewrites.
-4. NEWS: add at the top of `const NEWS = [` in `public/game.js` (grep `NEWS *=`).
+4. NEWS: add at the top of `const NEWS = [` in `public/news.js` (grep `NEWS *=`).
    Copy the format of the first entry: next `v` id (same day → next letter; new day → `YYYY-MM-DDa`),
    `d: '<วัน> <เดือนย่อ>. (รอบ N+1)'`, one short Thai line per change with an emoji.
 5. If `pchar.webp` changed: `python3 tools/split_pchar.py` and bump `CH_V` in `public/game.js`.

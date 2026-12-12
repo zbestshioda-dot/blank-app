@@ -4,7 +4,7 @@
 // 1) a phone app hidden from the home screen (PH_OUT, not in the ☰ menu HAM) must be opened from somewhere else too
 // 2) every phone tab (tab === 'x') must be opened by something (tab: 'x')
 const fs = require('fs'), path = require('path');
-const g = fs.readFileSync(path.join(__dirname, '../public/game.js'), 'utf8');
+const g = require('./client_src.js').src();
 const all = g + fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
 const T = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { console.log('FAIL', name, '\n', e.message); process.exitCode = 1; } };
 const cnt = re => (all.match(re) || []).length;

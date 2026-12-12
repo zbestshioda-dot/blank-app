@@ -8,7 +8,7 @@ description: Come up with bold, fun, buildable ideas for เมืองชี�
 Goal: a few ideas that players would actually talk about, that fit this game, and that can be built in one or two updates.
 
 ## 1. Ground it (cheap, 2–4 greps)
-- What exists already: `grep -n` the topic in `server/data.js`, `server/index.js`, and the `NEWS` list in `public/game.js`. Never propose something that is already in the game; build on it instead.
+- What exists already: `grep -n` the topic in `server/data.js`, `server/index.js`, and the `NEWS` list in `public/news.js`. Never propose something that is already in the game; build on it instead.
 - Real numbers when money is involved: prices (`HOME_TIERS`, `VEHICLES`, `FURNITURE`, `LUX_TITLES`), income (job pay, missions, story pay, login bonus), sinks (`taxOf`, fuel, rent/bills). Estimate how much a daily player earns per day.
 - Players: if the admin stats are known (D1/D7 retention, online by hour, what systems people use), use them.
 

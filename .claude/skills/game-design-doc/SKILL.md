@@ -5,7 +5,7 @@ description: Write a short design doc (GDD) for one new feature/system of เม
 
 # Feature design doc (1 page, not a novel)
 
-1. `git pull`; check it isn't already in the game: `grep -n "<keyword>" public/game.js server/*.js` + NEWS in `public/game.js`.
+1. `git pull`; check it isn't already in the game: `grep -n "<keyword>" public/game.js server/*.js` + NEWS in `public/news.js`.
 2. Pull real numbers first (never invent prices/pay): `node tools/balance.js`, grep `server/data.js` for nearby items.
 3. Write `docs/design/<feature>.md` (Thai, ≤ ~60 lines) with exactly these headings:
    - **เป้าหมาย** — ผู้เล่นได้ความรู้สึกอะไร, ใครเล่น (ใหม่/ขาประจำ/ตัวตึง)
