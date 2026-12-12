@@ -4130,3 +4130,17 @@ html body.farm #fmCash > #meMoney { flex: 1 1 58%; justify-content: center } htm
 }
 html body.farm #topRight#topRight { top: calc(30px + env(safe-area-inset-top)) !important }
 html body.farm #miniWrap, html body.farm #qBox#qBox { display: none !important }   /* user ask 12 Dec: no minimap (🗺️ แผนที่ button instead), no starter quest board (📖 เควสต์ button) */
+/* 🌾 bigger bottom (user ask 12 Dec: like the reference): the hotbar and the wood row fill the width up to the big disc, the row sits on a long plank */
+html body.farm #fmBar { width: min(440px, calc(100vw - 146px)) !important; bottom: calc(80px + env(safe-area-inset-bottom)) !important; padding: 11px 9px 12px !important; column-gap: 8px !important }
+html body.farm #fmRow { width: min(440px, calc(100vw - 146px)) !important; height: 70px !important; bottom: calc(4px + env(safe-area-inset-bottom)) !important; box-sizing: border-box; padding: 7px 8px; gap: 6px !important; border: 10px solid transparent; border-image: url(assets/farm/plate.webp?v=1) 30 fill / 10px stretch; filter: drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) }
+html body.farm #fmRow#fmRow > button { margin: -10px 0 !important; height: calc(100% + 20px) !important; filter: none }
+html body.farm #fmRow#fmRow > button > span { top: -2px !important; width: 30px !important; height: 30px !important; margin-left: -15px !important }
+html body.farm #fmRow#fmRow > button > small { font-size: 12px !important }
+html body.farm #thumbs #actBtn#actBtn { width: 124px !important; height: 124px !important; right: calc(8px + env(safe-area-inset-right)) !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important }
+html body.farm.joyfix #stick { bottom: calc(190px + env(safe-area-inset-bottom)) !important }
+@media (orientation: landscape) {
+  html body.farm #fmBar { width: 360px !important; bottom: calc(6px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmRow { width: auto !important; height: 82px !important; right: calc(136px + env(safe-area-inset-right)) !important; bottom: calc(6px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmRow#fmRow > button { flex: 0 0 70px !important; width: 70px !important }
+  html body.farm.joyfix #stick { bottom: calc(118px + env(safe-area-inset-bottom)) !important }
+}
