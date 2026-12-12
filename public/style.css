@@ -4449,3 +4449,12 @@ html body.farm.fmFold #fmFold#fmFold { background-image: url(assets/hud/unfold.w
 html body.farm #fmQS > button > span, html body.farm #selfMenu > div > button > span, html body.farm #selfMenu > b img, html body.farm #selfMenu > .smX,
 html body.farm #fmFold#fmFold, html body.farm #dlg .dlgTts img, html body.farm .phApp > i.pi, html body.farm #fmArcTip img,
 html body.farm .bagCash > b.money::before, html body.farm .bagCash > .bcG::before { filter: drop-shadow(0 2px 0 rgba(38,18,4,.7)) drop-shadow(0 3px 3px rgba(38,18,4,.4)) !important }
+/* 🎨 calmer HUD colours (user ask 12 Dec: too bright, tiring): each HUD piece a bit less saturated; their own shadows kept */
+html body.farm #hud #card#card { filter: saturate(.78) drop-shadow(0 4px 8px rgba(20, 20, 50, .35)) !important }
+html body.farm #hud #topRight#topRight, html body.farm #hud #fmRow#fmRow, html body.farm #hud #fmFloor#fmFloor, html body.farm #hud #stick#stick, html body.farm #feed { filter: saturate(.78) !important }
+html body.farm #hud #fmBar#fmBar { filter: saturate(.78) drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) !important }
+html body.farm #hud #actBtn#actBtn { filter: saturate(.78) drop-shadow(0 4px 4px rgba(40, 20, 5, .5)) !important }
+html body.farm #fmArc { filter: saturate(.8) drop-shadow(0 2px 1px rgba(40, 20, 5, .45)) !important }
+html body.farm #eyeBtn#eyeBtn { filter: saturate(.78) drop-shadow(0 3px 2px rgba(22, 11, 2, .4)) !important }
+html body.farm #notices .notice.notice { border: 0 !important; outline: 0 !important }   /* no coloured rim on the notices */
+html body.farm #notices .notice.notice.bad { border: 2px solid #ff5a4a !important }   /* ⚠️ important notices keep their red rim (user-set 12 Dec) */
