@@ -91,10 +91,9 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
     const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2), c = S / 2, R1 = r.width / 2 + 17, R2 = r.width / 2 + 7.5, k = S + ',' + Math.round(r.left) + ',' + Math.round(r.top);
     if (k !== key) {
       key = k; Object.assign(g.style, { left: Math.round(r.left - M) + 'px', top: Math.round(r.top - M) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
-      const ic = (u, rr, a) => { const [x, y] = pt(c, rr, a).split(' ').map(Number); return `<circle cx="${x}" cy="${y}" r="9" fill="#fff3d6" stroke="#3d230e" stroke-width="2"/><image href="assets/hud/${u}.webp?v=3" x="${x - 7}" y="${y - 7}" width="14" height="14"/>`; };
       g.innerHTML = [[R1, 'e', '#f6c548', '#ffe07a'], [R2, 'h', '#d9483b', '#ff7a6b']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
         <path d="${arc(c, rr)}" id="fmA${id}" class="fill" pathLength="100" stroke="${c1}" stroke-width="4.5" stroke-dasharray="0 100"/><path d="${arc(c, rr)}" class="shine" pathLength="100" id="fmS${id}" stroke="${c2}" stroke-width="1.5" stroke-dasharray="0 100" transform="translate(0 -1)"/>`).join('')
-        + ic('energy', R1, A1 + 9) + ic('heart', R2, A0 - 10);
+;
     }
     if (!me) return;
     for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['h', me.health, me.hCap || 100]]) {
@@ -104,4 +103,18 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
     }
   };
   setInterval(lay, 250); addEventListener('resize', () => { key = ''; lay(); });
+}
+// 📈 EXP is a slim bar beside the portrait (tap = EXP now / needed), 😇 virtue sits on the portrait's top-right corner; the stats board is gone (user-set 12 Dec)
+{
+  const pf = $('#card .pfp'), v = $('#meVirtue');
+  if (pf) {
+    if (v) pf.append(v);
+    const x = document.createElement('button'); x.type = 'button'; x.id = 'fmXp'; x.title = 'EXP อาชีพ'; x.innerHTML = '<u></u>'; pf.append(x);
+    x.addEventListener('click', e => {
+      e.stopPropagation(); FX.play('click'); $('#fmXpTip')?.remove();
+      const L = ($('#jxL')?.textContent || '').trim(), V = ($('#jxV')?.textContent || '').trim(), d = document.createElement('div'); d.id = 'fmXpTip';
+      d.innerHTML = `<b>${esc(L || 'EXP')}</b>${V ? `<span>EXP ${esc(V)}</span>` : ''}`; pf.append(d); setTimeout(() => d.remove(), 3500);
+    });
+    setInterval(() => { const w = $('#jxU')?.style.width || '0%', u = x.firstChild; if (u.style.height !== w) u.style.height = w; }, 500);
+  }
 }
