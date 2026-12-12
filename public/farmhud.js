@@ -73,11 +73,12 @@ function farmHot(bar, mk) {
 }
 farmHud();
 $('#cWx')?.classList.add('keepEmo');   // the weather emoji is the sun in the clock's round window
+$('#eyeBtn')?.addEventListener('pointerup', function () { if (this._moved) delete this.dataset.fmAuto; });   // dragged by the player: stays where they put it
 setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in the left column, off the quest board (user-set 12 Dec); a dragged eye stays put
-  const e = $('#eyeBtn'), mf = $('#mailFab'); if (!e || !mf || e.style.getPropertyPriority('left') || !document.body.classList.contains('farm')) return;
+  const e = $('#eyeBtn'), mf = $('#mailFab'); if (!e || !mf || e.style.getPropertyPriority('left') && !e.dataset.fmAuto || !document.body.classList.contains('farm')) return;
   const r = mf.getBoundingClientRect(); if (!r.width) return; const port = innerHeight > innerWidth, s = e.offsetWidth || 34;
   const L = Math.round(port ? r.left + (r.width - s) / 2 : r.right + 8) + 'px', T = Math.round(port ? r.bottom + 8 : r.top + (r.height - s) / 2) + 'px';
-  if (e.style.left !== L) { e.style.left = L; e.style.right = 'auto'; } if (e.style.top !== T) e.style.top = T;
+  if (e.style.left !== L || e.style.top !== T) { e.dataset.fmAuto = 1; e.style.setProperty('left', L, 'important'); e.style.setProperty('right', 'auto', 'important'); e.style.setProperty('top', T, 'important'); }   // (an older rule pins top with !important)
 }, 600);
 // ⚡❤️ energy + health curve round the front of the action button (user-set 12 Dec): outer arc energy, inner arc health, wood + gold like the rest of the farm HUD
 {

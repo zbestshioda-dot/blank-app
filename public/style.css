@@ -4349,3 +4349,7 @@ html body.farm #fmXp > u { position: absolute; left: 0; right: 0; bottom: 0; hei
 html body.farm #fmXpTip { position: absolute; z-index: 6; left: calc(100% + 22px); top: 4px; min-width: 120px; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; background: #fff3d6; border: 2px solid #3d230e; border-radius: 8px; box-shadow: 0 3px 0 rgba(40, 20, 5, .45); font: 800 11px/1.25 var(--font-ui, system-ui); color: #3d230e; white-space: nowrap; pointer-events: none }
 html body.farm #fmXpTip span { color: #2f7fbf }
 @media (prefers-reduced-motion: reduce) { html body.farm #fmXp > u { transition: none } }
+html body.farm #hud #card.v2 .sTop > .pfp { width: 100px !important; height: 100px !important }   /* 🖼️ bigger portrait (user-set 12 Dec) */
+html body.farm #hud #card.v2 { --pfpW: 100px }
+html body.farm #hud #card.v2 .sTop > .pfp #mePortrait#mePortrait { inset: 8px !important; width: 84px !important; height: 84px !important }
+html body.farm #hud #card.v2 #statusBox#statusBox { margin: calc(var(--onY, 20px) + 10px) 0 0 !important; max-width: calc(var(--pfpW, 100px) + 60px) }   /* ✨ buffs under the portrait (user-set 12 Dec) */
