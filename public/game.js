@@ -1978,7 +1978,8 @@ setInterval(() => { const b = document.querySelector('.evBan'); if (!b || b.matc
 document.addEventListener('touchstart', e => { const b = e.target.closest?.('.evBan'); if (b) b._touch = Date.now() + 8000; }, { passive: true });
 // 🗝️ treasure cave: everything is decided on the server; this only draws the run and sends the choices
 let DGV = null, DGHIT = 0;
-function dgHtml(st) {
+function dgHtml(st) { const h = dgHtml0(st); return h.includes('<h2>') ? h.replace(/<\/h2>/, '</h2><div class="keepEmo">') + '</div>' : h; }   // 🗝️ the cave keeps its emoji icons (doors, hp, attack…): blank without them (bug 12 Dec)
+function dgHtml0(st) {
   const V = DGV; if (!V) { send({ t: 'act', st, a: 'view' }); return '<h2>🗝️ ถ้ำสมบัติ</h2><div class="sub">กำลังโหลด...</div>'; }
   const g = V.g, bar = (v, mx, c) => `<span class="dgbar"><span style="width:${Math.max(0, Math.min(100, v / mx * 100))}%;background:${c}"></span></span>`;
   const bag = b => `💰${money(b.money)}${b.coin ? ` · 🪙${b.coin}` : ''}${b.crystal ? ` · 💠${b.crystal}` : ''}${b.shard ? ` · 💎${b.shard}` : ''}`;
@@ -12172,7 +12173,9 @@ function tex(name, tx, ty, px, py) {
   const T = TEXA?.sprites[name], s = T || atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
   const q = T ? TEXA.tile : atlas.tile, img = T ? TEXA.img : atlasImg;
   // sample 1px inside each quarter: the lossy atlas bleeds a little at sprite edges, which showed as lines between tiles
-  ctx.drawImage(img, s[0] + (tx & 1) * q + 1, s[1] + (ty & 1) * q + 1, q - 2, q - 2, Math.floor(px), Math.floor(py), Math.ceil(TS) + 1, Math.ceil(TS) + 1);
+  // (only the outer rim of the 2x2 block is skipped, so the pattern runs on unbroken across the middle of the block: no grid on cobbles)
+  const ix = tx & 1, iy = ty & 1;
+  ctx.drawImage(img, s[0] + (ix ? q : 1), s[1] + (iy ? q : 1), q - 1, q - 1, Math.floor(px), Math.floor(py), Math.ceil(TS) + 1, Math.ceil(TS) + 1);
   return true;
 }
 // your own house: the floor / wallpaper picked for this storey (wd.houses[i][14] = { storey: [floor, wall] })
@@ -12459,7 +12462,7 @@ const MAT = c => c === '=' ? 'road' : ',ckp'.includes(c) ? 'pave' : c === 's' ? 
 let edgeTS = 0; const EDGE = {};
 // 🌿 painted edge pieces (tools/cut_edges.py): lawn fringe on paths, grassy banks on ponds, rounded lawn corners
 const EDGE_PCS = { fringe: [0, 0, 150, 88], bank: [0, 90, 150, 84], corner: [0, 176, 120, 122] }, EDGE_IMG = new Image();
-EDGE_IMG.onload = () => { edgeTS = 0; gCache.clear(); }; EDGE_IMG.src = 'assets/edges.webp?v=1';
+EDGE_IMG.onload = () => { edgeTS = 0; gCache.clear(); }; EDGE_IMG.src = 'assets/edges.webp?v=3';
 // 🎨 soft blends (user 12 Dec: no cut-and-paste look): a texture drawn through a feathered mask, so grass fades into sand
 // and lawn patches melt into each other instead of meeting in tile squares. Masks are made once per zoom; baked with the ground.
 const BMASK = {}; let bmTS = 0, bmTmp = null;
