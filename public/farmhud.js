@@ -23,9 +23,6 @@ function farmHud() {
   // the quest board hangs under the money sign (user ask 12 Dec): every quest line moves with it
   sign.after($('#msLine'), $('#qBox'));
   $('#qBox .qHead').addEventListener('click', () => { if ($('#qBox').classList.contains('nb')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // the note shows what is left; the title opens every quest (starter list: the title unfolds it, music.js)
-  // the place ribbon under the status card (ref: SUNNY MEADOW): the name of the map / room you stand in
-  const rib = document.createElement('div'); rib.id = 'fmPlace'; $('#card').append(rib);
-  setInterval(() => { const A = me && G?.areas && areaOf(me.x, me.y), t = A ? (A.name || A.label || '') : ''; if (rib.textContent !== t) rib.textContent = t; rib.hidden = !t; }, 1000);
 }
 farmHud();
 $('#cWx')?.classList.add('keepEmo');   // the weather emoji is the sun in the clock's round window

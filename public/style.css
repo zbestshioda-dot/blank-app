@@ -4205,6 +4205,15 @@ html body.farm #hud #card.v2 .pfp:not(.hasFrame) #mePortrait { border-radius: 3p
 html body.farm #hud #card.v2 .sInfo { border: 12px solid transparent !important; border-image: url(assets/farm/board.webp?v=1) 22 fill / 12px stretch !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
 html body.farm #hud #card.v2 .sInfo::before, html body.farm #hud #card.v2 .sInfo::after { display: none !important }
 html body.farm #topRight #qBox .qHead { padding-left: 6px !important }
-/* 🌾 the place ribbon under the status card */
-html body.farm #hud #card.v2 #fmPlace { display: block; align-self: flex-start; width: max-content; box-sizing: border-box; min-width: 130px; max-width: 220px; height: 36px; margin: 4px 0 0; padding: 0 30px; background: url(assets/farm/ribbon.webp?v=1) center / 100% 100% no-repeat; font: 900 13px/34px var(--font-ui, system-ui); color: #4a2a10; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; filter: drop-shadow(0 2px 2px rgba(40, 20, 5, .4)); pointer-events: none }
-html body.farm #hud #card.v2 #fmPlace[hidden] { display: none }
+/* 🌾 smaller dock buttons, icons only (user ask 12 Dec) */
+html body.farm #fmRow#fmRow > button > small { display: none !important }
+html body.farm #fmRow#fmRow { height: 56px !important; gap: 8px !important; width: auto !important }
+html body.farm #fmRow#fmRow > button { flex: 0 0 56px !important; width: 56px !important }
+html body.farm #fmRow#fmRow > button > span { top: 50% !important; width: 30px !important; height: 30px !important; margin: -15px 0 0 -15px !important }
+@media (orientation: portrait) {
+  html body.farm #fmFloor { height: calc(94px + env(safe-area-inset-bottom)) }
+  html body.farm #fmRow#fmRow { bottom: calc(8px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmBar { bottom: calc(72px + env(safe-area-inset-bottom)) !important }
+  html body.farm.joyfix #stick { bottom: calc(186px + env(safe-area-inset-bottom)) !important }
+  html body.farm #thumbs #actBtn#actBtn { bottom: calc(24px + env(safe-area-inset-bottom)) !important }
+}
