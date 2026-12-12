@@ -403,7 +403,7 @@ function renderPanel(p) {
     case 'pshop': {
       const rows = (STN(st)?.items || G.pshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.pshop.markup), e = it.eat || {};
         return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
-          [foodE(e) && `พลัง +${foodE(e)}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ') + (MSV?.step && !MSV.end && (MSV.step.item === id || (MSV.step.items || []).some(x => x[0] === id)) ? ' <span class="needTag ms">📕 เนื้อเรื่อง</span>' : [...(Array.isArray(me?.quests) ? me.quests : me?.quests?.list || []), ...(Array.isArray(me?.wquests) ? me.wquests : me?.wquests?.list || [])].some(q => !q.done && q.item === id) ? ' <span class="needTag">📌 เควส</span>' : '')); }).join('');
+          [!G.foodE && e.hunger && `อิ่ม +${e.hunger}`, foodE(e) && `พลัง +${foodE(e)}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ') + (MSV?.step && !MSV.end && (MSV.step.item === id || (MSV.step.items || []).some(x => x[0] === id)) ? ' <span class="needTag ms">📕 เนื้อเรื่อง</span>' : [...(Array.isArray(me?.quests) ? me.quests : me?.quests?.list || []), ...(Array.isArray(me?.wquests) ? me.wquests : me?.wquests?.list || [])].some(q => !q.done && q.item === id) ? ' <span class="needTag">📌 เควส</span>' : '')); }).join('');
       return `<h2>${STN(st).icon} ${STN(st).label}</h2><div class="sub">ป๊อปคอร์น สายไหม ฮอตดอก น้ำเย็นๆ ลูกโป่ง และตุ๊กตาของฝาก · ซื้อแล้วเก็บในกระเป๋า กดใช้ได้ทุกเมื่อ</div><div class="list rlist">${rows}</div>`;
     }
     case 'tshop': {
@@ -436,7 +436,7 @@ function renderPanel(p) {
     case 'cstore': {
       const rows = (G.cstore?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.cstore.markup), e = it.eat || {};
         return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
-          [foodE(e) && `พลัง +${foodE(e)}`, e.health && `เลือด +${e.health}`].filter(Boolean).join(' · ') + ` · มีอยู่ ${me.inv[id] || 0}`, 1); }).join('');
+          [!G.foodE && e.hunger && `อิ่ม +${e.hunger}`, foodE(e) && `พลัง +${foodE(e)}`, e.health && `เลือด +${e.health}`].filter(Boolean).join(' · ') + ` · มีอยู่ ${me.inv[id] || 0}`, 1); }).join('');
       const cashier = job('cashier') ? jgBox('cash', 'เข้ากะแคชเชียร์ คิดเงินทอนลูกค้า 10 คน') + jgBox('stock', 'ของหมดชั้น! หยิบของจากลังไปเติมและจัดเรียงให้ตรงช่อง') : '';
       return cashier + `<h2>🏪 ร้านสะดวกซื้อ 24 ชม.</h2><div class="sub">เปิดตลอด 24 ชั่วโมง ของมีเสมอ ไม่ต้องรอใครวางขาย · ราคาสูงกว่าตลาดนิดหน่อย</div><div class="list rlist">${rows}</div>`;
     }

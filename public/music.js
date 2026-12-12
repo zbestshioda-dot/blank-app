@@ -92,13 +92,8 @@ function paintNav() {
   b.classList.remove('hidden'); b.textContent = `✖ ยกเลิกนำทาง${guide.label ? ': ' + guide.label : ''}`;
 }
 // office runners: after an envelope is delivered, one tap walks you back to the office front desk for the next one
-function paintDocBack() {
-  const b = $('#docBack'), m = P.get(myId), h = hourNow(), r = m && areaOf(m.x, m.y);
-  const tg = me?.career !== 'office' && !['none', 'beggar', 'police'].includes(me?.career) && CAREER_TARGET[me?.career], st = tg && STN(tg);   // other careers: back to the workplace while it is open
-  const show = me?.career === 'office' ? !me.docjob && me.office?.day === dayNow() && me.office?.closed !== dayNow() && h >= G.shift.start && h < G.shift.ot && r?.id !== 'r_office' && guide?.label !== STN('office')?.label
-    : !!st && m && (G.hours?.[tg] ? isOpen(tg, h) : h >= G.shift.start && h < G.shift.ot) && !(r && (r.id === st.room || r.id === st.area)) && Math.hypot(m.x - st.x, m.y - st.y) > 6 && guide?.label !== st.label;
-  const tx = me?.career === 'office' || !st ? '🏢 กลับไปรับงานที่ออฟฟิศ' : `${st.icon || '💼'} กลับไปที่ทำงาน`; if (b.dataset.tx !== tx) { b.dataset.tx = tx; b.textContent = tx; }
-  const was = !b.classList.contains('hidden'); b.classList.toggle('hidden', !show); if (was !== show) placeLog(); if (!show) return;
+function paintDocBack() {   // 💼 gone: tap your own character instead (selfMenu in navmaps.js, user-set 12 Dec)
+  const b = $('#docBack'); if (!b.classList.contains('hidden')) { b.classList.add('hidden'); placeLog(); }
 }
 function pinMine(c) {   // 📍 cancel-guide floats over your head (above the title), 💼 back-to-work under your feet
   const m = P.get(myId), nx = $('#navX'), db = $('#docBack'); if (!m) return;

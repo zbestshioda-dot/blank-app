@@ -11,7 +11,7 @@
 ", mv });\n    if (mv === 'smile') {\n      if (me.cd > 0) { ev.push({ who: 'me', text: 'ยิ้มบ่อยไปลูกค้าเริ่มเขิน... ไม่ได้ผล' }); return; }\n      const h = Math.min(me.max - me.hp, Math.round(me.max * .28)); me.hp += h; me.cd = 2; ev.push({ who: 'me', text:",
 ".trim() };\n    return { ok: true, id: String(id), url };\n  } catch (e) { return { ok: false, why: 'ติดต่อ Beam ไม่ได้ ' + (e.message || e) }; }\n}\n// Beam's answer about a link vs our order -> 'paid' | 'open' | 'dead' | 'bad' (+ why)\nfunction judge(o, j) {\n  const st = String(j.status || '').toUpperCase(), ord = j.order || {};\n  if (st === 'PAID') {\n    if (String(ord.referenceId || '') !== o.ref) return { st: 'bad', why: 'เลขรายการจาก Beam ไม่ตรงกัน' };\n    if (String(ord.currency || 'THB') !== 'THB' || +ord.netAmount + 1e-6 < amt(o.thb)) return { st: 'bad', why:",
 ": /^(ลุง|ตา|ยาย|ป้า|หลวง|แม่หมอ|ผอ\\.|อาจารย์ใหญ่|คุณยาย|คุณตา)/.test(nm) ?",
-"msg = String(tr(msg)).replace(/\\s*[·,]?\\s*(?:มี)?(?:ความสุข|สุข|อิ่ม|หิว|Joy|Happiness|Food|Hunger)\\s*\\+\\s*\\d+/g,",
+"msg = String(tr(msg)).replace(/\\s*[·,]?\\s*(?:มี)?(?:ความสุข|สุข|Joy|Happiness)\\s*\\+\\s*\\d+/g,",
 "{}{}{} · 📖 เนื้อเรื่อง {}/3{}",
 "หน้าล็อกอิน",
 "⚠️ เครื่องและเน็ตไม่ตรงกับบัญชีนี้ ถามยืนยันตัวก่อน",

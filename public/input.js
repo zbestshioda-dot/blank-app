@@ -224,6 +224,7 @@ function onTap(sx, sy) {
     const d = Math.hypot(p.rx - wx, (p.ry - .35) - wy); if (d < hd) { hd = d; hit = p; }
   }
   if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
+  if (!me.down && Math.hypot(m.rx - wx, (m.ry - .35) - wy) < .7) { FX.play('click'); return selfMenu(); }   // 🙋 tap yourself: back to work or home
   for (const n of STAFF) {   // tapping a staff NPC (Chef Mee, shopkeepers...) talks to them when you are close enough
     if (somOff(n) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
     const s = STN(n.st); FX.play('click');

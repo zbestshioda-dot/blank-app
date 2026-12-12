@@ -1679,7 +1679,7 @@ const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Mat
 const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
 const foodE = e => (e?.energy || 0) + Math.round((e?.hunger || 0) * (G?.foodE || 0));   // 🍗 hunger off: food gives energy (server/vitals.js)
-const eatText = e => [foodE(e) && `⚡+${foodE(e)}`, e.health && `❤️+${e.health}`].filter(Boolean).join(' ');
+const eatText = e => [!G?.foodE && e.hunger && `🍗+${e.hunger}`, foodE(e) && `⚡+${foodE(e)}`, e.health && `❤️+${e.health}`].filter(Boolean).join(' ');
 let chatTab = 'all', worldAt = 0, godTab = 'quick';
 // world chat: one line every 3 seconds. Too soon -> say so and keep what was typed, so nothing is lost
 function worldOk(ch) {

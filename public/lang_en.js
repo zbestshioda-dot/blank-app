@@ -15845,3 +15845,4 @@ Object.assign(window.LT_EN, {"ใช้ {}{}{}{}":"Used {0}{1}{2}{3}","🍽️ �
 Object.assign(window.LT_EN, {"ยังไม่มีอาชีพ":"No job yet"});
 Object.assign(window.LT_EN, {"เลือกปุ่มช่องที่ {}":"Choose the button for slot {0}"});
 Object.assign(window.LT_EN, { '💎 ใช้เพชร': '💎 Spend', '💎 ยืนยันซื้อ': '💎 Confirm buy', 'เม็ด{}?': 'gems{0}?', 'มีอยู่ 💎{}': 'You have 💎{0}', ' ซื้อ ': ' on ' });
+Object.assign(window.LT_EN, { 'หิวจัง… หาอะไรกินดีกว่า': 'So hungry… time for a snack', 'ท้องเริ่มร้องแล้วนะ': 'My tummy is rumbling', 'อยากกินข้าวมันไก่จัง': 'I could really go for chicken rice', 'หิวมากเลย ไม่ไหวแล้ว': "I'm starving, can't go on", 'ท้องร้องจ๊อกๆ เลย': 'Grumble grumble goes my tummy', 'ขอข้าวสักจานเถอะ': 'Just one plate of rice, please', 'หิวจนตาลาย… ต้องกินเดี๋ยวนี้!': 'So hungry I feel dizzy… must eat now!', 'ไม่มีแรงแล้ว ขอกินก่อน': 'No strength left, need food first', '🙋 จะไปไหนดี?': '🙋 Where to?', '💼 กลับไปทำงาน': '💼 Back to work', '🏠 กลับบ้าน': '🏠 Go home' });

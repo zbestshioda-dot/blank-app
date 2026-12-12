@@ -237,7 +237,6 @@ function paintHud() {
   const DZ_IC = { cold: 'i_cold', flu: 'i_cold', poison: 'i_belly', insomnia: 'i_sleepy', exhaust: 'i_sad', malnut: 'i_meal' };
   const chips = (me.dz || []).map(d => `<span class="chip bad" data-dz="${d}">${ic(DZ_IC[d], G.diseases[d].icon)} ${G.diseases[d].name}</span>`);
   if (me.awake > 32 * 60 && !(me.dz || []).includes('insomnia')) chips.push(`<span class="chip warnc" data-dz="_sleepy">${ic('i_sleepy')} ง่วงนอน</span>`);
-  if (me.hunger < 20) chips.push(`<span class="chip warnc" data-dz="_hungry">${ic('i_leg')} หิวมาก</span>`);
   if (me.happy < 20) chips.push(`<span class="chip bad" data-dz="_sad">${ic('i_sad')} ซึมเศร้า</span>`);
   if (me.craving) chips.push(`<span class="chip crave" data-dz="_crave">${ic('i_bulb')} อยากกิน${itemIco(me.craving.item, 24, 18)}${esc(G.items[me.craving.item].name)}</span>`);
   { const d = P.get(myId)?.dk, l = dkLv(P.get(myId)); if (l) chips.push(`<span class="chip crave" data-dz="_drunk">${l === 2 ? '🥴 เมาหนัก' : '🍺 มึนๆ'} ${Math.max(1, Math.ceil((d[0] - Date.now() - clockOff) / 60e3))}น.</span>`); }   // 🍸 how long until sober
@@ -322,3 +321,12 @@ function paintEvent() {
 // same clock as the server: days are slow, nights run twice as fast (server/data.js CLOCK)
 const hourOfPhase = m => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, dayH = c.dusk - c.dawn; return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / (G.dayMs / 60000 - c.dayMin)) % 24; };
 const hourNow = () => FORCE_PHASE !== null ? +FORCE_PHASE * 24 : hourOfPhase(((((Date.now() + clockOff + (wd?.toff || 0)) % G.dayMs) + G.dayMs) % G.dayMs) / 60000);
+// 🍗 hunger has no bar or chip: your character grumbles over their head instead (user-set 12 Dec)
+const HUNGRY = [['หิวจัง… หาอะไรกินดีกว่า', 'ท้องเริ่มร้องแล้วนะ', 'อยากกินข้าวมันไก่จัง'], ['หิวมากเลย ไม่ไหวแล้ว', 'ท้องร้องจ๊อกๆ เลย', 'ขอข้าวสักจานเถอะ'], ['หิวจนตาลาย… ต้องกินเดี๋ยวนี้!', 'ไม่มีแรงแล้ว ขอกินก่อน']];
+let hungryT = 0;
+setInterval(() => {
+  if (!me || me.hunger == null || me.hunger >= 35 || me.down || G?.foodE) return;
+  const lv = me.hunger < 10 ? 2 : me.hunger < 20 ? 1 : 0, gap = [60, 35, 20][lv] * 1000, t = performance.now(), s = P.get(myId);
+  if (!s || t - hungryT < gap || s.bubble && t < s.bt) return;
+  const L = HUNGRY[lv]; hungryT = t; s.bubble = tr(L[Math.random() * L.length | 0]); s.bt = t + 4500;
+}, 3000);

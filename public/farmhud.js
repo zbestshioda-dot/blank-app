@@ -14,11 +14,12 @@ function farmHud() {
   // the wood row under it: bag · quests · ride · map
   const row = document.createElement('div'); row.id = 'fmRow';
   row.append($('#bagBtn'), mk('fmQuest', 'เควสต์', 'เควสต์', () => panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' })),
-    $('#rideBtn'), mk('fmMap', 'แผนที่', 'แผนที่เมือง', () => openMap()),
+    mk('fmMap', 'แผนที่', 'แผนที่เมือง', () => openMap()),
     mk('fmGem', 'เพชร', 'เติมเพชร', () => panel?.kind === 'gems' ? closePanel() : openPanel({ kind: 'gems' })));   // 💎 user ask 12 Dec
   const floor = document.createElement('div'); floor.id = 'fmFloor';   // the wood floor under the hotbar, the dock and the big disc
   $('#hud').prepend(floor); $('#hud').append(bar, row);
   farmHot(bar, mk);
+  { const rb = $('#rideBtn'); if (rb) $('#fmStash').append(rb); }   // 🛵 off the dock (user-set 12 Dec): still in the hotkey picker
   // money + gems on a sign hanging under the clock
   // who's online sits under the name, above the mail button (user ask 12 Dec)
   { const on = $('#cbOn'), mf = $('#mailFab'); if (on && mf) mf.before(on); }
