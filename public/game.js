@@ -1773,7 +1773,7 @@ function paintHud() {
   const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();
-  { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.textContent !== t) { e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; } }
+  { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.textContent !== t) { e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; e.dataset.tier = v >= 500 ? 'gold' : v > 0 ? 'good' : v < 0 ? 'bad' : 'zero'; } }
   $('#bJ').style.background = me.happy < 20 ? '#7d7d9c' : me.happy < 45 ? '#d9a94a' : '#f08ad0';
   $('#bE').style.width = Math.min(100, me.energy / (me.eCap || 100) * 100) + '%'; $('#bH').style.width = me.hunger + '%'; $('#bL').style.width = Math.min(100, me.health / (me.hCap || 100) * 100) + '%';
   $('#vE').textContent = Math.floor(me.energy) + (me.eCap > 100 ? '/' + me.eCap : ''); $('#vH').textContent = Math.floor(me.hunger); $('#vL').textContent = Math.floor(me.health) + (me.hCap > 100 ? '/' + me.hCap : '');
@@ -9849,7 +9849,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-12pfpring', d: '12 ธ.ค.', items: ['🖼️ รูปตัวละครบนจอ: วงไม้มีดอกไม้ ป้ายชื่อไม้แยกชิ้นอยู่ด้านล่าง'] },
+  { v: '2026-12-12pfpring', d: '12 ธ.ค.', items: ['🖼️ รูปตัวละครบนจอ: วงไม้มีดอกไม้ ป้ายชื่อไม้แยกชิ้นอยู่ด้านล่าง', '😇 ป้ายค่าความดีเป็นแผ่นไม้ตามสี: ไม้ (0) เขียว (ดี) ทอง (ดีมาก) แดง (ร้าย)'] },
   { v: '2026-12-12woodall', d: '12 ธ.ค.', items: ['🪵 ป๊อปอัป กล่องบทพูด กล่องแจ้งเตือน และแผนที่ เปลี่ยนเป็นไม้ชุดเดียวกับหน้าต่าง', '📜 กล่องบทพูดเป็นม้วนกระดาษมีเสาไม้ ปุ่มปิดเป็นปุ่มไม้กลม', '🗺️ แผนที่: ปุ่มซูม − + กลับมามีเครื่องหมาย รายชื่อสถานที่เป็นป้ายไม้'] },
   { v: '2026-12-12profwood', d: '12 ธ.ค.', items: ['🪵 หน้าต่างทุกอันเปลี่ยนเป็นไม้ชุดเดียวกัน: แท็บ ปุ่ม สวิตช์ เปิด/ปิด แถบเลื่อน การ์ด แถว รายการ', '🖼️ หน้าข้อมูลผู้เล่น: กรอบรูปไม้วงกลม กรอบโชว์ตัวละครมีเถาวัลย์', '🧩 กรอบไม้ทั้งหมดต่อลายกันเป็นท่อน ไม่ยืดรูป', '🔄 ปุ่มที่เคยเป็นอิโมจิอย่างเดียว (สุ่มเควสต์ใหม่ ลบรูป โทร) มีรูปแล้ว'] },
   { v: '2026-12-11hudreview', d: '11 ธ.ค.', items: ['📜 ป้ายภารกิจ บทเรื่อง และเควสต์รวมเป็นกรอบเดียว ไม่ซ้อนกันรกจอ', '🎒 กระเป๋า: เห็นหมวดครบทุกปุ่ม มีข้อความตอนกระเป๋าว่าง', '📊 ตัวเลขสถานะใหญ่ขึ้น แถบ EXP อาชีพบอกตัวเลข', '📱 แนวนอน: แชทไม่บังป้ายภารกิจ ปุ่มเมนูไม่โดนแถบข่าวบัง', '🔘 ปุ่มกลมไอคอนกับชื่อไม่ทับกัน ปุ่มขี่รถมีรูปรถ', '🕰️ วันที่ใต้นาฬิกาเป็นสีเขียวเข้าชุด'] },
