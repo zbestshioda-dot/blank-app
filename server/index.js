@@ -3993,17 +3993,17 @@ function partyIn(a, g) {
 }
 function hqGameEnd(a, f, m) {
   const G0 = D.ARCADE.games[f.k] || D.FAIR.games[f.k], g = gangs.get(f.hq); if (!G0) return;
-  const { sc, ok } = GDC.gameScore(G0, (now() - f.t) / 1000, m.score); joy(a, 4); quest(a, 'play'); markMe(a);
+  const { sc, rec, ok } = GDC.gameScore(G0, (now() - f.t) / 1000, m.score); joy(a, 4); quest(a, 'play'); markMe(a);
   let got = '';
   if (ok && g && gangOf(a) === g) {
     const d = dayKey(); if (a.hqgd?.d !== d) a.hqgd = { d, n: 0 };
     if (a.hqgd.n < GDC.GP.day) { a.hqgd.n++; const p = GDC.gamePts(G0, sc); gangPts(a, p * GDC.GP.per); got = ` · แก๊ง +${p} แต้ม`; }
     gangRoll(g); if (g.hqb?.w !== g.week) g.hqb = { w: g.week };
     const b = g.hqb[f.k];
-    if (sc > 0 && (!b || sc > b[1])) { g.hqb[f.k] = [a.name, sc]; gdirty(); got += ' · 🏆 สถิติแก๊งใหม่!';
-      if (b) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws && o !== a) toast(o, `🏆 ${a.name} ทำสถิติแก๊ง${G0.name}ใหม่ ${sc} คะแนน!`, '🏆'); } }
+    if (rec > 0 && (!b || rec > b[1])) { g.hqb[f.k] = [a.name, rec]; gdirty(); got += ' · 🏆 สถิติแก๊งใหม่!';
+      if (b) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws && o !== a) toast(o, `🏆 ${a.name} ทำสถิติแก๊ง${G0.name}ใหม่ ${rec} คะแนน!`, '🏆'); } }
   }
-  return toast(a, `${G0.icon || '🎯'} ${G0.name}: ${sc} คะแนน${got}`, '🕹️', !!got);
+  return toast(a, `${G0.icon || '🎯'} ${G0.name}: ${rec} คะแนน${got}`, '🕹️', !!got);
 }
 function arcEnd(a, g, m) {
   const secs = (now() - g.t) / 1000; if (secs > 3) quest(a, 'play');

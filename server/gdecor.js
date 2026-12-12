@@ -170,9 +170,11 @@ for (const [u, ks] of [['sit', 'gi01 gi02 gi09 gg02 gg03 gg05 gg07 gg08'], ['sle
 // 🕹️ game pieces play a town mini-game for free: score -> gang points (5 plays a day), and a weekly gang record per game
 const GAME = { gi05: 'hockey', gi07: 'race', gi23: 'darts' }, GP = { day: 5, per: 40 };
 // the checked score of a mini-game G0 (an ARCADE game has rate, a FAIR one not) played for secs: { sc, ok }
+// rec = the score for the gang record: not cut at max (endless games like race / hockey go past it), only by how fast points can
+// come; long good runs count too (bug 12 Dec: a better run past 3 min or past the cap never showed as a record)
 function gameScore(G0, secs, score) {
-  const cap = G0.rate ? Math.floor(G0.rate * secs) + 1 : G0.max;
-  return { sc: Math.max(0, Math.min(G0.max, cap, Math.floor(+score) || 0)), ok: secs >= G0.min && secs < 180 };
+  const cap = G0.rate ? Math.floor(G0.rate * secs) + 1 : G0.max, raw = Math.max(0, Math.floor(+score) || 0);
+  return { sc: Math.min(G0.max, cap, raw), rec: Math.min(cap, raw, 9999), ok: secs >= G0.min && secs < (G0.rate ? 1800 : 180) };
 }
 // gang points for a score: 1..5
 const gamePts = (G0, sc) => 1 + Math.round(4 * Math.min(1, sc / G0.max));

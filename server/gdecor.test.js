@@ -49,9 +49,10 @@ ok('use: only placed, own HQ, right floor, close enough', () => {
 });
 ok('game score: capped by time and max, too fast = not ok', () => {
   const A = { min: 3, max: 40, rate: 2 }, F = { min: 3, max: 6 };
-  assert.deepStrictEqual(G.gameScore(A, 5, 999), { sc: 11, ok: true });
-  assert.deepStrictEqual(G.gameScore(A, 1, 3), { sc: 3, ok: false });
-  assert.deepStrictEqual(G.gameScore(F, 10, 99), { sc: 6, ok: true });
+  assert.deepStrictEqual(G.gameScore(A, 5, 999), { sc: 11, rec: 11, ok: true });
+  assert.deepStrictEqual(G.gameScore(A, 1, 3), { sc: 3, rec: 3, ok: false });
+  assert.deepStrictEqual(G.gameScore(F, 10, 99), { sc: 6, rec: 6, ok: true });
+  assert.deepStrictEqual(G.gameScore(A, 300, 55), { sc: 40, rec: 55, ok: true });   // a long race past the cap: the record still counts
   assert.strictEqual(G.gameScore(F, 10, 'x').sc, 0);
   assert.strictEqual(G.gamePts(F, 0), 1); assert.strictEqual(G.gamePts(F, 6), 5);
 });
