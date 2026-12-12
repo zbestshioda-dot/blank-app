@@ -46,7 +46,7 @@ const HOT = {
 const HOT0 = ['emo', 'rest', 'run', 'set', 'phone'];
 function farmHot(bar, mk) {
   const stash = document.createElement('div'); stash.id = 'fmStash'; stash.hidden = true; $('#hud').append(stash);
-  const el = k => { const [t, nm, ic] = HOT[k]; if (typeof t === 'string') return $(t); let b = $('#fmPx_' + k); if (!b) { b = mk('fmPx_' + k, nm, nm, t); b.classList.add('fmPx'); b.style.setProperty('--ic', `url(assets/hud/${ic}.webp?v=1)`); } return b; };
+  const el = k => { const [t, nm, ic] = HOT[k]; if (typeof t === 'string') return $(t); let b = $('#fmPx_' + k); if (!b) { b = mk('fmPx_' + k, nm, nm, t); b.classList.add('fmPx'); b.style.setProperty('--ic', `url(assets/hud/${ic}.webp?v=3)`); } return b; };
   let hot = null; try { hot = JSON.parse(localStorage.lt_hot || 'null'); } catch (e) {}
   if (!Array.isArray(hot) || hot.length !== 5 || hot.some(k => !HOT[k]) || new Set(hot).size !== 5) hot = HOT0.slice();
   const paint = () => { for (const k in HOT) if (!hot.includes(k) && el(k)) stash.append(el(k)); for (const k of hot) if (el(k)) bar.append(el(k)); };
@@ -54,7 +54,7 @@ function farmHot(bar, mk) {
   const pick = i => {
     $('#fmPick')?.remove();
     const d = document.createElement('div'); d.id = 'fmPick';
-    d.innerHTML = `<b>เลือกปุ่มช่องที่ ${i + 1}</b><div>${Object.keys(HOT).map(k => `<button type="button" data-k="${k}" class="${hot[i] === k ? 'on' : ''}"><span style="--ic:url(assets/hud/${HOT[k][2]}.webp?v=1)"></span><small>${HOT[k][1]}</small></button>`).join('')}</div>`;
+    d.innerHTML = `<b>เลือกปุ่มช่องที่ ${i + 1}</b><div>${Object.keys(HOT).map(k => `<button type="button" data-k="${k}" class="${hot[i] === k ? 'on' : ''}"><span style="--ic:url(assets/hud/${HOT[k][2]}.webp?v=3)"></span><small>${HOT[k][1]}</small></button>`).join('')}</div>`;
     d.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; FX.play('click'); const k = b.dataset.k, j = hot.indexOf(k); if (j >= 0) hot[j] = hot[i]; hot[i] = k;
       try { localStorage.lt_hot = JSON.stringify(hot); } catch (er) {} paint(); d.remove(); };
     $('#hud').append(d);

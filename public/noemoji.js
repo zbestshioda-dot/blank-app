@@ -41,7 +41,7 @@
     if (p && p.nodeType === 1 && !NOIMG.test(p.tagName) && !p.isContentEditable && IRE.test(v)) {
       const f = document.createDocumentFragment();
       v.split(ISPLIT).forEach((t, i) => {
-        if (i % 2) { const im = document.createElement('img'); im.className = 'emi'; im.alt = ''; im.draggable = false; im.src = ICO[t].includes('/') ? 'assets/' + ICO[t] : 'assets/hud/' + ICO[t] + '.webp?v=2'; f.appendChild(im); }
+        if (i % 2) { const im = document.createElement('img'); im.className = 'emi'; im.alt = ''; im.draggable = false; im.src = ICO[t].includes('/') ? 'assets/' + ICO[t] : 'assets/hud/' + ICO[t] + '.webp?v=3'; f.appendChild(im); }
         else { t = strip(t); if (t) f.appendChild(document.createTextNode(t)); }
       });
       return p.replaceChild(f, n);

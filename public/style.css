@@ -1908,17 +1908,17 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 #mailFab .hudI{width:30px;height:30px;display:block}
 #thumbs>button>span:first-child{background:center/contain no-repeat;image-rendering:pixelated}
 #thumbs #bagBtn>span:first-child,#thumbs #runBtn>span:first-child,#thumbs #restBtn>span:first-child,#thumbs #emoBtn>span:first-child,#thumbs #talkBtn>span:first-child{font-size:0!important;width:26px;height:26px;display:block;margin:0 auto 1px}
-#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=2)}
-#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=2)}
-#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=2)}
+#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=3)}
+#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=3)}
+#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=3)}
 #thumbs #emoBtn>span:first-child{background-image:url(assets/hud/laugh.webp?v=2)}
 #thumbs #talkBtn>span:first-child{background-image:url(assets/hud/chat.webp?v=2)}
-#phoneBtn img{content:url(assets/hud/phone.webp?v=2);object-fit:contain;image-rendering:pixelated}
+#phoneBtn img{content:url(assets/hud/phone.webp?v=3);object-fit:contain;image-rendering:pixelated}
 #card.v2 .bar label::before{content:''!important;background:center/contain no-repeat!important;border:0!important;image-rendering:pixelated;width:15px!important;height:15px!important}
-#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=2)!important}
+#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=3)!important}
 #card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/hud/rice.webp?v=2)!important}
-#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=2)!important}
-#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=2)!important}
+#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=3)!important}
+#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=3)!important}
 #createBox .lfHead img{content:url(assets/hud/welcome.webp?v=2);object-fit:contain;image-rendering:pixelated}
 /* 🏙️ login without an event: the town picture with the game's name on its sky */
 .townLogo{position:absolute;left:50%;top:calc(6% + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:2;pointer-events:none;width:max-content;max-width:92%}
@@ -3813,8 +3813,8 @@ html body.hw #hud #mClock#mClock #cDate{color:#e8dcc4!important}
 img.emi{display:inline-block;height:1.15em;width:auto;max-width:1.6em;vertical-align:-.22em;object-fit:contain;margin:0 .08em;pointer-events:none;-webkit-user-drag:none}
 #hamBtn b.q img.emi{height:26px;max-width:28px;vertical-align:middle}
 #thumbs>button>span:first-child,#phoneBtn img,#card.v2 .bar label::before,#createBox .lfHead img{image-rendering:auto!important}
-.money::before{background-image:url(assets/hud/coin.webp?v=2)!important}
-#meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=2) center/contain no-repeat}
+.money::before{background-image:url(assets/hud/coin.webp?v=3)!important}
+#meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=3) center/contain no-repeat}
 /* bigger portrait ring + name plank (user 11 Dec) */
 html body.hw #hud #card.v2{width:min(274px,calc(100vw - 142px - env(safe-area-inset-right)))!important}
 html body.hw #hud #card.v2 .pfp{width:84px!important;height:84px!important;margin-bottom:16px}
@@ -3864,7 +3864,7 @@ html body.hw :not(.soc)>.sheet .bagBar>span{flex:none;margin:0 2px 0 0!important
 /* (7) round buttons: icon above, label below, no overlap; ride gets the car picture */
 html body.hw #hud #thumbs .round>span:first-child{width:22px!important;height:22px!important;margin:0 auto 2px!important}
 html body.hw #hud #thumbs .round small{font-size:9.5px!important;line-height:1!important;position:relative;z-index:1}
-html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=2) center/contain no-repeat!important}
+html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=3) center/contain no-repeat!important}
 /* ===== 11 Dec: Player Profile sheet pieces (tools/prof_wood.py → hudw/p_*) replace every remaining system-looking box/button in windows ===== */
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick){--pw-txt:#fff3d6;--pw-sh:0 1px 0 #3a200a,0 0 2px #3a200a}
 /* tabs: wood plank, the active one gold */
@@ -4085,11 +4085,11 @@ html body.farm #fmBar#fmBar > button > small { display: none !important }
 html body.farm #fmBar#fmBar > button:active > span { transform: scale(.9) }
 html body.farm #fmBar#fmBar > button.on::after { content: ''; position: absolute; inset: -2px; border-radius: 9px; box-shadow: inset 0 0 0 3px #f6c548, 0 0 8px #ffd760 }
 html body.farm #fmBar#fmBar > #fmPhone#fmPhone { background: url(assets/farm/gold.webp?v=1) center / 112% 112% no-repeat !important }
-html body.farm #emoBtn#emoBtn > span { background-image: url(assets/hud/smile.webp?v=1) !important }
-html body.farm #restBtn#restBtn > span { background-image: url(assets/hud/rest.webp?v=1) !important }
-html body.farm #runBtn#runBtn > span { background-image: url(assets/hud/run.webp?v=1) !important }
-html body.farm #fmSet#fmSet > span { background-image: url(assets/hud/settings.webp?v=1) !important }
-html body.farm #fmPhone#fmPhone > span { background-image: url(assets/hud/phone.webp?v=1) !important; inset: 16% !important }
+html body.farm #emoBtn#emoBtn > span { background-image: url(assets/hud/smile.webp?v=3) !important }
+html body.farm #restBtn#restBtn > span { background-image: url(assets/hud/rest.webp?v=3) !important }
+html body.farm #runBtn#runBtn > span { background-image: url(assets/hud/run.webp?v=3) !important }
+html body.farm #fmSet#fmSet > span { background-image: url(assets/hud/settings.webp?v=3) !important }
+html body.farm #fmPhone#fmPhone > span { background-image: url(assets/hud/phone.webp?v=3) !important; inset: 16% !important }
 /* the wood row: icon over a label, like the reference's BAG · JOURNAL · CRAFT · MAP */
 html body.farm #fmRow { position: fixed; z-index: 6; left: calc(8px + env(safe-area-inset-left)); bottom: calc(6px + env(safe-area-inset-bottom)); width: min(290px, calc(100vw - 128px)); height: 52px; display: flex; gap: 5px; pointer-events: auto }
 html body.farm #fmRow#fmRow > button { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; position: relative !important; inset: auto !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; opacity: 1 !important; visibility: visible !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end; height: 100% !important; width: auto !important; margin: 0 !important; padding: 0 0 6px !important; cursor: pointer; border: 9px solid transparent !important; border-image: url(assets/farm/sq1.webp?v=1) 18 fill / 9px stretch !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); transform: none !important }
@@ -4097,11 +4097,11 @@ html body.farm #fmRow#fmRow > button.hidden { display: none !important }
 html body.farm #fmRow#fmRow > button > span { opacity: 1 !important; display: block !important; position: absolute !important; left: 50% !important; top: -6px !important; width: 26px !important; height: 26px !important; margin: 0 0 0 -13px !important; font-size: 0 !important; background-color: transparent !important; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; filter: drop-shadow(0 1px 1px rgba(30, 15, 5, .5)) }
 html body.farm #fmRow#fmRow > button > small { display: block !important; position: static !important; margin: 0 -8px -8px !important; padding: 0 !important; font: 800 11px/1 var(--font-ui, system-ui) !important; color: #fff3d6 !important; text-shadow: 0 1px 0 #3d230e, 0 0 2px #3d230e !important; background: none !important; letter-spacing: 0; white-space: nowrap }
 html body.farm #fmRow#fmRow > button:active { transform: translateY(1px) !important }
-html body.farm #bagBtn#bagBtn > span { background-image: url(assets/hud/bag.webp?v=1) !important }
-html body.farm #fmQuest#fmQuest > span { background-image: url(assets/hud/book.webp?v=1) !important }
-html body.farm #rideBtn#rideBtn > span { background-image: url(assets/hud/taxi.webp?v=1) !important }
-html body.farm #rideBtn#rideBtn.on > span { background-image: url(assets/hud/run.webp?v=1) !important }
-html body.farm #fmMap#fmMap > span { background-image: url(assets/hud/scroll.webp?v=1) !important }
+html body.farm #bagBtn#bagBtn > span { background-image: url(assets/hud/bag.webp?v=3) !important }
+html body.farm #fmQuest#fmQuest > span { background-image: url(assets/hud/book.webp?v=3) !important }
+html body.farm #rideBtn#rideBtn > span { background-image: url(assets/hud/taxi.webp?v=3) !important }
+html body.farm #rideBtn#rideBtn.on > span { background-image: url(assets/hud/run.webp?v=3) !important }
+html body.farm #fmMap#fmMap > span { background-image: url(assets/hud/scroll.webp?v=3) !important }
 /* the big action button: the round wood plaque */
 html body.farm #thumbs #actBtn#actBtn { right: calc(10px + env(safe-area-inset-right)) !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: 104px !important; height: 104px !important; border: 0 !important; border-radius: 50% !important; background: url(assets/farm/disc.webp?v=1) center / 100% 100% no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 4px 4px rgba(40, 20, 5, .5)) }
 html body.farm #thumbs #actBtn#actBtn::before, html body.farm #thumbs #actBtn#actBtn::after { display: none !important }
@@ -4221,7 +4221,7 @@ html body.farm #fmRow#fmRow > button > span { top: 50% !important; width: 30px !
 html body.farm #topRight #qBox #fmQFold { all: unset; flex: none; width: 20px; height: 18px; margin-left: 2px; border-radius: 4px; background: #8a5328; box-shadow: inset 0 0 0 1.5px #4a2a12, inset 0 2px 0 #c98d52; color: #fff3d6; font: 900 14px/16px var(--font-ui, system-ui); text-align: center; cursor: pointer }
 html body.farm #topRight #qBox#qBox.fold { width: 52px !important; height: 52px !important; max-height: none; overflow: visible; padding: 0 !important; border: 0 !important; border-image: none !important; background: url(assets/farm/sq1.webp?v=1) 0 0 / 100% 100% no-repeat !important; cursor: pointer }
 html body.farm #topRight #qBox.fold > :not(.qHead) { display: none !important }
-html body.farm #topRight #qBox.fold .qHead { position: absolute !important; inset: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: url(assets/hud/book.webp?v=1) center / 30px 30px no-repeat }
+html body.farm #topRight #qBox.fold .qHead { position: absolute !important; inset: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: url(assets/hud/book.webp?v=3) center / 30px 30px no-repeat }
 html body.farm #topRight #qBox.fold .qHead > span, html body.farm #topRight #qBox.fold #fmQFold { display: none !important }
 html body.farm #topRight #qBox.fold #qCount { position: absolute; right: -6px; bottom: -4px; padding: 2px 4px; border-radius: 8px; background: #fff3d6; box-shadow: 0 0 0 1.5px #8a5328; font-size: 10px !important }
 html body.farm #topRight #qBox#qBox.fold :is(#qList, #coopLine, #jobLine) { display: none !important }
@@ -4281,7 +4281,7 @@ html body.farm #fmPick button > span { width: 30px; height: 30px; background: va
 html body.farm #fmPick button > small { font: 800 10.5px/1.1 var(--font-ui, system-ui) }
 @media (orientation: landscape) { html body.farm #fmPick { bottom: calc(96px + env(safe-area-inset-bottom)) } }
 /* 💎 gem button in the dock (user ask 12 Dec); the dock never runs under the big disc (5 buttons when a vehicle shows) */
-html body.farm #fmGem#fmGem > span { background-image: url(assets/hud/gem.webp?v=1) !important }
+html body.farm #fmGem#fmGem > span { background-image: url(assets/hud/gem.webp?v=3) !important }
 html body.farm #fmRow#fmRow { max-width: calc(100vw - 156px) }
 html body.farm #fmRow#fmRow > button { flex: 0 1 56px !important; min-width: 42px }
 @media (orientation: landscape) { html body.farm #fmRow#fmRow { max-width: none } }
@@ -4294,3 +4294,15 @@ html body.farm #fmBar#fmBar > button:nth-child(5) { grid-column: 10 !important }
 html body.farm #fmBar#fmBar > #fmPhone#fmPhone { background: none !important }
 html body.farm #fmBar#fmBar > #fmPhone#fmPhone::before { content: ''; position: absolute; inset: -9%; background: url(assets/farm/gold.webp?v=1) center / 100% 100% no-repeat; pointer-events: none }
 html body.farm #fmBar#fmBar > button > span { inset: 10% !important }
+/* ===== 🌾 Farm HUD: new icon set (12 Dec) — dark shadow under every icon, EXP/story/weather icons ===== */
+html body.farm :is(#fmBar, #fmRow, #fmPick) button > span,
+html body.farm #hud #card.v2 .bars img, html body.farm #fmCash img,
+html body.farm #topRight #msLine > i img, html body.farm #topRight #qBox .qHead img,
+html body.farm #mClock #cWx::after { filter: drop-shadow(0 2px 0 rgba(38,18,4,.7)) drop-shadow(0 3px 3px rgba(38,18,4,.4)) !important }
+html body.farm #hud #card.v2 #jx::before { content: '' !important; width: 22px !important; height: 22px; background: url(assets/hud/exp.webp?v=1) center / contain no-repeat; filter: drop-shadow(0 2px 0 rgba(38,18,4,.7)) }
+html body.farm #topRight #msLine > i img { content: url(assets/hud/story.webp?v=1) }
+html body.farm #mClock#mClock #cWx#cWx { font-size: 0 !important }
+html body.farm #mClock#mClock #cWx#cWx > * { display: none !important }
+html body.farm #mClock #cWx::after { content: ''; width: 30px; height: 30px; background: url(assets/hud/sun.webp?v=1) center / contain no-repeat }
+html body.farm #mClock #cWx[data-w="moon"]::after { background-image: url(assets/hud/moon.webp?v=1) }
+html body.farm #mClock #cWx[data-w="rain"]::after { background-image: url(assets/hud/rain.webp?v=1) }
