@@ -12,7 +12,7 @@ function silOf(s) {
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
   PCACHE.clear();   // (ground.js pass tiles: the phone may have dropped their pixels too)
-  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadeMap = new WeakMap(); WCV = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); sCache.clear(); silMap = new WeakMap(); shadeMap = new WeakMap(); WCV = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;

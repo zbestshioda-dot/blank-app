@@ -259,10 +259,9 @@ function textW(text) {
 }
 // the ground outdoors never changes: bake it into 8x8-tile chunks once and blit those (water stays live for its ripples)
 const GCH = 8; const gCache = new Map(); let gKey = '';
-// 🌤️ cast shadows of buildings, trees and props are painted into the ground pieces once per half game-hour (the sun
-// moves slowly), so they cost nothing per frame and phones get them too. People and cars keep live shadows (computers).
-// A piece made for an older sun position is still shown while at most 2 new pieces are drawn per frame (no hitch).
-let gSun = '', gBuilt = 0; const gLast = new Map();
+// 🌤️ cast shadows of buildings, trees and props: one small soft picture per ground piece for each half game-hour of sun
+// (chunkShadow, laid over the ground each frame), so a sun step redraws only those, never the ground itself. People and cars keep live shadows.
+let gSun = '', gBuilt = 0, sBuilt = 0; const sCache = new Map();   // sCache: each piece's cast shadows for the current sun (small canvases)
 let gNeed = 0;   // pieces on screen + the row/column baked ahead: the cache must keep them all, or it bakes them again and again
 const gAhead = { x: 0, y: 0, dx: 0, dy: 0 };
 function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, and only on a frame that baked nothing else
@@ -271,7 +270,7 @@ function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, 
   gNeed = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 2;
   if (gBuilt || (!g.dx && !g.dy)) return;
   const tryAt = (cx, cy) => { if (cx * GCH >= A.x + A.w || cy * GCH >= A.y + A.h || (cx + 1) * GCH <= A.x || (cy + 1) * GCH <= A.y) return false;
-    if (gCache.has(A.id + ':' + cx + ',' + cy + '|' + gSun)) return false; groundChunk(A, cx, cy); return true; };
+    if (gCache.has(A.id + ':' + cx + ',' + cy)) return false; groundChunk(A, cx, cy); return true; };
   const ax = g.dx > 0 ? cx1 + 1 : cx0 - 1, ay = g.dy > 0 ? cy1 + 1 : cy0 - 1;
   if (g.dx) for (let cy = cy0 - (g.dy < 0); cy <= cy1 + (g.dy > 0); cy++) if (tryAt(ax, cy)) return;
   if (g.dy) for (let cx = cx0; cx <= cx1; cx++) if (tryAt(cx, ay)) return;
@@ -279,10 +278,8 @@ function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, 
 const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2, 0, 0.55);
 function sunKey(A) { const h = Math.round(hourNow() * 2) / 2; return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
 function groundChunk(A, cx, cy) {
-  const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
+  const key = A.id + ':' + cx + ',' + cy; let c = gCache.get(key);
   if (c) { gCache.delete(key); gCache.set(key, c); return c; }
-  const old = gLast.get(cell), oc = old && gCache.get(old);
-  if (oc && gBuilt >= 1) return oc;   // the sun moved: keep the last piece a moment, one is redrawn per frame (phones hitched redrawing two)
   gBuilt++;
   c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * DPR);
   const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
@@ -298,22 +295,35 @@ function groundChunk(A, cx, cy) {
     if (A.kind !== 'room') for (let ty = Math.max(ty0, A.y) - 1; ty <= ty1; ty++) for (let tx = Math.max(tx0, A.x) - 1; tx <= tx1; tx++) bigDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);   // 🪵 (ground.js) one square past the piece: an item cut by its edge carries on
     coastPass(A, tx0, ty0, c);
   } finally { ctx = mainCtx; }
-  if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
-  if (oc) { gCache.delete(old); oc.width = oc.height = 0; }
-  gLast.set(cell, key);
   gCache.set(key, c); if (gCache.size > Math.max(IOS ? 24 : 36, gNeed)) { const k0 = gCache.keys().next().value, o = gCache.get(k0); gCache.delete(k0); o.width = o.height = 0; }   // (shrinking frees the pixels right away on iOS)
   return c;
 }
-let bakeBuf = null;
-function bakeShadows(g, W, A, tx0, ty0, h) {
-  if (!atlasImg) return;
+// 🌤️ a piece's cast shadows live apart from its ground (user 12 Dec: "the picture stutters"): the sun steps every half game-hour
+// (~30 s real time) and used to re-bake every ground piece on screen; now only these little shadow pictures are redrawn,
+// and they are laid over the ground each frame. The old one is shown until its new one is ready (one per frame).
+function chunkShadow(A, cx, cy) {
+  const cell = A.id + ':' + cx + ',' + cy, e = sCache.get(cell);
+  if (e && (e.k === gSun || sBuilt >= 1)) return e.c ? e : null;
+  sBuilt++;
+  const n = { k: gSun, ...(bakeShadows(A, cx * GCH, cy * GCH, +gSun) || { c: null }) };
+  sCache.delete(cell); sCache.set(cell, n); if (sCache.size > 90) sCache.delete(sCache.keys().next().value);
+  return n.c ? n : null;
+}
+function drawShadows(A, cx0, cy0, cx1, cy1, X, Y) {
+  if (!gSun) return;
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
+  for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) { const e = chunkShadow(A, cx, cy); if (e) { ctx.globalAlpha = e.a; ctx.drawImage(e.c, e.s0, e.s0, e.sn, e.sn, cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS); } }
+  ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
+}
+function bakeShadows(A, tx0, ty0, h) {   // → { c: small canvas, a: alpha, s0/sn: the piece's own square inside it } or null (nothing casts here)
+  if (!atlasImg) return null;
+  const W = Math.ceil(GCH * TS * DPR);
   const off = clamp((h - 12) / 6, -1.2, 1.2), k = 0.45 - off * 0.75, d = 0.32 + Math.abs(off) * 0.28, day = 1 - nightAt(h) / 0.55;   // same sun as the live shadows had
   // 🌫️ soft edges (user 12 Dec: hard-edged shadows read as dark squares on the lawn): the shadows are drawn small, then stretched back
   // smoothed. Drawing them small is also ~5x cheaper (a sun step redraws every piece). A tile of margin so pieces meet without a seam.
   const M = Math.ceil(TS * DPR), WB = W + 2 * M, F = Math.max(3, Math.round(TS * DPR / 7)), sw = Math.ceil(WB / F), z = DPR / F;
-  if (!bakeBuf) bakeBuf = document.createElement('canvas');
-  if (bakeBuf.width !== sw) bakeBuf.width = bakeBuf.height = sw;
-  const b = bakeBuf.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, sw, sw); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'medium';
+  const bc = document.createElement('canvas'); bc.width = bc.height = sw;
+  const b = bc.getContext('2d'); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'medium';
   const inA = (x, y) => x >= A.x && x <= A.x + A.w && y >= A.y && y <= A.y + A.h + .5;
   const near = (x, y) => x > tx0 - 16 && x < tx0 + GCH + 16 && y > ty0 - 12 && y < ty0 + GCH + 1;   // a shadow falls down from its foot (~12 tiles sideways, up to ~10 down): things above this piece reach into it
   let n = 0;
@@ -327,8 +337,8 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
   for (const e of G.map.buildings) one(e.sprite, e.x + e.w / 2, e.y + e.h + .02);
   for (const p of G.props) if (!p.z && !p.until && !p.open && !p.rg && !GROUND_PROP.test(p.s)) one(p.s, p.x, p.y);   // props that come and go keep no shadow
   for (const tr of G.trees) one(tr[2], tr[0] + .5, tr[1] + 1.05);
-  if (!n) return;
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = 0.3 * day; g.drawImage(bakeBuf, 0, 0, sw, sw, -M, -M, sw * F, sw * F); g.restore();
+  if (!n) { bc.width = bc.height = 0; return null; }
+  return { c: bc, a: 0.3 * day, s0: M / F, sn: W / F };
 }
 let TXA;   // the toxic forest's rect (found once)
 // the ground a tile shows: a post / tree / building square takes the ground around it (drawTile and the edge/curve passes agree on it)
