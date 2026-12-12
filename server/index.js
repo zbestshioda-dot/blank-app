@@ -398,33 +398,25 @@ const DZ = D.DISEASES;
 // 🩺 doctors: an exam (EXAM_MS) before choosing a treatment; symptoms are shown shuffled with one unrelated symptom mixed in,
 // so a diagnosis is read, not recognised; every answer's reaction time is logged for the admins (docFlag)
 const EXAM_MS = 2500;
-const ALL_SYM = [...new Set(Object.values(DZ).flatMap(d => d.sym))];
-function bedSym(p) {
-  const d = p.dz[0]; if (p.symV?.d === d) return p.symV.s;
-  const own = DZ[d].sym, decoy = ALL_SYM.filter(x => !own.includes(x));
-  p.symV = { d, s: [...own, ...(decoy.length ? [decoy[Math.floor(Math.random() * decoy.length)]] : [])].sort(() => Math.random() - .5) };
-  return p.symV.s;
-}
+const DZR = require('./disease'), ALL_SYM = DZR.allSym(DZ);   // 🤒 rules in server/disease.js
+function bedSym(p) { p.symV = DZR.bedSym(p.symV, p.dz[0], DZ, ALL_SYM); return p.symV.s; }
 function docLog(a, ms, ok) {   // keep the last 40 answers: [ms after the exam finished, right?]
-  a.docLog = [...(a.docLog || []), [Math.max(0, Math.round(ms)), ok ? 1 : 0]].slice(-40); a.sd = true;
+  a.docLog = DZR.logAdd(a.docLog, ms, ok); a.sd = true;
   if (docFlag(a)?.bot && now() - (a.hcOk || 0) > 3600e3) hcSend(a, 'doc');
 }
-const dzProd = (a, key) => (a.dz || []).reduce((m, d) => m * (DZ[d]?.[key] || 1), 1);
-const newbie = a => now() - (a.created || now()) < 3 * 3600e3 || (a.earned || 0) < 3000;
+const dzProd = (a, key) => DZR.prod(a.dz, DZ, key);
+const newbie = a => DZR.newbie(a, now());
 function infect(a, id, chance = 1) {
   if (godLock(a)) return false;
-  if (Math.random() > chance || !DZ[id] || (a.dz || []).includes(id) || (a.dz || []).length >= 3 || a.down) return false;
-  if ((a.immune?.[id] || 0) > now() || BF.blocks(a, id, now())) return false;   // 🧣 a warm chef dish keeps colds away
-  if (newbie(a)) return false;                       // new players (first 3 hours) do not catch anything yet
+  if (Math.random() > chance || !DZR.canCatch(a, id, DZ, now()) || BF.blocks(a, id, now())) return false;   // (new players, immunity, 3 at most: disease.js) 🧣 a warm chef dish keeps colds away
   a.dz = [...(a.dz || []), id];
   const d = DZ[id];
   toast(a, `คุณป่วยเป็น${d.name}! อาการ: ${d.sym.slice(0, 2).join(', ')} · ${d.self}`, d.icon, false);
   markMe(a); sendRoster(); return true;
 }
 function cure(a, id) {
-  if (!(a.dz || []).includes(id)) return false;
-  a.dz = a.dz.filter(x => x !== id);
-  a.immune = { ...(a.immune || {}), [id]: now() + 20 * 60000 };   // 20 minutes of immunity after recovering
+  const c = DZR.cured(a, id, now()); if (!c) return false;
+  a.dz = c.dz; a.immune = c.immune;   // 20 minutes of immunity after recovering
   markMe(a); sendRoster(); return true;
 }
 function sleepWell(a) { a.awake = 0; cure(a, 'insomnia'); cure(a, 'exhaust'); send(a, { t: 'sleepfx' }); }   // 🌙 the screen goes dark like real sleep // save-ok (awake=0 was already here)
