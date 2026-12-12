@@ -4049,3 +4049,22 @@ html body.cozy #hud #card.v2 .sInfo .bar s{height:10px!important}
 html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--cz-line);text-shadow:none!important}
 html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *) *{color:var(--cz-ink)!important}
 html body.cozy:not(.x) #hud #ticker#ticker span,html body.cozy #eventBar#eventBar>span{background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;text-shadow:none!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--cz-line)}
+/* 🍫 HUD in the talk-box colours (user pick 12 Dec, from the เจ๊ศรี dialog): cream paper, cocoa outline + lip, walnut name plates, teal accent */
+.cozy{--cz-leaf:rgba(253,245,234,.94);--cz-leafS:#fdf5ea;--cz-ink:#3f2c2e;--cz-dim:#86573d;--cz-plate:#74543b;--cz-teal:#266e7c;--cz-line:#3f2c2e;
+  --cz-stk:0 3px 0 #3f2c2e,0 6px 10px rgba(63,44,46,.22)}
+html body.cozy #hud #card.v2 .sInfo,html body.cozy #hud #card.v2 #qBox,html body.cozy #hud #card.v2 #msLine,html body.cozy #hud #card.v2 #qline,html body.cozy #hud #mClock{border:2.5px solid var(--cz-line)!important;border-radius:14px!important}
+html body.cozy #hud #card.v2 .sInfo{transform:none}html body.cozy #hud #card.v2 .sInfo::after{display:none}
+html body.cozy #hud #card.v2 .qHead{color:var(--cz-plate)!important}
+html body.cozy #hud #card.v2 .bar s{background:#fff!important;border:1.5px solid var(--cz-line)!important}
+html body.cozy #hud #card.v2 .qRow.cur{background:#fff!important;border:1.5px dashed var(--cz-dim)!important}
+html body.cozy #hud #card.v2 #mePortrait{border:2.5px solid var(--cz-line)!important;box-shadow:0 3px 0 var(--cz-line)!important}
+html body.cozy #hud #card.v2 #meName,html body.cozy #hud #card.v2 #cardToggle{background:linear-gradient(#86573d,#74543b)!important;border:2px solid var(--cz-line)!important;color:#fdf5ea!important;box-shadow:0 2px 0 var(--cz-line)!important}
+html body.cozy #hud #thumbs .round,html body.cozy #hud #topBar .tile,html body.cozy #hud #mailFab{background:var(--cz-leafS)!important;border:2.5px solid var(--cz-line)!important}
+html body.cozy #hud #miniWrap{border:3px solid var(--cz-line)!important;border-radius:14px!important}
+html body.cozy #hud #miniWrap span{background:linear-gradient(#86573d,#74543b)!important;color:#fdf5ea!important}
+html body.cozy #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#3d93a3,var(--cz-teal) 75%)!important;border:3px solid var(--cz-line)!important;border-radius:24px!important}
+html body.cozy #hud #actBtn#actBtn small{color:#fdf5ea!important;text-shadow:0 1px 0 var(--cz-line)!important}
+html body.cozy #hud #stick{background:rgba(253,245,234,.35)!important;border:2.5px solid var(--cz-line)!important}
+html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#3d93a3,var(--cz-teal))!important;border:2.5px solid var(--cz-line)!important;box-shadow:0 3px 0 var(--cz-line)!important}
+html body.cozy #hud #chatBox{background:rgba(63,44,46,.84)!important;border:2.5px solid #86573d!important}
+html body.cozy:not(.x) #hud #ticker#ticker span,html body.cozy #eventBar#eventBar>span,html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){border:0;box-shadow:0 0 0 2px var(--cz-line),0 3px 0 var(--cz-line)}
