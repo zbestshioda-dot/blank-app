@@ -157,7 +157,7 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
 // 📜📖 quest + main story as two small icons right under the clock (user ask 12 Dec): the boards stay hidden, the icons open them
 {
   const row = document.createElement('div'); row.id = 'fmQS';
-  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/royal/b_gift.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/book.webp?v=3)"></span></button>`;
+  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/book.webp?v=3)"></span></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/royal/b_gift.webp?v=1)"></span><i></i></button>`;
   $('#mClock')?.after(row);
   row.querySelector('#fmQI').onclick = e => { e.stopPropagation(); FX.play('click'); panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }); };
   // 📖 the story icon unfolds the old story board right under the icons; tapping the board (or ‹) folds it back (user ask 12 Dec)
