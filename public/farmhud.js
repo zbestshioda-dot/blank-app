@@ -94,7 +94,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
       key = k; Object.assign(g.style, { left: Math.round(r.left - M) + 'px', top: Math.round(r.top - M) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
       g.innerHTML = [[R1, 'e', '#f6c548', '#ffe07a'], [R2, 'h', '#d9483b', '#ff7a6b']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
         <path d="${arc(c, rr)}" id="fmA${id}" class="fill" pathLength="100" stroke="${c1}" stroke-width="4.5" stroke-dasharray="0 100"/><path d="${arc(c, rr)}" class="shine" pathLength="100" id="fmS${id}" stroke="${c2}" stroke-width="1.5" stroke-dasharray="0 100" transform="translate(0 -1)"/>`).join('')
-;
+        + [[R1 + 2, 'e', 13], [R2 - 1, 'h', 9]].map(([rr, id, w]) => `<path d="${arc(c, rr)}" class="hit" data-k="${id}" stroke="transparent" stroke-width="${w}"/>`).join('');   // tap targets: the bar shows how much is left
     }
     if (!me) return;
     for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['h', me.health, me.hCap || 100]]) {
@@ -104,6 +104,15 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
     }
   };
   setInterval(lay, 250); addEventListener('resize', () => { key = ''; lay(); });
+  // 👆 tap the gold / red arc: a small tag says what is left, e.g. 88 ⚡ (user ask 12 Dec)
+  const tip = document.createElement('div'); tip.id = 'fmArcTip'; document.body.append(tip); let tipT = 0;
+  g.addEventListener('pointerdown', e => {
+    const k = e.target.closest?.('path.hit')?.dataset.k; if (!k || !me) return; e.preventDefault(); e.stopPropagation(); FX.play('click');
+    const v = Math.floor(k === 'e' ? me.energy || 0 : me.health || 0);
+    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b> ${k === 'e' ? '⚡' : '❤️'}`;
+    const r = g.getBoundingClientRect(); tip.style.left = Math.round(e.clientX - r.left < r.width / 2 ? e.clientX : r.left) + 'px'; tip.style.top = Math.round(e.clientY) + 'px';
+    tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2200);
+  });
 }
 // 📈 EXP is a slim bar beside the portrait (tap = EXP now / needed), 😇 virtue sits on the portrait's top-right corner; the stats board is gone (user-set 12 Dec)
 {

@@ -4389,3 +4389,10 @@ html body.farm #topRight#topRight > :is(#msLine, #qBox:not(.nb)) { display: none
 /* 🟢 online count right after the ระบบ tab (user ask 12 Dec) */
 html body.farm .cbHead > #cbOn#cbOn { display: inline-flex; align-items: center; margin: 0 0 0 4px !important; padding: 0 2px !important; background: none !important; position: static !important; transform: none !important; font-size: 10.5px !important; line-height: 1 !important; color: #9be15d !important }
 html body.farm .cbHead > #cbOn#cbOn i { display: inline; margin-left: 3px }
+/* 👆 tap an arc → how much is left (user ask 12 Dec) */
+#fmArc path.hit { pointer-events: stroke; cursor: pointer }
+#fmArcTip { position: fixed; z-index: 30; transform: translate(calc(-100% - 10px), -50%); padding: 4px 10px; border: 2px solid #3d230e; border-radius: 10px; background: #fff3d6; font: 900 15px/1.1 var(--font-ui, system-ui); color: #3d230e; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s }
+#fmArcTip.on { opacity: 1 }
+#fmArcTip small { font-size: 11px; font-weight: 700; opacity: .7 }
+#fmArcTip.ke b { color: #b8860b } #fmArcTip.kh b { color: #c0392b }
+body:not(.farm) #fmArcTip, body.photo #fmArcTip { display: none }
