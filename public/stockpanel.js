@@ -203,11 +203,11 @@ function makeDrag(e, key) {
 makeDrag(document.getElementById('misChip'), 'lt_mis');   // 🔵 quest chip + 📢 event bar: drag them out of the way
 try { localStorage.removeItem('lt_evbar'); } catch { }   // 📢 event bar is a top ticker now (no dragging)
 { const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
-  if (e) e.onclick = () => {   // 3 taps: hide the screen (walk + action stay) → photo mode (nothing) → everything back
-    const b = document.body.classList, st = b.contains('photo') ? 0 : b.contains('noHud') ? 2 : 1;
-    b.toggle('noHud', st > 0); b.toggle('photo', st === 2);
-    e.textContent = ['👁️', '🙈', '📷'][st]; e.title = ['ซ่อนหน้าจอ เหลือแค่ปุ่มเดินกับปุ่มใช้งาน', 'แตะอีกที = โหมดถ่ายรูป ซ่อนทุกปุ่ม', 'แสดงปุ่มกลับมา'][st];
-    if (st === 2) toast('📷 โหมดถ่ายรูป · แตะ 📷 อีกทีเพื่อแสดงปุ่มกลับมา', '📷');
+  if (e) e.onclick = () => {   // 2 states (user-set 12 Dec): hide every button ↔ show everything; hidden = the eye gets a red slash
+    const b = document.body.classList, hide = !b.contains('photo');
+    b.toggle('noHud', hide); b.toggle('photo', hide); e.classList.toggle('off', hide);
+    e.textContent = '👁️'; e.title = hide ? 'แสดงปุ่มกลับมา' : 'ซ่อนปุ่มทั้งหมด';
+    if (hide) toast('ซ่อนปุ่มทั้งหมดแล้ว · แตะรูปตาอีกทีเพื่อแสดงกลับมา', '👁️');
   }; }
 // in-game date for the HUD and phone: «4 มกราคม»
 const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
