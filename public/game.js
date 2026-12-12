@@ -3438,7 +3438,7 @@ const PET_VOICE = { shiba: 'dog', golden: 'bigdog', corgi: 'dog', pug: 'dog', hu
 let ckLive = null;
 const OPN = { chop: ['🔪', 'สับ'], fry: ['🍳', 'ผัด'], boil: ['🍲', 'ต้ม'], grill: ['🔥', 'ย่าง'] };
 const AT_ST = { board: 'k_board', pan: 'k_pan', pot: 'k_pot', grill: 'k_grill', plate: 'k_plate', pantry: 'k_pantry' };
-const cookSteps = r => Object.keys(r.in).map(i => `${G.items[i].icon}${(r.ops?.[i] || []).map(o => OPN[o][0]).join('')}`).join(' + ') + ' → 🍽️';
+const cookSteps = r => '<span class="keepEmo">' + Object.keys(r.in).map(i => `${G.items[i].icon}${(r.ops?.[i] || []).map(o => OPN[o][0]).join('')}`).join(' + ') + ' → 🍽️</span>';   // keepEmo: the steps are pictures only (noemoji.js would blank them)
 function cookState(cp) {                      // 0..1 progress, and whether it is ready / ruined
   const c = me.cook; if (!c) return {};
   const op = cp.ops[cp.k], now0 = Date.now() + clockOff;
@@ -3508,7 +3508,7 @@ function cookChip() {
   const c = $('#misChip'); const k = me?.cook; if (!k || me?.mis) return false;
   const left = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000));
   const parts = k.comps.map(cp => `${G.items[cp.ing].icon}${cp.at === 'plate' ? '✅' : cp.ops.slice(cp.k).map(o => OPN[o][0]).join('') || '🍽️'}`).join(' ');
-  c.classList.remove('hidden'); c.classList.toggle('late', left < 20);
+  c.classList.remove('hidden'); c.classList.toggle('late', left < 20); c.classList.add('keepEmo');   // cooking steps are emoji only
   c.textContent = `${G.items[k.rid].icon} ${G.items[k.rid].name} · ${k.plated ? (k.hand === 'plate' ? 'เสิร์ฟที่เคาน์เตอร์!' : 'ยกจานไปเสิร์ฟ') : parts} · ⏱ ${left}s`;
   return true;
 }
@@ -3759,7 +3759,7 @@ function misBox0(m, cd) {
 }
 function paintMisChip() {
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
-  const c = $('#misChip'), m = me?.mis;
+  const c = $('#misChip'), m = me?.mis; c.classList.remove('keepEmo');   // only the cooking chip keeps its emoji (cookChip adds it back)
   if (!m && !me?.case && me?.sh) {   // 🔐 a Shadow letter: tapping opens it
     const k = me.sh, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
     c.classList.remove('hidden'); c.classList.toggle('late', l < 60);
@@ -9861,6 +9861,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12cookemo', d: '12 ธ.ค.', items: ['🍳 ทำอาหาร: อิโมจิขั้นตอนกลับมาแล้ว (ป้ายบอกขั้นตอน + สูตรในครัว + วัตถุดิบ)'] },
   { v: '2026-12-12cozy', d: '12 ธ.ค.', items: ['🌿 HUD ใหม่แบบสมุดภาพสติกเกอร์: กล่องสีเขียวใบชาขอบขาว ตัวหนังสือน้ำตาล อ่านง่าย ดูอบอุ่น', '🩹 การ์ดพลังมีเทปกาวสีพีชแปะ · ปุ่ม แผนที่ นาฬิกา เป็นสติกเกอร์ขาว · ปุ่มใหญ่สีเขียวอ่อน'] },
   { v: '2026-12-12catdlg', d: '12 ธ.ค.', items: ['💬 จอแนวนอน: เห็นรูป NPC ตอนคุยแล้ว', '🐈 แท็บเล็ต/จอใหญ่: แมวหน้า login ลงมานั่งพื้นข้างกรอบ ไม่โดนตัดหัว'] },
   { v: '2026-12-12royal', d: '12 ธ.ค.', items: ['💙 HUD กลับเป็นธีมกรมท่าขอบทองแบบเดิม', '🧑‍⚕️ แก้ NPC หาย: แตะคุยกับ NPC ไกลๆ ตัวเราเดินไปหยุดหน้า NPC แล้ว ไม่ไปยืนทับจนมองไม่เห็น', '↩️ HUD กลับเป็นแบบใสเหมือนเดิม (เลิกใช้แบบไม้) · แถบเควสต์ยาวเอาออก ดูเควสต์ได้ที่ 📱 มือถือ', '🧹 หน้าจอโล่งขึ้น: เอาปุ่มดาว ⭐ กับปุ่ม 🎁 7 วันออกจากหน้าจอ (7 วันยังเปิดได้ที่ ☰ เมนู) · แถบเควสต์ยาว 0/3 บนมือถือหายแล้ว'] },
@@ -10859,7 +10860,7 @@ function renderPanel(p) {
       const cq = [1, 2, 3, 5].includes(p.cq) ? p.cq : 1;   // 🍳 how many plates to cook in one go
       const rows = G.recipes.map(r => {
         const out = G.items[r.id], mx = Math.min(5, ...Object.entries(r.in).map(([i, q]) => Math.floor((me.inv[i] || 0) / q))), n = Math.max(1, Math.min(cq, mx)), ok = mx >= 1;
-        const ing = Object.entries(r.in).map(([i, q]) => { const it = G.items[i], hv = me.inv[i] || 0, lack = hv < q * n; return `<span style="${lack ? 'color:#d94040' : 'color:#247a35'}">${it.icon}${esc(it.name)} ${hv}/${q * n}</span>`; }).join(' + ');
+        const ing = Object.entries(r.in).map(([i, q]) => { const it = G.items[i], hv = me.inv[i] || 0, lack = hv < q * n; return `<span class="keepEmo" style="${lack ? 'color:#d94040' : 'color:#247a35'}">${it.icon}${esc(it.name)} ${hv}/${q * n}</span>`; }).join(' + ');
         return itemRow(r.id, B(me.cook ? 'กำลังทำ...' : `🔥 ทำ x${n} ⚡${12 + 6 * (n - 1)}`, { t: 'act', st, a: 'cook', rid: r.id, qty: n }, ok && !me.cook ? 'good' : '', !ok || !!me.cook), `${r.catch ? '🎣 ปลาต้องตกเอง · ' : ''}วัตถุดิบ: ${ing}<br>${cookSteps(r)} · ขาย ~${money(out.base)}`);
       }).join('');
       const cqTabs = `<div class="tabs"><span>ทำทีละ</span>${[1, 2, 3, 5].map(k => B(`x${k}`, { fn: 'qtab', set: { cq: k } }, cq === k ? 'primary' : '')).join('')}</div>`;
