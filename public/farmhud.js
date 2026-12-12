@@ -15,12 +15,17 @@ function farmHud() {
   const row = document.createElement('div'); row.id = 'fmRow';
   row.append($('#bagBtn'), mk('fmQuest', 'เควสต์', 'เควสต์', () => panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' })),
     $('#rideBtn'), mk('fmMap', 'แผนที่', 'แผนที่เมือง', () => openMap()));
-  $('#hud').append(bar, row);
+  const floor = document.createElement('div'); floor.id = 'fmFloor';   // the wood floor under the hotbar, the dock and the big disc
+  $('#hud').prepend(floor); $('#hud').append(bar, row);
   // money + gems on a sign hanging under the clock
   const sign = document.createElement('div'); sign.id = 'fmCash'; sign.append($('#meMoney'), $('#meGems'));
   $('#mClock').after(sign);
   // the quest board hangs under the money sign (user ask 12 Dec): every quest line moves with it
-  sign.after($('#msLine'), $('#qBox')); $('#qBox').classList.add('all');
+  sign.after($('#msLine'), $('#qBox'));
+  $('#qBox .qHead').addEventListener('click', () => { if ($('#qBox').classList.contains('nb')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // the note shows what is left; the title opens every quest (starter list: the title unfolds it, music.js)
+  // the place ribbon under the status card (ref: SUNNY MEADOW): the name of the map / room you stand in
+  const rib = document.createElement('div'); rib.id = 'fmPlace'; $('#card').append(rib);
+  setInterval(() => { const A = me && G?.areas && areaOf(me.x, me.y), t = A ? (A.name || A.label || '') : ''; if (rib.textContent !== t) rib.textContent = t; rib.hidden = !t; }, 1000);
 }
 farmHud();
 $('#cWx')?.classList.add('keepEmo');   // the weather emoji is the sun in the clock's round window

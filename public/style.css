@@ -4171,20 +4171,40 @@ html body.farm #topRight #qBox .qHead { padding-left: 2px }
   html body.farm #topRight #qBox#qBox { max-height: 30vh }
   html body.farm #hud #card.v2#card { width: 236px !important }   /* the sun disc of the clock no longer covers the bar numbers */
 }
-/* 🌾 the wood board behind the wood buttons (user ref 12 Dec: a big framed board that runs off the bottom of the screen, buttons sit inside it) */
+/* 🌾 ref match (user ref 12 Dec, 9:16 farm screenshot): one wood floor runs the whole width under the hotbar, the dock and the big disc */
+html body.farm #fmFloor { position: fixed; left: 0; right: 0; bottom: 0; height: calc(112px + env(safe-area-inset-bottom)); pointer-events: none;
+  border-top: 4px solid #3f2410; box-shadow: inset 0 3px 0 #d9a066, inset 0 -6px 0 rgba(40, 20, 5, .25), 0 -3px 8px rgba(40, 20, 5, .35);
+  background: linear-gradient(rgba(255, 220, 160, .10), rgba(60, 30, 10, .18)), repeating-linear-gradient(180deg, transparent 0 24px, #6e4220 24px 26px, #c98d52 26px 27px), linear-gradient(90deg, #a96a34, #b9783f 40%, #a96a34) }
 html body.farm #fmBar { z-index: 7 }
-html body.farm #fmRow#fmRow { box-sizing: border-box; height: auto !important; bottom: -14px !important; padding: 10px 10px 24px !important; gap: 8px !important;
-  border: 4px solid #4a2a12 !important; border-image: none !important; border-radius: 16px 16px 0 0;
-  background: repeating-linear-gradient(0deg, rgba(90, 50, 20, .0) 0 13px, rgba(90, 50, 20, .18) 13px 15px), linear-gradient(#c58a4f, #a86d38) !important;
-  box-shadow: inset 0 0 0 3px #e0a868, inset 0 0 0 7px #8a5328, 0 -2px 6px rgba(40, 20, 5, .35) !important; filter: none !important }
-html body.farm #fmRow#fmRow > button { flex: 0 0 auto !important; margin: 0 !important; height: 70px !important; width: 72px !important }
+html body.farm #fmRow#fmRow { z-index: 6; box-sizing: border-box; height: 74px !important; padding: 0 !important; gap: 10px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; filter: none !important }
+html body.farm #fmRow#fmRow > button { flex: 1 1 0 !important; margin: 0 !important; height: 100% !important; width: auto !important; filter: drop-shadow(0 2px 1px rgba(40, 20, 5, .5)) }
+html body.farm #hud #card.v2 #qline#qline { display: none !important }   /* the quest note on the right replaces the little quest chip */
 @media (orientation: portrait) {
-  html body.farm #fmRow#fmRow { left: calc(6px + env(safe-area-inset-left)) !important; width: auto !important }
-  html body.farm #fmBar { bottom: calc(96px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmRow#fmRow { left: calc(12px + env(safe-area-inset-left)) !important; width: calc(min(440px, 100vw - 146px) - 8px) !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmBar { bottom: calc(92px + env(safe-area-inset-bottom)) !important }
   html body.farm.joyfix #stick { bottom: calc(206px + env(safe-area-inset-bottom)) !important }
+  html body.farm #thumbs #actBtn#actBtn { bottom: calc(40px + env(safe-area-inset-bottom)) !important }
 }
 @media (orientation: landscape) {
-  html body.farm #fmRow#fmRow { width: auto !important; right: calc(136px + env(safe-area-inset-right)) !important }
+  html body.farm #fmFloor { height: calc(46px + env(safe-area-inset-bottom)) }
+  html body.farm #fmRow#fmRow { width: auto !important; height: 70px !important; right: calc(140px + env(safe-area-inset-right)) !important; bottom: calc(8px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmRow#fmRow > button { flex: 0 0 74px !important }
   html body.farm #topRight #qBox#qBox { max-height: max(90px, calc(100vh - 330px)) }
   html body.farm #topRight #msLine:not(.hidden) { width: 190px !important }
 }
+/* 🌾 the quest note pinned under the money sign: only what is left to do (tap the title for the full list) */
+html body.farm #topRight #qBox #qList .qRow.done, html body.farm #topRight #qBox #qList .qRow.rew, html body.farm #topRight #qBox #qList .qRow.more { display: none !important }
+html body.farm #topRight #qBox .qHead { cursor: pointer }
+html body.farm #topRight #qBox.nb:not(.all) #qList .qRow:not(.cur) { display: none !important }
+html body.farm #topRight #msLine:not(.hidden) { box-sizing: border-box; border: 10px solid transparent !important; border-image: url(assets/farm/board.webp?v=1) 22 fill / 10px stretch !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 2px !important; color: #4a2a10 !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
+html body.farm #topRight #msLine:not(.hidden) * { color: #4a2a10 !important; text-shadow: none !important }
+/* 🌾 status card: square portrait in a carved oak frame + a parchment board with brass rivets */
+html body.farm #hud #card.v2 .pfp:not(.hasFrame) { border-radius: 4px !important }
+html body.farm #hud #card.v2 .pfp:not(.hasFrame)::after { left: -3px !important; top: -3px !important; width: calc(100% + 6px) !important; height: calc(100% + 6px) !important; box-sizing: border-box; aspect-ratio: auto !important; transform: none !important; background: none !important; border: 11px solid transparent; border-image: url(assets/farm/slot.webp?v=1) 20 / 11px stretch; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) !important }
+html body.farm #hud #card.v2 .pfp:not(.hasFrame) #mePortrait { border-radius: 3px !important; object-fit: cover }
+html body.farm #hud #card.v2 .sInfo { border: 12px solid transparent !important; border-image: url(assets/farm/board.webp?v=1) 22 fill / 12px stretch !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
+html body.farm #hud #card.v2 .sInfo::before, html body.farm #hud #card.v2 .sInfo::after { display: none !important }
+html body.farm #topRight #qBox .qHead { padding-left: 6px !important }
+/* 🌾 the place ribbon under the status card */
+html body.farm #hud #card.v2 #fmPlace { display: block; align-self: flex-start; width: max-content; box-sizing: border-box; min-width: 130px; max-width: 220px; height: 36px; margin: 4px 0 0; padding: 0 30px; background: url(assets/farm/ribbon.webp?v=1) center / 100% 100% no-repeat; font: 900 13px/34px var(--font-ui, system-ui); color: #4a2a10; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; filter: drop-shadow(0 2px 2px rgba(40, 20, 5, .4)); pointer-events: none }
+html body.farm #hud #card.v2 #fmPlace[hidden] { display: none }
