@@ -32,11 +32,10 @@ function draw(t) {
     }
   }
   if (A && !myRoom && atlasImg) {
-    const k = TS + '|' + DPR + '|' + ECO; if (k !== gKey) { gKey = k; gCache.clear(); sCache.clear(); }
-    gSun = sunKey(A); gBuilt = 0; sBuilt = 0;
+    const k = TS + '|' + DPR + '|' + ECO; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
+    gSun = sunKey(A); gBuilt = 0;
     waterLayer(A, x0, y0, x1, y1, X, Y, tm);
     for (let cy = Math.floor(y0 / GCH); cy <= Math.floor(y1 / GCH); cy++) for (let cx = Math.floor(x0 / GCH); cx <= Math.floor(x1 / GCH); cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
-    drawShadows(A, Math.floor(x0 / GCH), Math.floor(y0 / GCH), Math.floor(x1 / GCH), Math.floor(y1 / GCH), X, Y);
     groundAhead(A, Math.floor(x0 / GCH), Math.floor(y0 / GCH), Math.floor(x1 / GCH), Math.floor(y1 / GCH));   // 🏃 bake the next pieces before they scroll in (walking fast hitched baking 3-4 at once)
   } else {
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(G.map.tiles[ty][tx], tx, ty, tx * TS + X, ty * TS + Y, tm);

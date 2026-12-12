@@ -235,6 +235,24 @@ const FN = {
   toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); if (!FX.opts.voice || !FX.opts.sfx) ttsAu?.pause(); paintMute(); refreshPanel(true); },
   names() { const L = ['all', 'name', 'none']; NAME_MODE = L[(L.indexOf(NAME_MODE) + 1) % 3]; try { localStorage.setItem('lt_names', NAME_MODE); } catch { } refreshPanel(true); toast(NAME_TXT[NAME_MODE], '🏷️'); },
   fps() { const L = [0, 30, 60]; FPS_CAP = L[(L.indexOf(FPS_CAP) + 1) % 3]; try { localStorage.setItem('lt_fps', FPS_CAP); } catch { } refreshPanel(true); toast(FPS_CAP ? `ล็อก ${FPS_CAP} FPS` : 'เฟรมเรทอัตโนมัติ', '🎞️'); },
+  perf() {   // 📊 วัดความลื่น (user 12 Dec: "still lags"): 8 s of real frame gaps while the player walks, then 4 s of per-part draw costs; the result can go to the bug list
+    closePanel(); toast('📊 เดินไปมาเร็วๆ 12 วินาที แล้วรอผล', '📊');
+    const t0 = performance.now(), gaps = []; let last = 0, ph = 0;
+    const tick = t => {
+      const el = performance.now() - t0;
+      if (ph === 0) { if (last) gaps.push(t - last); last = t; if (el > 8000) { ph = 1; PF.on = true; PF.flush = true; PF.t = {}; PF.n = 0; } }
+      if (el < 12000) return requestAnimationFrame(tick);
+      PF.on = false; const n = PF.n || 1, parts = Object.entries(PF.t).map(([k, v]) => [k, v / n]).sort((a, b) => b[1] - a[1]);
+      gaps.sort((a, b) => a - b); const N = gaps.length || 1, fps = 1000 * N / (gaps.reduce((a, b) => a + b, 0) || 1);
+      const slow = gaps.filter(g => g > 40).length, worst = gaps[N - 1] || 0, p95 = gaps[Math.floor(N * .95)] || 0;
+      const info = `fps ${fps.toFixed(0)} · p95 ${p95.toFixed(0)}ms · max ${worst.toFixed(0)}ms · >40ms ${slow}/${N}\n` +
+        `draw ${parts.slice(0, 6).map(([k, v]) => k + ' ' + v.toFixed(1)).join(' · ')}\n` +
+        `dpr ${DPR} · ${mainCtx.canvas.width}x${mainCtx.canvas.height} · eco ${+ECO} auto30 ${+AUTO30} fxlow ${+FX_LOW} dprlow ${+DPR_LOW} cap ${FPS_CAP} · mem ${navigator.deviceMemory || '?'} cpu ${navigator.hardwareConcurrency || '?'} · ${drawArea?.id || '?'}`;
+      popup(`<b>📊 ผลวัดความลื่น</b><pre style="white-space:pre-wrap;font-size:11px;margin:6px 0 0;text-align:left">${esc(info)}</pre>`,
+        [['📨 ส่งให้ทีม', 'good', () => send({ t: 'bug', text: '📊 วัดความลื่น\n' + info, ua: navigator.userAgent.slice(0, 160) })]], 120000);
+    };
+    requestAnimationFrame(tick);
+  },
   lang() { window.setLang?.(window.LT_LANG === 'en' ? 'th' : 'en'); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
   lite() { try { localStorage.setItem('lt_lite', LITE ? '0' : '1'); } catch { } location.reload(); },
