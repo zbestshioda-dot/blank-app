@@ -4223,7 +4223,7 @@ html body.farm #topRight #qBox#qBox.fold { width: 52px !important; height: 52px 
 html body.farm #topRight #qBox.fold > :not(.qHead) { display: none !important }
 html body.farm #topRight #qBox.fold .qHead { position: absolute !important; inset: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: url(assets/hud/book.webp?v=3) center / 30px 30px no-repeat }
 html body.farm #topRight #qBox.fold .qHead > span, html body.farm #topRight #qBox.fold #fmQFold { display: none !important }
-html body.farm #topRight #qBox.fold #qCount { position: absolute; right: -6px; bottom: -4px; padding: 2px 4px; border-radius: 8px; background: #fff3d6; box-shadow: 0 0 0 1.5px #8a5328; font-size: 10px !important }
+html body.farm #topRight #qBox.fold #qCount { position: absolute; right: 1px; bottom: 1px; padding: 2px 4px; border-radius: 8px; background: #fff3d6; box-shadow: 0 0 0 1.5px #8a5328; font-size: 10px !important }
 html body.farm #topRight #qBox#qBox.fold :is(#qList, #coopLine, #jobLine) { display: none !important }
 /* 🌾 the story line folds into a book icon too (user ask 12 Dec): ‹ folds, tap the icon to open */
 html body.farm #topRight #msLine:not(.hidden) { position: relative !important }
@@ -4259,16 +4259,16 @@ html body.farm #notices .notice > b img { display: block; margin: 0 auto !import
 html body.farm #notices .notice > small { color: inherit !important; text-shadow: 0 1px 1px rgba(0, 0, 0, .5) }
 html body.farm #notices .notice > b:empty { display: none !important }
 /* 🌾 online count under the name; the right column sits closer together (user ask 12 Dec) */
-html body.farm #feed > #cbOn { display: flex !important; align-items: center; justify-content: center; align-self: flex-start; box-sizing: border-box; width: max-content; min-width: 68px; margin: 6px 0 2px 8px !important; position: relative !important; inset: auto !important; pointer-events: auto }
+html body.farm :is(#feed, #card .pfp) > #cbOn { display: flex !important; align-items: center; justify-content: center; align-self: flex-start; box-sizing: border-box; width: max-content; min-width: 68px; margin: 6px 0 2px 8px !important; position: relative !important; inset: auto !important; pointer-events: auto }
 html body.farm #topRight#topRight > #fmCash { margin: 8px 0 2px !important }
 html body.farm #topRight#topRight > #msLine:not(.hidden) { margin: 2px 0 0 !important }
 html body.farm #topRight#topRight > #qBox#qBox { margin: 4px 0 0 !important }
-html body.farm #feed > #cbOn { gap: 4px; height: 20px; padding: 0 8px !important; border-radius: 10px !important; background: rgba(28, 16, 8, .62) !important; border: 1.5px solid #8a5328 !important; color: #b6f5a8 !important; font: 800 10.5px/1 var(--font-ui, system-ui) !important; text-shadow: none !important; white-space: nowrap }
+html body.farm :is(#feed, #card .pfp) > #cbOn { gap: 4px; height: 20px; padding: 0 8px !important; border-radius: 10px !important; background: rgba(28, 16, 8, .62) !important; border: 1.5px solid #8a5328 !important; color: #b6f5a8 !important; font: 800 10.5px/1 var(--font-ui, system-ui) !important; text-shadow: none !important; white-space: nowrap }
 /* 🌾 right column: the same 6 px gap between every sign; online count right under the name (user ask 12 Dec) */
 html body.farm #topRight#topRight { row-gap: 6px !important }
 html body.farm #topRight#topRight > :is(#fmCash, #msLine, #qBox#qBox) { margin-top: 0 !important; margin-bottom: 0 !important }
 html body.farm #topRight#topRight > #fmCash::before, html body.farm #topRight#topRight > #fmCash::after { top: -8px; height: 10px }
-html body.farm #feed > #cbOn { margin-top: -6px !important }
+html body.farm :is(#feed, #card .pfp) > #cbOn { margin-top: -6px !important }
 /* 🌾 hotbar: proxy slots + the "hold to change" picker (user ask 12 Dec) */
 html body.farm #fmBar#fmBar > .fmPx > span { background-image: var(--ic) !important }
 html body.farm #fmBar#fmBar > button { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none }
@@ -4311,3 +4311,6 @@ html body.farm #mClock#mClock #cWx#cWx[data-w="moon"] { background: radial-gradi
 html body.farm #mClock#mClock #cWx#cWx[data-w="rain"] { background: radial-gradient(circle, #8aa3b8 0, #5b7489 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
 html body.farm #townBtn { display: none !important }   /* 🏙️ back-to-town pill gone (user-set 12 Dec): tap your character → กลับบ้าน */
 html body.farm #hud #topBar :is(#topupBtn, #phoneBtn)#topupBtn, html body.farm #hud #topBar #phoneBtn#phoneBtn { display: none !important }   /* 💎📱 old top tiles gone in farm (user-set 12 Dec): the dock 💎 and the hotbar 📱 do the same */
+html body.farm #fmBar#fmBar > button.on::after { background: none !important; border: 0 !important; padding: 0 !important; font-size: 0 !important; top: -2px !important; right: -2px !important }   /* 🏃 ON badge was stretched into a green square */
+html body.farm #hud #card.v2 .pfp > #cbOn#cbOn { position: absolute !important; left: 50% !important; top: calc(100% + var(--onY, 20px)) !important; transform: translateX(-50%); margin: 0 !important; z-index: 3; white-space: nowrap; pointer-events: auto }
+html body.farm #hud #card.v2 .pfp { overflow: visible !important }

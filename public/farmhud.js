@@ -22,7 +22,7 @@ function farmHud() {
   { const rb = $('#rideBtn'); if (rb) $('#fmStash').append(rb); }   // 🛵 off the dock (user-set 12 Dec): still in the hotkey picker
   // money + gems on a sign hanging under the clock
   // who's online sits under the name, above the mail button (user ask 12 Dec)
-  { const on = $('#cbOn'), mf = $('#mailFab'); if (on && mf) mf.before(on); }
+  { const on = $('#cbOn'), pf = $('#card .pfp'); if (on && pf) pf.append(on); }   // 🟢 online count hangs right under the name (user-set 12 Dec)
   // buffs / status chips sit under the stats board (user ask 12 Dec)
   $('.sTop')?.after($('#statusBox'));
   const sign = document.createElement('div'); sign.id = 'fmCash'; sign.append($('#meMoney'), $('#meGems'));
@@ -73,3 +73,9 @@ function farmHot(bar, mk) {
 }
 farmHud();
 $('#cWx')?.classList.add('keepEmo');   // the weather emoji is the sun in the clock's round window
+setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in the left column, off the quest board (user-set 12 Dec); a dragged eye stays put
+  const e = $('#eyeBtn'), mf = $('#mailFab'); if (!e || !mf || e.style.getPropertyPriority('left') || !document.body.classList.contains('farm')) return;
+  const r = mf.getBoundingClientRect(); if (!r.width) return; const port = innerHeight > innerWidth, s = e.offsetWidth || 34;
+  const L = Math.round(port ? r.left + (r.width - s) / 2 : r.right + 8) + 'px', T = Math.round(port ? r.bottom + 8 : r.top + (r.height - s) / 2) + 'px';
+  if (e.style.left !== L) { e.style.left = L; e.style.right = 'auto'; } if (e.style.top !== T) e.style.top = T;
+}, 600);
