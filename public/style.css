@@ -4370,3 +4370,11 @@ html body.farm #panel .bagDet.picked > .bdX { position: absolute; top: 6px; righ
 @keyframes bdUp { from { opacity: 0; transform: translate(-50%, 12px) } }
 @media (prefers-reduced-motion: reduce) { html body.farm .bagDet.picked { animation: none } }
 body:has(#panel:not(.hidden)) #fmArc { display: none !important }   /* ⚡❤️ arcs never over a panel */
+/* ⬇️ fold the bottom bar (farmhud.js): hotbar, dock and wood floor slide down, the action button stays */
+html body.farm :is(#fmBar, #fmRow, #fmFloor) { transition: transform .22s ease-out, opacity .22s ease-out }
+html body.farm.fmFold :is(#fmBar, #fmRow, #fmFloor) { transform: translateY(calc(100% + 120px)) !important; opacity: 0; pointer-events: none !important }
+html body.farm #fmFold { all: unset; position: fixed; z-index: 8; width: 30px; height: 22px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 8px; background: #8a5328; box-shadow: 0 0 0 2px #3d230e, inset 0 1px 0 rgba(255, 220, 160, .5), 0 3px 0 rgba(40, 20, 5, .45); color: #fff3d6; font: 900 13px/1 var(--font-ui, system-ui); cursor: pointer; touch-action: manipulation; pointer-events: auto !important }
+html body.farm #fmFold::before { content: ''; position: absolute; inset: -10px }   /* bigger tap area */
+html body.farm.fmFold #fmFold { width: 40px; height: 28px }
+body:not(.farm) #fmFold, html body.farm.photo #fmFold, body:has(#panel:not(.hidden)) #fmFold { display: none !important }
+@media (prefers-reduced-motion: reduce) { html body.farm :is(#fmBar, #fmRow, #fmFloor) { transition: none } }

@@ -120,3 +120,15 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   }
 }
 $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qRow'); if (r) { e.stopPropagation(); r.classList.toggle('open'); } });   // 💼 job tip: tap to read the whole line
+// ⬇️ fold the bottom bar away: only the action button (and its arcs) stays (user-set 12 Dec); a small tab brings it back
+{
+  const t = document.createElement('button'); t.type = 'button'; t.id = 'fmFold'; $('#hud').append(t);
+  const set = on => { document.body.classList.toggle('fmFold', on); t.textContent = on ? '▴' : '▾'; t.title = on ? 'แสดงแถบปุ่ม' : 'พับแถบปุ่ม'; try { on ? localStorage.setItem('lt_barfold', 1) : localStorage.removeItem('lt_barfold'); } catch (e) {} };
+  let on0 = false; try { on0 = !!localStorage.getItem('lt_barfold'); } catch (e) {} set(on0);
+  t.onclick = e => { e.stopPropagation(); FX.play('click'); set(!document.body.classList.contains('fmFold')); };
+  setInterval(() => {   // open: the tab sits at the hotbar's top-right corner; folded: bottom-left corner of the screen
+    const b = $('#fmBar'); if (!b) return; const f = document.body.classList.contains('fmFold'), r = b.getBoundingClientRect(), w = t.offsetWidth || 30;
+    const L = f ? 'calc(8px + env(safe-area-inset-left))' : Math.round(r.right - w * .6) + 'px', T = f ? 'auto' : Math.round(r.top - w * .55) + 'px', B = f ? 'calc(8px + env(safe-area-inset-bottom))' : 'auto';
+    if (t.style.left !== L) t.style.left = L; if (t.style.top !== T) t.style.top = T; if (t.style.bottom !== B) t.style.bottom = B;
+  }, 300);
+}

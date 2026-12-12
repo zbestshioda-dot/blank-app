@@ -15849,3 +15849,4 @@ Object.assign(window.LT_EN, { 'หิวจัง… หาอะไรกิน
 Object.assign(window.LT_EN, { 'EXP อาชีพ': 'Job EXP' });
 Object.assign(window.LT_EN, { 'ซ่อนปุ่มทั้งหมด': 'Hide all buttons', 'ซ่อนปุ่มทั้งหมดแล้ว · แตะรูปตาอีกทีเพื่อแสดงกลับมา': 'All buttons hidden · tap the eye again to show them' });
 Object.assign(window.LT_EN, { 'แตะอีกครั้ง ดูงานของฉัน': 'Tap again for my job' });
+Object.assign(window.LT_EN, { 'แสดงแถบปุ่ม': 'Show the button bar', 'พับแถบปุ่ม': 'Fold the button bar' });
