@@ -4239,3 +4239,22 @@ html body.farm #hud #card.v2 .bars { grid-template-columns: 1fr !important; row-
 html body.farm #hud #card.v2 .bars .bar s { flex: 1 1 auto }
 @media (orientation: portrait) and (max-width: 400px) { html body.farm #hud #card.v2#card { width: calc(100vw - 186px) !important } }
 @media (orientation: landscape) and (max-height: 480px) { html body.farm #topRight #qBox#qBox:not(.fold) { max-height: 74px } }
+/* 🌾 EXP bar under health + buffs under the stats board (user ask 12 Dec) */
+html body.farm #hud #card.v2 #statusBox { margin: 4px 0 0 calc(var(--pfpW, 84px) + 8px) !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; max-width: 220px }
+html body.farm #hud #card.v2 #statusBox .st { display: none !important }
+html body.farm #hud #card.v2 #dzChips { display: flex; flex-wrap: wrap; gap: 3px }
+html body.farm #hud #card.v2 #dzChips .chip { border-radius: 6px !important; border: 1.5px solid #8a5328 !important; background: #f6e3bf !important; color: #4a2a10 !important; box-shadow: 0 2px 0 rgba(60, 30, 10, .35) !important; font: 800 10.5px/1.2 var(--font-ui, system-ui) !important; padding: 2px 5px !important; text-shadow: none !important }
+html body.farm #hud #card.v2 #jx label { font-size: 9.5px !important }
+/* 🌾 EXP row looks like the bars above it: a small EXP tag in the icon column, job + level on the left inside the bar, progress on the right */
+html body.farm #hud #card.v2 #jx { position: relative; display: flex !important; align-items: center; gap: 7px; margin: 0 !important }
+html body.farm #hud #card.v2 #jx::before { content: 'EXP'; flex: none; width: 20px; text-align: center; font: 900 9px/1 var(--font-ui, system-ui); color: #2f7fbf }
+html body.farm #hud #card.v2 #jx label { position: absolute !important; left: 33px; right: 11px; top: 0; bottom: 0; z-index: 2; display: flex !important; align-items: center; justify-content: space-between; gap: 4px; width: auto !important; min-width: 0 !important; margin: 0 !important; pointer-events: none; font: 800 9px/1 var(--font-ui, system-ui) !important; color: #fff !important; text-shadow: 0 0 2px #3a200a, 0 1px 0 #3a200a !important }
+html body.farm #hud #card.v2 #jx label > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; color: inherit !important; font: inherit !important }
+html body.farm #hud #card.v2 #jx s { flex: 1 1 auto; height: 15px !important; margin: 0 5px 0 0 !important }
+/* 🌾 notices (user ask 12 Dec): see-through again with a red rim, icon centred, text off the edge */
+html body.farm #notices .notice { border: 2px solid #d9483b !important; border-image: none !important; border-radius: 10px !important; background: rgba(28, 16, 8, .62) !important; color: #fff6e6 !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .3) !important; filter: none !important; padding: 7px 14px !important; display: flex !important; align-items: center !important; gap: 8px !important; font-weight: 700 }
+html body.farm #notices .notice.bad { border-color: #ff5a4a !important; background: rgba(70, 16, 10, .68) !important; color: #fff !important }
+html body.farm #notices .notice > b { display: flex !important; align-items: center; justify-content: center; align-self: center; flex: none; min-width: 20px; margin: 0 !important; line-height: 1 }
+html body.farm #notices .notice > b img { display: block; margin: 0 auto !important; vertical-align: middle }
+html body.farm #notices .notice > small { color: inherit !important; text-shadow: 0 1px 1px rgba(0, 0, 0, .5) }
+html body.farm #notices .notice > b:empty { display: none !important }

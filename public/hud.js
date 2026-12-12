@@ -222,9 +222,10 @@ function paintHud() {
   $('#meCareer').textContent = me.career === 'none' ? '🙂 ว่างงาน' : `${c.icon} ${c.name} Lv.${me.lv}`;
   // ring around the portrait: progress to the next job level
   const jx = me.jx, pct = !jx ? 0 : jx.max ? 100 : Math.min(100, jx.cur / jx.need * 100);
-  $('#jx').classList.toggle('hidden', !jx);
+  $('#jx').classList.toggle('hidden', !jx && !document.body.classList.contains('farm'));   // 🌾 farm HUD: the EXP bar always sits under health (empty until a job)
+  if (!jx) { $('#jxL').textContent = 'EXP'; $('#jxV').textContent = 'ยังไม่มีอาชีพ'; $('#jxU').style.width = '0%'; }
   if (jx) {
-    $('#jxL').textContent = `EXP ${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
+    $('#jxL').textContent = `${document.body.classList.contains('farm') ? '' : 'EXP '}${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
     $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ · ${pct.toFixed(1)}%` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
     $('#jxU').style.width = pct + '%';
     { const pj = window.__jxP, k = me.career; if (pj && pj.k === k && !jx.max) { const d = jx.L === pj.L ? jx.cur - pj.cur : 0; const p0 = d > 0.004 && P.get(myId); if (p0) FX.float(p0.x, p0.y - 1.3, `+${d < 1 ? d.toFixed(2) : d.toFixed(1)} EXP`, '#9be7ff', .5); } window.__jxP = { k, L: jx.L, cur: jx.cur }; }   // ⭐ show the EXP each action gave
