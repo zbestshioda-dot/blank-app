@@ -263,6 +263,19 @@ const GCH = 8; const gCache = new Map(); let gKey = '';
 // moves slowly), so they cost nothing per frame and phones get them too. People and cars keep live shadows (computers).
 // A piece made for an older sun position is still shown while at most 2 new pieces are drawn per frame (no hitch).
 let gSun = '', gBuilt = 0; const gLast = new Map();
+let gNeed = 0;   // pieces on screen + the row/column baked ahead: the cache must keep them all, or it bakes them again and again
+const gAhead = { x: 0, y: 0, dx: 0, dy: 0 };
+function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, and only on a frame that baked nothing else
+  const g = gAhead, mx = cx0 + cx1 - g.x, my = cy0 + cy1 - g.y; g.x = cx0 + cx1; g.y = cy0 + cy1;
+  if (mx || my) { g.dx = Math.sign(mx); g.dy = Math.sign(my); }   // which way the view last moved (in pieces)
+  gNeed = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 2;
+  if (gBuilt || (!g.dx && !g.dy)) return;
+  const tryAt = (cx, cy) => { if (cx * GCH >= A.x + A.w || cy * GCH >= A.y + A.h || (cx + 1) * GCH <= A.x || (cy + 1) * GCH <= A.y) return false;
+    if (gCache.has(A.id + ':' + cx + ',' + cy + '|' + gSun)) return false; groundChunk(A, cx, cy); return true; };
+  const ax = g.dx > 0 ? cx1 + 1 : cx0 - 1, ay = g.dy > 0 ? cy1 + 1 : cy0 - 1;
+  if (g.dx) for (let cy = cy0 - (g.dy < 0); cy <= cy1 + (g.dy > 0); cy++) if (tryAt(ax, cy)) return;
+  if (g.dy) for (let cx = cx0; cx <= cx1; cx++) if (tryAt(cx, ay)) return;
+}
 const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2, 0, 0.55);
 function sunKey(A) { const h = Math.round(hourNow() * 2) / 2; return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
 function groundChunk(A, cx, cy) {
@@ -288,7 +301,7 @@ function groundChunk(A, cx, cy) {
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
   if (oc) { gCache.delete(old); oc.width = oc.height = 0; }
   gLast.set(cell, key);
-  gCache.set(key, c); if (gCache.size > (IOS ? 24 : 36)) { const k0 = gCache.keys().next().value, o = gCache.get(k0); gCache.delete(k0); o.width = o.height = 0; }   // (shrinking frees the pixels right away on iOS)
+  gCache.set(key, c); if (gCache.size > Math.max(IOS ? 24 : 36, gNeed)) { const k0 = gCache.keys().next().value, o = gCache.get(k0); gCache.delete(k0); o.width = o.height = 0; }   // (shrinking frees the pixels right away on iOS)
   return c;
 }
 let bakeBuf = null;
