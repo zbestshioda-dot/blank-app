@@ -19,6 +19,8 @@ function farmHud() {
   // money + gems on a sign hanging under the clock
   const sign = document.createElement('div'); sign.id = 'fmCash'; sign.append($('#meMoney'), $('#meGems'));
   $('#mClock').after(sign);
+  // the quest board hangs under the money sign (user ask 12 Dec): every quest line moves with it
+  sign.after($('#msLine'), $('#qBox')); $('#qBox').classList.add('all');
 }
 farmHud();
 $('#cWx')?.classList.add('keepEmo');   // the weather emoji is the sun in the clock's round window

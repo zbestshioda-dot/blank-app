@@ -4129,7 +4129,7 @@ html body.farm #fmCash > #meMoney { flex: 1 1 58%; justify-content: center } htm
   html body.farm.joyfix #stick { bottom: calc(104px + env(safe-area-inset-bottom)) !important }
 }
 html body.farm #topRight#topRight { top: calc(30px + env(safe-area-inset-top)) !important }
-html body.farm #miniWrap, html body.farm #qBox#qBox { display: none !important }   /* user ask 12 Dec: no minimap (🗺️ แผนที่ button instead), no starter quest board (📖 เควสต์ button) */
+html body.farm #miniWrap { display: none !important }   /* user ask 12 Dec: no minimap (🗺️ แผนที่ button instead) */
 /* 🌾 bigger bottom (user ask 12 Dec: like the reference): the hotbar and the wood row fill the width up to the big disc, the row sits on a long plank */
 html body.farm #fmBar { width: min(440px, calc(100vw - 146px)) !important; bottom: calc(80px + env(safe-area-inset-bottom)) !important; padding: 11px 9px 12px !important; column-gap: 8px !important }
 html body.farm #fmRow { width: min(440px, calc(100vw - 146px)) !important; height: 70px !important; bottom: calc(4px + env(safe-area-inset-bottom)) !important; box-sizing: border-box; padding: 7px 8px; gap: 6px !important; border: 10px solid transparent; border-image: url(assets/farm/plate.webp?v=1) 30 fill / 10px stretch; filter: drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) }
@@ -4143,4 +4143,48 @@ html body.farm.joyfix #stick { bottom: calc(190px + env(safe-area-inset-bottom))
   html body.farm #fmRow { width: auto !important; height: 82px !important; right: calc(136px + env(safe-area-inset-right)) !important; bottom: calc(6px + env(safe-area-inset-bottom)) !important }
   html body.farm #fmRow#fmRow > button { flex: 0 0 70px !important; width: 70px !important }
   html body.farm.joyfix #stick { bottom: calc(118px + env(safe-area-inset-bottom)) !important }
+}
+/* 🌾 quest board (user ask 12 Dec): today's quests / starter list / town guide hang on a small board under the money sign */
+html body.farm #topRight #qBox#qBox { order: -1; position: relative !important; inset: auto !important; transform: none !important; display: block !important; box-sizing: border-box; width: 168px !important; max-width: none !important; max-height: 38vh; overflow: auto; margin: 10px 0 4px !important; padding: 2px 4px 4px !important; border: 12px solid transparent !important; border-image: url(assets/farm/board.webp?v=1) 22 fill / 12px stretch !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); pointer-events: auto; scrollbar-width: none; cursor: default }
+html body.farm #topRight #qBox#qBox::-webkit-scrollbar { display: none }
+html body.farm #topRight #qBox#qBox::before, html body.farm #topRight #qBox#qBox::after { display: none !important }
+html body.farm #topRight #qBox .qHead { all: unset; display: flex !important; align-items: center; gap: 4px; margin: -4px 0 3px; padding-bottom: 3px; border-bottom: 1.5px dashed #c49a63; font: 900 12px/1.2 var(--font-ui, system-ui) !important; color: #4a2a10 !important }
+html body.farm #topRight #qBox .qHead > span { display: inline !important; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+html body.farm #topRight #qBox .qHead::before { content: none !important }
+html body.farm #topRight #qBox #qCount { display: inline !important; font: 800 11px/1 var(--font-ui, system-ui) !important; color: #8a5a2b !important }
+html body.farm #topRight #qBox #qCount::after, html body.farm #topRight #qBox #cardToggle { display: none !important; content: none !important }
+html body.farm #topRight #qBox #qList { display: flex !important; flex-direction: column; gap: 2px; margin: 0 }
+html body.farm #topRight #qBox #qList .qRow { all: unset; display: flex !important; gap: 4px; align-items: flex-start; box-sizing: border-box; width: 100%; padding: 2px 3px; border-radius: 5px; font: 700 10.5px/1.3 var(--font-ui, system-ui); color: #4a2a10; cursor: pointer; text-align: left }
+html body.farm #topRight #qBox #qList .qRow i { font-style: normal; flex: none; width: 11px; color: #a0661f }
+html body.farm #topRight #qBox #qList .qRow small, html body.farm #topRight #qBox #qList .qRow em { color: #8a6a45; font-weight: 600 }
+html body.farm #topRight #qBox #qList .qRow em { display: block; font-style: normal; font-size: 9.5px }
+html body.farm #topRight #qBox #qList .qRow.cur { background: rgba(255, 236, 170, .75); box-shadow: inset 0 0 0 1.5px #c48a3a }
+html body.farm #topRight #qBox #qList .qRow.done span { text-decoration: line-through; color: #a08a6a }
+html body.farm #topRight #qBox #qList .qRow.rew span { color: #9a5a10 }
+html body.farm #topRight #qBox #qList .qRow.more { justify-content: flex-end; color: #2f7fbf; font-size: 10px }
+html body.farm #topRight #qBox :is(#coopLine, #jobLine):not(.hidden) { display: flex !important; width: 100% !important; margin: 3px 0 0 !important; font-size: 10.5px !important }
+html body.farm #topRight #msLine:not(.hidden) { order: -1; width: 168px !important; margin: 0 0 4px !important; position: relative !important; inset: auto !important; pointer-events: auto }
+@media (orientation: landscape) { html body.farm #topRight #qBox#qBox { width: 190px !important; max-height: calc(100vh - 240px) } }
+html body.farm #topRight #qBox.nb #qList .qRow.done { display: none !important }   /* starter list / guide: finished steps step aside, the board stays short */
+html body.farm #topRight #qBox .qHead { padding-left: 2px }
+@media (orientation: portrait) {
+  html body.farm #topRight #qBox#qBox { max-height: 30vh }
+  html body.farm #hud #card.v2#card { width: 236px !important }   /* the sun disc of the clock no longer covers the bar numbers */
+}
+/* 🌾 the wood board behind the wood buttons (user ref 12 Dec: a big framed board that runs off the bottom of the screen, buttons sit inside it) */
+html body.farm #fmBar { z-index: 7 }
+html body.farm #fmRow#fmRow { box-sizing: border-box; height: auto !important; bottom: -14px !important; padding: 10px 10px 24px !important; gap: 8px !important;
+  border: 4px solid #4a2a12 !important; border-image: none !important; border-radius: 16px 16px 0 0;
+  background: repeating-linear-gradient(0deg, rgba(90, 50, 20, .0) 0 13px, rgba(90, 50, 20, .18) 13px 15px), linear-gradient(#c58a4f, #a86d38) !important;
+  box-shadow: inset 0 0 0 3px #e0a868, inset 0 0 0 7px #8a5328, 0 -2px 6px rgba(40, 20, 5, .35) !important; filter: none !important }
+html body.farm #fmRow#fmRow > button { flex: 0 0 auto !important; margin: 0 !important; height: 70px !important; width: 72px !important }
+@media (orientation: portrait) {
+  html body.farm #fmRow#fmRow { left: calc(6px + env(safe-area-inset-left)) !important; width: auto !important }
+  html body.farm #fmBar { bottom: calc(96px + env(safe-area-inset-bottom)) !important }
+  html body.farm.joyfix #stick { bottom: calc(206px + env(safe-area-inset-bottom)) !important }
+}
+@media (orientation: landscape) {
+  html body.farm #fmRow#fmRow { width: auto !important; right: calc(136px + env(safe-area-inset-right)) !important }
+  html body.farm #topRight #qBox#qBox { max-height: max(90px, calc(100vh - 330px)) }
+  html body.farm #topRight #msLine:not(.hidden) { width: 190px !important }
 }
