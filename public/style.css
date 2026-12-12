@@ -4073,3 +4073,59 @@ html body.cozy #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,
 html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#a06d4e,#74543b)!important}
 /* 😊 painted emote picker (assets/emotes.webp, 6 x 4) */
 #emoPick button .emoI{display:block;width:36px;height:36px;background:url(assets/emotes.webp?v=1) no-repeat;background-size:600% 400%;pointer-events:none}
+/* 🌾 Farm HUD (body.farm on top of body.hw, user ask 12 Dec): a cozy farming-game layout from the wood kit in assets/farm/ (cut by hand from the
+   user's sheet, RGBA webp at half size). Hotbar of 5 (emoji · rest · run · settings · phone) + a wood row (bag · quests · ride · map) at the
+   bottom, the big wood disc for the action button, clock board with a sun disc top right, money + gems on a sign hanging under it.
+   The buttons are only moved (farmhud.js), never rebuilt. */
+html body.farm #hamBtn, html body.farm #moreBtn, html body.farm #talkBtn { display: none !important }
+html body.farm #fmBar { position: fixed; z-index: 6; left: calc(8px + env(safe-area-inset-left)); bottom: calc(60px + env(safe-area-inset-bottom)); width: min(290px, calc(100vw - 128px)); aspect-ratio: 444 / 122; background: url(assets/farm/bar5.webp?v=1) center / 100% 100% no-repeat; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr; padding: 10px 7px 10px; column-gap: 7px; box-sizing: border-box; pointer-events: auto; filter: drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) }
+html body.farm #fmBar#fmBar > button { all: unset; position: relative !important; inset: auto !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; opacity: 1 !important; visibility: visible !important; display: block !important; width: auto !important; height: auto !important; align-self: stretch; justify-self: stretch; min-height: 0; margin: 0 !important; border-radius: 8px; cursor: pointer; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important }
+html body.farm #fmBar#fmBar > button > span { opacity: 1 !important; display: block !important; position: absolute !important; inset: 14% !important; width: auto !important; height: auto !important; margin: 0 !important; font-size: 0 !important; background-color: transparent !important; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; filter: drop-shadow(0 2px 1px rgba(40, 20, 5, .35)) }
+html body.farm #fmBar#fmBar > button > small { display: none !important }
+html body.farm #fmBar#fmBar > button:active > span { transform: scale(.9) }
+html body.farm #fmBar#fmBar > button.on::after { content: ''; position: absolute; inset: -2px; border-radius: 9px; box-shadow: inset 0 0 0 3px #f6c548, 0 0 8px #ffd760 }
+html body.farm #fmBar#fmBar > #fmPhone#fmPhone { background: url(assets/farm/gold.webp?v=1) center / 112% 112% no-repeat !important }
+html body.farm #emoBtn#emoBtn > span { background-image: url(assets/hud/smile.webp?v=1) !important }
+html body.farm #restBtn#restBtn > span { background-image: url(assets/hud/rest.webp?v=1) !important }
+html body.farm #runBtn#runBtn > span { background-image: url(assets/hud/run.webp?v=1) !important }
+html body.farm #fmSet#fmSet > span { background-image: url(assets/hud/settings.webp?v=1) !important }
+html body.farm #fmPhone#fmPhone > span { background-image: url(assets/hud/phone.webp?v=1) !important; inset: 16% !important }
+/* the wood row: icon over a label, like the reference's BAG · JOURNAL · CRAFT · MAP */
+html body.farm #fmRow { position: fixed; z-index: 6; left: calc(8px + env(safe-area-inset-left)); bottom: calc(6px + env(safe-area-inset-bottom)); width: min(290px, calc(100vw - 128px)); height: 52px; display: flex; gap: 5px; pointer-events: auto }
+html body.farm #fmRow#fmRow > button { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; position: relative !important; inset: auto !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; opacity: 1 !important; visibility: visible !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end; height: 100% !important; width: auto !important; margin: 0 !important; padding: 0 0 6px !important; cursor: pointer; border: 9px solid transparent !important; border-image: url(assets/farm/sq1.webp?v=1) 18 fill / 9px stretch !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); transform: none !important }
+html body.farm #fmRow#fmRow > button.hidden { display: none !important }
+html body.farm #fmRow#fmRow > button > span { opacity: 1 !important; display: block !important; position: absolute !important; left: 50% !important; top: -6px !important; width: 26px !important; height: 26px !important; margin: 0 0 0 -13px !important; font-size: 0 !important; background-color: transparent !important; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; filter: drop-shadow(0 1px 1px rgba(30, 15, 5, .5)) }
+html body.farm #fmRow#fmRow > button > small { display: block !important; position: static !important; margin: 0 -8px -8px !important; padding: 0 !important; font: 800 11px/1 var(--font-ui, system-ui) !important; color: #fff3d6 !important; text-shadow: 0 1px 0 #3d230e, 0 0 2px #3d230e !important; background: none !important; letter-spacing: 0; white-space: nowrap }
+html body.farm #fmRow#fmRow > button:active { transform: translateY(1px) !important }
+html body.farm #bagBtn#bagBtn > span { background-image: url(assets/hud/bag.webp?v=1) !important }
+html body.farm #fmQuest#fmQuest > span { background-image: url(assets/hud/book.webp?v=1) !important }
+html body.farm #rideBtn#rideBtn > span { background-image: url(assets/hud/taxi.webp?v=1) !important }
+html body.farm #rideBtn#rideBtn.on > span { background-image: url(assets/hud/run.webp?v=1) !important }
+html body.farm #fmMap#fmMap > span { background-image: url(assets/hud/scroll.webp?v=1) !important }
+/* the big action button: the round wood plaque */
+html body.farm #thumbs #actBtn#actBtn { right: calc(10px + env(safe-area-inset-right)) !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: 104px !important; height: 104px !important; border: 0 !important; border-radius: 50% !important; background: url(assets/farm/disc.webp?v=1) center / 100% 100% no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 4px 4px rgba(40, 20, 5, .5)) }
+html body.farm #thumbs #actBtn#actBtn::before, html body.farm #thumbs #actBtn#actBtn::after { display: none !important }
+html body.farm #thumbs #actBtn#actBtn small { color: #fff3d6 !important; text-shadow: 0 1px 0 #3d230e, 0 0 3px #3d230e !important }
+/* the fixed stick sits above the hotbar */
+html body.farm.joyfix #stick { bottom: calc(150px + env(safe-area-inset-bottom)) !important }
+/* top right: sun disc + time board, the money sign hanging under it, then the map */
+html body.farm #topRight { display: flex !important; flex-direction: column !important; align-items: flex-end !important }
+html body.farm #topRight#topRight > #mClock#mClock { order: -2; position: relative !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; width: 118px !important; height: 44px !important; margin: 0 0 0 34px !important; padding: 0 6px 0 22px !important; border: 0 !important; border-radius: 0 !important; background: url(assets/farm/pill.webp?v=1) center / 100% 100% no-repeat !important; box-shadow: none !important; inset: auto !important; transform: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
+html body.farm #mClock#mClock #cTime#cTime { font: 900 17px/1 var(--font-ui, system-ui) !important; color: #4a2a10 !important; text-shadow: none !important; order: 1 }
+html body.farm #mClock#mClock #cDate#cDate { font: 700 10px/1.1 var(--font-ui, system-ui) !important; color: #7a5530 !important; text-shadow: none !important; order: 2; white-space: nowrap }
+html body.farm #mClock#mClock #cWx#cWx { position: absolute !important; left: -34px !important; top: 50% !important; width: 50px !important; height: 50px !important; margin: -25px 0 0 !important; display: flex !important; align-items: center; justify-content: center; font-size: 24px !important; line-height: 1 !important; background: radial-gradient(circle, #bfe6ff 0 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important; border: 0 !important; border-radius: 50%; box-shadow: none !important }
+html body.farm #fmCash { order: -1; position: relative; display: flex; align-items: center; justify-content: space-around; box-sizing: border-box; width: 118px; height: 40px; margin: 10px 0 6px; padding: 0 8px; background: url(assets/farm/sign2.webp?v=1) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); pointer-events: auto }
+html body.farm #fmCash::before, html body.farm #fmCash::after { content: ''; position: absolute; top: -12px; width: 3px; height: 14px; background: linear-gradient(#8a5a2b, #5b3716); border-radius: 2px }
+html body.farm #fmCash::before { left: 22px } html body.farm #fmCash::after { right: 22px }
+html body.farm #fmCash > * { all: unset; display: flex !important; align-items: center; gap: 2px; min-width: 0; font: 900 13px/1 var(--font-ui, system-ui) !important; color: #4a2a10 !important; text-shadow: none !important; white-space: nowrap; overflow: hidden }
+html body.farm #fmCash > * img { width: 15px !important; height: 15px !important; margin: 0 !important; position: static !important }
+html body.farm #fmCash > #meMoney { flex: 1 1 58%; justify-content: center } html body.farm #fmCash > #meGems { flex: 1 1 42%; justify-content: center }
+/* 🌾 landscape (phones turned sideways, computers): hotbar bottom-left, the wood buttons bottom-right beside the big disc (user's landscape reference) */
+@media (orientation: landscape) {
+  html body.farm #fmBar { bottom: calc(8px + env(safe-area-inset-bottom)); width: 290px }
+  html body.farm #fmRow { left: auto; right: calc(124px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; height: 60px }
+  html body.farm #fmRow#fmRow > button { flex: 0 0 64px; width: 64px !important }
+  html body.farm #fmRow#fmRow > button > span { top: 0 !important; width: 28px !important; height: 28px !important; margin-left: -14px !important }
+  html body.farm.joyfix #stick { bottom: calc(104px + env(safe-area-inset-bottom)) !important }
+}
+html body.farm #topRight#topRight { top: calc(30px + env(safe-area-inset-top)) !important }

@@ -241,6 +241,7 @@ const AV = 'v71';   // atlas version: bump after any atlas rebuild (the texture 
 //#part trade.js
 //#part jobgames.js
 //#part officegames.js
+//#part farmhud.js
 window.__ltCu = { send: o => send(o), cu: () => CU, me: () => me, pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
 window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');

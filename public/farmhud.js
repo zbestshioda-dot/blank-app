@@ -1,0 +1,24 @@
+'use strict';
+// 🌾 farm HUD (user ask 12 Dec, from a cozy farming-game reference + a wood UI kit in assets/farm/): part of game.js (server/static.js puts it back)
+// Moves the existing buttons into a wood hotbar + a row of wood buttons at the bottom, and money/gems onto a sign hanging under the clock.
+// The buttons keep their ids and handlers (only their place changes); the look is the "🌾 Farm HUD" block at the end of style.css.
+// Off = take "farm" out of <body class> in index.html.
+function farmHud() {
+  if (!document.body.classList.contains('farm') || $('#fmBar')) return;
+  const mk = (id, label, title, fn) => { const b = document.createElement('button'); b.id = id; b.className = 'round sm'; b.title = title; b.innerHTML = `<span></span><small>${label}</small>`; b.onclick = () => { FX.play('click'); fn(); }; return b; };
+  // hotbar (5 slots): emoji · rest · run · settings · phone (the phone takes every app of the old ☰ menu)
+  const bar = document.createElement('div'); bar.id = 'fmBar';
+  bar.append($('#emoBtn'), $('#restBtn'), $('#runBtn'),
+    mk('fmSet', 'ตั้งค่า', 'ตั้งค่า', () => panel?.kind === 'settings' ? closePanel() : openPanel({ kind: 'settings' })),
+    mk('fmPhone', 'มือถือ', 'มือถือ · ทุกแอปของเมือง', () => panel?.kind === 'phone' ? closePanel() : openPanel({ kind: 'phone' })));
+  // the wood row under it: bag · quests · ride · map
+  const row = document.createElement('div'); row.id = 'fmRow';
+  row.append($('#bagBtn'), mk('fmQuest', 'เควสต์', 'เควสต์', () => panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' })),
+    $('#rideBtn'), mk('fmMap', 'แผนที่', 'แผนที่เมือง', () => openMap()));
+  $('#hud').append(bar, row);
+  // money + gems on a sign hanging under the clock
+  const sign = document.createElement('div'); sign.id = 'fmCash'; sign.append($('#meMoney'), $('#meGems'));
+  $('#mClock').after(sign);
+}
+farmHud();
+$('#cWx')?.classList.add('keepEmo');   // the weather emoji is the sun in the clock's round window
