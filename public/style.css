@@ -4439,3 +4439,9 @@ body.photo #selfMenu { display: none }
 html body.farm #fmQS > #fmEI.has::after { content: ''; position: absolute; right: -2px; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: #e04a35; border: 2px solid #fff }   /* 🎁 a gift waits */
 html body.farm #fmQS > #fmEI > i { right: auto; left: 50%; transform: translateX(-50%); white-space: nowrap }
 #fmArcTip img { width: 18px; height: 18px; margin-left: 4px; vertical-align: -3px; image-rendering: pixelated }
+/* 🖼️ icon sheet 2 (12 Dec): pictures instead of emoji / text marks */
+html body.farm #fmFold#fmFold { background: url(assets/hud/fold.webp?v=1) center / contain no-repeat !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; width: 40px; height: 30px; border-radius: 0 }
+html body.farm.fmFold #fmFold#fmFold { background-image: url(assets/hud/unfold.webp?v=1) !important; width: 48px; height: 36px }
+#dlg .dlgTts img { width: 26px; height: 26px; display: block; margin: auto; image-rendering: pixelated }
+#selfMenu > .smX { background: url(assets/hud/x.webp?v=1) center / contain no-repeat; border: 0; width: 34px; height: 34px; top: -20px; right: -20px }
+#selfMenu > b img { width: 24px; height: 24px; margin-right: 6px; vertical-align: -5px }
