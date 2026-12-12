@@ -3979,3 +3979,8 @@ html body.hw #godBtn small,html body.hw #flyBtn small{color:#fffaf0!important;fo
 html body.hw #panel#panel .phone button.phApp{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;filter:none!important;color:#fff!important;font-family:inherit!important}
 html body.hw #panel#panel .phone button.phApp small{color:#fff!important;font-family:var(--hw-body,inherit)!important;font-weight:700!important;text-shadow:0 1px 2px rgba(40,20,10,.95),0 0 3px rgba(40,20,10,.7)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;max-width:100%!important;font-size:10px!important;letter-spacing:-.2px}
 html body.hw #panel#panel .phone button.phApp small:is([data-l="l"]){font-size:8.5px!important}
+/* phone: no square outline around the handset; the search box is frosted glass like a real phone, not a wood board */
+html body.hw #panel.phMode .sheet{outline:0!important}
+html body.hw #panel#panel#panel .phone input.phSearch{border:1px solid rgba(255,255,255,.55)!important;border-image:none!important;border-radius:999px!important;background:rgba(255,255,255,.38)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 1px 3px rgba(40,20,10,.18)!important;color:#3b2410!important;padding:6px 14px!important;min-height:0!important;font-size:13px!important}
+html body.hw #panel#panel#panel .phone input.phSearch::placeholder{color:rgba(59,36,16,.7)}
+html body.hw #panel#panel#panel .phone :is(.phSearch)::before,html body.hw #panel#panel#panel .phone :is(.phSearch)::after{display:none}
