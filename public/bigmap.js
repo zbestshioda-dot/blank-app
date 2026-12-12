@@ -1,0 +1,159 @@
+'use strict';
+// 🗺️ full-screen map of an outdoor area
+// (part of game.js, split out 12 Dec: the server puts this file back at its `//#part bigmap.js` line, inside game.js's wrapper)
+// full-screen map of one outdoor area: a clean, simplified drawing with numbered markers
+// and a legend underneath. Tap a marker or a legend row to get the yellow guide arrow.
+const MAP_COL = { '=': '#5d636d', ',': '#c9c5b5', c: '#c4b494', w: '#5fb4e6', p: '#b48a5c', s: '#ecdcab', f: '#8a6040', B: '#9a8a7a', T: '#6fae5c', '.': '#8cc56f', o: '#8cc56f', m: '#a7d07a', k: '#e0b083', ' ': '#07090c' };
+let mapZoom = 1, mapCur = null, mapMode = 'places';
+function zoomMap(z, cx, cy) {
+  const box = $('#mapScroll'), old = mapZoom; mapZoom = clamp(z, 1, 5); if (mapZoom === old) return;
+  const r = box.getBoundingClientRect(); cx = cx ?? r.width / 2; cy = cy ?? r.height / 2;
+  const fx = (box.scrollLeft + cx) / old, fy = (box.scrollTop + cy) / old;     // keep the point under the finger/cursor still
+  openMap(mapCur, true);
+  box.scrollLeft = fx * mapZoom - cx; box.scrollTop = fy * mapZoom - cy;
+}
+$('#mapIn').onclick = () => zoomMap(mapZoom * 1.5); $('#mapOut').onclick = () => zoomMap(mapZoom / 1.5);
+$('#mapScroll').addEventListener('wheel', e => { e.preventDefault(); const r = $('#mapScroll').getBoundingClientRect(); zoomMap(mapZoom * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+{ // two-finger pinch to zoom, one finger drags the map when zoomed in
+  const pts = new Map(); let pinch = 0, drag = null;
+  const box = $('#mapScroll');
+  box.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } else drag = { x: e.clientX, y: e.clientY, sl: box.scrollLeft, st: box.scrollTop, moved: false }; });
+  box.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = box.getBoundingClientRect(); if (Math.abs(d / pinch - 1) > 0.12) { zoomMap(mapZoom * d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); pinch = d; } }
+    else if (drag && e.pointerType !== 'mouse' || drag && e.buttons) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 6) drag.moved = true; box.scrollLeft = drag.sl - dx; box.scrollTop = drag.st - dy; }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) setTimeout(() => { drag = null; }, 0); };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('click', e => { if (drag?.moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+function openMap(mapId, keepScroll) {
+  const m = P.get(myId);
+  mapId = mapId || mapOf(areaOf(m.x, m.y)?.id); if (AREA[mapId]?.yard) mapId = 'housing';   // home yards are private: the big map shows the estate instead
+  if (mapId !== mapCur && !keepScroll) mapZoom = Math.min(mapZoom, 5);
+  mapCur = mapId;
+  const A = AREA[mapId];
+  $('#mapView').classList.remove('hidden');
+  $('#mapTabs').innerHTML = G.areas.filter(a => a.kind === 'map' && !a.yard && !a.gyard).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
+  $('#mapTabs').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { mapZoom = 1; openMap(b.dataset.map); });
+  // the legend sits beside the map on wide screens and in landscape, under it on portrait phones
+  const c = $('#bigMap'), W = A.w, H = A.h, land = innerWidth > innerHeight, wide = innerWidth > 820 || land;
+  const legendW = innerWidth > 1100 ? 300 : land && innerWidth <= 1100 ? 230 : 300;
+  const k = Math.max(2, Math.min((Math.min(innerWidth, 1180) - (wide ? legendW : 30)) / W, (innerHeight - (wide ? (land && innerHeight < 600 ? 100 : 140) : 330)) / H)) * mapZoom;
+  $('#mapZoomLbl').textContent = `${Math.round(mapZoom * 100)}%`;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = W * k * dpr; c.height = H * k * dpr; c.style.width = W * k + 'px'; c.style.height = H * k + 'px';
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  curMapId = A.id;
+  const _bigArt = mapArt(A.id);
+  if (_bigArt) {
+    g.imageSmoothingEnabled = true; g.drawImage(_bigArt, 0, 0, W * k, H * k);
+  } else {
+    paintAtlasMap(g, A, k);
+  }
+  const L = (x, y) => [(x - A.x) * k, (y - A.y) * k];
+  for (const d of DIST) if (d.area === A.id) {   // 🗺️ gang districts: tinted in the holder's colour, name in the corner
+    const [x0, y0, x1, y1] = d.r || [A.x, A.y, A.x + A.w, A.y + A.h], [px, py] = L(x0, y0), w = (x1 - x0) * k, h = (y1 - y0) * k;
+    g.save(); if (d.g) { g.globalAlpha = .16; g.fillStyle = d.g.color; g.fillRect(px, py, w, h); }
+    g.globalAlpha = .7; g.setLineDash([k * 1.2, k * .8]); g.lineWidth = 2; g.strokeStyle = d.g?.color || '#fff'; g.strokeRect(px + 1, py + 1, w - 2, h - 2);
+    g.globalAlpha = 1; g.setLineDash([]); g.font = `bold ${Math.max(10, k * 1.3)}px sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)';
+    const t = `${d.g ? d.g.icon + ' ' : ''}ย่าน${d.n}${d.g ? ' · ' + d.g.name : ''}`; g.strokeText(t, px + 4, py + 4); g.fillStyle = '#fff'; g.fillText(t, px + 4, py + 4); g.restore();
+  }
+  const places = [], dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  // buildings as clean blocks (or subtle highlight rings when illustrated map art is active)
+  for (const b of G.map.buildings) {
+    if (b.x < A.x || b.x >= A.x + A.w || b.y < A.y || b.y >= A.y + A.h) continue;   // (the estate's houses sit above the temple: same columns)
+    const [bx, by] = L(b.x, b.y), mineHouse = b.house !== undefined && (me.house === b.house || me.rent?.idx === b.house);
+    if (false) {
+      g.fillStyle = b.renov ? '#d9a21f' : b.deco ? '#b9a48f' : b.house !== undefined ? (mineHouse ? '#f2b636' : '#d98f6a') : isOpen(b.id) ? '#4d5b7a' : '#7a4a4a';
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1;
+      g.beginPath(); g.roundRect(bx + 1, by + 1, b.w * k - 2, b.h * k - 2, Math.min(6, k)); g.fill(); g.stroke();
+    } else if (mineHouse) {
+      g.strokeStyle = '#ffd43b'; g.lineWidth = 2.5;
+      g.beginPath(); g.roundRect(bx, by, b.w * k, b.h * k, Math.min(6, k)); g.stroke();
+    }
+    if (b.deco || !b.st) { if (b.label) { g.font = `${Math.max(9, k * .8)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.icon, bx + b.w * k / 2, by + b.h * k / 2); } continue; }
+    const h = b.house !== undefined ? houseInfo(b) : null;
+    places.push({ key: STN('door_' + b.id) ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
+      sub: b.house !== undefined ? (mineHouse ? '⭐ บ้านของฉัน' : h.label.replace(/^\S+\s/, '')) : `${isOpen(b.id) ? '🟢 เปิด' : '🔴 ปิด'} ${hoursTxt(b.id).replace('เปิด ', '')}`,
+      x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, kind: b.house !== undefined ? 'home' : 'bld', box: [bx, by, b.w * k, b.h * k] });
+  }
+  for (const s of G.stations) {
+    if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft|transit)$/.test(s.type)) continue;
+    if (s.type === 'lot' && !(me.garden?.lot === s.lot) && !(!wd?.lots?.[s.lot] && job('farmer'))) continue;
+    const [x, y] = L(s.x, s.y);
+    places.push({ key: s.id, icon: s.icon, label: s.type === 'lot' ? (me.garden?.lot === s.lot ? 'สวนของฉัน' : `สวนว่าง #${s.lot + 1}`) : s.label, sub: s.renov ? '🚧 ปิดปรับปรุงชั่วคราว' : s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, hl: me.garden?.lot === s.lot, kind: s.type === 'gate' ? 'gate' : 'spot' });
+  }
+  if (mapId === 'temple') { const s = STN('haunt'); if (s) { const [x, y] = L(s.x, s.y); places.push({ key: 'haunt', icon: '🏚️', label: 'บ้านผีสิง', sub: 'เล่นกับเพื่อน 2–3 คน · หาของทำพิธีแล้วหนีออกมา', x, y, kind: 'spot' }); } }
+  if (mapId === 'town') { const [x, y] = L(50, 32); places.push({ key: 'seatb43.6', icon: '⛲', label: 'จัตุรัสกลางเมือง', sub: 'นั่งเล่น พูดคุย', x, y, kind: 'spot' }); }
+  if (mapId === 'town') {   // the south district and the fountain square
+    const pin = (key, icon, label, sub, tx, ty, kind = 'spot') => { const [x, y] = L(tx, ty); places.push({ key, icon, label, sub, x, y, kind }); };
+    const pa = AREA.park, P0 = G.football?.pitch;
+    if (pa) pin('ride_carousel', '🎡', 'สวนสนุก', 'เครื่องเล่น ร้านขนม ลูกโป่ง', pa.x + pa.w / 2, pa.y + pa.h / 2);
+    if (P0) pin('seat_fb8_0', '⚽', 'สนามฟุตบอล', 'เตะบอลกับเพื่อน นั่งดูบนอัฒจันทร์', P0.x + P0.w / 2, P0.y + P0.h / 2);
+    if (STN('pshop_sq')) pin('pshop_sq', '⛲', 'ลานน้ำพุ', 'ม้านั่ง · รถไอติม & ขนม', 56.5, 58.5);
+    if (G.ranch && STN('ranch')) pin('ranch', '🐄', 'ฟาร์มปศุสัตว์', 'ไก่ หมู วัว · งานคนเลี้ยงสัตว์', (G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2);
+  }
+  const staffPl = [];
+  if (mapMode === 'npc' || mapMode === 'all') {
+    for (const p of P.values()) {
+      if (!p.npc || !p.name) continue;
+      const q = outPos(p.x, p.y); if (mapOf(areaOf(q.x, q.y)?.id) !== mapId) continue;
+      const [nx, ny] = L(q.x, q.y);
+      staffPl.push({ key: '_npc_' + p.id, pid: p.id, ci: '🧑', icon: '🧑', label: p.name, sub: 'NPC ในเมือง', x: nx, y: ny, kind: 'spot' });
+    }
+  }
+  // place markers: the place's own symbol on a light badge (no numbered black dots); job staff are person pins with their career's symbol
+  const r = clamp(k * .95, TOUCH_UI ? 10.5 : 8, 14);   // phones: bigger pins, easier to tap
+  (mapMode === 'npc' ? [] : places).forEach(pl => {
+    pl.n = pl.icon;
+    dot(pl.x, pl.y, r + 2, pl.hl ? '#ffc94d' : pl.kind === 'gate' ? '#2f7fd1' : pl.kind === 'home' ? '#c0623e' : pl.kind === 'spot' ? '#2e8a57' : 'rgba(255,255,255,.55)');
+    dot(pl.x, pl.y, r, 'rgba(255,255,255,.92)');
+    g.font = `${Math.round(r * 1.25)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(pl.n, pl.x, pl.y + 1);
+  });
+  staffPl.forEach((pl, i) => {
+    pl.n = pl.ci;
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.moveTo(pl.x, pl.y + r * 1.5); g.arc(pl.x, pl.y - r * .2, r + 2, Math.PI * .8, Math.PI * 2.2); g.fill();
+    g.fillStyle = pl.hl ? '#ffc94d' : '#8b4fc4'; g.beginPath(); g.moveTo(pl.x, pl.y + r * 1.3); g.arc(pl.x, pl.y - r * .2, r, Math.PI * .8, Math.PI * 2.2); g.fill();
+    g.font = `${Math.round(r * 1.15)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(pl.n, pl.x, pl.y - r * .15);
+  });
+  if (me.dogq?.kind === 'thief' && mapId === 'town') { const [x, y] = L(me.dogq.x, me.dogq.y); g.fillStyle = '#ff2a2a'; g.beginPath(); g.arc(x, y, r * 1.1, 0, 7); g.fill(); g.font = `${Math.round(r * 1.6)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🦹', x, y - r * 1.6); }
+  if (me.dogq?.hc && mapId === 'town') { const [hx, hy, hr] = me.dogq.hc, [x, y] = L(hx, hy); g.strokeStyle = '#ffb300'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.arc(x, y, hr * k, 0, 7); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,200,0,.12)'; g.fill(); g.font = `${Math.round(r * 1.6)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🐕', x, y); }
+  // online players as coloured dots with their names; you are the big white dot with a ring
+  let onHere = 0;
+  for (const p of P.values()) {
+    if (p.npc) continue;
+    const q = outPos(p.x, p.y); if (mapOf(areaOf(q.x, q.y)?.id) !== mapId) continue;
+    const mine = p.id === myId, [x, y] = L(q.x, q.y);
+    if (mine) { g.strokeStyle = '#ff6b3d'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); dot(x, y, r * .8, '#fff'); continue; }
+    onHere++;
+    const col = p.adm ? `hsl(${(performance.now() / 8) % 360},90%,60%)` : COLORS[(p.id * 7 + (p.av || 0)) % COLORS.length];
+    dot(x, y, r * .75, '#fff'); dot(x, y, r * .55, col);
+    g.font = `700 ${Math.max(10, Math.round(r * .95))}px 'Mitr',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(p.name, x, y - r * .8); g.fillStyle = '#fff'; g.fillText(p.name, x, y - r * .8);
+  }
+  if (guide) { const hop = guide.player ? null : guide; if (hop && mapOf(hop.area) === mapId) { const q = AREA[hop.area]?.kind === 'room' ? AREA[hop.area].outside : hop, [x, y] = L(q.x, q.y); g.strokeStyle = '#ffc94d'; g.lineWidth = 3; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r * 1.9, 0, 7); g.stroke(); g.setLineDash([]); } }
+  // legend
+  const here = roomOf(m.x, m.y);
+  const row = pl => `<button data-key="${esc(pl.key)}" class="${pl.hl ? 'hl' : ''}"><i class="k-${pl.kind}">${pl.n}</i><span>${esc(pl.label)}${pl.sub ? `<small>${esc(pl.sub)}</small>` : ''}</span></button>`;
+  const mToggle = `<div class="tabs" style="margin:6px 0">${[['places','📍 สถานที่'],['npc','🧑 จุด NPC'],['all','🗺️ ทั้งหมด']].map(([k,lb]) => `<button type="button" data-mm="${k}" class="${mapMode===k?'primary':''}">${lb}</button>`).join('')}</div>`;
+  const visPl = mapMode === 'npc' ? staffPl : mapMode === 'all' ? [...places, ...staffPl] : places;
+  $('#mapLegend').innerHTML = `<div class="lgHead">⚪ คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'} · 🟢 ผู้เล่นออนไลน์บนแผนที่นี้ ${onHere} คน · แตะชื่อเพื่อนำทาง</div>${mToggle}`
+    + `<div class="lgSec">${mapMode === 'npc' ? '🧑 จุด NPC' : mapMode === 'all' ? '🗺️ สถานที่ & NPC' : '📍 สถานที่'}</div>${visPl.map(row).join('') || '<div class="sub">ไม่มีจุดในแผนที่นี้</div>'}`;
+  $('#mapLegend').querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { mapMode = b.dataset.mm; openMap(mapId, true); });
+  places.length = 0; places.push(...visPl);
+  const goMapKey = k => { closeMap(); if (k.startsWith('_npc_')) setGuide({ player: +k.slice(5) }, false, true); else setGuide(k, false, true); };
+  $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => goMapKey(b.dataset.key));
+  if (!keepScroll && mapZoom > 1) { const q = outPos(m.x, m.y), [x, y] = L(q.x, q.y), box = $('#mapScroll'); box.scrollLeft = x - box.clientWidth / 2; box.scrollTop = y - box.clientHeight / 2; }
+  c.onclick = e => {
+    const rc = c.getBoundingClientRect(), x = (e.clientX - rc.left) * W * k / (rc.width || 1), y = (e.clientY - rc.top) * H * k / (rc.height || 1);   // CSS may shrink the canvas
+    if (me.admin && me.god?.warp) { closeMap(); send({ t: 'god', op: 'warpto', x: +(A.x + x / k).toFixed(2), y: +(A.y + y / k).toFixed(2) }); return; }   // god mode: warp
+    const hit = visPl.map(pl => [pl, Math.hypot(pl.x - x, pl.y - y)]).sort((a, b) => a[1] - b[1])[0];
+    if (hit && hit[1] < r * 2.6) return goMapKey(hit[0].key);
+    const inB = visPl.find(pl => pl.box && x >= pl.box[0] && x <= pl.box[0] + pl.box[2] && y >= pl.box[1] && y <= pl.box[1] + pl.box[3]);   // a tap anywhere on a building (its name tag on the picture) opens it
+    if (inB) goMapKey(inB.key);
+  };
+}
+function closeMap() { $('#mapView').classList.add('hidden'); }
+
