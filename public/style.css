@@ -4452,3 +4452,9 @@ html body.farm .bagCash > b.money::before, html body.farm .bagCash > .bcG::befor
 /* 🎨 calmer HUD colours (user ask 12 Dec): baked into the pictures by tools/desat_hud.py, no CSS filter (it cost frames) */
 html body.farm #notices .notice.notice { border: 0 !important; outline: 0 !important }   /* no coloured rim on the notices */
 html body.farm #notices .notice.notice.bad { border: 2px solid #ff5a4a !important }   /* ⚠️ important notices keep their red rim (user-set 12 Dec) */
+/* 🎒 smaller category tabs + items 4 per row (user ask 12 Dec) */
+html body.farm #panel .bagG.bagG { grid-template-columns: 62px minmax(0, 1fr) !important; gap: 6px !important }
+html body.farm #panel .bagCats.bagCats .bcat.bcat { font-size: 12px !important; min-height: 0 !important; height: 26px !important; padding: 0 !important; line-height: 26px !important; border-width: 0 6px !important; white-space: nowrap; display: flex !important; justify-content: center !important; align-items: center !important }
+html body.farm #panel .bagCats.bagCats.bagCats { gap: 4px !important }
+html body.farm #panel .bagSlots.bagSlots { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
+html body.farm #panel .bagCats.bagCats .bcat small, html body.farm #panel .bagCats.bagCats .bcat span { font-size: 12px !important; line-height: 1 !important }

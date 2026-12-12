@@ -18,8 +18,8 @@ function drawAtmos(t, night, A) {
     }
     ctx.restore();
   }
-  // fireflies: only on grassy maps at night
-  if (night > .3 && !rain && !FX_LOW && (A.id === 'park' || A.id === 'temple' || A.id === 'farm' || A.id === 'housing' || A.id === 'town')) {
+  // fireflies: off (user ask 12 Dec)
+  if (false && night > .3 && !rain && !FX_LOW && (A.id === 'park' || A.id === 'temple' || A.id === 'farm' || A.id === 'housing' || A.id === 'town')) {
     if (!ATM.fly) ATM.fly = Array.from({ length: ECO ? 14 : 24 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .4 + Math.random() * .8]);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const im = glowImg('210,255,140', 9);
     for (const f of ATM.fly) {
@@ -47,8 +47,8 @@ function drawAtmos(t, night, A) {
       ctx.globalAlpha = .28 * gu * Math.sin(Math.min(1, Math.max(0, p + .15) / 1.3) * Math.PI); ctx.beginPath(); ctx.moveTo(x - L, y); ctx.bezierCurveTo(x - L * .6, y - 6, x - L * .3, y + 6, x, y - 2); ctx.stroke(); }
     ctx.restore();
   }
-  // leaves and petals drift down in the daytime on open maps (the temple already has its own)
-  if (night < .3 && !rain && !FX_LOW && A.id !== 'temple') {
+  // leaves and petals: off (user ask 12 Dec)
+  if (false && night < .3 && !rain && !FX_LOW && A.id !== 'temple') {
     if (!ATM.leaf) ATM.leaf = Array.from({ length: ECO ? 7 : 12 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .5 + Math.random() * .7, Math.floor(Math.random() * 3)]);
     const cols = A.id === 'park' || A.id === 'housing' ? ['#ffc4d6', '#ffe0ea', '#fff3b0'] : ['#9ccc5c', '#c7d96a', '#e2b95c'];
     ctx.save();
