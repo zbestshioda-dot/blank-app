@@ -1,0 +1,87 @@
+'use strict';
+// 💬 chat box under the status card (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ---- the chat box under the status card: tabs, foldable, type straight into it
+let cbTab = 'all', cbFolded = false, cbUnread = 0;
+try { const v = localStorage.getItem('lt_cb'); cbFolded = v === '1' || v === null && matchMedia('(max-width:600px) and (orientation:portrait)').matches; } catch { }   // phones start with the chat folded: the town stays visible
+const blkd = m => !m.sys && (me?.blk || []).includes(m.name);   // 🔇 someone you blocked: their old lines stay hidden too
+const cbShow = m => blkd(m) ? false : cbTab === 'all' ? true : (cbTab === 'sys' ? m.sys : cbTab === 'world' ? m.w : cbTab === 'gang' ? m.g : !m.sys && !m.w && !m.g);
+function paintChatBox(added) {
+  const box = $('#cbMsgs'); if (!box) return;
+  if (added && cbFolded) { if (!added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; } return; }   // folded: just count (unfolding repaints)
+  box.innerHTML = chatLog.filter(cbShow).slice(-40).map(m => m.sys ? `<div class="sys">• ${esc(m.text)}</div>`
+    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
+  box.scrollTop = box.scrollHeight;
+  if (added && cbFolded && !added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; }
+}
+function foldChat(f) {
+  cbFolded = f; $('#chatBox').classList.toggle('hidden', f); $('#cbOpen').classList.toggle('hidden', !f);
+  if (!f) { cbUnread = 0; $('#cbNew').textContent = ''; paintChatBox(); }
+  try { localStorage.setItem('lt_cb', f ? '1' : '0'); } catch { }
+}
+$('#cbFold').onclick = () => { FX.play('click'); foldChat(true); };
+$('#cbOpen').onclick = () => { FX.play('click'); foldChat(false); };
+// 📱 phones: the chat folds itself after 15 s untouched (it covered the town), and the small right-hand buttons sit behind one ⋯ button
+if (TOUCH_UI) {
+  document.body.classList.add('tui');
+  let cbT = 0; const kick = () => { clearTimeout(cbT); cbT = setTimeout(() => { if (cbFolded) return; if (document.activeElement?.id === 'cbIn') kick(); else foldChat(true); }, 15000); };
+  $('#chatBox').addEventListener('pointerdown', kick); $('#cbIn').addEventListener('input', kick); $('#cbOpen').addEventListener('click', kick); kick();
+  const TH = $('#thumbs'), MORE = ['runBtn', 'restBtn', 'emoBtn', 'rideBtn'];   // (phones: the ride button sits under ⋯ unless you are riding)
+  { // 🎉 phones: the event tiles fold into one button (the count = how many are on now)
+    const tb = $('#topBar'), ev = document.createElement('button'); ev.className = 'tile'; ev.id = 'evBtn'; ev.type = 'button'; ev.title = 'กิจกรรม'; ev.innerHTML = '<b class="q">⭐</b><em></em>';
+    $('#tbRow').after(ev); ev.after($('#passBtn'));   /* the town pass joins the events */ ev.onclick = () => { FX.play('click'); tb.classList.toggle('evOpen'); };
+    tb.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t && t !== ev && !t.closest('#tbRow')) tb.classList.remove('evOpen'); });
+    setInterval(() => { const n = [...tb.children].filter(c => c.classList.contains('tile') && c !== ev && !c.classList.contains('hidden') && !c.classList.contains('nbHide')).length; ev.querySelector('em').textContent = n || ''; ev.classList.toggle('hidden', !n); if (nbHudShown && nbHudShown.evBtn === false) ev.classList.add('nbHide'); }, 1000);
+  }
+  $('#qBox').addEventListener('click', e => { if ($('#qBox').classList.contains('nb') || !matchMedia('(max-width:600px) and (orientation:portrait)').matches || e.target.closest('#jobLine')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // phones: the quest chip opens the quest list
+  $('#moreBtn').onclick = () => { FX.play('click'); TH.classList.toggle('more'); };
+
+  for (const id of MORE) $('#' + id)?.addEventListener('click', () => setTimeout(() => TH.classList.remove('more'), 400));
+  setInterval(() => $('#moreBtn').classList.toggle('hidden', !MORE.some(id => { const b = $('#' + id); return b && !b.classList.contains('hidden'); })), 1000);
+}
+{ const cb = $('#chatBox'), grip = $('#cbResize'), msgs = $('#cbMsgs');
+  if (cb && grip && msgs) {
+    try { const sv = JSON.parse(localStorage.getItem('lt_cbsize') || 'null'); if (sv?.w) cb.style.width = sv.w + 'px'; if (sv?.h) msgs.style.maxHeight = sv.h + 'px'; } catch { }
+    let dr = null;
+    grip.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); grip.setPointerCapture?.(e.pointerId); dr = { x: e.clientX, y: e.clientY, w: cb.offsetWidth, h: msgs.offsetHeight || 110 }; });
+    grip.addEventListener('pointermove', e => { if (!dr) return; e.preventDefault(); const w = Math.max(180, Math.min(Math.min(520, innerWidth - 20), Math.round(dr.w + (e.clientX - dr.x)))), h = Math.max(60, Math.min(Math.min(340, innerHeight - 160), Math.round(dr.h - (e.clientY - dr.y)))); cb.style.width = w + 'px'; msgs.style.maxHeight = h + 'px'; });
+    const end = () => { if (!dr) return; try { localStorage.setItem('lt_cbsize', JSON.stringify({ w: cb.offsetWidth, h: parseInt(msgs.style.maxHeight, 10) || msgs.offsetHeight })); } catch { } dr = null; };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  }
+}
+document.querySelectorAll('#chatBox [data-ct]').forEach(b => b.onclick = () => {
+  cbTab = b.dataset.ct; document.querySelectorAll('#chatBox [data-ct]').forEach(x => x.classList.toggle('on', x === b));
+  $('#cbIn').placeholder = cbTab === 'gang' ? (me?.gang ? 'แตะเพื่อพิมพ์ · แชทแก๊ง (เห็นแค่สมาชิก)' : 'ยังไม่มีแก๊ง · เข้าร่วมได้ในแอป 🏴') : cbTab === 'world' || cbTab === 'all' ? 'แตะเพื่อพิมพ์ · แชทโลก (ทุกคนในเมืองเห็น)' : 'แตะเพื่อพิมพ์ · คุยกับคนใกล้ๆ';
+  paintChatBox();
+});
+$('#cbForm').onsubmit = e => { e.preventDefault(); const i = $('#cbIn'); if (!i.value.trim()) return; const ch = cbTab === 'gang' ? 'gang' : cbTab === 'world' || cbTab === 'all' ? 'world' : 'near'; if (ch !== 'gang' && !worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; i.blur(); };
+foldChat(cbFolded);
+// the chat window can be dragged anywhere (by its ⠿ grip, or the folded 💬 button); one spot per screen orientation
+{
+  const feed = $('#feed'), key = () => 'lt_cbpos_' + (innerWidth > innerHeight ? 'l' : 'p');
+  const place = (x, y) => {
+    const w = feed.offsetWidth || 200, h = Math.max(40, feed.offsetHeight || 40);
+    x = Math.max(0, Math.min(innerWidth - Math.min(w, 120), x)); y = Math.max(0, Math.min(innerHeight - Math.min(h, 40), y));
+    feed.style.setProperty('left', x + 'px', 'important'); feed.style.setProperty('top', y + 'px', 'important'); feed.dataset.mv = 1; return [x, y];
+  };
+  const load = () => { let v = null; try { v = JSON.parse(localStorage.getItem(key()) || 'null'); } catch { }
+    if (v) place(v[0], v[1]); else { delete feed.dataset.mv; feed.style.removeProperty('left'); feed.style.removeProperty('top'); } };
+  let moved = false;
+  const drag = el => el.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const r = feed.getBoundingClientRect(), sx = e.clientX, sy = e.clientY; moved = false; let last = null;
+    const mv = ev => { if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return; moved = true; ev.preventDefault(); last = place(r.left + ev.clientX - sx, r.top + ev.clientY - sy); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (moved && last) try { localStorage.setItem(key(), JSON.stringify(last)); } catch { } };
+    addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  drag($('#cbGrip')); drag($('#cbOpen'));
+  $('#cbOpen').addEventListener('click', e => { if (moved) { moved = false; e.stopImmediatePropagation(); foldChat(true); } }, true);   // a drag is not a tap
+  $('#cbGrip').ondblclick = () => { try { localStorage.removeItem(key()); } catch { } load(); };
+  addEventListener('resize', () => setTimeout(load, 60)); load();
+}
+function logLine(html, cls, bubbleOnly) {
+  const l = $('#log'); const d = document.createElement('div');
+  if (cls) d.className = cls; d.innerHTML = html;
+  l.appendChild(d); setTimeout(() => d.remove(), 9000); while (l.children.length > 5) l.firstChild.remove();
+}
+

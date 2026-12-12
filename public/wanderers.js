@@ -19,7 +19,7 @@ function shamanStep(dt) {
   s.f = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2);   // 0 down, 1 right, 2 up, 3 left
 }
 // 🎫 the lottery seller: walks the cobbles of the square, calls out now and then; stand by her to buy a ticket
-const LTS_IMG = new Image(); LTS_IMG.src = 'assets/lotto_seller.webp?v=1';
+const LTS_IMG = new Image();   // (loaded the first time the seller is drawn)
 const LTS = { x: 47, y: 31, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, next: 3, near: 0,
   path: [[47, 31], [53, 31], [53, 35.6], [47, 35.6]] };   // round the fountain in the town square
 const LTS_CALL = ['ลอตเตอรี่จ้า งวดนี้เลขสวย!', 'เลขเด็ดมาแล้วจ้า~', 'ซื้อสักใบไหมจ๊ะ ลุ้นรวยกัน', 'ใบละนิดเดียว ฝันใหญ่ได้เลย', 'หวยเมืองออกเร็ว ๆ นี้นะ!'];
@@ -36,6 +36,7 @@ function lottoStep(dt) {
 }
 function drawLotto(X, Y, t) {
   const s = LTS, u = TS, px = s.x * u + X, py = (s.y + .3) * u + Y, h = u * 1.7, w = h * 96 / 112;
+  if (!LTS_IMG.src) LTS_IMG.src = 'assets/lotto_seller.webp?v=1';
   if (!LTS_IMG.complete || !LTS_IMG.naturalWidth) return;
   const row = [0, 2, 1, 2][s.f], still = s.wait > 0 || s.near, col = still ? (row === 0 && s.near ? 1 : 0) : row === 0 ? [0, 2][Math.floor(s.walk / 2) % 2] : [0, 1, 2, 1][Math.floor(s.walk) % 4];
   ctx.save(); ctx.translate(px, py); if (s.f === 3) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = false;

@@ -1,0 +1,141 @@
+'use strict';
+// 🎵 background music (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ---- background music: a day track and a night track (assets/music), cross-faded as the in-game clock turns
+window.BGM_EXT = true;
+// played through Web Audio (not an <audio> element): phones then don't treat the game as a media player, so the music
+// doesn't show up in the notification shade or stop YouTube/Spotify; it mixes in and goes quiet when the game is hidden
+const BGM = { vol: .42, buf: {}, src: {}, gain: {}, loading: {}, raw: {} };
+BGM.raw.login = fetch('assets/music/login.mp3?v=4').then(r => r.arrayBuffer());   // start downloading the login track at once, decode after the first tap
+function bgmLoad(k, ac) {
+  if (BGM.loading[k]) return; BGM.loading[k] = 1;
+  (BGM.raw[k] || (BGM.raw[k] = fetch(`assets/music/${k}.mp3?v=4`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(b => b.slice(0)).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(d => {
+    const n = d.length, mono = ac.createBuffer(1, n, d.sampleRate), o = mono.getChannelData(0), L = d.getChannelData(0), R = d.numberOfChannels > 1 ? d.getChannelData(1) : L;
+    for (let i = 0; i < n; i++) o[i] = (L[i] + R[i]) * .5;   // mono: half the memory on phones
+    BGM.buf[k] = mono; BGM.loading[k] = 0;
+  }).catch(() => { BGM.raw[k] = 0; setTimeout(() => { BGM.loading[k] = 0; }, 15000); });
+}
+function bgmTick() {
+  const ac = FX.ctx(); if (!ac || ac.state !== 'running') return;   // audio starts after the first tap
+  const inGame = !!(G && me), want = !FX.opts.music || $('#introOv video') ? null : !inGame ? 'login' : hgIn() ? (BGM.raw.haunt === 0 ? null : 'haunt') : (m => m && roomOf(m.x, m.y)?.rk === 'bar')(P.get(myId)) ? 'login' : (h => h >= 6 && h < 18.5 ? 'day' : 'night')(hourNow());   // day: the melody-only track (back by request) · 🍸 the bar: the full song
+  for (const k of ['login', 'day', 'night', 'haunt']) {
+    const target = k === want ? BGM.vol : 0;
+    if (target > 0 && !BGM.src[k]) {
+      if (!BGM.buf[k]) { bgmLoad(k, ac); continue; }
+      const g = ac.createGain(), s = ac.createBufferSource(); g.gain.value = 0; g.connect(ac.destination); s.buffer = BGM.buf[k]; s.loop = true; s.connect(g); s.start();
+      BGM.src[k] = s; BGM.gain[k] = g;
+    }
+    const g = BGM.gain[k]; if (!g) continue;
+    g.gain.value = Math.max(0, g.gain.value + (target - g.gain.value) * .06);
+    if (target === 0 && g.gain.value < .01) { try { BGM.src[k].stop(); } catch { } BGM.src[k].disconnect(); g.disconnect(); BGM.src[k] = BGM.gain[k] = null; BGM.buf[k] = null; }   // faded out: let the buffer go
+  }
+}
+setInterval(bgmTick, 100);
+// login music: try to start at page load (allowed when the browser trusts the site); otherwise it starts on the very first touch/click/key
+try { FX.ensure(); } catch { }
+setInterval(() => { try { if (!me) FX.ensure(); } catch { } }, 1000);
+['click', 'pointerup', 'touchend', 'keyup'].forEach(e => addEventListener(e, () => { try { FX.ensure(); } catch { } }, { passive: true }));
+const dayNow = () => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, mid = (c.dayMin + (24 - c.dusk) * (G.dayMs / 60000 - c.dayMin) / (24 - (c.dusk - c.dawn))) * 60000; return Math.floor((Date.now() + clockOff + (wd?.toff || 0) + G.dayMs - mid) / G.dayMs); };
+const isInside = rid => { const m = P.get(myId); return !!m && roomOf(m.x, m.y)?.id === rid; };
+const FORCE_PHASE = new URLSearchParams(location.search).get('phase');   // ?phase=0.95 previews a time of day
+const isOpen = (kind, h = hourNow()) => { const o = G?.hours[kind]; return !o || (h >= o[0] && h < o[1]) || (o[1] > 24 && h < o[1] - 24); };   // past 24 = after midnight (the bar)
+setInterval(() => {
+  if (!wd || !G) return;
+  const h = hourNow();
+  paintCardClock(h);
+  { const l = dkLv(P.get(myId)); document.body.classList.toggle('drunk1', l === 1); document.body.classList.toggle('drunk2', l === 2);
+    const pn = performance.now(); for (const [id, s] of P) { const dl = dkLv(s); if (dl && !(s.bubble && pn < s.bt) && Math.random() < (dl === 2 ? .12 : .05)) { s.bubble = ['ฮึก!', 'ฮึ๊ก~', 'อึ๊ก!'][Math.random() * 3 | 0]; s.bt = pn + 1400; if (id === myId) FX.play('plop'); } } }   // 🥴 drunk people hiccup now and then (everyone sees it)   // 🥴 the screen sways while drunk
+  const dt = me?.date; $('#clock').innerHTML = `${dt ? `<span>📅 ${dtTxt(dt)}</span><i> · </i>` : ''}<span>🕐 ${hhmm(h)} · 👥 ${wd.on}</span>`;
+  document.querySelectorAll('.qcd').forEach(el => {
+    const s = Math.max(0, Math.floor((+el.dataset.t - (Date.now() + clockOff)) / 1000));
+    el.textContent = s >= 86400 ? `${Math.floor(s / 86400)} วัน ${Math.floor(s % 86400 / 3600)} ชม.` : `${Math.floor(s / 3600)} ชม. ${Math.floor(s % 3600 / 60)} นาที`;
+  });
+  document.querySelectorAll('.cd').forEach(el => {
+    const left = Math.max(0, Math.ceil((+el.dataset.t - (Date.now() + clockOff)) / 1000));
+    el.textContent = left > 0 ? `อีก ${left >= 60 ? Math.floor(left / 60) + ' นาที ' : ''}${left % 60} วิ` : 'พร้อมเก็บเกี่ยว!';
+  });
+}, 500);
+
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => b.dataset.open === 'chat' ? openChatBox() : openPanel({ kind: b.dataset.open }));
+function openChatBox() { foldChat(false); setTimeout(() => $('#cbIn').focus(), 30); }
+$('#panelX').onclick = closePanel;
+$('#mini').onclick = () => { if (!G) return; mapZoom = 1; openMap(); };
+// the status card folds down to a small strip (face, money, slim bars); folded by default on phones
+const PORTRAIT_MQ = matchMedia('(max-width:600px) and (orientation:portrait)');
+// notices go in the open ground just under the player's feet (the camera keeps the player in the middle), below the
+// left column (status card, quest box, nav/chat/mail): they used to sit at 34% height, on top of the quest list
+function placeNotices() {
+  const box = $('#notices'); if (!box) return;
+  let low = 0; for (const id of ['card', 'navX', 'cbOpen', 'mailFab', 'docBack']) { const e = $('#' + id); if (e && e.getClientRects().length && !e.classList.contains('hidden')) low = Math.max(low, e.getBoundingClientRect().bottom); }
+  box.style.top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)) + 'px';
+}
+addEventListener('resize', () => { try { placeNotices(); } catch { } });
+const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + 6; if (db && !db.classList.contains('hidden') && db.offsetTop >= top - 8) top = Math.max(top, db.offsetTop + db.offsetHeight + 6);   // the chat goes under 💼 back-to-work
+  if (ev) ev.style.removeProperty('top');   // phones: the event line sits on the very top (style.css), the HUD moves down under it
+  if (!$('#feed').dataset.mv) $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
+addEventListener('resize', () => placeLog());
+const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
+$('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
+$('#cardToggle').onclick = e => { e.stopPropagation(); FX.play('click'); setCard(!$('#card').classList.contains('mini')); };
+{ let c = null; try { c = localStorage.getItem('lt_card'); } catch { } setCard(c === null ? innerWidth < 700 && innerHeight > innerWidth : c === '1'); }
+// what each bar means and how to fill it
+const BAR_HELP = {
+  energy: ['⚡', 'พลังงาน: ใช้ตอนทำงาน/ตกปลา/เรียน · เพิ่มได้จาก 🎡 เล่นเครื่องเล่นในสวนสนุก หรือ 🛏️ นอนที่เตียงในบ้าน · 🪑 นั่งพักฟื้นได้นิดหน่อยถึงครึ่งหลอด (อาหารไม่เพิ่มพลังงาน)'],
+  hunger: ['🍗', 'ความอิ่ม: ลดลงเรื่อยๆ · เพิ่มได้จากการกินอาหาร (ร้านอาหาร ตลาด สั่งในมือถือ หรือของในกระเป๋า 🎒) ถ้าหิวนานเลือดจะลด'],
+  health: ['❤️', 'สุขภาพ: ลดเมื่อหิวนานหรือป่วย · เพิ่มได้จาก 🎡 สวนสนุก (สระว่ายน้ำดีที่สุด), กินให้อิ่มเกิน 60, ชุดปฐมพยาบาล 🩹, นอนเตียงให้หมอรักษา'],
+  happy: ['😊', 'ความสุข: ลดลงเรื่อยๆ ถ้าต่ำกว่า 20 จะทำงานไม่ได้ · เพิ่มได้จากกินของที่อยากกิน 🤤, นั่งม้านั่งที่จัตุรัส, คุยแชท, โทรหาเพื่อน, บริจาคให้ขอทาน, นอนบ้านตัวเอง'],
+};
+document.querySelectorAll('[data-bar]').forEach(b => b.onclick = e => { e.stopPropagation(); const [ic, t] = BAR_HELP[b.dataset.bar]; FX.play('click'); popup(`${ic} ${t}`, [['เข้าใจแล้ว', 'good', () => {}]], 12000); });
+// cancel the yellow guide arrow (button under the status card)
+function paintNav() {
+  const b = $('#navX');
+  if (!guide) { b.classList.add('hidden'); return; }
+  b.classList.remove('hidden'); b.textContent = `✖ ยกเลิกนำทาง${guide.label ? ': ' + guide.label : ''}`;
+}
+// office runners: after an envelope is delivered, one tap walks you back to the office front desk for the next one
+function paintDocBack() {
+  const b = $('#docBack'), m = P.get(myId), h = hourNow(), r = m && areaOf(m.x, m.y);
+  const tg = me?.career !== 'office' && !['none', 'beggar', 'police'].includes(me?.career) && CAREER_TARGET[me?.career], st = tg && STN(tg);   // other careers: back to the workplace while it is open
+  const show = me?.career === 'office' ? !me.docjob && me.office?.day === dayNow() && me.office?.closed !== dayNow() && h >= G.shift.start && h < G.shift.ot && r?.id !== 'r_office' && guide?.label !== STN('office')?.label
+    : !!st && m && (G.hours?.[tg] ? isOpen(tg, h) : h >= G.shift.start && h < G.shift.ot) && !(r && (r.id === st.room || r.id === st.area)) && Math.hypot(m.x - st.x, m.y - st.y) > 6 && guide?.label !== st.label;
+  const tx = me?.career === 'office' || !st ? '🏢 กลับไปรับงานที่ออฟฟิศ' : `${st.icon || '💼'} กลับไปที่ทำงาน`; if (b.dataset.tx !== tx) { b.dataset.tx = tx; b.textContent = tx; }
+  const was = !b.classList.contains('hidden'); b.classList.toggle('hidden', !show); if (was !== show) placeLog(); if (!show) return;
+}
+function pinMine(c) {   // 📍 cancel-guide floats over your head (above the title), 💼 back-to-work under your feet
+  const m = P.get(myId), nx = $('#navX'), db = $('#docBack'); if (!m) return;
+  const x = Math.round(m.rx * TS - c.x) + 'px';
+  if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
+  if (!db.classList.contains('hidden') && db.style.getPropertyPriority('left') !== 'important') {   // (dragged by the player: stays where they put it) 💼 back-to-work sits under the status card (beside the folded 📖 if that is the last thing there), never over the quests
+    const cd = $('#card'), cr = cd.getBoundingClientRect(), last = [...cd.children].filter(e => e.offsetParent && e.offsetHeight).pop(), lr = last?.getBoundingClientRect(), hr = $('#hud').getBoundingClientRect();
+    const side = lr && lr.width < 90 && lr.bottom >= cr.bottom - 2, L = side ? lr.right + 8 : cr.left, T = side ? lr.top + (lr.height - db.offsetHeight) / 2 : cr.bottom + 6;
+    const l = Math.round(L - hr.left) + 'px', t = Math.round(T - hr.top) + 'px'; if (db.style.left !== l) db.style.left = l; if (db.style.top !== t) { db.style.top = t; placeLog(); }
+  }
+}
+makeDrag($('#docBack'), 'lt_docb');   // 💼 drag it anywhere (user-set 12 Dec); a tap still walks you to work
+$('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
+$('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
+// fullscreen / landscape (Android Chrome & desktop; iOS only via "Add to Home Screen" + the manifest)
+async function screenMode(mode) {
+  const el = document.documentElement;
+  try {
+    if (mode === 'exit') { if (document.fullscreenElement) await document.exitFullscreen(); try { screen.orientation.unlock(); } catch { } return; }
+    if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+    if (mode === 'landscape') { try { await screen.orientation.lock('landscape'); toast('ล็อกจอแนวนอนแล้ว', '🔄'); } catch { toast('อุปกรณ์นี้ล็อกแนวนอนไม่ได้ หมุนเครื่องเองได้เลย', '🔄', false); } }
+    if (mode === 'free') try { screen.orientation.unlock(); } catch { }
+  } catch { toast('เบราว์เซอร์นี้เปิดเต็มจอไม่ได้ (iPhone: แชร์ → เพิ่มไปยังหน้าจอโฮม)', '⛶', false); }
+  setTimeout(resize, 300);
+}
+document.addEventListener('fullscreenchange', () => { if (panel?.kind === 'settings') refreshPanel(true); setTimeout(resize, 200); });
+// side menu can be folded away (remembered on this device)
+$('#mapX').onclick = closeMap;
+$('#mapView').addEventListener('pointerdown', e => { if (e.target.id === 'mapView') closeMap(); });
+$('#panel').addEventListener('pointerdown', e => { if (e.target === $('#panel')) closePanel(); });
+// 📣 event banners: a swipeable strip on the phone home screen and the events app; tap opens the event
+const EV_DIST = new Image(); EV_DIST.src = 'assets/ev_dist.webp?v=1';   // 🗺️ shown only once the picture is uploaded
+function evBanners() {
+  const mo = new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1;
+  const list = [...(EV_DIST.naturalWidth ? [['dist', 'openDist']] : []), ...(mo === 11 || mo === 12 ? [['xmas', 'openCal']] : []), ['auc', 'openAuc'], ['home', 'openHomes'], ['fish', 'openCal']];
+  return `<div class="evBan">${list.map(([k, fn]) => `<img src="assets/ev_${k}.webp?v=1" alt="" data-m='{"fn":"${fn}"}'>`).join('')}</div><div class="evDots">${list.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>`;
+}
+document.addEventListener('scroll', e => { const b = e.target; if (!b.classList?.contains('evBan')) return; const i = Math.round(b.scrollLeft / (b.clientWidth + 8)); b.nextElementSibling?.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i)); }, true);   // ● the dots under the banner follow the swipe
+setInterval(() => { const b = document.querySelector('.evBan'); if (!b || b.matches(':hover') || b._touch > Date.now()) return; const n = Math.round(b.scrollLeft / b.clientWidth) + 1; b.scrollTo({ left: n * b.clientWidth >= b.scrollWidth - 2 ? 0 : n * b.clientWidth, behavior: 'smooth' }); }, 4500);
+document.addEventListener('touchstart', e => { const b = e.target.closest?.('.evBan'); if (b) b._touch = Date.now() + 8000; }, { passive: true });

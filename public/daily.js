@@ -858,9 +858,14 @@ let FCS = { on: 0 }, FRECS = null, FOLKS = null;
 let STORIES = [], STORYLOG = null, PROJ = null;
 const projHides = p => PROJ?.done?.some(d => { const h = G.projPlace?.[d.id]?.hide; return h && p.x >= h[0] && p.x <= h[2] && p.y >= h[1] && p.y <= h[3]; });   // a built project replaced what stood there
 // 🏗️ art for the finished town projects (tools/add_projects.py): parts + anchors measured from the art
-const PART = { ok: false, img: {}, m: null };
-fetch('assets/proj/proj.json?v=1').then(r => r.json()).then(m => { PART.m = m; let n = 0, all = 0;
-  for (const [id, parts] of Object.entries(m)) for (const k of Object.keys(parts)) { all++; const im = new Image(); im.onload = () => { if (++n === all) PART.ok = true; }; im.src = `assets/proj/${id}_${k}.webp?v=1`; PART.img[id + '_' + k] = im; } }).catch(() => { });
+// 📦 only a project that is finished loads its pictures, the first time it is near (all of them cost ~1.5 MB at every start)
+const PART = { img: {}, m: null, ok: {} };
+fetch('assets/proj/proj.json?v=1').then(r => r.json()).then(m => { PART.m = m; }).catch(() => { });
+function projArt(id) {   // true once every piece of this project's art is in
+  if (PART.ok[id] === true) return true; const parts = PART.m?.[id]; if (!parts) return false;
+  if (!PART.ok[id]) { PART.ok[id] = 1; const ks = Object.keys(parts); let n = 0; for (const k of ks) { const im = new Image(); im.onload = () => { if (++n === ks.length) PART.ok[id] = true; }; im.src = `assets/proj/${id}_${k}.webp?v=1`; PART.img[id + '_' + k] = im; } }
+  return false;
+}
 function drawProj(e, X, Y, t) {
   const { id, L } = e, M = PART.m[id], I = k => PART.img[id + '_' + k];
   const main = id === 'bridge13' ? 'deck' : id === 'clock' ? 'tower' : id === 'wheel' ? 'stand' : 'main', sc = L.w * TS / M[main].w;   // px per art pixel

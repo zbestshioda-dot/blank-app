@@ -2,7 +2,7 @@
 // 🧟 zombie night (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- ZOMBIE NIGHT (every 13th, 20:00): zombie sprites, slime where they rise, the countdown / survival bar, overrun + end cards
 let ZB = null, zbImg = null, ZN = { ph: 'off' }, zDecals = [];
-fetch('assets/zombie.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { ZB = j; zbImg = im; }; im.src = 'assets/zombie.webp?v=1'; }).catch(() => {});
+let zbAsked = false; const zbLoad = () => { if (zbAsked) return; zbAsked = true; fetch('assets/zombie.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { ZB = j; zbImg = im; }; im.src = 'assets/zombie.webp?v=1'; }).catch(() => {}); };   // only on a zombie night
 const zDecalImg = new Image(); zDecalImg.src = 'assets/zdecal.webp?v=1';
 const zSilC = {};
 function zSil(row, col) {   // a solid red copy of one zombie frame (cached) for the outline
@@ -22,7 +22,7 @@ function drawZombie(p, X, Y, t) {
   p.walk = (p.walk || 0) + (moving ? (p.zb === 'run' ? .3 : .16) * FDT * 60 : 0);
   const fi = moving ? [1, 0, 2, 0][Math.floor(p.walk / 1.4) % 4] : 0, col = (dir === 'down' ? 0 : dir === 'up' ? 3 : 6) + fi;
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(px, py, TS * (p.zb === 'brute' ? .5 : .32), TS * .12, 0, 0, 7); ctx.fill();
-  if (!zbImg) { ctx.font = `${Math.round(TS * .9)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🧟', px, py - TS * .3); return; }
+  if (!zbImg) { zbLoad(); ctx.font = `${Math.round(TS * .9)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🧟', px, py - TS * .3); return; }
   const k = TS * 1.55 / 96, w = ZB.w * k, h = ZB.h * k, row = ZB.rows[p.zb] || 0;
   const pul = .75 + Math.sin(t / 180) * .25;             // a pulsing red ring on the ground so they stand out in the dark
   ctx.strokeStyle = `rgba(255,40,40,${.55 * pul})`; ctx.lineWidth = Math.max(2, TS * .06); ctx.beginPath(); ctx.ellipse(px, py, TS * (p.zb === 'brute' ? .62 : .44), TS * .17, 0, 0, 7); ctx.stroke();

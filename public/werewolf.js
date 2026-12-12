@@ -3,7 +3,7 @@
 // ---- 🐺 WEREWOLF NIGHT (full moon, 21:00): one player is the werewolf; a painted sheet (assets/werewolf.*, same layout as the zombie
 // sheet: rows walk/run, columns down0-2 up0-2 side0-2) when it exists, else a big wolf drawn from the emoji
 let WW = { ph: 'off' }, WWB = null, wwImg = null;
-fetch('assets/werewolf.json?v=1').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const im = new Image(); im.onload = () => { WWB = j; wwImg = im; }; im.src = 'assets/werewolf.webp?v=1'; }).catch(() => {});
+let wwAsked = false; const wwLoad = () => { if (wwAsked) return; wwAsked = true; fetch('assets/werewolf.json?v=1').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const im = new Image(); im.onload = () => { WWB = j; wwImg = im; }; im.src = 'assets/werewolf.webp?v=1'; }).catch(() => {}); };   // only on a werewolf night
 const wwSilC = {};
 function wwSil(row, col) {   // a solid purple copy of one werewolf frame (cached) for the outline
   const key = row * 16 + col; if (wwSilC[key]) return wwSilC[key];
@@ -19,7 +19,7 @@ function drawWolf(p, X, Y, t, sc = 1) {
   const pul = .75 + Math.sin(t / 160) * .25;
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(px, py, TS * .45, TS * .15, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = `rgba(180,77,255,${.8 * pul})`; ctx.lineWidth = Math.max(2, TS * .07); ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .22, 0, 0, 7); ctx.stroke();
-  let top;
+  let top; if (!wwImg) wwLoad();
   if (wwImg) {
     const fi = moving ? [1, 0, 2, 0][Math.floor(p.walk / 1.4) % 4] : 0, col = (dir === 'down' ? 0 : dir === 'up' ? 3 : 6) + fi, row = WWB.rows?.[moving ? 'run' : 'walk'] || 0;
     const k = TS * 1.6 * sc / 96, w = WWB.w * k, h = WWB.h * k, sil = wwSil(row, col), o = Math.max(3, Math.round(TS * .08));
