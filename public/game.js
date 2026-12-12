@@ -9870,6 +9870,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12walk', d: '12 ธ.ค.', items: ['🪨 ทางเดินหินริมหาดโค้งตามแนวชายฝั่ง ไม่เป็นขั้นบันไดแล้ว · มุมทางเดินหินในสวนมนขึ้น'] },
   { v: '2026-12-12curve', d: '12 ธ.ค.', items: ['🌊 ขอบสระและชายหาดโค้งเป็นธรรมชาติ ไม่เป็นขั้นบันไดแล้ว · หญ้ากับทรายต่อกันเป็นเส้นโค้งนุ่ม มีฟองคลื่นและแนวทรายเปียกตามขอบน้ำ'] },
   { v: '2026-12-12emote24', d: '12 ธ.ค.', items: ['😊 อิโมตใหม่ 24 แบบ เป็นภาพวาด (ยิ้ม หัวเราะ ตาหัวใจ ร้องไห้ โกรธ ง่วง สุดเท่ ไหว้ ชูสองนิ้ว…) เด้งเหนือหัวให้ทุกคนเห็น', '🎨 พื้นเนียนขึ้น: หญ้ากลืนเข้าหาทรายแบบไล่สี ไม่เป็นช่องเหลี่ยมตัดแปะ · ขอบทางเดินมีหญ้าเลื้อยกับเงา · ขอบสระโค้งมน · เก็บขอบขาวรอบต้นไม้', '🌱 ปิดหิมะ: เห็นหญ้าภาพวาดใหม่ทั้งเมือง'] },
   { v: '2026-12-12paint', d: '12 ธ.ค.', items: ['🌳 พื้นกับต้นไม้ทั้งเมืองเป็นภาพวาดมือแบบใหม่: หญ้า ทุ่งดอกไม้ หินปู ไม้กระดาน น้ำ ต้นไม้ พุ่มไม้ (หน้าหนาวยังมีหิมะคลุมหญ้าอยู่)', '💙 HUD กลับเป็นธีมกรมท่าขอบทอง'] },
@@ -12513,41 +12514,56 @@ function edgeCanvas(kind) {
   }
   return EDGE[kind] = c;
 }
-// 🏖️ beach and lawn meet along a smooth, feathered curve too (same softened-grid idea as the coast): grass 1, sand/water 0,
-// paths ½. Only tiles with sand nearby are touched. Baked with the ground piece.
+// 🏖️ beach meets lawn / pavement along a smooth curve, not tile steps (user 12 Dec). A softened grid (top material 1,
+// sand 0) is read between tile centres; the top material shows where it is over ½. Only tiles with both nearby are touched.
+// Pavement corners are only cut toward sand (lawn-side edges keep their painted fringe). Baked with the ground piece.
+const PAVE_TEX = { c: 'g_cobble', k: 'g_terracotta' };   // (not ',' pavements: they line roads, kept straight)
 let spA = null, spB = null;
 function sandPass(A, tx0, ty0, c) {
-  const N = GCH + 4, ox = tx0 - 2, oy = ty0 - 2, V = new Float32Array(N * N), kind = new Uint8Array(N * N);   // kind 1 grass 2 sand
+  curvePass(tx0, ty0, c, ch => MAT(ch) === 'grass' ? 'g_grass' : '', ch => MAT(ch) === 'sand' ? 'g_sand' : '', ch => { const m = MAT(ch); return m === 'grass' ? 1 : m === 'sand' || m === 'water' ? 0 : .5; }, false);
+  curvePass(tx0, ty0, c, ch => PAVE_TEX[ch] || '', ch => { const m = MAT(ch); return m === 'sand' ? 'g_sand' : m === 'grass' ? 'g_grass' : ''; }, ch => PAVE_TEX[ch] ? 1 : MAT(ch) === 'grass' || MAT(ch) === 'sand' || MAT(ch) === 'water' ? 0 : .5, true);
+}
+function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
+  const N = GCH + 4, ox = tx0 - 2, oy = ty0 - 2, V = new Float32Array(N * N), kind = new Uint8Array(N * N), tn = new Array(N * N).fill(''), bn = new Array(N * N).fill('');   // kind 1 top 2 bottom
   const at = (x, y) => tileAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)));
   let any = false;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j), m = MAT(ch), k = j * N + i; kind[k] = inTXA(ox + i, oy + j) ? 0 : m === 'grass' ? 1 : m === 'sand' ? 2 : 0; V[k] = m === 'grass' ? 1 : m === 'sand' || m === 'water' ? 0 : .5; if (m === 'sand') any = true; }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j), k = j * N + i; V[k] = val(ch); if (inTXA(ox + i, oy + j)) continue; if (topT(ch)) { kind[k] = 1; tn[k] = topT(ch); } else if (botT(ch)) { kind[k] = 2; bn[k] = botT(ch); any = true; } }
   if (!any) return;
   const near = new Uint8Array(N * N), B = new Float32Array(N * N), vv = (i, j) => V[Math.max(0, Math.min(N - 1, j)) * N + Math.max(0, Math.min(N - 1, i))];
   let mixed = false;
   for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
-    let s = 0, sd = 0, gr = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { s += vv(i + a, j + b) * (a ? 1 : 2) * (b ? 1 : 2); const kk = kind[(j + b) * N + i + a]; if (kk === 2) sd = 1; if (kk === 1) gr = 1; }
-    const k = j * N + i; B[k] = s / 16; near[k] = kind[k] && sd && gr ? 1 : 0; if (near[k] && j >= 2 && i >= 2 && j < GCH + 2 && i < GCH + 2) mixed = true;
+    const k = j * N + i; let s = 0, t1 = 0, t2 = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { s += vv(i + a, j + b) * (a ? 1 : 2) * (b ? 1 : 2); const kk = (j + b) * N + i + a; if (kind[kk] === 1) { t1 = 1; if (!tn[k] || !(a && b)) tn[k] = tn[k] || tn[kk]; } if (kind[kk] === 2) { t2 = 1; if (!bn[k]) bn[k] = bn[kk]; } }
+    B[k] = s / 16; near[k] = kind[k] && t1 && t2 ? 1 : 0; if (near[k] && j >= 2 && i >= 2 && j < GCH + 2 && i < GCH + 2) mixed = true;
   }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (!j || !i || j === N - 1 || i === N - 1) B[j * N + i] = V[j * N + i];
   if (!mixed) return;
   const P = c.width, U = TS * DPR;
-  for (const nm of ['spA', 'spB']) { let b = nm === 'spA' ? spA : spB; if (!b) b = document.createElement('canvas'); if (b.width !== P) b.width = b.height = P; if (nm === 'spA') spA = b; else spB = b; }
+  if (!spA) { spA = document.createElement('canvas'); spB = document.createElement('canvas'); } if (spA.width !== P) { spA.width = spA.height = P; spB.width = spB.height = P; }
   const ga = spA.getContext('2d', { willReadFrequently: true }), gb = spB.getContext('2d', { willReadFrequently: true }), keep = ctx;
-  for (const [g, nm] of [[ga, 'g_grass'], [gb, 'g_sand']]) { g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, GCH * TS, GCH * TS); ctx = g;
-    for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) if (near[j * N + i]) tex(nm, ox + i, oy + j, (i - 2) * TS, (j - 2) * TS); }
-  ctx = keep;
-  const IA = ga.getImageData(0, 0, P, P), IB = gb.getImageData(0, 0, P, P), Da = IA.data, Db = IB.data;
+  const paint = (g, nameAt) => { g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, GCH * TS, GCH * TS); ctx = g;
+    for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) { const nm = near[j * N + i] && nameAt(j * N + i); if (nm) tex(nm, ox + i, oy + j, (i - 2) * TS, (j - 2) * TS); } ctx = keep; };
+  paint(ga, k => tn[k]); const IA = ga.getImageData(0, 0, P, P), Da = IA.data, BOT = {};
+  for (const nm of new Set(bn.filter(Boolean))) { paint(gb, () => nm); BOT[nm] = gb.getImageData(0, 0, P, P).data; }   // each bottom texture laid over every touched tile
+  const kn = new Array(N * N).fill(''); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j); if (kind[j * N + i] === 2) kn[j * N + i] = botT(ch); else if (ch === 'w' && BOT.g_sand) kn[j * N + i] = 'g_sand'; }   // water next door: the cut shows sand (the shore covers it)
   const F = (x, y) => { x -= .5; y -= .5; const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, b = (a, c) => B[(j + c) * N + i + a]; return (b(0, 0) * (1 - fx) + b(1, 0) * fx) * (1 - fy) + (b(0, 1) * (1 - fx) + b(1, 1) * fx) * fy; };
+  const soft = onlySand ? .05 : .1;   // pavement: a crisper edge than lawn
   for (let y = 0; y < P; y++) {
     const wy = (y + .5) / U + 2, tj = Math.floor(wy);
     for (let x = 0; x < P; x++) {
-      const wx = (x + .5) / U + 2, ti = Math.floor(wx), q = (y * P + x) * 4;
-      if (ti >= GCH + 2 || tj >= GCH + 2 || !near[tj * N + ti]) { Da[q + 3] = 0; continue; }
-      const n = Math.sin(wx * 37.1 + wy * 11.7) * Math.sin(wy * 29.3 - wx * 7.9), d = (F(wx, wy) - .5) * 2 + n * .05;   // + grass side, - sand side, a little ragged
-      let a = Math.max(0, Math.min(1, (d + .1) / .2)); a = a * a * (3 - 2 * a);
-      const sh = d < 0 && d > -.12 ? .18 * (1 + d / .12) : 0;                                     // a soft shade on the sand right under the grass edge
-      for (let ch = 0; ch < 3; ch++) Da[q + ch] = Da[q + ch] * a + Db[q + ch] * (1 - a) * (1 - sh);
-      Da[q + 3] = 255;
+      const wx = (x + .5) / U + 2, ti = Math.floor(wx), q = (y * P + x) * 4, k = tj * N + ti;
+      if (ti >= GCH + 2 || tj >= GCH + 2 || !near[k]) { Da[q + 3] = 0; continue; }
+      let Db = BOT[bn[k]];
+      if (kind[k] === 1) {   // a top tile: what shows where its corner is cut = the ground on that side (sand first); nothing if a road/jetty is there
+        const sx = wx - ti < .5 ? -1 : 1, sy = wy - tj < .5 ? -1 : 1, nb = [k + sx, k + sy * N, k + sx + sy * N];
+        if (nb.some(kk => !kind[kk] && !kn[kk])) { Da[q + 3] = 0; continue; }
+        const nm = nb.map(kk => kn[kk]).find(v => v === 'g_sand') || nb.map(kk => kn[kk]).find(Boolean); if (!nm) { Da[q + 3] = 0; continue; } Db = BOT[nm];
+      }
+      const n = onlySand ? 0 : Math.sin(wx * 37.1 + wy * 11.7) * Math.sin(wy * 29.3 - wx * 7.9), d = (F(wx, wy) - .5) * 2 + n * .05;   // + top side, - sand side (lawn a little ragged)
+      let a = Math.max(0, Math.min(1, (d + soft) / (soft * 2))); a = a * a * (3 - 2 * a);
+      const sh = d < 0 && d > -.12 ? (onlySand ? .3 : .18) * (1 + d / .12) : 0;   // shade on the sand just under the raised edge
+      if (kind[k] === 1) { for (let ch = 0; ch < 3; ch++) Da[q + ch] = Db[q + ch] * (1 - sh); Da[q + 3] = 255 * (1 - a); }   // top tile: sand where the curve says sand
+      else { const al = a + sh * (1 - a); if (al < .004) { Da[q + 3] = 0; continue; } for (let ch = 0; ch < 3; ch++) Da[q + ch] = Da[q + ch] * a / al; Da[q + 3] = 255 * al; }   // sand tile: the top where the curve says top
     }
   }
   ga.putImageData(IA, 0, 0);
