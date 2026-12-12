@@ -14,15 +14,15 @@ J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join
 
 # ---- ground -------------------------------------------------------------------------------------------
 G = Image.open(os.path.join(R, 'tools', 'sheets', 'ground_cozy.jpg')).convert('RGB')
-CX = [74 + round(i * 161.2) for i in range(10)]; CW = 150
-BY = [78, 450, 822, 1195, 1567, 1940]; RY = [0, 165]; CH = 152
+CX = [36, 205, 375, 545, 715, 885, 1055, 1225, 1394, 1564]; CW = 148   # 3rd sheet (12 Dec, calm colours for the wood HUD); old one = ground_cozy_v1.jpg
+BY = [43, 429, 815, 1201, 1587, 1973]; RY = [0, 170]; CH = 148
 def cell(band, c, r): x, y = CX[c] + 2, BY[band] + RY[r] + 2; return G.crop((x, y, x + CW, y + CH)).resize((96, 96), Image.LANCZOS)
 def wrap(t):   # seamless at a 96px period: edges come from the half-shifted copy, the middle stays the painting
     a = np.asarray(t).astype(float); b = np.roll(np.roll(a, 48, 0), 48, 1)
     r = np.minimum(np.arange(96), 95 - np.arange(96)) / 47.5; m = np.clip(np.minimum.outer(r, r) * 1.6, 0, 1)[..., None]
     return Image.fromarray((a * m + b * (1 - m)).astype('uint8')).convert('RGBA')
-TEX = {'g_grass': (0, 0, 0), 'g_grass3': (0, 3, 0), 'g_grass_dots': (0, 1, 1), 'g_grass_flowers': (0, 2, 0),
-       'g_cobble': (2, 0, 0), 'g_terracotta': (2, 2, 0), 'g_sidewalk': (2, 3, 0), 'g_planks': (3, 0, 0), 'g_water': (5, 0, 0)}
+TEX = {'g_grass': (0, 0, 0), 'g_grass3': (0, 2, 0), 'g_grass_dots': (0, 1, 1), 'g_grass_flowers': (0, 3, 1),
+       'g_cobble': (2, 0, 0), 'g_terracotta': (2, 3, 0), 'g_sidewalk': (2, 2, 0), 'g_planks': (3, 0, 0), 'g_water': (5, 0, 0)}
 if 'g_water' not in J['sprites']:   # new: a strip under the atlas
     H = im.height; big = Image.new('RGBA', (im.width, H + 98)); big.paste(im, (0, 0)); im = big; J['sprites']['g_water'] = [0, H + 1, 96, 96]
 for k, (b, c, r) in TEX.items():
