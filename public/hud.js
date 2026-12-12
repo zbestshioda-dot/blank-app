@@ -54,7 +54,7 @@ function nbStepCard(i) {
   const d = document.createElement('div'); d.className = 'nbStepCard';
   d.innerHTML = `<b>✅ ${esc(st.text.split(' (')[0])}</b><small>${st.money ? '+' + money(st.money) : st.gems ? '+💎' + st.gems : ''}</small><i><u style="width:${Math.round(done / S.length * 100)}%"></u></i><em>${done}/${S.length}</em>`;
   document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 1300); setTimeout(() => d.remove(), 1700);
-  const r = $('#meMoney').getBoundingClientRect();
+  let r = $('#meMoney').getBoundingClientRect(); if (!r.width) r = ($('#bagBtn') || $('#meMoney')).getBoundingClientRect();   // money sign sits in the bag on the farm HUD: coins fly to the bag
   for (let k = 0; k < 6; k++) { const c = document.createElement('span'); c.className = 'nbCoin'; c.innerHTML = nbImg('coin', 22); c.style.left = (innerWidth / 2 - 10 + (k - 3) * 14) + 'px'; c.style.top = (innerHeight * .42) + 'px'; document.body.appendChild(c);
     setTimeout(() => { c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.opacity = '.2'; }, 60 + k * 70); setTimeout(() => c.remove(), 1000 + k * 70); }
 }
