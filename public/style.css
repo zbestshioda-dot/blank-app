@@ -4068,3 +4068,6 @@ html body.cozy #hud #stick{background:rgba(253,245,234,.35)!important;border:2.5
 html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#3d93a3,var(--cz-teal))!important;border:2.5px solid var(--cz-line)!important;box-shadow:0 3px 0 var(--cz-line)!important}
 html body.cozy #hud #chatBox{background:rgba(63,44,46,.84)!important;border:2.5px solid #86573d!important}
 html body.cozy:not(.x) #hud #ticker#ticker span,html body.cozy #eventBar#eventBar>span,html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){border:0;box-shadow:0 0 0 2px var(--cz-line),0 3px 0 var(--cz-line)}
+/* big button + stick: walnut like the name plates (user ask 12 Dec: same tone as the HUD, no teal) */
+html body.cozy #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#a06d4e,#74543b 75%)!important}
+html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#a06d4e,#74543b)!important}
