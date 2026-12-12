@@ -9870,7 +9870,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-12walk', d: '12 ธ.ค.', items: ['🪨 ทางเดินหินริมหาดโค้งตามแนวชายฝั่ง ไม่เป็นขั้นบันไดแล้ว · มุมทางเดินหินในสวนมนขึ้น'] },
+  { v: '2026-12-12walk2', d: '12 ธ.ค.', items: ['🪨 ทางเดินหินริมหาดโค้งตามแนวชายฝั่ง ไม่เป็นขั้นบันไดแล้ว · มุมทางเดินหินในสวนมนขึ้น', '🌉 เก็บก้อนหินเหลี่ยมข้างสะพานไม้: หินริมหาดกลืนเป็นหญ้ากับทรายแบบไล่สี'] },
   { v: '2026-12-12curve', d: '12 ธ.ค.', items: ['🌊 ขอบสระและชายหาดโค้งเป็นธรรมชาติ ไม่เป็นขั้นบันไดแล้ว · หญ้ากับทรายต่อกันเป็นเส้นโค้งนุ่ม มีฟองคลื่นและแนวทรายเปียกตามขอบน้ำ'] },
   { v: '2026-12-12emote24', d: '12 ธ.ค.', items: ['😊 อิโมตใหม่ 24 แบบ เป็นภาพวาด (ยิ้ม หัวเราะ ตาหัวใจ ร้องไห้ โกรธ ง่วง สุดเท่ ไหว้ ชูสองนิ้ว…) เด้งเหนือหัวให้ทุกคนเห็น', '🎨 พื้นเนียนขึ้น: หญ้ากลืนเข้าหาทรายแบบไล่สี ไม่เป็นช่องเหลี่ยมตัดแปะ · ขอบทางเดินมีหญ้าเลื้อยกับเงา · ขอบสระโค้งมน · เก็บขอบขาวรอบต้นไม้', '🌱 ปิดหิมะ: เห็นหญ้าภาพวาดใหม่ทั้งเมือง'] },
   { v: '2026-12-12paint', d: '12 ธ.ค.', items: ['🌳 พื้นกับต้นไม้ทั้งเมืองเป็นภาพวาดมือแบบใหม่: หญ้า ทุ่งดอกไม้ หินปู ไม้กระดาน น้ำ ต้นไม้ พุ่มไม้ (หน้าหนาวยังมีหิมะคลุมหญ้าอยู่)', '💙 HUD กลับเป็นธีมกรมท่าขอบทอง'] },
@@ -12544,10 +12544,12 @@ function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
   const paint = (g, nameAt) => { g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, GCH * TS, GCH * TS); ctx = g;
     for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) { const nm = near[j * N + i] && nameAt(j * N + i); if (nm) tex(nm, ox + i, oy + j, (i - 2) * TS, (j - 2) * TS); } ctx = keep; };
   paint(ga, k => tn[k]); const IA = ga.getImageData(0, 0, P, P), Da = IA.data, BOT = {};
-  for (const nm of new Set(bn.filter(Boolean))) { paint(gb, () => nm); BOT[nm] = gb.getImageData(0, 0, P, P).data; }   // each bottom texture laid over every touched tile
-  const kn = new Array(N * N).fill(''); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j); if (kind[j * N + i] === 2) kn[j * N + i] = botT(ch); else if (ch === 'w' && BOT.g_sand) kn[j * N + i] = 'g_sand'; }   // water next door: the cut shows sand (the shore covers it)
+  for (const nm of new Set(onlySand ? ['g_sand', 'g_grass'] : bn.filter(Boolean))) { paint(gb, () => nm); BOT[nm] = gb.getImageData(0, 0, P, P).data; }   // each bottom texture laid over every touched tile
+  const kn = new Array(N * N).fill(''); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j); if (kind[j * N + i] === 2) kn[j * N + i] = botT(ch); else if (ch === 'w' && BOT.g_sand) kn[j * N + i] = 'g_sand'; else if (onlySand && ch === 'p') kn[j * N + i] = 'mix'; }   // a jetty beside: no block, the ground under the cut follows lawn/sand
+  let G2 = null; if (onlySand) { G2 = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let s = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const m = MAT(at(ox + Math.max(0, Math.min(N - 1, i + a)), oy + Math.max(0, Math.min(N - 1, j + b)))); s += (m === 'grass' ? 1 : m === 'sand' || m === 'water' ? 0 : .5) * (a ? 1 : 2) * (b ? 1 : 2); } G2[j * N + i] = s / 16; } }
+  const F2 = (x, y) => { x -= .5; y -= .5; const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, b = (a, c) => G2[(j + c) * N + i + a]; return (b(0, 0) * (1 - fx) + b(1, 0) * fx) * (1 - fy) + (b(0, 1) * (1 - fx) + b(1, 1) * fx) * fy; };   // water next door: the cut shows sand (the shore covers it)
   const F = (x, y) => { x -= .5; y -= .5; const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, b = (a, c) => B[(j + c) * N + i + a]; return (b(0, 0) * (1 - fx) + b(1, 0) * fx) * (1 - fy) + (b(0, 1) * (1 - fx) + b(1, 1) * fx) * fy; };
-  const soft = onlySand ? .05 : .1;   // pavement: a crisper edge than lawn
+  const soft = onlySand ? .05 : .1, Db2 = onlySand ? new Uint8ClampedArray(P * P * 4) : null;   // pavement: a crisper edge than lawn
   for (let y = 0; y < P; y++) {
     const wy = (y + .5) / U + 2, tj = Math.floor(wy);
     for (let x = 0; x < P; x++) {
@@ -12557,7 +12559,10 @@ function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
       if (kind[k] === 1) {   // a top tile: what shows where its corner is cut = the ground on that side (sand first); nothing if a road/jetty is there
         const sx = wx - ti < .5 ? -1 : 1, sy = wy - tj < .5 ? -1 : 1, nb = [k + sx, k + sy * N, k + sx + sy * N];
         if (nb.some(kk => !kind[kk] && !kn[kk])) { Da[q + 3] = 0; continue; }
-        const nm = nb.map(kk => kn[kk]).find(v => v === 'g_sand') || nb.map(kk => kn[kk]).find(Boolean); if (!nm) { Da[q + 3] = 0; continue; } Db = BOT[nm];
+        if (onlySand) {   // the ground under a cut stone: lawn or sand along the same soft curve as elsewhere
+          const g2 = (F2(wx, wy) - .5) * 2 + Math.sin(wx * 37.1 + wy * 11.7) * Math.sin(wy * 29.3 - wx * 7.9) * .05; let t = Math.max(0, Math.min(1, (g2 + .1) / .2)); t = t * t * (3 - 2 * t);
+          const Gg = BOT.g_grass, Gs = BOT.g_sand; for (let ch = 0; ch < 3; ch++) Db2[q + ch] = Gg[q + ch] * t + Gs[q + ch] * (1 - t); Db = Db2;
+        } else { const nm = nb.map(kk => kn[kk]).find(v => v === 'g_sand') || nb.map(kk => kn[kk]).find(Boolean); if (!nm) { Da[q + 3] = 0; continue; } Db = BOT[nm]; }
       }
       const n = onlySand ? 0 : Math.sin(wx * 37.1 + wy * 11.7) * Math.sin(wy * 29.3 - wx * 7.9), d = (F(wx, wy) - .5) * 2 + n * .05;   // + top side, - sand side (lawn a little ragged)
       let a = Math.max(0, Math.min(1, (d + soft) / (soft * 2))); a = a * a * (3 - 2 * a);
@@ -12668,6 +12673,8 @@ function drawEdges(tx, ty, px, py) {
   const me = MAT(tileAt(tx, ty)); if (!me) return;
   if (me === 'water') return;   // the shore is drawn as one smooth curve by coastPass
   if (me === 'sand' && !SNOW) return;   // beach beside a lawn: sandPass blends it along a curve
+  const ch0 = tileAt(tx, ty);
+  if (!SNOW && PAVE_TEX[ch0]) { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (MAT(tileAt(tx + a, ty + b)) === 'sand') return; }   // stones by the beach: curvePass rounds them, straight painted fringes would clash
   if (me === 'pave' || me === 'soil' || me === 'sand') for (let q = 0; q < 4; q++) {   // lawn only on the diagonal: its rounded corner, so the path has no square notch
     const a = SIDES[q], b = SIDES[(q + 3) % 4];   // q 0 = top-left (up + left), 1 top-right, 2 bottom-right, 3 bottom-left
     if (MAT(tileAt(tx + a[0] + b[0], ty + a[1] + b[1])) === 'grass' && MAT(tileAt(tx + a[0], ty + a[1])) !== 'grass' && MAT(tileAt(tx + b[0], ty + b[1])) !== 'grass') edgeDraw('corner', q, px, py);
