@@ -9861,6 +9861,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12paint', d: '12 ธ.ค.', items: ['🌳 พื้นกับต้นไม้ทั้งเมืองเป็นภาพวาดมือแบบใหม่: หญ้า ทุ่งดอกไม้ หินปู ไม้กระดาน น้ำ ต้นไม้ พุ่มไม้ (หน้าหนาวยังมีหิมะคลุมหญ้าอยู่)', '💙 HUD กลับเป็นธีมกรมท่าขอบทอง'] },
   { v: '2026-12-12walnut', d: '12 ธ.ค.', items: ['🪵 ปุ่มใหญ่กับจอยเดินเปลี่ยนเป็นสีไม้ เข้าชุดกับ HUD'] },
   { v: '2026-12-12cocoa', d: '12 ธ.ค.', items: ['🍫 HUD สีใหม่เข้าชุดกับกล่องคุย NPC: พื้นครีม ขอบน้ำตาลเข้ม ป้ายชื่อสีไม้ ปุ่มใหญ่กับจอยเดินสีไม้'] },
   { v: '2026-12-12mkfix', d: '12 ธ.ค.', items: ['🛠️ แก้: ตลาดกลางมองไม่เห็นของ + NPC รับซื้อ 0 บาท · ปลูกผักไม่ได้ · เปิดสมาคมประมงไม่ขึ้น (ข้อมูลราคาตลาดหายไปตั้งแต่เช้า)'] },
@@ -12059,7 +12060,7 @@ let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAske
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-const AV = 'v70';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v71';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const im = new Image(); im.onload = async () => { if (!HALF_ATLAS) try { atlasImg = await createImageBitmap(im); return; } catch { } atlasImg = im; };   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
@@ -12339,7 +12340,8 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case 'w': {
       // deeper (darker) the further from land
       const dep = waterDepth(tx, ty);
-      ctx.fillStyle = ['#5cb3e3', '#4aa2da', '#3d8fd1', '#3480c4', '#2c72b6'][dep]; ctx.fillRect(px, py, S, S);
+      if (tex('g_water', tx, ty, px, py)) { if (dep) { ctx.fillStyle = `rgba(20,60,110,${dep * .07})`; ctx.fillRect(px, py, S, S); } }   // 🎨 painted water (tools/add_ground_cozy2.py), darker further out
+      else { ctx.fillStyle = ['#5cb3e3', '#4aa2da', '#3d8fd1', '#3480c4', '#2c72b6'][dep]; ctx.fillRect(px, py, S, S); }
       const ph = Math.sin(tm * 1.5 + tx * .9 + ty * 1.7);
       if (dep >= 3 && hash(tx, ty) < .12) { const sp = (tm * .8 + hash(ty, tx) * 6) % 6; if (sp < 1) { ctx.fillStyle = `rgba(255,255,255,${.5 * (1 - sp)})`; ctx.fillRect(px + TS * .3, py + TS * .4, TS * .4 * (1 - sp * .5), Math.max(2, TS / 14)); } }
       ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(px + TS * (.2 + ph * .1), py + TS * .3, TS * .35, Math.max(2, TS / 16));
