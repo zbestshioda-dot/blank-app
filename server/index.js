@@ -398,6 +398,7 @@ const DZ = D.DISEASES;
 // 🩺 doctors: an exam (EXAM_MS) before choosing a treatment; symptoms are shown shuffled with one unrelated symptom mixed in,
 // so a diagnosis is read, not recognised; every answer's reaction time is logged for the admins (docFlag)
 const EXAM_MS = 2500;
+const VITALS = require('./vitals');   // 🍗😊 hunger + happiness off (server/vitals.js)
 const DZR = require('./disease'), ALL_SYM = DZR.allSym(DZ);   // 🤒 rules in server/disease.js
 function bedSym(p) { p.symV = DZR.bedSym(p.symV, p.dz[0], DZ, ALL_SYM); return p.symV.s; }
 function docLog(a, ms, ok) {   // keep the last 40 answers: [ms after the exam finished, right?]
@@ -4973,7 +4974,7 @@ function act(a, m) {
       if (it.base < 100 && !it.bake) infect(a, 'poison', 0.03);
       ate(a, m.item);
       markMe(a); quest(a, 'eat');
-      return toast(a, `กิน${it.name} อิ่ม +${it.eat.hunger}${it.eat.happy ? ` · สุข +${it.eat.happy}` : ''}`, it.icon);
+      { const tx = VITALS.eatTxt({ ...it.eat, energy: it.bake ? it.eat.energy : 0, health: 0 }); return toast(a, `กิน${it.name}${tx ? ' · ' + tx : ' อร่อย!'}`, it.icon); }
     }
     case 'restaurant.buy': case 'bakery.buy': {      // take-away: keep it in your bag for later
       const it = D.ITEMS[m.item]; if (!it || !(s.type === 'bakery' ? it.bake : it.menu)) return;
@@ -6624,7 +6625,7 @@ function moodTick(a, t, indoors) {
   else if (inMyHq(a)) { const g = gangOf(a); d += 0.03 + 0.005 * GDC.lux(g) + (partyIn(a, g) ? .05 : 0); }   // 🏴 hanging out in your gang's HQ cheers you up like home
   joy(a, d);
   // cravings: "I really want to eat X" (admins have no needs)
-  if (!a.down && !godLock(a)) {
+  if (!a.down && !godLock(a) && !VITALS.OFF.happy) {   // (cravings only feed happiness: off with it)
     if (!a.craving && t > (a.craveNext || 0)) {
       if (!a.craveNext) a.craveNext = t + rnd(1, 3) * 60000;
       else { const id = pick(CRAVE); a.craving = { item: id, until: t + 6 * 60000 }; send(a, { t: 'crave', item: id }); toast(a, `อยากกิน${D.ITEMS[id].icon}${D.ITEMS[id].name}จัง! กินภายใน 6 นาทีจะมีความสุขเพิ่มมาก`, '🤤'); markMe(a); }
@@ -8219,7 +8220,7 @@ function onMessage0(ws, raw) {
         markMe(a);
         if (o.ws && PLOT_AREAS[i].has(areaId(o))) { o.energy = Math.min(eCap(o), (o.energy || 0) + 10); joy(o, 6); markMe(o); toast(o, `🍽️ ${a.name} มานั่งกินข้าวด้วยกันที่บ้าน! พลังงาน +10 · ความสุข +6`, '🍽️'); }
         else if (o.ws) toast(o, `🍽️ ${a.name} แวะมาทานข้าวที่บ้านคุณ`, '🍽️');
-        return toast(a, `🍽️ กินข้าวบ้าน ${o.name} อิ่มอร่อย! หิว +25 · พลังงาน +15 · ความสุข +8`, '🍽️');
+        return toast(a, `🍽️ กินข้าวบ้าน ${o.name} อิ่มอร่อย! พลังงาน +15`, '🍽️');
       }
       return;
     }
@@ -9372,6 +9373,7 @@ function tick() {
       else if (a.cast.state === 'fight' && t > a.cast.t0 + 150000) { a.cast = null; markMe(a); }
     }
     if (a.trade && (dist(a.trade.a, a.trade.b) > 8 || areaId(a.trade.a) !== areaId(a.trade.b))) tradeClose(a.trade, 'อยู่ไกลกันเกินไป ยกเลิกการแลกเปลี่ยน');
+    VITALS.pin(a);   // 🍗😊 hunger + happiness stay full (switched off)
     if (godLock(a)) { a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); }
     if (a.meDirty) { a.meDirty = false; a.meQ = 0; meSend(a); } else if ((t + a.id * 137) % 2000 < TICK) meSend(a, false, (a.meQ = ((a.meQ || 0) + 1) % 5) !== 0);   // the 2 s refresh is spread over the 2 s instead of everyone at once
   }

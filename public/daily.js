@@ -612,7 +612,7 @@ function barHtml(k, st) {
   const br = v.br && v.br.until > n0 ? v.br : null;
   const fight = br ? `<div class="jobbox">🚨 <b>${esc(br.n)}</b> เมาอาละวาดอยู่ในบาร์!${job('police') ? `<div style="margin-top:6px">${B('🚓 ระงับเหตุ', { t: 'act', st, a: 'calm' }, 'primary big')}</div>` : '<br><small>แจ้งตำรวจแล้ว รอเจ้าหน้าที่มาระงับเหตุ</small>'}</div>` : '';
   const mix = job('bartender') ? jgBox('mix', 'ดูออเดอร์ แล้วหยิบส่วนผสมตามสูตรให้ถูกลำดับ') : '';
-  const rows = Object.entries(B0.drinks).map(([id, d]) => itemRowRaw(d.icon, esc(d.name), `${money(d.price)} · 😊+${d.happy}${d.health ? ` · ❤️${d.health}` : ''}${d.drunk > 0 ? ` · 🥴+${d.drunk}` : ' · ช่วยสร่างเมา'}`, B('สั่ง', { t: 'act', st, a: 'drink', id }, 'good', me.money < d.price))).join('');
+  const rows = Object.entries(B0.drinks).map(([id, d]) => itemRowRaw(d.icon, esc(d.name), `${money(d.price)}${d.health ? ` · ❤️${d.health}` : ''}${d.drunk > 0 ? ` · 🥴+${d.drunk}` : ' · ช่วยสร่างเมา'}`, B('สั่ง', { t: 'act', st, a: 'drink', id }, 'good', me.money < d.price))).join('');
   return `${fight}${mix}<h2>🍸 บาร์ชิลล์ราตรี</h2><div class="sub">เปิด 18:00–03:00 · ดื่มแล้วความสุขเพิ่ม แต่แอลกอฮอล์ลดสุขภาพนิดหน่อย · เมามากจะเดินเซ และอาจหาเรื่องคนอื่นจนตำรวจมา! · น้ำเปล่า/กาแฟดำช่วยสร่างเมา</div>${meter}<div class="list">${rows}</div>`;
 }
 // 📕 the developer's story (public/story.html), a flip book shown over the game; it posts {story:'close'} to close
@@ -1240,7 +1240,7 @@ function msHud() {
 }
 $('#msLine')?.addEventListener('click', e => {
   e.stopPropagation(); FX.play('click'); const el = $('#msLine');
-  if (!document.body.classList.contains('hw') && (e.target.closest('.msFold') || el.classList.contains('fold'))) { const f = el.classList.toggle('fold'); try { localStorage.setItem('lt_ms_fold', f ? '1' : ''); } catch { } return; }   // ‹ หุบ / แตะ 📖 เพื่อขยาย
+  if ((!document.body.classList.contains('hw') || document.body.classList.contains('farm')) && (e.target.closest('.msFold') || el.classList.contains('fold'))) { const f = el.classList.toggle('fold'); try { localStorage.setItem('lt_ms_fold', f ? '1' : ''); } catch { } return; }   // ‹ หุบ / แตะ 📖 เพื่อขยาย
   const st = MSV?.step, f = st?.npc && folkById(st.npc);   // 📍 a step with a place/person: walk there by itself (the panel only when there's nowhere to go)
   if (st && !MSV.end && st.k !== 'scene' && st.k !== 'choice') {
     const g0 = guide; if (st.nav) setGuide(st.nav, false, true); else if (f && f.npc != null) FN.folkGo({ id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name });
@@ -1678,7 +1678,7 @@ const itemRow = (id, right, sub = '', eat) => { const it = G.items[id], et = eat
 const toolIco = (c, t, w = 36) => `<img class="rodI" src="assets/tools/${c}${Math.min(3, Math.max(1, t))}.webp" width="${w}" height="${w}" alt="">`;   // 🛠️ career tool per level (public/assets/tools/)
 const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" width="${w}" height="${w}" alt="">`;   // 🎣 rod icons (public/assets/rods/)
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
-const eatText = e => [e.hunger && `อิ่ม+${e.hunger}`, e.energy && `⚡+${e.energy}`, e.health && `❤️+${e.health}`, e.happy && `😊+${e.happy}`].filter(Boolean).join(' ');
+const eatText = e => [e.energy && `⚡+${e.energy}`, e.health && `❤️+${e.health}`].filter(Boolean).join(' ');
 let chatTab = 'all', worldAt = 0, godTab = 'quick';
 // world chat: one line every 3 seconds. Too soon -> say so and keep what was typed, so nothing is lost
 function worldOk(ch) {

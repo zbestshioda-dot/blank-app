@@ -5,7 +5,7 @@ const recentToasts = new Map();
 function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + msg); toast(msg, icon); }   // keeps what is queued; it shows after this one   // time-critical (fishing cues): skip the newcomer queue
 function toastDrain() { toast.drainT = 0; const n = toast.q.shift(); if (n) toast(...n); if (toast.q.length && !toast.drainT) toast.drainT = setTimeout(toastDrain, Math.max(50, toast.busyUntil - performance.now() + 50)); }
 function toast(msg, icon = '✅', ok = true) {
-  msg = tr(msg);
+  msg = String(tr(msg)).replace(/\s*[·,]?\s*(?:มี)?(?:ความสุข|สุข|อิ่ม|หิว|Joy|Happiness|Food|Hunger)\s*\+\s*\d+/g, '').replace(/\s*[·,]?\s*ความสุขเพิ่ม(?:ขึ้น)?/g, '');   // 🍗😊 hunger + happiness are off: drop their bits from older messages
   toast.q = toast.q || []; toast.busyUntil = toast.busyUntil || 0;
   // never stack the same message: identical text within 8 s is dropped
   const key = icon + msg, t0 = performance.now();

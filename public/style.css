@@ -4225,3 +4225,12 @@ html body.farm #topRight #qBox.fold .qHead { position: absolute !important; inse
 html body.farm #topRight #qBox.fold .qHead > span, html body.farm #topRight #qBox.fold #fmQFold { display: none !important }
 html body.farm #topRight #qBox.fold #qCount { position: absolute; right: -6px; bottom: -4px; padding: 2px 4px; border-radius: 8px; background: #fff3d6; box-shadow: 0 0 0 1.5px #8a5328; font-size: 10px !important }
 html body.farm #topRight #qBox#qBox.fold :is(#qList, #coopLine, #jobLine) { display: none !important }
+/* 🌾 the story line folds into a book icon too (user ask 12 Dec): ‹ folds, tap the icon to open */
+html body.farm #topRight #msLine:not(.hidden) { position: relative !important }
+html body.farm #topRight #msLine .msFold { all: unset; display: block !important; position: absolute; right: 2px; top: 50%; width: 20px; height: 18px; margin-top: -9px; border-radius: 4px; background: #8a5328; box-shadow: inset 0 0 0 1.5px #4a2a12, inset 0 2px 0 #c98d52; color: #fff3d6 !important; font: 900 13px/17px var(--font-ui, system-ui); text-align: center; cursor: pointer }
+html body.farm #topRight #msLine:not(.hidden) > span { padding-right: 20px }
+html body.farm #topRight #msLine#msLine.fold:not(.hidden) { width: 52px !important; height: 52px; padding: 0 !important; border: 0 !important; border-image: none !important; background: url(assets/farm/sq1.webp?v=1) 0 0 / 100% 100% no-repeat !important; display: flex !important; align-items: center; justify-content: center }
+html body.farm #topRight #msLine.fold > :not(i) { display: none !important }
+html body.farm #topRight #msLine.fold > i img { width: 28px !important; height: 28px !important }
+/* 🍗😊 hunger + happiness are off (user ask 12 Dec, server/vitals.js): their bars leave the status card in every theme */
+html body #hud .bar[data-bar="hunger"], html body #hud .bar[data-bar="happy"] { display: none !important }
