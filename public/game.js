@@ -9870,6 +9870,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12curve', d: '12 ธ.ค.', items: ['🌊 ขอบสระและชายหาดโค้งเป็นธรรมชาติ ไม่เป็นขั้นบันไดแล้ว · หญ้ากับทรายต่อกันเป็นเส้นโค้งนุ่ม มีฟองคลื่นและแนวทรายเปียกตามขอบน้ำ'] },
   { v: '2026-12-12emote24', d: '12 ธ.ค.', items: ['😊 อิโมตใหม่ 24 แบบ เป็นภาพวาด (ยิ้ม หัวเราะ ตาหัวใจ ร้องไห้ โกรธ ง่วง สุดเท่ ไหว้ ชูสองนิ้ว…) เด้งเหนือหัวให้ทุกคนเห็น', '🎨 พื้นเนียนขึ้น: หญ้ากลืนเข้าหาทรายแบบไล่สี ไม่เป็นช่องเหลี่ยมตัดแปะ · ขอบทางเดินมีหญ้าเลื้อยกับเงา · ขอบสระโค้งมน · เก็บขอบขาวรอบต้นไม้', '🌱 ปิดหิมะ: เห็นหญ้าภาพวาดใหม่ทั้งเมือง'] },
   { v: '2026-12-12paint', d: '12 ธ.ค.', items: ['🌳 พื้นกับต้นไม้ทั้งเมืองเป็นภาพวาดมือแบบใหม่: หญ้า ทุ่งดอกไม้ หินปู ไม้กระดาน น้ำ ต้นไม้ พุ่มไม้ (หน้าหนาวยังมีหิมะคลุมหญ้าอยู่)', '💙 HUD กลับเป็นธีมกรมท่าขอบทอง'] },
   { v: '2026-12-12walnut', d: '12 ธ.ค.', items: ['🪵 ปุ่มใหญ่กับจอยเดินเปลี่ยนเป็นสีไม้ เข้าชุดกับ HUD'] },
@@ -12277,9 +12278,10 @@ function groundChunk(A, cx, cy) {
     let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
     if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
+    if (!SNOW) sandPass(A, tx0, ty0, c);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) groundDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
-    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) shoreCut(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
+    coastPass(A, tx0, ty0, c);
   } finally { ctx = mainCtx; }
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
   if (oc) { gCache.delete(old); oc.width = oc.height = 0; }
@@ -12505,49 +12507,94 @@ function edgeCanvas(kind) {
     g.fillStyle = 'rgba(30,22,8,.35)'; g.fillRect(0, 0, S, Math.max(1, px * .5));   // the dark crease where the step meets the ground
   } else if (kind === 'shore') {        // water next to land: a light shallow band with a foam line at the edge
     lin(TS * .3, [[0, 'rgba(170,230,240,.32)'], [.4, 'rgba(120,200,230,.12)'], [1, 'rgba(120,200,230,0)']]);   // light: a strong band showed tile steps
-    // (the foam line itself is drawn along the wavy coast by shoreCut)
+    // (unused now: coastPass draws the shore)
   } else if (kind === 'grassLift') {    // grass next to a lower surface: a lit lip so the lawn reads as raised
     lin(TS * .16, [[0, 'rgba(255,255,210,.34)'], [1, 'rgba(255,255,210,0)']]);
   }
   return EDGE[kind] = c;
 }
-// 🏖️ the coast: land next to water gets a wavy edge (cut away, so the smooth water shows) with a foam line, and its outer
-// corners rounded off. Baked into the ground pieces once: costs nothing per frame. The wave follows world position, so tiles join.
-function shoreCut(tx, ty, px, py) {
-  const m = MAT(tileAt(tx, ty)); if (!m || inTXA(tx, ty)) return;
-  if (m === 'water') {   // inner corner (land on two touching sides): fill it with that land, rounded, so the coast has no stair steps
-    const S = TS, r = TS * .5, fw = Math.max(1.5, TS * .055), land = SIDES.map(([dx, dy]) => { const c = tileAt(tx + dx, ty + dy), k = MAT(c); return k && k !== 'water' && k !== 'road' ? c : null; });
-    for (let d = 0; d < 4; d++) {
-      const a = land[d], b = land[(d + 1) % 4]; if (!a || !b) continue;
-      const [ix, iy] = [[-1, 1], [-1, -1], [1, -1], [1, 1]][d], cx = px + (ix < 0 ? S : 0), cy = py + (iy > 0 ? 0 : S);   // corner between side d and d+1, and the way into the tile
-      const ox = cx + ix * r, oy = cy + iy * r, aA = Math.atan2(0, -ix), aB = Math.atan2(-iy, 0); let df = aB - aA; while (df > Math.PI) df -= 2 * Math.PI; while (df <= -Math.PI) df += 2 * Math.PI;
-      ctx.save(); ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, oy); ctx.arc(ox, oy, r, aA, aB, df < 0); ctx.closePath(); ctx.clip();
-      drawTile(a, tx, ty, px, py, 0); ctx.restore();
-      ctx.beginPath(); ctx.arc(ox, oy, r + fw * .3, aA, aB, df < 0); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
-    }
-    return;
+// 🏖️ beach and lawn meet along a smooth, feathered curve too (same softened-grid idea as the coast): grass 1, sand/water 0,
+// paths ½. Only tiles with sand nearby are touched. Baked with the ground piece.
+let spA = null, spB = null;
+function sandPass(A, tx0, ty0, c) {
+  const N = GCH + 4, ox = tx0 - 2, oy = ty0 - 2, V = new Float32Array(N * N), kind = new Uint8Array(N * N);   // kind 1 grass 2 sand
+  const at = (x, y) => tileAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)));
+  let any = false;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j), m = MAT(ch), k = j * N + i; kind[k] = inTXA(ox + i, oy + j) ? 0 : m === 'grass' ? 1 : m === 'sand' ? 2 : 0; V[k] = m === 'grass' ? 1 : m === 'sand' || m === 'water' ? 0 : .5; if (m === 'sand') any = true; }
+  if (!any) return;
+  const near = new Uint8Array(N * N), B = new Float32Array(N * N), vv = (i, j) => V[Math.max(0, Math.min(N - 1, j)) * N + Math.max(0, Math.min(N - 1, i))];
+  let mixed = false;
+  for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
+    let s = 0, sd = 0, gr = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { s += vv(i + a, j + b) * (a ? 1 : 2) * (b ? 1 : 2); const kk = kind[(j + b) * N + i + a]; if (kk === 2) sd = 1; if (kk === 1) gr = 1; }
+    const k = j * N + i; B[k] = s / 16; near[k] = kind[k] && sd && gr ? 1 : 0; if (near[k] && j >= 2 && i >= 2 && j < GCH + 2 && i < GCH + 2) mixed = true;
   }
-  const w = SIDES.map(([dx, dy]) => tileAt(tx + dx, ty + dy) === 'w'); if (!w.some(Boolean)) return;
-  const S = TS, r = TS * .5, fw = Math.max(1.5, TS * .055);
-  const U = (d, x) => d === 0 ? tx * S + x : d === 1 ? ty * S + x : d === 2 ? (tx + 1) * S - x : (ty + 1) * S - x;   // along-the-coast world position
-  const f = u => S * .06 + S * .045 * Math.sin(u / S * 2.4) + S * .025 * Math.sin(u / S * 5.7 + 1);
-  const waterUnder = () => { ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); waterPaint(drawArea, tx, ty, tx + 1, ty + 1, px, py); ctx.restore(); };   // the water as it is under this tile (clip kept)
-  ctx.save(); ctx.translate(px + S / 2, py + S / 2);
-  for (let d = 0; d < 4; d++) {
-    ctx.save(); ctx.rotate(d * Math.PI / 2); ctx.translate(-S / 2, -S / 2);
-    if (w[d]) {
-      const curve = () => { for (let x = 0; x <= S; x += 2) ctx.lineTo(x, f(U(d, x))); };
-      ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); curve(); ctx.lineTo(S, 0); ctx.closePath(); ctx.clip(); waterUnder(); ctx.restore();
-      ctx.beginPath(); ctx.moveTo(0, f(U(d, 0))); curve(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
-      ctx.beginPath(); for (let x = 0; x <= S; x += 2) ctx.lineTo(x, f(U(d, x)) + fw * 1.4); ctx.strokeStyle = 'rgba(60,40,20,.12)'; ctx.lineWidth = fw; ctx.stroke();   // wet dark band on the land
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (!j || !i || j === N - 1 || i === N - 1) B[j * N + i] = V[j * N + i];
+  if (!mixed) return;
+  const P = c.width, U = TS * DPR;
+  for (const nm of ['spA', 'spB']) { let b = nm === 'spA' ? spA : spB; if (!b) b = document.createElement('canvas'); if (b.width !== P) b.width = b.height = P; if (nm === 'spA') spA = b; else spB = b; }
+  const ga = spA.getContext('2d', { willReadFrequently: true }), gb = spB.getContext('2d', { willReadFrequently: true }), keep = ctx;
+  for (const [g, nm] of [[ga, 'g_grass'], [gb, 'g_sand']]) { g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, GCH * TS, GCH * TS); ctx = g;
+    for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) if (near[j * N + i]) tex(nm, ox + i, oy + j, (i - 2) * TS, (j - 2) * TS); }
+  ctx = keep;
+  const IA = ga.getImageData(0, 0, P, P), IB = gb.getImageData(0, 0, P, P), Da = IA.data, Db = IB.data;
+  const F = (x, y) => { x -= .5; y -= .5; const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, b = (a, c) => B[(j + c) * N + i + a]; return (b(0, 0) * (1 - fx) + b(1, 0) * fx) * (1 - fy) + (b(0, 1) * (1 - fx) + b(1, 1) * fx) * fy; };
+  for (let y = 0; y < P; y++) {
+    const wy = (y + .5) / U + 2, tj = Math.floor(wy);
+    for (let x = 0; x < P; x++) {
+      const wx = (x + .5) / U + 2, ti = Math.floor(wx), q = (y * P + x) * 4;
+      if (ti >= GCH + 2 || tj >= GCH + 2 || !near[tj * N + ti]) { Da[q + 3] = 0; continue; }
+      const n = Math.sin(wx * 37.1 + wy * 11.7) * Math.sin(wy * 29.3 - wx * 7.9), d = (F(wx, wy) - .5) * 2 + n * .05;   // + grass side, - sand side, a little ragged
+      let a = Math.max(0, Math.min(1, (d + .1) / .2)); a = a * a * (3 - 2 * a);
+      const sh = d < 0 && d > -.12 ? .18 * (1 + d / .12) : 0;                                     // a soft shade on the sand right under the grass edge
+      for (let ch = 0; ch < 3; ch++) Da[q + ch] = Da[q + ch] * a + Db[q + ch] * (1 - a) * (1 - sh);
+      Da[q + 3] = 255;
     }
-    if (w[d] && w[(d + 1) % 4]) {   // outer corner (water on this side and the next): round it
-      ctx.save(); ctx.beginPath(); ctx.moveTo(S - r, 0); ctx.lineTo(S, 0); ctx.lineTo(S, r); ctx.arc(S - r, r, r, 0, -Math.PI / 2, true); ctx.closePath(); ctx.clip(); waterUnder(); ctx.restore();
-      ctx.beginPath(); ctx.arc(S - r, r, r - fw * .3, 0, -Math.PI / 2, true); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = fw; ctx.stroke();
-    }
-    ctx.restore();
   }
-  ctx.restore();
+  ga.putImageData(IA, 0, 0);
+  const cg = c.getContext('2d'); cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.drawImage(spA, 0, 0); cg.restore();
+}
+// 🏖️ the coast as one smooth curve (user 12 Dec: no stair steps). Each tile is 1 (water) or 0 (land); the grid is softened
+// 3x3 and read between tile centres, and the water shows where that field is over ½: straight shores stay on the tile line,
+// corners round off. Paths, roads and buildings stay hard (bridges/jetties keep their shape). Baked with the ground piece.
+let cpBuf = null;
+function coastPass(A, tx0, ty0, c) {
+  const N = GCH + 4, ox = tx0 - 2, oy = ty0 - 2, W = new Float32Array(N * N), hard = new Uint8Array(N * N), lk = new Array(N * N).fill('');
+  const at = (x, y) => tileAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)));
+  let mixed = false;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j), m = MAT(ch); W[j * N + i] = ch === 'w' ? 1 : 0; hard[j * N + i] = m !== 'water' && m !== 'grass' && m !== 'sand' ? 1 : 0; }
+  const B = new Float32Array(N * N), wv = (i, j) => W[Math.max(0, Math.min(N - 1, j)) * N + Math.max(0, Math.min(N - 1, i))];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    let s = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) s += wv(i + a, j + b) * (a ? 1 : 2) * (b ? 1 : 2);
+    B[j * N + i] = s / 16; if (j > 0 && j < N - 1 && i > 0 && i < N - 1 && s % 16) mixed = true;
+  }
+  if (!mixed) return;
+  // land under the water tiles the curve gives back to the shore: the grass / sand next to it
+  for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) {
+    const k = j * N + i; if (!W[k] || B[k] > .999) continue;
+    for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ch = at(ox + i + a, oy + j + b), m = MAT(ch); if (m === 'sand') { lk[k] = ch; break; } if (m === 'grass' && !lk[k]) lk[k] = ch; }
+    const tx = ox + i, ty = oy + j; if (lk[k] && tx >= A.x && ty >= A.y && tx < A.x + A.w && ty < A.y + A.h) drawTile(lk[k], tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);
+  }
+  const P = c.width, U = TS * DPR; if (!cpBuf) cpBuf = document.createElement('canvas'); if (cpBuf.width !== P) cpBuf.width = cpBuf.height = P;
+  const g = cpBuf.getContext('2d', { willReadFrequently: true }), keep = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, GCH * TS, GCH * TS);
+  ctx = g; waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0); ctx = keep;
+  const img = g.getImageData(0, 0, P, P), D = img.data, fw = .07, px1 = 1 / U;
+  const F = (x, y) => { x -= .5; y -= .5; const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, b = (a, c) => B[(j + c) * N + i + a]; return (b(0, 0) * (1 - fx) + b(1, 0) * fx) * (1 - fy) + (b(0, 1) * (1 - fx) + b(1, 1) * fx) * fy; };
+  for (let y = 0; y < P; y++) {
+    const wy = (y + .5) / U + 2, tj = Math.floor(wy);
+    for (let x = 0; x < P; x++) {
+      const wx = (x + .5) / U + 2, ti = Math.floor(wx), k = tj * N + ti, q = (y * P + x) * 4;
+      if (ti >= GCH + 2 || tj >= GCH + 2 || hard[k] || !W[k] && B[k] < .001) { D[q + 3] = 0; continue; }
+      if (B[k] > .999 || W[k] && !lk[k]) continue;                                   // open water (or nothing to put back): water as is
+      const d = (F(wx, wy) - .5) * 2;                                                 // ~ tiles from the shore line (+ water, - land)
+      if (d < -fw * 3) { D[q + 3] = 0; continue; }
+      if (d < 0) { const t = Math.min(1, -d / px1 / 1.2); if (t >= 1) { D[q] = 70; D[q + 1] = 52; D[q + 2] = 30; D[q + 3] = 30 * (1 - (-d - fw) / (fw * 2)) * (-d > fw ? 1 : -d / fw); continue; } D[q + 3] *= 1 - t; continue; }   // wet sand band, then the anti-aliased edge
+      let r = D[q], gg = D[q + 1], bb = D[q + 2]; const sh = Math.max(0, 1 - d / .35) * .3, fo = d < fw ? .6 * (1 - Math.abs(d / fw - .5) * 2) : 0;   // shallow light band + foam line
+      r += (175 - r) * sh; gg += (232 - gg) * sh; bb += (242 - bb) * sh; r += (255 - r) * fo; gg += (255 - gg) * fo; bb += (255 - bb) * fo;
+      D[q] = r; D[q + 1] = gg; D[q + 2] = bb;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const cg = c.getContext('2d'); cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.drawImage(cpBuf, 0, 0); cg.restore();
 }
 // 🌼 a little life on the lawns: a few tiny flowers, pebbles and grass tufts (snow: soft drifts and glints). Baked, ~1 tile in 5.
 // 🛣️ streets that look used: hairline cracks, oil stains and patched asphalt on roads; cracks, fallen leaves and damp
@@ -12603,13 +12650,8 @@ function edgeDraw(kind, side, px, py) {
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 function drawEdges(tx, ty, px, py) {
   const me = MAT(tileAt(tx, ty)); if (!me) return;
-  if (me === 'water') { for (let d = 0; d < 4; d++) { const nb = MAT(tileAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (nb && nb !== 'water') edgeDraw(nb === 'grass' ? 'bank' : 'shore', d, px, py); } return; }
-  if (me === 'sand' && !SNOW) {   // beach beside a lawn: the grass thins out onto the sand (feathered, no hard line)
-    const gr = d => MAT(tileAt(tx + SIDES[d][0], ty + SIDES[d][1])) === 'grass';
-    for (let d = 0; d < 4; d++) if (gr(d)) blendTex('g_grass', 's' + d, tx, ty, px, py);
-    for (let q = 0; q < 4; q++) { const a = SIDES[q], b = SIDES[(q + 3) % 4]; if (!gr(q) && !gr((q + 3) % 4) && MAT(tileAt(tx + a[0] + b[0], ty + a[1] + b[1])) === 'grass') blendTex('g_grass', 'c' + q, tx, ty, px, py); }
-    return;
-  }
+  if (me === 'water') return;   // the shore is drawn as one smooth curve by coastPass
+  if (me === 'sand' && !SNOW) return;   // beach beside a lawn: sandPass blends it along a curve
   if (me === 'pave' || me === 'soil' || me === 'sand') for (let q = 0; q < 4; q++) {   // lawn only on the diagonal: its rounded corner, so the path has no square notch
     const a = SIDES[q], b = SIDES[(q + 3) % 4];   // q 0 = top-left (up + left), 1 top-right, 2 bottom-right, 3 bottom-left
     if (MAT(tileAt(tx + a[0] + b[0], ty + a[1] + b[1])) === 'grass' && MAT(tileAt(tx + a[0], ty + a[1])) !== 'grass' && MAT(tileAt(tx + b[0], ty + b[1])) !== 'grass') edgeDraw('corner', q, px, py);
@@ -14563,5 +14605,5 @@ window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × 
     Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
   }, hqTest(fn) { fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, folkFace, dialog, dlgTap, get folks() { return FOLKS; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, showStory, showTut, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get apath() { return autoPath ? 1 : 0; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
-window.__lt && (window.__lt.guide = k => setGuide(k, false, true), window.__lt.toast = toast, window.__lt.popup = popup, window.__lt.dialogClose = dialogClose, window.__lt.dialog = dialog);   // 🧪 tools/play.js
+window.__lt && (window.__lt.guide = k => setGuide(k, false, true), window.__lt.toast = toast, window.__lt.popup = popup, window.__lt.dialogClose = dialogClose, window.__lt.dialog = dialog, window.__lt.gmap = () => G);   // 🧪 tools/play.js
 })();
