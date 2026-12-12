@@ -1,0 +1,101 @@
+'use strict';
+// 🍞 toasts and popups (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ------------------------------------------------------------------ toasts and popups
+const recentToasts = new Map();
+function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + msg); toast(msg, icon); }   // keeps what is queued; it shows after this one   // time-critical (fishing cues): skip the newcomer queue
+function toastDrain() { toast.drainT = 0; const n = toast.q.shift(); if (n) toast(...n); if (toast.q.length && !toast.drainT) toast.drainT = setTimeout(toastDrain, Math.max(50, toast.busyUntil - performance.now() + 50)); }
+function toast(msg, icon = '✅', ok = true) {
+  msg = tr(msg);
+  toast.q = toast.q || []; toast.busyUntil = toast.busyUntil || 0;
+  // never stack the same message: identical text within 8 s is dropped
+  const key = icon + msg, t0 = performance.now();
+  if (recentToasts.get(key) > t0 - 8000) return;
+  recentToasts.set(key, t0); if (recentToasts.size > 50) recentToasts.delete(recentToasts.keys().next().value);
+  // notices float above your own character's head (the CBT ticker stays at the top of the screen)
+  // notices pop up in the middle of the screen, as the same card as the fishing cue
+  if (nbQuiet() && ok && toast.busyUntil > performance.now()) {   // newcomer: one notice at a time, the rest wait their turn (warnings never wait)
+    if (toast.q.length < 4 && !toast.q.some(x => x[0] === msg)) { recentToasts.delete(key); toast.q.push([msg, icon, ok]); }
+    if (!toast.drainT) toast.drainT = setTimeout(toastDrain, toast.busyUntil - performance.now() + 50);
+    return;
+  }
+  const box = $('#notices'), d = document.createElement('div'), life = Math.min(7000, 3200 + msg.length * 45);
+  placeNotices();
+  toast.busyUntil = performance.now() + Math.min(life, 2400);
+  d.className = 'notice' + (ok ? '' : ' bad'); d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
+  d.style.animationDuration = `.25s, ${life}ms`;
+  box.prepend(d); while (box.children.length > 2) box.lastChild.remove();
+  setTimeout(() => d.remove(), life);
+}
+const heads = [];
+const wrapCache = new Map();
+function wrapText(text, maxW) {   // cached: the same bubble is wrapped every frame while it is shown
+  const key = ctx.font + '|' + maxW + '|' + text, hit = wrapCache.get(key); if (hit) return hit;
+  const r = wrapRaw(text, maxW); if (wrapCache.size > 300) wrapCache.clear(); wrapCache.set(key, r); return r;
+}
+function wrapRaw(text, maxW) {
+  const out = []; let line = '';
+  for (const ch of [...text]) { const tryL = line + ch; if (textW(tryL) > maxW && line) { out.push(line); line = ch.trim() ? ch : ''; } else line = tryL; }
+  if (line) out.push(line); return out.slice(0, 4);
+}
+function drawHeads(X, Y) {
+  const m = P.get(myId), now = performance.now(); if (!m) { heads.length = 0; return; }
+  for (let i = heads.length - 1; i >= 0; i--) if (now - heads[i].t > heads[i].life) heads.splice(i, 1);
+  if (!heads.length) return;
+  const fs = clamp(Math.round(TS * .26), 12, 15), lh = fs * 1.35, maxW = Math.min(VW - 40, 340);   // same card look as the fishing cue: dark, gold rim
+  ctx.save(); ctx.font = `600 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let by = (m.ry + (m.oy || 0)) * TS + Y - TS * 2.15 - (m.pose ? 0 : 0);
+  const cx = clamp((m.rx + (m.ox || 0)) * TS + X, maxW / 2 + 8, VW - maxW / 2 - 8);
+  { let tot = 0; for (const h of heads) tot += wrapText(h.text, maxW - 28).length * lh + 18; by = Math.max(by, 44 + tot); }   // near the top edge: keep the cards below the news ticker
+  for (let i = heads.length - 1; i >= 0; i--) {                    // newest closest to the head, older ones above
+    const h = heads[i], age = now - h.t, a = Math.min(1, age / 180, (h.life - age) / 450);
+    const lines = wrapText(h.text, maxW - 28), w = Math.max(...lines.map(l => textW(l))) + 28, hh = lines.length * lh + 14;
+    by -= hh + 4; const y = by + (1 - Math.min(1, age / 180)) * 8;
+    ctx.globalAlpha = Math.max(0, a);
+    if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
+    ctx.fillStyle = h.ok ? 'rgba(48,30,12,.9)' : 'rgba(70,22,14,.92)'; ctx.beginPath(); ctx.roundRect(cx - w / 2, y, w, hh, 13); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.strokeStyle = h.ok ? '#d9b25a' : '#e0574a'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#fff6e0'; lines.forEach((l, k) => ctx.fillText(l, cx, y + 7 + lh * (k + .5)));
+  }
+  ctx.restore();
+}
+function siamsiPop(m) {   // fortune sticks: a shaking cylinder, then the stick number and its slip
+  const c = { 'ดีมาก': '#2f9e44', 'ดี': '#3b8ed0', 'ปานกลาง': '#c9851a' }[m.luck] || '#555';
+  popup(`<div class="siamsi"><div class="ssTube">🥢</div><div class="ssNo">เซียมซีใบที่ <b>${m.n}</b></div><div class="ssLuck" style="background:${c}">${esc(m.luck)}</div><div class="ssText">${esc(m.text)}</div></div>`, [['🙏 สาธุ', 'good', () => { }]], 30000);
+}
+// ⚙️ menus drawn like the settings page: rows inside soft cards, round pill buttons
+const SP_KINDS = new Set(['settings', 'god', 'ledger', 'achv', 'rewards', 'news', 'friends', 'journal', 'cal', 'rank', 'tpass', 'gems', 'keys', 'storylog', 'bills', 'homes', 'folks', 'proj', 'paper', 'fishrecs', 'ms']);
+function popup(html, buttons, ms = 20000) {
+  const d = document.createElement('div'); d.className = 'req';
+  d.innerHTML = `<div>${html}</div><div class="btns"></div>`;
+  for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => { fn(); d.remove(); }; d.querySelector('.btns').appendChild(b); }
+  const x = document.createElement('button'); x.className = 'reqX'; x.textContent = '✕'; x.onclick = () => d.remove(); d.appendChild(x);   // ✕ close without answering
+  (panel ? $('#reqTop') : $('#reqs')).appendChild(d); setTimeout(() => d.remove(), ms);   // over an open panel it goes on top (it was hidden behind it)
+  return d;
+}
+function showReq(r) {
+  const what = r.kind === 'hop' ? 'ขอซ้อนท้าย / ขึ้นรถของคุณ 🛵🚗' : r.kind === 'trade' ? 'ขอแลกเปลี่ยนของกับคุณ 🤝' : r.kind === 'phone' ? 'ขอเบอร์โทรของคุณ 📱 (ตกลง = แลกเบอร์กัน)' : r.kind === 'docfee' ? `ขอรักษาคุณที่เตียงโรงพยาบาล 🩺 ค่ารักษา <b>${money(r.fee)}</b> ต่อการรักษา 1 ครั้ง (จ่ายตอนรักษาสำเร็จ)` : `เสนอปฐมพยาบาลให้คุณ 💉 ค่ารักษา <b>${money(r.fee)}</b>`;
+  popup(`<b>${esc(r.from.name)}</b> ${CAREER_ICON(r.from.c)} ${what}`, [['ตกลง', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ปฏิเสธ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]]);
+  FX.play('ding');
+}
+function showRing(r) {
+  popup(`📞 สายเรียกเข้าจาก <b>${esc(r.name)}</b> <small>(${r.phone}${r.known ? '' : ' · ไม่อยู่ในรายชื่อ'})</small>`, [['📞 รับสาย', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ไม่รับ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]], 25000);
+  FX.play('ding'); setTimeout(() => FX.play('ding'), 600); if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+function paintCallChip() { const c = $('#callChip'); if (call) { c.classList.remove('hidden'); c.classList.toggle('unread', !!call.unread); c.textContent = call.unread ? `📞 ${call.with} · 💬 ${call.unread} ใหม่` : `📞 คุยกับ ${call.with}`; } else c.classList.add('hidden'); }
+function paintDogChip() {
+  const c = $('#dogChip'), q = me?.dogq;
+  if (!q) return c.classList.add('hidden');
+  const left = Math.max(0, Math.ceil((q.until - Date.now() - clockOff) / 1000));
+  const tm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  c.classList.remove('hidden'); c.classList.toggle('late', left < 30); c.innerHTML = `${esc(q.kind === 'thief' ? `🚨 จับโจร ${q.name} · ${tm}` : `🐕 ตามหา น้อง${q.name} · ${tm}`)}<span class="chipX" data-x="dog">✕</span>`;
+  document.querySelectorAll('.dogcd').forEach(el => { el.textContent = tm; });
+}
+setInterval(paintDogChip, 500);
+const quitAsk = (txt, go) => popup(txt, [['ยกเลิกเลย', 'warn', go], ['ทำต่อ', 'good', () => { }]], 10000);
+$('#dogChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); const q = me?.dogq; if (q) quitAsk(q.kind === 'thief' ? `ยกเลิกเคสจับโจร "${esc(q.name)}"?` : `ยกเลิกเคสตามหาน้อง${esc(q.name)}?`, () => send({ t: 'questquit' })); }, true);
+$('#misChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); if (me?.case && !me.mis) return quitAsk('ส่งคดีนี้คืนผู้กอง? (คดีจะปิดไม่สำเร็จ)', () => send({ t: 'det', op: 'quit' })); const m = me?.mis; if (m) quitAsk(`ยกเลิกภารกิจ "${esc(m.title)}"?`, () => send({ t: 'mission', op: 'quit' })); }, true);
+$('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า`, [['ตกลง', 'good', () => { }]], 8000); };
+$('#topRight').appendChild($('#cbOn'));   /* 🟢 under the clock, top right (user-set 10 Dec) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
+$('#callChip').onclick = () => openPanel({ kind: 'phone', tab: 'call' });
+const CAREER_ICON = c => G?.careers[c]?.icon || '';
+

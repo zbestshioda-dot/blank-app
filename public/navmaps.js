@@ -1,0 +1,58 @@
+'use strict';
+// 🧭 navigation across maps (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ------------------------------------------------------------------ navigation across maps
+const GATE_TO = { field_in: 'field', town_from_field: 'town', temple_in: 'temple', town_from_temple: 'town', farm_in: 'farm', town_from_farm: 'town', housing_in: 'housing', town_from_housing: 'town', park_in: 'park', town_from_park: 'town' };
+function targetOf(key) {
+  if (key && typeof key === 'object') return key;
+  if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าวัด', area: 'town' };
+  if (key === 'nbwater') return { x: 72.2, y: 52.6, label: 'ริมทะเลสาบ (ยืนริมน้ำแล้วกดปุ่มใหญ่)', area: 'town' };   // 🌱 where a newcomer fishes: the lake edge they were born at (server D.NB_SPAWN) (the lake's own fishing spot)
+  if (key === 'lotto') return { x: LTS.x, y: LTS.y, label: 'คนขายลอตเตอรี่', area: 'town' };   // 🎫 walks round the fountain: aim at where he is now
+  if (key && key[0] === 'p' && /^p\d+$/.test(key)) { const p = P.get(+key.slice(1)); return p && { player: p.id, label: p.name }; }
+  const s = STN(key); return s && { x: s.x, y: s.y, label: s.label, area: s.area };
+}
+const CAREER_TARGET = { bartender: 'bar', monk: 'wat_pray', cashier: 'cstore', police: 'police', beggar: 'square', none: 'staff_fishing', office: 'office', farmer: 'coop', merchant: 'warehouse', doctor: 'hospital', rider: 'rider' };
+const QUEST_TARGET = { work: 'office', harvest: 'door_estate', fish: 'fishclub', buy: 'cstore3', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatb43.6', study: 'school' };
+const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? CAREER_TARGET[t.slice(4)] || G.careers?.[t.slice(4)]?.where : null);
+function nbStickHint() { if (nbMoved) return; $('#stick')?.classList.add('nbHint'); setTimeout(() => $('#stick')?.classList.remove('nbHint'), 25000); }
+function setGuide(key, quiet, auto) {
+  const g = targetOf(key); if (!g) return;
+  guide = g; autoNav = !!auto; autoPath = null;
+  if ((g.label === 'เจ้าหน้าที่' || g.label === window.tr?.('เจ้าหน้าที่')) && STAFF_AT[key]) g.label = STAFF_AT[key].short;
+  { const m0 = P.get(myId); if (m0 && !g.player && g.x != null && Math.hypot(m0.x - g.x, m0.y - g.y) < 1.6) { quiet = true; autoNav = false; g.here = 1; } }   // already there: no walking notice
+  if (!quiet) { toast(auto ? `กำลังเดินไป ${g.label} (ขยับจอยเพื่อหยุดเดินเอง)` : `นำทางไป ${g.label} — เดินตามลูกศรสีเหลือง (ยกเลิกได้ที่ปุ่มใต้สถานะ)`, '📍'); FX.play('notice'); }
+  paintNav(); placeLog();
+}
+// the next point to walk to: room exit -> gate to the right map -> building door -> target
+function nextHop(m, g) {
+  const curA = areaOf(m.x, m.y); if (!curA) return null;
+  let tgt = g;
+  if (g.player) { const p = P.get(g.player); if (!p) return null; tgt = { x: p.x, y: p.y, area: areaOf(p.x, p.y)?.id, label: p.name }; }
+  if (curA.id === tgt.area) return { ...tgt, final: true };
+  if (curA.rk === 'jail') return null;   // 🔒 no way out of the cell
+  if (curA.kind === 'room') { const sd = curA.floor > 1 && G.stations.find(s => s.type === 'hstair' && s.down && s.room === curA.id); return sd ? { x: sd.x, y: sd.y, label: sd.label, area: curA.id, st: sd.id } : { x: curA.exit.x, y: curA.exit.y - 1, label: 'ทางออก', area: curA.id }; }   // upper house floors have no exit: down the stairs first
+  const tMap = mapOf(tgt.area);
+  if (tMap !== curA.id) {
+    const gates = G.stations.filter(s => s.type === 'gate' && s.area === curA.id);
+    const gt = gates.find(s => GATE_TO[s.to] === tMap) || gates.find(s => GATE_TO[s.to] === 'town') || gates[0];
+    return gt && { x: gt.x, y: gt.y, label: gt.label, area: curA.id };
+  }
+  const room = AREA[tgt.area];
+  return room && { x: room.doorPt.x, y: room.doorPt.y + .3, label: tgt.label + ' (ประตู)', area: curA.id };
+}
+function drawGuide(X, Y, t) {
+  if (!guide) return;
+  const m = P.get(myId); if (!m) return;
+  const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
+  const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
+  if (tg.final && d < 2) { const here = guide.here; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีแดงเพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
+  const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 180) * 4;
+  ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);
+  ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(TS * .42, 0); ctx.lineTo(-TS * .24, -TS * .3); ctx.lineTo(-TS * .1, 0); ctx.lineTo(-TS * .24, TS * .3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  const gx = tg.x * TS + X, gy = tg.y * TS + Y;
+  ctx.strokeStyle = `rgba(255,201,77,${.55 + .45 * Math.sin(t / 160)})`; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(gx, gy + TS * .15, TS * 1.2, TS * .6, 0, 0, 7); ctx.stroke();
+  sign(`📍 ${tg.label} · ${Math.round(d)} ม.`, cx, cy + TS * 1.05, { size: TS * .3, bg: 'rgba(255,201,77,.95)', color: '#222' });
+}
+

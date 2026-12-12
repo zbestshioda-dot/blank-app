@@ -1,0 +1,94 @@
+'use strict';
+// 👆 tap-to-walk path finding (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ---- tap-to-walk: breadth-first path over free tiles of the current area, followed by the movement loop
+let autoPath = null, autoNav = false, autoT = 0;
+// walking by itself to a place picked on the map: one hop at a time (room exit → gate → door → place), using the doors on the way
+function autoGuide(m) {
+  const tg = nextHop(m, guide); if (!tg) { autoNav = false; return; }
+  const d = Math.hypot(tg.x - m.x, tg.y - m.y), t = performance.now();
+  if (tg.final) { if (d < 1.2) { autoNav = false; autoPath = null; const A0 = areaOf(m.x, m.y), dr = G.stations.find(s => s.type === 'door' && s.area === A0?.id && Math.hypot(s.x - tg.x, s.y - tg.y) < .6); if (dr) send({ t: 'enter', st: dr.id }); return; } }
+  else if (d < 1.1 && t > autoT) {                          // at a way point: go through it
+    autoT = t + 1600; autoPath = null;
+    const A = areaOf(m.x, m.y);
+    if (A?.kind === 'room') return tg.st ? doAct(tg.st, 'go') : send({ t: 'exit' });
+    const gt = G.stations.find(s => s.type === 'gate' && s.area === A?.id && Math.hypot(s.x - tg.x, s.y - tg.y) < .2);
+    if (gt) return doAct(gt.id, 'go');
+    const door = G.stations.find(s => s.type === 'door' && s.area === A?.id && Math.hypot(s.x - m.x, s.y - m.y) < s.r + .6);
+    if (door) return send({ t: 'enter', st: door.id });
+    return;
+  }
+  if (t < autoT) return;
+  if (!autoPath || Math.hypot(autoPath.tx - tg.x, autoPath.ty - tg.y) > .5) { walkTo(tg.x, tg.y); if (!autoPath) { autoNav = false; toast('เดินไปเองไม่ได้ ลองเดินเองตามลูกศร', '📍', false); } }
+}
+function walkTo(wx, wy) {
+  const m = P.get(myId), A = areaOf(m.x, m.y); if (!A || me.down) return;
+  const W = G.map.w, free = (x, y) => x >= A.x && y >= A.y && x < A.x + A.w && y < A.y + A.h && !blockedAt(x + .5, y + .5);
+  const sx = Math.floor(m.x), sy = Math.floor(m.y), gx = Math.floor(wx), gy = Math.floor(wy);
+  const prev = new Map([[sy * W + sx, -1]]), q = [[sx, sy]];
+  let best = sy * W + sx, bd = Math.hypot(sx - gx, sy - gy);
+  for (let qi = 0; qi < q.length && qi < 6000; qi++) {
+    const [x, y] = q[qi]; const dd = Math.hypot(x - gx, y - gy); if (dd < bd) { bd = dd; best = y * W + x; } if (!dd) break;
+    for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ex, ny = y + ey, k = ny * W + nx; if (!prev.has(k) && free(nx, ny)) { prev.set(k, y * W + x); q.push([nx, ny]); } }
+  }
+  const path = []; for (let k = best; k !== -1; k = prev.get(k)) path.push([k % W + .5, Math.floor(k / W) + .5]);
+  path.reverse(); path.shift();
+  // the last step goes to the exact spot you tapped when it is walkable
+  if (bd === 0 && !blockedAt(wx, wy)) path.push([wx, wy]);
+  if (!path.length) return;
+  autoPath = { pts: path, goal: path[path.length - 1], stuck: 0, tries: 0, tx: wx, ty: wy };
+  FX.ring(wx, wy, '#ffc94d', 450, .5);
+}
+// returns the direction to walk this frame (or null), and steers around anything that blocks the way
+function autoStep(m, dt) {
+  const ap = autoPath; if (!ap) return null;
+  // how far we move this frame: a fast car passes a waypoint in one frame, so "reached" must be at least one step
+  // (it used to be .12 tiles: the car overshot, turned back, overshot again — the shaking while driving home)
+  const rv = me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null, step = G.speed * (me.speedBase || me.speed || 1) * (rv ? rv.speed : running ? G.run.mul : 1) * dt;
+  while (ap.pts.length && Math.hypot(ap.pts[0][0] - m.x, ap.pts[0][1] - m.y) < Math.max(.12, step * 1.1)) ap.pts.shift();
+  // cut corners: head straight for a later waypoint when the way there is clear (smooth lines instead of tile zig-zags)
+  const clear = (x1, y1) => { const L = Math.hypot(x1 - m.x, y1 - m.y), n = Math.ceil(L / .2); for (let i = 1; i <= n; i++) { const x = m.x + (x1 - m.x) * i / n, y = m.y + (y1 - m.y) * i / n; if (blockedAt(x, y) || blockedAt(x + .3, y) || blockedAt(x - .3, y) || blockedAt(x, y + .3) || blockedAt(x, y - .3)) return false; } return true; };
+  for (let k = 0; k < 3 && ap.pts.length > 1 && clear(ap.pts[1][0], ap.pts[1][1]); k++) ap.pts.shift();
+  if (!ap.pts.length) { autoPath = null; return null; }
+  const [tx, ty] = ap.pts[0]; let dx = tx - m.x, dy = ty - m.y; const l = Math.hypot(dx, dy);
+  dx /= l; dy /= l;
+  if (ap.stuck > .35) {                 // not getting anywhere: turn aside, then plan the route again
+    if (++ap.tries > 4) { autoPath = null; toast('ไปต่อไม่ได้ มีอะไรขวางทางอยู่', '🚧', false); return null; }
+    ap.stuck = 0; const side = ap.tries % 2 ? 1 : -1; [dx, dy] = [-dy * side, dx * side]; ap.sideT = .25; ap.side = [dx, dy];
+    const g = [ap.tx, ap.ty]; setTimeout(() => { if (autoPath === ap) { walkTo(g[0], g[1]); if (autoPath) autoPath.tries = ap.tries; } }, 260);
+  }
+  if (ap.sideT > 0) { ap.sideT -= dt; [dx, dy] = ap.side; }
+  return [dx, dy];
+}
+// talk to the nearest person (player or townsfolk) within a few steps
+function nearestPerson(r = 3) {
+  const m = P.get(myId); if (!m) return null; const here = areaOf(m.x, m.y)?.id;
+  let best = null, bd = r;
+  for (const p of P.values()) {
+    if (!inMyDim(p) || p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
+    const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+// 💬 the big button talks to a townsperson standing right next to you (no need to tap them), unless a place is closer
+const TT = { p: null };
+function talkTarget() {
+  const m = P.get(myId); if (!m || me?.cast || me?.pass || driving() || swimming() || placing || picking) return null;
+  const here = areaOf(m.x, m.y)?.id; let best = null, bd = 2.3;
+  for (const p of P.values()) {
+    if (!p.npc || p.bot || p.zb || p.hg || p.id === myId || areaOf(p.x, p.y)?.id !== here) continue;
+    const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
+  }
+  if (!best || near && !(near.type === 'pier' && bd <= 1.3 || near.type === 'seat' && (bd <= 1.5 || bd < Math.hypot(near.x - m.x, near.y - m.y)))) return null;   // a counter, door, bed or job in reach always wins (it stole the button in shops and the hospital); by the water only someone right beside you
+  return best;
+}
+function talk() {
+  if (!G || !me) return;
+  FX.play('click');
+  // whoever is closest wins: a player or townsperson standing next to you comes before the staff behind the desk
+  const p = nearestPerson(3.5), m = P.get(myId), sf = near && STAFF_AT[near.id];
+  const pd = p ? Math.hypot(p.x - m.x, p.y - m.y) : 1e9, sd = sf ? Math.hypot(sf.x - m.x, sf.y - m.y) : 1e9;
+  if (p && pd <= sd + .4) return p.npc && !p.bot ? talkToTown(p) : openPanel({ kind: 'player', pid: p.id });
+  if (sf) return onAction();
+  toast('ไม่มีใครอยู่ใกล้ๆ เดินเข้าไปใกล้คนที่อยากคุยก่อน', '💬', false);
+}
+

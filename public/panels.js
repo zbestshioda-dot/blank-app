@@ -1,0 +1,257 @@
+'use strict';
+// 🗂️ panels (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ------------------------------------------------------------------ panels
+let panelOpenT = 0;
+function openPanel(p) {
+  if (me?.career === 'shaman' && (p.kind === 'staff' && STN(p.st)?.career !== 'fishing' || p.kind === 'player' && P.get(p.pid)?.npc)) {   // 🧿 nobody dares talk to a shaman
+    const o = p.kind === 'player' ? P.get(p.pid) : STAFF_AT[p.st]; return toast(`😨 ${o?.short || o?.name || 'NPC'} ตัวสั่น ไม่กล้าคุยกับหมอผี...`, '🧿', false);
+  }
+  if (document.activeElement?.id === 'pFindQ') document.activeElement.blur();   // a new menu starts with an empty search
+  if (p.kind === 'chat') p.sig = 'x';
+  if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
+  if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
+  if (!panel) FX.play('open');
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
+  if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
+}
+function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = TRYX = null; tryPrev(); $('#panel').classList.add('hidden'); }
+// 👗 fashion shop: try an outfit on your own in-world character (client-only, no server state). Tap again / buy / close to revert.
+function tryOnToggle(id, root) {
+  if (!G?.outfitDefs?.[id]) return;
+  TRYON = (TRYON && TRYON.of === id) ? null : { of: id, dye: 0 };
+  FX.play('click');
+  (root || document).querySelectorAll('.look.trying').forEach(e => e.classList.remove('trying'));
+  if (TRYON) { try { (root || document).querySelector(`canvas[data-try="${CSS.escape(id)}"]`)?.closest('.look')?.classList.add('trying'); } catch { }
+    toast(`👗 กำลังลองชุด "${ofName(G.outfitDefs[id]) || id}" — ดูตัวอย่างด้านบน · แตะชุดเดิมเพื่อยกเลิก`, '👀');
+  } else toast('↩️ เลิกลองชุด กลับไปชุดเดิม', '👚');
+  tryPrev();
+}
+// 🚗🛋️ tap a car / paint colour / furniture picture: preview it with my character (client-only, like the outfit try-on)
+function tryXToggle(x, c, root) {
+  const same = TRYX && JSON.stringify(TRYX) === JSON.stringify(x); TRYON = null; TRYX = same ? null : x; FX.play('click');
+  (root || document).querySelectorAll('.look.trying').forEach(e => e.classList.remove('trying'));
+  if (TRYX) { c?.closest('.look')?.classList.add('trying'); toast('ดูตัวอย่างด้านบน · แตะรูปเดิมอีกครั้งเพื่อปิด', '👀'); }
+  tryPrev();
+}
+function drawTryX(g, W, H, step) {
+  const me0 = { ...(P.get(myId) || {}), id: -1, g: me.gender, lk: me.look || {}, ps: 0, pt: 0, whlT: 0, pose: '' };
+  if (TRYX.car) {
+    const v = G.shop.vehicles[TRYX.car], sp = vehSpr(TRYX.car, 'side'); if (!v || !sp) return;
+    const T = Math.min(56, (W - 30) / (sp[2] / atlas.tile * (VEH_SCALE[TRYX.car] || 1)), (H - 70) / (sp[3] / atlas.tile * (VEH_SCALE[TRYX.car] || 1)));
+    const oc = ctx, ot = TS; ctx = g; TS = T; VEH_HUE = TRYX.hue || 0;
+    try { drawRide({ ...me0, veh: TRYX.car }, v, W / 2, H - 22 + (v.kind === 'heli' ? T * 1.2 : 0), T * 1.55 / CH_ATLAS.h, 'side', 'left'); } finally { ctx = oc; TS = ot; VEH_HUE = 0; }
+  } else if (TRYX.furn) {
+    const sp = atlas?.sprites?.[furnSpr(TRYX.furn)]; if (!sp) return;
+    const wT = sp[2] / atlas.tile, hT = sp[3] / atlas.tile, T = Math.min(48, (W - 80) / wT, (H - 30) / Math.max(hT, 1.7)), fw = wT * T, fh = hT * T, fx = W - 14 - fw;
+    g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], fx, H - 20 - fh, fw, fh);
+    drawCharTo(g, me0, Math.min(fx - 22, W * .3), H - 20, T * 1.55 / CH_ATLAS.h, 'front', 0);
+  }
+}
+// 👗 the shop sheet covers the in-world character, so show a floating live preview of my own character wearing the outfit being tried on
+let tryPrevRAF = 0;
+function tryPrev() {
+  let el = document.getElementById('tryPrev');
+  if (!(TRYON || TRYX) || !me) { if (el) el.remove(); if (tryPrevRAF) { cancelAnimationFrame(tryPrevRAF); tryPrevRAF = 0; } return; }
+  if (!el) { el = document.createElement('canvas'); el.id = 'tryPrev'; document.body.appendChild(el); }
+  const ew = TRYX ? 260 : 160, eh = TRYX ? 180 : 200; if (el.width !== ew || el.height !== eh) { el.width = ew; el.height = eh; }
+  if (tryPrevRAF) { cancelAnimationFrame(tryPrevRAF); tryPrevRAF = 0; }
+  const g = el.getContext('2d');
+  (function draw(t) {
+    if (!(TRYON || TRYX) || !me || !document.getElementById('tryPrev')) { tryPrevRAF = 0; return; }
+    tryPrevRAF = requestAnimationFrame(draw);
+    const W = el.width, H = el.height; g.clearRect(0, 0, W, H);
+    const gr = g.createRadialGradient(W / 2, H * .55, 8, W / 2, H * .55, W * .6); gr.addColorStop(0, 'rgba(255,236,170,.6)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const rw = TRYX ? W * .42 : 42;
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(W / 2, H - 18, rw, 10, 0, 0, 7); g.fill();
+    g.fillStyle = '#e9c98a'; g.beginPath(); g.ellipse(W / 2, H - 21, rw - 3, 8, 0, 0, 7); g.fill(); g.strokeStyle = '#a9742f'; g.lineWidth = 2; g.stroke();
+    if (!chImg || !CH_ATLAS) return;
+    const step = Math.floor(t / 150) % 4, bob = Math.abs(Math.sin(t / 150 * Math.PI / 2)) * 1.5;
+    if (TRYX) { if (atlasImg) drawTryX(g, W, H, step); return; }
+    drawCharTo(g, { g: me.gender, lk: me.look || {}, of: TRYON.of }, W / 2, H - 22 - bob, 165 / CH_ATLAS.h, 'front', step);
+  })(performance.now());
+}
+// phones: when the keyboard closes the browser can leave the whole page pushed up; put it back
+addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) { if (scrollY || document.documentElement.scrollTop) scrollTo(0, 0); } }, 80));
+// a finger on the panel (tap or scroll): hold redraws until it lifts, so taps are not lost and lists do not jump back
+let panelTouchT = 0; let armed = null;   // the pricey button waiting for its confirming second tap
+addEventListener('pointerdown', e => { if (e.target.closest?.('#panel')) panelTouchT = Infinity; }, true);
+let panelLate = false;   // an update arrived while a finger was on the panel: draw it as soon as the finger lifts (it used to be dropped → stale shop cards)
+addEventListener('click', e => { if (panelTouchT !== Infinity && e.target.closest?.('#panel')) { panelTouchT = performance.now() + 40; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 50); } });   // the tap's click already ran: show its result now, not 450 ms later (equip/buy felt slow)
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (panelTouchT === Infinity) { panelTouchT = performance.now() + 450; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 470); } }, true);
+const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
+function refreshPanel(force) {
+  if (!panel || !me) return;
+  if (panel.kind === 'lbook' && performance.now() < lbHoldT) { clearTimeout(lbLate); lbLate = setTimeout(() => refreshPanel(), lbHoldT - performance.now() + 30); return; }   // 📖 don't redraw under a cover / page that is still moving
+  if (!force && performance.now() < panelTouchT) { panelLate = true; return; }
+  panelLate = false;
+  let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
+  if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
+  if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
+  const stf = panel.st && STAFF_AT[panel.st];
+  if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
+  if (!force && html === panelSig) return;
+  const ae = document.activeElement;
+  if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
+  panelSig = html;
+  const body = $('#panelBody'); const keep = ae && body.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
+  const scroll = body.parentElement.scrollTop;
+  const keepSc = [...body.querySelectorAll('*')].filter(e => e.scrollTop > 0 || e.scrollLeft > 0).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
+  const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
+  const dK = t => (t || '').replace(/[^\p{L}\p{M}\p{N}]/gu, ''), openD = [...body.querySelectorAll('details[open] > summary')].map(e => dK(e.textContent));   // emoji may turn into icons after drawing: compare letters only   // sections the player opened stay open (they used to snap shut on every refresh)
+  body.innerHTML = html; bindPanel(body); panelFind(body);
+  if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(dK(sm.textContent)) || openD.includes(dK(window.tr?.(sm.textContent.trim())))) sm.parentElement.open = true;
+  body.parentElement.scrollTop = scroll;
+  for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
+  for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
+  if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }
+  if (panel.kind === 'tpass' && !keepSc.length) { const sc = body.querySelector('.vpScroll'), c = sc?.querySelector('.vpCol:not(.on)') || sc?.lastElementChild; if (c) sc.scrollLeft = c.offsetLeft - sc.offsetLeft - 60; }
+  for (const id of ['chatMsgs', 'callMsgs']) { const cm = document.getElementById(id); if (cm) cm.scrollTop = cm.scrollHeight; }
+}
+// 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
+const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
+function panelFind(body) {
+  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch')) return;   // the bag has its own search box
+  const all = [...body.querySelectorAll(PF_SEL)];
+  if (all.length < 12) return;
+  const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
+  const w = document.createElement('div'); w.className = 'pFind';
+  w.innerHTML = '<input id="pFindQ" type="search" placeholder="🔍 ค้นหาชื่อ..." autocomplete="off" enterkeyhint="search"><span class="pfN"></span>';
+  top.before(w);
+  const inp = w.firstChild, n = w.lastChild;
+  const run = () => {
+    const q = (panel._q = inp.value).trim().toLowerCase(); let hit = 0;
+    for (const e of all) { const ok = !q || e.textContent.toLowerCase().includes(q); e.classList.toggle('pfHide', !ok); if (ok) hit++; }
+    body.querySelectorAll('.bagSlots .bslot.empty').forEach(e => e.classList.toggle('pfHide', !!q));
+    n.textContent = q ? (hit ? `เจอ ${hit}` : 'ไม่เจอ') : '';
+  };
+  inp.value = panel._q || ''; inp.oninput = run; run();
+}
+function bindStocks(root) {
+  const qi = root.querySelector('#skQty');   // the typed amount is kept in the panel state, so a refresh (price tick, money change) no longer snaps it back
+  if (qi) qi.oninput = () => { if (panel) panel.skq = qi.value; const c = root.querySelector('#skCost'), q = Math.floor(+qi.value || 0); if (c && q > 0) c.innerHTML = skCostTxt(q, +qi.dataset.price); };
+  root.querySelectorAll('canvas[data-spark]').forEach(drawSpark);
+  root.querySelectorAll('canvas[data-chart]').forEach(c => { drawStockChart(c); const hv = e => { const r = c.getBoundingClientRect(); drawStockChart(c, e.clientX - r.left); }; c.onpointermove = hv; c.onpointerdown = hv; c.onpointerleave = () => drawStockChart(c); });
+}
+function zoomPic(src) {   // a player's photo, big
+  document.querySelector('.howTo')?.remove();
+  const d = document.createElement('div'); d.className = 'howTo'; d.innerHTML = `<div class="howCard" style="text-align:center"><img src="${src}" alt="" style="display:block;width:min(78vw,420px);max-height:62vh;object-fit:contain;border-radius:14px;margin:0 auto 10px;background:#e9d4ad"><button type="button" class="primary">ปิด</button></div>`;
+  d.onclick = () => d.remove(); document.body.appendChild(d);
+}
+// LifeBook: the town's blue social app — ideas (and bug reports), friends and jobs in one place
+const lbUnread = () => (me?.lbn || []).filter(x => x.t > (me.lbnSeen || 0)).length;
+function friendSeenTxt(t) {
+  if (!t || !Number.isFinite(t)) return 'ออฟไลน์';
+  const m = Math.max(0, Math.floor((Date.now() + (clockOff || 0) - t) / 60e3));
+  if (m < 1) return 'ออฟไลน์ · เมื่อกี้';
+  if (m < 60) return `ออฟไลน์ · ${m} นาทีที่แล้ว`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `ออฟไลน์ · ${h} ชม.ที่แล้ว`;
+  return `ออฟไลน์ · ${Math.floor(h / 24)} วันที่แล้ว`;
+}
+function lbNotiHtml() {
+  const L = me.lbn || [], seen = me.lbnSeen || 0, ago = t => { const m = Math.max(0, Math.round((Date.now() + clockOff - t) / 60e3)); return m < 1 ? 'เมื่อกี้' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.floor(m / 60)} ชม.ที่แล้ว` : `${Math.floor(m / 1440)} วันที่แล้ว`; };
+  return `<h2>🔔 แจ้งเตือน</h2>${pushState() !== 'on' ? `<div class="jobbox">📲 อยากรู้ทันทีแม้ไม่ได้เปิดเกม? ${B('🔔 เปิดแจ้งเตือนบนมือถือ', { fn: 'pushOn' }, 'primary')}</div>` : ''}${L.length ? `<div class="list">${L.map(x => `<div class="item lbN ${x.t > seen ? 'new' : ''}"><div class="em">${x.ic}</div><div class="nm" style="font-weight:400">${esc(x.text)}<small>${ago(x.t)}</small></div></div>`).join('')}</div>` : '<div class="sub">ยังไม่มีแจ้งเตือน · มีคนถูกใจ/คอมเมนต์โพสต์ เพื่อนโพสต์ใหม่ หรือมีคนซื้อของที่คุณวางขาย จะเด้งมาที่นี่</div>'}`;
+}
+function socHead(k) {
+  const t = (l, kk, on) => `<button class="${on ? 'on' : ''}" data-m='{"fn":"social","k":"${kk}"}'>${l}</button>`;
+  const sub = k === 'ideas' || k === 'bug' || k === 'gidea' || k === 'grev' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}${t('⭐ รีวิวเกม', 'grev', k === 'grev')}<button data-m='{"fn":"fbGroup"}'>👥 กลุ่มเฟสบุ๊ค</button></div>` : '';
+  const grp = k === 'career' ? `<div class="fbGrp"><b>💼 กลุ่มหางาน Lifetown</b><small>🌐 กลุ่มสาธารณะ · เลือกอาชีพที่ใช่ แล้วไปสมัครที่สถานที่ทำงานได้เลย</small></div>` : '';
+  return `<div class="socHead"><b>lifebook</b><small>โซเชียลของ Lifetown</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea' || k === 'grev')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
+}
+const fbInfo = new Map();   // 📘 lifebook profile cards by post id
+const DETX = new Set();   // 🕵️ suspects crossed out on the case board (this device only)
+const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas (data-of = outfit id, data-og = gender)
+    const sh = OUTFIT_SHEET[c.dataset.of], fs = sh && (c.dataset.og || me.gender) === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
+    if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }   // its outfit sheet is still loading: draw it once it is there
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
+  });
+function bindPanel(root) {
+  // 🛍️ a list of things to buy shows as a grid of cards (mail, contacts and other lists stay as rows)
+  root.querySelectorAll('.list').forEach(l => { const its = [...l.children].filter(c => c.classList.contains('item'));
+    if (its.length >= 2 && its.every(it => [...it.querySelectorAll('button')].some(b => /"a":"(buy|rod)"/.test(b.dataset.m || '')))) l.classList.add('shop'); });
+  // 🛒 shop grids (farm-sim style): tap a card to pick it, then buy from the bar at the bottom with − / + quantity
+  root.querySelectorAll('.list.shop').forEach(l => {
+    const its = [...l.children].filter(c => c.classList.contains('item')), mOf = b => { try { return JSON.parse(b.dataset.m); } catch { return {}; } };
+    const keyOf = (it, i) => { const b = it.querySelector('[data-m]'), m = b ? mOf(b) : {}; return String(m.item ?? m.id ?? m.k ?? i); };
+    l.classList.add('picker'); let sel = null;
+    its.forEach((it, i) => { const b0 = it.querySelector('[data-m]'); if (!b0) return; const k = keyOf(it, i);
+      const tag = document.createElement('div'); tag.className = 'pTag'; tag.textContent = b0.textContent.trim(); it.append(tag); if (b0.disabled) it.classList.add('no');
+      if (panel?.pick === k) { sel = it; it.classList.add('sel'); }
+      it.onclick = () => { if (!panel || panel.pick === k) return; FX.play('click'); panel.pick = k; panel.pq = 1; refreshPanel(true); }; });
+    const dock = document.createElement('div'); dock.className = 'pDock';
+    if (!sel) { dock.classList.add('hint'); dock.innerHTML = '<div class="pHint">👆 แตะสินค้าเพื่อดูรายละเอียดและซื้อ</div>'; l.after(dock); return; }
+    const q = clamp(panel.pq || 1, 1, 10), bs = [...sel.querySelectorAll('[data-m]')].map(b => [b, mOf(b)]);
+    const hasQ = bs.some(([, m]) => m.qty !== undefined), acts = bs.filter(([, m]) => !(m.qty > 1 && bs.some(([, o]) => o.a === m.a && o.qty === 1)));
+    const nm = sel.querySelector('.nm');
+    dock.innerHTML = `<div class="pInfo"><div class="em">${sel.querySelector('.em')?.innerHTML || ''}</div><div class="nm">${nm ? nm.innerHTML : ''}</div></div>`
+      + (hasQ ? `<div class="pQty"><button data-pq="-1"${q <= 1 ? ' disabled' : ''}>−</button><b>${q}</b><button data-pq="1"${q >= 10 ? ' disabled' : ''}>+</button></div>` : '') + '<div class="pActs"></div>';
+    for (const [b, m] of acts) { const c = b.cloneNode(true); c.className = (b.className + ' pAct').trim();
+      if (m.qty !== undefined) { m.qty = q; c.dataset.m = JSON.stringify(m); const mm = /([\d,]+)\s?LC/.exec(b.textContent);
+        if (mm) { const tot = +mm[1].replace(/,/g, '') * q, bare = /^[\d,]+\s?LC$/.test(b.textContent.trim());
+          c.innerHTML = bare ? `🛒 ซื้อ${q > 1 ? ` ×${q}` : ''} · ${money(tot)}` : b.innerHTML.replace(mm[0], q > 1 ? `×${q} · ${money(tot)}` : mm[0]); if (q > 1) c.disabled = tot > me.money; } else if (q > 1) c.innerHTML += ` ×${q}`; }
+      dock.querySelector('.pActs').append(c); }
+    dock.querySelectorAll('[data-pq]').forEach(x => x.onclick = () => { panel.pq = clamp(q + +x.dataset.pq, 1, 10); FX.play('click'); refreshPanel(true); });
+    l.after(dock);
+  });
+  bindStocks(root); bindWall(root); bindPay(root);
+  { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
+  // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
+  if (panel?.st) { const d = root.querySelector('h2 ~ .sub'); if (d && d.scrollHeight > parseFloat(getComputedStyle(d).lineHeight) * (innerWidth > innerHeight && innerHeight <= 520 ? 1.6 : 2.6)) {
+    const more = document.createElement('span'); more.className = 'subMore'; d.classList.add('fold'); d.after(more);
+    const show = () => { d.classList.toggle('open', !!panel?.subOpen); more.textContent = panel?.subOpen ? 'ย่อ ▴' : 'อ่านต่อ ▾'; };
+    d.onclick = more.onclick = () => { if (panel) { panel.subOpen = !panel.subOpen; show(); } }; show(); } }
+  root.querySelectorAll('[data-detx]').forEach(b => b.onclick = () => { const i = +b.dataset.detx; DETX.has(i) ? DETX.delete(i) : DETX.add(i); FX.play('click'); refreshPanel(); });
+  root.querySelectorAll('[data-detnav]').forEach(b => b.onclick = () => { const [x, y] = b.dataset.detnav.split(',').map(Number); closePanel(); guide = { x, y, area: 'town', label: b.dataset.label, mis: 1 }; autoNav = false; paintNav(); toast(`นำทางไป ${b.dataset.label} — เดินตามลูกศร`, '📍', false); });
+  root.querySelectorAll('[data-detacc]').forEach(b => b.onclick = () => { const q = me.case?.sus[+b.dataset.detacc]; if (q) popup(`👉 ชี้ตัว <b>${esc(q.name)}</b> เป็นคนร้าย?<br><small>ถ้าผิด คนร้ายตัวจริงจะหนีไป</small>`, [['👉 ชี้ตัวเลย', 'warn', () => { DETX.clear(); closePanel(); send({ t: 'det', op: 'accuse', i: +b.dataset.detacc }); }], ['ยังก่อน', 'good', () => { }]], 15000); });
+  root.querySelectorAll('img.phZoom').forEach(i => { i.style.cursor = 'zoom-in'; i.onclick = () => zoomPic(i.src); });
+  { const ti = root.querySelector('#tipIn'); if (ti) ti.oninput = () => { if (panel) panel.tip = Math.max(0, Math.min(500, Math.floor(+ti.value) || 0)); }; }   // keep the tip through panel redraws
+  if (root.closest?.('#panel.sp') || $('#panel')?.classList.contains('sp')) root.querySelectorAll('.setRow button, .srow button').forEach(b => { const t = b.textContent.trim(); if (!/^(เปิด|ปิด)(อยู่)?$/.test(t)) return; b.classList.add('tgl'); b.classList.toggle('on', t.startsWith('เปิด')); b.textContent = t.startsWith('เปิด') ? 'เปิด' : 'ปิด'; });   // ⚙️ on/off buttons become switches
+  root.querySelectorAll('[data-m]').forEach(b => { b.onpointerdown = () => { b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 260); }; });   // pressed look at once, before the server answers
+  root.querySelectorAll('.look:not(.dcard)').forEach(c => {         // shop cards: a tap anywhere on the card presses its only button (the buttons are small on phones)
+    const bs = [...c.querySelectorAll('[data-m]')]; if (bs.length !== 1 || bs[0].disabled) return;
+    c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m]')) bs[0].click(); };
+  });
+  // 💸 pricey buttons (10,000 LC+ or 💎50+; 💎 is a pixel-icon span, read its aria-label) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
+  const bigCost = b => { const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
+  root.querySelectorAll('[data-m]').forEach(b => { if (armed && armed.m === b.dataset.m && Date.now() < armed.until) { b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ'; } });
+  root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    if (performance.now() - panelOpenT < 300 || Date.now() - hamDragged < 400) return;   // (or the tap that ended an icon drag)      // the tap that opened this panel must not also press a button in it
+    if (bigCost(b) || b.dataset.lbl) {
+      if (!(armed && armed.m === b.dataset.m && Date.now() < armed.until)) {
+        armed = { m: b.dataset.m, until: Date.now() + 4000 }; FX.play('click');
+        root.querySelectorAll('[data-lbl]').forEach(o => { o.innerHTML = o.dataset.lbl; delete o.dataset.lbl; });
+        b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ';
+        setTimeout(() => { if (b.dataset.lbl && (!armed || armed.m !== b.dataset.m || Date.now() >= armed.until)) { b.innerHTML = b.dataset.lbl; delete b.dataset.lbl; } }, 4100);
+        return;
+      }
+      armed = null;
+    }
+    FX.play('click');
+    const m = JSON.parse(b.dataset.m);
+    if (m.fn) return FN[m.fn](m, root);
+    if (m.t === 'act' && m.a === 'outfit' || m.t === 'vpaint') { TRYON = TRYX = null; tryPrev(); }   // 👗 bought / wore it: show the real outfit, not the try-on
+    send(m);
+  });
+  if (root.querySelector('.bagSlots')) bagDrag(root);
+  const gs = root.querySelector('#godSpd');
+  if (gs) { gs.oninput = () => { $('#godSpdV').textContent = (+gs.value).toFixed(1); }; gs.onchange = () => send({ t: 'god', op: 'speed', v: +gs.value }); }
+  const f = root.querySelector('#chatForm'); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); if (!i.value.trim()) return; const ch = chatTab === 'all' ? 'world' : chatTab; if (!worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; };
+  const cf = root.querySelector('#callForm'); if (cf) cf.onsubmit = e => { e.preventDefault(); const i = $('#callIn'); if (i.value.trim()) send({ t: 'call_msg', text: i.value }); i.value = ''; };
+  root.querySelectorAll('[data-staff]').forEach(c => whenChars(() => {
+    const n = STAFF.find(x => x.id === c.dataset.staff) || STAFF.find(x => x.career === c.dataset.staff); if (!n) return;
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, n, 24, 98, 100 / CH_ATLAS.h, 'front', 0);
+  }));
+  root.querySelectorAll('[data-look]').forEach(c => whenChars(() => {
+    const [cat, id] = c.dataset.look.split(':'), lk = { ...(me.look || {}), [cat]: id }, g = c.getContext('2d');
+    drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
+  }));
+  bindSpr(root);
+  root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
+  if (root.querySelector('canvas[data-pp]')) ppStart();
+  root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
+  root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
+  root.querySelectorAll('[data-of]').forEach(drawOfCv);
+  root.querySelectorAll('canvas[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
+  root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character
+  const ms = root.querySelector('#mSearch'); if (ms) ms.oninput = () => { panel.q = ms.value; refreshPanel(true); }; const mq = root.querySelector('#mqIn'); if (mq) mq.oninput = () => { panel.mq = mq.value; refreshPanel(true); };
+}

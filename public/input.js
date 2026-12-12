@@ -1,0 +1,223 @@
+'use strict';
+// 🎮 input (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ------------------------------------------------------------------ input
+const keys = {};
+let joy = null;
+// 🕹️ fixed joystick (setting, on by default): the stick stays at the bottom-left; only a touch on it moves you
+let JOYFIX = true; try { const v = localStorage.getItem('lt_joyfix'); if (v !== null) JOYFIX = v === '1'; } catch { }
+const JOY_R = 50;
+function joyHome() { const st = $('#stick'); if (!st) return null; const r = st.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function joyFixShow() { const st = $('#stick'); if (!st) return; const on = JOYFIX && TOUCH_UI && !!G; document.body.classList.toggle('joyfix', on); st.style.left = st.style.top = ''; st.style.display = on ? 'block' : 'none'; st.firstElementChild.style.transform = ''; }
+// letter keys by their position, so WASD / E / space work with a Thai keyboard layout too
+// some keyboards/IMEs send no e.code, only the Thai character: map the Thai Kedmanee keys back to their letters
+const TH_KEY = { 'ไ': 'w', 'ฟ': 'a', 'ห': 's', 'ก': 'd', 'ำ': 'e', 'ิ': 'b', 'ร': 'i', 'ท': 'm', 'ๆ': 'q', '้': 'h', 'ย': 'p', 'พ': 'r', 'ด': 'f', 'แ': 'c', 'ะ': 't', '"': 'w', 'ฤ': 'a', 'ฆ': 's', 'ฏ': 'd', 'ฎ': 'e' };
+const K = e => /^Key[A-Z]$/.test(e.code || '') ? e.code.slice(3).toLowerCase() : e.code === 'Space' ? ' ' : TH_KEY[e.key] || e.key || '';
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) { if (K(e) === 'Escape') e.target.blur(); return; }
+  keys[K(e).toLowerCase()] = true;
+  if (!G) return;
+  if (K(e) === 'e' || K(e) === ' ') { e.preventDefault(); if (FG) { if (!e.repeat) fightPress(); reelHold = true; return; } if (!e.repeat) onAction(); }
+  if (K(e) === 'Enter' && !panel) { e.preventDefault(); openChatBox(); }
+  if (K(e) === 'Escape') { closePanel(); }
+  if (K(e) === 'b' || K(e) === 'i') openPanel({ kind: 'bag' });
+  if (K(e) === 'm') { if ($('#mapView').classList.contains('hidden')) { mapZoom = 1; openMap(); } else $('#mapX').click(); }
+  if (K(e) === 'q') openPanel({ kind: 'quests' });
+  if (K(e) === 'h' || K(e) === '?') openPanel({ kind: 'keys' });
+  if (K(e) === 'v') $('#eyeBtn')?.click();   // 👁️ hide / show every button (photo mode)
+  if (K(e) === 'p') openPanel({ kind: 'phone' });
+  if (K(e) === 'r') $('#restBtn').click();
+  if (K(e) === 'f') talk();
+  if (K(e) === 'Shift' && !running) { shiftRun = true; setRun(true); }
+  if (K(e) === 'c' || K(e) === 't' || K(e) === 'Enter' && panel) { e.preventDefault(); openChatBox(); }
+});
+addEventListener('keyup', e => { keys[K(e).toLowerCase()] = false; if (K(e) === 'e' || K(e) === ' ') reelHold = false; if (K(e) === 'Shift' && shiftRun) { shiftRun = false; setRun(false); } });
+const keysUp = () => { for (const k in keys) keys[k] = false; };
+addEventListener('blur', keysUp);
+document.addEventListener('visibilitychange', keysUp);
+document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) keysUp(); });
+document.addEventListener('focusout', keysUp);
+
+const cv = $('#cv'), mainCtx = cv.getContext('2d'); let ctx = mainCtx;   // ctx is swapped to an offscreen canvas while ground chunks are baked
+// 🔤 bitmap text: every canvas text uses Itim (the UI font), and on the town canvas each text is turned into a picture once
+// and reused (same look on every phone, cheaper than drawing letters every frame). Emoji keep their own font.
+const TXT = new Map(), TXT_SEEN = new Map();
+(() => {
+  const P = CanvasRenderingContext2D.prototype, fd = Object.getOwnPropertyDescriptor(P, 'font'), fm = new Map();
+  Object.defineProperty(P, 'font', { configurable: true, get: fd.get, set(v) {
+    let f = fm.get(v); if (f === undefined) { f = /sans-serif|monospace/.test(v) && !/Emoji|ItimUI/.test(v) ? String(v).replace(/(\d(?:\.\d+)?px\s+)/, "$1'ItimUI',") : v; if (fm.size < 500) fm.set(v, f); }
+    fd.set.call(this, f);
+  } });
+  try { document.fonts.load("16px 'ItimUI'", 'กa').then(() => TXT.clear()); document.fonts.addEventListener('loadingdone', () => TXT.clear()); } catch { }
+  const nFill = P.fillText, nStroke = P.strokeText, tmp = document.createElement('canvas').getContext('2d');
+  const draw = (c, stroke, s, x, y, mw) => {
+    const st = stroke ? c.strokeStyle : c.fillStyle;
+    if (typeof st !== 'string' || s === '' || s == null || mw !== undefined) return false;
+    const m = c.getTransform(), sc = Math.round(Math.hypot(m.a, m.b) * 20) / 20; if (!sc) return false;
+    const k = `${stroke ? 's' + c.lineWidth + c.lineJoin : 'f'}|${c.font}|${st}|${c.textAlign}|${c.textBaseline}|${sc}|${s}`;
+    let im = TXT.get(k);
+    if (!im) {
+      const n = (TXT_SEEN.get(k) || 0) + 1; if (n < 2) { if (TXT_SEEN.size > 3000) TXT_SEEN.clear(); TXT_SEEN.set(k, n); return false; }   // texts that change every frame stay live
+      TXT_SEEN.delete(k);
+      tmp.font = c.font; tmp.textAlign = c.textAlign; tmp.textBaseline = c.textBaseline; const t = tmp.measureText(s);
+      const pad = 2 + (stroke ? c.lineWidth / 2 : 0), l = t.actualBoundingBoxLeft + pad, a = t.actualBoundingBoxAscent + pad;
+      const w = l + t.actualBoundingBoxRight + pad, h = a + t.actualBoundingBoxDescent + pad; if (!(w > 0 && h > 0) || w * sc > 4096) return false;
+      im = document.createElement('canvas'); im.width = Math.ceil(w * sc); im.height = Math.ceil(h * sc); im.l = l; im.a = a; im.w = w; im.h = h;
+      const g = im.getContext('2d'); g.scale(sc, sc); g.font = c.font; g.textAlign = c.textAlign; g.textBaseline = c.textBaseline;
+      if (stroke) { g.strokeStyle = st; g.lineWidth = c.lineWidth; g.lineJoin = c.lineJoin; nStroke.call(g, s, l, a); } else { g.fillStyle = st; nFill.call(g, s, l, a); }
+      if (TXT.size > 800) TXT.delete(TXT.keys().next().value);
+      TXT.set(k, im);
+    }
+    const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; c.drawImage(im, x - im.l, y - im.a, im.w, im.h); c.imageSmoothingEnabled = sm;
+    return true;
+  };
+  mainCtx.fillText = function (s, x, y, mw) { if (!draw(this, false, s, x, y, mw)) nFill.apply(this, arguments); };
+  mainCtx.strokeText = function (s, x, y, mw) { if (!draw(this, true, s, x, y, mw)) nStroke.apply(this, arguments); };
+})();
+let TS = 40, VW = 0, VH = 0, DPR = 1;
+// battery saver (on by default on phones): 30 frames a second, a lighter canvas, no cast shadows, a slower minimap. Phones ran hot at 60 fps.
+let ECO = TOUCH_UI; try { const v = localStorage.getItem('lt_eco'); if (v !== null) ECO = v === '1'; } catch { }
+let FPS_CAP = 0; try { FPS_CAP = +localStorage.getItem('lt_fps') || 0; } catch { }   // 🎞️ frame-rate lock: 0 auto, 30, 60
+// the mouse wheel zooms the town in and out (computers); kept between visits
+let zoomMul = 1; try { zoomMul = clamp(+localStorage.getItem('lt_zoom') || 1, .7, 1.6); } catch { }
+// 📱 sharpness: phones draw at 2x too (1.5x was stretched ~2x by the browser: everything looked soft); a phone that
+// can't keep ~22 fps at 2x drops to 1.5x by itself and remembers it
+let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow2') === '1'; localStorage.removeItem('lt_dprlow'); } catch { }
+// battery saver level 2 (only phones that are still slow after the 1.5x step): no light shafts, mist, fireflies, birds or
+// lamp flicker. Shadows, the day/night sky and the night lights stay: they are cheap pictures now. Remembered per phone.
+let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
+if (TOUCH_UI && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4)) FX_LOW = true;   // 📱 weak phone (≤4 GB / ≤4 cores): no mist, fog, fireflies, sparkles, petals from the start
+let dwN = 0, dwS = 0;
+// 🖼️ light pictures (computers too, 8 Dec): the phone's half-size atlas (~23 MB on the graphics card instead of ~90 MB);
+// buildings, props and cars still come sharp from their own files (assets/bld/). Laptops stuttered on the full one.
+// ⚙️ → 🖼️ turns it off (takes a reload). Remembered per browser.
+let LITE = true; try { LITE = localStorage.getItem('lt_lite') !== '0'; } catch { }
+function dprWatch(dt) {
+  if (!ECO || FX_LOW || document.hidden || performance.now() < 10e3) return;
+  const step1 = !DPR_LOW && DPR > 1.5;
+  dwN++; dwS += dt; if (dwS < (step1 ? 3.5 : 6)) return;
+  const fps = dwN / dwS; dwN = dwS = 0;
+  if (step1) { if (fps < 22 && performance.now() > 2e4) { DPR_LOW = true; try { localStorage.setItem('lt_dprlow2', '1'); } catch { } resize(); } return; }
+  if (fps < 22 && performance.now() > 18e3) { FX_LOW = true; try { localStorage.setItem('lt_fxlow', '1'); } catch { } }
+}
+let cvNew = false;   // canvas just resized (cleared): draw it this frame even in battery saver, or Android flashes black/white
+function resize() {
+  DPR = Math.min(DPR_LOW ? 1.5 : 2,   // sharp on phones too (was 1.15–1.5x on 3x screens = blurry)
+  window.devicePixelRatio || 1);
+  VW = innerWidth; VH = innerHeight;
+  const w = Math.round(VW * DPR), h = Math.round(VH * DPR);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cvNew = true; }
+  TS = Math.round(clamp(Math.min(VW, VH) / 9.5, 34, 54) * zoomMul);   // whole pixels: tile seams stay put while scrolling
+}
+addEventListener('resize', () => { const fold = Math.abs(innerWidth - VW) > 80; resize(); if (fold) gfxRecover(); }); resize();   // 📱 folding / unfolding a phone can wipe cached pictures (names, minimap): redraw them
+cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); zoomMul = clamp(zoomMul * (e.deltaY < 0 ? 1.1 : 1 / 1.1), .7, 1.6); try { localStorage.setItem('lt_zoom', zoomMul.toFixed(2)); } catch { } resize(); }, { passive: false });
+
+let down = null, mouseHold = null, lastPtrMouse = false;
+cv.addEventListener('pointerdown', e => {
+  if (!G) return;
+  lastPtrMouse = e.pointerType === 'mouse';
+  cv.setPointerCapture(e.pointerId);
+  down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+  if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !joy) {
+    if (JOYFIX) { const h = joyHome(); if (h && Math.hypot(e.clientX - h[0], e.clientY - h[1]) < JOY_R * 1.8) { joy = { id: e.pointerId, ox: h[0], oy: h[1], dx: 0, dy: 0, fix: 1 }; down.moved = true; joyMove(e); } }
+    else joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0 };
+  }
+  else if (e.button === 0) mouseHold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+});
+// 🖐️ decorating: press on a piece and drag it where you want; let go and it is put down there (a plain tap still works as before)
+let fDrag = null;
+const decoXY = e => { const c = camera(); return [(e.clientX + c.x) / TS, (e.clientY + c.y) / TS]; };
+cv.addEventListener('pointerdown', e => {
+  if (!G || !me || !(placing || picking) || e.button > 0) return;
+  const [wx, wy] = decoXY(e);
+  if (picking) { const k0 = placing; pickTap(wx, wy); if (!placing || placing === k0) return; fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: true, g: [wx, wy, placing.x, placing.y] }; }
+  else if (!placing.brush) { fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: false }; placeTap(wx, wy); }
+  else return;
+  cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); e.preventDefault();
+}, true);
+cv.addEventListener('pointermove', e => {
+  if (!fDrag || fDrag.id !== e.pointerId || !placing) return;
+  if (Math.hypot(e.clientX - fDrag.x, e.clientY - fDrag.y) > 6) fDrag.moved = true;
+  if (fDrag.moved) { const [wx, wy] = decoXY(e), g = fDrag.g;
+    if (g && !placing.cell) { placing.x = clamp(Math.round((g[2] + wx - g[0]) * 4) / 4, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.round((g[3] + wy - g[1]) * 4) / 4, placing.bx[2], placing.bx[3]); layoutFurniture(); }
+    else placeTap(wx, wy); }
+  e.stopImmediatePropagation();
+}, true);
+const fDragEnd = e => {
+  if (!fDrag || fDrag.id !== e.pointerId) return;
+  const d = fDrag; fDrag = null; e.stopImmediatePropagation();
+  const tb = $('#decoTray:not(.hidden) .dtSt')?.getBoundingClientRect();
+  if (d.moved && placing && !placing.brush && tb && e.clientY >= tb.top - 10 && e.clientX >= tb.left - 10 && e.clientX <= tb.right + 10) return $('#plStore')?.click();   // dropped on 📦: put away
+  if (d.moved && placing && !placing.brush && !d.tray && (d.drop || !placeBad())) $('#plOk')?.click();   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
+};
+cv.addEventListener('pointerup', fDragEnd, true); cv.addEventListener('pointercancel', fDragEnd, true);
+cv.addEventListener('pointermove', e => {
+  if (mouseHold && mouseHold.id === e.pointerId) { mouseHold.x = e.clientX; mouseHold.y = e.clientY; }
+  if (down && down.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) down.moved = true;
+  if (joy && joy.id === e.pointerId) joyMove(e);
+});
+let nbMoved = false;
+function joyMove(e) {
+  if (!nbMoved) { nbMoved = true; $('#stick')?.classList.remove('nbHint'); }
+  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), max = JOY_R;
+  if (d > max) { if (!joy.fix) { joy.ox += dx - dx / d * max; joy.oy += dy - dy / d * max; } dx = dx / d * max; dy = dy / d * max; }   // a fixed stick never drifts after your finger
+  joy.dx = dx / max; joy.dy = dy / max;
+  const st = $('#stick');
+  if (joy.fix) st.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`;
+  else if (down?.moved) { st.style.display = 'block'; st.style.left = (joy.ox - 60) + 'px'; st.style.top = (joy.oy - 60) + 'px'; st.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; }
+}
+const joyEnd = () => { joy = null; if (JOYFIX && TOUCH_UI) joyFixShow(); else $('#stick').style.display = 'none'; };
+const endPtr = e => {
+  if (mouseHold && mouseHold.id === e.pointerId) { const held = performance.now() - mouseHold.t > 260; mouseHold = null; if (held && down) down.moved = true; }
+  if (down && down.id === e.pointerId) { if (!down.moved && performance.now() - down.t < 350) onTap(e.clientX, e.clientY); down = null; }
+  if (joy && joy.id === e.pointerId) joyEnd();
+};
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+// a popup appearing under your finger used to swallow the touch: always release the stick
+addEventListener('pointerup', e => { if (joy && joy.id === e.pointerId) joyEnd(); });
+addEventListener('pointercancel', e => { if (joy && joy.id === e.pointerId) joyEnd(); });
+joyFixShow();
+
+let camLift = 0;
+const camRide = { x: 0, y: 0 };
+function camera() {
+  const m = P.get(myId); let x = m ? (camS.on ? camS.x : m.rx + m.ox) : 50, y = m ? (camS.on ? camS.y : m.ry + m.oy) : 36;
+  if (m?.pose === 'fun' && m.fn) { const fo = funPos(m); if (fo) { camRide.x += (fo.x - camRide.x) * .08; camRide.y += (fo.y - 1 - camRide.y) * .08; x = camRide.x; y = camRide.y; } } else if (m) { camRide.x = x; camRide.y = y; }   // on a ride the view follows you, gently
+  const so = specId ? P.get(specId) : null; if (so) { x = so.rx; y = so.ry; }   // 👁 watching someone else
+  if (msCam) { msCam.cx += (msCam.x - msCam.cx) * .06; msCam.cy += (msCam.y - msCam.cy) * .06; x = msCam.cx; y = msCam.cy; }   // 🎬 in-world cutscene: the view glides to whoever speaks
+  if (window.__camAt) { x = window.__camAt[0]; y = window.__camAt[1]; return { x: x * TS - VW / 2, y: y * TS - VH / 2 }; }   // automated screenshots only
+  const target = panel && !trade && !(VW > VH && VH <= 520) ? VH * 0.24 : 0;   // landscape popups sit in the middle, no lift
+  camLift += (target - camLift) * 0.18;
+  const a = so ? areaOf(so.x, so.y) : m ? areaOf(m.x, m.y) : null;
+  if (a) {   // keep the view inside the current map/room (you never see past its edge)
+    const fit = (pos, lo, size, view) => size * TS + TS * 2 <= view ? lo + size / 2 : clamp(pos, lo + view / TS / 2 - 1, lo + size - view / TS / 2 + 1);
+    x = fit(x, a.x, a.w, VW); y = fit(y, a.y - (a.kind === 'room' ? .6 : 0), a.h + (a.kind === 'room' ? 1.2 : 0), VH - camLift * 2);
+  }
+  return { x: x * TS - VW / 2, y: y * TS - VH / 2 + camLift };
+}
+// tap the screen: a person under your finger opens their profile (walking somewhere is done from the 🗺️ map)
+function onTap(sx, sy) {
+  $('#emoPick').classList.add('hidden');
+  if (!G || !me || sx == null) return;
+  const c = camera(), wx = (sx + c.x) / TS, wy = (sy + c.y) / TS, m = P.get(myId); if (!m) return;
+  if (placing) return placeTap(wx, wy);
+  if (picking) return pickTap(wx, wy);
+  const here = areaOf(m.x, m.y)?.id, myRoom = roomOf(m.x, m.y);
+  for (const q of [...PETST.values(), ...(myRoom?.rk === 'petshop' ? shopPets(myRoom) : [])]) {   // petting a pet (yours, someone's or the shop's) makes it hop happily
+    if (PETST.get(q.owner) === q && roomOf(q.x, q.y)) continue;   // (pets are hidden indoors)
+    if (areaOf(q.x, q.y)?.id !== here || Math.hypot(q.x - wx, (q.y - .35) - wy) > .6) continue;
+    return petPlay(q, true);
+  }
+  let hit = null, hd = .8;
+  for (const p of P.values()) {
+    if (!inMyDim(p) || p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
+    const d = Math.hypot(p.rx - wx, (p.ry - .35) - wy); if (d < hd) { hd = d; hit = p; }
+  }
+  if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
+  for (const n of STAFF) {   // tapping a staff NPC (Chef Mee, shopkeepers...) talks to them when you are close enough
+    if (somOff(n) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
+    const s = STN(n.st); FX.play('click');
+    if (s && Math.hypot(m.x - s.x, m.y - s.y) > (s.r || 1.3) + .8) { autoNav = false; walkTo(s.x, s.y + 1); return toast(`เดินเข้าไปใกล้ ${n.short || n.name} ก่อน`, '💬', false); }   // stop in front of them, not on top (the player hid the NPC · bug 12 Dec)
+    return n.guide ? guideTalk(n) : n.som ? somTalk(n) : talkTo(n, n.st);
+  }
+  if (lastPtrMouse && !me.down) { autoNav = false; walkTo(wx, wy); }   // computers: click the ground to walk there
+}

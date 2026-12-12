@@ -1,0 +1,321 @@
+'use strict';
+// 📊 HUD (NB_HUD block, NB_ART_V) (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ------------------------------------------------------------------ HUD
+function paintCardClock(h) {
+  const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
+  $('#cTime').textContent = hhmm(h);
+  if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
+  $('#cWx').textContent = wd?.ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️';
+}
+// today's quests listed in the card: tap one and you walk there by yourself
+// 🌱 starter path in the quest card (new players until it is done): tap a step to be walked there
+function nbTap(i) {
+  nbTapped.add(i); try { nbHudApply(); } catch { }
+  const st = G.nbSteps[i]; FX.play('click');
+  if (st.go) return setGuide(nbGo(i), false, true);
+  if (i === 3) { foldChat(false); const c = $('#cbIn'); if (c) { c.value = 'สวัสดีครับ/ค่ะ มือใหม่ฝากตัวด้วยนะ 🙏'; c.focus(); } return toast('กด "ส่ง" เพื่อทักทายทุกคนในเมือง', '💬'); }
+  if (i >= 5) return me.nb?.egg && !me.nb.egg.h ? nbEggCard() : i === 6 ? (send({ t: 'nb.eggpet' }), FX.play('pop'), toast('🤚 ลูบไข่แล้ว! ไข่สั่นดุ๊กดิ๊กเหมือนดีใจ', '🥚')) : toast('ตก-ขายปลาให้ครบก่อน แล้วจะได้ไข่สัตว์เลี้ยง', '🥚');
+}
+// 🌱 newcomers: the starter list is running / a v2 newcomer's first day (quiet mode, egg, tomorrow card)
+function nbActive() { return !!me?.nb && !me.nb.done; }
+function nbDay1() { return me?.nb?.v === 2; }
+function nextThaiMidnight() { const t = Date.now() + clockOff, D = 864e5, B = 7 * 3600e3; return (Math.floor((t + B) / D) + 1) * D - B; }   // server time, not the phone's clock
+const thaiDay = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
+function nbFirstDay() { return nbDay1() && thaiDay(me.nb.t0) === thaiDay(Date.now() + clockOff); }
+function nbQuiet() { return nbFirstDay() && nbActive(); }   // the newcomer's first day, starter path still running: one thing at a time
+// show / hide the HUD buttons for a v2 newcomer (tools/hud.test.js covers hudVisible); a button that appears glows once and is named
+const nbTapped = new Set();   // starter steps the player tapped: their buttons show at once (the list points at them)
+const NB_HUD_NAME = { runBtn: '👟 วิ่ง (กดค้าง = วิ่ง)', restBtn: '😌 พัก (นั่งพักฟื้นพลัง)', cbOpen: '💬 แชท', emoBtn: '😀 อิโมจิ' };
+let nbHudShown = null;
+const nbHudQuiet = () => nbActive() && nbDay1() && (nbFirstDay() || (me.lv || 1) < 3);   // 🌱 fewer buttons: first day, or until Lv.3 while the starter path runs
+function nbHudApply() {
+  const on = nbHudQuiet(), p = me?.nb?.p || [], done = !!me?.nb?.done, was = nbHudShown; nbHudShown = {};
+  for (const id of Object.keys(NB_HUD)) {
+    const el = $('#' + id); if (!el) continue;
+    const vis = !on || hudVisible(id, p, done) || (NB_HUD[id][0] === 'cur' && nbTapped.has(NB_HUD[id][1])); nbHudShown[id] = vis;
+    el.classList.toggle('nbHide', !vis);
+    if (on && was && vis && was[id] === false) { el.classList.add('nbNew'); setTimeout(() => el.classList.remove('nbNew'), 2600); if (NB_HUD_NAME[id]) toast(`ปุ่มใหม่: ${NB_HUD_NAME[id]}`, '✨'); }
+  }
+}
+const nbToolJob = () => { const T = G.gear?.types || {}, cs = [...Object.keys(me?.inv || {}).map(k => G.items[k]?.kind === 'gear' && G.items[k].gt), ...(me?.gup || []).map(u => u.t)]; return cs.find(c => c && T[c]?.career && targetOf('staff_' + c)) || ''; };   // the career whose tool you bought: the 'first job' step walks you to its staff
+const nbGo = i => i === 1 && nbDay1() ? 'nbwater' : G.nbSteps?.[i]?.id === 'job' && nbToolJob() ? 'staff_' + nbToolJob() : G.nbSteps?.[i]?.go;   // the starter step's guide target (v2: the fishing step points at the water itself)
+// 🎉 newcomer moments: a small card per starter step, the first fish held up, the first money counting up
+let nbCount = null, nbMoneyLast = null, nbMoneyPrev = null;
+function nbMoneyUp(from) {
+  const el = $('#meMoney'), t0 = performance.now(); nbCount = 1;
+  const tick = () => { const k = Math.min(1, (performance.now() - t0) / 1000), to = Math.round(me.money); el.textContent = Math.round(from + (to - from) * k).toLocaleString('en-US'); el.classList.toggle('nbUp', k < 1); if (k < 1) requestAnimationFrame(tick); else nbCount = null; };
+  tick();
+}
+function nbStepCard(i) {
+  const S = G.nbSteps || [], p = me?.nb?.p || [], done = S.filter((st, j) => j === i || (p[j] || 0) >= st.n).length, st = S[i];   // the step just finished counts even before its update arrives
+  if (!st) return;
+  const d = document.createElement('div'); d.className = 'nbStepCard';
+  d.innerHTML = `<b>✅ ${esc(st.text.split(' (')[0])}</b><small>${st.money ? '+' + money(st.money) : st.gems ? '+💎' + st.gems : ''}</small><i><u style="width:${Math.round(done / S.length * 100)}%"></u></i><em>${done}/${S.length}</em>`;
+  document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 1300); setTimeout(() => d.remove(), 1700);
+  const r = $('#meMoney').getBoundingClientRect();
+  for (let k = 0; k < 6; k++) { const c = document.createElement('span'); c.className = 'nbCoin'; c.innerHTML = nbImg('coin', 22); c.style.left = (innerWidth / 2 - 10 + (k - 3) * 14) + 'px'; c.style.top = (innerHeight * .42) + 'px'; document.body.appendChild(c);
+    setTimeout(() => { c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.opacity = '.2'; }, 60 + k * 70); setTimeout(() => c.remove(), 1000 + k * 70); }
+}
+function nbFirstFish(id) {
+  const it = G.items[id]; if (!it) return;
+  const d = document.createElement('div'); d.className = 'hatchPop nbFishPop';
+  d.innerHTML = `<div><small>🎉 ตัวแรกในชีวิต!</small><b style="font-size:84px;line-height:1.1">${it.icon}</b><b>${esc(it.name)}</b><small>${'⭐'.repeat(it.rar || 1)} ตัวใหญ่หายาก! ขายได้เงินก้อนโต · ตกอีก 2 ตัว แล้วไปขายที่สมาคมประมง</small></div>`;
+  d.onclick = () => d.remove(); document.body.appendChild(d); FX.play('levelup'); setTimeout(() => d.remove(), 5000);
+  const q = P.get(myId); if (q) { FX.burst(q.x, q.y - .6, '#ffe27a', 30); FX.sparkle(q.x, q.y - .8, '#fff3c4', 24); }
+  setTimeout(() => {   // 🍾 something odd on the hook too: the story starts here
+    if (!me) return; d.remove();
+    const m = document.createElement('div'); m.className = 'hatchPop nbFishPop';
+    m.innerHTML = `<div><small>🎣 เบ็ดเกี่ยวอะไรขึ้นมาอีกอย่าง...</small><b style="font-size:84px;line-height:1.1">🍾</b><b>ขวดปิดผนึก มีจดหมายข้างใน</b><small>ลายมือเขียนว่า "ถ้าเจอ อย่าบอกใคร"</small><small>📖 บทที่ 1 เริ่มแล้ว · ดูในแชทมือถือ 💬</small></div>`;
+    m.onclick = () => m.remove(); document.body.appendChild(m); FX.play('chime'); setTimeout(() => m.remove(), 5500);
+    try { localStorage.removeItem('lt_chatSeen'); } catch { } msHud();
+  }, 4200);
+}
+// 🥚 the newcomer's egg: name it, pat it, watch the countdown (hatches 30 min – 2 h after it is earned)
+function nbEggCard() {
+  const e = me?.nb?.egg; if (!e || e.h) return;
+  $('.nbEgg')?.remove();
+  const d = document.createElement('div'); d.className = 'hatchPop nbCard nbEgg';
+  const left = () => e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'พรุ่งนี้';
+  const nameUi = e.n
+    ? `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">✅ ตั้งชื่อแล้ว: เจ้า${esc(e.n)}</div>`
+    : `<div class="nbEggForm"><input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..."><button type="button" class="primary nbEggOk">✏️ ตั้งชื่อ</button></div>`;
+  d.innerHTML = `<div>${nbImg('egg', 96, 'nbEggPic')}<b>${e.n ? 'เจ้า' + esc(e.n) : 'ไข่สัตว์เลี้ยงของคุณ!'}</b><span class="nbEggLeft">ฟักใน ${left()}</span>
+    <div class="nbEggMsg" style="min-height:18px;font-size:12.5px;color:#8a4f16;font-weight:600;margin:2px 0"></div>
+    ${nameUi}
+    <button type="button" class="good nbEggPat">🤚 ลูบไข่</button><small>แตะพื้นหลังเพื่อปิด</small></div>`;
+  d.onclick = ev => { if (ev.target === d) d.remove(); };
+  const okBtn = d.querySelector('.nbEggOk');
+  if (okBtn) okBtn.onclick = () => {
+    const n = d.querySelector('.nbEggName').value.trim(); if (!n) return toast('พิมพ์ชื่อก่อนนะ', '✏️');
+    e.n = n; send({ t: 'nb.eggname', name: n }); d.querySelector('b').textContent = 'เจ้า' + n;
+    d.querySelector('.nbEggForm').outerHTML = `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">✅ ตั้งชื่อแล้ว: เจ้า${esc(n)}</div>`;
+    FX.play('chime'); const pb = d.querySelector('.nbEggPat'); pb.textContent = `🤚 ลูบเจ้า${n}หน่อย!`; pb.classList.add('go');
+  };
+  const patLines = ['💕 ไข่สั่นดุ๊กดิ๊ก! เหมือนจะชอบใจนะ', '✨ ไข่อุ่นขึ้นนิดนึง! ฟักไวขึ้นด้วย', '🎵 มีเสียงตึกตักเบาๆ ข้างในไข่!', '💛 เจ้าไข่ดีใจใหญ่เลย! (ความสุข +2)'];
+  d.querySelector('.nbEggPat').onclick = () => {
+    const p = d.querySelector('.nbEggPic'); p.classList.remove('wob'); void p.offsetWidth; p.classList.add('wob');
+    send({ t: 'nb.eggpet' }); FX.play('chime');
+    const meP = P.get(myId); if (meP) { FX.float(meP.x, meP.y - 1.1, '💕', '#ff7aa8', .6); FX.burst(meP.x, meP.y - .5, '#ffd86b', 12); }
+    e.pat = (e.pat || 0) + 1; if (e.pat <= 5 && e.at) { e.at = Math.max(Date.now() + clockOff + 60e3, e.at - 60e3); d.querySelector('.nbEggLeft').textContent = 'ฟักใน ' + left(); }
+    d.querySelector('.nbEggMsg').textContent = patLines[e.pat % patLines.length];
+  };
+  document.body.appendChild(d); FX.play('chime');
+}
+// 📲 end of the starter path: add the game to the home screen = 💎50 (claimed when the game is opened from there)
+const isPwa = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+function nbPwaCard() {
+  if (isPwa()) return send({ t: 'nb.pwa', on: 1 });
+  const d = document.createElement('div'); d.className = 'hatchPop nbCard nbPwa';
+  d.innerHTML = `<div><b style="font-size:64px;line-height:1.1">📲</b><b>เพิ่มเกมลงหน้าจอมือถือ</b><span>รับทันที <b>💎50 เพชร!</b></span><small>เปิดเกมจากไอคอนบนหน้าจอครั้งแรก รับเพชรอัตโนมัติ</small>
+    <button type="button" class="primary nbPwaGo">📲 เพิ่มลงหน้าจอโฮม</button><small style="display:block;margin-top:10px">🛴 พรุ่งนี้กลับมา รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี!</b></small><small>แตะพื้นหลังเพื่อปิด</small></div>`;
+  d.onclick = ev => { if (ev.target === d) d.remove(); };
+  d.querySelector('.nbPwaGo').onclick = () => { d.remove(); document.querySelector('.instBtn[data-inst="m"]')?.click(); };
+  document.body.appendChild(d); FX.play('levelup');
+}
+// ✨ a glowing fish shadow in the lake right in front of a newcomer's spawn, until the first fish is caught
+function drawNbFish(X, Y, t) {
+  if (!me?.nb || me.nb.v !== 2 || me.nb.f1 || me.cast) return;
+  const s = Date.now() / 1000, x = (74.3 + Math.sin(s * .7) * .35) * TS + X, y = (52.7 + Math.cos(s * .5) * .2) * TS + Y, a = .55 + Math.sin(s * 3) * .25;
+  ctx.save(); const g = ctx.createRadialGradient(x, y, 0, x, y, TS * .9); g.addColorStop(0, `rgba(150,250,255,${a * .8})`); g.addColorStop(1, 'rgba(150,250,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, TS * .9, 0, 7); ctx.fill();
+  ctx.globalAlpha = .85; ctx.shadowColor = '#bffcff'; ctx.shadowBlur = TS * .6; ctx.fillStyle = 'rgba(25,70,105,.85)';
+  ctx.beginPath(); ctx.ellipse(x, y, TS * .42, TS * .16, Math.sin(s * .7) * .3, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - TS * .38, y); ctx.lineTo(x - TS * .62, y - TS * .14); ctx.lineTo(x - TS * .62, y + TS * .14); ctx.fill();
+  ctx.restore();
+}
+const nbFishHelp = () => nbDay1() && !me.nb.f1;   // talk a newcomer through their very first fish
+const nbEggWaiting = () => nbDay1() && !!me.nb.egg && !me.nb.egg.h;
+// 🖼️ newcomer + festival art (tools/add_nb_icons.py → assets/nb)
+const NB_ART_V = 1;
+const nbImg = (n, px, cls = '') => `<img class="nbI ${cls}" src="assets/nb/${n}.webp?v=${NB_ART_V}" alt="" style="width:${px}px;height:${px}px">`;
+function nbTomorrowCard() {
+  try { localStorage.setItem('lt_nbcard', '1'); } catch { }
+  const e = me.nb?.egg, tmr = me.login?.tomorrow || 0, d = document.createElement('div'); d.className = 'hatchPop nbCard';
+  const egg = e && !e.h ? `ไข่ของคุณฟักใน ${e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'เร็วๆ นี้'}` : 'ตกปลา 1 ตัว + ขายปลา = ได้ไข่สัตว์เลี้ยง';
+  d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><span>${nbImg('gift', 30)} พรุ่งนี้เข้าเกม รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี</b> + ${money(500)}</span><span>${nbImg('egg', 30)} ${egg}</span>${tmr ? `<span>${nbImg('coin', 30)} โบนัสเข้าเกม ${money(tmr)}</span>` : ''}<button class="primary">โอเค! พรุ่งนี้เจอกัน</button></div>`;
+  d.onclick = () => { d.remove(); };
+  document.body.appendChild(d); FX.play('chime');
+  if (nbTomorrowCard.sent !== 1) { nbTomorrowCard.sent = 1; send({ t: 'nbev', k: 'card' }); }
+}
+// 🌙 show the tomorrow card early (5 min in, or once the egg is earned): only half the newcomers stayed long enough to see it at the end
+setInterval(() => {
+  if (!nbDay1() || nbTomorrowCard.sent || panel || me.cast || $('.hatchPop') || !$('#tut')?.classList.contains('hidden')) return;
+  try { if (localStorage.getItem('lt_nbcard')) return void (nbTomorrowCard.sent = 1); } catch { }
+  if (Date.now() + clockOff - (me.nb.t0 || 0) >= 5 * 60e3 || me.nb.egg) nbTomorrowCard();
+}, 15000);
+// ---- NB_HUD start (pure: tools/hud.test.js reads this block)
+// a v2 newcomer's first day: which HUD buttons show. ['cur', k] = from when step k is the current one (or done);
+// ['done', k] = once step k is done; 'end' = after the whole path. Anything not listed is always shown.
+const NB_N = [1, 1, 1, 1, 1, 1, 1];   // how many of each starter step (server NB: rod, first fish, sell, chat, buy, egg name, first job)
+const NB_HUD = { runBtn: ['done', 0], restBtn: ['done', 1], phoneBtn: ['done', 2], cbOpen: ['cur', 3], emoBtn: 'end', passBtn: 'end', busBtn: 'end', spiritBtn: 'end', evBtn: 'end', eyeBtn: 'end', ev7Btn: 'end', lkBtn: 'end', paperBtn: 'end', nmBtn: 'end', topupBtn: 'end', eventBar: 'end', goHomeBtn: 'end' };
+function hudVisible(id, p, done) {
+  const r = NB_HUD[id]; if (!r || done) return true;
+  if (r === 'end') return false;
+  const ok = k => (p[k] || 0) >= NB_N[k], cur = NB_N.findIndex((n, k) => !ok(k));
+  return r[0] === 'done' ? ok(r[1]) : ok(r[1]) || cur >= r[1] || cur < 0;
+}
+// ---- NB_HUD end
+function paintNb(box) {
+  if (!paintNb.opened) { paintNb.opened = 1; if ($('#card')?.classList.contains('mini')) setCard(false); }   // newcomers see the list open (once; they can fold it)
+  const S = G.nbSteps, p = me.nb.p || [], done = S.filter((st, i) => (p[i] || 0) >= st.n).length, first = S.findIndex((st, i) => (p[i] || 0) < st.n);
+  $('#qBox').classList.add('nb'); $('#qBox').classList.remove('qDone'); $('#qCount').textContent = `${done}/${S.length}`; const hd = $('#qBox .qHead span'); if (hd) hd.textContent = '🌱 ภารกิจมือใหม่';
+  const html = S.map((st, i) => { const ok = (p[i] || 0) >= st.n; return `<button class="qRow ${ok ? 'done' : ''} ${i === first ? 'cur' : ''}" data-nb="${ok ? '' : i}"><i>${ok ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)} <small>${st.n > 1 ? `(${Math.min(p[i] || 0, st.n)}/${st.n}) ` : ''}${st.money ? '+' + money(st.money) : '+💎' + st.gems}</small></span></button>`; }).join('')
+    + `<div class="qRow rew"><i>🎁</i><span>ครบ ${S.length} ข้อ: 💎${G.nbEnd.gems} + 🥚 ไข่สัตว์เลี้ยง</span></div>`;
+  if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
+  box.querySelectorAll('[data-nb]').forEach(b => b.onclick = () => { if (b.dataset.nb !== '') nbTap(+b.dataset.nb); });
+}
+// 📘 town guide (rules: server/tguide.js): the current chapter sits on top of today's quests; tap a step = arrow there / open its app
+function tgRows() {
+  const T = me?.tg, C = G.tguide?.ch, ch = T && !T.done && C?.[T.c]; if (!ch) return '';
+  const s = T.s || {}, first = ch.steps.findIndex(st => !s[st.id]);
+  const head = `<button class="qRow tgHead" data-tgp="1"><i>📘</i><span>คู่มือเมือง บทที่ ${T.c + 1}/${C.length}: ${ch.icon} ${esc(ch.name)} <small>+${money(ch.money)}${ch.gems ? ' 💎' + ch.gems : ''} ›</small></span></button>`;
+  if (ch.lv && (me.lv || 1) < ch.lv) return '';   // nothing to do until that level: hide the guide (it comes back at the level)
+  return head + ch.steps.map((st, i) => `<button class="qRow tg ${s[st.id] ? 'done' : ''} ${i === first ? 'cur' : ''}" data-tg="${s[st.id] ? '' : st.id}"><i>${s[st.id] ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(st.text)}${i === first && (tgGo(st) || st.open) ? `<em>› แตะเพื่อ${tgGo(st) ? 'เดินไปอัตโนมัติ' : 'เปิดเลย'}</em>` : ''}</span></button>`).join('');
+}
+const tgGo = st => st?.go === '@job' ? CAREER_TARGET[me.career] || G.careers?.[me.career]?.where : st?.go;
+function tgTap(id) {
+  const ch = G.tguide.ch[me.tg.c], st = ch?.steps.find(x => x.id === id); if (!st) return; FX.play('click');
+  const k = tgGo(st); if (k && targetOf(k)) return setGuide(k, false, true);
+  if (st.open === 'pets') return FN.openPets(); if (st.open === 'ideas') return FN.openIdeas(); if (st.open === 'folks') return FN.openFolks(); if (st.open === 'gang') return FN.openGang();
+  toast(st.text, ch.icon);
+}
+function tguidePanel() {
+  const C = G.tguide?.ch || [], T = me.tg;
+  if (!T) return '<h2>📘 คู่มือเมือง</h2><div class="sub">ทำภารกิจมือใหม่ให้ครบก่อน แล้วคู่มือเมืองจะเปิดให้ทีละบท</div>';
+  const rows = C.map((ch, i) => { const ok = i < T.c, cur = i === T.c && !T.done, lock = cur && ch.lv && (me.lv || 1) < ch.lv;
+    return `<div class="item ${ok ? 'done' : ''}" style="${cur ? 'outline:2px solid #c9a45a' : ''}"><div class="em">${ok ? '✅' : ch.icon}</div><div class="nm">บทที่ ${i + 1}: ${esc(ch.name)}${ch.lv ? ` <small>(Lv.${ch.lv})</small>` : ''}<small>${ch.steps.map(st => (cur && T.s?.[st.id] ? '☑ ' : '• ') + esc(st.text)).join('<br>')}</small></div><div style="margin-left:auto;text-align:right;font-size:12px;font-weight:700;white-space:nowrap">${lock ? '🔒' : `+${money(ch.money)}${ch.gems ? `<br>💎${ch.gems}` : ''}`}</div></div>`; }).join('');
+  return `<h2>📘 คู่มือเมือง</h2><div class="sub">${T.done ? 'จบคู่มือเมืองแล้ว เก่งมาก!' : `ทำทีละบท ทุกบทได้รางวัลทันที · จบครบ ${C.length} บท: +${money(G.tguide.end.money)} + 💎${G.tguide.end.gems}`}</div>
+    <div class="list">${rows}</div>${T.done ? '' : `<div style="text-align:center;margin-top:10px">${B('🙈 ไม่ต้องแนะนำแล้ว', { fn: 'tgSkip' })}</div>`}`;
+}
+function paintQuestBox() {
+  const q = me.quests, box = $('#qList'); if (!box) return;
+  if (nbActive() && G.nbSteps) return paintNb(box);
+  const tgr = tgRows(); $('#qBox').classList.toggle('nb', !!tgr);   // 📘 guide running: the compact card shows its current step (phones too)
+  if (tgr && !paintQuestBox.tgOpen) { paintQuestBox.tgOpen = 1; if ($('#card')?.classList.contains('mini')) setCard(false); }   // open once per visit, like the starter list
+  { const t = tgr ? '📘 คู่มือเมือง' : '📜 เควสต์วันนี้', hd = $('#qBox .qHead span'); if (hd && hd.textContent !== t) { hd.textContent = t; box.dataset.h = ''; } }
+  if (!q) return;
+  const jt = me.jobTip ? `<div class="qRow cur"><i>💼</i><span>${esc(me.jobTip)}</span></div>` : '';
+  const done = q.list.filter(x => x.done).length; $('#qBox').classList.toggle('qDone', !tgr && !jt && done === 3); $('#qBox').classList.toggle('hasJt', !!jt); $('#qCount').textContent = tgr ? `${me.tg.c + 1}/${G.tguide.ch.length}` : `${done}/3`;
+  const first = tgr ? -1 : q.list.findIndex(x => !x.done);
+  const html = tgr + jt + q.list.map((x, i) => {
+    const tgt = x.type === 'earn' ? CAREER_TARGET[me.career] : questTgt(x.type);
+    return `<button class="qRow ${x.done ? 'done' : ''} ${i === first ? 'cur' : ''}" data-q="${x.done ? '' : tgt || ''}"><i>${x.done ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(x.text)} <small>(${Math.min(x.p, x.n)}/${x.n})</small>${i === first && tgt ? '<em>› แตะเพื่อเดินไปอัตโนมัติ</em>' : ''}</span></button>`;
+  }).join('') + `<button class="qRow rew" data-open-r="1"><i>🎁</i><span>รางวัลความคืบหน้า${achTodo().length ? ' <i class="dot"></i>' : ''} <small>เข้าเกม ${me.login?.streak || 0} วันติด</small></span></button><button class="qRow more" data-open-q="1"><span>ดูเควสต์ทั้งหมด ›</span></button>`;
+  if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
+  box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.q) setGuide(b.dataset.q, false, true); else openPanel({ kind: 'quests' }); });
+  box.querySelector('[data-open-q]').onclick = () => { FX.play('click'); openPanel({ kind: 'quests' }); };
+  box.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { if (b.dataset.tg) tgTap(b.dataset.tg); });
+  box.querySelector('[data-tgp]')?.addEventListener('click', () => { FX.play('click'); openPanel({ kind: 'tguide' }); });
+  box.querySelector('[data-open-r]').onclick = () => { FX.play('click'); openPanel({ kind: 'rewards' }); };
+}
+function paintHud() {
+  try { nbHudApply(); } catch { }
+  if (pendingDaily && !dailyWait() && !panel && !$('.hatchPop')) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 1500); }
+  if (!me) return;
+  const c = G.careers[me.career];
+  if (window.__lastCar !== undefined && window.__lastCar === 'none' && me.career !== 'none' && CAREER_TARGET[me.career]) setGuide(CAREER_TARGET[me.career], true);   // just hired: arrow to the first workplace
+  window.__lastCar = me.career;
+  if ((me.docjob?.dest || '') !== (window.__docDest || '')) { window.__docDest = me.docjob?.dest || ''; if (me.docjob) setGuide(me.docjob.dest, true); }   // a new envelope: point the way
+  $('#card').classList.toggle('admin', !!me.admin); $('#godBtn').classList.toggle('hidden', !me.admin); { const fb = $('#flyBtn'); if (fb) { fb.classList.toggle('hidden', !me.admin); fb.classList.toggle('on', !!me.god?.fly); } }
+  $('#meCareer').textContent = me.career === 'none' ? '🙂 ว่างงาน' : `${c.icon} ${c.name} Lv.${me.lv}`;
+  // ring around the portrait: progress to the next job level
+  const jx = me.jx, pct = !jx ? 0 : jx.max ? 100 : Math.min(100, jx.cur / jx.need * 100);
+  $('#jx').classList.toggle('hidden', !jx);
+  if (jx) {
+    $('#jxL').textContent = `EXP ${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
+    $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ · ${pct.toFixed(1)}%` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
+    $('#jxU').style.width = pct + '%';
+    { const pj = window.__jxP, k = me.career; if (pj && pj.k === k && !jx.max) { const d = jx.L === pj.L ? jx.cur - pj.cur : 0; const p0 = d > 0.004 && P.get(myId); if (p0) FX.float(p0.x, p0.y - 1.3, `+${d < 1 ? d.toFixed(2) : d.toFixed(1)} EXP`, '#9be7ff', .5); } window.__jxP = { k, L: jx.L, cur: jx.cur }; }   // ⭐ show the EXP each action gave
+  }
+  $('#lvRing').style.background = `conic-gradient(#ffc94d ${pct}%, rgba(255,255,255,.12) 0)`; $('#lvPct').textContent = `★ ${pct.toFixed(1)}%`;
+  paintQuestBox();
+  // status pills (icons from the UI sheet where we have one)
+  const ic = (f, alt) => f ? `<img src="assets/ui/${f}.png" alt="">` : alt;
+  const DZ_IC = { cold: 'i_cold', flu: 'i_cold', poison: 'i_belly', insomnia: 'i_sleepy', exhaust: 'i_sad', malnut: 'i_meal' };
+  const chips = (me.dz || []).map(d => `<span class="chip bad" data-dz="${d}">${ic(DZ_IC[d], G.diseases[d].icon)} ${G.diseases[d].name}</span>`);
+  if (me.awake > 32 * 60 && !(me.dz || []).includes('insomnia')) chips.push(`<span class="chip warnc" data-dz="_sleepy">${ic('i_sleepy')} ง่วงนอน</span>`);
+  if (me.hunger < 20) chips.push(`<span class="chip warnc" data-dz="_hungry">${ic('i_leg')} หิวมาก</span>`);
+  if (me.happy < 20) chips.push(`<span class="chip bad" data-dz="_sad">${ic('i_sad')} ซึมเศร้า</span>`);
+  if (me.craving) chips.push(`<span class="chip crave" data-dz="_crave">${ic('i_bulb')} อยากกิน${itemIco(me.craving.item, 24, 18)}${esc(G.items[me.craving.item].name)}</span>`);
+  { const d = P.get(myId)?.dk, l = dkLv(P.get(myId)); if (l) chips.push(`<span class="chip crave" data-dz="_drunk">${l === 2 ? '🥴 เมาหนัก' : '🍺 มึนๆ'} ${Math.max(1, Math.ceil((d[0] - Date.now() - clockOff) / 60e3))}น.</span>`); }   // 🍸 how long until sober
+  for (const [k, u] of me.bf || []) { const b = G.buffs?.[k], m = Math.ceil((u - Date.now() - clockOff) / 60e3); if (b && m > 0) chips.push(`<span class="chip study" data-dz="_bf" title="${esc(b.desc)}">${b.icon} ${b.name} ${m}น.</span>`); }   // 🍳 chef dish buffs
+  if (me.desk >= 0 && me.enrolled) chips.push(`<span class="chip study" data-dz="_study">📖 เรียนอยู่ ${Math.round((me.study || 0) * 100)}%</span>`);
+  if (nbEggWaiting()) chips.push(`<span class="chip study" data-dz="_nbegg">${nbImg('egg', 18)} ${me.nb.egg.n ? esc(me.nb.egg.n) : 'ไข่'} ฟักใน ${me.nb.egg.at ? Math.max(1, Math.ceil((me.nb.egg.at - Date.now() - clockOff) / 60e3)) + ' น.' : 'พรุ่งนี้'}</span>`);
+  { const tn = Date.now() + clockOff, mn = x => Math.ceil((x - tn) / 60e3);   // 🙏 active buffs (blessing from praying / giving alms, merit from releasing fish)
+    if ((me.bless || 0) > tn) chips.push(`<span class="chip buff" data-dz="_bless">✨ พร ${mn(me.bless)}น.</span>`);
+    if ((me.merit || 0) > tn) chips.push(`<span class="chip buff" data-dz="_merit">🙏 บุญ ${mn(me.merit)}น.</span>`); }
+  if (me.prayed === 0 && (me.lv || 0) >= 2) chips.push('<span class="chip study" data-dz="_pray">🪷 ยังไม่ได้ทำบุญวันนี้</span>');
+  $('#statusBox').classList.toggle('hidden', !chips.length); guestBar(!!me?.guest);
+  { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
+  paintPortrait(); $('#phoneBtn').classList.toggle('has', (me.mailN || 0) > 0 || (me.bills || []).length > 0 || achTodo().length > 0 || chatNew());
+  const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : chips.join('') + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>';   // 📋 tap to fold the status chips (they cover the map on phones)
+  if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
+  if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
+  if (!nbCount) $('#meMoney').textContent = me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US'); $('#meGems').textContent = me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US');
+  const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.title = d === 3 ? 'เควสต์ครบแล้ว' : `เควสต์ ${d}/3`; ql.classList.toggle('done', d === 3); ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
+  $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
+  jailBar();
+  { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.textContent !== t) { e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; e.dataset.tier = v >= 500 ? 'gold' : v > 0 ? 'good' : v < 0 ? 'bad' : 'zero'; } }
+  $('#bJ').style.background = me.happy < 20 ? '#7d7d9c' : me.happy < 45 ? '#d9a94a' : '#f08ad0';
+  $('#bE').style.width = Math.min(100, me.energy / (me.eCap || 100) * 100) + '%'; $('#bH').style.width = me.hunger + '%'; $('#bL').style.width = Math.min(100, me.health / (me.hCap || 100) * 100) + '%';
+  $('#vE').textContent = Math.floor(me.energy) + (me.eCap > 100 ? '/' + me.eCap : ''); $('#vH').textContent = Math.floor(me.hunger); $('#vL').textContent = Math.floor(me.health) + (me.hCap > 100 ? '/' + me.hCap : '');
+  hudDelta('money', me.monInf ? null : me.money, $('#card .l1'), 1);   // floating +n / -n on the HUD when a value really moves
+  for (const [k, v] of [['energy', me.energy], ['hunger', me.hunger], ['health', me.health], ['happy', me.happy ?? 80]]) { const b = $(`.bar[data-bar="${k}"]`); if (!b) continue; b.classList.toggle('low', v < 25); hudDelta(k, v, b, 3); }
+  { const fun = me.pose === 'fun', bed = me.pose === 'bed';   // ▶▶ next to the bars that are filling fast (park rides, sleeping)
+    for (const [k, on] of [['energy', (fun || bed) && me.energy < (me.eCap || 100) || (me.pose === 'seat' || me.pose === 'rest') && me.energy < 50], ['health', fun && me.health < (me.hCap || 100)], ['happy', fun && (me.happy ?? 80) < 100]]) document.querySelector(`.bar[data-bar="${k}"]`)?.classList.toggle('boost', !!on); }
+  $('#card').style.borderLeftColor = COLORS[me.avatar ?? 0] || '#999';
+  { const cd = $('#card'), k = cd.offsetHeight + 'x' + cd.offsetWidth; if (k !== paintHud.k) { paintHud.k = k; placeLog(); } }   // only when the card changed size (was every 'me' message = forced re-layout ~2×/s)
+  $('#restBtn').classList.toggle('on', me.pose === 'rest');
+  const atDesk = me.career === 'office' && me.chair != null && me.chair >= 0 || me.desk != null && me.desk >= 0; $('#mgBtn').classList.add('hidden'); if (!$('#mg').classList.contains('hidden') && !JG.cur && !$('#mgBody .mgEnd') && !$('#gLinkBtn')) mgClose();   // (mini-games were removed)
+  if (!placing && !picking) $('#restBtn').innerHTML = me.pose === 'rest' ? '<span>🧍</span><small>ลุก</small>' : me.ride && [...P.values()].some(p => p.ps === myId) ? '<span>🤸</span><small>เหวี่ยงลง</small>' : '<span>😌</span><small>พัก</small>';   // 🤸 riding with passengers: rest = fling them off
+  $('#begBtn').classList.toggle('hidden', !job('beggar'));
+  $('#begBtn').classList.toggle('on', me.pose === 'beg');
+  $('#begBtn').innerHTML = me.pose === 'beg' ? '<span>🧍</span><small>ลุก</small>' : '<span>🥣</span><small>ขอทาน</small>';
+
+  paintNav();
+  $('#phoneBtn').classList.toggle('has', job('rider') && (me.jobs || []).some(j => j.state === 'open'));
+  const dn = $('#downView');
+  if (me.down) {
+    dn.classList.remove('hidden');
+    paintDown();
+  } else dn.classList.add('hidden');
+}
+// knocked out / jailed: show what is happening and when it ends
+function paintDown() {
+  const dn = $('#downView'); if (!me?.down) return;
+  const left = me.down.until ? Math.max(0, Math.ceil((me.down.until - Date.now() - clockOff) / 1000)) : 0, mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  dn.innerHTML = me.down.kind === 'veg' ? `<b>🥬 หิวจนหมดแรง นอนเป็นผัก</b><span>ฟื้นในอีก <b class="big-cd">${mm}</b></span>`
+    : me.down.kind === 'jail' ? `<b>⛓️ ติดคุกอยู่ที่สถานีตำรวจ</b><span>พ้นโทษในอีก <b class="big-cd">${mm}</b></span>`
+    : `<b>🚑 หมดสติอยู่บนเตียงโรงพยาบาล</b><span>พักฟื้นสักครู่ เจ้าหน้าที่กำลังรักษาให้</span><span>ฟื้นในอีก <b class="big-cd">${mm}</b> · รักษาโรคให้หายด้วย${me.down.free ? ' · <b>ฟรี 💚</b>' : ''}</span>`;
+}
+setInterval(() => { if (me?.down) paintDown(); }, 500);
+// 🎉 a festival on now (server/data.js FESTS): its line in the event bar; on New Year's Eve a live countdown to midnight
+function festText() {
+  const F = wd?.fest; if (!F) return '';
+  if (F.ny) { const left = Math.max(0, Math.floor((F.ny - (Date.now() + clockOff)) / 1000)); if (left > 0) { const h = Math.floor(left / 3600), mm = Math.floor(left / 60) % 60, ss = left % 60; return `🎆 นับถอยหลังปีใหม่ ${h}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')} · เที่ยงคืนมีพลุทั้งเมืองที่ลานน้ำพุ`; } }
+  return `${F.icon} ${F.text}`;
+}
+setInterval(() => { if (wd?.fest?.ny && !wd.ev) paintEvent(); }, 1000);
+setInterval(() => { if (panel?.kind === 'bag' && typeof nbEggWaiting === 'function' && nbEggWaiting()) refreshPanel(true); }, 30000);   // the egg countdown in the bag
+const FEST_ART = { newyear: ['ev_newyear', 'firework'], cny: ['ev_cny', 'angpao'], valentine: ['ev_valentine', 'heart'] };   // [banner, icon] (null = emoji only)
+function festCardSoon(ms = 2500) { if (!festCardSoon.t) festCardSoon.t = setTimeout(() => { festCardSoon.t = 0; festCard(); }, ms); }   // one pending check at a time (wd arrives every second)
+function festCard() {   // 🎉 a festival's card with its banner, once a day (never over a newcomer's first steps or an open panel)
+  const F = wd?.fest, art = F && FEST_ART[F.id]; if (!art || !me || nbQuiet() || $('.festCard')) return;
+  if (panel || $('#daily')?.offsetParent || $('.hatchPop') || !$('#tut').classList.contains('hidden')) return void festCardSoon(3000);   // wait for the daily bonus, tutorial or another card
+  const k = 'lt_fest_' + F.id + '_' + thaiDay(Date.now() + clockOff); try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch { }
+  const d = document.createElement('div'); d.className = 'hatchPop festCard';
+  const ico = px => art[1] ? nbImg(art[1], px) : `<i style="font-style:normal;font-size:${px}px">${F.icon}</i>`;
+  d.innerHTML = `<div>${art[0] ? `<img class="festBan" src="assets/nb/${art[0]}.webp?v=${NB_ART_V}" alt="">` : `<div style="font-size:64px">${F.icon}</div>`}<b>${ico(34)} ${esc(F.name)}</b><span>${esc(F.text)}</span><button class="primary">${ico(24)} เย้!</button></div>`;
+  d.onclick = () => d.remove(); document.body.appendChild(d); FX.play('chime');
+}
+function paintEvent() {
+  const e = $('#eventBar'), ev = wd?.ev || (wd?.fest ? { text: festText() } : null);
+  // 📢 a new event runs once along the top, then goes away (still in 📱 weather + 📅 events)
+  if (ev) { if (e.dataset.t !== ev.text) { e.dataset.t = ev.text; e.innerHTML = `<span>${esc(ev.text)}</span>`; e.classList.remove('hidden');
+    e.firstElementChild.addEventListener('animationend', () => e.classList.add('hidden'), { once: true }); } } else { e.classList.add('hidden'); e.dataset.t = ''; }
+  document.body.classList.toggle('hasEvent', false);
+  try { placeLog(); } catch { }   // (placeLog is defined further down)
+}
+// same clock as the server: days are slow, nights run twice as fast (server/data.js CLOCK)
+const hourOfPhase = m => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, dayH = c.dusk - c.dawn; return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / (G.dayMs / 60000 - c.dayMin)) % 24; };
+const hourNow = () => FORCE_PHASE !== null ? +FORCE_PHASE * 24 : hourOfPhase(((((Date.now() + clockOff + (wd?.toff || 0)) % G.dayMs) + G.dayMs) % G.dayMs) / 60000);

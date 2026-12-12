@@ -4,7 +4,7 @@
 tools/sheets/nb_icons.jpg  : 8 icons on magenta #FF00FF, 2 rows of 4  -> public/assets/nb/<name>.webp (transparent, max 128 px)
 tools/sheets/ev_newyear.jpg, ev_cny.jpg : wide banners               -> public/assets/nb/ev_newyear.webp, ev_cny.webp (1280 wide)
 
-Run: python3 tools/add_nb_icons.py   (then bump NB_ART_V in public/game.js)
+Run: python3 tools/add_nb_icons.py   (then bump NB_ART_V in public/hud.js)
 """
 from pathlib import Path
 from PIL import Image
