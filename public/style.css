@@ -4009,3 +4009,5 @@ html body.hw #docBack[style*="important"]{margin-left:0!important}
 html body.hw #hud #card.v2 #dzChips .chip,html body.hw #hud #card.v2 #statusBox .chip{background:#fff6dc!important;border:1.5px solid #9a6a36!important;border-radius:999px!important;color:#3b2410!important;text-shadow:none!important;box-shadow:0 1px 0 rgba(60,30,8,.35)!important;font-weight:700!important;padding:1px 7px!important}
 html body.hw #hud #card.v2 #dzChips .chip.buff{background:#e9f7d6!important;border-color:#5f8f2e!important;color:#2b4a10!important}
 html body.hw #hud #card.v2 #dzChips .chip.bad{background:#ffe1d6!important;border-color:#b5482a!important;color:#6a1a08!important}
+/* clear HUD (wood theme off, user-set 12 Dec): no long quest bar · quests stay in 📱 → เควสต์ */
+html body #hud #qline,html body #hud #card #qBox:not(.nb){display:none!important}
