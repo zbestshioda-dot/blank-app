@@ -9861,6 +9861,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12mkfix', d: '12 ธ.ค.', items: ['🛠️ แก้: ตลาดกลางมองไม่เห็นของ + NPC รับซื้อ 0 บาท · ปลูกผักไม่ได้ · เปิดสมาคมประมงไม่ขึ้น (ข้อมูลราคาตลาดหายไปตั้งแต่เช้า)'] },
   { v: '2026-12-12cookemo', d: '12 ธ.ค.', items: ['🍳 ทำอาหาร: อิโมจิขั้นตอนกลับมาแล้ว (ป้ายบอกขั้นตอน + สูตรในครัว + วัตถุดิบ)'] },
   { v: '2026-12-12cozy', d: '12 ธ.ค.', items: ['🌿 HUD ใหม่แบบสมุดภาพสติกเกอร์: กล่องสีเขียวใบชาขอบขาว ตัวหนังสือน้ำตาล อ่านง่าย ดูอบอุ่น', '🩹 การ์ดพลังมีเทปกาวสีพีชแปะ · ปุ่ม แผนที่ นาฬิกา เป็นสติกเกอร์ขาว · ปุ่มใหญ่สีเขียวอ่อน'] },
   { v: '2026-12-12catdlg', d: '12 ธ.ค.', items: ['💬 จอแนวนอน: เห็นรูป NPC ตอนคุยแล้ว', '🐈 แท็บเล็ต/จอใหญ่: แมวหน้า login ลงมานั่งพื้นข้างกรอบ ไม่โดนตัดหัว'] },
@@ -10921,13 +10922,13 @@ function renderPanel(p) {
       if (G.shop.furniture[fbase(k)]?.tile) {
         const bed = soilBedOf(h, k), cr = h[10] || {}, empty = bed.filter(o => !cr[o]).length, ripe = bed.filter(o => cr[o] && cr[o][1] <= Date.now() + clockOff).length, dry = bed.filter(o => cr[o] && cr[o][2] === 0 && cr[o][1] > Date.now() + clockOff).length;
         const rows = Object.entries(G.crops).map(([id, c]) => { const sd = Math.ceil(c.seed / 3);
-          return itemRow(id, `<div>${B(`1 ช่อง ${money(sd)}`, { t: 'yfarm', k, op: 'plant', crop: id }, '', !!pl)}${B(`ทั้งแปลง ${money(sd * empty)}`, { t: 'yfarm', k, op: 'plant', crop: id, all: 1 }, 'good', !empty)}</div>`, `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ช่องละ 1-2 หน่วย · ราคาตลาด ~${money(wd?.mk[id]?.ref || G.items[id].base)}`); }).join('');
+          return itemRow(id, `<div>${B(`1 ช่อง ${money(sd)}`, { t: 'yfarm', k, op: 'plant', crop: id }, '', !!pl)}${B(`ทั้งแปลง ${money(sd * empty)}`, { t: 'yfarm', k, op: 'plant', crop: id, all: 1 }, 'good', !empty)}</div>`, `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ช่องละ 1-2 หน่วย · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`); }).join('');
         return `<h2>🟫 แปลงดิน ${bed.length} ช่อง</h2><div class="sub">ว่าง ${empty} · กำลังโต ${bed.length - empty - ripe} · สุกแล้ว ${ripe}${pl ? ` · ช่องนี้: ${G.items[pl[0]].icon} <span class="cd" data-t="${pl[1]}"></span>` : ''}</div>
           ${dry ? B(`💧 รดน้ำทั้งแปลง (${dry} ช่อง · ⚡${Math.max(1, Math.ceil(dry / 4))})`, { t: 'yfarm', k, op: 'water', all: 1 }, 'primary big') : ''}
           ${ripe ? B(`🧺 เก็บเกี่ยวทั้งแปลง (${ripe} ช่อง)`, { t: 'yfarm', k, op: 'harvest', all: 1 }, 'primary big') : ''}<div class="sub">💡 ผักที่ไม่ได้รดน้ำโตช้าลงครึ่งหนึ่ง · วาง💦 สปริงเกลอร์ (ร้านเฟอร์นิเจอร์ › สวน) ไว้กลางแปลงแล้วจะรดน้ำรอบตัวให้เองทุกครั้งที่ปลูก · ฝนตกก็รดให้</div><div class="list">${rows}</div>`;
       }
       if (!pl) {
-        const rows = Object.entries(G.crops).map(([id, c]) => itemRow(id, B(`ปลูก ${money(c.seed)}`, { t: 'yfarm', k, op: 'plant', crop: id }), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk[id]?.ref || G.items[id].base)}`)).join('');
+        const rows = Object.entries(G.crops).map(([id, c]) => itemRow(id, B(`ปลูก ${money(c.seed)}`, { t: 'yfarm', k, op: 'plant', crop: id }), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
         return `<h2>🌱 แปลงผักในสวน</h2><div class="sub">เลือกพืชที่จะปลูก (⚡5)${slow ? ' · ชาวสวนปลูกโตเร็วกว่า 25%' : ''}</div><div class="list">${rows}</div>`;
       }
       const it = G.items[pl[0]];
@@ -11188,14 +11189,14 @@ function renderPanel(p) {
       const fSel = fish.some(([id]) => id === p.fsel) ? p.fsel : fish[0]?.[0] || '';
       const unlockFish = fish.filter(([id]) => !LOCKS.has(id) && !G.items[id].nosell);
       const unlockCnt = unlockFish.reduce((s, [, q]) => s + q, 0);
-      const unlockVal = unlockFish.reduce((s, [id, q]) => s + (wd?.mk[id]?.farm || Math.round(G.items[id].base * .65)) * q, 0);
+      const unlockVal = unlockFish.reduce((s, [id, q]) => s + (wd?.mk?.[id]?.farm || Math.round(G.items[id].base * .65)) * q, 0);
       const fSlots = fish.map(([id, q]) => {
         const it = G.items[id], lk = LOCKS.has(id);
         return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${lk ? '<b class="bstar" style="right:2px;left:auto">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { fsel: id } }, `bslot r${it.rar || 1}${fSel === id ? ' on' : ''}`);
       }).join('');
       let fDet = '';
       if (fSel) {
-        const it = G.items[fSel], q = me.inv[fSel] || 0, unit = wd?.mk[fSel]?.farm || Math.round(it.base * .65), lk = LOCKS.has(fSel);
+        const it = G.items[fSel], q = me.inv[fSel] || 0, unit = wd?.mk?.[fSel]?.farm || Math.round(it.base * .65), lk = LOCKS.has(fSel);
         fDet = `<div class="jobbox" style="margin-top:8px"><div class="bdHead">${itemIco(fSel, 60, 48)}<div><b>${esc(it.name)}</b> ${rarTag(fSel)}<small>มี ${q.toLocaleString()} ตัว · รับซื้อ ${money(unit)}/ตัว · รวม <b>${money(unit * q)}</b>${lk ? ' · 🔒 ล็อกอยู่' : ''}</small></div></div>
           <div class="grid2" style="margin-top:6px">${B(lk ? '🔓 ปลดล็อกปลา' : '🔒 ล็อกปลาไว้', { fn: 'lock', item: fSel }, lk ? 'primary' : '')}${B(`💰 ขายชนิดนี้ (${money(unit * q)})`, { t: 'act', st, a: 'sell', item: fSel, qty: 'all' }, 'good', lk)}</div></div>`;
       }
@@ -11227,7 +11228,7 @@ function renderPanel(p) {
         ${me.garden ? B('📍 ไปสวนของฉัน', { fn: 'guide', key: 'lot' + me.garden.lot }, 'good big') : ''}`;
     case 'farmbuy': {
       const crops = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id].kind === 'crop');
-      const rows = crops.map(([id, q]) => itemRow(id, B(`ขาย ${money((wd?.mk[id]?.farm || 0) * q)}`, { t: 'act', st, a: 'sell', item: id, qty: 'all' }, 'good'), `มี ${q} · รับซื้อ ${money(wd?.mk[id]?.farm || 0)}/หน่วย · ราคาตลาด ~${money(wd?.mk[id]?.ref || 0)}`)).join('');
+      const rows = crops.map(([id, q]) => itemRow(id, B(`ขาย ${money((wd?.mk?.[id]?.farm || 0) * q)}`, { t: 'act', st, a: 'sell', item: id, qty: 'all' }, 'good'), `มี ${q} · รับซื้อ ${money(wd?.mk?.[id]?.farm || 0)}/หน่วย · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || 0)}`)).join('');
       return `<h2>⚖️ จุดรับซื้อผลผลิต</h2><div class="sub">${hoursTxt('farmbuy')} · ขายได้ทันทีในไร่ ไม่ต้องเข้าเมือง (วางขายให้ผู้เล่นที่ตลาดกลางได้ราคาดีกว่า)</div><div class="list">${rows || '<div class="sub">ไม่มีพืชผลในกระเป๋า</div>'}</div>`;
     }
     case 'lot': {
@@ -11248,7 +11249,7 @@ function renderPanel(p) {
       if (s.n >= me.garden.n) return `<h2>🔒 แปลงปลูกที่ ${s.n + 1}</h2><div class="sub">ยังไม่ได้ขยาย — ขยายที่ป้ายหน้าสวน (${money(G.garden.expand[me.garden.n])})</div>`;
       const pl = me.garden.crops[s.n];
       if (!pl) {
-        const rows = Object.entries(G.crops).map(([id, c]) => itemRow(id, B(`ปลูก ${money(c.seed)}`, { t: 'act', st, a: 'plant', crop: id }), `โต ${Math.round(c.grow / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk[id]?.ref || G.items[id].base)}`)).join('');
+        const rows = Object.entries(G.crops).map(([id, c]) => itemRow(id, B(`ปลูก ${money(c.seed)}`, { t: 'act', st, a: 'plant', crop: id }), `โต ${Math.round(c.grow / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
         return `<h2>🌱 แปลงปลูกที่ ${s.n + 1}</h2><div class="sub">เลือกพืชที่จะปลูก (⚡5)</div>${needCareer('farmer')}<div class="list">${rows}</div>`;
       }
       const it = G.items[pl[0]];

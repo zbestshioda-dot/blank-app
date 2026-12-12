@@ -7268,7 +7268,7 @@ function worldView() {
     for (const a of accounts.values()) if (!isAdmin(a) && a.career && a.career !== 'none' && D.CAREERS[a.career]) (by[a.career] ||= []).push({ name: a.name, lv: lvl(a), x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a) ? 1 : 0 });
     lbcCache = Object.fromEntries(Object.entries(by).map(([c, L]) => [c, L.sort((p, q) => q.lv - p.lv || q.x - p.x).slice(0, 3).map(({ name, lv, on }) => ({ name, lv, on }))])); }
   return {
-    t: 'wd', now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length,   // real people only (AI players no longer counted · user-set 12 Dec) mk: marketView(),   // (admins never count as online)
+    t: 'wd', now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length, mk: marketView(),   // on: real people only (AI players and admins never count · user-set 12 Dec)
     stock: Object.fromEntries(Object.entries(stock).map(([k, v]) => [k, Math.floor(v)])),
     lots: lots.map(o => o && o.garden ? [o.name, o.garden.n, o.garden.crops.map(c => c ? [c[0], c[1]] : 0), o.id || 0] : 0),
     beds: beds.map(p => p ? [p.name, p.id, p.dz.length ? bedSym(p) : [], Math.floor(p.health), p.dz.length, p.npc ? 1 : 0, p.down ? 1 : 0, p.docFee ? [p.docFee.by, p.docFee.fee] : 0] : 0),
