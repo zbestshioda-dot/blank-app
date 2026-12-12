@@ -238,7 +238,7 @@ const FN = {
   lang() { window.setLang?.(window.LT_LANG === 'en' ? 'th' : 'en'); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
   lite() { try { localStorage.setItem('lt_lite', LITE ? '0' : '1'); } catch { } location.reload(); },
-  eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow2'); localStorage.removeItem('lt_fxlow'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
+  eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; AUTO30 = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow2'); localStorage.removeItem('lt_fxlow'); localStorage.removeItem('lt_auto30'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
   report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน ล้วงกระเป๋าซ้ำๆ โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
   block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },

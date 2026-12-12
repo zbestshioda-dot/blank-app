@@ -91,6 +91,17 @@ let dwN = 0, dwS = 0;
 // buildings, props and cars still come sharp from their own files (assets/bld/). Laptops stuttered on the full one.
 // ⚙️ → 🖼️ turns it off (takes a reload). Remembered per browser.
 let LITE = true; try { LITE = localStorage.getItem('lt_lite') !== '0'; } catch { }
+// 🎞️ steady 30 while walking (user 12 Dec: "lags when walking fast"): a phone that can't hold 60 fps on the move swaps between
+// 16 and 33 ms frames, and the uneven steps read as lag. If over a quarter of the walking frames run slow, keep 30 fps all the time
+// (remembered; the ⚙️ 🎞️ frame-rate lock still overrides it).
+let AUTO30 = false; try { AUTO30 = localStorage.getItem('lt_auto30') === '1'; } catch { }
+let pwN = 0, pwSlow = 0;
+function paceWatch(dt, idle) {
+  if (!ECO || FPS_CAP || AUTO30 || DPR_LOW || idle || document.hidden || performance.now() < 15e3) return;
+  pwN++; if (dt > 0.024) pwSlow++; if (pwN < 240) return;
+  if (pwSlow / pwN > 0.25) { AUTO30 = true; try { localStorage.setItem('lt_auto30', '1'); } catch { } }
+  pwN = pwSlow = 0;
+}
 function dprWatch(dt) {
   if (!ECO || FX_LOW || document.hidden || performance.now() < 10e3) return;
   const step1 = !DPR_LOW && DPR > 1.5;
