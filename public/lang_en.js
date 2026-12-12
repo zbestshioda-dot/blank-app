@@ -15852,3 +15852,4 @@ Object.assign(window.LT_EN, { 'แตะอีกครั้ง ดูงาน
 Object.assign(window.LT_EN, { 'แสดงแถบปุ่ม': 'Show the button bar', 'พับแถบปุ่ม': 'Fold the button bar' });
 Object.assign(window.LT_EN, { "{} อย่าง": "{0} items" });
 Object.assign(window.LT_EN, { "โลก": "World", "ใกล้": "Near" });
+Object.assign(window.LT_EN, { "เนื้อเรื่องหลัก": "Main story" });

@@ -151,3 +151,12 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
     if (t.style.left !== L) t.style.left = L; if (t.style.top !== T) t.style.top = T; if (t.style.bottom !== B) t.style.bottom = B;
   }, 300);
 }
+// 📜📖 quest + main story as two small icons right under the clock (user ask 12 Dec): the boards stay hidden, the icons open them
+{
+  const row = document.createElement('div'); row.id = 'fmQS';
+  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/book.webp?v=3)"></span></button>`;
+  $('#mClock')?.after(row);
+  row.querySelector('#fmQI').onclick = e => { e.stopPropagation(); FX.play('click'); panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }); };
+  row.querySelector('#fmSI').onclick = e => { e.stopPropagation(); FX.play('click'); FN.openMain(); };
+  setInterval(() => { const c = $('#qCount')?.textContent || '', b = row.querySelector('#fmQI i'); if (b.textContent !== c) b.textContent = c; row.querySelector('#fmSI').hidden = !!$('#msLine')?.classList.contains('hidden'); }, 1000);
+}
