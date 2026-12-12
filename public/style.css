@@ -4234,3 +4234,8 @@ html body.farm #topRight #msLine.fold > :not(i) { display: none !important }
 html body.farm #topRight #msLine.fold > i img { width: 28px !important; height: 28px !important }
 /* 🍗😊 hunger + happiness are off (user ask 12 Dec, server/vitals.js): their bars leave the status card in every theme */
 html body #hud .bar[data-bar="hunger"], html body #hud .bar[data-bar="happy"] { display: none !important }
+/* 🌾 recheck fixes (12 Dec): energy + health stack like the ref (one long bar each), small phones keep the card clear of the clock, short landscape keeps the quest note above the big disc */
+html body.farm #hud #card.v2 .bars { grid-template-columns: 1fr !important; row-gap: 5px !important }
+html body.farm #hud #card.v2 .bars .bar s { flex: 1 1 auto }
+@media (orientation: portrait) and (max-width: 400px) { html body.farm #hud #card.v2#card { width: calc(100vw - 186px) !important } }
+@media (orientation: landscape) and (max-height: 480px) { html body.farm #topRight #qBox#qBox:not(.fold) { max-height: 74px } }
