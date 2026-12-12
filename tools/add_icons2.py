@@ -16,10 +16,11 @@ SRC, OUT = ROOT / 'tools/sheets/icons2.png', ROOT / 'public/assets/hud'
 NAMES = [['gift', 'work', 'home', 'voice'], ['tales', 'news', 'bus', 'krathong'], ['fold', 'unfold', 'x', 'where']]
 
 
+HOLES = {'work': 140, 'voice': 'waves'}   # only these have paper caught inside (handle loop, between the waves); bus windows etc. are grey on purpose
 RING = {'krathong': 62, 'voice': 44}   # extra: grey fringe a bit further from the paper colour (only where the icon has no cream/grey parts)
 
 
-def cut(cell, size=96, ring=0):
+def cut(cell, size=96, ring=0, holes=0):
     a = np.asarray(cell.convert('RGB')).astype(int)
     h, w, _ = a.shape
     edge = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
@@ -39,6 +40,12 @@ def cut(cell, size=96, ring=0):
     sizes = ndimage.sum(keep, lab2, range(1, n + 1))
     keep = np.isin(lab2, [i + 1 for i, s in enumerate(sizes) if s >= max(400, sizes.max() * 0.02)])
     keep = ndimage.binary_fill_holes(keep)
+    if holes:   # paper showing through a closed gap (briefcase handle, between the speaker's sound waves): cut it out again
+        papery = keep & (np.sqrt(((a - bg) ** 2).sum(-1)) < (holes if holes != 'waves' else 0)) & (sat < 0.25)
+        if holes == 'waves':   # the speaker: the gaps between its sound waves are brownish shadowed paper, only on the right of the horn
+            papery = keep & (np.arange(w)[None, :] > w * 0.722)   # thin waves do not survive a smooth edge: the clean horn alone says "sound"
+        lh, nh = ndimage.label(papery)
+        if nh: sz = ndimage.sum(papery, lh, range(1, nh + 1)); keep &= ~np.isin(lh, [i + 1 for i, v in enumerate(sz) if v >= 60])
     # 1) peel the grey halo from the outside, layer by layer: grey-ish, low local contrast, not the dark outline (it stops there)
     lumf = lum.astype(float)
     sd = np.sqrt(np.maximum(ndimage.uniform_filter(lumf ** 2, 5) - ndimage.uniform_filter(lumf, 5) ** 2, 0))
@@ -68,11 +75,11 @@ def cut(cell, size=96, ring=0):
     def fit(img, m):
         img = img.crop(box); k = size / max(img.size)
         return img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), m)
-    full = np.maximum(hard * 255, soft).astype(np.uint8)
+    # smooth edge: round off the jagged mask, pull it 2 px inside (drops the half-grey rim), then a soft 1-px anti-aliased fade
+    m = ndimage.gaussian_filter(hard.astype(float), 2.0) > 0.5
+    m = ndimage.binary_erosion(m, iterations=2)
+    full = (np.clip(ndimage.gaussian_filter(m.astype(float), 1.2) * 1.6 - 0.3, 0, 1) * 255).astype(np.uint8)
     icon = fit(Image.fromarray(np.dstack([a.astype(np.uint8), full]), 'RGBA').convert('RGBa'), Image.LANCZOS).convert('RGBA')   # premultiplied: no grey seeps in from the removed paper
-    ha = np.asarray(fit(Image.fromarray((hard * 255).astype(np.uint8)), Image.LANCZOS)) > 110
-    sa = np.asarray(fit(Image.fromarray(soft.astype(np.uint8)), Image.LANCZOS))
-    px = np.asarray(icon).copy(); px[..., 3] = np.where(ha, 255, np.minimum(px[..., 3], sa)); icon = Image.fromarray(px, 'RGBA')
     out = Image.new('RGBA', (size, size)); out.paste(icon, ((size - icon.width) // 2, (size - icon.height) // 2), icon)
     return out
 
@@ -82,7 +89,7 @@ def main():
     for r, row in enumerate(NAMES):
         for c, nm in enumerate(row):
             cell = im.crop((c * W // 4, r * H // 3, (c + 1) * W // 4, (r + 1) * H // 3))
-            cut(cell, ring=RING.get(nm, 0)).save(OUT / f'{nm}.webp', lossless=True)
+            cut(cell, ring=RING.get(nm, 0), holes=HOLES.get(nm, 0)).save(OUT / f'{nm}.webp', lossless=True)
             print('ok', nm)
 
 
