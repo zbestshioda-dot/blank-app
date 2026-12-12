@@ -4012,3 +4012,40 @@ html body.hw #hud #card.v2 #dzChips .chip.buff{background:#e9f7d6!important;bord
 html body.hw #hud #card.v2 #dzChips .chip.bad{background:#ffe1d6!important;border-color:#b5482a!important;color:#6a1a08!important}
 /* clear HUD (wood theme off, user-set 12 Dec): no long quest bar · quests stay in 📱 → เควสต์ */
 html body #hud #qline,html body #hud #card #qBox:not(.nb){display:none!important}
+/* 🌿 Cozy sticker-book HUD (body.cozy, user pick 12 Dec): tea-green paper stickers with a thick white die-cut edge,
+   walnut ink text, one strip of peach washi tape holding the stats card. Back to navy+gold: <body class="royal"> in index.html */
+.cozy{--cz-leaf:rgba(221,232,201,.9);--cz-leafS:#dde8c9;--cz-ink:#4a3428;--cz-dim:#7a6352;--cz-peach:#f4b89a;--cz-sage:#8db26b;--cz-line:rgba(74,52,40,.32);
+  --cz-stk:0 0 0 1.5px var(--cz-line),0 3px 0 rgba(74,52,40,.16),0 6px 12px rgba(74,52,40,.16)}
+html body.cozy #hud #card.v2 .sInfo,html body.cozy #hud #card.v2 #qBox,html body.cozy #hud #card.v2 #msLine,html body.cozy #hud #card.v2 #qline,html body.cozy #hud #mClock{
+  background:var(--cz-leaf)!important;border:3px solid #fff!important;border-radius:16px!important;box-shadow:var(--cz-stk)!important;color:var(--cz-ink)!important;text-shadow:none!important}
+html body.cozy #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline,#mClock) *{text-shadow:none!important;-webkit-text-stroke:0!important}
+html body.cozy #hud #card.v2 :is(.money,.qHead,#qCount,#qCount *,small,em),html body.cozy #hud #card.v2 #msLine *,html body.cozy #hud #mClock *{color:var(--cz-ink)!important}
+html body.cozy #hud #card.v2 #msLine small,html body.cozy #hud #mClock #cDate{color:var(--cz-dim)!important}
+/* the one bold move: the stats card is a sticker taped on at a slight tilt */
+html body.cozy #hud #card.v2 .sInfo{position:relative;transform:rotate(-1.2deg);overflow:visible!important}
+html body.cozy #hud #card.v2 .sInfo::after{content:'';position:absolute;top:-9px;right:18px;width:46px;height:16px;transform:rotate(8deg);pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px),var(--cz-peach);opacity:.85;box-shadow:0 1px 2px rgba(74,52,40,.2);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,100% 0,96% 12%,100% 24%,96% 40%,100% 56%,96% 72%,100% 88%,96% 100%,0 100%,4% 86%,0 70%,4% 54%,0 38%,4% 22%)}
+html body.cozy #hud #card.v2 .bar s{background:#fffdf6!important;border:1.5px solid var(--cz-line)!important;border-radius:8px!important;box-shadow:inset 0 1px 2px rgba(74,52,40,.18)}
+html body.cozy #hud #card.v2 .bar em{color:var(--cz-ink)!important;text-shadow:0 0 2px #fff,0 0 2px #fff!important}
+html body.cozy #hud #card.v2 .bar label{color:var(--cz-ink)!important}
+html body.cozy #hud #card.v2 .qRow.cur{background:#fffdf6!important;border:1.5px dashed var(--cz-line)!important;border-radius:10px!important}
+html body.cozy #hud #card.v2 #mePortrait{border:3px solid #fff!important;box-shadow:0 0 0 1.5px var(--cz-line),0 3px 6px rgba(74,52,40,.2)!important;background:var(--cz-leafS)!important}
+html body.cozy #hud #card.v2 #meName,html body.cozy #hud #card.v2 #cardToggle{background:#fffdf6!important;border:2px solid var(--cz-line)!important;color:var(--cz-ink)!important;box-shadow:0 2px 0 rgba(74,52,40,.16)!important;text-shadow:none!important}
+/* round buttons, minimap, mail: white die-cut stickers */
+html body.cozy #hud #thumbs .round,html body.cozy #hud #topBar .tile,html body.cozy #hud #mailFab{background:#fffdf6!important;border:3px solid #fff!important;box-shadow:var(--cz-stk)!important}
+html body.cozy #hud #thumbs .round small,html body.cozy #hud #topBar .tile i{color:var(--cz-ink)!important;text-shadow:0 0 2px #fff,0 0 2px #fff!important}
+html body.cozy #hud #miniWrap{border:4px solid #fff!important;border-radius:16px!important;box-shadow:var(--cz-stk)!important;background:#fff!important;overflow:hidden}
+html body.cozy #hud #miniWrap span{background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;text-shadow:none!important;border-radius:999px}
+html body.cozy #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#c4dea8,var(--cz-sage) 75%)!important;border:4px solid #fff!important;border-radius:28px!important;box-shadow:var(--cz-stk)!important}
+html body.cozy #hud #actBtn#actBtn small{color:var(--cz-ink)!important;text-shadow:0 0 3px #fff,0 0 2px #fff!important}
+html body.cozy #ticker#ticker{background:rgba(255,253,246,.9)!important;color:var(--cz-ink)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px var(--cz-line)!important;text-shadow:none!important}
+html body.cozy #ticker#ticker *{color:var(--cz-ink)!important;text-shadow:none!important}
+html body.cozy #hud #chatBox{background:rgba(74,52,40,.8)!important;border:2.5px solid rgba(255,255,255,.85)!important;border-radius:16px!important;box-shadow:0 0 0 1.5px var(--cz-line),0 4px 10px rgba(74,52,40,.25)!important}
+html body.cozy #hud #stick{background:rgba(255,253,246,.28)!important;border:3px solid rgba(255,255,255,.85)!important}
+html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#c4dea8,var(--cz-sage))!important;border:3px solid #fff!important;box-shadow:0 0 0 1.5px var(--cz-line),0 3px 0 rgba(74,52,40,.2)!important}
+@media (prefers-reduced-motion:reduce){html body.cozy #hud #card.v2 .sInfo{transform:none}}
+html body.cozy #hud #card.v2 .sInfo .bar s{height:10px!important}
+html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--cz-line);text-shadow:none!important}
+html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *) *{color:var(--cz-ink)!important}
+html body.cozy:not(.x) #hud #ticker#ticker span,html body.cozy #eventBar#eventBar>span{background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;text-shadow:none!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--cz-line)}
