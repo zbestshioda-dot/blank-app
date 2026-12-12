@@ -87,6 +87,8 @@ const PAVE_TEX = { c: 'g_cobble', k: 'g_terracotta' };
 const sandBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (MAT(gAt(x + a, y + b)) === 'sand') return true; return false; };   // stones by the beach: curved, no fringes
 const lone = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (PAVE_TEX[gAt(x + a, y + b)] && !sandBy(x + a, y + b)) return true; return false; };   // a lawn square touching fringed stones: no stone curve over it   // (not ',' pavements: they line roads, kept straight)
 function sandPass(A, tx0, ty0, c) {
+  let sd = false; for (let y = ty0 - 2; y < ty0 + GCH + 2 && !sd; y++) for (let x = tx0 - 2; x < tx0 + GCH + 2; x++) if (MAT(gAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)))) === 'sand') { sd = true; break; }
+  if (!sd) return;   // ⚡ no beach near this piece: both curves have nothing to do (the setup alone cost ~30 ms on a slow phone)
   curvePass(tx0, ty0, c, ch => MAT(ch) === 'grass' ? 'g_grass' : '', ch => MAT(ch) === 'sand' ? 'g_sand' : '', ch => { const m = MAT(ch); return m === 'grass' ? 1 : m === 'sand' || m === 'water' ? 0 : .5; }, false);
   curvePass(tx0, ty0, c, ch => PAVE_TEX[ch] || '', ch => { const m = MAT(ch); return m === 'sand' ? 'g_sand' : m === 'grass' ? 'g_grass' : ''; }, ch => PAVE_TEX[ch] ? 1 : MAT(ch) === 'grass' || MAT(ch) === 'sand' || MAT(ch) === 'water' ? 0 : .5, true);
 }
@@ -163,6 +165,8 @@ function tileBuf(n, w, h) { let b = TBUF[n]; if (!b) b = TBUF[n] = document.crea
 // 3x3 and read between tile centres, and the water shows where that field is over ½: straight shores stay on the tile line,
 // corners round off. Paths, roads and buildings stay hard (bridges/jetties keep their shape). Baked with the ground piece.
 function coastPass(A, tx0, ty0, c) {
+  let wt = false; for (let y = ty0 - 2; y < ty0 + GCH + 2 && !wt; y++) for (let x = tx0 - 2; x < tx0 + GCH + 2; x++) if (tileAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y))) === 'w') { wt = true; break; }
+  if (!wt) return;   // ⚡ no water near: nothing to curve
   const N = GCH + 4, ox = tx0 - 2, oy = ty0 - 2, W = new Float32Array(N * N), hard = new Uint8Array(N * N), lk = new Array(N * N).fill('');
   const at = (x, y) => gAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)));
   let mixed = false;
@@ -277,4 +281,64 @@ function drawEdges(tx, ty, px, py) {
     else if (me === 'sand' && nb === 'grass') edgeDraw('grassSand', d, px, py);
     else if (me === 'grass' && nb === 'road') edgeDraw('grassLift', d, px, py);   // (no light rim on paths/sand: it read as a paper cut-out)
   }
+}
+// 🪵 bigger lawn pieces (user 12 Dec: stumps, logs, dirt mounds over the whole map, and over the spots that don't blend):
+// a few open lawn squares get a stump / log / mound / rock / bush, and the inner corners where a path meets the lawn get a
+// tuft or a little bush. Baked into the ground pieces; each piece also draws its neighbours' items, so one cut by a piece's
+// edge carries on in the next. Nothing here blocks walking (they lie flat on the lawn).
+const OPEN = c => c === '.';
+function lawnOpen(tx, ty) {   // a plain lawn square with lawn all round (no path, post, tree, building or field next to it)
+  for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (!OPEN(tileAt(tx + a, ty + b))) return false;
+  return !inTXA(tx, ty) && !roomGrid[ty * G.map.w + tx];
+}
+function decoSpr(name, x, y, sz) {   // an atlas picture, `sz` tiles wide, its foot at x,y (pixels in this piece)
+  const s = atlas && atlasImg && atlas.sprites[name]; if (!s) return;
+  const w = TS * sz, h = w * s[3] / s[2]; aDraw(name, s, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h));
+}
+function decoShadow(x, y, rx, ry) { ctx.fillStyle = 'rgba(30,40,20,.22)'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(30,40,20,.14)'; ctx.beginPath(); ctx.ellipse(x, y, rx * 1.25, ry * 1.35, 0, 0, 7); ctx.fill(); }
+function drawLog(x, y, L, R, flip) {   // a fallen log lying across the lawn, cut end toward the light
+  decoShadow(x, y + R * .75, L * .58, R * .55);
+  ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+  const g = ctx.createLinearGradient(0, -R, 0, R); g.addColorStop(0, '#a77446'); g.addColorStop(.45, '#7d5230'); g.addColorStop(1, '#4b2f1a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-L / 2, -R); ctx.lineTo(L / 2, -R); ctx.lineTo(L / 2, R); ctx.lineTo(-L / 2, R); ctx.ellipse(-L / 2, 0, R * .45, R, 0, Math.PI / 2, Math.PI * 1.5); ctx.fill();
+  ctx.strokeStyle = 'rgba(45,25,10,.5)'; ctx.lineWidth = Math.max(1, R / 5); ctx.beginPath();
+  for (const [a, b, yy] of [[-.4, .1, -.35], [-.15, .35, .15], [-.45, -.05, .5], [.05, .4, -.6]]) { ctx.moveTo(L * a, R * yy); ctx.lineTo(L * b, R * yy + R * .08); } ctx.stroke();
+  ctx.fillStyle = 'rgba(120,170,60,.85)'; ctx.beginPath(); ctx.ellipse(-L * .12, -R * .82, L * .14, R * .22, 0, 0, 7); ctx.fill();   // a little moss on top
+  ctx.fillStyle = '#d8b07a'; ctx.beginPath(); ctx.ellipse(L / 2, 0, R * .45, R, 0, 0, 7); ctx.fill();   // the cut end and its rings
+  ctx.strokeStyle = '#a3713f'; ctx.lineWidth = Math.max(1, R / 7); ctx.beginPath(); ctx.ellipse(L / 2, 0, R * .28, R * .62, 0, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(L / 2, 0, R * .12, R * .27, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#5a3820'; ctx.lineWidth = Math.max(1, R / 6); ctx.beginPath(); ctx.ellipse(L / 2, 0, R * .45, R, 0, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+function drawMound(x, y, r, q) {   // a low heap of dug-up earth with a few pebbles and sprigs
+  decoShadow(x, y + r * .15, r * 1.15, r * .5);
+  const g = ctx.createRadialGradient(x - r * .25, y - r * .45, r * .1, x, y - r * .1, r * 1.1); g.addColorStop(0, '#a77a4c'); g.addColorStop(.6, '#7a5232'); g.addColorStop(1, '#5c3c22');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - r * 1.1, y + r * .1);
+  ctx.bezierCurveTo(x - r * .9, y - r * .55, x - r * .3, y - r * .85, x + r * .1, y - r * .8); ctx.bezierCurveTo(x + r * .6, y - r * .75, x + r * 1.05, y - r * .3, x + r * 1.1, y + r * .1);
+  ctx.bezierCurveTo(x + r * .5, y + r * .35, x - r * .5, y + r * .35, x - r * 1.1, y + r * .1); ctx.fill();
+  for (let i = 0; i < 5; i++) { const a = q(20 + i) * 6.28, d = q(30 + i) * r * .7, px = x + Math.cos(a) * d, py = y - r * .35 + Math.sin(a) * d * .45, z = r * (.07 + .06 * q(40 + i));
+    ctx.fillStyle = i % 2 ? '#5a3a20' : '#b48a5c'; ctx.beginPath(); ctx.ellipse(px, py, z * 1.3, z, 0, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#4f8f2a'; ctx.lineWidth = Math.max(1, r / 9); ctx.beginPath();
+  for (const s of [-.8, .85]) { const bx = x + r * s, by = y + r * .05; ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx - r * .05, by - r * .25, bx + r * .12 * Math.sign(s), by - r * .45); } ctx.stroke();
+}
+function bigDeco(tx, ty, px, py) {
+  if (SNOW || tx < 0 || ty < 0 || tx >= G.map.w || ty >= G.map.h) return;
+  const me = gAt(tx, ty), S = TS, q = i => hash(tx * 13 + i * 7 + 5, ty * 17 + i * 3 + 1);
+  // the inner corners where a path meets the lawn: a tuft or a small bush sits on the joint
+  if (PAVE_TEX[me] || me === ',') for (let k = 0; k < 4; k++) {
+    const a = SIDES[k], b = SIDES[(k + 3) % 4];
+    if (MAT(gAt(tx + a[0] + b[0], ty + a[1] + b[1])) !== 'grass' || MAT(gAt(tx + a[0], ty + a[1])) === 'grass' || MAT(gAt(tx + b[0], ty + b[1])) === 'grass') continue;
+    if (sandBy(tx, ty) || tileAt(tx + a[0] + b[0], ty + a[1] + b[1]) !== '.') continue;
+    const cx = px + S * (.5 + (a[0] + b[0]) * .5), cy = py + S * (.5 + (a[1] + b[1]) * .5), r = q(k);
+    if (r < .35) decoSpr('o_grass', cx, cy + S * .2, 1.4); else decoSpr(r < .75 ? 'bush2' : 'bush', cx, cy + S * .38, .8);
+  }
+  if (!lawnOpen(tx, ty)) return;
+  const v = hash(tx * 31 + 7, ty * 29 + 3); if (v > .03) return;   // ~3% of open lawn squares
+  const t = q(9), x = px + S * (.35 + .3 * q(10)), y = py + S * (.55 + .25 * q(11));
+  if (t < .22) decoSpr('stump', x, y, .82);
+  else if (t < .42) drawLog(x, y - S * .12, S * (.7 + .2 * q(12)), S * (.13 + .03 * q(13)), q(14) < .5);
+  else if (t < .6) drawMound(x, y, S * (.26 + .08 * q(15)), q);
+  else if (t < .74) decoSpr('rock', x, y, .55);
+  else if (t < .88) decoSpr(q(16) < .5 ? 'bush2' : 'bush', x, y, .8);
+  else decoSpr('o_grass', x, y, 1.1);
 }
