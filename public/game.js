@@ -1192,7 +1192,7 @@ function handle(m) {
     case 'mscut': msCut(m); break;
     case 'msplay': FX.play('chime'); msShow({ title: m.title, bg: m.bg, lines: m.lines || [], s2opts: m.s2opts, s2: !m.s3, s3: m.s3, s3opts: m.s3opts, s3quiz: m.s3quiz, s3mg: m.s3mg, more: m.more }); break;
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
-    case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } gCache.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
+    case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } gCache.clear(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
     case 'storylog': STORYLOG = m; if (panel?.kind === 'storylog') refreshPanel(true); break;
     case 'folksay': { const o = m.id != null && P.get(m.id); if (o) { o.bubble = m.text; o.bt = performance.now(); } else toast(m.text, '💞'); FX.play(m.mood === 'ok' ? 'click' : 'chime'); if (m.mood !== 'ok' && o) FX.float(o.x, o.y - 1.6, m.mood === 'love' ? '💖' : '💗', '#ff8fc0', .6); break; }
     case 'frecs': FRECS = m.list || []; if (panel?.kind === 'fishrecs') refreshPanel(true); break;
@@ -10484,7 +10484,7 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
   if (bakeBuf.width !== W) bakeBuf.width = bakeBuf.height = W;
   const b = bakeBuf.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, W); b.imageSmoothingEnabled = false;
   const inA = (x, y) => x >= A.x && x <= A.x + A.w && y >= A.y && y <= A.y + A.h + .5;
-  const near = (x, y) => x > tx0 - 16 && x < tx0 + GCH + 16 && y > ty0 - 1 && y < ty0 + GCH + 9;   // a long shadow reaches ~12 tiles sideways and ~8 down
+  const near = (x, y) => x > tx0 - 16 && x < tx0 + GCH + 16 && y > ty0 - 12 && y < ty0 + GCH + 1;   // a shadow falls down from its foot (~12 tiles sideways, up to ~10 down): things above this piece reach into it
   let n = 0;
   const one = (name, cx, by) => {
     if (!near(cx, by) || !inA(cx, by)) return;
@@ -10500,11 +10500,16 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.26 * day; g.drawImage(bakeBuf, 0, 0); g.restore();
 }
 let TXA;   // the toxic forest's rect (found once)
-function drawTile(ch, tx, ty, px, py, tm) {
+// the ground a tile shows: a post / tree / building square takes the ground around it (drawTile and the edge/curve passes agree on it)
+function groundCh(ch, tx, ty) {
   if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n[0] === c && n[1] === c || n[2] === c && n[3] === c) || (n.some(c => ',kcp'.includes(c)) && (() => { const g = n.filter(c => 'ms.f'.includes(c)), k = c => g.filter(x => x === c).length; return g.sort((x, y) => k(y) - k(x))[0]; })()) || [...',kcp'].find(c => n.includes(c)) || (n.filter(c => c === '.').length >= 2 ? '.' : under(tx, ty)); }   // (a lamp on the grass by a road: grass, not a road square) a post inside a pavement keeps it (not the road beside it); a post at its edge stands on the ground (no stone square under temple lamps)
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
+  return ch;
+}
+function drawTile(ch, tx, ty, px, py, tm) {
+  ch = groundCh(ch, tx, ty);
   if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null;
   if (TXA && tx >= TXA.x && ty >= TXA.y && tx < TXA.x + TXA.w && ty < TXA.y + TXA.h && tex(ch === 'm' ? 'tx_g2' : ch === 'c' || ch === 'w' ? 'tx_g3' : 'tx_g1', tx, ty, px, py)) return;   // ☠️ poisoned ground
   const S = Math.ceil(TS) + 1;

@@ -79,16 +79,23 @@ function edgeCanvas(kind) {
 // 🏖️ beach meets lawn / pavement along a smooth curve, not tile steps (user 12 Dec). A softened grid (top material 1,
 // sand 0) is read between tile centres; the top material shows where it is over ½. Only tiles with both nearby are touched.
 // Pavement corners are only cut toward sand (lawn-side edges keep their painted fringe). Baked with the ground piece.
-const PAVE_TEX = { c: 'g_cobble', k: 'g_terracotta' };   // (not ',' pavements: they line roads, kept straight)
+// the ground each square shows (a lamp post / tree / building square takes the ground around it, as drawTile paints it),
+// worked out once per map: the edges and curves used the raw map letter, so a post on a path left a square hole in its edge
+const GAT = new Map(); let gatMap = null;
+function gAt(x, y) { if (gatMap !== G.map) { gatMap = G.map; GAT.clear(); } const k = y * 4096 + x; let v = GAT.get(k); if (v === undefined) { v = groundCh(tileAt(x, y), x, y); GAT.set(k, v); } return v; }
+const PAVE_TEX = { c: 'g_cobble', k: 'g_terracotta' };
+const sandBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (MAT(gAt(x + a, y + b)) === 'sand') return true; return false; };   // stones by the beach: curved, no fringes
+const lone = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (PAVE_TEX[gAt(x + a, y + b)] && !sandBy(x + a, y + b)) return true; return false; };   // a lawn square touching fringed stones: no stone curve over it   // (not ',' pavements: they line roads, kept straight)
 function sandPass(A, tx0, ty0, c) {
   curvePass(tx0, ty0, c, ch => MAT(ch) === 'grass' ? 'g_grass' : '', ch => MAT(ch) === 'sand' ? 'g_sand' : '', ch => { const m = MAT(ch); return m === 'grass' ? 1 : m === 'sand' || m === 'water' ? 0 : .5; }, false);
   curvePass(tx0, ty0, c, ch => PAVE_TEX[ch] || '', ch => { const m = MAT(ch); return m === 'sand' ? 'g_sand' : m === 'grass' ? 'g_grass' : ''; }, ch => PAVE_TEX[ch] ? 1 : MAT(ch) === 'grass' || MAT(ch) === 'sand' || MAT(ch) === 'water' ? 0 : .5, true);
 }
 function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
   const N = GCH + 4, ox = tx0 - 2, oy = ty0 - 2, V = new Float32Array(N * N), kind = new Uint8Array(N * N), tn = new Array(N * N).fill(''), bn = new Array(N * N).fill('');   // kind 1 top 2 bottom
-  const at = (x, y) => tileAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)));
+  const at = (x, y) => gAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)));
   let any = false;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j), k = j * N + i; V[k] = val(ch); if (inTXA(ox + i, oy + j)) continue; if (topT(ch)) { kind[k] = 1; tn[k] = topT(ch); } else if (botT(ch)) { kind[k] = 2; bn[k] = botT(ch); any = true; } }
+  // stones: rounded only by the beach (there drawEdges paints no fringes); along a lawn alone they keep the painted grass fringe
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j), k = j * N + i; V[k] = val(ch); if (inTXA(ox + i, oy + j)) continue; if (topT(ch)) { if (onlySand && !sandBy(ox + i, oy + j)) continue; kind[k] = 1; tn[k] = topT(ch); } else if (botT(ch)) { if (onlySand && MAT(ch) === 'grass' && lone(ox + i, oy + j)) continue; kind[k] = 2; bn[k] = botT(ch); any = true; } }
   if (!any) return;
   const near = new Uint8Array(N * N), B = new Float32Array(N * N), vv = (i, j) => V[Math.max(0, Math.min(N - 1, j)) * N + Math.max(0, Math.min(N - 1, i))];
   let mixed = false;
@@ -100,7 +107,7 @@ function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (!j || !i || j === N - 1 || i === N - 1) B[j * N + i] = V[j * N + i];
   if (!mixed) return;
   const U = TS * DPR, keep = ctx, cg = c.getContext('2d');
-  const kn = new Array(N * N).fill(''); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j); if (kind[j * N + i] === 2) kn[j * N + i] = botT(ch); else if (ch === 'w') kn[j * N + i] = 'g_sand'; else if (onlySand && ch === 'p') kn[j * N + i] = 'mix'; }   // water next door: the cut shows sand (the shore covers it) · a jetty: no block
+  const kn = new Array(N * N).fill(''); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j); if (kind[j * N + i] === 2) kn[j * N + i] = botT(ch); else if (ch === 'w') kn[j * N + i] = 'g_sand'; else if (onlySand && ch === 'p') kn[j * N + i] = 'mix'; else if (!onlySand && PAVE_TEX[ch]) kn[j * N + i] = 'g_sand'; }   // water next door: the cut shows sand (the shore covers it) · a jetty: no block
   let G2 = null; if (onlySand) { G2 = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let s = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const m = MAT(at(ox + Math.max(0, Math.min(N - 1, i + a)), oy + Math.max(0, Math.min(N - 1, j + b)))); s += (m === 'grass' ? 1 : m === 'sand' || m === 'water' ? 0 : .5) * (a ? 1 : 2) * (b ? 1 : 2); } G2[j * N + i] = s / 16; } }
   const F2 = (x, y) => { x -= .5; y -= .5; const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, b = (a, c) => G2[(j + c) * N + i + a]; return (b(0, 0) * (1 - fx) + b(1, 0) * fx) * (1 - fy) + (b(0, 1) * (1 - fx) + b(1, 1) * fx) * fy; };
   const F = (x, y) => { x -= .5; y -= .5; const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, b = (a, c) => B[(j + c) * N + i + a]; return (b(0, 0) * (1 - fx) + b(1, 0) * fx) * (1 - fy) + (b(0, 1) * (1 - fx) + b(1, 1) * fx) * fy; };
@@ -157,7 +164,7 @@ function tileBuf(n, w, h) { let b = TBUF[n]; if (!b) b = TBUF[n] = document.crea
 // corners round off. Paths, roads and buildings stay hard (bridges/jetties keep their shape). Baked with the ground piece.
 function coastPass(A, tx0, ty0, c) {
   const N = GCH + 4, ox = tx0 - 2, oy = ty0 - 2, W = new Float32Array(N * N), hard = new Uint8Array(N * N), lk = new Array(N * N).fill('');
-  const at = (x, y) => tileAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)));
+  const at = (x, y) => gAt(Math.max(0, Math.min(G.map.w - 1, x)), Math.max(0, Math.min(G.map.h - 1, y)));
   let mixed = false;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const ch = at(ox + i, oy + j), m = MAT(ch); W[j * N + i] = ch === 'w' ? 1 : 0; hard[j * N + i] = m !== 'water' && m !== 'grass' && m !== 'sand' ? 1 : 0; }
   const B = new Float32Array(N * N), wv = (i, j) => W[Math.max(0, Math.min(N - 1, j)) * N + Math.max(0, Math.min(N - 1, i))];
@@ -251,17 +258,19 @@ function edgeDraw(kind, side, px, py) {
 // sides: 0 top, 1 right, 2 bottom, 3 left (rotation of the top-edge canvas)
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 function drawEdges(tx, ty, px, py) {
-  const me = MAT(tileAt(tx, ty)); if (!me) return;
+  const me = MAT(gAt(tx, ty)); if (!me) return;
   if (me === 'water') return;   // the shore is drawn as one smooth curve by coastPass
   if (me === 'sand' && !SNOW) return;   // beach beside a lawn: sandPass blends it along a curve
-  const ch0 = tileAt(tx, ty);
-  if (!SNOW && PAVE_TEX[ch0]) { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (MAT(tileAt(tx + a, ty + b)) === 'sand') return; }   // stones by the beach: curvePass rounds them, straight painted fringes would clash
+  if (!SNOW && PAVE_TEX[gAt(tx, ty)] && sandBy(tx, ty)) {   // stones by the beach: curvePass rounds them; a fringe only toward a lawn the curve leaves alone
+    for (let d = 0; d < 4; d++) { const x = tx + SIDES[d][0], y = ty + SIDES[d][1]; if (MAT(gAt(x, y)) === 'grass' && lone(x, y)) edgeDraw('grassOver', d, px, py); }
+    return;
+  }
   if (me === 'pave' || me === 'soil' || me === 'sand') for (let q = 0; q < 4; q++) {   // lawn only on the diagonal: its rounded corner, so the path has no square notch
     const a = SIDES[q], b = SIDES[(q + 3) % 4];   // q 0 = top-left (up + left), 1 top-right, 2 bottom-right, 3 bottom-left
-    if (MAT(tileAt(tx + a[0] + b[0], ty + a[1] + b[1])) === 'grass' && MAT(tileAt(tx + a[0], ty + a[1])) !== 'grass' && MAT(tileAt(tx + b[0], ty + b[1])) !== 'grass') edgeDraw('corner', q, px, py);
+    if (MAT(gAt(tx + a[0] + b[0], ty + a[1] + b[1])) === 'grass' && MAT(gAt(tx + a[0], ty + a[1])) !== 'grass' && MAT(gAt(tx + b[0], ty + b[1])) !== 'grass' && (SNOW || MAT(gAt(tx + a[0], ty + a[1])) !== 'sand' && MAT(gAt(tx + b[0], ty + b[1])) !== 'sand')) edgeDraw('corner', q, px, py);   // (by the beach the stone curve rounds it)
   }
   for (let d = 0; d < 4; d++) {
-    const nb = MAT(tileAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (!nb || nb === me) continue;
+    const nb = MAT(gAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (!nb || nb === me) continue;
     if (me === 'road') edgeDraw('curbShadow', d, px, py);
     else if (me === 'pave' && nb === 'road') edgeDraw('curbLip', d, px, py);
     else if ((me === 'pave' || me === 'soil') && nb === 'grass') edgeDraw('grassOver', d, px, py);
