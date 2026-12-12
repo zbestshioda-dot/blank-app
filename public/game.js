@@ -9193,8 +9193,14 @@ function catchPop(id, first, kg, pb) {
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
-const itemIco = (id, w = 40, h = 30) => { const it = G.items[id]; if (it?.pa !== undefined) return `<i class="ptA ptA-${id.slice(-1)}" style="width:${h}px;height:${h}px;background-size:${28 * h}px ${h}px;background-position:-${it.pa * h}px 0"></i>`;   // 🧩 the job's own part picture, glow = rarity colour
-  if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : (it?.icon || ''); return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
+// 🖼️ items that have no drawing of their own yet borrow one from the town art (no emoji on screen); meals show their fish
+const ITEM_ART = { tomato: 'bld/cr_tomato_4', sunflower: 'bld/cr_sunflower_4', pumpkin: 'bld/cr_pumpkin_4', watermelon: 'bld/cr_watermelon_4', r_egg: 'kit/i_egg', r_milk: 'bld/i_milk',
+  chest: 'phapp/rewards', kaengsom: 'bld/i_pot', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem' };
+const ITEM_FISH = { mackerel_fry: 'mackerel', goong_tomyum: 'shrimp', squid_grill: 'squid', crab_rice: 'crab', eel_grill: 'eel', salmon_steak: 'salmon', tuna_yum: 'tuna' };
+const itemIco = (id, w = 40, h = 30) => { if (ITEM_ART[id] && !G.items[id]?.img) return `<img class="rodI" src="assets/${ITEM_ART[id]}.webp" width="${h}" height="${h}" alt="" style="object-fit:contain">`;
+  if (ITEM_FISH[id] && G.items[ITEM_FISH[id]]?.spr && !G.items[id]?.spr) return `<canvas class="fspr" data-spr="${G.items[ITEM_FISH[id]].spr}" width="${w}" height="${h}"></canvas>`;
+  const it = G.items[id]; if (it?.pa !== undefined) return `<i class="ptA ptA-${id.slice(-1)}" style="width:${h}px;height:${h}px;background-size:${28 * h}px ${h}px;background-position:-${it.pa * h}px 0"></i>`;   // 🧩 the job's own part picture, glow = rarity colour
+  if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : it?.icon ? `<span class="keepEmo">${it.icon}</span>` : ''; return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 // 🎒 item grade 1–5: its own rarity (fish, pets…), else by value
 const itemGrade = id => { const it = G.items[id] || {}, b = it.base || 0; return it.rar || it.pr || (b >= 500000 ? 5 : b >= 50000 ? 4 : b >= 2000 ? 3 : b >= 200 ? 2 : 1); };
 const rarTag = id => { const r = G.items[id]?.rar || G.items[id]?.pr; return r ? `<span class="rtag r${r}">${G.fishRarity?.[r] || ''}</span>` : ''; };
@@ -9849,7 +9855,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-12qicons', d: '12 ธ.ค.', items: ['📖 เควสต์รายวันกับเนื้อเรื่องใต้โปรไฟล์ เหลือแค่ไอคอน แตะเปิดได้เลย จอโล่งขึ้น'] },
+  { v: '2026-12-12qicons', d: '12 ธ.ค.', items: ['📖 เควสต์รายวันกับเนื้อเรื่องใต้โปรไฟล์ เหลือแค่ไอคอน แตะเปิดได้เลย จอโล่งขึ้น', '🎒 ของในกระเป๋าที่เคยเป็นช่องว่าง (มะเขือเทศ นม ไข่ ฟักทอง ไม้ ฯลฯ) มีรูปแล้ว', '🔍 ช่องค้นหาไม่มีรอยต่อกลางแผ่นแล้ว'] },
   { v: '2026-12-12phoneicons', d: '12 ธ.ค.', items: ['📱 ไอคอนแอปในมือถือวาดใหม่ทั้งชุด 22 แอป บนแผ่นกระดาษเดียวกัน', '🔤 ชื่อแอปไม่ถูกตัดแล้ว · ช่องค้นหาแอปเป็นกระจกใสแบบมือถือจริง'] },
   { v: '2026-12-12hudphone', d: '12 ธ.ค.', items: ['📊 หลอดพลัง/อิ่ม/เลือด/สุข ยาวขึ้น ตัวเลขอยู่ในหลอด ไม่บีบจนสั้นบนมือถือจอแคบ', '💼 ปุ่มกลับไปที่ทำงานเป็นป้ายไม้ · ปุ่ม God/บิน เป็นไม้เข้าธีม', '📖 ย่อเนื้อเรื่องแล้วยังเห็นชื่อบท · กรอบโปรไฟล์ที่ซื้อแสดงแทนวงไม้'] },
   { v: '2026-12-12pfpring', d: '12 ธ.ค.', items: ['🖼️ รูปตัวละครบนจอ: วงไม้มีดอกไม้ ป้ายชื่อไม้แยกชิ้นอยู่ด้านล่าง', '😇 ป้ายค่าความดีเป็นแผ่นไม้ตามสี: ไม้ (0) เขียว (ดี) ทอง (ดีมาก) แดง (ร้าย)'] },
@@ -11041,7 +11047,7 @@ function renderPanel(p) {
         ${mine.length ? '' : '<div class="jobbox">ยังไม่มีสัตว์เลี้ยง · ไปรับเลี้ยงที่ร้านสัตว์เลี้ยง 🐾 (ถนนเหนือ) ได้เลย</div>'}`;
     }
     case 'bag': {
-      const CATS = [['all', '📦 ทั้งหมด'], ['med', '💊 ยา'], ['raw', '🥬 วัตถุดิบ'], ['food', '🍱 ของกิน'], ['fish', '🐟 ปลา'], ['use', '🧰 ของใช้']];
+      const CATS = [['all', 'ทั้งหมด'], ['med', 'ยา'], ['raw', 'วัตถุดิบ'], ['food', 'ของกิน'], ['fish', 'ปลา'], ['use', 'ของใช้']];
       const catOf = id => { const it = G.items[id]; return it.pharmacy ? 'med' : it.kind === 'crop' ? 'raw' : it.kind === 'fish' ? 'fish' : it.eat && !it.egg ? 'food' : 'use'; };
       const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0 && G.items[id].kind !== 'gear'), gcat = CATS.some(c => c[0] === p.gcat) ? p.gcat : 'all', gtab = p.gtab === 'wear' ? 'wear' : 'items';
       const gear = [...(me.rods || []).filter(k => G.rods?.[k]).map(k => 'rod:' + k), ...Object.entries(me.tools || {}).filter(([c, t]) => t > 0 && G.shop.tools[c]).map(([c]) => 'tool:' + c)];   // 🎣🛠️ rods + career tools sit in the bag as items

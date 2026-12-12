@@ -34,6 +34,7 @@
   const fixText = n => {
     const v = n.nodeValue; if (!v || !QUICK.test(v)) return;
     const p = n.parentNode;
+    if (p && p.nodeType === 1 && p.closest('.keepEmo')) return;   // an item with no drawing yet keeps its emoji (a blank tile is worse)
     if (p && p.nodeType === 1 && !NOIMG.test(p.tagName) && !p.isContentEditable && IRE.test(v)) {
       const f = document.createDocumentFragment();
       v.split(ISPLIT).forEach((t, i) => {
