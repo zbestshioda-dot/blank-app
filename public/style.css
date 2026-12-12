@@ -4314,4 +4314,3 @@ html body.farm #hud #topBar :is(#topupBtn, #phoneBtn)#topupBtn, html body.farm #
 html body.farm #fmBar#fmBar > button.on::after { background: none !important; border: 0 !important; padding: 0 !important; font-size: 0 !important; top: -2px !important; right: -2px !important }   /* 🏃 ON badge was stretched into a green square */
 html body.farm #hud #card.v2 .pfp > #cbOn#cbOn { position: absolute !important; left: 50% !important; top: calc(100% + var(--onY, 20px)) !important; transform: translateX(-50%); margin: 0 !important; z-index: 3; white-space: nowrap; pointer-events: auto }
 html body.farm #hud #card.v2 .pfp { overflow: visible !important }
-html body.farm #ticker#ticker#ticker { display: none !important }   /* 📰 town news ticker off the farm HUD (user-set 12 Dec): news stays in the paper */
