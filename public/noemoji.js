@@ -2,6 +2,9 @@
 // 🚫 No emoji anywhere on screen (user ask 11 Dec): strips emoji from page text, placeholders, titles, pop-up dialogs
 // and everything drawn on canvases. Game data/text stays untouched (only what is shown changes). Off = remove this script tag.
 (() => {
+  // 🖱️ no right-click menu / long-press menu in the game (user ask 12 Dec); text boxes keep theirs for copy / paste
+  addEventListener('contextmenu', e => { if (!e.target.closest?.('input,textarea,[contenteditable]')) e.preventDefault(); }, true);
+  addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); }, true);
   const RE = /(?:(?![©®™])\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}️‍⃣])+ ?/gu;
   const QUICK = /[←-⯿\u{1F000}-\u{1FAFF}️‍⃣〰〽㊗㊙]/u;   // cheap pre-check
   const strip = s => (typeof s === 'string' && QUICK.test(s)) ? s.replace(RE, '').replace(/^\s+$/, '') : s;
