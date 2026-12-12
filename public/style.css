@@ -4258,3 +4258,9 @@ html body.farm #notices .notice > b { display: flex !important; align-items: cen
 html body.farm #notices .notice > b img { display: block; margin: 0 auto !important; vertical-align: middle }
 html body.farm #notices .notice > small { color: inherit !important; text-shadow: 0 1px 1px rgba(0, 0, 0, .5) }
 html body.farm #notices .notice > b:empty { display: none !important }
+/* 🌾 online count under the name; the right column sits closer together (user ask 12 Dec) */
+html body.farm #feed > #cbOn { display: flex !important; align-items: center; justify-content: center; align-self: flex-start; box-sizing: border-box; width: max-content; min-width: 68px; margin: 6px 0 2px 8px !important; position: relative !important; inset: auto !important; pointer-events: auto }
+html body.farm #topRight#topRight > #fmCash { margin: 8px 0 2px !important }
+html body.farm #topRight#topRight > #msLine:not(.hidden) { margin: 2px 0 0 !important }
+html body.farm #topRight#topRight > #qBox#qBox { margin: 4px 0 0 !important }
+html body.farm #feed > #cbOn { gap: 4px; height: 20px; padding: 0 8px !important; border-radius: 10px !important; background: rgba(28, 16, 8, .62) !important; border: 1.5px solid #8a5328 !important; color: #b6f5a8 !important; font: 800 10.5px/1 var(--font-ui, system-ui) !important; text-shadow: none !important; white-space: nowrap }

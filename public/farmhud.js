@@ -18,6 +18,8 @@ function farmHud() {
   const floor = document.createElement('div'); floor.id = 'fmFloor';   // the wood floor under the hotbar, the dock and the big disc
   $('#hud').prepend(floor); $('#hud').append(bar, row);
   // money + gems on a sign hanging under the clock
+  // who's online sits under the name, above the mail button (user ask 12 Dec)
+  { const on = $('#cbOn'), mf = $('#mailFab'); if (on && mf) mf.before(on); }
   // buffs / status chips sit under the stats board (user ask 12 Dec)
   $('.sTop')?.after($('#statusBox'));
   const sign = document.createElement('div'); sign.id = 'fmCash'; sign.append($('#meMoney'), $('#meGems'));
