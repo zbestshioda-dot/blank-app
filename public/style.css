@@ -4071,3 +4071,5 @@ html body.cozy:not(.x) #hud #ticker#ticker span,html body.cozy #eventBar#eventBa
 /* big button + stick: walnut like the name plates (user ask 12 Dec: same tone as the HUD, no teal) */
 html body.cozy #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#a06d4e,#74543b 75%)!important}
 html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#a06d4e,#74543b)!important}
+/* 😊 painted emote picker (assets/emotes.webp, 6 x 4) */
+#emoPick button .emoI{display:block;width:36px;height:36px;background:url(assets/emotes.webp?v=1) no-repeat;background-size:600% 400%;pointer-events:none}

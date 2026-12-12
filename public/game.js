@@ -513,7 +513,7 @@ function skinFix(fr, tone) {
 // features are drawn on, lined up on the eyes. Cached per frame canvas and expression.
 let EXPR = null;
 { const im = new Image(); fetch('assets/faces.json?v=2').then(r => r.json()).then(j => { im.onload = () => { EXPR = { ...j, im }; }; im.src = 'assets/faces.webp?v=2'; }).catch(() => { }); }
-const EMO_FACE = { '😀': 'happy', '😂': 'laugh', '😍': 'love', '❤️': 'love', '😎': 'wink', '😭': 'cry', '😡': 'angry', '😱': 'surprised', '💤': 'sleepy', '🎉': 'laugh', '👍': 'happy', '👋': 'happy', '🙏': 'happy', '🔥': 'angry', '🤔': 'shy' };
+const EMO_FACE = { '😊': 'happy', '😜': 'wink', '😘': 'love', '☺️': 'happy', '😢': 'cry', '😵': 'surprised', '😠': 'angry', '😴': 'sleepy', '🤩': 'laugh', '💡': 'happy', '😅': 'happy', '✌️': 'happy', '🫰': 'love', '👏': 'laugh', '😀': 'happy', '😂': 'laugh', '😍': 'love', '❤️': 'love', '😎': 'wink', '😭': 'cry', '😡': 'angry', '😱': 'surprised', '💤': 'sleepy', '🎉': 'laugh', '👍': 'happy', '👋': 'happy', '🙏': 'happy', '🔥': 'angry', '🤔': 'shy' };
 function exprOf(p) {
   if (!p || p.zb || p.hg) return '';
   if (p.face && performance.now() < (p.faceT || 0)) return p.face;
@@ -2144,8 +2144,17 @@ $('#begBtn').onclick = () => { if (!me || me.down) return; FX.play('click'); sen
 $('#talkBtn').onclick = () => talk();
 $('#updBtn').onclick = () => location.reload();
 // emoji over your head
-const EMOJIS = ['😀', '😂', '😍', '😎', '😭', '😡', '👍', '👋', '🙏', '❤️', '🎉', '💤', '❓', '🤔', '😱', '🔥'];
-$('#emoPick').innerHTML = EMOJIS.map(e => `<button data-e="${e}">${e}</button>`).join('');
+// 😊 painted emotes (tools/cut_emotes.py -> assets/emotes.webp, 6 x 4 cells of 96px); the key is still an emoji so old messages / AI players keep working
+const EMO_KEYS = ['😊', '😂', '😜', '😍', '😘', '☺️', '😢', '😭', '😱', '😵', '😠', '😡', '😴', '🤩', '🤔', '💡', '😅', '😎', '👍', '🙏', '👋', '✌️', '🫰', '👏'];
+const EMO_ALIAS = { '😀': '😊', '💤': '😴', '❤️': '🫰', '🎉': '👏', '❓': '🤔', '🔥': '😡' };
+const EMOJIS = EMO_KEYS;
+const EMO_SHEET = new Image(); EMO_SHEET.src = 'assets/emotes.webp?v=1';
+function drawEmo(e, x, y, sz) {   // a painted emote centred on x, y (falls back to the emoji when it has no picture)
+  const i = EMO_KEYS.indexOf(EMO_ALIAS[e] || e);
+  if (i >= 0 && EMO_SHEET.complete && EMO_SHEET.naturalWidth) { ctx.drawImage(EMO_SHEET, (i % 6) * 96, (i / 6 | 0) * 96, 96, 96, x - sz / 2, y - sz / 2, sz, sz); return; }
+  ctx.font = `${Math.round(sz * .8)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y);
+}
+$('#emoPick').innerHTML = EMO_KEYS.map((e, i) => `<button data-e="${e}" aria-label="emote ${i + 1}"><i class="emoI" style="background-position:${(i % 6) * 20}% ${(i / 6 | 0) * 100 / 3}%"></i></button>`).join('');
 $('#emoPick').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { send({ t: 'emo', e: b.dataset.e }); $('#emoPick').classList.add('hidden'); });
 $('#emoBtn').onclick = () => { FX.play('click'); $('#emoPick').classList.toggle('hidden'); };
 // the admin's announcement scrolls across the top now and then (nothing to show = no ticker)
@@ -5983,7 +5992,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   }
   if (p.emo && performance.now() < p.emoT) {
     const k = 1 - (p.emoT - performance.now()) / 4200, by = yTop - TS * .42 - Math.sin(Math.min(1, k * 4) * Math.PI / 2) * TS * .25;
-    ctx.font = `${Math.round(TS * .75)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(p.emo, px, by - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2);
+    ctx.save(); drawEmo(p.emo, px, by - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2, TS * .95); ctx.restore();
   }
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
@@ -5996,7 +6005,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
 }
 // names hidden: only the emote and the chat bubble float over the head
 function chatOnly(p, px, yTop, t) {
-  if (p.emo && performance.now() < p.emoT) { ctx.font = `${Math.round(TS * .75)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.emo, px, yTop - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2); }
+  if (p.emo && performance.now() < p.emoT) { ctx.save(); drawEmo(p.emo, px, yTop - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2, TS * .95); ctx.restore(); }
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
     ctx.font = `${Math.round(TS * .3)}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -9861,6 +9870,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12emote24', d: '12 ธ.ค.', items: ['😊 อิโมตใหม่ 24 แบบ เป็นภาพวาด (ยิ้ม หัวเราะ ตาหัวใจ ร้องไห้ โกรธ ง่วง สุดเท่ ไหว้ ชูสองนิ้ว…) เด้งเหนือหัวให้ทุกคนเห็น', '🎨 พื้นเนียนขึ้น: หญ้ากลืนเข้าหาทรายแบบไล่สี ไม่เป็นช่องเหลี่ยมตัดแปะ · ขอบทางเดินมีหญ้าเลื้อยกับเงา · ขอบสระโค้งมน · เก็บขอบขาวรอบต้นไม้', '🌱 ปิดหิมะ: เห็นหญ้าภาพวาดใหม่ทั้งเมือง'] },
   { v: '2026-12-12paint', d: '12 ธ.ค.', items: ['🌳 พื้นกับต้นไม้ทั้งเมืองเป็นภาพวาดมือแบบใหม่: หญ้า ทุ่งดอกไม้ หินปู ไม้กระดาน น้ำ ต้นไม้ พุ่มไม้ (หน้าหนาวยังมีหิมะคลุมหญ้าอยู่)', '💙 HUD กลับเป็นธีมกรมท่าขอบทอง'] },
   { v: '2026-12-12walnut', d: '12 ธ.ค.', items: ['🪵 ปุ่มใหญ่กับจอยเดินเปลี่ยนเป็นสีไม้ เข้าชุดกับ HUD'] },
   { v: '2026-12-12cocoa', d: '12 ธ.ค.', items: ['🍫 HUD สีใหม่เข้าชุดกับกล่องคุย NPC: พื้นครีม ขอบน้ำตาลเข้ม ป้ายชื่อสีไม้ ปุ่มใหญ่กับจอยเดินสีไม้'] },
@@ -12095,7 +12105,7 @@ if (HALF_ATLAS) fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
-const SNOW = [12, 1, 2].includes(new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1);   // real Thai cool season (Dec–Feb, Bangkok time)
+const SNOW = false && [12, 1, 2].includes(new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1);   // off (user 12 Dec: show the painted grass); was the Thai cool season   // real Thai cool season (Dec–Feb, Bangkok time)
 function snowAtlas(im, j) {
   try {
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
@@ -12313,13 +12323,16 @@ function drawTile(ch, tx, ty, px, py, tm) {
   if (hk === 'void') { ctx.fillStyle = '#1d1a22'; ctx.fillRect(px, py, S, S); return; }
   if (hk) ch = '#';
   switch (ch) {
-    case '.': { const v = hash(tx >> 1, ty >> 1); tex(v < .84 ? 'g_grass' : v < .92 ? 'g_grass_dots' : 'g_grass_flowers', tx, ty, px, py); return; }
-    case 'm': tex(hash(tx >> 1, ty >> 1) < .9 ? 'g_grass3' : 'g_grass_dots', tx, ty, px, py); return;
+    case '.': case 'm': {   // one lawn under everything; clover / dots / flowers sit on it as soft patches (no tile squares)
+      tex('g_grass', tx, ty, px, py); const v = hash(tx, ty);
+      const o = ch === 'm' ? (v < .7 ? 'g_grass3' : v < .85 ? 'g_grass_dots' : '') : v < .1 ? 'g_grass_dots' : v < .16 ? 'g_grass_flowers' : v < .3 ? 'g_grass3' : '';
+      if (o) blendTex(o, 'blob', tx, ty, px, py); return;
+    }
     case 's': tex('g_sand', tx, ty, px, py); return;
     case 'k': tex('g_terracotta', tx, ty, px, py); return;
     case 'c': tex('g_cobble', tx, ty, px, py); return;
     case 'p': tex('g_planks', tx, ty, px, py); return;
-    case 'f': tex('g_grass3', tx, ty, px, py); return;                 // garden beds are drawn by drawPlot on top
+    case 'f': tex('g_grass', tx, ty, px, py); return;                 // garden beds are drawn by drawPlot on top
     case ',': {
       tex('g_sidewalk', tx, ty, px, py);
       const hz = tileAt(tx - 1, ty) === '=' && tileAt(tx + 1, ty) === '=', vt = tileAt(tx, ty - 1) === '=' && tileAt(tx, ty + 1) === '=';
@@ -12441,6 +12454,34 @@ function zebraAt(tx, ty) {
 }
 const MAT = c => c === '=' ? 'road' : ',ckp'.includes(c) ? 'pave' : c === 's' ? 'sand' : c === 'w' ? 'water' : c === 'f' ? 'grass' : c === ' ' || c === '#' || c === 'i' || c === 'D' || c === 'o' ? null : 'grass';
 let edgeTS = 0; const EDGE = {};
+// 🌿 painted edge pieces (tools/cut_edges.py): lawn fringe on paths, grassy banks on ponds, rounded lawn corners
+const EDGE_PCS = { fringe: [0, 0, 150, 88], bank: [0, 90, 150, 84], corner: [0, 176, 120, 122] }, EDGE_IMG = new Image();
+EDGE_IMG.onload = () => { edgeTS = 0; gCache.clear(); }; EDGE_IMG.src = 'assets/edges.webp?v=1';
+// 🎨 soft blends (user 12 Dec: no cut-and-paste look): a texture drawn through a feathered mask, so grass fades into sand
+// and lawn patches melt into each other instead of meeting in tile squares. Masks are made once per zoom; baked with the ground.
+const BMASK = {}; let bmTS = 0, bmTmp = null;
+function bMask(k) {
+  if (bmTS !== TS) { bmTS = TS; for (const x in BMASK) delete BMASK[x]; }
+  if (BMASK[k]) return BMASK[k];
+  const S = Math.ceil(TS) + 1, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const id = g.createImageData(S, S), D = id.data, n = (x, y) => (Math.sin(x * 12.99 + y * 78.23) * 43758.5) % 1;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    let a;
+    if (k === 'blob') { const dx = (x / S - .5) * 2, dy = (y / S - .5) * 2; a = 1 - Math.hypot(dx, dy); a = Math.max(0, Math.min(1, a * 1.6)); }
+    else if (k[0] === 's') { const d = +k[1], t = [y, S - 1 - x, S - 1 - y, x][d] / S; a = 1 - t / .55; }                       // side: 0 top 1 right 2 bottom 3 left
+    else { const q = +k[1], cx = q === 1 || q === 2 ? S : 0, cy = q >= 2 ? S : 0; a = 1 - Math.hypot(x - cx, y - cy) / (S * .62); }   // corner 0 TL 1 TR 2 BR 3 BL
+    a = Math.max(0, Math.min(1, a)); a = a * a * (3 - 2 * a); a = Math.max(0, Math.min(1, a + (Math.abs(n(x, y)) - .5) * .35 * a * (1 - a) * 4));   // smooth + a little grain at the fade
+    D[(y * S + x) * 4 + 3] = a * 255;
+  }
+  g.putImageData(id, 0, 0); return BMASK[k] = c;
+}
+function blendTex(name, mask, tx, ty, px, py) {   // draw texture `name` (as it would be at tx,ty) through mask
+  const S = Math.ceil(TS) + 1; if (!bmTmp) bmTmp = document.createElement('canvas'); if (bmTmp.width !== S) bmTmp.width = bmTmp.height = S;
+  const g = bmTmp.getContext('2d'), keep = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S);
+  ctx = g; const ok = tex(name, tx, ty, 0, 0); ctx = keep; if (!ok) return;
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(bMask(mask), 0, 0); g.globalCompositeOperation = 'source-over';
+  ctx.drawImage(bmTmp, Math.floor(px), Math.floor(py));
+}
 // one small canvas per edge kind, drawn for the top side and rotated for the others
 function edgeCanvas(kind) {
   if (edgeTS !== TS) { edgeTS = TS; for (const k in EDGE) delete EDGE[k]; }
@@ -12454,18 +12495,19 @@ function edgeCanvas(kind) {
     g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 0, S, px * 2);
     g.fillStyle = 'rgba(70,60,50,.55)'; g.fillRect(0, 0, S, px * .8);
     lin(TS * .25, [[0, 'rgba(0,0,0,0)'], [.3, 'rgba(0,0,0,.08)'], [1, 'rgba(0,0,0,0)']]);
-  } else if (kind === 'grassOver' || kind === 'grassSand') {   // grass spilling over a paved/sandy edge: soft, ragged
-    lin(TS * .28, SNOW ? [[0, 'rgba(110,130,160,.28)'], [1, 'rgba(110,130,160,0)']] : kind === 'grassOver' ? [[0, 'rgba(20,50,10,.38)'], [1, 'rgba(20,50,10,0)']] : [[0, 'rgba(80,140,40,.55)'], [1, 'rgba(80,140,40,0)']]);
-    // a soft wavy lip (repeats exactly every tile, so neighbours join up): no more stair-step pixel columns
-    const f = x => px * 2 + px * 1.1 * Math.sin(x / S * Math.PI * 4) + px * .25 * Math.sin(x / S * Math.PI * 6 + 1);
-    g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= S; x += 1) g.lineTo(x, f(x)); g.lineTo(S, 0); g.closePath();
-    g.fillStyle = SNOW ? '#e8eef7' : '#57a032'; g.fill();
-    g.beginPath(); for (let x = 0; x <= S; x += 1) g.lineTo(x, f(x) - px * .3); g.strokeStyle = SNOW ? 'rgba(255,255,255,.9)' : 'rgba(130,200,80,.8)'; g.lineWidth = Math.max(1, px * .6); g.stroke();
+  } else if ((kind === 'grassOver' || kind === 'grassSand' || kind === 'bank' || kind === 'corner') && EDGE_IMG.naturalWidth && !SNOW) {   // painted pieces
+    const r = EDGE_PCS[kind === 'bank' ? 'bank' : kind === 'corner' ? 'corner' : 'fringe'];
+    if (kind === 'corner') { const d = S * .5; g.drawImage(EDGE_IMG, r[0], r[1], r[2], r[3], 0, 0, d, d * r[3] / r[2]); }
+    else { const h = S * (kind === 'bank' ? .5 : .46); lin(h * 1.25, [[0, 'rgba(30,22,8,0)'], [.7, 'rgba(30,22,8,.16)'], [1, 'rgba(30,22,8,0)']]); g.drawImage(EDGE_IMG, r[0], r[1], r[2], r[3], 0, -1, S, h); }
+  } else if (kind === 'bank' || kind === 'corner') {   // picture not here yet: nothing
+  } else if (kind === 'grassOver' || kind === 'grassSand') {   // lawn beside a path / sand: a straight edge, the lawn sits a step higher and casts a soft shadow (user 12 Dec: no ragged lip)
+    lin(TS * .3, SNOW ? [[0, 'rgba(90,110,150,.3)'], [1, 'rgba(90,110,150,0)']] : [[0, 'rgba(40,30,10,.42)'], [.35, 'rgba(40,30,10,.16)'], [1, 'rgba(40,30,10,0)']]);
+    g.fillStyle = 'rgba(30,22,8,.35)'; g.fillRect(0, 0, S, Math.max(1, px * .5));   // the dark crease where the step meets the ground
   } else if (kind === 'shore') {        // water next to land: a light shallow band with a foam line at the edge
-    lin(TS * .42, [[0, 'rgba(170,230,240,.55)'], [.35, 'rgba(120,200,230,.25)'], [1, 'rgba(120,200,230,0)']]);
+    lin(TS * .3, [[0, 'rgba(170,230,240,.32)'], [.4, 'rgba(120,200,230,.12)'], [1, 'rgba(120,200,230,0)']]);   // light: a strong band showed tile steps
     // (the foam line itself is drawn along the wavy coast by shoreCut)
-  } else if (kind === 'grassLift') {    // grass next to a lower surface: a light rim so the lawn reads as raised
-    lin(TS * .14, [[0, 'rgba(255,255,220,.22)'], [1, 'rgba(255,255,220,0)']]);
+  } else if (kind === 'grassLift') {    // grass next to a lower surface: a lit lip so the lawn reads as raised
+    lin(TS * .16, [[0, 'rgba(255,255,210,.34)'], [1, 'rgba(255,255,210,0)']]);
   }
   return EDGE[kind] = c;
 }
@@ -12474,7 +12516,7 @@ function edgeCanvas(kind) {
 function shoreCut(tx, ty, px, py) {
   const m = MAT(tileAt(tx, ty)); if (!m || inTXA(tx, ty)) return;
   if (m === 'water') {   // inner corner (land on two touching sides): fill it with that land, rounded, so the coast has no stair steps
-    const S = TS, r = TS * .42, fw = Math.max(1.5, TS * .055), land = SIDES.map(([dx, dy]) => { const c = tileAt(tx + dx, ty + dy), k = MAT(c); return k && k !== 'water' && k !== 'road' ? c : null; });
+    const S = TS, r = TS * .5, fw = Math.max(1.5, TS * .055), land = SIDES.map(([dx, dy]) => { const c = tileAt(tx + dx, ty + dy), k = MAT(c); return k && k !== 'water' && k !== 'road' ? c : null; });
     for (let d = 0; d < 4; d++) {
       const a = land[d], b = land[(d + 1) % 4]; if (!a || !b) continue;
       const [ix, iy] = [[-1, 1], [-1, -1], [1, -1], [1, 1]][d], cx = px + (ix < 0 ? S : 0), cy = py + (iy > 0 ? 0 : S);   // corner between side d and d+1, and the way into the tile
@@ -12486,7 +12528,7 @@ function shoreCut(tx, ty, px, py) {
     return;
   }
   const w = SIDES.map(([dx, dy]) => tileAt(tx + dx, ty + dy) === 'w'); if (!w.some(Boolean)) return;
-  const S = TS, r = TS * .42, fw = Math.max(1.5, TS * .055);
+  const S = TS, r = TS * .5, fw = Math.max(1.5, TS * .055);
   const U = (d, x) => d === 0 ? tx * S + x : d === 1 ? ty * S + x : d === 2 ? (tx + 1) * S - x : (ty + 1) * S - x;   // along-the-coast world position
   const f = u => S * .06 + S * .045 * Math.sin(u / S * 2.4) + S * .025 * Math.sin(u / S * 5.7 + 1);
   const waterUnder = () => { ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); waterPaint(drawArea, tx, ty, tx + 1, ty + 1, px, py); ctx.restore(); };   // the water as it is under this tile (clip kept)
@@ -12561,14 +12603,24 @@ function edgeDraw(kind, side, px, py) {
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 function drawEdges(tx, ty, px, py) {
   const me = MAT(tileAt(tx, ty)); if (!me) return;
-  if (me === 'water') { for (let d = 0; d < 4; d++) { const nb = MAT(tileAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (nb && nb !== 'water') edgeDraw('shore', d, px, py); } return; }
+  if (me === 'water') { for (let d = 0; d < 4; d++) { const nb = MAT(tileAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (nb && nb !== 'water') edgeDraw(nb === 'grass' ? 'bank' : 'shore', d, px, py); } return; }
+  if (me === 'sand' && !SNOW) {   // beach beside a lawn: the grass thins out onto the sand (feathered, no hard line)
+    const gr = d => MAT(tileAt(tx + SIDES[d][0], ty + SIDES[d][1])) === 'grass';
+    for (let d = 0; d < 4; d++) if (gr(d)) blendTex('g_grass', 's' + d, tx, ty, px, py);
+    for (let q = 0; q < 4; q++) { const a = SIDES[q], b = SIDES[(q + 3) % 4]; if (!gr(q) && !gr((q + 3) % 4) && MAT(tileAt(tx + a[0] + b[0], ty + a[1] + b[1])) === 'grass') blendTex('g_grass', 'c' + q, tx, ty, px, py); }
+    return;
+  }
+  if (me === 'pave' || me === 'soil' || me === 'sand') for (let q = 0; q < 4; q++) {   // lawn only on the diagonal: its rounded corner, so the path has no square notch
+    const a = SIDES[q], b = SIDES[(q + 3) % 4];   // q 0 = top-left (up + left), 1 top-right, 2 bottom-right, 3 bottom-left
+    if (MAT(tileAt(tx + a[0] + b[0], ty + a[1] + b[1])) === 'grass' && MAT(tileAt(tx + a[0], ty + a[1])) !== 'grass' && MAT(tileAt(tx + b[0], ty + b[1])) !== 'grass') edgeDraw('corner', q, px, py);
+  }
   for (let d = 0; d < 4; d++) {
     const nb = MAT(tileAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (!nb || nb === me) continue;
     if (me === 'road') edgeDraw('curbShadow', d, px, py);
     else if (me === 'pave' && nb === 'road') edgeDraw('curbLip', d, px, py);
     else if ((me === 'pave' || me === 'soil') && nb === 'grass') edgeDraw('grassOver', d, px, py);
     else if (me === 'sand' && nb === 'grass') edgeDraw('grassSand', d, px, py);
-    else if (me === 'grass' && (nb === 'road' || nb === 'pave')) edgeDraw('grassLift', d, px, py);
+    else if (me === 'grass' && nb === 'road') edgeDraw('grassLift', d, px, py);   // (no light rim on paths/sand: it read as a paper cut-out)
   }
 }
 // cast shadows: every standing sprite is drawn once as a black silhouette, sheared along the sun direction

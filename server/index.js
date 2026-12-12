@@ -8884,7 +8884,8 @@ function onMessage0(ws, raw) {
   }
 }
 
-const EMOJIS = ['😀', '😂', '😍', '😎', '😭', '😡', '👍', '👋', '🙏', '❤️', '🎉', '💤', '❓', '🤔', '😱', '🔥'];
+const EMOJIS = ['😊', '😂', '😜', '😍', '😘', '☺️', '😢', '😭', '😱', '😵', '😠', '😡', '😴', '🤩', '🤔', '💡', '😅', '😎', '👍', '🙏', '👋', '✌️', '🫰', '👏',   // painted emotes (game.js EMO_KEYS)
+  '😀', '❤️', '🎉', '💤', '❓', '🔥'];   // old set: AI players / old pages still send these
 
 // ------------------------------------------------------------------ bug reports (kept with the saves; admins read them in god mode)
 let bugs = [], bugsDirty = false;

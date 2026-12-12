@@ -47,9 +47,8 @@ def piece(i):
     for p in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2)]:
         if c.getpixel(p) != key: ImageDraw.floodfill(c, p, key, thresh=40)
     d = np.asarray(c).copy(); d[(d[..., :3] == (255, 0, 255)).all(2)] = 0
-    from scipy import ndimage   # cream showing through between branches: clear the bigger cream holes too
-    near = (np.abs(d[..., :3].astype(int) - bg).sum(2) < 16) & (d[..., 3] > 0); lab, n = ndimage.label(near)
-    if n: sz = ndimage.sum(near, lab, range(1, n + 1)); d[np.isin(lab, np.nonzero(sz > 120)[0] + 1)] = 0
+    import sys; sys.path.insert(0, os.path.dirname(__file__)); from defringe import clean
+    d = clean(d, bg)   # cream holes, light rim, specks
     c = Image.fromarray(d)
     return c.crop(c.getbbox())
 # 0 oak 1 pine 2 yellow 3 birch 4 orange 5 windswept 6 sapling 7 bush 8 flower bush 9 berry bush 10 hedge 11 fern 12 grass 13 stump 14 log 15 sprouts
