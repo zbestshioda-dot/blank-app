@@ -4354,7 +4354,7 @@ html body.farm #fmXpTip span { color: #2f7fbf }
 @media (orientation: portrait) { html body.farm #hud #card.v2 .sTop > .pfp { width: 100px !important; height: 100px !important } }   /* 🖼️ bigger portrait (user-set 12 Dec) */
 @media (orientation: portrait) { html body.farm #hud #card.v2 { --pfpW: 100px } }
 @media (orientation: portrait) { html body.farm #hud #card.v2 .sTop > .pfp #mePortrait#mePortrait { inset: 8px !important; width: 84px !important; height: 84px !important } }
-html body.farm #hud #card.v2 #statusBox#statusBox { margin: calc(var(--onY, 20px) + 10px) 0 0 !important; max-width: calc(var(--pfpW, 100px) + 60px) }   /* ✨ buffs under the portrait (user-set 12 Dec) */
+html body.farm #hud #card.v2 #statusBox#statusBox { margin: 4px 0 0 !important; max-width: calc(var(--pfpW, 100px) + 60px) }   /* ✨ buffs under the portrait (user-set 12 Dec) */
 #eyeBtn.off::after { content: ''; position: absolute; left: 14%; right: 14%; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #d9483b; box-shadow: 0 0 0 1px #fff3d6; transform: rotate(-45deg); pointer-events: none }   /* 👁️ hidden: red slash (user-set 12 Dec) */
 body.noHud #eyeBtn.off { opacity: 1 }
 html body.farm.photo :is(#fmBar, #fmRow, #fmFloor, #fmPick, #fmXpTip, #fmArc) { display: none !important }   /* 👁️ hidden = nothing but the town */
@@ -4386,3 +4386,6 @@ html body.farm #hud #fmCash { display: none !important }
 .bagCash > .bcG::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 4px; background: url(assets/hud/gem.webp?v=3) center/contain no-repeat }
 /* 🌾 no quest boards on the right (user ask 12 Dec): quests open from the 📜 button, the main story from the phone; the starter list for new players stays */
 html body.farm #topRight#topRight > :is(#msLine, #qBox:not(.nb)) { display: none !important }
+/* 🟢 online count right after the ระบบ tab (user ask 12 Dec) */
+html body.farm .cbHead > #cbOn#cbOn { display: inline-flex; align-items: center; margin: 0 0 0 4px !important; padding: 0 2px !important; background: none !important; position: static !important; transform: none !important; font-size: 10.5px !important; line-height: 1 !important; color: #9be15d !important }
+html body.farm .cbHead > #cbOn#cbOn i { display: inline; margin-left: 3px }

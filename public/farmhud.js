@@ -22,7 +22,7 @@ function farmHud() {
   { const rb = $('#rideBtn'); if (rb) $('#fmStash').append(rb); }   // 🛵 off the dock (user-set 12 Dec): still in the hotkey picker
   // money + gems on a sign hanging under the clock
   // who's online sits under the name, above the mail button (user ask 12 Dec)
-  { const on = $('#cbOn'), pf = $('#card .pfp'); if (on && pf) pf.append(on); }   // 🟢 online count hangs right under the name (user-set 12 Dec)
+  { const on = $('#cbOn'), sy = $('.cbHead [data-ct=sys]'); if (on && sy) sy.after(on); }   // 🟢 online count sits right after the ระบบ tab in the chat box (user-set 12 Dec)
   // buffs / status chips sit under the stats board (user ask 12 Dec)
   $('.sTop')?.after($('#statusBox'));
   const sign = document.createElement('div'); sign.id = 'fmCash'; sign.append($('#meMoney'), $('#meGems'));

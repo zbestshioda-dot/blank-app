@@ -15851,3 +15851,4 @@ Object.assign(window.LT_EN, { 'ซ่อนปุ่มทั้งหมด': '
 Object.assign(window.LT_EN, { 'แตะอีกครั้ง ดูงานของฉัน': 'Tap again for my job' });
 Object.assign(window.LT_EN, { 'แสดงแถบปุ่ม': 'Show the button bar', 'พับแถบปุ่ม': 'Fold the button bar' });
 Object.assign(window.LT_EN, { "{} อย่าง": "{0} items" });
+Object.assign(window.LT_EN, { "โลก": "World", "ใกล้": "Near" });
