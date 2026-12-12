@@ -4396,3 +4396,6 @@ html body.farm .cbHead > #cbOn#cbOn i { display: inline; margin-left: 3px }
 #fmArcTip small { font-size: 11px; font-weight: 700; opacity: .7 }
 #fmArcTip.ke b { color: #b8860b } #fmArcTip.kh b { color: #c0392b }
 body:not(.farm) #fmArcTip, body.photo #fmArcTip { display: none }
+/* 🕐 clock board: taller so the time/date clear the wood frame, narrower to fit the text (user ask 12 Dec) */
+html body.farm #topRight#topRight > #mClock#mClock { width: 100px !important; height: 54px !important; padding: 2px 10px 0 24px !important; gap: 2px }
+html body.farm #fmPick > div { max-height: min(46vh, 340px); overflow-y: auto; overscroll-behavior: contain; padding: 2px }   /* 📱 phone apps make the list long: it scrolls */

@@ -44,10 +44,20 @@ const HOT = {
   bag: [() => $('#bagBtn')?.click(), 'กระเป๋า', 'bag'], quest: [() => panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }), 'เควสต์', 'book'],
   map: [() => openMap(), 'แผนที่', 'scroll'], ride: [() => $('#rideBtn')?.click(), 'ขี่รถ', 'taxi'], mail: [() => $('#mailFab')?.click(), 'จดหมาย', 'mail'], chat: [() => $('#cbOpen')?.click(), 'แชท', 'chat'], gem: [() => $('#fmGem')?.click(), 'เพชร', 'gem'],
 };
+// 📱 any phone app can sit on a hotbar slot too (user ask 12 Dec): same action as tapping it in the phone
+const phIc = l => { const p = PH_ICO[l]; return p ? (p.includes('/') ? `assets/${p}.webp?v=2` : `assets/phapp/${p}.webp?v=1`) : ''; };
+{
+  const names = new Set(Object.values(HOT).map(h => h[1]));
+  const add = (l, m, ok) => { if (PH_OUT.has(l) || names.has(l) || !phIc(l)) return; names.add(l);
+    HOT['ph:' + l] = [() => m.fn === 'qtab' ? openPanel({ kind: 'phone', ...m.set }) : FN[m.fn]?.(m), l, '', phIc(l), ok]; };
+  for (const a of PH_APPS) add(a[0], a[1]);
+  for (const a of PH_MORE) if (!a[3]) add(a[0], a[2], () => (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay));
+}
+const hotUrl = k => HOT[k][3] || `assets/hud/${HOT[k][2]}.webp?v=3`;
 const HOT0 = ['emo', 'rest', 'run', 'set', 'phone'];
 function farmHot(bar, mk) {
   const stash = document.createElement('div'); stash.id = 'fmStash'; stash.hidden = true; $('#hud').append(stash);
-  const el = k => { const [t, nm, ic] = HOT[k]; if (typeof t === 'string') return $(t); let b = $('#fmPx_' + k); if (!b) { b = mk('fmPx_' + k, nm, nm, t); b.classList.add('fmPx'); b.style.setProperty('--ic', `url(assets/hud/${ic}.webp?v=3)`); } return b; };
+  const el = k => { const [t, nm, ic] = HOT[k]; if (typeof t === 'string') return $(t); let b = document.getElementById('fmPx_' + k); if (!b) { b = mk('fmPx_' + k, nm, nm, t); b.classList.add('fmPx'); b.style.setProperty('--ic', `url(${hotUrl(k)})`); } return b; };
   let hot = null; try { hot = JSON.parse(localStorage.lt_hot || 'null'); } catch (e) {}
   if (!Array.isArray(hot) || hot.length !== 5 || hot.some(k => !HOT[k]) || new Set(hot).size !== 5) hot = HOT0.slice();
   let gold = +(localStorage.lt_hotg ?? 4) || 0;   // ✨ the gold frame sits on the last tapped slot (user-set 12 Dec)
@@ -56,7 +66,7 @@ function farmHot(bar, mk) {
   const pick = i => {
     $('#fmPick')?.remove();
     const d = document.createElement('div'); d.id = 'fmPick';
-    d.innerHTML = `<b>เลือกปุ่มช่องที่ ${i + 1}</b><div>${Object.keys(HOT).map(k => `<button type="button" data-k="${k}" class="${hot[i] === k ? 'on' : ''}"><span style="--ic:url(assets/hud/${HOT[k][2]}.webp?v=3)"></span><small>${HOT[k][1]}</small></button>`).join('')}</div>`;
+    d.innerHTML = `<b>เลือกปุ่มช่องที่ ${i + 1}</b><div>${Object.keys(HOT).filter(k => !HOT[k][4] || HOT[k][4]()).map(k => `<button type="button" data-k="${esc(k)}" class="${hot[i] === k ? 'on' : ''}"><span style="--ic:url(${hotUrl(k)})"></span><small>${esc(HOT[k][1])}</small></button>`).join('')}</div>`;
     d.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; FX.play('click'); const k = b.dataset.k, j = hot.indexOf(k); if (j >= 0) hot[j] = hot[i]; hot[i] = k;
       try { localStorage.lt_hot = JSON.stringify(hot); } catch (er) {} paint(); d.remove(); };
     $('#hud').append(d);
