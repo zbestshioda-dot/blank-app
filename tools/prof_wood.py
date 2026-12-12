@@ -24,3 +24,18 @@ for n, (x0, y0, x1, y1) in BOX.items():
     b = bbox(a); a = a[b[1]:b[3], b[0]:b[2]]
     Image.fromarray(a).save(f'public/assets/hudw/{n}.webp', quality=92, method=6)
     print(n, a.shape[1], a.shape[0])
+
+# HUD portrait ring: hollow copy (the cream disc inside becomes see-through so the face shows)
+from scipy import ndimage as nd2
+r = np.asarray(Image.open('public/assets/hudw/p_ring.webp').convert('RGBA')).copy()
+h, w = r.shape[:2]; c = r[..., :3].astype(int)
+cream = (c.sum(2) > 600) & (np.abs(c[..., 0] - c[..., 2]) < 60)
+lab, _ = nd2.label(cream); inner = lab == lab[h // 2, w // 2]
+ys, xs = np.nonzero(inner); cy, cx = ys.mean(), xs.mean()
+yy, xx = np.mgrid[:h, :w]; d = np.hypot(yy - cy, xx - cx)
+dark = (c.sum(2) < 330) & (r[..., 3] > 200)                       # the ring's inner ink line
+R = np.percentile(d[dark & (d < min(h, w) * .47)], 8) + 1.5       # its inner radius (low percentile = inner edge)
+a = np.clip(d - R, 0, 1.5) / 1.5                                   # soft 1.5 px edge, the rest of the disc see-through
+r[..., 3] = np.minimum(r[..., 3], np.where(d < R + 1.5, a * 255, 255)).astype(np.uint8)
+Image.fromarray(r).save('public/assets/hudw/p_ring_h.webp', quality=92, method=6)
+print('p_ring_h', w, h)

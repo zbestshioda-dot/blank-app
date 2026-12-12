@@ -3934,3 +3934,6 @@ html body.hw #mapView input{border:0 solid transparent!important;border-width:12
 /* map zoom: the ➖➕ glyphs are emoji (hidden), so draw plain − + on the wood squares */
 html body.hw #mapView #mapOut::before{content:'−'}html body.hw #mapView #mapIn::before{content:'+'}
 html body.hw #mapView :is(#mapOut,#mapIn)::before{font:800 18px/1 var(--hw-head);color:#3b2410}
+/* HUD portrait (12 Dec): the round flower ring and the wood name plate as two separate pieces (p_ring_h + p_name) */
+html body.hw #hud #card.v2 .pfp::after{left:-8.6px!important;top:-3.8px!important;width:98.6px!important;height:91.4px!important;aspect-ratio:auto!important;transform:none!important;background:url(assets/hudw/p_ring_h.webp?v=1) 0 0/100% 100% no-repeat!important}
+html body.hw #hud #card.v2 .pfp #meName{border:0 solid transparent!important;border-width:8px 9px!important;border-image:url(assets/hudw/p_name.webp?v=1) 48 fill / 8px 9px round!important;background:none!important;padding:0 4px!important;line-height:1.25!important;color:#3b2410!important;text-shadow:0 1px 0 rgba(255,246,220,.7)!important;bottom:-22px!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.4));white-space:nowrap}
