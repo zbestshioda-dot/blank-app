@@ -122,7 +122,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   g.addEventListener('pointerdown', e => {
     const k = e.target.closest?.('path.hit')?.dataset.k; if (!k || !me) return; e.preventDefault(); e.stopPropagation(); FX.play('click');
     const v = Math.floor(k === 'e' ? me.energy || 0 : me.health || 0);
-    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b> ${k === 'e' ? '⚡' : '❤️'}`;
+    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b><img src="assets/hud/${k === 'e' ? 'energy' : 'heart'}.webp?v=3" alt="">`;   // pictures, not emoji (the page strips emoji)
     const r = g.getBoundingClientRect(); tip.style.left = Math.round(e.clientX - r.left < r.width / 2 ? e.clientX : r.left) + 'px'; tip.style.top = Math.round(e.clientY) + 'px';
     tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2200);
   });
@@ -157,7 +157,7 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
 // 📜📖 quest + main story as two small icons right under the clock (user ask 12 Dec): the boards stay hidden, the icons open them
 {
   const row = document.createElement('div'); row.id = 'fmQS';
-  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/book.webp?v=3)"></span></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/royal/b_gift.webp?v=1)"></span><i></i></button>`;
+  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/story.webp?v=1)"></span></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/royal/b_gift.webp?v=1)"></span><i></i></button>`;
   $('#mClock')?.after(row);
   row.querySelector('#fmQI').onclick = e => { e.stopPropagation(); FX.play('click'); panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }); };
   // 📖 the story icon unfolds the old story board right under the icons; tapping the board (or ‹) folds it back (user ask 12 Dec)
