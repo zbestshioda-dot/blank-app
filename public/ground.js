@@ -17,7 +17,7 @@ function zebraAt(tx, ty) {
     : tileAt(tx - 1, ty) === '=' && tileAt(tx + 1, ty) === '=' && ok(side(0, -1), side(0, 1)) ? 'h' : '';
   ZEBRA.set(k, r); return r;
 }
-const MAT = c => c === '=' ? 'road' : ',ckp'.includes(c) ? 'pave' : c === 's' ? 'sand' : c === 'w' ? 'water' : c === 'f' ? 'grass' : c === ' ' || c === '#' || c === 'i' || c === 'D' || c === 'o' ? null : 'grass';
+const MAT = c => c === '=' ? 'road' : ',ckpm'.includes(c) ? 'pave' : c === 's' ? 'sand' : c === 'w' ? 'water' : c === 'f' ? 'grass' : c === ' ' || c === '#' || c === 'i' || c === 'D' || c === 'o' ? null : 'grass';
 let edgeTS = 0; const EDGE = {};
 // 🌿 painted edge pieces (tools/cut_edges.py): lawn fringe on paths, grassy banks on ponds, rounded lawn corners
 const EDGE_PCS = { fringe: [0, 0, 150, 88], bank: [0, 90, 150, 84], corner: [0, 176, 120, 122] }, EDGE_IMG = new Image();
@@ -83,7 +83,7 @@ function edgeCanvas(kind) {
 // worked out once per map: the edges and curves used the raw map letter, so a post on a path left a square hole in its edge
 const GAT = new Map(); let gatMap = null;
 function gAt(x, y) { if (gatMap !== G.map) { gatMap = G.map; GAT.clear(); } const k = y * 4096 + x; let v = GAT.get(k); if (v === undefined) { v = groundCh(tileAt(x, y), x, y); GAT.set(k, v); } return v; }
-const PAVE_TEX = { c: 'g_cobble', k: 'g_terracotta' };
+const PAVE_TEX = { c: 'g_cobble', k: 'g_terracotta', m: 'g_dirt' };   // m = farm lot: packed dirt (12 Dec)
 const sandBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (MAT(gAt(x + a, y + b)) === 'sand') return true; return false; };   // stones by the beach: curved, no fringes
 const lone = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (PAVE_TEX[gAt(x + a, y + b)] && !sandBy(x + a, y + b)) return true; return false; };   // a lawn square touching fringed stones: no stone curve over it   // (not ',' pavements: they line roads, kept straight)
 function sandPass(A, tx0, ty0, c) {

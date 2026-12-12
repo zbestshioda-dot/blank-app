@@ -356,7 +356,8 @@ function drawTile(ch, tx, ty, px, py, tm) {
   if (hk === 'void') { ctx.fillStyle = '#1d1a22'; ctx.fillRect(px, py, S, S); return; }
   if (hk) ch = '#';
   switch (ch) {
-    case '.': case 'm': {   // one lawn under everything; clover / dots / flowers sit on it as soft patches (no tile squares)
+    case 'm': if (tex('g_dirt', tx, ty, px, py)) return;   // 🟫 farm lot: dirt (falls back to the lawn until the atlas has it)
+    case '.': {   // one lawn under everything; clover / dots / flowers sit on it as soft patches (no tile squares)
       tex('g_grass', tx, ty, px, py); const v = hash(tx, ty);
       const o = ch === 'm' ? (v < .7 ? 'g_grass3' : v < .85 ? 'g_grass_dots' : '') : v < .1 ? 'g_grass_dots' : v < .16 ? 'g_grass_flowers' : v < .3 ? 'g_grass3' : '';
       if (o) blendTex(o, 'blob', tx, ty, px, py); return;
