@@ -669,19 +669,11 @@ function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not inco
 }
 // ---- the economy: fuel prices move day by day like a real pump board (a slow wave plus a little noise, never more than ±15%),
 // and in a slow economy the government halves income tax. Taxes never go above the normal rates.
-const econCache = new Map();
-function econ(dk = dayKey()) {
-  if (econCache.has(dk)) return econCache.get(dk);
-  const n = Math.round(Date.parse(dk) / 864e5);
-  let x = Math.imul(n * 31 + 7, 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; const r = (x >>> 0) / 4294967296;
-  const f = Math.max(.85, Math.min(1.15, 1 + .1 * Math.sin(n * 2 * Math.PI / 9) + (r - .5) * .08));
-  const cyc = Math.sin(n * 2 * Math.PI / 14 + 1), mood = cyc > .55 ? 'boom' : cyc < -.55 ? 'slow' : 'normal';
-  const e = { fuel: Math.round(f * 100) / 100, taxMul: mood === 'slow' ? .5 : 1, mood };
-  if (econCache.size > 20) econCache.clear(); econCache.set(dk, e); return e;
-}
-const nextDayKey = () => new Date(Date.parse(dayKey()) + 864e5).toISOString().slice(0, 10);
-const FUEL_BAHT = 32;   // the pump board price on a normal day (just for show: the real cost scales with the same factor)
-const econView = () => { const e = econ(), n = econ(nextDayKey()); return { fuel: e.fuel, litre: +(FUEL_BAHT * e.fuel).toFixed(2), next: +(FUEL_BAHT * n.fuel).toFixed(2), taxMul: e.taxMul, mood: e.mood }; };
+const ECON = require('./econ');   // ⛽ rules: server/econ.js
+const econ = (dk = dayKey()) => ECON.econ(dk);
+const nextDayKey = () => ECON.nextDay(dayKey());
+const FUEL_BAHT = ECON.FUEL_BAHT;
+const econView = () => ECON.view(dayKey());
 let econDay = '';
 setInterval(() => {
   const dk = dayKey(); if (dk === econDay) return; const first = !econDay; econDay = dk; if (first) return;
@@ -1413,32 +1405,23 @@ let auc = null;
 let proj = { i: 0, got: 0, by: {}, done: [] };
 // 🤝 town co-op goal: one goal a (Thai) day the whole town works toward together, no money needed;
 // everyone who chipped in COOP_MIN+ gets a small gift once it is reached (paid on their next action if they were offline)
-const COOP = [
-  { type: 'fish', n: 600, name: 'ตกปลารวมกันทั้งเมือง', icon: '🎣', unit: 'ตัว' },
-  { type: 'work', n: 300, name: 'ทำงานรวมกันทั้งเมือง', icon: '💼', unit: 'งาน' },
-  { type: 'folk', n: 250, name: 'คุยกับชาวเมืองรวมกัน', icon: '💬', unit: 'ครั้ง' },
-  { type: 'harvest', n: 250, name: 'เก็บผักรวมกันทั้งเมือง', icon: '🥕', unit: 'ครั้ง' },
-  { type: 'cook', n: 150, name: 'ทำอาหารรวมกันทั้งเมือง', icon: '🍳', unit: 'จาน' },
-];
-const COOP_MIN = 5, COOP_GEMS = 3;
+const CO = require('./coop'), COOP = CO.GOALS, COOP_MIN = CO.MIN, COOP_GEMS = CO.GEMS;   // 🤝 rules: server/coop.js
 let coop = null, coopSent = 0;
 function coopNow() {
   const d = dayKey();
   if (coop && coop.d !== d && !coop.done) paperAdd(`🤝 เป้าหมายเมือง "${COOP[coop.i]?.name}" ไปได้ ${coop.got}/${COOP[coop.i]?.n} ไม่ทันครบ วันนี้ลุยกันใหม่!`, coop.d);
-  if (!coop || coop.d !== d) { coop = { d, i: Math.floor(Date.parse(d) / 864e5) % COOP.length, got: 0, by: {}, done: 0, paid: {} }; dirty = true; }
+  if (!coop || coop.d !== d) { coop = CO.fresh(d); dirty = true; }
   return coop;
 }
 const coopView = a => { const c = coopNow(), g = COOP[c.i]; return { t: 'coop', ...g, got: Math.min(c.got, g.n), me: a ? c.by[lk(a)] || 0 : 0, min: COOP_MIN, gems: COOP_GEMS, done: c.done ? 1 : 0 }; };
 function coopPay(a) {
-  const c = coopNow(), k = lk(a); if (!c.done || c.paid[k] || (c.by[k] || 0) < COOP_MIN) return;
+  const c = coopNow(), k = lk(a); if (!CO.owed(c, k)) return;
   c.paid[k] = 1; a.gems = (a.gems || 0) + COOP_GEMS; markMe(a); toast(a, `🤝 ทั้งเมืองทำ "${COOP[c.i].name}" สำเร็จ! คุณช่วยไป ${c.by[k]} ${COOP[c.i].unit} · ได้ 💎${COOP_GEMS}`, '🤝');
 }
 function coopEv(a, type, n = 1) {
   if (isAdmin(a)) return; const c = coopNow(), g = COOP[c.i]; coopPay(a);
-  if (type === 'deliver' || type === 'treat' || type.startsWith('job_')) type = 'work';   // every career's job counts as work
-  if (g.type !== type || c.done || !(n > 0)) return;
-  const k = lk(a); c.got += n; c.by[k] = (c.by[k] || 0) + n; dirty = true;
-  if (c.got >= g.n) { c.done = now(); paperAdd(`🤝 ทั้งเมืองช่วยกัน${g.name}ครบ ${g.n.toLocaleString()} ${g.unit}`); feed(`🤝 ทั้งเมืองช่วยกัน "${g.name}" ครบ ${g.n.toLocaleString()} ${g.unit} แล้ว! คนที่ช่วย ${COOP_MIN}+ ได้ 💎${COOP_GEMS}`); for (const o of online.values()) coopPay(o); }
+  const k = lk(a), before = c.got, hit = CO.add(c, k, type, n, now()); if (c.got === before) return; dirty = true;
+  if (hit) { paperAdd(`🤝 ทั้งเมืองช่วยกัน${g.name}ครบ ${g.n.toLocaleString()} ${g.unit}`); feed(`🤝 ทั้งเมืองช่วยกัน "${g.name}" ครบ ${g.n.toLocaleString()} ${g.unit} แล้ว! คนที่ช่วย ${COOP_MIN}+ ได้ 💎${COOP_GEMS}`); for (const o of online.values()) coopPay(o); }
 }
 // ---------------------------------------------------------------- 🌱 first three days · 📰 morning paper · 🏮 night market · 🪑 named benches · 🚌 bus 99
 const bkHour = () => new Date(now() + 7 * 3600e3).getUTCHours();
@@ -3910,47 +3893,31 @@ function czPay(a, win, game) {
   a.money += win; czDay(a).net += win; ledAdd(a, win, '🎰 คาสิโน (ได้)'); a.sd = true;
   if (win >= CZ.announce) feed(`🎰 ${a.name} ได้แจ็คพอต${game} ${money(win)}!!`);
 }
-const czRoll = () => { const tot = CZ.sym.reduce((t, s) => t + s[1], 0); let r = Math.random() * tot; for (const [k, w] of CZ.sym) if ((r -= w) < 0) return k; return CZ.sym[0][0]; };
-const bjCard = () => 1 + Math.floor(Math.random() * 13);   // an endless shoe: A=1, 11-13 = J Q K
-const bjVal = cs => { let t = 0, ace = 0; for (const c of cs) { t += Math.min(10, c); if (c === 1) ace = 1; } return ace && t + 10 <= 21 ? t + 10 : t; };
+const CZR = require('./casino');   // 🎰 rules: server/casino.js
+const czRoll = () => CZR.roll(CZ), bjCard = () => CZR.bjCard(), bjVal = CZR.bjVal;
 function bjView(a) { const b = a.bj; return b ? { bet: b.bet, p: b.p, d: b.done ? b.d : [b.d[0], 0], pv: bjVal(b.p), dv: b.done ? bjVal(b.d) : null, done: b.done || 0, res: b.res || '', win: b.win || 0 } : null; }
-function bjEnd(a) {
-  const b = a.bj; b.done = 1;
-  const pv = bjVal(b.p), pbj = pv === 21 && b.p.length === 2;
-  if (pv <= 21 && !pbj) while (bjVal(b.d) < 17) b.d.push(bjCard());
-  const dv = bjVal(b.d), dbj = dv === 21 && b.d.length === 2;
-  b.res = pv > 21 ? 'bust' : pbj && !dbj ? 'bj' : dbj && !pbj ? 'lose' : dv > 21 || pv > dv ? 'win' : pv === dv ? 'push' : 'lose';
-  b.win = b.res === 'bj' ? b.bet * 2.5 : b.res === 'win' ? b.bet * 2 : b.res === 'push' ? b.bet : 0;
-  czPay(a, b.win, 'แบล็กแจ็ก');
-}
+function bjEnd(a) { const b = CZR.bjSettle(a.bj, bjCard); czPay(a, b.win, 'แบล็กแจ็ก'); }
 function czAct(a, s, m) {
   const k = s.type + '.' + m.a;
   if (!cd(a, 'casino', 400, true)) return;
   if (k === 'slot.spin') {
     const bet = czBet(a, m.bet); if (!bet) return markMe(a);
-    const r = [czRoll(), czRoll(), czRoll()], m3 = r[0] === r[1] && r[1] === r[2] ? CZ.P3[r[0]] : r[0] === r[1] ? CZ.P2[r[0]] : 0, win = bet * m3;
+    const r = [czRoll(), czRoll(), czRoll()], m3 = CZR.slotMul(CZ, r), win = bet * m3;
     czPay(a, win, 'สล็อต'); markMe(a);
     return send(a, { t: 'cz', g: 'slot', r, bet, win, mul: m3 });
   }
   if (k === 'hilo.roll') {
-    const pick = String(m.pick || ''); if (!/^(hi|lo|eleven|triple|n[1-6])$/.test(pick)) return;
+    const pick = String(m.pick || ''); if (!CZR.HILO.test(pick)) return;
     const bet = czBet(a, m.bet); if (!bet) return markMe(a);
-    const d = [1, 2, 3].map(() => 1 + Math.floor(Math.random() * 6)), sum = d[0] + d[1] + d[2], tri = d[0] === d[1] && d[1] === d[2];
-    let win = 0;
-    if (pick === 'hi' && sum >= 11 && !tri) win = bet * CZ.hilo.hl;
-    else if (pick === 'lo' && sum <= 10 && !tri) win = bet * CZ.hilo.hl;
-    else if (pick === 'eleven' && sum === 11) win = bet * CZ.hilo.eleven;
-    else if (pick === 'triple' && tri) win = bet * CZ.hilo.triple;
-    else if (pick[0] === 'n') { const n = d.filter(x => x === +pick[1]).length; if (n) win = bet * (1 + n); }
+    const d = [1, 2, 3].map(() => 1 + Math.floor(Math.random() * 6)), sum = d[0] + d[1] + d[2];
+    const win = CZR.hiloWin(CZ, pick, d, bet);
     czPay(a, win, 'ไฮโล'); markMe(a);
     return send(a, { t: 'cz', g: 'hilo', d, sum, pick, bet, win });
   }
   if (k === 'roul.spin') {
-    const pick = String(m.pick ?? ''); if (!/^(red|black|odd|even|low|high|\d{1,2})$/.test(pick) || /^\d/.test(pick) && +pick > 36) return;
+    const pick = String(m.pick ?? ''); if (!CZR.roulOk(pick)) return;
     const bet = czBet(a, m.bet); if (!bet) return markMe(a);
-    const n = Math.floor(Math.random() * 37), red = CZ.red.includes(n);
-    const hit = /^\d/.test(pick) ? n === +pick : n > 0 && ({ red, black: !red, odd: n % 2 === 1, even: n % 2 === 0, low: n <= 18, high: n >= 19 })[pick];
-    const win = hit ? bet * (/^\d/.test(pick) ? 36 : 2) : 0;
+    const n = Math.floor(Math.random() * 37), red = CZ.red.includes(n), win = CZR.roulWin(CZ, pick, n, bet);
     czPay(a, win, 'รูเล็ต'); markMe(a);
     return send(a, { t: 'cz', g: 'roul', n, red, pick, bet, win });
   }
