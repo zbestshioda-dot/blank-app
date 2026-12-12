@@ -4292,7 +4292,7 @@ html body.farm #fmBar#fmBar > button:nth-child(1) { grid-column: 2 !important } 
 html body.farm #fmBar#fmBar > button:nth-child(3) { grid-column: 6 !important } html body.farm #fmBar#fmBar > button:nth-child(4) { grid-column: 8 !important }
 html body.farm #fmBar#fmBar > button:nth-child(5) { grid-column: 10 !important }
 html body.farm #fmBar#fmBar > #fmPhone#fmPhone { background: none !important }
-html body.farm #fmBar#fmBar > #fmPhone#fmPhone::before { content: ''; position: absolute; inset: -9%; background: url(assets/farm/gold.webp?v=1) center / 100% 100% no-repeat; pointer-events: none }
+html body.farm #fmBar#fmBar > button.fmGold::before { content: ''; position: absolute; inset: -9%; background: url(assets/farm/gold.webp?v=1) center / 100% 100% no-repeat; pointer-events: none }
 html body.farm #fmBar#fmBar > button > span { inset: 10% !important }
 /* ===== 🌾 Farm HUD: new icon set (12 Dec) — dark shadow under every icon, EXP/story/weather icons ===== */
 html body.farm :is(#fmBar, #fmRow, #fmPick) button > span,
@@ -4306,3 +4306,6 @@ html body.farm #mClock#mClock #cWx#cWx > * { display: none !important }
 html body.farm #mClock #cWx::after { content: ''; width: 30px; height: 30px; background: url(assets/hud/sun.webp?v=1) center / contain no-repeat }
 html body.farm #mClock #cWx[data-w="moon"]::after { background-image: url(assets/hud/moon.webp?v=1) }
 html body.farm #mClock #cWx[data-w="rain"]::after { background-image: url(assets/hud/rain.webp?v=1) }
+html body.farm #mClock#mClock #cWx#cWx[data-w="sun"] { background: radial-gradient(circle, #ffb347 0, #f08a24 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
+html body.farm #mClock#mClock #cWx#cWx[data-w="moon"] { background: radial-gradient(circle, #2a2a36 0, #0d0d14 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
+html body.farm #mClock#mClock #cWx#cWx[data-w="rain"] { background: radial-gradient(circle, #8aa3b8 0, #5b7489 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }

@@ -15844,3 +15844,4 @@ Object.assign(window.LT_EN, {"⚡ พลังงาน / เลือด":"⚡ 
 Object.assign(window.LT_EN, {"ใช้ {}{}{}{}":"Used {0}{1}{2}{3}","🍽️ กินข้าวบ้าน {} อิ่มอร่อย! พลังงาน +{}":"🍽️ Ate at {0}'s home. Delicious! Energy +{1}"});
 Object.assign(window.LT_EN, {"ยังไม่มีอาชีพ":"No job yet"});
 Object.assign(window.LT_EN, {"เลือกปุ่มช่องที่ {}":"Choose the button for slot {0}"});
+Object.assign(window.LT_EN, { '💎 ใช้เพชร': '💎 Spend', '💎 ยืนยันซื้อ': '💎 Confirm buy', 'เม็ด{}?': 'gems{0}?', 'มีอยู่ 💎{}': 'You have 💎{0}', ' ซื้อ ': ' on ' });

@@ -49,7 +49,8 @@ function farmHot(bar, mk) {
   const el = k => { const [t, nm, ic] = HOT[k]; if (typeof t === 'string') return $(t); let b = $('#fmPx_' + k); if (!b) { b = mk('fmPx_' + k, nm, nm, t); b.classList.add('fmPx'); b.style.setProperty('--ic', `url(assets/hud/${ic}.webp?v=3)`); } return b; };
   let hot = null; try { hot = JSON.parse(localStorage.lt_hot || 'null'); } catch (e) {}
   if (!Array.isArray(hot) || hot.length !== 5 || hot.some(k => !HOT[k]) || new Set(hot).size !== 5) hot = HOT0.slice();
-  const paint = () => { for (const k in HOT) if (!hot.includes(k) && el(k)) stash.append(el(k)); for (const k of hot) if (el(k)) bar.append(el(k)); };
+  let gold = +(localStorage.lt_hotg ?? 4) || 0;   // ✨ the gold frame sits on the last tapped slot (user-set 12 Dec)
+  const paint = () => { for (const k in HOT) if (!hot.includes(k) && el(k)) stash.append(el(k)); for (const k of hot) if (el(k)) bar.append(el(k)); [...bar.children].forEach((c, i) => c.classList.toggle('fmGold', i === gold)); };
   paint();
   const pick = i => {
     $('#fmPick')?.remove();
@@ -65,7 +66,8 @@ function farmHot(bar, mk) {
     lpT = setTimeout(() => { skip = true; FX.play('click'); try { navigator.vibrate?.(30); } catch (er) {} pick([...bar.children].indexOf(b)); }, 520); });
   bar.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clearTimeout(lpT); });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bar.addEventListener(ev, () => clearTimeout(lpT));
-  bar.addEventListener('click', e => { if (skip) { skip = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // the hold is not a tap
+  bar.addEventListener('click', e => { if (skip) { skip = false; e.stopImmediatePropagation(); e.preventDefault(); return; }   // the hold is not a tap
+    const b = e.target.closest('#fmBar > button'), i = [...bar.children].indexOf(b); if (i >= 0 && i !== gold) { gold = i; try { localStorage.lt_hotg = i; } catch (er) {} paint(); } }, true);
   bar.addEventListener('contextmenu', e => e.preventDefault());
 }
 farmHud();

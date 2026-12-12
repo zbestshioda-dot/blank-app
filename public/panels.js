@@ -213,9 +213,17 @@ function bindPanel(root) {
   });
   // 💸 pricey buttons (10,000 LC+ or 💎50+; 💎 is a pixel-icon span, read its aria-label) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
   const bigCost = b => { const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
+  // 💎 any buy paid with gems asks first (user-set 12 Dec): popup with the price + item name, then sends
+  const gemCost = b => { const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : /\/gem\.webp/.test(n.src || '') ? '💎' : n.getAttribute?.('aria-label') || n.alt || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก|เติม|\+\s?💎/.test(t)) return 0; const mg = /💎\s?([\d,]+)|([\d,]+)\s?💎/.exec(t); return mg ? +(mg[1] || mg[2]).replace(/,/g, '') : 0; };
+  const gemName = b => { const c = b.closest('.item, .look, .fcard, .row, .itemRow, li'); const n = c?.querySelector('b, small, .nm'); return n && !n.contains(b) ? n.textContent.trim().slice(0, 40) : ''; };
   root.querySelectorAll('[data-m]').forEach(b => { if (armed && armed.m === b.dataset.m && Date.now() < armed.until) { b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ'; } });
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
     if (performance.now() - panelOpenT < 300 || Date.now() - hamDragged < 400) return;   // (or the tap that ended an icon drag)      // the tap that opened this panel must not also press a button in it
+    const gc = gemCost(b);
+    if (gc > 0 && !me?.gemInf) {
+      FX.play('click'); const nm = gemName(b);
+      return popup(`💎 ใช้เพชร <b>${gc.toLocaleString()}</b> เม็ด${nm ? ` ซื้อ <b>${esc(nm)}</b>` : ''}?<br><small>มีอยู่ 💎${(me?.gems || 0).toLocaleString()}</small>`, [['💎 ยืนยันซื้อ', 'primary', () => { const m = JSON.parse(b.dataset.m); if (m.fn) return FN[m.fn](m, root); if (m.t === 'act' && m.a === 'outfit' || m.t === 'vpaint') { TRYON = TRYX = null; tryPrev(); } send(m); }], ['ยกเลิก', '', () => { }]]);
+    }
     if (bigCost(b) || b.dataset.lbl) {
       if (!(armed && armed.m === b.dataset.m && Date.now() < armed.until)) {
         armed = { m: b.dataset.m, until: Date.now() + 4000 }; FX.play('click');
