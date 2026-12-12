@@ -66,7 +66,10 @@ function farmHot(bar, mk) {
   const pick = i => {
     $('#fmPick')?.remove();
     const d = document.createElement('div'); d.id = 'fmPick';
-    d.innerHTML = `<b>เลือกปุ่มช่องที่ ${i + 1}</b><div>${Object.keys(HOT).filter(k => !HOT[k][4] || HOT[k][4]()).map(k => `<button type="button" data-k="${esc(k)}" class="${hot[i] === k ? 'on' : ''}"><span style="--ic:url(${hotUrl(k)})"></span><small>${esc(HOT[k][1])}</small></button>`).join('')}</div>`;
+    const ks = Object.keys(HOT).filter(k => !HOT[k][4] || HOT[k][4]()), pg = [];   // 📄 pages of 4×3, swipe sideways for more (user ask 12 Dec)
+    for (let j = 0; j < ks.length; j += 12) pg.push(ks.slice(j, j + 12));
+    d.innerHTML = `<b>เลือกปุ่มช่องที่ ${i + 1}</b><div class="fmPgs">${pg.map(p => `<div>${p.map(k => `<button type="button" data-k="${esc(k)}" class="${hot[i] === k ? 'on' : ''}"><span style="--ic:url(${hotUrl(k)})"></span><small>${esc(HOT[k][1])}</small></button>`).join('')}</div>`).join('')}</div>${pg.length > 1 ? `<p class="fmDots">${pg.map((p, j) => `<i class="${j ? '' : 'on'}"></i>`).join('')}</p>` : ''}`;
+    setTimeout(() => { const sc = d.querySelector('.fmPgs'); sc?.addEventListener('scroll', () => { const n = Math.round(sc.scrollLeft / sc.clientWidth); d.querySelectorAll('.fmDots i').forEach((x, j) => x.classList.toggle('on', j === n)); }, { passive: true }); }, 0);
     d.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; FX.play('click'); const k = b.dataset.k, j = hot.indexOf(k); if (j >= 0) hot[j] = hot[i]; hot[i] = k;
       try { localStorage.lt_hot = JSON.stringify(hot); } catch (er) {} paint(); d.remove(); };
     $('#hud').append(d);
@@ -157,6 +160,9 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
   row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/book.webp?v=3)"></span></button>`;
   $('#mClock')?.after(row);
   row.querySelector('#fmQI').onclick = e => { e.stopPropagation(); FX.play('click'); panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }); };
-  row.querySelector('#fmSI').onclick = e => { e.stopPropagation(); FX.play('click'); FN.openMain(); };
+  // 📖 the story icon unfolds the old story board right under the icons; tapping the board (or ‹) folds it back (user ask 12 Dec)
+  row.querySelector('#fmSI').onclick = e => { e.stopPropagation(); FX.play('click'); const on = !document.body.classList.contains('fmMsOpen'); $('#msLine')?.classList.remove('fold'); document.body.classList.toggle('fmMsOpen', on); row.querySelector('#fmSI').classList.toggle('on', on); };
+  $('#msLine')?.addEventListener('click', e => { if (!document.body.classList.contains('farm')) return; const fold = e.target.closest('.msFold'); if (fold) { e.stopImmediatePropagation(); FX.play('click'); }
+    document.body.classList.remove('fmMsOpen'); row.querySelector('#fmSI').classList.remove('on'); }, true);
   setInterval(() => { const c = $('#qCount')?.textContent || '', b = row.querySelector('#fmQI i'); if (b.textContent !== c) b.textContent = c; row.querySelector('#fmSI').hidden = !!$('#msLine')?.classList.contains('hidden'); }, 1000);
 }

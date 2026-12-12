@@ -100,7 +100,7 @@ function dialog(opts) {
   dlgScene(opts.bg);
   let d = $('#dlg');
   if (!d) { d = document.createElement('div'); d.id = 'dlg'; document.body.appendChild(d); d.onclick = e => { if (e.target.closest('button')) return; dlgTap(); }; }
-  d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div>${TTS_ON && FX.opts.voice ? '<button class="dlgTts" aria-label="ฟังเสียง">🔊</button>' : ''}<button class="dlgX">✕</button>`;
+  d.innerHTML = `${dlgFace(opts.face, opts.npc)}<div class="dlgBody"><b class="dlgName">${esc(opts.name)}</b><p class="dlgText"></p><div class="dlgCh"></div><i class="dlgNext">▼</i></div>${TTS_ON && FX.opts.voice ? '<button class="dlgTts keepEmo" aria-label="ฟังเสียง">🔊</button>' : ''}<button class="dlgX">✕</button>`;
   d.querySelector('.dlgX').onclick = () => dialogClose();
   const tb = d.querySelector('.dlgTts'); if (tb) tb.onclick = e => { e.stopPropagation(); FX.play('click'); dlgSay(); };
   d.classList.remove('hasCh');

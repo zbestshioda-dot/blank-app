@@ -13,7 +13,6 @@ function targetOf(key) {
 const CAREER_TARGET = { bartender: 'bar', monk: 'wat_pray', cashier: 'cstore', police: 'police', beggar: 'square', none: 'staff_fishing', office: 'office', farmer: 'coop', merchant: 'warehouse', doctor: 'hospital', rider: 'rider' };
 // 🙋 tap your own character (user-set 12 Dec, replaces the 💼 back-to-work button): walk to work, or to the nearest 🏍️ win / 🚌 bus stop to ride home
 function selfMenu() {
-  $('.req.selfM')?.remove();
   const work = () => setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true);
   const home = () => {
     const m = P.get(myId); if (!m) return; const A = areaOf(m.x, m.y), here = A ? mapOf(A.id) : 'town', from = A?.kind === 'room' && A.doorPt ? A.doorPt : m;
@@ -21,7 +20,14 @@ function selfMenu() {
     const s = L.sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))[0];
     if (s) setGuide({ x: s.x, y: s.y, label: s.label, area: s.area }, false, true);
   };
-  popup('🙋 จะไปไหนดี?', [['💼 กลับไปทำงาน', 'primary', work], ['🏠 กลับบ้าน', 'good', home]], 12000)?.classList.add('selfM');
+  // 🪵 a small wood board over the town with two big picture buttons (user ask 12 Dec): where each one takes you is written under it
+  $('#selfMenu')?.remove();
+  const wk = me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', wl = targetOf(wk)?.label || '';
+  const d = document.createElement('div'); d.id = 'selfMenu';
+  d.innerHTML = `<b>จะไปไหนดี?</b><div><button type="button" data-a="w"><span style="--ic:url(assets/hud/money.webp?v=3)"></span><strong>กลับไปทำงาน</strong>${wl ? `<small>${esc(wl)}</small>` : ''}</button><button type="button" data-a="h"><span style="--ic:url(assets/hud/taxi.webp?v=3)"></span><strong>กลับบ้าน</strong><small>วิน / ป้ายรถเมล์ใกล้สุด</small></button></div><button type="button" class="smX">✕</button>`;
+  const close = () => { d.remove(); removeEventListener('pointerdown', out, true); }, out = e => { if (!d.contains(e.target)) close(); };
+  d.onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.play('click'); if (b.dataset.a === 'w') work(); else if (b.dataset.a === 'h') home(); close(); };
+  document.body.append(d); setTimeout(() => addEventListener('pointerdown', out, true), 0); setTimeout(close, 12000);
 }
 const QUEST_TARGET = { work: 'office', harvest: 'door_estate', fish: 'fishclub', buy: 'cstore3', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatb43.6', study: 'school' };
 const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? CAREER_TARGET[t.slice(4)] || G.careers?.[t.slice(4)]?.where : null);
