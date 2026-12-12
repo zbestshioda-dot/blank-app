@@ -4129,3 +4129,4 @@ html body.farm #fmCash > #meMoney { flex: 1 1 58%; justify-content: center } htm
   html body.farm.joyfix #stick { bottom: calc(104px + env(safe-area-inset-bottom)) !important }
 }
 html body.farm #topRight#topRight { top: calc(30px + env(safe-area-inset-top)) !important }
+html body.farm #miniWrap, html body.farm #qBox#qBox { display: none !important }   /* user ask 12 Dec: no minimap (🗺️ แผนที่ button instead), no starter quest board (📖 เควสต์ button) */
