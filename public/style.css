@@ -4002,19 +4002,8 @@ img.emi,img.hudI,#thumbs .round>span:first-child,.bslot :is(img,canvas),.item .e
 #crop .col2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 /* ===== 12 Dec: HUD clean-up (user-set) ===== */
 /* the long daily-quest board is gone (daily quests = the scroll tile); the box stays only for the starter list / town guide / a job tip */
-html body.hw #hud #card.v2 #qBox:not(.nb):not(.hasJt):not(:has(#jobLine:not(.hidden))):not(:has(#coopLine:not(.hidden))){display:none!important}
-@media (max-width:600px) and (orientation:portrait){html body.hw #hud #card.v2 #qBox:not(.nb):not(:has(#jobLine:not(.hidden))):not(:has(#coopLine:not(.hidden))){display:none!important}}   /* phones: the job tip row is folded anyway, so the bar showed only "0/3" */
+html body.hw #hud #card.v2 #qBox:not(.nb){display:none!important}   /* the long quest bar is gone everywhere (user-set 12 Dec): only the starter list / town guide use it */
 html body #hud #topBar #ev7Btn{display:none!important}   /* 🎁 7-day tile hidden (still in the ☰ menu) */
-/* the three round buttons top-right: bigger discs, same-size pictures inside */
-html body.hw #hud #topBar .tile:not(.hidden):not(.nbHide):not(#evBtn):not(#passBtn):not(#ev7Btn){width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center}
-html body.hw #hud #topBar #phoneBtn img{width:28px!important;height:28px!important}
-html body.hw #hud #topBar .tile b.q,html body.hw #hud #topBar .tile b.q img.emi{width:auto!important;height:28px!important;max-width:32px!important;font-size:0}
-html body.hw #hud #topBar .tile b.q img.emi{height:26px!important}
-/* bottom HUD buttons: pictures only, no words under them */
-html body.hw #hud #thumbs .round:not(#godBtn) small,html body.hw #hud #actBtn#actBtn small{display:none!important}
-html body.hw #hud #thumbs .round>span:first-child{margin:0 auto!important}
-/* a button with no drawn picture yet keeps its word (never a blank disc) */
-html body.hw #hud #thumbs .round:not(#rideBtn):not(:has(>span:first-child img)) small{display:block!important}
 html body.hw #docBack[style*="important"]{margin-left:0!important}
 /* status chips under EXP: readable cream pills with dark ink (they were brown on brown · 12 Dec) */
 html body.hw #hud #card.v2 #dzChips .chip,html body.hw #hud #card.v2 #statusBox .chip{background:#fff6dc!important;border:1.5px solid #9a6a36!important;border-radius:999px!important;color:#3b2410!important;text-shadow:none!important;box-shadow:0 1px 0 rgba(60,30,8,.35)!important;font-weight:700!important;padding:1px 7px!important}
