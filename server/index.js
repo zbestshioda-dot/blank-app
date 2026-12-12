@@ -1397,7 +1397,7 @@ function gearTick() {
 setInterval(() => { try { gearTick(); } catch (e) { console.error('gearTick', e); } }, 30e3).unref?.();
 // ------------------------------------------------------------------ government lottery (phone app 🎫): draws on day 1 of every game month at 16:00 game time
 // (= every 2 real hours). A money sink: tickets cost 100 LC, about 45% comes back as prizes. Prizes go out by mail (claim the gift).
-const LOTTO = { price: 100, max: 50, first: 3000000, l3: 6000, l2: 3000, hour: 16 };
+const LO = require('./lotto'), LOTTO = LO.LOTTO;   // 🎫 rules: server/lotto.js
 let lotto = { cur: '', last: null };
 // 🏆 weekly auction (state saved in __meta): a new week sells the lot to the top bid and opens the next one
 let auc = null;
@@ -1784,15 +1784,8 @@ function wedTick() {
   paperAdd(`💍 ${wed.an} กับ ${wed.bn} แต่งงานกันแล้ว`); feed(`💞 ${wed.an} กับ ${wed.bn} แต่งงานกันแล้ว! ${D.RINGS[wed.ring]?.icon || '💍'}`); sendRoster(); wed = null;
 }
 setInterval(() => { try { wedTick(); } catch (e) { console.error('wedTick', e); } }, 2000).unref?.();
-function lottoNext(t = now()) {   // the next draw: [key 'Y-MM-DD' (game date, Buddhist year), real time]
-  const C = D.CLOCK, hMs = (LOTTO.hour - C.dawn) * C.dayMin / (C.dusk - C.dawn) * 60000;   // 16:00 sits in the daytime part of a cycle
-  for (let n = D.dayAt(t); ; n++) {
-    if ((n - D.YEAR0) % 15) continue;   // the 1st and 16th of each game month (every 10.5 real hours), like the real Thai lottery
-    const at = n * D.DAY_MS + hMs - D.TIME_OFF;
-    if (at > t) { const g = D.dateAt(at); return [`${g.year}-${String(g.month + 1).padStart(2, '0')}-${String(g.day).padStart(2, '0')}`, at]; }
-  }
-}
-const lottoNum = () => String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
+const lottoNext = (t = now()) => LO.next(t, D);   // the next draw: [key 'Y-MM-DD' (game date, Buddhist year), real time]
+const lottoNum = () => LO.num();
 function lottoView(a) {
   const [key, at] = lottoNext(), my = a.lotto?.key === key ? a.lotto.nums : [];
   send(a, { t: 'lotto', key, at, price: LOTTO.price, max: LOTTO.max, prize: { first: LOTTO.first, l3: LOTTO.l3, l2: LOTTO.l2 }, my, last: lotto.last, myLast: a.lottoRes || null });
@@ -1804,7 +1797,7 @@ function lottoOp(a, m) {
   const L = a.lotto;
   if (m.op === 'buy') {
     let nums = [];
-    if (m.num != null) { const n = String(m.num).replace(/\D/g, ''); if (n.length !== 6) return toast(a, 'ใส่เลข 6 หลัก', '🎫', false); nums = [n]; }
+    if (m.num != null) { const n = LO.ticket(m.num); if (!n) return toast(a, 'ใส่เลข 6 หลัก', '🎫', false); nums = [n]; }
     else { const q = clamp(Math.floor(+m.qty) || 1, 1, 50); for (let i = 0; i < q; i++) nums.push(lottoNum()); }
     if (L.nums.length + nums.length > LOTTO.max) return toast(a, `ซื้อได้งวดละไม่เกิน ${LOTTO.max} ใบ`, '🎫', false);
     if (!pay(a, nums.length * LOTTO.price)) return;
@@ -1813,22 +1806,17 @@ function lottoOp(a, m) {
     return lottoView(a);
   }
 }
-const thDate = k => { const [y, mo, d] = k.split('-').map(Number); return `${d} ${D.MONTHS ? ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][mo - 1] : mo} ${y < 2400 ? y + 543 : y}`; };
+const thDate = k => LO.thDate(k, !!D.MONTHS);
 function lottoTick() {
   const [key] = lottoNext();
   if (!lotto.cur) { lotto.cur = key; gdirty(); return; }
   if (lotto.cur === key) return;
   // the current draw time has passed: draw it
-  const k = lotto.cur, first = lottoNum(), l3 = [lottoNum().slice(3), lottoNum().slice(3)], l2 = lottoNum().slice(4);
+  const k = lotto.cur, r = LO.draw(), { first, l3, l2 } = r;
   let winners = 0, firstBy = [];
   for (const a of accounts.values()) {
     if (a.lotto?.key !== k) continue;
-    let won = 0, hits = [];
-    for (const n of a.lotto.nums) {
-      if (n === first) { won += LOTTO.first; hits.push(`🥇 ${n}`); firstBy.push(a.name); }
-      if (l3.includes(n.slice(3))) { won += LOTTO.l3; hits.push(`3 ตัวท้าย ${n}`); }
-      if (n.slice(4) === l2) { won += LOTTO.l2; hits.push(`2 ตัวท้าย ${n}`); }
-    }
+    const { won, hits, first: f1 } = LO.check(a.lotto.nums, r); if (f1) firstBy.push(a.name);
     a.lottoRes = { key: k, n: a.lotto.nums.length, won }; a.lotto = null; a.sd = true;
     if (won) { winners++; sysMail(a, `🎫 ยินดีด้วย! ลอตเตอรี่งวด ${thDate(k)} ถูกรางวัล\n${hits.slice(0, 8).join('\n')}${hits.length > 8 ? `\n...อีก ${hits.length - 8} รางวัล` : ''}\nรวม ${money(won)} กดรับเงินได้เลย`, { money: won }); }
     else if (a.ws) toast(a, `ลอตเตอรี่งวด ${thDate(k)} ออกแล้ว: รางวัลที่ 1 ${first} · ไม่ถูกรางวัล เสียดายจัง`, '🎫', false);
@@ -3940,11 +3928,12 @@ function czAct(a, s, m) {
   }
 }
 // ------------------------------------------------------------------ 🕹️ game centre (tickets, plush toys)
+const ARC = require('./arcade');   // 🕹️ rules: server/arcade.js
 function plushGot(a, id) {
   addItem(a, id, 1); a.pyd = a.pyd || [];
   if (a.pyd.includes(id)) return;
   a.pyd.push(id);
-  if (Object.keys(D.ARCADE.prizes).every(k => a.pyd.includes(k)) && !a.pydSet) {
+  if (ARC.setDone(a.pyd, D.ARCADE.prizes) && !a.pydSet) {
     a.pydSet = 1; a.gems = (a.gems || 0) + D.ARCADE.setGems;
     feed(`🧸 ${a.name} สะสมตุ๊กตาเกมเซ็นเตอร์ครบทั้ง 9 ตัว!`); toast(a, `🧸 สะสมตุ๊กตาครบชุด! รับ 💎${D.ARCADE.setGems}`, '💎');
   }
@@ -3976,7 +3965,7 @@ function arcEnd(a, g, m) {
   const secs = (now() - g.t) / 1000; if (secs > 3) quest(a, 'play');
   if (g.k === 'claw') {                 // m.score = index of the toy under the claw (-1: missed), m.x = where the claw dropped (0..1)
     const i = g.grab ?? Math.floor(+m.score), t = g.toys[i], x = g.gx ?? +m.x;
-    const ok = t && g.hold[i] && Number.isFinite(x) && Math.abs(x - t.x) <= D.ARCADE.claw.aim && secs >= 2 && secs < 120;
+    const ok = ARC.clawOk(t, g.hold[i], x, D.ARCADE.claw.aim, secs);
     joy(a, 3); stat(a, 'claw'); markMe(a);
     if (!ok) return toast(a, t && Math.abs(x - t.x) <= D.ARCADE.claw.aim ? 'โอ๊ย! ตุ๊กตาหลุดก้ามคีบ ลองอีกทีนะ' : 'คีบพลาด ลองเล็งใหม่นะ', '🧸', false);
     plushGot(a, t.id); markMe(a);
@@ -3984,8 +3973,7 @@ function arcEnd(a, g, m) {
     return toast(a, `🎉 คีบได้${D.ITEMS[t.id].name}!`, '🧸');
   }
   const G0 = D.ARCADE.games[g.k]; if (!G0) return;
-  const sc = Math.max(0, Math.min(G0.max, Math.floor(G0.rate * secs) + 1, Math.floor(+m.score) || 0)), ok = secs >= G0.min && secs < 180;
-  const tix = ok ? Math.round(sc * G0.per) : 0;
+  const { sc, tix } = ARC.arcScore(G0, secs, m.score);
   a.tix = (a.tix || 0) + tix; joy(a, 4); stat(a, 'arcade'); markMe(a);
   return toast(a, `${G0.icon} ${G0.name}: ${sc} คะแนน · ได้ตั๋ว 🎟️${tix} (มีทั้งหมด ${a.tix})`, '🎟️', tix > 0);
 }
