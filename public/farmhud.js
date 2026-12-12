@@ -79,3 +79,29 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   const L = Math.round(port ? r.left + (r.width - s) / 2 : r.right + 8) + 'px', T = Math.round(port ? r.bottom + 8 : r.top + (r.height - s) / 2) + 'px';
   if (e.style.left !== L) { e.style.left = L; e.style.right = 'auto'; } if (e.style.top !== T) e.style.top = T;
 }, 600);
+// ⚡❤️ energy + health curve round the front of the action button (user-set 12 Dec): outer arc energy, inner arc health, wood + gold like the rest of the farm HUD
+{
+  const M = 26, A0 = 118, A1 = 242;   // margin round the button; arc from bottom-left (118°) to top-left (242°), screen angles
+  const pt = (c, r, a) => [c + r * Math.cos(a * Math.PI / 180), c + r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
+  const arc = (c, r) => `M ${pt(c, r, A0)} A ${r} ${r} 0 0 1 ${pt(c, r, A1)}`;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.id = 'fmArc'; g.setAttribute('aria-hidden', 'true'); document.body.append(g);
+  let key = '';
+  const lay = () => {
+    const b = $('#actBtn'), on = document.body.classList.contains('farm') && b && b.offsetParent && !document.body.classList.contains('noHud'); g.style.display = on ? '' : 'none'; if (!on) return;
+    const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2), c = S / 2, R1 = r.width / 2 + 17, R2 = r.width / 2 + 7.5, k = S + ',' + Math.round(r.left) + ',' + Math.round(r.top);
+    if (k !== key) {
+      key = k; Object.assign(g.style, { left: Math.round(r.left - M) + 'px', top: Math.round(r.top - M) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
+      const ic = (u, rr, a) => { const [x, y] = pt(c, rr, a).split(' ').map(Number); return `<circle cx="${x}" cy="${y}" r="9" fill="#fff3d6" stroke="#3d230e" stroke-width="2"/><image href="assets/hud/${u}.webp?v=3" x="${x - 7}" y="${y - 7}" width="14" height="14"/>`; };
+      g.innerHTML = [[R1, 'e', '#f6c548', '#ffe07a'], [R2, 'h', '#d9483b', '#ff7a6b']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
+        <path d="${arc(c, rr)}" id="fmA${id}" class="fill" pathLength="100" stroke="${c1}" stroke-width="4.5" stroke-dasharray="0 100"/><path d="${arc(c, rr)}" class="shine" pathLength="100" id="fmS${id}" stroke="${c2}" stroke-width="1.5" stroke-dasharray="0 100" transform="translate(0 -1)"/>`).join('')
+        + ic('energy', R1, A1 + 9) + ic('heart', R2, A0 - 10);
+    }
+    if (!me) return;
+    for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['h', me.health, me.hCap || 100]]) {
+      const p = Math.max(0, Math.min(100, (v || 0) / cap * 100)), d = `${p.toFixed(1)} 100`, f = $('#fmA' + id);
+      if (f && f.getAttribute('stroke-dasharray') !== d) { f.setAttribute('stroke-dasharray', d); $('#fmS' + id).setAttribute('stroke-dasharray', d); }
+      f?.classList.toggle('low', p < 25);
+    }
+  };
+  setInterval(lay, 250); addEventListener('resize', () => { key = ''; lay(); });
+}

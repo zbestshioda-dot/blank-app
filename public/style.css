@@ -4332,3 +4332,11 @@ html body.farm #thumbs #actBtn#actBtn#actBtn { width: 92px !important; height: 9
   html body.farm #fmBar#fmBar#fmBar { bottom: calc(4px + env(safe-area-inset-bottom)) !important }
   html body.farm #thumbs #actBtn#actBtn#actBtn { bottom: calc(8px + env(safe-area-inset-bottom)) !important; right: calc(10px + env(safe-area-inset-right)) !important }
 }
+/* ⚡❤️ arc gauges round the action button (farmhud.js) — the card keeps only EXP */
+#fmArc { position: fixed; z-index: 7; pointer-events: none; overflow: visible; filter: drop-shadow(0 2px 1px rgba(40, 20, 5, .45)) }
+#fmArc path { fill: none; stroke-linecap: round }
+#fmArc path.fill { transition: stroke-dasharray .35s ease-out }
+#fmArc path.fill.low { animation: fmArcLow 1s ease-in-out infinite }
+@keyframes fmArcLow { 50% { opacity: .45 } }
+@media (prefers-reduced-motion: reduce) { #fmArc path.fill { transition: none } #fmArc path.fill.low { animation: none } }
+html body.farm #hud #card.v2 .bars .bar:is([data-bar="energy"], [data-bar="health"]) { display: none !important }
