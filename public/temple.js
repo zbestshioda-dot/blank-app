@@ -7,11 +7,13 @@ let watAsked = false;   // loaded the first time the temple (or its front in tow
 function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=5').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = 'assets/temple.webp?v=5'; }).catch(() => { watAsked = false; }); }
 function wdraw(n, cx, by, wT, alpha = 1) { const r = WJ?.s[n]; if (!r) return false; const w = wT * TS, h = w * r[3] / r[2]; ctx.globalAlpha = alpha; ctx.drawImage(WIMG, r[0], r[1], r[2], r[3], cx - w / 2, by - h, w, h); ctx.globalAlpha = 1; return true; }
 const monkFr = {};
+const MONK_N = ['down0', 'down1', 'down2', 'up0', 'up1', 'left0', 'left1', 'left2'];   // frames in assets/monk.webp (cut from temple.webp so a monk in town doesn't load the whole 23 MB temple sheet)
+let MONK_IMG = null;
 function monkFrame(name) {   // the monk's own walk frames (same cell and feet point as the player sprites)
-  loadWat();
-  if (!WIMG || !WJ.monk) return null; let c = monkFr[name]; if (c) return c;
-  const r = WJ.s.monk, i = WJ.monk.indexOf(name); if (i < 0) return null;
-  c = document.createElement('canvas'); c.width = 126; c.height = 96; c.getContext('2d').drawImage(WIMG, r[0] + i * 126, r[1], 126, 96, 0, 0, 126, 96);
+  if (!MONK_IMG) { MONK_IMG = new Image(); MONK_IMG.src = 'assets/monk.webp?v=1'; }
+  if (!MONK_IMG.complete || !MONK_IMG.naturalWidth) return null; let c = monkFr[name]; if (c) return c;
+  const i = MONK_N.indexOf(name); if (i < 0) return null;
+  c = document.createElement('canvas'); c.width = 126; c.height = 96; c.getContext('2d').drawImage(MONK_IMG, i * 126, 0, 126, 96, 0, 0, 126, 96);
   return monkFr[name] = c;
 }
 const WAT_SPR = { bot: [7.6, .15], chedi: [5.2, .3], sala: [11.6, 1.1], shop: [5.6, .3], bell: [3.3, .3] };   // 🛕 chedi / shop / bell: the new front-view art (chedi2 …)   // drawn width (tiles), bottom below the footprint

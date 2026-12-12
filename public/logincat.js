@@ -4,7 +4,7 @@
 // Wide screens: the cat lives on the bottom edge of the screen. Phones: on the top plank of the login frame.
 // Art: assets/login/cat.webp (+cat.json), made by tools/cat_pack.py. Runs only while #login is visible.
 (() => {
-  const V = 1, login = document.getElementById('login'); if (!login) return;
+  const V = 3, login = document.getElementById('login'); if (!login) return;
   const cv = document.createElement('canvas'); cv.id = 'lgCat'; cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:3';
   login.appendChild(cv);

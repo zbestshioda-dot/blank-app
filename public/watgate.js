@@ -1,12 +1,15 @@
 'use strict';
 // ⛩️ temple gate in town (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // the way in from town: a small Thai arch at the end of the south-west lane
+let GATE_IMG = null;   // the arch alone (assets/watgate.webp, cut from temple.webp): seen from town, so it must not pull in the 23 MB temple sheet
+function gateImg() { if (!GATE_IMG) { GATE_IMG = new Image(); GATE_IMG.src = 'assets/watgate.webp?v=1'; } return GATE_IMG.complete && GATE_IMG.naturalWidth ? GATE_IMG : null; }
 function drawWatTownGate(e, X, Y) {
   const s = e.s, F = s.facade;
-  if (WIMG && F && e.i !== undefined) {
-    const r = WJ.s.entrance, k = r[2] / F.w, sx = r[0] + e.i * k, sw = Math.min(k, r[0] + r[2] - sx); if (sw <= 0) return;
+  const GI = gateImg();
+  if (GI && F && e.i !== undefined) {
+    const r = [0, 0, GI.naturalWidth, GI.naturalHeight], k = r[2] / F.w, sx = r[0] + e.i * k, sw = Math.min(k, r[0] + r[2] - sx); if (sw <= 0) return;
     const h = r[3] / k, x0 = Math.floor((F.x0 + e.i) * TS + X), x1 = Math.ceil((F.x0 + e.i + sw / k) * TS + X) + 1, y0 = (F.by - h) * TS + Y;
-    ctx.drawImage(WIMG, sx, r[1], sw, r[3], x0, y0, x1 - x0, h * TS); return;
+    ctx.drawImage(GI, sx, r[1], sw, r[3], x0, y0, x1 - x0, h * TS); return;
   }
   const u = TS, gx = s.x * u + X, gy = (s.y + .9) * u + Y;
   for (const dy of [-1.3, 1.3]) { ctx.fillStyle = WAT.white; ctx.fillRect(gx - u * .25, gy + dy * u - u * 2.6, u * .5, u * 2.6); ctx.fillStyle = WAT.gold; ctx.fillRect(gx - u * .3, gy + dy * u - u * 2.75, u * .6, u * .2); }
