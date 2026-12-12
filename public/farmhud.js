@@ -157,12 +157,14 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
 // 📜📖 quest + main story as two small icons right under the clock (user ask 12 Dec): the boards stay hidden, the icons open them
 {
   const row = document.createElement('div'); row.id = 'fmQS';
-  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/book.webp?v=3)"></span></button>`;
+  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/royal/b_gift.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/book.webp?v=3)"></span></button>`;
   $('#mClock')?.after(row);
   row.querySelector('#fmQI').onclick = e => { e.stopPropagation(); FX.play('click'); panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }); };
   // 📖 the story icon unfolds the old story board right under the icons; tapping the board (or ‹) folds it back (user ask 12 Dec)
+  row.querySelector('#fmEI').onclick = e => { e.stopPropagation(); $('#ev7Btn')?.click(); };   // 🎁 the 7-day login gift sits next to the quests (user ask 12 Dec)
   row.querySelector('#fmSI').onclick = e => { e.stopPropagation(); FX.play('click'); const on = !document.body.classList.contains('fmMsOpen'); $('#msLine')?.classList.remove('fold'); document.body.classList.toggle('fmMsOpen', on); row.querySelector('#fmSI').classList.toggle('on', on); };
   $('#msLine')?.addEventListener('click', e => { if (!document.body.classList.contains('farm')) return; const fold = e.target.closest('.msFold'); if (fold) { e.stopImmediatePropagation(); FX.play('click'); }
     document.body.classList.remove('fmMsOpen'); row.querySelector('#fmSI').classList.remove('on'); }, true);
-  setInterval(() => { const c = $('#qCount')?.textContent || '', b = row.querySelector('#fmQI i'); if (b.textContent !== c) b.textContent = c; row.querySelector('#fmSI').hidden = !!$('#msLine')?.classList.contains('hidden'); }, 1000);
+  setInterval(() => { const c = $('#qCount')?.textContent || '', b = row.querySelector('#fmQI i'); if (b.textContent !== c) b.textContent = c; row.querySelector('#fmSI').hidden = !!$('#msLine')?.classList.contains('hidden');
+    const ev = $('#ev7Btn'), ei = row.querySelector('#fmEI'); ei.hidden = !ev || ev.classList.contains('hidden') || ev.classList.contains('nbHide'); ei.classList.toggle('has', !!ev?.classList.contains('has')); const n = $('#ev7N')?.textContent || ''; if (ei.lastChild.textContent !== n) ei.lastChild.textContent = n; }, 1000);
 }
