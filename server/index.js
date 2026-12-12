@@ -1012,7 +1012,7 @@ function gdOp(a, g, role, m) {
     if (!pay(a, C.p)) { a.cd.gdeat = 0; return; }
     g.bank += C.p; gdirty();
     if (C.energy) { const e = Math.min(eCap(a), a.energy + C.energy) - a.energy; enLog(a, e, 'ฐานแก๊ง'); a.energy += e; }
-    if (C.hunger) feed(a, C.hunger, 'ฐานแก๊ง');
+    if (C.hunger) eatFeed(a, C.hunger, 'ฐานแก๊ง');
     return toast(a, `${u.n} · จ่าย ${money(C.p)} เข้าคลังแก๊ง${gdPop(a, g, u.u)}`, u.u === 'food' ? '🍖' : '🥤');
   }
   if (op === 'gdparty') {   // 🎉 BBQ party (rules in gdecor.js)
@@ -2974,7 +2974,7 @@ function botBeat(a) {
   if (mean > 300 && sd < 25) { sus(a, 'bot'); a.beat = []; hcSend(a, 'bot'); }
 }
 // 🍗 eat: fills hunger, or (hunger off, server/vitals.js) gives energy instead; returns the energy gained
-function feed(a, hunger, why) {
+function eatFeed(a, hunger, why) {
   if (!hunger) return 0;
   if (!VITALS.OFF.hunger) { a.hunger = Math.min(100, (a.hunger || 0) + hunger); return 0; }
   const g = Math.max(0, Math.min(eCap(a), (a.energy || 0) + VITALS.foodEnergy({ hunger })) - (a.energy || 0));
@@ -4976,7 +4976,7 @@ function act(a, m) {
       if (monkFast(a)) return;
       if (!cd(a, 'eat', 4000)) return;
       if (!pay(a, it.base)) { a.cd.eat = 0; return; }
-      feed(a, it.eat.hunger, 'กิน ' + it.name);
+      eatFeed(a, it.eat.hunger, 'กิน ' + it.name);
       if (it.eat.energy && it.bake) a.energy = Math.min(eCap(a), a.energy + it.eat.energy);
       if (it.eat.happy) joy(a, it.eat.happy);
       if (it.base < 100 && !it.bake) infect(a, 'poison', 0.03);
@@ -5647,7 +5647,7 @@ function useItem(a, id) {
   if (it.dayMax) { const d = dayKey(), u = a.useDay?.d === d ? a.useDay : (a.useDay = { d }); if ((u[id] || 0) >= it.dayMax) return toast(a, `${it.name}ดื่มได้วันละ ${it.dayMax} ขวด พรุ่งนี้ค่อยดื่มใหม่`, it.icon, false); u[id] = (u[id] || 0) + 1; a.sd = true; }
   addItem(a, id, -1);
   const e = it.eat;
-  if (e.hunger) { feed(a, e.hunger, 'กิน ' + it.name); quest(a, 'eat'); }
+  if (e.hunger) { eatFeed(a, e.hunger, 'กิน ' + it.name); quest(a, 'eat'); }
   if (RANCH_FOOD.has(id)) quest(a, 'ranchfood');
   if (e.energy) { enLog(a, Math.min(eCap(a), a.energy + e.energy) - a.energy, 'กิน/ใช้ ' + it.name); a.energy = Math.min(eCap(a), a.energy + e.energy); }
   if (e.health) a.health = Math.min(hCap(a), a.health + e.health);
@@ -8222,7 +8222,7 @@ function onMessage0(ws, raw) {
         if (!Array.isArray(a.hdL)) a.hdL = [];
         if (a.hdL.includes(lk(o))) return toast(a, `วันนี้กินข้าวบ้าน ${o.name} ไปแล้ว พรุ่งนี้ค่อยมาใหม่นะ`, '🍽️', false);
         a.hdL.push(lk(o)); a.sd = true;
-        const fe = feed(a, 25, 'กินข้าวบ้านเพื่อน'), e0 = a.energy; a.energy = Math.min(eCap(a), (a.energy || 0) + 15); const gotE = Math.round(fe + a.energy - e0);
+        const fe = eatFeed(a, 25, 'กินข้าวบ้านเพื่อน'), e0 = a.energy; a.energy = Math.min(eCap(a), (a.energy || 0) + 15); const gotE = Math.round(fe + a.energy - e0);
         joy(a, 8); if (friendOf(o, a)) MR.bondAdd(a, o, dk);
         markMe(a);
         if (o.ws && PLOT_AREAS[i].has(areaId(o))) { o.energy = Math.min(eCap(o), (o.energy || 0) + 10); joy(o, 6); markMe(o); toast(o, `🍽️ ${a.name} มานั่งกินข้าวด้วยกันที่บ้าน! พลังงาน +10 · ความสุข +6`, '🍽️'); }
