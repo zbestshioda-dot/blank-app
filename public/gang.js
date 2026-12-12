@@ -687,7 +687,7 @@ function renderPanel(p) {
         const gl = [];   // 🛠️ tools/rods no longer sit in the bag: see ข้อมูลผู้เล่น → 🛠️ อุปกรณ์ (rods: fishing shop)
         const picked = list.some(([id]) => id === p.gsel) || gl.includes(p.gsel), sel = picked ? p.gsel : list[0]?.[0] || gl[0];   // 🎒 farm HUD: the detail card only pops up after a tap (user-set 12 Dec)
         const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) , [ic, ...nm] = l.split(' ');
-          return B(`<span>${ic}</span><small>${nm.join(' ')}</small>${n ? `<i>${n}</i>` : ''}`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
+          return B(`<span>${ic}</span><small>${nm.join(' ')}</small>`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
         const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}${LOCKS.has(id) ? '<b class="block">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot r${itemGrade(id)}${picked && id === sel ? ' on' : ''}`); }).join('')
           + gl.map(g => { const o = gInfo(g); return B(`<b style="font-size:30px">${o.icon}</b><i>${o.n}</i><s class="bnm">${esc(o.name)}</s>`, { fn: 'qtab', set: { gsel: g } }, `bslot${picked && g === sel ? ' on' : ''}`); }).join('')
           + '<span class="bslot empty"></span>'.repeat((5 - (list.length + gl.length) % 5) % 5);
