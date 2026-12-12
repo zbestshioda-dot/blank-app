@@ -240,7 +240,8 @@ const FN = {
     const t0 = performance.now(), gaps = []; let last = 0, ph = 0;
     const tick = t => {
       const el = performance.now() - t0;
-      if (ph === 0) { if (last) gaps.push(t - last); last = t; if (el > 8000) { ph = 1; PF.on = true; PF.flush = false; PF.t = {}; PF.n = 0; } }
+      if (ph === 0) { if (frameT !== last) { if (last) gaps.push(frameT - last); last = frameT; }   // frames really drawn (a 30 fps lock skips every other one)
+        if (el > 8000) { ph = 1; PF.on = true; PF.flush = false; PF.t = {}; PF.n = 0; } }
       if (el < 12000) return requestAnimationFrame(tick);
       PF.on = false; const n = PF.n || 1, parts = Object.entries(PF.t).map(([k, v]) => [k, v / n]).sort((a, b) => b[1] - a[1]);
       gaps.sort((a, b) => a - b); const N = gaps.length || 1, fps = 1000 * N / (gaps.reduce((a, b) => a + b, 0) || 1);

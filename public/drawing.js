@@ -28,15 +28,17 @@ function draw(t) {
       if (tx >= A.x && tx < A.x + A.w && ty >= A.y && ty < A.y + A.h) continue;
       const cx = clamp(tx, A.x + 1, A.x + A.w - 2), cy = clamp(ty, A.y + 1, A.y + A.h - 2);
       const ch = G.map.tiles[cy][cx];
-      drawTile(ch === 'w' ? 'w' : ch === 's' ? 's' : '.', tx, ty, tx * TS + X, ty * TS + Y, tm);
+      if (ch === 'w' || !atlasImg) drawTile(ch === 'w' ? 'w' : ch === 's' ? 's' : '.', tx, ty, tx * TS + X, ty * TS + Y, tm);   // (land past the edge is baked into the ground pieces: drawn live it cost a weak phone most of its frame at the map's edge)
     }
   }
   if (A && !myRoom && atlasImg) {
     const k = TS + '|' + DPR + '|' + ECO; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
     gSun = sunKey(A); gBuilt = 0;
     waterLayer(A, x0, y0, x1, y1, X, Y, tm);
-    for (let cy = Math.floor(y0 / GCH); cy <= Math.floor(y1 / GCH); cy++) for (let cx = Math.floor(x0 / GCH); cx <= Math.floor(x1 / GCH); cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
-    groundAhead(A, Math.floor(x0 / GCH), Math.floor(y0 / GCH), Math.floor(x1 / GCH), Math.floor(y1 / GCH));   // 🏃 bake the next pieces before they scroll in (walking fast hitched baking 3-4 at once)
+    const vx0 = Math.floor(c.x / TS), vy0 = Math.floor(c.y / TS), vx1 = Math.ceil((c.x + VW) / TS), vy1 = Math.ceil((c.y + VH) / TS);   // the whole view: pieces past the map's edge carry its land on
+    const cx0 = Math.floor(Math.min(x0, vx0) / GCH), cy0 = Math.floor(Math.min(y0, vy0) / GCH), cx1 = Math.floor(Math.max(x1, vx1) / GCH), cy1 = Math.floor(Math.max(y1, vy1) / GCH);
+    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
+    groundAhead(A, cx0, cy0, cx1, cy1);   // 🏃 bake the next pieces before they scroll in (walking fast hitched baking 3-4 at once)
   } else {
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(G.map.tiles[ty][tx], tx, ty, tx * TS + X, ty * TS + Y, tm);
     if (!myRoom) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawEdges(tx, ty, tx * TS + X, ty * TS + Y);

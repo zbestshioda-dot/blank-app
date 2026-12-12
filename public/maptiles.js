@@ -271,7 +271,8 @@ function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, 
   if (mx || my) { g.dx = Math.sign(mx); g.dy = Math.sign(my); }   // which way the view last moved (in pieces)
   gNeed = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 2;
   if (gBuilt || (!g.dx && !g.dy)) return;
-  const tryAt = (cx, cy) => { if (cx * GCH >= A.x + A.w || cy * GCH >= A.y + A.h || (cx + 1) * GCH <= A.x || (cy + 1) * GCH <= A.y) return false;
+  const tryAt = (cx, cy) => {   // (pieces past the map's edge too: they carry its land on)
+   
     if (gCache.has(A.id + ':' + cx + ',' + cy + '|' + gSun)) return false; groundChunk(A, cx, cy); return true; };
   const ax = g.dx > 0 ? cx1 + 1 : cx0 - 1, ay = g.dy > 0 ? cy1 + 1 : cy0 - 1;
   if (g.dx) for (let cy = cy0 - (g.dy < 0); cy <= cy1 + (g.dy > 0); cy++) if (tryAt(ax, cy)) return;
@@ -290,6 +291,12 @@ function groundChunk(A, cx, cy) {
   const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
   ctx = g;
   try {
+    if (A.kind !== 'room' && (tx0 < A.x || ty0 < A.y || tx0 + GCH > A.x + A.w || ty0 + GCH > A.y + A.h))   // past the map's edge: the edge's land carries on (its sea stays live, drawn under the piece)
+      for (let ty = ty0; ty < ty0 + GCH; ty++) for (let tx = tx0; tx < tx0 + GCH; tx++) {
+        if (tx >= A.x && tx < A.x + A.w && ty >= A.y && ty < A.y + A.h) continue;
+        const ch = G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
+        if (ch !== 'w') drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);
+      }
     let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
     if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
