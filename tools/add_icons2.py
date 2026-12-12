@@ -16,7 +16,10 @@ SRC, OUT = ROOT / 'tools/sheets/icons2.png', ROOT / 'public/assets/hud'
 NAMES = [['gift', 'work', 'home', 'voice'], ['tales', 'news', 'bus', 'krathong'], ['fold', 'unfold', 'x', 'where']]
 
 
-def cut(cell, size=96):
+RING = {'krathong': 62, 'voice': 44}   # extra: grey fringe a bit further from the paper colour (only where the icon has no cream/grey parts)
+
+
+def cut(cell, size=96, ring=0):
     a = np.asarray(cell.convert('RGB')).astype(int)
     h, w, _ = a.shape
     edge = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
@@ -36,11 +39,40 @@ def cut(cell, size=96):
     sizes = ndimage.sum(keep, lab2, range(1, n + 1))
     keep = np.isin(lab2, [i + 1 for i, s in enumerate(sizes) if s >= max(400, sizes.max() * 0.02)])
     keep = ndimage.binary_fill_holes(keep)
-    rgba = np.dstack([a, keep * 255]).astype(np.uint8)
-    icon = Image.fromarray(rgba, 'RGBA'); icon = icon.crop(icon.getbbox())
-    k = size / max(icon.size)
-    icon = icon.resize((max(1, round(icon.width * k)), max(1, round(icon.height * k))), Image.LANCZOS)
-    al = np.asarray(icon)[..., 3]; px = np.asarray(icon).copy(); px[..., 3] = np.where(al > 110, 255, 0); icon = Image.fromarray(px, 'RGBA')
+    # 1) peel the grey halo from the outside, layer by layer: grey-ish, low local contrast, not the dark outline (it stops there)
+    lumf = lum.astype(float)
+    sd = np.sqrt(np.maximum(ndimage.uniform_filter(lumf ** 2, 5) - ndimage.uniform_filter(lumf, 5) ** 2, 0))
+    grey = ((sd < 18) & (lum > 90) & (lum < 205) & (sat < 0.3)) | ((sat < 0.17) & (np.abs(lum - bg.mean()) < 38)) | ((np.sqrt(((a - bg) ** 2).sum(-1)) < ring) & (lum > 90))   # 2nd part: grey specks between thin lines (speaker waves)
+    for _ in range(300):
+        rim = keep & ~ndimage.binary_erosion(keep, np.ones((3, 3)))
+        eat = rim & grey
+        if not eat.any(): break
+        keep &= ~eat
+    # 2) the pale warm glow (campfire, candle) round the icon is dropped
+    warm = (a[..., 0] > a[..., 2] + 30) & (lum > 140) & (sd < 18) & (sat < 0.66) & (lum < 205)   # the flame itself (saturated / very bright) stays solid
+    glow = np.zeros_like(keep)
+    for _ in range(300):
+        rim = keep & ~glow & ~ndimage.binary_erosion(keep & ~glow, np.ones((3, 3)))
+        g = rim & warm
+        if not g.any(): break
+        glow |= g
+    dist = np.sqrt(((a - bg) ** 2).sum(-1))
+    af = np.clip((dist - 20) / 120, 0, 1)
+    soft = np.zeros_like(af)   # pixel-art icons stay crisp: the haze goes (a see-through glow reads as grey fog on the dark HUD)
+    a = np.where(glow[..., None], np.array([255, 214, 120]), a)   # the glow is one warm colour; how strong = its alpha
+    hard = keep & ~glow
+    lab3, n3 = ndimage.label(hard)
+    if n3 > 1:
+        sz = ndimage.sum(hard, lab3, range(1, n3 + 1)); hard = np.isin(lab3, [i + 1 for i, v in enumerate(sz) if v >= sz.max() * 0.01])
+    box = Image.fromarray(((hard | (soft > 40)) * 255).astype(np.uint8)).getbbox()
+    def fit(img, m):
+        img = img.crop(box); k = size / max(img.size)
+        return img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), m)
+    full = np.maximum(hard * 255, soft).astype(np.uint8)
+    icon = fit(Image.fromarray(np.dstack([a.astype(np.uint8), full]), 'RGBA').convert('RGBa'), Image.LANCZOS).convert('RGBA')   # premultiplied: no grey seeps in from the removed paper
+    ha = np.asarray(fit(Image.fromarray((hard * 255).astype(np.uint8)), Image.LANCZOS)) > 110
+    sa = np.asarray(fit(Image.fromarray(soft.astype(np.uint8)), Image.LANCZOS))
+    px = np.asarray(icon).copy(); px[..., 3] = np.where(ha, 255, np.minimum(px[..., 3], sa)); icon = Image.fromarray(px, 'RGBA')
     out = Image.new('RGBA', (size, size)); out.paste(icon, ((size - icon.width) // 2, (size - icon.height) // 2), icon)
     return out
 
@@ -50,7 +82,7 @@ def main():
     for r, row in enumerate(NAMES):
         for c, nm in enumerate(row):
             cell = im.crop((c * W // 4, r * H // 3, (c + 1) * W // 4, (r + 1) * H // 3))
-            cut(cell).save(OUT / f'{nm}.webp', lossless=True)
+            cut(cell, ring=RING.get(nm, 0)).save(OUT / f'{nm}.webp', lossless=True)
             print('ok', nm)
 
 
