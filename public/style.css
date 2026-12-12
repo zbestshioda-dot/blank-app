@@ -4314,3 +4314,21 @@ html body.farm #hud #topBar :is(#topupBtn, #phoneBtn)#topupBtn, html body.farm #
 html body.farm #fmBar#fmBar > button.on::after { background: none !important; border: 0 !important; padding: 0 !important; font-size: 0 !important; top: -2px !important; right: -2px !important }   /* 🏃 ON badge was stretched into a green square */
 html body.farm #hud #card.v2 .pfp > #cbOn#cbOn { position: absolute !important; left: 50% !important; top: calc(100% + var(--onY, 20px)) !important; transform: translateX(-50%); margin: 0 !important; z-index: 3; white-space: nowrap; pointer-events: auto }
 html body.farm #hud #card.v2 .pfp { overflow: visible !important }
+/* ===== 🌾 Farm HUD: smaller bottom controls (12 Dec, user-set): dock tiles are squares the size of a hotkey slot, smaller hotbar + action button ===== */
+html body.farm #fmBar#fmBar#fmBar { width: 214px !important; max-width: none !important; left: calc(8px + env(safe-area-inset-left)) !important }
+html body.farm #fmRow#fmRow#fmRow { width: auto !important; max-width: none !important; height: 40px !important; padding: 0 !important; gap: 6px !important; justify-content: flex-start !important }
+html body.farm #fmRow#fmRow#fmRow > button { flex: 0 0 40px !important; width: 40px !important; min-width: 0 !important; height: 40px !important; margin: 0 !important }
+html body.farm #fmRow#fmRow#fmRow > button > span { top: 50% !important; left: 50% !important; width: 26px !important; height: 26px !important; margin: -13px 0 0 -13px !important }
+html body.farm #thumbs #actBtn#actBtn#actBtn { width: 92px !important; height: 92px !important }
+@media (orientation: portrait) {
+  html body.farm #fmRow#fmRow#fmRow { left: calc(10px + env(safe-area-inset-left)) !important; bottom: calc(8px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmBar#fmBar#fmBar { bottom: calc(52px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmFloor#fmFloor { height: calc(64px + env(safe-area-inset-bottom)) !important }
+  html body.farm #thumbs #actBtn#actBtn#actBtn { bottom: calc(12px + env(safe-area-inset-bottom)) !important }
+  html body.farm #thumbs #stick#stick { bottom: calc(130px + env(safe-area-inset-bottom)) !important }
+}
+@media (orientation: landscape) {
+  html body.farm #fmRow#fmRow#fmRow { left: auto !important; right: calc(112px + env(safe-area-inset-right)) !important; bottom: calc(8px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmBar#fmBar#fmBar { bottom: calc(4px + env(safe-area-inset-bottom)) !important }
+  html body.farm #thumbs #actBtn#actBtn#actBtn { bottom: calc(8px + env(safe-area-inset-bottom)) !important; right: calc(10px + env(safe-area-inset-right)) !important }
+}
