@@ -13,9 +13,9 @@
   // canvas: what is drawn or measured never has emoji (an emoji-only label draws nothing)
   const C = CanvasRenderingContext2D.prototype;
   for (const k of ['fillText', 'strokeText']) {
-    const f = C[k]; C[k] = function (t, ...a) { const s = strip(String(t)); if (s) return f.call(this, s, ...a); };
+    const f = C[k]; C[k] = function (t, ...a) { if (/Emoji/.test(this.font)) return f.call(this, t, ...a); const s = strip(String(t)); if (s) return f.call(this, s, ...a); };   // world icons drawn with the emoji font (kitchen, items, stations) stay: they are the game's pictures (bug 12 Dec)
   }
-  const mt = C.measureText; C.measureText = function (t) { return mt.call(this, strip(String(t))); };
+  const mt = C.measureText; C.measureText = function (t) { return mt.call(this, /Emoji/.test(this.font) ? t : strip(String(t))); };
   if (window.OffscreenCanvasRenderingContext2D) {
     const O = OffscreenCanvasRenderingContext2D.prototype;
     for (const k of ['fillText', 'strokeText']) { const f = O[k]; O[k] = function (t, ...a) { const s = strip(String(t)); if (s) return f.call(this, s, ...a); }; }
