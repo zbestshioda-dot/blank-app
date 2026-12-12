@@ -2406,7 +2406,7 @@ function onTap(sx, sy) {
   for (const n of STAFF) {   // tapping a staff NPC (Chef Mee, shopkeepers...) talks to them when you are close enough
     if (somOff(n) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
     const s = STN(n.st); FX.play('click');
-    if (s && Math.hypot(m.x - s.x, m.y - s.y) > (s.r || 1.3) + .8) { autoNav = false; walkTo(s.x, s.y); return toast(`เดินเข้าไปใกล้ ${n.short || n.name} ก่อน`, '💬', false); }
+    if (s && Math.hypot(m.x - s.x, m.y - s.y) > (s.r || 1.3) + .8) { autoNav = false; walkTo(s.x, s.y + 1); return toast(`เดินเข้าไปใกล้ ${n.short || n.name} ก่อน`, '💬', false); }   // stop in front of them, not on top (the player hid the NPC · bug 12 Dec)
     return n.guide ? guideTalk(n) : n.som ? somTalk(n) : talkTo(n, n.st);
   }
   if (lastPtrMouse && !me.down) { autoNav = false; walkTo(wx, wy); }   // computers: click the ground to walk there
@@ -9341,7 +9341,7 @@ function foxBanner() {   // once a day while the sale runs
   const el = document.createElement('div'); el.id = 'foxPop'; el.innerHTML = html;
   const close = () => el.remove();
   el.querySelector('.pbX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
-  el.querySelector('.foxGo').onclick = () => { close(); const s = STN('fashion'); if (s) { toast('👗 กำลังเดินไปร้านแฟชั่น...', '🦊'); walkTo(s.x, s.y); } };
+  el.querySelector('.foxGo').onclick = () => { close(); const s = STN('fashion'); if (s) { toast('👗 กำลังเดินไปร้านแฟชั่น...', '🦊'); walkTo(s.x, s.y + 1); } };
   el.querySelectorAll('[data-of]').forEach(drawOfCv);
   document.body.appendChild(el); FX.play('chime');
 }
@@ -9861,7 +9861,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
-  { v: '2026-12-12hud4', d: '12 ธ.ค.', items: ['↩️ HUD กลับเป็นแบบใสเหมือนเดิม (เลิกใช้แบบไม้) · แถบเควสต์ยาวเอาออก ดูเควสต์ได้ที่ 📱 มือถือ', '🧹 หน้าจอโล่งขึ้น: เอาปุ่มดาว ⭐ กับปุ่ม 🎁 7 วันออกจากหน้าจอ (7 วันยังเปิดได้ที่ ☰ เมนู) · แถบเควสต์ยาว 0/3 บนมือถือหายแล้ว'] },
+  { v: '2026-12-12npc1', d: '12 ธ.ค.', items: ['🧑‍⚕️ แก้ NPC หาย: แตะคุยกับ NPC ไกลๆ ตัวเราเดินไปหยุดหน้า NPC แล้ว ไม่ไปยืนทับจนมองไม่เห็น', '↩️ HUD กลับเป็นแบบใสเหมือนเดิม (เลิกใช้แบบไม้) · แถบเควสต์ยาวเอาออก ดูเควสต์ได้ที่ 📱 มือถือ', '🧹 หน้าจอโล่งขึ้น: เอาปุ่มดาว ⭐ กับปุ่ม 🎁 7 วันออกจากหน้าจอ (7 วันยังเปิดได้ที่ ☰ เมนู) · แถบเควสต์ยาว 0/3 บนมือถือหายแล้ว'] },
   { v: '2026-12-12bugfix1', d: '12 ธ.ค.', items: ['🛠️ แก้: ค้นหาของในกระเป๋าพิมพ์แล้วไม่กรอง · ฉายามหาเศรษฐีไม่ขยับ · เสาไฟสวนไม่สว่างตอนกลางคืน', '🖼️ เปลี่ยนรูปจากอัลบั้มตอนจอแนวนอน ปุ่มใช้รูปนี้ไม่ตกขอบจอแล้ว', '🧭 HUD โล่งขึ้น: เอาแถบเควสต์ยาวออก ปุ่มขวาบนใหญ่ขึ้น ปุ่มล่างเหลือแต่รูป · ลากปุ่มกลับไปที่ทำงานได้', '🟢 จำนวนออนไลน์นับเฉพาะคนจริง · ป้ายสถานะใต้ EXP อ่านชัดขึ้น', '🍳 ทำอาหาร: ไอคอนเตาในครัวกับส่วนผสมกลับมาแล้ว · ของในมือไม่บังชื่อ แก๊ง ฉายา'] },
   { v: '2026-12-12whitetxt', d: '12 ธ.ค.', items: ['📘 lifebook กลับมาเป็นสีฟ้า-ขาวแบบเดิม', '🕒 ตัวเลขนาฬิกากับปุ่มแชทตอนพับเป็นตัวหนังสือสีขาว อ่านง่ายขึ้น'] },
   { v: '2026-12-12norclick', d: '12 ธ.ค.', items: ['🖱️ คลิกขวา/กดค้างในเกมไม่มีเมนูเด้งแล้ว (ช่องพิมพ์ยังคัดลอก-วางได้)'] },
