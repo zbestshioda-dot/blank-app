@@ -4445,3 +4445,7 @@ html body.farm.fmFold #fmFold#fmFold { background-image: url(assets/hud/unfold.w
 #dlg .dlgTts img { width: 26px; height: 26px; display: block; margin: auto; image-rendering: pixelated }
 #selfMenu > .smX { background: url(assets/hud/x.webp?v=1) center / contain no-repeat; border: 0; width: 34px; height: 34px; top: -20px; right: -20px }
 #selfMenu > b img { width: 24px; height: 24px; margin-right: 6px; vertical-align: -5px }
+/* 🌑 the same dark shadow under every icon (user ask 12 Dec): quest/story/gift icons, "where to" board, fold tab, talk speaker, phone apps, bag sign, arc tag */
+html body.farm #fmQS > button > span, html body.farm #selfMenu > div > button > span, html body.farm #selfMenu > b img, html body.farm #selfMenu > .smX,
+html body.farm #fmFold#fmFold, html body.farm #dlg .dlgTts img, html body.farm .phApp > i.pi, html body.farm #fmArcTip img,
+html body.farm .bagCash > b.money::before, html body.farm .bagCash > .bcG::before { filter: drop-shadow(0 2px 0 rgba(38,18,4,.7)) drop-shadow(0 3px 3px rgba(38,18,4,.4)) !important }
