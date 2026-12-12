@@ -8,7 +8,7 @@ function farmHud() {
   const mk = (id, label, title, fn) => { const b = document.createElement('button'); b.id = id; b.className = 'round sm'; b.title = title; b.innerHTML = `<span></span><small>${label}</small>`; b.onclick = () => { FX.play('click'); fn(); }; return b; };
   // hotbar (5 slots): emoji · rest · run · settings · phone (the phone takes every app of the old ☰ menu)
   const bar = document.createElement('div'); bar.id = 'fmBar';
-  bar.append($('#emoBtn'), $('#restBtn'), $('#runBtn'),
+  bar.append($('#emoBtn'), $('#restBtn'), $('#runBtn'),   // (farmHot puts the player's own choice in place)
     mk('fmSet', 'ตั้งค่า', 'ตั้งค่า', () => panel?.kind === 'settings' ? closePanel() : openPanel({ kind: 'settings' })),
     mk('fmPhone', 'มือถือ', 'มือถือ · ทุกแอปของเมือง', () => panel?.kind === 'phone' ? closePanel() : openPanel({ kind: 'phone' })));
   // the wood row under it: bag · quests · ride · map
@@ -17,6 +17,7 @@ function farmHud() {
     $('#rideBtn'), mk('fmMap', 'แผนที่', 'แผนที่เมือง', () => openMap()));
   const floor = document.createElement('div'); floor.id = 'fmFloor';   // the wood floor under the hotbar, the dock and the big disc
   $('#hud').prepend(floor); $('#hud').append(bar, row);
+  farmHot(bar, mk);
   // money + gems on a sign hanging under the clock
   // who's online sits under the name, above the mail button (user ask 12 Dec)
   { const on = $('#cbOn'), mf = $('#mailFab'); if (on && mf) mf.before(on); }
@@ -33,6 +34,38 @@ function farmHud() {
   fb.onclick = e => { e.stopPropagation(); FX.play('click'); fold(true); }; qb.querySelector('.qHead').append(fb);
   qb.addEventListener('click', e => { if (!qb.classList.contains('fold')) return; e.stopPropagation(); e.preventDefault(); FX.play('click'); fold(false); }, true);
   try { fold(!!localStorage.lt_qfold); } catch (e) {}
+}
+// ⌨️ hotbar slots are the player's choice (user ask 12 Dec): hold a slot ~0.5 s → pick another button for it (saved on this device).
+// Real buttons (emoji, rest, run, settings, phone) move in and out of a hidden stash so they keep their own state; the rest are small proxies.
+const HOT = {
+  emo: ['#emoBtn', 'อิโมจิ', 'smile'], rest: ['#restBtn', 'พัก', 'rest'], run: ['#runBtn', 'วิ่ง', 'run'], set: ['#fmSet', 'ตั้งค่า', 'settings'], phone: ['#fmPhone', 'มือถือ', 'phone'],
+  bag: [() => $('#bagBtn')?.click(), 'กระเป๋า', 'bag'], quest: [() => panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }), 'เควสต์', 'book'],
+  map: [() => openMap(), 'แผนที่', 'scroll'], ride: [() => $('#rideBtn')?.click(), 'ขี่รถ', 'taxi'], mail: [() => $('#mailFab')?.click(), 'จดหมาย', 'mail'], chat: [() => $('#cbOpen')?.click(), 'แชท', 'chat'],
+};
+const HOT0 = ['emo', 'rest', 'run', 'set', 'phone'];
+function farmHot(bar, mk) {
+  const stash = document.createElement('div'); stash.id = 'fmStash'; stash.hidden = true; $('#hud').append(stash);
+  const el = k => { const [t, nm, ic] = HOT[k]; if (typeof t === 'string') return $(t); let b = $('#fmPx_' + k); if (!b) { b = mk('fmPx_' + k, nm, nm, t); b.classList.add('fmPx'); b.style.setProperty('--ic', `url(assets/hud/${ic}.webp?v=1)`); } return b; };
+  let hot = null; try { hot = JSON.parse(localStorage.lt_hot || 'null'); } catch (e) {}
+  if (!Array.isArray(hot) || hot.length !== 5 || hot.some(k => !HOT[k]) || new Set(hot).size !== 5) hot = HOT0.slice();
+  const paint = () => { for (const k in HOT) if (!hot.includes(k) && el(k)) stash.append(el(k)); for (const k of hot) if (el(k)) bar.append(el(k)); };
+  paint();
+  const pick = i => {
+    $('#fmPick')?.remove();
+    const d = document.createElement('div'); d.id = 'fmPick';
+    d.innerHTML = `<b>เลือกปุ่มช่องที่ ${i + 1}</b><div>${Object.keys(HOT).map(k => `<button type="button" data-k="${k}" class="${hot[i] === k ? 'on' : ''}"><span style="--ic:url(assets/hud/${HOT[k][2]}.webp?v=1)"></span><small>${HOT[k][1]}</small></button>`).join('')}</div>`;
+    d.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; FX.play('click'); const k = b.dataset.k, j = hot.indexOf(k); if (j >= 0) hot[j] = hot[i]; hot[i] = k;
+      try { localStorage.lt_hot = JSON.stringify(hot); } catch (er) {} paint(); d.remove(); };
+    $('#hud').append(d);
+    setTimeout(() => addEventListener('pointerdown', function off(e) { if (!e.target.closest('#fmPick')) { d.remove(); removeEventListener('pointerdown', off, true); } }, true), 0);
+  };
+  let lpT = 0, skip = false, x0 = 0, y0 = 0;
+  bar.addEventListener('pointerdown', e => { const b = e.target.closest('#fmBar > button'); if (!b) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(lpT);
+    lpT = setTimeout(() => { skip = true; FX.play('click'); try { navigator.vibrate?.(30); } catch (er) {} pick([...bar.children].indexOf(b)); }, 520); });
+  bar.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clearTimeout(lpT); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bar.addEventListener(ev, () => clearTimeout(lpT));
+  bar.addEventListener('click', e => { if (skip) { skip = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // the hold is not a tap
+  bar.addEventListener('contextmenu', e => e.preventDefault());
 }
 farmHud();
 $('#cWx')?.classList.add('keepEmo');   // the weather emoji is the sun in the clock's round window

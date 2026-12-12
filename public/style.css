@@ -4264,3 +4264,19 @@ html body.farm #topRight#topRight > #fmCash { margin: 8px 0 2px !important }
 html body.farm #topRight#topRight > #msLine:not(.hidden) { margin: 2px 0 0 !important }
 html body.farm #topRight#topRight > #qBox#qBox { margin: 4px 0 0 !important }
 html body.farm #feed > #cbOn { gap: 4px; height: 20px; padding: 0 8px !important; border-radius: 10px !important; background: rgba(28, 16, 8, .62) !important; border: 1.5px solid #8a5328 !important; color: #b6f5a8 !important; font: 800 10.5px/1 var(--font-ui, system-ui) !important; text-shadow: none !important; white-space: nowrap }
+/* 🌾 right column: the same 6 px gap between every sign; online count right under the name (user ask 12 Dec) */
+html body.farm #topRight#topRight { row-gap: 6px !important }
+html body.farm #topRight#topRight > :is(#fmCash, #msLine, #qBox#qBox) { margin-top: 0 !important; margin-bottom: 0 !important }
+html body.farm #topRight#topRight > #fmCash::before, html body.farm #topRight#topRight > #fmCash::after { top: -8px; height: 10px }
+html body.farm #feed > #cbOn { margin-top: -6px !important }
+/* 🌾 hotbar: proxy slots + the "hold to change" picker (user ask 12 Dec) */
+html body.farm #fmBar#fmBar > .fmPx > span { background-image: var(--ic) !important }
+html body.farm #fmBar#fmBar > button { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none }
+html body.farm #fmPick { position: fixed; z-index: 30; left: calc(8px + env(safe-area-inset-left)); bottom: calc(170px + env(safe-area-inset-bottom)); width: min(330px, calc(100vw - 16px)); box-sizing: border-box; padding: 4px 6px 6px; border: 12px solid transparent; border-image: url(assets/farm/board.webp?v=1) 22 fill / 12px stretch; filter: drop-shadow(0 4px 4px rgba(40, 20, 5, .5)); pointer-events: auto; color: #4a2a10 }
+html body.farm #fmPick > b { display: block; margin: -4px 0 6px; font: 900 13px/1.2 var(--font-ui, system-ui); text-align: center }
+html body.farm #fmPick > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
+html body.farm #fmPick button { all: unset; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; border-radius: 6px; background: #f6e3bf; box-shadow: inset 0 0 0 1.5px #8a5328, 0 2px 0 rgba(60, 30, 10, .35); cursor: pointer }
+html body.farm #fmPick button.on { background: #ffe9a8; box-shadow: inset 0 0 0 2px #d9a12b, 0 0 6px #ffd760 }
+html body.farm #fmPick button > span { width: 30px; height: 30px; background: var(--ic) center / contain no-repeat }
+html body.farm #fmPick button > small { font: 800 10.5px/1.1 var(--font-ui, system-ui) }
+@media (orientation: landscape) { html body.farm #fmPick { bottom: calc(96px + env(safe-area-inset-bottom)) } }

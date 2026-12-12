@@ -15843,3 +15843,4 @@ Object.assign(window.LT_EN, {"พับเควสต์":"Fold quests"});
 Object.assign(window.LT_EN, {"⚡ พลังงาน / เลือด":"⚡ Energy / Health","นอนพักที่บ้านหรือนั่งม้านั่งก็ได้พลังคืน":"Sleep at home or sit on a bench to get energy back","ที่ฟื้นไวสุดคือสวนสนุก! เล่นเครื่องเล่นแล้วได้พลังงานและเลือดทุกวินาที":"The fastest way back up is the theme park! Rides give energy and health every second","กิน{}{}":"Ate {0}{1}","🍽️ กินข้าวบ้าน {} อิ่มอร่อย! พลังงาน +15":"🍽️ Ate at {0}'s home. Delicious! Energy +15"," อร่อย!":" Yum!"});
 Object.assign(window.LT_EN, {"ใช้ {}{}{}{}":"Used {0}{1}{2}{3}","🍽️ กินข้าวบ้าน {} อิ่มอร่อย! พลังงาน +{}":"🍽️ Ate at {0}'s home. Delicious! Energy +{1}"});
 Object.assign(window.LT_EN, {"ยังไม่มีอาชีพ":"No job yet"});
+Object.assign(window.LT_EN, {"เลือกปุ่มช่องที่ {}":"Choose the button for slot {0}"});
