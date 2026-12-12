@@ -11,7 +11,7 @@ PIECES = {'p_tab': (40, 50, 40, 50), 'p_tab_on': (40, 50, 40, 50), 'p_tab_dk': (
           'p_sq': (50, 50, 50, 50), 'p_sq_red': (32, 32, 32, 32), 'p_pill': (50, 55, 50, 55), 'p_show': (70, 90, 70, 90),
           'p_divider': (0, 90, 0, 90), 'b_red': (0, 30, 0, 30), 'field': (26, 34, 26, 34), 'sq': (26, 26, 26, 26),
           'square': (44, 44, 44, 44), 'tab_off': (0, 28, 0, 28), 'tab_on': (0, 28, 0, 28), 'title': (0, 40, 0, 40),
-          'bar': (14, 16, 14, 16), 'slot': (24, 24, 24, 24), 'slot_on': (24, 24, 24, 24), 'p_wealth': (40, 60, 40, 60)}
+          'bar': (14, 16, 14, 16), 'slot': (24, 24, 24, 24), 'slot_on': (24, 24, 24, 24), 'p_wealth': (62, 95, 62, 95)}
 import sys
 ONLY = sys.argv[1:]   # names to redo (after re-cutting just those); default all
 for n, (t, r, b, l) in PIECES.items():
