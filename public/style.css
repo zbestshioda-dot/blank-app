@@ -4363,3 +4363,10 @@ html body.farm #topRight #qBox #qList :is(div.qRow:not(.open), button.qRow:not(.
 html body.farm #topRight #qBox #qList div.qRow { cursor: pointer }
 html body.farm #topRight #qBox #jobLine.emp { display: none !important }   /* employed: the job shortcut is the 📈 EXP bar's second tap */
 html body.farm #fmXpTip em { font-style: normal; font-weight: 600; font-size: 10px; color: #8a6a45 }
+/* 🎒 farm HUD: no detail box under the bag; tapping an item pops its card (use / star / lock / drop) over the bottom, ✕ closes (user-set 12 Dec) */
+html body.farm .bagDet:not(.picked) { display: none !important }
+html body.farm #panel .bagDet.picked.picked { position: fixed !important; z-index: 60; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(380px, calc(100vw - 24px)); max-height: 60vh; overflow-y: auto; box-sizing: border-box; background: #fff6e2 !important; border: 3px solid #6b4520 !important; border-radius: 12px !important; box-shadow: 0 0 0 2px #3d230e, 0 10px 24px rgba(30, 15, 4, .45) !important; animation: bdUp .18s ease-out }
+html body.farm #panel .bagDet.picked > .bdX { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; font-size: 14px; line-height: 1; z-index: 1 }
+@keyframes bdUp { from { opacity: 0; transform: translate(-50%, 12px) } }
+@media (prefers-reduced-motion: reduce) { html body.farm .bagDet.picked { animation: none } }
+body:has(#panel:not(.hidden)) #fmArc { display: none !important }   /* ⚡❤️ arcs never over a panel */
