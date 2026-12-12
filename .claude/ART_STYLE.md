@@ -13,6 +13,7 @@ no text baked into pictures, no drop shadow (the game draws its own).
 | Small animated thing (ghost) | 1 row of 3 frames, 96x112 each, transparent png | `public/assets/<name>.png` | drawn ping-pong 0-1-2-1 |
 | Props / furniture / buildings | any size on a plain bg sheet; packed into the atlas (tile = 48 px) | `tools/sheets/<set>.jpg` | the matching `tools/add_*.py` → `atlas.webp/json` |
 
+- HUD colours are calmed in the files (`tools/desat_hud.py`, originals in `tools/art_src/hud_orig/`): new art for assets/farm, hud or hudw goes into hud_orig first, then run the script.
 - HUD icons always get a dark shadow under them (user-set 12 Dec): not baked in, the CSS adds it. Put every new icon's selector in the `🌑 the same dark shadow under every icon` rule at the end of `public/style.css` (or the older `dark shadow under every icon` rule).
 
 ## Cleaning AI pictures

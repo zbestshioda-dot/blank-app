@@ -24,7 +24,7 @@ function selfMenu() {
   $('#selfMenu')?.remove();
   const wk = me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', wl = targetOf(wk)?.label || '';
   const d = document.createElement('div'); d.id = 'selfMenu';
-  d.innerHTML = `<b><img src="assets/hud/where.webp?v=1" alt="">จะไปไหนดี?</b><div><button type="button" data-a="w"><span style="--ic:url(assets/hud/work.webp?v=1)"></span><strong>กลับไปทำงาน</strong>${wl ? `<small>${esc(wl)}</small>` : ''}</button><button type="button" data-a="h"><span style="--ic:url(assets/hud/home.webp?v=1)"></span><strong>กลับบ้าน</strong><small>วิน / ป้ายรถเมล์ใกล้สุด</small></button></div><button type="button" class="smX" aria-label="ปิด"></button>`;
+  d.innerHTML = `<b><img src="assets/hud/where.webp?v=d1" alt="">จะไปไหนดี?</b><div><button type="button" data-a="w"><span style="--ic:url(assets/hud/work.webp?v=d1)"></span><strong>กลับไปทำงาน</strong>${wl ? `<small>${esc(wl)}</small>` : ''}</button><button type="button" data-a="h"><span style="--ic:url(assets/hud/home.webp?v=d1)"></span><strong>กลับบ้าน</strong><small>วิน / ป้ายรถเมล์ใกล้สุด</small></button></div><button type="button" class="smX" aria-label="ปิด"></button>`;
   const close = () => { d.remove(); removeEventListener('pointerdown', out, true); }, out = e => { if (!d.contains(e.target)) close(); };
   d.onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.play('click'); if (b.dataset.a === 'w') work(); else if (b.dataset.a === 'h') home(); close(); };
   document.body.append(d); setTimeout(() => addEventListener('pointerdown', out, true), 0); setTimeout(close, 12000);

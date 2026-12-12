@@ -12,7 +12,7 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC, OUT = ROOT / 'tools/sheets/icons2.png', ROOT / 'public/assets/hud'
+SRC, OUT = ROOT / 'tools/sheets/icons2.png', ROOT / 'tools/art_src/hud_orig/hud'   # then python3 tools/desat_hud.py
 NAMES = [['gift', 'work', 'home', 'voice'], ['tales', 'news', 'bus', 'krathong'], ['fold', 'unfold', 'x', 'where']]
 
 

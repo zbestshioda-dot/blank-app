@@ -45,7 +45,7 @@ const HOT = {
   map: [() => openMap(), 'แผนที่', 'scroll'], ride: [() => $('#rideBtn')?.click(), 'ขี่รถ', 'taxi'], mail: [() => $('#mailFab')?.click(), 'จดหมาย', 'mail'], chat: [() => $('#cbOpen')?.click(), 'แชท', 'chat'], gem: [() => $('#fmGem')?.click(), 'เพชร', 'gem'],
 };
 // 📱 any phone app can sit on a hotbar slot too (user ask 12 Dec): same action as tapping it in the phone
-const phIc = l => { const p = PH_ICO[l]; return p ? (p.includes('/') ? `assets/${p}.webp?v=2` : `assets/phapp/${p}.webp?v=1`) : ''; };
+const phIc = l => { const p = PH_ICO[l]; return p ? (p.includes('/') ? `assets/${p}.webp?v=d1` : `assets/phapp/${p}.webp?v=1`) : ''; };
 {
   const names = new Set(Object.values(HOT).map(h => h[1]));
   const add = (l, m, ok) => { if (PH_OUT.has(l) || names.has(l) || !phIc(l)) return; names.add(l);
@@ -53,7 +53,7 @@ const phIc = l => { const p = PH_ICO[l]; return p ? (p.includes('/') ? `assets/$
   for (const a of PH_APPS) add(a[0], a[1]);
   for (const a of PH_MORE) if (!a[3]) add(a[0], a[2], () => (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay));
 }
-const hotUrl = k => HOT[k][3] || `assets/hud/${HOT[k][2]}.webp?v=3`;
+const hotUrl = k => HOT[k][3] || `assets/hud/${HOT[k][2]}.webp?v=d1`;
 const HOT0 = ['emo', 'rest', 'run', 'set', 'phone'];
 function farmHot(bar, mk) {
   const stash = document.createElement('div'); stash.id = 'fmStash'; stash.hidden = true; $('#hud').append(stash);
@@ -105,7 +105,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
     const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2), c = S / 2, R1 = r.width / 2 + 17, R2 = r.width / 2 + 7.5, k = S + ',' + Math.round(r.left) + ',' + Math.round(r.top);
     if (k !== key) {
       key = k; Object.assign(g.style, { left: Math.round(r.left - M) + 'px', top: Math.round(r.top - M) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
-      g.innerHTML = [[R1, 'e', '#f6c548', '#ffe07a'], [R2, 'h', '#d9483b', '#ff7a6b']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
+      g.innerHTML = [[R1, 'e', '#ecc561', '#f8e08e'], [R2, 'h', '#c45046', '#ec8276']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
         <path d="${arc(c, rr)}" id="fmA${id}" class="fill" pathLength="100" stroke="${c1}" stroke-width="4.5" stroke-dasharray="0 100"/><path d="${arc(c, rr)}" class="shine" pathLength="100" id="fmS${id}" stroke="${c2}" stroke-width="1.5" stroke-dasharray="0 100" transform="translate(0 -1)"/>`).join('')
         + [[R1 + 2, 'e', 13], [R2 - 1, 'h', 9]].map(([rr, id, w]) => `<path d="${arc(c, rr)}" class="hit" data-k="${id}" stroke="transparent" stroke-width="${w}"/>`).join('');   // tap targets: the bar shows how much is left
     }
@@ -122,7 +122,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   g.addEventListener('pointerdown', e => {
     const k = e.target.closest?.('path.hit')?.dataset.k; if (!k || !me) return; e.preventDefault(); e.stopPropagation(); FX.play('click');
     const v = Math.floor(k === 'e' ? me.energy || 0 : me.health || 0);
-    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b><img src="assets/hud/${k === 'e' ? 'energy' : 'heart'}.webp?v=3" alt="">`;   // pictures, not emoji (the page strips emoji)
+    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b><img src="assets/hud/${k === 'e' ? 'energy' : 'heart'}.webp?v=d1" alt="">`;   // pictures, not emoji (the page strips emoji)
     const r = g.getBoundingClientRect(); tip.style.left = Math.round(e.clientX - r.left < r.width / 2 ? e.clientX : r.left) + 'px'; tip.style.top = Math.round(e.clientY) + 'px';
     tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2200);
   });
@@ -157,7 +157,7 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
 // 📜📖 quest + main story as two small icons right under the clock (user ask 12 Dec): the boards stay hidden, the icons open them
 {
   const row = document.createElement('div'); row.id = 'fmQS';
-  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/story.webp?v=1)"></span></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/hud/gift.webp?v=1)"></span><i></i></button>`;
+  row.innerHTML = `<button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/story.webp?v=d1)"></span></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/hud/gift.webp?v=d1)"></span><i></i></button>`;
   $('#mClock')?.after(row);
   row.querySelector('#fmQI').onclick = e => { e.stopPropagation(); FX.play('click'); panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }); };
   // 📖 the story icon unfolds the old story board right under the icons; tapping the board (or ‹) folds it back (user ask 12 Dec)

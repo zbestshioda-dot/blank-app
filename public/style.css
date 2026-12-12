@@ -1908,18 +1908,18 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 #mailFab .hudI{width:30px;height:30px;display:block}
 #thumbs>button>span:first-child{background:center/contain no-repeat;image-rendering:pixelated}
 #thumbs #bagBtn>span:first-child,#thumbs #runBtn>span:first-child,#thumbs #restBtn>span:first-child,#thumbs #emoBtn>span:first-child,#thumbs #talkBtn>span:first-child{font-size:0!important;width:26px;height:26px;display:block;margin:0 auto 1px}
-#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=3)}
-#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=3)}
-#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=3)}
-#thumbs #emoBtn>span:first-child{background-image:url(assets/hud/laugh.webp?v=2)}
-#thumbs #talkBtn>span:first-child{background-image:url(assets/hud/chat.webp?v=2)}
-#phoneBtn img{content:url(assets/hud/phone.webp?v=3);object-fit:contain;image-rendering:pixelated}
+#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=d1)}
+#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=d1)}
+#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=d1)}
+#thumbs #emoBtn>span:first-child{background-image:url(assets/hud/laugh.webp?v=d1)}
+#thumbs #talkBtn>span:first-child{background-image:url(assets/hud/chat.webp?v=d1)}
+#phoneBtn img{content:url(assets/hud/phone.webp?v=d1);object-fit:contain;image-rendering:pixelated}
 #card.v2 .bar label::before{content:''!important;background:center/contain no-repeat!important;border:0!important;image-rendering:pixelated;width:15px!important;height:15px!important}
-#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=3)!important}
-#card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/hud/rice.webp?v=2)!important}
-#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=3)!important}
-#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=3)!important}
-#createBox .lfHead img{content:url(assets/hud/welcome.webp?v=2);object-fit:contain;image-rendering:pixelated}
+#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=d1)!important}
+#card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/hud/rice.webp?v=d1)!important}
+#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=d1)!important}
+#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=d1)!important}
+#createBox .lfHead img{content:url(assets/hud/welcome.webp?v=d1);object-fit:contain;image-rendering:pixelated}
 /* 🏙️ login without an event: the town picture with the game's name on its sky */
 .townLogo{position:absolute;left:50%;top:calc(6% + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:2;pointer-events:none;width:max-content;max-width:92%}
 .townLogo img{width:58px;height:58px;border-radius:14px;border:3px solid var(--k-ink);box-shadow:0 4px 0 var(--k-ink)}
@@ -3705,56 +3705,56 @@ html body #loadScr .ldwLogo{container-type:inline-size}html body #loadScr .ldwLo
 .hw{--hw-ink:#4e3014;--hw-cream:#fff6e0}
 /* boxes: the vine plank frame (border only) */
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
-  border:11px solid transparent!important;border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 / 11px / 4px 3px round!important;background-clip:padding-box!important;border-radius:2px!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.45))}
+  border:11px solid transparent!important;border-image:url(assets/hudw/board.webp?v=d1) 50 46 50 50 / 11px / 4px 3px round!important;background-clip:padding-box!important;border-radius:2px!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.45))}
 /* stat bars: empty wood trough, the fill sits in its channel */
 html body.hw #hud #card.v2 .sInfo .bar s{height:15px!important;padding:4px 6px!important;box-sizing:border-box;border:0!important;border-radius:0!important;
-  background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=2) 14 16 fill / 4px 5px round!important;overflow:visible!important}
+  background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=d1) 14 16 fill / 4px 5px round!important;overflow:visible!important}
 html body.hw #hud #card.v2 .sInfo .bar u{height:100%!important;border-radius:3px!important}
 /* portrait: wooden ring over the face, the name sits on its plank */
-html body.hw #hud #card.v2 .pfp::after{content:'';position:absolute;left:50%;top:-6%;width:116%;aspect-ratio:208/232;transform:translateX(-50%);background:url(assets/hudw/ring.webp?v=1) top/100% auto no-repeat;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 2px rgba(22,11,2,.45))}
+html body.hw #hud #card.v2 .pfp::after{content:'';position:absolute;left:50%;top:-6%;width:116%;aspect-ratio:208/232;transform:translateX(-50%);background:url(assets/hudw/ring.webp?v=d1) top/100% auto no-repeat;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 2px rgba(22,11,2,.45))}
 html body.hw #hud #card.v2 #mePortrait{border:0!important;box-shadow:none!important}
 html body.hw #hud #card.v2 .pfp #meName{background:none!important;border:0!important;box-shadow:none!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #3a200a,0 0 3px #3a200a!important;z-index:5}
 /* clock on the paper plaque */
 /* minimap: square vine frame laid outside the map (outset, nothing moves) */
-html body.hw #hud #miniWrap{border:6px solid transparent!important;border-image:url(assets/hudw/square.webp?v=2) 44 / 14px / 9px round!important;border-radius:0!important;box-shadow:none!important;background-clip:padding-box!important}
+html body.hw #hud #miniWrap{border:6px solid transparent!important;border-image:url(assets/hudw/square.webp?v=d1) 44 / 14px / 9px round!important;border-radius:0!important;box-shadow:none!important;background-clip:padding-box!important}
 /* round buttons: plain wooden disc, the icon stays on top */
-html body.hw #hud #thumbs .round,html body.hw #hud #topBar .tile,html body.hw #hud #mailFab,html body.hw #eyeBtn,html body.hw #hud #hamBtn{background:url(assets/hudw/disc.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.4))}
+html body.hw #hud #thumbs .round,html body.hw #hud #topBar .tile,html body.hw #hud #mailFab,html body.hw #eyeBtn,html body.hw #hud #hamBtn{background:url(assets/hudw/disc.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.4))}
 html body.hw #hud #thumbs .round small,html body.hw #hud #topBar .tile i{color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606,0 0 1px #2a1606!important}
-html body.hw #hud #actBtn#actBtn{background:url(assets/hudw/big.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.45))}
+html body.hw #hud #actBtn#actBtn{background:url(assets/hudw/big.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.45))}
 html body.hw #hud #actBtn#actBtn small{color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
 html body.hw #hud #actBtn#actBtn.run{filter:drop-shadow(0 0 8px #ffd46a) brightness(1.08)}
 /* joystick: soft wood-tone ring + the wooden knob */
 html body.hw #hud #stick{background:radial-gradient(rgba(78,48,20,.12),rgba(78,48,20,.3))!important;border:4px solid rgba(160,104,52,.8)!important;box-shadow:0 0 0 2px rgba(78,48,20,.55),inset 0 0 0 2px rgba(78,48,20,.45)!important}
-html body.hw #hud #stick i{background:url(assets/hudw/knob.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:0 3px 3px rgba(22,11,2,.35)!important}
+html body.hw #hud #stick i{background:url(assets/hudw/knob.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:0 3px 3px rgba(22,11,2,.35)!important}
 /* 🪵 Wood panels (tools/panel_wood.py → hudw/frame.webp: corners as drawn, beams/posts repeated, never stretched).
    border-image, not ::before, because the sheet scrolls: the frame stays put while the list moves */
-html body.hw :not(.soc)>.sheet{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;
+html body.hw :not(.soc)>.sheet{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=d1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;
   border-radius:0!important;box-shadow:none!important;padding-inline:14px!important;padding-top:12px!important;background-clip:padding-box!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))!important}
-html body.hw :not(.soc)>.sheet h2,html body.hw #dlg .dlgName{border:0 solid transparent!important;border-width:0 18px!important;border-image:url(assets/hudw/title.webp?v=2) 0 40 fill / 0 18px round!important;background:none!important;box-shadow:none!important;
+html body.hw :not(.soc)>.sheet h2,html body.hw #dlg .dlgName{border:0 solid transparent!important;border-width:0 18px!important;border-image:url(assets/hudw/title.webp?v=d1) 0 40 fill / 0 18px round!important;background:none!important;box-shadow:none!important;
   color:var(--hw-cream)!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #3a200a,0 0 3px #3a200a!important}
 html body.hw :not(.soc)>.sheet h2 small,html body.hw :not(.soc)>.sheet h2 .bagCnt{background:#fff3d6!important;color:var(--hw-ink)!important;text-shadow:none!important}
-html body.hw :not(.soc)>.sheet>button.x,html body.hw button.x:not(#panelX){background:url(assets/hudw/x.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.4))}
+html body.hw :not(.soc)>.sheet>button.x,html body.hw button.x:not(#panelX){background:url(assets/hudw/x.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.4))}
 html body.hw :not(.soc)>.sheet>button.x::before,html body.hw button.x:not(#panelX)::before,html body.hw :not(.soc)>.sheet>button.x::after,html body.hw button.x:not(#panelX)::after{opacity:0}
-html body.hw :not(.soc)>.sheet .bagCats .bcat{border:0 solid transparent!important;border-width:0 12px!important;padding-inline:2px!important;border-image:url(assets/hudw/tab_off.webp?v=2) 0 28 fill / 0 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important}
-html body.hw :not(.soc)>.sheet .bagCats .bcat.on{border-image-source:url(assets/hudw/tab_on.webp?v=2)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
-html body.hw :not(.soc)>.sheet .bagSlots .bslot{background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/slot.webp?v=2) 24 fill / 8px round!important;border-radius:4px!important;box-shadow:none!important}
-html body.hw :not(.soc)>.sheet .bagSlots .bslot.on{border-image-source:url(assets/hudw/slot_on.webp?v=2)!important}
+html body.hw :not(.soc)>.sheet .bagCats .bcat{border:0 solid transparent!important;border-width:0 12px!important;padding-inline:2px!important;border-image:url(assets/hudw/tab_off.webp?v=d1) 0 28 fill / 0 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important}
+html body.hw :not(.soc)>.sheet .bagCats .bcat.on{border-image-source:url(assets/hudw/tab_on.webp?v=d1)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
+html body.hw :not(.soc)>.sheet .bagSlots .bslot{background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/slot.webp?v=d1) 24 fill / 8px round!important;border-radius:4px!important;box-shadow:none!important}
+html body.hw :not(.soc)>.sheet .bagSlots .bslot.on{border-image-source:url(assets/hudw/slot_on.webp?v=d1)!important}
 /* 🪵 wood controls inside panels (tools/btn_wood.py): text fields, the main button, sort chips, check boxes, the hamburger menu */
 html body.hw :not(.soc)>.sheet input[type=search],html body.hw :not(.soc)>.sheet input[type=text],html body.hw :not(.soc)>.sheet input:not([type]),html body.hw :not(.soc)>.sheet input[type=number],html body.hw :not(.soc)>.sheet textarea{
-  border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=3) 26 34 26 34 fill / 12px 16px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-ink)!important;padding:4px 6px!important}
-html body.hw :not(.soc)>.sheet button.primary,html body.hw :not(.soc)>.sheet .primary:is(button,a){border:0 solid transparent!important;border-width:0 14px!important;border-image:url(assets/hudw/b_red.webp?v=2) 0 30 fill / 0 14px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;
+  border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=d1) 26 34 26 34 fill / 12px 16px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-ink)!important;padding:4px 6px!important}
+html body.hw :not(.soc)>.sheet button.primary,html body.hw :not(.soc)>.sheet .primary:is(button,a){border:0 solid transparent!important;border-width:0 14px!important;border-image:url(assets/hudw/b_red.webp?v=d1) 0 30 fill / 0 14px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;
   color:#fff6e0!important;text-shadow:0 1px 0 #5a1a06,0 0 3px #5a1a06!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.35))}
 html body.hw :not(.soc)>.sheet button.primary:active{filter:brightness(.9)}
-html body.hw :not(.soc)>.sheet .bagBar button{border:0 solid transparent!important;border-width:0 12px!important;border-image:url(assets/hudw/tab_off.webp?v=2) 0 28 fill / 0 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important;filter:none}
-html body.hw :not(.soc)>.sheet .bagBar button.primary{border-image-source:url(assets/hudw/tab_on.webp?v=2)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
+html body.hw :not(.soc)>.sheet .bagBar button{border:0 solid transparent!important;border-width:0 12px!important;border-image:url(assets/hudw/tab_off.webp?v=d1) 0 28 fill / 0 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important;filter:none}
+html body.hw :not(.soc)>.sheet .bagBar button.primary{border-image-source:url(assets/hudw/tab_on.webp?v=d1)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
 html body.hw :not(.soc)>.sheet .bagSlots{background:rgba(120,78,36,.12)!important;border:2px solid #b07a42!important;border-radius:8px!important;box-shadow:inset 0 2px 4px rgba(78,48,20,.25)!important}
 html body.hw :not(.soc)>.sheet .bagDet{border-color:#b07a42!important;box-shadow:none!important}
-html body.hw :not(.soc)>.sheet input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;margin:0 4px 0 0;border:0!important;background:url(assets/hudw/cb.webp?v=1) center/contain no-repeat!important;vertical-align:middle;cursor:pointer}
-html body.hw :not(.soc)>.sheet input[type=checkbox]:checked{background-image:url(assets/hudw/cb_on.webp?v=1)!important}
+html body.hw :not(.soc)>.sheet input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;margin:0 4px 0 0;border:0!important;background:url(assets/hudw/cb.webp?v=d1) center/contain no-repeat!important;vertical-align:middle;cursor:pointer}
+html body.hw :not(.soc)>.sheet input[type=checkbox]:checked{background-image:url(assets/hudw/cb_on.webp?v=d1)!important}
 /* hamburger menu: wood frame, square wooden tiles */
-html body.hw #hamMenu{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;background:#fbf0d6!important;background-clip:padding-box!important;border-radius:0!important;padding:14px!important;box-shadow:none!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))}
-html body.hw #hamMenu button{border:0 solid transparent!important;border-width:7px!important;padding:2px!important;border-image:url(assets/hudw/sq.webp?v=2) 26 fill / 10px / 3px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
-html body.hw #hamMenu button:active{border-image-source:url(assets/hudw/sq_down.webp?v=1)!important}
+html body.hw #hamMenu{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=d1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;background:#fbf0d6!important;background-clip:padding-box!important;border-radius:0!important;padding:14px!important;box-shadow:none!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))}
+html body.hw #hamMenu button{border:0 solid transparent!important;border-width:7px!important;padding:2px!important;border-image:url(assets/hudw/sq.webp?v=d1) 26 fill / 10px / 3px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
+html body.hw #hamMenu button:active{border-image-source:url(assets/hudw/sq_down.webp?v=d1)!important}
 /* quest box inside lines: brown ink, not black */
 html body.hw #hud #card.v2 #qBox *{border-color:#9a6634!important}
 html body.hw #hamMenu button *{color:var(--hw-cream)!important}
@@ -3764,13 +3764,13 @@ html body.hw #hamMenu button *{color:var(--hw-cream)!important}
   --hw-carve:rgba(52,30,10,.88);--hw-carve-sh:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)}
 /* HUD boxes: the board's paper fills the frame */
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
-  border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 11px / 4px 3px round!important;background:none!important;backdrop-filter:none!important}
+  border-image:url(assets/hudw/board.webp?v=d1) 50 46 50 50 fill / 11px / 4px 3px round!important;background:none!important;backdrop-filter:none!important}
 html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline *{background-color:transparent!important;background-image:none!important;box-shadow:none!important}
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 .sInfo *,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline,html body.hw #hud #card.v2 #qline *{
   font-family:var(--hw-body)!important;color:var(--hw-ink)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
 html body.hw #hud #card.v2 .sInfo .money,html body.hw #hud #card.v2 .qHead,html body.hw #hud #card.v2 #qBox b,html body.hw #hud #card.v2 #msLine b{font-family:var(--hw-head)!important;font-weight:700}
 /* panels + menu: the kit's paper sheet inside the wood frame */
-html body.hw :not(.soc)>.sheet,html body.hw #hamMenu{background:url(assets/hudw/paper.webp?v=1) center/cover,#f3e4c3!important;background-clip:padding-box!important}
+html body.hw :not(.soc)>.sheet,html body.hw #hamMenu{background:url(assets/hudw/paper.webp?v=d1) center/cover,#f3e4c3!important;background-clip:padding-box!important}
 html body.hw :not(.soc)>.sheet,html body.hw :not(.soc)>.sheet :is(p,label,small,span,div,li,td,th){font-family:var(--hw-body)}
 /* carved letters on every wooden piece */
 html body.hw :not(.soc)>.sheet h2,html body.hw #dlg .dlgName,html body.hw :not(.soc)>.sheet .bagCats .bcat,html body.hw :not(.soc)>.sheet .bagBar button,html body.hw #hamMenu button,html body.hw #hamMenu button *,
@@ -3786,7 +3786,7 @@ html body.hw :not(.soc)>.sheet .bagDet{background:transparent!important}
 html body.hw #hud #card.v2{width:min(252px,calc(100vw - 150px - env(safe-area-inset-right)))!important}
 html body.hw #hud #card.v2 #jx{margin:3px 0 0!important}
 html body.hw #hud #card.v2 #jx label{font-family:var(--hw-head)!important;font-weight:700;font-size:10px!important;color:var(--hw-ink)!important}
-html body.hw #hud #card.v2 #jx s{height:12px!important;padding:3px 5px!important;box-sizing:border-box;border:0!important;border-radius:0!important;margin-top:1px;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=2) 14 16 fill / 4px 5px round!important;overflow:visible!important}
+html body.hw #hud #card.v2 #jx s{height:12px!important;padding:3px 5px!important;box-sizing:border-box;border:0!important;border-radius:0!important;margin-top:1px;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=d1) 14 16 fill / 4px 5px round!important;overflow:visible!important}
 html body.hw #hud #card.v2 #jx u{border-radius:2px!important;background:linear-gradient(#ffe48a,#e6a93a)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)!important}
 html body.hw #hud #mClock#mClock{align-self:center;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box;margin:-5px 0 0!important;padding:4px 14px 5px!important;min-height:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center}   /* old clock frame (user 11 Dec), just as wide as the minimap */
 html body.hw #hud #mClock #cTime{font-size:19px!important;line-height:1!important}
@@ -3795,16 +3795,16 @@ html body.hw #hud #mClock #cTime{order:-1}
 @media (orientation:portrait){html body.hw #hud #topBar{margin-top:16px!important}}   /* the bigger clock pushes the online line down; the menu button steps down with it */
 /* HUD frames: beams at their drawn thickness (not squeezed into thin grooves), laid outside the box; no outlines/inner lines on the paper */
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
-  border-width:9px!important;border-image:url(assets/hudw/board.webp?v=1) 50 46 50 50 fill / 19px 17px 19px 19px / 9px 8px 8px 9px round!important;outline:0!important}
+  border-width:9px!important;border-image:url(assets/hudw/board.webp?v=d1) 50 46 50 50 fill / 19px 17px 19px 19px / 9px 8px 8px 9px round!important;outline:0!important}
 html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #qline *,html body.hw #hud #card.v2 #msLine *{border-color:transparent!important;outline:0!important}
 html body.hw #hud #card.v2 #qline::before{display:none!important}
 /* HUD boards never stretch (11 Dec): vine-free board tiles its beams (round), the corner vines ride on top at the art's own size */
 html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
-  border-image:url(assets/hudw/board2.webp?v=1) 50 fill / 19px / 9px round!important;position:relative}
+  border-image:url(assets/hudw/board2.webp?v=d1) 50 fill / 19px / 9px round!important;position:relative}
 html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::before,html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::after{
   content:''!important;display:block!important;position:absolute!important;pointer-events:none;z-index:2;background:center/100% 100% no-repeat!important;border:0!important;margin:0!important}
-html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::before{left:-17.6px;top:-17.2px;width:62px!important;height:49px!important;background-image:url(assets/hudw/vine_tl.webp?v=1)!important}
-html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::after{right:-17.6px;bottom:-17.6px;width:54px!important;height:49.4px!important;background-image:url(assets/hudw/vine_br.webp?v=1)!important}
+html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::before{left:-17.6px;top:-17.2px;width:62px!important;height:49px!important;background-image:url(assets/hudw/vine_tl.webp?v=d1)!important}
+html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::after{right:-17.6px;bottom:-17.6px;width:54px!important;height:49.4px!important;background-image:url(assets/hudw/vine_br.webp?v=d1)!important}
 /* clock on the same dark glass as the online pill (user 11 Dec) */
 html body.hw #hud #mClock#mClock{background:rgba(20,16,12,.7)!important;border:0!important;box-shadow:none!important;border-radius:0 0 12px 12px!important;filter:none!important}
 html body.hw #hud #mClock#mClock *{color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 1px 2px rgba(0,0,0,.5)!important;font-family:var(--hw-head)!important}
@@ -3813,8 +3813,8 @@ html body.hw #hud #mClock#mClock #cDate{color:#e8dcc4!important}
 img.emi{display:inline-block;height:1.15em;width:auto;max-width:1.6em;vertical-align:-.22em;object-fit:contain;margin:0 .08em;pointer-events:none;-webkit-user-drag:none}
 #hamBtn b.q img.emi{height:26px;max-width:28px;vertical-align:middle}
 #thumbs>button>span:first-child,#phoneBtn img,#card.v2 .bar label::before,#createBox .lfHead img{image-rendering:auto!important}
-.money::before{background-image:url(assets/hud/coin.webp?v=3)!important}
-#meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=3) center/contain no-repeat}
+.money::before{background-image:url(assets/hud/coin.webp?v=d1)!important}
+#meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=d1) center/contain no-repeat}
 /* bigger portrait ring + name plank (user 11 Dec) */
 html body.hw #hud #card.v2{width:min(274px,calc(100vw - 142px - env(safe-area-inset-right)))!important}
 html body.hw #hud #card.v2 .pfp{width:84px!important;height:84px!important;margin-bottom:16px}
@@ -3864,76 +3864,76 @@ html body.hw :not(.soc)>.sheet .bagBar>span{flex:none;margin:0 2px 0 0!important
 /* (7) round buttons: icon above, label below, no overlap; ride gets the car picture */
 html body.hw #hud #thumbs .round>span:first-child{width:22px!important;height:22px!important;margin:0 auto 2px!important}
 html body.hw #hud #thumbs .round small{font-size:9.5px!important;line-height:1!important;position:relative;z-index:1}
-html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=3) center/contain no-repeat!important}
+html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=d1) center/contain no-repeat!important}
 /* ===== 11 Dec: Player Profile sheet pieces (tools/prof_wood.py → hudw/p_*) replace every remaining system-looking box/button in windows ===== */
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick){--pw-txt:#fff3d6;--pw-sh:0 1px 0 #3a200a,0 0 2px #3a200a}
 /* tabs: wood plank, the active one gold */
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .tabs button{border:0 solid transparent!important;border-width:10px 13px!important;border-image:url(assets/hudw/p_tab.webp?v=2) 40 50 fill / 10px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 4px!important;min-height:0!important;line-height:1.5!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .tabs button.primary{border-image-source:url(assets/hudw/p_tab_on.webp?v=2)!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .tabs button{border:0 solid transparent!important;border-width:10px 13px!important;border-image:url(assets/hudw/p_tab.webp?v=d1) 40 50 fill / 10px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 4px!important;min-height:0!important;line-height:1.5!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .tabs button.primary{border-image-source:url(assets/hudw/p_tab_on.webp?v=d1)!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
 /* plain buttons + pills: small wood plank; green = good; red = warn; gold pill = pick/show */
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button:not(.x):not(.reqX):not(.dlgX):not(.dlgTts):not(.dlgNext):not(#mapOut):not(#mapIn):not(#mapLegend button):not(.primary):not(.good):not(.warn):not(.tgl):not(.bcat):not(.bslot):not([class*=sq]):not(.msFold):not(.phApp):not(.phBar):not(.tabs *):not(.bagBar *),
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill{border:0 solid transparent!important;border-width:9px 11px!important;border-image:url(assets/hudw/p_sub_w.webp?v=2) 40 45 fill / 9px 11px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 6px!important;min-height:0!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.good{border:0 solid transparent!important;border-width:9px 13px!important;border-image:url(assets/hudw/p_green.webp?v=2) 45 60 fill / 9px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #213a12,0 0 2px #213a12!important;padding:0 6px!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.warn{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq_red.webp?v=2) 32 fill / 9px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #5a1a0a,0 0 2px #5a1a0a!important;padding:0 6px!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill[style*="ffb347"],html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT button.spill,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT+* button.spill:first-child{border-image-source:url(assets/hudw/p_pill.webp?v=2)!important;border-image-slice:50 55 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,246,220,.8)!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill{border:0 solid transparent!important;border-width:9px 11px!important;border-image:url(assets/hudw/p_sub_w.webp?v=d1) 40 45 fill / 9px 11px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 6px!important;min-height:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.good{border:0 solid transparent!important;border-width:9px 13px!important;border-image:url(assets/hudw/p_green.webp?v=d1) 45 60 fill / 9px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #213a12,0 0 2px #213a12!important;padding:0 6px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.warn{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq_red.webp?v=d1) 32 fill / 9px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #5a1a0a,0 0 2px #5a1a0a!important;padding:0 6px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill[style*="ffb347"],html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT button.spill,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT+* button.spill:first-child{border-image-source:url(assets/hudw/p_pill.webp?v=d1)!important;border-image-slice:50 55 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,246,220,.8)!important}
 /* on/off switches */
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl{border:0 solid transparent!important;border-width:8px 12px!important;border-image:url(assets/hudw/p_tab_dk.webp?v=2) 40 50 fill / 8px 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#e8dcc4!important;text-shadow:var(--pw-sh)!important;padding:0 4px!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl.on{border-image-source:url(assets/hudw/p_sub_g.webp?v=2)!important;border-image-slice:40 45 fill!important;color:var(--pw-txt)!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl{border:0 solid transparent!important;border-width:8px 12px!important;border-image:url(assets/hudw/p_tab_dk.webp?v=d1) 40 50 fill / 8px 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#e8dcc4!important;text-shadow:var(--pw-sh)!important;padding:0 4px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl.on{border-image-source:url(assets/hudw/p_sub_g.webp?v=d1)!important;border-image-slice:40 45 fill!important;color:var(--pw-txt)!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl::before,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl::after{display:none!important}
 /* cards / rows / lists: cream board with a wood rim */
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .item,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .scard,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .list,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .jobbox,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .box{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq.webp?v=3) 50 fill / 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .item,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .scard,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .list,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .jobbox,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .box{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .scard .item{border-image-source:none!important;border-width:0 0 1px!important;border-style:dashed!important;border-color:rgba(78,48,20,.3)!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .list:has(>.item){border-image-source:none!important;border-width:0!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .setRow{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq.webp?v=3) 50 fill / 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .setRow{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .showBox{background-clip:padding-box!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) img.ph{box-shadow:none!important;outline:0!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=2) 14 16 fill / 5px 6px round!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border:0;border-radius:50%;background:url(assets/hudw/knob.webp?v=1) center/contain no-repeat}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;background:url(assets/hudw/knob.webp?v=1) center/contain no-repeat}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=d1) 14 16 fill / 5px 6px round!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border:0;border-radius:50%;background:url(assets/hudw/knob.webp?v=d1) center/contain no-repeat}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;background:url(assets/hudw/knob.webp?v=d1) center/contain no-repeat}
 /* the character showcase in a vine frame; the portrait in the round wood ring */
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .showBox{border:0 solid transparent!important;border-width:16px 18px!important;border-image:url(assets/hudw/p_show.webp?v=2) 70 90 / 16px 18px / 4px round!important;box-shadow:none!important;border-radius:0!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) img.ph{border:0!important;box-sizing:border-box;padding:9%!important;background:url(assets/hudw/p_ring.webp?v=1) center/contain no-repeat,radial-gradient(#f6e7c8 60%,transparent 61%)!important;border-radius:0!important;object-fit:cover;clip-path:none!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .showBox{border:0 solid transparent!important;border-width:16px 18px!important;border-image:url(assets/hudw/p_show.webp?v=d1) 70 90 / 16px 18px / 4px round!important;box-shadow:none!important;border-radius:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) img.ph{border:0!important;box-sizing:border-box;padding:9%!important;background:url(assets/hudw/p_ring.webp?v=d1) center/contain no-repeat,radial-gradient(#f6e7c8 60%,transparent 61%)!important;border-radius:0!important;object-fit:cover;clip-path:none!important}
 /* progress bars in windows: the wood trough */
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .qbar{border:0!important;border-radius:0!important;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=2) 14 16 fill / 4px 5px round!important;padding:2px 4px;box-sizing:border-box;height:12px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .qbar{border:0!important;border-radius:0!important;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=d1) 14 16 fill / 4px 5px round!important;padding:2px 4px;box-sizing:border-box;height:12px!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .qbar>i{border-radius:2px!important;background:linear-gradient(#ffe48a,#e6a93a)!important}
 /* plain fields (pin, numbers) + range */
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=password],html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=tel]{border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=3) 26 34 26 34 fill / 12px 16px round!important;background:none!important;border-radius:0!important;box-shadow:none!important;padding:0 2px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=password],html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=tel]{border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=d1) 26 34 26 34 fill / 12px 16px round!important;background:none!important;border-radius:0!important;box-shadow:none!important;padding:0 2px!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]{accent-color:#7a9a3a}
 /* section heads sit on the vine branch */
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT{border-bottom:0!important;background:none!important;position:relative;padding-bottom:14px!important}
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT::after{content:'';position:absolute;left:0;right:0;bottom:0;height:12px;border:0 solid transparent;border-width:0 26px;border-image:url(assets/hudw/p_divider.webp?v=2) 0 90 fill / 0 26px round;pointer-events:none}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT::after{content:'';position:absolute;left:0;right:0;bottom:0;height:12px;border:0 solid transparent;border-width:0 26px;border-image:url(assets/hudw/p_divider.webp?v=d1) 0 90 fill / 0 26px round;pointer-events:none}
 /* ===== 12 Dec: the same wood world outside the windows: pop-ups, toasts, dialogue, map, tutorial, daily, trade, mini-games ===== */
 /* big boxes that still wore the old parchment (.box/.paper/.tutCard/.mapBox/.req/#downView): the window frame + paper */
-html body.hw :is(.mapBox,.tutCard,.req,#downView,#tradeWin>div,#dailyWrap>div,#mg>#mgBody,.paper):not(#createBox){border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;border-radius:0!important;box-shadow:none!important;background:url(assets/hudw/paper.webp?v=1) center/cover,#f3e4c3!important;background-clip:padding-box!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))!important;color:#3b2410}
+html body.hw :is(.mapBox,.tutCard,.req,#downView,#tradeWin>div,#dailyWrap>div,#mg>#mgBody,.paper):not(#createBox){border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=d1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;border-radius:0!important;box-shadow:none!important;background:url(assets/hudw/paper.webp?v=d1) center/cover,#f3e4c3!important;background-clip:padding-box!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))!important;color:#3b2410}
 html body.hw .req{padding:10px 14px!important}
 /* pop-up close + dialogue close: the round wood X */
-html body.hw :is(.reqX,#dlg .dlgX){background:url(assets/hudw/p_x.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;width:30px!important;height:30px!important;border-radius:50%!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.4))}
+html body.hw :is(.reqX,#dlg .dlgX){background:url(assets/hudw/p_x.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;width:30px!important;height:30px!important;border-radius:50%!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.4))}
 /* toasts: a cream plaque with a wood rim */
-html body.hw #notices .notice{border:0 solid transparent!important;border-width:10px 14px!important;border-image:url(assets/hudw/p_pill.webp?v=2) 50 55 fill / 10px 14px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.4));padding:0 4px!important;font-family:var(--hw-body)!important;font-weight:700}
+html body.hw #notices .notice{border:0 solid transparent!important;border-width:10px 14px!important;border-image:url(assets/hudw/p_pill.webp?v=d1) 50 55 fill / 10px 14px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.4));padding:0 4px!important;font-family:var(--hw-body)!important;font-weight:700}
 html body.hw #notices .notice.bad{color:#8a2a12!important}
 /* dialogue: the scroll board with posts; choices are planks */
-html body.hw #dlg{border:0 solid transparent!important;border-width:14px 22px!important;border-image:url(assets/hudw/p_wealth.webp?v=3) 62 95 fill / 16px 24px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.45))}
+html body.hw #dlg{border:0 solid transparent!important;border-width:14px 22px!important;border-image:url(assets/hudw/p_wealth.webp?v=d1) 62 95 fill / 16px 24px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.45))}
 html body.hw #dlg .dlgBody{background:none!important;border:0!important;box-shadow:none!important}
 html body.hw #dlg .dlgText{color:#3b2410!important;font-family:var(--hw-body)!important}
 html body.hw #dlg .dlgNext{color:#6b4520!important}
 /* map: square wood buttons, a wood rim on the map, legend rows on cream boards */
-html body.hw #mapView :is(#mapOut,#mapIn){border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/p_sq.webp?v=3) 50 fill / 8px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important}
-html body.hw #mapView #mapScroll{border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/square.webp?v=2) 44 / 14px / 6px round!important;border-radius:0!important;box-shadow:none!important}
-html body.hw #mapView #mapLegend button{border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/p_sq.webp?v=3) 50 fill / 10px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important;text-shadow:none!important}
-html body.hw #mapView #mapLegend button.hl{border-image-source:url(assets/hudw/p_sq_gold.webp?v=1)!important;border-image-slice:40 fill!important}
-html body.hw #mapView input{border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=3) 26 34 26 34 fill / 12px 16px round!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+html body.hw #mapView :is(#mapOut,#mapIn){border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 8px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important}
+html body.hw #mapView #mapScroll{border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/square.webp?v=d1) 44 / 14px / 6px round!important;border-radius:0!important;box-shadow:none!important}
+html body.hw #mapView #mapLegend button{border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 10px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important;text-shadow:none!important}
+html body.hw #mapView #mapLegend button.hl{border-image-source:url(assets/hudw/p_sq_gold.webp?v=d1)!important;border-image-slice:40 fill!important}
+html body.hw #mapView input{border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=d1) 26 34 26 34 fill / 12px 16px round!important;background:none!important;border-radius:0!important;box-shadow:none!important}
 
 /* map zoom: the ➖➕ glyphs are emoji (hidden), so draw plain − + on the wood squares */
 html body.hw #mapView #mapOut::before{content:'−'}html body.hw #mapView #mapIn::before{content:'+'}
 html body.hw #mapView :is(#mapOut,#mapIn)::before{font:800 18px/1 var(--hw-head);color:#3b2410}
 /* HUD portrait (12 Dec): the round flower ring and the wood name plate as two separate pieces (p_ring_h + p_name) */
-html body.hw #hud #card.v2 .pfp::after{left:-8.6px!important;top:-3.8px!important;width:98.6px!important;height:91.4px!important;aspect-ratio:auto!important;transform:none!important;background:url(assets/hudw/p_ring_h.webp?v=1) 0 0/100% 100% no-repeat!important}
-html body.hw #hud #card.v2 .pfp #meName{border:0 solid transparent!important;border-width:8px 9px!important;border-image:url(assets/hudw/p_name.webp?v=1) 48 fill / 8px 9px round!important;background:none!important;padding:0 4px!important;line-height:1.25!important;color:#3b2410!important;text-shadow:0 1px 0 rgba(255,246,220,.7)!important;bottom:-22px!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.4));white-space:nowrap}
+html body.hw #hud #card.v2 .pfp::after{left:-8.6px!important;top:-3.8px!important;width:98.6px!important;height:91.4px!important;aspect-ratio:auto!important;transform:none!important;background:url(assets/hudw/p_ring_h.webp?v=d1) 0 0/100% 100% no-repeat!important}
+html body.hw #hud #card.v2 .pfp #meName{border:0 solid transparent!important;border-width:8px 9px!important;border-image:url(assets/hudw/p_name.webp?v=d1) 48 fill / 8px 9px round!important;background:none!important;padding:0 4px!important;line-height:1.25!important;color:#3b2410!important;text-shadow:0 1px 0 rgba(255,246,220,.7)!important;bottom:-22px!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.4));white-space:nowrap}
 /* 12 Dec detail pass: virtue tag = a small plank in its colour (wood 0, green good, gold saint, red bad); HUD glyph arrows in ink */
-html body.hw #hud #meVirtue#meVirtue{background:none!important;border:0 solid transparent!important;border-width:5px 7px!important;border-image:url(assets/hudw/p_sub_w.webp?v=2) 40 45 fill / 5px 7px round!important;border-radius:0!important;padding:0 2px!important;line-height:1.2!important;font:700 10.5px/1.2 var(--hw-head)!important;color:#fff3d6!important;text-shadow:0 1px 0 #3a200a!important;top:-9px!important;right:-6px!important;filter:drop-shadow(0 1px 1px rgba(22,11,2,.45))}
-html body.hw #hud #meVirtue#meVirtue[data-tier=good]{border-image-source:url(assets/hudw/p_sub_g.webp?v=2)!important}
-html body.hw #hud #meVirtue#meVirtue[data-tier=gold]{border-image-source:url(assets/hudw/p_tab_on.webp?v=2)!important;border-image-slice:40 50 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
-html body.hw #hud #meVirtue#meVirtue[data-tier=bad]{border-image-source:url(assets/hudw/p_sq_red.webp?v=2)!important;border-image-slice:32 fill!important}
+html body.hw #hud #meVirtue#meVirtue{background:none!important;border:0 solid transparent!important;border-width:5px 7px!important;border-image:url(assets/hudw/p_sub_w.webp?v=d1) 40 45 fill / 5px 7px round!important;border-radius:0!important;padding:0 2px!important;line-height:1.2!important;font:700 10.5px/1.2 var(--hw-head)!important;color:#fff3d6!important;text-shadow:0 1px 0 #3a200a!important;top:-9px!important;right:-6px!important;filter:drop-shadow(0 1px 1px rgba(22,11,2,.45))}
+html body.hw #hud #meVirtue#meVirtue[data-tier=good]{border-image-source:url(assets/hudw/p_sub_g.webp?v=d1)!important}
+html body.hw #hud #meVirtue#meVirtue[data-tier=gold]{border-image-source:url(assets/hudw/p_tab_on.webp?v=d1)!important;border-image-slice:40 50 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
+html body.hw #hud #meVirtue#meVirtue[data-tier=bad]{border-image-source:url(assets/hudw/p_sq_red.webp?v=d1)!important;border-image-slice:32 fill!important}
 html body.hw #hud #card.v2 :is(#cardToggle,#qCount,.msFold){color:#6b4520!important;text-shadow:none!important}
 /* ===== 12 Dec: real-phone HUD fixes ===== */
 /* stat bars: the number sits inside its trough, so the trough keeps its length on narrow phones */
@@ -3949,10 +3949,10 @@ html body.hw #hud #card.v2 .pfp.hasFrame::after{display:none!important}
 /* long names: smaller letters instead of "..." */
 html body.hw #hud #card.v2 .pfp #meName[data-len="l"]{font-size:12px!important;max-width:112px!important;letter-spacing:-.2px}
 /* back-to-work: wood plank, clear of the mail button */
-html body.hw #docBack{background:none!important;border:0 solid transparent!important;border-width:8px 12px!important;border-image:url(assets/hudw/p_name.webp?v=1) 48 fill / 8px 12px round!important;border-radius:0!important;box-shadow:none!important;color:#3b2410!important;font-family:var(--hw-head)!important;font-weight:700;font-size:13px!important;padding:1px 6px!important;text-shadow:0 1px 0 rgba(255,246,220,.7)!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.45));margin-left:58px}
+html body.hw #docBack{background:none!important;border:0 solid transparent!important;border-width:8px 12px!important;border-image:url(assets/hudw/p_name.webp?v=d1) 48 fill / 8px 12px round!important;border-radius:0!important;box-shadow:none!important;color:#3b2410!important;font-family:var(--hw-head)!important;font-weight:700;font-size:13px!important;padding:1px 6px!important;text-shadow:0 1px 0 rgba(255,246,220,.7)!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.45));margin-left:58px}
 html body.hw #docBack img.emi{height:16px;vertical-align:-3px}
 /* admin God / fly: wood discs like the other round buttons */
-html body.hw #godBtn,html body.hw #flyBtn{background:url(assets/hudw/disc.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.5))}
+html body.hw #godBtn,html body.hw #flyBtn{background:url(assets/hudw/disc.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.5))}
 html body.hw #godBtn small,html body.hw #flyBtn small{color:#fffaf0!important;font-family:var(--hw-head)!important;font-size:10px!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
 /* narrow phones (≤380px): smaller portrait, the bars get the room */
 @media (max-width:380px){
@@ -3974,7 +3974,7 @@ html body.hw #panel#panel#panel .phone input.phSearch::placeholder{color:rgba(59
 html body.hw #panel#panel#panel .phone :is(.phSearch)::before,html body.hw #panel#panel#panel .phone :is(.phSearch)::after{display:none}
 /* ===== 12 Dec: daily quests + story line are icon tiles under the profile (user-set) ===== */
 html body.hw #hud #card.v2>:is(#msLine,#qline):not(.hidden){display:flex!important;align-items:center;justify-content:center;align-self:flex-start!important;width:44px!important;height:44px!important;min-height:0!important;max-width:none!important;padding:0!important;margin:6px 0 0!important;
-  border:0 solid transparent!important;border-image:url(assets/hudw/p_sq.webp?v=3) 50 fill / 11px round!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.45));font-size:0!important;line-height:0!important;overflow:visible!important;cursor:pointer}
+  border:0 solid transparent!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 11px round!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.45));font-size:0!important;line-height:0!important;overflow:visible!important;cursor:pointer}
 html body.hw #hud #card.v2>:is(#msLine,#qline)::before,html body.hw #hud #card.v2>:is(#msLine,#qline)::after{display:none!important}
 html body.hw #hud #card.v2>#msLine>:not(i),html body.hw #hud #card.v2>#msLine>i>:not(img){display:none!important}
 html body.hw #hud #card.v2>#msLine>i{display:block!important;font-size:0!important;margin:0!important;width:auto!important;height:auto!important;background:none!important}
@@ -4078,43 +4078,43 @@ html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#a06d4
    bottom, the big wood disc for the action button, clock board with a sun disc top right, money + gems on a sign hanging under it.
    The buttons are only moved (farmhud.js), never rebuilt. */
 html body.farm #hamBtn, html body.farm #moreBtn, html body.farm #talkBtn { display: none !important }
-html body.farm #fmBar { position: fixed; z-index: 6; left: calc(8px + env(safe-area-inset-left)); bottom: calc(60px + env(safe-area-inset-bottom)); width: min(290px, calc(100vw - 128px)); aspect-ratio: 444 / 122; background: url(assets/farm/bar5.webp?v=1) center / 100% 100% no-repeat; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr; padding: 10px 7px 10px; column-gap: 7px; box-sizing: border-box; pointer-events: auto; filter: drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) }
+html body.farm #fmBar { position: fixed; z-index: 6; left: calc(8px + env(safe-area-inset-left)); bottom: calc(60px + env(safe-area-inset-bottom)); width: min(290px, calc(100vw - 128px)); aspect-ratio: 444 / 122; background: url(assets/farm/bar5.webp?v=d1) center / 100% 100% no-repeat; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr; padding: 10px 7px 10px; column-gap: 7px; box-sizing: border-box; pointer-events: auto; filter: drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) }
 html body.farm #fmBar#fmBar > button { all: unset; position: relative !important; inset: auto !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; opacity: 1 !important; visibility: visible !important; display: block !important; width: auto !important; height: auto !important; align-self: stretch; justify-self: stretch; min-height: 0; margin: 0 !important; border-radius: 8px; cursor: pointer; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important }
 html body.farm #fmBar#fmBar > button > span { opacity: 1 !important; display: block !important; position: absolute !important; inset: 14% !important; width: auto !important; height: auto !important; margin: 0 !important; font-size: 0 !important; background-color: transparent !important; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; filter: drop-shadow(0 2px 1px rgba(40, 20, 5, .35)) }
 html body.farm #fmBar#fmBar > button > small { display: none !important }
 html body.farm #fmBar#fmBar > button:active > span { transform: scale(.9) }
 html body.farm #fmBar#fmBar > button.on::after { content: ''; position: absolute; inset: -2px; border-radius: 9px; box-shadow: inset 0 0 0 3px #f6c548, 0 0 8px #ffd760 }
-html body.farm #fmBar#fmBar > #fmPhone#fmPhone { background: url(assets/farm/gold.webp?v=1) center / 112% 112% no-repeat !important }
-html body.farm #emoBtn#emoBtn > span { background-image: url(assets/hud/smile.webp?v=3) !important }
-html body.farm #restBtn#restBtn > span { background-image: url(assets/hud/rest.webp?v=3) !important }
-html body.farm #runBtn#runBtn > span { background-image: url(assets/hud/run.webp?v=3) !important }
-html body.farm #fmSet#fmSet > span { background-image: url(assets/hud/settings.webp?v=3) !important }
-html body.farm #fmPhone#fmPhone > span { background-image: url(assets/hud/phone.webp?v=3) !important; inset: 16% !important }
+html body.farm #fmBar#fmBar > #fmPhone#fmPhone { background: url(assets/farm/gold.webp?v=d1) center / 112% 112% no-repeat !important }
+html body.farm #emoBtn#emoBtn > span { background-image: url(assets/hud/smile.webp?v=d1) !important }
+html body.farm #restBtn#restBtn > span { background-image: url(assets/hud/rest.webp?v=d1) !important }
+html body.farm #runBtn#runBtn > span { background-image: url(assets/hud/run.webp?v=d1) !important }
+html body.farm #fmSet#fmSet > span { background-image: url(assets/hud/settings.webp?v=d1) !important }
+html body.farm #fmPhone#fmPhone > span { background-image: url(assets/hud/phone.webp?v=d1) !important; inset: 16% !important }
 /* the wood row: icon over a label, like the reference's BAG · JOURNAL · CRAFT · MAP */
 html body.farm #fmRow { position: fixed; z-index: 6; left: calc(8px + env(safe-area-inset-left)); bottom: calc(6px + env(safe-area-inset-bottom)); width: min(290px, calc(100vw - 128px)); height: 52px; display: flex; gap: 5px; pointer-events: auto }
-html body.farm #fmRow#fmRow > button { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; position: relative !important; inset: auto !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; opacity: 1 !important; visibility: visible !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end; height: 100% !important; width: auto !important; margin: 0 !important; padding: 0 0 6px !important; cursor: pointer; border: 9px solid transparent !important; border-image: url(assets/farm/sq1.webp?v=1) 18 fill / 9px stretch !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); transform: none !important }
+html body.farm #fmRow#fmRow > button { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; position: relative !important; inset: auto !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; opacity: 1 !important; visibility: visible !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end; height: 100% !important; width: auto !important; margin: 0 !important; padding: 0 0 6px !important; cursor: pointer; border: 9px solid transparent !important; border-image: url(assets/farm/sq1.webp?v=d1) 18 fill / 9px stretch !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); transform: none !important }
 html body.farm #fmRow#fmRow > button.hidden { display: none !important }
 html body.farm #fmRow#fmRow > button > span { opacity: 1 !important; display: block !important; position: absolute !important; left: 50% !important; top: -6px !important; width: 26px !important; height: 26px !important; margin: 0 0 0 -13px !important; font-size: 0 !important; background-color: transparent !important; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; filter: drop-shadow(0 1px 1px rgba(30, 15, 5, .5)) }
 html body.farm #fmRow#fmRow > button > small { display: block !important; position: static !important; margin: 0 -8px -8px !important; padding: 0 !important; font: 800 11px/1 var(--font-ui, system-ui) !important; color: #fff3d6 !important; text-shadow: 0 1px 0 #3d230e, 0 0 2px #3d230e !important; background: none !important; letter-spacing: 0; white-space: nowrap }
 html body.farm #fmRow#fmRow > button:active { transform: translateY(1px) !important }
-html body.farm #bagBtn#bagBtn > span { background-image: url(assets/hud/bag.webp?v=3) !important }
-html body.farm #fmQuest#fmQuest > span { background-image: url(assets/hud/book.webp?v=3) !important }
-html body.farm #rideBtn#rideBtn > span { background-image: url(assets/hud/taxi.webp?v=3) !important }
-html body.farm #rideBtn#rideBtn.on > span { background-image: url(assets/hud/run.webp?v=3) !important }
-html body.farm #fmMap#fmMap > span { background-image: url(assets/hud/scroll.webp?v=3) !important }
+html body.farm #bagBtn#bagBtn > span { background-image: url(assets/hud/bag.webp?v=d1) !important }
+html body.farm #fmQuest#fmQuest > span { background-image: url(assets/hud/book.webp?v=d1) !important }
+html body.farm #rideBtn#rideBtn > span { background-image: url(assets/hud/taxi.webp?v=d1) !important }
+html body.farm #rideBtn#rideBtn.on > span { background-image: url(assets/hud/run.webp?v=d1) !important }
+html body.farm #fmMap#fmMap > span { background-image: url(assets/hud/scroll.webp?v=d1) !important }
 /* the big action button: the round wood plaque */
-html body.farm #thumbs #actBtn#actBtn { right: calc(10px + env(safe-area-inset-right)) !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: 104px !important; height: 104px !important; border: 0 !important; border-radius: 50% !important; background: url(assets/farm/disc.webp?v=1) center / 100% 100% no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 4px 4px rgba(40, 20, 5, .5)) }
+html body.farm #thumbs #actBtn#actBtn { right: calc(10px + env(safe-area-inset-right)) !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: 104px !important; height: 104px !important; border: 0 !important; border-radius: 50% !important; background: url(assets/farm/disc.webp?v=d1) center / 100% 100% no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 4px 4px rgba(40, 20, 5, .5)) }
 html body.farm #thumbs #actBtn#actBtn::before, html body.farm #thumbs #actBtn#actBtn::after { display: none !important }
 html body.farm #thumbs #actBtn#actBtn small { color: #fff3d6 !important; text-shadow: 0 1px 0 #3d230e, 0 0 3px #3d230e !important }
 /* the fixed stick sits above the hotbar */
 html body.farm.joyfix #stick { bottom: calc(150px + env(safe-area-inset-bottom)) !important }
 /* top right: sun disc + time board, the money sign hanging under it, then the map */
 html body.farm #topRight { display: flex !important; flex-direction: column !important; align-items: flex-end !important }
-html body.farm #topRight#topRight > #mClock#mClock { order: -2; position: relative !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; width: 118px !important; height: 44px !important; margin: 0 0 0 34px !important; padding: 0 6px 0 22px !important; border: 0 !important; border-radius: 0 !important; background: url(assets/farm/pill.webp?v=1) center / 100% 100% no-repeat !important; box-shadow: none !important; inset: auto !important; transform: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
+html body.farm #topRight#topRight > #mClock#mClock { order: -2; position: relative !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; width: 118px !important; height: 44px !important; margin: 0 0 0 34px !important; padding: 0 6px 0 22px !important; border: 0 !important; border-radius: 0 !important; background: url(assets/farm/pill.webp?v=d1) center / 100% 100% no-repeat !important; box-shadow: none !important; inset: auto !important; transform: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
 html body.farm #mClock#mClock #cTime#cTime { font: 900 17px/1 var(--font-ui, system-ui) !important; color: #4a2a10 !important; text-shadow: none !important; order: 1 }
 html body.farm #mClock#mClock #cDate#cDate { font: 700 10px/1.1 var(--font-ui, system-ui) !important; color: #7a5530 !important; text-shadow: none !important; order: 2; white-space: nowrap }
-html body.farm #mClock#mClock #cWx#cWx { position: absolute !important; left: -34px !important; top: 50% !important; width: 50px !important; height: 50px !important; margin: -25px 0 0 !important; display: flex !important; align-items: center; justify-content: center; font-size: 24px !important; line-height: 1 !important; background: radial-gradient(circle, #bfe6ff 0 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important; border: 0 !important; border-radius: 50%; box-shadow: none !important }
-html body.farm #fmCash { order: -1; position: relative; display: flex; align-items: center; justify-content: space-around; box-sizing: border-box; width: 118px; height: 40px; margin: 10px 0 6px; padding: 0 8px; background: url(assets/farm/sign2.webp?v=1) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); pointer-events: auto }
+html body.farm #mClock#mClock #cWx#cWx { position: absolute !important; left: -34px !important; top: 50% !important; width: 50px !important; height: 50px !important; margin: -25px 0 0 !important; display: flex !important; align-items: center; justify-content: center; font-size: 24px !important; line-height: 1 !important; background: radial-gradient(circle, #bfe6ff 0 52%, transparent 53%), url(assets/farm/ring.webp?v=d1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important; border: 0 !important; border-radius: 50%; box-shadow: none !important }
+html body.farm #fmCash { order: -1; position: relative; display: flex; align-items: center; justify-content: space-around; box-sizing: border-box; width: 118px; height: 40px; margin: 10px 0 6px; padding: 0 8px; background: url(assets/farm/sign2.webp?v=d1) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); pointer-events: auto }
 html body.farm #fmCash::before, html body.farm #fmCash::after { content: ''; position: absolute; top: -12px; width: 3px; height: 14px; background: linear-gradient(#8a5a2b, #5b3716); border-radius: 2px }
 html body.farm #fmCash::before { left: 22px } html body.farm #fmCash::after { right: 22px }
 html body.farm #fmCash > * { all: unset; display: flex !important; align-items: center; gap: 2px; min-width: 0; font: 900 13px/1 var(--font-ui, system-ui) !important; color: #4a2a10 !important; text-shadow: none !important; white-space: nowrap; overflow: hidden }
@@ -4132,7 +4132,7 @@ html body.farm #topRight#topRight { top: calc(30px + env(safe-area-inset-top)) !
 html body.farm #miniWrap { display: none !important }   /* user ask 12 Dec: no minimap (🗺️ แผนที่ button instead) */
 /* 🌾 bigger bottom (user ask 12 Dec: like the reference): the hotbar and the wood row fill the width up to the big disc, the row sits on a long plank */
 html body.farm #fmBar { width: min(440px, calc(100vw - 146px)) !important; bottom: calc(80px + env(safe-area-inset-bottom)) !important; padding: 11px 9px 12px !important; column-gap: 8px !important }
-html body.farm #fmRow { width: min(440px, calc(100vw - 146px)) !important; height: 70px !important; bottom: calc(4px + env(safe-area-inset-bottom)) !important; box-sizing: border-box; padding: 7px 8px; gap: 6px !important; border: 10px solid transparent; border-image: url(assets/farm/plate.webp?v=1) 30 fill / 10px stretch; filter: drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) }
+html body.farm #fmRow { width: min(440px, calc(100vw - 146px)) !important; height: 70px !important; bottom: calc(4px + env(safe-area-inset-bottom)) !important; box-sizing: border-box; padding: 7px 8px; gap: 6px !important; border: 10px solid transparent; border-image: url(assets/farm/plate.webp?v=d1) 30 fill / 10px stretch; filter: drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) }
 html body.farm #fmRow#fmRow > button { margin: -10px 0 !important; height: calc(100% + 20px) !important; filter: none }
 html body.farm #fmRow#fmRow > button > span { top: -2px !important; width: 30px !important; height: 30px !important; margin-left: -15px !important }
 html body.farm #fmRow#fmRow > button > small { font-size: 12px !important }
@@ -4145,7 +4145,7 @@ html body.farm.joyfix #stick { bottom: calc(190px + env(safe-area-inset-bottom))
   html body.farm.joyfix #stick { bottom: calc(118px + env(safe-area-inset-bottom)) !important }
 }
 /* 🌾 quest board (user ask 12 Dec): today's quests / starter list / town guide hang on a small board under the money sign */
-html body.farm #topRight #qBox#qBox { order: -1; position: relative !important; inset: auto !important; transform: none !important; display: block !important; box-sizing: border-box; width: 168px !important; max-width: none !important; max-height: 38vh; overflow: auto; margin: 10px 0 4px !important; padding: 2px 4px 4px !important; border: 12px solid transparent !important; border-image: url(assets/farm/board.webp?v=1) 22 fill / 12px stretch !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); pointer-events: auto; scrollbar-width: none; cursor: default }
+html body.farm #topRight #qBox#qBox { order: -1; position: relative !important; inset: auto !important; transform: none !important; display: block !important; box-sizing: border-box; width: 168px !important; max-width: none !important; max-height: 38vh; overflow: auto; margin: 10px 0 4px !important; padding: 2px 4px 4px !important; border: 12px solid transparent !important; border-image: url(assets/farm/board.webp?v=d1) 22 fill / 12px stretch !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)); pointer-events: auto; scrollbar-width: none; cursor: default }
 html body.farm #topRight #qBox#qBox::-webkit-scrollbar { display: none }
 html body.farm #topRight #qBox#qBox::before, html body.farm #topRight #qBox#qBox::after { display: none !important }
 html body.farm #topRight #qBox .qHead { all: unset; display: flex !important; align-items: center; gap: 4px; margin: -4px 0 3px; padding-bottom: 3px; border-bottom: 1.5px dashed #c49a63; font: 900 12px/1.2 var(--font-ui, system-ui) !important; color: #4a2a10 !important }
@@ -4196,13 +4196,13 @@ html body.farm #hud #card.v2 #qline#qline { display: none !important }   /* the 
 html body.farm #topRight #qBox #qList .qRow.done, html body.farm #topRight #qBox #qList .qRow.rew, html body.farm #topRight #qBox #qList .qRow.more { display: none !important }
 html body.farm #topRight #qBox .qHead { cursor: pointer }
 html body.farm #topRight #qBox.nb:not(.all) #qList .qRow:not(.cur) { display: none !important }
-html body.farm #topRight #msLine:not(.hidden) { box-sizing: border-box; border: 10px solid transparent !important; border-image: url(assets/farm/board.webp?v=1) 22 fill / 10px stretch !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 2px !important; color: #4a2a10 !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
+html body.farm #topRight #msLine:not(.hidden) { box-sizing: border-box; border: 10px solid transparent !important; border-image: url(assets/farm/board.webp?v=d1) 22 fill / 10px stretch !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 2px !important; color: #4a2a10 !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
 html body.farm #topRight #msLine:not(.hidden) * { color: #4a2a10 !important; text-shadow: none !important }
 /* 🌾 status card: square portrait in a carved oak frame + a parchment board with brass rivets */
 html body.farm #hud #card.v2 .pfp:not(.hasFrame) { border-radius: 4px !important }
-html body.farm #hud #card.v2 .pfp:not(.hasFrame)::after { left: -3px !important; top: -3px !important; width: calc(100% + 6px) !important; height: calc(100% + 6px) !important; box-sizing: border-box; aspect-ratio: auto !important; transform: none !important; background: none !important; border: 11px solid transparent; border-image: url(assets/farm/slot.webp?v=1) 20 / 11px stretch; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) !important }
+html body.farm #hud #card.v2 .pfp:not(.hasFrame)::after { left: -3px !important; top: -3px !important; width: calc(100% + 6px) !important; height: calc(100% + 6px) !important; box-sizing: border-box; aspect-ratio: auto !important; transform: none !important; background: none !important; border: 11px solid transparent; border-image: url(assets/farm/slot.webp?v=d1) 20 / 11px stretch; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) !important }
 html body.farm #hud #card.v2 .pfp:not(.hasFrame) #mePortrait { border-radius: 3px !important; object-fit: cover }
-html body.farm #hud #card.v2 .sInfo { border: 12px solid transparent !important; border-image: url(assets/farm/board.webp?v=1) 22 fill / 12px stretch !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
+html body.farm #hud #card.v2 .sInfo { border: 12px solid transparent !important; border-image: url(assets/farm/board.webp?v=d1) 22 fill / 12px stretch !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .45)) }
 html body.farm #hud #card.v2 .sInfo::before, html body.farm #hud #card.v2 .sInfo::after { display: none !important }
 html body.farm #topRight #qBox .qHead { padding-left: 6px !important }
 /* 🌾 smaller dock buttons, icons only (user ask 12 Dec) */
@@ -4219,9 +4219,9 @@ html body.farm #fmRow#fmRow > button > span { top: 50% !important; width: 30px !
 }
 /* 🌾 quest note folds into a book icon (user ask 12 Dec) */
 html body.farm #topRight #qBox #fmQFold { all: unset; flex: none; width: 20px; height: 18px; margin-left: 2px; border-radius: 4px; background: #8a5328; box-shadow: inset 0 0 0 1.5px #4a2a12, inset 0 2px 0 #c98d52; color: #fff3d6; font: 900 14px/16px var(--font-ui, system-ui); text-align: center; cursor: pointer }
-html body.farm #topRight #qBox#qBox.fold { width: 52px !important; height: 52px !important; max-height: none; overflow: visible; padding: 0 !important; border: 0 !important; border-image: none !important; border-width: 0 !important; background: url(assets/farm/sq1.webp?v=1) 0 0 / 100% 100% no-repeat !important; cursor: pointer }
+html body.farm #topRight #qBox#qBox.fold { width: 52px !important; height: 52px !important; max-height: none; overflow: visible; padding: 0 !important; border: 0 !important; border-image: none !important; border-width: 0 !important; background: url(assets/farm/sq1.webp?v=d1) 0 0 / 100% 100% no-repeat !important; cursor: pointer }
 html body.farm #topRight #qBox.fold > :not(.qHead) { display: none !important }
-html body.farm #topRight #qBox.fold .qHead { position: absolute !important; inset: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: url(assets/hud/book.webp?v=3) center / 30px 30px no-repeat }
+html body.farm #topRight #qBox.fold .qHead { position: absolute !important; inset: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: url(assets/hud/book.webp?v=d1) center / 30px 30px no-repeat }
 html body.farm #topRight #qBox.fold .qHead > span, html body.farm #topRight #qBox.fold #fmQFold { display: none !important }
 html body.farm #topRight #qBox.fold #qCount { position: absolute; right: 1px; bottom: 1px; padding: 2px 4px; border-radius: 8px; background: #fff3d6; box-shadow: 0 0 0 1.5px #8a5328; font-size: 10px !important }
 html body.farm #topRight #qBox#qBox.fold :is(#qList, #coopLine, #jobLine) { display: none !important }
@@ -4229,7 +4229,7 @@ html body.farm #topRight #qBox#qBox.fold :is(#qList, #coopLine, #jobLine) { disp
 html body.farm #topRight #msLine:not(.hidden) { position: relative !important }
 html body.farm #topRight #msLine .msFold { all: unset; display: block !important; position: absolute; right: 2px; top: 50%; width: 20px; height: 18px; margin-top: -9px; border-radius: 4px; background: #8a5328; box-shadow: inset 0 0 0 1.5px #4a2a12, inset 0 2px 0 #c98d52; color: #fff3d6 !important; font: 900 13px/17px var(--font-ui, system-ui); text-align: center; cursor: pointer }
 html body.farm #topRight #msLine:not(.hidden) > span { padding-right: 20px }
-html body.farm #topRight #msLine#msLine.fold:not(.hidden) { width: 52px !important; height: 52px; padding: 0 !important; border: 0 !important; border-image: none !important; border-width: 0 !important; background: url(assets/farm/sq1.webp?v=1) 0 0 / 100% 100% no-repeat !important; display: flex !important; align-items: center; justify-content: center }
+html body.farm #topRight #msLine#msLine.fold:not(.hidden) { width: 52px !important; height: 52px; padding: 0 !important; border: 0 !important; border-image: none !important; border-width: 0 !important; background: url(assets/farm/sq1.webp?v=d1) 0 0 / 100% 100% no-repeat !important; display: flex !important; align-items: center; justify-content: center }
 html body.farm #topRight #msLine.fold > :not(i) { display: none !important }
 html body.farm #topRight #msLine.fold > i img { width: 28px !important; height: 28px !important }
 /* 🍗😊 hunger + happiness are off (user ask 12 Dec, server/vitals.js): their bars leave the status card in every theme */
@@ -4274,7 +4274,7 @@ html body.farm :is(#feed, #card .pfp) > #cbOn { margin-top: -6px !important }
 /* 🌾 hotbar: proxy slots + the "hold to change" picker (user ask 12 Dec) */
 html body.farm #fmBar#fmBar > .fmPx > span { background-image: var(--ic) !important }
 html body.farm #fmBar#fmBar > button { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none }
-html body.farm #fmPick { position: fixed; z-index: 30; left: calc(8px + env(safe-area-inset-left)); bottom: calc(170px + env(safe-area-inset-bottom)); width: min(330px, calc(100vw - 16px)); box-sizing: border-box; padding: 4px 6px 6px; border: 12px solid transparent; border-image: url(assets/farm/board.webp?v=1) 22 fill / 12px stretch; filter: drop-shadow(0 4px 4px rgba(40, 20, 5, .5)); pointer-events: auto; color: #4a2a10 }
+html body.farm #fmPick { position: fixed; z-index: 30; left: calc(8px + env(safe-area-inset-left)); bottom: calc(170px + env(safe-area-inset-bottom)); width: min(330px, calc(100vw - 16px)); box-sizing: border-box; padding: 4px 6px 6px; border: 12px solid transparent; border-image: url(assets/farm/board.webp?v=d1) 22 fill / 12px stretch; filter: drop-shadow(0 4px 4px rgba(40, 20, 5, .5)); pointer-events: auto; color: #4a2a10 }
 html body.farm #fmPick > b { display: block; margin: -4px 0 6px; font: 900 13px/1.2 var(--font-ui, system-ui); text-align: center }
 html body.farm #fmPick > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
 html body.farm #fmPick button { all: unset; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; border-radius: 6px; background: #f6e3bf; box-shadow: inset 0 0 0 1.5px #8a5328, 0 2px 0 rgba(60, 30, 10, .35); cursor: pointer }
@@ -4283,7 +4283,7 @@ html body.farm #fmPick button > span { width: 30px; height: 30px; background: va
 html body.farm #fmPick button > small { font: 800 10.5px/1.1 var(--font-ui, system-ui) }
 @media (orientation: landscape) { html body.farm #fmPick { bottom: calc(96px + env(safe-area-inset-bottom)) } }
 /* 💎 gem button in the dock (user ask 12 Dec); the dock never runs under the big disc (5 buttons when a vehicle shows) */
-html body.farm #fmGem#fmGem > span { background-image: url(assets/hud/gem.webp?v=3) !important }
+html body.farm #fmGem#fmGem > span { background-image: url(assets/hud/gem.webp?v=d1) !important }
 html body.farm #fmRow#fmRow { max-width: calc(100vw - 156px) }
 html body.farm #fmRow#fmRow > button { flex: 0 1 56px !important; min-width: 42px }
 @media (orientation: landscape) { html body.farm #fmRow#fmRow { max-width: none } }
@@ -4294,23 +4294,23 @@ html body.farm #fmBar#fmBar > button:nth-child(1) { grid-column: 2 !important } 
 html body.farm #fmBar#fmBar > button:nth-child(3) { grid-column: 6 !important } html body.farm #fmBar#fmBar > button:nth-child(4) { grid-column: 8 !important }
 html body.farm #fmBar#fmBar > button:nth-child(5) { grid-column: 10 !important }
 html body.farm #fmBar#fmBar > #fmPhone#fmPhone { background: none !important }
-html body.farm #fmBar#fmBar > button.fmGold::before { content: ''; position: absolute; inset: -9%; background: url(assets/farm/gold.webp?v=1) center / 100% 100% no-repeat; pointer-events: none }
+html body.farm #fmBar#fmBar > button.fmGold::before { content: ''; position: absolute; inset: -9%; background: url(assets/farm/gold.webp?v=d1) center / 100% 100% no-repeat; pointer-events: none }
 html body.farm #fmBar#fmBar > button > span { inset: 10% !important }
 /* ===== 🌾 Farm HUD: new icon set (12 Dec) — dark shadow under every icon, EXP/story/weather icons ===== */
 html body.farm :is(#fmBar, #fmRow, #fmPick) button > span,
 html body.farm #hud #card.v2 .bars img, html body.farm #fmCash img,
 html body.farm #topRight #msLine > i img, html body.farm #topRight #qBox .qHead img,
 html body.farm #mClock #cWx::after { filter: drop-shadow(0 2px 0 rgba(38,18,4,.7)) drop-shadow(0 3px 3px rgba(38,18,4,.4)) !important }
-html body.farm #hud #card.v2 #jx::before { content: '' !important; width: 22px !important; height: 22px; background: url(assets/hud/exp.webp?v=1) center / contain no-repeat; filter: drop-shadow(0 2px 0 rgba(38,18,4,.7)) }
-html body.farm #topRight #msLine > i img { content: url(assets/hud/story.webp?v=1) }
+html body.farm #hud #card.v2 #jx::before { content: '' !important; width: 22px !important; height: 22px; background: url(assets/hud/exp.webp?v=d1) center / contain no-repeat; filter: drop-shadow(0 2px 0 rgba(38,18,4,.7)) }
+html body.farm #topRight #msLine > i img { content: url(assets/hud/story.webp?v=d1) }
 html body.farm #mClock#mClock #cWx#cWx { font-size: 0 !important }
 html body.farm #mClock#mClock #cWx#cWx > * { display: none !important }
-html body.farm #mClock #cWx::after { content: ''; width: 30px; height: 30px; background: url(assets/hud/sun.webp?v=1) center / contain no-repeat }
-html body.farm #mClock #cWx[data-w="moon"]::after { background-image: url(assets/hud/moon.webp?v=1) }
-html body.farm #mClock #cWx[data-w="rain"]::after { background-image: url(assets/hud/rain.webp?v=1) }
-html body.farm #mClock#mClock #cWx#cWx[data-w="sun"] { background: radial-gradient(circle, #d4efff 0, #7cc3f0 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
-html body.farm #mClock#mClock #cWx#cWx[data-w="moon"] { background: radial-gradient(circle, #2a2a36 0, #0d0d14 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
-html body.farm #mClock#mClock #cWx#cWx[data-w="rain"] { background: radial-gradient(circle, #8aa3b8 0, #5b7489 52%, transparent 53%), url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
+html body.farm #mClock #cWx::after { content: ''; width: 30px; height: 30px; background: url(assets/hud/sun.webp?v=d1) center / contain no-repeat }
+html body.farm #mClock #cWx[data-w="moon"]::after { background-image: url(assets/hud/moon.webp?v=d1) }
+html body.farm #mClock #cWx[data-w="rain"]::after { background-image: url(assets/hud/rain.webp?v=d1) }
+html body.farm #mClock#mClock #cWx#cWx[data-w="sun"] { background: radial-gradient(circle, #d4efff 0, #7cc3f0 52%, transparent 53%), url(assets/farm/ring.webp?v=d1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
+html body.farm #mClock#mClock #cWx#cWx[data-w="moon"] { background: radial-gradient(circle, #2a2a36 0, #0d0d14 52%, transparent 53%), url(assets/farm/ring.webp?v=d1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
+html body.farm #mClock#mClock #cWx#cWx[data-w="rain"] { background: radial-gradient(circle, #8aa3b8 0, #5b7489 52%, transparent 53%), url(assets/farm/ring.webp?v=d1) center / 100% 100% no-repeat !important; background-size: 100% 100%, 100% 100% !important }
 html body.farm #townBtn { display: none !important }   /* 🏙️ back-to-town pill gone (user-set 12 Dec): tap your character → กลับบ้าน */
 html body.farm #hud #topBar :is(#topupBtn, #phoneBtn)#topupBtn, html body.farm #hud #topBar #phoneBtn#phoneBtn { display: none !important }   /* 💎📱 old top tiles gone in farm (user-set 12 Dec): the dock 💎 and the hotbar 📱 do the same */
 html body.farm #fmBar#fmBar > button.on::after { background: none !important; border: 0 !important; padding: 0 !important; font-size: 0 !important; top: -2px !important; right: -2px !important }   /* 🏃 ON badge was stretched into a green square */
@@ -4380,10 +4380,10 @@ body:not(.farm) #fmFold, html body.farm.photo #fmFold, body:has(#panel:not(.hidd
 @media (prefers-reduced-motion: reduce) { html body.farm :is(#fmBar, #fmRow, #fmFloor) { transition: none } }
 /* 🌾 money sign lives in the bag now (user ask 12 Dec): off the HUD, a wood sign at the top of the bag */
 html body.farm #hud #fmCash { display: none !important }
-.bagCash { display: flex; align-items: center; justify-content: center; gap: 14px; width: min(260px, 100%); height: 40px; margin: 0 auto 8px; padding: 0 14px; box-sizing: border-box; background: url(assets/farm/sign2.webp?v=1) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .4)) }
+.bagCash { display: flex; align-items: center; justify-content: center; gap: 14px; width: min(260px, 100%); height: 40px; margin: 0 auto 8px; padding: 0 14px; box-sizing: border-box; background: url(assets/farm/sign2.webp?v=d1) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .4)) }
 .bagCash > * { all: unset; display: flex; align-items: center; font: 900 14px/1 var(--font-ui, system-ui) !important; color: #4a2a10 !important; white-space: nowrap; cursor: pointer }
 .bagCash > b.money::before { width: 15px; height: 15px; line-height: 15px; font-size: 10px }
-.bagCash > .bcG::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 4px; background: url(assets/hud/gem.webp?v=3) center/contain no-repeat }
+.bagCash > .bcG::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 4px; background: url(assets/hud/gem.webp?v=d1) center/contain no-repeat }
 /* 🌾 no quest boards on the right (user ask 12 Dec): quests open from the 📜 button, the main story from the phone; the starter list for new players stays */
 html body.farm #topRight#topRight > :is(#msLine, #qBox:not(.nb)) { display: none !important }
 /* 🟢 online count right after the ระบบ tab (user ask 12 Dec) */
@@ -4413,7 +4413,7 @@ html body.farm #panel .bagCats .bcat small { width: 100%; text-align: center }
 /* 📜📖 quest + story icons under the clock (user ask 12 Dec) */
 #fmQS { display: none }
 html body.farm #topRight#topRight > #fmQS { order: -1; display: flex; justify-content: flex-end; gap: 6px; align-self: flex-end; margin: -2px 2px 0 0 !important; pointer-events: auto }
-html body.farm #fmQS > button { all: unset; position: relative; width: 38px; height: 38px; background: url(assets/farm/ring.webp?v=1) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 1px rgba(40, 20, 5, .45)); cursor: pointer }
+html body.farm #fmQS > button { all: unset; position: relative; width: 38px; height: 38px; background: url(assets/farm/ring.webp?v=d1) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 1px rgba(40, 20, 5, .45)); cursor: pointer }
 html body.farm #fmQS > button[hidden] { display: none }
 html body.farm #fmQS > button > span { position: absolute; inset: 7px; border-radius: 50%; background: var(--ic) center / 78% no-repeat, radial-gradient(#fff6dd, #f0d9a8) }
 html body.farm #fmQS > button > i { position: absolute; right: -6px; bottom: -3px; font: 900 9.5px/1 var(--font-ui, system-ui); font-style: normal; color: #fff; background: #8a4f1f; border: 1.5px solid #3d230e; border-radius: 8px; padding: 2px 4px }
@@ -4424,7 +4424,7 @@ html body.farm.fmMsOpen #topRight#topRight > #msLine#msLine:not(.hidden) { displ
 @keyframes fmMsDown { from { opacity: 0; transform: translateY(-6px) } }
 html body.farm #fmQS > button.on { filter: drop-shadow(0 0 5px #ffd760) drop-shadow(0 2px 1px rgba(40, 20, 5, .45)) }
 /* 🙋 tap yourself: a wood board with two picture buttons (user ask 12 Dec) */
-#selfMenu { position: fixed; z-index: 40; left: 50%; top: 34%; transform: translate(-50%, -50%); width: min(300px, calc(100vw - 32px)); box-sizing: border-box; padding: 6px 8px 8px; border: 12px solid transparent; border-image: url(assets/farm/board.webp?v=1) 22 fill / 12px stretch; filter: drop-shadow(0 6px 6px rgba(40, 20, 5, .5)); color: #4a2a10; animation: smIn .18s ease-out }
+#selfMenu { position: fixed; z-index: 40; left: 50%; top: 34%; transform: translate(-50%, -50%); width: min(300px, calc(100vw - 32px)); box-sizing: border-box; padding: 6px 8px 8px; border: 12px solid transparent; border-image: url(assets/farm/board.webp?v=d1) 22 fill / 12px stretch; filter: drop-shadow(0 6px 6px rgba(40, 20, 5, .5)); color: #4a2a10; animation: smIn .18s ease-out }
 @keyframes smIn { from { opacity: 0; transform: translate(-50%, -44%) scale(.94) } }
 #selfMenu > b { display: block; margin: -2px 0 8px; font: 900 15px/1.2 var(--font-ui, system-ui); text-align: center }
 #selfMenu > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
@@ -4440,21 +4440,15 @@ html body.farm #fmQS > #fmEI.has::after { content: ''; position: absolute; right
 html body.farm #fmQS > #fmEI > i { right: auto; left: 50%; transform: translateX(-50%); white-space: nowrap }
 #fmArcTip img { width: 18px; height: 18px; margin-left: 4px; vertical-align: -3px; image-rendering: pixelated }
 /* 🖼️ icon sheet 2 (12 Dec): pictures instead of emoji / text marks */
-html body.farm #fmFold#fmFold { background: url(assets/hud/fold.webp?v=1) center / contain no-repeat !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; width: 40px; height: 30px; border-radius: 0 }
-html body.farm.fmFold #fmFold#fmFold { background-image: url(assets/hud/unfold.webp?v=1) !important; width: 48px; height: 36px }
+html body.farm #fmFold#fmFold { background: url(assets/hud/fold.webp?v=d1) center / contain no-repeat !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; width: 40px; height: 30px; border-radius: 0 }
+html body.farm.fmFold #fmFold#fmFold { background-image: url(assets/hud/unfold.webp?v=d1) !important; width: 48px; height: 36px }
 #dlg .dlgTts img { width: 26px; height: 26px; display: block; margin: auto; image-rendering: pixelated }
-#selfMenu > .smX { background: url(assets/hud/x.webp?v=1) center / contain no-repeat; border: 0; width: 34px; height: 34px; top: -20px; right: -20px }
+#selfMenu > .smX { background: url(assets/hud/x.webp?v=d1) center / contain no-repeat; border: 0; width: 34px; height: 34px; top: -20px; right: -20px }
 #selfMenu > b img { width: 24px; height: 24px; margin-right: 6px; vertical-align: -5px }
 /* 🌑 the same dark shadow under every icon (user ask 12 Dec): quest/story/gift icons, "where to" board, fold tab, talk speaker, phone apps, bag sign, arc tag */
 html body.farm #fmQS > button > span, html body.farm #selfMenu > div > button > span, html body.farm #selfMenu > b img, html body.farm #selfMenu > .smX,
 html body.farm #fmFold#fmFold, html body.farm #dlg .dlgTts img, html body.farm .phApp > i.pi, html body.farm #fmArcTip img,
 html body.farm .bagCash > b.money::before, html body.farm .bagCash > .bcG::before { filter: drop-shadow(0 2px 0 rgba(38,18,4,.7)) drop-shadow(0 3px 3px rgba(38,18,4,.4)) !important }
-/* 🎨 calmer HUD colours (user ask 12 Dec: too bright, tiring): each HUD piece a bit less saturated; their own shadows kept */
-html body.farm #hud #card#card { filter: saturate(.78) drop-shadow(0 4px 8px rgba(20, 20, 50, .35)) !important }
-html body.farm #hud #topRight#topRight, html body.farm #hud #fmRow#fmRow, html body.farm #hud #fmFloor#fmFloor, html body.farm #hud #stick#stick, html body.farm #feed { filter: saturate(.78) !important }
-html body.farm #hud #fmBar#fmBar { filter: saturate(.78) drop-shadow(0 3px 3px rgba(40, 20, 5, .45)) !important }
-html body.farm #hud #actBtn#actBtn { filter: saturate(.78) drop-shadow(0 4px 4px rgba(40, 20, 5, .5)) !important }
-html body.farm #fmArc { filter: saturate(.8) drop-shadow(0 2px 1px rgba(40, 20, 5, .45)) !important }
-html body.farm #eyeBtn#eyeBtn { filter: saturate(.78) drop-shadow(0 3px 2px rgba(22, 11, 2, .4)) !important }
+/* 🎨 calmer HUD colours (user ask 12 Dec): baked into the pictures by tools/desat_hud.py, no CSS filter (it cost frames) */
 html body.farm #notices .notice.notice { border: 0 !important; outline: 0 !important }   /* no coloured rim on the notices */
 html body.farm #notices .notice.notice.bad { border: 2px solid #ff5a4a !important }   /* ⚠️ important notices keep their red rim (user-set 12 Dec) */
