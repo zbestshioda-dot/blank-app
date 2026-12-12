@@ -15839,3 +15839,4 @@ Object.assign(window.LT_EN, {"ติดตั้งบน iPhone / iPad":"Instal
 Object.assign(window.LT_EN, {"ตกปลารวมกันทั้งเมือง":"Town fishing together","ทำงานรวมกันทั้งเมือง":"Town working together","คุยกับชาวเมืองรวมกัน":"Town chatting with townsfolk","เก็บผักรวมกันทั้งเมือง":"Town harvest together","ทำอาหารรวมกันทั้งเมือง":"Town cooking together","จาน":"dishes"});
 Object.assign(window.LT_EN, {"📊 เดินไปมาเร็วๆ 12 วินาที แล้วรอผล":"📊 Walk around fast for 12 seconds, then wait for the result","📊 ผลวัดความลื่น":"📊 Smoothness test","📨 ส่งให้ทีม":"📨 Send to the team","📊 วัดความลื่น\\n":"📊 Smoothness test\\n","📊 วัดความลื่น":"📊 Smoothness test","เกมกระตุก? กดแล้วเดินไปมา 12 วิ ส่งผลให้ทีมได้":"Game stutters? Tap, walk around 12 s, send the result to the team","วัดเลย":"Test now"});
 Object.assign(window.LT_EN, {"แผนที่เมือง":"Town map","มือถือ · ทุกแอปของเมือง":"Phone · every town app"});
+Object.assign(window.LT_EN, {"พับเควสต์":"Fold quests"});

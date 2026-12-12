@@ -23,6 +23,12 @@ function farmHud() {
   // the quest board hangs under the money sign (user ask 12 Dec): every quest line moves with it
   sign.after($('#msLine'), $('#qBox'));
   $('#qBox .qHead').addEventListener('click', () => { if ($('#qBox').classList.contains('nb')) return; FX.play('click'); openPanel({ kind: 'quests' }); });   // the note shows what is left; the title opens every quest (starter list: the title unfolds it, music.js)
+  // fold the quest note into a small book icon (user ask 12 Dec); tap the icon to open it again (remembered on this device)
+  const qb = $('#qBox'), fold = v => { qb.classList.toggle('fold', v); try { localStorage.lt_qfold = v ? '1' : ''; } catch (e) {} };
+  const fb = document.createElement('button'); fb.id = 'fmQFold'; fb.type = 'button'; fb.title = 'พับเควสต์'; fb.textContent = '–';
+  fb.onclick = e => { e.stopPropagation(); FX.play('click'); fold(true); }; qb.querySelector('.qHead').append(fb);
+  qb.addEventListener('click', e => { if (!qb.classList.contains('fold')) return; e.stopPropagation(); e.preventDefault(); FX.play('click'); fold(false); }, true);
+  try { fold(!!localStorage.lt_qfold); } catch (e) {}
 }
 farmHud();
 $('#cWx')?.classList.add('keepEmo');   // the weather emoji is the sun in the clock's round window
