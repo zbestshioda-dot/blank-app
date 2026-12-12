@@ -1084,7 +1084,7 @@ function handle(m) {
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
       break;
     case 'me': { if (!me) { try { const rc = localStorage.getItem('ltRef'); if (rc) { localStorage.removeItem('ltRef'); setTimeout(() => send({ t: 'refuse', code: rc }), 2500); } } catch { } }
-      const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; paintHud(); refreshPanel(); if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
+      const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
@@ -9849,6 +9849,7 @@ Object.assign(FN, {
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 const NEWS = [
+  { v: '2026-12-12hudphone', d: '12 ธ.ค.', items: ['📊 หลอดพลัง/อิ่ม/เลือด/สุข ยาวขึ้น ตัวเลขอยู่ในหลอด ไม่บีบจนสั้นบนมือถือจอแคบ', '💼 ปุ่มกลับไปที่ทำงาน ปุ่ม God/บิน เป็นแผ่นไม้เข้าธีม', '📖 ย่อเนื้อเรื่องแล้วยังเห็นชื่อบท · กรอบโปรไฟล์ที่ซื้อแสดงแทนวงไม้'] },
   { v: '2026-12-12pfpring', d: '12 ธ.ค.', items: ['🖼️ รูปตัวละครบนจอ: วงไม้มีดอกไม้ ป้ายชื่อไม้แยกชิ้นอยู่ด้านล่าง', '😇 ป้ายค่าความดีเป็นแผ่นไม้ตามสี: ไม้ (0) เขียว (ดี) ทอง (ดีมาก) แดง (ร้าย)'] },
   { v: '2026-12-12woodall', d: '12 ธ.ค.', items: ['🪵 ป๊อปอัป กล่องบทพูด กล่องแจ้งเตือน และแผนที่ เปลี่ยนเป็นไม้ชุดเดียวกับหน้าต่าง', '📜 กล่องบทพูดเป็นม้วนกระดาษมีเสาไม้ ปุ่มปิดเป็นปุ่มไม้กลม', '🗺️ แผนที่: ปุ่มซูม − + กลับมามีเครื่องหมาย รายชื่อสถานที่เป็นป้ายไม้'] },
   { v: '2026-12-12profwood', d: '12 ธ.ค.', items: ['🪵 หน้าต่างทุกอันเปลี่ยนเป็นไม้ชุดเดียวกัน: แท็บ ปุ่ม สวิตช์ เปิด/ปิด แถบเลื่อน การ์ด แถว รายการ', '🖼️ หน้าข้อมูลผู้เล่น: กรอบรูปไม้วงกลม กรอบโชว์ตัวละครมีเถาวัลย์', '🧩 กรอบไม้ทั้งหมดต่อลายกันเป็นท่อน ไม่ยืดรูป', '🔄 ปุ่มที่เคยเป็นอิโมจิอย่างเดียว (สุ่มเควสต์ใหม่ ลบรูป โทร) มีรูปแล้ว'] },

@@ -3943,3 +3943,33 @@ html body.hw #hud #meVirtue#meVirtue[data-tier=good]{border-image-source:url(ass
 html body.hw #hud #meVirtue#meVirtue[data-tier=gold]{border-image-source:url(assets/hudw/p_tab_on.webp?v=2)!important;border-image-slice:40 50 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
 html body.hw #hud #meVirtue#meVirtue[data-tier=bad]{border-image-source:url(assets/hudw/p_sq_red.webp?v=2)!important;border-image-slice:32 fill!important}
 html body.hw #hud #card.v2 :is(#cardToggle,#qCount,.msFold){color:#6b4520!important;text-shadow:none!important}
+/* ===== 12 Dec: real-phone HUD fixes ===== */
+/* stat bars: the number sits inside its trough, so the trough keeps its length on narrow phones */
+html body.hw #hud #card.v2 .sInfo .bar{position:relative;min-width:0}
+html body.hw #hud #card.v2 .sInfo .bar label{width:auto!important;min-width:0!important;flex:none!important;font-size:0!important;gap:0!important}
+html body.hw #hud #card.v2 .sInfo .bar s{flex:1 1 auto!important;min-width:44px!important;height:17px!important}
+html body.hw #hud #card.v2 .sInfo .bar em{position:absolute!important;right:9px;top:50%;transform:translateY(-50%);width:auto!important;min-width:0!important;margin:0!important;font-size:11.5px!important;font-weight:800;line-height:1;color:#fffaf0!important;text-shadow:0 0 2px #2a1606,0 1px 1px #2a1606,0 0 3px #2a1606!important;pointer-events:none;z-index:2}
+html body.hw #hud #card.v2 .sInfo #jx label{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+html body.hw #hud #card.v2 .sInfo #jx #jxL{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* folded story line: keep the chapter title on its row (no lonely book icon) */
+html body.hw #hud #card.v2>#msLine.fold span{display:block!important;min-width:0;overflow:hidden;flex:1}
+html body.hw #hud #card.v2>#msLine.fold em{display:none!important}
+html body.hw #hud #card.v2>#msLine.fold b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.hw #hud #card.v2>#msLine.fold{padding-top:3px!important;padding-bottom:3px!important}
+/* a bought profile frame replaces the wood ring (never both) */
+html body.hw #hud #card.v2 .pfp.hasFrame::after{display:none!important}
+/* long names: smaller letters instead of "..." */
+html body.hw #hud #card.v2 .pfp #meName[data-len="l"]{font-size:12px!important;max-width:112px!important;letter-spacing:-.2px}
+/* back-to-work: wood plank, clear of the mail button */
+html body.hw #docBack{background:none!important;border:0 solid transparent!important;border-width:8px 12px!important;border-image:url(assets/hudw/p_sub_g.webp?v=2) 40 45 fill / 8px 12px round!important;border-radius:0!important;box-shadow:none!important;color:#fffaf0!important;font-family:var(--hw-head)!important;font-weight:700;font-size:13px!important;padding:1px 6px!important;text-shadow:0 1px 0 #1f3a10,0 0 2px #1f3a10!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.45));margin-left:58px}
+html body.hw #docBack img.emi{height:16px;vertical-align:-3px}
+/* admin God / fly: wood discs like the other round buttons */
+html body.hw #godBtn,html body.hw #flyBtn{background:url(assets/hudw/disc.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.5))}
+html body.hw #godBtn small,html body.hw #flyBtn small{color:#fffaf0!important;font-family:var(--hw-head)!important;font-size:10px!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
+/* narrow phones (≤380px): smaller portrait, the bars get the room */
+@media (max-width:380px){
+  html body.hw #hud #card.v2 .pfp{zoom:.8}
+  html body.hw #hud #card.v2 .sInfo .bars{column-gap:6px!important}
+  html body.hw #hud #card.v2 .sInfo .bar s{min-width:38px!important}
+  html body.hw #hud #card.v2 .sInfo .bar em{font-size:10.5px!important;right:7px}
+}
