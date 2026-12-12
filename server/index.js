@@ -82,7 +82,7 @@ const nameKey = n => String(n).normalize('NFKC').toLowerCase().replace(/[\s._\-\
 const impersonates = n => SF.badName(n) || (n => { const k = nameKey(n); return ADMINS.has(String(n).trim().toLowerCase()) || RESERVED.some(r => { const rk = nameKey(r); return rk.length <= 3 ? k === rk : k.includes(rk); }); })(n);   // 🤬 rude names are refused too
 const VERSION = 4;                          // save-format version (2 = new world, 3 = happiness/bills/ม.6, 4 = no thief/fisher jobs, no vehicles)
 // a hash of the client files: when it changes (a new deploy) open games are told to refresh
-const BUILD = crypto.createHash('sha1').update(['index.html', 'news.js', 'ground.js', 'game.js', 'style.css', 'fx.js', 'lang.js', 'lang_en.js', 'assets/atlas.json'].map(f => { try { return fs.readFileSync(path.join(__dirname, '..', 'public', f)); } catch { return ''; } }).join('|')).digest('hex').slice(0, 10);
+const BUILD = crypto.createHash('sha1').update(['index.html', 'news.js', 'game.js', ...(() => { try { return require('./static').partNames(fs.readFileSync(path.join(__dirname, '..', 'public', 'game.js'), 'utf8')); } catch { return []; } })(), 'style.css', 'fx.js', 'lang.js', 'lang_en.js', 'assets/atlas.json'].map(f => { try { return fs.readFileSync(path.join(__dirname, '..', 'public', f)); } catch { return ''; } }).join('|')).digest('hex').slice(0, 10);
 
 // ------------------------------------------------------------------ state
 const accounts = new Map();                 // lowercase name -> account

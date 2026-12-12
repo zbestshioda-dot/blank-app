@@ -1,0 +1,235 @@
+'use strict';
+// 📱 phone wallpaper (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
+// ---- phone wallpaper (this device only): a preset colour, or the player's own picture with zoom / position / darkness
+const WALL_COLS = ['linear-gradient(160deg,#ffd3e2,#c9a8ff)', 'linear-gradient(160deg,#a8e6ff,#3a7bd5)', 'linear-gradient(160deg,#b9f6ca,#2e9e6b)', 'linear-gradient(160deg,#ffe29a,#ff8a5c)',
+  'linear-gradient(160deg,#2b2d42,#0b0c18)', 'linear-gradient(160deg,#ff9a9e,#fecfef)', 'linear-gradient(160deg,#fdfbfb,#d6dde6)', 'linear-gradient(160deg,#4b2c20,#a46a3c)',
+  '#e84a5f', '#2f80ed', '#27ae60', '#111'];
+const WALL_DEF = { z: 1, x: 50, y: 50, d: 0 };
+let PWALL = null; try { PWALL = JSON.parse(localStorage.getItem('lt_wall') || 'null'); } catch { }
+function wallSave() { try { if (PWALL) localStorage.setItem('lt_wall', JSON.stringify(PWALL)); else localStorage.removeItem('lt_wall'); return true; } catch { toast('รูปใหญ่เกินไป เก็บในเครื่องไม่ได้ ลองรูปอื่น', '⚠️', false); return false; } }
+function wallStyle(W) {
+  if (!W) return '';
+  if (!W.img) return WALL_COLS[W.c] ? `background:${WALL_COLS[W.c]}` : '';
+  const z = W.z ?? 1, x = W.x ?? 50, y = W.y ?? 50, d = W.d ?? 0;
+  return `background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url(${W.img}) ${x}% ${y}%/cover;transform:scale(${z});transform-origin:${x}% ${y}%`;
+}
+const wallLayer = () => `<div class="phWall" style="${wallStyle(PWALL)}"></div>`;
+function bindWall(root) {
+  const f = root.querySelector('#wallFile'), pk = root.querySelector('#wallPick');
+  if (pk && f) pk.onclick = () => f.click();
+  if (f) f.onchange = () => {
+    const file = f.files?.[0]; if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const old = PWALL; PWALL = { img: c.toDataURL('image/jpeg', .8), ...WALL_DEF };
+      if (!wallSave()) PWALL = old; else toast('ตั้งวอลเปเปอร์แล้ว', '🖼️');
+      refreshPanel(true);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('เปิดรูปนี้ไม่ได้', '⚠️', false); };
+    img.src = url;
+  };
+  root.querySelectorAll('input[data-wall]').forEach(r => {
+    r.oninput = () => { if (!PWALL?.img) return; PWALL[r.dataset.wall] = +r.value; root.querySelectorAll('.phWall').forEach(w => w.setAttribute('style', wallStyle(PWALL))); };
+    r.onchange = () => { wallSave(); panelSig = ''; };
+  });
+}
+const PH_APPS = [
+  ['โทรศัพท์', { fn: 'qtab', set: { tab: 'contacts' } }, 0, 'call'], ['จดหมาย', { fn: 'open', kind: 'mail' }, 2, 'mail'], ['เดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 3],
+  ['หุ้น', { fn: 'open', kind: 'bank', set: { btab: 'stock' } }, 4], 
+  ['ตั้งค่า', { fn: 'open', kind: 'settings' }, 9], ['รางวัล', { fn: 'open', kind: 'achv' }, 11, 'ach'],
+  ['สัตว์เลี้ยง', { fn: 'open', kind: 'pets' }, 12], ['สมุดปลา', { fn: 'qtab', set: { tab: 'fish' } }, 13]];
+// the rest of the old menu, as plain apps on the last row
+const PH_MORE = [['งาน', '💼', { fn: 'open', kind: 'career' }, 0, 'linear-gradient(#d6ecff,#3f7fd6)'], ['เควสต์', '📜', { fn: 'open', kind: 'quests' }, 0, 'linear-gradient(#fff3c4,#e0a83a)'], ['สมุดชีวิต', '📖', { fn: 'openLBook' }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แชท', '💬', { fn: 'qtab', set: { tab: 'chat' } }, 0, 'linear-gradient(#bff0c0,#2fa84f)'], ['ตลาดกลาง', '🏪', { fn: 'open', kind: 'market', set: { st: 'market', ph: 1 } }, 0, 'linear-gradient(#ffe2b0,#e08a2e)'], ['เฟอร์นิเจอร์', '🛋️', { fn: 'open', kind: 'furnshop', set: { st: 'furnshop', ph: 1 } }, 0, 'linear-gradient(#f3dcc0,#a0703a)'], ['แผงลอย', '🏮', { fn: 'openStalls' }, 0, 'linear-gradient(#ffd6a5,#e85d04)'], ['คู่รัก', '💍', { fn: 'openCouple' }, 0, 'linear-gradient(#ffd1e3,#e0508a)'], ['กิจกรรม', '📅', { fn: 'openCal' }, 0, 'linear-gradient(#bfe3ff,#3b7bd1)'], ['ประมูล', '🏆', { fn: 'openAuc' }, 0, 'linear-gradient(#ffe680,#b8860b)'], ['บ้านสวย', '🏡', { fn: 'openHomes' }, 0, 'linear-gradient(#ffe7a8,#e08a2c)'], ['lifebook', '📘', { fn: 'social', k: 'ideas' }, 0, 'linear-gradient(#8ec5ff,#1d6fe0)'], ['ชาวเมือง', '💞', { fn: 'openFolks' }, 0, 'linear-gradient(#ffd0e4,#e0508a)'], ['เพื่อน', '👥', { fn: 'open', kind: 'friends' }, 0, 'linear-gradient(#c8f0ff,#2f9be0)'], ['เรื่องหลัก', '📕', { fn: 'openMain' }, 0, 'linear-gradient(#ffd38a,#8a3b2a)'], ['บันทึก', '📜', { fn: 'openJournal' }, 0, 'linear-gradient(#fff0c8,#e0a23a)'], ['วอลเปเปอร์', '🖼️', { fn: 'qtab', set: { tab: 'wall' } }, 0, 'linear-gradient(#ffe0f4,#b07cf0)'], ['การเงิน', '💸', { fn: 'openLedger' }, 0, 'linear-gradient(#d2f5ff,#2fa0c8)'], ['อัปเดต', '🆕', { fn: 'open', kind: 'news' }, 0, 'linear-gradient(#d8ffd2,#3fb54f)'], ['เรื่องเล่า', '📕', { fn: 'story' }, 0, 'linear-gradient(#ffe3c2,#e0613a)'], ['บทช่วยสอน', '📖', { fn: 'tut' }, 0, 'linear-gradient(#ffe9c8,#e0913a)'], ['ลอตเตอรี่', '🎫', { fn: 'openLotto' }, 0, 'linear-gradient(#ffd0d0,#e0404a)'], ['ตั๋วสาย 99', '🚌', { fn: 'open', kind: 'bus99' }, 0, 'linear-gradient(#5a6b7a,#1e2a36)'], ['ชวนเพื่อน', '🤝', { fn: 'openInvite' }, 0, 'linear-gradient(#c7f7c0,#2fb36a)'], ['เลือกตั้ง', '🏛️', { fn: 'openMayor' }, 0, 'linear-gradient(#9bb8ff,#3d5bd9)'], ['แก๊ง', '🏴', { fn: 'openGang' }, 0, 'linear-gradient(#ff9a8a,#c9302c)'], ['ดูโฆษณา', '🎁', { fn: 'adReward' }, 0, 'linear-gradient(#ffe08a,#ff9f43)'], ['อันดับ', '🏅', { fn: 'open', kind: 'rank' }, 0, 'linear-gradient(#ffe7a0,#d9a93a)'],
+  ['กลุ่มเฟสบุ๊ค', '👥', { fn: 'fbGroup' }, 0, 'linear-gradient(#7fb0ff,#1877f2)'], ['สนับสนุน', '💖', { fn: 'qtab', set: { tab: 'support' } }, 0, 'linear-gradient(#ffd0e4,#f06b9c)'],
+  ['ตู้เสื้อผ้า', '👗', { fn: 'open', kind: 'bag', set: { gtab: 'wear' } }, 0, 'linear-gradient(#ffe0f0,#c95fa0)'],
+  ['ตู้ปลา', '🐠', { fn: 'qtab', set: { tab: 'aq' } }, 0, 'linear-gradient(#cdefff,#2f8fd8)'],   // 🐠 home tank (it lived in the old fish book app)
+  ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'],
+  ['แนวนอน', '🔄', { fn: 'fs', mode: 'landscape' }, 0, 'linear-gradient(#d8e6ff,#5a7bd8)'],   // 🔄 full screen + landscape (same as ⚙️)
+  ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
+// the home screen, grouped so the everyday apps come first
+const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
+  ['แอป', ['งาน', 'เควสต์', 'โทรศัพท์', 'จดหมาย', 'เพื่อน', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'ตู้ปลา', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แนวนอน', 'God']]];
+// not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
+const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'การเงิน', 'แจ้งบั๊ก', 'ชวนเพื่อน'];
+const PH_OUT = new Set(['งาน', 'สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...HAM]);   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
+const HAM_IC = { 'การเงิน': '💸', 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
+// 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
+const hamSaved = () => { try { const v = JSON.parse(localStorage.getItem('lt_ham2') || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } };
+const hamOrder = () => { const sv = (hamSaved() || []).filter(n => HAM.includes(n)); return [...new Set([...sv, ...HAM])]; };
+let hamDrag = null, hamDragged = 0;
+addEventListener('touchmove', e => { if (hamDrag) e.preventDefault(); }, { passive: false });   // while dragging a ☰ button the menu must not scroll
+function hamDragInit(el, key = 'lt_ham2') {   // also the 📱 phone home screen (its own key)
+  el.onpointerdown = e => {
+    const btn = e.target.closest('button[data-n]'); if (!btn) return;
+    const x0 = e.clientX, y0 = e.clientY, sc = el.scrollTop, t = setTimeout(() => { hamDrag = { btn }; btn.classList.add('drag'); navigator.vibrate?.(20); }, 350);
+    const move = ev => {
+      if (!hamDrag) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8 || el.scrollTop !== sc) clearTimeout(t); return; }
+      ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('button[data-n]');
+      if (o && o !== btn && el.contains(o)) { const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn); }
+      btn.style.transform = ''; const b = btn.getBoundingClientRect();   // the icon rides under the finger, like a real phone
+      btn.style.transform = `translate(${ev.clientX - b.left - b.width / 2}px,${ev.clientY - b.top - b.height / 2}px) scale(1.15)`;
+    };
+    const up = () => {
+      clearTimeout(t); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!hamDrag) return; hamDrag.btn.classList.remove('drag'); hamDrag.btn.style.transform = ''; hamDrag = null; hamDragged = Date.now();
+      try { localStorage.setItem(key, JSON.stringify([...el.querySelectorAll('button[data-n]')].map(c => c.dataset.n))); } catch { }
+    };
+    addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  };
+}
+function hamToggle(on) {
+  const el = $('#hamMenu'), b = $('#hamBtn'); if (!el || !b) return;
+  on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return;
+  const all = {}; for (const a of PH_MORE) all[a[0]] = [a[1], a[2]]; for (const a of PH_APPS) all[a[0]] = [HAM_IC[a[0]] || '📱', a[1]];
+  const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'สมุดปลา': { fn: 'open', kind: 'phone', set: { tab: 'fish' } } };   // phone tabs: open the phone on that tab
+  const tbx = [...document.querySelectorAll('#topBar > .tile')].filter(t => t.id !== 'evBtn' && t.id !== 'passBtn' && !t.classList.contains('hidden') && !t.classList.contains('nbHide'))   // ⭐ the event tiles (7 days, news, bus 99, festival) live here now
+    .map(t => `<button data-n="${esc(t.querySelector('i')?.textContent || '')}" data-h="${esc(JSON.stringify({ fn: 'tbTile', id: t.id }))}"><i>${{ ev7Btn: '🎁', paperBtn: '📰', busBtn: '🚌', lkBtn: '🏮' }[t.id] || t.querySelector('b')?.textContent || ''}</i><span>${esc(t.querySelector('i')?.textContent || '')}</span></button>`).join('');
+  el.innerHTML = tbx + hamOrder().filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i><span>${n}</span></button>`).join('')
+    + `<div class="hamTip">✋ แตะค้างแล้วลาก เพื่อจัดเอง${hamSaved() ? ' · <u data-hreset="1">คืนค่าเดิม</u>' : ''}</div>`;
+  hamDragInit(el);
+  const r = b.getBoundingClientRect(); el.style.top = r.top + 'px'; el.style.right = Math.max(6, innerWidth - r.left + 6) + 'px';
+}
+document.addEventListener('click', e => {
+  if (e.target.closest?.('#hamBtn')) { FX.play('click'); return hamToggle(); }
+  if (e.target.closest?.('#hamMenu [data-hreset]')) { try { localStorage.removeItem('lt_ham2'); } catch { } return hamToggle(true); }
+  if (Date.now() - hamDragged < 400 && e.target.closest?.('#hamMenu')) return;   // the tap that ended a drag
+  const h = e.target.closest?.('#hamMenu [data-h]');
+  if (h) { FX.play('click'); hamToggle(false); const m = JSON.parse(h.dataset.h); return m.fn ? FN[m.fn](m, document) : openPanel(m); }
+  if (!e.target.closest?.('#hamMenu')) hamToggle(false);
+});
+const FB_GROUP = 'https://www.facebook.com/share/g/197qjw65nT/';   // the game's Facebook group (the 👥 app in the phone)
+const PH_TITLE = { chat: 'แชท', wall: 'วอลเปเปอร์', mkt: 'เดลิเวอรี', taxi: 'แท็กซี่', support: 'สนับสนุน', contacts: 'โทรศัพท์', call: 'กำลังคุย', food: 'เดลิเวอรี', rider: 'งานไรเดอร์', bills: 'บิล', fish: 'สมุดปลา', wx: 'อากาศ', music: 'เพลง' };
+let phPg = 0;   // the phone home page the player swiped to (kept across re-renders)
+// 🖱️ computers: the wheel, a mouse drag, or a tap on the dots flips the phone pages (no swiping with a mouse)
+const phGo = (el, i) => el.scrollTo({ left: Math.max(0, Math.min(i, el.children.length - 1)) * el.clientWidth, behavior: 'smooth' });
+document.addEventListener('wheel', e => { const el = e.target.closest?.('.phPages'); if (!el) return; e.preventDefault(); if (el._wT > performance.now()) return; el._wT = performance.now() + 350; phGo(el, phPg + (e.deltaY + e.deltaX > 0 ? 1 : -1)); }, { passive: false });
+document.addEventListener('click', e => { const d = e.target.closest?.('.phDots i'); if (!d) return; const el = d.closest('.phScr')?.querySelector('.phPages'); if (el) phGo(el, [...d.parentNode.children].indexOf(d)); });
+let phDrag = null;
+document.addEventListener('pointerdown', e => { const el = e.pointerType === 'mouse' && e.target.closest?.('.phPages'); phDrag = el ? { el, x: e.clientX, sl: el.scrollLeft, mv: 0 } : null; });
+document.addEventListener('pointermove', e => { if (!phDrag || !(e.buttons & 1)) return; const dx = e.clientX - phDrag.x; if (Math.abs(dx) > 8) { phDrag.mv = 1; phDrag.el.style.scrollSnapType = 'none'; phDrag.el.scrollLeft = phDrag.sl - dx; } });
+document.addEventListener('pointerup', e => { if (!phDrag) return; const { el, x, mv } = phDrag; phDrag = null; if (!mv) return; el.style.scrollSnapType = ''; const dx = e.clientX - x; phGo(el, phPg + (dx < -40 ? 1 : dx > 40 ? -1 : 0)); addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); });
+document.addEventListener('scroll', e => { const el = e.target; if (!el.classList?.contains('phPages')) return; phPg = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); el.parentNode.querySelectorAll('.phDots i').forEach((d, i) => d.classList.toggle('on', i === phPg)); }, true);
+// 🔍 phone app search: all pages become one grid of the apps whose name matches
+let phQ = '';
+document.addEventListener('input', e => { if (e.target.classList?.contains('phSearch')) { phQ = e.target.value; phFind(phQ); } });
+function phFind(q) {
+  const el = document.querySelector('.phPages'); if (!el) return; q = q.trim().toLowerCase();
+  el.classList.toggle('srch', !!q); el.parentNode.classList.toggle('srching', !!q);
+  let n = 0; el.querySelectorAll('.phApp').forEach(b => { const ok = !q || b.textContent.toLowerCase().includes(q); b.style.display = ok ? '' : 'none'; n += ok; });
+  let no = el.querySelector('.phNone'); if (q && !n) { if (!no) { no = document.createElement('div'); no.className = 'phNone'; el.appendChild(no); } no.textContent = 'ไม่พบแอปชื่อ "' + q + '"'; } else no?.remove();
+}
+setInterval(() => { const b = document.querySelector('.phScr.home .evBan'); if (!b || b.matches(':hover') || b.children.length < 2) return; const w = b.clientWidth, n = Math.round(b.scrollLeft / Math.max(1, w)) + 1; b.scrollTo({ left: n >= b.children.length ? 0 : n * w, behavior: 'smooth' }); }, 5000);   // the event cards rotate
+// 📱 drawn app icons (12 Dec sheet, tools/phone_icons.py): app name -> assets/phapp/<file>.webp
+// 🎒 bag search: typing filters the bag (the old inline oninput could not reach the game's code, so nothing happened · bug 12 Dec)
+document.addEventListener('input', e => {
+  if (e.target.id !== 'bagSrch' || panel?.kind !== 'bag') return;
+  const v = e.target.value, at = e.target.selectionStart; panel.bq = v; refreshPanel(true);
+  const n = document.getElementById('bagSrch'); if (n && n !== e.target) { n.focus(); try { n.setSelectionRange(at, at); } catch { } }
+});
+const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'แผงลอย': 'stall', 'บิล': 'bill', 'หุ้น': 'stock', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote',
+  'ชาวเมือง': 'town', 'คู่รัก': 'couple', 'แก๊ง': 'gang', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards', 'ตั๋วสาย 99': 'bus99', 'ดูโฆษณา': 'ads', 'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'God': 'god',
+  'แชท': 'hud/chat', 'สมุดชีวิต': 'hud/book', 'ตลาดกลาง': 'hud/coin', 'เฟอร์นิเจอร์': 'hud/wardrobe', 'แจ้งบั๊ก': 'hud/bug', 'ชวนเพื่อน': 'hud/invite', 'อัปเดต': 'hud/update', 'การเงิน': 'hud/money' };   // not on the sheet: the HUD icon set
+const phLong = l => l.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length > 7;   // Thai marks take no width
+const phIco = l => PH_ICO[l] ? `<i class="pi" style="--pi:url(assets/${PH_ICO[l].includes('/') ? PH_ICO[l] + '.webp?v=2' : 'phapp/' + PH_ICO[l] + '.webp?v=1'})"></i>` : '';
+function phonePanel(p) {
+  const tab = p.tab || (call ? 'call' : 'home');
+  const dt = me?.date, clock = hhmm(hourNow());
+  const status = `<div class="phStat"><b>${clock}</b><span>📶 🔋</span></div>`;
+  if (tab === 'home') {
+    const hint0 = (() => { try { if (localStorage.getItem('lt_phHint')) return ''; localStorage.setItem('lt_phHint', 1); } catch { } return '<div class="phHint">👆 ปัดซ้าย-ขวา เพื่อดูแอปอื่น</div>'; })();   // the swipe tip shows once
+    if (phQ) setTimeout(() => phFind(phQ), 0);   // the panel redraws now and then: keep the search
+    const badge = k => (k === 'call' && call) || (k === 'mail' && (me.mailN || 0) > 0) || (k === 'bills' && (me.bills || []).length) || (k === 'ach' && achTodo().length) ? '<em></em>' : '';
+    const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>`}${badge(bk)}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
+    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background:${bg}">${e}</i>`}${l === 'lifebook' && lbUnread() || l === 'แชท' && chatNew() ? '<em></em>' : ''}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
+    const all = {}; for (const a of PH_APPS) if (!PH_OUT.has(a[0])) all[a[0]] = app(a);
+    if (job('rider')) all['ไรเดอร์'] = emApp(['ไรเดอร์', '🛵', { fn: 'qtab', set: { tab: 'rider' } }, 0, 'linear-gradient(#ffe7a8,#f08a24)']);   // 🛵 riders could not find their job list (it hid as a tab in เดลิเวอรี)
+    for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay))) all[a[0]] = emApp(a);
+    // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
+    const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order
+    const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['หุ้น', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;
+    const used = new Set(), pgs = PH_GROUPS.map(([t, names]) => [t, [...new Set([...phSv, ...names, ...Object.keys(all)])].filter(n => all[n] && !(nbHide && nbHide.has(n))).map(n => (used.add(n), all[n])).join('') + (nbHide ? `<div style="grid-column:1/-1;text-align:center;margin-top:6px">${B('🔓 แสดงแอปขั้นสูงทั้งหมด', { fn: 'nbShowAll' })}</div>` : '')]).filter(g => g[1]);
+    const rest = Object.keys(all).filter(n => !used.has(n)).map(n => all[n]).join(''); if (rest) pgs.push(['อื่น ๆ', rest]);
+    if (!nbHide) { const per = 16, out = []; for (const [t, h] of pgs) { const a = h.split('<button class="phApp').slice(1).map(x => '<button class="phApp' + x); for (let i = 0; i < a.length; i += per) out.push([i ? t + ' ' + (i / per + 1) : t, a.slice(i, i + per).join('')]); } pgs.splice(0, pgs.length, ...out); }   // 📱 16 icons a page, the rest on the next page (swipe): none fall off the screen
+    phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
+    const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
+    const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
+    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}"><div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
+  }
+  let body = '';
+  if (tab === 'contacts') {
+    const fMap = new Map((me.friends || []).map(f => [f.p, f]));
+    const onl = new Set((me.friends || []).filter(f => f.on).map(f => f.p));
+    const fav = new Set((me.friends || []).filter(f => f.fav).map(f => f.p)), list = (me.contacts || []).slice().sort((x, y) => fav.has(y.p) - fav.has(x.p) || onl.has(y.p) - onl.has(x.p) || (fMap.get(y.p)?.lastOff || 0) - (fMap.get(x.p)?.lastOff || 0));
+    const delMode = !!p.cDel;
+    const rows = list.map(c => {
+      const f = fMap.get(c.p), cn = f?.n || c.n, isOn = onl.has(c.p);
+      const st = isOn ? (f?.where ? `ออนไลน์ · ${esc(f.where)}` : 'ออนไลน์') : friendSeenTxt(f?.lastOff);
+      const acts = delMode
+        ? B('🗑️ ลบเบอร์', { fn: 'delContact', phone: c.p, n: cn }, 'cDelBtn')
+        : `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${isOn ? B('📍', { t: 'friendgo', phone: c.p }, 'primary') : ''}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}</div>`;
+      return itemRowRaw(isOn ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(cn)}`, `${c.p} · ${st}`, acts);
+    }).join('');
+    const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่ Lifetown</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
+    body = `<div class="jobbox">📱 เบอร์ของคุณ: <b style="font-size:18px;letter-spacing:2px">${me.phone}</b><div class="sub">บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</div></div>
+      <div class="rowf" style="margin:8px 0 0;flex-wrap:wrap">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}${list.length ? B(delMode ? '✅ เสร็จสิ้น' : '🗑️ จัดการ/ลบเบอร์', { fn: 'qtab', set: { cDel: delMode ? 0 : 1 } }, delMode ? 'primary' : '') : ''}</div>
+      <div class="rowf" style="margin:10px 0"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์ 6 หลัก">${B('📞 โทร', { fn: 'dialNum' }, 'primary')}${B('บันทึก', { fn: 'addContact' }, 'good')}</div>
+      <div class="list">${taxiRow}${rows || (taxiRow ? '' : '<div class="sub">ยังไม่มีรายชื่อ</div>')}</div>`;
+  } else if (tab === 'taxi') {
+    const T = G.taxi; if (!T) body = '<div class="sub">ยังไม่เปิดบริการ</div>';
+    else {
+      const AA = areaOf(me.x, me.y), ar = AA?.id || '', area = ar.startsWith('yard') ? 'housing' : ar, inRoom = !AA || AA.kind === 'room' || ar === 'farm';
+      const OUT = { housing: { x: 50, y: 4 }, park: { x: 54, y: 57.4 }, temple: { x: 74, y: 73.8 } }, here = OUT[area] || { x: me.x, y: me.y };
+      const fee = d => { const t = OUT[d.id] || d; return Math.round(T.base + Math.hypot(here.x - t.x, here.y - t.y) * T.perTile + (area !== 'town' ? T.far : 0) + (OUT[d.id] ? T.far : 0)); };
+      const rows = T.dest.filter(d => Math.hypot(me.x - d.x, me.y - d.y) >= 3).map(d => [d, fee(d)]).sort((x, y) => x[1] - y[1])
+        .map(([d, f]) => itemRowRaw(d.icon, esc(d.label), `ค่าโดยสาร <b style="color:var(--acc)">${money(f)}</b>`, B('🚕 ไป', { fn: 'taxiGo', dest: d.id }, 'good', inRoom || me.money < f))).join('');
+      body = `<div class="jobbox">🚕 <b>แท็กซี่ Lifetown</b> · โทร <b style="letter-spacing:1px">${T.phone.replace(/(\d{3})(\d{3})/, '$1-$2')}</b><div class="sub">${inRoom ? '🚪 ออกไปรอริมถนนข้างนอกก่อน แล้วค่อยเรียกรถ' : 'เลือกปลายทาง แท็กซี่จะมารับถึงที่แล้วพาไปส่งหน้าประตู · ยิ่งไกลยิ่งแพง'}</div></div><div class="list">${rows}</div>`;
+    }
+  } else if (tab === 'call') {
+    if (!call) body = '<div class="sub">ยังไม่มีสาย — โทรหาเพื่อนจากแท็บรายชื่อ (เพื่อนต้องออนไลน์)</div>';
+    else { call.unread = 0; setTimeout(paintCallChip, 0); }
+    if (call) body = `<div class="jobbox ok">📞 กำลังคุยกับ <b>${esc(call.with)}</b><div class="sub">${call.payer ? `คุณเป็นคนโทร · ค่าโทร ${money(call.fee)}/นาที · จ่ายแล้ว ${money(call.paid)} (${call.mins} นาที)` : 'อีกฝ่ายเป็นคนจ่ายค่าโทร'}</div></div><div id="callMsgs">${callLog.map(m => `<div class="${m.me ? 'me' : ''}"><b>${m.me ? 'คุณ' : esc(m.name)}</b>: ${esc(m.text)}</div>`).join('')}</div>
+      <form id="callForm" class="rowf"><input id="callIn" maxlength="120" placeholder="พิมพ์คุยในสาย..." autocomplete="off"><button class="primary" type="submit">ส่ง</button></form><div class="grid2">${B('➖ ย่อหน้าต่าง (คุยต่อได้)', { fn: 'callMin' })}${B('📵 วางสาย', { t: 'call_end' }, 'warn big')}</div>`;
+  } else if (tab === 'food') {
+    const open = isOpen('restaurant');
+    const rows = Object.entries(G.items).filter(([, it]) => it.menu).map(([id, it]) => itemRow(id, B(`สั่ง ${money(it.base)}+ส่ง`, { fn: 'order', item: id }, 'good', !open), eatText(it.eat))).join('');
+    const mine = (me.myOrders || []).filter(o => o.src !== 'market').map(o => itemRowRaw(G.items[o.item].icon, esc(G.items[o.item].name), o.state === 'open' ? '⏳ รอไรเดอร์รับออเดอร์' : o.state === 'taken' ? `🏃 ${esc(o.rider)} กำลังไปรับที่ร้าน` : `🛵 ${esc(o.rider)} กำลังมาส่ง`, o.state === 'open' ? B('ยกเลิก', { t: 'order_cancel', id: o.id }, 'warn') : '')).join('');
+    body = `<div class="sub">${open ? 'ร้านอาหารเปิดอยู่' : '🔒 ร้านอาหารปิด (07:00–23:00)'} · ค่าส่งคิดตามระยะทาง · ไรเดอร์ผู้เล่นมาส่งถึงตัว (ถ้าไม่มีไรเดอร์ ร้านส่งเองแต่ช้า)</div>
+      ${mine ? `<div class="sub"><b>ออเดอร์ของฉัน</b></div><div class="list">${mine}</div>` : ''}
+      <div class="rowf" style="margin:8px 0">ทิปไรเดอร์ <input id="tipIn" type="number" inputmode="numeric" min="0" max="500" value="${p.tip || 0}" style="width:90px"> LC</div><div class="list">${rows}</div>`;
+  } else if (tab === 'mkt') {
+    const mk = wd?.mk || {}, q = (p.mq || '').trim().toLowerCase();
+    const rows = Object.entries(G.items).filter(([id, it]) => (mk[id]?.n || 0) > 0 && !it.egg && (!q || it.name.toLowerCase().includes(q))).sort((a, b) => a[1].name.localeCompare(b[1].name, 'th'))
+      .map(([id]) => itemRow(id, `<div class="col2">${B(`x1 ${money(mk[id].best)}`, { fn: 'morder', item: id, qty: 1 }, 'good', me.money < mk[id].best)}${mk[id].n > 1 ? B('x5', { fn: 'morder', item: id, qty: 5 }) : ''}</div>`, `ผู้เล่นวางขาย ${mk[id].n} ชิ้น · ถูกสุด ${money(mk[id].best)}`)).join('');
+    const mine = (me.myOrders || []).filter(o => o.src === 'market').map(o => itemRowRaw(G.items[o.item].icon, `${esc(G.items[o.item].name)} x${o.qty}`, o.state === 'open' ? '⏳ รอไรเดอร์รับออเดอร์' : o.state === 'taken' ? `🏃 ${esc(o.rider)} กำลังไปรับที่ตลาด` : `🛵 ${esc(o.rider)} กำลังมาส่ง`, o.state === 'open' ? B('ยกเลิก', { t: 'order_cancel', id: o.id }, 'warn') : '')).join('');
+    body = `<div class="sub">🏪 สั่งของที่ผู้เล่นวางขายในตลาดกลาง ไรเดอร์ไปรับที่ตลาดแล้วมาส่งถึงตัว · จ่ายค่าของ + ค่าส่ง (ไม่มีใครรับใน 10 นาที ของจะส่งเข้ากระเป๋าให้เอง)</div>
+      ${mine ? `<div class="sub"><b>ออเดอร์ของฉัน</b></div><div class="list">${mine}</div>` : ''}
+      <input id="mqIn" placeholder="🔍 ค้นหาสินค้า" value="${esc(p.mq || '')}" autocomplete="off" oninput="this.dataset.v=this.value">
+      <div class="rowf" style="margin:8px 0">ทิปไรเดอร์ <input id="tipIn" type="number" inputmode="numeric" min="0" max="500" value="${p.tip || 0}" style="width:90px"> LC</div><div class="list">${rows || '<div class="sub">ตอนนี้ยังไม่มีผู้เล่นวางขายของ</div>'}</div>`;
+  } else if (tab === 'rider') body = riderJobs();
+  else if (tab === 'bills') body = billsBox();
+  else if (tab === 'chat') { chatSeen(); body = chatBody(); }
+  else if (tab === 'fish') body = fishBook();
+  else if (tab === 'aq') body = aqBox();
+  else if (tab === 'support') body = `<div class="phSup"><div class="big">💖</div><b>สนับสนุน Lifetown ชีวิตนี้เลือกได้</b><small>ขอบคุณที่เล่นด้วยกันนะครับ ทุกการสนับสนุนช่วยให้เซิร์ฟเวอร์เปิดต่อและมีอัปเดตใหม่ๆ</small>
+    <div class="qrBox"><img src="assets/ui/support_qr.png?v=1" alt="QR สนับสนุน" onerror="this.parentNode.classList.add('none')"><span>QR สนับสนุนเร็วๆ นี้</span></div>
+    <a class="qrSave" href="assets/ui/support_qr.png?v=1" download="lifetown-support-qr.png">📥 บันทึกรูป QR</a><small class="qrHint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</small>
+    <div class="by">ผู้จัดทำ<br><b>นาย วราวุฒิ สีเสือ</b></div></div>`;
+  else if (tab === 'wx') { const ev = wd?.ev, h = hourNow(); body = `<div class="phWx"><div class="big">${ev?.id === 'rain' ? '🌧️' : h >= 19 || h < 6 ? '🌙' : h < 8 || h >= 17 ? '⛅' : '☀️'}</div><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small><div class="jobbox">${ev ? esc(ev.text) : 'วันนี้อากาศปกติ ไม่มีเหตุการณ์พิเศษ'}</div></div>`; }
+  else if (tab === 'wall') {
+    const W = PWALL || {}, sw = WALL_COLS.map((c, i) => `<button class="wSw${!W.img && W.c === i ? ' on' : ''}" style="background:${c}" data-m='{"fn":"wallSet","c":${i}}'></button>`).join('');
+    const sl = (k, l, min, max, st) => `<label class="wSl">${l}<input type="range" data-wall="${k}" min="${min}" max="${max}" step="${st}" value="${W[k] ?? WALL_DEF[k]}"></label>`;
+    body = `<div class="wPrev">${wallLayer()}</div>
+      <div class="sub"><b>📷 ใช้รูปของคุณ</b></div><div class="grid2"><button class="good" id="wallPick" type="button">📷 เลือกรูป</button><input type="file" id="wallFile" accept="image/*" hidden>${B('↺ ค่าเริ่มต้น', { fn: 'wallSet', c: -1 })}</div>
+      ${W.img ? `<div class="sub" style="margin-top:8px"><b>ปรับรูป</b></div>${sl('z', '🔍 ซูม', 1, 3, .05)}${sl('x', '↔️ ซ้าย-ขวา', 0, 100, 1)}${sl('y', '↕️ ขึ้น-ลง', 0, 100, 1)}${sl('d', '🌙 ความมืด', 0, .6, .02)}` : ''}
+      <div class="sub" style="margin-top:8px"><b>🎨 สีพื้นฐาน</b></div><div class="wSws">${sw}</div>
+      <div class="sub">วอลเปเปอร์เก็บไว้ในเครื่องนี้เท่านั้น ถ้าเปลี่ยนเครื่องต้องตั้งใหม่</div>`;
+  }
+  else if (tab === 'music') body = `<div class="phWx"><div class="big">🎵</div><b>${(h => h >= 6 && h < 19 ? 'เพลงกลางวัน' : 'เพลงกลางคืน')(hourNow())}</b><small>เพลงเปลี่ยนเองตามเวลาในเกม</small></div><div class="grid2">${B(FX.opts.music ? '🎵 เพลง: เปิด' : '🔇 เพลง: ปิด', { fn: 'toggle', k: 'music' }, FX.opts.music ? 'primary' : '')}${B(FX.opts.sfx ? '🔊 เสียงเอฟเฟกต์: เปิด' : '🔇 เสียงเอฟเฟกต์: ปิด', { fn: 'toggle', k: 'sfx' }, FX.opts.sfx ? 'primary' : '')}</div>`;
+  const sub = tab === 'contacts' || tab === 'call' ? `<div class="tabs">${B('📇 รายชื่อ', { fn: 'qtab', set: { tab: 'contacts' } }, tab === 'contacts' ? 'primary' : '')}${B(call ? '📞 กำลังคุย' : '📞 สาย', { fn: 'qtab', set: { tab: 'call' } }, tab === 'call' ? 'primary' : '')}</div>`
+    : tab === 'food' || tab === 'rider' || tab === 'mkt' ? `<div class="tabs">${B('🍔 อาหาร', { fn: 'qtab', set: { tab: 'food' } }, tab === 'food' ? 'primary' : '')}${B('🏪 ของจากตลาด', { fn: 'qtab', set: { tab: 'mkt' } }, tab === 'mkt' ? 'primary' : '')}${job('rider') ? B('🛵 งานไรเดอร์', { fn: 'qtab', set: { tab: 'rider' } }, tab === 'rider' ? 'primary' : '') : ''}</div>` : '';
+  return `<div class="phone"><div class="phScr">${status}<div class="phHead"><button data-m='{"fn":"qtab","set":{"tab":"home"}}'>‹</button><b>${PH_TITLE[tab] || ''}</b></div><div class="phBody">${sub}${body}</div><button class="phBar" data-m='{"fn":"qtab","set":{"tab":"home"}}' title="หน้าหลัก"></button></div><img class="phFrame" src="assets/phone/frame.webp" alt=""></div>`;
+}
+

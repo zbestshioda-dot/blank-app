@@ -3,7 +3,7 @@
 //   node tools/build_snow_atlas.js        (run again after the atlas changes, then bump the atlas ?v= in game.js)
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), A = path.join(ROOT, 'public/assets');
-const src = fs.readFileSync(path.join(ROOT, 'public/game.js'), 'utf8');
+const src = require('./client_src.js').src();   // game.js with its parts put back
 const i0 = src.indexOf('function snowAtlas('); let d = 0, i = src.indexOf('{', i0);
 for (; i < src.length; i++) { if (src[i] === '{') d++; else if (src[i] === '}' && --d === 0) break; }
 const fn = src.slice(i0, i + 1);
