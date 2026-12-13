@@ -4554,7 +4554,6 @@ html body.warm #hud #hamBtn b.q{font-size:0!important;width:22px;height:18px;dis
 html body.warm #hud #hamBtn b.q img{display:none!important}
 html body.warm #hamMenu{background:var(--sand)!important;border:3px solid var(--sky)!important;box-shadow:0 0 0 2px var(--seaDk),0 10px 24px rgba(40,25,12,.35)!important}
 html body.warm #hamMenu button{border-color:var(--sky)!important;box-shadow:0 2px 0 var(--sea)!important}
-html body.warm #hud #chatBox{background:rgba(62,40,24,.88)!important;border:2px solid var(--sky)!important;color:#FFF3E0}
 html body.warm #hud #card.v2 #statusBox,html body.warm #eventBar,html body.warm .notice,html body.warm .bagTip,html body.warm #placeBar{background:rgba(62,40,24,.88)!important;border-color:var(--sky)!important;color:#FFF3E0}
 /* 🍂👾 warm theme, pixel-art cozy style (like hudcozy.html): hard notched frames, no soft corners, pixel digits */
 @font-face{font-family:'PixDigits';src:url(assets/fonts/pixelify.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0030-0039,U+002B-002E,U+003A,U+0025}
@@ -4578,7 +4577,7 @@ html body.warm .tabs button.primary,html body.warm .tabs button.on{background:va
 html body.warm button:not(.x):active{transform:translateY(2px)}
 html body.warm button.x{border:0!important;border-radius:0!important;clip-path:var(--pxStep);box-shadow:inset 0 -3px 0 0 var(--coralDk),inset 0 3px 0 0 #E8A57A!important}
 /* HUD: the same notched frames, deep-sea fill */
-html body.warm #hud #card.v2 .sInfo,html body.warm #hud #card.v2 #qBox,html body.warm #hud #mClock,html body.warm #hud #card.v2 #msLine,html body.warm #hud #chatBox,html body.warm #hud #miniWrap{border:0!important;border-radius:0!important;box-shadow:0 -3px 0 0 var(--sky),0 3px 0 0 var(--sky),-3px 0 0 0 var(--sky),3px 0 0 0 var(--sky),0 7px 0 0 rgba(62,40,24,.35)!important}
+html body.warm #hud #card.v2 .sInfo,html body.warm #hud #card.v2 #qBox,html body.warm #hud #mClock,html body.warm #hud #card.v2 #msLine,html body.warm #hud #miniWrap{border:0!important;border-radius:0!important;box-shadow:0 -3px 0 0 var(--sky),0 3px 0 0 var(--sky),-3px 0 0 0 var(--sky),3px 0 0 0 var(--sky),0 7px 0 0 rgba(62,40,24,.35)!important}
 html body.warm #hud #card.v2 .sInfo{margin-left:4px!important}
 html body.warm #hud #card.v2 .bar s{border-radius:0!important;border:2px solid var(--seaDk)!important;background:var(--seaDk)!important}
 html body.warm #hud #card.v2 .bar s>*,html body.warm #hud #card.v2 .bar s i,html body.warm #hud #card.v2 .bar s u{border-radius:0!important}
@@ -4592,3 +4591,48 @@ html body.warm #hud #stick,html body.warm #hud #stick i{border-radius:50%}
 @media (prefers-reduced-motion:reduce){html body.warm button:not(.x):active{transform:none}}
 html body.warm .notice,html body.warm .notice *{color:#FFF3E0!important}
 html body.warm .tabs button:not(.primary):not(.on){box-shadow:inset 0 -3px 0 0 var(--sky),inset 0 0 0 2px var(--sky)!important}
+/* 🍗😊 fullness + happiness back in the status frame (user ask 13 Dec), ✨ buffs / 💢 debuffs in two rows under it */
+html body.warm #hud #card.v2 .bar[data-bar="hunger"],html body.warm #hud #card.v2 .bar[data-bar="happy"]{display:flex!important}
+html body.warm #hud #card.v2 #bH{background:linear-gradient(#F2B35E,#D9822B)!important}
+html body.warm #hud #card.v2 #statusBox#statusBox{display:block;margin:8px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;max-width:min(100%,360px)}
+html body.warm #hud #card.v2 #statusBox:has(#dzChips:empty){display:none!important}
+html body.warm #hud #dzChips{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+html body.warm #hud #dzChips .bfRow{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:3px 5px;background:rgba(62,40,24,.85);box-shadow:0 -2px 0 0 var(--foam),0 2px 0 0 var(--foam),-2px 0 0 0 var(--foam),2px 0 0 0 var(--foam)}
+html body.warm #hud #dzChips .bfRow.dn{box-shadow:0 -2px 0 0 var(--bad),0 2px 0 0 var(--bad),-2px 0 0 0 var(--bad),2px 0 0 0 var(--bad)}
+html body.warm #hud #dzChips .bfT{font-size:10px;line-height:1;padding:2px 5px;background:var(--foam);color:#fff;margin-right:2px}
+html body.warm #hud #dzChips .bfRow.dn .bfT{background:var(--bad)}
+html body.warm #hud #dzChips .chip{border-radius:0!important;border:0!important;background:#FBF4E8!important;color:var(--ink)!important;box-shadow:inset 0 -2px 0 0 var(--sky)!important}
+html body.warm #hud #dzChips .bfRow.dn .chip{background:#F8DCD2!important;box-shadow:inset 0 -2px 0 0 #D9907E!important}
+html body.warm #hud #dzChips>.chip[data-dz="_fold"]{background:rgba(62,40,24,.85)!important;color:#FFF3E0!important;box-shadow:none!important}
+/* 🛵😌😀 above the action button, bottom→top: ride, rest, emoji (user ask 13 Dec) */
+html body.warm #hud #thumbs #rideBtn#rideBtn:not(.hidden):not(.nbHide),html body.warm #hud #thumbs #restBtn#restBtn:not(.hidden):not(.nbHide),html body.warm #hud #thumbs #emoBtn#emoBtn:not(.hidden):not(.nbHide){display:flex!important;position:absolute!important;left:auto!important;top:auto!important;right:19px!important;width:50px!important;height:50px!important}
+html body.warm #hud #thumbs #rideBtn#rideBtn{bottom:100px!important}
+html body.warm #hud #thumbs #restBtn#restBtn{bottom:158px!important}
+html body.warm #hud #thumbs #emoBtn#emoBtn{bottom:216px!important}
+html body.warm #hud #thumbs:has(#rideBtn:is(.hidden,.nbHide)) #restBtn#restBtn{bottom:100px!important}
+html body.warm #hud #thumbs:has(#rideBtn:is(.hidden,.nbHide)) #emoBtn#emoBtn{bottom:158px!important}
+/* 📈 long "EXP อาชีพ" bar across the status frame (user ask 13 Dec) */
+html body.warm #hud #card.v2 #jx:not(.hidden){display:block!important;grid-column:1/-1!important;margin:4px 0 0!important}
+html body.warm #hud #card.v2 #jx label{display:flex!important;justify-content:space-between;gap:6px;font-size:10px!important;color:var(--sky)!important;white-space:nowrap}
+html body.warm #hud #card.v2 #jx em{display:inline!important;color:#FFF3E0!important;font-size:9.5px}
+html body.warm #hud #card.v2 #jx s{height:7px!important;margin-top:2px;background:var(--seaDk)!important;border:1px solid rgba(0,0,0,.35)!important;border-radius:4px!important}
+html body.warm #hud #card.v2 #jx u{background:linear-gradient(#F2C866,var(--gold))!important;border-radius:3px}
+/* 🫧 softer frames everywhere (user ask 13 Dec): round corners instead of pixel notches */
+html body.warm .paper,html body.warm .sheet,html body.warm .box,html body.warm .tutCard,html body.warm .mapBox,html body.warm .req,html body.warm #downView,html body.warm #hamMenu{border:3px solid var(--sea)!important;border-radius:16px!important;box-shadow:0 0 0 2px var(--seaDk),0 8px 20px rgba(40,25,12,.35)!important}
+html body.warm .sheet{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+html body.warm .sheet h2{border-radius:10px!important}
+html body.warm .item,html body.warm #qline,html body.warm .jobbox,html body.warm .moreTile,html body.warm .bagSlots,html body.warm input,html body.warm select,html body.warm textarea{border:2px solid var(--sky)!important;border-radius:10px!important;box-shadow:none!important}
+html body.warm .bagSlots .bslot{border-radius:8px!important}
+html body.warm :where(.sheet,.box,.paper,.tutCard,.req,#hamMenu,#dlg,#tradeWin) button:where(:not(.x):not(.tile):not(.round):not(.phApp)),html body.warm .tabs button,html body.warm button.x{clip-path:none!important;border-radius:10px!important}
+html body.warm button.x{border-radius:50%!important}
+html body.warm #hud #card.v2 .sInfo,html body.warm #hud #card.v2 #qBox,html body.warm #hud #mClock,html body.warm #hud #card.v2 #msLine,html body.warm #hud #miniWrap{border:2px solid var(--sky)!important;border-radius:12px!important;box-shadow:0 4px 10px rgba(40,25,12,.35)!important}
+html body.warm #hud #card.v2 .bar s{border-radius:4px!important}
+html body.warm #hud #card.v2 .bar s>*,html body.warm #hud #card.v2 .bar s u{border-radius:3px!important}
+html body.warm #hud #meName{border-radius:999px!important}
+html body.warm #hud #thumbs .round,html body.warm #hud #hamBtn,html body.warm #hud #actBtn#actBtn{clip-path:none!important;border-radius:50%!important}
+html body.warm #hud #hamBtn{border-radius:14px!important}
+html body.warm #hud #topBar .tile,html body.warm #hud #mailFab{border-radius:12px!important;box-shadow:0 0 0 2px var(--sea),0 4px 0 rgba(62,40,24,.3)!important}
+html body.warm #hud #dzChips .bfRow{border-radius:10px;box-shadow:none!important;border:2px solid var(--foam)}
+html body.warm #hud #dzChips .bfRow.dn{border-color:var(--bad)}
+html body.warm #hud #dzChips .bfT,html body.warm #hud #dzChips .chip{border-radius:6px!important}
+html body #hud #rideBtn>span:empty{display:block;width:62%;height:56%;background:url(assets/hud/taxi.webp?v=d1) center/contain no-repeat}   /* 🛵 vehicle emoji is stripped (no-emoji mode): show the scooter picture */

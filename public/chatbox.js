@@ -20,6 +20,10 @@ function foldChat(f) {
 }
 $('#cbFold').onclick = () => { FX.play('click'); foldChat(true); };
 $('#cbOpen').onclick = () => { FX.play('click'); foldChat(false); };
+// 🍂 warm HUD: ride → rest → emoji stack above the action button with no gaps (user ask 13 Dec)
+if (document.body.classList.contains('warm')) setInterval(() => {
+  let i = 0; for (const id of ['rideBtn', 'restBtn', 'emoBtn']) { const e = $('#' + id); if (!e || e.classList.contains('hidden') || e.classList.contains('nbHide')) continue; const v = 100 + 58 * i++ + 'px'; if (e.style.getPropertyValue('bottom') !== v) e.style.setProperty('bottom', v, 'important'); }
+}, 500);
 // 📱 phones: the chat folds itself after 15 s untouched (it covered the town), and the small right-hand buttons sit behind one ⋯ button
 if (TOUCH_UI) {
   document.body.classList.add('tui');

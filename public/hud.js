@@ -222,10 +222,10 @@ function paintHud() {
   $('#meCareer').textContent = me.career === 'none' ? '🙂 ว่างงาน' : `${c.icon} ${c.name} Lv.${me.lv}`;
   // ring around the portrait: progress to the next job level
   const jx = me.jx, pct = !jx ? 0 : jx.max ? 100 : Math.min(100, jx.cur / jx.need * 100);
-  $('#jx').classList.toggle('hidden', !jx && !document.body.classList.contains('farm'));   // 🌾 farm HUD: the EXP bar always sits under health (empty until a job)
-  if (!jx) { $('#jxL').textContent = document.body.classList.contains('farm') ? '' : 'EXP'; $('#jxV').textContent = 'ยังไม่มีอาชีพ'; $('#jxU').style.width = '0%'; }
+  $('#jx').classList.toggle('hidden', !jx && !document.body.classList.contains('farm') && !document.body.classList.contains('warm'));   // 🍂 warm: long 'EXP อาชีพ' bar always shown (user ask 13 Dec)   // 🌾 farm HUD: the EXP bar always sits under health (empty until a job)
+  if (!jx) { $('#jxL').textContent = document.body.classList.contains('farm') ? '' : document.body.classList.contains('warm') ? 'EXP อาชีพ' : 'EXP'; $('#jxV').textContent = 'ยังไม่มีอาชีพ'; $('#jxU').style.width = '0%'; }
   if (jx) {
-    $('#jxL').textContent = `${document.body.classList.contains('farm') ? '' : 'EXP '}${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
+    $('#jxL').textContent = `${document.body.classList.contains('farm') ? '' : document.body.classList.contains('warm') ? 'EXP อาชีพ · ' : 'EXP '}${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
     $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ · ${pct.toFixed(1)}%` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
     $('#jxU').style.width = pct + '%';
     { const pj = window.__jxP, k = me.career; if (pj && pj.k === k && !jx.max) { const d = jx.L === pj.L ? jx.cur - pj.cur : 0; const p0 = d > 0.004 && P.get(myId); if (p0) FX.float(p0.x, p0.y - 1.3, `+${d < 1 ? d.toFixed(2) : d.toFixed(1)} EXP`, '#9be7ff', .5); } window.__jxP = { k, L: jx.L, cur: jx.cur }; }   // ⭐ show the EXP each action gave
@@ -250,7 +250,7 @@ function paintHud() {
   $('#statusBox').classList.toggle('hidden', !chips.length); guestBar(!!me?.guest);
   { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
   paintPortrait(); $('#phoneBtn').classList.toggle('has', (me.mailN || 0) > 0 || (me.bills || []).length > 0 || achTodo().length > 0 || chatNew());
-  const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : chips.join('') + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>';   // 📋 tap to fold the status chips (they cover the map on phones)
+  const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : (() => { const bad = c => /chip (bad|warnc)/.test(c), up = chips.filter(c => !bad(c)), dn = chips.filter(bad); return (up.length ? `<div class="bfRow"><b class="bfT">${tr('บัพ')}</b>${up.join('')}</div>` : '') + (dn.length ? `<div class="bfRow dn"><b class="bfT">${tr('ดีบัพ')}</b>${dn.join('')}</div>` : ''); })() + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>';   // ✨ buffs row, 💢 debuffs row (user ask 13 Dec)   // 📋 tap to fold the status chips (they cover the map on phones)
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
   if (!nbCount) { const m = $('#meMoney'); m.textContent = me.monInf ? '∞' : kNum(me.money); m.title = Math.round(me.money).toLocaleString('en-US') + ' LC'; } { const g = $('#meGems'); g.textContent = me.gemInf ? '∞' : kNum(me.gems); g.title = (me.gems || 0).toLocaleString('en-US') + ' 💎'; }

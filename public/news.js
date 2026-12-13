@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-13buff', d: '13 ธ.ค.', items: ['🍗😊 หลอดความอิ่มกับความสุขกลับมา + หลอดยาว "EXP อาชีพ" ในกรอบสถานะ', '✨ ใต้กรอบสถานะแยกแถวบัพ (เขียว) กับดีบัพ (แดง)', '🛵 ปุ่มขี่รถ พัก อิโมจิ เรียงอยู่เหนือปุ่มใหญ่ · กรอบทุกอันขอบมนขึ้น'] },
   { v: '2026-12-13warm', d: '13 ธ.ค.', items: ['🍂 หน้าจอใหม่โทนอุ่นเอิร์ธโทน สไตล์พิกเซล: น้ำตาลดิน ปุ่มส้มอิฐ พื้นทราย ทั้ง HUD และทุกหน้าต่าง'] },
   { v: '2026-12-13nowood', d: '13 ธ.ค.', items: ['🪵 เอาธีมไม้ออก กลับเป็นหน้าจอแบบเรียบ ดูสะอาดตา'] },
   { v: '2026-12-13press', d: '13 ธ.ค.', items: ['👆 ปุ่มยุบลงทันทีที่แตะ รู้สึกกดติดไวขึ้น'] },
