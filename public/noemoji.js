@@ -7,7 +7,8 @@
   addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); }, true);
   const RE = /(?:(?![©®™])\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}️‍⃣])+ ?/gu;
   const QUICK = /[←-⯿\u{1F000}-\u{1FAFF}️‍⃣〰〽㊗㊙]/u;   // cheap pre-check
-  const strip = s => (typeof s === 'string' && QUICK.test(s)) ? s.replace(RE, '').replace(/^\s+$/, '') : s;
+  const KEEP = true;   // 😀 emoji back (user ask 13 Dec): nothing is stripped any more; emoji that have a drawn icon still become that picture
+  const strip = s => KEEP ? s : (typeof s === 'string' && QUICK.test(s)) ? s.replace(RE, '').replace(/^\s+$/, '') : s;
   window.noEmoji = strip;
 
   // canvas: what is drawn or measured never has emoji (an emoji-only label draws nothing)

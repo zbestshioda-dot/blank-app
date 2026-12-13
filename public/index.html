@@ -30,7 +30,7 @@
 <link rel="preload" as="image" href="assets/ui/load_v.webp?v=2" media="(max-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/ui/load_h.webp?v=2" media="(min-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/ui/load_logo.webp?v=1">
 </head>
 <body class="warm">
-<script src="noemoji.js?v=8"></script>
+<script src="noemoji.js?v=9"></script>
 <canvas id="cv"></canvas>
 <button id="eyeBtn" type="button" title="ซ่อนหน้าจอ เหลือแค่ปุ่มเดินกับปุ่มใช้งาน">👁️</button>
 <button id="keyHint" type="button">⌨️ คีย์ลัด <kbd>H</kbd></button>
@@ -81,7 +81,7 @@
   <!-- notifications: action results (toasts) on top, chat/system lines under them; the column sits under the status card -->
   <div id="feed"><div id="toasts"></div><div id="log"></div>
     <div id="chatBox"><button type="button" id="cbResize" title="ลากขยายกล่องแชท">⤢</button>
-      <div class="cbHead"><span id="cbGrip" title="ลากเพื่อย้ายหน้าต่างแชท · แตะสองครั้งเพื่อคืนที่เดิม">⠿</span><button id="cbFold" title="หุบ/ขยายแชท">‹</button><button data-ct="all" class="on">รวม</button><button data-ct="world">โลก</button><button data-ct="near">ใกล้</button><button data-ct="gang" class="gangT">แก๊ง</button><button data-ct="sys">ระบบ</button><span id="cbOn" title="ผู้เล่นออนไลน์ตอนนี้ · แตะดูรายชื่อ"></span></div>
+      <div class="cbHead"><span id="cbGrip" title="ลากเพื่อย้ายหน้าต่างแชท · แตะสองครั้งเพื่อคืนที่เดิม">⠿</span><button id="cbFold" title="หุบ/ขยายแชท">‹ หุบ</button><button data-ct="all" class="on">รวม</button><button data-ct="world">โลก</button><button data-ct="near">ใกล้</button><button data-ct="gang" class="gangT">แก๊ง</button><button data-ct="sys">ระบบ</button><span id="cbOn" title="ผู้เล่นออนไลน์ตอนนี้ · แตะดูรายชื่อ"></span></div>
       <div id="cbMsgs"></div>
       <form id="cbForm" autocomplete="off"><input id="cbIn" maxlength="120" placeholder="แตะเพื่อพิมพ์ · แชทโลก (ทุกคนในเมืองเห็น)"><button type="submit" class="primary">ส่ง</button></form>
     </div>

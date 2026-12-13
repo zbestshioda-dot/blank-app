@@ -189,7 +189,7 @@ function jailList() {
 // ✋ drag a floating button anywhere (spot remembered per button); a real drag doesn't count as a tap
 // 🔒 HUD lock (⚙️ settings, on unless the player turns it off): floating buttons stay where they are
 function hudLocked() { try { return localStorage.getItem('lt_hudlock') !== '0'; } catch { return true; } }
-function makeDrag(e, key) {
+function makeDrag(e, key, free) {   // free: drags even while the HUD lock is on (👁️ 👑 🔥, user ask 13 Dec)
   if (!e || e._drag) return; e._drag = 1;
   let drag = null; e._moved = false;
   const put = (x, y) => { if (e._keepW && !e.style.width && e.offsetWidth) e.style.setProperty('width', e.offsetWidth + 'px', 'important'); x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); for (const [k, v] of Object.entries({ left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' })) e.style.setProperty(k, v, 'important'); return [x, y]; };   // (important: beats the phone layout's fixed top/right)
@@ -198,13 +198,13 @@ function makeDrag(e, key) {
   e._fit = () => { if (e.style.left && e.offsetWidth) put(parseFloat(e.style.left), parseFloat(e.style.top)); };   // pull back on screen (text grew, screen turned, was hidden when loaded)
   addEventListener('resize', e._fit);
   e.addEventListener('pointerdown', ev => { const r = e.getBoundingClientRect(); drag = [ev.clientX - r.left, ev.clientY - r.top, ev.clientX, ev.clientY]; e._moved = false; try { e.setPointerCapture(ev.pointerId); } catch { } });
-  e.addEventListener('pointermove', ev => { if (!drag || hudLocked()) return; if (!e._moved && Math.hypot(ev.clientX - drag[2], ev.clientY - drag[3]) < 6) return; e._moved = true; const p = put(ev.clientX - drag[0], ev.clientY - drag[1]); try { localStorage.setItem(key, JSON.stringify(p)); } catch { } });
+  e.addEventListener('pointermove', ev => { if (!drag || (!free && hudLocked())) return; if (!e._moved && Math.hypot(ev.clientX - drag[2], ev.clientY - drag[3]) < 6) return; e._moved = true; const p = put(ev.clientX - drag[0], ev.clientY - drag[1]); try { localStorage.setItem(key, JSON.stringify(p)); } catch { } });
   e.addEventListener('pointerup', () => { drag = null; }); e.addEventListener('pointercancel', () => { drag = null; });
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }
 makeDrag(document.getElementById('misChip'), 'lt_mis');   // 🔵 quest chip + 📢 event bar: drag them out of the way
 try { localStorage.removeItem('lt_evbar'); } catch { }   // 📢 event bar is a top ticker now (no dragging)
-{ const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye');
+{ const e = document.getElementById('eyeBtn'); makeDrag(e, 'lt_eye', 1);
   if (e) e.onclick = () => {   // 2 states (user-set 12 Dec): hide every button ↔ show everything; hidden = the eye gets a red slash
     const b = document.body.classList, hide = !b.contains('photo');
     b.toggle('noHud', hide); b.toggle('photo', hide); e.classList.toggle('off', hide);

@@ -45,7 +45,7 @@ let nbCount = null, nbMoneyLast = null, nbMoneyPrev = null;
 const kNum = n => { n = Math.round(n || 0); const a = Math.abs(n), f = (v, u) => +(v).toFixed(v < 10 ? 2 : v < 100 ? 1 : 0) + u; return a < 1000 ? String(n) : a < 999500 ? f(n / 1e3, 'k') : a < 999.5e6 ? f(n / 1e6, 'M') : f(n / 1e9, 'B'); };
 function nbMoneyUp(from) {
   const el = $('#meMoney'), t0 = performance.now(); nbCount = 1;
-  const tick = () => { const k = Math.min(1, (performance.now() - t0) / 1000), to = Math.round(me.money); el.textContent = kNum(from + (to - from) * k); el.classList.toggle('nbUp', k < 1); if (k < 1) requestAnimationFrame(tick); else nbCount = null; };
+  const tick = () => { const k = Math.min(1, (performance.now() - t0) / 1000), to = Math.round(me.money); el.textContent = Math.round(from + (to - from) * k).toLocaleString('en-US'); el.classList.toggle('nbUp', k < 1); if (k < 1) requestAnimationFrame(tick); else nbCount = null; };
   tick();
 }
 function nbStepCard(i) {
@@ -253,7 +253,7 @@ function paintHud() {
   const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : (() => { const bad = c => /chip (bad|warnc)/.test(c), up = chips.filter(c => !bad(c)), dn = chips.filter(bad); return (up.length ? `<div class="bfRow"><b class="bfT">${tr('บัพ')}</b>${up.join('')}</div>` : '') + (dn.length ? `<div class="bfRow dn"><b class="bfT">${tr('ดีบัพ')}</b>${dn.join('')}</div>` : ''); })() + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>';   // ✨ buffs row, 💢 debuffs row (user ask 13 Dec)   // 📋 tap to fold the status chips (they cover the map on phones)
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
-  if (!nbCount) { const m = $('#meMoney'); m.textContent = me.monInf ? '∞' : kNum(me.money); m.title = Math.round(me.money).toLocaleString('en-US') + ' LC'; } { const g = $('#meGems'); g.textContent = me.gemInf ? '∞' : kNum(me.gems); g.title = (me.gems || 0).toLocaleString('en-US') + ' 💎'; }
+  if (!nbCount) { const m = $('#meMoney'); m.textContent = me.monInf ? '∞' : Math.floor(me.money).toLocaleString('en-US'); /* full amount, not 1K (user ask 13 Dec) */ m.title = Math.round(me.money).toLocaleString('en-US') + ' LC'; } { const g = $('#meGems'); g.textContent = me.gemInf ? '∞' : kNum(me.gems); g.title = (me.gems || 0).toLocaleString('en-US') + ' 💎'; }
   const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.title = d === 3 ? 'เควสต์ครบแล้ว' : `เควสต์ ${d}/3`; ql.classList.toggle('done', d === 3); ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();

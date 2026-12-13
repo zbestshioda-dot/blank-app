@@ -18,6 +18,7 @@ const VEH = {
   bus:    { faceR: 1, side: 'v_bus_side', front: 'v_bus_front', back: 'v_bus_back', len: 3.8, v: 2.4, deep: 1.7 },
 };
 const FLEET = [['bus', 'red', 'taxi', 'blue', 'yellow', 'police', 'red', 'taxi', 'bus', 'blue', 'yellow', 'taxi', 'red', 'blue'], ['taxi', 'red', 'blue'], ['yellow', 'red', 'blue']];
+const NO_TRAFFIC = true;   // 🚗 NPC cars off the roads (user ask 13 Dec); taxis you call, ambulances and players' own rides still drive
 let traffic = [], trafT = 0, taxiFx = null;   // taxiFx: the cab you called, driving up to you / away after the drop
 const routeLen = r => r.reduce((t, a, i) => { const b = r[(i + 1) % r.length]; return t + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0);
 function routePos(r, d) {                     // point and heading at distance d along a closed route

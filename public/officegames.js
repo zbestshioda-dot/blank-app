@@ -15,9 +15,9 @@ function mgStop() { clearInterval(MG.timer); MG.timer = 0; MG.cur = null; if (JG
 function mgClose() { mgStop(); $('#mg').classList.add('hidden'); }
 $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
-{ const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god'); }   // 👑 its own floating button under the chat, drag it anywhere
+{ const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god', 1); }   // 👑 its own floating button under the chat, drag it anywhere
 { const fb = document.createElement('button'); fb.id = 'flyBtn'; fb.className = 'round sm hidden'; fb.title = 'บิน (แอดมิน)'; fb.innerHTML = '<span>🔥</span><small>บิน</small>';
-  fb.style.cssText = 'position:fixed;right:19px;bottom:274px;width:50px;height:50px;z-index:30'; document.body.appendChild(fb); makeDrag(fb, 'lt_fly');
+  fb.style.cssText = 'position:fixed;right:19px;bottom:274px;width:50px;height:50px;z-index:30'; document.body.appendChild(fb); makeDrag(fb, 'lt_fly', 1);
   fb.onclick = () => { FX.play('click'); send({ t: 'god', op: 'fly' }); }; }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (ghqHere() || r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
