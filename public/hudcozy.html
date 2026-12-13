@@ -34,17 +34,17 @@ button:focus-visible { outline: var(--p) dashed var(--ink); outline-offset: calc
     0 calc(var(--p) * 4) 0 0 rgba(59, 36, 24, .35) }
 .px::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset var(--p) var(--p) 0 0 #fff, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 0 var(--cream-dk) }
 /* round wooden button: a disc built from stepped pixels (clip-path), cream face */
-.rb { position: relative; width: calc(var(--p) * 18); height: calc(var(--p) * 18); display: grid; place-items: center; background: var(--wood-dk);
+.rb { position: relative; width: calc(var(--p) * 22); height: calc(var(--p) * 22); display: grid; place-items: center; background: var(--wood-dk);
   clip-path: polygon(30% 0, 70% 0, 70% 6%, 85% 6%, 85% 15%, 94% 15%, 94% 30%, 100% 30%, 100% 70%, 94% 70%, 94% 85%, 85% 85%, 85% 94%, 70% 94%, 70% 100%, 30% 100%, 30% 94%, 15% 94%, 15% 85%, 6% 85%, 6% 70%, 0 70%, 0 30%, 6% 30%, 6% 15%, 15% 15%, 15% 6%, 30% 6%) }
 .rb::before { content: ''; position: absolute; inset: calc(var(--p) * 2); background: var(--cream); clip-path: inherit; box-shadow: inset 0 calc(var(--p) * -2) 0 0 var(--cream-dk) }
 .rb img { position: relative; width: 62%; height: 62%; filter: drop-shadow(0 var(--p) 0 rgba(59, 36, 24, .45)) }
 .wrap-rb { display: grid; justify-items: center; gap: var(--p); filter: drop-shadow(0 calc(var(--p) * 2) 0 rgba(59, 36, 24, .35)) }
 .wrap-rb:active .rb { transform: translateY(var(--p)) }
-.badge { position: absolute; right: calc(var(--p) * -3); top: calc(var(--p) * -1); min-width: calc(var(--p) * 7); padding: 0 var(--p);
-  height: calc(var(--p) * 7); display: grid; place-items: center; background: var(--hp); color: #fff; font: 700 calc(var(--p) * 4.5)/1 'Pixelify', monospace; box-shadow: 0 0 0 var(--p) var(--wood-dk) }
+.badge { position: absolute; right: calc(var(--p) * -3); top: calc(var(--p) * -1); min-width: calc(var(--p) * 8); padding: 0 var(--p);
+  height: calc(var(--p) * 8); display: grid; place-items: center; background: var(--hp); color: #fff; font: 700 calc(var(--p) * 5.5)/1 'Pixelify', monospace; box-shadow: 0 0 0 var(--p) var(--wood-dk) }
 .dot { position: absolute; right: 0; top: 0; width: calc(var(--p) * 5); height: calc(var(--p) * 5); background: var(--hp); box-shadow: 0 0 0 var(--p) #fff, 0 0 0 calc(var(--p) * 2) var(--wood-dk);
   animation: pulse 1.2s steps(2, jump-none) infinite }
-.cap { font-size: calc(var(--p) * 4.2); font-weight: 700; color: var(--cream); white-space: nowrap; line-height: 1.15;
+.cap { font-size: calc(var(--p) * 5.4); font-weight: 700; color: var(--cream); white-space: nowrap; line-height: 1.15;
   text-shadow: var(--p) 0 0 var(--wood-dk), calc(var(--p) * -1) 0 0 var(--wood-dk), 0 var(--p) 0 var(--wood-dk), 0 calc(var(--p) * -1) 0 var(--wood-dk) }
 @keyframes pulse { 50% { transform: scale(.7) } }
 @keyframes blink { 50% { opacity: .45 } }
@@ -64,71 +64,73 @@ button:focus-visible { outline: var(--p) dashed var(--ink); outline-offset: calc
 .pf .ph i.face { display: block; width: 100%; height: 100%; background: url(assets/pax99.webp) 0 0 / 1200% 100% no-repeat }
 .pf .lv { position: absolute; left: calc(var(--p) * -3); bottom: calc(var(--p) * -3); width: calc(var(--p) * 11); height: calc(var(--p) * 11); display: grid; place-items: center;
   background: var(--sun); box-shadow: 0 0 0 var(--p) var(--wood-dk); font: 700 calc(var(--p) * 5)/1 'Pixelify', monospace }
-.pf .name { margin-top: calc(var(--p) * 4); padding: var(--p) calc(var(--p) * 3); font-size: calc(var(--p) * 5); font-weight: 700; max-width: calc(var(--p) * 40); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.vit { display: grid; grid-template-columns: calc(var(--p) * 8) calc(var(--p) * 44) auto; gap: calc(var(--p) * 1.5) calc(var(--p) * 2); align-items: center; padding-top: var(--p) }
-.vit > img { width: calc(var(--p) * 8); height: calc(var(--p) * 8); filter: drop-shadow(0 var(--p) 0 rgba(59, 36, 24, .5)) }
-.meter { height: calc(var(--p) * 6); background: var(--wood-dk); padding: var(--p); position: relative; box-shadow: 0 var(--p) 0 0 rgba(59, 36, 24, .35) }
+.pf .name { margin-top: calc(var(--p) * 4); padding: var(--p) calc(var(--p) * 3); font-size: calc(var(--p) * 6.2); font-weight: 700; max-width: calc(var(--p) * 40); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.vit { display: grid; grid-template-columns: calc(var(--p) * 9) calc(var(--p) * 40) auto; gap: calc(var(--p) * 1.5) calc(var(--p) * 2); align-items: center; padding-top: var(--p) }
+.vit > img { width: calc(var(--p) * 9); height: calc(var(--p) * 9); filter: drop-shadow(0 var(--p) 0 rgba(59, 36, 24, .5)) }
+.meter { height: calc(var(--p) * 7); background: var(--wood-dk); padding: var(--p); position: relative; box-shadow: 0 var(--p) 0 0 rgba(59, 36, 24, .35) }
 .meter > i { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--c); box-shadow: inset 0 var(--p) 0 0 rgba(255, 255, 255, .45), inset 0 calc(var(--p) * -1) 0 0 var(--cd); transition: width 320ms steps(5, end) }
 .meter::after { content: ''; position: absolute; inset: var(--p); background: repeating-linear-gradient(90deg, transparent 0 calc(10% - var(--p)), rgba(91, 54, 34, .55) calc(10% - var(--p)) 10%) }
 .meter.hp { --c: var(--hp); --cd: var(--hp-dk) } .meter.en { --c: var(--mint); --cd: var(--mint-dk) } .meter.fu { --c: var(--sun); --cd: var(--sun-dk) }
 .meter.low > i { animation: blink 800ms steps(2, jump-none) infinite }
-.vit b { font: 700 calc(var(--p) * 4.5)/1 'Pixelify', monospace; color: var(--cream); font-variant-numeric: tabular-nums; min-width: 4ch;
+.vit b { font: 700 calc(var(--p) * 5.6)/1 'Pixelify', monospace; color: var(--cream); font-variant-numeric: tabular-nums; min-width: 4ch;
   text-shadow: var(--p) 0 0 var(--wood-dk), calc(var(--p) * -1) 0 0 var(--wood-dk), 0 var(--p) 0 var(--wood-dk), 0 calc(var(--p) * -1) 0 var(--wood-dk) }
 .job { grid-column: 1 / -1; margin-top: calc(var(--p) * 3); display: grid !important; grid-template-columns: auto 1fr; gap: calc(var(--p) * 2); align-items: center; padding: var(--p) calc(var(--p) * 2) var(--p) var(--p) }
 .job img { width: calc(var(--p) * 8); height: calc(var(--p) * 8) }
-.job .t { font-size: calc(var(--p) * 4.2); font-weight: 700; display: flex; justify-content: space-between; gap: calc(var(--p) * 2) }
+.job .t { font-size: calc(var(--p) * 5.4); font-weight: 700; display: flex; justify-content: space-between; gap: calc(var(--p) * 2) }
 .job .t small { font-weight: 400; color: var(--wood) }
-.xp { display: block; height: calc(var(--p) * 3); background: var(--cream-dk); margin-top: var(--p) }
+.xp { display: block; height: calc(var(--p) * 4); background: var(--cream-dk); margin-top: var(--p) }
 .xp > i { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--sky); box-shadow: inset 0 calc(var(--p) * -1) 0 0 var(--sky-dk) }
 
 /* ---------- ClockAndCoins — top-right ---------- */
 .top-r { top: var(--e); right: var(--e); display: grid; justify-items: end; gap: calc(var(--p) * 5) }
 .clock { display: grid; grid-template-columns: auto auto; gap: 0 calc(var(--p) * 3); align-items: center; padding: calc(var(--p) * 2) calc(var(--p) * 4) calc(var(--p) * 2) calc(var(--p) * 2) }
 .clock img { grid-row: span 2; width: calc(var(--p) * 13); height: calc(var(--p) * 13) }
-.clock time { font: 700 calc(var(--p) * 8)/1 'Pixelify', monospace; font-variant-numeric: tabular-nums; text-align: right }
+.clock time { font: 700 calc(var(--p) * 9.5)/1 'Pixelify', monospace; font-variant-numeric: tabular-nums; text-align: right }
 .clock time .c { animation: blink 1s steps(2, jump-none) infinite }
-.clock small { font-size: calc(var(--p) * 4); color: var(--wood); text-align: right }
+.clock small { font-size: calc(var(--p) * 5.2); color: var(--wood); text-align: right }
 .money { display: flex; gap: calc(var(--p) * 3) }
 .money .m { display: flex; align-items: center; gap: calc(var(--p) * 1.5); padding: var(--p) calc(var(--p) * 2) var(--p) var(--p) }
-.money img { width: calc(var(--p) * 8); height: calc(var(--p) * 8) }
-.money b { font: 700 calc(var(--p) * 5)/1 'Pixelify', monospace; font-variant-numeric: tabular-nums }
-.money .plus { width: calc(var(--p) * 8); height: calc(var(--p) * 8); display: grid; place-items: center; background: var(--mint); font: 700 calc(var(--p) * 6)/1 'Pixelify', monospace;
+.money img { width: calc(var(--p) * 9); height: calc(var(--p) * 9) }
+.money b { font: 700 calc(var(--p) * 6.2)/1 'Pixelify', monospace; font-variant-numeric: tabular-nums }
+.money .plus { width: calc(var(--p) * 11); height: calc(var(--p) * 11); display: grid; place-items: center; background: var(--mint); font: 700 calc(var(--p) * 6)/1 'Pixelify', monospace;
   box-shadow: 0 0 0 var(--p) var(--wood-dk), 0 calc(var(--p) * 2) 0 var(--p) rgba(59, 36, 24, .35); margin-left: var(--p) }
 .money .plus:active { transform: translateY(var(--p)) }
 .m.bump img { animation: bump 300ms steps(3, end) } @keyframes bump { 50% { transform: translateY(calc(var(--p) * -3)) } }
 
 /* ---------- QuestRail — right edge, under the money ---------- */
-.rail { right: var(--e); top: calc(var(--e) + var(--p) * 44); display: grid; gap: calc(var(--p) * 3); justify-items: center }
+.rail { right: var(--e); top: calc(var(--e) + var(--p) * 50); }
+@media (max-height: 760px) { .rail { grid-auto-flow: column; top: calc(var(--e) + var(--p) * 48) } }
+.rail { display: grid; gap: calc(var(--p) * 3); justify-items: center }
 
 /* ---------- Dock + Hotbar — bottom-left ---------- */
 .bot-l { left: var(--e); bottom: var(--e); display: grid; gap: calc(var(--p) * 5); justify-items: start }
-.hotbar { display: grid; grid-template-columns: repeat(5, calc(var(--p) * 17)); gap: calc(var(--p) * 2); padding: calc(var(--p) * 2.5); background: var(--wood) }
+.hotbar { display: grid; grid-template-columns: repeat(5, calc(var(--p) * 21)); gap: calc(var(--p) * 2); padding: calc(var(--p) * 2.5); background: var(--wood) }
 .hotbar::after { box-shadow: inset var(--p) var(--p) 0 0 var(--wood-lt), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 0 var(--wood-dk) }
-.slot { width: calc(var(--p) * 17); height: calc(var(--p) * 17); background: var(--cream); display: grid; place-items: center;
+.slot { width: calc(var(--p) * 21); height: calc(var(--p) * 21); background: var(--cream); display: grid; place-items: center;
   box-shadow: inset var(--p) var(--p) 0 0 var(--cream-dk), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 0 #fff; transition: transform 160ms steps(2, end) }
-.slot img { width: calc(var(--p) * 12); height: calc(var(--p) * 12); filter: drop-shadow(0 var(--p) 0 rgba(59, 36, 24, .4)) }
-.slot kbd { position: absolute; left: var(--p); top: 0; font: 700 calc(var(--p) * 3.5) 'Pixelify', monospace; color: var(--wood) }
+.slot img { width: calc(var(--p) * 15); height: calc(var(--p) * 15); filter: drop-shadow(0 var(--p) 0 rgba(59, 36, 24, .4)) }
+.slot kbd { position: absolute; left: var(--p); top: 0; font: 700 calc(var(--p) * 4.5) 'Pixelify', monospace; color: var(--wood) }
 .slot.on { background: #FFF1C9; box-shadow: 0 0 0 var(--p) var(--sun), inset var(--p) var(--p) 0 0 #fff } .slot:active { transform: translateY(var(--p)) }
 .dock { display: flex; gap: calc(var(--p) * 3) }
 
 /* ---------- ActionCluster — bottom-right ---------- */
-.bot-r { right: var(--e); bottom: var(--e); width: calc(var(--p) * 64); height: calc(var(--p) * 50) }
-.act { position: absolute; right: 0; bottom: 0; width: calc(var(--p) * 44); height: calc(var(--p) * 44); filter: drop-shadow(0 calc(var(--p) * 3) 0 rgba(59, 36, 24, .4)) }
+.bot-r { right: var(--e); bottom: var(--e); width: calc(var(--p) * 60); height: calc(var(--p) * 80) }   /* ride sits up-left of the action button, clear of the hotbar */
+.act { position: absolute; right: 0; bottom: 0; width: calc(var(--p) * 50); height: calc(var(--p) * 50); filter: drop-shadow(0 calc(var(--p) * 3) 0 rgba(59, 36, 24, .4)) }
 .act .rb { width: 100%; height: 100% }
 .act .rb::before { inset: calc(var(--p) * 3); background: var(--sun); box-shadow: inset 0 calc(var(--p) * -3) 0 0 var(--sun-dk), inset 0 calc(var(--p) * 3) 0 0 #FCE3A6 }
 .act .rb img { width: 44%; height: 44%; margin-top: calc(var(--p) * -6) }
-.act .cap { position: absolute; left: 50%; bottom: calc(var(--p) * 8); transform: translateX(-50%); font-size: calc(var(--p) * 4.4) }
+.act .cap { position: absolute; left: 50%; bottom: calc(var(--p) * 8); transform: translateX(-50%); font-size: calc(var(--p) * 5.2) }
 .act:active { transform: translateY(var(--p)) }
 .act.hint .rb::before { animation: glow 1.4s steps(2, jump-none) infinite } @keyframes glow { 50% { background: #FFE39A } }
-.ride { position: absolute; left: 0; bottom: 0 }
+.ride { position: absolute; left: 0; top: 0 }
 .ride.on .rb::before { background: var(--mint) }
 
 /* ---------- toast + hide tab ---------- */
-#toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + var(--p) * 62); transform: translateX(-50%); z-index: 12; padding: calc(var(--p) * 2) calc(var(--p) * 4);
+#toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + var(--p) * 70); transform: translateX(-50%); z-index: 12; padding: calc(var(--p) * 2) calc(var(--p) * 4);
   font-size: calc(var(--p) * 5); opacity: 0; transition: opacity 300ms steps(3, end); pointer-events: none; white-space: nowrap }
 #toast.on { opacity: 1 }
-#hudTab { position: fixed; z-index: 11; left: 50%; top: calc(env(safe-area-inset-top) + var(--p) * 4); transform: translateX(-50%); padding: var(--p) calc(var(--p) * 3); font: 700 calc(var(--p) * 4) 'Pixelify', 'ItimUI', monospace }
-@media (max-width: 440px) { #hudTab { left: var(--e); top: auto; bottom: calc(env(safe-area-inset-bottom) + var(--p) * 75); transform: none } }
+#hudTab { position: fixed; z-index: 11; left: 50%; top: calc(env(safe-area-inset-top) + var(--p) * 4); transform: translateX(-50%); padding: calc(var(--p) * 2) calc(var(--p) * 4); font: 700 calc(var(--p) * 5) 'Pixelify', 'ItimUI', monospace }
+@media (max-width: 440px) { #hudTab { left: var(--e); top: auto; bottom: calc(env(safe-area-inset-bottom) + var(--p) * 92); transform: none } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 </style>
 </head>
