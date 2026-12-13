@@ -295,7 +295,7 @@ function groundChunk(A, cx, cy) {
       for (let ty = ty0; ty < ty0 + GCH; ty++) for (let tx = tx0; tx < tx0 + GCH; tx++) {
         if (tx >= A.x && tx < A.x + A.w && ty >= A.y && ty < A.y + A.h) continue;
         const ch = G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
-        if (ch !== 'w') drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);
+        if (ch !== 'w' && !(ch !== 's' && A.kind === 'map' && !A.yard && !A.gyard && tex('g_cliff', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS))) drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);   // 🪨 past the map's edge: rock cliffs (12 Dec)
       }
     let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
     if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
@@ -356,7 +356,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
   if (hk === 'void') { ctx.fillStyle = '#1d1a22'; ctx.fillRect(px, py, S, S); return; }
   if (hk) ch = '#';
   switch (ch) {
-    case 'm': if (tex('g_dirt', tx, ty, px, py)) return;   // 🟫 farm lot: dirt (falls back to the lawn until the atlas has it)
+    case 'm': if (tex('g_dirt', tx, ty, px, py)) return;   // 🟫 dirt: the winding park paths + the ranch's pig yard (falls back to the lawn until the atlas has it)
     case '.': {   // one lawn under everything; clover / dots / flowers sit on it as soft patches (no tile squares)
       tex('g_grass', tx, ty, px, py); const v = hash(tx, ty);
       const o = ch === 'm' ? (v < .7 ? 'g_grass3' : v < .85 ? 'g_grass_dots' : '') : v < .1 ? 'g_grass_dots' : v < .16 ? 'g_grass_flowers' : v < .3 ? 'g_grass3' : '';

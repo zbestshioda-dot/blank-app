@@ -83,7 +83,7 @@ function edgeCanvas(kind) {
 // worked out once per map: the edges and curves used the raw map letter, so a post on a path left a square hole in its edge
 const GAT = new Map(); let gatMap = null;
 function gAt(x, y) { if (gatMap !== G.map) { gatMap = G.map; GAT.clear(); } const k = y * 4096 + x; let v = GAT.get(k); if (v === undefined) { v = groundCh(tileAt(x, y), x, y); GAT.set(k, v); } return v; }
-const PAVE_TEX = { c: 'g_cobble', k: 'g_terracotta', m: 'g_dirt' };   // m = farm lot: packed dirt (12 Dec)
+const PAVE_TEX = { c: 'g_cobble', k: 'g_terracotta', m: 'g_dirt' };   // m = dirt: park paths, pig yard (12 Dec)
 const sandBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (MAT(gAt(x + a, y + b)) === 'sand') return true; return false; };   // stones by the beach: curved, no fringes
 const lone = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (PAVE_TEX[gAt(x + a, y + b)] && !sandBy(x + a, y + b)) return true; return false; };   // a lawn square touching fringed stones: no stone curve over it   // (not ',' pavements: they line roads, kept straight)
 function sandPass(A, tx0, ty0, c) {
@@ -335,9 +335,7 @@ function bigDeco(tx, ty, px, py) {
   if (!lawnOpen(tx, ty)) return;
   const v = hash(tx * 31 + 7, ty * 29 + 3); if (v > .03) return;   // ~3% of open lawn squares
   const t = q(9), x = px + S * (.35 + .3 * q(10)), y = py + S * (.55 + .25 * q(11));
-  if (t < .22) decoSpr('stump', x, y, .82);
-  else if (t < .42) drawLog(x, y - S * .12, S * (.7 + .2 * q(12)), S * (.13 + .03 * q(13)), q(14) < .5);
-  else if (t < .6) drawMound(x, y, S * (.26 + .08 * q(15)), q);
+  if (t < .6) return;   // stumps, logs and dirt mounds taken out (user 12 Dec)
   else if (t < .74) decoSpr('rock', x, y, .55);
   else if (t < .88) decoSpr(q(16) < .5 ? 'bush2' : 'bush', x, y, .8);
   else decoSpr('o_grass', x, y, 1.1);

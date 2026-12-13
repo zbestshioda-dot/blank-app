@@ -22,10 +22,11 @@ def wrap(t):   # seamless at a 96px period: edges come from the half-shifted cop
     r = np.minimum(np.arange(96), 95 - np.arange(96)) / 47.5; m = np.clip(np.minimum.outer(r, r) * 1.6, 0, 1)[..., None]
     return Image.fromarray((a * m + b * (1 - m)).astype('uint8')).convert('RGBA')
 TEX = {'g_grass': (0, 0, 0), 'g_grass3': (0, 2, 0), 'g_grass_dots': (0, 1, 1), 'g_grass_flowers': (0, 3, 1),
-       'g_cobble': (2, 0, 0), 'g_terracotta': (2, 3, 0), 'g_sidewalk': (2, 2, 0), 'g_planks': (3, 0, 0), 'g_water': (5, 0, 0), 'g_dirt': (1, 1, 0)}
+       'g_cobble': (2, 0, 0), 'g_terracotta': (2, 3, 0), 'g_sidewalk': (2, 2, 0), 'g_planks': (3, 0, 0), 'g_water': (5, 0, 0), 'g_dirt': (1, 1, 0), 'g_cliff': (4, 2, 0), 'g_sand': (1, 0, 1)}
 if 'g_water' not in J['sprites']:   # new: a strip under the atlas
     H = im.height; big = Image.new('RGBA', (im.width, H + 98)); big.paste(im, (0, 0)); im = big; J['sprites']['g_water'] = [0, H + 1, 96, 96]
-if 'g_dirt' not in J['sprites']: J['sprites']['g_dirt'] = [98, J['sprites']['g_water'][1], 96, 96]   # 🟫 farm lots, next to water in the strip
+if 'g_dirt' not in J['sprites']: J['sprites']['g_dirt'] = [98, J['sprites']['g_water'][1], 96, 96]   # 🟫 park paths + the ranch's pig yard, next to water in the strip
+if 'g_cliff' not in J['sprites']: J['sprites']['g_cliff'] = [196, J['sprites']['g_water'][1], 96, 96]   # 🪨 past the map's edge
 for k, (b, c, r) in TEX.items():
     x, y, w, h = J['sprites'][k]; im.paste(wrap(cell(b, c, r)).resize((w, h), Image.LANCZOS), (x, y))
 
