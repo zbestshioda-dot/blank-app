@@ -14,7 +14,12 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'D': ['o_bench', 'o_stonebench', 'o_woodtable', 'x_cafeset', 'o_parasol', 'o_parasol2', 'o_shelter2', 'o_pergola', 'o_rosearch', 'o_wedarch', 'o_noticeboard', 'o_bikerack'],
         'E': ['kiosk', 'cartstall', 'foodtruck', 'icecream', 'o_flowercart', 'vending', 'x_vending', 'o_fountain', 'o_fountain2', 'o_fountain3', 'o_drinkfount', 'o_birdstatue'],
         'G': ['xt_spirit', 'w_lotus', 'w_lotus2', 'w_krathong', 'w_lantern', 'hb_dry', 'hb_fruit', 'hb_clump', 'hb_young', 'hb_leaves', 'hh_house', 'hy_tent'],   # on a blue background (pink lotus)
+        'H': ['i_open', 'o_aboard', 'x_aboard2', 'i_bike', 'o_signpost4', 'rf_gate', 'rf_open_l', 'rf_open_r', 'gate_wood_l', 'gate_wood_r', 'o_mural_sea', 'o_mural_cat'],
+        'I': ['rp_eggs', 'rp_bucket', 'rp_milkcan', 'rp_water', 'rp_mud', 'rp_sign', 'crate', 'barrel', 'br_barrel2', 'x_workbench', 'x_toolbox', 'hy_cooler'],
+        'J': ['hy_chairs', 'hy_jar', 'hy_jar2', 'hy_spirit', 'hy_puddle', 'hy_lantern', 'hy_wreath', 'x_orchids', 'gnome2', 'o_mural_flower'],   # blue background, 10 cells
+        'K': ['tx_bush', 'tx_skull', 'tx_mush', 'tx_puddle', 'tx_cart', 'tx_sign', 'tx_gate', 'tx_tree'],   # blue background, 4x2
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
+ROWS = {'K': 2}
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
 GLOW = {'o_lampball', 'o_lamp', 'o_lantern'}
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
@@ -28,7 +33,7 @@ def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in t
     rgba = clean(rgba, bg, rim=1, hole=0); c = Image.fromarray(rgba); return c.crop(c.getbbox())
 J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
 for key in sys.argv[1:] or ['A']:
-    S = Image.open(os.path.join(R, 'tools', 'sheets', f'props_hud_{key}.jpg')).convert('RGB'); W, H = S.size; cw, ch = W / 4, H / 3
+    S = Image.open(os.path.join(R, 'tools', 'sheets', f'props_hud_{key}.jpg')).convert('RGB'); W, H = S.size; cw, ch = W / 4, H / ROWS.get(key, 3)
     a = np.asarray(S).astype(int); bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), 0)
     for i, name in enumerate(SETS[key]):
         r, c = divmod(i, 4); p = cut(a[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)], bg, name)

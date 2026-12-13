@@ -75,3 +75,39 @@ Row 3: young banana sapling; a few fallen dry banana leaves lying flat; old Thai
 No bright blue anywhere in the objects.
 ```
 | 1 xt_spirit · 2 w_lotus · 3 w_lotus2 · 4 w_krathong · 5 w_lantern · 6 hb_dry · 7 hb_fruit · 8 hb_clump · 9 hb_young · 10 hb_leaves · 11 hh_house · 12 hy_tent |
+
+## ชุด H: ป้าย + ประตูคอก + ภาพวาดผนัง (พื้นแดง)
+```
+Row 1: small hanging wooden "open" sign with a hand icon; chalkboard A-frame sign with a wooden frame; tall chalkboard A-frame menu sign; small bicycle in muted teal.
+Row 2: wooden signpost with four arrow boards and a small potted plant at its foot; double white ranch gate with X braces, closed; single white ranch gate door swung open to the left; single white ranch gate door swung open to the right.
+Row 3: wooden gate post with two rails pointing right; wooden gate post with two rails pointing left; wide painted wall mural of a sunset beach with palm trees on brick; wide painted wall mural of cats playing under a sky with a hot-air balloon on brick.
+No pink or magenta anywhere (the background is magenta-red).
+```
+| 1 i_open · 2 o_aboard · 3 x_aboard2 · 4 i_bike · 5 o_signpost4 · 6 rf_gate · 7 rf_open_l · 8 rf_open_r · 9 gate_wood_l · 10 gate_wood_r · 11 o_mural_sea · 12 o_mural_cat |
+
+## ชุด I: ของฟาร์ม + ถัง + โต๊ะช่าง (พื้นแดง)
+```
+Row 1: woven basket of brown eggs; metal water bucket; metal milk can; long metal water trough with water.
+Row 2: flat brown mud puddle seen from above; wooden ranch sign board on a post; wooden crate; wooden barrel.
+Row 3: second wooden barrel with iron hoops, a little darker; wooden workbench with a vice and tools; dark brick-red rolling tool chest with drawers; teal cool box with a white lid.
+No pink or magenta anywhere (the background is magenta-red).
+```
+| 1 rp_eggs · 2 rp_bucket · 3 rp_milkcan · 4 rp_water · 5 rp_mud · 6 rp_sign · 7 crate · 8 barrel · 9 br_barrel2 · 10 x_workbench · 11 x_toolbox · 12 hy_cooler |
+
+## ชุด J: งานศพ + ของจร (พื้นน้ำเงิน #2a6fdb, 10 ช่อง: แถวล่างมีแค่ 2 ช่องซ้าย)
+```
+Row 1: three folding chairs covered with white cloth, side by side; old brown clay water jar; cracked old clay jar; small red and gold Thai spirit house on a wooden post.
+Row 2: dark muddy water puddle seen from above; hanging paper lantern on a bent bamboo pole; white funeral flower wreath on a wooden stand; low wooden tray with three potted purple orchids.
+Row 3: garden gnome with a green hat holding a small lantern; wide painted wall mural of colourful flowers on brick (red, yellow, orange, purple flowers); (leave the last two cells empty).
+No bright blue anywhere in the objects.
+```
+| 1 hy_chairs · 2 hy_jar · 3 hy_jar2 · 4 hy_spirit · 5 hy_puddle · 6 hy_lantern · 7 hy_wreath · 8 x_orchids · 9 gnome2 · 10 o_mural_flower |
+
+## ชุด K: ป่าพิษ (พื้นน้ำเงิน #2a6fdb, 4 คอลัมน์ x 2 แถว)
+```
+Layout: 4 columns x 2 rows.
+Row 1: dark dead thorny bush; old cracked skull; cluster of glowing toxic mushrooms in muted dusty violet; flat puddle of bubbling toxic green slime seen from above.
+Row 2: broken old wooden mine cart; wooden warning sign with a skull; spooky arch gate of twisted dark wood with a skull and two small green lanterns; twisted dead tree with dusty violet-grey bark.
+No bright blue and no bright purple anywhere in the objects.
+```
+| 1 tx_bush · 2 tx_skull · 3 tx_mush · 4 tx_puddle · 5 tx_cart · 6 tx_sign · 7 tx_gate · 8 tx_tree |
