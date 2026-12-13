@@ -23,7 +23,7 @@ def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in t
     if name in GLOW: gone |= (a[..., 0] - a[..., 1] > 30) & (a[..., 2] - a[..., 1] > -40)   # the lamps' soft glow over the red: pink blend pixels go
     rgba = np.dstack([a, np.where(gone, 0, 255)]).astype(np.uint8)
     op = rgba[..., 3] > 0; lab, n = ndimage.label(ndimage.binary_dilation(op, iterations=4))
-    if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, [int(np.argmax(sz)) + 1]) & op] = 0
+    if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, (np.nonzero(sz >= sz.max() * .12)[0] + 1).tolist()) & op] = 0   # the object (a café set's chairs too), no specks
     rgba = clean(rgba, bg, rim=1, hole=0); c = Image.fromarray(rgba); return c.crop(c.getbbox())
 J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
 for key in sys.argv[1:] or ['A']:
