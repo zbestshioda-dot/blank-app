@@ -4495,3 +4495,7 @@ html body.farm #fmStats .low u { animation: fsLow 1s ease-in-out infinite }
 html body.farm #fmQS > #fmPI.has::after { content: ''; position: absolute; right: -2px; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: #e04a35; border: 2px solid #fff }   /* 📱 something new on the phone */
 html body.farm #fmQS > #fmPI { background: none; width: 40px; height: 40px }   /* 📱 a plain phone icon, no round frame (user ask 13 Dec) */
 html body.farm #fmQS > #fmPI > span { inset: 0; border-radius: 0; background: var(--ic) center / contain no-repeat }
+/* 👆 instant press feedback (user 13 Dec: taps felt slow): the button sinks the moment a finger lands, before the window opens */
+html body.farm #fmQS > button, html body.farm > #rideBtn.fmRide, html body.farm #fmRow#fmRow > button, html body.farm #fmBar#fmBar > button { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+html body.farm #fmQS > button:active, html body.farm > #rideBtn.fmRide:active { transform: scale(.88) }
+html body.farm #fmRow#fmRow#fmRow > button:active { transform: scale(.9) !important; filter: brightness(1.15) }
