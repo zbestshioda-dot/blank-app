@@ -10,7 +10,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 A, ORIG = ROOT / 'public/assets', ROOT / 'tools/art_src/tone_orig'
-FILES, S, WARM = ['temple.webp', 'watgate.webp', 'rides.webp', 'pitch.webp'], 0.70, np.array([1.03, 1.0, .94])
+FILES, S, WARM = ['rides.webp', 'pitch.webp'], 0.70, np.array([1.03, 1.0, .94])
 
 ORIG.mkdir(parents=True, exist_ok=True)
 for f in FILES:
