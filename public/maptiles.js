@@ -149,7 +149,7 @@ function spr(name, cx, by, X, Y, scale = 1) {
 // 🪑 the benches (assets/benches.webp): wood / stone, seen from the front, the back and both sides
 let BNJ = null, BNIMG = null, bnAsked = false;
 function benchSpr(name, cx, by, X, Y) {
-  if (!bnAsked) { bnAsked = true; fetch('assets/benches.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { BNJ = j; BNIMG = im; }; im.src = 'assets/benches.webp?v=1'; }).catch(() => { }); }
+  if (!bnAsked) { bnAsked = true; fetch('assets/benches.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { BNJ = j; BNIMG = im; }; im.src = 'assets/benches.webp?v=2'; }).catch(() => { }); }
   const s = BNJ?.s[name]; if (!s) return false;
   const w = s[2] / BNJ.tile * TS, h = s[3] / BNJ.tile * TS;
   ctx.drawImage(BNIMG, s[0], s[1], s[2], s[3], Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h));

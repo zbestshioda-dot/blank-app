@@ -15,7 +15,7 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'E': ['kiosk', 'cartstall', 'foodtruck', 'icecream', 'o_flowercart', 'vending', 'x_vending', 'o_fountain', 'o_fountain2', 'o_fountain3', 'o_drinkfount', 'o_birdstatue'],
         'G': ['xt_spirit', 'w_lotus', 'w_lotus2', 'w_krathong', 'w_lantern', 'hb_dry', 'hb_fruit', 'hb_clump', 'hb_young', 'hb_leaves', 'hh_house', 'hy_tent'],   # on a blue background (pink lotus)
         'P': ['cz_rope', 'ad_neon', 'o_catstatue', 'o_cave', 'i_crate_apple', 'i_crate_carrot', 'i_pricestand', 'hb_sash', 'l_sign', 'cart', 'py_gold', 'stump'],
-        'Q': ['bn_wood_f', 'bn_wood_b', 'bn_wood_l', 'bn_wood_r', 'bn_stone_f', 'bn_stone_b', 'bn_stone_l', 'bn_stone_r'],   # 4x2, benches.webp
+        'Q': ['bn_wood_f', 'bn_wood_b', 'bn_wood_r', 'bn_wood_l', 'bn_stone_f', 'bn_stone_b', 'bn_stone_r', 'bn_stone_l'],   # 4x2, benches.webp
         'R': ['v_red_side', 'v_red_front', 'v_red_back', 'car_blue', 'v_blue_side', 'v_blue_front', 'v_blue_back', 'car_green', 'v_taxi_side', 'v_taxi_front', 'v_taxi_back', 'taxi'],
         'S': ['v_yellow_side', 'v_yellow_front', 'v_yellow_back', 'v_bus_side', 'v_police_side', 'v_police_front', 'v_police_back', 'v_bus_front', 'v_amb_side', 'v_amb_front', 'v_amb_back', 'v_bus_back'],
         'L': ['b_toolshop_f', 'b_showroom_f', 'b_school2_f', 'b_bank2_f', 'b_market2_f', 'b_hospital2_f', 'b_flower2_f', 'b_police2_f', 'b_fire2_f', 'b_furnshop_f', 'b_salon_f', 'b_library_f'],
@@ -29,7 +29,7 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
 ROWS = {'K': 2, 'O': 2, 'Q': 2}
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
-GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'gnome2', 'tx_gate'}
+GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'gnome2', 'tx_gate', 'ad_neon'}
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
     dist = np.abs(a - bg).sum(2); near = (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green
     lab, n = ndimage.label(near); sz = ndimage.sum(near, lab, range(1, n + 1)) if n else []
@@ -57,8 +57,8 @@ for key in sys.argv[1:] or ['A']:
             pw = max(1, round(p.width * h / p.height)); n = max(1, round(w / pw)); one = p.resize((pw, h), Image.LANCZOS)
             row = Image.new('RGBA', (pw * n, h)); [row.paste(one, (k * pw, 0)) for k in range(n)]; q = row.resize((w, h), Image.LANCZOS)
         else:
-            if name[:2] in ('b_', 'h_'):   # buildings: stretch up to 15% toward the old footprint's shape, so the art fills its lot
-                k = (w / h) / (p.width / p.height); k = min(max(k, 1 / 1.15), 1.15); p = p.resize((max(1, round(p.width * k)), p.height), Image.LANCZOS)
+            if name[:2] in ('b_', 'h_', 'v_') or name[:3] == 'bn_':   # buildings: stretch up to 15% toward the old footprint's shape, so the art fills its lot
+                k = (w / h) / (p.width / p.height); c = 1.45 if name[:3] == 'bn_' else 1.15; k = min(max(k, 1 / c), c);   # benches: end views squeeze more to stay full length p = p.resize((max(1, round(p.width * k)), p.height), Image.LANCZOS)
             s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
         dst.paste((0, 0, 0, 0), (x, y, x + w, y + h)); dst.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)
 bim.save(os.path.join(A, 'benches.webp'), 'WEBP', quality=92, method=6)
