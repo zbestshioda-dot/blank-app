@@ -15,7 +15,7 @@ const rideBottom = s => s.cy + s.h / 2;
 // ---- painted ride pieces (public/assets/rides.*): the moving parts are separate images, turned and moved in code
 let RIMG = null, RJ = null;
 let ridesAsked = false;   // the rides picture loads the first time something needs it (the park, or its gate in town), not at start
-function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=2').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=2'; }).catch(() => { ridesAsked = false; }); }
+function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=2').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=3'; }).catch(() => { ridesAsked = false; }); }
 const RIDE_IMG = () => { if (!RIMG) loadRides(); return !!RIMG; };
 // draw piece n with its anchor (ax, ay: 0..1 of the piece) at screen x, y, wT tiles wide; part: [y0, y1] slice (0..1) of the piece only
 function rdraw(n, x, y, wT, ax = .5, ay = 1, flip = false, rot = 0, part = null, src = null) {

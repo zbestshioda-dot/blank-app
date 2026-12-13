@@ -69,9 +69,15 @@ for a in d['areas']:
             ents.append((b + .001, ('R', 'fer_wheel', 7.8, .5, .5), r['cx'] + .024 * 7, None, 1))
         elif r['k'] in RW:
             n, wT = RW[r['k']]; ents.append((b, ('R', n, wT, .5, 1), r['cx'], b, 1))
+    F = d.get('facade')
+    if F and inside(F['x0'] + 1, F['by'] - 1):
+        G = Image.open(os.path.join(A, 'watgate.webp')).convert('RGBA'); w = round(F['w'] * k); h = round(w * G.height / G.width)
+        ents.append((F['by'], ('IMG', G.resize((w, h), Image.LANCZOS)), F['x0'], F['by'], 1))
     A2 = d['arch']
     if inside(A2['x'], A2['y']): ents.append((A2['y'], ('R', 'park_gate', 4.4, .5, 1), A2['x'], A2['y'], 1))
     for _, s, cx, by, sc in sorted(ents, key=lambda e: e[0]):
+        if isinstance(s, tuple) and s[0] == 'IMG':
+            img.alpha_composite(s[1], (round((cx - a['x']) * k), round((by - a['y']) * k) - s[1].height)); continue
         if isinstance(s, tuple):
             _, n, wT, ax, ay = s; c, hT = rpiece(n, wT)
             if by is None:   # ferris wheel: hub over the stand

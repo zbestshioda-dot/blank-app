@@ -301,3 +301,10 @@ Row 2: small Thai temple shop stall — teak wood, orange tiered roof, counter w
        open Thai sala pavilion — teak pillars, tiered roof, raised wooden floor, no walls.
 ```
 | bot · chedi · bell · shop · entrance · sala |
+
+## ชุด W2: หน้าวัดที่เห็นจากในเมือง (ภาพเดียว กว้าง) → `tools/sheets/watgate_hud.jpg`
+```
+One wide picture (about 17:10), not a grid: the front of a Thai temple complex seen from the street, slightly from above —
+two white ordination halls with tiered orange-and-green roofs and gold chofa horns, a tall golden bell-shaped chedi in the middle,
+low white wall with gold trim and front steps along the bottom. Same muted palette and outline as the other sheets.
+```
