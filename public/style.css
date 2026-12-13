@@ -4483,3 +4483,12 @@ html body.farm #fmStats b.pop { transform: scale(1.25) }
 html body.farm #fmStats .low b { color: #ffb0a0 }
 html body.farm #fmStats .low u { animation: fsLow 1s ease-in-out infinite }
 @keyframes fsLow { 50% { opacity: .55 } }
+/* 📱 portrait (user 13 Dec): hotbar + bottom row bigger, same place (left), action button untouched */
+@media (orientation: portrait) {
+  html body.farm #fmBar#fmBar#fmBar { width: min(250px, calc(100vw - 136px)) !important; bottom: calc(62px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmRow#fmRow#fmRow { height: 48px !important; gap: 8px !important }
+  html body.farm #fmRow#fmRow#fmRow > button { flex: 0 0 48px !important; width: 48px !important; height: 48px !important }
+  html body.farm #fmRow#fmRow#fmRow > button > span { width: 32px !important; height: 32px !important; margin: -16px 0 0 -16px !important }
+  html body.farm #fmFloor#fmFloor { height: calc(72px + env(safe-area-inset-bottom)) !important }
+  html body.farm #thumbs #stick#stick { bottom: calc(150px + env(safe-area-inset-bottom)) !important }
+}
