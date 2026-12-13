@@ -4467,3 +4467,19 @@ html body.farm > #rideBtn.fmRide.on::before { box-shadow: 0 0 0 2px #f8e08e inse
 /* 📐 HUD + windows sized to the screen (user ask 13 Dec): --uik / --uikp set by farmhud.js (412 px phone = 1). The joystick stays 1 (its finger math is in screen px) */
 html body.farm #hud > :is(#card, #topRight, #feed, #thumbs, #fmBar, #fmRow, #fmFold, #reqs), html body.farm > #notices, html body.farm > #rideBtn.fmRide { zoom: var(--uik, 1) }
 html body.farm :is(#panel, #tradeWin) { zoom: var(--uikp, 1) }   /* mini-games (#mg) keep 1: their taps map to screen px */
+/* 📊 stats beside the portrait (13 Dec): energy · fullness · health · EXP, slim bars + %, no panel behind; the arcs round the big button are gone */
+html body.farm #fmArc, html body.farm #fmArcTip, html body.farm #fmXp { display: none !important }
+html body.farm #fmStats { position: absolute; z-index: 3; left: calc(100% + 10px); top: 6px; display: flex; flex-direction: column; gap: 3px; pointer-events: auto; filter: drop-shadow(0 2px 1px rgba(30, 15, 4, .55)) }
+html body.farm #fmStats .fs { display: flex; align-items: center; gap: 4px; height: 15px; cursor: pointer }
+html body.farm #fmStats img { width: 15px; height: 15px; object-fit: contain; flex: none }
+html body.farm #fmStats s { position: relative; display: block; width: 92px; height: 8px; border-radius: 5px; background: rgba(61, 35, 14, .78); box-shadow: 0 0 0 1.5px #3d230e; overflow: hidden; text-decoration: none }
+html body.farm #fmStats s > u { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 5px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); transition: width .35s ease-out }
+html body.farm #fmStats .fse u { background: linear-gradient(90deg, #3f8fd0, #7cc4f2) }
+html body.farm #fmStats .fsf u { background: linear-gradient(90deg, #d98a3a, #f2b56c) }
+html body.farm #fmStats .fsh u { background: linear-gradient(90deg, #c45046, #ec8276) }
+html body.farm #fmStats .fsx u { background: linear-gradient(90deg, #ecc561, #f8e08e) }
+html body.farm #fmStats b { min-width: 30px; font: 800 11px/1 var(--font-ui, system-ui); color: #fff6e0; text-shadow: 0 1px 0 #3d230e, 1px 0 0 #3d230e, -1px 0 0 #3d230e, 0 -1px 0 #3d230e, 0 2px 2px rgba(0, 0, 0, .5); transition: transform .15s }
+html body.farm #fmStats b.pop { transform: scale(1.25) }
+html body.farm #fmStats .low b { color: #ffb0a0 }
+html body.farm #fmStats .low u { animation: fsLow 1s ease-in-out infinite }
+@keyframes fsLow { 50% { opacity: .55 } }

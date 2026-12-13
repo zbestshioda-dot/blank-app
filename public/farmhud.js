@@ -143,6 +143,19 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
       d.innerHTML = `<b>${esc(L || 'EXP')}</b>${V ? `<span>EXP ${esc(V)}</span>` : ''}${me?.career && me.career !== 'none' ? `<em>${tr('แตะอีกครั้ง ดูงานของฉัน')}</em>` : ''}`; pf.append(d); setTimeout(() => d.remove(), 3500);
     });
     setInterval(() => { const w = $('#jxU')?.style.width || '0%', u = x.firstChild; if (u.style.height !== w) u.style.height = w; }, 500);
+    // 📊 energy · fullness · health · EXP as four slim bars beside the portrait, each with its % (no panel behind them; user ask 13 Dec: replaces the arcs)
+    const st = document.createElement('div'); st.id = 'fmStats';
+    const ROWS = [['e', 'energy', 'พลังงาน'], ['f', 'bowl', 'ความอิ่ม'], ['h', 'heart', 'เลือด'], ['x', 'exp', 'EXP อาชีพ']];
+    st.innerHTML = ROWS.map(([k, ic, t]) => `<div class="fs fs${k}" data-k="${k}" title="${t}"><img src="assets/hud/${ic}.webp?v=d1" alt=""><s><u></u></s><b>0%</b></div>`).join('');
+    pf.append(st);
+    st.addEventListener('click', e => { const r = e.target.closest('.fs'); if (!r) return; e.stopPropagation(); if (r.dataset.k === 'x') x.click(); else { FX.play('click'); r.parentNode.querySelector('.fs' + r.dataset.k + ' b').classList.add('pop'); setTimeout(() => st.querySelectorAll('b.pop').forEach(q => q.classList.remove('pop')), 600); } });
+    setInterval(() => { if (!me) return;
+      const jx = parseFloat($('#jxU')?.style.width) || 0;
+      for (const [k, v] of [['e', (me.energy || 0) / (me.eCap || 100) * 100], ['f', me.hunger ?? 100], ['h', (me.health || 0) / (me.hCap || 100) * 100], ['x', jx]]) {
+        const p = Math.max(0, Math.min(100, v)), r = st.querySelector('.fs' + k), w = p.toFixed(1) + '%', t = Math.floor(p) + '%';
+        if (r.firstElementChild.nextElementSibling.firstChild.style.width !== w) r.firstElementChild.nextElementSibling.firstChild.style.width = w;
+        const b = r.lastElementChild; if (b.textContent !== t) b.textContent = t; r.classList.toggle('low', k !== 'x' && p < 25);
+      } }, 400);
   }
 }
 $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qRow'); if (r) { e.stopPropagation(); r.classList.toggle('open'); } });   // 💼 job tip: tap to read the whole line
