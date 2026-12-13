@@ -111,3 +111,42 @@ Row 2: broken old wooden mine cart; wooden warning sign with a skull; spooky arc
 No bright blue and no bright purple anywhere in the objects.
 ```
 | 1 tx_bush · 2 tx_skull · 3 tx_mush · 4 tx_puddle · 5 tx_cart · 6 tx_sign · 7 tx_gate · 8 tx_tree |
+
+---
+# รอบ 2 (13 ธ.ค.): ของนอกอาคารที่ยังเก่า · ใช้ส่วนหัวเดิม (พื้นแดง #b9375a)
+
+## ชุด P: ของจรที่เหลือ (4x3)
+```
+Row 1: two brass posts with a red velvet rope between them; small glowing neon sign board with a game controller picture (muted teal and gold, no text); small grey stone cat statue sitting on a base; rocky cave entrance with a dark opening and moss on top.
+Row 2: small wooden crate full of red apples; small wooden crate full of carrots; little folded price card stand (blank); young banana plant with a cloth sash tied round its trunk.
+Row 3: wooden A-frame sign board (blank); wooden hand cart with two wheels, seen from the back with handles up; golden teddy bear prize statue; old tree stump with a few roots.
+```
+| 1 cz_rope · 2 ad_neon · 3 o_catstatue · 4 o_cave · 5 i_crate_apple · 6 i_crate_carrot · 7 i_pricestand · 8 hb_sash · 9 l_sign · 10 cart · 11 py_gold · 12 stump |
+
+## ชุด Q: ม้านั่งชื่อผู้สนับสนุน (4 คอลัมน์ x 2 แถว)
+```
+Layout: 4 columns x 2 rows.
+Row 1: wooden park bench seen from the front; the same wooden bench seen from the back; the same wooden bench seen from its left end, so it runs up-down as a long narrow shape; the same seen from its right end, long narrow up-down.
+Row 2: grey stone bench seen from the front; the same stone bench seen from the back; the same stone bench from its left end, long narrow up-down; from its right end, long narrow up-down.
+```
+| 1 bn_wood_f · 2 bn_wood_b · 3 bn_wood_l · 4 bn_wood_r · 5 bn_stone_f · 6 bn_stone_b · 7 bn_stone_l · 8 bn_stone_r |
+
+## ชุด R: รถวิ่งบนถนน 1 (4x3) · ทุกคันหันขวาเมื่อมองด้านข้าง
+```
+Row 1: small dusty-red sports car seen from the side facing right; the same car seen from the front; the same car seen from the back; chunky blue bumper car seen from the front.
+Row 2: dusty-blue family sedan seen from the side facing right; the same car from the front; the same car from the back; chunky green bumper car seen from the front.
+Row 3: yellow taxi with a roof sign (no letters) seen from the side facing right; the same taxi from the front; the same taxi from the back; the same taxi seen from the front-left corner, a bit bigger.
+Cars seen slightly from above, simple and readable at small size.
+```
+| 1 v_red_side · 2 v_red_front · 3 v_red_back · 4 car_blue · 5 v_blue_side · 6 (ข้าม) · 7 v_blue_back · 8 car_green · 9 v_taxi_side · 10 (ข้าม) · 11 v_taxi_back · 12 taxi |
+
+## ชุด S: รถวิ่งบนถนน 2 (4x3) · ทุกคันหันขวาเมื่อมองด้านข้าง
+```
+Row 1: mustard-yellow hatchback seen from the side facing right; the same car from the front; the same car from the back; long cream and brick-red city bus seen from the side facing right.
+Row 2: white and navy police car with a light bar seen from the side facing right; the same police car from the front; from the back; the same city bus seen from the front.
+Row 3: white ambulance van with a red cross seen from the side facing right; the same ambulance from the front; from the back; the same city bus seen from the back.
+Cars seen slightly from above, simple and readable at small size.
+```
+| 1 v_yellow_side · 2 v_yellow_front · 3 v_yellow_back · 4 v_bus_side · 5 v_police_side · 6 v_police_front · 7 v_police_back · 8 v_bus_front · 9 v_amb_side · 10 v_amb_front · 11 v_amb_back · 12 v_bus_back |
+
+ยังไม่ทำ: ไก่ หมู วัว (มีท่าเดินหลายเฟรม ต้องทำแบบสไปรท์แยก) · พื้นป่าพิษ 3 ลาย · ของเทศกาล (ของขวัญ เลื่อน บอล โคม เค้ก)
