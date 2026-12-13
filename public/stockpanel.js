@@ -187,6 +187,8 @@ function jailList() {
 }
 // 📸 photo mode: the 👁️ button hides every button and box so only the town is left (tap again to bring them back)
 // ✋ drag a floating button anywhere (spot remembered per button); a real drag doesn't count as a tap
+// 🔒 HUD lock (⚙️ settings, on unless the player turns it off): floating buttons stay where they are
+function hudLocked() { try { return localStorage.getItem('lt_hudlock') !== '0'; } catch { return true; } }
 function makeDrag(e, key) {
   if (!e || e._drag) return; e._drag = 1;
   let drag = null; e._moved = false;
@@ -196,7 +198,7 @@ function makeDrag(e, key) {
   e._fit = () => { if (e.style.left && e.offsetWidth) put(parseFloat(e.style.left), parseFloat(e.style.top)); };   // pull back on screen (text grew, screen turned, was hidden when loaded)
   addEventListener('resize', e._fit);
   e.addEventListener('pointerdown', ev => { const r = e.getBoundingClientRect(); drag = [ev.clientX - r.left, ev.clientY - r.top, ev.clientX, ev.clientY]; e._moved = false; try { e.setPointerCapture(ev.pointerId); } catch { } });
-  e.addEventListener('pointermove', ev => { if (!drag) return; if (!e._moved && Math.hypot(ev.clientX - drag[2], ev.clientY - drag[3]) < 6) return; e._moved = true; const p = put(ev.clientX - drag[0], ev.clientY - drag[1]); try { localStorage.setItem(key, JSON.stringify(p)); } catch { } });
+  e.addEventListener('pointermove', ev => { if (!drag || hudLocked()) return; if (!e._moved && Math.hypot(ev.clientX - drag[2], ev.clientY - drag[3]) < 6) return; e._moved = true; const p = put(ev.clientX - drag[0], ev.clientY - drag[1]); try { localStorage.setItem(key, JSON.stringify(p)); } catch { } });
   e.addEventListener('pointerup', () => { drag = null; }); e.addEventListener('pointercancel', () => { drag = null; });
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }
