@@ -84,7 +84,7 @@ function hamDragInit(el, key = 'lt_ham2') {   // also the 📱 phone home screen
 // landscape: the same buttons as a row left of ☰ (#navQ), hidden when there is no room.
 const NAVQ = [['ev', '🎁', 'กิจกรรม'], ['quests', '📜', 'ภารกิจ'], ['shop', '💎', 'เติมเงิน'], ['bag', '🎒', 'กระเป๋า'], ['set', '⚙️', 'ตั้งค่า']];
 function navQGo(k) {
-  if (k === 'ev') { if ($('#evBtn')) return $('#evBtn').click(); const e7 = $('#ev7Btn'); return (e7 && !e7.classList.contains('hidden') ? e7 : $('#passBtn'))?.click(); }   // (7-day gift may still wait behind the newcomer path: its badge is shown here, so open it)   // phones: open the event fold · desktop: 7-day gift, else town pass
+  if (k === 'ev') { const on = e => e && !e.classList.contains('hidden'), ev = $('#evBtn'); if (on(ev) && !ev.classList.contains('nbHide') && ev.getClientRects().length && getComputedStyle(ev).visibility !== 'hidden') return ev.click(); const e7 = $('#ev7Btn'); return (on(e7) ? e7 : $('#passBtn'))?.click(); }   /* ⭐ fold only when it is really on screen (touch layouts keep it in the DOM, unseen: its tap only flips a class); 7-day/pass open their own panels even while their tile is folded away */   // (7-day gift may still wait behind the newcomer path: its badge is shown here, so open it)   // phones: open the event fold · desktop: 7-day gift, else town pass
   if (k === 'quests') return panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' });
   if (k === 'shop') return $('#topupBtn')?.click();   // existing top-up → openPanel({kind:'gems'})
   if (k === 'bag') return $('#bagBtn')?.click();

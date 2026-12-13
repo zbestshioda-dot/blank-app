@@ -4720,13 +4720,13 @@ html body.nlt #hud #card.v2 #meLv{position:absolute;z-index:6;top:-7px;left:50%;
 html body.nlt #hud #card.v2 #meLv::before,html body.nlt #hud #card.v2 #meLv::after{content:'';position:absolute;top:3px;width:6px;height:10px;background:#C8862A;border:2px solid var(--nl-woodDk);z-index:-1}
 html body.nlt #hud #card.v2 #meLv::before{left:-7px;border-right:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,45% 50%)}
 html body.nlt #hud #card.v2 #meLv::after{right:-7px;border-left:0;clip-path:polygon(0 0,100% 0,55% 50%,100% 100%,0 100%)}
-/* 🧩 nlt HUD settings (Phase 2C): hide groups the player switched off (protected: #stick #actBtn #hamBtn #phoneBtn #eyeBtn) */
+/* 🧩 nlt HUD settings (Phase 2C): hide groups the player switched off (protected: #stick #actBtn #hamBtn #phoneBtn #eyeBtn; 'buttons' = only bag/rest/ride/emoji, never the situational ones) */
 html body.nlt.hvOff-status #hud#hud #card .sTop,html body.nlt.hvOff-status #hud#hud #statusBox#statusBox,
 html body.nlt.hvOff-quests #hud#hud #qBox#qBox,html body.nlt.hvOff-quests #hud#hud #msLine#msLine,
 html body.nlt.hvOff-map #hud#hud #miniWrap#miniWrap,html body.nlt.hvOff-map #hud#hud #mClock#mClock,
 html body.nlt.hvOff-chat #hud#hud #chatBox#chatBox,html body.nlt.hvOff-chat #hud#hud #cbOpen#cbOpen,
 html body.nlt.hvOff-ticker #hud#hud #ticker#ticker,
-html body.nlt.hvOff-buttons #hud#hud #thumbs#thumbs .round:not(#actBtn):not(#hvX){display:none!important}
+html body.nlt.hvOff-buttons #hud#hud #thumbs#thumbs :is(#bagBtn,#restBtn,#rideBtn,#emoBtn).round{display:none!important}
 /* 🪵 nlt polish (Phase 2D): online pill + 👁️ in the same cream/wood language */
 html body.nlt #hud #cbOn:not(.cbHead *),html body.nlt #topRight #cbOn{background:var(--nl-cream)!important;color:var(--nl-ink)!important;border:2px solid var(--nl-woodDk)!important;box-shadow:0 2px 0 var(--nl-woodDk)!important;text-shadow:none!important}
 html body.nlt #cbOn *{color:var(--nl-ink)!important}
