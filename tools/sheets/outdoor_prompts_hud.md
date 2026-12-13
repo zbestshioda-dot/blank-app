@@ -289,3 +289,15 @@ Three seamless square ground textures for a cozy top-down forest, muted palette,
 Every texture must tile left-right and top-bottom with no visible seam.
 ```
 ยังไม่ทำ: ไก่ หมู วัว (ท่าเดินหลายเฟรม ใช้ขั้นตอนสไปรท์แยก)
+
+## ชุด W: วัด (ส่วนหัวเดิม แต่เปลี่ยนบรรทัด Layout เป็นด้านล่าง) → อัปโหลดเป็น `tools/sheets/props_hud_W.jpg`
+```
+Layout: 3 columns x 2 rows, wide cells, same scale for every building, each seen from the front (slightly from above).
+Row 1: Thai Buddhist ordination hall (ubosot) — white walls, tiered red-and-green roof with gold chofa horns and naga eaves, gold doors, wide front steps;
+       tall white-and-gold Thai bell-shaped chedi (stupa) on a square tiered base, gold spire;
+       small Thai bell tower — red pillars, little tiered roof, a big bronze bell hanging inside.
+Row 2: small Thai temple shop stall — teak wood, orange tiered roof, counter with candles, incense, flowers and offerings;
+       grand Thai temple entrance arch (gate) — white with gold trim, tiered roof on top, two naga serpents along the sides, wide opening;
+       open Thai sala pavilion — teak pillars, tiered roof, raised wooden floor, no walls.
+```
+| bot · chedi · bell · shop · entrance · sala |
