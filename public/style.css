@@ -4483,13 +4483,3 @@ html body.farm #fmStats b.pop { transform: scale(1.25) }
 html body.farm #fmStats .low b { color: #ffb0a0 }
 html body.farm #fmStats .low u { animation: fsLow 1s ease-in-out infinite }
 @keyframes fsLow { 50% { opacity: .55 } }
-/* 📱 portrait (user ask 13 Dec: bigger, easier to tap): the hotbar takes the full width, bigger square dock tiles under it, the big action disc sits above the hotbar on the right */
-@media (orientation: portrait) {
-  html body.farm #fmBar#fmBar#fmBar { width: calc((100vw - 20px) / var(--uik, 1)) !important; bottom: calc(66px + env(safe-area-inset-bottom)) !important }
-  html body.farm #fmRow#fmRow#fmRow { height: 54px !important; gap: 9px !important; bottom: calc(6px + env(safe-area-inset-bottom)) !important }
-  html body.farm #fmRow#fmRow#fmRow > button { flex: 0 0 54px !important; width: 54px !important; height: 54px !important }
-  html body.farm #fmRow#fmRow#fmRow > button > span { width: 34px !important; height: 34px !important; margin: -17px 0 0 -17px !important }
-  html body.farm #fmFloor#fmFloor { height: calc(68px + env(safe-area-inset-bottom)) !important }
-  html body.farm #thumbs #actBtn#actBtn#actBtn { width: 118px !important; height: 118px !important; bottom: calc(76px + (100vw - 20px) / var(--uik, 1) * .275 + env(safe-area-inset-bottom)) !important }
-  html body.farm #thumbs #stick#stick { bottom: calc(96px + (100vw - 20px) * .275 + env(safe-area-inset-bottom)) !important }
-}
