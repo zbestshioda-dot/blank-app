@@ -32,7 +32,7 @@ function draw(t) {
     }
   }
   if (A && !myRoom && atlasImg) {
-    const k = TS + '|' + DPR + '|' + ECO; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
+    const k = TS + '|' + DPR + '|' + ECO + '|' + DPR_LOW; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
     gSun = sunKey(A); gBuilt = 0;
     waterLayer(A, x0, y0, x1, y1, X, Y, tm);
     const vx0 = Math.floor(c.x / TS), vy0 = Math.floor(c.y / TS), vx1 = Math.ceil((c.x + VW) / TS), vy1 = Math.ceil((c.y + VH) / TS);   // the whole view: pieces past the map's edge carry its land on

@@ -286,8 +286,9 @@ function groundChunk(A, cx, cy) {
   const old = gLast.get(cell), oc = old && gCache.get(old);
   if (oc && (gBuilt >= 1 || performance.now() - gRebakeT < 150)) return oc;   // the sun moved: keep the last piece a moment, one is redrawn per frame (phones hitched redrawing two)
   gBuilt++; if (oc) gRebakeT = performance.now();
-  c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * DPR);
-  const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  const GD = DPR_LOW ? Math.min(DPR, 1) : DPR;   // 🐢 slow phone: the ground is baked at 1x (characters keep the full-sharp screen)
+  c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * GD);
+  const g = c.getContext('2d'); g.setTransform(GD, 0, 0, GD, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
   ctx = g;
   try {

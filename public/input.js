@@ -112,7 +112,7 @@ function dprWatch(dt) {
 }
 let cvNew = false;   // canvas just resized (cleared): draw it this frame even in battery saver, or Android flashes black/white
 function resize() {
-  DPR = Math.min(DPR_LOW ? 1.5 : 2,   // sharp on phones too (was 1.15–1.5x on 3x screens = blurry)
+  DPR = Math.min(2,   // sharp on phones too; never lowered for speed: characters stay sharp, a slow phone bakes the ground softer instead (DPR_LOW, user ask 13 Dec)
   window.devicePixelRatio || 1);
   VW = innerWidth; VH = innerHeight;
   const w = Math.round(VW * DPR), h = Math.round(VH * DPR);
