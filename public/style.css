@@ -4709,3 +4709,14 @@ html body.nlt #navQ .navQ button{flex:none;width:44px;min-width:44px;min-height:
 html body.nlt #navQ .navQ button .nqL{display:none}
 html body.nlt #navQ .navQ button i{font-size:21px}
 html body.nlt .navQ button i :is(img,.pxi){width:26px!important;height:26px!important;--pxs:26px}
+/* 🎀 nlt avatar frame + level ribbon (Phase 2B). Cosmetic profile frames (.hasFrame) keep their own look; ribbon shows on both */
+html body.nlt #hud #card.v2 .pfp:not(.hasFrame) #mePortrait{border:3px solid var(--nl-woodDk)!important;box-shadow:0 0 0 2px var(--nl-gold),0 0 0 4px var(--nl-wood),0 4px 0 2px var(--nl-woodDk),0 6px 8px rgba(60,35,15,.35)!important;background:var(--nl-cream)!important;image-rendering:auto}
+html body.nlt #hud #card.v2 .pfp{overflow:visible!important}
+html body.nlt #hud #card.v2 #meLv[hidden]{display:block!important}
+html body.nlt #hud #card.v2 #meLv{position:absolute;z-index:6;top:-7px;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap;
+  font:800 10px/14px var(--ui,sans-serif);letter-spacing:.2px;color:var(--nl-woodDk);padding:0 7px;
+  background:linear-gradient(#FFE59A,var(--nl-gold) 55%,#D89A28);border:2px solid var(--nl-woodDk);border-radius:4px;
+  box-shadow:inset 0 1px 0 #FFF4C8,0 2px 0 var(--nl-woodDk);text-shadow:0 1px 0 #FFF1C0}
+html body.nlt #hud #card.v2 #meLv::before,html body.nlt #hud #card.v2 #meLv::after{content:'';position:absolute;top:3px;width:6px;height:10px;background:#C8862A;border:2px solid var(--nl-woodDk);z-index:-1}
+html body.nlt #hud #card.v2 #meLv::before{left:-7px;border-right:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,45% 50%)}
+html body.nlt #hud #card.v2 #meLv::after{right:-7px;border-left:0;clip-path:polygon(0 0,100% 0,55% 50%,100% 100%,0 100%)}
