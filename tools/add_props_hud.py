@@ -50,6 +50,8 @@ for key in sys.argv[1:] or ['A']:
             pw = max(1, round(p.width * h / p.height)); n = max(1, round(w / pw)); one = p.resize((pw, h), Image.LANCZOS)
             row = Image.new('RGBA', (pw * n, h)); [row.paste(one, (k * pw, 0)) for k in range(n)]; q = row.resize((w, h), Image.LANCZOS)
         else:
+            if name[:2] in ('b_', 'h_'):   # buildings: stretch up to 15% toward the old footprint's shape, so the art fills its lot
+                k = (w / h) / (p.width / p.height); k = min(max(k, 1 / 1.15), 1.15); p = p.resize((max(1, round(p.width * k)), p.height), Image.LANCZOS)
             s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
         im.paste((0, 0, 0, 0), (x, y, x + w, y + h)); im.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)
 im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=92, method=6)
