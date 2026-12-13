@@ -65,3 +65,13 @@ Row 2: square hay bale; wooden wheelbarrow; grey boulder rock; small grass tuft.
 Row 3: garden gnome with red hat; striped lighthouse (pink and cream); wooden sign board on two posts; hanging wooden shop sign on an iron bracket.
 ```
 | 1 rb_barn · 2 rb_coop · 3 rb_sty · 4 rp_trough · 5 rp_hay · 6 wheelbarrow · 7 rock · 8 tuft · 9 gnome · 10 xb_lighthouse · 11 o_signboard · 12 i_shopsign |
+
+## ชุด G: วัด + บ้านผี + ลอยกระทง (พื้นสีน้ำเงิน เพราะมีดอกบัวชมพู)
+ใช้ส่วนหัวเดิม แต่เปลี่ยนประโยคพื้นหลังเป็น: `Plain flat bright blue background (#2a6fdb) everywhere` และห้ามมีสีน้ำเงินสดในตัวของ
+```
+Row 1: Thai spirit house on a pillar, gold and cream with a small roof; pink lotus flower with two lily pads; small closed pink lotus bud with one lily pad; banana-leaf krathong float with a candle and marigolds.
+Row 2: small floating paper lantern, warm glow; dry banana plant with brown torn leaves; banana plant with a bunch of green bananas and a purple flower; clump of three banana plants.
+Row 3: young banana sapling; a few fallen dry banana leaves lying flat; old Thai wooden stilt house, dark and a little spooky, front view; white funeral tent (canopy on four poles) with folding chairs.
+No bright blue anywhere in the objects.
+```
+| 1 xt_spirit · 2 w_lotus · 3 w_lotus2 · 4 w_krathong · 5 w_lantern · 6 hb_dry · 7 hb_fruit · 8 hb_clump · 9 hb_young · 10 hb_leaves · 11 hh_house · 12 hy_tent |
