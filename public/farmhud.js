@@ -102,16 +102,16 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   let key = '';
   const lay = () => {
     const b = $('#actBtn'), on = document.body.classList.contains('farm') && b && b.offsetParent && !document.body.classList.contains('noHud'); g.style.display = on ? '' : 'none'; if (!on) return;
-    const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2), c = S / 2, R1 = r.width / 2 + 25, RF = r.width / 2 + 16, R2 = r.width / 2 + 7.5, k = S + ',' + Math.round(r.left) + ',' + Math.round(r.top);
+    const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2 * (window.UIK || 1)), c = S / 2, R1 = r.width / 2 + 25 * (window.UIK || 1), RF = r.width / 2 + 16 * (window.UIK || 1), R2 = r.width / 2 + 7.5 * (window.UIK || 1), k = S + ',' + Math.round(r.left) + ',' + Math.round(r.top);
     if (k !== key) {
-      key = k; Object.assign(g.style, { left: Math.round(r.left - M) + 'px', top: Math.round(r.top - M) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
+      key = k; Object.assign(g.style, { left: Math.round(r.left - (S - r.width) / 2) + 'px', top: Math.round(r.top - (S - r.height) / 2) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
       g.innerHTML = [[R1, 'e', '#3f8fd0', '#7cc4f2'], [RF, 'f', '#d98a3a', '#f2b56c'], [R2, 'h', '#c45046', '#ec8276']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
         <path d="${arc(c, rr)}" id="fmA${id}" class="fill" pathLength="100" stroke="${c1}" stroke-width="4.5" stroke-dasharray="0 100"/><path d="${arc(c, rr)}" class="shine" pathLength="100" id="fmS${id}" stroke="${c2}" stroke-width="1.5" stroke-dasharray="0 100" transform="translate(0 -1)"/>`).join('')
         + [[R1 + 2, 'e', 11], [RF, 'f', 9], [R2 - 1, 'h', 9]].map(([rr, id, w]) => `<path d="${arc(c, rr)}" class="hit" data-k="${id}" stroke="transparent" stroke-width="${w}"/>`).join('');   // tap targets: the bar shows how much is left
     }
     { const rb = $('#rideBtn'); if (rb) {   // 🛵 small ride button at the big button's lower-left (user ask 13 Dec); the game still shows/hides it
       if (!rb.classList.contains('fmRide')) { rb.classList.add('fmRide'); document.body.append(rb); }
-      const a = 162 * Math.PI / 180, rr = r.width / 2 + 23; rb.style.left = Math.round(r.left + r.width / 2 + rr * Math.cos(a) - 21) + 'px'; rb.style.top = Math.round(r.top + r.height / 2 + rr * Math.sin(a) - 21) + 'px'; } }
+      const a = 162 * Math.PI / 180, rr = r.width / 2 + 23 * (window.UIK || 1); const K = window.UIK || 1; rb.style.left = Math.round((r.left + r.width / 2 + rr * Math.cos(a)) / K - 21) + 'px'; rb.style.top = Math.round((r.top + r.height / 2 + rr * Math.sin(a)) / K - 21) + 'px'; } }   // zoomed with the HUD: its left/top are in zoomed px
     if (!me) return;
     for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['f', me.hunger ?? 100, 100], ['h', me.health, me.hCap || 100]]) {
       const p = Math.max(0, Math.min(100, (v || 0) / cap * 100)), d = `${p.toFixed(1)} 100`, f = $('#fmA' + id);
@@ -152,8 +152,8 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
   let on0 = false; try { on0 = !!localStorage.getItem('lt_barfold'); } catch (e) {} set(on0);
   t.onclick = e => { e.stopPropagation(); FX.play('click'); set(!document.body.classList.contains('fmFold')); };
   setInterval(() => {   // open: the tab sits at the hotbar's top-right corner; folded: bottom-left corner of the screen
-    const b = $('#fmBar'); if (!b) return; const f = document.body.classList.contains('fmFold'), r = b.getBoundingClientRect(), w = t.offsetWidth || 30;
-    const L = f ? 'calc(8px + env(safe-area-inset-left))' : Math.round(r.right - w * .6) + 'px', T = f ? 'auto' : Math.round(r.top - w * .55) + 'px', B = f ? 'calc(8px + env(safe-area-inset-bottom))' : 'auto';
+    const b = $('#fmBar'); if (!b) return; const f = document.body.classList.contains('fmFold'), r = b.getBoundingClientRect(), w = t.offsetWidth || 30, K = window.UIK || 1;   // the tab is zoomed with the HUD: left/top in zoomed px
+    const L = f ? 'calc(8px + env(safe-area-inset-left))' : Math.round(r.right / K - w * .6) + 'px', T = f ? 'auto' : Math.round(r.top / K - w * .55) + 'px', B = f ? 'calc(8px + env(safe-area-inset-bottom))' : 'auto';
     if (t.style.left !== L) t.style.left = L; if (t.style.top !== T) t.style.top = T; if (t.style.bottom !== B) t.style.bottom = B;
   }, 300);
 }
@@ -170,4 +170,15 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
     document.body.classList.remove('fmMsOpen'); row.querySelector('#fmSI').classList.remove('on'); }, true);
   setInterval(() => { const c = $('#qCount')?.textContent || '', b = row.querySelector('#fmQI i'); if (b.textContent !== c) b.textContent = c; row.querySelector('#fmSI').hidden = !!$('#msLine')?.classList.contains('hidden');
     const ev = $('#ev7Btn'), ei = row.querySelector('#fmEI'); ei.hidden = !ev || ev.classList.contains('hidden') || ev.classList.contains('nbHide'); ei.classList.toggle('has', !!ev?.classList.contains('has')); const n = $('#ev7N')?.textContent || ''; if (ei.lastChild.textContent !== n) ei.lastChild.textContent = n; }, 1000);
+}
+
+// 📐 HUD + windows follow the screen (user ask 13 Dec): 1 = a 412 px wide phone; bigger screens get bigger, small phones a bit smaller; ⚙️ เล็ก/กลาง/ใหญ่ on top
+{
+  const PICK = { s: .87, m: 1, l: 1.15 }; let pick = 'm'; try { pick = PICK[localStorage.getItem('lt_uis')] ? localStorage.getItem('lt_uis') : 'm'; } catch { }
+  const fit = () => {
+    const s = Math.min(innerWidth, innerHeight) / 412, k = Math.min(1.45, Math.max(.8, Math.min(1.35, Math.max(.85, s)) * PICK[pick])), kp = Math.min(1.3, Math.max(.9, Math.min(1.25, Math.max(1, s)) * PICK[pick]));   // windows never shrink below today's phone size
+    window.UIK = +k.toFixed(3); const R = document.documentElement.style; R.setProperty('--uik', UIK); R.setProperty('--uikp', kp.toFixed(3));
+  };
+  window.uiSize = v => { if (v) { pick = v; try { localStorage.setItem('lt_uis', v); } catch { } fit(); } return pick; };
+  fit(); addEventListener('resize', fit);
 }

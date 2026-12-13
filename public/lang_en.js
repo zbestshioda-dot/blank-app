@@ -15854,3 +15854,4 @@ Object.assign(window.LT_EN, { "{} อย่าง": "{0} items" });
 Object.assign(window.LT_EN, { "โลก": "World", "ใกล้": "Near" });
 Object.assign(window.LT_EN, { "เนื้อเรื่องหลัก": "Main story" });
 Object.assign(window.LT_EN, { "จะไปไหนดี?": "Where to?", "กลับไปทำงาน": "Back to work", "วิน / ป้ายรถเมล์ใกล้สุด": "Nearest bike taxi / bus stop" });
+Object.assign(window.LT_EN, { "ขนาดปุ่มและหน้าต่าง:": "Button & window size:", "เล็ก": "Small", "ใหญ่": "Large", "📐 ขนาดปุ่มและหน้าต่าง": "📐 Button & window size", "ปรับตามจออัตโนมัติ · เลือกเพิ่มได้": "Fits your screen by itself · pick a size too" });

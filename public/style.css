@@ -4330,7 +4330,7 @@ html body.farm #thumbs #actBtn#actBtn#actBtn { width: 92px !important; height: 9
   html body.farm #thumbs #stick#stick { bottom: calc(130px + env(safe-area-inset-bottom)) !important }
 }
 @media (orientation: landscape) {
-  html body.farm #fmRow#fmRow#fmRow { left: auto !important; right: calc(112px + env(safe-area-inset-right)) !important; bottom: calc(8px + env(safe-area-inset-bottom)) !important }
+  html body.farm #fmRow#fmRow#fmRow { left: auto !important; right: calc(160px + env(safe-area-inset-right)) !important; bottom: calc(8px + env(safe-area-inset-bottom)) !important }
   html body.farm #fmBar#fmBar#fmBar { bottom: calc(4px + env(safe-area-inset-bottom)) !important }
   html body.farm #thumbs #actBtn#actBtn#actBtn { bottom: calc(8px + env(safe-area-inset-bottom)) !important; right: calc(10px + env(safe-area-inset-right)) !important }
 }
@@ -4464,3 +4464,6 @@ html body.farm > #rideBtn.fmRide::before { content: ''; position: absolute; inse
 html body.farm > #rideBtn.fmRide > * { display: none }
 html body.farm > #rideBtn.fmRide.hidden, html body:not(.farm) > #rideBtn.fmRide, body.noHud > #rideBtn.fmRide { display: none }
 html body.farm > #rideBtn.fmRide.on::before { box-shadow: 0 0 0 2px #f8e08e inset }
+/* 📐 HUD + windows sized to the screen (user ask 13 Dec): --uik / --uikp set by farmhud.js (412 px phone = 1). The joystick stays 1 (its finger math is in screen px) */
+html body.farm #hud > :is(#card, #topRight, #feed, #thumbs, #fmBar, #fmRow, #fmFold, #reqs), html body.farm > #notices, html body.farm > #rideBtn.fmRide { zoom: var(--uik, 1) }
+html body.farm :is(#panel, #tradeWin) { zoom: var(--uikp, 1) }   /* mini-games (#mg) keep 1: their taps map to screen px */
