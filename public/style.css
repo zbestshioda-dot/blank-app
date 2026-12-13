@@ -4500,59 +4500,95 @@ html body.farm #fmQS > button, html body.farm > #rideBtn.fmRide, html body.farm 
 html body.farm #fmQS > button:active, html body.farm > #rideBtn.fmRide:active { transform: scale(.88) }
 html body.farm #fmRow#fmRow#fmRow > button:active { transform: scale(.9) !important; filter: brightness(1.15) }
 
-/* 🌊 Sea HUD "ทะเลยามเย็น" (user pick 13 Dec): sea blue + coral + sand, colour only (layout untouched). Off = remove body.sea in index.html */
-html body.sea{
-  --paper:#FFF6E5;--paper2:#F6E7CC;--paper3:#FFFBF3;--ink:#173A52;--mut:#4F6F86;--line:#8FD3F4;
-  --wood:#1E5F8C;--woodDk:#143F5E;--woodLt:#5FA8D3;--acc:#E0603F;--gold:#F5B84B;--ok:#2F9C86;--bad:#D2453A;--blue:#1E5F8C;
-  --pill:#1E5F8C;--pillOk:#2F9C86;--txt:#173A52;--bg:#0F2A40;
-  --sea:#1E5F8C;--seaDk:#143F5E;--coral:#FF7A59;--coralDk:#C9503A;--sky:#8FD3F4;--sand:#FFF6E5;--foam:#2F9C86;
+/* 🍂 Warm earth HUD (user pick 13 Dec): umber + sand + burnt orange + moss, colour only (layout untouched). Off = remove body.warm in index.html */
+html body.warm{
+  --paper:#FAF1E2;--paper2:#EFDDC0;--paper3:#FFF8EE;--ink:#3E2C1E;--mut:#7A6450;--line:#D9B98A;
+  --wood:#7A5C3E;--woodDk:#4E3A28;--woodLt:#B08A5E;--acc:#C8693A;--gold:#E2A93B;--ok:#6E8440;--bad:#B5432F;--blue:#4F6D7A;
+  --pill:#7A5C3E;--pillOk:#6E8440;--txt:#3E2C1E;--bg:#2A1E14;
+  --sea:#7A5C3E;--seaDk:#4E3A28;--coral:#C8693A;--coralDk:#8E4522;--sky:#D9B98A;--sand:#FAF1E2;--foam:#6E8440;
 }
 /* panels: sand sheet, sky rim, sea title */
-html body.sea .paper,html body.sea #card:not(.v2),html body.sea .sheet,html body.sea .box,html body.sea .tutCard,html body.sea .mapBox,html body.sea .req,html body.sea #downView{border:3px solid var(--sky)!important;border-image:none!important;background:var(--sand)!important;border-radius:18px;box-shadow:0 0 0 2px var(--seaDk),0 10px 24px rgba(8,30,50,.35)}
-html body.sea .sheet{border-bottom-left-radius:0;border-bottom-right-radius:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom))!important;filter:none!important}
-html body.sea #panel,html body.sea #tradeWin{background:linear-gradient(to bottom,transparent 35%,rgba(10,35,60,.35))}
-html body.sea .sheet h2{color:#fff!important;background:var(--sea)!important;border:0!important;border-radius:12px;padding:7px 46px 7px 12px!important;margin:0 0 10px!important;box-shadow:inset 0 -3px 0 var(--seaDk);text-shadow:0 1px 0 var(--seaDk)}
-html body.sea .sheet h2 small{color:var(--sky)!important}
-html body.sea button.x{background:var(--coral)!important;border:2px solid #fff!important;border-radius:50%!important;width:34px;height:34px;box-shadow:0 2px 0 var(--coralDk)!important}
-html body.sea button.x::before{content:'✕';color:#fff;font-size:17px;font-weight:700;line-height:30px}
+html body.warm .paper,html body.warm #card:not(.v2),html body.warm .sheet,html body.warm .box,html body.warm .tutCard,html body.warm .mapBox,html body.warm .req,html body.warm #downView{border:3px solid var(--sky)!important;border-image:none!important;background:var(--sand)!important;border-radius:18px;box-shadow:0 0 0 2px var(--seaDk),0 10px 24px rgba(40,25,12,.35)}
+html body.warm .sheet{border-bottom-left-radius:0;border-bottom-right-radius:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom))!important;filter:none!important}
+html body.warm #panel,html body.warm #tradeWin{background:linear-gradient(to bottom,transparent 35%,rgba(40,25,12,.35))}
+html body.warm .sheet h2{color:#fff!important;background:var(--sea)!important;border:0!important;border-radius:12px;padding:7px 46px 7px 12px!important;margin:0 0 10px!important;box-shadow:inset 0 -3px 0 var(--seaDk);text-shadow:0 1px 0 var(--seaDk)}
+html body.warm .sheet h2 small{color:var(--sky)!important}
+html body.warm button.x{background:var(--coral)!important;border:2px solid #fff!important;border-radius:50%!important;width:34px;height:34px;box-shadow:0 2px 0 var(--coralDk)!important}
+html body.warm button.x::before{content:'✕';color:#fff;font-size:17px;font-weight:700;line-height:30px}
 /* buttons */
-html body.sea button:not(.x):not(.tile):not(.round):not(.phApp){border-color:var(--seaDk);background:linear-gradient(#ffffff,#E4F3FB);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--seaDk)}
-html body.sea button.primary:not(.x){background:linear-gradient(#FF9273,var(--coral))!important;color:#fff!important;border-color:var(--coralDk)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 var(--coralDk)!important;text-shadow:0 1px 0 var(--coralDk)}
-html body.sea button.good:not(.x){background:linear-gradient(#47B9A2,var(--foam))!important;color:#fff!important;border-color:#1E6B5C!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 #1E6B5C!important}
-html body.sea button.warn:not(.x){background:linear-gradient(#E5665A,var(--bad))!important;color:#fff!important;border-color:#8A2A22!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 #8A2A22!important}
-html body.sea .tabs button{border:2px solid var(--sea)!important;border-image:none!important;background:#fff!important;color:var(--sea)!important;text-shadow:none!important;border-radius:999px!important;padding:5px 10px!important;box-shadow:none!important}
-html body.sea .tabs button.primary,html body.sea .tabs button.on{background:var(--sea)!important;color:#fff!important}
-html body.sea input,html body.sea select,html body.sea textarea{background:#fff;border-color:var(--sky);color:var(--ink)}
-html body.sea .toast{background:#fff;border-color:var(--sky);border-left-color:var(--foam);color:var(--ink)}
+html body.warm button:not(.x):not(.tile):not(.round):not(.phApp){border-color:var(--seaDk);background:linear-gradient(#ffffff,#F3E6D0);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--seaDk)}
+html body.warm button.primary:not(.x){background:linear-gradient(#D9824F,var(--coral))!important;color:#fff!important;border-color:var(--coralDk)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 var(--coralDk)!important;text-shadow:0 1px 0 var(--coralDk)}
+html body.warm button.good:not(.x){background:linear-gradient(#8A9F58,var(--foam))!important;color:#fff!important;border-color:#4C5E2A!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 #4C5E2A!important}
+html body.warm button.warn:not(.x){background:linear-gradient(#C9604A,var(--bad))!important;color:#fff!important;border-color:#8A2A22!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 #8A2A22!important}
+html body.warm .tabs button{border:2px solid var(--sea)!important;border-image:none!important;background:#fff!important;color:var(--sea)!important;text-shadow:none!important;border-radius:999px!important;padding:5px 10px!important;box-shadow:none!important}
+html body.warm .tabs button.primary,html body.warm .tabs button.on{background:var(--sea)!important;color:#fff!important}
+html body.warm input,html body.warm select,html body.warm textarea{background:#fff;border-color:var(--sky);color:var(--ink)}
+html body.warm .toast{background:#fff;border-color:var(--sky);border-left-color:var(--foam);color:var(--ink)}
 /* HUD: deep-sea glass boxes with a sky rim */
-html body.sea #hud #card.v2 .sInfo,html body.sea #hud #card.v2 #qBox,html body.sea #hud #mClock,html body.sea #hud #card.v2 #msLine{background:rgba(20,63,94,.9)!important;border:2px solid var(--sky)!important;color:#EAF7FF!important;text-shadow:0 1px 0 var(--seaDk)}
-html body.sea #hud #card.v2 .sInfo{border-left:0!important}
-html body.sea #hud #mClock *{color:#EAF7FF!important}
-html body.sea #hud #card.v2 .money{color:var(--gold)!important}
-html body.sea #hud #miniWrap{border-color:var(--sky)!important;background:var(--seaDk)!important;box-shadow:0 0 0 2px var(--seaDk),0 4px 10px rgba(0,0,0,.35)!important}
-html body.sea #hud #mePortrait{border-color:var(--sky)!important;background:var(--sand)}
-html body.sea #hud #meName{background:var(--sea)!important;color:#fff!important;border-color:var(--sky)!important}
-html body.sea #hud #thumbs .round,html body.sea #hud #topBar .tile,html body.sea #hud #mailFab,html body.sea #hud #hamBtn{background:radial-gradient(circle at 50% 30%,#fff,#DDF1FB)!important;border:3px solid var(--sea)!important;box-shadow:0 3px 0 var(--seaDk),0 4px 8px rgba(8,30,50,.3)!important;color:var(--ink)!important}
-html body.sea #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#FFB199,var(--coral) 65%,var(--coralDk))!important;border:3px solid #fff!important;box-shadow:0 4px 0 var(--coralDk),0 6px 14px rgba(8,30,50,.35)!important;color:#fff!important}
-html body.sea #hud #actBtn#actBtn small{color:#fff!important;text-shadow:0 1px 0 var(--coralDk)!important}
-html body.sea #hud #stick{border-color:rgba(143,211,244,.7)!important;background:rgba(20,63,94,.25)!important}
-html body.sea #hud #stick i{background:radial-gradient(circle at 50% 30%,#fff,var(--sky))!important;border-color:var(--sea)!important}
-html body.sea #ticker{background:rgba(20,63,94,.9)!important;color:#EAF7FF!important;border:1px solid var(--sky)}
-html body.sea #hud #card.v2 .qHead,html body.sea #hud #card.v2 #qCount,html body.sea #hud #mClock #cDate{color:var(--sky)!important}
-html body.sea #hud #card.v2 .qHead b,html body.sea #hud #card.v2 .qHead span:first-child{color:#fff!important}
-html body.sea .item,html body.sea #qline,html body.sea .jobbox,html body.sea .moreTile{border:2px solid var(--sky)!important;border-image:none!important;background:#fff!important;border-radius:12px!important}
-html body.sea .tag{border:0!important;border-image:none!important;background:var(--sea)!important;color:#fff!important;border-radius:999px!important;padding:1px 8px!important}
-html body.sea .sheet h2,html body.sea .secT{background-image:none}
-html body.sea .secT{border-bottom:2px solid var(--sky)}
-html body.sea .bagCash{background:var(--sea)!important;border:2px solid var(--sky)!important;border-radius:999px!important;border-image:none!important}
-html body.sea .bagCash>*{color:#fff!important}
-html body.sea .bagSlots{background:#E4F3FB!important;border:2px solid var(--sky)!important}
-html body.sea .bagSlots .bslot{background:#fff!important;border:1px solid var(--sky)!important;border-radius:10px}
-html body.sea .bagSlots .bslot.on{border:2px solid var(--coral)!important}
-html body.sea .bagEmpty,html body.sea .bagSlots .bagEmpty *{color:var(--mut)!important}
-html body.sea #hud #hamBtn b.q{font-size:0!important;width:22px;height:18px;display:block;margin:auto;background:linear-gradient(var(--sea) 0 0) top/100% 4px no-repeat,linear-gradient(var(--sea) 0 0) center/100% 4px no-repeat,linear-gradient(var(--sea) 0 0) bottom/100% 4px no-repeat;border-radius:2px}
-html body.sea #hud #hamBtn b.q img{display:none!important}
-html body.sea #hamMenu{background:var(--sand)!important;border:3px solid var(--sky)!important;box-shadow:0 0 0 2px var(--seaDk),0 10px 24px rgba(8,30,50,.35)!important}
-html body.sea #hamMenu button{border-color:var(--sky)!important;box-shadow:0 2px 0 var(--sea)!important}
-html body.sea #hud #chatBox{background:rgba(20,63,94,.88)!important;border:2px solid var(--sky)!important;color:#EAF7FF}
-html body.sea #hud #card.v2 #statusBox,html body.sea #eventBar,html body.sea .notice,html body.sea .bagTip,html body.sea #placeBar{background:rgba(20,63,94,.88)!important;border-color:var(--sky)!important;color:#EAF7FF}
+html body.warm #hud #card.v2 .sInfo,html body.warm #hud #card.v2 #qBox,html body.warm #hud #mClock,html body.warm #hud #card.v2 #msLine{background:rgba(62,40,24,.9)!important;border:2px solid var(--sky)!important;color:#FFF3E0!important;text-shadow:0 1px 0 var(--seaDk)}
+html body.warm #hud #card.v2 .sInfo{border-left:0!important}
+html body.warm #hud #mClock *{color:#FFF3E0!important}
+html body.warm #hud #card.v2 .money{color:var(--gold)!important}
+html body.warm #hud #miniWrap{border-color:var(--sky)!important;background:var(--seaDk)!important;box-shadow:0 0 0 2px var(--seaDk),0 4px 10px rgba(0,0,0,.35)!important}
+html body.warm #hud #mePortrait{border-color:var(--sky)!important;background:var(--sand)}
+html body.warm #hud #meName{background:var(--sea)!important;color:#fff!important;border-color:var(--sky)!important}
+html body.warm #hud #thumbs .round,html body.warm #hud #topBar .tile,html body.warm #hud #mailFab,html body.warm #hud #hamBtn{background:radial-gradient(circle at 50% 30%,#fff,#F0E2C8)!important;border:3px solid var(--sea)!important;box-shadow:0 3px 0 var(--seaDk),0 4px 8px rgba(40,25,12,.3)!important;color:var(--ink)!important}
+html body.warm #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#E8A57A,var(--coral) 65%,var(--coralDk))!important;border:3px solid #fff!important;box-shadow:0 4px 0 var(--coralDk),0 6px 14px rgba(40,25,12,.35)!important;color:#fff!important}
+html body.warm #hud #actBtn#actBtn small{color:#fff!important;text-shadow:0 1px 0 var(--coralDk)!important}
+html body.warm #hud #stick{border-color:rgba(217,185,138,.7)!important;background:rgba(62,40,24,.25)!important}
+html body.warm #hud #stick i{background:radial-gradient(circle at 50% 30%,#fff,var(--sky))!important;border-color:var(--sea)!important}
+html body.warm #ticker{background:rgba(62,40,24,.9)!important;color:#FFF3E0!important;border:1px solid var(--sky)}
+html body.warm #hud #card.v2 .qHead,html body.warm #hud #card.v2 #qCount,html body.warm #hud #mClock #cDate{color:var(--sky)!important}
+html body.warm #hud #card.v2 .qHead b,html body.warm #hud #card.v2 .qHead span:first-child{color:#fff!important}
+html body.warm .item,html body.warm #qline,html body.warm .jobbox,html body.warm .moreTile{border:2px solid var(--sky)!important;border-image:none!important;background:#fff!important;border-radius:12px!important}
+html body.warm .tag{border:0!important;border-image:none!important;background:var(--sea)!important;color:#fff!important;border-radius:999px!important;padding:1px 8px!important}
+html body.warm .sheet h2,html body.warm .secT{background-image:none}
+html body.warm .secT{border-bottom:2px solid var(--sky)}
+html body.warm .bagCash{background:var(--sea)!important;border:2px solid var(--sky)!important;border-radius:999px!important;border-image:none!important}
+html body.warm .bagCash>*{color:#fff!important}
+html body.warm .bagSlots{background:#F3E6D0!important;border:2px solid var(--sky)!important}
+html body.warm .bagSlots .bslot{background:#fff!important;border:1px solid var(--sky)!important;border-radius:10px}
+html body.warm .bagSlots .bslot.on{border:2px solid var(--coral)!important}
+html body.warm .bagEmpty,html body.warm .bagSlots .bagEmpty *{color:var(--mut)!important}
+html body.warm #hud #hamBtn b.q{font-size:0!important;width:22px;height:18px;display:block;margin:auto;background:linear-gradient(var(--sea) 0 0) top/100% 4px no-repeat,linear-gradient(var(--sea) 0 0) center/100% 4px no-repeat,linear-gradient(var(--sea) 0 0) bottom/100% 4px no-repeat;border-radius:2px}
+html body.warm #hud #hamBtn b.q img{display:none!important}
+html body.warm #hamMenu{background:var(--sand)!important;border:3px solid var(--sky)!important;box-shadow:0 0 0 2px var(--seaDk),0 10px 24px rgba(40,25,12,.35)!important}
+html body.warm #hamMenu button{border-color:var(--sky)!important;box-shadow:0 2px 0 var(--sea)!important}
+html body.warm #hud #chatBox{background:rgba(62,40,24,.88)!important;border:2px solid var(--sky)!important;color:#FFF3E0}
+html body.warm #hud #card.v2 #statusBox,html body.warm #eventBar,html body.warm .notice,html body.warm .bagTip,html body.warm #placeBar{background:rgba(62,40,24,.88)!important;border-color:var(--sky)!important;color:#FFF3E0}
+/* 🍂👾 warm theme, pixel-art cozy style (like hudcozy.html): hard notched frames, no soft corners, pixel digits */
+@font-face{font-family:'PixDigits';src:url(assets/fonts/pixelify.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0030-0039,U+002B-002E,U+003A,U+0025}
+html body.warm{--pxF:0 -3px 0 0 var(--sea),0 3px 0 0 var(--sea),-3px 0 0 0 var(--sea),3px 0 0 0 var(--sea),0 -6px 0 0 var(--seaDk),0 6px 0 0 var(--seaDk),-6px 0 0 0 var(--seaDk),6px 0 0 0 var(--seaDk),0 10px 0 0 rgba(62,40,24,.35);
+  --pxS:0 -2px 0 0 var(--sea),0 2px 0 0 var(--sea),-2px 0 0 0 var(--sea),2px 0 0 0 var(--sea),0 5px 0 0 rgba(62,40,24,.4);
+  --pxStep:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+html body.warm #mClock #cTime{font-family:'PixDigits',var(--ui)!important}
+/* windows: hard pixel frame, highlight on top-left, sand inside */
+html body.warm .paper,html body.warm .sheet,html body.warm .box,html body.warm .tutCard,html body.warm .mapBox,html body.warm .req,html body.warm #downView,html body.warm #hamMenu{border:0!important;border-radius:0!important;box-shadow:var(--pxF),inset 3px 3px 0 0 #fff,inset -3px -3px 0 0 var(--paper2)!important}
+html body.warm .sheet{margin-bottom:0}
+html body.warm .sheet h2{border-radius:0!important;box-shadow:inset 0 -3px 0 var(--seaDk),inset 0 3px 0 #9C7A55!important}
+html body.warm .item,html body.warm #qline,html body.warm .jobbox,html body.warm .moreTile,html body.warm .bagSlots,html body.warm input,html body.warm select,html body.warm textarea{border-radius:0!important;border:0!important;box-shadow:0 -2px 0 0 var(--sky),0 2px 0 0 var(--sky),-2px 0 0 0 var(--sky),2px 0 0 0 var(--sky)!important}
+html body.warm .bagSlots .bslot{border-radius:0!important}
+/* buttons: notched pixel blocks with a hard bottom edge */
+html body.warm :where(.sheet,.box,.paper,.tutCard,.req,#hamMenu,#dlg,#tradeWin) button:where(:not(.x):not(.tile):not(.round):not(.phApp)){border:0!important;border-radius:0!important;clip-path:var(--pxStep);box-shadow:inset 0 -4px 0 0 rgba(62,40,24,.28),inset 0 3px 0 0 rgba(255,255,255,.7),inset 3px 0 0 0 rgba(62,40,24,.18),inset -3px 0 0 0 rgba(62,40,24,.18)!important;background:#F3E6D0!important}
+html body.warm button.primary:not(.x){background:var(--coral)!important;box-shadow:inset 0 -4px 0 0 var(--coralDk),inset 0 3px 0 0 #E8A57A!important}
+html body.warm button.good:not(.x){background:var(--foam)!important;box-shadow:inset 0 -4px 0 0 #4C5E2A,inset 0 3px 0 0 #AFC27F!important}
+html body.warm button.warn:not(.x){background:var(--bad)!important;box-shadow:inset 0 -4px 0 0 #8A2A22,inset 0 3px 0 0 #E39A88!important}
+html body.warm .tabs button{clip-path:var(--pxStep);border:0!important;background:#F3E6D0!important;box-shadow:inset 0 -3px 0 0 rgba(62,40,24,.3)!important}
+html body.warm .tabs button.primary,html body.warm .tabs button.on{background:var(--sea)!important;color:#fff!important;box-shadow:inset 0 -3px 0 0 var(--seaDk)!important}
+html body.warm button:not(.x):active{transform:translateY(2px)}
+html body.warm button.x{border:0!important;border-radius:0!important;clip-path:var(--pxStep);box-shadow:inset 0 -3px 0 0 var(--coralDk),inset 0 3px 0 0 #E8A57A!important}
+/* HUD: the same notched frames, deep-sea fill */
+html body.warm #hud #card.v2 .sInfo,html body.warm #hud #card.v2 #qBox,html body.warm #hud #mClock,html body.warm #hud #card.v2 #msLine,html body.warm #hud #chatBox,html body.warm #hud #miniWrap{border:0!important;border-radius:0!important;box-shadow:0 -3px 0 0 var(--sky),0 3px 0 0 var(--sky),-3px 0 0 0 var(--sky),3px 0 0 0 var(--sky),0 7px 0 0 rgba(62,40,24,.35)!important}
+html body.warm #hud #card.v2 .sInfo{margin-left:4px!important}
+html body.warm #hud #card.v2 .bar s{border-radius:0!important;border:2px solid var(--seaDk)!important;background:var(--seaDk)!important}
+html body.warm #hud #card.v2 .bar s>*,html body.warm #hud #card.v2 .bar s i,html body.warm #hud #card.v2 .bar s u{border-radius:0!important}
+html body.warm #hud #meName{border-radius:0!important;box-shadow:var(--pxS)!important;border:0!important}
+/* round HUD buttons: stepped pixel discs */
+html body.warm #hud #thumbs .round,html body.warm #hud #hamBtn,html body.warm #hud #actBtn#actBtn{border:0!important;border-radius:0!important;clip-path:polygon(30% 0,70% 0,70% 6%,85% 6%,85% 15%,94% 15%,94% 30%,100% 30%,100% 70%,94% 70%,94% 85%,85% 85%,85% 94%,70% 94%,70% 100%,30% 100%,30% 94%,15% 94%,15% 85%,6% 85%,6% 70%,0 70%,0 30%,6% 30%,6% 15%,15% 15%,15% 6%,30% 6%)}
+html body.warm #hud #thumbs .round,html body.warm #hud #hamBtn{background:radial-gradient(#FBF4E8 0 62%,#fff 0 66%,var(--sea) 0)!important;box-shadow:none!important}
+html body.warm #hud #topBar .tile,html body.warm #hud #mailFab{border:0!important;border-radius:0!important;background:#FBF4E8!important;box-shadow:var(--pxS),inset 0 -5px 0 0 rgba(62,40,24,.2)!important}
+html body.warm #hud #actBtn#actBtn{background:radial-gradient(var(--coral) 0 58%,#E8A57A 0 63%,var(--coralDk) 0)!important;box-shadow:none!important;border:0!important}
+html body.warm #hud #stick,html body.warm #hud #stick i{border-radius:50%}
+@media (prefers-reduced-motion:reduce){html body.warm button:not(.x):active{transform:none}}
+html body.warm .notice,html body.warm .notice *{color:#FFF3E0!important}
+html body.warm .tabs button:not(.primary):not(.on){box-shadow:inset 0 -3px 0 0 var(--sky),inset 0 0 0 2px var(--sky)!important}
