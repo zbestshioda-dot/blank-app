@@ -4692,3 +4692,20 @@ html body.nlt button.x{background:var(--nl-gold)!important;border:2px solid var(
 html body.nlt button.x::before{color:var(--nl-woodDk)!important}
 html body.nlt #hamMenu{background:var(--nl-cream)!important;border:3px solid var(--nl-woodDk)!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 8px 20px rgba(60,35,15,.35)!important}
 html body.nlt #hud #card.v2 #qBox #cardToggle,html body.nlt #hud #card.v2 #qBox #cardToggle *{background:var(--nl-gold)!important;color:var(--nl-woodDk)!important;border-color:var(--nl-woodDk)!important}
+/* 🧭 nlt quick nav (Phase 2A): strip on top of ☰ menu + landscape row left of ☰ */
+html body.nlt .navQ{grid-column:1/-1;display:flex;gap:6px;justify-content:space-between;padding:4px 2px 8px;margin-bottom:6px;border-bottom:2px dashed var(--nl-woodLt);width:100%}
+html body.nlt .navQ button{position:relative;flex:1 1 0;min-width:48px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px!important;
+  background:linear-gradient(#FFF8E8,var(--nl-cream2))!important;border:2px solid var(--nl-woodDk)!important;border-radius:10px!important;box-shadow:inset 0 0 0 1px #fff,0 3px 0 var(--nl-woodDk)!important;color:var(--nl-ink)!important;cursor:pointer;font:inherit}
+html body.nlt .navQ button i{font-style:normal;font-size:20px;line-height:1}
+html body.nlt .navQ button .nqL{font-size:11px;font-weight:700;line-height:1.1;white-space:nowrap}
+html body.nlt .navQ button em{position:absolute;top:-6px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#D93B30;color:#fff;font:700 10px/16px sans-serif;border:1.5px solid #fff}
+html body.nlt .navQ button:hover{filter:brightness(1.05)}
+html body.nlt .navQ button:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px #fff,0 1px 0 var(--nl-woodDk)!important}
+html body.nlt .navQ button:focus-visible{outline:2px solid var(--nl-gold);outline-offset:2px}
+html body.nlt #navQ{position:fixed;z-index:40;pointer-events:auto}
+html body.nlt #navQ.hidden{display:none!important}
+html body.nlt #navQ .navQ{border:0;margin:0;padding:0;gap:4px}
+html body.nlt #navQ .navQ button{flex:none;width:44px;min-width:44px;min-height:44px;height:44px;padding:2px!important}
+html body.nlt #navQ .navQ button .nqL{display:none}
+html body.nlt #navQ .navQ button i{font-size:21px}
+html body.nlt .navQ button i :is(img,.pxi){width:26px!important;height:26px!important;--pxs:26px}

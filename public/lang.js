@@ -7,7 +7,7 @@
   window.setLang = l => { try { localStorage.setItem('lt_lang', l); } catch { } location.reload(); };
 
   const EN = {
-    'บัพ': 'Buffs', 'เงินจากงานเพิ่ม': 'More job pay', 'ปาร์ตี้หมูกระทะ': 'BBQ party', 'ดีบัพ': 'Debuffs',
+    'บัพ': 'Buffs', 'ภารกิจ': 'Quests', 'เงินจากงานเพิ่ม': 'More job pay', 'ปาร์ตี้หมูกระทะ': 'BBQ party', 'ดีบัพ': 'Debuffs',
     'EXP อาชีพ ·': 'Job EXP ·', 'EXP อาชีพ': 'Job EXP',
     'บิน (แอดมิน)': 'Fly (admin)', 'บิน': 'Fly',
     'ซ้อนท้าย': 'Hop on', 'ขึ้นรถ': 'Get in',

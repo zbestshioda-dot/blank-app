@@ -80,6 +80,30 @@ function hamDragInit(el, key = 'lt_ham2') {   // also the 📱 phone home screen
     addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
 }
+// 🧭 quick nav (Phase 2A, 13 Dec): 5 fixed shortcuts that only call the existing buttons/screens. Top of ☰ menu (not draggable, not in lt_ham2);
+// landscape: the same buttons as a row left of ☰ (#navQ), hidden when there is no room.
+const NAVQ = [['ev', '🎁', 'กิจกรรม'], ['quests', '📜', 'ภารกิจ'], ['shop', '💎', 'เติมเงิน'], ['bag', '🎒', 'กระเป๋า'], ['set', '⚙️', 'ตั้งค่า']];
+function navQGo(k) {
+  if (k === 'ev') { if ($('#evBtn')) return $('#evBtn').click(); const e7 = $('#ev7Btn'); return (e7 && !e7.classList.contains('hidden') ? e7 : $('#passBtn'))?.click(); }   // (7-day gift may still wait behind the newcomer path: its badge is shown here, so open it)   // phones: open the event fold · desktop: 7-day gift, else town pass
+  if (k === 'quests') return panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' });
+  if (k === 'shop') return $('#topupBtn')?.click();   // existing top-up → openPanel({kind:'gems'})
+  if (k === 'bag') return $('#bagBtn')?.click();
+  if (k === 'set') return openPanel({ kind: 'settings' });
+}
+const navQBadge = k => k === 'ev' && !$('#ev7Btn')?.classList.contains('hidden') ? ($('#ev7N')?.textContent || '').trim() : '';
+const navQHtml = () => `<div class="navQ">${NAVQ.map(([k, ic, n]) => { const b = navQBadge(k); return `<button type="button" data-nq="${k}" title="${esc(tr(n))}"><i>${ic}</i><b class="nqL">${tr(n)}</b>${b ? `<em>${/^\d+$/.test(b) ? b : '!'}</em>` : ''}</button>`; }).join('')}</div>`;
+{ const row = document.createElement('div'); row.id = 'navQ'; row.className = 'hidden'; document.body.append(row); let sig = '';
+  setInterval(() => {   // landscape only, beside ☰; skipped when it would touch the status card, minimap or news ticker
+    const hb = $('#hamBtn'), b = document.body.classList, land = innerWidth > innerHeight && innerHeight <= 900;
+    const r = hb?.getBoundingClientRect(), ok = land && r && r.width && b.contains('inGame') && b.contains('nlt') && !b.contains('noHud') && !b.contains('photo');
+    if (!ok) return row.classList.add('hidden');
+    const h = navQHtml(); if (h !== sig) { sig = h; row.innerHTML = h; }
+    row.classList.remove('hidden'); const tk = $('#ticker span')?.getBoundingClientRect(), tb = tk && tk.width && tk.left < r.left ? tk.bottom + 4 : 0; row.style.top = Math.round(Math.max(r.top, tb)) + 'px';  /* under the news ticker when it runs over ☰ */ row.style.right = Math.round(innerWidth - r.left + 6) + 'px';
+    const q = row.getBoundingClientRect(), hit = s => { const e = $(s), o = e && e.offsetParent !== null && e.getBoundingClientRect(); return o && o.width && !(o.right <= q.left || o.left >= q.right || o.bottom <= q.top || o.top >= q.bottom); };
+    if (q.left < 8 || ['#card .sInfo', '#qBox', '#miniWrap', '#mClock', '#ticker span', '#chatBox'].some(hit)) row.classList.add('hidden');
+  }, 700);
+  row.addEventListener('click', e => { const t = e.target.closest('[data-nq]'); if (!t) return; e.stopPropagation(); FX.play('click'); navQGo(t.dataset.nq); });
+}
 function hamToggle(on) {
   const el = $('#hamMenu'), b = $('#hamBtn'); if (!el || !b) return;
   on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return;
@@ -87,7 +111,7 @@ function hamToggle(on) {
   const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'สมุดปลา': { fn: 'open', kind: 'phone', set: { tab: 'fish' } } };   // phone tabs: open the phone on that tab
   const tbx = [...document.querySelectorAll('#topBar > .tile')].filter(t => t.id !== 'evBtn' && t.id !== 'passBtn' && !t.classList.contains('hidden') && !t.classList.contains('nbHide'))   // ⭐ the event tiles (7 days, news, bus 99, festival) live here now
     .map(t => `<button data-n="${esc(t.querySelector('i')?.textContent || '')}" data-h="${esc(JSON.stringify({ fn: 'tbTile', id: t.id }))}"><i>${{ ev7Btn: '🎁', paperBtn: '📰', busBtn: '🚌', lkBtn: '🏮' }[t.id] || t.querySelector('b')?.textContent || ''}</i><span>${esc(t.querySelector('i')?.textContent || '')}</span></button>`).join('');
-  el.innerHTML = tbx + hamOrder().filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i><span>${n}</span></button>`).join('')
+  el.innerHTML = navQHtml() + tbx + hamOrder().filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i><span>${n}</span></button>`).join('')
     + `<div class="hamTip">✋ แตะค้างแล้วลาก เพื่อจัดเอง${hamSaved() ? ' · <u data-hreset="1">คืนค่าเดิม</u>' : ''}</div>`;
   hamDragInit(el);
   const r = b.getBoundingClientRect(); el.style.top = r.top + 'px'; el.style.right = Math.max(6, innerWidth - r.left + 6) + 'px';
@@ -95,6 +119,7 @@ function hamToggle(on) {
 document.addEventListener('click', e => {
   if (e.target.closest?.('#hamBtn')) { FX.play('click'); return hamToggle(); }
   if (e.target.closest?.('#hamMenu [data-hreset]')) { try { localStorage.removeItem('lt_ham2'); } catch { } return hamToggle(true); }
+  { const q = e.target.closest?.('#hamMenu [data-nq]'); if (q) { FX.play('click'); hamToggle(false); return navQGo(q.dataset.nq); } }
   if (Date.now() - hamDragged < 400 && e.target.closest?.('#hamMenu')) return;   // the tap that ended a drag
   const h = e.target.closest?.('#hamMenu [data-h]');
   if (h) { FX.play('click'); hamToggle(false); const m = JSON.parse(h.dataset.h); return m.fn ? FN[m.fn](m, document) : openPanel(m); }
