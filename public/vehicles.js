@@ -19,7 +19,7 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
   const flipY = view === 'back' && VEH_FLIP_B.has(key) || view === 'front' && VEH_FLIP_F.has(key);
   const s = flipY || view === 'back' && VEH_FLIP_F.has(key) ? vehSpr(key, 'front') : vehSpr(key, view); if (!s || !atlasImg) return;
   const sc = VEH_SCALE[key] || 1, w = Math.round(s[2] / atlas.tile * TS * sc), h = Math.round(s[3] / atlas.tile * TS * sc);
-  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium'; ctx.translate(px, py + TS * .06); if (view === 'side' && !faceLeft !== VEH_FACE_R.has(key)) ctx.scale(-1, 1);
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
   if (VEH_HUE) {   // 🎨 painted: recoloured once, cached (glow drawn after so it keeps its own colour)
     const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;

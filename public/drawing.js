@@ -12,7 +12,7 @@ function draw(t) {
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
   const c = camera(), X = Math.round(-c.x * DPR) / DPR, Y = Math.round(-c.y * DPR) / DPR;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";   // smooth scaling: pixel art at 1.3–1.7x looked blocky
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "medium";   // (medium = mipmaps, no bicubic: high cost every sprite every frame, 13 Dec) smooth scaling: pixel art at 1.3–1.7x looked blocky
   ctx.fillStyle = '#07090c'; ctx.fillRect(0, 0, VW, VH);
   const meP = P.get(myId), A = meP ? areaOf(meP.x, meP.y) : null, myRoom = A && A.kind === 'room' ? A : null;
   let x0 = Math.max(0, Math.floor(c.x / TS)), y0 = Math.max(0, Math.floor(c.y / TS));

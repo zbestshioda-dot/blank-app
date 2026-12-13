@@ -281,6 +281,7 @@ function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, 
 const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2, 0, 0.55);
 function sunKey(A) { if (NOFX) return '';   // 🚫 no baked sun shadows: the ground was redrawn every game hour (lag)
   const h = Math.round(hourNow()); return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
+const gFree = o => { if (o.close) o.close(); else o.width = o.height = 0; };
 function groundChunk(A, cx, cy) {
   const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
   if (c) { gCache.delete(key); gCache.set(key, c); return c; }
@@ -309,9 +310,11 @@ function groundChunk(A, cx, cy) {
     coastPass(A, tx0, ty0, c);
   } finally { ctx = mainCtx; }
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
-  if (oc) { gCache.delete(old); oc.width = oc.height = 0; }
+  if (oc) { gCache.delete(old); gFree(oc); }
   gLast.set(cell, key);
-  gCache.set(key, c); if (gCache.size > Math.max(IOS ? 24 : 36, gNeed)) { const k0 = gCache.keys().next().value, o = gCache.get(k0); gCache.delete(k0); o.width = o.height = 0; }   // (shrinking frees the pixels right away on iOS)
+  gCache.set(key, c); if (gCache.size > Math.max(IOS ? 24 : 28, gNeed)) { const k0 = gCache.keys().next().value, o = gCache.get(k0); gCache.delete(k0); gFree(o); }   // (shrinking frees the pixels right away on iOS)
+  // ⚡ hand the finished piece to the GPU once (ImageBitmap): a phone kept many canvases in slow memory and re-sent them every frame (ground 19 ms, 13 Dec)
+  if (window.createImageBitmap) createImageBitmap(c).then(b => { if (gCache.get(key) === c) { gCache.set(key, b); c.width = c.height = 0; } else b.close(); }).catch(() => { });
   return c;
 }
 let bakeBuf = null;
