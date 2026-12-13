@@ -17,14 +17,14 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
 GLOW = {'o_lampball', 'o_lamp', 'o_lantern'}
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
-    dist = np.abs(a - bg).sum(2); near = dist < 80
+    dist = np.abs(a - bg).sum(2); near = (dist < 80) & (a[..., 2] - a[..., 1] > 14)   # the background is pink-red: blue above green (red paint is not)
     lab, n = ndimage.label(near); sz = ndimage.sum(near, lab, range(1, n + 1)) if n else []
     gone = np.isin(lab, (np.nonzero(np.asarray(sz) > 40)[0] + 1).tolist())
     if name in GLOW: gone |= (a[..., 0] - a[..., 1] > 30) & (a[..., 2] - a[..., 1] > -40)   # the lamps' soft glow over the red: pink blend pixels go
     rgba = np.dstack([a, np.where(gone, 0, 255)]).astype(np.uint8)
     op = rgba[..., 3] > 0; lab, n = ndimage.label(ndimage.binary_dilation(op, iterations=4))
     if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, [int(np.argmax(sz)) + 1]) & op] = 0
-    rgba = clean(rgba, bg, rim=2, hole=60); c = Image.fromarray(rgba); return c.crop(c.getbbox())
+    rgba = clean(rgba, bg, rim=1, hole=0); c = Image.fromarray(rgba); return c.crop(c.getbbox())
 J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
 for key in sys.argv[1:] or ['A']:
     S = Image.open(os.path.join(R, 'tools', 'sheets', f'props_hud_{key}.jpg')).convert('RGB'); W, H = S.size; cw, ch = W / 4, H / 3
