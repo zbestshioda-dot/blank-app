@@ -4731,3 +4731,6 @@ html body.nlt.hvOff-buttons #hud#hud #thumbs#thumbs .round:not(#actBtn):not(#hvX
 html body.nlt #hud #cbOn:not(.cbHead *),html body.nlt #topRight #cbOn{background:var(--nl-cream)!important;color:var(--nl-ink)!important;border:2px solid var(--nl-woodDk)!important;box-shadow:0 2px 0 var(--nl-woodDk)!important;text-shadow:none!important}
 html body.nlt #cbOn *{color:var(--nl-ink)!important}
 html body.nlt #eyeBtn{background:radial-gradient(circle at 50% 35%,#fff,var(--nl-cream2))!important;border:2px solid var(--nl-woodDk)!important;box-shadow:0 2px 0 var(--nl-woodDk),0 3px 6px rgba(60,35,15,.3)!important}
+/* 🪵 nlt 2D.1: the news ticker slides BEHIND the status card, top tiles and minimap (it ran over their top ~19px on wide screens); still in front of the town */
+html body.nlt:not(.x) #hud #ticker#ticker{z-index:-1!important}
+html body.nlt .phStat span{font-size:11px;letter-spacing:.5px}   /* 📶 🔋 in the phone's status bar: 9px → 11px (lots of room beside the clock) */
