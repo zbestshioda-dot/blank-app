@@ -102,7 +102,8 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   let key = '';
   const lay = () => {
     const b = $('#actBtn'), on = document.body.classList.contains('farm') && b && b.offsetParent && !document.body.classList.contains('noHud'); g.style.display = on ? '' : 'none'; if (!on) return;
-    const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2 * (window.UIK || 1)), c = S / 2, R1 = r.width / 2 + 25 * (window.UIK || 1), RF = r.width / 2 + 16 * (window.UIK || 1), R2 = r.width / 2 + 7.5 * (window.UIK || 1), k = (S >> 2) + ',' + (Math.round(r.left) >> 2) + ',' + (Math.round(r.top) >> 2);   // 4 px steps: the big button's breathing no longer rebuilds the arcs 4x a second
+    const r0 = b.getBoundingClientRect(), tf = getComputedStyle(b).transform, sc = tf && tf !== 'none' ? (m => Math.hypot(m.a, m.b))(new DOMMatrix(tf)) || 1 : 1, W = r0.width / sc, cx0 = r0.left + r0.width / 2, cy0 = r0.top + r0.height / 2;   // the button's size without its breathing pulse
+    const r = { width: W, height: W, left: cx0 - W / 2, top: cy0 - W / 2 }, S = Math.round(r.width + M * 2 * (window.UIK || 1)), c = S / 2, R1 = r.width / 2 + 25 * (window.UIK || 1), RF = r.width / 2 + 16 * (window.UIK || 1), R2 = r.width / 2 + 7.5 * (window.UIK || 1), k = (S >> 2) + ',' + (Math.round(r.left) >> 2) + ',' + (Math.round(r.top) >> 2);   // 4 px steps: the big button's breathing no longer rebuilds the arcs 4x a second
     if (k !== key) {
       key = k; Object.assign(g.style, { left: Math.round(r.left - (S - r.width) / 2) + 'px', top: Math.round(r.top - (S - r.height) / 2) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
       g.innerHTML = [[R1, 'e', '#3f8fd0', '#7cc4f2'], [RF, 'f', '#d98a3a', '#f2b56c'], [R2, 'h', '#c45046', '#ec8276']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
