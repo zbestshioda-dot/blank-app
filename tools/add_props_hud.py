@@ -21,12 +21,13 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
 ROWS = {'K': 2}
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
-GLOW = {'o_lampball', 'o_lamp', 'o_lantern'}
+GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'gnome2'}
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
     dist = np.abs(a - bg).sum(2); near = (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green
     lab, n = ndimage.label(near); sz = ndimage.sum(near, lab, range(1, n + 1)) if n else []
     gone = np.isin(lab, (np.nonzero(np.asarray(sz) > 40)[0] + 1).tolist())
-    if name in GLOW: gone |= (a[..., 0] - a[..., 1] > 30) & (a[..., 2] - a[..., 1] > -40)   # the lamps' soft glow over the red: pink blend pixels go
+    if name in GLOW and bg[2] > bg[0]: gone |= a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 6   # glow over the blue: bluish blend pixels go
+    elif name in GLOW: gone |= (a[..., 0] - a[..., 1] > 30) & (a[..., 2] - a[..., 1] > -40)   # the lamps' soft glow over the red: pink blend pixels go
     rgba = np.dstack([a, np.where(gone, 0, 255)]).astype(np.uint8)
     op = rgba[..., 3] > 0; lab, n = ndimage.label(ndimage.binary_dilation(op, iterations=4))
     if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, (np.nonzero(sz >= sz.max() * .12)[0] + 1).tolist()) & op] = 0   # the object (a café set's chairs too), no specks
