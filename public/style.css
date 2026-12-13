@@ -4652,3 +4652,47 @@ html body.warm #hud #card.v2 #qCount{white-space:nowrap;flex:none}
 html body #panel.phMode .sheet{outline:0!important}
 html body #hud #chatBox .cbHead{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}html body #hud #chatBox .cbHead::-webkit-scrollbar{display:none}
 html body #hud #chatBox .cbHead button[data-ct]{padding:2px 6px!important;flex:none!important}
+/* 🪵📜 Cozy kit skin (user sheet 13 Dec): wood frame + beige paper on every HUD piece, same layout. Off = remove body.wkit in index.html */
+html body.wkit{--cz-ink:#4E3420;--cz-mut:#8A6A4A;--cz-paper:#FBEFD5}
+html body.wkit #hud #card.v2 :is(.sInfo,#qBox,#msLine,#statusBox),html body.wkit #hud #mClock,html body.wkit #hud #miniWrap,html body.wkit #chatBox,html body.wkit #ticker,html body.wkit .toast,html body.wkit #keyHint,html body.wkit #hamMenu,html body.wkit #eventBar,html body.wkit .notice,html body.wkit #placeBar,html body.wkit .sheet,html body.wkit .tutCard,html body.wkit .mapBox{
+  background:none!important;border-radius:0!important;border-image:url(assets/cozy/frame.webp?v=1) 46 fill / 13px / 5px stretch!important;box-shadow:0 6px 8px -4px rgba(60,35,15,.45)!important;color:var(--cz-ink)!important;text-shadow:none!important}
+html body.wkit #hud #card.v2 :is(.sInfo,#qBox,#msLine,#statusBox) :is(b,span,em,label,small,i,div,p):not(.chip):not(.tag),html body.wkit #hud #mClock *,html body.wkit #ticker *,html body.wkit #chatBox .cbMsgs *,html body.wkit #cbMsgs *,html body.wkit .notice *,html body.wkit #eventBar *{color:var(--cz-ink)!important;text-shadow:none!important}
+html body.wkit #hud #card.v2 :is(#qCount,#cDate),html body.wkit #hud #mClock #cDate,html body.wkit #hud #card.v2 #jxL{color:var(--cz-mut)!important}
+html body.wkit #hud #card.v2 .money,html body.wkit #hud #card.v2 .money *{color:#A86A10!important}
+html body.wkit #hud #card.v2 #qList>*{background:rgba(255,255,255,.55)!important;border-color:#E2C99B!important}
+html body.wkit #hud #miniWrap{background:var(--cz-paper)!important}
+html body.wkit #hud #miniWrap #miniName{background:#7A5C3E!important;color:#fff!important}
+html body.wkit #chatBox{background:none!important}
+html body.wkit #chatBox .cbHead *{text-shadow:none!important}
+/* bars: wood track + glossy fills */
+html body.wkit #hud #card.v2 :is(.bar,#jx) s{background:none!important;border:0!important;border-image:url(assets/cozy/track.webp?v=1) 16 15 fill / 5px 6px / 1px stretch!important;box-shadow:none!important;overflow:visible!important}
+html body.wkit #hud #card.v2 :is(.bar,#jx) s>u{border-radius:99px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.18)!important}
+html body.wkit #hud #card.v2 .bar[data-bar=energy] u{background:#5BB33B!important}
+html body.wkit #hud #card.v2 .bar[data-bar=hunger] u{background:#F2922B!important}
+html body.wkit #hud #card.v2 .bar[data-bar=health] u{background:#E04848!important}
+html body.wkit #hud #card.v2 .bar[data-bar=happy] u{background:#3F8FE0!important}
+html body.wkit #hud #card.v2 #jx u{background:#9152D8!important}
+html body.wkit #hud #card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/cozy/i_bolt.webp?v=1)!important}
+html body.wkit #hud #card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/cozy/i_food.webp?v=1)!important}
+html body.wkit #hud #card.v2 .bar[data-bar=health] label::before{background-image:url(assets/cozy/i_heart.webp?v=1)!important}
+html body.wkit #hud #card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/cozy/i_smile.webp?v=1)!important}
+html body.wkit #hud .money::before{background-image:url(assets/cozy/i_coin.webp?v=1)!important}
+html body.wkit #hud #meGems::before{background-image:url(assets/cozy/i_gem.webp?v=1)!important}
+/* round buttons: wood ring disc */
+html body.wkit #hud :is(#thumbs .round,#mailFab,#hamBtn,#topBar .tile),html body.wkit #hud #actBtn#actBtn{background:url(assets/cozy/b_blank.webp?v=1) center/100% 100% no-repeat!important;border:0!important;border-radius:50%!important;box-shadow:0 5px 6px -3px rgba(60,35,15,.5)!important;color:var(--cz-ink)!important}
+html body.wkit #hud #actBtn#actBtn :is(small,b,span){color:var(--cz-ink)!important;text-shadow:none!important}
+html body.wkit #hud #hamBtn b.q{background:linear-gradient(#7A5C3E 0 0) top/100% 4px no-repeat,linear-gradient(#7A5C3E 0 0) center/100% 4px no-repeat,linear-gradient(#7A5C3E 0 0) bottom/100% 4px no-repeat!important}
+/* avatar: gold ring, name on the paper ribbon */
+html body.wkit #hud #mePortrait{border:4px solid #E2B33B!important;box-shadow:0 0 0 2px #8A5A1A,0 4px 6px rgba(60,35,15,.4)!important;background:var(--cz-paper)!important}
+html body.wkit #hud #meName{background:#F3DDB0!important;color:var(--cz-ink)!important;border:2px solid #A8763E!important;text-shadow:none!important}
+/* joystick */
+html body.wkit #hud #stick{background:url(assets/cozy/stick.webp?v=1) center/100% 100% no-repeat!important;border:0!important}
+html body.wkit #hud #stick i{background:radial-gradient(circle at 50% 35%,#D6B48A,#A88058)!important;border:3px solid #7A5C3E!important}
+/* windows: wood title plate */
+html body.wkit .sheet h2{background:#8A6440!important;color:#FFF6E4!important;border:2px solid #5E4228!important;border-radius:8px!important;box-shadow:inset 0 2px 0 #B08A5E!important}
+html body.wkit:not(.x) #hud #chatBox#chatBox,html body.wkit:not(.x) #hud #ticker#ticker span{background:none!important;border-radius:0!important;border-image:url(assets/cozy/frame.webp?v=1) 46 fill / 11px / 4px stretch!important;box-shadow:0 6px 8px -4px rgba(60,35,15,.45)!important;color:var(--cz-ink)!important;text-shadow:none!important}
+html body.wkit:not(.x) #hud #ticker#ticker{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important}
+html body.wkit #hud #chatBox #cbFold{color:var(--cz-ink)!important;background:#F3DDB0!important;border-color:#A8763E!important}
+html body.wkit #hud #chatBox :is(.cbMsgs,#cbMsgs) *{color:var(--cz-ink)!important;text-shadow:none!important}
+html body.wkit #hud #mClock{border-image-width:9px!important;border-image-outset:3px!important}
+html body.wkit #hud #cbOn,html body.wkit #hud #meVirtue{background:var(--cz-paper)!important;color:var(--cz-ink)!important;border:2px solid #A8763E!important;text-shadow:none!important}
