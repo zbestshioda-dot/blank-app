@@ -111,7 +111,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
     }
     { const rb = $('#rideBtn'); if (rb) {   // 🛵 small ride button at the big button's lower-left (user ask 13 Dec); the game still shows/hides it
       if (!rb.classList.contains('fmRide')) { rb.classList.add('fmRide'); document.body.append(rb); }
-      const a = 166 * Math.PI / 180, rr = r.width / 2 + 30; rb.style.left = Math.round(r.left + r.width / 2 + rr * Math.cos(a) - 21) + 'px'; rb.style.top = Math.round(r.top + r.height / 2 + rr * Math.sin(a) - 21) + 'px'; } }
+      const a = 162 * Math.PI / 180, rr = r.width / 2 + 23; rb.style.left = Math.round(r.left + r.width / 2 + rr * Math.cos(a) - 21) + 'px'; rb.style.top = Math.round(r.top + r.height / 2 + rr * Math.sin(a) - 21) + 'px'; } }
     if (!me) return;
     for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['h', me.health, me.hCap || 100]]) {
       const p = Math.max(0, Math.min(100, (v || 0) / cap * 100)), d = `${p.toFixed(1)} 100`, f = $('#fmA' + id);
