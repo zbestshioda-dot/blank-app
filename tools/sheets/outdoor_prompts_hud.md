@@ -150,3 +150,142 @@ Cars seen slightly from above, simple and readable at small size.
 | 1 v_yellow_side · 2 v_yellow_front · 3 v_yellow_back · 4 v_bus_side · 5 v_police_side · 6 v_police_front · 7 v_police_back · 8 v_bus_front · 9 v_amb_side · 10 v_amb_front · 11 v_amb_back · 12 v_bus_back |
 
 ยังไม่ทำ: ไก่ หมู วัว (มีท่าเดินหลายเฟรม ต้องทำแบบสไปรท์แยก) · พื้นป่าพิษ 3 ลาย · ของเทศกาล (ของขวัญ เลื่อน บอล โคม เค้ก)
+
+---
+# รอบ 3 (13 ธ.ค.): ยานพาหนะของผู้เล่น 47 แบบ · ใช้ส่วนหัวเดิม (พื้นแดง #b9375a)
+ทุกแผ่น = 3 คอลัมน์ x 4 แถว · แถวละ 1 คัน: ข้าง (หันขวา) · หน้า · หลัง · อัปโหลดเป็น props_hud_V1.jpg … V12.jpg
+
+## ชุด V1
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: grey electric kick scooter — side view facing right; the same from the front; the same from the back.
+Row 2: mint-green classic Vespa-style scooter — side view facing right; the same from the front; the same from the back.
+Row 3: cream and black small step-through motorbike — side view facing right; the same from the front; the same from the back.
+Row 4: red delivery scooter with a box on the back — side view facing right; the same from the front; the same from the back.
+```
+| escoot · vespa · cub · delivery |
+
+## ชุด V2
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: orange dirt bike — side view facing right; the same from the front; the same from the back.
+Row 2: dark green cafe-racer motorbike — side view facing right; the same from the front; the same from the back.
+Row 3: navy chopper cruiser motorbike — side view facing right; the same from the front; the same from the back.
+Row 4: red and white sport motorbike — side view facing right; the same from the front; the same from the back.
+```
+| dirt · cafe · cruiser · sport |
+
+## ชุด V3
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: red small hatchback car — side view facing right; the same from the front; the same from the back.
+Row 2: blue family sedan — side view facing right; the same from the front; the same from the back.
+Row 3: green pickup truck — side view facing right; the same from the front; the same from the back.
+Row 4: silver minivan — side view facing right; the same from the front; the same from the back.
+```
+| mini · sedan · pickup · van |
+
+## ชุด V4
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: dark grey boxy SUV — side view facing right; the same from the front; the same from the back.
+Row 2: red open-top roadster — side view facing right; the same from the front; the same from the back.
+Row 3: pink and green Bangkok taxi — side view facing right; the same from the front; the same from the back.
+Row 4: white and navy police car — side view facing right; the same from the front; the same from the back.
+```
+| suv · sports · taxi · police |
+
+## ชุด V5
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: red wedge supercar — side view facing right; the same from the front; the same from the back.
+Row 2: orange supercar — side view facing right; the same from the front; the same from the back.
+Row 3: black stealth supercar — side view facing right; the same from the front; the same from the back.
+Row 4: silver classic round sports car — side view facing right; the same from the front; the same from the back.
+```
+| lambo · mclaren · phantom · porsche |
+
+## ชุด V6
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: dark green classic saloon car — side view facing right; the same from the front; the same from the back.
+Row 2: pearl-white supercar — side view facing right; the same from the front; the same from the back.
+Row 3: yellow small helicopter — side view facing right; the same from the front; the same from the back.
+Row 4: navy police helicopter — side view facing right; the same from the front; the same from the back.
+```
+| jag · spider · heli · heli2 |
+
+## ชุด V7
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: red Santa sleigh — side view facing right; the same from the front; the same from the back.
+Row 2: black stretch limousine — side view facing right; the same from the front; the same from the back.
+Row 3: silver flying saucer with a glass dome and a soft green beam — side view facing right; the same from the front; the same from the back.
+Row 4: mint city bicycle with a basket — side view facing right; the same from the front; the same from the back.
+```
+| sleigh · limo · ufo · bicycle |
+
+## ชุด V8
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: blue Thai tuk-tuk with a yellow roof — side view facing right; the same from the front; the same from the back.
+Row 2: Thai cycle rickshaw (samlor) with a red hood — side view facing right; the same from the front; the same from the back.
+Row 3: dark red motorbike with a side cart (saleng) — side view facing right; the same from the front; the same from the back.
+Row 4: red Thai songthaew pickup with a roof rack — side view facing right; the same from the front; the same from the back.
+```
+| tuktuk · samlor · saleng · songthaew |
+
+## ชุด V9
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: Thai farm truck (e-taen) with a wooden cargo bed — side view facing right; the same from the front; the same from the back.
+Row 2: white golf cart with a striped roof — side view facing right; the same from the front; the same from the back.
+Row 3: orange quad bike ATV — side view facing right; the same from the front; the same from the back.
+Row 4: cream food truck with a striped awning — side view facing right; the same from the front; the same from the back.
+```
+| etaen · golf · atv · foodtruck |
+
+## ชุด V10
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: pearl-pink tiny kei car — side view facing right; the same from the front; the same from the back.
+Row 2: black vintage limousine — side view facing right; the same from the front; the same from the back.
+Row 3: giant flying sword, steel blade and gold hilt — side view facing right; the same from the front; the same from the back.
+Row 4: flying magic wooden staff with red bands — side view facing right; the same from the front; the same from the back.
+```
+| kei · mlimo · msword · mstaff |
+
+## ชุด V11
+```
+Layout: 3 columns x 4 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: fluffy cream magic flying cloud — side view facing right; the same from the front; the same from the back.
+Row 2: red flying magic carpet with tassels — side view facing right; the same from the front; the same from the back.
+Row 3: flying witch broom with a small lantern — side view facing right; the same from the front; the same from the back.
+Row 4: big pink flying lotus flower on a leaf — side view facing right; the same from the front; the same from the back.
+```
+| mcloud · mcarpet · mbroom · mlotus |
+
+## ชุด V12
+```
+Layout: 3 columns x 3 rows. Every row is one vehicle, empty seat (no rider), seen slightly from above.
+Row 1: teal hoverboard with two jets — side view facing right; the same from the front; the same from the back.
+Row 2: small silver one-seat flying saucer — side view facing right; the same from the front; the same from the back.
+Row 3: giant yellow rubber duck with a crown and a saddle — side view facing right; the same from the front; the same from the back.
+```
+| mhover · msaucer · mduck |
+
+## ชุด T: หินแร่ป่าพิษ + ของเทศกาล (4x3)
+```
+Row 1: plain grey boulder; boulder with copper-brown ore veins; boulder with silver crystals; boulder with gold nuggets.
+Row 2: dark boulder with teal diamond crystals; small wrapped gift box with a gold ribbon (blue paper); small wrapped gift box with a red ribbon (green paper); colourful beach ball.
+Row 3: small red paper lantern; small cream birthday cake with a cherry; red Santa sleigh full of gifts, side view facing right; (leave the last cell empty).
+```
+| tx_rock · tx_cu · tx_ag · tx_au · tx_di · i_gift1 · i_gift2 · i_ball · i_lantern · i_cake · w_sleigh_s |
+
+## พื้นป่าพิษ 3 ลาย (แผ่นลายพื้นแบบเดียวกับ ground_prompt_hud.md, ช่องละ 1 ลาย ต่อกันได้ไร้รอยต่อ)
+```
+Three seamless square ground textures for a cozy top-down forest, muted palette, same style as the town ground sheet:
+1) sickly olive-green moss grass with tiny dark specks; 2) dry cracked grey mud; 3) dark murky toxic water with faint green glints.
+Every texture must tile left-right and top-bottom with no visible seam.
+```
+ยังไม่ทำ: ไก่ หมู วัว (ท่าเดินหลายเฟรม ใช้ขั้นตอนสไปรท์แยก)

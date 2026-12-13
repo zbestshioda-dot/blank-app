@@ -332,11 +332,20 @@ function bigDeco(tx, ty, px, py) {
     const cx = px + S * (.5 + (a[0] + b[0]) * .5), cy = py + S * (.5 + (a[1] + b[1]) * .5), r = q(k);
     if (r < .35) decoSpr('o_grass', cx, cy + S * .2, 1.4); else decoSpr(r < .75 ? 'bush2' : 'bush', cx, cy + S * .38, .8);
   }
-  if (!lawnOpen(tx, ty)) return;
-  const v = hash(tx * 31 + 7, ty * 29 + 3); if (v > .03) return;   // ~3% of open lawn squares
-  const t = q(9), x = px + S * (.35 + .3 * q(10)), y = py + S * (.55 + .25 * q(11));
-  if (t < .6) return;   // stumps, logs and dirt mounds taken out (user 12 Dec)
-  else if (t < .74) decoSpr('rock', x, y, .55);
-  else if (t < .88) decoSpr(q(16) < .5 ? 'bush2' : 'bush', x, y, .8);
-  else decoSpr('o_grass', x, y, 1.1);
+  // 🌷 lawn + toxic forest dressing from the new HUD-style art (user ask 13 Dec): baked into the ground pieces, so it costs nothing per frame
+  const v = hash(tx * 31 + 7, ty * 29 + 3), x = px + S * (.35 + .3 * q(10)), y = py + S * (.55 + .25 * q(11)), t = q(9);
+  if (inTXA(tx, ty)) {   // ☠️ toxic forest: dead bushes, violet toadstools, slime, now and then a skull
+    if (v > .06 || tileAt(tx, ty) !== '.' || roomGrid[ty * G.map.w + tx]) return;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (tileAt(tx + a, ty + b) !== '.') return;
+    if (t < .35) decoSpr('tx_bush', x, y, .9); else if (t < .62) decoSpr('tx_mush', x, y, .7); else if (t < .85) decoSpr('tx_puddle', x, y + S * .1, .9); else decoSpr('tx_skull', x, y, .45);
+    return;
+  }
+  if (!lawnOpen(tx, ty) || v > .065) return;   // ~6.5% of open lawn squares
+  const L = DECO_SET[(gArea(tx, ty)?.id === 'temple') ? 1 : 0], k = L[Math.floor(t * L.length)];
+  decoSpr(k[0], x, y, k[1] * (.85 + .3 * q(12)));
+  if (q(13) < .35) { const k2 = L[Math.floor(q(14) * L.length)]; decoSpr(k2[0], x + S * (q(15) < .5 ? -.45 : .45), y + S * .12, k2[1] * .75); }   // now and then a little pair
 }
+const DECO_SET = [   // [picture, tiles wide] · town + housing lawns / the temple grounds
+  [['bush2', .7], ['o_grass', .9], ['x_fern', .85], ['bush', .8], ['bush2', .85], ['o_grass', 1.1], ['tuft', .7], ['rock', .55], ['o_grass', 1], ['bush2', .75], ['rock', .45], ['x_ferns', .9]],
+  [['bush', .8], ['bush2', .8], ['o_grass', 1], ['rock', .6], ['x_fern', .8], ['tuft', .7], ['o_potflower', .55], ['x_bonsai', .6]]];
+let gAreaC = null; const gArea = (tx, ty) => (gAreaC && tx >= gAreaC.x && ty >= gAreaC.y && tx < gAreaC.x + gAreaC.w && ty < gAreaC.y + gAreaC.h) ? gAreaC : (gAreaC = areaOf(tx + .5, ty + .5));

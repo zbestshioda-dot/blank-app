@@ -14,6 +14,19 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'D': ['o_bench', 'o_stonebench', 'o_woodtable', 'x_cafeset', 'o_parasol', 'o_parasol2', 'o_shelter2', 'o_pergola', 'o_rosearch', 'o_wedarch', 'o_noticeboard', 'o_bikerack'],
         'E': ['kiosk', 'cartstall', 'foodtruck', 'icecream', 'o_flowercart', 'vending', 'x_vending', 'o_fountain', 'o_fountain2', 'o_fountain3', 'o_drinkfount', 'o_birdstatue'],
         'G': ['xt_spirit', 'w_lotus', 'w_lotus2', 'w_krathong', 'w_lantern', 'hb_dry', 'hb_fruit', 'hb_clump', 'hb_young', 'hb_leaves', 'hh_house', 'hy_tent'],   # on a blue background (pink lotus)
+        'V1': ['w_escoot_s', 'w_escoot_f', 'w_escoot_b', 'w_vespa_s', 'w_vespa_f', 'w_vespa_b', 'w_cub_s', 'w_cub_f', 'w_cub_b', 'w_delivery_s', 'w_delivery_f', 'w_delivery_b'],
+        'V2': ['w_dirt_s', 'w_dirt_f', 'w_dirt_b', 'w_cafe_s', 'w_cafe_f', 'w_cafe_b', 'w_cruiser_s', 'w_cruiser_f', 'w_cruiser_b', 'w_sport_s', 'w_sport_f', 'w_sport_b'],
+        'V3': ['w_mini_s', 'w_mini_f', 'w_mini_b', 'w_sedan_s', 'w_sedan_f', 'w_sedan_b', 'w_pickup_s', 'w_pickup_f', 'w_pickup_b', 'w_van_s', 'w_van_f', 'w_van_b'],
+        'V4': ['w_suv_s', 'w_suv_f', 'w_suv_b', 'w_sports_s', 'w_sports_f', 'w_sports_b', 'w_taxi_s', 'w_taxi_f', 'w_taxi_b', 'w_police_s', 'w_police_f', 'w_police_b'],
+        'V5': ['w_lambo_s', 'w_lambo_f', 'w_lambo_b', 'w_mclaren_s', 'w_mclaren_f', 'w_mclaren_b', 'w_phantom_s', 'w_phantom_f', 'w_phantom_b', 'w_porsche_s', 'w_porsche_f', 'w_porsche_b'],
+        'V6': ['w_jag_s', 'w_jag_f', 'w_jag_b', 'w_spider_s', 'w_spider_f', 'w_spider_b', 'w_heli_s', 'w_heli_f', 'w_heli_b', 'w_heli2_s', 'w_heli2_f', 'w_heli2_b'],
+        'V7': ['w_sleigh_s', 'w_sleigh_f', 'w_sleigh_b', 'w_limo_s', 'w_limo_f', 'w_limo_b', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b', 'w_bicycle_s', 'w_bicycle_f', 'w_bicycle_b'],
+        'V8': ['w_tuktuk_s', 'w_tuktuk_f', 'w_tuktuk_b', 'w_samlor_s', 'w_samlor_f', 'w_samlor_b', 'w_saleng_s', 'w_saleng_f', 'w_saleng_b', 'w_songthaew_s', 'w_songthaew_f', 'w_songthaew_b'],
+        'V9': ['w_etaen_s', 'w_etaen_f', 'w_etaen_b', 'w_golf_s', 'w_golf_f', 'w_golf_b', 'w_atv_s', 'w_atv_f', 'w_atv_b', 'w_foodtruck_s', 'w_foodtruck_f', 'w_foodtruck_b'],
+        'V10': ['w_kei_s', 'w_kei_f', 'w_kei_b', 'w_mlimo_s', 'w_mlimo_f', 'w_mlimo_b', 'w_msword_s', 'w_msword_f', 'w_msword_b', 'w_mstaff_s', 'w_mstaff_f', 'w_mstaff_b'],
+        'V11': ['w_mcloud_s', 'w_mcloud_f', 'w_mcloud_b', 'w_mcarpet_s', 'w_mcarpet_f', 'w_mcarpet_b', 'w_mbroom_s', 'w_mbroom_f', 'w_mbroom_b', 'w_mlotus_s', 'w_mlotus_f', 'w_mlotus_b'],
+        'V12': ['w_mhover_s', 'w_mhover_f', 'w_mhover_b', 'w_msaucer_s', 'w_msaucer_f', 'w_msaucer_b', 'w_mduck_s', 'w_mduck_f', 'w_mduck_b'],
+        'T': ['tx_rock', 'tx_cu', 'tx_ag', 'tx_au', 'tx_di', 'i_gift1', 'i_gift2', 'i_ball', 'i_lantern', 'i_cake', 'w_sleigh_s'],
         'P': ['cz_rope', 'ad_neon', 'o_catstatue', 'o_cave', 'i_crate_apple', 'i_crate_carrot', 'i_pricestand', 'hb_sash', 'l_sign', 'cart', 'py_gold', 'stump'],
         'Q': ['bn_wood_f', 'bn_wood_b', 'bn_wood_r', 'bn_wood_l', 'bn_stone_f', 'bn_stone_b', 'bn_stone_r', 'bn_stone_l'],   # 4x2, benches.webp
         'R': ['v_red_side', 'v_red_front', 'v_red_back', 'car_blue', 'v_blue_side', 'v_blue_front', 'v_blue_back', 'car_green', 'v_taxi_side', 'v_taxi_front', 'v_taxi_back', 'taxi'],
@@ -27,9 +40,10 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'J': ['hy_chairs', 'hy_jar', 'hy_jar2', 'hy_spirit', 'hy_puddle', 'hy_lantern', 'hy_wreath', 'x_orchids', 'gnome2', 'o_mural_flower'],   # blue background, 10 cells
         'K': ['tx_bush', 'tx_skull', 'tx_mush', 'tx_puddle', 'tx_cart', 'tx_sign', 'tx_gate', 'tx_tree'],   # blue background, 4x2
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
-ROWS = {'K': 2, 'O': 2, 'Q': 2}
+ROWS = {'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
+COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
-GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'gnome2', 'tx_gate', 'ad_neon'}
+GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'gnome2', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
     dist = np.abs(a - bg).sum(2); near = (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green
     lab, n = ndimage.label(near); sz = ndimage.sum(near, lab, range(1, n + 1)) if n else []
@@ -44,10 +58,10 @@ def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in t
 J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
 BJ = json.load(open(os.path.join(A, 'benches.json'))); bim = Image.open(os.path.join(A, 'benches.webp')).convert('RGBA')   # 🪑 named benches live in their own small sheet
 for key in sys.argv[1:] or ['A']:
-    S = Image.open(os.path.join(R, 'tools', 'sheets', f'props_hud_{key}.jpg')).convert('RGB'); W, H = S.size; cw, ch = W / 4, H / ROWS.get(key, 3)
+    S = Image.open(os.path.join(R, 'tools', 'sheets', f'props_hud_{key}.jpg')).convert('RGB'); W, H = S.size; nc = COLS.get(key, 4); cw, ch = W / nc, H / ROWS.get(key, 4 if key in COLS else 3)
     a = np.asarray(S).astype(int); bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), 0)
     for i, name in enumerate(SETS[key]):
-        r, c = divmod(i, 4); p = cut(a[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)], bg, name)
+        r, c = divmod(i, nc); p = cut(a[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)], bg, name)
         if os.path.isdir('/tmp/claude-0'): p.save(f'/tmp/claude-0/s/693433686113/scratchpad/pr_{key}_{i:02d}.png')
         dst = im
         if name in BJ['s']: dst = bim; x, y, w, h = BJ['s'][name][:4]
@@ -57,7 +71,7 @@ for key in sys.argv[1:] or ['A']:
             pw = max(1, round(p.width * h / p.height)); n = max(1, round(w / pw)); one = p.resize((pw, h), Image.LANCZOS)
             row = Image.new('RGBA', (pw * n, h)); [row.paste(one, (k * pw, 0)) for k in range(n)]; q = row.resize((w, h), Image.LANCZOS)
         else:
-            if name[:2] in ('b_', 'h_', 'v_') or name[:3] == 'bn_':   # buildings: stretch up to 15% toward the old footprint's shape, so the art fills its lot
+            if name[:2] in ('b_', 'h_', 'v_', 'w_') or name[:3] == 'bn_':   # buildings: stretch up to 15% toward the old footprint's shape, so the art fills its lot
                 k = (w / h) / (p.width / p.height); c = 1.45 if name[:3] == 'bn_' else 1.15; k = min(max(k, 1 / c), c);   # benches: end views squeeze more to stay full length p = p.resize((max(1, round(p.width * k)), p.height), Image.LANCZOS)
             s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
         dst.paste((0, 0, 0, 0), (x, y, x + w, y + h)); dst.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)

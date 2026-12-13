@@ -102,7 +102,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   let key = '';
   const lay = () => {
     const b = $('#actBtn'), on = document.body.classList.contains('farm') && b && b.offsetParent && !document.body.classList.contains('noHud'); g.style.display = on ? '' : 'none'; if (!on) return;
-    const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2 * (window.UIK || 1)), c = S / 2, R1 = r.width / 2 + 25 * (window.UIK || 1), RF = r.width / 2 + 16 * (window.UIK || 1), R2 = r.width / 2 + 7.5 * (window.UIK || 1), k = S + ',' + Math.round(r.left) + ',' + Math.round(r.top);
+    const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2 * (window.UIK || 1)), c = S / 2, R1 = r.width / 2 + 25 * (window.UIK || 1), RF = r.width / 2 + 16 * (window.UIK || 1), R2 = r.width / 2 + 7.5 * (window.UIK || 1), k = (S >> 2) + ',' + (Math.round(r.left) >> 2) + ',' + (Math.round(r.top) >> 2);   // 4 px steps: the big button's breathing no longer rebuilds the arcs 4x a second
     if (k !== key) {
       key = k; Object.assign(g.style, { left: Math.round(r.left - (S - r.width) / 2) + 'px', top: Math.round(r.top - (S - r.height) / 2) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
       g.innerHTML = [[R1, 'e', '#3f8fd0', '#7cc4f2'], [RF, 'f', '#d98a3a', '#f2b56c'], [R2, 'h', '#c45046', '#ec8276']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
@@ -111,7 +111,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
     }
     { const rb = $('#rideBtn'); if (rb) {   // 🛵 small ride button at the big button's lower-left (user ask 13 Dec); the game still shows/hides it
       if (!rb.classList.contains('fmRide')) { rb.classList.add('fmRide'); document.body.append(rb); }
-      const a = 162 * Math.PI / 180, rr = r.width / 2 + 23 * (window.UIK || 1); const K = window.UIK || 1; rb.style.left = Math.round((r.left + r.width / 2 + rr * Math.cos(a)) / K - 21) + 'px'; rb.style.top = Math.round((r.top + r.height / 2 + rr * Math.sin(a)) / K - 21) + 'px'; } }   // zoomed with the HUD: its left/top are in zoomed px
+      const a = 162 * Math.PI / 180, rr = r.width / 2 + 23 * (window.UIK || 1); const K = window.UIK || 1, L = Math.round((r.left + r.width / 2 + rr * Math.cos(a)) / K - 21) + 'px', T = Math.round((r.top + r.height / 2 + rr * Math.sin(a)) / K - 21) + 'px'; if (k !== rb.dataset.k) { rb.dataset.k = k; rb.style.left = L; rb.style.top = T; } } }   // zoomed with the HUD: its left/top are in zoomed px
     if (!me) return;
     for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['f', me.hunger ?? 100, 100], ['h', me.health, me.hCap || 100]]) {
       const p = Math.max(0, Math.min(100, (v || 0) / cap * 100)), d = `${p.toFixed(1)} 100`, f = $('#fmA' + id);
