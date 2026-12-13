@@ -95,7 +95,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
 }, 600);
 // ⚡❤️ energy + health curve round the front of the action button (user-set 12 Dec): outer arc energy, inner arc health, wood + gold like the rest of the farm HUD
 {
-  const M = 26, A0 = 118, A1 = 242;   // margin round the button; arc from bottom-left (118°) to top-left (242°), screen angles
+  const M = 26, A0 = 192, A1 = 328;   // margin round the button; arc over the top, upper-left (200°) to upper-right (340°), screen angles (user ask 13 Dec)
   const pt = (c, r, a) => [c + r * Math.cos(a * Math.PI / 180), c + r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
   const arc = (c, r) => `M ${pt(c, r, A0)} A ${r} ${r} 0 0 1 ${pt(c, r, A1)}`;
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.id = 'fmArc'; g.setAttribute('aria-hidden', 'true'); document.body.append(g);
@@ -109,6 +109,9 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
         <path d="${arc(c, rr)}" id="fmA${id}" class="fill" pathLength="100" stroke="${c1}" stroke-width="4.5" stroke-dasharray="0 100"/><path d="${arc(c, rr)}" class="shine" pathLength="100" id="fmS${id}" stroke="${c2}" stroke-width="1.5" stroke-dasharray="0 100" transform="translate(0 -1)"/>`).join('')
         + [[R1 + 2, 'e', 13], [R2 - 1, 'h', 9]].map(([rr, id, w]) => `<path d="${arc(c, rr)}" class="hit" data-k="${id}" stroke="transparent" stroke-width="${w}"/>`).join('');   // tap targets: the bar shows how much is left
     }
+    { const rb = $('#rideBtn'); if (rb) {   // 🛵 small ride button at the big button's lower-left (user ask 13 Dec); the game still shows/hides it
+      if (!rb.classList.contains('fmRide')) { rb.classList.add('fmRide'); document.body.append(rb); }
+      const a = 145 * Math.PI / 180, rr = r.width / 2 + 12; rb.style.left = Math.round(r.left + r.width / 2 + rr * Math.cos(a) - 21) + 'px'; rb.style.top = Math.round(r.top + r.height / 2 + rr * Math.sin(a) - 21) + 'px'; } }
     if (!me) return;
     for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['h', me.health, me.hCap || 100]]) {
       const p = Math.max(0, Math.min(100, (v || 0) / cap * 100)), d = `${p.toFixed(1)} 100`, f = $('#fmA' + id);

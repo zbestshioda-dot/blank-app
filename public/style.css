@@ -4458,3 +4458,9 @@ html body.farm #panel .bagCats.bagCats .bcat.bcat { font-size: 12px !important; 
 html body.farm #panel .bagCats.bagCats.bagCats { gap: 4px !important }
 html body.farm #panel .bagSlots.bagSlots { grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
 html body.farm #panel .bagCats.bagCats .bcat small, html body.farm #panel .bagCats.bagCats .bcat span { font-size: 12px !important; line-height: 1 !important }
+/* 🛵 small ride button at the big button's lower-left (user ask 13 Dec): farmhud.js places it */
+html body.farm > #rideBtn.fmRide { all: unset; position: fixed; z-index: 31; width: 42px; height: 42px; background: url(assets/farm/ring.webp?v=d1) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 1px rgba(40, 20, 5, .5)); cursor: pointer; pointer-events: auto }
+html body.farm > #rideBtn.fmRide::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: url(assets/hud/taxi.webp?v=d1) center / 80% no-repeat, radial-gradient(#fff6dd, #f0d9a8) }
+html body.farm > #rideBtn.fmRide > * { display: none }
+html body.farm > #rideBtn.fmRide.hidden, html body:not(.farm) > #rideBtn.fmRide, body.noHud > #rideBtn.fmRide { display: none }
+html body.farm > #rideBtn.fmRide.on::before { box-shadow: 0 0 0 2px #f8e08e inset }
