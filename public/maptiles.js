@@ -231,7 +231,7 @@ function waterPaint(A, tx0, ty0, tx1, ty1, px, py) {
 }
 function waterLayer(A, x0, y0, x1, y1, X, Y, tm) {
   let any = false; for (let ty = y0; ty <= y1 && !any; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') { any = true; break; }
-  if (!any || ECO && FX_LOW) return;
+  if (!any || NOFX || ECO && FX_LOW) return;   // (NOFX: no water sparkles)
   // ✨ sparkles that come and go, soft drifting ripple lines (a few per screen; deep water sparkles more)
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
     if (G.map.tiles[ty][tx] !== 'w') continue;
@@ -279,7 +279,8 @@ function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, 
   if (g.dy) for (let cx = cx0; cx <= cx1; cx++) if (tryAt(cx, ay)) return;
 }
 const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2, 0, 0.55);
-function sunKey(A) { const h = Math.round(hourNow()); return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
+function sunKey(A) { if (NOFX) return '';   // 🚫 no baked sun shadows: the ground was redrawn every game hour (lag)
+  const h = Math.round(hourNow()); return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
 function groundChunk(A, cx, cy) {
   const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
   if (c) { gCache.delete(key); gCache.set(key, c); return c; }

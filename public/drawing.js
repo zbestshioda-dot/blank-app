@@ -4,6 +4,7 @@
 const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
 // 📏 renderer profiler (tools/play.js --bench): off unless a bench turns it on. pfm('x') charges the time since the last
 // mark to 'x'; with PF.flush the canvas is read back first, so the drawing really happens inside the step it belongs to.
+const NOFX = true;   // 🚫 turn back on = false (fog/sky/lights/rain/smoke/clouds/shafts/glows)
 const PF = { on: false, flush: true, t: {}, n: 0, last: 0 };
 const pfm = k => { if (!PF.on) return; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); const n = performance.now(); PF.t[k] = (PF.t[k] || 0) + n - PF.last; PF.last = n; };
 function draw(t) {
@@ -218,14 +219,16 @@ function draw(t) {
   }
   if (myRoom) drawRoomLabels(myRoom, X, Y, t);
   pfm('signs+fx');
-  if (!myRoom) drawShafts(t, night);
+  if (NOFX) { }   // 🚫 effects off (user 13 Dec: lag) — fog, light shafts, lamp glows, rain, smoke, clouds
+  else if (!myRoom) drawShafts(t, night);
   else if (!ECO && !FX_LOW) {              // indoors: warm lamp light from the middle of the room, darker corners
     const r = myRoom, cx = (r.x + r.w / 2) * TS + X, cy = (r.y + r.h / 2) * TS + Y, R0 = Math.max(r.w, r.h) * TS * .62;
     const gl = ctx.createRadialGradient(cx, cy - TS, TS, cx, cy, R0);
     gl.addColorStop(0, 'rgba(255,214,150,.10)'); gl.addColorStop(.7, 'rgba(255,200,140,0)'); gl.addColorStop(1, 'rgba(30,15,5,.28)');
     ctx.fillStyle = gl; ctx.fillRect(r.x * TS + X, r.y * TS + Y, r.w * TS, r.h * TS);
   }
-  if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
+  if (NOFX) { }
+  else if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = glowImg('255,205,130', TS * 2.4), pulse = .3 + Math.sin(t / 900) * .03;
     for (const f of roomFurniture) if (f[3] !== 'ghost' && /lamp|lantern|candle|chandel/.test(f[0]) && vis(f[1], f[2], 4)) glowAt(lg, f[1] * TS + X, (f[2] - 1.1) * TS + Y, pulse);
     ctx.restore();
@@ -237,16 +240,20 @@ function draw(t) {
   }
   if (myRoom?.rk === 'bar') drawBarFx(myRoom, X, Y, t);
   pfm('sunlight');
-  if (!myRoom) { const hy = hgYard(); drawRain(t, hy); if (hy && Date.now() < hgFlash) { ctx.fillStyle = 'rgba(220,230,255,.4)'; ctx.fillRect(0, 0, VW, VH); } drawAtmos(t, night, A); if (A?.id === 'toxic') drawToxFog(t); }
+  if (!myRoom && NOFX) { const hy = hgYard(); if (hy && Date.now() < hgFlash) { ctx.fillStyle = 'rgba(220,230,255,.4)'; ctx.fillRect(0, 0, VW, VH); } }
+  else if (!myRoom) { const hy = hgYard(); drawRain(t, hy); if (hy && Date.now() < hgFlash) { ctx.fillStyle = 'rgba(220,230,255,.4)'; ctx.fillRect(0, 0, VW, VH); } drawAtmos(t, night, A); if (A?.id === 'toxic') drawToxFog(t); }
   pfm('atmos');
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
+  if (NOFX) { if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${(dark * .8).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); } }   // night: one flat tint, no sky picture / lights
+  else {
   if (!myRoom && drawArea?.id === 'town') { drawSmoke(X, Y, t); drawClouds(X, Y, night); }
   if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
   else if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('sky');
   if (dark > 0.01 && !myRoom) drawLights(X, Y, dark);
+  }
   pfm('lights');
   if (!myRoom) drawZTint(t);
   drawHeads(X, Y);
