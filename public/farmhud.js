@@ -95,25 +95,25 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
 }, 600);
 // ⚡❤️ energy + health curve round the front of the action button (user-set 12 Dec): outer arc energy, inner arc health, wood + gold like the rest of the farm HUD
 {
-  const M = 26, A0 = 182, A1 = 318;   // margin round the button; arc over the top, upper-left (200°) to upper-right (340°), screen angles (user ask 13 Dec)
+  const M = 30, A0 = 182, A1 = 318;   // margin round the button; arc over the top, upper-left (200°) to upper-right (340°), screen angles (user ask 13 Dec)
   const pt = (c, r, a) => [c + r * Math.cos(a * Math.PI / 180), c + r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
   const arc = (c, r) => `M ${pt(c, r, A0)} A ${r} ${r} 0 0 1 ${pt(c, r, A1)}`;
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.id = 'fmArc'; g.setAttribute('aria-hidden', 'true'); document.body.append(g);
   let key = '';
   const lay = () => {
     const b = $('#actBtn'), on = document.body.classList.contains('farm') && b && b.offsetParent && !document.body.classList.contains('noHud'); g.style.display = on ? '' : 'none'; if (!on) return;
-    const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2), c = S / 2, R1 = r.width / 2 + 17, R2 = r.width / 2 + 7.5, k = S + ',' + Math.round(r.left) + ',' + Math.round(r.top);
+    const r = b.getBoundingClientRect(), S = Math.round(r.width + M * 2), c = S / 2, R1 = r.width / 2 + 25, RF = r.width / 2 + 16, R2 = r.width / 2 + 7.5, k = S + ',' + Math.round(r.left) + ',' + Math.round(r.top);
     if (k !== key) {
       key = k; Object.assign(g.style, { left: Math.round(r.left - M) + 'px', top: Math.round(r.top - M) + 'px', width: S + 'px', height: S + 'px' }); g.setAttribute('viewBox', `0 0 ${S} ${S}`);
-      g.innerHTML = [[R1, 'e', '#3f8fd0', '#7cc4f2'], [R2, 'h', '#c45046', '#ec8276']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
+      g.innerHTML = [[R1, 'e', '#3f8fd0', '#7cc4f2'], [RF, 'f', '#d98a3a', '#f2b56c'], [R2, 'h', '#c45046', '#ec8276']].map(([rr, id, c1, c2]) => `<path d="${arc(c, rr)}" class="trk" stroke="#3d230e" stroke-width="9"/><path d="${arc(c, rr)}" stroke="#7a4f27" stroke-width="5.5"/>
         <path d="${arc(c, rr)}" id="fmA${id}" class="fill" pathLength="100" stroke="${c1}" stroke-width="4.5" stroke-dasharray="0 100"/><path d="${arc(c, rr)}" class="shine" pathLength="100" id="fmS${id}" stroke="${c2}" stroke-width="1.5" stroke-dasharray="0 100" transform="translate(0 -1)"/>`).join('')
-        + [[R1 + 2, 'e', 13], [R2 - 1, 'h', 9]].map(([rr, id, w]) => `<path d="${arc(c, rr)}" class="hit" data-k="${id}" stroke="transparent" stroke-width="${w}"/>`).join('');   // tap targets: the bar shows how much is left
+        + [[R1 + 2, 'e', 11], [RF, 'f', 9], [R2 - 1, 'h', 9]].map(([rr, id, w]) => `<path d="${arc(c, rr)}" class="hit" data-k="${id}" stroke="transparent" stroke-width="${w}"/>`).join('');   // tap targets: the bar shows how much is left
     }
     { const rb = $('#rideBtn'); if (rb) {   // 🛵 small ride button at the big button's lower-left (user ask 13 Dec); the game still shows/hides it
       if (!rb.classList.contains('fmRide')) { rb.classList.add('fmRide'); document.body.append(rb); }
       const a = 162 * Math.PI / 180, rr = r.width / 2 + 23; rb.style.left = Math.round(r.left + r.width / 2 + rr * Math.cos(a) - 21) + 'px'; rb.style.top = Math.round(r.top + r.height / 2 + rr * Math.sin(a) - 21) + 'px'; } }
     if (!me) return;
-    for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['h', me.health, me.hCap || 100]]) {
+    for (const [id, v, cap] of [['e', me.energy, me.eCap || 100], ['f', me.hunger ?? 100, 100], ['h', me.health, me.hCap || 100]]) {
       const p = Math.max(0, Math.min(100, (v || 0) / cap * 100)), d = `${p.toFixed(1)} 100`, f = $('#fmA' + id);
       if (f && f.getAttribute('stroke-dasharray') !== d) { f.setAttribute('stroke-dasharray', d); $('#fmS' + id).setAttribute('stroke-dasharray', d); }
       f?.classList.toggle('low', p < 25);
@@ -124,8 +124,8 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   const tip = document.createElement('div'); tip.id = 'fmArcTip'; document.body.append(tip); let tipT = 0;
   g.addEventListener('pointerdown', e => {
     const k = e.target.closest?.('path.hit')?.dataset.k; if (!k || !me) return; e.preventDefault(); e.stopPropagation(); FX.play('click');
-    const v = Math.floor(k === 'e' ? me.energy || 0 : me.health || 0);
-    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b><img src="assets/hud/${k === 'e' ? 'energy' : 'heart'}.webp?v=d1" alt="">`;   // pictures, not emoji (the page strips emoji)
+    const v = Math.floor(k === 'e' ? me.energy || 0 : k === 'f' ? me.hunger ?? 100 : me.health || 0);   // 🍗 middle arc = hunger (user ask 13 Dec)
+    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b><img src="assets/hud/${k === 'e' ? 'energy' : k === 'f' ? 'bowl' : 'heart'}.webp?v=d1" alt="">`;   // pictures, not emoji (the page strips emoji)
     const r = g.getBoundingClientRect(); tip.style.left = Math.round(e.clientX - r.left < r.width / 2 ? e.clientX : r.left) + 'px'; tip.style.top = Math.round(e.clientY) + 'px';
     tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2200);
   });
