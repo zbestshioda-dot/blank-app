@@ -145,6 +145,14 @@ setInterval(() => {
   try { if (localStorage.getItem('lt_nbcard')) return void (nbTomorrowCard.sent = 1); } catch { }
   if (Date.now() + clockOff - (me.nb.t0 || 0) >= 5 * 60e3 || me.nb.egg) nbTomorrowCard();
 }, 15000);
+// 🧩 HUD settings (Phase 2C, 13 Dec): the player hides HUD groups one by one (CSS body.hvOff-<k>, rules in the body.nlt block).
+// Separate from NB_HUD (nbHide) and 👁️ (noHud/photo): those still work on top. Saved in localStorage lt_hudvis {k:1|0}; bad/missing = shown.
+const HV_KEYS = ['status', 'quests', 'map', 'chat', 'ticker', 'buttons'];
+function hvGet() { let o = {}; try { o = JSON.parse(localStorage.getItem('lt_hudvis') || '{}') || {}; } catch { o = {}; } const r = {}; for (const k of HV_KEYS) r[k] = o && typeof o === 'object' && o[k] === 0 ? 0 : 1; return r; }
+function hvApply() { const v = hvGet(); for (const k of HV_KEYS) document.body.classList.toggle('hvOff-' + k, !v[k]); }
+function hvSet(k) { if (!HV_KEYS.includes(k)) return; const v = hvGet(); v[k] = v[k] ? 0 : 1; try { localStorage.setItem('lt_hudvis', JSON.stringify(v)); } catch { } hvApply(); }
+function hvReset() { try { localStorage.removeItem('lt_hudvis'); } catch { } hvApply(); }
+hvApply();
 // ---- NB_HUD start (pure: tools/hud.test.js reads this block)
 // a v2 newcomer's first day: which HUD buttons show. ['cur', k] = from when step k is the current one (or done);
 // ['done', k] = once step k is done; 'end' = after the whole path. Anything not listed is always shown.

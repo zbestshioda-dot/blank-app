@@ -54,7 +54,7 @@ const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' r
   ['แอป', ['งาน', 'เควสต์', 'โทรศัพท์', 'จดหมาย', 'เพื่อน', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'ตู้ปลา', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แนวนอน', 'God']]];
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
 const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'การเงิน', 'แจ้งบั๊ก', 'ชวนเพื่อน'];
-const PH_OUT = new Set(['งาน', 'สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...(document.body.classList.contains('farm') ? [] : HAM)]);   // 🌾 farm HUD: no ☰ button, its apps live in the phone   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
+const PH_OUT = new Set(['งาน', 'สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ...(document.body.classList.contains('farm') ? [] : HAM.filter(n => n !== 'ตั้งค่า'))]);   // ⚙️ settings also stays in the phone (HUD settings must always be reachable, Phase 2C)   // 🌾 farm HUD: no ☰ button, its apps live in the phone   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const HAM_IC = { 'การเงิน': '💸', 'สัตว์เลี้ยง': '🐾', 'ตั้งค่า': '⚙️', 'รางวัล': '🏆', 'สมุดปลา': '🐟' };
 // 🎆 one icon grid; the player long-presses and drags an icon anywhere to rearrange (kept in this browser only)
 const hamSaved = () => { try { const v = JSON.parse(localStorage.getItem('lt_ham2') || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } };
@@ -99,14 +99,14 @@ const navQHtml = () => `<div class="navQ">${NAVQ.map(([k, ic, n]) => { const b =
     if (!ok) return row.classList.add('hidden');
     const h = navQHtml(); if (h !== sig) { sig = h; row.innerHTML = h; }
     row.classList.remove('hidden'); const tk = $('#ticker span')?.getBoundingClientRect(), tb = tk && tk.width && tk.left < r.left ? tk.bottom + 4 : 0; row.style.top = Math.round(Math.max(r.top, tb)) + 'px';  /* under the news ticker when it runs over ☰ */ row.style.right = Math.round(innerWidth - r.left + 6) + 'px';
-    const q = row.getBoundingClientRect(), hit = s => { const e = $(s), o = e && e.offsetParent !== null && e.getBoundingClientRect(); return o && o.width && !(o.right <= q.left || o.left >= q.right || o.bottom <= q.top || o.top >= q.bottom); };
-    if (q.left < 8 || ['#card .sInfo', '#qBox', '#miniWrap', '#mClock', '#ticker span', '#chatBox'].some(hit)) row.classList.add('hidden');
+    const q = row.getBoundingClientRect(), hit = s => { const e = $(s), o = e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect();   /* (fixed boxes have no offsetParent) */ return o && o.width && !(o.right <= q.left || o.left >= q.right || o.bottom <= q.top || o.top >= q.bottom); };
+    if (q.left < 8 || ['#card .sInfo', '#qBox', '#miniWrap', '#mClock', '#ticker span', '#chatBox', '#panel:not(.hidden) .sheet', '#hamMenu:not(.hidden)'].some(hit)) row.classList.add('hidden');
   }, 700);
   row.addEventListener('click', e => { const t = e.target.closest('[data-nq]'); if (!t) return; e.stopPropagation(); FX.play('click'); navQGo(t.dataset.nq); });
 }
 function hamToggle(on) {
   const el = $('#hamMenu'), b = $('#hamBtn'); if (!el || !b) return;
-  on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return;
+  on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return; $('#navQ')?.classList.add('hidden');   // the landscape row steps aside at once (its placer re-checks every 0.7 s)
   const all = {}; for (const a of PH_MORE) all[a[0]] = [a[1], a[2]]; for (const a of PH_APPS) all[a[0]] = [HAM_IC[a[0]] || '📱', a[1]];
   const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'สมุดปลา': { fn: 'open', kind: 'phone', set: { tab: 'fish' } } };   // phone tabs: open the phone on that tab
   const tbx = [...document.querySelectorAll('#topBar > .tile')].filter(t => t.id !== 'evBtn' && t.id !== 'passBtn' && !t.classList.contains('hidden') && !t.classList.contains('nbHide'))   // ⭐ the event tiles (7 days, news, bus 99, festival) live here now

@@ -1296,6 +1296,9 @@ function renderPanel(p) {
         <div class="srow"><span><b>🔒 ล็อกปุ่มให้อยู่กับที่</b><small>กันลากปุ่มลอยเลื่อนโดยไม่ตั้งใจ</small></span>${B(hudLocked() ? 'ล็อกอยู่' : 'ลากได้', { fn: 'hudlock' }, 'tgl' + (hudLocked() ? ' on' : ''))}</div>
         <div class="srow"><span><b>🎞️ ล็อกเฟรมเรท</b><small>30 = ลื่นสม่ำเสมอ เครื่องไม่ร้อน</small></span>${B(FPS_CAP ? FPS_CAP + ' FPS' : 'อัตโนมัติ', { fn: 'fps' }, 'tgl on')}</div>
         <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>
+        ${document.body.classList.contains('nlt') ? (() => { const v = hvGet(); return `<div class="secT">🧩 การตั้งค่า HUD</div><div class="sub">ซ่อนส่วนที่ไม่ใช้ได้ · ปุ่มเดิน ปุ่มใช้งาน ☰ มือถือ และ 👁️ ไม่ถูกซ่อน · กระเป๋า/ภารกิจยังเปิดจากเมนู ☰ ได้</div>`
+          + [['status', '👤 กรอบสถานะผู้เล่น'], ['quests', '📜 กล่องภารกิจ'], ['map', '🗺️ แผนที่เล็ก + นาฬิกา'], ['chat', '💬 หน้าต่างแชท'], ['ticker', '📢 ข่าววิ่ง'], ['buttons', '🎒 ปุ่มลัด (กระเป๋า พัก ขี่รถ อิโมจิ)']].map(([k, l]) => tg(l, !!v[k], { fn: 'hudvis', k })).join('')
+          + `<div class="srow"><span><b>↩️ คืนค่าเริ่มต้น</b><small>แสดง HUD ครบทุกส่วน</small></span>${B('คืนค่า', { fn: 'hudvisReset' }, 'tgl on')}</div>`; })() : ''}
         <div class="spills">${B(fsOn ? '↙️ ออกเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, 'spill', !canFs)}${B('🔄 แนวนอน', { fn: 'fs', mode: 'landscape' }, 'spill', !canFs)}${B('🖼️ วอลเปเปอร์', { fn: 'open', kind: 'phone', set: { tab: 'wall' } }, 'spill')}</div>
         ${canFs ? '' : '<div class="sub">iPhone/iPad: กดแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดเกมจากไอคอนจะเต็มจอ</div>'}
       </div><div class="scard">
