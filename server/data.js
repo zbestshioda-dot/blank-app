@@ -158,7 +158,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   for (const [x0, y0, h] of [[42, 24, 5], [53, 24, 5], [42, 36, 4], [53, 36, 4]]) rect(x0, y0, 5, h, '.');   // the four lawns
   fenceRow('fence_white', 42, 47, 24.95);                                                     // picket fence along the outer edges (the north-east one made way for the casino's forecourt)
   rect(52, 24, 6, 2, 'k');                                                                     // 🎰 paved forecourt from the casino door into the square
-  prop('cz_palm', 52.6, 24.5); prop('cz_palm', 59.4, 24.5); prop('cz_rope', 54.3, 25.9, false); prop('cz_rope', 57.7, 25.9, false);
+  prop('cz_rope', 54.3, 25.9, false); prop('cz_rope', 57.7, 25.9, false);
   fenceRow('fence_white', 42, 47, 39.95); fenceRow('fence_white', 53, 58, 39.95);
   fenceRow('hedge_flower', 42, 47, 28.95); fenceRow('hedge_flower', 53, 58, 28.95);          // flowering hedges facing the plaza
   fenceRow('hedge_flower', 42, 47, 36.95); fenceRow('hedge_flower', 53, 58, 36.95);
@@ -1404,8 +1404,8 @@ if (FAIR.on) {
   else { PROPS.push({ s: 'b_stilthouse', x: T0.x + 7.5, y: T0.y + 25.9, sc: .7 }); rect(T0.x + 5, T0.y + 22, 6, 4, 'o'); }
   for (const [k, x, y, so] of [['hy_tent', 4, 30.3, false], ['hy_chairs', 4, 30.4, false], ['hy_cooler', 6.6, 30.5], ['hy_wreath', 6.4, 26.9, false], ['hy_wreath', 10.4, 26.9, false],
     ['hy_spirit', 11.8, 29.6], ['hy_jar', 2, 25.6], ['hy_jar2', 12.4, 24.9], ['hy_puddle', 9.4, 29.5, false], ['hy_lantern', 10.9, 27.4, false],
-    ['hb_dry', 1.8, 21.6], ['hb_tree1', 3.6, 22.4], ['hb_fruit', 12, 22.2], ['hb_clump', 12.6, 27], ['hb_sash', 8.6, 30.7], ['hb_young', 13.2, 28.4, false],
-    ['hb_tree2', 1.8, 29], ['hb_leaves', 5.6, 27.4, false]]) hp(k, x, y, so);
+    ['hb_dry', 1.8, 21.6], ['hb_fruit', 12, 22.2], ['hb_clump', 12.6, 27], ['hb_sash', 8.6, 30.7], ['hb_young', 13.2, 28.4, false],
+    ['hb_leaves', 5.6, 27.4, false]]) hp(k, x, y, so);
   STATIONS.push({ id: 'haunt', type: 'haunt', label: 'บ้านผีสิง (เรือนไม้ร้าง)', icon: '🏚️', x: HAUNT.entry.x, y: HAUNT.entry.y, r: 1.7, area: 'temple' });
 }
 // ☠️ ป่าพิษ (2 Dec): a mid-sized toxic forest on the old farm's free ground, reached from the end of the west road.
