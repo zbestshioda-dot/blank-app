@@ -5,12 +5,13 @@ window.BGM_EXT = true;
 // played through Web Audio (not an <audio> element): phones then don't treat the game as a media player, so the music
 // doesn't show up in the notification shade or stop YouTube/Spotify; it mixes in and goes quiet when the game is hidden
 const BGM = { vol: .42, buf: {}, src: {}, gain: {}, loading: {}, raw: {} };
-BGM.raw.login = fetch('assets/music/login.mp3?v=4').then(r => r.arrayBuffer());   // start downloading the login track at once, decode after the first tap
+BGM.raw.login = fetch('assets/music/login.mp3?v=5').then(r => r.arrayBuffer());   // start downloading the login track at once, decode after the first tap
 function bgmLoad(k, ac) {
   if (BGM.loading[k]) return; BGM.loading[k] = 1;
-  (BGM.raw[k] || (BGM.raw[k] = fetch(`assets/music/${k}.mp3?v=4`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(b => b.slice(0)).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(d => {
-    const n = d.length, mono = ac.createBuffer(1, n, d.sampleRate), o = mono.getChannelData(0), L = d.getChannelData(0), R = d.numberOfChannels > 1 ? d.getChannelData(1) : L;
-    for (let i = 0; i < n; i++) o[i] = (L[i] + R[i]) * .5;   // mono: half the memory on phones
+  (BGM.raw[k] || (BGM.raw[k] = fetch(`assets/music/${k}.mp3?v=5`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(b => b.slice(0)).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(d => {
+    const L = d.getChannelData(0), R = d.numberOfChannels > 1 ? d.getChannelData(1) : L, h = d.sampleRate >= 44100 ? 2 : 1, n = Math.floor(d.length / h);
+    const mono = ac.createBuffer(1, n, d.sampleRate / h), o = mono.getChannelData(0);   // mono at half the rate (the files are 64 kbps mono, nothing up there): a quarter of the memory
+    if (h === 2) for (let i = 0, j = 0; i < n; i++, j += 2) o[i] = (L[j] + R[j] + L[j + 1] + R[j + 1]) * .25; else for (let i = 0; i < n; i++) o[i] = (L[i] + R[i]) * .5;
     BGM.buf[k] = mono; BGM.loading[k] = 0;
   }).catch(() => { BGM.raw[k] = 0; setTimeout(() => { BGM.loading[k] = 0; }, 15000); });
 }

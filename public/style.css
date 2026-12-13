@@ -4636,3 +4636,6 @@ html body.warm #hud #dzChips .bfRow{border-radius:10px;box-shadow:none!important
 html body.warm #hud #dzChips .bfRow.dn{border-color:var(--bad)}
 html body.warm #hud #dzChips .bfT,html body.warm #hud #dzChips .chip{border-radius:6px!important}
 html body #hud #rideBtn>span:empty{display:block;width:62%;height:56%;background:url(assets/hud/taxi.webp?v=d1) center/contain no-repeat}   /* 🛵 vehicle emoji is stripped (no-emoji mode): show the scooter picture */
+/* 🔎 readable small text on every screen (fit scan 13 Dec: phone app names 9.5px, furniture info 9.4px) */
+html body .phApp small{font-size:11px!important;line-height:1.15}
+html body #panel :is(.finfo-btn,.fcard em){font-size:10.5px!important}
