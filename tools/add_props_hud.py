@@ -1,0 +1,44 @@
+"""Outdoor props for the wood HUD theme (user sheets, 13 Dec) -> the old sprites' boxes in assets/atlas.webp (same atlas size: no extra load).
+  tools/sheets/props_hud_<SET>.jpg : 4x3 objects on a plain magenta-red background, order + names in tools/sheets/outdoor_prompts_hud.md
+    python3 tools/add_props_hud.py A [B ...] && node tools/build_snow_atlas.js && python3 tools/build_half_atlas.py   (then bump AV in game.js)
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+R = os.path.join(os.path.dirname(__file__), '..'); A = os.path.join(R, 'public', 'assets')
+sys.path.insert(0, os.path.dirname(__file__)); from defringe import clean
+SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wall_stone', 'gate_iron', 'o_lampball', 'o_lamp', 'o_lantern', 'o_bollard', 'trafficlight'],
+        'B': ['i_bin_yellow', 'i_bin_blue', 'o_bin_green', 'o_bin', 'postbox', 'o_mailbox', 'signpost', 'o_hydrant', 'o_phonebooth', 'o_newsbox', 'manhole', 'i_cone'],
+        'C': ['o_flowerbed', 'flowerbed', 'flowerbox', 'o_planter', 'o_lplanter', 'o_potflower', 'o_tulips', 'o_roses', 'o_potpalm', 'o_hangbasket', 'o_cactus', 'x_bonsai'],
+        'D': ['o_bench', 'o_stonebench', 'o_woodtable', 'x_cafeset', 'o_parasol', 'o_parasol2', 'o_shelter2', 'o_pergola', 'o_rosearch', 'o_wedarch', 'o_noticeboard', 'o_bikerack'],
+        'E': ['kiosk', 'cartstall', 'foodtruck', 'icecream', 'o_flowercart', 'vending', 'x_vending', 'o_fountain', 'o_fountain2', 'o_fountain3', 'o_drinkfount', 'o_birdstatue'],
+        'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
+TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
+GLOW = {'o_lampball', 'o_lamp', 'o_lantern'}
+def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
+    dist = np.abs(a - bg).sum(2); near = dist < 80
+    lab, n = ndimage.label(near); sz = ndimage.sum(near, lab, range(1, n + 1)) if n else []
+    gone = np.isin(lab, (np.nonzero(np.asarray(sz) > 40)[0] + 1).tolist())
+    if name in GLOW: gone |= (a[..., 0] - a[..., 1] > 30) & (a[..., 2] - a[..., 1] > -40)   # the lamps' soft glow over the red: pink blend pixels go
+    rgba = np.dstack([a, np.where(gone, 0, 255)]).astype(np.uint8)
+    op = rgba[..., 3] > 0; lab, n = ndimage.label(ndimage.binary_dilation(op, iterations=4))
+    if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, [int(np.argmax(sz)) + 1]) & op] = 0
+    rgba = clean(rgba, bg, rim=2, hole=60); c = Image.fromarray(rgba); return c.crop(c.getbbox())
+J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
+for key in sys.argv[1:] or ['A']:
+    S = Image.open(os.path.join(R, 'tools', 'sheets', f'props_hud_{key}.jpg')).convert('RGB'); W, H = S.size; cw, ch = W / 4, H / 3
+    a = np.asarray(S).astype(int); bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), 0)
+    for i, name in enumerate(SETS[key]):
+        r, c = divmod(i, 4); p = cut(a[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)], bg, name)
+        if os.path.isdir('/tmp/claude-0'): p.save(f'/tmp/claude-0/s/693433686113/scratchpad/pr_{key}_{i:02d}.png')
+        if name not in J['sprites']: print('no sprite', name); continue
+        x, y, w, h = J['sprites'][name][:4]
+        if name in TILE:   # scale to the box height, repeat, stretch the row to the box width
+            pw = max(1, round(p.width * h / p.height)); n = max(1, round(w / pw)); one = p.resize((pw, h), Image.LANCZOS)
+            row = Image.new('RGBA', (pw * n, h)); [row.paste(one, (k * pw, 0)) for k in range(n)]; q = row.resize((w, h), Image.LANCZOS)
+        else:
+            s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
+        im.paste((0, 0, 0, 0), (x, y, x + w, y + h)); im.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)
+im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=92, method=6)
+print('atlas', im.size)

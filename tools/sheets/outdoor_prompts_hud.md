@@ -10,7 +10,7 @@ hand-painted pixel-art look, clean 1px dark-brown outline, gentle top-left light
 Muted warm palette that matches a wooden UI: honey wood, warm browns, cream, olive and sage greens,
 dusty brick red, soft slate grey, muted teal. Low saturation, no neon, no pure black, no pure white.
 Each object stands alone, centred in its cell, whole object visible, base at the bottom of the cell.
-No shadow under objects. Plain flat cream background (#f3e6c8), wide gaps, no ground, no text, no labels, no frames.
+No shadow under objects, no glow halo. Plain flat magenta-red background (#b9375a) everywhere, wide gaps, no ground, no text, no labels, no frames.
 Layout: 4 columns x 3 rows, square cells, same scale for every object.
 ```
 
