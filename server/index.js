@@ -2767,11 +2767,18 @@ const boost = (a, c) => ((D.TOOLS[c]?.up || BOOST)[tier(a, c)] || 0) + Math.max(
 const houseOf = a => (a.house >= 0 ? a.house : -1);
 const furnOf = a => [...(a.hown ? ['sbed'] : []), ...(a.furniture || []), ...(a.keep || [])];   // sbed: the bed every home comes with (movable, can be stored: no home sleep then)
 const inOwnHome = a => { const r = D.areaAt(a.x, a.y); return !!r && r.house !== undefined && r.house === a.house && (r.rk === 'house' || r.yard); };
+// 🛏️ every piece whose name starts with "เตียง" is a bed you can sleep in (bought beds too, 13 Dec)
+const isBed = k => /^เตียง/.test(D.FURNITURE[fbase(k)]?.name || '');
+const bedPos = a => { const ok = k => { const p = a.fpos?.[k]; return p?.[0] && p[0] !== YARD_FL ? p : null; };
+  if (!a.fpos?.sbed) return null;                 // the home's own bed never moved: its default spot
+  if (ok('sbed')) return ok('sbed');
+  for (const k of furnOf(a)) if (k !== 'sbed' && isBed(k) && ok(k)) return ok(k);
+  return undefined; };   // undefined: no bed placed at all
 // the sleep spot follows the owner's bed when they move it
 function syncBed(a) {
   const i = a.house; if (!(i >= 0)) return; const s = ST['hbed' + i]; if (!s) return;
   const room = D.ROOMS.find(r => r.id === s.room); if (!room) return;
-  const p = a.fpos?.sbed?.[0] ? a.fpos.sbed : null, fl = p?.[0] || 1;   // stored bed ([0]): spot back to default
+  const p = bedPos(a), fl = p?.[0] || 1;   // the home's bed, or any other bed placed indoors (13 Dec); none placed: spot back to default
   const r = fl === 1 ? room : D.ROOMS.find(q => q.id === `${room.id}_f${fl}`); if (!r) return;   // the sleep spot follows the bed to any floor
   const x = p ? p[1] : 3.4, y = p ? p[2] : 3.3;
   s.x = r.x + (r.fx || 0) + x; s.y = r.y + (r.fy || 0) + y + .4; s.area = r.id;
@@ -3782,7 +3789,6 @@ function apply(a, career) {
   if (a.career === career) return toast(a, `คุณเป็น${c.name}อยู่แล้ว`, 'ℹ️', false);
   for (const l of c.need || []) if (!hasLic(a, l)) return toast(a, licExpired(a, l) ? `${D.LICENSES[l].name}หมดอายุแล้ว ต่ออายุที่${D.LICENSES[l].where === 'dealer' ? 'โชว์รูมรถ' : 'มหาวิทยาลัย'}ก่อน` : `ต้องมี${D.LICENSES[l].name}ก่อน (ที่มหาวิทยาลัย)`, '🎓', false);
   if (!GR.hasTool(a, career)) { const T = GR.TYPES[career]; return toast(a, `ต้องมี ${T.icon}${T.name} ก่อนถึงจะทำงาน${c.name}ได้ · ซื้อที่ 🛠️ ร้านอุปกรณ์ (${money(T.price)}) เปิดดูใน "อุปกรณ์อาชีพอื่น"`, '🛠️', false); }
-  if (career === 'beggar' && a.money + (a.bank || 0) > 2000) return toast(a, `มีเงินเกิน ${money(2000)} (รวมเงินฝาก) เป็นขอทานไม่ได้แล้ว`, '🥣', false);
   const wait = jobCooldown(a);
   if (wait > 0) return toast(a, `เพิ่งเปลี่ยนงานไป ต้องรออีก ${Math.ceil(wait / 60000)} นาทีถึงจะสมัครงานใหม่ได้`, '⏳', false);
   if (a.career === 'office') a.office = null;   // quitting keeps the office level (being fired still resets it)
@@ -5620,7 +5626,7 @@ function act(a, m) {
     case 'hbed.sleep': {
       const i = s.idx, sp = !!houses[i] && !tenants[i] && a.spouse?.login === lk(houses[i]), own = (houses[i] === a || sp) && !tenants[i], rent = tenants[i] === a;   // 💞 a spouse sleeps there like the owner
       if (!own && !rent) return toast(a, houses[i] === a ? 'บ้านนี้ปล่อยเช่าอยู่ คุณนอนไม่ได้' : 'นอนได้เฉพาะเจ้าของบ้านหรือผู้เช่า', '🔒', false);
-      if (houses[i]?.fpos?.sbed && !houses[i].fpos.sbed[0]) return toast(a, 'เตียงถูกเก็บเข้าคลังอยู่ วางเตียงก่อนถึงจะนอนได้ (🛋️ จัดบ้าน)', '🛏️', false);
+      if (houses[i] && bedPos(houses[i]) === undefined) return toast(a, 'ยังไม่ได้วางเตียงในบ้าน วางเตียงก่อนถึงจะนอนได้ (🛋️ จัดบ้าน)', '🛏️', false);
       if (a.utilOff) return toast(a, 'ถูกตัดน้ำตัดไฟเพราะค้างค่าน้ำค่าไฟ! จ่ายบิลที่ธนาคารหรือในแอพมือถือก่อน', '🔌', false);
       if (!sleepCd(a)) return;
       const e = 50 + (own ? comfort(houses[i]) * 2 : 0);
@@ -8725,7 +8731,7 @@ function onMessage0(ws, raw) {
         const back = a.yfree && (k === 'gfield' || k === 'gfield#2') ? 0 : Math.round(fd.price / 2);
         a.furniture = a.furniture.filter(x => x !== k); delete a.fpos[k]; if (a.ycrops) delete a.ycrops[k]; if (back) credit(a, back);
         toast(a, back ? `ขาย${fd.name}คืน ได้ ${money(back)}` : `นำ${fd.name} (ชุดแจกฟรี) ออกแล้ว`, '♻️');
-      } else if (m.store) { a.fpos[k] = [0]; if (fd?.tile) { if (a.ycrops) delete a.ycrops[k]; } else toast(a, `เก็บ${fd?.name || ''}เข้าคลังแล้ว`, '📦'); }
+      } else if (m.store) { a.fpos[k] = [0]; if (k === 'sbed' || isBed(k)) syncBed(a); if (fd?.tile) { if (a.ycrops) delete a.ycrops[k]; } else toast(a, `เก็บ${fd?.name || ''}เข้าคลังแล้ว`, '📦'); }   // save-ok (putting a piece away, as before)
       else {
         const fl = Math.round(+m.fl) || 1, x = +m.x, y = +m.y;
         if (fl === YARD_FL) {                 // out in the yard: only on ground that has been unlocked
@@ -8749,7 +8755,7 @@ function onMessage0(ws, raw) {
         else { const R = D.houseRect(HU.lvOf(a, D.HOME_LV));   // 🏡 every floor grows with the home level
           if (!(x >= R.x0 + .7 && x <= R.x1 - .7 && y >= R.y0 + 1.2 && y <= 9.5)) return toast(a, 'ตรงนี้ยังไม่ได้ขยาย · อัปเกรดบ้านที่คุณจิ๋มเพื่อขยายห้อง', '⚠️', false); }
         a.fpos[k] = [fl, Math.round(x * 20) / 20, Math.round(y * 20) / 20, turnOf(fd, m.flip)];
-        if (k === 'sbed') syncBed(a);
+        if (k === 'sbed' || isBed(k)) syncBed(a);
       }
       markMe(a); wdAt = 0; return;
     }
@@ -9327,9 +9333,6 @@ function tick() {
     else a.awake = (a.awake || 0) + dt;
     if (slow) moodTick(a, t, indoors);
     if (frozen) { a.energy = Math.max(a.energy, frozen[0]); a.hunger = Math.max(a.hunger, frozen[1]); a.health = Math.max(a.health, frozen[2]); a.happy = Math.max(a.happy ?? 0, frozen[3] ?? 0); }
-    if (slow && !isAdmin(a)) {               // beggars: out of poverty past 2,000 LC
-      if (a.career === 'beggar' && a.money + (a.bank || 0) > 2000) { a.career = 'none'; a.pose === 'beg' && standUp(a); markMe(a); sendRoster(); toast(a, '🎉 มีเงินเกิน 2,000 LC แล้ว! พ้นจากการเป็นขอทาน ไปสมัครงานใหม่ได้เลย', '🎉'); feed(`🎉 ${a.name} พ้นจากการเป็นขอทานแล้ว!`); }
-    }
     if (slow && !a.down) {
       // ---- ways to get sick (often enough that doctors have work)
       if (a.awake > 40 * 60) infect(a, 'insomnia', 0.01);
@@ -9352,7 +9355,6 @@ function tick() {
       if (a.career === 'office') officeTick(a, t, h, 1);
       if (a.desk >= 0) studyTick(a, h, 1);
       if (a.call?.payer) callBill(a);
-      // (leaving begging is handled with the 2,000 LC rule above)
       if ((a.licenses || []).includes('driving') && a.licExp?.driving && D.LICENSES.driving.renew) {   // lifetime now: no expiry warnings
         const left = a.licExp.driving - t;
         if (left < 0 && !a.licWarned2) { a.licWarned2 = true; toast(a, 'ใบขับขี่หมดอายุแล้ว! ต่ออายุได้ที่โชว์รูมรถ (ไรเดอร์รับออเดอร์ไม่ได้จนกว่าจะต่อ)', '🪪', false); }

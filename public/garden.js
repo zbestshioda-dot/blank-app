@@ -88,7 +88,7 @@ function layoutFurniture() {
     if (r.rk === 'house') {
       const h = wd?.houses?.[r.house], fl = r.floor || 1; if (!h) continue;
       if (r.fx) r = { ...r, x: r.x + r.fx, y: r.y + r.fy };   // 🏡 big ground floors: furniture keeps the old 14x10 frame
-      { const bs = STN('hbed' + r.house), bp = h[0] ? furnPos(h, 'sbed') : null;   // the sleep spot follows the bed to any floor
+      { const bs = STN('hbed' + r.house), bp = h[0] ? bedAt(h) : null;   // the sleep spot follows the bed to any floor
         if (bs) { if (!h[0] || !bp) { if (fl === 1) { bs.x = r.x + 3.4; bs.y = r.y + 3.7; bs.area = r.id; } } else if (bp[0] === fl) { bs.x = r.x + bp[1]; bs.y = r.y + bp[2] + .4; bs.area = r.id; } } }
       let aqi = 0;   // 🐠 the owner's fish fill the tanks in order
       for (const k of h[2]) {
