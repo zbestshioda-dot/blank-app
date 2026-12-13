@@ -234,6 +234,7 @@ const FN = {
   fs(m) { closePanel(); screenMode(m.mode); },
   toggle(m) { FX.setOpt(m.k, !FX.opts[m.k]); if (!FX.opts.voice || !FX.opts.sfx) ttsAu?.pause(); paintMute(); refreshPanel(true); },
   names() { const L = ['all', 'name', 'none']; NAME_MODE = L[(L.indexOf(NAME_MODE) + 1) % 3]; try { localStorage.setItem('lt_names', NAME_MODE); } catch { } refreshPanel(true); toast(NAME_TXT[NAME_MODE], '🏷️'); },
+  hudtheme() { const v = !hudMkt(); try { localStorage.setItem('lt_hudtheme', v ? 'mkt' : 'farm'); } catch { } document.body.classList.toggle('mkt', v); refreshPanel(true); toast(v ? 'เปลี่ยนเป็นธีมตลาดไทยแล้ว' : 'กลับเป็นธีมไม้ฟาร์มแล้ว', '🏮'); },
   hudlock() { const v = !hudLocked(); try { localStorage.setItem('lt_hudlock', v ? '1' : '0'); } catch { } refreshPanel(true); toast(v ? 'ล็อกปุ่มแล้ว ลากไม่ได้' : 'ปลดล็อกแล้ว ลากปุ่มลอยไปวางที่ไหนก็ได้', v ? '🔒' : '🔓'); },
   uis() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiSize?.() || 'm') + 1) % 3]; window.uiSize?.(v); refreshPanel(true); toast('ขนาดปุ่มและหน้าต่าง: ' + { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[v], '📐'); },
   fps() { const L = [0, 30, 60]; FPS_CAP = L[(L.indexOf(FPS_CAP) + 1) % 3]; try { localStorage.setItem('lt_fps', FPS_CAP); } catch { } refreshPanel(true); toast(FPS_CAP ? `ล็อก ${FPS_CAP} FPS` : 'เฟรมเรทอัตโนมัติ', '🎞️'); },

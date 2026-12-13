@@ -188,6 +188,8 @@ function jailList() {
 // 📸 photo mode: the 👁️ button hides every button and box so only the town is left (tap again to bring them back)
 // ✋ drag a floating button anywhere (spot remembered per button); a real drag doesn't count as a tap
 // 🔒 HUD lock (⚙️ settings, on unless the player turns it off): floating buttons stay where they are
+function hudMkt() { try { return localStorage.getItem('lt_hudtheme') === 'mkt'; } catch { return false; } }   // 🏮 Thai-market HUD look (opt-in while it is being finished, 13 Dec)
+document.body.classList.toggle('mkt', hudMkt());
 function hudLocked() { try { return localStorage.getItem('lt_hudlock') !== '0'; } catch { return true; } }
 function makeDrag(e, key) {
   if (!e || e._drag) return; e._drag = 1;
