@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-13nowood', d: '13 ธ.ค.', items: ['🪵 เอาธีมไม้ออก กลับเป็นหน้าจอแบบเรียบ ดูสะอาดตา'] },
   { v: '2026-12-13press', d: '13 ธ.ค.', items: ['👆 ปุ่มยุบลงทันทีที่แตะ รู้สึกกดติดไวขึ้น'] },
   { v: '2026-12-13hotbar', d: '13 ธ.ค.', items: ['📱 ปุ่มมือถือกลับมาแล้ว อยู่ใต้นาฬิกา (ไอคอนเดิม)', '🎮 มือถือแนวตั้ง: แถบปุ่มลัดและปุ่มแถวล่างใหญ่ขึ้น กดง่ายขึ้น (อยู่ที่เดิม)'] },
   { v: '2026-12-13hudback', d: '13 ธ.ค.', items: ['↩️ ปุ่มแถบล่างและปุ่มแอ็กชันกลับเป็นขนาดและที่เดิม'] },

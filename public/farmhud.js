@@ -134,7 +134,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
 // 📈 EXP is a slim bar beside the portrait (tap = EXP now / needed), 😇 virtue sits on the portrait's top-right corner; the stats board is gone (user-set 12 Dec)
 {
   const pf = $('#card .pfp'), v = $('#meVirtue');
-  if (pf) {
+  if (pf && document.body.classList.contains('farm')) {
     if (v) pf.append(v);
     const x = document.createElement('button'); x.type = 'button'; x.id = 'fmXp'; x.title = 'EXP อาชีพ'; x.innerHTML = '<u></u>'; pf.append(x);
     x.addEventListener('click', e => {
