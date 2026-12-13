@@ -312,7 +312,7 @@ function stepPets(dt) {
   for (const id of [...PETST.keys()]) if (!P.has(id)) PETST.delete(id);
 }
 const vis0 = q => areaOf(q.x, q.y)?.id === areaOf(P.get(myId)?.x, P.get(myId)?.y)?.id;
-const PET_FACE_L = new Set(['rabbit', 'diamondham']);
+const PET_FACE_L = new Set(['rabbit', 'diamondham', 'thunderwolf']);
 const PET_HOP = new Set(['rabbit', 'lop', 'chick', 'alienblob', 'frog', 'slime', 'sakurabun']), PET_FLOAT = new Set(['moonjelly', 'robodog', 'ghostcat', 'cloudsheep', 'ufo', 'phoenix']);   // side frames drawn facing left (the rest face right)
 function drawPet(q, X, Y, t) {
   if (!PET_AT || !petGet()) return;

@@ -92,6 +92,7 @@ function drawRain(t, force) {
 }
 function dzInfo(id) {
   if (id === '_fold') { lsSet('lt_stFold', lsGet('lt_stFold') === '1' ? '0' : '1'); return paintHud(); }
+  if (id === '_gpty') return toast(`🍖 ปาร์ตี้หมูกระทะแก๊ง: เงินจากงาน +${Math.round(me.gpty[0] * 100)}% · เหลืออีก ${Math.ceil((me.gpty[1] - Date.now() - clockOff) / 60e3)} นาที`, '🍖');
   if (id === '_bless') return toast(`✨ ได้รับพรจากการไหว้พระ/ตักบาตร: รายได้ทุกอย่าง +${Math.round(((G.templeq?.blessMul) || 1.05) * 100 - 100)}% · เหลืออีก ${Math.ceil((me.bless - Date.now() - clockOff) / 60e3)} นาที`, '✨');
   if (id === '_merit') return toast(`🙏 บุญจากการปล่อยปลา: โชคตกปลาหายาก x1.3 ขยะน้อยลง · เหลืออีก ${Math.ceil((me.merit - Date.now() - clockOff) / 60e3)} นาที`, '🙏');
   if (id === '_sleepy') return toast('ไม่ได้นอนนานแล้ว นั่งพักหลับตา (😌) หรือนอนที่บ้าน ไม่งั้นจะป่วยเป็นอดนอน', '🥱', false);
