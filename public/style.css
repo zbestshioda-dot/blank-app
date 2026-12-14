@@ -5349,3 +5349,19 @@ html body.nlt:not(.x) #mapView .mb2 #mapTitle::after{content:'';position:absolut
 html body #panel#panel .avGrid button.avT,html body #panel#panel .avBgs button.avC{border:3px solid #8a5a32!important;border-image:none!important;border-radius:50%!important;padding:0!important;margin:0!important;min-width:0!important;min-height:0!important;height:auto!important;width:100%!important;aspect-ratio:1;box-shadow:0 3px 0 #5a3a1c55!important;filter:none!important;overflow:hidden}
 html body #panel#panel .avGrid button.avT::before,html body #panel#panel .avGrid button.avT::after,html body #panel#panel .avBgs button.avC::before,html body #panel#panel .avBgs button.avC::after{content:none!important;display:none!important}
 html body #panel#panel .avGrid button.avT.on,html body #panel#panel .avBgs button.avC.on{border-color:#e9b94f!important;box-shadow:0 0 0 3px #e9b94f,0 3px 0 #5a3a1c55!important}
+/* 🛒 market as a bag: category column on the left (also on phones), slot grid on the right, small buff chips */
+html body #panel .bagG.mkG{display:grid!important;grid-template-columns:62px minmax(0,1fr)!important;gap:8px;align-items:start}
+html body #panel .bagG.mkG > .bagCats{display:flex!important;flex-direction:column!important;overflow:visible!important;gap:6px;padding:0!important;position:sticky;top:0}
+html body #panel .bagG.mkG > .bagCats .bcat{flex-direction:column!important;padding:6px 2px!important;gap:1px!important;font-size:20px!important;min-height:54px!important;width:100%!important;margin:0!important}
+html body #panel .bagG.mkG > .bagCats .bcat small{font-size:11px!important;white-space:normal!important;line-height:1.1;text-align:center}
+html body #panel .bagG.mkG #mSearch{width:100%;box-sizing:border-box;margin:0 0 6px!important}
+html body #panel .mkBuffs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding:1px 0}
+html body #panel .mkBuffs::-webkit-scrollbar{display:none}
+html body #panel#panel .mkBuffs button.mkChip{all:unset;flex:none;cursor:pointer;padding:3px 9px;border-radius:999px;background:#fbefd6;border:1.5px solid #c9a46a;color:#5a3a1c;font:600 12px var(--f-ui);white-space:nowrap}
+html body #panel#panel .mkBuffs button.mkChip.on{background:#e9b94f;border-color:#a8781e;color:#3b220f}
+html body #panel .mkG .bagSlots.mkSlots{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(58px,1fr))!important;gap:6px;max-height:none!important;overflow:visible!important}
+html body #panel .mkG .bagSlots .bslot.dim{opacity:.45}
+html body #panel .mkG .mkDet{margin:0 0 8px;padding:8px;border-radius:12px;background:#fbefd6;border:2px solid #d2b27a}
+html body #panel .mkG .mkHint{margin:0 0 6px;text-align:center}
+html body #panel .mkG .hotBar{margin:0 0 6px}
+.bagTip .tipMk{display:block;color:#2f7a2f;font-weight:600}

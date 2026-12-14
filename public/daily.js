@@ -1590,14 +1590,14 @@ const bagTipOff = () => { bagTipEl?.remove(); bagTipEl = null; };
 function bagTip(s, id) {
   const it = G.items[id]; if (!it) return; bagTipOff(); FX.play('click');
   const d = bagTipEl = document.createElement('div'); d.className = 'bagTip';
-  d.innerHTML = `<div class="bdHead">${itemIco(id, 48, 40)}<div><b>${esc(it.name)}</b>${rarTag(id)}<small>มี ${(me.inv[id] || 0).toLocaleString()} ชิ้น · ${money(it.base)}/ชิ้น${LOCKS.has(id) ? ' · 🔒' : ''}</small></div></div>${it.eat ? `<small>เมื่อกิน: ${eatText(it.eat)}</small>` : ''}${it.desc ? `<small>${esc(it.desc)}</small>` : ''}`;
+  d.innerHTML = `<div class="bdHead">${itemIco(id, 48, 40)}<div><b>${esc(it.name)}</b>${rarTag(id)}<small>มี ${(me.inv[id] || 0).toLocaleString()} ชิ้น · ${money(it.base)}/ชิ้น${LOCKS.has(id) ? ' · 🔒' : ''}</small></div></div>${it.eat ? `<small>เมื่อกิน: ${eatText(it.eat)}</small>` : ''}${it.desc ? `<small>${esc(it.desc)}</small>` : ''}${s.dataset.tip ? `<small class="tipMk">${esc(s.dataset.tip)}</small>` : ''}`;
   document.body.appendChild(d); bindSpr(d); const r = s.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
   d.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = (r.top - h - 8 < 6 ? r.bottom + 8 : r.top - h - 8) + 'px';
 }
 function bagDrag(root) {
   const boxEl = () => root.querySelector('.bagCats .bhome[data-m*="hbox"]'), over = (el, e) => { const r = el?.getBoundingClientRect(); return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
   root.querySelectorAll('.bagSlots .bslot[data-m]').forEach(s => {
-    let id; try { id = JSON.parse(s.dataset.m).set?.gsel; } catch { } if (!G.items[id]) return;
+    let id; try { const S = JSON.parse(s.dataset.m).set || {}; id = S.gsel || S.msel || S.sel; } catch { } if (!G.items[id]) return;   // 🎒 bag + 🛒 market grids
     let st = null;   // { x, y, held, ghost }
     s.addEventListener('touchmove', e => { if (st && (st.held || st.ghost)) e.preventDefault(); }, { passive: false });   // a hold or a drag must not scroll the grid
     s.onpointerdown = e => {

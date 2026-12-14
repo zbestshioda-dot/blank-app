@@ -1,5 +1,13 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "🛒 ทั้งหมด": "🛒 All",
+  "แตะช่องเพื่อเลือกซื้อ · กดค้างเพื่อดูรายละเอียด": "Tap a slot to buy · hold for details",
+  "ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี": "Buy from players' listings (cheapest first) · order a rider in the 📱 Delivery app",
+  "· 🏷️ ของคุณวางขายอยู่ {} ชิ้น": "· 🏷️ you have {0} listed",
+  "บัพ: {}": "Buff: {0}",
+  "ผู้เล่นขาย {} ({} ชิ้น)": "Players sell at {0} ({1} pcs)",
+  "· ของคุณวางขาย {}": "· yours listed {0}",
+  "มี {} · ตลาด ~{} · NPC {}": "Have {0} · market ~{1} · NPC {2}",
   "· ⚠️ รูปจากอัลบั้มจะถูกแทนที่": "· ⚠️ your album photo will be replaced",
   "🎨 สีพื้นหลัง": "🎨 Background colour",
   "🎲 สุ่มตามชื่อ (แบบเดิม)": "🎲 Random from my name",

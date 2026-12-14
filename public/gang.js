@@ -340,8 +340,12 @@ function renderPanel(p) {
       const stM = st || 'market', tab = p.tab || 'buy', mk = wd?.mk || {}, cat = p.cat || 'all', q = (p.q || '').trim().toLowerCase();
       const tabs = `<div class="tabs">${[['buy', '🛍️ ซื้อ'], ['sell', '🏷️ ขาย'], ['bid', '📢 รับซื้อ'], ['mine', `📋 ของฉัน (${(me.listings || []).length + (me.bids || []).length})`]].map(([k, l]) => B(l, { fn: 'mtab', set: { tab: k } }, tab === k ? 'primary' : '')).join('')}</div>`;
       const cats = `<div class="tabs cats">${[['all', 'ทั้งหมด'], ...Object.entries(G.cats)].map(([k, l]) => B(l, { fn: 'mtab', set: { cat: k } }, cat === k ? 'good' : '')).join('')}</div>`;
-      const search = `<input id="mSearch" placeholder="🔍 ค้นหาชื่อสินค้า หรือบัพอาหาร เช่น ปลา, วิ่งเร็ว" value="${esc(p.q || '')}" autocomplete="off"><div class="tabs cats">${Object.values(G.buffs || {}).map(b => B(`${b.icon} ${b.name}`, { fn: 'mtab', set: { q: p.q === b.name ? '' : b.name } }, p.q === b.name ? 'good' : '')).join('')}</div>`;
+      const search = `<input id="mSearch" placeholder="🔍 ค้นหาชื่อสินค้า หรือบัพอาหาร เช่น ปลา, วิ่งเร็ว" value="${esc(p.q || '')}" autocomplete="off"><div class="mkBuffs">${Object.values(G.buffs || {}).map(b => B(`${b.icon} ${b.name}`, { fn: 'mtab', set: { q: p.q === b.name ? '' : b.name } }, 'mkChip' + (p.q === b.name ? ' on' : ''))).join('')}</div>`;
       const match = id => { const it = G.items[id]; return (cat === 'all' || it.kind === cat) && (!q || it.name.toLowerCase().includes(q) || id.includes(q) || buffTxt(id).includes(q)); };
+      // 🛒 bag-style layout (user, 14 Dec): categories down the left, an icon grid on the right, hold a slot for details
+      const mkCats = `<div class="bagCats">${[['all', '🛒 ทั้งหมด'], ...Object.entries(G.cats)].map(([k, l]) => { const [ic, ...nm] = l.split(' '); return B(`<span>${ic}</span><small>${nm.join(' ')}</small>`, { fn: 'mtab', set: { cat: k, msel: '', sel: '' } }, 'bcat' + (cat === k ? ' on' : '')); }).join('')}</div>`;
+      const mkGrid = (rows, key, cur) => `<div class="bagSlots mkSlots">${rows.map(([id, badge, tip, dim]) => B(`${itemIco(id, 44, 34)}<i>${badge}</i><s class="bnm">${esc(G.items[id].name)}</s>`, { fn: 'mtab', set: { [key]: cur === id ? '' : id } }, `bslot r${itemGrade(id)}${cur === id ? ' on' : ''}${dim ? ' dim' : ''}`).replace('<button ', `<button data-tip="${esc(tip)}" `)).join('') || '<div class="bagEmpty">ไม่พบสินค้า</div>'}</div>`;
+      const mkWrap = (note, inner) => `${note}<div class="bagG mkG">${mkCats}<div class="bagMain">${search}${inner}</div></div>`;
       let body = '';
       const needTag = id => {
         const ms = MSV?.step && !MSV.end ? MSV.step : null;
@@ -354,28 +358,26 @@ function renderPanel(p) {
       if (tab === 'buy') {
         const famN = f => f === 'mine' ? '⛏️ เหมือง' : f === 'fish' ? '🎣 ตกปลา' : `${G.careers[f]?.icon || '🛠️'} ${G.careers[f]?.name || f}`;
         const grp = id => { const f = G.items[id].fam; return f ? (f === me.career ? 1 : 2) : 0; };   // 🧩 parts grouped by career, mine first
-        let lastF = null;
-        body = hotBar + Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).sort(([x, X], [y, Y]) => grp(x) - grp(y) || (grp(x) ? String(X.fam).localeCompare(Y.fam) || (Y.pr - X.pr) : 0)).map(([id]) => {
-          const f = G.items[id].fam, head = f && f !== lastF ? `<div class="secT famH">${famN(f)}${f === me.career ? ' <span class="needTag">⭐ อาชีพคุณ</span>' : ''}</div>` : ''; if (f) lastF = f;
-          const m2 = { ...(mk[id] || {}) };
-          const own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0);
-          const n = Math.max(0, (m2.n || 0) - own);
-          const pl = (n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : own ? '' : '<span style="opacity:.6">ไม่มีผู้เล่นวางขาย</span>') + (own ? `${n ? ' · ' : ''}<b>🏷️ ของคุณวางขายอยู่ ${own} ชิ้น</b> (คนอื่นเห็นและซื้อได้)` : '');   // my own listing is hidden from my buy button: say so (players thought it vanished)
-          return head + itemRow(id, `${B(n ? `ซื้อ ${money(m2.best)}` : own ? 'ของคุณ' : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good', !n)}`, `${pl}${needTag(id)}${(G.items[id].rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}`, 1);   // 🍚 show how full it makes you
-        }).join('');
-        body = `<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · ร้าน NPC เลิกขายแล้ว · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>${search}${cats}<div class="list rlist">${body || '<div class="sub">ไม่พบสินค้า</div>'}</div>`;
+        const buyIds = Object.entries(G.items).filter(([id, it]) => it.base < 1000 && !it.menu && !it.egg && match(id) && ((mk[id]?.n || 0) > 0 || q)).sort(([x, X], [y, Y]) => grp(x) - grp(y) || (grp(x) ? String(X.fam).localeCompare(Y.fam) || (Y.pr - X.pr) : 0)).map(([id]) => id);
+        const mkDet = id => { if (!id || !G.items[id]) return '<div class="sub mkHint">แตะช่องเพื่อเลือกซื้อ · กดค้างเพื่อดูรายละเอียด</div>';
+          const it = G.items[id], m2 = { ...(mk[id] || {}) }, own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0), n = Math.max(0, (m2.n || 0) - own);
+          return `<div class="mkDet"><div class="bdHead">${itemIco(id, 64, 48)}<div><b>${esc(it.name)}</b>${rarTag(id)}${needTag(id)}<small>${n ? `<b style="color:var(--ok)">ผู้เล่น ${money(m2.best)}</b> (${n} ชิ้น)` : 'ไม่มีผู้เล่นวางขาย'}${(it.rar || 0) >= 3 ? ' · ปลาหายาก ร้าน NPC ไม่มีขาย' : ` · ร้าน NPC ${money(m2.sell || 0)}`}${own ? ` · 🏷️ ของคุณวางขายอยู่ ${own} ชิ้น` : ''}</small></div></div>
+            ${it.eat ? `<div class="sub">เมื่อกิน: ${eatText(it.eat)}</div>` : ''}${it.buff ? `<div class="sub">บัพ: ${buffTxt(id)}</div>` : ''}
+            <div class="bdAct">${B(n ? `ซื้อ ${money(m2.best)}` : own ? 'ของคุณ' : 'ไม่มีของ', { t: 'act', st: stM, a: 'buy', item: id, qty: 1 }, 'good big', !n)}</div></div>`; };
+        body = mkDet(p.msel) + mkGrid(buyIds.map(id => { const m2 = mk[id] || {}, own = (me.listings || []).filter(L => L.item === id).reduce((t, L) => t + L.qty, 0), n = Math.max(0, (m2.n || 0) - own);
+          return [id, n ? kNum(m2.best) : '—', `${n ? `ผู้เล่นขาย ${money(m2.best)} (${n} ชิ้น)` : 'ไม่มีผู้เล่นวางขาย'}${own ? ` · ของคุณวางขาย ${own}` : ''}`, !n]; }), 'msel', p.msel);
+        body = mkWrap(`<div class="sub">ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี</div>`, hotBar + body);
       } else if (tab === 'sell') {
         const inv = Object.entries(me.inv).filter(([id, q]) => q > 0 && match(id) && !G.items[id].egg && G.items[id].base > 0);   // eggs and no-price things cannot be sold
         const ref = id => { const m2 = mk[id] || {}; return Math.round(m2.ref || G.items[id].base); }, npcOf = id => me.npcp?.[id] || mk[id]?.npc || 0;
-        body = inv.sort((x, y) => ref(y[0]) * y[1] - ref(x[0]) * x[1]).map(([id, q]) => `<div class="sellCard${p.sel === id ? ' on' : ''}" data-m='${JSON.stringify({ fn: 'mtab', set: { sel: p.sel === id ? '' : id } })}'>` +
-          itemRow(id, '<span class="sellGo">›</span>', `มี <b>${q}</b> · ตลาด ~<b>${money(ref(id))}</b> <span class="npcP">· NPC ${money(npcOf(id))}</span>`, 1) + '</div>').join('');
+        body = mkGrid(inv.sort((x, y) => ref(y[0]) * y[1] - ref(x[0]) * x[1]).map(([id, q]) => [id, q > 999 ? '999+' : q, `มี ${q} · ตลาด ~${money(ref(id))} · NPC ${money(npcOf(id))}`]), 'sel', p.sel);
         const sid = p.sel && me.inv[p.sel] > 0 && G.items[p.sel] ? p.sel : '', sq = sid ? me.inv[sid] : 0, m3 = mk[sid] || {};
         const sug = sid ? (m3.n ? Math.max(1, m3.best - 1) : ref(sid)) : 0;
         const sheet = sid ? `<div class="sellSheet"><div class="ssHead">${itemIco(sid, 44, 34)} <b>${esc(G.items[sid].name)}</b> <small>มี ${sq} ชิ้น${m3.n ? ` · ผู้เล่นขายถูกสุด ${money(m3.best)}` : ''}</small>${B('✕', { fn: 'mtab', set: { sel: '' } }, 'ssX')}</div>
           <div class="ssRow"><span>ราคา/ชิ้น</span>${B('−10%', { fn: 'lpAdj', id: sid, k: .9 })}<input id="lp_${sid}" type="number" inputmode="numeric" min="1" value="${sug}">${B('+10%', { fn: 'lpAdj', id: sid, k: 1.1 })}${B('ราคาตลาด', { fn: 'lpAdj', id: sid, set: ref(sid) })}</div>
           <div class="ssRow"><span>จำนวน</span>${B('−', { fn: 'lqAdj', id: sid, d: -1, max: sq })}<input id="lq_${sid}" type="number" inputmode="numeric" min="1" max="${sq}" value="${sq}">${B('+', { fn: 'lqAdj', id: sid, d: 1, max: sq })}${B('ทั้งหมด', { fn: 'lqAdj', id: sid, set: sq, max: sq })}</div>
           <div class="ssGo">${m3.bp ? B(`📢 ขายให้คนรับซื้อ (ชิ้นละ ${money(m3.bp)} · ต้องการ ${m3.bn} ชิ้น)`, { t: 'act', st, a: 'fill', item: sid, qty: sq }, 'good big') : ''}${B('🏷️ วางขายให้ผู้เล่น', { fn: 'list', st, item: sid, qty: 0, max: sq }, 'good big')}${B(`💰 ขาย NPC ทันที (ชิ้นละ ${money(npcOf(sid))})`, { fn: 'npcSell', st, item: sid, max: sq }, 'big')}</div></div>` : '';
-        body = `<div class="sub">💡 <b>วางขายให้ผู้เล่น</b>ได้ราคาดีกว่ามาก (ตลาดหัก 5% · ขายได้แม้ออฟไลน์) · ขาย NPC ได้เงินทันทีแต่ราคาต่ำมาก</div>${search}${cats}<div class="list">${body || '<div class="sub">ไม่มีของที่ตรงกับตัวกรอง</div>'}</div>${sheet}`;
+        body = mkWrap('<div class="sub">💡 <b>วางขายให้ผู้เล่น</b>ได้ราคาดีกว่ามาก (ตลาดหัก 5% · ขายได้แม้ออฟไลน์) · ขาย NPC ได้เงินทันทีแต่ราคาต่ำมาก</div>', body) + sheet;
       } else if (tab === 'bid') {   // 📢 buy orders: sell into them, or post your own (the money is held until it fills)
         const open = Object.entries(mk).filter(([id, v]) => v.bp && G.items[id] && match(id)).sort((x, y) => y[1].bp * y[1].bn - x[1].bp * x[1].bn);
         const rows = open.map(([id, v]) => itemRow(id, (me.inv[id] || 0) > 0 ? B(`ขายให้ (มี ${me.inv[id]})`, { t: 'act', st, a: 'fill', item: id, qty: me.inv[id] }, 'good') : '', `📢 รับซื้อชิ้นละ <b>${money(v.bp)}</b> · ต้องการ ${v.bn} ชิ้น`)).join('');
