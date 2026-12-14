@@ -5055,6 +5055,35 @@ html body.nlt:has(#topupBtn:not(.hidden):not(.nbHide)) #navQ [data-nq=shop]{disp
 /* 🐞 bug report 14 Dec (iPhone): a tall panel reached the status bar and ✖ sat under it → keep the panel below the notch/status bar (sheet never taller than the room left) */
 @media (orientation:portrait){#panel:not(.phMode):not(.bagMode):not(.bookMode){padding-top:calc(env(safe-area-inset-top) + 8px);box-sizing:border-box}#panel:not(.phMode):not(.bagMode):not(.bookMode) .sheet{max-height:min(90dvh,100%)}}
 @supports (zoom:.5){@media (orientation:portrait){#panel:not(.phMode):not(.bagMode):not(.bookMode) .sheet{max-height:min(104dvh,100%)}}}
+/* 💬 chat box = navy see-through glass + thin gold rim, like the old status card (user ask 14 Dec); light text so names/icons show */
+html body.nlt:not(.x) #hud#hud #chatBox#chatBox{background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74))!important;border:3px solid var(--nl-woodDk)!important;border-radius:12px!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 3px 0 #3A230E,0 5px 8px rgba(60,35,15,.3)!important;color:#fff4dc!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+html body.nlt #hud#hud #chatBox :is(#cbMsgs,.cbMsgs) *{color:#fff4dc!important;text-shadow:0 1px 1px rgba(0,0,0,.6)!important}
+html body.nlt #hud#hud #chatBox :is(#cbMsgs,.cbMsgs) b:not(.vipN){color:#ffd27a!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .g,html body.nlt #hud#hud #chatBox #cbMsgs .g *{color:#ffb347!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct]{background:transparent!important;border:0!important;box-shadow:none!important;color:#9cc8ff!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct].on{background:#e8b040!important;color:#2a1c08!important;border-radius:8px!important}
+html body.nlt #hud#hud #chatBox #cbFold{color:var(--nl-ink)!important;background:var(--nl-cream2)!important;border:1.5px solid var(--nl-woodLt)!important}
+html body.nlt #hud#hud #chatBox :is(#cbGrip,#cbResize){color:#ffd27a!important;opacity:1!important}
+html body.nlt #hud#hud #chatBox input{background:rgba(40,24,10,.72)!important;border:2px solid var(--nl-woodLt)!important;color:#fff4dc!important}
+html body.nlt #hud#hud #chatBox input::placeholder{color:#d8bf98!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct=gang]:not(.on){color:#ffb347!important}
+/* 🕗 bigger clock box (user ask 14 Dec): as wide as the minimap, time 16px, date 11px */
+html body.nlt:not(.farm) #hud #topRight #mClock#mClock{min-width:100%!important;padding:1px 6px!important;box-sizing:border-box;gap:0!important;margin-bottom:-4px!important}
+html body.nlt:not(.farm) #hud #topRight #mClock #cTime{font-size:16px!important;line-height:1!important}
+html body.nlt:not(.farm) #hud #topRight #mClock #cDate{font-size:11px!important;line-height:1.05!important;white-space:nowrap}
+/* 💬 each chat kind its own colour (user ask 14 Dec): near = cream, 🌐 world = sky blue, 🏴 gang = orange, system = mint, 📞 call = pink; tabs match. VIP names keep their tier colour, the VIP card glows only with vg (topped up this month) */
+html body.nlt #hud#hud #chatBox #cbMsgs .w,html body.nlt #hud#hud #chatBox #cbMsgs .w *{color:#9fd4ff!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .w b:not(.vipN){color:#5fb4ff!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .g b:not(.vipN){color:#ff9a1f!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .sys,html body.nlt #hud#hud #chatBox #cbMsgs .sys *{color:#a6e8a0!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .call,html body.nlt #hud#hud #chatBox #cbMsgs .call *{color:#ffb0d8!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .vipC{color:#fff!important}
+html body.nlt #hud#hud #chatBox #cbMsgs b.vipN.v1{color:#e7a35f!important}html body.nlt #hud#hud #chatBox #cbMsgs b.vipN.v2{color:#dfe6ee!important}html body.nlt #hud#hud #chatBox #cbMsgs b.vipN.v3{color:#ffd23a!important}html body.nlt #hud#hud #chatBox #cbMsgs b.vipN.v4{color:#5ee8d6!important}
+html body.nlt #hud#hud #chatBox #cbMsgs b.vipN.v5{background:linear-gradient(90deg,#ff8be0,#a98bff);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .vipC.vg{box-shadow:0 0 7px 2px #fff6b0,inset 0 2px 0 rgba(0,0,0,.25)!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct=world]:not(.on){color:#9fd4ff!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct=near]:not(.on){color:#fff4dc!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct=sys]:not(.on){color:#a6e8a0!important}
 /* 🪷 NLT kit pictures (14 Dec, user's ChatGPT kit → tools/add_nlt_kit.py → assets/nlt/): carved teak + gold Thai flowers on the cream/wood look. Off = delete this block */
 html body.nlt:not(.x) :is(#panel,#crop,#mg,#tradeWin) .sheet.sheet{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/26px/8px stretch!important;box-shadow:0 8px 20px rgba(60,35,15,.35)!important}
 html body.nlt:not(.x) .sheet button.x.x{background:url(assets/nlt/close.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
