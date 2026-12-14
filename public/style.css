@@ -5087,3 +5087,6 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch){
   & :is(.bagBar button,.bcat) *{color:inherit!important}
   & .bcat{padding-left:11px!important;padding-right:11px!important;border-image-width:0 15px!important;justify-content:center!important;text-align:center}
 }
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 26px!important;min-height:0;box-sizing:border-box;align-self:center}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock #cTime{order:-1;font-size:15px!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock>*{text-align:center!important;margin:0!important;position:static!important;line-height:1.15}
