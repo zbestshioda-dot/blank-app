@@ -1,0 +1,33 @@
+# สถานะล่าสุด — 2026-12-14 UTC
+
+**3A.0 เสร็จแล้ว อนุมัติ 3A.1 เฉพาะ Design Mockup รออนุมัติก่อนเขียนโค้ด** ยังไม่มีการแก้ application ในงานส่งต่อครั้งนี้ อ่าน [Roadmap](ROADMAP.md) และ [Design System](DESIGN_SYSTEM.md) ก่อนเสนอ mockup
+
+## Baseline
+
+- zbestshioda-dot/blank-app สาขา claude/career-choice-multiplayer-game-jk4pzj ตรวจ HEAD, origin/main และ GitHub refs ของทั้งสองสาขาตรงกันที่ 43fa89170e5ac06ede986e2b6a0b2fb4cb9c8caa ก่อนเขียนเอกสาร working tree สะอาด
+- Production ล่าสุดที่เจ้าของรับรองคือ 43fa891 ไม่ได้ตรวจ live ใหม่ SHA ของ GitHub ไม่ยืนยันสิ่งที่กำลังรัน
+- Handover ระบุ HUD Phase 2 complete, 374 checks ผ่าน 0 failed ไม่รวม payment, 295 save fields และ manual Production 10/10 คง Navigation, purchased frame, Career Level จาก me.lv, HUD Settings และ lt_hudvis, การตัด Settings ซ้ำ, ticker, eye position และ photo mode, Career EXP และ adaptive Thai date clock
+- Known issue เดิม style.css:3328 ซ่อน #cWx ใน non-farm themes ยังไม่มีคำสั่งแก้
+
+## หลักฐาน 3A.0
+
+ตรวจ source ตาม [แผนที่ Panel](DESIGN_SYSTEM.md) และรัน Node รายไฟล์ตาม [QA](QA_CHECKLIST.md) ทั้งหกไฟล์ exit 0 ยืนยัน save 295 fields และ main story ถึง 6 endings รวมเส้นทางรอบสอง ไม่ได้รัน npm test เต็มหรือ test:pay รอบนี้
+
+Chromium จำลอง touch ภาษาไทย DPR 1 ใช้ tools/play.js กับ scratch DATA_DIR และบัญชีอาชีพตำรวจ ผ่าน onboarding มีไอเทม 4 ชนิด เปิดด้วย __lt.openPanel และ FN.openTopup อ่านขนาดหลัง render ประมาณ 450 ms รวม 8 สถานะต่อจอ ได้แก่ bag, wear, quests, week, profile, cstore, gems, topup ตรวจพบ sheet มีขนาดและข้อความครบ 40 กรณี ส่วนต่าง scrollWidth กับ clientWidth ของ sheet เท่ากับ 0 ทุกกรณี ยังไม่ได้พิสูจน์ว่าเนื้อหาภายในทุกชิ้นไม่ถูกตัด
+
+| Viewport | ปุ่มเตี้ยสุดใน #panelBody ของ bag / daily / profile (px) | ความสูงเนื้อหาเกินพื้นที่ sheet ของ bag / profile / cstore (scrollHeight − clientHeight) |
+|---|---|---|
+| 320×568 | 21 / 16 / 16 | 36 / 18 / 185 |
+| 360×800 | 21 / 16 / 16 | 0 / 0 / 0 |
+| 390×844 | 21 / 16 / 16 | 0 / 0 / 0 |
+| 915×412 | 18 / 18 / 18 | 53 / 125 / 166 |
+| 1280×720 | 21 / 19 / 19 | 0 / 165 / 289 |
+
+- ตัวเลขปุ่มเป็นความสูงจาก getBoundingClientRect ปัดเศษ ไม่รวมพื้นที่แตะที่อาจขยายโดย parent การเลื่อนแนวตั้งเป็นพฤติกรรมที่ต้องทดสอบต่อ จอเล็กควรเน้นหมวดที่เลื่อนออกนอกจอ รายละเอียดที่บังพื้นที่ และความอ่านง่ายของปุ่ม
+- ภาพรอบแรก 40 PNG ชุด NewLifeTown-3A0.zip ส่งแยกจาก repo ผลวัดรอบทวนบันทึกในตารางนี้ ใช้แนวทางใน QA เพื่อสร้างใหม่ได้
+- Browser runner exit 1 พบ net::ERR_FAILED จากการปิด request ภายนอกไป Google Fonts อาจมีผลต่อ metrics ยังไม่ใช่ผลผ่านทั้งชุด ไม่มีการซื้อหรือรับรางวัล ทดสอบ cstore ด้วย ph:true และ pick water เพื่อไม่ปิดตามระยะ NPC, topup แสดงระบบปิดเท่านั้น
+- ยังไม่รับรอง English, เครื่องจริง, Farm/legacy, การเข้าร้านผ่าน NPC, gesture ครบวงจร, payment จริง, multiplayer หลายคน หรือ PWA offline ดู [ประเด็น Vision](PROJECT_CONTEXT.md) เพิ่มเติม
+
+## ขั้นถัดไป
+
+เลือกขอบเขต CSS และตรวจ mockup ก่อนพัฒนา ถ้าแยก payment ไม่ได้ให้คงเดิมและขออนุมัติแยก ปัจจุบันไม่มี release ให้ rollback การย้อนงานเอกสารทำได้โดยถอนเฉพาะ Markdown ชุดนี้หลังตรวจว่าไม่มีงานผู้อื่นเพิ่ม
