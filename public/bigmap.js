@@ -34,7 +34,7 @@ function openMap(mapId, keepScroll) {
   mapCur = mapId;
   const A = AREA[mapId];
   $('#mapView').classList.remove('hidden');
-  $('#mapTabs').innerHTML = G.areas.filter(a => a.kind === 'map' && !a.yard && !a.gyard).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
+  $('#mapTabs').innerHTML = G.areas.filter(a => a.id === mapId).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
   $('#mapTabs').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { mapZoom = 1; openMap(b.dataset.map); });
   // the legend sits beside the map on wide screens and in landscape, under it on portrait phones
   const c = $('#bigMap'), W = A.w, H = A.h, land = innerWidth > innerHeight, wide = innerWidth > 820 || land;

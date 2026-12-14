@@ -5085,7 +5085,7 @@ html body.nlt #hud#hud #chatBox .cbHead button[data-ct=world]:not(.on){color:#9f
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct=near]:not(.on){color:#fff4dc!important}
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct=sys]:not(.on){color:#a6e8a0!important}
 /* 🪷 NLT kit pictures (14 Dec, user's ChatGPT kit → tools/add_nlt_kit.py → assets/nlt/): carved teak + gold Thai flowers on the cream/wood look. Off = delete this block */
-html body.nlt:not(.x) :is(#panel,#crop,#mg,#tradeWin) .sheet.sheet{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/26px/8px stretch!important;box-shadow:0 8px 20px rgba(60,35,15,.35)!important}
+html body.nlt:not(.x) :is(#panel:not(.phMode),#crop,#mg,#tradeWin) .sheet.sheet{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/26px/8px stretch!important;box-shadow:0 8px 20px rgba(60,35,15,.35)!important}
 html body.nlt:not(.x) .sheet button.x.x{background:url(assets/nlt/close.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
 html body.nlt:not(.x) .sheet button.x.x::before{color:transparent!important}
 html body.nlt #hud #actBtn#actBtn{background:url(assets/nlt/action.webp?v=1) center/contain no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 4px rgba(60,35,15,.4))}
