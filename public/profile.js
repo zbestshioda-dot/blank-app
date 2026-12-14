@@ -3,9 +3,16 @@
 // ---- profile photo, titles by rarity, mail
 let myPic = '', mySPic = '', mailList = [], tradeChat = [];
 const infoCache = new Map();
-const facePng = () => `assets/ui/face_${me?.gender === 'f' ? 'f' : 'm'}.png`;
+// 🙂 default profile picture (no photo uploaded): one of 16 townsfolk + a pastel background, picked from the name so everyone sees the same
+const AV_M = [0, 2, 4, 6, 8, 9, 10, 12, 13, 14], AV_F = [1, 3, 5, 7, 11, 15], AV_BG = ['#F6C8C8', '#F9DDA8', '#CDE7B0', '#B8E0E8', '#C9D3F5', '#E3C8F0', '#FFE7A0', '#F5D0B5'];
+const avHash = s => { let h = 2166136261; for (const c of String(s || '')) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+const avPic = (name, g) => { const L = g === 'f' ? AV_F : AV_M; return `assets/avatar/a${L[avHash(name) % L.length]}.webp?v=1`; };
+const avBg = name => AV_BG[(avHash(name) >>> 8) % AV_BG.length];
+const avSt = (pic, name) => pic ? '' : ` style="background:${avBg(name)}!important"`;   // the pastel circle behind a default picture
+const facePng = () => avPic(me?.name, me?.gender);
 function paintPortrait() {
   const im = $('#mePortrait'); const src = myPic || facePng(); if (im.getAttribute('src') !== src) im.src = src;
+  if (myPic) im.style.removeProperty('background'); else im.style.setProperty('background', avBg(me?.name), 'important');
   const box = im.parentElement, f = me?.frame ?? -1; let el = box.querySelector('.pfx');
   box.classList.toggle('hasFrame', f >= 0);
   if (f < 0) { el?.remove(); return; }
@@ -311,7 +318,7 @@ function frameRows() {
   const card = f => { const has = own.includes(f.id), on = cur === f.id;
     const btn = f.locked && !has ? (me.admin ? B(on ? 'ใส่อยู่ ✓' : '👑 ลองใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? 'primary' : '') : `<small>🔒 ${f.id === 30 ? 'ที่ลับครบ 5 จุด' : f.id === 36 ? 'ตำราลับครบ 10 เล่ม' : 'เร็วๆ นี้'}</small>`)
       : has ? B(on ? 'ถอด' : 'ใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? '' : 'good') : f.gem ? B(`💎${f.gem}`, { t: 'frame', op: 'buy', id: f.id }, 'primary', (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'frame', op: 'buy', id: f.id }, 'good', me.money < f.price);
-    return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}" alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
+    return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}"${avSt(myPic, me.name)} alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
   const sec = (t, list) => `<div class="secT">${t}</div><div class="frmGrid">${list.map(card).join('')}</div>`;
   return sec('💍 กรอบโลหะและอัญมณี', G.frameDefs.slice(0, 12)) + sec('🌸 กรอบน่ารัก', G.frameDefs.slice(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · กาแล็กซีได้จากที่ลับครบ 5 จุด)', G.frameDefs.slice(24));
 }
