@@ -1,11 +1,13 @@
 # UI work checklist (persistent across sessions)
 - [x] Phase 1 audit: 137 panels × 5 sizes (see UI_AUDIT_REPORT.md)
 - [x] Ask the user for OK on the roadmap (OK for H1 + H2, 14 Dec)
-- [ ] Step 1: tokens
+- [x] Step 1: tokens
 - [x] Step 2: H1 tap targets (menu buttons ≥40px on screen at 390×844, 844×390, 1366×768; --tap adjusts for menu zoom)
 - [x] Step 3: H2 notices (bottom, one at a time, while a menu is open)
-- [ ] Step 4: M3 phone pages
-- [ ] Step 5: M4 context guards
+- [x] Step 4: M3 phone pages (false alarm)
+- [x] Step 5: M4 context guards
 - [ ] Step 6: CSS clean-up by area
-- [ ] Step 7: tools/ui_sweep.js + all 23 sizes
-- [ ] Step 8: other deliverable docs + before/after screenshots
+- [x] Step 7: tools/ui_sweep.js + all 23 sizes (all passed)
+- [x] Step 8: docs written (screenshots in scratchpad)
+- [ ] M5 anti-bot test switch (needs OK)
+- [x] L1 scroll hint

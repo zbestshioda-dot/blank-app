@@ -5414,3 +5414,9 @@ html body #panel#panel button.x{min-width:var(--tapX)!important;min-height:var(-
 /* 🔔 a menu is open: notices sit at the bottom, one at a time, never over the menu's title and ✕ (UI audit H2) */
 html body:has(#panel:not(.hidden)) #notices#notices{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;transform:translate(-50%,0)!important}
 html body:has(#panel:not(.hidden)) #notices#notices > :nth-child(n+2){display:none!important}
+/* ↔️ sideways tab rows: fade the edge that has more (UI audit L1) */
+#panel .hsR{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#panel .hsL{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+#panel .hsL.hsR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+/* 📏 shared spacing tokens (UI audit step 1): use these in new rules instead of one-off numbers */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px}
