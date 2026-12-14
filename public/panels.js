@@ -305,3 +305,20 @@ function bindPanel(root) {
   root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character
   const ms = root.querySelector('#mSearch'); if (ms) ms.oninput = () => { panel.q = ms.value; refreshPanel(true); }; const mq = root.querySelector('#mqIn'); if (mq) mq.oninput = () => { panel.mq = mq.value; refreshPanel(true); };
 }
+// 🪷 window titles show no emoji / icon in front of the text (user ask 14 Dec, the ribbon title of the nlt look)
+(() => {
+  const RX = /^[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}]+/u;
+  const clean = () => {
+    if (!document.body.classList.contains('nlt')) return;
+    document.querySelectorAll('#panel .sheet h2,#crop .sheet h2,#mg .sheet h2').forEach(h => {
+      for (let n = h.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3) { const t = n.nodeValue.replace(RX, ''); if (t !== n.nodeValue) n.nodeValue = t; if (t.trim()) break; }
+        else if (n.nodeType === 1 && (n.matches('img,canvas,svg,.pxi') || !n.textContent.replace(RX, '').trim())) n.style.display = 'none';
+        else break;
+      }
+    });
+  };
+  const mo = new MutationObserver(() => { mo.disconnect(); clean(); watch(); });
+  const watch = () => document.querySelectorAll('#panel,#crop,#mg').forEach(e => mo.observe(e, { childList: true, subtree: true, characterData: true }));
+  watch();
+})();

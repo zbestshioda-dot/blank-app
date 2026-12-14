@@ -22,7 +22,11 @@ $('#cbFold').onclick = () => { FX.play('click'); foldChat(true); };
 $('#cbOpen').onclick = () => { FX.play('click'); foldChat(false); };
 // 🍂 warm HUD: ride → rest → emoji stack above the action button with no gaps (user ask 13 Dec)
 if (document.body.classList.contains('warm')) setInterval(() => {
-  let i = 0; for (const id of ['rideBtn', 'restBtn', 'emoBtn']) { const e = $('#' + id); if (!e || e.classList.contains('hidden') || e.classList.contains('nbHide')) continue; const v = 100 + 58 * i++ + 'px'; if (e.style.getPropertyValue('bottom') !== v) e.style.setProperty('bottom', v, 'important'); }
+  const row = matchMedia('(orientation:landscape) and (max-height:520px)').matches;   // phones sideways: a row left of 🎒 (the column ran over the clock, 14 Dec)
+  let i = 0; for (const id of ['rideBtn', 'restBtn', 'emoBtn']) { const e = $('#' + id); if (!e || e.classList.contains('hidden') || e.classList.contains('nbHide')) continue;
+    const v = row ? 'calc(22px + env(safe-area-inset-bottom))' : 100 + 58 * i + 'px', r = row ? `calc(${176 + 58 * i}px + env(safe-area-inset-right))` : ''; i++;
+    if (e.style.getPropertyValue('bottom') !== v) e.style.setProperty('bottom', v, 'important');
+    if (e.style.getPropertyValue('right') !== r) r ? e.style.setProperty('right', r, 'important') : e.style.removeProperty('right'); }
 }, 500);
 // 📱 phones: the chat folds itself after 15 s untouched (it covered the town), and the small right-hand buttons sit behind one ⋯ button
 if (TOUCH_UI) {
