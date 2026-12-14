@@ -1,5 +1,17 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "ร้านค้า": "Shops",
+  "อาชีพ": "Jobs",
+  "บริการ": "Services",
+  "เลือกสถานที่": "Choose a place",
+  "แตะเพื่อวิ่งไปอัตโนมัติ": "Tap to auto-walk there",
+  "ไม่มีจุดในหมวดนี้": "No places in this group",
+  "ไม่เจอสถานที่นี้": "No place found",
+  "แผนที่{}": "Map: {0}",
+  "⭕ คุณอยู่{} · 🟢 ออนไลน์ที่นี่ {} คน": "⭕ You are {0} · 🟢 {1} online here",
+  "ค้นหาสถานที่ในเมือง...": "Search places in town...",
+  "ซูมเข้า": "Zoom in",
+  "ซูมออก": "Zoom out",
   "🏴 แก๊ง : {}": "🏴 Gang: {0}",
   "📷 รูปจากอัลบั้ม": "📷 Photo from album",
   "ยังไม่มียศโชว์ ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน": "No ranks to show yet. Try working, fishing or logging in every day",
