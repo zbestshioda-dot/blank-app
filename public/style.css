@@ -5290,8 +5290,6 @@ html body #mapView .mb2 .mapQ{display:flex;align-items:center;gap:8px;margin:0 0
 html body #mapView .mb2 .mapQ span{font-size:18px;opacity:.6}
 html body #mapView .mb2 #mapQ{flex:1;min-width:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;outline:0;font:500 16px var(--f-ui);color:#492D18;padding:0!important;height:100%}
 html body #mapView .mb2 #mapCats{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}
-html body #mapView .mb2 #mapCats button{all:unset;box-sizing:border-box;text-align:center;cursor:pointer;padding:9px 2px;border-radius:10px;background:#e8d6b2;border:2px solid #b48a5c;color:#5a3a1c;font:600 15px var(--f-ui);white-space:nowrap}
-html body #mapView .mb2 #mapCats button.primary{background:#e9b94f;border-color:#a8781e;color:#3b220f}
 html body #mapView .mb2 .mapBody{display:flex;flex-direction:column;gap:12px;min-height:0}
 html body #mapView .mb2 .mapWrap{position:relative;align-self:center;max-width:100%}
 html body #mapView .mb2 #mapScroll{max-width:100%!important;max-height:min(58dvh,520px)!important;border:4px solid #8a5a32!important;border-image:none!important;border-radius:14px!important;box-shadow:0 2px 0 #5a3a1c55!important}
@@ -5320,9 +5318,6 @@ html body #mapView .mb2 #mapLegend .mCard em{flex:none;font-style:normal;font-si
   html body #mapView .mb2 #mapScroll{max-height:calc(100dvh - 170px)!important;max-width:58vw!important}
   html body #mapView .mb2 #mapLegend{flex:1;grid-template-columns:1fr}
 }
-html body #mapView .mb2 #mapCats.tabs button{border:2px solid #b48a5c!important;border-image:none!important;background:#e8d6b2!important;box-shadow:0 2px 0 #b48a5c88!important;color:#5a3a1c!important;text-shadow:none!important;padding:9px 2px!important;margin:0!important;min-width:0!important;height:auto!important;font:600 15px var(--f-ui)!important;border-radius:10px!important;filter:none!important}
-html body #mapView .mb2 #mapCats.tabs button.primary{background:#e9b94f!important;border-color:#a8781e!important;color:#3b220f!important}
-html body #mapView .mb2 #mapCats.tabs button::before,html body #mapView .mb2 #mapCats.tabs button::after{content:none!important;display:none!important}
 html body #mapView .mb2 #mapLegend button.mCard{gap:6px;padding:8px}
 html body #mapView .mb2 #mapLegend .mCard i{width:28px;height:28px;font-size:21px}
 html body #mapView .mb2 #mapLegend .mCard b{font-size:14px;overflow-wrap:normal;word-break:normal}
@@ -5333,8 +5328,10 @@ html body #mapView .mb2 #mapLegend button.mCard{min-width:0;width:100%}
 @media (orientation:landscape) and (max-height:600px){
   html body #mapView .mb2 .mapHead{margin:0 0 6px}html body #mapView .mb2 #mapTitle{font-size:18px!important;padding:4px 18px}
   html body #mapView .mb2 .mapQ{height:38px;margin-bottom:6px}html body #mapView .mb2 #mapCats{margin-bottom:6px}
-  html body #mapView .mb2 #mapCats.tabs button{padding:5px 2px!important}
   html body #mapView .mb2 #mapLegend{grid-template-columns:minmax(0,1fr)!important;max-height:calc(100dvh - 190px)!important;overflow-y:auto!important;align-content:start}
   html body #mapView .mb2 .mapWrap{flex:none}
   html body #mapView .mb2 #mapScroll{max-height:calc(100dvh - 190px)!important}
 }
+html body #mapView .mb2 #mapCats{grid-template-columns:repeat(6,1fr)!important;gap:4px 6px!important}
+html body #mapView .mb2 #mapCats > button{grid-column:span 2;min-width:0!important;margin:0!important}
+html body #mapView .mb2 #mapCats > button:nth-child(n+4){grid-column:span 3}
