@@ -259,8 +259,7 @@ function draw(t) {
     gl.addColorStop(0, 'rgba(255,214,150,.10)'); gl.addColorStop(.7, 'rgba(255,200,140,0)'); gl.addColorStop(1, 'rgba(30,15,5,.28)');
     ctx.fillStyle = gl; ctx.fillRect(r.x * TS + X, r.y * TS + Y, r.w * TS, r.h * TS);
   }
-  if (NOFX) { }
-  else if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
+  if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = glowImg('255,205,130', TS * 2.4), pulse = .3 + Math.sin(t / 900) * .03;
     for (const f of roomFurniture) if (f[3] !== 'ghost' && /lamp|lantern|candle|chandel/.test(f[0]) && vis(f[1], f[2], 4)) glowAt(lg, f[1] * TS + X, (f[2] - 1.1) * TS + Y, pulse);
     ctx.restore();
@@ -278,7 +277,7 @@ function draw(t) {
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
-  if (NOFX) { if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${(dark * .8).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); } }   // night: one flat tint, no sky picture / lights
+  if (NOFX) { if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${(dark * .8).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); if (!myRoom) drawLights(X, Y, dark); } }   // night: one flat tint + lamp glows back on (cached glow pictures, user 14 Dec)
   else {
   if (!myRoom && drawArea?.id === 'town') { drawSmoke(X, Y, t); drawClouds(X, Y, night); }
   if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
