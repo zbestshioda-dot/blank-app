@@ -766,11 +766,13 @@ function decoGrid(wx, wy, X, Y, bad) {
   ctx.restore();
 }
 function bindSpr(root) {
-  root.querySelectorAll('[data-spr]').forEach(c => { const draw = () => { const n = c.dataset.spr, sp = atlas?.sprites?.[n]; if (!sp || !atlasImg) return setTimeout(draw, 300);
+  const R = Math.min(2, Math.round(devicePixelRatio || 1)), cvs = [...root.querySelectorAll('[data-spr]')], cw = cvs.map(c => c._lw ? '' : getComputedStyle(c).width);   // 🔍 sharp on phones: draw at screen pixels (reads first, then writes: no layout thrash)
+  cvs.forEach((c, i) => { if (!c._lw) { c._lw = c.width; c._lh = c.height; if (R > 1) { if (cw[i] === c._lw + 'px' || cw[i] === 'auto') { c.style.width = c._lw + 'px'; c.style.height = c._lh + 'px'; } c.width = c._lw * R; c.height = c._lh * R; } } });
+  cvs.forEach(c => { const draw = () => { const n = c.dataset.spr, sp = atlas?.sprites?.[n]; if (!sp || !atlasImg) return setTimeout(draw, 300);
     let src = atlasImg, r = sp; if (HALF_ATLAS && SHARP_OK(n, sp)) { const b = bldImg(n); if (b) { src = b; r = [0, 0, b.naturalWidth, b.naturalHeight]; } else if (!BLDI.get(n)?.bad) return setTimeout(draw, 150); }   // 📱 phones: the sprite's own sharp file (some Androids drew garbage from the big half atlas: crop icons showed bits of furniture)
-    const fish = c.classList.contains('fspr'), fit = c.classList.contains('vfit'), g = c.getContext('2d'), k = fish ? Math.min((c.width - 2) / sp[2], (c.height - 2) / sp[3]) : fit ? Math.min((c.width - 20) / sp[2], (c.height - 14) / sp[3]) : Math.min((c.width - 8) / sp[2], (c.height - 6) / sp[3], 1.6);
-    g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = !fish || k < 1;
-    g.drawImage(src, r[0], r[1], r[2], r[3], (c.width - sp[2] * k) / 2, fish ? (c.height - sp[3] * k) / 2 : c.height - 3 - sp[3] * k, sp[2] * k, sp[3] * k); if (+c.dataset.hue) hueRot(g, +c.dataset.hue); }; draw(); });
+    const W = c._lw || c.width, H = c._lh || c.height, q = c.width / W, fish = c.classList.contains('fspr'), fit = c.classList.contains('vfit'), g = c.getContext('2d'), k = fish ? Math.min((W - 2) / sp[2], (H - 2) / sp[3]) : fit ? Math.min((W - 20) / sp[2], (H - 14) / sp[3]) : Math.min((W - 8) / sp[2], (H - 6) / sp[3], 1.6);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(q, 0, 0, q, 0, 0); g.imageSmoothingEnabled = !fish || k * q < 1; g.imageSmoothingQuality = 'high';
+    g.drawImage(src, r[0], r[1], r[2], r[3], (W - sp[2] * k) / 2, fish ? (H - sp[3] * k) / 2 : H - 3 - sp[3] * k, sp[2] * k, sp[3] * k); if (+c.dataset.hue) hueRot(g, +c.dataset.hue); }; draw(); });
 }
 // 🔔 browser push: opt in from ⚙️ / lifebook / a one-time card; the subscription is refreshed on every login
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -1621,7 +1623,7 @@ function bagDrag(root) {
 }
 // 🃏 compact shop cards (pets / outfits / furniture): hold a card = its full details in a pop-up
 function cardHold(root) {
-  root.querySelectorAll('.looks.cmp > .look').forEach(c => {
+  root.querySelectorAll('.looks.cmp > .look,.list.shopg > .item').forEach(c => {
     c.addEventListener('touchmove', e => { if (c._held) e.preventDefault(); }, { passive: false });
     c.addEventListener('pointerdown', e => {
       if (e.button) return; const x0 = e.clientX, y0 = e.clientY; c._held = 0;

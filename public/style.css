@@ -5375,7 +5375,8 @@ html body #panel#panel#panel :is(.bslot,.tTile).r4,html body #panel#panel#panel 
 html body #panel#panel#panel :is(.bslot,.tTile):is(.r5,.r6,.r7,.r8),html body #panel#panel#panel .item:is(.rr5,.ig5) > .em,html body #panel#panel#panel .look.graded:is(.gr5,.gr6){background:var(--rb5)!important}
 html body #panel#panel#panel :is(.bslot,.tTile)[class*=" r"]{border-image:none!important}
 /* 🖋️ every icon: a soft shadow (outline dropped: user, 14 Dec) */
-:is(canvas.fspr,img.rodI,i.ptA,img.emi,.keepEmo,img.cardIc,.gsIc img,.phApp img,.bagCats .bcat span,.mkG .bcat span){filter:drop-shadow(0 2px 2px rgba(20,10,4,.45))!important}
+/* only inside menus: a filter on every chat/HUD emoji made phones lag */
+#panel :is(canvas.fspr,img.rodI,i.ptA,img.emi,.keepEmo,img.cardIc,.gsIc img,.bagCats .bcat span,.mkG .bcat span),.phApp img{filter:drop-shadow(0 2px 2px rgba(20,10,4,.45))!important}
 /* 🏅 achievements grouped by rarity */
 #panel .achRar{display:flex;align-items:center;gap:8px;margin:12px 2px 6px}
 #panel .achRar .rtag{font-size:13px;padding:2px 10px}
@@ -5383,7 +5384,7 @@ html body #panel#panel#panel :is(.bslot,.tTile)[class*=" r"]{border-image:none!i
 /* 🃏 compact shop cards (pets / outfits / furniture): picture + name + price; hold for the details */
 html body #panel .looks.cmp > .look:not(.full) :is(.rtag,em,.tag,.finfo-btn,.favB,button[data-m*="petPreview"],button[data-m*="petName"]){display:none!important}
 html body #panel .looks.cmp > .look{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-html body #panel .looks.cmp > .look small{display:block;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html body #panel .looks.cmp > .look small{display:block;font-weight:700;color:#4a2e16;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 html body #panel .looks.cmp > .look.on::after{content:'✓';position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#3d8a3a;color:#fff;font:700 13px/20px var(--f-ui);text-align:center;box-shadow:0 1px 2px #0006}
 .bagTip.cardTip{max-width:min(280px,90vw);padding:6px}
 .bagTip.cardTip .look.full{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;margin:0;width:auto;border:0;box-shadow:none;background:none!important}
@@ -5392,3 +5393,16 @@ html body #panel .looks.cmp > .look.on::after{content:'✓';position:absolute;to
 html body #panel .looks.cmp > .look:not(.full) small .ci{display:none}
 .bagTip.cardTip .look.full small .ci{font-style:normal}
 .bagTip.cardTip .look.full,.bagTip.cardTip .look.full :is(small,em,b){color:#fff6df!important;-webkit-text-fill-color:#fff6df}
+/* 🛒 item shops as cards (shopg): picture + name + price, hold = details */
+html body #panel#panel .list.shopg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #panel#panel .list.shopg > .item{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:6px 4px!important;margin:0!important;min-width:0;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html body #panel#panel .list.shopg > .item > .em{width:100%!important;height:56px!important;border-radius:10px;display:flex;align-items:center;justify-content:center}
+html body #panel#panel .list.shopg > .item > .em :is(img,canvas){width:44px!important;height:44px!important;object-fit:contain}
+html body #panel#panel .list.shopg > .item > .em .keepEmo{font-size:34px}
+html body #panel#panel .list.shopg > .item > .nm{font-weight:700;font-size:13px;line-height:1.2;width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html body #panel#panel .list.shopg > .item > .nm :is(small,.tag,.rtag){display:none!important}
+html body #panel#panel .list.shopg > .item > div:last-child:not(.nm){display:flex;flex-direction:column;gap:3px;width:100%}
+html body #panel#panel .list.shopg > .item button{width:100%;min-width:0!important;margin:0!important;padding:4px 2px!important;font-size:12px!important}
+.bagTip.cardTip .item.full{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:none!important;border:0;box-shadow:none;margin:0}
+.bagTip.cardTip .item.full .nm small{display:block;font-size:12px;margin-top:4px}
+.bagTip.cardTip .item.full,.bagTip.cardTip .item.full :is(.nm,small,b){color:#fff6df!important;-webkit-text-fill-color:#fff6df}
