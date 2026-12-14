@@ -5119,3 +5119,12 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch){
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 26px!important;min-height:0;box-sizing:border-box;align-self:center}
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock #cTime{order:-1;font-size:15px!important}
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock>*{text-align:center!important;margin:0!important;position:static!important;line-height:1.15}
+/* 🪷 kit 3 (14 Dec): carved gold frames for HUD buttons — square for the top tiles, round for the thumb buttons (not the phone apps) */
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab){background:url(assets/nlt/fr_sq.webp?v=1) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 3px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab):hover{background-image:url(assets/nlt/fr_sq_on.webp?v=1)!important;background-size:110% 110%!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab):active{background-image:url(assets/nlt/fr_sq_dn.webp?v=1)!important;background-size:100% 100%!important;transform:translateY(2px)}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{background:url(assets/nlt/fr_round.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 3px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #hud#hud #thumbs .round:active,html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:active{transform:translateY(2px);filter:brightness(.92) drop-shadow(0 1px 1px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button{background:url(assets/nlt/fr_sq.webp?v=1) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 3px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:hover{background-image:url(assets/nlt/fr_sq_on.webp?v=1)!important;background-size:110% 110%!important}
+html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:active{background-image:url(assets/nlt/fr_sq_dn.webp?v=1)!important;background-size:100% 100%!important;transform:translateY(2px)}

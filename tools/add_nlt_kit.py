@@ -20,6 +20,10 @@ CUT = {  # name: (sheet, box, max side px)
  'btn_green': ('b', (1080, 455, 1525, 610), 300),
  'action':  ('b', (850, 605, 1190, 1005), 200),
  'plate':   ('c', None, 400),
+ 'fr_sq':   ('d', (70, 0, 605, 550), 160),
+ 'fr_sq_dn': ('d', (665, 0, 1205, 555), 160),
+ 'fr_sq_on': ('d', (25, 585, 620, 1160), 176),
+ 'fr_round': ('d', (650, 585, 1205, 1160), 160),
 }
 # 9-slice copies: the centre ornament on the top/bottom edge is painted over with a plain column (it would stretch)
 PLAIN = {'window': [(0.27, 0.73, 0.25)], 'ticker': [(0.39, 0.69, 0.36)], 'title': [(0.29, 0.71, 0.26)]}   # (from, to, plain column) as parts of the width
