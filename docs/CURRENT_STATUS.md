@@ -1,6 +1,6 @@
 # สถานะล่าสุด — 2026-12-14 UTC
 
-**3A.0 เสร็จแล้ว อนุมัติ 3A.1 เฉพาะ Design Mockup รออนุมัติก่อนเขียนโค้ด** ยังไม่มีการแก้ application ในงานส่งต่อครั้งนี้ อ่าน [Roadmap](ROADMAP.md) และ [Design System](DESIGN_SYSTEM.md) ก่อนเสนอ mockup
+**3A.1 ลง CSS ในเครื่องแล้ว รอ release** ตรวจขอบเขตและผลด้านล่างก่อนทำงานต่อ
 
 ## Baseline
 
@@ -28,6 +28,11 @@ Chromium จำลอง touch ภาษาไทย DPR 1 ใช้ tools/play.
 - Browser runner exit 1 พบ net::ERR_FAILED จากการปิด request ภายนอกไป Google Fonts อาจมีผลต่อ metrics ยังไม่ใช่ผลผ่านทั้งชุด ไม่มีการซื้อหรือรับรางวัล ทดสอบ cstore ด้วย ph:true และ pick water เพื่อไม่ปิดตามระยะ NPC, topup แสดงระบบปิดเท่านั้น
 - ยังไม่รับรอง English, เครื่องจริง, Farm/legacy, การเข้าร้านผ่าน NPC, gesture ครบวงจร, payment จริง, multiplayer หลายคน หรือ PWA offline ดู [ประเด็น Vision](PROJECT_CONTEXT.md) เพิ่มเติม
 
-## ขั้นถัดไป
+## 3A.1 — 2026-12-14
 
-เลือกขอบเขต CSS และตรวจ mockup ก่อนพัฒนา ถ้าแยก payment ไม่ได้ให้คงเดิมและขออนุมัติแยก ปัจจุบันไม่มี release ให้ rollback การย้อนงานเอกสารทำได้โดยถอนเฉพาะ Markdown ชุดนี้หลังตรวจว่าไม่มีงานผู้อื่นเพิ่ม
+หลังอนุมัติ mockup และ CSS เพิ่มกฎท้าย public/style.css เฉพาะ .sheet ที่มี #panelBody > .list > .qitem บน nlt ยกเว้น farm, hw, royal ใช้ :has และ CSS nesting เบราว์เซอร์เก่าอาจใช้หน้าตาเดิม คง DOM, JS, HUD และ payment เดิม
+
+- Chromium จำลอง touch ภาษาไทย 5 ขนาดตามตารางด้านบน หลังแก้หัวแผง ตรวจ daily และ weekly พบปุ่มสูงอย่างน้อย 44 px ทั้ง 10 กรณี กว้างไม่ล้น sheet ตัวแปร --panel-edge ไม่ปรากฏใน bag, gems, topup ปิดบริการ ทั้ง 15 กรณี ไม่มี page error ใช้ fallback font โดยแทน Google Fonts stylesheet ด้วย CSS ว่างใน test harness
+- ภาพ 320×568 มี toast ชั่วคราวทับหัวแผง ยังไม่ได้ทดสอบเครื่องจริง English และ Farm ในรอบนี้ หน้าอื่นยังไม่ใช้ foundation จนกว่าจะแยก scope ได้แน่ชัด
+- อนุมัติ release 3A.1 รวม NEWS แล้ว ตรวจ GitHub Actions และ live ก่อนระบุว่าเผยแพร่สำเร็จ ย้อนกลับด้วยการ revert ชุด release ตาม DEPLOYMENT.md
+- npm test ผ่าน 89 ไฟล์ exit 0 รวม savekeys 295 fields ไม่รวม test:pay รันในสภาพแวดล้อมแยกเพราะ sandbox เปิดเซิร์ฟเวอร์ auth_live ไม่สำเร็จ

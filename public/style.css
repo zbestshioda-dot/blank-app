@@ -4741,3 +4741,52 @@ html body.nlt #hud #card.v2 #jx#jx em{display:none!important}
 /* 🪵 nlt 2F.4.1: the date under the clock was 7.5px and the box was a fixed half of the minimap, so long months (พฤศจิกายน) ran past its border. Box now fits its text (never narrower than before), date 9.5px. Farm HUD keeps its own clock (:not(.farm)) */
 html body.nlt:not(.farm) #hud #topRight #mClock{width:auto!important;min-width:50%!important}
 html body.nlt:not(.farm) #hud #topRight #mClock #cDate{font-size:9.5px!important}
+
+/* 3A.1 Wooden panel foundation. Opt in only sheets identifiable without touching payment or HUD. */
+html body.nlt:not(.farm,.hw,.royal) #panel > .sheet:has(> #panelBody > .list > .qitem){
+  --panel-edge:#503321;
+  --panel-wood:#99663d;
+  --panel-paper:#f5e6c8;
+  --panel-gold:#d8aa51;
+  --panel-green:#77965d;
+  zoom:1!important;
+  box-sizing:border-box;
+  width:min(600px,100%)!important;
+  max-height:calc(100dvh - 12px - env(safe-area-inset-top))!important;
+  padding:7px 8px calc(12px + env(safe-area-inset-bottom))!important;
+  border:4px solid var(--panel-edge)!important;
+  border-radius:18px!important;
+  background:linear-gradient(var(--nl-cream),var(--panel-paper))!important;
+  box-shadow:inset 0 0 0 4px var(--panel-wood),inset 0 0 0 6px var(--nl-woodLt),0 5px 12px #30160666!important;
+  color:var(--nl-ink);
+  & #panelBody > h2{
+    box-sizing:border-box;min-height:48px;margin:0 0 8px;padding:9px 48px 9px 10px!important;line-height:1.4;font-size:18px!important;
+    border-radius:10px!important;
+    background:linear-gradient(var(--nl-woodLt),var(--panel-wood) 48%,var(--nl-woodDk))!important;
+  }
+  & .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  & button{
+    box-sizing:border-box;min-height:44px;min-width:44px;
+    padding:4px!important;font-size:14px!important;line-height:1.3;
+    white-space:normal;overflow-wrap:anywhere;
+    background:linear-gradient(var(--nl-cream),var(--nl-cream2))!important;
+    color:var(--nl-ink)!important;text-shadow:none!important;
+    border:2px solid var(--panel-wood)!important;border-radius:10px!important;
+    box-shadow:inset 0 2px #fff6,0 2px var(--nl-woodDk)!important;
+  }
+  & .tabs button.primary,& #panelX{
+    background:linear-gradient(#ffe599,var(--panel-gold))!important;
+    border-color:var(--panel-edge)!important;
+  }
+  & #panelX{width:44px;height:44px;margin:2px 2px 0 0;top:2px}
+  & button.good{
+    background:linear-gradient(var(--panel-green),#45632e)!important;
+    color:white!important;text-shadow:0 1px 2px #213414!important;
+  }
+  & button:enabled:active{transform:translateY(2px)}
+  & button:focus-visible{outline:3px solid var(--nl-woodDk);outline-offset:2px}
+  & .item:not(.done){padding:6px!important;gap:5px;background:var(--nl-cream)!important;border:2px solid var(--panel-wood)!important}
+  & .item .nm{min-width:0;font-size:15px;overflow-wrap:anywhere}
+  & .item small,& .sub{font-size:13px!important;line-height:1.45}
+  & .col2{gap:5px}
+}
