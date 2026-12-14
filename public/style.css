@@ -5055,3 +5055,15 @@ html body.nlt:has(#topupBtn:not(.hidden):not(.nbHide)) #navQ [data-nq=shop]{disp
 /* 🐞 bug report 14 Dec (iPhone): a tall panel reached the status bar and ✖ sat under it → keep the panel below the notch/status bar (sheet never taller than the room left) */
 @media (orientation:portrait){#panel:not(.phMode):not(.bagMode):not(.bookMode){padding-top:calc(env(safe-area-inset-top) + 8px);box-sizing:border-box}#panel:not(.phMode):not(.bagMode):not(.bookMode) .sheet{max-height:min(90dvh,100%)}}
 @supports (zoom:.5){@media (orientation:portrait){#panel:not(.phMode):not(.bagMode):not(.bookMode) .sheet{max-height:min(104dvh,100%)}}}
+/* 💬 chat box = navy see-through glass + thin gold rim, like the old status card (user ask 14 Dec); light text so names/icons show */
+html body.nlt:not(.x) #hud#hud #chatBox#chatBox{background:linear-gradient(rgba(40,52,88,.72),rgba(24,32,60,.78))!important;border:2px solid #d9b45a!important;box-shadow:inset 0 0 0 1px rgba(255,230,160,.18),0 3px 8px rgba(0,0,0,.35)!important;color:#f3ead6!important}
+html body.nlt #hud#hud #chatBox :is(#cbMsgs,.cbMsgs) *{color:#f3ead6!important;text-shadow:0 1px 1px rgba(0,0,0,.6)!important}
+html body.nlt #hud#hud #chatBox :is(#cbMsgs,.cbMsgs) b{color:#ffd27a!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .g,html body.nlt #hud#hud #chatBox #cbMsgs .g *{color:#ffb347!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct]{background:transparent!important;border:0!important;box-shadow:none!important;color:#9cc8ff!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct].on{background:#e8b040!important;color:#2a1c08!important;border-radius:8px!important}
+html body.nlt #hud#hud #chatBox #cbFold{color:#fff!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.4)!important}
+html body.nlt #hud#hud #chatBox :is(#cbGrip,#cbResize){color:#ffd27a!important;opacity:1!important}
+html body.nlt #hud#hud #chatBox input{background:rgba(12,18,38,.7)!important;border:1.5px solid rgba(217,180,90,.6)!important;color:#fff!important}
+html body.nlt #hud#hud #chatBox input::placeholder{color:#b9c2d8!important}
+html body.nlt #hud#hud #chatBox .cbHead button[data-ct=gang]:not(.on){color:#ffb347!important}
