@@ -2,7 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
-  { v: '2026-12-14gemshop', d: '14 ธ.ค.', items: ['💎 ร้านเพชรจัดใหม่: การ์ดเพชรของคุณ ปุ่มเติมเพชรใหญ่ พาสเมืองกับสนับสนุนอยู่คู่กัน'] },
+  { v: '2026-12-14gemshop', d: '14 ธ.ค.', items: ['💎 ร้านเพชรจัดใหม่ ไอคอนใหม่: เพชรของคุณ · ปุ่มเติมเพชรใหญ่ · พาสเมืองกับสนับสนุนอยู่คู่กัน'] },
   { v: '2026-12-14typo', d: '14 ธ.ค.', items: ['🔤 ฟอนต์ใหม่ทั้งเกม: Kodchasan อ่านง่าย บทพูด/แชทใช้ Noto Sans Thai ตัวเลขเงิน เพชร นาฬิกาเป็นพิกเซล', '🔠 ปรับขนาดตัวหนังสือได้ 100/115/130% ใน ⚙️ ตั้งค่า', '💰 เงินเกิน 7 หลักย่อเป็น M (แตะค้างดูยอดเต็ม) · โหลดฟอนต์เบาลงมาก'] },
   { v: '2026-12-14statusfold', d: '14 ธ.ค.', items: ['« » ปุ่มลูกศรข้างชื่อ กดซ่อน/แสดงกรอบสเตตัสได้ จำไว้ในเครื่อง'] },
   { v: '2026-12-14phoneframe', d: '14 ธ.ค.', items: ['📱 มือถือโฉมใหม่ กรอบทองชมพู จอใหญ่ขึ้น'] },
