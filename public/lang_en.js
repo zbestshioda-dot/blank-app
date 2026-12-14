@@ -1,5 +1,11 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "· ⚠️ รูปจากอัลบั้มจะถูกแทนที่": "· ⚠️ your album photo will be replaced",
+  "🎨 สีพื้นหลัง": "🎨 Background colour",
+  "🎲 สุ่มตามชื่อ (แบบเดิม)": "🎲 Random from my name",
+  "🙂 เลือกตัวละคร": "🙂 Pick a character",
+  "{} เลือกรูปตัวละคร": "{0} Pick a character picture",
+  "แตะรูปเพื่อใส่ทันที · ทุกคนในเมืองเห็นรูปนี้{}": "Tap a picture to use it · everyone in town sees it{0}",
   "ร้านค้า": "Shops",
   "อาชีพ": "Jobs",
   "บริการ": "Services",

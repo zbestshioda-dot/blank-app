@@ -35,6 +35,7 @@ const WA = require('./worthach');   // 💰 wealth titles keep counting
 const BOX = require('./box');
 const BD = require('./bids');   // 📢 buy orders (ประกาศรับซื้อ)
 const RF = require('./refund');
+const AVPICK = require('./avpick');   // 🙂 profile character picker (server/avpick.js)
 const VIP = require('./vip');   // 👑 VIP tiers from total paid, renewal reminder + bonus   // ↩️ admin refunds: outfit / pet / vehicle bought by mistake
 const FLY = require('./fly');   // 🔥 admin flying
 const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
@@ -3132,7 +3133,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -5809,7 +5810,7 @@ function jobGame(a, m) {
 }
 function infoOf(a, o) {   // someone's public profile card, as seen by a
   const sh = showOf(o), ach = (sh.ach.length ? sh.ach : o.ach || []).map(id => D.ACHIEVEMENTS.find(x => x.id === id)).filter(x => x && !x.nt).sort((x, y) => y.r - x.r).slice(0, 3);
-  return { t: 'info', id: o.id, name: o.name, pic: o.pic || '', fr: frameOf(o), c: o.career, lv: lvl(o), title: titleOf(o), tr: titleRar(o), adm: isAdmin(o) ? 1 : 0,
+  return { t: 'info', id: o.id, name: o.name, pic: o.pic || '', avp: o.avp || '', fr: frameOf(o), c: o.career, lv: lvl(o), title: titleOf(o), tr: titleRar(o), adm: isAdmin(o) ? 1 : 0,
         ach: ach.map(x => [x.title, x.r]), worth: Math.round(worth(o)), days: Math.max(1, Math.ceil((now() - (o.created || now())) / 86400e3)), fishLv: fishLv(o), gear: Object.keys(GR.TYPES).map(t => [t, GR.best(o, t)]).filter(([t, lv]) => lv && (!GR.TYPES[t].career || t === o.career)),
         sh: { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg, spic: o.spic || '', g: o.gender, lk: o.look || {} }, home: o.hown ? 1 : 0, hslot: o.hown && o.house >= 0 ? 1 : 0, degree: (o.licenses || []).includes('degree') ? 1 : 0, phone: (a.contacts || []).some(c => c.n === o.name) ? o.phone : '' };
 }
@@ -7484,7 +7485,7 @@ function login(ws, m, pre, gNew) {
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
   });
   meSend(a, true); send(a, worldView()); send(a, msView(a));
-  send(a, { t: 'mypic', pic: a.pic || '' }); if (a.spic) send(a, { t: 'myspic', pic: a.spic }); send(a, projView(a)); send(a, { t: 'mail', list: a.mail || [] }); send(a, ev7View(a)); send(a, lkView(a)); send(a, fcView(a)); send(a, folksView(a)); { const t = now(); send(a, { t: 'lkfl', list: lkFloats.filter(f => t - f.k < 300e3).map(f => ({ ...f, age: t - f.k })) }); }
+  send(a, { t: 'mypic', pic: a.pic || '', avp: a.avp || '' }); if (a.spic) send(a, { t: 'myspic', pic: a.spic }); send(a, projView(a)); send(a, { t: 'mail', list: a.mail || [] }); send(a, ev7View(a)); send(a, lkView(a)); send(a, fcView(a)); send(a, folksView(a)); { const t = now(); send(a, { t: 'lkfl', list: lkFloats.filter(f => t - f.k < 300e3).map(f => ({ ...f, age: t - f.k })) }); }
   if (daily) send(a, { t: 'daily', ...daily });
   if (!isNew && (_offEarn > 0 || _ripe > 0 || (_offMin >= 30 && _unread > 0))) setTimeout(() => a.ws === ws && send(a, { t: 'recap', offMin: _offMin, earned: _offEarn, ripe: _ripe, unread: _unread }), 2600);
   setTimeout(() => a.ws === ws && nbDaily(a), 4000);
@@ -8873,8 +8874,14 @@ function onMessage0(ws, raw) {
       if (d && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) || d.length > 80000)) return toast(a, 'รูปใหญ่เกินไปหรือไม่ใช่ไฟล์รูป', '🖼️', false);
       if (!cd(a, 'pic', 8000)) return;
       if (a.pic && a.pic.startsWith('/u/')) delUpload(a.pic);
-      a.pic = d ? saveUpload('av', d) : ''; a.sd = true; markMe(a); sendRoster(); send(a, { t: 'mypic', pic: a.pic });
+      a.pic = d ? saveUpload('av', d) : ''; a.sd = true; markMe(a); sendRoster(); send(a, { t: 'mypic', pic: a.pic, avp: a.avp || '' });
       return toast(a, d ? 'เปลี่ยนรูปโปรไฟล์แล้ว' : 'ลบรูปโปรไฟล์แล้ว', '🖼️');
+    }
+    case 'avpick': {                        // 🙂 pick one of the 16 townsfolk pictures + a background colour (drops an uploaded photo)
+      const v = AVPICK.parse(m); if (v == null || !cd(a, 'avpick', 800)) return;
+      if (a.pic && a.pic.startsWith('/u/')) delUpload(a.pic);
+      a.pic = ''; a.avp = v; a.sd = true; markMe(a); sendRoster(); send(a, { t: 'mypic', pic: '', avp: v });   // save-ok: the player chose a picture instead of the photo
+      return;
     }
     case 'spic': {                          // 🖼️ the profile showcase backdrop: a picture from the phone's album (shrunk to a small JPEG by the client)
       const d = String(m.data || '');
@@ -9231,7 +9238,7 @@ function resetCharNow(a, m) {
   a.hown = null;
   if (a.rent && tenants[a.rent.idx] === a) tenants[a.rent.idx] = null;
   if (a.garden && lots[a.garden.lot] === a) lots[a.garden.lot] = null;
-  const keep = { v: VERSION, login: a.login, name: a.name, salt: a.salt, hash: a.hash, phone: a.phone, gender: a.gender, avatar: a.avatar, contacts: a.contacts, god: a.god, pic: a.pic, spic: a.spic, mail: a.mail,
+  const keep = { v: VERSION, login: a.login, name: a.name, salt: a.salt, hash: a.hash, phone: a.phone, gender: a.gender, avatar: a.avatar, contacts: a.contacts, god: a.god, pic: a.pic, avp: a.avp, spic: a.spic, mail: a.mail,
     gsub: a.gsub, gmail: a.gmail, quick: a.quick, stok: a.stok, devs: a.devs, paidN: a.paidN, paidThb: a.paidThb, paidG: a.paidG, stBuy: a.stBuy, rnCard: a.rnCard || 0, pwa: a.pwa, refBy: a.refBy, santa: a.santa, card: a.card, vipT: a.vipT, tpassP: a.tpassP, tpassN: a.tpassN, loan: a.loan, yfreeEver: a.yfreeEver, apology1204: a.apology1204, auras: a.auras, aura: a.aura, stallThemes: a.stallThemes, stallTheme: a.stallTheme,
     look: { hair: 'brown', shirt: a.look?.shirt && D.SHIRTS.includes(a.look.shirt) ? a.look.shirt : 'white', pants: 'gray' } };
   keep.wardrobe = { hair: ['brown'], shirt: [keep.look.shirt], pants: ['gray'] };

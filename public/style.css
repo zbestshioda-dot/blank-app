@@ -5338,3 +5338,14 @@ html body #mapView .mb2 #mapCats > button:nth-child(n+4){grid-column:span 3}
 /* 🗺️ map title wears the same ribbon + flower as panel titles */
 html body.nlt:not(.x) #mapView .mb2 #mapTitle{border-style:solid!important;border-width:0;border-image:url(assets/nlt/title9.webp?v=1) 56 112 40 fill/18px 36px 13px/4px 10px 2px stretch!important;background:none!important;box-shadow:none!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff8!important;position:relative;padding:15px 44px 11px!important;margin-top:14px;min-height:52px;box-sizing:border-box;border-radius:0!important;font-size:20px!important}
 html body.nlt:not(.x) #mapView .mb2 #mapTitle::after{content:'';position:absolute;left:50%;top:-15px;width:64px;height:20px;transform:translateX(-50%);background:url(assets/nlt/flower.webp?v=1) center/contain no-repeat;pointer-events:none}
+/* 🙂 profile character picker */
+#panel .avGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 12px}
+#panel .avGrid .avT{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1;border-radius:50%;border:3px solid #8a5a32;overflow:hidden;box-shadow:0 3px 0 #5a3a1c55;display:block}
+#panel .avGrid .avT img{width:100%;height:100%;display:block}
+#panel .avGrid .avT.on{border-color:#e9b94f;box-shadow:0 0 0 3px #e9b94f,0 3px 0 #5a3a1c55}
+#panel .avBgs{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:8px 0 12px}
+#panel .avBgs .avC{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;border:3px solid #8a5a32}
+#panel .avBgs .avC.on{border-color:#e9b94f;box-shadow:0 0 0 3px #e9b94f}
+html body #panel#panel .avGrid button.avT,html body #panel#panel .avBgs button.avC{border:3px solid #8a5a32!important;border-image:none!important;border-radius:50%!important;padding:0!important;margin:0!important;min-width:0!important;min-height:0!important;height:auto!important;width:100%!important;aspect-ratio:1;box-shadow:0 3px 0 #5a3a1c55!important;filter:none!important;overflow:hidden}
+html body #panel#panel .avGrid button.avT::before,html body #panel#panel .avGrid button.avT::after,html body #panel#panel .avBgs button.avC::before,html body #panel#panel .avBgs button.avC::after{content:none!important;display:none!important}
+html body #panel#panel .avGrid button.avT.on,html body #panel#panel .avBgs button.avC.on{border-color:#e9b94f!important;box-shadow:0 0 0 3px #e9b94f,0 3px 0 #5a3a1c55!important}

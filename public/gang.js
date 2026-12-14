@@ -1044,6 +1044,13 @@ function renderPanel(p) {
           return `<div class="secT">💖 ฉายาผู้สนับสนุน</div><div class="list"><div class="item ${has ? 'done' : ''}"><div class="em">💖</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r8">${RAR[8]}</span><small>${has ? `เหลืออีก ${left} วัน` : 'ได้จากแพ็กเติมเงิน ฿49 (30 วัน)'}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : G.pay ? B('ดูแพ็ก', { fn: 'openTopup' }) : ''}</div></div>`; })()}<div class="secT">👑 ฉายาเศรษฐี (ซื้อด้วยเงิน)</div><div class="list">${(G.lux || []).map(T => { const has = (me.luxT || []).includes(T.id), on = me.title === T.id;
           return `<div class="item ${has ? 'done' : ''}"><div class="em">👑</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r${T.r}">${RAR[T.r] || ''}</span><small>${has ? 'เป็นเจ้าของแล้ว' : money(T.price)}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : B(`ซื้อ ${money(T.price)}`, { t: 'luxbuy', id: T.id }, '', me.money < T.price)}</div>`; }).join('')}</div>
         ${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'titles' })}`;
+      if (p.avPick) {   // 🙂 pick a townsfolk picture + background colour (saved on the server, everyone sees it)
+        const n = myPic ? -1 : avIdx(me.name, me.gender, myAvp), b = avBgI(me.name, myAvp);
+        return `<h2>${B('‹ กลับ', { fn: 'mtab', set: { avPick: '' } })} เลือกรูปตัวละคร</h2><div class="sub">แตะรูปเพื่อใส่ทันที · ทุกคนในเมืองเห็นรูปนี้${myPic ? ' · ⚠️ รูปจากอัลบั้มจะถูกแทนที่' : ''}</div>
+          <div class="avGrid">${Array.from({ length: 16 }, (_, i) => `<button class="avT${i === n ? ' on' : ''}" data-m='${JSON.stringify({ t: 'avpick', n: i, b })}' style="background:${AV_BG[b]}!important"><img src="assets/avatar/a${i}.webp?v=1" alt=""></button>`).join('')}</div>
+          <div class="secT">🎨 สีพื้นหลัง</div><div class="avBgs">${AV_BG.map((c, i) => `<button class="avC${i === b ? ' on' : ''}" data-m='${JSON.stringify({ t: 'avpick', n: Math.max(0, n === -1 ? avIdx(me.name, me.gender, myAvp) : n), b: i })}' style="background:${c}!important"></button>`).join('')}</div>
+          ${B('🎲 สุ่มตามชื่อ (แบบเดิม)', { t: 'avpick', reset: 1 })}`;
+      }
       if (p.frames) return `<h2>${B('‹ กลับ', { fn: 'frames' })} 🖼️ กรอบรูป</h2>${frameRows()}${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'frames' })}`;
       const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} };
       const myAch = G.ach.filter(a => !a.nt && (me.ach || []).includes(a.id)).sort((x, y) => (y.r || 1) - (x.r || 1));
@@ -1073,8 +1080,8 @@ function renderPanel(p) {
         return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}<div class="sub">ระดับอุปกรณ์ทุกชิ้น (สูงสุด +${MX}) · สีเทา = ยังอัปไม่ถึง · กด + เพื่อเดินไปอัปที่ร้านช่างเปี๊ยก</div><div class="gLvList">${rows}</div>`;
       }
       return `<h2>🪪 ข้อมูลผู้เล่น</h2>${ptabs}
-        <div class="prof pf2"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}"${avSt(myPic, me.name)} alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('✏️', { fn: 'mtab', set: { pfEd: p.pfEd ? '' : 1 } }, 'pfPen')}</div><div class="pi"><div class="pfNm">${me.admin ? '👑 ' : ''}<b>${esc(me.name)}</b>${B('✏️', { fn: 'rename' }, 'pfPen')}</div><div class="pfJob">${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} : Lv.${me.lv}</div><div class="pfJob">🏴 แก๊ง : ${me.gang ? `<span style="color:${esc(me.gang.color || '')}">${esc(me.gang.icon || '')} ${esc(me.gang.name)}</span>` : 'ไม่มี'}</div>
-          ${p.pfEd ? `<div class="pfBtns">${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}${B('📷 รูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div>` : ''}</div></div>
+        <div class="prof pf2"><div class="phCol"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${myPic || facePng()}"${avSt(myPic, me.name, myAvp)} alt="">${frameHtml(me.frame ?? -1, 124)}</span>${B('✏️', { fn: 'mtab', set: { pfEd: p.pfEd ? '' : 1 } }, 'pfPen')}</div><div class="pi"><div class="pfNm">${me.admin ? '👑 ' : ''}<b>${esc(me.name)}</b>${B('✏️', { fn: 'rename' }, 'pfPen')}</div><div class="pfJob">${CAREER_ICON(me.career)} ${G.careers[me.career]?.name || 'ว่างงาน'} : Lv.${me.lv}</div><div class="pfJob">🏴 แก๊ง : ${me.gang ? `<span style="color:${esc(me.gang.color || '')}">${esc(me.gang.icon || '')} ${esc(me.gang.name)}</span>` : 'ไม่มี'}</div>
+          ${p.pfEd ? `<div class="pfBtns">${B('🙂 เลือกตัวละคร', { fn: 'mtab', set: { avPick: 1 } }, 'primary')}${B('🏅 เปลี่ยนฉายา', { fn: 'titles' }, 'good')}${B('🖼️ กรอบรูป', { fn: 'frames' })}${B('📷 รูปจากอัลบั้ม', { fn: 'photo' }, 'good')}${myPic ? B('ลบรูป', { fn: 'photoDel' }) : ''}</div>` : ''}</div></div>
         ${showCv(shCv)}${top3.length ? `<div class="achRow pfRank">${top3.map(a => `<span class="achC" style="--rc:${RAR_COL[a.r || 1] || '#c9bfae'}">🏅<b class="rar${a.r || 1}">${esc(a.title)}</b></span>`).join('')}</div>` : '<div class="pEmpty pfRank">ยังไม่มียศโชว์ ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</div>'}<div class="showEdBtn" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${B('✏️ แก้ไขหน้าโชว์', { fn: 'showEd' })}${B('📸 การ์ดอวดตัวละคร', { fn: 'shareProf' }, 'primary')}${B('🔮 การ์ดตัวตนของฉัน', { fn: 'openPersona' }, 'good')}${B('✨ ออร่าเดิน', { fn: 'open', kind: 'auras' }, 'primary')}</div>
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>`;
     }
@@ -1135,7 +1142,7 @@ function renderPanel(p) {
       const inf = fbInfo.get(p.iid), back = B('← กลับฟีด', { fn: 'social', k: 'ideas' });
       if (!inf) return `${back}<div class="sub">กำลังโหลด...</div>`;
       return `${back}<h2>${inf.adm ? '👑 ' : ''}${esc(inf.name)} <span class="tag">${inf.on ? '🟢 ออนไลน์' : '⚪ ออฟไลน์'}</span></h2>
-        <div class="prof"><span class="phWrap"><img class="ph phZoom" src="${inf.pic || avPic(inf.name, inf.sh?.g)}"${avSt(inf.pic, inf.name)} alt="">${frameHtml(inf.fr ?? -1, 124)}</span><div class="pi">
+        <div class="prof"><span class="phWrap"><img class="ph phZoom" src="${inf.pic || avPic(inf.name, inf.sh?.g, inf.avp)}"${avSt(inf.pic, inf.name, inf.avp)} alt="">${frameHtml(inf.fr ?? -1, 124)}</span><div class="pi">
         <div>${CAREER_ICON(inf.c)} ${G.careers[inf.c]?.name || 'ว่างงาน'} · Lv.${inf.lv || 1}</div><div>${titleHtml(inf.title, inf.tr)}</div>
         <small>💰 ${money(inf.worth)} · 🎣 Lv.${inf.fishLv} · อยู่ในเมือง ${inf.days} วัน${inf.home ? ' · 🏠 มีบ้าน' : ''}${inf.degree ? ' · 🎓' : ''}${inf.phone ? ` · 📱 ${inf.phone}` : ''}</small></div></div>
         ${inf.sh ? showCv(inf.sh) : ''}${inf.ach?.length ? `<div class="tchips">${inf.ach.map(([t, r]) => `<span class="rar${r}">🏅 ${esc(t)}</span>`).join('')}</div>` : ''}
@@ -1153,7 +1160,7 @@ function renderPanel(p) {
       const fee = `<input id="feeIn" type="number" value="200" min="0" max="1000" style="width:90px">`;
       const known = (me.contacts || []).some(c => c.n === o.name);
       const inf = infoCache.get(o.id);
-      const prof = `<div class="prof"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${inf?.pic || avPic(o.name, o.g)}"${avSt(inf?.pic, o.name)} alt="">${frameHtml(inf?.fr ?? -1, 124)}</span><div class="pi">
+      const prof = `<div class="prof"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${inf?.pic || avPic(o.name, o.g, inf?.avp)}"${avSt(inf?.pic, o.name, inf?.avp)} alt="">${frameHtml(inf?.fr ?? -1, 124)}</span><div class="pi">
         <div>${CAREER_ICON(o.c)} ${G.careers[o.c]?.name || 'ว่างงาน'} · Lv.${o.lv || 1}</div><div>${titleHtml(o.title, o.tr)}</div>
         ${inf ? `<small>💰 ${money(inf.worth)} · 🎣 Lv.${inf.fishLv} · อยู่ในเมือง ${inf.days} วัน${inf.home ? ` · 🏠 บ้าน #${inf.home}` : ''}${inf.degree ? ' · 🎓' : ''}${inf.phone ? ` · 📱 ${inf.phone}` : ''}</small>` : '<small>กำลังโหลด...</small>'}</div></div>
         ${inf?.gear?.length ? `<div class="tchips">${inf.gear.map(([t, lv]) => `<span style="color:${GSTAR(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('')}</div>` : ''}
