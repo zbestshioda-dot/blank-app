@@ -5163,3 +5163,6 @@ html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.money,.money *){c
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{background:#3A1A0C!important;border-color:#2a1608!important}
 /* ☰ gone: every menu app lives in the 📱 phone now; 💎 📱 slide over into its place (user ask 14 Dec) */
 html body #hud #hamBtn#hamBtn,html body #hamMenu#hamMenu{display:none!important}
+/* 📱 new app tiles: the picture is the whole tile */
+html body #panel .phApp i.pt.pt,html body #panel .phApp.em i.pt.pt{font-size:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background-color:transparent!important}
+html body #panel .phApp i.pt::after{content:none!important}

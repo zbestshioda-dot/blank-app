@@ -176,7 +176,11 @@ const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'cal
   'แชท': 'hud/chat', 'สมุดชีวิต': 'hud/book', 'ตลาดกลาง': 'hud/coin', 'เฟอร์นิเจอร์': 'hud/wardrobe', 'แจ้งบั๊ก': 'hud/bug', 'ชวนเพื่อน': 'hud/invite', 'อัปเดต': 'hud/update', 'การเงิน': 'hud/money', 'เรื่องเล่า': 'hud/tales' };   // not on the sheet: the HUD icon set
 const phLong = l => l.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length > 7;   // Thai marks take no width
 const PH_DRAWN = false;   // 📱 app icons back to their own colours (user ask 13 Dec): the sheet icons + coloured emoji tiles, not the cream paper tiles
-const phIco = l => PH_DRAWN && PH_ICO[l] ? `<i class="pi" style="--pi:url(assets/${PH_ICO[l].includes('/') ? PH_ICO[l] + '.webp?v=d1' : 'phapp/' + PH_ICO[l] + '.webp?v=1'})"></i>` : '';
+// 📱 new app tiles (one sheet, tools/sheets/phone_apps.png, user 14 Dec): each picture is the whole tile
+const PH_T = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote', 'ชาวเมือง': 'town', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards',
+  'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'สมุดชีวิต': 'book', 'แชท': 'chat', 'ตลาดกลาง': 'market', 'เฟอร์นิเจอร์': 'furniture', 'อีเวนต์': 'evtiles', 'อัปเดต': 'update', 'เรื่องเล่า': 'tales', 'ชวนเพื่อน': 'invite', 'แจ้งบั๊ก': 'bug', 'หุ้น': 'stock',
+  'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang' };
+const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/${PH_T[l]}.webp?v=1) center/100% 100% no-repeat"></i>` : PH_DRAWN && PH_ICO[l] ? `<i class="pi" style="--pi:url(assets/${PH_ICO[l].includes('/') ? PH_ICO[l] + '.webp?v=d1' : 'phapp/' + PH_ICO[l] + '.webp?v=1'})"></i>` : '';
 function phonePanel(p) {
   const tab = p.tab || (call ? 'call' : 'home');
   const dt = me?.date, clock = hhmm(hourNow());
