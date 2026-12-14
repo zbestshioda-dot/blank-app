@@ -1135,8 +1135,8 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;border
 #panel.phMode #panelX{display:none}
 @keyframes phIn{from{transform:translateY(40px) scale(.96);opacity:0}}
 .phone{--w:min(262px,72vw,calc(86dvh * 562 / 1046));position:relative;width:var(--w);aspect-ratio:562/1046;font-size:12px}
-.phFrame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:2}
-.phScr{position:absolute;left:7.3%;right:7.6%;top:3.1%;bottom:3.1%;border-radius:calc(var(--w) * .09);overflow:hidden;display:flex;flex-direction:column;background:#fbf1de;color:#3a2410}
+.phFrame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.phScr{position:absolute;left:5.9%;right:5.8%;top:2.3%;bottom:2.5%;border-radius:calc(var(--w) * .12);overflow:hidden;display:flex;flex-direction:column;background:#fbf1de;color:#3a2410}
 .phScr.home{background:url(assets/phone/wall.webp) center/cover}
 .phStat{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--w) * .035) calc(var(--w) * .09) 2px;font-size:11px;flex:none}
 .phStat span{font-size:9px;letter-spacing:1px}
