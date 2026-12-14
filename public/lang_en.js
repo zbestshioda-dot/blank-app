@@ -1,5 +1,7 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "มีครบทุกตัวแล้ว 🎉": "You have them all 🎉",
+  "มีครบทุกชุดในหมวดนี้แล้ว 🎉": "You own every outfit in this group 🎉",
   "🛒 ทั้งหมด": "🛒 All",
   "แตะช่องเพื่อเลือกซื้อ · กดค้างเพื่อดูรายละเอียด": "Tap a slot to buy · hold for details",
   "ซื้อจากผู้เล่นที่วางขาย (ถูกที่สุดก่อนเสมอ) · สั่งให้ไรเดอร์มาส่งได้ในแอพ 📱 เดลิเวอรี": "Buy from players' listings (cheapest first) · order a rider in the 📱 Delivery app",
