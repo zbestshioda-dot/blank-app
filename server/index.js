@@ -180,6 +180,20 @@ function petBuff(a) {
 }
 // 🏮 Player square stalls (live player-to-player stalls at town square, 3% fee; returned safely on disconnect/shutdown)
 const stalls = new Map();
+// Stall objects also go into public listings. Keep the seller's receipts separate.
+const stallBooks = new WeakMap();
+function recordStallSale(st, item, qty, gross, net) {
+  let book = stallBooks.get(st);
+  if (!book) {
+    book = { units: 0, gross: 0, net: 0, recent: [] };
+    stallBooks.set(st, book);
+  }
+  book.units += qty;
+  book.gross += gross;
+  book.net += net;
+  book.recent.unshift({ item, qty, gross, net });
+  if (book.recent.length > 5) book.recent.pop();
+}
 let stallSeq = 1;
 function stallClose(a, silent) {
   const l = lk(a), st = stalls.get(l); if (!st) return;
@@ -220,7 +234,8 @@ function friendAct(o) {
 }
 function stallView(a) {
   const list = [...stalls.values()].filter(s => s.items.length > 0 || s.l === lk(a));
-  return { t: 'stalls', list, mine: stalls.get(lk(a)) || null, atSq: areaId(a) === 'town' && !!ST.square && dist(a, ST.square) <= 12 ? 1 : 0 };
+  const mine = stalls.get(lk(a)) || null;
+  return { t: 'stalls', list, mine, sales: stallBooks.get(mine) || null, atSq: areaId(a) === 'town' && !!ST.square && dist(a, ST.square) <= 12 ? 1 : 0 };
 }
 function stallOp(a, m) {
   const l = lk(a);
@@ -259,14 +274,26 @@ function stallOp(a, m) {
   }
   if (m.op === 'buy') {
     if (!cd(a, 'stallb', 400, true)) return;
-    const st = stalls.get(String(m.owner || '').toLowerCase()); if (!st || st.l === l) return toast(a, 'ไม่พบแผงลอยนี้แล้ว', '🏮', false);
-    const x = st.items.find(q => q.id === +m.id); if (!x || x.qty <= 0) return toast(a, 'สินค้าชิ้นนี้ขายหมดแล้ว', '🏮', false);
-    const q = Math.min(x.qty, clamp(Number.isFinite(+m.qty) ? Math.floor(+m.qty) : 1, 1, 50));
+    const st = stalls.get(String(m.owner || '').toLowerCase());
+    const x = st?.items.find(row => row.id === m.id);
+    const q = m.qty;
+    // Legacy buttons send only the listing ID and quantity. Never silently fill a smaller order.
+    if (!x || st.l === l || !Number.isInteger(q) || q < 1 || q > 50 || q > x.qty ||
+        (m.price !== undefined && m.price !== x.price) || (m.item !== undefined && m.item !== x.item)) {
+      toast(a, 'รายการหรือจำนวนไม่ตรง กรุณาเลือกใหม่', '🏮', false);
+      return send(a, stallView(a));
+    }
     const cost = q * x.price; if (!pay(a, cost)) return;
     x.qty -= q; if (x.qty <= 0) st.items = st.items.filter(k => k !== x);
     addItem(a, x.item, q); trackSale(x.item, q); a.sd = true; markMe(a);
     const o = accounts.get(st.l);
-    if (o) { const net = Math.floor(cost * 0.97); credit(o, net); stat(o, 'psold', q); if (o.ws) { markMe(o); toast(o, `🏮 ${a.name} ซื้อ ${D.ITEMS[x.item]?.icon || ''}${D.ITEMS[x.item]?.name || ''} x${q} จากแผงของคุณ ได้ ${money(net)}!`, '💰'); send(o, stallView(o)); } }
+    if (o) {
+      const net = Math.floor(cost * 0.97);
+      credit(o, net);
+      recordStallSale(st, x.item, q, cost, net);
+      stat(o, 'psold', q);
+      if (o.ws) { markMe(o); toast(o, `🏮 ${a.name} ซื้อ ${D.ITEMS[x.item]?.icon || ''}${D.ITEMS[x.item]?.name || ''} x${q} จากแผงของคุณ ได้ ${money(net)}!`, '💰'); send(o, stallView(o)); }
+    }
     toast(a, `🛍️ ซื้อ ${D.ITEMS[x.item]?.icon || ''}${D.ITEMS[x.item]?.name || ''} x${q} จากแผง "${st.sign}" แล้ว (${money(cost)})`, '🏮');
     return send(a, stallView(a));
   }
@@ -489,6 +516,8 @@ function enterRoom(a, m) {
 // vegetable fields in your own yard: anyone with a house can farm here
 // soil crops need water: a dry crop grows at half speed until it is watered (watering can, a sprinkler in range, or rain)
 const DRY = 2;
+const WATER_VISITS = 10;
+const waterLeft = (a, day) => Math.max(0, WATER_VISITS - (a.hwD === day ? a.hwN || 0 : 0));
 const soilCell = (a, o) => { const p = a.fpos?.[o]; return p && p[0] === YARD_FL && D.FURNITURE[fbase(o)]?.tile ? `${Math.floor(p[1])},${Math.round(p[2]) - 1}` : null; };
 function wetCells(a) {                     // every soil cell a placed sprinkler reaches
   const out = new Set();
@@ -1673,7 +1702,7 @@ setInterval(() => { try { wkAucTick(); } catch (e) { console.error('wkAucTick', 
 let wed = null;
 const WED = { come: 15 * 60e3, rite: 60e3, ask: 120e3 };
 const wedView = a => ({ t: 'wedinfo', rings: D.RINGS, ring: a.ring || null, need: MR.BOND_NEED, day: MR.BOND_DAY,
-  spouse: a.spouse ? { ...a.spouse, on: !!accounts.get(a.spouse.login)?.ws, tier: MR.tier(a.spouse.lp || 0), wn: a.spouse.wl?.w === weekKey() ? a.spouse.wl.n : 0, today: a.spouse.ld === dayKey() ? a.spouse.ln : 0, near: spouseNear(a) } : null,
+  spouse: a.spouse ? { ...a.spouse, book: MR.familyBook(a, accounts.get(a.spouse.login), dayKey()), on: !!accounts.get(a.spouse.login)?.ws, tier: MR.tier(a.spouse.lp || 0), wn: a.spouse.wl?.w === weekKey() ? a.spouse.wl.n : 0, today: a.spouse.ld === dayKey() ? a.spouse.ln : 0, near: spouseNear(a) } : null,
   top: coupleTop(), loveDay: MR.LOVE_DAY,
   list: (a.contacts || []).map(c => byPhone.get(c.p)).filter(b => b && b !== a).map(b => ({ id: b.ws ? b.id : 0, n: b.name, v: MR.bond(a, b), mut: friendOf(b, a) ? 1 : 0, sp: b.spouse ? 1 : 0 })).sort((x, y) => y.v - x.v),
   wed: wed ? { an: wed.an, bn: wed.bn, began: wed.began, until: wed.until, me: wed.a === lk(a) || wed.b === lk(a) ? 1 : 0 } : null });
@@ -3299,6 +3328,8 @@ const tenants = D.HOUSE_PRICES.map(() => null);   // (renting was removed; kept 
 // 🏘️ the village is made of the homes of the players who are online: each owner gets a free plot while around,
 // and the plot is freed when they leave (once their guests have gone too)
 const PLOT_AREAS = D.HOUSE_PRICES.map((_, i) => new Set([...D.ROOMS.filter(r => r.rk === 'house' && r.house === i).map(r => r.id), 'yard' + i]));
+const plotByArea = new Map();
+PLOT_AREAS.forEach((areas, i) => { for (const id of areas) plotByArea.set(id, i); });
 const plotBusy = (i, but) => [...online.values()].some(o => o !== but && o.ws && PLOT_AREAS[i].has(areaId(o)));
 const friendOf = (o, a) => !!o && (o.contacts || []).some(c => c.p === a.phone);
 const canVisit = (a, i) => !!houses[i] || isAdmin(a) && a.god?.doors;   // 🏡 every home is open to visitors (house contest)
@@ -3615,7 +3646,11 @@ function revive(a, hp, by) {
 
 // ------------------------------------------------------------------ office work: run documents around town (shift 08:00–17:00, overtime to 21:00)
 // Pick up an envelope at the office's front desk, carry it to the building it is addressed to, come back for the next one.
-// Each run pays by distance from the level's wage; the first pick-up of the day is the clock-in (late after 08:15 = -30%).
+// A market has no building ID. Only a matching building or arrival at the station counts.
+function deliveryReached(a, s) {
+  return !!s.bld && D.roomAt(a.x, a.y)?.bld === s.bld ||
+    areaId(a) === s.area && Math.hypot(a.x - s.x, a.y - s.y) < 2.2;
+}
 const DOC_DESTS = D.STATIONS.filter(s => s.type === 'door' && s.house === undefined && s.area === 'town' && !s.renov && s.bld !== 'office' && D.ROOMS.some(r => r.bld === s.bld))
   .concat(D.STATIONS.filter(s => s.type === 'market'));
 const OFFICE_DOOR = ST.door_office || D.STATIONS.find(s => s.id === 'door_office');
@@ -3643,7 +3678,7 @@ function officeTick(a, t, h, dt) {
   if (j) {
     const s = ST[j.dest];
     if (j.day !== day || h >= D.SHIFT.ot || !s) { a.docjob = null; markMe(a); toast(a, 'หมดเวลางาน เอกสารที่ยังไม่ได้ส่งถูกเก็บคืนบริษัท', '📄', false); }
-    else if (D.roomAt(a.x, a.y)?.bld === s.bld || areaId(a) === s.area && Math.hypot(a.x - s.x, a.y - s.y) < 2.2) {
+    else if (deliveryReached(a, s)) {
       const ot = h >= D.SHIFT.end;
       const got = earn(a, D.JOB_PAY_MUL * j.pay * (ot ? D.SHIFT.otMul : 1) * (o.late ? 0.7 : 1) * wellbeing(a) * (1 + [0, .1, .2, .3][tier(a, 'office')]));
       a.docjob = null; o.n = (o.n || 0) + 1; o.hours += 1; quest(a, 'work'); stat(a, 'docs'); joy(a, 1);
@@ -4376,7 +4411,7 @@ function folksView(a) {
     const n = npcs.find(x => x.fid === def.id), f = (a.folk || {})[def.id] || { p: 0, lv: 0 }, lv = folkLv(f.p), d = dayKey();
     const _st = !n && def.desk ? ST[def.st] : null;
     return { id: def.id, npc: n?.id, x: n ? n.x : _st?.x, y: n ? n.y : _st?.y, area: n ? n.area : _st?.area, name: def.name, face: def.face, p: f.p, lv, next: D.FOLK_LV[lv + 1] ?? null, about: def.about,
-      bday: def.bday, today: folkBday(def) ? 1 : 0, desk: def.desk ? 1 : 0, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: f.talk === d ? 1 : 0, gave: f.gift === d ? 1 : 0, mg: f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,
+      bday: def.bday, today: folkBday(def) ? 1 : 0, desk: def.desk ? 1 : 0, plan: n ? folkPlan(n) : null, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: f.talk === d ? 1 : 0, gave: f.gift === d ? 1 : 0, mg: f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,
       rel: (REL[def.id] || []).filter(r => FOLK_DEF[r.w]).map(r => r.sec && lv < 3 ? { ic: '🔒' } : { ic: r.ic, w: r.w, n: FOLK_DEF[r.w].name.replace(/\s*\(.*$/, ''), d: r.d }),
       req: folkReq(a, def), known: f.known || [], love: lv >= 3 ? def.love : (f.known || []).includes(def.love) ? def.love : '', likes: lv >= 2 ? def.likes : (f.known || []).filter(x => def.likes.includes(x)) };
   }) };
@@ -6772,10 +6807,20 @@ let npcRosterDirty = false;
 // people living in the housing estate stroll around it too
 {
   const hs = walkableIn('housing');
+  // Keep the original roster IDs. The lakeside resident stays within walking distance of the pier.
+  const lake = walkableIn('town').filter(([x, y]) => Math.hypot(x + .5 - ST.fishclub.x, y + .5 - ST.fishclub.y) < 3);
   D.FOLK.housing.forEach((p, i) => {
-    const [x, y] = pick(hs);
-    npcs.push({ id: -(40 + i), folk: 1, fid: p.id, sched: p.sched, home0: 'housing', name: p.name, face: p.face, area: 'housing', x: x + .5, y: y + .5, f: 6, path: [], wait: rnd(0, 4),
-      g: p.g, look: { ...p.look }, speed: rnd(1.1, 1.5), pickedAt: 0, next: function () { return folkHousingNext(this, hs); }, stay: () => rnd(4, 14) });
+    const lakeside = p.id === 'choei';
+    const area = lakeside ? 'town' : 'housing';
+    const [x, y] = pick(lakeside ? lake : hs);
+    npcs.push({ id: -(40 + i), folk: 1, fid: p.id, sched: p.sched, home0: area, name: p.name, face: p.face, area, x: x + .5, y: y + .5, f: 6, path: [], wait: rnd(0, 4),
+      g: p.g, look: { ...p.look }, speed: rnd(1.1, 1.5), pickedAt: 0, next: function () {
+        if (lakeside) {
+          const spot = folkSlot(this)?.[1] === 'home' ? lake[0] : pick(lake);
+          return spot.map(v => v + .5);
+        }
+        return folkHousingNext(this, hs);
+      }, stay: () => rnd(4, 14) });
   });
 }
 // 🛕 temple visitors: people come in to pray, draw siamsi, ring the bell, sit at the sala or by the lotus pond (daytime; few at night)
@@ -6801,10 +6846,25 @@ const PUBLIC_DOORS = D.STATIONS.filter(s => s.type === 'door' && s.area === 'tow
 // 🕐 the townsfolk's day: which part of their schedule is now (game hours)
 const FOLK_DEF = Object.fromEntries([...D.FOLK.town, ...D.FOLK.housing, ...require('./deskfolk')].map(p => [p.id, p]));   // + staff and shopkeepers (desk: they stay at their counter)
 function folkSlot(n) { if (!n.sched) return null; const h = hourNow(); let cur = n.sched[n.sched.length - 1]; for (const sl of n.sched) if (h >= sl[0]) cur = sl; return cur; }
-function folkDoing(n) {           // what they are up to, for the talk window and the townsfolk app
-  const sl = folkSlot(n); if (!sl) return '';
-  if (sl[1] === 'home') { const hId = FOLK_DEF[n.fid]?.homeDoor; const hd = hId && D.STATIONS.find(x => x.id === hId); return hd ? `พักผ่อนอยู่ที่${hd.label?.split(' ·')[0] || 'บ้าน'}` : 'พักผ่อนอยู่ในหมู่บ้าน'; }
-  if (sl[1] === 'work') { const d = D.STATIONS.find(x => x.id === sl[2]); return `อยู่ที่${d?.label?.split(' ·')[0] || 'ในเมือง'}`; }
+function folkPlan(n) {
+  const current = folkSlot(n);
+  if (!current) return null;
+  const index = n.sched.indexOf(current);
+  // Most schedules repeat the night slot at 00:00. Skip that duplicate.
+  for (let i = 1; i < n.sched.length; i++) {
+    const next = n.sched[(index + i) % n.sched.length];
+    if (next[1] === current[1] && next[2] === current[2]) continue;
+    return { time: hhmm(next[0]), activity: folkDoing(n, next) };
+  }
+  return null;
+}
+function folkDoing(n, sl = folkSlot(n)) {
+  if (!sl) return '';
+  if (sl[1] === 'bench') return 'พักที่ม้านั่งในสวน';
+  if (n.home0 === 'housing' && sl[1] === 'stroll') return 'เดินเล่นในหมู่บ้าน';
+  if (n.fid === 'choei' && sl[1] === 'home') return 'พักผ่อนริมทะเลสาบ';
+  if (sl[1] === 'home') { const hId = FOLK_DEF[n.fid]?.homeDoor; const hd = hId && ST[hId]; return hd ? `พักผ่อนอยู่ที่${hd.label?.split(' ·')[0] || 'บ้าน'}` : 'พักผ่อนอยู่ในหมู่บ้าน'; }
+  if (sl[1] === 'work') { const d = ST[sl[2]]; return `อยู่ที่${d?.label?.split(' ·')[0] || 'ในเมือง'}`; }
   if (sl[1] === 'hang') return sl[2].includes('fishclub') ? 'นั่งเล่นแถวสมาคมประมง' : 'เดินเล่นแถวจัตุรัส';
   return 'เดินเล่นในเมือง';
 }
@@ -6812,7 +6872,7 @@ function folkDoing(n) {           // what they are up to, for the talk window an
 function folkGoAway(n, on) { if (!!n.away === on) return; n.away = on; n.path = []; n.inside = null; n.goingIn = null; n.leaving = false; npcRosterDirty = true; }
 function folkHousingNext(n, hs) {
   const sl = folkSlot(n);
-  if (sl?.[1] === 'home') {
+  if (sl?.[1] === 'home' || sl?.[1] === 'bench') {
     const benches = D.STATIONS.filter(s => s.type === 'seat' && s.area === 'housing');
     if (benches.length) { const b = benches[Math.abs(n.id) % benches.length]; return [b.x, b.y + .4]; }
   }
@@ -6821,19 +6881,19 @@ function folkHousingNext(n, hs) {
 function folkNext(n, spots) {
   const sl = folkSlot(n);
   if (sl?.[1] === 'home') {           // 🏡 walk home to their real rest building (never teleport/vanish!)
-    const hId = FOLK_DEF[n.fid]?.homeDoor || 'door_inn', hd = D.STATIONS.find(x => x.id === hId), hroom = hd && ROOM[hd.to];
+    const hId = FOLK_DEF[n.fid]?.homeDoor || 'door_inn', hd = ST[hId], hroom = hd && ROOM[hd.to];
     if (hroom && n.inside?.room?.id === hroom.id) { const w = walkableIn(hroom.id); return w.length ? pick(w).map(v => v + .5) : null; }
     if (n.inside) { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; }
     if (hroom) { n.goingIn = hd; return [hd.x, hd.y]; }
   }
   if (sl?.[1] === 'work') {
-    const d = D.STATIONS.find(x => x.id === sl[2]), room = d && ROOM[d.to];
+    const d = ST[sl[2]], room = d && ROOM[d.to];
     if (room && n.inside?.room?.id === room.id) { const w = walkableIn(room.id); return w.length ? pick(w).map(v => v + .5) : null; }   // at work: potter about inside
     if (n.inside) { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; }
     if (room) { n.goingIn = d; return [d.x, d.y]; }
   }
   if (sl?.[1] === 'hang' && !n.inside) {
-    const near = spots.filter(([x, y]) => sl[2].some(id => { const st = D.STATIONS.find(q => q.id === id); return st && Math.hypot(st.x - x, st.y - y) < 9; }));
+    const near = spots.filter(([x, y]) => sl[2].some(id => { const st = ST[id]; return st && Math.hypot(st.x - x, st.y - y) < 9; }));
     if (near.length && Math.random() < .8) return pick(near);
   }
   if (n.inside) {
@@ -7149,6 +7209,12 @@ function pubInfo(a) {
 const castPub = a => a.cast ? ({ wait: 1, bite: 2, fight: 3 })[a.cast.state] || 1 : 0;
 // many things change the roster in one moment (a whole tick can call this dozens of times): send it at most ~4 times a second.
 // (every fishing bite and title change resends the whole town to every phone: at 60 ms a busy evening was megabytes a second)
+// Coalesce presence changes with the roster. Refresh only players who saved a changed number.
+const changedPhones = new Set();
+function presenceChanged(a) {
+  if (a.phone) changedPhones.add(a.phone);
+  sendRoster();
+}
 let rosterQ = null;
 function sendRoster() { if (!rosterQ) rosterQ = setTimeout(sendRosterNow, 1000); }   // the whole online list to everyone: at most once a second (it was 4×/s in a busy town: big data + a hitch on phones)
 function sendRosterNow() {
@@ -7157,9 +7223,11 @@ function sendRosterNow() {
   const pub = JSON.stringify({ t: 'roster', players: all.filter(p => !p._h).concat(npc) });
   for (const o of online.values()) {
     if (o.ws?.readyState !== 1) continue;
+    if (changedPhones.size && o.contacts?.some(c => changedPhones.has(c.p))) o.meDirty = true;
     if (hidden(o)) o.ws.send(JSON.stringify({ t: 'roster', players: all.filter(p => !p._h || p.id === o.id).concat(npc) }));   // you still see yourself
     else o.ws.send(pub);
   }
+  changedPhones.clear();
 }
 // 💼 every job you have ever worked (XP > 0): level + rank title, best first (shown in the phone's job app)
 const jobHist = a => Object.entries(a.xp || {}).filter(([c, x]) => D.CAREERS[c] && c !== 'none' && +x > 0).map(([c, x]) => { const L = lvXp(c, x); return { c, L, t: RANK.titleOf(c, RANK.held(L, a.rkOk?.[c] ?? RANK.rankOf(L))) }; }).sort((x, y) => y.L - x.L);
@@ -7182,6 +7250,8 @@ function meSend(a, full, drift) {
   if (n) send(a, out);
 }
 function meView(a) {
+  const host = houses[plotByArea.get(areaId(a))];
+  const dinedAt = host && a.hdL?.length && a.hdD === dayKey() && a.hdL.includes(lk(host)) ? host.house : -1;
   const isRider = a.career === 'rider' || allJobs(a);
   const myOrders = [...orders.values()].filter(o => o.cust === a).map(orderView);
   const jobs = isRider ? [...orders.values()].filter(o => o.state === 'open' || o.rider === a).map(o => ({ ...orderView(o), mine: o.rider === a, custId: o.cust?.id || 0 })) : [];
@@ -7189,7 +7259,7 @@ function meView(a) {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
     energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), jh: jobHist(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
-    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
@@ -7201,7 +7271,7 @@ function meView(a) {
     cook: a.cook ? { rid: a.cook.rid, hand: a.cook.hand, plated: a.cook.plated, until: a.cook.until, limit: a.cook.limit, comps: a.cook.comps.map(c => ({ ing: c.ing, ops: c.ops, k: c.k, at: c.at, t: c.t, prog: c.prog, ready: c.ready, burnt: c.burnt })) } : null,
     dogq: a.dogq ? { kind: a.dogq.kind || 'dog', stole: a.dogq.stole, dog: a.dogq.dog, name: a.dogq.name, owner: a.dogq.owner, x: a.dogq.x, y: a.dogq.y, t0: a.dogq.t0, until: a.dogq.until, hint: a.dogq.hint, hc: a.dogq.hc } : null, dogNext: a.dogNext || 0, thiefNext: a.thiefNext || 0, jgNext: a.jgNext || {},
     icu: null, icuNext: a.icuNext || 0,
-    friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); const on = !!(o && o.ws && !hidden(o) && !isAdmin(o) && !blocks(o, a)); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: o && o.ws && o.hown ? (friendOf(o, a) ? 1 : 2) : 0, on, afk: !!(o && o.afk), where: on ? friendAct(o) : '', lastOff: on ? 0 : (o && !isAdmin(o) ? (o.lastOff || 0) : 0) }; }),
+    friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); const on = !!(o && o.ws && !hidden(o) && !isAdmin(o) && !blocks(o, a)); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: on && o.hown && o.house >= 0 && canVisit(a, o.house) ? 1 : 0, on, afk: on && !!o.afk, where: on ? friendAct(o) : '', lastOff: on ? 0 : (o && !isAdmin(o) ? (o.lastOff || 0) : 0) }; }),
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), sh: a.sh?.cur ? { ...SHD.view(a.sh.cur, a.sh.until), letter: SHD.letter(a.sh.cur) } : null, shNext: a.sh?.next || 0, shN: a.sh?.n || 0, detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
@@ -7420,7 +7490,7 @@ function login(ws, m, pre, gNew) {
   setTimeout(() => a.ws === ws && nbDaily(a), 4000);
   setTimeout(() => a.ws === ws && promoSync(a), 4500);   // older saves: promotions missed by the old count   // 🥚 the egg hatches / the day-2 gift arrives once the phone is connected (so the hatch card shows)
   if (!a.rod && a.career === 'none' && !NBM.isV2(a)) setTimeout(() => a.ws === ws && toast(a, `💡 ยังไม่มีเงิน? ซื้อเบ็ด ${money(D.FISHING.rod)} กับน้าเล็กที่สมาคมประมง แล้วตกปลาขาย — วิธีหาเงินที่ง่ายที่สุดสำหรับมือใหม่!`, '🎣'), 6000);
-  sendRoster();
+  presenceChanged(a);
   if (!hidden(a)) feed(`👋 ${a.name} เข้าเมือง`);
 }
 function guestLogin(ws) {
@@ -7636,7 +7706,7 @@ function detach(a) {
   zn?.joined?.delete(a.id); ww?.joined?.delete(a.id); if (ww?.alive?.delete(a.id)) wwSendAll(); if (ww?.wolves?.has(a.id) && ww.wolf !== a.id) { ww.wolves.delete(a.id); wwSendAll(); }
   online.delete(a.id); a.lastOff = now(); if (a.specOn) { a.specOn = 0; specChanged(); }
   a.ws = null; a.cast = null; a.sd = true; a.afk = false; dirty = true;
-  sendRoster();
+  presenceChanged(a);
 }
 
 // movement: the client simulates, the server checks the step against the same tile map
@@ -7659,7 +7729,7 @@ function move(a, m) {
   if ((swim ? !inPoolWater(x, y) : !trapped && !(riding(a)?.fly || FLY.flying(a, isAdmin) ? flyClear(a.x, a.y, x, y) : pathClear(a.x, a.y, x, y)) || !(FLY.flying(a, isAdmin)) && D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
   a.mvb -= d;
   if (d > 0.04 && (a.pose || a.chair >= 0 || a.bed >= 0 || a.desk >= 0) && a.fun?.k !== 'bumper' && !swim) standUp(a);   // (bumper cars are driven, swimmers swim: moving keeps you on)
-  if (d > 0.04 && a.afk) { a.afk = false; sendRoster(); }
+  if (d > 0.04 && a.afk) { a.afk = false; presenceChanged(a); }
   if (a.run && !godLock(a) && !riding(a) && !D.roomAt(x, y)) {   // running burns energy outdoors (inside a building — the kitchen, a shop — it is free); too tired = back to walking
     const e0 = a.energy; a.energy = Math.max(0, a.energy - d * D.RUN.energyPerTile * petBuff(a).run); enLog(a, a.energy - e0, 'วิ่ง'); a.runT = t;
     if (a.energy <= D.RUN.minEnergy) { a.run = false; markMe(a); toast(a, 'เหนื่อยเกินไป วิ่งไม่ไหวแล้ว พักหรือกินอะไรก่อน', '🥵', false); }
@@ -8028,13 +8098,13 @@ function onMessage0(ws, raw) {
       if (a.run && !on) a.runT = now();        // moves already in flight were sent at running speed
       a.run = on; return markMe(a);
     }
-    case 'afk': { const on = !!m.on; if (a.afk !== on) { a.afk = on; sendRoster(); } return; }
+    case 'afk': { const on = !!m.on; if (a.afk !== on) { a.afk = on; presenceChanged(a); } return; }
     case 'emo': {                           // an emoji over your head for everyone nearby
       const e = EMOJIS.includes(m.e) ? m.e : null; if (!e || !cd(a, 'emo', 1500, true)) return;
       const msg = { t: 'emo', id: a.id, e }, here = areaId(a);
       let near = 0; for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 16) { send(o, msg); if (o !== a && dist(o, a) <= 8) near++; }
       if (near || bots().some(n => n.area === here && dist(n, a) <= 8)) nbEv(a, 'social');   // the town's AI folk count too (a quiet server must not block a newcomer)
-      if (a.afk) { a.afk = false; sendRoster(); }
+      if (a.afk) { a.afk = false; presenceChanged(a); }
       return;
     }
     case 'look': {                          // hide your job clothes / wear a reward outfit
@@ -8091,6 +8161,15 @@ function onMessage0(ws, raw) {
     case 'frecs': return send(a, recView());
     case 'auc': wkAucTick(); return send(a, aucView(a));
     case 'wedinfo': return send(a, wedView(a));
+    case 'familyPage': {
+      const partner = a.spouse && accounts.get(a.spouse.login);
+      if (MR.choosePage(a, partner, m)) {
+        a.sd = true;
+        dirty = true;
+        if (partner.ws) send(partner, wedView(partner));
+      }
+      return send(a, wedView(a));
+    }
     case 'wedans': {                         // 💍 the answer to a proposal
       const q = a.wedAsk; a.wedAsk = null; if (!q || now() - q.at > WED.ask) return toast(a, 'คำขอนี้หมดเวลาแล้ว', '💍', false);
       const A = accounts.get(q.from); if (!A) return;
@@ -8206,28 +8285,35 @@ function onMessage0(ws, raw) {
     case 'homeact': {                        // 🏡 social housing: help water a friend's yard or dine together
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะทำกิจกรรมบ้านเพื่อนได้นะ', '🏡', false);
       if (!cd(a, 'homeact', 3000)) return;
-      const i = PLOT_AREAS.findIndex(set => set.has(areaId(a))), o = i >= 0 ? houses[i] : null;
+      const i = plotByArea.get(areaId(a)), o = houses[i];
       if (!o || o === a) return toast(a, 'ต้องอยู่ในบ้านหรือสวนของเพื่อนก่อนนะ', '🏡', false);
       if (o.bh) return toast(a, 'เจ้าของบ้านไม่อยู่ตอนนี้ ไว้มาใหม่นะ', '🏡', false);
       if (blocks(o, a)) return toast(a, 'ทำกิจกรรมที่บ้านนี้ไม่ได้', '🚫', false);
       const dk = dayKey();
       if (m.op === 'water') {
         if (a.hwD !== dk) { a.hwD = dk; a.hwN = 0; }
-        if ((a.hwN || 0) >= 10) return toast(a, 'วันนี้ช่วยรดน้ำสวนเพื่อนครบ 10 ครั้งแล้ว พรุ่งนี้มาใหม่นะ', '💧', false);
-        const dry = Object.entries(o.ycrops || {}).filter(([, v]) => Array.isArray(v) && v[2] === 0);
-        if (!dry.length) return toast(a, `สวนของ ${o.name} ไม่มีผักที่ต้องรดน้ำตอนนี้`, '💧', false);
-        const t = now(); for (const [, v] of dry) waterCrop(v, t);
-        a.hwN = (a.hwN || 0) + 1; a.sd = true; const pay0 = Math.min(150, dry.length * 15);
+        if (!waterLeft(a, dk)) return toast(a, 'วันนี้ช่วยรดน้ำสวนเพื่อนครบ 10 ครั้งแล้ว พรุ่งนี้มาใหม่นะ', '💧', false);
+        const t = now();
+        let watered = 0;
+        for (const crop of Object.values(o.ycrops || {})) {
+          if (Array.isArray(crop) && waterCrop(crop, t)) watered++;
+        }
+        if (!watered) return toast(a, `สวนของ ${o.name} ไม่มีผักที่ต้องรดน้ำตอนนี้`, '💧', false);
+        a.hwN = (a.hwN || 0) + 1; a.sd = true; const pay0 = Math.min(150, watered * 15);
         credit(a, pay0); joy(a, 4); o.sd = true; wdAt = 0;
         if (friendOf(o, a)) MR.bondAdd(a, o, dk);
-        markMe(a); if (o.ws) { markMe(o); toast(o, `💧 ${a.name} ช่วยรดน้ำผักในสวนของคุณ ${dry.length} ช่อง!`, '💧'); }
-        return toast(a, `💧 ช่วยรดน้ำสวน ${o.name} ${dry.length} ช่อง! ได้น้ำใจ ${money(pay0)} · ความสุข +4`, '💧');
+        markMe(a); if (o.ws) { markMe(o); toast(o, `💧 ${a.name} ช่วยรดน้ำผักในสวนของคุณ ${watered} ช่อง!`, '💧'); }
+        return toast(a, `💧 ช่วยรดน้ำสวน ${o.name} ${watered} ช่อง! ได้น้ำใจ ${money(pay0)} · ความสุข +4`, '💧');
       }
       if (m.op === 'dine') {
         if (a.hdD !== dk) { a.hdD = dk; a.hdL = []; }
         if (!Array.isArray(a.hdL)) a.hdL = [];
         if (a.hdL.includes(lk(o))) return toast(a, `วันนี้กินข้าวบ้าน ${o.name} ไปแล้ว พรุ่งนี้ค่อยมาใหม่นะ`, '🍽️', false);
         a.hdL.push(lk(o)); a.sd = true;
+        if (a.spouse?.login === lk(o) && o.spouse?.login === lk(a)) {
+          send(a, wedView(a));
+          if (o.ws) send(o, wedView(o));
+        }
         const fe = eatFeed(a, 25, 'กินข้าวบ้านเพื่อน'), e0 = a.energy; a.energy = Math.min(eCap(a), (a.energy || 0) + 15); const gotE = Math.round(fe + a.energy - e0);
         joy(a, 8); if (friendOf(o, a)) MR.bondAdd(a, o, dk);
         markMe(a);
@@ -8249,7 +8335,7 @@ function onMessage0(ws, raw) {
     }
     case 'homes': {                          // 🏡 phone app: homes open right now + this week's ranking
       const wk = weekKey();
-      return send(a, { t: 'homes', open: [...online.values()].filter(o => o.ws && o.hown && o.house >= 0 && !hidden(o)).map(o => ({ id: o.id, n: o.name, h: o.hl?.w === wk ? o.hl.n : 0, c: comfort(o), me: o === a ? 1 : 0 })).sort((x, y) => y.h - x.h),
+      return send(a, { t: 'homes', open: [...online.values()].filter(o => o.ws && o.hown && o.house >= 0 && !hidden(o) && !blocks(o, a)).map(o => ({ id: o.id, n: o.name, h: o.hl?.w === wk ? o.hl.n : 0, c: comfort(o), me: o === a ? 1 : 0 })).sort((x, y) => y.h - x.h),
         board: HM.board([...accounts.values()], wk), prizes: HM.PRIZES, mine: a.hl?.w === wk ? a.hl.n : 0 });
     }
     case 'homevisit': { const o = online.get(+m.id); if (!o || !o.hown || hidden(o) || blocks(o, a)) return toast(a, 'ไม่พบบ้านของคนนี้ตอนนี้', '🏘️', false); return goHome(a, o); }

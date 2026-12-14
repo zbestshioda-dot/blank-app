@@ -239,6 +239,30 @@ function craftHtml(st) {
   return gearHtml(st, 'mine') + `<h2 style="margin-top:14px">🔨 คราฟของแต่งบ้าน</h2><div class="sub">ของที่นี่ร้านไหนก็ไม่มีขาย · 🧵ผ้า 🪵ไม้ ได้ตอนทำภารกิจอาชีพเสร็จ (ทุกอาชีพ) · 🪵ไม้ได้ตอนเก็บผักด้วย · 🐚เปลือกหอยได้ตอนตกปลา · 💠คริสตัลได้ทุกทาง (ยาก) · 💎 ชิ้นส่วนเพชรซื้อที่นี่หรือได้จากอันดับ 1–3 แข่งตกปลา · ของที่คราฟส่งไปบ้าน (ยังไม่มีบ้านก็เก็บไว้ให้)</div><div class="list">${rows}</div>
     <div class="grid2" style="margin-top:8px">${B(`💎 ชิ้นส่วนเพชร x1 (💎${G.shardGems})`, { t: 'act', st, a: 'shard', n: 1 }, '', (me.gems || 0) < G.shardGems)}${B(`💎 x5 (💎${G.shardGems * 5})`, { t: 'act', st, a: 'shard', n: 5 }, '', (me.gems || 0) < G.shardGems * 5)}</div>`;
 }
+function stallBuyHtml(owner, x, pick) {
+  const max = Math.min(x.qty, 50);
+  const qty = pick?.id === x.id && Number.isInteger(pick.qty) && pick.qty >= 1 && pick.qty <= max ? pick.qty : 1;
+  const total = qty * x.price;
+  const funds = Math.max(0, Math.round(me.money)) + Math.floor(me.bank || 0);
+  const payload = { t: 'stall', op: 'buy', owner, id: x.id, qty, price: x.price, item: x.item };
+  const button = B(tr('ซื้อ') + ' ' + money(total), payload, 'good', funds < total);
+  if (max === 1) return button;
+  const options = Array.from({ length: max }, (_, i) =>
+    `<option value="${i + 1}"${i + 1 === qty ? ' selected' : ''}>×${i + 1}</option>`).join('');
+  return `<div class="stallBuy"><select data-stall-qty="${x.id}" aria-label="${esc(tr('จำนวน') + ' ' + tr(G.items[x.item].name))}">${options}</select>${button}</div>`;
+}
+function stallSalesHtml(book) {
+  if (!book) return '';
+  const rows = book.recent.map(r => {
+    const name = G.items[r.item]?.name || r.item;
+    return `<div class="sub">${esc(tr(name))} ×${r.qty} · ${money(r.gross)} → ${money(r.net)}</div>`;
+  }).join('');
+  return `<div class="jobbox">🧾 ${tr('ยอดขายตั้งแต่เปิดแผง')} · ${book.units} ${tr('ชิ้น')}
+    <div>${tr('ยอดขายรวม')} ${money(book.gross)} · ${tr('ค่าธรรมเนียม')} ${money(book.gross - book.net)}</div>
+    <b>${tr('รับสุทธิ')} ${money(book.net)}</b>
+    <details><summary>${tr('รายการล่าสุดไม่เกินห้ารายการ')}</summary>${rows}</details>
+    <small>${tr('ปิดแผงแล้วสรุปยอดจะเริ่มใหม่')}</small></div>`;
+}
 function renderPanel(p) {
   const k = p.kind, st = p.st;
   switch (k) {
@@ -286,8 +310,8 @@ function renderPanel(p) {
       let status = '';
       if (job('office')) {
         const state = o && o.day === today ? (o.closed === today ? '✅ เลิกงานแล้ว' : `🟢 ทำงานอยู่ · ส่งไปแล้ว ${o.n || 0} งาน`) : '⚪ ยังไม่ได้เริ่มงานวันนี้';
-        status = `<div class="item" style="display:block">ตำแหน่ง <b>${G.titles[l - 1]}</b> · ${me.docjob ? tr('ค่าจ้างตามใบงาน') + ' <b>' + money(me.docjob.pay) + '</b>' : tr('ค่าส่งขึ้นกับระยะทาง ดูยอดเมื่อรับงาน')}<br>วันนี้: ${state}</div>
-          ${me.docjob ? `<div class="jobbox ok">📄 กำลังส่งเอกสารไปที่ <b>${esc(STN(me.docjob.dest)?.label || '')}</b> · ค่าส่ง ${money(me.docjob.pay)}${B('📍 นำทาง', { fn: 'guide', key: me.docjob.dest }, 'good')}</div>` : B('📄 รับงานส่งเอกสาร', { t: 'act', st, a: 'job' }, 'primary big')}
+        status = `<div class="item" style="display:block">ตำแหน่ง <b>${G.titles[l - 1]}</b> · ${me.docjob ? tr('ค่าจ้างพื้นฐานก่อนปรับโบนัสและภาษี') + ' <b>' + money(me.docjob.pay) + '</b>' : tr('ค่าส่งขึ้นกับระยะทาง ดูยอดเมื่อรับงาน')}<br>วันนี้: ${state}</div>
+          ${me.docjob ? `<div class="jobbox ok">📄 กำลังส่งเอกสารไปที่ <b>${esc(STN(me.docjob.dest)?.label || '')}</b> · ${tr('ค่าจ้างจริงคำนวณเมื่อส่งถึงที่')}${B('📍 นำทาง', { fn: 'guide', key: me.docjob.dest }, 'good')}</div>` : B('📄 รับงานส่งเอกสาร', { t: 'act', st, a: 'job' }, 'primary big')}
           <div class="sub" style="margin-top:8px">📄 รับซองเอกสารที่นี่ เดินไปส่งให้ถึงหน้าอาคารปลายทาง ได้เงินทันที (ไกลได้มาก) แล้วกลับมารับงานต่อ · เวลางาน ${hhmm(G.shift.start)}–${hhmm(G.shift.end)} เริ่มเมื่อไหร่ก็ได้ ไม่มีมาสาย · โอทีต่อได้ถึง ${hhmm(G.shift.ot)} (ค่าส่ง x${G.shift.otMul})</div>
           ${jgBox('type', 'นั่งโต๊ะคอม พิมพ์เอกสารตามต้นแบบให้ตรงทุกตัวอักษร 12 บรรทัด')}
           ${B('📦 ลาออก', { fn: 'resignAsk' }, 'warn')}`;
@@ -1177,7 +1201,7 @@ function renderPanel(p) {
       const canMod = !!(me.mod || me.admin);
       const byN = canMod ? new Map([...P.values()].filter(x => !x.npc).map(x => [x.name, x])) : null;
       const fr = (me.friends || []).slice().sort((a, b) => (b.fav || 0) - (a.fav || 0) || b.on - a.on || (b.lastOff || 0) - (a.lastOff || 0));
-      const rows = fr.filter(f => !p.availableOnly || (f.on && !f.afk)).map(f => { const po = f.on && canMod ? byN.get(f.n) : null; return itemRowRaw(f.on ? (f.afk ? '🌙' : '🟢') : '⚪', `${f.fav ? '⭐ ' : ''}${esc(f.n)}`, f.on ? `${f.afk ? 'ไม่อยู่หน้าจอ · ' : 'ออนไลน์ · '}${esc(f.where)}` : friendSeenTxt(f.lastOff), f.on ? `<div class="col2">${B('📞 โทร', { t: 'call', phone: f.p }, 'good', !!call)}${po ? B('👤 โปรไฟล์', { fn: 'modProf', pid: po.id }) : ''}${f.home === 1 ? B('🏡 ไปเที่ยวบ้าน', { t: 'visit', p: f.p }) : f.home === 2 ? '<small>มีบ้าน · เขายังไม่ได้บันทึกเบอร์คุณ</small>' : ''}</div>` : ''); }).join('');
+      const rows = fr.filter(f => !p.availableOnly || (f.on && !f.afk)).map(f => { const po = f.on && canMod ? byN.get(f.n) : null; return itemRowRaw(f.on ? (f.afk ? '🌙' : '🟢') : '⚪', `${f.fav ? '⭐ ' : ''}${esc(f.n)}`, f.on ? `${f.afk ? 'ไม่อยู่หน้าจอ · ' : 'ออนไลน์ · '}${esc(f.where)}` : friendSeenTxt(f.lastOff), f.on ? `<div class="col2">${B('📞 โทร', { t: 'call', phone: f.p }, 'good', !!call)}${po ? B('👤 โปรไฟล์', { fn: 'modProf', pid: po.id }) : ''}${f.home === 1 ? B('🏡 ไปเที่ยวบ้าน', { t: 'visit', p: f.p }) : ''}</div>` : ''); }).join('');
       const names = new Set(fr.map(f => f.n));
       const others = [...P.values()].filter(x => !x.npc && x.id !== myId && !names.has(x.name));
       const orow = others.map(x => itemRowRaw(x.afk ? '🌙' : '🟢', `${x.adm ? '👑 ' : ''}${esc(x.name)} <span class="tag">${CAREER_ICON(x.c)} ${G.careers[x.c]?.name || ''}</span>`, `${AREA[areaOf(x.x, x.y)?.id]?.name || areaOf(x.x, x.y)?.label || ''}${x.afk ? ' · ไม่อยู่หน้าจอ' : ''}`, canMod ? B('👤 โปรไฟล์', { fn: 'modProf', pid: x.id }) : '')).join('');
@@ -1257,12 +1281,13 @@ function renderPanel(p) {
       const hotBar = (wd?.hot || []).length ? `<div class="hotBar"><b>🔥 ขายดีวันนี้:</b>${wd.hot.map(h => { const it = G.items[h.id]; return it ? `<button class="hotChip" data-m='${JSON.stringify({ fn: 'hotPick', q: it.name })}'>${it.icon} ${esc(it.name)} <small>(${h.q})</small></button>` : ''; }).join('')}</div>` : '';
       const myBox = mine
         ? `<div class="jobbox ok"><b>🏮 แผงของคุณ: "${esc(mine.sign)}"</b> (${mine.items.length}/3 รายการ) ${B('ปิดแผง', { t: 'stall', op: 'close' })}
+            ${stallSalesHtml(V.sales)}
             ${thBar}
-            <div class="list" style="margin-top:6px">${mine.items.map(x => itemRow(x.item, B('เก็บคืน', { t: 'stall', op: 'rem', id: x.id }), `x${x.qty} · ชิ้นละ <b>${money(x.price)}</b>`)).join('') || '<div class="sub">ยังไม่ได้วางของขาย</div>'}</div>
-            ${mine.items.length < 3 && inv.length ? `<div class="rowf" style="margin-top:6px;flex-wrap:wrap;gap:4px"><select id="stItem" style="flex:1;min-width:120px">${inv.map(([id, q]) => `<option value="${id}">${esc(G.items[id].name)} (มี ${q} · สูงสุด ${G.items[id].base * 5})</option>`).join('')}</select><input id="stQty" type="number" min="1" value="1" style="width:54px" placeholder="จำนวน"><input id="stPrice" type="number" min="1" value="50" style="width:74px" placeholder="ราคา">${B('วางขาย', { fn: 'stallAdd' }, 'good')}</div>` : ''}
+            <div class="list" style="margin-top:6px">${mine.items.map(x => itemRow(x.item, B('เก็บคืน', { t: 'stall', op: 'rem', id: x.id }), `x${x.qty} · ชิ้นละ <b>${money(x.price)}</b> · ${tr('รับสุทธิต่อชิ้น')} ${money(Math.floor(x.price * .97))}`)).join('') || '<div class="sub">ยังไม่ได้วางของขาย</div>'}</div>
+            ${mine.items.length < 3 && inv.length ? `<div class="rowf" style="margin-top:6px;flex-wrap:wrap;gap:4px"><select id="stItem" style="flex:1;min-width:120px">${inv.map(([id, q]) => `<option value="${id}">${esc(G.items[id].name)} (มี ${q} · สูงสุด ${G.items[id].base * 5})</option>`).join('')}</select><input id="stQty" type="number" min="1" value="1" style="width:54px" placeholder="จำนวน"><input id="stPrice" type="number" min="1" value="50" style="width:74px" placeholder="ราคา"><button id="stSubmit" class="good" data-m='{"fn":"stallAdd"}'>วางขาย</button></div><output class="sub" id="stNet"></output>` : ''}
           </div>`
         : `<div class="jobbox">${V.atSq ? `<div class="rowf"><input id="stSign" maxlength="24" placeholder="ตั้งชื่อป้ายแผงลอยของคุณ...">${B('🏮 ตั้งแผงลอย', { fn: 'stallOpen' }, 'primary')}</div>${thBar}` : '<div class="sub">📍 เดินไปที่ลานน้ำพุ/จัตุรัสกลางเมืองเพื่อตั้งแผงลอยขายของเอง (ค่าธรรมเนียมแค่ 3%!)</div>' + thBar}</div>`;
-      const others = (V.list || []).filter(s => s.items.length > 0).map(s => `<div class="stallCard th-${esc(s.theme || 'classic')}"><div class="secT">🏮 ${esc(s.sign)} <small>โดย ${esc(s.name)}</small></div><div class="list">${s.items.map(x => itemRow(x.item, s.l === (me.login || '').toLowerCase() ? '<small>แผงของคุณ</small>' : B(`ซื้อ ${money(x.price)}`, { t: 'stall', op: 'buy', owner: s.l, id: x.id, qty: 1 }, 'good', me.money < x.price), `เหลือ <b>${x.qty}</b> ชิ้น · ชิ้นละ ${money(x.price)}`)).join('')}</div></div>`).join('');
+      const others = (V.list || []).filter(s => s.items.length > 0).map(s => `<div class="stallCard th-${esc(s.theme || 'classic')}"><div class="secT">🏮 ${esc(s.sign)} <small>โดย ${esc(s.name)}</small></div><div class="list">${s.items.map(x => itemRow(x.item, s.l === mine?.l ? '<small>แผงของคุณ</small>' : stallBuyHtml(s.l, x, p.stallPick), `เหลือ <b>${x.qty}</b> ชิ้น · ชิ้นละ ${money(x.price)}`)).join('')}</div></div>`).join('');
       return `<h2>🏮 ตลาดนัดแผงลอยชาวเมือง</h2><div class="sub">แผงขายของสดๆ จากผู้เล่นหน้าลานน้ำพุ ค่าธรรมเนียมแค่ 3% (ถูกกว่าตลาดกลาง)</div>${hotBar}${myBox}${others || '<div class="sub" style="margin-top:10px">ยังไม่มีแผงลอยเปิดขายตอนนี้ มาเปิดเป็นแผงแรกที่ลานน้ำพุเลย!</div>'}`;
     }
     case 'auras': {

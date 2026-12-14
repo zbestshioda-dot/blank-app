@@ -1,12 +1,16 @@
 # NewLifeTown 2026-12-14 UTC
-- Read AGENTS.md and docs/CURRENT_STATUS.md. Local main and origin/main 9981982.
-- 3A.7 Actions #921 successful. Live NEWS 2026-12-14townpanels byte-identical to main via HTTP.
-- 3B–7 local only. Phone, NPC dialogue and motion in public/style.css and public/wallpaper.js.
-- Node 22.21.1 npm test passed 91 files including phone_ui and town_ui. Separate mock test:pay passed 21 cases after fixing reserved display name in fixture.
-- Removed stray closing brace at baseline style.css:3197. Full PostCSS 8 parse and joined JS syntax passed.
-- No browser, screenshots or mockups until explicitly requested. Use disposable data only.
-- Pending 3A device checks for 13 EN layouts, mixed labels, sticky dock, profile zoom, frames, touch and town/temple FPS.
-- Pending 3B–3D TH/EN portrait and landscape checks for phone swipe, search, drag, dots, long NPC choices, voice, reduced motion and FPS.
-- 4–6 client changes include roads, trees, entrances, footsteps, town tales, career, home and friends filters. See docs/ROADMAP.md.
-- Phase 7 device and multiplayer checks in docs/QA_CHECKLIST.md pending. No production readiness claim.
-- Owner approved this release to main. Verify Actions and live NEWS 2026-12-14towntales. Rollback base 9981982. See docs/CURRENT_STATUS.md.
+- Read AGENTS.md and docs/CURRENT_STATUS.md. Base main 113c824, deployed by Actions #922. Verified live NEWS over HTTP.
+- Owner cancelled new UI skins. Keep existing UI. No Browser, screenshots or mockups without explicit request.
+- Local 6A gross income scenarios in server/town_day.test.js. ICU uses mission payouts, not the unused doctorTick. README corrected. No pay changes.
+- Local Phase 7 loadtest 20/50/100 bots on Node 22, 16s per step. Investigate isolated 713 ms position gap on longer run. No browser.
+- Local 5B/5D/6A–6C/7. Fixed hidden home activities, meal state, public home button and friend presence refresh.
+- Our little cart in Couples uses spouse.pages (up to 3 picks each) and familyPage. No reward. Ends with marriage dissolution.
+- Stall net preview uses single-unit sales, mixed funds and own-listing detection. Culprit spread now compares tile centers.
+- Couples can take turns hosting a meal each Thai day. Uses existing hdL/hdD. Private seller totals and last 5 sales last only until the stall closes.
+- Stalls now support 1–50 units with price and stock validation. Test long-list searches, selection reset and high-cost confirmation on both phone orientations when allowed.
+- Node 22.21.1 npm test passed 93 files. Two local WebSocket accounts tested in server/friends_live.test.js. No real player data.
+- Garden visits tested with planted scratch plots, Thai-day rollover and restart. Homes list shows dry count. Server sends me.waterLeft based on hwD/hwN.
+- Local 5A/6A schedules and market delivery fix. Choei stays near fishclub with the same NPC ID. Confirm story navigation and bilingual schedule rows when authorized.
+- Payment excluded this round. Prior 21 simulated checks were on the previous release.
+- Still pending actual TH/EN screen checks, touch, FPS, RAM, load time and remote multiplayer.
+- Broader family, story, business and economy work remains open. Owner requested publication of this batch. Verify Actions and live NEWS 2026-12-14townday.

@@ -30,6 +30,29 @@ function marry(a, b, ring, t) {
   b.spouse = { login: key(a), name: a.name, ring, since: t };
 }
 
+// Each spouse owns their choices. Reveal a chapter only after both have answered.
+function familyBook(a, b, day) {
+  if (!a.spouse || !b?.spouse || a === b || a.spouse.login !== key(b) ||
+      b.spouse.login !== key(a) || a.spouse.since !== b.spouse.since) return null;
+  const mine = a.spouse.pages || '', other = b.spouse.pages || '';
+  const chapter = Math.min(mine.length, other.length);
+  const results = Array.from(other.slice(0, chapter), (v, i) => Number(v) + Number(mine[i]));
+  const book = { chapter, results, waiting: mine.length > chapter };
+  if (day) {
+    const ateAt = (guest, host) => guest.hdD === day && !!guest.hdL?.includes(key(host));
+    book.meals = [ateAt(a, b), ateAt(b, a)];
+  }
+  return book;
+}
+
+function choosePage(a, b, m) {
+  const book = familyBook(a, b);
+  if (!book || book.waiting || book.chapter >= 3 || m.chapter !== book.chapter ||
+      m.since !== a.spouse.since || (m.pick !== 0 && m.pick !== 1)) return false;
+  a.spouse.pages = (a.spouse.pages || '') + m.pick;
+  return true;
+}
+
 function divorce(a, b, t) {
   a.spouse = null; a.divAt = t;
   if (b && b.spouse?.login === key(a)) { b.spouse = null; b.divAt = t; }
@@ -60,4 +83,4 @@ function coupleAwards(accts, wk, get) {
   for (const L of weeks.values()) [...L.values()].sort((x, y) => y.n - x.n).slice(0, 3).forEach((x, i) => out.push({ ...x, rank: i + 1 }));
   return out;
 }
-module.exports = { bond, bondAdd, canPropose, marry, divorce, BOND_NEED, BOND_DAY, LOVE_DAY, TIERS, tier, loveAdd, coupleAwards };
+module.exports = { familyBook, choosePage, bond, bondAdd, canPropose, marry, divorce, BOND_NEED, BOND_DAY, LOVE_DAY, TIERS, tier, loveAdd, coupleAwards };

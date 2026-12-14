@@ -211,7 +211,10 @@ function handle(m) {
     case 'lkv': LKV = m; lkUi(); if (panel?.kind === 'lkev' || panel?.kind === 'lk') refreshPanel(true); break;
     case 'lkf': lkSpawn(m, 0); break;
     case 'lkfl': for (const f of m.list || []) if (!LKF.some(k => k.key === f.k)) lkSpawn(f, 0); break;   // floats already on the water when we arrived
-    case 'stalls': window.STALLSV = m; if (panel?.kind === 'stalls') refreshPanel(); break;
+    case 'stalls':
+      window.STALLSV = m;
+      if (panel?.kind === 'stalls') { panel.stallPick = null; refreshPanel(); }
+      break;
     case 'grev': window.GREV = m; if (panel?.kind === 'grev') refreshPanel(true); break;
     case 'fairgo': closePanel(); fairPlay(m); break;
     case 'clawgrab': clawHold = m; break;   // 🧸 the server says whether the toy under the claw holds

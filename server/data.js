@@ -3092,13 +3092,13 @@ const FOLK = {
   housing: [
     { id: 'nuan', tales: [['แกงหม้อใหญ่', 'ลูกหลานป้านวลจะมาเยี่ยม ป้าจะทำกับข้าวหม้อใหญ่ แต่ผักในสวนไม่พอ ขอ{item}หน่อย'], ['ตลาดนัดชุมชน', 'ป้านวลจะไปขายของที่ตลาดนัด ขอ{item}ไปวางขายเพิ่ม']],  asks: ['tomato', 'corn', 'chili', 'pumpkin'],  name: 'ป้านวล', g: 'f', face: 'folk_f3', look: { hair: 'brown', shirt: 'yellow', pants: 'gray' },
       likes: ['rice', 'tomato', 'chili', 'somtam'], love: 'durian', bday: [5, 3], about: 'ปลูกผักหน้าบ้าน ชอบของสดจากไร่',
-      sched: [[0, 'home'], [6, 'stroll'], [21, 'home']] },
+      sched: [[0, 'home'], [6, 'stroll'], [11, 'bench'], [14, 'stroll'], [21, 'home']] },
     { id: 'choei', tales: [['คิดถึงวันวาน', 'ตาเฉยคิดถึงขนมที่ยายเคยทำให้กินตอนหนุ่มๆ อยากได้{item}'], ['น้ำชายามบ่าย', 'เพื่อนเก่าของตาเฉยจะมาเยี่ยม ขอ{item}ไว้รับแขก']],  asks: ['namlamyai', 'kanomkrok', 'durian', 'luukchup'],  name: 'ตาเฉย', g: 'm', face: 'folk_m4', look: { hair: 'silver', shirt: 'white', pants: 'gray' },
       likes: ['namlamyai', 'kanomkrok', 'luukchup', 'amulet'], love: 'durian_sweet', bday: [8, 1], about: 'คุณตาเกษียณแล้ว นั่งเล่นหน้าบ้านทั้งวัน ชอบขนมหวาน',
       sched: [[0, 'home'], [6, 'hang', ['fishclub']], [23, 'home']] },   // always by the lake (players could not find him strolling)
     { id: 'james', tales: [['ทำการบ้านกลุ่ม', 'เพื่อนๆ จะมาทำรายงานที่บ้านน้องเจมส์ ขอ{item}ไว้เลี้ยงเพื่อน'], ['ขนมหลังเลิกเรียน', 'แม่น้องเจมส์ลืมให้ค่าขนม ขอ{item}หน่อยนะ หิวมาก']],  asks: ['bread', 'snack', 'soda', 'icecream'],  name: 'น้องเจมส์ (นักเรียน)', g: 'm', face: 'folk_m5', look: { hair: 'black', shirt: 'white', pants: 'black' },
       likes: ['bread', 'snack', 'soda', 'icecream'], love: 'py_panda', bday: [10, 2], about: 'นักเรียน ชอบขนมกับน้ำอัดลม',
-      sched: [[0, 'home'], [7, 'stroll'], [22, 'home']] },
+      sched: [[0, 'home'], [7, 'stroll'], [16, 'bench'], [18, 'stroll'], [22, 'home']] },
   ],
 };
 // friendship with the townsfolk: points -> level (0 stranger … 4 like family); rewards the first time each level is reached

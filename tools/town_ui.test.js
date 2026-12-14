@@ -67,3 +67,122 @@ for (const yard of [false, true]) {
   assert.equal(list[0][0], yard ? 'hedge' : 'chair');
 }
 console.log('ok   eight town endings, time slots, visible relationships, jobs, friends, goal and home filters');
+
+// The global .hidden rule is !important, so inline display alone cannot show the controls.
+const bar = { classList: { toggle: (key, value) => { bar[key] = value; } } };
+const meal = { disabled: false }, water = {};
+const controls = { '#homeSocBar': bar, '#hWaterBtn': water, '#hDineBtn': meal };
+const home = { me: { house: 1 }, wd: { houses: [['Oak'], ['Pine'], ['']] },
+  areaOf: () => ({ id: 'yard0' }), $: key => controls[key], tr };
+let tick;
+vm.runInNewContext(part('couple', 'let HOMES =', "$('#likeBtn').onclick"), {
+  ...home, performance: { now: () => 1 }, setInterval: fn => { tick = fn; }
+});
+tick();
+assert.equal(bar.hidden, false);
+assert.equal(water.disabled, true);
+home.wd.houses[0][10] = { a: ['rice', 1, 0], b: ['corn', 1, 1], c: ['rice', 1, 0] };
+tick();
+assert.equal(water.disabled, false);
+assert.match(water.textContent, /×2$/);
+home.wd.houses[0][13] = 22;
+const homes = { ...home, tr, B: id, esc: id, money: id };
+vm.runInNewContext(part('couple', 'let HOMES =', 'let homeActionUntil =') +
+  'HOMES = { prizes: [], board: [], open: [{ id: 22, n: "Oak" }] };', homes);
+assert.match(homes.homesPanel(), /Needs water ×2/);
+home.me.waterLeft = 0;
+assert.doesNotMatch(homes.homesPanel(), /Needs water/);
+tick();
+assert.equal(water.disabled, true);
+assert.match(water.textContent, /Daily limit/);
+home.me.waterLeft = 10;
+home.me.dinedAt = 0;
+tick();
+assert.equal(meal.disabled, true);
+assert.match(meal.textContent, /Already ate/);
+home.me.dinedAt = -1;
+tick();
+assert.equal(meal.disabled, false);
+home.me.guest = 1;
+tick();
+assert.equal(bar.hidden, true);
+home.me.guest = 0;
+home.me.house = 0;
+tick();
+assert.equal(bar.hidden, true);
+home.me.house = 1;
+home.wd.houses[0] = [''];
+tick();
+assert.equal(bar.hidden, true);
+console.log('ok   guest controls, own and empty homes, meal status and reset');
+
+const book = { tr, B: (label, m) => label + JSON.stringify(m) };
+vm.runInNewContext(part('couple', 'function familyBookHtml', 'function wedHtml'), book);
+const page = (results, waiting = false) => book.familyBookHtml({ since: 5, book: { chapter: results.length, results, waiting } });
+assert.equal(book.familyBookHtml({}), '');
+for (const n of [0, 1, 2]) {
+  assert.match(page(Array(n).fill(1)), /familyPage/);
+  assert.doesNotMatch(page(Array(n).fill(1), true), /familyPage/);
+  assert.doesNotMatch(page([n, n, n]), /familyPage|[ก-๙]/);
+}
+const fields = { '#stItem': { value: 'a' }, '#stQty': { value: '3' }, '#stPrice': { value: '50' }, '#stNet': {}, '#stSubmit': {} };
+const market = { tr, money: id, me: { inv: { a: 3 } }, G: { items: { a: { base: 10 } } } };
+vm.runInNewContext(part('panels', 'function stallPreview', 'function bindPanel'), market);
+market.stallPreview({ querySelector: key => fields[key] });
+assert.equal(fields['#stSubmit'].disabled, false);
+assert.match(fields['#stNet'].textContent, /48.*144$/);
+for (const value of ['0', '51', '1.5', '']) {
+  fields['#stPrice'].value = value;
+  fields['#stPrice'].oninput();
+  assert.equal(fields['#stSubmit'].disabled, true);
+  assert.match(fields['#stNet'].textContent, /Invalid/);
+}
+fields['#stPrice'].value = '1';
+fields['#stQty'].value = '4';
+fields['#stQty'].oninput();
+assert.match(fields['#stNet'].textContent, /Invalid/);
+console.log('ok   family book choices, English outcomes and stall fee preview');
+
+const dailyMeal = (meals, results) => book.familyBookHtml({ since: 5, book: { chapter: results.length, results, meals } });
+assert.match(dailyMeal([true, false], []), /1\/2/);
+assert.match(dailyMeal([true, true], []), /One meal at your place/);
+for (const n of [0, 1, 2]) assert.doesNotMatch(dailyMeal([true, true], [n]), /[ก-๙]|undefined/);
+const sales = { tr, money: id, esc: id, G: { items: { water: { name: 'Water' } } } };
+vm.runInNewContext(part('gang', 'function stallSalesHtml', 'function renderPanel'), sales);
+assert.equal(sales.stallSalesHtml(null), '');
+const totals = sales.stallSalesHtml({ units: 3, gross: 150, net: 145, recent: [{ item: 'water', qty: 2, gross: 100, net: 97 }] });
+assert.match(totals, /150.*5<\/div>/);
+assert.match(totals, /145/);
+assert.match(totals, /Water ×2 · 100 → 97/);
+console.log('ok   household meal notes and private sales totals');
+
+let buy;
+const buyer = {
+  me: { money: 0, bank: 0 }, G: sales.G, money: n => n + ' LC', tr, esc: id,
+  B: (label, payload, cls, disabled) => { buy = { label, payload, disabled }; return label; }
+};
+vm.runInNewContext(part('gang', 'function stallBuyHtml', 'function stallSalesHtml'), buyer);
+const listing = { item: 'water', price: 37, id: 7, qty: 75 };
+for (let qty = 1; qty <= 50; qty++) {
+  for (const delta of [-1, 0, 1]) {
+    buyer.me.money = 10;
+    buyer.me.bank = qty * 37 - 10 + delta;
+    const html = buyer.stallBuyHtml('vendor', listing, { id: 7, qty });
+    assert.equal(buy.disabled, delta < 0);
+    assert.equal(buy.label, 'Buy ' + qty * 37 + ' LC');
+    assert.equal(buy.payload.qty, qty);
+    assert.equal(buy.payload.price, 37);
+    assert.equal(buy.payload.item, 'water');
+    assert.equal(buy.payload.owner, 'vendor');
+    assert.equal((html.match(/<option /g) || []).length, 50);
+    assert(html.includes('value="' + qty + '" selected'));
+  }
+}
+for (const qty of [0, 51, 1.5, NaN]) {
+  buyer.stallBuyHtml('vendor', listing, { id: 7, qty });
+  assert.equal(buy.payload.qty, 1);
+}
+buyer.stallBuyHtml('vendor', listing, { id: 8, qty: 5 });
+assert.equal(buy.payload.qty, 1);
+assert.doesNotMatch(buyer.stallBuyHtml('vendor', { ...listing, qty: 1 }), /<select/);
+console.log('ok   150 stall purchase totals, mixed funds, stock cap and selection isolation');

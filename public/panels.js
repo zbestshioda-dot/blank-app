@@ -96,6 +96,7 @@ function refreshPanel(force) {
   const body = $('#panelBody'); const keep = ae && body.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   const scroll = body.parentElement.scrollTop;
   const keepSc = [...body.querySelectorAll('*')].filter(e => e.scrollTop > 0 || e.scrollLeft > 0).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
+  const selling = panel.kind === 'stalls' && body.querySelector('#stItem')?.value;
   const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
   const dK = t => (t || '').replace(/[^\p{L}\p{M}\p{N}]/gu, ''), openD = [...body.querySelectorAll('details[open] > summary')].map(e => dK(e.textContent));   // emoji may turn into icons after drawing: compare letters only   // sections the player opened stay open (they used to snap shut on every refresh)
   body.innerHTML = html; bindPanel(body); panelFind(body);
@@ -104,6 +105,11 @@ function refreshPanel(force) {
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
   if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }
+  if (panel.kind === 'stalls') {
+    const item = body.querySelector('#stItem');
+    if (item && selling && [...item.options].some(o => o.value === selling)) item.value = selling;
+    stallPreview(body);
+  }
   if (panel.kind === 'tpass' && !keepSc.length) { const sc = body.querySelector('.vpScroll'), c = sc?.querySelector('.vpCol:not(.on)') || sc?.lastElementChild; if (c) sc.scrollLeft = c.offsetLeft - sc.offsetLeft - 60; }
   for (const id of ['chatMsgs', 'callMsgs']) { const cm = document.getElementById(id); if (cm) cm.scrollTop = cm.scrollHeight; }
 }
@@ -120,7 +126,13 @@ function panelFind(body) {
   const inp = w.firstChild, n = w.lastChild;
   const run = () => {
     const q = (panel._q = inp.value).trim().toLowerCase(); let hit = 0;
-    for (const e of all) { const ok = !q || e.textContent.toLowerCase().includes(q); e.classList.toggle('pfHide', !ok); if (ok) hit++; }
+    for (const e of all) {
+      // Quantity options would otherwise match every numeric search in the market.
+      const source = panel.kind === 'stalls' ? e.querySelector('.nm') || e : e;
+      const ok = !q || source.textContent.toLowerCase().includes(q);
+      e.classList.toggle('pfHide', !ok);
+      if (ok) hit++;
+    }
     body.querySelectorAll('.bagSlots .bslot.empty').forEach(e => e.classList.toggle('pfHide', !!q));
     n.textContent = q ? (hit ? `เจอ ${hit}` : 'ไม่เจอ') : '';
   };
@@ -165,7 +177,37 @@ const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas 
     if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }   // its outfit sheet is still loading: draw it once it is there
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
   });
+function stallPreview(root) {
+  const item = root.querySelector('#stItem'), qty = root.querySelector('#stQty');
+  const price = root.querySelector('#stPrice'), net = root.querySelector('#stNet');
+  if (!net) return;
+  const submit = root.querySelector('#stSubmit');
+  const update = () => {
+    const limit = G.items[item.value].base * 5, count = me.inv[item.value] || 0;
+    qty.max = count;
+    price.max = limit;
+    const n = Number(qty.value), p = Number(price.value);
+    submit.disabled = !Number.isInteger(n) || !Number.isInteger(p) || n < 1 || n > count || p < 1 || p > limit;
+    if (submit.disabled) {
+      net.textContent = tr('จำนวนหรือราคาไม่ถูกต้อง');
+      return;
+    }
+    const each = Math.floor(p * .97);
+    net.textContent = tr('รับสุทธิต่อชิ้น') + ' ' + money(each) + ' · ' +
+      tr('ขายหมดทีละชิ้น') + ' ' + money(each * n);
+  };
+  item.onchange = qty.oninput = price.oninput = update;
+  update();
+}
 function bindPanel(root) {
+  if (panel?.kind === 'stalls') {
+    root.querySelectorAll('[data-stall-qty]').forEach(select => {
+      select.onchange = () => {
+        panel.stallPick = { id: Number(select.dataset.stallQty), qty: Number(select.value) };
+        refreshPanel(true);
+      };
+    });
+  }
   // 🛍️ a list of things to buy shows as a grid of cards (mail, contacts and other lists stay as rows)
   root.querySelectorAll('.list').forEach(l => { const its = [...l.children].filter(c => c.classList.contains('item'));
     if (its.length >= 2 && its.every(it => [...it.querySelectorAll('button')].some(b => /"a":"(buy|rod)"/.test(b.dataset.m || '')))) l.classList.add('shop'); });
