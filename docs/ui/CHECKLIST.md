@@ -1,0 +1,11 @@
+# UI work checklist (persistent across sessions)
+- [x] Phase 1 audit: 137 panels × 5 sizes (see UI_AUDIT_REPORT.md)
+- [ ] Ask the user for OK on the roadmap
+- [ ] Step 1: tokens
+- [ ] Step 2: H1 tap targets
+- [ ] Step 3: H2 toasts
+- [ ] Step 4: M3 phone pages
+- [ ] Step 5: M4 context guards
+- [ ] Step 6: CSS clean-up by area
+- [ ] Step 7: tools/ui_sweep.js + all 23 sizes
+- [ ] Step 8: other deliverable docs + before/after screenshots
