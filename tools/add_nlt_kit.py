@@ -3,7 +3,7 @@
 Parts the user scribbled red (stat bars, money plate, hotbar, car button) are skipped; c.png replaces the money plate.
 python3 -I tools/add_nlt_kit.py   (then bump ?v= in the 'NLT kit' block of style.css)"""
 import os
-from PIL import Image
+from PIL import Image, ImageDraw
 S = os.path.join(os.path.dirname(__file__), 'art_src', 'nlt_kit')
 O = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'nlt'); os.makedirs(O, exist_ok=True)
 CUT = {  # name: (sheet, box, max side px)
@@ -43,3 +43,15 @@ for nm, (sh, box, mx) in CUT.items():
     im.save(os.path.join(O, nm + '.webp'), quality=90, method=6); print(nm, im.size)
     if nm == 'title': im.crop((int(im.width * .29), 0, int(im.width * .71), int(im.height * .34))).save(os.path.join(O, 'flower.webp'), quality=90, method=6)
     if nm in PLAIN: deorn(im, PLAIN[nm]).save(os.path.join(O, nm + '9.webp'), quality=90, method=6)
+
+# 🕳️ frames with the cream middle cut out (fr_*_hole): the icon tile shows through underneath and fits the hole
+for nm in ('fr_sq', 'fr_sq_dn', 'fr_sq_on', 'fr_round'):
+    im = Image.open(os.path.join(O, nm + '.webp')).convert('RGBA'); w, h = im.size
+    rgb = im.convert('RGB'); ImageDraw.floodfill(rgb, (w // 2, h // 2), (255, 0, 255), thresh=60)
+    a = im.getchannel('A'); px = rgb.load(); ap = a.load()
+    xs, ys = [], []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y] == (255, 0, 255): ap[x, y] = 0; xs.append(x); ys.append(y)
+    im.putalpha(a); im.save(os.path.join(O, nm + '_hole.webp'), quality=90, method=6)
+    print(nm, 'hole %.1f%% %.1f%% %.1f%% %.1f%%' % (min(xs) / w * 100, min(ys) / h * 100, (max(xs) + 1 - min(xs)) / w * 100, (max(ys) + 1 - min(ys)) / h * 100))
