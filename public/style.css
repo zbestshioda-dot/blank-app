@@ -5249,3 +5249,8 @@ html body #panel .gsHero .gsIc::before{background:repeating-conic-gradient(from 
 html body #panel .gsCard.gs-sup .gsIc::before{background:repeating-conic-gradient(from 0deg,rgba(235,70,90,.8) 0 8deg,rgba(235,70,90,0) 8deg 20deg)}
 @keyframes gsRay{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html body #panel .gsIc::before{animation:none}}
+/* 🏷️ every menu title ribbon sits in the middle of its frame (user ask 14 Dec) */
+html body:not(.farm) #panel#panel .sheet.sheet #panelX.x{margin-left:-999px!important}   /* the floating ✕ takes no room, so the ribbon is not pushed left */
+/* 💎 diamond shop icons: no white tile, the picture floats on its rays */
+html body #panel .gsIc,html body #panel .gsRow .gsCard .gsIc,html body #panel .gsCard.gs-sup .gsIc{background:none!important;border:0!important;box-shadow:none!important}
+html body #panel .gsIc img{border-radius:0;filter:drop-shadow(0 3px 0 rgba(58,36,16,.45)) drop-shadow(0 5px 6px rgba(0,0,0,.25))}
