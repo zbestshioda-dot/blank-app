@@ -1,6 +1,6 @@
 # สถานะล่าสุด — 2026-12-14 UTC
 
-**3A.1 ลง CSS ในเครื่องแล้ว รอ release** ตรวจขอบเขตและผลด้านล่างก่อนทำงานต่อ
+**3A.2 อนุมัติ release · 3A.3 เริ่มออกแบบ รออนุมัติก่อนเขียนโค้ด**
 
 ## Baseline
 
@@ -36,3 +36,13 @@ Chromium จำลอง touch ภาษาไทย DPR 1 ใช้ tools/play.
 - ภาพ 320×568 มี toast ชั่วคราวทับหัวแผง ยังไม่ได้ทดสอบเครื่องจริง English และ Farm ในรอบนี้ หน้าอื่นยังไม่ใช้ foundation จนกว่าจะแยก scope ได้แน่ชัด
 - อนุมัติ release 3A.1 รวม NEWS แล้ว ตรวจ GitHub Actions และ live ก่อนระบุว่าเผยแพร่สำเร็จ ย้อนกลับด้วยการ revert ชุด release ตาม DEPLOYMENT.md
 - npm test ผ่าน 89 ไฟล์ exit 0 รวม savekeys 295 fields ไม่รวม test:pay รันในสภาพแวดล้อมแยกเพราะ sandbox เปิดเซิร์ฟเวอร์ auth_live ไม่สำเร็จ
+
+## ผล Release 3A.1
+
+2026-12-14 UTC main และเว็บที่ตรวจล่าสุด 9348e19fb, GitHub Actions 49201749920 Deploy success, /healthz ok, หน้าแรก 200, style.css และ news.js ตรงกัน ตรวจเฉพาะหน้า public จุดย้อนกลับก่อน release คือ 43fa891
+
+## 3A.2 — Inventory
+
+สร้างตาม Mockup ปรับบล็อก CSS 3A.2 ท้าย public/style.css สำหรับ #panel.bagMode ที่มี #bagSrch บน nlt ยกเว้น farm, hw, royal คงไอเทม ราคาและ action ตามเกมจริง หมวดเลื่อนแนวนอนบนมือถือ กริด 5 ช่อง เรียงเหนือไอเทมและแสดงรายละเอียดด้านขวาเมื่อกว้างอย่างน้อย 700px ย้อนโดยถอนเฉพาะบล็อกนี้ เพิ่ม NEWS 2026-12-14bagwood ตรวจ release บน GitHub Actions และเว็บจริงก่อนยืนยัน ย้อนกลับไป 9348e19fb หากจำเป็น
+ผล local Chromium touch ภาษาไทย fallback font ทั้ง 5 ขนาดตามตาราง พบช่องของเล็กสุด 53px ปุ่มเรียงสูง 44px sheet ไม่ล้นแนวนอน ทดสอบคลิกหมวดยา เรียงจำนวน เลือกช่อง และค้นหาไม่พบที่ 1280px ไม่มี page error ผ่าน hud/news/savekeys/reach ไม่ได้ทดสอบเครื่องจริง English หรือ gesture ลากของ
+ก่อนปล่อย 3A.2 npm test ผ่าน 89 ไฟล์ รวม 295 save fields ไม่รวม test:pay
