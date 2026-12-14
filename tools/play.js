@@ -90,13 +90,14 @@ const BENCH = secs => new Promise(done => {
       await p.mouse.up(); await p.waitForTimeout(500);
     };
     for (const kv of String(arg('drag', '')).split('|').filter(Boolean)) await drag(kv);
-    // --steps "c:css|d:a>b|t:x,y|w:600|s:name" in order: c = tap, d = drag, t = tap at screen x,y, w = wait ms, s = screenshot OUT_name.png
+    // --steps "c:css|d:a>b|t:x,y|w:600|s:name|h:x,y,ms" in order: h = press and hold, c = tap, d = drag, t = tap at screen x,y, w = wait ms, s = screenshot OUT_name.png
     for (const st of String(arg('steps', '')).split('|').filter(Boolean)) {
       const [k, v] = [st[0], st.slice(2)];
       if (k === 'c') await p.locator(v).first().click().catch(e => console.log('steps: ' + e.message.split('\n')[0])); else if (k === 'd') await drag(v);
       else if (k === 'k') { const [key, ms] = v.split(':'); await p.keyboard.down(key); await p.waitForTimeout(+ms); await p.keyboard.up(key); }   // k:ArrowRight:800 hold a key
       else if (k === 't') { const [x, y] = v.split(',').map(Number); await p.mouse.click(x, y); } else if (k === 'w') await p.waitForTimeout(+v);
       else if (k === 's') await p.screenshot({ path: OUT.replace(/\.png$/, `_${v}.png`) });
+      else if (k === 'h') { const [x, y, ms] = v.split(',').map(Number); await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(ms || 700); await p.screenshot({ path: OUT.replace(/\.png$/, '_hold.png') }); await p.mouse.up(); }   // h:x,y,ms press and hold (shot while held)
       await p.waitForTimeout(400);
     }
     if (arg('after')) console.log('after: ' + JSON.stringify(await p.evaluate(String(arg('after'))).catch(e => 'js: ' + e.message)));   // --after "code": print a value after the taps

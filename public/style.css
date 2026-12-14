@@ -5380,3 +5380,15 @@ html body #panel#panel#panel :is(.bslot,.tTile)[class*=" r"]{border-image:none!i
 #panel .achRar{display:flex;align-items:center;gap:8px;margin:12px 2px 6px}
 #panel .achRar .rtag{font-size:13px;padding:2px 10px}
 #panel .achRar small{color:#7a5a3a;font-weight:600}
+/* 🃏 compact shop cards (pets / outfits / furniture): picture + name + price; hold for the details */
+html body #panel .looks.cmp > .look:not(.full) :is(.rtag,em,.tag,.finfo-btn,.favB,button[data-m*="petPreview"],button[data-m*="petName"]){display:none!important}
+html body #panel .looks.cmp > .look{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html body #panel .looks.cmp > .look small{display:block;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html body #panel .looks.cmp > .look.on::after{content:'✓';position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#3d8a3a;color:#fff;font:700 13px/20px var(--f-ui);text-align:center;box-shadow:0 1px 2px #0006}
+.bagTip.cardTip{max-width:min(280px,90vw);padding:6px}
+.bagTip.cardTip .look.full{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;margin:0;width:auto;border:0;box-shadow:none;background:none!important}
+.bagTip.cardTip .look.full em{display:block;font-style:normal;font-size:12px;opacity:.9}
+.bagTip.cardTip .look.full .tag{font-size:11px}
+html body #panel .looks.cmp > .look:not(.full) small .ci{display:none}
+.bagTip.cardTip .look.full small .ci{font-style:normal}
+.bagTip.cardTip .look.full,.bagTip.cardTip .look.full :is(small,em,b){color:#fff6df!important;-webkit-text-fill-color:#fff6df}

@@ -1619,6 +1619,23 @@ function bagDrag(root) {
     };
   });
 }
+// 🃏 compact shop cards (pets / outfits / furniture): hold a card = its full details in a pop-up
+function cardHold(root) {
+  root.querySelectorAll('.looks.cmp > .look').forEach(c => {
+    c.addEventListener('touchmove', e => { if (c._held) e.preventDefault(); }, { passive: false });
+    c.addEventListener('pointerdown', e => {
+      if (e.button) return; const x0 = e.clientX, y0 = e.clientY; c._held = 0;
+      const t = setTimeout(() => { c._held = 1; FX.play('click'); bagTipOff();
+        const d = bagTipEl = document.createElement('div'); d.className = 'bagTip cardTip'; const k = c.cloneNode(true); k.classList.add('full'); k.querySelectorAll('button').forEach(b => b.remove());
+        const src = c.querySelectorAll('canvas'); k.querySelectorAll('canvas').forEach((cv, i) => { try { cv.getContext('2d').drawImage(src[i], 0, 0); } catch { } });
+        d.appendChild(k); document.body.appendChild(d); const r = c.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+        d.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = Math.max(6, r.top - h - 8 < 6 ? Math.min(innerHeight - h - 6, r.bottom + 8) : r.top - h - 8) + 'px'; }, 450);
+      const mv = e2 => { if (Math.hypot(e2.clientX - x0, e2.clientY - y0) > 10) clearTimeout(t); };
+      const up = () => { clearTimeout(t); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (c._held) { hamDragged = Date.now(); bagTipOff(); } c._held = 0; };   // the tap after a hold must not buy
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+  });
+}
 const LOCKS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_lock') || '[]'); } catch { return []; } })());
 const starFirst = (a, b) => (STARS.has(b[0]) ? 1 : 0) - (STARS.has(a[0]) ? 1 : 0);
 function folkGiftPanel(p) {
