@@ -5048,3 +5048,10 @@ html body.nlt:not(.farm) #dlg {
   html body.nlt:not(.farm) #panel .phone .phApp:active i{transform:none}
   html body.nlt:not(.farm) :is(#dlg,#dlgScene,#dlg .dlgPic,#dlg .dlgNext){animation:none!important}
 }
+/* 🐞 bug report 14 Dec (PC): two 💎 buttons top right → the landscape quick-nav row drops its 💎 while the 💎 top tile is on screen (☰ menu keeps all 5) */
+html body.nlt:has(#topupBtn:not(.hidden):not(.nbHide)) #navQ [data-nq=shop]{display:none}
+/* 🐞 bug report 14 Dec (PC): shop tab rows scroll sideways with a hidden scrollbar, so a mouse could never reach the last tabs (🟫 floor, 🧱 wall) → wrap them on mouse screens */
+@media (hover:hover) and (pointer:fine){#panel .ftabs{flex-wrap:wrap;overflow-x:visible}}
+/* 🐞 bug report 14 Dec (iPhone): a tall panel reached the status bar and ✖ sat under it → keep the panel below the notch/status bar (sheet never taller than the room left) */
+@media (orientation:portrait){#panel:not(.phMode):not(.bagMode):not(.bookMode){padding-top:calc(env(safe-area-inset-top) + 8px);box-sizing:border-box}#panel:not(.phMode):not(.bagMode):not(.bookMode) .sheet{max-height:min(90dvh,100%)}}
+@supports (zoom:.5){@media (orientation:portrait){#panel:not(.phMode):not(.bagMode):not(.bookMode) .sheet{max-height:min(104dvh,100%)}}}
