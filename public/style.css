@@ -5235,3 +5235,17 @@ html body #panel .gsRow .gsCard .gsIc{width:64px;height:64px;background:#1E1410}
 html body #panel .gsCard.gs-sup{background:#F5DCC8!important}
 html body #panel .gsCard.gs-sup .gsIc{background:#fff}
 html body #panel .gsCard .bd{position:absolute;top:-7px;right:10px;font-style:normal;min-width:20px;height:20px;line-height:20px;padding:0 6px;border-radius:10px;background:#E0403A;color:#fff;font-size:12px;font-weight:600}
+/* 💎 diamond shop: thick rims + shadows, sunburst rays round each icon (user ask 14 Dec) */
+html body #panel :is(.gsHero,button.gsCard){border-width:3px!important;border-color:#7A4A1E!important;box-shadow:0 4px 0 #7A4A1E,0 8px 14px rgba(60,35,15,.28)!important}
+html body #panel .gsHero{border-color:#2E1C45!important;box-shadow:0 4px 0 #2E1C45,0 8px 14px rgba(40,20,60,.35),inset 0 0 0 2px #C8954A!important}
+html body #panel button.gsCard:active{box-shadow:0 1px 0 #7A4A1E,0 3px 6px rgba(60,35,15,.25)!important}
+html body #panel :is(.gsHero,.gsCard){isolation:isolate}
+html body #panel .gsIc{position:relative;overflow:visible;border:3px solid #3A2410;box-shadow:0 3px 0 #3A2410,0 6px 10px rgba(0,0,0,.3)}
+html body #panel .gsIc img{border-radius:12px;position:relative;z-index:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+html body #panel .gsIc::before{content:'';position:absolute;z-index:-1;inset:-48%;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(240,150,20,.85) 0 8deg,rgba(240,150,20,0) 8deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 34%,transparent 71%);mask:radial-gradient(circle,#000 34%,transparent 71%);animation:gsRay 14s linear infinite}
+html body #panel .gsHero .gsIc::before{background:repeating-conic-gradient(from 0deg,rgba(150,225,255,.95) 0 8deg,rgba(150,225,255,0) 8deg 20deg)}
+html body #panel .gsCard.gs-sup .gsIc::before{background:repeating-conic-gradient(from 0deg,rgba(235,70,90,.8) 0 8deg,rgba(235,70,90,0) 8deg 20deg)}
+@keyframes gsRay{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){html body #panel .gsIc::before{animation:none}}
