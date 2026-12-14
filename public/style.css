@@ -5254,3 +5254,10 @@ html body:not(.farm) #panel#panel .sheet.sheet #panelX.x{margin-left:-999px!impo
 /* 💎 diamond shop icons: no white tile, the picture floats on its rays */
 html body #panel .gsIc,html body #panel .gsRow .gsCard .gsIc,html body #panel .gsCard.gs-sup .gsIc{background:none!important;border:0!important;box-shadow:none!important}
 html body #panel .gsIc img{border-radius:0;filter:drop-shadow(0 3px 0 rgba(58,36,16,.45)) drop-shadow(0 5px 6px rgba(0,0,0,.25))}
+/* 💎 rays fade softly into the card and never leave its frame (user ask 14 Dec) */
+html body #panel :is(.gsHero,button.gsCard){overflow:hidden!important}
+html body #panel .gsCard .bd{top:6px!important;right:8px!important}
+html body #panel .gsIc::before{inset:-38%!important;opacity:.75;
+  -webkit-mask:radial-gradient(circle,rgba(0,0,0,.95) 18%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.18) 54%,transparent 68%)!important;
+          mask:radial-gradient(circle,rgba(0,0,0,.95) 18%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.18) 54%,transparent 68%)!important}
+html body #panel .gsHero .gsIc::before{opacity:.6}
