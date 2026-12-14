@@ -5261,3 +5261,20 @@ html body #panel .gsIc::before{inset:-38%!important;opacity:.75;
   -webkit-mask:radial-gradient(circle,rgba(0,0,0,.95) 18%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.18) 54%,transparent 68%)!important;
           mask:radial-gradient(circle,rgba(0,0,0,.95) 18%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.18) 54%,transparent 68%)!important}
 html body #panel .gsHero .gsIc::before{opacity:.6}
+
+/* 🪪 profile card v2: name + ✏️, career : Lv, title on a ribbon, showcase ranks under the picture */
+html body #panel .prof.pf2{flex-wrap:nowrap!important;align-items:center;gap:8px!important}
+html body #panel .prof.pf2 > .pi{flex:1 1 auto!important;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.pf2 .pfNm{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--f-ui);font-size:19px;color:var(--c-ink,#492D18);max-width:100%}
+.pf2 .pfNm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px}
+html body #panel .pf2 .pfNm button.pfPen{flex:none;width:34px;height:34px;min-width:34px!important;min-height:34px!important;padding:0!important;border-radius:9px;font-size:16px!important;line-height:1}
+.pf2 .pfJob{font-weight:600;font-size:15px;color:#5a3a1c}
+.pf2 .pfRib{position:relative;margin:2px 14px;padding:4px 16px;min-width:60%;box-sizing:border-box;background:linear-gradient(#d8443a,#a82a22);border:2px solid #6e1a14;border-radius:4px;box-shadow:0 2px 0 #4a120c66;color:#fff6df;font-weight:600;font-size:14px;text-shadow:0 1px 1px #4a120c}
+.pf2 .pfRib::before,.pf2 .pfRib::after{content:'';position:absolute;top:5px;width:14px;height:100%;background:#8d231c;z-index:-1;border:2px solid #6e1a14}
+.pf2 .pfRib::before{left:-12px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
+.pf2 .pfRib::after{right:-12px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+.pf2 .pfRib{isolation:isolate}
+.pf2 .pfRib :is(span,b,small){color:inherit!important;-webkit-text-fill-color:currentColor;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.pf2 .pfBtns{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+html body #panel .pf2 .pfBtns button{flex:1 1 auto!important;min-height:36px!important;font-size:12px!important;padding:3px 8px!important}
+.pfRank{justify-content:center;margin:6px 0 8px}

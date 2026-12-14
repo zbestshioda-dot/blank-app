@@ -334,9 +334,10 @@ const FN = {
   godLedger(m) { ledgerRes = null; send({ t: 'god', op: 'ledger', login: m.login }); openPanel({ kind: 'ledger', admin: 1 }); },
   rename() {
     if (freeRn && me.name !== freeRn) freeRn = '';   // the free rename was used
-    const card = !freeRn && me.rnCard > 0, nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : card ? `ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี ${me.rnCard} ใบ)` : 'ชื่อใหม่ (2–16 ตัวอักษร)\nเปลี่ยนชื่อใช้ 💎100', freeRn ? '' : me.name || ''); if (nm == null) return;
+    const card = !freeRn && me.rnCard > 0;
+    if (!freeRn && !card && !confirm(`เปลี่ยนชื่อใช้ 💎100 (มี 💎${me.gemInf ? '∞' : me.gems || 0})\nยืนยันไหม?`)) return;
+    const nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : card ? `ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี ${me.rnCard} ใบ)` : 'ชื่อใหม่ (2–16 ตัวอักษร)\nเปลี่ยนชื่อใช้ 💎100', freeRn ? '' : me.name || ''); if (nm == null) return;
     if (nm.trim() === me.name) return;
-    if (!freeRn && !card && !confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎100 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
     send({ t: 'rename', name: nm });
   },
   godSus() { send({ t: 'god', op: 'suslist' }); },
