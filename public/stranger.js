@@ -46,7 +46,7 @@ function drawShaman(X, Y, t) {
 function crowdEnts(A, ents, vis) {
   const L = CROWD[A.id] || crowdMake(A), now0 = performance.now(), dt = Math.min(.1, (now0 - (CROWD['t' + A.id] || now0)) / 1000); CROWD['t' + A.id] = now0;
   for (const m of L) {
-    if (m.crowd && m.of !== 'alien' && m.of !== 'alien2') m.of = m.id.charCodeAt(m.id.length - 1) % 2 ? 'alien' : 'alien2';   // 👽 nameless townsfolk wear the green / purple alien suit (no aura: see drawPlayer)
+    if (m.crowd && !m.seller) continue;   // 👽 the nameless alien walkers were removed (user, 14 Dec); the park's balloon seller stays
     if (m.path) {
       if (m.wait > 0) m.wait -= dt;
       else { const [tx, ty] = m.path[m.i], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
