@@ -4655,10 +4655,10 @@ html body #hud #chatBox .cbHead button[data-ct]{padding:2px 6px!important;flex:n
 /* 🏡 NLT Cozy Pixel foundation (Phase 2, 13 Dec): cream parchment + wood rim + soft gold, CSS only, same layout. Off = remove body.nlt in index.html */
 html body.nlt{--nl-wood:#8B5A2B;--nl-woodDk:#5C3A1A;--nl-woodLt:#C08A50;--nl-cream:#FFF4DC;--nl-cream2:#F6E3BC;--nl-gold:#E8B040;--nl-goldDk:#A8741A;--nl-ink:#4A2E16;--nl-mut:#8A6440;--nl-qbg:rgba(74,46,22,.92)}
 /* cream boxes: status, clock, minimap, chat, toasts, ticker pill, key hint */
-html body.nlt:not(.x) #hud #card.v2 :is(.sInfo,#statusBox),html body.nlt:not(.x) #hud #mClock,html body.nlt:not(.x) #hud #miniWrap,html body.nlt:not(.x) #hud #chatBox#chatBox,html body.nlt:not(.x) #hud #ticker#ticker span,html body.nlt .toast,html body.nlt #keyHint{
+html body.nlt:not(.x) #hud #card.v2 :is(.sInfo,#statusBox),html body.nlt:not(.x) #hud #mClock,html body.nlt:not(.x) #hud #miniWrap,html body.nlt:not(.x) #hud #chatBox#chatBox,html body.nlt:not(.x) #hud #ticker#ticker > span,html body.nlt .toast,html body.nlt #keyHint{
   background:linear-gradient(var(--nl-cream),var(--nl-cream2))!important;border:3px solid var(--nl-woodDk)!important;border-radius:12px!important;
   box-shadow:inset 0 0 0 2px var(--nl-woodLt),inset 0 3px 0 2px #fff8,0 3px 0 var(--nl-woodDk),0 5px 8px rgba(60,35,15,.3)!important;color:var(--nl-ink)!important;text-shadow:none!important}
-html body.nlt:not(.x) #hud #card.v2 :is(.sInfo,#statusBox) :is(b,span,em,label,small,i,p):not(.chip):not(.tag):not(.chip *),html body.nlt #hud #mClock *,html body.nlt:not(.x) #hud #ticker#ticker span *,html body.nlt #hud #chatBox :is(#cbMsgs,.cbMsgs) *,html body.nlt .toast *{color:var(--nl-ink)!important;text-shadow:none!important}
+html body.nlt:not(.x) #hud #card.v2 :is(.sInfo,#statusBox) :is(b,span,em,label,small,i,p):not(.chip):not(.tag):not(.chip *),html body.nlt #hud #mClock *,html body.nlt:not(.x) #hud #ticker#ticker > span *,html body.nlt #hud #chatBox :is(#cbMsgs,.cbMsgs) *,html body.nlt .toast *{color:var(--nl-ink)!important;text-shadow:none!important}
 html body.nlt #hud #mClock #cDate,html body.nlt #hud #card.v2 #jxL,html body.nlt #hud #card.v2 #jxV{color:var(--nl-mut)!important}
 html body.nlt #hud #card.v2 .money,html body.nlt #hud #card.v2 .money *{color:var(--nl-goldDk)!important}
 html body.nlt #hud #chatBox #cbFold{color:var(--nl-ink)!important;background:var(--nl-cream2)!important;border-color:var(--nl-woodLt)!important}
@@ -4734,3 +4734,10 @@ html body.nlt #eyeBtn{background:radial-gradient(circle at 50% 35%,#fff,var(--nl
 /* 🪵 nlt 2D.1: the news ticker slides BEHIND the status card, top tiles and minimap (it ran over their top ~19px on wide screens); still in front of the town */
 html body.nlt:not(.x) #hud #ticker#ticker{z-index:-1!important}
 html body.nlt .phStat span{font-size:11px;letter-spacing:.5px}   /* 📶 🔋 in the phone's status bar: 9px → 11px (lots of room beside the clock) */
+/* 🪵 nlt 2F.3: short landscape → 👁️ steps left of the ride/rest/emoji column (it sat on them); a player-dragged eye keeps its spot (makeDrag writes left/top/right inline !important) */
+@media (orientation:landscape) and (max-height:520px){html body.nlt #eyeBtn{right:calc(70px + env(safe-area-inset-right))}}
+/* 🪵 nlt 2F.3: hide the job EXP number again (rule 1409 hid it; the warm theme turned it back on and it ran out of the status card). Label + bar stay */
+html body.nlt #hud #card.v2 #jx#jx em{display:none!important}
+/* 🪵 nlt 2F.4.1: the date under the clock was 7.5px and the box was a fixed half of the minimap, so long months (พฤศจิกายน) ran past its border. Box now fits its text (never narrower than before), date 9.5px. Farm HUD keeps its own clock (:not(.farm)) */
+html body.nlt:not(.farm) #hud #topRight #mClock{width:auto!important;min-width:50%!important}
+html body.nlt:not(.farm) #hud #topRight #mClock #cDate{font-size:9.5px!important}

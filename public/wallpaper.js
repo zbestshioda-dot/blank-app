@@ -109,9 +109,10 @@ function hamToggle(on) {
   on = on ?? el.classList.contains('hidden'); el.classList.toggle('hidden', !on); b.classList.toggle('on', on); if (!on) return; $('#navQ')?.classList.add('hidden');   // the landscape row steps aside at once (its placer re-checks every 0.7 s)
   const all = {}; for (const a of PH_MORE) all[a[0]] = [a[1], a[2]]; for (const a of PH_APPS) all[a[0]] = [HAM_IC[a[0]] || '📱', a[1]];
   const sup = { 'สนับสนุน': { fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'สมุดปลา': { fn: 'open', kind: 'phone', set: { tab: 'fish' } } };   // phone tabs: open the phone on that tab
+  // ⚙️ is not repeated in the grid: the quick-nav strip above already has it (HAM keeps it, so the phone and farm HUD are unchanged)
   const tbx = [...document.querySelectorAll('#topBar > .tile')].filter(t => t.id !== 'evBtn' && t.id !== 'passBtn' && !t.classList.contains('hidden') && !t.classList.contains('nbHide'))   // ⭐ the event tiles (7 days, news, bus 99, festival) live here now
     .map(t => `<button data-n="${esc(t.querySelector('i')?.textContent || '')}" data-h="${esc(JSON.stringify({ fn: 'tbTile', id: t.id }))}"><i>${{ ev7Btn: '🎁', paperBtn: '📰', busBtn: '🚌', lkBtn: '🏮' }[t.id] || t.querySelector('b')?.textContent || ''}</i><span>${esc(t.querySelector('i')?.textContent || '')}</span></button>`).join('');
-  el.innerHTML = navQHtml() + tbx + hamOrder().filter(n => all[n]).map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i><span>${n}</span></button>`).join('')
+  el.innerHTML = navQHtml() + tbx + hamOrder().filter(n => all[n] && n !== 'ตั้งค่า').map(n => `<button data-n="${esc(n)}" data-h="${esc(JSON.stringify(sup[n] || all[n][1]))}"><i>${all[n][0]}</i><span>${n}</span></button>`).join('')
     + `<div class="hamTip">✋ แตะค้างแล้วลาก เพื่อจัดเอง${hamSaved() ? ' · <u data-hreset="1">คืนค่าเดิม</u>' : ''}</div>`;
   hamDragInit(el);
   const r = b.getBoundingClientRect(); el.style.top = r.top + 'px'; el.style.right = Math.max(6, innerWidth - r.left + 6) + 'px';
