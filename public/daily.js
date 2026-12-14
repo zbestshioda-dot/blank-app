@@ -236,13 +236,43 @@ function eggFx(m) {
     FX.play('levelup'); for (let i = 0; i < 6; i++) setTimeout(() => { FX.burst(x + (Math.random() - .5) * 2, y - .8, `hsl(${i * 60},95%,65%)`, 26); FX.ring(x, y, `hsl(${i * 60 + 30},95%,70%)`, 1100, 2.6); }, i * 200);
   }
 }
-function talkToTown(o) {
+// Optional town vignettes. Remember only the latest scene per resident in this session.
+const townNotes = new Map();
+function townNote(o, fd) {
+  const dt = me.date, h = hourNow();
+  const slot = h < 6 || h >= 18 ? 2 : h < 12 ? 0 : 1;
+  const key = [dt?.year, dt?.month, dt?.day, slot, wd?.ev?.id].join('/');
+  const show = (lines, choices) => dialog({ name: o.name, face: o.face, npc: o.id, lines, choices });
+  const back = { label: tr('กลับไปคุยกัน'), fn: () => talkToTown(o, true) };
+  const last = townNotes.get(o.fid);
+  if (last?.key === key) return show([tr(last.ending)], [back]);
+  const plans = ['เช้านี้ช่วยกันติดธงหน้าตลาด', 'บ่ายนี้กำลังจัดโต๊ะงานชุมชน', 'คืนนี้ช่วยกันเก็บโคมที่ลานเมือง'];
+  const lines = [tr(plans[slot])];
+  if (fd?.doing && fd.lv >= 1) lines.unshift(tr(fd.doing));
+  const friend = fd?.rel?.find(r => r.w && r.n && r.d);
+  if (friend && fd.lv >= 2) lines.push(tr('คนที่อยากชวนมาด้วย') + ' · ' + tr(friend.n) + ' · ' + tr(friend.d));
+  const rain = wd?.ev?.id === 'rain';
+  const scene = rain ? 0 : fd?.today ? 1 : 2 + Math.floor(Math.random() * 2);
+  const [question, ...options] = [
+    ['ฝนลงเม็ดแล้ว กระดาษคำอวยพรจะเปียกหมด ทำไงดี?', ['ย้ายไปใต้ชายคา', 'เสียงฝนบนหลังคาเข้าจังหวะกับเพลงพอดีเลย'], ['พับเป็นเรือ', 'เรือคำอวยพรลอยเต็มอ่าง เด็ก ๆ ยิ้มกันใหญ่']],
+    ['วันเกิดปีนี้อยากแบ่งเค้กให้คนที่ยังทำงานอยู่ เริ่มที่ไหนดี?', ['แวะร้านสะดวกซื้อ', 'พนักงานกะดึกปักเทียนให้ด้วยนะ'], ['ไปที่โรงพยาบาล', 'พยาบาลแบ่งเค้กชิ้นสุดท้ายให้คนเฝ้าไข้']],
+    ['มีโปสการ์ดไม่มีชื่ออยู่ในกล่องรับคำอวยพร จะทำยังไงดี?', ['อ่านให้ทุกคนฟัง', 'เจ้าของลายมือยกมือขึ้นตอนเราอ่านถึงคำว่าคิดถึง'], ['แขวนไว้ข้างโคม', 'มีคนมาเขียนตอบใต้แสงโคมว่า ยินดีต้อนรับกลับบ้าน']],
+    ['วงดนตรีขาดมือกลอง ช่วยคิดหน่อยสิ', ['ชวนคนดูปรบมือ', 'ทั้งลานปรบมือพร้อมกันจนวงขอเล่นอีกเพลง'], ['ลองเคาะถังสี', 'ถังใบเล็กเสียงใส ใบใหญ่เสียงทุ้ม ได้วงใหม่เลย']]
+  ][scene];
+  show([...lines, tr(question)], [...options.map(([label, ending]) => ({
+    label: tr(label), fn: () => {
+      townNotes.set(o.fid, { key, ending });
+      show([tr(ending), tr(fd?.lv >= 3 ? 'ดีใจที่มีเพื่อนสนิทอย่างเธออยู่ด้วย' : 'ขอบคุณที่มาช่วยงานนะ')], [back]);
+    }
+  })), back]);
+}
+function talkToTown(o, resume = false) {
   if (o.umb) {   // ☂️ the umbrella man in the square (only while it rains)
     const has = (me?.inv?.umbrella || 0) > 0;
     return dialog({ name: o.name, face: null, npc: o.id, lines: has ? ['ฝนตกหนักเลยนะ', 'อ้าว มีร่มแล้วนี่! ร่มลุงใช่ไหม สีสวยใช่ไหมล่ะ', 'ไม่เปียกไม่เป็นหวัด ลุงชัยดีใจ ☂️'] : ['ร่มจ้า ร่ม! ฝนมาแล้ว ลุงชัยก็มา! ☂️', 'ลุงขายร่มมาสามสิบปี ไม่เคยเปียกสักวัน... เพราะลุงมีร่มไง ฮ่าๆ', `คันละ ${money(o.umb)} ซื้อครั้งเดียวใช้ได้ตลอด`, 'เก็บไว้ในกระเป๋า ฝนตกตอนอยู่ข้างนอกจะกางให้เอง'],
       choices: [...['🔴 แดง', '🔵 น้ำเงิน', '🟡 เหลือง', '🟢 เขียว', '🟣 ม่วง', '🟠 ส้ม'].map((l, c) => has ? { label: `🎨 เปลี่ยนเป็น${l.slice(2)}${me.umbc === c ? ' ✓' : ''}`, cls: me.umbc === c ? 'primary' : '', fn: () => { send({ t: 'umbcol', c }); dialogClose(); } } : { label: `☂️ ร่ม${l} ${money(o.umb)}`, cls: 'primary', fn: () => { send({ t: 'umbbuy', c }); dialogClose(); } }), { label: '👋 ลาก่อน', fn: dialogClose }] });   // 🎨 pick the umbrella's colour (change it free later)
   }
-  send({ t: 'npctalk', id: o.id });
+  if (!resume) send({ t: 'npctalk', id: o.id });
   const info = { label: '👤 ดูข้อมูล', fn: () => { dialogClose(); openPanel({ kind: 'player', pid: o.id }); } }, bye = { label: '👋 ลาก่อน', fn: dialogClose };
   const fd = o.fid && FOLKS?.find(f => f.id === o.fid);
   if (o.fid) {   // 💞 the townsfolk remember you: the greeting warms up with your friendship, a gift once a day
@@ -257,7 +287,7 @@ function talkToTown(o) {
     const req = rq && !rq.done ? [{ label: have >= rq.n ? `📦 ส่ง ${G.items[rq.item]?.icon || ''} x${rq.n}` : `📋 ยังมี ${have}/${rq.n}`, cls: have >= rq.n ? 'good' : '', fn: () => { if (have >= rq.n) { send({ t: 'folkdo', id: o.id, fid: o.fid }); dialogClose(); } } }] : [];
     const gift = { label: fd?.gave ? '🎁 ให้ของแล้ววันนี้' : '🎁 ให้ของขวัญ', cls: fd?.gave ? '' : 'primary', fn: () => { dialogClose(); if (!fd?.gave) openPanel({ kind: 'folkgift', npc: o.id, fid: o.fid }); } };
     if (LOVEV.id === o.fid) extra.unshift(LOVEV.dated ? 'วันนี้สนุกมากเลย คิดถึงนะ 💕' : 'มาหาแล้ว! วันนี้ว่างไหม ไปเที่ยวกันเถอะ 💕');
-    return dialog({ name: o.name, face: o.face || null, npc: o.id, instant: true, lines: [hi, ...extra, ...t], choices: [...storyChoices(o), ...req, gift, ...loveChoices(o, fd), { label: '💞 ชาวเมือง', fn: () => { dialogClose(); FN.openFolks(); } }, { label: '💬 คุยต่อ', fn: () => talkToTown(o) }, bye] });
+    return dialog({ name: o.name, face: o.face || null, npc: o.id, instant: true, lines: [hi, ...extra, ...t], choices: [...storyChoices(o), ...req, gift, ...loveChoices(o, fd), { label: tr('เรื่องเล่าลานเมือง'), fn: () => townNote(o, fd) }, { label: '💞 ชาวเมือง', fn: () => { dialogClose(); FN.openFolks(); } }, { label: '💬 คุยต่อ', fn: () => talkToTown(o) }, bye] });
   }
   if (/^mprang/.test(o.face)) {   // น้องมะปราง changes expression as she talks
     const q = me.quests?.list.find(x => x.type === 'trade');

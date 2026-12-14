@@ -281,13 +281,13 @@ function renderPanel(p) {
         ${cur ? misBox() : me.mis ? '<div class="jobbox">มีภารกิจอื่นค้างอยู่ ทำให้เสร็จก่อน</div>' : wait ? `<div class="jobbox">⏳ เคสถัดไปจะเข้ามาในอีก <b>${wait}</b> วินาที</div>` : B('🚑 รับเคสฉุกเฉิน', { t: 'act', st, a: 'start' }, 'primary big')}`;
     }
     case 'office': {
-      const l = Math.min(me.career === 'office' ? me.lv : 1, G.titles.length), wage = G.wages[l - 1];
+      const l = Math.min(me.career === 'office' ? me.lv : 1, G.titles.length);
       const o = me.office, today = dayNow();
       let status = '';
       if (job('office')) {
         const state = o && o.day === today ? (o.closed === today ? '✅ เลิกงานแล้ว' : `🟢 ทำงานอยู่ · ส่งไปแล้ว ${o.n || 0} งาน`) : '⚪ ยังไม่ได้เริ่มงานวันนี้';
-        status = `<div class="item" style="display:block">ตำแหน่ง <b>${G.titles[l - 1]}</b> · ค่าส่งเอกสาร <b>~${money(Math.round(wage * .3))}–${money(Math.round(wage * .95))}</b>/งาน (ยิ่งไกลยิ่งได้มาก)<br>วันนี้: ${state}</div>
-          ${me.docjob ? `<div class="jobbox ok">📄 กำลังส่งเอกสารไปที่ <b>${esc(STN(me.docjob.dest)?.label || '')}</b> · ค่าส่ง ~${money(me.docjob.pay)}${B('📍 นำทาง', { fn: 'guide', key: me.docjob.dest }, 'good')}</div>` : B('📄 รับงานส่งเอกสาร', { t: 'act', st, a: 'job' }, 'primary big')}
+        status = `<div class="item" style="display:block">ตำแหน่ง <b>${G.titles[l - 1]}</b> · ${me.docjob ? tr('ค่าจ้างตามใบงาน') + ' <b>' + money(me.docjob.pay) + '</b>' : tr('ค่าส่งขึ้นกับระยะทาง ดูยอดเมื่อรับงาน')}<br>วันนี้: ${state}</div>
+          ${me.docjob ? `<div class="jobbox ok">📄 กำลังส่งเอกสารไปที่ <b>${esc(STN(me.docjob.dest)?.label || '')}</b> · ค่าส่ง ${money(me.docjob.pay)}${B('📍 นำทาง', { fn: 'guide', key: me.docjob.dest }, 'good')}</div>` : B('📄 รับงานส่งเอกสาร', { t: 'act', st, a: 'job' }, 'primary big')}
           <div class="sub" style="margin-top:8px">📄 รับซองเอกสารที่นี่ เดินไปส่งให้ถึงหน้าอาคารปลายทาง ได้เงินทันที (ไกลได้มาก) แล้วกลับมารับงานต่อ · เวลางาน ${hhmm(G.shift.start)}–${hhmm(G.shift.end)} เริ่มเมื่อไหร่ก็ได้ ไม่มีมาสาย · โอทีต่อได้ถึง ${hhmm(G.shift.ot)} (ค่าส่ง x${G.shift.otMul})</div>
           ${jgBox('type', 'นั่งโต๊ะคอม พิมพ์เอกสารตามต้นแบบให้ตรงทุกตัวอักษร 12 บรรทัด')}
           ${B('📦 ลาออก', { fn: 'resignAsk' }, 'warn')}`;
@@ -723,6 +723,7 @@ function renderPanel(p) {
       const rows = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || me.career === id)).map(([id, c]) => {
         const where = STN(c.where), stf = STAFF.find(x => x.career === id && !x.keeper);
         const miss = (c.need || []).filter(l => !licOk(l)).map(l => G.licenses[l].name + (licExp(l) ? ' (หมดอายุ)' : ''));
+        if (p.licensedOnly && miss.length) return '';
         return itemRowRaw(c.icon, `${c.name}${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}`, `สมัคร: คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${where?.label || '-'}${miss.length ? ` · <span style="color:var(--bad)">ต้องมี ${miss.join(', ')}</span>` : ''}<details class="jd"><summary>ดูรายละเอียด</summary>${c.desc}</details>`, B('🚶 เดินไปสมัคร', { fn: 'guide', key: stf ? stf.st : c.where }, 'good'));
       }).join('');
       const starter = `<div class="jobbox">💡 <b>เพิ่งเริ่มเล่น ยังไม่มีเงิน?</b> ไปซื้อเบ็ด ${money(G.fishing.rod)} กับน้าเล็กที่สมาคมประมง แล้ว<b>ตกปลาขาย</b> ทำได้ทุกคนทุกเวลาไม่ต้องสมัครงาน ${me.rod ? '' : B('🎣 ไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'good')}</div>`;
@@ -730,7 +731,7 @@ function renderPanel(p) {
         <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%${me.jx.tool ? ` · 🛠️ อุปกรณ์ +${me.jx.tool}%` : ''}${me.jx.pet ? ` · 🐾 สัตว์เลี้ยง +${me.jx.pet}%` : ''}</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
         ${me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ สมัครงานใหม่ได้ในอีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : ''}
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
-        ${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div><div class="list">${rows}</div>`;
+        ${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div>${B(tr(p.licensedOnly ? 'ดูทุกอาชีพ' : 'เฉพาะงานที่มีใบอนุญาตครบ'), { fn: 'open', kind: 'career', set: { soc: p.soc, licensedOnly: !p.licensedOnly } })}<div class="list">${rows}</div>`;
     }
     case 'toolshop': return gearHtml(st, 'tool');
     case 'toolshop_old': {
@@ -1176,12 +1177,16 @@ function renderPanel(p) {
       const canMod = !!(me.mod || me.admin);
       const byN = canMod ? new Map([...P.values()].filter(x => !x.npc).map(x => [x.name, x])) : null;
       const fr = (me.friends || []).slice().sort((a, b) => (b.fav || 0) - (a.fav || 0) || b.on - a.on || (b.lastOff || 0) - (a.lastOff || 0));
-      const rows = fr.map(f => { const po = f.on && canMod ? byN.get(f.n) : null; return itemRowRaw(f.on ? (f.afk ? '🌙' : '🟢') : '⚪', `${f.fav ? '⭐ ' : ''}${esc(f.n)}`, f.on ? `${f.afk ? 'ไม่อยู่หน้าจอ · ' : 'ออนไลน์ · '}${esc(f.where)}` : friendSeenTxt(f.lastOff), f.on ? `<div class="col2">${B('📞 โทร', { t: 'call', phone: f.p }, 'good', !!call)}${po ? B('👤 โปรไฟล์', { fn: 'modProf', pid: po.id }) : ''}${f.home === 1 ? B('🏡 ไปเที่ยวบ้าน', { t: 'visit', p: f.p }) : f.home === 2 ? '<small>มีบ้าน · เขายังไม่ได้บันทึกเบอร์คุณ</small>' : ''}</div>` : ''); }).join('');
-      const others = [...P.values()].filter(x => !x.npc && x.id !== myId && !fr.some(f => f.n === x.name));
+      const rows = fr.filter(f => !p.availableOnly || (f.on && !f.afk)).map(f => { const po = f.on && canMod ? byN.get(f.n) : null; return itemRowRaw(f.on ? (f.afk ? '🌙' : '🟢') : '⚪', `${f.fav ? '⭐ ' : ''}${esc(f.n)}`, f.on ? `${f.afk ? 'ไม่อยู่หน้าจอ · ' : 'ออนไลน์ · '}${esc(f.where)}` : friendSeenTxt(f.lastOff), f.on ? `<div class="col2">${B('📞 โทร', { t: 'call', phone: f.p }, 'good', !!call)}${po ? B('👤 โปรไฟล์', { fn: 'modProf', pid: po.id }) : ''}${f.home === 1 ? B('🏡 ไปเที่ยวบ้าน', { t: 'visit', p: f.p }) : f.home === 2 ? '<small>มีบ้าน · เขายังไม่ได้บันทึกเบอร์คุณ</small>' : ''}</div>` : ''); }).join('');
+      const names = new Set(fr.map(f => f.n));
+      const others = [...P.values()].filter(x => !x.npc && x.id !== myId && !names.has(x.name));
       const orow = others.map(x => itemRowRaw(x.afk ? '🌙' : '🟢', `${x.adm ? '👑 ' : ''}${esc(x.name)} <span class="tag">${CAREER_ICON(x.c)} ${G.careers[x.c]?.name || ''}</span>`, `${AREA[areaOf(x.x, x.y)?.id]?.name || areaOf(x.x, x.y)?.label || ''}${x.afk ? ' · ไม่อยู่หน้าจอ' : ''}`, canMod ? B('👤 โปรไฟล์', { fn: 'modProf', pid: x.id }) : '')).join('');
       const onN = fr.filter(f => f.on).length;
+      const goal = COOPV && !COOPV.done ? `<div class="jobbox">🤝 ${tr('เป้าหมายร่วมของเมือง')} · ${esc(tr(COOPV.name))} ${COOPV.got}/${COOPV.n}
+        <div class="sub">${tr('อีกเท่าไรถึงขั้นต่ำส่วนตัว')} · ${Math.max(0, COOPV.min - COOPV.me)} ${esc(tr(COOPV.unit))}</div></div>` : '';
       return `<h2>👥 เพื่อน</h2><div class="sub">เพื่อนออนไลน์ ${onN}/${fr.length} คน · เพิ่มเพื่อนได้โดยกด 💬 คุย กับเขาแล้ว "📱 ขอเบอร์"</div>
-        <div class="list">${rows || '<div class="sub">ยังไม่มีเพื่อนในรายชื่อ</div>'}</div>
+        ${goal}${B(tr(p.availableOnly ? 'ดูเพื่อนทั้งหมด' : 'เฉพาะเพื่อนออนไลน์ที่ไม่ AFK'), { fn: 'open', kind: 'friends', set: { soc: p.soc, availableOnly: !p.availableOnly } })}
+        <div class="list">${rows || '<div class="sub">' + tr(p.availableOnly ? 'ไม่มีเพื่อนที่พร้อมตอนนี้' : 'ยังไม่มีเพื่อนในรายชื่อ') + '</div>'}</div>
         <div class="secT">🌐 ผู้เล่นอื่นที่ออนไลน์ตอนนี้ (${others.length})</div><div class="list">${orow || '<div class="sub">ไม่มี</div>'}</div>`;
     }
     case 'bug':

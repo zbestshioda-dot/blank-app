@@ -18,7 +18,9 @@ function gPartyBox(g) {
 }
 const GDU = { sit: ['🛋️', 'นั่งพัก'], sleep: ['🛏️', 'นอนพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'], game: ['🕹️', 'เล่นเกม (ฟรี · ได้แต้มแก๊ง)'], plan: ['🗺️', 'ดูแผนชิงย่าน'], board: ['📌', 'บอร์ดประกาศแก๊ง'], mail: ['📮', 'ส่งจดหมายถึงทั้งแก๊ง'], store: ['📦', 'เปิดโกดังแก๊ง'] };
 const gdSpr = k => { const b = k.split('#')[0] === 'gw01' ? 'gi34' : k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
+let trayLocal = false;
 function startPick() {
+  trayLocal = false;
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (ghqHere()) { if (!window.__gdc) send({ t: 'gang', op: 'gdcat' }); closePanel(); picking = true; decoBack = true; placeMode(true);
     $('#placeBar').innerHTML = `<b>✋ จัดฐานแก๊ง</b><small>ลากของ = ย้าย · แตะของ = เลือก (กลับด้าน/เก็บ) · ของใหม่: ลากขึ้นจากแถบคลัง</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
@@ -51,13 +53,15 @@ function decoTray() {
     groups.clear(); for (const [b, ks] of list) groups.set(b, ks); el.classList.remove('hidden'); if (trayTouch || el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html; return trayBind(el); }
   for (const k of new Set(me.furniture || [])) { const f = G.shop.furniture[fbase(k)]; if (!f || furnPos(h, k) || (f.tile && !yard)) continue; const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
   const fits = b => (G.shop.furniture[b].cat === 'garden') === yard;
-  const list = [...groups].sort((a, b) => fits(b[0]) - fits(a[0]));
-  const html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 คลัง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
-    : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่ร้านเฟอร์นิเจอร์</span>');
+  const list = [...groups].filter(([b]) => !trayLocal || fits(b)).sort((a, b) => fits(b[0]) - fits(a[0]));
+  const html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><button class="dtA dtFilter">📦<small>${tr(trayLocal ? 'ดูทั้งหมด' : yard ? 'เฉพาะสวน' : 'เฉพาะบ้าน')}</small></button>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
+    : trayLocal ? `<span class="dte">${tr('ไม่มีของในหมวดนี้')}</span>` : '<span class="dte">ของในคลังวางหมดแล้ว · ซื้อเพิ่มที่ร้านเฟอร์นิเจอร์</span>');
   el.classList.remove('hidden'); if (trayTouch || el.innerHTML && el.dataset.h === html) return;   // same list, or a finger on it: keep it (and its scroll)
   el.dataset.h = html; el.innerHTML = html; trayBind(el);
 }
 function trayBind(el) {
+  const filter = el.querySelector('.dtFilter');
+  if (filter) filter.onclick = () => { trayLocal = !trayLocal; decoTray(); el.scrollLeft = 0; };
   bindSpr(el); el.querySelector('.dtDone').onclick = () => { FX.play('click'); endPick(); };
   // swipe sideways = scroll the tray; drag up (or tap) = pick the piece up
   el.querySelectorAll('.dtc').forEach(c => c.onpointerdown = e => {

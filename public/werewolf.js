@@ -509,6 +509,18 @@ function drawPlayer(p, X, Y, t) {
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
   if (!fo?.high && !fo?.swim) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); sunShadow(px, py, TS * 1.5, rx); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
+  // A short heel mark behind each stride. Running leaves a longer trail.
+  if (moving && p.id === myId && !p.fl && !fo && !RV && !pose && !ECO && !FX_LOW && !townMotion.matches && drawArea?.id === 'town') {
+    const phase = p.walk / 2.8, side = Math.floor(phase) % 2 ? 1 : -1;
+    const reach = (running ? .56 : .34) * TS, offset = side * TS * .12;
+    ctx.save();
+    ctx.globalAlpha *= .38 * (1 - phase % 1);
+    ctx.fillStyle = wd?.ev?.id === 'rain' ? '#dbf6ff' : '#775235';
+    ctx.beginPath();
+    ctx.ellipse(px - cx * reach - cy * offset, py - cy * reach + cx * offset, TS * .11, TS * .055, ang, 0, 7);
+    ctx.fill();
+    ctx.restore();
+  }
   if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, performance.now(), RV ? (view === 'side' ? 1.25 : .8) : 0);   // 🏛️ the elected mayor: gold ring + gold flames
   const fk = fo && fo.s.k, fcol = fo && (fo.car || RIDE_COL[(+String(p.fn).split(':')[1] || 0) % RIDE_COL.length]);
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);

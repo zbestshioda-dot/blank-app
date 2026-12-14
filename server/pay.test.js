@@ -43,12 +43,12 @@ async function stop() {
 const WATCHDOG = setTimeout(() => { console.log('FAIL (timeout): pay test took over 4 min\n' + log.split('\n').slice(-15).join('\n')); try { srv?.kill('SIGKILL'); } catch { } process.exit(1); }, 240000);
 WATCHDOG.unref();
 process.on('exit', () => { try { if (srv && srv.exitCode === null) srv.kill('SIGKILL'); } catch { } });
-function join(name) {
+function join(name, cname = name) {
   return new Promise((res, rej) => {
     const w = new WS(`ws://localhost:${PORT}/ws`, { headers: { Origin: `http://localhost:${PORT}` } }); w.got = [];
-    const go = c => w.send(JSON.stringify({ t: 'login', name, pin: '1234', create: c, cname: name, gender: 'm', shirt: 0 }));
+    const go = c => w.send(JSON.stringify({ t: 'login', name, pin: '1234', create: c, cname, gender: 'm', shirt: 0 }));
     w.on('open', () => go(0)); w.on('error', rej);
-    w.on('message', d => { const m = JSON.parse(d); w.got.push(m); if (m.t === 'newchar') go(1); if (m.t === 'init') w.id = m.id; if (m.t === 'me' && !w.ok) { w.ok = 1; res(w); } });
+    w.on('message', d => { const m = JSON.parse(d); w.got.push(m); if (m.t === 'loginfail') { w.close(); return rej(new Error(m.msg)); } if (m.t === 'newchar') go(1); if (m.t === 'init') w.id = m.id; if (m.t === 'me' && !w.ok) { w.ok = 1; res(w); } });
   });
 }
 const send = (w, m) => w.send(JSON.stringify(m));
@@ -152,7 +152,7 @@ const Q = s => 'QR-TEST-0000000000-' + s;   // the game wants 20+ printable char
     });
     await T('restart: sending the paid slip again gives nothing more', async () => { await pay(A, refPass, Q('A')); assert.equal((await view(A)).gems, gA); });
     await T('restore: /restore puts one player back to the day\'s copy, /restore undo reverts it', async () => {
-      const adm = await join('adm1');
+      const adm = await join('adm1', 'MapleTree');   // Admin logins are reserved display names.
       await pay(B2, await buy(B2, 'p1000'), slip(Q('B9'), 229)); const after = (await view(B2)).gems; assert.ok(after >= gB + 1000, `gems ${after}`);   // + 👑 VIP tier rewards
       send(adm, { t: 'chat', text: '/restore payb1 2026-12-02' }); await sleep(1500);
       let b = await join('payb1'); const restored = (await view(b)).gems; b.close();

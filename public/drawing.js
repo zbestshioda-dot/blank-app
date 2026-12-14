@@ -5,8 +5,30 @@ const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 1
 // 📏 renderer profiler (tools/play.js --bench): off unless a bench turns it on. pfm('x') charges the time since the last
 // mark to 'x'; with PF.flush the canvas is read back first, so the drawing really happens inside the step it belongs to.
 const NOFX = true;   // 🚫 turn back on = false (fog/sky/lights/rain/smoke/clouds/shafts/glows)
+const townMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const PF = { on: false, flush: true, t: {}, n: 0, last: 0 };
 const pfm = k => { if (!PF.on) return; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); const n = performance.now(); PF.t[k] = (PF.t[k] || 0) + n - PF.last; PF.last = n; };
+// A small tiled doorstep within the existing entrance marker. No extra light pass.
+function townStep(x, y, night, wet) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(TS, TS);
+  ctx.fillStyle = wet ? '#536e80' : '#94644a';
+  ctx.fillRect(-.54, -.22, 1.08, .41);
+  ctx.fillStyle = wet ? '#b6d4dc' : '#f2cea0';
+  for (let i = -1; i <= 1; i++) ctx.fillRect(.35 * i - .16, -.18, .32, .29);
+  if (night > .1) {
+    ctx.globalAlpha *= Math.min(1, night * 2);
+    ctx.fillStyle = '#ffba49';
+    ctx.fillRect(-.5, -.18, 1, .1);
+  }
+  if (wet) {
+    ctx.fillStyle = '#e5faff';
+    ctx.fillRect(-.39, .04, .19, .04);
+    ctx.fillRect(.06, -.03, .32, .04);
+  }
+  ctx.restore();
+}
 function draw(t) {
   if (PF.on) { PF.n++; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); PF.last = performance.now(); }
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
@@ -62,6 +84,7 @@ function draw(t) {
     if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
       if (s.type === 'door' && s.house === undefined && !isOpen(s.bld)) { ctx.strokeStyle = 'rgba(150,150,160,.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); continue; }   // closed for the night: a grey ring, so the door can still be found
+      if (!ECO && !FX_LOW && A?.id === 'town' && s.type === 'door' && s.house === undefined) townStep(px, py, night, wd?.ev?.id === 'rain');
       const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
       doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a, hh }]);   // the column is sorted with buildings/people so a wall can't hide it
       ctx.fillStyle = `rgba(255,60,110,${a * .35})`; ctx.strokeStyle = `rgba(255,90,130,${Math.min(1, a)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke(); continue;
@@ -151,6 +174,8 @@ function draw(t) {
   if (!myRoom && !ECO) drawCastShadows(ents, X, Y, night);
   pfm('shadows');
   drawZDecals(X, Y, t, A);
+  const stillTrees = ECO || FX_LOW || townMotion.matches;
+  const wind = stillTrees || myRoom ? 0 : gust();
   NAMEQ = [];
   try {
   for (const [, k, e] of ents) {
@@ -159,7 +184,8 @@ function draw(t) {
     else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
     else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1);if (e.txt) { ctx.save(); ctx.font = `bold ${Math.round(TS * .26)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       e.txt.split('|').forEach((l, i, ls) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * .32) * TS + Y)); ctx.restore(); } }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
-    else if (k === 2) { const tr = e, gu = gust(), sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
+    else if (k === 2 && stillTrees) spr(e[2], e[0] + .5, e[1] + 1.05, X, Y);
+    else if (k === 2) { const tr = e, gu = wind, sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
       else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
@@ -215,10 +241,12 @@ function draw(t) {
   FX.draw(ctx, X, Y, TS); drawFw(X, Y);
   drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags();
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
-    const m = P.get(myId), pts = [[m.rx, m.ry], ...autoPath.pts];
-    ctx.save(); ctx.setLineDash([TS * .14, TS * .14]); ctx.lineDashOffset = -t / 40; ctx.lineWidth = Math.max(3, TS * .08); ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(255,201,77,.9)'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x * TS + X, y * TS + Y) : ctx.moveTo(x * TS + X, y * TS + Y)); ctx.stroke(); ctx.setLineDash([]);
-    const [gx, gy] = autoPath.goal, pr = 1 + Math.sin(t / 160) * .12;
+    const m = P.get(myId);
+    ctx.save(); ctx.setLineDash([TS * .14, TS * .14]); ctx.lineDashOffset = townMotion.matches ? 0 : -t / 40; ctx.lineWidth = Math.max(3, TS * .08); ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,201,77,.9)'; ctx.beginPath(); ctx.moveTo(m.rx * TS + X, m.ry * TS + Y);
+    for (const point of autoPath.pts) ctx.lineTo(point[0] * TS + X, point[1] * TS + Y);
+    ctx.stroke(); ctx.setLineDash([]);
+    const [gx, gy] = autoPath.goal, pr = townMotion.matches ? 1 : 1 + Math.sin(t / 160) * .12;
     ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(gx * TS + X, gy * TS + Y, TS * .32 * pr, TS * .16 * pr, 0, 0, 7); ctx.stroke(); ctx.restore();
   }
   if (myRoom) drawRoomLabels(myRoom, X, Y, t);

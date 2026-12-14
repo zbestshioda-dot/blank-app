@@ -1,14 +1,12 @@
 # NewLifeTown 2026-12-14 UTC
-- Repo zbestshioda-dot/blank-app, local main f1831d8. Read AGENTS.md and docs/CURRENT_STATUS.md.
-- Release 3A.4–3A.6 including docs and skills approved for main. Verify Actions and live NEWS 2026-12-14townpanels.
-- npm test passed 89 files excluding payment. See CURRENT_STATUS for partial layout coverage.
-- Node mock checks passed for quantity 1–10, totals, selection reset and daily/weekly completion. Six tr() labels returned English.
-- 60/60 Node shop cases passed with bank=0, two mock prices, qty 1–10, cash ±1 or exact, selection reset and buy payload. No transaction.
-- Approved cstore buy qty 2–10 fix in panels.js. Node vs takeCard 0/60 mismatches, cash-only and other panel controls passed. Server unchanged.
-- Weekly EN output uses {0} for progress. NewLifeTown-3A4-check.cjs (separate file, run from repo root) passed 180 shop cases and 60 exact label checks including 0/3–3/3.
-- 3A.5 approved own profile CSS only, local. Static checks passed (NewLifeTown-3A5-check.cjs with postcss@8). Next 3A.6 verify zoom, frames, touch, Thai/English and overflow when authorized.
-- 3A.6 Node selectors 40 and bag widths 7 passed. Town + temple ground and temple FX local. NewLifeTown-town-temple-check.cjs with @napi-rs/canvas passed. Device FPS pending.
-- Pending explicit browser request for 13 EN layouts, mixed labels at runtime, sticky dock and touch controls.
-- No browser tools, screenshots or mockup inspection unless explicitly requested. Keep output brief.
-- Rollback base f1831d8. Future pushes, releases and rollbacks require fresh authorization.
-- Dependencies in /tmp/nltdeps/node_modules via NODE_PATH. Use disposable data only.
+- Read AGENTS.md and docs/CURRENT_STATUS.md. Local main and origin/main 9981982.
+- 3A.7 Actions #921 successful. Live NEWS 2026-12-14townpanels byte-identical to main via HTTP.
+- 3B–7 local only. Phone, NPC dialogue and motion in public/style.css and public/wallpaper.js.
+- Node 22.21.1 npm test passed 91 files including phone_ui and town_ui. Separate mock test:pay passed 21 cases after fixing reserved display name in fixture.
+- Removed stray closing brace at baseline style.css:3197. Full PostCSS 8 parse and joined JS syntax passed.
+- No browser, screenshots or mockups until explicitly requested. Use disposable data only.
+- Pending 3A device checks for 13 EN layouts, mixed labels, sticky dock, profile zoom, frames, touch and town/temple FPS.
+- Pending 3B–3D TH/EN portrait and landscape checks for phone swipe, search, drag, dots, long NPC choices, voice, reduced motion and FPS.
+- 4–6 client changes include roads, trees, entrances, footsteps, town tales, career, home and friends filters. See docs/ROADMAP.md.
+- Phase 7 device and multiplayer checks in docs/QA_CHECKLIST.md pending. No production readiness claim.
+- Owner approved this release to main. Verify Actions and live NEWS 2026-12-14towntales. Rollback base 9981982. See docs/CURRENT_STATUS.md.

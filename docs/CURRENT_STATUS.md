@@ -1,6 +1,22 @@
 # สถานะล่าสุด — 2026-12-14 UTC
 
-**3A.7 — อนุมัติ commit และ push main เพื่อ deploy ตรวจ Actions และ live ก่อนยืนยันผล**
+**3A.7 ตรวจ release แล้ว ส่วน 3B–7 อยู่ใน working tree บน main 9981982**
+
+- [Actions #921](https://github.com/zbestshioda-dot/blank-app/actions/runs/49241118144) success, Production /news.js ตรงกับ public/news.js ทุกไบต์ และ news.test.js ผ่าน
+- คำสั่งให้ทำทุกเฟสต่อครอบคลุม implementation ในเครื่อง เลือกปรับโทรศัพท์ บทสนทนา และ motion เฉพาะสองส่วนนี้ตาม [Design System](DESIGN_SYSTEM.md) เจ้าของอนุมัติ release 3B–7 บน main แล้ว
+- Node 22.21.1 ตาม Dockerfile ใช้ DATA_DIR ชั่วคราว npm test ผ่าน 90 ไฟล์รวม tools/phone_ui.test.js และ save 295 fields ไม่รวม payment ตรวจ syntax ของ joined client และจำลองบทสนทนา TH/EN ผ่าน
+- ลบปีกกาปิดเกินเดิมที่ public/style.css:3197 ของ 9981982 เพื่อให้ PostCSS 8 ตรวจไฟล์เต็มผ่าน รวมกฎใหม่ 23 กฎ ปรับข้อความค้นหาไม่พบให้ใช้ tr และตัดบรรทัดคำค้นยาว
+- ยังไม่ตรวจ Browser อุปกรณ์จริงหรือ FPS ก่อนเผยแพร่ตรวจรายการใน HANDOFF.md หากต้องย้อนงาน local ให้เอาเฉพาะ diff 3B–3D ใน public/style.css และ public/wallpaper.js ออกโดยเทียบ 9981982
+
+## Phase 4–7 ในเครื่อง 2026-12-14 UTC
+
+- ผู้ใช้สั่งทำถึง Phase 7 เลือกเพิ่มฟีเจอร์ฝั่ง client ตาม [Roadmap](ROADMAP.md) บนระบบเดิม ไม่มีการเปลี่ยนเศรษฐกิจฝั่ง server ตาราง NPC จริง ระบบครอบครัว save หรือ protocol
+- Phase 7 ใช้ Node 22.21.1 และ DATA_DIR แยก npm test ผ่าน 91 ไฟล์รวม tools/town_ui.test.js, save 295 fields ผ่าน test:pay บน localhost ผ่าน 21 กรณีโดยใช้ Slip2Go และ Paddle จำลอง รอบแรกติด timeout เพราะชื่อแสดงผลบัญชีทดสอบตรงชื่อสงวน แก้ server/pay.test.js ให้ใช้ชื่ออื่นและรายงาน loginfail ทันที ไม่แก้โค้ดธุรกรรม
+- Node Canvas จำลองพื้นหน้าร้าน 4 สถานะ รอยก้าว 9 กรณี เส้นทาง 4 กรณี และการวาดถนนซ้ำผ่าน ต้นไม้ 200 ต้นในชุดจำลองเรียก gust ครั้งเดียวต่อเฟรมและ 0 ใน ECO ยังไม่ได้วัด FPS, หน่วยความจำ หรือเวลาโหลดบนเครื่องจริง
+- เมนูเรื่องเล่าลานเมืองเลือกเปิดเอง ไม่เปิดเหตุการณ์อัตโนมัติ ไม่ให้รางวัล บันทึกตอนจบล่าสุดต่อ NPC ในหน่วยความจำจนเปลี่ยนช่วงเวลา วันที่ หรือสภาพอากาศ รีโหลดแล้วเริ่มใหม่ ตัวเลือกสัมพันธ์ใช้เฉพาะข้อมูลเปิดเผยจาก server
+- รายได้ส่งเอกสารเดิมประมาณจากช่วงคงที่ แต่ server/index.js คำนวณจากระยะทางและระดับ จึงใช้ยอดใบงานจริง ไม่เปลี่ยนการจ่าย
+- ก่อน release ตรวจ TH/EN สองแนวบนอุปกรณ์จริง ทดสอบร่วมกันสองบัญชีจำลอง ตรวจการออกจากเรื่องและการรับงาน เก็บ baseline FPS, RAM และเวลาโหลด ตรวจ NEWS 2026-12-14towntales หลัง deploy
+- ย้อนเฉพาะ 4–7 โดยนำ diff ใน daily.js, drawing.js, ground.js, werewolf.js, gang.js, homedeco.js, lang_en.js รวม server/pay.test.js และ tools/town_ui.test.js ออก พร้อมปรับเอกสาร เก็บ 3B–3D ไว้ ไม่มี migration
 
 ## Baseline
 

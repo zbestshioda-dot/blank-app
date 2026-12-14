@@ -130,8 +130,23 @@ const FB_GROUP = 'https://www.facebook.com/share/g/197qjw65nT/';   // the game's
 const PH_TITLE = { chat: 'แชท', wall: 'วอลเปเปอร์', mkt: 'เดลิเวอรี', taxi: 'แท็กซี่', support: 'สนับสนุน', contacts: 'โทรศัพท์', call: 'กำลังคุย', food: 'เดลิเวอรี', rider: 'งานไรเดอร์', bills: 'บิล', fish: 'สมุดปลา', wx: 'อากาศ', music: 'เพลง' };
 let phPg = 0;   // the phone home page the player swiped to (kept across re-renders)
 // 🖱️ computers: the wheel, a mouse drag, or a tap on the dots flips the phone pages (no swiping with a mouse)
-const phGo = (el, i) => el.scrollTo({ left: Math.max(0, Math.min(i, el.children.length - 1)) * el.clientWidth, behavior: 'smooth' });
-document.addEventListener('wheel', e => { const el = e.target.closest?.('.phPages'); if (!el) return; e.preventDefault(); if (el._wT > performance.now()) return; el._wT = performance.now() + 350; phGo(el, phPg + (e.deltaY + e.deltaX > 0 ? 1 : -1)); }, { passive: false });
+const phMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const phGo = (el, i) => el.scrollTo({ left: Math.max(0, Math.min(i, el.children.length - 1)) * el.clientWidth, behavior: phMotion.matches ? 'instant' : 'smooth' });
+document.addEventListener('wheel', e => {
+  const el = e.target.closest?.('.phPages');
+  if (!el) return;
+  if (el.closest('body.nlt:not(.farm)')) {
+    if (e.ctrlKey || el.classList.contains('srch')) return;
+    const page = e.target.closest('.phPage');
+    if (page && Math.abs(e.deltaY) > Math.abs(e.deltaX) && page.scrollHeight > page.clientHeight) {
+      if (e.deltaY < 0 ? page.scrollTop > 0 : page.scrollTop + page.clientHeight < page.scrollHeight - 1) return;
+    }
+  }
+  e.preventDefault();
+  if (el._wT > performance.now()) return;
+  el._wT = performance.now() + 350;
+  phGo(el, phPg + (e.deltaY + e.deltaX > 0 ? 1 : -1));
+}, { passive: false });
 document.addEventListener('click', e => { const d = e.target.closest?.('.phDots i'); if (!d) return; const el = d.closest('.phScr')?.querySelector('.phPages'); if (el) phGo(el, [...d.parentNode.children].indexOf(d)); });
 let phDrag = null;
 document.addEventListener('pointerdown', e => { const el = e.pointerType === 'mouse' && e.target.closest?.('.phPages'); phDrag = el ? { el, x: e.clientX, sl: el.scrollLeft, mv: 0 } : null; });
@@ -145,9 +160,9 @@ function phFind(q) {
   const el = document.querySelector('.phPages'); if (!el) return; q = q.trim().toLowerCase();
   el.classList.toggle('srch', !!q); el.parentNode.classList.toggle('srching', !!q);
   let n = 0; el.querySelectorAll('.phApp').forEach(b => { const ok = !q || b.textContent.toLowerCase().includes(q); b.style.display = ok ? '' : 'none'; n += ok; });
-  let no = el.querySelector('.phNone'); if (q && !n) { if (!no) { no = document.createElement('div'); no.className = 'phNone'; el.appendChild(no); } no.textContent = 'ไม่พบแอปชื่อ "' + q + '"'; } else no?.remove();
+  let no = el.querySelector('.phNone'); if (q && !n) { if (!no) { no = document.createElement('div'); no.className = 'phNone'; el.appendChild(no); } no.textContent = tr('ไม่พบแอปชื่อ') + ' "' + q + '"'; } else no?.remove();
 }
-setInterval(() => { const b = document.querySelector('.phScr.home .evBan'); if (!b || b.matches(':hover') || b.children.length < 2) return; const w = b.clientWidth, n = Math.round(b.scrollLeft / Math.max(1, w)) + 1; b.scrollTo({ left: n >= b.children.length ? 0 : n * w, behavior: 'smooth' }); }, 5000);   // the event cards rotate
+setInterval(() => { if (phMotion.matches) return; const b = document.querySelector('.phScr.home .evBan'); if (!b || b.matches(':hover') || b.children.length < 2) return; const w = b.clientWidth, n = Math.round(b.scrollLeft / Math.max(1, w)) + 1; b.scrollTo({ left: n >= b.children.length ? 0 : n * w, behavior: 'smooth' }); }, 5000);   // the event cards rotate
 // 📱 drawn app icons (12 Dec sheet, tools/phone_icons.py): app name -> assets/phapp/<file>.webp
 // 🎒 bag search: typing filters the bag (the old inline oninput could not reach the game's code, so nothing happened · bug 12 Dec)
 document.addEventListener('input', e => {
