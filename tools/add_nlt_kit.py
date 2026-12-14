@@ -9,7 +9,6 @@ O = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'nlt'); os
 CUT = {  # name: (sheet, box, max side px)
  'ring':    ('a', (700, 0, 970, 270), 160),
  'nameplate': ('a', (962, 80, 1500, 240), 320),
- 'dial':    ('a', (695, 270, 1030, 495), 200),
  'ticker':  ('a', (30, 495, 1010, 638), 640),
  'minimap': ('a', (1045, 505, 1495, 940), 256),
  'slot':    ('a', (100, 852, 262, 1022), 112),
@@ -23,7 +22,7 @@ CUT = {  # name: (sheet, box, max side px)
  'plate':   ('c', None, 400),
 }
 # 9-slice copies: the centre ornament on the top/bottom edge is painted over with a plain column (it would stretch)
-PLAIN = {'window': [(0.27, 0.73, 0.25)], 'ticker': [(0.39, 0.69, 0.36)]}   # (from, to, plain column) as parts of the width
+PLAIN = {'window': [(0.27, 0.73, 0.25)], 'ticker': [(0.39, 0.69, 0.36)], 'title': [(0.29, 0.71, 0.26)]}   # (from, to, plain column) as parts of the width
 def deorn(im, spans):
     im = im.copy()
     for a, b, c in spans:
@@ -38,4 +37,5 @@ for nm, (sh, box, mx) in CUT.items():
     k = mx / max(im.size)
     if k < 1: im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     im.save(os.path.join(O, nm + '.webp'), quality=90, method=6); print(nm, im.size)
+    if nm == 'title': im.crop((int(im.width * .29), 0, int(im.width * .71), int(im.height * .34))).save(os.path.join(O, 'flower.webp'), quality=90, method=6)
     if nm in PLAIN: deorn(im, PLAIN[nm]).save(os.path.join(O, nm + '9.webp'), quality=90, method=6)

@@ -5057,7 +5057,6 @@ html body.nlt:has(#topupBtn:not(.hidden):not(.nbHide)) #navQ [data-nq=shop]{disp
 @supports (zoom:.5){@media (orientation:portrait){#panel:not(.phMode):not(.bagMode):not(.bookMode) .sheet{max-height:min(104dvh,100%)}}}
 /* 🪷 NLT kit pictures (14 Dec, user's ChatGPT kit → tools/add_nlt_kit.py → assets/nlt/): carved teak + gold Thai flowers on the cream/wood look. Off = delete this block */
 html body.nlt:not(.x) :is(#panel,#crop,#mg,#tradeWin) .sheet.sheet{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/26px/8px stretch!important;box-shadow:0 8px 20px rgba(60,35,15,.35)!important}
-html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2{background:url(assets/nlt/title.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff8!important;padding-top:14px!important;padding-bottom:10px!important}
 html body.nlt:not(.x) .sheet button.x.x{background:url(assets/nlt/close.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
 html body.nlt:not(.x) .sheet button.x.x::before{color:transparent!important}
 html body.nlt #hud #actBtn#actBtn{background:url(assets/nlt/action.webp?v=1) center/contain no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 4px rgba(60,35,15,.4))}
@@ -5067,5 +5066,24 @@ html body.nlt:not(.x) #hud #card.v2 .pfp #meName#meName{background:url(assets/nl
 html body.nlt:not(.x) #panel .bagSlots .bslot.bslot{background:url(assets/nlt/slot.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
 html body.nlt:not(.x) #panel .bagSlots .bslot.bslot.on{background-image:url(assets/nlt/slot_on.webp?v=1)!important}
 html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch){border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/26px/8px stretch!important;box-shadow:0 6px 16px #25170766!important}
-html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch) #panelBody > h2,html body.nlt:not(.x) #panel .sheet.sheet #panelBody > h2{background:url(assets/nlt/title.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff8!important;justify-content:center;padding-left:48px!important}
 html body.nlt:not(.x) #hamMenu#hamMenu{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/22px/6px stretch!important;box-shadow:0 8px 20px rgba(60,35,15,.35)!important}
+/* 🪷 kit 2 (14 Dec): title ribbon keeps its ends (9-slice) + flower on top; emoji before titles removed in panels.js */
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch) #panelBody > h2{border-style:solid!important;border-image:url(assets/nlt/title9.webp?v=1) 56 112 40 fill/18px 36px 13px/4px 10px 2px stretch!important;background:none!important;box-shadow:none!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff8!important;position:relative;overflow:visible!important;justify-content:center;text-align:center;padding:8px 44px 6px!important;margin-top:12px!important}
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2::after{content:'';position:absolute;left:50%;top:-15px;width:64px;height:20px;transform:translateX(-50%);background:url(assets/nlt/flower.webp?v=1) center/contain no-repeat;pointer-events:none}
+/* 🟡 round frame around the player's face (cosmetic profile frames keep theirs) */
+html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame) #mePortrait#mePortrait{box-shadow:none!important;border-color:transparent!important}
+html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame)::after{content:'';position:absolute;left:-9%;top:-12%;width:118%;height:118%;background:url(assets/nlt/ring.webp?v=1) center/contain no-repeat;pointer-events:none;z-index:4}
+/* 🟢🟡 choice buttons: green = can pick, gold = picked (tabs, bag kinds, sort, shop tabs) */
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button){border-style:solid!important;border-image:url(assets/nlt/btn_green.webp?v=1) 0 46 fill/0 20px/1px 2px stretch!important;background:none!important;box-shadow:none!important;color:#FFF8E6!important;text-shadow:0 1px 0 #0b4a25!important}
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){border-image-source:url(assets/nlt/btn_gold.webp?v=1)!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff6!important}
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button) *{color:inherit!important}
+/* 🌗 clock: brown plate (dial removed, user ask) */
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{border-style:solid!important;border-image:url(assets/nlt/plate.webp?v=1) 40 60 fill/12px 18px/3px 6px stretch!important;background:none!important;box-shadow:0 3px 6px rgba(60,35,15,.35)!important;padding-left:22px!important;padding-right:22px!important;text-align:center;position:relative;overflow:visible!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock *{color:#FFF1C8!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock #cDate{color:#E8C98A!important}
+html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch){
+  & .bagBar button.bagBar_x,& .bagBar button,& .bcat{border-style:solid!important;border-image:url(assets/nlt/btn_green.webp?v=1) 0 46 fill/0 20px/1px 2px stretch!important;background:none!important;box-shadow:none!important;color:#FFF8E6!important;text-shadow:0 1px 0 #0b4a25!important}
+  & .bcat.on,& .bagBar .primary{border-image-source:url(assets/nlt/btn_gold.webp?v=1)!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff6!important}
+  & :is(.bagBar button,.bcat) *{color:inherit!important}
+  & .bcat{padding-left:11px!important;padding-right:11px!important;border-image-width:0 15px!important;justify-content:center!important;text-align:center}
+}
