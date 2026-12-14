@@ -7,7 +7,7 @@ from PIL import Image, ImageFilter, ImageDraw, ImageChops
 S = os.path.join(os.path.dirname(__file__), 'art_src', 'nlt_kit', 'icons.png')
 O = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'nlt')
 NAMES = ['gift', 'map', 'bag', 'gear', 'gem', 'phone', 'menu', 'emoji', 'sleep', 'ride', 'eye', 'chat', 'book', 'quest', 'mail', 'crown']
-SZ, ICON, LINE = 128, 82, 5          # output px, icon box inside it, outline px
+SZ, ICON, LINE = 128, 82, 2          # output px, icon box inside it, outline px
 sh = Image.open(S).convert('RGBA'); W, H = sh.size
 for k, nm in enumerate(NAMES):
     r, c = divmod(k, 4)
@@ -39,12 +39,13 @@ for k, nm in enumerate(NAMES):
     out.alpha_composite(glow)
     ox, oy = (SZ - im.width) // 2, (SZ - im.height) // 2
     m = Image.new('L', (SZ, SZ)); m.paste(im.getchannel('A'), (ox, oy))
-    m = m.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * .85))   # dark drop shadow, not an outline (user ask)
-    m = ImageChops.offset(m, 2, 6)
-    out.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (SZ, SZ), (10, 5, 2)).split(), m)))
+    line = m.filter(ImageFilter.MaxFilter(2 * LINE + 1)).filter(ImageFilter.GaussianBlur(.6))   # thin dark outline
+    m = line.filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * .8)); m = ImageChops.offset(m, 2, 6)   # + dark drop shadow under it
+    dark = Image.new('RGB', (SZ, SZ), (10, 5, 2))
+    out.alpha_composite(Image.merge('RGBA', (*dark.split(), m))); out.alpha_composite(Image.merge('RGBA', (*dark.split(), line)))
     out.alpha_composite(im, (ox, oy))
     out.save(os.path.join(O, 'ic_' + nm + '.webp'), quality=90, method=6)
     rnd = Image.new('L', (SZ, SZ)); ImageDraw.Draw(rnd).ellipse([0, 0, SZ - 1, SZ - 1], fill=255)   # round tile for the round buttons
     r2 = Image.new('RGBA', (SZ, SZ)); r2.paste(glow, mask=rnd)
-    ic = Image.new('RGBA', (SZ, SZ)); ic.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (SZ, SZ), (10, 5, 2)).split(), m))); ic.alpha_composite(im, (ox, oy))
+    ic = Image.new('RGBA', (SZ, SZ)); ic.alpha_composite(Image.merge('RGBA', (*dark.split(), m))); ic.alpha_composite(Image.merge('RGBA', (*dark.split(), line))); ic.alpha_composite(im, (ox, oy))
     r2.alpha_composite(ic); r2.save(os.path.join(O, 'ic_' + nm + '_r.webp'), quality=90, method=6); print(nm, '#%02x%02x%02x' % (gr, gg, gb))
