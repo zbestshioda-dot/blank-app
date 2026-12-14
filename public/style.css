@@ -5335,3 +5335,6 @@ html body #mapView .mb2 #mapLegend button.mCard{min-width:0;width:100%}
 html body #mapView .mb2 #mapCats{grid-template-columns:repeat(6,1fr)!important;gap:4px 6px!important}
 html body #mapView .mb2 #mapCats > button{grid-column:span 2;min-width:0!important;margin:0!important}
 html body #mapView .mb2 #mapCats > button:nth-child(n+4){grid-column:span 3}
+/* 🗺️ map title wears the same ribbon + flower as panel titles */
+html body.nlt:not(.x) #mapView .mb2 #mapTitle{border-style:solid!important;border-width:0;border-image:url(assets/nlt/title9.webp?v=1) 56 112 40 fill/18px 36px 13px/4px 10px 2px stretch!important;background:none!important;box-shadow:none!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff8!important;position:relative;padding:15px 44px 11px!important;margin-top:14px;min-height:52px;box-sizing:border-box;border-radius:0!important;font-size:20px!important}
+html body.nlt:not(.x) #mapView .mb2 #mapTitle::after{content:'';position:absolute;left:50%;top:-15px;width:64px;height:20px;transform:translateX(-50%);background:url(assets/nlt/flower.webp?v=1) center/contain no-repeat;pointer-events:none}
