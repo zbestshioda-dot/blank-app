@@ -5,7 +5,7 @@
 | 2 | HUD | Complete และคงพฤติกรรมเดิม |
 | 3A.0 | Existing Panel UI Audit | Complete ดู [ผลตรวจ](CURRENT_STATUS.md) |
 | 3A.1 | Panel Design Foundation | เผยแพร่ Quest ที่ 9348e19fb |
-| 3A.2 | Inventory grid, หมวด, ค้นหา, sort | อนุมัติ release |
+| 3A.2 | Inventory grid, หมวด, ค้นหา, sort | เผยแพร่ที่ 74188e671 |
 | 3A.3 | Item details, tooltip และ actions | Design |
 | 3A.4 | Shop และ Quest panels | Planned ทบทวนขอบเขต payment แยก |
 | 3A.5 | แผงที่ได้รับอนุมัติเพิ่มเติม | ยังไม่กำหนดรายการ |

@@ -4830,6 +4830,7 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet:has(#bagSrch){
   & .bcat.on,& .bagBar .primary{background:linear-gradient(#ffeb9c,var(--nl-gold))!important;border-color:var(--nl-goldDk)!important}
   & .bagSlots{
     grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px;padding:4px;
+    grid-auto-rows:max-content; /* Keep square slots from overlapping when the grid scrolls. */
     background:#d9b586!important;border:1px solid var(--bag-line)!important;
     border-radius:12px;overflow-y:auto!important;max-height:clamp(116px,36dvh,400px)!important;
   }

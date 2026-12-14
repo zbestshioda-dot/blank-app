@@ -36,3 +36,4 @@ node tools/play.js --phone --size 320x568 --set 'career=police,nb={"done":true;"
 - [ ] ตรวจ disabled, confirm และ cancel ไม่ส่ง action ซ้ำ ทดลองเฉพาะข้อมูลจำลอง ตรวจเงิน ของที่ซื้อและสิทธิ์หลัง reconnect ใช้สอง client ยืนยัน server authority และ story แยกต่อคน
 - [ ] เปรียบเทียบก่อนและหลังทั้ง warm nlt, Farm, legacy, onboarding, HUD, Phone, Trade, Social, Popup, preview ชุด และ payment ที่อยู่นอก scope ถ้าไม่มี fixture ให้ระบุ unverified
 - [ ] ตรวจ diff และหลักฐาน บันทึก pass/fail/blocked พร้อม SHA และ rollback ลง CURRENT_STATUS ก่อนขออนุมัติ release
+- [ ] ทดสอบกระเป๋า 65 ช่องที่ 360×640 และขนาดมาตรฐาน ตรวจทุกแถวไม่ทับกันและเลื่อนถึงช่องสุดท้าย
