@@ -5161,3 +5161,5 @@ html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(b,span,em,label,sm
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(#jxL,#jxV){color:#E8C98A!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.money,.money *){color:#FFD45A!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{background:#3A1A0C!important;border-color:#2a1608!important}
+/* ☰ gone: every menu app lives in the 📱 phone now; 💎 📱 slide over into its place (user ask 14 Dec) */
+html body #hud #hamBtn#hamBtn,html body #hamMenu#hamMenu{display:none!important}

@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-14phonemenu', d: '14 ธ.ค.', items: ['📱 ย้ายเมนู ☰ ทั้งหมดเข้าไปในมือถือแล้ว (อัปเดต สัตว์เลี้ยง การเงิน แจ้งบั๊ก ชวนเพื่อน อีเวนต์ ฯลฯ)'] },
   { v: '2026-12-14nightlamps', d: '14 ธ.ค.', items: ['💡 ไฟโคมถนน ไฟร้าน ไฟบ้าน และไฟรถ กลับมาสว่างตอนกลางคืนแล้ว'] },
   { v: '2026-12-14statusframe', d: '14 ธ.ค.', items: ['🪷 กรอบสเตตัสลายไทยใหม่ พื้นน้ำตาลเข้มเหมือนนาฬิกา', '😌 ย้ายปุ่มพักไปเฉียงซ้ายบนของปุ่มใหญ่ ปุ่มอิโมจิลงมาแทนที่'] },
   { v: '2026-12-14domain', d: '14 ธ.ค.', items: ['🌐 เว็บใหม่ lifetown.asia จำง่ายขึ้น (ลิงก์เดิมยังเข้าได้)'] },
