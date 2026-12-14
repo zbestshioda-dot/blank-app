@@ -37,3 +37,4 @@ node tools/play.js --phone --size 320x568 --set 'career=police,nb={"done":true;"
 - [ ] เปรียบเทียบก่อนและหลังทั้ง warm nlt, Farm, legacy, onboarding, HUD, Phone, Trade, Social, Popup, preview ชุด และ payment ที่อยู่นอก scope ถ้าไม่มี fixture ให้ระบุ unverified
 - [ ] ตรวจ diff และหลักฐาน บันทึก pass/fail/blocked พร้อม SHA และ rollback ลง CURRENT_STATUS ก่อนขออนุมัติ release
 - [ ] ทดสอบกระเป๋า 65 ช่องที่ 360×640 และขนาดมาตรฐาน ตรวจทุกแถวไม่ทับกันและเลื่อนถึงช่องสุดท้าย
+- [ ] เปิดหน้าต่างทิ้งไอเทมจำลองแล้วล็อก ตรวจว่าปิดเฉพาะคำขอของชิ้นนั้น ปลดล็อกแล้วต้องเปิดใหม่ ตรวจจำนวนหลังทิ้งหนึ่งหรือทั้งหมด

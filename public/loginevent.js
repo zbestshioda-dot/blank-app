@@ -51,8 +51,9 @@ const FN = {
     popup(`📦 ใส่ <b>${esc(it.name)}</b> ลงกล่อง? (มี ${q} ชิ้น)`, [['ใส่ 1 ชิ้น', '', () => send({ t: 'box', a: 'put', item: m.item, n: 1 })], [`ใส่ทั้งหมด ${q}`, 'good', () => send({ t: 'box', a: 'put', item: m.item, n: q })], ['ยกเลิก', '', () => { }]]);
   },
   toss(m) {   // 🗑️ throw an item away (asks first: 1 piece or all of them)
-    const it = G.items[m.item], q = me.inv?.[m.item] || 0; if (!it || !q) return;
-    popup(`🗑️ ทิ้ง <b>${esc(it.name)}</b>? (มี ${q} ชิ้น) · ทิ้งแล้วเอาคืนไม่ได้`, [['ทิ้ง 1 ชิ้น', 'warn', () => send({ t: 'toss', item: m.item, n: 1 })], ...(q > 1 ? [[`ทิ้งทั้งหมด ${q}`, 'warn', () => send({ t: 'toss', item: m.item, n: q })]] : []), ['ไม่ทิ้ง', '', () => { }]]);
+    const it = G.items[m.item], q = me.inv?.[m.item] || 0; if (!it || !q || LOCKS.has(m.item)) return;
+    const dialog = popup(`🗑️ ทิ้ง <b>${esc(it.name)}</b>? (มี ${q} ชิ้น) · ทิ้งแล้วเอาคืนไม่ได้`, [['ทิ้ง 1 ชิ้น', 'warn', () => send({ t: 'toss', item: m.item, n: 1 })], ...(q > 1 ? [[`ทิ้งทั้งหมด ${q}`, 'warn', () => send({ t: 'toss', item: m.item, n: q })]] : []), ['ไม่ทิ้ง', '', () => { }]]);
+    dialog.dataset.tossItem = m.item;
   },
   photo: () => pickPhoto(),
   spicPick() {   // 🖼️ a picture for the showcase backdrop: cut to its shape (cover) and shrunk to a small JPEG
@@ -75,7 +76,17 @@ const FN = {
   mailReply: m => { panel.to = m.to; refreshPanel(true); $('#mailText')?.focus(); },
   mtab(m) { Object.assign(panel, m.set); refreshPanel(true); },
   fbd(m) { panel.bd = m.d; try { localStorage.lt_bd = m.d; } catch {} refreshPanel(true); },
-  lock(m) { const id = m.item; LOCKS.has(id) ? LOCKS.delete(id) : LOCKS.add(id); try { localStorage.setItem('lt_lock', JSON.stringify([...LOCKS])); } catch { } FX.play('click'); refreshPanel(true); },
+  lock(m) {
+    const id = m.item;
+    if (LOCKS.has(id)) LOCKS.delete(id);
+    else {
+      LOCKS.add(id);
+      // Cancel pending confirmations even if the item is unlocked again later.
+      for (const d of document.querySelectorAll('.req[data-toss-item]')) {
+        if (d.dataset.tossItem === id) d.remove();
+      }
+    }
+    try { localStorage.setItem('lt_lock', JSON.stringify([...LOCKS])); } catch { } FX.play('click'); refreshPanel(true); },
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
   qtab(m) { Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && panel.gtab !== 'wear'); refreshPanel(true); },
