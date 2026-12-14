@@ -1160,7 +1160,7 @@ function drawPersonaCard(cv, m, pr, bgImg) {
   const cta = c.createLinearGradient(54, 844, W - 54, 892); cta.addColorStop(0, pr.acc); cta.addColorStop(1, '#fef08a');
   c.fillStyle = cta; c.beginPath(); c.roundRect(54, 844, W - 108, 48, 24); c.fill();
   c.fillStyle = '#111827'; c.font = '600 16px "Mitr","Noto Sans Thai",sans-serif';
-  c.fillText('ลองเช็กตัวตนของคุณที่ newlifetownth.fly.dev', W / 2, 874);
+  c.fillText('ลองเช็กตัวตนของคุณที่ lifetown.asia', W / 2, 874);
 }
 function personaPanel() {
   const pr = personaOf(me);
@@ -1218,7 +1218,7 @@ Object.assign(FN, {
       if (!blob) return toast('สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง', '⚠️', false);
       const file = new File([blob], 'lifetown-persona.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'การ์ดตัวตน Lifetown', text: 'ลองเช็กตัวตนของคุณใน Lifetown ได้ที่ https://newlifetownth.fly.dev/' }); return; } catch {}
+        try { await navigator.share({ files: [file], title: 'การ์ดตัวตน Lifetown', text: 'ลองเช็กตัวตนของคุณใน Lifetown ได้ที่ https://lifetown.asia/' }); return; } catch {}
       }
       const u = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = u; a.download = 'lifetown-persona.png'; document.body.appendChild(a); a.click(); a.remove();
@@ -1228,7 +1228,7 @@ Object.assign(FN, {
   },
   copyPersona() {
     const pr = personaOf(me);
-    const txt = `🔮 ตัวตนของฉันใน Lifetown คือ «${pr.icon} ${pr.title}» (${pr.tag})\n"${pr.q1}"\nลองเข้ามาเล่นแล้วเช็กการ์ดตัวตนของตัวเองได้ที่ 👉 https://newlifetownth.fly.dev/ #LifetownTH`;
+    const txt = `🔮 ตัวตนของฉันใน Lifetown คือ «${pr.icon} ${pr.title}» (${pr.tag})\n"${pr.q1}"\nลองเข้ามาเล่นแล้วเช็กการ์ดตัวตนของตัวเองได้ที่ 👉 https://lifetown.asia/ #LifetownTH`;
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => toast('📋 คัดลอกข้อความแชร์เรียบร้อย!', '🔮')).catch(() => prompt('คัดลอกข้อความนี้ได้เลย:', txt));
     else prompt('คัดลอกข้อความนี้ได้เลย:', txt);
   },
