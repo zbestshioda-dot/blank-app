@@ -153,6 +153,12 @@ function hvApply() { const v = hvGet(); for (const k of HV_KEYS) document.body.c
 function hvSet(k) { if (!HV_KEYS.includes(k)) return; const v = hvGet(); v[k] = v[k] ? 0 : 1; try { localStorage.setItem('lt_hudvis', JSON.stringify(v)); } catch { } hvApply(); }
 function hvReset() { try { localStorage.removeItem('lt_hudvis'); } catch { } hvApply(); }
 hvApply();
+// ≪ ≫ beside the player's name: fold / unfold the status frame only (saved in this browser, user 14 Dec)
+{ const pf = document.querySelector('#card .pfp'), b = document.createElement('button'); b.id = 'stFold'; b.type = 'button';
+  const set = on => { document.body.classList.toggle('stFold', on); b.textContent = on ? '»' : '«'; b.title = on ? 'แสดงสเตตัส' : 'ซ่อนสเตตัส'; };
+  let on = false; try { on = localStorage.getItem('lt_stfold') === '1'; } catch { }
+  set(on); pf?.append(b);
+  b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); FX.play('click'); on = !on; set(on); try { localStorage.setItem('lt_stfold', on ? '1' : '0'); } catch { } }); }
 // ---- NB_HUD start (pure: tools/hud.test.js reads this block)
 // a v2 newcomer's first day: which HUD buttons show. ['cur', k] = from when step k is the current one (or done);
 // ['done', k] = once step k is done; 'end' = after the whole path. Anything not listed is always shown.

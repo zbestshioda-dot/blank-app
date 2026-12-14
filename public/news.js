@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-14statusfold', d: '14 ธ.ค.', items: ['« » ปุ่มลูกศรข้างชื่อ กดซ่อน/แสดงกรอบสเตตัสได้ จำไว้ในเครื่อง'] },
   { v: '2026-12-14phoneframe', d: '14 ธ.ค.', items: ['📱 มือถือโฉมใหม่ กรอบทองชมพู จอใหญ่ขึ้น'] },
   { v: '2026-12-14phoneicons', d: '14 ธ.ค.', items: ['📱 ไอคอนแอปในมือถือโฉมใหม่ สีสด ทุกแอป'] },
   { v: '2026-12-14mapnow', d: '14 ธ.ค.', items: ['🗺️ แตะมินิแมพ แผนที่ใหญ่แสดงแค่แมพที่ยืนอยู่ (เช่น ตัวเมือง หรือ บ้านจัดสรร)', '📱 มือถือเอากรอบลายไทยออก ดูโล่งขึ้น'] },
