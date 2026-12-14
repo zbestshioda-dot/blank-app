@@ -3,7 +3,7 @@
 Each icon gets a thick dark outline behind it and a soft glow in the colour opposite its own (user ask).
 python3 -I tools/add_nlt_icons.py   (then bump ?v= of ic_ in style.css)"""
 import os, colorsys
-from PIL import Image, ImageFilter, ImageDraw
+from PIL import Image, ImageFilter, ImageDraw, ImageChops
 S = os.path.join(os.path.dirname(__file__), 'art_src', 'nlt_kit', 'icons.png')
 O = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'nlt')
 NAMES = ['gift', 'map', 'bag', 'gear', 'gem', 'phone', 'menu', 'emoji', 'sleep', 'ride', 'eye', 'chat', 'book', 'quest', 'mail', 'crown']
@@ -29,20 +29,22 @@ for k, nm in enumerate(NAMES):
     for i in range(int(SZ * .72), 0, -1):
         t = i / (SZ * .72); col = tuple(int(lt[k] + (dk[k] - lt[k]) * t ** .9) for k in range(3)); d.ellipse([SZ / 2 - i, SZ / 2 - i, SZ / 2 + i, SZ / 2 + i], fill=col + (255,))
     rays = Image.new('RGBA', (SZ, SZ), (0, 0, 0, 0)); dr = ImageDraw.Draw(rays)
-    for k in range(12):
-        a0 = k * M.pi / 6; pts = [(SZ / 2, SZ / 2)] + [(SZ / 2 + SZ * M.cos(a0 + e), SZ / 2 + SZ * M.sin(a0 + e)) for e in (-.13, .13)]
-        dr.polygon(pts, fill=(255, 255, 255, 46))
+    for k in range(16):   # sharp star-burst spikes
+        a0 = k * M.pi / 8; L = SZ * (1.0 if k % 2 else .62)
+        pts = [(SZ / 2 + 6 * M.cos(a0 + M.pi / 2), SZ / 2 + 6 * M.sin(a0 + M.pi / 2)), (SZ / 2 + L * M.cos(a0), SZ / 2 + L * M.sin(a0)), (SZ / 2 - 6 * M.cos(a0 + M.pi / 2), SZ / 2 - 6 * M.sin(a0 + M.pi / 2))]
+        dr.polygon(pts, fill=(255, 255, 255, 95 if k % 2 else 70))
     glow.alpha_composite(rays)
     mask = Image.new('L', (SZ, SZ)); ImageDraw.Draw(mask).rounded_rectangle([0, 0, SZ - 1, SZ - 1], radius=22, fill=255)
     glow.putalpha(mask)
     out.alpha_composite(glow)
     ox, oy = (SZ - im.width) // 2, (SZ - im.height) // 2
     m = Image.new('L', (SZ, SZ)); m.paste(im.getchannel('A'), (ox, oy))
-    m = m.filter(ImageFilter.MaxFilter(2 * LINE + 1)).filter(ImageFilter.GaussianBlur(.8))
-    out.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (SZ, SZ), (20, 11, 5)).split(), m)))
+    m = m.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * .85))   # dark drop shadow, not an outline (user ask)
+    m = ImageChops.offset(m, 2, 6)
+    out.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (SZ, SZ), (10, 5, 2)).split(), m)))
     out.alpha_composite(im, (ox, oy))
     out.save(os.path.join(O, 'ic_' + nm + '.webp'), quality=90, method=6)
     rnd = Image.new('L', (SZ, SZ)); ImageDraw.Draw(rnd).ellipse([0, 0, SZ - 1, SZ - 1], fill=255)   # round tile for the round buttons
     r2 = Image.new('RGBA', (SZ, SZ)); r2.paste(glow, mask=rnd)
-    ic = Image.new('RGBA', (SZ, SZ)); ic.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (SZ, SZ), (20, 11, 5)).split(), m))); ic.alpha_composite(im, (ox, oy))
+    ic = Image.new('RGBA', (SZ, SZ)); ic.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (SZ, SZ), (10, 5, 2)).split(), m))); ic.alpha_composite(im, (ox, oy))
     r2.alpha_composite(ic); r2.save(os.path.join(O, 'ic_' + nm + '_r.webp'), quality=90, method=6); print(nm, '#%02x%02x%02x' % (gr, gg, gb))

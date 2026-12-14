@@ -5130,20 +5130,20 @@ html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:hover{background-image:
 html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:active{background-image:var(--ic,linear-gradient(#0000,#0000)),url(assets/nlt/fr_sq_dn.webp?v=1)!important;background-size:74% 74%,100% 100%!important;transform:translateY(2px)}
 
 /* 🪷 kit 4 (14 Dec): new HUD icons (tools/add_nlt_icons.py: dark outline + glow in the opposite colour) drawn as a layer on the gold frame; the old picture inside is hidden */
-html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=ev],html body.nlt:not(.farm):not(.x) #hud #ev7Btn{--ic:url(assets/nlt/ic_gift.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=quests]{--ic:url(assets/nlt/ic_quest.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=shop],html body.nlt:not(.farm):not(.x) #hud #topupBtn{--ic:url(assets/nlt/ic_gem.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=bag],html body.nlt:not(.farm):not(.x) #hud #bagBtn{--ic:url(assets/nlt/ic_bag.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=set]{--ic:url(assets/nlt/ic_gear.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #hud #phoneBtn{--ic:url(assets/nlt/ic_phone.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #hud #hamBtn{--ic:url(assets/nlt/ic_menu.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #hud #mailFab{--ic:url(assets/nlt/ic_mail.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #hud #restBtn{--ic:url(assets/nlt/ic_sleep.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #hud #emoBtn{--ic:url(assets/nlt/ic_emoji.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #hud #rideBtn{--ic:url(assets/nlt/ic_ride.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #eyeBtn{--ic:url(assets/nlt/ic_eye.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #hud #godBtn{--ic:url(assets/nlt/ic_crown.webp?v=1)}
-html body.nlt:not(.farm):not(.x) #hud #talkBtn{--ic:url(assets/nlt/ic_chat.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=ev],html body.nlt:not(.farm):not(.x) #hud #ev7Btn{--ic:url(assets/nlt/ic_gift.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=quests]{--ic:url(assets/nlt/ic_quest.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=shop],html body.nlt:not(.farm):not(.x) #hud #topupBtn{--ic:url(assets/nlt/ic_gem.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=bag],html body.nlt:not(.farm):not(.x) #hud #bagBtn{--ic:url(assets/nlt/ic_bag.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=set]{--ic:url(assets/nlt/ic_gear.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud #phoneBtn{--ic:url(assets/nlt/ic_phone.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud #hamBtn{--ic:url(assets/nlt/ic_menu.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud #mailFab{--ic:url(assets/nlt/ic_mail.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud #restBtn{--ic:url(assets/nlt/ic_sleep.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud #emoBtn{--ic:url(assets/nlt/ic_emoji.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud #rideBtn{--ic:url(assets/nlt/ic_ride.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #eyeBtn{--ic:url(assets/nlt/ic_eye.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud #godBtn{--ic:url(assets/nlt/ic_crown.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud #talkBtn{--ic:url(assets/nlt/ic_chat.webp?v=2)}
 html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=ev] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #ev7Btn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=quests] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=shop] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #topupBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=bag] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #bagBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=set] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #phoneBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #hamBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #mailFab :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #restBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #emoBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #rideBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #eyeBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #godBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #talkBtn :is(img,.pxi){opacity:0!important}
 html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab,#thumbs .round):not(:focus-visible),html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:not(:focus-visible){outline:0!important}
-html body.nlt:not(.farm):not(.x) #hud #bagBtn{--ic:url(assets/nlt/ic_bag_r.webp?v=1)}html body.nlt:not(.farm):not(.x) #hud #restBtn{--ic:url(assets/nlt/ic_sleep_r.webp?v=1)}html body.nlt:not(.farm):not(.x) #hud #emoBtn{--ic:url(assets/nlt/ic_emoji_r.webp?v=1)}html body.nlt:not(.farm):not(.x) #hud #rideBtn{--ic:url(assets/nlt/ic_ride_r.webp?v=1)}html body.nlt:not(.farm):not(.x) #eyeBtn{--ic:url(assets/nlt/ic_eye_r.webp?v=1)}html body.nlt:not(.farm):not(.x) #hud #godBtn{--ic:url(assets/nlt/ic_crown_r.webp?v=1)}html body.nlt:not(.farm):not(.x) #hud #talkBtn{--ic:url(assets/nlt/ic_chat_r.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud #bagBtn{--ic:url(assets/nlt/ic_bag_r.webp?v=2)}html body.nlt:not(.farm):not(.x) #hud #restBtn{--ic:url(assets/nlt/ic_sleep_r.webp?v=2)}html body.nlt:not(.farm):not(.x) #hud #emoBtn{--ic:url(assets/nlt/ic_emoji_r.webp?v=2)}html body.nlt:not(.farm):not(.x) #hud #rideBtn{--ic:url(assets/nlt/ic_ride_r.webp?v=2)}html body.nlt:not(.farm):not(.x) #eyeBtn{--ic:url(assets/nlt/ic_eye_r.webp?v=2)}html body.nlt:not(.farm):not(.x) #hud #godBtn{--ic:url(assets/nlt/ic_crown_r.webp?v=2)}html body.nlt:not(.farm):not(.x) #hud #talkBtn{--ic:url(assets/nlt/ic_chat_r.webp?v=2)}
