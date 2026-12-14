@@ -7,10 +7,10 @@
 | 3A.1 | Panel Design Foundation | เผยแพร่ Quest ที่ 9348e19fb |
 | 3A.2 | Inventory grid, หมวด, ค้นหา, sort | เผยแพร่ที่ 74188e671 |
 | 3A.3 | Item details, tooltip และ actions | อนุมัติ release |
-| 3A.4 | Shop และ Quest panels | Planned ทบทวนขอบเขต payment แยก |
-| 3A.5 | แผงที่ได้รับอนุมัติเพิ่มเติม | ยังไม่กำหนดรายการ |
-| 3A.6 | Responsive และ integration QA | Planned |
-| 3A.7 | Production sign-off | หลังอนุมัติ release และตรวจ live |
+| 3A.4 | Shop และ Quest panels | Local CSS เฉพาะ shop picker และ quests รอตรวจ EN เพิ่ม ไม่รวม payment |
+| 3A.5 | โปรไฟล์หลักของตนเอง | Local CSS ผ่าน Node รอตรวจหน้าจอ |
+| 3A.6 | Responsive และ integration QA | Node ตรวจ selector และ breakpoint แล้ว รอตรวจหน้าจอจริง |
+| 3A.7 | Production sign-off | อนุมัติ release รอตรวจ Actions และ live |
 | 3B / 3C / 3D | Phone UI / NPC Dialogue UI / Animation & Polish | Proposal ยังไม่อนุมัติ |
 
 ## ข้อเสนอ 3A.1

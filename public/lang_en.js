@@ -15823,6 +15823,7 @@ Object.assign(window.LT_EN, {"ใครคือคนร้าย เริ่�
 Object.assign(window.LT_EN, {"🏢 กลับไปรับงานที่ออฟฟิศ": "🏢 Go back to the office for work", "{} กลับไปที่ทำงาน": "{0} Back to work"});
 Object.assign(window.LT_EN, {"กลับบ้าน (นั่งวินมอไซค์/รถเมล์ หรือเดินไปเอง)": "Go home (motorbike taxi/bus, or walk there)"});
 Object.assign(window.LT_EN, {"เดินไปอัตโนมัติ": "auto-walk", "คนขายลอตเตอรี่": "Lottery seller", "› แตะเพื่อ{}": "› Tap to {0}", "เปิดเลย": "open"});
+Object.assign(window.LT_EN, {"รายวัน":"Daily","รายสัปดาห์":"Weekly","รายสัปดาห์ ({}/3)":"Weekly ({0}/3)"});
 window.LT_RESET?.();
 Object.assign(window.LT_EN, {"🪪 ข้อมูล": "🪪 Info", "🛠️ อุปกรณ์": "🛠️ Gear", "ระดับอุปกรณ์ทุกชิ้น (สูงสุด +{}) · สีเทา = ยังอัปไม่ถึง · กด + เพื่อเดินไปอัปที่ร้านช่างเปี๊ยก": "Every tool's level (max +{0}) · grey = not reached yet · tap + to walk to Piak's tool shop"});
 Object.assign(window.LT_EN, {"ถิ่นของแก๊ง {}": "Turf of gang {0}"});

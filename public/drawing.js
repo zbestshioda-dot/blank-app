@@ -37,7 +37,11 @@ function draw(t) {
     gSun = sunKey(A); gBuilt = 0;
     waterLayer(A, x0, y0, x1, y1, X, Y, tm);
     const vx0 = Math.floor(c.x / TS), vy0 = Math.floor(c.y / TS), vx1 = Math.ceil((c.x + VW) / TS), vy1 = Math.ceil((c.y + VH) / TS);   // the whole view: pieces past the map's edge carry its land on
-    const cx0 = Math.floor(Math.min(x0, vx0) / GCH), cy0 = Math.floor(Math.min(y0, vy0) / GCH), cx1 = Math.floor(Math.max(x1, vx1) / GCH), cy1 = Math.floor(Math.max(y1, vy1) / GCH);
+    // Town and temple: use the snapped camera for the last visible chunk. groundAhead preloads the next one.
+    const trimGround = A.id === 'temple' || A.id === 'town';
+    const cx0 = Math.floor(Math.min(x0, vx0) / GCH), cy0 = Math.floor(Math.min(y0, vy0) / GCH);
+    const cx1 = trimGround ? Math.ceil((VW - X) / (GCH * TS)) - 1 : Math.floor(Math.max(x1, vx1) / GCH);
+    const cy1 = trimGround ? Math.ceil((VH - Y) / (GCH * TS)) - 1 : Math.floor(Math.max(y1, vy1) / GCH);
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
     groundAhead(A, cx0, cy0, cx1, cy1);   // 🏃 bake the next pieces before they scroll in (walking fast hitched baking 3-4 at once)
   } else {
