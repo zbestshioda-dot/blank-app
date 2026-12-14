@@ -1,5 +1,6 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "ขยายสวนที่ไร่ชานเมือง (อาชีพเกษตรกร) จนครบ 6 แปลง · สวนที่บ้านไม่นับ": "Expand your garden at the suburban farm (farmer job) to 6 plots · home gardens don't count",
   "มีครบทุกตัวแล้ว 🎉": "You have them all 🎉",
   "มีครบทุกชุดในหมวดนี้แล้ว 🎉": "You own every outfit in this group 🎉",
   "🛒 ทั้งหมด": "🛒 All",
