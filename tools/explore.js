@@ -1,5 +1,5 @@
 'use strict';
-// node tools/explore.js [--min 3] [--seed 1] [--who newbie,police,rich,crook] [--out dir] [--desk]
+// node tools/explore.js [--min 3] [--panels career,paper] [--seed 1] [--who newbie,police,rich,crook] [--out dir] [--desk]
 // 🤖 Explorer bots: plain script, no AI. Boots the game on a scratch data dir (never /data, no real player sees them),
 // logs in a few test characters on phone screens at once, and lets each wander for --min minutes: walk to random
 // spots/doors/NPCs, open every menu, tap HUD buttons. Everything goes to <out>/log.jsonl; problems get one screenshot
@@ -15,7 +15,7 @@ const WHO = String(arg('who', Object.keys(PERSONAS).join(','))).split(',').filte
 let seed = +arg('seed', Date.now() % 1e6); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // menus that open with no extra info (others need a player/NPC id and are reached by walking/tapping instead)
-const PANELS = 'phone quests homedeco career rank mail bag topup rewards paper news gang pets market ledger keys gems garage friends folks achv tpass tguide storylog stalls settings profile persona n3 journal invite ideas homes lbook cal bus99 bug bank auras auc eggbook fishrecs furnshop lotto mayor nightmkt couple'.split(' ');
+const PANELS = String(arg('panels', 'phone quests homedeco career rank mail bag topup rewards paper news gang pets market ledger keys gems garage friends folks achv tpass tguide storylog stalls settings profile persona n3 journal invite ideas homes lbook cal bus99 bug bank auras auc eggbook fishrecs furnshop lotto mayor nightmkt couple')).split(/[ ,]/);   // --panels a,b = only these menus
 const NOTAP = /logout|out$|lang|del|reset|quit|exit|install|share|fb|pay/i;
 fs.mkdirSync(OUT, { recursive: true });
 const logF = fs.createWriteStream(path.join(OUT, 'log.jsonl')), issues = new Map(), stat = { actions: 0, panels: {}, walks: 0, reached: 0, taps: 0, areas: new Set() };
