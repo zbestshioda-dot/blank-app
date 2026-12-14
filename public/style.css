@@ -5406,3 +5406,11 @@ html body #panel#panel .list.shopg > .item button{width:100%;min-width:0!importa
 .bagTip.cardTip .item.full{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:none!important;border:0;box-shadow:none;margin:0}
 .bagTip.cardTip .item.full .nm small{display:block;font-size:12px;margin-top:4px}
 .bagTip.cardTip .item.full,.bagTip.cardTip .item.full :is(.nm,small,b){color:#fff6df!important;-webkit-text-fill-color:#fff6df}
+/* 👆 tap size inside menus (UI audit H1, 14 Dec): buttons ≥36px, close ✕ ≥40px; the HUD is untouched */
+:root{--tapZ:1}
+#panel{--tap:calc(40px / var(--tapZ));--tapX:calc(42px / var(--tapZ))}
+html body #panel#panel button:not(.bslot,.tTile,.avT,.avC,.pfPen,.x,.phApp,.bcat,.mkChip){min-height:var(--tap)!important}
+html body #panel#panel button.x{min-width:var(--tapX)!important;min-height:var(--tapX)!important}
+/* 🔔 a menu is open: notices sit at the bottom, one at a time, never over the menu's title and ✕ (UI audit H2) */
+html body:has(#panel:not(.hidden)) #notices#notices{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;transform:translate(-50%,0)!important}
+html body:has(#panel:not(.hidden)) #notices#notices > :nth-child(n+2){display:none!important}
