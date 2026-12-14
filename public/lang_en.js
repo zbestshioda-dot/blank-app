@@ -1,5 +1,7 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "ร้านเพชร": "Diamond Shop",
+  "สะสมแต้ม รับรางวัล": "Earn points, get rewards",
   "🔠 ขนาดตัวหนังสือ": "🔠 Text size",
   "หน้าต่าง บทพูด และแอปในมือถือ (HUD ขนาดเท่าเดิม)": "Windows, dialogue and phone apps (the HUD keeps its size)",
   "🔠 ขนาดตัวหนังสือ {}%": "🔠 Text size {0}%",

@@ -1027,11 +1027,12 @@ function renderPanel(p) {
     case 'ach':
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();
-    case 'gems': { const T = (m, c, ic, nm, sm, bd) => `<button class="gemT ${c}" data-m="${esc(JSON.stringify(m))}">${bd ? `<i class="bd">${bd}</i>` : ''}<span class="ic">${ic}</span><span class="nm"><b>${nm}</b><small>${sm}</small></span><span class="go">›</span></button>`;
-      return `<h2>💎 เพชร</h2><div class="gemHero"><span class="gi">💎</span><span><small>เพชรของคุณ</small><b>${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')}</b></span></div>
-        ${G.pay ? T({ fn: 'openTopup' }, 'g-top', '💎', 'เติมเพชร', 'แพ็กเพชร · บัตรรายเดือน · ของพิเศษ', '') : ''}
-        ${T({ fn: 'openPass' }, 'g-pass', '🎟️', 'พาสเมือง', 'เล่นเก็บแต้ม รับรางวัลทุกขั้น', me.tp > 0 ? me.tp : '')}
-        ${T({ fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'g-sup', '💖', 'สนับสนุน', 'ช่วยให้เมืองอยู่ต่อ', '')}`; }
+    case 'gems': {   // 💎 diamond shop (user layout 14 Dec): balance card · big top-up card · pass + support side by side
+      const ic = (k, e) => `<span class="gsIc"><img src="assets/gemshop/${k}.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${e}'}))"></span>`;
+      const T = (m, c, k, e, nm, sm, bd) => `<button class="gsCard ${c}" data-m="${esc(JSON.stringify(m))}">${bd ? `<i class="bd">${bd}</i>` : ''}${ic(k, e)}<span class="nm"><b>${nm}</b><small>${sm}</small></span>${c === 'gs-top' ? '<span class="go">›</span>' : ''}</button>`;
+      return `<h2>ร้านเพชร</h2><div class="gsHero">${ic('gem', '💎')}<span><small>เพชรของคุณ</small><b>${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')}</b></span></div>
+        ${G.pay ? T({ fn: 'openTopup' }, 'gs-top', 'topup', '💎', 'เติมเพชร', 'แพ็กเพชร · บัตรรายเดือน · ของพิเศษ', '') : ''}
+        <div class="gsRow">${T({ fn: 'openPass' }, 'gs-pass', 'pass', '🎟️', 'พาสเมือง', 'สะสมแต้ม รับรางวัล', me.tp > 0 ? me.tp : '')}${T({ fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'gs-sup', 'support', '💖', 'สนับสนุน', 'ช่วยให้เมืองอยู่ต่อ', '')}</div>`; }
     case 'topup': return topupHtml();
     case 'payadmin': return me.admin ? payAdminHtml() : '';
     case 'profile': {

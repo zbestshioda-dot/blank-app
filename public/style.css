@@ -5212,3 +5212,26 @@ html body #hud#hud #card.v2 .pfp #meName#meName{max-width:64px!important;overflo
 html body #hud#hud#hud :is(#qList small,#msLine em,#reqs small){font-size:11px!important}
 @media (orientation:landscape) and (max-height:520px){html body #hud#hud#hud :is(#qBox .qHead span,#qCount,#qList i,#qList span,#msLine b,#msLine em){font-size:11px!important}html body #hud#hud #card.v2 .pfp #meName#meName{max-width:52px!important}}
 html body #panel .srow > span > small{font-size:12px!important;line-height:1.4}
+/* 💎 diamond shop layout (user mock 14 Dec) */
+html body #panel .gsHero{display:flex;align-items:center;gap:14px;margin:4px 0 12px;padding:14px 16px;border-radius:18px;background:#4A2F6B;border:2px solid #C8954A;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 3px 0 #2E1C45}
+html body #panel .gsHero > span:last-child{display:flex;flex-direction:column}
+html body #panel .gsHero small{color:#E9DFFF;font-size:13px}
+html body #panel .gsHero b{color:#fff;font:400 30px/1.1 var(--f-num);text-shadow:var(--ts-num)}
+html body #panel .gsIc{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+html body #panel .gsIc img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+html body #panel .gsIc i{font-style:normal;font-size:38px;line-height:1}
+html body #panel button.gsCard{position:relative;display:flex!important;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px!important;text-align:left;border-radius:18px!important;border:2px solid #C8954A!important;background:#FBE8C4!important;box-shadow:0 3px 0 #C8954A!important;color:var(--c-ink)!important;text-shadow:none!important}
+html body #panel button.gsCard:active{transform:translateY(2px);box-shadow:0 1px 0 #C8954A!important}
+html body #panel .gsCard .nm{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+html body #panel .gsCard b{font-size:22px;color:var(--c-ink)}
+html body #panel .gsCard small{font-size:12.5px;color:#8A6440;line-height:1.45;white-space:normal}
+html body #panel .gsCard .go{font-size:26px;color:#8A6440}
+html body #panel .gsCard.gs-top .gsIc{width:76px;height:76px}
+html body #panel .gsRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body #panel .gsRow .gsCard{flex-direction:column;text-align:center;margin:0;padding:14px 8px!important}
+html body #panel .gsRow .gsCard .nm{align-items:center}
+html body #panel .gsRow .gsCard b{font-size:20px}
+html body #panel .gsRow .gsCard .gsIc{width:64px;height:64px;background:#1E1410}
+html body #panel .gsCard.gs-sup{background:#F5DCC8!important}
+html body #panel .gsCard.gs-sup .gsIc{background:#fff}
+html body #panel .gsCard .bd{position:absolute;top:-7px;right:10px;font-style:normal;min-width:20px;height:20px;line-height:20px;padding:0 6px;border-radius:10px;background:#E0403A;color:#fff;font-size:12px;font-weight:600}
