@@ -11,7 +11,7 @@ let fails = 0;
 for (const s of sizes) {
   const [w, h] = s.split('x').map(Number), phone = Math.min(w, h) <= 500;
   let log = '';
-  try { log = execFileSync(process.execPath, [path.join(__dirname, 'play.js'), '--port', port, ...(phone ? ['--phone'] : []), '--size', s, '--set', 'money=999999999', '--js', js, '--after', 'JSON.stringify(window.__sweep)', '--out', path.join(require('os').tmpdir(), `ui_sweep_${s}.png`)], { encoding: 'utf8', timeout: 400000, cwd: path.join(__dirname, '..') }); }
+  try { log = execFileSync(process.execPath, [path.join(__dirname, 'play.js'), '--port', port, '--uitest', ...(phone ? ['--phone'] : []), '--size', s, '--set', 'money=999999999', '--js', js, '--after', 'JSON.stringify(window.__sweep)', '--out', path.join(require('os').tmpdir(), `ui_sweep_${s}.png`)], { encoding: 'utf8', timeout: 400000, cwd: path.join(__dirname, '..') }); }
   catch (e) { log = String(e.stdout || '') + String(e.message); }
   const line = log.split('\n').find(l => l.startsWith('after: '));
   if (!line) { console.log(`✖ ${s}: no result (NOT TESTED)`); fails++; continue; }

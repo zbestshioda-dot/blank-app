@@ -15,7 +15,7 @@ const DIR = arg('dir', fs.mkdtempSync(path.join(os.tmpdir(), 'lt-'))), ROOT = pa
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let srv = null;
 async function boot() {
-  srv = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, env: { ...process.env, PORT, DATA_DIR: DIR }, stdio: ['ignore', 'pipe', 'pipe'] });
+  srv = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, env: { ...process.env, PORT, DATA_DIR: DIR, ...(process.argv.includes('--uitest') ? { LT_UITEST: '1' } : {}) }, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
   for (let i = 0; i < 60 && !/running on/.test(log); i++) await sleep(250);
   if (!/running on/.test(log)) throw new Error('server did not boot:\n' + log);
