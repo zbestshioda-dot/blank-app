@@ -24,8 +24,8 @@
 ## Still open
 | # | Level | What |
 |---|---|---|
-| M1/M2 | Medium | CSS debt (3,982 `!important`, 1,143 colours). Clean up one area per task. |
-| M5 | Medium | The anti-bot check stops long automated runs. Fixing it touches anti-cheat, so it needs your OK. |
+| M1/M2 | Medium | CSS debt, round 1 done (−722 dead declarations, `!important` 3,758 left). |
+| M5 | — | ✅ fixed: test-only switch, never on the live site. |
 
 ## NOT TESTED
 - Real phones, iOS Safari, Firefox.

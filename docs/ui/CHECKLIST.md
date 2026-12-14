@@ -6,8 +6,8 @@
 - [x] Step 3: H2 notices (bottom, one at a time, while a menu is open)
 - [x] Step 4: M3 phone pages (false alarm)
 - [x] Step 5: M4 context guards
-- [ ] Step 6: CSS clean-up by area
+- [~] Step 6: CSS clean-up: round 1 (dedupe) done; next: colours/!important per area
 - [x] Step 7: tools/ui_sweep.js + all 23 sizes (all passed)
 - [x] Step 8: docs written (screenshots in scratchpad)
-- [ ] M5 anti-bot test switch (needs OK)
+- [x] M5 anti-bot test switch (test servers only)
 - [x] L1 scroll hint
