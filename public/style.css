@@ -5067,3 +5067,7 @@ html body.nlt #hud#hud #chatBox :is(#cbGrip,#cbResize){color:#ffd27a!important;o
 html body.nlt #hud#hud #chatBox input{background:rgba(12,18,38,.7)!important;border:1.5px solid rgba(217,180,90,.6)!important;color:#fff!important}
 html body.nlt #hud#hud #chatBox input::placeholder{color:#b9c2d8!important}
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct=gang]:not(.on){color:#ffb347!important}
+/* 🕗 bigger clock box (user ask 14 Dec): as wide as the minimap, time 16px, date 11px */
+html body.nlt:not(.farm) #hud #topRight #mClock#mClock{min-width:100%!important;padding:1px 6px!important;box-sizing:border-box;gap:0!important;margin-bottom:-4px!important}
+html body.nlt:not(.farm) #hud #topRight #mClock #cTime{font-size:16px!important;line-height:1!important}
+html body.nlt:not(.farm) #hud #topRight #mClock #cDate{font-size:11px!important;line-height:1.05!important;white-space:nowrap}
