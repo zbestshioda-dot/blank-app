@@ -5278,3 +5278,4 @@ html body #panel .pf2 .pfNm button.pfPen{flex:none;width:34px;height:34px;min-wi
 .pf2 .pfBtns{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 html body #panel .pf2 .pfBtns button{flex:1 1 auto!important;min-height:36px!important;font-size:12px!important;padding:3px 8px!important}
 .pfRank{justify-content:center;margin:6px 0 8px}
+html body #panel .pf2 .phCol > button.pfPen{margin-top:-6px;position:relative;z-index:2}

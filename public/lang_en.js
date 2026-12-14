@@ -1,5 +1,6 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "🏴 แก๊ง : {}": "🏴 Gang: {0}",
   "📷 รูปจากอัลบั้ม": "📷 Photo from album",
   "ยังไม่มียศโชว์ ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน": "No ranks to show yet. Try working, fishing or logging in every day",
   "เปลี่ยนชื่อใช้ 💎100 (มี 💎{})\nยืนยันไหม?": "Renaming costs 💎100 (you have 💎{0})\nConfirm?",
