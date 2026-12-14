@@ -22,13 +22,27 @@ for k, nm in enumerate(NAMES):
     hue = (math.atan2(y, x) / (2 * math.pi) + .5) % 1
     gr, gg, gb = [int(v * 255) for v in colorsys.hsv_to_rgb(hue, .85, 1)]
     out = Image.new('RGBA', (SZ, SZ), (0, 0, 0, 0))
+    # bright tile in the opposite colour: light centre -> deep edge, soft sun rays (like shop cards in popular games)
+    import math as M
+    lt = [int(v * 255) for v in colorsys.hsv_to_rgb(hue, .30, 1)]; dk = [int(v * 255) for v in colorsys.hsv_to_rgb(hue, .95, .78)]
     glow = Image.new('RGBA', (SZ, SZ), (0, 0, 0, 0)); d = ImageDraw.Draw(glow)
-    for i in range(SZ // 2, 0, -1):   # radial glow: strong in the middle, gone at the edge
-        t = i / (SZ / 2); d.ellipse([SZ / 2 - i, SZ / 2 - i, SZ / 2 + i, SZ / 2 + i], fill=(gr, gg, gb, int(230 * min(1, (1 - t) / .45) ** 1.5)))
+    for i in range(int(SZ * .72), 0, -1):
+        t = i / (SZ * .72); col = tuple(int(lt[k] + (dk[k] - lt[k]) * t ** .9) for k in range(3)); d.ellipse([SZ / 2 - i, SZ / 2 - i, SZ / 2 + i, SZ / 2 + i], fill=col + (255,))
+    rays = Image.new('RGBA', (SZ, SZ), (0, 0, 0, 0)); dr = ImageDraw.Draw(rays)
+    for k in range(12):
+        a0 = k * M.pi / 6; pts = [(SZ / 2, SZ / 2)] + [(SZ / 2 + SZ * M.cos(a0 + e), SZ / 2 + SZ * M.sin(a0 + e)) for e in (-.13, .13)]
+        dr.polygon(pts, fill=(255, 255, 255, 46))
+    glow.alpha_composite(rays)
+    mask = Image.new('L', (SZ, SZ)); ImageDraw.Draw(mask).rounded_rectangle([0, 0, SZ - 1, SZ - 1], radius=22, fill=255)
+    glow.putalpha(mask)
     out.alpha_composite(glow)
     ox, oy = (SZ - im.width) // 2, (SZ - im.height) // 2
     m = Image.new('L', (SZ, SZ)); m.paste(im.getchannel('A'), (ox, oy))
     m = m.filter(ImageFilter.MaxFilter(2 * LINE + 1)).filter(ImageFilter.GaussianBlur(.8))
     out.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (SZ, SZ), (20, 11, 5)).split(), m)))
     out.alpha_composite(im, (ox, oy))
-    out.save(os.path.join(O, 'ic_' + nm + '.webp'), quality=90, method=6); print(nm, '#%02x%02x%02x' % (gr, gg, gb))
+    out.save(os.path.join(O, 'ic_' + nm + '.webp'), quality=90, method=6)
+    rnd = Image.new('L', (SZ, SZ)); ImageDraw.Draw(rnd).ellipse([0, 0, SZ - 1, SZ - 1], fill=255)   # round tile for the round buttons
+    r2 = Image.new('RGBA', (SZ, SZ)); r2.paste(glow, mask=rnd)
+    ic = Image.new('RGBA', (SZ, SZ)); ic.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (SZ, SZ), (20, 11, 5)).split(), m))); ic.alpha_composite(im, (ox, oy))
+    r2.alpha_composite(ic); r2.save(os.path.join(O, 'ic_' + nm + '_r.webp'), quality=90, method=6); print(nm, '#%02x%02x%02x' % (gr, gg, gb))
