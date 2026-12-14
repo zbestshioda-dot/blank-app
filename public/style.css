@@ -5360,8 +5360,19 @@ html body #panel .mkBuffs::-webkit-scrollbar{display:none}
 html body #panel#panel .mkBuffs button.mkChip{all:unset;flex:none;cursor:pointer;padding:3px 9px;border-radius:999px;background:#fbefd6;border:1.5px solid #c9a46a;color:#5a3a1c;font:600 12px var(--f-ui);white-space:nowrap}
 html body #panel#panel .mkBuffs button.mkChip.on{background:#e9b94f;border-color:#a8781e;color:#3b220f}
 html body #panel .mkG .bagSlots.mkSlots{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(58px,1fr))!important;gap:6px;max-height:none!important;overflow:visible!important}
-html body #panel .mkG .bagSlots .bslot.dim{opacity:.45}
+html body #panel .mkG .bagSlots .bslot.dim > :not(i){opacity:.45}
 html body #panel .mkG .mkDet{margin:0 0 8px;padding:8px;border-radius:12px;background:#fbefd6;border:2px solid #d2b27a}
 html body #panel .mkG .mkHint{margin:0 0 6px;text-align:center}
 html body #panel .mkG .hotBar{margin:0 0 6px}
 .bagTip .tipMk{display:block;color:#2f7a2f;font-weight:600}
+
+/* 🌈 rarity = background colour (user, 14 Dec): bag/market/trade slots, item rows' icon bubble, gear parts, outfits */
+html body{--rb1:radial-gradient(circle at 50% 38%,#f4f1ea,#cfc8b8);--rb2:radial-gradient(circle at 50% 38%,#dff6d6,#86cf7a);--rb3:radial-gradient(circle at 50% 38%,#dcefff,#7fb6ec);--rb4:radial-gradient(circle at 50% 38%,#f1e0ff,#b98ae8);--rb5:radial-gradient(circle at 50% 38%,#fff0cf,#f5ad48)}
+html body #panel#panel#panel :is(.bslot,.tTile).r1,html body #panel#panel#panel .item:is(.rr1,.ig1) > .em,html body #panel#panel#panel .look.graded.gr1{background:var(--rb1)!important}
+html body #panel#panel#panel :is(.bslot,.tTile).r2,html body #panel#panel#panel .item:is(.rr2,.ig2) > .em,html body #panel#panel#panel .look.graded.gr2{background:var(--rb2)!important}
+html body #panel#panel#panel :is(.bslot,.tTile).r3,html body #panel#panel#panel .item:is(.rr3,.ig3) > .em,html body #panel#panel#panel .look.graded.gr3{background:var(--rb3)!important}
+html body #panel#panel#panel :is(.bslot,.tTile).r4,html body #panel#panel#panel .item:is(.rr4,.ig4) > .em,html body #panel#panel#panel .look.graded.gr4{background:var(--rb4)!important}
+html body #panel#panel#panel :is(.bslot,.tTile):is(.r5,.r6,.r7,.r8),html body #panel#panel#panel .item:is(.rr5,.ig5) > .em,html body #panel#panel#panel .look.graded:is(.gr5,.gr6){background:var(--rb5)!important}
+html body #panel#panel#panel :is(.bslot,.tTile)[class*=" r"]{border-image:none!important}
+/* 🖋️ every icon: dark outline + soft shadow (user, 14 Dec) */
+:is(canvas.fspr,img.rodI,i.ptA,img.emi,.keepEmo,img.cardIc,.gsIc img,.phApp img,.bagCats .bcat span,.mkG .bcat span){filter:drop-shadow(1px 0 0 #2e1a0c) drop-shadow(-1px 0 0 #2e1a0c) drop-shadow(0 1px 0 #2e1a0c) drop-shadow(0 -1px 0 #2e1a0c) drop-shadow(0 2px 2px rgba(20,10,4,.45))!important}

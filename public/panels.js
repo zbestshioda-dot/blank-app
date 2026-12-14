@@ -116,7 +116,7 @@ function refreshPanel(force) {
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
-  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch')) return;   // the bag has its own search box
+  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch') || body.querySelector('#mSearch')) return;   // the bag has its own search box
   const all = [...body.querySelectorAll(PF_SEL)];
   if (all.length < 12) return;
   const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
