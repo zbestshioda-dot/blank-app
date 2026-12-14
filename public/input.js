@@ -38,16 +38,16 @@ document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test
 document.addEventListener('focusout', keysUp);
 
 const cv = $('#cv'), mainCtx = cv.getContext('2d'); let ctx = mainCtx;   // ctx is swapped to an offscreen canvas while ground chunks are baked
-// 🔤 bitmap text: every canvas text uses Itim (the UI font), and on the town canvas each text is turned into a picture once
+// 🔤 bitmap text: every canvas text uses Kodchasan (the UI font), and on the town canvas each text is turned into a picture once
 // and reused (same look on every phone, cheaper than drawing letters every frame). Emoji keep their own font.
 const TXT = new Map(), TXT_SEEN = new Map();
 (() => {
   const P = CanvasRenderingContext2D.prototype, fd = Object.getOwnPropertyDescriptor(P, 'font'), fm = new Map();
   Object.defineProperty(P, 'font', { configurable: true, get: fd.get, set(v) {
-    let f = fm.get(v); if (f === undefined) { f = /sans-serif|monospace/.test(v) && !/Emoji|ItimUI/.test(v) ? String(v).replace(/(\d(?:\.\d+)?px\s+)/, "$1'ItimUI',") : v; if (fm.size < 500) fm.set(v, f); }
+    let f = fm.get(v); if (f === undefined) { f = /sans-serif|monospace/.test(v) && !/Emoji|Kodchasan|Silkscreen/.test(v) ? String(v).replace(/(\d(?:\.\d+)?px\s+)/, "$1'Kodchasan',") : v; if (fm.size < 500) fm.set(v, f); }
     fd.set.call(this, f);
   } });
-  try { document.fonts.load("16px 'ItimUI'", 'กa').then(() => TXT.clear()); document.fonts.addEventListener('loadingdone', () => TXT.clear()); } catch { }
+  try { Promise.all([document.fonts.load("500 16px 'Kodchasan'", 'กa'), document.fonts.load("600 16px 'Kodchasan'", 'กa')]).then(() => TXT.clear()); document.fonts.addEventListener('loadingdone', () => TXT.clear()); } catch { }
   const nFill = P.fillText, nStroke = P.strokeText, tmp = document.createElement('canvas').getContext('2d');
   const draw = (c, stroke, s, x, y, mw) => {
     const st = stroke ? c.strokeStyle : c.fillStyle;

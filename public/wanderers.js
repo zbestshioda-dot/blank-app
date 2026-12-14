@@ -41,7 +41,7 @@ function drawLotto(X, Y, t) {
   const row = [0, 2, 1, 2][s.f], still = s.wait > 0 || s.near, col = still ? (row === 0 && s.near ? 1 : 0) : row === 0 ? [0, 2][Math.floor(s.walk / 2) % 2] : [0, 1, 2, 1][Math.floor(s.walk) % 4];
   ctx.save(); ctx.translate(px, py); if (s.f === 3) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = false;
   ctx.drawImage(LTS_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.restore();
-  const nm = '🎫 คนขายลอตเตอรี่', fs = Math.max(10, Math.round(u * .26)); ctx.font = `bold ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const nm = '🎫 คนขายลอตเตอรี่', fs = Math.max(10, Math.round(u * .26)); ctx.font = `bold ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const nw = textW(nm) + 14, ny = py - h - fs * .2; ctx.fillStyle = 'rgba(40,30,10,.78)'; ctx.beginPath(); ctx.roundRect(px - nw / 2, ny - fs * .75, nw, fs * 1.5, fs * .75); ctx.fill(); ctx.fillStyle = '#ffe27a'; ctx.fillText(nm, px, ny + 1);
   if (s.say && performance.now() / 1000 < s.st) chatOnly({ bubble: s.say, bt: performance.now() + 1 }, px, py - h - u * .55, t);
 }

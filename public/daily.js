@@ -583,7 +583,7 @@ function czHtml(k, st) {
 const XMAS_DEER = { id: 'reindeer', x: 59.0, y: 36.0, hop: -1e9, hopDur: 1, big: 1, moving: false, view: 'side', flip: true, owner: 0 };
 function xmasSign(X, Y, t) {   // 🎄 a sign over the showcase: players did not know it is for sale here
   const cx = 60.2 * TS + X, cy = 34.2 * TS + Y + Math.sin(t / 400) * TS * .06, fs = Math.max(11, Math.round(TS * .3)), tx = '🎄 ขายที่นี่! เดินมาแตะซื้อได้เลย';
-  ctx.save(); ctx.font = `600 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.font = `600 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const w = ctx.measureText(tx).width + fs * 1.4, h = fs * 1.9;
   ctx.fillStyle = '#c62f2f'; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx - fs * .4, cy + h / 2); ctx.lineTo(cx, cy + h / 2 + fs * .5); ctx.lineTo(cx + fs * .4, cy + h / 2); ctx.fill();
@@ -841,9 +841,9 @@ async function shareCard(o) {
   const c = document.createElement('canvas'); c.width = c.height = 1080; const g = c.getContext('2d'), T = shareText(o);
   const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, T.bg[0]); gr.addColorStop(1, T.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1080);
   const rg = g.createRadialGradient(540, 520, 40, 540, 520, 460); rg.addColorStop(0, 'rgba(255,240,180,.55)'); rg.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = rg; g.fillRect(0, 0, 1080, 1080);
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Mitr, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้เลือกได้', 540, 92); g.globalAlpha = 1;
-  g.font = "700 78px Mitr, 'Noto Sans Thai', sans-serif"; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(T.title, 540, 200, 1000); g.fillText(T.title, 540, 200, 1000);
-  g.font = "400 38px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#ffeec2'; g.fillText(T.sub, 540, 262, 1000);
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Kodchasan, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้เลือกได้', 540, 92); g.globalAlpha = 1;
+  g.font = "700 78px Kodchasan, 'Noto Sans Thai', sans-serif"; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(T.title, 540, 200, 1000); g.fillText(T.title, 540, 200, 1000);
+  g.font = "400 38px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#ffeec2'; g.fillText(T.sub, 540, 262, 1000);
   const sp = o.k === 'fish' && atlas?.sprites[G.items[o.item].spr];
   if (sp && atlasImg) { const k = Math.min(760 / sp[2], 440 / sp[3]); g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], 540 - sp[2] * k / 2, 540 - sp[3] * k / 2, sp[2] * k, sp[3] * k); }
   else {
@@ -855,13 +855,13 @@ async function shareCard(o) {
     if (au) {
       g.font = '56px serif'; [[260, 440], [580, 410], [230, 640], [590, 660], [320, 760]].forEach(([ax, ay]) => g.fillText(au.p || au.icon, ax, ay));
       g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect(300, 800, 480, 52, 26); g.fill();
-      g.font = "600 30px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = au.col || '#ffe875'; g.fillText(`${au.icon} ออร่าเดิน: ${au.name}`, 540, 836, 450);
+      g.font = "600 30px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillStyle = au.col || '#ffe875'; g.fillText(`${au.icon} ออร่าเดิน: ${au.name}`, 540, 836, 450);
     }
   }
-  g.font = "600 44px Mitr, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#fff'; g.fillText(`— ${me?.name || ''} —`, 540, 892, 1000);
+  g.font = "600 44px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#fff'; g.fillText(`— ${me?.name || ''} —`, 540, 892, 1000);
   g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 920, 1080, 160);
-  g.fillStyle = '#ffd34d'; g.font = "700 42px Mitr, 'Noto Sans Thai', sans-serif"; g.fillText(window.__ref?.code ? `ใส่โค้ด ${window.__ref.code} รับไข่สัตว์เลี้ยงฟรี!` : 'มาเล่นด้วยกันสิ!', 540, 988, 1000);
-  g.fillStyle = '#fff'; g.font = "400 34px Mitr, 'Noto Sans Thai', sans-serif"; g.fillText(`เล่นฟรีบนเว็บ ไม่ต้องโหลด · ${location.host}`, 540, 1044, 1000);
+  g.fillStyle = '#ffd34d'; g.font = "700 42px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillText(window.__ref?.code ? `ใส่โค้ด ${window.__ref.code} รับไข่สัตว์เลี้ยงฟรี!` : 'มาเล่นด้วยกันสิ!', 540, 988, 1000);
+  g.fillStyle = '#fff'; g.font = "400 34px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillText(`เล่นฟรีบนเว็บ ไม่ต้องโหลด · ${location.host}`, 540, 1044, 1000);
   return c;
 }
 async function shareOpen() {
@@ -1085,14 +1085,14 @@ function drawPersonaCard(cv, m, pr, bgImg) {
   });
   // 3. Top Brand + Rarity Pill + Clean Title (NO giant emoji!)
   c.textAlign = 'center';
-  c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 15px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 15px "Kodchasan","Noto Sans Thai",sans-serif';
   c.fillText('✦  LIFETOWN · ชีวิตนี้เลือกได้  ✦', W / 2, 64);
   c.fillStyle = 'rgba(0,0,0,.52)'; c.beginPath(); c.roundRect(W / 2 - 120, 82, 240, 32, 16); c.fill();
   c.strokeStyle = pr.acc; c.lineWidth = 1.4; c.stroke();
-  c.fillStyle = pr.acc; c.font = '600 13px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillStyle = pr.acc; c.font = '600 13px "Kodchasan","Noto Sans Thai",sans-serif';
   c.fillText(`${pr.icon}  ${pr.tag}`, W / 2, 103);
   c.save(); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 14;
-  c.fillStyle = '#ffffff'; c.font = '400 30px "Chonburi","Mitr","Noto Sans Thai",sans-serif';
+  c.fillStyle = '#ffffff'; c.font = '400 30px "Kodchasan","Kodchasan","Noto Sans Thai",sans-serif';
   c.fillText(pr.title, W / 2, 162, W - 72);
   c.restore();
   // Thin gold divider under title
@@ -1121,19 +1121,19 @@ function drawPersonaCard(cv, m, pr, bgImg) {
   // 5. Player Name & Career cleanly BELOW the showcase (y=466..502)
   const jobNm = G.careers?.[m.career]?.name || 'ชาวเมืองอิสระ';
   c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 8;
-  c.fillStyle = pr.acc; c.font = '700 24px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillStyle = pr.acc; c.font = '700 24px "Kodchasan","Noto Sans Thai",sans-serif';
   c.fillText(`« ${m.name || 'ผู้เล่น'} »`, W / 2, 468);
   c.restore();
-  c.fillStyle = 'rgba(255,255,255,.82)'; c.font = '400 15px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillStyle = 'rgba(255,255,255,.82)'; c.font = '400 15px "Kodchasan","Noto Sans Thai",sans-serif';
   c.fillText(`อาชีพ: ${jobNm}`, W / 2, 496);
   // 6. Clean Quote Card (comfortable font, NO horizontal squishing)
   c.fillStyle = 'rgba(10,10,22,.68)'; c.beginPath(); c.roundRect(38, 520, W - 76, 128, 18); c.fill();
   c.strokeStyle = pr.acc + '66'; c.lineWidth = 1.4; c.stroke();
-  c.fillStyle = '#ffffff'; c.font = '500 16px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillStyle = '#ffffff'; c.font = '500 16px "Kodchasan","Noto Sans Thai",sans-serif';
   c.fillText(`"${pr.q1}`, W / 2, 570, W - 104);
   c.fillText(`${pr.q2}"`, W / 2, 608, W - 104);
   // 7. 3 Trait Pills
-  c.font = '600 13.5px "Mitr","Noto Sans Thai",sans-serif';
+  c.font = '600 13.5px "Kodchasan","Noto Sans Thai",sans-serif';
   pr.traits.forEach((tr, i) => {
     const bx = 46 + i * 152;
     c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.roundRect(bx, 670, 142, 34, 17); c.fill();
@@ -1153,13 +1153,13 @@ function drawPersonaCard(cv, m, pr, bgImg) {
     const bx = 38 + i * 158;
     c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.roundRect(bx, 726, 148, 80, 14); c.fill();
     c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1; c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.78)'; c.font = '400 13px "Mitr","Noto Sans Thai",sans-serif'; c.fillText(lb, bx + 74, 754);
-    c.fillStyle = '#fff'; c.font = '600 17px "Mitr","Noto Sans Thai",sans-serif'; c.fillText(val, bx + 74, 786, 134);
+    c.fillStyle = 'rgba(255,255,255,.78)'; c.font = '400 13px "Kodchasan","Noto Sans Thai",sans-serif'; c.fillText(lb, bx + 74, 754);
+    c.fillStyle = '#fff'; c.font = '600 17px "Kodchasan","Noto Sans Thai",sans-serif'; c.fillText(val, bx + 74, 786, 134);
   });
   // 9. Gold CTA Footer Banner
   const cta = c.createLinearGradient(54, 844, W - 54, 892); cta.addColorStop(0, pr.acc); cta.addColorStop(1, '#fef08a');
   c.fillStyle = cta; c.beginPath(); c.roundRect(54, 844, W - 108, 48, 24); c.fill();
-  c.fillStyle = '#111827'; c.font = '600 16px "Mitr","Noto Sans Thai",sans-serif';
+  c.fillStyle = '#111827'; c.font = '600 16px "Kodchasan","Noto Sans Thai",sans-serif';
   c.fillText('ลองเช็กตัวตนของคุณที่ lifetown.asia', W / 2, 874);
 }
 function personaPanel() {

@@ -1,5 +1,8 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "🔠 ขนาดตัวหนังสือ": "🔠 Text size",
+  "หน้าต่าง บทพูด และแอปในมือถือ (HUD ขนาดเท่าเดิม)": "Windows, dialogue and phone apps (the HUD keeps its size)",
+  "🔠 ขนาดตัวหนังสือ {}%": "🔠 Text size {0}%",
   "พักผ่อนอยู่ที่คอนโด Life Condo": "Resting at Life Condo",
   "อยู่ที่บริษัท ไทยเทค": "At Thai Tech",
   "อยู่ที่ร้านอาหาร": "At the restaurant",

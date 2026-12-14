@@ -1323,6 +1323,7 @@ function renderPanel(p) {
         ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}
         <div class="srow"><span><b>📊 วัดความลื่น</b><small>เกมกระตุก? กดแล้วเดินไปมา 12 วิ ส่งผลให้ทีมได้</small></span>${B('วัดเลย', { fn: 'perf' }, 'tgl on')}</div>
         <div class="srow"><span><b>📐 ขนาดปุ่มและหน้าต่าง</b><small>ปรับตามจออัตโนมัติ · เลือกเพิ่มได้</small></span>${B({ s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[window.uiSize?.() || 'm'], { fn: 'uis' }, 'tgl on')}</div>
+        <div class="srow"><span><b>🔠 ขนาดตัวหนังสือ</b><small>หน้าต่าง บทพูด และแอปในมือถือ (HUD ขนาดเท่าเดิม)</small></span>${B(Math.round(txScale() * 100) + '%', { fn: 'txs' }, 'tgl on')}</div>
         <div class="srow"><span><b>🔒 ล็อกปุ่มให้อยู่กับที่</b><small>กันลากปุ่มลอยเลื่อนโดยไม่ตั้งใจ</small></span>${B(hudLocked() ? 'ล็อกอยู่' : 'ลากได้', { fn: 'hudlock' }, 'tgl' + (hudLocked() ? ' on' : ''))}</div>
         <div class="srow"><span><b>🎞️ ล็อกเฟรมเรท</b><small>30 = ลื่นสม่ำเสมอ เครื่องไม่ร้อน</small></span>${B(FPS_CAP ? FPS_CAP + ' FPS' : 'อัตโนมัติ', { fn: 'fps' }, 'tgl on')}</div>
         <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>

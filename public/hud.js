@@ -153,6 +153,10 @@ function hvApply() { const v = hvGet(); for (const k of HV_KEYS) document.body.c
 function hvSet(k) { if (!HV_KEYS.includes(k)) return; const v = hvGet(); v[k] = v[k] ? 0 : 1; try { localStorage.setItem('lt_hudvis', JSON.stringify(v)); } catch { } hvApply(); }
 function hvReset() { try { localStorage.removeItem('lt_hudvis'); } catch { } hvApply(); }
 hvApply();
+// 🔠 text size 100 / 115 / 130 % (panels, dialogue, phone screens; never the HUD). This browser only.
+const TS_STEPS = [1, 1.15, 1.3];
+function txScale(v) { if (v !== undefined) { try { localStorage.setItem('lt_ts', String(v)); } catch { } } let x = 1; try { x = +localStorage.getItem('lt_ts') || 1; } catch { } if (!TS_STEPS.includes(x)) x = 1; document.documentElement.style.setProperty('--ts', String(x)); return x; }
+txScale();
 // ≪ ≫ beside the player's name: fold / unfold the status frame only (saved in this browser, user 14 Dec)
 { const pf = document.querySelector('#card .pfp'), b = document.createElement('button'); b.id = 'stFold'; b.type = 'button';
   const set = on => { document.body.classList.toggle('stFold', on); b.textContent = on ? '»' : '«'; b.title = on ? 'แสดงสเตตัส' : 'ซ่อนสเตตัส'; };
@@ -269,7 +273,7 @@ function paintHud() {
   const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = !chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : (() => { const bad = c => /chip (bad|warnc)/.test(c), up = chips.filter(c => !bad(c)), dn = chips.filter(bad); return (up.length ? `<div class="bfRow"><b class="bfT">${tr('บัพ')}</b>${up.join('')}</div>` : '') + (dn.length ? `<div class="bfRow dn"><b class="bfT">${tr('ดีบัพ')}</b>${dn.join('')}</div>` : ''); })() + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>';   // ✨ buffs row, 💢 debuffs row (user ask 13 Dec)   // 📋 tap to fold the status chips (they cover the map on phones)
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
-  if (!nbCount) { const m = $('#meMoney'); m.textContent = me.monInf ? '∞' : Math.floor(me.money).toLocaleString('en-US'); /* full amount, not 1K (user ask 13 Dec) */ m.title = Math.round(me.money).toLocaleString('en-US') + ' LC'; } { const g = $('#meGems'); g.textContent = me.gemInf ? '∞' : kNum(me.gems); g.title = (me.gems || 0).toLocaleString('en-US') + ' 💎'; }
+  if (!nbCount) { const m = $('#meMoney'); m.textContent = me.monInf ? '∞' : Math.abs(me.money) >= 1e7 ? kNum(me.money) : Math.floor(me.money).toLocaleString('en-US'); /* full amount up to 7 digits, then 12.3M (user ask 14 Dec; tap title = full) */ m.title = Math.round(me.money).toLocaleString('en-US') + ' LC'; } { const g = $('#meGems'); g.textContent = me.gemInf ? '∞' : kNum(me.gems); g.title = (me.gems || 0).toLocaleString('en-US') + ' 💎'; }
   const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.title = d === 3 ? 'เควสต์ครบแล้ว' : `เควสต์ ${d}/3`; ql.classList.toggle('done', d === 3); ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();
