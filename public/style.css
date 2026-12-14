@@ -5155,3 +5155,9 @@ html body.nlt:not(.farm):not(.x) #hud#hud #cbOpen#cbOpen,html body.nlt:not(.farm
 html body.nlt:not(.farm):not(.x) #hud#hud #cbOpen#cbOpen *,html body.nlt:not(.farm):not(.x) #cbOn#cbOn *{color:#FFF1C8!important;text-shadow:0 1px 0 #2a1608!important}
 /* 🎀 title ribbon only as wide as its text (not edge to edge) */
 html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch) #panelBody > h2{width:fit-content!important;min-width:min(220px,60%);max-width:calc(100% - 60px)!important;margin-left:auto!important;margin-right:auto!important;padding-left:52px!important;padding-right:52px!important;justify-content:center}
+/* 🪷 status frame: Thai gold-wood frame, dark-brown see-through inside like the clock (user ask 14 Dec) */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo{border-style:solid!important;border-width:13px 9px 8px!important;border-image:url(assets/nlt/status_frame.webp?v=1) 86 70 66 fill/26px 21px 20px/0 stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 3px 4px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(b,span,em,label,small,i,p):not(.chip):not(.tag):not(.chip *){color:#FFF1C8!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(#jxL,#jxV){color:#E8C98A!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.money,.money *){color:#FFD45A!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{background:#3A1A0C!important;border-color:#2a1608!important}

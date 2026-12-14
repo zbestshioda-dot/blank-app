@@ -24,6 +24,7 @@ $('#cbOpen').onclick = () => { FX.play('click'); foldChat(false); };
 if (document.body.classList.contains('warm')) setInterval(() => {
   const row = matchMedia('(orientation:landscape) and (max-height:520px)').matches;   // phones sideways: a row left of 🎒 (the column ran over the clock, 14 Dec)
   let i = 0; for (const id of ['rideBtn', 'restBtn', 'emoBtn']) { const e = $('#' + id); if (!e || e.classList.contains('hidden') || e.classList.contains('nbHide')) continue;
+    if (!row && id === 'restBtn') { if (e.style.getPropertyValue('bottom') !== '82px') { e.style.setProperty('bottom', '82px', 'important'); e.style.setProperty('right', '76px', 'important'); } continue; }   // 😌 sits 45° up-left of the action button (14 Dec)
     const v = row ? 'calc(22px + env(safe-area-inset-bottom))' : 100 + 58 * i + 'px', r = row ? `calc(${176 + 58 * i}px + env(safe-area-inset-right))` : ''; i++;
     if (e.style.getPropertyValue('bottom') !== v) e.style.setProperty('bottom', v, 'important');
     if (e.style.getPropertyValue('right') !== r) r ? e.style.setProperty('right', r, 'important') : e.style.removeProperty('right'); }
