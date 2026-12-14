@@ -4973,16 +4973,6 @@ html body.nlt:not(.farm,.hw,.royal) #panel:not(.phMode) > .sheet:has(> #panelBod
   max-height:calc(100dvh - 12px - env(safe-area-inset-top))!important;
   overflow-y:auto;
   padding:8px 8px calc(12px + env(safe-area-inset-bottom))!important;
-  background:linear-gradient(var(--nl-cream),#f5e6c8)!important;
-  border:4px solid var(--nl-woodDk)!important;
-  border-radius:18px!important;
-  box-shadow:inset 0 0 0 4px var(--nl-wood),0 5px 12px #30160666!important;
-  & #panelBody > h2{
-    padding:9px 48px 9px 10px!important;
-    background:linear-gradient(var(--nl-woodLt),var(--nl-wood),var(--nl-woodDk))!important;
-    color:var(--nl-cream)!important;text-shadow:0 1px 2px #301606;
-    border-radius:10px;font-size:18px!important;line-height:1.45;
-  }
   & #panelBody > .prof{
     flex-wrap:wrap;justify-content:center;gap:10px;
     padding:8px;background:var(--nl-cream);
@@ -4990,6 +4980,7 @@ html body.nlt:not(.farm,.hw,.royal) #panel:not(.phMode) > .sheet:has(> #panelBod
     & > .pi{flex:1 1 190px;overflow-wrap:anywhere;line-height:1.5}
     & > .pi > .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
   }
+  & #panelBody > .item{background:var(--nl-cream)!important;border:2px solid var(--nl-wood)!important;border-radius:12px!important;color:var(--c-ink)}
   & #panelBody > .pTabs{flex-wrap:wrap}
   & #panelBody > .pTabs > button{flex:1 1 84px!important}
   & #panelBody > .showEdBtn > button{flex:1 1 150px}
