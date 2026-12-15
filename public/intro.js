@@ -21,6 +21,7 @@ function showStory(i) {
   const st = STORY(); storyStep = i; const [f, title, b0] = st[i], body = tr(b0).replace('{n}', `<b>${esc(me?.name || tr('คุณ'))}</b>`).replace('{m}', money(me?.money || 0)), face = /^[a-z]/.test(f) && FACES ? faceStyle(f, 96) : '';
   $('#tut').classList.remove('hidden');
   $('#tutBody').innerHTML = `<div class="storyPic">${picOf(title) ? dlgFace('pic:' + picOf(title), null, 96) : face ? `<i class="qface" style="${face}"></i>` : `<span>${/^[a-z]/.test(f) ? '🙂' : f}</span>`}</div><h2>${esc(title)}</h2><p>${body}</p><div class="dots">${st.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
+  $('#tutBody').scrollTop = 0;
   $('#tutNext').textContent = i === st.length - 1 ? 'ไปกันเลย! →' : 'ต่อ →'; $('#tutSkip').textContent = 'ข้ามเรื่อง';
 }
 function endStory() { storyStep = -1; $('#tutSkip').textContent = 'ข้าม'; showTut(0); }
@@ -33,6 +34,7 @@ function showTut(i = 0, full) {
   tutStep = i; const steps = tutSteps(), [icon, title, b0] = steps[i], body = tr(b0);
   $('#tut').classList.remove('hidden');
   $('#tutBody').innerHTML = `<div class="tutIcon">${icon}</div><h2>${esc(title)}</h2><p>${body}</p><div class="dots">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
+  $('#tutBody').scrollTop = 0;
   $('#tutNext').textContent = i === steps.length - 1 ? (nbDay1() && !tutFull ? '🎣 เริ่มตกปลาเลย!' : '🚀 เริ่มเลย! (พาไปซื้อเบ็ด)') : 'ถัดไป →';
 }
 $('#tutNext').onclick = () => { FX.play('click'); if (storyStep >= 0) return storyStep < STORY().length - 1 ? showStory(storyStep + 1) : endStory(); if (tutStep < tutSteps().length - 1) return showTut(tutStep + 1); endTut(); };

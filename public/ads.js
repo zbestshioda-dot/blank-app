@@ -133,10 +133,11 @@ if ($('#lhBtn')) $('#lhBtn').onclick = () => {
     try {
       const r = await fetch('api/loginhelp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, dev: DEVID, id: $('#lhId').value, contact: $('#lhContact').value, text: $('#lhText').value }) });
       const j = await r.json().catch(() => ({}));
+      if (!w.isConnected) return;
       if (!r.ok) { $('#lhErr').textContent = j.err || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; go.disabled = false; return; }
       w.querySelector('.lhCard').innerHTML = '<h3>ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
       $('#lhX2').onclick = () => w.remove();
-    } catch { $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
+    } catch { if (!w.isConnected) return; $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
   };
 };
 if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { quick: 1 };   // 🎮 play now: a real character, bound to an ID + PIN / Google later in ⚙️

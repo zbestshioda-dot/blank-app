@@ -1,5 +1,9 @@
-# NewLifeTown 2026-12-14 UTC
-- Read AGENTS.md and docs/CURRENT_STATUS.md. Base main 113c824, deployed by Actions #922. Verified live NEWS over HTTP.
+# NewLifeTown 2026-12-15 UTC
+- Phase 9.1–9.2 passed locally. 9.3–9.4 skipped. Phase 10 clip tracking local. See docs/ROADMAP.md. Phases 7–8. Keep passport in SAVE_KEYS. First-ten cohort trackFish=2 uses fishSale. See docs/CURRENT_STATUS.md. No release.
+- Local Phases 3–5. Keep lifeGoal and homeBook in SAVE_KEYS. See docs/CURRENT_STATUS.md and docs/MARKETING.md. No release or live campaign.
+- Local Phase 2 offline audit in docs/CAREER_BALANCE.md. 250 scenarios, 7 tests passed. No payout or live data changes.
+- Local onboarding Phase 1 on fa771b8d9. See docs/CURRENT_STATUS.md for tutorial, greeting, fishing and analytics checks. Preserve earlier login edits. Not deployed.
+- Historical release only: 113c824 via Actions #922. Current local base fa771b8d9.
 - Owner cancelled new UI skins. Keep existing UI. No Browser, screenshots or mockups without explicit request.
 - Local 6A gross income scenarios in server/town_day.test.js. ICU uses mission payouts, not the unused doctorTick. README corrected. No pay changes.
 - Local Phase 7 loadtest 20/50/100 bots on Node 22, 16s per step. Investigate isolated 713 ms position gap on longer run. No browser.

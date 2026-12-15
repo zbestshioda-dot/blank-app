@@ -464,19 +464,53 @@ function onlineBlock(S) {
     ${asChart(S, [{ name: 'ออนไลน์เฉลี่ย', v: O.avg, tip: i => O.max[i] != null ? ` (สูงสุด ${O.max[i]})` : '' }], { title: '🕗 คนออนไลน์เฉลี่ยแต่ละชั่วโมง', sub: `เวลาไทย · 7 วันล่าสุด · เริ่มเก็บ ${since.getUTCDate()}/${since.getUTCMonth() + 1}`, xl: i => hh(i), xStep: 3, fmt: v => v + ' คน' })}
     <details class="sub"><summary>ยอดสูงสุดรายวัน</summary><table class="asTbl"><tr><th>วัน</th><th>สูงสุด</th><th>เวลา</th></tr>${days}</table></details>`;
 }
+function campaignUrl(key, paid, clip) {
+  if (!campaignChannels.includes(key)) return '';
+  return location.origin + '/?utm_source=' + key + '&utm_medium=' + (paid ? 'paid' : 'organic') + (campaignClips.includes(clip) ? '&utm_content=' + clip : '');
+}
+function acquisitionHtml(rows, clips = []) {
+  if (!rows) return '';
+  const en = window.LT_LANG === 'en';
+  const names = { facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', discord: 'Discord', line: 'LINE',
+    invite: en ? 'Invite link' : 'ลิงก์ชวนเพื่อน', share: en ? 'Shared link' : 'ลิงก์แชร์',
+    unknown: en ? 'Untagged' : 'ไม่ทราบช่องทาง', legacy: en ? 'Before tracking' : 'ก่อนเริ่มเก็บข้อมูล' };
+  const rate = (n, total) => total ? `${n}/${total} (${Math.round(n * 100 / total)}%)` : '–';
+  const titles = en ? {fish:'First catch', home:'Home visit', chef:'Chef'} : {fish:'ปลาตัวแรก', home:'เยี่ยมบ้าน', chef:'ชีวิตเชฟ'};
+  const cards = list => list.map(r => {
+    const key = r.key.replace(/_paid$/, ''), paid = r.key !== key;
+    const name = names[key] + (paid ? en ? ' · Paid' : ' · โฆษณา' : '') + (r.clip ? ' · ' + titles[r.clip] : '');
+    return `<div class="asCard"><b>${esc(name)} · ${r.n} ${en ? 'signups' : 'บัญชีใหม่'}</b>
+      <div>D1 ${rate(r.d1, r.n1)} · D7 ${rate(r.d7, r.n7)}</div>
+      <div>${en ? 'Redeemed a friend code' : 'ใช้โค้ดเพื่อนสำเร็จ'} ${r.referred}/${r.n}</div>
+      <div>${en ? 'First week payers' : 'ผู้เติมในสัปดาห์แรก'} ${rate(r.payers, r.eligible)} · ${r.eligible ? '฿' + r.thb.toLocaleString('en-US') : '–'}</div></div>`;
+  }).join('');
+  const links = campaignChannels.map(key => `<div class="campaignLinks"><b>${names[key]}</b>
+    ${B(en ? 'Copy post link' : 'คัดลอกลิงก์โพสต์', { fn: 'copyCampaign', key, paid: false })}
+    ${B(en ? 'Copy ad link' : 'คัดลอกลิงก์โฆษณา', { fn: 'copyCampaign', key, paid: true })}</div>`).join('');
+  return `<details class="campaignStats"><summary>📊 ${en ? 'Signup sources and links' : 'ช่องทางผู้สมัครและลิงก์โปรโมต'}</summary>
+    <p>${en ? 'Signup link tags over 30 days. Exact D1/D7 use completed Thai days. First-week payments cover signup day through day +6 for mature accounts. A dash means no eligible accounts.' : 'แยกตามป้ายลิงก์ตอนสมัครใน 30 วัน นับ D1/D7 ตรงวันไทยที่จบแล้ว ยอดเติมนับวันสมัครถึงวันที่ +6 เฉพาะบัญชีที่ครบช่วงแล้ว ขีดหมายถึงยังไม่มีบัญชีที่วัดได้'}</p>
+    <details><summary>🔗 ${en ? 'Copy links for each channel' : 'คัดลอกลิงก์แต่ละช่องทาง'}</summary>
+      <select class="campaignClip" aria-label="${en ? 'Clip' : 'คลิป'}"><option value="">${en ? 'General link' : 'ลิงก์ทั่วไป'}</option>${campaignClips.map(k => `<option value="${k}">${titles[k]}</option>`).join('')}</select>
+      ${links}</details>
+    <details><summary>🎬 ${en ? 'Signups by clip' : 'ผู้สมัครแยกตามคลิป'}</summary>${cards(clips) || (en ? 'No signups yet' : 'ยังไม่มีผู้สมัคร')}</details>
+    ${cards(rows) || (en ? 'No signups yet' : 'ยังไม่มีผู้สมัคร')}</details>`;
+}
 function aStatsHtml() {
   const S = aStats; if (!S) return '<h2>📊 วัดผล</h2><div class="sub">กำลังโหลด…</div>';
   const N = S.newN.length, last = a => a[N - 1] || 0, sum = a => a.reduce((t, v) => t + (v || 0), 0);
-  const avg = a => { const v = a.filter(x => x != null); return v.length ? Math.round(v.reduce((t, x) => t + x, 0) / v.length) + '%' : '–'; };
+  const baht = v => '฿' + v.toLocaleString('en-US');
   const tile = (l, v, sub) => `<div class="asTile"><small>${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
-  const tbl = `<details class="sub"><summary>ดูเป็นตาราง</summary><table class="asTbl"><tr><th>วัน</th><th>ใหม่</th><th>เข้าเล่น</th><th>D1</th><th>D7</th><th>รายได้</th></tr>${S.newN.map((_, i) => N - 1 - i).map(i => `<tr><td>${asDay(S.d0 + i)}</td><td>${S.newN[i]}</td><td>${S.active[i]}</td><td>${S.d1[i] ?? '–'}${S.d1[i] != null ? '%' : ''}</td><td>${S.d7[i] ?? '–'}${S.d7[i] != null ? '%' : ''}</td><td>${money(S.thb[i])}</td></tr>`).join('')}</table></details>`;
+  const retentionTile = (label, r) => tile(label, r?.eligible ? r.pct + '%' : '–',
+    r?.eligible ? `${r.returned} จาก ${r.eligible} คน` : 'รอข้อมูลครบวัน');
+  const tbl = `<details class="sub"><summary>ดูเป็นตาราง</summary><table class="asTbl"><tr><th>วัน</th><th>ใหม่</th><th>เข้าเล่น</th><th>D1</th><th>D7</th><th>รายได้</th></tr>${S.newN.map((_, i) => N - 1 - i).map(i => `<tr><td>${asDay(S.d0 + i)}</td><td>${S.newN[i]}</td><td>${S.active[i]}</td><td>${S.d1[i] ?? '–'}${S.d1[i] != null ? '%' : ''}</td><td>${S.d7[i] ?? '–'}${S.d7[i] != null ? '%' : ''}</td><td>${baht(S.thb[i])}</td></tr>`).join('')}</table></details>`;
   return `<h2>📊 วัดผล 30 วัน</h2><div class="sub">เริ่มเก็บวันที่เข้าเล่นละเอียดตั้งแต่อัปเดตนี้ ข้อมูลก่อนหน้านับได้แค่วันสมัครกับวันล่าสุดที่เข้า (กราฟเข้าเล่น/D1/D7 ย้อนหลังจึงต่ำกว่าจริง) · ไม่นับแอดมิน ${B('🔄 โหลดใหม่', { fn: 'god', op: 'stats' })}</div>
-    <div class="asTiles">${tile('ผู้เล่นทั้งหมด', S.total.toLocaleString())}${tile('ออนไลน์ตอนนี้', S.online)}${tile('เข้าเล่นวันนี้', last(S.active))}${tile('ใหม่วันนี้', last(S.newN), `30 วัน: ${sum(S.newN)}`)}${tile('กลับมาวันถัดไป (D1)', avg(S.d1), 'เป้า 30%+')}${tile('ยังเล่นหลัง 7 วัน (D7)', avg(S.d7), 'เป้า 10%+')}${tile('รายได้ 30 วัน', money(sum(S.thb)), `วันนี้ ${money(last(S.thb))}`)}</div>
+    <div class="asTiles">${tile('ผู้เล่นทั้งหมด', S.total.toLocaleString())}${tile('ออนไลน์ตอนนี้', S.online)}${tile('เข้าเล่นวันนี้', last(S.active))}${tile('ใหม่วันนี้', last(S.newN), `30 วัน: ${sum(S.newN)}`)}${retentionTile('กลับมาวันถัดไป (D1)', S.retention?.d1)}${retentionTile('กลับมาตรงวันที่ +7 (D7)', S.retention?.d7)}${tile('รายได้ 30 วัน', baht(sum(S.thb)), `วันนี้ ${baht(last(S.thb))}`)}</div>
+    ${acquisitionHtml(S.acquisition, S.clipStats)}
     ${onlineBlock(S)}
     ${asChart(S, [{ name: 'ผู้เล่นใหม่', v: S.newN }], { title: '🆕 ผู้เล่นใหม่ต่อวัน', sub: 'สมัครใหม่วันละกี่คน' })}
     ${asChart(S, [{ name: 'เข้าเล่น', v: S.active }], { title: '👥 คนเข้าเล่นต่อวัน', sub: 'คนที่ออนไลน์อย่างน้อย 1 ครั้งในวันนั้น' })}
-    ${asChart(S, [{ name: 'D1 กลับมาวันถัดไป', v: S.d1 }, { name: 'D7 ยังเล่นหลัง 7 วัน', v: S.d7 }], { type: 'line', max: 100, pct: 1, fmt: v => v + '%', title: '🔁 การกลับมาเล่น', sub: 'แยกตามวันที่สมัคร: กี่ % ของคนใหม่วันนั้นกลับมาเล่นอีก' })}
-    ${asChart(S, [{ name: 'รายได้', v: S.thb }], { title: '💎 รายได้จากการเติมเงินต่อวัน', sub: `จ่ายเงินแล้ว 30 วัน ${sum(S.payers)} ครั้ง-คน`, fmt: v => money(v) })}
+    ${asChart(S, [{ name: 'D1 กลับมาวันถัดไป', v: S.d1 }, { name: 'D7 ตรงวันที่ +7', v: S.d7 }], { type: 'line', max: 100, pct: 1, fmt: v => v + '%', title: '🔁 การกลับมาเล่น', sub: 'นับตรงวันตามเวลาไทย เฉพาะวันที่จบแล้ว · ยอดรวมถ่วงตามจำนวนผู้สมัคร' })}
+    ${asChart(S, [{ name: 'รายได้', v: S.thb }], { title: '💎 รายได้จากการเติมเงินต่อวัน', sub: `จ่ายเงินแล้ว 30 วัน ${sum(S.payers)} คน-วัน (คนเดิมนับวันละครั้ง)`, fmt: baht })}
     ${asExtra(S)}
     ${asUse(S.use, S.wN)}
     ${asEco(S.eco)}
@@ -518,7 +552,13 @@ function asExtra(S) {
   const bar = (label, n, of, col) => { const p = of ? Math.round(n / of * 100) : 0; return `<div class="asBar"><span>${esc(label)}</span><i><u style="width:${p}%;background:${col}"></u></i><b>${n} · ${p}%</b></div>`; };
   const nb = S.nbN ? [bar('สมัครแล้ว', S.nbN, S.nbN, '#8fb3ff'), ...S.nbName.map((t, i) => bar(`${i + 1}. ${t.split(' (')[0]}`, S.nbStep[i], S.nbN, '#7fd38a')), bar('🎉 ครบทุกข้อ', S.nbDone, S.nbN, '#ffd34d')].join('') : '<div class="sub">ยังไม่มีผู้เล่นใหม่ใน 30 วัน</div>';
   const ft = S.wN ? S.feat.map(([n, v]) => bar(n, v, S.wN, '#f2a35c')).join('') : '<div class="sub">ยังไม่มีข้อมูล</div>';
-  return `<div class="secT">🌱 ผู้เล่นใหม่ติดอยู่ตรงไหน (คนที่ได้ภารกิจมือใหม่: ${S.nbN} คน)</div><div class="sub">แถบที่ลดฮวบ = ขั้นที่คนเลิกเล่น · สมัครใน 30 วันทั้งหมด ${S.allN ?? S.nbN} คน มาแค่วันเดียวแล้วหาย <b>${S.once}</b> คน (${(S.allN ?? S.nbN) ? Math.round(S.once / (S.allN ?? S.nbN) * 100) : 0}%)</div>${nb}
+  const ten = S.firstTen;
+  const stages = ['ยังไม่เหวี่ยงเบ็ด', 'เหวี่ยงแล้ว', 'ปลากินเบ็ด', 'ตวัดติด', 'จับปลาได้', 'ขายปลาแล้ว'];
+  const fishing = ten ? `<div class="secT">🎣 10 นาทีแรกหลังสมัคร · ${ten.n} คน</div>
+    <div class="sub">เฉพาะบัญชีใหม่หลังเริ่มแยกยอดขายปลาจากสินค้าอื่น ย้อนหลัง 30 วัน รอครบ 10 นาที นับขั้นที่ไปได้ไกลที่สุดคนละหนึ่งครั้ง</div>
+    ${ten.n ? stages.map((label, i) => bar(label, ten.counts[i], ten.n, '#65b4da')).join('') +
+    `<div class="sub">เคยแตะก่อนปลากินเบ็ด ${ten.early} คน (นับซ้ำกับขั้นด้านบนได้)</div>` : ''}` : '';
+  return `${fishing}<div class="secT">🌱 ผู้เล่นใหม่ติดอยู่ตรงไหน (คนที่ได้ภารกิจมือใหม่: ${S.nbN} คน)</div><div class="sub">แต่ละข้อทำข้ามลำดับได้ · สมัครใน 30 วันทั้งหมด ${S.allN ?? S.nbN} คน พบการเล่นวันเดียว <b>${S.once}</b> คน (${(S.allN ?? S.nbN) ? Math.round(S.once / (S.allN ?? S.nbN) * 100) : 0}%)</div>${nb}
     ${S.ftue?.n ? `<div class="secT">🧭 มือใหม่รุ่นใหม่ (v2) ทีละขั้น: ${S.ftue.n} คน</div><div class="sub">กลับมาวันที่ 2 ขึ้นไป <b>${S.ftue.back}</b> คน (${Math.round(S.ftue.back / S.ftue.n * 100)}%)</div>${S.ftue.rows.map(([l, n]) => bar(l, n, S.ftue.n, '#9b86e0')).join('')}` : ''}
     <div class="secT">🧭 ระบบไหนมีคนใช้ (คนที่เล่นใน 7 วัน: ${S.wN} คน)</div>${ft}
     <div class="secT">⏱️ เวลาเล่น</div><div class="sub">เข้าเล่นเฉลี่ย (ค่ากลาง) <b>${S.daysMed}</b> วันต่อคน · เวลาเล่นสะสม (ค่ากลาง) <b>${S.playMed}</b> นาที${S.playN ? ` จาก ${S.playN} คน` : ''} (เริ่มนับตั้งแต่อัปเดตนี้)</div>`;
@@ -827,17 +867,7 @@ function shareText(o) {
     : o.k === 'profile' ? { title: me?.name || 'ชาวเมือง Lifetown', sub: `${G.careers?.[me?.career]?.name || 'ชาวเมืองอิสระ'} · ทรัพย์สิน ${money(me?.worth || 0)}`, bg: ['#3b2412', '#c97b2e'], em: me?.pet && G.pets?.[me.pet]?.icon || '🏙️' }
     : { title: `ซื้อ${o.name || 'บ้าน'}หลังใหม่!`, sub: 'มีบ้านเป็นของตัวเองในเมืองแล้ว', bg: ['#6b3a12', '#e0a040'], em: '🏡' };
 }
-// 🎟️ Auto-capture ?ref=CODE from invite link and apply automatically on signup
-(() => {
-  try {
-    const c = (new URLSearchParams(location.search).get('ref') || '').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 12);
-    if (c.length >= 4) {
-      localStorage.setItem('lt_ref', c);
-      history.replaceState(null, '', location.pathname + location.hash);
-    }
-  } catch {}
-})();
-const shareLink = () => location.origin + '/' + (window.__ref?.code ? '?ref=' + window.__ref.code : '');
+const shareLink = () => window.__ref?.code ? inviteLink(window.__ref.code) : location.origin + '/?utm_source=share';
 async function shareCard(o) {
   try { await document.fonts.ready; } catch { }
   const c = document.createElement('canvas'); c.width = c.height = 1080; const g = c.getContext('2d'), T = shareText(o);

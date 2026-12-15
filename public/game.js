@@ -8,7 +8,51 @@ if (!/^(newlifetownth\.fly\.dev|(www\.)?lifetown\.asia|localhost|127\.0\.0\.1)$/
   return;
 }
 const $ = s => document.querySelector(s);
-try { const rf = new URLSearchParams(location.search).get('ref'); if (rf) localStorage.setItem('ltRef', rf.toUpperCase()); } catch { }   // invite link: the code is used once this player is in the game
+// Read only known channel names before removing the invitation code from the URL.
+const campaignChannels = ['facebook', 'tiktok', 'youtube', 'line', 'discord'];
+const campaignClips = ['fish', 'home', 'chef'];
+function signupLink(search) {
+  const params = new URLSearchParams(search);
+  const code = (params.get('ref') || '').toUpperCase();
+  if (/^[A-Z0-9]{6}$/.test(code)) return { source: 'invite', code };
+  const key = (params.get('utm_source') || '').toLowerCase();
+  if (key === 'share') return { source: key };
+  if (!campaignChannels.includes(key)) return { source: 'unknown' };
+  const clip = params.get('utm_content');
+  return { source: key + (params.get('utm_medium') === 'paid' ? '_paid' : ''), clip: campaignClips.includes(clip) ? clip : undefined };
+}
+const signupEntry = signupLink(location.search);
+// Google returns to / in this tab. Carry only the normalized tag across that redirect.
+try {
+  if (location.hash?.startsWith('#gcred=')) {
+    const saved = JSON.parse(sessionStorage.getItem('ltSignupTag') || 'null');
+    if (saved?.until > Date.now() && signupEntry.source === 'unknown') {
+      signupEntry.source = saved.source;
+      if (campaignClips.includes(saved.clip)) signupEntry.clip = saved.clip;
+    }
+    sessionStorage.removeItem('ltSignupTag');
+  } else if (signupEntry.source === 'unknown') sessionStorage.removeItem('ltSignupTag');
+  else sessionStorage.setItem('ltSignupTag', JSON.stringify({ source: signupEntry.source, clip: signupEntry.clip, until: Date.now() + 1800000 }));
+} catch {}
+let pendingInvite = signupEntry.code;
+try {
+  pendingInvite ||= localStorage.getItem('lt_ref') || localStorage.getItem('ltRef');
+  localStorage.removeItem('ltRef');
+  if (pendingInvite) localStorage.setItem('lt_ref', pendingInvite);
+  if (signupEntry.code) {
+    const url = new URL(location.href);
+    url.searchParams.delete('ref');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }
+} catch {}
+function applyInvite(m) {
+  if (!pendingInvite || me?.guest) return;
+  const code = pendingInvite;
+  pendingInvite = null;
+  try { localStorage.removeItem('lt_ref'); } catch {}
+  if (m.canUse) send({ t: 'refuse', code });
+}
+const inviteLink = code => location.origin + '/?ref=' + encodeURIComponent(code);
 const COLORS = ['#4aa3d1', '#7ac96b', '#e2b13c', '#d9907a', '#4fc3a1', '#4aa3d1', '#6b7fe0', '#a56be0', '#e06bb4', '#9aa4ad'];
 const job = c => me?.career === c || !!me?.admin && me.god?.alljobs !== false;   // admins can do every job's work (unless switched off)
 // 🍸 how drunk someone looks: 2 = very drunk (sways, 🥴), 1 = tipsy, 0 = sober (the server sends when each wears off)

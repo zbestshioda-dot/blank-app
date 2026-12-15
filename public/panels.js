@@ -101,7 +101,10 @@ function refreshPanel(force) {
   const dK = t => (t || '').replace(/[^\p{L}\p{M}\p{N}]/gu, ''), openD = [...body.querySelectorAll('details[open] > summary')].map(e => dK(e.textContent));   // emoji may turn into icons after drawing: compare letters only   // sections the player opened stay open (they used to snap shut on every refresh)
   body.innerHTML = html; bindPanel(body); panelFind(body);
   if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(dK(sm.textContent)) || openD.includes(dK(window.tr?.(sm.textContent.trim())))) sm.parentElement.open = true;
-  body.parentElement.scrollTop = scroll;
+  // Picking a goal below the fold should reveal its milestones immediately.
+  const selected = panel.kind === 'dreams' && panel.goal !== me.lifeGoal;
+  if (selected) panel.goal = me.lifeGoal;
+  body.parentElement.scrollTop = selected ? 0 : scroll;
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
   if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }

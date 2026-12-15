@@ -13,6 +13,7 @@ function connect() {
   ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
   ws.onclose = e => {
     if (s !== ws) return;
+    $('.nbFishPop')?.remove();
     const many = e?.code === 1008;   // the server allows 10 game connections per internet address: too many tabs open
     if (many) toast('เปิดเกมไว้หลายแท็บเกินไป ปิดแท็บเกมอื่นก่อนนะ แล้วจะเชื่อมต่อให้เอง', '📑', false);
     else if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
@@ -29,7 +30,7 @@ function restartBar(on) {
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
 // a random id for this phone/browser (kept in localStorage): lets admins see accounts played from the same device
 const DEVID = (() => { try { let d = localStorage.getItem('lt_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('lt_dev', d); } return d; } catch { return ''; } })();
-function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID }); }
+function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID, source: signupEntry.source, clip: signupEntry.clip }); }
 // a socket that stopped talking while the game is on screen (the phone switched networks): the world froze for players. The server
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {
@@ -53,7 +54,11 @@ function handle(m) {
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
       $('#createName').textContent = m.quick ? '🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
-    case 'init': try { if (localStorage.getItem('lt_ref') && m.relog) setTimeout(() => send({ t: 'refcode' }), 1500); } catch {}
+    case 'init':
+      if (m.relog) {
+        try { sessionStorage.removeItem('ltSignupTag'); } catch {}
+        if (pendingInvite) send({ t: 'refcode' });
+      }
       if (G && G.build && m.build !== G.build) { $('#updBar').classList.remove('hidden');   // 🔄 a new version is live: reload by itself at the first quiet moment, so nobody keeps playing an old HUD/art
         if (!window._updT) window._updT = setInterval(() => { const ae = document.activeElement, typing = ae && /INPUT|TEXTAREA/.test(ae.tagName);
           if (!panel && $('#mg').classList.contains('hidden') && !typing && !document.hidden) location.reload(); }, 3000); }
@@ -69,7 +74,7 @@ function handle(m) {
       else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); if (nbActive() && G.nbSteps && $('#tut').classList.contains('hidden') && !panel) nbAutoGuide(); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
       break;
-    case 'me': { if (!me) { try { const rc = localStorage.getItem('ltRef'); if (rc) { localStorage.removeItem('ltRef'); setTimeout(() => send({ t: 'refuse', code: rc }), 2500); } } catch { } }
+    case 'me': {
       const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
@@ -140,9 +145,12 @@ function handle(m) {
     case 'nbdone': setTimeout(nbPwaCard, 2600); break;
     case 'tgfin': FX.play('levelup'); setTimeout(() => { const T = me?.tg, ch = T && !T.done && G.tguide?.ch[T.c], k = ch && !(ch.lv && (me.lv || 1) < ch.lv) && tgGo(ch.steps.find(st => !T.s?.[st.id])); if (k && targetOf(k) && !panel) setGuide(k, true); }, 2500); break;   // 📘 next chapter: arrow to its first step
     case 'nbfish': nbFirstFish(m.id); break;
-    case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
+    case 'nbstep': $('#stick')?.classList.remove('nbHint');
+      // The first catch card owns the next move, including the choice to stay at the water.
+      if (m.i === 1 && $('.nbFishPop')) break;
+      if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
-    case 'catch': catchPop(m.item, m.first, m.kg, m.pb); if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item }); break;
+    case 'catch': if ($('.nbFishPop')) break; catchPop(m.item, m.first, m.kg, m.pb); if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item }); break;
     case 'share': shareOffer(m); break;
     case 'fc': fcMsg(m); break;
     case 'hc': hcShow(m); break;
@@ -157,6 +165,10 @@ function handle(m) {
     case 'fw': fwShow(m); break;
     case 'cal': CAL = m; if (panel?.kind === 'cal') refreshPanel(true); break;
     case 'auc': AUC = m; if (panel?.kind === 'auc') refreshPanel(true); break;
+    case 'homeSigned':
+      if (HOMES) HOMES.host = null;
+      if (panel?.kind === 'homes') refreshPanel(true);
+      break;
     case 'homes': HOMES = m; if (panel?.kind === 'homes') refreshPanel(true); break;
     case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || panel?.kind === 'folkgift' || panel?.kind === 'journal') refreshPanel(true); break;
     case 'storysay': storySay(m); break;
@@ -223,7 +235,7 @@ function handle(m) {
     case 'mail': mailList = m.list || []; if (panel?.kind === 'mail') refreshPanel(true); break;
     case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'pop'); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="120" height="120"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
     case 'restart': restartAt = Date.now(); restartBar(true); break;
-    case 'refcode': window.__ref = m; try { const _rc = localStorage.getItem('lt_ref'); if (_rc && m.canUse && !me?.guest) { localStorage.removeItem('lt_ref'); send({ t: 'refuse', code: _rc }); } } catch {} if (panel?.kind === 'invite') refreshPanel(true); break;
+    case 'refcode': window.__ref = m; applyInvite(m); if (panel?.kind === 'invite') refreshPanel(true); break;
     case 'fbinfo': fbInfo.set(m.iid, m); if (panel?.kind === 'fbprof' && panel.iid === m.iid) refreshPanel(true); break;
     case 'info': infoCache.set(m.id, m); if (panel?.kind === 'player' && panel.pid === m.id) refreshPanel(true); break;
     case 'tchat': tradeChat.push(m); if (tradeChat.length > 30) tradeChat.shift(); paintTradeChat(); if (!m.mine) FX.play('pop'); break;
@@ -253,7 +265,7 @@ function handle(m) {
       document.querySelectorAll('.req.quiz').forEach(e => e.remove()); if (m.end) break;
       const d = popup(`${m.teacher ? '👩‍🏫 <b>อาจารย์เรียกตอบ!</b>' : '📝 <b>ควิซประจำคาบ</b>'} <small>(${m.sec} วินาที)</small><br>${esc(m.q)}`, m.o.map((txt, i) => [txt, 'good', () => send({ t: 'quizans', i })]), m.sec * 1000);
       d.classList.add('quiz'); FX.play('ding'); break; }
-    case 'bite': if (nbFishHelp()) toastNow('ทุ่นจม! กดปุ่มใหญ่เลย', '🎣'); fishBiteT = performance.now(); FX.play('bite'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 600, 1.1); FX.burst(bobber.x, bobber.y, '#dff4ff', 10); } break;
+    case 'bite': fishBiteT = performance.now(); FX.play('bite'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 600, 1.1); FX.burst(bobber.x, bobber.y, '#dff4ff', 10); } break;
     case 'hooked': if (nbFishHelp()) toastNow('ติดเบ็ดแล้ว! กดค้างปุ่มใหญ่ = กรอ · สายเป็นสีแดง = ปล่อยนิ้ว', '🐟'); fightStart(m.fight); break;
     case 'mt': misLive = m; break;
     case 'mini': miniOpen(m); break;

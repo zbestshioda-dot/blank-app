@@ -111,7 +111,7 @@ const FN = {
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
   aucWBid(m, root) { send({ t: 'aucbid', amt: +(root.querySelector('#aucWAmt')?.value || 0) }); },
   paper() { send({ t: 'xtra' }); openPanel({ kind: 'paper' }); },
-  openHomes() { send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
+  openHomes() { HOMES = null; send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
   homeVisit: m => { send({ t: 'homevisit', id: m.id }); closePanel(); },
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
   tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .45)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
@@ -137,8 +137,16 @@ const FN = {
   fishRecs() { openRecs(); },
   wallSet(m) { PWALL = m.c >= 0 ? { c: m.c } : null; wallSave(); refreshPanel(true); },
   morder(m, root) { const tip = Math.floor(+root.querySelector('#tipIn')?.value || 0); panel.tip = tip; send({ t: 'morder', item: m.item, qty: m.qty, tip }); },
+  async copyCampaign(m, root) {
+    const url = campaignUrl(m.key, m.paid, root?.querySelector('.campaignClip')?.value);
+    if (!me?.admin || !url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast(window.LT_LANG === 'en' ? 'Link copied' : 'คัดลอกลิงก์แล้ว', '📋');
+    } catch { window.prompt(window.LT_LANG === 'en' ? 'Copy link' : 'คัดลอกลิงก์', url); }
+  },
   openInvite() { send({ t: 'refcode' }); openPanel({ kind: 'invite' }); },
-  refShare() { const R = window.__ref; if (!R) return; const url = location.origin + '/?ref=' + R.code, text = `มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน! ใช้โค้ด ${R.code} รับไข่สัตว์เลี้ยงฟรี 🥚`;
+  refShare() { const R = window.__ref; if (!R) return; const url = inviteLink(R.code), text = `มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน! ใช้โค้ด ${R.code} รับไข่สัตว์เลี้ยงฟรี 🥚`;
     if (navigator.share) navigator.share({ title: 'Lifetown ชีวิตนี้เลือกได้', text, url }).catch(() => { }); else { try { navigator.clipboard.writeText(text + ' ' + url); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย', '📋'); } catch { prompt('คัดลอกลิงก์นี้', url); } } },
   fbCopy(m) {
     const t = fbText(m.n), done = () => { try { localStorage.setItem('lt_fbpost', NEWS[0].v); } catch { } toast('คัดลอกแล้ว ไปวางในกลุ่มเฟสได้เลย', '📣'); };

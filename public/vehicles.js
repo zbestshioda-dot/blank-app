@@ -366,7 +366,7 @@ paintSw();
 if (creds) { $('#inName').value = creds.name || ''; $('#inPin').value = creds.pin || ''; }
 // share the game with friends (login screen + settings)
 async function shareGame() {
-  const url = 'https://is.gd/newlifetown', text = 'มาเล่น "Lifetown ชีวิตนี้เลือกได้" ด้วยกัน! เกมใช้ชีวิตออนไลน์ หางาน หาเงิน ซื้อบ้าน ตกปลา เล่นบนมือถือได้เลย';
+  const url = 'https://lifetown.asia/?utm_source=share', text = 'มาเล่น "Lifetown ชีวิตนี้เลือกได้" ด้วยกัน! เกมใช้ชีวิตออนไลน์ หางาน หาเงิน ซื้อบ้าน ตกปลา เล่นบนมือถือได้เลย';
   try { if (navigator.share) { await navigator.share({ title: 'Lifetown ชีวิตนี้เลือกได้', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย!', '📋'); }
   catch { prompt('คัดลอกลิงก์นี้ส่งให้เพื่อน:', url); }

@@ -9,6 +9,7 @@
 let fishBiteT = 0, FG = null, reelHold = false, nibble = { at: 0, t: 0 };
 function strike() {
   if (!me?.cast || !waterNear) return;
+  if (me.cast.state === 'wait' && nbFishHelp()) return doAct('water', 'hook');
   FX.play(me.cast.state === 'bite' ? 'splash' : 'fail'); doAct('water', 'hook');
 }
 function fightStart(f) {
@@ -100,18 +101,19 @@ function actRod() {
 // the big cue on screen while fishing (strike now / hold to reel / let it run / lift it out)
 function paintFishCue() {
   const el = $('#fishCue'); if (!el) return;
-  const c = me?.cast; if (!c || near?.type !== 'pier') { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
+  const c = me?.cast; if (!c || !waterNear) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
   const [ic, txt] = fishCue(), cls = c.state === 'bite' ? 'bite' : !FG ? 'wait' : FG.mode === 'land' ? 'land' : FG.ten > .78 ? 'warn' : FG.slack > 1.2 ? 'warn' : reelHold ? 'reel' : 'hold';
   const sub = { wait: 'ทุ่นไหวเบาๆ = ปลาแค่แตะ อย่าเพิ่งกด', bite: 'ทุ่นจมแล้ว! กดปุ่มใหญ่ทันที', hold: 'กดค้างปุ่มใหญ่เพื่อกรอสาย', reel: 'ดีมาก! ดูสีสาย ถ้าแดงให้ปล่อย', warn: FG && FG.ten > .78 ? 'สายตึงจะขาด! ปล่อยนิ้วก่อน' : 'สายหย่อนนานเบ็ดจะหลุด กรอสาย!', land: 'ปลาหมดแรงแล้ว แตะตอนมันกระโดดโผล่' }[cls];
   const html = `<b>${ic} ${txt}</b><small>${sub}</small>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
-  el.className = 'fc-' + cls;
+  const name = 'fc-' + cls + (nbFishHelp() ? ' firstFish' : '');
+  if (el.className !== name) el.className = name;
 }
 // the big button's icon + label while fishing
 function fishCue() {
   const c = me?.cast; if (!c) return ['🎣', 'เหวี่ยงเบ็ด'];
-  if (c.state === 'wait') return ['⏳', 'รอปลากินเบ็ด...'];
-  if (c.state === 'bite') return ['‼️', 'ตวัด!'];
+  if (c.state === 'wait') return ['⏳', nbFishHelp() ? 'รอทุ่นจม' : 'รอปลากินเบ็ด...'];
+  if (c.state === 'bite') return ['‼️', nbFishHelp() ? 'แตะเลย!' : 'ตวัด!'];
   if (!FG) return ['🎣', 'กำลังสู้กับปลา'];
   if (FG.mode === 'land') return ['🐟', 'ยกตอนปลาโผล่!'];
   if (FG.ten > .78) return ['⚠️', reelHold ? 'ปล่อยสาย!' : 'สายตึงมาก'];

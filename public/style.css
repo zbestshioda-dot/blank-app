@@ -3672,6 +3672,11 @@ html body #login #loginForm .gOr{display:flex;align-items:center;gap:10px;width:
 html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after{content:'';flex:1;height:1px;background:rgba(110,78,45,.35);box-shadow:0 1px 0 rgba(255,250,235,.7)}
 /* 📐 landscape phones: the whole login fits one screen height, no scrolling (11 Dec) */
 @media(max-height:520px) and (orientation:landscape){
+  /* Keep the language and help controls clear of the registration tab on narrow screens. */
+  @media (max-width:720px){
+    html body #lgTop{flex-direction:column;align-items:flex-end;right:calc(4px + env(safe-area-inset-right))}
+    html body #lgTop #lhBtn{max-width:27vw;white-space:normal;line-height:1.25}
+  }
   html body #login{padding:0 8px!important;align-items:center!important;overflow:hidden auto}
   html body #login #loginForm.box{margin:30px 37px 26px!important;padding:6px 14px 24px!important;gap:4px!important;width:min(400px,calc(100vw - 280px))!important;min-width:300px}
   html body #login #loginForm .authTabs button{min-height:30px!important;height:30px}
@@ -3872,7 +3877,7 @@ html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .tabs button.primary{border-image-source:url(assets/hudw/p_tab_on.webp?v=d1)!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
 /* plain buttons + pills: small wood plank; green = good; red = warn; gold pill = pick/show */
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button:not(.x):not(.reqX):not(.dlgX):not(.dlgTts):not(.dlgNext):not(#mapOut):not(#mapIn):not(#mapLegend button):not(.primary):not(.good):not(.warn):not(.tgl):not(.bcat):not(.bslot):not([class*=sq]):not(.msFold):not(.phApp):not(.phBar):not(.tabs *):not(.bagBar *),
-html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill{border:0 solid transparent!important;border-width:9px 11px!important;border-image:url(assets/hudw/p_sub_w.webp?v=d1) 40 45 fill / 9px 11px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 6px!important;min-height:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill{border:0 solid transparent!important;border-width:9px 11px!important;border-image:url(assets/hudw/p_sub_w.webp?v=d1) 40 45 fill / 9px 11px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 6px!important;min-height:var(--touch-button-min,0px)!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.good{border:0 solid transparent!important;border-width:9px 13px!important;border-image:url(assets/hudw/p_green.webp?v=d1) 45 60 fill / 9px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #213a12,0 0 2px #213a12!important;padding:0 6px!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.warn{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq_red.webp?v=d1) 32 fill / 9px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #5a1a0a,0 0 2px #5a1a0a!important;padding:0 6px!important}
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill[style*="ffb347"],html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT button.spill,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT+* button.spill:first-child{border-image-source:url(assets/hudw/p_pill.webp?v=d1)!important;border-image-slice:50 55 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,246,220,.8)!important}
@@ -5406,3 +5411,88 @@ html body #panel#panel .list.shopg > .item button{width:100%;min-width:0!importa
 .bagTip.cardTip .item.full{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:none!important;border:0;box-shadow:none;margin:0}
 .bagTip.cardTip .item.full .nm small{display:block;font-size:12px;margin-top:4px}
 .bagTip.cardTip .item.full,.bagTip.cardTip .item.full :is(.nm,small,b){color:#fff6df!important;-webkit-text-fill-color:#fff6df}
+
+/* Keep the tutorial controls reachable on short screens without shrinking touch targets. */
+#tut {
+  padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right))
+           calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+}
+#tut .tutCard { zoom:1; max-height:100%!important; display:flex; flex-direction:column; box-sizing:border-box }
+#tutBody { overflow-y:auto; overscroll-behavior:contain }
+#tut .rowf { --touch-button-min:44px; flex:none; gap:clamp(6px,2vmin,12px) }
+#tut .tutCard .rowf > button { min-height:var(--touch-button-min); min-width:44px; white-space:normal }
+
+/* The first catch uses one persistent instruction instead of overlapping toasts. */
+#fishCue.firstFish {
+  box-sizing:border-box;
+  max-width:min(300px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  line-height:1.35;
+}
+#fishCue.firstFish small { font-size:clamp(12px,3.4vmin,14px)!important }
+#fishCue.firstFish:is(.fc-wait,.fc-bite) ~ #thumbs #actBtn #actLabel { font-size:clamp(12px,3.6vmin,15px)!important }
+@media (prefers-reduced-motion:reduce) {
+  #fishCue.firstFish, #actBtn.nbGlow { animation:none }
+}
+
+/* Life goals share the achievements sheet and the existing theme buttons. */
+#panel .sheet:has(.dreams) { zoom:1; max-height:min(90dvh,100%)!important }
+#panel .dreams { --touch-button-min:46px }
+#panel .dreamLink { --touch-button-min:60px }
+#panel .dreamLink, #panel .dreams button {
+  min-height:var(--touch-button-min)!important; white-space:normal; overflow-wrap:anywhere;
+}
+#panel .dreamLink { display:block; width:100%; margin:8px 0 }
+.dreams { text-align:left; overflow-wrap:anywhere }
+.dreams h2 { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.dreams p { margin:6px 0 10px; font-size:14px; line-height:1.5 }
+.dreamNow {
+  padding:clamp(8px,2vmin,14px); margin-bottom:12px; border:2px solid #ad783f;
+  border-radius:12px; background:#fff4d9; color:#502e18;
+}
+.dreamNow strong { font-size:18px }
+.dreamNow progress { display:block; width:100%; height:14px; accent-color:#28774b; margin-top:6px }
+.dreamNow ul { list-style:none; margin:6px 0; padding:0 }
+.dreamNow li { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:5px 0; border-top:1px solid #dec7a4 }
+.dreamNow li span:last-child { flex:none }
+.dreamChoices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:8px; margin-top:8px }
+
+/* Private home memories and the optional visitor greeting. */
+.homeBook,.homePraise { margin:10px 0; padding:0 12px; border:2px solid #ba884f; border-radius:12px; background:#fff6dc; color:#563119; overflow-wrap:anywhere; --touch-button-min:60px }
+.homeBook summary { cursor:pointer; padding:16px 0; font-weight:700; min-height:60px; box-sizing:border-box }
+.homeBook p { margin:0 0 8px; font-size:14px }
+.homeBook ul { margin:4px 0 12px; list-style:none; padding:0 }
+.homeBook li { display:flex; align-items:baseline; gap:8px; padding:6px 0; border-top:1px solid #e4c999 }
+.homeBook time { font-size:12px; flex:none }
+.homePraise { padding-block:10px }
+.homePraise small { display:block }
+.homePraise div,.homeLinks { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 }
+#panel :is(.homeLinks,.homePraise) button { min-height:var(--touch-button-min)!important; flex:1 1 120px; white-space:normal }
+
+.campaignStats summary { cursor:pointer; padding:12px 0; font-weight:700 }
+.campaignStats .asCard { overflow-wrap:anywhere; line-height:1.6 }
+.campaignLinks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr)); gap:8px; margin:10px 0; --touch-button-min:60px }
+.campaignLinks b { grid-column:1/-1 }
+#panel .campaignLinks button { min-height:var(--touch-button-min)!important; white-space:normal }
+
+#panel .townPassport { display:block; text-align:left; overflow-wrap:anywhere; line-height:1.5; margin-block:10px }
+.townPassport summary { padding:10px 0; min-height:44px; cursor:pointer; font-weight:600 }
+.passportWeek { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:8px 0 }
+.passportWeek span { text-align:center; border:1px dashed #966333; border-radius:9px; background:#fff9e8; color:#664318 }
+.passportWeek .stamped { background:#286343; color:white; border-style:solid }
+
+/* First catch stays open until the player chooses. Keep both actions usable on short screens. */
+.hatchPop.nbFishPop { padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) }
+.hatchPop.nbFishPop>div { zoom:1; width:min(100%,400px); max-height:100%!important; box-sizing:border-box; overflow:auto; overflow-wrap:anywhere; padding:16px; animation:none }
+.nbFishPop>div>b:first-of-type { font-size:54px; line-height:1.1 }
+.nbFishPop .nbCatchActions { display:flex; width:100%; gap:8px; flex-wrap:wrap }
+.nbFishPop .nbCatchActions button { flex:1 1 135px; min-height:46px; white-space:normal; padding:6px; margin:0; font-size:15px }
+#panel .nbSaleOffer { display:grid; gap:6px; margin:8px 0; --touch-button-min:60px }
+#panel .nbSaleOffer button { min-height:var(--touch-button-min)!important; white-space:normal; overflow-wrap:anywhere }
+@media (max-height:420px) {
+  .hatchPop.nbFishPop>div { padding:8px 12px; gap:3px; line-height:1.25 }
+  .nbFishPop>div>b:first-of-type { font-size:28px; animation:none }
+}
+@media (prefers-reduced-motion:reduce) {
+  .nbFishPop>div>b:first-of-type { animation:none }
+}
+#panel .campaignClip { width:100%; min-height:58px; padding:8px; font-size:16px }

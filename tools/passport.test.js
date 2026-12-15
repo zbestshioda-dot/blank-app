@@ -1,0 +1,55 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const { record, view } = require('../server/passport');
+const t = Date.parse('2026-12-15T20:00:00+07:00'), minute = 60000;
+const player = login => ({ login, x: 0, y: 0, area: 'town', ws: {}, money: 50 });
+const a = player('a'), b = player('b'), guest = { ...player('guest'), guest: true };
+const online = [a, b, guest], marked = new Set(), notices = [];
+const run = (p, time, key = 'fish') => record(p, key, time, online, o => o.area, o => marked.add(o), (o,msg,icon) => notices.push(icon));
+run(guest, t);
+run(a, t-1, 'loginDays');
+assert.equal(view(guest, t), null);
+assert.equal(a.passport, undefined);
+run(a, t-1);
+run(b, t);
+assert.equal(view(a, t).pairs, 0);
+b.x = 13;
+run(b, t+1);
+run(a, t+2);
+assert.equal(a.passport.pairs, 0);
+b.x = 12;
+b.area = 'home';
+run(b, t+3);
+assert.equal(b.passport.pairs, 0);
+b.area = 'town';
+run(b, t+6*minute);
+assert.equal(b.passport.pairs, 0);
+marked.clear();
+run(a, t+11*minute);
+assert(marked.has(a) && marked.has(b));
+run(b, t+12*minute);
+assert.deepEqual(notices, ["⭐","⭐"]);
+for (const p of [a,b]) {
+  assert.deepEqual(view(p,t+12*minute), {days:1,pairs:1,today:true,paired:true,evening:true});
+  assert.equal(p.money, 50);
+}
+assert(!view(a,t+60*minute).evening);
+const midnight = t + 240*minute;
+assert(view(a,midnight-1).today && !view(a,midnight).today);
+const saved = {...player('a'), passport: JSON.parse(JSON.stringify(a.passport))};
+run(saved, midnight-1);
+for (const [i,key] of ['pray','harvest','cooked','jobDone','crafted','trash'].entries()) {
+  run(saved, midnight + i*2*86400000, key);
+}
+assert.equal(saved.passport.days, 7);
+const profile = fs.readFileSync('public/profile.js','utf8');
+const ctx = {window:{LT_LANG:'th'}};
+vm.runInNewContext(profile.slice(profile.indexOf('function passportCard'),profile.indexOf('function dreamsPanel')),ctx);
+assert.equal(ctx.passportCard(null),'');
+assert.match(ctx.passportCard(view(saved,midnight)), /🏅 คนคุ้นเมือง/);
+ctx.window.LT_LANG='en';
+assert.match(ctx.passportCard({days:100,pairs:5}), /All badges earned/);
+assert.match(fs.readFileSync('public/stockpanel.js','utf8'), /passportCard\(me.passport\)/);
+console.log('ok passport, stamps, pair window, persistence and badges');

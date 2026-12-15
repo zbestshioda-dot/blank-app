@@ -110,6 +110,11 @@ function frame(t) {
   else if (placing) { ab.classList.remove('idle', 'closed'); actIco('🔄'); ACT_LBL.v = 'หมุน'; }
   else if (picking) { ab.classList.add('idle'); actIco('✋'); ACT_LBL.v = 'แตะของ'; }
   else if (busNear()) { ab.classList.remove('idle', 'closed'); actIco('🚌'); ACT_LBL.v = 'ขึ้นรถสาย 99'; }
+  else if (me.cast && waterNear) {
+    ab.classList.remove('idle', 'closed');
+    actRod();
+    ACT_LBL.v = fishCue()[1];
+  }
   else if (TT.p = talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
   else if (nmNear()) { ab.classList.remove('idle', 'closed'); actIco('🏮'); ACT_LBL.v = 'ตลาดนัด'; }
   else if (!near && ltsNear()) { ab.classList.remove('idle', 'closed'); actIco('🎫'); ACT_LBL.v = 'ซื้อลอตเตอรี่'; }
@@ -131,8 +136,8 @@ function frame(t) {
   else if (driving()) { ab.classList.remove('idle', 'closed'); actIco('🚪'); ACT_LBL.v = 'ลงจากรถ'; }
   else if (swimming()) { ab.classList.remove('idle', 'closed'); actIco('🪜'); ACT_LBL.v = 'ขึ้นจากสระ'; }   // in a bumper car the big button gets you out
   else if (me.pass) { ab.classList.remove('idle', 'closed'); actIco('🚶'); ACT_LBL.v = 'ลงรถ'; }       // riding with a friend
-  else if (!near && (HN.o = hopNear())) { ab.classList.remove('idle', 'closed'); actIco(G.shop.vehicles[HN.o.veh].kind === 'moto' ? '🛵' : '🚗'); ACT_LBL.v = G.shop.vehicles[HN.o.veh].kind === 'moto' ? 'ซ้อนท้าย' : 'ขึ้นรถ'; }
-  else if (!near && onBike()) { ab.classList.remove('idle', 'closed'); actIco('🔥'); ACT_LBL.v = 'สับโดด'; }   // on a bike with nothing around: pop a wheelie
+  else if (!near && !me.cast && (HN.o = hopNear())) { ab.classList.remove('idle', 'closed'); actIco(G.shop.vehicles[HN.o.veh].kind === 'moto' ? '🛵' : '🚗'); ACT_LBL.v = G.shop.vehicles[HN.o.veh].kind === 'moto' ? 'ซ้อนท้าย' : 'ขึ้นรถ'; }
+  else if (!near && !me.cast && onBike()) { ab.classList.remove('idle', 'closed'); actIco('🔥'); ACT_LBL.v = 'สับโดด'; }   // on a bike with nothing around: pop a wheelie
   for (const k of ['idle', 'closed']) if (abEl.classList.contains(k) !== !!abC[k]) abEl.classList.toggle(k, !!abC[k]);
   paintFishCue();
   if (panel?.st && !panel.ph && (!near || near.id !== panel.st)) closePanel();

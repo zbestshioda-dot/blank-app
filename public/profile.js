@@ -387,6 +387,90 @@ function cropOpen(im) {
 }
 const achTodo = () => (me?.ach || []).filter(x => !(me.achGot || []).includes(x));
 const achRew = a => a.g || (me.achReward || [])[a.r || 1] || 0;
+// Each path follows existing achievements. Only the chosen stat is saved.
+const DREAMS = {
+  fish: ['🎣', 'เจ้าแห่งสายน้ำ', 'Master angler', 'ตกปลา', 'Fish caught'],
+  harvest: ['🌱', 'เกษตรกรมือทอง', 'Master grower', 'เก็บเกี่ยว', 'Harvests'],
+  cooked: ['🍳', 'เชฟประจำเมือง', 'Town chef', 'ปรุงอาหาร', 'Dishes cooked'],
+  treated: ['🩺', 'หมอขวัญใจเมือง', 'Town doctor', 'รักษาคนไข้', 'Patients treated'],
+  delivered: ['🛵', 'นักส่งอาหาร', 'Food courier', 'ส่งอาหาร', 'Orders delivered'],
+  storyDone: ['📖', 'นักฟังเรื่องเล่า', 'Story collector', 'จบเรื่องชาวเมือง', 'Town stories finished'],
+  garage: ['🚗', 'นักสะสมรถ', 'Vehicle collector', 'สะสมพาหนะ', 'Vehicles owned'],
+  worth: ['💰', 'เศรษฐีประจำเมือง', 'Town tycoon', 'ทรัพย์สินรวม (LC)', 'Net worth (LC)']
+};
+function dreamPath(key) {
+  if (!Object.hasOwn(DREAMS, key)) return null;
+  const steps = G.ach.filter(a => a.stat === key && !a.secret).sort((a, b) => a.n - b.n);
+  if (!steps.length) return null;
+  const got = a => (me.achGot || []).includes(a.id);
+  const unlocked = a => got(a) || (me.ach || []).includes(a.id);
+  const next = steps.find(a => !unlocked(a));
+  const value = me.stats?.[key] || 0;
+  const en = window.LT_LANG === 'en', labels = DREAMS[key];
+  return { steps, got, unlocked, value, next, name: labels[0] + ' ' + labels[en ? 2 : 1], unit: labels[en ? 4 : 3] };
+}
+function dreamLink(from) {
+  const en = window.LT_LANG === 'en', path = dreamPath(me.lifeGoal);
+  const heading = en ? 'Life goals' : 'ความฝันของฉัน';
+  const progress = path && (path.next ? Math.min(path.next.n, path.value).toLocaleString() + '/' + path.next.n.toLocaleString() : '✓');
+  return B(path ? path.name + ' · ' + progress + ' ›' : '🌟 ' + heading + ' ›',
+    { fn: 'open', kind: 'dreams', set: { from } }, 'dreamLink');
+}
+// First seven active days, then permanent milestones. All counts come from the server.
+function passportCard(p) {
+  if (!p) return '';
+  const en = window.LT_LANG === 'en';
+  const tasks = en ? ['Catch a fish', 'Pray at the temple', 'Harvest a crop', 'Cook a dish', 'Finish a job task', 'Craft an item', 'Collect litter in the running game']
+    : ['ตกปลาให้ได้สักตัว', 'ไหว้พระที่วัด', 'เก็บเกี่ยวพืช', 'ทำอาหาร', 'ทำงานอาชีพให้สำเร็จ', 'คราฟต์ของ', 'เก็บขยะในเกมวิ่ง'];
+  const badges = [[3, en ? 'Explorer' : 'นักสำรวจ'], [7, en ? 'Local' : 'คนคุ้นเมือง'],
+    [30, en ? 'Regular' : 'ขาประจำ'], [100, en ? 'Town legend' : 'ตำนานเมือง']];
+  const next = badges.find(([n]) => p.days < n);
+  const label = p.today ? (en ? '✓ Stamped · Tomorrow' : '✓ ได้ตราแล้ว · พรุ่งนี้ลอง') : (en ? 'Try today' : 'วันนี้ลอง');
+  const stars = p.paired ? (en ? '✓ Star earned today' : '✓ วันนี้ได้ดาวแล้ว') :
+    p.evening ? (en ? 'Open now' : 'กำลังจัดกิจกรรม') : (en ? 'Daily' : 'ทุกวัน');
+  return `<section class="townPassport jobbox">
+    <b>📒 ${en ? 'Town passport' : 'สมุดตราชาวเมือง'} · ${p.days} ${en ? 'days' : 'วัน'}</b>
+    <div class="passportWeek">${Array.from({length:7}, (_, i) => `<span class="${i < p.days ? 'stamped' : ''}">${i < p.days ? '✓' : i+1}</span>`).join('')}</div>
+    <div>${label} · <b>${tasks[p.days % 7]}</b></div>
+    <details><summary>${next ? (en ? 'Next badge' : 'เหรียญถัดไป') + ' · ' + next[1] + ' ' + p.days + '/' + next[0] : (en ? 'All badges earned' : 'ได้เหรียญครบแล้ว')}</summary>
+      <p>${en ? 'Any one activity earns a stamp per Thai day. Missed days keep your progress.' : 'เลือกทำข้อไหนก็ได้ รับวันละหนึ่งตราตามเวลาไทย ขาดวันได้ ตราเดิมยังอยู่'}</p>
+      <p>${tasks.join(' · ')}</p>
+      ${badges.map(([n, title]) => `<div>${p.days >= n ? '🏅' : '○'} ${title} · ${n} ${en ? 'days' : 'วัน'}</div>`).join('')}
+    </details>
+    <details><summary>⭐ ${p.pairs} · ${stars} · 20:00–21:00 ${en ? 'TH' : 'น. ไทย'}</summary>
+      <p>${en ? 'Fish with another signed-in player in the same area, within 12 tiles. Catch a fish each within five minutes while both online during the event. Each earns one star per day.' : 'ชวนเพื่อนที่มีบัญชีไปตกปลาในพื้นที่เดียวกัน ห่างกันไม่เกิน 12 ช่อง ตกให้ได้คนละตัวภายใน 5 นาทีช่วงกิจกรรม อยู่ในเกมทั้งคู่จนตกได้ รับดาวคนละดวงต่อวัน'}</p>
+    </details></section>`;
+}
+function dreamsPanel(from) {
+  const en = window.LT_LANG === 'en', path = dreamPath(me.lifeGoal);
+  const back = B(en ? '‹ Back' : '‹ กลับ', { fn: 'open', kind: from === 'profile' ? 'profile' : 'achv' });
+  let current = '';
+  if (path) {
+    const { name, unit, value, steps, next, got, unlocked } = path;
+    const progress = next ? Math.min(value, next.n) : steps[steps.length - 1].n;
+    const target = next ? next.n : progress;
+    const rows = steps.map(a => {
+      const status = got(a) ? (en ? 'Claimed' : 'รับแล้ว') : unlocked(a)
+        ? B((en ? 'Claim' : 'รับ') + ' 💎' + achRew(a), { t: 'achclaim', id: a.id }, 'primary')
+        : '💎' + achRew(a);
+      return `<li><span>${unlocked(a) ? '✅' : a === next ? '➜' : '○'} ${a.n.toLocaleString()} ${a.nt ? '' : '🏅 ' + esc(a.title)}</span><span>${status}</span></li>`;
+    }).join('');
+    current = `<section class="dreamNow"><strong>${name}</strong>
+      <div>${unit} · ${next ? progress.toLocaleString() + ' / ' + target.toLocaleString() : en ? 'All milestones reached!' : 'สำเร็จครบทุกขั้นแล้ว!'}</div>
+      <progress aria-label="${unit}" max="${target}" value="${progress}"></progress>
+      <ul>${rows}</ul>${B(en ? 'Stop tracking' : 'เลิกติดตาม', { t: 'lifeGoal', id: '' })}</section>`;
+  }
+  const choices = Object.keys(DREAMS).map(key => {
+    const d = dreamPath(key);
+    if (!d) return '';
+    const active = me.lifeGoal === key;
+    return B((active ? '✓ ' : '') + d.name + ' · ' + d.steps.filter(d.unlocked).length + '/' + d.steps.length,
+      { t: 'lifeGoal', id: key }, active ? 'primary' : '', active);
+  }).join('');
+  return `<div class="dreams"><h2>${back} 🌟 ${en ? 'Life goals' : 'ความฝันของฉัน'}</h2>
+    <p>${en ? 'Pick a goal. Switch anytime and keep your progress. Rewards are shared with Achievements.' : 'เลือกความฝันได้ทีละข้อ เปลี่ยนได้เสมอ สถิติเดิมยังอยู่ รางวัลชุดเดียวกับหน้าความสำเร็จ'}</p>
+    ${current}${passportCard(me.passport)}<b>${en ? 'Choose a goal · milestones reached' : 'เลือกความฝัน · จำนวนขั้นที่สำเร็จ'}</b><div class="dreamChoices">${choices}</div></div>`;
+}
 function achvPanel() {
   const todo = achTodo(), sum = todo.reduce((t, id) => t + achRew(G.ach.find(x => x.id === id) || {}), 0), got = (me.ach || []).length;
   const st = a => (me.achGot || []).includes(a.id) ? 2 : (me.ach || []).includes(a.id) ? 0 : 1;
@@ -399,6 +483,7 @@ function achvPanel() {
     return `<div class="item ${s2 === 2 ? 'done' : ''}"><div class="em">${s2 === 1 ? '🔒' : '🏅'}</div><div class="nm">${titleHtml(a.title, a.r)} <span class="rtag r${a.r || 1}">${RAR[a.r || 1]}</span>${c ? ` <span class="tag">${c.icon} ${c.name}</span>` : ''}<small>${a.desc} · ${pv.toLocaleString()}/${a.n.toLocaleString()}</small><div class="wbar"><u style="width:${pct(a) * 100}%"></u></div></div>${btn}</div>`;
   }).join('');
   return `<h2>🏅 ความสำเร็จ</h2><div class="sub">ปลดล็อกแล้ว ${got}/${G.ach.length} · ได้เพชร 💎5–20 ตามความยาก พร้อมฉายาบนหัว · ⭐ ความสำเร็จเล็กๆ ได้ 💎1–3 (ไม่มีฉายา)</div>
+    ${dreamLink('achv')}
     ${todo.length ? `<div class="jobbox">🎁 รอรับรางวัล ${todo.length} รายการ รวม <b>💎${sum}</b>${B('รับทั้งหมด', { t: 'achclaim', id: 'all' }, 'primary big')}</div>` : ''}
     <div class="list">${rows}</div>`;
 }

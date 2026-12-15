@@ -13,7 +13,7 @@ function nbTap(i) {
   nbTapped.add(i); try { nbHudApply(); } catch { }
   const st = G.nbSteps[i]; FX.play('click');
   if (st.go) return setGuide(nbGo(i), false, true);
-  if (i === 3) { foldChat(false); const c = $('#cbIn'); if (c) { c.value = 'สวัสดีครับ/ค่ะ มือใหม่ฝากตัวด้วยนะ 🙏'; c.focus(); } return toast('กด "ส่ง" เพื่อทักทายทุกคนในเมือง', '💬'); }
+  if (i === 3) { foldChat(false); const c = $('#cbIn'); if (c) c.focus(); return toast('พิมพ์ทักทาย หรือปิดแชทแล้วคุยกับชาวเมือง', '💬'); }
   if (i >= 5) return me.nb?.egg && !me.nb.egg.h ? nbEggCard() : i === 6 ? (send({ t: 'nb.eggpet' }), FX.play('pop'), toast('🤚 ลูบไข่แล้ว! ไข่สั่นดุ๊กดิ๊กเหมือนดีใจ', '🥚')) : toast('ตก-ขายปลาให้ครบก่อน แล้วจะได้ไข่สัตว์เลี้ยง', '🥚');
 }
 // 🌱 newcomers: the starter list is running / a v2 newcomer's first day (quiet mode, egg, tomorrow card)
@@ -58,19 +58,43 @@ function nbStepCard(i) {
   for (let k = 0; k < 6; k++) { const c = document.createElement('span'); c.className = 'nbCoin'; c.innerHTML = nbImg('coin', 22); c.style.left = (innerWidth / 2 - 10 + (k - 3) * 14) + 'px'; c.style.top = (innerHeight * .42) + 'px'; document.body.appendChild(c);
     setTimeout(() => { c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.opacity = '.2'; }, 60 + k * 70); setTimeout(() => c.remove(), 1000 + k * 70); }
 }
+function nbSalePending() {
+  return nbDay1() && nbActive() && !me.nb.p?.[2];
+}
 function nbFirstFish(id) {
   const it = G.items[id]; if (!it) return;
+  const en = window.LT_LANG === 'en', sell = nbSalePending() && it.kind === 'fish' && !it.nosell;
+  $('.nbFishPop')?.remove();
   const d = document.createElement('div'); d.className = 'hatchPop nbFishPop';
-  d.innerHTML = `<div><small>🎉 ตัวแรกในชีวิต!</small><b style="font-size:84px;line-height:1.1">${it.icon}</b><b>${esc(it.name)}</b><small>${'⭐'.repeat(it.rar || 1)} ตัวใหญ่หายาก! ขายได้เงินก้อนโต · ตกอีก 2 ตัว แล้วไปขายที่สมาคมประมง</small></div>`;
-  d.onclick = () => d.remove(); document.body.appendChild(d); FX.play('levelup'); setTimeout(() => d.remove(), 5000);
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="firstCatchTitle">
+    <small id="firstCatchTitle">🎉 ${en ? 'Your first catch!' : 'ตกได้ตัวแรกแล้ว!'}</small>
+    <b>${it.icon}</b><b>${esc(it.name)}</b>
+    ${sell ? `<strong>${en ? 'Sell one fish at the Fishing Club to get a pet egg.' : 'ขายปลา 1 ตัวที่สมาคมประมงเพื่อรับไข่สัตว์เลี้ยง'}</strong>` : ''}
+    <small>🍾 ${en ? 'A secret letter! Read Chapter 1 in phone chat.' : 'พบจดหมายลับในขวด อ่านบทที่ 1 ในแชทมือถือ'}</small>
+    <div class="nbCatchActions">
+      ${sell ? `<button class="primary" type="button">${en ? 'Walk to Fishing Club' : 'พาไปสมาคมประมง'}</button>` : ''}
+      <button type="button">${en ? 'Keep fishing' : 'ตกปลาต่อ'}</button>
+    </div></div>`;
+  d.onclick = ev => {
+    const button = ev.target.closest('button');
+    if (!button && ev.target !== d) return;
+    d.remove();
+    if (button?.classList.contains('primary') && nbSalePending()) nbTap(2);
+  };
+  document.body.appendChild(d); FX.play('levelup');
   const q = P.get(myId); if (q) { FX.burst(q.x, q.y - .6, '#ffe27a', 30); FX.sparkle(q.x, q.y - .8, '#fff3c4', 24); }
-  setTimeout(() => {   // 🍾 something odd on the hook too: the story starts here
-    if (!me) return; d.remove();
-    const m = document.createElement('div'); m.className = 'hatchPop nbFishPop';
-    m.innerHTML = `<div><small>🎣 เบ็ดเกี่ยวอะไรขึ้นมาอีกอย่าง...</small><b style="font-size:84px;line-height:1.1">🍾</b><b>ขวดปิดผนึก มีจดหมายข้างใน</b><small>ลายมือเขียนว่า "ถ้าเจอ อย่าบอกใคร"</small><small>📖 บทที่ 1 เริ่มแล้ว · ดูในแชทมือถือ 💬</small></div>`;
-    m.onclick = () => m.remove(); document.body.appendChild(m); FX.play('chime'); setTimeout(() => m.remove(), 5500);
-    try { localStorage.removeItem('lt_chatSeen'); } catch { } msHud();
-  }, 4200);
+  try { localStorage.removeItem('lt_chatSeen'); } catch { }
+  msHud();
+}
+// Offer one unlocked fish, leaving larger sales and special orders to the player.
+function nbSaleOffer(fish, st, selected) {
+  if (!nbSalePending() || !me.nb.p?.[1]) return '';
+  const pick = fish.find(([id]) => id === selected) || fish[0];
+  if (!pick) return '';
+  const id = pick[0], en = window.LT_LANG === 'en';
+  const price = wd?.mk?.[id]?.farm;
+  return `<div class="jobbox nbSaleOffer"><b>🥚 ${en ? 'Sell one fish for your pet egg' : 'ขายปลา 1 ตัวเพื่อรับไข่สัตว์เลี้ยง'}</b>
+    ${B((en ? 'Sell 1 · ' : 'ขาย 1 ตัว · ') + esc(G.items[id].name) + (price > 0 ? ' · ~' + money(price) : ''), { t: 'act', st, a: 'sell', item: id, qty: 1 }, 'good')}</div>`;
 }
 // 🥚 the newcomer's egg: name it, pat it, watch the countdown (hatches 30 min – 2 h after it is earned)
 function nbEggCard() {
