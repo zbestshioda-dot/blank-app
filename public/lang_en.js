@@ -1,5 +1,7 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+"💵 เงินสดไม่พอแทง {} · คาสิโนใช้เงินสดเท่านั้น ถอนจากธนาคารก่อนนะ":"💵 Not enough cash to bet {0} · the casino takes cash only, withdraw from the bank first",
+"💵 คาสิโนใช้เงินสดเท่านั้น · มีเงินสด {} · ถอนจากธนาคารก่อนนะ":"💵 Cash only at the casino · you have {0} cash · withdraw from the bank first",
 "×{} ครั้ง":"×{0} times",
 "🎨 ทำสีรถ":"🎨 Car paint",
   "เปิดจัดบ้านได้เฉพาะในบ้านหรือสวนของคุณ": "You can decorate only inside your own home or yard",

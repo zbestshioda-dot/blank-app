@@ -306,7 +306,7 @@ const FN = {
   revOp(m) { send({ t: 'review', op: m.op, id: m.id }); },
   xmasGo(m) { closePanel(); setGuide(m.key, false, true); },
   story() { storyOpen(); },
-  czBet(m) { czBetV = m.v; FX.play('click'); refreshPanel(true); },
+  czBet(m) { if (me.money < m.v) return toast(`💵 เงินสดไม่พอแทง ${money(m.v)} · คาสิโนใช้เงินสดเท่านั้น ถอนจากธนาคารก่อนนะ`, '🎰', false); czBetV = m.v; FX.play('click'); refreshPanel(true); },
   czGo(m) { const s = STN(m.st); if (s) { panel = null; openPanel({ kind: s.type, st: s.id }); } },
   pushOn() { pushOn(true); },
   shareGo() { shareOpen(); },

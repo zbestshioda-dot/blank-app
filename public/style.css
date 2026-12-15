@@ -5415,3 +5415,4 @@ html body.nlt #hud #actBtn#actBtn:active{--rb:url(assets/nlt/rbig_dn_h.webp?v=1)
 html body.nlt:not(.x) #panel#panel#panel button.favB{min-width:46px!important;width:46px;height:46px;min-height:46px!important;padding:0!important;margin:2px auto!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;background:url(assets/nlt/rb.webp?v=2) center/100% 100% no-repeat!important;color:#b9a68a!important;font:900 21px/46px sans-serif!important;text-shadow:0 1px 0 #fff8!important;padding-top:3px!important;flex:none}
 html body.nlt:not(.x) #panel#panel#panel button.favB.on{color:#f2b51e!important;text-shadow:0 0 0 #000,0 1px 0 #7a4a10,0 0 4px #ffd75a!important}
 html body.nlt:not(.x) #panel#panel#panel button.favB:active{background-image:url(assets/nlt/rb_dn.webp?v=2)!important}
+html body #panel .czBets button.czPoor{opacity:.55!important;filter:grayscale(.6)}

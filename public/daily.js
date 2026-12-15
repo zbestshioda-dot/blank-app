@@ -533,7 +533,7 @@ function czMsg(m) {
   const iv = setInterval(() => { refreshPanel(true); if (performance.now() > czAnim) { clearInterval(iv); FX.play(m.win > m.bet ? 'levelup' : m.win ? 'click' : 'chime'); if (m.win) toast(`🎉 ได้ ${money(m.win)}!`, '🎰'); refreshPanel(true); } }, 90);
 }
 function czBets() {
-  const C = G.casino; return `<div class="czBets">${[10, 50, 100, 500, 1000, 5000].filter(v => v >= C.min && v <= C.max).map(v => B(money(v), { fn: 'czBet', v }, czBetV === v ? 'primary' : '', me.money < v)).join('')}</div>`;
+  const C = G.casino; return `<div class="czBets">${[10, 50, 100, 500, 1000, 5000].filter(v => v >= C.min && v <= C.max).map(v => B(money(v), { fn: 'czBet', v }, czBetV === v ? 'primary' : me.money < v ? 'czPoor' : '')).join('')}</div>${me.money < czBetV ? `<div class="sub" style="text-align:center">💵 คาสิโนใช้เงินสดเท่านั้น · มีเงินสด ${money(me.money)} · ถอนจากธนาคารก่อนนะ</div>` : ''}`;   // 🐞 bets above your cash were greyed out with no reason (bug report 15 Dec): tap tells why
 }
 function czHtml(k, st) {
   const C = G.casino, net = me.czNet || 0, spin = performance.now() < czAnim, L = czLast[k];
