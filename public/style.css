@@ -5404,3 +5404,10 @@ html body.nlt:not(.farm):not(.x) #hud#hud #thumbs .round:is(:disabled,.off),html
 html body.nlt #hud #actBtn#actBtn{--rb:url(assets/nlt/rbig_glow_h.webp?v=1);background:var(--rb) center/100% 100% no-repeat,radial-gradient(closest-side,rgba(74,46,22,.72) 92%,#0000 100%) 50% 53%/62% 57% no-repeat!important}
 html body.nlt #hud #actBtn#actBtn.idle{--rb:url(assets/nlt/rbig_h.webp?v=1)}
 html body.nlt #hud #actBtn#actBtn:active{--rb:url(assets/nlt/rbig_dn_h.webp?v=1)}
+/* 🎨 drawn big-button icons (assets/nlt/act) */
+#actIcon .actPic{display:block;width:1.3em;height:1.3em;object-fit:contain;image-rendering:auto;pointer-events:none}
+#actIcon .rodPic.bite{animation:fcRod .12s linear infinite}
+#actIcon .rodPic:is(.t3,.t4){filter:drop-shadow(0 0 4px #ff5a4a)}
+#actIcon .rodPic.r_fiber{filter:hue-rotate(185deg) saturate(1.3)}#actIcon .rodPic.r_carbon{filter:grayscale(1) brightness(.55) contrast(1.3)}
+#actIcon .rodPic.r_pro{filter:hue-rotate(105deg) saturate(1.2)}#actIcon .rodPic.r_gold{filter:sepia(.6) saturate(2.4) brightness(1.2) hue-rotate(5deg)}
+#actIcon .rodPic.r_dragon{filter:hue-rotate(255deg) saturate(1.5)}
