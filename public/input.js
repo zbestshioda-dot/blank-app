@@ -4,7 +4,6 @@
 const keys = {};
 let joy = null;
 // 🕹️ fixed joystick (setting, on by default): the stick stays at the bottom-left; only a touch on it moves you
-let TONE = true; try { TONE = localStorage.getItem('lt_tone') !== '0'; } catch { } document.body.classList.toggle('noTone', !TONE);
 let JOYFIX = true; try { const v = localStorage.getItem('lt_joyfix'); if (v !== null) JOYFIX = v === '1'; } catch { }
 // 📐 the stick's size follows the screen (--ui-joy in style.css): the drag reach and the touch circle follow its real size (120 px = 50 reach, as before)
 const joySize = () => { const st = $('#stick'); return (st && parseFloat(getComputedStyle(st).width)) || 120; };

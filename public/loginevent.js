@@ -282,7 +282,6 @@ const FN = {
     requestAnimationFrame(tick);
   },
   lang() { window.setLang?.(window.LT_LANG === 'en' ? 'th' : 'en'); },
-  tone() { TONE = !TONE; try { localStorage.setItem('lt_tone', TONE ? '1' : '0'); } catch { } document.body.classList.toggle('noTone', !TONE); refreshPanel(true); },
   joyfix() { JOYFIX = !JOYFIX; try { localStorage.setItem('lt_joyfix', JOYFIX ? '1' : '0'); } catch { } joy = null; joyFixShow(); refreshPanel(true); toast(JOYFIX ? 'จอยสติ๊กอยู่กับที่มุมซ้ายล่าง: แตะที่จอยแล้วลากเพื่อเดิน' : 'จอยสติ๊กแบบลอย: แตะค้างตรงไหนก็ได้แล้วลากนิ้ว', '🕹️'); },
   lite() { try { localStorage.setItem('lt_lite', LITE ? '0' : '1'); } catch { } location.reload(); },
   eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; AUTO30 = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow2'); localStorage.removeItem('lt_fxlow'); localStorage.removeItem('lt_auto30'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
