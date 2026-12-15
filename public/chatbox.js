@@ -73,7 +73,7 @@ foldChat(cbFolded);
     feed.style.setProperty('left', x + 'px', 'important'); feed.style.setProperty('top', y + 'px', 'important'); feed.dataset.mv = 1; return [x, y];
   };
   const load = () => { let v = null; try { v = JSON.parse(localStorage.getItem(key()) || 'null'); } catch { }
-    if (v) place(v[0], v[1]); else { delete feed.dataset.mv; feed.style.removeProperty('left'); feed.style.removeProperty('top'); } };
+    if (v) place(v[0], v[1]); else if (feed.dataset.mv) { delete feed.dataset.mv; feed.style.removeProperty('left'); feed.style.removeProperty('top'); try { placeLog(); } catch { } } };   // not moved: leave the spot placeLog() gave it (wiping it on every resize put ✉️ on the quest box)
   let moved = false;
   const drag = el => el.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
@@ -87,6 +87,12 @@ foldChat(cbFolded);
   $('#cbOpen').addEventListener('click', e => { if (moved) { moved = false; e.stopImmediatePropagation(); foldChat(true); } }, true);   // a drag is not a tap
   $('#cbGrip').ondblclick = () => { try { localStorage.removeItem(key()); } catch { } load(); };
   addEventListener('resize', () => setTimeout(load, 60)); load();
+  // ⌨️ on-screen keyboard up while typing in the chat (uifit.js sets <html class="kb">): lift the chat so its box and ส่ง stay above the keyboard
+  addEventListener('uifit', () => { const a = document.activeElement, vv = window.visualViewport;
+    if (!vv || !document.documentElement.classList.contains('kb') || !a || !feed.contains(a)) { feed.style.removeProperty('transform'); return; }
+    feed.style.removeProperty('transform'); const r = feed.getBoundingClientRect(), bot = vv.offsetTop + vv.height - 4;
+    if (r.bottom > bot) feed.style.transform = `translateY(${Math.round(Math.max(bot - r.bottom, vv.offsetTop + 2 - r.top))}px)`; });
+  $('#cbIn').addEventListener('blur', () => feed.style.removeProperty('transform'));
 }
 function logLine(html, cls, bubbleOnly) {
   const l = $('#log'); const d = document.createElement('div');

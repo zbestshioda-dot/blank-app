@@ -249,7 +249,10 @@ const FN = {
   hudvisReset() { hvReset(); refreshPanel(true); toast('แสดง HUD ครบทุกส่วนแล้ว', '🧩'); },
   hudlock() { const v = !hudLocked(); try { localStorage.setItem('lt_hudlock', v ? '1' : '0'); } catch { } refreshPanel(true); toast(v ? 'ล็อกปุ่มแล้ว ลากไม่ได้' : 'ปลดล็อกแล้ว ลากปุ่มลอยไปวางที่ไหนก็ได้', v ? '🔒' : '🔓'); },
   txs() { const i = TS_STEPS.indexOf(txScale()), v = TS_STEPS[(i + 1) % TS_STEPS.length]; txScale(v); refreshPanel(true); toast(`🔠 ขนาดตัวหนังสือ ${Math.round(v * 100)}%`); },
-  uis() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiSize?.() || 'm') + 1) % 3]; window.uiSize?.(v); refreshPanel(true); toast('ขนาดปุ่มและหน้าต่าง: ' + { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[v], '📐'); },
+  uis() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiSize?.() || 'm') + 1) % 3]; window.uiSize?.(v); refreshPanel(true); toast('ขนาดปุ่มและหน้าต่าง: ' + { s: 'เล็ก', m: 'อัตโนมัติ', l: 'ใหญ่' }[v], '📐'); },
+  joys() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiJoy?.() || 'm') + 1) % 3]; window.uiJoy?.(v); joyFixShow(); refreshPanel(true); toast('ขนาดปุ่มเดิน: ' + { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[v], '🕹️'); },
+  lefty() { const v = !window.uiLefty?.(); window.uiLefty?.(v); joyFixShow(); refreshPanel(true); toast(v ? 'ถนัดซ้าย: ปุ่มเดินอยู่ขวา' : 'ถนัดขวา: ปุ่มเดินอยู่ซ้าย', '✋'); },
+  uireset() { window.uiReset?.(); txScale(1); joyFixShow(); refreshPanel(true); toast('คืนค่าหน้าจอเป็นค่าเริ่มต้นแล้ว', '↺'); },
   fps() { const L = [0, 30, 60]; FPS_CAP = L[(L.indexOf(FPS_CAP) + 1) % 3]; try { localStorage.setItem('lt_fps', FPS_CAP); } catch { } refreshPanel(true); toast(FPS_CAP ? `ล็อก ${FPS_CAP} FPS` : 'เฟรมเรทอัตโนมัติ', '🎞️'); },
   perf() {   // 📊 วัดความลื่น (user 12 Dec: "still lags"): 8 s of real frame gaps while the player walks, then 4 s of per-part draw costs; the result can go to the bug list
     closePanel(); toast('📊 เดินไปมาเร็วๆ 12 วินาที แล้วรอผล', '📊');

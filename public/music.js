@@ -67,15 +67,35 @@ const PORTRAIT_MQ = matchMedia('(max-width:600px) and (orientation:portrait)');
 function placeNotices() {
   const box = $('#notices'); if (!box) return;
   let low = 0; for (const id of ['card', 'navX', 'cbOpen', 'mailFab', 'docBack']) { const e = $('#' + id); if (e && e.getClientRects().length && !e.classList.contains('hidden')) low = Math.max(low, e.getBoundingClientRect().bottom); }
-  box.style.top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)) + 'px';
+  const top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)); box.style.top = top + 'px';
+  const sr = stickBox(), mf = $('#feed.side #mailFab'), edge = sr ? Math.max(sr.right, mf ? mf.getBoundingClientRect().right : 0) : 0; box.style.maxWidth = sr && top + 70 > sr.top ? Math.max(180, innerWidth - 2 * (edge + 8)) + 'px' : '';   // 📐 low screens: stay between the walk stick and the action buttons
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
-const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + 6; if (db && !db.classList.contains('hidden') && db.offsetTop >= top - 8) top = Math.max(top, db.offsetTop + db.offsetHeight + 6);   // the chat goes under 💼 back-to-work
+// 📐 left column (status card + quest + story, then ✉️ / chat under it): measured on screen (works with the --uiz zoom), and kept
+// above the fixed walk stick: when it would reach the stick, the card goes 'tight' (one quest line, story title only; tap the quest title for all)
+// and ✉️ moves beside the walk stick instead of under the card (15 Dec)
+function untight() { $('#card').classList.remove('tight'); const ms = $('#msLine'); if (ms?.dataset.af) { ms.classList.remove('fold'); delete ms.dataset.af; } }
+// what sits at the bottom-left under the left column: the walk stick, or the action buttons when left-handed
+function stickBox() { if (document.documentElement.classList.contains('lefty')) { const t = $('#thumbs'); if (!t || !t.getClientRects().length) return null; const r = t.getBoundingClientRect(), a = $('#actBtn')?.getBoundingClientRect(); return a && a.height ? { left: r.left, right: r.right, top: Math.min(a.top, r.bottom - 90), bottom: r.bottom, width: r.width, height: r.height, lefty: 1 } : null; }
+  return stickBox0(); }
+function stickBox0() { const st = $('#stick'); if (!st || !document.body.classList.contains('joyfix') || getComputedStyle(st).display === 'none') return null; const r = st.getBoundingClientRect(); return r.height ? r : null; }
+const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'), feed = $('#feed'), sr = stickBox(), MAIL = 52;
+  let cr = cd.getBoundingClientRect();
+  const lim = !sr ? 0 : cr.right > innerWidth / 2 - 40 ? Math.min(sr.top - MAIL - 12, innerHeight / 2 - 56) : sr.top - MAIL - 12;   // narrow phones: the card reaches the middle, so it also stops above the player's head
+  if (!sr) untight();
+  else if (cd.classList.contains('tight')) { if (placeLog.full && cr.top + placeLog.full <= lim) { untight(); cr = cd.getBoundingClientRect(); } }
+  else { placeLog.full = cr.height; if (cr.height && cr.bottom > lim) { cd.classList.add('tight'); cr = cd.getBoundingClientRect(); } }
+  if (sr && cd.classList.contains('tight') && cr.bottom > sr.top - 6) { const ms = $('#msLine'); if (ms && !ms.classList.contains('fold')) { ms.classList.add('fold'); ms.dataset.af = 1; cr = cd.getBoundingClientRect(); } }   // very low screens: the story box folds to its 📖 too (not saved)
+  let top = cr.bottom + 6; if (db && !db.classList.contains('hidden')) { const r = db.getBoundingClientRect(); if (r.top >= top - 8) top = Math.max(top, r.bottom + 6); }   // the chat goes under 💼 back-to-work
   if (ev) ev.style.removeProperty('top');   // phones: the event line sits on the very top (style.css), the HUD moves down under it
-  if (!$('#feed').dataset.mv) $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
+  if (!feed.dataset.mv) { const side = sr && top + MAIL > sr.top - 6; feed.classList.toggle('side', !!side);
+    if (side) { feed.style.left = Math.round(sr.lefty ? sr.right + 6 : sr.left + sr.width * 1.26 + 6) + 'px'; feed.style.top = Math.round(sr.bottom - MAIL) + 'px'; } /* beside the walk stick, just outside its touch circle (1.8 × reach) */ else { feed.style.removeProperty('left'); feed.style.top = Math.round(top) + 'px'; } }
+  document.body.style.setProperty('--cardW', Math.round(cr.right) + 'px'); const tr = $('#topRight'); if (tr) { const r = tr.getBoundingClientRect(); document.body.style.setProperty('--miniW', Math.round(r.width) + 'px'); document.body.style.setProperty('--trBot', Math.round(r.bottom + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
+{ let q = 0; const go = () => { q = 0; try { placeLog(); placeNotices(); } catch { } }, ask = () => { if (!q) q = requestAnimationFrame(go); };   // card grew/shrank (quest text, fold) or the screen changed: re-place once per frame at most
+  new ResizeObserver(ask).observe($('#card')); addEventListener('uifit', () => { untight(); placeLog.full = 0; ask(); }); }
 const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
-$('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
+$('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb') && !$('#card').classList.contains('tight')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
 $('#cardToggle').onclick = e => { e.stopPropagation(); FX.play('click'); setCard(!$('#card').classList.contains('mini')); };
 { let c = null; try { c = localStorage.getItem('lt_card'); } catch { } setCard(c === null ? innerWidth < 700 && innerHeight > innerWidth : c === '1'); }
 // what each bar means and how to fill it
