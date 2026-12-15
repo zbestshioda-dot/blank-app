@@ -292,7 +292,7 @@ function ledgerHtml(p) {
   for (const e of L) {
     const d = dayOf(e[0]); if (d !== cur) { cur = d; rows += `<div class="secT">${d === today ? 'วันนี้' : d}</div>`; }
     const tm = new Date(e[0]).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    rows += `<div class="item"><div class="nm">${esc(e[2])}<small>${tm} · คงเหลือ ${money(e[3])}</small></div><b style="color:${e[1] > 0 ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${e[1] > 0 ? '+' : '−'}${money(Math.abs(e[1]))}</b></div>`;
+    rows += `<div class="item"><div class="nm">${esc(e[2])}${e[4] > 1 ? ` <small style="display:inline">×${e[4]} ครั้ง</small>` : ''}<small>${tm} · คงเหลือ ${money(e[3])}</small></div><b style="color:${e[1] > 0 ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${e[1] > 0 ? '+' : '−'}${money(Math.abs(e[1]))}</b></div>`;
   }
   return `<h2>${back}💸 ประวัติการเงิน${ledgerRes.who ? ` · ${esc(ledgerRes.who)}` : ''}</h2>
     <div class="grid2"><div class="item"><div class="nm">📈 รายรับวันนี้<small style="color:var(--good)">+${money(inc)}</small></div></div><div class="item"><div class="nm">📉 รายจ่ายวันนี้<small style="color:var(--bad)">−${money(out)}</small></div></div></div>

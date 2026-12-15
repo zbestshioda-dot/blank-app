@@ -620,8 +620,8 @@ function exitRoom(a) {
 // ---- money history: every change of a player's cash is written to a.ledger [time, amount, what, balance after], newest last.
 // Explicit entries come from ledAdd; anything else is caught by ledSweep (after each message, and every tick) and named after
 // what the player was doing (a.ledCtx) so nothing goes missing.
-const LED_MAX = 200;
-const LED_T = { god: '👑 แอดมิน', chat: 'แชท', trade_confirm: 'แลกของกับผู้เล่น', stock: 'ซื้อขายหุ้น', bankop: 'ธนาคาร', lotto: 'ลอตเตอรี่', luxbuy: 'ซื้อฉายาเศรษฐี', frame: 'กรอบรูป', wear: 'ชุด',
+const LG = require('./ledger');   // 💰 money history merge rule
+const LED_T = { vpaint: '🎨 ทำสีรถ', god: '👑 แอดมิน', chat: 'แชท', trade_confirm: 'แลกของกับผู้เล่น', stock: 'ซื้อขายหุ้น', bankop: 'ธนาคาร', lotto: 'ลอตเตอรี่', luxbuy: 'ซื้อฉายาเศรษฐี', frame: 'กรอบรูป', wear: 'ชุด',
   use: 'ใช้ของ', ride: 'ซื้อ/ใช้ยานพาหนะ', p: 'เดินทาง', taxi: 'แท็กซี่', order: 'สั่งอาหาร', morder: 'สั่งของจากตลาด', donate: 'บริจาค', alms_give: 'ใส่บาตร', beg: 'ขอทาน',
   gang: 'แก๊ง', hplace: 'แต่งบ้าน', hstyle: 'แต่งบ้าน', decor: 'แต่งบ้าน', yfarm: 'สวนผัก', mailclaim: 'รับของจากจดหมาย', achclaim: 'รางวัลความสำเร็จ', mission: 'ภารกิจ',
   minigame: 'มินิเกม', jg: 'มินิเกม', paybills: 'ค่าน้ำค่าไฟ', rod: 'เบ็ดตกปลา', quest_reroll: 'เควสต์', quizans: 'ควิซในห้องเรียน', mayor: 'เลือกตั้งนายก', rest: 'พักผ่อน',
@@ -643,9 +643,7 @@ function ecoNote(a, d, what) {
 function ledPush(a, d, what, bal) {
   if (!d) return;
   ecoNote(a, d, what);
-  const L = a.ledger || (a.ledger = []), t = now(), last = L[L.length - 1];
-  if (last && last[2] === what && Math.sign(last[1]) === Math.sign(d) && t - last[0] < 90e3) { last[1] += d; last[3] = bal; last[0] = t; }   // merge a run of the same thing
-  else { L.push([t, d, what, bal]); if (L.length > LED_MAX) L.splice(0, L.length - LED_MAX); }
+  LG.push(a.ledger || (a.ledger = []), now(), d, what, bal);
   a.sd = true;
 }
 // 🩹 money must always be a real number: if anything turns it into NaN, put back the last good balance (and log where it happened)
