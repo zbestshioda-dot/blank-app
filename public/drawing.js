@@ -120,7 +120,7 @@ function draw(t) {
       ctx.fillStyle = pal[1]; ctx.fillRect(cx - w * .42, cy - TS * .14, w * .84, TS * .12);
       for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? pal[1] : pal[0]; ctx.fillRect(cx - w * .5 + i * (w / 6), cy - h * .85, w / 6 + .5, TS * .42); }
       ctx.strokeStyle = pal[2]; ctx.lineWidth = 1.5; ctx.strokeRect(cx - w * .5, cy - h * .85, w, TS * .42);
-      ctx.font = `700 ${Math.max(10, Math.round(TS * .28))}px Mitr,sans-serif`; ctx.textAlign = 'center';
+      ctx.font = `700 ${Math.max(10, Math.round(TS * .28))}px Kodchasan,sans-serif`; ctx.textAlign = 'center';
       const lbl = `🏮 ${st.sign} (${st.c})`; const tw = Math.min(TS * 3.6, ctx.measureText(lbl).width + 12);
       ctx.fillStyle = st.th === 'neon' ? 'rgba(18,10,40,.92)' : 'rgba(52,30,14,.88)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - h * 1.28, tw, TS * .44, 6); ctx.fill();
       ctx.strokeStyle = pal[1]; ctx.lineWidth = 1; ctx.stroke();
@@ -188,7 +188,7 @@ function draw(t) {
     else if (k === 2) { const tr = e, gu = wind, sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
-      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
+      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .9 : .38 + Math.sin(t / 260) * .08; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
         sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
@@ -259,8 +259,7 @@ function draw(t) {
     gl.addColorStop(0, 'rgba(255,214,150,.10)'); gl.addColorStop(.7, 'rgba(255,200,140,0)'); gl.addColorStop(1, 'rgba(30,15,5,.28)');
     ctx.fillStyle = gl; ctx.fillRect(r.x * TS + X, r.y * TS + Y, r.w * TS, r.h * TS);
   }
-  if (NOFX) { }
-  else if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
+  if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = glowImg('255,205,130', TS * 2.4), pulse = .3 + Math.sin(t / 900) * .03;
     for (const f of roomFurniture) if (f[3] !== 'ghost' && /lamp|lantern|candle|chandel/.test(f[0]) && vis(f[1], f[2], 4)) glowAt(lg, f[1] * TS + X, (f[2] - 1.1) * TS + Y, pulse);
     ctx.restore();
@@ -278,7 +277,7 @@ function draw(t) {
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
-  if (NOFX) { if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${(dark * .8).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); } }   // night: one flat tint, no sky picture / lights
+  if (NOFX) { if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${(dark * .8).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); if (!myRoom) drawLights(X, Y, dark); } }   // night: one flat tint + lamp glows back on (cached glow pictures, user 14 Dec)
   else {
   if (!myRoom && drawArea?.id === 'town') { drawSmoke(X, Y, t); drawClouds(X, Y, night); }
   if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
@@ -476,7 +475,7 @@ function drawSoilCrop(e, X, Y, t) {
   {                                             // countdown under the crop: time left (or ready) with a thin progress bar
     const bw = TS * .8, bx = px - bw / 2, ty = py + TS * .5;
     const lbl = left <= 0 ? 'เก็บได้!' : left >= 3600e3 ? `${Math.floor(left / 3600e3)}ชม.${Math.floor(left % 3600e3 / 60000)}น.` : `${Math.floor(left / 60000)}:${String(Math.floor(left % 60000 / 1000)).padStart(2, '0')}`;
-    ctx.font = `700 ${Math.max(9, Math.round(TS * .2))}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.max(9, Math.round(TS * .2))}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const tw = ctx.measureText(lbl).width + 8;
     ctx.fillStyle = left <= 0 ? 'rgba(40,120,30,.9)' : 'rgba(20,14,8,.72)'; ctx.fillRect(px - tw / 2, ty - TS * .13, tw, TS * .26);
     if (left > 0) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(bx, ty + TS * .13, bw, 3); ctx.fillStyle = w === 0 ? '#ffb347' : '#6fdc6f'; ctx.fillRect(bx, ty + TS * .13, bw * prog, 3); }

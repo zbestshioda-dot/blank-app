@@ -22,7 +22,12 @@ $('#cbFold').onclick = () => { FX.play('click'); foldChat(true); };
 $('#cbOpen').onclick = () => { FX.play('click'); foldChat(false); };
 // 🍂 warm HUD: ride → rest → emoji stack above the action button with no gaps (user ask 13 Dec)
 if (document.body.classList.contains('warm')) setInterval(() => {
-  let i = 0; for (const id of ['rideBtn', 'restBtn', 'emoBtn']) { const e = $('#' + id); if (!e || e.classList.contains('hidden') || e.classList.contains('nbHide')) continue; const v = 100 + 58 * i++ + 'px'; if (e.style.getPropertyValue('bottom') !== v) e.style.setProperty('bottom', v, 'important'); }
+  const row = matchMedia('(orientation:landscape) and (max-height:520px)').matches;   // phones sideways: a row left of 🎒 (the column ran over the clock, 14 Dec)
+  let i = 0; for (const id of ['rideBtn', 'restBtn', 'emoBtn']) { const e = $('#' + id); if (!e || e.classList.contains('hidden') || e.classList.contains('nbHide')) continue;
+    if (!row && id === 'restBtn') { if (e.style.getPropertyValue('bottom') !== '82px') { e.style.setProperty('bottom', '82px', 'important'); e.style.setProperty('right', '76px', 'important'); } continue; }   // 😌 sits 45° up-left of the action button (14 Dec)
+    const v = row ? 'calc(22px + env(safe-area-inset-bottom))' : 100 + 58 * i + 'px', r = row ? `calc(${176 + 58 * i}px + env(safe-area-inset-right))` : ''; i++;
+    if (e.style.getPropertyValue('bottom') !== v) e.style.setProperty('bottom', v, 'important');
+    if (e.style.getPropertyValue('right') !== r) r ? e.style.setProperty('right', r, 'important') : e.style.removeProperty('right'); }
 }, 500);
 // 📱 phones: the chat folds itself after 15 s untouched (it covered the town), and the small right-hand buttons sit behind one ⋯ button
 if (TOUCH_UI) {
@@ -68,7 +73,7 @@ foldChat(cbFolded);
     feed.style.setProperty('left', x + 'px', 'important'); feed.style.setProperty('top', y + 'px', 'important'); feed.dataset.mv = 1; return [x, y];
   };
   const load = () => { let v = null; try { v = JSON.parse(localStorage.getItem(key()) || 'null'); } catch { }
-    if (v) place(v[0], v[1]); else { delete feed.dataset.mv; feed.style.removeProperty('left'); feed.style.removeProperty('top'); } };
+    if (v) place(v[0], v[1]); else if (feed.dataset.mv) { delete feed.dataset.mv; feed.style.removeProperty('left'); feed.style.removeProperty('top'); try { placeLog(); } catch { } } };   // not moved: leave the spot placeLog() gave it (wiping it on every resize put ✉️ on the quest box)
   let moved = false;
   const drag = el => el.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
@@ -82,6 +87,12 @@ foldChat(cbFolded);
   $('#cbOpen').addEventListener('click', e => { if (moved) { moved = false; e.stopImmediatePropagation(); foldChat(true); } }, true);   // a drag is not a tap
   $('#cbGrip').ondblclick = () => { try { localStorage.removeItem(key()); } catch { } load(); };
   addEventListener('resize', () => setTimeout(load, 60)); load();
+  // ⌨️ on-screen keyboard up while typing in the chat (uifit.js sets <html class="kb">): lift the chat so its box and ส่ง stay above the keyboard
+  addEventListener('uifit', () => { const a = document.activeElement, vv = window.visualViewport;
+    if (!vv || !document.documentElement.classList.contains('kb') || !a || !feed.contains(a)) { feed.style.removeProperty('transform'); return; }
+    feed.style.removeProperty('transform'); const r = feed.getBoundingClientRect(), bot = vv.offsetTop + vv.height - 4;
+    if (r.bottom > bot) feed.style.transform = `translateY(${Math.round(Math.max(bot - r.bottom, vv.offsetTop + 2 - r.top))}px)`; });
+  $('#cbIn').addEventListener('blur', () => feed.style.removeProperty('transform'));
 }
 function logLine(html, cls, bubbleOnly) {
   const l = $('#log'); const d = document.createElement('div');

@@ -1,10 +1,10 @@
-// © Lifetown ชีวิตนี้เลือกได้ — newlifetownth.fly.dev · สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปเผยแพร่ซ้ำโดยไม่ได้รับอนุญาต
+// © Lifetown ชีวิตนี้เลือกได้ — lifetown.asia · สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปเผยแพร่ซ้ำโดยไม่ได้รับอนุญาต
 'use strict';
 const TOUCH_UI = matchMedia('(pointer: coarse)').matches;
 (() => {
 // 🔒 runs only on our own site: a copy on another domain shows where the real game is instead
-if (!/^(newlifetownth\.fly\.dev|localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-  document.body.innerHTML = '<div style="font:16px sans-serif;text-align:center;padding:40px 16px;color:#333;background:#fff8ec;min-height:100vh">เกมนี้เล่นได้ที่เว็บทางการเท่านั้น<br><br><a href="https://newlifetownth.fly.dev" style="font-size:20px">newlifetownth.fly.dev</a><br><br><small>© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์</small></div>';
+if (!/^(newlifetownth\.fly\.dev|(www\.)?lifetown\.asia|localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  document.body.innerHTML = '<div style="font:16px sans-serif;text-align:center;padding:40px 16px;color:#333;background:#fff8ec;min-height:100vh">เกมนี้เล่นได้ที่เว็บทางการเท่านั้น<br><br><a href="https://lifetown.asia" style="font-size:20px">lifetown.asia</a><br><br><small>© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์</small></div>';
   return;
 }
 const $ = s => document.querySelector(s);
@@ -224,7 +224,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part shadowletters.js
 //#part gang.js
 //#part wallpaper.js
-const AV = 'v92';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v93';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
 //#part ground.js
 //#part shadows.js

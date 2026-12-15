@@ -88,16 +88,20 @@ function achGrid() {
   const L = G.ach.filter(a => !a.nt), mine = me.ach || [], got = L.filter(a => mine.includes(a.id)).length;
   const sel = L.find(a => a.id === panel.tsel) || L.find(a => a.id === me.title) || L.find(a => mine.includes(a.id)) || L[0]; if (!sel) return '';
   const has = mine.includes(sel.id), on = me.title === sel.id, c = sel.c ? G.careers[sel.c] : null, prog = Math.min(sel.n, me.stats?.[sel.stat] || 0);
-  const chips = L.sort((x, y) => !mine.includes(x.id) - !mine.includes(y.id) || (x.r || 1) - (y.r || 1)).map(a => `<button class="tchip q${a.r || 1}${mine.includes(a.id) ? '' : ' lock'}${a === sel ? ' sel' : ''}${me.title === a.id ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'tsel', id: a.id }))}">${esc(a.title)}</button>`).join('');
+  const chip = a => `<button class="tchip q${a.r || 1}${mine.includes(a.id) ? '' : ' lock'}${a === sel ? ' sel' : ''}${me.title === a.id ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'tsel', id: a.id }))}">${esc(a.title)}</button>`;
+  // 🏅 one section per rarity (user, 14 Dec): rarest first, unlocked ones first inside each
+  const chips = [...new Set(L.map(a => a.r || 1))].sort((x, y) => y - x).map(r => { const R = L.filter(a => (a.r || 1) === r).sort((x, y) => !mine.includes(x.id) - !mine.includes(y.id));
+    return `<div class="achRar"><span class="rtag r${r}">${RAR[r] || ''}</span><small>${R.filter(a => mine.includes(a.id)).length}/${R.length}</small></div><div class="tgrid">${R.map(chip).join('')}</div>`; }).join('');
   return `<div class="secT">🏅 ฉายาจากความสำเร็จ <span class="tcount">${got}/${L.length}</span></div><div class="tprevBox"><div class="tprev q${sel.r || 1}${has ? '' : ' lock'}"><i class="tpin"></i>${esc(sel.title)}</div>
     <div class="sub" style="text-align:center"><span class="rtag r${sel.r || 1}">${RAR[sel.r || 1]}</span>${c ? ` <span class="tag">${c.icon} ${c.name}</span>` : ''}<br>${sel.desc}<br><b>${prog.toLocaleString()}/${sel.n.toLocaleString()}</b></div>
-    ${has ? B(on ? 'ใช้อยู่ ✓ (แตะเพื่อถอด)' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : sel.id }, on ? 'primary big' : 'good big') : B('ยังไม่ได้รับ', { fn: 'tsel', id: sel.id }, 'big', true)}</div><div class="tgrid">${chips}</div>`;
+    ${has ? B(on ? 'ใช้อยู่ ✓ (แตะเพื่อถอด)' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : sel.id }, on ? 'primary big' : 'good big') : B('ยังไม่ได้รับ', { fn: 'tsel', id: sel.id }, 'big', true)}</div>${chips}`;
 }
 function achRows() {
   const has = id => (me.ach || []).includes(id) ? 0 : 1;   // unlocked titles first, then by rarity
-  return G.ach.filter(a => !a.nt).sort((x, y) => has(x.id) - has(y.id) || (x.r || 1) - (y.r || 1)).map(a => {
+  let lastR = 0;
+  return G.ach.filter(a => !a.nt).sort((x, y) => (y.r || 1) - (x.r || 1) || has(x.id) - has(y.id)).map(a => { const hd = (a.r || 1) !== lastR ? `<div class="achRar"><span class="rtag r${a.r || 1}">${RAR[a.r || 1] || ''}</span></div>` : ''; lastR = a.r || 1;
     const has = (me.ach || []).includes(a.id), c = a.c ? G.careers[a.c] : null, prog = Math.min(a.n, me.stats?.[a.stat] || 0), on = me.title === a.id;
-    return `<div class="item ${has ? 'done' : ''}"><div class="em">${has ? '🏅' : '🔒'}</div><div class="nm">${titleHtml(a.title, a.r)}<span class="rtag r${a.r || 1}">${RAR[a.r || 1]}</span> ${c ? `<span class="tag">${c.icon} ${c.name}</span>` : ''}<small>${a.desc} · ${prog.toLocaleString()}/${a.n.toLocaleString()}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : a.id }, on ? 'primary' : 'good') : ''}</div>`;
+    return hd + `<div class="item ${has ? 'done' : ''}"><div class="em">${has ? '🏅' : '🔒'}</div><div class="nm">${titleHtml(a.title, a.r)}<span class="rtag r${a.r || 1}">${RAR[a.r || 1]}</span> ${c ? `<span class="tag">${c.icon} ${c.name}</span>` : ''}<small>${a.desc} · ${prog.toLocaleString()}/${a.n.toLocaleString()}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : a.id }, on ? 'primary' : 'good') : ''}</div>`;
   }).join('');
 }
 function paintTradeChat() {

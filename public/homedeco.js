@@ -2,7 +2,7 @@
 // 🛋️ arranging your home / gang HQ: pick, move, turn, store furniture
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part homedeco.js` line, inside game.js's wrapper)
 // ---- arranging your home: pick a piece, tap the floor to move it, then confirm
-let placing = null, picking = false, decoBack = false, myFurnHit = [];
+let placing = null, picking = false, decoBack = false, myFurnHit = [], decoFromPanel = false;   // decoFromPanel: the piece came from the จัดบ้าน list → back to the list after ✓/✕
 // decorate mode without a piece in hand: tap something standing in your room to pick it up and move it
 // 🏴 our gang HQ room / garden (boss/vice may arrange it the same way as a home)
 const ghqHere = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y), g = me?.gang; return r && (r.rk === 'ghq' || r.gyard) && g?.hq && g.hq.sl === r.gs && g.role !== 'mem' ? r : null; };
@@ -132,16 +132,36 @@ function placeBar(k) {
     $('#placeBar').classList.remove('hidden'); $('#plOk').onclick = () => { endPlace(); FX.play('click'); };
     layoutFurniture(); return;
   }
-  placeMode(true);
+  placeMode(true); placing.set = !!(furnPos(wd?.houses?.[me.house] || [], k) && !placing.g) || !!(placing.g && me.gang?.gp?.[k]);   // a piece already standing starts solid; one from storage starts see-through until you tap the floor
   $('#placeBar').innerHTML = `<b>${placing.g ? '🏴 ' + esc(gdName(k)) : `${f.icon} ${esc(f.name)}`}</b><small>${placing.g ? 'ของแต่งฐานแก๊ง' : furnShort(fbase(k))} · ลากหรือแตะพื้นเพื่อเลื่อน แล้วกด ✓ วาง</small><div class="pb" style="display:none">${['⬅️', '⬆️', '⬇️', '➡️'].map((a, i) => `<button data-nud="${i}">${a}</button>`).join('')}<button id="plOk" class="primary">✓ วาง</button><button id="plStore">📦 เก็บ</button><button id="plX">✕</button></div>`;
   $('#placeBar').classList.remove('hidden');
   $('#placeBar').querySelectorAll('[data-nud]').forEach(b => b.onclick = () => { const d = [[-.25, 0], [0, -.25], [0, .25], [.25, 0]][+b.dataset.nud]; placing.x = clamp(placing.x + d[0], placing.bx[0], placing.bx[1]); placing.y = clamp(placing.y + d[1], placing.bx[2], placing.bx[3]); layoutFurniture(); });
   $('#plOk').onclick = () => { const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); } send(placing.g ? { t: 'gang', op: 'gdput', k, x: placing.x, y: placing.y, flip: placing.flip } : { t: 'hplace', k, fl: placing.fl, x: placing.x, y: placing.y, flip: placing.flip }); endPlace(); FX.play('click'); };
   $('#plStore').onclick = () => { send(placing.g ? { t: 'gang', op: 'gdstore', k } : { t: 'hplace', k, store: 1 }); endPlace(); };
   $('#plX').onclick = () => endPlace();
-  decoTray(); layoutFurniture();
+  $('#placeBar').classList.add('hidden'); decoBtns();   // ✓ ✕ 🔄 sit on the piece itself (user 14 Dec)
+  layoutFurniture();
 }
-function endPlace() { placing = null; $('#decoTray')?.classList.add('hidden'); $('#placeBar').classList.add('hidden'); placeMode(false); layoutFurniture(); if (decoBack) startPick(); }
+function endPlace() { placing = null; $('#decoTray')?.classList.add('hidden'); $('#placeBar').classList.add('hidden'); decoBtns(); placeMode(false); layoutFurniture();
+  if (decoFromPanel) { decoFromPanel = false; decoBack = false; return openPanel({ kind: 'homedeco' }); }   // back to the list, like a shop
+  if (decoBack) startPick(); }
+// 🏠 จัดบ้าน works only inside your own home/yard: step out (or get teleported out) and the list / the piece in hand closes at once (user 15 Dec)
+const inMyHome = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y); return !!(r && (r.rk === 'house' || r.yard) && r.house === me?.house && me.house >= 0); };
+function decoGuard() {
+  if (inMyHome()) return;
+  if (panel?.kind === 'homedeco') closePanel();
+  if (placing && !placing.g) { decoFromPanel = false; decoBack = false; endPlace(); }
+  if (picking && !ghqHere()) endPick();
+}
+// ✓ ✕ 🔄 floating on the piece in hand, once it has been put on the floor (drawing.js tells where it is each frame)
+function decoBtns() {
+  let el = $('#decoBtns');
+  if (!placing || placing.brush) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'decoBtns'; el.innerHTML = '<button data-a="no" aria-label="ยกเลิก">✕</button><button data-a="rot" aria-label="หมุน">🔄</button><button data-a="ok" aria-label="วาง">✓</button>'; document.body.appendChild(el);
+    el.querySelectorAll('button').forEach(b => b.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); FX.play('click'); const a = b.dataset.a; if (a === 'rot') rotHeld(); else $(a === 'ok' ? '#plOk' : '#plX')?.click(); }); }
+  el.classList.toggle('hidden', !placing.set);
+}
+function decoBtnsAt(px, py, bad) { const el = $('#decoBtns'); if (!el || !placing?.set) return; const k = Math.round(px) + ',' + Math.round(py) + (bad ? 'b' : ''); if (el.dataset.at === k) return; el.dataset.at = k; el.style.transform = `translate(${Math.round(px)}px,${Math.round(py)}px) translate(-50%,-100%)`; el.classList.toggle('bad', !!bad); }
 // while arranging: the big buttons bottom-right turn into the tools (✓ instead of run, ✕ instead of rest, 🔄 on the action button, 📦 instead of the bag)
 const PLACE_BTN = { runBtn: ['✓', 'วาง', () => $('#plOk')?.click()], restBtn: ['✕', 'ยกเลิก', () => $('#plX')?.click()], bagBtn: ['📦', 'เก็บ', () => $('#plStore')?.click()] };
 function placeMode(on) {
@@ -171,6 +191,7 @@ function placeTap(wx, wy) {
     const nk = nextSoil(placing.k); if (!nk) { toast('วางแปลงดินครบแล้ว ซื้อเพิ่มได้ที่ร้านเฟอร์นิเจอร์ (แท็บสวน)', '🟫'); return endPlace(); }
     placing.k = nk; placing.x = cx + 1.5; placing.y = cy + 1; placeBar(nk); return;
   }
+  placing.set = true; decoBtns();
   if (placing.cell) { placing.x = clamp(Math.floor(wx - r.x) + .5, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.floor(wy - r.y) + 1, placing.bx[2], placing.bx[3]); return layoutFurniture(); }
   const fx = r.x + (r.fx || 0), fy = r.y + (r.fy || 0);
   placing.x = clamp(Math.round((wx - fx) * 4) / 4, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.round((wy - fy + .3) * 4) / 4, placing.bx[2], placing.bx[3]); layoutFurniture();
@@ -181,7 +202,8 @@ function placeBad() {
   if (!placing || placing.brush) return '';
   const f = G.shop.furniture[fbase(placing.k)], sp = furnView(placing.k, placing.flip)[0], a = atlas?.sprites?.[sp]; if (!f || !a) return '';
   const hw = a[2] / atlas.tile / 2 - .12, isWall = f.cat === 'wall', h = wd?.houses?.[placing.house]; if (!h) return '';
-  if (placing.fl !== 9) { const r = AREA[`r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')]; if (r && (placing.x - hw < 1 - .05 || placing.x + hw > r.w - 1 + .05)) return 'วางทะลุกำแพงไม่ได้ ขยับเข้ามาในห้องอีกนิด'; }
+  if (placing.fl !== 9) { const r = AREA[`r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')], E = r?.fx ? hRect(hLv(placing.house)) : null;   // big rooms: x counts from the open floor (r.fx), its walls are the floor's edges (was 1 / r.w-1 from the room: a strip by the left wall was refused)
+    if (r && (E ? placing.x - hw < E.x0 - .05 || placing.x + hw > E.x1 + .05 : placing.x - hw < 1 - .05 || placing.x + hw > r.w - 1 + .05)) return 'วางทะลุกำแพงไม่ได้ ขยับเข้ามาในห้องอีกนิด'; }
   if (FLATF(sp)) return '';
   if (placing.cell) { const cx = Math.floor(placing.x), cy = Math.round(placing.y) - 1;
     return h[2].some(k => k !== placing.k && furnPos(h, k)?.[0] === 9 && (G.shop.furniture[fbase(k)]?.tile || G.shop.furniture[fbase(k)]?.sprk) && Math.floor(furnPos(h, k)[1]) === cx && Math.round(furnPos(h, k)[2]) - 1 === cy) ? 'ช่องนี้มีแปลงดินหรือสปริงเกลอร์อยู่แล้ว' : ''; }
@@ -201,5 +223,5 @@ function drawStairs(x, y, down, X, Y) {   // a little staircase drawn on the flo
     ctx.fillStyle = '#6b4423'; ctx.fillRect(px - w / 2, yy + sh - 2, w, 2);
   }
   ctx.fillStyle = '#5a3a1e'; ctx.fillRect(px - w / 2 - 3, py - n * sh, 3, n * sh); ctx.fillRect(px + w / 2, py - n * sh, 3, n * sh);
-  ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(TS * .3)}px 'Mitr',sans-serif`; ctx.textAlign = 'center'; ctx.fillText(down ? '⬇' : '⬆', px, py - n * sh - 4);
+  ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(TS * .3)}px 'Kodchasan',sans-serif`; ctx.textAlign = 'center'; ctx.fillText(down ? '⬇' : '⬆', px, py - n * sh - 4);
 }

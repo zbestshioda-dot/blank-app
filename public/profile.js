@@ -3,9 +3,20 @@
 // ---- profile photo, titles by rarity, mail
 let myPic = '', mySPic = '', mailList = [], tradeChat = [];
 const infoCache = new Map();
-const facePng = () => `assets/ui/face_${me?.gender === 'f' ? 'f' : 'm'}.png`;
+// 🙂 default profile picture (no photo uploaded): one of 16 townsfolk + a pastel background, picked from the name so everyone sees the same
+const AV_M = [0, 2, 4, 6, 8, 9, 10, 12, 13, 14], AV_F = [1, 3, 5, 7, 11, 15], AV_BG = ['#F6C8C8', '#F9DDA8', '#CDE7B0', '#B8E0E8', '#C9D3F5', '#E3C8F0', '#FFE7A0', '#F5D0B5'];
+let myAvp = '';   // 🙂 the picture the player picked ('n:b'), '' = random from the name
+const avHash = s => { let h = 2166136261; for (const c of String(s || '')) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+const avPk = avp => /^\d+:\d+$/.test(avp || '') ? avp.split(':').map(Number) : null;
+const avIdx = (name, g, avp) => avPk(avp)?.[0] ?? (g === 'f' ? AV_F : AV_M)[avHash(name) % (g === 'f' ? AV_F : AV_M).length];
+const avBgI = (name, avp) => avPk(avp)?.[1] ?? (avHash(name) >>> 8) % AV_BG.length;
+const avPic = (name, g, avp) => `assets/avatar/a${avIdx(name, g, avp)}.webp?v=1`;
+const avBg = (name, avp) => AV_BG[avBgI(name, avp)] || AV_BG[0];
+const avSt = (pic, name, avp) => pic ? '' : ` style="background:${avBg(name, avp)}!important"`;   // the pastel circle behind a default picture
+const facePng = () => avPic(me?.name, me?.gender, myAvp);
 function paintPortrait() {
   const im = $('#mePortrait'); const src = myPic || facePng(); if (im.getAttribute('src') !== src) im.src = src;
+  if (myPic) im.style.removeProperty('background'); else im.style.setProperty('background', avBg(me?.name, myAvp), 'important');
   const box = im.parentElement, f = me?.frame ?? -1; let el = box.querySelector('.pfx');
   box.classList.toggle('hasFrame', f >= 0);
   if (f < 0) { el?.remove(); return; }
@@ -281,7 +292,7 @@ function ledgerHtml(p) {
   for (const e of L) {
     const d = dayOf(e[0]); if (d !== cur) { cur = d; rows += `<div class="secT">${d === today ? 'วันนี้' : d}</div>`; }
     const tm = new Date(e[0]).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    rows += `<div class="item"><div class="nm">${esc(e[2])}<small>${tm} · คงเหลือ ${money(e[3])}</small></div><b style="color:${e[1] > 0 ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${e[1] > 0 ? '+' : '−'}${money(Math.abs(e[1]))}</b></div>`;
+    rows += `<div class="item"><div class="nm">${esc(e[2])}${e[4] > 1 ? ` <small style="display:inline">×${e[4]} ครั้ง</small>` : ''}<small>${tm} · คงเหลือ ${money(e[3])}</small></div><b style="color:${e[1] > 0 ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${e[1] > 0 ? '+' : '−'}${money(Math.abs(e[1]))}</b></div>`;
   }
   return `<h2>${back}💸 ประวัติการเงิน${ledgerRes.who ? ` · ${esc(ledgerRes.who)}` : ''}</h2>
     <div class="grid2"><div class="item"><div class="nm">📈 รายรับวันนี้<small style="color:var(--good)">+${money(inc)}</small></div></div><div class="item"><div class="nm">📉 รายจ่ายวันนี้<small style="color:var(--bad)">−${money(out)}</small></div></div></div>
@@ -311,7 +322,7 @@ function frameRows() {
   const card = f => { const has = own.includes(f.id), on = cur === f.id;
     const btn = f.locked && !has ? (me.admin ? B(on ? 'ใส่อยู่ ✓' : '👑 ลองใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? 'primary' : '') : `<small>🔒 ${f.id === 30 ? 'ที่ลับครบ 5 จุด' : f.id === 36 ? 'ตำราลับครบ 10 เล่ม' : 'เร็วๆ นี้'}</small>`)
       : has ? B(on ? 'ถอด' : 'ใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? '' : 'good') : f.gem ? B(`💎${f.gem}`, { t: 'frame', op: 'buy', id: f.id }, 'primary', (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'frame', op: 'buy', id: f.id }, 'good', me.money < f.price);
-    return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}" alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
+    return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}"${avSt(myPic, me.name, myAvp)} alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
   const sec = (t, list) => `<div class="secT">${t}</div><div class="frmGrid">${list.map(card).join('')}</div>`;
   return sec('💍 กรอบโลหะและอัญมณี', G.frameDefs.slice(0, 12)) + sec('🌸 กรอบน่ารัก', G.frameDefs.slice(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · กาแล็กซีได้จากที่ลับครบ 5 จุด)', G.frameDefs.slice(24));
 }

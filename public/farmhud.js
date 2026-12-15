@@ -188,13 +188,4 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
     const ev = $('#ev7Btn'), ei = row.querySelector('#fmEI'); ei.hidden = !ev || ev.classList.contains('hidden') || ev.classList.contains('nbHide'); ei.classList.toggle('has', !!ev?.classList.contains('has')); const n = $('#ev7N')?.textContent || ''; if (ei.lastChild.textContent !== n) ei.lastChild.textContent = n; }, 1000);
 }
 
-// 📐 HUD + windows follow the screen (user ask 13 Dec): 1 = a 412 px wide phone; bigger screens get bigger, small phones a bit smaller; ⚙️ เล็ก/กลาง/ใหญ่ on top
-{
-  const PICK = { s: .87, m: 1, l: 1.15 }; let pick = 'm'; try { pick = PICK[localStorage.getItem('lt_uis')] ? localStorage.getItem('lt_uis') : 'm'; } catch { }
-  const fit = () => {
-    const s = Math.min(innerWidth, innerHeight) / 412, k = Math.min(1.45, Math.max(.8, Math.min(1.35, Math.max(.85, s)) * PICK[pick])), kp = Math.min(1.3, Math.max(.9, Math.min(1.25, Math.max(1, s)) * PICK[pick]));   // windows never shrink below today's phone size
-    window.UIK = +k.toFixed(3); const R = document.documentElement.style; R.setProperty('--uik', UIK); R.setProperty('--uikp', kp.toFixed(3));
-  };
-  window.uiSize = v => { if (v) { pick = v; try { localStorage.setItem('lt_uis', v); } catch { } fit(); } return pick; };
-  fit(); addEventListener('resize', fit);
-}
+// 📐 HUD + windows follow the screen: moved to public/uifit.js (15 Dec), which sets --uik / --uikp / window.UIK and window.uiSize

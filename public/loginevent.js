@@ -33,7 +33,7 @@ function ev7Html() {
 const B = (label, m, cls = '', dis = false) => `<button class="${cls}" data-m="${esc(JSON.stringify(m))}" ${dis ? 'disabled' : ''}>${label}</button>`;
 // ⭐ favourite pets / outfits: starred ones sit first in their list (kept on this phone)
 const FAV = (() => { const o = {}; for (const k of ['pet', 'of']) { try { o[k] = new Set(JSON.parse(localStorage.getItem('lt_fav_' + k) || '[]')); } catch { o[k] = new Set(); } } return o; })();
-const favBtn = (k, id) => B(FAV[k].has(id) ? '★' : '☆', { fn: 'favT', k, id }, FAV[k].has(id) ? 'primary favB' : 'favB');
+const favBtn = (k, id) => B(FAV[k].has(id) ? '★' : '☆', { fn: 'favT', k, id }, FAV[k].has(id) ? 'favB on' : 'favB');
 const favSort = (k, ids) => [...ids].sort((a, b) => FAV[k].has(b) - FAV[k].has(a));
 const FN = {
   favT(m) { const S = FAV[m.k]; if (!S) return; S.has(m.id) ? S.delete(m.id) : S.add(m.id); try { localStorage.setItem('lt_fav_' + m.k, JSON.stringify([...S])); } catch { } refreshPanel(true); },
@@ -248,7 +248,11 @@ const FN = {
   hudvis(m) { hvSet(m.k); refreshPanel(true); },   // 🧩 HUD settings: show/hide one HUD group
   hudvisReset() { hvReset(); refreshPanel(true); toast('แสดง HUD ครบทุกส่วนแล้ว', '🧩'); },
   hudlock() { const v = !hudLocked(); try { localStorage.setItem('lt_hudlock', v ? '1' : '0'); } catch { } refreshPanel(true); toast(v ? 'ล็อกปุ่มแล้ว ลากไม่ได้' : 'ปลดล็อกแล้ว ลากปุ่มลอยไปวางที่ไหนก็ได้', v ? '🔒' : '🔓'); },
-  uis() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiSize?.() || 'm') + 1) % 3]; window.uiSize?.(v); refreshPanel(true); toast('ขนาดปุ่มและหน้าต่าง: ' + { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[v], '📐'); },
+  txs() { const i = TS_STEPS.indexOf(txScale()), v = TS_STEPS[(i + 1) % TS_STEPS.length]; txScale(v); refreshPanel(true); toast(`🔠 ขนาดตัวหนังสือ ${Math.round(v * 100)}%`); },
+  uis() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiSize?.() || 'm') + 1) % 3]; window.uiSize?.(v); refreshPanel(true); toast('ขนาดปุ่มและหน้าต่าง: ' + { s: 'เล็ก', m: 'อัตโนมัติ', l: 'ใหญ่' }[v], '📐'); },
+  joys() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiJoy?.() || 'm') + 1) % 3]; window.uiJoy?.(v); joyFixShow(); refreshPanel(true); toast('ขนาดปุ่มเดิน: ' + { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[v], '🕹️'); },
+  lefty() { const v = !window.uiLefty?.(); window.uiLefty?.(v); joyFixShow(); refreshPanel(true); toast(v ? 'ถนัดซ้าย: ปุ่มเดินอยู่ขวา' : 'ถนัดขวา: ปุ่มเดินอยู่ซ้าย', '✋'); },
+  uireset() { window.uiReset?.(); txScale(1); joyFixShow(); refreshPanel(true); toast('คืนค่าหน้าจอเป็นค่าเริ่มต้นแล้ว', '↺'); },
   fps() { const L = [0, 30, 60]; FPS_CAP = L[(L.indexOf(FPS_CAP) + 1) % 3]; try { localStorage.setItem('lt_fps', FPS_CAP); } catch { } refreshPanel(true); toast(FPS_CAP ? `ล็อก ${FPS_CAP} FPS` : 'เฟรมเรทอัตโนมัติ', '🎞️'); },
   perf() {   // 📊 วัดความลื่น (user 12 Dec: "still lags"): 8 s of real frame gaps while the player walks, then 4 s of per-part draw costs; the result can go to the bug list
     closePanel(); toast('📊 เดินไปมาเร็วๆ 12 วินาที แล้วรอผล', '📊');
@@ -305,7 +309,7 @@ const FN = {
   revOp(m) { send({ t: 'review', op: m.op, id: m.id }); },
   xmasGo(m) { closePanel(); setGuide(m.key, false, true); },
   story() { storyOpen(); },
-  czBet(m) { czBetV = m.v; FX.play('click'); refreshPanel(true); },
+  czBet(m) { if (me.money < m.v) return toast(`💵 เงินสดไม่พอแทง ${money(m.v)} · คาสิโนใช้เงินสดเท่านั้น ถอนจากธนาคารก่อนนะ`, '🎰', false); czBetV = m.v; FX.play('click'); refreshPanel(true); },
   czGo(m) { const s = STN(m.st); if (s) { panel = null; openPanel({ kind: s.type, st: s.id }); } },
   pushOn() { pushOn(true); },
   shareGo() { shareOpen(); },
@@ -333,9 +337,10 @@ const FN = {
   godLedger(m) { ledgerRes = null; send({ t: 'god', op: 'ledger', login: m.login }); openPanel({ kind: 'ledger', admin: 1 }); },
   rename() {
     if (freeRn && me.name !== freeRn) freeRn = '';   // the free rename was used
-    const card = !freeRn && me.rnCard > 0, nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : card ? `ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี ${me.rnCard} ใบ)` : 'ชื่อใหม่ (2–16 ตัวอักษร)\nเปลี่ยนชื่อใช้ 💎100', freeRn ? '' : me.name || ''); if (nm == null) return;
+    const card = !freeRn && me.rnCard > 0;
+    if (!freeRn && !card && !confirm(`เปลี่ยนชื่อใช้ 💎100 (มี 💎${me.gemInf ? '∞' : me.gems || 0})\nยืนยันไหม?`)) return;
+    const nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : card ? `ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี ${me.rnCard} ใบ)` : 'ชื่อใหม่ (2–16 ตัวอักษร)\nเปลี่ยนชื่อใช้ 💎100', freeRn ? '' : me.name || ''); if (nm == null) return;
     if (nm.trim() === me.name) return;
-    if (!freeRn && !card && !confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎100 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
     send({ t: 'rename', name: nm });
   },
   godSus() { send({ t: 'god', op: 'suslist' }); },

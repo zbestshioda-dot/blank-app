@@ -19,7 +19,7 @@ function vipCard(g, x, y, w, fs, lv, glow) {   // glow = ✨ topped up this mont
   if (glow) { const sh = g.createLinearGradient(x, t, x + w, t + h); sh.addColorStop(.35, 'rgba(255,255,255,0)'); sh.addColorStop(.5, 'rgba(255,255,255,.75)'); sh.addColorStop(.65, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fill(); }
   g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1; g.stroke();
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 1, t + h * .14, w - 2, h * .14);   // magnetic stripe
-  g.font = `900 ${Math.round(fs * .82)}px 'Mitr','Noto Sans Thai',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `900 ${Math.round(fs * .82)}px 'Kodchasan','Noto Sans Thai',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = Math.max(2, fs * .2); g.strokeStyle = 'rgba(40,24,8,.85)'; g.strokeText(String(lv), x + w / 2, t + h * .6); g.fillStyle = '#fff'; g.fillText(String(lv), x + w / 2, t + h * .6);
   if (glow) { g.font = `${Math.round(fs * .6)}px sans-serif`; g.fillText('✨', x + w - fs * .05, t + fs * .05); }
   g.restore();
@@ -44,7 +44,7 @@ function sign(text, x, y, o = {}) {
   const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
-    const font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
+    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
     const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9;
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
     const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
@@ -67,7 +67,7 @@ let atlas = null, atlasImg = null;
 let PET_AT = null, petImg = null;
 fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
 // 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login
-let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAsked = true; const im = new Image(); im.onload = () => { petImg = im; }; im.onerror = () => { petAsked = false; }; im.src = 'assets/pets.webp?v=8'; } return petImg; };
+let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAsked = true; const im = new Image(); im.onload = () => { petImg = im; }; im.onerror = () => { petAsked = false; }; im.src = 'assets/pets.webp?v=9'; } return petImg; };
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;

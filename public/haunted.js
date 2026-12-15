@@ -236,7 +236,7 @@ function hgCall(m) {
   FX.play('giggle'); toast(`👻 ${m.name} รอเพื่อนเข้าบ้านผีสิงที่วัด (${m.n}/3)`, '🏚️');
   document.getElementById('hgCallB')?.remove();
   const b = document.createElement('button'); b.id = 'hgCallB'; b.textContent = '👻 ไปบ้านผีสิง';
-  b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);z-index:40;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+  b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);z-index:40;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Kodchasan,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
   b.textContent = '👻 เข้าคิวเลย (พาไปเอง)'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบ 2 คนนับถอยหลังแล้วพาเข้าบ้าน (กด ❌ ยกเลิกได้)', '🏚️'); };
   const x = document.createElement('span'); x.textContent = '✕'; x.style.cssText = 'margin-left:10px;padding:0 4px;border-left:1px solid #b06ad0;padding-left:9px;opacity:.85';   // ✕ close without joining
   x.onclick = e => { e.stopPropagation(); FX.play('click'); b.remove(); }; b.appendChild(x);

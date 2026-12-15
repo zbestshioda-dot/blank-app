@@ -12,7 +12,7 @@ ONLY_BLD = sys.argv[1:] == ['bld']
 for name in ([] if ONLY_BLD else ['atlas', 'atlas_snow']):
     im = Image.open(os.path.join(A, name + '.webp')).convert('RGBA')
     h = im.resize((im.width // 2, (im.height + 1) // 2), Image.LANCZOS)
-    h.save(os.path.join(A, name + '_half.webp'), 'WEBP', quality=90, method=6)
+    h.save(os.path.join(A, name + '_half.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)
     print(name + '_half.webp', h.size, os.path.getsize(os.path.join(A, name + '_half.webp')), 'bytes')
 
 # the ground and floor textures stay sharp: a small full-size sheet of just those (tex() in game.js uses it on phones)

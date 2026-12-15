@@ -80,22 +80,21 @@ function fishAt() {
 let actIconKey = '';
 // the big button's label: written only when it changes (rewriting the same text every frame made the phone redo the layout each frame)
 const ACT_LBL = { last: null, set v(x) { if (x === this.last) return; this.last = x; $('#actLabel').textContent = x; } };
-function actIco(txt, html) { const k = html ? txt : 'T' + txt; if (k === actIconKey) return; actIconKey = k; const el = $('#actIcon'); if (html) el.innerHTML = html; else el.textContent = txt; }
+// 🎨 big-button pictures (tools/sheets/nlt_act_icons.png): emoji → drawn icon
+const ACT_PIC = {}; for (const [e, n] of Object.entries({ '🪜': 'stair', '🚶': 'walk', '🚪': 'door', '🚌': 'bus', '🔥': 'fire', '🔄': 'rot', '📯': 'horn', '📜': 'scroll', '💬': 'talk', '🏮': 'lantern', '🎫': 'ticket', '✋': 'grab', '🛵': 'moto', '🚗': 'car', '🔑': 'key', '🗝️': 'key', tap: 'tap',
+  '🔓': 'unlock', '🏠': 'house', '🪑': 'bench', '🛏️': 'bed', '🏘️': 'village', '🗑️': 'trash', '🛗': 'lift', '📖': 'book', '🏟️': 'stadium', '✨': 'sparkle', '🏪': 'shop', '💺': 'chair', '🌳': 'tree', '🪧': 'sign', '🏴': 'gang', '🪷': 'lotus',
+  '🔨': 'hammer', '🏢': 'office', '🏋️': 'gym', '🏙️': 'city', '🍳': 'pan', '👕': 'shirt', '🎰': 'slot', '🕹️': 'joystick', '🛕': 'temple', '🛠️': 'tools', '🎓': 'grad', '🏦': 'bank', '🏥': 'hospital', '👮': 'police', '🍜': 'noodle', '🧸': 'teddy',
+  '🛋️': 'sofa', '💈': 'barber', '🐾': 'paw', '🐶': 'puppy', '🎡': 'ferris', '📚': 'books', '🍸': 'cocktail', '🧁': 'cupcake', '🏃': 'run', '🚴': 'bike', '🧘': 'yoga', '🎨': 'palette', '🏛️': 'hall', '🔔': 'bell', '🪔': 'lamp', '🙏': 'pray',
+  '🐄': 'cow', '🎄': 'xmas', '📋': 'clipboard', '💒': 'wedding', '⛲': 'fountain', '💁': 'info', '🏡': 'estate', '🚨': 'siren', '🧺': 'basket', '🍲': 'pot', '🔪': 'knife', '🍽️': 'plate', '🔮': 'crystal', '🃏': 'cards', '🎲': 'dice', '🏎️': 'racecar',
+  '🏀': 'basketball', '💃': 'dance', '🏒': 'hockey', '🎤': 'mic', '🎠': 'carousel', '🧹': 'broom', '🎣': 'fishshop', '🏍️': 'vest', '🏆': 'trophy', '💰': 'chest', '☕': 'coffee', '🛒': 'cart', '🗺️': 'map', '🎁': 'gift', '📮': 'mailbox' })) ACT_PIC[e.replace(/\uFE0F/g, '')] = n;   // keys without the emoji variation mark: 🛏 and 🛏️ both match
+const actPic = (n, cls = '') => `<img class="actPic ${cls}" src="assets/nlt/act/${n}.webp?v=2" alt="" draggable="false">`;
+function actIco(txt, html) { const k = html ? txt : 'T' + txt; if (k === actIconKey) return; actIconKey = k; const el = $('#actIcon'), pic = ACT_PIC[String(txt).replace(/\uFE0F/g, '')]; if (pic) el.innerHTML = actPic(pic); else if (html) el.innerHTML = html; else el.textContent = txt; }
 // the fishing rod on the big button: the rod you hold (its colour), bending with the pull, the line to the float / fish
-const ROD_COL = { bamboo: ['#c9a35a', '#8a6a2c'], fiber: ['#3a7bd5', '#1d4e8f'], carbon: ['#3b3b44', '#15151a'], pro: ['#1f8a5b', '#0f5236'], gold: ['#f2c94c', '#a87a12'], dragon: ['#b23ad6', '#5e157a'] };
 function actRod() {
   const c = me.cast, st = !c ? 'idle' : c.state === 'wait' ? 'wait' : c.state === 'bite' ? 'bite' : FG?.mode === 'land' ? 'land' : 'fight';
   const ten = st === 'fight' ? Math.round((FG?.ten || 0) * 4) : st === 'bite' ? 2 : 0, rod = me.rodEq || 'bamboo', key = `rod:${rod}:${st}:${ten}:${reelHold ? 1 : 0}`;
   if (key === actIconKey) return;
-  const [c1, c2] = ROD_COL[rod] || ROD_COL.bamboo;
-  // a clean rod: grip bottom-left, the rod arcs up to the tip; the tip bends down a little with the pull
-  const bend = [0, 2, 4, 6, 8][ten], tip = [38, 9 + bend * .4], grip = [9, 39], ctrl = [24, 16 - bend * .3];
-  const lineCol = ten >= 3 ? '#ff5a4a' : ten >= 2 ? '#ffd34d' : '#ffffff';
-  const hook = st === 'idle' ? '' : st === 'wait' ? `<line x1="${tip[0]}" y1="${tip[1]}" x2="36" y2="42" stroke="${lineCol}" stroke-width="1"/><circle cx="36" cy="42" r="3.2" fill="#fff" stroke="#3e2414" stroke-width=".8"/><path d="M33.2 42a2.8 2.8 0 0 1 5.6 0z" fill="#e0453a"/>`
-    : st === 'bite' ? `<line x1="${tip[0]}" y1="${tip[1]}" x2="36" y2="41" stroke="${lineCol}" stroke-width="1.2"/><circle cx="36" cy="43" r="3" fill="#fff" stroke="#3e2414" stroke-width=".8"/><text x="41" y="16" font-size="13" font-weight="900" fill="#ffd34d" stroke="#3e2414" stroke-width="1">!</text>`
-    : `<line x1="${tip[0]}" y1="${tip[1]}" x2="34" y2="40" stroke="${lineCol}" stroke-width="1.4"/><path d="M29 42q5-4 10 0q-5 4-10 0z" fill="#9fb3c2" stroke="#26323a" stroke-width=".8"/>`;
-  const rodPath = `M${grip[0]} ${grip[1]} Q${ctrl[0]} ${ctrl[1]} ${tip[0]} ${tip[1]}`;
-  actIco(key, `<svg class="rodIco ${st}" viewBox="0 0 48 48" width="44" height="44"><path d="${rodPath}" fill="none" stroke="#3e2414" stroke-width="4.2" stroke-linecap="round"/><path d="${rodPath}" fill="none" stroke="${c1}" stroke-width="2.2" stroke-linecap="round"/><path d="M${grip[0]} ${grip[1]} L${grip[0] + 6} ${grip[1] - 6}" stroke="#7a4a22" stroke-width="4.2" stroke-linecap="round"/><circle cx="16" cy="30" r="3.6" fill="#c8ccd2" stroke="#3e2414" stroke-width="1.2"/><circle cx="16" cy="30" r="1.3" fill="${c2}"/>${hook}</svg>`);
+  actIco(key, actPic(st === 'land' || st === 'fight' ? 'rod_reel' : 'rod_' + st, `rodPic r_${rod} t${ten}${reelHold ? ' hold' : ''}`));   // drawn rod; rod colour = CSS filter, pull = red glow
 }
 // the big cue on screen while fishing (strike now / hold to reel / let it run / lift it out)
 function paintFishCue() {
