@@ -1,6 +1,6 @@
 'use strict';
 // 💰 money history lines [time, amount, what, balance after, count]: a run of the same thing within 90 s is one line
-// (count = how many were merged, so '🎨 ทำสีรถ ×5' is not read as one tap — bug report 15 Dec)
+// (count = how many were merged, so five car paints are not read as one tap — bug report 15 Dec)
 const MAX = 200, MERGE_MS = 90e3;
 function push(L, t, d, what, bal) {
   const last = L[L.length - 1];
