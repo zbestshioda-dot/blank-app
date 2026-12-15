@@ -79,12 +79,14 @@ let panelLate = false;   // an update arrived while a finger was on the panel: d
 addEventListener('click', e => { if (panelTouchT !== Infinity && e.target.closest?.('#panel')) { panelTouchT = performance.now() + 40; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 50); } });   // the tap's click already ran: show its result now, not 450 ms later (equip/buy felt slow)
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (panelTouchT === Infinity) { panelTouchT = performance.now() + 450; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 470); } }, true);
 const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
+// 🧭 menus tied to a spot in town (a bed, a door, a plot…): if that spot is gone, close quietly instead of showing an error (UI audit M4)
+const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'coop', 'door', 'fairgame', 'gate', 'gplot', 'lot', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
 function refreshPanel(force) {
   if (!panel || !me) return;
   if (panel.kind === 'lbook' && performance.now() < lbHoldT) { clearTimeout(lbLate); lbLate = setTimeout(() => refreshPanel(), lbHoldT - performance.now() + 30); return; }   // 📖 don't redraw under a cover / page that is still moving
   if (!force && performance.now() < panelTouchT) { panelLate = true; return; }
   panelLate = false;
-  let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
+  let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { if (PANEL_CTX.has(panel.kind)) return closePanel(); console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
   if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
@@ -252,6 +254,7 @@ function bindPanel(root) {
   { const ti = root.querySelector('#tipIn'); if (ti) ti.oninput = () => { if (panel) panel.tip = Math.max(0, Math.min(500, Math.floor(+ti.value) || 0)); }; }   // keep the tip through panel redraws
   if (root.closest?.('#panel.sp') || $('#panel')?.classList.contains('sp')) root.querySelectorAll('.setRow button, .srow button').forEach(b => { const t = b.textContent.trim(); if (!/^(เปิด|ปิด)(อยู่)?$/.test(t)) return; b.classList.add('tgl'); b.classList.toggle('on', t.startsWith('เปิด')); b.textContent = t.startsWith('เปิด') ? 'เปิด' : 'ปิด'; });   // ⚙️ on/off buttons become switches
   root.querySelectorAll('[data-m]').forEach(b => { b.onpointerdown = () => { b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 260); }; });   // pressed look at once, before the server answers
+  root.querySelectorAll('.look.dcard[data-sel]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = e => { if (e.target.closest('[data-m]') || Date.now() - hamDragged < 400) return; FX.play('click'); decoFromPanel = true; startPlace(c.dataset.sel); }; });   // 🛋️ จัดบ้าน: tap a card = hold that piece (see-through) over the room
   root.querySelectorAll('.look:not(.dcard)').forEach(c => {         // shop cards: a tap anywhere on the card presses its only button (the buttons are small on phones)
     const bs = [...c.querySelectorAll('[data-m]')]; if (bs.length !== 1 || bs[0].disabled) return;
     c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m]')) bs[0].click(); };
@@ -287,6 +290,8 @@ function bindPanel(root) {
   });
   if (root.querySelector('.bagSlots')) bagDrag(root);
   if (root.querySelector('.looks.cmp,.list.shopg')) cardHold(root);
+  requestAnimationFrame(() => root.querySelectorAll('.tabs,.bagCats,.mkBuffs').forEach(e => { if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) { const end = () => { e.classList.toggle('hsL', e.scrollLeft > 4); e.classList.toggle('hsR', e.scrollLeft + e.clientWidth < e.scrollWidth - 4); }; end(); e.addEventListener('scroll', end, { passive: true }); } }));   // ↔️ a tab row that scrolls sideways fades at the edge that has more (UI audit L1)
+  { const pn = $('#panel'), w = root.offsetWidth; if (pn && w) { const z = root.getBoundingClientRect().width / w; pn.style.setProperty('--tapZ', z > .3 && z < 3 ? z.toFixed(3) : 1); } }   // 👆 menus are zoomed (.76–1): buttons get a real ~40px on screen
   const gs = root.querySelector('#godSpd');
   if (gs) { gs.oninput = () => { $('#godSpdV').textContent = (+gs.value).toFixed(1); }; gs.onchange = () => send({ t: 'god', op: 'speed', v: +gs.value }); }
   const f = root.querySelector('#chatForm'); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); if (!i.value.trim()) return; const ch = chatTab === 'all' ? 'world' : chatTab; if (!worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; };

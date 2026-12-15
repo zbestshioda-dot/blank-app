@@ -20,7 +20,7 @@ $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
   fb.style.cssText = 'position:fixed;right:19px;bottom:274px;width:50px;height:50px;z-index:30'; document.body.appendChild(fb); makeDrag(fb, 'lt_fly', 1);
   fb.onclick = () => { FX.play('click'); send({ t: 'god', op: 'fly' }); }; }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
-$('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (ghqHere() || r && (r.rk === 'house' || r.yard) && r.house === me.house) startPick(); else openPanel({ kind: 'homedeco' }); };   // in your home: straight into tap-to-move (📦 opens the list)
+$('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (ghqHere()) startPick(); else if (inMyHome()) openPanel({ kind: 'homedeco' }); else toast('เปิดจัดบ้านได้เฉพาะในบ้านหรือสวนของคุณ', '🏠', false); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
 let rideHold = 0, rideLong = false;   // 🔑 long-press the ride button = pick a car (a 📌 favourite skips the picker)
 $('#rideBtn').addEventListener('pointerdown', () => { rideLong = false; clearTimeout(rideHold); rideHold = setTimeout(() => { rideLong = true; FX.play('click'); openPanel({ kind: 'garage' }); }, 550); });

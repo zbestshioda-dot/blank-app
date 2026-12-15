@@ -1,5 +1,15 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+"ขนาดปุ่มเดิน:":"Walk stick size:","ถนัดซ้าย: ปุ่มเดินอยู่ขวา":"Left-handed: walk stick on the right","ถนัดขวา: ปุ่มเดินอยู่ซ้าย":"Right-handed: walk stick on the left",
+"คืนค่าหน้าจอเป็นค่าเริ่มต้นแล้ว":"Screen settings reset to default","🕹️ ขนาดปุ่มเดิน":"🕹️ Walk stick size","ปุ่มเดินมุมจอ":"The stick in the screen corner",
+"✋ ถนัดซ้าย":"✋ Left-handed","ปุ่มเดินไปขวา ปุ่มใช้งานมาซ้าย":"Walk stick on the right, action buttons on the left","↺ คืนค่าหน้าจอ":"↺ Reset screen",
+"ขนาดปุ่ม ตัวหนังสือ ปุ่มเดิน ที่วางแชท กลับเป็นค่าเริ่มต้น (ของในเกมไม่หาย)":"Button size, text size, walk stick and chat spot back to default (your game items stay)",
+"💵 เงินสดไม่พอแทง {} · คาสิโนใช้เงินสดเท่านั้น ถอนจากธนาคารก่อนนะ":"💵 Not enough cash to bet {0} · the casino takes cash only, withdraw from the bank first",
+"💵 คาสิโนใช้เงินสดเท่านั้น · มีเงินสด {} · ถอนจากธนาคารก่อนนะ":"💵 Cash only at the casino · you have {0} cash · withdraw from the bank first",
+"×{} ครั้ง":"×{0} times",
+"🎨 ทำสีรถ":"🎨 Car paint",
+  "เปิดจัดบ้านได้เฉพาะในบ้านหรือสวนของคุณ": "You can decorate only inside your own home or yard",
+  "แตะการ์ด = หยิบของ (โปร่งใส) → แตะพื้นตรงที่จะวาง → กด ✓ บนตัวของ · หรือกดปุ่มด้านล่างแล้ว": "Tap a card = pick it up (see-through) → tap the floor where it goes → press ✓ on the piece · or tap the button below, then",
   "ขยายสวนที่ไร่ชานเมืองจนครบ 6 แปลง (สวนที่บ้านไม่นับ)": "Expand your garden at the suburban farm to 6 plots (home gardens don't count)",
   "มีครบทุกตัวแล้ว 🎉": "You have them all 🎉",
   "มีครบทุกชุดในหมวดนี้แล้ว 🎉": "You own every outfit in this group 🎉",

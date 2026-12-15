@@ -583,7 +583,7 @@ function renderPanel(p) {
       const catOf = k => ({ starter: 'bed' })[G.shop.furniture[fbase(k)].cat] || G.shop.furniture[fbase(k)].cat || 'basic';   // the home's own bed (cat 'starter') shows under 🛏️ นอน
       const tab = cats.some(c => c[0] === p.dtab) ? p.dtab : (cats.find(c => own.some(k => catOf(k) === c[0]))?.[0] || 'basic');
       const tabs = `<div class="tabs ftabs">${cats.map(([k, l]) => { const n = k === 'style' ? 0 : own.filter(o => catOf(o) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { dtab: k } }, tab === k ? 'primary' : ''); }).join('')}</div>`;
-      const head = `<h2>🛋️ จัดบ้าน</h2><div class="sub">${inHome ? 'แตะการ์ดเพื่อวางของจากคลัง · หรือกดปุ่มด้านล่างแล้ว<b>แตะของในห้อง</b>เพื่อย้าย' : '⚠️ เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง'} · ระหว่างจัดบ้านพลังงาน/เลือด/ความสุขไม่ลด</div>
+      const head = `<h2>🛋️ จัดบ้าน</h2><div class="sub">${inHome ? 'แตะการ์ด = หยิบของ (โปร่งใส) → แตะพื้นตรงที่จะวาง → กด ✓ บนตัวของ · หรือกดปุ่มด้านล่างแล้ว<b>แตะของในห้อง</b>เพื่อย้าย' : '⚠️ เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง'} · ระหว่างจัดบ้านพลังงาน/เลือด/ความสุขไม่ลด</div>
         ${B('✋ แตะของในห้องเพื่อย้าย', { fn: 'decoPick' }, 'primary big', !inHome)}${tabs}`;
       if (tab === 'style') {
         const fl = rr?.rk === 'house' ? rr.floor || 1 : 1, cur = houseStyle({ house: me.house, floor: fl });
@@ -603,7 +603,8 @@ function renderPanel(p) {
         else btns = (store.length ? B('📍 วาง', { fn: 'place', k: store[0] }, 'good', !inHome) : n === 1 ? B('✋ ย้าย', { fn: 'place', k: ks[0] }, 'good', !inHome) : '')
           + (placed.length ? B('📦', { t: 'hplace', k: placed[placed.length - 1], store: 1 }) : '')
           + (f.multi && store.length ? B('♻️', { t: 'hplace', k: store[store.length - 1], del: 1 }) : '');
-        return `<div class="look fcard dcard graded gr${g} ${store.length ? '' : 'on'}"><canvas data-spr="${furnSpr(ks[0])}" data-tryfurn="${ks[0]}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small><i class="ci">${f.icon} </i>${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${where}</em><div class="col2">${btns}</div></div>`;
+        const selK = f.tile ? (nextSoil() || store[0] || ks[0]) : store[0] || (n === 1 ? ks[0] : '');
+        return `<div class="look fcard dcard graded gr${g} ${store.length ? '' : 'on'}"${selK && inHome ? ` data-sel="${esc(selK)}"` : ''}><canvas data-spr="${furnSpr(ks[0])}" data-tryfurn="${ks[0]}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small><i class="ci">${f.icon} </i>${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${where}</em><div class="col2">${btns}</div></div>`;
       }).join('');
       return head + `<div class="looks rshop cmp">${cards || '<div class="sub">หมวดนี้ยังไม่มีของ ซื้อได้ที่ 🛋️ ร้านเฟอร์นิเจอร์ในเมือง</div>'}</div>`;
     }
@@ -728,7 +729,7 @@ function renderPanel(p) {
           det = `<div class="bdHead">${itemIco(sel, 84, 64)}<div><b>${esc(it.name)}</b>${rarTag(sel)}<small>${CATNM[catOf(sel)]} · มี ${q.toLocaleString()} ชิ้น</small></div></div>
             <div class="bdRows"><span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}${it.buff ? `<span>บัพ 20 นาที</span><b>${buffTxt(sel)}</b>` : ''}</div>
             ${it.desc ? `<div class="sub">${esc(it.desc)}</div>` : ''}${it.egg ? '<div class="sub">ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)</div>' : ''}
-            <div class="bdAct">${act}${(me.furniture || []).includes('cr_box') && atMyHome() ? B('📦 ใส่กล่อง', { fn: 'boxPut', item: sel }) : ''}${B(STARS.has(sel) ? '⭐ เลิกติดดาว' : '☆ ติดดาว', { fn: 'star', item: sel }, STARS.has(sel) ? 'bdMarked' : '')}${B(LOCKS.has(sel) ? '🔓 ปลดล็อก' : '🔒 ล็อก', { fn: 'lock', item: sel }, LOCKS.has(sel) ? 'bdLocked' : '')}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel }, 'bdDiscard', LOCKS.has(sel))}</div>`; }
+            <div class="bdAct">${act}${(me.furniture || []).includes('cr_box') && atMyHome() ? B('📦 ใส่กล่อง', { fn: 'boxPut', item: sel }) : ''}${B(STARS.has(sel) ? '★' : '☆', { fn: 'star', item: sel }, STARS.has(sel) ? 'favB on' : 'favB')}${B(LOCKS.has(sel) ? '🔓 ปลดล็อก' : '🔒 ล็อก', { fn: 'lock', item: sel }, LOCKS.has(sel) ? 'bdLocked' : '')}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel }, 'bdDiscard', LOCKS.has(sel))}</div>`; }
         const sorts = [['cat', 'หมวด'], ['value', 'มูลค่า'], ['qty', 'จำนวน'], ['name', 'ชื่อ']].map(([k, l]) => B(l, { fn: 'qtab', set: { gsort: k } }, sort === k ? 'primary' : '')).join('');
         const fu = (me.furniture || []).filter(k => k !== 'sbed' && G.shop.furniture[fbase(k)] && !G.shop.furniture[fbase(k)].field), fg = fu.filter(k => G.shop.furniture[fbase(k)].cat === 'garden').length;
         // home storage sits at the bottom of the category column, like a category of its own
@@ -1332,7 +1333,10 @@ function renderPanel(p) {
         ${TOUCH_UI || IOS ? '' : tg('🖼️ ภาพเบา', LITE, { fn: 'lite' }, 'ลื่น กินการ์ดจอน้อย · ปิด = ภาพคมเต็ม แต่หนักเครื่อง (โหลดหน้าใหม่)')}${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
         ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}
         <div class="srow"><span><b>📊 วัดความลื่น</b><small>เกมกระตุก? กดแล้วเดินไปมา 12 วิ ส่งผลให้ทีมได้</small></span>${B('วัดเลย', { fn: 'perf' }, 'tgl on')}</div>
-        <div class="srow"><span><b>📐 ขนาดปุ่มและหน้าต่าง</b><small>ปรับตามจออัตโนมัติ · เลือกเพิ่มได้</small></span>${B({ s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[window.uiSize?.() || 'm'], { fn: 'uis' }, 'tgl on')}</div>
+        <div class="srow"><span><b>📐 ขนาดปุ่มและหน้าต่าง</b><small>ปรับตามจออัตโนมัติ · เลือกเพิ่มได้</small></span>${B({ s: 'เล็ก', m: 'อัตโนมัติ', l: 'ใหญ่' }[window.uiSize?.() || 'm'], { fn: 'uis' }, 'tgl on')}</div>
+        ${TOUCH_UI ? `<div class="srow"><span><b>🕹️ ขนาดปุ่มเดิน</b><small>ปุ่มเดินมุมจอ</small></span>${B({ s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[window.uiJoy?.() || 'm'], { fn: 'joys' }, 'tgl on')}</div>
+        <div class="srow"><span><b>✋ ถนัดซ้าย</b><small>ปุ่มเดินไปขวา ปุ่มใช้งานมาซ้าย</small></span>${B(window.uiLefty?.() ? 'เปิด' : 'ปิด', { fn: 'lefty' }, window.uiLefty?.() ? 'tgl on' : 'tgl')}</div>` : ''}
+        <div class="srow"><span><b>↺ คืนค่าหน้าจอ</b><small>ขนาดปุ่ม ตัวหนังสือ ปุ่มเดิน ที่วางแชท กลับเป็นค่าเริ่มต้น (ของในเกมไม่หาย)</small></span>${B('คืนค่า', { fn: 'uireset' })}</div>
         <div class="srow"><span><b>🔠 ขนาดตัวหนังสือ</b><small>หน้าต่าง บทพูด และแอปในมือถือ (HUD ขนาดเท่าเดิม)</small></span>${B(Math.round(txScale() * 100) + '%', { fn: 'txs' }, 'tgl on')}</div>
         <div class="srow"><span><b>🔒 ล็อกปุ่มให้อยู่กับที่</b><small>กันลากปุ่มลอยเลื่อนโดยไม่ตั้งใจ</small></span>${B(hudLocked() ? 'ล็อกอยู่' : 'ลากได้', { fn: 'hudlock' }, 'tgl' + (hudLocked() ? ' on' : ''))}</div>
         <div class="srow"><span><b>🎞️ ล็อกเฟรมเรท</b><small>30 = ลื่นสม่ำเสมอ เครื่องไม่ร้อน</small></span>${B(FPS_CAP ? FPS_CAP + ' FPS' : 'อัตโนมัติ', { fn: 'fps' }, 'tgl on')}</div>

@@ -181,6 +181,15 @@ const PH_T = { 'เควสต์': 'quest', 'โทรศัพท์': 'call'
   'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'สมุดชีวิต': 'book', 'แชท': 'chat', 'ตลาดกลาง': 'market', 'เฟอร์นิเจอร์': 'furniture', 'อีเวนต์': 'evtiles', 'อัปเดต': 'update', 'เรื่องเล่า': 'tales', 'ชวนเพื่อน': 'invite', 'แจ้งบั๊ก': 'bug', 'หุ้น': 'stock',
   'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang' };
 const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/${PH_T[l]}.webp?v=1) center/100% 100% no-repeat"></i>` : PH_DRAWN && PH_ICO[l] ? `<i class="pi" style="--pi:url(assets/${PH_ICO[l].includes('/') ? PH_ICO[l] + '.webp?v=d1' : 'phapp/' + PH_ICO[l] + '.webp?v=1'})"></i>` : '';
+// 🔴 red dot on an app with something new (user 14 Dec)
+const phNew = (l, m) => { try {
+  if (l === 'lifebook') return lbUnread() > 0; if (l === 'แชท') return chatNew();
+  if (l === 'อัปเดต') return localStorage.getItem('lt_news') !== NEWS[0]?.v;
+  if (l === 'เรื่องหลัก') return !!(MSV?.step && !MSV.end && MSV.step.k === 'scene');
+  if (l === 'ไรเดอร์') return (me.jobs || []).some(j => j.state === 'open');
+  if (l === 'การเงิน') return (me.bills || []).length > 0;
+  if (m?.fn === 'tbTile') return !!document.getElementById(m.id)?.classList.contains('has');   // 🎁 event tiles (7 days, krathong…) already know when there is something to collect
+} catch { } return false; };
 function phonePanel(p) {
   const tab = p.tab || (call ? 'call' : 'home');
   const dt = me?.date, clock = hhmm(hourNow());
@@ -190,7 +199,7 @@ function phonePanel(p) {
     if (phQ) setTimeout(() => phFind(phQ), 0);   // the panel redraws now and then: keep the search
     const badge = k => (k === 'call' && call) || (k === 'mail' && (me.mailN || 0) > 0) || (k === 'bills' && (me.bills || []).length) || (k === 'ach' && achTodo().length) ? '<em></em>' : '';
     const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>`}${badge(bk)}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
-    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background:${bg}">${e}</i>`}${l === 'lifebook' && lbUnread() || l === 'แชท' && chatNew() ? '<em></em>' : ''}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
+    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background:${bg}">${e}</i>`}${phNew(l, m) ? '<em></em>' : ''}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
     const all = {}; for (const a of PH_APPS) if (!PH_OUT.has(a[0])) all[a[0]] = app(a);
     if (job('rider')) all['ไรเดอร์'] = emApp(['ไรเดอร์', '🛵', { fn: 'qtab', set: { tab: 'rider' } }, 0, 'linear-gradient(#ffe7a8,#f08a24)']);   // 🛵 riders could not find their job list (it hid as a tab in เดลิเวอรี)
     if (document.body.classList.contains('farm')) for (const t of document.querySelectorAll('#topBar > .tile')) {   // 🌾 the event tiles (7 days, news, bus 99, festival) the ☰ menu used to carry
@@ -214,20 +223,23 @@ function phonePanel(p) {
     const fMap = new Map((me.friends || []).map(f => [f.p, f]));
     const onl = new Set((me.friends || []).filter(f => f.on).map(f => f.p));
     const fav = new Set((me.friends || []).filter(f => f.fav).map(f => f.p)), list = (me.contacts || []).slice().sort((x, y) => fav.has(y.p) - fav.has(x.p) || onl.has(y.p) - onl.has(x.p) || (fMap.get(y.p)?.lastOff || 0) - (fMap.get(x.p)?.lastOff || 0));
-    const delMode = !!p.cDel;
-    const rows = list.map(c => {
+    const delMode = !!p.cDel, AVC = ['#f4a261', '#2a9d8f', '#e76f51', '#8e7dd6', '#4f9ad8', '#e05a8a', '#5fae5a', '#c9a227'];
+    const av = (n, on) => { const t = [...String(n || '?')][0].toUpperCase(), h = [...String(n || '')].reduce((x, ch) => x + ch.charCodeAt(0), 0); return `<div class="ctcAv" style="background:${AVC[h % AVC.length]}">${esc(t)}${on ? '<i></i>' : ''}</div>`; };
+    const row = c => {   // 📇 one line like a real phone book: round letter picture, name, status, call button
       const f = fMap.get(c.p), cn = f?.n || c.n, isOn = onl.has(c.p);
       const st = isOn ? (f?.where ? `ออนไลน์ · ${esc(f.where)}` : 'ออนไลน์') : friendSeenTxt(f?.lastOff);
-      const acts = delMode
-        ? B('🗑️ ลบเบอร์', { fn: 'delContact', phone: c.p, n: cn }, 'cDelBtn')
-        : `<div class="rowf">${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, fav.has(c.p) ? 'primary' : '')}${isOn ? B('📍', { t: 'friendgo', phone: c.p }, 'primary') : ''}${B('📞', { t: 'call', phone: c.p }, 'good', !!call)}</div>`;
-      return itemRowRaw(isOn ? '🟢' : '⚪', `${fav.has(c.p) ? '⭐ ' : ''}${esc(cn)}`, `${c.p} · ${st}`, acts);
-    }).join('');
-    const taxiRow = G.taxi ? itemRowRaw('🚕', '<b>แท็กซี่ Lifetown</b>', `${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.`, B('📞 เรียก', { fn: 'qtab', set: { tab: 'taxi' } }, 'good')) : '';
-    body = `<div class="jobbox">📱 เบอร์ของคุณ: <b style="font-size:18px;letter-spacing:2px">${me.phone}</b><div class="sub">บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</div></div>
-      <div class="rowf" style="margin:8px 0 0;flex-wrap:wrap">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'good')}${list.length ? B(delMode ? '✅ เสร็จสิ้น' : '🗑️ จัดการ/ลบเบอร์', { fn: 'qtab', set: { cDel: delMode ? 0 : 1 } }, delMode ? 'primary' : '') : ''}</div>
-      <div class="rowf" style="margin:10px 0"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์ 6 หลัก">${B('📞 โทร', { fn: 'dialNum' }, 'primary')}${B('บันทึก', { fn: 'addContact' }, 'good')}</div>
-      <div class="list">${taxiRow}${rows || (taxiRow ? '' : '<div class="sub">ยังไม่มีรายชื่อ</div>')}</div>`;
+      const acts = delMode ? B('🗑️ ลบเบอร์', { fn: 'delContact', phone: c.p, n: cn }, 'cDelBtn')
+        : `${B(fav.has(c.p) ? '★' : '☆', { t: 'contact_pin', phone: c.p }, 'ctcB star' + (fav.has(c.p) ? ' on' : ''))}${isOn ? B('📍', { t: 'friendgo', phone: c.p }, 'ctcB') : ''}${B('📞', { t: 'call', phone: c.p }, 'ctcB call', !!call)}`;
+      return `<div class="ctcR">${av(cn, isOn)}<div class="ctcT"><b>${esc(cn)}</b><small>${c.p} · ${st}</small></div><div class="ctcA">${acts}</div></div>`;
+    };
+    const favs = list.filter(c => fav.has(c.p)), rest = list.filter(c => !fav.has(c.p)).sort((x, y) => String(fMap.get(x.p)?.n || x.n).localeCompare(String(fMap.get(y.p)?.n || y.n), 'th'));
+    let letter = '', rows = favs.length ? `<div class="ctcH">⭐</div>${favs.map(row).join('')}` : '';
+    for (const c of rest) { const l = [...String(fMap.get(c.p)?.n || c.n || '?')][0].toUpperCase(); if (l !== letter) { letter = l; rows += `<div class="ctcH">${esc(l)}</div>`; } rows += row(c); }
+    const taxiRow = G.taxi ? `<div class="ctcR"><div class="ctcAv" style="background:#f2c230">🚕</div><div class="ctcT"><b>แท็กซี่ Lifetown</b><small>${G.taxi.phone.replace(/(\d{3})(\d{3})/, '$1-$2')} · เรียกได้ 24 ชม.</small></div><div class="ctcA">${B('📞', { fn: 'qtab', set: { tab: 'taxi' } }, 'ctcB call')}</div></div>` : '';
+    body = `<div class="ctc"><div class="ctcMe">${av(me.name)}<div class="ctcT"><b>${esc(me.name || '')}</b><small>📱 เบอร์ของคุณ: <b>${me.phone}</b></small><small>บอกเบอร์นี้ให้เพื่อน แล้วเพื่อนจะบันทึกและโทรหาคุณได้</small></div></div>
+      <div class="ctcDial"><input id="phIn" inputmode="numeric" maxlength="6" placeholder="เบอร์ 6 หลัก">${B('📞', { fn: 'dialNum' }, 'ctcB call')}${B('บันทึก', { fn: 'addContact' }, 'ctcB txt')}</div>
+      <div class="ctcLinks">${B('🛵 สั่งเดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 'ctcB link')}${list.length ? B(delMode ? '✅ เสร็จสิ้น' : '🗑️ จัดการ/ลบเบอร์', { fn: 'qtab', set: { cDel: delMode ? 0 : 1 } }, 'ctcB link') : ''}</div>
+      <div class="ctcList">${taxiRow}${rows || (taxiRow ? '' : '<div class="sub">ยังไม่มีรายชื่อ</div>')}</div></div>`;
   } else if (tab === 'taxi') {
     const T = G.taxi; if (!T) body = '<div class="sub">ยังไม่เปิดบริการ</div>';
     else {
@@ -279,7 +291,7 @@ function phonePanel(p) {
       <div class="sub">วอลเปเปอร์เก็บไว้ในเครื่องนี้เท่านั้น ถ้าเปลี่ยนเครื่องต้องตั้งใหม่</div>`;
   }
   else if (tab === 'music') body = `<div class="phWx"><div class="big">🎵</div><b>${(h => h >= 6 && h < 19 ? 'เพลงกลางวัน' : 'เพลงกลางคืน')(hourNow())}</b><small>เพลงเปลี่ยนเองตามเวลาในเกม</small></div><div class="grid2">${B(FX.opts.music ? '🎵 เพลง: เปิด' : '🔇 เพลง: ปิด', { fn: 'toggle', k: 'music' }, FX.opts.music ? 'primary' : '')}${B(FX.opts.sfx ? '🔊 เสียงเอฟเฟกต์: เปิด' : '🔇 เสียงเอฟเฟกต์: ปิด', { fn: 'toggle', k: 'sfx' }, FX.opts.sfx ? 'primary' : '')}</div>`;
-  const sub = tab === 'contacts' || tab === 'call' ? `<div class="tabs">${B('📇 รายชื่อ', { fn: 'qtab', set: { tab: 'contacts' } }, tab === 'contacts' ? 'primary' : '')}${B(call ? '📞 กำลังคุย' : '📞 สาย', { fn: 'qtab', set: { tab: 'call' } }, tab === 'call' ? 'primary' : '')}</div>`
+  const sub = tab === 'contacts' || tab === 'call' ? `<div class="tabs ctcSeg">${B('📇 รายชื่อ', { fn: 'qtab', set: { tab: 'contacts' } }, tab === 'contacts' ? 'primary' : '')}${B(call ? '📞 กำลังคุย' : '📞 สาย', { fn: 'qtab', set: { tab: 'call' } }, tab === 'call' ? 'primary' : '')}</div>`
     : tab === 'food' || tab === 'rider' || tab === 'mkt' ? `<div class="tabs">${B('🍔 อาหาร', { fn: 'qtab', set: { tab: 'food' } }, tab === 'food' ? 'primary' : '')}${B('🏪 ของจากตลาด', { fn: 'qtab', set: { tab: 'mkt' } }, tab === 'mkt' ? 'primary' : '')}${job('rider') ? B('🛵 งานไรเดอร์', { fn: 'qtab', set: { tab: 'rider' } }, tab === 'rider' ? 'primary' : '') : ''}</div>` : '';
   return `<div class="phone"><div class="phScr">${status}<div class="phHead"><button data-m='{"fn":"qtab","set":{"tab":"home"}}'>‹</button><b>${PH_TITLE[tab] || ''}</b></div><div class="phBody">${sub}${body}</div><button class="phBar" data-m='{"fn":"qtab","set":{"tab":"home"}}' title="หน้าหลัก"></button></div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
 }

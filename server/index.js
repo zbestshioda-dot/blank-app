@@ -56,7 +56,8 @@ const { docFlag } = require('./doc');
 const MR = require('./marry');
 const DG = require('./dungeon');   // 🗝️ the treasure cave   // 💞 closeness, proposals, marriage, divorce
 const GD = require('./guard');   // 🤖 "are you a person?" checks against auto-play tools
-const hcSend = (a, why) => { if (a.hgI != null) return;   // 🏚️ not in the middle of the haunted house: the next action after it asks
+const UITEST = process.env.LT_UITEST === '1' && !process.env.FLY_APP_NAME && process.env.NODE_ENV !== 'production';   // 🧪 tools/ui_sweep.js only: its scratch server skips the person check; never on the live site
+const hcSend = (a, why) => { if (a.hgI != null || UITEST) return;   // 🏚️ not in the middle of the haunted house: the next action after it asks
   const q = GD.ask(a, why, now()); if (q) { send(a, { t: 'hc', ...q, sec: 90 }); toast(a, '🙋 ช่วยแตะปุ่มยืนยันว่าเป็นคนจริงก่อนนะ (ป้องกันโปรแกรมช่วยเล่น)', '🤖'); } };   // 🩺 doctor answer-timing flags (sus / bot)   // 🏆 weekly one-of-a-kind auction   // 🏡 house contest (hearts, weekly prizes)   // 🔨 crafting rules (drops, recipes, gem shards)
 const PUSH = require('./push');
 let vapidKeys = null;
@@ -85,7 +86,7 @@ const nameKey = n => String(n).normalize('NFKC').toLowerCase().replace(/[\s._\-\
 const impersonates = n => SF.badName(n) || (n => { const k = nameKey(n); return ADMINS.has(String(n).trim().toLowerCase()) || RESERVED.some(r => { const rk = nameKey(r); return rk.length <= 3 ? k === rk : k.includes(rk); }); })(n);   // 🤬 rude names are refused too
 const VERSION = 4;                          // save-format version (2 = new world, 3 = happiness/bills/ม.6, 4 = no thief/fisher jobs, no vehicles)
 // a hash of the client files: when it changes (a new deploy) open games are told to refresh
-const BUILD = crypto.createHash('sha1').update(['index.html', 'news.js', 'game.js', ...(() => { try { return require('./static').partNames(fs.readFileSync(path.join(__dirname, '..', 'public', 'game.js'), 'utf8')); } catch { return []; } })(), 'style.css', 'fx.js', 'lang.js', 'lang_en.js', 'assets/atlas.json'].map(f => { try { return fs.readFileSync(path.join(__dirname, '..', 'public', f)); } catch { return ''; } }).join('|')).digest('hex').slice(0, 10);
+const BUILD = crypto.createHash('sha1').update(['index.html', 'news.js', 'game.js', ...(() => { try { return require('./static').partNames(fs.readFileSync(path.join(__dirname, '..', 'public', 'game.js'), 'utf8')); } catch { return []; } })(), 'style.css', 'fx.js', 'uifit.js', 'lang.js', 'lang_en.js', 'assets/atlas.json'].map(f => { try { return fs.readFileSync(path.join(__dirname, '..', 'public', f)); } catch { return ''; } }).join('|')).digest('hex').slice(0, 10);
 
 // ------------------------------------------------------------------ state
 const accounts = new Map();                 // lowercase name -> account
@@ -622,8 +623,8 @@ function exitRoom(a) {
 // ---- money history: every change of a player's cash is written to a.ledger [time, amount, what, balance after], newest last.
 // Explicit entries come from ledAdd; anything else is caught by ledSweep (after each message, and every tick) and named after
 // what the player was doing (a.ledCtx) so nothing goes missing.
-const LED_MAX = 200;
-const LED_T = { god: '👑 แอดมิน', chat: 'แชท', trade_confirm: 'แลกของกับผู้เล่น', stock: 'ซื้อขายหุ้น', bankop: 'ธนาคาร', lotto: 'ลอตเตอรี่', luxbuy: 'ซื้อฉายาเศรษฐี', frame: 'กรอบรูป', wear: 'ชุด',
+const LG = require('./ledger');   // 💰 money history merge rule
+const LED_T = { vpaint: '🎨 ทำสีรถ', god: '👑 แอดมิน', chat: 'แชท', trade_confirm: 'แลกของกับผู้เล่น', stock: 'ซื้อขายหุ้น', bankop: 'ธนาคาร', lotto: 'ลอตเตอรี่', luxbuy: 'ซื้อฉายาเศรษฐี', frame: 'กรอบรูป', wear: 'ชุด',
   use: 'ใช้ของ', ride: 'ซื้อ/ใช้ยานพาหนะ', p: 'เดินทาง', taxi: 'แท็กซี่', order: 'สั่งอาหาร', morder: 'สั่งของจากตลาด', donate: 'บริจาค', alms_give: 'ใส่บาตร', beg: 'ขอทาน',
   gang: 'แก๊ง', hplace: 'แต่งบ้าน', hstyle: 'แต่งบ้าน', decor: 'แต่งบ้าน', yfarm: 'สวนผัก', mailclaim: 'รับของจากจดหมาย', achclaim: 'รางวัลความสำเร็จ', mission: 'ภารกิจ',
   minigame: 'มินิเกม', jg: 'มินิเกม', paybills: 'ค่าน้ำค่าไฟ', rod: 'เบ็ดตกปลา', quest_reroll: 'เควสต์', quizans: 'ควิซในห้องเรียน', mayor: 'เลือกตั้งนายก', rest: 'พักผ่อน',
@@ -645,9 +646,7 @@ function ecoNote(a, d, what) {
 function ledPush(a, d, what, bal) {
   if (!d) return;
   ecoNote(a, d, what);
-  const L = a.ledger || (a.ledger = []), t = now(), last = L[L.length - 1];
-  if (last && last[2] === what && Math.sign(last[1]) === Math.sign(d) && t - last[0] < 90e3) { last[1] += d; last[3] = bal; last[0] = t; }   // merge a run of the same thing
-  else { L.push([t, d, what, bal]); if (L.length > LED_MAX) L.splice(0, L.length - LED_MAX); }
+  LG.push(a.ledger || (a.ledger = []), now(), d, what, bal);
   a.sd = true;
 }
 // 🩹 money must always be a real number: if anything turns it into NaN, put back the last good balance (and log where it happened)
