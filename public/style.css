@@ -5385,3 +5385,22 @@ html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{backgr
 /* …but keep the leafy wood frame, only its middle cut out over the chat brown (user 15 Dec) */
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo{border-style:solid!important;border-width:12px!important;border-radius:0!important;border-color:transparent!important;border-image:url(assets/nlt/window_leaf_hole.webp?v=1) 80/22px/6px stretch!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box!important;box-shadow:none!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{border-style:solid!important;border-width:6px 8px!important;border-radius:0!important;border-color:transparent!important;border-image:url(assets/nlt/b_wood_hole.webp?v=1) 24 28/8px 10px stretch!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/calc(100% - 4px) calc(100% - 4px) no-repeat border-box!important;box-shadow:none!important}
+/* cut-through (user 15 Dec): quest/story boxes, mail, round buttons show the same see-through brown as the online count */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine){border-image:url(assets/nlt/window_leaf_hole.webp?v=1) 80/20px/5px stretch!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine) *:not(#cardToggle,#cardToggle *){color:#fff4dc!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #qList>*{background:rgba(255,244,220,.1)!important;border-color:rgba(232,176,64,.45)!important}
+html body.nlt:not(.farm):not(.x) #hud #mailFab{--ic:url(assets/nlt/ic_mail_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #mailFab{background:url(assets/nlt/fr_sq_hole.webp?v=1) center/100% 100% no-repeat,var(--ic) center 54%/80% 76% no-repeat,linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/80% 80% no-repeat!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #bagBtn{--ic:url(assets/nlt/ic_bag_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #restBtn{--ic:url(assets/nlt/ic_sleep_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #emoBtn{--ic:url(assets/nlt/ic_emoji_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #rideBtn{--ic:url(assets/nlt/ic_ride_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{--ic:url(assets/nlt/ic_eye_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #godBtn{--ic:url(assets/nlt/ic_crown_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #talkBtn{--ic:url(assets/nlt/ic_chat_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{--rb:url(assets/nlt/rb_h.webp?v=1);background:var(--ic,linear-gradient(#0000,#0000)) 50% 54%/62% 60% no-repeat,var(--rb) center/100% 100% no-repeat,radial-gradient(closest-side,rgba(74,46,22,.72) 92%,#0000 100%) 49% 53%/70% 64% no-repeat!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn):active,html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:active{--rb:url(assets/nlt/rb_dn_h.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #thumbs .round:is(:disabled,.off),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:disabled{--rb:url(assets/nlt/rb_off_h.webp?v=1)}
+html body.nlt #hud #actBtn#actBtn{--rb:url(assets/nlt/rbig_glow_h.webp?v=1);background:var(--rb) center/100% 100% no-repeat,radial-gradient(closest-side,rgba(74,46,22,.72) 92%,#0000 100%) 50% 53%/62% 57% no-repeat!important}
+html body.nlt #hud #actBtn#actBtn.idle{--rb:url(assets/nlt/rbig_h.webp?v=1)}
+html body.nlt #hud #actBtn#actBtn:active{--rb:url(assets/nlt/rbig_dn_h.webp?v=1)}
