@@ -4974,7 +4974,7 @@ html body.nlt #hud#hud #chatBox .cbHead button[data-ct=near]:not(.on){color:#fff
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct=sys]:not(.on){color:#a6e8a0!important}
 /* 🪷 NLT kit pictures (14 Dec, user's ChatGPT kit → tools/add_nlt_kit.py → assets/nlt/): carved teak + gold Thai flowers on the cream/wood look. Off = delete this block */
 html body.nlt:not(.x) :is(#panel:not(.phMode),#crop,#mg,#tradeWin) .sheet.sheet{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/26px/8px stretch!important;box-shadow:0 8px 20px rgba(60,35,15,.35)!important}
-html body.nlt:not(.x) .sheet button.x.x{background:url(assets/nlt/close.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+html body.nlt:not(.x) .sheet button.x.x{background:url(assets/nlt/close.webp?v=2) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
 html body.nlt:not(.x) .sheet button.x.x::before{color:transparent!important}
 html body.nlt #hud #actBtn#actBtn{background:url(assets/nlt/action.webp?v=1) center/contain no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 4px rgba(60,35,15,.4))}
 html body.nlt:not(.x) #hud #miniWrap#miniWrap{border-style:solid!important;border-image:url(assets/nlt/minimap.webp?v=1) 52/16px/6px stretch!important}
@@ -5330,3 +5330,7 @@ html body #panel .looks.cmp > .sub{grid-column:1/-1}
 /* 🌿 action buttons wear the profile picture's round leafy ring (user 15 Dec): ring on top, cream disc in its hole, the icon inside */
 html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{background:url(assets/nlt/ring.webp?v=1) center/100% 100% no-repeat,var(--ic,linear-gradient(#0000,#0000)) 48% 55%/62% 60% no-repeat,radial-gradient(circle at 48% 50%,#fffaf0 0,#f6e6c4 62%,#0000 64%) 48% 54.5%/76% 72% no-repeat!important}
 html body.nlt #hud #actBtn#actBtn{background:url(assets/nlt/ring.webp?v=1) center/100% 100% no-repeat,radial-gradient(circle at 48% 45%,#ffe9a8 0,#f2c14e 60%,#0000 62%) 48% 54.5%/76% 72% no-repeat!important}
+/* new wooden title plaque + ✕ (tools/sheets/nlt_close_title.png) */
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch) #panelBody > h2{border-image:url(assets/nlt/title_lt.webp?v=1) 70 72 52 fill/21px 22px 16px/6px 4px 1px stretch!important;color:#4a2a12!important;text-shadow:0 1px 0 #ffe7b0!important;font-weight:700!important}
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2::after{display:none!important}
+html body.nlt:not(.x) .sheet button.x.x:active{background-image:url(assets/nlt/close_dn.webp?v=1)!important;transform:translateY(1px)}
