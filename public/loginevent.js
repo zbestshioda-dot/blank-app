@@ -33,7 +33,7 @@ function ev7Html() {
 const B = (label, m, cls = '', dis = false) => `<button class="${cls}" data-m="${esc(JSON.stringify(m))}" ${dis ? 'disabled' : ''}>${label}</button>`;
 // ⭐ favourite pets / outfits: starred ones sit first in their list (kept on this phone)
 const FAV = (() => { const o = {}; for (const k of ['pet', 'of']) { try { o[k] = new Set(JSON.parse(localStorage.getItem('lt_fav_' + k) || '[]')); } catch { o[k] = new Set(); } } return o; })();
-const favBtn = (k, id) => B(FAV[k].has(id) ? '★' : '☆', { fn: 'favT', k, id }, FAV[k].has(id) ? 'primary favB' : 'favB');
+const favBtn = (k, id) => B(FAV[k].has(id) ? '★' : '☆', { fn: 'favT', k, id }, FAV[k].has(id) ? 'favB on' : 'favB');
 const favSort = (k, ids) => [...ids].sort((a, b) => FAV[k].has(b) - FAV[k].has(a));
 const FN = {
   favT(m) { const S = FAV[m.k]; if (!S) return; S.has(m.id) ? S.delete(m.id) : S.add(m.id); try { localStorage.setItem('lt_fav_' + m.k, JSON.stringify([...S])); } catch { } refreshPanel(true); },
