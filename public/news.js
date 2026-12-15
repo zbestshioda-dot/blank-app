@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-15atlas80', d: '15 ธ.ค.', items: ['⚡ ภาพฉากเมืองไฟล์เล็กลงราว 1 ใน 3 โหลดเร็วขึ้น ภาพเหมือนเดิม'] },
   { v: '2026-12-15czcash', d: '15 ธ.ค.', items: ['🎰 คาสิโน: ราคาที่เงินสดไม่พอกดแล้วบอกเหตุผล (คาสิโนใช้เงินสดเท่านั้น ถอนจากธนาคารก่อน)'] },
   { v: '2026-12-15favround', d: '15 ธ.ค.', items: ['⭐ ปุ่มติดดาว (กระเป๋า สัตว์เลี้ยง ชุด) เป็นปุ่มกลมใบไม้ ดาวทอง = ติดดาวแล้ว', '📖 Life Book กลับมาใช้แถบพาสเทลแบบเดิม'] },
   { v: '2026-12-15acticon', d: '15 ธ.ค.', items: ['🎣 ปุ่มใช้งานใช้รูปวาดใหม่ทั้งหมด: เบ็ดตกปลา 4 ท่า และไอคอนอาคารกว่า 90 แบบ (ขอบดำ มีเงา)'] },

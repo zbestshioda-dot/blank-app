@@ -145,7 +145,7 @@ H = y + row_h
 atlas = Image.new('RGBA', (MAXW, H), (0, 0, 0, 0))
 for name, im in scaled: atlas.alpha_composite(im, pos[name][:2])
 os.makedirs(OUT, exist_ok=True)
-atlas.save(os.path.join(OUT, 'atlas.webp'), 'WEBP', quality=88, method=6)
+atlas.save(os.path.join(OUT, 'atlas.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)   # 80: ~1/3 smaller, no visible change (15 Dec)
 meta = {'tile': T, 'size': [MAXW, H], 'sprites': {n: list(p) for n, p in pos.items()}}
 json.dump(meta, open(os.path.join(OUT, 'atlas.json'), 'w'), separators=(',', ':'))
 print('sprites', len(pos), 'atlas', MAXW, 'x', H, 'webp KB', os.path.getsize(os.path.join(OUT, 'atlas.webp')) // 1024)
