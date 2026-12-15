@@ -1,5 +1,6 @@
 // 🌐 English for item, place, job, outfit, pet names and server notices (Thai → English). Loaded only in English mode, see lang.js.
 Object.assign(window.LT_EN, {
+  "เปิดจัดบ้านได้เฉพาะในบ้านหรือสวนของคุณ": "You can decorate only inside your own home or yard",
   "แตะการ์ด = หยิบของ (โปร่งใส) → แตะพื้นตรงที่จะวาง → กด ✓ บนตัวของ · หรือกดปุ่มด้านล่างแล้ว": "Tap a card = pick it up (see-through) → tap the floor where it goes → press ✓ on the piece · or tap the button below, then",
   "ขยายสวนที่ไร่ชานเมืองจนครบ 6 แปลง (สวนที่บ้านไม่นับ)": "Expand your garden at the suburban farm to 6 plots (home gardens don't count)",
   "มีครบทุกตัวแล้ว 🎉": "You have them all 🎉",

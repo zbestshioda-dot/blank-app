@@ -145,6 +145,14 @@ function placeBar(k) {
 function endPlace() { placing = null; $('#decoTray')?.classList.add('hidden'); $('#placeBar').classList.add('hidden'); decoBtns(); placeMode(false); layoutFurniture();
   if (decoFromPanel) { decoFromPanel = false; decoBack = false; return openPanel({ kind: 'homedeco' }); }   // back to the list, like a shop
   if (decoBack) startPick(); }
+// 🏠 จัดบ้าน works only inside your own home/yard: step out (or get teleported out) and the list / the piece in hand closes at once (user 15 Dec)
+const inMyHome = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y); return !!(r && (r.rk === 'house' || r.yard) && r.house === me?.house && me.house >= 0); };
+function decoGuard() {
+  if (inMyHome()) return;
+  if (panel?.kind === 'homedeco') closePanel();
+  if (placing && !placing.g) { decoFromPanel = false; decoBack = false; endPlace(); }
+  if (picking && !ghqHere()) endPick();
+}
 // ✓ ✕ 🔄 floating on the piece in hand, once it has been put on the floor (drawing.js tells where it is each frame)
 function decoBtns() {
   let el = $('#decoBtns');

@@ -5327,3 +5327,6 @@ html body:has(#panel:not(.hidden)) #notices#notices > :nth-child(n+2){display:no
 #decoBtns [data-a=ok]{background:#3d9a3a}#decoBtns [data-a=no]{background:#d0463a}#decoBtns [data-a=rot]{background:#e2a93b}
 #decoBtns.bad [data-a=ok]{background:#8a8a8a;opacity:.75}
 html body #panel .looks.cmp > .sub{grid-column:1/-1}
+/* 🌿 action buttons wear the profile picture's round leafy ring (user 15 Dec): ring on top, cream disc in its hole, the icon inside */
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{background:url(assets/nlt/ring.webp?v=1) center/100% 100% no-repeat,var(--ic,linear-gradient(#0000,#0000)) 48% 55%/62% 60% no-repeat,radial-gradient(circle at 48% 50%,#fffaf0 0,#f6e6c4 62%,#0000 64%) 48% 54.5%/76% 72% no-repeat!important}
+html body.nlt #hud #actBtn#actBtn{background:url(assets/nlt/ring.webp?v=1) center/100% 100% no-repeat,radial-gradient(circle at 48% 45%,#ffe9a8 0,#f2c14e 60%,#0000 62%) 48% 54.5%/76% 72% no-repeat!important}
