@@ -16110,3 +16110,4 @@ Object.assign(window.LT_EN, {
   "สะสมตราชาวเมืองครบ {} วันแล้ว ดูสมุดได้ในหน้ารางวัล": "You have stamps for {0} days! See your town passport in Rewards."
 });
 Object.assign(window.LT_EN, {"เยี่ยมบ้าน":"Home visit","ชีวิตเชฟ":"Chef","คลิป":"Clip","ลิงก์ทั่วไป":"General link","ผู้สมัครแยกตามคลิป":"Signups by clip"});
+Object.assign(window.LT_EN, {"🎨 โทนสีอบอุ่น":"🎨 Warm colour tone","สีสดอุ่นแบบภาพวาด · ปิด = สีเดิม":"Rich, warm painted look · off = original colours"});
