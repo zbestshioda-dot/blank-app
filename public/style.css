@@ -5343,3 +5343,5 @@ html body.nlt:not(.x) #panel#panel .sheet button.warn:not(:disabled){--bw:url(as
 html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):disabled{--bw:url(assets/nlt/b_grey.webp?v=1);--bwd:var(--bw);--bwh:var(--bw);color:#4b4b4b!important;text-shadow:0 1px 0 #fff6!important;opacity:1!important}
 @media (hover:hover){html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):hover{border-image-source:var(--bwh)!important}}
 html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):active{border-image-source:var(--bwd)!important;transform:translateY(1px)}
+/* leafy wooden window frame (tools/sheets/nlt_window_leaf.png) */
+html body.nlt:not(.x) :is(#panel:not(.phMode),#crop,#mg,#tradeWin) .sheet.sheet{border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/34px/10px stretch!important}
