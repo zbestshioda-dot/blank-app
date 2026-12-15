@@ -81,9 +81,14 @@ let actIconKey = '';
 // the big button's label: written only when it changes (rewriting the same text every frame made the phone redo the layout each frame)
 const ACT_LBL = { last: null, set v(x) { if (x === this.last) return; this.last = x; $('#actLabel').textContent = x; } };
 // 🎨 big-button pictures (tools/sheets/nlt_act_icons.png): emoji → drawn icon
-const ACT_PIC = { '🪜': 'stair', '🚶': 'walk', '🚪': 'door', '🚌': 'bus', '🔥': 'fire', '🔄': 'rot', '📯': 'horn', '📜': 'scroll', '💬': 'talk', '🏮': 'lantern', '🎫': 'ticket', '✋': 'grab', '🛵': 'moto', '🚗': 'car', '🔑': 'key', '🗝️': 'key', '🏍️': 'moto', tap: 'tap' };
+const ACT_PIC = {}; for (const [e, n] of Object.entries({ '🪜': 'stair', '🚶': 'walk', '🚪': 'door', '🚌': 'bus', '🔥': 'fire', '🔄': 'rot', '📯': 'horn', '📜': 'scroll', '💬': 'talk', '🏮': 'lantern', '🎫': 'ticket', '✋': 'grab', '🛵': 'moto', '🚗': 'car', '🔑': 'key', '🗝️': 'key', tap: 'tap',
+  '🔓': 'unlock', '🏠': 'house', '🪑': 'bench', '🛏️': 'bed', '🏘️': 'village', '🗑️': 'trash', '🛗': 'lift', '📖': 'book', '🏟️': 'stadium', '✨': 'sparkle', '🏪': 'shop', '💺': 'chair', '🌳': 'tree', '🪧': 'sign', '🏴': 'gang', '🪷': 'lotus',
+  '🔨': 'hammer', '🏢': 'office', '🏋️': 'gym', '🏙️': 'city', '🍳': 'pan', '👕': 'shirt', '🎰': 'slot', '🕹️': 'joystick', '🛕': 'temple', '🛠️': 'tools', '🎓': 'grad', '🏦': 'bank', '🏥': 'hospital', '👮': 'police', '🍜': 'noodle', '🧸': 'teddy',
+  '🛋️': 'sofa', '💈': 'barber', '🐾': 'paw', '🐶': 'puppy', '🎡': 'ferris', '📚': 'books', '🍸': 'cocktail', '🧁': 'cupcake', '🏃': 'run', '🚴': 'bike', '🧘': 'yoga', '🎨': 'palette', '🏛️': 'hall', '🔔': 'bell', '🪔': 'lamp', '🙏': 'pray',
+  '🐄': 'cow', '🎄': 'xmas', '📋': 'clipboard', '💒': 'wedding', '⛲': 'fountain', '💁': 'info', '🏡': 'estate', '🚨': 'siren', '🧺': 'basket', '🍲': 'pot', '🔪': 'knife', '🍽️': 'plate', '🔮': 'crystal', '🃏': 'cards', '🎲': 'dice', '🏎️': 'racecar',
+  '🏀': 'basketball', '💃': 'dance', '🏒': 'hockey', '🎤': 'mic', '🎠': 'carousel', '🧹': 'broom', '🎣': 'fishshop', '🏍️': 'vest', '🏆': 'trophy', '💰': 'chest', '☕': 'coffee', '🛒': 'cart', '🗺️': 'map', '🎁': 'gift', '📮': 'mailbox' })) ACT_PIC[e.replace(/\uFE0F/g, '')] = n;   // keys without the emoji variation mark: 🛏 and 🛏️ both match
 const actPic = (n, cls = '') => `<img class="actPic ${cls}" src="assets/nlt/act/${n}.webp?v=2" alt="" draggable="false">`;
-function actIco(txt, html) { const k = html ? txt : 'T' + txt; if (k === actIconKey) return; actIconKey = k; const el = $('#actIcon'), pic = ACT_PIC[txt]; if (pic) el.innerHTML = actPic(pic); else if (html) el.innerHTML = html; else el.textContent = txt; }
+function actIco(txt, html) { const k = html ? txt : 'T' + txt; if (k === actIconKey) return; actIconKey = k; const el = $('#actIcon'), pic = ACT_PIC[String(txt).replace(/\uFE0F/g, '')]; if (pic) el.innerHTML = actPic(pic); else if (html) el.innerHTML = html; else el.textContent = txt; }
 // the fishing rod on the big button: the rod you hold (its colour), bending with the pull, the line to the float / fish
 function actRod() {
   const c = me.cast, st = !c ? 'idle' : c.state === 'wait' ? 'wait' : c.state === 'bite' ? 'bite' : FG?.mode === 'land' ? 'land' : 'fight';
