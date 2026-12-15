@@ -158,7 +158,7 @@ const fDragEnd = e => {
   const d = fDrag; fDrag = null; e.stopImmediatePropagation();
   const tb = $('#decoTray:not(.hidden) .dtSt')?.getBoundingClientRect();
   if (d.moved && placing && !placing.brush && tb && e.clientY >= tb.top - 10 && e.clientX >= tb.left - 10 && e.clientX <= tb.right + 10) return $('#plStore')?.click();   // dropped on 📦: put away
-  if (d.moved && placing && !placing.brush && !d.tray && (d.drop || !placeBad())) $('#plOk')?.click();   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
+  if (placing && !placing.brush) { placing.set = true; decoBtns(); }   // dragged or tapped: it stands there solid, ✓ ✕ 🔄 on it (user 14 Dec)   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
 };
 cv.addEventListener('pointerup', fDragEnd, true); cv.addEventListener('pointercancel', fDragEnd, true);
 cv.addEventListener('pointermove', e => {

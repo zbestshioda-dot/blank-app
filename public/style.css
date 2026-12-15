@@ -5320,3 +5320,10 @@ html body:has(#panel:not(.hidden)) #notices#notices > :nth-child(n+2){display:no
 #panel .hsL.hsR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 /* 📏 shared spacing tokens (UI audit step 1): use these in new rules instead of one-off numbers */
 :root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px}
+/* 🛋️ จัดบ้าน: ✓ ✕ 🔄 floating on the piece in hand (homedeco.js decoBtns) */
+#decoBtns{position:fixed;left:0;top:0;z-index:40;display:flex;gap:8px;pointer-events:auto;will-change:transform}
+#decoBtns.hidden{display:none}
+#decoBtns button{width:44px;height:44px;border-radius:50%;border:3px solid #fff7e8;font:700 22px/1 var(--f-ui);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.3);padding:0;cursor:pointer}
+#decoBtns [data-a=ok]{background:#3d9a3a}#decoBtns [data-a=no]{background:#d0463a}#decoBtns [data-a=rot]{background:#e2a93b}
+#decoBtns.bad [data-a=ok]{background:#8a8a8a;opacity:.75}
+html body #panel .looks.cmp > .sub{grid-column:1/-1}
