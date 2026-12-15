@@ -82,7 +82,7 @@ let actIconKey = '';
 const ACT_LBL = { last: null, set v(x) { if (x === this.last) return; this.last = x; $('#actLabel').textContent = x; } };
 // 🎨 big-button pictures (tools/sheets/nlt_act_icons.png): emoji → drawn icon
 const ACT_PIC = { '🪜': 'stair', '🚶': 'walk', '🚪': 'door', '🚌': 'bus', '🔥': 'fire', '🔄': 'rot', '📯': 'horn', '📜': 'scroll', '💬': 'talk', '🏮': 'lantern', '🎫': 'ticket', '✋': 'grab', '🛵': 'moto', '🚗': 'car', '🔑': 'key', '🗝️': 'key', '🏍️': 'moto', tap: 'tap' };
-const actPic = (n, cls = '') => `<img class="actPic ${cls}" src="assets/nlt/act/${n}.webp?v=1" alt="" draggable="false">`;
+const actPic = (n, cls = '') => `<img class="actPic ${cls}" src="assets/nlt/act/${n}.webp?v=2" alt="" draggable="false">`;
 function actIco(txt, html) { const k = html ? txt : 'T' + txt; if (k === actIconKey) return; actIconKey = k; const el = $('#actIcon'), pic = ACT_PIC[txt]; if (pic) el.innerHTML = actPic(pic); else if (html) el.innerHTML = html; else el.textContent = txt; }
 // the fishing rod on the big button: the rod you hold (its colour), bending with the pull, the line to the float / fish
 function actRod() {
