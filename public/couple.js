@@ -131,6 +131,38 @@ function drawFw(X, Y) {
 let HOMES = null;
 // World snapshots carry yard crops at index 10 and the owner ID at index 13.
 const dryPlots = house => Object.values(house?.[10] || {}).filter(c => c?.[2] === 0).length;
+// Owner-only history. Visitors can send one preset with their existing daily heart.
+function homeBookHtml(H) {
+  if (!H.book) return '';
+  const en = window.LT_LANG === 'en';
+  const compliments = en
+    ? { heart: 'Loved your home', cozy: 'So cozy!', style: 'Love the decor!', garden: 'Beautiful garden!' }
+    : { heart: 'ถูกใจบ้านนี้', cozy: 'บ้านอบอุ่นจัง', style: 'แต่งบ้านสวยมาก', garden: 'สวนสวยจัง' };
+  const actions = H.host ? `<div class="homePraise"><b>❤️ ${en ? 'Send a heart with a compliment to' : 'ส่งหัวใจพร้อมคำชมให้'} ${esc(H.host.name)}</b>
+    <small>${en ? 'Uses your daily like for this home.' : 'ใช้สิทธิ์ถูกใจบ้านนี้ของวันนี้'}</small>
+    <div>${Object.entries(compliments).slice(1).map(([note, text]) => B(text, { t: 'homelike', host: H.host.id, note })).join('')}</div></div>` : '';
+  const groups = [
+    ['visits', en ? 'Guestbook' : 'สมุดเยี่ยม', '❤️'],
+    ['neighbors', en ? 'Town friendships' : 'มิตรภาพกับชาวเมือง', '💞'],
+    ['pets', en ? 'Pet milestones' : 'การเติบโตของคู่หู', '🐾']
+  ];
+  const levels = en ? ['Stranger', 'Acquaintance', 'Friend', 'Close friend', 'Like family', 'Special someone', 'Dearest friend']
+    : ['คนแปลกหน้า', 'คนรู้จัก', 'เพื่อน', 'เพื่อนสนิท', 'เหมือนครอบครัว', 'คนพิเศษ', 'คนสำคัญที่สุด'];
+  const sections = groups.map(([key, title, icon]) => {
+    const entries = H.book[key];
+    if (!entries?.length) return '';
+    const rows = entries.map(e => {
+      const text = key === 'visits' ? compliments[e.label] + (e.count > 1 ? ' ×' + e.count : '')
+        : key === 'neighbors' ? tr(e.label) + ' · ' + levels[e.level] : e.label + ' · Lv.' + e.level;
+      return `<li><time>${esc(e.day)}</time><span>${esc(text)}</span></li>`;
+    }).join('');
+    return `<strong>${icon} ${title}</strong><ul>${rows}</ul>`;
+  }).join('');
+  return `${actions}<details class="homeBook"><summary>📔 ${en ? 'My home memories' : 'ความทรงจำที่บ้านของฉัน'}</summary>
+    <p>${en ? 'Only you can see these entries. The latest six per category are saved.' : 'คุณเห็นบันทึกนี้คนเดียว เก็บ 6 รายการล่าสุดต่อหมวด'}</p>
+    ${sections || (en ? 'Collect hearts from guests, grow closer to locals or level up a pet to start your collection.' : 'รับหัวใจจากผู้มาเยือน เพิ่มระดับมิตรภาพกับชาวเมือง หรือเลื่อนระดับคู่หูเพื่อเริ่มบันทึก')}
+    <div class="homeLinks">${B(en ? 'Meet locals' : 'พบชาวเมือง', { fn: 'openFolks' })}${B(en ? 'Care for pets' : 'ดูแลคู่หู', { fn: 'openPets' })}</div></details>`;
+}
 function homesPanel() {
   const H = HOMES; if (!H) return '<h2>🏡 บ้านสวย</h2><div class="sub">กำลังโหลด...</div>';
   const pz = H.prizes.map((p, i) => `${['🥇', '🥈', '🥉'][i]} ${money(p.money)} + 💎x${p.gshard}`).join(' · ');
@@ -141,6 +173,7 @@ function homesPanel() {
   const open = H.open.length ? H.open.map(o => `<div class="item"><div class="em">🏠</div><div class="nm"><b>${esc(o.n)}</b><small>❤️ ${o.h} สัปดาห์นี้ · ความสบาย ${o.c}</small>${!o.me && gardens.get(o.id) ? `<small>${tr('💧 ต้องการน้ำ')} ×${gardens.get(o.id)}</small>` : ''}</div>${o.me ? '<small>บ้านฉัน</small>' : B('ไปเยี่ยม', { fn: 'homeVisit', id: o.id }, 'primary')}</div>`).join('') : '<div class="sub">ตอนนี้ยังไม่มีบ้านเปิดอยู่</div>';
   const top = H.board.length ? H.board.map((x, i) => `<div class="item"><div class="em">${['🥇', '🥈', '🥉'][i] || i + 1}</div><div class="nm"><b>${esc(x.n)}</b></div><small>❤️ ${x.hearts}</small></div>`).join('') : '<div class="sub">ยังไม่มีใครได้หัวใจสัปดาห์นี้</div>';
   return `<h2>🏡 ประกวดบ้านสวย</h2><div class="sub">เข้าไปเยี่ยมบ้านคนอื่นแล้วกด ❤️ ได้บ้านละ 1 ครั้งต่อวัน (ไอดีอายุ 3 วันขึ้นไปถึงนับคะแนน) · รีเซ็ตทุกวันจันทร์ · รางวัล ${pz} · อันดับ 1 ได้ฉายา 🏡 บ้านสวยที่สุดในเมือง 7 วัน · บ้านคุณสัปดาห์นี้ ❤️ ${H.mine}</div>
+    ${homeBookHtml(H)}
     <div class="secT">🏆 อันดับสัปดาห์นี้</div><div class="list">${top}</div><div class="secT" style="margin-top:10px">🏠 บ้านที่เปิดอยู่ตอนนี้</div><div class="list">${open}</div>`;
 }
 let homeActionUntil = 0;
@@ -166,7 +199,7 @@ setInterval(() => {
   if (!sb && $('#likeBtn')) {
     sb = document.createElement('div'); sb.id = 'homeSocBar'; sb.className = 'hidden';
     sb.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:25;display:flex;gap:6px;pointer-events:auto';
-    sb.innerHTML = '<button type="button" id="hWaterBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #3a8ad8;background:#e8f4ff;color:#154a80;font:700 12px Mitr,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">💧 รดน้ำสวนเพื่อน</button><button type="button" id="hDineBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #d4892a;background:#fff4df;color:#6b3c08;font:700 12px Mitr,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">🍽️ กินข้าวบ้านเพื่อน</button>';
+    sb.innerHTML = '<button type="button" id="hWaterBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #3a8ad8;background:#e8f4ff;color:#154a80;font:700 12px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">💧 รดน้ำสวนเพื่อน</button><button type="button" id="hDineBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #d4892a;background:#fff4df;color:#6b3c08;font:700 12px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">🍽️ กินข้าวบ้านเพื่อน</button>';
     document.body.appendChild(sb);
     for (const [id, op] of [['#hWaterBtn', 'water'], ['#hDineBtn', 'dine']]) {
       $(id).onclick = () => {

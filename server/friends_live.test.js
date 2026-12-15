@@ -29,11 +29,11 @@ async function until(label, check, ms = 5000) {
   }
   assert.fail('Timed out waiting for ' + label);
 }
-async function join(name) {
+async function join(name, source = 'unknown') {
   const ws = new WS('ws://localhost:' + port + '/ws', { origin: 'http://localhost:' + port });
   sockets.push(ws);
   const client = { me: {}, messages: [], send: m => ws.send(JSON.stringify(m)), close: () => ws.close() };
-  const login = create => client.send({ t: 'login', name, cname: name, pin: '1234', create, gender: 'm', shirt: 0 });
+  const login = create => client.send({ t: 'login', name, source, cname: name, pin: '1234', create, gender: 'm', shirt: 0 });
   ws.on('message', raw => {
     const m = JSON.parse(raw);
     if (m.t === 'newchar') login(1);
@@ -56,7 +56,9 @@ async function join(name) {
 }
 async function test() {
   await boot();
-  const a = await join('sunbird'), b = await join('moonbird');
+  const a = await join('sunbird'), b = await join('moonbird', 'tiktok_paid');
+  b.send({ t: 'lifeGoal', id: 'fish' });
+  await until('goal selected', () => b.me.lifeGoal === 'fish');
   a.send({ t: 'folks' });
   await until('resident schedules', () => a.folks);
   const elder = a.folks.find(n => n.id === 'choei');
@@ -128,6 +130,14 @@ async function familyTest() {
   seller.inv.water = 3;
   Object.assign(buyer, { money: 10, bank: 100 });
   const since = Date.now() + shift;
+  assert.equal(buyer.lifeGoal, 'fish');
+  assert.equal(buyer.nb.source, 'tiktok_paid');
+  assert.equal(buyer.nb.trackFish, 2);
+  const day = Math.floor((since + 7 * 3600000) / 86400000);
+  buyer.passport = {days: 7, last: day, pairs: 2, pairDay: day};
+  buyer.homeBook = { visits: [{day: '2026-01-01', label: 'cozy', count: 2}] };
+  buyer.nb.ev.fishSale = since;
+  buyer._eveningCatch = {time: since};
   // Leave one wet crop in each garden to check that they are not paid twice.
   const readyAt = since + 480000;
   function plant(host, dry) {
@@ -147,6 +157,10 @@ async function familyTest() {
   fs.writeFileSync(file, JSON.stringify(saved));
   await boot();
   const a = await join('sunbird'), b = await join('moonbird');
+  assert.equal(b.me.lifeGoal, 'fish');
+  assert.equal(b.me.passport.days, 7);
+  assert.equal(b.me.passport.paired, true);
+  assert.equal(a.me.passport.days, 0);
   a.send({ t: 'stall', op: 'open', sign: 'Fresh water' });
   await until('stall opened', () => a.stall);
   a.send({ t: 'stall', op: 'add', item: 'water', price: 50, qty: 3 });
@@ -244,6 +258,12 @@ async function familyTest() {
   console.log('ok   watered plots, growth, owner notification, reward cap, duplicate refusal and daily limit');
   await stop();
   const persisted = Object.values(JSON.parse(fs.readFileSync(file, 'utf8')));
+  const restored = persisted.find(row => row?.login === 'moonbird');
+  assert.equal(restored.nb.source, 'tiktok_paid');
+  assert.equal(restored.nb.ev.fishSale, since);
+  assert.equal(restored.lifeGoal, 'fish');
+  assert.deepEqual(restored.homeBook.visits, buyer.homeBook.visits);
+  assert.equal(restored._eveningCatch, undefined);
   for (const login of ['sunbird', 'moonbird']) {
     const record = persisted.find(row => row?.login === login);
     assert(Object.values(record.ycrops).every(c => c[2] === 1));
@@ -261,6 +281,11 @@ async function familyTest() {
   await boot();
   const tomorrow = await join('moonbird');
   assert.equal(tomorrow.me.waterLeft, 10);
+  assert.equal(tomorrow.me.passport.today, false);
+  assert.equal(tomorrow.me.passport.paired, false);
+  assert.equal(tomorrow.me.passport.pairs, 2);
+  assert.equal(tomorrow.me.passport.days, 7);
+  console.log('ok   signup source, first sale, life goal, home book and passport survive restarts and day change');
   tomorrow.send({ t: 'wedinfo' });
   await until('next day', () => tomorrow.book);
   assert.deepEqual(tomorrow.book.meals, [false, false]);

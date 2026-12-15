@@ -158,7 +158,7 @@ function onAction() {
   if (/^k(pantry|board|pan|pot|grill|plate)$/.test(near.type)) { if (t < actCd) return; actCd = t + 250; return doAct(near.id, 'use'); }   // cooking battle stations
   if (near.type === 'kitchen' && me.cook) { if (t < actCd) return; actCd = t + 400; return doAct(near.id, 'serve'); }   // the server decides (the client copy can lag right after picking up the plate)
   if (near.type === 'pier') {                                         // fishing is all on the big button: cast, strike, (hold to reel), lift
-    if (!me.cast) { if (t < actCd) return; actCd = t + 900; if (nbFishHelp()) setTimeout(() => toastNow('เหวี่ยงแล้ว! รอทุ่นจม… แล้วกดปุ่มใหญ่', '🎣'), 400); return doAct(near.id, 'cast'); }
+    if (!me.cast) { if (t < actCd) return; actCd = t + 900; return doAct(near.id, 'cast'); }
     if (me.cast.state === 'fight') return fightPress();
     return strike();
   }

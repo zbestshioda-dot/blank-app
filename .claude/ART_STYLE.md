@@ -20,6 +20,7 @@ no text baked into pictures, no drop shadow (the game draws its own).
 - AI tools often paint a fake checkerboard instead of real transparency: remove it (neutral gray pixels below
   brightness ~200 = background), keep the biggest blobs, crop each frame, scale all frames with ONE factor so the
   bob/size changes stay, align to the bottom of the cell.
+- Art rules from player research (one style, chibi/pastel/warm, smooth on mid phones, not too childish): skill `.claude/skills/art-direction/SKILL.md`.
 - Style lock + pipeline + QA: skill `.claude/skills/pixel-art/SKILL.md` (`tools/pixclean.py`, palette `tools/palette.png`).
 - Always look at the cut result on a solid colour before wiring it in.
 

@@ -4,6 +4,13 @@ const ok = (n, f) => { f(); console.log('ok  ', n); };
 
 ok('needs a kind', () => assert(L.check({ contact: 'line abc' }, clean).err));
 ok('forgot PIN needs an ID', () => assert(L.check({ kind: 'pin', contact: 'line abc' }, clean).err));
+ok('help accepts registration punctuation and rejects spaces', () => {
+  for (const kind of ['pin', 'login']) {
+    const report = { kind, contact: 'mock', text: 'test login' };
+    assert.strictEqual(L.check({ ...report, id: 'A.b-c_d' }, clean).id, 'a.b-c_d');
+    assert(L.check({ ...report, id: 'a b' }, clean).err);
+  }
+});
 ok('needs a contact', () => assert(L.check({ kind: 'pin', id: 'somchai99' }, clean).err));
 ok('bad ID refused', () => assert(L.check({ kind: 'pin', id: 'ส้ม', contact: 'line abc' }, clean).err));
 ok('cannot get in needs details', () => assert(L.check({ kind: 'login', contact: 'line abc', text: 'x' }, clean).err));

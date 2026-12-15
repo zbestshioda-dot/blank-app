@@ -88,7 +88,7 @@ let NAMEQ = null;   // 🏷️ name tags queued while the world is drawn, so tre
 // 🏷️ NPC name tags standing close together would pile up: nudge NPC tags upward until they clear every other tag (players' tags never move)
 function tagSpread(q) {
   if (q.length < 2) return;
-  const fs = Math.max(10, Math.round(TS * .27)); ctx.font = `600 ${fs}px Mitr, 'Noto Sans Thai', sans-serif`;
+  const fs = Math.max(10, Math.round(TS * .27)); ctx.font = `600 ${fs}px Kodchasan, 'Noto Sans Thai', sans-serif`;
   const box = a => { const p = a[0], w = textW(p.name || '') + fs * 2.6, cy = a[2] - TS * .22; return { x0: a[1] - w / 2, x1: a[1] + w / 2, y0: cy - fs * .8, y1: cy + fs * .8 }; };
   const isNpc = p => !!(p.npc || p.staff || p.wk || p.keeper) && !p.crowd;
   const placed = q.filter(([a]) => !isNpc(a[0])).map(([a]) => box(a));
@@ -108,9 +108,9 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
   if (NAME_MODE === 'none' && !p.red) return chatOnly(p, px, top - TS * .22, t);   // player setting: characters only (chat still shows)
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };
-  const icon = p.red ? '🦹' : p.umb ? '☂️' : p.keeper ? p.icon : p.c === 'waiter' ? '🍽️' : p.staff || p.wk ? CAREER_ICON(p.c) || '💬' : p.npc ? '🏘️' : CAREER_ICON(p.c);
+  // (no emoji before the name any more: user, 14 Dec)
   const admTag = p.adm && !p.ap;   // an admin can switch the coloured name tag off (God panel)
-  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${icon} ${p.vl ? (admTag ? '👑' + p.vl : '\u0001') : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
+  const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${p.vl ? (admTag ? '👑' + p.vl : '\u0001') : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
   if (admTag) premiumName(label, px, top - TS * .22, t);
   else sign(label, px, top - TS * .22, { vl: p.vl, vg: p.vg, size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
   if (p.afk) sign('💤 ไม่อยู่', px, top + TS * .12, { size: TS * .2, bg: 'rgba(60,60,80,.85)' });
@@ -123,7 +123,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p.title) yTop = ty - tFs * .6;
   if (mine) MYTAG = yTop;
   if (p.title) {
-    ctx.font = `800 ${tFs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tb = textBox(`«${p.title}»`), tx = px + tb.dx; ctx.strokeText(`«${p.title}»`, tx, ty);   // tx: centred by the real pixels (iPad Safari)
+    ctx.font = `800 ${tFs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tb = textBox(`«${p.title}»`), tx = px + tb.dx; ctx.strokeText(`«${p.title}»`, tx, ty);   // tx: centred by the real pixels (iPad Safari)
     // title colour = rarity; legendary titles (and the mayor's) shimmer
     if (p.tr === 8 && !p.adm) {   // 💖 supporter title: pink-gold-cyan shimmer that sweeps across, with twinkling stars around it
       const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 900) % 1.4 - .2;
@@ -179,7 +179,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   }
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
-    ctx.font = `${Math.round(TS * .3)}px 'Mitr','Noto Sans Thai',sans-serif`;
+    ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`;
     const w = textW(txt) + 16, bh = TS * .5, by = yTop - GAP - 7 - bh / 2;
     ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.beginPath(); ctx.roundRect(px - w / 2, by - bh / 2, w, bh, 9); ctx.fill();
     ctx.beginPath(); ctx.moveTo(px - 6, by + bh / 2 - 1); ctx.lineTo(px + 6, by + bh / 2 - 1); ctx.lineTo(px, by + bh / 2 + 7); ctx.fill();
@@ -191,7 +191,7 @@ function chatOnly(p, px, yTop, t) {
   if (p.emo && performance.now() < p.emoT) { ctx.save(); drawEmo(p.emo, px, yTop - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2, TS * .95); ctx.restore(); }
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
-    ctx.font = `${Math.round(TS * .3)}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const w = textW(txt) + 16, bh = TS * .5, by = yTop - bh / 2;
     ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.beginPath(); ctx.roundRect(px - w / 2, by - bh / 2, w, bh, 9); ctx.fill();
     ctx.beginPath(); ctx.moveTo(px - 6, by + bh / 2 - 1); ctx.lineTo(px + 6, by + bh / 2 - 1); ctx.lineTo(px, by + bh / 2 + 7); ctx.fill();
@@ -201,7 +201,7 @@ function chatOnly(p, px, yTop, t) {
 // the admin's name tag: a rainbow that keeps flowing, with a soft glow
 function premiumName(text, x, y, t) {
   const fs = Math.max(10, Math.round(TS * .29)), st = Math.floor(t / 60) % 36, T = st * 60;   // 36 colour steps, drawn once each and reused
-  ctx.font = `800 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`;
+  ctx.font = `800 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`;
   const w = textW(text) + fs * 1.1, h = fs * 1.6, pad = 8;
   const c = glowGet(`pn|${text}|${fs}|${st}`, w, h, pad, g => {
     g.font = ctx.font; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -265,10 +265,10 @@ function drawPlayerPixel(p, X, Y, t) {
   const badge = pose === 'veg' ? '🥬' : pose === 'hosp' ? '🚑' : pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px + 7 * u, top + Math.sin(t / 300) * 3); }
   sign(`${CAREER_ICON(p.c)} ${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`, px, top - TS * .22, { size: TS * .27, bg: mine ? 'rgba(255,201,77,.95)' : 'rgba(18,22,28,.78)', color: mine ? '#222' : '#fff' });
-  if (p.title) { ctx.font = `800 ${Math.round(TS * .22)}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(`«${p.title}»`, px, top - TS * .58); ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d'; ctx.fillText(`«${p.title}»`, px, top - TS * .58); }
+  if (p.title) { ctx.font = `800 ${Math.round(TS * .22)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(`«${p.title}»`, px, top - TS * .58); ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d'; ctx.fillText(`«${p.title}»`, px, top - TS * .58); }
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
-    ctx.font = `${Math.round(TS * .3)}px 'Mitr','Noto Sans Thai',sans-serif`;
+    ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`;
     const w = textW(txt) + 16, by = top - TS * (p.title ? 1.12 : .86), bh = TS * .5;
     ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.beginPath(); ctx.roundRect(px - w / 2, by - bh / 2, w, bh, 9); ctx.fill();
     ctx.beginPath(); ctx.moveTo(px - 6, by + bh / 2 - 1); ctx.lineTo(px + 6, by + bh / 2 - 1); ctx.lineTo(px, by + bh / 2 + 7); ctx.fill();

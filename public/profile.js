@@ -3,9 +3,20 @@
 // ---- profile photo, titles by rarity, mail
 let myPic = '', mySPic = '', mailList = [], tradeChat = [];
 const infoCache = new Map();
-const facePng = () => `assets/ui/face_${me?.gender === 'f' ? 'f' : 'm'}.png`;
+// 🙂 default profile picture (no photo uploaded): one of 16 townsfolk + a pastel background, picked from the name so everyone sees the same
+const AV_M = [0, 2, 4, 6, 8, 9, 10, 12, 13, 14], AV_F = [1, 3, 5, 7, 11, 15], AV_BG = ['#F6C8C8', '#F9DDA8', '#CDE7B0', '#B8E0E8', '#C9D3F5', '#E3C8F0', '#FFE7A0', '#F5D0B5'];
+let myAvp = '';   // 🙂 the picture the player picked ('n:b'), '' = random from the name
+const avHash = s => { let h = 2166136261; for (const c of String(s || '')) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+const avPk = avp => /^\d+:\d+$/.test(avp || '') ? avp.split(':').map(Number) : null;
+const avIdx = (name, g, avp) => avPk(avp)?.[0] ?? (g === 'f' ? AV_F : AV_M)[avHash(name) % (g === 'f' ? AV_F : AV_M).length];
+const avBgI = (name, avp) => avPk(avp)?.[1] ?? (avHash(name) >>> 8) % AV_BG.length;
+const avPic = (name, g, avp) => `assets/avatar/a${avIdx(name, g, avp)}.webp?v=1`;
+const avBg = (name, avp) => AV_BG[avBgI(name, avp)] || AV_BG[0];
+const avSt = (pic, name, avp) => pic ? '' : ` style="background:${avBg(name, avp)}!important"`;   // the pastel circle behind a default picture
+const facePng = () => avPic(me?.name, me?.gender, myAvp);
 function paintPortrait() {
   const im = $('#mePortrait'); const src = myPic || facePng(); if (im.getAttribute('src') !== src) im.src = src;
+  if (myPic) im.style.removeProperty('background'); else im.style.setProperty('background', avBg(me?.name, myAvp), 'important');
   const box = im.parentElement, f = me?.frame ?? -1; let el = box.querySelector('.pfx');
   box.classList.toggle('hasFrame', f >= 0);
   if (f < 0) { el?.remove(); return; }
@@ -281,7 +292,7 @@ function ledgerHtml(p) {
   for (const e of L) {
     const d = dayOf(e[0]); if (d !== cur) { cur = d; rows += `<div class="secT">${d === today ? 'วันนี้' : d}</div>`; }
     const tm = new Date(e[0]).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    rows += `<div class="item"><div class="nm">${esc(e[2])}<small>${tm} · คงเหลือ ${money(e[3])}</small></div><b style="color:${e[1] > 0 ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${e[1] > 0 ? '+' : '−'}${money(Math.abs(e[1]))}</b></div>`;
+    rows += `<div class="item"><div class="nm">${esc(e[2])}${e[4] > 1 ? ` <small style="display:inline">×${e[4]} ครั้ง</small>` : ''}<small>${tm} · คงเหลือ ${money(e[3])}</small></div><b style="color:${e[1] > 0 ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${e[1] > 0 ? '+' : '−'}${money(Math.abs(e[1]))}</b></div>`;
   }
   return `<h2>${back}💸 ประวัติการเงิน${ledgerRes.who ? ` · ${esc(ledgerRes.who)}` : ''}</h2>
     <div class="grid2"><div class="item"><div class="nm">📈 รายรับวันนี้<small style="color:var(--good)">+${money(inc)}</small></div></div><div class="item"><div class="nm">📉 รายจ่ายวันนี้<small style="color:var(--bad)">−${money(out)}</small></div></div></div>
@@ -311,7 +322,7 @@ function frameRows() {
   const card = f => { const has = own.includes(f.id), on = cur === f.id;
     const btn = f.locked && !has ? (me.admin ? B(on ? 'ใส่อยู่ ✓' : '👑 ลองใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? 'primary' : '') : `<small>🔒 ${f.id === 30 ? 'ที่ลับครบ 5 จุด' : f.id === 36 ? 'ตำราลับครบ 10 เล่ม' : 'เร็วๆ นี้'}</small>`)
       : has ? B(on ? 'ถอด' : 'ใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? '' : 'good') : f.gem ? B(`💎${f.gem}`, { t: 'frame', op: 'buy', id: f.id }, 'primary', (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'frame', op: 'buy', id: f.id }, 'good', me.money < f.price);
-    return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}" alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
+    return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}"${avSt(myPic, me.name, myAvp)} alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
   const sec = (t, list) => `<div class="secT">${t}</div><div class="frmGrid">${list.map(card).join('')}</div>`;
   return sec('💍 กรอบโลหะและอัญมณี', G.frameDefs.slice(0, 12)) + sec('🌸 กรอบน่ารัก', G.frameDefs.slice(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · กาแล็กซีได้จากที่ลับครบ 5 จุด)', G.frameDefs.slice(24));
 }
@@ -376,6 +387,90 @@ function cropOpen(im) {
 }
 const achTodo = () => (me?.ach || []).filter(x => !(me.achGot || []).includes(x));
 const achRew = a => a.g || (me.achReward || [])[a.r || 1] || 0;
+// Each path follows existing achievements. Only the chosen stat is saved.
+const DREAMS = {
+  fish: ['🎣', 'เจ้าแห่งสายน้ำ', 'Master angler', 'ตกปลา', 'Fish caught'],
+  harvest: ['🌱', 'เกษตรกรมือทอง', 'Master grower', 'เก็บเกี่ยว', 'Harvests'],
+  cooked: ['🍳', 'เชฟประจำเมือง', 'Town chef', 'ปรุงอาหาร', 'Dishes cooked'],
+  treated: ['🩺', 'หมอขวัญใจเมือง', 'Town doctor', 'รักษาคนไข้', 'Patients treated'],
+  delivered: ['🛵', 'นักส่งอาหาร', 'Food courier', 'ส่งอาหาร', 'Orders delivered'],
+  storyDone: ['📖', 'นักฟังเรื่องเล่า', 'Story collector', 'จบเรื่องชาวเมือง', 'Town stories finished'],
+  garage: ['🚗', 'นักสะสมรถ', 'Vehicle collector', 'สะสมพาหนะ', 'Vehicles owned'],
+  worth: ['💰', 'เศรษฐีประจำเมือง', 'Town tycoon', 'ทรัพย์สินรวม (LC)', 'Net worth (LC)']
+};
+function dreamPath(key) {
+  if (!Object.hasOwn(DREAMS, key)) return null;
+  const steps = G.ach.filter(a => a.stat === key && !a.secret).sort((a, b) => a.n - b.n);
+  if (!steps.length) return null;
+  const got = a => (me.achGot || []).includes(a.id);
+  const unlocked = a => got(a) || (me.ach || []).includes(a.id);
+  const next = steps.find(a => !unlocked(a));
+  const value = me.stats?.[key] || 0;
+  const en = window.LT_LANG === 'en', labels = DREAMS[key];
+  return { steps, got, unlocked, value, next, name: labels[0] + ' ' + labels[en ? 2 : 1], unit: labels[en ? 4 : 3] };
+}
+function dreamLink(from) {
+  const en = window.LT_LANG === 'en', path = dreamPath(me.lifeGoal);
+  const heading = en ? 'Life goals' : 'ความฝันของฉัน';
+  const progress = path && (path.next ? Math.min(path.next.n, path.value).toLocaleString() + '/' + path.next.n.toLocaleString() : '✓');
+  return B(path ? path.name + ' · ' + progress + ' ›' : '🌟 ' + heading + ' ›',
+    { fn: 'open', kind: 'dreams', set: { from } }, 'dreamLink');
+}
+// First seven active days, then permanent milestones. All counts come from the server.
+function passportCard(p) {
+  if (!p) return '';
+  const en = window.LT_LANG === 'en';
+  const tasks = en ? ['Catch a fish', 'Pray at the temple', 'Harvest a crop', 'Cook a dish', 'Finish a job task', 'Craft an item', 'Collect litter in the running game']
+    : ['ตกปลาให้ได้สักตัว', 'ไหว้พระที่วัด', 'เก็บเกี่ยวพืช', 'ทำอาหาร', 'ทำงานอาชีพให้สำเร็จ', 'คราฟต์ของ', 'เก็บขยะในเกมวิ่ง'];
+  const badges = [[3, en ? 'Explorer' : 'นักสำรวจ'], [7, en ? 'Local' : 'คนคุ้นเมือง'],
+    [30, en ? 'Regular' : 'ขาประจำ'], [100, en ? 'Town legend' : 'ตำนานเมือง']];
+  const next = badges.find(([n]) => p.days < n);
+  const label = p.today ? (en ? '✓ Stamped · Tomorrow' : '✓ ได้ตราแล้ว · พรุ่งนี้ลอง') : (en ? 'Try today' : 'วันนี้ลอง');
+  const stars = p.paired ? (en ? '✓ Star earned today' : '✓ วันนี้ได้ดาวแล้ว') :
+    p.evening ? (en ? 'Open now' : 'กำลังจัดกิจกรรม') : (en ? 'Daily' : 'ทุกวัน');
+  return `<section class="townPassport jobbox">
+    <b>📒 ${en ? 'Town passport' : 'สมุดตราชาวเมือง'} · ${p.days} ${en ? 'days' : 'วัน'}</b>
+    <div class="passportWeek">${Array.from({length:7}, (_, i) => `<span class="${i < p.days ? 'stamped' : ''}">${i < p.days ? '✓' : i+1}</span>`).join('')}</div>
+    <div>${label} · <b>${tasks[p.days % 7]}</b></div>
+    <details><summary>${next ? (en ? 'Next badge' : 'เหรียญถัดไป') + ' · ' + next[1] + ' ' + p.days + '/' + next[0] : (en ? 'All badges earned' : 'ได้เหรียญครบแล้ว')}</summary>
+      <p>${en ? 'Any one activity earns a stamp per Thai day. Missed days keep your progress.' : 'เลือกทำข้อไหนก็ได้ รับวันละหนึ่งตราตามเวลาไทย ขาดวันได้ ตราเดิมยังอยู่'}</p>
+      <p>${tasks.join(' · ')}</p>
+      ${badges.map(([n, title]) => `<div>${p.days >= n ? '🏅' : '○'} ${title} · ${n} ${en ? 'days' : 'วัน'}</div>`).join('')}
+    </details>
+    <details><summary>⭐ ${p.pairs} · ${stars} · 20:00–21:00 ${en ? 'TH' : 'น. ไทย'}</summary>
+      <p>${en ? 'Fish with another signed-in player in the same area, within 12 tiles. Catch a fish each within five minutes while both online during the event. Each earns one star per day.' : 'ชวนเพื่อนที่มีบัญชีไปตกปลาในพื้นที่เดียวกัน ห่างกันไม่เกิน 12 ช่อง ตกให้ได้คนละตัวภายใน 5 นาทีช่วงกิจกรรม อยู่ในเกมทั้งคู่จนตกได้ รับดาวคนละดวงต่อวัน'}</p>
+    </details></section>`;
+}
+function dreamsPanel(from) {
+  const en = window.LT_LANG === 'en', path = dreamPath(me.lifeGoal);
+  const back = B(en ? '‹ Back' : '‹ กลับ', { fn: 'open', kind: from === 'profile' ? 'profile' : 'achv' });
+  let current = '';
+  if (path) {
+    const { name, unit, value, steps, next, got, unlocked } = path;
+    const progress = next ? Math.min(value, next.n) : steps[steps.length - 1].n;
+    const target = next ? next.n : progress;
+    const rows = steps.map(a => {
+      const status = got(a) ? (en ? 'Claimed' : 'รับแล้ว') : unlocked(a)
+        ? B((en ? 'Claim' : 'รับ') + ' 💎' + achRew(a), { t: 'achclaim', id: a.id }, 'primary')
+        : '💎' + achRew(a);
+      return `<li><span>${unlocked(a) ? '✅' : a === next ? '➜' : '○'} ${a.n.toLocaleString()} ${a.nt ? '' : '🏅 ' + esc(a.title)}</span><span>${status}</span></li>`;
+    }).join('');
+    current = `<section class="dreamNow"><strong>${name}</strong>
+      <div>${unit} · ${next ? progress.toLocaleString() + ' / ' + target.toLocaleString() : en ? 'All milestones reached!' : 'สำเร็จครบทุกขั้นแล้ว!'}</div>
+      <progress aria-label="${unit}" max="${target}" value="${progress}"></progress>
+      <ul>${rows}</ul>${B(en ? 'Stop tracking' : 'เลิกติดตาม', { t: 'lifeGoal', id: '' })}</section>`;
+  }
+  const choices = Object.keys(DREAMS).map(key => {
+    const d = dreamPath(key);
+    if (!d) return '';
+    const active = me.lifeGoal === key;
+    return B((active ? '✓ ' : '') + d.name + ' · ' + d.steps.filter(d.unlocked).length + '/' + d.steps.length,
+      { t: 'lifeGoal', id: key }, active ? 'primary' : '', active);
+  }).join('');
+  return `<div class="dreams"><h2>${back} 🌟 ${en ? 'Life goals' : 'ความฝันของฉัน'}</h2>
+    <p>${en ? 'Pick a goal. Switch anytime and keep your progress. Rewards are shared with Achievements.' : 'เลือกความฝันได้ทีละข้อ เปลี่ยนได้เสมอ สถิติเดิมยังอยู่ รางวัลชุดเดียวกับหน้าความสำเร็จ'}</p>
+    ${current}${passportCard(me.passport)}<b>${en ? 'Choose a goal · milestones reached' : 'เลือกความฝัน · จำนวนขั้นที่สำเร็จ'}</b><div class="dreamChoices">${choices}</div></div>`;
+}
 function achvPanel() {
   const todo = achTodo(), sum = todo.reduce((t, id) => t + achRew(G.ach.find(x => x.id === id) || {}), 0), got = (me.ach || []).length;
   const st = a => (me.achGot || []).includes(a.id) ? 2 : (me.ach || []).includes(a.id) ? 0 : 1;
@@ -388,6 +483,7 @@ function achvPanel() {
     return `<div class="item ${s2 === 2 ? 'done' : ''}"><div class="em">${s2 === 1 ? '🔒' : '🏅'}</div><div class="nm">${titleHtml(a.title, a.r)} <span class="rtag r${a.r || 1}">${RAR[a.r || 1]}</span>${c ? ` <span class="tag">${c.icon} ${c.name}</span>` : ''}<small>${a.desc} · ${pv.toLocaleString()}/${a.n.toLocaleString()}</small><div class="wbar"><u style="width:${pct(a) * 100}%"></u></div></div>${btn}</div>`;
   }).join('');
   return `<h2>🏅 ความสำเร็จ</h2><div class="sub">ปลดล็อกแล้ว ${got}/${G.ach.length} · ได้เพชร 💎5–20 ตามความยาก พร้อมฉายาบนหัว · ⭐ ความสำเร็จเล็กๆ ได้ 💎1–3 (ไม่มีฉายา)</div>
+    ${dreamLink('achv')}
     ${todo.length ? `<div class="jobbox">🎁 รอรับรางวัล ${todo.length} รายการ รวม <b>💎${sum}</b>${B('รับทั้งหมด', { t: 'achclaim', id: 'all' }, 'primary big')}</div>` : ''}
     <div class="list">${rows}</div>`;
 }

@@ -62,6 +62,6 @@ for name, k in USE.items():
     p = cache.setdefault(k, piece(k)); x, y, w, h = J['sprites'][name]
     s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
     im.paste((0, 0, 0, 0), (x, y, x + w, y + h)); im.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)
-im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=92, method=6)
+im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)   # q80 like build_atlas.py (15 Dec)
 J['size'] = [im.width, im.height]; json.dump(J, open(os.path.join(A, 'atlas.json'), 'w'), separators=(',', ':'))
 print('atlas', im.size)

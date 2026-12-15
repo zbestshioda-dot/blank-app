@@ -201,7 +201,7 @@ function drawMisThing(e, X, Y, t) {
     ctx.font = `800 ${Math.round(TS * .5)}px sans-serif`; ctx.fillStyle = e.wait ? '#ff6b5a' : '#ffd34d'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 3;
     const s = e.wait ? '⏳' : e.ph === 1 ? '' : '!', y = py - TS * 2.05 + Math.sin(t / 220) * 3;
     if (s) { ctx.strokeText(s, px, y); ctx.fillText(s, px, y); }
-    if (e.wait) { ctx.font = `600 ${Math.round(TS * .26)}px 'Mitr',sans-serif`; ctx.fillStyle = '#fff'; ctx.strokeText('รอด้วย!', px, y - TS * .45); ctx.fillText('รอด้วย!', px, y - TS * .45); }
+    if (e.wait) { ctx.font = `600 ${Math.round(TS * .26)}px 'Kodchasan',sans-serif`; ctx.fillStyle = '#fff'; ctx.strokeText('รอด้วย!', px, y - TS * .45); ctx.fillText('รอด้วย!', px, y - TS * .45); }
   }
   ctx.restore();
 }
@@ -223,7 +223,7 @@ function drawMisGuide(X, Y, t) {
   ctx.fillStyle = tg.vague ? 'rgba(255,190,60,.9)' : 'rgba(90,170,255,.95)'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(TS * .3, 0); ctx.lineTo(-TS * .12, -TS * .18); ctx.lineTo(-TS * .04, 0); ctx.lineTo(-TS * .12, TS * .18); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  ctx.font = `700 ${Math.round(TS * .24)}px 'Mitr',sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#fff';
+  ctx.font = `700 ${Math.round(TS * .24)}px 'Kodchasan',sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#fff';
   const lx = s.rx * TS + X + Math.cos(a) * r * 1.55, ly = s.ry * TS + Y + TS * .2 + Math.sin(a) * r * .95; const txt = `${Math.round(d)} ม.`;
   ctx.strokeText(txt, lx, ly); ctx.fillText(txt, lx, ly);
 }

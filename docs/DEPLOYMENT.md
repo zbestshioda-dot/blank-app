@@ -6,7 +6,7 @@ Production คือ https://newlifetownth.fly.dev แอป Fly.io newlifetownt
 
 - .github/workflows/fly-deploy.yml ทำงานเมื่อ push เข้า main รวม merge และการแก้เฉพาะเอกสาร หรือเมื่อสั่ง workflow_dispatch มีขั้น deploy แบบ remote build และ ha=false การรันจบอาจข้าม deploy ได้ ให้ตรวจ step จริง
 - fly.toml ใช้ STORAGE=file และ volume data ที่ /data รักษา mount และข้อมูลไว้ ห้ามใช้ฐานข้อมูลจริงเพื่อทดสอบ ห้ามเปลี่ยน player data
-- Workflow เดิมมีขั้นทำลาย volume เก่าชื่อ lifetown_data และจัดการ machine ที่ไม่มี mount ก่อนปล่อยต้องตรวจผลกระทบต่อ machine และ volume จริง หากระบุไม่ได้ว่าอะไรถูกลบ ให้หยุดและรายงาน ห้ามสั่ง workflow เพื่อทดลอง
+- ก่อน deploy ตรวจว่ามีเครื่องเดียวและ volume ชื่อ data หนึ่งรายการผูกกับเครื่องนั้น หากไม่ตรงให้ตรวจสถานะ Fly ก่อนดำเนินการต่อ เอาขั้นย้ายระบบเดิมที่ลบเครื่องและ volume ออกจาก workflow แล้ว
 - backup.yml ตั้งเวลา backup เข้ารหัสทุก 6 ชั่วโมง และ restore-drill.yml ตรวจสำเนาแยกตามกำหนด ตรวจเวลา ผลสำเร็จ และอายุสำเนาจริงก่อนปล่อย ตารางเวลาอย่างเดียวไม่ยืนยันว่ากู้ได้ ห้ามนำข้อมูล backup หรือ credentials เข้า repo
 
 ## ก่อนและหลังปล่อย
