@@ -5345,3 +5345,10 @@ html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[cl
 html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):active{border-image-source:var(--bwd)!important;transform:translateY(1px)}
 /* leafy wooden window frame (tools/sheets/nlt_window_leaf.png) */
 html body.nlt:not(.x) :is(#panel:not(.phMode),#crop,#mg,#tradeWin) .sheet.sheet{border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/34px/10px stretch!important}
+/* round action buttons with empty centre (tools/sheets/nlt_round_small.png, nlt_round_big.png): icon on top, button behind */
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{--rb:url(assets/nlt/rb.webp?v=1);background:var(--ic,linear-gradient(#0000,#0000)) 50% 54%/54% 52% no-repeat,var(--rb) center/100% 100% no-repeat!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn):active,html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:active{--rb:url(assets/nlt/rb_dn.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #thumbs .round:is(:disabled,.off),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:disabled{--rb:url(assets/nlt/rb_off.webp?v=1)}
+html body.nlt #hud #actBtn#actBtn{--rb:url(assets/nlt/rbig_glow.webp?v=1);background:var(--rb) center/100% 100% no-repeat!important}
+html body.nlt #hud #actBtn#actBtn.idle{--rb:url(assets/nlt/rbig.webp?v=1)}
+html body.nlt #hud #actBtn#actBtn:active{--rb:url(assets/nlt/rbig_dn.webp?v=1)}
