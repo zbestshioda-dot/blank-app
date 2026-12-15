@@ -5353,19 +5353,19 @@ html body.nlt #hud #actBtn#actBtn{--rb:url(assets/nlt/rbig_glow.webp?v=2);backgr
 html body.nlt #hud #actBtn#actBtn.idle{--rb:url(assets/nlt/rbig.webp?v=2)}
 html body.nlt #hud #actBtn#actBtn:active{--rb:url(assets/nlt/rbig_dn.webp?v=2)}
 /* minimap + clock in the new leafy wood set */
-html body.nlt:not(.x) #hud #miniWrap#miniWrap{border-image:url(assets/nlt/window_gold.webp?v=3) 80/20px/6px stretch!important}
+html body.nlt:not(.x) #hud #miniWrap#miniWrap{border-image:url(assets/nlt/window_leaf.webp?v=1) 80/20px/6px stretch!important}
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{border-image:url(assets/nlt/title_long.webp?v=1) 26 80 fill/12px 32px/2px 10px stretch!important;padding:3px 30px!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(60,35,15,.35))}
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock *{color:#4a2a12!important;text-shadow:0 1px 0 #ffe7b080!important}
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock #cDate{color:#7a4a1c!important}
 /* HUD front in the same light leafy-wood tone as the windows (user 15 Dec) */
-html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo{border-width:12px!important;border-image:url(assets/nlt/window_gold.webp?v=3) 80 fill/22px/6px stretch!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo{border-width:12px!important;border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/22px/6px stretch!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(b,span,em,label,small,i,p):not(.chip):not(.tag):not(.chip *){color:#4a2a12!important;text-shadow:0 1px 0 #fff6!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(#jxL,#jxV){color:#7a4a1c!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.money,.money *){color:#9a5a10!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{background:#e8cf9f!important;border-color:#8a5a2b!important}
-html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine){border-style:solid!important;border-width:10px!important;border-image:url(assets/nlt/window_gold.webp?v=3) 80 fill/20px/5px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 2px 3px rgba(60,35,15,.3))}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine){border-style:solid!important;border-width:10px!important;border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/20px/5px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 2px 3px rgba(60,35,15,.3))}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine) *:not(#cardToggle,#cardToggle *){color:#4a2a12!important;text-shadow:none!important}
-html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #qList>*{background:#fdf0dc80!important;border-color:#c9955a!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #qList>*{background:#fff8e680!important;border-color:#c9955a!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{border-style:solid!important;border-width:6px 8px!important;border-image:url(assets/nlt/b_wood.webp?v=1) 24 28 fill/8px 10px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 html body.nlt:not(.farm):not(.x) #cbOn#cbOn *{color:#4a2a12!important;text-shadow:none!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card#card.v2 .sInfo :is(#jxL,#jxV):not(#meMoney):not(#meGems){color:#7a4a1c!important;text-shadow:none!important}
