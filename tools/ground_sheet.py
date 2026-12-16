@@ -1,7 +1,10 @@
-"""Cells of the pastel ground sheet (tools/sheets/ground_cozy.jpg, 1752x2336, 15 Dec): 6 bands (grass, dirt/sand, stone, wood, cliff, water) x 2 rows x 10."""
+"""Cells of the ground sheet (tools/sheets/ground_cozy.jpg, 1254x1254, 16 Dec): 4 x 4 textures, no gaps.
+row 0 grass, tuft grass, flower grass, dark grass · 1 orange dirt, red dirt, grey flagstones, red brick
+row 2 planks, cream flagstones, sand, gravel · 3 water, dark soil, mossy flagstones, grass with leaves"""
 import os
 from PIL import Image
 G = Image.open(os.path.join(os.path.dirname(__file__), 'sheets', 'ground_cozy.jpg')).convert('RGB')
-CX = [54, 220, 386, 552, 719, 885, 1051, 1217, 1383, 1549]; BY = [55, 436, 817, 1197, 1577, 1958]; RY = [0, 171]; CW = CH = 141
-def cell(band, c, r, size=96):   # inset a few px so the cell's soft border is left out
-    x, y = CX[c] + 4, BY[band] + RY[r] + 6; return G.crop((x, y, x + CW, y + CH)).resize((size, size), Image.LANCZOS)
+N = 4; C = G.width / N; IN = 8   # inset: the seams between cells stay out
+def cell(row, col, size=96):
+    x, y = round(col * C) + IN, round(row * C) + IN; s = round(C) - 2 * IN
+    return G.crop((x, y, x + s, y + s)).resize((size, size), Image.LANCZOS)

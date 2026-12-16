@@ -13,21 +13,21 @@ R = os.path.join(os.path.dirname(__file__), '..'); A = os.path.join(R, 'public',
 J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
 
 # ---- ground -------------------------------------------------------------------------------------------
-import sys; sys.path.insert(0, os.path.dirname(__file__)); from ground_sheet import cell   # 4th sheet (15 Dec, warm pastel painted); older ones in git history
+import sys; sys.path.insert(0, os.path.dirname(__file__)); from ground_sheet import cell   # 5th sheet (16 Dec, 4x4 cartoon textures); older ones in git history
 def wrap(t):   # seamless at a 96px period: edges come from the half-shifted copy, the middle stays the painting
     a = np.asarray(t).astype(float); b = np.roll(np.roll(a, 48, 0), 48, 1)
     r = np.minimum(np.arange(96), 95 - np.arange(96)) / 47.5; m = np.clip(np.minimum.outer(r, r) * 1.6, 0, 1)[..., None]
     return Image.fromarray((a * m + b * (1 - m)).astype('uint8')).convert('RGBA')
-TEX = {'g_grass': (0, 0, 0), 'g_grass3': (0, 5, 0), 'g_grass_dots': (0, 1, 0), 'g_grass_flowers': (0, 2, 1),
-       'g_cobble': (2, 0, 0), 'g_terracotta': (2, 3, 0), 'g_sidewalk': (2, 2, 0), 'g_planks': (3, 0, 0), 'g_water': (5, 0, 0), 'g_dirt': (1, 2, 1), 'g_cliff': (4, 1, 0), 'g_sand': (1, 7, 0),
-       'g_asphalt': (2, 1, 1)}   # road: the sheet has no asphalt, so soft grey flagstones (darkened below)
+TEX = {'g_grass': (0, 0), 'g_grass3': (0, 1), 'g_grass_dots': (0, 0), 'g_grass_flowers': (0, 2),   # (row, col) on the 4x4 sheet (16 Dec)
+       'g_cobble': (1, 2), 'g_terracotta': (1, 3), 'g_sidewalk': (2, 1), 'g_planks': (2, 0), 'g_water': (3, 0), 'g_dirt': (1, 0), 'g_cliff': (3, 1), 'g_sand': (2, 2),
+       'g_asphalt': (2, 3)}   # road: grey gravel (darkened below)
 if 'g_water' not in J['sprites']:   # new: a strip under the atlas
     H = im.height; big = Image.new('RGBA', (im.width, H + 98)); big.paste(im, (0, 0)); im = big; J['sprites']['g_water'] = [0, H + 1, 96, 96]
 if 'g_dirt' not in J['sprites']: J['sprites']['g_dirt'] = [98, J['sprites']['g_water'][1], 96, 96]   # 🟫 park paths + the ranch's pig yard, next to water in the strip
 if 'g_cliff' not in J['sprites']: J['sprites']['g_cliff'] = [196, J['sprites']['g_water'][1], 96, 96]   # 🪨 past the map's edge
-for k, (b, c, r) in TEX.items():
-    t = cell(b, c, r)
-    if k == 'g_asphalt': t = Image.eval(t, lambda v: int(v * .74))   # darker than pavements so the road reads
+for k, (r, c) in TEX.items():
+    t = cell(r, c)
+    if k == 'g_asphalt': t = Image.eval(t, lambda v: int(v * .8))   # darker than pavements so the road reads
     x, y, w, h = J['sprites'][k]; im.paste(wrap(t).resize((w, h), Image.LANCZOS), (x, y))
 
 # ---- plants -------------------------------------------------------------------------------------------
