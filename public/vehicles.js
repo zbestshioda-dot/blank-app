@@ -405,11 +405,7 @@ function introDone() { $('#introOv')?.remove(); $('#createBox').classList.remove
 function introPlay() {
   if (introSeen) return introDone(); introSeen = true;
   const ov = document.createElement('div'); ov.id = 'introOv';
-  ov.innerHTML = '<video src="assets/intro.mp4?v=1" playsinline preload="auto"></video><button type="button" class="ioSkip">ข้าม ⏭</button>';
-  document.body.appendChild(ov);
-  const v = ov.querySelector('video'), next = () => { if (ov.dataset.s) return; ov.dataset.s = 1; v.pause(); introWake(ov); };
-  v.onended = next; v.onerror = next; ov.querySelector('.ioSkip').onclick = next;
-  v.play().catch(() => { v.muted = true; v.play().catch(next); }); setTimeout(() => { if (!ov.dataset.s && v.readyState < 2) next(); }, 5000);
+  document.body.appendChild(ov); introWake(ov);   // 🎬 the bus-crash video was removed (16 Dec): straight to waking up in hospital
 }
 function introWake(ov) {
   const L = [['🏥', '...ติ๊ด ...ติ๊ด', 'เสียงเครื่องวัดชีพจรดังแผ่วๆ เพดานสีขาว กลิ่นยาฉุนจมูก<br>ลืมตาขึ้นมา... ที่นี่คือ<b>โรงพยาบาล</b>'],
