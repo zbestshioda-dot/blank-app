@@ -177,8 +177,18 @@ function draw(t) {
   const stillTrees = ECO || FX_LOW || townMotion.matches;
   const wind = stillTrees || myRoom ? 0 : gust();
   NAMEQ = [];
+  const fpm = P.get(myId); let meDone = false;
+  // 👀 dynamic depth: a building / tree / tall prop drawn after me (in front) that covers me fades so I stay visible
+  const fadeIf = (e, name, cx, by, sc = 1) => {
+    const s = meDone && fpm && atlas?.sprites?.[name]; if (!s) { e._fa = 1; return; }
+    const w = s[2] / atlas.tile * sc, h = s[3] / atlas.tile * sc;
+    const hit = h > 1.8 && Math.abs(fpm.x - cx) < w * .42 && fpm.y < by - .15 && fpm.y > by - h + .3;
+    e._fa = (e._fa ?? 1) + ((hit ? .42 : 1) - (e._fa ?? 1)) * .18; if (e._fa < .99) ctx.globalAlpha = e._fa;
+  };
   try {
   for (const [, k, e] of ents) {
+    if (ctx.globalAlpha !== 1) ctx.globalAlpha = 1;
+    if (k === 0) { const sp = homeSprite(e); if (sp) fadeIf(e, sp, e.x + e.w / 2, e.y + e.h + .02); } else if (k === 1 && e.s) fadeIf(e, e.s, e.x, e.y - (e.z || 0), e.sc || 1); else if (k === 2) fadeIf(e, e[2], e[0] + .5, e[1] + 1.05);
     if (k === 0) drawBuildingSprite(e, X, Y);
     else if (k === 1 && e.s === 'trafficlight') drawTL(e, X, Y);
     else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
@@ -209,9 +219,9 @@ function draw(t) {
     else if (k === 18) drawFair(e, X, Y, t);
     else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else if (e.fx === 'ghq') drawHQ(e.h, X, Y); else if (e.fx === 'hqzone') drawHQZone(X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
-    else if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t);   // 🏠 decorating: other people step out of the picture
+    else { if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t); if (e.id === myId) meDone = true; }   // 🏠 decorating: other people step out of the picture
   }
-  } finally { const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
+  } finally { ctx.globalAlpha = 1; const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) drawYardLocks(A, X, Y, t);

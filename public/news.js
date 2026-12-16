@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-16depthfade', d: '16 ธ.ค.', items: ['👀 เดินไปหลังตึก ต้นไม้ หรือของชิ้นใหญ่ ของจะค่อยๆ จางลง มองเห็นตัวเองตลอด'] },
   { v: '2026-12-16imgslim', d: '16 ธ.ค.', items: ['⚡ ภาพผีในบ้านผีสิง ผีเร่ร่อน รถเมล์ผี และแผงตลาดนัด ไฟล์เล็กลงราว 1 ใน 3 โหลดเร็วขึ้น ภาพเหมือนเดิม'] },
   { v: '2026-12-16beg-apps', d: '16 ธ.ค.', items: ['🗑️ วิ่งเก็บขยะ (ขอทาน): แก้บางรอบเกมค้างตั้งแต่เริ่ม ผลขึ้นติดลบ', '📱 จัดแอปในมือถือ: ลากข้ามหน้าได้แล้ว (ลากไปชนขอบจอ = ไปหน้าถัดไป) ใช้เมาส์บนคอมได้ด้วย ลำดับไม่หายแล้ว'] },
   { v: '2026-12-16payoff', d: '16 ธ.ค.', items: ['💎 ปิดระบบเติมเงินชั่วคราว (รายการที่จ่ายไปแล้วยังได้ของครบตามปกติ)'] },
