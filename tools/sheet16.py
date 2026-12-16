@@ -3,7 +3,7 @@ import json, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-GRID = {'buildings16.webp', 'plants.webp'}
+GRID = {'buildings16.webp', 'plants.webp', 'nature2.webp', 'fences.webp'}
 R = os.path.join(os.path.dirname(__file__), '..'); A = os.path.join(R, 'public', 'assets')
 def pieces(name, want=16):
     S = Image.open(os.path.join(R, 'tools', 'sheets', name)).convert('RGBA'); a = np.asarray(S)
