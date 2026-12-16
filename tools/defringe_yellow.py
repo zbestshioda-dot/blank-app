@@ -10,4 +10,6 @@ yel = (r > 150) & (g > 130) & (b < 140) & (r - b > 70) & (np.abs(r - g) < 70)
 for _ in range(3):   # peel the glow from the outside in
     kill = yel & ndimage.binary_dilation(clear, iterations=2) & near; clear = clear | kill
 a[clear, 3] = 0; a[..., 3] = np.minimum(a[..., 3], (ndimage.binary_erosion(a[..., 3] > 40, iterations=1) * 255).astype(np.uint8))
+lab, n = ndimage.label(a[..., 3] > 40); sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+a[np.isin(lab, np.where(sz < 400)[0] + 1), 3] = 0   # stray specks (red / yellow dots the AI leaves)
 Image.fromarray(a).save(sys.argv[2], 'WEBP', quality=90, method=6); print('saved', sys.argv[2])
