@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-16fences', d: '16 ธ.ค.', items: ['🪵 รั้วไม้ กำแพงหิน รั้วเหล็ก และประตูรั้ว ภาพใหม่ทั้งเมือง เข้าชุดกับพื้นใหม่'] },
   { v: '2026-12-16ground5', d: '16 ธ.ค.', items: ['🌱 พื้นทั้งเมืองเปลี่ยนชุดใหม่: หญ้า ดิน ทราย หินปูทาง อิฐ ไม้ น้ำ', '🛣️ ถนนเป็นกรวดสีเทา', '🌿 ขอบหญ้า ตลิ่ง มุมสนาม ทำใหม่ให้เข้าชุด'] },
   { v: '2026-12-15noripetoast', d: '15 ธ.ค.', items: ['🌾 เอาแจ้งเตือน "ผักโตแล้ว" ออก ไม่เด้งรบกวนระหว่างเล่น'] },
   { v: '2026-12-15pastelground', d: '15 ธ.ค.', items: ['🎨 พื้นทั้งเมืองเปลี่ยนเป็นลายวาดสีพาสเทลอบอุ่น: หญ้า ทราย ดิน หินปูทาง ไม้ น้ำ', '🛣️ ถนนเป็นหินปูทางสีเทานุ่ม เข้ากับเมืองใหม่', '🌿 ขอบหญ้า ตลิ่งน้ำ มุมสนาม วาดใหม่ให้เข้าชุด'] },
