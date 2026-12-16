@@ -64,18 +64,20 @@ addEventListener('touchmove', e => { if (hamDrag) e.preventDefault(); }, { passi
 function hamDragInit(el, key = 'lt_ham2') {   // also the 📱 phone home screen (its own key)
   el.onpointerdown = e => {
     const btn = e.target.closest('button[data-n]'); if (!btn) return;
+    const root = el.closest('.phPages') || el; let flipT = 0;   // 📱 the phone's pages: drop on any page, held at the edge = next page
     const x0 = e.clientX, y0 = e.clientY, sc = el.scrollTop, t = setTimeout(() => { hamDrag = { btn }; btn.classList.add('drag'); navigator.vibrate?.(20); }, 350);
     const move = ev => {
       if (!hamDrag) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8 || el.scrollTop !== sc) clearTimeout(t); return; }
       ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('button[data-n]');
-      if (o && o !== btn && el.contains(o)) { const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn); }
+      if (o && o !== btn && root.contains(o)) { const r = o.getBoundingClientRect(); ev.clientX > r.left + r.width / 2 ? o.after(btn) : o.before(btn); }
+      if (root !== el && Date.now() - flipT > 700) { const r = root.getBoundingClientRect(), d = ev.clientX < r.left + 28 ? -1 : ev.clientX > r.right - 28 ? 1 : 0; if (d) { flipT = Date.now(); phGo(root, Math.round(root.scrollLeft / root.clientWidth) + d); } }
       btn.style.transform = ''; const b = btn.getBoundingClientRect();   // the icon rides under the finger, like a real phone
       btn.style.transform = `translate(${ev.clientX - b.left - b.width / 2}px,${ev.clientY - b.top - b.height / 2}px) scale(1.15)`;
     };
     const up = () => {
       clearTimeout(t); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       if (!hamDrag) return; hamDrag.btn.classList.remove('drag'); hamDrag.btn.style.transform = ''; hamDrag = null; hamDragged = Date.now();
-      try { localStorage.setItem(key, JSON.stringify([...el.querySelectorAll('button[data-n]')].map(c => c.dataset.n))); } catch { }
+      try { localStorage.setItem(key, JSON.stringify([...root.querySelectorAll('button[data-n]')].map(c => c.dataset.n))); } catch { }
     };
     addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
@@ -151,7 +153,7 @@ document.addEventListener('wheel', e => {
 document.addEventListener('click', e => { const d = e.target.closest?.('.phDots i'); if (!d) return; const el = d.closest('.phScr')?.querySelector('.phPages'); if (el) phGo(el, [...d.parentNode.children].indexOf(d)); });
 let phDrag = null;
 document.addEventListener('pointerdown', e => { const el = e.pointerType === 'mouse' && e.target.closest?.('.phPages'); phDrag = el ? { el, x: e.clientX, sl: el.scrollLeft, mv: 0 } : null; });
-document.addEventListener('pointermove', e => { if (!phDrag || !(e.buttons & 1)) return; const dx = e.clientX - phDrag.x; if (Math.abs(dx) > 8) { phDrag.mv = 1; phDrag.el.style.scrollSnapType = 'none'; phDrag.el.scrollLeft = phDrag.sl - dx; } });
+document.addEventListener('pointermove', e => { if (!phDrag || !(e.buttons & 1) || hamDrag) return; const dx = e.clientX - phDrag.x; if (Math.abs(dx) > 8) { phDrag.mv = 1; phDrag.el.style.scrollSnapType = 'none'; phDrag.el.scrollLeft = phDrag.sl - dx; } });
 document.addEventListener('pointerup', e => { if (!phDrag) return; const { el, x, mv } = phDrag; phDrag = null; if (!mv) return; el.style.scrollSnapType = ''; const dx = e.clientX - x; phGo(el, phPg + (dx < -40 ? 1 : dx > 40 ? -1 : 0)); addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); });
 document.addEventListener('scroll', e => { const el = e.target; if (!el.classList?.contains('phPages')) return; phPg = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); el.parentNode.querySelectorAll('.phDots i').forEach((d, i) => d.classList.toggle('on', i === phPg)); }, true);
 // 🔍 phone app search: all pages become one grid of the apps whose name matches
