@@ -118,7 +118,7 @@ function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
   for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) {
     const k = j * N + i; if (!near[k] || (kind[k] === 1 && !tn[k])) continue;
     const x0 = Math.floor((i - 2) * U), y0 = Math.floor((j - 2) * U), w = Math.min(c.width, Math.ceil((i - 1) * U)) - x0, h = Math.min(c.height, Math.ceil((j - 1) * U)) - y0; if (w <= 0 || h <= 0) continue;
-    const ck = (onlySand ? 'P' : 'S') + (ox + i) + ',' + (oy + j), hit = pcGet(ck);
+    const ck = (onlySand ? 'P' : 'S') + (ox + i) + ',' + (oy + j), hit = pcGet(ck) || pcPre(ck, ox + i, oy + j, w, h);
     if (hit) { cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.drawImage(hit, x0, y0); cg.restore(); continue; }
     const bot = {}, lay = (n, name) => { const g = tileBuf(n, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(DPR, 0, 0, DPR, -x0, -y0); ctx = g; tex(name, ox + i, oy + j, (i - 2) * TS, (j - 2) * TS); ctx = keep; return g; };
     const getBot = nm => bot[nm] || (bot[nm] = lay(1 + Object.keys(bot).length, nm).getImageData(0, 0, w, h).data);
@@ -151,12 +151,43 @@ function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
 }
 // 🗃️ a finished tile of a pass is kept (it never changes with the sun), so re-baking a ground piece for a new sun angle
 // only copies it: the per-pixel work runs once per tile per zoom. Oldest dropped past ~16 MB (a few screens of shore).
-const PCACHE = new Map(); let pcKey = '';
+const PCACHE = new Map(); let pcKey = '', PCOLLECT = null;
 function pcGet(k) { const z = TS + 'x' + DPR; if (z !== pcKey) { pcKey = z; PCACHE.clear(); } const v = PCACHE.get(k); if (v) { PCACHE.delete(k); PCACHE.set(k, v); } return v; }
 function pcPut(k, src, w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0, w, h, 0, 0, w, h); PCACHE.set(k, c);
+  if (PCOLLECT) { const d = document.createElement('canvas'); d.width = w; d.height = h; d.getContext('2d').drawImage(c, 0, 0); PCOLLECT.set(k, d); }
   if (PCACHE.size > Math.max(120, 16e6 / (4 * w * h))) { const o = PCACHE.keys().next().value, oc = PCACHE.get(o); PCACHE.delete(o); oc.width = oc.height = 0; }
   return c;
+}
+// 🧊 phones: the curved shore / path tiles come pre-baked (tools/bake_curves.js -> assets/gcurve/<n>.webp + gcurve.json), so walking
+// into a new place only copies them instead of the per-pixel blend (25-75 ms a ground piece on a fast PC, far more on a phone).
+// Each tile carries a fingerprint of the ground round it: if the map changed there, it is blended live as before.
+let GCP;   // undefined = not asked yet · null = none · { u, n, k: { key: [sheet, slot, sig] }, img: [] }
+const GC_R = 3;
+function gcSig(x, y) { let h = 2166136261; for (let b = -GC_R; b <= GC_R; b++) for (let a = -GC_R; a <= GC_R; a++) { const s = String(gAt(Math.max(0, Math.min(G.map.w - 1, x + a)), Math.max(0, Math.min(G.map.h - 1, y + b)))) + (inTXA(x + a, y + b) ? '!' : ''); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 124; h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function pcPre(k, x, y, w, h) {
+  if (!HALF_ATLAS || PCOLLECT || SNOW) return null;
+  if (GCP === undefined) { GCP = null; fetch(`assets/gcurve.json?v=${AV}`).then(r => r.ok ? r.json() : null).then(j => { if (j) GCP = { ...j, img: [] }; }).catch(() => { }); return null; }
+  const e = GCP?.k[k]; if (!e) return null;
+  let im = GCP.img[e[0]];
+  if (!GCP.gc) GCP.gc = setInterval(() => { const t = performance.now(); GCP.img.forEach((m, i) => { if (m && m.ok && t - m.used > 20e3) { m.src = ''; GCP.img[i] = null; } }); }, 10e3);   // a sheet not used for 20 s goes (its tiles stay in the piece cache)
+  if (!im) { im = GCP.img[e[0]] = new Image(); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => { im.ok = 1; }, () => { im.ok = 1; }); im.src = `assets/gcurve/${e[0]}.webp?v=${AV}`; }
+  im.used = performance.now(); if (!im.ok || e[2] !== gcSig(x, y)) return null;
+  const u = GCP.u, c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(im, (e[1] % GCP.n) * u, Math.floor(e[1] / GCP.n) * u, u, u, 0, 0, w, h); PCACHE.set(k, c); return c;
+}
+// 🧪 tools/bake_curves.js: blend every curved tile of every outdoor place at a phone's size and hand back the sheets
+function gcBake(u = 96, n = 8) {
+  const o = [TS, DPR, DPR_LOW, drawArea], got = new Map(); TS = u / 2; DPR = 2; DPR_LOW = false; PCOLLECT = got; PCACHE.clear(); pcKey = TS + 'x' + DPR; clearGroundCache();
+  try { for (const A of G.areas) { if (A.kind === 'room') continue; drawArea = A; for (let cy = Math.floor(A.y / GCH); cy < Math.ceil((A.y + A.h) / GCH); cy++) for (let cx = Math.floor(A.x / GCH); cx < Math.ceil((A.x + A.w) / GCH); cx++) { gBuilt = 0; groundChunk(A, cx, cy); } } }
+  finally { PCOLLECT = null; [TS, DPR, DPR_LOW, drawArea] = o; PCACHE.clear(); pcKey = ''; clearGroundCache(); }
+  const keys = [...got.keys()], per = n * n, k = {}, sheets = [];
+  for (let s = 0; s * per < keys.length; s++) {
+    const part = keys.slice(s * per, (s + 1) * per), rows = Math.ceil(part.length / n), c = document.createElement('canvas'); c.width = n * u; c.height = rows * u; const g = c.getContext('2d');
+    part.forEach((key, i) => { const m = key.match(/(-?\d+),(-?\d+)$/); g.drawImage(got.get(key), (i % n) * u, Math.floor(i / n) * u, u, u); k[key] = [s, i, gcSig(+m[1], +m[2])]; });
+    sheets.push(c.toDataURL('image/webp', .9));
+  }
+  return { json: { u, n, k }, sheets };
 }
 // tile-sized scratch canvases for the passes above (n = which one)
 const TBUF = [];
@@ -188,7 +219,7 @@ function coastPass(A, tx0, ty0, c) {
   for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) {   // only tiles the shore line runs through (open water is already painted, dry land needs nothing)
     const k = j * N + i; if (hard[k] || !W[k] && B[k] < .001 || B[k] > .999 || W[k] && !lk[k]) continue;
     const x0 = Math.floor((i - 2) * U), y0 = Math.floor((j - 2) * U), w = Math.min(c.width, Math.ceil((i - 1) * U)) - x0, h = Math.min(c.height, Math.ceil((j - 1) * U)) - y0; if (w <= 0 || h <= 0) continue;
-    const ck = 'C' + A.id + ':' + (ox + i) + ',' + (oy + j), hit = pcGet(ck);
+    const ck = 'C' + A.id + ':' + (ox + i) + ',' + (oy + j), hit = pcGet(ck) || pcPre(ck, ox + i, oy + j, w, h);
     if (hit) { cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.drawImage(hit, x0, y0); cg.restore(); continue; }
     const g = tileBuf(0, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(DPR, 0, 0, DPR, -x0, -y0);
     ctx = g; waterPaint(A, ox + i - 1, oy + j - 1, ox + i + 2, oy + j + 2, (i - 3) * TS, (j - 3) * TS); ctx = keep;

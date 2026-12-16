@@ -16109,4 +16109,4 @@ Object.assign(window.LT_EN, {
   "({}/3 รายการ)": "({0}/3 items)",
   "สะสมตราชาวเมืองครบ {} วันแล้ว ดูสมุดได้ในหน้ารางวัล": "You have stamps for {0} days! See your town passport in Rewards."
 });
-Object.assign(window.LT_EN, {"เยี่ยมบ้าน":"Home visit","ชีวิตเชฟ":"Chef","คลิป":"Clip","ลิงก์ทั่วไป":"General link","ผู้สมัครแยกตามคลิป":"Signups by clip"});
+Object.assign(window.LT_EN, {"เยี่ยมบ้าน":"Home visit","ชีวิตเชฟ":"Chef","คลิป":"Clip","ลิงก์ทั่วไป":"General link","ผู้สมัครแยกตามคลิป":"Signups by clip","มิ้นท์ชอบนอน":"MintSleepy"});
