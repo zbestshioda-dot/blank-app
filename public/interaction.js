@@ -18,7 +18,7 @@ function drawTox(n, X, Y, t) {
 function findNear() {
   const m = P.get(myId); if (!m || !G || me?.down) return null;
   const here = areaOf(m.x, m.y)?.id;
-  if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `🔥 คอมโบ ${gymBeat.n} · เร็ว x2` : gymBeat.n >= 1 ? `⚡ ${gymBeat.n} · เร็ว x1.5` : 'กดตามจังหวะ = เร็วขึ้น!', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
+  if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `x2 🔥${gymBeat.n}` : gymBeat.n >= 1 ? `x1.5 ⚡${gymBeat.n}` : 'กดตามจังหวะ', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
   { const c = me?.mis?.cur; if (c?.k === 'twist' && c.tw) return { id: 'mistw', type: 'mistw', icon: '🔀', label: 'เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก', x: m.x, y: m.y }; }
   if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => (s.type === 'door' || s.type === 'gate') && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)${(BIGJ.n || 0) < 2 ? ' · ต้องมีคนช่วย 2 คนขึ้นไป' : ''}`, x: BIGJ.x, y: BIGJ.y };
@@ -134,7 +134,7 @@ function onAction() {
   if (near.type === 'gymbeat') {   // on the beat (±170 ms of the 800 ms pulse): a hit, the combo grows; off the beat: the combo resets
     const ph = performance.now() % 800, hit = Math.min(ph, 800 - ph) < 170;
     if (!hit) { gymBeat.n = 0; FX.play('click'); return; }
-    gymBeat.n++; FX.play(gymBeat.n % 10 ? 'ding' : 'levelup'); if (navigator.vibrate) navigator.vibrate(15); if (!(gymBeat.n % 10)) toast(`💪 ตรงจังหวะ ${gymBeat.n} ครั้งติด! เยี่ยมมาก`, '💪');
+    gymBeat.n++; FX.play(gymBeat.n % 10 ? 'ding' : 'levelup'); { const pm = P.get(myId); if (pm) FX.float(pm.x, pm.y - 1.6, (gymBeat.n >= 10 ? 'x2 🔥' : 'x1.5 ⚡') + gymBeat.n, gymBeat.n >= 10 ? '#ff9a3c' : '#ffe28a', .5); } if (navigator.vibrate) navigator.vibrate(15); if (!(gymBeat.n % 10)) toast(`💪 ตรงจังหวะ ${gymBeat.n} ครั้งติด! เยี่ยมมาก`, '💪');
     return send({ t: 'gymbeat' });
   }
   if (near.type === 'misboost') { if (t < actCd || $('#miniG')) return; actCd = t + 800; FX.play('click'); return send({ t: 'mission', op: 'mini0' }); }

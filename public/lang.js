@@ -110,7 +110,7 @@
     'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)': 'Buy your first food or item (convenience store)', 'ตั้งชื่อไข่สัตว์เลี้ยง (ปลดล็อกหลังขายปลาครั้งแรก)': 'Name your pet egg (unlocks after your first fish sale)',
     'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)': 'Apply for your first job with the tool you bought (tap to walk to the staff)',
     'เลือกอาชีพ: ซื้ออุปกรณ์อาชีพที่อยากทำ 1 ชิ้น ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (300 LC · รอกเบ็ดไม่นับ)': 'Pick a job: buy 1 job tool at 🛠️ Pieak\'s Tool Shop (300 LC · fishing reels don\'t count)',
-    'กดตามจังหวะ = เร็วขึ้น!': 'Tap on the beat = faster!',
+    'กดตามจังหวะ': 'Tap on the beat',
     'ภารกิจมือใหม่': 'Starter quests', 'ดูทั้งหมด': 'See all',
   };
   // texts that contain numbers etc.

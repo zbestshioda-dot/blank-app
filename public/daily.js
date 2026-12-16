@@ -1029,7 +1029,7 @@ const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\{n
 const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 // 🛏️ lying down in bed: the screen slowly goes dark for a moment, then wakes back up (like really falling asleep)
 function sleepFade() {
-  if (document.getElementById('sleepFade')) return;
+  if (document.getElementById('sleepFade') || myRoom?.rk === 'hospital') return;   // hospital bed: stay awake to accept the doctor's offer
   const d = document.createElement('div'); d.id = 'sleepFade'; d.innerHTML = '<span>💤 Zzz…</span>';
   document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
 }
