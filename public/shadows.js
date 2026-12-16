@@ -163,12 +163,13 @@ function drawSmoke(X, Y, t) {
 let SUNV = { t: -1e9 };
 function sunVec() {
   const n = performance.now(); if (n - SUNV.t < 1000) return SUNV;
-  const h = hourNow(), off = clamp((h - 12) / 6, -1.2, 1.2), day = drawArea?.kind === 'room' ? 0 : clamp(1 - nightAt(h) / .55, 0, 1);
+  const h = hourNow(), off = clamp((h - 12) / 6, -1.2, 1.2), day = clamp(1 - nightAt(h) / .55, 0, 1);
   return SUNV = { t: n, k: .45 - off * .75, d: .32 + Math.abs(off) * .28, day, gold: clamp(1 - Math.abs(h - 16.9) / 1.5, 0, 1) };
 }
 // a person's long shadow on the ground, leaning away from the sun like the trees' and buildings' (a stretched soft blob)
 function sunShadow(px, py, H, w) {
-  const v = sunVec(); if (v.day < .05 || FX_LOW) return;
+  if (FX_LOW || drawArea?.kind === 'room') return;
+  const v = sunVec(); if (v.day < .05) return;
   const L = H * Math.hypot(v.k, v.d) * (1 + v.gold * .7), a = Math.atan2(v.d, v.k);
   ctx.save(); ctx.translate(px, py); ctx.rotate(a); softShadow(L * .45, 0, L * .55, Math.max(w, TS * .2) * .9, .26 * v.day); ctx.restore();
 }

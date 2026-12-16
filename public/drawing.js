@@ -29,6 +29,14 @@ function townStep(x, y, night, wet) {
   }
   ctx.restore();
 }
+// Blend twilight into the existing night tint without another full-screen pass.
+function townTint(dark, hour) {
+  const warmth = Math.max(0, 1 - dark / .48);
+  const r = 8 + Math.round((hour < 12 ? 174 : 240) * warmth);
+  const g = 12 + Math.round((hour < 12 ? 144 : 112) * warmth);
+  const b = 48 + Math.round((hour < 12 ? 152 : 46) * warmth);
+  return `rgba(${r},${g},${b},${(dark * .8).toFixed(3)})`;
+}
 function draw(t) {
   if (PF.on) { PF.n++; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); PF.last = performance.now(); }
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
@@ -287,13 +295,20 @@ function draw(t) {
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
-  if (NOFX) { if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${(dark * .8).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); if (!myRoom) drawLights(X, Y, dark); } }   // night: one flat tint + lamp glows back on (cached glow pictures, user 14 Dec)
+  if (NOFX) {
+    if (dark > .01) {
+      const twilight = A?.id === 'town' && !myRoom && !FX_LOW && wd?.ev?.id !== 'rain' && dark < .48;
+      ctx.fillStyle = twilight ? townTint(dark, hourNow()) : `rgba(8,12,48,${(dark * .8).toFixed(3)})`;
+      ctx.fillRect(0, 0, VW, VH);
+      if (!myRoom) drawLights(X, Y, dark, wind);
+    }
+  }
   else {
   if (!myRoom && drawArea?.id === 'town') { drawSmoke(X, Y, t); drawClouds(X, Y, night); }
   if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
   else if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('sky');
-  if (dark > 0.01 && !myRoom) drawLights(X, Y, dark);
+  if (dark > 0.01 && !myRoom) drawLights(X, Y, dark, wind);
   }
   pfm('lights');
   if (!myRoom) drawZTint(t);

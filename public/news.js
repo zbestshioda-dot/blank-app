@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-16townlights', d: '16 ธ.ค.', items: ['🌇 ปรับโทนแสงเช้าเย็น ไฟบ้านค่อย ๆ เปลี่ยน และแก้เงาแดดในห้อง', '✨ สายไฟลานเมืองไหวตามลม หยุดไหวเมื่อประหยัดแบตหรือลดการเคลื่อนไหว'] },
   { v: '2026-12-16motion', d: '16 ธ.ค.', items: ['🚗 ปรับให้เห็นเพื่อนเดินและขับรถต่อเนื่องขึ้นระหว่างรอข้อมูลตำแหน่ง'] },
   { v: '2026-12-16pace', d: '16 ธ.ค.', items: ['🎞️ ปรับจังหวะเฟรมให้ตรงกับที่เลือก 30 หรือ 60 FPS บนจอรีเฟรชสูง', '🚗 ขับรถผ่านแล้วข้ามภาพที่ยังรอโหลด และทยอยคืนหน่วยความจำเมื่อย่อหน้าจอ'] },
   { v: '2026-12-16depthfade', d: '16 ธ.ค.', items: ['👀 เดินไปหลังตึก ต้นไม้ หรือของชิ้นใหญ่ ของจะค่อยๆ จางลง มองเห็นตัวเองตลอด'] },
