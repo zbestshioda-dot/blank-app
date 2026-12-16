@@ -14,7 +14,7 @@ const fn = src.slice(i0, i + 1);
   const out = await p.evaluate(async ([fn, img, j]) => {
     eval(fn + ';window.__s=snowAtlas');
     const im = new Image(); await new Promise(r => { im.onload = r; im.src = img; });
-    return window.__s(im, j).toDataURL('image/webp', 0.8);
+    return window.__s(im, j).toDataURL('image/webp', 0.92);
   }, [fn, img, j]);
   fs.writeFileSync(path.join(A, 'atlas_snow.webp'), Buffer.from(out.split(',')[1], 'base64'));
   console.log('atlas_snow.webp', fs.statSync(path.join(A, 'atlas_snow.webp')).size, 'bytes'); await b.close();
