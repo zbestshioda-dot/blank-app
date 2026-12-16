@@ -99,7 +99,18 @@ function handle(m) {
       break;
     }
     case 'ball': fbMsg(m); break;
-    case 'ps': for (const [id, x, y, f] of m.p) { const s = P.get(id); if (s && id !== myId) { if (Math.hypot(x - s.x, y - s.y) > 4) { s.rx = x; s.ry = y; } s.x = x; s.y = y; s.f = f; } } break;
+    case 'ps':
+      for (const [id, x, y, f] of m.p) {
+        const s = P.get(id);
+        if (!s || id === myId) continue;
+        if (Math.hypot(x - s.x, y - s.y) > 4) {
+          s.rx = x; s.ry = y; s.moveLeft = 0;
+        } else if (x !== s.x || y !== s.y) {
+          s.moveLeft = .125;   // 100 ms server tick plus a small allowance for jitter
+        }
+        s.x = x; s.y = y; s.f = f;
+      }
+      break;
     case 'whl': { const o = P.get(m.id); if (o) { o.whlT = performance.now() + 1400; if (Math.hypot(o.x - (P.get(myId)?.x || 0), o.y - (P.get(myId)?.y || 0)) < 12) FX.play('rev'); } break; }
     case 'jg': jgOpen(m.k, m.seed); break;
     case 'caught': FX.play('levelup'); { const s0 = P.get(myId); if (s0) { FX.burst(s0.x, s0.y - .6, '#ff4a4a', 18); FX.float(s0.x, s0.y - 1, '🚓 จับได้!', '#ffe14d', .6); } } break;

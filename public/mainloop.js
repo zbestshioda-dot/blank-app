@@ -109,7 +109,20 @@ function frame(t) {
     const sig = m.x.toFixed(2) + ',' + m.y.toFixed(2);
     if (sendT > 0.066 && sig !== lastSent) { sendT = 0; lastSent = sig; send({ t: 'p', x: +m.x.toFixed(2), y: +m.y.toFixed(2), f: m.f, fx: fixId }); }
   }
-  { const k = 1 - Math.exp(-dt * 10); for (const p of P.values()) if (p.id !== myId) { const ddx = p.x - p.rx, ddy = p.y - p.ry; if (Math.abs(ddx) + Math.abs(ddy) > 6) { p.rx = p.x; p.ry = p.y; } else { p.rx += ddx * k; p.ry += ddy * k; if (Math.abs(ddx) + Math.abs(ddy) > .02) liveT = performance.now(); } } }
+  // Move at constant speed between remote updates, stopping at the last confirmed position.
+  for (const p of P.values()) if (p.id !== myId) {
+    const dx = p.x - p.rx, dy = p.y - p.ry;
+    if (!dx && !dy) continue;
+    const gap = Math.abs(dx) + Math.abs(dy);
+    if (gap > 6 || !(p.moveLeft > dt)) {
+      p.rx = p.x; p.ry = p.y; p.moveLeft = 0;
+    } else {
+      const k = dt / p.moveLeft;
+      p.rx += dx * k; p.ry += dy * k;
+      p.moveLeft -= dt;
+    }
+    if (gap > .02) liveT = t;
+  }
   stepPets(dt); stepFight(dt);
 
   near = findNear();
