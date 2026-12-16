@@ -62,7 +62,7 @@ const hcSend = (a, why) => { if (a.hgI != null || UITEST) return;   // 🏚️ n
 const PUSH = require('./push');
 let vapidKeys = null;
 const PAY = require('./pay'), BEAM = require('./beam'), PADDLE = require('./paddle');   // Beam: only checks old open orders now
-const payOn = () => PAY.ON || PADDLE.ON;
+const payOn = () => !MONEY.PAY_PAUSED && (PAY.ON || PADDLE.ON);   // 💎 paused: see server/money.js
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -9617,7 +9617,7 @@ let payOrders = {};   // ref -> { ref, l, n, pack, gems, thb, m, t, st: new|paid
 const PAY_OPEN = 6;   // at most this many unpaid orders per player in 15 minutes
 const PAY_TTL = 24 * 3600e3;
 function payMine(a) { const l = lk(a); return Object.values(payOrders).filter(o => o.l === l && o.st !== 'exp').sort((x, y) => y.t - x.t).slice(0, 10).map(o => ({ ref: o.ref, pack: o.pack, gems: o.gems, bonus: o.bonus || 0, thb: o.thb, m: o.m, t: o.t, st: o.st, why: o.st === 'review' ? o.why || '' : '', ...(o.st === 'new' && o.m === 'slip' ? { qr: PAY.promptPayQR(o.thb) } : {}), ...(o.st === 'new' && o.m !== 'slip' && o.url ? { url: o.url } : {}) })); }
-const payMethods = () => ({ ...(PAY.ON ? { slip: 1 } : {}), ...(PADDLE.ON ? { paddle: 1 } : {}) });
+const payMethods = () => MONEY.payMethodsOf(PAY.ON, PADDLE.ON);
 function payView(a) {
   return { t: 'pay', on: payOn() ? 1 : 0, sb: PADDLE.ON && PADDLE.SANDBOX ? 1 : 0, packs: PAY.PACKS, first: a.paidG ? 0 : 1, bonus: PAY.FIRST_BONUS, methods: payMethods(), banks: {}, my: payMine(a), gems: a.gems || 0,
     vipT: a.vipT || 0, stBuy: a.stBuy ? 1 : 0, tpOn: passOn() ? 1 : 0, prem: passCanBuy(a) ? 0 : 1, pLate: passLate() ? 1 : 0, hasAngel: (a.outfits || []).includes('angel') ? 1 : 0, paid: a.paidThb || 0, vip: VIP.TIERS, vm: { ...VIP.monthOf(a, now()), need: VIP.MONTH.map(x => x && x.thb), gems: VIP.MONTH.map(x => x && x.gems) }, rnD: VIP.RENEW_DAYS, rnG: VIP.RENEW_GEMS, to: PAY.NAME, pp: PAY.ppShow() };

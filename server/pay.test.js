@@ -26,7 +26,7 @@ const mock = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d)
 let srv = null, log = '';
 async function boot(shift) {
   srvClock = () => Date.now() + shift; log = '';
-  srv = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, env: { ...process.env, FLY_APP_NAME: '', DATABASE_URL: '', PORT, DATA_DIR: DIR, ADMINS: 'adm1',
+  srv = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, env: { ...process.env, FLY_APP_NAME: '', DATABASE_URL: '', PORT, DATA_DIR: DIR, ADMINS: 'adm1', PAY_PAUSED: '0',
     TEST_CLOCK_SHIFT: String(shift), SLIP2GO_SECRET: 'test', SLIP2GO_API: `http://localhost:${MOCK}`, PROMPTPAY_ID: '0812345678', PAY_NAME: 'ทดสอบ', SLIP_RECEIVER: 'ร้านทดสอบ', PADDLE_API_KEY: 'k1', PADDLE_CLIENT_TOKEN: 'test_t1', PADDLE_API: `http://localhost:${MOCK}` }, stdio: ['ignore', 'pipe', 'pipe'] });
   srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
   for (let i = 0; i < 80 && !/running on/.test(log); i++) await sleep(250);

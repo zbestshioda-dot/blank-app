@@ -16,4 +16,7 @@ function takeCard(a, amount) {
 }
 // 🏴 gang pay bonuses (house level + turf + BBQ party + HQ buff) stack up to a cap, so a gang never out-earns solo players by too much
 const gangBonus = (parts, max = .25) => Math.min(max, parts.reduce((s, x) => s + (+x || 0), 0));
-module.exports = { take, takeCard, gangBonus };
+// 💎 real-money top-up paused (user-set 16 Dec): no new orders; orders already open still finish (slip check, Paddle poll)
+const PAY_PAUSED = process.env.PAY_PAUSED !== '0';   // PAY_PAUSED=0 turns it back on (pay.test.js does)
+const payMethodsOf = (slip, paddle) => PAY_PAUSED ? {} : { ...(slip ? { slip: 1 } : {}), ...(paddle ? { paddle: 1 } : {}) };
+module.exports = { take, takeCard, gangBonus, PAY_PAUSED, payMethodsOf };
