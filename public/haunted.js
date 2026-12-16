@@ -3,11 +3,11 @@
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part haunted.js` line, inside game.js's wrapper)
 // 🏚️ บ้านผีสิง (server: hgTick, rules in server/haunt.js): the team's state, the dark with flashlights, the ghosts, things on the floor, the candles
 let HGV = null, HGL = null;
-const HG_IMG = {}; for (const k of ['krasue', 'pop', 'nang', 'kuman', 'pret']) { const i = new Image(); i.src = `assets/haunt_${k}.png?v=1`; HG_IMG[k] = i; }   // painted ghosts (1 row x 3 frames) when they exist, else the town ghost tinted
+const HG_IMG = {}; for (const k of ['krasue', 'pop', 'nang', 'kuman', 'pret']) { const i = new Image(); i.src = `assets/haunt_${k}.webp?v=1`; HG_IMG[k] = i; }   // painted ghosts (1 row x 3 frames) when they exist, else the town ghost tinted
 const HG_LOOK = { krasue: ['hue-rotate(-60deg) saturate(3)', 1], pop: ['grayscale(1) brightness(.7)', 1.05], nang: ['hue-rotate(160deg) saturate(1.6)', 1.1], kuman: ['sepia(1) saturate(5) brightness(1.1)', .75], pret: ['grayscale(.5) hue-rotate(70deg) brightness(.8)', 1.4] };
 const hgIn = () => { const m = P.get(myId); return !!(HGV?.on && m && roomOf(m.x, m.y)?.rk === 'haunt'); };
 const hgDown = id => !!HGV?.on && !!HGV.down?.includes(id);
-const HG_IT = new Image(); HG_IT.src = 'assets/haunt_items.png?v=1';   // 9 icons, 64 px each: 3 keys, incense, thread, holy water, photo, candle, talisman
+const HG_IT = new Image(); HG_IT.src = 'assets/haunt_items.webp?v=1';   // 9 icons, 64 px each: 3 keys, incense, thread, holy water, photo, candle, talisman
 const HG_IT_I = { k0: 0, k1: 1, k2: 2, incense: 3, thread: 4, water: 5, photo: 6, yant: 8 };
 const hgIcon = (i, x, y, sz) => { if (!HG_IT.naturalWidth) return false; ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_IT, i * 64, 0, 64, 64, x - sz / 2, y - sz / 2, sz, sz); return true; };
 // 👁️ where each painted ghost's eyes are, per frame (fractions of the frame; measured from public/assets/haunt_<kind>.png)
@@ -41,7 +41,7 @@ const HG_FLOOR = new Image(); HG_FLOOR.src = 'assets/haunt_floor.webp?v=1';
 const HG_WALL = new Image(); HG_WALL.src = 'assets/haunt_wall.webp?v=1';
 // 👤 the "real" ghost: some rounds (3 in 10), once, a pale grainy figure stands in a far corner of your room — only you see it,
 // it shows in the static and the lightning, and it is gone if you walk up to it. No rules, no reward: just something to talk about.
-const HG_REAL = new Image(); HG_REAL.src = 'assets/haunt_real.png?v=1';
+const HG_REAL = new Image(); HG_REAL.src = 'assets/haunt_real.webp?v=1';
 let hgReal = null, hgRealRun = 0;
 function hgRealTick(t, m, r) {
   if (hgRealRun !== HGV.end) { hgRealRun = HGV.end; let force = false; try { force = localStorage.getItem('lt_hgreal') === '1'; } catch { }
