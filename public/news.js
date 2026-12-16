@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-16fences2', d: '16 ธ.ค.', items: ['🪵 รั้วไม้ รั้วไผ่ รั้วเชือก รั้วขาว รั้วเหล็ก กำแพงหิน ประตูรั้ว วาดใหม่ทั้งเมือง'] },
   { v: '2026-12-16plants3', d: '16 ธ.ค.', items: ['🌳 ต้นไม้ทั้งเมืองวาดใหม่: ต้นไม้ใหญ่ มะม่วง มะพร้าว กล้วย สน ซากุระ พุ่มไม้ บัว ชบา เฟิร์น', '🪨 หิน ตอไม้ เห็ด กองฟืน ฟาง วาดใหม่'] },
   { v: '2026-12-16floors', d: '16 ธ.ค.', items: ['🏠 พื้นในบ้านและร้านค้า 24 ลายวาดใหม่ (ไม้ หินอ่อน กระเบื้อง พรม คาสิโน ยิม)'] },
   { v: '2026-12-16ground6', d: '16 ธ.ค.', items: ['🌱 พื้นทั้งเมืองเปลี่ยนเป็นลายวาดชุดใหม่ (หญ้า ดิน หิน อิฐ ไม้ ทราย ถนน น้ำ)', '🌿 ขอบหญ้า ตลิ่ง มุมสนาม วาดใหม่เข้าชุด'] },
