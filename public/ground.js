@@ -21,7 +21,7 @@ const MAT = c => c === '=' ? 'road' : ',ckpm'.includes(c) ? 'pave' : c === 's' ?
 let edgeTS = 0; const EDGE = {};
 // 🌿 painted edge pieces (tools/cut_edges.py): lawn fringe on paths, grassy banks on ponds, rounded lawn corners
 const EDGE_PCS = { fringe: [0, 0, 150, 88], bank: [0, 90, 150, 84], corner: [0, 176, 120, 122] }, EDGE_IMG = new Image();
-EDGE_IMG.onload = () => { edgeTS = 0; gCache.clear(); }; EDGE_IMG.src = 'assets/edges.webp?v=4';
+EDGE_IMG.onload = () => { edgeTS = 0; clearGroundCache(); }; EDGE_IMG.src = 'assets/edges.webp?v=4';
 // 🎨 soft blends (user 12 Dec: no cut-and-paste look): a texture drawn through a feathered mask, so grass fades into sand
 // and lawn patches melt into each other instead of meeting in tile squares. Masks are made once per zoom; baked with the ground.
 const BMASK = {}; let bmTS = 0, bmTmp = null;

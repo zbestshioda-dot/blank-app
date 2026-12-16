@@ -84,14 +84,22 @@ setInterval(() => bldT++, 1000);
 function bldPump() {
   while (bldBusy < 4 && BLDQ.length) {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
-    bldBusy++; const done = ok => { bldBusy--; if (ok) e.ok = true; else e.bad = true; bldPump(); };
+    // A fast ride can leave a backlog of sprites no longer in view.
+    if (bldT - e.used > 1) { BLDI.delete(e.n); continue; }
+    bldBusy++;
+    const done = ok => {
+      e.img.onload = e.img.onerror = null;   // eviction clears src and can fire another error
+      bldBusy--;
+      if (ok) e.ok = true; else e.bad = true;
+      bldPump();
+    };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
     e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=${AV}`;
   }
 }
 function bldImg(name) {
   let e = BLDI.get(name);
-  if (!e) { e = { n: name, img: new Image(), ok: false, used: 0 }; BLDI.set(name, e); BLDQ.push(name); bldPump(); }
+  if (!e) { e = { n: name, img: new Image(), ok: false, used: bldT }; BLDI.set(name, e); BLDQ.push(name); bldPump(); }
   e.used = bldT; if (!e.ok) return null;
   if (!e.shown) { const n = performance.now(); if (n - bldShowT < 90) return null; bldShowT = n; e.shown = true; }   // first draw uploads the big picture to the GPU: one new one per ~90 ms (riding fast brought several in one frame: 400 ms hitches on old phones), the half atlas stands in meanwhile
   return e.img;
@@ -104,7 +112,7 @@ function aDraw(name, s, dx, dy, dw, dh) {
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // 📱 with the half atlas, the ground/floor textures come from a small full-size sheet so lawns and floors stay sharp
-if (HALF_ATLAS) fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+if (HALF_ATLAS) fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; clearGroundCache(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
@@ -273,6 +281,7 @@ function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, 
   const g = gAhead, mx = cx0 + cx1 - g.x, my = cy0 + cy1 - g.y; g.x = cx0 + cx1; g.y = cy0 + cy1;
   if (mx || my) { g.dx = Math.sign(mx); g.dy = Math.sign(my); }   // which way the view last moved (in pieces)
   gNeed = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 2;
+  trimGroundCache();   // retire one extra piece per frame after the viewport shrinks
   if (gBuilt || (!g.dx && !g.dy)) return;
   const tryAt = (cx, cy) => {   // (pieces past the map's edge too: they carry its land on)
    
@@ -285,6 +294,18 @@ const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2,
 function sunKey(A) { if (NOFX) return '';   // 🚫 no baked sun shadows: the ground was redrawn every game hour (lag)
   const h = Math.round(hourNow()); return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
 const gFree = o => { if (o.close) o.close(); else o.width = o.height = 0; };
+function clearGroundCache() {
+  for (const image of gCache.values()) gFree(image);
+  gCache.clear();
+  gLast.clear();
+}
+function trimGroundCache() {
+  if (gCache.size <= Math.max(IOS ? 24 : 28, gNeed)) return;
+  const key = gCache.keys().next().value;
+  gFree(gCache.get(key));
+  gCache.delete(key);
+  gLast.delete(key.slice(0, key.lastIndexOf('|')));
+}
 function groundChunk(A, cx, cy) {
   const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
   if (c) { gCache.delete(key); gCache.set(key, c); return c; }
@@ -315,7 +336,7 @@ function groundChunk(A, cx, cy) {
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
   if (oc) { gCache.delete(old); gFree(oc); }
   gLast.set(cell, key);
-  gCache.set(key, c); if (gCache.size > Math.max(IOS ? 24 : 28, gNeed)) { const k0 = gCache.keys().next().value, o = gCache.get(k0); gCache.delete(k0); gFree(o); }   // (shrinking frees the pixels right away on iOS)
+  gCache.set(key, c); trimGroundCache();
   // ⚡ hand the finished piece to the GPU once (ImageBitmap): a phone kept many canvases in slow memory and re-sent them every frame (ground 19 ms, 13 Dec)
   if (window.createImageBitmap) createImageBitmap(c).then(b => { if (gCache.get(key) === c) { gCache.set(key, b); c.width = c.height = 0; } else b.close(); }).catch(() => { });
   return c;
