@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-16ridelag', d: '16 ธ.ค.', items: ['🛵 มือถือรุ่นเก่า: เดินไวหรือขี่รถแล้วกระตุกน้อยลง (ภาพตึกค่อยๆ ชัดทีละหลัง ไม่โหลดพร้อมกัน)'] },
   { v: '2026-12-16bugfix1', d: '16 ธ.ค.', items: ['💪 ยิม: กดตรงจังหวะแล้วเห็นตัวคูณ x1.5 / x2 ชัดขึ้น (บนปุ่มและลอยเหนือหัว)', '🏥 นอนเตียงโรงพยาบาลไม่ขึ้นจอดำแล้ว รอรับการรักษาได้เลย'] },
   { v: '2026-12-15noripetoast', d: '15 ธ.ค.', items: ['🌾 เอาแจ้งเตือน "ผักโตแล้ว" ออก ไม่เด้งรบกวนระหว่างเล่น'] },
   { v: '2026-12-15pastelground', d: '15 ธ.ค.', items: ['🎨 พื้นทั้งเมืองเปลี่ยนเป็นลายวาดสีพาสเทลอบอุ่น: หญ้า ทราย ดิน หินปูทาง ไม้ น้ำ', '🛣️ ถนนเป็นหินปูทางสีเทานุ่ม เข้ากับเมืองใหม่', '🌿 ขอบหญ้า ตลิ่งน้ำ มุมสนาม วาดใหม่ให้เข้าชุด'] },

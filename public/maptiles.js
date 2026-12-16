@@ -92,8 +92,11 @@ function bldPump() {
 function bldImg(name) {
   let e = BLDI.get(name);
   if (!e) { e = { n: name, img: new Image(), ok: false, used: 0 }; BLDI.set(name, e); BLDQ.push(name); bldPump(); }
-  e.used = bldT; return e.ok ? e.img : null;
+  e.used = bldT; if (!e.ok) return null;
+  if (!e.shown) { const n = performance.now(); if (n - bldShowT < 90) return null; bldShowT = n; e.shown = true; }   // first draw uploads the big picture to the GPU: one new one per ~90 ms (riding fast brought several in one frame: 400 ms hitches on old phones), the half atlas stands in meanwhile
+  return e.img;
 }
+let bldShowT = 0;
 if (HALF_ATLAS) setInterval(() => { for (const [k, e] of BLDI) if (bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh) {
