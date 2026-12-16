@@ -21,7 +21,7 @@ const MAT = c => c === '=' ? 'road' : ',ckpm'.includes(c) ? 'pave' : c === 's' ?
 let edgeTS = 0; const EDGE = {};
 // 🌿 painted edge pieces (tools/cut_edges.py): lawn fringe on paths, grassy banks on ponds, rounded lawn corners
 const EDGE_PCS = { fringe: [0, 0, 150, 88], bank: [0, 90, 150, 84], corner: [0, 176, 120, 122] }, EDGE_IMG = new Image();
-EDGE_IMG.onload = () => { edgeTS = 0; gCache.clear(); }; EDGE_IMG.src = 'assets/edges.webp?v=3';
+EDGE_IMG.onload = () => { edgeTS = 0; clearGroundCache(); }; EDGE_IMG.src = 'assets/edges.webp?v=4';
 // 🎨 soft blends (user 12 Dec: no cut-and-paste look): a texture drawn through a feathered mask, so grass fades into sand
 // and lawn patches melt into each other instead of meeting in tile squares. Masks are made once per zoom; baked with the ground.
 const BMASK = {}; let bmTS = 0, bmTmp = null;
@@ -222,6 +222,11 @@ function streetDeco(road, tx, ty, px, py) {
   } else if (kind === 1) {   // road: an oil stain · pavement: a damp patch
     ctx.fillStyle = road ? 'rgba(10,8,20,.22)' : 'rgba(60,70,90,.13)'; ctx.beginPath(); ctx.ellipse(x, y, S * (.16 + q(5) * .1), S * (.09 + q(6) * .05), q(7) * 3, 0, 7); ctx.fill();
     if (road) { ctx.fillStyle = 'rgba(140,90,200,.08)'; ctx.beginPath(); ctx.ellipse(x - S * .03, y - S * .02, S * .08, S * .04, q(7) * 3, 0, 7); ctx.fill(); }   // the oily rainbow sheen
+  } else if (road && q(8) < .35) {   // recessed drain cover, baked once with the road
+    ctx.fillStyle = '#474954';
+    ctx.fillRect(x - S * .16, y - S * .11, S * .32, S * .22);
+    ctx.fillStyle = '#91939a';
+    for (let i = -2; i <= 2; i++) ctx.fillRect(x + S * (i * .06 - .014), y - S * .09, S * .028, S * .18);
   } else if (road) {   // a patched square of newer asphalt
     const w = S * (.25 + q(8) * .2), h = S * (.18 + q(9) * .15); ctx.fillStyle = 'rgba(25,25,35,.25)'; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
   } else if (!SNOW) {   // fallen leaves

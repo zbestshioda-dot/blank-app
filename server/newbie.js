@@ -3,8 +3,8 @@
 // Pure (no sockets/DB) so newbie.test.js can run it. State lives in a.nb = { p, t0, v, ev, egg, g2, f1, done } (saved with nb).
 const NBV = 2;
 const CLIENT_EV = ['tut', 'talk', 'card'];                                     // only the phone knows these (sent as 'nbev')
-const SERVER_EV = ['move', 'fish1', 'egg', 'day2', 'job', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
-const STEP_NAMES = ['ได้เบ็ด', 'ตกปลาตัวแรก', 'ขายปลา', 'ทักทายในแชท', 'ซื้อของชิ้นแรก', 'ตั้งชื่อไข่', 'ซื้ออุปกรณ์อาชีพ'];   // step 6 (was 'pat the egg') is now the first job: counted by its own 'job' mark
+const SERVER_EV = ['move', 'cast', 'early', 'bite', 'hook', 'fish1', 'fishSale', 'egg', 'day2', 'job', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
+const STEP_NAMES = ['ได้เบ็ด', 'ตกปลาตัวแรก', 'ขายปลา', 'ทักทาย (แชทหรือชาวเมือง)', 'ซื้อของชิ้นแรก', 'ตั้งชื่อไข่', 'แวะร้านอุปกรณ์'];   // step 6 (was 'pat the egg') is now the first job: counted by its own 'job' mark
 
 const start = t => ({ p: [], t0: t, v: NBV, ev: {} });
 const isV2 = a => !!a?.nb && a.nb.v === NBV;
@@ -54,4 +54,34 @@ function funnel(list, dayNumOf) {
   return { n: L.length, rows, back };
 }
 
-module.exports = { NBV, CLIENT_EV, SERVER_EV, start, isV2, mark, funnel, realMove, eggDue, eggReady, eggAt, GIFT2, giftDue, view, firstFish, easyFish, pickFirst };
+// Only completed Thai calendar days. Weight cohorts by people, not by calendar date.
+function retention(newN, returns, delay) {
+  let eligible = 0, returned = 0;
+  const daily = newN.map((n, i) => {
+    if (!n || i + delay >= newN.length - 1) return null;
+    eligible += n;
+    returned += returns[i];
+    return Math.round(100 * returns[i] / n);
+  });
+  return { daily, eligible, returned, pct: eligible ? Math.round(100 * returned / eligible) : null };
+}
+
+// One furthest milestone per player. Historical accounts lack cast telemetry.
+function firstTen(list, t) {
+  // s2 can also be earned by selling crops. Use confirmed fish sales for the new cohort.
+  const stages = ['cast', 'bite', 'hook', 's1', 'fishSale'];
+  const counts = Array(stages.length + 1).fill(0);
+  let n = 0, early = 0;
+  for (const { nb } of list) {
+    if (nb?.trackFish !== 2 || t - nb.t0 < 600000 || t - nb.t0 >= 30 * 86400000) continue;
+    const reached = key => nb.ev?.[key] >= nb.t0 && nb.ev[key] < nb.t0 + 600000;
+    n++;
+    if (reached('early')) early++;
+    let stage = stages.length;
+    while (stage && !reached(stages[stage - 1])) stage--;
+    counts[stage]++;
+  }
+  return { n, counts, early };
+}
+
+module.exports = { retention, firstTen, NBV, CLIENT_EV, SERVER_EV, start, isV2, mark, funnel, realMove, eggDue, eggReady, eggAt, GIFT2, giftDue, view, firstFish, easyFish, pickFirst };

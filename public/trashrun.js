@@ -8,7 +8,7 @@ const RUN_OBS = { cone: ['🚧', 0], box: ['📦', 0], dog: ['🐕', 0], car: ['
 function runStart(seed) {
   closePanel();
   let w = $('#runWin'); if (!w) { w = document.createElement('div'); w.id = 'runWin'; w.innerHTML = '<canvas id="runCv"></canvas><div class="runHud" id="runHud"></div><button class="x" id="runX" title="เลิกวิ่ง"></button><div class="runEnd hidden" id="runEnd"></div><div class="runHelp" id="runHelp">ปัด/แตะซ้าย-ขวา = เปลี่ยนเลน · ปัดขึ้น/แตะกลาง = กระโดด<br>⌨️ ← → เปลี่ยนเลน · ↑ หรือ Space กระโดด</div>'; document.body.appendChild(w); }
-  w.classList.remove('hidden'); $('#runEnd').classList.add('hidden'); $('#runHelp').classList.remove('hidden');
+  w.classList.remove('hidden'); $('#runEnd').classList.add('hidden'); $('#runHud').innerHTML = ''; $('#runHelp').classList.remove('hidden');
   const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(seed || 1);
   RUN = { r, t: 0, v: 11, dist: 0, lane: 0, lx: 0, jt: -9, objs: [], nextZ: 22, got: { cups: 0, cans: 0, bottles: 0, coins: 0 }, crashed: 0, over: false, shake: 0, step: 0, last: performance.now(), pops: [] };
   $('#runX').onclick = () => runCrash(true);
@@ -72,7 +72,7 @@ function runFrame(now) {
   const W = innerWidth, H = innerHeight, dpr = Math.min(TOUCH_UI ? 1.5 : 2, devicePixelRatio || 1);
   if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const dt = Math.min(.05, (now - R.last) / 1000); R.last = now;
+  const dt = Math.max(0, Math.min(.05, (now - R.last) / 1000)); R.last = Math.max(R.last, now);   // the first frame's time can be a little before runStart: a minus step ran the game backwards (distance -1, runner frame -1 threw, the run froze)
   if (!R.crashed) {
     R.t += dt; R.v = Math.min(30, 11 + R.t * .32); const dz = R.v * dt; R.dist += dz; R.step += dz;
     for (const o of R.objs) o.z -= dz;
@@ -117,7 +117,7 @@ function runFrame(now) {
   g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(px, py, 46 * (1 - jh * .2), 12, 0, 0, 7); g.fill();
   if (chImg) drawCharTo(g, { of: 'beggar', g: me.gender, lk: me.look || {} }, px, py - jh * 70, k, 'back', R.crashed ? 0 : Math.floor(R.dist / 1.4) % 4);
   if (R.crashed) { g.font = '64px serif'; g.textAlign = 'center'; g.fillText('💫', px, py - CH_ATLAS.h * k - 10); }
-  for (const p of R.pops) { const u = (now - p.t) / 700; if (u > 1) continue; g.globalAlpha = 1 - u; g.font = `800 24px 'Mitr',sans-serif`; g.fillStyle = '#ffd34d'; g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeText(p.txt, px + 50, py - 200 - u * 50); g.fillText(p.txt, px + 50, py - 200 - u * 50); g.globalAlpha = 1; }
+  for (const p of R.pops) { const u = (now - p.t) / 700; if (u > 1) continue; g.globalAlpha = 1 - u; g.font = `800 24px 'Kodchasan',sans-serif`; g.fillStyle = '#ffd34d'; g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeText(p.txt, px + 50, py - 200 - u * 50); g.fillText(p.txt, px + 50, py - 200 - u * 50); g.globalAlpha = 1; }
   R.pops = R.pops.filter(p => now - p.t < 700);
   g.restore();
   const G0 = R.got; $('#runHud').innerHTML = `🏃 <b>${Math.floor(R.dist)}</b> ม. · 🥤${G0.cups} 🥫${G0.cans} 🍾${G0.bottles} 🪙${G0.coins} · ⚡ ${Math.round(R.v * 3.6)} กม./ชม.`;

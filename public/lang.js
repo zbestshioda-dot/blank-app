@@ -20,7 +20,7 @@
     'เข้าไม่ได้ / ลืม PIN': "Can't get in / Forgot PIN", 'เล่นเลย ไม่ต้องสมัคร': 'Play now, no sign-up', 'กลับ': 'Back', 'คู่มือ': 'Guide', 'กลับบ้าน': 'Go home', 'กลับบ้านเลย!': 'Go home!', 'กลับบ้าน!': 'Go home!',
     'เข้าสู่ระบบ': 'Log in', 'สมัครสมาชิก': 'Sign up', 'เข้าเมือง': 'Enter town', 'เข้าเมือง!': 'Enter town!', 'เข้าเมืองเลย!': 'Enter town now!',
     'เล่นเลย ไม่ต้องสมัคร (ผูกบัญชีทีหลังได้)': 'Play now, no sign-up (bind later)', 'ใช้บัญชีอื่น': 'Use another account', '(จำกัด 2 บัญชี/เครื่อง)': '(max 2 accounts per device)',
-    'ID ใช้ภาษาอังกฤษและตัวเลข 2–16 ตัว': 'ID: English letters and digits, 2–16 characters',
+    'ID 2–16 ตัว ใช้ A–Z, a–z, 0–9 และ _ - .': 'ID: 2–16 characters (A–Z, a–z, 0–9, _ - .)',
     'ID ของคุณ เช่น somchai99': 'Your ID, e.g. somchai99', 'PIN 4-8 หลัก': 'PIN, 4-8 digits', 'ยืนยัน PIN อีกครั้ง': 'Type PIN again',
     'ตั้งชื่อตัวละคร (ไทย/อังกฤษ 2-16 ตัว)': 'Character name (2-16 letters)', 'แสดง/ซ่อน PIN': 'Show/hide PIN',
     'พี่ฟ้า: น้องชื่ออะไรจ๊ะ?': 'Fah: What\'s your name, dear?', 'ย้อมผมที่ร้านทำผม เปลี่ยนชุดที่ร้านแฟชั่นได้ทีหลัง': 'You can dye your hair at the salon and change clothes at the fashion shop later',
@@ -56,7 +56,7 @@
     'ตั้งค่า': 'Settings', 'เสียง · จอ · รีเซ็ต': 'Sound · screen · reset', 'แจ้งบัค': 'Report a bug', 'แจ้งบั๊ก': 'Report a bug', 'ส่งถึงทีมงาน': 'Send to the team',
     'ผู้ช่วยดูแล': 'Moderator', 'แอดมินเท่านั้น': 'Admins only', 'รูป · ฉายา · สถิติ': 'Picture · title · stats', 'รายงานผู้เล่น · ปิดเสียง · เตะ': 'Report · mute · kick',
     'โทรศัพท์': 'Phone', 'จดหมาย': 'Mail', 'เดลิเวอรี': 'Delivery', 'หุ้น': 'Stocks', 'รางวัล': 'Rewards', 'สัตว์เลี้ยง': 'Pets', 'สมุดปลา': 'Fish book',
-    'ตลาดกลาง': 'Market', 'เฟอร์นิเจอร์': 'Furniture', 'แผงลอย': 'Stalls', 'คู่รัก': 'Couple', 'กิจกรรม': 'Events', 'ประมูล': 'Auction', 'กลุ่มเฟสบุ๊ค': 'Facebook group', 'สนับสนุน': 'Support',
+    'ตลาดกลาง': 'Market', 'เฟอร์นิเจอร์': 'Furniture', 'แผงลอย': 'Stalls', 'คู่รัก': 'Couple', 'อีเวนต์': 'Events', 'แสดงสเตตัส': 'Show status', 'ซ่อนสเตตัส': 'Hide status', 'กิจกรรม': 'Events', 'ประมูล': 'Auction', 'กลุ่มเฟสบุ๊ค': 'Facebook group', 'สนับสนุน': 'Support',
     'ตู้เสื้อผ้า': 'Wardrobe', 'โหมดถ่ายรูป': 'Photo mode',
     // ── settings ──
     'ตั้งค่าเกม': 'Game settings', 'ดนตรีประกอบ': 'Music', 'เสียงประกอบ': 'Sound effects', 'ระดับเสียง': 'Volume', 'ประหยัดแบต': 'Battery saver',
@@ -73,6 +73,7 @@
     'ทำตามรายการ<b>ภารกิจมือใหม่</b>มุมซ้ายบน: ซื้อเบ็ด → ตกปลา → ขาย = <b>เงินก้อนแรก</b> → ซื้อของ → ทักทายเพื่อน<br>ทุกข้อได้รางวัลทันที ครบได้ 🥚 <b>ไข่สัตว์เลี้ยง</b> · แตะแต่ละข้อ ตัวละครจะเดินไปเอง': 'Follow the <b>starter quests</b> at the top left: buy a rod → fish → sell = <b>your first money</b> → buy something → greet a friend<br>Every step gives a reward right away; finish them all for a 🥚 <b>pet egg</b> · Tap a step and your character walks there',
     'แตะ<b>แผนที่เล็ก</b>มุมขวาบน แล้วแตะสถานที่ จะมี<b>ลูกศรสีเหลือง</b>พาไป · หางานทำได้กับ NPC เจ้าหน้าที่ 💬 ตามร้านต่างๆ': 'Tap the <b>small map</b> at the top right, then tap a place and a <b>yellow arrow</b> will lead you · Get jobs from staff NPCs 💬 in the shops',
     'ตัวคุณคือคนที่มีป้ายชื่อ<b>สีเหลือง</b><br>มี<b>เบ็ดในมือ</b>แล้ว! เห็น<b>เงาปลาเรืองแสง</b>ในน้ำตรงหน้าไหม?<br>กดปุ่มใหญ่ <b>🎣 เหวี่ยงเบ็ด</b> ได้เลย': 'You are the one with the <b>yellow</b> name tag<br>You have a <b>fishing rod</b>! See the <b>glowing fish shadow</b> in the water?<br>Press the big <b>🎣 Cast</b> button',
+    'รอทุ่นจม': 'Wait', 'แตะเลย!': 'Tap now!',
     'เริ่มตกปลาเลย!': 'Start fishing!', 'เริ่มเลย! (พาไปซื้อเบ็ด)': 'Let\'s go! (to buy a rod)', 'ไปกันเลย! →': 'Let\'s go! →', 'ต่อ →': 'Next →', 'ข้ามเรื่อง': 'Skip story',
     'พี่ฟ้า': 'Fah', 'คุณ': 'you',
     '"{n} ชื่อเพราะจัง! ยินดีต้อนรับสู่<b>Lifetown ชีวิตนี้เลือกได้</b>นะ<br>ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน"': '"{n}, what a lovely name! Welcome to <b>Lifetown</b><br>Everyone who ends up here gets a new life"',
@@ -101,11 +102,15 @@
     'ไม่ทราบ': 'Unknown', 'ไทย': 'Thai',
     // ── starter quests ──
     'รับเบ็ดคู่ใจ (อยู่ในมือแล้ว!)': 'Get your fishing rod (it\'s in your hand!)', 'ตกปลาตัวแรก (ยืนริมน้ำ กดปุ่มใหญ่)': 'Catch your first fish (stand by the water, tap the big button)',
+    'คุยกับชาวเมืองหรือทักในแชท': 'Talk to a local or say hi in chat',
+    'พิมพ์ทักทาย หรือปิดแชทแล้วคุยกับชาวเมือง': 'Say hi or close chat and talk to a local',
+    'ทักทาย (แชทหรือชาวเมือง)': 'Greeting (chat or local)',
+    'แวะร้านอุปกรณ์': 'Visit the tool shop',
     'ขายปลาที่สมาคมประมง = เงินก้อนแรก!': 'Sell fish at the Fishing Club = your first money!', 'ทักทายเพื่อนในแชท': 'Say hi in the chat',
     'ซื้อของกิน/ของใช้ชิ้นแรก (ร้านสะดวกซื้อ)': 'Buy your first food or item (convenience store)', 'ตั้งชื่อไข่สัตว์เลี้ยง (ปลดล็อกหลังขายปลาครั้งแรก)': 'Name your pet egg (unlocks after your first fish sale)',
     'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)': 'Apply for your first job with the tool you bought (tap to walk to the staff)',
     'เลือกอาชีพ: ซื้ออุปกรณ์อาชีพที่อยากทำ 1 ชิ้น ที่ 🛠️ ร้านอุปกรณ์ช่างเปี๊ยก (300 LC · รอกเบ็ดไม่นับ)': 'Pick a job: buy 1 job tool at 🛠️ Pieak\'s Tool Shop (300 LC · fishing reels don\'t count)',
-    'กดตามจังหวะ = เร็วขึ้น!': 'Tap on the beat = faster!',
+    'กดตามจังหวะ': 'Tap on the beat',
     'ภารกิจมือใหม่': 'Starter quests', 'ดูทั้งหมด': 'See all',
   };
   // texts that contain numbers etc.

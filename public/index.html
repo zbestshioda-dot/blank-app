@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="copyright" content="© Lifetown ชีวิตนี้เลือกได้ · newlifetownth.fly.dev · สงวนลิขสิทธิ์">
+<meta name="copyright" content="© Lifetown ชีวิตนี้เลือกได้ · lifetown.asia · สงวนลิขสิทธิ์">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=overlays-content">
 <meta name="theme-color" content="#5a3620">
 <link rel="apple-touch-icon" href="assets/ui/icon192.png?v=4">
@@ -16,16 +16,15 @@
 <meta property="og:site_name" content="LIFE TOWN">
 <meta property="og:title" content="Lifetown ชีวิตนี้เลือกได้ · LIFE TOWN">
 <meta property="og:description" content="เกมจำลองชีวิตออนไลน์ เลือกอาชีพ แต่งบ้าน ตกปลา ปลูกผัก เลี้ยงสัตว์ เล่นกับคนจริงในเมืองเดียวกัน ฟรี ไม่ต้องโหลด">
-<meta property="og:url" content="https://newlifetownth.fly.dev/">
-<meta property="og:image" content="https://newlifetownth.fly.dev/og.jpg?v=2">
+<meta property="og:url" content="https://lifetown.asia/">
+<meta property="og:image" content="https://lifetown.asia/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Lifetown ชีวิตนี้เลือกได้ LIFE TOWN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://newlifetownth.fly.dev/og.jpg?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Mali:wght@500;600;700&family=Chonburi&family=Noto+Sans+Thai:wght@400;600;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/fonts.css?v=1">
+<meta name="twitter:image" content="https://lifetown.asia/og.jpg?v=2">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/kodchasan-thai-500.woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css?v=2">
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="image" href="assets/ui/load_v.webp?v=2" media="(max-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/ui/load_h.webp?v=2" media="(min-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/ui/load_logo.webp?v=1">
 </head>
@@ -38,7 +37,7 @@
 <div id="hud" class="hidden">
   <div id="card" class="v2">
     <div class="sTop">
-      <div class="pfp" data-open="profile" title="โปรไฟล์"><i id="lvRing"></i><img id="mePortrait" src="assets/ui/face_m.png" alt=""><span id="lvPct" hidden></span><span id="meLv" hidden></span><b id="meName"></b></div>
+      <div class="pfp" data-open="profile" title="โปรไฟล์"><i id="lvRing"></i><img id="mePortrait" src="assets/avatar/a0.webp?v=1" alt=""><span id="lvPct" hidden></span><span id="meLv" hidden></span><b id="meName"></b></div>
       <div class="sInfo"><span id="meVirtue" title="ค่าความดี (-1000 ถึง 1000)"></span>
         <div class="l1"><div class="money" id="meMoney"></div><span id="meGems" title="เพชร"></span><span id="meCareer" hidden></span></div>
         <div class="bars">
@@ -118,7 +117,7 @@
 <div id="notices"></div>
 <div id="panel" class="hidden"><div class="sheet"><button class="x" id="panelX" title="ปิด"></button><div id="panelBody"></div></div></div>
 <div id="reqTop"></div>
-<div id="mapView" class="hidden"><div class="mapBox"><div class="mapHead"><b>🗺️ แผนที่</b><span>แตะสถานที่เพื่อนำทาง · ซูม: ปุ่ม / ล้อเมาส์ / สองนิ้ว</span><button id="mapOut">➖</button><b id="mapZoomLbl">100%</b><button id="mapIn">➕</button><button id="mapX" class="x" title="ปิด"></button></div><div id="mapTabs" class="tabs"></div><div class="mapBody"><div id="mapScroll"><canvas id="bigMap"></canvas></div><div id="mapLegend"></div></div></div></div>
+<div id="mapView" class="hidden"><div class="mapBox mb2"><div class="mapHead"><b id="mapTitle">แผนที่</b><button id="mapX" class="x" title="ปิด"></button></div><label class="mapQ"><span>🔍</span><input id="mapQ" type="search" maxlength="30" placeholder="ค้นหาสถานที่ในเมือง..." autocomplete="off"></label><div id="mapCats" class="tabs"></div><div id="mapTabs" hidden></div><div class="mapBody"><div class="mapWrap"><div id="mapScroll"><canvas id="bigMap"></canvas></div><div class="mapZm"><button id="mapIn" title="ซูมเข้า">+</button><button id="mapOut" title="ซูมออก">−</button></div><b id="mapZoomLbl" hidden>100%</b></div><div id="mapLegend"></div></div></div></div>
 <div id="placeBar" class="hidden"></div>
 <div id="crop" class="hidden"><div class="sheet"><button class="x" id="cropX" title="ปิด"></button><h2>🖼️ ปรับรูปโปรไฟล์</h2><div class="sub">ลากเพื่อเลื่อนตำแหน่ง · ถ่างสองนิ้วหรือเลื่อนแถบเพื่อซูม · ในวงกลมคือส่วนที่คนอื่นเห็น</div>
   <canvas id="cropCv" width="560" height="560"></canvas>
@@ -177,7 +176,7 @@
     
     <div class="authTabs" id="authTabs"><button type="button" class="on" data-auth="login">เข้าสู่ระบบ</button><button type="button" data-auth="register">สมัครสมาชิก</button></div>
     <label class="fld"><i></i><input id="inName" maxlength="16" placeholder="ID ของคุณ เช่น somchai99" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
-    <small class="hint">ID ใช้ภาษาอังกฤษและตัวเลข 2–16 ตัว</small>
+    <small class="hint">ID 2–16 ตัว ใช้ A–Z, a–z, 0–9 และ _ - .</small>
     <label class="fld"><i></i><input id="inPin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="PIN 4-8 หลัก" type="password" required><button type="button" id="pinEye" class="off" title="แสดง/ซ่อน PIN" aria-label="แสดง/ซ่อน PIN"></button></label>
     <label class="fld hidden" id="pin2Wrap"><i></i><input id="inPin2" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="ยืนยัน PIN อีกครั้ง" type="password"><button type="button" id="pin2Eye" class="off" title="แสดง/ซ่อน PIN" aria-label="แสดง/ซ่อน PIN"></button></label>
     <label class="regAgree hidden" id="regAgreeWrap"><input type="checkbox" id="regAgree"><span>ยอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> และ <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> (จำกัด 2 บัญชี/เครื่อง)</span></label>
@@ -212,6 +211,7 @@
 <script src="fx.js"></script>
 <script src="lang.js"></script>
 <script src="news.js"></script>
+<script src="uifit.js"></script>
 <script src="game.js"></script>
 <script src="loadscr.js"></script>
 <script src="logincat.js" defer></script>

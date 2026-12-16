@@ -6,6 +6,12 @@ const cr = C.pickCrooks(ids); assert.strictEqual(cr.length, 2); assert.strictEqu
 const tiles = []; for (let x = 0; x < 40; x++) for (let y = 0; y < 40; y++) tiles.push([x, y]);
 const sp = C.spread(tiles, 8); assert.strictEqual(sp.length, 8);
 for (const a of sp) for (const b of sp) if (a !== b) assert(Math.hypot(a.x - b.x, a.y - b.y) >= 6);
+// Compare centers in both directions. (5,3) is too close, (6,0) is exactly valid.
+for (const dx of [-1, 1]) {
+  const rolls = [0, .4, .8];
+  const pair = C.spread([[10, 10], [10 + 5 * dx, 10 + 3 * dx], [10 + 6 * dx, 10]], 2, () => rolls.shift() ?? 0);
+  assert.deepStrictEqual(pair, [{ x: 10.5, y: 10.5 }, { x: 10.5 + 6 * dx, y: 10.5 }]);
+}
 const alive = new Set([1, 2, 3, 4]);
 assert.strictEqual(C.tally(new Map([[1, 2], [3, 2], [4, 1]]), alive), 2);
 assert.strictEqual(C.tally(new Map([[1, 2], [2, 1]]), alive), 0);              // tie → nobody

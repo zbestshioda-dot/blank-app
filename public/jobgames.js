@@ -224,7 +224,7 @@ function jgSlice(g) {
     const tr = trail.filter(q => now0 - q[2] < 140);
     if (tr.length > 1) { for (const [w, col] of [[11, 'rgba(160,220,255,.35)'], [5, 'rgba(255,255,255,.95)']]) { x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = w; x.beginPath(); tr.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); } }
     for (let i = pops.length - 1; i >= 0; i--) { const [px, py, txt, col, st] = pops[i], k = (now0 - st) / 900; if (k > 1) { pops.splice(i, 1); continue; }
-      x.globalAlpha = 1 - k; x.font = "800 22px 'Mitr',sans-serif"; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(txt, px, py - k * 40); x.fillStyle = col; x.fillText(txt, px, py - k * 40); x.globalAlpha = 1; }
+      x.globalAlpha = 1 - k; x.font = "800 22px 'Kodchasan',sans-serif"; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(txt, px, py - k * 40); x.fillStyle = col; x.fillText(txt, px, py - k * 40); x.globalAlpha = 1; }
     x.restore();
   };
   g.raf = requestAnimationFrame(draw);
