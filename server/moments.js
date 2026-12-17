@@ -87,4 +87,5 @@ function festPick(a, rnd = Math.random) { const m = st(a), left = FEST.filter(f 
 function festSent(a, today, f) { const m = st(a); m.fD = today; m.fs = [...new Set([...(m.fs || []), f.id])]; }
 const festLines = (f, player) => f.lines.map(l => { const r = /^@([a-z_0-9]+):(.*)$/.exec(l); return r ? { s: r[1], x: r[2].replaceAll('{n}', player) } : { x: l.replaceAll('{n}', player) }; });
 
-module.exports = { FEST, festDue, festPick, festSent, festLines, pickFriend, visitDue, starDue, scene, FRIEND_P, CLOUD, CLOUD_FROM, CLOUD_GIFT, ANNIV, cloudDue, cloudSent, annivDue, annivSent, closest, shortName, annivText };
+const OFF = true;   // full-screen moment scenes (🌌 stars, ☔ rain guest, 🎪 fair surprise) switched off: the user asked (17 Dec)
+module.exports = { OFF, FEST, festDue, festPick, festSent, festLines, pickFriend, visitDue, starDue, scene, FRIEND_P, CLOUD, CLOUD_FROM, CLOUD_GIFT, ANNIV, cloudDue, cloudSent, annivDue, annivSent, closest, shortName, annivText };

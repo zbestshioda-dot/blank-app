@@ -42,7 +42,9 @@ function drawShaman(X, Y, t) {
     ctx.globalAlpha = .35 + Math.sin(t / 300) * .15; ctx.fillStyle = '#7a1e2a'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 500) * u * .5, py - h * .55 + Math.cos(t / 400) * u * .3, u * .07, 0, 7); ctx.fill(); ctx.globalAlpha = 1;   // a dark wisp circling him
   }
   if (s.say && performance.now() / 1000 < s.st) chatOnly({ bubble: s.say, bt: performance.now() + 1 }, px, py - h - u * .55, t);
-}   // temple pigeons, town-square pigeons, town cats and dogs
+}
+const NO_PIGEONS = true;   // 🕊️ pigeons in the square and the temple switched off (user asked, 17 Dec)
+//   temple pigeons, town-square pigeons, town cats and dogs
 function crowdEnts(A, ents, vis) {
   const L = CROWD[A.id] || crowdMake(A), now0 = performance.now(), dt = Math.min(.1, (now0 - (CROWD['t' + A.id] || now0)) / 1000); CROWD['t' + A.id] = now0;
   for (const m of L) {
@@ -71,7 +73,7 @@ function crowdEnts(A, ents, vis) {
   }
   for (const g of GHOSTS) if (g.area === A.id && vis(g.x, g.y, 2)) ents.push([g.y + .3, 14, { fx: 'ghostw', g }]);
   spiritBtn();
-  if (A.id === 'temple' || A.id === 'town') { const me0 = P.get(myId), PIG = A.id === 'temple' ? WATB : TWNB;
+  if (NO_PIGEONS) { } else if (A.id === 'temple' || A.id === 'town') { const me0 = P.get(myId), PIG = A.id === 'temple' ? WATB : TWNB;
     for (const b of PIG) {   // pigeons peck about the courtyard and take off when someone walks up
       const near = me0 && Math.hypot(me0.rx - b.x, me0.ry - b.y) < 1.8 || L.some(m => Math.hypot(m.rx - b.x, m.ry - b.y) < .9);
       if (near && !b.fly) { b.fly = 1; b.vx = (Math.random() - .5) * 6; b.vy = -2 - Math.random() * 2; FX.play('pop'); }

@@ -4278,6 +4278,7 @@ function momentsMail(a) {
 }
 // ☔ rainy-day visits at home / 🌌 stars at night outdoors: a friend (เพื่อน+) drops by, once a week each
 function momentsTick() {
+  if (MOM.OFF) return;
   const today = dayNum(), rain = ev('rain'), fest = ev('festival'), h = hourNow(), night = h >= 20 || h < 4;
   for (const a of online.values()) {
     if (!a.ws || a.pose || a.call || !a.created) continue;
