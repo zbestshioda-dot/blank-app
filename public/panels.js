@@ -83,7 +83,7 @@ const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.'
 const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'coop', 'door', 'fairgame', 'gate', 'gplot', 'lot', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
 // boxes inside the panel the player scrolled (only these keep their place on a refresh; reading scrollTop on every element was slow)
 // body.pnOn / dlgOn2 / mgOn mirror '#panel / #dlg / #mg is open' for CSS (was body:has(#panel:not(.hidden)) …: :has on <body> re-checked on every change)
-for (const [id, cl] of [['panel', 'pnOn'], ['dlg', 'dlgOn2'], ['mg', 'mgOn']]) { const watch = () => { const e = document.getElementById(id); if (!e) return setTimeout(watch, 200); const f = () => document.body.classList.toggle(cl, !e.classList.contains('hidden')); new MutationObserver(f).observe(e, { attributes: true, attributeFilter: ['class'] }); f(); }; watch(); }
+for (const [id, cl] of [['panel', 'pnOn'], ['dlg', 'dlgOn2'], ['mg', 'mgOn'], ['fishCue', 'fcOn'], ['hamMenu', 'hamOn'], ['login', 'loginOn'], ['ticker', 'tkOn'], ['runWin', 'runOn'], ['mapView', 'mapOn']]) { const watch = () => { const e = document.getElementById(id); if (!e) return setTimeout(watch, 400); const f = () => document.body.classList.toggle(cl, !e.classList.contains('hidden')); new MutationObserver(f).observe(e, { attributes: true, attributeFilter: ['class'] }); f(); }; watch(); }
 const PSCR = new Set(); addEventListener('scroll', e => { if (e.target.nodeType === 1 && e.target.closest?.('#panelBody')) PSCR.add(e.target); }, { capture: true, passive: true });
 function refreshPanel(force) {
   if (!panel || !me) return;
@@ -250,6 +250,13 @@ function bindPanel(root) {
   root.querySelectorAll('.em .fspr').forEach(c => c.closest('.em').classList.add('emSpr'));
   root.querySelectorAll('.lbRow .lbBar').forEach(b => b.closest('.lbRow').classList.add('hasBar'));
   root.querySelectorAll('.list').forEach(l => { if (l.querySelector(':scope>.item')) l.classList.add('hasItem'); });
+  root.querySelectorAll('.bagSlots').forEach(b => { if (b.querySelector(':scope>.bagEmpty')) b.classList.add('bsEmpty'); });
+  root.querySelectorAll('.bagG').forEach(b => { if (b.querySelector('.bagEmpty')) b.classList.add('bgEmpty'); });
+  root.querySelectorAll('.bagDet').forEach(b => { if (b.querySelector('.bdDiscard')) b.classList.add('hasDisc'); if (b.querySelector('.bdLocked')) b.classList.add('hasLock'); });
+  { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
+    const q = s => !!root.querySelector(s);
+    sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shBag', q('#bagSrch')); sh.classList.toggle('shPick', q('.list.shop.picker'));
+    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); } }
   bindStocks(root); bindWall(root); bindPay(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)

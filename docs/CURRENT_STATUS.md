@@ -1,5 +1,10 @@
 # สถานะล่าสุด — 2026-12-17 UTC
 
+## Phase 1 (ความเร็ว) บนสาขา claude/gracious-goodall-9sn75v
+- กฎ CSS :has 81 → 40: หน้าต่างใช้ class (.sheet.shQ/shBag/shPick/shProf/shPf2/shDream, bagSlots.bsEmpty, bagG.bgEmpty, bagDet.hasDisc/hasLock) ตั้งใน bindPanel · body.fcOn/hamOn/loginOn/tkOn/runOn/mapOn จาก MutationObserver
+- วัดเวลาจัดหน้าซ้ำ (innerHTML + layout, CPU ไม่ throttle): ส่วนที่ :has กินเหลือ 3/1/1 ms (เดิม 11/6/5) ในรางวัล/ชาวเมือง/ตู้เสื้อผ้า · ภาพเควสต์/กระเป๋า/ร้านบนมือถือปกติ ไม่มี error
+- ยังไม่วัดบนมือถือจริง
+
 ## Phase 0 (ความปลอดภัยของการปล่อย) บนสาขา claude/gracious-goodall-9sn75v
 - Deploy ต้องผ่าน `npm test` ก่อน: เพิ่ม job `test` (Node 22.21.1, `npm ci`, `npm test` ~1 นาที) และ `deploy: needs: test` ใน .github/workflows/fly-deploy.yml · test:pay ยังรันมือ
 - `ws` 8.22.2 → 8.23.3 (npm audit high: pong DoS) · `npm audit --omit=dev` = 0
