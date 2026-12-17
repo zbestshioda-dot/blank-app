@@ -1,6 +1,15 @@
 # ของแต่งในอาคาร ชุด 2 (rustic) · 15 แผ่น · อัปโหลดเป็น tools/sheets/props_hud_JA.jpg … props_hud_JO.jpg
 
-ใช้ส่วนหัวเดียวกับ interior_prompts_rustic.md (แผ่น JO: เปลี่ยน `Layout: 4 columns x 3 rows` เป็น `Layout: 4 columns x 1 row`)
+## ส่วนหัว (วางก่อนทุกแผ่น · แผ่น JO: เปลี่ยน `4 columns x 3 rows` เป็น `4 columns x 1 row`)
+```
+A sprite sheet of indoor props for a top-down 2D village life-sim RPG (3/4 top-down view, seen from the front and slightly above, original art, not a copy of any game),
+detailed hand-crafted pixel art (crisp pixels, no blur), rustic cosy old-European small-town feel mixed with modern everyday things.
+Muted earthy palette: weathered oak and walnut browns, ochre, warm grey, wrought iron, rust-red, moss and olive greens, dark teal, dusty navy, cream.
+Slightly desaturated, soft warm light from the top-left, gentle dithering, 1px dark brown outline (no pure black), no neon, no pure white. Small signs of use and age.
+Each object stands alone, centred in its cell, whole object visible, base at the bottom of the cell.
+No shadow under objects, no glow halo. Plain flat magenta-red background (#b9375a) everywhere, wide gaps, no floor, no walls, no text, no letters, no labels, no frames.
+No pink or magenta in the objects. Layout: 4 columns x 3 rows, square cells, same scale for every object.
+```
 
 ## JA · บ้านนายก 1
 ```
