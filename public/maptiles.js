@@ -40,28 +40,32 @@ function textBox(t, font = ctx.font) {
   if (TBOX.size > 2000) TBOX.clear(); TBOX.set(k, b); return b;
 }
 function sign(text, x, y, o = {}) {
-  const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * 1.55;
+  const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 1.95 : 1.55);
   const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${o.hang ? 'H' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
-    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = o.hang ? Math.ceil(h * .42) : 2;   // \u0001 = 💳 VIP card
+    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
     const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9;
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
     const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
     g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (o.hang) {   // 🪵 hanging board: brass rings + cords on top, wood-dark face, brass rim, studs at both ends
-      const BR = '#C9A15A', rr = h * .13, hx = w / 2 - h * .55;
-      g.strokeStyle = '#4E3629'; g.lineWidth = 1.4; for (const sx of [-hx, hx]) { g.beginPath(); g.moveTo(sx, -h / 2); g.lineTo(sx * .82, -h / 2 - h * .3); g.stroke(); }
-      g.lineWidth = 1.6; g.strokeStyle = BR; for (const sx of [-hx, hx]) { g.beginPath(); g.arc(sx * .82, -h / 2 - h * .3, rr, 0, 7); g.stroke(); }
-      g.fillStyle = o.bg || 'rgba(38,27,20,.85)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h * .26); g.fill();
-      g.strokeStyle = o.border || BR; g.lineWidth = 1.8; g.stroke();
-      g.strokeStyle = 'rgba(250,243,230,.14)'; g.lineWidth = 1; g.beginPath(); g.roundRect(-w / 2 + 2.5, -h / 2 + 2.5, w - 5, h - 5, h * .2); g.stroke();
-      g.fillStyle = BR; for (const sx of [-w / 2 + h * .26, w / 2 - h * .26]) { g.beginPath(); g.arc(sx, 0, Math.max(1.4, h * .07), 0, 7); g.fill(); }
+    if (o.hang) {   // 🪵 wooden board like a shop sign: notched corners, wood grain, brass-tan rim, no chains (user ref 17 Dec)
+      const W2 = w / 2, H2 = h / 2, n = h * .2, path = (i) => { const x0 = -W2 + i, x1 = W2 - i, y0 = -H2 + i, y1 = H2 - i, m = Math.max(1, n - i * .6);
+        g.beginPath(); g.moveTo(x0 + m, y0); g.lineTo(x1 - m, y0); g.arc(x1, y0, m, Math.PI, Math.PI / 2, true); g.lineTo(x1, y1 - m); g.arc(x1, y1, m, -Math.PI / 2, Math.PI, true);
+        g.lineTo(x0 + m, y1); g.arc(x0, y1, m, 0, -Math.PI / 2, true); g.lineTo(x0, y0 + m); g.arc(x0, y0, m, Math.PI / 2, 0, true); g.closePath(); };
+      path(0); g.fillStyle = '#3a2414'; g.fill();
+      path(1.2); g.fillStyle = '#C9A15A'; g.fill();
+      path(2.6); g.fillStyle = '#4E3629'; g.fill();
+      path(3.4); const wg = g.createLinearGradient(0, -H2, 0, H2); wg.addColorStop(0, o.bg ? o.bg : '#8a5a36'); wg.addColorStop(1, o.bg ? o.bg : '#6a4128'); g.fillStyle = wg; g.fill();
+      g.save(); g.clip(); g.strokeStyle = 'rgba(40,22,10,.28)'; g.lineWidth = .8;
+      for (let k = 1; k < 4; k++) { const yy = -H2 + h * k / 4; g.beginPath(); g.moveTo(-W2, yy); g.bezierCurveTo(-W2 / 2, yy - 1.5, W2 / 2, yy + 1.5, W2, yy); g.stroke(); }
+      g.fillStyle = 'rgba(255,230,190,.12)'; g.fillRect(-W2, -H2, w, h * .28); g.restore();
     } else {
       g.fillStyle = o.bg || 'rgba(38,27,20,.85)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
       if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
     }
     g.fillStyle = o.color || '#FAF3E6';
+    if (o.hang) { g.shadowColor = 'rgba(30,15,5,.85)'; g.shadowOffsetY = 1.2; g.shadowBlur = 1.5; }
     let x = -w / 2 + fs * .45;   // each part centred in its own measured slot
     parts.forEach((t, i) => { g.fillStyle = o.color || '#FAF3E6'; g.fillText(t, x + bx[i].w / 2 + bx[i].dx, fs * .04); x += bx[i].w; if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } });
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
