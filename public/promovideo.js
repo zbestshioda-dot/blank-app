@@ -2,7 +2,7 @@
 // 🎬 login promo video (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- login promo video: plays muted behind the login (full screen on phones, in a phone frame beside the form on desktop)
 const promo = (() => {
-  const login = $('#login'), v = $('#promoV'), snd = $('#promoSnd'), form = $('#loginForm'); if (!v) return { stop() { } };
+  const login = $('#login'), v = $('#promoV'), snd = $('#promoSnd'), form = $('#loginForm'); if (!v) return { open() { form?.classList.add('open'); }, stop() { } };   // no video any more: still open the login form on a failed login
   const lite = (navigator.connection && navigator.connection.saveData) || matchMedia('(prefers-reduced-motion:reduce)').matches;
   let wantSound = false; try { wantSound = localStorage.getItem('lt_snd') === '1'; } catch { }
   const off = () => login.classList.remove('hasVid');
