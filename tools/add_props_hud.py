@@ -46,6 +46,7 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'RB': ['f_desk', 'f_police_desk', 'f_office_chair', 'f_chair', 'f_filing_grey', 'f_cabinet', 'f_cabinet2', 'f_drawer', 'f_locker', 'f_corkboard', 'f_bench', 'f_bench_back'],
         'RC': ['f_bed_hosp', 'f_iv', 'f_wheelchair', 'f_firstaid', 'f_extinguisher', 'f_water', 'f_bed_blue', 'f_bunk2', 'f_table_chairs2', 'f_rug_red', 'f_window', 'f_window_flower'],
         'RD': ['f_counter_oven', 'f_counter_micro', 'f_stove', 'f_stove_pot', 'f_fridge', 'f_sink', 'f_toilet', 'f_shower'],   # 4x2
+        'MN': ['mon_slime', 'mon_bat', 'mon_rat', 'mon_skel', 'mon_spider', 'mon_golem', 'mon_ghost', 'mon_naga', 'mon_knight', 'mon_kingslime', 'mon_minotaur', 'mon_dragon'],   # ⚔️ dungeon monsters
         'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
 ROWS = {'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
