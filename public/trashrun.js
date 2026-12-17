@@ -10,7 +10,7 @@ function runStart(seed) {
   let w = $('#runWin'); if (!w) { w = document.createElement('div'); w.id = 'runWin'; w.innerHTML = '<canvas id="runCv"></canvas><div class="runHud" id="runHud"></div><button class="x" id="runX" title="เลิกวิ่ง"></button><div class="runEnd hidden" id="runEnd"></div><div class="runHelp" id="runHelp">ปัด/แตะซ้าย-ขวา = เปลี่ยนเลน · ปัดขึ้น/แตะกลาง = กระโดด<br>⌨️ ← → เปลี่ยนเลน · ↑ หรือ Space กระโดด</div>'; document.body.appendChild(w); }
   w.classList.remove('hidden'); $('#runEnd').classList.add('hidden'); $('#runHud').innerHTML = ''; $('#runHelp').classList.remove('hidden');
   const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(seed || 1);
-  RUN = { r, t: 0, v: 11, dist: 0, lane: 0, lx: 0, jt: -9, objs: [], nextZ: 22, got: { cups: 0, cans: 0, bottles: 0, coins: 0 }, crashed: 0, over: false, shake: 0, step: 0, last: performance.now(), pops: [] };
+  RUN = { r, t: 0, v: 11, dist: 0, lane: 0, lx: 0, jt: -9, objs: [], nextZ: 42, got: { cups: 0, cans: 0, bottles: 0, coins: 0 }, crashed: 0, over: false, shake: 0, step: 0, last: performance.now(), pops: [] };
   $('#runX').onclick = () => runCrash(true);
   const cv = $('#runCv');
   let p0 = null;

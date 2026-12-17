@@ -5677,3 +5677,7 @@ html body.nlt:not(.farm):not(.x) #hud#hud #chatBox#chatBox :is(#cbForm input,#cb
 /* danger notices (werewolf, zombies, warnings): rust-red trim + red stud on the icon */
 html body.nlt:not(.farm):not(.x) #notices#notices .notice:is(.bad,.warn){box-shadow:inset 0 0 0 2px #b0503a,inset 0 2px 0 rgba(255,226,170,.14),0 0 0 1px rgba(255,140,110,.25),0 3px 7px rgba(0,0,0,.5)!important;border-color:#3a0e08!important}
 html body.nlt:not(.farm):not(.x) #notices#notices .notice:is(.bad,.warn) > b{background:radial-gradient(circle,#c0583e,#6e1e12)!important;border-radius:50%!important;box-shadow:0 0 0 2px #1b120a!important}
+/* 🗑️ trash run: the eye button no longer floats over the run; its quit ✕ is plain like the panels' */
+body:has(#runWin:not(.hidden)) #eyeBtn{display:none!important}
+html body.nlt:not(.x) #runWin #runX.x{background:none!important;border:0!important;box-shadow:none!important;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+html body.nlt:not(.x) #runWin #runX.x::before{content:'✕'!important;color:#fff3d6!important;font:900 26px/1 system-ui,sans-serif!important;text-shadow:0 1px 3px #000!important}
