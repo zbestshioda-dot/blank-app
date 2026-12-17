@@ -419,17 +419,6 @@ function luxFlame(x, y, h, al, k) {   // 🔥 one flame tongue (bottom at x,y), 
   });
   const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * al; ctx.drawImage(im, x - W * h, y - H * h, W * 2 * h, H * h); ctx.globalAlpha = a0;
 }
-function luxCrown(x, y, sz) {   // 👑 gold crown with jewels
-  const S = TS * .36, im = _auImg('lxcr', S * 2, S * 1.6, g => {
-    const gr = g.createLinearGradient(0, 0, 0, S * 1.6); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(.5, '#ffc61a'); gr.addColorStop(1, '#b37400');
-    g.fillStyle = gr; g.strokeStyle = '#7a4a00'; g.lineWidth = Math.max(1, S * .06);
-    g.beginPath(); g.moveTo(S * .15, S * 1.45); g.lineTo(S * .05, S * .45); g.lineTo(S * .55, S * .95); g.lineTo(S, S * .15); g.lineTo(S * 1.45, S * .95); g.lineTo(S * 1.95, S * .45); g.lineTo(S * 1.85, S * 1.45); g.closePath(); g.fill(); g.stroke();
-    g.fillRect(S * .15, S * 1.2, S * 1.7, S * .25); g.strokeRect(S * .15, S * 1.2, S * 1.7, S * .25);
-    [[S * .05, S * .45, '#ff3b5c'], [S, S * .15, '#3bd1ff'], [S * 1.95, S * .45, '#ff3b5c']].forEach(([a, b, c]) => { g.fillStyle = c; g.beginPath(); g.arc(a, b, S * .11, 0, 7); g.fill(); g.stroke(); });
-    [[S * .55, '#3bd16a'], [S, '#ff3b5c'], [S * 1.45, '#3bd16a']].forEach(([a, c]) => { g.fillStyle = c; g.beginPath(); g.arc(a, S * 1.32, S * .08, 0, 7); g.fill(); });
-  });
-  ctx.drawImage(im, x - sz, y - sz * .8, sz * 2, sz * 1.6);
-}
 function luxBack(au, tr, px, py, X, Y, t) {
   const L = LUX[au]; if (!L) return;
   const pulse = 1 + Math.sin(t / 380) * .05, sg = luxSigil(au), R = TS * .95;
@@ -461,23 +450,22 @@ function luxFront(au, px, py, t) {
       luxPetal(px + Math.cos(a) * TS * .5, py - TS * (.15 + ph * 1.3) + s * TS * .08, TS * .18, a * 2, Math.sin(ph * Math.PI)); }
     const hp = (T * .8) % 1; ctx.fillStyle = `rgba(255,70,110,${(1 - hp).toFixed(2)})`; const hx = px + TS * .38, hy = py - TS * (1 + hp * .5), r = TS * .1;
     ctx.beginPath(); ctx.moveTo(hx, hy + r); ctx.bezierCurveTo(hx - r * 2, hy - r * .5, hx - r * .6, hy - r * 2, hx, hy - r * .6); ctx.bezierCurveTo(hx + r * .6, hy - r * 2, hx + r * 2, hy - r * .5, hx, hy + r); ctx.fill();
-  } else if (au === 'lux_gem') {   // three diamonds circle the chest, glints flash
-    for (let k = 0; k < 3; k++) { const a = T * 1.6 + k * 2.094, s = Math.sin(a); if (s < 0) continue; luxGem(px + Math.cos(a) * TS * .6, py - TS * .75 + s * TS * .12, TS * .2, a * 2, .7 + s * .3); }
-    for (let k = 0; k < 3; k++) { const tw = Math.pow(Math.max(0, Math.sin(T * 3.4 + k * 2.2)), 4); if (tw < .1) continue; _auStar4(px + Math.cos(k * 2.1) * TS * .45, py - TS * (1.05 + k * .15), TS * .2 * tw, k, `rgba(220,250,255,${tw.toFixed(2)})`); }
+  } else if (au === 'lux_gem') {   // glints flash round the body (no orbiting gems: user-set 17 Dec)
+    for (let k = 0; k < 4; k++) { const tw = Math.pow(Math.max(0, Math.sin(T * 3.4 + k * 2.2)), 4); if (tw < .1) continue; _auStar4(px + Math.cos(k * 1.7) * TS * .45, py - TS * (.45 + k * .22), TS * .2 * tw, k, 'rgba(190,240,255,' + tw.toFixed(2) + ')'); }
   } else if (au === 'lux_fire') {   // front half of the flame ring + embers rising
     for (let k = 0; k < 10; k++) { const a = k * .628 + t / 900, sy = Math.sin(a); if (sy <= 0) continue; const fl = .75 + .25 * Math.sin(t / 90 + k * 1.7);
       luxFlame(px + Math.cos(a) * TS * .62, py + sy * TS * .22, fl, .9, k % 3); }
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 6; k++) { const ph = (T * .6 + k / 6) % 1; ctx.fillStyle = `rgba(255,${150 + k * 15 | 0},40,${(1 - ph).toFixed(2)})`; ctx.beginPath(); ctx.arc(px + Math.sin(k * 2.3 + T * 2) * TS * .45, py - ph * TS * 1.6, TS * .035 * (1 - ph) + 1, 0, 7); ctx.fill(); }
     ctx.restore();
-  } else if (au === 'lux_crown') {   // a crown floats over the head, gold sparkles round it
-    const bob = Math.sin(T * 2.2) * TS * .05, cy = py - TS * 1.38 + bob;
-    luxCrown(px, cy, TS * .26);
-    for (let k = 0; k < 3; k++) { const tw = Math.pow(Math.max(0, Math.sin(T * 3 + k * 2.1)), 4); if (tw < .1) continue; _auStar4(px + (k - 1) * TS * .3, cy - TS * .12 + (k % 2) * TS * .1, TS * .16 * tw, k, `rgba(255,245,190,${tw.toFixed(2)})`); }
+  } else if (au === 'lux_crown') {   // gold sparkles round the body (no crown over the head: user-set 17 Dec)
+    for (let k = 0; k < 4; k++) { const tw = Math.pow(Math.max(0, Math.sin(T * 3 + k * 2.1)), 4); if (tw < .1) continue; _auStar4(px + Math.cos(k * 1.9) * TS * .42, py - TS * (.4 + k * .24), TS * .16 * tw, k, 'rgba(255,220,90,' + tw.toFixed(2) + ')'); }
   }
 }
+// 👀 try an aura on for 10 s (only you see it, nothing is bought)
+let TRYAU = null; const auOf = p => TRYAU && p.id === myId && performance.now() < TRYAU.t ? TRYAU.id : p.au;
 function drawWalkAuraBack(p, px, py, X, Y, t) {
-  const au = p.au; if (!au || p.npc || p._disg) return;
+  const au = auOf(p); if (!au || p.npc || p._disg) return;
   const tr = (p._auTr ||= []), wx = p.rx ?? p.x, wy = p.ry ?? p.y;
   const last = tr[tr.length - 1];
   if (!last || Math.hypot(wx - last.x, wy - last.y) > .24) {
@@ -539,7 +527,7 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
   ctx.restore();
 }
 function drawWalkAuraFront(p, px, py, t) {
-  const au = p.au; if (!au || p.npc || p._disg) return;
+  const au = auOf(p); if (!au || p.npc || p._disg) return;
   if (luxAura(au)) { luxFront(au, px, py, t); return; }
   ctx.save();
   const baseT = t / 1000;
@@ -597,7 +585,7 @@ function drawPlayer(p, X, Y, t) {
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
   const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32) - (p.fl && !fo ? TS * (.8 + Math.sin(t / 260) * .08) : 0);
   if (p.fl && !fo) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🔥', px0, py0 + TS * .32); }   // 🔥 admin flying
-  if (p.au && !fo) drawWalkAuraBack(p, px0, py0, X, Y, t);
+  if (auOf(p) && !fo) drawWalkAuraBack(p, px0, py0, X, Y, t);
   if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const pose = p.pose, lying = pose === 'bed' || pose === 'hosp' || pose === 'veg', sitting = pose === 'seat' || pose === 'chair' || pose === 'rest' || pose === 'beg' || pose === 'jail' || pose === 'study' || !!fo?.sit;
   const ang = (p.f / 8) * Math.PI * 2 - Math.PI, cx = Math.cos(ang), cy = Math.sin(ang);
@@ -667,6 +655,6 @@ function drawPlayer(p, X, Y, t) {
   if (emote) { ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(emote, px + TS * .42, top + TS * .05 + Math.sin(t / 300) * 3); }
   const badge = pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
-  if (p.au && !fo) drawWalkAuraFront(p, px, py0, t);
+  if (auOf(p) && !fo) drawWalkAuraFront(p, px, py0, t);
   nameAndBubble(p, px, umb ? top - TS * .42 : top, mine, t);
 }

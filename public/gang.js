@@ -1306,7 +1306,8 @@ function renderPanel(p) {
       const rows = (me.auraDefs || []).map(a => {
         const has = owned.includes(a.id), on = cur === a.id;
         const btn = on ? B('ถอดออก', { t: 'aura', id: 'off' }) : has ? B('✨ สวมใส่', { t: 'aura', id: a.id }, 'primary') : B(`ซื้อ ${a.cur === 'gem' ? a.cost + ' 💎' : money(a.cost)}`, { t: 'aura', id: a.id }, 'good', a.cur === 'gem' ? (me.gems || 0) < a.cost : me.money < a.cost);
-        return itemRowRaw(a.icon, `<b>${esc(a.name)}</b>`, has ? (on ? 'กำลังสวมใส่อยู่' : 'มีในคลังแล้ว') : (a.cur === 'gem' ? `ราคา ${a.cost} เพชร` : `ราคา ${money(a.cost)}`), btn);
+        const tryB = on ? '' : B('👀 ลอง', { fn: 'tryAura', id: a.id });
+        return itemRowRaw(a.icon, `<b>${esc(a.name)}</b>`, has ? (on ? 'กำลังสวมใส่อยู่' : 'มีในคลังแล้ว') : (a.cur === 'gem' ? `ราคา ${a.cost} เพชร` : `ราคา ${money(a.cost)}`), `<div class="col2">${tryB}${btn}</div>`);
       }).join('');
       return `<h2>✨ ออร่าเดิน (Walking Auras)</h2><div class="sub">เอฟเฟกต์พิเศษลอยตามตัวเวลาเดินรอบเมือง อวดเพื่อนได้ทั่วเมือง!</div><div class="list">${rows}</div>`;
     }

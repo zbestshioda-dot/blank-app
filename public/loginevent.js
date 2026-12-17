@@ -70,6 +70,7 @@ const FN = {
   lkGo: () => { closePanel(); setGuide('lk_float'); },
   place: m => startPlace(m.k),
   decoPick: () => startPick(),
+  tryAura: m => { TRYAU = { id: m.id, t: performance.now() + 10000 }; closePanel(); toast('👀 ลองใส่ 10 วินาที (เห็นคนเดียว) · เดินดูได้เลย', '✨'); },
   photoDel: () => send({ t: 'pic', data: '' }),
   chatTab: m => { chatTab = m.tab; panel.sig = 'x' + m.tab; refreshPanel(true); if (!TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 30); },
   mailSend: () => { const to = $('#mailTo').value.trim(), text = $('#mailText').value.trim(); if (!to || !text) return toast('ใส่ชื่อผู้รับและข้อความ', '✉️', false); send({ t: 'mail', to, text }); },   // the text stays until the server confirms (mailsent)
