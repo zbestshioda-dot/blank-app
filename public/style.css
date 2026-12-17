@@ -1452,7 +1452,21 @@ body.pnOn:has(#notices>.notice) #ticker{opacity:0;transition:opacity .2s}   /* t
 .jgShelf .lbl{font-size:13px;font-weight:700;color:#5a3a1a;margin-top:4px}.jgShelf .row{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#c99a62;padding:4px;border-radius:6px}
 .jgShelf button,.jgVend button,.jgCrates button{font-size:24px;padding:6px 0;background:#fff8ec;border-radius:6px}.jgShelf button:not(.full){opacity:.35;border:2px dashed #8a6a3a}.jgShelf button.bad,.jgVend button.bad{background:#ff8a7a;opacity:1}
 .jgBoxIt{text-align:center;font-size:18px;margin:8px 0;background:#e8d2a8;border-radius:8px;padding:6px}.jgBoxIt b{font-size:34px;vertical-align:middle}
-.jgVend{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:linear-gradient(#d33,#911);padding:8px;border-radius:10px;margin:6px 0}.jgVend button i{font-style:normal;display:block}.jgVend button small{font-size:11px;color:#2a7a2a;letter-spacing:-1px}.jgVend button.full{background:#d8ffd0}
+.vdStage{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:6px auto;background-size:cover;max-height:42vh;width:auto;border-radius:10px;image-rendering:pixelated;overflow:hidden}
+.vdMac{position:absolute;left:14%;top:8%;width:52%;aspect-ratio:170/240;background-size:300% 100%;image-rendering:pixelated}
+.vdMac em{position:absolute;left:0;right:0;top:40%;text-align:center;font-style:normal;font-weight:800;color:#fff;text-shadow:0 2px 0 #7a4a10,0 0 6px #ffb300;animation:pop .4s}
+.vdMac .jgVend{position:absolute;left:10.6%;right:10%;top:17.5%;height:44%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:2px;margin:0;padding:2px;background:none}
+.vdMac .jgVend button{background:rgba(30,34,40,.55);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
+.vdMac .jgVend button:active{transform:scale(.88)}
+.vdMac .jgVend button i{flex:1;width:100%;display:flex;align-items:center;justify-content:center}
+.vdMac .jgVend button small{font-size:8px;line-height:1;color:#7dff8a;letter-spacing:-1px}
+.vdMac .jgVend button.full{background:rgba(255,214,120,.55)}.vdMac .jgVend button.want{box-shadow:0 0 0 2px #ffd54a inset}
+.vdI{display:inline-block;width:20px;height:28px;background:url(assets/vend/drinks.webp?v=1) 0 0/600% 100%;image-rendering:pixelated;vertical-align:middle}
+.vdS{width:16px;height:22px}
+.vdCu{position:absolute;right:4%;bottom:6%;width:27%;aspect-ratio:101/150;background-size:400% 100%;image-rendering:pixelated}
+.vdW{position:absolute;right:13%;top:3%;width:22%;height:auto;aspect-ratio:52/72}
+.jgCrates button .vdC{display:block;width:100%;aspect-ratio:113/96;background:url(assets/vend/crates.webp?v=1) 0 0/600% 100%;image-rendering:pixelated}
+.jgCrates button.on .vdC{transform:translateY(-4px)}
 .jgCrates{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.jgCrates button{background:#b58a52;min-width:52px}.jgCrates button small{display:block;font-size:10px;color:#fff}.jgCrates button.on{outline:3px solid #ffd23a;background:#e0a84a}
 .wwSk{background:linear-gradient(#9b4dff,#5a1fa8)!important;box-shadow:0 0 0 3px #d6a8ff inset,0 0 14px rgba(180,77,255,.8)!important;color:#fff}.wwSk small{color:#fff!important}.wwSk.wwCd{filter:grayscale(.7) brightness(.75)}
 /* 👑 admin names in the chat: a moving rainbow, so players can tell the team apart */

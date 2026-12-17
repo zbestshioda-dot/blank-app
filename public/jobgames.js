@@ -299,22 +299,32 @@ function jgStock(g) {
   fresh(); jgClock(g, 45); draw();
 }
 // 🥤 merchant: unload the truck into vending machines around town - pick a drink from a crate, drop it in a column that sells it
+// art: public/assets/vend/*.webp (tools/cut_vend.py); a waiting customer wants one drink - fill its column for +1
 function jgVend(g) {
-  const DR = ['🥤', '🧃', '☕', '💧', '🍵', '🥛'], SPOTS = ['หน้าสถานีตำรวจ', 'ป้ายรถเมล์', 'หน้าโรงพยาบาล', 'มหาวิทยาลัย', 'สวนสนุก', 'ตลาดกลาง', 'หน้าธนาคาร'];
-  let cols = [], hold = null, n = 0;
-  const fresh = () => { n++; const k = [...DR].sort(() => g.r() - .5).slice(0, 4), d = [...k, ...k].sort(() => g.r() - .5); cols = d.map(x => ({ d: x, c: Math.floor(g.r() * 4) })); };
+  const DR = ['🥤', '🧃', '☕', '💧', '🍵', '🥛'], SPOTS = ['หน้าสถานีตำรวจ', 'ป้ายรถเมล์', 'หน้าโรงพยาบาล', 'ทางเดินริมหาด'], V = 'assets/vend/', Q = '?v=1';
+  const ic = (d, cls = 'vdI') => `<b class="${cls}" style="background-position:${DR.indexOf(d) * 20}% 0"></b>`;
+  let cols = [], hold = null, n = 0, cu = 0, want = null, busy = false;
+  const pick = () => { const o = cols.filter(c => c.c < 5).map(c => c.d); want = o.length ? o[Math.floor(g.r() * o.length)] : null; cu = (cu + 1) % 4; };
+  const fresh = () => { n++; busy = false; const k = [...DR].sort(() => g.r() - .5).slice(0, 4), d = [...k, ...k].sort(() => g.r() - .5); cols = d.map(x => ({ d: x, c: Math.floor(g.r() * 4) })); pick(); };
   const draw = () => {
-    if (cols.every(c => c.c >= 5)) { g.score += 3; jgScore(g); FX.play('levelup'); fresh(); }
-    const kinds = [...new Set(cols.map(c => c.d))];
-    $('#mgBody').innerHTML = jgHead(g, ` · ตู้ที่ ${n}`) + `<div class="sub">🚚 ตู้${SPOTS[(n - 1) % SPOTS.length]} · แตะลังเพื่อหยิบ แล้วแตะช่องที่ขายเครื่องดื่มนั้นและยังไม่เต็ม (ผิด -2 วิ) · เติมตู้เต็ม +3</div>
-      <div class="jgVend">${cols.map((c, i) => `<button data-c="${i}" class="${c.c >= 5 ? 'full' : ''}"><i>${c.d}</i><small>${'▮'.repeat(c.c)}${'▯'.repeat(5 - c.c)}</small></button>`).join('')}</div>
-      <div class="jgCrates">${kinds.map(d => `<button data-d="${d}" class="${hold === d ? 'on' : ''}">${d}<small>ลัง</small></button>`).join('')}</div>
-      <div class="sub">${hold ? `ถืออยู่: <b>${hold}</b>` : 'มือว่าง: หยิบจากลังก่อน'}</div>`;
+    const done = cols.every(c => c.c >= 5);
+    if (done && !busy) { busy = true; g.score += 3; jgScore(g); FX.play('levelup'); setTimeout(() => { if (JG.cur === g && g.end > performance.now()) { fresh(); draw(); } }, 800); }
+    const kinds = [...new Set(cols.map(c => c.d))], sp = (n - 1) % SPOTS.length;
+    $('#mgBody').innerHTML = jgHead(g, ` · ตู้ที่ ${n}`) + `<div class="sub">🚚 ตู้${SPOTS[sp]} · หยิบจากลัง แล้วแตะช่องที่ขายเครื่องดื่มนั้น (ผิด -2 วิ) · เติมตู้เต็ม +3 · ทำตามที่ลูกค้าอยากได้ +1</div>
+      <div class="vdStage" style="background-image:url(${V}spot${sp}.webp${Q})">
+        <div class="vdMac" style="background-image:url(${V}machine.webp${Q});background-position:${done ? 100 : 0}% 0">${done ? '<em>✨ เต็มตู้!</em>' : `<div class="jgVend">${cols.map((c, i) => `<button data-c="${i}" class="${c.c >= 5 ? 'full' : ''}${want === c.d && c.c < 5 ? ' want' : ''}"><i style="opacity:${.3 + c.c * .14}">${ic(c.d)}</i><small>${'▮'.repeat(c.c)}${'▯'.repeat(5 - c.c)}</small></button>`).join('')}</div>`}</div>
+        ${want && !done ? `<div class="vdCu" style="background-image:url(${V}customers.webp${Q});background-position:${cu * 100 / 3}% 0">${ic(want, 'vdI vdW')}</div>` : ''}
+      </div>
+      <div class="jgCrates">${kinds.map(d => `<button data-d="${d}" class="${hold === d ? 'on' : ''}"><b class="vdC" style="background-position:${DR.indexOf(d) * 20}% 0"></b></button>`).join('')}</div>
+      <div class="sub">${hold ? `ถืออยู่: ${ic(hold, 'vdI vdS')}` : 'มือว่าง: หยิบจากลังก่อน'}</div>`;
     $('#mgBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { hold = b.dataset.d; FX.play('click'); draw(); });
     $('#mgBody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
-      const c = cols[+b.dataset.c]; if (!hold) return;
-      if (c.d === hold && c.c < 5) { c.c++; g.score++; jgCombo(g); jgScore(g); FX.play('coin'); if (c.c >= 5 || !cols.some(x => x.d === hold && x.c < 5)) hold = null; draw(); }
-      else { b.classList.add('bad'); g.cb = 0; g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
+      const c = cols[+b.dataset.c]; if (!hold || busy) return;
+      if (c.d === hold && c.c < 5) {
+        c.c++; g.score++; jgCombo(g); FX.play('coin');
+        if (want === c.d && !cols.some(x => x.d === want && x.c < 5)) { g.score++; FX.play('levelup'); pick(); }
+        jgScore(g); if (c.c >= 5 || !cols.some(x => x.d === hold && x.c < 5)) hold = null; draw();
+      } else { b.classList.add('bad'); g.cb = 0; g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
     });
   };
   fresh(); jgClock(g, 50); draw();
