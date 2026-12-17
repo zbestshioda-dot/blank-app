@@ -1020,9 +1020,15 @@ function renderPanel(p) {
         const g = QUEST_GIVER[x.type];
         return `<div class="item qitem ${x.done ? 'done' : ''}"><div class="em" ${QUEST_GIVER[x.type] ? `data-m='${JSON.stringify({ fn: 'qtalk', type: x.type })}'` : ''}>${faceHtml(x.type) || icon}</div><div class="nm">${g ? `<span class="qgiver">${esc(g.name)}</span><span class="qsay">“${esc(x.done ? g.thx : g.ask)}”</span>` : ''}${x.done ? '✅ ' : ''}${esc(x.text)}<small>${x.p.toLocaleString()}/${x.n.toLocaleString()} · รางวัล <b style="color:var(--acc)">${money(x.reward)}</b>${wrong ? ` · ต้องเป็น${c.name}` : ''}</small><div class="qbar"><i style="width:${Math.round(x.p / x.n * 100)}%"></i></div></div>${btn}</div>`;
       }).join('');
+      const fish = q.fishing, en = window.LT_LANG === 'en';
+      const fishingRow = fish ? `<div class="item qitem ${fish.done ? 'done' : ''}" style="margin-top:10px">
+        <div class="em">🎣</div><div class="nm">${en ? 'Optional · Catch ' + fish.n + ' fish' : 'เควสต์เสริม · ตกปลาให้ได้ ' + fish.n + ' ตัว'}
+        <small>${fish.p}/${fish.n} · ${en ? 'Reward' : 'รางวัล'} <b style="color:var(--acc)">${money(fish.reward)}</b></small>
+        <div class="qbar"><i style="width:${Math.round(fish.p / fish.n * 100)}%"></i></div></div>
+        ${fish.done ? '<span class="tag">✅ ' + (en ? 'Paid' : 'รับแล้ว') + '</span>' : B(en ? '📍 Go' : '📍 ไป', { fn: 'guidePt', x: 21, y: 63, area: 'town', label: en ? 'Fishing pier' : 'ท่าตกปลา' }, 'good')}</div>` : '';
       return `<h2>📜 เควสต์ประจำวัน</h2>${qtabs}<div class="sub">เควสต์ใหม่ในอีก <b class="qcd" data-t="${q.resetAt}"></b> (เที่ยงคืนเวลาไทย)${q.streak ? ` · 🔥 ทำครบติดต่อกัน ${q.streak} วัน` : ''}</div>
         <div class="list">${rows}</div>
-        <div class="item ${q.bonus ? 'done' : ''}" style="margin-top:10px"><div class="em">🏆</div><div class="nm">ทำครบทั้ง 3 ข้อ<small>โบนัส <b style="color:var(--acc)">${money(q.bonusAmount)}</b> · ทำครบติดต่อกันทุกวัน โบนัส +10%/วัน</small></div>${q.bonus ? '<span class="tag">ได้แล้ว</span>' : ''}</div>`;
+        <div class="item ${q.bonus ? 'done' : ''}" style="margin-top:10px"><div class="em">🏆</div><div class="nm">ทำครบทั้ง 3 ข้อ<small>โบนัส <b style="color:var(--acc)">${money(q.bonusAmount)}</b> · ทำครบติดต่อกันทุกวัน โบนัส +10%/วัน</small></div>${q.bonus ? '<span class="tag">ได้แล้ว</span>' : ''}</div>${fishingRow}`;
     }
     case 'dreams': return dreamsPanel(p.from);
     case 'achv': return achvPanel();

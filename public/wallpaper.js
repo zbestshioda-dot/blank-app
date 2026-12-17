@@ -50,8 +50,19 @@ const PH_MORE = [['งาน', '💼', { fn: 'open', kind: 'career' }, 0, 'linea
   ['แนวนอน', '🔄', { fn: 'fs', mode: 'landscape' }, 0, 'linear-gradient(#d8e6ff,#5a7bd8)'],   // 🔄 full screen + landscape (same as ⚙️)
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 // the home screen, grouped so the everyday apps come first
-const PH_GROUPS = [   // one page, no swiping: everyday apps first (the 'rest' row only catches future apps)
-  ['แอป', ['งาน', 'เควสต์', 'โทรศัพท์', 'จดหมาย', 'เพื่อน', 'lifebook', 'แผงลอย', 'บิล', 'หุ้น', 'กิจกรรม', 'เลือกตั้ง', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ตู้เสื้อผ้า', 'ตู้ปลา', 'สัตว์เลี้ยง', 'สมุดปลา', 'รางวัล', 'ตั๋วสาย 99', 'ดูโฆษณา', 'ตั้งค่า', 'แนวนอน', 'God']]];
+const PH_GROUPS = [
+  ['ประจำวัน', 'Daily', ['เควสต์','กิจกรรม','อีเวนต์','รางวัล','จดหมาย','สมุดชีวิต']],
+  ['สังคม', 'Social', ['โทรศัพท์','แชท','เพื่อน','lifebook','คู่รัก','แก๊ง']],
+  ['งานและเงิน', 'Economy', ['ตลาดกลาง','แผงลอย','ไรเดอร์','การเงิน','หุ้น','ตั๋วสาย 99','บิล']],
+  ['บ้านและเมือง', 'Town', ['ตู้เสื้อผ้า','เฟอร์นิเจอร์','ตู้ปลา','สัตว์เลี้ยง','ชาวเมือง','เลือกตั้ง']],
+  ['เกมและตั้งค่า', 'Game', ['ตั้งค่า','แนวนอน','อัปเดต','เรื่องเล่า','ชวนเพื่อน','แจ้งบั๊ก']],
+];
+function phoneLabel(name) {
+  const en = window.LT_LANG === 'en';
+  if (name === 'กิจกรรม') return en ? 'Calendar' : 'ปฏิทินเมือง';
+  if (name === 'อีเวนต์') return en ? 'Events & Pass' : 'อีเวนต์และพาส';
+  return name;
+}
 // not in the phone any more: dropped (main story is under the quests, auction/best home are in 📅 กิจกรรม, delivery is inside 📞 โทรศัพท์) or moved to the ☰ menu
 const HAM = ['อัปเดต', 'ตู้เสื้อผ้า', 'สัตว์เลี้ยง', 'ตั้งค่า', 'เรื่องเล่า', 'การเงิน', 'แจ้งบั๊ก', 'ชวนเพื่อน'];
 const PH_OUT = new Set(['งาน', 'สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ]);   // ⚙️ settings also stays in the phone (HUD settings must always be reachable, Phase 2C)   // 🌾 farm HUD: no ☰ button, its apps live in the phone   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
@@ -150,7 +161,14 @@ document.addEventListener('wheel', e => {
   el._wT = performance.now() + 350;
   phGo(el, phPg + (e.deltaY + e.deltaX > 0 ? 1 : -1));
 }, { passive: false });
-document.addEventListener('click', e => { const d = e.target.closest?.('.phDots i'); if (!d) return; const el = d.closest('.phScr')?.querySelector('.phPages'); if (el) phGo(el, [...d.parentNode.children].indexOf(d)); });
+document.addEventListener('click', e => {
+  const dot = e.target.closest?.('.phDots i');
+  const pages = dot?.closest('.phScr')?.querySelector('.phPages');
+  if (!pages) return;
+  // Commit the selected page before a clock refresh can interrupt scrolling.
+  phPg = [...dot.parentNode.children].indexOf(dot);
+  pages.scrollTo({ left: phPg * pages.clientWidth, behavior: 'instant' });
+});
 let phDrag = null;
 document.addEventListener('pointerdown', e => { const el = e.pointerType === 'mouse' && e.target.closest?.('.phPages'); phDrag = el ? { el, x: e.clientX, sl: el.scrollLeft, mv: 0 } : null; });
 document.addEventListener('pointermove', e => { if (!phDrag || !(e.buttons & 1) || hamDrag) return; const dx = e.clientX - phDrag.x; if (Math.abs(dx) > 8) { phDrag.mv = 1; phDrag.el.style.scrollSnapType = 'none'; phDrag.el.scrollLeft = phDrag.sl - dx; } });
@@ -163,7 +181,7 @@ function phFind(q) {
   const el = document.querySelector('.phPages'); if (!el) return; q = q.trim().toLowerCase();
   el.classList.toggle('srch', !!q); el.parentNode.classList.toggle('srching', !!q);
   if (!q) el.scrollLeft = phPg * el.clientWidth;
-  let n = 0; el.querySelectorAll('.phApp').forEach(b => { const ok = !q || b.textContent.toLowerCase().includes(q); b.style.display = ok ? '' : 'none'; n += ok; });
+  let n = 0; el.querySelectorAll('.phApp').forEach(b => { const ok = !q || [b.textContent, b.dataset?.n].some(v => v?.toLowerCase().includes(q)); b.style.display = ok ? '' : 'none'; n += ok; });
   let no = el.querySelector('.phNone'); if (q && !n) { if (!no) { no = document.createElement('div'); no.className = 'phNone'; el.appendChild(no); } no.textContent = tr('ไม่พบแอปชื่อ') + ' "' + q + '"'; } else no?.remove();
 }
 setInterval(() => { if (phMotion.matches) return; const b = document.querySelector('.phScr.home .evBan'); if (!b || b.matches(':hover') || b.children.length < 2) return; const w = b.clientWidth, n = Math.round(b.scrollLeft / Math.max(1, w)) + 1; b.scrollTo({ left: n >= b.children.length ? 0 : n * w, behavior: 'smooth' }); }, 5000);   // the event cards rotate
@@ -193,6 +211,21 @@ const phNew = (l, m) => { try {
   if (l === 'การเงิน') return (me.bills || []).length > 0;
   if (m?.fn === 'tbTile') return !!document.getElementById(m.id)?.classList.contains('has');   // 🎁 event tiles (7 days, krathong…) already know when there is something to collect
 } catch { } return false; };
+let phAnchor;
+function phoneGrid() {
+  const short = innerHeight <= 500;
+  return { cols: short || innerWidth < 350 ? 3 : 4, rows: innerHeight < 365 ? 2 : 3 };
+}
+window.addEventListener('resize', () => {
+  const pages = document.querySelector('#panel:not(.hidden) .phPages');
+  if (!pages) return;
+  if (document.activeElement?.classList.contains('phSearch')) return;
+  const { cols, rows } = phoneGrid();
+  if (+pages.dataset.per !== cols * rows) {
+    phAnchor = pages.children[phPg]?.querySelector('.phApp')?.dataset.n;
+    refreshPanel(true);
+  }
+});
 function phonePanel(p) {
   const tab = p.tab || (call ? 'call' : 'home');
   const dt = me?.date, clock = hhmm(hourNow());
@@ -201,8 +234,8 @@ function phonePanel(p) {
     const hint0 = (() => { try { if (localStorage.getItem('lt_phHint')) return ''; localStorage.setItem('lt_phHint', 1); } catch { } return '<div class="phHint">👆 ปัดซ้าย-ขวา เพื่อดูแอปอื่น</div>'; })();   // the swipe tip shows once
     if (phQ) setTimeout(() => phFind(phQ), 0);   // the panel redraws now and then: keep the search
     const badge = k => (k === 'call' && call) || (k === 'mail' && (me.mailN || 0) > 0) || (k === 'bills' && (me.bills || []).length) || (k === 'ach' && achTodo().length) ? '<em></em>' : '';
-    const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>`}${badge(bk)}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
-    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background:${bg}">${e}</i>`}${phNew(l, m) ? '<em></em>' : ''}<small${phLong(l) ? ' data-l="l"' : ''}>${l}</small></button>`;
+    const app = ([l, m, i, bk]) => `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%"></i>`}${badge(bk)}<small${phLong(phoneLabel(l)) ? ' data-l="l"' : ''}>${esc(phoneLabel(l))}</small></button>`;
+    const emApp = ([l, e, m, , bg]) => `<button class="phApp em" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || `<i style="background:${bg}">${e}</i>`}${phNew(l, m) ? '<em></em>' : ''}<small${phLong(phoneLabel(l)) ? ' data-l="l"' : ''}>${esc(phoneLabel(l))}</small></button>`;
     const all = {}; for (const a of PH_APPS) if (!PH_OUT.has(a[0])) all[a[0]] = app(a);
     if (job('rider')) all['ไรเดอร์'] = emApp(['ไรเดอร์', '🛵', { fn: 'qtab', set: { tab: 'rider' } }, 0, 'linear-gradient(#ffe7a8,#f08a24)']);   // 🛵 riders could not find their job list (it hid as a tab in เดลิเวอรี)
     if (document.body.classList.contains('farm')) for (const t of document.querySelectorAll('#topBar > .tile')) {   // 🌾 the event tiles (7 days, news, bus 99, festival) the ☰ menu used to carry
@@ -213,13 +246,29 @@ function phonePanel(p) {
     // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
     const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order
     const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['หุ้น', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;
-    const used = new Set(), pgs = PH_GROUPS.map(([t, names]) => [t, [...new Set([...phSv, ...names, ...Object.keys(all)])].filter(n => all[n] && !(nbHide && nbHide.has(n))).map(n => (used.add(n), all[n])).join('') + (nbHide ? `<div style="grid-column:1/-1;text-align:center;margin-top:6px">${B('🔓 แสดงแอปขั้นสูงทั้งหมด', { fn: 'nbShowAll' })}</div>` : '')]).filter(g => g[1]);
-    const rest = Object.keys(all).filter(n => !used.has(n)).map(n => all[n]).join(''); if (rest) pgs.push(['อื่น ๆ', rest]);
-    if (!nbHide) { const per = 16, out = []; for (const [t, h] of pgs) { const a = h.split('<button class="phApp').slice(1).map(x => '<button class="phApp' + x); for (let i = 0; i < a.length; i += per) out.push([i ? t + ' ' + (i / per + 1) : t, a.slice(i, i + per).join('')]); } pgs.splice(0, pgs.length, ...out); }   // 📱 16 icons a page, the rest on the next page (swipe): none fall off the screen
+    const { cols, rows } = phoneGrid();
+    const per = cols * rows, pgs = [], available = new Set(Object.keys(all).filter(n => !nbHide?.has(n)));
+    const en = window.LT_LANG === 'en';
+    // A custom order can cross category boundaries. Keep it intact on numbered pages.
+    const custom = phSv.some(n => available.has(n));
+    const groups = custom ? [['แอปของฉัน', 'My apps', [...phSv, ...available]]] : PH_GROUPS;
+    for (const [th, english, names] of [...groups, ['อื่น ๆ', 'More', [...available]]]) {
+      const items = names.filter(n => available.delete(n));
+      for (let i = 0; i < items.length; i += per) {
+        const page = items.slice(i, i + per);
+        if (page.includes(phAnchor)) phPg = pgs.length;
+        pgs.push([en ? english : th, page.map(n => all[n]).join(''), page.length]);
+      }
+    }
+    phAnchor = null;
+    if (nbHide) {
+      if (!pgs.length || pgs.at(-1)[2] > per - cols) pgs.push([en ? 'More' : 'เพิ่มเติม', '']);
+      pgs.at(-1)[1] += `<div class="phUnlock">${B('🔓 แสดงแอปขั้นสูงทั้งหมด', { fn: 'nbShowAll' })}</div>`;
+    }
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
-    const pages = pgs.map(([t, h]) => `<div class="phPage"><div class="phSec">${t}</div><div class="phApps">${h}</div></div>`).join('');
+    const pages = pgs.map(([t, h], i) => `<div class="phPage"><div class="phSec">${t} · ${i + 1}/${pgs.length}</div><div class="phApps">${h}</div></div>`).join('');
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
-    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}"><div class="phPages">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด">× ${tr('ปิดมือถือ')}</button></div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
+    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}"><div class="phPages" data-per="${per}" style="--ph-cols:${cols}">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด">× ${tr('ปิดมือถือ')}</button></div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
   }
   let body = '';
   if (tab === 'contacts') {

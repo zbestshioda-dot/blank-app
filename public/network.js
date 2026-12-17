@@ -159,7 +159,7 @@ function handle(m) {
       if (m.i === 1 && $('.nbFishPop')) break;
       if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
-    case 'catch': if ($('.nbFishPop')) break; catchPop(m.item, m.first, m.kg, m.pb); if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item }); break;
+    case 'catch': if ($('.nbFishPop')) break; catchPop(m.item, m.first, m.kg, m.pb, m.daily); if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item }); break;
     case 'share': shareOffer(m); break;
     case 'fc': fcMsg(m); break;
     case 'hc': hcShow(m); break;

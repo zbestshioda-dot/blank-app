@@ -5731,11 +5731,38 @@ html body #panel.phMode .phone .home{
   #panel.phMode .phone:has(.home) .phFrame{display:none}
   html body #panel.phMode .phone .home{
     inset:0;border:5px solid #472912;border-radius:22px;
-    & :is(.phStat,.phClock,.phSec,.phHint){display:none}
+    & :is(.phStat,.phClock,.phHint){display:none}
     & .phSearch{margin:5px 100px 4px 10px}
     & button.phBar{position:absolute!important;top:5px;right:8px;width:92px;margin:0}
     & :is(.phApps,.phPages.srch){grid-template-columns:repeat(6,minmax(0,1fr))}
     & .phPage{scroll-snap-type:y proximity}
     & .phApp{scroll-snap-align:start}
   }
+}
+/* Phone apps: touch targets and panel edges. Keep the inner strips scrollable. */
+@media (pointer:coarse), (max-width: 900px) {
+  html body #panel#panel .mkBuffs button.mkChip {
+    box-sizing:border-box; min-height:calc(45px / var(--tapZ)); min-width:calc(45px / var(--tapZ)); text-align:center;
+  }
+  html body #panel#panel#panel .phHead button,
+  html body #panel#panel#panel .ctc button.ctcB,
+  html body #panel#panel#panel#panel .phBody .tabs.ctcSeg button {
+    min-height:44px!important; min-width:44px!important;
+  }
+  .ctcDial { flex-wrap:wrap }
+  html body #panel#panel#panel .ctcDial input { flex:1 0 100px; height:44px }
+  html body #panel#panel#panel .ctcDial button.txt { flex:1 0 auto }
+  #panel .rtabs, html body #panel#panel.soc .socHead, #panelBody > .vp { margin-inline:0 }
+}
+
+/* Phone home: keep the same columns when filtering across pages. */
+html body #panel .phPages .phApps, html body #panel .phPages.srch {
+  grid-template-columns:repeat(var(--ph-cols),minmax(0,1fr));
+}
+#panel .phPage .phApps { row-gap:5px }
+.phUnlock { grid-column:1/-1; text-align:center }
+.srch .phUnlock { display:none }
+@media (max-height:500px) {
+  #panel .phPage .phSec { margin:2px 4px 4px; padding:0 }
+  #panel .phPage .phApps { row-gap:2px }
 }

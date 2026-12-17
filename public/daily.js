@@ -1732,11 +1732,17 @@ function fishCompPanel() {
     <div class="sub">🪱 มีเหยื่อแข่ง ${me.inv?.fcbait || 0} ชิ้น · ใช้อัตโนมัติตอนแข่ง ปลาที่ตกได้หนักขึ้น 20–50%</div>
     ${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}`;
 }
-function catchPop(id, first, kg, pb) {
+function catchPop(id, first, kg, pb, daily) {
   const it = G.items[id]; if (!it?.spr) return;
   document.querySelector('.catchPop')?.remove();
   const d = document.createElement('div'); d.className = `catchPop r${it.rar}`;
   d.innerHTML = `<canvas class="fspr" data-spr="${it.spr}" width="150" height="100"></canvas><b>${esc(it.name)}</b>${kg ? `<i class="cKg">⚖️ ${kg.toFixed(2)} กก.${pb ? ' · 🏅 สถิติใหม่!' : ''}</i>` : ''}${rarTag(id)}${first ? '<small>📖 ชนิดใหม่! บันทึกลงสมุดภาพปลาแล้ว</small>' : `<small>~${money(it.base)}</small>`}`;
+  if (daily) {
+    const line = document.createElement('small');
+    const label = window.LT_LANG === 'en' ? 'Daily' : 'รายวัน';
+    line.textContent = `🎣 ${label} ${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`;
+    d.appendChild(line);
+  }
   document.body.appendChild(d); bindSpr(d); setTimeout(() => d.classList.add('out'), 2600); setTimeout(() => d.remove(), 3200);
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.

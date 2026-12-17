@@ -52,6 +52,20 @@ assert.equal(scroll, null);
 motion.matches = false;
 rotate();
 assert.equal(scroll.left, 240);
+apps[0].dataset = { n: 'กิจกรรม' };
+apps[0].textContent = 'ปฏิทินเมือง';
+for (const query of ['กิจกรรม', 'ปฏิทิน']) {
+  find(query);
+  assert.deepEqual(apps.map(app => app.style.display), ['', 'none']);
+}
+find('');
+const dots = Array.from({ length: 5 }, () => ({ closest: () => ({ querySelector: () => pages }) }));
+for (const dot of dots) dot.parentNode = { children: dots };
+for (const i of [4, 0, 2]) {
+  events.click({ target: { closest: () => dots[i] } });
+  assert.equal(scroll.left, i * pages.clientWidth);
+  assert.equal(scroll.behavior, 'instant');
+}
 console.log('ok   phone search, scroll boundaries and reduced motion');
 
 // Search collapses the horizontal grid. Clearing it should restore the selected page.
