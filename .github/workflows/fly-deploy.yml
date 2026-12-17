@@ -8,7 +8,21 @@ on:
   workflow_dispatch:
 concurrency: fly-deploy
 jobs:
+  # 🧪 the whole test suite must pass before anything goes live (a failing test reached players on 17 Dec).
+  # No secrets here: tests use a scratch DATA_DIR only. The slow payment test (npm run test:pay) stays manual.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.21.1'   # same as the Dockerfile
+          cache: npm
+      - run: npm ci
+      - run: npm test
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

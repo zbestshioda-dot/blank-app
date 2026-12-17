@@ -1,4 +1,18 @@
-# สถานะล่าสุด — 2026-12-16 UTC
+# สถานะล่าสุด — 2026-12-17 UTC
+
+## Phase 0 (ความปลอดภัยของการปล่อย) บนสาขา claude/gracious-goodall-9sn75v
+- Deploy ต้องผ่าน `npm test` ก่อน: เพิ่ม job `test` (Node 22.21.1, `npm ci`, `npm test` ~1 นาที) และ `deploy: needs: test` ใน .github/workflows/fly-deploy.yml · test:pay ยังรันมือ
+- `ws` 8.22.2 → 8.23.3 (npm audit high: pong DoS) · `npm audit --omit=dev` = 0
+- กฎ commit/push ใน CLAUDE.md กับ AGENTS.md ตรงกันแล้ว: งานเล็กที่สั่ง → สาขา session ได้, main/deploy ต้องสั่ง "ขึ้นเว็บ", รอบตรวจอย่างเดียว = ไม่แก้
+- งาน :has (ลดกฎ CSS :has ในหน้าต่าง) เก็บไว้ตามที่เจ้าของสั่ง: body.pnOn/dlgOn2/mgOn + class itDis/emSpr/hasBar/hasItem ใน bindPanel
+- ยังไม่ขึ้น main · rollback: revert commit ของ Phase 0
+
+## ขึ้นเว็บ 16–17 ธ.ค. (หลัง 0f768c2ba) — สรุป
+ธีมไม้/กระดาษ (HUD, แผนที่, ตึก, พื้น, ของตกแต่ง, เครื่องเล่น), ปิดฉากเต็มจอ/นกพิราบ/ภารกิจใหญ่วงแดง/ทางม้าลาย, ICU มินิเกม (server/icugame.js), ตกปลาปลาหายากดึงแรง, สิทธิ์ ADMIN, เร่งความเร็ว (รูปสัตว์เลี้ยงตัดเป็นชิ้น <4096px, เลิกอ่าน layout ซ้ำ) · run ล่าสุด f777eca4e success
+- ตรวจแบบอ่านอย่างเดียว 17 ธ.ค.: ไม่มี Critical · High = ไม่มีด่านเทสต์ก่อน deploy, ws, กฎขัดกัน, เอกสารเก่า (แก้ใน Phase 0) · Medium = เศรษฐกิจ (ภาษีปิด, หมอเตียง 1,560 LC/นาที, ออฟฟิศพิมพ์ 121), index.js 10k บรรทัด, :has, เครื่องเดียว + เซฟเขียนทั้งไฟล์
+- บอทสำรวจ 4 ตัว 5 นาที: ไม่มี error/ค้าง, เมนูที่ยังไม่ได้เปิด 11 อัน · ยังไม่ทดสอบ: มือถือจริง, สองผู้เล่นผ่านเน็ต, จ่ายเงินจริง
+
+# ประวัติ — 2026-12-16 UTC
 
 ## Phase 2.2 ในเครื่องบน 0f768c2ba
 สายไฟลานเมืองไหวตามลม หยุดไหวและลดแสงกะพริบเมื่อ ECO, FX_LOW หรือ reduced motion ตรวจพิกัด 96 หลอดใน tools/town_light.test.js และผ่าน frame_pacing, parts, test:game ยังไม่ตรวจภาพจริง ย้อนเฉพาะจุดส่ง wind ใน drawing.js กับ drawLights ใน traffic.js

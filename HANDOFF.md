@@ -1,20 +1,7 @@
-# NewLifeTown 2026-12-15 UTC
-- Phase 9.1–9.2 passed locally. 9.3–9.4 skipped. Phase 10 clip tracking local. See docs/ROADMAP.md. Phases 7–8. Keep passport in SAVE_KEYS. First-ten cohort trackFish=2 uses fishSale. See docs/CURRENT_STATUS.md. No release.
-- Local Phases 3–5. Keep lifeGoal and homeBook in SAVE_KEYS. See docs/CURRENT_STATUS.md and docs/MARKETING.md. No release or live campaign.
-- Local Phase 2 offline audit in docs/CAREER_BALANCE.md. 250 scenarios, 7 tests passed. No payout or live data changes.
-- Local onboarding Phase 1 on fa771b8d9. See docs/CURRENT_STATUS.md for tutorial, greeting, fishing and analytics checks. Preserve earlier login edits. Not deployed.
-- Historical release only: 113c824 via Actions #922. Current local base fa771b8d9.
-- Owner cancelled new UI skins. Keep existing UI. No Browser, screenshots or mockups without explicit request.
-- Local 6A gross income scenarios in server/town_day.test.js. ICU uses mission payouts, not the unused doctorTick. README corrected. No pay changes.
-- Local Phase 7 loadtest 20/50/100 bots on Node 22, 16s per step. Investigate isolated 713 ms position gap on longer run. No browser.
-- Local 5B/5D/6A–6C/7. Fixed hidden home activities, meal state, public home button and friend presence refresh.
-- Our little cart in Couples uses spouse.pages (up to 3 picks each) and familyPage. No reward. Ends with marriage dissolution.
-- Stall net preview uses single-unit sales, mixed funds and own-listing detection. Culprit spread now compares tile centers.
-- Couples can take turns hosting a meal each Thai day. Uses existing hdL/hdD. Private seller totals and last 5 sales last only until the stall closes.
-- Stalls now support 1–50 units with price and stock validation. Test long-list searches, selection reset and high-cost confirmation on both phone orientations when allowed.
-- Node 22.21.1 npm test passed 93 files. Two local WebSocket accounts tested in server/friends_live.test.js. No real player data.
-- Garden visits tested with planted scratch plots, Thai-day rollover and restart. Homes list shows dry count. Server sends me.waterLeft based on hwD/hwN.
-- Local 5A/6A schedules and market delivery fix. Choei stays near fishclub with the same NPC ID. Confirm story navigation and bilingual schedule rows when authorized.
-- Payment excluded this round. Prior 21 simulated checks were on the previous release.
-- Still pending actual TH/EN screen checks, touch, FPS, RAM, load time and remote multiplayer.
-- Broader family, story, business and economy work remains open. Owner requested publication of this batch. Verify Actions and live NEWS 2026-12-14townday.
+# NewLifeTown 2026-12-17 UTC
+- Branch claude/gracious-goodall-9sn75v. Live = f777eca4e (17 Dec). Details: docs/CURRENT_STATUS.md (top section).
+- Phase 0 done on the branch, not on main: deploy waits for npm test (fly-deploy.yml job `test`), ws 8.23.3 (audit 0), CLAUDE.md/AGENTS.md agree on commit rules.
+- :has cleanup kept (owner): body.pnOn/dlgOn2/mgOn mirror #panel/#dlg/#mg open; bindPanel adds itDis/emSpr/hasBar/hasItem. Watch panels for missed styles.
+- Next (owner picks): Phase 1 speed (drop the `:has(> #panelBody > .list > .qitem)` rules first, ~40% of rewards layout), Phase 2 economy (sinks, doctor bed 1,560 LC/min, office type 121), Phase 3 split index.js + save only changed players, Phase 4 bot coverage of 11 unopened menus, Android 9.3, two players 9.4.
+- Not tested: real phones, two players over the internet, real payments. test:pay stays manual before money/save changes.
+- Rules: short Thai replies; main only when owner says "ขึ้นเว็บ"; read-only rounds = no edits.

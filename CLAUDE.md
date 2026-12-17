@@ -26,7 +26,7 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
   move the part to `public/<part>.js` and leave a line `//#part <part>.js` where it was; the server puts it back when it sends game.js (`server/static.js`, test `server/parts.test.js`).
   Tools read the joined code via `tools/client_src.js`. Plain data that must be global (like `NEWS`) goes in its own `<script>` before game.js. One part per task.
   Done so far: `news.js` (NEWS list, own script), `ground.js` (ground edges, beach/coast curves, ground decorations), `cave.js` (🗝️ treasure cave panel), `fair.js` (🎪 fair stalls + stall/arcade mini-games), `loykrathong.js`, `icu.js` (🏥 CPR/surgery), `jobgames.js` (👮 police/cashier/chef games), `officegames.js` (💼 desk games), `football.js`, `amusement.js`, `temple.js`, `wanderers.js`, `haunted.js`, `stranger.js`, `ranch.js`, `bigmap.js`, `intro.js`, `homedeco.js`, `garden.js`, `atmosphere.js`, `fishing.js`, `trashrun.js`, `riders.js`, `missions.js`, `zombie.js`, `werewolf.js`, `jobstaff.js`, `loginevent.js`, `daily.js`, `profile.js`, `stockpanel.js`, `shadowletters.js`, `gang.js`, `wallpaper.js`, `traffic.js`, `vehicles.js`, `bigsign.js`, `ads.js`, `promovideo.js`, `chatbox.js`, `music.js`, `petscook.js`, `dialogbox.js`, `sfxglue.js`, `trade.js`, `network.js`, `toasts.js`, `hud.js` (NB_HUD, NB_ART_V), `input.js`, `tapwalk.js`, `interaction.js`, `mainloop.js`, `drawing.js`, `watbells.js`, `watgate.js`, `panels.js`, `loginscreen.js`, `shadows.js`, `navmaps.js`, `interiors.js`, `pchar.js`, `couple.js`, `maptiles.js`, `farmhud.js` (🌾 wood hotbar + button row + hanging money sign; look = "Farm HUD" block in style.css, on with `<body class="hw farm">`).
-  game.js (~260 lines) keeps: pixel icons, state, login UI, glows, loading screen, areas/collision, and the version lines `CH_V` and `AV` (bump them there).
+  game.js (~300 lines) keeps: pixel icons, state, login UI, glows, loading screen, areas/collision, and the version lines `CH_V` and `AV` (bump them there).
   Deploy: the Dockerfile runs `server/join_parts.js` (parts put back) BEFORE minifying; check a split with that build, not only the dev server.
   Phones copy curved shore/path ground tiles from `public/assets/gcurve/` (pre-baked): after a map, decor or ground-texture change run `node tools/bake_curves.js` (stale tiles just blend live, slower).
   Check speed after ground changes: `node tools/play.js --phone --js "throw new Error(JSON.stringify(__lt.gbench(2,[24,60])))"` (ms to bake each ground piece near x,y).
@@ -38,12 +38,12 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
 
 ## How to work with this user (save tokens, keep quality)
 - Reply in short, plain Thai: the answer first, then at most 3–5 bullets. No jargon; if a command is needed, give it in one block with one line saying what it does.
-- Don't ask before small, obvious fixes: just do them, test, commit, push, then report in a few lines.
+- Don't ask before small, obvious fixes the user asked for: just do them, test, commit and push **to the session branch only**, then report in a few lines. `main` (= live) only when the user says so (see below). A round the user calls read-only (ตรวจอย่างเดียว) means no edits, commits or pushes at all. Same rule in `AGENTS.md`.
 - Read code narrowly: `grep -n` for the spot, then `sed -n` a small range. Never read all of `public/game.js` or `server/index.js` (thousands of lines).
 - The user uploads files through the GitHub web page: `git pull` first every session.
 - Before saying something is missing, check the code and `NEWS` — it may already be done.
 - Live site is fly.io app `newlifetownth`. **Every push to `main` deploys itself** (GitHub Action `.github/workflows/fly-deploy.yml`, ~2 min;
-  check the run with the GitHub MCP `actions_list`). Work on the session branch; when the work is checked (and tests pass where needed),
+  check the run with `gh api "repos/zbestshioda-dot/blank-app/actions/runs?branch=main&per_page=1"`; the deploy waits for `npm test` to pass in the same workflow). Work on the session branch; when the work is checked (and tests pass where needed),
   **do NOT push to `main` until the user says so (user-set 1 Dec)**; when told, push fast-forward only, never force, and confirm the run succeeded. The Fly dashboard has no deploy button.
   Player data lives on the fly volume `data` at `/data` (STORAGE=file; 1,420 players imported from the old Neon Postgres on 29 Nov; fly snapshots it daily).
   Off-site: `.github/workflows/backup.yml` keeps a daily encrypted copy (key = FLY_API_TOKEN secret) as an Actions artifact for 30 days; `restore-drill.yml` (weekly + by hand) proves the newest one decrypts and holds the whole town. The repo is public: never commit player data or print it in Action logs.

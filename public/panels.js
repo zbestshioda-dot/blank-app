@@ -82,6 +82,8 @@ const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.'
 // 🧭 menus tied to a spot in town (a bed, a door, a plot…): if that spot is gone, close quietly instead of showing an error (UI audit M4)
 const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'coop', 'door', 'fairgame', 'gate', 'gplot', 'lot', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
 // boxes inside the panel the player scrolled (only these keep their place on a refresh; reading scrollTop on every element was slow)
+// body.pnOn / dlgOn2 / mgOn mirror '#panel / #dlg / #mg is open' for CSS (was body:has(#panel:not(.hidden)) …: :has on <body> re-checked on every change)
+for (const [id, cl] of [['panel', 'pnOn'], ['dlg', 'dlgOn2'], ['mg', 'mgOn']]) { const watch = () => { const e = document.getElementById(id); if (!e) return setTimeout(watch, 200); const f = () => document.body.classList.toggle(cl, !e.classList.contains('hidden')); new MutationObserver(f).observe(e, { attributes: true, attributeFilter: ['class'] }); f(); }; watch(); }
 const PSCR = new Set(); addEventListener('scroll', e => { if (e.target.nodeType === 1 && e.target.closest?.('#panelBody')) PSCR.add(e.target); }, { capture: true, passive: true });
 function refreshPanel(force) {
   if (!panel || !me) return;
@@ -243,6 +245,11 @@ function bindPanel(root) {
     dock.querySelectorAll('[data-pq]').forEach(x => x.onclick = () => { panel.pq = clamp(q + +x.dataset.pq, 1, 10); FX.play('click'); refreshPanel(true); });
     l.after(dock);
   });
+  // 🏷️ classes instead of CSS :has() inside menus (each :has rule made every menu redraw re-check the whole list: ~25% of the layout time)
+  root.querySelectorAll('.item').forEach(it => { if (it.querySelector(':scope>button:disabled')) it.classList.add('itDis'); });
+  root.querySelectorAll('.em .fspr').forEach(c => c.closest('.em').classList.add('emSpr'));
+  root.querySelectorAll('.lbRow .lbBar').forEach(b => b.closest('.lbRow').classList.add('hasBar'));
+  root.querySelectorAll('.list').forEach(l => { if (l.querySelector(':scope>.item')) l.classList.add('hasItem'); });
   bindStocks(root); bindWall(root); bindPay(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
