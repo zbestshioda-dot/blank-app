@@ -9228,7 +9228,7 @@ function godAct(a, m) {
     a.name = nm; a.god.renamed = true; a.sd = true; sendRoster(); toast(a, `เปลี่ยนชื่อเป็น "${nm}" แล้ว`, '✏️');
   }
   else if (m.op === 'gender') {   // 🚻 admins only: swap their own character's sex (an outfit made for the other sex comes off)
-    a.gender = a.gender === 'f' ? 'm' : 'f'; const O = D.OUTFITS[a.outfit]; if (O?.g && O.g !== a.gender) a.outfit = '';
+    a.gender = a.gender === 'f' ? 'm' : 'f'; const O = D.OUTFITS[a.outfit]; if (O?.g && O.g !== a.gender) a.outfit = '';   // save-ok: only takes off an outfit the new sex can't wear (still owned)
     a.sd = true; markMe(a); sendRoster(); toast(a, `เปลี่ยนเป็น${a.gender === 'f' ? 'ผู้หญิง' : 'ผู้ชาย'}แล้ว`, '🚻');
   }
   else if (m.op === 'speed') { a.god.speed = clamp(+m.v || 1, 1, 5); a.mvb = moveCap(a); }
