@@ -2105,7 +2105,8 @@ STATIONS.push({ id: 'proj_box', type: 'proj', label: 'กล่องระด�
   for (const q of PROPS) if (/lamp|trafficlight|postbox|signpost|sign_walk|hydrant/.test(q.s)) { const x = Math.floor(q.x), y = Math.floor(q.y - .5);
     const d = get(x, y) === 'g' && onTown(x, y) && [[0, -1], [0, 1], [1, 0], [-1, 0]].find(([a, b]) => get(x + a, y + b) === ',');
     if (d) { q.x += d[0]; q.y += d[1]; } }   // step onto the pavement next to it (a paved pad left a square hole in the lawn / snow)
-  if (ATLAS.sprites.xt_spirit) for (const id of ['bank', 'hospital', 'condo', 'office', 'police', 'school', 'inn', 'gas', 'fire']) {
+  if (false && ATLAS.sprites.xt_spirit) for (const id of ['bank',   // 🚫 no spirit houses in town any more (user 17 Dec); the buyable garden one stays
+ 'hospital', 'condo', 'office', 'police', 'school', 'inn', 'gas', 'fire']) {
     const b = BUILDINGS.find(q => q.id === id); if (!b) continue;
     for (const [x, y] of [[b.x - .7, b.y + b.h + .2], [b.x + b.w + .7, b.y + b.h + .2], [b.x - .7, b.y + b.h - .8], [b.x + b.w + .7, b.y + b.h - .8], [b.x + .6, b.y + b.h + .9], [b.x + b.w - .6, b.y + b.h + .9]]) {
       if ('.,'.includes(get(Math.floor(x), Math.floor(y - .5)) || '#') && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.2) && !STATIONS.some(q => Math.hypot(q.x - x, q.y - y) < 1.6)) { PROPS.push({ s: 'xt_spirit', x, y, sc: .75 }); break; } }
