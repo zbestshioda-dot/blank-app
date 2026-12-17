@@ -1308,6 +1308,20 @@ function renderPanel(p) {
       const others = (V.list || []).filter(s => s.items.length > 0).map(s => `<div class="stallCard th-${esc(s.theme || 'classic')}"><div class="secT">🏮 ${esc(s.sign)} <small>โดย ${esc(s.name)}</small></div><div class="list">${s.items.map(x => itemRow(x.item, s.l === mine?.l ? '<small>แผงของคุณ</small>' : stallBuyHtml(s.l, x, p.stallPick), `เหลือ <b>${x.qty}</b> ชิ้น · ชิ้นละ ${money(x.price)}`)).join('')}</div></div>`).join('');
       return `<h2>🏮 ตลาดนัดแผงลอยชาวเมือง</h2><div class="sub">แผงขายของสดๆ จากผู้เล่นหน้าลานน้ำพุ ค่าธรรมเนียมแค่ 3% (ถูกกว่าตลาดกลาง)</div>${hotBar}${myBox}${others || '<div class="sub" style="margin-top:10px">ยังไม่มีแผงลอยเปิดขายตอนนี้ มาเปิดเป็นแผงแรกที่ลานน้ำพุเลย!</div>'}`;
     }
+    case 'shabu': {   // 🍲 shabu pot at home: the owner sets it, everyone drops one ingredient, then eats together
+      const V = window.SHB, pot = V?.pot, left = pot ? Math.max(0, Math.ceil((pot.until - Date.now() - clockOff) / 60e3)) : 0;
+      const head = `<h2>🍲 หม้อชาบูกินด้วยกัน</h2><div class="sub">ทุกคนในบ้านใส่วัตถุดิบคนละ 1 อย่าง แล้วกินพร้อมกัน · ยิ่งคนใส่เยอะ ยิ่งได้พลังงานเยอะ (1 คน +15⚡ · 2 คน +25⚡ … 5 คน +55⚡)</div>`;
+      if (!V) return head + '<div class="sub">กำลังโหลด…</div>';
+      if (!pot) return head + (V.mine ? B('🍲 ตั้งหม้อ · ค่าน้ำซุป 300 LC', { t: 'shabu', op: 'start' }, 'primary big', me.money < 300) : '<div class="jobbox">รอเจ้าของบ้านตั้งหม้อก่อนนะ 🍲</div>');
+      const names = Object.keys(pot.add), n = names.length, gain = 15 + 10 * Math.min(Math.max(n, 1) - 1, 4);
+      const rows = names.map(nm => { const it = G.items[pot.add[nm]]; return `<div class="item"><div class="em">${it?.icon || '🥢'}</div><div class="nm">${esc(nm)}<small>ใส่${esc(it?.name || 'วัตถุดิบ')}${pot.ate.includes(nm) ? ' · กินแล้ว 😋' : ''}</small></div></div>`; }).join('');
+      let act;
+      if (!pot.add[me.name]) {
+        const mine = Object.entries(me.inv || {}).filter(([k, q]) => q > 0 && /^(crop|fish|meal)$/.test(G.items[k]?.kind || '')).sort((x, y) => (G.items[x[0]].base || 0) - (G.items[y[0]].base || 0)).slice(0, 12);
+        act = `<div class="secT">🥢 เลือกวัตถุดิบใส่หม้อ (คนละ 1 อย่าง)</div>` + (mine.length ? `<div class="list">${mine.map(([k, q]) => itemRowRaw(G.items[k].icon, esc(G.items[k].name), `มี ${q}`, B('ใส่', { t: 'shabu', op: 'add', id: k }, 'good'))).join('')}</div>` : '<div class="sub">ไม่มีผัก ปลา หรืออาหารในกระเป๋า · ไปเก็บผักหรือตกปลามาก่อนนะ</div>');
+      } else act = pot.ate.includes(me.name) ? '<div class="jobbox">😋 อิ่มแล้ว! ชวนเพื่อนมากินด้วยกันรอบหน้านะ</div>' : B(`😋 กินเลย · +${gain}⚡`, { t: 'shabu', op: 'eat' }, 'primary big');
+      return head + `<div class="npItem">🔥 หม้อของ <b>${esc(pot.by)}</b> · เดือดอีก ${left} นาที · ใส่แล้ว ${n} คน</div>${act}<div class="secT">👥 คนที่ใส่แล้ว</div><div class="list">${rows || '<div class="sub">ยังไม่มีใครใส่</div>'}</div>`;
+    }
     case 'auras': {
       const owned = me.auras || [], cur = me.aura || '';
       const rows = (me.auraDefs || []).map(a => {

@@ -210,7 +210,8 @@ function stallClose(a, silent) {
   if (!silent && a.ws) { markMe(a); toast(a, '🏮 ปิดแผงลอยและคืนของที่เหลือเข้ากระเป๋าแล้ว', '🏮'); }
 }
 const AURA = require('./aura'), { AURAS, AURA_FX } = AURA;
-const PLIKE = require('./plike');   // ❤️ profile hearts   // ✨ walking auras: list + rules in server/aura.js
+const PLIKE = require('./plike');   // ❤️ profile hearts
+const SHABU = require('./shabu'), shabuPots = new Map();   // 🍲 shabu pot at home (house idx -> pot; not saved: 10 minutes)   // ✨ walking auras: list + rules in server/aura.js
 const STALL_THEMES = [
   { id: 'classic', icon: '🏮', name: 'แผงไม้คลาสสิก', cost: 0, cur: 'lc' },
   { id: 'gold', icon: '👑', name: 'แผงทองเศรษฐี', cost: 25000, cur: 'lc' },
@@ -8914,6 +8915,20 @@ function onMessage0(ws, raw) {
       if (a.spic && a.spic.startsWith('/u/')) delUpload(a.spic);
       a.spic = d ? saveUpload('sp', d) : ''; a.sd = true; send(a, { t: 'myspic', pic: a.spic });
       return toast(a, d ? 'เปลี่ยนพื้นหลังหน้าโชว์แล้ว' : 'ลบรูปพื้นหลังแล้ว', '🖼️');
+    }
+    case 'shabu': {                         // 🍲 shabu pot: op look / start / add / eat (anywhere inside that home or its yard)
+      const h = D.areaAt(a.x, a.y)?.house; if (!(h >= 0) || !houses[h]) return toast(a, 'เข้าไปในบ้านก่อนนะ', '🍲', false);
+      const t = now(), potOut = p => p && SHABU.live(p, t) ? { by: p.by, until: p.until, add: p.add, ate: p.ate } : null;
+      const tell = () => { const msg = { t: 'shabu', h, mine: houses[h] === a ? 1 : 0, pot: potOut(shabuPots.get(h)) }; for (const o of online.values()) if (o.ws && D.areaAt(o.x, o.y)?.house === h) send(o, { ...msg, mine: houses[h] === o ? 1 : 0 }); };
+      if (m.op === 'look') return send(a, { t: 'shabu', h, mine: houses[h] === a ? 1 : 0, pot: potOut(shabuPots.get(h)) });
+      if (!cd(a, 'shabu', 800, true)) return;
+      let r;
+      if (m.op === 'start') { r = SHABU.start(shabuPots, h, a, houses[h] === a, t); if (!r.err) { pay(a, r.cost); markMe(a); toast(a, '🍲 ตั้งหม้อแล้ว! ชวนเพื่อนในบ้านใส่วัตถุดิบ (10 นาที)', '🍲'); } }
+      else if (m.op === 'add') { const id = String(m.id || ''); r = SHABU.add(shabuPots.get(h), a, id, D.ITEMS[id], (a.inv || {})[id] || 0, t); if (!r.err) { addItem(a, id, -1); markMe(a); toast(a, `🥢 ใส่${D.ITEMS[id].name}ลงหม้อแล้ว`, '🍲'); } }
+      else if (m.op === 'eat') { r = SHABU.eat(shabuPots.get(h), a, t); if (!r.err) { const e = Math.min(eCap(a), a.energy + r.gain) - a.energy; enLog(a, e, 'กินชาบูกับเพื่อน'); a.energy += e; joy(a, 5); markMe(a); FX0(a, 'pick'); toast(a, `😋 อร่อย! +${r.gain}⚡ (${r.n} คนช่วยกันใส่)`, '🍲'); } }
+      else return;
+      if (r.err) return toast(a, r.err, '🍲', false);
+      return tell();
     }
     case 'plike': {                         // ❤️ a heart on someone's profile
       if (!cd(a, 'plike', 1500, true)) return;
