@@ -113,7 +113,7 @@ function draw(t) {
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
   if (A?.id === 'town') {
-    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=1' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=1' }) };
+    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=2' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=2' }) };
     for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 6)) ents.push([s.y - .1, 41, { draw(X, Y) {
       const im = window._trImg[s.kind === 'win' ? 'win' : 'bus'];
       if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 3.35 : 3.5), h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, s.x * TS + X - w / 2, s.y * TS + Y - h + TS * .22, w, h); }
@@ -422,15 +422,20 @@ function drawYardCrop(e, X, Y, t) {
 }
 // a sprinkler: the ghost shows the cells it reaches; a placed one sprays a ring of droplets now and then
 // 🚦 a crisp pixel traffic light drawn in code (the old sprite was a blurry 15 px stick); red → green → yellow, the lights at one crossing in step
+// 🚦 traffic light: the rustic iron post picture (assets/props/traffic_light.webp) with the lamps switching in code
+const TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=1' }), TL_LAMP = [[.494, .184], [.493, .26], [.508, .336]];
 function drawTL(e, X, Y) {
-  const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y), R = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + px * u, y + py * u, w * u, h * u); };
-  R(-2.5, -1, 5, 1.5, 'rgba(0,0,0,.25)');                       // foot shadow
-  R(-1.5, -20, 3, 20, '#1d2229'); R(-.8, -20, 1, 19.5, '#59636e');   // the pole
-  R(-3, -1.5, 6, 1.5, '#1d2229');                                // its base
-  R(-4, -33, 8, 15, '#1d2229'); R(-3, -32, 6, 13, '#353c46');    // the box
-  const ph = ((Date.now() + clockOff) / 1000 + Math.floor(e.x / 12) * 7) % 14, on = ph < 6 ? 0 : ph < 12 ? 2 : 1;
-  [['#ff4a3d', '#5a1d1a'], ['#ffc531', '#5a4614'], ['#43e06a', '#17502a']].forEach(([lit, off], i) => {
-    const cy = -30.5 + i * 4; R(-2, cy, 4, 3, i === on ? lit : off); if (i === on) { R(-1.4, cy + .4, 1.2, 1, 'rgba(255,255,255,.7)'); ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = lit; ctx.beginPath(); ctx.arc(x, y + (cy + 1.5) * u, 4.5 * u, 0, 7); ctx.fill(); ctx.restore(); }
+  const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 3 * u, y - u, 6 * u, 1.5 * u);   // foot shadow
+  if (!TL_IMG.complete || !TL_IMG.naturalWidth) return;
+  const h = TS * 2.4, w = h * TL_IMG.naturalWidth / TL_IMG.naturalHeight, x0 = x - w / 2, y0 = y - h;
+  ctx.drawImage(TL_IMG, x0, y0, w, h);
+  const ph = ((Date.now() + clockOff) / 1000 + Math.floor(e.x / 12) * 7) % 14, on = ph < 6 ? 0 : ph < 12 ? 2 : 1, r = h * .021;
+  ['#ff4a3d', '#ffc531', '#43e06a'].forEach((lit, i) => {
+    const cx = x0 + TL_LAMP[i][0] * w, cy = y0 + TL_LAMP[i][1] * h;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+    if (i !== on) { ctx.fillStyle = 'rgba(28,18,10,.72)'; ctx.fill(); }   // unlit lamps go dark
+    else { ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = lit; ctx.beginPath(); ctx.arc(cx, cy, r * 2.6, 0, 7); ctx.fill(); ctx.restore(); }
   });
 }
 function drawSprinkler(e, X, Y, t) {
