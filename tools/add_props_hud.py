@@ -44,6 +44,7 @@ ROWS = {'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
 COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
 GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'gnome2', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
+ONE = {'rf_open_l', 'rf_open_r'}   # a stray post drawn beside the open gate: keep only the gate
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
     dist = np.abs(a - bg).sum(2); near = (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green
     lab, n = ndimage.label(near); sz = ndimage.sum(near, lab, range(1, n + 1)) if n else []
@@ -53,7 +54,7 @@ def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in t
     elif name in GLOW: gone |= (a[..., 0] - a[..., 1] > 30) & (a[..., 2] - a[..., 1] > -40)   # the lamps' soft glow over the red: pink blend pixels go
     rgba = np.dstack([a, np.where(gone, 0, 255)]).astype(np.uint8)
     op = rgba[..., 3] > 0; lab, n = ndimage.label(ndimage.binary_dilation(op, iterations=4))
-    if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, (np.nonzero(sz >= sz.max() * .12)[0] + 1).tolist()) & op] = 0   # the object (a café set's chairs too), no specks
+    if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, (np.nonzero(sz >= sz.max() * (.6 if name in ONE else .12))[0] + 1).tolist()) & op] = 0   # the object (a café set's chairs too), no specks
     rgba = clean(rgba, bg, rim=1, hole=0); c = Image.fromarray(rgba); return c.crop(c.getbbox())
 J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
 BJ = json.load(open(os.path.join(A, 'benches.json'))); bim = Image.open(os.path.join(A, 'benches.webp')).convert('RGBA')   # 🪑 named benches live in their own small sheet
