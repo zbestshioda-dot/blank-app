@@ -16142,3 +16142,17 @@ Object.assign(window.LT_EN, {
   "ของไม่ครบ กด 🛒 ซื้อที่ขาด ได้เลย · ⚠️ ของไหม้แล้วไม่มีสำรองในกระเป๋า = ออเดอร์ล้ม": "Missing something? Tap 🛒 Buy missing · ⚠️ if it burns and you have no spare, the order fails",
   "🛒 ซื้อที่ขาด {}": "🛒 Buy missing {0}",
 });
+Object.assign(window.LT_EN, {
+  "🛒 วัตถุดิบ": "🛒 Ingredients",
+  "🔪 หั่นผัก": "🔪 Slicing",
+  "🎣 ปลา กุ้ง หมึก ปู ไม่มีขายที่ครัว ต้องตกเอง · ที่ตลาดกลางถูกกว่า (ที่นี่แพงกว่า 30%)": "🎣 Fish, shrimp, squid and crab aren't sold here, catch them yourself · the central market is cheaper (here costs 30% more)",
+  "ของไม่ครบ กด 🛒 ซื้อที่ขาด · ⚠️ ไหม้แล้วไม่มีสำรอง = ออเดอร์ล้ม": "Missing something? Tap 🛒 Buy missing · ⚠️ burnt with no spare = order fails",
+  "❓ วิธีเล่น": "❓ How to play",
+  "วิธีทำอาหาร": "How to cook",
+  "1. เลือกเมนู กด 🔥 ทำ (ของไม่ครบกด 🛒 ซื้อที่ขาด)": "1. Pick a dish, tap 🔥 Cook (missing items: tap 🛒 Buy missing)",
+  "2. เดินไป 🧺 ตู้วัตถุดิบ หยิบของ": "2. Walk to the 🧺 pantry and pick up an ingredient",
+  "3. 🔪 เขียง / 🍳 กระทะ: ยืนรอจนเสร็จ · 🍲 หม้อ / 🔥 เตาย่าง: สุกเอง แต่ทิ้งนานจะไหม้": "3. 🔪 Board / 🍳 pan: stand there until done · 🍲 pot / 🔥 grill: cooks by itself, but burns if left too long",
+  "4. วางที่ 🍽️ โต๊ะจัดจาน แล้วยกไปเสิร์ฟที่เคาน์เตอร์": "4. Put it on the 🍽️ plating table, then carry it to the counter to serve",
+  "อาหารขายได้แพงกว่าวัตถุดิบหลายเท่า": "Dishes sell for several times the ingredient cost",
+  "{} · ใครก็มาทำได้ {}": "{0} · anyone can cook {1}",
+});

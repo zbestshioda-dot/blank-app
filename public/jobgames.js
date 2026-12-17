@@ -41,6 +41,7 @@ function jgFinish(g) {
   }, tm = setInterval(paint, 250); paint();
 }
 FN.gLink = gLinkOpen;
+FN.kHelp = () => popup('🍳 <b>วิธีทำอาหาร</b><br>1. เลือกเมนู กด 🔥 ทำ (ของไม่ครบกด 🛒 ซื้อที่ขาด)<br>2. เดินไป 🧺 ตู้วัตถุดิบ หยิบของ<br>3. 🔪 เขียง / 🍳 กระทะ: ยืนรอจนเสร็จ · 🍲 หม้อ / 🔥 เตาย่าง: สุกเอง แต่ทิ้งนานจะไหม้<br>4. วางที่ 🍽️ โต๊ะจัดจาน แล้วยกไปเสิร์ฟที่เคาน์เตอร์<br>อาหารขายได้แพงกว่าวัตถุดิบหลายเท่า', [['เข้าใจแล้ว', 'primary', () => {}]], 60000);
 FN.kBuy = m => { for (const [item, qty] of m.l || []) send({ t: 'act', st: m.st, a: 'buy', item, qty }); };   // 🍳 kitchen: buy every missing ingredient of a dish in one tap
 FN.qPin = () => { const v = ($('#qPinIn')?.value || '').trim(); if (!/^\d{4,8}$/.test(v)) return toast('PIN ต้องเป็นตัวเลข 4-8 หลัก', '🔑', false); if (confirm(`จำไว้นะ: ID ${me.qid} · PIN ${v}`)) send({ t: 'qpin', pin: v }); };
 FN.adReward = () => adReward();

@@ -506,7 +506,12 @@ function renderPanel(p) {
       }).join('');
       const cqTabs = `<div class="tabs"><span>ทำทีละ</span>${[1, 2, 3, 5].map(k => B(`x${k}`, { fn: 'qtab', set: { cq: k } }, cq === k ? 'primary' : '')).join('')}</div>`;
       const ings = [...new Set(G.recipes.filter(r => !r.catch).flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `${esc(it.name)} · มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
-      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ไม่ต้องสมัครงาน</div><div class="secT">🍲 ทำอาหาร</div><div class="sub">ปรุงอาหารขายได้แพงกว่าวัตถุดิบหลายเท่า · ซื้อวัตถุดิบจากผู้เล่นที่ตลาดกลาง (ถูกกว่า) หรือซื้อที่ครัวนี้ (แพงกว่า 30%)</div><div class="sub">กดรับออเดอร์ แล้วเดินไป 🧺 ตู้วัตถุดิบ → 🔪 เขียง / 🍳 กระทะ / 🍲 หม้อ / 🔥 เตาย่าง → 🍽️ โต๊ะจัดจาน แล้วกลับมาเสิร์ฟที่เคาน์เตอร์</div><h3>🍲 เมนูอาหาร</h3><div class="sub">ของไม่ครบ กด 🛒 ซื้อที่ขาด ได้เลย · ⚠️ ของไหม้แล้วไม่มีสำรองในกระเป๋า = ออเดอร์ล้ม</div>${cqTabs}<div class="list">${rows}</div><h3>🛒 วัตถุดิบ (ซื้อเตรียมก่อนทำ)</h3><div class="sub">🎣 ปลา กุ้ง หมึก ปู ไม่มีขายที่ครัว ต้องตกเองก่อน แล้วมาทำเมนูปลาได้</div><div class="list">${ings}</div><div class="secT">🔪 งานหั่นผักผลไม้ (ได้ค่าแรง)</div>${jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')}`;
+      const kt = ['cook', 'buy', 'slice'].includes(p.kt) ? p.kt : 'cook';   // 🍳 one tab at a time (user-set 17 Dec: the kitchen was too busy)
+      const kTabs = `<div class="tabs">${[['cook', '🍲 ทำอาหาร'], ['buy', '🛒 วัตถุดิบ'], ['slice', '🔪 หั่นผัก']].map(([k, l]) => B(l, { fn: 'qtab', set: { kt: k } }, kt === k ? 'primary' : '')).join('')}</div>`;
+      const body = kt === 'buy' ? `<div class="sub">🎣 ปลา กุ้ง หมึก ปู ไม่มีขายที่ครัว ต้องตกเอง · ที่ตลาดกลางถูกกว่า (ที่นี่แพงกว่า 30%)</div><div class="list">${ings}</div>`
+        : kt === 'slice' ? jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')
+        : `<div class="sub">ของไม่ครบ กด 🛒 ซื้อที่ขาด · ⚠️ ไหม้แล้วไม่มีสำรอง = ออเดอร์ล้ม</div>${cqTabs}<div class="list">${rows}</div>`;
+      return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ${B('❓ วิธีเล่น', { fn: 'kHelp' }, 'spill')}</div>${kTabs}${body}`;
     }
     case 'hospital': {
       const dz = me.dz || [], price = dz.length ? 1500 + 500 * (dz.length - 1) : 800, waiting = (wd?.beds || []).filter(Boolean).length;
