@@ -41,6 +41,7 @@ function jgFinish(g) {
   }, tm = setInterval(paint, 250); paint();
 }
 FN.gLink = gLinkOpen;
+FN.kBuy = m => { for (const [item, qty] of m.l || []) send({ t: 'act', st: m.st, a: 'buy', item, qty }); };   // 🍳 kitchen: buy every missing ingredient of a dish in one tap
 FN.qPin = () => { const v = ($('#qPinIn')?.value || '').trim(); if (!/^\d{4,8}$/.test(v)) return toast('PIN ต้องเป็นตัวเลข 4-8 หลัก', '🔑', false); if (confirm(`จำไว้นะ: ID ${me.qid} · PIN ${v}`)) send({ t: 'qpin', pin: v }); };
 FN.adReward = () => adReward();
 FN.confirmSell = m => popup('💰 ขายบ้านคืนโครงการ? เฟอร์นิเจอร์และสวนจะหายไปด้วย (ได้เงินคืนบางส่วน)', [['ขายเลย', 'warn', () => send({ t: 'act', st: m.st, a: 'sell' })], ['ยกเลิก', '', () => { }]]);

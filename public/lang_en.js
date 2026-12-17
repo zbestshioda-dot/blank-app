@@ -16138,3 +16138,7 @@ Object.assign(window.LT_EN, {
   "· ขายคืนจะขาดทุน {} · ลองรับของไปตั้งราคาขายเองที่แผงลอย": "· selling back loses {0} · try taking the goods to price them yourself at a stall",
   "· ขายคืนได้กำไร {}": "· selling back makes {0}",
 });
+Object.assign(window.LT_EN, {
+  "ของไม่ครบ กด 🛒 ซื้อที่ขาด ได้เลย · ⚠️ ของไหม้แล้วไม่มีสำรองในกระเป๋า = ออเดอร์ล้ม": "Missing something? Tap 🛒 Buy missing · ⚠️ if it burns and you have no spare, the order fails",
+  "🛒 ซื้อที่ขาด {}": "🛒 Buy missing {0}",
+});
