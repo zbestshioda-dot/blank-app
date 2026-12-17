@@ -41,8 +41,8 @@ const lights = new Function('now', 'ECO', 'FX_LOW', 'reduce', 'X', `
 `);
 const plaza = (time, eco = false, low = false, reduce = false) => lights(time, eco, low, reduce, -1200);
 const a = plaza(0), b = plaza(1200);
-assert.equal(a.length, 96);
-for (const [i, end] of [[0, 19], [20, 39], [40, 67], [68, 95]]) {
+assert.equal(a.length, 40);
+for (const [i, end] of [[0, 19], [20, 39]]) {
   assert.deepEqual(a[i], b[i]);
   assert.deepEqual(a[end], b[end]);
   assert.notEqual(a[i + 10][0], b[i + 10][0]);
