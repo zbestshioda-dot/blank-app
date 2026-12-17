@@ -7417,7 +7417,7 @@ function meView(a) {
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
 // (it used to be the whole thing, houses and furniture included, every second: lots of data and a hitch on phones)
 // market prices drift a baht at a time every second: those go out every 15 s; new or sold listings (best price / count) at once
-const wdSent = {}; let wdBeat = 0, lbCache = null, lbAt = 0, lbcCache = {}, lblCache = [], mkAt = 0;
+const wdSent = {}; let wdBeat = 0, lbCache = null, lbAt = 0, lbcCache = {}, lbfCache = [], mkAt = 0;
 function wdDelta(t) {
   const v = worldView(), out = { t: 'wd', d: 1, now: v.now }; let n = 0;
   for (const k in v) {
@@ -7432,10 +7432,11 @@ function worldView() {
   const t = now();
   if (!(lbAt > t && lbCache)) {   // 🏆 ranks every 15 s (rules in server/ranks.js)
     lbAt = t + 15000;
+    const held = {}; for (const r of Object.values(fishRecs)) if (r?.l) held[r.l] = (held[r.l] || 0) + 1;   // 🎣 town fish records each player holds
     const rows = [...accounts.values()].filter(a => !isAdmin(a)).map(a => { const g = gangOf(a);
-      return { name: a.name, av: a.avatar, c: a.career, w: Math.round(worth(a)), lv: a.career && D.CAREERS[a.career] ? lvl(a) : 0, x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a), ti: titleOf(a), g: g ? { n: g.name, i: g.icon, col: g.color } : null, a }; });
+      return { name: a.name, av: a.avatar, c: a.career, w: Math.round(worth(a)), lv: a.career && D.CAREERS[a.career] ? lvl(a) : 0, x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a), ti: titleOf(a), g: g ? { n: g.name, i: g.icon, col: g.color } : null, fr: held[lk(a)] || 0, fk: Math.max(0, ...Object.values(a.fishRec || {}).filter(v => v > 0)), a }; });
     const pick = r => rows.find(x => x.name === r.name)?.a, look = L => L.forEach((r, i) => { const a = i < 3 && pick(r); if (a) r.ch = { g: a.gender, lk: a.look, of: outfitOf(a) }; });   // 🧍 top 3 get their look for the podium
-    lbCache = RANKS.rich(rows); lblCache = RANKS.level(rows); lbcCache = RANKS.careers(rows, c => !!D.CAREERS[c]); look(lbCache); look(lblCache);
+    lbCache = RANKS.rich(rows); lbfCache = RANKS.fish(rows); lbcCache = RANKS.careers(rows, c => !!D.CAREERS[c]); look(lbCache); look(lbfCache);
   }
   const lb = lbCache;
   return {
@@ -7446,7 +7447,7 @@ function worldView() {
     houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 600) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? HU.lvOf(h, D.HOME_LV) : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : []]),
     chairs: chairs.map(c => c ? c.name : ''),
     condo: condoUnits.map(o => o ? [o.name, o.condo?.style || 'min', o.condo?.no || ''] : 0),
-    ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, lbl: lblCache, lbc: lbcCache, sk: stockView(), fo: fishOrders, hot: hotItems(), stalls: [...stalls.values()].filter(s => s.items.length > 0).map(s => ({ l: s.l, n: s.name, sign: s.sign, th: s.theme || 'classic', x: +s.x.toFixed(1), y: +s.y.toFixed(1), c: s.items.length })),
+    ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, lbf: lbfCache, lbc: lbcCache, sk: stockView(), fo: fishOrders, hot: hotItems(), stalls: [...stalls.values()].filter(s => s.items.length > 0).map(s => ({ l: s.l, n: s.name, sign: s.sign, th: s.theme || 'classic', x: +s.x.toFixed(1), y: +s.y.toFixed(1), c: s.items.length })),
   };
 }
 function marketView() {

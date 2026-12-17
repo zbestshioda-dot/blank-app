@@ -16203,3 +16203,4 @@ Object.assign(window.LT_EN, {   // 📸 photographer: viewfinder, album, hire
   "📷 {} ไม่ได้ถ่าย คืนเงิน {} แล้ว": "📷 {0} didn't shoot, refunded {1}", "📸 {} รับงานแล้ว กำลังถ่ายรูปให้คุณ... ยิ้ม!": "📸 {0} accepted, taking your photo... smile!", "ถ่ายรูป {}": "Photo of {0}",
 });
 Object.assign(window.LT_EN, { "แล็ปท็อปทำงาน": "Work Laptop", "ชิ้นส่วนแล็ปท็อปทำงาน (เทา)": "Work Laptop Part (Gray)", "ชิ้นส่วนแล็ปท็อปทำงาน (เหลือง)": "Work Laptop Part (Yellow)", "ชิ้นส่วนแล็ปท็อปทำงาน (ม่วง)": "Work Laptop Part (Purple)", "ชิ้นส่วนแล็ปท็อปทำงาน (แดง)": "Work Laptop Part (Red)" });
+Object.assign(window.LT_EN, { "🎣 สถิติปลา": "🎣 Fish records", "🎣 นับจำนวนสถิติปลาของเมืองที่ถือครอง (ปลาหนักสุดของชนิดนั้น) ถ้าเท่ากันดูปลาตัวหนักสุดที่เคยตกได้": "🎣 Counts the town fish records held (heaviest of each kind); ties go to the heaviest fish ever caught", "📜 ดูสถิติปลาแต่ละชนิด": "📜 Records by fish", "🏆 {} สถิติ ·": "🏆 {0} records ·", "{}{} กก.": "{0}{1} kg" });
