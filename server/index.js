@@ -1211,6 +1211,7 @@ function santaGift(a) {
 }
 function apologyGift(a) {
   if (a.apology1204 || a.guest || !a.login || a.login === '__meta') return;
+  if ((a.created || 0) >= Date.parse('2026-12-05T00:00:00+07:00')) { a.apology1204 = 1; return; }   // joined after the bad update: nothing to apologise for
   a.apology1204 = 1;
   a.gems = (a.gems || 0) + 50;
   a.sd = true; dirty = true;
@@ -2024,7 +2025,7 @@ function znTick() {
       if (!znAnnounced.startsWith(sl.key)) pushAll('🧟 ซอมบี้กำลังจะบุกเมือง!', `${hm} น. เข้าเกมมาเอาตัวรอด รอดจนจบรับ ${money(ZN.prize.money)} + 💎${ZN.prize.gems}`, 'zn');
       znAnnounced = k;
       feed(`🌕 คืนปล่อยผี! ซอมบี้จะบุกเมืองเวลา ${hm} น. เตรียมตัวให้พร้อม`);
-      for (const o of online.values()) toast(o, `🌕 ${hm} น. ซอมบี้จะบุกเมือง! อยู่นอกอาคารแล้วเอาตัวรอดให้ได้ รับรางวัลผู้รอดชีวิต`, '🧟');
+      for (const o of online.values()) if (now() - (o.created || 0) > 10 * 60e3) toast(o, `🌕 ${hm} น. ซอมบี้จะบุกเมือง! อยู่นอกอาคารแล้วเอาตัวรอดให้ได้ รับรางวัลผู้รอดชีวิต`, '🧟');
     }
     if (w <= 0 && w > -30 * 60e3 && !evBusy('zn')) znStart(t);
   }
