@@ -47,6 +47,14 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'RC': ['f_bed_hosp', 'f_iv', 'f_wheelchair', 'f_firstaid', 'f_extinguisher', 'f_water', 'f_bed_blue', 'f_bunk2', 'f_table_chairs2', 'f_rug_red', 'f_window', 'f_window_flower'],
         'RD': ['f_counter_oven', 'f_counter_micro', 'f_stove', 'f_stove_pot', 'f_fridge', 'f_sink', 'f_toilet', 'f_shower'],   # 4x2
         'MN': ['mon_slime', 'mon_bat', 'mon_rat', 'mon_skel', 'mon_spider', 'mon_golem', 'mon_ghost', 'mon_naga', 'mon_knight', 'mon_kingslime', 'mon_minotaur', 'mon_dragon'],   # ⚔️ dungeon monsters
+        'IA': ['', 'x_drinkfridge', 'x_plant', 'x_wclock', 'x_aircon', 'x_coatrack', 'x_magrack', 'x_fern', 'x_safe', 'x_bankcounter', 'x_vault', 'x_atm'],   # 🏢 public-building interiors (17 Dec), prompts: tools/sheets/interior_prompts_rustic.md; '' = already re-drawn in an earlier set
+        'IB': ['x_storage', 'x_mshelf2', 'x_water', 'x_crate', 'x_fruit', 'x_eggs', 'x_cart2', 'x_drum', 'x_tires2', 'x_pcdesk2', 'x_lockers', 'x_helmets'],
+        'IC': ['x_moto', 'x_tirerack2', 'x_airpump', 'x_cardesk', 'x_keys', 'x_tools', '', '', 'x_mshelf', '', 'x_seeds', 'x_barrow'],
+        'ID': ['x_bucket2', 'x_jack', 'x_ghose', 'x_ladder2', 'x_shoes', 'x_bags', 'x_cashdesk', 'x_mirror', 'x_curtain', 'x_clothes', 'x_mannequin2', 'x_mannequin3'],
+        'IE': ['x_hats', 'x_jewelcase', 'x_hats2', 'x_fabric', 'x_pos', 'x_coffeebar', 'x_counter', 'x_cakecase', '', 'x_menu', 'x_bell', ''],
+        'IF': ['x_hood', 'x_oven', 'x_souppot', 'x_prep', 'x_sink', 'x_breadrack', 'x_tray', 'x_freezer', 'x_ice', 'x_ext', 'x_dishrack', ''],
+        'IG': ['x_medcab', 'x_medfridge', 'x_waitseats', 'x_wheelchair2', 'x_iv', 'x_monitor', 'x_stretcher', 'x_xray', 'x_clock', 'x_shelf_s', 'x_board', 'x_tdesk'],
+        'IH': ['x_globe', 'x_cubby', 'x_locker', 'x_pdesk', 'x_radio', 'x_cuffs', 'x_alarm', 'x_metaldoor', 'x_cones', 'x_barricade'],
         'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
 ROWS = {'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
@@ -75,6 +83,7 @@ for key in sys.argv[1:] or ['A']:
         if os.environ.get('PROP_DUMP'): p.save(os.path.join(os.environ['PROP_DUMP'], f'pr_{key}_{i:02d}.png'))
         dst = im
         if name in BJ['s']: dst = bim; x, y, w, h = BJ['s'][name][:4]
+        elif not name: continue
         elif name not in J['sprites']: print('no sprite', name); continue
         else: x, y, w, h = J['sprites'][name][:4]
         if name in TILE:   # scale to the box height, repeat, stretch the row to the box width
