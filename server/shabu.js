@@ -1,8 +1,12 @@
 'use strict';
 // 🍲 shabu pot at home: the owner sets a pot (broth costs COST), everyone in the house drops in one
 // ingredient (crop / fish / meal), then each one who put something in eats once: more friends = more energy.
-const COST = 300, POT_MS = 10 * 60e3, CD_MS = 20 * 60e3, KINDS = new Set(['crop', 'fish', 'meal']);
-const gainOf = n => 15 + 10 * Math.min(Math.max(n, 1) - 1, 4);   // 1 cook 15 · 2 → 25 · 3 → 35 … 5+ → 55 energy
+const COST = 300, POT_MS = 10 * 60e3, CD_MS = 20 * 60e3, CAP_MS = 30 * 60e3, KINDS = new Set(['crop', 'fish', 'meal']);
+// eating raises the energy ceiling for CAP_MS (user-set 17 Dec: a cap boost, not a refill): 1 cook +10 · 2 → +15 · 3 → +20 … 5+ → +30
+const gainOf = n => 10 + 5 * Math.min(Math.max(n, 1) - 1, 4);
+const capOf = (a, t) => a.sbT > t ? a.sbC || 0 : 0;
+// a bigger boost wins; any boost restarts the 30 minutes
+function boost(a, gain, t) { a.sbC = Math.max(gain, capOf(a, t)); a.sbT = t + CAP_MS; return a.sbC; }
 const live = (pot, t) => !!pot && t < pot.until;
 // pots: Map house -> pot · owner: is a the owner of house h · t: now
 function start(pots, h, a, owner, t) {
@@ -29,4 +33,4 @@ function eat(pot, a, t) {
   pot.ate.push(a.name); const n = Object.keys(pot.add).length;
   return { gain: gainOf(n), n };
 }
-module.exports = { COST, POT_MS, CD_MS, gainOf, live, start, add, eat };
+module.exports = { COST, POT_MS, CD_MS, CAP_MS, gainOf, capOf, boost, live, start, add, eat };

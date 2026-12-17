@@ -460,7 +460,7 @@ const desks = new Array(8).fill(null);         // university desks -> account
 const beds = new Array(6).fill(null);          // hospital beds -> account | npc patient
 // 🏋️ gym: a.eB = extra energy ceiling (0..60) from the treadmill / bike; it fades back to 100 after GYM_GRACE without a workout
 const gLv = a => (a.gang && gangs.get(a.gang)?.lvl) || 0;   // 🏠 gang house level → bigger bars (gdecor.js capUp)
-const eCap = a => 100 + (a.eB || 0) + GDC.capUp(gLv(a)).e, hCap = a => 100 + GDC.capUp(gLv(a)).h;
+const eCap = a => 100 + (a.eB || 0) + SHABU.capOf(a, Date.now()) + GDC.capUp(gLv(a)).e, hCap = a => 100 + GDC.capUp(gLv(a)).h;
 const gymUsers = {};   // gym station idx -> account working out on it
 function gymDecay(a, t) {
   if (!(a.eB > 0) || t - (a.gymT || 0) < D.GYM_GRACE) return;
@@ -3115,7 +3115,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['plk', 'plkd', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['sbC', 'sbT', 'plk', 'plkd', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -8925,7 +8925,7 @@ function onMessage0(ws, raw) {
       let r;
       if (m.op === 'start') { r = SHABU.start(shabuPots, h, a, houses[h] === a, t); if (!r.err) { pay(a, r.cost); markMe(a); toast(a, '🍲 ตั้งหม้อแล้ว! ชวนเพื่อนในบ้านใส่วัตถุดิบ (10 นาที)', '🍲'); } }
       else if (m.op === 'add') { const id = String(m.id || ''); r = SHABU.add(shabuPots.get(h), a, id, D.ITEMS[id], (a.inv || {})[id] || 0, t); if (!r.err) { addItem(a, id, -1); markMe(a); toast(a, `🥢 ใส่${D.ITEMS[id].name}ลงหม้อแล้ว`, '🍲'); } }
-      else if (m.op === 'eat') { r = SHABU.eat(shabuPots.get(h), a, t); if (!r.err) { const e = Math.min(eCap(a), a.energy + r.gain) - a.energy; enLog(a, e, 'กินชาบูกับเพื่อน'); a.energy += e; joy(a, 5); markMe(a); FX0(a, 'pick'); toast(a, `😋 อร่อย! +${r.gain}⚡ (${r.n} คนช่วยกันใส่)`, '🍲'); } }
+      else if (m.op === 'eat') { r = SHABU.eat(shabuPots.get(h), a, t); if (!r.err) { const c = SHABU.boost(a, r.gain, t); joy(a, 5); markMe(a); FX0(a, 'pick'); toast(a, `😋 อร่อย! เพดานพลังงาน +${c}⚡ นาน 30 นาที (${r.n} คนช่วยกันใส่)`, '🍲'); } }
       else return;
       if (r.err) return toast(a, r.err, '🍲', false);
       return tell();
@@ -9459,6 +9459,7 @@ function tick() {
       }
     }
     gymDecay(a, t);
+    if (a.sbT && a.sbT <= t) { a.sbT = 0; a.sbC = 0; a.energy = Math.min(a.energy, eCap(a)); markMe(a); }   // 🍲 shabu ceiling boost wore off  // save-ok: an expired 30-min boost
     if (a.money >= 0 && a.money < .5) funEgg(a, 'zero_cash');   // 🥚 0 LC by any route (bank deposit, gift, market…), not only pay(); funEgg skips if already found
     if (BF.tick(a, dt, t, eCap(a), hCap(a))) { markMe(a); toast(a, 'บัพหมดแล้ว', '✨', false); }
     if (a.health > hCap(a)) a.health = hCap(a);   // left the gang: back to the normal bar
