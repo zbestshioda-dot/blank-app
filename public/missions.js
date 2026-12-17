@@ -36,9 +36,10 @@ function miniOpen(g) {
   const tick = () => { if (!el.isConnected) return; const ph = (performance.now() - t0) / 1000 * .9 * sp; pos = 1 - Math.abs(ph % 2 - 1); nd.style.left = pos * 100 + '%'; requestAnimationFrame(tick); }; tick();
 }
 // ⭐ the stars at the end of a job
+const ICU_PT_DY = -.6;   // the ICU bed's pillow end, from the ICU station
 function starPop(m) {
   const el = document.createElement('div'); el.className = 'starPop';
-  el.innerHTML = `<div>${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.tip ? `<small>💸 ทิป +${m.tip.toLocaleString()} LC</small>` : ''}${m.fans ? `<small>😍 ลูกค้าประจำ ${m.fans} คน</small>` : ''}`;
+  el.innerHTML = `${m.icu ? `<b class="spIcu">✅ ช่วยชีวิตสำเร็จ!</b><small>${typeof m.icu === 'string' ? esc(m.icu) + ' ปลอดภัยแล้ว · ' : ''}+${(m.pay || 0).toLocaleString()} LC</small>` : ''}<div>${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.tip ? `<small>💸 ทิป +${m.tip.toLocaleString()} LC</small>` : ''}${m.fans ? `<small>😍 ลูกค้าประจำ ${m.fans} คน</small>` : ''}`;
   document.body.appendChild(el); FX.play(m.n === 3 ? 'levelup' : 'ding'); setTimeout(() => el.remove(), 2600);
 }
 const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '🧑‍🤝‍🧑', talk: '💬' };
@@ -151,6 +152,7 @@ function misEnts(ents, vis) {
   if (c.k === 'find' && near(c.x, c.y, 9)) ents.push([c.y + .2, 7, { k: 'item', x: c.x, y: c.y, icon: c.icon, glow: 1 }]);
   if (c.k === 'collect') for (const it of c.items) if (!it[2] && near(it[0], it[1], 14)) ents.push([1e7 + it[1], 7, { k: 'item', x: it[0], y: it[1], icon: c.icon }]);
   if (c.k === 'work') ents.push([-1e8, 7, { k: 'spot', x: c.x, y: c.y, icon: c.icon }]);
+  if (m.kind === 'icu') { const s = STN('icu'); if (s) ents.push([s.y - .3, 4, npcPatient([m.who || 'คนไข้', 'icu_pt'], { x: s.x, y: s.y + ICU_PT_DY })]); }   // 🛏️ the patient lies on the ICU bed
   if (c.k === 'go') ents.push([c.y + .2, 7, { k: 'beacon', x: c.x, y: c.y }]);
   if (c.k === 'chase') {
     const L = misLive?.k === 'chase' ? misLive : c, key = m.t0 + ':' + m.i;
