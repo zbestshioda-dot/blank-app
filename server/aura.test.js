@@ -5,7 +5,7 @@ ok('unknown id: null, nothing changed', () => { const a = {}; assert.equal(A.wea
 ok('LC aura: paid once, then free to wear again', () => {
   let paid = 0; const a = {}, pay = c => { paid += c; return true; };
   assert.equal(A.wear(a, 'lux_crown', { pay }).def.id, 'lux_crown'); assert.equal(paid, 7500000); assert.deepEqual(a.auras, ['lux_crown']);
-  a.aura = ''; A.wear(a, 'lux_crown', { pay }); assert.equal(paid, 7500000); assert.equal(a.aura, 'lux_crown');
+  a.aura = ''; A.wear(a, 'lux_crown', { pay }); assert.equal(paid, 7500000); assert.equal(a.aura, 'lux_crown');   // save-ok: test object
 });
 ok('LC short: err "" (pay toasts), not owned, not worn', () => { const a = {}; const r = A.wear(a, 'lux_rose', { pay: () => false }); assert.equal(r.err, ''); assert.deepEqual(a.auras, []); assert.equal(a.aura, undefined); });
 ok('gem aura: needs gems, admin free', () => {
