@@ -6013,3 +6013,12 @@ html body #panel #panelBody:is([data-menu=plantshop],[data-menu=furnshop]) .look
   html body:not(.farm) #hud #topBar{top:var(--trBot,calc(208px + env(safe-area-inset-top)))!important}
   html body:not(.farm) #eyeBtn:not([data-mv]){top:calc(var(--trBot,208px) + 52px)!important}
 }
+
+/* ✍️ hand-drawn icons instead of emoji (user sheet 17 Dec): brown ink, warm tones, sit in the wood/brass HUD */
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #topupBtn,html body.nlt:not(.farm):not(.x) #navQ#navQ#navQ [data-nq=shop]{--ic:url(assets/nlt/ic_gem_d.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #phoneBtn{--ic:url(assets/nlt/ic_phone_d.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #emoBtn{--ic:url(assets/nlt/ic_emoji_d.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #talkBtn{--ic:url(assets/nlt/ic_chat_d.webp?v=1)}
+#ticker span::before{content:'';display:inline-block;width:1.35em;height:1.35em;margin-right:.35em;vertical-align:-.3em;background:url(assets/nlt/ic_mega_d.webp?v=1) center/contain no-repeat}
+#camBtn>span{font-size:0!important;display:block!important;width:62%;height:62%;margin:auto;background:url(assets/nlt/ic_camera_d.webp?v=1) center/contain no-repeat}
+img.hudI[src*="hud/chat.webp"]{content:url(assets/nlt/ic_chat_d.webp?v=1)}
