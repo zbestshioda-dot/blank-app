@@ -3370,8 +3370,8 @@ html body #login .fld:has(#inName)>i{background-image:url(assets/login/i_pad.web
 html body #login .fld:has(input[type=password])>i,html body #login .fld:has(#inPin)>i{background-image:url(assets/login/i_key.webp?v=2)}
 html body #login .fld input{color:var(--lg-ink)!important;font-size:15px!important;padding:8px 8px!important}
 html body #login :is(#pinEye,#pin2Eye){width:34px;height:34px;min-height:0!important;padding:0!important;font-size:0!important;background:url(assets/login/i_eye.webp?v=2) center/100% no-repeat!important;border:0!important;margin-right:-2px}
-html body #login #loginGo,html body #login #startBtn,html body #login #createOk{background:url(assets/login/btn_red.webp?v=2) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 2px 0 #7a2a10!important;min-height:52px!important;font-size:18px!important;animation:none!important;transition:transform .12s ease-out,filter .12s}
-html body #login #guestBtn,html body #login #createBack{background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10;min-height:44px;font-size:14px!important}
+html body #login #loginGo,html body #login #startBtn,html body #login #createOk{background:#e8835a!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 2px 0 #7a2a10!important;min-height:52px!important;font-size:18px!important;animation:none!important;transition:transform .12s ease-out,filter .12s}
+html body #login #guestBtn,html body #login #createBack{background:#f6e6c6!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10;min-height:44px;font-size:14px!important}
 html body #login #loginGo:hover,html body #login #startBtn:hover,html body #login #guestBtn:hover{filter:brightness(1.07)}
 html body #login #loginGo:active,html body #login #startBtn:active,html body #login #guestBtn:active,html body #login #createOk:active{transform:translateY(2px)}
 html body #login .lfApps{display:flex!important}html body #login .lfApps button{white-space:nowrap;border:0!important;border-radius:0!important;box-shadow:none!important}
@@ -3382,7 +3382,7 @@ html body #login #loginErr{color:#b3261e!important;font-weight:700}
 html body #login::before{display:block!important;content:''!important;position:fixed;inset:-24px;z-index:-1;background:url(assets/login/garden.webp?v=2) center/cover no-repeat!important;filter:blur(5px) saturate(1.05)!important;transform:none!important;animation:none!important}
 html body #lgTop{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:60;display:flex;gap:6px;align-items:center}
 html body #lgTop #langBtn{position:static!important;margin:0!important}
-html body #lgTop #lhBtn,html body #langBtn{background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10;padding:8px 14px!important}
+html body #lgTop #lhBtn,html body #langBtn{background:#f6e6c6!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10;padding:8px 14px!important}
 html body #login .rot{width:40px;height:40px;padding:0!important;font-size:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(assets/login/i_left.webp?v=2) center/100% no-repeat!important}
 html body #login #rotR{background-image:url(assets/login/i_right.webp?v=2)!important}
 html body #login #guestBtn{margin-top:0!important;padding:4px 10px!important}
@@ -3469,7 +3469,7 @@ html body #loadScr .ldwFill{--p:0;position:relative;height:15px;width:calc(16px 
   border-radius:8px;background:url(assets/login/lf_c.webp?v=2) left center/255px 15px repeat-x;box-shadow:inset 0 0 0 1px rgba(110,70,10,.45)}
 html body #loadScr #ldCat{position:absolute;left:-36px;right:30px;bottom:34px;height:72px;width:calc(100% - 30px);pointer-events:none;z-index:3}
 html body #loadScr #ldPct{position:static!important;flex:0 0 62px;height:34px;display:flex;align-items:center;justify-content:center;font-size:15px!important;font-weight:700;
-  background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6));font-variant-numeric:tabular-nums}
+  background:#f6e6c6;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6));font-variant-numeric:tabular-nums}
 html body #loadScr .ldwNote{position:relative;width:min(360px,100%);padding:12px 18px 12px;transform:rotate(-.8deg);border-radius:3px 6px 4px 7px;
   background:url(assets/login/fk_paper.webp?v=2) center/cover,#f3e3c1;box-shadow:inset 0 0 14px rgba(120,80,30,.25),0 4px 3px rgba(22,11,2,.45),0 1px 0 rgba(22,11,2,.35)}
 html body #loadScr .ldwNote::before{content:'';position:absolute;left:50%;top:-7px;width:54px;height:16px;margin-left:-27px;transform:rotate(2.5deg);background:rgba(236,222,186,.82);box-shadow:0 1px 2px rgba(40,25,8,.25)}
@@ -3545,8 +3545,8 @@ html body #lhBox #lhErr:empty{display:none}html body #lhBox #lhErr{color:#9a2a14
 html body #lhBox .rowf{display:flex;gap:8px}
 html body #lhBox #lhX,html body #lhBox #lhGo,html body #lhBox #lhX2{min-height:46px!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-family:var(--f-head)!important;font-weight:700!important;
   filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
-html body #lhBox #lhX{background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important}
-html body #lhBox #lhGo,html body #lhBox #lhX2{background:url(assets/login/btn_red.webp?v=2) center/100% 100% no-repeat!important;color:rgba(80,18,6,.9)!important;text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;font-size:17px!important}
+html body #lhBox #lhX{background:#f6e6c6!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important}
+html body #lhBox #lhGo,html body #lhBox #lhX2{background:#e8835a!important;color:rgba(80,18,6,.9)!important;text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;font-size:17px!important}
 html body #lhBox p{font-family:var(--f-body);color:rgba(78,48,20,.92)}
 html body #lhBox{align-items:safe center!important}
 html body #lhBox #lhX,html body #lhBox #lhGo{white-space:nowrap;padding-inline:6px!important}
@@ -3562,16 +3562,16 @@ html body #login .howTo ol li::marker{font-family:var(--f-head);font-weight:700;
 html body #login .howTo b{color:rgba(70,36,10,.98)}
 html body #login .howTo small{display:block;color:rgba(110,78,45,.9);font-size:12.5px;line-height:1.5;margin:0}
 html body #login .howTo .howCard>button,html body #login .howTo .cpyLnk{min-height:46px!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;width:100%;
-  font-family:var(--f-head)!important;font-weight:700!important;font-size:17px!important;background:url(assets/login/btn_red.webp?v=2) center/100% 100% no-repeat!important;color:rgba(80,18,6,.9)!important;
+  font-family:var(--f-head)!important;font-weight:700!important;font-size:17px!important;background:#e8835a!important;color:rgba(80,18,6,.9)!important;
   text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
-html body #login .howTo .cpyLnk{background-image:url(assets/login/btn_wood.webp?v=2)!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;font-size:15px!important}
+html body #login .howTo .cpyLnk{background-image:none!important;background-color:#f6e6c6!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;font-size:15px!important}
 html body #login :is(#pinEye,#pin2Eye){position:relative}
 html body #login :is(#pinEye,#pin2Eye).off::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:3px;border-radius:2px;background:#5a3412;box-shadow:0 1px 0 rgba(255,240,210,.85);transform:translate(-50%,-50%) rotate(-40deg)}
 html body #login #petals{z-index:40!important;pointer-events:none!important}   /* leaves drift over the login box */
 /* 🪵 Google login = a full wooden button like the others; Google's own button sits on top, invisible, so the tap still signs in */
 html body #login #gWrap{width:100%;margin-top:4px}
 html body #login .gHold{position:relative;width:100%}
-html body #login #gFace{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:9px;background:url(assets/login/btn_wood.webp?v=2) center/100% 100% no-repeat!important;
+html body #login #gFace{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:9px;background:#f6e6c6!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;font-family:var(--f-head)!important;font-weight:700;font-size:15px!important;filter:var(--ui-sh)!important;pointer-events:none}
 html body #login #gFace i{width:24px;height:24px;display:grid;place-items:center;background:#fff8ea;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(74,44,16,.55),0 1px 0 rgba(255,236,200,.5)}
 html body #login #gFace svg{width:15px;height:15px}
@@ -4996,16 +4996,16 @@ html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2::after{content:'';po
 html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame) #mePortrait#mePortrait{box-shadow:none!important;border-color:transparent!important}
 html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame)::after{content:'';position:absolute;left:-9%;top:-12%;width:118%;height:118%;background:url(assets/nlt/ring.webp?v=1) center/contain no-repeat;pointer-events:none;z-index:4}
 /* 🟢🟡 choice buttons: green = can pick, gold = picked (tabs, bag kinds, sort, shop tabs) */
-html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button){border-style:solid!important;border-image:url(assets/nlt/btn_green.webp?v=1) 0 46 fill/0 20px/1px 2px stretch!important;background:none!important;box-shadow:none!important;color:#FFF8E6!important;text-shadow:0 1px 0 #0b4a25!important}
-html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){border-image-source:url(assets/nlt/btn_gold.webp?v=1)!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff6!important}
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button){--bc:#f6e6c6;--bb:#9a6a3a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;color:#4a2a12!important;text-shadow:none!important}
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){--bc:#5aa04a;--bb:#2f6a24;color:#fff!important;text-shadow:0 1px 0 #1f4a12!important}
 html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button) *{color:inherit!important}
 /* 🌗 clock: brown plate (dial removed, user ask) */
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{border-style:solid!important;border-image:url(assets/nlt/plate.webp?v=1) 40 60 fill/12px 18px/3px 6px stretch!important;background:none!important;box-shadow:0 3px 6px rgba(60,35,15,.35)!important;padding-left:22px!important;padding-right:22px!important;text-align:center;position:relative;overflow:visible!important}
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock *{color:#FFF1C8!important;text-shadow:0 1px 0 #2a1608!important}
 html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock #cDate{color:#E8C98A!important}
 html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch){
-  & .bagBar button.bagBar_x,& .bagBar button,& .bcat{border-style:solid!important;border-image:url(assets/nlt/btn_green.webp?v=1) 0 46 fill/0 20px/1px 2px stretch!important;background:none!important;box-shadow:none!important;color:#FFF8E6!important;text-shadow:0 1px 0 #0b4a25!important}
-  & .bcat.on,& .bagBar .primary{border-image-source:url(assets/nlt/btn_gold.webp?v=1)!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff6!important}
+  & .bagBar button.bagBar_x,& .bagBar button,& .bcat{--bc:#f6e6c6;--bb:#9a6a3a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;color:#4a2a12!important;text-shadow:none!important}
+  & .bcat.on,& .bagBar .primary{--bc:#5aa04a;--bb:#2f6a24;color:#fff!important;text-shadow:0 1px 0 #1f4a12!important}
   & :is(.bagBar button,.bcat) *{color:inherit!important}
   & .bcat{padding-left:11px!important;padding-right:11px!important;border-image-width:0 15px!important;justify-content:center!important;text-align:center}
 }
@@ -5427,12 +5427,12 @@ html body.nlt:not(.x) .sheet button.x.x:active{background-image:url(assets/nlt/c
 /* long leafy title plaque (tools/sheets/nlt_title_long.png) */
 html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet:has(#bagSrch) #panelBody > h2{border-image:url(assets/nlt/title_long.webp?v=1) 26 80 fill/14px 40px/2px 10px stretch!important;min-height:50px;padding-left:46px!important;padding-right:46px!important}
 /* wooden menu buttons (tools/sheets/nlt_btn_wood.png): plain = wood, primary = green, warn = red, disabled = grey */
-html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn){--bw:url(assets/nlt/b_wood.webp?v=1);--bwd:url(assets/nlt/b_wood_dn.webp?v=1);--bwh:url(assets/nlt/b_wood_hi.webp?v=1);border-style:solid!important;border-width:10px 12px!important;border-image:var(--bw) 24 28 fill/10px 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#4a2a12!important;text-shadow:0 1px 0 #ffe7b080!important;font-weight:700!important;padding:2px 8px!important}
-html body.nlt:not(.x) #panel#panel .sheet button:is(.primary,.good):not(:disabled){--bw:url(assets/nlt/b_green.webp?v=1);--bwd:url(assets/nlt/b_green_dn.webp?v=1);--bwh:url(assets/nlt/b_green_hi.webp?v=1);color:#fff!important;text-shadow:0 1px 0 #1f4a12,0 0 2px #1f4a12!important}
-html body.nlt:not(.x) #panel#panel .sheet button.warn:not(:disabled){--bw:url(assets/nlt/b_red.webp?v=1);--bwd:url(assets/nlt/b_red_dn.webp?v=1);--bwh:url(assets/nlt/b_red_hi.webp?v=1);color:#fff!important;text-shadow:0 1px 0 #6a1c10,0 0 2px #6a1c10!important}
-html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):disabled{--bw:url(assets/nlt/b_grey.webp?v=1);--bwd:var(--bw);--bwh:var(--bw);color:#4b4b4b!important;text-shadow:0 1px 0 #fff6!important;opacity:1!important}
-@media (hover:hover){html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):hover{border-image-source:var(--bwh)!important}}
-html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):active{border-image-source:var(--bwd)!important;transform:translateY(1px)}
+html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn){--bc:#f6e6c6;--bb:#9a6a3a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;color:#4a2a12!important;text-shadow:none!important;font-weight:700!important;padding:8px 12px!important}   /* 17 Dec (user): plain buttons, no wood/plank pictures */
+html body.nlt:not(.x) #panel#panel .sheet button:is(.primary,.good):not(:disabled){--bc:#5aa04a;--bb:#2f6a24;color:#fff!important;text-shadow:0 1px 0 #1f4a12!important}
+html body.nlt:not(.x) #panel#panel .sheet button.warn:not(:disabled){--bc:#d9573f;--bb:#8a2c1c;color:#fff!important;text-shadow:0 1px 0 #6a1c10!important}
+html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):disabled{--bc:#d6d6d6;--bb:#8a8a8a;color:#4b4b4b!important;text-shadow:none!important;opacity:1!important}
+@media (hover:hover){html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):hover{filter:brightness(1.06)}}
+html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):active{box-shadow:0 1px 0 var(--bb)!important;transform:translateY(1px)}
 /* leafy wooden window frame (tools/sheets/nlt_window_leaf.png) */
 html body.nlt:not(.x) :is(#panel:not(.phMode):not(.bookMode),#crop,#mg,#tradeWin) .sheet.sheet{border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/34px/10px stretch!important}
 /* round action buttons with empty centre (tools/sheets/nlt_round_small.png, nlt_round_big.png): icon on top, button behind */
@@ -5456,14 +5456,14 @@ html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{backgr
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine){border-style:solid!important;border-width:10px!important;border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/20px/5px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 2px 3px rgba(60,35,15,.3))}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine) *:not(#cardToggle,#cardToggle *){color:#4a2a12!important;text-shadow:none!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #qList>*{background:#fff8e680!important;border-color:#c9955a!important}
-html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{border-style:solid!important;border-width:6px 8px!important;border-image:url(assets/nlt/b_wood.webp?v=1) 24 28 fill/8px 10px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{--bc:#5b3a1e;--bb:#2e1c0c;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;}
 html body.nlt:not(.farm):not(.x) #cbOn#cbOn *{color:#4a2a12!important;text-shadow:none!important}
 html body.nlt:not(.farm):not(.x) #hud#hud #card#card.v2 .sInfo :is(#jxL,#jxV):not(#meMoney):not(#meGems){color:#7a4a1c!important;text-shadow:none!important}
 /* tabs + sort chips in the wooden button set (user 15 Dec): off = wood, on = green */
-html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button),html body.nlt:not(.x) :is(#crop,#mg) :is(.tabs button,.ftabs button){border-style:solid!important;border-width:9px 11px!important;border-image:url(assets/nlt/b_wood.webp?v=1) 24 28 fill/9px 11px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#4a2a12!important;text-shadow:0 1px 0 #ffe7b080!important;font-weight:700!important}
-html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]),html body.nlt:not(.x) :is(#crop,#mg) :is(.tabs button,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){border-image-source:url(assets/nlt/b_green.webp?v=1)!important;color:#fff!important;text-shadow:0 1px 0 #1f4a12,0 0 2px #1f4a12!important}
-html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button):active{border-image-source:url(assets/nlt/b_wood_dn.webp?v=1)!important}
-html body.nlt:not(.x) #panel#panel#panel .bagCash{border-style:solid!important;border-width:10px 14px!important;border-image:url(assets/nlt/b_wood.webp?v=1) 24 28 fill/10px 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button),html body.nlt:not(.x) :is(#crop,#mg) :is(.tabs button,.ftabs button){--bc:#f6e6c6;--bb:#9a6a3a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;color:#4a2a12!important;text-shadow:none!important;font-weight:700!important}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]),html body.nlt:not(.x) :is(#crop,#mg) :is(.tabs button,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){--bc:#5aa04a;--bb:#2f6a24;color:#fff!important;text-shadow:0 1px 0 #1f4a12!important}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button):active{box-shadow:0 1px 0 var(--bb)!important;transform:translateY(1px)}
+html body.nlt:not(.x) #panel#panel#panel .bagCash{--bc:#f6e6c6;--bb:#9a6a3a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;}
 html body.nlt:not(.x) #panel#panel#panel .bagCash,html body.nlt:not(.x) #panel#panel#panel .bagCash *{color:#4a2a12!important;text-shadow:0 1px 0 #ffe7b080!important}
 /* status card + online count: same see-through brown as the open chat box (user 15 Dec) */
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo,html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{border-image:none!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74))!important;border:3px solid var(--nl-woodDk)!important;border-radius:12px!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 3px 0 #3A230E,0 5px 8px rgba(60,35,15,.3)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);filter:none!important}
@@ -5474,7 +5474,7 @@ html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.money,.money *){c
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{background:#3A1A0C!important;border-color:#2a1608!important}
 /* …but keep the leafy wood frame, only its middle cut out over the chat brown (user 15 Dec) */
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo{border-style:solid!important;border-width:12px!important;border-radius:0!important;border-color:transparent!important;border-image:url(assets/nlt/window_leaf_hole.webp?v=1) 80/22px/6px stretch!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box!important;box-shadow:none!important}
-html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{border-style:solid!important;border-width:6px 8px!important;border-radius:0!important;border-color:transparent!important;border-image:url(assets/nlt/b_wood_hole.webp?v=1) 24 28/8px 10px stretch!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/calc(100% - 4px) calc(100% - 4px) no-repeat border-box!important;box-shadow:none!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{--bc:#5b3a1e;--bb:#2e1c0c;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;}
 /* cut-through (user 15 Dec): quest/story boxes, mail, round buttons show the same see-through brown as the online count */
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine){border-image:url(assets/nlt/window_leaf_hole.webp?v=1) 80/20px/5px stretch!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine) *:not(#cardToggle,#cardToggle *){color:#fff4dc!important;text-shadow:0 1px 0 #2a1608!important}
@@ -5590,3 +5590,6 @@ html body #panel#panel#panel#panel.soc .sheet .tabs button:not(.x){border:0!impo
 html body #panel#panel#panel#panel.soc .sheet .tabs button.primary:not(.x){background:#e7f3ff!important;color:#1877f2!important}
 html body.nlt:not(.x) #panel#panel.soc .sheet button.x.x{width:30px;height:30px;top:8px!important;right:10px!important}html body.nlt:not(.x) #panel#panel.soc .sheet button.x.x::before{line-height:30px}
 html body #panel#panel#panel#panel :is(.phBody .tabs.ctcSeg,.ctc) button:not(:focus-visible),html body #panel#panel#panel#panel.soc .sheet button:not(.x):not(:focus-visible){outline:0!important}
+
+/* 17 Dec (user): plain login buttons too: rounded, thin outline instead of the wood picture */
+html body #login :is(#loginGo,#startBtn,#createOk,#guestBtn,#createBack,#gFace,.cpyLnk),html body #lgTop #lhBtn,html body #langBtn,html body #lhBox :is(#lhX,#lhGo,#lhX2){border-radius:10px!important;box-shadow:0 2px 0 #9a6a3a!important;outline:2px solid #9a6a3a;outline-offset:-2px}
