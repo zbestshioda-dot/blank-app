@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('assert'), L = require('./plike');
+const a = { name: 'A' }, b = { name: 'B' };
+assert.ok(L.like(a, a, 'd1').err, 'no self like');
+assert.strictEqual(L.like(a, b, 'd1').n, 1);
+assert.ok(L.like(a, b, 'd1').err, 'once a day');
+assert.ok(L.likedToday(a, b, 'd1'));
+assert.strictEqual(L.like(a, b, 'd2').n, 2, 'new day again');
+assert.ok(!L.likedToday(a, b, 'd1'));
+const c = { name: 'C' };
+for (let i = 0; i < L.DAY_MAX; i++) L.like(c, { name: 'x' + i }, 'd3');
+assert.ok(L.like(c, b, 'd3').err, 'daily cap');
+assert.strictEqual(b.plk, 2);
+console.log('ok   profile hearts: once a day per person, daily cap, no self');
