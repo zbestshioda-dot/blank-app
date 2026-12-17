@@ -3115,7 +3115,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['aucD', 'sbC', 'sbT', 'plk', 'plkd', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -4982,7 +4982,8 @@ function act(a, m) {
       return toast(a, `ขาย ${it.icon}${it.name} x${q} ให้ NPC ได้ ${money(got)}${bidTop ? ` · NPC ให้ครึ่งราคาเพราะมีผู้เล่นรับซื้อชิ้นละ ${money(bidTop)} อยู่!` : ' (วางขายให้ผู้เล่นที่ตลาดกลางได้ราคาดีกว่ามาก)'}`, bidTop ? '📢' : '💰', !bidTop);
     }
     // ---------------- merchant
-    case 'warehouse.auction': return aucStart(a);
+    case 'warehouse.auction': return aucStart(a, m);
+    case 'warehouse.claim': return aucClaim(a, m.how === 'items' ? 'items' : 'cash');
     case 'warehouse.bid': return aucBid(a, m);
     case 'warehouse.buy': {
       if (!need(a, 'merchant')) return;
@@ -6034,35 +6035,72 @@ function rbAct(a, m) {
 // what it is worth); the highest bid wins and pays it. The house buys the lot back from the winner at its true value,
 // so bidding under the true value is profit and bidding over it is a loss. An appraiser gives a rough range.
 const WAUC = require('./wauc');
-function aucStart(a) {
+// 👥 the shared lot (user-set 17 Dec): a lot opened in the auction hall is shared by every merchant who opens a lot while
+// it still has time; each keeps an own copy (same items, bots, true value) and the hall keeps everyone's sealed bids.
+let aucHall = null;   // { id, lot, until, ppl: Set(names), bids: { name: { bid, at } } }
+const hallOf = c => c && aucHall && c.hall === aucHall.id ? aucHall : null;
+const hallMark = h => { for (const n of h.ppl) { const o = byName(n); if (o?.ws) markMe(o); } };
+function aucStart(a, m = {}) {
   if (!need(a, 'merchant')) return;
   if (a.auc && a.auc.stage === 'bid') return;
   if ((a.aucNext || 0) > now()) return toast(a, 'ล็อตถัดไปกำลังขึ้นเวที รอแป๊บ', '⏳', false);
   if (WAUC.todayProfit(a, dayKey()) >= WAUC.DAY_CAP) return toast(a, `💰 วันนี้กำไรจากการประมูลครบ ${money(WAUC.DAY_CAP)} แล้ว พรุ่งนี้มาใหม่นะ`, '🔨', false);
+  if (a.auc?.pend) aucClaim(a, 'cash');   // a won lot left unclaimed: sold back to the house
+  const t = now(), secret = !!m.secret;
+  if (secret && a.aucS === dayKey()) return toast(a, '🎯 ล็อตลับวันนี้เปิดไปแล้ว พรุ่งนี้มีใหม่', '🔨', false);
   if (!spend(a, 4)) return;
-  a.auc = WAUC.lot(D.ITEMS, id => market[id]?.mult || 1, tier(a, 'merchant'), now());
+  if (secret) { a.aucS = dayKey(); a.auc = WAUC.lot(D.ITEMS, id => market[id]?.mult || 1, tier(a, 'merchant'), t, Math.random, true); markMe(a); return send(a, { t: 'afx', kind: 'gavel' }); }
+  const h = aucHall && aucHall.until - t > 6000 ? aucHall : null;
+  if (h && !h.ppl.has(a.name)) {   // join the lot already on the stage
+    a.auc = { ...h.lot, bots: h.lot.bots.map(x => ({ ...x })), my: 0, hall: h.id }; h.ppl.add(a.name);
+    hallMark(h); toast(a, `👥 เข้าร่วมล็อตเดียวกับพ่อค้าคนอื่น (${h.ppl.size} คน)`, '🔨');
+  } else {
+    a.auc = WAUC.lot(D.ITEMS, id => market[id]?.mult || 1, tier(a, 'merchant'), t);
+    aucHall = { id: t + ':' + a.name, lot: { ...a.auc, bots: a.auc.bots.map(x => ({ ...x })) }, until: a.auc.until, ppl: new Set([a.name]), bids: {} }; a.auc.hall = aucHall.id;
+    for (const o of online.values()) if (o !== a && o.career === 'merchant' && areaId(o) === 'r_warehouse' && !(o.auc && o.auc.stage === 'bid')) toast(o, `🔨 ${a.name} เปิดล็อตใหม่ · กด "เปิดล็อต" ภายใน ${Math.round((aucHall.until - t - 6000) / 1000)} วินาที เพื่อแข่งล็อตเดียวกัน`, '👥');
+  }
   markMe(a); send(a, { t: 'afx', kind: 'gavel' });
 }
 function aucBid(a, m) {
   const c = a.auc; if (!c || c.stage !== 'bid' || now() > c.until) return;
   const v = Math.round(+m.amt || 0); if (!(v > 0)) return toast(a, 'ใส่ราคาที่จะประมูลก่อน', 'ℹ️', false);
   if (v > a.money) return toast(a, `เงินสดไม่พอ (มี ${money(a.money)})`, '💸', false);
-  c.my = v; markMe(a); send(a, { t: 'afx', kind: 'bid' });
+  c.my = v; c.myAt = now(); markMe(a); send(a, { t: 'afx', kind: 'bid' });
+  const h = hallOf(c); if (h) { h.bids[a.name] = { bid: v, at: c.myAt }; hallMark(h); }
+}
+// 📦 a won lot: sell it back to the house now (true value, inside the daily profit cap) or take the goods to sell to players
+function aucClaim(a, how) {
+  const c = a.auc; if (!c || !c.pend) return;
+  c.pend = 0;
+  if (how === 'items') {
+    for (const [id, q] of Object.entries(c.items)) addItem(a, id, q);
+    c.net = null; c.took = 1; toast(a, '📦 รับของเข้ากระเป๋าแล้ว · วางขายให้ผู้เล่นได้ที่แผงลอยหน้าน้ำพุหรือตลาดกลาง', '🛒');
+  } else {
+    const po = WAUC.payout(a, c, c.paid, dayKey()), net = po.net; earn(a, po.pay, true); c.net = net;
+    if (po.capped) toast(a, `💰 กำไรวันนี้ครบ ${money(WAUC.DAY_CAP)} แล้ว รอบนี้ได้กำไรแค่ ${money(net)}`, '🔨', false);
+    if (net > 0) joy(a, 3);
+    toast(a, net >= 0 ? `💰 ขายคืนโรงประมูล ได้ ${money(po.pay)} · กำไร ${money(net)}` : `📉 ขายคืนได้ ${money(po.pay)} · ขาดทุน ${money(-net)}`, net >= 0 ? '💰' : '📉', net >= 0);
+    if (c.secret && net >= 3000) feed(`🎯 พ่อค้า ${a.name} ทำกำไร ${money(net)} จากล็อตลับวันนี้ที่โรงประมูล!`);
+  }
+  markMe(a);
 }
 function aucTick(a, t) {
-  const c = a.auc; if (c.stage !== 'bid') return;
+  const c = a.auc;
+  if (c.pend && t - c.until > 120e3) return aucClaim(a, 'cash');   // nobody chose in 2 minutes: sold back to the house
+  if (c.stage !== 'bid') return;
   for (const b of c.bots) if (!b.sent && t >= b.at) { b.sent = true; markMe(a); }
   if (t < c.until) return;
-  const win = WAUC.close(c, a.name);
+  const h = hallOf(c), others = h ? Object.entries(h.bids).map(([name, x]) => ({ name, bid: x.bid, at: x.at })) : [];
+  const win = WAUC.close(c, a.name, others);
   a.aucNext = t + 2500;
   if (win.me && a.money < win.bid) {
     c.win = 'สละสิทธิ์ (เงินไม่พอ)'; toast(a, `🔨 เงินสดไม่พอจ่ายค่าประมูล ${money(win.bid)} — สละสิทธิ์รอบนี้`, '💸', false);
   } else if (win.me) {
-    const po = WAUC.payout(a, c, win.bid, dayKey()), net = po.net; a.money -= win.bid; earn(a, po.pay, true); if (po.capped) toast(a, `💰 กำไรวันนี้ครบ ${money(WAUC.DAY_CAP)} แล้ว รอบนี้ได้กำไรแค่ ${money(net)}`, '🔨', false); addXp(a, .6); quest(a, 'buy', 1); stat(a, 'wholesale', Object.values(c.items).reduce((x, y) => x + y, 0));
-    if (net > 0) joy(a, 3); c.net = net;
-    toast(a, net >= 0 ? `🔨 ชนะประมูล! จ่าย ${money(win.bid)} ของจริงมีค่า ${money(c.real)} กำไร ${money(net)}` : `🔨 ชนะประมูล... แต่จ่าย ${money(win.bid)} ของมีค่าแค่ ${money(c.real)} ขาดทุน ${money(-net)}`, net >= 0 ? '💰' : '📉', net >= 0);
+    a.money -= win.bid; c.paid = win.bid; c.pend = 1;
+    addXp(a, .6); quest(a, 'buy', 1); stat(a, 'wholesale', Object.values(c.items).reduce((x, y) => x + y, 0));
+    toast(a, `🔨 ชนะประมูล! จ่าย ${money(win.bid)} · เลือก: ขายคืนโรงประมูล หรือรับของไปขายเอง`, '🔨');
   } else { if (c.my) addXp(a, .2); toast(a, `🔨 ${win.name} ชนะไปที่ ${money(win.bid)} (มูลค่าจริง ${money(c.real)})${c.my ? ' · ได้ EXP อาชีพจากการลงสนาม' : ''}`, '🔨', false); }   // 📈 a bid that lost still teaches a little
-  send(a, { t: 'afx', kind: win.me ? (c.net >= 0 ? 'win' : 'lose') : 'other' }); markMe(a);
+  send(a, { t: 'afx', kind: win.me ? 'win' : 'other' }); markMe(a);
 }
 // ---- the cooking battle: carry each ingredient around the kitchen (pantry -> board / pan / pot / grill -> plate -> serve)
 const KITCHEN = require('./kitchen');
@@ -7278,7 +7316,7 @@ function meView(a) {
     plk: a.plk || 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
     created: a.created || 0, licExp: a.licExp || {}, desk: a.desk ?? -1, study: a.school ? +(a.school.p || 0).toFixed(3) : 0,
     mis: misView(a), misNext: a.misNext || 0, rival: a.rival ? { x: a.rival.x, y: a.rival.y, name: a.rival.name, until: a.rival.until, lv: a.rival.lv } : null, rb: a.rb ? 1 : 0,
-    aucP: WAUC.todayProfit(a, dayKey()), aucCap: WAUC.DAY_CAP, auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, until: a.auc.until, my: a.auc.my, bots: a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
+    aucS: a.aucS === dayKey() ? 1 : 0, aucP: WAUC.todayProfit(a, dayKey()), aucCap: WAUC.DAY_CAP, auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, until: a.auc.until, my: a.auc.my, bots: [...a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), ...(hallOf(a.auc) ? [...aucHall.ppl].filter(n => n !== a.name).map(n => ({ name: n, style: '👤 ผู้เล่นจริง', sent: !!aucHall.bids[n], pl: 1 })) : [])], secret: a.auc.secret || 0, pend: a.auc.pend || 0, paid: a.auc.paid || 0, took: a.auc.took || 0, real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
     cook: a.cook ? { rid: a.cook.rid, hand: a.cook.hand, plated: a.cook.plated, until: a.cook.until, limit: a.cook.limit, comps: a.cook.comps.map(c => ({ ing: c.ing, ops: c.ops, k: c.k, at: c.at, t: c.t, prog: c.prog, ready: c.ready, burnt: c.burnt })) } : null,
     dogq: a.dogq ? { kind: a.dogq.kind || 'dog', stole: a.dogq.stole, dog: a.dogq.dog, name: a.dogq.name, owner: a.dogq.owner, x: a.dogq.x, y: a.dogq.y, t0: a.dogq.t0, until: a.dogq.until, hint: a.dogq.hint, hc: a.dogq.hc } : null, dogNext: a.dogNext || 0, thiefNext: a.thiefNext || 0, jgNext: a.jgNext || {},
     icu: a.mis?.kind === 'icu' && a.mis.game || null, icuNext: a.icuNext || 0,
