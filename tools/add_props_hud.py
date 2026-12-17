@@ -76,6 +76,7 @@ ROWS = {'JO': 1, 'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
 COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
 GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'w_krathong', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
+CROPX = {'gr_lift': (.3, .7), 'ad_race': (0, .55)}   # wide new art in a tall old box: keep only this part (post / cabinet)
 ONE = {'rf_open_l', 'rf_open_r'}   # a stray post drawn beside the open gate: keep only the gate
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
     dist = np.abs(a - bg).sum(2); near = (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green
@@ -95,6 +96,7 @@ for key in sys.argv[1:] or ['A']:
     a = np.asarray(S).astype(int); bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), 0)
     for i, name in enumerate(SETS[key]):
         r, c = divmod(i, nc); p = cut(a[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)], bg, name)
+        if name in CROPX: a0, a1 = CROPX[name]; p = p.crop((round(p.width * a0), 0, round(p.width * a1), p.height)); p = p.crop(p.getbbox())
         if os.environ.get('PROP_DUMP'): p.save(os.path.join(os.environ['PROP_DUMP'], f'pr_{key}_{i:02d}.png'))
         dst = im
         if name in BJ['s']: dst = bim; x, y, w, h = BJ['s'][name][:4]
