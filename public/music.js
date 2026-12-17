@@ -94,7 +94,7 @@ const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eve
 addEventListener('resize', () => placeLog());
 let plQ = 0; function placeLogSoon() { if (!plQ) plQ = requestAnimationFrame(() => { plQ = 0; try { placeLog(); placeNotices(); } catch { } }); }
 { const ask = placeLogSoon;   // card grew/shrank (quest text, fold) or the screen changed: re-place once per frame at most
-  new ResizeObserver(ask).observe($('#card')); addEventListener('uifit', () => { untight(); placeLog.full = 0; ask(); }); }
+  const layoutObserver = new ResizeObserver(ask); layoutObserver.observe($('#card')); layoutObserver.observe($('#topRight')); addEventListener('uifit', () => { untight(); placeLog.full = 0; ask(); }); }
 const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
 $('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb') && !$('#card').classList.contains('tight')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
 $('#cardToggle').onclick = e => { e.stopPropagation(); FX.play('click'); setCard(!$('#card').classList.contains('mini')); };

@@ -606,7 +606,7 @@ function czHtml(k, st) {
     const P = (pick, l, c = '') => B(l, { t: 'act', st, a: 'spin', bet: czBetV, pick: String(pick) }, c, spin || me.money < czBetV);
     return `<h2>🎡 รูเล็ต</h2>${tally}<div class="czBall ${n === 0 ? 'g' : red ? 'r' : 'b'}">${n}</div>${spin ? '<div class="czLose">ลูกกำลังหมุน...</div>' : res}${czBets()}
       <div class="grid2">${P('red', '🔴 แดง (x2)')}${P('black', '⚫ ดำ (x2)')}${P('odd', 'คี่ (x2)')}${P('even', 'คู่ (x2)')}${P('low', '1–18 (x2)')}${P('high', '19–36 (x2)')}</div>
-      <div class="secT">แทงเลขเดี่ยว (x36)</div><div class="czGrid">${Array.from({ length: 37 }, (_, i) => P(i, i, i === 0 ? 'czG' : C.red.includes(i) ? 'czR' : 'czK')).join('')}</div>`;
+      <details class="prefGroup"><summary>แทงเลขเดี่ยว (x36)</summary><div class="czGrid">${Array.from({ length: 37 }, (_, i) => P(i, i, i === 0 ? 'czG' : C.red.includes(i) ? 'czR' : 'czK')).join('')}</div></details>`;
   }
   if (k === 'bj') {
     const b = L?.bj, hand = (cs, v, lab) => `<div class="czHand"><small>${lab}${v != null ? ` · ${v} แต้ม` : ''}</small><div>${cs.map((c, i) => c ? `<span class="czCard ${(c + i) % 2 ? 'r' : ''}">${CARD(c)}${'♠♥♦♣'[(c + i) % 4]}</span>` : '<span class="czCard back">🂠</span>').join('')}</div></div>`;
@@ -1605,9 +1605,9 @@ function journalPanel(p) {
 function folksPanel() {
   if (!FOLKS) return `<h2>💞 ชาวเมือง</h2><div class="sub">กำลังโหลด...</div>`;
   const row = f => `<div class="item folkRow"><div class="em">${folkFace(f) || '🙂'}</div><div class="nm"><b>${esc(f.name)}</b> ${f.today ? '🎂' : ''}<small>${FOLK_LVN[f.lv]} · ${heartBar(f.p, f.lv)}</small>
-    <small>${esc(tr(f.doing || ''))}${f.bday ? ` · 🎂 ${f.bday[1]} ${G.months?.[f.bday[0] - 1] || ''}` : ''}</small>${f.plan ? `<small>🕒 ${tr('แผนถัดไป')} ${esc(f.plan.time)} · ${esc(tr(f.plan.activity))}</small>` : ''}<small>${f.love ? `💛 ชอบที่สุด: ${G.items[f.love]?.icon || ''}${esc(G.items[f.love]?.name || '')} · ` : ''}${f.likes.length ? `❤️ ชอบ: ${f.likes.map(i => G.items[i]?.icon || '').join(' ')}` : '❔ ลองให้ของดูว่าชอบอะไร'}</small>
+    <details class="folkInfo"><summary>${window.LT_LANG === 'en' ? 'Daily life' : 'ชีวิตประจำวัน'} · ${esc(f.name)}</summary><small>${esc(tr(f.doing || ''))}${f.bday ? ` · 🎂 ${f.bday[1]} ${G.months?.[f.bday[0] - 1] || ''}` : ''}</small>${f.plan ? `<small>🕒 ${tr('แผนถัดไป')} ${esc(f.plan.time)} · ${esc(tr(f.plan.activity))}</small>` : ''}<small>${f.love ? `💛 ชอบที่สุด: ${G.items[f.love]?.icon || ''}${esc(G.items[f.love]?.name || '')} · ` : ''}${f.likes.length ? `❤️ ชอบ: ${f.likes.map(i => G.items[i]?.icon || '').join(' ')}` : '❔ ลองให้ของดูว่าชอบอะไร'}</small>
     ${f.rel?.length ? `<small>🔗 ${f.rel.filter(r => r.w).map(r => `${r.ic} ${esc(r.n)}: ${esc(r.d)}`).join(' · ')}${f.rel.some(r => !r.w) ? `${f.rel.some(r => r.w) ? ' · ' : ''}🔒 ความลับอีก ${f.rel.filter(r => !r.w).length} เรื่อง (สนิทถึง "เพื่อนสนิท" ถึงจะรู้)` : ''}</small>` : ''}
-    <small>${f.talked ? '✅ คุยแล้ววันนี้' : '💬 ยังไม่ได้คุยวันนี้'} · ${f.gave ? '✅ ให้ของแล้ว' : '🎁 ยังไม่ได้ให้ของ'}</small>
+    <small>${f.talked ? '✅ คุยแล้ววันนี้' : '💬 ยังไม่ได้คุยวันนี้'} · ${f.gave ? '✅ ให้ของแล้ว' : '🎁 ยังไม่ได้ให้ของ'}</small></details>
     ${f.req ? `<small class="folkReq${f.req.done ? ' done' : ''}">📋 ${f.req.done ? 'ช่วยแล้ววันนี้ ✅' : `ขอ ${reqTxt(f.req)} (มี ${Math.min(me.inv?.[f.req.item] || 0, f.req.n)}/${f.req.n}) · ได้ ${money(f.req.pay)} · หาได้ที่${whereGet(f.req.item)}`}</small>` : ''}</div></div>`;
   const open = FOLKS.filter(f => f.req && !f.req.done).length;
   const tabs = `<div class="rowf" style="margin:0 0 8px">${B('💞 ชาวเมือง', { fn: 'folkTab', tab: 'list' }, panel?.tab === 'story' ? '' : 'primary')}${B(`📖 เนื้อเรื่อง${STORIES.some(x => x.state === 'on') ? ' •' : ''}`, { fn: 'folkTab', tab: 'story' }, panel?.tab === 'story' ? 'primary' : '')}${B('📕 เรื่องหลัก', { fn: 'openMain' })}</div>`;

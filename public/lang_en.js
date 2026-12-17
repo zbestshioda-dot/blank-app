@@ -16204,3 +16204,18 @@ Object.assign(window.LT_EN, {   // 📸 photographer: viewfinder, album, hire
 });
 Object.assign(window.LT_EN, { "แล็ปท็อปทำงาน": "Work Laptop", "ชิ้นส่วนแล็ปท็อปทำงาน (เทา)": "Work Laptop Part (Gray)", "ชิ้นส่วนแล็ปท็อปทำงาน (เหลือง)": "Work Laptop Part (Yellow)", "ชิ้นส่วนแล็ปท็อปทำงาน (ม่วง)": "Work Laptop Part (Purple)", "ชิ้นส่วนแล็ปท็อปทำงาน (แดง)": "Work Laptop Part (Red)" });
 Object.assign(window.LT_EN, { "🎣 สถิติปลา": "🎣 Fish records", "🎣 นับจำนวนสถิติปลาของเมืองที่ถือครอง (ปลาหนักสุดของชนิดนั้น) ถ้าเท่ากันดูปลาตัวหนักสุดที่เคยตกได้": "🎣 Counts the town fish records held (heaviest of each kind); ties go to the heaviest fish ever caught", "📜 ดูสถิติปลาแต่ละชนิด": "📜 Records by fish", "🏆 {} สถิติ ·": "🏆 {0} records ·", "{}{} กก.": "{0}{1} kg" });
+Object.assign(window.LT_EN, {
+  "ยังไม่รับ": "Remaining", "มีคำขอ": "Requests", "ช่วยแล้ว": "Helped",
+  "เสร็จแล้ว": "Done", "กรองรายการ": "Filter", "ก่อนหน้า": "Previous", "ถัดไป": "Next",
+  "เสียงและการแจ้งเตือน": "Audio & alerts", "ภาพและการควบคุม": "Display & controls",
+  "แถบสถานะและแนวจอ": "HUD & orientation",
+});
+Object.assign(window.LT_EN, {
+  "ดอกไม้":"Flowers", "วัตถุดิบครบ":"Ingredients ready", "อาหารทะเล":"Seafood", "ของหวาน":"Desserts", "อาหารหลัก":"Mains",
+  "ชีวิตประจำวัน":"Daily life", "⭐ เชฟประจำสัปดาห์":"⭐ Chef of the week",
+  "ซื้อยา":"Pharmacy", "งานแพทย์":"Medical jobs", "หน้าโชว์และการแชร์":"Showcase & sharing",
+  "ขั้นสูง":"Advanced", "บันทึกแอปโปรดไม่ได้":"Cannot save favorites", "แอปโปรด":"Favorites",
+  "หมวดและแอปโปรด":"Folders & favorites", "ปักหมุดหรือเอาออก":"Pin or unpin", "👑 VIP · ฿{}":"👑 VIP · ฿{0}"
+});
+Object.assign(window.LT_EN, {"📱 ปักหมุดแอปโปรดบนมือถือได้แล้ว":"📱 Pin your favorite phone apps", "🌳 กรองต้นไม้และดอกไม้ในร้าน หรือเลือกดูเฉพาะเมนูที่มีวัตถุดิบครบในครัว":"🌳 Filter trees and flowers in the shop or show only recipes with all ingredients on hand"});
+Object.assign(window.LT_EN, {"💎 แนวตั้ง ปุ่มเพชรและมือถืออยู่ใต้จำนวนคนออนไลน์":"💎 In portrait, the gem and phone buttons sit below the online count"});

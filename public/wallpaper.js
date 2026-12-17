@@ -226,6 +226,33 @@ window.addEventListener('resize', () => {
     refreshPanel(true);
   }
 });
+const favoriteKey = () => 'lt_favorites_' + me.name;
+function phoneFavorites() {
+  try {
+    const names = JSON.parse(localStorage.getItem(favoriteKey()) || '[]');
+    return Array.isArray(names) ? names.filter(n => typeof n === 'string') : [];
+  } catch { return []; }
+}
+document.addEventListener('change', e => {
+  const select = e.target;
+  if (!select.matches?.('.phChoose') || !select.value || panel?.kind !== 'phone') return;
+  const choice = select.value;
+  select.selectedIndex = 0;
+  phQ = '';
+  if (choice.startsWith('page:')) {
+    phPg = Number(choice.slice(5));
+    document.querySelector('.phSearch').value = '';
+    phFind('');
+    return;
+  }
+  const name = choice.slice(4);
+  const names = phoneFavorites();
+  const next = names.includes(name) ? names.filter(n => n !== name) : [name, ...names];
+  try { localStorage.setItem(favoriteKey(), JSON.stringify(next)); }
+  catch { return toast(window.LT_LANG === 'en' ? 'Cannot save favorites' : 'บันทึกแอปโปรดไม่ได้', '⚠️', false); }
+  phPg = 0;
+  refreshPanel(true);
+});
 function phonePanel(p) {
   const tab = p.tab || (call ? 'call' : 'home');
   const dt = me?.date, clock = hhmm(hourNow());
@@ -252,7 +279,9 @@ function phonePanel(p) {
     // A custom order can cross category boundaries. Keep it intact on numbered pages.
     const custom = phSv.some(n => available.has(n));
     const groups = custom ? [['แอปของฉัน', 'My apps', [...phSv, ...available]]] : PH_GROUPS;
-    for (const [th, english, names] of [...groups, ['อื่น ๆ', 'More', [...available]]]) {
+    const favorites = phoneFavorites().filter(n => available.has(n));
+    const folders = [['แอปโปรด', 'Favorites', favorites], ...groups];
+    for (const [th, english, names] of [...folders, ['อื่น ๆ', 'More', [...available]]]) {
       const items = names.filter(n => available.delete(n));
       for (let i = 0; i < items.length; i += per) {
         const page = items.slice(i, i + per);
@@ -267,8 +296,13 @@ function phonePanel(p) {
     }
     phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
     const pages = pgs.map(([t, h], i) => `<div class="phPage"><div class="phSec">${t} · ${i + 1}/${pgs.length}</div><div class="phApps">${h}</div></div>`).join('');
+    const folderOptions = pgs.map(([name], i) => `<option value="page:${i}">${i+1} · ${esc(name)}</option>`).join('');
+    const pinOptions = Object.keys(all).filter(n => !nbHide?.has(n)).map(n =>
+      `<option value="pin:${esc(n)}">${favorites.includes(n) ? '★' : '☆'} ${esc(tr(phoneLabel(n)))}</option>`).join('');
+    const title = en ? 'Folders & favorites' : 'หมวดและแอปโปรด';
+    const choose = `<select class="phChoose" aria-label="${title}"><option value="">★</option><optgroup label="${title}">${folderOptions}</optgroup><optgroup label="${en ? 'Pin or unpin' : 'ปักหมุดหรือเอาออก'}">${pinOptions}</optgroup></select>`;
     const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
-    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small></div><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}"><div class="phPages" data-per="${per}" style="--ph-cols:${cols}">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด">× ${tr('ปิดมือถือ')}</button></div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
+    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small></div><div class="phTools"><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}">${choose}</div><div class="phPages" data-per="${per}" style="--ph-cols:${cols}">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด">× ${tr('ปิดมือถือ')}</button></div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
   }
   let body = '';
   if (tab === 'contacts') {

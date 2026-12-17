@@ -213,17 +213,17 @@ function topupHtml() {
   const got = (paySel.to ? `🎁 ${esc(tn)} ได้ ` : '') + (pk.kind === 'rename' ? 'บัตรเปลี่ยนชื่อ 1 ใบ' : pk.kind === 'pass' ? 'บัตร VIP (พาสเมืองพรีเมียม)' : pk.kind === 'starter' ? `💎${pk.gems} + ไข่ ${pk.eggs} ใบ` : pk.kind === 'card' ? 'บัตรรายเดือน 💎700' : pk.kind === 'title' ? 'ฉายาพิเศษ 30 วัน' : pk.kind === 'outfit' ? ofn : '💎' + (pk.gems + (R.first && !paySel.to ? Math.round(pk.gems * R.bonus) : 0)));
   return `<h2>💎 ร้านเติมเงิน</h2>${R.sb ? '<div class="jobbox">🧪 โหมดทดสอบ (Sandbox) ไม่ตัดเงินจริง</div>' : ''}
     <div class="shopBal"><span>คุณมี <b>💎${me?.gemInf ? '∞' : (me?.gems || 0).toLocaleString()}</b></span>${R.first ? `<span class="fb">🎉 เติมครั้งแรก +${Math.round(R.bonus * 100)}%</span>` : ''}</div>
-    ${vipBox(R)}
+    ${R.vip ? `<details class="prefGroup"><summary>👑 VIP · ฿${(R.paid || 0).toLocaleString()}</summary>${vipBox(R)}</details>` : ''}
     <div class="secT">💎 เติมเพชร</div><div class="grid2 shopG">${gems.map(card).join('')}</div>
-    <div class="secT">✨ ของพิเศษ</div><div class="grid2 shopG">${special.map(card).join('')}</div>
+    <details class="prefGroup" ${pk.kind ? 'open' : ''}><summary>✨ ของพิเศษ</summary><div class="grid2 shopG">${special.map(card).join('')}</div></details>
     ${gift}${Object.keys(R.methods).length > 1 ? `<div class="secT">💳 ช่องทางชำระ</div><div class="grid2">${B('📱 พร้อมเพย์ + สลิป', { fn: 'payMethod', id: 'slip' }, paySel.m === 'slip' ? 'primary' : '')}${B('💳 บัตร / PayPal / Apple·Google Pay', { fn: 'payMethod', id: 'paddle' }, paySel.m === 'paddle' ? 'primary' : '')}</div>` : ''}${box}
     <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
     ${R.pv ? `<div class="sub">📱 ชำระผ่านพร้อมเพย์ + ส่งสลิป</div>${B(`⏳ เปิดชำระเร็วๆ นี้ · ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big', true)}` : B(`${paySel.m === 'paddle' ? '💳' : '📱'} ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
     ${paySel.m === 'paddle' ? '<small style="opacity:.75">💳 ไปหน้าชำระเงินของ Paddle: บัตรเครดิต/เดบิต (รวมบัตรต่างประเทศ) PayPal Apple Pay Google Pay · จ่ายเสร็จกลับเข้าเกม ของเข้าอัตโนมัติ ไม่ต้องส่งสลิป · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>' : ''}<small style="opacity:.75;${paySel.m === 'paddle' ? 'display:none' : ''}">📱 สแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป · ตรวจอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
     <div class="sub" style="margin-top:6px;font-size:11.5px">การเติมเงินถือว่ายอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/refund.html" target="_blank">การคืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a></div>
     ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}
-    <div class="secT">💱 ใช้เพชร</div>${gemSwapBox()}
-    ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}`;
+    <details class="prefGroup"><summary>💱 ใช้เพชร</summary>${gemSwapBox()}
+    ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}</details>`;
 }
 // 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
 let passRes = null, passShop = false;
