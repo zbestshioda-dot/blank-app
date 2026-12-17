@@ -9227,6 +9227,10 @@ function godAct(a, m) {
     if ([...accounts.values()].some(o => o !== a && String(o.name).toLowerCase() === nm.toLowerCase())) return toast(a, 'ชื่อนี้มีคนใช้แล้ว', '✏️', false);
     a.name = nm; a.god.renamed = true; a.sd = true; sendRoster(); toast(a, `เปลี่ยนชื่อเป็น "${nm}" แล้ว`, '✏️');
   }
+  else if (m.op === 'gender') {   // 🚻 admins only: swap their own character's sex (an outfit made for the other sex comes off)
+    a.gender = a.gender === 'f' ? 'm' : 'f'; const O = D.OUTFITS[a.outfit]; if (O?.g && O.g !== a.gender) a.outfit = '';
+    a.sd = true; markMe(a); sendRoster(); toast(a, `เปลี่ยนเป็น${a.gender === 'f' ? 'ผู้หญิง' : 'ผู้ชาย'}แล้ว`, '🚻');
+  }
   else if (m.op === 'speed') { a.god.speed = clamp(+m.v || 1, 1, 5); a.mvb = moveCap(a); }
   else if (m.op === 'warp') { a.god.warp = !a.god.warp; toast(a, a.god.warp ? 'วาร์ป: เปิดแผนที่แล้วแตะจุดที่ต้องการ' : 'ปิดวาร์ป', '✨'); }
   else if (m.op === 'warpto') {
