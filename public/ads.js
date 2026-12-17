@@ -154,7 +154,7 @@ function guestBar(on) {
 }
 [['#pinEye', '#inPin'], ['#pin2Eye', '#inPin2']].forEach(([b, f]) => { const e = $(b); if (e) e.onclick = () => { const i = $(f), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.classList.toggle('off', !show); }; });
 { // one tip at a time under the button
-  const tips = ['🎣 ตกปลาได้ทุกที่ที่มีน้ำ ปลาทองคำราคา 5,000 LC', '🩺 หมอรับเคส ICU: ปั๊มหัวใจ ผ่าตัด ให้ตรงจังหวะ', '🏠 บ้านฟรีในหมู่บ้านจัดสรร ปลูกผักในลานบ้านของตัวเองได้', '🛵 เป็นไรเดอร์ ส่งอาหารให้ผู้เล่นตัวจริง', '📈 เล่นส่วนแบ่งที่ธนาคาร ซื้อถูก ขายแพง', '🤝 แลกของ คุยโทรศัพท์ กับเพื่อนในเมืองได้'];
+  const tips = ['🎣 ตกปลาได้ทุกที่ที่มีน้ำ ปลาทองคำราคา 5,000 LC', '🩺 หมอรับเคส ICU: ปั๊มหัวใจ ผ่าตัด ให้ตรงจังหวะ', '🏠 บ้านฟรีในหมู่บ้านจัดสรร ปลูกผักในลานบ้านของตัวเองได้', '🛵 เป็นไรเดอร์ ส่งอาหารให้ผู้เล่นตัวจริง', '📈 เล่นการ์ดบริษัทที่ธนาคาร ซื้อถูก ขายแพง', '🤝 แลกของ คุยโทรศัพท์ กับเพื่อนในเมืองได้'];
   let k = Math.floor(Math.random() * tips.length); const el = $('#loginTip');
   const show = () => { el.classList.remove('in'); setTimeout(() => { el.textContent = '💡 ' + tips[k++ % tips.length]; el.classList.add('in'); }, 250); };
   show(); setInterval(() => { if (!$('#login').classList.contains('hidden')) show(); }, 5000);

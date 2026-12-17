@@ -232,7 +232,7 @@ const FN = {
   bugReply(m) { const t = prompt('ข้อความที่จะส่งถึงกล่องจดหมายผู้เล่น (เว้นว่าง = ข้อความมาตรฐาน "แก้ไขเรียบร้อยแล้ว")', ''); if (t === null) return; send({ t: 'god', op: 'bugreply', bt: m.bt, login: m.login, text: t.trim() }); },
   fbGroup() { if (!FB_GROUP) return toast('กลุ่มเฟสบุ๊คกำลังจะมาเร็วๆ นี้', '👥', false); try { window.open(FB_GROUP, '_blank', 'noopener'); } catch { location.href = FB_GROUP; } },
   soilStore() { const h = wd?.houses?.[me.house]; if (!h) return; for (const k of me.furniture || []) if (G.shop.furniture[fbase(k)]?.tile && furnPos(h, k)) send({ t: 'hplace', k, store: 1 }); },
-  stock(m, root) { const q = m.qty || Math.floor(+root.querySelector('#skQty')?.value || 0); if (!(q > 0)) return toast('ใส่จำนวนส่วนแบ่ง', '📈', false); send(m.st ? { t: 'act', st: m.st, a: 'stock', op: m.op, id: m.id, qty: q } : { t: 'stock', op: m.op, id: m.id, qty: q }); },   // from the phone: no bank needed
+  stock(m, root) { const q = m.qty || Math.floor(+root.querySelector('#skQty')?.value || 0); if (!(q > 0)) return toast('ใส่จำนวนการ์ดบริษัท', '📈', false); send(m.st ? { t: 'act', st: m.st, a: 'stock', op: m.op, id: m.id, qty: q } : { t: 'stock', op: m.op, id: m.id, qty: q }); },   // from the phone: no bank needed
   callMin() { closePanel(); toast('ย่อสายไว้แล้ว แตะแถบ 📞 ด้านบนเพื่อเปิด', '📞'); },
   lpAdj(m, root) { const i = root.querySelector('#lp_' + m.id); if (i) i.value = Math.max(1, Math.round(m.set || (+i.value || 0) * m.k)); },
   lqAdj(m, root) { const i = root.querySelector('#lq_' + m.id); if (i) i.value = Math.max(1, Math.min(m.max, m.set || (+i.value || 0) + m.d)); },

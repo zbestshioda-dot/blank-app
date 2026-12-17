@@ -625,7 +625,7 @@ function exitRoom(a) {
 // Explicit entries come from ledAdd; anything else is caught by ledSweep (after each message, and every tick) and named after
 // what the player was doing (a.ledCtx) so nothing goes missing.
 const LG = require('./ledger');   // 💰 money history merge rule
-const LED_T = { vpaint: '🎨 ทำสีรถ', god: '👑 แอดมิน', chat: 'แชท', trade_confirm: 'แลกของกับผู้เล่น', stock: 'ซื้อขายส่วนแบ่ง', bankop: 'ธนาคาร', lotto: 'ลอตเตอรี่', luxbuy: 'ซื้อฉายาเศรษฐี', frame: 'กรอบรูป', wear: 'ชุด',
+const LED_T = { vpaint: '🎨 ทำสีรถ', god: '👑 แอดมิน', chat: 'แชท', trade_confirm: 'แลกของกับผู้เล่น', stock: 'ซื้อขายการ์ดบริษัท', bankop: 'ธนาคาร', lotto: 'ลอตเตอรี่', luxbuy: 'ซื้อฉายาเศรษฐี', frame: 'กรอบรูป', wear: 'ชุด',
   use: 'ใช้ของ', ride: 'ซื้อ/ใช้ยานพาหนะ', p: 'เดินทาง', taxi: 'แท็กซี่', order: 'สั่งอาหาร', morder: 'สั่งของจากตลาด', donate: 'บริจาค', alms_give: 'ใส่บาตร', beg: 'ขอทาน',
   gang: 'แก๊ง', hplace: 'แต่งบ้าน', hstyle: 'แต่งบ้าน', decor: 'แต่งบ้าน', yfarm: 'สวนผัก', mailclaim: 'รับของจากจดหมาย', achclaim: 'รางวัลความสำเร็จ', mission: 'ภารกิจ',
   minigame: 'มินิเกม', jg: 'มินิเกม', paybills: 'ค่าน้ำค่าไฟ', rod: 'เบ็ดตกปลา', quest_reroll: 'เควสต์', quizans: 'ควิซในห้องเรียน', mayor: 'เลือกตั้งนายก', rest: 'พักผ่อน',
@@ -2463,8 +2463,8 @@ function wwEnd() {
     if (host) share.set(host, Math.round(pot * .5));
     const rest = host ? pot * .5 : pot;
     for (const [o, k] of wolves) share.set(o, (share.get(o) || 0) + Math.round(tk ? rest * k / tk : o === host ? rest : 0));
-    for (const [o, v] of share) if (v > 0) { sysMail(o, `🐺 หมาป่าชนะ! ไม่มีมนุษย์รอดถึงเช้า\n\n${o === host ? 'คุณคือโฮสหมาป่าตัวแรก ได้ส่วนแบ่งมากที่สุด' : 'คุณช่วยล่าด้วย ได้ส่วนแบ่งตามจำนวนที่กัด'}: ${money(v)}`, { money: v }); joy(o, 8); }
-    txt = `🐺 หมาป่าชนะ! กัดคนทั้งเมืองกลายเป็นหมาป่า · โฮส ${host?.name || '-'} ได้ส่วนแบ่งมากสุด`;
+    for (const [o, v] of share) if (v > 0) { sysMail(o, `🐺 หมาป่าชนะ! ไม่มีมนุษย์รอดถึงเช้า\n\n${o === host ? 'คุณคือโฮสหมาป่าตัวแรก ได้การ์ดบริษัทมากที่สุด' : 'คุณช่วยล่าด้วย ได้การ์ดบริษัทตามจำนวนที่กัด'}: ${money(v)}`, { money: v }); joy(o, 8); }
+    txt = `🐺 หมาป่าชนะ! กัดคนทั้งเมืองกลายเป็นหมาป่า · โฮส ${host?.name || '-'} ได้การ์ดบริษัทมากสุด`;
   }
   feed(txt);
   for (const o of online.values()) send(o, { t: 'ww', ph: 'end', won: alive.some(a => a.id === o.id) ? 1 : 0, wolfWon: alive.length ? 0 : 1, names: alive.map(a => a.name).slice(0, 20), host: online.get(was.host)?.name || '', msg: txt });
@@ -3307,20 +3307,20 @@ function bankOp(a, m) {   // deposit / withdraw / borrow / repay: at the bank co
 function stockTrade(a, m) {
   const s = mkt.find(x => x.id === m.id); if (!s) return;
   const p = stockPrice(s.id), q = Math.floor(+m.qty);
-  if (!(q > 0) || q > 100000) return toast(a, 'ใส่จำนวนส่วนแบ่งให้ถูกต้อง', '📈', false);
+  if (!(q > 0) || q > 100000) return toast(a, 'ใส่จำนวนการ์ดบริษัทให้ถูกต้อง', '📈', false);
   a.stocks = { ...(a.stocks || {}) }; const cur = a.stocks[s.id] || [0, 0];
   if (m.op === 'buy') {
     const { gross, fee, total } = SK.buyCost(p, q, D.STOCK);
-    if ((cur[0] + q) * p > STOCK_CAP) return toast(a, `ถือส่วนแบ่งตัวเดียวได้ไม่เกิน ${money(STOCK_CAP)} (ซื้อ ${s.id} เพิ่มได้อีก ${Math.max(0, Math.floor(STOCK_CAP / p) - cur[0]).toLocaleString()} ส่วนแบ่ง)`, '📈', false);
+    if ((cur[0] + q) * p > STOCK_CAP) return toast(a, `ถือการ์ดบริษัทตัวเดียวได้ไม่เกิน ${money(STOCK_CAP)} (ซื้อ ${s.id} เพิ่มได้อีก ${Math.max(0, Math.floor(STOCK_CAP / p) - cur[0]).toLocaleString()} การ์ดบริษัท)`, '📈', false);
     if (!pay(a, total)) return;
     a.stocks[s.id] = [cur[0] + q, +((cur[0] * cur[1] + gross) / (cur[0] + q)).toFixed(4)]; stat(a, 'trades');
-    toast(a, `ซื้อ ${s.icon}${s.id} ${q.toLocaleString()} ส่วนแบ่ง @${p.toFixed(2)} รวม ${money(total)} (ค่าธรรมเนียม ${money(fee)})`, '📈');
+    toast(a, `ซื้อ ${s.icon}${s.id} ${q.toLocaleString()} การ์ดบริษัท @${p.toFixed(2)} รวม ${money(total)} (ค่าธรรมเนียม ${money(fee)})`, '📈');
   } else {
-    if (cur[0] < q) return toast(a, `มี ${s.id} แค่ ${cur[0].toLocaleString()} ส่วนแบ่ง`, '📉', false);
+    if (cur[0] < q) return toast(a, `มี ${s.id} แค่ ${cur[0].toLocaleString()} การ์ดบริษัท`, '📉', false);
     const { get, pl, tax } = SK.sellPay(p, q, cur, D.STOCK);
-    a.money += get + tax; if (tax) { a.money -= tax; ledAdd(a, -tax, '🧾 ภาษีกำไรส่วนแบ่ง'); } if (cur[0] - q > 0) a.stocks[s.id] = [cur[0] - q, cur[1]]; else delete a.stocks[s.id]; stat(a, 'trades'); // save-ok (text rename only)
-    if (pl >= 5000) feed(`📈 ${a.name} ขายส่วนแบ่ง ${s.id} กำไร ${money(pl)}!`);
-    toast(a, `ขาย ${s.icon}${s.id} ${q.toLocaleString()} ส่วนแบ่ง @${p.toFixed(2)} ได้ ${money(get)} · ${pl >= 0 ? 'กำไร' : 'ขาดทุน'} ${money(Math.abs(pl))}${tax ? ` (หักภาษีกำไร 15% แล้ว ${money(tax)})` : ''}`, pl >= 0 ? '💹' : '📉');
+    a.money += get + tax; if (tax) { a.money -= tax; ledAdd(a, -tax, '🧾 ภาษีกำไรการ์ดบริษัท'); } if (cur[0] - q > 0) a.stocks[s.id] = [cur[0] - q, cur[1]]; else delete a.stocks[s.id]; stat(a, 'trades'); // save-ok (text rename only)
+    if (pl >= 5000) feed(`📈 ${a.name} ขายการ์ดบริษัท ${s.id} กำไร ${money(pl)}!`);
+    toast(a, `ขาย ${s.icon}${s.id} ${q.toLocaleString()} การ์ดบริษัท @${p.toFixed(2)} ได้ ${money(get)} · ${pl >= 0 ? 'กำไร' : 'ขาดทุน'} ${money(Math.abs(pl))}${tax ? ` (หักภาษีกำไร 15% แล้ว ${money(tax)})` : ''}`, pl >= 0 ? '💹' : '📉');
   }
   markMe(a); dirty = true;
 }
@@ -6493,7 +6493,7 @@ function bigTick(t) {
 function bigHelp(a) {
   if (!BIGJ || a.down || areaId(a) !== 'town' || Math.hypot(a.x - BIGJ.x, a.y - BIGJ.y) > MISFUN.BJ_R || !cd(a, 'bigj', 220, true)) return;
   MISFUN.bjTap(BIGJ, a.id, a.career);
-  if (BIGJ.who[a.id] === MISFUN.BJ_SHARE || BIGJ.who[a.id] === MISFUN.BJ_SHARE + 1) toast(a, '👥 ได้ส่วนแบ่งแล้ว! ช่วยต่อยิ่งได้เยอะ', '👥');
+  if (BIGJ.who[a.id] === MISFUN.BJ_SHARE || BIGJ.who[a.id] === MISFUN.BJ_SHARE + 1) toast(a, '👥 ได้การ์ดบริษัทแล้ว! ช่วยต่อยิ่งได้เยอะ', '👥');
 }
 // 📸 photographer: free shots at photo spots, the album, hire-a-photographer (rules: server/photo.js)
 const phAt = k => { const st = ST[MIS.PLACES[k] || k]; return st ? { x: st.x, y: st.y } : null; };
