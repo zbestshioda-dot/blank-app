@@ -53,7 +53,7 @@ let dlgQ = null;
 function dlgFace(face, npc, px) {   // px: draw at this size (small list icons) instead of the dialog size
   const z = px || (innerWidth <= 600 ? 96 : 120);
   if (typeof face === 'string' && face.startsWith('pic:')) { const b = px || (innerWidth <= 600 ? 160 : 200); return `<i class="dlgPic dlgImg" style="width:${b}px;height:${b}px;background-image:url(assets/pics.webp?v=${PICS_V});${picPos(face.slice(4), b)}"></i>`; }
-  if (typeof face === 'string' && face.startsWith('tc:')) { const [, k, m] = face.split(':'); return px ? dlgFace('pic:' + k, npc, px) : `<img class="dlgPic dlgTc" src="${tcSrc(k, m)}" alt="" draggable="false">`; }
+  if (typeof face === 'string' && face.startsWith('tc:')) { const [, k, m] = face.split(':'); return px ? dlgFace('pic:' + k, npc, px) : `<img class="dlgPic dlgTc" data-m="${m}" style="${tcFit(k)}" src="${tcSrc(k, m)}" alt="" draggable="false">`; }
   if (typeof face === 'string' && face.startsWith('an:') && ANI) { const [, k, m] = face.split(':'), b = px || (innerWidth <= 600 ? 190 : 240); return `<i class="dlgPic dlgAni" style="width:${b}px;height:${b}px;${aniBg(k, m, b)}"></i>`; }
   if (face && FACES?.faces?.[face] !== undefined) { const i = FACES.faces[face], n = Object.keys(FACES.faces).length; return `<i class="qface dlgPic" style="width:${z}px;height:${z}px;background-size:${n * z}px ${z}px;background-position:-${i * z}px 0"></i>`; }
   return npc ? `<canvas class="dlgPic dlgPix" data-dlg="${esc(npc)}" width="84" height="84"></canvas>` : '';
@@ -73,9 +73,15 @@ const PICS_V = 34;
 const TC_V = 28, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
   'prae', 'mee', 'tor', 'ek', 'ann', 'nan', 'juk', 'fah', 'to', 'pong', 'chantra', 'mali', 'phupha', 'daeng', 'oh', 'saijai', 'keng', 'somsri', 'prasert', 'fon', 'poom', 'praeshop', 'boon', 'sri',
   'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid', 'khaohom', 'umbrella', 'somchai', 'thung', 'deansomsri', 'big']);
+// 📏 same head size for everyone (user 17 Dec): each picture is zoomed by its measured head width, the extra hides behind the box (1 = smallest crop)
+const TC_FIT = {ann:1.13,bank:1.29,big:1.35,chai:1.47,chantra:1.12,choei:1.27,daeng:1.08,dam:1.32,deansomsri:1.14,det:1.41,duan:1.41,ek:1.53,fah:1.12,focus:1.4,fon:1.13,jim:1.15,juk:1.27,keng:1.15,khaohom:1.13,lek:1.44,mali:1.12,mee:1.41,muk:1.13,nan:1.26,napa:1.15,nid:1.12,nuan:1.14,om:1.33,phupha:1.31,piak:1.42,pong:1.34,poom:1.4,prae:1.16,praeshop:1.15,praew:1.15,praewcondo:1.18,prasert:1.2,saijai:1.13,sap:1.39,somchai:1.15,somsri:1.18,sri:1.02,suea:1.53,thung:1.38,to:1.33,tonkla:1.41,tor:1.38,tui:1.53,umbrella:1.21,yen:1.04};
+const tcFit = k => `--tcK:${TC_FIT[k] || 1}`;
 const tcSrc = (k, m) => `assets/tachie/${k}_${m}.webp?v=${TC_V}`;
 // a line's mood: its [n|h|s|a] tag, else a guess from the words (laugh → happy, shock → surprised)
-const tcMood = l => (String(l).match(MOOD) || [])[1] || (/ฮ่า|555|หึๆ|เย้|ดีใจ|ขอบใจ|ขอบคุณ|ยินดี/.test(l) ? 'h' : /[!?]{2}|เอ๊ะ|ห๊ะ|หา[?!]|ตายแล้ว|อุ๊ย|ว้าย|จริงเหรอ/.test(l) ? 's' : 'n');
+const TC_H = /ฮ่า|555|หึๆ|เย้|ดีใจ|ขอบใจ|ขอบคุณ|ยินดี|แหม|ล้อเล่น|อิอิ|คิคิ|หุหุ|ไม่มีอยู่จริง|~|😄|😆|😂|😉|😊|😁|😳/;
+const TC_S = /[!?]{2}|เอ๊ะ|ห๊ะ|หา[?!]|ตายแล้ว|อุ๊ย|ว้าย|จริงเหรอ|หืม|😱|😲/;
+const TC_A = /หึ!|ชิ!|เฮ้อ|โธ่|โมโห|อย่ามา|ไม่ได้นะ|งอน|😠|😤|💢/;
+const tcMood = l => (String(l).match(MOOD) || [])[1] || (TC_H.test(l) ? 'h' : TC_S.test(l) ? 's' : TC_A.test(l) ? 'a' : 'n');
 const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai', 'ann', 'to', 'thung', 'deansomsri', 'big'];
 const PICS_COLS = 10, PICS_ROWS = 6;
 
@@ -84,7 +90,10 @@ const picOf = name => PICS[String(name || '').trim()] || PICS[String(name || '')
 // 🦹 a crook (red name): every townsperson talks down to them for the whole conversation
 const SARC_OPEN = ['[a]อ้าว... โจรประจำเมืองมาแล้ว กระเป๋าตังค์ใครหายอีกล่ะวันนี้?', '[a]ยืนห่างๆ หน่อยนะ ไม่อยากให้มือไวมาแถวนี้', '[a]หน้าแบบนี้ทั้งเมืองจำได้หมดแล้วนะ คนชื่อแดง', '[a]มีธุระอะไร? เร็วๆ หน่อย ฉันต้องเฝ้ากระเป๋าตัวเอง'];
 const SARC_TAIL = ['...ว่าแต่เอามือออกจากกระเป๋าฉันก่อนได้ไหม', '(พูดไปก็จับกระเป๋าแน่น)', '...ทำความดีบ้างเถอะนะ สถานีตำรวจมีงานให้ทำ', '(มองด้วยสายตาไม่ไว้ใจ)', '...แต่อย่าคิดว่าฉันลืมนะว่าเธอทำอะไรไว้'];
+// 🎨 warm ink for every portrait: black lines → deep brown, bright skin/clothes → warm muted (CSS filter:url(#ltWarm))
+function warmFilter() { if (document.getElementById('ltWarmSvg')) return; document.body.insertAdjacentHTML('beforeend', '<svg id="ltWarmSvg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ltWarm" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".79 .02 0 0 .184  .01 .78 .01 0 .129  0 .02 .72 0 .098  0 0 0 1 0"/></filter></svg>'); }
 function dialog(opts) {
+  warmFilter();
   if (me?.crook && opts.lines?.length && !opts.hg) opts = { ...opts, lines: [SARC_OPEN[Math.random() * SARC_OPEN.length | 0], ...opts.lines.map(l => `${l} ${SARC_TAIL[Math.random() * SARC_TAIL.length | 0]}`)] };
   if (hgIn() && !opts.hg) return void setTimeout(() => dialog(opts), 4000);   // 🏚️ nothing pops up in the haunted house: it waits until you are out
   closePanel();
@@ -142,7 +151,7 @@ function dlgRender() {
   const line = dlgQ.lines[dlgQ.i] || '', last = dlgQ.i >= dlgQ.lines.length - 1, done = dlgQ.shown >= line.length;
   if (TTS_ON && FX.opts.voice && FX.opts.sfx && dlgQ.said !== dlgQ.i && line.trim()) { dlgQ.said = dlgQ.i; dlgSay(1); }   // 🔊 each new line speaks by itself (⚙️ can turn it off)
   const fc = dlgQ.faces?.[dlgQ.i];   // a different expression for this line
-  if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); } else if (old) old.outerHTML = dlgFace(fc); }
+  if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); old.dataset.m = m; old.style.animation = 'none'; void old.offsetWidth; old.style.animation = ''; } else if (old) old.outerHTML = dlgFace(fc); }
   d.querySelector('.dlgText').textContent = line.slice(0, Math.floor(dlgQ.shown));
   d.querySelector('.dlgNext').style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
   const ch = d.querySelector('.dlgCh');

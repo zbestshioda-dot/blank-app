@@ -5935,3 +5935,21 @@ html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *)::before{content:
 html body.nlt:not(.x) #panel#panel#panel .bslot.bslot{border-style:solid!important;border-width:7px!important;border-color:transparent!important;border-image:url(assets/ui/k_slot.webp?v=1) 22 / 7px stretch!important;box-shadow:none!important}
 html body.nlt:not(.x) #panel#panel#panel .bslot.bslot.on{box-shadow:0 0 0 2px #f2c14e,0 0 12px 3px rgba(255,200,80,.8)!important}
 html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{width:fit-content!important;max-width:calc(100% - 70px)!important;margin:2px auto 10px!important;padding:9px 34px 10px!important;border-style:solid!important;border-width:0 30px!important;border-color:transparent!important;border-image:url(assets/ui/signboard.webp?v=1) 0 70 fill / 0 30px stretch!important;background:none!important;box-shadow:none!important;color:#FAF3E6!important;text-shadow:0 1px 0 #2a160a,0 0 3px #2a160a!important}
+
+/* 💬 talk box (user ref 17 Dec): parchment page in a wood + brass frame, wooden name plate, warm-toned portrait, dimmed town behind */
+html body #dlg#dlg{background:none!important;border:0 solid transparent!important;border-width:20px 22px!important;border-image:url(assets/ui/k_dlgbox.webp?v=1) 58 62 fill / 20px 22px stretch!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 14px rgba(28,19,13,.5));padding:16px 8px 6px!important;overflow:visible!important}
+html body #dlg#dlg .dlgName{background:none!important;border:0 solid transparent!important;border-width:0 24px!important;border-image:url(assets/ui/k_nameplate.webp?v=1) 0 74 fill / 0 24px stretch!important;border-radius:0!important;box-shadow:none!important;color:#FAF3E6!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #2F2119,0 0 3px rgba(47,33,25,.85)!important;font-size:16px!important;padding:7px 2px 8px!important;line-height:1.2!important;left:-10px!important;top:auto!important;bottom:calc(100% + 4px)!important;min-width:120px;text-align:center}
+html body #dlg#dlg .dlgText{color:#2F2119!important;font-size:15.5px}
+html body #dlg#dlg .dlgNext{color:#b08443!important;text-shadow:0 1px 0 #6b4a22}
+#dlg .dlgPic.dlgTc,.dlgImg,.dlgAni{filter:url(#ltWarm)}
+html body #dlg .dlgTc{--tcV:min(58dvh,calc(100dvh - 300px),560px);height:calc(var(--tcV) * var(--tcK,1))!important;max-width:none!important;bottom:calc(100% + 20px - var(--tcV) * (var(--tcK,1) - 1))!important;clip-path:inset(0 0 calc(var(--tcV) * (var(--tcK,1) - 1)) 0)}
+@media(max-height:520px){html body #dlg .dlgTc{--tcV:max(110px,calc(100dvh - 215px))}}
+#dlg .dlgTc[data-m="h"]{animation:tcIn .3s ease-out,tcHop .45s ease-out}
+#dlg .dlgTc[data-m="s"]{animation:tcIn .3s ease-out,tcJolt .35s ease-out}
+#dlg .dlgTc[data-m="a"]{animation:tcIn .3s ease-out,tcShake .4s ease-in-out}
+@keyframes tcHop{40%{translate:0 -10px}}
+@keyframes tcJolt{30%{scale:1.03;translate:0 -6px}}
+@keyframes tcShake{20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-4px 0}80%{translate:2px 0}}
+@media(prefers-reduced-motion:reduce){#dlg .dlgTc[data-m]{animation:none}}
+body.dlgOn::after{content:'';position:fixed;inset:0;background:rgba(28,19,13,.35);z-index:53;pointer-events:none;animation:dlgDim .25s ease}
+@keyframes dlgDim{from{opacity:0}}
