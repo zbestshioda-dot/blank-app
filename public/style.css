@@ -5919,3 +5919,6 @@ html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2#h2,htm
   border-style:solid!important;border-width:0 30px!important;border-color:transparent!important;border-image:url(assets/ui/signboard.webp?v=1) 0 70 fill / 0 30px stretch!important;
   background:none!important;box-shadow:none!important;border-radius:0!important;color:#FAF3E6!important;text-shadow:0 1px 0 #2a160a,0 0 3px #2a160a!important;line-height:1.25!important}
 html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2 small{color:#E7D8BE!important}
+/* 👻 bottom-right buttons see-through so the map shows (user 17 Dec); solid again while pressed */
+html body.nlt:not(.x) #hud#hud #actBtn#actBtn#actBtn#actBtn,html body.nlt:not(.x) #hud#hud#hud #thumbs .round.round{opacity:.7!important;transition:opacity .12s}
+html body.nlt:not(.x) #hud#hud #actBtn#actBtn#actBtn#actBtn:active,html body.nlt:not(.x) #hud#hud#hud #thumbs .round.round:active{opacity:1!important}
