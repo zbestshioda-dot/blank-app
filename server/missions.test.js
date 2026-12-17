@@ -18,3 +18,9 @@ for (const [p, id] of Object.entries(MIS.PLACES)) {
 }
 try { assert.deepEqual(far, []); console.log('ok   every mission place has walkable ground within 4 tiles'); }
 catch { console.log('FAIL mission places out of reach:\n ', far.join('\n  ')); process.exitCode = 1; }
+{ const { insideTarget } = require('./missions'); const assert = require('assert');
+  assert.ok(insideTarget({ k: 'go', x: 8, y: 45.6 }, { x: 8.5, y: 46.4 }), 'inside the building = there');
+  assert.ok(!insideTarget({ k: 'go', x: 50, y: 45 }, { x: 8.5, y: 46.4 }), 'other building');
+  assert.ok(!insideTarget({ k: 'find', x: 8, y: 45.6 }, { x: 8.5, y: 46.4 }), 'only go steps');
+  assert.ok(!insideTarget({ k: 'go', x: 8, y: 45.6 }, null), 'outdoors');
+  console.log('ok   go step done when already inside the target building'); }

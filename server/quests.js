@@ -1,10 +1,10 @@
 'use strict';
-// Daily quests: 3 per real day (reset at midnight Thailand time), tracked on the server.
+// Daily quests: 3 plus optional fishing per real day (reset at midnight Thailand time), tracked on the server.
 const DEFS = {
   // career quests: [min,max] target, reward per unit (kept small: quests should not flood the town with money)
   work:    { cat: 'career', career: 'office',   text: 'นั่งทำงานที่บริษัท {n} ชั่วโมง', n: [4, 8], per: 30 },
   harvest: { cat: 'career', career: 'farmer',   text: 'เก็บเกี่ยวผลผลิต {n} ครั้ง', n: [3, 6], per: 60 },
-  fish:    { cat: 'general', text: 'ตกปลาให้ได้ {n} ตัว', n: [4, 8], per: 25 },
+  fish:    { cat: 'optional', text: 'ตกปลาให้ได้ {n} ตัว', n: [4, 8], per: 25 },
   buy:     { cat: 'career', career: 'merchant', text: 'ซื้อสินค้าจากคลัง {n} ชิ้น', n: [10, 20], per: 12 },
   cook:    { cat: 'social', text: 'ทำอาหารที่ครัวใหญ่ {n} จาน', n: [1, 2], per: 120 },
   treat:   { cat: 'career', career: 'doctor',   text: 'รักษาคนไข้หาย {n} คน', n: [2, 4], per: 120 },
@@ -61,11 +61,16 @@ function generate(a) {
 function ensure(a) {
   const today = dayKey();
   const q = a.quests;
-  if (q && q.day === today && q.list.every(x => DEFS[x.type])) return false;
+  if (q && q.day === today && q.list.every(x => DEFS[x.type])) {
+    // Keep legacy fishing quests in their original slot until reset, even after a reroll.
+    if (q.fishing !== undefined) return false;
+    q.fishing = q.list.some(x => x.type === 'fish') ? null : make('fish');
+    return true;
+  }
   const yesterday = dayKey(Date.now() - 86400e3);
   // the streak survives only if every quest was finished yesterday
   if (!(q && q.day === yesterday && q.bonus)) a.qStreak = 0;
-  a.quests = { day: today, list: generate(a), bonus: false, rerolled: false };
+  a.quests = { day: today, list: generate(a), fishing: make('fish'), bonus: false, rerolled: false };
   return true;
 }
 
@@ -74,6 +79,7 @@ function view(a) {
   const q = a.quests, streak = a.qStreak || 0;
   return {
     list: q.list.map(x => ({ text: DEFS[x.type].text.replace('{n}', x.type === 'earn' ? x.n.toLocaleString('en-US') : x.n), type: x.type, n: x.n, p: Math.min(x.n, Math.floor(x.p)), reward: x.reward, done: x.done, career: DEFS[x.type].career || null })),
+    fishing: q.fishing,
     bonus: q.bonus, bonusAmount: Math.round(BONUS * (1 + Math.min(streak, 5) * 0.1)), streak, rerolled: q.rerolled, resetAt: nextReset(),
   };
 }
@@ -82,7 +88,7 @@ function view(a) {
 function progress(a, type, amount = 1) {
   ensure(a);
   const q = a.quests, out = [];
-  for (const x of q.list) {
+  for (const x of (type === 'fish' && q.fishing ? [q.fishing] : q.list)) {
     if (x.done || x.type !== type) continue;
     x.p += amount;
     if (x.p >= x.n) {
@@ -109,11 +115,11 @@ function reroll(a, i) {
   if (!x) return 'ไม่พบเควสต์นี้';
   if (q.rerolled) return 'วันนี้เปลี่ยนเควสต์ไปแล้ว (เปลี่ยนได้วันละ 1 ครั้ง)';
   if (x.done) return 'เควสต์นี้ทำสำเร็จแล้ว';
-  const cat = DEFS[x.type].cat, unused = k => !q.list.some(y => y.type === k);
+  const cat = x.type === 'fish' ? 'general' : DEFS[x.type].cat, unused = k => !q.list.some(y => y.type === k);
   let pool;
   if (cat === 'career' && careerType(a.career) && careerType(a.career) !== x.type) pool = [careerType(a.career)];   // changed career: follow the new one
   else pool = Object.keys(DEFS).filter(k => DEFS[k].cat === (cat === 'career' ? 'general' : cat) && unused(k));
-  if (!pool.length) pool = Object.keys(DEFS).filter(k => DEFS[k].cat !== 'career' && unused(k));
+  if (!pool.length) pool = Object.keys(DEFS).filter(k => ['general', 'social'].includes(DEFS[k].cat) && unused(k));
   if (!pool.length) return 'ไม่มีเควสต์อื่นให้เปลี่ยน';
   q.list[i] = make(pick(pool));
   q.rerolled = true;

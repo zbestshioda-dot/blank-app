@@ -19,7 +19,7 @@ const PLACES = {
   cstore: 'door_cstore', cstore3: 'door_cstore3', furnshop: 'door_furnshop', barber: 'door_barber',
   toolshop: 'door_toolshop', dealer: 'door_dealer', pet: 'door_pet1', pet2: 'door_pet2', square: 'square', fishclub: 'fishclub', housing: 'gate_housing', temple: 'gate_temple', flower: 'door_flower', park: 'ride_ferris', farm: 'ranch', bar: 'door_bar', bakery: 'door_bakery',
 };
-const PAY = { templeboy: .8, undertaker: 1.05, mechanic: 1.05, thug: .95, photographer: 1, courier: 1, teacher: 1.05, detective: 1.25, office: 1.1, merchant: 1, chef: 1, doctor: 1.3, police: 1.05, beggar: .65, rider: 1, bartender: 1.2 };
+const PAY = { templeboy: .8, undertaker: 1.05, mechanic: 1.05, thug: .95, photographer: 1.5, courier: 1, teacher: 1.05, detective: 1.25, office: 1.1, merchant: 1, chef: 1, doctor: 1.3, police: 1.05, beggar: .65, rider: 1, bartender: 1.2 };
 
 const M = {
   teacher: [
@@ -442,4 +442,6 @@ for (const L of Object.values(M)) for (const m of L) {
   if (w < 0) { if (st.length > 1) st.splice(st.length - 1, 0, ['find', st[st.length - 2][1], m[1], `หา ${m[1]} ที่ต้องเอาไปด้วย (ตกอยู่แถวนี้)`]); continue; }   // walk-only: a quick search on the way
   st.splice(w, 0, ['collect', st[w][1], 3, st[w][3] || m[1], `เก็บ ${st[w][3] || m[1]} ที่ต้องใช้แถวนี้ให้ครบ 3 ชิ้น`]);
 }
-module.exports = { M, PLACES, PAY };
+// a 'go' step to a building's door is done already when you stand inside that building (out = the room's door point outside)
+const insideTarget = (c, out) => !!(c && c.k === 'go' && (c.area || 'town') === 'town' && out && Math.hypot(out.x - c.x, out.y - c.y) < 2.5);
+module.exports = { M, PLACES, PAY, insideTarget };

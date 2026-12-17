@@ -14,7 +14,8 @@ function spread(tiles, n, rnd = Math.random, gap = 6) {
   const out = [];
   for (let k = 0; k < tiles.length * 2 && out.length < n; k++) {
     const [x, y] = tiles[Math.floor(rnd() * tiles.length)];
-    if (out.every(p => Math.hypot(p.x - x, p.y - y) >= gap)) out.push({ x: x + .5, y: y + .5 });
+    const center = { x: x + .5, y: y + .5 };
+    if (out.every(p => Math.hypot(p.x - center.x, p.y - center.y) >= gap)) out.push(center);
   }
   return out;
 }

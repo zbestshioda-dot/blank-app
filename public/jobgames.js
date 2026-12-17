@@ -20,7 +20,12 @@ function jgClock(g, secs, onEnd) {           // a countdown bar; g.end can be pu
     if (!left) (onEnd || jgFinish)(g);
   }, 100);
 }
-const jgScore = g => { const s = $('#jgS'); if (s) s.textContent = g.score; };
+const jgScore = g => {
+  const s = $('#jgS'); if (s) s.textContent = g.score;
+  const J = G.jobGames?.[g.k]; if (!J || g.score < J.max || g.maxT) return;   // full score: nothing more to earn, so end (when the server's time check allows it)
+  const wait = Math.max(0, (J.max - 1) / J.rate * 1000 - (performance.now() - g.t0) + 300);
+  g.maxT = setTimeout(() => { if (JG.cur === g) { g.endWhy = '🎉 คะแนนเต็มแล้ว! เก่งมาก'; jgFinish(g); } }, wait);
+};
 function jgFinish(g) {
   if (JG.cur !== g) return;
   jgStop(true); FX.play(g.score > 0 ? 'levelup' : 'fail');
@@ -36,6 +41,8 @@ function jgFinish(g) {
   }, tm = setInterval(paint, 250); paint();
 }
 FN.gLink = gLinkOpen;
+FN.kHelp = () => popup('🍳 <b>วิธีทำอาหาร</b><br>1. เลือกเมนู กด 🔥 ทำ (ของไม่ครบกด 🛒 ซื้อที่ขาด)<br>2. เดินไป 🧺 ตู้วัตถุดิบ หยิบของ<br>3. 🔪 เขียง / 🍳 กระทะ: ยืนรอจนเสร็จ · 🍲 หม้อ / 🔥 เตาย่าง: สุกเอง แต่ทิ้งนานจะไหม้<br>4. วางที่ 🍽️ โต๊ะจัดจาน แล้วยกไปเสิร์ฟที่เคาน์เตอร์<br>อาหารขายได้แพงกว่าวัตถุดิบหลายเท่า', [['เข้าใจแล้ว', 'primary', () => {}]], 60000);
+FN.kBuy = m => { for (const [item, qty] of m.l || []) send({ t: 'act', st: m.st, a: 'buy', item, qty }); };   // 🍳 kitchen: buy every missing ingredient of a dish in one tap
 FN.qPin = () => { const v = ($('#qPinIn')?.value || '').trim(); if (!/^\d{4,8}$/.test(v)) return toast('PIN ต้องเป็นตัวเลข 4-8 หลัก', '🔑', false); if (confirm(`จำไว้นะ: ID ${me.qid} · PIN ${v}`)) send({ t: 'qpin', pin: v }); };
 FN.adReward = () => adReward();
 FN.confirmSell = m => popup('💰 ขายบ้านคืนโครงการ? เฟอร์นิเจอร์และสวนจะหายไปด้วย (ได้เงินคืนบางส่วน)', [['ขายเลย', 'warn', () => send({ t: 'act', st: m.st, a: 'sell' })], ['ยกเลิก', '', () => { }]]);
@@ -49,7 +56,7 @@ function jgOpen(k, seed) {
 const jgPick = (g, a) => a[Math.floor(g.r() * a.length)];
 function jgCombo(g) {   // quick hands chain: each hit within 1.6 s of the last adds to the combo; every 5 in a row = +1 point and +2 s
   const t = performance.now(); g.cb = t - (g.cbT || 0) < 1600 ? (g.cb || 0) + 1 : 1; g.cbT = t;
-  if (g.cb % 5 === 0) { g.score++; g.end += 2000; FX.play('levelup'); toast(`⚡ คอมโบ x${g.cb}! +1 คะแนน +2 วิ`, '⚡'); }
+  if (g.cb % 5 === 0) { g.score++; g.end += 2000; FX.play('levelup'); if (g.cb <= 10 || g.cb % 25 === 0) toast(`⚡ คอมโบ x${g.cb}! +1 คะแนน +2 วิ`, '⚡'); }
 }
 
 // 🔍 spot the difference: the same crowd twice; in the right picture one person is someone else - that's the thief
@@ -224,7 +231,7 @@ function jgSlice(g) {
     const tr = trail.filter(q => now0 - q[2] < 140);
     if (tr.length > 1) { for (const [w, col] of [[11, 'rgba(160,220,255,.35)'], [5, 'rgba(255,255,255,.95)']]) { x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = w; x.beginPath(); tr.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); } }
     for (let i = pops.length - 1; i >= 0; i--) { const [px, py, txt, col, st] = pops[i], k = (now0 - st) / 900; if (k > 1) { pops.splice(i, 1); continue; }
-      x.globalAlpha = 1 - k; x.font = "800 22px 'Mitr',sans-serif"; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(txt, px, py - k * 40); x.fillStyle = col; x.fillText(txt, px, py - k * 40); x.globalAlpha = 1; }
+      x.globalAlpha = 1 - k; x.font = "800 22px 'Kodchasan',sans-serif"; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(txt, px, py - k * 40); x.fillStyle = col; x.fillText(txt, px, py - k * 40); x.globalAlpha = 1; }
     x.restore();
   };
   g.raf = requestAnimationFrame(draw);
@@ -299,22 +306,32 @@ function jgStock(g) {
   fresh(); jgClock(g, 45); draw();
 }
 // 🥤 merchant: unload the truck into vending machines around town - pick a drink from a crate, drop it in a column that sells it
+// art: public/assets/vend/*.webp (tools/cut_vend.py); a waiting customer wants one drink - fill its column for +1
 function jgVend(g) {
-  const DR = ['🥤', '🧃', '☕', '💧', '🍵', '🥛'], SPOTS = ['หน้าสถานีตำรวจ', 'ป้ายรถเมล์', 'หน้าโรงพยาบาล', 'มหาวิทยาลัย', 'สวนสนุก', 'ตลาดกลาง', 'หน้าธนาคาร'];
-  let cols = [], hold = null, n = 0;
-  const fresh = () => { n++; const k = [...DR].sort(() => g.r() - .5).slice(0, 4), d = [...k, ...k].sort(() => g.r() - .5); cols = d.map(x => ({ d: x, c: Math.floor(g.r() * 4) })); };
+  const DR = ['🥤', '🧃', '☕', '💧', '🍵', '🥛'], SPOTS = ['หน้าสถานีตำรวจ', 'ป้ายรถเมล์', 'หน้าโรงพยาบาล', 'ทางเดินริมหาด'], V = 'assets/vend/', Q = '?v=1';
+  const ic = (d, cls = 'vdI') => `<b class="${cls}" style="background-position:${DR.indexOf(d) * 20}% 0"></b>`;
+  let cols = [], hold = null, n = 0, cu = 0, want = null, busy = false;
+  const pick = () => { const o = cols.filter(c => c.c < 5).map(c => c.d); want = o.length ? o[Math.floor(g.r() * o.length)] : null; cu = (cu + 1) % 4; };
+  const fresh = () => { n++; busy = false; const k = [...DR].sort(() => g.r() - .5).slice(0, 4), d = [...k, ...k].sort(() => g.r() - .5); cols = d.map(x => ({ d: x, c: Math.floor(g.r() * 4) })); pick(); };
   const draw = () => {
-    if (cols.every(c => c.c >= 5)) { g.score += 3; jgScore(g); FX.play('levelup'); fresh(); }
-    const kinds = [...new Set(cols.map(c => c.d))];
-    $('#mgBody').innerHTML = jgHead(g, ` · ตู้ที่ ${n}`) + `<div class="sub">🚚 ตู้${SPOTS[(n - 1) % SPOTS.length]} · แตะลังเพื่อหยิบ แล้วแตะช่องที่ขายเครื่องดื่มนั้นและยังไม่เต็ม (ผิด -2 วิ) · เติมตู้เต็ม +3</div>
-      <div class="jgVend">${cols.map((c, i) => `<button data-c="${i}" class="${c.c >= 5 ? 'full' : ''}"><i>${c.d}</i><small>${'▮'.repeat(c.c)}${'▯'.repeat(5 - c.c)}</small></button>`).join('')}</div>
-      <div class="jgCrates">${kinds.map(d => `<button data-d="${d}" class="${hold === d ? 'on' : ''}">${d}<small>ลัง</small></button>`).join('')}</div>
-      <div class="sub">${hold ? `ถืออยู่: <b>${hold}</b>` : 'มือว่าง: หยิบจากลังก่อน'}</div>`;
+    const done = cols.every(c => c.c >= 5);
+    if (done && !busy) { busy = true; g.score += 3; jgScore(g); FX.play('levelup'); setTimeout(() => { if (JG.cur === g && g.end > performance.now()) { fresh(); draw(); } }, 800); }
+    const kinds = [...new Set(cols.map(c => c.d))], sp = (n - 1) % SPOTS.length;
+    $('#mgBody').innerHTML = jgHead(g, ` · ตู้ที่ ${n}`) + `<div class="sub">🚚 ตู้${SPOTS[sp]} · หยิบจากลัง แล้วแตะช่องที่ขายเครื่องดื่มนั้น (ผิด -2 วิ) · เติมตู้เต็ม +3 · ทำตามที่ลูกค้าอยากได้ +1</div>
+      <div class="vdStage" style="background-image:url(${V}spot${sp}.webp${Q})">
+        <div class="vdMac" style="background-image:url(${V}machine.webp${Q});background-position:${done ? 100 : 0}% 0">${done ? '<em>✨ เต็มตู้!</em>' : `<div class="jgVend">${cols.map((c, i) => `<button data-c="${i}" class="${c.c >= 5 ? 'full' : ''}${want === c.d && c.c < 5 ? ' want' : ''}"><i style="opacity:${.3 + c.c * .14}">${ic(c.d)}</i><u>${[0, 1, 2, 3, 4].map(k => `<s${k < c.c ? ' class="on"' : ''}></s>`).join('')}</u></button>`).join('')}</div>`}</div>
+        ${want && !done ? `<div class="vdCu" style="background-image:url(${V}customers.webp${Q});background-position:${cu * 100 / 3}% 0">${ic(want, 'vdI vdW')}</div>` : ''}
+      </div>
+      <div class="jgCrates">${kinds.map(d => `<button data-d="${d}" class="${hold === d ? 'on' : ''}"><b class="vdC" style="background-position:${DR.indexOf(d) * 20}% 0"></b></button>`).join('')}</div>
+      ${hold ? '' : '<div class="sub">👆 แตะลังเพื่อหยิบเครื่องดื่ม</div>'}`;
     $('#mgBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { hold = b.dataset.d; FX.play('click'); draw(); });
     $('#mgBody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
-      const c = cols[+b.dataset.c]; if (!hold) return;
-      if (c.d === hold && c.c < 5) { c.c++; g.score++; jgCombo(g); jgScore(g); FX.play('coin'); if (c.c >= 5 || !cols.some(x => x.d === hold && x.c < 5)) hold = null; draw(); }
-      else { b.classList.add('bad'); g.cb = 0; g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
+      const c = cols[+b.dataset.c]; if (!hold || busy) return;
+      if (c.d === hold && c.c < 5) {
+        c.c++; g.score++; jgCombo(g); FX.play('coin');
+        if (want === c.d && !cols.some(x => x.d === want && x.c < 5)) { g.score++; FX.play('levelup'); pick(); }
+        jgScore(g); if (c.c >= 5 || !cols.some(x => x.d === hold && x.c < 5)) hold = null; draw();
+      } else { b.classList.add('bad'); g.cb = 0; g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
     });
   };
   fresh(); jgClock(g, 50); draw();
@@ -325,4 +342,33 @@ function jgBox(k, note) {
   const cd = Math.max(0, Math.ceil(((me.jgNext?.[k] || 0) - (Date.now() + clockOff)) / 1000));
   return `<div class="jobbox">${J.icon} <b>${esc(J.name)}</b> · ${note}<br><small>ค่าแรง ~${money(J.per)} ต่อคะแนน (สูงสุด ${J.max} คะแนน) + โบนัสเลเวล</small>
     <div style="margin-top:6px">${B(cd > 0 ? `⏳ พักอีก ${cd} วิ` : `▶️ เริ่มเล่น ⚡${Math.ceil(J.energy * (G.energyMul || 1))}`, { fn: 'jgGo', k }, 'primary big', cd > 0)}</div></div>`;
+}
+// 📸 photographer: the camera button at photo spots, the album, hire a photographer (server: photoAct + server/photo.js)
+function phSpotNear(m0, r0) {
+  if (!m0 || !G?.photo || !(me.career === 'photographer' || me.admin) || (r0 && r0.kind === 'room')) return false;
+  return G.photo.album.some(x => x.xy && Math.hypot(m0.x - x.xy.x, m0.y - x.xy.y) <= G.photo.near);
+}
+const PH_EM = { duck: '🦆', rabbit: '🐰', hamster: '🐹', cat: '🐈', dog: '🐕', couple: '👫', family: '👨‍👩‍👧', grad: '🧑‍🎓' };
+const phPic = (x, sz = 56) => `<span class="phPic" style="width:${sz}px;height:${sz}px;${PH_BG.includes(x.id) ? phBgSt(x.id) : phSjSt(x.subj)}"></span>`;
+$('#camBtn') && ($('#camBtn').onclick = () => { FX.play('click'); window.PHL = null; send({ t: 'photo', op: 'look' }); openPanel({ kind: 'camera' }); });
+FN.phHire = m => { const f = Math.floor(+($('#phFee')?.value || 0)); send({ t: 'photo', op: 'hire', id: m.id, fee: f }); };
+function phReq(m) {   // 📸 someone wants a photo: accept / decline
+  popup(`📸 <b>${esc(m.name)}</b> จ้างคุณถ่ายรูป<br>ค่าจ้าง <b>${money(m.fee)}</b> (ได้เงินเมื่อถ่ายเสร็จ)`, [['📸 รับงาน', 'good', () => send({ t: 'photo', op: 'accept' })], ['ไม่สะดวก', '', () => send({ t: 'photo', op: 'decline' })]], 60000);
+}
+function albumHtml() {
+  const A = G.photo, got = me.alb || {}, n = A.album.filter(x => got[x.id]).length;
+  const secs = Object.entries(A.cats).map(([c, nm]) => {
+    const xs = A.album.filter(x => x.cat === c), k = xs.filter(x => got[x.id]).length;
+    return `<div class="secT">${nm} · ${k}/${xs.length}${k === xs.length ? ' ✅' : ` · ครบหมวดได้ 💎${A.gems}`}</div><div class="albG">${xs.map(x => `<div class="albC${got[x.id] ? '' : ' no'}">${phPic(x, 44)}${esc(x.name)}<i>${got[x.id] ? '⭐'.repeat(got[x.id]) : x.chase ? 'จับได้ตอนภารกิจ' : x.place ? 'ไปถ่ายที่จุด' : 'ถ่ายช่วงเวลา'}</i></div>`).join('')}</div>`;
+  }).join('');
+  return `<h2>📔 อัลบั้มเมือง ${n}/${A.album.length}</h2><div class="sub">ช่างภาพถ่ายรูปที่จุดถ่ายรูป (ปุ่ม 📸 ขึ้นเมื่อเดินไปใกล้) · ภาพยิ่งตรงกลางยิ่งได้ดาว · ช่วงเวลา (เช้า เย็น กลางคืน ฝนตก) ถ่ายได้ที่จุดไหนก็ได้</div>${secs}`;
+}
+function cameraHtml() {
+  const L = window.PHL, A = G.photo, by = Object.fromEntries(A.album.map(x => [x.id, x]));
+  const head = `<h2>📸 ถ่ายรูปลงอัลบั้ม</h2><div class="sub">ถ่ายได้รูปละ 1 ครั้ง/วัน · ใช้พลัง 4 · ภาพเบลอถ่ายใหม่ได้ · ยิ่งตรงกลางยิ่งได้เงินและดาวมาก</div>`;
+  if (!L) return head + '<div class="sub">กำลังโหลด…</div>';
+  const rows = L.here.map(([id, done]) => { const x = by[id]; return x ? itemRowRaw(PH_EM[x.subj] || '📷', `<b>${esc(x.name)}</b>`, (me.alb || {})[id] ? `ในอัลบั้ม ${'⭐'.repeat(me.alb[id])}` : 'ยังไม่มีในอัลบั้ม', done ? B('✅ วันนี้ถ่ายแล้ว', {}, '', true) : B('📸 ถ่าย', { t: 'photo', op: 'shoot', id }, 'primary')) : ''; }).join('');
+  const top = (L.top || []).map(([nm, s], i) => `<div class="item"><div class="nm">${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${esc(nm)}<small>${s} ⭐</small></div></div>`).join('');
+  return head + `<div class="list">${rows || '<div class="sub">ไม่มีรูปให้ถ่ายตรงนี้ ลองเดินไปจุดอื่น</div>'}</div>${B('📔 เปิดอัลบั้ม', { fn: 'open', kind: 'album' })}
+    <div class="secT">🏆 ช่างภาพประจำสัปดาห์ (อันดับ 1 ได้ฉายา + 💎60 · 2: 💎30 · 3: 💎15)</div><div class="list">${top || '<div class="sub">ยังไม่มีใครได้ดาวสัปดาห์นี้</div>'}</div><div class="sub">ของคุณ: ${L.me || 0} ⭐</div>`;
 }

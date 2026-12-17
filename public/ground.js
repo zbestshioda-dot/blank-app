@@ -7,7 +7,9 @@
 // 🦓 zebra crossings: a road tile where a pavement line meets the road on both sides (within a 3-tile-wide road) gets painted stripes.
 // 'v' = a crossing over a north-south road (stripes run along it), 'h' = over an east-west road. Worked out once per tile.
 const ZEBRA = new Map();
+const NO_ZEBRA = true;
 function zebraAt(tx, ty) {
+  if (NO_ZEBRA) return 0;   // 🚫 no zebra crossings (user 17 Dec): plain road
   const k = ty * 4096 + tx; if (ZEBRA.has(k)) return ZEBRA.get(k);
   const P = c => c === ',' || c === 'o' || c === 'g';
   // walk off the road both ways; each side must be pavement that carries on in the same direction (a footpath line, not a kerb)
@@ -21,7 +23,7 @@ const MAT = c => c === '=' ? 'road' : ',ckpm'.includes(c) ? 'pave' : c === 's' ?
 let edgeTS = 0; const EDGE = {};
 // 🌿 painted edge pieces (tools/cut_edges.py): lawn fringe on paths, grassy banks on ponds, rounded lawn corners
 const EDGE_PCS = { fringe: [0, 0, 150, 88], bank: [0, 90, 150, 84], corner: [0, 176, 120, 122] }, EDGE_IMG = new Image();
-EDGE_IMG.onload = () => { edgeTS = 0; gCache.clear(); }; EDGE_IMG.src = 'assets/edges.webp?v=3';
+EDGE_IMG.onload = () => { edgeTS = 0; clearGroundCache(); }; EDGE_IMG.src = 'assets/edges.webp?v=5';
 // 🎨 soft blends (user 12 Dec: no cut-and-paste look): a texture drawn through a feathered mask, so grass fades into sand
 // and lawn patches melt into each other instead of meeting in tile squares. Masks are made once per zoom; baked with the ground.
 const BMASK = {}; let bmTS = 0, bmTmp = null;
@@ -118,7 +120,7 @@ function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
   for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) {
     const k = j * N + i; if (!near[k] || (kind[k] === 1 && !tn[k])) continue;
     const x0 = Math.floor((i - 2) * U), y0 = Math.floor((j - 2) * U), w = Math.min(c.width, Math.ceil((i - 1) * U)) - x0, h = Math.min(c.height, Math.ceil((j - 1) * U)) - y0; if (w <= 0 || h <= 0) continue;
-    const ck = (onlySand ? 'P' : 'S') + (ox + i) + ',' + (oy + j), hit = pcGet(ck);
+    const ck = (onlySand ? 'P' : 'S') + (ox + i) + ',' + (oy + j), hit = pcGet(ck) || pcPre(ck, ox + i, oy + j, w, h);
     if (hit) { cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.drawImage(hit, x0, y0); cg.restore(); continue; }
     const bot = {}, lay = (n, name) => { const g = tileBuf(n, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(DPR, 0, 0, DPR, -x0, -y0); ctx = g; tex(name, ox + i, oy + j, (i - 2) * TS, (j - 2) * TS); ctx = keep; return g; };
     const getBot = nm => bot[nm] || (bot[nm] = lay(1 + Object.keys(bot).length, nm).getImageData(0, 0, w, h).data);
@@ -151,12 +153,43 @@ function curvePass(tx0, ty0, c, topT, botT, val, onlySand) {
 }
 // 🗃️ a finished tile of a pass is kept (it never changes with the sun), so re-baking a ground piece for a new sun angle
 // only copies it: the per-pixel work runs once per tile per zoom. Oldest dropped past ~16 MB (a few screens of shore).
-const PCACHE = new Map(); let pcKey = '';
+const PCACHE = new Map(); let pcKey = '', PCOLLECT = null;
 function pcGet(k) { const z = TS + 'x' + DPR; if (z !== pcKey) { pcKey = z; PCACHE.clear(); } const v = PCACHE.get(k); if (v) { PCACHE.delete(k); PCACHE.set(k, v); } return v; }
 function pcPut(k, src, w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0, w, h, 0, 0, w, h); PCACHE.set(k, c);
+  if (PCOLLECT) { const d = document.createElement('canvas'); d.width = w; d.height = h; d.getContext('2d').drawImage(c, 0, 0); PCOLLECT.set(k, d); }
   if (PCACHE.size > Math.max(120, 16e6 / (4 * w * h))) { const o = PCACHE.keys().next().value, oc = PCACHE.get(o); PCACHE.delete(o); oc.width = oc.height = 0; }
   return c;
+}
+// 🧊 phones: the curved shore / path tiles come pre-baked (tools/bake_curves.js -> assets/gcurve/<n>.webp + gcurve.json), so walking
+// into a new place only copies them instead of the per-pixel blend (25-75 ms a ground piece on a fast PC, far more on a phone).
+// Each tile carries a fingerprint of the ground round it: if the map changed there, it is blended live as before.
+let GCP;   // undefined = not asked yet · null = none · { u, n, k: { key: [sheet, slot, sig] }, img: [] }
+const GC_R = 3;
+function gcSig(x, y) { let h = 2166136261; for (let b = -GC_R; b <= GC_R; b++) for (let a = -GC_R; a <= GC_R; a++) { const s = String(gAt(Math.max(0, Math.min(G.map.w - 1, x + a)), Math.max(0, Math.min(G.map.h - 1, y + b)))) + (inTXA(x + a, y + b) ? '!' : ''); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 124; h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function pcPre(k, x, y, w, h) {
+  if (!HALF_ATLAS || PCOLLECT || SNOW) return null;
+  if (GCP === undefined) { GCP = null; fetch(`assets/gcurve.json?v=${AV}`).then(r => r.ok ? r.json() : null).then(j => { if (j) GCP = { ...j, img: [] }; }).catch(() => { }); return null; }
+  const e = GCP?.k[k]; if (!e) return null;
+  let im = GCP.img[e[0]];
+  if (!GCP.gc) GCP.gc = setInterval(() => { const t = performance.now(); GCP.img.forEach((m, i) => { if (m && m.ok && t - m.used > 20e3) { m.src = ''; GCP.img[i] = null; } }); }, 10e3);   // a sheet not used for 20 s goes (its tiles stay in the piece cache)
+  if (!im) { im = GCP.img[e[0]] = new Image(); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => { im.ok = 1; }, () => { im.ok = 1; }); im.src = `assets/gcurve/${e[0]}.webp?v=${AV}`; }
+  im.used = performance.now(); if (!im.ok || e[2] !== gcSig(x, y)) return null;
+  const u = GCP.u, c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(im, (e[1] % GCP.n) * u, Math.floor(e[1] / GCP.n) * u, u, u, 0, 0, w, h); PCACHE.set(k, c); return c;
+}
+// 🧪 tools/bake_curves.js: blend every curved tile of every outdoor place at a phone's size and hand back the sheets
+function gcBake(u = 96, n = 8) {
+  const o = [TS, DPR, DPR_LOW, drawArea], got = new Map(); TS = u / 2; DPR = 2; DPR_LOW = false; PCOLLECT = got; PCACHE.clear(); pcKey = TS + 'x' + DPR; clearGroundCache();
+  try { for (const A of G.areas) { if (A.kind === 'room') continue; drawArea = A; for (let cy = Math.floor(A.y / GCH); cy < Math.ceil((A.y + A.h) / GCH); cy++) for (let cx = Math.floor(A.x / GCH); cx < Math.ceil((A.x + A.w) / GCH); cx++) { gBuilt = 0; groundChunk(A, cx, cy); } } }
+  finally { PCOLLECT = null; [TS, DPR, DPR_LOW, drawArea] = o; PCACHE.clear(); pcKey = ''; clearGroundCache(); }
+  const keys = [...got.keys()], per = n * n, k = {}, sheets = [];
+  for (let s = 0; s * per < keys.length; s++) {
+    const part = keys.slice(s * per, (s + 1) * per), rows = Math.ceil(part.length / n), c = document.createElement('canvas'); c.width = n * u; c.height = rows * u; const g = c.getContext('2d');
+    part.forEach((key, i) => { const m = key.match(/(-?\d+),(-?\d+)$/); g.drawImage(got.get(key), (i % n) * u, Math.floor(i / n) * u, u, u); k[key] = [s, i, gcSig(+m[1], +m[2])]; });
+    sheets.push(c.toDataURL('image/webp', .9));
+  }
+  return { json: { u, n, k }, sheets };
 }
 // tile-sized scratch canvases for the passes above (n = which one)
 const TBUF = [];
@@ -188,7 +221,7 @@ function coastPass(A, tx0, ty0, c) {
   for (let j = 2; j < GCH + 2; j++) for (let i = 2; i < GCH + 2; i++) {   // only tiles the shore line runs through (open water is already painted, dry land needs nothing)
     const k = j * N + i; if (hard[k] || !W[k] && B[k] < .001 || B[k] > .999 || W[k] && !lk[k]) continue;
     const x0 = Math.floor((i - 2) * U), y0 = Math.floor((j - 2) * U), w = Math.min(c.width, Math.ceil((i - 1) * U)) - x0, h = Math.min(c.height, Math.ceil((j - 1) * U)) - y0; if (w <= 0 || h <= 0) continue;
-    const ck = 'C' + A.id + ':' + (ox + i) + ',' + (oy + j), hit = pcGet(ck);
+    const ck = 'C' + A.id + ':' + (ox + i) + ',' + (oy + j), hit = pcGet(ck) || pcPre(ck, ox + i, oy + j, w, h);
     if (hit) { cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.drawImage(hit, x0, y0); cg.restore(); continue; }
     const g = tileBuf(0, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(DPR, 0, 0, DPR, -x0, -y0);
     ctx = g; waterPaint(A, ox + i - 1, oy + j - 1, ox + i + 2, oy + j + 2, (i - 3) * TS, (j - 3) * TS); ctx = keep;
@@ -222,6 +255,11 @@ function streetDeco(road, tx, ty, px, py) {
   } else if (kind === 1) {   // road: an oil stain · pavement: a damp patch
     ctx.fillStyle = road ? 'rgba(10,8,20,.22)' : 'rgba(60,70,90,.13)'; ctx.beginPath(); ctx.ellipse(x, y, S * (.16 + q(5) * .1), S * (.09 + q(6) * .05), q(7) * 3, 0, 7); ctx.fill();
     if (road) { ctx.fillStyle = 'rgba(140,90,200,.08)'; ctx.beginPath(); ctx.ellipse(x - S * .03, y - S * .02, S * .08, S * .04, q(7) * 3, 0, 7); ctx.fill(); }   // the oily rainbow sheen
+  } else if (road && q(8) < .35) {   // recessed drain cover, baked once with the road
+    ctx.fillStyle = '#474954';
+    ctx.fillRect(x - S * .16, y - S * .11, S * .32, S * .22);
+    ctx.fillStyle = '#91939a';
+    for (let i = -2; i <= 2; i++) ctx.fillRect(x + S * (i * .06 - .014), y - S * .09, S * .028, S * .18);
   } else if (road) {   // a patched square of newer asphalt
     const w = S * (.25 + q(8) * .2), h = S * (.18 + q(9) * .15); ctx.fillStyle = 'rgba(25,25,35,.25)'; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
   } else if (!SNOW) {   // fallen leaves
@@ -261,8 +299,14 @@ function edgeDraw(kind, side, px, py) {
 }
 // sides: 0 top, 1 right, 2 bottom, 3 left (rotation of the top-edge canvas)
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const EDGE_SOFT = false;   // true = the old curved/soft edges back
 function drawEdges(tx, ty, px, py) {
   const me = MAT(gAt(tx, ty)); if (!me) return;
+  if (!EDGE_SOFT) {   // 17 Dec (user): hard tile edges, no rounded corners or grass fringes; only the kerb stays
+    if (me !== 'road' && me !== 'pave') return;
+    for (let d = 0; d < 4; d++) { const nb = MAT(gAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (me === 'road' && nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); else if (me === 'pave' && nb === 'road') edgeDraw('curbLip', d, px, py); }
+    return;
+  }
   if (me === 'water') return;   // the shore is drawn as one smooth curve by coastPass
   if (me === 'sand' && !SNOW) return;   // beach beside a lawn: sandPass blends it along a curve
   if (!SNOW && PAVE_TEX[gAt(tx, ty)] && sandBy(tx, ty)) {   // stones by the beach: curvePass rounds them; a fringe only toward a lawn the curve leaves alone

@@ -15,4 +15,22 @@ assert.deepStrictEqual(W.close(c, 'me'), { name: 'me', bid: 500, at: 0, me: 1 })
 assert(c.stage === 'done' && c.win === 'me' && c.result[0][2] === 1 && c.result.length === 3);
 const c2 = { bots: [{ name: 'P', bid: 500, at: 5 }, { name: 'Q', bid: 500, at: 1 }], my: 0 };
 assert.strictEqual(W.close(c2, 'me').name, 'Q'); assert.strictEqual(c2.result.length, 2);
+// 💰 daily profit cap
+const pa = {}, cap = W.DAY_CAP;
+assert.deepStrictEqual(W.payout(pa, { real: 10000 }, 8000, 'd'), { pay: 10000, net: 2000, capped: false });
+assert.strictEqual(W.todayProfit(pa, 'd'), 2000);
+const big = W.payout(pa, { real: 100000 }, 50000, 'd'); assert.strictEqual(big.net, cap - 2000); assert.ok(big.capped); assert.strictEqual(big.pay, 50000 + cap - 2000);
+assert.strictEqual(W.todayProfit(pa, 'd'), cap);
+assert.deepStrictEqual(W.payout(pa, { real: 1000 }, 1500, 'd'), { pay: 1000, net: -500, capped: false }, 'losses never capped');
+assert.strictEqual(W.todayProfit(pa, 'e'), 0, 'new day');
+// 👥 shared lot: the other real player's higher bid wins on every copy; ties go to the earlier player bid, players before bots
+const sh = { bots: [{ name: 'B', bid: 900, at: 2 }], my: 800, myAt: 50 };
+assert.strictEqual(W.close(sh, 'me', [{ name: 'P2', bid: 1000, at: 60 }]).name, 'P2');
+const sh2 = { bots: [{ name: 'B', bid: 900, at: 2 }], my: 0 };
+assert.strictEqual(W.close(sh2, 'P2', [{ name: 'me', bid: 800, at: 50 }, { name: 'P2', bid: 1, at: 1 }]).name, 'B', 'own name in others is ignored');
+const tie = { bots: [{ name: 'B', bid: 700, at: 1 }], my: 700, myAt: 90 };
+assert.strictEqual(W.close(tie, 'me', [{ name: 'P2', bid: 700, at: 40 }]).name, 'P2', 'earlier player wins a tie, bots last');
+// 🎯 secret lot: tight appraiser, marked
+const sl = W.lot(require('./data').ITEMS, () => 1, 0, 0, Math.random, true);
+assert.ok(sl.secret && sl.name.startsWith('🎯')); assert.ok(sl.hi <= Math.ceil(sl.real * 1.09 / 10) * 10 + 10 && sl.lo >= Math.floor(sl.real * .91 / 10) * 10 - 10, 'within about ±5%');
 console.log('wauc ok');

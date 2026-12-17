@@ -13,3 +13,6 @@ T('card: NaN or minus amount is refused', () => { for (const x of [NaN, -50, Inf
 { const M = require('./money'), assert = require('assert');
   assert.strictEqual(M.gangBonus([.1, .05, .15, .05]), .25); assert.strictEqual(M.gangBonus([.02, 0, false, 0]), .02); assert.strictEqual(M.gangBonus([]), 0);
   console.log('ok   gang pay bonuses capped at +25%'); }
+{ const M = require('./money'), assert = require('assert');
+  assert.deepStrictEqual(M.payMethodsOf(1, 1), M.PAY_PAUSED ? {} : { slip: 1, paddle: 1 });
+  console.log('ok   top-up pause: no pay methods while paused'); }

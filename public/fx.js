@@ -9,7 +9,7 @@ window.FX = (() => {
   // ------------------------------------------------------------------ audio graph
   let ac = null, master, sfxBus, musicBus, noiseBuf, uiBus;
   function ensure() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return ac; }
+    if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return ac; }   // iOS can leave it 'interrupted' after a call / lock
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ac = new AC();
@@ -38,7 +38,7 @@ window.FX = (() => {
     osc.type = o.type || 'sine';
     osc.frequency.setValueAtTime(freq, t);
     if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, t + dur);
-    const v = o.vol ?? 0.3, a = o.attack ?? 0.005;
+    const v = Math.max(0.0002, o.vol ?? 0.3), a = Math.min(o.attack ?? 0.005, dur * 0.6);   // a 0 volume or an attack longer than the sound broke the ramps
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(v, t + a);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -48,13 +48,13 @@ window.FX = (() => {
   function noise(dur, o = {}) {
     if (!ac) return;
     const t = ac.currentTime + (o.at || 0);
-    const src = ac.createBufferSource(); src.buffer = noiseBuf;
+    const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;   // long noises (thunder, scream, sizzle) were cut off at the 1 s buffer's end
     const f = ac.createBiquadFilter(); f.type = o.filter || 'bandpass';
     f.frequency.setValueAtTime(o.freq || 1000, t);
     if (o.sweep) f.frequency.exponentialRampToValueAtTime(o.sweep, t + dur);
     f.Q.value = o.q ?? 1;
-    const g = ac.createGain(), v = o.vol ?? 0.2;
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const g = ac.createGain(), v = Math.max(0.0002, o.vol ?? 0.2), a = o.attack || 0;
+    if (a) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(a, dur * 0.5)); } else g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(o.dest || sfxBus);
     src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
   }
@@ -155,7 +155,7 @@ window.FX = (() => {
     page() { noise(0.2, { freq: 1800, sweep: 4200, q: 0.6, vol: 0.06 }); noise(0.07, { filter: 'highpass', freq: 5000, vol: 0.03, at: 0.16 }); },   // 📖 paper page turning
     book() { noise(0.35, { freq: 700, sweep: 2600, q: 0.5, vol: 0.06, at: 0.3 }); tone(95, 0.16, { type: 'triangle', vol: 0.14, at: 0.95 }); noise(0.06, { freq: 300, vol: 0.08, at: 0.95 }); },   // 📖 leather cover swings open and lands
     whoosh() { noise(0.25, { freq: 400, sweep: 2500, q: 0.7, vol: 0.12 }); },
-    moto() { tone(85, 0.16, { type: 'sawtooth', vol: 0.11, to: 175 }); tone(175, 0.24, { type: 'sawtooth', at: 0.15, vol: 0.09, to: 110 }); noise(0.22, { freq: 700, sweep: 1400, q: 1.2, vol: 0.06 }); },
+    moto() { tone(85, 0.16, { type: 'sawtooth', vol: 0.11, slide: 175 }); tone(175, 0.24, { type: 'sawtooth', at: 0.15, vol: 0.09, slide: 110 }); noise(0.22, { freq: 700, sweep: 1400, q: 1.2, vol: 0.06 }); },
     busbell() { tone(1318, 0.26, { type: 'sine', vol: 0.13 }); tone(1976, 0.30, { type: 'triangle', at: 0.04, vol: 0.09 }); },
     legend() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, { type: 'triangle', at: i * 0.07, vol: 0.12 })); },
   };

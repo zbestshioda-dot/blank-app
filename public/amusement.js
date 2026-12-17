@@ -15,7 +15,7 @@ const rideBottom = s => s.cy + s.h / 2;
 // ---- painted ride pieces (public/assets/rides.*): the moving parts are separate images, turned and moved in code
 let RIMG = null, RJ = null;
 let ridesAsked = false;   // the rides picture loads the first time something needs it (the park, or its gate in town), not at start
-function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=2').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=3'; }).catch(() => { ridesAsked = false; }); }
+function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=3').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=4'; }).catch(() => { ridesAsked = false; }); }
 const RIDE_IMG = () => { if (!RIMG) loadRides(); return !!RIMG; };
 // draw piece n with its anchor (ax, ay: 0..1 of the piece) at screen x, y, wT tiles wide; part: [y0, y1] slice (0..1) of the piece only
 function rdraw(n, x, y, wT, ax = .5, ay = 1, flip = false, rot = 0, part = null, src = null) {
@@ -45,11 +45,12 @@ const RG = {
   bump: { w: 1.25 },
   shoot: { w: 8, duckY: .5, duck: .72 },
 };
-// the coaster track traced over the painted coaster (0..1 of the picture), a closed loop through the station
-const COASTER_PATH = [[.42, .70], [.25, .66], [.08, .56], [.03, .42], [.10, .31], [.24, .28], [.36, .36], [.48, .47], [.62, .56], [.78, .58], [.92, .49], [.96, .36], [.86, .28], [.72, .31], [.65, .22], [.64, .10], [.53, .02], [.41, .08], [.38, .20], [.45, .32], [.52, .45], [.50, .58], [.46, .66]];
+// the coaster track traced over the painted (rustic) coaster (0..1 of the picture): one big hill, cars shuttle up and back like a real shuttle coaster
+const COASTER_PATH = [[.01, .79], [.09, .78], [.16, .75], [.24, .70], [.31, .60], [.39, .44], [.46, .30], [.54, .19], [.61, .12], [.69, .09], [.76, .07], [.84, .08], [.91, .18], [.99, .26]];
 function coasterImgPt(s, u) {
-  const P = COASTER_PATH, n = P.length, f = ((u % 1) + 1) % 1 * n, i = Math.floor(f), t = f - i;
-  const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+  const P = COASTER_PATH, n = P.length, pp = ((u % 1) + 1) % 1 * 2, e = .5 - .5 * Math.cos(Math.PI * (pp > 1 ? 2 - pp : pp));   // there and back, slow at both ends
+  const f = e * (n - 1), i = Math.min(n - 2, Math.floor(f)), t = f - i, at = k => P[Math.max(0, Math.min(n - 1, k))];
+  const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
   const cr = (a, b, c, d) => .5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
   const W = RG.coa.w, H = rH('coaster', W), b = rideBottom(s);
   return { x: s.cx - W / 2 + cr(p0[0], p1[0], p2[0], p3[0]) * W, y: b - H + cr(p0[1], p1[1], p2[1], p3[1]) * H };

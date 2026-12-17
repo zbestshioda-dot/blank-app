@@ -5,8 +5,38 @@ const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 1
 // 📏 renderer profiler (tools/play.js --bench): off unless a bench turns it on. pfm('x') charges the time since the last
 // mark to 'x'; with PF.flush the canvas is read back first, so the drawing really happens inside the step it belongs to.
 const NOFX = true;   // 🚫 turn back on = false (fog/sky/lights/rain/smoke/clouds/shafts/glows)
+const townMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const PF = { on: false, flush: true, t: {}, n: 0, last: 0 };
 const pfm = k => { if (!PF.on) return; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); const n = performance.now(); PF.t[k] = (PF.t[k] || 0) + n - PF.last; PF.last = n; };
+// A small tiled doorstep within the existing entrance marker. No extra light pass.
+function townStep(x, y, night, wet) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(TS, TS);
+  ctx.fillStyle = wet ? '#536e80' : '#94644a';
+  ctx.fillRect(-.54, -.22, 1.08, .41);
+  ctx.fillStyle = wet ? '#b6d4dc' : '#f2cea0';
+  for (let i = -1; i <= 1; i++) ctx.fillRect(.35 * i - .16, -.18, .32, .29);
+  if (night > .1) {
+    ctx.globalAlpha *= Math.min(1, night * 2);
+    ctx.fillStyle = '#ffba49';
+    ctx.fillRect(-.5, -.18, 1, .1);
+  }
+  if (wet) {
+    ctx.fillStyle = '#e5faff';
+    ctx.fillRect(-.39, .04, .19, .04);
+    ctx.fillRect(.06, -.03, .32, .04);
+  }
+  ctx.restore();
+}
+// Blend twilight into the existing night tint without another full-screen pass.
+function townTint(dark, hour) {
+  const warmth = Math.max(0, 1 - dark / .48);
+  const r = 8 + Math.round((hour < 12 ? 174 : 240) * warmth);
+  const g = 12 + Math.round((hour < 12 ? 144 : 112) * warmth);
+  const b = 48 + Math.round((hour < 12 ? 152 : 46) * warmth);
+  return `rgba(${r},${g},${b},${(dark * .8).toFixed(3)})`;
+}
 function draw(t) {
   if (PF.on) { PF.n++; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); PF.last = performance.now(); }
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
@@ -33,11 +63,15 @@ function draw(t) {
     }
   }
   if (A && !myRoom && atlasImg) {
-    const k = TS + '|' + DPR + '|' + ECO + '|' + DPR_LOW; if (k !== gKey) { gKey = k; gCache.clear(); gLast.clear(); }
+    const k = TS + '|' + DPR + '|' + ECO + '|' + DPR_LOW; if (k !== gKey) { gKey = k; clearGroundCache(); }
     gSun = sunKey(A); gBuilt = 0;
     waterLayer(A, x0, y0, x1, y1, X, Y, tm);
     const vx0 = Math.floor(c.x / TS), vy0 = Math.floor(c.y / TS), vx1 = Math.ceil((c.x + VW) / TS), vy1 = Math.ceil((c.y + VH) / TS);   // the whole view: pieces past the map's edge carry its land on
-    const cx0 = Math.floor(Math.min(x0, vx0) / GCH), cy0 = Math.floor(Math.min(y0, vy0) / GCH), cx1 = Math.floor(Math.max(x1, vx1) / GCH), cy1 = Math.floor(Math.max(y1, vy1) / GCH);
+    // Town and temple: use the snapped camera for the last visible chunk. groundAhead preloads the next one.
+    const trimGround = A.id === 'temple' || A.id === 'town';
+    const cx0 = Math.floor(Math.min(x0, vx0) / GCH), cy0 = Math.floor(Math.min(y0, vy0) / GCH);
+    const cx1 = trimGround ? Math.ceil((VW - X) / (GCH * TS)) - 1 : Math.floor(Math.max(x1, vx1) / GCH);
+    const cy1 = trimGround ? Math.ceil((VH - Y) / (GCH * TS)) - 1 : Math.floor(Math.max(y1, vy1) / GCH);
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) ctx.drawImage(groundChunk(A, cx, cy), cx * GCH * TS + X, cy * GCH * TS + Y, GCH * TS, GCH * TS);
     groundAhead(A, cx0, cy0, cx1, cy1);   // 🏃 bake the next pieces before they scroll in (walking fast hitched baking 3-4 at once)
   } else {
@@ -58,6 +92,7 @@ function draw(t) {
     if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
       if (s.type === 'door' && s.house === undefined && !isOpen(s.bld)) { ctx.strokeStyle = 'rgba(150,150,160,.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); continue; }   // closed for the night: a grey ring, so the door can still be found
+      if (!ECO && !FX_LOW && A?.id === 'town' && s.type === 'door' && s.house === undefined) townStep(px, py, night, wd?.ev?.id === 'rain');
       const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
       doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a, hh }]);   // the column is sorted with buildings/people so a wall can't hide it
       ctx.fillStyle = `rgba(255,60,110,${a * .35})`; ctx.strokeStyle = `rgba(255,90,130,${Math.min(1, a)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke(); continue;
@@ -78,7 +113,7 @@ function draw(t) {
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
   if (A?.id === 'town') {
-    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=1' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=1' }) };
+    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=2' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=2' }) };
     for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 6)) ents.push([s.y - .1, 41, { draw(X, Y) {
       const im = window._trImg[s.kind === 'win' ? 'win' : 'bus'];
       if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 3.35 : 3.5), h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, s.x * TS + X - w / 2, s.y * TS + Y - h + TS * .22, w, h); }
@@ -93,7 +128,7 @@ function draw(t) {
       ctx.fillStyle = pal[1]; ctx.fillRect(cx - w * .42, cy - TS * .14, w * .84, TS * .12);
       for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? pal[1] : pal[0]; ctx.fillRect(cx - w * .5 + i * (w / 6), cy - h * .85, w / 6 + .5, TS * .42); }
       ctx.strokeStyle = pal[2]; ctx.lineWidth = 1.5; ctx.strokeRect(cx - w * .5, cy - h * .85, w, TS * .42);
-      ctx.font = `700 ${Math.max(10, Math.round(TS * .28))}px Mitr,sans-serif`; ctx.textAlign = 'center';
+      ctx.font = `700 ${Math.max(10, Math.round(TS * .28))}px Kodchasan,sans-serif`; ctx.textAlign = 'center';
       const lbl = `🏮 ${st.sign} (${st.c})`; const tw = Math.min(TS * 3.6, ctx.measureText(lbl).width + 12);
       ctx.fillStyle = st.th === 'neon' ? 'rgba(18,10,40,.92)' : 'rgba(52,30,14,.88)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - h * 1.28, tw, TS * .44, 6); ctx.fill();
       ctx.strokeStyle = pal[1]; ctx.lineWidth = 1; ctx.stroke();
@@ -123,12 +158,12 @@ function draw(t) {
   { const g = G.parkArch; if (A?.id === 'town' && g && vis(g.x, g.y, 8)) ents.push([g.y, 10, { x: g.x, y: g.y - .7, id: 'gate_park' }]); }
   if (A?.id === 'town' && G.ranch && vis((G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2, 20)) for (const q of ranchAnimals(Date.now() + clockOff)) ents.push([q.y, 40, q]);   // the amusement park's arch over the walk from the avenue
   PAX.clear(); for (const p of P.values()) if (p.ps) (PAX.get(p.ps) || PAX.set(p.ps, []).get(p.ps)).push(p);   // driver id -> passengers, once a frame
-  for (const p of P.values()) if (inMyDim(p) && vis(p.rx, p.ry, 3)) {
+  for (const p of P.values()) if (vis(p.rx, p.ry, 3) && inMyDim(p)) {
     if (p.ps && P.get(p.ps)?.veh) continue;   // passengers are drawn with the bike / inside the car they ride in
     const rs = p.pose === 'fun' && p.fn ? STN('ride_' + String(p.fn).split(':')[0]) : null;   // riders are drawn with their ride (in front of it; behind the shooting counter)
     ents.push([rs ? (rs.k === 'shooting' ? (RIDE_IMG() ? rideBottom(rs) + .4 : rs.cy - rs.h / 2 + .4) : rs.k === 'bumper' || rs.k === 'pool' ? p.ry + .3 : rideBottom(rs) + .2) : p.ry + .3 + (p.veh && G.shop?.vehicles?.[p.veh]?.fly && !roomOf(p.x, p.y) ? 1e5 : 0), 4, (TRYON && p.id === myId) ? { ...p, of: TRYON.of, dye: 0 } : p]);
   }   // helicopters fly over the roofs
-  for (const p of P.values()) { if (!inMyDim(p)) continue; const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
+  for (const p of P.values()) { const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && inMyDim(p) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
   { const q = lostDog(); if (q && vis(q.x, q.y, 3)) ents.push([q.y + .3, 6, q]); }
   { const q = thiefNpc(); if (q && vis(q.rx, q.ry, 3)) ents.push([q.ry + .3, 4, q]); }
   misEnts(ents, vis); detEnts(ents, vis);
@@ -147,18 +182,31 @@ function draw(t) {
   if (!myRoom && !ECO) drawCastShadows(ents, X, Y, night);
   pfm('shadows');
   drawZDecals(X, Y, t, A);
+  const stillTrees = ECO || FX_LOW || townMotion.matches;
+  const wind = stillTrees || myRoom ? 0 : gust();
   NAMEQ = [];
+  const fpm = P.get(myId); let meDone = false;
+  // 👀 dynamic depth: a building / tree / tall prop drawn after me (in front) that covers me fades so I stay visible
+  const fadeIf = (e, name, cx, by, sc = 1) => {
+    const s = meDone && fpm && atlas?.sprites?.[name]; if (!s) { e._fa = 1; return; }
+    const w = s[2] / atlas.tile * sc, h = s[3] / atlas.tile * sc;
+    const hit = h > 1.8 && Math.abs(fpm.x - cx) < w * .42 && fpm.y < by - .15 && fpm.y > by - h + .3;
+    e._fa = (e._fa ?? 1) + ((hit ? .42 : 1) - (e._fa ?? 1)) * .18; if (e._fa < .99) ctx.globalAlpha = e._fa;
+  };
   try {
   for (const [, k, e] of ents) {
+    if (ctx.globalAlpha !== 1) ctx.globalAlpha = 1;
+    if (k === 0) { const sp = homeSprite(e); if (sp) fadeIf(e, sp, e.x + e.w / 2, e.y + e.h + .02); } else if (k === 1 && e.s) fadeIf(e, e.s, e.x, e.y - (e.z || 0), e.sc || 1); else if (k === 2) fadeIf(e, e[2], e[0] + .5, e[1] + 1.05);
     if (k === 0) drawBuildingSprite(e, X, Y);
     else if (k === 1 && e.s === 'trafficlight') drawTL(e, X, Y);
     else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
     else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1);if (e.txt) { ctx.save(); ctx.font = `bold ${Math.round(TS * .26)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       e.txt.split('|').forEach((l, i, ls) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * .32) * TS + Y)); ctx.restore(); } }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
-    else if (k === 2) { const tr = e, gu = gust(), sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
+    else if (k === 2 && stillTrees) spr(e[2], e[0] + .5, e[1] + 1.05, X, Y);
+    else if (k === 2) { const tr = e, gu = wind, sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
-      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = .6 + Math.sin(t / 200) * .2; if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
+      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .9 : .38 + Math.sin(t / 260) * .08; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
         sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
@@ -179,9 +227,9 @@ function draw(t) {
     else if (k === 18) drawFair(e, X, Y, t);
     else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else if (e.fx === 'ghq') drawHQ(e.h, X, Y); else if (e.fx === 'hqzone') drawHQZone(X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
-    else if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t);   // 🏠 decorating: other people step out of the picture
+    else { if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t); if (e.id === myId) meDone = true; }   // 🏠 decorating: other people step out of the picture
   }
-  } finally { const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
+  } finally { ctx.globalAlpha = 1; const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) drawYardLocks(A, X, Y, t);
@@ -211,10 +259,12 @@ function draw(t) {
   FX.draw(ctx, X, Y, TS); drawFw(X, Y);
   drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags();
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
-    const m = P.get(myId), pts = [[m.rx, m.ry], ...autoPath.pts];
-    ctx.save(); ctx.setLineDash([TS * .14, TS * .14]); ctx.lineDashOffset = -t / 40; ctx.lineWidth = Math.max(3, TS * .08); ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(255,201,77,.9)'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x * TS + X, y * TS + Y) : ctx.moveTo(x * TS + X, y * TS + Y)); ctx.stroke(); ctx.setLineDash([]);
-    const [gx, gy] = autoPath.goal, pr = 1 + Math.sin(t / 160) * .12;
+    const m = P.get(myId);
+    ctx.save(); ctx.setLineDash([TS * .14, TS * .14]); ctx.lineDashOffset = townMotion.matches ? 0 : -t / 40; ctx.lineWidth = Math.max(3, TS * .08); ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,201,77,.9)'; ctx.beginPath(); ctx.moveTo(m.rx * TS + X, m.ry * TS + Y);
+    for (const point of autoPath.pts) ctx.lineTo(point[0] * TS + X, point[1] * TS + Y);
+    ctx.stroke(); ctx.setLineDash([]);
+    const [gx, gy] = autoPath.goal, pr = townMotion.matches ? 1 : 1 + Math.sin(t / 160) * .12;
     ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(gx * TS + X, gy * TS + Y, TS * .32 * pr, TS * .16 * pr, 0, 0, 7); ctx.stroke(); ctx.restore();
   }
   if (myRoom) drawRoomLabels(myRoom, X, Y, t);
@@ -227,8 +277,7 @@ function draw(t) {
     gl.addColorStop(0, 'rgba(255,214,150,.10)'); gl.addColorStop(.7, 'rgba(255,200,140,0)'); gl.addColorStop(1, 'rgba(30,15,5,.28)');
     ctx.fillStyle = gl; ctx.fillRect(r.x * TS + X, r.y * TS + Y, r.w * TS, r.h * TS);
   }
-  if (NOFX) { }
-  else if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
+  if (myRoom) {   // 💡 lamps you placed light up the room around them (they used to give no light)
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = glowImg('255,205,130', TS * 2.4), pulse = .3 + Math.sin(t / 900) * .03;
     for (const f of roomFurniture) if (f[3] !== 'ghost' && /lamp|lantern|candle|chandel/.test(f[0]) && vis(f[1], f[2], 4)) glowAt(lg, f[1] * TS + X, (f[2] - 1.1) * TS + Y, pulse);
     ctx.restore();
@@ -246,13 +295,20 @@ function draw(t) {
   // inside: no day/night, but the office turns its lights off after work hours
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
-  if (NOFX) { if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${(dark * .8).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); } }   // night: one flat tint, no sky picture / lights
+  if (NOFX) {
+    if (dark > .01) {
+      const twilight = A?.id === 'town' && !myRoom && !FX_LOW && wd?.ev?.id !== 'rain' && dark < .48;
+      ctx.fillStyle = twilight ? townTint(dark, hourNow()) : `rgba(8,12,48,${(dark * .8).toFixed(3)})`;
+      ctx.fillRect(0, 0, VW, VH);
+      if (!myRoom) drawLights(X, Y, dark, wind);
+    }
+  }
   else {
   if (!myRoom && drawArea?.id === 'town') { drawSmoke(X, Y, t); drawClouds(X, Y, night); }
   if (!myRoom) drawSky(night, dark, wd?.ev?.id === 'rain');   // sunlight + dusk + moonlight + darkness: one picture
   else if (dark > 0.01) { ctx.fillStyle = `rgba(8,12,48,${dark})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('sky');
-  if (dark > 0.01 && !myRoom) drawLights(X, Y, dark);
+  if (dark > 0.01 && !myRoom) drawLights(X, Y, dark, wind);
   }
   pfm('lights');
   if (!myRoom) drawZTint(t);
@@ -366,15 +422,20 @@ function drawYardCrop(e, X, Y, t) {
 }
 // a sprinkler: the ghost shows the cells it reaches; a placed one sprays a ring of droplets now and then
 // 🚦 a crisp pixel traffic light drawn in code (the old sprite was a blurry 15 px stick); red → green → yellow, the lights at one crossing in step
+// 🚦 traffic light: the rustic iron post picture (assets/props/traffic_light.webp) with the lamps switching in code
+const TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=1' }), TL_LAMP = [[.494, .184], [.493, .26], [.508, .336]];
 function drawTL(e, X, Y) {
-  const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y), R = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + px * u, y + py * u, w * u, h * u); };
-  R(-2.5, -1, 5, 1.5, 'rgba(0,0,0,.25)');                       // foot shadow
-  R(-1.5, -20, 3, 20, '#1d2229'); R(-.8, -20, 1, 19.5, '#59636e');   // the pole
-  R(-3, -1.5, 6, 1.5, '#1d2229');                                // its base
-  R(-4, -33, 8, 15, '#1d2229'); R(-3, -32, 6, 13, '#353c46');    // the box
-  const ph = ((Date.now() + clockOff) / 1000 + Math.floor(e.x / 12) * 7) % 14, on = ph < 6 ? 0 : ph < 12 ? 2 : 1;
-  [['#ff4a3d', '#5a1d1a'], ['#ffc531', '#5a4614'], ['#43e06a', '#17502a']].forEach(([lit, off], i) => {
-    const cy = -30.5 + i * 4; R(-2, cy, 4, 3, i === on ? lit : off); if (i === on) { R(-1.4, cy + .4, 1.2, 1, 'rgba(255,255,255,.7)'); ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = lit; ctx.beginPath(); ctx.arc(x, y + (cy + 1.5) * u, 4.5 * u, 0, 7); ctx.fill(); ctx.restore(); }
+  const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 3 * u, y - u, 6 * u, 1.5 * u);   // foot shadow
+  if (!TL_IMG.complete || !TL_IMG.naturalWidth) return;
+  const h = TS * 2.4, w = h * TL_IMG.naturalWidth / TL_IMG.naturalHeight, x0 = x - w / 2, y0 = y - h;
+  ctx.drawImage(TL_IMG, x0, y0, w, h);
+  const ph = ((Date.now() + clockOff) / 1000 + Math.floor(e.x / 12) * 7) % 14, on = ph < 6 ? 0 : ph < 12 ? 2 : 1, r = h * .021;
+  ['#ff4a3d', '#ffc531', '#43e06a'].forEach((lit, i) => {
+    const cx = x0 + TL_LAMP[i][0] * w, cy = y0 + TL_LAMP[i][1] * h;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+    if (i !== on) { ctx.fillStyle = 'rgba(28,18,10,.72)'; ctx.fill(); }   // unlit lamps go dark
+    else { ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = lit; ctx.beginPath(); ctx.arc(cx, cy, r * 2.6, 0, 7); ctx.fill(); ctx.restore(); }
   });
 }
 function drawSprinkler(e, X, Y, t) {
@@ -444,7 +505,7 @@ function drawSoilCrop(e, X, Y, t) {
   {                                             // countdown under the crop: time left (or ready) with a thin progress bar
     const bw = TS * .8, bx = px - bw / 2, ty = py + TS * .5;
     const lbl = left <= 0 ? 'เก็บได้!' : left >= 3600e3 ? `${Math.floor(left / 3600e3)}ชม.${Math.floor(left % 3600e3 / 60000)}น.` : `${Math.floor(left / 60000)}:${String(Math.floor(left % 60000 / 1000)).padStart(2, '0')}`;
-    ctx.font = `700 ${Math.max(9, Math.round(TS * .2))}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.max(9, Math.round(TS * .2))}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const tw = ctx.measureText(lbl).width + 8;
     ctx.fillStyle = left <= 0 ? 'rgba(40,120,30,.9)' : 'rgba(20,14,8,.72)'; ctx.fillRect(px - tw / 2, ty - TS * .13, tw, TS * .26);
     if (left > 0) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(bx, ty + TS * .13, bw, 3); ctx.fillStyle = w === 0 ? '#ffb347' : '#6fdc6f'; ctx.fillRect(bx, ty + TS * .13, bw * prog, 3); }

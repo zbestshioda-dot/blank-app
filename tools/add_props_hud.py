@@ -39,11 +39,45 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'I': ['rp_eggs', 'rp_bucket', 'rp_milkcan', 'rp_water', 'rp_mud', 'rp_sign', 'crate', 'barrel', 'br_barrel2', 'x_workbench', 'x_toolbox', 'hy_cooler'],
         'J': ['hy_chairs', 'hy_jar', 'hy_jar2', 'hy_spirit', 'hy_puddle', 'hy_lantern', 'hy_wreath', 'x_orchids', 'gnome2', 'o_mural_flower'],   # blue background, 10 cells
         'K': ['tx_bush', 'tx_skull', 'tx_mush', 'tx_puddle', 'tx_cart', 'tx_sign', 'tx_gate', 'tx_tree'],   # blue background, 4x2
+        'FA': ['f_bookshelf_wide', 'f_clock', 'f_floorlamp', 'f_vase', 'f_plant', 'f_sofa_red', 'f_tv', 'f_bed_pink', 'f_aquarium', 'f_pictures', 'f_guitar', 'f_bath'],   # 🏠 home furniture 1
+        'FB': ['f_rug_round', 'f_rug_blue', 'f_cactus', 'f_plant2', 'f_table_chairs', 'f_round_table', 'f_bookshelf', 'f_laptop_desk', 'f_wardrobe', 'f_mirror', 'f_armchair', 'f_bunk'],
+        'FC': ['f_coffee', 'f_wine_rack', 'x_lsofa', 'x_sofa2', 'x_tv', 'x_rtable', 'x_beanbag', 'x_rocker', 'x_sideboard', 'x_aquarium', 'x_flamp', 'x_fan'],
+        'RA': ['f_reception', 'f_reception2', 'f_cashdesk', 'f_counter2', 'f_display', 'f_clothes_rack', 'f_shoe_rack', 'f_shelf_c', 'f_shelf_jars', 'f_shelf_pots', 'f_books', 'f_welcome'],   # 🏪 public rooms (shops, office, hospital…)
+        'RB': ['f_desk', 'f_police_desk', 'f_office_chair', 'f_chair', 'f_filing_grey', 'f_cabinet', 'f_cabinet2', 'f_drawer', 'f_locker', 'f_corkboard', 'f_bench', 'f_bench_back'],
+        'RC': ['f_bed_hosp', 'f_iv', 'f_wheelchair', 'f_firstaid', 'f_extinguisher', 'f_water', 'f_bed_blue', 'f_bunk2', 'f_table_chairs2', 'f_rug_red', 'f_window', 'f_window_flower'],
+        'RD': ['f_counter_oven', 'f_counter_micro', 'f_stove', 'f_stove_pot', 'f_fridge', 'f_sink', 'f_toilet', 'f_shower'],   # 4x2
+        'MN': ['mon_slime', 'mon_bat', 'mon_rat', 'mon_skel', 'mon_spider', 'mon_golem', 'mon_ghost', 'mon_naga', 'mon_knight', 'mon_kingslime', 'mon_minotaur', 'mon_dragon'],   # ⚔️ dungeon monsters
+        'IA': ['', 'x_drinkfridge', 'x_plant', 'x_wclock', 'x_aircon', 'x_coatrack', 'x_magrack', 'x_fern', 'x_safe', 'x_bankcounter', 'x_vault', 'x_atm'],   # 🏢 public-building interiors (17 Dec), prompts: tools/sheets/interior_prompts_rustic.md; '' = already re-drawn in an earlier set
+        'IB': ['x_storage', 'x_mshelf2', 'x_water', 'x_crate', 'x_fruit', 'x_eggs', 'x_cart2', 'x_drum', 'x_tires2', 'x_pcdesk2', 'x_lockers', 'x_helmets'],
+        'IC': ['x_moto', 'x_tirerack2', 'x_airpump', 'x_cardesk', 'x_keys', 'x_tools', '', '', 'x_mshelf', '', 'x_seeds', 'x_barrow'],
+        'ID': ['x_bucket2', 'x_jack', 'x_ghose', 'x_ladder2', 'x_shoes', 'x_bags', 'x_cashdesk', 'x_mirror', 'x_curtain', 'x_clothes', 'x_mannequin2', 'x_mannequin3'],
+        'IE': ['x_hats', 'x_jewelcase', 'x_hats2', 'x_fabric', 'x_pos', 'x_coffeebar', 'x_counter', 'x_cakecase', '', 'x_menu', 'x_bell', ''],
+        'IF': ['x_hood', 'x_oven', 'x_souppot', 'x_prep', 'x_sink', 'x_breadrack', 'x_tray', 'x_freezer', 'x_ice', 'x_ext', 'x_dishrack', ''],
+        'IG': ['x_medcab', 'x_medfridge', 'x_waitseats', 'x_wheelchair2', 'x_iv', 'x_monitor', 'x_stretcher', 'x_xray', 'x_clock', 'x_shelf_s', 'x_board', 'x_tdesk'],
+        'IH': ['x_globe', 'x_cubby', 'x_locker', 'x_pdesk', 'x_radio', 'x_cuffs', 'x_alarm', 'x_metaldoor', 'x_cones', 'x_barricade'],
+        'JA': ['mh_portrait', 'mh_map', 'mh_clock', 'mh_podium', 'mh_flag', 'mh_chair', 'mh_desk', 'mh_shelf', 'mh_safe', 'mh_reception', 'mh_sofa', 'mh_tea'],
+        'JB': ['mh_meet', 'mh_carpet', 'mh_pillar', 'mh_box', 'mh_palm', 'mh_lamp', 'gr_spray', 'gr_tires', 'gr_neon', 'gr_chest', 'gr_compressor', 'gr_lift'],
+        'JC': ['gr_bench', 'gr_buckets', 'x_treadmill', 'x_ebike', 'x_wbench', 'x_yoga', 'cl_mail', 'cl_counter', 'cl_board', 'cl_elev', 'cl_parcel', 'cl_gate'],
+        'JD': ['cs_rug_loft', 'cl_sofa', 'cl_table', 'cl_lamp', 'cl_plant', 'cl_water', 'cu_bathdoor', 'cu_kitchen', 'cu_fridge', 'cu_ac', 'cu_window', 'cu_balcony'],
+        'JE': ['cu_wardrobe', 'cs_rug_min', 'cs_sofa_min', 'cs_bed_min', 'cu_desk', 'cu_tv', 'cu_dining', 'cu_shoes', 'i_rice_sack', 'i_poster', 'i_clock', 'i_hanging'],
+        'JF': ['i_calendar', 'c_cashier', 'c_hotdog', 'c_coffee', 'c_fridge', 'c_icebox', 'c_chips', 'c_noodles', 'c_bread', 'c_cans', 'c_atm', 'c_umbrella'],
+        'JG': ['c_rug1', 'c_clock', 'c_cctv', 'c_deli', 'c_toiletry', 'c_freezer', 'c_fruit', 'c_cart', 'c_water', 'c_rug2', 'c_lottery', 'c_safe'],
+        'JH': ['c_giftcards', 'c_shelfred', 'c_hotdog2', 'c_icecream', 'c_stool', 'c_fan', 'c_cups', 'c_bags', 'c_boxes', 'c_mop', 'c_bin', 'c_notice'],
+        'JI': ['x_flowerfridge', 'x_flowers', 'x_vases', 'x_ferns', 'flowerbed2', 'x_tree', 'x_hosereel', 'x_barstool', 'x_dryer', 'ad_claw', 'ad_counter', 'ad_token'],
+        'JJ': ['ad_race', 'ad_hoop', 'ad_dance', 'ad_pinball', 'ad_mole', 'ad_hockey', 'ad_ballpit', 'ad_slide', 'ad_mat', 'ad_blocks', 'ad_cannon', 'ad_bench'],
+        'JK': ['l_ladder', 'l_catalog', 'l_board', 'l_safe', 'x_bookshelf', 'l_rug', 'l_typedesk', 'l_case', 'l_news', 'x_alamp', 'l_books', 'l_gramo'],
+        'JL': ['br_neon', 'br_shelf', 'br_counter', 'br_fridge', 'br_tap', 'br_dart', 'br_stool', 'br_stage', 'br_speaker', 'br_mic', 'br_table', 'br_pool'],
+        'JM': ['br_sofa', 'br_lamp', 'br_barrel', 'bk_sign', 'bk_breadrack', 'bk_oven', 'bk_counter', 'bk_cakecase', 'bk_fridge', 'bk_table', 'bk_display', 'bk_display2'],
+        'JN': ['bk_plant', 'bk_menu', 'cz_sign', 'cz_cashier', 'cz_slot1', 'cz_slot3', 'cz_slot2', 'cz_bar', 'cz_carpet', 'cz_roulette', 'cz_bj', 'cz_hilo'],
+        'JO': ['cz_poker', 'cz_palm', 'cz_armchair', 'cz_chips'],   # 🏢 interiors set 2: tools/sheets/interior_prompts_rustic2.md
+        'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
-ROWS = {'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
+ROWS = {'JO': 1, 'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
 COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
-GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'gnome2', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
+GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'w_krathong', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
+CROPX = {'gr_lift': (.3, .7), 'ad_race': (0, .55)}   # wide new art in a tall old box: keep only this part (post / cabinet)
+ONE = {'rf_open_l', 'rf_open_r'}   # a stray post drawn beside the open gate: keep only the gate
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
     dist = np.abs(a - bg).sum(2); near = (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green
     lab, n = ndimage.label(near); sz = ndimage.sum(near, lab, range(1, n + 1)) if n else []
@@ -53,7 +87,7 @@ def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in t
     elif name in GLOW: gone |= (a[..., 0] - a[..., 1] > 30) & (a[..., 2] - a[..., 1] > -40)   # the lamps' soft glow over the red: pink blend pixels go
     rgba = np.dstack([a, np.where(gone, 0, 255)]).astype(np.uint8)
     op = rgba[..., 3] > 0; lab, n = ndimage.label(ndimage.binary_dilation(op, iterations=4))
-    if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, (np.nonzero(sz >= sz.max() * .12)[0] + 1).tolist()) & op] = 0   # the object (a café set's chairs too), no specks
+    if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, (np.nonzero(sz >= sz.max() * (.6 if name in ONE else .12))[0] + 1).tolist()) & op] = 0   # the object (a café set's chairs too), no specks
     rgba = clean(rgba, bg, rim=1, hole=0); c = Image.fromarray(rgba); return c.crop(c.getbbox())
 J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
 BJ = json.load(open(os.path.join(A, 'benches.json'))); bim = Image.open(os.path.join(A, 'benches.webp')).convert('RGBA')   # 🪑 named benches live in their own small sheet
@@ -62,9 +96,11 @@ for key in sys.argv[1:] or ['A']:
     a = np.asarray(S).astype(int); bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), 0)
     for i, name in enumerate(SETS[key]):
         r, c = divmod(i, nc); p = cut(a[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)], bg, name)
-        if os.path.isdir('/tmp/claude-0'): p.save(f'/tmp/claude-0/s/693433686113/scratchpad/pr_{key}_{i:02d}.png')
+        if name in CROPX: a0, a1 = CROPX[name]; p = p.crop((round(p.width * a0), 0, round(p.width * a1), p.height)); p = p.crop(p.getbbox())
+        if os.environ.get('PROP_DUMP'): p.save(os.path.join(os.environ['PROP_DUMP'], f'pr_{key}_{i:02d}.png'))
         dst = im
         if name in BJ['s']: dst = bim; x, y, w, h = BJ['s'][name][:4]
+        elif not name: continue
         elif name not in J['sprites']: print('no sprite', name); continue
         else: x, y, w, h = J['sprites'][name][:4]
         if name in TILE:   # scale to the box height, repeat, stretch the row to the box width
@@ -76,5 +112,5 @@ for key in sys.argv[1:] or ['A']:
             s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
         dst.paste((0, 0, 0, 0), (x, y, x + w, y + h)); dst.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)
 bim.save(os.path.join(A, 'benches.webp'), 'WEBP', quality=92, method=6)
-im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=92, method=6)
+im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)   # q80 like the other atlas tools (15 Dec)
 print('atlas', im.size)

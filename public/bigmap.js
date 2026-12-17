@@ -4,7 +4,9 @@
 // full-screen map of one outdoor area: a clean, simplified drawing with numbered markers
 // and a legend underneath. Tap a marker or a legend row to get the yellow guide arrow.
 const MAP_COL = { '=': '#5d636d', ',': '#c9c5b5', c: '#c4b494', w: '#5fb4e6', p: '#b48a5c', s: '#ecdcab', f: '#8a6040', B: '#9a8a7a', T: '#6fae5c', '.': '#8cc56f', o: '#8cc56f', m: '#a7d07a', k: '#e0b083', ' ': '#07090c' };
-let mapZoom = 1, mapCur = null, mapMode = 'places';
+let mapZoom = 1, mapCur = null, mapMode = 'places', mapCat = 'all';
+// 🗂️ place groups for the category tabs (building ids); homes, gates and spots count as services
+const MAP_JOB = /^(office|police|hospital|kitchen|rider|school)$/, MAP_SVC = /^(bank|inn|mayorhome|gym1|casino|fortune|condo|arcade|warehouse|clawbooth)$/;
 function zoomMap(z, cx, cy) {
   const box = $('#mapScroll'), old = mapZoom; mapZoom = clamp(z, 1, 5); if (mapZoom === old) return;
   const r = box.getBoundingClientRect(); cx = cx ?? r.width / 2; cy = cy ?? r.height / 2;
@@ -34,7 +36,8 @@ function openMap(mapId, keepScroll) {
   mapCur = mapId;
   const A = AREA[mapId];
   $('#mapView').classList.remove('hidden');
-  $('#mapTabs').innerHTML = G.areas.filter(a => a.kind === 'map' && !a.yard && !a.gyard).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
+  $('#mapTabs').innerHTML = G.areas.filter(a => a.id === mapId).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
+  $('#mapTitle').textContent = `แผนที่${A.name || ''}`;
   $('#mapTabs').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { mapZoom = 1; openMap(b.dataset.map); });
   // the legend sits beside the map on wide screens and in landscape, under it on portrait phones
   const c = $('#bigMap'), W = A.w, H = A.h, land = innerWidth > innerHeight, wide = innerWidth > 820 || land;
@@ -76,7 +79,7 @@ function openMap(mapId, keepScroll) {
     const h = b.house !== undefined ? houseInfo(b) : null;
     places.push({ key: STN('door_' + b.id) ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
       sub: b.house !== undefined ? (mineHouse ? '⭐ บ้านของฉัน' : h.label.replace(/^\S+\s/, '')) : `${isOpen(b.id) ? '🟢 เปิด' : '🔴 ปิด'} ${hoursTxt(b.id).replace('เปิด ', '')}`,
-      x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, kind: b.house !== undefined ? 'home' : 'bld', box: [bx, by, b.w * k, b.h * k] });
+      x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, cat: b.house !== undefined || MAP_SVC.test(b.id) ? 'svc' : MAP_JOB.test(b.id) ? 'job' : 'shop', kind: b.house !== undefined ? 'home' : 'bld', box: [bx, by, b.w * k, b.h * k] });
   }
   for (const s of G.stations) {
     if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft|transit)$/.test(s.type)) continue;
@@ -95,6 +98,9 @@ function openMap(mapId, keepScroll) {
     if (G.ranch && STN('ranch')) pin('ranch', '🐄', 'ฟาร์มปศุสัตว์', 'ไก่ หมู วัว · งานคนเลี้ยงสัตว์', (G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2);
   }
   const staffPl = [];
+  mapMode = mapCat === 'npc' ? 'npc' : 'places';
+  for (const pl of places) pl.cat = pl.cat || 'svc';
+  if (mapCat !== 'all' && mapCat !== 'npc') { const keep = places.filter(pl => pl.cat === mapCat); places.length = 0; places.push(...keep); }
   if (mapMode === 'npc' || mapMode === 'all') {
     for (const p of P.values()) {
       if (!p.npc || !p.name) continue;
@@ -130,18 +136,20 @@ function openMap(mapId, keepScroll) {
     onHere++;
     const col = p.adm ? `hsl(${(performance.now() / 8) % 360},90%,60%)` : COLORS[(p.id * 7 + (p.av || 0)) % COLORS.length];
     dot(x, y, r * .75, '#fff'); dot(x, y, r * .55, col);
-    g.font = `700 ${Math.max(10, Math.round(r * .95))}px 'Mitr',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.font = `700 ${Math.max(10, Math.round(r * .95))}px 'Kodchasan',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
     g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(p.name, x, y - r * .8); g.fillStyle = '#fff'; g.fillText(p.name, x, y - r * .8);
   }
   if (guide) { const hop = guide.player ? null : guide; if (hop && mapOf(hop.area) === mapId) { const q = AREA[hop.area]?.kind === 'room' ? AREA[hop.area].outside : hop, [x, y] = L(q.x, q.y); g.strokeStyle = '#ffc94d'; g.lineWidth = 3; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r * 1.9, 0, 7); g.stroke(); g.setLineDash([]); } }
   // legend
   const here = roomOf(m.x, m.y);
-  const row = pl => `<button data-key="${esc(pl.key)}" class="${pl.hl ? 'hl' : ''}"><i class="k-${pl.kind}">${pl.n}</i><span>${esc(pl.label)}${pl.sub ? `<small>${esc(pl.sub)}</small>` : ''}</span></button>`;
-  const mToggle = `<div class="tabs" style="margin:6px 0">${[['places','📍 สถานที่'],['npc','🧑 จุด NPC'],['all','🗺️ ทั้งหมด']].map(([k,lb]) => `<button type="button" data-mm="${k}" class="${mapMode===k?'primary':''}">${lb}</button>`).join('')}</div>`;
-  const visPl = mapMode === 'npc' ? staffPl : mapMode === 'all' ? [...places, ...staffPl] : places;
-  $('#mapLegend').innerHTML = `<div class="lgHead">⚪ คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'} · 🟢 ผู้เล่นออนไลน์บนแผนที่นี้ ${onHere} คน · แตะชื่อเพื่อนำทาง</div>${mToggle}`
-    + `<div class="lgSec">${mapMode === 'npc' ? '🧑 จุด NPC' : mapMode === 'all' ? '🗺️ สถานที่ & NPC' : '📍 สถานที่'}</div>${visPl.map(row).join('') || '<div class="sub">ไม่มีจุดในแผนที่นี้</div>'}`;
-  $('#mapLegend').querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { mapMode = b.dataset.mm; openMap(mapId, true); });
+  const row = pl => `<button data-key="${esc(pl.key)}" data-q="${esc((pl.label + ' ' + (pl.sub || '')).toLowerCase())}" class="mCard ${pl.hl ? 'hl' : ''}"><i class="k-${pl.kind}">${pl.n}</i><span><b>${esc(pl.label)}</b>${pl.sub ? `<small class="${/^🟢/.test(pl.sub) ? 'on' : /^🔴/.test(pl.sub) ? 'off' : ''}">${esc(pl.sub.replace(/^[🟢🔴]\s*/u, ''))}</small>` : ''}</span><em>👣</em></button>`;
+  $('#mapCats').innerHTML = [['all', 'ทั้งหมด'], ['shop', 'ร้านค้า'], ['job', 'อาชีพ'], ['svc', 'บริการ'], ['npc', 'NPC']].map(([k, lb]) => `<button type="button" data-mc="${k}" class="${mapCat === k ? 'primary' : ''}">${lb}</button>`).join('');
+  $('#mapCats').querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { mapCat = b.dataset.mc; openMap(mapId, true); });
+  const visPl = mapMode === 'npc' ? staffPl : places;
+  $('#mapLegend').innerHTML = `<div class="lgHead"><b>เลือกสถานที่</b><span>แตะเพื่อวิ่งไปอัตโนมัติ</span></div><div class="lgSub">⭕ คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'} · 🟢 ออนไลน์ที่นี่ ${onHere} คน</div>`
+    + `${visPl.map(row).join('') || '<div class="sub">ไม่มีจุดในหมวดนี้</div>'}<div class="sub mNone" hidden>ไม่เจอสถานที่นี้</div>`;
+  const q = $('#mapQ'), doQ = () => { const t = q.value.trim().toLowerCase(); let n = 0; $('#mapLegend').querySelectorAll('.mCard').forEach(b => { const on = !t || b.dataset.q.includes(t); b.hidden = !on; n += on; }); $('#mapLegend .mNone').hidden = n > 0 || !visPl.length; };
+  q.oninput = doQ; if (!keepScroll) q.value = ''; doQ();
   places.length = 0; places.push(...visPl);
   const goMapKey = k => { closeMap(); if (k.startsWith('_npc_')) setGuide({ player: +k.slice(5) }, false, true); else setGuide(k, false, true); };
   $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => goMapKey(b.dataset.key));

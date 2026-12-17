@@ -2,9 +2,23 @@
 // 🍞 toasts and popups (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ------------------------------------------------------------------ toasts and popups
 const recentToasts = new Map();
-function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + msg); toast(msg, icon); }   // keeps what is queued; it shows after this one   // time-critical (fishing cues): skip the newcomer queue
+function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + msg); toast(msg, icon, true, true); }   // keeps what is queued; it shows after this one   // time-critical (fishing cues): skip the newcomer queue
 function toastDrain() { toast.drainT = 0; const n = toast.q.shift(); if (n) toast(...n); if (toast.q.length && !toast.drainT) toast.drainT = setTimeout(toastDrain, Math.max(50, toast.busyUntil - performance.now() + 50)); }
-function toast(msg, icon = '✅', ok = true) {
+// Hold routine updates while browsing the phone. Timed cues and warnings bypass the queue.
+const phoneNotices = new Map();
+let phoneNoticeTimer;
+function drainPhoneNotices() {
+  if (phoneOrigin || phoneNoticeTimer || !phoneNotices.size) return;
+  const [key, show] = phoneNotices.entries().next().value;
+  phoneNotices.delete(key);
+  show();
+  phoneNoticeTimer = setTimeout(() => { phoneNoticeTimer = 0; drainPhoneNotices(); }, 2500);
+}
+function deferPhoneNotice(key, show) {
+  if (phoneNotices.size >= 8 && !phoneNotices.has(key)) phoneNotices.delete(phoneNotices.keys().next().value);
+  phoneNotices.set(key, show);
+}
+function toast(msg, icon = '✅', ok = true, urgent = false) {
   msg = String(tr(msg)).replace(/\s*[·,]?\s*(?:มี)?(?:ความสุข|สุข|Joy|Happiness)\s*\+\s*\d+/g, '').replace(/\s*[·,]?\s*ความสุขเพิ่ม(?:ขึ้น)?/g, '');   // 😊 happiness is off: drop their bits from older messages
   toast.q = toast.q || []; toast.busyUntil = toast.busyUntil || 0;
   // never stack the same message: identical text within 8 s is dropped
@@ -18,11 +32,18 @@ function toast(msg, icon = '✅', ok = true) {
     if (!toast.drainT) toast.drainT = setTimeout(toastDrain, toast.busyUntil - performance.now() + 50);
     return;
   }
+  const DANGER = new RegExp(['หมาป่า', 'ซอมบี้', 'อันตราย', 'ระวัง', 'หนีให้รอด', 'ถูกปล้น', 'โดนจับ', 'werewolf', 'zombie', 'danger', 'careful', 'robbed', 'arrested'].join('|'), 'i');   // danger lines get the red trim
+  const routine = ok && !urgent && !DANGER.test(msg);
+  if (phoneOrigin && routine) {
+    recentToasts.delete(key);
+    return deferPhoneNotice(key, () => toast(msg, icon));
+  }
   const box = $('#notices'), d = document.createElement('div'), life = Math.min(7000, 3200 + msg.length * 45);
   placeNotices();
   toast.busyUntil = performance.now() + Math.min(life, 2400);
-  d.className = 'notice' + (ok ? '' : ' bad'); d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
+  d.className = 'notice' + (ok ? (DANGER.test(msg) ? ' warn' : '') : ' bad'); d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
   d.style.animationDuration = `.25s, ${life}ms`;
+  if (routine) d.classList.add('routine');
   box.prepend(d); while (box.children.length > 2) box.lastChild.remove();
   setTimeout(() => d.remove(), life);
 }
@@ -42,7 +63,7 @@ function drawHeads(X, Y) {
   for (let i = heads.length - 1; i >= 0; i--) if (now - heads[i].t > heads[i].life) heads.splice(i, 1);
   if (!heads.length) return;
   const fs = clamp(Math.round(TS * .26), 12, 15), lh = fs * 1.35, maxW = Math.min(VW - 40, 340);   // same card look as the fishing cue: dark, gold rim
-  ctx.save(); ctx.font = `600 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.font = `600 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let by = (m.ry + (m.oy || 0)) * TS + Y - TS * 2.15 - (m.pose ? 0 : 0);
   const cx = clamp((m.rx + (m.ox || 0)) * TS + X, maxW / 2 + 8, VW - maxW / 2 - 8);
   { let tot = 0; for (const h of heads) tot += wrapText(h.text, maxW - 28).length * lh + 18; by = Math.max(by, 44 + tot); }   // near the top edge: keep the cards below the news ticker

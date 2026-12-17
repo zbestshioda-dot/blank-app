@@ -63,3 +63,52 @@ T('coupleAwards: past week ranked once per couple, top 3, paid once', () => {
   assert.equal(M.coupleAwards(all, 'w2', get).length, 0);
   assert.equal(M.coupleAwards(all, 'w1', get).length, 0);   // the current week is not judged yet
 });
+
+T('family book: both spouses choose independently and see the same three chapters', () => {
+  for (let bits = 0; bits < 64; bits++) {
+    const a = P('first'), b = P('second');
+    M.marry(a, b, 'gold', 5);
+    const results = [];
+    for (let chapter = 0; chapter < 3; chapter++) {
+      const x = bits >> (chapter * 2) & 1, y = bits >> (chapter * 2 + 1) & 1;
+      const msg = { chapter, since: 5, pick: x };
+      assert(M.choosePage(a, b, msg));
+      assert(!M.choosePage(a, b, msg));
+      assert.deepEqual(M.familyBook(a, b), { chapter, results, waiting: true });
+      assert.deepEqual(M.familyBook(b, a), { chapter, results, waiting: false });
+      a.spouse = JSON.parse(JSON.stringify(a.spouse));
+      assert(M.choosePage(b, a, { ...msg, pick: y }));
+      results.push(x + y);
+      assert.deepEqual(M.familyBook(b, a).results, results);
+      assert.deepEqual(M.familyBook(a, b), M.familyBook(b, a));
+    }
+    assert(!M.choosePage(a, b, { chapter: 3, pick: 0, since: 5 }));
+  }
+});
+T('family book: wrong spouse, stale marriage, skipped chapters and bad choices rejected', () => {
+  const a = P('first'), b = P('second'), c = P('third');
+  const msg = { chapter: 0, since: 5, pick: 0 };
+  M.marry(a, b, 'gold', 5);
+  assert(!M.choosePage(a, c, msg));
+  for (const pick of [-1, 2, '1', null, false]) assert(!M.choosePage(a, b, { ...msg, pick }));
+  assert(!M.choosePage(a, b, { ...msg, chapter: 1 }));
+  assert(M.choosePage(a, b, msg));
+  M.divorce(a, b, 6);
+  assert(!M.choosePage(a, b, msg));
+  M.marry(a, c, 'gold', 8);
+  assert(!M.choosePage(a, c, msg));
+  assert.equal(M.familyBook(a, c).chapter, 0);
+});
+
+T('family meals: only visits between current spouses count, reset by Thai date', () => {
+  const a = P('first'), b = P('second');
+  M.marry(a, b, 'gold', 5);
+  const day = '2026-12-14';
+  Object.assign(a, { hdD: day, hdL: ['third'] });
+  assert.deepEqual(M.familyBook(a, b, day).meals, [false, false]);
+  a.hdL.push('second');
+  assert.deepEqual(M.familyBook(b, a, day).meals, [false, true]);
+  Object.assign(b, { hdD: day, hdL: ['first'] });
+  assert.deepEqual(M.familyBook(a, b, day).meals, [true, true]);
+  assert.deepEqual(M.familyBook(a, b, '2026-12-15').meals, [false, false]);
+});

@@ -13,22 +13,22 @@ R = os.path.join(os.path.dirname(__file__), '..'); A = os.path.join(R, 'public',
 J = json.load(open(os.path.join(A, 'atlas.json'))); im = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA')
 
 # ---- ground -------------------------------------------------------------------------------------------
-G = Image.open(os.path.join(R, 'tools', 'sheets', 'ground_cozy.jpg')).convert('RGB')
-CX = [36, 205, 375, 545, 715, 885, 1055, 1225, 1394, 1564]; CW = 148   # 3rd sheet (12 Dec, calm colours for the wood HUD); old one = ground_cozy_v1.jpg
-BY = [43, 429, 815, 1201, 1587, 1973]; RY = [0, 170]; CH = 148
-def cell(band, c, r): x, y = CX[c] + 2, BY[band] + RY[r] + 2; return G.crop((x, y, x + CW, y + CH)).resize((96, 96), Image.LANCZOS)
+import sys; sys.path.insert(0, os.path.dirname(__file__)); from ground_sheet import cell   # 4th sheet (15 Dec, warm pastel painted); older ones in git history
 def wrap(t):   # seamless at a 96px period: edges come from the half-shifted copy, the middle stays the painting
     a = np.asarray(t).astype(float); b = np.roll(np.roll(a, 48, 0), 48, 1)
     r = np.minimum(np.arange(96), 95 - np.arange(96)) / 47.5; m = np.clip(np.minimum.outer(r, r) * 1.6, 0, 1)[..., None]
     return Image.fromarray((a * m + b * (1 - m)).astype('uint8')).convert('RGBA')
-TEX = {'g_grass': (0, 0, 0), 'g_grass3': (0, 2, 0), 'g_grass_dots': (0, 1, 1), 'g_grass_flowers': (0, 3, 1),
-       'g_cobble': (2, 0, 0), 'g_terracotta': (2, 3, 0), 'g_sidewalk': (2, 2, 0), 'g_planks': (3, 0, 0), 'g_water': (5, 0, 0), 'g_dirt': (1, 1, 0), 'g_cliff': (4, 2, 0), 'g_sand': (1, 0, 1)}
+TEX = {'g_grass': (0, 0, 0), 'g_grass3': (0, 5, 0), 'g_grass_dots': (0, 1, 0), 'g_grass_flowers': (0, 2, 1),
+       'g_cobble': (2, 0, 0), 'g_terracotta': (2, 3, 0), 'g_sidewalk': (2, 2, 0), 'g_planks': (3, 0, 0), 'g_water': (5, 0, 0), 'g_dirt': (1, 2, 1), 'g_cliff': (4, 1, 0), 'g_sand': (1, 7, 0),
+       'g_asphalt': (2, 1, 1)}   # road: the sheet has no asphalt, so soft grey flagstones (darkened below)
 if 'g_water' not in J['sprites']:   # new: a strip under the atlas
     H = im.height; big = Image.new('RGBA', (im.width, H + 98)); big.paste(im, (0, 0)); im = big; J['sprites']['g_water'] = [0, H + 1, 96, 96]
 if 'g_dirt' not in J['sprites']: J['sprites']['g_dirt'] = [98, J['sprites']['g_water'][1], 96, 96]   # 🟫 park paths + the ranch's pig yard, next to water in the strip
 if 'g_cliff' not in J['sprites']: J['sprites']['g_cliff'] = [196, J['sprites']['g_water'][1], 96, 96]   # 🪨 past the map's edge
 for k, (b, c, r) in TEX.items():
-    x, y, w, h = J['sprites'][k]; im.paste(wrap(cell(b, c, r)).resize((w, h), Image.LANCZOS), (x, y))
+    t = cell(b, c, r)
+    if k == 'g_asphalt': t = Image.eval(t, lambda v: int(v * .74))   # darker than pavements so the road reads
+    x, y, w, h = J['sprites'][k]; im.paste(wrap(t).resize((w, h), Image.LANCZOS), (x, y))
 
 # ---- plants -------------------------------------------------------------------------------------------
 T = Image.open(os.path.join(R, 'tools', 'sheets', 'trees_cozy2.jpg')).convert('RGB')
@@ -62,6 +62,6 @@ for name, k in USE.items():
     p = cache.setdefault(k, piece(k)); x, y, w, h = J['sprites'][name]
     s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
     im.paste((0, 0, 0, 0), (x, y, x + w, y + h)); im.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)
-im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=92, method=6)
+im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)   # q80 like build_atlas.py (15 Dec)
 J['size'] = [im.width, im.height]; json.dump(J, open(os.path.join(A, 'atlas.json'), 'w'), separators=(',', ':'))
 print('atlas', im.size)

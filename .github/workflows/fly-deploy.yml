@@ -8,7 +8,21 @@ on:
   workflow_dispatch:
 concurrency: fly-deploy
 jobs:
+  # 🧪 the whole test suite must pass before anything goes live (a failing test reached players on 17 Dec).
+  # No secrets here: tests use a scratch DATA_DIR only. The slow payment test (npm run test:pay) stays manual.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.21.1'   # same as the Dockerfile
+          cache: npm
+      - run: npm ci
+      - run: npm test
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
@@ -24,23 +38,13 @@ jobs:
         if: steps.tok.outputs.ok
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1   # 1.6, pinned: this step sees FLY_API_TOKEN
         if: steps.tok.outputs.ok
-      - name: Remove the unused lifetown_data volume (players are in Postgres)
+      - name: Verify existing single game machine and player volume
         if: steps.tok.outputs.ok
         run: |
-          set -e
-          for row in $(flyctl volumes list --json | jq -r '.[] | select(.name=="lifetown_data") | "\(.id),\(.attached_machine_id // "")"'); do
-            vol=${row%,*}; m=${row#*,}
-            if [ -n "$m" ]; then flyctl machine stop "$m"; flyctl machine destroy "$m" --force; fi   # stop first so the game saves
-            flyctl volumes destroy "$vol" --yes
-          done
-      - name: Players live on the data volume (once) - create it, replace the machine that has none
-        if: steps.tok.outputs.ok
-        run: |
-          set -e
-          if [ "$(flyctl volumes list --json | jq '[.[] | select(.name=="data")] | length')" = "0" ]; then flyctl volumes create data --size 1 --region sin --yes; fi
-          for m in $(flyctl machines list --json | jq -r '.[] | select(((.config.mounts // []) | length) == 0) | .id'); do
-            flyctl machine stop "$m"; flyctl machine destroy "$m" --force   # stop first so the game saves to Postgres; the new machine copies it onto the volume
-          done
+          set -euo pipefail
+          machine=$(flyctl machines list --json | jq -er 'if length == 1 then .[0].id else error("Expected one game machine") end')
+          flyctl volumes list --json | jq -e --arg machine "$machine" '
+            map(select(.name == "data")) | length == 1 and .[0].attached_machine_id == $machine'
       - name: Bug report API token (repo secret BUG_TOKEN, optional)
         if: steps.tok.outputs.ok && env.BUG_TOKEN != ''
         run: flyctl secrets set BUG_TOKEN="$BUG_TOKEN" --stage
@@ -52,4 +56,4 @@ jobs:
         # One machine only: the town lives in one server's memory, a second machine would split players into two towns.
         run: |
           flyctl deploy --remote-only --yes --ha=false
-          flyctl scale count 1 --yes
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 5 --max-time 20 https://newlifetownth.fly.dev/healthz | grep -Fx ok

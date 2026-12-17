@@ -19,7 +19,7 @@ function vipCard(g, x, y, w, fs, lv, glow) {   // glow = ✨ topped up this mont
   if (glow) { const sh = g.createLinearGradient(x, t, x + w, t + h); sh.addColorStop(.35, 'rgba(255,255,255,0)'); sh.addColorStop(.5, 'rgba(255,255,255,.75)'); sh.addColorStop(.65, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fill(); }
   g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1; g.stroke();
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 1, t + h * .14, w - 2, h * .14);   // magnetic stripe
-  g.font = `900 ${Math.round(fs * .82)}px 'Mitr','Noto Sans Thai',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `900 ${Math.round(fs * .82)}px 'Kodchasan','Noto Sans Thai',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = Math.max(2, fs * .2); g.strokeStyle = 'rgba(40,24,8,.85)'; g.strokeText(String(lv), x + w / 2, t + h * .6); g.fillStyle = '#fff'; g.fillText(String(lv), x + w / 2, t + h * .6);
   if (glow) { g.font = `${Math.round(fs * .6)}px sans-serif`; g.fillText('✨', x + w - fs * .05, t + fs * .05); }
   g.restore();
@@ -44,7 +44,7 @@ function sign(text, x, y, o = {}) {
   const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
-    const font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
+    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
     const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9;
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
     const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
@@ -65,9 +65,13 @@ let STN_M = null;   // id -> station (a find over ~1,000 stations was run severa
 const STN = id => { if (id === 'water') return waterNear; if (STN_M?.src !== G.stations) { STN_M = new Map(G.stations.map(s => [s.id, s])); STN_M.src = G.stations; } return STN_M.get(id); };
 let atlas = null, atlasImg = null;
 let PET_AT = null, petImg = null;
+// 🐾 the sheet is 6976 px tall: past a phone GPU's 4096 px limit every pet draw took the slow path (≈40% CPU near the market reindeer).
+// It is cut into pieces of PET_RW rows once loaded; petDraw picks the piece (rows never cross a cut)
+let PET_RW = 48;
+function petDraw(g, sx, sy, sw, sh, dx, dy, dw, dh) { const H = PET_RW * PET_AT.cell, i = Math.floor(sy / H); g.drawImage(petImg[i], sx, sy - i * H, sw, sh, dx, dy, dw, dh); }
 fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
 // 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login
-let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAsked = true; const im = new Image(); im.onload = () => { petImg = im; }; im.onerror = () => { petAsked = false; }; im.src = 'assets/pets.webp?v=8'; } return petImg; };
+let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAsked = true; const im = new Image(); im.onload = () => { const C = PET_AT?.cell || 64, H = PET_RW * C, n = Math.ceil(im.height / H); Promise.all([...Array(n)].map((_, i) => createImageBitmap(im, 0, i * H, im.width, Math.min(H, im.height - i * H)))).then(b => { petImg = b; }, () => { petImg = [im]; PET_RW = 1e9; }); }; im.onerror = () => { petAsked = false; }; im.src = 'assets/pets.webp?v=9'; } return petImg; };
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
@@ -84,16 +88,27 @@ setInterval(() => bldT++, 1000);
 function bldPump() {
   while (bldBusy < 4 && BLDQ.length) {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
-    bldBusy++; const done = ok => { bldBusy--; if (ok) e.ok = true; else e.bad = true; bldPump(); };
+    // A fast ride can leave a backlog of sprites no longer in view.
+    if (bldT - e.used > 1) { BLDI.delete(e.n); continue; }
+    bldBusy++;
+    const done = ok => {
+      e.img.onload = e.img.onerror = null;   // eviction clears src and can fire another error
+      bldBusy--;
+      if (ok) e.ok = true; else e.bad = true;
+      bldPump();
+    };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
     e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=${AV}`;
   }
 }
 function bldImg(name) {
   let e = BLDI.get(name);
-  if (!e) { e = { n: name, img: new Image(), ok: false, used: 0 }; BLDI.set(name, e); BLDQ.push(name); bldPump(); }
-  e.used = bldT; return e.ok ? e.img : null;
+  if (!e) { e = { n: name, img: new Image(), ok: false, used: bldT }; BLDI.set(name, e); BLDQ.push(name); bldPump(); }
+  e.used = bldT; if (!e.ok) return null;
+  if (!e.shown) { const n = performance.now(); if (n - bldShowT < 90) return null; bldShowT = n; e.shown = true; }   // first draw uploads the big picture to the GPU: one new one per ~90 ms (riding fast brought several in one frame: 400 ms hitches on old phones), the half atlas stands in meanwhile
+  return e.img;
 }
+let bldShowT = 0;
 if (HALF_ATLAS) setInterval(() => { for (const [k, e] of BLDI) if (bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh) {
@@ -101,7 +116,7 @@ function aDraw(name, s, dx, dy, dw, dh) {
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // 📱 with the half atlas, the ground/floor textures come from a small full-size sheet so lawns and floors stay sharp
-if (HALF_ATLAS) fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; gCache.clear(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+if (HALF_ATLAS) fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; clearGroundCache(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV; }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
@@ -270,6 +285,7 @@ function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, 
   const g = gAhead, mx = cx0 + cx1 - g.x, my = cy0 + cy1 - g.y; g.x = cx0 + cx1; g.y = cy0 + cy1;
   if (mx || my) { g.dx = Math.sign(mx); g.dy = Math.sign(my); }   // which way the view last moved (in pieces)
   gNeed = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 2;
+  trimGroundCache();   // retire one extra piece per frame after the viewport shrinks
   if (gBuilt || (!g.dx && !g.dy)) return;
   const tryAt = (cx, cy) => {   // (pieces past the map's edge too: they carry its land on)
    
@@ -279,9 +295,22 @@ function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, 
   if (g.dy) for (let cx = cx0; cx <= cx1; cx++) if (tryAt(cx, ay)) return;
 }
 const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2, 0, 0.55);
-function sunKey(A) { if (NOFX) return '';   // 🚫 no baked sun shadows: the ground was redrawn every game hour (lag)
+function sunKey(A) { if (NOFX || HALF_ATLAS) return '';   // 📱 phones (16 Dec): no baked sun shadows either: every game hour each piece on screen was baked again (stutter every minute)
+    // 🚫 no baked sun shadows: the ground was redrawn every game hour (lag)
   const h = Math.round(hourNow()); return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
 const gFree = o => { if (o.close) o.close(); else o.width = o.height = 0; };
+function clearGroundCache() {
+  for (const image of gCache.values()) gFree(image);
+  gCache.clear();
+  gLast.clear();
+}
+function trimGroundCache() {
+  if (gCache.size <= Math.max(IOS ? 24 : 28, gNeed)) return;
+  const key = gCache.keys().next().value;
+  gFree(gCache.get(key));
+  gCache.delete(key);
+  gLast.delete(key.slice(0, key.lastIndexOf('|')));
+}
 function groundChunk(A, cx, cy) {
   const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
   if (c) { gCache.delete(key); gCache.set(key, c); return c; }
@@ -303,16 +332,14 @@ function groundChunk(A, cx, cy) {
     let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
     if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
-    if (!SNOW) sandPass(A, tx0, ty0, c);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) groundDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
     if (A.kind !== 'room') for (let ty = Math.max(ty0, A.y) - 1; ty <= ty1; ty++) for (let tx = Math.max(tx0, A.x) - 1; tx <= tx1; tx++) bigDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);   // 🪵 (ground.js) one square past the piece: an item cut by its edge carries on
-    coastPass(A, tx0, ty0, c);
-  } finally { ctx = mainCtx; }
+  } finally { ctx = mainCtx; }   // no curved blending round ponds, beaches and paths (user-set 17 Dec): sandPass/coastPass in ground.js stay unused
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
   if (oc) { gCache.delete(old); gFree(oc); }
   gLast.set(cell, key);
-  gCache.set(key, c); if (gCache.size > Math.max(IOS ? 24 : 28, gNeed)) { const k0 = gCache.keys().next().value, o = gCache.get(k0); gCache.delete(k0); gFree(o); }   // (shrinking frees the pixels right away on iOS)
+  gCache.set(key, c); trimGroundCache();
   // ⚡ hand the finished piece to the GPU once (ImageBitmap): a phone kept many canvases in slow memory and re-sent them every frame (ground 19 ms, 13 Dec)
   if (window.createImageBitmap) createImageBitmap(c).then(b => { if (gCache.get(key) === c) { gCache.set(key, b); c.width = c.height = 0; } else b.close(); }).catch(() => { });
   return c;
@@ -375,7 +402,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case ',': {
       tex('g_sidewalk', tx, ty, px, py);
       const hz = tileAt(tx - 1, ty) === '=' && tileAt(tx + 1, ty) === '=', vt = tileAt(tx, ty - 1) === '=' && tileAt(tx, ty + 1) === '=';
-      if (hz || vt) { if (!tex('g_asphalt', tx, ty, px, py)) { ctx.fillStyle = '#41464e'; ctx.fillRect(px, py, S, S); } ctx.fillStyle = '#eef0f2'; for (let i = 0; i < 4; i++) hz ? ctx.fillRect(px + 2, py + i * TS / 4 + 2, TS - 4, TS / 8) : ctx.fillRect(px + i * TS / 4 + 2, py + 2, TS / 8, TS - 4); }
+      if (hz || vt) { if (!tex('g_asphalt', tx, ty, px, py)) { ctx.fillStyle = '#41464e'; ctx.fillRect(px, py, S, S); } }   // a pavement square between two roads is plain road: no zebra stripes (user 17 Dec)
       return;
     }
     case '=': {
@@ -383,11 +410,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
       const v = hash(tx, ty); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(px + v * TS * .7, py + (1 - v) * TS * .7, 3, 3);
       const zc = zebraAt(tx, ty);
       if (zc) { ctx.fillStyle = 'rgba(240,242,244,.92)'; for (let i = 0; i < 3; i++) zc === 'v' ? ctx.fillRect(px + (i + .2) * TS / 3, py + 1, TS / 6, TS - 2) : ctx.fillRect(px + 1, py + (i + .2) * TS / 3, TS - 2, TS / 6); return; }
-      ctx.fillStyle = '#f2d25c';
-      const up = tileAt(tx, ty - 1) === '=', dn = tileAt(tx, ty + 1) === '=', left = tileAt(tx - 1, ty) === '=', right = tileAt(tx + 1, ty) === '=';
-      if (up && !dn && left && right && tx % 2 === 0 && tileAt(tx, ty - 2) !== '=') ctx.fillRect(px + TS * .15, py - 2, TS * .7, 4);
-      if (left && !right && up && dn && ty % 2 === 0 && tileAt(tx - 2, ty) !== '=') ctx.fillRect(px - 2, py + TS * .15, 4, TS * .7);
-      return;
+      return;   // no yellow lane lines (user-set 17 Dec)
     }
     case 'w': {
       // deeper (darker) the further from land

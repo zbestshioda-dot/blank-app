@@ -5,7 +5,9 @@ const keys = {};
 let joy = null;
 // 🕹️ fixed joystick (setting, on by default): the stick stays at the bottom-left; only a touch on it moves you
 let JOYFIX = true; try { const v = localStorage.getItem('lt_joyfix'); if (v !== null) JOYFIX = v === '1'; } catch { }
-const JOY_R = 50;
+// 📐 the stick's size follows the screen (--ui-joy in style.css): the drag reach and the touch circle follow its real size (120 px = 50 reach, as before)
+const joySize = () => { const st = $('#stick'); return (st && parseFloat(getComputedStyle(st).width)) || 120; };
+const joyR = () => joySize() * .42;
 function joyHome() { const st = $('#stick'); if (!st) return null; const r = st.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
 function joyFixShow() { const st = $('#stick'); if (!st) return; const on = JOYFIX && TOUCH_UI && !!G; document.body.classList.toggle('joyfix', on); st.style.left = st.style.top = ''; st.style.display = on ? 'block' : 'none'; st.firstElementChild.style.transform = ''; }
 // letter keys by their position, so WASD / E / space work with a Thai keyboard layout too
@@ -38,16 +40,17 @@ document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test
 document.addEventListener('focusout', keysUp);
 
 const cv = $('#cv'), mainCtx = cv.getContext('2d'); let ctx = mainCtx;   // ctx is swapped to an offscreen canvas while ground chunks are baked
-// 🔤 bitmap text: every canvas text uses Itim (the UI font), and on the town canvas each text is turned into a picture once
+// 🔤 bitmap text: every canvas text uses Kodchasan (the UI font), and on the town canvas each text is turned into a picture once
 // and reused (same look on every phone, cheaper than drawing letters every frame). Emoji keep their own font.
 const TXT = new Map(), TXT_SEEN = new Map();
 (() => {
   const P = CanvasRenderingContext2D.prototype, fd = Object.getOwnPropertyDescriptor(P, 'font'), fm = new Map();
   Object.defineProperty(P, 'font', { configurable: true, get: fd.get, set(v) {
-    let f = fm.get(v); if (f === undefined) { f = /sans-serif|monospace/.test(v) && !/Emoji|ItimUI/.test(v) ? String(v).replace(/(\d(?:\.\d+)?px\s+)/, "$1'ItimUI',") : v; if (fm.size < 500) fm.set(v, f); }
-    fd.set.call(this, f);
+    let f = fm.get(v); if (f === undefined) { f = /sans-serif|monospace/.test(v) && !/Emoji|Kodchasan|Silkscreen/.test(v) ? String(v).replace(/(\d(?:\.\d+)?px\s+)/, "$1'Kodchasan',") : v; if (fm.size < 500) fm.set(v, f); }
+    if (f === this._lfIn && fd.get.call(this) === this._lfOut) return;   // same font as now: skip the native setter (it re-parses the font every time, ~10% of a frame)
+    fd.set.call(this, f); this._lfIn = f; this._lfOut = fd.get.call(this);
   } });
-  try { document.fonts.load("16px 'ItimUI'", 'กa').then(() => TXT.clear()); document.fonts.addEventListener('loadingdone', () => TXT.clear()); } catch { }
+  try { Promise.all([document.fonts.load("500 16px 'Kodchasan'", 'กa'), document.fonts.load("600 16px 'Kodchasan'", 'กa')]).then(() => TXT.clear()); document.fonts.addEventListener('loadingdone', () => TXT.clear()); } catch { }
   const nFill = P.fillText, nStroke = P.strokeText, tmp = document.createElement('canvas').getContext('2d');
   const draw = (c, stroke, s, x, y, mw) => {
     const st = stroke ? c.strokeStyle : c.fillStyle;
@@ -119,7 +122,7 @@ function resize() {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cvNew = true; }
   TS = Math.round(clamp(Math.min(VW, VH) / 9.5, 34, 54) * zoomMul);   // whole pixels: tile seams stay put while scrolling
 }
-addEventListener('resize', () => { const fold = Math.abs(innerWidth - VW) > 80; resize(); if (fold) gfxRecover(); }); resize();   // 📱 folding / unfolding a phone can wipe cached pictures (names, minimap): redraw them
+addEventListener('resize', () => { const fold = Math.abs(innerWidth - VW) > 80; if (joy && (Math.abs(innerWidth - VW) > 40 || Math.abs(innerHeight - VH) > 160)) joyEnd(); resize(); if (fold) gfxRecover(); }); resize();   // 📱 folding / unfolding a phone can wipe cached pictures (names, minimap): redraw them
 cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); zoomMul = clamp(zoomMul * (e.deltaY < 0 ? 1.1 : 1 / 1.1), .7, 1.6); try { localStorage.setItem('lt_zoom', zoomMul.toFixed(2)); } catch { } resize(); }, { passive: false });
 
 let down = null, mouseHold = null, lastPtrMouse = false;
@@ -129,8 +132,8 @@ cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
   if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !joy) {
-    if (JOYFIX) { const h = joyHome(); if (h && Math.hypot(e.clientX - h[0], e.clientY - h[1]) < JOY_R * 1.8) { joy = { id: e.pointerId, ox: h[0], oy: h[1], dx: 0, dy: 0, fix: 1 }; down.moved = true; joyMove(e); } }
-    else joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0 };
+    if (JOYFIX) { const h = joyHome(); if (h && Math.hypot(e.clientX - h[0], e.clientY - h[1]) < joyR() * 1.8) { joy = { id: e.pointerId, ox: h[0], oy: h[1], dx: 0, dy: 0, fix: 1, r: joyR() }; down.moved = true; joyMove(e); } }
+    else joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0, r: joyR() };
   }
   else if (e.button === 0) mouseHold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
 });
@@ -158,7 +161,7 @@ const fDragEnd = e => {
   const d = fDrag; fDrag = null; e.stopImmediatePropagation();
   const tb = $('#decoTray:not(.hidden) .dtSt')?.getBoundingClientRect();
   if (d.moved && placing && !placing.brush && tb && e.clientY >= tb.top - 10 && e.clientX >= tb.left - 10 && e.clientX <= tb.right + 10) return $('#plStore')?.click();   // dropped on 📦: put away
-  if (d.moved && placing && !placing.brush && !d.tray && (d.drop || !placeBad())) $('#plOk')?.click();   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
+  if (placing && !placing.brush) { placing.set = true; decoBtns(); }   // dragged or tapped: it stands there solid, ✓ ✕ 🔄 on it (user 14 Dec)   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
 };
 cv.addEventListener('pointerup', fDragEnd, true); cv.addEventListener('pointercancel', fDragEnd, true);
 cv.addEventListener('pointermove', e => {
@@ -169,12 +172,12 @@ cv.addEventListener('pointermove', e => {
 let nbMoved = false;
 function joyMove(e) {
   if (!nbMoved) { nbMoved = true; $('#stick')?.classList.remove('nbHint'); }
-  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), max = JOY_R;
+  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), max = joy.r || 50;
   if (d > max) { if (!joy.fix) { joy.ox += dx - dx / d * max; joy.oy += dy - dy / d * max; } dx = dx / d * max; dy = dy / d * max; }   // a fixed stick never drifts after your finger
   joy.dx = dx / max; joy.dy = dy / max;
   const st = $('#stick');
   if (joy.fix) st.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`;
-  else if (down?.moved) { st.style.display = 'block'; st.style.left = (joy.ox - 60) + 'px'; st.style.top = (joy.oy - 60) + 'px'; st.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; }
+  else if (down?.moved) { st.style.display = 'block'; const hw = joySize() / 2; st.style.left = (joy.ox - hw) + 'px'; st.style.top = (joy.oy - hw) + 'px'; st.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; }
 }
 const joyEnd = () => { joy = null; if (JOYFIX && TOUCH_UI) joyFixShow(); else $('#stick').style.display = 'none'; };
 const endPtr = e => {

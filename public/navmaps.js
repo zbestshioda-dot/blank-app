@@ -13,7 +13,8 @@ function targetOf(key) {
 const CAREER_TARGET = { bartender: 'bar', monk: 'wat_pray', cashier: 'cstore', police: 'police', beggar: 'square', none: 'staff_fishing', office: 'office', farmer: 'coop', merchant: 'warehouse', doctor: 'hospital', rider: 'rider' };
 // 🙋 tap your own character (user-set 12 Dec, replaces the 💼 back-to-work button): walk to work, or to the nearest 🏍️ win / 🚌 bus stop to ride home
 function selfMenu() {
-  const work = () => setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true);
+  const c = me?.career, wk = CAREER_TARGET[c] || STAFF.find(x => x.career === c && !x.keeper)?.st || 'office';   // other jobs: their boss NPC (a teacher was sent to the office)
+  const work = () => setGuide(wk, false, true);
   const home = () => {
     const m = P.get(myId); if (!m) return; const A = areaOf(m.x, m.y), here = A ? mapOf(A.id) : 'town', from = A?.kind === 'room' && A.doorPt ? A.doorPt : m;
     const all = (G.stations || []).filter(s => s.type === 'transit'), same = all.filter(s => mapOf(s.area) === here), L = same.length ? same : all.filter(s => s.area === 'town');
@@ -22,7 +23,7 @@ function selfMenu() {
   };
   // 🪵 a small wood board over the town with two big picture buttons (user ask 12 Dec): where each one takes you is written under it
   $('#selfMenu')?.remove();
-  const wk = me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', wl = targetOf(wk)?.label || '';
+  const wl = targetOf(wk)?.label || '';
   const d = document.createElement('div'); d.id = 'selfMenu';
   d.innerHTML = `<b><img src="assets/hud/where.webp?v=d1" alt="">จะไปไหนดี?</b><div><button type="button" data-a="w"><span style="--ic:url(assets/hud/work.webp?v=d1)"></span><strong>กลับไปทำงาน</strong>${wl ? `<small>${esc(wl)}</small>` : ''}</button><button type="button" data-a="h"><span style="--ic:url(assets/hud/home.webp?v=d1)"></span><strong>กลับบ้าน</strong><small>วิน / ป้ายรถเมล์ใกล้สุด</small></button></div><button type="button" class="smX" aria-label="ปิด"></button>`;
   const close = () => { d.remove(); removeEventListener('pointerdown', out, true); }, out = e => { if (!d.contains(e.target)) close(); };

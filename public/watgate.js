@@ -2,7 +2,7 @@
 // ⛩️ temple gate in town (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // the way in from town: a small Thai arch at the end of the south-west lane
 let GATE_IMG = null;   // the arch alone (assets/watgate.webp, cut from temple.webp): seen from town, so it must not pull in the 23 MB temple sheet
-function gateImg() { if (!GATE_IMG) { GATE_IMG = new Image(); GATE_IMG.src = 'assets/watgate.webp?v=3'; } return GATE_IMG.complete && GATE_IMG.naturalWidth ? GATE_IMG : null; }
+function gateImg() { if (!GATE_IMG) { GATE_IMG = new Image(); GATE_IMG.src = 'assets/watgate.webp?v=4'; } return GATE_IMG.complete && GATE_IMG.naturalWidth ? GATE_IMG : null; }
 function drawWatTownGate(e, X, Y) {
   const s = e.s, F = s.facade;
   const GI = gateImg();
@@ -14,7 +14,7 @@ function drawWatTownGate(e, X, Y) {
   const u = TS, gx = s.x * u + X, gy = (s.y + .9) * u + Y;
   for (const dy of [-1.3, 1.3]) { ctx.fillStyle = WAT.white; ctx.fillRect(gx - u * .25, gy + dy * u - u * 2.6, u * .5, u * 2.6); ctx.fillStyle = WAT.gold; ctx.fillRect(gx - u * .3, gy + dy * u - u * 2.75, u * .6, u * .2); }
   thaiRoof(gx, gy - u * 3.6, u * 1.9, u * 1.8, 2);
-  ctx.fillStyle = WAT.gold; ctx.fillRect(gx - u * 1.1, gy - u * 3.5, u * 2.2, u * .55); ctx.fillStyle = WAT.red2; ctx.font = `700 ${Math.round(u * .36)}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🛕 วัด', gx, gy - u * 3.22);
+  ctx.fillStyle = WAT.gold; ctx.fillRect(gx - u * 1.1, gy - u * 3.5, u * 2.2, u * .55); ctx.fillStyle = WAT.red2; ctx.font = `700 ${Math.round(u * .36)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🛕 วัด', gx, gy - u * 3.22);
 }
 // the arch over the way in (town side and park side), with the park's name on its board
 function drawParkGate(x, y, X, Y, town) {
@@ -22,13 +22,13 @@ function drawParkGate(x, y, X, Y, town) {
   if (sp && atlasImg) {                              // the big painted entrance by the south avenue (seen from town)
     const W = 7.2, w = W * TS, h = w * sp[3] / sp[2], px = x * TS + X, py = (y + .8) * TS + Y;
     aDraw('b_parkgate', sp, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
-    ctx.font = `700 ${Math.round(TS * .5)}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b4467a';
+    ctx.font = `700 ${Math.round(TS * .5)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b4467a';
     ctx.fillText('🎡 สวนสนุก', px, py - h * (1 - .256)); return;
   }
   if (!RIDE_IMG()) return;
   const W = 4.4, H = rH('park_gate', W), px = x * TS + X, py = y * TS + Y;
   rdraw('park_gate', px, py, W);
-  const fs = Math.round(TS * .42); ctx.font = `700 ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fs = Math.round(TS * .42); ctx.font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#b4467a'; ctx.fillText('🎡 สวนสนุก', px, py - H * TS * (1 - .205));
 }
 function drawRideThing(s, X, Y, t) {

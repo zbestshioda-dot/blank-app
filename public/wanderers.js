@@ -41,13 +41,13 @@ function drawLotto(X, Y, t) {
   const row = [0, 2, 1, 2][s.f], still = s.wait > 0 || s.near, col = still ? (row === 0 && s.near ? 1 : 0) : row === 0 ? [0, 2][Math.floor(s.walk / 2) % 2] : [0, 1, 2, 1][Math.floor(s.walk) % 4];
   ctx.save(); ctx.translate(px, py); if (s.f === 3) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = false;
   ctx.drawImage(LTS_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.restore();
-  const nm = '🎫 คนขายลอตเตอรี่', fs = Math.max(10, Math.round(u * .26)); ctx.font = `bold ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const nm = '🎫 คนขายลอตเตอรี่', fs = Math.max(10, Math.round(u * .26)); ctx.font = `bold ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const nw = textW(nm) + 14, ny = py - h - fs * .2; ctx.fillStyle = 'rgba(40,30,10,.78)'; ctx.beginPath(); ctx.roundRect(px - nw / 2, ny - fs * .75, nw, fs * 1.5, fs * .75); ctx.fill(); ctx.fillStyle = '#ffe27a'; ctx.fillText(nm, px, ny + 1);
   if (s.say && performance.now() / 1000 < s.st) chatOnly({ bubble: s.say, bt: performance.now() + 1 }, px, py - h - u * .55, t);
 }
 // 👻 wandering ghosts (the server only sends them to a brahmin or a shaman): a floating sheet that drifts round its spot
 let GHOSTS = [];
-const GHOST_IMG = new Image(); GHOST_IMG.src = 'assets/ghost_w.png?v=1';
+const GHOST_IMG = new Image(); GHOST_IMG.src = 'assets/ghost_w.webp?v=1';
 function drawGhostW(g, X, Y, t) {
   const u = TS, k = g.id * 1.7, ox = Math.sin(t / 1900 + k) * .6, oy = Math.cos(t / 2300 + k) * .3, px = (g.x + ox) * u + X, py = (g.y + oy) * u + Y - u * (.25 + Math.sin(t / 400 + k) * .08), w = u * .7, h = u * .95;
   if (GHOST_IMG.complete && GHOST_IMG.naturalWidth) {   // the painted ghost: 3 floating frames (ping-pong)

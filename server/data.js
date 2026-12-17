@@ -1544,7 +1544,7 @@ const gameRate = h => { const c = clkAt(Date.now())[0]; return (h >= c.dawn && h
 // drifting fair value, with trend regimes and the odd news shock. One candle every 30 real seconds; vol = typical move per candle.
 const STOCKS = [
   { id: 'TTECH', name: 'ไทยเทค', icon: '🏢', base: 120, vol: 0.006, desc: 'บริษัทไอทีที่พนักงานในเมืองทำงานอยู่' },
-  { id: 'LTB', name: 'ธนาคารไลฟ์ทาวน์', icon: '🏦', base: 85, vol: 0.003, desc: 'หุ้นปันผลมั่นคง ขึ้นลงช้า' },
+  { id: 'LTB', name: 'ธนาคารไลฟ์ทาวน์', icon: '🏦', base: 85, vol: 0.003, desc: 'การ์ดบริษัทโบนัสการ์ดมั่นคง ขึ้นลงช้า' },
   { id: 'FARM', name: 'สหกรณ์การเกษตร', icon: '🌾', base: 42, vol: 0.005, desc: 'ราคาพุ่งช่วงภัยแล้ง', ev: { drought: 0.004, rain: -0.002 } },
   { id: 'SEAFD', name: 'ประมงทองคำ', icon: '🐟', base: 28, vol: 0.006, desc: 'ธุรกิจปลาและอาหารทะเล' },
   { id: 'RIDE', name: 'ส่งไวเดลิเวอรี่', icon: '🛵', base: 65, vol: 0.008, desc: 'ขึ้นแรงช่วงเทศกาลและคนหิว', ev: { festival: 0.004, hungry: 0.004 } },
@@ -1564,7 +1564,7 @@ const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25
 // doctors are paid for every game hour they spend inside the hospital during their shift
 const DOCTOR = { start: 8, end: 20, wage: [88, 98, 110, 125, 140, 158, 178] };   // (old shift pay, kept for reference)
 // ICU cases: pay per case by level, x (0.6 + 0.6 * score); a new case is ready this long after the last one
-const ICU = { pay: [55, 60, 65, 70, 76, 83, 90], next: 45000, energy: 6,
+const ICU = { pay: [55, 60, 65, 70, 76, 83, 90], next: 45000, energy: 12,   // 17 Dec: 6 -> 12 (regen while walking covered it: doctors chained cases for free)
   cpr: { n: 20, bpm: [100, 110, 120] }, surgery: { steps: 5 },
   patients: ['คุณสมชาย (หัวใจหยุดเต้น)', 'ป้าบุญมี (หมดสติกลางตลาด)', 'น้องปิ่น (อุบัติเหตุจักรยาน)', 'ลุงเหม (ไส้ติ่งแตก)', 'พี่ก้อง (ถูกรถชน)', 'คุณยายทองคำ (หัวใจวาย)', 'หนุ่มนักวิ่ง (ล้มหมดสติ)', 'ช่างไฟ (ไฟดูด)'] };   // above office: needs a degree + licence
 // lost-dog cases for police: find the dog before the time runs out; pay = base + perMin x the minutes the search took (x a speed bonus when found early)
@@ -1585,7 +1585,8 @@ const JOBGAMES = {   // 3 Dec balance: career games ~18–20 LC per ⚡ at Lv1 (
   cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 15, min: 20, max: 10, per: 7.5, rate: .4, dayCap: 4000 },
   type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 20, min: 10, max: 12, per: 6.6, rate: .5, dayCap: 4000 },   // capped: with no cap office paid ~33k/day vs ~1.4k for police (29 Nov stats)
   stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 15, min: 20, max: 24, per: 3.2, rate: 1.2, dayCap: 4000 },
-  vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 20, min: 20, max: 30, per: 2.7, rate: 1.3, dayCap: 4000 },
+  vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 20, min: 20, max: 30, per: 5.4,   // (17 Dec: was 2.7 - next to the auction it paid nothing, so nobody played it)
+          rate: 1.3, dayCap: 4000 },
   mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 15, min: 15, max: 12, per: 6.8, rate: .5, dayCap: 4000 },
   slice: { career: '', name: 'หั่นผักผลไม้', icon: '🔪', energy: 5, cd: 18, min: 10, max: 70, per: 1.3, rate: 2.5, dayCap: 3000 },   // (3 Dec: was 1.5, paid more per ⚡ than every career game) anyone, at the big kitchen; capped per day
 };
@@ -2105,7 +2106,8 @@ STATIONS.push({ id: 'proj_box', type: 'proj', label: 'กล่องระด�
   for (const q of PROPS) if (/lamp|trafficlight|postbox|signpost|sign_walk|hydrant/.test(q.s)) { const x = Math.floor(q.x), y = Math.floor(q.y - .5);
     const d = get(x, y) === 'g' && onTown(x, y) && [[0, -1], [0, 1], [1, 0], [-1, 0]].find(([a, b]) => get(x + a, y + b) === ',');
     if (d) { q.x += d[0]; q.y += d[1]; } }   // step onto the pavement next to it (a paved pad left a square hole in the lawn / snow)
-  if (ATLAS.sprites.xt_spirit) for (const id of ['bank', 'hospital', 'condo', 'office', 'police', 'school', 'inn', 'gas', 'fire']) {
+  if (false && ATLAS.sprites.xt_spirit) for (const id of ['bank',   // 🚫 no spirit houses in town any more (user 17 Dec); the buyable garden one stays
+ 'hospital', 'condo', 'office', 'police', 'school', 'inn', 'gas', 'fire']) {
     const b = BUILDINGS.find(q => q.id === id); if (!b) continue;
     for (const [x, y] of [[b.x - .7, b.y + b.h + .2], [b.x + b.w + .7, b.y + b.h + .2], [b.x - .7, b.y + b.h - .8], [b.x + b.w + .7, b.y + b.h - .8], [b.x + .6, b.y + b.h + .9], [b.x + b.w - .6, b.y + b.h + .9]]) {
       if ('.,'.includes(get(Math.floor(x), Math.floor(y - .5)) || '#') && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.2) && !STATIONS.some(q => Math.hypot(q.x - x, q.y - y) < 1.6)) { PROPS.push({ s: 'xt_spirit', x, y, sc: .75 }); break; } }
@@ -2515,7 +2517,7 @@ const VEHICLES = {   // bought at the car showroom; ride outdoors (🛵 button) 
 };
 const TOOL_PRICES = [4000, 15000, 50000];
 const TOOLS = {
-  office:   { name: 'ชุดสูทหรู', icon: '👔', fx: ['ค่าแรง +10%', 'ค่าแรง +20%', 'ค่าแรง +30%'] },
+  office:   { name: 'แล็ปท็อปทำงาน', icon: '💻', fx: ['ค่าแรง +10%', 'ค่าแรง +20%', 'ค่าแรง +30%'] },
   farmer:   { name: 'จอบ & ปุ๋ย', icon: '🧪', fx: ['ผลผลิต +1, โตเร็วขึ้น 15%', 'ผลผลิต +2, โตเร็วขึ้น 30%', 'ผลผลิต +3, โตเร็วขึ้น 45%'] },
   merchant: { name: 'รถเข็นสินค้า', icon: '🛒', fx: ['ผู้ประเมินแม่นขึ้น (±22%)', 'ผู้ประเมินแม่นขึ้น (±15%)', 'ผู้ประเมินแม่นขึ้น (±9%)'] },
   doctor:   { name: 'เครื่องมือแพทย์', icon: '🩺', up: [0, .15, .3, .4], fx: ['ค่ารักษา +15%', 'ค่ารักษา +30%', 'ค่ารักษา +40%'] },
@@ -3092,13 +3094,13 @@ const FOLK = {
   housing: [
     { id: 'nuan', tales: [['แกงหม้อใหญ่', 'ลูกหลานป้านวลจะมาเยี่ยม ป้าจะทำกับข้าวหม้อใหญ่ แต่ผักในสวนไม่พอ ขอ{item}หน่อย'], ['ตลาดนัดชุมชน', 'ป้านวลจะไปขายของที่ตลาดนัด ขอ{item}ไปวางขายเพิ่ม']],  asks: ['tomato', 'corn', 'chili', 'pumpkin'],  name: 'ป้านวล', g: 'f', face: 'folk_f3', look: { hair: 'brown', shirt: 'yellow', pants: 'gray' },
       likes: ['rice', 'tomato', 'chili', 'somtam'], love: 'durian', bday: [5, 3], about: 'ปลูกผักหน้าบ้าน ชอบของสดจากไร่',
-      sched: [[0, 'home'], [6, 'stroll'], [21, 'home']] },
+      sched: [[0, 'home'], [6, 'stroll'], [11, 'bench'], [14, 'stroll'], [21, 'home']] },
     { id: 'choei', tales: [['คิดถึงวันวาน', 'ตาเฉยคิดถึงขนมที่ยายเคยทำให้กินตอนหนุ่มๆ อยากได้{item}'], ['น้ำชายามบ่าย', 'เพื่อนเก่าของตาเฉยจะมาเยี่ยม ขอ{item}ไว้รับแขก']],  asks: ['namlamyai', 'kanomkrok', 'durian', 'luukchup'],  name: 'ตาเฉย', g: 'm', face: 'folk_m4', look: { hair: 'silver', shirt: 'white', pants: 'gray' },
       likes: ['namlamyai', 'kanomkrok', 'luukchup', 'amulet'], love: 'durian_sweet', bday: [8, 1], about: 'คุณตาเกษียณแล้ว นั่งเล่นหน้าบ้านทั้งวัน ชอบขนมหวาน',
       sched: [[0, 'home'], [6, 'hang', ['fishclub']], [23, 'home']] },   // always by the lake (players could not find him strolling)
     { id: 'james', tales: [['ทำการบ้านกลุ่ม', 'เพื่อนๆ จะมาทำรายงานที่บ้านน้องเจมส์ ขอ{item}ไว้เลี้ยงเพื่อน'], ['ขนมหลังเลิกเรียน', 'แม่น้องเจมส์ลืมให้ค่าขนม ขอ{item}หน่อยนะ หิวมาก']],  asks: ['bread', 'snack', 'soda', 'icecream'],  name: 'น้องเจมส์ (นักเรียน)', g: 'm', face: 'folk_m5', look: { hair: 'black', shirt: 'white', pants: 'black' },
       likes: ['bread', 'snack', 'soda', 'icecream'], love: 'py_panda', bday: [10, 2], about: 'นักเรียน ชอบขนมกับน้ำอัดลม',
-      sched: [[0, 'home'], [7, 'stroll'], [22, 'home']] },
+      sched: [[0, 'home'], [7, 'stroll'], [16, 'bench'], [18, 'stroll'], [22, 'home']] },
   ],
 };
 // friendship with the townsfolk: points -> level (0 stranger … 4 like family); rewards the first time each level is reached
@@ -3285,7 +3287,7 @@ const ACHIEVEMENTS = [
   { id: 'off2', r: 2, c: 'office', stat: 'ontime', n: 10, title: 'ตรงต่อเวลา', desc: 'เข้างานตรงเวลา 10 วัน' },
   { id: 'off3', r: 3, c: 'office', stat: 'promo', n: 4, title: 'ผู้จัดการไฟแรง', desc: 'ได้เลื่อนตำแหน่ง 4 ครั้ง' },
   { id: 'far1', r: 1, stat: 'harvest', n: 15, title: 'มือใหม่หัดปลูก', desc: 'เก็บเกี่ยว 15 ครั้ง' },
-  { id: 'far2', r: 3, stat: 'plots', n: 6, title: 'เจ้าของไร่', desc: 'ขยายสวนจนครบ 6 แปลง' },
+  { id: 'far2', r: 3, stat: 'plots', n: 6, title: 'เจ้าของไร่', desc: 'ขยายสวนที่ไร่ชานเมืองจนครบ 6 แปลง (สวนที่บ้านไม่นับ)' },
   { id: 'far3', r: 3, stat: 'durian', n: 10, title: 'ราชาทุเรียน', desc: 'เก็บทุเรียน 10 ครั้ง' },
   { id: 'fis1', r: 1, c: null, stat: 'fish', n: 25, title: 'นักตกปลา', desc: 'ตกปลาได้ 25 ตัว' },
   { id: 'fis2', r: 4, c: null, stat: 'shark', n: 1, title: 'นักล่าฉลาม', desc: 'ตกฉลามได้' },
@@ -3452,7 +3454,7 @@ require('./tomes').TOMES.forEach((t, n) => { const d = STATIONS.find(s => s.id =
 // easter eggs: the wishing fountain, the disguised mayor, the legendary fish and the secret signs
 const EGG = { wishCost: 10, wishWin: 1000, wishOdds: 50, wishDay: 30, legend: { x: 38.6, y: 62.4, r: 2.8, odds: .25 }, secretGems: 5, secretFrame: 30, mayorGems: 3 };
 const FORTUNES = [
-  'วันนี้ปลาหายากจะกินเบ็ดคุณ', 'จะมีคนแปลกหน้าทักคุณก่อน แล้วกลายเป็นเพื่อนสนิท', 'เงินจะไหลมาเทมา... แต่ก็จะไหลออกเหมือนกัน', 'อย่าเพิ่งขายหุ้นวันนี้ รออีกนิด',
+  'วันนี้ปลาหายากจะกินเบ็ดคุณ', 'จะมีคนแปลกหน้าทักคุณก่อน แล้วกลายเป็นเพื่อนสนิท', 'เงินจะไหลมาเทมา... แต่ก็จะไหลออกเหมือนกัน', 'อย่าเพิ่งขายการ์ดบริษัทวันนี้ รออีกนิด',
   'ของที่คุณตามหาอยู่ใกล้กว่าที่คิด', 'วันนี้เหมาะกับการกินของอร่อยๆ สักมื้อ', 'มีคนแอบชื่นชมคุณอยู่นะ', 'ดวงการงานรุ่งเรือง เจ้านายจะยิ้มให้',
   'ระวังเดินชนเสาไฟ', 'ลองเดินไปมุมที่ไม่เคยไป อาจเจออะไรดีๆ', 'คืนนี้ดาวสวย ฟ้าเปิด', 'สัตว์เลี้ยงของคุณรักคุณมากกว่าที่คิด',
   'โชคดีจะมาตอนที่คุณไม่ทันตั้งตัว', 'วันนี้เหมาะกับการโทรหาเพื่อนเก่า', 'น้ำพุบอกว่า... ขอเหรียญอีกสักเหรียญ', 'ดวงความรักสดใส ยิ้มเยอะๆ นะ',

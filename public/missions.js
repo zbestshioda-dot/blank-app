@@ -6,12 +6,31 @@ let misLive = null, MISNPC = null, EXAM = null;   // EXAM: the bed a doctor is e
 const MIS_CAREERS = ['office', 'monk', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher', 'bartender', 'rancher'];
 let BIGJ = null;   // 👥 the town's big co-op job (server/misfun.js)
 // ⚡ the action mini-game of a work step: tap (stop the needle in the green), pick (right answers), mash (tap fast)
+// 📸 photo art (tools/cut_photo.py): <id>.webp = one square scene each (8 places, dawn, dusk, night, rain), subj.webp = 8 subjects
+const PH_BG = ['p_square', 'p_lake', 'p_temple', 'p_market', 'p_ferris', 'p_school', 'p_flower', 'p_farm', 't_dawn', 't_dusk', 't_night', 't_rain'];
+const PH_SJ = ['duck', 'rabbit', 'hamster', 'cat', 'dog', 'couple', 'family', 'grad'];
+const phBgSt = id => `background:url(/assets/photo/${PH_BG.includes(id) ? id : 'p_square'}.webp) center/cover`;
+const phSjSt = s => `background-image:url(/assets/photo/subj.webp);background-size:800% 100%;background-position:${Math.max(0, PH_SJ.indexOf(s)) * 100 / 7}% 0`;
 function miniOpen(g) {
   $('#miniG')?.remove();
   const el = document.createElement('div'); el.id = 'miniG'; el.className = 'miniG'; document.body.appendChild(el);
   const stop = e => e.stopPropagation(); for (const k of ['pointerdown', 'pointerup', 'click', 'touchstart']) el.addEventListener(k, stop);
   const done = res => { el.remove(); send({ t: 'mission', op: 'mini', ...res }); };
   const head = `<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}</div>`;
+  if (g.g === 'photo') {   // 📸 viewfinder: the subject sways across the frame, shoot when it is in the middle (server/photo.js keeps the same path)
+    const taps = [], t0 = performance.now();
+    el.classList.add('mgPh');
+    el.innerHTML = `${head}<div class="phVF"><span class="phBgI" style="${phBgSt(g.bg)}"></span><i class="phS" style="${phSjSt(g.subj)}"></i><b class="phC"></b><u class="phFl"></u></div><div class="phRoll">${Array.from({ length: g.n }, () => '<span>▫️</span>').join('')}</div><button class="mgBig">📸 ชัตเตอร์</button>`;
+    const s = el.querySelector('.phS'), fl = el.querySelector('.phFl'), roll = el.querySelectorAll('.phRoll span'), btn = el.querySelector('.mgBig');
+    const xAt = ms => .5 + g.amp * Math.sin(2 * Math.PI * (ms / g.P + g.ph));
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (taps.length >= g.n) return; const ms = performance.now() - t0, acc = 1 - Math.abs(xAt(ms) - .5) / .25;
+      roll[taps.length].textContent = acc >= .85 ? '🎯' : acc >= .5 ? '👍' : acc > 0 ? '😅' : '💨'; taps.push(Math.round(ms));
+      fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); FX.play(acc >= .85 ? 'ding' : 'click'); if (navigator.vibrate) navigator.vibrate(15);
+      if (taps.length >= g.n) { btn.disabled = true; setTimeout(() => { el.remove(); send(g.own ? { t: 'photo', op: 'snap', taps } : { t: 'mission', op: 'mini', taps }); }, 500); }
+    });
+    const tick = () => { if (!el.isConnected) return; const ms = performance.now() - t0; s.style.left = xAt(ms) * 100 + '%'; s.style.transform = `translate(-50%,${Math.abs(Math.sin(ms / 160)) * -8}px)`; requestAnimationFrame(tick); }; return tick();
+  }
   if (g.g === 'pick') {
     const ans = []; const show = k => {
       if (k >= g.rounds.length) return done({ ans });
@@ -36,9 +55,10 @@ function miniOpen(g) {
   const tick = () => { if (!el.isConnected) return; const ph = (performance.now() - t0) / 1000 * .9 * sp; pos = 1 - Math.abs(ph % 2 - 1); nd.style.left = pos * 100 + '%'; requestAnimationFrame(tick); }; tick();
 }
 // ⭐ the stars at the end of a job
+const ICU_PT_DY = -.6;   // the ICU bed's pillow end, from the ICU station
 function starPop(m) {
   const el = document.createElement('div'); el.className = 'starPop';
-  el.innerHTML = `<div>${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.tip ? `<small>💸 ทิป +${m.tip.toLocaleString()} LC</small>` : ''}${m.fans ? `<small>😍 ลูกค้าประจำ ${m.fans} คน</small>` : ''}`;
+  el.innerHTML = `${m.icu ? `<b class="spIcu">✅ ช่วยชีวิตสำเร็จ!</b><small>${typeof m.icu === 'string' ? esc(m.icu) + ' ปลอดภัยแล้ว · ' : ''}+${(m.pay || 0).toLocaleString()} LC</small>` : ''}<div>${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.tip ? `<small>💸 ทิป +${m.tip.toLocaleString()} LC</small>` : ''}${m.fans ? `<small>😍 ลูกค้าประจำ ${m.fans} คน</small>` : ''}`;
   document.body.appendChild(el); FX.play(m.n === 3 ? 'levelup' : 'ding'); setTimeout(() => el.remove(), 2600);
 }
 const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '🧑‍🤝‍🧑', talk: '💬' };
@@ -151,6 +171,7 @@ function misEnts(ents, vis) {
   if (c.k === 'find' && near(c.x, c.y, 9)) ents.push([c.y + .2, 7, { k: 'item', x: c.x, y: c.y, icon: c.icon, glow: 1 }]);
   if (c.k === 'collect') for (const it of c.items) if (!it[2] && near(it[0], it[1], 14)) ents.push([1e7 + it[1], 7, { k: 'item', x: it[0], y: it[1], icon: c.icon }]);
   if (c.k === 'work') ents.push([-1e8, 7, { k: 'spot', x: c.x, y: c.y, icon: c.icon }]);
+  if (m.kind === 'icu') { const s = STN('icu'); if (s) ents.push([s.y - .3, 4, npcPatient([m.who || 'คนไข้', 'icu_pt'], { x: s.x, y: s.y + ICU_PT_DY })]); }   // 🛏️ the patient lies on the ICU bed
   if (c.k === 'go') ents.push([c.y + .2, 7, { k: 'beacon', x: c.x, y: c.y }]);
   if (c.k === 'chase') {
     const L = misLive?.k === 'chase' ? misLive : c, key = m.t0 + ':' + m.i;
@@ -201,7 +222,7 @@ function drawMisThing(e, X, Y, t) {
     ctx.font = `800 ${Math.round(TS * .5)}px sans-serif`; ctx.fillStyle = e.wait ? '#ff6b5a' : '#ffd34d'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 3;
     const s = e.wait ? '⏳' : e.ph === 1 ? '' : '!', y = py - TS * 2.05 + Math.sin(t / 220) * 3;
     if (s) { ctx.strokeText(s, px, y); ctx.fillText(s, px, y); }
-    if (e.wait) { ctx.font = `600 ${Math.round(TS * .26)}px 'Mitr',sans-serif`; ctx.fillStyle = '#fff'; ctx.strokeText('รอด้วย!', px, y - TS * .45); ctx.fillText('รอด้วย!', px, y - TS * .45); }
+    if (e.wait) { ctx.font = `600 ${Math.round(TS * .26)}px 'Kodchasan',sans-serif`; ctx.fillStyle = '#fff'; ctx.strokeText('รอด้วย!', px, y - TS * .45); ctx.fillText('รอด้วย!', px, y - TS * .45); }
   }
   ctx.restore();
 }
@@ -223,7 +244,7 @@ function drawMisGuide(X, Y, t) {
   ctx.fillStyle = tg.vague ? 'rgba(255,190,60,.9)' : 'rgba(90,170,255,.95)'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(TS * .3, 0); ctx.lineTo(-TS * .12, -TS * .18); ctx.lineTo(-TS * .04, 0); ctx.lineTo(-TS * .12, TS * .18); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  ctx.font = `700 ${Math.round(TS * .24)}px 'Mitr',sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#fff';
+  ctx.font = `700 ${Math.round(TS * .24)}px 'Kodchasan',sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#fff';
   const lx = s.rx * TS + X + Math.cos(a) * r * 1.55, ly = s.ry * TS + Y + TS * .2 + Math.sin(a) * r * .95; const txt = `${Math.round(d)} ม.`;
   ctx.strokeText(txt, lx, ly); ctx.fillText(txt, lx, ly);
 }
@@ -353,7 +374,7 @@ function drawPet(q, X, Y, t) {
   }
   ctx.save(); ctx.translate(px, py - h);
   if (q.view === 'side' && q.flip !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
-  ctx.drawImage(petImg, (group * 4 + fr) * C, meta.row * C, C, C, -sw / 2, -sh + size * .03, sw, sh);
+  petDraw(ctx, (group * 4 + fr) * C, meta.row * C, C, C, -sw / 2, -sh + size * .03, sw, sh);
   ctx.restore();
   if (plv >= 10) { ctx.save(); ctx.font = `${Math.round(TS * .28)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('👑', px, py - h - sh - TS * .04); ctx.restore(); }
   if (ow?.pn || plv >= 2) sign(`${plv >= 10 ? '👑 ' : ''}${ow?.pn ? ow.pn + ' ' : ''}Lv.${plv}`, px, py - h - sh - TS * (plv >= 10 ? .28 : .08), { size: TS * .15, bg: plv >= 10 ? 'rgba(254,243,199,.95)' : 'rgba(255,248,230,.9)', color: plv >= 10 ? '#92400e' : '#6b3d1e' });
@@ -394,7 +415,7 @@ function petBox(row) {
   let b = PET_BOX.get(row); if (b) return b;
   const C = PET_AT.cell; b = [0, 0, C, C];
   try {
-    const t = document.createElement('canvas'); t.width = t.height = C; const g = t.getContext('2d'); g.drawImage(petImg, 0, row * C, C, C, 0, 0, C, C);
+    const t = document.createElement('canvas'); t.width = t.height = C; const g = t.getContext('2d'); petDraw(g, 0, row * C, C, C, 0, 0, C, C);
     const d = g.getImageData(0, 0, C, C).data; let x0 = C, y0 = C, x1 = -1, y1 = -1;
     for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) if (d[(y * C + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 >= x0) b = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
@@ -406,6 +427,6 @@ function drawPetIcon(c, id) {
   const meta = PET_AT.pets[id]; if (!meta) return; const g = c.getContext('2d'), C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row);
   g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true;
   const k = Math.min(c.width * .72 / bw, c.height * .72 / bh);
-  g.drawImage(petImg, bx, meta.row * C + by, bw, bh, (c.width - bw * k) / 2, c.height - bh * k - c.height * .08, bw * k, bh * k);
+  petDraw(g, bx, meta.row * C + by, bw, bh, (c.width - bw * k) / 2, c.height - bh * k - c.height * .08, bw * k, bh * k);
 }
 const SKIN = ['#f3cfa6', '#e2b084', '#c98f60', '#8f5c3c'], HAIR = ['#2b1d14', '#5a3a22', '#b8692a', '#e5c15a', '#1c1c30', '#6d3b8f', '#c9473f', '#ececec'];

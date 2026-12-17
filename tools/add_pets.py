@@ -164,7 +164,7 @@ for pi, (pid, k, row, down, up, side, face, sz) in enumerate(PETS):
             ox = (gi * 4 + fi) * C + (C - w) // 2; oy = pi * C + (C - 2 - h)
             atlas.alpha_composite(f, (ox, oy))
     meta[pid] = {'row': pi, 'sz': sz, 'n': [len(dd), len(u), len(s)]}
-atlas.save(os.path.join(ROOT, 'public/assets/pets.webp'), 'WEBP', quality=92, alpha_quality=100, method=6)   # lossy: 109 pets lossless was 5.5 MB
+atlas.save(os.path.join(ROOT, 'public/assets/pets.webp'), 'WEBP', quality=80, alpha_quality=100, method=6)   # lossy (q80: alpha below 100 smears the clear parts): 109 pets lossless was 5.5 MB
 json.dump({'cell': C, 'pets': meta}, open(os.path.join(ROOT, 'public/assets/pets.json'), 'w'), separators=(',', ':'))
 print(len(PETS), 'pets', atlas.size, os.path.getsize(os.path.join(ROOT, 'public/assets/pets.webp')))
 # contact sheet for checking

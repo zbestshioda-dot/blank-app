@@ -12,14 +12,17 @@ function icuOpen() {
   const cpr = c.kind === 'cpr';
   d.innerHTML = `<div class="icuBox"><div class="icuHead"><b>${cpr ? '💓 ปั๊มหัวใจ (CPR)' : '🔪 ผ่าตัดฉุกเฉิน'}</b><small>ผู้ป่วย: ${esc(c.who)}</small></div>
     <canvas id="icuC" width="560" height="300"></canvas><div class="icuMsg" id="icuMsg">${cpr ? 'กดปุ่มตอนวงแหวนหดมาแตะหัวใจ' : 'กดหยุดมีดตอนอยู่ในแถบเขียว'}</div>
-    <div class="icuBtns"><button class="primary big" id="icuHit">${cpr ? '💓 ปั๊ม!' : '🔪 กรีด!'}</button><button id="icuQuit">ส่งต่อเคส</button></div></div>`;
+    <div class="icuBtns"><button class="primary big" id="icuHit">${cpr ? '💓 ปั๊ม!' : '🔪 กรีด!'}</button><button id="icuQuit">ยืนทำแทน</button></div></div>`;
   d.classList.remove('hidden');
   icuG = { kind: c.kind, c, t0: performance.now() + 1800, taps: [], pos: [], step: 0, steps: c.zones?.length || 0, fb: [], done: false };
   if (cpr) { icuG.iv = 60000 / c.cpr.bpm; icuG.n = c.cpr.n; }
   const hit = () => icuHit(); $('#icuHit').onpointerdown = e => { e.preventDefault(); hit(); };
-  $('#icuQuit').onclick = () => { doAct('icu', 'quit'); icuClosedT = 1; icuClose(); };
+  $('#icuQuit').onclick = () => { doAct('icu', 'skip'); icuClosedT = 1; icuClose(); };   // no game: finish the step by standing
+  const loop = () => { if (icuG) { icuDraw(); requestAnimationFrame(loop); } }; requestAnimationFrame(loop);
   d.onpointerdown = e => { if (e.target.id === 'icuC') { e.preventDefault(); hit(); } };
 }
+// the server hands out a game when the doctor reaches the ICU bed on a 💓 / 🔪 / 🧵 step (me.icu)
+setInterval(() => { if (!me?.icu) { icuClosedT = 0; return; } if (!icuG && !icuClosedT) icuOpen(); }, 300);
 function icuClose() { icuG = null; $('#icuG')?.classList.add('hidden'); }
 function icuHit() {
   const g = icuG; if (!g || g.done) return;

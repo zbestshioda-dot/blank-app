@@ -1,7 +1,10 @@
 'use strict';
 // 🪧 big game-sign text (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
-// ---- big game-sign text (Chonburi, white, thick navy rim): place names when you arrive, level up, quest done, achievements
+// ---- big game-sign text (Kodchasan, white, thick navy rim): place names when you arrive, level up, quest done, achievements
 function kBanner(text, sub, cls = '') {
+  if (phoneOrigin && sub === 'ปลดล็อกความสำเร็จ') {
+    return deferPhoneNotice(text, () => kBanner(text, sub, cls));
+  }
   document.querySelector('.kBan')?.remove();
   const d = document.createElement('div'); d.className = 'kBan ' + cls; d.innerHTML = `<b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
@@ -17,7 +20,7 @@ const HQ_IMG = new Image();   // (loaded the first time a gang HQ is drawn)
 const HQ_FW = 248, HQ_FH = 249, HQ_TINT = new Map();
 function hqFrame(s, col) {   // one building, magenta → gang colour (cached)
   const k = s + col; if (HQ_TINT.has(k)) return HQ_TINT.get(k);
-  if (!HQ_IMG.src) HQ_IMG.src = 'assets/gang_hq.webp?v=1';
+  if (!HQ_IMG.src) HQ_IMG.src = 'assets/gang_hq.webp?v=2';
   if (!HQ_IMG.complete || !HQ_IMG.naturalWidth) return null;
   const c = document.createElement('canvas'); c.width = HQ_FW; c.height = HQ_FH; const g = c.getContext('2d'); g.drawImage(HQ_IMG, s * HQ_FW, 0, HQ_FW, HQ_FH, 0, 0, HQ_FW, HQ_FH);
   const d = g.getImageData(0, 0, HQ_FW, HQ_FH), p = d.data, r = parseInt(col.slice(1, 3), 16), gg = parseInt(col.slice(3, 5), 16), b = parseInt(col.slice(5, 7), 16);
@@ -54,7 +57,7 @@ function drawHQZone(X, Y, t) {
 function gHqBox(g) {   // 🏠 the HQ part of the 🗺️ tab
   const C = g.hqc, held = DIST.some(d => d.g?.name === g.name), boss = g.role === 'boss';
   if (g.hq) return `<div class="jobbox" style="margin:8px 0"><b>🏠 ฐานแก๊ง: ${esc(C.styles[g.hq.s])}</b><div class="sub">ค่าส่วนกลาง ${money(C.upkeep)} ต่อวัน (หักจากคลังตอน 22:00) · เงินคลังไม่พอหรือเสียย่าน = ฐานถูกรื้อ</div>${boss ? B('🏚️ รื้อฐาน (ไม่คืนเงิน)', { fn: 'gang', op: 'hqdrop' }) : ''}</div>`;
-  const pick = C.styles.map((n, s) => `<button type="button" data-m='${esc(JSON.stringify({ fn: 'gang', op: 'hqpick', s }))}' ${!boss || !held || g.bank < C.cost ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px"><span style="display:block;width:74px;height:74px;background:url(assets/gang_hq.webp?v=1) ${-s * 74}px 0/${74 * 6}px 74px no-repeat;image-rendering:pixelated"></span><small>${esc(n)}</small></button>`).join('');
+  const pick = C.styles.map((n, s) => `<button type="button" data-m='${esc(JSON.stringify({ fn: 'gang', op: 'hqpick', s }))}' ${!boss || !held || g.bank < C.cost ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px"><span style="display:block;width:74px;height:74px;background:url(assets/gang_hq.webp?v=2) ${-s * 74}px 0/${74 * 6}px 74px no-repeat;image-rendering:pixelated"></span><small>${esc(n)}</small></button>`).join('');
   return `<div class="jobbox" style="margin:8px 0"><b>🏠 ตั้งฐานแก๊งในย่านที่ยึด</b><div class="sub">ราคา ${money(C.cost)} จากคลัง · ค่าส่วนกลาง ${money(C.upkeep)}/วัน · ${!held ? '❗ ต้องยึดย่านได้ก่อน' : !boss ? 'เฉพาะหัวหน้าแก๊งตั้งฐานได้' : 'เลือกแบบอาคาร แล้วเดินไปยืนบนพื้นสีเขียว'}</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${pick}</div></div>`;
 }
 function hqHud(ok) {

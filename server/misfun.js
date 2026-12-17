@@ -1,4 +1,5 @@
 'use strict';
+const PHOTO = require('./photo');
 // 🎮 job missions made fun: action mini-games on "work" steps, star ratings + tips, regulars, surprise twists mid-mission,
 // and the town's big co-op job. Plain rules only; server/index.js does the sending/saving.
 
@@ -20,7 +21,8 @@ function rounds3(r, make) {   // 3 questions [{q, opts}] + the right indexes
   return { pub, right };
 }
 // a mini-game for a career: { pub (sent to the player), right (kept on the server) }
-function miniSpec(car, r = Math.random) {
+function miniSpec(car, r = Math.random, ctx = {}) {
+  if (car === 'photographer') return { pub: { ...PHOTO.spec(ctx.subj || 'couple', ctx.bg, r), icon: '📸', hint: 'กดชัตเตอร์ตอนตัวแบบอยู่กลางกรอบ 3 ครั้ง' } };   // 📸 the viewfinder (server/photo.js)
   if (MASH[car]) return { pub: { g: 'mash', icon: MASH[car][0], hint: MASH[car][1], need: 32, ms: 5000 } };
   if (PAIRS[car]) {
     const [icon, hint, list] = PAIRS[car], pick = shuffle(r, list.slice()).slice(0, 3);
@@ -42,6 +44,7 @@ function miniSpec(car, r = Math.random) {
 function miniScore(spec, res, ms) {
   const p = spec.pub;
   if (p.g === 'mash') { if (ms < p.ms - 600) return null; const taps = Math.min(+res?.taps || 0, Math.ceil(ms / 1000 * 14)); return Math.min(1, taps / p.need); }
+  if (p.g === 'photo') return PHOTO.judge(p, res?.taps, ms) || (ms < p.n * 400 ? null : 0);
   if (p.g === 'pick') { if (ms < 1500) return null; const a = Array.isArray(res?.ans) ? res.ans : []; return spec.right.filter((x, i) => +a[i] === x).length / spec.right.length; }
   if (ms < p.n * 600) return null;
   return Math.max(0, Math.min(p.n, Math.floor(+res?.hits || 0))) / p.n;
@@ -95,4 +98,6 @@ const bjDone = bj => bj.prog >= bj.max;
 // pay for a helper with `pts` taps: a base share for everyone who did ≥ BJ_SHARE, more for more work, capped
 const bjPay = (pts, nHelp) => pts < BJ_SHARE ? 0 : Math.round(Math.min(900, 250 + pts * 6) * (1 + Math.min(nHelp - 2, 4) * .1));
 
-module.exports = { miniSpec, miniScore, stars, tip, fanTitle, TWISTS, twistRoll, BIG, bjNew, bjTap, bjDone, bjPay, BJ_GAP, BJ_R, BJ_SHARE };
+// 🚫 the big co-op jobs (market fire, flooded warehouse…: the red rings in town) are switched off (user 17 Dec). Back on = false.
+const BJ_OFF = true;
+module.exports = { BJ_OFF, miniSpec, miniScore, stars, tip, fanTitle, TWISTS, twistRoll, BIG, bjNew, bjTap, bjDone, bjPay, BJ_GAP, BJ_R, BJ_SHARE };

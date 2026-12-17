@@ -5,14 +5,25 @@ let stuckT = 0, unstickAt = 0, downHintAt = 0;
 let last = performance.now(), sendT = 0, lastSent = '', holdAfterTp = false, meMoving = false, fadeT = 0;
 let homeBtnT = 0;
 let frameT = 0, FDT = 1 / 60, liveT = 0, mdtS = 1 / 60;
+let nextFrameAt = 0, frameStep = 0;
 const camS = { x: 0, y: 0, on: false };
 function frame(t) {
   requestAnimationFrame(frame); placeBan(t);
   // battery saver: full 60 fps while you walk, touch or anything moves near you; 30 fps only when standing idle
   const idle = performance.now() - Math.max(lastInput, liveT) > 1500 && !joy;
-  if (FPS_CAP ? !cvNew && t - frameT < (FPS_CAP < 60 ? 31 : 12) : ECO && !cvNew && (idle || DPR_LOW || AUTO30 ? t - frameT < 31 : t - frameT < 12)) return; frameT = t; cvNew = false;   // (and never more than 60 fps on phones: 90/120 Hz screens heat up and slow down)
+  const target = FPS_CAP || (ECO ? (idle || DPR_LOW || AUTO30 ? 30 : 60) : 0);
+  const step = target ? 1000 / (target < 60 ? 30 : 60) : 0;
+  // Keep fractional refresh intervals (e.g. 60 fps on 90 Hz). Rebase after a stall or resize.
+  if (step !== frameStep) {
+    frameStep = step;
+    nextFrameAt = frameT + step;
+  }
+  if (step && !cvNew && t + 0.5 < nextFrameAt) return;
+  nextFrameAt = (cvNew || t - nextFrameAt >= step ? t : nextFrameAt) + step;
+  frameT = t;
+  cvNew = false;
   dlgTick();
-  if (G && me && t - homeBtnT > 400) { homeBtnT = t; const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = !!ghqHere() || r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
+  if (G && me && t - homeBtnT > 400) { homeBtnT = t; decoGuard(); const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = !!ghqHere() || r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); $('#camBtn')?.classList.toggle('hidden', !phSpotNear(m0, r0) || !!placing); $('#shabuBtn')?.classList.toggle('hidden', !(r0 && (r0.rk === 'house' || r0.yard) && r0.house >= 0) || !!placing || !!ghqHere()); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
   const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt); paceWatch(dt, idle);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
   // my own movement uses a smoothed frame time: a single slow frame (a hiccup on a phone) is spread out instead of jumping
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
@@ -98,7 +109,20 @@ function frame(t) {
     const sig = m.x.toFixed(2) + ',' + m.y.toFixed(2);
     if (sendT > 0.066 && sig !== lastSent) { sendT = 0; lastSent = sig; send({ t: 'p', x: +m.x.toFixed(2), y: +m.y.toFixed(2), f: m.f, fx: fixId }); }
   }
-  { const k = 1 - Math.exp(-dt * 10); for (const p of P.values()) if (p.id !== myId) { const ddx = p.x - p.rx, ddy = p.y - p.ry; if (Math.abs(ddx) + Math.abs(ddy) > 6) { p.rx = p.x; p.ry = p.y; } else { p.rx += ddx * k; p.ry += ddy * k; if (Math.abs(ddx) + Math.abs(ddy) > .02) liveT = performance.now(); } } }
+  // Move at constant speed between remote updates, stopping at the last confirmed position.
+  for (const p of P.values()) if (p.id !== myId) {
+    const dx = p.x - p.rx, dy = p.y - p.ry;
+    if (!dx && !dy) continue;
+    const gap = Math.abs(dx) + Math.abs(dy);
+    if (gap > 6 || !(p.moveLeft > dt)) {
+      p.rx = p.x; p.ry = p.y; p.moveLeft = 0;
+    } else {
+      const k = dt / p.moveLeft;
+      p.rx += dx * k; p.ry += dy * k;
+      p.moveLeft -= dt;
+    }
+    if (gap > .02) liveT = t;
+  }
   stepPets(dt); stepFight(dt);
 
   near = findNear();
@@ -110,6 +134,11 @@ function frame(t) {
   else if (placing) { ab.classList.remove('idle', 'closed'); actIco('🔄'); ACT_LBL.v = 'หมุน'; }
   else if (picking) { ab.classList.add('idle'); actIco('✋'); ACT_LBL.v = 'แตะของ'; }
   else if (busNear()) { ab.classList.remove('idle', 'closed'); actIco('🚌'); ACT_LBL.v = 'ขึ้นรถสาย 99'; }
+  else if (me.cast && waterNear) {
+    ab.classList.remove('idle', 'closed');
+    actRod();
+    ACT_LBL.v = fishCue()[1];
+  }
   else if (TT.p = talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
   else if (nmNear()) { ab.classList.remove('idle', 'closed'); actIco('🏮'); ACT_LBL.v = 'ตลาดนัด'; }
   else if (!near && ltsNear()) { ab.classList.remove('idle', 'closed'); actIco('🎫'); ACT_LBL.v = 'ซื้อลอตเตอรี่'; }
@@ -131,8 +160,8 @@ function frame(t) {
   else if (driving()) { ab.classList.remove('idle', 'closed'); actIco('🚪'); ACT_LBL.v = 'ลงจากรถ'; }
   else if (swimming()) { ab.classList.remove('idle', 'closed'); actIco('🪜'); ACT_LBL.v = 'ขึ้นจากสระ'; }   // in a bumper car the big button gets you out
   else if (me.pass) { ab.classList.remove('idle', 'closed'); actIco('🚶'); ACT_LBL.v = 'ลงรถ'; }       // riding with a friend
-  else if (!near && (HN.o = hopNear())) { ab.classList.remove('idle', 'closed'); actIco(G.shop.vehicles[HN.o.veh].kind === 'moto' ? '🛵' : '🚗'); ACT_LBL.v = G.shop.vehicles[HN.o.veh].kind === 'moto' ? 'ซ้อนท้าย' : 'ขึ้นรถ'; }
-  else if (!near && onBike()) { ab.classList.remove('idle', 'closed'); actIco('🔥'); ACT_LBL.v = 'สับโดด'; }   // on a bike with nothing around: pop a wheelie
+  else if (!near && !me.cast && (HN.o = hopNear())) { ab.classList.remove('idle', 'closed'); actIco(G.shop.vehicles[HN.o.veh].kind === 'moto' ? '🛵' : '🚗'); ACT_LBL.v = G.shop.vehicles[HN.o.veh].kind === 'moto' ? 'ซ้อนท้าย' : 'ขึ้นรถ'; }
+  else if (!near && !me.cast && onBike()) { ab.classList.remove('idle', 'closed'); actIco('🔥'); ACT_LBL.v = 'สับโดด'; }   // on a bike with nothing around: pop a wheelie
   for (const k of ['idle', 'closed']) if (abEl.classList.contains(k) !== !!abC[k]) abEl.classList.toggle(k, !!abC[k]);
   paintFishCue();
   if (panel?.st && !panel.ph && (!near || near.id !== panel.st)) closePanel();
