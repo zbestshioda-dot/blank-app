@@ -64,7 +64,7 @@ Row 3: round two-tier stone fountain; small stone bird-bath fountain; stone drin
 ```
 Row 1: red wooden barn with a white X door; small wooden chicken coop with a ramp; wooden pig sty with a muddy pen; long wooden feeding trough.
 Row 2: square hay bale; wooden wheelbarrow; grey boulder rock; small grass tuft.
-Row 3: garden gnome with red hat; striped lighthouse (pink and cream); wooden sign board on two posts; hanging wooden shop sign on an iron bracket.
+Row 3: garden gnome with red hat; striped lighthouse (rust-red and cream); wooden sign board on two posts; hanging wooden shop sign on an iron bracket.
 ```
 | 1 rb_barn · 2 rb_coop · 3 rb_sty · 4 rp_trough · 5 rp_hay · 6 wheelbarrow · 7 rock · 8 tuft · 9 gnome · 10 xb_lighthouse · 11 o_signboard · 12 i_shopsign |
 
