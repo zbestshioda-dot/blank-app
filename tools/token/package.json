@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "acorn": "^8.19.2",
+    "js-tiktoken": "^1.0.21"
+  }
+}
