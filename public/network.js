@@ -134,11 +134,11 @@ function handle(m) {
     case 'recap': {
       const parts = [];
       if (m.earned > 0) parts.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`);
-      if (m.ripe > 0) parts.push(`🌾 ผักในสวนพร้อมเก็บ <b>${m.ripe} แปลง</b>`);
+      // 🌾 ripe crops are not announced (user-set 17 Dec): no pop-up about the garden
       if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
       if (parts.length) {
         const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
-        const btns = m.ripe > 0 ? [['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
+        const btns = [['รับทราบ', 'primary', () => { }]];
         popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000);
       }
       break;

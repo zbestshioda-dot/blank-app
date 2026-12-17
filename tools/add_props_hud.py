@@ -42,9 +42,13 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'FA': ['f_bookshelf_wide', 'f_clock', 'f_floorlamp', 'f_vase', 'f_plant', 'f_sofa_red', 'f_tv', 'f_bed_pink', 'f_aquarium', 'f_pictures', 'f_guitar', 'f_bath'],   # 🏠 home furniture 1
         'FB': ['f_rug_round', 'f_rug_blue', 'f_cactus', 'f_plant2', 'f_table_chairs', 'f_round_table', 'f_bookshelf', 'f_laptop_desk', 'f_wardrobe', 'f_mirror', 'f_armchair', 'f_bunk'],
         'FC': ['f_coffee', 'f_wine_rack', 'x_lsofa', 'x_sofa2', 'x_tv', 'x_rtable', 'x_beanbag', 'x_rocker', 'x_sideboard', 'x_aquarium', 'x_flamp', 'x_fan'],
+        'RA': ['f_reception', 'f_reception2', 'f_cashdesk', 'f_counter2', 'f_display', 'f_clothes_rack', 'f_shoe_rack', 'f_shelf_c', 'f_shelf_jars', 'f_shelf_pots', 'f_books', 'f_welcome'],   # 🏪 public rooms (shops, office, hospital…)
+        'RB': ['f_desk', 'f_police_desk', 'f_office_chair', 'f_chair', 'f_filing_grey', 'f_cabinet', 'f_cabinet2', 'f_drawer', 'f_locker', 'f_corkboard', 'f_bench', 'f_bench_back'],
+        'RC': ['f_bed_hosp', 'f_iv', 'f_wheelchair', 'f_firstaid', 'f_extinguisher', 'f_water', 'f_bed_blue', 'f_bunk2', 'f_table_chairs2', 'f_rug_red', 'f_window', 'f_window_flower'],
+        'RD': ['f_counter_oven', 'f_counter_micro', 'f_stove', 'f_stove_pot', 'f_fridge', 'f_sink', 'f_toilet', 'f_shower'],   # 4x2
         'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
-ROWS = {'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
+ROWS = {'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
 COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
 GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'w_krathong', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
