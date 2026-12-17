@@ -5912,3 +5912,10 @@ html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap #mini{position:absolute!import
 html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap::after{content:''!important;position:absolute!important;inset:0!important;background:url(assets/ui/hk_map.webp?v=1) center/100% 100% no-repeat!important;pointer-events:none;z-index:2;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(20,10,4,.45))}
 html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap #miniName{z-index:3}
 html body.nlt:not(.x) #hud#hud #card.v2 .pfp:not(.hasFrame) #mePortrait#mePortrait{position:absolute!important;inset:auto!important;left:-6px!important;top:-3px!important;width:84px!important;height:84px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;object-fit:cover!important;clip-path:circle(33px at 50% 47.5%)!important;max-width:none!important}
+html body #keyHint#keyHint{min-height:40px!important;min-width:40px!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}   /* ⌨️ 40px finger target (uifit_check) */
+/* 🪵 panel titles on the same painted signboard as the building names (user 17 Dec): ends kept, middle stretches with the title */
+html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2#h2,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet > h2,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet #panelBody > h2{
+  width:fit-content!important;max-width:calc(100% - 70px)!important;margin:2px auto 10px!important;padding:9px 34px 10px!important;min-height:0!important;
+  border-style:solid!important;border-width:0 30px!important;border-color:transparent!important;border-image:url(assets/ui/signboard.webp?v=1) 0 70 fill / 0 30px stretch!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:#FAF3E6!important;text-shadow:0 1px 0 #2a160a,0 0 3px #2a160a!important;line-height:1.25!important}
+html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2 small{color:#E7D8BE!important}
