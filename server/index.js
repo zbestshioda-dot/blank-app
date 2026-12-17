@@ -7420,11 +7420,11 @@ function login(ws, m, pre, gNew) {
     if (a.pinLock) { a.pinLock = null; a.sd = true; }   // the owner got in (PIN or Google): the lock-out starts over
     if (a.ws) { send(a, { t: 'kicked', msg: 'มีการเข้าสู่ระบบจากที่อื่น' }); a.ws.close(); detach(a); }
   } else {
-    if (ADMINS.has(lname)) return fail(ws, 'ID นี้สงวนไว้ ลองใช้ ID อื่น');   // an admin ID can never be signed up by someone else
     if (m.mode === 'login' && !m.create) return fail(ws, 'ไม่พบ ID นี้ในระบบ (ถ้ายังไม่มีบัญชี กดแท็บ "✨ สมัครสมาชิก")');
     // a brand-new ID: the client first shows the one-time character creator, then logs in again with create:1
     if (devBanned(ws.dev)) return fail(ws, 'เครื่องนี้มีบัญชีที่ถูกระงับอยู่ สมัครบัญชีใหม่ไม่ได้ · ติดต่อแอดมินหากคิดว่าผิดพลาด');
     const _localIp = /^(::ffff:)?(127\.0\.0\.1|::1)$/.test(ws.ip || '');
+    if (ADMINS.has(lname) && !_localIp) return fail(ws, 'ID นี้สงวนไว้ ลองใช้ ID อื่น');   // an admin ID can never be signed up by someone else (local tests may)
     if (!gNew && !ws.dev && !_localIp) return fail(ws, 'ไม่สามารถยืนยันอุปกรณ์ได้ กรุณารีเฟรชหน้าแล้วลองใหม่');
     let _admDev = false;
     if (ws.dev && !gNew) { let _dc = 0; for (const _x of accounts.values()) if (_x.login && _x.login !== '__meta' && (_x.devs || []).includes(ws.dev)) { _dc++; if (isAdmin(_x)) _admDev = true; } if (!_admDev && _dc >= 2) return fail(ws, 'เครื่องนี้สมัครครบสูงสุด 2 บัญชีแล้ว (ป้องกันปั๊มไอดีรอง)'); }
