@@ -95,7 +95,7 @@ function draw(t) {
       if (!ECO && !FX_LOW && A?.id === 'town' && s.type === 'door' && s.house === undefined) townStep(px, py, night, wd?.ev?.id === 'rain');
       const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
       doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a, hh }]);   // the column is sorted with buildings/people so a wall can't hide it
-      ctx.fillStyle = `rgba(255,60,110,${a * .35})`; ctx.strokeStyle = `rgba(255,90,130,${Math.min(1, a)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke(); continue;
+      doorRing(px, py, rx, ry, a, t); continue;
     }
     if (isNear) { ctx.fillStyle = 'rgba(255,201,77,.35)'; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, TS * .85, TS * .4, 0, 0, 7); ctx.fill(); ctx.stroke(); }
   }
@@ -103,7 +103,7 @@ function draw(t) {
   if (near?.type === 'deliver') { const px = near.x * TS + X, py = near.y * TS + Y; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .2, TS * .9, TS * .45, 0, 0, 7); ctx.stroke(); }
   if (me?.gang?.id) for (const h of HQS) if (h.id === me.gang.id && h.area === A?.id) {   // 🏴 my gang's HQ door: the same glowing marker + light column as a shop door
     const x = h.tx + 3, y = h.ty + 3.4, px = x * TS + X, py = y * TS + Y, on = near?.type === 'ghqdoor', a = (on ? 1 : .7) + Math.sin(t / 380) * .15;
-    doorCols.push([y + 2, 7, { k: 'dcol', x, y, a, hh: TS * (on ? 1.9 : 1.5) }]); ctx.fillStyle = `rgba(255,60,110,${a * .35})`; ctx.strokeStyle = `rgba(255,90,130,${Math.min(1, a)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.fill(); ctx.stroke();
+    doorCols.push([y + 2, 7, { k: 'dcol', x, y, a, hh: TS * (on ? 1.9 : 1.5) }]); doorRing(px, py, TS * .62, TS * .3, a, t);
   }
   const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
@@ -423,6 +423,13 @@ function drawYardCrop(e, X, Y, t) {
 // a sprinkler: the ghost shows the cells it reaches; a placed one sprays a ring of droplets now and then
 // 🚦 a crisp pixel traffic light drawn in code (the old sprite was a blurry 15 px stick); red → green → yellow, the lights at one crossing in step
 // 🚦 traffic light: the rustic iron post picture (assets/props/traffic_light.webp) with the lamps switching in code
+// 🏮 a way in: warm lantern-gold glow + a cream-gold dashed ring that breathes (was a pink-red GTA marker · user-set 17 Dec)
+function doorRing(px, py, rx, ry, a, t) {
+  const g = ctx.createRadialGradient(px, py, 0, px, py, rx); g.addColorStop(0, `rgba(255,214,140,${a * .5})`); g.addColorStop(.7, `rgba(230,170,80,${a * .28})`); g.addColorStop(1, 'rgba(200,136,54,0)');
+  ctx.save(); ctx.translate(px, py); ctx.scale(1, ry / rx); ctx.fillStyle = g; ctx.translate(-px, -py); ctx.beginPath(); ctx.arc(px, py, rx * 1.15, 0, 7); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = `rgba(201,161,90,${Math.min(1, a) * .9})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = `rgba(250,236,200,${.55 + Math.sin(t / 420) * .35})`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t / 90; ctx.beginPath(); ctx.ellipse(px, py, rx * .9, ry * .9, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+}
 const TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=1' }), TL_LAMP = [[.494, .184], [.493, .26], [.508, .336]];
 function drawTL(e, X, Y) {
   const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y);

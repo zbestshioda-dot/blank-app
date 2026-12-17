@@ -41,19 +41,29 @@ function textBox(t, font = ctx.font) {
 }
 function sign(text, x, y, o = {}) {
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * 1.55;
-  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${DPR}`;
+  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${o.hang ? 'H' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
-    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
+    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = o.hang ? Math.ceil(h * .42) : 2;   // \u0001 = 💳 VIP card
     const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9;
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
     const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
     g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = o.bg || 'rgba(58,36,20,.88)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
-    if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
-    g.fillStyle = o.color || '#fff';
+    if (o.hang) {   // 🪵 hanging board: brass rings + cords on top, wood-dark face, brass rim, studs at both ends
+      const BR = '#C9A15A', rr = h * .13, hx = w / 2 - h * .55;
+      g.strokeStyle = '#4E3629'; g.lineWidth = 1.4; for (const sx of [-hx, hx]) { g.beginPath(); g.moveTo(sx, -h / 2); g.lineTo(sx * .82, -h / 2 - h * .3); g.stroke(); }
+      g.lineWidth = 1.6; g.strokeStyle = BR; for (const sx of [-hx, hx]) { g.beginPath(); g.arc(sx * .82, -h / 2 - h * .3, rr, 0, 7); g.stroke(); }
+      g.fillStyle = o.bg || 'rgba(38,27,20,.85)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h * .26); g.fill();
+      g.strokeStyle = o.border || BR; g.lineWidth = 1.8; g.stroke();
+      g.strokeStyle = 'rgba(250,243,230,.14)'; g.lineWidth = 1; g.beginPath(); g.roundRect(-w / 2 + 2.5, -h / 2 + 2.5, w - 5, h - 5, h * .2); g.stroke();
+      g.fillStyle = BR; for (const sx of [-w / 2 + h * .26, w / 2 - h * .26]) { g.beginPath(); g.arc(sx, 0, Math.max(1.4, h * .07), 0, 7); g.fill(); }
+    } else {
+      g.fillStyle = o.bg || 'rgba(38,27,20,.85)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
+      if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
+    }
+    g.fillStyle = o.color || '#FAF3E6';
     let x = -w / 2 + fs * .45;   // each part centred in its own measured slot
-    parts.forEach((t, i) => { g.fillStyle = o.color || '#fff'; g.fillText(t, x + bx[i].w / 2 + bx[i].dx, fs * .04); x += bx[i].w; if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } });
+    parts.forEach((t, i) => { g.fillStyle = o.color || '#FAF3E6'; g.fillText(t, x + bx[i].w / 2 + bx[i].dx, fs * .04); x += bx[i].w; if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } });
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
     signCache.set(key, c);
   }
@@ -489,13 +499,13 @@ function drawBuildingSign(b, X, Y) {
   const cx = (b.x + b.w / 2) * TS + X, top = (b.y + b.h - hTiles) * TS + Y;
   if (b.house !== undefined) {
     const h = houseInfo(b);
-    sign(h.label + (h.stars ? ` ⭐${h.stars}` : ''), cx, top - TS * .1, { size: TS * .26, bg: h.mine ? 'rgba(255,201,77,.95)' : h.forSale ? 'rgba(40,120,70,.95)' : 'rgba(18,22,28,.85)', color: h.mine ? '#222' : '#fff' });
+    sign(h.label + (h.stars ? ` ⭐${h.stars}` : ''), cx, top - TS * .1, { size: TS * .26, bg: h.mine ? 'rgba(255,201,77,.95)' : h.forSale ? 'rgba(40,120,70,.95)' : undefined, color: h.mine ? '#2F2119' : undefined, hang: !h.mine && !h.forSale });
     return;
   }
   if (b.deco && !b.label) return;
   if (b.renov) { sign(`🚧 ${b.label} · ปิดปรับปรุง`, cx, top - TS * .15, { size: TS * .32, bg: 'rgba(150,90,10,.92)', border: '#ffc94d88' }); return; }
-  if (b.deco) { ctx.globalAlpha = .75; sign(`${b.icon} ${b.label}`, cx, top - TS * .1, { size: TS * .26 }); ctx.globalAlpha = 1; return; }
+  if (b.deco) { ctx.globalAlpha = .75; sign(`${b.icon} ${b.label}`, cx, top - TS * .1, { size: TS * .26, hang: 1 }); ctx.globalAlpha = 1; return; }
   const open = isOpen(b.id);
-  sign(`${b.icon} ${b.label}${open ? '' : ' · ปิด'}`, cx, top - TS * .15, { size: TS * .34, bg: open ? 'rgba(18,22,28,.9)' : 'rgba(90,30,30,.92)', border: '#ffc94d88' });
-  const o = G.hours[b.id]; if (o && o[1] - o[0] < 24) sign(`${hhmm(o[0])}–${hhmm(o[1])}`, cx, top + TS * .32, { size: TS * .22, bg: 'rgba(0,0,0,.55)' });
+  sign(`${b.icon} ${b.label}${open ? '' : ' · ปิด'}`, cx, top - TS * .15, { size: TS * .34, bg: open ? undefined : 'rgba(110,40,32,.9)', hang: 1 });
+  const o = G.hours[b.id]; if (o && o[1] - o[0] < 24) sign(`${hhmm(o[0])}–${hhmm(o[1])}`, cx, top + TS * .32, { size: TS * .22, bg: 'rgba(38,27,20,.7)' });
 }

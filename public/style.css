@@ -5872,3 +5872,28 @@ body.placing #shabuBtn{opacity:.25;pointer-events:none}
 .rkPod .rkStep{border:2px solid var(--m1);border-top:0}
 .rkPod.p1 .rkStep,.rkPod.p2 .rkStep,.rkPod.p3 .rkStep{background:linear-gradient(180deg,var(--m2) 0,var(--m3) 40%,var(--m1) 100%);font-size:20px}
 .rkPod.p1 .rkStep{font-size:24px}
+
+/* ☕ Espresso + parchment palette (user-set 17 Dec): colour only, layout untouched. Off = delete this block.
+   HUD rgba(38,27,20,.85) · menus #F3E9D7/#E7D8BE · wood #4E3629/#70503B · brass #C9A15A · ink #2F2119 · cream #FAF3E6 · ok #5B7A46/#C88836 · warn #B34B3E */
+html body.warm,html body.nlt{
+  --esp:rgba(38,27,20,.85);--brass:#C9A15A;--cream:#FAF3E6;--inkB:#2F2119;--moss:#5B7A46;--amber:#C88836;--terra:#B34B3E;
+  --paper:#F3E9D7;--paper2:#E7D8BE;--paper3:#F8F1E4;--ink:#2F2119;--txt:#2F2119;--mut:#6B5040;--line:#70503B;
+  --wood:#70503B;--woodDk:#4E3629;--woodLt:#C9A15A;--acc:#C88836;--gold:#C9A15A;--ok:#5B7A46;--bad:#B34B3E;--pill:#4E3629;--pillOk:#5B7A46;--bg:#261B14;
+  --sea:#70503B;--seaDk:#4E3629;--coral:#B34B3E;--coralDk:#7E3329;--sky:#C9A15A;--sand:#F3E9D7;--foam:#5B7A46;
+  --nl-wood:#70503B;--nl-woodDk:#4E3629;--nl-woodLt:#C9A15A;--nl-cream:#F3E9D7;--nl-cream2:#E7D8BE;--nl-gold:#C9A15A;--nl-goldDk:#8E6E35;--nl-ink:#2F2119;--nl-mut:#6B5040;--nl-qbg:rgba(38,27,20,.85)}
+/* HUD on the map (dark-wood "gk" boxes): espresso glass, brass rim, cream text */
+html body.nlt:not(.farm):not(.x){--gk-wood:linear-gradient(180deg,rgba(46,33,24,.88),rgba(38,27,20,.85));--gk-ink:#FAF3E6;
+  --gk-edge:inset 0 0 0 1px #C9A15A,inset 0 2px 0 rgba(250,243,230,.12),inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 1px rgba(201,161,90,.25),0 3px 7px rgba(0,0,0,.5)}
+html body.nlt #hud #meMoney,html body.nlt #hud #meMoney *{color:#F0D58C!important}
+/* menus: parchment page, weathered-wood frame + brass line, wood-brown heading, terracotta ✕ */
+html body.nlt:not(.x) :is(#panel:not(.phMode):not(.bookMode):not(.soc),#crop,#mg,#tradeWin) .sheet.sheet,html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel.bagMode > .sheet.sheet.shBag{border-color:#4E3629!important;
+  background:repeating-linear-gradient(0deg,rgba(112,80,59,.05) 0 2px,#0000 2px 6px),radial-gradient(ellipse at 50% 40%,#F3E9D7,#E7D8BE 100%)!important;box-shadow:inset 0 0 0 2px #C9A15A,inset 0 0 18px rgba(112,80,59,.22),0 0 0 2px #261B14,0 8px 22px rgba(0,0,0,.5)!important;color:#2F2119}
+html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{color:#4E3629!important;box-shadow:inset 0 -2px 0 #C9A15A!important}
+html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *)::before{color:#B34B3E!important}
+/* buttons: plain = parchment + wood rim · primary moss · warn terracotta · selected tab brass */
+html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn){--bc:#F3E9D7;--bb:#70503B;color:#2F2119}
+html body.nlt:not(.x) #panel#panel .sheet button:is(.primary,.good):not(:disabled){--bc:#5B7A46;--bb:#3F5730;color:#FAF3E6!important;text-shadow:0 1px 0 #2a3a20!important}
+html body.nlt:not(.x) #panel#panel .sheet button.warn:not(:disabled){--bc:#B34B3E;--bb:#7E3329;color:#FAF3E6!important;text-shadow:0 1px 0 #5a2019!important}
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button){--bc:#F3E9D7;--bb:#70503B}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.rkTabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]),html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){--bc:#C9A15A;--bb:#8E6E35;color:#2F2119!important;text-shadow:0 1px 0 rgba(255,240,210,.5)!important}
+html body.nlt #cbForm#cbForm button.primary,html body.nlt #callForm#callForm button.primary{background:#5B7A46!important;color:#FAF3E6!important;border-color:#3F5730!important;box-shadow:inset 0 -3px 0 #3F5730!important;text-shadow:0 1px 0 #2a3a20!important}

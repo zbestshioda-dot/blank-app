@@ -211,7 +211,7 @@ function drawMisThing(e, X, Y, t) {
     ctx.font = `${Math.round(TS * .5)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(e.icon, px, py - TS * .3 + Math.sin(t / 250) * 3);
     if (p > 0) { ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(px, py - TS * 1.1, TS * .3, 0, 7); ctx.stroke(); ctx.strokeStyle = '#7fe08a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px, py - TS * 1.1, TS * .3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p / sec)); ctx.stroke(); }
   } else if (e.k === 'dcol') {
-    const rx = TS * .62, ry = TS * .3, g = ctx.createLinearGradient(0, py - e.hh, 0, py); g.addColorStop(0, 'rgba(255,30,80,0)'); g.addColorStop(.6, `rgba(255,30,80,${e.a * .35})`); g.addColorStop(1, `rgba(255,30,80,${e.a * .75})`);
+    const rx = TS * .62, ry = TS * .3, g = ctx.createLinearGradient(0, py - e.hh, 0, py); g.addColorStop(0, 'rgba(255,200,110,0)'); g.addColorStop(.6, `rgba(255,196,110,${e.a * .22})`); g.addColorStop(1, `rgba(240,170,80,${e.a * .5})`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(px - rx, py - e.hh); ctx.lineTo(px - rx, py); ctx.ellipse(px, py, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(px + rx, py - e.hh); ctx.fill();
   } else if (e.k === 'beacon') {
     const g = ctx.createLinearGradient(0, py - TS * 3, 0, py); g.addColorStop(0, 'rgba(255,220,90,0)'); g.addColorStop(1, 'rgba(255,220,90,.45)');
