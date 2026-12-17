@@ -297,8 +297,14 @@ function edgeDraw(kind, side, px, py) {
 }
 // sides: 0 top, 1 right, 2 bottom, 3 left (rotation of the top-edge canvas)
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const EDGE_SOFT = false;   // true = the old curved/soft edges back
 function drawEdges(tx, ty, px, py) {
   const me = MAT(gAt(tx, ty)); if (!me) return;
+  if (!EDGE_SOFT) {   // 17 Dec (user): hard tile edges, no rounded corners or grass fringes; only the kerb stays
+    if (me !== 'road' && me !== 'pave') return;
+    for (let d = 0; d < 4; d++) { const nb = MAT(gAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (me === 'road' && nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); else if (me === 'pave' && nb === 'road') edgeDraw('curbLip', d, px, py); }
+    return;
+  }
   if (me === 'water') return;   // the shore is drawn as one smooth curve by coastPass
   if (me === 'sand' && !SNOW) return;   // beach beside a lawn: sandPass blends it along a curve
   if (!SNOW && PAVE_TEX[gAt(tx, ty)] && sandBy(tx, ty)) {   // stones by the beach: curvePass rounds them; a fringe only toward a lawn the curve leaves alone
