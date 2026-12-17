@@ -20,7 +20,12 @@ function jgClock(g, secs, onEnd) {           // a countdown bar; g.end can be pu
     if (!left) (onEnd || jgFinish)(g);
   }, 100);
 }
-const jgScore = g => { const s = $('#jgS'); if (s) s.textContent = g.score; };
+const jgScore = g => {
+  const s = $('#jgS'); if (s) s.textContent = g.score;
+  const J = G.jobGames?.[g.k]; if (!J || g.score < J.max || g.maxT) return;   // full score: nothing more to earn, so end (when the server's time check allows it)
+  const wait = Math.max(0, (J.max - 1) / J.rate * 1000 - (performance.now() - g.t0) + 300);
+  g.maxT = setTimeout(() => { if (JG.cur === g) { g.endWhy = '🎉 คะแนนเต็มแล้ว! เก่งมาก'; jgFinish(g); } }, wait);
+};
 function jgFinish(g) {
   if (JG.cur !== g) return;
   jgStop(true); FX.play(g.score > 0 ? 'levelup' : 'fail');
@@ -49,7 +54,7 @@ function jgOpen(k, seed) {
 const jgPick = (g, a) => a[Math.floor(g.r() * a.length)];
 function jgCombo(g) {   // quick hands chain: each hit within 1.6 s of the last adds to the combo; every 5 in a row = +1 point and +2 s
   const t = performance.now(); g.cb = t - (g.cbT || 0) < 1600 ? (g.cb || 0) + 1 : 1; g.cbT = t;
-  if (g.cb % 5 === 0) { g.score++; g.end += 2000; FX.play('levelup'); toast(`⚡ คอมโบ x${g.cb}! +1 คะแนน +2 วิ`, '⚡'); }
+  if (g.cb % 5 === 0) { g.score++; g.end += 2000; FX.play('levelup'); if (g.cb <= 10 || g.cb % 25 === 0) toast(`⚡ คอมโบ x${g.cb}! +1 คะแนน +2 วิ`, '⚡'); }
 }
 
 // 🔍 spot the difference: the same crowd twice; in the right picture one person is someone else - that's the thief
@@ -312,11 +317,11 @@ function jgVend(g) {
     const kinds = [...new Set(cols.map(c => c.d))], sp = (n - 1) % SPOTS.length;
     $('#mgBody').innerHTML = jgHead(g, ` · ตู้ที่ ${n}`) + `<div class="sub">🚚 ตู้${SPOTS[sp]} · หยิบจากลัง แล้วแตะช่องที่ขายเครื่องดื่มนั้น (ผิด -2 วิ) · เติมตู้เต็ม +3 · ทำตามที่ลูกค้าอยากได้ +1</div>
       <div class="vdStage" style="background-image:url(${V}spot${sp}.webp${Q})">
-        <div class="vdMac" style="background-image:url(${V}machine.webp${Q});background-position:${done ? 100 : 0}% 0">${done ? '<em>✨ เต็มตู้!</em>' : `<div class="jgVend">${cols.map((c, i) => `<button data-c="${i}" class="${c.c >= 5 ? 'full' : ''}${want === c.d && c.c < 5 ? ' want' : ''}"><i style="opacity:${.3 + c.c * .14}">${ic(c.d)}</i><small>${'▮'.repeat(c.c)}${'▯'.repeat(5 - c.c)}</small></button>`).join('')}</div>`}</div>
+        <div class="vdMac" style="background-image:url(${V}machine.webp${Q});background-position:${done ? 100 : 0}% 0">${done ? '<em>✨ เต็มตู้!</em>' : `<div class="jgVend">${cols.map((c, i) => `<button data-c="${i}" class="${c.c >= 5 ? 'full' : ''}${want === c.d && c.c < 5 ? ' want' : ''}"><i style="opacity:${.3 + c.c * .14}">${ic(c.d)}</i><u>${[0, 1, 2, 3, 4].map(k => `<s${k < c.c ? ' class="on"' : ''}></s>`).join('')}</u></button>`).join('')}</div>`}</div>
         ${want && !done ? `<div class="vdCu" style="background-image:url(${V}customers.webp${Q});background-position:${cu * 100 / 3}% 0">${ic(want, 'vdI vdW')}</div>` : ''}
       </div>
       <div class="jgCrates">${kinds.map(d => `<button data-d="${d}" class="${hold === d ? 'on' : ''}"><b class="vdC" style="background-position:${DR.indexOf(d) * 20}% 0"></b></button>`).join('')}</div>
-      <div class="sub">${hold ? `ถืออยู่: ${ic(hold, 'vdI vdS')}` : 'มือว่าง: หยิบจากลังก่อน'}</div>`;
+      ${hold ? '' : '<div class="sub">👆 แตะลังเพื่อหยิบเครื่องดื่ม</div>'}`;
     $('#mgBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { hold = b.dataset.d; FX.play('click'); draw(); });
     $('#mgBody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
       const c = cols[+b.dataset.c]; if (!hold || busy) return;

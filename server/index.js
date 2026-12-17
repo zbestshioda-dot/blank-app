@@ -6255,6 +6255,7 @@ const FX0 = (a, kind) => send(a, { t: 'mfx', kind });
 function misTick(a, t, dt) {
   const m = a.mis, c = m.steps[m.i];
   if (t > m.until) { a.mis = null; if (m.kind === 'icu') a.icuNext = t + D.ICU.next; else a.misNext = t + 36000; joy(a, -3); markMe(a); return toast(a, `⏰ หมดเวลา! ภารกิจ "${m.title}" ล้มเหลว`, '😢', false); }
+  if (c && MIS.insideTarget(c, D.roomAt(a.x, a.y)?.outside)) return misNext(a);   // already inside that building
   if (!c || areaId(a) !== (c.area || 'town')) return;
   const d = Math.hypot(a.x - c.x, a.y - c.y);
   const last = m.trail[m.trail.length - 1]; if (!last || Math.hypot(a.x - last[0], a.y - last[1]) > .35) { m.trail.push([a.x, a.y]); if (m.trail.length > 80) m.trail.shift(); }

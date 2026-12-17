@@ -442,4 +442,6 @@ for (const L of Object.values(M)) for (const m of L) {
   if (w < 0) { if (st.length > 1) st.splice(st.length - 1, 0, ['find', st[st.length - 2][1], m[1], `หา ${m[1]} ที่ต้องเอาไปด้วย (ตกอยู่แถวนี้)`]); continue; }   // walk-only: a quick search on the way
   st.splice(w, 0, ['collect', st[w][1], 3, st[w][3] || m[1], `เก็บ ${st[w][3] || m[1]} ที่ต้องใช้แถวนี้ให้ครบ 3 ชิ้น`]);
 }
-module.exports = { M, PLACES, PAY };
+// a 'go' step to a building's door is done already when you stand inside that building (out = the room's door point outside)
+const insideTarget = (c, out) => !!(c && c.k === 'go' && (c.area || 'town') === 'town' && out && Math.hypot(out.x - c.x, out.y - c.y) < 2.5);
+module.exports = { M, PLACES, PAY, insideTarget };

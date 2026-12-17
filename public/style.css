@@ -1459,7 +1459,7 @@ body.pnOn:has(#notices>.notice) #ticker{opacity:0;transition:opacity .2s}   /* t
 .vdMac .jgVend button{background:rgba(30,34,40,.55);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
 .vdMac .jgVend button:active{transform:scale(.88)}
 .vdMac .jgVend button i{flex:1;width:100%;display:flex;align-items:center;justify-content:center}
-.vdMac .jgVend button small{font-size:8px;line-height:1;color:#7dff8a;letter-spacing:-1px}
+.vdMac .jgVend button u{display:flex;gap:1px;width:86%;height:5px;margin-bottom:2px;text-decoration:none}.vdMac .jgVend button s{flex:1;background:#2a2f36;border-radius:1px;text-decoration:none}.vdMac .jgVend button s.on{background:#5fe36a;box-shadow:0 0 2px #5fe36a}
 .vdMac .jgVend button.full{background:rgba(255,214,120,.55)}.vdMac .jgVend button.want{box-shadow:0 0 0 2px #ffd54a inset}
 .vdI{display:inline-block;width:20px;height:28px;background:url(assets/vend/drinks.webp?v=1) 0 0/600% 100%;image-rendering:pixelated;vertical-align:middle}
 .vdS{width:16px;height:22px}

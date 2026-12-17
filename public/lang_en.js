@@ -16131,3 +16131,10 @@ Object.assign(window.LT_EN, {
   "ถืออยู่: {}": "Holding: {0}",
   "🚚 ตู้{} · หยิบจากลัง แล้วแตะช่องที่ขายเครื่องดื่มนั้น (ผิด -2 วิ) · เติมตู้เต็ม +3 · ทำตามที่ลูกค้าอยากได้ +1": "🚚 Machine at {0} · take from a crate, then tap a slot selling that drink (wrong -2 s) · full machine +3 · fill what the customer wants +1",
 });
+Object.assign(window.LT_EN, {
+  "😬 ชนะ แต่จ่ายเกินราคาจริง": "😬 Won, but paid over the real value",
+  "🎉 คะแนนเต็มแล้ว! เก่งมาก": "🎉 Full score! Great job",
+  "👆 แตะลังเพื่อหยิบเครื่องดื่ม": "👆 Tap a crate to pick up a drink",
+  "· ขายคืนจะขาดทุน {} · ลองรับของไปตั้งราคาขายเองที่แผงลอย": "· selling back loses {0} · try taking the goods to price them yourself at a stall",
+  "· ขายคืนได้กำไร {}": "· selling back makes {0}",
+});
