@@ -583,7 +583,7 @@ function renderPanel(p) {
       const catOf = k => ({ starter: 'bed' })[G.shop.furniture[fbase(k)].cat] || G.shop.furniture[fbase(k)].cat || 'basic';   // the home's own bed (cat 'starter') shows under 🛏️ นอน
       const tab = cats.some(c => c[0] === p.dtab) ? p.dtab : (cats.find(c => own.some(k => catOf(k) === c[0]))?.[0] || 'basic');
       const tabs = `<div class="tabs ftabs">${cats.map(([k, l]) => { const n = k === 'style' ? 0 : own.filter(o => catOf(o) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { dtab: k } }, tab === k ? 'primary' : ''); }).join('')}</div>`;
-      const head = `<h2>🛋️ จัดบ้าน</h2><div class="sub">${inHome ? 'แตะการ์ด = หยิบของ (โปร่งใส) → แตะพื้นตรงที่จะวาง → กด ✓ บนตัวของ · หรือกดปุ่มด้านล่างแล้ว<b>แตะของในห้อง</b>เพื่อย้าย' : '⚠️ เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง'} · ระหว่างจัดบ้านพลังงาน/เลือด/ความสุขไม่ลด</div>
+      const head = `<h2>🛋️ จัดบ้าน</h2><div class="sub">${inHome ? 'แตะการ์ด → แตะพื้น → กด ✓' : '⚠️ เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง'} · พลังงานไม่ลดตอนจัด</div>
         ${B('✋ แตะของในห้องเพื่อย้าย', { fn: 'decoPick' }, 'primary big', !inHome)}${tabs}`;
       if (tab === 'style') {
         const fl = rr?.rk === 'house' ? rr.floor || 1 : 1, cur = houseStyle({ house: me.house, floor: fl });
@@ -601,7 +601,7 @@ function renderPanel(p) {
         let btns;
         if (f.tile) btns = B('🟫 วาง', { fn: 'place', k: nextSoil() || store[0] || ks[0] }, 'good', !store.length || !inHome) + (placed.length ? B('📦 เก็บหมด', { fn: 'soilStore' }) : '');
         else btns = (store.length ? B('📍 วาง', { fn: 'place', k: store[0] }, 'good', !inHome) : n === 1 ? B('✋ ย้าย', { fn: 'place', k: ks[0] }, 'good', !inHome) : '')
-          + (placed.length ? B('📦', { t: 'hplace', k: placed[placed.length - 1], store: 1 }) : '')
+          + (placed.length ? B('📦 เก็บ', { t: 'hplace', k: placed[placed.length - 1], store: 1 }) : '')
           + (f.multi && store.length ? B('♻️', { t: 'hplace', k: store[store.length - 1], del: 1 }) : '');
         const selK = f.tile ? (nextSoil() || store[0] || ks[0]) : store[0] || (n === 1 ? ks[0] : '');
         return `<div class="look fcard dcard graded gr${g} ${store.length ? '' : 'on'}"${selK && inHome ? ` data-sel="${esc(selK)}"` : ''}><canvas data-spr="${furnSpr(ks[0])}" data-tryfurn="${ks[0]}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small><i class="ci">${f.icon} </i>${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${where}</em><div class="col2">${btns}</div></div>`;

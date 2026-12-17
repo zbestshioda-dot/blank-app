@@ -5766,3 +5766,7 @@ html body #panel .phPages .phApps, html body #panel .phPages.srch {
   #panel .phPage .phSec { margin:2px 4px 4px; padding:0 }
   #panel .phPage .phApps { row-gap:2px }
 }
+/* 🛋️ decorating: an open window hides the decorate bar + hint (they covered the cards); tabs fade at the edge = scroll for more */
+body.pnOn #decoTray,body.pnOn #placeBar{display:none!important}
+.ftabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+@media (hover:hover) and (pointer:fine){#panel .ftabs{-webkit-mask-image:none;mask-image:none;padding-right:0}}
