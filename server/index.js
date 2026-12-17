@@ -41,7 +41,7 @@ const AVPICK = require('./avpick');   // 🙂 profile character picker (server/a
 const VIP = require('./vip');   // 👑 VIP tiers from total paid, renewal reminder + bonus   // ↩️ admin refunds: outfit / pet / vehicle bought by mistake
 const FLY = require('./fly');   // 🔥 admin flying
 const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
-const BF = require('./buffs');   // 🍳 food buffs from the chef's dishes
+const BF = require('./buffs'), CHEF = require('./chef');   // 👨‍🍳 cook's fee by steps, customer orders, ⭐ chef of the week   // 🍳 food buffs from the chef's dishes
 for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buff = ks;   // shown on the item and searchable in the market
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
@@ -415,9 +415,10 @@ const fcKing = a => (a.fcKing || 0) > now();
 const cpKing = a => (a.cpKing || 0) > now();
 const dgKing = a => (a.dgKing || 0) > now();
 const richKing = a => (a.richKing || 0) > now();   // 💰 last week's #1 on the rich list   // 🗝️ last week's deepest cave diver   // 👑 last week's top couple
-const homeKing = a => (a.homeKing || 0) > now();   // 🏡 last week's most-liked home wears the title for 7 days   // 🎣 yesterday's fishing contest winner wears the title for a day
+const homeKing = a => (a.homeKing || 0) > now();
+const cfKing = a => (a.cfKing || 0) > now();   // 👨‍🍳 last week's most stars in the kitchen   // 🏡 last week's most-liked home wears the title for 7 days   // 🎣 yesterday's fishing contest winner wears the title for a day
 // 🏆 contest titles (weekly / daily winners): the player picks which one shows (a.kpick), 'none' = their own title instead
-const KINGS = [['fc', fcKing, '🎣 ราชาตกปลา'], ['home', homeKing, '🏡 บ้านสวยที่สุดในเมือง'], ['cp', cpKing, '👑 คู่รักแห่งเมือง'], ['dg', dgKing, '🗝️ นักล่าสมบัติ'], ['rich', richKing, '💰 เศรษฐีอันดับ 1 ของเมือง']];
+const KINGS = [['fc', fcKing, '🎣 ราชาตกปลา'], ['home', homeKing, '🏡 บ้านสวยที่สุดในเมือง'], ['cp', cpKing, '👑 คู่รักแห่งเมือง'], ['dg', dgKing, '🗝️ นักล่าสมบัติ'], ['rich', richKing, '💰 เศรษฐีอันดับ 1 ของเมือง'], ['cf', cfKing, '👨‍🍳 เชฟประจำสัปดาห์']];
 const kingsOf = a => KINGS.filter(([, on]) => on(a)).map(([k, , t]) => [k, t]);
 const kingTitle = a => { const ks = kingsOf(a); if (!ks.length || a.kpick === 'none') return ''; return (ks.find(([k]) => k === a.kpick) || ks[0])[1]; };
 const titleBase = a => adminTitle(a) ? ADMIN_TITLE : isMayor(a) ? '🏛️ นายกเมือง' : kingTitle(a) || myTitle(a)?.title || '';
@@ -1742,6 +1743,14 @@ function dgTick() {                            // 🗝️ a finished week: the 3
   }
 }
 setInterval(() => { try { dgTick(); } catch (e) { console.error('dgTick', e); } }, 60e3).unref?.();
+function cfTick() {                            // 👨‍🍳 a finished week: the 3 chefs with the most ⭐ get gems, #1 the title for 7 days
+  const wins = CHEF.weekly([...accounts.values()].filter(a => a.kst && !isAdmin(a)), weekKey()); if (!wins.length) return; dirty = true;
+  for (const x of wins) {
+    x.a.sd = true; sysMail(x.a, `👨‍🍳 ยินดีด้วย! คุณได้ดาวในครัวมากเป็นอันดับ ${x.rank} ของสัปดาห์ (${x.s} ⭐)${x.rank === 1 ? '\nได้ฉายา 👨‍🍳 เชฟประจำสัปดาห์ 7 วัน' : ''}`, { gems: CHEF.PRIZE[x.rank - 1] });
+    if (x.rank === 1) { x.a.cfKing = now() + 7 * 864e5; if (x.a.ws) markMe(x.a); feed(`👨‍🍳 เชฟประจำสัปดาห์: ${x.a.name} (${x.s} ⭐)!`); sendRoster(); }
+  }
+}
+setInterval(() => { try { cfTick(); } catch (e) { console.error('cfTick', e); } }, 60e3).unref?.();
 // 💰 the rich list pays out every week (Monday 00:00): the top 10 on the board get gems by mail, #1 also the title for 7 days.
 // The board is the one players see (AI rivals keep their places but get nothing). richWk = the week already paid (saved in __meta).
 const RICH = { gems: [100, 60, 40, 15, 15, 15, 15, 15, 15, 15] };
@@ -3078,7 +3087,8 @@ const NPC_SELL = 2.5;
 const FISH_RATE = 0.45;
 // chefs: a dish sells to the restaurants for what its ingredients cost at the kitchen counter + a cook's fee
 // (12 energy a dish, ~0.75 dishes a minute on natural energy => ~55 LC/min at Lv.1, on par with police; cheaper ingredients bought from players are extra profit)
-const CHEF_MARGIN = 72;
+const CHEF_MARGIN = 72;   // the old flat fee; dishes now pay by steps: chefM(id) (server/chef.js)
+const R_BY = Object.fromEntries(D.RECIPES.map(r => [r.id, r])), chefM = id => R_BY[id] ? CHEF.margin(R_BY[id]) : CHEF_MARGIN;
 const CHEF_COST = Object.fromEntries(D.RECIPES.map(r => [r.id, Object.entries(r.in).reduce((s, [k, q]) => s + Math.ceil(D.ITEMS[k].base * 1.3) * q, 0)]));                       // the fish club pays this share of the market price (fishing sits just above begging on the pay ladder)                         // ...and sell at a big markup
 function marketPrice(id) {
   const it = D.ITEMS[id];
@@ -3092,7 +3102,7 @@ function npcBuyPrice(a, id, rate = NPC_BUY) {
   let b = 1;
   if (a.career === 'merchant' && it.kind === 'goods') rate = 0.74 + Math.min(0.08, 0.01 * (lvl(a, 'merchant') - 1));   // shops restock from merchants
   else if (a.career === 'merchant') b += 0.05;
-  if (a.career === 'chef' && it.kind === 'meal' && CHEF_COST[id]) return (CHEF_COST[id] + CHEF_MARGIN) * marketPrice(id) / it.base;   // restaurants pay chefs the ingredients (kitchen price) plus a fixed cook's fee, so every recipe pays about the same
+  if (a.career === 'chef' && it.kind === 'meal' && CHEF_COST[id]) return (CHEF_COST[id] + chefM(id)) * marketPrice(id) / it.base;   // restaurants pay chefs the ingredients (kitchen price) plus a fixed cook's fee, so every recipe pays about the same
   if (a.career === 'farmer' && it.kind === 'crop' && !it.ranch) b += 0.08;
   if (a.career === 'rancher' && it.ranch) b += 0.08;
   if (it.kind === 'fish') b += 0.01 * Math.min(8, fishLv(a) - 1);
@@ -3115,7 +3125,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -4975,7 +4985,7 @@ function act(a, m) {
       const own = a.career === 'merchant' && it.kind === 'goods' || a.career === 'chef' && it.kind === 'meal' ? msat(a, id) : null;   // a merchant's restock sales only press their own price, not everyone's
       for (let i = 0; i < q; i++) { if (own) { total += npcBuyPrice(a, id, rate) * own[0]; own[0] = Math.max(0.55, own[0] * 0.985); } else { total += npcBuyPrice(a, id, rate); market[id].mult = Math.max(0.4, market[id].mult * 0.985); } }
       addItem(a, id, -q);
-      if (a.career === 'chef' && it.kind === 'meal') total += (jobPay(a) - 1) * Math.min(total, CHEF_MARGIN * q);   // 5 ธ.ค.: the level bonus counts the cook's fee only, not the ingredients
+      if (a.career === 'chef' && it.kind === 'meal') total += (jobPay(a) - 1) * Math.min(total, chefM(id) * q);   // 5 ธ.ค.: the level bonus counts the cook's fee only, not the ingredients
       else if ({ merchant: 'goods', farmer: 'crop' }[a.career] === it.kind && !it.ranch || a.career === 'rancher' && it.ranch) total *= jobPay(a) * (a.career === 'rancher' ? 1 + boost(a, 'rancher') : 1);   // your own trade's goods sell better the higher your job level
       const got = earn(a, total); quest(a, 'sell', q);
       if (it.kind === 'fish') NBM.mark(a, 'fishSale', now());
@@ -5057,9 +5067,15 @@ function act(a, m) {
       const cn = c.n || 1, tip = Math.round(CHEF_MARGIN * .5 * left * jobPay(a) * cn);   // a small tip (was 35% of the dish's price: cooking paid far more than other jobs)
       addItem(a, c.rid, cn + extra); if (a.career === 'chef' || allJobs(a)) addXp(a, cn, 'chef'); quest(a, 'cook', cn); stat(a, 'cooked', cn + extra); if (tip > 0) earn(a, tip); markMe(a);
       if (Math.random() < 0.02) infect(a, 'injury');
+      let ord = 0, st = 0;   // 👨‍🍳 chefs only: a customer order filled pays the cook's fee again; ⭐ stars for the chef of the week
+      if (a.career === 'chef') {
+        CHEF.orders(a, D.RECIPES, now()); if (CHEF.fill(a, c.rid, now())) { ord = Math.round(chefM(c.rid) * jobPay(a)); earn(a, ord); CHEF.orders(a, D.RECIPES, now()); }
+        st = CHEF.stars(left, c.bad); CHEF.addStars(a, st, weekKey()); a.sd = true; markMe(a);
+      }
       send(a, { t: 'kfx', kind: 'serve' });
-      return toast(a, `🛎️ เสิร์ฟ ${it.icon}${it.name}${cn > 1 ? ` x${cn}` : ''} สำเร็จ! เหลือเวลา ${Math.round(left * 100)}%${extra ? ' · ทำไว ได้เพิ่มอีก 1 จาน!' : ''}${tip ? ` · ทิป ${money(tip)}` : ''}`, '🍳');
+      return toast(a, `🛎️ เสิร์ฟ ${it.icon}${it.name}${cn > 1 ? ` x${cn}` : ''} สำเร็จ!${st ? ` ${'⭐'.repeat(st)}` : ` เหลือเวลา ${Math.round(left * 100)}%`}${extra ? ' · ทำไว ได้เพิ่มอีก 1 จาน!' : ''}${tip ? ` · ทิป ${money(tip)}` : ''}${ord ? ` · 📋 ตรงออเดอร์ลูกค้า +${money(ord)}` : ''}`, '🍳');
     }
+    case 'kitchen.board': return send(a, { t: 'kboard', top: CHEF.board([...accounts.values()].filter(o => !isAdmin(o)), weekKey()), me: CHEF.weekStars(a, weekKey()), ord: a.career === 'chef' ? CHEF.orders(a, D.RECIPES, now()) : [] });
     case 'kpantry.use': case 'kboard.use': case 'kpan.use': case 'kpot.use': case 'kgrill.use': case 'kplate.use': return cookUse(a, s);
     case 'kitchen.buy': {                   // anyone can cook now (the chef career is closed)
       const id = m.item, it = D.ITEMS[id];

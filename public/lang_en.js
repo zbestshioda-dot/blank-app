@@ -16156,3 +16156,21 @@ Object.assign(window.LT_EN, {
   "อาหารขายได้แพงกว่าวัตถุดิบหลายเท่า": "Dishes sell for several times the ingredient cost",
   "{} · ใครก็มาทำได้ {}": "{0} · anyone can cook {1}",
 });
+Object.assign(window.LT_EN, {
+  "📋 มีออเดอร์": "📋 Ordered",
+  "ออเดอร์ลูกค้า": "Customer orders",
+  "· ทำเมนูนี้แล้วเสิร์ฟ ได้ค่าฝีมืออีกเท่า": "· cook and serve one to earn the cook's fee again",
+  "👨‍🍳 อาชีพเชฟ: รับออเดอร์ลูกค้าได้ค่าฝีมือเพิ่ม + ลุ้นเชฟประจำสัปดาห์": "👨‍🍳 Chef career: customer orders pay extra + compete for chef of the week",
+  "ของไม่ครบ กด 🛒 ซื้อที่ขาด · ⚠️ ไหม้แล้วไม่มีสำรอง = ออเดอร์ล้ม · ยิ่งเมนูยาก ค่าฝีมือยิ่งสูง": "Missing something? Tap 🛒 Buy missing · ⚠️ burnt with no spare = order fails · harder dishes pay a bigger cook's fee",
+  "เชฟประจำสัปดาห์": "Chef of the week",
+  "· เสิร์ฟไว ไม่ไหม้ = 3 ดาว · อันดับ 1 ได้ฉายา + 💎60 (2: 💎30 · 3: 💎15)": "· fast with nothing burnt = 3 stars · #1 gets the title + 💎60 (2: 💎30 · 3: 💎15)",
+  "ยังไม่มีใครได้ดาวสัปดาห์นี้": "No stars yet this week",
+  "{} · ขาย ~{} · ค่าฝีมือ {}{}": "{0} · sells ~{1} · cook's fee {2}{3}",
+  "{} {} · ⏱ {} นาที": "{0} {1} · ⏱ {2} min",
+  "ของคุณ: {} ⭐": "Yours: {0} ⭐",
+  "👨‍🍳 ยินดีด้วย! คุณได้ดาวในครัวมากเป็นอันดับ {} ของสัปดาห์ ({} ⭐){}": "👨‍🍳 Congratulations! You earned the #{0} most kitchen stars this week ({1} ⭐){2}",
+  "👨‍🍳 เชฟประจำสัปดาห์: {} ({} ⭐)!": "👨‍🍳 Chef of the week: {0} ({1} ⭐)!",
+  "เหลือเวลา {}%": "{0}% time left",
+  "· 📋 ตรงออเดอร์ลูกค้า +{}": "· 📋 matched a customer order +{0}",
+  "🛎️ เสิร์ฟ {}{}{} สำเร็จ!{}{}{}{}": "🛎️ Served {0}{1}{2}!{3}{4}{5}{6}",
+});

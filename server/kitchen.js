@@ -60,7 +60,7 @@ function tick(c, t, dt, near, COOK) {
     if ((cp.at === 'pot' || cp.at === 'grill') && !cp.burnt) {
       const el = (t - cp.t) / 1000;
       if (!cp.ready && el >= COOK[op]) { cp.ready = true; changed = true; ev.push({ fx: 'ready' }); }
-      if (el >= COOK[op] + COOK.window[op]) { cp.burnt = true; cp.ready = false; changed = true; ev.push({ fx: 'burnt', ing: cp.ing, at: cp.at }); }
+      if (el >= COOK[op] + COOK.window[op]) { cp.burnt = true; cp.ready = false; c.bad = 1; changed = true; ev.push({ fx: 'burnt', ing: cp.ing, at: cp.at }); }
     }
   }
   return { changed, live, ev };
