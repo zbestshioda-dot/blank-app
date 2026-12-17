@@ -203,13 +203,14 @@ function drawSniff(X, Y, t) {
   ctx.beginPath(); ctx.moveTo(TS * .5, 0); ctx.lineTo(-TS * .28, -TS * .34); ctx.lineTo(-TS * .12, 0); ctx.lineTo(-TS * .28, TS * .34); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   sign(`🩸 ${best.name || ''} · ${Math.round(bd)} ม.`, cx, cy + TS * 1.05, { size: TS * .3, bg: 'rgba(175,14,24,.94)' });
 }
+const znNewbie = () => !!me?.created && Date.now() + (clockOff || 0) - me.created < 10 * 60e3;   // first 10 minutes: no zombie warning (fishing tutorial first)
 function znHud() {
   if (ZN.ph === 'off' && WW.ph === 'off') { const el = $('#znBar'); if (el && !el.classList.contains('hidden')) el.classList.add('hidden'); return; }
   const el = $('#znBar'); if (!el) return;
   znList();
   if (ZN.ph === 'off' && (WW.ph === 'warn' || WW.ph === 'on')) return wwHud(el);
   if (ZN.ph !== 'warn' && ZN.ph !== 'on') { el.classList.add('hidden'); return; }
-  if ((ZN.ph === 'warn' && znSkip && !ZN.joined) || (ZN.ph === 'on' && ZN.me === 'out' && !specId)) { el.classList.add('hidden'); return; }
+  if ((ZN.ph === 'warn' && (znSkip || znNewbie()) && !ZN.joined) || (ZN.ph === 'on' && ZN.me === 'out' && !specId)) { el.classList.add('hidden'); return; }
   const left = Math.max(0, Math.ceil(((ZN.endT || 0) - performance.now()) / 1000)), mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   let title, sub;
   if (ZN.ph === 'warn') { title = `ซอมบี้บุกใน ${mm}`; sub = ZN.joined ? (me && roomOf(me.x, me.y) ? '✅ เข้าร่วมแล้ว · ⚠️ ออกจากอาคารด่วน!' : '✅ เข้าร่วมแล้ว · เตรียมวิ่งหนี!') : '⏳ กดเลือกเข้าร่วมหรือไม่เข้าร่วม'; }
@@ -235,7 +236,7 @@ function znMsg(m) {
       return;
     }
     ZN = { ...m, endT: performance.now() + Math.max(0, m.end - (Date.now() + clockOff)) };
-    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('alarm'); if (!me?.guest && !me?.mis) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000); }
+    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('alarm'); if (!me?.guest && !me?.mis && !znNewbie()) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000); }
     if (m.ph === 'on' && was === 'warn' && m.me === 'alive') znCard(`${zIcon(1, 40)}<b>พวกมันมาแล้ว!</b><p>วิ่งหนี อย่าให้ซอมบี้เข้าใกล้ · ห้ามเข้าอาคาร</p>`, '', 2600);
     znHud();
   } else if (m.t === 'zspawn') {
