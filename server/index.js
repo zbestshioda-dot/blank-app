@@ -72,7 +72,7 @@ const SPEED = 3.0;                          // tiles / second on foot
 const TICK = 100;
 // admins (lower-case login IDs). Admins play with normal stats; the god-mode menu can switch on
 // "no cooldowns" / "locked full stats" and top up money. Extra admins via ADMINS=a,b
-const ADMINS = new Set(['james2324', ...String(process.env.ADMINS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean)]);
+const ADMINS = new Set(['james2324', 'admin', ...String(process.env.ADMINS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean)]);
 const isAdmin = a => !!a && ADMINS.has(String(a.login ?? a.name ?? '').toLowerCase());   // guests have login '' -> never admin, whatever their name
 const godInf = a => isAdmin(a) && a.god?.inf !== false;   // admins: unlimited money + gems unless switched off
 const INF_MONEY = 1e9;
@@ -7419,6 +7419,7 @@ function login(ws, m, pre, gNew) {
     if (a.pinLock) { a.pinLock = null; a.sd = true; }   // the owner got in (PIN or Google): the lock-out starts over
     if (a.ws) { send(a, { t: 'kicked', msg: 'มีการเข้าสู่ระบบจากที่อื่น' }); a.ws.close(); detach(a); }
   } else {
+    if (ADMINS.has(lname)) return fail(ws, 'ID นี้สงวนไว้ ลองใช้ ID อื่น');   // an admin ID can never be signed up by someone else
     if (m.mode === 'login' && !m.create) return fail(ws, 'ไม่พบ ID นี้ในระบบ (ถ้ายังไม่มีบัญชี กดแท็บ "✨ สมัครสมาชิก")');
     // a brand-new ID: the client first shows the one-time character creator, then logs in again with create:1
     if (devBanned(ws.dev)) return fail(ws, 'เครื่องนี้มีบัญชีที่ถูกระงับอยู่ สมัครบัญชีใหม่ไม่ได้ · ติดต่อแอดมินหากคิดว่าผิดพลาด');
