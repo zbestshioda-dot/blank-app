@@ -6640,7 +6640,11 @@ function giveCatch(a, id) {
   infect(a, 'injury', 0.02);
   if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.03);
   if (!id) { a._fishBad = (a._fishBad || 0) + 1; if (a._fishBad >= 5) { a._fishBad = 0; funEgg(a, 'fish_unlucky'); } markMe(a); return toast(a, 'ได้ขยะ 🥫 ... ไม่มีราคา', '🥫', false); }
-  addItem(a, id, 1); markMe(a); quest(a, 'fish'); stat(a, 'fish');
+  addItem(a, id, 1); markMe(a);
+  Q.ensure(a);
+  const dailyFish = a.quests.fishing;
+  const showDaily = dailyFish && !dailyFish.done;
+  quest(a, 'fish'); stat(a, 'fish');
   { const pk = GR.fishDrop(a); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} จากการตกปลา`, '🔩'); }
   if (id === 'shark') stat(a, 'shark'); if (id === 'chest') stat(a, 'chest'); if (id === 'goldenfish') stat(a, 'goldenfish');
   const it = D.ITEMS[id], rar = it.rar || 1, rn = D.FISH_RARITY[rar] || '';
@@ -6659,7 +6663,8 @@ function giveCatch(a, id) {
   if (pb) { a.fishRec = { ...(a.fishRec || {}), [id]: kg }; a.sd = true; }
   const fcNote = fcCatch(a, id, kg) + (bait ? ` · 🪱 เหลือเหยื่อ ${a.inv.fcbait || 0}` : '');
   const tr = townRec(a, id, kg);
-  send(a, { t: 'catch', item: id, first, kg, pb: pb && rec > 0 ? 1 : 0 });
+  send(a, { t: 'catch', item: id, first, kg, pb: pb && rec > 0 ? 1 : 0,
+    daily: showDaily ? a.quests.fishing : undefined });
   return toast(a, `ได้ ${it.icon}${it.name} ${kgTxt(kg)} [${rn}] (~${money(it.base)})${first ? ' · ชนิดใหม่! 📖' : pb && rec ? ' · 🏅 สถิติใหม่!' : ''}${tr}${fcNote}`, it.icon);
 }
 function moodTick(a, t, indoors) {
