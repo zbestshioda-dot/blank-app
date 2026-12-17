@@ -1452,7 +1452,7 @@ body.pnOn:has(#notices>.notice) #ticker{opacity:0;transition:opacity .2s}   /* t
 .jgShelf .lbl{font-size:13px;font-weight:700;color:#5a3a1a;margin-top:4px}.jgShelf .row{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#c99a62;padding:4px;border-radius:6px}
 .jgShelf button,.jgVend button,.jgCrates button{font-size:24px;padding:6px 0;background:#fff8ec;border-radius:6px}.jgShelf button:not(.full){opacity:.35;border:2px dashed #8a6a3a}.jgShelf button.bad,.jgVend button.bad{background:#ff8a7a;opacity:1}
 .jgBoxIt{text-align:center;font-size:18px;margin:8px 0;background:#e8d2a8;border-radius:8px;padding:6px}.jgBoxIt b{font-size:34px;vertical-align:middle}
-.vdStage{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:6px auto;background-size:cover;max-height:42vh;width:auto;border-radius:10px;image-rendering:pixelated;overflow:hidden}
+.vdStage{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:6px auto;background-size:cover;max-height:30vh;max-height:30dvh;width:auto;border-radius:10px;image-rendering:pixelated;overflow:hidden}
 .vdMac{position:absolute;left:14%;top:8%;width:52%;aspect-ratio:170/240;background-size:300% 100%;image-rendering:pixelated}
 .vdMac em{position:absolute;left:0;right:0;top:40%;text-align:center;font-style:normal;font-weight:800;color:#fff;text-shadow:0 2px 0 #7a4a10,0 0 6px #ffb300;animation:pop .4s}
 .vdMac .jgVend{position:absolute;left:10.6%;right:10%;top:17.5%;height:44%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:2px;margin:0;padding:2px;background:none}
