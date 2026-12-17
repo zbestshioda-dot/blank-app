@@ -91,7 +91,7 @@ const FN = {
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
   qtab(m) {
-    const changed = ['ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop'].some(key => key in m.set && panel[key] !== m.set[key]);
+    const changed = (panel.kind === 'quests' && m.set.tab !== panel.tab) || ['ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop'].some(key => key in m.set && panel[key] !== m.set[key]);
     if (changed) {
       panel._page = 0;
       panel._filter = panel._q = '';

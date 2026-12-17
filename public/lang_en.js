@@ -16221,3 +16221,6 @@ Object.assign(window.LT_EN, {"📱 ปักหมุดแอปโปรดบ
 Object.assign(window.LT_EN, {"💎 แนวตั้ง ปุ่มเพชรและมือถืออยู่ใต้จำนวนคนออนไลน์":"💎 In portrait, the gem and phone buttons sit below the online count"});
 Object.assign(window.LT_EN, {"ยังล็อก":"Locked", "ตัวเลือก ▼":"Options ▼", "ต่อ ▼":"Next ▼", "รายชื่อบท":"Chapters"});
 Object.assign(window.LT_EN, {"📖 สลับชาวเมือง เนื้อเรื่อง และเรื่องหลักได้จากแถบเดียวกัน":"📖 Switch between residents, side stories and the main story in one tab bar", "📍 กรองเรื่องที่เล่นต่อได้ หาตัวละคร และกลับจากอ่านย้อนหลังโดยจำหน้าที่เปิดไว้":"📍 Filter active stories, locate characters and keep your place after rereading a chapter"});
+Object.assign(window.LT_EN, {"แตะคนที่ต่างในภาพที่ 2 = โจรปลอมตัว! (แตะผิด -4 วิ)":"Tap the different person in picture 2 to find the thief! (Wrong tap −4s)"});
+Object.assign(window.LT_EN, {"🔄 เปลี่ยนเควสต์":"🔄 Reroll"});
+Object.assign(window.LT_EN, {"💼 เปิดงานของฉันเพื่อดูขั้นตอนและเวลาที่เหลือของภารกิจ":"💼 Open My Job to check mission steps and time remaining", "🎮 ขยายปุ่มเกมงานและจัดพื้นที่เล่นใหม่เมื่อหมุนจอ":"🎮 Larger work game buttons and a new landscape layout", "📜 เควสต์รายวันและรายสัปดาห์สลับได้สะดวกขึ้น ร้านสัตว์เลี้ยงแบ่งหน้าแล้ว":"📜 Switch between daily and weekly quests more easily and browse the pet shop by page"});

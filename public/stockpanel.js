@@ -117,6 +117,7 @@ const licOk = id => lic(id) && !licExp(id);
 // buildings point you to their staff NPC (a separate spot) for applying
 function staffHint(career) {
   const c = G.careers[career], n = STAFF.find(x => x.career === career && !x.keeper);
+  if (!c) return '';
   if (me.career === career) return `<div class="jobbox ok">${c.icon} คุณทำงานเป็น<b>${c.name}</b> · Lv.${me.lv}</div>`;
   return `<div class="jobbox">💬 อยากเป็น ${c.icon} <b>${c.name}</b>? คุยกับ <b>${esc(n?.name || 'เจ้าหน้าที่')}</b> ที่ยืนอยู่ข้างๆ เพื่อสมัครงาน</div>`;
 }
