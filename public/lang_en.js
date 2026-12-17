@@ -16118,3 +16118,4 @@ Object.assign(window.LT_EN, {"ผู้หญิง":"Female","ผู้ชา�
 Object.assign(window.LT_EN, {"กลีบกุหลาบแดง":"Red Rose Petals","ฝนเพชรเศรษฐี":"Tycoon Diamond Rain","เปลวเพลิงมังกร":"Dragon Flame","มงกุฎจักรพรรดิ":"Emperor Crown"});
 Object.assign(window.LT_EN, {"กลีบซากุระ":"Sakura Petals","หิ่งห้อยกลางคืน":"Night Fireflies","ประกายดาว":"Starlight","รุ้งนำทาง":"Rainbow Path"});
 Object.assign(window.LT_EN, { "👀 ลองใส่ 10 วินาที (เห็นคนเดียว) · เดินดูได้เลย": "👀 Trying it on for 10 s (only you see it) · walk around", "👀 ลอง": "👀 Try" });
+Object.assign(window.LT_EN, { "เควสต์เสริม · ตกปลาให้ได้": "Side quest · catch fish", "ประจำวัน": "Daily", "สังคม": "Social", "บ้านและเมือง": "Home & town", "เกมและตั้งค่า": "Games & settings", "ปฏิทินเมือง": "Town calendar", "อีเวนต์และพาส": "Events & pass", "แอปของฉัน": "My apps" });
