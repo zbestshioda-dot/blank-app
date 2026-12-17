@@ -1,6 +1,7 @@
 'use strict';
 // 🗂️ panels (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ------------------------------------------------------------------ panels
+let phoneOrigin = false;
 let panelOpenT = 0;
 function openPanel(p) {
   if (me?.career === 'shaman' && (p.kind === 'staff' && STN(p.st)?.career !== 'fishing' || p.kind === 'player' && P.get(p.pid)?.npc)) {   // 🧿 nobody dares talk to a shaman
@@ -10,11 +11,27 @@ function openPanel(p) {
   if (p.kind === 'chat') p.sig = 'x';
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
+  if (p.kind === 'phone') phoneOrigin = true;
+  $('#panel').classList.toggle('fromPhone', phoneOrigin);
+  if (phoneOrigin && !$('#phoneBack')) {
+    const back = document.createElement('button');
+    back.id = 'phoneBack';
+    back.textContent = '‹ ' + tr('มือถือ');
+    back.onclick = () => openPanel({ kind: 'phone' });
+    $('#panelBody').before(back);
+  }
   if (!panel) FX.play('open');
   const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
-function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = TRYX = null; tryPrev(); $('#panel').classList.add('hidden'); }
+function closePanel() {
+  if (phoneOrigin) {
+    phoneOrigin = false;
+    phQ = '';
+    $('#panel').classList.remove('fromPhone');
+    drainPhoneNotices();
+  }
+  if (panel) FX.play('close'); panel = null; TRYON = TRYX = null; tryPrev(); $('#panel').classList.add('hidden'); }
 // 👗 fashion shop: try an outfit on your own in-world character (client-only, no server state). Tap again / buy / close to revert.
 function tryOnToggle(id, root) {
   if (!G?.outfitDefs?.[id]) return;
