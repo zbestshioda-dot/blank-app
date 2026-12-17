@@ -39,11 +39,12 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'I': ['rp_eggs', 'rp_bucket', 'rp_milkcan', 'rp_water', 'rp_mud', 'rp_sign', 'crate', 'barrel', 'br_barrel2', 'x_workbench', 'x_toolbox', 'hy_cooler'],
         'J': ['hy_chairs', 'hy_jar', 'hy_jar2', 'hy_spirit', 'hy_puddle', 'hy_lantern', 'hy_wreath', 'x_orchids', 'gnome2', 'o_mural_flower'],   # blue background, 10 cells
         'K': ['tx_bush', 'tx_skull', 'tx_mush', 'tx_puddle', 'tx_cart', 'tx_sign', 'tx_gate', 'tx_tree'],   # blue background, 4x2
+        'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
 ROWS = {'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
 COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
-GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'gnome2', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
+GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'w_krathong', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
 ONE = {'rf_open_l', 'rf_open_r'}   # a stray post drawn beside the open gate: keep only the gate
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
     dist = np.abs(a - bg).sum(2); near = (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green

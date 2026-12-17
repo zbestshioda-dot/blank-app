@@ -2,7 +2,7 @@
 // ⛩️ temple gate in town (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // the way in from town: a small Thai arch at the end of the south-west lane
 let GATE_IMG = null;   // the arch alone (assets/watgate.webp, cut from temple.webp): seen from town, so it must not pull in the 23 MB temple sheet
-function gateImg() { if (!GATE_IMG) { GATE_IMG = new Image(); GATE_IMG.src = 'assets/watgate.webp?v=3'; } return GATE_IMG.complete && GATE_IMG.naturalWidth ? GATE_IMG : null; }
+function gateImg() { if (!GATE_IMG) { GATE_IMG = new Image(); GATE_IMG.src = 'assets/watgate.webp?v=4'; } return GATE_IMG.complete && GATE_IMG.naturalWidth ? GATE_IMG : null; }
 function drawWatTownGate(e, X, Y) {
   const s = e.s, F = s.facade;
   const GI = gateImg();

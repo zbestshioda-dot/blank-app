@@ -1564,7 +1564,7 @@ const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25
 // doctors are paid for every game hour they spend inside the hospital during their shift
 const DOCTOR = { start: 8, end: 20, wage: [88, 98, 110, 125, 140, 158, 178] };   // (old shift pay, kept for reference)
 // ICU cases: pay per case by level, x (0.6 + 0.6 * score); a new case is ready this long after the last one
-const ICU = { pay: [55, 60, 65, 70, 76, 83, 90], next: 45000, energy: 6,
+const ICU = { pay: [55, 60, 65, 70, 76, 83, 90], next: 45000, energy: 12,   // 17 Dec: 6 -> 12 (regen while walking covered it: doctors chained cases for free)
   cpr: { n: 20, bpm: [100, 110, 120] }, surgery: { steps: 5 },
   patients: ['คุณสมชาย (หัวใจหยุดเต้น)', 'ป้าบุญมี (หมดสติกลางตลาด)', 'น้องปิ่น (อุบัติเหตุจักรยาน)', 'ลุงเหม (ไส้ติ่งแตก)', 'พี่ก้อง (ถูกรถชน)', 'คุณยายทองคำ (หัวใจวาย)', 'หนุ่มนักวิ่ง (ล้มหมดสติ)', 'ช่างไฟ (ไฟดูด)'] };   // above office: needs a degree + licence
 // lost-dog cases for police: find the dog before the time runs out; pay = base + perMin x the minutes the search took (x a speed bonus when found early)

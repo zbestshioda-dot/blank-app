@@ -22,7 +22,8 @@ const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
 const GYMBEAT = require('./gymbeat');
 const HOP = require('./hop');
 const MONEY = require('./money');   // 💸 pay: whole-number check
-const RIV = require('./rivals');   // 👻 leaderboard rivals
+const RIV = require('./rivals');
+const FARM = require('./farm');   // 👻 leaderboard rivals
 const ADMR = require('./adminroom');
 const RANK = require('./rank');
 // 🎖️ the highest rank passed by exam; players who had ranks before exams keep them (set once from the level they had)
@@ -557,9 +558,9 @@ function yardFarm(a, m) {
     if (pl) return toast(a, 'แปลงนี้ปลูกอยู่แล้ว', '⚠️', false);
     if (!pay(a, c.seed)) return;
     if (!spend(a, 5)) { a.money += c.seed; return; }
-    const g = (ev('rain') ? 0.5 : ev('drought') ? 1.6 : 1) * (1 - 0.15 * tier(a, 'farmer'));
+    const g = FARM.growMul(ev('rain'), ev('drought'), tier(a, 'farmer'));
     a.ycrops[k] = [m.crop, now() + c.grow * 1000 * g]; markMe(a); wdAt = 0;
-    ftool(a, 2); return toast(a, `ปลูก${D.ITEMS[m.crop].name}แล้ว`, '🌱');
+    ftool(a, 2); return;   // no pop-up after planting (user-set 17 Dec)
   }
   if (m.op === 'harvest') {
     if (!pl) return toast(a, 'แปลงว่าง', '⚠️', false);
@@ -584,15 +585,14 @@ function soilFarm(a, k, m) {
   if (m.op === 'plant') {
     const c = D.CROPS[m.crop]; if (!c) return;
     const empty = keys.filter(o => !a.ycrops[o]); if (!empty.length) return toast(a, 'แปลงนี้ปลูกเต็มแล้ว', '⚠️', false);
-    const seed = Math.ceil(c.seed / 3), cost = seed * empty.length, energy = Math.max(2, Math.ceil(empty.length * .8));
+    const { cost, energy } = FARM.soilCost(c.seed, empty.length);
     if (a.money < cost) return toast(a, `เงินไม่พอ (ค่าเมล็ด ${money(cost)})`, '💸', false);
     if (!spend(a, energy)) return;
     a.money -= cost;
-    const g = (ev('rain') ? 0.5 : ev('drought') ? 1.6 : 1) * (1 - 0.15 * tier(a, 'farmer')), wet = wetCells(a);
+    const g = FARM.growMul(ev('rain'), ev('drought'), tier(a, 'farmer')), wet = wetCells(a);
     for (const o of empty) { const w = ev('rain') || wet.has(soilCell(a, o)) ? 1 : 0; a.ycrops[o] = [m.crop, now() + c.grow * 1000 * g * (w ? 1 : DRY), w]; }
     markMe(a); wdAt = 0; ftool(a, 2);
-    const dry = empty.filter(o => a.ycrops[o][2] === 0).length;
-    return toast(a, `ปลูก${D.ITEMS[m.crop].name} ${empty.length} ช่อง (ค่าเมล็ด ${money(cost)})${dry ? ` · อย่าลืมรดน้ำ 💧 ${dry} ช่อง` : ' · สปริงเกลอร์รดน้ำให้แล้ว 💦'}`, '🌱');
+    return;   // no pop-up after planting: the bed's sign shows 💧 for dry cells
   }
   if (m.op === 'water') {
     const t = now(), dry = keys.filter(o => a.ycrops[o]?.[2] === 0); if (!dry.length) return toast(a, 'ไม่มีช่องที่ต้องรดน้ำ', '💧', false);
@@ -5295,7 +5295,7 @@ function act(a, m) {
       a.mis = icuCase(a, pick(ICU_CASES), base * 1.2); markMe(a);
       return toast(a, `🚨 ${a.mis.title} — ${a.mis.story}`, '🚑');
     }
-    case 'icu.quit': { if (a.mis?.kind === 'icu') { a.mis = null; a.icuNext = now() + D.ICU.next / 2; markMe(a); toast(a, 'ส่งต่อเคสให้หมอคนอื่นแล้ว', '🚑', false); } return; }
+    case 'icu.quit': { if (a.mis?.kind === 'icu') { a.mis = null; a.icuNext = now() + D.ICU.next / 2; a.misNext = Math.max(a.misNext || 0, a.icuNext); markMe(a); toast(a, 'ส่งต่อเคสให้หมอคนอื่นแล้ว', '🚑', false); } return; }   // save-ok: a quit case clears itself
     case 'fishclub.info': return;
     case 'fishclub.order': {                 // deliver a fish order: first one in gets the pay
       foTick(); const o = fishOrders.find(x => x.id === +m.id), it = o && D.ITEMS[o.item];
@@ -5448,11 +5448,11 @@ function act(a, m) {
       if (g.crops[s.n]) return toast(a, 'แปลงนี้ปลูกอยู่แล้ว', '⚠️', false);
       if (!pay(a, c.seed)) return;
       if (!spend(a, 5)) { a.money += c.seed; return; }
-      const f = (ev('rain') ? 0.5 : ev('drought') ? 1.6 : 1) * (1 - 0.15 * tier(a, 'farmer'));
+      const f = FARM.growMul(ev('rain'), ev('drought'), tier(a, 'farmer'));
       g.crops[s.n] = [m.crop, now() + c.grow * 1000 * f, false];
       markMe(a); wdAt = 0;
       if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.02);
-      return toast(a, `ปลูก${D.ITEMS[m.crop].name}แล้ว`, '🌱');
+      return;
     }
     case 'gplot.harvest': {
       if (!need(a, 'farmer')) return;
@@ -6192,7 +6192,7 @@ function misNext(a) {
   const sn = MISFUN.stars({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen }), fans = a.misFan?.[m.car] || 0;   // ⭐ 1–3 stars, tips, regulars
   const pay1 = Math.round(pay0 * Math.max(.5, 1 + (m.bonus || 0)) * (m.arc ? 1.5 : m.exam ? 1.3 : 1)), tipv = MISFUN.tip(pay1, sn, fans), pay = pay1 + tipv;
   if (sn === 3 && !m.kind) { a.misFan = { ...a.misFan, [m.car]: fans + 1 }; const ft = MISFUN.fanTitle(fans + 1); if (ft && ft !== MISFUN.fanTitle(fans)) feed(`⭐ ${a.name} ${ft}แล้ว! (${G_CAR_NAME(m.car)})`); }
-  a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, JX.misXp(m.car), m.car); stat(a, 'missions'); joy(a, 6); markMe(a);   // save-ok: the finished mission clears itself
+  a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; a.misNext = Math.max(a.misNext || 0, t + 18000); quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; if (m.car === 'doctor') a.icuNext = Math.max(a.icuNext || 0, t + 18000); quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, JX.misXp(m.car), m.car); stat(a, 'missions'); joy(a, 6); markMe(a);   // save-ok: the finished mission clears itself
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
   send(a, { t: 'mstar', n: sn, tip: tipv, fans: sn === 3 && !m.kind ? fans + 1 : 0 });
   toast(a, `${m.icon} ภารกิจ "${m.title}" สำเร็จ! ${'⭐'.repeat(sn)} ใช้เวลา ${Math.floor(min)} นาที ${Math.round(min % 1 * 60)} วิ${early ? ' · ทำเร็ว โบนัส +25%' : ''}${tipv ? ` · ทิป ${money(tipv)}` : ''} · ค่าจ้าง ${money(dd.gross ?? pay)}${dd.cap < 1 ? ` (เต็ม ${money(pay)} แต่วันนี้ทำงานเกิน ${dd.cap < .5 ? 5 : 3} ชม. ได้ ${Math.round(dd.cap * 100)}%)` : ''}${ded ? ` (หัก${ded}) เข้ากระเป๋า ${money(dd.net)}` : ''}`, '🏅');
@@ -6475,7 +6475,7 @@ function misAct(a, m) {
     return toast(a, `${a.mis.icon} ภารกิจใหม่: ${a.mis.title} — ${a.mis.story} (เวลา ${Math.round(a.mis.limit / 6000) / 10} นาที)${D.roomAt(a.x, a.y) ? ' · 🚪 เดินออกนอกอาคารเพื่อเริ่มทำภารกิจ' : ''}`, '📋');
   }
   if (!a.mis) return;
-  if (m.op === 'quit') { if (a.mis.kind === 'icu') a.icuNext = now() + D.ICU.next / 2; else a.misNext = now() + 30000; a.mis = null; markMe(a); return toast(a, 'ยกเลิกภารกิจแล้ว', 'ℹ️', false); }
+  if (m.op === 'quit') { if (a.mis.kind === 'icu') a.icuNext = now() + D.ICU.next / 2; else a.misNext = now() + 30000; if (a.mis.car === 'doctor') { a.icuNext = Math.max(a.icuNext || 0, now() + 22500); a.misNext = Math.max(a.misNext || 0, now() + 22500); } a.mis = null; markMe(a); return toast(a, 'ยกเลิกภารกิจแล้ว', 'ℹ️', false); }   // save-ok: a quit case clears itself
   if (m.op === 'unask') { const c = a.mis.steps[a.mis.i]; if (c?.k === 'talk' && c.asked) { c.asked = false; c.askAt = now() + 2500; } return; }
   if (m.op === 'answer') {
     const c = a.mis.steps[a.mis.i]; if (!c || c.k !== 'talk' || !c.asked) return;
