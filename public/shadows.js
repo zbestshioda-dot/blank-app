@@ -78,7 +78,7 @@ function skyLayer(night, dark, rain) {
     warm.addColorStop(1, `rgba(60,30,80,${.12 * day})`);
     g.fillStyle = warm; g.fillRect(0, 0, VW, VH);
     const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .35, VW / 2, VH / 2, Math.hypot(VW, VH) * .62);
-    v.addColorStop(0, 'rgba(20,10,0,0)'); v.addColorStop(1, `rgba(20,10,0,${.32 * day + .1})`);
+    v.addColorStop(0, 'rgba(38,22,12,0)'); v.addColorStop(1, `rgba(38,22,12,${.28 * day + .1})`);   // 🍫 warm chocolate vignette, never pure black
     g.fillStyle = v; g.fillRect(0, 0, VW, VH);
   }
   // dusk (16.5-19.5) glows orange-pink along the horizon; dawn (5-7.5) is peach and cool

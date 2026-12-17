@@ -6022,3 +6022,4 @@ html body.nlt:not(.farm):not(.x) #hud#hud#hud #talkBtn{--ic:url(assets/nlt/ic_ch
 #ticker span::before{content:'';display:inline-block;width:1.35em;height:1.35em;margin-right:.35em;vertical-align:-.3em;background:url(assets/nlt/ic_mega_d.webp?v=1) center/contain no-repeat}
 #camBtn>span{font-size:0!important;display:block!important;width:62%;height:62%;margin:auto;background:url(assets/nlt/ic_camera_d.webp?v=1) center/contain no-repeat}
 img.hudI[src*="hud/chat.webp"]{content:url(assets/nlt/ic_chat_d.webp?v=1)}
+#cv.grade{filter:contrast(1.05) saturate(.92) sepia(.06)}   /* 🎨 town colour unifier (canvas only, off on weak phones) */

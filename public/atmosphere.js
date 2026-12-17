@@ -4,10 +4,36 @@
 // ---- atmosphere: dusk/dawn colour grade, fireflies at night, morning mist, drifting leaves/petals, rain ripples
 const ATM = { fly: null, leaf: null, rip: [] };
 const gust = () => { const c = ((Date.now() + clockOff) / 1000) % 34; return c < 7 ? Math.sin(c / 7 * Math.PI) ** 2 : 0; };   // 0..1, a 7-second gust every 34 s
+let cvGrade = null;
+const CV_GRADE = on => { if (on === cvGrade) return; cvGrade = on; document.getElementById('cv')?.classList.toggle('grade', on); };
+// ☁️ layer 4: soft cloud shadows sliding over the ground in the daytime (multiply ~9%, one cached blob drawn 3 times)
+function drawCloudShade(t, night, A, rain) {
+  const dayK = clamp(1 - night / 0.45, 0, 1);
+  if (dayK < .05 || rain || FX_LOW || !A || A.id === 'dungeon') return;
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; const im = glowImg('120,96,80', VW * .38, VH * .26, [[0, 1], [.55, .7], [1, 0]]);
+  for (let i = 0; i < 3; i++) { const x = ((t / (70000 + i * 23000) + i * .37) % 1.5 - .25) * VW * 1.4, y = VH * (.2 + i * .3) + Math.sin(t / 9000 + i * 2) * 20; glowAt(im, x, y, .09 * dayK); }
+  ctx.restore();
+}
+// 🌇 layer 2 (light build): golden-hour warmth + warm chocolate vignette, one cached picture redrawn only when the hour moves a step
+let wgCv = null, wgKey = '';
+function drawWarmGrade(night) {
+  if (FX_LOW) return;
+  const h = hourNow(), day = clamp(1 - night / 0.55, 0, 1), gold = wd?.ev?.id === 'rain' ? 0 : clamp(1 - Math.abs(h - 17.3) / 1.3, 0, 1), W = Math.ceil(VW * DPR), H = Math.ceil(VH * DPR);
+  const key = [W, H, Math.round(day * 20), Math.round(gold * 20)].join();
+  if (key !== wgKey || !wgCv) {
+    wgKey = key; wgCv ||= document.createElement('canvas'); if (wgCv.width !== W || wgCv.height !== H) { wgCv.width = W; wgCv.height = H; }
+    const g = wgCv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (gold > .02) { const gr = g.createLinearGradient(0, 0, VW * .4, VH); gr.addColorStop(0, `rgba(255,170,80,${.22 * gold})`); gr.addColorStop(.6, `rgba(255,140,70,${.10 * gold})`); gr.addColorStop(1, `rgba(120,60,90,${.14 * gold})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
+    const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .38, VW / 2, VH / 2, Math.hypot(VW, VH) * .62);
+    v.addColorStop(0, 'rgba(38,22,12,0)'); v.addColorStop(1, `rgba(38,22,12,${.28 * Math.max(day, .4)})`); g.fillStyle = v; g.fillRect(0, 0, VW, VH);
+  }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(wgCv, 0, 0); ctx.restore();
+}
 function drawAtmos(t, night, A) {
   if (!A) return;
   const h = hourNow(), rain = wd?.ev?.id === 'rain';
   // (the dusk/dawn glow and the moonlit vignette are part of the sky picture: drawSky)
+  CV_GRADE(!FX_LOW); drawCloudShade(t, night, A, rain);
   // morning mist: slow pale bands drifting across, gone by 8:30
   const mist = clamp(1 - Math.max(0, h - 5) / 3.4, 0, 1) * (h < 9 && h > 4.2 ? 1 : 0) + (rain ? .35 : 0);
   if (mist > .03 && !FX_LOW) {
