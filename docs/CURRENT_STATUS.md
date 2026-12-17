@@ -1,5 +1,11 @@
 # สถานะล่าสุด — 2026-12-17 UTC
 
+## Phase 2 (เศรษฐกิจ) บนสาขา claude/gracious-goodall-9sn75v
+- ตัวเลขจริง (God 📊 /api/bugs/stats, 4–17 ธ.ค.): เงินในเมือง 57.3M → 78.0M (+36%) · เข้า≈ออกรายวัน · รายได้อาชีพต่อนาทีเล่น: แพทย์ 1,346 (68 คน, 55% ของรายได้อาชีพ), เชฟ 648, พ่อค้า 609, ออฟฟิศ 423, ไรเดอร์ 412, ตำรวจ 337
+- เจ้าของเลือก: ยังไม่ลดค่าเคส ICU (รอดูผลพลังงาน 6→12 ที่แก้ 17 ธ.ค. 3–4 วัน) · เพิ่มของแต่งราคาสูง = ออร่าเดินหรู 4 แบบ 0.5M/1.5M/3M/7.5M (AURAS lux_*, วาดจาก emoji ใน werewolf.js luxTrail/luxOrbit, G.auraFx)
+- แก้ผลตรวจรอบก่อน: "หมอเตียง 1,560/นาที" และ "ออฟฟิศพิมพ์ 121" มาจากสมมติฐานใน tools/career_balance.js ไม่ใช่ของจริง · พบ spawnPatient() ไม่มีใครเรียก (NPC คนไข้บนเตียงไม่เกิด) · คาสิโน RTP ตามสูตร 83–97% (ยอดจริงได้≈แทง อยู่ในช่วงสุ่ม)
+- ติดตาม: เงินในเมืองและรายได้แพทย์ต่อนาทีใน 📊 อีก 1 สัปดาห์
+
 ## Phase 1 (ความเร็ว) บนสาขา claude/gracious-goodall-9sn75v
 - กฎ CSS :has 81 → 40: หน้าต่างใช้ class (.sheet.shQ/shBag/shPick/shProf/shPf2/shDream, bagSlots.bsEmpty, bagG.bgEmpty, bagDet.hasDisc/hasLock) ตั้งใน bindPanel · body.fcOn/hamOn/loginOn/tkOn/runOn/mapOn จาก MutationObserver
 - วัดเวลาจัดหน้าซ้ำ (innerHTML + layout, CPU ไม่ throttle): ส่วนที่ :has กินเหลือ 3/1/1 ms (เดิม 11/6/5) ในรางวัล/ชาวเมือง/ตู้เสื้อผ้า · ภาพเควสต์/กระเป๋า/ร้านบนมือถือปกติ ไม่มี error

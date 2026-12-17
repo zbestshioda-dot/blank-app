@@ -369,6 +369,20 @@ function _auCoin(x, y, r, spin, al) {
   }), sx = Math.max(.18, Math.abs(Math.cos(spin)));
   const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * al; ctx.drawImage(im, x - r * sx, y - r, r * 2 * sx, r * 2); ctx.globalAlpha = a0;
 }
+// 💸 luxury auras (defs from the server: G.auraFx): the emoji drop behind you and float up; the top ones also circle the body
+const luxAura = au => au && au.startsWith('lux_') && G.auraFx?.[au] || null;
+function luxTrail(d, tr, t, X, Y) {
+  ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const q of tr) { const age = (t - q.t) / 750, life = 1 - age; if (life <= 0) continue;
+    ctx.globalAlpha = Math.min(1, life * 1.3); ctx.fillText(d.p, q.x * TS + X + Math.sin(q.s + age * 4) * TS * .16, q.y * TS + Y + TS * .1 - age * TS * .45); }
+  ctx.globalAlpha = 1;
+}
+function luxOrbit(d, px, py, t) {
+  ctx.font = `${Math.round(TS * .36)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < 3; i++) { const a = t / 900 + i * 2.094, s = Math.sin(a); if (s < 0) continue;   // front half only (the back half hides behind the body)
+    ctx.globalAlpha = .7 + s * .3; ctx.fillText(d.p, px + Math.cos(a) * TS * .62, py - TS * .75 + s * TS * .14); }
+  ctx.globalAlpha = 1;
+}
 function drawWalkAuraBack(p, px, py, X, Y, t) {
   const au = p.au; if (!au || p.npc || p._disg) return;
   const tr = (p._auTr ||= []), wx = p.rx ?? p.x, wy = p.ry ?? p.y;
@@ -422,6 +436,7 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
     });
     ctx.save(); ctx.translate(px, hy); ctx.rotate(-t / 3000); ctx.drawImage(halo, -H, -H, H * 2, H * 2); ctx.restore();
   }
+  const lux = luxAura(au); if (lux) { luxTrail(lux, tr, t, X, Y); ctx.globalAlpha = .26; ctx.fillStyle = lux.col; ctx.beginPath(); ctx.ellipse(px, py, rx * 1.15, ry * 1.2, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .7; ctx.strokeStyle = lux.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, rx * .9, ry * .9, 0, 0, 7); ctx.stroke(); ctx.restore(); return; }
   const col = au === 'sakura' ? '255,130,185' : au === 'firefly' ? '205,255,105' : au === 'sparkle' ? '95,230,255' : au === 'coin' ? '255,200,50' : null;
   const h0 = (t * .14) % 360;
   ctx.fillStyle = col ? `rgba(${col},.22)` : `hsla(${h0},95%,65%,.24)`;
@@ -432,6 +447,7 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
 }
 function drawWalkAuraFront(p, px, py, t) {
   const au = p.au; if (!au || p.npc || p._disg) return;
+  { const lux = luxAura(au); if (lux) { if (lux.orb) luxOrbit(lux, px, py, t); return; } }
   ctx.save();
   const baseT = t / 1000;
   if (au === 'sakura') {
