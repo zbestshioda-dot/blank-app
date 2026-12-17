@@ -5709,3 +5709,33 @@ html body .catchPop.catchPop b{color:#3a2614;font-size:16px}html body .catchPop.
 html body .catchPop.r3{box-shadow:inset 0 0 0 2px #1d7fd6,0 10px 30px rgba(0,0,0,.5)}html body .catchPop.r4{box-shadow:inset 0 0 0 2px #9a45d6,0 0 30px #b26bffaa}html body .catchPop.r5{box-shadow:inset 0 0 0 2px #ffb43c,0 0 40px #ffcf5acc}
 /* 🆘 ปุ่ม "เข้าไม่ได้ / ลืม PIN" ให้อ่านออกเหมือนปุ่ม English: ตัวหนังสือน้ำตาลเข้มบนพื้นครีม */
 html body #lgTop #lhBtn,html body #lgTop #langBtn{color:#5a3620!important;text-shadow:none!important;opacity:1!important;-webkit-text-fill-color:#5a3620!important}
+
+/* Phone navigation and notifications */
+body:has(#panel.fromPhone) :is(#notices .routine,.kBan.gold){visibility:hidden}
+#phoneBack{display:none}
+#panel.fromPhone:not(.phMode) #phoneBack{display:block;min-height:44px;margin:0 0 4px;position:relative;z-index:1}
+#panel.phMode .phone:has(.home){--w:min(320px,88vw,calc(94dvh * 562 / 1046))}
+html body #panel.phMode .phone .home{
+  & .phSearch{min-height:44px}
+  & .phApps{row-gap:6px}
+  & .phApp small{font-size:12px!important}
+  & .phPage{overflow-y:auto}
+  & .phHint{margin:0 auto}
+  & .phDots{background:#382412bd;border-radius:16px;align-self:center;flex:none}
+  & button.phBar{position:relative!important;inset:auto;transform:none;align-self:center;flex:none;width:40%;height:44px;min-height:44px!important;border-radius:18px;background:#472912!important;color:white!important;font-size:14px!important;margin:2px auto 5px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #panel.phMode:has(.home){justify-content:center}
+  #panel.phMode:has(.home) .sheet{margin:0!important}
+  #panel.phMode .phone:has(.home){--w:200px;width:min(94vw,560px);height:94dvh;aspect-ratio:auto}
+  #panel.phMode .phone:has(.home) .phFrame{display:none}
+  html body #panel.phMode .phone .home{
+    inset:0;border:5px solid #472912;border-radius:22px;
+    & :is(.phStat,.phClock,.phSec,.phHint){display:none}
+    & .phSearch{margin:5px 100px 4px 10px}
+    & button.phBar{position:absolute!important;top:5px;right:8px;width:92px;margin:0}
+    & :is(.phApps,.phPages.srch){grid-template-columns:repeat(6,minmax(0,1fr))}
+    & .phPage{scroll-snap-type:y proximity}
+    & .phApp{scroll-snap-align:start}
+  }
+}

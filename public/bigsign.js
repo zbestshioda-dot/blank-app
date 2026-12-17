@@ -2,6 +2,9 @@
 // 🪧 big game-sign text (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- big game-sign text (Kodchasan, white, thick navy rim): place names when you arrive, level up, quest done, achievements
 function kBanner(text, sub, cls = '') {
+  if (phoneOrigin && sub === 'ปลดล็อกความสำเร็จ') {
+    return deferPhoneNotice(text, () => kBanner(text, sub, cls));
+  }
   document.querySelector('.kBan')?.remove();
   const d = document.createElement('div'); d.className = 'kBan ' + cls; d.innerHTML = `<b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 2300);

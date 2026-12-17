@@ -29,7 +29,7 @@
     'ผู้จัดทำ นาย วราวุฒิ สีเสือ': 'Made by Warawut Seesuea', 'ติดตั้งมือถือ': 'Install on phone', 'ความเป็นส่วนตัว': 'Privacy', 'ขอความช่วยเหลือ': 'Get help', 'ลืม PIN': 'Forgot PIN', 'เข้าเกมไม่ได้': "Can't get in", 'หรือทักทีมงานในกลุ่ม Facebook': 'Or message the team in our Facebook group', 'ส่งให้ทีมงาน': 'Send to the team', 'ส่งแล้ว': 'Sent', 'ชาย': 'Boy', 'หญิง': 'Girl', 'ชื่อตัวละคร 2-16 ตัว': 'Character name, 2-16 letters', 'กำลังกลับบ้าน...': 'Going home...', 'กำลังพากลับบ้าน...': 'Taking you home...', 'ถึงบ้านแล้ว!': 'Home at last!', 'กำลังโหลด': 'Loading', 'ติดตั้งคอม': 'Install on PC', 'แชร์ลิงก์': 'Share link',
     'ใช้รูปนี้': 'Use this picture', 'ปรับรูปโปรไฟล์': 'Adjust profile picture', 'มีอัปเดตเกมใหม่': 'New game update', 'รีเฟรช': 'Refresh',
     // ── HUD ──
-    'เมนู': 'Menu', 'กระเป๋า': 'Bag', 'มือถือ': 'Phone', 'โปรไฟล์': 'Profile', 'เพชร': 'Gems', 'ข่าวเมือง': 'Town news', 'หนังสือพิมพ์เมือง': 'Town newspaper',
+    'เมนู': 'Menu', 'กระเป๋า': 'Bag', 'มือถือ': 'Phone', 'ปิดมือถือ': 'Close phone', 'โปรไฟล์': 'Profile', 'เพชร': 'Gems', 'ข่าวเมือง': 'Town news', 'หนังสือพิมพ์เมือง': 'Town newspaper',
     'พลัง': 'Energy', 'อิ่ม': 'Food', 'สุข': 'Joy', 'เลือด': 'Health', 'วิ่ง': 'Run', 'พัก': 'Rest', 'อิโมจิ': 'Emoji', 'คุย': 'Talk', 'ใช้งาน': 'Use',
     'ขี่รถ': 'Ride', 'ขอทาน': 'Beg', 'จัดบ้าน': 'Decorate', 'ถูกใจ': 'Like', 'มินิเกม': 'Minigame', 'พาส': 'Pass', 'เติมเงิน': 'Top up', 'เพิ่มเติม': 'More',
     'แก๊ง': 'Gang', 'ระบบ': 'System', 'รวม': 'All', 'ใกล้ๆ': 'Nearby', 'แชท': 'Chat', 'แชทโลก': 'World chat', 'ส่ง': 'Send', 'ลอยกระทง': 'Loy Krathong',

@@ -53,3 +53,38 @@ motion.matches = false;
 rotate();
 assert.equal(scroll.left, 240);
 console.log('ok   phone search, scroll boundaries and reduced motion');
+
+// Search collapses the horizontal grid. Clearing it should restore the selected page.
+pages.parentNode.querySelectorAll = () => [];
+pages.classList.contains = name => name === 'phPages' || (name === 'srch' && search);
+pages.scrollLeft = 240;
+events.scroll({ target: pages });
+find('Quest');
+pages.scrollLeft = 0;
+events.scroll({ target: pages });
+find('');
+assert.equal(pages.scrollLeft, 240);
+
+const toastSrc = require('node:fs').readFileSync(require.resolve('../public/toasts.js'), 'utf8');
+const notices = [], timers = [];
+const context = {
+  phoneOrigin: true, tr: s => s, esc: s => s, nbQuiet: () => false,
+  performance: { now: () => 10000 }, placeNotices() {}, document: { createElement: () => ({
+    style: {}, classList: { add() {} }, remove() {}
+  }) },
+  $: () => ({ children: [], prepend: d => notices.push(d) }),
+  setTimeout: (f, ms) => timers.push({ f, ms })
+};
+vm.runInNewContext(toastSrc.slice(0, toastSrc.indexOf('const heads')), context);
+context.toast('reward');
+context.toast('reward');
+assert.equal(notices.length, 0);
+context.toastNow('fish');
+context.toast('warning', '!', false);
+assert.equal(notices.length, 2);
+context.phoneOrigin = false;
+context.drainPhoneNotices();
+assert.match(notices[2].innerHTML, /reward/);
+timers.find(t => t.ms === 2500).f();
+assert.equal(notices.length, 3);
+console.log('ok   phone page restoration and notice queue');
