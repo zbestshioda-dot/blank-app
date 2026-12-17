@@ -89,8 +89,10 @@ let NAMEQ = null;   // 🏷️ name tags queued while the world is drawn, so tre
 function tagSpread(q) {
   if (q.length < 2) return;
   const fs = Math.max(10, Math.round(TS * .27)); ctx.font = `600 ${fs}px Kodchasan, 'Noto Sans Thai', sans-serif`;
-  const box = a => { const p = a[0], w = textW(p.name || '') + fs * 2.6, cy = a[2] - TS * .22; return { x0: a[1] - w / 2, x1: a[1] + w / 2, y0: cy - fs * .8, y1: cy + fs * .8 }; };
-  const isNpc = p => !!(p.npc || p.staff || p.wk || p.keeper) && !p.crowd;
+  const box = a => { const p = a[0], cy = a[2] - TS * .22;
+    if (isNpc(p) && !p.red && !p.bad) { const c = npcPlate(p.name || ''), b = cy + fs * .775 + 2; return { x0: a[1] - c.w / 2, x1: a[1] + c.w / 2, y0: b - c.h, y1: b }; }
+    const w = textW(p.name || '') + fs * 2.6; return { x0: a[1] - w / 2, x1: a[1] + w / 2, y0: cy - fs * .8, y1: cy + fs * .8 }; };
+  const isNpc = isNpcTag;
   const placed = q.filter(([a]) => !isNpc(a[0])).map(([a]) => box(a));
   for (const [a] of q.filter(([a]) => isNpc(a[0])).sort((u, v) => v[0][2] - u[0][2])) {
     let b = box(a);
@@ -100,6 +102,22 @@ function tagSpread(q) {
     }
     placed.push(b);
   }
+}
+// 🏷️ NPC name plate (user ref 17 Dec): gold name + <job> in cream, on a soft dark box
+const isNpcTag = p => !!(p.npc || p.staff || p.wk || p.keeper) && !p.crowd;
+const npcPlCache = new Map();
+function npcPlate(label) {
+  const k = label + '|' + TS + '|' + DPR; let c = npcPlCache.get(k); if (c) return c;
+  const full = window.tr ? window.tr(label) : label, m = full.match(/^(.+?)\s*[（(](.+)[)）]$/), nm = m ? m[1] : full, role = m ? `<${m[2]}>` : '';
+  const fs = Math.max(11, Math.round(TS * .31)), rs = Math.max(9, Math.round(TS * .22)), F1 = `800 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, F2 = `700 ${rs}px 'Kodchasan','Noto Sans Thai',sans-serif`;
+  const g0 = document.createElement('canvas').getContext('2d'); g0.font = F1; const w1 = g0.measureText(nm).width; g0.font = F2; const w2 = role ? g0.measureText(role).width : 0;
+  const w = Math.max(w1, w2) + fs * .9, h = fs * 1.25 + (role ? rs * 1.25 : 0) + fs * .2;
+  c = document.createElement('canvas'); c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR); c.w = w; c.h = h;
+  const g = c.getContext('2d'); g.scale(DPR, DPR); g.fillStyle = 'rgba(20,16,12,.5)'; g.beginPath(); g.roundRect(0, 0, w, h, 3); g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const y1 = fs * .1 + fs * .65; g.font = F1; g.lineWidth = Math.max(2.5, fs * .2); g.strokeStyle = '#2a1608'; g.strokeText(nm, w / 2, y1); g.fillStyle = '#f7d36a'; g.fillText(nm, w / 2, y1);
+  if (role) { const y2 = y1 + fs * .6 + rs * .68; g.font = F2; g.lineWidth = Math.max(2, rs * .18); g.strokeStyle = '#1c120a'; g.strokeText(role, w / 2, y2); g.fillStyle = '#f3ead6'; g.fillText(role, w / 2, y2); }
+  if (npcPlCache.size > 300) npcPlCache.clear(); npcPlCache.set(k, c); return c;
 }
 function nameAndBubble(...a) { if (NAMEQ) NAMEQ.push([a, ctx.globalAlpha]); else nameAndBubble0(...a); }
 let MYTAG = 0;   // screen y of the top of your own name/title stack
@@ -111,12 +129,15 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   // (no emoji before the name any more: user, 14 Dec)
   const admTag = p.adm && !p.ap;   // an admin can switch the coloured name tag off (God panel)
   const label = `${p.wd ? '⭐'.repeat(p.wd) + ' ' : ''}${p.jl ? '🔒' : ''}${admTag ? '👑 ' : ''}${p.vl ? (admTag ? '👑' + p.vl : '\u0001') : ''}${p.mc ? '💳' : ''}${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`;
+  const npcTag = isNpcTag(p) && !p.red && !p.bad && !mine && NAME_MODE !== 'name';
   if (admTag) premiumName(label, px, top - TS * .22, t);
+  else if (npcTag) { const c = npcPlate(label); ctx.drawImage(c, px - c.w / 2, top - TS * .22 + TS * .27 * .775 - c.h + 2, c.w, c.h); }
   else sign(label, px, top - TS * .22, { vl: p.vl, vg: p.vg, size: TS * .27, bg: p.red || p.bad ? 'rgba(210,24,24,.95)' : mine ? 'rgba(255,214,110,.96)' : p.npc ? 'rgba(80,70,50,.62)' : 'rgba(58,36,20,.82)', color: mine ? '#222' : '#fff' });
   if (p.afk) sign('💤 ไม่อยู่', px, top + TS * .12, { size: TS * .2, bg: 'rgba(60,60,80,.85)' });
   // stack the labels from their real pixel sizes so they never overlap: name → gang tag → title, 3px apart
   const nY = top - TS * .22, nFs = Math.max(10, Math.round(TS * (admTag ? .29 : .27))), GAP = 3;
   let yTop = nY - nFs * (admTag ? .8 : .775);
+  if (npcTag) yTop = nY + nFs * .775 - npcPlate(label).h + 2;
   const GT = p.gg && !p.npc;
   if (GT) { const gFs = Math.max(10, Math.round(TS * .22)), gh = gFs * 1.3, gy = yTop - GAP - gh / 2, lt = /e8c83a|e8913a/.test(p.gg[2]); sign(`${p.gg[0]} ${p.gg[1]}`, px, gy, { size: gFs, h: gh, bg: p.gg[2], color: lt ? '#2a1a05' : '#fff' }); yTop = gy - gh / 2; }
   const tFs = Math.max(10, Math.round(TS * .22)), ty = yTop - GAP - tFs * .6;
