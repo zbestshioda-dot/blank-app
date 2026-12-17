@@ -755,7 +755,7 @@ function drawShow(c) {
   const sp = cs && atlas.sprites[cs];
   if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
   const meta = d.pet && PET_AT.pets[d.pet];
-  if (meta) { const C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row), k = Math.min(H * .34 / bh, W * .2 / bw); g.imageSmoothingEnabled = true; g.drawImage(petImg, bx, meta.row * C + by, bw, bh, W * .74 - bw * k / 2, H - 6 - bh * k, bw * k, bh * k); }
+  if (meta) { const C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row), k = Math.min(H * .34 / bh, W * .2 / bw); g.imageSmoothingEnabled = true; petDraw(g, bx, meta.row * C + by, bw, bh, W * .74 - bw * k / 2, H - 6 - bh * k, bw * k, bh * k); }
   drawCharTo(g, { g: d.g, lk: d.lk || {}, of: d.of || '' }, sp || meta ? W * .42 : W / 2, H - 6, H * .78 / CH_ATLAS.h, 'front', 0);
 }
 // 🖼️ showcase backdrops (free): sky over a floor, picked in ✏️ แก้ไขหน้าโชว์
@@ -1146,7 +1146,7 @@ function drawPersonaCard(cv, m, pr, bgImg) {
     drawCharTo(c, pObj, hasPet ? W / 2 - 24 : W / 2, 400, 1.48, 'front', 0, 0);
     if (hasPet) {
       const pm = PET_AT.pets[m.pet], C0 = PET_AT.cell;
-      c.drawImage(petImg, 0, pm.row * C0, C0, C0, W / 2 + 16, 336, 68, 68);
+      petDraw(c, 0, pm.row * C0, C0, C0, W / 2 + 16, 336, 68, 68);
     }
   } catch {}
   c.restore();

@@ -81,6 +81,8 @@ for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if
 const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
 // 🧭 menus tied to a spot in town (a bed, a door, a plot…): if that spot is gone, close quietly instead of showing an error (UI audit M4)
 const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'coop', 'door', 'fairgame', 'gate', 'gplot', 'lot', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
+// boxes inside the panel the player scrolled (only these keep their place on a refresh; reading scrollTop on every element was slow)
+const PSCR = new Set(); addEventListener('scroll', e => { if (e.target.nodeType === 1 && e.target.closest?.('#panelBody')) PSCR.add(e.target); }, { capture: true, passive: true });
 function refreshPanel(force) {
   if (!panel || !me) return;
   if (panel.kind === 'lbook' && performance.now() < lbHoldT) { clearTimeout(lbLate); lbLate = setTimeout(() => refreshPanel(), lbHoldT - performance.now() + 30); return; }   // 📖 don't redraw under a cover / page that is still moving
@@ -97,7 +99,7 @@ function refreshPanel(force) {
   panelSig = html;
   const body = $('#panelBody'); const keep = ae && body.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   const scroll = body.parentElement.scrollTop;
-  const keepSc = [...body.querySelectorAll('*')].filter(e => e.scrollTop > 0 || e.scrollLeft > 0).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
+  const keepSc = [...PSCR].filter(e => body.contains(e) && (e.scrollTop > 0 || e.scrollLeft > 0)).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
   const selling = panel.kind === 'stalls' && body.querySelector('#stItem')?.value;
   const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
   const dK = t => (t || '').replace(/[^\p{L}\p{M}\p{N}]/gu, ''), openD = [...body.querySelectorAll('details[open] > summary')].map(e => dK(e.textContent));   // emoji may turn into icons after drawing: compare letters only   // sections the player opened stay open (they used to snap shut on every refresh)
@@ -106,7 +108,8 @@ function refreshPanel(force) {
   // Picking a goal below the fold should reveal its milestones immediately.
   const selected = panel.kind === 'dreams' && panel.goal !== me.lifeGoal;
   if (selected) panel.goal = me.lifeGoal;
-  body.parentElement.scrollTop = selected ? 0 : scroll;
+  if (selected || scroll) body.parentElement.scrollTop = selected ? 0 : scroll;   // 0 stays 0: skip the write (a forced layout)
+  PSCR.clear();
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
   if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }
@@ -291,19 +294,21 @@ function bindPanel(root) {
   if (root.querySelector('.bagSlots')) bagDrag(root);
   if (root.querySelector('.looks.cmp,.list.shopg')) cardHold(root);
   requestAnimationFrame(() => root.querySelectorAll('.tabs,.bagCats,.mkBuffs').forEach(e => { if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) { const end = () => { e.classList.toggle('hsL', e.scrollLeft > 4); e.classList.toggle('hsR', e.scrollLeft + e.clientWidth < e.scrollWidth - 4); }; end(); e.addEventListener('scroll', end, { passive: true }); } }));   // ↔️ a tab row that scrolls sideways fades at the edge that has more (UI audit L1)
-  { const pn = $('#panel'), w = root.offsetWidth; if (pn && w) { const z = root.getBoundingClientRect().width / w; pn.style.setProperty('--tapZ', z > .3 && z < 3 ? z.toFixed(3) : 1); } }   // 👆 menus are zoomed (.76–1): buttons get a real ~40px on screen
+  { const k = innerWidth + 'x' + innerHeight + (document.documentElement.dataset.ui || ''); if (bindPanel.zk !== k) requestAnimationFrame(() => { const pn = $('#panel'), w = root.offsetWidth; if (pn && w) { bindPanel.zk = k; const z = root.getBoundingClientRect().width / w; pn.style.setProperty('--tapZ', z > .3 && z < 3 ? z.toFixed(3) : 1); } }); }   // zoom only changes with the screen: measure once per screen size, after the frame's own layout (was a forced layout on every refresh)   // 👆 menus are zoomed (.76–1): buttons get a real ~40px on screen
   const gs = root.querySelector('#godSpd');
   if (gs) { gs.oninput = () => { $('#godSpdV').textContent = (+gs.value).toFixed(1); }; gs.onchange = () => send({ t: 'god', op: 'speed', v: +gs.value }); }
   const f = root.querySelector('#chatForm'); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); if (!i.value.trim()) return; const ch = chatTab === 'all' ? 'world' : chatTab; if (!worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; };
   const cf = root.querySelector('#callForm'); if (cf) cf.onsubmit = e => { e.preventDefault(); const i = $('#callIn'); if (i.value.trim()) send({ t: 'call_msg', text: i.value }); i.value = ''; };
-  root.querySelectorAll('[data-staff]').forEach(c => whenChars(() => {
+  // 🧍 portraits: the first 8 at once, the rest a few per frame (townsfolk list drew 40+ characters in one go = the menu opened late)
+  const chunked = (els, fn) => { let i = 0; const run = () => { if (!els[0]?.isConnected) return; const end = i ? i + 6 : 8; for (; i < els.length && i < end; i++) fn(els[i]); if (i < els.length) requestAnimationFrame(run); }; if (els.length) whenChars(run); };
+  chunked([...root.querySelectorAll('[data-staff]')], c => {
     const n = STAFF.find(x => x.id === c.dataset.staff) || STAFF.find(x => x.career === c.dataset.staff); if (!n) return;
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, n, 24, 98, 100 / CH_ATLAS.h, 'front', 0);
-  }));
-  root.querySelectorAll('[data-look]').forEach(c => whenChars(() => {
+  });
+  chunked([...root.querySelectorAll('[data-look]')], c => {
     const [cat, id] = c.dataset.look.split(':'), lk = { ...(me.look || {}), [cat]: id }, g = c.getContext('2d');
     drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
-  }));
+  });
   bindSpr(root);
   root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
   if (root.querySelector('canvas[data-pp]')) ppStart();

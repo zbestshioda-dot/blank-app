@@ -92,7 +92,8 @@ const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eve
     if (side) { feed.style.left = Math.round(sr.lefty ? sr.right + 6 : sr.left + sr.width * 1.26 + 6) + 'px'; feed.style.top = Math.round(sr.bottom - MAIL) + 'px'; } /* beside the walk stick, just outside its touch circle (1.8 × reach) */ else { feed.style.removeProperty('left'); feed.style.top = Math.round(top) + 'px'; } }
   document.body.style.setProperty('--cardW', Math.round(cr.right) + 'px'); const tr = $('#topRight'); if (tr) { const r = tr.getBoundingClientRect(); document.body.style.setProperty('--miniW', Math.round(r.width) + 'px'); document.body.style.setProperty('--trBot', Math.round(r.bottom + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
-{ let q = 0; const go = () => { q = 0; try { placeLog(); placeNotices(); } catch { } }, ask = () => { if (!q) q = requestAnimationFrame(go); };   // card grew/shrank (quest text, fold) or the screen changed: re-place once per frame at most
+let plQ = 0; function placeLogSoon() { if (!plQ) plQ = requestAnimationFrame(() => { plQ = 0; try { placeLog(); placeNotices(); } catch { } }); }
+{ const ask = placeLogSoon;   // card grew/shrank (quest text, fold) or the screen changed: re-place once per frame at most
   new ResizeObserver(ask).observe($('#card')); addEventListener('uifit', () => { untight(); placeLog.full = 0; ask(); }); }
 const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
 $('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb') && !$('#card').classList.contains('tight')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all

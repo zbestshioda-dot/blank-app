@@ -47,7 +47,8 @@ const TXT = new Map(), TXT_SEEN = new Map();
   const P = CanvasRenderingContext2D.prototype, fd = Object.getOwnPropertyDescriptor(P, 'font'), fm = new Map();
   Object.defineProperty(P, 'font', { configurable: true, get: fd.get, set(v) {
     let f = fm.get(v); if (f === undefined) { f = /sans-serif|monospace/.test(v) && !/Emoji|Kodchasan|Silkscreen/.test(v) ? String(v).replace(/(\d(?:\.\d+)?px\s+)/, "$1'Kodchasan',") : v; if (fm.size < 500) fm.set(v, f); }
-    fd.set.call(this, f);
+    if (f === this._lfIn && fd.get.call(this) === this._lfOut) return;   // same font as now: skip the native setter (it re-parses the font every time, ~10% of a frame)
+    fd.set.call(this, f); this._lfIn = f; this._lfOut = fd.get.call(this);
   } });
   try { Promise.all([document.fonts.load("500 16px 'Kodchasan'", 'กa'), document.fonts.load("600 16px 'Kodchasan'", 'กa')]).then(() => TXT.clear()); document.fonts.addEventListener('loadingdone', () => TXT.clear()); } catch { }
   const nFill = P.fillText, nStroke = P.strokeText, tmp = document.createElement('canvas').getContext('2d');

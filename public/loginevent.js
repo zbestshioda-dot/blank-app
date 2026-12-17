@@ -190,7 +190,7 @@ const FN = {
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, py, size * .32, size * .1, 0, 0, 7); g.fill();
       const old = ctx; ctx = g; try { if (pt.aura) petAura(x, py, h, size, size, t, pt.aura); else if (pt.rar >= 5) petGlow(x, py - h - size * .45, size, t); } finally { ctx = old; }
       g.save(); g.imageSmoothingEnabled = false; g.translate(x, py - h); if (walk && back) g.scale(-1, 1);
-      g.drawImage(petImg, (grp * 4 + fr) * C, meta.row * C, C, C, -size / 2, -size + size * .03, size, size); g.restore();
+      petDraw(g, (grp * 4 + fr) * C, meta.row * C, C, C, -size / 2, -size + size * .03, size, size); g.restore();
       if (pt.fx && t > fxAt) { fxAt = t + (walk ? 420 : 1300); parts.push({ x: x + (Math.random() - .5) * 60, y: py - h - size * .4, t0: t }); }
       g.textAlign = 'center';
       for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i], k = (t - q.t0) / 1400; if (k >= 1) { parts.splice(i, 1); continue; } g.globalAlpha = 1 - k; g.font = `${Math.round(22 + 6 * k)}px sans-serif`; g.fillText(pt.fx, q.x, q.y - k * 70); }

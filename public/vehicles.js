@@ -43,7 +43,7 @@ function drawPetSeat(q, x, y, view, faceLeft) {   // a pet sitting on the bike's
   const meta = PET_AT?.pets[q.id]; if (!meta || !petGet()) return;
   const C = PET_AT.cell, size = TS * .82 * meta.sz, g = view === 'back' ? 1 : view === 'side' ? 2 : 0, bob = Math.sin(performance.now() / 160) * TS * .015;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y + bob)); if (view === 'side' && faceLeft !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
-  ctx.drawImage(petImg, g * 4 * C, meta.row * C, C, C, -size / 2, -size, size, size); ctx.restore();
+  petDraw(ctx, g * 4 * C, meta.row * C, C, C, -size / 2, -size, size, size); ctx.restore();
 }
 // 🛸 the pilot sits in the UFO's glass dome: the upper body shows through the glass (clipped to the dome), a soft glass sheen on top
 function ufoPilot(p, px, py, k, view, faceLeft) {

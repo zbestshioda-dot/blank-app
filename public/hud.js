@@ -310,7 +310,7 @@ function paintHud() {
   { const fun = me.pose === 'fun', bed = me.pose === 'bed';   // ▶▶ next to the bars that are filling fast (park rides, sleeping)
     for (const [k, on] of [['energy', (fun || bed) && me.energy < (me.eCap || 100) || (me.pose === 'seat' || me.pose === 'rest') && me.energy < 50], ['health', fun && me.health < (me.hCap || 100)], ['happy', fun && (me.happy ?? 80) < 100]]) document.querySelector(`.bar[data-bar="${k}"]`)?.classList.toggle('boost', !!on); }
   $('#card').style.borderLeftColor = COLORS[me.avatar ?? 0] || '#999';
-  { const cd = $('#card'), k = cd.offsetHeight + 'x' + cd.offsetWidth; if (k !== paintHud.k) { paintHud.k = k; placeLog(); } }   // only when the card changed size (was every 'me' message = forced re-layout ~2×/s)
+  // (card size changes are caught by the ResizeObserver in music.js: reading offsetHeight here forced a layout on every 'me' message)
   $('#restBtn').classList.toggle('on', me.pose === 'rest');
   const atDesk = me.career === 'office' && me.chair != null && me.chair >= 0 || me.desk != null && me.desk >= 0; $('#mgBtn').classList.add('hidden'); if (!$('#mg').classList.contains('hidden') && !JG.cur && !$('#mgBody .mgEnd') && !$('#gLinkBtn')) mgClose();   // (mini-games were removed)
   if (!placing && !picking) $('#restBtn').innerHTML = me.pose === 'rest' ? '<span>🧍</span><small>ลุก</small>' : me.ride && [...P.values()].some(p => p.ps === myId) ? '<span>🤸</span><small>เหวี่ยงลง</small>' : '<span>😌</span><small>พัก</small>';   // 🤸 riding with passengers: rest = fling them off
@@ -360,7 +360,7 @@ function paintEvent() {
   if (ev) { if (e.dataset.t !== ev.text) { e.dataset.t = ev.text; e.innerHTML = `<span>${esc(ev.text)}</span>`; e.classList.remove('hidden');
     e.firstElementChild.addEventListener('animationend', () => e.classList.add('hidden'), { once: true }); } } else { e.classList.add('hidden'); e.dataset.t = ''; }
   document.body.classList.toggle('hasEvent', false);
-  try { placeLog(); } catch { }   // (placeLog is defined further down)
+  placeLogSoon();   // once per frame at most (was a forced layout on every world message)
 }
 // same clock as the server: days are slow, nights run twice as fast (server/data.js CLOCK)
 const hourOfPhase = m => { const c = G.clock || { dawn: 0, dusk: 24, dayMin: 24 }, dayH = c.dusk - c.dawn; return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / (G.dayMs / 60000 - c.dayMin)) % 24; };

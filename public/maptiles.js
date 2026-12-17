@@ -65,9 +65,13 @@ let STN_M = null;   // id -> station (a find over ~1,000 stations was run severa
 const STN = id => { if (id === 'water') return waterNear; if (STN_M?.src !== G.stations) { STN_M = new Map(G.stations.map(s => [s.id, s])); STN_M.src = G.stations; } return STN_M.get(id); };
 let atlas = null, atlasImg = null;
 let PET_AT = null, petImg = null;
+// 🐾 the sheet is 6976 px tall: past a phone GPU's 4096 px limit every pet draw took the slow path (≈40% CPU near the market reindeer).
+// It is cut into pieces of PET_RW rows once loaded; petDraw picks the piece (rows never cross a cut)
+let PET_RW = 48;
+function petDraw(g, sx, sy, sw, sh, dx, dy, dw, dh) { const H = PET_RW * PET_AT.cell, i = Math.floor(sy / H); g.drawImage(petImg[i], sx, sy - i * H, sw, sh, dx, dy, dw, dh); }
 fetch('assets/pets.json?v=6').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
 // 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login
-let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAsked = true; const im = new Image(); im.onload = () => { petImg = im; }; im.onerror = () => { petAsked = false; }; im.src = 'assets/pets.webp?v=9'; } return petImg; };
+let petAsked = false; const petGet = () => { if (!petImg && !petAsked) { petAsked = true; const im = new Image(); im.onload = () => { const C = PET_AT?.cell || 64, H = PET_RW * C, n = Math.ceil(im.height / H); Promise.all([...Array(n)].map((_, i) => createImageBitmap(im, 0, i * H, im.width, Math.min(H, im.height - i * H)))).then(b => { petImg = b; }, () => { petImg = [im]; PET_RW = 1e9; }); }; im.onerror = () => { petAsked = false; }; im.src = 'assets/pets.webp?v=9'; } return petImg; };
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;

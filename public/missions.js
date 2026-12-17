@@ -355,7 +355,7 @@ function drawPet(q, X, Y, t) {
   }
   ctx.save(); ctx.translate(px, py - h);
   if (q.view === 'side' && q.flip !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
-  ctx.drawImage(petImg, (group * 4 + fr) * C, meta.row * C, C, C, -sw / 2, -sh + size * .03, sw, sh);
+  petDraw(ctx, (group * 4 + fr) * C, meta.row * C, C, C, -sw / 2, -sh + size * .03, sw, sh);
   ctx.restore();
   if (plv >= 10) { ctx.save(); ctx.font = `${Math.round(TS * .28)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('👑', px, py - h - sh - TS * .04); ctx.restore(); }
   if (ow?.pn || plv >= 2) sign(`${plv >= 10 ? '👑 ' : ''}${ow?.pn ? ow.pn + ' ' : ''}Lv.${plv}`, px, py - h - sh - TS * (plv >= 10 ? .28 : .08), { size: TS * .15, bg: plv >= 10 ? 'rgba(254,243,199,.95)' : 'rgba(255,248,230,.9)', color: plv >= 10 ? '#92400e' : '#6b3d1e' });
@@ -396,7 +396,7 @@ function petBox(row) {
   let b = PET_BOX.get(row); if (b) return b;
   const C = PET_AT.cell; b = [0, 0, C, C];
   try {
-    const t = document.createElement('canvas'); t.width = t.height = C; const g = t.getContext('2d'); g.drawImage(petImg, 0, row * C, C, C, 0, 0, C, C);
+    const t = document.createElement('canvas'); t.width = t.height = C; const g = t.getContext('2d'); petDraw(g, 0, row * C, C, C, 0, 0, C, C);
     const d = g.getImageData(0, 0, C, C).data; let x0 = C, y0 = C, x1 = -1, y1 = -1;
     for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) if (d[(y * C + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 >= x0) b = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
@@ -408,6 +408,6 @@ function drawPetIcon(c, id) {
   const meta = PET_AT.pets[id]; if (!meta) return; const g = c.getContext('2d'), C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row);
   g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true;
   const k = Math.min(c.width * .72 / bw, c.height * .72 / bh);
-  g.drawImage(petImg, bx, meta.row * C + by, bw, bh, (c.width - bw * k) / 2, c.height - bh * k - c.height * .08, bw * k, bh * k);
+  petDraw(g, bx, meta.row * C + by, bw, bh, (c.width - bw * k) / 2, c.height - bh * k - c.height * .08, bw * k, bh * k);
 }
 const SKIN = ['#f3cfa6', '#e2b084', '#c98f60', '#8f5c3c'], HAIR = ['#2b1d14', '#5a3a22', '#b8692a', '#e5c15a', '#1c1c30', '#6d3b8f', '#c9473f', '#ececec'];
