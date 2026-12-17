@@ -204,7 +204,7 @@ function drawLights(X, Y, dark, wind = 0) {
     // string lights over the town square: bulbs on sagging wires, warm white / pink / blue / green
     const sway = still ? 0 : (.025 + .09 * wind) * Math.sin(tn / 850) - .10 * wind;
     const cols = ['255,236,170', '255,150,200', '150,200,255', '170,255,170'], bI = cols.map(c => glowImg(c, TS * .2));   // small, crisp bulbs (big soft ones read as a blurry haze)
-    for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 39.5, 57.5, 39.5], [42.5, 24.5, 57.5, 39.5], [57.5, 24.5, 42.5, 39.5]]) {
+    for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 39.5, 57.5, 39.5]]) {   // (the two crossing strings that made an X over the square: removed, user 18 Dec)
       const margin = 50 + TS * .22;
       if (Math.max(x0, x1) * TS + X < -margin || Math.min(x0, x1) * TS + X > VW + margin ||
           (y1 - 1.3) * TS + Y < -margin || (y0 - 2.2) * TS + Y > VH + margin) continue;
