@@ -7,12 +7,13 @@ let panelOpenT = 0;
 const menuPositions = new Map();
 const rememberMenus = new Set('achv folks journal career plantshop toolshop furnshop fashion barber arcade auras cstore dealer eggbook pshop spon news kitchen hospital craft'.split(' '));
 const menuKeys = ['_page', '_filter', '_q', 'ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop', 'n'];
+const menuPositionKey = p => p.kind === 'folks' && p.tab === 'story' ? 'folkStories' : p.kind;
 function rememberPosition() {
   if (!panel || !rememberMenus.has(panel.kind)) return;
   const body = $('#panelBody');
   const saved = { owner: myId, scroll: body.parentElement.scrollTop };
   for (const key of menuKeys) if (panel[key] != null) saved[key] = panel[key];
-  menuPositions.set(panel.kind, saved);
+  menuPositions.set(menuPositionKey(panel), saved);
 }
 function openPanel(p) {
   if (me?.career === 'shaman' && (p.kind === 'staff' && STN(p.st)?.career !== 'fishing' || p.kind === 'player' && P.get(p.pid)?.npc)) {   // 🧿 nobody dares talk to a shaman
@@ -32,10 +33,10 @@ function openPanel(p) {
     $('#panelBody').before(back);
   }
   if (!panel) FX.play('open');
-  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st;
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st || menuPositionKey(panel) !== menuPositionKey(p);
   if (diffP) rememberPosition();
-  const saved = diffP && menuPositions.get(p.kind);
-  const restore = saved && saved.owner === myId && !p.tab && !p.brief && !menuKeys.some(key => p[key] != null);
+  const saved = diffP && menuPositions.get(menuPositionKey(p));
+  const restore = saved && saved.owner === myId && (!p.tab || p.kind === 'folks') && !p.brief && !menuKeys.some(key => p[key] != null);
   if (restore) {
     for (const key of menuKeys) if (saved[key] != null && p[key] == null) p[key] = saved[key];
   }
@@ -174,7 +175,7 @@ function panelFind(body) {
     arcade: 4, auras: 4, cstore: 6, dealer: 6, eggbook: 10, pshop: 6, spon: 6, kitchen: 4, mail: 2,
     folkgift: 8, fashion: 12, barber: 12, journal: 6, craft: 4 };
   const size = pageSizes[panel.kind];
-  const selectors = { journal: '.jEntry', arcade: '.list > .row', mail: '.mailItem', dealer: '.looks > .look' };
+  const selectors = { folks: '.folkRow', journal: '.jEntry', arcade: '.list > .row', mail: '.mailItem', dealer: '.looks > .look' };
   const all = [...body.querySelectorAll(selectors[panel.kind] || PF_SEL)];
   if (all.length < 12 && (!size || all.length <= size)) return;
   const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
@@ -191,6 +192,9 @@ function panelFind(body) {
     folks: [':has(.folkReq:not(.done))', en ? 'Requests' : 'มีคำขอ', ':has(.folkReq.done)', en ? 'Helped' : 'ช่วยแล้ว'],
     journal: ['.done', en ? 'Done' : 'เสร็จแล้ว', ':not(.done)', en ? 'Remaining' : 'ยังไม่เสร็จ']
   };
+  if (panel.kind === 'folks' && panel.tab === 'story') {
+    filters.folks = ['.story-on', en ? 'Active' : 'เล่นต่อ', '.story-locked', en ? 'Locked' : 'ยังล็อก', '.story-wait', en ? 'Tomorrow' : 'พรุ่งนี้', '.story-done', en ? 'Completed' : 'จบแล้ว'];
+  }
   if (panel.kind === 'plantshop' && panel.ptab !== 'indoor') {
     filters.plantshop = ['.tree', en ? 'Trees' : 'ต้นไม้', '.flower', en ? 'Flowers' : 'ดอกไม้', '.decor', en ? 'Décor' : 'ของตกแต่ง'];
   }

@@ -6023,3 +6023,15 @@ html body.nlt:not(.farm):not(.x) #hud#hud#hud #talkBtn{--ic:url(assets/nlt/ic_ch
 #camBtn>span{font-size:0!important;display:block!important;width:62%;height:62%;margin:auto;background:url(assets/nlt/ic_camera_d.webp?v=1) center/contain no-repeat}
 img.hudI[src*="hud/chat.webp"]{content:url(assets/nlt/ic_chat_d.webp?v=1)}
 #cv.grade{filter:contrast(1.05) saturate(.92) sepia(.06)}   /* 🎨 town colour unifier (canvas only, off on weak phones) */
+#panelBody .storyTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}
+#panelBody .storyTabs button{white-space:normal;min-width:0;padding:4px!important;line-height:1.35;overflow-wrap:anywhere}
+#panelBody .storyGroup{margin:8px 0;border:1px solid #b8844c;border-radius:12px;background:#fff5df;color:#523015;padding:0 10px}
+#panelBody .storyGroup summary,#panelBody[data-menu=storylog] summary{min-height:44px;padding:10px 0;box-sizing:border-box;cursor:pointer;font-weight:bold}
+#dlg:not(.hasCh) .dlgText{padding-bottom:22px}
+#dlg .dlgNext{font-size:12px;font-style:normal;font-weight:bold;white-space:nowrap}
+#dlg.hasCh{max-height:min(310px,60dvh)!important}
+#dlg.hasCh .dlgCh{max-height:calc(min(310px,60dvh) - 64px);overflow-y:auto;touch-action:pan-y;align-content:start}
+#msCut .msSkip,#msCut .msOpts button{min-height:44px;min-width:44px}
+#msCut .msTitle{padding:0 88px 0 12px;overflow-wrap:anywhere}
+@media(max-width:480px){#panelBody .storyGroup .msChs{grid-template-columns:1fr}}
+@media (orientation:portrait){html body.nlt:not(.farm) #dlg.hasCh .dlgCh{grid-template-columns:repeat(2,minmax(0,1fr))}}

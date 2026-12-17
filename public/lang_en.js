@@ -16219,3 +16219,5 @@ Object.assign(window.LT_EN, {
 });
 Object.assign(window.LT_EN, {"📱 ปักหมุดแอปโปรดบนมือถือได้แล้ว":"📱 Pin your favorite phone apps", "🌳 กรองต้นไม้และดอกไม้ในร้าน หรือเลือกดูเฉพาะเมนูที่มีวัตถุดิบครบในครัว":"🌳 Filter trees and flowers in the shop or show only recipes with all ingredients on hand"});
 Object.assign(window.LT_EN, {"💎 แนวตั้ง ปุ่มเพชรและมือถืออยู่ใต้จำนวนคนออนไลน์":"💎 In portrait, the gem and phone buttons sit below the online count"});
+Object.assign(window.LT_EN, {"ยังล็อก":"Locked", "ตัวเลือก ▼":"Options ▼", "ต่อ ▼":"Next ▼", "รายชื่อบท":"Chapters"});
+Object.assign(window.LT_EN, {"📖 สลับชาวเมือง เนื้อเรื่อง และเรื่องหลักได้จากแถบเดียวกัน":"📖 Switch between residents, side stories and the main story in one tab bar", "📍 กรองเรื่องที่เล่นต่อได้ หาตัวละคร และกลับจากอ่านย้อนหลังโดยจำหน้าที่เปิดไว้":"📍 Filter active stories, locate characters and keep your place after rereading a chapter"});
