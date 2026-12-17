@@ -95,4 +95,6 @@ const bjDone = bj => bj.prog >= bj.max;
 // pay for a helper with `pts` taps: a base share for everyone who did ≥ BJ_SHARE, more for more work, capped
 const bjPay = (pts, nHelp) => pts < BJ_SHARE ? 0 : Math.round(Math.min(900, 250 + pts * 6) * (1 + Math.min(nHelp - 2, 4) * .1));
 
-module.exports = { miniSpec, miniScore, stars, tip, fanTitle, TWISTS, twistRoll, BIG, bjNew, bjTap, bjDone, bjPay, BJ_GAP, BJ_R, BJ_SHARE };
+// 🚫 the big co-op jobs (market fire, flooded warehouse…: the red rings in town) are switched off (user 17 Dec). Back on = false.
+const BJ_OFF = true;
+module.exports = { BJ_OFF, miniSpec, miniScore, stars, tip, fanTitle, TWISTS, twistRoll, BIG, bjNew, bjTap, bjDone, bjPay, BJ_GAP, BJ_R, BJ_SHARE };

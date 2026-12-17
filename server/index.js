@@ -6400,7 +6400,7 @@ let BIGJ = null, bigNextAt = Date.now() + 3 * 60000, bigSentAt = 0;
 const bigView = () => BIGJ && { title: BIGJ.title, icon: BIGJ.icon, story: BIGJ.story, x: BIGJ.x, y: BIGJ.y, prog: BIGJ.prog, max: BIGJ.max, until: BIGJ.until, n: Object.keys(BIGJ.who).length, cars: BIGJ.cars };
 function bigTick(t) {
   if (!BIGJ) {
-    if (t < bigNextAt || online.size < 2) return;
+    if (MISFUN.BJ_OFF || t < bigNextAt || online.size < 2) return;   // switched off: server/misfun.js BJ_OFF
     const b = MISFUN.bjNew(t), st = ST[MIS.PLACES[b.place]]; if (!st) { bigNextAt = t + MISFUN.BJ_GAP; return; }
     const n = standNear('town', st.x, st.y + (st.type === 'gate' ? 4.5 : 3)) || [st.x, st.y + 3]; b.x = n[0]; b.y = n[1]; BIGJ = b;   // a bit off the door so it still opens (gates like the temple are wider: further off)
     feed(`👥 งานใหญ่! ${b.icon} ${b.title} · ต้องการคนช่วย 2 คนขึ้นไป (${b.cars.map(G_CAR_NAME).join(' ')} ได้แต้มคูณ 2)`);
