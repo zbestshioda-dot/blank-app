@@ -16116,3 +16116,4 @@ Object.assign(window.LT_EN, {"✅ ช่วยชีวิตสำเร็จ!
 Object.assign(window.LT_EN, {"📱 ชำระผ่านพร้อมเพย์ + ส่งสลิป": "📱 Pay by PromptPay + send the slip", "⏳ เปิดชำระเร็วๆ นี้ · ฿{} รับ {}": "⏳ Payment opens soon · ฿{0} for {1}"});
 Object.assign(window.LT_EN, {"ผู้หญิง":"Female","ผู้ชาย":"Male","แอดมินเท่านั้น · ชุดที่ใส่ได้เฉพาะอีกเพศจะถูกถอดออก":"Admins only · outfits made for the other sex come off","เปลี่ยนเป็นผู้ชาย":"Switch to male","เปลี่ยนเป็นผู้หญิง":"Switch to female","🚻 เพศตัวละคร: {}":"🚻 Character sex: {0}","เปลี่ยนเป็น{}แล้ว":"Switched to {0}"});
 Object.assign(window.LT_EN, {"กลีบกุหลาบแดง":"Red Rose Petals","ฝนเพชรเศรษฐี":"Tycoon Diamond Rain","เปลวเพลิงมังกร":"Dragon Flame","มงกุฎจักรพรรดิ":"Emperor Crown"});
+Object.assign(window.LT_EN, {"กลีบซากุระ":"Sakura Petals","หิ่งห้อยกลางคืน":"Night Fireflies","ประกายดาว":"Starlight","รุ้งนำทาง":"Rainbow Path"});
