@@ -43,15 +43,15 @@ function runSpawn() {
   const pat = r();
   if (pat < .35) {                                           // one obstacle, a line of rubbish in another lane
     const ok = Object.keys(RUN_OBS); R.objs.push({ z, lane: lanes[0], o: ok[Math.floor(r() * ok.length)] });
-    const it = r() < .12 ? 'coin' : ['cup', 'can', 'bottle'][Math.floor(r() * 3)]; for (let i = 0; i < 4; i++) R.objs.push({ z: z + i * 2.2, lane: lanes[1], i: it });
+    const it = r() < .25 ? 'coin' : ['cup', 'can', 'bottle'][Math.floor(r() * 3)]; for (let i = 0; i < 4; i++) R.objs.push({ z: z + i * 2.2, lane: lanes[1], i: it });
   } else if (pat < .6) {                                     // two blockers, one gap with rubbish in it
     R.objs.push({ z, lane: lanes[0], o: r() < .5 ? 'car' : 'bin' }, { z, lane: lanes[1], o: r() < .5 ? 'cone' : 'box' });
     R.objs.push({ z: z - 1.5, lane: lanes[2], i: 'can' }, { z: z + 1.5, lane: lanes[2], i: 'cup' });
   } else if (pat < .8) {                                     // a low obstacle with rubbish arcing over it: jump through it
     R.objs.push({ z, lane: lanes[0], o: ['cone', 'box', 'dog', 'cart'][Math.floor(r() * 4)] });
-    for (let i = -2; i <= 2; i++) R.objs.push({ z: z + i * 1.4, lane: lanes[0], i: i === 0 && r() < .5 ? 'coin' : 'bottle', h: 1.3 * (1 - (i / 2.6) ** 2) });
+    for (let i = -2; i <= 2; i++) R.objs.push({ z: z + i * 1.4, lane: lanes[0], i: i === 0 && r() < .75 ? 'coin' : 'bottle', h: 1.3 * (1 - (i / 2.6) ** 2) });
   } else {                                                   // a zig-zag of rubbish
-    let L = lanes[0]; for (let i = 0; i < 6; i++) { R.objs.push({ z: z + i * 2.4, lane: L, i: i === 5 && r() < .4 ? 'coin' : 'cup' }); if (r() < .4) L = Math.max(-1, Math.min(1, L + (r() < .5 ? -1 : 1))); }
+    let L = lanes[0]; for (let i = 0; i < 6; i++) { R.objs.push({ z: z + i * 2.4, lane: L, i: i === 5 && r() < .65 ? 'coin' : 'cup' }); if (r() < .4) L = Math.max(-1, Math.min(1, L + (r() < .5 ? -1 : 1))); }
     R.objs.push({ z: z + 8, lane: lanes[1], o: r() < .5 ? 'car' : 'dog' });
   }
   R.nextZ = z + 13 + r() * 9 - Math.min(5, R.t / 25);
@@ -59,10 +59,11 @@ function runSpawn() {
 function runCrash(quit) {
   const R = RUN; if (!R || R.crashed) return;
   R.crashed = performance.now(); R.shake = 1; FX.play(quit ? 'click' : 'fail'); if (!quit && navigator.vibrate) navigator.vibrate([80, 40, 120]);
-  const g = R.got, val = g.cups * 2 + g.cans * 3 + g.bottles * 3 + g.coins * 8 + Math.floor(R.dist / 100) * 2;
+  const g = R.got, d = Math.floor(R.dist), best = me.stats?.runBest || 0, rec = d > best && d >= 50, bonus = rec ? Math.min(100, 20 + Math.floor(d / 10)) : 0;   // same numbers as server/trashrun.js
+  const val = g.cups * 2 + g.cans * 3 + g.bottles * 3 + g.coins * 8 + Math.floor(d / 100) * 4 + bonus;
   setTimeout(() => {
     const e = $('#runEnd'); e.classList.remove('hidden');
-    e.innerHTML = `<h2>${quit ? '🛑 เลิกวิ่ง' : '💥 ชนแล้ว!'}</h2><div class="runSum"><div>🏃 ระยะทาง <b>${Math.floor(R.dist)} ม.</b></div><div>🥤 แก้ว ${g.cups} · 🥫 กระป๋อง ${g.cans} · 🍾 ขวด ${g.bottles} · 🪙 เหรียญ ${g.coins}</div><div class="runVal">ขายของเก่าได้ประมาณ <b>${money(Math.min(400, val))}</b>${val > 400 ? '<br><small>(ได้สูงสุด 400 LC ต่อรอบ)</small>' : ''}</div></div><button class="primary big" id="runOk">♻️ เอาไปขาย</button>`;
+    e.innerHTML = `<h2>${quit ? '🛑 เลิกวิ่ง' : '💥 ชนแล้ว!'}</h2><div class="runSum"><div>🏃 ระยะทาง <b>${d} ม.</b> · 🏆 สถิติ ${Math.max(best, d)} ม.</div>${rec ? `<div class="runRec">🏆 สถิติใหม่! โบนัส ${money(bonus)}</div>` : best ? `<div><small>อีก ${best - d + 1} ม. จะทำลายสถิติ</small></div>` : ''}<div>🥤 แก้ว ${g.cups} · 🥫 กระป๋อง ${g.cans} · 🍾 ขวด ${g.bottles} · 🪙 เหรียญ ${g.coins}</div><div class="runVal">ขายของเก่าได้ประมาณ <b>${money(Math.min(450, val))}</b>${val > 450 ? '<br><small>(ได้สูงสุด 450 LC ต่อรอบ)</small>' : ''}</div></div><button class="primary big" id="runOk">♻️ เอาไปขาย</button>`;
     $('#runOk').onclick = () => { send({ t: 'trashrun.end', ...g, dist: Math.floor(R.dist) }); $('#runWin').classList.add('hidden'); RUN = null; };
   }, quit ? 100 : 1100);
 }
@@ -109,6 +110,7 @@ function runFrame(now) {
     const s = S(o.z), x = X(o.lane, o.z), y = Y(o.z), size = (o.i ? .42 : RUN_OBS[o.o][1] ? .95 : .62) * lw * s;
     g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y, size * .45, size * .12, 0, 0, 7); g.fill();
     g.font = `${Math.round(size)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    if (o.i) { const gy = y - (o.h || 0) * .55 * lw * s - size * .5, rg = g.createRadialGradient(x, gy, 0, x, gy, size * .75); rg.addColorStop(0, o.i === 'coin' ? 'rgba(255,215,80,.85)' : 'rgba(255,250,210,.8)'); rg.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, gy, size * .75, 0, 7); g.fill(); }   // pickups glow: easy to see on the dark road
     const bob = o.i ? Math.sin(now / 200 + o.z) * 4 * s : 0;
     g.fillText(o.i ? RUN_ITEMS[o.i][0] : RUN_OBS[o.o][0], x, y - (o.h || 0) * .55 * lw * s - bob);
   }

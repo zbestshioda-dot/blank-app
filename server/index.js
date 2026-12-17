@@ -6079,6 +6079,7 @@ function cookTick(a, t, dt) {
   if (live && t > c.ckAt) { c.ckAt = t + 200; send(a, { t: 'ck', prog: c.comps.map(cp => +cp.prog.toFixed(2)) }); }
 }
 // ---- job missions (server/missions.js): a short story per career played out in town, step by step
+const TRASHRUN = require('./trashrun');
 const MIS = require('./missions'), MISFUN = require('./misfun'), MISARC = require('./misstory');
 const POSNET = require('./posnet'), posSt = POSNET.make();
 // reachable town tiles from (x, y): [x, y, steps] with min..max steps of walking and at least minE straight-line distance
@@ -8714,10 +8715,10 @@ function onMessage0(ws, raw) {
       const n = k => clamp(Math.floor(+m[k] || 0), 0, 9999), cups = n('cups'), cans = n('cans'), bottles = n('bottles'), coins = n('coins'), dist = n('dist'), items = cups + cans + bottles + coins;
       const why = dist > sec * 31 + 40 ? `ระยะทาง ${dist} ม. เกินกว่าที่วิ่งได้ใน ${Math.round(sec)} วินาที` : items > dist * .8 + 8 ? `เก็บของ ${items} ชิ้น มากเกินกว่าที่มีบนถนน ${dist} ม.` : coins > dist / 8 + 2 ? `เหรียญ ${coins} เหรียญ มากเกินกว่าที่มีบนถนน ${dist} ม.` : '';
       if (why) { markMe(a); return toast(a, `⚠️ ผลการวิ่งผิดปกติ ไม่ได้รับเงิน: ${why} (ถ้าเล่นปกติแล้วเจอแบบนี้ กด 🐞 แจ้งบัคได้เลย)`, '⚠️', false); }
-      const raw = Math.round((cups * 2 + cans * 3 + bottles * 3 + coins * 8 + Math.floor(dist / 100) * 2) * (1 + boost(a, 'beggar'))), pay = Math.min(400, raw);
+      const { raw, pay, record, bonus } = TRASHRUN.pay({ cups, cans, bottles, coins, dist }, boost(a, 'beggar'), a.stats?.runBest || 0);   // rules: server/trashrun.js
       if (pay > 0) earn(a, pay); addXp(a, Math.min(2, (cups + cans + bottles) / 25)); stat(a, 'trash', cups + cans + bottles); joy(a, 3); if (pay > 0) quest(a, 'job_beggar'); markMe(a);
       if (dist > (a.stats?.runBest || 0)) stat(a, 'runBest', dist, true);
-      return toast(a, `🗑️ วิ่งได้ ${dist} ม. เก็บขยะ ${cups + cans + bottles} ชิ้น เหรียญ ${coins} · ขายได้ ${money(pay)}${raw > pay ? ` (เต็มเพดาน 400 LC ต่อรอบ จากที่คิดได้ ${money(raw)})` : ''}`, '♻️');
+      return toast(a, `🗑️ วิ่งได้ ${dist} ม. เก็บขยะ ${cups + cans + bottles} ชิ้น เหรียญ ${coins}${record ? ` · 🏆 สถิติใหม่! โบนัส ${money(bonus)}` : ''} · ขายได้ ${money(pay)}${raw > pay ? ` (เต็มเพดาน ${money(TRASHRUN.CAP)} ต่อรอบ จากที่คิดได้ ${money(raw)})` : ''}`, '♻️');
     }
     case 'quizans': {                       // an answer to a classroom pop quiz
       const q = a.quiz; if (!q) return; a.quiz = null;
