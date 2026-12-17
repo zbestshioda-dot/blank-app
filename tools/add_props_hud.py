@@ -39,6 +39,9 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'I': ['rp_eggs', 'rp_bucket', 'rp_milkcan', 'rp_water', 'rp_mud', 'rp_sign', 'crate', 'barrel', 'br_barrel2', 'x_workbench', 'x_toolbox', 'hy_cooler'],
         'J': ['hy_chairs', 'hy_jar', 'hy_jar2', 'hy_spirit', 'hy_puddle', 'hy_lantern', 'hy_wreath', 'x_orchids', 'gnome2', 'o_mural_flower'],   # blue background, 10 cells
         'K': ['tx_bush', 'tx_skull', 'tx_mush', 'tx_puddle', 'tx_cart', 'tx_sign', 'tx_gate', 'tx_tree'],   # blue background, 4x2
+        'FA': ['f_bookshelf_wide', 'f_clock', 'f_floorlamp', 'f_vase', 'f_plant', 'f_sofa_red', 'f_tv', 'f_bed_pink', 'f_aquarium', 'f_pictures', 'f_guitar', 'f_bath'],   # 🏠 home furniture 1
+        'FB': ['f_rug_round', 'f_rug_blue', 'f_cactus', 'f_plant2', 'f_table_chairs', 'f_round_table', 'f_bookshelf', 'f_laptop_desk', 'f_wardrobe', 'f_mirror', 'f_armchair', 'f_bunk'],
+        'FC': ['f_coffee', 'f_wine_rack', 'x_lsofa', 'x_sofa2', 'x_tv', 'x_rtable', 'x_beanbag', 'x_rocker', 'x_sideboard', 'x_aquarium', 'x_flamp', 'x_fan'],
         'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
 ROWS = {'K': 2, 'O': 2, 'Q': 2, 'V12': 3}

@@ -5593,3 +5593,12 @@ html body #panel#panel#panel#panel :is(.phBody .tabs.ctcSeg,.ctc) button:not(:fo
 
 /* 17 Dec (user): plain login buttons too: rounded, thin outline instead of the wood picture */
 html body #login :is(#loginGo,#startBtn,#createOk,#guestBtn,#createBack,#gFace,.cpyLnk),html body #lgTop #lhBtn,html body #langBtn,html body #lhBox :is(#lhX,#lhGo,#lhX2){border-radius:10px!important;box-shadow:0 2px 0 #9a6a3a!important;outline:2px solid #9a6a3a;outline-offset:-2px}
+/* 17 Dec (user): no picture frames on the HUD (stats, quests, story, minimap, clock, ticker, square buttons): a plain dark glass box instead.
+   The profile ring and the panel title signs keep their art. */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo,html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine),html body.nlt:not(.x) #hud #miniWrap#miniWrap,html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock,html body.nlt:not(.x) #hud #ticker#ticker > span{border:2px solid rgba(255,240,210,.18)!important;border-image:none!important;background:rgba(30,20,10,.62)!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;filter:none!important}
+html body.nlt:not(.x) #hud #miniWrap#miniWrap{background:none!important;overflow:hidden}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{padding:3px 14px!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab),html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button{background:var(--ic,linear-gradient(#0000,#0000)) center 54%/80% 76% no-repeat,rgba(30,20,10,.62)!important;border:2px solid rgba(255,240,210,.18)!important;border-radius:12px!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab):is(:hover,:active),html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:is(:hover,:active){background-size:80% 76%,auto!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock,html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock *,html body.nlt:not(.x) #hud #ticker#ticker > span,html body.nlt:not(.x) #hud #ticker#ticker > span *{color:#fff3d6!important;text-shadow:0 1px 2px rgba(0,0,0,.6)!important;-webkit-text-stroke:0!important}
+html body.nlt #hud#hud #topRight#topRight #mClock#mClock#mClock *{color:#fff3d6!important}

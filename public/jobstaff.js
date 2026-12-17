@@ -369,10 +369,10 @@ function mapArt(id) {
     const im = new Image(); im._alt = 0;
     im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
     im.onerror = () => {
-      if (im._alt === 0) { im._alt = 1; im.src = `assets/${key}.webp?v=79`; }
-      else if (im._alt === 1 && sn) { im._alt = 2; im.src = `assets/maps/${id}.webp?v=79`; }
+      if (im._alt === 0) { im._alt = 1; im.src = `assets/${key}.webp?v=80`; }
+      else if (im._alt === 1 && sn) { im._alt = 2; im.src = `assets/maps/${id}.webp?v=80`; }
     };
-    im.src = `assets/maps/${key}.webp?v=79`;
+    im.src = `assets/maps/${key}.webp?v=80`;
     MAP_IMG[key] = im;
   }
   return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;
