@@ -62,7 +62,7 @@ for key in sys.argv[1:] or ['A']:
     a = np.asarray(S).astype(int); bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), 0)
     for i, name in enumerate(SETS[key]):
         r, c = divmod(i, nc); p = cut(a[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)], bg, name)
-        if os.path.isdir('/tmp/claude-0'): p.save(f'/tmp/claude-0/s/693433686113/scratchpad/pr_{key}_{i:02d}.png')
+        if os.environ.get('PROP_DUMP'): p.save(os.path.join(os.environ['PROP_DUMP'], f'pr_{key}_{i:02d}.png'))
         dst = im
         if name in BJ['s']: dst = bim; x, y, w, h = BJ['s'][name][:4]
         elif name not in J['sprites']: print('no sprite', name); continue
@@ -76,5 +76,5 @@ for key in sys.argv[1:] or ['A']:
             s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
         dst.paste((0, 0, 0, 0), (x, y, x + w, y + h)); dst.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)
 bim.save(os.path.join(A, 'benches.webp'), 'WEBP', quality=92, method=6)
-im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=92, method=6)
+im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)   # q80 like the other atlas tools (15 Dec)
 print('atlas', im.size)

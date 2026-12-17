@@ -59,9 +59,7 @@ function handle(m) {
         try { sessionStorage.removeItem('ltSignupTag'); } catch {}
         if (pendingInvite) send({ t: 'refcode' });
       }
-      if (G && G.build && m.build !== G.build) { $('#updBar').classList.remove('hidden');   // 🔄 a new version is live: reload by itself at the first quiet moment, so nobody keeps playing an old HUD/art
-        if (!window._updT) window._updT = setInterval(() => { const ae = document.activeElement, typing = ae && /INPUT|TEXTAREA/.test(ae.tagName);
-          if (!panel && $('#mg').classList.contains('hidden') && !typing && !document.hidden) location.reload(); }, 3000); }
+      if (G && G.build && m.build !== G.build && !window._updLater) $('#updBar').classList.remove('hidden');   // 🔄 a new version is live: the player picks 'refresh now' or 'later' (user 17 Dec; it used to reload by itself)
       if (restartAt) { restartAt = 0; restartBar(false); toast('อัปเดตเสร็จแล้ว เล่นต่อได้เลย', '✨'); }     // a new version was deployed
       if (!G) setTimeout(() => FX.play('jingle', .8), 400);   // 🎵 town hook once per visit
       window.trDeep?.(m); G = m; myId = m.id; { const T = G.map.tiles, d = G.map.dirt || []; for (let i = 0; i < d.length; i += 2) { const r = T[d[i + 1]]; if (r?.[d[i]] === 'c') T[d[i + 1]] = r.slice(0, d[i]) + 'm' + r.slice(d[i] + 1); } const L = G.map.look || []; for (let i = 0; i < L.length; i += 3) { const r = T[L[i + 1]]; if (r?.[L[i]] === '.') T[L[i + 1]] = r.slice(0, L[i]) + L[i + 2] + r.slice(L[i] + 1); } } /* 🟫 winding park paths: dirt ('m' draws as g_dirt); 🌷 look-only paving (server/decor.js) */ setTimeout(joyFixShow, 0); if (isPwa()) setTimeout(() => me?.nb?.done && send({ t: 'nb.pwa', on: 1 }), 5000); /* 📲 home-screen 💎50 */ setTimeout(pushRefresh, 4000); pushAskAt = Date.now() + 4 * 60e3; adsInit(); P.clear(); buildAreas(); chCache.clear(); buildStaff(); fixId = 0; afkSent = false; running = false; $('#actBtn').classList.remove('run'); $('#runBtn').classList.remove('on'); lastInput = performance.now();

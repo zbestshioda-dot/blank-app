@@ -225,6 +225,7 @@ $('#bagBtn').onclick = () => { FX.play('click'); panel?.kind === 'bag' ? closePa
 $('#begBtn').onclick = () => { if (!me || me.down) return; FX.play('click'); send({ t: 'beg', on: me.pose !== 'beg' }); };
 $('#talkBtn').onclick = () => talk();
 $('#updBtn').onclick = () => location.reload();
+$('#updLater').onclick = () => { $('#updBar').classList.add('hidden'); window._updLater = 1; setTimeout(() => { window._updLater = 0; $('#updBar').classList.remove('hidden'); }, 15 * 60e3); };   // ⏰ later: ask again in 15 minutes
 // emoji over your head
 // 😊 painted emotes (tools/cut_emotes.py -> assets/emotes.webp, 6 x 4 cells of 96px); the key is still an emoji so old messages / AI players keep working
 const EMO_KEYS = ['😊', '😂', '😜', '😍', '😘', '☺️', '😢', '😭', '😱', '😵', '😠', '😡', '😴', '🤩', '🤔', '💡', '😅', '😎', '👍', '🙏', '👋', '✌️', '🫰', '👏'];
