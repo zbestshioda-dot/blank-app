@@ -7,7 +7,9 @@
 // 🦓 zebra crossings: a road tile where a pavement line meets the road on both sides (within a 3-tile-wide road) gets painted stripes.
 // 'v' = a crossing over a north-south road (stripes run along it), 'h' = over an east-west road. Worked out once per tile.
 const ZEBRA = new Map();
+const NO_ZEBRA = true;
 function zebraAt(tx, ty) {
+  if (NO_ZEBRA) return 0;   // 🚫 no zebra crossings (user 17 Dec): plain road
   const k = ty * 4096 + tx; if (ZEBRA.has(k)) return ZEBRA.get(k);
   const P = c => c === ',' || c === 'o' || c === 'g';
   // walk off the road both ways; each side must be pavement that carries on in the same direction (a footpath line, not a kerb)
