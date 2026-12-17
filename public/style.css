@@ -5787,5 +5787,24 @@ body.pnOn #decoTray,body.pnOn #placeBar{display:none!important}
 .ftabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
 @media (hover:hover) and (pointer:fine){#panel .ftabs{-webkit-mask-image:none;mask-image:none;padding-right:0}}
 /* 🍲 shabu pot button: in any home, above จัดบ้าน */
-#shabuBtn{width:50px;height:50px;right:104px!important;bottom:308px!important}
+#shabuBtn,#camBtn{width:50px;height:50px;right:104px!important;bottom:308px!important}
 body.placing #shabuBtn{opacity:.25;pointer-events:none}
+
+/* 📸 photographer viewfinder (public/missions.js) + album */
+.mgPh .phVF{position:relative;height:190px;margin:8px 0;border-radius:12px;overflow:hidden;background:linear-gradient(#9fd3f0,#cfeec0 62%,#8cc46a 62%);box-shadow:inset 0 0 0 3px #2a1a05}
+.mgPh .phBgI{position:absolute;left:0;right:0;top:50%;aspect-ratio:1;transform:translateY(-50%)}
+.mgPh .phS{position:absolute;bottom:10%;left:50%;width:88px;height:88px;filter:drop-shadow(0 3px 2px #0006)}
+.mgPh .phC{position:absolute;inset:14% 34%;border:3px solid #fff;border-radius:8px;box-shadow:0 0 0 999px #0003}
+.mgPh .phC::before,.mgPh .phC::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:2px;background:#fff;transform:translate(-50%,-50%)}
+.mgPh .phC::after{width:2px;height:16px}
+.mgPh .phFl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.mgPh .phFl.on{animation:phFl .35s ease-out}
+@keyframes phFl{0%{opacity:.95}100%{opacity:0}}
+.mgPh .phRoll{display:flex;justify-content:center;gap:10px;font-size:24px;margin-bottom:6px}
+.albG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.albC{background:#fff8e8;border:2px solid #d8c49a;border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;line-height:1.25;color:#3a2a12}
+.albC b{display:block;font-size:26px;line-height:1.2}
+.albC .phPic{display:block;margin:0 auto 3px;border-radius:8px;background-color:#e8dcc0}
+.mgPh .phVF{height:220px}
+.albC.no{opacity:.45;filter:grayscale(1)}
+.albC i{display:block;font-style:normal;font-size:10px}

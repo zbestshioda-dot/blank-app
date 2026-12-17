@@ -343,3 +343,32 @@ function jgBox(k, note) {
   return `<div class="jobbox">${J.icon} <b>${esc(J.name)}</b> · ${note}<br><small>ค่าแรง ~${money(J.per)} ต่อคะแนน (สูงสุด ${J.max} คะแนน) + โบนัสเลเวล</small>
     <div style="margin-top:6px">${B(cd > 0 ? `⏳ พักอีก ${cd} วิ` : `▶️ เริ่มเล่น ⚡${Math.ceil(J.energy * (G.energyMul || 1))}`, { fn: 'jgGo', k }, 'primary big', cd > 0)}</div></div>`;
 }
+// 📸 photographer: the camera button at photo spots, the album, hire a photographer (server: photoAct + server/photo.js)
+function phSpotNear(m0, r0) {
+  if (!m0 || !G?.photo || !(me.career === 'photographer' || me.admin) || (r0 && r0.kind === 'room')) return false;
+  return G.photo.album.some(x => x.xy && Math.hypot(m0.x - x.xy.x, m0.y - x.xy.y) <= G.photo.near);
+}
+const PH_EM = { duck: '🦆', rabbit: '🐰', hamster: '🐹', cat: '🐈', dog: '🐕', couple: '👫', family: '👨‍👩‍👧', grad: '🧑‍🎓' };
+const phPic = (x, sz = 56) => `<span class="phPic" style="width:${sz}px;height:${sz}px;${PH_BG.includes(x.id) ? phBgSt(x.id) : phSjSt(x.subj)}"></span>`;
+$('#camBtn') && ($('#camBtn').onclick = () => { FX.play('click'); window.PHL = null; send({ t: 'photo', op: 'look' }); openPanel({ kind: 'camera' }); });
+FN.phHire = m => { const f = Math.floor(+($('#phFee')?.value || 0)); send({ t: 'photo', op: 'hire', id: m.id, fee: f }); };
+function phReq(m) {   // 📸 someone wants a photo: accept / decline
+  popup(`📸 <b>${esc(m.name)}</b> จ้างคุณถ่ายรูป<br>ค่าจ้าง <b>${money(m.fee)}</b> (ได้เงินเมื่อถ่ายเสร็จ)`, [['📸 รับงาน', 'good', () => send({ t: 'photo', op: 'accept' })], ['ไม่สะดวก', '', () => send({ t: 'photo', op: 'decline' })]], 60000);
+}
+function albumHtml() {
+  const A = G.photo, got = me.alb || {}, n = A.album.filter(x => got[x.id]).length;
+  const secs = Object.entries(A.cats).map(([c, nm]) => {
+    const xs = A.album.filter(x => x.cat === c), k = xs.filter(x => got[x.id]).length;
+    return `<div class="secT">${nm} · ${k}/${xs.length}${k === xs.length ? ' ✅' : ` · ครบหมวดได้ 💎${A.gems}`}</div><div class="albG">${xs.map(x => `<div class="albC${got[x.id] ? '' : ' no'}">${phPic(x, 44)}${esc(x.name)}<i>${got[x.id] ? '⭐'.repeat(got[x.id]) : x.chase ? 'จับได้ตอนภารกิจ' : x.place ? 'ไปถ่ายที่จุด' : 'ถ่ายช่วงเวลา'}</i></div>`).join('')}</div>`;
+  }).join('');
+  return `<h2>📔 อัลบั้มเมือง ${n}/${A.album.length}</h2><div class="sub">ช่างภาพถ่ายรูปที่จุดถ่ายรูป (ปุ่ม 📸 ขึ้นเมื่อเดินไปใกล้) · ภาพยิ่งตรงกลางยิ่งได้ดาว · ช่วงเวลา (เช้า เย็น กลางคืน ฝนตก) ถ่ายได้ที่จุดไหนก็ได้</div>${secs}`;
+}
+function cameraHtml() {
+  const L = window.PHL, A = G.photo, by = Object.fromEntries(A.album.map(x => [x.id, x]));
+  const head = `<h2>📸 ถ่ายรูปลงอัลบั้ม</h2><div class="sub">ถ่ายได้รูปละ 1 ครั้ง/วัน · ใช้พลัง 4 · ภาพเบลอถ่ายใหม่ได้ · ยิ่งตรงกลางยิ่งได้เงินและดาวมาก</div>`;
+  if (!L) return head + '<div class="sub">กำลังโหลด…</div>';
+  const rows = L.here.map(([id, done]) => { const x = by[id]; return x ? itemRowRaw(PH_EM[x.subj] || '📷', `<b>${esc(x.name)}</b>`, (me.alb || {})[id] ? `ในอัลบั้ม ${'⭐'.repeat(me.alb[id])}` : 'ยังไม่มีในอัลบั้ม', done ? B('✅ วันนี้ถ่ายแล้ว', {}, '', true) : B('📸 ถ่าย', { t: 'photo', op: 'shoot', id }, 'primary')) : ''; }).join('');
+  const top = (L.top || []).map(([nm, s], i) => `<div class="item"><div class="nm">${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${esc(nm)}<small>${s} ⭐</small></div></div>`).join('');
+  return head + `<div class="list">${rows || '<div class="sub">ไม่มีรูปให้ถ่ายตรงนี้ ลองเดินไปจุดอื่น</div>'}</div>${B('📔 เปิดอัลบั้ม', { fn: 'open', kind: 'album' })}
+    <div class="secT">🏆 ช่างภาพประจำสัปดาห์ (อันดับ 1 ได้ฉายา + 💎60 · 2: 💎30 · 3: 💎15)</div><div class="list">${top || '<div class="sub">ยังไม่มีใครได้ดาวสัปดาห์นี้</div>'}</div><div class="sub">ของคุณ: ${L.me || 0} ⭐</div>`;
+}

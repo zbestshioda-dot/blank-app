@@ -1109,6 +1109,8 @@ function renderPanel(p) {
         <div class="sub" style="text-align:center;margin:4px 0">❤️ <b>${me.plk || 0}</b> ไลค์จากชาวเมือง · แตะรูปคนอื่นแล้วกดหัวใจให้กันได้วันละครั้ง</div>
         ${showCv(shCv)}${top3.length ? `<div class="achRow pfRank">${top3.map(a => `<span class="achC" style="--rc:${RAR_COL[a.r || 1] || '#c9bfae'}">🏅<b class="rar${a.r || 1}">${esc(a.title)}</b></span>`).join('')}</div>` : '<div class="pEmpty pfRank">ยังไม่มียศโชว์ ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</div>'}<div class="showEdBtn" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${B('✏️ แก้ไขหน้าโชว์', { fn: 'showEd' })}${B('📸 การ์ดอวดตัวละคร', { fn: 'shareProf' }, 'primary')}${B('🔮 การ์ดตัวตนของฉัน', { fn: 'openPersona' }, 'good')}${B('✨ ออร่าเดิน', { fn: 'open', kind: 'auras' }, 'primary')}</div>
         ${dreamLink('profile')}
+        ${G.photo ? `<div class="grid2" style="margin:4px 0">${B(`📔 อัลบั้มเมือง ${Object.keys(me.alb || {}).length}/${G.photo.album.length}`, { fn: 'open', kind: 'album' })}${me.pph?.length ? B(`🖼️ รูปที่ช่างถ่ายให้ ${me.pph.length}`, { fn: 'mtab', set: { pfPh: p.pfPh ? 0 : 1 } }) : ''}</div>` : ''}
+        ${p.pfPh && me.pph?.length ? `<div class="albG">${me.pph.map(x => `<div class="albC"><b>📷</b>${esc(x.by)}<i>${'⭐'.repeat(x.s)}</i></div>`).join('')}</div>` : ''}
         <div class="item"><div class="nm">💰 ทรัพย์สินรวม<small>${money(me.worth)}</small></div></div>`;
     }
     case 'mail': {
@@ -1194,6 +1196,7 @@ function renderPanel(p) {
       const back = p.from === 'friends' ? B('← กลับรายชื่อ', { fn: 'open', kind: 'friends' }) : '';
       return `${back}<h2>${o.adm ? '👑 ' : ''}${esc(o.name)}${o.gg ? ` <span class="tag" style="background:${esc(o.gg[2])};color:${/e8c83a|e8913a/.test(o.gg[2]) ? '#2a1a05' : '#fff'}">${esc(o.gg[0])} ${esc(o.gg[1])}</span>` : ''}${o.afk ? ' <span class="tag">💤 ไม่อยู่</span>' : ''}</h2>${prof}
         <div class="grid2" style="margin-bottom:6px">${inf && inf.plk != null ? B(inf.plkT ? `💗 ${inf.plk} ไลค์ · ส่งแล้ววันนี้` : `❤️ กดหัวใจ · ${inf.plk} ไลค์`, { t: 'plike', id: o.id }, inf.plkT ? '' : 'good', !!inf.plkT) : ''}${B('✉️ ส่งจดหมาย', { fn: 'open', kind: 'mail', set: { to: o.name } })}</div>
+        ${o.c === 'photographer' ? `<div class="jobbox">📸 <b>จ้างถ่ายรูป</b> · ค่าจ้าง <input id="phFee" type="number" value="300" min="${G.photo?.fee[0] || 100}" max="${G.photo?.fee[1] || 5000}" style="width:90px"> ${B('📸 จ้าง', { fn: 'phHire', id: o.id }, 'good', far)}<br><small>ยืนใกล้กัน · เงินถูกหักเมื่อช่างภาพรับงาน · ภาพเบลอคืนเงิน · รูปไปอยู่ในโปรไฟล์คุณ</small></div>` : ''}
         <div class="sub">${far ? '⚠️ อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน' : 'อยู่ใกล้พอที่จะติดต่อกันได้'}</div>
         ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && !me.crook ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
         <div class="grid2" style="margin-bottom:6px">${B((me.blk || []).includes(o.name) ? '🔓 เลิกบล็อก' : '🔇 บล็อก', { fn: 'block', to: o.id, n: o.name })}${B('🚩 รายงาน', { fn: 'report', to: o.id, n: o.name }, 'bad')}</div>
@@ -1322,6 +1325,8 @@ function renderPanel(p) {
       const others = (V.list || []).filter(s => s.items.length > 0).map(s => `<div class="stallCard th-${esc(s.theme || 'classic')}"><div class="secT">🏮 ${esc(s.sign)} <small>โดย ${esc(s.name)}</small></div><div class="list">${s.items.map(x => itemRow(x.item, s.l === mine?.l ? '<small>แผงของคุณ</small>' : stallBuyHtml(s.l, x, p.stallPick), `เหลือ <b>${x.qty}</b> ชิ้น · ชิ้นละ ${money(x.price)}`)).join('')}</div></div>`).join('');
       return `<h2>🏮 ตลาดนัดแผงลอยชาวเมือง</h2><div class="sub">แผงขายของสดๆ จากผู้เล่นหน้าลานน้ำพุ ค่าธรรมเนียมแค่ 3% (ถูกกว่าตลาดกลาง)</div>${hotBar}${myBox}${others || '<div class="sub" style="margin-top:10px">ยังไม่มีแผงลอยเปิดขายตอนนี้ มาเปิดเป็นแผงแรกที่ลานน้ำพุเลย!</div>'}`;
     }
+    case 'camera': return cameraHtml();   // 📸 public/jobgames.js
+    case 'album': return albumHtml();
     case 'shabu': {   // 🍲 shabu pot at home: the owner sets it, everyone drops one ingredient, then eats together
       const V = window.SHB, pot = V?.pot, left = pot ? Math.max(0, Math.ceil((pot.until - Date.now() - clockOff) / 60e3)) : 0;
       const head = `<h2>🍲 หม้อชาบูกินด้วยกัน</h2><div class="sub">ทุกคนในบ้านใส่วัตถุดิบคนละ 1 อย่าง แล้วกินพร้อมกัน · กินแล้วเพดานพลังงานเพิ่ม 30 นาที ยิ่งคนใส่เยอะยิ่งเพิ่มเยอะ (1 คน +10 · 2 คน +15 … 5 คน +30)</div>`;

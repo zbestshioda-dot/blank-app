@@ -246,6 +246,8 @@ function handle(m) {
     case 'restart': restartAt = Date.now(); restartBar(true); break;
     case 'refcode': window.__ref = m; applyInvite(m); if (panel?.kind === 'invite') refreshPanel(true); break;
     case 'fbinfo': fbInfo.set(m.iid, m); if (panel?.kind === 'fbprof' && panel.iid === m.iid) refreshPanel(true); break;
+    case 'phlook': window.PHL = m; if (panel?.kind === 'camera') refreshPanel(true); break;   // 📸 shots at this spot
+    case 'phreq': phReq(m); break;
     case 'kboard': window.KB = { ...m, at: performance.now() }; if (panel?.kind === 'kitchen') refreshPanel(true); break;
     case 'shabu': window.SHB = m; if (panel?.kind === 'shabu') refreshPanel(true); break;   // 🍲 the pot in the home you are in
     case 'info': infoCache.set(m.id, m); if (panel?.kind === 'player' && panel.pid === m.id) refreshPanel(true); break;

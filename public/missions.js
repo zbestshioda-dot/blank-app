@@ -6,12 +6,31 @@ let misLive = null, MISNPC = null, EXAM = null;   // EXAM: the bed a doctor is e
 const MIS_CAREERS = ['office', 'monk', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher', 'bartender', 'rancher'];
 let BIGJ = null;   // 👥 the town's big co-op job (server/misfun.js)
 // ⚡ the action mini-game of a work step: tap (stop the needle in the green), pick (right answers), mash (tap fast)
+// 📸 photo art (tools/cut_photo.py): <id>.webp = one square scene each (8 places, dawn, dusk, night, rain), subj.webp = 8 subjects
+const PH_BG = ['p_square', 'p_lake', 'p_temple', 'p_market', 'p_ferris', 'p_school', 'p_flower', 'p_farm', 't_dawn', 't_dusk', 't_night', 't_rain'];
+const PH_SJ = ['duck', 'rabbit', 'hamster', 'cat', 'dog', 'couple', 'family', 'grad'];
+const phBgSt = id => `background:url(/assets/photo/${PH_BG.includes(id) ? id : 'p_square'}.webp) center/cover`;
+const phSjSt = s => `background-image:url(/assets/photo/subj.webp);background-size:800% 100%;background-position:${Math.max(0, PH_SJ.indexOf(s)) * 100 / 7}% 0`;
 function miniOpen(g) {
   $('#miniG')?.remove();
   const el = document.createElement('div'); el.id = 'miniG'; el.className = 'miniG'; document.body.appendChild(el);
   const stop = e => e.stopPropagation(); for (const k of ['pointerdown', 'pointerup', 'click', 'touchstart']) el.addEventListener(k, stop);
   const done = res => { el.remove(); send({ t: 'mission', op: 'mini', ...res }); };
   const head = `<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}</div>`;
+  if (g.g === 'photo') {   // 📸 viewfinder: the subject sways across the frame, shoot when it is in the middle (server/photo.js keeps the same path)
+    const taps = [], t0 = performance.now();
+    el.classList.add('mgPh');
+    el.innerHTML = `${head}<div class="phVF"><span class="phBgI" style="${phBgSt(g.bg)}"></span><i class="phS" style="${phSjSt(g.subj)}"></i><b class="phC"></b><u class="phFl"></u></div><div class="phRoll">${Array.from({ length: g.n }, () => '<span>▫️</span>').join('')}</div><button class="mgBig">📸 ชัตเตอร์</button>`;
+    const s = el.querySelector('.phS'), fl = el.querySelector('.phFl'), roll = el.querySelectorAll('.phRoll span'), btn = el.querySelector('.mgBig');
+    const xAt = ms => .5 + g.amp * Math.sin(2 * Math.PI * (ms / g.P + g.ph));
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (taps.length >= g.n) return; const ms = performance.now() - t0, acc = 1 - Math.abs(xAt(ms) - .5) / .25;
+      roll[taps.length].textContent = acc >= .85 ? '🎯' : acc >= .5 ? '👍' : acc > 0 ? '😅' : '💨'; taps.push(Math.round(ms));
+      fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); FX.play(acc >= .85 ? 'ding' : 'click'); if (navigator.vibrate) navigator.vibrate(15);
+      if (taps.length >= g.n) { btn.disabled = true; setTimeout(() => { el.remove(); send(g.own ? { t: 'photo', op: 'snap', taps } : { t: 'mission', op: 'mini', taps }); }, 500); }
+    });
+    const tick = () => { if (!el.isConnected) return; const ms = performance.now() - t0; s.style.left = xAt(ms) * 100 + '%'; s.style.transform = `translate(-50%,${Math.abs(Math.sin(ms / 160)) * -8}px)`; requestAnimationFrame(tick); }; return tick();
+  }
   if (g.g === 'pick') {
     const ans = []; const show = k => {
       if (k >= g.rounds.length) return done({ ans });
