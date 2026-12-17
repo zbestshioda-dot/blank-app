@@ -209,20 +209,7 @@ function stallClose(a, silent) {
   a.sd = true;
   if (!silent && a.ws) { markMe(a); toast(a, '🏮 ปิดแผงลอยและคืนของที่เหลือเข้ากระเป๋าแล้ว', '🏮'); }
 }
-const AURAS = [
-  { id: 'sakura', icon: '🌸', name: 'กลีบซากุระ', cost: 15000, cur: 'lc', col: '#ff9ec4', p: '🌸' },
-  { id: 'firefly', icon: '✨', name: 'หิ่งห้อยกลางคืน', cost: 30000, cur: 'lc', col: '#ffe875', p: '✨' },
-  { id: 'sparkle', icon: '💎', name: 'ประกายดาว', cost: 80, cur: 'gem', col: '#8be9ff', p: '✦' },
-  { id: 'rainbow', icon: '🌈', name: 'รุ้งนำทาง', cost: 150, cur: 'gem', col: '#ff8cf0', p: '🌈' },
-  { id: 'coin', icon: '🪙', name: 'รัศมีทอง', cost: 120000, cur: 'lc', col: '#ffd24c', p: '🪙' },
-  // 💸 luxury auras (17 Dec, Phase 2): a place for big savings to go (town money grew 57M→78M in 2 weeks). Drawn from the emoji `p`
-  // + colour (werewolf.js luxAura): no new pictures. `orb` = emoji circling the body too.
-  { id: 'lux_rose', icon: '🌹', name: 'กลีบกุหลาบแดง', cost: 500000, cur: 'lc', col: '#ff4d6d', p: '🌹', lux: 1 },
-  { id: 'lux_gem', icon: '💎', name: 'ฝนเพชรเศรษฐี', cost: 1500000, cur: 'lc', col: '#7fe3ff', p: '💎', lux: 1 },
-  { id: 'lux_fire', icon: '🔥', name: 'เปลวเพลิงมังกร', cost: 3000000, cur: 'lc', col: '#ff8a2a', p: '🔥', lux: 1, orb: 1 },
-  { id: 'lux_crown', icon: '👑', name: 'มงกุฎจักรพรรดิ', cost: 7500000, cur: 'lc', col: '#ffd700', p: '👑', lux: 1, orb: 1 },
-];
-const AURA_FX = Object.fromEntries(AURAS.filter(x => x.lux).map(x => [x.id, { p: x.p, col: x.col, orb: x.orb || 0 }]));
+const AURA = require('./aura'), { AURAS, AURA_FX } = AURA;   // ✨ walking auras: list + rules in server/aura.js
 const STALL_THEMES = [
   { id: 'classic', icon: '🏮', name: 'แผงไม้คลาสสิก', cost: 0, cur: 'lc' },
   { id: 'gold', icon: '👑', name: 'แผงทองเศรษฐี', cost: 25000, cur: 'lc' },
@@ -8266,13 +8253,9 @@ function onMessage0(ws, raw) {
       if (!cd(a, 'aura', 400, true)) return;
       const id = String(m.id || '');
       if (!id || id === 'off') { a.aura = ''; a.sd = true; markMe(a); sendRoster(); return toast(a, 'ปิดออร่าเดินแล้ว', '✨'); }
-      const def = AURAS.find(x => x.id === id); if (!def) return;
-      const owned = (a.auras ||= []);
-      if (!owned.includes(id)) {
-        if (def.cur === 'gem') { if (!godInf(a)) { if ((a.gems || 0) < def.cost) return toast(a, `เพชรไม่พอ (ต้องใช้ ${def.cost} 💎)`, '💎', false); a.gems -= def.cost; } }
-        else { if (!pay(a, def.cost)) return; }
-        owned.push(id);
-      }
+      const r = AURA.wear(a, id, { godGems: godInf(a), pay: c => pay(a, c) }); if (!r) return;
+      if ('err' in r) return r.err ? toast(a, r.err, '💎', false) : undefined;   // '' = pay() already said LC is short
+      const def = r.def;
       a.aura = id; a.sd = true; markMe(a); sendRoster();
       return toast(a, `${def.icon} สวมออร่าเดิน "${def.name}" แล้ว!`, '✨');
     }

@@ -369,19 +369,112 @@ function _auCoin(x, y, r, spin, al) {
   }), sx = Math.max(.18, Math.abs(Math.cos(spin)));
   const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * al; ctx.drawImage(im, x - r * sx, y - r, r * 2 * sx, r * 2); ctx.globalAlpha = a0;
 }
-// 💸 luxury auras (defs from the server: G.auraFx): the emoji drop behind you and float up; the top ones also circle the body
+// 💸 luxury auras (defs from the server: G.auraFx): each has its own drawn look, stamped from pictures cached per tile size
+// back = turning magic circle on the ground + what drops behind you; front = what floats around / above the body
 const luxAura = au => au && au.startsWith('lux_') && G.auraFx?.[au] || null;
-function luxTrail(d, tr, t, X, Y) {
-  ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (const q of tr) { const age = (t - q.t) / 750, life = 1 - age; if (life <= 0) continue;
-    ctx.globalAlpha = Math.min(1, life * 1.3); ctx.fillText(d.p, q.x * TS + X + Math.sin(q.s + age * 4) * TS * .16, q.y * TS + Y + TS * .1 - age * TS * .45); }
-  ctx.globalAlpha = 1;
+const LUX = {
+  lux_rose: { c: [255, 60, 100], c2: '#ffd1dc', pts: 8 },
+  lux_gem: { c: [90, 220, 255], c2: '#e8fbff', pts: 6 },
+  lux_fire: { c: [255, 120, 30], c2: '#fff1a8', pts: 10 },
+  lux_crown: { c: [255, 200, 40], c2: '#fff6cc', pts: 12 },
+};
+const _rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function luxSigil(id) {   // a magic circle: glow, two rings, a star of `pts` points, small marks round the edge
+  const L = LUX[id], R = TS * .95;
+  return _auImg('lxs_' + id, R * 2, R * 2, g => {
+    g.translate(R, R);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, _rgba(L.c, .5)); gr.addColorStop(.6, _rgba(L.c, .18)); gr.addColorStop(1, _rgba(L.c, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+    g.strokeStyle = _rgba(L.c, .95); g.lineWidth = Math.max(1.5, TS * .045);
+    g.beginPath(); g.arc(0, 0, R * .86, 0, 7); g.stroke();
+    g.lineWidth = Math.max(1, TS * .025); g.beginPath(); g.arc(0, 0, R * .7, 0, 7); g.stroke();
+    g.beginPath(); for (let k = 0; k <= L.pts; k++) { const a = k * 2 * Math.PI / L.pts * 2, x = Math.cos(a) * R * .7, y = Math.sin(a) * R * .7; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    g.fillStyle = L.c2; for (let k = 0; k < L.pts * 2; k++) { const a = k * Math.PI / L.pts; g.beginPath(); g.arc(Math.cos(a) * R * .78, Math.sin(a) * R * .78, Math.max(1, TS * (k % 2 ? .018 : .032)), 0, 7); g.fill(); }
+  });
 }
-function luxOrbit(d, px, py, t) {
-  ctx.font = `${Math.round(TS * .36)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = 0; i < 3; i++) { const a = t / 900 + i * 2.094, s = Math.sin(a); if (s < 0) continue;   // front half only (the back half hides behind the body)
-    ctx.globalAlpha = .7 + s * .3; ctx.fillText(d.p, px + Math.cos(a) * TS * .62, py - TS * .75 + s * TS * .14); }
-  ctx.globalAlpha = 1;
+function luxPetal(x, y, sz, rot, al) {   // 🌹 deep red petal
+  const S = TS * .2, im = _auImg('lxpet', S * 2, S * 2, g => {
+    g.translate(S, S); const gr = g.createLinearGradient(0, -S, 0, S); gr.addColorStop(0, '#ff9fb4'); gr.addColorStop(.5, '#e8193f'); gr.addColorStop(1, '#8a0020');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, S * .85); g.bezierCurveTo(-S * .95, S * .2, -S * .8, -S * .9, 0, -S * .55); g.bezierCurveTo(S * .8, -S * .9, S * .95, S * .2, 0, S * .85); g.fill();
+    g.strokeStyle = 'rgba(120,0,30,.5)'; g.lineWidth = Math.max(.8, S * .06); g.beginPath(); g.moveTo(0, S * .7); g.lineTo(0, -S * .3); g.stroke();
+  });
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = al; ctx.drawImage(im, -sz, -sz, sz * 2, sz * 2); ctx.restore();
+}
+function luxGem(x, y, sz, spin, al) {   // 💎 faceted diamond, turning (narrower when edge-on)
+  const S = TS * .22, im = _auImg('lxgem', S * 2, S * 2, g => {
+    g.translate(S, S); const top = -S * .45, mid = -S * .05, bot = S * .9, w = S * .85;
+    const f = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([a, b], k) => k ? g.lineTo(a, b) : g.moveTo(a, b)); g.fill(); };
+    f([[-w * .55, top], [w * .55, top], [w, mid], [-w, mid]], '#c9f6ff');
+    f([[-w * .55, top], [0, top], [-w * .3, mid], [-w, mid]], '#9eeaff');
+    f([[-w, mid], [w, mid], [0, bot]], '#3fc4ef'); f([[-w, mid], [-w * .2, mid], [0, bot]], '#1b8fc4'); f([[w * .35, mid], [w, mid], [0, bot]], '#7fdcff');
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = Math.max(.8, S * .05); g.beginPath(); g.moveTo(-w * .55, top); g.lineTo(w * .55, top); g.lineTo(w, mid); g.lineTo(0, bot); g.lineTo(-w, mid); g.closePath(); g.stroke();
+  }), sx = Math.max(.15, Math.abs(Math.cos(spin)));
+  const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * al; ctx.drawImage(im, x - sz * sx, y - sz, sz * 2 * sx, sz * 2); ctx.globalAlpha = a0;
+}
+function luxFlame(x, y, h, al, k) {   // 🔥 one flame tongue (bottom at x,y), 3 cached shapes
+  const W = TS * .24, H = TS * .6, im = _auImg('lxfl' + k, W * 2, H, g => {
+    const gr = g.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, 'rgba(255,60,0,.95)'); gr.addColorStop(.45, 'rgba(255,150,20,.9)'); gr.addColorStop(.8, 'rgba(255,235,120,.75)'); gr.addColorStop(1, 'rgba(255,255,220,0)');
+    g.fillStyle = gr; const b = k * .12; g.beginPath(); g.moveTo(W, 0); g.bezierCurveTo(W * (1.5 + b), H * .35, W * 1.9, H * .7, W, H); g.bezierCurveTo(W * .1, H * .7, W * (.5 - b), H * .35, W, 0); g.fill();
+    g.fillStyle = 'rgba(255,255,200,.7)'; g.beginPath(); g.ellipse(W, H * .78, W * .3, H * .16, 0, 0, 7); g.fill();
+  });
+  const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * al; ctx.drawImage(im, x - W * h, y - H * h, W * 2 * h, H * h); ctx.globalAlpha = a0;
+}
+function luxCrown(x, y, sz) {   // 👑 gold crown with jewels
+  const S = TS * .36, im = _auImg('lxcr', S * 2, S * 1.6, g => {
+    const gr = g.createLinearGradient(0, 0, 0, S * 1.6); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(.5, '#ffc61a'); gr.addColorStop(1, '#b37400');
+    g.fillStyle = gr; g.strokeStyle = '#7a4a00'; g.lineWidth = Math.max(1, S * .06);
+    g.beginPath(); g.moveTo(S * .15, S * 1.45); g.lineTo(S * .05, S * .45); g.lineTo(S * .55, S * .95); g.lineTo(S, S * .15); g.lineTo(S * 1.45, S * .95); g.lineTo(S * 1.95, S * .45); g.lineTo(S * 1.85, S * 1.45); g.closePath(); g.fill(); g.stroke();
+    g.fillRect(S * .15, S * 1.2, S * 1.7, S * .25); g.strokeRect(S * .15, S * 1.2, S * 1.7, S * .25);
+    [[S * .05, S * .45, '#ff3b5c'], [S, S * .15, '#3bd1ff'], [S * 1.95, S * .45, '#ff3b5c']].forEach(([a, b, c]) => { g.fillStyle = c; g.beginPath(); g.arc(a, b, S * .11, 0, 7); g.fill(); g.stroke(); });
+    [[S * .55, '#3bd16a'], [S, '#ff3b5c'], [S * 1.45, '#3bd16a']].forEach(([a, c]) => { g.fillStyle = c; g.beginPath(); g.arc(a, S * 1.32, S * .08, 0, 7); g.fill(); });
+  });
+  ctx.drawImage(im, x - sz, y - sz * .8, sz * 2, sz * 1.6);
+}
+function luxBack(au, tr, px, py, X, Y, t) {
+  const L = LUX[au]; if (!L) return;
+  const pulse = 1 + Math.sin(t / 380) * .05, sg = luxSigil(au), R = TS * .95;
+  ctx.save(); ctx.translate(px, py); ctx.scale(pulse, .38 * pulse); ctx.rotate(t / (au === 'lux_fire' ? 900 : 2200)); ctx.globalAlpha = .9; ctx.drawImage(sg, -R, -R, R * 2, R * 2); ctx.restore();
+  for (const q of tr) {   // what drops behind you while walking
+    const age = (t - q.t) / 750, life = 1 - age; if (life <= 0) continue;
+    const qx = q.x * TS + X, qy = q.y * TS + Y + TS * .2;
+    if (au === 'lux_rose') luxPetal(qx + Math.sin(q.s + age * 5) * TS * .2, qy - age * TS * .3, TS * .14 * (.6 + life * .4), q.s + age * 5, life);
+    else if (au === 'lux_gem') { const bz = Math.abs(Math.sin(age * 8 + q.s)) * TS * .2 * life; luxGem(qx, qy - bz, TS * .16 * (.6 + life * .4), q.s + t / 160, life); _auStar4(qx + TS * .1, qy - bz - TS * .12, TS * .12 * life, q.s, `rgba(230,252,255,${life.toFixed(2)})`); }
+    else if (au === 'lux_fire') luxFlame(qx + Math.sin(q.s) * TS * .1, qy + TS * .05, .55 * life + .2, life * .9, (q.s * 3 | 0) % 3);
+    else { ctx.fillStyle = `rgba(255,215,60,${(life * .9).toFixed(2)})`; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(qx + Math.cos(q.s + k * 2) * TS * .15, qy - age * TS * .5 - k * TS * .05, TS * .035 * life + 1, 0, 7); ctx.fill(); } }
+  }
+  if (au === 'lux_fire') {   // a ring of flames on the ground, back half (the front half is drawn over the body)
+    for (let k = 0; k < 10; k++) { const a = k * .628 + t / 900, sy = Math.sin(a); if (sy > 0) continue; const fl = .75 + .25 * Math.sin(t / 90 + k * 1.7);
+      luxFlame(px + Math.cos(a) * TS * .62, py + sy * TS * .22, fl, .85, k % 3); }
+  }
+  if (au === 'lux_crown') {   // three golden light pillars rising from the circle
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 3; k++) { const a = k * 2.09 + t / 2200, ph = (t / 1400 + k / 3) % 1, x = px + Math.cos(a) * TS * .6, y = py + Math.sin(a) * TS * .22, h = TS * (1.1 + ph * .6);
+      const gr = ctx.createLinearGradient(0, y, 0, y - h); gr.addColorStop(0, `rgba(255,215,80,${(.55 * (1 - ph)).toFixed(2)})`); gr.addColorStop(1, 'rgba(255,215,80,0)');
+      ctx.fillStyle = gr; ctx.fillRect(x - TS * .06, y - h, TS * .12, h); }
+    ctx.restore();
+  }
+}
+function luxFront(au, px, py, t) {
+  const L = LUX[au]; if (!L) return; const T = t / 1000;
+  if (au === 'lux_rose') {   // petals spiral up round the body, little hearts pop
+    for (let k = 0; k < 7; k++) { const ph = (T * .45 + k / 7) % 1, a = ph * 9 + k, s = Math.sin(a); if (s < -.2) continue;
+      luxPetal(px + Math.cos(a) * TS * .5, py - TS * (.15 + ph * 1.3) + s * TS * .08, TS * .18, a * 2, Math.sin(ph * Math.PI)); }
+    const hp = (T * .8) % 1; ctx.fillStyle = `rgba(255,70,110,${(1 - hp).toFixed(2)})`; const hx = px + TS * .38, hy = py - TS * (1 + hp * .5), r = TS * .1;
+    ctx.beginPath(); ctx.moveTo(hx, hy + r); ctx.bezierCurveTo(hx - r * 2, hy - r * .5, hx - r * .6, hy - r * 2, hx, hy - r * .6); ctx.bezierCurveTo(hx + r * .6, hy - r * 2, hx + r * 2, hy - r * .5, hx, hy + r); ctx.fill();
+  } else if (au === 'lux_gem') {   // three diamonds circle the chest, glints flash
+    for (let k = 0; k < 3; k++) { const a = T * 1.6 + k * 2.094, s = Math.sin(a); if (s < 0) continue; luxGem(px + Math.cos(a) * TS * .6, py - TS * .75 + s * TS * .12, TS * .2, a * 2, .7 + s * .3); }
+    for (let k = 0; k < 3; k++) { const tw = Math.pow(Math.max(0, Math.sin(T * 3.4 + k * 2.2)), 4); if (tw < .1) continue; _auStar4(px + Math.cos(k * 2.1) * TS * .45, py - TS * (1.05 + k * .15), TS * .2 * tw, k, `rgba(220,250,255,${tw.toFixed(2)})`); }
+  } else if (au === 'lux_fire') {   // front half of the flame ring + embers rising
+    for (let k = 0; k < 10; k++) { const a = k * .628 + t / 900, sy = Math.sin(a); if (sy <= 0) continue; const fl = .75 + .25 * Math.sin(t / 90 + k * 1.7);
+      luxFlame(px + Math.cos(a) * TS * .62, py + sy * TS * .22, fl, .9, k % 3); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 6; k++) { const ph = (T * .6 + k / 6) % 1; ctx.fillStyle = `rgba(255,${150 + k * 15 | 0},40,${(1 - ph).toFixed(2)})`; ctx.beginPath(); ctx.arc(px + Math.sin(k * 2.3 + T * 2) * TS * .45, py - ph * TS * 1.6, TS * .035 * (1 - ph) + 1, 0, 7); ctx.fill(); }
+    ctx.restore();
+  } else if (au === 'lux_crown') {   // a crown floats over the head, gold sparkles round it
+    const bob = Math.sin(T * 2.2) * TS * .05, cy = py - TS * 1.38 + bob;
+    luxCrown(px, cy, TS * .26);
+    for (let k = 0; k < 3; k++) { const tw = Math.pow(Math.max(0, Math.sin(T * 3 + k * 2.1)), 4); if (tw < .1) continue; _auStar4(px + (k - 1) * TS * .3, cy - TS * .12 + (k % 2) * TS * .1, TS * .16 * tw, k, `rgba(255,245,190,${tw.toFixed(2)})`); }
+  }
 }
 function drawWalkAuraBack(p, px, py, X, Y, t) {
   const au = p.au; if (!au || p.npc || p._disg) return;
@@ -436,7 +529,7 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
     });
     ctx.save(); ctx.translate(px, hy); ctx.rotate(-t / 3000); ctx.drawImage(halo, -H, -H, H * 2, H * 2); ctx.restore();
   }
-  const lux = luxAura(au); if (lux) { luxTrail(lux, tr, t, X, Y); ctx.globalAlpha = .26; ctx.fillStyle = lux.col; ctx.beginPath(); ctx.ellipse(px, py, rx * 1.15, ry * 1.2, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .7; ctx.strokeStyle = lux.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, rx * .9, ry * .9, 0, 0, 7); ctx.stroke(); ctx.restore(); return; }
+  if (luxAura(au)) { luxBack(au, tr, px, py, X, Y, t); ctx.restore(); return; }
   const col = au === 'sakura' ? '255,130,185' : au === 'firefly' ? '205,255,105' : au === 'sparkle' ? '95,230,255' : au === 'coin' ? '255,200,50' : null;
   const h0 = (t * .14) % 360;
   ctx.fillStyle = col ? `rgba(${col},.22)` : `hsla(${h0},95%,65%,.24)`;
@@ -447,7 +540,7 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
 }
 function drawWalkAuraFront(p, px, py, t) {
   const au = p.au; if (!au || p.npc || p._disg) return;
-  { const lux = luxAura(au); if (lux) { if (lux.orb) luxOrbit(lux, px, py, t); return; } }
+  if (luxAura(au)) { luxFront(au, px, py, t); return; }
   ctx.save();
   const baseT = t / 1000;
   if (au === 'sakura') {
