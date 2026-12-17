@@ -15,4 +15,12 @@ assert.deepStrictEqual(W.close(c, 'me'), { name: 'me', bid: 500, at: 0, me: 1 })
 assert(c.stage === 'done' && c.win === 'me' && c.result[0][2] === 1 && c.result.length === 3);
 const c2 = { bots: [{ name: 'P', bid: 500, at: 5 }, { name: 'Q', bid: 500, at: 1 }], my: 0 };
 assert.strictEqual(W.close(c2, 'me').name, 'Q'); assert.strictEqual(c2.result.length, 2);
+// 💰 daily profit cap
+const pa = {}, cap = W.DAY_CAP;
+assert.deepStrictEqual(W.payout(pa, { real: 10000 }, 8000, 'd'), { pay: 10000, net: 2000, capped: false });
+assert.strictEqual(W.todayProfit(pa, 'd'), 2000);
+const big = W.payout(pa, { real: 100000 }, 50000, 'd'); assert.strictEqual(big.net, cap - 2000); assert.ok(big.capped); assert.strictEqual(big.pay, 50000 + cap - 2000);
+assert.strictEqual(W.todayProfit(pa, 'd'), cap);
+assert.deepStrictEqual(W.payout(pa, { real: 1000 }, 1500, 'd'), { pay: 1000, net: -500, capped: false }, 'losses never capped');
+assert.strictEqual(W.todayProfit(pa, 'e'), 0, 'new day');
 console.log('wauc ok');

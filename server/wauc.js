@@ -24,4 +24,14 @@ function close(c, me) {
   c.stage = 'done'; c.result = all.map(x => [x.name, x.bid, x.me ? 1 : 0]); c.win = all[0].name;
   return all[0];
 }
-module.exports = { BOTS, LOTS, COND, ERR, lot, close };
+// 💰 daily profit cap (user-set 17 Dec): huge lots could print money for rich players. a.aucD = { d, p } profit today.
+const DAY_CAP = 30000;
+const todayProfit = (a, day) => a.aucD && a.aucD.d === day ? a.aucD.p : 0;
+// what the house pays back for a won lot: the true value, but today's profit never goes past DAY_CAP. Records the profit.
+function payout(a, c, bid, day) {
+  const p0 = todayProfit(a, day), net = c.real - bid, room = Math.max(0, DAY_CAP - p0);
+  const got = net > room ? room : net;   // losses are never capped
+  a.aucD = { d: day, p: p0 + Math.max(0, got) };
+  return { pay: bid + got, net: got, capped: net > room };
+}
+module.exports = { BOTS, LOTS, COND, ERR, DAY_CAP, lot, close, todayProfit, payout };
