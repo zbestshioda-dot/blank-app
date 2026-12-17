@@ -3,7 +3,7 @@
 // ---- stock market (bank tab): price list with sparklines, a candlestick chart with moving averages and volume, holdings and trading
 const stockHist = {};
 const SK_COL = { up: '#26a69a', dn: '#ef5350' };
-const skCostTxt = (q, price) => { const g = q * price, fee = Math.max(G.stockFee[1], Math.round(g * G.stockFee[0])), tot = Math.ceil(g) + fee; return `💰 เงินที่มี <b>${money(me.money)}</b> · ${q.toLocaleString()} หุ้น ใช้เงิน <b style="color:${tot > me.money ? 'var(--bad)' : 'inherit'}">${money(tot)}</b> (รวมค่าธรรมเนียม ${money(fee)})${tot > me.money ? ' · เงินไม่พอ' : ''}`; };
+const skCostTxt = (q, price) => { const g = q * price, fee = Math.max(G.stockFee[1], Math.round(g * G.stockFee[0])), tot = Math.ceil(g) + fee; return `💰 เงินที่มี <b>${money(me.money)}</b> · ${q.toLocaleString()} ส่วนแบ่ง ใช้เงิน <b style="color:${tot > me.money ? 'var(--bad)' : 'inherit'}">${money(tot)}</b> (รวมค่าธรรมเนียม ${money(fee)})${tot > me.money ? ' · เงินไม่พอ' : ''}`; };
 function stockPanel(p, st) {
   const sk = wd?.sk; if (!sk) return '<div class="sub">กำลังโหลดตลาด...</div>';
   const sid = p.sid || sk.l[0][0], row = sk.l.find(x => x[0] === sid) || sk.l[0], meta = G.stocks.find(x => x.id === row[0]);
@@ -17,13 +17,13 @@ function stockPanel(p, st) {
   const pl = hold ? (price - hold[1]) * hold[0] : 0;
   const ranges = [[30, '15 นาที'], [60, '30 นาที'], [120, '1 ชม.'], [240, '2 ชม.']].map(([k, l]) => B(l, { fn: 'qtab', set: { sn: k } }, n === k ? 'primary' : '')).join('');
   return `<div class="sub">เปิดตามเวลาธนาคาร · ราคาเปลี่ยนทุก 30 วินาที · ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% (ขั้นต่ำ ${money(G.stockFee[1])}) · ขายได้กำไรเสียภาษี 15% ของกำไร · ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</div>
-    <div class="jobbox">💼 พอร์ตของคุณ มูลค่า <b>${money(Math.round(port.v))}</b>${port.c ? ` · ${port.v - port.c >= 0 ? 'กำไร' : 'ขาดทุน'} <b style="color:${port.v - port.c >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(port.v - port.c)))}</b> (${((port.v / port.c - 1) * 100).toFixed(1)}%)` : ' · ยังไม่มีหุ้น'}</div>
+    <div class="jobbox">💼 พอร์ตของคุณ มูลค่า <b>${money(Math.round(port.v))}</b>${port.c ? ` · ${port.v - port.c >= 0 ? 'กำไร' : 'ขาดทุน'} <b style="color:${port.v - port.c >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(port.v - port.c)))}</b> (${((port.v / port.c - 1) * 100).toFixed(1)}%)` : ' · ยังไม่มีส่วนแบ่ง'}</div>
     <div class="skList">${list}</div>
     <div class="skHead"><div>${meta.icon} <b>${row[0]}</b> ${esc(meta.name)}<small>${esc(meta.desc)}</small></div><div class="skBig">${price.toFixed(2)}<small>${pct(row[2])} <i>24 ชม.เกม</i></small></div></div>
     <div class="tabs skR">${ranges}</div>
     <canvas class="skChart" data-chart="${row[0]}" data-n="${n}"></canvas>
-    <div class="grid2" style="margin-top:6px"><div class="item"><div class="nm">📦 ถืออยู่<small><b>${hold ? hold[0].toLocaleString() : 0}</b> หุ้น${hold ? ` · ทุนเฉลี่ย ${hold[1].toFixed(2)}` : ''}</small></div></div><div class="item"><div class="nm">${pl >= 0 ? '💹 กำไร' : '📉 ขาดทุน'}<small><b style="color:${pl >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(pl)))}</b>${hold ? ` (${((price / hold[1] - 1) * 100).toFixed(1)}%)` : ''}</small></div></div></div>
-    <div class="rowf" style="margin-top:8px"><input id="skQty" type="number" min="1" value="${+p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, maxBuy) || 1}" inputmode="numeric" data-price="${price}"><span class="sub" style="margin:0">หุ้น · ซื้อได้สูงสุด ${maxBuy.toLocaleString()}</span></div>
+    <div class="grid2" style="margin-top:6px"><div class="item"><div class="nm">📦 ถืออยู่<small><b>${hold ? hold[0].toLocaleString() : 0}</b> ส่วนแบ่ง${hold ? ` · ทุนเฉลี่ย ${hold[1].toFixed(2)}` : ''}</small></div></div><div class="item"><div class="nm">${pl >= 0 ? '💹 กำไร' : '📉 ขาดทุน'}<small><b style="color:${pl >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(pl)))}</b>${hold ? ` (${((price / hold[1] - 1) * 100).toFixed(1)}%)` : ''}</small></div></div></div>
+    <div class="rowf" style="margin-top:8px"><input id="skQty" type="number" min="1" value="${+p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, maxBuy) || 1}" inputmode="numeric" data-price="${price}"><span class="sub" style="margin:0">ส่วนแบ่ง · ซื้อได้สูงสุด ${maxBuy.toLocaleString()}</span></div>
     <div class="sub" id="skCost" style="margin-top:4px">${skCostTxt(+p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, maxBuy) || 1, price)}</div>
     <div class="grid2" style="margin-top:6px">${B('🟢 ซื้อ', { fn: 'stock', st, op: 'buy', id: row[0] }, 'good')}${B('🔴 ขาย', { fn: 'stock', st, op: 'sell', id: row[0] }, 'warn', !hold)}${B(`ซื้อเต็มเงิน (${maxBuy.toLocaleString()})`, { fn: 'stock', st, op: 'buy', id: row[0], qty: maxBuy }, '', !maxBuy)}${B('ขายหมด', { fn: 'stock', st, op: 'sell', id: row[0], qty: hold ? hold[0] : 0 }, '', !hold)}</div>`;
 }

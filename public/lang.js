@@ -35,7 +35,7 @@
     'แก๊ง': 'Gang', 'ระบบ': 'System', 'รวม': 'All', 'ใกล้ๆ': 'Nearby', 'แชท': 'Chat', 'แชทโลก': 'World chat', 'ส่ง': 'Send', 'ลอยกระทง': 'Loy Krathong',
     'ข้าม': 'Skip', 'ถัดไป →': 'Next →', '← กลับ': '← Back', '‹ หุบ': '‹ Hide', 'ยกเลิก': 'Cancel', 'ปิด': 'Off', 'เปิด': 'On', 'ตกลง': 'OK',
     'สาย 99!': 'Line 99!', 'รถเมล์สาย 99': 'Bus line 99', 'แผนที่': 'Map', 'กลับบ้าน': 'Go home', 'ซื้อบ้าน': 'Buy a house', 'เควสต์วันนี้': 'Today\'s quests',
-    'ตลาดหุ้น': 'Stock market', 'ทำสวน': 'Farming', 'ตกปลา 79 ชนิด': '79 kinds of fish', 'ไรเดอร์': 'Rider', 'หมอ ICU': 'ICU doctor', 'คุยต่อรอง': 'Negotiate',
+    'ตลาดลงทุน': 'Stock market', 'ทำสวน': 'Farming', 'ตกปลา 79 ชนิด': '79 kinds of fish', 'ไรเดอร์': 'Rider', 'หมอ ICU': 'ICU doctor', 'คุยต่อรอง': 'Negotiate',
     'กลับไปรับงานที่ออฟฟิศ': 'Go back to the office for work', 'คีย์ลัด': 'Shortcuts',
     'แตะสถานที่เพื่อนำทาง · ซูม: ปุ่ม / ล้อเมาส์ / สองนิ้ว': 'Tap a place to get directions · Zoom: buttons / mouse wheel / two fingers',
     'แตะเพื่อพิมพ์ · แชทโลก (ทุกคนในเมืองเห็น)': 'Tap to type · World chat (everyone sees it)', 'พิมพ์คุยกับอีกฝ่าย...': 'Type to talk...',
@@ -55,7 +55,7 @@
     'เพื่อน': 'Friends', 'ใครออนไลน์อยู่': 'Who\'s online', 'อันดับ': 'Ranking', 'เศรษฐีของเมือง': 'Richest in town', 'วิธีเล่น': 'How to play', 'ปุ่มและระบบต่างๆ': 'Buttons and systems',
     'ตั้งค่า': 'Settings', 'เสียง · จอ · รีเซ็ต': 'Sound · screen · reset', 'แจ้งบัค': 'Report a bug', 'แจ้งบั๊ก': 'Report a bug', 'ส่งถึงทีมงาน': 'Send to the team',
     'ผู้ช่วยดูแล': 'Moderator', 'แอดมินเท่านั้น': 'Admins only', 'รูป · ฉายา · สถิติ': 'Picture · title · stats', 'รายงานผู้เล่น · ปิดเสียง · เตะ': 'Report · mute · kick',
-    'โทรศัพท์': 'Phone', 'จดหมาย': 'Mail', 'เดลิเวอรี': 'Delivery', 'หุ้น': 'Stocks', 'รางวัล': 'Rewards', 'สัตว์เลี้ยง': 'Pets', 'สมุดปลา': 'Fish book',
+    'โทรศัพท์': 'Phone', 'จดหมาย': 'Mail', 'เดลิเวอรี': 'Delivery', 'ส่วนแบ่ง': 'Stocks', 'รางวัล': 'Rewards', 'สัตว์เลี้ยง': 'Pets', 'สมุดปลา': 'Fish book',
     'ตลาดกลาง': 'Market', 'เฟอร์นิเจอร์': 'Furniture', 'แผงลอย': 'Stalls', 'คู่รัก': 'Couple', 'อีเวนต์': 'Events', 'แสดงสเตตัส': 'Show status', 'ซ่อนสเตตัส': 'Hide status', 'กิจกรรม': 'Events', 'ประมูล': 'Auction', 'กลุ่มเฟสบุ๊ค': 'Facebook group', 'สนับสนุน': 'Support',
     'ตู้เสื้อผ้า': 'Wardrobe', 'โหมดถ่ายรูป': 'Photo mode',
     // ── settings ──

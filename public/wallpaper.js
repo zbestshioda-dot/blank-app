@@ -38,7 +38,7 @@ function bindWall(root) {
 }
 const PH_APPS = [
   ['โทรศัพท์', { fn: 'qtab', set: { tab: 'contacts' } }, 0, 'call'], ['จดหมาย', { fn: 'open', kind: 'mail' }, 2, 'mail'], ['เดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }, 3],
-  ['หุ้น', { fn: 'open', kind: 'bank', set: { btab: 'stock' } }, 4], 
+  ['ส่วนแบ่ง', { fn: 'open', kind: 'bank', set: { btab: 'stock' } }, 4], 
   ['ตั้งค่า', { fn: 'open', kind: 'settings' }, 9], ['รางวัล', { fn: 'open', kind: 'achv' }, 11, 'ach'],
   ['สัตว์เลี้ยง', { fn: 'open', kind: 'pets' }, 12], ['สมุดปลา', { fn: 'qtab', set: { tab: 'fish' } }, 13]];
 // the rest of the old menu, as plain apps on the last row
@@ -53,7 +53,7 @@ const PH_MORE = [['งาน', '💼', { fn: 'open', kind: 'career' }, 0, 'linea
 const PH_GROUPS = [
   ['ประจำวัน', 'Daily', ['เควสต์','กิจกรรม','อีเวนต์','รางวัล','จดหมาย','สมุดชีวิต']],
   ['สังคม', 'Social', ['โทรศัพท์','แชท','เพื่อน','lifebook','คู่รัก','แก๊ง']],
-  ['งานและเงิน', 'Economy', ['ตลาดกลาง','แผงลอย','ไรเดอร์','การเงิน','หุ้น','ตั๋วสาย 99','บิล']],
+  ['งานและเงิน', 'Economy', ['ตลาดกลาง','แผงลอย','ไรเดอร์','การเงิน','ส่วนแบ่ง','ตั๋วสาย 99','บิล']],
   ['บ้านและเมือง', 'Town', ['ตู้เสื้อผ้า','เฟอร์นิเจอร์','ตู้ปลา','สัตว์เลี้ยง','ชาวเมือง','เลือกตั้ง']],
   ['เกมและตั้งค่า', 'Game', ['ตั้งค่า','แนวนอน','อัปเดต','เรื่องเล่า','ชวนเพื่อน','แจ้งบั๊ก']],
 ];
@@ -192,14 +192,14 @@ document.addEventListener('input', e => {
   const v = e.target.value, at = e.target.selectionStart; panel.bq = v; refreshPanel(true);
   const n = document.getElementById('bagSrch'); if (n && n !== e.target) { n.focus(); try { n.setSelectionRange(at, at); } catch { } }
 });
-const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'แผงลอย': 'stall', 'บิล': 'bill', 'หุ้น': 'stock', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote',
+const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'แผงลอย': 'stall', 'บิล': 'bill', 'ส่วนแบ่ง': 'stock', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote',
   'ชาวเมือง': 'town', 'คู่รัก': 'couple', 'แก๊ง': 'gang', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards', 'ตั๋วสาย 99': 'bus99', 'ดูโฆษณา': 'ads', 'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'God': 'god',
   'แชท': 'hud/chat', 'สมุดชีวิต': 'hud/book', 'ตลาดกลาง': 'hud/coin', 'เฟอร์นิเจอร์': 'hud/wardrobe', 'แจ้งบั๊ก': 'hud/bug', 'ชวนเพื่อน': 'hud/invite', 'อัปเดต': 'hud/update', 'การเงิน': 'hud/money', 'เรื่องเล่า': 'hud/tales' };   // not on the sheet: the HUD icon set
 const phLong = l => l.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length > 7;   // Thai marks take no width
 const PH_DRAWN = false;   // 📱 app icons back to their own colours (user ask 13 Dec): the sheet icons + coloured emoji tiles, not the cream paper tiles
 // 📱 new app tiles (one sheet, tools/sheets/phone_apps.png, user 14 Dec): each picture is the whole tile
 const PH_T = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote', 'ชาวเมือง': 'town', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards',
-  'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'สมุดชีวิต': 'book', 'แชท': 'chat', 'ตลาดกลาง': 'market', 'เฟอร์นิเจอร์': 'furniture', 'อีเวนต์': 'evtiles', 'อัปเดต': 'update', 'เรื่องเล่า': 'tales', 'ชวนเพื่อน': 'invite', 'แจ้งบั๊ก': 'bug', 'หุ้น': 'stock',
+  'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'สมุดชีวิต': 'book', 'แชท': 'chat', 'ตลาดกลาง': 'market', 'เฟอร์นิเจอร์': 'furniture', 'อีเวนต์': 'evtiles', 'อัปเดต': 'update', 'เรื่องเล่า': 'tales', 'ชวนเพื่อน': 'invite', 'แจ้งบั๊ก': 'bug', 'ส่วนแบ่ง': 'stock',
   'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang' };
 const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/${PH_T[l]}.webp?v=1) center/100% 100% no-repeat"></i>` : PH_DRAWN && PH_ICO[l] ? `<i class="pi" style="--pi:url(assets/${PH_ICO[l].includes('/') ? PH_ICO[l] + '.webp?v=d1' : 'phapp/' + PH_ICO[l] + '.webp?v=1'})"></i>` : '';
 // 🔴 red dot on an app with something new (user 14 Dec)
@@ -245,7 +245,7 @@ function phonePanel(p) {
     for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay))) all[a[0]] = emApp(a);
     // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
     const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order
-    const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['หุ้น', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;
+    const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['ส่วนแบ่ง', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;
     const { cols, rows } = phoneGrid();
     const per = cols * rows, pgs = [], available = new Set(Object.keys(all).filter(n => !nbHide?.has(n)));
     const en = window.LT_LANG === 'en';
