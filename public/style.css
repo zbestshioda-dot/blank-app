@@ -5832,3 +5832,43 @@ body.placing #shabuBtn{opacity:.25;pointer-events:none}
 .mgPh .phVF{height:220px}
 .albC.no{opacity:.45;filter:grayscale(1)}
 .albC i{display:block;font-style:normal;font-size:10px}
+/* 🏆 podium frames: metal border that turns, light sweep, glow (gold strongest) */
+@property --rkA{syntax:'<angle>';inherits:false;initial-value:0deg}
+.rkPod{--m1:#8f8a82;--m2:#f4f2ee;--m3:#b9b4ab;--gl:#ffffff55;position:relative}
+.rkPod.p1{--m1:#b8860b;--m2:#fff3a8;--m3:#e8b923;--gl:#ffd54a88}
+.rkPod.p3{--m1:#8a4b22;--m2:#ffd2a6;--m3:#c77a3f;--gl:#e8955a66}
+.rkPod .rkCard{position:relative;overflow:hidden;isolation:isolate;border:3px solid transparent;border-radius:14px 14px 0 0;
+  background:linear-gradient(#fbf1d9,#f1dfb8) padding-box,conic-gradient(from var(--rkA),var(--m1),var(--m2),var(--m3),var(--m1),var(--m2),var(--m3),var(--m1)) border-box;
+  box-shadow:0 0 0 1px #0002,0 4px 10px -2px var(--gl),inset 0 0 12px #fff8;animation:rkSpin 6s linear infinite}
+.rkPod.p1 .rkCard{background:radial-gradient(120% 70% at 50% 0,#fffbe6,#fbe8a6 55%,#f3d27a) padding-box,conic-gradient(from var(--rkA),var(--m1),var(--m2),var(--m3),var(--m1),var(--m2),var(--m3),var(--m1)) border-box;
+  animation:rkSpin 4s linear infinite,rkGlow 2.4s ease-in-out infinite}
+.rkPod.p2 .rkCard{background:linear-gradient(#fbfbfa,#e7e5e1) padding-box,conic-gradient(from var(--rkA),var(--m1),var(--m2),var(--m3),var(--m1),var(--m2),var(--m3),var(--m1)) border-box}
+.rkPod.p3 .rkCard{background:linear-gradient(#fdf0e3,#f1d6bb) padding-box,conic-gradient(from var(--rkA),var(--m1),var(--m2),var(--m3),var(--m1),var(--m2),var(--m3),var(--m1)) border-box}
+.rkPod .rkCard::after{content:'';position:absolute;inset:-20% auto -20% -60%;width:45%;z-index:2;pointer-events:none;transform:skewX(-20deg);
+  background:linear-gradient(90deg,#fff0,#fffc 50%,#fff0);animation:rkShine 3.6s ease-in-out infinite}
+.rkPod.p2 .rkCard::after{animation-delay:.6s}.rkPod.p3 .rkCard::after{animation-delay:1.2s}
+.rkPod.p1 .rkCard::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9;
+  background:radial-gradient(circle at 50% 38%,#fff6 0 18%,#fff0 45%),repeating-conic-gradient(from var(--rkA) at 50% 38%,#ffe27a33 0 10deg,#fff0 10deg 30deg)}
+.rkPod .rkCard>*{position:relative;z-index:1}
+.rkPod .rkStep{background:linear-gradient(180deg,var(--m2),var(--m3) 45%,var(--m1));color:#3b2a1a;text-shadow:0 1px 0 #fff9;border:1px solid var(--m1);border-top:0;box-shadow:inset 0 2px 0 #fff8}
+.rkPod.p1 .rkStep{color:#5a3a00}
+.rkPod .rkMed{animation:rkBob 2.8s ease-in-out infinite}
+.rkPod.p1 .rkMed{filter:drop-shadow(0 0 8px #ffd54a) drop-shadow(0 2px 2px #0005)}
+.rkPod.p1 .rkSpk{position:absolute;z-index:3;pointer-events:none;width:10px;height:10px;background:#fff;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px #ffd54a);animation:rkTw 2s ease-in-out infinite}
+.rkSpk.s1{top:16%;left:10%}.rkSpk.s2{top:30%;right:9%;animation-delay:.7s!important;width:7px!important;height:7px!important}.rkSpk.s3{top:62%;left:14%;animation-delay:1.3s!important;width:8px!important;height:8px!important}
+@keyframes rkSpin{to{--rkA:360deg}}
+@keyframes rkGlow{50%{box-shadow:0 0 0 1px #0002,0 0 18px 2px #ffd54aaa,inset 0 0 14px #fffa}}
+@keyframes rkShine{0%,55%{left:-60%}85%,100%{left:120%}}
+@keyframes rkBob{50%{transform:translateY(-3px)}}
+@keyframes rkTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.rkPod .rkCard,.rkPod .rkCard::after,.rkPod .rkMed,.rkSpk{animation:none!important}}
+.rkPod .rkCard{border-width:4px;box-shadow:0 0 0 2px var(--m1),0 6px 14px -4px var(--gl),inset 0 0 0 1px #fff9,inset 0 0 14px #fff8}
+.rkPod.p1 .rkCard{box-shadow:0 0 0 2px var(--m1),0 0 16px 1px #ffd54a99,inset 0 0 0 1px #fffc,inset 0 0 16px #fffa}
+@keyframes rkGlow{50%{box-shadow:0 0 0 2px var(--m1),0 0 26px 5px #ffcf33cc,inset 0 0 0 1px #fffc,inset 0 0 18px #fffc}}
+.rkPod .rkCard::after{z-index:0;width:30%;background:linear-gradient(90deg,#fff0,#ffffffa0 50%,#fff0)}
+.rkPod.p1 .rkSpk{background:linear-gradient(#fff,#ffc928);filter:drop-shadow(0 0 2px #b8860b)}
+.rkPod.p1 .rkCard b{color:#6a4300;text-shadow:0 1px 0 #fff}
+.rkPod .rkStep{border:2px solid var(--m1);border-top:0}
+.rkPod.p1 .rkStep,.rkPod.p2 .rkStep,.rkPod.p3 .rkStep{background:linear-gradient(180deg,var(--m2) 0,var(--m3) 40%,var(--m1) 100%);font-size:20px}
+.rkPod.p1 .rkStep{font-size:24px}
