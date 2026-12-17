@@ -153,7 +153,10 @@ function dlgRender() {
   const fc = dlgQ.faces?.[dlgQ.i];   // a different expression for this line
   if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); old.dataset.m = m; old.style.animation = 'none'; void old.offsetWidth; old.style.animation = ''; } else if (old) old.outerHTML = dlgFace(fc); }
   d.querySelector('.dlgText').textContent = line.slice(0, Math.floor(dlgQ.shown));
-  d.querySelector('.dlgNext').style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
+  const next = d.querySelector('.dlgNext');
+  const en = window.LT_LANG === 'en';
+  next.textContent = last && dlgQ.choices?.length ? (en ? 'Options ▼' : 'ตัวเลือก ▼') : (en ? 'Next ▼' : 'ต่อ ▼');
+  next.style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
   const ch = d.querySelector('.dlgCh');
   if (done && last && dlgQ.menu && !ch.dataset.on) {   // the menu waits for one more tap after the last line: the talk reads as a clean text box first
     ch.dataset.on = 1; d.classList.add('hasCh');   // old iPhones have no :has(): the class hides the text so the buttons fit

@@ -139,7 +139,6 @@ const FN = {
   mlSubmit() { if (mlPick.length === 4) { send({ t: 'memlock', op: 'guess', g: mlPick.slice() }); mlPick = []; } },
   hgNoScare() { try { localStorage.setItem('lt_noscare', hgNoScare() ? '0' : '1'); } catch { } refreshPanel(true); },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
-  folkTab(m) { if (panel) { panel.tab = m.tab; refreshPanel(true); } },
   openStories() { send({ t: 'folks' }); openPanel({ kind: 'folks', tab: 'story' }); },
   storyGuide(m) { closePanel(); setGuide(m.at); },
   storyGo(m) { send({ t: 'story', o: m.o }); },

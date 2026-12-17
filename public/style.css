@@ -6013,3 +6013,15 @@ html body #panel #panelBody:is([data-menu=plantshop],[data-menu=furnshop]) .look
   html body:not(.farm) #hud #topBar{top:var(--trBot,calc(208px + env(safe-area-inset-top)))!important}
   html body:not(.farm) #eyeBtn:not([data-mv]){top:calc(var(--trBot,208px) + 52px)!important}
 }
+#panelBody .storyTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}
+#panelBody .storyTabs button{white-space:normal;min-width:0;padding:4px!important;line-height:1.35;overflow-wrap:anywhere}
+#panelBody .storyGroup{margin:8px 0;border:1px solid #b8844c;border-radius:12px;background:#fff5df;color:#523015;padding:0 10px}
+#panelBody .storyGroup summary,#panelBody[data-menu=storylog] summary{min-height:44px;padding:10px 0;box-sizing:border-box;cursor:pointer;font-weight:bold}
+#dlg:not(.hasCh) .dlgText{padding-bottom:22px}
+#dlg .dlgNext{font-size:12px;font-style:normal;font-weight:bold;white-space:nowrap}
+#dlg.hasCh{max-height:min(310px,60dvh)!important}
+#dlg.hasCh .dlgCh{max-height:calc(min(310px,60dvh) - 64px);overflow-y:auto;touch-action:pan-y;align-content:start}
+#msCut .msSkip,#msCut .msOpts button{min-height:44px;min-width:44px}
+#msCut .msTitle{padding:0 88px 0 12px;overflow-wrap:anywhere}
+@media(max-width:480px){#panelBody .storyGroup .msChs{grid-template-columns:1fr}}
+@media (orientation:portrait){html body.nlt:not(.farm) #dlg.hasCh .dlgCh{grid-template-columns:repeat(2,minmax(0,1fr))}}
