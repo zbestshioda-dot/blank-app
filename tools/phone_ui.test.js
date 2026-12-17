@@ -102,3 +102,14 @@ assert.match(notices[2].innerHTML, /reward/);
 timers.find(t => t.ms === 2500).f();
 assert.equal(notices.length, 3);
 console.log('ok   phone page restoration and notice queue');
+
+context.panel = { kind: 'bag' };
+context.toast('🎁 Starter equipment');
+context.drainPhoneNotices();
+assert.equal(notices.length, 3);
+context.toast('Purchase complete');
+assert.match(notices[3].innerHTML, /Purchase complete/);
+context.panel = null;
+context.drainPhoneNotices();
+assert.match(notices[4].innerHTML, /Starter equipment/);
+console.log('ok   defer gifts while keeping purchase feedback visible');

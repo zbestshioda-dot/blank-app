@@ -5953,3 +5953,63 @@ html body #dlg .dlgTc{--tcV:min(58dvh,calc(100dvh - 300px),560px);height:calc(va
 @media(prefers-reduced-motion:reduce){#dlg .dlgTc[data-m]{animation:none}}
 body.dlgOn::after{content:'';position:fixed;inset:0;background:rgba(28,19,13,.35);z-index:53;pointer-events:none;animation:dlgDim .25s ease}
 @keyframes dlgDim{from{opacity:0}}
+/* Size touch targets after the game's sheet zoom. */
+html body #panel #panelBody :is(input:not([type=hidden]),select,textarea){
+  min-height:var(--tapX)!important;box-sizing:border-box
+}
+html body #panel #panelBody :is(input[type=radio],input[type=checkbox],.lbNav,.lbX),
+html body #panel #panelBody[data-menu]:is([data-menu=cal],[data-menu=chat],[data-menu=mail],[data-menu=settings],[data-menu=fortune],[data-menu=bar],[data-menu=folkgift],[data-menu=grev]) button{
+  min-width:var(--tapX)!important
+}
+html body #panel#panel#panel #panelBody .pf2 button.pfPen.pfPen{
+  min-width:var(--tapX)!important;min-height:var(--tapX)!important;max-width:none!important;max-height:none!important
+}
+#panelBody .pFind.paged{position:sticky;top:0;z-index:4;background:#f7e7c9;padding:4px;border-radius:10px;gap:4px}
+#panelBody .pFind.paged button{min-width:var(--tapX);padding:0;font-size:22px}
+#panelBody .pFind.paged span:not(.pfN){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:bold}
+#panelBody .pFind.paged .pfN{display:none}
+#panelBody .pFind.paged select{max-width:27%;min-width:0;padding:2px;font:inherit;border-radius:10px}
+#panelBody .pFind.paged:has(select) input{font-size:14px}
+#panelBody .pFind.paged input{width:0;padding:0 6px}
+#panelBody .prefGroup summary{cursor:pointer;padding:12px 8px;font-weight:bold;min-height:var(--tapX);box-sizing:border-box}
+#panelBody .prefGroup+.prefGroup{border-top:1px solid #b99065}
+body.pnOn :is(#notices .routine.queuedReward,.kBan.gold,.kBan.place){visibility:hidden}
+#panelBody .pfHide.pfHide{display:none!important}
+@media(max-height:520px){
+  #panelBody:is([data-menu=plantshop],[data-menu=toolshop],[data-menu=furnshop],[data-menu=market],[data-menu=career]) .npcSay div{
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0
+  }
+  #panelBody[data-menu=plantshop] .looks{padding-bottom:var(--tapX)}
+}
+
+/* Compact browsing controls on the paper sheets. */
+#panelBody .phTools{display:flex;align-items:center;gap:6px;flex:none;margin:4px 12px}
+html body #panel #panelBody .phTools .phSearch{flex:1;width:0;max-width:none;margin:0!important}
+#panelBody .phTools .phChoose{width:58px;flex:none;border:2px solid #986535;border-radius:14px;background:#fff4d6;color:#704415;padding:4px;font-size:18px}
+#panelBody :is(.folkInfo,.newsStory) summary{cursor:pointer;min-height:var(--tapX);padding:7px 0;box-sizing:border-box}
+#panelBody .newsStory{padding:6px 10px;border-bottom:1px solid #bc996d;line-height:1.5}
+#panelBody .newsStory span{display:inline-block;color:#774318;font-weight:bold}
+#panelBody .newsStory ul{margin:4px 0;padding-inline-start:20px}
+#panelBody .folkInfo summary{color:#65471d;font-weight:bold}
+#panelBody .pFind.paged{scroll-margin-top:48px}
+#panel:not(.phMode):not(.bookMode):not(.bagMode):not(.soc) #panelBody[data-menu] > h2:first-child{
+  position:sticky!important;top:0;z-index:3;background-color:#f6e4c1!important
+}
+#panelBody[data-menu] > h2:first-child ~ .pFind.paged{top:46px}
+#panel .sheet #panelX{z-index:8}
+@media(max-height:520px){
+  #panelBody .phTools{margin:5px 100px 4px 10px}
+  #panelBody[data-menu=topup] .shopG{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #panelBody[data-menu=kitchen] .list.hasItem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #panelBody[data-menu=kitchen] .list.hasItem .item{flex-wrap:wrap}
+}
+#panelBody .newsCover{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-inline-end:6px}
+#panelBody .pDock[hidden],html body #panel#panel #panelBody .list.shopg > .item.pfHide{display:none!important}
+#panelBody .folkInfo summary{padding-block:3px}
+html body #panel #panelBody:is([data-menu=plantshop],[data-menu=furnshop]) .looks.cmp > .look:not(.full) .finfo-btn{display:block!important;width:100%;min-height:calc(44px / var(--tapZ,1))!important}
+@media(max-width:350px){#panelBody .czGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Keep the gem and phone row below the online count, including enlarged HUD text. */
+@media (orientation:portrait){
+  html body:not(.farm) #hud #topBar{top:var(--trBot,calc(208px + env(safe-area-inset-top)))!important}
+  html body:not(.farm) #eyeBtn:not([data-mv]){top:calc(var(--trBot,208px) + 52px)!important}
+}

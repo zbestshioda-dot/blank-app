@@ -48,9 +48,18 @@ function newsHtml(p) {
     return `<h2>🆕 มีอะไรใหม่</h2><ul style="margin:4px 0 0;padding-left:20px;line-height:1.7;font-size:15px">${L.slice(0, 3).map(t => `<li>${t}</li>`).join('')}</ul>`
       + (more > 0 ? `<div class="sub" style="margin-top:8px">และอีก ${more} อย่าง</div>` : '') + `<div style="margin-top:10px">${B('📜 ดูอัปเดตทั้งหมด', { fn: 'open', kind: 'news' })}</div>`;
   }
-  const N = p.n || 15, L = NEWS.slice(0, N);   // newest first, grouped by day · "older" loads 30 more (the whole history is kept)
-  return `<h2>🆕 อัปเดตล่าสุด</h2>` + L.map((n, i) => `${i && L[i - 1].d === n.d ? '' : `<div class="sub" style="margin-top:${i ? 12 : 4}px"><b>📅 ${n.d}</b></div>`}<ul style="margin:4px 0 0;padding-left:20px;line-height:1.7;font-size:14px">${n.items.map(t => `<li>${t}</li>`).join('')}</ul>`).join('')
-    + (NEWS.length > N ? `<div style="margin-top:10px">${B(`📜 ดูย้อนหลังเพิ่ม (เหลืออีก ${NEWS.length - N} ครั้ง)`, { fn: 'qtab', set: { n: N + 30 } })}</div>` : '');
+  const count = p.n || 5;
+  const cards = NEWS.slice(0, count).map(n => {
+    const [first, ...rest] = n.items;
+    const cover = '<img class="newsCover" src="assets/hud/news.webp" alt="">';
+    const title = first.replace(/<[^>]*>/g, '');
+    const headline = Array.from(title).slice(0, 52).join('') + (Array.from(title).length > 52 ? '…' : '');
+    if (title === headline && !rest.length) return `<div class="newsStory">${cover}<span>📅 ${n.d}</span> ${first}</div>`;
+    return `<details class="newsStory"><summary>${cover}<span>📅 ${n.d}</span> ${esc(headline)}</summary>
+      <ul>${(title === headline ? rest : n.items).map(t => `<li>${t}</li>`).join('')}</ul></details>`;
+  }).join('');
+  const more = NEWS.length - count;
+  return `<h2>🆕 อัปเดตล่าสุด</h2>${cards}` + (more > 0 ? B(`📜 ดูย้อนหลังเพิ่ม (เหลืออีก ${more} ครั้ง)`, { fn:'qtab', set:{n:count + 5} }) : '');
 }
 // the news pops up only while the player is idle: it used to open the moment a farm/shop panel closed and swallow the next tap
 let newsDone = false, lastTapT = 0;

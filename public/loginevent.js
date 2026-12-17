@@ -90,7 +90,16 @@ const FN = {
     try { localStorage.setItem('lt_lock', JSON.stringify([...LOCKS])); } catch { } FX.play('click'); refreshPanel(true); },
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
-  qtab(m) { Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && panel.gtab !== 'wear'); refreshPanel(true); },
+  qtab(m) {
+    const changed = ['ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop'].some(key => key in m.set && panel[key] !== m.set[key]);
+    if (changed) {
+      panel._page = 0;
+      panel._filter = panel._q = '';
+      $('#panelBody').parentElement.scrollTop = 0;
+    }
+    Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && panel.gtab !== 'wear'); refreshPanel(true);
+    if (m.set.fpick) $("#panelBody .finfo-box")?.scrollIntoView({block:"center"});
+  },
   fbWho(m) { if (me?.name && (window.__ideas?.list || []).find(x => x.id === m.id)?.n === me.name) return openPanel({ kind: 'profile' }); send({ t: 'fbinfo', id: m.id }); openPanel({ kind: 'fbprof', iid: m.id, soc: 1 }); },
   social(m) {
     const k = m.k || 'ideas';

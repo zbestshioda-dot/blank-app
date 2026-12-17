@@ -4,11 +4,12 @@
 const recentToasts = new Map();
 function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + msg); toast(msg, icon, true, true); }   // keeps what is queued; it shows after this one   // time-critical (fishing cues): skip the newcomer queue
 function toastDrain() { toast.drainT = 0; const n = toast.q.shift(); if (n) toast(...n); if (toast.q.length && !toast.drainT) toast.drainT = setTimeout(toastDrain, Math.max(50, toast.busyUntil - performance.now() + 50)); }
-// Hold routine updates while browsing the phone. Timed cues and warnings bypass the queue.
+// Queue background rewards while browsing. Keep immediate feedback for actions and warnings.
+const browsingPanel = () => phoneOrigin || (typeof panel !== 'undefined' && !!panel);
 const phoneNotices = new Map();
 let phoneNoticeTimer;
 function drainPhoneNotices() {
-  if (phoneOrigin || phoneNoticeTimer || !phoneNotices.size) return;
+  if (browsingPanel() || phoneNoticeTimer || !phoneNotices.size) return;
   const [key, show] = phoneNotices.entries().next().value;
   phoneNotices.delete(key);
   show();
@@ -34,7 +35,8 @@ function toast(msg, icon = '✅', ok = true, urgent = false) {
   }
   const DANGER = new RegExp(['หมาป่า', 'ซอมบี้', 'อันตราย', 'ระวัง', 'หนีให้รอด', 'ถูกปล้น', 'โดนจับ', 'werewolf', 'zombie', 'danger', 'careful', 'robbed', 'arrested'].join('|'), 'i');   // danger lines get the red trim
   const routine = ok && !urgent && !DANGER.test(msg);
-  if (phoneOrigin && routine) {
+  const reward = msg.includes('🎁') || msg.includes('ปลดล็อกความสำเร็จ') || /achievement unlocked/i.test(msg);
+  if (routine && (phoneOrigin || (reward && browsingPanel()))) {
     recentToasts.delete(key);
     return deferPhoneNotice(key, () => toast(msg, icon));
   }
@@ -44,6 +46,7 @@ function toast(msg, icon = '✅', ok = true, urgent = false) {
   d.className = 'notice' + (ok ? (DANGER.test(msg) ? ' warn' : '') : ' bad'); d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
   d.style.animationDuration = `.25s, ${life}ms`;
   if (routine) d.classList.add('routine');
+  if (routine && reward) d.classList.add('queuedReward');
   box.prepend(d); while (box.children.length > 2) box.lastChild.remove();
   setTimeout(() => d.remove(), life);
 }
