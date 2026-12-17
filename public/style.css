@@ -5690,3 +5690,5 @@ html body.nlt:not(.x) #mapView#mapView #mapX#mapX{background:none!important;bord
 html body.nlt:not(.x) #mapView#mapView #mapX#mapX::before{content:'✕'!important;color:#3a2614!important;font:900 24px/1 system-ui,sans-serif!important;text-shadow:0 1px 0 rgba(255,240,210,.7)!important}
 html body.nlt:not(.x) #mapView#mapView #mapX#mapX:active{transform:translateY(-50%) scale(.88)}
 body:has(#mapView:not(.hidden)) #eyeBtn{display:none!important}   /* the eye button sat on the big map */
+/* 🆘 ปุ่ม "เข้าไม่ได้ / ลืม PIN" ให้อ่านออกเหมือนปุ่ม English: ตัวหนังสือน้ำตาลเข้มบนพื้นครีม */
+html body #lgTop #lhBtn,html body #lgTop #langBtn{color:#5a3620!important;text-shadow:none!important;opacity:1!important;-webkit-text-fill-color:#5a3620!important}
