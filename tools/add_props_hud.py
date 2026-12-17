@@ -55,9 +55,24 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'IF': ['x_hood', 'x_oven', 'x_souppot', 'x_prep', 'x_sink', 'x_breadrack', 'x_tray', 'x_freezer', 'x_ice', 'x_ext', 'x_dishrack', ''],
         'IG': ['x_medcab', 'x_medfridge', 'x_waitseats', 'x_wheelchair2', 'x_iv', 'x_monitor', 'x_stretcher', 'x_xray', 'x_clock', 'x_shelf_s', 'x_board', 'x_tdesk'],
         'IH': ['x_globe', 'x_cubby', 'x_locker', 'x_pdesk', 'x_radio', 'x_cuffs', 'x_alarm', 'x_metaldoor', 'x_cones', 'x_barricade'],
+        'JA': ['mh_portrait', 'mh_map', 'mh_clock', 'mh_podium', 'mh_flag', 'mh_chair', 'mh_desk', 'mh_shelf', 'mh_safe', 'mh_reception', 'mh_sofa', 'mh_tea'],
+        'JB': ['mh_meet', 'mh_carpet', 'mh_pillar', 'mh_box', 'mh_palm', 'mh_lamp', 'gr_spray', 'gr_tires', 'gr_neon', 'gr_chest', 'gr_compressor', 'gr_lift'],
+        'JC': ['gr_bench', 'gr_buckets', 'x_treadmill', 'x_ebike', 'x_wbench', 'x_yoga', 'cl_mail', 'cl_counter', 'cl_board', 'cl_elev', 'cl_parcel', 'cl_gate'],
+        'JD': ['cs_rug_loft', 'cl_sofa', 'cl_table', 'cl_lamp', 'cl_plant', 'cl_water', 'cu_bathdoor', 'cu_kitchen', 'cu_fridge', 'cu_ac', 'cu_window', 'cu_balcony'],
+        'JE': ['cu_wardrobe', 'cs_rug_min', 'cs_sofa_min', 'cs_bed_min', 'cu_desk', 'cu_tv', 'cu_dining', 'cu_shoes', 'i_rice_sack', 'i_poster', 'i_clock', 'i_hanging'],
+        'JF': ['i_calendar', 'c_cashier', 'c_hotdog', 'c_coffee', 'c_fridge', 'c_icebox', 'c_chips', 'c_noodles', 'c_bread', 'c_cans', 'c_atm', 'c_umbrella'],
+        'JG': ['c_rug1', 'c_clock', 'c_cctv', 'c_deli', 'c_toiletry', 'c_freezer', 'c_fruit', 'c_cart', 'c_water', 'c_rug2', 'c_lottery', 'c_safe'],
+        'JH': ['c_giftcards', 'c_shelfred', 'c_hotdog2', 'c_icecream', 'c_stool', 'c_fan', 'c_cups', 'c_bags', 'c_boxes', 'c_mop', 'c_bin', 'c_notice'],
+        'JI': ['x_flowerfridge', 'x_flowers', 'x_vases', 'x_ferns', 'flowerbed2', 'x_tree', 'x_hosereel', 'x_barstool', 'x_dryer', 'ad_claw', 'ad_counter', 'ad_token'],
+        'JJ': ['ad_race', 'ad_hoop', 'ad_dance', 'ad_pinball', 'ad_mole', 'ad_hockey', 'ad_ballpit', 'ad_slide', 'ad_mat', 'ad_blocks', 'ad_cannon', 'ad_bench'],
+        'JK': ['l_ladder', 'l_catalog', 'l_board', 'l_safe', 'x_bookshelf', 'l_rug', 'l_typedesk', 'l_case', 'l_news', 'x_alamp', 'l_books', 'l_gramo'],
+        'JL': ['br_neon', 'br_shelf', 'br_counter', 'br_fridge', 'br_tap', 'br_dart', 'br_stool', 'br_stage', 'br_speaker', 'br_mic', 'br_table', 'br_pool'],
+        'JM': ['br_sofa', 'br_lamp', 'br_barrel', 'bk_sign', 'bk_breadrack', 'bk_oven', 'bk_counter', 'bk_cakecase', 'bk_fridge', 'bk_table', 'bk_display', 'bk_display2'],
+        'JN': ['bk_plant', 'bk_menu', 'cz_sign', 'cz_cashier', 'cz_slot1', 'cz_slot3', 'cz_slot2', 'cz_bar', 'cz_carpet', 'cz_roulette', 'cz_bj', 'cz_hilo'],
+        'JO': ['cz_poker', 'cz_palm', 'cz_armchair', 'cz_chips'],   # 🏢 interiors set 2: tools/sheets/interior_prompts_rustic2.md
         'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
-ROWS = {'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
+ROWS = {'JO': 1, 'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
 COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
 GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'w_krathong', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
