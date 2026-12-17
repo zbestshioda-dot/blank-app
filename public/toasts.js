@@ -21,7 +21,7 @@ function toast(msg, icon = '✅', ok = true) {
   const box = $('#notices'), d = document.createElement('div'), life = Math.min(7000, 3200 + msg.length * 45);
   placeNotices();
   toast.busyUntil = performance.now() + Math.min(life, 2400);
-  d.className = 'notice' + (ok ? '' : ' bad'); d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
+  d.className = 'notice' + (ok ? (/หมาป่า|ซอมบี้|อันตราย|ระวัง|หนีให้รอด|ถูกปล้น|โดนจับ/.test(msg) ? ' warn' : '') : ' bad');   // danger lines get the red trim d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
   d.style.animationDuration = `.25s, ${life}ms`;
   box.prepend(d); while (box.children.length > 2) box.lastChild.remove();
   setTimeout(() => d.remove(), life);
