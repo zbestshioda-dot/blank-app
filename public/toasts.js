@@ -18,10 +18,11 @@ function toast(msg, icon = '✅', ok = true) {
     if (!toast.drainT) toast.drainT = setTimeout(toastDrain, toast.busyUntil - performance.now() + 50);
     return;
   }
+  const DANGER = new RegExp(['หมาป่า', 'ซอมบี้', 'อันตราย', 'ระวัง', 'หนีให้รอด', 'ถูกปล้น', 'โดนจับ', 'werewolf', 'zombie', 'danger', 'careful', 'robbed', 'arrested'].join('|'), 'i');   // danger lines get the red trim
   const box = $('#notices'), d = document.createElement('div'), life = Math.min(7000, 3200 + msg.length * 45);
   placeNotices();
   toast.busyUntil = performance.now() + Math.min(life, 2400);
-  d.className = 'notice' + (ok ? (/หมาป่า|ซอมบี้|อันตราย|ระวัง|หนีให้รอด|ถูกปล้น|โดนจับ/.test(msg) ? ' warn' : '') : ' bad');   // danger lines get the red trim d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
+  d.className = 'notice' + (ok ? (DANGER.test(msg) ? ' warn' : '') : ' bad'); d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
   d.style.animationDuration = `.25s, ${life}ms`;
   box.prepend(d); while (box.children.length > 2) box.lastChild.remove();
   setTimeout(() => d.remove(), life);
