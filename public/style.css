@@ -4925,3 +4925,27 @@ html body.nlt:not(.farm,.hw,.royal) > .bagTip{
   & .bdHead{display:flex;align-items:center;gap:8px}
   & .bdHead small{display:block;color:var(--nl-cream2)}
 }
+/* 🏆 rank panel: podium 2-1-3 + list */
+.rkTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0 10px}
+.rkTabs button{margin:0;padding:7px 2px;font-size:13px}
+.rkPodium{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end;margin:4px 0 10px}
+.rkPod{display:flex;flex-direction:column;align-items:center;min-width:0}
+.rkMed{font-size:34px;line-height:1;margin-bottom:-6px;z-index:1;filter:drop-shadow(0 2px 2px #0005)}
+.rkPod.p1 .rkMed{font-size:44px}
+.rkCard{width:100%;box-sizing:border-box;background:#f6e8c8;border:2px solid #b38955;border-radius:12px 12px 0 0;padding:10px 4px 6px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.rkPod.p1 .rkCard{background:#fff1c4;border-color:#d9a93a;padding-top:14px}
+.rkCard b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkCard small{font-size:11px;color:#6b4e33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkCard em,.rkRow em{font-style:normal;font-weight:700;color:var(--acc);font-size:13px}
+.rkTi{color:var(--acc)!important}
+.rkStep{width:100%;text-align:center;font-weight:800;font-size:18px;color:#3b2a1a;border-radius:0 0 8px 8px;padding:3px 0;background:#c9c3b8}
+.rkPod.p1 .rkStep{background:#e8c45a;padding:9px 0}
+.rkPod.p3 .rkStep{background:#d49a6a}
+.rkList{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.rkRow{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;background:#f6e8c8;border:1px solid #c9a46e;border-radius:10px;padding:6px 10px}
+.rkRow div{display:flex;flex-direction:column;min-width:0}
+.rkRow small{font-size:11px;color:#6b4e33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkN{font-weight:800;font-size:16px;text-align:center;color:#6b4e33}
+.rkOn{color:#3fb54f;font-size:10px}
+.rkCh{width:54px;height:72px;margin:-4px auto 2px;image-rendering:pixelated}
+.rkPod.p1 .rkCh{width:66px;height:88px}

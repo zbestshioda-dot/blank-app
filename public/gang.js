@@ -1067,14 +1067,22 @@ function renderPanel(p) {
     }
     case 'phone': return phonePanel(p);
     case 'rank': {
-      const rows = (wd?.lb || []).map((r, i) => itemRowRaw(['🥇', '🥈', '🥉'][i] || `${i + 1}.`, `${esc(r.name)} <span class="tag">${CAREER_ICON(r.c)}</span>${r.on ? ' 🟢' : ''}${r.ti ? ` <small style="display:inline;color:var(--acc)">«${esc(r.ti)}»</small>` : ''}`, '', `<b>${money(r.w)}</b>`)).join('');
       const R = G.rich || [], n0 = Date.now() + clockOff, d0 = new Date(n0 + 7 * 3600e3), end = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - 7 * 3600e3 + (7 - (d0.getUTCDay() + 6) % 7) * 864e5;   // next Monday 00:00 (Thai time)
       const left = Math.max(0, end - n0), dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 3600e3);
+      const rt = p.rt || 'rich', T = (k, l, set) => B(l, { fn: 'open', kind: 'rank', set: { rt: k } }, rt === k ? 'primary' : '');
+      const tabs = `<div class="rkTabs">${T('rich', '💰 เศรษฐี')}${T('lv', '⭐ เลเวลงาน')}${T('job', '💼 แยกอาชีพ')}${B('🏴 แก๊ง', { fn: 'openGang' })}</div>`;
+      const job = r => r.c && G.careers[r.c] ? `${CAREER_ICON(r.c)} ${esc(G.careers[r.c].name || r.c)}` : 'ว่างงาน';
+      const gang = r => r.g ? `<span style="color:${esc(r.g.col || '')}">${esc(r.g.i || '🏴')}</span> ${esc(r.g.n)}` : '<i>ไม่มีแก๊ง</i>';
+      const val = r => rt === 'rich' ? money(r.w) : `Lv ${r.lv}`;
+      const nm = r => `${esc(r.name)}${r.on ? ' <span class="rkOn">●</span>' : ''}`;
+      const pod = L => { if (!L.length) return '<div class="sub">ยังไม่มีข้อมูล</div>';
+        const card = (r, i) => r ? `<div class="rkPod p${i + 1}"><div class="rkMed">${['🥇', '🥈', '🥉'][i]}</div><div class="rkCard">${r.ch ? `<canvas class="rkCh" data-rkch="${esc(JSON.stringify(r.ch))}" width="72" height="96"></canvas>` : ''}<b>${nm(r)}</b><small>${job(r)}</small><small>${gang(r)}</small>${r.ti ? `<small class="rkTi">«${esc(r.ti)}»</small>` : ''}<em>${val(r)}</em></div><div class="rkStep">${i + 1}</div></div>` : '<div class="rkPod"></div>';
+        return `<div class="rkPodium">${card(L[1], 1)}${card(L[0], 0)}${card(L[2], 2)}</div><div class="rkList">${L.slice(3).map((r, i) => `<div class="rkRow"><span class="rkN">${i + 4}</span><div><b>${nm(r)}</b><small>${job(r)} · ${gang(r)}</small></div><em>${val(r)}</em></div>`).join('')}</div>`; };
+      if (rt === 'job') { const C = wd?.lbc || {};
+        return `<h2>🏆 อันดับ</h2>${tabs}<div class="sub">3 อันดับแรกของแต่ละอาชีพ · ดูจากเลเวลงาน</div>${Object.keys(G.careers).filter(c => C[c]?.length).map(c => `<div class="secT">${CAREER_ICON(c)} ${esc(G.careers[c].name || c)}</div><div class="rkList">${C[c].map((r, i) => `<div class="rkRow"><span class="rkN">${['🥇', '🥈', '🥉'][i]}</span><div><b>${nm(r)}</b><small>${gang(r)}</small></div><em>Lv ${r.lv}</em></div>`).join('')}</div>`).join('') || '<div class="sub">ยังไม่มีข้อมูล</div>'}`; }
+      if (rt === 'lv') return `<h2>🏆 อันดับ</h2>${tabs}<div class="sub">เลเวลงานอาชีพปัจจุบันสูงสุดของเมือง · ไม่รวมแอดมิน · อัปเดตทุก 15 วินาที</div>${pod(wd?.lbl || [])}`;
       const prize = R.length ? `<div class="jobbox">🎁 <b>รางวัลประจำสัปดาห์</b> (แจกทุกวันจันทร์ 00:00 ทางจดหมาย ✉️ · อีก ${dd ? dd + ' วัน ' : ''}${hh} ชม.)<br>🥇 💎${R[0]} + ฉายา 💰 เศรษฐีอันดับ 1 ของเมือง 7 วัน · 🥈 💎${R[1]} · 🥉 💎${R[2]} · อันดับ 4–${R.length} 💎${R[3]}</div>` : '';
-      const tabs = `<div class="tabs">${B('💰 เศรษฐี', { fn: 'open', kind: 'rank' }, p.rt ? '' : 'primary')}${B('💼 อาชีพ', { fn: 'open', kind: 'rank', set: { rt: 'job' } }, p.rt ? 'primary' : '')}</div>`;
-      if (p.rt === 'job') { const C = wd?.lbc || {};
-        return `<h2>🏆 อันดับอาชีพ</h2>${tabs}<div class="sub">3 อันดับแรกของแต่ละอาชีพ · ดูจากเลเวลงาน</div>${Object.keys(G.careers).filter(c => C[c]?.length).map(c => `<div class="secT">${CAREER_ICON(c)} ${esc(G.careers[c].name || c)}</div><div class="list">${C[c].map((r, i) => itemRowRaw(['🥇', '🥈', '🥉'][i], `${esc(r.name)}${r.on ? ' 🟢' : ''}`, '', `<b>Lv.${r.lv}</b>`)).join('')}</div>`).join('') || '<div class="sub">ยังไม่มีข้อมูล</div>'}`; }
-      return `<h2>🏆 อันดับเศรษฐี</h2>${tabs}${prize}<div class="sub">นับเงินสด + เงินฝาก + ทรัพย์สิน · วัดอันดับตอนแจกรางวัล</div><div class="list">${rows}</div>`;
+      return `<h2>🏆 อันดับ</h2>${tabs}${pod(wd?.lb || [])}${prize}<div class="sub">นับเงินสด + เงินฝาก + ทรัพย์สิน · วัดอันดับตอนแจกรางวัล</div>`;
     }
     case 'chat':
       return `<h2>💬 แชท</h2><div class="tabs">${B('💬 รวม', { fn: 'chatTab', tab: 'all' }, chatTab === 'all' ? 'primary' : '')}${B('🌐 แชทโลก', { fn: 'chatTab', tab: 'world' }, chatTab === 'world' ? 'primary' : '')}${B('👥 คนใกล้ๆ', { fn: 'chatTab', tab: 'near' }, chatTab === 'near' ? 'primary' : '')}</div>

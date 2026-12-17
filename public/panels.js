@@ -259,6 +259,12 @@ function bindPanel(root) {
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
   root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
   root.querySelectorAll('[data-of]').forEach(drawOfCv);
+  root.querySelectorAll('[data-rkch]').forEach(c => whenChars(function draw() {   // 🏆 podium: a top player's own look
+    let p; try { p = JSON.parse(c.dataset.rkch); } catch { return; }
+    const sh = OUTFIT_SHEET[p.of], fs = sh && p.g === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
+    if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: p.g, lk: p.lk || {}, of: p.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
+  }));
   root.querySelectorAll('canvas[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
   root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character
   const ms = root.querySelector('#mSearch'); if (ms) ms.oninput = () => { panel.q = ms.value; refreshPanel(true); }; const mq = root.querySelector('#mqIn'); if (mq) mq.oninput = () => { panel.mq = mq.value; refreshPanel(true); };

@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-17rankpod', d: '17 ธ.ค.', items: ['🏆 หน้าอันดับใหม่: แท่นโพเดียม 🥇🥈🥉 โชว์ชื่อ อาชีพ แก๊ง', '⭐ แท็บใหม่ อันดับเลเวลงานสูงสุดของเมือง', '💼 แยกอาชีพ / 🏴 แก๊ง กดดูได้จากหน้าเดียวกัน'] },
   { v: '2026-12-14bagdetail', d: '14 ธ.ค.', items: ['🎒 ปรับรายละเอียดไอเทมและปุ่มในกระเป๋า ล็อกของแล้วหน้าต่างยืนยันทิ้งของชิ้นนั้นจะปิดทันที'] },
   { v: '2026-12-14bagrows', d: '14 ธ.ค.', items: ['🎒 แก้ช่องไอเทมซ้อนกันเมื่อมีของในกระเป๋าหลายแถว'] },
   { v: '2026-12-14bagwood', d: '14 ธ.ค.', items: ['🎒 กระเป๋าโฉมใหม่ กรอบไม้ 5 ช่องต่อแถว ปุ่มค้นหาและเรียงของแตะง่ายขึ้น'] },
