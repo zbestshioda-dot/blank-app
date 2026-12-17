@@ -39,17 +39,23 @@ function textBox(t, font = ctx.font) {
   b = x0 < 0 ? { dx: 0, w: est } : { dx: W / 2 - (x0 + x1 + 1) / 2, w: x1 - x0 + 1 };
   if (TBOX.size > 2000) TBOX.clear(); TBOX.set(k, b); return b;
 }
+const SIGNB = Object.assign(new Image(), { src: 'assets/ui/signboard.webp?v=1' });   // 🪵 building name board (user art 17 Dec): ends kept, middle stretched to the name
+SIGNB.onload = () => signCache.clear();
 function sign(text, x, y, o = {}) {
-  const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 1.95 : 1.55);
-  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${o.hang ? 'H' : ''}|${DPR}`;
+  const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 2.25 : 1.55), capW = o.hang ? h * .55 : 0;
+  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${o.hang ? 'H' + (SIGNB.naturalWidth ? 'i' : '') : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
     const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
-    const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9;
+    const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9 + capW * .9;
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
     const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
     g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (o.hang) {   // 🪵 wooden board like a shop sign: notched corners, wood grain, brass-tan rim, no chains (user ref 17 Dec)
+    if (o.hang && SIGNB.naturalWidth) {   // 🪵 the painted board, 3 slices: left end · stretched middle · right end
+      const iw = SIGNB.naturalWidth, ih = SIGNB.naturalHeight, ic = ih * .55, cw = Math.min(capW, w / 2);
+      g.drawImage(SIGNB, 0, 0, ic, ih, -w / 2, -h / 2, cw, h); g.drawImage(SIGNB, ic, 0, iw - ic * 2, ih, -w / 2 + cw, -h / 2, w - cw * 2, h); g.drawImage(SIGNB, iw - ic, 0, ic, ih, w / 2 - cw, -h / 2, cw, h);
+      if (o.bg) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = o.bg; g.globalAlpha = .45; g.fillRect(-w / 2, -h / 2, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    } else if (o.hang) {   // 🪵 wooden board like a shop sign: notched corners, wood grain, brass-tan rim, no chains (user ref 17 Dec)
       const W2 = w / 2, H2 = h / 2, n = h * .2, path = (i) => { const x0 = -W2 + i, x1 = W2 - i, y0 = -H2 + i, y1 = H2 - i, m = Math.max(1, n - i * .6);
         g.beginPath(); g.moveTo(x0 + m, y0); g.lineTo(x1 - m, y0); g.arc(x1, y0, m, Math.PI, Math.PI / 2, true); g.lineTo(x1, y1 - m); g.arc(x1, y1, m, -Math.PI / 2, Math.PI, true);
         g.lineTo(x0 + m, y1); g.arc(x0, y1, m, 0, -Math.PI / 2, true); g.lineTo(x0, y0 + m); g.arc(x0, y0, m, Math.PI / 2, 0, true); g.closePath(); };
@@ -66,7 +72,7 @@ function sign(text, x, y, o = {}) {
     }
     g.fillStyle = o.color || '#FAF3E6';
     if (o.hang) { g.shadowColor = 'rgba(30,15,5,.85)'; g.shadowOffsetY = 1.2; g.shadowBlur = 1.5; }
-    let x = -w / 2 + fs * .45;   // each part centred in its own measured slot
+    let x = -w / 2 + fs * .45 + capW * .45;   // each part centred in its own measured slot
     parts.forEach((t, i) => { g.fillStyle = o.color || '#FAF3E6'; g.fillText(t, x + bx[i].w / 2 + bx[i].dx, fs * .04); x += bx[i].w; if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } });
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
     signCache.set(key, c);
