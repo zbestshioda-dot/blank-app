@@ -16201,3 +16201,4 @@ Object.assign(window.LT_EN, {   // 📸 photographer: viewfinder, album, hire
   "{} ไม่สะดวกรับงานถ่ายรูปตอนนี้": "{0} can't take a photo right now", "{} อยากถ่ายให้ แต่อยู่ไกลเกินไป เดินไปใกล้ๆ แล้วจ้างใหม่": "{0} wants to, but you're too far: walk closer and hire again",
   "📷 {} ไม่ได้ถ่าย คืนเงิน {} แล้ว": "📷 {0} didn't shoot, refunded {1}", "📸 {} รับงานแล้ว กำลังถ่ายรูปให้คุณ... ยิ้ม!": "📸 {0} accepted, taking your photo... smile!", "ถ่ายรูป {}": "Photo of {0}",
 });
+Object.assign(window.LT_EN, { "แล็ปท็อปทำงาน": "Work Laptop", "ชิ้นส่วนแล็ปท็อปทำงาน (เทา)": "Work Laptop Part (Gray)", "ชิ้นส่วนแล็ปท็อปทำงาน (เหลือง)": "Work Laptop Part (Yellow)", "ชิ้นส่วนแล็ปท็อปทำงาน (ม่วง)": "Work Laptop Part (Purple)", "ชิ้นส่วนแล็ปท็อปทำงาน (แดง)": "Work Laptop Part (Red)" });
