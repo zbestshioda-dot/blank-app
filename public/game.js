@@ -131,7 +131,7 @@ const LD = { on: false, t0: 0, shown: 0, tip: 0 };
 const LD_TIPS = ['มือใหม่ซื้อเบ็ดกับน้าเล็กไปตกปลาขาย หาเงินง่ายที่สุด', 'วัดอยู่บนสนามหญ้าใต้บ่อน้ำกลางเมือง ไหว้พระได้พรรายได้ +5%', 'สวนสนุกเล่นเครื่องเล่นแล้วพลังงานกับความสุขเพิ่ม', 'ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้', 'ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน', 'เครื่องร้อน? เปิดโหมดประหยัดแบตที่ ⚙️ ตั้งค่า', 'กดค้างปุ่มใช้งาน = วิ่ง'];
 function loadScr(on) {
   const el = $('#loadScr'); if (!el) return;
-  if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); $('#ldTip').textContent = LD_TIPS[Math.floor(Math.random() * LD_TIPS.length)]; loadTick(); }
+  if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); $('#ldTip').textContent = eerTip(LD_TIPS); loadTick(); }
   else if (LD.on) { LD.on = false; el.classList.add('out'); setTimeout(() => { if (!LD.on) el.classList.add('hidden'); }, 380); }
 }
 { let n = 0; const fx = $('.ldFx'), sc = $('#ldScore'), rd = $('#ldRider');   // tap the floating balloons (and honk the rider) while waiting
@@ -242,6 +242,7 @@ const AV = 'v92';   // atlas version: bump after any atlas rebuild (the texture 
 //#part jobgames.js
 //#part officegames.js
 //#part farmhud.js
+//#part eerie.js
 window.__ltCu = { send: o => send(o), cu: () => CU, me: () => me, pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
 window.__lt = { rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');

@@ -96,6 +96,7 @@ function dialog(opts) {
     opts = { ...opts, lines: opts.lines.map(unmood) };
     if (k && aniCell(k, 'n') !== undefined) { let cur = 'n'; opts.faces = moods.map(m => 'an:' + k + ':' + (cur = m || cur)); opts.face = opts.faces[0]; }
   }
+  opts = eerDlg(opts);   // 🌙 eerie.js
   dlgQ = { ...opts, i: 0, shown: 0, t0: performance.now() };
   dlgScene(opts.bg);
   let d = $('#dlg');
@@ -143,7 +144,7 @@ function dlgRender() {
   if (TTS_ON && FX.opts.voice && FX.opts.sfx && dlgQ.said !== dlgQ.i && line.trim()) { dlgQ.said = dlgQ.i; dlgSay(1); }   // 🔊 each new line speaks by itself (⚙️ can turn it off)
   const fc = dlgQ.faces?.[dlgQ.i];   // a different expression for this line
   if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); } else if (old) old.outerHTML = dlgFace(fc); }
-  d.querySelector('.dlgText').textContent = line.slice(0, Math.floor(dlgQ.shown));
+  d.querySelector('.dlgText').textContent = eerDlgText(line.slice(0, Math.floor(dlgQ.shown)));
   d.querySelector('.dlgNext').style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
   const ch = d.querySelector('.dlgCh');
   if (done && last && dlgQ.menu && !ch.dataset.on) {   // the menu waits for one more tap after the last line: the talk reads as a clean text box first

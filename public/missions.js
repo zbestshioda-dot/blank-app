@@ -273,6 +273,7 @@ function stepPets(dt) {
       q = { id: p.pt, owner: p.id, x: p.rx - .7, y: p.ry + .1, trail: [head], area, view: 'down', flip: false, phase: 0, moving: false, hop: 0, big: 1, hopDur: 420, idleAt: now0 + 2500 };
       PETST.set(p.id, q); petPlay(q, false); q.big = 1.5; if (p.id === myId) FX.play('pet', [PET_VOICE[q.id] || 'squeak', .8]); if (vis0(q)) { FX.burst(q.x, q.y - .4, '#ffe27a', 10); FX.play('pop'); }
     }
+    if (eerPet(q, now0)) { q.moving = false; continue; }   // 🌙 eerie.js: staring at nothing
     if (petOnBike(p)) { q.x = p.rx - .6; q.y = p.ry + .1; q.trail = [head]; q.area = area; q.moving = false; continue; }   // riding on the bike: it hops off beside you
     const last = q.trail[q.trail.length - 1];
     const wet = nearPoolW(p.rx, p.ry);                               // owner in the park pool: the pet waits on the deck, never jumps in

@@ -414,6 +414,7 @@ function drawMini() {
     g.fillStyle = p.adm ? `hsl(${(performance.now() / 8) % 360},90%,55%)` : COLORS[Math.abs(p.id * 7 + (p.av || 0)) % COLORS.length]; g.fillRect(mx - s / 2, my - s / 2, s, s);
   }
   misMini(g, A, mapId);
+  eerMini(g, A, mapId);   // 🌙 eerie.js
   if (ZN.ph === 'on' && ZN.me === 'alive' && mapId === 'town') {   // 🧟 zombie night: the minimap goes dark, only a small circle around you is lit
     const q = outPos(m.rx, m.ry), mx = (q.x - A.x) * 2, my = (q.y - A.y) * 2, d = g.createRadialGradient(mx, my, 10, mx, my, 34);
     d.addColorStop(0, 'rgba(0,8,2,0)'); d.addColorStop(1, 'rgba(0,8,2,.93)'); g.fillStyle = d; g.fillRect(-2000, -2000, 6000, 6000);

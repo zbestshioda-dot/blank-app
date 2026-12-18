@@ -125,7 +125,7 @@ function handle(m) {
       if (parts.length) {
         const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
         const btns = m.ripe > 0 ? [['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
-        popup(`🌅 <b>ยินดีต้อนรับกลับมา!</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000);
+        popup(`🌅 <b>${esc(eerWelcome(m.offMin))}</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000);
       }
       break;
     }
@@ -226,6 +226,7 @@ function handle(m) {
     case 'tchat': tradeChat.push(m); if (tradeChat.length > 30) tradeChat.shift(); paintTradeChat(); if (!m.mine) FX.play('pop'); break;
     case 'chat': {
       if (blkd(m)) break;
+      m = eerChat(m);   // 🌙 eerie.js
       chatLog.push(m); if (chatLog.length > 60) chatLog.shift();
       paintChatBox(m);
       const s = P.get(m.id); if (s && !m.sys && !m.g) {   // world chat floats over the head too

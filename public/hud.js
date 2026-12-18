@@ -3,7 +3,7 @@
 // ------------------------------------------------------------------ HUD
 function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
-  $('#cTime').textContent = hhmm(h);
+  $('#cTime').textContent = eerClock(h);
   if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
   { const w = $('#cWx'), k = wd?.ev?.id === 'rain' ? 'rain' : h >= 19 || h < 6 ? 'moon' : 'sun'; w.textContent = { rain: '🌧️', moon: '🌙' }[k] || (h < 8 || h >= 17 ? '⛅' : '☀️'); w.dataset.w = k; }
 }

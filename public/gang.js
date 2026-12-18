@@ -1312,7 +1312,7 @@ function renderPanel(p) {
         <div class="sub">ล้างเงิน ของ บ้าน สวน งาน วุฒิ และความสำเร็จทั้งหมด เริ่มใหม่ที่จัตุรัส (ID, PIN, ชื่อ, เบอร์โทร และรายชื่อเพื่อนยังอยู่)</div>
         <div class="grid2"><input id="resetPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN ของคุณ"><input id="resetOk" placeholder='พิมพ์ "รีเซ็ต"'></div>
         ${B('♻️ รีเซ็ตตัวละคร', { fn: 'reset' }, 'warn big')}</details>
-        ${B('🚪 ออกจากระบบ', { fn: 'logout' }, 'spill wide')}</div></div>`;
+        ${B(eerLogout(), { fn: 'logout' }, 'spill wide')}</div></div>`;
     }
   }
   return '';
