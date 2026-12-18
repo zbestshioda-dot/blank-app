@@ -1,5 +1,5 @@
 'use strict';
-// 🥚 hidden Easter eggs (18 discoverable secrets: secret numbers, chat phrases, weather/time, funny moments, viral mysteries)
+// 🥚 hidden Easter eggs (19 discoverable secrets: secret numbers, chat phrases, weather/time, funny moments, viral mysteries)
 // Pure helpers so eggs.test.js can test every rule without booting the server.
 const HOOD_LINES = [
   '«ท่อน 1/5» "คืนนั้นบนรถสาย 99... ไม่ได้มีผู้โดยสารแค่ 13 คน"',
@@ -21,6 +21,7 @@ const DEFS = {
   chat_hbd:     { ic: '🎂', title: 'คำอวยพรที่จำไม่ลืม',       gems: 5,  joy: 12, text: '{npc}ยิ้มกว้างจนตาหยี! "ขอบคุณที่จำวันเกิดได้นะ!" (สนิทกันมากขึ้น!)' },
   lake_watch:   { ic: '⌚', title: 'นาฬิกาหยุดตอน 03:37',      gems: 8,  joy: 10, text: 'เบ็ดของคุณเกี่ยวนำนาฬิกาข้อมือเก่าขึ้นมาจากก้นทะเลสาบ เข็มหยุดค้างที่ 03:37 พอดี...' },
   wish_rain:    { ic: '🌧️', title: 'เหรียญเปียกฝนนำโชค',       gems: 5,  joy: 15, text: 'หยดฝนกระทบเหรียญกลางอากาศเป็นประกาย น้ำพุรับคำขอพรของคุณเป็นพิเศษ!' },
+  free_soul:    { ic: '🎣', title: 'อิสระเหนือระบบ',          gems: 5,  joy: 12, text: 'ไม่สมัครงานเลยครบ 7 วัน แต่ยังอยู่รอดได้สบาย ๆ พี่โจ้เดินมาแซว: "ใช้ชีวิตคุ้มกว่าผมอีกนะเนี่ย"' },
   zero_cash:    { ic: '💸', title: 'ผู้รอดชีวิตแห่ง Lifetown', gems: 5,  joy: 10, cash: 100, text: 'เงินเหลือ 0 LC เป๊ะ! ป้าสมใจแอบยัดเงินใส่กระเป๋าให้ 100 LC "อย่าเพิ่งท้อนะลูก!"' },
   fish_unlucky: { ic: '🥫', title: 'นักสู้แห่งท้องทะเล',       gems: 3,  joy: 10, text: 'ดวงกุดติดกัน 5 รอบแต่ยังไม่ยอมแพ้! น้าเล็กปรบมือให้กำลังใจจากฝั่ง' },
   wish_10:      { ic: '⛲', title: 'ขอพรจนเทวดาเหนื่อย',       gems: 3,  joy: 10, text: 'โยนเหรียญครบโควตาของวันนี้แล้ว! "ขอเยอะขนาดนี้ เดี๋ยวเทวดาทำไม่ทันนะ!"' },
@@ -113,6 +114,7 @@ const BOOK = [
   { id: 'chat_hbd', icon: '🎂', title: 'อวยพรวันเกิดชาวเมือง', hint: 'พิมพ์สุขสันต์วันเกิดให้ชาวเมืองในวันเกิดของเขา' },
   { id: 'lake_watch', icon: '🌊', title: 'ทะเลสาบตี 03:37', hint: 'ยืนริมทะเลสาบตอนเวลา 03:37 น.' },
   { id: 'wish_rain', icon: '☔', title: 'คำอธิษฐานกลางสายฝน', hint: 'โยนเหรียญอธิษฐานที่น้ำพุตอนฝนตก' },
+  { id: 'free_soul', icon: '🎣', title: 'ว่างงานแต่ไม่ว่างใจ', hint: 'ใช้ชีวิตไม่สมัครงานเลย 7 วันในเกม' },
   { id: 'zero_cash', icon: '🪙', title: 'กระเป๋าว่างเปล่า 0 LC', hint: 'ถือเงินสดเหลือ 0 LC พอดีเป๊ะ' },
   { id: 'fish_unlucky', icon: '👢', title: 'นักตกขยะมืออาชีพ', hint: 'ตกได้ของขยะติดกันหลายครั้ง' },
   { id: 'wish_10', icon: '⛲', title: 'ศรัทธาแห่งน้ำพุ', hint: 'โยนเหรียญอธิษฐานที่น้ำพุครบ 10 ครั้ง' },

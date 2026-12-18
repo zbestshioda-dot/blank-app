@@ -4,8 +4,8 @@ const EG = require('./eggs');
 
 const T = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { console.log('FAIL', name, '\n', e.message); process.exitCode = 1; } };
 
-T('has 18 Easter eggs and 5 hood clues', () => {
-  assert.equal(EG.TOTAL, 18);
+T('has 19 Easter eggs and 5 hood clues', () => {
+  assert.equal(EG.TOTAL, 19);
   assert.equal(EG.HOOD_LINES.length, 5);
 });
 

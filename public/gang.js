@@ -188,7 +188,7 @@ function gangPanel(p) {
     body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
       if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
       if (g.role === 'boss' && m.r !== 'boss') act.push(B(m.r === 'vice' ? 'ปลดรอง' : '⭐ ตั้งรอง', { fn: 'gang', op: 'vice', l: m.l }), B('👑 ส่งต่อหัวหน้า', { fn: 'gang', op: 'boss', l: m.l }));
-      return `<div class="item"><div class="nm">${m.on ? '🟢' : '⚪'} ${esc(m.n)}<small>${RL[m.r]} · สัปดาห์นี้ ${m.p.toLocaleString()} แต้ม${m.dn ? ` · 💰 บริจาค ${m.dn.toLocaleString()} LC` : ''} · ${m.on ? '<b style="color:var(--good)">ออนไลน์อยู่</b>' : agoTxt(m.ago, m.agd)}</small></div>${act.length ? `<div class="grid2">${act.join('')}</div>` : ''}</div>`; }).join('');
+      return `<div class="item"><div class="nm">${m.on ? '🟢' : '⚪'} ${esc(m.n)}<small>${RL[m.r]} · สัปดาห์นี้ ${m.p.toLocaleString()} แต้ม${m.dn ? ` · 💰 บริจาค ${m.dn.toLocaleString()} LC` : ''} · ${m.on ? '<b style="color:var(--good)">ออนไลน์อยู่</b>' : agoTxt(m.ago, m.agd)}</small></div>${act.length ? `<div class="grid2">${act.join('')}</div>` : ''}</div>`; }).join('') + eerGangGhost();
   } else if (gt === 'req') {
     body = g.req.length ? g.req.map(r => `<div class="item"><div class="nm">📨 ${esc(r.n)}<small>ขอเข้าแก๊ง</small></div><div class="grid2">${B('✅ รับ', { fn: 'gang', op: 'accept', l: r.l }, 'good')}${B('ปฏิเสธ', { fn: 'gang', op: 'deny', l: r.l })}</div></div>`).join('') : '<div class="sub">ยังไม่มีคนขอเข้า</div>';
   } else {
@@ -1067,7 +1067,7 @@ function renderPanel(p) {
     }
     case 'phone': return phonePanel(p);
     case 'rank': {
-      const rows = (wd?.lb || []).map((r, i) => itemRowRaw(['🥇', '🥈', '🥉'][i] || `${i + 1}.`, `${esc(r.name)} <span class="tag">${CAREER_ICON(r.c)}</span>${r.on ? ' 🟢' : ''}${r.ti ? ` <small style="display:inline;color:var(--acc)">«${esc(r.ti)}»</small>` : ''}`, '', `<b>${money(r.w)}</b>`)).join('');
+      const rows = eerRank0() + (wd?.lb || []).map((r, i) => itemRowRaw(['🥇', '🥈', '🥉'][i] || `${i + 1}.`, `${esc(r.name)} <span class="tag">${CAREER_ICON(r.c)}</span>${r.on ? ' 🟢' : ''}${r.ti ? ` <small style="display:inline;color:var(--acc)">«${esc(r.ti)}»</small>` : ''}`, '', `<b>${money(r.w)}</b>`)).join('');
       const R = G.rich || [], n0 = Date.now() + clockOff, d0 = new Date(n0 + 7 * 3600e3), end = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - 7 * 3600e3 + (7 - (d0.getUTCDay() + 6) % 7) * 864e5;   // next Monday 00:00 (Thai time)
       const left = Math.max(0, end - n0), dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 3600e3);
       const prize = R.length ? `<div class="jobbox">🎁 <b>รางวัลประจำสัปดาห์</b> (แจกทุกวันจันทร์ 00:00 ทางจดหมาย ✉️ · อีก ${dd ? dd + ' วัน ' : ''}${hh} ชม.)<br>🥇 💎${R[0]} + ฉายา 💰 เศรษฐีอันดับ 1 ของเมือง 7 วัน · 🥈 💎${R[1]} · 🥉 💎${R[2]} · อันดับ 4–${R.length} 💎${R[3]}</div>` : '';
@@ -1130,7 +1130,7 @@ function renderPanel(p) {
       const known = (me.contacts || []).some(c => c.n === o.name);
       const inf = infoCache.get(o.id);
       const prof = `<div class="prof"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${inf?.pic || `assets/ui/face_${o.g === 'f' ? 'f' : 'm'}.png`}" alt="">${frameHtml(inf?.fr ?? -1, 124)}</span><div class="pi">
-        <div>${CAREER_ICON(o.c)} ${G.careers[o.c]?.name || 'ว่างงาน'} · Lv.${o.lv || 1}</div><div>${titleHtml(o.title, o.tr)}</div>
+        <div>${CAREER_ICON(o.c)} ${G.careers[o.c]?.name || 'ว่างงาน'} · Lv.${o.lv || 1}</div><div>${eerTitle(titleHtml(o.title, o.tr), o)}</div>
         ${inf ? `<small>💰 ${money(inf.worth)} · 🎣 Lv.${inf.fishLv} · อยู่ในเมือง ${inf.days} วัน${inf.home ? ` · 🏠 บ้าน #${inf.home}` : ''}${inf.degree ? ' · 🎓' : ''}${inf.phone ? ` · 📱 ${inf.phone}` : ''}</small>` : '<small>กำลังโหลด...</small>'}</div></div>
         ${inf?.gear?.length ? `<div class="tchips">${inf.gear.map(([t, lv]) => `<span style="color:${GSTAR(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('')}</div>` : ''}
         ${inf?.sh ? showCv(inf.sh) : ''}${inf?.ach?.length ? `<div class="tchips">${inf.ach.slice(0, 3).map(([t, r]) => `<span class="rar${r}">🏅 ${esc(t)}</span>`).join('')}</div>` : ''}`;
@@ -1353,8 +1353,9 @@ function dogBox0(st) {
 }
 function riderJobs() {
   const jobs = me.jobs || [];
-  if (!jobs.length) return '<div class="sub" style="margin-top:10px">ยังไม่มีออเดอร์ รอสักครู่... (ออเดอร์ใหม่จะแจ้งเตือน 🔔)</div>';
-  return `<div class="list">${jobs.map(j => {
+  const eo = eerRiderCard();   // 🌙 a late-night order out on the lake
+  if (!jobs.length) return eo + '<div class="sub" style="margin-top:10px">ยังไม่มีออเดอร์ รอสักครู่... (ออเดอร์ใหม่จะแจ้งเตือน 🔔)</div>';
+  return eo + `<div class="list">${jobs.map(j => {
     const it = G.items[j.item], st = j.state;
     const where = j.npc ? `${AREA[j.area]?.name || ''}` : 'ลูกค้าผู้เล่น (ตำแหน่งสด)';
     let btn = '';

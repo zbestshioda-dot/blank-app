@@ -43,6 +43,7 @@ for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buf
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
 const EG = require('./eggs');
+const EER = require('./eerie');   // 🌙 eerie easter eggs (rules + texts)
 const LB = require('./lbook'), SHL = require('./sherlock'), SHD = require('./shadow');   // 📖 Life Book: collection counts + 💎 for completing one   // 🥚 13 hidden Easter eggs
 const HM = require('./homes');
 const NBM = require('./newbie');
@@ -407,12 +408,12 @@ function docLog(a, ms, ok) {   // keep the last 40 answers: [ms after the exam f
 }
 const dzProd = (a, key) => DZR.prod(a.dz, DZ, key);
 const newbie = a => DZR.newbie(a, now());
-function infect(a, id, chance = 1) {
+function infect(a, id, chance = 1, sym = '') {
   if (godLock(a)) return false;
   if (Math.random() > chance || !DZR.canCatch(a, id, DZ, now()) || BF.blocks(a, id, now())) return false;   // (new players, immunity, 3 at most: disease.js) 🧣 a warm chef dish keeps colds away
   a.dz = [...(a.dz || []), id];
   const d = DZ[id];
-  toast(a, `คุณป่วยเป็น${d.name}! อาการ: ${d.sym.slice(0, 2).join(', ')} · ${d.self}`, d.icon, false);
+  toast(a, `คุณป่วยเป็น${d.name}! อาการ: ${sym || d.sym.slice(0, 2).join(', ')} · ${d.self}`, d.icon, false);
   markMe(a); sendRoster(); return true;
 }
 function cure(a, id) {
@@ -2124,7 +2125,7 @@ function hgPartyOp(a, m) {
 const hgLobby = a => { const _p = hgPartyOf(a.id); return ({ t: 'hglob', q: hgQ.map(id => online.get(id)?.name || '?'), inQ: hgQ.includes(a.id) ? 1 : 0, left: hgQT && hgQ.includes(a.id) ? Math.max(0, hgQT - now()) : 0, party: _p ? { code: _p.code, lead: _p.lead === a.id ? 1 : 0, mem: _p.mem.map(id => online.get(id)?.name || '?') } : null, sl: hgSolo.has(a.id) ? Math.max(0, hgSolo.get(a.id) - now()) : 0, fee: HGC.fee, win: HGC.win, perDay: HGC.perDay, n: hgDayN(a),
   free: hgRuns.filter(r => !r).length, wins: a.hgw || 0, best: a.hgBest || 0, soloWin: HGC.soloWin, mins: HGC.ms / 60e3 }); };
 const hgLobbyAll = () => { for (const id of hgQ) { const o = online.get(id); if (o) send(o, hgLobby(o)); } };
-function hgOut(a) { a.hgI = null; a.hgLast = ''; teleport(a, D.HAUNT.entry.x, D.HAUNT.entry.y); send(a, { t: 'hg', on: 0 }); }
+function hgOut(a, lake) { a.hgI = null; a.hgLast = ''; const o = lake ? D.NB_SPAWN : D.HAUNT.entry; teleport(a, o.x, o.y); send(a, { t: 'hg', on: 0 }); }
 function hgStart(ids, t) {
   const inst = hgRuns.findIndex(r => !r); if (inst < 0) return false;
   const solo = ids.length < 2, go = [], paid = new Set();
@@ -2175,7 +2176,7 @@ function hgEscape(a, run) {
   const sec = Math.round((now() - run.t0) / 1000), rec = !run.solo && (!a.hgBest || sec < a.hgBest); if (rec) a.hgBest = sec;   // ⏱️ personal best (team runs)
   if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
   joy(a, 8); a.sd = true; dirty = true; markMe(a);
-  hgOut(a); send(a, { t: 'hgend', won: 1, got, perfect: run.caught ? 0 : 1, cap: n >= HGC.perDay ? 1 : 0, solo: run.solo ? 1 : 0, sec, rec: rec ? 1 : 0 });
+  hgOut(a, EER.hauntLake(Math.random())); send(a, { t: 'hgend', won: 1, got, perfect: run.caught ? 0 : 1, cap: n >= HGC.perDay ? 1 : 0, solo: run.solo ? 1 : 0, sec, rec: rec ? 1 : 0 });
   if (rec && sec < 240) feed(`⏱️ ${a.name} หนีออกจากบ้านผีสิงได้ใน ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} นาที!`);
 }
 function hgLobbyAct(a, m) {
@@ -3367,6 +3368,7 @@ function condoAct(a, s, m) {
     const e = CONDO.sleep;
     enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่คอนโด'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(hCap(a), a.health + 5); sleepWell(a);
     a.usage = { sleep: (a.usage?.sleep || 0) + 1 }; joy(a, 6); markMe(a);
+    if (EER.at317(hourNow())) { const b = EER.busStop(D.STATIONS); if (b) { teleport(a, b.x, b.y + 1); return toast(a, EER.TXT.sleepwalk, '🚏'); } }   // 🌙 went to bed at 03:17: wakes up at the bus stop
     return toast(a, `นอนหลับสบายในห้อง ${a.condo.no} พลังงาน +${e} 😊`, '😴');
   }
 }
@@ -5167,7 +5169,7 @@ function act(a, m) {
       return toast(a, `ซื้อ ${it.icon}${it.name} ${money(it.base)} ใส่กระเป๋าแล้ว (กดใช้ในกระเป๋า 🎒)`, '💊');
     }
     case 'hospital.heal': {
-      if (a.health >= 98 && !(a.dz || []).length) return toast(a, 'คุณสุขภาพดีอยู่แล้ว', 'ℹ️', false);
+      if (a.health >= 98 && !(a.dz || []).length) return toast(a, a.health >= 100 ? EER.TXT.doctor : 'คุณสุขภาพดีอยู่แล้ว', a.health >= 100 ? '🩺' : 'ℹ️', false);
       const price = (a.dz || []).length ? 1500 + 500 * (a.dz.length - 1) : 800;
       if (!pay(a, price)) return;
       a.health = Math.min(hCap(a), a.health + 40); for (const d of [...(a.dz || [])]) cure(a, d); markMe(a);
@@ -5294,6 +5296,7 @@ function act(a, m) {
       stat(a, 'merit'); a.sd = true; markMe(a);
       if (a.vRel?.d !== dayKey()) a.vRel = { d: dayKey(), n: 0 };   // 😇 releasing fish also raises virtue: +2 a fish, up to +50 a day
       const vg = Math.min(2, 50 - a.vRel.n); if (vg > 0) { a.vRel.n += vg; addVirtue(a, vg); sendRoster(); }
+      setTimeout(() => { const s = EER.merit(hourNow(), a.name); if (s) toast(a, s, '🕯️', false); }, 1800);   // 🌙 at night the merit goes to... you
       return toast(a, `🙏 ปล่อย ${it.icon}${it.name} คืนสระบัว ได้บุญ +${mins} นาที${vg > 0 ? ` · ความดี +${vg}` : ' · ความดีวันนี้เต็มแล้ว'} · โชคปลาหายากดีขึ้น (เหลือ ${Math.ceil((a.merit - t) / 60e3)} นาที)`, '🙏');
     }
     case 'petshop.buy': {                                  // adopt a pet at a pet shop (kept forever) and bring it out
@@ -5421,7 +5424,7 @@ function act(a, m) {
       const f = (ev('rain') ? 0.5 : ev('drought') ? 1.6 : 1) * (1 - 0.15 * tier(a, 'farmer'));
       g.crops[s.n] = [m.crop, now() + c.grow * 1000 * f, false];
       markMe(a); wdAt = 0;
-      if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.02);
+      if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.02, EER.TXT.rainSym);
       return toast(a, `ปลูก${D.ITEMS[m.crop].name}แล้ว`, '🌱');
     }
     case 'gplot.harvest': {
@@ -5453,6 +5456,7 @@ function act(a, m) {
         enLog(a, Math.min(eCap(a), a.energy + en) - a.energy, 'ทำบุญประจำวัน'); a.energy = Math.min(eCap(a), a.energy + en); credit(a, cash); if (gem) a.gems = (a.gems || 0) + gem; markMe(a);
         toast(a, `🪷 บุญประจำวัน! +⚡${en} +${money(cash)}${gem ? ` +💎${gem}` : ''} · ทำบุญมาแล้ว ${a.prayDays} วัน (ครบทุก 5 วันรับ 💎3)`, '🪷');
       }
+      setTimeout(() => { const s = EER.merit(hourNow(), a.name); if (s) toast(a, s, '🕯️', false); }, 1800);   // 🌙 at night the merit goes to... you
       return toast(a, `🙏 ไหว้พระขอพร${has ? 'ด้วยชุดธูปเทียนดอกไม้' : ` (ค่าธูปเทียน ${money(D.TEMPLEQ.pray)})`} · ได้รับพร ${mins} นาที${amu ? ' (ผ้ายันต์นำโชค 🧧 x2)' : ''}: รายได้ทุกอย่าง +5% ✨ ความสุขเพิ่ม`, '🙏');
     }
     case 'wpray.alms': {                    // monks: the morning alms round through town
@@ -5633,6 +5637,7 @@ function act(a, m) {
       enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'นอนที่บ้าน'); a.energy = Math.min(eCap(a), a.energy + e); a.health = Math.min(hCap(a), a.health + 5); sleepWell(a);
       a.usage = { sleep: (a.usage?.sleep || 0) + 1 }; joy(a, 6 + (own ? comfort(houses[i]) : 0));
       markMe(a);
+      if (EER.at317(hourNow())) { const b = EER.busStop(D.STATIONS); if (b) { teleport(a, b.x, b.y + 1); return toast(a, EER.TXT.sleepwalk, '🚏'); } }   // 🌙 went to bed at 03:17: wakes up at the bus stop
       return toast(a, `นอนหลับสบาย พลังงาน +${e} หายง่วงแล้ว 😊`, '😴');
     }
   }
@@ -5697,6 +5702,7 @@ function tradeConfirm(a) {
   if (!(tr.oa.ok && tr.ob.ok)) { tradeState(tr.a); tradeState(tr.b); return; }
   const valid = (p, o) => p.money >= o.money && Object.entries(o.items).every(([k, q]) => (p.inv[k] || 0) >= q);
   if (!valid(tr.a, tr.oa) || !valid(tr.b, tr.ob)) return tradeClose(tr, 'ของไม่ครบแล้ว ยกเลิกการแลกเปลี่ยน');
+  if (EER.emptyTrade(tr.oa, tr.ob)) return tradeClose(tr, EER.TXT.emptyTrade);   // 🌙 nothing for nothing (no quest / stat either)
   const move = (from, to, o) => { from.money -= o.money; to.money += o.money; for (const [k, q] of Object.entries(o.items)) { addItem(from, k, -q); addItem(to, k, q); } };
   move(tr.a, tr.b, tr.oa); move(tr.b, tr.a, tr.ob);
   quest(tr.a, 'trade'); quest(tr.b, 'trade'); stat(tr.a, 'trades'); stat(tr.b, 'trades');
@@ -6587,6 +6593,7 @@ setInterval(() => { try {
   for (const def of Object.values(FOLK_DEF)) if (folkBday(def)) feed(`🎂 วันนี้วันเกิด${def.name}! ให้ของขวัญวันนี้ได้ความสนิท x2`);
 } catch (e) { console.error('bday', e); } }, 5000).unref?.();
 function giveCatch(a, id) {
+  if (id && EER.fishVoice(hourNow(), Math.random())) { markMe(a); return toast(a, EER.TXT.fishVoice, '🎣', false); }   // 🌙
   if (a.nb && !a.nb.ev?.fish1) NBM.mark(a, 'fish1', now());
   if (NBM.firstFish(a) && id) { a.nb.f1 = 1; send(a, { t: 'nbfish', id }); }   // 🎉 the phone celebrates the first fish
   const before = fishLv(a);
@@ -6600,7 +6607,7 @@ function giveCatch(a, id) {
     }
   }
   infect(a, 'injury', 0.02);
-  if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.03);
+  if (ev('rain') && !hasUmb(a)) infect(a, 'cold', 0.03, EER.TXT.rainSym);
   if (!id) { a._fishBad = (a._fishBad || 0) + 1; if (a._fishBad >= 5) { a._fishBad = 0; funEgg(a, 'fish_unlucky'); } markMe(a); return toast(a, 'ได้ขยะ 🥫 ... ไม่มีราคา', '🥫', false); }
   addItem(a, id, 1); markMe(a); quest(a, 'fish'); stat(a, 'fish');
   { const pk = GR.fishDrop(a); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} จากการตกปลา`, '🔩'); }
@@ -9332,6 +9339,8 @@ function tick() {
     if (a.pose === 'rest' || a.pose === 'bed') { a.awake = Math.max(0, (a.awake || 0) - 4 * dt); if (a.awake === 0 && (a.dz || []).some(d => d === 'insomnia' || d === 'exhaust') && a.pose === 'rest') sleepWell(a); }
     else a.awake = (a.awake || 0) + dt;
     if (slow) moodTick(a, t, indoors);
+    if (!a.down && EER.rainTick(a, dt, ev('rain') && !indoors && !hasUmb(a) && !a.guest)) infect(a, 'cold', 1, EER.TXT.rainSym);   // ☔ stood out in the rain too long
+    if (slow && !a.guest && EER.freeDays(a, D.dayAt(t)) >= 7) funEgg(a, 'free_soul');   // 🎣 7 game days jobless
     if (frozen) { a.energy = Math.max(a.energy, frozen[0]); a.hunger = Math.max(a.hunger, frozen[1]); a.health = Math.max(a.health, frozen[2]); a.happy = Math.max(a.happy ?? 0, frozen[3] ?? 0); }
     if (slow && !a.down) {
       // ---- ways to get sick (often enough that doctors have work)
