@@ -50,6 +50,7 @@ FN.jgGo = m => send({ t: 'jg', op: 'start', k: m.k });
 FN.jgClose = () => { jgStop(true); mgClose(); };
 function jgOpen(k, seed) {
   mgStop(); jgStop(false); $('#mg').classList.remove('hidden'); FX.play('notice');
+  $('#mgBody').scrollTop = 0;
   const g = JG.cur = { k, score: 0, r: jgRng(seed), t0: performance.now() };
   ({ spot: jgSpot, shoot: jgShoot, cash: jgCash, slice: jgSlice, type: jgType, stock: jgStock, vend: jgVend, mix: jgMix })[k]?.(g);
 }
@@ -68,8 +69,8 @@ function jgSpot(g) {
     if (g.round >= 8) { g.endWhy = 'จับโจรครบทุกภาพ เก่งมาก!'; return jgFinish(g); }
     const n = g.round < 3 ? 16 : g.round < 6 ? 20 : 24, L = Array.from({ length: n }, () => jgPick(g, CROWD)), i = Math.floor(g.r() * n), R = L.slice();
     do R[i] = jgPick(g, CROWD); while (R[i] === L[i]);
-    const grid = (a, side) => `<div class="jgGrid">${a.map((e, j) => `<button data-s="${side}" data-j="${j}">${e}</button>`).join('')}</div>`;
-    $('#mgBody').innerHTML = jgHead(g, ` · ภาพ ${g.round + 1}/8`) + `<div class="sub">แตะคนที่ <b>ต่างจากภาพซ้าย</b> ในภาพขวา = โจรปลอมตัว! (แตะผิด -4 วิ)</div><div class="jgPair">${grid(L, 'l')}${grid(R, 'r')}</div>`;
+    const grid = (a, side) => `<div class="jgGrid">${a.map((e, j) => side === 'l' ? `<span>${e}</span>` : `<button data-s="r" data-j="${j}">${e}</button>`).join('')}</div>`;
+    $('#mgBody').innerHTML = jgHead(g, ` · ภาพ ${g.round + 1}/8`) + `<div class="sub">แตะคนที่ต่างในภาพที่ 2 = โจรปลอมตัว! (แตะผิด -4 วิ)</div><div class="jgPair">${grid(L, 'l')}${grid(R, 'r')}</div>`;
     g.shown = performance.now();
     $('#mgBody').querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
       const ok = b.dataset.s === 'r' && +b.dataset.j === i;

@@ -35,7 +35,7 @@ function toast(msg, icon = '✅', ok = true, urgent = false) {
   }
   const DANGER = new RegExp(['หมาป่า', 'ซอมบี้', 'อันตราย', 'ระวัง', 'หนีให้รอด', 'ถูกปล้น', 'โดนจับ', 'werewolf', 'zombie', 'danger', 'careful', 'robbed', 'arrested'].join('|'), 'i');   // danger lines get the red trim
   const routine = ok && !urgent && !DANGER.test(msg);
-  const reward = msg.includes('🎁') || msg.includes('ปลดล็อกความสำเร็จ') || /achievement unlocked/i.test(msg);
+  const reward = icon === '📬' || msg.includes('🎁') || msg.includes('ปลดล็อกความสำเร็จ') || /achievement unlocked/i.test(msg);
   if (routine && (phoneOrigin || (reward && browsingPanel()))) {
     recentToasts.delete(key);
     return deferPhoneNotice(key, () => toast(msg, icon));
