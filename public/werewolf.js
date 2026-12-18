@@ -42,7 +42,7 @@ function wwMsg(m) {
   if (m.t === 'wwdie') { FX.play('zbite'); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); wwCard(`<div style="font-size:56px">🐺</div><b>โดนกัด! คุณกลายเป็นหมาป่าลูกน้อง</b><p>${esc(m.by || '')} กัดคุณ · ไล่กัดมนุษย์ที่เหลือต่อ ถ้ากัดหมดเมือง หมาป่าแบ่งเงินรางวัลกัน · ใช้สกิล 🩸 ⚡ 📯 ได้</p>`, 'bite', 4000); return; }
   const was = WW.ph, wasIn = WW.me === 'wolf' || WW.me === 'alive';
   if (m.ph === 'end') {
-    WW = { ph: 'off' }; wwSkip = 0;
+    WW = { ph: 'off' }; wwBtns(); wwSkip = 0;
     if (!wasIn && !m.won) return;
     FX.play(m.won ? 'levelup' : 'chime'); if (m.won && !m.wolfWon) shareOffer({ k: 'ww' });
     const d = document.createElement('div'); d.className = 'znWin';
@@ -50,7 +50,7 @@ function wwMsg(m) {
       : `<div class="t">🌅 ผู้รอดชีวิตคืนจันทร์เต็มดวง</div><div class="n">${(m.names || []).slice(0, 10).map(n => `<span>${esc(n)}</span>`).join('')}</div>${m.won ? '<div class="y">คุณรอด! รางวัลส่งเข้าจดหมายแล้ว 📬</div>' : ''}`;
     document.body.appendChild(d); setTimeout(() => d.remove(), 8200); return;
   }
-  WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) };
+  WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) }; wwBtns();
   if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000); }
   if (m.ph === 'on' && was === 'warn' && m.me === 'alive') wwCard(`<div style="font-size:56px">🐺</div><b>${esc(m.wname)} คือหมาป่า!</b><p>วิ่งหนีอย่าให้โดนตัว รอดถึงเช้า = ได้รางวัลเต็ม</p>`, 'warn', 3000);
 }
@@ -140,8 +140,18 @@ function wwBtns() {
     const b = $('#' + id); if (!b) continue;
     if (id === 'actBtn') continue;   // (the action button is relabelled in the frame loop)
     const sk = wwBtnOf(id), on = !!sk, [k, ic, lb] = sk || [];
-    if (on) { const cd = wwCdLeft(k); if (!b.dataset.ww) { b.dataset.ww = b.innerHTML; } b.innerHTML = `<span>${ic}</span><small>${cd ? cd + ' วิ' : lb}</small>`; b.classList.toggle('wwCd', cd > 0); b.classList.add('wwSk'); }
-    else if (b.dataset.ww) { b.innerHTML = b.dataset.ww; delete b.dataset.ww; b.classList.remove('wwCd', 'wwSk'); }
+    if (on) {
+      const cd = wwCdLeft(k), label = cd ? cd + ' วิ' : lb;
+      if (!b.dataset.ww) { b.dataset.ww = b.innerHTML; b.dataset.wwTitle = b.title; }
+      if (b.dataset.skill !== k) {
+        b.dataset.skill = k; b.title = lb;
+        b.innerHTML = '<span aria-hidden="true"></span><small></small>';
+        b.firstChild.textContent = ic;
+      }
+      if (b.lastChild.textContent !== label) b.lastChild.textContent = label;
+      b.classList.toggle('wwCd', cd > 0); b.classList.add('wwSk');
+    }
+    else if (b.dataset.ww) { b.innerHTML = b.dataset.ww; b.title = b.dataset.wwTitle; delete b.dataset.wwTitle; delete b.dataset.skill; delete b.dataset.ww; b.classList.remove('wwCd', 'wwSk'); }
   }
 }
 setInterval(wwBtns, 250);

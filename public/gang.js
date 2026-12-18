@@ -1040,7 +1040,7 @@ function renderPanel(p) {
       const rows = q.list.map((x, i) => {
         const c = x.career ? G.careers[x.career] : null, wrong = c && me.career !== x.career;
         const icon = x.done ? '✅' : c ? c.icon : { trade: '🤝', chat: '💬', eat: '🍛', sell: '🏪', earn: '💰', sit: '🪑' }[x.type] || '📜';
-        const tgt = x.type === 'earn' ? CAREER_TARGET[me.career] : questTgt(x.type);
+        const tgt = x.type === 'earn' ? workTarget(me.career) : questTgt(x.type);
         const btn = x.done ? '<span class="tag">สำเร็จ</span>' : `<div class="col2">${tgt ? B('📍 ไป', { fn: 'guide', key: tgt }, 'good') : ''}${B(window.LT_LANG === 'en' ? '🔄 Reroll' : '🔄 เปลี่ยนเควสต์', { t: 'quest_reroll', i }, '', q.rerolled)}</div>`;
         const g = QUEST_GIVER[x.type];
         return `<div class="item qitem ${x.done ? 'done' : ''}"><div class="em" ${QUEST_GIVER[x.type] ? `data-m='${JSON.stringify({ fn: 'qtalk', type: x.type })}'` : ''}>${faceHtml(x.type) || icon}</div><div class="nm">${g ? `<span class="qgiver">${esc(g.name)}</span><span class="qsay">“${esc(x.done ? g.thx : g.ask)}”</span>` : ''}${x.done ? '✅ ' : ''}${esc(x.text)}<small>${x.p.toLocaleString()}/${x.n.toLocaleString()} · รางวัล <b style="color:var(--acc)">${money(x.reward)}</b>${wrong ? ` · ต้องเป็น${c.name}` : ''}</small><div class="qbar"><i style="width:${Math.round(x.p / x.n * 100)}%"></i></div></div>${btn}</div>`;

@@ -4116,12 +4116,12 @@ function folkNear(a, def, npcId) {
 }
 function folkTalkDesk(a, m) {
   const def = FOLK_DEF[String(m.fid || '')]; if (!def?.desk || !folkNear(a, def)) return;
-  nbEv(a, 'chat');   // nearby NPC greeting also counts, even after today's friendship bonus
+  nbEv(a, 'chat'); tgRun(a, 'folktalk');   // A validated greeting counts even after today's friendship bonus.
   const f = folkOf(a, def.id), d = dayKey(); if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
 }
 function folkTalk(a, n) {
   const def = FOLK_DEF[n.fid]; if (!def || areaId(a) !== n.area || dist(a, n) > 3.5) return;
-  nbEv(a, 'chat');   // nearby NPC greeting also counts, even after today's friendship bonus
+  nbEv(a, 'chat'); tgRun(a, 'folktalk');   // A validated greeting counts even after today's friendship bonus.
   const f = folkOf(a, def.id), d = dayKey();
   if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
 }
@@ -7375,7 +7375,7 @@ function jobView(a) {
 // your own state: whole on login, then only the fields that changed (it was the whole thing every 2 s and on every action)
 // the quiet 2 s refresh only compares the bars that drift by themselves (ME_DRIFT); every 5th one (and any markMe) compares
 // everything (stringifying all ~150 fields of every player every 2 s was the biggest cost in the server loop)
-const ME_DRIFT = ['energy', 'eCap', 'hunger', 'health', 'happy', 'awake', 'money', 'bank', 'loan', 'x', 'y', 'dk', 'wanted', 'wantedAt', 'jail', 'down', 'pose', 'date', 'month', 'gymT', 'bf', 'speed', 'speedBase', 'comfort', 'dz', 'craving', 'bills', 'utilOff', 'econ', 'worth', 'jobWait', 'cast'];
+const ME_DRIFT = ['spouseNear', 'energy', 'eCap', 'hunger', 'health', 'happy', 'awake', 'money', 'bank', 'loan', 'x', 'y', 'dk', 'wanted', 'wantedAt', 'jail', 'down', 'pose', 'date', 'month', 'gymT', 'bf', 'speed', 'speedBase', 'comfort', 'dz', 'craving', 'bills', 'utilOff', 'econ', 'worth', 'jobWait', 'cast'];
 function meSend(a, full, drift) {
   const v = meView(a);
   if (full || !a.meSent) { a.meSent = {}; for (const k in v) a.meSent[k] = JSON.stringify(v[k]); return send(a, v); }
@@ -7400,7 +7400,7 @@ function meView(a) {
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
     gender: a.gender, look: a.look, wardrobe: a.wardrobe, admin: isAdmin(a), mod: isMod(a) ? 1 : 0, god: isAdmin(a) ? (a.god || {}) : null,
-    plk: a.plk || 0, alb: a.alb || {}, pph: a.pph || [], phKing: phKing(a) ? 1 : 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
+    plk: a.plk || 0, alb: a.alb || {}, pph: a.pph || [], phKing: phKing(a) ? 1 : 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, spouseNear: spouseNear(a), rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
     created: a.created || 0, licExp: a.licExp || {}, desk: a.desk ?? -1, study: a.school ? +(a.school.p || 0).toFixed(3) : 0,
     mis: misView(a), misNext: a.misNext || 0, rival: a.rival ? { x: a.rival.x, y: a.rival.y, name: a.rival.name, until: a.rival.until, lv: a.rival.lv } : null, rb: a.rb ? 1 : 0,
     aucS: a.aucS === dayKey() ? 1 : 0, aucP: WAUC.todayProfit(a, dayKey()), aucCap: WAUC.DAY_CAP, auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, until: a.auc.until, my: a.auc.my, bots: [...a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), ...(hallOf(a.auc) ? [...aucHall.ppl].filter(n => n !== a.name).map(n => ({ name: n, style: '👤 ผู้เล่นจริง', sent: !!aucHall.bids[n], pl: 1 })) : [])], secret: a.auc.secret || 0, pend: a.auc.pend || 0, paid: a.auc.paid || 0, took: a.auc.took || 0, real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
@@ -7928,7 +7928,7 @@ function onMessage0(ws, raw) {
   }
   godTop(a); useMark(a, m);
   if (a.tg ? !a.tg.done : a.nb?.done) { const s = m.t === 'act' && ST[m.st], k = s ? s.type + '.' + m.a : typeof m.t === 'string' && !USE_SKIP.has(m.t) ? m.t + (typeof m.op === 'string' ? '.' + m.op : '') : '';
-    if (k) setImmediate(() => { try { if (a.ws) tgRun(a, k); } catch (e) { console.error('tgRun', e.message); } }); }   // 📘 after the action ran: its result counts
+    if (k && m.t !== 'folktalk') setImmediate(() => { try { if (a.ws) tgRun(a, k); } catch (e) { console.error('tgRun', e.message); } }); }   // 📘 after the action ran: its result counts
   if (m.t === 'act' && !isAdmin(a)) { botBeat(a); if (GD.run(a, now())) { sus(a, 'marathon'); hcSend(a, 'run'); }
     else if (!a.hc && now() - (a.hcOk || 0) > 20 * 60e3 && now() - (a.hcWatchT || 0) > 20 * 60e3 && susSum(a).score >= 10) { a.hcWatchT = now(); hcSend(a, 'watch'); } }   // watched accounts are asked more often
   a.ledCtx = ledLabel(a, m);
