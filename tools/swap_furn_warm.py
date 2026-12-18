@@ -1,4 +1,4 @@
-"""☕ Warm furniture redraw (user sheets 18 Dec): put the new warm-toned furniture over the old cold/neon ones in the atlas.
+"""☕ Warm furniture redraw (user sheets 18 Dec; 6 = warehouse, 7 = hospital/office redo): put the new warm-toned furniture over the old cold/neon ones in the atlas.
 Each sheet tools/sheets/furn_warm<N>.jpg is a 4x4 grid on a beige background; MAP says which atlas sprites each cell replaces.
 The new picture is fitted inside the old sprite's rectangle (same size, bottom-centred), so nothing in the game moves.
 
@@ -23,6 +23,9 @@ MAP = {   # sheet: {cell (row-major 0..15): [atlas sprites]}
     4: {0: ['ad_token'], 2: ['ad_claw'], 3: ['ad_pinball'], 4: ['ad_dance'], 5: ['cz_slot1', 'cz_slot2'], 6: ['cz_slot3'], 7: ['ad_hockey'], 8: ['ad_neon'],
         9: ['f_bunk'], 10: ['x_gchair'], 11: ['ad_hoop'], 12: ['cz_roulette'], 13: ['cz_poker'], 14: ['x_beanbag'], 15: ['xl_sofab']},
     5: {0: ['f_rug_red'], 1: ['f_rug_blue'], 2: ['f_rug_round'], 3: ['f_welcome'], 4: ['f_sofa_red'], 5: ['f_armchair'], 6: ['f_bed_pink'], 7: ['mh_chair']},
+    6: {0: ['x_tires2'], 1: ['x_drum'], 2: ['barrel'], 3: ['i_rice_sack'], 4: ['x_mshelf2'], 5: ['x_crate', 'crate'], 6: ['x_fruit'], 7: ['x_cart2'], 8: ['x_storage'], 9: ['f_cabinet']},
+    7: {0: ['f_bed_hosp'], 1: ['x_stretcher'], 2: ['x_monitor'], 3: ['x_medcab'], 4: ['x_waitseats'], 5: ['f_reception2'], 6: ['f_firstaid'], 7: ['i_bin_blue'], 9: ['x_plant'], 10: ['x_fern'],
+        11: ['f_reception'], 12: ['f_corkboard'], 13: ['x_magrack'], 14: ['x_coatrack'], 15: ['x_clock', 'x_wclock']},
 }
 
 
