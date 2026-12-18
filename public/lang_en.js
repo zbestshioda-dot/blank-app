@@ -16224,3 +16224,4 @@ Object.assign(window.LT_EN, {"📖 สลับชาวเมือง เน�
 Object.assign(window.LT_EN, {"แตะคนที่ต่างในภาพที่ 2 = โจรปลอมตัว! (แตะผิด -4 วิ)":"Tap the different person in picture 2 to find the thief! (Wrong tap −4s)"});
 Object.assign(window.LT_EN, {"🔄 เปลี่ยนเควสต์":"🔄 Reroll"});
 Object.assign(window.LT_EN, {"💼 เปิดงานของฉันเพื่อดูขั้นตอนและเวลาที่เหลือของภารกิจ":"💼 Open My Job to check mission steps and time remaining", "🎮 ขยายปุ่มเกมงานและจัดพื้นที่เล่นใหม่เมื่อหมุนจอ":"🎮 Larger work game buttons and a new landscape layout", "📜 เควสต์รายวันและรายสัปดาห์สลับได้สะดวกขึ้น ร้านสัตว์เลี้ยงแบ่งหน้าแล้ว":"📜 Switch between daily and weekly quests more easily and browse the pet shop by page"});
+Object.assign(window.LT_EN, {"💞 คู่รัก +10%":"💞 Spouse +10%", "อยู่ใกล้คู่สมรสในพื้นที่เดียวกันไม่เกิน 6 ช่อง เพิ่มรายได้จากงานที่เข้าเงื่อนไข 10%":"Stay within six tiles of your spouse in the same area for 10% extra eligible work income."});

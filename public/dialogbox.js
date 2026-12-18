@@ -160,9 +160,31 @@ function dlgRender() {
   const ch = d.querySelector('.dlgCh');
   if (done && last && dlgQ.menu && !ch.dataset.on) {   // the menu waits for one more tap after the last line: the talk reads as a clean text box first
     ch.dataset.on = 1; d.classList.add('hasCh');   // old iPhones have no :has(): the class hides the text so the buttons fit
-    const list = dlgQ.choices?.length ? dlgQ.choices : [{ label: '👋 ลาก่อน', fn: () => dialogClose() }];
+    const list = dlgQ.choices?.length ? dlgQ.choices : [{ label: '👋 ลาก่อน', fn: dialogClose }];
     ch.innerHTML = list.map((c, k) => `<button data-k="${k}" class="${c.cls || ''}">${esc(c.label)}</button>`).join('');
-    ch.querySelectorAll('button').forEach(b => b.onclick = () => { FX.play('click'); const c = list[+b.dataset.k]; c.fn ? c.fn() : dialogClose(); });
+    const current = dlgQ;
+    ch.querySelectorAll('button').forEach(b => {
+      const choice = list[+b.dataset.k];
+      b.onclick = e => {
+        e.stopPropagation();
+        if (dlgQ !== current) return;
+        if (!choice.fn || choice.fn === dialogClose) dialogClose();
+        else choice.fn();
+        FX.play('click');
+      };
+      // Touch browsers may cancel a click if the scrollable choice list moves slightly.
+      if (choice.fn === dialogClose) {
+        let start;
+        b.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : null; };
+        b.ontouchcancel = () => { start = null; };
+        b.ontouchend = e => {
+          const s = start, t = e.changedTouches[0]; start = null;
+          if (s && t && s.identifier === t.identifier && Math.hypot(t.clientX - s.clientX, t.clientY - s.clientY) < 9 && dlgQ === current && e.cancelable) {
+            e.preventDefault(); e.stopPropagation(); b.click();
+          }
+        };
+      }
+    });
   }
 }
 function dlgTick() {   // called every frame: types the current line out

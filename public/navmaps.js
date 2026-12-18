@@ -10,11 +10,15 @@ function targetOf(key) {
   if (key && key[0] === 'p' && /^p\d+$/.test(key)) { const p = P.get(+key.slice(1)); return p && { player: p.id, label: p.name }; }
   const s = STN(key); return s && { x: s.x, y: s.y, label: s.label, area: s.area };
 }
-const CAREER_TARGET = { bartender: 'bar', monk: 'wat_pray', cashier: 'cstore', police: 'police', beggar: 'square', none: 'staff_fishing', office: 'office', farmer: 'coop', merchant: 'warehouse', doctor: 'hospital', rider: 'rider' };
+const CAREER_TARGET = { detective: 'staff_detective', bartender: 'bar', monk: 'wat_pray', cashier: 'cstore', police: 'police', beggar: 'square', none: 'staff_fishing', office: 'office', farmer: 'coop', merchant: 'warehouse', doctor: 'hospital', rider: 'rider' };
+function workTarget(c) {
+  const ids = [CAREER_TARGET[c], STAFF.find(x => x.career === c && !x.keeper)?.st, G.careers?.[c]?.where];
+  return ids.find(id => id && targetOf(id));
+}
 // 🙋 tap your own character (user-set 12 Dec, replaces the 💼 back-to-work button): walk to work, or to the nearest 🏍️ win / 🚌 bus stop to ride home
 function selfMenu() {
-  const c = me?.career, wk = CAREER_TARGET[c] || STAFF.find(x => x.career === c && !x.keeper)?.st || 'office';   // other jobs: their boss NPC (a teacher was sent to the office)
-  const work = () => setGuide(wk, false, true);
+  const wk = workTarget(me?.career);
+  const work = () => wk ? setGuide(wk, false, true) : openPanel({ kind: 'career' });
   const home = () => {
     const m = P.get(myId); if (!m) return; const A = areaOf(m.x, m.y), here = A ? mapOf(A.id) : 'town', from = A?.kind === 'room' && A.doorPt ? A.doorPt : m;
     const all = (G.stations || []).filter(s => s.type === 'transit'), same = all.filter(s => mapOf(s.area) === here), L = same.length ? same : all.filter(s => s.area === 'town');
@@ -31,7 +35,7 @@ function selfMenu() {
   document.body.append(d); setTimeout(() => addEventListener('pointerdown', out, true), 0); setTimeout(close, 12000);
 }
 const QUEST_TARGET = { work: 'office', harvest: 'door_estate', fish: 'fishclub', buy: 'cstore3', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatb43.6', study: 'school' };
-const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? CAREER_TARGET[t.slice(4)] || G.careers?.[t.slice(4)]?.where : null);
+const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? workTarget(t.slice(4)) : null);
 function nbStickHint() { if (nbMoved) return; $('#stick')?.classList.add('nbHint'); setTimeout(() => $('#stick')?.classList.remove('nbHint'), 25000); }
 function setGuide(key, quiet, auto) {
   const g = targetOf(key); if (!g) return;

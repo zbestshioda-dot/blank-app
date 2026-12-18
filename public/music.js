@@ -128,7 +128,7 @@ function pinMine(c) {   // 📍 cancel-guide floats over your head (above the ti
   }
 }
 makeDrag($('#docBack'), 'lt_docb');   // 💼 drag it anywhere (user-set 12 Dec); a tap still walks you to work
-$('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
+$('#docBack').onclick = () => { FX.play('click'); const wk = workTarget(me?.career); if (wk) setGuide(wk, false, true); else openPanel({ kind: 'career' }); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
 // fullscreen / landscape (Android Chrome & desktop; iOS only via "Add to Home Screen" + the manifest)
 async function screenMode(mode) {
