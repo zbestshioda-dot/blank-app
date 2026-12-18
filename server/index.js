@@ -47,7 +47,8 @@ for (const [id, ks] of Object.entries(BF.FOOD)) if (D.ITEMS[id]) D.ITEMS[id].buf
 const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
 const EG = require('./eggs');
-const EER = require('./eerie');   // 🌙 eerie easter eggs (rules + texts)
+const EER = require('./eerie');
+const COACH = require('./coach');   // 🧭 new starter coach: hospital wake-up, saved step (steps on the phone: public/coach.js)   // 🌙 eerie easter eggs (rules + texts)
 const LB = require('./lbook'), SHL = require('./sherlock'), SHD = require('./shadow');   // 📖 Life Book: collection counts + 💎 for completing one   // 🥚 13 hidden Easter eggs
 const HM = require('./homes');
 const NBM = require('./newbie');
@@ -3300,7 +3301,8 @@ function bankOp(a, m) {   // deposit / withdraw / borrow / repay: at the bank co
   accrue(a);
   let amt = Number.isFinite(+m.amt) ? Math.floor(+m.amt) : 0;
   if (amt <= 0) return toast(a, 'ใส่จำนวนเงินก่อน', '⚠️', false);
-  if (m.a === 'deposit') { amt = Math.min(amt, Math.floor(a.money)); if (amt <= 0) return toast(a, 'ไม่มีเงินสดให้ฝาก', '💸', false); a.money -= amt; a.bank += amt; toast(a, `ฝากเงิน ${money(amt)}`, '🏦'); }
+  if (m.a === 'deposit') { amt = Math.min(amt, Math.floor(a.money)); if (amt <= 0) return toast(a, 'ไม่มีเงินสดให้ฝาก', '💸', false); a.money -= amt; a.bank += amt; toast(a, `ฝากเงิน ${money(amt)}`, '🏦');
+    { const fk = COACH.bankGift(a); if (fk && D.FURNITURE[fk]) { if (a.hown) a.furniture = [...(a.furniture || []), fk]; else a.keep = [...(a.keep || []), fk]; a.sd = true; toast(a, `🎁 ธนาคารมอบของขวัญเปิดบัญชี: ${D.FURNITURE[fk].icon || '🪴'} ${D.FURNITURE[fk].name} (อยู่ในคลังบ้าน)`, '🏦'); } } }   // 🧭 coach: first deposit = 1 furniture
   if (m.a === 'withdraw') { amt = Math.min(amt, Math.floor(a.bank)); if (amt <= 0) return toast(a, 'ไม่มีเงินในบัญชี', '💸', false); a.bank -= amt; a.money += amt; toast(a, `ถอนเงิน ${money(amt)}`, '🏦'); }
   if (m.a === 'borrow') {
     const room = Math.floor((D.BANK.loanMax - a.loan) / (1 + D.BANK.loanFee)); amt = Math.min(amt, room);
@@ -4164,6 +4166,7 @@ function folkGift(a, m) {
   const n0 = m.fid ? null : npcs.find(x => x.id === m.id), def = FOLK_DEF[m.fid || n0?.fid], id = String(m.item || ''), n = def && folkNear(a, def, n0?.id);
   if (!def || !n) return toast(a, 'ต้องยืนใกล้ๆ ถึงจะให้ของได้', '🎁', false);
   if (!(a.inv[id] > 0) || !D.ITEMS[id]) return toast(a, 'ไม่มีของชิ้นนี้ในกระเป๋า', '🎁', false);
+  if (D.ITEMS[id].kind === 'gear') return toast(a, 'อุปกรณ์ให้เป็นของขวัญไม่ได้', '🎁', false);   // 🛠️ tools/rods stay yours (user ask 18 Dec)
   const f = folkOf(a, def.id), d = dayKey(); if (f.gift === d) return toast(a, `วันนี้ให้ของ${def.name}ไปแล้ว พรุ่งนี้ค่อยมาใหม่นะ`, '🎁', false);
   addItem(a, id, -1); f.gift = d; f.mg = [id, now()];   // 💭 the townsperson remembers your last gift
   const love = def.love === id, like = def.likes.includes(id), bd = folkBday(def);
@@ -7626,7 +7629,7 @@ function login(ws, m, pre, gNew) {
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }
   if (ghqStray(a)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }   // 🏴 woke up in an HQ that is no longer my gang's   // homes move between plots: wake up on the village street
-  if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; }
+  if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; COACH.begin(a, D.STATIONS); }   // 🧭 new players wake up in hospital (falls back to the lake)
   { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }
     if (FH.give(a, Math.floor(Math.random() * D.HOME_STYLES.length)) && !a.yfreeEver) { a.yfreeEver = 1; starterYard(a); } a.sd = true; }   // no home yet: a free small home (a bed inside, 2 veg plots)
   if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];
@@ -8227,9 +8230,10 @@ function onMessage0(ws, raw) {
       const nm = clean(String(m.name ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ''), 12); if (!nm) return;
       e.n = nm; a.sd = true; markMe(a); nbEv(a, 'eggname'); return;
     }
+    case 'nb.cs': { if (COACH.setStep(a, m.s)) { a.sd = true; markMe(a); } return; }   // 🧭 coach progress from the phone
     case 'nb.eggpet': {                    // 🤚 pat the egg
       if (!a.nb || !cd(a, 'eggpet', 800, true)) return;   // counts even with no egg yet (old path gets it at the end) or once it hatched: nobody gets stuck on this step
-      const e = a.nb.egg; if (e && !e.h) { e.pat = (e.pat || 0) + 1; if (e.pat <= 5) { if (e.at) e.at = Math.max(now() + 60e3, e.at - 60e3); joy(a, 2); } a.sd = true; markMe(a); }
+      const e = a.nb.egg; if (e && !e.h) { e.pat = (e.pat || 0) + 1; if (e.pat <= 5) { if (e.at) e.at = Math.max(now() + 60e3, e.at - 60e3); joy(a, 2); } if (COACH.hatchNow(a, e)) { e.at = now(); nbDaily(a); } a.sd = true; markMe(a); }   // 🧭 coach: the 6th pat hatches it
       nbEv(a, 'eggpet'); return;
     }
     case 'nb.pwa': {                       // 📲 added to the home screen (the phone reports it runs standalone): 💎50 once

@@ -1793,7 +1793,7 @@ const LOCKS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_
 const starFirst = (a, b) => (STARS.has(b[0]) ? 1 : 0) - (STARS.has(a[0]) ? 1 : 0);
 function folkGiftPanel(p) {
   const f = FOLKS?.find(x => x.id === p.fid), skip = new Set(['petegg', 'fcbait']);
-  const inv = Object.entries(me.inv || {}).filter(([id, n]) => n > 0 && G.items[id] && !skip.has(id)).sort((a, b) => starFirst(a, b) || (G.items[b[0]].base || 0) - (G.items[a[0]].base || 0));
+  const inv = Object.entries(me.inv || {}).filter(([id, n]) => n > 0 && G.items[id] && G.items[id].kind !== 'gear' && !skip.has(id)).sort((a, b) => starFirst(a, b) || (G.items[b[0]].base || 0) - (G.items[a[0]].base || 0));
   const rows = inv.map(([id, n]) => { const tag = (STARS.has(id) ? ' ⭐' : '') + (f?.love === id ? ' 💛+6' : f?.likes?.includes(id) ? ' ❤️+3' : ''); return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(G.items[id].name)}${tag}<small>มี ${n}</small></div>${B('ให้', { fn: 'folkGive', npc: p.npc, item: id }, 'good')}</div>`; }).join('') || '<div class="sub">กระเป๋าว่าง ลองซื้อขนมหรือของฝากมาให้ดูนะ</div>';
   return `<h2>🎁 ให้ของขวัญ${f ? ' · ' + esc(f.name) : ''}</h2><div class="sub">ให้ได้วันละ 1 ชิ้น · ❤️ ของที่ชอบ +3 · 💛 ของโปรด +6 · อย่างอื่น +1${f?.today ? ' · 🎂 วันนี้วันเกิด แต้ม x2!' : ''}</div><div class="list">${rows}</div>`;
 }

@@ -31,8 +31,8 @@ const giftDue = (a, day, signupDay) => isV2(a) && !a.nb.g2 && day > signupDay;
 function view(a, day, signupDay) {
   const S = a?.nb; if (!S) return null;
   if (!isV2(a)) return S.done ? null : { p: S.p };
-  if (S.done && day !== signupDay && !(S.egg && !S.egg.h)) return null;
-  return { p: S.p, t0: S.t0, v: S.v, done: S.done || 0, egg: S.egg || null, g2: S.g2 || null, f1: S.f1 ? 1 : 0 };
+  if (S.done && day !== signupDay && !(S.egg && !S.egg.h) && !(S.cs > 0)) return null;
+  return { p: S.p, t0: S.t0, v: S.v, done: S.done || 0, egg: S.egg || null, g2: S.g2 || null, f1: S.f1 ? 1 : 0, cs: S.cs || 0 };   // cs: 🧭 coach step (coach.js)
 }
 
 // 🎣 a v2 newcomer's very first fish is sure to come home: a rare (rarity 3) fish when the pool has one, never lost to timing
