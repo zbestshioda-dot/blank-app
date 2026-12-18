@@ -296,7 +296,7 @@ function draw(t) {
   let dark = myRoom ? 0 : night;
   if (myRoom && myRoom.rk === 'office') { const h = hourNow(); if (h >= G.shift.ot || h < 6) dark = 0.62; }
   if (NOFX) {
-    CV_GRADE(!FX_LOW);   // 🎨 layer 1: colour unifier on the town canvas (CSS, HUD untouched)
+    CV_GRADE(!FX_LOW && !TOUCH_UI);   // 🎨 layer 1 (phones skip it: a CSS filter on the whole canvas costs every frame, lag 18 Dec): colour unifier on the town canvas (CSS, HUD untouched)
     if (!myRoom) { drawCloudShade(t, night, A, wd?.ev?.id === 'rain'); drawWarmGrade(night); }   // ☁️ + 🌇 cheap cached layers (the heavy 13 Dec fx stay off)
     if (dark > .01) {
       const twilight = A?.id === 'town' && !myRoom && !FX_LOW && wd?.ev?.id !== 'rain' && dark < .48;
