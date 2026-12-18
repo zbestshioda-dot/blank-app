@@ -468,7 +468,7 @@ function bindPanel(root) {
     if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: p.g, lk: p.lk || {}, of: p.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
   }));
-  root.querySelectorAll('canvas[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
+  root.querySelectorAll('[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
   root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character
   const ms = root.querySelector('#mSearch'); if (ms) ms.oninput = () => { panel.q = ms.value; refreshPanel(true); }; const mq = root.querySelector('#mqIn'); if (mq) mq.oninput = () => { panel.mq = mq.value; refreshPanel(true); };
 }
