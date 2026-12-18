@@ -16,7 +16,7 @@ for (const [name, sizes, args] of runs) {
   const errs = (r.stdout || '').match(/page errors: (.*)/); if (errs && errs[1] !== 'none') { bad++; console.log(name, 'page errors:', errs[1]); }
   let m; try { m = JSON.parse(fs.readFileSync(path.join(dir, 'measure.json'), 'utf8')); } catch { bad++; console.log(name, 'no result', (r.stderr || '').slice(-400)); continue; }
   for (const [s, o] of Object.entries(m)) {
-    const small = o.small.map(x => x.split(' ')[0]).filter(x => !SKIP.test(x)), over = o.over.filter(x => !/cbResize/.test(x));
+    const small = o.small.map(x => x.split(' ')[0]).filter(x => !SKIP.test(x)), over = o.over.filter(x => !/cbResize|<coach/.test(x))   // the starter coach tip floats over the HUD on purpose (a modal hint);
     if (o.hscroll || o.off.length || over.length || small.length) { bad++; console.log(s, JSON.stringify({ sideways: o.hscroll, off: o.off, over, small })); }
   }
 }

@@ -6127,6 +6127,9 @@ html body.nlt #hud#hud#hud#hud #cbOpen#cbOpen#cbOpen{background:url(assets/ui/k_
 #coach .coArrow{position:fixed;width:0;height:0;margin-left:-13px;border:13px solid transparent;animation:coBob .6s ease-in-out infinite alternate}
 #coach .coArrow.up{border-bottom:18px solid #ff8a3d;border-top:0}
 #coach .coArrow.down{border-top:18px solid #ff8a3d;border-bottom:0}
+#coach .coArrow.left{border-right:18px solid #ff8a3d;border-left:0;margin-left:0}
+#coach .coArrow.right{border-left:18px solid #ff8a3d;border-right:0;margin-left:0}
+#coach .coTip{overflow:auto;overscroll-behavior:contain}
 @keyframes coBob{to{transform:translateY(6px)}}
 #coach .coTip{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;padding:12px 14px;border-radius:18px;background:#22140f;color:#fff3e6;border:2px solid #ff8a3d;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:auto;font-family:'Kodchasan','Noto Sans Thai',sans-serif}
 #coach .coHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -6138,3 +6141,9 @@ html body.nlt #hud#hud#hud#hud #cbOpen#cbOpen#cbOpen{background:url(assets/ui/k_
 #coach .coNext{margin-top:8px;width:100%;padding:9px;border-radius:12px;border:0;background:#ff8a3d;color:#2a140a;font-weight:800;font-size:15px}
 #coach .coPick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-height:38vh;overflow:auto}
 #coach .coPick button{padding:8px 6px;border-radius:10px;border:1.5px solid #8a5a3a;background:#3a2419;color:#fff3e6;font-size:13.5px;text-align:left}
+#coach .coHead button,#coach .coNext,#coach .coPick button{min-height:40px}
+@media (max-height:440px) and (orientation:landscape){#coach .coTip{width:min(70vw,440px);padding:8px 12px}#coach .coTip p{font-size:13.5px;margin:4px 0 0;line-height:1.35}#coach .coNext{margin-top:6px;padding:6px}#coach .coPick{max-height:46vh;grid-template-columns:1fr 1fr 1fr}}
+/* 🪧 the wooden title sign scrolls with the panel (sticky, it floated over the rows beside and under it: God mode, bug list…) */
+html body.nlt #panel#panel .sheet.sheet #panelBody#panelBody > h2{position:relative!important;top:auto!important}
+/* 👑 the round God button hides while a panel is open (it sat on top of the list) */
+html body.pnOn > #godBtn#godBtn{visibility:hidden!important;pointer-events:none!important}

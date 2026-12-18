@@ -19,10 +19,13 @@ const coSanta = () => (me?.outfits || []).includes('santa') || Date.now() + cloc
 const coSave = () => { try { localStorage.setItem('lt_coach', JSON.stringify(CO.d)); } catch { } };
 const coVis = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? e : null; };
 // a phone app: lit when it is on screen; on another page, slide there by itself after a moment (shows the swipe)
-const coApp = n => { const e = $(`.phApp[data-n="${n}"]`); if (!e) return coQ('#panelBody .phPages'); if (coVis(e)) return e; if (performance.now() - CO.t0 > 2200) e.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); return coQ('#panelBody .phPages'); };
+const coApp = n => { const e = $(`.phApp[data-n="${n}"]`); if (!e) return coQ('#panelBody .phPages'); if (coVis(e)) return e; if (performance.now() - CO.t0 > 2200) e.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); return coQ('#panelBody .phDots') || coQ('#panelBody .phPages'); };
 const coPhone = () => coQ('#fmPhone') || coQ('#phoneBtn') || coQ('#hamBtn');
 const coQ = s => { for (const e of document.querySelectorAll(s)) if (coVis(e)) return e; return null; };
-const coBtn = sub => { for (const b of document.querySelectorAll('#panelBody button[data-m]')) if (b.dataset.m.includes(sub) && coVis(b)) return b; return null; };
+const coBtn = sub => { let off = null; for (const b of document.querySelectorAll('#panelBody button[data-m]')) if (b.dataset.m.includes(sub)) { if (coVis(b) && coInView(b)) return b; off = off || b; }
+  if (off && CO.scr !== CO.i + sub) { CO.scr = CO.i + sub; off.scrollIntoView({ block: 'center', behavior: 'smooth' }); }   // in the panel but scrolled out of sight: bring it in
+  return off && coVis(off) ? off : null; };
+const coInView = e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };
 const coMe = () => P.get(myId);
 const coNear = (key, r = 2.3) => { const t = targetOf(key), m = coMe(); return !!(t && m && t.x != null && areaOf(m.x, m.y)?.id === areaOf(t.x, t.y)?.id && Math.hypot(t.x - m.x, t.y - m.y) < r); };
 const coPanel = k => panel?.kind === k;
@@ -156,6 +159,29 @@ function coachTick() {
   const busy = !$('#tut')?.classList.contains('hidden') || $('.nbFishPop') || !$('#dailyWrap')?.classList.contains('hidden') || (dlgQ && !s.dlg) || s.dlg || $('#popup:not(.hidden)');
   coDraw(S, s, busy);
 }
+// put the tip where it does not cover the lit thing: below → above → beside it → the side with most room (smaller, scrolls)
+function coPlace(R) {
+  const tip = CO.root.querySelector('.coTip'), ar = CO.root.querySelector('.coArrow'); if (!tip) return;
+  const W = innerWidth, H = innerHeight, g = 22, st = tip.style;
+  st.left = '50%'; st.right = ''; st.transform = 'translateX(-50%)'; st.maxHeight = ''; st.width = '';
+  const h = () => tip.getBoundingClientRect().height, w = () => tip.getBoundingClientRect().width;
+  const show = () => { st.visibility = ''; };
+  if (!R) { st.top = Math.max(8, H * .22) + 'px'; return show(); }
+  const cx = clamp((R.l + R.r) / 2, 24, W - 24), arrow = (cls, x, y) => { if (!ar) return; ar.className = 'coArrow ' + cls; ar.style.left = x + 'px'; ar.style.top = y + 'px'; };
+  const below = H - R.b - g - 8, above = R.t - g - 8;
+  if (h() <= below) { st.top = (R.b + g) + 'px'; arrow('up', cx, R.b + 4); return show(); }
+  if (h() <= above) { st.top = (R.t - g - h()) + 'px'; arrow('down', cx, R.t - 22); return show(); }
+  // beside the lit thing (landscape, or a tall thing in the middle)
+  const left = R.l - g - 8, right = W - R.r - g - 8, side = Math.max(left, right);
+  if (side >= 200) { const tw = Math.min(side, 380); st.width = tw + 'px'; st.transform = ''; st.maxHeight = (H - 16) + 'px';
+    if (right >= left) st.left = (R.r + g) + 'px'; else st.left = (R.l - g - tw) + 'px';
+    st.top = clamp((R.t + R.b) / 2 - h() / 2, 8, Math.max(8, H - h() - 8)) + 'px';
+    const cy = clamp((R.t + R.b) / 2, 20, H - 20); arrow(right >= left ? 'left' : 'right', right >= left ? R.r + 6 : R.l - 24, cy - 13); return show(); }
+  // no room anywhere: the bigger side, shorter and scrolling, so the lit thing stays tappable
+  if (below >= above) { st.top = (R.b + g) + 'px'; st.maxHeight = Math.max(90, below) + 'px'; arrow('up', cx, R.b + 4); }
+  else { st.maxHeight = Math.max(90, above) + 'px'; st.top = Math.max(8, R.t - g - h()) + 'px'; arrow('down', cx, R.t - 22); }
+  show();
+}
 function coDraw(S, s, busy) {
   if (!CO.root) { CO.root = document.createElement('div'); CO.root.id = 'coach'; document.body.appendChild(CO.root);
     CO.root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; FX.play('click');
@@ -164,18 +190,18 @@ function coDraw(S, s, busy) {
   // what to light: in a step that lives in a panel, with the panel shut, light the action button again
   let el = null; try { el = s.pk && !coPanel(s.pk) && !s.arrive ? coAct() : s.el?.(); } catch { }
   CO.el = Array.isArray(el) ? el[0] : el;
+  if (panel && !s.pk && CO.el?.nodeType === 1 && !CO.el.closest('#panel') && performance.now() - (CO.t0 || 0) > 600) closePanel();   // the thing to tap is on the HUD under an open panel: shut the panel
   const L = (Array.isArray(el) ? el : [el]).filter(Boolean).map(e => e.getBoundingClientRect());
   const R = L.length ? { l: Math.min(...L.map(r => r.left)) - 8, t: Math.min(...L.map(r => r.top)) - 8, r: Math.max(...L.map(r => r.right)) + 8, b: Math.max(...L.map(r => r.bottom)) + 8 } : null;
   const txt = (typeof s.t === 'function' ? s.t() : s.t) || '', reopen = s.pk && !coPanel(s.pk) && !s.arrive ? '<br><small>(กดปุ่มแอคชั่นเปิดร้านอีกครั้ง)</small>' : '';
   const picks = s.pick ? `<div class="coPick">${coCareers().map(k => `<button type="button" data-car="${k}">${G.careers[k].icon} ${esc(G.careers[k].name)}</button>`).join('')}</div>` : '';
   const sig = [CO.i, txt, R && [R.l, R.t, R.r, R.b].map(Math.round).join(), s.soft, innerWidth, innerHeight].join('|');
   if (sig === CO.sig) return; CO.sig = sig;
-  const below = !R || R.t < innerHeight * .45, tipPos = !R ? 'top:22%' : below ? `top:${Math.min(innerHeight - 220, R.b + 22)}px` : `bottom:${Math.max(8, innerHeight - R.t + 22)}px`;
-  const ax = R ? clamp((R.l + R.r) / 2, 24, innerWidth - 24) : 0;
   CO.root.className = s.soft || !R ? 'soft' : '';
-  CO.root.innerHTML = (R ? `<i class="coRing" style="left:${R.l}px;top:${R.t}px;width:${R.r - R.l}px;height:${R.b - R.t}px"></i><b class="coArrow ${below ? 'up' : 'down'}" style="left:${ax}px;${below ? `top:${R.b + 4}px` : `top:${R.t - 22}px`}"></b>` : '')
-    + `<div class="coTip" style="${tipPos}"><div class="coHead"><span><small>${esc(tr(s.ch || ''))}</small></span><button type="button" data-co="skip">${esc(tr('ข้ามบทสอน'))}</button></div>`
+  CO.root.innerHTML = (R ? `<i class="coRing" style="left:${R.l}px;top:${R.t}px;width:${R.r - R.l}px;height:${R.b - R.t}px"></i><b class="coArrow"></b>` : '')
+    + `<div class="coTip" style="top:0;visibility:hidden"><div class="coHead"><span><small>${esc(tr(s.ch || ''))}</small></span><button type="button" data-co="skip">${esc(tr('ข้ามบทสอน'))}</button></div>`
     + `<p>${tr(txt)}${reopen}</p>${picks}${s.manual ? `<button type="button" class="coNext" data-co="next">${esc(tr('ต่อ →'))}</button>` : ''}</div>`;
+  coPlace(R);
 }
 setInterval(coachTick, 300);
 window.__ltCoachEl = () => CO.el?.nodeType === 1 ? CO.el : null;
