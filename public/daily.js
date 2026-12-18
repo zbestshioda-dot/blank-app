@@ -100,6 +100,122 @@ function busRide(m) {
     { x: (m.isNew ? `🎫 ได้ตั๋วของ${P.n} (${n}/12) · ` : '') + `🎁 💎${m.gems} + 🧧 ผ้ายันต์นำโชค` + (m.full ? `<br>🎉 ครบ 12 ใบ! ได้อีก 💎${m.full} + ฉายา "ผู้โดยสารคนที่ 13" + 👮 ชุดคนขับรถเมล์สาย 99 (ใส่ให้แล้ว)` : '') }] });
 }
 // 👻 inside bus 99: a dark pixel bus interior behind the story text (flickering light, see-through passengers, the stopped clock)
+// Route 99 secrets. Nothing here changes the server's recovery clock.
+console.info('[ต้นกล้า]: เฮ้ย! แอบเปิดดูหลังบ้านเมืองนี้เหรอ? อย่าไปลบไฟล์ year_1996.dat ล่ะ');
+let townTitle99 = null;
+function tab99() {
+  if (document.hidden && townTitle99 === null) {
+    townTitle99 = document.title;
+    document.title = Math.random() < .5 ? 'สาย 99 ใกล้ถึงแล้ว...' : 'เบาะ 13 ยังว่างนะ';
+  } else if (!document.hidden && townTitle99 !== null) {
+    document.title = townTitle99;
+    townTitle99 = null;
+  }
+}
+document.addEventListener('visibilitychange', tab99);
+addEventListener('pageshow', tab99);
+
+function sky317(now) {
+  // Bangkok is UTC+7 all year. Use the synced wall clock, never the town phase.
+  const ms = (now + 7 * 3600000) % 86400000 - 197 * 60000;
+  return Math.max(0, Math.min(1, ms / 2500, (60000 - ms) / 2500));
+}
+function tint317(strength) {
+  const wash = ctx.createLinearGradient(0, 0, 0, VH);
+  wash.addColorStop(0, 'rgba(83,48,110,.64)');
+  wash.addColorStop(1, 'rgba(61,33,84,.22)');
+  ctx.save(); ctx.globalAlpha = strength; ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, VW, VH); ctx.restore();
+}
+
+const wakeLine99 = 'ตื่นได้แล้ว ยังไม่ถึงป้าย';
+let dream99 = null;
+function endDream99() {
+  const d = dream99;
+  if (!d) return;
+  dream99 = null;
+  clearTimeout(d.timer);
+  if (d.ov) { d.ov.dataset.ch = ''; d.ov.remove(); }
+  if (d.audio) d.audio.pause();
+  if (d.utterance && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+}
+function voice99(d) {
+  if (!FX.opts.voice || !FX.opts.sfx || !FX.opts.vol) return;
+  const speak = () => {
+    if (dream99 !== d || !FX.opts.voice || !FX.opts.sfx || !window.SpeechSynthesisUtterance || !window.speechSynthesis || speechSynthesis.speaking || speechSynthesis.pending) return;
+    const u = new SpeechSynthesisUtterance(wakeLine99);
+    u.lang = 'th-TH'; u.rate = 1.16; u.pitch = .88; u.volume = FX.opts.vol;
+    d.utterance = u; u.onend = u.onerror = () => { d.utterance = null; };
+    speechSynthesis.speak(u);
+  };
+  if (!d.audio || d.audio.readyState < 2) return speak();
+  d.audio.volume = FX.opts.vol; d.audio.playbackRate = 1.15;
+  d.audio.play().catch(speak);
+}
+function queueDream99(down) {
+  endDream99();
+  if (!down || !['veg', 'hosp'].includes(down.kind) || !Number.isFinite(down.until) || Math.random() >= .1) return;
+  const d = dream99 = {};
+  if (TTS_ON && FX.opts.voice && FX.opts.sfx) {
+    d.audio = new Audio('api/tts?g=f&t=' + encodeURIComponent(wakeLine99));
+    d.audio.preload = 'auto';
+  }
+  d.timer = setTimeout(() => {
+    const player = P.get(myId);
+    if (!player || me?.down?.t !== down.t || !me?.down || document.hidden || down.until <= Date.now() + clockOff) return endDream99();
+    const ov = d.ov = document.createElement('div');
+    ov.id = 'dream99'; ov.dataset.ch = '99';
+    ov.innerHTML = '<b>สาย 99</b><canvas width="320" height="320"></canvas><strong></strong>';
+    ov.lastChild.textContent = wakeLine99;
+    document.body.appendChild(ov);
+    d.timer = setTimeout(endDream99, 2000);
+    const g = ov.querySelector('canvas').getContext('2d');
+    bus99Bg(ov);
+    if (CH_ATLAS?.h) {
+      // The foreground seat is aligned with the sleeper, even on wide screens.
+      g.fillStyle = '#101e27'; g.fillRect(47, 119, 218, 170);
+      g.fillStyle = '#28444a'; g.fillRect(53, 124, 206, 122);
+      g.fillStyle = '#172c35'; g.fillRect(56, 139, 200, 102);
+      g.fillStyle = '#305259'; g.fillRect(45, 245, 222, 19);
+      g.fillStyle = '#efce87'; g.font = 'bold 16px monospace'; g.fillText('13', 226, 156);
+      g.translate(160, 278); g.rotate(-.12);
+      drawCharTo(g, { ...player, pose: 'bed', face: 'sleepy', faceT: Infinity }, 0, 0, 275 / CH_ATLAS.h, 'front', 0, false, true);
+    }
+    voice99(d);
+  }, Math.max(0, down.until - Date.now() - clockOff - 2000));
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && dream99?.ov) endDream99(); });
+
+
+// A private reaction only for participants standing beside Ton Kla.
+function outfitMatch99(a, b) {
+  if (a.id === b.id || b.npc || b.id <= 0 || b.veh || b.ps || b.fl) return false;
+  if (a.of !== b.of || a.au !== b.au || a.bl !== b.bl || a.um !== b.um || a.dye !== b.dye) return false;
+  // A full outfit covers the base shirt and pants.
+  if (a.of && OUTFIT_SHEET[G.outfitDefs?.[a.of]?.base || a.of]) return true;
+  return ['shirt','pants'].every(k => (a.lk?.[k] ?? DEFAULT_LOOK[k]) === (b.lk?.[k] ?? DEFAULT_LOOK[k]));
+}
+let twinNear99 = false, twinNext99 = 0;
+function twins99() {
+  const s = P.get(myId);
+  if (!s || s.veh || s.ps || s.fl || s.pose || !me) { twinNear99 = false; return; }
+  let ton;
+  for (const o of P.values()) if (o.fid === 'tonkla') { ton = o; break; }
+  const near = p => Math.hypot(p.x - ton.x, p.y - ton.y) <= 3 && inMyDim(p);
+  if (!ton || !near(s)) { twinNear99 = false; return; }
+  for (const o of P.values()) {
+    if (!outfitMatch99(s, o) || !near(o) || Math.hypot(s.x - o.x, s.y - o.y) > 3) continue;
+    if (!twinNear99 && performance.now() >= twinNext99) {
+      ton.bubble = 'เฮ้ย! บั๊กเหรอ?'; ton.bt = performance.now() + 4000;
+      toast('ต้นกล้า: เฮ้ย! บั๊กเหรอ? เมืองนี้เริ่มก๊อปปี้คนแล้วเหรอเนี่ย!', '😲', true, true);
+      twinNext99 = performance.now() + 60000;
+    }
+    twinNear99 = true;
+    return;
+  }
+  twinNear99 = false;
+}
+
 function bus99Bg(ov) {
   let c = ov.querySelector('.ms99'); if (!c) { c = document.createElement('canvas'); c.className = 'ms99'; ov.prepend(c); }
   const W = 120, H = Math.round(W * innerHeight / innerWidth); c.width = W; c.height = H; const g = c.getContext('2d'), vx = W / 2, vy = H * .36;

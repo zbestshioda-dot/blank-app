@@ -312,6 +312,7 @@ function draw(t) {
   pfm('sky');
   if (dark > 0.01 && !myRoom) drawLights(X, Y, dark, wind);
   }
+  if (!myRoom) { const violet = sky317(Date.now() + clockOff); if (violet) tint317(violet); }
   pfm('lights');
   if (!myRoom) drawZTint(t);
   drawHeads(X, Y);

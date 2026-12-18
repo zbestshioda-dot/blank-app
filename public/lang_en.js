@@ -16225,3 +16225,18 @@ Object.assign(window.LT_EN, {"แตะคนที่ต่างในภา�
 Object.assign(window.LT_EN, {"🔄 เปลี่ยนเควสต์":"🔄 Reroll"});
 Object.assign(window.LT_EN, {"💼 เปิดงานของฉันเพื่อดูขั้นตอนและเวลาที่เหลือของภารกิจ":"💼 Open My Job to check mission steps and time remaining", "🎮 ขยายปุ่มเกมงานและจัดพื้นที่เล่นใหม่เมื่อหมุนจอ":"🎮 Larger work game buttons and a new landscape layout", "📜 เควสต์รายวันและรายสัปดาห์สลับได้สะดวกขึ้น ร้านสัตว์เลี้ยงแบ่งหน้าแล้ว":"📜 Switch between daily and weekly quests more easily and browse the pet shop by page"});
 Object.assign(window.LT_EN, {"💞 คู่รัก +10%":"💞 Spouse +10%", "อยู่ใกล้คู่สมรสในพื้นที่เดียวกันไม่เกิน 6 ช่อง เพิ่มรายได้จากงานที่เข้าเงื่อนไข 10%":"Stay within six tiles of your spouse in the same area for 10% extra eligible work income."});
+
+Object.assign(window.LT_EN, {'🌿 เสียงธรรมชาติ':'🌿 Nature sounds'});
+
+Object.assign(window.LT_EN, {'🔋 ประหยัดเสียง':'🔋 Low memory audio', 'ลดจำนวนเสียงซ้อนและหน่วยความจำที่ใช้':'Limit overlapping sounds and memory use'});
+Object.assign(window.LT_EN, {
+  '[ต้นกล้า]: เฮ้ย! แอบเปิดดูหลังบ้านเมืองนี้เหรอ? อย่าไปลบไฟล์ year_1996.dat ล่ะ': '[Ton Kla] Hey! Peeking behind the scenes? Don’t delete year_1996.dat!',
+  'สาย 99 ใกล้ถึงแล้ว...': 'Route 99 is almost here...',
+  'เบาะ 13 ยังว่างนะ': 'Seat 13 is still empty',
+  'ตื่นได้แล้ว ยังไม่ถึงป้าย': 'Wake up. We’re not at the stop yet.'
+});
+Object.assign(window.LT_EN, {
+  'บาร์เทนเดอร์: เมื่อ 30 ปีก่อน ก็มีคนมานั่งสั่งแบบนี้ทุกคืน... ก่อนจะเงียบไปเลย': 'Bartender: Thirty years ago, someone sat here and ordered just like that every night... Then it all went quiet.',
+  'เฮ้ย! บั๊กเหรอ?': 'Whoa! A bug?',
+  'ต้นกล้า: เฮ้ย! บั๊กเหรอ? เมืองนี้เริ่มก๊อปปี้คนแล้วเหรอเนี่ย!': 'Ton Kla: Whoa! A bug? Is this town copying people now?!'
+});

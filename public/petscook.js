@@ -87,7 +87,7 @@ function cookFx(kind) {
   else if (kind === 'ready') { FX.play('ding'); if (navigator.vibrate) navigator.vibrate(30); }
   else if (kind === 'burnt' || kind === 'fail') FX.play('fail');
   else if (kind === 'serve' || kind === 'plated') FX.play('chime');
-  else if (kind === 'pot') FX.play('splash'); else if (kind === 'grill' || kind === 'pan') FX.play('sizzle'); else if (kind === 'board') FX.play('munch');
+  else if (kind === 'pot') FX.play('splash'); else if (kind === 'grill' || kind === 'pan') FX.play('sizzle'); else if (kind === 'board') FX.play('chop');
 }
 // sounds while you work: chopping knocks at the board, sizzling at the pan
 setInterval(() => {

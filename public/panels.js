@@ -32,7 +32,8 @@ function openPanel(p) {
     back.onclick = () => openPanel({ kind: 'phone' });
     $('#panelBody').before(back);
   }
-  if (!panel) FX.play('open');
+  if (p.kind === 'bag' && panel?.kind !== 'bag') FX.play('bag');
+  else if (!panel && p.kind !== 'lbook') FX.play('open');
   const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st || menuPositionKey(panel) !== menuPositionKey(p);
   if (diffP) rememberPosition();
   const saved = diffP && menuPositions.get(menuPositionKey(p));

@@ -336,7 +336,11 @@ const zoneId = a => D.zoneAt(a.x, a.y)?.id;   // 'park' / 'field' inside the tow
 
 function send(a, obj) { if (a.ws && a.ws.readyState === 1) a.ws.send(JSON.stringify(obj)); }
 function broadcast(obj) { const s = JSON.stringify(obj); for (const a of online.values()) if (a.ws?.readyState === 1) a.ws.send(s); }
-function toast(a, msg, icon = '✅', ok = true) { send(a, { t: 'toast', msg, icon, ok }); }
+function toast(a, msg, icon = '✅', ok = true, sfx) { send(a, { t: 'toast', msg, icon, ok, sfx }); }
+function foodSound(id, it) {
+  if (['water', 'coffee', 'thaitea', 'soda', 'drink', 'r_milk'].includes(id)) return 'drink';
+  if (it.eat.hunger > 0) return 'munch';
+}
 function feed(text) {
   const m = { t: 'chat', sys: true, text, ts: now() };
   sysLog.push(m); if (sysLog.length > 20) sysLog.shift();
@@ -4450,6 +4454,20 @@ const barView = () => {
   return { sg: barStage ? { id: barStage.id, n: barStage.name, song: barStage.song, until: barStage.until, tips: barStage.tips } : null, br: barBrawl ? { n: barBrawl.name, until: barBrawl.until } : null };
 };
 const barTell = () => { for (const o of online.values()) if (inBar(o)) markMe(o); };
+
+// A guest's streak belongs to one game night, including the hours after midnight.
+const barStreak99 = new WeakMap();
+function drink99(a, id, t) {
+  const h = D.hourAt(t);
+  if (h >= D.CLOCK.dawn && h < D.CLOCK.dusk) return barStreak99.delete(a);
+  const night = D.dayAt(t) - (h < D.CLOCK.dawn ? 1 : 0);
+  let run = barStreak99.get(a);
+  if (!run || run.night !== night || run.id !== id) {
+    run = { id, night, count: 0 };
+    barStreak99.set(a, run);
+  }
+  if (++run.count === 3) send(a, { t: 'bar99' });
+}
 function barAct(a, s, m) {
   const B0 = D.BAR, t = now();
   if (s.type === 'bar' && m.a === 'drink') {
@@ -4457,6 +4475,7 @@ function barAct(a, s, m) {
     if (!cd(a, 'bdrink', 1200, true)) return;
     if (d.drunk > 0 && drunkLv(a) >= B0.max - 5) return toast(a, 'บาร์เทนเดอร์ไม่ขายแอลกอฮอล์ให้แล้ว คุณเมามากเกินไป! ลองน้ำเปล่าหรือกาแฟดำก่อนนะ', '🙅', false);
     if (!pay(a, d.price)) return;
+    drink99(a, m.id, t);
     a.dk = { v: clamp(drunkLv(a) + d.drunk, 0, B0.max), t };
     if (d.health) a.health = clamp(a.health + d.health, 1, hCap(a));
     joy(a, d.happy); stat(a, 'drinks'); markMe(a); sendRoster(); FX0(a, 'pick');
@@ -5033,7 +5052,7 @@ function act(a, m) {
       if (it.base < 100 && !it.bake) infect(a, 'poison', 0.03);
       ate(a, m.item);
       markMe(a); quest(a, 'eat');
-      { const tx = VITALS.eatTxt({ ...it.eat, energy: it.bake ? it.eat.energy : 0, health: 0 }); return toast(a, `กิน${it.name}${tx ? ' · ' + tx : ' อร่อย!'}`, it.icon); }
+      { const tx = VITALS.eatTxt({ ...it.eat, energy: it.bake ? it.eat.energy : 0, health: 0 }); return toast(a, `กิน${it.name}${tx ? ' · ' + tx : ' อร่อย!'}`, it.icon, true, foodSound(m.item, it)); }
     }
     case 'restaurant.buy': case 'bakery.buy': {      // take-away: keep it in your bag for later
       const it = D.ITEMS[m.item]; if (!it || !(s.type === 'bakery' ? it.bake : it.menu)) return;
@@ -5729,7 +5748,7 @@ function useItem(a, id) {
   ate(a, id);
   const bs = BF.eat(a, id, now());
   markMe(a);
-  toast(a, `ใช้ ${it.icon}${it.name}${VITALS.eatTxt(e) ? ' · ' + VITALS.eatTxt(e) : ''}${bs.length ? ` · ได้บัพ ${bs.map(k => BF.BUFFS[k].icon + BF.BUFFS[k].name).join(' ')} 20 นาที` : ''}`, it.icon);
+  toast(a, `ใช้ ${it.icon}${it.name}${VITALS.eatTxt(e) ? ' · ' + VITALS.eatTxt(e) : ''}${bs.length ? ` · ได้บัพ ${bs.map(k => BF.BUFFS[k].icon + BF.BUFFS[k].name).join(' ')} 20 นาที` : ''}`, it.icon, true, foodSound(id, it));
 }
 
 // ------------------------------------------------------------------ player-to-player

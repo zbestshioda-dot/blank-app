@@ -1,9 +1,30 @@
 'use strict';
 // 📊 HUD (NB_HUD block, NB_ART_V) (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ------------------------------------------------------------------ HUD
+let clockHits99 = 0, lastHit99 = -Infinity, clockGlitch99 = false;
+function hitClock99(e) {
+  e.stopPropagation();
+  if (!G || !me || clockGlitch99) return;
+  const t = performance.now();
+  clockHits99 = t - lastHit99 > 650 ? 1 : clockHits99 + 1;
+  lastHit99 = t;
+  if (clockHits99 < 13) return;
+  clockHits99 = 0;
+  clockGlitch99 = true;
+  const el = $('#cTime');
+  el.classList.add('glitch99');
+  el.textContent = '03:17';
+  FX.play('tick99');
+  setTimeout(() => {
+    clockGlitch99 = false;
+    el.classList.remove('glitch99');
+    if (G && me) el.textContent = hhmm(hourNow());
+  }, 950);
+}
+$('#cTime').addEventListener('click', hitClock99);
 function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
-  $('#cTime').textContent = hhmm(h);
+  $('#cTime').textContent = clockGlitch99 ? '03:17' : hhmm(h);
   if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
   { const w = $('#cWx'), k = wd?.ev?.id === 'rain' ? 'rain' : h >= 19 || h < 6 ? 'moon' : 'sun'; w.textContent = { rain: '🌧️', moon: '🌙' }[k] || (h < 8 || h >= 17 ? '⛅' : '☀️'); w.dataset.w = k; }
 }

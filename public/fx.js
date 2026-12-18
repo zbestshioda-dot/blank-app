@@ -1,8 +1,8 @@
 'use strict';
-// Sound (synthesised with Web Audio, no files to download) + visual effects.
+// Sound (MP3 clips with Web Audio fallback) + visual effects.
 window.FX = (() => {
   // ------------------------------------------------------------------ settings
-  const st = { sfx: true, music: true, vol: 0.9, voice: true };
+  const st = { sfx: true, liteAudio: navigator.deviceMemory > 0 && navigator.deviceMemory <= 2, ambience: true, music: true, vol: 0.9, voice: true };
   try { Object.assign(st, JSON.parse(localStorage.getItem('lt_audio') || '{}')); } catch { }
   const save = () => { try { localStorage.setItem('lt_audio', JSON.stringify(st)); } catch { } };
 
@@ -22,6 +22,7 @@ window.FX = (() => {
     musicBus = ac.createGain(); musicBus.gain.value = st.music ? 0.16 : 0; musicBus.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    if (st.sfx) clips();
     startMusic();
     return ac;
   }
@@ -108,6 +109,10 @@ window.FX = (() => {
       noise(0.08, { filter: 'lowpass', freq: 900, vol: 0.18 * k });
     },
     pray() { [N.C5, N.G5].forEach((f, i) => tone(f, 1.6, { vol: 0.1, at: i * 0.25, attack: 0.05 })); },
+    tick99() {
+      noise(.025, { freq: 2900, q: 3, vol: .34 });
+      tone(1240, .075, { type: 'triangle', vol: .28, slide: 790 });
+    },
     ding() { kal(K(9), 0, .8); kal(K(12), 0.1, .8, .6); },
     bite() { for (let i = 0; i < 3; i++) tone(N.A5, 0.07, { type: 'square', vol: 0.12, at: i * 0.1 }); noise(0.3, { filter: 'lowpass', freq: 1500, sweep: 300, vol: 0.25, at: 0.05 }); },
     alarm() { for (let i = 0; i < 4; i++) { tone(620, 0.32, { type: 'sawtooth', vol: 0.07, at: i * 0.6, slide: 880 }); tone(880, 0.26, { type: 'sawtooth', vol: 0.07, at: i * 0.6 + 0.32, slide: 620 }); } },
@@ -123,6 +128,10 @@ window.FX = (() => {
     zbite() { noise(0.18, { filter: 'lowpass', freq: 1800, sweep: 400, vol: 0.3 }); tone(160, 0.35, { type: 'square', vol: 0.08, slide: 60, at: 0.05 }); },
     splash() { noise(0.45, { filter: 'lowpass', freq: 2500, sweep: 250, vol: 0.3 }); tone(300, 0.15, { vol: 0.08, slide: 120 }); },
     sizzle() { noise(0.6, { filter: 'highpass', freq: 3500, vol: 0.12 }); noise(0.4, { filter: 'highpass', freq: 5000, vol: 0.08, at: 0.2 }); },
+    drink() { SFX.plop(); },
+    bag() { SFX.open(); },
+    door() { SFX.whoosh(); },
+    fishbite() { SFX.bite(); },
     munch() { for (let i = 0; i < 3; i++) noise(0.06, { freq: 700, q: 2, vol: 0.18, at: i * 0.13 }); },
     sleep() { tone(392, 0.6, { vol: 0.08, attack: 0.1 }); tone(330, 0.8, { vol: 0.08, at: 0.3, attack: 0.1 }); },
     heal() { [N.E5, N.A5, N.C6].forEach((f, i) => tone(f, 0.4, { vol: 0.1, at: i * 0.1, attack: 0.02 })); },
@@ -160,15 +169,71 @@ window.FX = (() => {
     legend() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, { type: 'triangle', at: i * 0.07, vol: 0.12 })); },
   };
   let lastT = -1, prevT = -1; const busy = () => ac && ac.currentTime - prevT < 0.12;   // menu sounds stay quiet when a button sound just played
-  // 🔊 level-up / legend / lose jingles from recorded clips (assets/sfx/<name>.mp3, Kenney CC0, 1–12 KB each): fetched after the first tap, synth plays until they arrive
-  const CLIP = { levelup: .4, legend: .4, lose: .4 }, clipBuf = {};
-  function clips() { if (clips.on || !ac) return; clips.on = 1; for (const k in CLIP) fetch(`assets/sfx/${k}.mp3?v=1`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(x => new Promise((ok, no) => ac.decodeAudioData(x, ok, no))).then(b => { clipBuf[k] = b; }).catch(() => { }); }
-  function clip(name) {
-    const b = clipBuf[name]; if (!b) return false;
-    if ((name === 'open' || name === 'close') && busy()) return true;
-    const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = CLIP[name]; src.connect(g); g.connect(sfxBus); src.start(); return true;
+  // Short user-supplied UI cues and three isolated steps per surface. Keep synth fallback.
+  const CLIP = {
+    munch: .16, drink: .19, sleep: .13, heal: .19, heart: .26, door: .17, bag: .16,
+    book: .18, cast: .18, plop: .21, fishbite: .21, reel: .105, snap: .22, splash: .2,
+    click: .13, open: .18, close: .16, pop: .18, cartoon: .2, coin: .19, spend: .14,
+    chime: .18, fail: .15, notice: .17, victory: .22, treasure: .22, page: .16, lose: .4 };
+  const floorSound = { '.': 'grass', f: 'grass', '=': 'road', ',': 'road', c: 'road', i: 'indoor', D: 'indoor', p: 'indoor' };
+  const nextStep = { grass: 0, road: 0, indoor: 0 };
+  for (const surface in nextStep) for (let i = 0; i < 3; i++) CLIP[surface + i] = .09;
+  const clipBuf = new Map(), lastClip = new Map();
+  const queued = new Set(), pending = new Set(), retryAt = new Map();
+  let activeClips = 0;
+  function pumpClips() {
+    if (!st.sfx || !ac || !queued.size || pending.size >= (st.liteAudio ? 1 : 2)) return;
+    const k = queued.values().next().value;
+    queued.delete(k); pending.add(k);
+    fetch('assets/sfx/' + k + '.mp3?v=town2')
+      .then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then(x => new Promise((ok, no) => ac.decodeAudioData(x, ok, no)))
+      .then(b => {
+        clipBuf.set(k, b);
+        while (clipBuf.size > (st.liteAudio ? 12 : 37)) clipBuf.delete(clipBuf.keys().next().value);
+      }).catch(() => retryAt.set(k, performance.now() + 15000))
+      .finally(() => { pending.delete(k); setTimeout(pumpClips, 40); });
   }
-  function play(name, arg) { if (!st.sfx) return; ensure(); clips(); prevT = lastT; lastT = ac ? ac.currentTime : -1; try { if (ac && CLIP[name] && clip(name)) return; SFX[name] && SFX[name](arg); } catch { } }
+  function requestClip(k) {
+    if (!Object.prototype.hasOwnProperty.call(CLIP, k) || clipBuf.has(k) || pending.has(k) || performance.now() < retryAt.get(k)) return;
+    queued.add(k); pumpClips();
+  }
+  function clips() {
+    if (clips.on || !ac) return;
+    clips.on = true;
+    for (const k of ['click', 'open', 'close', 'pop']) requestClip(k);
+  }
+  function clip(name, arg) {
+    let key = name;
+    if (name === 'step') {
+      const surface = floorSound[arg];
+      if (!surface) return false;
+      key = surface + nextStep[surface];
+      nextStep[surface] = (nextStep[surface] + 1) % 3;
+    } else if (name === 'levelup') key = 'victory';
+    else if (name === 'legend') key = 'treasure';
+    else if (name === 'pop' && arg === 'cartoon') key = 'cartoon';
+    const b = clipBuf.get(key);
+    if (!b) { requestClip(key); return false; }
+    if (st.liteAudio) { clipBuf.delete(key); clipBuf.set(key, b); }
+    // Block duplicate reward events, but let a menu still sound after a button tap.
+    const gap = key === 'heart' ? .38 : Math.min(b.duration * .8, .9);
+    if (ac.currentTime - (lastClip.get(key) ?? -1) < gap) return true;
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = b;
+    if (key === 'reel') src.playbackRate.value = 1 + .18 * (arg || 0);
+    g.gain.value = CLIP[key] * ((name === 'open' || name === 'close') && busy() ? .6 : 1);
+    src.onended = () => { activeClips--; src.disconnect(); g.disconnect(); };
+    src.connect(g); g.connect(sfxBus); src.start(); activeClips++;
+    lastClip.set(key, ac.currentTime);
+    return true;
+  }
+  function play(name, arg) {
+    if (!st.sfx || !ensure()) return;
+    if (activeClips >= (st.liteAudio ? 4 : 8)) return;
+    clips(); prevT = lastT; lastT = ac.currentTime;
+    try { if (!clip(name, arg)) SFX[name]?.(arg); } catch { }
+  }
 
   // ------------------------------------------------------------------ background music
   // gentle generative tune: a 4-chord pad loop with random pentatonic plucks
@@ -193,6 +258,8 @@ window.FX = (() => {
     st[k] = v; save(); ensure();
     if (!ac) return;
     const t = ac.currentTime;
+    if (k === 'liteAudio' && v) while (clipBuf.size > 12) clipBuf.delete(clipBuf.keys().next().value);
+    if (k === 'sfx' && v) { clips(); pumpClips(); }
     if (k === 'sfx') sfxBus.gain.setTargetAtTime(v ? 0.55 : 0, t, 0.05);
     if (k === 'music') musicBus.gain.setTargetAtTime(v ? 0.16 : 0, t, 0.3);
     if (k === 'vol') master.gain.setTargetAtTime(Math.max(0, Math.min(1, +v || 0)), t, 0.04);

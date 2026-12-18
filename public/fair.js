@@ -52,7 +52,7 @@ function fairPlay(m) {
         g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(ax, ay, 14, 0, 7); g.moveTo(ax - 22, ay); g.lineTo(ax + 22, ay); g.moveTo(ax, ay - 22); g.lineTo(ax, ay + 22); g.stroke();
         for (const f of fx) { const k = (tt - f.t) * 3; if (k < 1) { g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.beginPath(); g.arc(f.x, f.y, 10 + k * 30, 0, 7); g.stroke(); } }
         g.fillStyle = '#fff'; g.font = 'bold 20px sans-serif'; g.textAlign = 'left'; g.fillText('🎯'.repeat(darts), 16, 350);
-        if (tap && darts > 0) { darts--; const hit = balls.find(b => !b.pop && Math.hypot(b.x - ax, b.y - ay) < 26); if (hit) { hit.pop = 1; score++; FX.play('pop'); } else FX.play('click'); fx.push({ x: ax, y: ay, t: tt }); if (!darts) finish(); }
+        if (tap && darts > 0) { darts--; const hit = balls.find(b => !b.pop && Math.hypot(b.x - ax, b.y - ay) < 26); if (hit) { hit.pop = 1; score++; FX.play('pop', 'cartoon'); } else FX.play('click'); fx.push({ x: ax, y: ay, t: tt }); if (!darts) finish(); }
         info.textContent = `แตก ${score} ลูก`;
       }; },
     ring: () => { let rings = 3, phase = 0, res = []; tip.textContent = 'กดตอนเข็มอยู่ในช่องสีเขียว';
