@@ -167,7 +167,7 @@ function coDraw(S, s, busy) {
   const ax = R ? clamp((R.l + R.r) / 2, 24, innerWidth - 24) : 0;
   CO.root.className = s.soft || !R ? 'soft' : '';
   CO.root.innerHTML = (R ? `<i class="coRing" style="left:${R.l}px;top:${R.t}px;width:${R.r - R.l}px;height:${R.b - R.t}px"></i><b class="coArrow ${below ? 'up' : 'down'}" style="left:${ax}px;${below ? `top:${R.b + 4}px` : `top:${R.t - 22}px`}"></b>` : '')
-    + `<div class="coTip" style="${tipPos}"><div class="coHead"><span>${esc(tr('สอนเล่น'))} ${CO.i + 1}/${S.length}<small>${esc(tr(s.ch || ''))}</small></span><button type="button" data-co="skip">${esc(tr('ข้ามบทสอน'))}</button></div>`
+    + `<div class="coTip" style="${tipPos}"><div class="coHead"><span><small>${esc(tr(s.ch || ''))}</small></span><button type="button" data-co="skip">${esc(tr('ข้ามบทสอน'))}</button></div>`
     + `<p>${tr(txt)}${reopen}</p>${picks}${s.manual ? `<button type="button" class="coNext" data-co="next">${esc(tr('ต่อ →'))}</button>` : ''}</div>`;
 }
 setInterval(coachTick, 300);
