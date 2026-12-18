@@ -580,6 +580,24 @@ function drawWalkAuraFront(p, px, py, t) {
   }
   ctx.restore();
 }
+// 👤 your own character stands out on a phone screen (18 Dec): tune these numbers
+const ME_SHADOW = .5;            // ground shadow: darkness in the middle (fades to 0 at the edge)
+const ME_SHADOW_RX = .46;        // ground shadow: half-width, in tiles
+const ME_SHADOW_RY = .17;        // ground shadow: half-height, in tiles
+const ME_LIFT = .14;             // brightness: the sprite drawn again with 'lighter' at this alpha (~+14%, no ctx.filter)
+const ME_GLOW = .14;             // night glow: strength at full dark
+const ME_GLOW_R = 1.9;           // night glow: radius, in tiles
+const ME_GLOW_RGB = '255,235,190';   // night glow: warm white
+function meShadow(px, py) {   // a soft black oval under the feet (a cached radial-gradient picture, drawn in place)
+  const g = glowImg('0,0,0', 32), rx = TS * ME_SHADOW_RX, ry = TS * ME_SHADOW_RY, a = ctx.globalAlpha;
+  ctx.globalAlpha = ME_SHADOW; ctx.drawImage(g, px - rx, py - ry, rx * 2, ry * 2); ctx.globalAlpha = a;
+}
+function meGlow(X, Y, dark) {   // called after the night darkness: a faint warm light round you
+  const m = P.get(myId); if (!m || ME_GLOW <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  glowAt(glowImg(ME_GLOW_RGB, TS * ME_GLOW_R), m.rx * TS + X, (m.ry - .45) * TS + Y, ME_GLOW * Math.min(1, dark * 1.6));
+  ctx.restore();
+}
 function drawPlayer(p, X, Y, t) {
   if (WW.ph === 'on' && p.id !== myId && wwHidden(p.id) && !p._disg) {   // 🎭 in disguise: drawn as a plain townsperson, no name, no balloon
     const keep = { lk: p.lk, of: p.of, bl: p.bl, dye: p.dye, adm: p.adm }, id = Math.abs(+p.id || 0);
@@ -616,7 +634,7 @@ function drawPlayer(p, X, Y, t) {
   let px = px0, py = py0;
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
-  if (!fo?.high && !fo?.swim && !p.fl) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); sunShadow(px, py, TS * 1.5, rx); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
+  if (!fo?.high && !fo?.swim && !p.fl) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); sunShadow(px, py, TS * 1.5, rx); if (p.id === myId && !RV && !lying) meShadow(px, py); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
   // A short heel mark behind each stride. Running leaves a longer trail.
   if (moving && p.id === myId && !p.fl && !fo && !RV && !pose && !ECO && !FX_LOW && !townMotion.matches && drawArea?.id === 'town') {
     const phase = p.walk / 2.8, side = Math.floor(phase) % 2 ? 1 : -1;
@@ -645,7 +663,9 @@ function drawPlayer(p, X, Y, t) {
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
   else if (fo?.swim) { ctx.beginPath(); ctx.rect(px - TS, py - H * 1.2, TS * 2, H * .78); ctx.clip(); drawCharTo(ctx, p, px, py + Math.sin(t / 380 + p.id) * TS * .05, k, 'front', 0); }   // swimming: only head and shoulders above the water
   else if (sitting) drawCharTo(ctx, p, px, py, k, view, 0, dir === 'left', true);   // seated: whole body, legs folded (facing the way the bench does)
-  else { if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } drawPPE(p, px, py, H, view, frame, dir === 'left', t) || drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // standing still: a soft breath
+  else { if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } const ppe = drawPPE(p, px, py, H, view, frame, dir === 'left', t) || drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left') && 0;
+    if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
+  }   // standing still: a soft breath
   ctx.restore();
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);

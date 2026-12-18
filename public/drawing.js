@@ -313,6 +313,7 @@ function draw(t) {
   pfm('sky');
   if (dark > 0.01 && !myRoom) drawLights(X, Y, dark, wind);
   }
+  if (dark > .01) meGlow(X, Y, dark);   // 👤 werewolf.js: your own warm glow in the dark
   if (!myRoom) { const violet = sky317(Date.now() + clockOff); if (violet) tint317(violet); }
   pfm('lights');
   if (!myRoom) drawZTint(t);
