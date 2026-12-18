@@ -3,7 +3,7 @@
 // ---- stock market (bank tab): price list with sparklines, a candlestick chart with moving averages and volume, holdings and trading
 const stockHist = {};
 const SK_COL = { up: '#26a69a', dn: '#ef5350' };
-const skCostTxt = (q, price) => { const g = q * price, fee = Math.max(G.stockFee[1], Math.round(g * G.stockFee[0])), tot = Math.ceil(g) + fee; return `💰 เงินที่มี <b>${money(me.money)}</b> · ${q.toLocaleString()} หุ้น ใช้เงิน <b style="color:${tot > me.money ? 'var(--bad)' : 'inherit'}">${money(tot)}</b> (รวมค่าธรรมเนียม ${money(fee)})${tot > me.money ? ' · เงินไม่พอ' : ''}`; };
+const skCostTxt = (q, price) => { const g = q * price, fee = Math.max(G.stockFee[1], Math.round(g * G.stockFee[0])), tot = Math.ceil(g) + fee; return `💰 เงินที่มี <b>${money(me.money)}</b> · ${q.toLocaleString()} การ์ดบริษัท ใช้เงิน <b style="color:${tot > me.money ? 'var(--bad)' : 'inherit'}">${money(tot)}</b> (รวมค่าธรรมเนียม ${money(fee)})${tot > me.money ? ' · เงินไม่พอ' : ''}`; };
 function stockPanel(p, st) {
   const sk = wd?.sk; if (!sk) return '<div class="sub">กำลังโหลดตลาด...</div>';
   const sid = p.sid || sk.l[0][0], row = sk.l.find(x => x[0] === sid) || sk.l[0], meta = G.stocks.find(x => x.id === row[0]);
@@ -17,13 +17,13 @@ function stockPanel(p, st) {
   const pl = hold ? (price - hold[1]) * hold[0] : 0;
   const ranges = [[30, '15 นาที'], [60, '30 นาที'], [120, '1 ชม.'], [240, '2 ชม.']].map(([k, l]) => B(l, { fn: 'qtab', set: { sn: k } }, n === k ? 'primary' : '')).join('');
   return `<div class="sub">เปิดตามเวลาธนาคาร · ราคาเปลี่ยนทุก 30 วินาที · ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% (ขั้นต่ำ ${money(G.stockFee[1])}) · ขายได้กำไรเสียภาษี 15% ของกำไร · ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</div>
-    <div class="jobbox">💼 พอร์ตของคุณ มูลค่า <b>${money(Math.round(port.v))}</b>${port.c ? ` · ${port.v - port.c >= 0 ? 'กำไร' : 'ขาดทุน'} <b style="color:${port.v - port.c >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(port.v - port.c)))}</b> (${((port.v / port.c - 1) * 100).toFixed(1)}%)` : ' · ยังไม่มีหุ้น'}</div>
+    <div class="jobbox">💼 พอร์ตของคุณ มูลค่า <b>${money(Math.round(port.v))}</b>${port.c ? ` · ${port.v - port.c >= 0 ? 'กำไร' : 'ขาดทุน'} <b style="color:${port.v - port.c >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(port.v - port.c)))}</b> (${((port.v / port.c - 1) * 100).toFixed(1)}%)` : ' · ยังไม่มีการ์ดบริษัท'}</div>
     <div class="skList">${list}</div>
     <div class="skHead"><div>${meta.icon} <b>${row[0]}</b> ${esc(meta.name)}<small>${esc(meta.desc)}</small></div><div class="skBig">${price.toFixed(2)}<small>${pct(row[2])} <i>24 ชม.เกม</i></small></div></div>
     <div class="tabs skR">${ranges}</div>
     <canvas class="skChart" data-chart="${row[0]}" data-n="${n}"></canvas>
-    <div class="grid2" style="margin-top:6px"><div class="item"><div class="nm">📦 ถืออยู่<small><b>${hold ? hold[0].toLocaleString() : 0}</b> หุ้น${hold ? ` · ทุนเฉลี่ย ${hold[1].toFixed(2)}` : ''}</small></div></div><div class="item"><div class="nm">${pl >= 0 ? '💹 กำไร' : '📉 ขาดทุน'}<small><b style="color:${pl >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(pl)))}</b>${hold ? ` (${((price / hold[1] - 1) * 100).toFixed(1)}%)` : ''}</small></div></div></div>
-    <div class="rowf" style="margin-top:8px"><input id="skQty" type="number" min="1" value="${+p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, maxBuy) || 1}" inputmode="numeric" data-price="${price}"><span class="sub" style="margin:0">หุ้น · ซื้อได้สูงสุด ${maxBuy.toLocaleString()}</span></div>
+    <div class="grid2" style="margin-top:6px"><div class="item"><div class="nm">📦 ถืออยู่<small><b>${hold ? hold[0].toLocaleString() : 0}</b> การ์ดบริษัท${hold ? ` · ทุนเฉลี่ย ${hold[1].toFixed(2)}` : ''}</small></div></div><div class="item"><div class="nm">${pl >= 0 ? '💹 กำไร' : '📉 ขาดทุน'}<small><b style="color:${pl >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(pl)))}</b>${hold ? ` (${((price / hold[1] - 1) * 100).toFixed(1)}%)` : ''}</small></div></div></div>
+    <div class="rowf" style="margin-top:8px"><input id="skQty" type="number" min="1" value="${+p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, maxBuy) || 1}" inputmode="numeric" data-price="${price}"><span class="sub" style="margin:0">การ์ดบริษัท · ซื้อได้สูงสุด ${maxBuy.toLocaleString()}</span></div>
     <div class="sub" id="skCost" style="margin-top:4px">${skCostTxt(+p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, maxBuy) || 1, price)}</div>
     <div class="grid2" style="margin-top:6px">${B('🟢 ซื้อ', { fn: 'stock', st, op: 'buy', id: row[0] }, 'good')}${B('🔴 ขาย', { fn: 'stock', st, op: 'sell', id: row[0] }, 'warn', !hold)}${B(`ซื้อเต็มเงิน (${maxBuy.toLocaleString()})`, { fn: 'stock', st, op: 'buy', id: row[0], qty: maxBuy }, '', !maxBuy)}${B('ขายหมด', { fn: 'stock', st, op: 'sell', id: row[0], qty: hold ? hold[0] : 0 }, '', !hold)}</div>`;
 }
@@ -70,6 +70,7 @@ function rewardsPanel() {
   const gifts = Object.entries(G.shop.furniture).filter(([, f]) => f.gift).map(([k, f]) => `<span class="gift ${(me.keep || []).includes(k) ? 'own' : ''}" title="${esc(f.name)}">${f.icon}<small>${(me.keep || []).includes(k) ? '✓' : ''}</small></span>`).join('');
   const w = me.wquests, todo = achTodo();
   return `<h2>🎁 รางวัลและความคืบหน้า</h2>
+    ${passportCard(me.passport)}
     <div class="secT">📅 โบนัสเข้าเกม</div>
     <div class="grid2"><div class="item"><div class="nm">🔥 ติดต่อกัน<small>${L.streak} วัน</small></div></div><div class="item"><div class="nm">📆 เข้าเกมรวม<small>${L.days} วัน</small></div></div>
       <div class="item"><div class="nm">✅ วันนี้ได้แล้ว<small>${money(L.today)}</small></div></div><div class="item"><div class="nm">⏭️ พรุ่งนี้จะได้<small><b style="color:var(--acc)">${money(L.tomorrow)}</b> (ถ้าเข้าต่อเนื่อง)</small></div></div></div>
@@ -88,16 +89,20 @@ function achGrid() {
   const L = G.ach.filter(a => !a.nt), mine = me.ach || [], got = L.filter(a => mine.includes(a.id)).length;
   const sel = L.find(a => a.id === panel.tsel) || L.find(a => a.id === me.title) || L.find(a => mine.includes(a.id)) || L[0]; if (!sel) return '';
   const has = mine.includes(sel.id), on = me.title === sel.id, c = sel.c ? G.careers[sel.c] : null, prog = Math.min(sel.n, me.stats?.[sel.stat] || 0);
-  const chips = L.sort((x, y) => !mine.includes(x.id) - !mine.includes(y.id) || (x.r || 1) - (y.r || 1)).map(a => `<button class="tchip q${a.r || 1}${mine.includes(a.id) ? '' : ' lock'}${a === sel ? ' sel' : ''}${me.title === a.id ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'tsel', id: a.id }))}">${esc(a.title)}</button>`).join('');
+  const chip = a => `<button class="tchip q${a.r || 1}${mine.includes(a.id) ? '' : ' lock'}${a === sel ? ' sel' : ''}${me.title === a.id ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'tsel', id: a.id }))}">${esc(a.title)}</button>`;
+  // 🏅 one section per rarity (user, 14 Dec): rarest first, unlocked ones first inside each
+  const chips = [...new Set(L.map(a => a.r || 1))].sort((x, y) => y - x).map(r => { const R = L.filter(a => (a.r || 1) === r).sort((x, y) => !mine.includes(x.id) - !mine.includes(y.id));
+    return `<div class="achRar"><span class="rtag r${r}">${RAR[r] || ''}</span><small>${R.filter(a => mine.includes(a.id)).length}/${R.length}</small></div><div class="tgrid">${R.map(chip).join('')}</div>`; }).join('');
   return `<div class="secT">🏅 ฉายาจากความสำเร็จ <span class="tcount">${got}/${L.length}</span></div><div class="tprevBox"><div class="tprev q${sel.r || 1}${has ? '' : ' lock'}"><i class="tpin"></i>${esc(sel.title)}</div>
     <div class="sub" style="text-align:center"><span class="rtag r${sel.r || 1}">${RAR[sel.r || 1]}</span>${c ? ` <span class="tag">${c.icon} ${c.name}</span>` : ''}<br>${sel.desc}<br><b>${prog.toLocaleString()}/${sel.n.toLocaleString()}</b></div>
-    ${has ? B(on ? 'ใช้อยู่ ✓ (แตะเพื่อถอด)' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : sel.id }, on ? 'primary big' : 'good big') : B('ยังไม่ได้รับ', { fn: 'tsel', id: sel.id }, 'big', true)}</div><div class="tgrid">${chips}</div>`;
+    ${has ? B(on ? 'ใช้อยู่ ✓ (แตะเพื่อถอด)' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : sel.id }, on ? 'primary big' : 'good big') : B('ยังไม่ได้รับ', { fn: 'tsel', id: sel.id }, 'big', true)}</div>${chips}`;
 }
 function achRows() {
   const has = id => (me.ach || []).includes(id) ? 0 : 1;   // unlocked titles first, then by rarity
-  return G.ach.filter(a => !a.nt).sort((x, y) => has(x.id) - has(y.id) || (x.r || 1) - (y.r || 1)).map(a => {
+  let lastR = 0;
+  return G.ach.filter(a => !a.nt).sort((x, y) => (y.r || 1) - (x.r || 1) || has(x.id) - has(y.id)).map(a => { const hd = (a.r || 1) !== lastR ? `<div class="achRar"><span class="rtag r${a.r || 1}">${RAR[a.r || 1] || ''}</span></div>` : ''; lastR = a.r || 1;
     const has = (me.ach || []).includes(a.id), c = a.c ? G.careers[a.c] : null, prog = Math.min(a.n, me.stats?.[a.stat] || 0), on = me.title === a.id;
-    return `<div class="item ${has ? 'done' : ''}"><div class="em">${has ? '🏅' : '🔒'}</div><div class="nm">${titleHtml(a.title, a.r)}<span class="rtag r${a.r || 1}">${RAR[a.r || 1]}</span> ${c ? `<span class="tag">${c.icon} ${c.name}</span>` : ''}<small>${a.desc} · ${prog.toLocaleString()}/${a.n.toLocaleString()}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : a.id }, on ? 'primary' : 'good') : ''}</div>`;
+    return hd + `<div class="item ${has ? 'done' : ''}"><div class="em">${has ? '🏅' : '🔒'}</div><div class="nm">${titleHtml(a.title, a.r)}<span class="rtag r${a.r || 1}">${RAR[a.r || 1]}</span> ${c ? `<span class="tag">${c.icon} ${c.name}</span>` : ''}<small>${a.desc} · ${prog.toLocaleString()}/${a.n.toLocaleString()}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : a.id }, on ? 'primary' : 'good') : ''}</div>`;
   }).join('');
 }
 function paintTradeChat() {
@@ -112,6 +117,7 @@ const licOk = id => lic(id) && !licExp(id);
 // buildings point you to their staff NPC (a separate spot) for applying
 function staffHint(career) {
   const c = G.careers[career], n = STAFF.find(x => x.career === career && !x.keeper);
+  if (!c) return '';
   if (me.career === career) return `<div class="jobbox ok">${c.icon} คุณทำงานเป็น<b>${c.name}</b> · Lv.${me.lv}</div>`;
   return `<div class="jobbox">💬 อยากเป็น ${c.icon} <b>${c.name}</b>? คุยกับ <b>${esc(n?.name || 'เจ้าหน้าที่')}</b> ที่ยืนอยู่ข้างๆ เพื่อสมัครงาน</div>`;
 }

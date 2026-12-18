@@ -6,6 +6,7 @@ function paintMute() { }
 // a quick soft flash over the whole screen for big moments (level up, big money)
 function flashScreen(rgb, a0) { const d = document.createElement('div'); d.style.cssText = `position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(${rgb},${a0}),rgba(${rgb},0) 70%);opacity:1;transition:opacity .7s ease-out`; document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.style.opacity = '0')); setTimeout(() => d.remove(), 800); }
 function onMeDiff(a, b) {
+  if (a.down?.t !== b.down?.t || a.down?.kind !== b.down?.kind) queueDream99(b.down);
   const s = P.get(myId); if (!s) return;
   const x = s.x, y = s.y;
   const dm = b.monInf && b.money > a.money ? 0 : b.money - a.money;
@@ -26,7 +27,7 @@ function onMeDiff(a, b) {
   if (a.down && !b.down) FX.play('heal');
 }
 const ICON_SFX = { '🍳': 'sizzle', '🍛': 'munch', '🍜': 'munch', '🍲': 'munch', '🥗': 'munch', '😴': 'sleep', '😌': 'sleep', '🏥': 'heal', '💉': 'heal', '💓': 'heal', '🎓': 'levelup', '🌱': 'pop', '📦': 'pop', '🔔': 'ding', '🛵': 'notice', '🎁': 'chime', '🎉': 'chime', '🏡': 'chime', '💍': 'chime', '💞': 'chime', '🙏': 'pray', '🔑': 'ding', '📖': 'ding', '🪪': 'ding', '🔎': 'notice', '🩺': 'heal' };
-function toastSfx(m) { if (!m.ok) return FX.play('fail'); if (ICON_SFX[m.icon]) FX.play(ICON_SFX[m.icon]); }
+function toastSfx(m) { if (!m.ok) return FX.play('fail'); if (m.sfx === 'drink' || m.sfx === 'munch') return FX.play(m.sfx); if (ICON_SFX[m.icon]) FX.play(ICON_SFX[m.icon]); }
 // the float lands 2-3 tiles out, in the direction with the most open water
 let castT = 0;
 function findWater(x, y) {

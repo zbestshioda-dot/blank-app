@@ -161,7 +161,14 @@ function lightProps() {
   const ps = G.props || []; if (LP.src === ps && LP.n === ps.length) return;
   LP = { src: ps, n: ps.length, lamp: ps.filter(p => /^(lamp|o_lamp|o_lantern)/.test(p.s)), flo: ps.filter(p => p.s === 'w_krathong' || p.s === 'w_lantern'), big: ps.filter(p => p.s === 'xb_lighthouse' || p.neon) };
 }
-function drawLights(X, Y, dark) {
+// Each occupied home dims over 12 game minutes around its own bedtime.
+function windowLight(hour, seed) {
+  const h = hour < 5 ? hour + 24 : hour;
+  if (h >= 5 && h < 5.2) return (h - 5) * 5;
+  return clamp((22 + seed * 4 - h) * 5, 0, 1);
+}
+function drawLights(X, Y, dark, wind = 0) {
+  const still = FX_LOW || ECO || townMotion.matches;
   lightProps();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const glow = (px, py, r, rgb, a) => { if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) return; glowAt(glowImg(rgb, r), px, py, a); };
@@ -172,34 +179,44 @@ function drawLights(X, Y, dark) {
   for (const b of G.map.buildings) if (b.st && !b.renov && b.house === undefined && isOpen(b.id)) { const px = (b.x + b.w / 2) * TS + X, py = (b.y + b.h) * TS + Y; glow(px, py, TS * 2.2, '255,190,110', dark * .75); if (wetFx && px > -100 && px < VW + 100 && py > -100 && py < VH + 200) wetRefl(px, py + TS * 1.6, '255,190,110', dark * .35); }
   // homes with someone living in them have lit windows
   const hn = hourNow();
-  for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0] && (hn < 5 ? hn + 24 < 22 + hash(b.x, b.y) * 4 : hn < 22 + hash(b.x, b.y) * 4)) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, '255,210,130', dark * .6);
+  for (const b of G.map.buildings) if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) {
+    const light = windowLight(hn, hash(b.x, b.y));
+    if (light) glow((b.x + b.w / 2) * TS + X, (b.y + b.h - 1.2) * TS + Y, TS * 1.6, '255,210,130', dark * .6 * light);
+  }
   // cars: headlights ahead, red tail lights behind
   if (drawArea?.id === 'town') for (const c of traffic) { const px = c.x * TS + X, py = c.y * TS + Y, fx = c.dx * (halfX(c) + .9), fy = c.dy * (halfY(c) + .9); glow(px + fx * TS, py + fy * TS, TS * 1.5, '255,245,200', dark * .85); glow(px - c.dx * halfX(c) * TS, py - c.dy * halfY(c) * TS, TS * .7, '255,50,30', dark * .55); }
-  const lampI = glowImg('255,236,170', TS * 2.6, TS * 2.6, [[0, 1], [.18, .85 / 1.2, '255,208,120'], [1, 0, '255,190,100']]), poolI = glowImg('255,200,120', TS * 1.7, TS * 1.7 * .55), tn = performance.now();
+  const lampI = glowImg('255,236,170', TS * 2.6, TS * 2.6, [[0, 1], [.18, .85 / 1.2, '255,208,120'], [1, 0, '255,184,92']]), poolI = glowImg('255,200,120', TS * 1.7, TS * 1.7 * .55), tn = performance.now();
   for (const p of LP.lamp) {
     const px = p.x * TS + X, py = (p.y - (p.s === 'o_lantern' ? .8 : p.s === 'o_lampball' ? 1.15 : 1.6)) * TS + Y; if (px < -200 || py < -200 || px > VW + 200 || py > VH + 200) continue;
-    const fl = FX_LOW ? 1 : 1 + Math.sin(tn / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(tn / 61 + p.x) * .025;   // a lamp breathes a little (brighter/dimmer)
+    const fl = still ? 1 : 1 + Math.sin(tn / 170 + p.x * 3.1 + p.y) * .05 + Math.sin(tn / 61 + p.x) * .025;   // a lamp breathes a little (brighter/dimmer)
     glowAt(lampI, px, py, dark * .8 * fl);   // (was 1.2: big bright halos washed the night town out, 10 Dec)
     glowAt(poolI, px, py + TS * 1.5, dark * .38);   // the pool of light on the ground
-    if (wetFx) wetRefl(px + Math.sin(tn / 260 + p.x) * TS * .04, py + TS * 2.2, '255,214,140', dark * .55 * (.8 + Math.sin(tn / 330 + p.y * 2.3) * .2));
+    if (wetFx) wetRefl(px + (still ? 0 : Math.sin(tn / 260 + p.x) * TS * .04), py + TS * 2.2, '255,214,140', dark * .55 * (still ? .8 : .8 + Math.sin(tn / 330 + p.y * 2.3) * .2));
     if (fogFx) glowAt(fogI, px, py, dark * fogFx * .55);
   }
-  for (const p of LP.flo) if (!(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (FX_LOW ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
+  for (const p of LP.flo) if (!(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (still ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
   for (const p of LP.big) {   // the lighthouse lamp turns slowly, neon signs buzz pink
     const px = p.x * TS + X, py = (p.y - (p.z || 0) - (p.neon ? .5 : 1.75 * (p.sc || 1))) * TS + Y;
-    if (p.neon) { glow(px, py, TS * 1.6, '255,90,200', dark * (FX_LOW ? .8 : .7 + Math.sin(tn / 90) * .1)); if (wetFx) wetRefl(px, py + TS * 2.4, '255,90,200', dark * .5); }
-    else glow(px, py, TS * (2.4 + (FX_LOW ? 0 : Math.sin(tn / 900) * .8)), '255,240,180', dark * 1.1);
+    if (p.neon) { glow(px, py, TS * 1.6, '255,90,200', dark * (still ? .8 : .7 + Math.sin(tn / 90) * .1)); if (wetFx) wetRefl(px, py + TS * 2.4, '255,90,200', dark * .5); }
+    else glow(px, py, TS * (2.4 + (still ? 0 : Math.sin(tn / 900) * .8)), '255,240,180', dark * 1.1);
   }
   if (drawArea?.id === 'town') {
     // string lights over the town square: bulbs on sagging wires, warm white / pink / blue / green
+    const sway = still ? 0 : (.025 + .09 * wind) * Math.sin(tn / 850) - .10 * wind;
     const cols = ['255,236,170', '255,150,200', '150,200,255', '170,255,170'], bI = cols.map(c => glowImg(c, TS * .2));   // small, crisp bulbs (big soft ones read as a blurry haze)
-    for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 39.5, 57.5, 39.5], [42.5, 24.5, 57.5, 39.5], [57.5, 24.5, 42.5, 39.5]]) {
+    for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 39.5, 57.5, 39.5]]) {   // (the two crossing strings that made an X over the square: removed, user 18 Dec)
+      const margin = 50 + TS * .22;
+      if (Math.max(x0, x1) * TS + X < -margin || Math.min(x0, x1) * TS + X > VW + margin ||
+          (y1 - 1.3) * TS + Y < -margin || (y0 - 2.2) * TS + Y > VH + margin) continue;
       const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / .8);
-      for (let i = 0; i <= n; i++) { const t = i / n, px = (x0 + (x1 - x0) * t) * TS + X, py = (y0 + (y1 - y0) * t - 2.2 + Math.sin(Math.PI * t) * .9) * TS + Y;
-        if (px > -50 && py > -50 && px < VW + 50 && py < VH + 50) { glowAt(bI[i % 4], px, py, dark * (FX_LOW ? .8 : .65 + Math.sin(tn / 400 + i) * .12)); ctx.fillStyle = `rgba(${cols[i % 4]},${Math.min(1, dark * 1.2)})`; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); } }
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, sag = Math.sin(Math.PI * t);
+        const px = (x0 + (x1 - x0) * t + sway * sag) * TS + X;
+        const py = (y0 + (y1 - y0) * t - 2.2 + sag * .9) * TS + Y;
+        if (px > -50 && py > -50 && px < VW + 50 && py < VH + 50) { glowAt(bI[i % 4], px, py, dark * (still ? .8 : .65 + Math.sin(tn / 400 + i) * .12)); ctx.fillStyle = `rgba(${cols[i % 4]},${Math.min(1, dark * 1.2)})`; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); } }
     }
     // fireflies drift over the east park and round the lake
-    if (!FX_LOW) { const fI = glowImg('200,255,120', TS * .22);
+    if (!still) { const fI = glowImg('200,255,120', TS * .22);
       for (const [zx, zy, zw, zh, zs] of [[56, 34, 36, 22, 1], [6, 56, 40, 24, 2]]) for (let i = 0; i < 28; i++) {
         const h = Math.sin(i * 12.9898 + zs * 78.233) * 43758.5453, r = h - Math.floor(h), r2 = (h * 7.13) - Math.floor(h * 7.13);
         const fx = zx + r * zw + Math.sin(tn / 2300 + i) * 1.2, fy = zy + r2 * zh + Math.cos(tn / 1900 + i * 1.7) * .9, a = Math.max(0, Math.sin(tn / 650 + i * 2.3));

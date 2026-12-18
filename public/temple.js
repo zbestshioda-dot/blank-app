@@ -4,7 +4,7 @@
 // ------------------------------------------------------------------ 🛕 the temple: painted sprites (assets/temple.webp), shapes as a fallback
 let WJ = null, WIMG = null;
 let watAsked = false;   // loaded the first time the temple (or its front in town) comes into view
-function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=6').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = 'assets/temple.webp?v=7'; }).catch(() => { watAsked = false; }); }
+function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=7').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = 'assets/temple.webp?v=8'; }).catch(() => { watAsked = false; }); }
 function wdraw(n, cx, by, wT, alpha = 1) { const r = WJ?.s[n]; if (!r) return false; const w = wT * TS, h = w * r[3] / r[2]; ctx.globalAlpha = alpha; ctx.drawImage(WIMG, r[0], r[1], r[2], r[3], cx - w / 2, by - h, w, h); ctx.globalAlpha = 1; return true; }
 const monkFr = {};
 const MONK_N = ['down0', 'down1', 'down2', 'up0', 'up1', 'left0', 'left1', 'left2'];   // frames in assets/monk.webp (cut from temple.webp so a monk in town doesn't load the whole 23 MB temple sheet)
@@ -36,8 +36,11 @@ function watMonks(A, dt) {
 }
 function drawWatFx(e, X, Y, t) {
   const u = TS, A = AREA.temple, T = t / 1000;
+  // Allow a full tile for rotated sprites and flowers. Smoke rises up to four tiles.
+  const outside = (x, y, rise = u) => x < -u || x > VW + u || y < -u || y > VH + rise;
   if (e.fx === 'koi') {            // koi gliding round under the surface
     for (let i = 0; i < 5; i++) { const a = T * (.25 + i * .04) + i * 1.3, x = A.x + 21.5 + Math.cos(a) * (2.6 + i * .3), y = A.y + 23.5 + Math.sin(a) * (1.8 + (i % 2) * .6), dir = a + Math.PI / 2;
+      if (outside(x * u + X, y * u + Y)) continue;
       ctx.save(); ctx.translate(x * u + X, y * u + Y); ctx.rotate(dir); ctx.globalAlpha = .75; ctx.fillStyle = i % 2 ? '#ff8a3a' : '#fff4ea';
       ctx.beginPath(); ctx.ellipse(0, 0, u * .26, u * .09, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-u * .22, 0); ctx.lineTo(-u * .38, -u * .08 * Math.sin(T * 6 + i)); ctx.lineTo(-u * .38, u * .08); ctx.fill();
       if (i % 2 === 0) { ctx.fillStyle = '#ff6a2a'; ctx.beginPath(); ctx.arc(u * .06, 0, u * .05, 0, 7); ctx.fill(); } ctx.restore(); }
@@ -47,12 +50,14 @@ function drawWatFx(e, X, Y, t) {
     for (let i = 0; i < 22; i++) {
       const x = A.x + 17.4 + ((i * 37) % 83) / 83 * 8.2, y = A.y + 20.4 + ((i * 53) % 61) / 61 * 6.2, bob = Math.sin(T * 1.3 + i) * u * .03;
       const px = x * u + X, py = y * u + Y + bob, r = u * (.28 + (i % 3) * .06);
+      if (outside(px, py)) continue;
       ctx.fillStyle = i % 4 ? '#3f8f4a' : '#4ea65a'; ctx.beginPath(); ctx.ellipse(px, py, r, r * .55, 0, .35, Math.PI * 2 - .05); ctx.lineTo(px, py); ctx.fill();
       ctx.strokeStyle = 'rgba(20,60,25,.35)'; ctx.lineWidth = 1; ctx.stroke();
       if (i % 3 === 0) { const fy = py - u * .12; for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * .45; ctx.fillStyle = k % 2 ? '#f6b6cf' : '#ee8fb4'; ctx.beginPath(); ctx.ellipse(px + Math.cos(a) * u * .1, fy + Math.sin(a) * u * .1, u * .07, u * .15, a + Math.PI / 2, 0, 7); ctx.fill(); } ctx.fillStyle = '#ffe07a'; ctx.beginPath(); ctx.arc(px, fy, u * .045, 0, 7); ctx.fill(); }
     }
   } else if (e.fx === 'incense') { // a golden urn with incense sticks, smoke curling up
     const px = e.x * u + X, py = e.y * u + Y;
+    if (outside(px, py, 4 * u)) return;
     ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(px, py, u * .45, u * .14, 0, 0, 7); ctx.fill();
     ctx.fillStyle = WAT.gold2; ctx.fillRect(px - u * .1, py - u * .3, u * .2, u * .3);
     ctx.fillStyle = WAT.gold; ctx.beginPath(); ctx.moveTo(px - u * .42, py - u * .62); ctx.quadraticCurveTo(px - u * .4, py - u * .25, px, py - u * .22); ctx.quadraticCurveTo(px + u * .4, py - u * .25, px + u * .42, py - u * .62); ctx.closePath(); ctx.fill();
@@ -62,6 +67,7 @@ function drawWatFx(e, X, Y, t) {
       ctx.fillStyle = `rgba(235,235,240,${.38 * (1 - ph)})`; ctx.beginPath(); ctx.arc(sx, sy, u * (.08 + ph * .28), 0, 7); ctx.fill(); }
   } else if (e.fx === 'leaves') {  // bodhi leaves drifting down
     for (let k = 0; k < 6; k++) { const ph = (T * .12 + k / 6) % 1, x = A.x + 7.5 + Math.sin(k * 2.3) * 2.2 + Math.sin(T * .9 + k) * .6 + ph * 1.2, y = A.y + 6 + ph * 5.5;
+      if (outside(x * u + X, y * u + Y)) continue;
       ctx.save(); ctx.translate(x * u + X, y * u + Y); ctx.rotate(Math.sin(T * 2 + k) * 1.2); ctx.globalAlpha = Math.min(1, (1 - ph) * 3);
       ctx.fillStyle = k % 2 ? '#7fb24a' : '#c9a33e'; ctx.beginPath(); ctx.moveTo(0, -u * .12); ctx.quadraticCurveTo(u * .1, 0, 0, u * .12); ctx.quadraticCurveTo(-u * .1, 0, 0, -u * .12); ctx.fill(); ctx.restore(); }
   }

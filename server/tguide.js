@@ -40,7 +40,7 @@ const CH = [
     { id: 'market', text: 'ซื้อหรือลงขายของที่ 🏪 ตลาดกลาง', did: ['market.buy', 'market.list', 'market.bid', 'market.sell', 'market.npcbuy', 'market.fill'], go: 'market' },
     { id: 'gang', text: 'ดูแก๊งในเมือง (มือถือ → 🏴 แก๊ง)', did: ['gang'], open: 'gang' }] },
   { id: 'pro', icon: '💍', name: 'ชีวิตขั้นสูง', lv: 5, money: 1000, gems: 5, steps: [
-    { id: 'stock', text: 'ลงทุนหุ้น 1 ตัว (🏦 ธนาคาร หรือมือถือ)', did: ['stock.buy', 'bank.stock'], go: 'bank' },
+    { id: 'stock', text: 'ลงทุนการ์ดบริษัท 1 ตัว (🏦 ธนาคาร หรือมือถือ)', did: ['stock.buy', 'bank.stock'], go: 'bank' },
     { id: 'school', text: 'เรียนที่ 🎓 มหาวิทยาลัย เพิ่มวุฒิ ได้งานดีขึ้น', did: ['school.enroll', 'school.class', 'school.learn'], chk: a => (a.licenses || []).length > 0 || !!a.enrolled, go: 'school' },   // already graduated counts (nothing left to enrol in)
     { id: 'love', text: 'จีบชาวเมืองที่ชอบ 💘 (สนิทถึงขั้น "เหมือนครอบครัว" ก่อน · มือถือ → ชาวเมือง)', did: ['folklove'], chk: a => !!(a.npcLove || a.spouse), open: 'folks' }] },
 ];

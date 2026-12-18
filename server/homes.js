@@ -31,4 +31,20 @@ function awards(list, curWeek) {
 const board = (list, week, top = 10) => list.filter(a => a.hl?.w === week && a.hl.n > 0)
   .sort((x, y) => y.hl.n - x.hl.n || x.hl.t - y.hl.t).slice(0, top).map(a => ({ n: a.name, hearts: a.hl.n }));
 
-module.exports = { like, awards, board, PRIZES, MIN_AGE };
+// Private keepsakes. Keep categories separate so a busy open house can't evict a pet milestone.
+const compliments = ['heart', 'cozy', 'style', 'garden'];
+function remember(a, day, kind, label, level) {
+  const book = a.homeBook ||= {};
+  const entries = book[kind] ||= [];
+  const note = { day, label, level };
+  if (kind === 'visits') {
+    note.label = compliments.includes(label) ? label : 'heart';
+    const i = entries.findIndex(x => x.day === day && x.label === note.label);
+    note.count = 1 + (i < 0 ? 0 : entries.splice(i, 1)[0].count);
+  }
+  entries.unshift(note);
+  if (entries.length > 6) entries.length = 6;
+  a.sd = true;
+}
+
+module.exports = { remember, compliments, like, awards, board, PRIZES, MIN_AGE };

@@ -94,7 +94,7 @@ function eerRiderCard() {
 }
 function eerLakeOrder() { EER.lakeDay = eerDay(); EER.lake = 1; closePanel(); toast(tr('รับออเดอร์แล้ว ไปส่งที่ทะเลสาบ'), '🛵'); try { setGuide('nbwater', true, true); } catch { } }
 // 🏆 rich list at 03:17: a row 0 above the first place
-function eerRank0() { return eer317() ? itemRowRaw('0.', `<span style="opacity:.7">${esc(tr('ตาเฉย'))}</span>`, '', '<b>03:17</b>') : ''; }
+function eerRank0() { return eer317() ? `<div class="list">${itemRowRaw('0.', `<span style="opacity:.7">${esc(tr('ตาเฉย'))}</span>`, '', '<b>03:17</b>')}</div>` : ''; }
 // 🏴 gang members at night: one grey name too many; tapping it just closes the window
 function eerGangGhost() {
   if (!eerNight()) return '';

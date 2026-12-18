@@ -36,17 +36,19 @@ function drawShaman(X, Y, t) {
     ctx.imageSmoothingEnabled = false; if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = `rgba(200,20,30,${.55 + Math.sin(t / 350) * .2})`; ctx.shadowBlur = u * .35; }   // faint smoky red aura round his outline
     ctx.drawImage(SHM_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.shadowBlur = u * .12; ctx.drawImage(SHM_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.restore();
     for (let k = 0; k < 4; k++) { const ph = (t / 2600 + k / 4) % 1; ctx.globalAlpha = (1 - ph) * .22; ctx.fillStyle = '#8a1420'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 700 + k * 1.7) * w * .35, py - h * (.15 + ph * .8), u * (.12 + ph * .18), 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // drifting smoke
-    const nm = 'หมอผีสายดำ', fs = Math.max(10, Math.round(u * .28)); ctx.font = `bold ${fs}px 'Mitr','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const nm = 'หมอผีสายดำ', fs = Math.max(10, Math.round(u * .28)); ctx.font = `bold ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const nw = textW(nm) + 14, ny = py - h - fs * .2; ctx.fillStyle = 'rgba(30,6,10,.82)'; ctx.beginPath(); ctx.roundRect(px - nw / 2, ny - fs * .75, nw, fs * 1.5, fs * .75); ctx.fill();
     if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = '#ff2a3a'; ctx.shadowBlur = 8; } ctx.fillStyle = '#ff4a55'; ctx.fillText(nm, px, ny + 1); ctx.shadowBlur = 0;
     ctx.globalAlpha = .35 + Math.sin(t / 300) * .15; ctx.fillStyle = '#7a1e2a'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 500) * u * .5, py - h * .55 + Math.cos(t / 400) * u * .3, u * .07, 0, 7); ctx.fill(); ctx.globalAlpha = 1;   // a dark wisp circling him
   }
   if (s.say && performance.now() / 1000 < s.st) chatOnly({ bubble: s.say, bt: performance.now() + 1 }, px, py - h - u * .55, t);
-}   // temple pigeons, town-square pigeons, town cats and dogs
+}
+const NO_PIGEONS = true;   // 🕊️ pigeons in the square and the temple switched off (user asked, 17 Dec)
+//   temple pigeons, town-square pigeons, town cats and dogs
 function crowdEnts(A, ents, vis) {
   const L = CROWD[A.id] || crowdMake(A), now0 = performance.now(), dt = Math.min(.1, (now0 - (CROWD['t' + A.id] || now0)) / 1000); CROWD['t' + A.id] = now0;
   for (const m of L) {
-    if (m.crowd && m.of !== 'alien' && m.of !== 'alien2') m.of = m.id.charCodeAt(m.id.length - 1) % 2 ? 'alien' : 'alien2';   // 👽 nameless townsfolk wear the green / purple alien suit (no aura: see drawPlayer)
+    if (m.crowd && !m.seller) continue;   // 👽 the nameless alien walkers were removed (user, 14 Dec); the park's balloon seller stays
     if (m.path) {
       if (m.wait > 0) m.wait -= dt;
       else { const [tx, ty] = m.path[m.i], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
@@ -71,7 +73,7 @@ function crowdEnts(A, ents, vis) {
   }
   for (const g of GHOSTS) if (g.area === A.id && vis(g.x, g.y, 2)) ents.push([g.y + .3, 14, { fx: 'ghostw', g }]);
   spiritBtn();
-  if (A.id === 'temple' || A.id === 'town') { const me0 = P.get(myId), PIG = A.id === 'temple' ? WATB : TWNB;
+  if (NO_PIGEONS) { } else if (A.id === 'temple' || A.id === 'town') { const me0 = P.get(myId), PIG = A.id === 'temple' ? WATB : TWNB;
     for (const b of PIG) {   // pigeons peck about the courtyard and take off when someone walks up
       const near = me0 && Math.hypot(me0.rx - b.x, me0.ry - b.y) < 1.8 || L.some(m => Math.hypot(m.rx - b.x, m.ry - b.y) < .9);
       if (near && !b.fly) { b.fly = 1; b.vx = (Math.random() - .5) * 6; b.vy = -2 - Math.random() * 2; FX.play('pop'); }

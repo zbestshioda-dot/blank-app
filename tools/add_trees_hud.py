@@ -30,7 +30,9 @@ def cut(a, bg, sh, soft=False, ring=False):
     op = rgba[..., 3] > 0; lab, n = ndimage.label(ndimage.binary_dilation(op, iterations=3))
     if n: sz = ndimage.sum(op, lab, range(1, n + 1)); rgba[~np.isin(lab, [int(np.argmax(sz)) + 1]) & op] = 0   # the plant only
     rgba = clean(rgba, bg, rim=1, hole=0) if soft else clean(rgba, bg); c = Image.fromarray(rgba); return c.crop(c.getbbox())
+ONLY = [int(x) for x in sys.argv[1:]]   # e.g. `python3 tools/add_trees_hud.py 1`: only sheet 1
 for k, use in USE.items():
+    if ONLY and k not in ONLY: continue
     S = Image.open(os.path.join(R, 'tools', 'sheets', f'trees_hud_{k}.jpg')).convert('RGB'); W, H = S.size; cw, ch = W / 4, H / 3
     a = np.asarray(S).astype(int); bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), 0)
     for (r, c), names in use.items():
@@ -38,11 +40,11 @@ for k, use in USE.items():
         bot = cell[int(cell.shape[0] * .6):]; m = np.abs(bot - bg).sum(2); cand = bot[(m > 120) & (m < 230) & (np.abs(bot[..., 0] - bot[..., 2] - 55) < 25)]
         sh = np.median(cand, 0) if len(cand) > 50 else bg - [57, 65, 65]
         p = cut(cell, bg, sh, 'fill' if (k, r, c) == (1, 2, 0) else (k, r, c) in SOFT, (k, r, c) in RING)
-        p.save(f'/tmp/claude-0/s/693433686113/scratchpad/tr_{k}_{r}{c}.png') if os.path.isdir('/tmp/claude-0/s/693433686113/scratchpad') else None
+        p.save(os.path.join(os.environ['TREE_DUMP'], f'tr_{k}_{r}{c}.png')) if os.environ.get('TREE_DUMP') else None
         for name in names:
             if name not in J['sprites']: print('no sprite', name); continue
             x, y, w, h = J['sprites'][name]
             s = min(w / p.width, h / p.height); q = p.resize((max(1, round(p.width * s)), max(1, round(p.height * s))), Image.LANCZOS)
             im.paste((0, 0, 0, 0), (x, y, x + w, y + h)); im.paste(q, (x + (w - q.width) // 2, y + h - q.height), q)
-im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=92, method=6)
+im.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)   # q80 like the other atlas tools (15 Dec)
 print('atlas', im.size)

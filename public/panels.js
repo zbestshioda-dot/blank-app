@@ -1,20 +1,64 @@
 'use strict';
 // 🗂️ panels (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ------------------------------------------------------------------ panels
+let phoneOrigin = false;
 let panelOpenT = 0;
+// Restore only browsing state. Never restore a transaction or a selection to purchase.
+const menuPositions = new Map();
+const rememberMenus = new Set('achv folks journal career plantshop toolshop furnshop fashion barber arcade auras cstore dealer eggbook pshop spon news kitchen hospital craft'.split(' '));
+const menuKeys = ['_page', '_filter', '_q', 'ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop', 'n'];
+const menuPositionKey = p => p.kind === 'folks' && p.tab === 'story' ? 'folkStories' : p.kind;
+function rememberPosition() {
+  if (!panel || !rememberMenus.has(panel.kind)) return;
+  const body = $('#panelBody');
+  const saved = { owner: myId, scroll: body.parentElement.scrollTop };
+  for (const key of menuKeys) if (panel[key] != null) saved[key] = panel[key];
+  menuPositions.set(menuPositionKey(panel), saved);
+}
 function openPanel(p) {
   if (me?.career === 'shaman' && (p.kind === 'staff' && STN(p.st)?.career !== 'fishing' || p.kind === 'player' && P.get(p.pid)?.npc)) {   // 🧿 nobody dares talk to a shaman
     const o = p.kind === 'player' ? P.get(p.pid) : STAFF_AT[p.st]; return toast(`😨 ${o?.short || o?.name || 'NPC'} ตัวสั่น ไม่กล้าคุยกับหมอผี...`, '🧿', false);
   }
-  if (document.activeElement?.id === 'pFindQ') document.activeElement.blur();   // a new menu starts with an empty search
+  if (document.activeElement?.id === 'pFindQ') document.activeElement.blur();
   if (p.kind === 'chat') p.sig = 'x';
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
-  if (!panel) FX.play('open');
-  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st; if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
+  if (p.kind === 'phone') phoneOrigin = true;
+  $('#panel').classList.toggle('fromPhone', phoneOrigin);
+  if (phoneOrigin && !$('#phoneBack')) {
+    const back = document.createElement('button');
+    back.id = 'phoneBack';
+    back.textContent = '‹ ' + tr('มือถือ');
+    back.onclick = () => openPanel({ kind: 'phone' });
+    $('#panelBody').before(back);
+  }
+  if (p.kind === 'bag' && panel?.kind !== 'bag') FX.play('bag');
+  else if (!panel && p.kind !== 'lbook') FX.play('open');
+  const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st || menuPositionKey(panel) !== menuPositionKey(p);
+  if (diffP) rememberPosition();
+  const saved = diffP && menuPositions.get(menuPositionKey(p));
+  const restore = saved && saved.owner === myId && (!p.tab || p.kind === 'folks') && !p.brief && !menuKeys.some(key => p[key] != null);
+  if (restore) {
+    for (const key of menuKeys) if (saved[key] != null && p[key] == null) p[key] = saved[key];
+  }
+  if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
+  if (diffP) $('#panelBody').parentElement.scrollTop = restore ? saved.scroll : 0;
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
-function closePanel() { if (panel) FX.play('close'); panel = null; TRYON = TRYX = null; tryPrev(); $('#panel').classList.add('hidden'); }
+function closePanel() {
+  rememberPosition();
+  if (phoneOrigin) {
+    phoneOrigin = false;
+    phQ = '';
+    $('#panel').classList.remove('fromPhone');
+  }
+  if (panel) FX.play('close');
+  panel = null;
+  TRYON = TRYX = null;
+  tryPrev();
+  $('#panel').classList.add('hidden');
+  drainPhoneNotices();
+}
 // 👗 fashion shop: try an outfit on your own in-world character (client-only, no server state). Tap again / buy / close to revert.
 function tryOnToggle(id, root) {
   if (!G?.outfitDefs?.[id]) return;
@@ -79,14 +123,20 @@ let panelLate = false;   // an update arrived while a finger was on the panel: d
 addEventListener('click', e => { if (panelTouchT !== Infinity && e.target.closest?.('#panel')) { panelTouchT = performance.now() + 40; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 50); } });   // the tap's click already ran: show its result now, not 450 ms later (equip/buy felt slow)
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (panelTouchT === Infinity) { panelTouchT = performance.now() + 450; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 470); } }, true);
 const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
+// 🧭 menus tied to a spot in town (a bed, a door, a plot…): if that spot is gone, close quietly instead of showing an error (UI audit M4)
+const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'coop', 'door', 'fairgame', 'gate', 'gplot', 'lot', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
+// boxes inside the panel the player scrolled (only these keep their place on a refresh; reading scrollTop on every element was slow)
+// body.pnOn / dlgOn2 / mgOn mirror '#panel / #dlg / #mg is open' for CSS (was body:has(#panel:not(.hidden)) …: :has on <body> re-checked on every change)
+for (const [id, cl] of [['panel', 'pnOn'], ['dlg', 'dlgOn2'], ['mg', 'mgOn'], ['fishCue', 'fcOn'], ['hamMenu', 'hamOn'], ['login', 'loginOn'], ['ticker', 'tkOn'], ['runWin', 'runOn'], ['mapView', 'mapOn']]) { const watch = () => { const e = document.getElementById(id); if (!e) return setTimeout(watch, 400); const f = () => document.body.classList.toggle(cl, !e.classList.contains('hidden')); new MutationObserver(f).observe(e, { attributes: true, attributeFilter: ['class'] }); f(); }; watch(); }
+const PSCR = new Set(); addEventListener('scroll', e => { if (e.target.nodeType === 1 && e.target.closest?.('#panelBody')) PSCR.add(e.target); }, { capture: true, passive: true });
 function refreshPanel(force) {
   if (!panel || !me) return;
   if (panel.kind === 'lbook' && performance.now() < lbHoldT) { clearTimeout(lbLate); lbLate = setTimeout(() => refreshPanel(), lbHoldT - performance.now() + 30); return; }   // 📖 don't redraw under a cover / page that is still moving
   if (!force && performance.now() < panelTouchT) { panelLate = true; return; }
   panelLate = false;
-  let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
+  let html = ''; try { html = renderPanel(panel) || ''; } catch (e) { if (PANEL_CTX.has(panel.kind)) return closePanel(); console.error('renderPanel', panel?.kind, e); html = '<div class="sub">⚠️ โหลดหน้านี้ไม่สำเร็จ ลองปิดแล้วเปิดใหม่อีกครั้ง</div>'; }
   if (panel.soc) html = socHead(panel.kind) + html.replace(/<h2>[\s\S]*?<\/h2>/, '');
-  if (panel.st && me) html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
+  if (panel.st && me && panel.kind !== 'bag') html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
   if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
   if (!force && html === panelSig) return;
@@ -95,36 +145,133 @@ function refreshPanel(force) {
   panelSig = html;
   const body = $('#panelBody'); const keep = ae && body.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   const scroll = body.parentElement.scrollTop;
-  const keepSc = [...body.querySelectorAll('*')].filter(e => e.scrollTop > 0 || e.scrollLeft > 0).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
+  const keepSc = [...PSCR].filter(e => body.contains(e) && (e.scrollTop > 0 || e.scrollLeft > 0)).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
+  const selling = panel.kind === 'stalls' && body.querySelector('#stItem')?.value;
   const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
   const dK = t => (t || '').replace(/[^\p{L}\p{M}\p{N}]/gu, ''), openD = [...body.querySelectorAll('details[open] > summary')].map(e => dK(e.textContent));   // emoji may turn into icons after drawing: compare letters only   // sections the player opened stay open (they used to snap shut on every refresh)
+  body.dataset.menu = panel.kind;
   body.innerHTML = html; bindPanel(body); panelFind(body);
   if (openD.length) for (const sm of body.querySelectorAll('details > summary')) if (openD.includes(dK(sm.textContent)) || openD.includes(dK(window.tr?.(sm.textContent.trim())))) sm.parentElement.open = true;
-  body.parentElement.scrollTop = scroll;
+  // Picking a goal below the fold should reveal its milestones immediately.
+  const selected = panel.kind === 'dreams' && panel.goal !== me.lifeGoal;
+  if (selected) panel.goal = me.lifeGoal;
+  if (selected || scroll) body.parentElement.scrollTop = selected ? 0 : scroll;   // 0 stays 0: skip the write (a forced layout)
+  PSCR.clear();
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
   if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }
+  if (panel.kind === 'stalls') {
+    const item = body.querySelector('#stItem');
+    if (item && selling && [...item.options].some(o => o.value === selling)) item.value = selling;
+    stallPreview(body);
+  }
   if (panel.kind === 'tpass' && !keepSc.length) { const sc = body.querySelector('.vpScroll'), c = sc?.querySelector('.vpCol:not(.on)') || sc?.lastElementChild; if (c) sc.scrollLeft = c.offsetLeft - sc.offsetLeft - 60; }
   for (const id of ['chatMsgs', 'callMsgs']) { const cm = document.getElementById(id); if (cm) cm.scrollTop = cm.scrollHeight; }
 }
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
-  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch')) return;   // the bag has its own search box
-  const all = [...body.querySelectorAll(PF_SEL)];
-  if (all.length < 12) return;
+  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch') || body.querySelector('#mSearch')) return;   // the bag has its own search box
+  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 2 : 4, career: me.mis ? 3 : 6, tguide: 4, toolshop_old: 2, petshop: 6, plantshop: 4, toolshop: 8, furnshop: 3,
+    arcade: 4, auras: 4, cstore: 6, dealer: 6, eggbook: 10, pshop: 6, spon: 6, kitchen: 4, mail: 2,
+    folkgift: 8, fashion: 12, barber: 12, journal: 6, craft: 4 };
+  const size = pageSizes[panel.kind];
+  if (panel.kind === "tguide" && panel._page == null) panel._page = Math.floor((me.tg?.c || 0) / size);
+  const selectors = { folks: '.folkRow', journal: '.jEntry', arcade: '.list > .row', mail: '.mailItem', dealer: '.looks > .look' };
+  const all = [...body.querySelectorAll(selectors[panel.kind] || PF_SEL)];
+  if (all.length < 12 && (!size || all.length <= size)) return;
   const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
   const w = document.createElement('div'); w.className = 'pFind';
   w.innerHTML = '<input id="pFindQ" type="search" placeholder="🔍 ค้นหาชื่อ..." autocomplete="off" enterkeyhint="search"><span class="pfN"></span>';
   top.before(w);
   const inp = w.firstChild, n = w.lastChild;
-  const run = () => {
-    const q = (panel._q = inp.value).trim().toLowerCase(); let hit = 0;
-    for (const e of all) { const ok = !q || e.textContent.toLowerCase().includes(q); e.classList.toggle('pfHide', !ok); if (ok) hit++; }
-    body.querySelectorAll('.bagSlots .bslot.empty').forEach(e => e.classList.toggle('pfHide', !!q));
-    n.textContent = q ? (hit ? `เจอ ${hit}` : 'ไม่เจอ') : '';
+  const paged = size && all.length > size;
+  const en = window.LT_LANG === 'en';
+  const pageText = document.createElement('span');
+  const empty = document.createElement('div');
+  const filters = {
+    achv: ['.done', en ? 'Claimed' : 'รับแล้ว', '.item:not(.done)', en ? 'Remaining' : 'ยังไม่รับ'],
+    folks: [':has(.folkReq:not(.done))', en ? 'Requests' : 'มีคำขอ', ':has(.folkReq.done)', en ? 'Helped' : 'ช่วยแล้ว'],
+    journal: ['.done', en ? 'Done' : 'เสร็จแล้ว', ':not(.done)', en ? 'Remaining' : 'ยังไม่เสร็จ']
   };
-  inp.value = panel._q || ''; inp.oninput = run; run();
+  if (panel.kind === 'folks' && panel.tab === 'story') {
+    filters.folks = ['.story-on', en ? 'Active' : 'เล่นต่อ', '.story-locked', en ? 'Locked' : 'ยังล็อก', '.story-wait', en ? 'Tomorrow' : 'พรุ่งนี้', '.story-done', en ? 'Completed' : 'จบแล้ว'];
+  }
+  if (panel.kind === 'plantshop' && panel.ptab !== 'indoor') {
+    filters.plantshop = ['.tree', en ? 'Trees' : 'ต้นไม้', '.flower', en ? 'Flowers' : 'ดอกไม้', '.decor', en ? 'Décor' : 'ของตกแต่ง'];
+  }
+  if (panel.kind === 'kitchen' && !['buy','slice'].includes(panel.kt)) {
+    filters.kitchen = ['.readyDish', en ? 'Ingredients ready' : 'วัตถุดิบครบ', '.seaDish', en ? 'Seafood' : 'อาหารทะเล', '.sweetDish', en ? 'Desserts' : 'ของหวาน', '.mainDish', en ? 'Mains' : 'อาหารหลัก'];
+  }
+  const filter = filters[panel.kind];
+  if (filter && paged) {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', en ? 'Filter' : 'กรองรายการ');
+    select.add(new Option(en ? 'All' : 'ทั้งหมด', ''));
+    for (let i = 0; i < filter.length; i += 2) select.add(new Option(filter[i + 1], filter[i]));
+    select.value = panel._filter || '';
+    select.onchange = () => {
+      panel._filter = select.value;
+      panel._page = 0;
+      run();
+    };
+    w.insertBefore(select, inp);
+  }
+  if (paged) {
+    w.classList.add('paged');
+    empty.className = 'sub';
+    empty.setAttribute('role', 'status');
+    empty.textContent = en ? 'No results' : 'ไม่เจอ';
+    w.after(empty);
+    for (const offset of [-1, 1]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = offset < 0 ? '‹' : '›';
+      button.setAttribute('aria-label', offset < 0 ? (en ? 'Previous' : 'ก่อนหน้า') : (en ? 'Next' : 'ถัดไป'));
+      button.onclick = () => {
+        panel._page += offset;
+        run();
+        w.scrollIntoView({ block: 'start' });
+      };
+      w.append(button);
+      if (offset < 0) w.append(pageText);
+    }
+  }
+  const run = () => {
+    const q = (panel._q = inp.value).trim().toLowerCase();
+    const matches = [];
+    const activeFilter = filter && paged && filter.some((value, i) => i % 2 === 0 && value === panel._filter) ? panel._filter : '';
+    for (const e of all) {
+      // Quantity options would otherwise match every numeric search in the market.
+      const source = panel.kind === 'stalls' ? e.querySelector('.nm') || e : e;
+      const ok = (!activeFilter || e.matches(activeFilter)) && (!q || source.textContent.toLowerCase().includes(q));
+      if (ok) matches.push(e);
+      e.classList.toggle('pfHide', !ok);
+    }
+    const hit = matches.length;
+    if (paged) {
+      empty.hidden = hit > 0;
+      const pages = Math.max(1, Math.ceil(hit / size));
+      const page = panel._page = clamp(panel._page || 0, 0, pages - 1);
+      matches.forEach((row, i) => row.classList.toggle('pfHide', Math.floor(i / size) !== page));
+      pageText.textContent = (page + 1) + '/' + pages;
+      pageText.previousSibling.disabled = !page;
+      pageText.nextSibling.disabled = page === pages - 1;
+      if (q) for (const row of matches.slice(page * size, (page + 1) * size)) {
+        const group = row.closest('details');
+        if (group) group.open = true;
+      }
+    }
+    for (const list of body.querySelectorAll('.picker')) {
+      const dock = list.nextElementSibling;
+      if (dock?.classList.contains('pDock')) dock.hidden = !!list.querySelector('.sel.pfHide');
+    }
+    body.querySelectorAll('.bagSlots .bslot.empty').forEach(e => e.classList.toggle('pfHide', !!q));
+    n.textContent = q && !paged ? (hit ? String(hit) : en ? 'None' : 'ไม่เจอ') : '';
+  };
+  inp.value = panel._q || '';
+  inp.oninput = () => { panel._page = 0; run(); };
+  run();
 }
 function bindStocks(root) {
   const qi = root.querySelector('#skQty');   // the typed amount is kept in the panel state, so a refresh (price tick, money change) no longer snaps it back
@@ -165,7 +312,37 @@ const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas 
     if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }   // its outfit sheet is still loading: draw it once it is there
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
   });
+function stallPreview(root) {
+  const item = root.querySelector('#stItem'), qty = root.querySelector('#stQty');
+  const price = root.querySelector('#stPrice'), net = root.querySelector('#stNet');
+  if (!net) return;
+  const submit = root.querySelector('#stSubmit');
+  const update = () => {
+    const limit = G.items[item.value].base * 5, count = me.inv[item.value] || 0;
+    qty.max = count;
+    price.max = limit;
+    const n = Number(qty.value), p = Number(price.value);
+    submit.disabled = !Number.isInteger(n) || !Number.isInteger(p) || n < 1 || n > count || p < 1 || p > limit;
+    if (submit.disabled) {
+      net.textContent = tr('จำนวนหรือราคาไม่ถูกต้อง');
+      return;
+    }
+    const each = Math.floor(p * .97);
+    net.textContent = tr('รับสุทธิต่อชิ้น') + ' ' + money(each) + ' · ' +
+      tr('ขายหมดทีละชิ้น') + ' ' + money(each * n);
+  };
+  item.onchange = qty.oninput = price.oninput = update;
+  update();
+}
 function bindPanel(root) {
+  if (panel?.kind === 'stalls') {
+    root.querySelectorAll('[data-stall-qty]').forEach(select => {
+      select.onchange = () => {
+        panel.stallPick = { id: Number(select.dataset.stallQty), qty: Number(select.value) };
+        refreshPanel(true);
+      };
+    });
+  }
   // 🛍️ a list of things to buy shows as a grid of cards (mail, contacts and other lists stay as rows)
   root.querySelectorAll('.list').forEach(l => { const its = [...l.children].filter(c => c.classList.contains('item'));
     if (its.length >= 2 && its.every(it => [...it.querySelectorAll('button')].some(b => /"a":"(buy|rod)"/.test(b.dataset.m || '')))) l.classList.add('shop'); });
@@ -188,11 +365,23 @@ function bindPanel(root) {
     for (const [b, m] of acts) { const c = b.cloneNode(true); c.className = (b.className + ' pAct').trim();
       if (m.qty !== undefined) { m.qty = q; c.dataset.m = JSON.stringify(m); const mm = /([\d,]+)\s?LC/.exec(b.textContent);
         if (mm) { const tot = +mm[1].replace(/,/g, '') * q, bare = /^[\d,]+\s?LC$/.test(b.textContent.trim());
-          c.innerHTML = bare ? `🛒 ซื้อ${q > 1 ? ` ×${q}` : ''} · ${money(tot)}` : b.innerHTML.replace(mm[0], q > 1 ? `×${q} · ${money(tot)}` : mm[0]); if (q > 1) c.disabled = tot > me.money; } else if (q > 1) c.innerHTML += ` ×${q}`; }
+          c.innerHTML = bare ? `🛒 ซื้อ${q > 1 ? ` ×${q}` : ''} · ${money(tot)}` : b.innerHTML.replace(mm[0], q > 1 ? `×${q} · ${money(tot)}` : mm[0]); if (q > 1) c.disabled = tot > me.money + (panel.kind === 'cstore' && m.a === 'buy' ? Math.max(0, me.bank || 0) : 0); } else if (q > 1) c.innerHTML += ` ×${q}`; }
       dock.querySelector('.pActs').append(c); }
     dock.querySelectorAll('[data-pq]').forEach(x => x.onclick = () => { panel.pq = clamp(q + +x.dataset.pq, 1, 10); FX.play('click'); refreshPanel(true); });
     l.after(dock);
   });
+  // 🏷️ classes instead of CSS :has() inside menus (each :has rule made every menu redraw re-check the whole list: ~25% of the layout time)
+  root.querySelectorAll('.item').forEach(it => { if (it.querySelector(':scope>button:disabled')) it.classList.add('itDis'); });
+  root.querySelectorAll('.em .fspr').forEach(c => c.closest('.em').classList.add('emSpr'));
+  root.querySelectorAll('.lbRow .lbBar').forEach(b => b.closest('.lbRow').classList.add('hasBar'));
+  root.querySelectorAll('.list').forEach(l => { if (l.querySelector(':scope>.item')) l.classList.add('hasItem'); });
+  root.querySelectorAll('.bagSlots').forEach(b => { if (b.querySelector(':scope>.bagEmpty')) b.classList.add('bsEmpty'); });
+  root.querySelectorAll('.bagG').forEach(b => { if (b.querySelector('.bagEmpty')) b.classList.add('bgEmpty'); });
+  root.querySelectorAll('.bagDet').forEach(b => { if (b.querySelector('.bdDiscard')) b.classList.add('hasDisc'); if (b.querySelector('.bdLocked')) b.classList.add('hasLock'); });
+  { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
+    const q = s => !!root.querySelector(s);
+    sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shBag', q('#bagSrch')); sh.classList.toggle('shPick', q('.list.shop.picker'));
+    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); } }
   bindStocks(root); bindWall(root); bindPay(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
@@ -207,12 +396,13 @@ function bindPanel(root) {
   { const ti = root.querySelector('#tipIn'); if (ti) ti.oninput = () => { if (panel) panel.tip = Math.max(0, Math.min(500, Math.floor(+ti.value) || 0)); }; }   // keep the tip through panel redraws
   if (root.closest?.('#panel.sp') || $('#panel')?.classList.contains('sp')) root.querySelectorAll('.setRow button, .srow button').forEach(b => { const t = b.textContent.trim(); if (!/^(เปิด|ปิด)(อยู่)?$/.test(t)) return; b.classList.add('tgl'); b.classList.toggle('on', t.startsWith('เปิด')); b.textContent = t.startsWith('เปิด') ? 'เปิด' : 'ปิด'; });   // ⚙️ on/off buttons become switches
   root.querySelectorAll('[data-m]').forEach(b => { b.onpointerdown = () => { b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 260); }; });   // pressed look at once, before the server answers
+  root.querySelectorAll('.look.dcard[data-sel]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = e => { if (e.target.closest('[data-m]') || Date.now() - hamDragged < 400) return; FX.play('click'); decoFromPanel = true; startPlace(c.dataset.sel); }; });   // 🛋️ จัดบ้าน: tap a card = hold that piece (see-through) over the room
   root.querySelectorAll('.look:not(.dcard)').forEach(c => {         // shop cards: a tap anywhere on the card presses its only button (the buttons are small on phones)
     const bs = [...c.querySelectorAll('[data-m]')]; if (bs.length !== 1 || bs[0].disabled) return;
     c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m]')) bs[0].click(); };
   });
   // 💸 pricey buttons (10,000 LC+ or 💎50+; 💎 is a pixel-icon span, read its aria-label) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
-  const bigCost = b => { const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
+  const bigCost = b => { if (/"t":"vpaint"/.test(b.dataset.m || '')) return 1;   /* 🎨 car paint: 1,500 LC a tap, players tapped through colours and lost all their cash (bug report 14 Dec) → tap twice */ const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
   // 💎 any buy paid with gems asks first (user-set 12 Dec): popup with the price + item name, then sends
   const gemCost = b => { const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : /\/gem\.webp/.test(n.src || '') ? '💎' : n.getAttribute?.('aria-label') || n.alt || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก|เติม|\+\s?💎/.test(t)) return 0; const mg = /💎\s?([\d,]+)|([\d,]+)\s?💎/.exec(t); return mg ? +(mg[1] || mg[2]).replace(/,/g, '') : 0; };
   const gemName = b => { const c = b.closest('.item, .look, .fcard, .row, .itemRow, li'); const n = c?.querySelector('b, small, .nm'); return n && !n.contains(b) ? n.textContent.trim().slice(0, 40) : ''; };
@@ -241,25 +431,63 @@ function bindPanel(root) {
     send(m);
   });
   if (root.querySelector('.bagSlots')) bagDrag(root);
+  if (root.querySelector('.looks.cmp,.list.shopg')) cardHold(root);
+  requestAnimationFrame(() => root.querySelectorAll('.tabs,.bagCats,.mkBuffs').forEach(e => { if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) { const end = () => { e.classList.toggle('hsL', e.scrollLeft > 4); e.classList.toggle('hsR', e.scrollLeft + e.clientWidth < e.scrollWidth - 4); }; end(); e.addEventListener('scroll', end, { passive: true }); } }));   // ↔️ a tab row that scrolls sideways fades at the edge that has more (UI audit L1)
+  // Phone, book, bag and regular sheets can use different zoom on the same viewport.
+  const sheet = root.parentElement;
+  const zoomKey = [innerWidth, innerHeight, document.documentElement.dataset.ui, panel?.kind, sheet.className].join('/');
+  if (root.id === "panelBody" && bindPanel.zk !== zoomKey) {
+    const width = root.offsetWidth;
+    if (width) {
+      bindPanel.zk = zoomKey;
+      const zoom = root.getBoundingClientRect().width / width;
+      $('#panel').style.setProperty('--tapZ', zoom > .3 && zoom < 3 ? zoom.toFixed(3) : 1);
+    }
+  }
   const gs = root.querySelector('#godSpd');
   if (gs) { gs.oninput = () => { $('#godSpdV').textContent = (+gs.value).toFixed(1); }; gs.onchange = () => send({ t: 'god', op: 'speed', v: +gs.value }); }
   const f = root.querySelector('#chatForm'); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); if (!i.value.trim()) return; const ch = chatTab === 'all' ? 'world' : chatTab; if (!worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; };
   const cf = root.querySelector('#callForm'); if (cf) cf.onsubmit = e => { e.preventDefault(); const i = $('#callIn'); if (i.value.trim()) send({ t: 'call_msg', text: i.value }); i.value = ''; };
-  root.querySelectorAll('[data-staff]').forEach(c => whenChars(() => {
+  // 🧍 portraits: the first 8 at once, the rest a few per frame (townsfolk list drew 40+ characters in one go = the menu opened late)
+  const chunked = (els, fn) => { let i = 0; const run = () => { if (!els[0]?.isConnected) return; const end = i ? i + 6 : 8; for (; i < els.length && i < end; i++) fn(els[i]); if (i < els.length) requestAnimationFrame(run); }; if (els.length) whenChars(run); };
+  chunked([...root.querySelectorAll('[data-staff]')], c => {
     const n = STAFF.find(x => x.id === c.dataset.staff) || STAFF.find(x => x.career === c.dataset.staff); if (!n) return;
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, n, 24, 98, 100 / CH_ATLAS.h, 'front', 0);
-  }));
-  root.querySelectorAll('[data-look]').forEach(c => whenChars(() => {
+  });
+  chunked([...root.querySelectorAll('[data-look]')], c => {
     const [cat, id] = c.dataset.look.split(':'), lk = { ...(me.look || {}), [cat]: id }, g = c.getContext('2d');
     drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
-  }));
+  });
   bindSpr(root);
   root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
   if (root.querySelector('canvas[data-pp]')) ppStart();
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
   root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
   root.querySelectorAll('[data-of]').forEach(drawOfCv);
-  root.querySelectorAll('canvas[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
+  root.querySelectorAll('[data-rkch]').forEach(c => whenChars(function draw() {   // 🏆 podium: a top player's own look
+    let p; try { p = JSON.parse(c.dataset.rkch); } catch { return; }
+    const sh = OUTFIT_SHEET[p.of], fs = sh && p.g === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
+    if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: p.g, lk: p.lk || {}, of: p.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
+  }));
+  root.querySelectorAll('[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
   root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character
   const ms = root.querySelector('#mSearch'); if (ms) ms.oninput = () => { panel.q = ms.value; refreshPanel(true); }; const mq = root.querySelector('#mqIn'); if (mq) mq.oninput = () => { panel.mq = mq.value; refreshPanel(true); };
 }
+// 🪷 window titles show no emoji / icon in front of the text (user ask 14 Dec, the ribbon title of the nlt look)
+(() => {
+  const RX = /^[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}]+/u;
+  const clean = () => {
+    if (!document.body.classList.contains('nlt')) return;
+    document.querySelectorAll('#panel .sheet h2,#crop .sheet h2,#mg .sheet h2').forEach(h => {
+      for (let n = h.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3) { const t = n.nodeValue.replace(RX, ''); if (t !== n.nodeValue) n.nodeValue = t; if (t.trim()) break; }
+        else if (n.nodeType === 1 && (n.matches('img,canvas,svg,.pxi') || !n.textContent.replace(RX, '').trim())) n.style.display = 'none';
+        else break;
+      }
+    });
+  };
+  const mo = new MutationObserver(() => { mo.disconnect(); clean(); watch(); });
+  const watch = () => document.querySelectorAll('#panel,#crop,#mg').forEach(e => mo.observe(e, { childList: true, subtree: true, characterData: true }));
+  watch();
+})();

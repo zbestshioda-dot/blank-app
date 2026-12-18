@@ -1,0 +1,123 @@
+'use strict';
+// Run the phone event handlers against disposable elements without starting a browser.
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const src = require('node:fs').readFileSync(require.resolve('../public/wallpaper.js'), 'utf8');
+const events = {}, motion = { matches: false };
+const apps = ['แผนที่', 'Quest'].map(textContent => ({ textContent, style: {} }));
+const page = { scrollHeight: 200, clientHeight: 100, scrollTop: 50 };
+let search, empty, scroll, rotate;
+const pages = {
+  children: apps, clientWidth: 240, scrollLeft: 0, matches: () => false,
+  closest: () => true, scrollTo: opts => { scroll = opts; },
+  classList: { contains: () => search, toggle: (_, on) => { search = on; } },
+  parentNode: { classList: { toggle() {} } },
+  querySelectorAll: () => apps, querySelector: () => empty, appendChild: node => { empty = node; }
+};
+const document = {
+  addEventListener: (type, fn) => { events[type] = fn; }, querySelector: () => pages,
+  createElement: () => ({ remove() { empty = null; } })
+};
+vm.runInNewContext(src.slice(src.indexOf('let phPg ='), src.indexOf('// 📱 drawn app icons')), {
+  document, matchMedia: () => motion, performance: { now: () => 1000 },
+  setInterval: fn => { rotate = fn; }, tr: key => key === 'ไม่พบแอปชื่อ' ? 'No app named' : key
+});
+function wheel(deltaX, deltaY) {
+  scroll = null;
+  pages._wT = 0;
+  events.wheel({ target: { closest: selector => selector === '.phPages' ? pages : page },
+    deltaX, deltaY, preventDefault() {} });
+  return scroll;
+}
+const find = value => events.input({ target: { value, classList: { contains: () => true } } });
+assert.equal(wheel(0, 1), null);
+page.scrollTop = 100;
+assert.equal(wheel(0, 1).left, 240);
+find(' QUEst ');
+assert.deepEqual(apps.map(app => app.style.display), ['none', '']);
+assert.equal(wheel(0, 1), null);
+find('missing');
+assert.equal(empty.textContent, 'No app named "missing"');
+find('แผน');
+assert.equal(empty, null);
+assert.deepEqual(apps.map(app => app.style.display), ['', 'none']);
+find('');
+assert.deepEqual(apps.map(app => app.style.display), ['', '']);
+assert.equal(wheel(1, 0).behavior, 'smooth');
+motion.matches = true;
+assert.equal(wheel(1, 0).behavior, 'instant');
+scroll = null;
+rotate();
+assert.equal(scroll, null);
+motion.matches = false;
+rotate();
+assert.equal(scroll.left, 240);
+apps[0].dataset = { n: 'กิจกรรม' };
+apps[0].textContent = 'ปฏิทินเมือง';
+for (const query of ['กิจกรรม', 'ปฏิทิน']) {
+  find(query);
+  assert.deepEqual(apps.map(app => app.style.display), ['', 'none']);
+}
+find('');
+const dots = Array.from({ length: 5 }, () => ({ closest: () => ({ querySelector: () => pages }) }));
+for (const dot of dots) dot.parentNode = { children: dots };
+for (const i of [4, 0, 2]) {
+  events.click({ target: { closest: () => dots[i] } });
+  assert.equal(scroll.left, i * pages.clientWidth);
+  assert.equal(scroll.behavior, 'instant');
+}
+console.log('ok   phone search, scroll boundaries and reduced motion');
+
+// Search collapses the horizontal grid. Clearing it should restore the selected page.
+pages.parentNode.querySelectorAll = () => [];
+pages.classList.contains = name => name === 'phPages' || (name === 'srch' && search);
+pages.scrollLeft = 240;
+events.scroll({ target: pages });
+find('Quest');
+pages.scrollLeft = 0;
+events.scroll({ target: pages });
+find('');
+assert.equal(pages.scrollLeft, 240);
+
+const toastSrc = require('node:fs').readFileSync(require.resolve('../public/toasts.js'), 'utf8');
+const notices = [], timers = [];
+const context = {
+  phoneOrigin: true, tr: s => s, esc: s => s, nbQuiet: () => false,
+  performance: { now: () => 10000 }, placeNotices() {}, document: { createElement: () => ({
+    style: {}, classList: { add() {} }, remove() {}
+  }) },
+  $: () => ({ children: [], prepend: d => notices.push(d) }),
+  setTimeout: (f, ms) => timers.push({ f, ms })
+};
+vm.runInNewContext(toastSrc.slice(0, toastSrc.indexOf('const heads')), context);
+context.toast('reward');
+context.toast('reward');
+assert.equal(notices.length, 0);
+context.toastNow('fish');
+context.toast('warning', '!', false);
+assert.equal(notices.length, 2);
+context.phoneOrigin = false;
+context.drainPhoneNotices();
+assert.match(notices[2].innerHTML, /reward/);
+timers.find(t => t.ms === 2500).f();
+assert.equal(notices.length, 3);
+console.log('ok   phone page restoration and notice queue');
+
+context.panel = { kind: 'bag' };
+context.toast('🎁 Starter equipment');
+context.drainPhoneNotices();
+assert.equal(notices.length, 3);
+context.toast('Purchase complete');
+assert.match(notices[3].innerHTML, /Purchase complete/);
+context.panel = null;
+context.drainPhoneNotices();
+assert.match(notices[4].innerHTML, /Starter equipment/);
+console.log('ok   defer gifts while keeping purchase feedback visible');
+timers.filter(t => t.ms === 2500).at(-1).f();
+context.panel = {kind: 'quests'};
+context.toast('New letter', '📬');
+assert.equal(notices.length, 5);
+context.panel = null;
+context.drainPhoneNotices();
+assert.match(notices[5].innerHTML, /New letter/);
+console.log('ok   incoming mail does not cover quest controls');

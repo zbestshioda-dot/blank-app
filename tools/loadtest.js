@@ -14,16 +14,21 @@ const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lt-load-')), ROOT = path.join
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CARS = Object.keys(MIS.M).filter(c => D.CAREERS[c] && D.STATIONS.some(s => s.id === 'staff_' + c));
 
+// Start empty even when a restore seed exists. Never inherit production database or service credentials.
+fs.writeFileSync(path.join(DIR, 'players.json'), '[]');
 let srv = null, log = '';
 async function boot() {
   const node = [process.execPath, '--max-old-space-size=' + HEAP, 'server/index.js'];
   let cmd = node; try { execSync('command -v taskset'); cmd = ['taskset', '-c', CPU, ...node]; } catch { console.log('(no taskset: server not pinned to one core)'); }
-  srv = spawn(cmd[0], cmd.slice(1), { cwd: ROOT, env: { ...process.env, PORT, DATA_DIR: DIR, WATCHDOG: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  srv = spawn(cmd[0], cmd.slice(1), { cwd: ROOT, env: { PATH: process.env.PATH, PORT, DATA_DIR: DIR, STORAGE: 'file', WATCHDOG: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let failure;
+  srv.once('error', e => { failure = e; });
   log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
-  for (let i = 0; i < 80 && !/running on/.test(log); i++) await sleep(250);
+  for (let i = 0; i < 80 && !failure && srv.exitCode === null && !srv.signalCode && !/running on/.test(log); i++) await sleep(250);
+  if (failure) throw failure;
   if (!/running on/.test(log)) throw new Error('server did not boot:\n' + log);
 }
-async function stop() { if (!srv) return; srv.kill('SIGINT'); await new Promise(r => srv.on('exit', r)); srv = null; }
+async function stop() { if (!srv?.pid || srv.exitCode !== null || srv.signalCode) return; srv.kill('SIGINT'); await new Promise(r => srv.on('exit', r)); srv = null; }
 
 function connect(i, create) {   // resolves with the open socket once logged in
   return new Promise((res, rej) => {
@@ -56,16 +61,19 @@ async function prepare(n) {
   fs.writeFileSync(f, JSON.stringify(all));
 }
 
-const S = { ps: [], chat: [], err: 0, fixes: 0, sent: 0, bytes: 0 };
+// ps may skip a stationary neighborhood. Track silence across all bots and independent WebSocket latency.
+const S = { lastAny: 0, silence: 0, ping: [], ps: [], chat: [], err: 0, fixes: 0, sent: 0, bytes: 0 };
 class Bot {
   constructor(i) { this.i = i; this.car = CARS[i % CARS.length]; this.st = D.STATIONS.find(s => s.id === 'staff_' + this.car); }
   async start() {
     const { w, id } = await connect(this.i, false); this.w = w; this.id = id;
     this.x = this.st.x; this.y = this.st.y; this.fx = 0; this.tx = this.x; this.ty = this.y; this.lastPs = 0;
     w.on('message', d => { S.bytes += d.length; this.on(JSON.parse(d)); });
+    w.on('pong', data => S.ping.push(Date.now() - Number(data.toString())));
     w.on('close', () => { if (!this.done) S.err++; });
     const r = Math.random;
     this.timers = [
+      setInterval(() => { if (w.readyState === WS.OPEN) w.ping(String(Date.now())); }, 1000),
       setInterval(() => this.walk(), 66),
       setInterval(() => this.chat(), 15000 + r() * 10000),
       setInterval(() => this.send({ t: 'mission', op: 'start', car: this.car, st: this.st.id }), 30000 + r() * 30000),
@@ -74,7 +82,13 @@ class Bot {
   }
   send(m) { if (this.w.readyState === 1) { this.w.send(JSON.stringify(m)); S.sent++; } }
   on(m) {
-    if (m.t === 'ps') { const t = Date.now(); if (this.lastPs) S.ps.push(t - this.lastPs); this.lastPs = t; }
+    if (m.t === 'ps') {
+      const t = Date.now();
+      if (this.lastPs) S.ps.push(t - this.lastPs);
+      this.lastPs = t;
+      if (S.lastAny) S.silence = Math.max(S.silence, t - S.lastAny);
+      S.lastAny = t;
+    }
     else if (m.t === 'fix') { this.x = m.x; this.y = m.y; this.fx = m.fx; this.tx = m.x; this.ty = m.y; S.fixes++; }
     else if (m.t === 'hc') setTimeout(() => this.send({ t: 'hc', tok: m.tok }), 800 + Math.random() * 1500);
     else if (m.t === 'chat' && m.id === this.id && this.chatT) { S.chat.push(Date.now() - this.chatT); this.chatT = 0; }
@@ -91,14 +105,14 @@ class Bot {
     this.send({ t: 'p', x: +this.x.toFixed(2), y: +this.y.toFixed(2), f: this.tx < this.x ? 'l' : 'r', fx: this.fx });
   }
   chat() { this.chatT = Date.now(); this.send({ t: 'chat', text: ['สวัสดีครับ', 'ใครทำงานอยู่บ้าง', 'วันนี้อากาศดี', 'ไปตกปลากัน', 'ขอบคุณครับ'][Math.random() * 5 | 0] }); }
-  stop() { this.done = true; this.timers.forEach(clearInterval); this.w.close(); }
+  stop() { this.done = true; this.timers?.forEach(clearInterval); this.w?.close(); }
 }
 
 function cpuOf(pid) {   // seconds of CPU used so far by the server process
   try { const f = fs.readFileSync(`/proc/${pid}/stat`, 'utf8').split(') ')[1].split(' '); return (+f[11] + +f[12]) / 100; } catch { return 0; }
 }
 const rssOf = pid => { try { return +/VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${pid}/status`, 'utf8'))[1] / 1024; } catch { return 0; } };
-const pct = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
+const pct = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
 
 (async () => {
   const bots = [], rows = [];
@@ -110,12 +124,18 @@ const pct = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) =>
     for (const n of STEPS) {
       while (bots.length < n) { const b = new Bot(bots.length); bots.push(b); await b.start(); if (bots.length % 10 === 0) await sleep(200); }
       await sleep(5000);   // settle after the joins
+      S.silence = 0; S.lastAny = Date.now(); S.ping = [];
+      for (const bot of bots) bot.lastPs = 0;
       S.ps = []; S.chat = []; S.fixes = 0; S.sent = 0; S.bytes = 0; const e0 = S.err, logAt = log.length;
       const c0 = cpuOf(pid), t0 = Date.now(); let rss = 0;
       const mt = setInterval(() => { rss = Math.max(rss, rssOf(pid)); }, 1000);
       await sleep(SEC * 1000); clearInterval(mt);
+      const allQuietMax = Math.max(S.silence, Date.now() - S.lastAny);
       const cpu = (cpuOf(pid) - c0) / ((Date.now() - t0) / 1000) * 100, newLog = log.slice(logAt);
-      const r = { players: n, cpu: cpu.toFixed(0) + '%', ramMB: rss.toFixed(0), 'ps p50': pct(S.ps, .5), 'ps p95': pct(S.ps, .95), 'ps max': pct(S.ps, 1), 'chat p95': pct(S.chat, .95),
+      const connected = bots.filter(b => b.w.readyState === WS.OPEN).length;
+      if (connected !== n || !S.ps.length) process.exitCode = 1;
+      const r = { players: n, connected, samples: S.ps.length, cpu: cpu.toFixed(0) + '%', ramMB: rss.toFixed(0), 'ps p50': pct(S.ps, .5), 'ps p95': pct(S.ps, .95), 'ps max': pct(S.ps, 1), 'chat p95': pct(S.chat, .95),
+        allQuietMax, pingP95: pct(S.ping, .95), pingMax: pct(S.ping, 1),
         dropped: S.err - e0, fixes: S.fixes, slowTicks: (newLog.match(/slow tick/g) || []).length, stalls: (newLog.match(/event loop stall/g) || []).length, msgsPerSec: Math.round(S.sent / SEC), outMbit: +(S.bytes * 8 / SEC / 1e6).toFixed(1) };
       rows.push(r); console.table([r]);
     }

@@ -12,7 +12,7 @@ function silOf(s) {
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {
   PCACHE.clear();   // (ground.js pass tiles: the phone may have dropped their pixels too)
-  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); gCache.clear(); gLast.clear(); silMap = new WeakMap(); shadeMap = new WeakMap(); WCV = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); clearGroundCache(); silMap = new WeakMap(); shadeMap = new WeakMap(); WCV = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
@@ -78,7 +78,7 @@ function skyLayer(night, dark, rain) {
     warm.addColorStop(1, `rgba(60,30,80,${.12 * day})`);
     g.fillStyle = warm; g.fillRect(0, 0, VW, VH);
     const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .35, VW / 2, VH / 2, Math.hypot(VW, VH) * .62);
-    v.addColorStop(0, 'rgba(20,10,0,0)'); v.addColorStop(1, `rgba(20,10,0,${.32 * day + .1})`);
+    v.addColorStop(0, 'rgba(38,22,12,0)'); v.addColorStop(1, `rgba(38,22,12,${.28 * day + .1})`);   // 🍫 warm chocolate vignette, never pure black
     g.fillStyle = v; g.fillRect(0, 0, VW, VH);
   }
   // dusk (16.5-19.5) glows orange-pink along the horizon; dawn (5-7.5) is peach and cool
@@ -163,12 +163,13 @@ function drawSmoke(X, Y, t) {
 let SUNV = { t: -1e9 };
 function sunVec() {
   const n = performance.now(); if (n - SUNV.t < 1000) return SUNV;
-  const h = hourNow(), off = clamp((h - 12) / 6, -1.2, 1.2), day = drawArea?.kind === 'room' ? 0 : clamp(1 - nightAt(h) / .55, 0, 1);
+  const h = hourNow(), off = clamp((h - 12) / 6, -1.2, 1.2), day = clamp(1 - nightAt(h) / .55, 0, 1);
   return SUNV = { t: n, k: .45 - off * .75, d: .32 + Math.abs(off) * .28, day, gold: clamp(1 - Math.abs(h - 16.9) / 1.5, 0, 1) };
 }
 // a person's long shadow on the ground, leaning away from the sun like the trees' and buildings' (a stretched soft blob)
 function sunShadow(px, py, H, w) {
-  const v = sunVec(); if (v.day < .05 || FX_LOW) return;
+  if (FX_LOW || drawArea?.kind === 'room') return;
+  const v = sunVec(); if (v.day < .05) return;
   const L = H * Math.hypot(v.k, v.d) * (1 + v.gold * .7), a = Math.atan2(v.d, v.k);
   ctx.save(); ctx.translate(px, py); ctx.rotate(a); softShadow(L * .45, 0, L * .55, Math.max(w, TS * .2) * .9, .26 * v.day); ctx.restore();
 }

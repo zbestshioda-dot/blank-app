@@ -133,10 +133,11 @@ if ($('#lhBtn')) $('#lhBtn').onclick = () => {
     try {
       const r = await fetch('api/loginhelp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, dev: DEVID, id: $('#lhId').value, contact: $('#lhContact').value, text: $('#lhText').value }) });
       const j = await r.json().catch(() => ({}));
+      if (!w.isConnected) return;
       if (!r.ok) { $('#lhErr').textContent = j.err || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; go.disabled = false; return; }
       w.querySelector('.lhCard').innerHTML = '<h3>ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
       $('#lhX2').onclick = () => w.remove();
-    } catch { $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
+    } catch { if (!w.isConnected) return; $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
   };
 };
 if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { quick: 1 };   // 🎮 play now: a real character, bound to an ID + PIN / Google later in ⚙️
@@ -145,15 +146,15 @@ function guestBar(on) {
   let b = $('#guestBar'); if (!on) { b?.remove(); return; }
   if (!b) {
     b = document.createElement('div'); b.id = 'guestBar';
-    b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;background:rgba(42,26,14,.92);color:#fff3d6;border:2px solid #ffc94d;border-radius:999px;padding:6px 8px 6px 14px;font:700 13px Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap';
-    b.innerHTML = '<span>👀 โหมดชมเมือง</span><button type="button" style="background:#ffc94d;color:#3a2410;border:0;border-radius:999px;padding:4px 12px;font:700 13px Mitr,sans-serif;cursor:pointer">🚪 สมัคร / เข้าเล่นจริง</button>';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;background:rgba(42,26,14,.92);color:#fff3d6;border:2px solid #ffc94d;border-radius:999px;padding:6px 8px 6px 14px;font:700 13px Kodchasan,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap';
+    b.innerHTML = '<span>👀 โหมดชมเมือง</span><button type="button" style="background:#ffc94d;color:#3a2410;border:0;border-radius:999px;padding:4px 12px;font:700 13px Kodchasan,sans-serif;cursor:pointer">🚪 สมัคร / เข้าเล่นจริง</button>';
     b.querySelector('button').onclick = () => { wantLogin = false; creds = null; try { ws?.close(); } catch { } G = null; me = null; guestBar(false); $('#login').classList.remove('hidden'); loginBusy(false); };
     document.body.appendChild(b);
   }
 }
 [['#pinEye', '#inPin'], ['#pin2Eye', '#inPin2']].forEach(([b, f]) => { const e = $(b); if (e) e.onclick = () => { const i = $(f), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.classList.toggle('off', !show); }; });
 { // one tip at a time under the button
-  const tips = ['🎣 ตกปลาได้ทุกที่ที่มีน้ำ ปลาทองคำราคา 5,000 LC', '🩺 หมอรับเคส ICU: ปั๊มหัวใจ ผ่าตัด ให้ตรงจังหวะ', '🏠 บ้านฟรีในหมู่บ้านจัดสรร ปลูกผักในลานบ้านของตัวเองได้', '🛵 เป็นไรเดอร์ ส่งอาหารให้ผู้เล่นตัวจริง', '📈 เล่นหุ้นที่ธนาคาร ซื้อถูก ขายแพง', '🤝 แลกของ คุยโทรศัพท์ กับเพื่อนในเมืองได้'];
+  const tips = ['🎣 ตกปลาได้ทุกที่ที่มีน้ำ ปลาทองคำราคา 5,000 LC', '🩺 หมอรับเคส ICU: ปั๊มหัวใจ ผ่าตัด ให้ตรงจังหวะ', '🏠 บ้านฟรีในหมู่บ้านจัดสรร ปลูกผักในลานบ้านของตัวเองได้', '🛵 เป็นไรเดอร์ ส่งอาหารให้ผู้เล่นตัวจริง', '📈 เล่นการ์ดบริษัทที่ธนาคาร ซื้อถูก ขายแพง', '🤝 แลกของ คุยโทรศัพท์ กับเพื่อนในเมืองได้'];
   let k = Math.floor(Math.random() * tips.length); const el = $('#loginTip');
   const show = () => { el.classList.remove('in'); setTimeout(() => { el.textContent = '💡 ' + tips[k++ % tips.length]; el.classList.add('in'); }, 250); };
   show(); setInterval(() => { if (!$('#login').classList.contains('hidden')) show(); }, 5000);

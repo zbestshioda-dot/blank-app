@@ -1,25 +1,82 @@
 'use strict';
 // 🎵 background music (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
-// ---- background music: a day track and a night track (assets/music), cross-faded as the in-game clock turns
+// ---- background music: four time slots and outdoor ambience (assets/music), cross-faded as the in-game clock turns
 window.BGM_EXT = true;
 // played through Web Audio (not an <audio> element): phones then don't treat the game as a media player, so the music
 // doesn't show up in the notification shade or stop YouTube/Spotify; it mixes in and goes quiet when the game is hidden
 const BGM = { vol: .42, buf: {}, src: {}, gain: {}, loading: {}, raw: {} };
-BGM.raw.login = fetch('assets/music/login.mp3?v=5').then(r => r.arrayBuffer());   // start downloading the login track at once, decode after the first tap
+// All tracks are mono. Decode directly at playback resolution off the game thread.
+const audioDecoders = new Map();
 function bgmLoad(k, ac) {
-  if (BGM.loading[k]) return; BGM.loading[k] = 1;
-  (BGM.raw[k] || (BGM.raw[k] = fetch(`assets/music/${k}.mp3?v=5`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(b => b.slice(0)).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(d => {
-    const L = d.getChannelData(0), R = d.numberOfChannels > 1 ? d.getChannelData(1) : L, h = d.sampleRate >= 44100 ? 2 : 1, n = Math.floor(d.length / h);
-    const mono = ac.createBuffer(1, n, d.sampleRate / h), o = mono.getChannelData(0);   // mono at half the rate (the files are 64 kbps mono, nothing up there): a quarter of the memory
-    if (h === 2) for (let i = 0, j = 0; i < n; i++, j += 2) o[i] = (L[j] + R[j] + L[j + 1] + R[j + 1]) * .25; else for (let i = 0; i < n; i++) o[i] = (L[i] + R[i]) * .5;
-    BGM.buf[k] = mono; BGM.loading[k] = 0;
-  }).catch(() => { BGM.raw[k] = 0; setTimeout(() => { BGM.loading[k] = 0; }, 15000); });
+  if (BGM.loading[k]) return;
+  BGM.loading[k] = 1;
+  const rate = FX.opts.liteAudio ? 16000 : 24000;
+  let decoder = ac;
+  try {
+    if (!audioDecoders.has(rate)) audioDecoders.set(rate, new OfflineAudioContext(1, 1, rate));
+    decoder = audioDecoders.get(rate);
+  } catch { /* older browsers can use the live context */ }
+  fetch('assets/music/' + k + '.mp3?v=5')
+    .then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+    .then(data => new Promise((ok, no) => decoder.decodeAudioData(data, ok, no)))
+    .then(buf => { BGM.buf[k] = buf; BGM.raw[k] = 1; BGM.loading[k] = 0; })
+    .catch(() => { BGM.raw[k] = 0; setTimeout(() => { BGM.loading[k] = 0; }, 15000); });
 }
+function townTrack(h) {
+  return h < 6 ? 'piano' : h < 10 ? 'morning' : h < 16 ? 'atlas' : h < 18.5 ? 'evening' : 'piano';
+}
+let lastRiver;
+function riverGain(m) {
+  const now = performance.now(), elapsed = now - (lastRiver?.time ?? -Infinity);
+  if (lastRiver?.map === G.map && elapsed < 2000) {
+    const moved = Math.hypot(m.x - lastRiver.x, m.y - lastRiver.y);
+    if (moved < .2 || (moved < 3 && elapsed < (FX.opts.liteAudio ? 500 : 250))) return lastRiver.gain;
+  }
+  let distance = 6;
+  const x = Math.floor(m.x), y = Math.floor(m.y);
+  for (let j = y - 6; j <= y + 6; j++) for (let i = x - 6; i <= x + 6; i++) {
+    if (tileAt(i, j) === 'w') distance = Math.min(distance, Math.hypot(m.x - i - .5, m.y - j - .5));
+  }
+  const gain = .32 * (1 - distance / 6);
+  lastRiver = { map: G.map, x: m.x, y: m.y, time: now, gain };
+  return gain;
+}
+const natureTracks = ['birds', 'wind', 'crickets', 'river'];
+const musicTracks = ['login', 'morning', 'atlas', 'evening', 'piano', 'haunt', 'day', 'night'];
 function bgmTick() {
-  const ac = FX.ctx(); if (!ac || ac.state !== 'running') return;   // audio starts after the first tap
-  const inGame = !!(G && me), want = !FX.opts.music || $('#introOv video') ? null : !inGame ? 'login' : hgIn() ? (BGM.raw.haunt === 0 ? null : 'haunt') : (m => m && roomOf(m.x, m.y)?.rk === 'bar')(P.get(myId)) ? 'login' : (h => h >= 6 && h < 18.5 ? 'day' : 'night')(hourNow());   // day: the melody-only track (back by request) · 🍸 the bar: the full song
-  for (const k of ['login', 'day', 'night', 'haunt']) {
-    const target = k === want ? BGM.vol : 0;
+  const ac = FX.ctx(); if (!ac || ac.state !== 'running') return;
+  const inGame = !!(G && me), m = inGame && P.get(myId), room = m && roomOf(m.x, m.y);
+  const intro = !!$('#introOv video'), haunted = inGame && hgIn();
+  const slot = inGame ? townTrack(hourNow()) : 'login';
+  const levels = {}; let pending;
+  if (!intro && FX.opts.vol > 0 && FX.opts.music) {
+    let want = haunted ? 'haunt' : room?.rk === 'bar' ? 'login' : slot;
+    if (BGM.raw[want] === 0 && inGame && !haunted) {
+      if (!BGM.loading[want]) bgmLoad(want, ac);
+      want = slot === 'piano' ? 'night' : 'day';
+    }
+    // Keep the previous song audible while the next one downloads.
+    if (!BGM.buf[want]) {
+      pending = want; bgmLoad(want, ac);
+      const prev = musicTracks.find(k => BGM.src[k] && k !== 'haunt' && k !== 'login');
+      if (prev && inGame && !haunted) levels[prev] = BGM.vol;
+    } else levels[want] = BGM.vol;
+  }
+  if (m && !intro && !haunted && !room && FX.opts.ambience) {
+    if (!FX.opts.liteAudio || slot === 'atlas' || slot === 'evening') levels.wind = .11;
+    if (slot === 'morning') levels.birds = .24;
+    if (slot === 'piano') levels.crickets = .14;
+    levels.river = riverGain(m);
+  }
+  for (const k of [...musicTracks, ...natureTracks]) {
+    const target = (levels[k] || 0) * Math.max(0, Math.min(1, FX.opts.vol));
+    if (target && BGM.src[k] && BGM.buf[k].sampleRate !== (FX.opts.liteAudio ? 16000 : 24000) && audioDecoders.has(BGM.buf[k].sampleRate)) {
+      const old = BGM.src[k], gain = BGM.gain[k];
+      gain.gain.setTargetAtTime(0, ac.currentTime, .1); old.stop(ac.currentTime + .5);
+      old.onended = () => { old.disconnect(); gain.disconnect(); };
+      BGM.src[k] = BGM.gain[k] = BGM.buf[k] = null;
+    }
+    if (!target && !BGM.src[k] && k !== pending) BGM.buf[k] = null;
     if (target > 0 && !BGM.src[k]) {
       if (!BGM.buf[k]) { bgmLoad(k, ac); continue; }
       const g = ac.createGain(), s = ac.createBufferSource(); g.gain.value = 0; g.connect(ac.destination); s.buffer = BGM.buf[k]; s.loop = true; s.connect(g); s.start();
@@ -27,7 +84,7 @@ function bgmTick() {
     }
     const g = BGM.gain[k]; if (!g) continue;
     g.gain.value = Math.max(0, g.gain.value + (target - g.gain.value) * .06);
-    if (target === 0 && g.gain.value < .01) { try { BGM.src[k].stop(); } catch { } BGM.src[k].disconnect(); g.disconnect(); BGM.src[k] = BGM.gain[k] = null; BGM.buf[k] = null; }   // faded out: let the buffer go
+    if (target === 0 && g.gain.value < .001) { try { BGM.src[k].stop(); } catch { } BGM.src[k].disconnect(); g.disconnect(); BGM.src[k] = BGM.gain[k] = null; BGM.buf[k] = null; }   // faded out: let the buffer go
   }
 }
 setInterval(bgmTick, 100);
@@ -43,6 +100,7 @@ setInterval(() => {
   if (!wd || !G) return;
   const h = hourNow();
   paintCardClock(h);
+  twins99();
   { const l = dkLv(P.get(myId)); document.body.classList.toggle('drunk1', l === 1); document.body.classList.toggle('drunk2', l === 2);
     const pn = performance.now(); for (const [id, s] of P) { const dl = dkLv(s); if (dl && !(s.bubble && pn < s.bt) && Math.random() < (dl === 2 ? .12 : .05)) { s.bubble = ['ฮึก!', 'ฮึ๊ก~', 'อึ๊ก!'][Math.random() * 3 | 0]; s.bt = pn + 1400; if (id === myId) FX.play('plop'); } } }   // 🥴 drunk people hiccup now and then (everyone sees it)   // 🥴 the screen sways while drunk
   const dt = me?.date; $('#clock').innerHTML = `${dt ? `<span>📅 ${dtTxt(dt)}</span><i> · </i>` : ''}<span>🕐 ${hhmm(h)} · 👥 ${wd.on}</span>`;
@@ -67,15 +125,36 @@ const PORTRAIT_MQ = matchMedia('(max-width:600px) and (orientation:portrait)');
 function placeNotices() {
   const box = $('#notices'); if (!box) return;
   let low = 0; for (const id of ['card', 'navX', 'cbOpen', 'mailFab', 'docBack']) { const e = $('#' + id); if (e && e.getClientRects().length && !e.classList.contains('hidden')) low = Math.max(low, e.getBoundingClientRect().bottom); }
-  box.style.top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)) + 'px';
+  const top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)); box.style.top = top + 'px';
+  const sr = stickBox(), mf = $('#feed.side #mailFab'), edge = sr ? Math.max(sr.right, mf ? mf.getBoundingClientRect().right : 0) : 0; box.style.maxWidth = sr && top + 70 > sr.top ? Math.max(180, innerWidth - 2 * (edge + 8)) + 'px' : '';   // 📐 low screens: stay between the walk stick and the action buttons
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
-const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'); let top = cd.offsetTop + cd.offsetHeight + 6; if (db && !db.classList.contains('hidden') && db.offsetTop >= top - 8) top = Math.max(top, db.offsetTop + db.offsetHeight + 6);   // the chat goes under 💼 back-to-work
+// 📐 left column (status card + quest + story, then ✉️ / chat under it): measured on screen (works with the --uiz zoom), and kept
+// above the fixed walk stick: when it would reach the stick, the card goes 'tight' (one quest line, story title only; tap the quest title for all)
+// and ✉️ moves beside the walk stick instead of under the card (15 Dec)
+function untight() { $('#card').classList.remove('tight'); const ms = $('#msLine'); if (ms?.dataset.af) { ms.classList.remove('fold'); delete ms.dataset.af; } }
+// what sits at the bottom-left under the left column: the walk stick, or the action buttons when left-handed
+function stickBox() { if (document.documentElement.classList.contains('lefty')) { const t = $('#thumbs'); if (!t || !t.getClientRects().length) return null; const r = t.getBoundingClientRect(), a = $('#actBtn')?.getBoundingClientRect(); return a && a.height ? { left: r.left, right: r.right, top: Math.min(a.top, r.bottom - 90), bottom: r.bottom, width: r.width, height: r.height, lefty: 1 } : null; }
+  return stickBox0(); }
+function stickBox0() { const st = $('#stick'); if (!st || !document.body.classList.contains('joyfix') || getComputedStyle(st).display === 'none') return null; const r = st.getBoundingClientRect(); return r.height ? r : null; }
+const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eventBar'), feed = $('#feed'), sr = stickBox(), MAIL = 52;
+  let cr = cd.getBoundingClientRect();
+  const lim = !sr ? 0 : cr.right > innerWidth / 2 - 40 ? Math.min(sr.top - MAIL - 12, innerHeight / 2 - 56) : sr.top - MAIL - 12;   // narrow phones: the card reaches the middle, so it also stops above the player's head
+  if (!sr) untight();
+  else if (cd.classList.contains('tight')) { if (placeLog.full && cr.top + placeLog.full <= lim) { untight(); cr = cd.getBoundingClientRect(); } }
+  else { placeLog.full = cr.height; if (cr.height && cr.bottom > lim) { cd.classList.add('tight'); cr = cd.getBoundingClientRect(); } }
+  if (sr && cd.classList.contains('tight') && cr.bottom > sr.top - 6) { const ms = $('#msLine'); if (ms && !ms.classList.contains('fold')) { ms.classList.add('fold'); ms.dataset.af = 1; cr = cd.getBoundingClientRect(); } }   // very low screens: the story box folds to its 📖 too (not saved)
+  let top = cr.bottom + 6; if (db && !db.classList.contains('hidden')) { const r = db.getBoundingClientRect(); if (r.top >= top - 8) top = Math.max(top, r.bottom + 6); }   // the chat goes under 💼 back-to-work
   if (ev) ev.style.removeProperty('top');   // phones: the event line sits on the very top (style.css), the HUD moves down under it
-  if (!$('#feed').dataset.mv) $('#feed').style.top = top + 'px'; document.body.style.setProperty('--cardW', (cd.offsetLeft + cd.offsetWidth) + 'px'); const tr = $('#topRight'); if (tr) { document.body.style.setProperty('--miniW', tr.offsetWidth + 'px'); document.body.style.setProperty('--trBot', (tr.offsetTop + tr.offsetHeight + 8) + 'px'); } };
+  if (!feed.dataset.mv) { const side = sr && top + MAIL > sr.top - 6; feed.classList.toggle('side', !!side);
+    if (side) { feed.style.left = Math.round(sr.lefty ? sr.right + 6 : sr.left + sr.width * 1.26 + 6) + 'px'; feed.style.top = Math.round(sr.bottom - MAIL) + 'px'; } /* beside the walk stick, just outside its touch circle (1.8 × reach) */ else { feed.style.removeProperty('left'); feed.style.top = Math.round(top) + 'px'; } }
+  document.body.style.setProperty('--cardW', Math.round(cr.right) + 'px'); const tr = $('#topRight'); if (tr) { const r = tr.getBoundingClientRect(); document.body.style.setProperty('--miniW', Math.round(r.width) + 'px'); document.body.style.setProperty('--trBot', Math.round(r.bottom + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
+let plQ = 0; function placeLogSoon() { if (!plQ) plQ = requestAnimationFrame(() => { plQ = 0; try { placeLog(); placeNotices(); } catch { } }); }
+{ const ask = placeLogSoon;   // card grew/shrank (quest text, fold) or the screen changed: re-place once per frame at most
+  const layoutObserver = new ResizeObserver(ask); layoutObserver.observe($('#card')); layoutObserver.observe($('#topRight')); addEventListener('uifit', () => { untight(); placeLog.full = 0; ask(); }); }
 const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
-$('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
+$('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb') && !$('#card').classList.contains('tight')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
 $('#cardToggle').onclick = e => { e.stopPropagation(); FX.play('click'); setCard(!$('#card').classList.contains('mini')); };
 { let c = null; try { c = localStorage.getItem('lt_card'); } catch { } setCard(c === null ? innerWidth < 700 && innerHeight > innerWidth : c === '1'); }
 // what each bar means and how to fill it
@@ -107,7 +186,7 @@ function pinMine(c) {   // 📍 cancel-guide floats over your head (above the ti
   }
 }
 makeDrag($('#docBack'), 'lt_docb');   // 💼 drag it anywhere (user-set 12 Dec); a tap still walks you to work
-$('#docBack').onclick = () => { FX.play('click'); setGuide(me?.career === 'office' ? 'office' : CAREER_TARGET[me?.career] || 'office', false, true); paintDocBack(); };
+$('#docBack').onclick = () => { FX.play('click'); const wk = workTarget(me?.career); if (wk) setGuide(wk, false, true); else openPanel({ kind: 'career' }); paintDocBack(); };
 $('#navX').onclick = () => { guide = null; FX.play('click'); paintNav(); placeLog(); toast('ยกเลิกการนำทางแล้ว', '📍'); };
 // fullscreen / landscape (Android Chrome & desktop; iOS only via "Add to Home Screen" + the manifest)
 async function screenMode(mode) {

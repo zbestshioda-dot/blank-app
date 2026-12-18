@@ -141,8 +141,9 @@
       if (hero && cb?.classList.contains('hidden')) {   // login page: shrink the logo first, keep the form big
         const hh = hero.offsetHeight; hz = Math.max(innerHeight < 620 ? .6 : .85, (hh - over - 6) / hh); hero.style.zoom = (hz * base).toFixed(3);
       }
-      for (let i = 0; i < 4 && login.scrollHeight > login.clientHeight && z > .66; i++) {
-        z = Math.max(.66, z * (login.clientHeight - 6) / login.scrollHeight); parts.forEach(p => p.style.zoom = (p === hero ? Math.min(z, hz * base) : z).toFixed(3));
+      const MIN = matchMedia('(pointer:coarse)').matches ? .8 : .66;   // 📐 touch screens: never shrink the form below finger size; the page scrolls instead (15 Dec)
+      for (let i = 0; i < 4 && login.scrollHeight > login.clientHeight && z > MIN; i++) {
+        z = Math.max(MIN, z * (login.clientHeight - 6) / login.scrollHeight); parts.forEach(p => p.style.zoom = (p === hero ? Math.min(z, hz * base) : z).toFixed(3));
       }
     }
     busy = false;

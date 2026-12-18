@@ -25,7 +25,7 @@ const TALK = {
   staff_farmer: [['ทุเรียนปลูกนานหน่อย แต่ราคาดีมาก', 'ข้าวโตเร็ว ขายได้ทุกวัน'], ['พี่คุยกับต้นผักทุกเช้านะ', 'ไม่ได้บ้านะ!', 'มันโตไวจริงๆ ลองดูสิ'], ['ชื่อข้าวหอมเพราะแม่คลอดพี่กลางนาข้าว', 'พี่เลยหอมกลิ่นข้าวตั้งแต่เกิด', '...ไม่เชื่อมาดมดูก็ได้ ล้อเล่น 🌾'], ['เชฟหมีเหมาผักพี่ทุกสัปดาห์', 'แล้วชมว่า \'ผักที่รัก\'', 'พี่ไม่แน่ใจว่าชมผักหรือชมพี่... ก็รับไว้ทั้งสองอย่างแหละ'], ['เก็บผักได้เยอะเมื่อไหร่ แวะมาแบ่งกันนะ', 'ผักที่ปลูกเองหวานกว่าที่ซื้อเสมอ']],
   staff_beggar: [['ลุงไม่มีบ้าน ไม่มีเงิน', 'แต่เมื่อวานป้าแดงเอาข้าวมาให้ วันนี้น้องฝนให้ซาลาเปา ลุงเลยไม่ค่อยหิวหรอก'], ['นั่งตรงที่คนพลุกพล่าน', 'ได้เศษเงินบ่อยกว่า... เคล็ดลับวิชาชีพ อย่าบอกต่อ'], ['เมื่อก่อนลุงเคยมีร้านข้าวมันไก่นะ', 'น้ำจิ้มสูตรลับ คนต่อคิวยาวถึงหัวถนน!', 'วันนึงลุงจะกลับไปเปิดใหม่ แล้วเลี้ยงหลานฟรีเลย'], ['เมื่อเช้ามีคนเอาขยะมาทิ้งใส่ถ้วยลุง!', '...แต่อีกคนเอาขนมปังมาให้', 'โลกมันก็สมดุลดีนะหลาน'], ['กุญแจพวงนี้น่ะเหรอ', 'กุญแจร้านข้าวมันไก่เก่าของลุง', 'ไม่มีร้านให้ไขแล้ว แต่ลุงยังพกไว้... เผื่อฝันเป็นจริง']],
   keep_market: [['ตลาดเปิดยี่สิบสี่ชั่วโมงจ้า!', 'ซื้อจากผู้เล่นถูกกว่าร้าน NPC นะ ลองดูก่อน เจ๊ไม่หวง'], ['วางขายของได้นะ ตั้งราคาเองเลย', 'แต่อย่าตั้งแพงเกิน เดี๋ยวไม่มีคนซื้อ... เจ๊บอกด้วยความหวังดี'], ['ทุเรียนวันนี้หอมมาก', 'เจ๊แอบกินไปลูกนึงแล้ว 🤫', 'สองลูก... ก็ได้ สามลูก'], ['ไอ้เสือน้อยมันทำตัวเป็นนักเลง', 'สมัยเด็กมันร้องไห้เพราะไก่จิกยังมีเลย!', 'บอกมันว่าเจ๊เล่าให้ฟังนะ ฮ่าๆๆ']],
-  keep_bank: [['ฝากเงินได้ดอกเบี้ยทุกวันเกมนะคะ', 'นิดคำนวณในหัวให้ได้ทันทีเลยค่ะ'], ['ที่นี่มีตลาดหุ้นด้วยนะคะ', 'ซื้อตอนถูก ขายตอนแพง... พูดง่ายทำยากค่ะ 😅'], ['กู้เงินได้ค่ะ', 'แต่ระหว่างเป็นหนี้ รายได้ส่วนหนึ่งจะถูกหักไปใช้หนี้นะคะ'], ['นิดสอนทุกคนให้ออมเงิน...', 'แต่เงินเดือนนิดหมดตั้งแต่วันที่ห้า', 'ร้านน้องมุกขายของน่ารักเกินไปค่ะ ไม่ใช่ความผิดนิด!']],
+  keep_bank: [['ฝากเงินได้ดอกเบี้ยทุกวันเกมนะคะ', 'นิดคำนวณในหัวให้ได้ทันทีเลยค่ะ'], ['ที่นี่มีตลาดการ์ดด้วยนะคะ', 'ซื้อตอนถูก ขายตอนแพง... พูดง่ายทำยากค่ะ 😅'], ['กู้เงินได้ค่ะ', 'แต่ระหว่างเป็นหนี้ รายได้ส่วนหนึ่งจะถูกหักไปใช้หนี้นะคะ'], ['นิดสอนทุกคนให้ออมเงิน...', 'แต่เงินเดือนนิดหมดตั้งแต่วันที่ห้า', 'ร้านน้องมุกขายของน่ารักเกินไปค่ะ ไม่ใช่ความผิดนิด!']],
   keep_restaurant: [['หิวไหมลูก วันนี้มีกะเพราไข่ดาว', 'ซื้อตุนใส่กระเป๋าไว้กินทีหลังก็ได้นะ'], ['ถ้าตัวละครอยากกินอะไร รีบมากินนะ', 'ความสุขเพิ่มเยอะเลย ป้าการันตี'], ['เชฟหมีน่ะเหรอ', 'ใส่พริกเยอะไม่ได้แปลว่าอร่อยนะ!', 'ต้มยำป้าใส่ใจ... เยอะกว่าพริก'], ['ทัพพีอันนี้ป้าใช้มาสามสิบปี', 'ตักข้าวให้คนทั้งเมือง', 'ตีมือเด็กที่แอบหยิบไข่เจียวด้วย ฮ่าๆ']],
   keep_toolshop: [['อัปเกรดอุปกรณ์อาชีพได้ที่นี่', 'อุปกรณ์ดีขึ้นขั้นนึง ทำงานแต่ละรอบก็ได้เงินเพิ่ม'], ['ร้านนี้ไม่ขายเบ็ดแล้วนะ', 'ไปซื้อกับน้าเล็กที่สมาคมประมง ...ฟังเรื่องปลาเท่าเรือด้วยล่ะ'], ['พี่เคาะประแจทุกอันก่อนขาย', 'เสียงดี แปลว่าเหล็กดี', 'คนผ่านไปมาคิดว่าพี่ตีกลองอยู่']],
   keep_school: [['เรียนจบ ม.6 ก่อน แล้วค่อยต่อปริญญาตรี', 'จบ ม.6 ไปสอบตำรวจได้ จบปริญญาตรีเข้าบริษัทได้'], ['นั่งโต๊ะเรียนครบหนึ่งชั่วโมงในเกม ได้หนึ่งคาบ', 'อย่าโดดเรียนล่ะ ครูเห็นนะ 👀'], ['สอบใบขับขี่ สอบนายสิบ ก็ที่นี่'], ['ครูมีคำถาม! ปลาอะไรอยู่บนบก?', '...ปลาทู ในกระทะป้าแดงไง', 'ไม่ขำเหรอ ครูใช้มุกนี้มาสามสิบปีแล้ว'], ['ต้นกล้าลูกศิษย์ครูหลับในคาบทุกวัน', 'ครูไม่ปลุกหรอก', 'ครูแค่เขียนการบ้านเพิ่มไว้ข้างแก้มเขา ฮ่าๆ']],
@@ -53,7 +53,7 @@ let dlgQ = null;
 function dlgFace(face, npc, px) {   // px: draw at this size (small list icons) instead of the dialog size
   const z = px || (innerWidth <= 600 ? 96 : 120);
   if (typeof face === 'string' && face.startsWith('pic:')) { const b = px || (innerWidth <= 600 ? 160 : 200); return `<i class="dlgPic dlgImg" style="width:${b}px;height:${b}px;background-image:url(assets/pics.webp?v=${PICS_V});${picPos(face.slice(4), b)}"></i>`; }
-  if (typeof face === 'string' && face.startsWith('tc:')) { const [, k, m] = face.split(':'); return px ? dlgFace('pic:' + k, npc, px) : `<img class="dlgPic dlgTc" src="${tcSrc(k, m)}" alt="" draggable="false">`; }
+  if (typeof face === 'string' && face.startsWith('tc:')) { const [, k, m] = face.split(':'); return px ? dlgFace('pic:' + k, npc, px) : `<img class="dlgPic dlgTc" data-m="${m}" style="${tcFit(k)}" src="${tcSrc(k, m)}" alt="" draggable="false">`; }
   if (typeof face === 'string' && face.startsWith('an:') && ANI) { const [, k, m] = face.split(':'), b = px || (innerWidth <= 600 ? 190 : 240); return `<i class="dlgPic dlgAni" style="width:${b}px;height:${b}px;${aniBg(k, m, b)}"></i>`; }
   if (face && FACES?.faces?.[face] !== undefined) { const i = FACES.faces[face], n = Object.keys(FACES.faces).length; return `<i class="qface dlgPic" style="width:${z}px;height:${z}px;background-size:${n * z}px ${z}px;background-position:-${i * z}px 0"></i>`; }
   return npc ? `<canvas class="dlgPic dlgPix" data-dlg="${esc(npc)}" width="84" height="84"></canvas>` : '';
@@ -73,9 +73,15 @@ const PICS_V = 34;
 const TC_V = 28, TACHIE = new Set(['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'yen', 'tui', 'sap', 'piak', 'suea', 'det', 'focus', 'duan', 'napa', 'lek', 'chai',
   'prae', 'mee', 'tor', 'ek', 'ann', 'nan', 'juk', 'fah', 'to', 'pong', 'chantra', 'mali', 'phupha', 'daeng', 'oh', 'saijai', 'keng', 'somsri', 'prasert', 'fon', 'poom', 'praeshop', 'boon', 'sri',
   'jim', 'praew', 'praewcondo', 'muk', 'bank', 'om', 'nid', 'khaohom', 'umbrella', 'somchai', 'thung', 'deansomsri', 'big']);
+// 📏 same head size for everyone (user 17 Dec): each picture is zoomed by its measured head width, the extra hides behind the box (1 = smallest crop)
+const TC_FIT = {ann:1.13,bank:1.29,big:1.35,chai:1.47,chantra:1.12,choei:1.27,daeng:1.08,dam:1.32,deansomsri:1.14,det:1.41,duan:1.41,ek:1.53,fah:1.12,focus:1.4,fon:1.13,jim:1.15,juk:1.27,keng:1.15,khaohom:1.13,lek:1.44,mali:1.12,mee:1.41,muk:1.13,nan:1.26,napa:1.15,nid:1.12,nuan:1.14,om:1.33,phupha:1.31,piak:1.42,pong:1.34,poom:1.4,prae:1.16,praeshop:1.15,praew:1.15,praewcondo:1.18,prasert:1.2,saijai:1.13,sap:1.39,somchai:1.15,somsri:1.18,sri:1.02,suea:1.53,thung:1.38,to:1.33,tonkla:1.41,tor:1.38,tui:1.53,umbrella:1.21,yen:1.04};
+const tcFit = k => `--tcK:${TC_FIT[k] || 1}`;
 const tcSrc = (k, m) => `assets/tachie/${k}_${m}.webp?v=${TC_V}`;
 // a line's mood: its [n|h|s|a] tag, else a guess from the words (laugh → happy, shock → surprised)
-const tcMood = l => (String(l).match(MOOD) || [])[1] || (/ฮ่า|555|หึๆ|เย้|ดีใจ|ขอบใจ|ขอบคุณ|ยินดี/.test(l) ? 'h' : /[!?]{2}|เอ๊ะ|ห๊ะ|หา[?!]|ตายแล้ว|อุ๊ย|ว้าย|จริงเหรอ/.test(l) ? 's' : 'n');
+const TC_H = /ฮ่า|555|หึๆ|เย้|ดีใจ|ขอบใจ|ขอบคุณ|ยินดี|แหม|ล้อเล่น|อิอิ|คิคิ|หุหุ|ไม่มีอยู่จริง|~|😄|😆|😂|😉|😊|😁|😳/;
+const TC_S = /[!?]{2}|เอ๊ะ|ห๊ะ|หา[?!]|ตายแล้ว|อุ๊ย|ว้าย|จริงเหรอ|หืม|😱|😲/;
+const TC_A = /หึ!|ชิ!|เฮ้อ|โธ่|โมโห|อย่ามา|ไม่ได้นะ|งอน|😠|😤|💢/;
+const tcMood = l => (String(l).match(MOOD) || [])[1] || (TC_H.test(l) ? 'h' : TC_S.test(l) ? 's' : TC_A.test(l) ? 'a' : 'n');
 const PICS_ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae', 'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank', 'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai', 'ann', 'to', 'thung', 'deansomsri', 'big'];
 const PICS_COLS = 10, PICS_ROWS = 6;
 
@@ -84,7 +90,10 @@ const picOf = name => PICS[String(name || '').trim()] || PICS[String(name || '')
 // 🦹 a crook (red name): every townsperson talks down to them for the whole conversation
 const SARC_OPEN = ['[a]อ้าว... โจรประจำเมืองมาแล้ว กระเป๋าตังค์ใครหายอีกล่ะวันนี้?', '[a]ยืนห่างๆ หน่อยนะ ไม่อยากให้มือไวมาแถวนี้', '[a]หน้าแบบนี้ทั้งเมืองจำได้หมดแล้วนะ คนชื่อแดง', '[a]มีธุระอะไร? เร็วๆ หน่อย ฉันต้องเฝ้ากระเป๋าตัวเอง'];
 const SARC_TAIL = ['...ว่าแต่เอามือออกจากกระเป๋าฉันก่อนได้ไหม', '(พูดไปก็จับกระเป๋าแน่น)', '...ทำความดีบ้างเถอะนะ สถานีตำรวจมีงานให้ทำ', '(มองด้วยสายตาไม่ไว้ใจ)', '...แต่อย่าคิดว่าฉันลืมนะว่าเธอทำอะไรไว้'];
+// 🎨 warm ink for every portrait: black lines → deep brown, bright skin/clothes → warm muted (CSS filter:url(#ltWarm))
+function warmFilter() { if (document.getElementById('ltWarmSvg')) return; document.body.insertAdjacentHTML('beforeend', '<svg id="ltWarmSvg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ltWarm" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".79 .02 0 0 .184  .01 .78 .01 0 .129  0 .02 .72 0 .098  0 0 0 1 0"/></filter></svg>'); }
 function dialog(opts) {
+  warmFilter();
   if (me?.crook && opts.lines?.length && !opts.hg) opts = { ...opts, lines: [SARC_OPEN[Math.random() * SARC_OPEN.length | 0], ...opts.lines.map(l => `${l} ${SARC_TAIL[Math.random() * SARC_TAIL.length | 0]}`)] };
   if (hgIn() && !opts.hg) return void setTimeout(() => dialog(opts), 4000);   // 🏚️ nothing pops up in the haunted house: it waits until you are out
   closePanel();
@@ -143,15 +152,40 @@ function dlgRender() {
   const line = dlgQ.lines[dlgQ.i] || '', last = dlgQ.i >= dlgQ.lines.length - 1, done = dlgQ.shown >= line.length;
   if (TTS_ON && FX.opts.voice && FX.opts.sfx && dlgQ.said !== dlgQ.i && line.trim()) { dlgQ.said = dlgQ.i; dlgSay(1); }   // 🔊 each new line speaks by itself (⚙️ can turn it off)
   const fc = dlgQ.faces?.[dlgQ.i];   // a different expression for this line
-  if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); } else if (old) old.outerHTML = dlgFace(fc); }
+  if (fc && fc !== dlgQ.curFace) { dlgQ.curFace = fc; const old = d.querySelector('.dlgPic'); if (old?.classList.contains('dlgTc') && fc.startsWith('tc:')) { const [, k, m] = fc.split(':'); old.src = tcSrc(k, m); old.dataset.m = m; old.style.animation = 'none'; void old.offsetWidth; old.style.animation = ''; } else if (old) old.outerHTML = dlgFace(fc); }
   d.querySelector('.dlgText').textContent = eerDlgText(line.slice(0, Math.floor(dlgQ.shown)));
-  d.querySelector('.dlgNext').style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
+  const next = d.querySelector('.dlgNext');
+  const en = window.LT_LANG === 'en';
+  next.textContent = last && dlgQ.choices?.length ? (en ? 'Options ▼' : 'ตัวเลือก ▼') : (en ? 'Next ▼' : 'ต่อ ▼');
+  next.style.visibility = done && (!last || !dlgQ.menu) ? 'visible' : 'hidden';
   const ch = d.querySelector('.dlgCh');
   if (done && last && dlgQ.menu && !ch.dataset.on) {   // the menu waits for one more tap after the last line: the talk reads as a clean text box first
     ch.dataset.on = 1; d.classList.add('hasCh');   // old iPhones have no :has(): the class hides the text so the buttons fit
-    const list = dlgQ.choices?.length ? dlgQ.choices : [{ label: '👋 ลาก่อน', fn: () => dialogClose() }];
+    const list = dlgQ.choices?.length ? dlgQ.choices : [{ label: '👋 ลาก่อน', fn: dialogClose }];
     ch.innerHTML = list.map((c, k) => `<button data-k="${k}" class="${c.cls || ''}">${esc(c.label)}</button>`).join('');
-    ch.querySelectorAll('button').forEach(b => b.onclick = () => { FX.play('click'); const c = list[+b.dataset.k]; c.fn ? c.fn() : dialogClose(); });
+    const current = dlgQ;
+    ch.querySelectorAll('button').forEach(b => {
+      const choice = list[+b.dataset.k];
+      b.onclick = e => {
+        e.stopPropagation();
+        if (dlgQ !== current) return;
+        if (!choice.fn || choice.fn === dialogClose) dialogClose();
+        else choice.fn();
+        FX.play('click');
+      };
+      // Touch browsers may cancel a click if the scrollable choice list moves slightly.
+      if (choice.fn === dialogClose) {
+        let start;
+        b.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : null; };
+        b.ontouchcancel = () => { start = null; };
+        b.ontouchend = e => {
+          const s = start, t = e.changedTouches[0]; start = null;
+          if (s && t && s.identifier === t.identifier && Math.hypot(t.clientX - s.clientX, t.clientY - s.clientY) < 9 && dlgQ === current && e.cancelable) {
+            e.preventDefault(); e.stopPropagation(); b.click();
+          }
+        };
+      }
+    });
   }
 }
 function dlgTick() {   // called every frame: types the current line out
@@ -182,7 +216,7 @@ const GUIDE_TOPICS = [
   ['💼 มีอาชีพอะไรบ้าง', ['พนักงานบริษัท · พ่อค้า · หมอ · ไรเดอร์ · ตำรวจ · ขอทาน', 'แต่ละอาชีพต้องมีใบรับรองจากมหาวิทยาลัยก่อน แล้วไปสมัครกับเจ้าหน้าที่ที่ทำงานนั้น', 'เปลี่ยนงานบ่อยๆ ต้องรอคูลดาวน์นะ เลือกให้ดีล่ะ']],
   ['⚡ พลังงาน / เลือด', ['ทำงาน ทำเควส ตกปลา ล้วนใช้พลังงาน ⚡ ถ้าหมดจะทำอะไรไม่ได้', 'นอนพักที่บ้านหรือนั่งม้านั่งก็ได้พลังคืน', 'ที่ฟื้นไวสุดคือสวนสนุก! เล่นเครื่องเล่นแล้วได้พลังงานและเลือดทุกวินาที']],
   ['🎡 ที่เที่ยว / เดินทาง', ['สวนสนุกอยู่สุดถนนเส้นหลักด้านใต้ หมู่บ้านจัดสรรอยู่สุดถนนด้านเหนือ', 'ขี้เกียจเดิน? โทรเรียกแท็กซี่ 888-888 หรือกดแอพแท็กซี่ในมือถือ ไปส่งถึงหน้าประตู', 'มีเงินแล้วซื้อมอไซค์หรือรถที่โชว์รูมรถ ให้เพื่อนซ้อนท้ายได้ด้วยนะ']],
-  ['📱 มือถือทำอะไรได้', ['มือถือมีทุกอย่าง: โทรหาเพื่อน แชท สั่งอาหาร ซื้อหุ้น จ่ายบิล ดูเควส', 'ขอเบอร์เพื่อนได้โดยแตะที่ตัวเพื่อนแล้วกด "ขอเบอร์"', 'เควสประจำวันทำครบได้รางวัลด้วยนะ ดูได้มุมซ้ายบน']],
+  ['📱 มือถือทำอะไรได้', ['มือถือมีทุกอย่าง: โทรหาเพื่อน แชท สั่งอาหาร ซื้อการ์ดบริษัท จ่ายบิล ดูเควส', 'ขอเบอร์เพื่อนได้โดยแตะที่ตัวเพื่อนแล้วกด "ขอเบอร์"', 'เควสประจำวันทำครบได้รางวัลด้วยนะ ดูได้มุมซ้ายบน']],
 ];
 const GUIDE_GO = [['🎣 น้าเล็ก (ซื้อเบ็ด)', 'staff_fishing'], ['🎓 มหาวิทยาลัย', 'door_school'], ['🍜 ร้านอาหาร', 'door_restaurant'], ['🏦 ธนาคาร', 'door_bank'], ['🚗 โชว์รูมรถ', 'door_dealer'], ['🎡 สวนสนุก', 'ride_carousel'], ['⚽ สนามฟุตบอล', 'seat_fb8_0']];
 // 🧓 ลุงสมชาย (server/stories_desk5.js): woke after 30 years, a folded paper in his pocket

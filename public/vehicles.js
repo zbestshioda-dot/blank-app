@@ -43,7 +43,7 @@ function drawPetSeat(q, x, y, view, faceLeft) {   // a pet sitting on the bike's
   const meta = PET_AT?.pets[q.id]; if (!meta || !petGet()) return;
   const C = PET_AT.cell, size = TS * .82 * meta.sz, g = view === 'back' ? 1 : view === 'side' ? 2 : 0, bob = Math.sin(performance.now() / 160) * TS * .015;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y + bob)); if (view === 'side' && faceLeft !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
-  ctx.drawImage(petImg, g * 4 * C, meta.row * C, C, C, -size / 2, -size, size, size); ctx.restore();
+  petDraw(ctx, g * 4 * C, meta.row * C, C, C, -size / 2, -size, size, size); ctx.restore();
 }
 // 🛸 the pilot sits in the UFO's glass dome: the upper body shows through the glass (clipped to the dome), a soft glass sheen on top
 function ufoPilot(p, px, py, k, view, faceLeft) {
@@ -366,7 +366,7 @@ paintSw();
 if (creds) { $('#inName').value = creds.name || ''; $('#inPin').value = creds.pin || ''; }
 // share the game with friends (login screen + settings)
 async function shareGame() {
-  const url = 'https://is.gd/newlifetown', text = 'มาเล่น "Lifetown ชีวิตนี้เลือกได้" ด้วยกัน! เกมใช้ชีวิตออนไลน์ หางาน หาเงิน ซื้อบ้าน ตกปลา เล่นบนมือถือได้เลย';
+  const url = 'https://lifetown.asia/?utm_source=share', text = 'มาเล่น "Lifetown ชีวิตนี้เลือกได้" ด้วยกัน! เกมใช้ชีวิตออนไลน์ หางาน หาเงิน ซื้อบ้าน ตกปลา เล่นบนมือถือได้เลย';
   try { if (navigator.share) { await navigator.share({ title: 'Lifetown ชีวิตนี้เลือกได้', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย!', '📋'); }
   catch { prompt('คัดลอกลิงก์นี้ส่งให้เพื่อน:', url); }
@@ -405,11 +405,7 @@ function introDone() { $('#introOv')?.remove(); $('#createBox').classList.remove
 function introPlay() {
   if (introSeen) return introDone(); introSeen = true;
   const ov = document.createElement('div'); ov.id = 'introOv';
-  ov.innerHTML = '<video src="assets/intro.mp4?v=1" playsinline preload="auto"></video><button type="button" class="ioSkip">ข้าม ⏭</button>';
-  document.body.appendChild(ov);
-  const v = ov.querySelector('video'), next = () => { if (ov.dataset.s) return; ov.dataset.s = 1; v.pause(); introWake(ov); };
-  v.onended = next; v.onerror = next; ov.querySelector('.ioSkip').onclick = next;
-  v.play().catch(() => { v.muted = true; v.play().catch(next); }); setTimeout(() => { if (!ov.dataset.s && v.readyState < 2) next(); }, 5000);
+  document.body.appendChild(ov); introWake(ov);   // 🎬 the bus-crash video was removed (16 Dec): straight to waking up in hospital
 }
 function introWake(ov) {
   const L = [['🏥', '...ติ๊ด ...ติ๊ด', 'เสียงเครื่องวัดชีพจรดังแผ่วๆ เพดานสีขาว กลิ่นยาฉุนจมูก<br>ลืมตาขึ้นมา... ที่นี่คือ<b>โรงพยาบาล</b>'],

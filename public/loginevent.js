@@ -33,7 +33,7 @@ function ev7Html() {
 const B = (label, m, cls = '', dis = false) => `<button class="${cls}" data-m="${esc(JSON.stringify(m))}" ${dis ? 'disabled' : ''}>${label}</button>`;
 // ⭐ favourite pets / outfits: starred ones sit first in their list (kept on this phone)
 const FAV = (() => { const o = {}; for (const k of ['pet', 'of']) { try { o[k] = new Set(JSON.parse(localStorage.getItem('lt_fav_' + k) || '[]')); } catch { o[k] = new Set(); } } return o; })();
-const favBtn = (k, id) => B(FAV[k].has(id) ? '★' : '☆', { fn: 'favT', k, id }, FAV[k].has(id) ? 'primary favB' : 'favB');
+const favBtn = (k, id) => B(FAV[k].has(id) ? '★' : '☆', { fn: 'favT', k, id }, FAV[k].has(id) ? 'favB on' : 'favB');
 const favSort = (k, ids) => [...ids].sort((a, b) => FAV[k].has(b) - FAV[k].has(a));
 const FN = {
   favT(m) { const S = FAV[m.k]; if (!S) return; S.has(m.id) ? S.delete(m.id) : S.add(m.id); try { localStorage.setItem('lt_fav_' + m.k, JSON.stringify([...S])); } catch { } refreshPanel(true); },
@@ -70,6 +70,7 @@ const FN = {
   lkGo: () => { closePanel(); setGuide('lk_float'); },
   place: m => startPlace(m.k),
   decoPick: () => startPick(),
+  tryAura: m => { TRYAU = { id: m.id, t: performance.now() + 10000 }; closePanel(); toast('👀 ลองใส่ 10 วินาที (เห็นคนเดียว) · เดินดูได้เลย', '✨'); },
   photoDel: () => send({ t: 'pic', data: '' }),
   chatTab: m => { chatTab = m.tab; panel.sig = 'x' + m.tab; refreshPanel(true); if (!TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 30); },
   mailSend: () => { const to = $('#mailTo').value.trim(), text = $('#mailText').value.trim(); if (!to || !text) return toast('ใส่ชื่อผู้รับและข้อความ', '✉️', false); send({ t: 'mail', to, text }); },   // the text stays until the server confirms (mailsent)
@@ -89,7 +90,16 @@ const FN = {
     try { localStorage.setItem('lt_lock', JSON.stringify([...LOCKS])); } catch { } FX.play('click'); refreshPanel(true); },
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
-  qtab(m) { Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && panel.gtab !== 'wear'); refreshPanel(true); },
+  qtab(m) {
+    const changed = (panel.kind === 'quests' && m.set.tab !== panel.tab) || ['ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop'].some(key => key in m.set && panel[key] !== m.set[key]);
+    if (changed) {
+      panel._page = 0;
+      panel._filter = panel._q = '';
+      $('#panelBody').parentElement.scrollTop = 0;
+    }
+    Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && panel.gtab !== 'wear'); refreshPanel(true);
+    if (m.set.fpick) $("#panelBody .finfo-box")?.scrollIntoView({block:"center"});
+  },
   fbWho(m) { if (me?.name && (window.__ideas?.list || []).find(x => x.id === m.id)?.n === me.name) return openPanel({ kind: 'profile' }); send({ t: 'fbinfo', id: m.id }); openPanel({ kind: 'fbprof', iid: m.id, soc: 1 }); },
   social(m) {
     const k = m.k || 'ideas';
@@ -111,7 +121,7 @@ const FN = {
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
   aucWBid(m, root) { send({ t: 'aucbid', amt: +(root.querySelector('#aucWAmt')?.value || 0) }); },
   paper() { send({ t: 'xtra' }); openPanel({ kind: 'paper' }); },
-  openHomes() { send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
+  openHomes() { HOMES = null; send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
   homeVisit: m => { send({ t: 'homevisit', id: m.id }); closePanel(); },
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
   tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .45)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
@@ -129,7 +139,6 @@ const FN = {
   mlSubmit() { if (mlPick.length === 4) { send({ t: 'memlock', op: 'guess', g: mlPick.slice() }); mlPick = []; } },
   hgNoScare() { try { localStorage.setItem('lt_noscare', hgNoScare() ? '0' : '1'); } catch { } refreshPanel(true); },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
-  folkTab(m) { if (panel) { panel.tab = m.tab; refreshPanel(true); } },
   openStories() { send({ t: 'folks' }); openPanel({ kind: 'folks', tab: 'story' }); },
   storyGuide(m) { closePanel(); setGuide(m.at); },
   storyGo(m) { send({ t: 'story', o: m.o }); },
@@ -137,8 +146,16 @@ const FN = {
   fishRecs() { openRecs(); },
   wallSet(m) { PWALL = m.c >= 0 ? { c: m.c } : null; wallSave(); refreshPanel(true); },
   morder(m, root) { const tip = Math.floor(+root.querySelector('#tipIn')?.value || 0); panel.tip = tip; send({ t: 'morder', item: m.item, qty: m.qty, tip }); },
+  async copyCampaign(m, root) {
+    const url = campaignUrl(m.key, m.paid, root?.querySelector('.campaignClip')?.value);
+    if (!me?.admin || !url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast(window.LT_LANG === 'en' ? 'Link copied' : 'คัดลอกลิงก์แล้ว', '📋');
+    } catch { window.prompt(window.LT_LANG === 'en' ? 'Copy link' : 'คัดลอกลิงก์', url); }
+  },
   openInvite() { send({ t: 'refcode' }); openPanel({ kind: 'invite' }); },
-  refShare() { const R = window.__ref; if (!R) return; const url = location.origin + '/?ref=' + R.code, text = `มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน! ใช้โค้ด ${R.code} รับไข่สัตว์เลี้ยงฟรี 🥚`;
+  refShare() { const R = window.__ref; if (!R) return; const url = inviteLink(R.code), text = `มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน! ใช้โค้ด ${R.code} รับไข่สัตว์เลี้ยงฟรี 🥚`;
     if (navigator.share) navigator.share({ title: 'Lifetown ชีวิตนี้เลือกได้', text, url }).catch(() => { }); else { try { navigator.clipboard.writeText(text + ' ' + url); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย', '📋'); } catch { prompt('คัดลอกลิงก์นี้', url); } } },
   fbCopy(m) {
     const t = fbText(m.n), done = () => { try { localStorage.setItem('lt_fbpost', NEWS[0].v); } catch { } toast('คัดลอกแล้ว ไปวางในกลุ่มเฟสได้เลย', '📣'); };
@@ -182,7 +199,7 @@ const FN = {
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, py, size * .32, size * .1, 0, 0, 7); g.fill();
       const old = ctx; ctx = g; try { if (pt.aura) petAura(x, py, h, size, size, t, pt.aura); else if (pt.rar >= 5) petGlow(x, py - h - size * .45, size, t); } finally { ctx = old; }
       g.save(); g.imageSmoothingEnabled = false; g.translate(x, py - h); if (walk && back) g.scale(-1, 1);
-      g.drawImage(petImg, (grp * 4 + fr) * C, meta.row * C, C, C, -size / 2, -size + size * .03, size, size); g.restore();
+      petDraw(g, (grp * 4 + fr) * C, meta.row * C, C, C, -size / 2, -size + size * .03, size, size); g.restore();
       if (pt.fx && t > fxAt) { fxAt = t + (walk ? 420 : 1300); parts.push({ x: x + (Math.random() - .5) * 60, y: py - h - size * .4, t0: t }); }
       g.textAlign = 'center';
       for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i], k = (t - q.t0) / 1400; if (k >= 1) { parts.splice(i, 1); continue; } g.globalAlpha = 1 - k; g.font = `${Math.round(22 + 6 * k)}px sans-serif`; g.fillText(pt.fx, q.x, q.y - k * 70); }
@@ -224,7 +241,7 @@ const FN = {
   bugReply(m) { const t = prompt('ข้อความที่จะส่งถึงกล่องจดหมายผู้เล่น (เว้นว่าง = ข้อความมาตรฐาน "แก้ไขเรียบร้อยแล้ว")', ''); if (t === null) return; send({ t: 'god', op: 'bugreply', bt: m.bt, login: m.login, text: t.trim() }); },
   fbGroup() { if (!FB_GROUP) return toast('กลุ่มเฟสบุ๊คกำลังจะมาเร็วๆ นี้', '👥', false); try { window.open(FB_GROUP, '_blank', 'noopener'); } catch { location.href = FB_GROUP; } },
   soilStore() { const h = wd?.houses?.[me.house]; if (!h) return; for (const k of me.furniture || []) if (G.shop.furniture[fbase(k)]?.tile && furnPos(h, k)) send({ t: 'hplace', k, store: 1 }); },
-  stock(m, root) { const q = m.qty || Math.floor(+root.querySelector('#skQty')?.value || 0); if (!(q > 0)) return toast('ใส่จำนวนหุ้น', '📈', false); send(m.st ? { t: 'act', st: m.st, a: 'stock', op: m.op, id: m.id, qty: q } : { t: 'stock', op: m.op, id: m.id, qty: q }); },   // from the phone: no bank needed
+  stock(m, root) { const q = m.qty || Math.floor(+root.querySelector('#skQty')?.value || 0); if (!(q > 0)) return toast('ใส่จำนวนการ์ดบริษัท', '📈', false); send(m.st ? { t: 'act', st: m.st, a: 'stock', op: m.op, id: m.id, qty: q } : { t: 'stock', op: m.op, id: m.id, qty: q }); },   // from the phone: no bank needed
   callMin() { closePanel(); toast('ย่อสายไว้แล้ว แตะแถบ 📞 ด้านบนเพื่อเปิด', '📞'); },
   lpAdj(m, root) { const i = root.querySelector('#lp_' + m.id); if (i) i.value = Math.max(1, Math.round(m.set || (+i.value || 0) * m.k)); },
   lqAdj(m, root) { const i = root.querySelector('#lq_' + m.id); if (i) i.value = Math.max(1, Math.min(m.max, m.set || (+i.value || 0) + m.d)); },
@@ -249,7 +266,11 @@ const FN = {
   hudvis(m) { hvSet(m.k); refreshPanel(true); },   // 🧩 HUD settings: show/hide one HUD group
   hudvisReset() { hvReset(); refreshPanel(true); toast('แสดง HUD ครบทุกส่วนแล้ว', '🧩'); },
   hudlock() { const v = !hudLocked(); try { localStorage.setItem('lt_hudlock', v ? '1' : '0'); } catch { } refreshPanel(true); toast(v ? 'ล็อกปุ่มแล้ว ลากไม่ได้' : 'ปลดล็อกแล้ว ลากปุ่มลอยไปวางที่ไหนก็ได้', v ? '🔒' : '🔓'); },
-  uis() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiSize?.() || 'm') + 1) % 3]; window.uiSize?.(v); refreshPanel(true); toast('ขนาดปุ่มและหน้าต่าง: ' + { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[v], '📐'); },
+  txs() { const i = TS_STEPS.indexOf(txScale()), v = TS_STEPS[(i + 1) % TS_STEPS.length]; txScale(v); refreshPanel(true); toast(`🔠 ขนาดตัวหนังสือ ${Math.round(v * 100)}%`); },
+  uis() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiSize?.() || 'm') + 1) % 3]; window.uiSize?.(v); refreshPanel(true); toast('ขนาดปุ่มและหน้าต่าง: ' + { s: 'เล็ก', m: 'อัตโนมัติ', l: 'ใหญ่' }[v], '📐'); },
+  joys() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiJoy?.() || 'm') + 1) % 3]; window.uiJoy?.(v); joyFixShow(); refreshPanel(true); toast('ขนาดปุ่มเดิน: ' + { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[v], '🕹️'); },
+  lefty() { const v = !window.uiLefty?.(); window.uiLefty?.(v); joyFixShow(); refreshPanel(true); toast(v ? 'ถนัดซ้าย: ปุ่มเดินอยู่ขวา' : 'ถนัดขวา: ปุ่มเดินอยู่ซ้าย', '✋'); },
+  uireset() { window.uiReset?.(); txScale(1); joyFixShow(); refreshPanel(true); toast('คืนค่าหน้าจอเป็นค่าเริ่มต้นแล้ว', '↺'); },
   fps() { const L = [0, 30, 60]; FPS_CAP = L[(L.indexOf(FPS_CAP) + 1) % 3]; try { localStorage.setItem('lt_fps', FPS_CAP); } catch { } refreshPanel(true); toast(FPS_CAP ? `ล็อก ${FPS_CAP} FPS` : 'เฟรมเรทอัตโนมัติ', '🎞️'); },
   perf() {   // 📊 วัดความลื่น (user 12 Dec: "still lags"): 8 s of real frame gaps while the player walks, then 4 s of per-part draw costs; the result can go to the bug list
     closePanel(); toast('📊 เดินไปมาเร็วๆ 12 วินาที แล้วรอผล', '📊');
@@ -306,7 +327,7 @@ const FN = {
   revOp(m) { send({ t: 'review', op: m.op, id: m.id }); },
   xmasGo(m) { closePanel(); setGuide(m.key, false, true); },
   story() { storyOpen(); },
-  czBet(m) { czBetV = m.v; FX.play('click'); refreshPanel(true); },
+  czBet(m) { if (me.money < m.v) return toast(`💵 เงินสดไม่พอแทง ${money(m.v)} · คาสิโนใช้เงินสดเท่านั้น ถอนจากธนาคารก่อนนะ`, '🎰', false); czBetV = m.v; FX.play('click'); refreshPanel(true); },
   czGo(m) { const s = STN(m.st); if (s) { panel = null; openPanel({ kind: s.type, st: s.id }); } },
   pushOn() { pushOn(true); },
   shareGo() { shareOpen(); },
@@ -334,9 +355,10 @@ const FN = {
   godLedger(m) { ledgerRes = null; send({ t: 'god', op: 'ledger', login: m.login }); openPanel({ kind: 'ledger', admin: 1 }); },
   rename() {
     if (freeRn && me.name !== freeRn) freeRn = '';   // the free rename was used
-    const card = !freeRn && me.rnCard > 0, nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : card ? `ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี ${me.rnCard} ใบ)` : 'ชื่อใหม่ (2–16 ตัวอักษร)\nเปลี่ยนชื่อใช้ 💎100', freeRn ? '' : me.name || ''); if (nm == null) return;
+    const card = !freeRn && me.rnCard > 0;
+    if (!freeRn && !card && !confirm(`เปลี่ยนชื่อใช้ 💎100 (มี 💎${me.gemInf ? '∞' : me.gems || 0})\nยืนยันไหม?`)) return;
+    const nm = prompt(freeRn ? 'ตั้งชื่อใหม่ฟรี 1 ครั้ง (2–16 ตัวอักษร)' : card ? `ชื่อใหม่ (2–16 ตัวอักษร)\nใช้บัตรเปลี่ยนชื่อ 1 ใบ (มี ${me.rnCard} ใบ)` : 'ชื่อใหม่ (2–16 ตัวอักษร)\nเปลี่ยนชื่อใช้ 💎100', freeRn ? '' : me.name || ''); if (nm == null) return;
     if (nm.trim() === me.name) return;
-    if (!freeRn && !card && !confirm(`เปลี่ยนชื่อเป็น "${nm.trim()}"\nใช้ 💎100 (มี 💎${me.gemInf ? '∞' : me.gems || 0}) ยืนยันไหม?`)) return;
     send({ t: 'rename', name: nm });
   },
   godSus() { send({ t: 'god', op: 'suslist' }); },

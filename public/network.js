@@ -13,6 +13,7 @@ function connect() {
   ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
   ws.onclose = e => {
     if (s !== ws) return;
+    $('.nbFishPop')?.remove();
     const many = e?.code === 1008;   // the server allows 10 game connections per internet address: too many tabs open
     if (many) toast('เปิดเกมไว้หลายแท็บเกินไป ปิดแท็บเกมอื่นก่อนนะ แล้วจะเชื่อมต่อให้เอง', '📑', false);
     else if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
@@ -29,7 +30,7 @@ function restartBar(on) {
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
 // a random id for this phone/browser (kept in localStorage): lets admins see accounts played from the same device
 const DEVID = (() => { try { let d = localStorage.getItem('lt_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('lt_dev', d); } return d; } catch { return ''; } })();
-function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID }); }
+function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID, source: signupEntry.source, clip: signupEntry.clip }); }
 // a socket that stopped talking while the game is on screen (the phone switched networks): the world froze for players. The server
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {
@@ -46,6 +47,7 @@ const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
 let freeRn = '';   // 🤬 the server swapped a rude name for "ชาวเมือง…": the next rename is free (holds that name)
 function handle(m) {
   switch (m.t) {
+    case 'bar99': toast('บาร์เทนเดอร์: เมื่อ 30 ปีก่อน ก็มีคนมานั่งสั่งแบบนี้ทุกคืน... ก่อนจะเงียบไปเลย', '🍸', true, true); break;
     case 'nameReset': freeRn = me?.name || ' '; alert(`ชื่อเดิมของคุณมีคำไม่สุภาพ ระบบเปลี่ยนเป็น "${me?.name || ''}" ให้ก่อน · ตั้งชื่อใหม่ได้ฟรี 1 ครั้ง`); FN.rename(); break;
     case 'loginfail': if (G) { toast(m.msg, '⚠️', false); setTimeout(() => location.reload(), 2500); }   // in town already (a reconnect was refused): back to the login screen, never a frozen town
       if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); $('#loginErr').textContent = m.msg; $('#createErr').textContent = m.msg; wantLogin = false; break;
@@ -53,10 +55,12 @@ function handle(m) {
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
       $('#createName').textContent = m.quick ? '🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
-    case 'init': try { if (localStorage.getItem('lt_ref') && m.relog) setTimeout(() => send({ t: 'refcode' }), 1500); } catch {}
-      if (G && G.build && m.build !== G.build) { $('#updBar').classList.remove('hidden');   // 🔄 a new version is live: reload by itself at the first quiet moment, so nobody keeps playing an old HUD/art
-        if (!window._updT) window._updT = setInterval(() => { const ae = document.activeElement, typing = ae && /INPUT|TEXTAREA/.test(ae.tagName);
-          if (!panel && $('#mg').classList.contains('hidden') && !typing && !document.hidden) location.reload(); }, 3000); }
+    case 'init':
+      if (m.relog) {
+        try { sessionStorage.removeItem('ltSignupTag'); } catch {}
+        if (pendingInvite) send({ t: 'refcode' });
+      }
+      if (G && G.build && m.build !== G.build && !window._updLater) $('#updBar').classList.remove('hidden');   // 🔄 a new version is live: the player picks 'refresh now' or 'later' (user 17 Dec; it used to reload by itself)
       if (restartAt) { restartAt = 0; restartBar(false); toast('อัปเดตเสร็จแล้ว เล่นต่อได้เลย', '✨'); }     // a new version was deployed
       if (!G) setTimeout(() => FX.play('jingle', .8), 400);   // 🎵 town hook once per visit
       window.trDeep?.(m); G = m; myId = m.id; { const T = G.map.tiles, d = G.map.dirt || []; for (let i = 0; i < d.length; i += 2) { const r = T[d[i + 1]]; if (r?.[d[i]] === 'c') T[d[i + 1]] = r.slice(0, d[i]) + 'm' + r.slice(d[i] + 1); } const L = G.map.look || []; for (let i = 0; i < L.length; i += 3) { const r = T[L[i + 1]]; if (r?.[L[i]] === '.') T[L[i + 1]] = r.slice(0, L[i]) + L[i + 2] + r.slice(L[i] + 1); } } /* 🟫 winding park paths: dirt ('m' draws as g_dirt); 🌷 look-only paving (server/decor.js) */ setTimeout(joyFixShow, 0); if (isPwa()) setTimeout(() => me?.nb?.done && send({ t: 'nb.pwa', on: 1 }), 5000); /* 📲 home-screen 💎50 */ setTimeout(pushRefresh, 4000); pushAskAt = Date.now() + 4 * 60e3; adsInit(); P.clear(); buildAreas(); chCache.clear(); buildStaff(); fixId = 0; afkSent = false; running = false; $('#actBtn').classList.remove('run'); $('#runBtn').classList.remove('on'); lastInput = performance.now();
@@ -69,7 +73,7 @@ function handle(m) {
       else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); if (nbActive() && G.nbSteps && $('#tut').classList.contains('hidden') && !panel) nbAutoGuide(); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
       break;
-    case 'me': { if (!me) { try { const rc = localStorage.getItem('ltRef'); if (rc) { localStorage.removeItem('ltRef'); setTimeout(() => send({ t: 'refuse', code: rc }), 2500); } } catch { } }
+    case 'me': {
       const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
@@ -94,7 +98,18 @@ function handle(m) {
       break;
     }
     case 'ball': fbMsg(m); break;
-    case 'ps': for (const [id, x, y, f] of m.p) { const s = P.get(id); if (s && id !== myId) { if (Math.hypot(x - s.x, y - s.y) > 4) { s.rx = x; s.ry = y; } s.x = x; s.y = y; s.f = f; } } break;
+    case 'ps':
+      for (const [id, x, y, f] of m.p) {
+        const s = P.get(id);
+        if (!s || id === myId) continue;
+        if (Math.hypot(x - s.x, y - s.y) > 4) {
+          s.rx = x; s.ry = y; s.moveLeft = 0;
+        } else if (x !== s.x || y !== s.y) {
+          s.moveLeft = .125;   // 100 ms server tick plus a small allowance for jitter
+        }
+        s.x = x; s.y = y; s.f = f;
+      }
+      break;
     case 'whl': { const o = P.get(m.id); if (o) { o.whlT = performance.now() + 1400; if (Math.hypot(o.x - (P.get(myId)?.x || 0), o.y - (P.get(myId)?.y || 0)) < 12) FX.play('rev'); } break; }
     case 'jg': jgOpen(m.k, m.seed); break;
     case 'caught': FX.play('levelup'); { const s0 = P.get(myId); if (s0) { FX.burst(s0.x, s0.y - .6, '#ff4a4a', 18); FX.float(s0.x, s0.y - 1, '🚓 จับได้!', '#ffe14d', .6); } } break;
@@ -113,18 +128,18 @@ function handle(m) {
         else { s.ox = s.oy = 0; }
         s.x = s.rx = m.x; s.y = s.ry = m.y; lastSent = '';
       }
-      if (m.tp) { setTimeout(() => { const s1 = P.get(myId), id = s1 && areaOf(s1.x, s1.y)?.id; if (id === 'temple' || id === 'park') adFull('enter_' + id); }, 1500); closePanel(); FX.play('whoosh'); holdAfterTp = true; fadeT = performance.now(); }
+      if (m.tp) { setTimeout(() => { const s1 = P.get(myId), id = s1 && areaOf(s1.x, s1.y)?.id; if (id === 'temple' || id === 'park') adFull('enter_' + id); }, 1500); closePanel(); FX.play(areaOf(m.x, m.y)?.kind === 'room' ? 'door' : 'whoosh'); holdAfterTp = true; fadeT = performance.now(); }
       break;
     }
     case 'toast': toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
     case 'recap': {
       const parts = [];
       if (m.earned > 0) parts.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`);
-      if (m.ripe > 0) parts.push(`🌾 ผักในสวนพร้อมเก็บ <b>${m.ripe} แปลง</b>`);
+      // 🌾 ripe crops are not announced (user-set 17 Dec): no pop-up about the garden
       if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
       if (parts.length) {
         const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
-        const btns = m.ripe > 0 ? [['รับทราบ', 'primary', () => { }]] : [['รับทราบ', 'primary', () => { }]];
+        const btns = [['รับทราบ', 'primary', () => { }]];
         popup(`🌅 <b>${esc(eerWelcome(m.offMin))}</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000);
       }
       break;
@@ -140,9 +155,12 @@ function handle(m) {
     case 'nbdone': setTimeout(nbPwaCard, 2600); break;
     case 'tgfin': FX.play('levelup'); setTimeout(() => { const T = me?.tg, ch = T && !T.done && G.tguide?.ch[T.c], k = ch && !(ch.lv && (me.lv || 1) < ch.lv) && tgGo(ch.steps.find(st => !T.s?.[st.id])); if (k && targetOf(k) && !panel) setGuide(k, true); }, 2500); break;   // 📘 next chapter: arrow to its first step
     case 'nbfish': nbFirstFish(m.id); break;
-    case 'nbstep': $('#stick')?.classList.remove('nbHint'); if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
+    case 'nbstep': $('#stick')?.classList.remove('nbHint');
+      // The first catch card owns the next move, including the choice to stay at the water.
+      if (m.i === 1 && $('.nbFishPop')) break;
+      if (m.i === 2) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
-    case 'catch': catchPop(m.item, m.first, m.kg, m.pb); if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item }); break;
+    case 'catch': if ($('.nbFishPop')) break; catchPop(m.item, m.first, m.kg, m.pb, m.daily); if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item }); break;
     case 'share': shareOffer(m); break;
     case 'fc': fcMsg(m); break;
     case 'hc': hcShow(m); break;
@@ -157,6 +175,10 @@ function handle(m) {
     case 'fw': fwShow(m); break;
     case 'cal': CAL = m; if (panel?.kind === 'cal') refreshPanel(true); break;
     case 'auc': AUC = m; if (panel?.kind === 'auc') refreshPanel(true); break;
+    case 'homeSigned':
+      if (HOMES) HOMES.host = null;
+      if (panel?.kind === 'homes') refreshPanel(true);
+      break;
     case 'homes': HOMES = m; if (panel?.kind === 'homes') refreshPanel(true); break;
     case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || panel?.kind === 'folkgift' || panel?.kind === 'journal') refreshPanel(true); break;
     case 'storysay': storySay(m); break;
@@ -178,7 +200,7 @@ function handle(m) {
     case 'mscut': msCut(m); break;
     case 'msplay': FX.play('chime'); msShow({ title: m.title, bg: m.bg, lines: m.lines || [], s2opts: m.s2opts, s2: !m.s3, s3: m.s3, s3opts: m.s3opts, s3quiz: m.s3quiz, s3mg: m.s3mg, more: m.more }); break;
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
-    case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } gCache.clear(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
+    case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } clearGroundCache(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
     case 'storylog': STORYLOG = m; if (panel?.kind === 'storylog') refreshPanel(true); break;
     case 'folksay': { const o = m.id != null && P.get(m.id); if (o) { o.bubble = m.text; o.bt = performance.now(); } else toast(m.text, '💞'); FX.play(m.mood === 'ok' ? 'click' : 'chime'); if (m.mood !== 'ok' && o) FX.float(o.x, o.y - 1.6, m.mood === 'love' ? '💖' : '💗', '#ff8fc0', .6); break; }
     case 'frecs': FRECS = m.list || []; if (panel?.kind === 'fishrecs') refreshPanel(true); break;
@@ -192,7 +214,7 @@ function handle(m) {
     case 'hgscare': hgScare(); break;
     case 'hgcall': hgCall(m); break;
     case 'adminroom': adminScene(m.desk); break;
-    case 'hgqc': { FX.play('pop'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
+    case 'hgqc': { FX.play('notice'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
     case 'sleepfx': sleepFade(); break;
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
@@ -200,7 +222,7 @@ function handle(m) {
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'cu': case 'curole': case 'cureveal': cuMsg(m); break;
-    case 'mypic': myPic = m.pic || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
+    case 'mypic': myPic = m.pic || ''; myAvp = m.avp || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'myspic': mySPic = m.pic || ''; if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
     case 'ideas': window.__ideas = m; if (panel?.kind === 'ideas' || panel?.kind === 'gidea') refreshPanel(true); break;
@@ -211,7 +233,10 @@ function handle(m) {
     case 'lkv': LKV = m; lkUi(); if (panel?.kind === 'lkev' || panel?.kind === 'lk') refreshPanel(true); break;
     case 'lkf': lkSpawn(m, 0); break;
     case 'lkfl': for (const f of m.list || []) if (!LKF.some(k => k.key === f.k)) lkSpawn(f, 0); break;   // floats already on the water when we arrived
-    case 'stalls': window.STALLSV = m; if (panel?.kind === 'stalls') refreshPanel(); break;
+    case 'stalls':
+      window.STALLSV = m;
+      if (panel?.kind === 'stalls') { panel.stallPick = null; refreshPanel(); }
+      break;
     case 'grev': window.GREV = m; if (panel?.kind === 'grev') refreshPanel(true); break;
     case 'fairgo': closePanel(); fairPlay(m); break;
     case 'clawgrab': clawHold = m; break;   // 🧸 the server says whether the toy under the claw holds
@@ -220,10 +245,14 @@ function handle(m) {
     case 'mail': mailList = m.list || []; if (panel?.kind === 'mail') refreshPanel(true); break;
     case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'pop'); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="120" height="120"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
     case 'restart': restartAt = Date.now(); restartBar(true); break;
-    case 'refcode': window.__ref = m; try { const _rc = localStorage.getItem('lt_ref'); if (_rc && m.canUse && !me?.guest) { localStorage.removeItem('lt_ref'); send({ t: 'refuse', code: _rc }); } } catch {} if (panel?.kind === 'invite') refreshPanel(true); break;
+    case 'refcode': window.__ref = m; applyInvite(m); if (panel?.kind === 'invite') refreshPanel(true); break;
     case 'fbinfo': fbInfo.set(m.iid, m); if (panel?.kind === 'fbprof' && panel.iid === m.iid) refreshPanel(true); break;
+    case 'phlook': window.PHL = m; if (panel?.kind === 'camera') refreshPanel(true); break;   // 📸 shots at this spot
+    case 'phreq': phReq(m); break;
+    case 'kboard': window.KB = { ...m, at: performance.now() }; if (panel?.kind === 'kitchen') refreshPanel(true); break;
+    case 'shabu': window.SHB = m; if (panel?.kind === 'shabu') refreshPanel(true); break;   // 🍲 the pot in the home you are in
     case 'info': infoCache.set(m.id, m); if (panel?.kind === 'player' && panel.pid === m.id) refreshPanel(true); break;
-    case 'tchat': tradeChat.push(m); if (tradeChat.length > 30) tradeChat.shift(); paintTradeChat(); if (!m.mine) FX.play('pop'); break;
+    case 'tchat': tradeChat.push(m); if (tradeChat.length > 30) tradeChat.shift(); paintTradeChat(); if (!m.mine) FX.play('notice'); break;
     case 'chat': {
       if (blkd(m)) break;
       m = eerChat(m);   // 🌙 eerie.js
@@ -235,7 +264,7 @@ function handle(m) {
         if (em) { s.emo = em; s.emoT = performance.now() + 4500; }
         if (!only) { s.bubble = m.text; s.bt = performance.now() + 6500; }
       }
-      if (m.sys) { if (/🦈|💎|🎊|🏅|🎓/.test(m.text)) FX.play('notice'); } else if (m.g && m.id !== myId) FX.play('pop');   // 🔇 town chat is silent (user-set 10 Dec), gang chat still pops
+      if (m.sys) { if (/🦈|💎|🎊|🏅|🎓/.test(m.text)) FX.play('notice'); } else if (m.g && m.id !== myId) FX.play('notice');   // 🔇 town chat is silent (user-set 10 Dec), gang chat still pops
       if (panel?.kind === 'chat') refreshPanel(true);
       break;
     }
@@ -251,7 +280,7 @@ function handle(m) {
       document.querySelectorAll('.req.quiz').forEach(e => e.remove()); if (m.end) break;
       const d = popup(`${m.teacher ? '👩‍🏫 <b>อาจารย์เรียกตอบ!</b>' : '📝 <b>ควิซประจำคาบ</b>'} <small>(${m.sec} วินาที)</small><br>${esc(m.q)}`, m.o.map((txt, i) => [txt, 'good', () => send({ t: 'quizans', i })]), m.sec * 1000);
       d.classList.add('quiz'); FX.play('ding'); break; }
-    case 'bite': if (nbFishHelp()) toastNow('ทุ่นจม! กดปุ่มใหญ่เลย', '🎣'); fishBiteT = performance.now(); FX.play('bite'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 600, 1.1); FX.burst(bobber.x, bobber.y, '#dff4ff', 10); } break;
+    case 'bite': fishBiteT = performance.now(); FX.play('fishbite'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 600, 1.1); FX.burst(bobber.x, bobber.y, '#dff4ff', 10); } break;
     case 'hooked': if (nbFishHelp()) toastNow('ติดเบ็ดแล้ว! กดค้างปุ่มใหญ่ = กรอ · สายเป็นสีแดง = ปล่อยนิ้ว', '🐟'); fightStart(m.fight); break;
     case 'mt': misLive = m; break;
     case 'mini': miniOpen(m); break;
@@ -280,7 +309,7 @@ function handle(m) {
     case 'call_msg': {
       callLog.push(m); if (callLog.length > 50) callLog.shift();
       if (!m.me) {
-        const c = { call: 1, name: m.name, text: m.text }; chatLog.push(c); paintChatBox(c); FX.play('pop');
+        const c = { call: 1, name: m.name, text: m.text }; chatLog.push(c); paintChatBox(c); FX.play('notice');
         // call window minimised: count it on the chip and show the line over your head
         if (call && !(panel?.kind === 'phone' && panel.tab === 'call')) { call.unread = (call.unread || 0) + 1; toast(`📞 ${m.name}: ${m.text}`, '📞'); if (navigator.vibrate) navigator.vibrate(60); paintCallChip(); }
       }

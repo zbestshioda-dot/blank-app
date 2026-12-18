@@ -7,7 +7,7 @@ const PER_IP = 3, IP_MS = 3600e3, ALL_PER_HOUR = 40;
 function check(m, clean) {
   const kind = KINDS[m?.kind] ? m.kind : null; if (!kind) return { err: 'เลือกประเภทปัญหาก่อน' };
   const id = clean(m.id, 16).toLowerCase(), contact = clean(m.contact, 80), text = clean(m.text, 500);
-  if (id && !/^[a-z0-9_]{2,16}$/.test(id)) return { err: 'ID ใช้ภาษาอังกฤษและตัวเลข 2–16 ตัว' };
+  if (id && !/^[a-z0-9_.-]{2,16}$/.test(id)) return { err: 'ID 2–16 ตัว ใช้ A–Z, a–z, 0–9 และ _ - .' };
   if (kind === 'pin' && !id) return { err: 'ใส่ ID ที่ลืม PIN ด้วย' };
   if (contact.length < 3) return { err: 'ใส่ช่องทางติดต่อกลับ (LINE, Facebook หรืออีเมล)' };
   if (kind === 'login' && text.length < 5) return { err: 'เล่าอาการอีกนิด (อย่างน้อย 5 ตัวอักษร)' };
