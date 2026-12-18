@@ -24,6 +24,7 @@ MAP = {   # sheet: {cell (row-major 0..15): [atlas sprites]}
         9: ['f_bunk'], 10: ['x_gchair'], 11: ['ad_hoop'], 12: ['cz_roulette'], 13: ['cz_poker'], 14: ['x_beanbag'], 15: ['xl_sofab']},
     5: {0: ['f_rug_red'], 1: ['f_rug_blue'], 2: ['f_rug_round'], 3: ['f_welcome'], 4: ['f_sofa_red'], 5: ['f_armchair'], 6: ['f_bed_pink'], 7: ['mh_chair']},
     6: {0: ['x_tires2'], 1: ['x_drum'], 2: ['barrel'], 3: ['i_rice_sack'], 4: ['x_mshelf2'], 5: ['x_crate', 'crate'], 6: ['x_fruit'], 7: ['x_cart2'], 8: ['x_storage'], 9: ['f_cabinet']},
+    8: {0: ['f_window'], 1: ['cu_window'], 2: ['f_window_flower']},   # 🪟 windows (sheet 8)
     7: {0: ['f_bed_hosp'], 1: ['x_stretcher'], 2: ['x_monitor'], 3: ['x_medcab'], 4: ['x_waitseats'], 5: ['f_reception2'], 6: ['f_firstaid'], 7: ['i_bin_blue'], 9: ['x_plant'], 10: ['x_fern'],
         11: ['f_reception'], 12: ['f_corkboard'], 13: ['x_magrack'], 14: ['x_coatrack'], 15: ['x_clock', 'x_wclock']},
 }
