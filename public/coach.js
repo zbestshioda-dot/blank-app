@@ -17,7 +17,10 @@ const coHome = () => !!me?.hown && me.house >= 0 && !me.guest;
 const coInHome = () => { const b = STN('hbed' + me.house), m = coMe(); return !!(b && m && areaOf(m.x, m.y)?.id === areaOf(b.x, b.y)?.id); };
 const coSanta = () => (me?.outfits || []).includes('santa') || Date.now() + clockOff < Date.parse('2027-01-01T00:00:00+07:00');
 const coSave = () => { try { localStorage.setItem('lt_coach', JSON.stringify(CO.d)); } catch { } };
-const coVis = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight ? e : null; };
+const coVis = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? e : null; };
+// a phone app: lit when it is on screen; on another page, slide there by itself after a moment (shows the swipe)
+const coApp = n => { const e = $(`.phApp[data-n="${n}"]`); if (!e) return coQ('#panelBody .phPages'); if (coVis(e)) return e; if (performance.now() - CO.t0 > 2200) e.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); return coQ('#panelBody .phPages'); };
+const coPhone = () => coQ('#fmPhone') || coQ('#phoneBtn') || coQ('#hamBtn');
 const coQ = s => { for (const e of document.querySelectorAll(s)) if (coVis(e)) return e; return null; };
 const coBtn = sub => { for (const b of document.querySelectorAll('#panelBody button[data-m]')) if (b.dataset.m.includes(sub) && coVis(b)) return b; return null; };
 const coMe = () => P.get(myId);
@@ -25,6 +28,8 @@ const coNear = (key, r = 2.3) => { const t = targetOf(key), m = coMe(); return !
 const coPanel = k => panel?.kind === k;
 const coInv = id => me?.inv?.[id] || 0;
 const coAct = () => coQ('#actBtn');
+// shop grids: tap the card first, then the buy button in the bar at the bottom
+const coShop = sub => coQ(`#panelBody .pDock button[data-m*='${sub}']`) || coVis([...document.querySelectorAll('#panelBody .list .item')].find(it => it.querySelector(`[data-m*='${sub}']`))) || coBtn(sub);
 const coMap = () => coQ('#fmMap') || coQ('#miniWrap');
 const coMapOpen = () => !$('#mapView')?.classList.contains('hidden');
 const coEgg = () => me?.nb?.egg;
@@ -35,7 +40,7 @@ const coCareers = () => Object.entries(G.careers || {}).filter(([k, c]) => k !==
 // a step: ch = chapter, t = text (or fn), el = what to light up, pk = the panel it lives in (else the action button is lit),
 // go = guide arrow target, enter = once on arrival, done = move on, manual = a "next" button, soft = ring only (no dim)
 const coUse = id => [
-  { t: 'แตะปุ่ม 🎒 กระเป๋า', el: () => coQ('#bagBtn'), done: () => coPanel('bag') },
+  { t: 'แตะปุ่ม 🎒 กระเป๋า', enter: () => { if (panel && !coPanel('bag')) closePanel(); }, el: () => coQ('#bagBtn'), done: () => coPanel('bag') },
   { t: `แตะ ${G.items[id]?.icon || ''} ${G.items[id]?.name || ''} ในกระเป๋า`, pk: 'bag', el: () => coBtn(`"gsel":"${id}"`), done: () => coPanel('bag') && panel.gsel === id || !!coBtn(`"t":"use","item":"${id}"`) },
   { t: id === 'bento' ? 'กด กิน เลย!' : 'กด ใช้ เพื่อกินยา', pk: 'bag', el: () => coBtn(`"t":"use","item":"${id}"`), enter: () => { CO.d.n0 = coInv(id); coSave(); }, done: () => coInv(id) < (CO.d.n0 ?? 1) },
 ];
@@ -50,10 +55,10 @@ const COACH = () => [
   ...coUse('painkiller').map(s => ({ ch: '🏥 ตื่นที่โรงพยาบาล', ...s })),
   // 🏪 mission 1: food
   { ch: '🏪 ภารกิจ 1: หาอะไรกิน', t: 'ดีขึ้นแล้ว! แต่<b>ท้องยังว่าง</b> ไปหาของกินที่มินิมาร์ทกัน แตะ<b>แผนที่</b>เพื่อดูทั้งเมือง', el: coMap, done: coMapOpen },
-  { ch: '🏪 ภารกิจ 1: หาอะไรกิน', t: 'เลื่อนรายการ แล้วแตะ <b>🏪 ร้านสะดวกซื้อ</b> ระบบจะพาเดินไปเอง', el: () => coMapOpen() ? coQ('#mapLegend [data-key="cstore"]') : coMap(),
-    enter: () => setTimeout(() => $('#mapLegend [data-key="cstore"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300), done: () => !coMapOpen() && (setGuide('cstore', true, true), 1) },
+  { ch: '🏪 ภารกิจ 1: หาอะไรกิน', t: 'เลื่อนรายการ แล้วแตะ <b>🏪 ร้านสะดวกซื้อ</b> ระบบจะพาเดินไปเอง', el: () => coMapOpen() ? coQ('#mapLegend .mCard[data-q*="สะดวกซื้อ"]:not([hidden])') : coMap(),
+    enter: () => setTimeout(() => $('#mapLegend .mCard[data-q*="สะดวกซื้อ"]:not([hidden])')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300), done: () => !coMapOpen() && (setGuide('cstore', true, true), 1) },
   { ch: '🏪 ภารกิจ 1: หาอะไรกิน', t: 'เดินตาม<b>ลูกศรสีเหลือง</b>ไปมินิมาร์ท ถึงแล้วกดปุ่มแอคชั่นที่เคาน์เตอร์', go: 'cstore', el: () => coNear('cstore') ? coAct() : null, soft: 1, done: () => coPanel('cstore') },
-  { ch: '🏪 ภารกิจ 1: หาอะไรกิน', t: 'ซื้อ 🍱 <b>ข้าวกล่องเวฟ</b>', pk: 'cstore', el: () => coBtn('"a":"buy","item":"bento","qty":1'), done: () => coInv('bento') > 0 },
+  { ch: '🏪 ภารกิจ 1: หาอะไรกิน', t: 'ซื้อ 🍱 <b>ข้าวกล่องเวฟ</b>', pk: 'cstore', el: () => coShop('"item":"bento"'), done: () => coInv('bento') > 0 },
   ...coUse('bento').map(s => ({ ch: '🏪 ภารกิจ 1: หาอะไรกิน', ...s })),
   // 🎣 mission 2: fish, sell, egg → pet
   { ch: '🎣 ภารกิจ 2: ตกปลา', t: '✅ ผ่านบทที่ 1! อิ่มแล้วก็ต้องหาเงิน ไป<b>ตกปลาที่ทะเลสาบ</b>กัน เดินตามลูกศร', go: 'nbwater', soft: 1, done: () => coNear('nbwater', 3.2) || (me.nb?.p?.[1] || 0) >= 1 },
@@ -74,8 +79,8 @@ const COACH = () => [
   ...[
     { t: 'มี<b>จดหมาย</b>ถึงคุณ! แตะ ✉️ เพื่อเปิดอ่าน', el: () => coQ('#mailFab') || coQ('#fmMail'), enter: () => { if (!coQ('#mailFab') && !coQ('#fmMail')) openPanel({ kind: 'mail' }); }, done: () => coPanel('mail') || (me.outfits || []).includes('santa') },
     { t: 'กด <b>🎁 รับของขวัญ</b> ชุดซานต้าจากเมือง', pk: 'mail', el: () => coBtn('"t":"mailclaim"'), done: () => (me.outfits || []).includes('santa') },
-    { t: 'แตะ <b>☰ เมนู</b> ตรงนี้ รวมทุกอย่างในเมืองไว้ที่เดียว', el: () => coQ('#hamBtn'), done: () => !$('#hamMenu')?.classList.contains('hidden') || coPanel('bag') && panel.gtab === 'wear' },
-    { t: 'แตะ <b>👗 ตู้เสื้อผ้า</b>', el: () => coQ('#hamMenu [data-n="ตู้เสื้อผ้า"]') || coText(/ตู้เสื้อผ้า/, '#hamMenu'), done: () => coPanel('bag') && panel.gtab === 'wear' },
+    { t: 'ปิดจดหมาย แล้วแตะ <b>📱 มือถือ</b> ทุกเมนูของเมืองอยู่ในนี้', enter: () => {}, el: () => coPanel('mail') ? coQ('#panelX') : coPhone(), done: () => coPanel('phone') || coPanel('bag') && panel.gtab === 'wear' },
+    { t: 'ปัดไปหน้า <b>บ้านและเมือง</b> แล้วแตะ <b>👗 ตู้เสื้อผ้า</b>', pk: 'phone', el: () => coApp('ตู้เสื้อผ้า'), done: () => coPanel('bag') && panel.gtab === 'wear' },
     { t: 'กด <b>ใส่</b> ชุดซานต้า 🎅', pk: 'bag', el: () => coBtn('"outfit":"santa"'), done: () => me.outfit === 'santa' || !(me.outfits || []).includes('santa') },
   ].map(s => ({ ch: '🎅 ภารกิจ 4: ของขวัญ & แต่งตัว', skip: () => !coSanta(), ...s })),
   // 🏦 mission 5: the bank
@@ -90,28 +95,28 @@ const COACH = () => [
     { t: 'เลือก <b>🏠 กลับบ้าน</b>', el: () => coQ('#selfMenu [data-a="h"]'), done: () => !$('#selfMenu') },
     { t: 'เดินตามลูกศรไป<b>วินมอไซค์/ป้ายรถเมล์</b> แล้วกดปุ่มแอคชั่น', el: () => (G.stations || []).some(s => s.type === 'transit' && coNear(s.id)) ? coAct() : null, soft: 1, done: () => coPanel('transit') || coInHome() },
     { t: 'นี่คือ<b>เมนูวิน/รถเมล์</b>: แตะที่หมายเพื่อไปถึงทันที กด <b>🏠 ส่งกลับบ้าน</b>', pk: 'transit', el: () => coQ('#panelBody .trHome'), done: () => coSent(o => o.t === 'transit') || coInHome() },
-    { t: 'ถึงบ้านแล้ว! เดินตามลูกศร<b>เข้าบ้าน</b> ไปที่เตียง แล้วกดปุ่มแอคชั่น', go: () => 'hbed' + me.house, el: () => coNear('hbed' + me.house) ? coAct() : null, soft: 1, done: () => coPanel('hbed') },
+    { t: 'ถึงบ้านแล้ว! เดินตามลูกศร<b>เข้าบ้าน</b> ไปที่เตียง แล้วกดปุ่มแอคชั่น', go: () => areaOf(coMe().x, coMe().y)?.id === 'yard' + me.house ? 'ydoor' + me.house : 'hbed' + me.house, el: () => coNear('hbed' + me.house) || !coInHome() && (G.stations || []).some(s => s.type === 'door' && s.house === me.house && coNear(s.id, 2.6)) ? coAct() : null, soft: 1, done: () => coPanel('hbed') },
     { t: 'เหนื่อยก็<b>นอน</b>! นอนที่บ้านเติมพลังงาน (นอนได้ทุก 2 นาที)', pk: 'hbed', el: () => coText(/นอน/), done: () => coSent(o => /^hbed/.test(o.st || '') || o.a === 'sleep') },
-    { t: 'มา<b>จัดบ้าน</b>กัน! ต้นไม้ที่ได้จากธนาคารอยู่ในคลังบ้าน กดปุ่มแอคชั่นที่เตียง แล้วเลือก 🛋️ จัดบ้าน', el: () => coBtn('"kind":"homedeco"') || coAct(), done: () => coPanel('homedeco') || !!$('#plStore') },
+    { t: 'มา<b>จัดบ้าน</b>กัน! ต้นไม้ที่ได้จากธนาคารอยู่ในคลังบ้าน แตะปุ่ม <b>🛋️ จัดบ้าน</b>', enter: () => { if (panel && !coPanel('homedeco')) closePanel(); }, el: () => coQ('#homeBtn'), done: () => coPanel('homedeco') || !!$('#plStore') },
     { t: '<b>จัดบ้าน</b>: เลือกของ แตะวางบนพื้น ลากเพื่อย้าย หมุนได้ เก็บคืนได้ ยิ่งแต่งสวย บ้านยิ่ง<b>สบาย</b> นอนแล้วได้พลังเพิ่ม', el: () => coQ('#panelBody') || coQ('#plStore'), soft: 1, manual: 1 },
-    { t: 'ปลูกผักกัน! ออกไปที่<b>แปลงผักหน้าบ้าน</b> ยืนบนแปลงแล้วกด <b>ปลูก</b> (รดน้ำ/เก็บได้ที่ปุ่มเดียวกัน)', el: () => coQ('#farmHud'), soft: 1, done: () => coSent(o => o.t === 'yfarm' && o.op === 'plant' || o.a === 'plant') },
+    { t: '<b>ปลูกผัก</b>ที่สวนหน้าบ้าน: 🛋️ จัดบ้าน → วาง<b>แปลงดิน</b>ในสวน → ยืนบนแปลงแล้วกด <b>ปลูก</b> · รดน้ำ · ผักโตแล้วกด<b>เก็บ</b> ไปขายหรือทำอาหารได้', soft: 1, manual: 1, done: () => coSent(o => o.t === 'yfarm' && o.op === 'plant') },
   ].map(s => ({ ch: '🏠 ภารกิจ 6: กลับบ้าน', skip: () => !coHome(), ...s })),
   // 📱 mission 7: the phone + LifeBook
   ...[
-    { t: 'แตะ <b>📱 มือถือ</b> ทุกแอปของเมืองอยู่ในนี้', enter: () => closePanel?.(), el: () => coQ('#fmPhone') || coQ('#phoneBtn'), done: () => coPanel('phone') },
+    { t: 'แตะ <b>📱 มือถือ</b> ทุกแอปของเมืองอยู่ในนี้', enter: () => closePanel?.(), el: coPhone, done: () => coPanel('phone') },
     { t: '<b>ปัดจอซ้าย-ขวา</b> เพื่อเลื่อนดูแอปหน้าอื่น (แอปแบ่งเป็นหมวด)', pk: 'phone', el: () => coQ('#panelBody .phPages') || coQ('#panelBody .phApps'), soft: 1, manual: 1 },
     { t: '<b>กดค้างที่แอป แล้วลาก</b> ไปวางที่ใหม่ เพื่อจัดเรียงแอปตามใจ', pk: 'phone', el: () => coQ('#panelBody .phApp'), soft: 1, manual: 1 },
-    { t: 'หาแอป <b>📘 lifebook</b> (ปัดไปหน้า สังคม) แล้วแตะ', pk: 'phone', el: () => coQ('.phApp[data-n="lifebook"]'), done: () => coPanel('ideas') },
+    { t: 'หาแอป <b>📘 lifebook</b> (ปัดไปหน้า สังคม) แล้วแตะ', pk: 'phone', el: () => coApp('lifebook'), done: () => coPanel('ideas') },
     { t: 'เขียนอะไรสักอย่าง (หรือ 📸 ถ่ายรูป) แล้วกด <b>โพสต์</b> ให้ทั้งเมืองเห็น!', pk: 'ideas', el: () => coBtn('"op":"post"'), done: () => coSent(o => o.t === 'idea' && /post|add/.test(o.op || '')) },
   ].map(s => ({ ch: '📱 ภารกิจ 7: มือถือ & LifeBook', ...s })),
   // 📜 mission 8: quests
   ...[
-    { t: 'แตะ <b>📜 เควสต์</b> ทำเควสต์รายวันได้เงิน+เพชรทุกวัน', enter: () => closePanel?.(), el: () => coQ('#fmQuest') || coQ('#qBox'), done: () => coPanel('quests') },
+    { t: 'เปิด 📱 มือถือ แล้วแตะ <b>📜 เควสต์</b> ทำเควสต์รายวันได้เงิน+เพชรทุกวัน', enter: () => closePanel?.(), el: () => coQ('#fmQuest') || (coPanel('phone') ? coApp('เควสต์') : coPhone()), done: () => coPanel('quests') },
     { t: '<b>เควสต์</b>: รายวัน/รายสัปดาห์ + เรื่องหลักของเมือง แตะเควสต์ = มีลูกศรพาไป ทำเสร็จกดรับรางวัล', pk: 'quests', el: () => coQ('#panelBody'), soft: 1, manual: 1 },
   ].map(s => ({ ch: '📜 ภารกิจ 8: เควสต์', ...s })),
   // 🛒 mission 9: the market
   ...[
-    { t: 'เปิด 📱 มือถือ แล้วแตะแอป <b>ตลาดกลาง</b> (หน้า งานและเงิน)', enter: () => closePanel?.(), el: () => coPanel('phone') ? coQ('.phApp[data-n="ตลาดกลาง"]') : coQ('#fmPhone') || coQ('#phoneBtn'), done: () => coPanel('market') },
+    { t: 'เปิด 📱 มือถือ แล้วแตะแอป <b>ตลาดกลาง</b> (หน้า งานและเงิน)', enter: () => closePanel?.(), el: () => coPanel('phone') ? coApp('ตลาดกลาง') : coQ('#fmPhone') || coQ('#phoneBtn'), done: () => coPanel('market') },
     { t: '<b>ตลาดกลาง</b>: ซื้อของที่ผู้เล่นวางขาย หรือ<b>ลงขาย</b>ของของคุณเอง (ปลา ผัก ของคราฟ) ราคาขึ้นลงตามตลาด', pk: 'market', el: () => coQ('#panelBody'), soft: 1, manual: 1 },
   ].map(s => ({ ch: '🛒 ภารกิจ 9: ตลาด', ...s })),
   // 💬 mission 10: chat
@@ -121,7 +126,7 @@ const COACH = () => [
   ].map(s => ({ ch: '💬 ภารกิจ 10: เพื่อน & แชท', ...s })),
   // ⚙️ mission 11: settings + what's next
   ...[
-    { t: 'แตะ <b>⚙️ ตั้งค่า</b>: เสียง ภาษา โหมดประหยัดแบต ปุ่มบนจอ', enter: () => closePanel?.(), el: () => coQ('#fmSet') || coQ('#eyeBtn'), done: () => coPanel('settings') || coPanel('phone') },
+    { t: 'เปิด 📱 มือถือ แล้วแตะ <b>⚙️ ตั้งค่า</b>: เสียง ภาษา โหมดประหยัดแบต ปุ่มบนจอ', enter: () => closePanel?.(), el: () => coQ('#fmSet') || (coPanel('phone') ? coApp('ตั้งค่า') : coPhone()), done: () => coPanel('settings') },
     { t: 'จบคู่มือแล้ว! ต่อไปทำ<b>📘 คู่มือเมือง</b>ในรายการเควสต์ ทีละบท มีรางวัลทุกบท · หลงทางแตะแผนที่ได้เสมอ ขอให้สนุกกับชีวิตใหม่ 🎉', soft: 1, manual: 1 },
   ].map(s => ({ ch: '⚙️ ภารกิจ 11: ตั้งค่า & ต่อจากนี้', ...s })),
 ];
@@ -133,7 +138,7 @@ function coachEnd(win) {
   try { localStorage.setItem('lt_tut2', '1'); } catch { }
   if (win) { FX.play('levelup'); try { kBanner('🎉 จบบทสอนแล้ว!', 'ยินดีต้อนรับสู่ Lifetown ชีวิตนี้เลือกได้'); } catch { toast('🎉 จบบทสอนแล้ว! ยินดีต้อนรับสู่เมือง', '🎉'); } }
 }
-function coGo(s) { const k = typeof s.go === 'function' ? s.go() : s.go; if (k && targetOf(k)) setGuide(k, true, true); }
+function coGo(s) { const k = typeof s.go === 'function' ? s.go() : s.go; CO.gk = k; if (k && targetOf(k)) setGuide(k, true, true); }
 function coachTick() {
   if (!me || !G || !coachOn()) { if (CO.root) { CO.root.remove(); CO.root = null; } return; }
   const S = COACH(); if (CO.i < 0) CO.i = Math.min(S.length - 1, Math.max(0, me.nb.cs - 1));
@@ -142,11 +147,12 @@ function coachTick() {
   let s = S[CO.i];
   if (!s) return coachEnd(true);
   if (CO.entered !== CO.i) { CO.entered = CO.i; CO.arr = 0; CO.t0 = performance.now(); try { s.enter?.(); } catch (e) { console.error(e); } coGo(s); }
+  if (typeof s.go === 'function') { let k; try { k = s.go(); } catch { } if (k !== CO.gk) coGo(s); }   // the way there changed (yard → house door)
   let ok = false; try { ok = !!s.done(); } catch { }
   if (ok) { try { s.leave?.(); } catch { } CO.i++; FX.play('pop'); if (CO.i < S.length) send({ t: 'nb.cs', s: CO.i + 1 }); else return coachEnd(true); return; }
   // arrived: open the shop / apply page by itself (once per step)
   const ar = typeof s.arrive === 'function' ? s.arrive() : s.arrive;
-  if (ar && !CO.arr && coNear(ar)) { CO.arr = 1; const st = STN(ar); if (st && !panel) openPanel({ kind: st.type, st: st.id }); }
+  if (ar && !panel && !dlgQ && performance.now() - (CO.arr || 0) > 4000 && coNear(ar, (STN(ar)?.r || 1.3) + .3)) { CO.arr = performance.now(); const st = STN(ar); if (st) openPanel({ kind: st.type, st: st.id }); }   // in reach of the counter: open it (again, if it was shut)
   const busy = !$('#tut')?.classList.contains('hidden') || $('.nbFishPop') || !$('#dailyWrap')?.classList.contains('hidden') || (dlgQ && !s.dlg) || s.dlg || $('#popup:not(.hidden)');
   coDraw(S, s, busy);
 }
@@ -157,6 +163,7 @@ function coDraw(S, s, busy) {
   if (busy) { CO.root.style.display = 'none'; return; } CO.root.style.display = '';
   // what to light: in a step that lives in a panel, with the panel shut, light the action button again
   let el = null; try { el = s.pk && !coPanel(s.pk) && !s.arrive ? coAct() : s.el?.(); } catch { }
+  CO.el = Array.isArray(el) ? el[0] : el;
   const L = (Array.isArray(el) ? el : [el]).filter(Boolean).map(e => e.getBoundingClientRect());
   const R = L.length ? { l: Math.min(...L.map(r => r.left)) - 8, t: Math.min(...L.map(r => r.top)) - 8, r: Math.max(...L.map(r => r.right)) + 8, b: Math.max(...L.map(r => r.bottom)) + 8 } : null;
   const txt = (typeof s.t === 'function' ? s.t() : s.t) || '', reopen = s.pk && !coPanel(s.pk) && !s.arrive ? '<br><small>(กดปุ่มแอคชั่นเปิดร้านอีกครั้ง)</small>' : '';
@@ -171,3 +178,6 @@ function coDraw(S, s, busy) {
     + `<p>${tr(txt)}${reopen}</p>${picks}${s.manual ? `<button type="button" class="coNext" data-co="next">${esc(tr('ต่อ →'))}</button>` : ''}</div>`;
 }
 setInterval(coachTick, 300);
+window.__ltCoachEl = () => CO.el?.nodeType === 1 ? CO.el : null;
+window.__ltCoach = () => { const s = COACH()[CO.i] || {}, ar = typeof s.arrive === 'function' ? s.arrive() : s.arrive, t = ar && targetOf(ar), m = coMe(); return { i: CO.i, car: CO.d.car, ar, t: t && [t.x, t.y, areaOf(t.x, t.y)?.id], me: m && [m.x, m.y, areaOf(m.x, m.y)?.id], panel: panel?.kind };   // 🧪 for tools/play.js checks
+};

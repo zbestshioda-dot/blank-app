@@ -250,6 +250,7 @@ function talkTo(n, st) {
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'talk' });
   const now = performance.now(), quick = now - (talkedAt[n.id] || -1e9) < 90000; talkedAt[n.id] = now;
   const openIt = () => { dialogClose(); openPanel({ kind: STN(st)?.type || 'staff', st }); };
+  if (coachOn() && n.keeper) return openIt();   // 🧭 the starter coach goes straight to the shop
   const fd = staffFolk(n);   // 💞 staff and shopkeepers can be befriended too
   if (fd) send({ t: 'folktalk', fid: fd.id });
   if (quick && !fd && !(!n.keeper && MIS_CAREERS.includes(n.career) && job(n.career))) return openIt();   // mission givers always ask, so 📋 รับภารกิจ shows again right after a mission

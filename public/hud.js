@@ -186,7 +186,7 @@ function nbTomorrowCard() {
 }
 // 🌙 show the tomorrow card early (5 min in, or once the egg is earned): only half the newcomers stayed long enough to see it at the end
 setInterval(() => {
-  if (!nbDay1() || nbTomorrowCard.sent || panel || me.cast || $('.hatchPop') || !$('#tut')?.classList.contains('hidden')) return;
+  if (!nbDay1() || coachOn() || nbTomorrowCard.sent || panel || me.cast || $('.hatchPop') || !$('#tut')?.classList.contains('hidden')) return;
   try { if (localStorage.getItem('lt_nbcard')) return void (nbTomorrowCard.sent = 1); } catch { }
   if (Date.now() + clockOff - (me.nb.t0 || 0) >= 5 * 60e3 || me.nb.egg) nbTomorrowCard();
 }, 15000);
