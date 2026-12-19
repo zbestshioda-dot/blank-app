@@ -16,6 +16,14 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
   s2 = (slice(max(0, s[0].start - P), s[0].stop), slice(s[1].start - P, s[1].stop + P)); oy, ox = s[0].start - s2[0].start, P
   x0 += ox; x1 += ox; y0 += oy; y1 += oy
   m = nd.binary_fill_holes(ofg[s2]); lb, n = nd.label(m); sz_ = nd.sum(m, lb, range(1, n + 1)); m = np.isin(lb, 1 + np.where(sz_ >= 400)[0]); img = Image.fromarray(np.dstack([oim[s2].astype(np.uint8), (m * 255).astype(np.uint8)]), 'RGBA')
+  if flag == 'X':   # hat taken off: put the bald body's head back where the hat was
+    body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70
+    diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
+    hat = (diff > 90) & (m | bfg); hat[y1:] = False; hat = nd.binary_opening(hat, iterations=2)
+    lb, n = nd.label(hat); top = lb[y0 - 20:y0 + (y1 - y0) // 2, x0:x1]
+    keep = np.isin(lb, [v for v in np.unique(top) if v]); keep = nd.binary_dilation(keep, iterations=3) & (np.arange(hat.shape[0])[:, None] < y1)
+    a = np.array(img); a[..., :3][keep] = body[keep].astype(np.uint8); a[..., 3][keep] = np.where(bfg[keep], 255, 0); img = Image.fromarray(a, 'RGBA')
+    flag = ''
   hw, hh = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; kx, ky = hw / 48, hh / 48
   if flag != 'M' and style:
     cell, (hx, hy, hwc) = H['cell'], H['head']; vi = H['views'].index(view); k2 = hw / hwc
