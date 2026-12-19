@@ -57,7 +57,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
   if flag == 'X':   # hat taken off: put the bald body's head back where the hat was
     body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; lb, n = nd.label(bfg); bfg = np.isin(lb, 1 + np.where(nd.sum(bfg, lb, range(1, n + 1)) >= 400)[0])
     yy, xx = np.mgrid[:m.shape[0], :m.shape[1]]; pad = (x1 - x0) * .25
-    keep = (yy < y1) & (xx > x0 - pad) & (xx < x1 + pad)
+    keep = (yy < y1) & (yy >= oy - 40) & (xx > x0 - pad) & (xx < x1 + pad)
     a = np.array(img); a[..., :3][keep] = body[keep].astype(np.uint8); a[..., 3][keep] = np.where(bfg[keep], 255, 0); img = Image.fromarray(a, 'RGBA')
     flag = ''
   hw, hh = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; kx, ky = hw / 48, hh / 48
