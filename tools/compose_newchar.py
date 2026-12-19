@@ -13,9 +13,13 @@ G['im'] = padtop(G['im'], 0) + 0; G['im'][:TOP] = BG; G['lab'] = padtop(G['lab']
 G['big'] = [(k, (slice(s[0].start + TOP, s[0].stop + TOP), s[1])) for k, s in G['big']]
 A, FIT, FC, H, big = G['A'], G['FIT'], G['FC'], G['H'], G['big']
 BODY = G['im']
+RED = {'skater'}
 def load(oid):
   im = np.array(Image.open(f'tools/art_src/newchar/{oid}.jpg').convert('RGB')).astype(int); im = padtop(im, 0); im[:TOP] = BG
-  return im, np.sqrt(((im - BG) ** 2).sum(-1)) > 70
+  d = np.sqrt(((im - BG) ** 2).sum(-1)); fg = d > 70
+  if oid in RED:   # red clothes sit close to the magenta bg: keep them by their low blue
+    fg |= nd.binary_fill_holes(fg | ((d > 25) & ((im[..., 1] > 40) | (im[..., 2] < 70)) & (im[..., 0] > 2 * im[..., 1])))
+  return im, fg
 def brow_cut(view, fi):   # face cell row where the eyes start (top of the biggest feature)
   a = np.array(Image.open(f'{A}/face_{"side" if view == "side" else "front"}.webp'))[:, fi * FC:fi * FC + FC, 3] > 0
   lb, n = nd.label(a); k = np.bincount(lb.ravel())[1:].argmax() + 1; return np.where((lb == k).any(1))[0][0]
