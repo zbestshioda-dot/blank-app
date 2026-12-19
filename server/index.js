@@ -2879,6 +2879,9 @@ const NB = [
   { id: 'job', ev: 'job', n: 1, text: 'สมัครงานแรก ตามอุปกรณ์ที่ซื้อมา (กดแล้วพาเดินไปหาเจ้าหน้าที่)', go: 'staff_police', money: 300 },   // was 'pat the egg' (only 13% found it)
 ];
 const NB_END = { gems: 10, item: 'petegg' };
+// 🙈 user-set 19 Dec: the starter coach, the starter list (8 steps) and the 📘 town guide are taken off the screen.
+// Steps still count quietly (the pet egg still comes after the first fish sale); no toasts, no cards, no guide chapters.
+const GUIDES_OFF = true;
 function nbEv(a, ev, n = 1) {
   const S = a.nb; if (!S || S.done) return;
   let changed = false;
@@ -2888,14 +2891,14 @@ function nbEv(a, ev, n = 1) {
     if (S.p[i] < st.n) return;
     NBM.mark(a, 's' + i, now());
     if (st.money) earn(a, st.money, true); if (st.gems) a.gems = (a.gems || 0) + st.gems;
-    toast(a, `🌱 ภารกิจมือใหม่สำเร็จ: ${st.text} · ได้ ${st.money ? money(st.money) : `💎${st.gems}`}`, '🌱');
-    send(a, { t: 'nbstep', i });
+    if (!GUIDES_OFF) { toast(a, `🌱 ภารกิจมือใหม่สำเร็จ: ${st.text} · ได้ ${st.money ? money(st.money) : `💎${st.gems}`}`, '🌱'); send(a, { t: 'nbstep', i }); }
   });
   if (NBM.eggDue(a)) { S.egg = { d: dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); send(a, { t: 'nbegg', at: S.egg.at }); }   // 🥚 hatches in 30 min – 2 h (checked even when nothing moved: old 2-of-3 fish players)
   if (changed) nbCheckDone(a);
 }
 // 📘 town guide: an action key ('' = state checks only) ticks the current chapter's steps; a finished chapter pays at once
 function tgRun(a, key) {
+  if (GUIDES_OFF) return;
   if (!a.tg && a.nb?.done && TGD.start(a, now())) toast(a, '📘 เปิด "คู่มือเมือง" แล้ว! ทำทีละบท ได้รางวัลทุกบท ดูที่การ์ดภารกิจ', '📘');
   if (!a.tg || a.tg.done) return;
   if (key !== 'gohome' && a.house >= 0) { const ar = areaId(a), rm = D.ROOMS.find(x => x.id === ar); if (ar === 'yard' + a.house || (rm?.rk === 'house' && rm.house === a.house)) tgRun(a, 'gohome'); }   // 🏠 standing in your own yard/house = "came home" (win/bus/walk all count)
@@ -2913,8 +2916,8 @@ function nbCheckDone(a) {
   const S = a.nb; if (!S || S.done) return;
   if (NB.every((st, i) => (S.p[i] || 0) >= st.n) && NBM.isV2(a)) {
     S.done = now(); a.gems = (a.gems || 0) + NB_END.gems;
-    toast(a, `🎉 ผ่านภารกิจมือใหม่ครบแล้ว! ได้ 💎${NB_END.gems} · 🥚 ไข่ใกล้ฟักแล้ว`, '🎉'); send(a, { t: 'nbdone' });
-    feed(`🌱 ${a.name} ผ่านภารกิจมือใหม่ครบแล้ว ยินดีต้อนรับสู่เมือง!`);
+    if (!GUIDES_OFF) { toast(a, `🎉 ผ่านภารกิจมือใหม่ครบแล้ว! ได้ 💎${NB_END.gems} · 🥚 ไข่ใกล้ฟักแล้ว`, '🎉'); send(a, { t: 'nbdone' }); }
+    if (!GUIDES_OFF) feed(`🌱 ${a.name} ผ่านภารกิจมือใหม่ครบแล้ว ยินดีต้อนรับสู่เมือง!`);
   } else if (NB.every((st, i) => (S.p[i] || 0) >= st.n)) {
     S.done = now(); a.gems = (a.gems || 0) + NB_END.gems; addItem(a, NB_END.item, 1);
     toast(a, `🎉 ผ่านภารกิจมือใหม่ครบแล้ว! ได้ 💎${NB_END.gems} + 🥚 ไข่สัตว์เลี้ยงปริศนา (เปิดในกระเป๋า)`, '🎉');
@@ -7630,7 +7633,8 @@ function login(ws, m, pre, gNew) {
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }
   if (ghqStray(a)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }   // 🏴 woke up in an HQ that is no longer my gang's   // homes move between plots: wake up on the village street
-  if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; COACH.begin(a, D.STATIONS); }   // 🧭 new players wake up in hospital (falls back to the lake)
+  if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; if (!GUIDES_OFF) COACH.begin(a, D.STATIONS); }
+  if (GUIDES_OFF && a.nb?.cs > 0) { a.nb.cs = -1; a.sd = true; }   // 🧭 coach removed (19 Dec): anyone mid-way just carries on playing   // 🧭 new players wake up in hospital (falls back to the lake)
   { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }
     if (FH.give(a, Math.floor(Math.random() * D.HOME_STYLES.length)) && !a.yfreeEver) { a.yfreeEver = 1; starterYard(a); } a.sd = true; }   // no home yet: a free small home (a bed inside, 2 veg plots)
   if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];

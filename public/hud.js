@@ -38,8 +38,8 @@ function nbTap(i) {
   if (i >= 5) return me.nb?.egg && !me.nb.egg.h ? nbEggCard() : i === 6 ? (send({ t: 'nb.eggpet' }), FX.play('pop'), toast('🤚 ลูบไข่แล้ว! ไข่สั่นดุ๊กดิ๊กเหมือนดีใจ', '🥚')) : toast('ตก-ขายปลาให้ครบก่อน แล้วจะได้ไข่สัตว์เลี้ยง', '🥚');
 }
 // 🌱 newcomers: the starter list is running / a v2 newcomer's first day (quiet mode, egg, tomorrow card)
-function nbActive() { return !!me?.nb && !me.nb.done; }
-function nbDay1() { return me?.nb?.v === 2; }
+function nbActive() { return false; }   // 🙈 starter list taken off (user-set 19 Dec; server GUIDES_OFF). Was: !!me?.nb && !me.nb.done
+function nbDay1() { return false; }   // (was: me?.nb?.v === 2)
 function nextThaiMidnight() { const t = Date.now() + clockOff, D = 864e5, B = 7 * 3600e3; return (Math.floor((t + B) / D) + 1) * D - B; }   // server time, not the phone's clock
 const thaiDay = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 function nbFirstDay() { return nbDay1() && thaiDay(me.nb.t0) === thaiDay(Date.now() + clockOff); }
@@ -231,6 +231,7 @@ function paintNb(box) {
 }
 // 📘 town guide (rules: server/tguide.js): the current chapter sits on top of today's quests; tap a step = arrow there / open its app
 function tgRows() {
+  return '';   // 🙈 📘 town guide taken off (user-set 19 Dec)
   const T = me?.tg, C = G.tguide?.ch, ch = T && !T.done && C?.[T.c]; if (!ch) return '';
   const s = T.s || {}, first = ch.steps.findIndex(st => !s[st.id]);
   const head = `<button class="qRow tgHead" data-tgp="1"><i>📘</i><span>คู่มือเมือง บทที่ ${T.c + 1}/${C.length}: ${ch.icon} ${esc(ch.name)} <small>+${money(ch.money)}${ch.gems ? ' 💎' + ch.gems : ''} ›</small></span></button>`;

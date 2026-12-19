@@ -5,7 +5,7 @@
 // Steps: hospital (status, nurse, buy + use medicine) → 1 minimart (map, buy + eat) → 2 lake (fish, sell, egg: name + 6 pats) → 3 job.
 const CO = { i: -1, entered: -1, root: null, sig: '', d: {} };
 try { CO.d = JSON.parse(localStorage.getItem('lt_coach') || '{}') || {}; } catch { }
-const coachOn = () => (me?.nb?.cs || 0) > 0;
+const coachOn = () => false;   // 🙈 coach taken off (user-set 19 Dec; server GUIDES_OFF). Was: (me?.nb?.cs || 0) > 0
 // what the player sent since the step began (a sure sign a button worked: deposit, post, plant, chat...)
 CO.sent = [];
 { const _send = send; send = o => { try { CO.sent.push([performance.now(), o]); if (CO.sent.length > 40) CO.sent.shift(); } catch { } return _send(o); }; }

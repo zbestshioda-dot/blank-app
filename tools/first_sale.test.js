@@ -18,12 +18,11 @@ vm.runInNewContext([
   gang.slice(gang.indexOf("case 'fishclub':"), gang.indexOf("case 'balloon':", gang.indexOf("case 'fishclub':"))),
   '}}'
 ].join('\n'),ctx);
-assert.match(ctx.shop(), /"st":"club","a":"sell","item":"bass","qty":1/);
-assert.match(ctx.shop(), /Sell 1 · Bass · ~20/);
+// 🙈 starter path taken off (19 Dec, nbDay1() is false): the first-sale offer no longer shows
+assert.doesNotMatch(ctx.shop(), /nbSaleOffer/);
 ctx.LOCKS.add('bass');
 assert.doesNotMatch(ctx.shop(), /nbSaleOffer/);
 ctx.LOCKS.clear();
-assert.match(ctx.shop({fsel:'bass'}), /"item":"bass","qty":1/);
 me.nb.p[2]=1;
 assert.doesNotMatch(ctx.shop(), /nbSaleOffer/);
 me.nb=null;

@@ -24,7 +24,7 @@ function showStory(i) {
   $('#tutBody').scrollTop = 0;
   $('#tutNext').textContent = i === st.length - 1 ? 'ไปกันเลย! →' : 'ต่อ →'; $('#tutSkip').textContent = 'ข้ามเรื่อง';
 }
-function endStory() { storyStep = -1; $('#tutSkip').textContent = 'ข้าม'; showTut(0); }
+function endStory() { storyStep = -1; $('#tutSkip').textContent = 'ข้าม'; tutFull = false; endTut(); }   // 🙈 no tutorial cards after the story any more (user-set 19 Dec; ❔ วิธีเล่น still has them)
 const TUT_NB = () => [['👋', 'ยินดีต้อนรับสู่เมือง!', 'ตัวคุณคือคนที่มีป้ายชื่อ<b>สีเหลือง</b><br>มี<b>เบ็ดในมือ</b>แล้ว! เห็น<b>เงาปลาเรืองแสง</b>ในน้ำตรงหน้าไหม?<br>กดปุ่มใหญ่ <b>🎣 เหวี่ยงเบ็ด</b> ได้เลย']];
 const tutSteps = () => tutFull || !nbDay1() ? TUT() : TUT_NB();
 // the login bonus waits through the tutorial, and for newcomers until their first starter step is done (one thing at a time)
@@ -57,7 +57,6 @@ function endTut() {
   if (tutFull) return void setTimeout(() => btnTour(), 400);   // help → วิธีเล่น: also walk through the buttons
   if (nbActive() && G.nbSteps) nbAutoGuide();
   else if (me && me.career === 'none' && !me.rod) { setGuide('staff_fishing', true); toast('ลูกศรสีเหลืองจะพาไปหาน้าเล็ก ซื้อเบ็ดแล้วตกปลาหาเงินก้อนแรก!', '🎣'); }
-  else if (me && me.career === 'none') openPanel({ kind: 'career' });
 }
 function showDaily(d) {
   const box = $('#daily');
