@@ -44,7 +44,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     body = BODY[s2].astype(int); diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
     cover = (diff > (45 if flag == 'K' else 90)) & m; cover[y1 + (y1 - y0) // 4:] = False; cover = nd.binary_dilation(nd.binary_opening(cover, iterations=2), iterations=2)
     bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; skin = bfg & ~cover; skin[y1:] = False
-  if flag != 'M' and style:
+  if flag not in ('M', 'O') and style:   # (O = hood: no hair at all)
     cell, (hx, hy, hwc) = H['cell'], H['head']; vi = H['views'].index(view); k2 = hw / hwc
     dx, dy, sc = FIT['hair'][style][view]; sz = round(cell * k2 * sc)
     hs = Image.open(f'{A}/hair_{style}.webp').crop((vi * cell, 0, vi * cell + cell, cell)).resize((sz, sz), Image.LANCZOS)
