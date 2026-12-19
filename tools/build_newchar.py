@@ -18,9 +18,11 @@ STYLE = {'m': 'm_spiky', 'f': 'f_bob'}
 # K mask over the mouth · O hood (face, no hair) · M covers the whole head
 FLAG = dict(admin='M', bball='X', bear='M', capyhood='O', cathood='O', catsuit='O', chicken='O', dino='O', duckhood='O', fbunny='O', foxhood='O',
   fphasin='G', froghood='O', hiphop='X', kitsune='G', martial='G', panda='O', penghood='O', photog='X', pigpj='O', raincoat='O', santa='H',
-  scrubs='K', skater='X', surf='G', swim='G', thief='O', winter='X', police='H', captain='H')
+  scrubs='K', skater='X', surf='G', swim='G', thief='O', winter='X', police='H', captain='H',
+  unihood='O', alien='M', alien2='M', angel='G', cowboy='H', cyber317='G', devil='G', dragonemp='G', fortune='O', knight='M', magician='H',
+  maid='G', pharaoh='O', pirate='H', reaper='M', royalking='G', vampire='H', viking='H', windgod='G', witch='H')
 # game sheet -> (art sheet, hair style); men's sheet <id>, women's f<id>
-ART = 'autumnkim barista bball bear beggar bus99 captain capyhood cathood catsuit chef chicken chinese coat denim detective dino doctor duckhood explorer farmer fireman fisher flightatt foxhood froghood gala hanbok harajuku hiphop hoodie idol kitsune kstreet lanna loykrathong lukthung martial mchef merchant muaythai office pajama panda passdec penghood photog pigpj pilot police racer raincoat rider rockstar sakurasam santa scout scrubs skater songkran student surf swim tanktop thai thairoyal thief tigerpj tracksuit tuxedo wedding winter admin'.split()
+ART = 'autumnkim barista bball bear beggar bus99 captain capyhood cathood catsuit chef chicken chinese coat denim detective dino doctor duckhood explorer farmer fireman fisher flightatt foxhood froghood gala hanbok harajuku hiphop hoodie idol kitsune kstreet lanna loykrathong lukthung martial mchef merchant muaythai office pajama panda passdec penghood photog pigpj pilot police racer raincoat rider rockstar sakurasam santa scout scrubs skater songkran student surf swim tanktop thai thairoyal thief tigerpj tracksuit tuxedo wedding winter admin unihood alien alien2 angel astronaut cowboy cyber317 darkknight devil dragonemp elf fortune knight magician maid pharaoh pirate reaper royalking starmage vampire viking windgod witch'.split()
 FEM_ART = {'wedding': 'bride', 'chinese': 'qipao', 'student': 'student_f', 'hanbok': 'fhanbok'}   # women's own drawing
 SHEETS = {}
 for a in ART: SHEETS[a] = (a, 'm'); SHEETS['f' + a] = (FEM_ART.get(a, a), 'f')
