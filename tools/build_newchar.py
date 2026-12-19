@@ -25,13 +25,15 @@ FEM_ART = {'wedding': 'bride', 'chinese': 'qipao', 'student': 'student_f', 'hanb
 SHEETS = {}
 for a in ART: SHEETS[a] = (a, 'm'); SHEETS['f' + a] = (FEM_ART.get(a, a), 'f')
 for a in ('fbunny', 'fchakri', 'fphasin'): SHEETS[a] = (a, 'f')   # women-only outfits
+SHEETS['_base'] = ('plain', 'm'); SHEETS['f'] = ('plain', 'f')   # everyday clothes: shirt + shorts tinted per player
+KEY = {'_base': '', 'f': 'f:'}   # (their frames are named down0 / f:down0, not <sheet>:down0)
 
 def skin_mask(a):   # the new body's pale peach skin (248,208,176 and its shading)
   r, g, b = [a[..., i].astype(float) for i in range(3)]; mx = np.maximum(np.maximum(r, g), b); mn = np.minimum(np.minimum(r, g), b)
   s = (mx - mn) / np.maximum(mx, 1); h = 60 * (g - b) / np.maximum(mx - mn, 1)
   return (r == mx) & (mx > 150) & (s > .12) & (s < .45) & (h > 10) & (h < 36)
 
-def frame(oim, ofg, i, view, style, flag):
+def frame(oim, ofg, i, view, style, flag, plain=False):
   compose(oim, ofg, i, view, style, 0, flag); L = LAST; full = np.array(L['full']); box = L['box']
   hair = np.zeros(full.shape[:2], float)
   if L['hair'] is not None:   # hair pixels still showing in the finished frame (not under the hat, face or arms)
@@ -52,12 +54,19 @@ def frame(oim, ofg, i, view, style, flag):
     k = 195 / max(1, lum[hv & (hm > .5)].mean() if (hv & (hm > .5)).any() else lum[hv].mean()); g = np.clip(lum * k, 0, 255).astype(np.uint8)
     hl = np.dstack([g, g, g, (hm * img[..., 3]).astype(np.uint8)]); hl[..., 3][~hv] = 0; put(3, hl)
   dye = (img[..., 3] > 40) & (hm < .3) & ~fcm & ~skin_mask(img)
+  if plain:   # shirt (white) and shorts (light grey) as grey layers, tinted by the player's colours; no dye mask
+    r, g, b = [img[..., i].astype(float) for i in range(3)]; mx = np.maximum(np.maximum(r, g), b); mn = np.minimum(np.minimum(r, g), b)
+    grey = (img[..., 3] > 40) & (hm < .3) & ~fcm & ~skin_mask(img) & ((mx - mn) < 28) & (lum > 120)
+    for col, m in ((1, grey & (lum >= 198)), (2, grey & (lum < 198))):
+      if not m.any(): continue
+      k = 233 / lum[m].mean(); gv = np.clip(lum * k, 0, 255).astype(np.uint8); L2 = np.dstack([gv, gv, gv, img[..., 3]]); L2[..., 3][~m] = 0; put(col, L2)
+    return cell
   dm = np.zeros(img.shape, np.uint8); dm[dye] = 255; put(4, dm)
   return cell
 
 def build(sheet):
   art, g = SHEETS[sheet]; oim, ofg = load(art); fl = FLAG.get(art, '-'); st = STYLE[g]
-  out = np.concatenate([frame(oim, ofg, i, v, st, fl) for _, i, v in ROWS])
+  out = np.concatenate([frame(oim, ofg, i, v, st, fl, art == 'plain') for _, i, v in ROWS])
   Image.fromarray(out, 'RGBA').save(f'{OUT}/{sheet}.webp', 'WEBP', lossless=True, method=6)
 
 def main():
@@ -73,7 +82,7 @@ def main():
   for s in todo: build(s); print(s, flush=True)
   J['at'] = {k: v for k, v in J['at'].items() if v[0] not in todo}
   for s in todo:
-    for r, (n, _, _) in enumerate(ROWS): J['at'][f'{s}:{n}'] = [s, r]
+    for r, (n, _, _) in enumerate(ROWS): J['at'][KEY.get(s, s + ':') + n] = [s, r]
   J['nw'] = sorted(set(J.get('nw', [])) | set(todo))   # sheets of the new body (pale skin, own faces)
   json.dump(J, open(f'{OUT}/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
