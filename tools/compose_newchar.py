@@ -38,16 +38,18 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
     hat = ((diff > 40) | ~bfg) & m; hat[y1:] = False; pad = (x1 - x0) // 4; hat[:, :max(0, x0 - pad)] = False; hat[:, x1 + pad:] = False
     hat = nd.binary_opening(hat, iterations=2)
+    raw = hat.copy(); raw[y0 + (y1 - y0) * 3 // 4:] = False
     lb, n = nd.label(hat); hat = np.isin(lb, [v for v in np.unique(lb[:y0 + (y1 - y0) // 3]) if v]); hat = nd.binary_fill_holes(nd.binary_dilation(hat, iterations=3)) & m
-    hat[y1:] = False; first = np.argmax(hat, 0); last = hat.shape[0] - 1 - np.argmax(hat[::-1], 0); yy = np.arange(hat.shape[0])[:, None]
+    hat[y1:] = False; first = np.argmax(hat, 0); raw &= hat.any(0); last = np.maximum(hat.shape[0] - 1 - np.argmax(hat[::-1], 0), np.where(raw.any(0), raw.shape[0] - 1 - np.argmax(raw[::-1], 0), 0)); yy = np.arange(hat.shape[0])[:, None]
     hat = (yy >= first) & (yy <= last) & hat.any(0) & m   # solid down each column (pale bits of the hat look like skin)
     a = np.array(img); hl = a.copy(); hl[..., 3][~hat] = 0; ys, xs = np.where(hat)
     a[..., :3][hat] = body[hat].astype(np.uint8); a[..., 3][hat] = np.where(bfg[hat], 255, 0); img = Image.fromarray(a, 'RGBA')
-    bx, by = (xs.min() + xs.max()) / 2, ys.max()   # scale about the hat's bottom centre, then lift
-    hb = Image.fromarray(hl, 'RGBA'); W2, H2 = round(hb.size[0] * HAT_SCALE), round(hb.size[1] * HAT_SCALE)
-    hb = hb.resize((W2, H2), Image.LANCZOS); L = round((y1 - y0) * HAT_UP)
-    hlayer = Image.new('RGBA', img.size); hlayer.alpha_composite(hb, (round(bx - bx * HAT_SCALE), round(by - by * HAT_SCALE - L)))
-    lifted = np.array(hlayer)[..., 3] > 100
+    bx, by = (xs.min() + xs.max()) / 2, ys.max(); hx0, hx1 = xs.min(), xs.max(); L = round((y1 - y0) * HAT_UP)
+    def place(sx=1.0, ax=None):   # hat scaled HAT_SCALE (x also by sx about ax) round its bottom, lifted L
+      sxx = HAT_SCALE * sx; ax = bx if ax is None else ax
+      hb = Image.fromarray(hl, 'RGBA').resize((round(hl.shape[1] * sxx), round(hl.shape[0] * HAT_SCALE)), Image.LANCZOS)
+      lay = Image.new('RGBA', img.size); lay.alpha_composite(hb, (round(ax - ax * sxx), round(by - by * HAT_SCALE - L))); return lay
+    hlayer = place(); lifted = np.array(hlayer)[..., 3] > 100
   if flag == 'X':   # hat taken off: put the bald body's head back where the hat was
     body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; lb, n = nd.label(bfg); bfg = np.isin(lb, 1 + np.where(nd.sum(bfg, lb, range(1, n + 1)) >= 400)[0])
     yy, xx = np.mgrid[:m.shape[0], :m.shape[1]]; pad = (x1 - x0) * .25
@@ -66,7 +68,14 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     hs = Image.open(f'{A}/hair_{style}.webp').crop((vi * cell, 0, vi * cell + cell, cell)).resize((sz, sz), Image.LANCZOS)
     layer = Image.new('RGBA', img.size); layer.alpha_composite(hs, (round(cx + dx * kx - (hx + hwc / 2) * k2 * sc), round(cy + dy * ky - (hy + hwc / 2) * k2 * sc)))
     if flag == 'H':   # hide the hair over and above the hat
-      if lifted is not None: hat = lifted
+      if lifted is not None:
+        if view == 'side':   # side: stretch the hat back so it reaches the hair's back edge
+          ha = np.array(layer)[..., 3] > 40; r0 = max(0, by - L - (y1 - y0) // 10); band = ha[r0:by - L + (y1 - y0) // 8]
+          hc = np.where(lifted.any(0))[0]
+          if band.any() and len(hc):
+            hr = np.where(band.any(0))[0].max(); left = hc.min(); right = hc.max()
+            if hr > right: hlayer = place(1 + (hr + 2 - right) / max(1, right - left), left / HAT_SCALE + bx - bx / HAT_SCALE); lifted = np.array(hlayer)[..., 3] > 100
+        hat = lifted
       else:
         body = BODY[s2].astype(int); diff = np.sqrt(((oim[s2] - body) ** 2).sum(-1))
         diff = nd.minimum_filter(diff, size=5)   # (the sheets line up within ~2 px)
