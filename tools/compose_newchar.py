@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Put an outfit sheet (tools/art_src/newchar/<id>.jpg, same 6x3 layout as body.jpg) together with hair + face.
+Hats (flag H): the hair is drawn under the hat: what differs from the bald body in the head area is 'hat', and the
+hair only shows below the hat's lower edge in each column. M: no hair, no face.
+Usage: python3 tools/compose_newchar.py <outfit id> <H|M|-> out.png"""
+from PIL import Image; import numpy as np, sys
+from scipy import ndimage as nd
+src = open('tools/preview_newchar.py').read().split('fi = int(sys.argv[2])')[0]
+argv = sys.argv; sys.argv = ['x', 'x']; G = {'__name__': 'pv'}; exec(src, G); sys.argv = argv
+A, FIT, FC, H, big = G['A'], G['FIT'], G['FC'], G['H'], G['big']
+BG = np.array([197, 22, 88]); BODY = G['im']
+def load(oid):
+  im = np.array(Image.open(f'tools/art_src/newchar/{oid}.jpg').convert('RGB')).astype(int); return im, np.sqrt(((im - BG) ** 2).sum(-1)) > 70
+def compose(oim, ofg, i, view, style, fi, flag, P=60):
+  k, s = big[i]; _, (x0, y0, x1, y1) = G['body'](k, s)
+  s2 = (slice(max(0, s[0].start - P), s[0].stop), slice(s[1].start - P, s[1].stop + P)); oy, ox = s[0].start - s2[0].start, P
+  x0 += ox; x1 += ox; y0 += oy; y1 += oy
+  m = nd.binary_fill_holes(ofg[s2]); lb, n = nd.label(m); sz_ = nd.sum(m, lb, range(1, n + 1)); m = np.isin(lb, 1 + np.where(sz_ >= 400)[0]); img = Image.fromarray(np.dstack([oim[s2].astype(np.uint8), (m * 255).astype(np.uint8)]), 'RGBA')
+  hw, hh = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; kx, ky = hw / 48, hh / 48
+  if flag != 'M' and style:
+    cell, (hx, hy, hwc) = H['cell'], H['head']; vi = H['views'].index(view); k2 = hw / hwc
+    dx, dy, sc = FIT['hair'][style][view]; sz = round(cell * k2 * sc)
+    hs = Image.open(f'{A}/hair_{style}.webp').crop((vi * cell, 0, vi * cell + cell, cell)).resize((sz, sz), Image.LANCZOS)
+    layer = Image.new('RGBA', img.size); layer.alpha_composite(hs, (round(cx + dx * kx - (hx + hwc / 2) * k2 * sc), round(cy + dy * ky - (hy + hwc / 2) * k2 * sc)))
+    if flag == 'H':   # hide the hair over and above the hat
+      body = BODY[s2].astype(int); diff = np.sqrt(((oim[s2] - body) ** 2).sum(-1))
+      diff = nd.minimum_filter(diff, size=5)   # (the sheets line up within ~2 px)
+      hat = (diff > 90) & m; hat[y1:] = False; hat = nd.binary_opening(hat, iterations=2)
+      cols = np.where(hat.any(0))[0]
+      if len(cols):
+        bot = np.full(hat.shape[1], -1); bot[cols] = [np.where(hat[:, c])[0].max() for c in cols]
+        bot[:cols[0]] = bot[cols[0]]; bot[cols[-1] + 1:] = bot[cols[-1]]   # past the hat's sides: same depth as its side edge
+        yy = np.arange(hat.shape[0])[:, None]; hide = (yy <= bot[None, :]) | hat
+        a = np.array(layer); a[..., 3][hide] = 0; layer = Image.fromarray(a, 'RGBA')
+    img.alpha_composite(layer)
+  if flag != 'M' and view != 'back':
+    dx, dy, sx, sy = FIT['face'][view]; w2, h2 = round(hw * sx), round(hh * sy)
+    f = Image.open(f'{A}/face_{"side" if view == "side" else "front"}.webp').crop((fi * FC, 0, fi * FC + FC, FC)).resize((w2, h2), Image.LANCZOS)
+    img.alpha_composite(f, (round(cx - w2 / 2 + dx * kx), round(cy - h2 / 2 + dy * ky)))
+  return img.crop(img.getbbox())
+if __name__ == '__main__':
+  oid, flag, out = sys.argv[1], sys.argv[2], sys.argv[3]; oim, ofg = load(oid)
+  shots = [(0, 'front', 0), (3, 'back', 0), (6, 'side', 0), (9, 'front', 1), (15, 'side', 0)]
+  rows = H['styles']; O = Image.new('RGBA', (len(shots) * 100, len(rows) * 110), (200, 190, 170, 255))
+  for r, st in enumerate(rows):
+    for j, (i, v, fi) in enumerate(shots):
+      fr = compose(oim, ofg, i, v, st, fi, flag); sc = .24; fr = fr.resize((round(fr.size[0] * sc), round(fr.size[1] * sc)), Image.LANCZOS)
+      O.alpha_composite(fr, (j * 100 + (100 - fr.size[0]) // 2, r * 110 + 104 - fr.size[1]))
+  O.resize((O.size[0] * 2, O.size[1] * 2), Image.NEAREST).save(out); print('ok')
