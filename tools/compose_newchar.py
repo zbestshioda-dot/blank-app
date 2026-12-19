@@ -7,7 +7,7 @@ from PIL import Image; import numpy as np, sys
 from scipy import ndimage as nd
 src = open('tools/preview_newchar.py').read().split('fi = int(sys.argv[2])')[0]
 argv = sys.argv; sys.argv = ['x', 'x']; G = {'__name__': 'pv'}; exec(src, G); sys.argv = argv
-BG = np.array([197, 22, 88]); TOP = 200   # empty rows added above the sheet: the top row's hair reaches past the picture's edge
+BG = np.array([197, 22, 88]); TOP = 200; HAT_UP = .22; HAT_SCALE = 1.15   # empty rows added above the sheet: the top row's hair reaches past the picture's edge
 def padtop(a, v): return np.concatenate([np.full((TOP,) + a.shape[1:], v, a.dtype), a])
 G['im'] = padtop(G['im'], 0) + 0; G['im'][:TOP] = BG; G['lab'] = padtop(G['lab'], 0)
 G['big'] = [(k, (slice(s[0].start + TOP, s[0].stop + TOP), s[1])) for k, s in G['big']]
@@ -32,6 +32,22 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     arms = bm & (yy < y1 + hh // 3) & (((xx - c0) / (hw * .55)) ** 2 + ((yy - (y0 + y1) / 2) / (hh * .55)) ** 2 > 1.0)
     lb, n = nd.label(arms); arms = np.isin(lb, [v for v in np.unique(lb[y1:]) if v])   # (ears stay under the hair: only parts that reach down to the body)
   m = nd.binary_fill_holes(ofg[s2]); m[:max(0, oy - 40)] = False; lb, n = nd.label(m); sz_ = nd.sum(m, lb, range(1, n + 1)); m = np.isin(lb, 1 + np.where(sz_ >= 400)[0]); img = Image.fromarray(np.dstack([oim[s2].astype(np.uint8), (m * 255).astype(np.uint8)]), 'RGBA')
+  lifted = hlayer = None
+  if flag == 'H' and HAT_UP:   # lift the hat: bald head back where it sat, the hat drawn HAT_UP head-heights higher
+    body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70
+    diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
+    hat = ((diff > 40) | ~bfg) & m; hat[y1:] = False; pad = (x1 - x0) // 4; hat[:, :max(0, x0 - pad)] = False; hat[:, x1 + pad:] = False
+    hat = nd.binary_opening(hat, iterations=2)
+    lb, n = nd.label(hat); hat = np.isin(lb, [v for v in np.unique(lb[:y0 + (y1 - y0) // 3]) if v]); hat = nd.binary_fill_holes(nd.binary_dilation(hat, iterations=3)) & m
+    hat[y1:] = False; first = np.argmax(hat, 0); last = hat.shape[0] - 1 - np.argmax(hat[::-1], 0); yy = np.arange(hat.shape[0])[:, None]
+    hat = (yy >= first) & (yy <= last) & hat.any(0) & m   # solid down each column (pale bits of the hat look like skin)
+    a = np.array(img); hl = a.copy(); hl[..., 3][~hat] = 0; ys, xs = np.where(hat)
+    a[..., :3][hat] = body[hat].astype(np.uint8); a[..., 3][hat] = np.where(bfg[hat], 255, 0); img = Image.fromarray(a, 'RGBA')
+    bx, by = (xs.min() + xs.max()) / 2, ys.max()   # scale about the hat's bottom centre, then lift
+    hb = Image.fromarray(hl, 'RGBA'); W2, H2 = round(hb.size[0] * HAT_SCALE), round(hb.size[1] * HAT_SCALE)
+    hb = hb.resize((W2, H2), Image.LANCZOS); L = round((y1 - y0) * HAT_UP)
+    hlayer = Image.new('RGBA', img.size); hlayer.alpha_composite(hb, (round(bx - bx * HAT_SCALE), round(by - by * HAT_SCALE - L)))
+    lifted = np.array(hlayer)[..., 3] > 100
   if flag == 'X':   # hat taken off: put the bald body's head back where the hat was
     body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; lb, n = nd.label(bfg); bfg = np.isin(lb, 1 + np.where(nd.sum(bfg, lb, range(1, n + 1)) >= 400)[0])
     yy, xx = np.mgrid[:m.shape[0], :m.shape[1]]; pad = (x1 - x0) * .25
@@ -50,9 +66,11 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     hs = Image.open(f'{A}/hair_{style}.webp').crop((vi * cell, 0, vi * cell + cell, cell)).resize((sz, sz), Image.LANCZOS)
     layer = Image.new('RGBA', img.size); layer.alpha_composite(hs, (round(cx + dx * kx - (hx + hwc / 2) * k2 * sc), round(cy + dy * ky - (hy + hwc / 2) * k2 * sc)))
     if flag == 'H':   # hide the hair over and above the hat
-      body = BODY[s2].astype(int); diff = np.sqrt(((oim[s2] - body) ** 2).sum(-1))
-      diff = nd.minimum_filter(diff, size=5)   # (the sheets line up within ~2 px)
-      hat = (diff > 90) & m; hat[y1:] = False; hat = nd.binary_opening(hat, iterations=2)
+      if lifted is not None: hat = lifted
+      else:
+        body = BODY[s2].astype(int); diff = np.sqrt(((oim[s2] - body) ** 2).sum(-1))
+        diff = nd.minimum_filter(diff, size=5)   # (the sheets line up within ~2 px)
+        hat = (diff > 90) & m; hat[y1:] = False; hat = nd.binary_opening(hat, iterations=2)
       cols = np.where(hat.any(0))[0]
       if len(cols):
         bot = np.full(hat.shape[1], -1); bot[cols] = [np.where(hat[:, c])[0].max() for c in cols]
@@ -65,6 +83,9 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     img.alpha_composite(layer); hair = np.array(layer)[..., 3] > 40
     if arms is not None:
       a = np.array(img); top = Image.fromarray(np.dstack([a[..., :3], np.where(arms, a[..., 3], 0).astype(np.uint8)]), 'RGBA'); img.alpha_composite(top)
+  if hlayer is not None:
+    img.alpha_composite(hlayer)
+    if cover is None: cover = nd.binary_dilation(lifted, iterations=1)
   if flag != 'M' and view != 'back':
     dx, dy, sx, sy = FIT['face'][view]; w2, h2 = round(hw * sx), round(hh * sy)
     f = Image.open(f'{A}/face_{"side" if view == "side" else "front"}.webp').crop((fi * FC, 0, fi * FC + FC, FC)).resize((w2, h2), Image.LANCZOS)
