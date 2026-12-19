@@ -183,6 +183,8 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   prop('o_lplanter', 47.4, 31.4, false); prop('o_lplanter', 52.6, 31.4, false);   // walk-through: players kept getting stuck on them
   prop('o_drinkfount', 57.4, 30.95); prop('o_bin_green', 42.6, 34.95);
   prop('o_noticeboard', 47.9, 25.6);
+  prop('o_noticeboard', 42.6, 31);   // 📋 the daily request board (solid)
+  STATIONS.push({ id: 'bboard', type: 'bboard', label: 'กระดานคำขอประจำวัน', icon: '📋', x: 42.6, y: 31.8, r: 1.4, area: 'town' });
   STATIONS.push({ id: 'square', type: 'square', label: 'ศาลาประชาคม', icon: '📋', x: 47.9, y: 26.4, r: 1.4, area: 'town' });
   prop('o_bin', 41.4, 12.2);   // the barber shop stands where a barrel and a crate used to be
   // street furniture

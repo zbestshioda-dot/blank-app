@@ -1061,6 +1061,7 @@ function renderPanel(p) {
     case 'rewards': return rewardsPanel();
     case 'tguide': return tguidePanel();
     case 'obhelp': return obHelpPanel();
+    case 'bboard': return bbPanel();
     case 'ach':
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();

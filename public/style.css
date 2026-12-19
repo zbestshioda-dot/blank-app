@@ -6178,3 +6178,26 @@ html body #hud #actBtn#actBtn small{display:block!important;position:absolute!im
 .pfJob .plkBadge { margin-left: auto; min-height: 0; padding: 3px 10px; border-radius: 999px; font-size: 15px; font-weight: 800; line-height: 1.2;
   background: #fff0f3; color: #c0304a; border: 2px solid #f2a3b3; box-shadow: 0 2px 0 rgba(120,30,50,.25); width: auto; }
 .pfJob .plkBadge.on { background: #ffd9e1; }
+/* 📋 daily request board */
+.bbProg { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; flex-wrap: wrap; }
+.bbBar { flex: 1; min-width: 90px; height: 12px; border-radius: 99px; background: #e8d9bd; border: 2px solid #8a6034; overflow: hidden; }
+.bbBar i { display: block; height: 100%; background: linear-gradient(#ffd66b, #e0a12e); }
+.bbProg > button { flex: 0 0 auto; width: auto; }
+.bbList { display: flex; flex-direction: column; gap: 10px; }
+.bbCard { background: #fff8e8; border: 2px solid #b98a52; border-radius: 12px; padding: 10px 12px; box-shadow: 0 3px 0 rgba(90,58,18,.25); }
+.bbCard.done { opacity: .62; }
+.bbTop { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.bbTier { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; color: #fff; }
+.bbTier.e { background: #4f9a3e; } .bbTier.m { background: #3f86c4; } .bbTier.h { background: #c9962a; }
+.bbSay { font-size: 14px; color: #6a4a2a; margin: 4px 0 6px; }
+.bbNeed { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.bbNeed b { margin-left: auto; font-size: 17px; color: #a0522d; } .bbNeed b.ok { color: #2e8b3a; }
+.bbRew { font-size: 13px; color: #7a5a30; margin: 4px 0 8px; }
+.bbBtns { display: flex; gap: 8px; } .bbBtns > button { flex: 1; min-height: 44px; }
+.bbBtns .bbSwap { flex: 0 0 auto; width: auto; font-size: 12px; }
+.bbWait { filter: grayscale(.8); }
+.bbGlow { animation: bbGlow 1.2s ease-in-out infinite; }
+@keyframes bbGlow { 50% { box-shadow: 0 0 14px 3px rgba(120,230,110,.85); } }
+#bbTrack { position: fixed; left: 8px; top: calc(170px * var(--uiz, 1)); z-index: 20; background: rgba(42,26,10,.82); color: #fff3d6; border: 2px solid #c9a15a;
+  border-radius: 10px; padding: 5px 9px; font-size: 13px; line-height: 1.35; max-width: 46vw; }
+#bbTrack div.ok { color: #9ff08f; } #bbTrack.hidden { display: none; }
