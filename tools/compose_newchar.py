@@ -56,9 +56,11 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
       cols = np.where(hat.any(0))[0]
       if len(cols):
         bot = np.full(hat.shape[1], -1); bot[cols] = [np.where(hat[:, c])[0].max() for c in cols]
-        bot[:cols[0]] = bot[cols[0]]; bot[cols[-1] + 1:] = bot[cols[-1]]   # past the hat's sides: same depth as its side edge
+        ex = (y1 - y0) // 6; bot[:cols[0]] = bot[cols[0]] + ex; bot[cols[-1] + 1:] = bot[cols[-1]] + ex   # past the hat's sides: same depth as its side edge
         yy = np.arange(hat.shape[0])[:, None]; hide = (yy <= bot[None, :]) | hat
-        a = np.array(layer); a[..., 3][hide] = 0; layer = Image.fromarray(a, 'RGBA')
+        a = np.array(layer); a[..., 3][hide] = 0
+        lb, n = nd.label(a[..., 3] > 0); sz_ = nd.sum(a[..., 3] > 0, lb, range(1, n + 1)); a[..., 3][np.isin(lb, 1 + np.where(sz_ < 60)[0])] = 0   # (stray strand bits beside the hat)
+        layer = Image.fromarray(a, 'RGBA'); cover = nd.binary_dilation(hat, iterations=1)   # the face stays under the brim too
     if flag == 'O': a = np.array(layer); a[..., 3][~skin] = 0; layer = Image.fromarray(a, 'RGBA')
     img.alpha_composite(layer); hair = np.array(layer)[..., 3] > 40
     if arms is not None:
