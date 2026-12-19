@@ -115,10 +115,10 @@ function runFrame(now) {
     g.fillText(o.i ? RUN_ITEMS[o.i][0] : RUN_OBS[o.o][0], x, y - (o.h || 0) * .55 * lw * s - bob);
   }
   // the runner, from behind
-  const px = X(R.lx, 0), py = Y(0) - 8, k = Math.min(H * .25, lw * 1.25) / CH_ATLAS.h;
+  const px = X(R.lx, 0), py = Y(0) - 8, k = Math.min(H * .25, lw * 1.25) / CH_REF;
   g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(px, py, 46 * (1 - jh * .2), 12, 0, 0, 7); g.fill();
   if (chImg) drawCharTo(g, { of: 'beggar', g: me.gender, lk: me.look || {} }, px, py - jh * 70, k, 'back', R.crashed ? 0 : Math.floor(R.dist / 1.4) % 4);
-  if (R.crashed) { g.font = '64px serif'; g.textAlign = 'center'; g.fillText('💫', px, py - CH_ATLAS.h * k - 10); }
+  if (R.crashed) { g.font = '64px serif'; g.textAlign = 'center'; g.fillText('💫', px, py - CH_REF * k - 10); }
   for (const p of R.pops) { const u = (now - p.t) / 700; if (u > 1) continue; g.globalAlpha = 1 - u; g.font = `800 24px 'Kodchasan',sans-serif`; g.fillStyle = '#ffd34d'; g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeText(p.txt, px + 50, py - 200 - u * 50); g.fillText(p.txt, px + 50, py - 200 - u * 50); g.globalAlpha = 1; }
   R.pops = R.pops.filter(p => now - p.t < 700);
   g.restore();

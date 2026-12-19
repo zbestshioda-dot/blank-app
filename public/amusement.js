@@ -95,7 +95,7 @@ function rideNpc(k, i) {
 }
 const RIDE_NPC_ON = { carousel: [1, 3, 4], ferris: [0, 2, 5, 7], coaster: [1, 2, 4], pool: [2, 6, 8] };
 function drawRideNpc(s, i, X, Y, t) {
-  const q = seatPos(s, i, t / 1000), n = rideNpc(s.k, i), k = TS * 1.55 / CH_ATLAS.h, H = CH_ATLAS.h * k;
+  const q = seatPos(s, i, t / 1000), n = rideNpc(s.k, i), k = TS * 1.55 / CH_REF, H = CH_REF * k;
   const px = q.x * TS + X, py = (q.y - q.lift) * TS + Y;
   if (s.k !== 'pool') drawSeatProp(s.k, px, py + (s.k === 'carousel' ? 0 : TS * .1), s.k === 'coaster' ? '#ffd45e' : RIDE_COL[i % RIDE_COL.length], q);
   ctx.save();

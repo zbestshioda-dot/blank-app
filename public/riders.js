@@ -20,8 +20,8 @@ function rbOpen(st) {
     <div class="rbBottom"><div class="rbText" id="rbText"></div><div class="rbMenu hidden" id="rbMenu"></div></div>`;
   w.classList.remove('hidden'); closePanel();
   whenChars(() => {
-    const f = $('#rbFoeCv').getContext('2d'); f.clearRect(0, 0, 180, 150); drawCharTo(f, { of: 'rider', dye: 'orange', g: 'm', lk: { hair: 'black' } }, 90, 140, 130 / CH_ATLAS.h, 'front', 0);
-    const m = $('#rbMeCv').getContext('2d'); m.clearRect(0, 0, 200, 170); drawCharTo(m, { of: 'rider', g: me.gender, lk: me.look || {} }, 100, 165, 160 / CH_ATLAS.h, 'back', 0);
+    const f = $('#rbFoeCv').getContext('2d'); f.clearRect(0, 0, 180, 150); drawCharTo(f, { of: 'rider', dye: 'orange', g: 'm', lk: { hair: 'black' } }, 90, 140, 130 / CH_REF, 'front', 0);
+    const m = $('#rbMeCv').getContext('2d'); m.clearRect(0, 0, 200, 170); drawCharTo(m, { of: 'rider', g: me.gender, lk: me.look || {} }, 100, 165, 160 / CH_REF, 'back', 0);
   });
   rbBars(); FX.play('notice');
   rbSay([`${st.foe.name} ต้องการแย่งลูกค้า (${st.cust})!`, `ไปเลย ${st.me.name}!`], () => rbMenu());

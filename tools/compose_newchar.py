@@ -72,6 +72,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     body = BODY[s2].astype(int); diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
     cover = (diff > (45 if flag == 'K' else 90)) & m; cover[y1 + (y1 - y0) // 4:] = False; cover = nd.binary_dilation(nd.binary_opening(cover, iterations=2), iterations=2)
     bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; skin = bfg & ~cover; skin[y1:] = False
+  global LAST; hl_ = face_ = None
   if flag not in ('M', 'O') and style:   # (O = hood: no hair at all)
     cell, (hx, hy, hwc) = H['cell'], H['head']; vi = H['views'].index(view); k2 = hw / hwc
     dx, dy, sc = FIT['hair'][style][view]; sz = round(cell * k2 * sc)
@@ -99,7 +100,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
         lb, n = nd.label(a[..., 3] > 0); sz_ = nd.sum(a[..., 3] > 0, lb, range(1, n + 1)); a[..., 3][np.isin(lb, 1 + np.where(sz_ < 60)[0])] = 0   # (stray strand bits beside the hat)
         layer = Image.fromarray(a, 'RGBA'); cover = nd.binary_dilation(hat, iterations=1)   # the face stays under the brim too
     if flag == 'O': a = np.array(layer); a[..., 3][~skin] = 0; layer = Image.fromarray(a, 'RGBA')
-    img.alpha_composite(layer); hair = np.array(layer)[..., 3] > 40
+    img.alpha_composite(layer); hair = np.array(layer)[..., 3] > 40; hl_ = layer
     if arms is not None:
       a = np.array(img); top = Image.fromarray(np.dstack([a[..., :3], np.where(arms, a[..., 3], 0).astype(np.uint8)]), 'RGBA'); img.alpha_composite(top)
   if hlayer is not None:
@@ -118,8 +119,10 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
       f = Image.fromarray(fa, 'RGBA')
     if cover is not None:
       fl = Image.new('RGBA', img.size); fl.alpha_composite(f, (px, py)); a = np.array(fl); a[..., 3][cover] = 0; f = Image.fromarray(a, 'RGBA'); px = py = 0
+    fl_ = Image.new('RGBA', img.size); fl_.alpha_composite(f, (px, py)); face_ = np.array(fl_)[..., 3] > 60
     img.alpha_composite(f, (px, py))
   if glass is not None: img.alpha_composite(glass)
+  LAST = {'box': img.getbbox(), 'cx': cx, 'hair': hl_, 'face': face_, 'full': img}   # (tools/build_newchar.py: feet anchor + which pixels are visible hair)
   return img.crop(img.getbbox())
 if __name__ == '__main__':
   oid, flag, out = sys.argv[1], sys.argv[2], sys.argv[3]; oim, ofg = load(oid)

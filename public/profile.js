@@ -89,7 +89,7 @@ function paintPayPrev(c, t) {
   const g = c.getContext('2d'), z = 1.35; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(d * z, 0, 0, d * z, 0, 0);
   const mp = P.get(myId) || {}, kind = c.dataset.pp, angel = kind !== 'title'; W /= z; Hh /= z;
   const p = { id: -77, name: me.name, c: mp.c, g: me.gender, lk: me.look || {}, of: angel ? 'angel' : mp.of, title: kind !== 'angel' ? (G.payTitle?.title || 'ผู้สนับสนุนเมือง') : '', tr: 8 };
-  const H = Hh * .56, k = H / CH_ATLAS.h, px = W / 2, py = Hh * .95, gold = p.g === 'f' ? 'fairy' : 'angel', nm = NAME_MODE;
+  const H = Hh * .56, k = H / CH_REF, px = W / 2, py = Hh * .95, gold = p.g === 'f' ? 'fairy' : 'angel', nm = NAME_MODE;
   ctx = g; NAME_MODE = 'all';
   try {
     if (angel) drawAura(px, py, H, t, false, gold);

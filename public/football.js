@@ -60,7 +60,7 @@ function fbSpr(name, x, y, X, Y, sc = 1) {
 }
 const FB_KEEPER = [{ g: 'm', of: '', lk: { hair: 'black', shirt: '#2f6fd6', pants: '#1d2b44' }, dz: [] }, { g: 'm', of: '', lk: { hair: 'brown', shirt: '#e0559a', pants: '#3a1d33' }, dz: [] }];
 function drawFb(e, X, Y, t) {
-  if (e.k === 'keeper') { const k = TS * 1.55 / CH_ATLAS.h, px = e.x * TS + X, py = (e.y + .3) * TS + Y; drawCharTo(ctx, FB_KEEPER[e.sd], px, py, k, 'side', Math.floor(t / 160) % 4, !!e.sd); ctx.font = `${Math.round(TS * .34)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🧤', px, py - TS * 1.6); return; }
+  if (e.k === 'keeper') { const k = TS * 1.55 / CH_REF, px = e.x * TS + X, py = (e.y + .3) * TS + Y; drawCharTo(ctx, FB_KEEPER[e.sd], px, py, k, 'side', Math.floor(t / 160) % 4, !!e.sd); ctx.font = `${Math.round(TS * .34)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🧤', px, py - TS * 1.6); return; }
   if (e.k === 'deco') {
     const r = fbSpr(e.s, e.x, e.y, X, Y); if (!r || e.s !== 'score') return;
     const sc = FBALL?.sc || [0, 0], cx = r.px + r.w / 2, cy = r.py + r.h * .32;

@@ -179,7 +179,7 @@ function queueDream99(down) {
       g.fillStyle = '#305259'; g.fillRect(45, 245, 222, 19);
       g.fillStyle = '#efce87'; g.font = 'bold 16px monospace'; g.fillText('13', 226, 156);
       g.translate(160, 278); g.rotate(-.12);
-      drawCharTo(g, { ...player, pose: 'bed', face: 'sleepy', faceT: Infinity }, 0, 0, 275 / CH_ATLAS.h, 'front', 0, false, true);
+      drawCharTo(g, { ...player, pose: 'bed', face: 'sleepy', faceT: Infinity }, 0, 0, 275 / CH_REF, 'front', 0, false, true);
     }
     voice99(d);
   }, Math.max(0, down.until - Date.now() - clockOff - 2000));
@@ -872,7 +872,7 @@ function drawShow(c) {
   if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
   const meta = d.pet && PET_AT.pets[d.pet];
   if (meta) { const C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row), k = Math.min(H * .34 / bh, W * .2 / bw); g.imageSmoothingEnabled = true; petDraw(g, bx, meta.row * C + by, bw, bh, W * .74 - bw * k / 2, H - 6 - bh * k, bw * k, bh * k); }
-  drawCharTo(g, { g: d.g, lk: d.lk || {}, of: d.of || '' }, sp || meta ? W * .42 : W / 2, H - 6, H * .78 / CH_ATLAS.h, 'front', 0);
+  drawCharTo(g, { g: d.g, lk: d.lk || {}, of: d.of || '' }, sp || meta ? W * .42 : W / 2, H - 6, H * .78 / CH_REF, 'front', 0);
 }
 // 🖼️ showcase backdrops (free): sky over a floor, picked in ✏️ แก้ไขหน้าโชว์
 const SHOW_BG = [['ท้องฟ้า', '#cfe8f7', '#eaf5dc', '#c9b48a'], ['สวนดอกไม้', '#ffe0ef', '#fff4f9', '#7fc27a'], ['ทะเล', '#7fd3ff', '#d8f4ff', '#f2dc9b'], ['หิมะ', '#b9d3ef', '#eef5ff', '#ffffff'],
@@ -996,7 +996,7 @@ async function shareCard(o) {
   if (sp && atlasImg) { const k = Math.min(760 / sp[2], 440 / sp[3]); g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], 540 - sp[2] * k / 2, 540 - sp[3] * k / 2, sp[2] * k, sp[3] * k); }
   else {
     g.font = '300px serif'; g.globalAlpha = .9; g.fillText(T.em, 700, 640); g.globalAlpha = 1;
-    const p = P.get(myId); if (p && CH_ATLAS?.h) try { g.imageSmoothingEnabled = false; drawCharTo(g, p, 420, 800, 430 / CH_ATLAS.h, 'front', 0); } catch { }
+    const p = P.get(myId); if (p && CH_ATLAS?.h) try { g.imageSmoothingEnabled = false; drawCharTo(g, p, 420, 800, 430 / CH_REF, 'front', 0); } catch { }
   }
   if (o.k === 'profile' && me?.aura) {
     const au = (me.auraDefs || []).find(x => x.id === me.aura);

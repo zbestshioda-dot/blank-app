@@ -116,7 +116,7 @@ function dialog(opts) {
   d.classList.remove('hasCh');
   d.classList.remove('hidden'); document.body.classList.add('dlgOn');
   const c = d.querySelector('[data-dlg]');
-  if (c) whenChars(() => { const n = STAFF.find(x => x.id === c.dataset.dlg) || (c.dataset.dlg === 'misnpc' ? MISNPC : null) || P.get(+c.dataset.dlg); if (!n) return; const g = c.getContext('2d'); g.clearRect(0, 0, 84, 84); drawCharTo(g, n, 42, 150, 150 / CH_ATLAS.h, 'front', 0); });
+  if (c) whenChars(() => { const n = STAFF.find(x => x.id === c.dataset.dlg) || (c.dataset.dlg === 'misnpc' ? MISNPC : null) || P.get(+c.dataset.dlg); if (!n) return; const g = c.getContext('2d'); g.clearRect(0, 0, 84, 84); drawCharTo(g, n, 42, 150, 150 / CH_REF, 'front', 0); });
   dlgRender();
 }
 // 👽 the admin's secret room: the green alien admin (and pet) leaves the desk and walks up to you, then talks (client only)

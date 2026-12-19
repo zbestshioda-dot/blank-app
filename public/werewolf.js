@@ -630,7 +630,7 @@ function drawPlayer(p, X, Y, t) {
   p.walk = (p.walk || 0) + (moving ? (p.id === myId && running ? .34 : .2) * FDT * 60 : 0);
   const frame = moving ? Math.floor(p.walk / 1.4) % 4 : 0, bob = 0;   // the step frames already move; an extra bounce made the sprite shake
   const view = dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side';
-  const k = TS * 1.55 / CH_ATLAS.h * (p.small || 1), H = CH_ATLAS.h * k;
+  const k = TS * 1.55 / CH_REF * (p.small || 1), H = CH_REF * k;
   let px = px0, py = py0;
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;

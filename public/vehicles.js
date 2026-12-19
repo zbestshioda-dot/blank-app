@@ -217,14 +217,17 @@ function isSkin(r, g, b) {
   const s = (mx - mn) / mx; if (s < .45 || s > .76) return false;
   const h = 60 * (g - b) / (mx - mn); return h >= 12 && h <= 32;     // the sprites' orange-tan skin (some job sheets, e.g. fisher, paint it up to 30°: ≤28 left their faces patchy); hair, shoes, khaki and straw fall outside
 }
-function skinFix(fr, tone) {
+const SKIN_NEW = [248, 208, 176];
+function isSkinNew(r, g, b) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx < 150 || r !== mx) return false; const s = (mx - mn) / mx; if (s < .12 || s > .45) return false; const h = 60 * (g - b) / (mx - mn); return h > 10 && h < 36; }
+function skinFix(fr, tone, nw) {
   const T = SKIN_COL[tone]; if (!T || !fr) return fr;
   let m = skinMemo.get(fr); if (!m) skinMemo.set(fr, m = {}); if (m[tone]) return m[tone];
+  const REF = nw ? SKIN_NEW : SKIN_REF, ok = nw ? isSkinNew : isSkin;   // the new body (tools/build_newchar.py) has its own paler skin
   const c = document.createElement('canvas'); c.width = fr.width; c.height = fr.height;
   const t = c.getContext('2d', { willReadFrequently: true }); t.drawImage(fr, 0, 0);
-  const im = t.getImageData(0, 0, c.width, c.height), d = im.data, L0 = SKIN_REF[0] * .3 + SKIN_REF[1] * .55 + SKIN_REF[2] * .15;
+  const im = t.getImageData(0, 0, c.width, c.height), d = im.data, L0 = REF[0] * .3 + REF[1] * .55 + REF[2] * .15;
   for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] < 40 || !isSkin(d[i], d[i + 1], d[i + 2])) continue;
+    if (d[i + 3] < 40 || !ok(d[i], d[i + 1], d[i + 2])) continue;
     const k = (d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15) / L0;
     d[i] = Math.min(255, T[0] * k); d[i + 1] = Math.min(255, T[1] * k); d[i + 2] = Math.min(255, T[2] * k);
   }
@@ -250,7 +253,7 @@ function exprOf(p) {
 }
 const faceMemo = new WeakMap();
 function faceFind(fr) {   // where the eyes are on this frame (null: none found, e.g. a mask or a helmet)
-  const X0 = 44, Y0 = 26, w = 40, h = 28, c = fr.getContext ? fr.getContext('2d', { willReadFrequently: true }) : null; if (!c) return null;
+  const X0 = 44, Y0 = 50, w = 40, h = 28, c = fr.getContext ? fr.getContext('2d', { willReadFrequently: true }) : null; if (!c) return null;
   const d = c.getImageData(X0, Y0, w, h).data, px = (x, y) => (y * w + x) * 4;
   // the skin: the commonest warm colour on the face
   const cnt = new Map(); let skin = null, best = 0;
@@ -349,9 +352,10 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   if (outfit && !chSrc(outfit + WF)) return drawCharTo(g, { ...p, of: '', dye: 0 }, fx, fy, k, view, step, faceLeft, seat0);   // outfit sheet still loading: plain clothes for a moment
   const fem = p.g === 'f' && sheet && outfit === sheet + ':' && sheet === sheet0 && FEM_HEAD[sheet] && CH_ATLAS.rows['f:down0'] !== undefined;
   const fr0 = fem && !slF ? femOutfitFrame(sheet, WF, lk) : charFrame(outfit + WF, lk);
-  const fr1 = !fem && outfit && outfit !== 'f:' ? hairFix(fr0, outfit, WF, p.g, lk) : fr0;   // outfit sheets with the hair painted in: dye it
-  const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' ? skinFix(fr1, lk.skin) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
-  const frx = view === 'front' && EXPR && !sitF && !slF ? faceFrame(fr, exprOf(p)) : fr;   // 😊 the face's expression (front view only)
+  const nw = !!outfit && CH_ATLAS.nwS?.has(outfit.slice(0, -1));   // the new body: own grey hair layer, own skin and face
+  const fr1 = !fem && !nw && outfit && outfit !== 'f:' ? hairFix(fr0, outfit, WF, p.g, lk) : fr0;   // outfit sheets with the hair painted in: dye it
+  const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' ? skinFix(fr1, lk.skin, nw) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
+  const frx = view === 'front' && EXPR && !sitF && !slF && !nw ? faceFrame(fr, exprOf(p)) : fr;   // 😊 the face's expression (front view only)
   g.save(); g.translate(fx, fy); if (view === 'side' && !faceLeft) g.scale(-1, 1);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (seated) {

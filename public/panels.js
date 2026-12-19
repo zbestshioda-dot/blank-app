@@ -83,12 +83,12 @@ function drawTryX(g, W, H, step) {
     const v = G.shop.vehicles[TRYX.car], sp = vehSpr(TRYX.car, 'side'); if (!v || !sp) return;
     const T = Math.min(56, (W - 30) / (sp[2] / atlas.tile * (VEH_SCALE[TRYX.car] || 1)), (H - 70) / (sp[3] / atlas.tile * (VEH_SCALE[TRYX.car] || 1)));
     const oc = ctx, ot = TS; ctx = g; TS = T; VEH_HUE = TRYX.hue || 0;
-    try { drawRide({ ...me0, veh: TRYX.car }, v, W / 2, H - 22 + (v.kind === 'heli' ? T * 1.2 : 0), T * 1.55 / CH_ATLAS.h, 'side', 'left'); } finally { ctx = oc; TS = ot; VEH_HUE = 0; }
+    try { drawRide({ ...me0, veh: TRYX.car }, v, W / 2, H - 22 + (v.kind === 'heli' ? T * 1.2 : 0), T * 1.55 / CH_REF, 'side', 'left'); } finally { ctx = oc; TS = ot; VEH_HUE = 0; }
   } else if (TRYX.furn) {
     const sp = atlas?.sprites?.[furnSpr(TRYX.furn)]; if (!sp) return;
     const wT = sp[2] / atlas.tile, hT = sp[3] / atlas.tile, T = Math.min(48, (W - 80) / wT, (H - 30) / Math.max(hT, 1.7)), fw = wT * T, fh = hT * T, fx = W - 14 - fw;
     g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], fx, H - 20 - fh, fw, fh);
-    drawCharTo(g, me0, Math.min(fx - 22, W * .3), H - 20, T * 1.55 / CH_ATLAS.h, 'front', 0);
+    drawCharTo(g, me0, Math.min(fx - 22, W * .3), H - 20, T * 1.55 / CH_REF, 'front', 0);
   }
 }
 // 👗 the shop sheet covers the in-world character, so show a floating live preview of my own character wearing the outfit being tried on
@@ -111,7 +111,7 @@ function tryPrev() {
     if (!chImg || !CH_ATLAS) return;
     const step = Math.floor(t / 150) % 4, bob = Math.abs(Math.sin(t / 150 * Math.PI / 2)) * 1.5;
     if (TRYX) { if (atlasImg) drawTryX(g, W, H, step); return; }
-    drawCharTo(g, { g: me.gender, lk: me.look || {}, of: TRYON.of }, W / 2, H - 22 - bob, 165 / CH_ATLAS.h, 'front', step);
+    drawCharTo(g, { g: me.gender, lk: me.look || {}, of: TRYON.of }, W / 2, H - 22 - bob, 165 / CH_REF, 'front', step);
   })(performance.now());
 }
 // phones: when the keyboard closes the browser can leave the whole page pushed up; put it back
@@ -310,7 +310,7 @@ const DETX = new Set();   // 🕵️ suspects crossed out on the case board (thi
 const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas (data-of = outfit id, data-og = gender)
     const sh = OUTFIT_SHEET[c.dataset.of], fs = sh && (c.dataset.og || me.gender) === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
     if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }   // its outfit sheet is still loading: draw it once it is there
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_REF, 'front', 0);
   });
 function stallPreview(root) {
   const item = root.querySelector('#stItem'), qty = root.querySelector('#stQty');
@@ -454,11 +454,11 @@ function bindPanel(root) {
   const chunked = (els, fn) => { let i = 0; const run = () => { if (!els[0]?.isConnected) return; const end = i ? i + 6 : 8; for (; i < els.length && i < end; i++) fn(els[i]); if (i < els.length) requestAnimationFrame(run); }; if (els.length) whenChars(run); };
   chunked([...root.querySelectorAll('[data-staff]')], c => {
     const n = STAFF.find(x => x.id === c.dataset.staff) || STAFF.find(x => x.career === c.dataset.staff); if (!n) return;
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, n, 24, 98, 100 / CH_ATLAS.h, 'front', 0);
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, n, 24, 98, 100 / CH_REF, 'front', 0);
   });
   chunked([...root.querySelectorAll('[data-look]')], c => {
     const [cat, id] = c.dataset.look.split(':'), lk = { ...(me.look || {}), [cat]: id }, g = c.getContext('2d');
-    drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
+    drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0);
   });
   bindSpr(root);
   root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
@@ -470,7 +470,7 @@ function bindPanel(root) {
     let p; try { p = JSON.parse(c.dataset.rkch); } catch { return; }
     const sh = OUTFIT_SHEET[p.of], fs = sh && p.g === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
     if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: p.g, lk: p.lk || {}, of: p.of }, 36, 92, 86 / CH_ATLAS.h, 'front', 0);
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: p.g, lk: p.lk || {}, of: p.of }, 36, 92, 86 / CH_REF, 'front', 0);
   }));
   root.querySelectorAll('[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
   root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character

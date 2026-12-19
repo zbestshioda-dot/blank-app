@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Put the new character (tools/art_src/newchar/<id>.jpg + hair + face, see compose_newchar.py) into the game's
+per-outfit sheets public/assets/pchar/<sheet>.webp, in the same layout as the old ones (8 walk frames, 5 layer columns:
+base, shirt, pants, hair (grey, tinted per player), dye mask), so the drawing code stays the same.
+The cell grows from 126x96 to 126x120 (new hats, ears and buns are taller): old sheets get 24 empty rows on top of each
+frame once (index.json h 96 -> 120); the game scales characters by CH_REF (96), so nothing changes size on screen.
+Outfits not drawn yet keep their old sheets. Run AFTER tools/split_pchar.py (which writes the old 96-high sheets).
+Usage: python3 tools/build_newchar.py [id ...]   (no ids: every outfit below)"""
+import sys, json, os
+import numpy as np
+from PIL import Image
+ARGS = sys.argv[1:]; sys.argv = ['x', 'x', 'x', 'x']
+exec(open('tools/compose_newchar.py').read().split("if __name__")[0])
+OUT = os.environ.get('PCHAR_OUT', 'public/assets/pchar'); W, HH, DY = 126, 120, 24; S = .235; FEET = (63.0, 118.83)
+ROWS = [('down0', 1, 'front'), ('down1', 0, 'front'), ('down2', 2, 'front'), ('up0', 4, 'back'), ('up1', 3, 'back'), ('left0', 7, 'side'), ('left1', 6, 'side'), ('left2', 8, 'side')]
+STYLE = {'m': 'm_spiky', 'f': 'f_bob'}
+# head flag per art sheet: - bald (hair + face added) · H hat (hair under it) · X hat taken off · G small headwear over hair/face
+# K mask over the mouth · O hood (face, no hair) · M covers the whole head
+FLAG = dict(admin='M', bball='X', bear='M', capyhood='O', cathood='O', catsuit='O', chicken='O', dino='O', duckhood='O', fbunny='O', foxhood='O',
+  fphasin='G', froghood='O', hiphop='X', kitsune='G', martial='G', panda='O', penghood='O', photog='X', pigpj='O', raincoat='O', santa='H',
+  scrubs='K', skater='X', surf='G', swim='G', thief='O', winter='X', police='H', captain='H')
+# game sheet -> (art sheet, hair style); men's sheet <id>, women's f<id>
+ART = 'autumnkim barista bball bear beggar bus99 captain capyhood cathood catsuit chef chicken chinese coat denim detective dino doctor duckhood explorer farmer fireman fisher flightatt foxhood froghood gala hanbok harajuku hiphop hoodie idol kitsune kstreet lanna loykrathong lukthung martial mchef merchant muaythai office pajama panda passdec penghood photog pigpj pilot police racer raincoat rider rockstar sakurasam santa scout scrubs skater songkran student surf swim tanktop thai thairoyal thief tigerpj tracksuit tuxedo wedding winter admin'.split()
+FEM_ART = {'wedding': 'bride', 'chinese': 'qipao', 'student': 'student_f', 'hanbok': 'fhanbok'}   # women's own drawing
+SHEETS = {}
+for a in ART: SHEETS[a] = (a, 'm'); SHEETS['f' + a] = (FEM_ART.get(a, a), 'f')
+for a in ('fbunny', 'fchakri', 'fphasin'): SHEETS[a] = (a, 'f')   # women-only outfits
+
+def skin_mask(a):   # the new body's pale peach skin (248,208,176 and its shading)
+  r, g, b = [a[..., i].astype(float) for i in range(3)]; mx = np.maximum(np.maximum(r, g), b); mn = np.minimum(np.minimum(r, g), b)
+  s = (mx - mn) / np.maximum(mx, 1); h = 60 * (g - b) / np.maximum(mx - mn, 1)
+  return (r == mx) & (mx > 150) & (s > .12) & (s < .45) & (h > 10) & (h < 36)
+
+def frame(oim, ofg, i, view, style, flag):
+  compose(oim, ofg, i, view, style, 0, flag); L = LAST; full = np.array(L['full']); box = L['box']
+  hair = np.zeros(full.shape[:2], float)
+  if L['hair'] is not None:   # hair pixels still showing in the finished frame (not under the hat, face or arms)
+    hl = np.array(L['hair']).astype(int); hair = ((hl[..., 3] > 40) & (np.abs(full[..., :3].astype(int) - hl[..., :3]).sum(-1) < 24)).astype(float)
+  fm = L.get('face'); face = fm if fm is not None else np.zeros(hair.shape, bool)
+  sc = S; x0, y0, x1, y1 = box; sw, sh = round((x1 - x0) * sc), round((y1 - y0) * sc)
+  def rs(arr, mode):
+    return np.array(Image.fromarray(arr).crop(box).resize((sw, sh), mode))
+  img = rs(full, Image.LANCZOS); hm = rs((hair * 255).astype(np.uint8), Image.BILINEAR).astype(float) / 255; fcm = rs((face * 255).astype(np.uint8), Image.BILINEAR) > 60
+  ox = round(FEET[0] - (L['cx'] - x0) * sc); oy = round(FEET[1] - sh + .4)
+  cell = np.zeros((HH, W * 5, 4), np.uint8)
+  def put(col, arr):
+    ys, xs = max(0, -oy), max(0, -ox); ye, xe = min(sh, HH - oy), min(sw, W - ox)
+    cell[oy + ys:oy + ye, col * W + ox + xs:col * W + ox + xe] = arr[ys:ye, xs:xe]
+  put(0, img)
+  lum = img[..., 0] * .3 + img[..., 1] * .59 + img[..., 2] * .11; hv = hm > .05
+  if hv.any():   # grey hair layer: brightness kept, scaled to the old layers' level (mean ~195) so the tints match
+    k = 195 / max(1, lum[hv & (hm > .5)].mean() if (hv & (hm > .5)).any() else lum[hv].mean()); g = np.clip(lum * k, 0, 255).astype(np.uint8)
+    hl = np.dstack([g, g, g, (hm * img[..., 3]).astype(np.uint8)]); hl[..., 3][~hv] = 0; put(3, hl)
+  dye = (img[..., 3] > 40) & (hm < .3) & ~fcm & ~skin_mask(img)
+  dm = np.zeros(img.shape, np.uint8); dm[dye] = 255; put(4, dm)
+  return cell
+
+def build(sheet):
+  art, g = SHEETS[sheet]; oim, ofg = load(art); fl = FLAG.get(art, '-'); st = STYLE[g]
+  out = np.concatenate([frame(oim, ofg, i, v, st, fl) for _, i, v in ROWS])
+  Image.fromarray(out, 'RGBA').save(f'{OUT}/{sheet}.webp', 'WEBP', lossless=True, method=6)
+
+def main():
+  J = json.load(open(f'{OUT}/index.json'))
+  if J['h'] == 96:   # old sheets: 24 empty rows above each frame, once
+    for fn in sorted(os.listdir(OUT)):
+      if not fn.endswith('.webp'): continue
+      im = Image.open(f'{OUT}/{fn}').convert('RGBA'); n = im.size[1] // 96; o = Image.new('RGBA', (im.size[0], n * HH))
+      for r in range(n): o.paste(im.crop((0, r * 96, im.size[0], r * 96 + 96)), (0, r * HH + DY))
+      o.save(f'{OUT}/{fn}', 'WEBP', lossless=True, method=6)
+    J['h'] = HH; J['feet'] = [J['feet'][0], J['feet'][1] + DY]
+  todo = ARGS or list(SHEETS)
+  for s in todo: build(s); print(s, flush=True)
+  J['at'] = {k: v for k, v in J['at'].items() if v[0] not in todo}
+  for s in todo:
+    for r, (n, _, _) in enumerate(ROWS): J['at'][f'{s}:{n}'] = [s, r]
+  J['nw'] = sorted(set(J.get('nw', [])) | set(todo))   # sheets of the new body (pale skin, own faces)
+  json.dump(J, open(f'{OUT}/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+
+if __name__ == '__main__': main()
