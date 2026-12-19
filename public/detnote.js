@@ -37,7 +37,7 @@ FN._sniff = () => {
 FN._detacc = () => { const q = me.case?.sus[DETN.s], e = DETN.e; if (!q) return;
   popup(`⚖️ ชี้ตัว <b>${esc(q.name)}</b> เป็นคนร้าย?<br><small>ผิด = คนร้ายหนี</small>`, [['⚖️ ปิดคดี', 'warn', () => { DETX.clear(); closePanel(); send({ t: 'det', op: 'accuse', i: DETN.s, e }); DETN.s = DETN.e = -1; DETN.tab = 0; }], ['ยังก่อน', 'good', () => { }]], 15000); };
 // glowing pawprints from you toward the nearest unfound clue, for 4 seconds
-function drawSniff(X, Y) {
+function drawDetSniff(X, Y) {
   const t = Date.now(); if (SNIFF.until < t || !me?.case || drawArea?.id !== 'town') return;
   const dx = SNIFF.x - me.x, dy = SNIFF.y - me.y, d = Math.hypot(dx, dy); if (d < .6) return;
   const ux = dx / d, uy = dy / d, n = Math.min(9, Math.floor(d / .8)), a = Math.min(1, (SNIFF.until - t) / 600);

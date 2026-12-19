@@ -234,7 +234,7 @@ function draw(t) {
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) { drawYardLocks(A, X, Y, t); drawDigCell(X, Y, t); }
-  drawBoardMark(X, Y, t); drawHarvestFx(X, Y); drawSniff(X, Y);
+  drawBoardMark(X, Y, t); drawHarvestFx(X, Y); drawDetSniff(X, Y);
   if (!dlgQ) for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) drawBuildingSign(b, X, Y);   // 💬 talking: place signs step aside
   if (A?.id === 'town' && G.ranch && vis(G.ranch.gate[0] + 1.5, G.ranch.y1, 6)) { const R = G.ranch; sign(`🐄 ฟาร์มปศุสัตว์ · ${ranchOpen() ? 'ประตูเปิด' : 'ประตูปิด'}`, (R.gate[0] + 1.5) * TS + X, (R.y1 - .9) * TS + Y, { size: TS * .3, bg: 'rgba(110,70,35,.92)', border: '#e8c58a88' }); for (const b of R.barns) sign(`${b.icon} ${b.label}`, b.x * TS + X, (R.y0 + .2) * TS + Y, { size: TS * .26, bg: 'rgba(150,50,40,.9)', border: '#ffd9a088' }); }
   for (const s of G.stations) {
@@ -259,7 +259,7 @@ function draw(t) {
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
   drawSirens(X, Y);
   FX.draw(ctx, X, Y, TS); drawFw(X, Y);
-  drawGuide(X, Y, t); drawSniff(X, Y); cropTags();
+  drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags();
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
     const m = P.get(myId);
     ctx.save(); ctx.setLineDash([TS * .14, TS * .14]); ctx.lineDashOffset = townMotion.matches ? 0 : -t / 40; ctx.lineWidth = Math.max(3, TS * .08); ctx.lineCap = 'round';
