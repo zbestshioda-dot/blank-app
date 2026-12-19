@@ -160,7 +160,9 @@ function openMap(mapId, keepScroll) {
     const hit = visPl.map(pl => [pl, Math.hypot(pl.x - x, pl.y - y)]).sort((a, b) => a[1] - b[1])[0];
     if (hit && hit[1] < r * 2.6) return goMapKey(hit[0].key);
     const inB = visPl.find(pl => pl.box && x >= pl.box[0] && x <= pl.box[0] + pl.box[2] && y >= pl.box[1] && y <= pl.box[1] + pl.box[3]);   // a tap anywhere on a building (its name tag on the picture) opens it
-    if (inB) goMapKey(inB.key);
+    if (inB) return goMapKey(inB.key);
+    if (hit && hit[1] < r * 6) return goMapKey(hit[0].key);   // 🐞 bug report 19 Dec: a tap on the map picture went nowhere → the nearest place a bit further off,
+    if (mapMode !== 'npc') { closeMap(); setGuide({ x: +(A.x + x / k).toFixed(2), y: +(A.y + y / k).toFixed(2), area: A.id, label: 'จุดที่แตะบนแผนที่' }, false, true); }   // else walk to the spot itself
   };
 }
 function closeMap() { $('#mapView').classList.add('hidden'); }

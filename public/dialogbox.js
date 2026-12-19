@@ -173,8 +173,8 @@ function dlgRender() {
         else choice.fn();
         FX.play('click');
       };
-      // Touch browsers may cancel a click if the scrollable choice list moves slightly.
-      if (choice.fn === dialogClose) {
+      // Touch browsers may cancel a click if the scrollable choice list moves slightly (🐞 bug report 19 Dec: quest answers 'hard to tap' → every choice, not only bye).
+      {
         let start;
         b.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : null; };
         b.ontouchcancel = () => { start = null; };
