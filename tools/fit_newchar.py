@@ -97,4 +97,6 @@ if __name__ == '__main__':
         if k == 'face': fit[k][a] = [x + y for x, y in zip(fit[k][a], v)]
         else:
           for view, t in v.items(): fit[k][a][view] = [x + y for x, y in zip(fit[k][a][view], t)]
+    for st in fit['hair']:   # hair_scale: every hairstyle, every view, a bit bigger or smaller
+      for view in fit['hair'][st]: fit['hair'][st][view][2] = round(fit['hair'][st][view][2] * hj.get('hair_scale', 1), 3)
   json.dump(fit, open(f'{A}/fit.json', 'w')); print('ok')
