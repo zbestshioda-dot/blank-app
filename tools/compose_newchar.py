@@ -54,6 +54,11 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
       hb = Image.fromarray(hl, 'RGBA').resize((round(hl.shape[1] * sxx), round(hl.shape[0] * HAT_SCALE)), Image.LANCZOS)
       lay = Image.new('RGBA', img.size); lay.alpha_composite(hb, (round(ax - ax * sxx), round(by - by * HAT_SCALE - L))); return lay
     hlayer = place(); lifted = np.array(hlayer)[..., 3] > 100
+  halo = None
+  if flag == 'A':   # A = halo: cut it off the head, put it back floating above the hair
+    body = BODY[s2].astype(int); diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=3)
+    h_ = (diff > 45) & m; h_[y0 + (y1 - y0) // 6:] = False; h_ = nd.binary_dilation(nd.binary_opening(h_, iterations=1), iterations=1) & m
+    a = np.array(img); a[..., 3][~h_] = 0; halo = (Image.fromarray(a, 'RGBA'), h_); flag = 'X'
   if flag == 'X':   # hat taken off: put the bald body's head back where the hat was
     body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; lb, n = nd.label(bfg); bfg = np.isin(lb, 1 + np.where(nd.sum(bfg, lb, range(1, n + 1)) >= 400)[0])
     yy, xx = np.mgrid[:m.shape[0], :m.shape[1]]; pad = (x1 - x0) * .25
@@ -103,6 +108,11 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     img.alpha_composite(layer); hair = np.array(layer)[..., 3] > 40; hl_ = layer
     if arms is not None:
       a = np.array(img); top = Image.fromarray(np.dstack([a[..., :3], np.where(arms, a[..., 3], 0).astype(np.uint8)]), 'RGBA'); img.alpha_composite(top)
+  if halo is not None and halo[1].any():
+    hm = halo[1]; cols = hm.any(0); ys = np.where(hm.any(1))[0]; ia = np.array(img)[..., 3] > 40; ia[ys.max() + 1:] = ia[ys.max() + 1:]
+    top = np.where(ia[:, cols].any(1) & ~hm.any(1))[0]; top = top[top < y0 + (y1 - y0) // 2]
+    up = max(0, ys.max() - (top.min() if len(top) else ys.max()) + 3 + (y1 - y0) // 12)
+    lay = Image.new('RGBA', img.size); lay.alpha_composite(halo[0], (0, -up)); img.alpha_composite(lay)
   if hlayer is not None:
     img.alpha_composite(hlayer)
     if cover is None: cover = nd.binary_dilation(lifted, iterations=1)
