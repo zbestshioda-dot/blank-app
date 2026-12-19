@@ -15,13 +15,18 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
   k, s = big[i]; _, (x0, y0, x1, y1) = G['body'](k, s)
   s2 = (slice(max(0, s[0].start - P), s[0].stop), slice(s[1].start - P, s[1].stop + P)); oy, ox = s[0].start - s2[0].start, P
   x0 += ox; x1 += ox; y0 += oy; y1 += oy
+  arms = None
+  if i >= 9:   # raised hands: the hands widen the head box, so take the size from the same walk frame
+    _, (a0, b0, a1, b1) = G['body'](*big[i - 9]); hw, hh = a1 - a0, b1 - b0
+    bm = np.zeros((s2[0].stop - s2[0].start, s2[1].stop - s2[1].start), bool); bm[oy:oy + s[0].stop - s[0].start, ox:ox + s[1].stop - s[1].start] = nd.binary_fill_holes(G['lab'][s] == k)
+    xs = np.where(bm[y0:y0 + hh // 4].any(0))[0]; c0 = (xs[0] + xs[-1]) / 2; x0, x1, y1 = round(c0 - hw / 2), round(c0 + hw / 2), y0 + hh
+    yy, xx = np.mgrid[:bm.shape[0], :bm.shape[1]]   # arms = body pixels beside the head (drawn back over the hair)
+    arms = bm & (yy < y1 + hh // 3) & (((xx - c0) / (hw * .5)) ** 2 + ((yy - (y0 + y1) / 2) / (hh * .5)) ** 2 > 1.0)
   m = nd.binary_fill_holes(ofg[s2]); lb, n = nd.label(m); sz_ = nd.sum(m, lb, range(1, n + 1)); m = np.isin(lb, 1 + np.where(sz_ >= 400)[0]); img = Image.fromarray(np.dstack([oim[s2].astype(np.uint8), (m * 255).astype(np.uint8)]), 'RGBA')
   if flag == 'X':   # hat taken off: put the bald body's head back where the hat was
-    body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70
-    diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
-    hat = (diff > 90) & (m | bfg); hat[y1:] = False; hat = nd.binary_opening(hat, iterations=2)
-    lb, n = nd.label(hat); top = lb[y0 - 20:y0 + (y1 - y0) // 2, x0:x1]
-    keep = np.isin(lb, [v for v in np.unique(top) if v]); keep = nd.binary_dilation(keep, iterations=3) & (np.arange(hat.shape[0])[:, None] < y1)
+    body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; lb, n = nd.label(bfg); bfg = np.isin(lb, 1 + np.where(nd.sum(bfg, lb, range(1, n + 1)) >= 400)[0])
+    yy, xx = np.mgrid[:m.shape[0], :m.shape[1]]; pad = (x1 - x0) * .25
+    keep = (yy < y1) & (xx > x0 - pad) & (xx < x1 + pad)
     a = np.array(img); a[..., :3][keep] = body[keep].astype(np.uint8); a[..., 3][keep] = np.where(bfg[keep], 255, 0); img = Image.fromarray(a, 'RGBA')
     flag = ''
   hw, hh = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; kx, ky = hw / 48, hh / 48
@@ -41,6 +46,8 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
         yy = np.arange(hat.shape[0])[:, None]; hide = (yy <= bot[None, :]) | hat
         a = np.array(layer); a[..., 3][hide] = 0; layer = Image.fromarray(a, 'RGBA')
     img.alpha_composite(layer)
+    if arms is not None:
+      a = np.array(img); top = Image.fromarray(np.dstack([a[..., :3], np.where(arms, a[..., 3], 0).astype(np.uint8)]), 'RGBA'); img.alpha_composite(top)
   if flag != 'M' and view != 'back':
     dx, dy, sx, sy = FIT['face'][view]; w2, h2 = round(hw * sx), round(hh * sy)
     f = Image.open(f'{A}/face_{"side" if view == "side" else "front"}.webp').crop((fi * FC, 0, fi * FC + FC, FC)).resize((w2, h2), Image.LANCZOS)
