@@ -2857,7 +2857,8 @@ function aqAct(a, m) {
 const godSpeed = a => isAdmin(a) && a.god?.speed > 1 ? Math.min(5, a.god.speed) : 1;
 const hidden = a => isAdmin(a) && !!a.god?.invis;     // god mode: invisible to everyone else
 const riding = a => a.ride && (a.vehicles || []).includes(a.ride) && !a.pose && !a.down && D.areaAt(a.x, a.y)?.kind !== 'room' ? D.VEHICLES[a.ride] : null;
-const speedOf = a => BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * (riding(a)?.speed || 1) * wwSpeed(a) * (a.hgI != null ? HGC.slow : 1);   // (🏚️ slower in the dark haunted house)   // (🐺 werewolves are faster)   // riding a vehicle outdoors
+const coachSpd = a => COACH.on(a) ? 1.5 : 1;   // 🧭 starter coach: walk 1.5x so the long trips feel short
+const speedOf = a => BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * (riding(a)?.speed || 1) * wwSpeed(a) * (a.hgI != null ? HGC.slow : 1);   // (🏚️ slower in the dark haunted house)   // (🐺 werewolves are faster)   // riding a vehicle outdoors
 const runMul = a => a.run && a.energy > D.RUN.minEnergy ? D.RUN.mul : 1;
 const moveCap = a => Math.max(2.5, SPEED * speedOf(a) * D.RUN.mul * 1.35 * 4);   // up to ~4 s of walking can arrive in one burst (mobile networks stall)
 function accrue(a) {
@@ -3843,7 +3844,7 @@ function apply(a, career) {
   else a.jobChanges = [now() - 86400e3 + 1000];             // the very first job does not count against you
   if (a.career === 'rider' && career !== 'rider') riderBikeTake(a);
   if (a.career === 'police' && career !== 'police') policeCarTake(a);
-  standUp(a); a.career = career; a.cast = null; nbEv(a, 'job'); NBM.mark(a, 'job', now());
+  standUp(a); a.career = career; a.cast = null; nbEv(a, 'tool'); nbEv(a, 'job'); NBM.mark(a, 'job', now());
   if (career === 'rider') riderBikeGive(a);
   if (career === 'police') policeCarGive(a);
   markMe(a); sendRoster();
@@ -5444,7 +5445,7 @@ function act(a, m) {
       if (a.cast) return;
       if (riding(a)) return toast(a, 'ลงจากรถก่อนถึงจะตกปลาได้', '🎣', false);
       if (!spend(a, 8)) return;
-      const f1 = NBM.easyFish(a), bite = now() + (f1 ? rnd(2000, 3000) : rnd(2500, 7000) / Math.sqrt(rodOf(a).luck)), r = rodOf(a);   // 🌱 a newcomer's first fish bites fast and waits long
+      const f1 = NBM.easyFish(a) || COACH.on(a), bite = now() + (f1 ? rnd(2000, 3000) : rnd(2500, 7000) / Math.sqrt(rodOf(a).luck)), r = rodOf(a);   // 🌱 a newcomer's first fish bites fast and waits long
       if (f1) NBM.mark(a, 'cast', now());
       a.cast = { state: 'wait', ch: hourNow(), bite, win: Math.round((2200 + r.zone * 3000 + 30 * fishLv(a)) * (f1 ? 3 : 1)), st: s.id, pool: s.pool, x: a.x, y: a.y }; markMe(a);
       return;
@@ -7424,7 +7425,7 @@ function meView(a) {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
     energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), jh: jobHist(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
-    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
@@ -7607,7 +7608,7 @@ function login(ws, m, pre, gNew) {
     a.nb.clip = ACQ.clip(a.nb.source, m.clip);
     a.rods = ['bamboo']; a.rodEq = 'bamboo'; a.rod = 1; a.nb.p[0] = 1; NBM.mark(a, 's0', now());   // 🎣 rod in hand from the start (spawn: NB_SPAWN below)
   }
-  Q.ensure(a); santaGift(a); apologyGift(a); achSweep(a); if (a.career && a.career !== 'none') nbEv(a, 'job');   // 🌱 already has a job: the 'first job' step counts
+  Q.ensure(a); santaGift(a); apologyGift(a); achSweep(a); if (a.career && a.career !== 'none') { nbEv(a, 'tool'); nbEv(a, 'job'); }   // 🌱 already has a job: the 'first job' step counts
   if (a.career && a.career !== 'none' && !D.CAREERS[a.career]) {   // a career that has been closed
     const was = a.career; a.career = 'none'; a.cook = null;
     const msg = was === 'farmer' ? 'อาชีพเกษตรกรปิดแล้ว คุณกลับมาว่างงาน เลือกอาชีพใหม่ได้เลย · ตอนนี้ทุกคนปลูกผักในสวนบ้านได้ (ร้านเฟอร์นิเจอร์ › สวน › แปลงดิน) 🌱'

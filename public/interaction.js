@@ -92,6 +92,7 @@ const projNear = () => { const m = P.get(myId); if (!m || !PROJ?.done?.length ||
   return PROJ.done.find(d => { const L = G.projPlace?.[d.id]; return L && d.id !== 'bridge13' && Math.abs(m.x - L.cx) < L.w / 2 + .8 && m.y > L.by - 3.2 && m.y < L.by + 1.6; }) || null; };
 function onAction() {
   if (!nbGlowDone && near && (near.id === 'water' || STAFF_AT[near.id])) { nbGlowDone = true; $('#actBtn').classList.remove('nbGlow'); }
+  if (dlgQ && !$('#dlg')?.classList.contains('hidden')) { dlgTap(); return; }   // 🐞 bug report 18 Dec: E/Space in a talk restarted it (a townsperson nearby won before this check) → it 'bounced'
   if (driving() || swimming()) return send({ t: 'rideoff' });
   if (me.pass) return send({ t: 'hopoff' });
   if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
@@ -170,7 +171,6 @@ function onAction() {
   if (near.type === 'tome') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'take'); }   // 📕 a secret tome
   if (near.type === 'wish' || near.type === 'secret') { if (t < actCd) return; actCd = t + 900; return doAct(near.id, near.type === 'wish' ? 'toss' : 'read'); }
   if (panel?.st === near.id) { closePanel(); return; }
-  if (dlgQ) { dlgTap(); return; }
   if (STAFF_AT[near.id]?.guide) return guideTalk(STAFF_AT[near.id]);
   if (STAFF_AT[near.id]) return talkTo(STAFF_AT[near.id], near.id);
   openPanel({ kind: near.type, st: near.id });

@@ -136,13 +136,16 @@ const COACH = () => [
 function coachSkip() {
   popup('ข้ามบทสอนทั้งหมด? (ทำต่อเองได้ ภารกิจมือใหม่ยังอยู่)', [['ข้ามเลย', 'warn', () => coachEnd(false)], ['สอนต่อ', 'primary', () => { }]]);
 }
+var coEndAt = 0;
 function coachEnd(win) {
   if (me?.nb) me.nb.cs = -1; send({ t: 'nb.cs', s: -1 }); CO.root?.remove(); CO.root = null; CO.d = {}; coSave();
   try { localStorage.setItem('lt_tut2', '1'); } catch { }
-  if (win) { FX.play('levelup'); try { kBanner('🎉 จบบทสอนแล้ว!', 'ยินดีต้อนรับสู่ Lifetown ชีวิตนี้เลือกได้'); } catch { toast('🎉 จบบทสอนแล้ว! ยินดีต้อนรับสู่เมือง', '🎉'); } }
+  document.body.classList.remove('coachOn'); guide = null; try { paintNav(); } catch { } coEndAt = Date.now();   // 🧭 no auto-walk to the next starter step right after the end
+  if (win) { closePanel?.(); FX.play('levelup'); try { kBanner('🎉 จบบทสอนแล้ว!', 'ยินดีต้อนรับสู่ Lifetown ชีวิตนี้เลือกได้'); } catch { toast('🎉 จบบทสอนแล้ว! ยินดีต้อนรับสู่เมือง', '🎉'); } }
 }
 function coGo(s) { const k = typeof s.go === 'function' ? s.go() : s.go; CO.gk = k; if (k && targetOf(k)) setGuide(k, true, true); }
 function coachTick() {
+  document.body.classList.toggle('coachOn', !!(me && G && coachOn()));   // 🧭 one guide at a time: starter list + story line hide while coaching
   if (!me || !G || !coachOn()) { if (CO.root) { CO.root.remove(); CO.root = null; } return; }
   const S = COACH(); if (CO.i < 0) CO.i = Math.min(S.length - 1, Math.max(0, me.nb.cs - 1));
   if (S[CO.i]?.ch?.startsWith('💼') && !S[CO.i].pick && !CO.d.car && me.career === 'none') CO.i = S.findIndex(s => s.pick);   // the picked job lives on this phone only

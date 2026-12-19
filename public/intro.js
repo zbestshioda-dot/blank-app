@@ -47,7 +47,7 @@ function btnTour(i = 0) {
   d.id = 'bTour'; d.innerHTML = `<i style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></i><div style="${below ? `top:${r.bottom + 14}px` : `bottom:${innerHeight - r.top + 14}px`};left:${clamp(r.left + r.width / 2 - 120, 8, innerWidth - 248)}px"><b>${h}</b><p>${b}</p><small>${i + 1}/${S.length} · แตะเพื่อไปต่อ</small></div>`;
   d.onclick = () => { FX.play('click'); btnTour(i + 1); }; document.body.appendChild(d);
 }
-function nbAutoGuide() { if (coachOn()) return; const p = me.nb.p || [], i = G.nbSteps.findIndex((st, j) => (p[j] || 0) < st.n); if (i >= 0 && nbGo(i)) setGuide(nbGo(i), false, true); }   // 🧭 yellow arrow to the next starter step
+function nbAutoGuide() { if (coachOn() || coEndAt) return; const p = me.nb.p || [], i = G.nbSteps.findIndex((st, j) => (p[j] || 0) < st.n); if (i >= 0 && nbGo(i)) setGuide(nbGo(i), false, true); }   // 🧭 yellow arrow to the next starter step
 function btnTourOnce() { try { if (localStorage.getItem('lt_btour')) return; } catch { } if (panel || !$('#tut').classList.contains('hidden')) return void setTimeout(btnTourOnce, 3000); btnTour(); }
 function endTut() {
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'tut' });

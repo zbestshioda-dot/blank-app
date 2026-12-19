@@ -16395,4 +16395,6 @@ Object.assign(window.LT_EN, {
   "· รดน้ำ · ผักโตแล้วกด": "· water · when grown tap",
   "ไปขายหรือทำอาหารได้": "to sell or cook",
   "เปิด 📱 มือถือ แล้วแตะ": "Open the 📱 phone and tap",
+  "ตั้งเดิมพัน": "Set bet",
+  "ใส่จำนวนเอง {}–{}": "Type an amount {0}–{1}",
 });

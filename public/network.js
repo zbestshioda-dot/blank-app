@@ -152,7 +152,7 @@ function handle(m) {
       break;
     case 'siamsi': FX.play('chime'); siamsiPop(m); break;
     case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => { try { msHud(); } catch { } }, 2500); setTimeout(() => nbEggCard(), $('.nbStepCard') ? 1800 : 0); break;   // after the step card, not on top of it
-    case 'nbdone': setTimeout(nbPwaCard, 2600); break;
+    case 'nbdone': setTimeout(function pw() { if (coachOn() || panel) return setTimeout(pw, 4000); nbPwaCard(); }, 2600); break;   // 🧭 waits until the coach is over (the card covered its last step)
     case 'tgfin': FX.play('levelup'); setTimeout(() => { const T = me?.tg, ch = T && !T.done && G.tguide?.ch[T.c], k = ch && !(ch.lv && (me.lv || 1) < ch.lv) && tgGo(ch.steps.find(st => !T.s?.[st.id])); if (k && targetOf(k) && !panel) setGuide(k, true); }, 2500); break;   // 📘 next chapter: arrow to its first step
     case 'nbfish': nbFirstFish(m.id); break;
     case 'nbstep': $('#stick')?.classList.remove('nbHint');

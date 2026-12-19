@@ -6147,3 +6147,6 @@ html body.nlt #hud#hud#hud#hud #cbOpen#cbOpen#cbOpen{background:url(assets/ui/k_
 html body.nlt #panel#panel .sheet.sheet #panelBody#panelBody > h2{position:relative!important;top:auto!important}
 /* 👑 the round God button hides while a panel is open (it sat on top of the list) */
 html body.pnOn > #godBtn#godBtn{visibility:hidden!important;pointer-events:none!important}
+/* 🧭 coach running: one guide at a time (starter list + story line hide) */
+body.coachOn #qBox, body.coachOn #msLine { display: none !important; }
+.czOwn{display:flex;gap:6px;justify-content:center;margin:2px 0 6px}.czOwn input{width:150px;min-height:38px;padding:4px 8px;border-radius:8px;border:2px solid #c9a24a;font-size:15px}
