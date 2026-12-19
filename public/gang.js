@@ -657,6 +657,7 @@ function renderPanel(p) {
     }
     case 'shadow': return shadowPanel();
     case 'detcase': return detPanel();
+    case 'utbook': case 'cem': return utPanel();
     case 'library': {
       return `<h2>📚 หอสมุดเมือง</h2>${tomeBoard()}<div class="sub">${hoursTxt('library')} · เงียบๆ หน่อยนะ มีคนอ่านหนังสืออยู่</div>
         <div class="jobbox">📖 <b>ยืมหนังสืออ่าน</b> นั่งอ่านเงียบๆ ช่วยให้ใจสงบ (สุข +6 · อ่านได้ทุก 10 นาที)<br>${B('📖 อ่านหนังสือ', { t: 'act', st, a: 'read' }, 'primary big')}</div>

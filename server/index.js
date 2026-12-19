@@ -3172,7 +3172,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['ut', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -5793,6 +5793,10 @@ function useItem(a, id) {
   const healed = (it.cures || []).filter(d => cure(a, d));
   if (healed.length) toast(a, `หายจาก${healed.map(d => DZ[d].name).join(', ')}แล้ว`, '💊');
   if (id === 'snack') infect(a, 'poison', 0.04);
+  if (id === 'c_lamp' && a.career === 'undertaker' && UT.isSpiritHour(hourNow())) {   // 🏮 night guide lantern: 2 more finds tonight
+    const u = utState(a); if (u.night && !u.night.x) { const c = UT.makeNight(u.night.until, u.peace, UT.LAMP_EXTRA); u.night.x = UT.LAMP_EXTRA;
+      const used = new Set([...u.night.f, ...u.night.s].map(q => Math.floor(q.x) + ',' + Math.floor(q.y)));
+      u.night.f.push(...c.f.filter(q => !used.has(Math.floor(q.x) + ',' + Math.floor(q.y))).slice(0, UT.LAMP_EXTRA)); toast(a, '🏮 ตะเกียงส่องทาง: เจอของในลานสุสานเพิ่มแล้ว', '🏮'); } }
   if (it.kind === 'crop') infect(a, 'poison', 0.12);          // raw produce
   ate(a, id);
   const bs = BF.eat(a, id, now());
@@ -6413,7 +6417,8 @@ function misTick(a, t, dt) {
 // shirt, hair and trouser colours you can see on them; clue spots each reveal one trait of the culprit; the culprit lies
 // about where they were, and the CCTV clue shows that place was empty. Name the culprit on the case board.
 const DETR = require('./detective'), DET = DETR.DET;
-const MONK = require('./monk');   // 🙏 monk rules   // 🕵️ case rules
+const MONK = require('./monk');   // 🙏 monk rules
+const UT = require('./undertaker');   // ⚱️ cemetery rules   // 🕵️ case rules
 function detView(a) {
   const c = a.case; if (!c) return null;
   return { title: c.title, icon: c.icon, t0: c.t0, until: c.until, scene: c.scene,
@@ -6457,6 +6462,88 @@ function shadowAct(a, m) {
     if (j.all) feed(`🔐 ${a.name} ไขจดหมายของเงาได้ทั้งหมด! (${c.place})`);
     return close(j.all ? `🎉 ยูเรก้า! ใคร ✅ ทำไม ✅ อย่างไร ✅ · ได้ ${money(pay)}` : `📁 ปิดคดีแล้ว · ใคร ${tick('who')} ทำไม ${tick('why')} อย่างไร ${tick('how')}${j.goat ? ` · ${j.goat}ถูกจับ...` : ''}${pay ? ` · ได้ ${money(pay)}` : ''} · เงาจะส่งจดหมายฉบับต่อไปมา`, j.all ? '🏅' : '🎭', j.all);
   }
+}
+// ---- ⚱️ undertaker cemetery (rules: server/undertaker.js). Positions in a.ut are tile offsets from the cemetery corner.
+const utC = () => { const s = ST.cemetery; return s ? { x: s.x - 8, y: s.y - 24.5 } : { x: 0, y: 0 }; };
+function untilHour(h) { const t0 = now(); let t = t0; for (let i = 0; i < 400 && Math.floor(D.hourAt(t)) !== h; i++) t += 10e3; return t === t0 ? t0 + D.DAY_MS : t; }   // next game time the clock reads hour h
+function utState(a) {
+  const u = a.ut || (a.ut = UT.fresh()), t = now(), night = UT.isSpiritHour(hourNow());
+  UT.dayDecay(u, dayKey());
+  if (!night && (!u.day || u.day.until < t)) u.day = UT.makeDay(untilHour(18));
+  if (night && (!u.night || u.night.until < t)) { u.night = UT.makeNight(untilHour(5), u.peace); u.q = null; }   // a new night: new spirits (yesterday's request fades)
+  if (!night) u.lamp = 0;
+  return u;
+}
+function utView(a) {
+  if (a.career !== 'undertaker') return null;
+  const u = utState(a), c = utC(), night = UT.isSpiritHour(hourNow()), q = u.q;
+  return { peace: u.peace, lamp: u.lamp, n: u.n, c: [c.x, c.y], night: night ? 1 : 0,
+    ch: !night && u.day ? u.day.ch.map(h => ({ k: h.k, x: h.x, y: h.y, done: h.done })) : [],
+    f: night && u.lamp && u.night ? u.night.f.map(q => ({ id: q.id, x: q.x, y: q.y, got: q.got })) : [],
+    s: night && u.lamp && u.night ? u.night.s.map(q => ({ x: q.x, y: q.y, name: q.name, rare: q.rare, gone: q.gone })) : [],
+    q: q ? { k: q.k, item: q.item || '', st: q.st || '', ask: q.ask, stage: q.stage, si: q.si, name: q.name, monk: q.monkN || '' } : null };
+}
+const utNear = (a, x, y, r) => { const c = utC(); return areaId(a) === 'temple' && Math.hypot(a.x - (c.x + x), a.y - (c.y + y)) <= r; };
+function utAct(a, m) {
+  if (!cd(a, 'ut', 350, true)) return;
+  if (m.op === 'join') {   // 🙏 a monk joins an undertaker's send-off rite
+    if (a.career !== 'monk') return toast(a, 'ร่วมพิธีส่งวิญญาณได้เฉพาะพระ', '🙏', false);
+    const o = [...online.values()].find(x => x.id === m.id), q = o?.ut?.q, sp = q && o.ut.night?.s[q.si];
+    if (!sp || q.stage !== 'ready' || !utNear(a, sp.x, sp.y, UT.COOP_R)) return toast(a, 'เดินเข้าไปใกล้จุดทำพิธีก่อน (ไม่เกิน 4 ช่อง)', '🙏', false);
+    q.monk = a.id; q.monkN = a.name; markMe(o); sendRoster();
+    toast(o, `🙏 ${a.name} มาร่วมพิธีส่งวิญญาณ · รางวัล ×${UT.COOP}`, '🙏'); return toast(a, `🙏 ร่วมพิธีกับ${o.name}แล้ว · รอจุดโคมส่งวิญญาณ`, '🙏');
+  }
+  if (a.career !== 'undertaker') return toast(a, 'ต้องเป็นสัปเหร่อก่อน', '⚱️', false);
+  const u = utState(a), t = now(), night = UT.isSpiritHour(hourNow()), q = u.q;
+  if (m.op === 'view') return markMe(a);
+  if (m.op === 'chore') {
+    const h = u.day?.ch[+m.i]; if (night || !h || h.done) return; if (!utNear(a, h.x, h.y, 2.2)) return;
+    if (a.down || !spend(a, 2)) return;
+    const C = UT.CHORES.find(x => x.k === h.k); h.done = 1; UT.addPeace(u, UT.CHORE.peace); earn(a, Math.round(UT.CHORE.pay * jobPay(a))); addXp(a, UT.CHORE.xp); FX0(a, 'pick'); markMe(a);
+    return toast(a, `${C.icon} ${C.done} · ความสงบ +${UT.CHORE.peace}`, '⚱️');
+  }
+  if (m.op === 'lamp') {
+    if (!night) return toast(a, 'ตะเกียงวิญญาณใช้ได้ตอนกลางคืน 18:00–05:00', '🏮', false);
+    u.lamp = u.lamp ? 0 : 1; markMe(a); return toast(a, u.lamp ? '🏮 จุดตะเกียงวิญญาณแล้ว · มองเห็นของกลางคืนและดวงวิญญาณในลานสุสาน' : 'ดับตะเกียงแล้ว', '🏮');
+  }
+  if (!night || !u.lamp || !u.night) return;
+  if (m.op === 'forage') {
+    const f = u.night.f[+m.i]; if (!f || f.got || !utNear(a, f.x, f.y, 2.2)) return;
+    f.got = 1; addItem(a, f.id, 1); FX0(a, 'pick'); markMe(a); return toast(a, `✨ เก็บ${D.ITEMS[f.id].name}`, D.ITEMS[f.id].icon);
+  }
+  if (m.op === 'talk') {
+    const i = +m.i, sp = u.night.s[i]; if (!sp || sp.gone || !utNear(a, sp.x, sp.y, 2.4)) return;
+    if (q && q.si !== i) return send(a, { t: 'utsay', name: sp.name, say: 'ดูเหมือนคุณกำลังช่วยดวงวิญญาณดวงอื่นอยู่นะ... ไว้ค่อยมาคุยกันใหม่' });
+    if (!q) { u.q = { ...UT.request(), si: i, name: sp.name }; markMe(a); return send(a, { t: 'utsay', name: sp.name, say: u.q.ask }); }
+    if (q.stage === 'go' && q.k === 'bring') {
+      if (!(a.inv[q.item] > 0)) return send(a, { t: 'utsay', name: sp.name, say: `${q.ask} (ยังไม่มี${D.ITEMS[q.item].name}ในกระเป๋า)` });
+      addItem(a, q.item, -1); q.stage = 'ready'; markMe(a); sendRoster();
+    }
+    if (q.stage === 'ready') return send(a, { t: 'utrite', name: sp.name, rare: sp.rare });
+    return send(a, { t: 'utsay', name: sp.name, say: q.ask });
+  }
+  if (m.op === 'tell') {
+    const st = q && q.k === 'tell' && q.stage === 'go' && ST[q.st]; if (!st || areaId(a) !== st.area || dist(a, st) > 4) return;
+    q.stage = 'ready'; markMe(a); sendRoster(); return toast(a, `${q.say} · กลับไปบอก${q.name}ที่ลานสุสาน`, '💌');
+  }
+  if (m.op === 'release') {
+    const sp = q && q.stage === 'ready' && u.night.s[q.si]; if (!sp || !utNear(a, sp.x, sp.y, 3)) return;
+    if (!UT.released(+m.p)) return toast(a, (+m.p) > UT.GOLD[1] ? '🔥 ร้อนไปนิด โคมยังไม่ลอย ลองใหม่อีกที' : '🕯️ โคมยังอุ่นไม่พอ ลองค้างนานอีกหน่อย', '🏮', false);
+    const mk = q.monk && [...online.values()].find(x => x.id === q.monk), coop = !!(mk && mk.career === 'monk' && utNear(mk, sp.x, sp.y, UT.COOP_R));
+    const R = UT.reward(lvl(a), sp.rare, coop), pay = Math.round(R.money * jobPay(a));
+    sp.gone = 1; u.q = null; u.n++; UT.addPeace(u, R.peace); earn(a, pay); addXp(a, R.xp); if (R.drop) addItem(a, R.drop, 1);
+    stat(a, 'missions'); joy(a, 6); markMe(a); sendRoster();
+    if (coop) { const M = UT.monkReward(UT.COOP); earn(mk, M.money); addVirtue(mk, M.virtue); markMe(mk); toast(mk, `🙏 ร่วมส่งวิญญาณ${sp.name}สำเร็จ · ปัจจัยบำรุงวัด ${money(M.money)} · ความดี +${M.virtue}`, '🙏'); }
+    send(a, { t: 'utbye', name: sp.name, x: utC().x + sp.x, y: utC().y + sp.y, say: q.bye, rare: sp.rare });
+    if (sp.rare) feed(`🏮 ${a.name} ส่งดวงวิญญาณหายาก${sp.name}ขึ้นฟ้าได้สำเร็จ`);
+    return toast(a, `🏮 ส่ง${sp.name}ขึ้นฟ้าแล้ว · ${money(pay)} · EXP +${R.xp}${coop ? ' (พระร่วมพิธี ×1.5)' : ''}${R.drop ? ` · ได้${D.ITEMS[R.drop].name}!` : ''}`, '🏮');
+  }
+}
+function utCraft(a, id) {   // 🧿 night charms (any time, from the notebook)
+  if (a.career !== 'undertaker') return; const c = UT.CHARMS[id]; if (!c) return;
+  if (!UT.canCraft(a.inv, id)) return toast(a, 'วัตถุดิบยังไม่พอ', '🧿', false);
+  for (const [k, n] of Object.entries(c.need)) addItem(a, k, -n); addItem(a, id, 1); markMe(a);
+  return toast(a, `🧿 ทำ${D.ITEMS[id].name}สำเร็จ`, D.ITEMS[id].icon);
 }
 function detAct(a, m) {
   const t = now();
@@ -7372,7 +7459,7 @@ function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || [])
 function pubInfo(a) {
   return { id: a.id, name: a.name, av: a.avatar, c: a.career, lv: lvl(a), dz: (a.dz || []).map(() => '🤒'),   // which disease it is: only the patient knows (a doctor reads the symptoms)
     pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: mayorPerk(a) ? 1 : 0, pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
-    of: outfitOf(a), pp: Math.min(3, GR.best(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', fl: FLY.flying(a, isAdmin) ? 1 : 0, veh: a.ride || '', vc: VP.hueOf(a), ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, vl: VIP.lvOf(a.paidThb), vg: VIP.glowOn(a, now()) ? 1 : 0, fc: castPub(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
+    of: outfitOf(a), utR: (q => q && q.stage === 'ready' && a.ut.night?.s[q.si] ? [utC().x + a.ut.night.s[q.si].x, utC().y + a.ut.night.s[q.si].y] : 0)(a.ut?.q), pp: Math.min(3, GR.best(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', fl: FLY.flying(a, isAdmin) ? 1 : 0, veh: a.ride || '', vc: VP.hueOf(a), ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, vl: VIP.lvOf(a.paidThb), vg: VIP.glowOn(a, now()) ? 1 : 0, fc: castPub(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
 }
 // others see you fishing: 1 waiting, 2 a bite, 3 fighting a fish
 const castPub = a => a.cast ? ({ wait: 1, bite: 2, fight: 3 })[a.cast.state] || 1 : 0;
@@ -7428,7 +7515,7 @@ function meView(a) {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
     energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), jh: jobHist(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
-    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, tid: a.tid || 0, monkD: a.career === 'monk' ? Math.floor(MONK.days(a, now(), D.DAY_MS) * 10) / 10 : 0, monkFull: a.monkFull === dayKey() ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, tid: a.tid || 0, ut: utView(a), monkD: a.career === 'monk' ? Math.floor(MONK.days(a, now(), D.DAY_MS) * 10) / 10 : 0, monkFull: a.monkFull === dayKey() ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, garden: a.garden, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
@@ -8934,6 +9021,7 @@ function onMessage0(ws, raw) {
     case 'docamb': return docAmb(a);
     case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(hCap(a), a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
     case 'det': return detAct(a, m);
+    case 'ut': return m.op === 'craft' ? utCraft(a, m.id) : utAct(a, m);
     case 'shadow': return shadowAct(a, m);
     case 'wwskill': return wwSkill(a, m);
     case 'rb': return rbAct(a, m);

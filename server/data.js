@@ -21,7 +21,7 @@ const RANCH = { x0: 63, y0: 59, x1: 88, y1: 71, gate: [73, 75],
   // rancher work at each barn: feed (energy), wait `sec`, then collect `n` of `item` (+1 every 4 job levels)
   work: { chicken: { item: 'r_egg', n: 4, sec: 60, feed: 'โปรยข้าวโพดให้ไก่', got: 'เก็บไข่' }, pig: { item: 'r_pork', n: 1, sec: 150, feed: 'เทอาหารลงรางให้หมู', got: 'ได้เนื้อหมู' },
     cow: { item: 'r_milk', n: 3, sec: 90, feed: 'ให้หญ้าแห้งวัว', got: 'รีดนมวัว', extra: ['r_beef', 1] } } };   // extra: a second product from the same barn
-const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, y: 52, w: 44, h: 32 };   // the temple grounds, under the housing estate
+const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, y: 52, w: 60, h: 32 };   // w 44 = the temple, +16 = the cemetery (ลานสุสาน) east of its wall   // the temple grounds, under the housing estate
 // 🎄 limited Christmas items (reindeer, sleigh) and their showcase in the square: until the end of 31 Dec 2569 (Bangkok)
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
@@ -1005,7 +1005,7 @@ const RIDES = {   // energy per second halved (8 Dec balance: 120+/min made beds
 // hall (โบสถ์) with a stone courtyard, a golden chedi, an open sala by a bodhi tree, a lotus pond, the temple shop and the bell tower.
 // Buildings are solid footprints ('o'); the client paints them (station type 'wat', k = which building).
 {
-  const X = TEMPLE.x, Y = TEMPLE.y, T = TEMPLE;
+  const X = TEMPLE.x, Y = TEMPLE.y, T = { ...TEMPLE, w: 44 };
   const tree = (x, y, k) => { set(x, y, 'T'); TREES.push([x, y, k]); };
   rect(T.x, T.y, T.w, T.h, 's');
   rect(X + 1, Y + 1, 12, 13, '.'); rect(X + 29, Y + 1, 14, 11, '.'); rect(X + 1, Y + 27, 13, 4, '.'); rect(X + 36, Y + 20, 7, 11, '.');   // lawns in the corners
@@ -1049,6 +1049,19 @@ const RIDES = {   // energy per second halved (8 Dec balance: 120+/min made beds
   for (const [x, y] of [[X + 36, Y + 13.4], [X + 40, Y + 13.4], [X + 6, Y + 2.9], [X + 9, Y + 2.9], [X + 37, Y + 25], [X + 39, Y + 25]]) prop('bush', x, y);
   for (const [x, y] of [[X + 3, Y + 14.9], [X + 11, Y + 14.9], [X + 21, Y + 29.9], [X + 38, Y + 19.9]]) prop('o_flowerbed', x, y, false);
   for (const [x, y] of [[X + 30, Y + 26.9], [X + 34, Y + 26.9]]) prop('x_orchids', x, y);
+  // ⚱️ the cemetery (ลานสุสาน): a quiet walled lawn east of the temple, through a gap in the east wall. Little white ash
+  // chedis in rows, a wooden picket fence inside the wall, big old trees; the client paints the chedis + fence (station 'cemst').
+  { const C = X + 44, W = 16;
+    rect(C, Y, W, T.h, '.');
+    for (let x = C; x < C + W; x++) { set(x, Y, 'o'); set(x, Y + T.h - 1, 'o'); } for (let y = Y; y < Y + T.h; y++) set(C + W - 1, y, 'o');
+    set(X + 43, Y + 26, '.'); set(X + 43, Y + 27, '.');                                          // the gap in the temple's east wall
+    rect(C, Y + 26, 8, 2, 'c'); rect(C + 7, Y + 3, 2, 26, 'c');                                    // stone walks: gate -> middle, north-south
+    for (const [dx, dy] of [[3, 6], [5, 6], [11, 6], [13, 6], [3, 11], [5, 11], [11, 11], [13, 11], [3, 16], [5, 16], [11, 16], [13, 16], [3, 21], [11, 21], [13, 21]]) {
+      set(C + dx, Y + dy, 'o'); STATIONS.push({ id: `cemst_${dx}_${dy}`, type: 'cemst', label: 'เจดีย์อัฐิ', icon: '⚱️', x: -99, y: -99, r: 0, area: 'temple', cx: C + dx + .5, cy: Y + dy + .5, deco: 1 });
+    }
+    for (const [dx, dy, k] of [[2, 2, 'tree_twin'], [13, 2, 'tree_oak'], [2, 29, 'tree_oak'], [13, 28, 'tree_white']]) tree(C + dx, Y + dy, k);
+    STATIONS.push({ id: 'cemetery', type: 'cem', label: 'ลานสุสาน', icon: '⚱️', x: C + 8, y: Y + 24.5, r: 2.2, area: 'temple' });
+  }
   STATIONS.push({ id: 'gate_town_t', type: 'gate', to: 'town_from_temple', label: 'กลับเข้าเมือง', icon: '🏙️', x: X + 1.6, y: Y + 17, r: 1.6, area: 'temple' });
   // the way in from town: the temple front (painted head-on, like the town's buildings), moved (by the owner) to the lawn
   // between the fountain square and the log cabin; drawn at half size so it fits. Its old spot under the town pond is the ranch now.
@@ -1634,6 +1647,14 @@ const ITEMS = {
   hoe: { name: 'จอบ', icon: '⛏️', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ถือไว้ แล้วกดปุ่มใหญ่บนหญ้าในสวนบ้าน = ขุดเป็นแปลงดิน (⚡2)' },
   wcan: { name: 'บัวรดน้ำ', icon: '🚿', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ถือไว้ แล้วกดปุ่มใหญ่ข้างแปลงที่ยังไม่ได้รดน้ำ = รดน้ำช่องนั้น' },
   carrot: { name: 'แครอท', icon: '🥕', kind: 'crop', base: 18, eat: { hunger: 5 } },
+  // ⚱️ undertaker night finds (lantern on in the cemetery) + what they make
+  n_jasmine: { name: 'ดอกมะลิราตรี', icon: '🌼', kind: 'goods', base: 45, desc: 'ดอกไม้หอมที่บานเฉพาะกลางคืนในลานสุสาน' },
+  n_moonshroom: { name: 'เห็ดแสงจันทร์', icon: '🍄', kind: 'goods', base: 60, desc: 'เห็ดเรืองแสงฟ้าอ่อนๆ ขึ้นใต้ต้นไม้ใหญ่ยามดึก' },
+  n_firefly: { name: 'หิ่งห้อยในขวด', icon: '✨', kind: 'goods', base: 90, desc: 'แสงเล็กๆ ที่อุ่นใจ ใช้ทำเครื่องราง' },
+  n_moonstone: { name: 'หินจันทร์', icon: '🌙', kind: 'goods', base: 150, desc: 'หินสีเงินหายาก ยิ่งสุสานสงบยิ่งเจอบ่อย' },
+  n_spiritpearl: { name: 'ไข่มุกวิญญาณ', icon: '🔮', kind: 'goods', base: 600, desc: 'ของขวัญจากดวงวิญญาณที่ส่งขึ้นฟ้าสำเร็จ' },
+  c_saisin: { name: 'สายสิญจน์อุ่นใจ', icon: '🧶', kind: 'goods', base: 260, eat: { energy: 30, health: 10 }, desc: 'เครื่องรางยามดึก: ผูกแล้วอุ่นใจ พลังงาน +30 เลือด +10' },
+  c_lamp: { name: 'ตะเกียงส่องทางยามดึก', icon: '🏮', kind: 'goods', base: 380, eat: { energy: 15 }, desc: 'เครื่องรางยามดึก: พลังงาน +15 · สัปเหร่อจุดตอนกลางคืน เจอของในลานสุสานเพิ่ม 2 จุด' },
   strawberry: { name: 'สตรอว์เบอร์รี่', icon: '🍓', kind: 'crop', base: 160, eat: { hunger: 6, energy: 2 } },
   // 🐄 ranch goods (rancher work at the barns; sold at the central market, cooked at the kitchen)
   r_egg:  { name: 'ไข่ไก่สด', icon: '🥚', kind: 'crop', base: 25, ranch: 1 },

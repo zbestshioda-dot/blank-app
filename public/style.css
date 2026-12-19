@@ -6208,3 +6208,19 @@ html body #hud #actBtn#actBtn small{display:block!important;position:absolute!im
 .detPick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .detPick .mini { min-height: 38px; text-align: left; }
 .detPick .mini.dim { opacity: .5; }
+/* ⚱️ undertaker: HUD lantern + notebook, lantern rite, peace bar (dark wood, dim gold) */
+#utHud { position: fixed; right: 8px; top: calc(300px * var(--uiz, 1)); z-index: 20; display: flex; flex-direction: column; gap: 8px; }
+#utHud.hidden, #utRite.hidden { display: none; }
+#utHud button { width: 58px; height: 58px; border-radius: 14px; border: 2px solid #b8913f; background: linear-gradient(180deg, #4a3221, #2b1c12); color: #ffe7b0; font-size: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+#utHud button small { font-size: 9px; line-height: 1.1; }
+#utHud button.on { background: linear-gradient(180deg, #2c6b66, #173b39); border-color: #9ff0e0; box-shadow: 0 0 14px rgba(140,240,220,.7); }
+#utRite { position: fixed; inset: 0; z-index: 60; background: rgba(8,12,28,.55); display: flex; align-items: center; justify-content: center; }
+.utrBox { width: min(320px, 88vw); background: linear-gradient(180deg, #3d2a1c, #22160d); border: 3px solid #b8913f; border-radius: 16px; padding: 14px; color: #fbe9c4; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+.utrBox small { opacity: .85; }
+.utrBar { position: relative; height: 20px; border-radius: 10px; background: #1a120b; border: 2px solid #6b5126; overflow: hidden; }
+.utrBar .gold { position: absolute; left: 78%; width: 17%; top: 0; bottom: 0; background: rgba(255,205,90,.55); }
+.utrBar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #f6d27a, #ff9a3c); }
+.utrBar .fill.hot { background: linear-gradient(90deg, #ff9a3c, #e0453a); }
+.utrBtn { font-size: 46px; width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; border: 3px solid #e8c063; background: radial-gradient(circle, #6a3f1c, #2b1a0c); touch-action: none; user-select: none; -webkit-user-select: none; }
+.utPeace { background: #2b1c12; color: #fbe9c4; border: 2px solid #b8913f; border-radius: 12px; padding: 10px; margin: 6px 0; }
+.utBar { height: 12px; background: #1a120b; border-radius: 6px; margin: 6px 0; overflow: hidden; } .utBar i { display: block; height: 100%; background: linear-gradient(90deg, #7fe0cf, #f6d27a); }
