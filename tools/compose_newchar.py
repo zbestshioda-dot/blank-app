@@ -62,6 +62,12 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     flag = ''
   hw, hh = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; kx, ky = hw / 48, hh / 48
   hair = None; cover = None
+  glass = None
+  if flag == 'G':   # G = sunglasses: the outfit's own pixels on the head drawn over hair and face
+    body = BODY[s2].astype(int); diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=3)
+    g = (diff > 45) & m; g[:max(0, y0 - (y1 - y0) // 8)] = False; g[y1:] = False
+    g = nd.binary_opening(g, iterations=1); lb, n = nd.label(g); g = np.isin(lb, 1 + np.where(nd.sum(g, lb, range(1, n + 1)) >= 60)[0])
+    g = nd.binary_dilation(g, iterations=1) & m; a = np.array(img); a[..., 3][~g] = 0; glass = Image.fromarray(a, 'RGBA'); cover = g; flag = ''
   if flag in ('K', 'O'):   # K = mask over the mouth (face hidden under it); O = hood + mask (hair only shows on bare head skin)
     body = BODY[s2].astype(int); diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
     cover = (diff > (45 if flag == 'K' else 90)) & m; cover[y1 + (y1 - y0) // 4:] = False; cover = nd.binary_dilation(nd.binary_opening(cover, iterations=2), iterations=2)
@@ -113,6 +119,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     if cover is not None:
       fl = Image.new('RGBA', img.size); fl.alpha_composite(f, (px, py)); a = np.array(fl); a[..., 3][cover] = 0; f = Image.fromarray(a, 'RGBA'); px = py = 0
     img.alpha_composite(f, (px, py))
+  if glass is not None: img.alpha_composite(glass)
   return img.crop(img.getbbox())
 if __name__ == '__main__':
   oid, flag, out = sys.argv[1], sys.argv[2], sys.argv[3]; oim, ofg = load(oid)
