@@ -7,10 +7,15 @@ from PIL import Image; import numpy as np, sys
 from scipy import ndimage as nd
 src = open('tools/preview_newchar.py').read().split('fi = int(sys.argv[2])')[0]
 argv = sys.argv; sys.argv = ['x', 'x']; G = {'__name__': 'pv'}; exec(src, G); sys.argv = argv
+BG = np.array([197, 22, 88]); TOP = 200   # empty rows added above the sheet: the top row's hair reaches past the picture's edge
+def padtop(a, v): return np.concatenate([np.full((TOP,) + a.shape[1:], v, a.dtype), a])
+G['im'] = padtop(G['im'], 0) + 0; G['im'][:TOP] = BG; G['lab'] = padtop(G['lab'], 0)
+G['big'] = [(k, (slice(s[0].start + TOP, s[0].stop + TOP), s[1])) for k, s in G['big']]
 A, FIT, FC, H, big = G['A'], G['FIT'], G['FC'], G['H'], G['big']
-BG = np.array([197, 22, 88]); BODY = G['im']
+BODY = G['im']
 def load(oid):
-  im = np.array(Image.open(f'tools/art_src/newchar/{oid}.jpg').convert('RGB')).astype(int); return im, np.sqrt(((im - BG) ** 2).sum(-1)) > 70
+  im = np.array(Image.open(f'tools/art_src/newchar/{oid}.jpg').convert('RGB')).astype(int); im = padtop(im, 0); im[:TOP] = BG
+  return im, np.sqrt(((im - BG) ** 2).sum(-1)) > 70
 def brow_cut(view, fi):   # face cell row where the eyes start (top of the biggest feature)
   a = np.array(Image.open(f'{A}/face_{"side" if view == "side" else "front"}.webp'))[:, fi * FC:fi * FC + FC, 3] > 0
   lb, n = nd.label(a); k = np.bincount(lb.ravel())[1:].argmax() + 1; return np.where((lb == k).any(1))[0][0]
