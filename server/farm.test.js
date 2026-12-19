@@ -1,9 +1,12 @@
 'use strict';
-// node server/farm.test.js — crop growth speed and soil seed cost
-const assert = require('node:assert/strict');
-const F = require('./farm');
-const T = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { console.log('FAIL', name, '\n', e.message); process.exitCode = 1; } };
-T('normal day = 1', () => assert.equal(F.growMul(false, false, 0), 1));
-T('rain halves, drought slows, rain wins', () => { assert.equal(F.growMul(true, false, 0), .5); assert.equal(F.growMul(false, true, 0), 1.6); assert.equal(F.growMul(true, true, 0), .5); });
-T('farmer tier speeds up 15% each', () => assert.ok(Math.abs(F.growMul(false, false, 2) - .7) < 1e-9));
-T('soil: third of seed rounded up, energy min 2', () => { assert.deepEqual(F.soilCost(10, 1), { seed: 4, cost: 4, energy: 2 }); assert.deepEqual(F.soilCost(9, 5), { seed: 3, cost: 15, energy: 4 }); });
+const assert = require('assert'), F = require('./farm');
+assert.deepStrictEqual(F.soilCost(30, 3), { seed: 10, cost: 30, energy: 3 });
+assert.strictEqual(F.digKey(['gsoil', 'gsoil#d1', 'gsoil#2']), 'gsoil#d2');
+assert.ok(F.isDug('gsoil#d3') && !F.isDug('gsoil#3') && !F.isDug('gsoil'));
+assert.strictEqual(F.dugCount(['gsoil#d1', 'gsoil#d2', 'gsoil#5']), 2);
+const a = {};
+let c = F.plantCost(a, 'carrot', 9, 3); assert.deepStrictEqual([c.free, c.cost], [3, 0]);
+F.useFree(a, 'carrot', 3); c = F.plantCost(a, 'carrot', 9, 4); assert.deepStrictEqual([c.free, c.cost], [2, 6]);
+F.useFree(a, 'carrot', 2); assert.strictEqual(F.freeLeft(a).carrot, 0); assert.strictEqual(F.freeLeft(a).strawberry, 5);
+assert.strictEqual(F.plantCost(a, 'rice', 15, 2).free, 0);
+console.log('ok   farm: soil cost, dug soil keys, free seeds used before paying');

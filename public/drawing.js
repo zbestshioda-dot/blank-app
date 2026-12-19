@@ -209,7 +209,7 @@ function draw(t) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
       else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .9 : .38 + Math.sin(t / 260) * .08; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
-        sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
+        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
     else if (k === 5) drawCar(e, X, Y);
     else if (k === 6) { drawPet(e, X, Y, t); if (e === XMAS_DEER) xmasSign(X, Y, t); }
@@ -233,7 +233,7 @@ function draw(t) {
   } finally { ctx.globalAlpha = 1; const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
-  if (A?.yard) drawYardLocks(A, X, Y, t);
+  if (A?.yard) { drawYardLocks(A, X, Y, t); drawDigCell(X, Y, t); }
   if (!dlgQ) for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) drawBuildingSign(b, X, Y);   // 💬 talking: place signs step aside
   if (A?.id === 'town' && G.ranch && vis(G.ranch.gate[0] + 1.5, G.ranch.y1, 6)) { const R = G.ranch; sign(`🐄 ฟาร์มปศุสัตว์ · ${ranchOpen() ? 'ประตูเปิด' : 'ประตูปิด'}`, (R.gate[0] + 1.5) * TS + X, (R.y1 - .9) * TS + Y, { size: TS * .3, bg: 'rgba(110,70,35,.92)', border: '#e8c58a88' }); for (const b of R.barns) sign(`${b.icon} ${b.label}`, b.x * TS + X, (R.y0 + .2) * TS + Y, { size: TS * .26, bg: 'rgba(150,50,40,.9)', border: '#ffd9a088' }); }
   for (const s of G.stations) {
@@ -459,7 +459,7 @@ function drawSprinkler(e, X, Y, t) {
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; ctx.beginPath(); ctx.arc(px + Math.cos(a) * R, py + Math.sin(a) * R * .8 - Math.sin(ph * Math.PI) * TS * .3, Math.max(1.5, TS * .05), 0, 7); ctx.fill(); }
 }
 // a crop on a soil tile: wet soil darkens, a dry one asks for water; the plant goes seed -> sprout -> leafy -> budding -> ripe
-const CROP_TINT = {}, CROP_IMG = new Image(), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7 }; CROP_IMG.src = 'assets/crops.webp?v=1';
+const CROP_TINT = {}, CROP_IMG = new Image(), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7, carrot: 8, strawberry: 9 }; CROP_IMG.src = 'assets/crops.webp?v=2';
 function cropTint(id) {                         // the ripe crop's colour, for the buds (sampled once from its emoji)
   if (CROP_TINT[id]) return CROP_TINT[id];
   try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.font = '14px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.items[id].icon, 8, 9);
@@ -481,13 +481,25 @@ function cropTags() {
     sign(txt, x, y - TS * .95, { size: TS * .24, bg: ripe ? 'rgba(40,120,40,.92)' : dry ? 'rgba(30,90,170,.92)' : 'rgba(30,24,18,.8)' });
   }
 }
+// 🟫 hoed soil from assets/soil.webp (row 0 dry, row 1 wet; 16 joins = soilSprite's y_soil<i>); wet fades in over 0.6 s after watering
+const SOIL_IMG = new Image(); SOIL_IMG.src = 'assets/soil.webp?v=1'; const SOIL_WET = new Map();
+function drawSoil(e, X, Y) {
+  if (!SOIL_IMG.naturalWidth) return false;
+  const i = +e[0].slice(6) || 0, x = Math.round((e[1] - .5) * TS + X), y = Math.round((e[2] - 1) * TS + Y), s = Math.ceil(TS);
+  const pl = wd?.houses?.[e[4].house]?.[10]?.[e[4].k], wet = !!pl && pl[2] !== 0 && pl[1] > Date.now() + clockOff, now = performance.now();
+  let w = SOIL_WET.get(e[4].k); if (!w || w[0] !== wet) SOIL_WET.set(e[4].k, w = [wet, w ? now : 0]);
+  const a = Math.min(1, (now - w[1]) / 600), wa = wet ? a : 1 - a;
+  ctx.drawImage(SOIL_IMG, i * 64, 0, 64, 64, x, y, s, s);
+  if (wa > 0) { ctx.globalAlpha = wa; ctx.drawImage(SOIL_IMG, i * 64, 64, 64, 64, x, y, s, s); ctx.globalAlpha = 1; }
+  return true;
+}
 function drawSoilCrop(e, X, Y, t) {
   const pl = wd?.houses?.[e[4].house]?.[10]?.[e[4].k], px = e[1] * TS + X, py = (e[2] - .5) * TS + Y;
   if (pl && FARM_TAGS) TAGQ.push([pl, px, py]);
   if (near?.id === 'yf:' + e[4].k) { ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.strokeRect(px - TS / 2 + 1, py - TS / 2 + 1, TS - 2, TS - 2); }
   if (!pl) return;
   const [crop, readyAt, w] = pl, it = G.items[crop], left = readyAt - (Date.now() + clockOff), total = G.crops[crop].grow * 1000 * (w === 0 ? 2 : 1), prog = clamp(1 - left / total, 0, 1);
-  if (left > 0 && w !== 0) { ctx.fillStyle = 'rgba(40,20,5,.32)'; ctx.fillRect(px - TS * .42, py - TS * .42, TS * .84, TS * .84); }   // watered: dark damp soil
+  if (left > 0 && w !== 0 && !SOIL_IMG.naturalWidth) { ctx.fillStyle = 'rgba(40,20,5,.32)'; ctx.fillRect(px - TS * .42, py - TS * .42, TS * .84, TS * .84); }   // watered: dark damp soil
   const sway = Math.sin(t / 600 + e[1] * 3) * TS * .03, by = py + TS * .22, st = left <= 0 ? 4 : Math.min(3, Math.floor(prog * 4));
   const cs = atlas?.sprites?.[`cr_${crop}_${st}`], cr = CROP_ROW[crop];
   if (CROP_IMG.complete && CROP_IMG.naturalWidth && cr !== undefined) {   // 🌱 painted growth sheet (seed, sprout, half, ripe), feet on the tile
@@ -531,12 +543,25 @@ function drawSoilCrop(e, X, Y, t) {
 // 🧰 the garden tool in the hand for a moment after planting / watering / harvesting (0 hoe chops, 1 can tips and drips, 2 seed bag shakes)
 const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/ftools.webp?v=1';
 function drawFTool(p, px, py, H, dir) {
-  const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1200 : 2; if (u > 1 || !FTOOL_IMG.naturalWidth) return;
-  const k = f[0], s = dir === 'left' ? -1 : 1, sz = TS * .62, a = k === 0 ? Math.sin(u * Math.PI * 3) * .7 - .2 : k === 1 ? Math.min(1, u * 4) * .6 : Math.sin(u * Math.PI * 6) * .25;
-  ctx.save(); ctx.translate(px + s * TS * .24, py - H * .36); ctx.scale(s, 1); ctx.rotate(a);
-  ctx.drawImage(FTOOL_IMG, k * 64, 0, 64, 64, -sz * .15, -sz * .85, sz, sz);
-  if (k === 1 && u > .25) { ctx.fillStyle = '#7cc8ff'; for (let i = 0; i < 3; i++) { const d = ((u * 3 + i / 3) % 1) * TS * .35; ctx.fillRect(sz * .78 + i * 2, -sz * .3 + d, 2, 3); } }
-  ctx.restore();
+  const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2; if (u > 1 || !FTOOL_IMG.naturalWidth) return;
+  const k = f[0], s = dir === 'left' ? -1 : 1, sz = TS * .62, io = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, fade = Math.min(1, u * 8, (1 - u) * 6);
+  let a, lift = 0;
+  if (k === 0) {   // ⛏️ hoe: slow wind-up over the head, a quick chop, a small bounce, twice
+    const q = (u * 2) % 1; a = q < .55 ? -1.15 * io(q / .55) : q < .7 ? -1.15 + 1.75 * io((q - .55) / .15) : .6 - .2 * Math.sin((q - .7) / .3 * Math.PI);
+    lift = q < .55 ? -TS * .08 * io(q / .55) : 0;
+  } else if (k === 1) { a = u < .2 ? io(u / .2) * .75 : u < .8 ? .75 + Math.sin(u * 18) * .03 : .75 * (1 - io((u - .8) / .2)); }   // 🚿 can: tip, pour, tip back
+  else a = Math.sin(u * Math.PI * 6) * .25 * (1 - u);   // 🌱 seed bag shake
+  ctx.save(); ctx.globalAlpha = fade; ctx.translate(px + s * TS * .24, py - H * .36 + lift); ctx.scale(s, 1); ctx.rotate(a);
+  ctx.drawImage(FTOOL_IMG, k * 64, 0, 64, 64, -sz * .15, -sz * .85, sz, sz); ctx.restore();
+  const gx = px + s * TS * .62, gy = py + TS * .05;   // the ground cell in front
+  if (k === 0) { const q = (u * 2) % 1; if (q > .68) { const v = (q - .68) / .32; ctx.save(); ctx.globalAlpha = 1 - v;   // dirt clods fly up at the hit
+      for (let j = 0; j < 6; j++) { const ang = -Math.PI / 2 + (j - 2.5) * .45, d = TS * .3 * v; ctx.fillStyle = j % 2 ? '#7a4a28' : '#a06a3c'; ctx.fillRect(gx + Math.cos(ang) * d * s - 2, gy + Math.sin(ang) * d + TS * .4 * v * v - 2, 4, 4); }
+      ctx.restore(); } }
+  if (k === 1 && u > .18 && u < .85) {   // a curved stream of drops from the spout, little rings where they land
+    const sx = px + s * TS * .62, sy = py - H * .42; ctx.save(); ctx.fillStyle = '#8fd3ff';
+    for (let j = 0; j < 7; j++) { const v = ((u * 4 + j / 7) % 1), x = sx + s * TS * .2 * v, y = sy + (gy - sy) * v * v; ctx.globalAlpha = .9 - v * .3; ctx.fillRect(Math.round(x), Math.round(y), 2, 3); }
+    ctx.strokeStyle = '#bfe6ff'; ctx.lineWidth = 1; for (let j = 0; j < 2; j++) { const v = (u * 3 + j / 2) % 1; ctx.globalAlpha = 1 - v; ctx.beginPath(); ctx.ellipse(sx + s * TS * .2, gy, 2 + v * TS * .22, 1 + v * TS * .08, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore(); }
 }
 // a garden bed: wooden frame, dark tilled soil in furrows, crops planted in two rows that grow and ripen
 function drawPlot(s, px, py, t) {

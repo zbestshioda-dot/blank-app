@@ -1629,6 +1629,8 @@ const ITEMS = {
   sunflower: { name: 'ทานตะวัน', icon: '🌻', kind: 'crop', base: 75 },
   pumpkin: { name: 'ฟักทอง', icon: '🎃', kind: 'crop', base: 140, eat: { hunger: 15 } },
   watermelon: { name: 'แตงโม', icon: '🍉', kind: 'crop', base: 190, eat: { hunger: 12, energy: 3 } },
+  carrot: { name: 'แครอท', icon: '🥕', kind: 'crop', base: 18, eat: { hunger: 5 } },
+  strawberry: { name: 'สตรอว์เบอร์รี่', icon: '🍓', kind: 'crop', base: 160, eat: { hunger: 6, energy: 2 } },
   // 🐄 ranch goods (rancher work at the barns; sold at the central market, cooked at the kitchen)
   r_egg:  { name: 'ไข่ไก่สด', icon: '🥚', kind: 'crop', base: 25, ranch: 1 },
   r_milk: { name: 'นมวัวสด', icon: '🥛', kind: 'crop', base: 60, ranch: 1, eat: { hunger: 6, energy: 4 } },
@@ -1992,6 +1994,8 @@ const CROPS = {
   sunflower: { seed: 60, grow: 540, min: 4, max: 5 },
   pumpkin: { seed: 110, grow: 720, min: 3, max: 4 },
   watermelon: { seed: 150, grow: 840, min: 3, max: 4 },
+  carrot: { seed: 9, grow: 150, min: 3, max: 5 },          // 🥕 quick and cheap
+  strawberry: { seed: 120, grow: 1080, min: 3, max: 5 },   // 🍓 slow and dear
 };
 // ops: what each ingredient goes through in the cooking battle before it goes on the plate (chop / fry need you standing
 // at the board or the pan; boil / grill cook by themselves and must be taken off in time or they are ruined)

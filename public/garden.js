@@ -36,6 +36,34 @@ function farmHud() {
   el.classList.remove('hidden');
 }
 setInterval(() => { try { if (G && me && (near?.type === 'yfield' || $('#farmHud'))) farmHud(); } catch (e) { } }, 250);
+// ⛏️ dig: standing on grass in your own unlocked yard, a button by your feet turns that cell into soil (needs the hoe, bought once)
+function digCell() {
+  const A = drawArea, m = P.get(myId); if (!A?.yard || A.house !== me?.house || !m || panel || placing || picking) return null;
+  if (near?.type === 'yfield' && near.tile) return null;
+  const cx = Math.floor(m.x - A.x), cy = Math.floor(m.y - A.y);
+  if (!(cx + .5 >= .7 && cx + .5 <= G.yard.w - .7 && cy + 1 >= 1.5 && cy + 1 <= G.yard.h - .8)) return null;
+  const z = Math.max(0, Math.min(2, Math.floor((cx + .5 - 1) / G.yard.zw))) + 3 * Math.max(0, Math.min(2, Math.floor((cy + .5 - 1) / G.yard.zh)));
+  if (!yzOpen(A.house, z) || tileAt(A.x + cx, A.y + cy) !== '.') return null;   // grass only
+  const h = wd?.houses?.[A.house]; if (h) for (const k of h[2]) { const p = furnPos(h, k), f = G.shop.furniture[fbase(k)]; if (p && p[0] === 9 && (f?.tile || f?.sprk) && Math.floor(p[1]) === cx && Math.round(p[2]) - 1 === cy) return null; }
+  return { x: A.x + cx, y: A.y + cy };
+}
+let DIGC = null;
+function digHud() {
+  let el = $('#digBtn'); DIGC = digCell();
+  if (!DIGC) { if (el) el.classList.add('hidden'); return; }
+  if (!el) { el = document.createElement('button'); el.id = 'digBtn'; el.className = 'hx hidden'; document.body.appendChild(el);
+    el.addEventListener('click', () => { FX.play('click'); if (me.hoe) return send({ t: 'yfarm', op: 'dig' });
+      popup(tr(`⛏️ ซื้อจอบ ${money(G.hoePrice || 500)}? ใช้ขุดหญ้าในสวนเป็นแปลงดินได้เรื่อยๆ (ช่องละ ⚡2)`), [[tr('ซื้อจอบ'), 'good', () => send({ t: 'yfarm', op: 'hoe' })], [tr('ไว้ก่อน'), '', () => { }]]); }); }
+  const lb = me.hoe ? tr('ขุดดิน') : tr('ซื้อจอบ'); if (el.dataset.lb !== lb) { el.dataset.lb = lb; el.innerHTML = `<span>⛏️</span><small>${esc(lb)}</small>`; }
+  const cm = camera(); el.style.left = Math.round((DIGC.x + 1.6) * TS - cm.x) + 'px'; el.style.top = Math.round((DIGC.y + .1) * TS - cm.y) + 'px';
+  el.classList.remove('hidden');
+}
+setInterval(() => { try { if (G && me) digHud(); } catch (e) { } }, 200);
+function drawDigCell(X, Y, t) {   // the cell the hoe will hit: a soft pulsing dashed square
+  if (!DIGC) return; const x = DIGC.x * TS + X, y = DIGC.y * TS + Y;
+  ctx.save(); ctx.strokeStyle = `rgba(255,214,110,${.55 + Math.sin(t / 220) * .25})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 60;
+  ctx.strokeRect(Math.round(x) + 1.5, Math.round(y) + 1.5, Math.ceil(TS) - 3, Math.ceil(TS) - 3); ctx.restore();
+}
 function soilBedOf(h, k) {
   const cell = o => { const p = furnPos(h, o); return p && p[0] === 9 && G.shop.furniture[fbase(o)]?.tile ? `${Math.floor(p[1])},${Math.round(p[2]) - 1}` : null; };
   const at = new Map(); for (const o of h[2]) { const c = cell(o); if (c) at.set(c, o); }
