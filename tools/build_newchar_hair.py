@@ -30,6 +30,8 @@ for r, st in enumerate(STYLES):
     hw = rw * bw; hx = (bx0 + bx1) / 2 + sx * bw - hw / 2; hy = by0 + t * bh   # head box (left, top, width) in the source
     k = HW / hw; img = rgba.resize((round(576 * k), round(576 * k)), Image.LANCZOS)
     cell = Image.new('RGBA', (CELL, CELL)); cell.paste(img, (round(HX0 - hx * k), round(HY0 - hy * k)), img)
+    if view == 'front':   # stray strand tips over the cheeks: the face below the brows stays clear
+      a = np.array(cell); a[round(HY0 + HW * .55):HY0 + HW + 6, round(HX0 + HW * .14):round(HX0 + HW * .86), 3] = 0; cell = Image.fromarray(a, 'RGBA')
     sheet.paste(cell, (c * CELL, 0))
   sheet.save(f'{OUT}/hair_{st}.webp', lossless=True)
 json.dump(meta, open(f'{OUT}/hair.json', 'w'))
