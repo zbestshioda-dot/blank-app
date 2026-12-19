@@ -328,6 +328,7 @@ const FN = {
   xmasGo(m) { closePanel(); setGuide(m.key, false, true); },
   story() { storyOpen(); },
   czBet(m) { if (me.money < m.v) return toast(`💵 เงินสดไม่พอแทง ${money(m.v)} · คาสิโนใช้เงินสดเท่านั้น ถอนจากธนาคารก่อนนะ`, '🎰', false); czBetV = m.v; FX.play('click'); refreshPanel(true); },
+  obHelp() { openPanel({ kind: 'obhelp' }); },
   czOwn(m, root) { const C = G.casino, v = Math.floor(+(root.querySelector('#czOwn')?.value || 0)); if (!(v >= C.min && v <= C.max)) return toast(`แทงได้ครั้งละ ${money(C.min)}–${money(C.max)}`, '🎰', false); FN.czBet({ v }); },
   czGo(m) { const s = STN(m.st); if (s) { panel = null; openPanel({ kind: s.type, st: s.id }); } },
   pushOn() { pushOn(true); },

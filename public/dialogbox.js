@@ -247,6 +247,7 @@ function misReadyWatch() {
 }
 const MAYOR_HI = ['สวัสดีท่านนายก! 🙇', 'ท่านนายกมาแล้ว! ยินดีต้อนรับ 🏛️', 'ขอบคุณที่ดูแลเมืองนะท่านนายก 🙏', 'ท่านนายกแวะมาเยี่ยม ดีใจจัง ✨'];
 function talkTo(n, st) {
+  if (obOn()) send({ t: 'ob.talk', st });   // 🎓 onboarding goal 1 (the server checks you stand at the desk)
   if (me?.nb?.v === 2) send({ t: 'nbev', k: 'talk' });
   const now = performance.now(), quick = now - (talkedAt[n.id] || -1e9) < 90000; talkedAt[n.id] = now;
   const openIt = () => { dialogClose(); openPanel({ kind: STN(st)?.type || 'staff', st }); };

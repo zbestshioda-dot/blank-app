@@ -1059,6 +1059,7 @@ function renderPanel(p) {
     case 'achv': return achvPanel();
     case 'rewards': return rewardsPanel();
     case 'tguide': return tguidePanel();
+    case 'obhelp': return obHelpPanel();
     case 'ach':
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();
@@ -1387,7 +1388,7 @@ function renderPanel(p) {
     case 'settings': {   // ⚙️ two cards: switches (pill toggles) on the left, account & links on the right
       const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
       const tg = (label, on, m, sub = '') => `<div class="srow"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${B(on ? 'เปิด' : 'ปิด', m, 'tgl' + (on ? ' on' : ''))}</div>`;
-      return `<h2>⚙️ ตั้งค่าเกม</h2><div class="sgrid"><div class="scard">
+      return `<h2>⚙️ ตั้งค่าเกม</h2><div style="text-align:center;margin:-2px 0 8px">${B('❓ ปุ่มต่างๆ ทำอะไร', { fn: 'obHelp' })}</div><div class="sgrid"><div class="scard">
         <details class="prefGroup"><summary>${window.LT_LANG === 'en' ? 'Audio & alerts' : 'เสียงและการแจ้งเตือน'}</summary>
         ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔋 ประหยัดเสียง', FX.opts.liteAudio, { fn: 'toggle', k: 'liteAudio' }, 'ลดจำนวนเสียงซ้อนและหน่วยความจำที่ใช้')}${tg('🌿 เสียงธรรมชาติ', FX.opts.ambience, { fn: 'toggle', k: 'ambience' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}${TTS_ON ? tg('🗣️ เสียงพูดอัตโนมัติ', FX.opts.voice, { fn: 'toggle', k: 'voice' }, 'คุยกับ NPC แล้วพูดเอง') : ''}
         <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>

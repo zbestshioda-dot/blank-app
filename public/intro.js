@@ -28,7 +28,7 @@ function endStory() { storyStep = -1; $('#tutSkip').textContent = 'ข้าม'
 const TUT_NB = () => [['👋', 'ยินดีต้อนรับสู่เมือง!', 'ตัวคุณคือคนที่มีป้ายชื่อ<b>สีเหลือง</b><br>มี<b>เบ็ดในมือ</b>แล้ว! เห็น<b>เงาปลาเรืองแสง</b>ในน้ำตรงหน้าไหม?<br>กดปุ่มใหญ่ <b>🎣 เหวี่ยงเบ็ด</b> ได้เลย']];
 const tutSteps = () => tutFull || !nbDay1() ? TUT() : TUT_NB();
 // the login bonus waits through the tutorial, and for newcomers until their first starter step is done (one thing at a time)
-const dailyWait = () => tutPending || nbQuiet() || !!(nbActive() && !(me.nb.p || []).some(Boolean));   // v2 newcomers: after the starter path (or tomorrow)
+const dailyWait = () => tutPending || obOn() || nbQuiet() || !!(nbActive() && !(me.nb.p || []).some(Boolean));   // v2 newcomers: after the starter path (or tomorrow)
 function showTut(i = 0, full) {
   if (i === 0) tutFull = !!full;
   tutStep = i; const steps = tutSteps(), [icon, title, b0] = steps[i], body = tr(b0);

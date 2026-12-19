@@ -57,7 +57,7 @@ function pDim(p) {
   if (cuDim()) return p.npc ? -1 : CU.ids?.includes(p.id) ? 1 : 0;
   return 0;
 }
-function inMyDim(p) { if (WW.ph !== 'on' && ZN.ph !== 'on' && !cuDim()) return true; const d = pDim(p); return d < 0 || d === myDim(); }
+function inMyDim(p) { if (obHideOther(p)) return false; if (WW.ph !== 'on' && ZN.ph !== 'on' && !cuDim()) return true; const d = pDim(p); return d < 0 || d === myDim(); }
 let zGroanT = 0;
 function drawZDecals(X, Y, t, A) {
   if (ZN.ph === 'on' && myDim() !== 1) return;

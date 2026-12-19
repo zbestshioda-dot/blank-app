@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('node:assert/strict');
+const OB = require('./onboard');
+const a = { ob: OB.fresh(), x: 0, y: 0 };
+assert.equal(OB.on(a), true); assert.equal(OB.hud(a), 0);
+assert.equal(OB.ev(a, 'eat', 1), null, 'wrong step does nothing');
+assert.equal(OB.ev(a, 'talk:staff_beggar', 1).money, 100); assert.equal(a.ob.s, 1); assert.equal(OB.hud(a), 1);
+assert.ok(OB.ev(a, 'eat', 1));
+const stn = id => id === 'staff_fishing' ? { x: 10, y: 10, r: 1.3 } : null;
+assert.equal(OB.atKey(a, stn), null, 'far away');
+a.x = 11; a.y = 11; assert.equal(OB.atKey(a, stn), 'at:staff_fishing');
+assert.ok(OB.ev(a, 'at:staff_fishing', 1)); assert.equal(OB.hud(a), 3);
+assert.ok(OB.ev(a, 'fish', 1));
+const r = OB.ev(a, 'sell', 5); assert.equal(r.fin, true); assert.equal(r.gems, OB.END.gems); assert.equal(a.ob.done, 5);
+assert.equal(OB.on(a), false); assert.equal(OB.ev(a, 'sell', 6), null, 'pays once');
+const b = { ob: OB.fresh() }; assert.equal(OB.skip(b, 2), true); assert.equal(OB.on(b), false); assert.equal(OB.skip(b, 3), false);
+assert.equal(OB.on({}), false, 'older players: no onboarding'); assert.equal(OB.hud({}), 3);
+console.log('ok   onboarding: real actions move it, one step at a time, pays once, skip, older players untouched');

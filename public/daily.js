@@ -26,7 +26,7 @@ const popOnce = () => autoPop ? false : (autoPop = 1, true);
 const xtraSeen = k => { try { return localStorage.getItem(k); } catch { return 1; } }, xtraMark = k => { try { localStorage.setItem(k, 1); } catch { } };
 function xtraQueue() {   // show today's gift, then the paper, once each, when nothing else is on screen
   clearTimeout(xtraT); xtraT = setTimeout(() => {
-    if (!me || panel || dlgQ || msQ || hgIn() || areaOf(me.x, me.y)?.id === 'toxic' || !$('#tut')?.classList.contains('hidden') || $('.hatchPop')) return xtraQueue();   // (☠️ not while zombies are around: it covered the screen)
+    if (!me || obOn() || panel || dlgQ || msQ || hgIn() || areaOf(me.x, me.y)?.id === 'toxic' || !$('#tut')?.classList.contains('hidden') || $('.hatchPop')) return xtraQueue();   // (☠️ not while zombies are around: it covered the screen)
     if (N3V && !N3V.got.includes(N3V.day)) return N3V.day > 0 || !nbActive() ? (popOnce() && openPanel({ kind: 'n3' })) : xtraQueue();   // day 1: after the starter path
     if (PAPER && !nbActive() && (PAPER.items.length || PAPER.rich.length) && !xtraSeen('paper_' + PAPER.d) && popOnce()) { xtraMark('paper_' + PAPER.d); return openPanel({ kind: 'paper' }); }
   }, 2500);
@@ -757,7 +757,7 @@ function xmasHtml() {
 }
 setTimeout(function xmasDaily() {
   setTimeout(xmasDaily, 30000);
-  if (!me || !G || panel || tutPending || nbActive() || hgIn() || !xmasLeft() || document.querySelector('#daily')?.offsetParent || document.querySelector('#tut:not(.hidden)')) return;
+  if (!me || !G || panel || tutPending || nbActive() || obOn() || hgIn() || !xmasLeft() || document.querySelector('#daily')?.offsetParent || document.querySelector('#tut:not(.hidden)')) return;
   if ((me.pets || []).includes('reindeer') && (me.vehicles || []).includes('sleigh')) return;
   const d = new Date(Date.now() + clockOff + 7 * 3600e3).toISOString().slice(0, 10);
   try { if (localStorage.getItem('ltXmasDay') === d || autoPop) return; localStorage.setItem('ltXmasDay', d); } catch { return; }   // something else already popped up: try again next visit
@@ -1410,7 +1410,7 @@ function msHud() {
   if (chatNew()) { $('#phoneBtn')?.classList.add('has'); if (msHud.k !== chatKey()) { msHud.k = chatKey(); toast('💬 มีข้อความใหม่ในมือถือ', '💬', false); try { FX.play('chime'); navigator.vibrate?.(60); } catch { } } }
   if (v?.step && !v.end) {
     el.innerHTML = `<i>📖</i><span><b>บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</b><em>${esc(msHint(v.step))}</em></span><u class="msFold">‹</u>`;
-    if (v.ch === 0 && v.si === 0 && !nbActive() && !panel && !dlgQ && !msQ) {
+    if (v.ch === 0 && v.si === 0 && !nbActive() && !obOn() && !panel && !dlgQ && !msQ) {
       let seenI = ''; try { seenI = localStorage.getItem('lt_ms_intro') || ''; } catch { }
       if (!seenI && popOnce()) {
         try { localStorage.setItem('lt_ms_intro', '1'); } catch { }
@@ -1455,7 +1455,7 @@ setInterval(() => {
   el.classList.toggle('hidden', !(on || (c && me.career !== 'none' && !nbActive()))); el.classList.toggle('emp', !on);   // (farm HUD: the job shortcut lives on the 📈 EXP bar)
   const h = on ? '<i>💼</i><span><b>ยังว่างงาน</b><em>แตะเลือกงานแรก พี่ฟ้าพาไปสมัคร</em></span>' : c ? `<i>${c.icon}</i><span><b>${esc(c.name)} Lv.${me.lv || 1}</b><em>แตะดูงานของฉัน · เปลี่ยนงาน · ลาออก</em></span>` : '';
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
-  if (!on || panel || dlgQ || msQ) return;
+  if (!on || obOn() || panel || dlgQ || msQ) return;
   const k = 'jobNudge_' + new Date().toDateString(); let seen = 1; try { seen = localStorage.getItem(k); } catch { }
   if (!seen && performance.now() - lastInput > 3000 && (window.__jobT = (window.__jobT || 0) + 1) > 20) { try { localStorage.setItem(k, 1); } catch { } jobPick(); }   // ~40 s into the session, while idle
 }, 2000);
