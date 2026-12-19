@@ -35,7 +35,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     yy, xx = np.mgrid[:bm.shape[0], :bm.shape[1]]   # arms = body pixels beside the head (drawn back over the hair)
     arms = bm & (yy < y1 + hh // 3) & (((xx - c0) / (hw * .55)) ** 2 + ((yy - (y0 + y1) / 2) / (hh * .55)) ** 2 > 1.0)
     lb, n = nd.label(arms); arms = np.isin(lb, [v for v in np.unique(lb[y1:]) if v])   # (ears stay under the hair: only parts that reach down to the body)
-  m = nd.binary_fill_holes(ofg[s2]); m[:max(0, oy - 40)] = False; lb, n = nd.label(m); sz_ = nd.sum(m, lb, range(1, n + 1)); m = np.isin(lb, 1 + np.where(sz_ >= 400)[0]); img = Image.fromarray(np.dstack([oim[s2].astype(np.uint8), (m * 255).astype(np.uint8)]), 'RGBA')
+  m = nd.binary_fill_holes(ofg[s2]); m[:max(0, oy - 40)] = False; lb, n = nd.label(m); sz_ = nd.sum(m, lb, range(1, n + 1)); m = np.isin(lb, 1 + np.where(sz_ >= 400)[0]); m &= ~np.isin(lb, [v for v in np.unique(np.r_[lb[:, 0], lb[:, -1]]) if v]); img = Image.fromarray(np.dstack([oim[s2].astype(np.uint8), (m * 255).astype(np.uint8)]), 'RGBA')
   lifted = hlayer = None
   if flag == 'H' and HAT_UP:   # lift the hat: bald head back where it sat, the hat drawn HAT_UP head-heights higher
     body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70
