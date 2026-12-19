@@ -11,6 +11,9 @@ A, FIT, FC, H, big = G['A'], G['FIT'], G['FC'], G['H'], G['big']
 BG = np.array([197, 22, 88]); BODY = G['im']
 def load(oid):
   im = np.array(Image.open(f'tools/art_src/newchar/{oid}.jpg').convert('RGB')).astype(int); return im, np.sqrt(((im - BG) ** 2).sum(-1)) > 70
+def brow_cut(view, fi):   # face cell row where the eyes start (top of the biggest feature)
+  a = np.array(Image.open(f'{A}/face_{"side" if view == "side" else "front"}.webp'))[:, fi * FC:fi * FC + FC, 3] > 0
+  lb, n = nd.label(a); k = np.bincount(lb.ravel())[1:].argmax() + 1; return np.where((lb == k).any(1))[0][0]
 def compose(oim, ofg, i, view, style, fi, flag, P=60):
   k, s = big[i]; _, (x0, y0, x1, y1) = G['body'](k, s)
   s2 = (slice(max(0, s[0].start - P), s[0].stop), slice(s[1].start - P, s[1].stop + P)); oy, ox = s[0].start - s2[0].start, P
@@ -31,6 +34,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
     a = np.array(img); a[..., :3][keep] = body[keep].astype(np.uint8); a[..., 3][keep] = np.where(bfg[keep], 255, 0); img = Image.fromarray(a, 'RGBA')
     flag = ''
   hw, hh = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; kx, ky = hw / 48, hh / 48
+  hair = None
   if flag != 'M' and style:
     cell, (hx, hy, hwc) = H['cell'], H['head']; vi = H['views'].index(view); k2 = hw / hwc
     dx, dy, sc = FIT['hair'][style][view]; sz = round(cell * k2 * sc)
@@ -46,13 +50,21 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
         bot[:cols[0]] = bot[cols[0]]; bot[cols[-1] + 1:] = bot[cols[-1]]   # past the hat's sides: same depth as its side edge
         yy = np.arange(hat.shape[0])[:, None]; hide = (yy <= bot[None, :]) | hat
         a = np.array(layer); a[..., 3][hide] = 0; layer = Image.fromarray(a, 'RGBA')
-    img.alpha_composite(layer)
+    img.alpha_composite(layer); hair = np.array(layer)[..., 3] > 40
     if arms is not None:
       a = np.array(img); top = Image.fromarray(np.dstack([a[..., :3], np.where(arms, a[..., 3], 0).astype(np.uint8)]), 'RGBA'); img.alpha_composite(top)
   if flag != 'M' and view != 'back':
     dx, dy, sx, sy = FIT['face'][view]; w2, h2 = round(hw * sx), round(hh * sy)
     f = Image.open(f'{A}/face_{"side" if view == "side" else "front"}.webp').crop((fi * FC, 0, fi * FC + FC, FC)).resize((w2, h2), Image.LANCZOS)
-    img.alpha_composite(f, (round(cx - w2 / 2 + dx * kx), round(cy - h2 / 2 + dy * ky)))
+    px, py = round(cx - w2 / 2 + dx * kx), round(cy - h2 / 2 + dy * ky)
+    if hair is not None:   # brows stay under the fringe: face rows above the eyes are hidden where hair is
+      cut = round(brow_cut(view, fi) * h2 / FC); fa = np.array(f); H2, W2 = hair.shape
+      for yy in range(min(cut, h2)):
+        Y = py + yy
+        if 0 <= Y < H2:
+          xs = np.arange(w2) + px; ok = (xs >= 0) & (xs < W2); row = np.zeros(w2, bool); row[ok] = hair[Y, xs[ok]]; fa[yy, row, 3] = 0
+      f = Image.fromarray(fa, 'RGBA')
+    img.alpha_composite(f, (px, py))
   return img.crop(img.getbbox())
 if __name__ == '__main__':
   oid, flag, out = sys.argv[1], sys.argv[2], sys.argv[3]; oim, ofg = load(oid)
