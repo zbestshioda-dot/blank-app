@@ -20,7 +20,16 @@ def body_heads():
     widest = w[top:top + int(len(ys) * .5)].max(); neck = next(y for y in range(top + int(len(ys) * .25), ys[-1]) if w[y] < widest * .6)
     cols = np.where(m[top:neck].any(0))[0]; x0, x1 = cols[0], cols[-1] + 1
     out[view] = to_canvas(m.astype(np.uint8) * 255, (x0, top, x1, neck))
+    if view == 'side': out['side_a'] = side_anchor(im[s], m, (x0, top, x1, neck))
   return out
+def side_anchor(rgb, mask, box):   # returns (ear x, ear y, front x) in cell px
+  x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0; inner = nd.binary_erosion(mask, iterations=max(2, w // 25))
+  yy, xx = np.mgrid[0:mask.shape[0], 0:mask.shape[1]]
+  dark = inner & (rgb.mean(2) < 110) & (xx > x0 + w * .5) & (xx < x0 + w * .85) & (yy > y0 + h * .45) & (yy < y0 + h * .92)
+  ys, xs = np.where(dark); ex, ey = xs.mean(), ys.mean()
+  row = mask[int(y0 + h * .45)]; fx = np.where(row)[0].min()
+  cx = lambda x: HB[0] + (x - x0) / w * (HB[2] - HB[0]); cy = lambda y: HB[1] + (y - y0) / h * (HB[3] - HB[1])
+  return cx(ex), cy(ey), cx(fx)
 def to_canvas(mask, box):   # mask (any size) whose head box is `box` → N×N canvas bool
   x0, y0, x1, y1 = box; kx = (HB[2] - HB[0]) * Z / (x1 - x0); ky = (HB[3] - HB[1]) * Z / (y1 - y0)
   img = Image.fromarray(mask).resize((max(1, round(mask.shape[1] * kx)), max(1, round(mask.shape[0] * ky))), Image.NEAREST)
@@ -37,6 +46,9 @@ def face_heads():   # the bald preview heads the faces were cut from, in face-ce
     if view == 'side':
       w = h.sum(1); top = box[1]; widest = w.max(); cut = next((y for y in range(top + (box[3] - top) // 2, box[3]) if w[y] < widest * .55), box[3]); box = (box[0], box[1], box[2], cut)
     out[view] = to_canvas(h.astype(np.uint8) * 255, box)
+    if view == 'side':
+      from build_newchar_face import im as fim
+      out['side_a'] = side_anchor(fim[y0:y1, cx0:cx1], h, box)
   return out
 def search(score, rng):
   best = None
@@ -51,13 +63,17 @@ if __name__ == '__main__':
   import sys; sys.path.insert(0, 'tools')
   B = body_heads(); F = face_heads(); fit = {'face': {}, 'hair': {}}
   hx0, hy0, hx1, hy1 = [v * Z for v in HB]; hw, hh = hx1 - hx0, hy1 - hy0
-  for view in ('front', 'side'):
+  for view in ('front',):
     b = B[view]
     def sc(dx, dy, sx, sy):
       m = warp(F[view], dx, dy, sx, sy); return (m & b).sum() / (m | b).sum()
     r = search(sc, (np.arange(-4, 4.1, 1), np.arange(-4, 4.1, 1), np.arange(.85, 1.16, .05), np.arange(.85, 1.16, .05)))
     r = search(sc, (np.arange(r[1] - 1, r[1] + 1.01, .25), np.arange(r[2] - 1, r[2] + 1.01, .25), np.arange(r[3] - .04, r[3] + .041, .02), np.arange(r[4] - .04, r[4] + .041, .02)))
     fit['face'][view] = [round(float(v), 3) for v in r[1:]]; print('face', view, 'IoU %.3f' % r[0], fit['face'][view])
+  C0 = ((HB[0] + HB[2]) / 2, (HB[1] + HB[3]) / 2)
+  def by_ear(a_src, a_dst):   # uniform scale from ear↔front distance, ear lands on ear → [dx, dy, s, s]
+    s = (a_dst[0] - a_dst[2]) / (a_src[0] - a_src[2]); return [round(a_dst[0] - C0[0] - (a_src[0] - C0[0]) * s, 3), round(a_dst[1] - C0[1] - (a_src[1] - C0[1]) * s, 3), round(s, 3), round(s, 3)]
+  fit['face']['side'] = by_ear(F['side_a'], B['side_a']); print('face side by ear', fit['face']['side'], 'body', B['side_a'], 'face', F['side_a'])
   H = json.load(open(f'{A}/hair.json')); C = H['cell']
   for st in H['styles']:
     fit['hair'][st] = {}
@@ -68,10 +84,11 @@ if __name__ == '__main__':
       elif view == 'back': top = b & (rel_y < .78); eye = np.zeros_like(b)
       else: top = b & ((rel_y < .36) | ((rel_x > .52) & (rel_y < .7))); eye = b & (rel_y > .44) & (rel_y < .8) & (rel_x < .5)
       def sc(dx, dy, s, _):
-        m = warp(hair, dx, dy, s, s); return (m & top).sum() / top.sum() - 3 * (m & eye).sum() / max(1, eye.sum()) - .6 * abs(np.log(s)) - .012 * (abs(dx) + abs(dy))
+        m = warp(hair, dx, dy, s, s); return (m & top).sum() / top.sum() - .6 * (m & eye).sum() / max(1, eye.sum()) - .6 * abs(np.log(s)) - .012 * (abs(dx) + abs(dy))
       r = search(sc, (np.arange(-6, 6.1, 1), np.arange(-8, 8.1, 1), np.arange(.85, 1.31, .05), [0]))
       r = search(sc, (np.arange(r[1] - 1, r[1] + 1.01, .5), np.arange(r[2] - 1, r[2] + 1.01, .5), np.arange(r[3] - .04, r[3] + .041, .02), [0]))
       fit['hair'][st][view] = [round(float(v), 3) for v in r[1:4]]; print('hair', st, view, '%.3f' % r[0], fit['hair'][st][view])
+    a = H['side'][st]; fit['hair'][st]['side'] = by_ear((a['ear'][0], a['ear'][1], a['front']), B['side_a'])[:3]; print('hair', st, 'side by ear', fit['hair'][st]['side'])
   hand = 'tools/art_src/newchar/fit_hand.json'
   if os.path.exists(hand):
     hj = json.load(open(hand))

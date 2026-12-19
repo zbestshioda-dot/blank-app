@@ -14,10 +14,13 @@ FIT = {   # per view: (head w / hair w, head top offset / hair h, x shift / hair
   'm_wild':  [(.72, .3, 0), (.72, .22, 0), (.74, .26, -.04)],
   'f_bun':   [(.84, .33, 0), (.84, .27, 0), (.8, .31, -.06)],
 }
+# side view anchors in the source cell (576 px, read off the art): where the ear shows under the hair, and the hair's front edge at the forehead
+SIDE_EAR = {'m_spiky': (295, 380), 'f_bob': (338, 375), 'm_wild': (305, 400), 'f_bun': (318, 415)}
+SIDE_FRONT = {'m_spiky': 78, 'f_bob': 82, 'm_wild': 88, 'f_bun': 92}
 im = np.array(Image.open(SRC).convert('RGB')).astype(int)
 fg = np.sqrt(((im - BG) ** 2).sum(-1)) > 70
 skin = (im[..., 0] > 200) & (im[..., 1] > 140) & (im[..., 1] < 215) & (im[..., 2] < 190) & (im[..., 0] - im[..., 2] > 50)   # ear bits showing under the hair
-meta = {'cell': CELL, 'head': [HX0, HY0, HW], 'styles': STYLES, 'views': VIEWS}
+meta = {'cell': CELL, 'head': [HX0, HY0, HW], 'styles': STYLES, 'views': VIEWS, 'side': {}}
 for r, st in enumerate(STYLES):
   sheet = Image.new('RGBA', (CELL * 3, CELL))
   for c, view in enumerate(VIEWS):
@@ -30,6 +33,7 @@ for r, st in enumerate(STYLES):
     hw = rw * bw; hx = (bx0 + bx1) / 2 + sx * bw - hw / 2; hy = by0 + t * bh   # head box (left, top, width) in the source
     k = HW / hw; img = rgba.resize((round(576 * k), round(576 * k)), Image.LANCZOS)
     cell = Image.new('RGBA', (CELL, CELL)); cell.paste(img, (round(HX0 - hx * k), round(HY0 - hy * k)), img)
+    if view == 'side': ex, ey = SIDE_EAR[st]; meta['side'][st] = {'ear': [round(HX0 - hx * k + ex * k, 2), round(HY0 - hy * k + ey * k, 2)], 'front': round(HX0 - hx * k + SIDE_FRONT[st] * k, 2)}
     if view == 'front':   # stray strand tips over the cheeks: the face below the brows stays clear
       a = np.array(cell); a[round(HY0 + HW * .55):HY0 + HW + 6, round(HX0 + HW * .14):round(HX0 + HW * .86), 3] = 0; cell = Image.fromarray(a, 'RGBA')
     sheet.paste(cell, (c * CELL, 0))
