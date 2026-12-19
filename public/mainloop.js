@@ -66,7 +66,7 @@ function frame(t) {
       if (l > 1) { dx /= l; dy /= l; }
       { const dl = dkLv(m); if (dl && !driving()) { const a0 = Math.sin(performance.now() / 380) * (dl === 2 ? .6 : .22), c0 = Math.cos(a0), s0 = Math.sin(a0); [dx, dy] = [dx * c0 - dy * s0, dx * s0 + dy * c0]; } }   // 🥴 drunk: the path weaves
       if (running && (!canRun() || me.run === false && performance.now() - runSetT > 1500)) setRun(false);
-      const rv = me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null, sp = G.speed * (me.speedBase || me.speed || 1) * (rv ? rv.speed : running ? G.run.mul : 1) * (HGV?.on && hgIn() ? HGV.slow || 1 : 1) * mdt;
+      const rv = me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null, sp = G.speed * (me.speedBase || me.speed || 1) * (me.alms && !rv ? .88 : 1) * (rv ? rv.speed : running ? G.run.mul : 1) * (HGV?.on && hgIn() ? HGV.slow || 1 : 1) * mdt;
       // round to what we send so client and server always agree
       const r2 = v => Math.round(v * 100) / 100;
       const swim = swimming(), inPool0 = nearPoolW(m.x, m.y), ar0 = rv?.fly || me.admin && me.god?.fly ? areaOf(m.x, m.y) : null, stuck = !ar0 && !swim && blockedAt(m.x, m.y), free0 = (x, y) => stuck && !solid(x, y) ? true : ar0 ? x > ar0.x + .6 && y > ar0.y + .8 && x < ar0.x + ar0.w - .6 && y < ar0.y + ar0.h - .4 : !blockedAt(x, y);   // helicopters fly over everything, but stay on this map

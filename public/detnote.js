@@ -29,8 +29,8 @@ function detPanel() {
   return `<h2>🗂️ ${k.icon} ${esc(k.title)}</h2><div class="detTabs">${tabs}</div>${body}${B('🏳️ ส่งคดีคืน', { t: 'det', op: 'quit' }, 'warn')}`;
 }
 FN._sniff = () => {
-  const k = me.case, t = Date.now(); if (!k || SNIFF.next > t) return;
-  let b = null, bd = 1e9; for (const q of k.clues) { const d = Math.hypot(q.x - me.x, q.y - me.y); if (!q.found && d < bd) { bd = d; b = q; } }
+  const k = me.case, t = Date.now(), p = P.get(myId); if (!k || !p || SNIFF.next > t) return;
+  let b = null, bd = 1e9; for (const q of k.clues) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (!q.found && d < bd) { bd = d; b = q; } }
   if (!b) return; Object.assign(SNIFF, { until: t + 4000, next: t + 30000, x: b.x, y: b.y });
   closePanel(); FX.play('pop'); toast('🐾 ฟุดฟิด... ตามรอยเท้าเรืองแสงไปเลย!', '🐾', false);
 };
@@ -38,12 +38,12 @@ FN._detacc = () => { const q = me.case?.sus[DETN.s], e = DETN.e; if (!q) return;
   popup(`⚖️ ชี้ตัว <b>${esc(q.name)}</b> เป็นคนร้าย?<br><small>ผิด = คนร้ายหนี</small>`, [['⚖️ ปิดคดี', 'warn', () => { DETX.clear(); closePanel(); send({ t: 'det', op: 'accuse', i: DETN.s, e }); DETN.s = DETN.e = -1; DETN.tab = 0; }], ['ยังก่อน', 'good', () => { }]], 15000); };
 // glowing pawprints from you toward the nearest unfound clue, for 4 seconds
 function drawDetSniff(X, Y) {
-  const t = Date.now(); if (SNIFF.until < t || !me?.case || drawArea?.id !== 'town') return;
-  const dx = SNIFF.x - me.x, dy = SNIFF.y - me.y, d = Math.hypot(dx, dy); if (d < .6) return;
+  const t = Date.now(), P0 = P.get(myId); if (SNIFF.until < t || !me?.case || !P0 || drawArea?.id !== 'town') return;
+  const dx = SNIFF.x - P0.x, dy = SNIFF.y - P0.y, d = Math.hypot(dx, dy); if (d < .6) return;
   const ux = dx / d, uy = dy / d, n = Math.min(9, Math.floor(d / .8)), a = Math.min(1, (SNIFF.until - t) / 600);
   ctx.save();
   for (let i = 1; i <= n; i++) {
-    const s = i * .8, side = i % 2 ? .14 : -.14, x = (me.x + ux * s - uy * side) * TS + X, y = (me.y + uy * s + ux * side) * TS + Y;
+    const s = i * .8, side = i % 2 ? .14 : -.14, x = (P0.x + ux * s - uy * side) * TS + X, y = (P0.y + uy * s + ux * side) * TS + Y;
     const p = .45 + .55 * Math.max(0, Math.sin(t / 160 - i * .7));
     ctx.globalAlpha = a * p; ctx.fillStyle = '#ffd86b'; ctx.shadowColor = '#ffb020'; ctx.shadowBlur = 8;
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(uy, ux) + Math.PI / 2);

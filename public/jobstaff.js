@@ -457,3 +457,11 @@ function drawMini() {
   $('#miniName').textContent = `🗺️ ${A.yard && wd?.houses?.[A.house]?.[0] ? 'บ้าน' + wd.houses[A.house][0] : A.name}`;
 }
 
+
+// 🙏 a soft warm glow around you while on the alms round
+function drawAlmsGlow(X, Y) {
+  const p = me?.alms && P.get(myId); if (!p || drawArea?.id !== 'town') return;
+  const x = p.x * TS + X, y = (p.y - .4) * TS + Y, r = TS * (1.15 + Math.sin(Date.now() / 600) * .06);
+  const g = ctx.createRadialGradient(x, y, TS * .15, x, y, r); g.addColorStop(0, 'rgba(255,214,120,.26)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+  ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+}
