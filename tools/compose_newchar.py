@@ -14,7 +14,7 @@ def load(oid):
 def brow_cut(view, fi):   # face cell row where the eyes start (top of the biggest feature)
   a = np.array(Image.open(f'{A}/face_{"side" if view == "side" else "front"}.webp'))[:, fi * FC:fi * FC + FC, 3] > 0
   lb, n = nd.label(a); k = np.bincount(lb.ravel())[1:].argmax() + 1; return np.where((lb == k).any(1))[0][0]
-def compose(oim, ofg, i, view, style, fi, flag, P=60):
+def compose(oim, ofg, i, view, style, fi, flag, P=140):
   k, s = big[i]; _, (x0, y0, x1, y1) = G['body'](k, s)
   s2 = (slice(max(0, s[0].start - P), s[0].stop), slice(s[1].start - P, s[1].stop + P)); oy, ox = s[0].start - s2[0].start, P
   x0 += ox; x1 += ox; y0 += oy; y1 += oy
@@ -26,7 +26,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
     yy, xx = np.mgrid[:bm.shape[0], :bm.shape[1]]   # arms = body pixels beside the head (drawn back over the hair)
     arms = bm & (yy < y1 + hh // 3) & (((xx - c0) / (hw * .55)) ** 2 + ((yy - (y0 + y1) / 2) / (hh * .55)) ** 2 > 1.0)
     lb, n = nd.label(arms); arms = np.isin(lb, [v for v in np.unique(lb[y1:]) if v])   # (ears stay under the hair: only parts that reach down to the body)
-  m = nd.binary_fill_holes(ofg[s2]); lb, n = nd.label(m); sz_ = nd.sum(m, lb, range(1, n + 1)); m = np.isin(lb, 1 + np.where(sz_ >= 400)[0]); img = Image.fromarray(np.dstack([oim[s2].astype(np.uint8), (m * 255).astype(np.uint8)]), 'RGBA')
+  m = nd.binary_fill_holes(ofg[s2]); m[:max(0, oy - 40)] = False; lb, n = nd.label(m); sz_ = nd.sum(m, lb, range(1, n + 1)); m = np.isin(lb, 1 + np.where(sz_ >= 400)[0]); img = Image.fromarray(np.dstack([oim[s2].astype(np.uint8), (m * 255).astype(np.uint8)]), 'RGBA')
   if flag == 'X':   # hat taken off: put the bald body's head back where the hat was
     body = BODY[s2].astype(int); bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; lb, n = nd.label(bfg); bfg = np.isin(lb, 1 + np.where(nd.sum(bfg, lb, range(1, n + 1)) >= 400)[0])
     yy, xx = np.mgrid[:m.shape[0], :m.shape[1]]; pad = (x1 - x0) * .25
@@ -76,9 +76,9 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
 if __name__ == '__main__':
   oid, flag, out = sys.argv[1], sys.argv[2], sys.argv[3]; oim, ofg = load(oid)
   shots = [(0, 'front', 0), (3, 'back', 0), (6, 'side', 0), (9, 'front', 1), (15, 'side', 0)]
-  rows = H['styles']; O = Image.new('RGBA', (len(shots) * 100, len(rows) * 110), (200, 190, 170, 255))
+  rows = H['styles']; O = Image.new('RGBA', (len(shots) * 100, len(rows) * 140), (200, 190, 170, 255))
   for r, st in enumerate(rows):
     for j, (i, v, fi) in enumerate(shots):
       fr = compose(oim, ofg, i, v, st, fi, flag); sc = .24; fr = fr.resize((round(fr.size[0] * sc), round(fr.size[1] * sc)), Image.LANCZOS)
-      O.alpha_composite(fr, (j * 100 + (100 - fr.size[0]) // 2, r * 110 + 104 - fr.size[1]))
+      O.alpha_composite(fr, (j * 100 + (100 - fr.size[0]) // 2, r * 140 + 136 - fr.size[1]))
   O.resize((O.size[0] * 2, O.size[1] * 2), Image.NEAREST).save(out); print('ok')
