@@ -213,7 +213,7 @@ This outfit covers the whole head and face: draw it fully, no separate face.
   ```
 - `tuxedo` ชุดทักซิโด้หูกระต่าย
   ```
-  black tuxedo with tails, white shirt, black bow tie
+  formal black suit jacket with long coat tails at the back, crisp white dress shirt, small black ribbon bow at the collar, black trousers, shiny black shoes
   ```
 - `wedding` ชุดเจ้าบ่าว
   ```
