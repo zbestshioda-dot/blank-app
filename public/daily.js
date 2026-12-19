@@ -1870,6 +1870,7 @@ function catchPop(id, first, kg, pb, daily) {
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
 // 🖼️ items that have no drawing of their own yet borrow one from the town art (no emoji on screen); meals show their fish
 const ITEM_ART = { carrot: 'bld/cr_carrot_4', strawberry: 'bld/cr_strawberry_4', tomato: 'bld/cr_tomato_4', sunflower: 'bld/cr_sunflower_4', pumpkin: 'bld/cr_pumpkin_4', watermelon: 'bld/cr_watermelon_4', r_egg: 'kit/i_egg', r_milk: 'bld/i_milk',
+  n_jasmine: 'cem/n_jasmine', n_moonshroom: 'cem/n_moonshroom', n_firefly: 'cem/n_firefly', n_moonstone: 'cem/n_moonstone', n_spiritpearl: 'cem/n_spiritpearl', c_saisin: 'cem/c_saisin', c_lamp: 'cem/c_lamp',
   chest: 'phapp/rewards', kaengsom: 'bld/i_pot', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem' };
 const ITEM_FISH = { mackerel_fry: 'mackerel', goong_tomyum: 'shrimp', squid_grill: 'squid', crab_rice: 'crab', eel_grill: 'eel', salmon_steak: 'salmon', tuna_yum: 'tuna' };
 const itemIco = (id, w = 40, h = 30) => { if (ITEM_ART[id] && !G.items[id]?.img) return `<img class="rodI" src="assets/${ITEM_ART[id]}.webp" width="${h}" height="${h}" alt="" style="object-fit:contain">`;

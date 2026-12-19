@@ -6209,7 +6209,7 @@ html body #hud #actBtn#actBtn small{display:block!important;position:absolute!im
 .detPick .mini { min-height: 38px; text-align: left; }
 .detPick .mini.dim { opacity: .5; }
 /* ⚱️ undertaker: HUD lantern + notebook, lantern rite, peace bar (dark wood, dim gold) */
-#utHud { position: fixed; right: 8px; top: calc(300px * var(--uiz, 1)); z-index: 20; display: flex; flex-direction: column; gap: 8px; }
+#utHud { position: fixed; right: 8px; top: calc(330px * var(--uiz, 1)); z-index: 20; display: flex; flex-direction: row; gap: 6px; }
 #utHud.hidden, #utRite.hidden { display: none; }
 #utHud button { width: 58px; height: 58px; border-radius: 14px; border: 2px solid #b8913f; background: linear-gradient(180deg, #4a3221, #2b1c12); color: #ffe7b0; font-size: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
 #utHud button small { font-size: 9px; line-height: 1.1; }
@@ -6224,3 +6224,5 @@ html body #hud #actBtn#actBtn small{display:block!important;position:absolute!im
 .utrBtn { font-size: 46px; width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; border: 3px solid #e8c063; background: radial-gradient(circle, #6a3f1c, #2b1a0c); touch-action: none; user-select: none; -webkit-user-select: none; }
 .utPeace { background: #2b1c12; color: #fbe9c4; border: 2px solid #b8913f; border-radius: 12px; padding: 10px; margin: 6px 0; }
 .utBar { height: 12px; background: #1a120b; border-radius: 6px; margin: 6px 0; overflow: hidden; } .utBar i { display: block; height: 100%; background: linear-gradient(90deg, #7fe0cf, #f6d27a); }
+#utHud button img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
+html[data-ui="pc"] #utHud, html[data-ui="pn"] #utHud { top: calc(465px * var(--uiz, 1)); }   /* phone portrait: under the gate + eye buttons */

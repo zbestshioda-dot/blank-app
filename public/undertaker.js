@@ -1,6 +1,9 @@
 // ---- ⚱️ undertaker: cemetery deco (everyone), chores by day, spirit lantern at night (forage + chibi spirits),
 // the lantern rite mini-game, the cemetery notebook (3 tabs), monk co-op button, pet radar. Rules: server/undertaker.js
 const SPIRIT_IMG = (() => { let im; return () => { if (!im) { im = new Image(); im.src = 'assets/spirit.webp?v=1'; } return im.complete && im.naturalWidth ? im : null; }; })();
+const CEM_V = 1, CEM_I = {}, CEM = n => { let im = CEM_I[n]; if (!im) { im = CEM_I[n] = new Image(); im.src = `assets/cem/${n}.webp?v=${CEM_V}`; } return im.complete && im.naturalWidth ? im : null; };
+const CEM_CH = { weed: 'weeds', fence: 'fence_broken', flower: 'marigold', leaf: 'leaves' };
+const cemDraw = (n, cx, bottom, w) => { const im = CEM(n); if (!im) return false; const h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, cx - w / 2, bottom - h, w, h); return true; };
 const UTN = { tab: 0 }, UTBYE = [], UTRITE = { el: null, t0: 0, si: -1 }, UT_CH = { weed: ['🌿', 'ถอนหญ้า'], fence: ['🪵', 'ซ่อมรั้ว'], flower: ['🌼', 'เปลี่ยนดอกไม้'], leaf: ['🍂', 'กวาดใบไม้'] };
 const utMe = () => me?.career === 'undertaker' ? me.ut : null;
 const utAt = q => [me.ut.c[0] + q.x, me.ut.c[1] + q.y];
@@ -18,7 +21,8 @@ function utEnts(A, ents, vis) {
 function drawUtEnt(e, X, Y, t) {
   const px = x => x * TS + X, py = y => y * TS + Y, T = TS;
   ctx.save();
-  if (e.k === 'chedi') {   // a little white ash chedi: square base, bell, gold spire, marigolds in front
+  if (e.k === 'chedi' && cemDraw('chedi', px(e.x), py(e.y + .5), T * 1.15)) { }
+  else if (e.k === 'chedi') {   // (until the picture loads) a little white ash chedi drawn by code
     const x = px(e.x), y = py(e.y + .45);
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, T * .42, T * .12, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#e9e4da'; ctx.strokeStyle = '#6b6258'; ctx.lineWidth = 1.5;
@@ -26,6 +30,9 @@ function drawUtEnt(e, X, Y, t) {
     ctx.fillStyle = '#f4f0e8'; ctx.beginPath(); ctx.moveTo(x - T * .28, y - T * .3); ctx.quadraticCurveTo(x - T * .3, y - T * .85, x, y - T * .95); ctx.quadraticCurveTo(x + T * .3, y - T * .85, x + T * .28, y - T * .3); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#d9a63a'; ctx.strokeStyle = '#7a5418'; ctx.beginPath(); ctx.moveTo(x - T * .07, y - T * .93); ctx.lineTo(x, y - T * 1.45); ctx.lineTo(x + T * .07, y - T * .93); ctx.closePath(); ctx.fill(); ctx.stroke();
     for (const dx of [-.22, 0, .22]) { ctx.fillStyle = '#f08a1c'; ctx.beginPath(); ctx.arc(x + dx * T, y + T * .05, T * .075, 0, 7); ctx.fill(); ctx.fillStyle = '#ffc04a'; ctx.beginPath(); ctx.arc(x + dx * T, y + T * .04, T * .035, 0, 7); ctx.fill(); }
+  } else if (e.k === 'fence' && CEM('fence')) {   // the picket fence picture, repeated along the run
+    const im = CEM('fence'), w = T * 2, h = w * im.naturalHeight / im.naturalWidth, n = Math.max(1, Math.round((e.x1 - e.x0) / 2));
+    for (let i = 0; i < n; i++) { const x0 = px(e.x0) + (px(e.x1) - px(e.x0)) * i / n; ctx.drawImage(im, x0, py(e.y) - h, (px(e.x1) - px(e.x0)) / n, h); }
   } else if (e.k === 'fence') {   // a low wooden picket fence
     const y = py(e.y); ctx.fillStyle = '#9a6a3c'; ctx.strokeStyle = '#4e3218'; ctx.lineWidth = 1;
     ctx.fillRect(px(e.x0), y - T * .32, px(e.x1) - px(e.x0), T * .07); ctx.fillRect(px(e.x0), y - T * .15, px(e.x1) - px(e.x0), T * .07);
@@ -33,12 +40,13 @@ function drawUtEnt(e, X, Y, t) {
   } else if (e.k === 'chore') {   // something to tidy: a bobbing icon over a soft ring
     const x = px(e.x), y = py(e.y), b = Math.sin(t / 250) * T * .06;
     ctx.strokeStyle = 'rgba(255,214,120,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y + T * .2, T * .38, T * .13, 0, 0, 7); ctx.stroke();
-    ctx.font = `${Math.round(T * .5)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(UT_CH[e.c]?.[0] || '❓', x, y - T * .15 + b);
+    if (!cemDraw(CEM_CH[e.c], x, y + T * .3, T * (e.c === 'fence' ? 1.5 : .95))) { ctx.font = `${Math.round(T * .5)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(UT_CH[e.c]?.[0] || '❓', x, y - T * .15 + b); }
+    else { ctx.font = `${Math.round(T * .3)}px system-ui`; ctx.textAlign = 'center'; ctx.fillText('✋', x + T * .4, y - T * .55 + b); }
   } else if (e.k === 'forage') {   // a night find: soft teal glow + the item
     const x = px(e.x), y = py(e.y), p = .6 + .4 * Math.sin(t / 300 + e.x);
     const g = ctx.createRadialGradient(x, y, 1, x, y, T * .6); g.addColorStop(0, `rgba(150,255,235,${.55 * p})`); g.addColorStop(1, 'rgba(150,255,235,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, T * .6, 0, 7); ctx.fill();
-    ctx.font = `${Math.round(T * .42)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(G.items[e.id]?.icon || '✨', x, y);
+    if (!cemDraw(e.id, x, y + T * .3, T * .62)) { ctx.font = `${Math.round(T * .42)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(G.items[e.id]?.icon || '✨', x, y); }
   } else if (e.k === 'spirit') {   // a chibi spirit floating gently (front row of the sheet)
     const im = SPIRIT_IMG(), x = px(e.x), y = py(e.y) - T * .5 + Math.sin(t / 500 + e.i) * T * .12, s = T * 1.1, fr = Math.floor(t / 260) % 3;
     if (e.rare) { const g = ctx.createRadialGradient(x, y, 2, x, y, T * .9); g.addColorStop(0, 'rgba(255,220,120,.45)'); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, T * .9, 0, 7); ctx.fill(); }
@@ -73,7 +81,7 @@ function drawUtFx(X, Y) {
     ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k) * 2.5);
     for (const [dx, ph] of [[-.9, 0], [.9, .4], [0, .8]]) { const lx = x + dx * TS + Math.sin(t / 400 + ph * 6) * 4, ly = y0 - up * (1.1 + ph * .3) - TS * .3;
       const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, TS * .5); g.addColorStop(0, 'rgba(255,210,110,.8)'); g.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, TS * .5, 0, 7); ctx.fill();
-      ctx.fillStyle = '#ffcf6a'; ctx.strokeStyle = '#a5561c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(lx, ly, TS * .14, TS * .2, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+      if (!cemDraw('skylamp', lx, ly + TS * .25, TS * .42)) { ctx.fillStyle = '#ffcf6a'; ctx.strokeStyle = '#a5561c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(lx, ly, TS * .14, TS * .2, 0, 0, 7); ctx.fill(); ctx.stroke(); } }
     if (im) ctx.drawImage(im, 128, 0, 64, 64, x - s / 2, y0 - up - s / 2, s, s);
     ctx.font = `700 ${Math.round(TS * .26)}px system-ui`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff8e2'; ctx.strokeStyle = 'rgba(40,25,10,.85)'; ctx.lineWidth = 3;
     const ty = y0 - up - s * .7; ctx.strokeText(b.say, x, ty); ctx.fillText(b.say, x, ty); ctx.restore();
@@ -115,7 +123,7 @@ function utHud() {
   if (!show) { if (el) el.classList.add('hidden'); return; }
   if (!el) { el = document.createElement('div'); el.id = 'utHud'; document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; FX.play('click'); if (b.dataset.k === 'lamp') send({ t: 'ut', op: 'lamp' }); else openPanel({ kind: 'utbook' }); }); }
-  const html = `${u.night ? `<button data-k="lamp" class="${u.lamp ? 'on' : ''}">🏮<small>${u.lamp ? 'ดับ' : 'จุด'}ตะเกียง</small></button>` : ''}<button data-k="book">📖<small>สมุดสุสาน</small></button>`;
+  const html = `${u.night ? `<button data-k="lamp" class="${u.lamp ? 'on' : ''}"><img src="assets/cem/${u.lamp ? 'lamp_on' : 'lamp_off'}.webp?v=${CEM_V}" alt=""><small>${u.lamp ? 'ดับ' : 'จุด'}ตะเกียง</small></button>` : ''}<button data-k="book">📖<small>สมุดสุสาน</small></button>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   el.classList.remove('hidden');
 }
