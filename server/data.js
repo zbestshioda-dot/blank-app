@@ -1629,6 +1629,8 @@ const ITEMS = {
   sunflower: { name: 'ทานตะวัน', icon: '🌻', kind: 'crop', base: 75 },
   pumpkin: { name: 'ฟักทอง', icon: '🎃', kind: 'crop', base: 140, eat: { hunger: 15 } },
   watermelon: { name: 'แตงโม', icon: '🍉', kind: 'crop', base: 190, eat: { hunger: 12, energy: 3 } },
+  hoe: { name: 'จอบ', icon: '⛏️', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ถือไว้ แล้วกดปุ่มใหญ่บนหญ้าในสวนบ้าน = ขุดเป็นแปลงดิน (⚡2)' },
+  wcan: { name: 'บัวรดน้ำ', icon: '🚿', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ถือไว้ แล้วกดปุ่มใหญ่ข้างแปลงที่ยังไม่ได้รดน้ำ = รดน้ำช่องนั้น' },
   carrot: { name: 'แครอท', icon: '🥕', kind: 'crop', base: 18, eat: { hunger: 5 } },
   strawberry: { name: 'สตรอว์เบอร์รี่', icon: '🍓', kind: 'crop', base: 160, eat: { hunger: 6, energy: 2 } },
   // 🐄 ranch goods (rancher work at the barns; sold at the central market, cooked at the kitchen)

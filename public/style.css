@@ -6173,12 +6173,8 @@ html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn){position:relative;overflow
 html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn) small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:9px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
 html body #hud #actBtn#actBtn{overflow:visible!important}
 html body #hud #actBtn#actBtn small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-size:10px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
-/* ⛏️ dig button by your feet in your own yard */
-#digBtn { position: fixed; z-index: 30; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; border: 3px solid #f3d38a;
-  background: radial-gradient(circle at 40% 35%, #8a5a34, #5a3820); color: #fff7e2; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  box-shadow: 0 3px 0 #2e1c10, 0 4px 10px rgba(0,0,0,.35); padding: 0; animation: digIn .25s ease-out; }
-#digBtn span { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.45)); }
-#digBtn small { font-size: 11px; font-weight: 700; margin-top: 1px; }
-#digBtn:active { transform: translate(-50%, -46%) scale(.94); }
-#digBtn.hidden { display: none; }
-@keyframes digIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
+/* ❤️ like count on a profile, top right of the job line (tap = send a heart, same as the big button) */
+.pfJob { display: flex; align-items: center; gap: 6px; }
+.pfJob .plkBadge { margin-left: auto; min-height: 0; padding: 3px 10px; border-radius: 999px; font-size: 15px; font-weight: 800; line-height: 1.2;
+  background: #fff0f3; color: #c0304a; border: 2px solid #f2a3b3; box-shadow: 0 2px 0 rgba(120,30,50,.25); width: auto; }
+.pfJob .plkBadge.on { background: #ffd9e1; }

@@ -297,6 +297,7 @@ function handle(m) {
     case 'mq': misAsk(m); break;
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;
     case 'ftool': FTOOL.set(m.id, [m.k, performance.now()]); break;
+    case 'hvst': hvstAdd(m); break;
     case 'detlook': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `🔍 สังเกต${m.name}`, npc: 'misnpc', lines: [m.sign, 'ร่องรอยนี้มาจากที่ไหน... ตรงกับคำให้การไหม?'], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ปิด', fn: dialogClose }] }); break;
     case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🔍 สังเกตแบบเชอร์ล็อก (⚡1)', cls: 'good', fn: () => { dialogClose(); send({ t: 'det', op: 'look', i: m.i }); } }, { label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
     case 'mfx': if (m.kind === 'promo') { FX.play('levelup'); break; } if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;

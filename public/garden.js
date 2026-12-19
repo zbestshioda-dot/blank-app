@@ -47,18 +47,48 @@ function digCell() {
   const h = wd?.houses?.[A.house]; if (h) for (const k of h[2]) { const p = furnPos(h, k), f = G.shop.furniture[fbase(k)]; if (p && p[0] === 9 && (f?.tile || f?.sprk) && Math.floor(p[1]) === cx && Math.round(p[2]) - 1 === cy) return null; }
   return { x: A.x + cx, y: A.y + cy };
 }
+// ✋ the farm tool in your hand (from the bag): the big action button digs (hoe) or waters (can)
+let heldTool = ''; try { heldTool = localStorage.getItem('lt_held') || ''; } catch { }
+const holdSet = k => { heldTool = k; try { localStorage.setItem('lt_held', k); } catch { } };
+FN.holdTool = m => { const on = heldTool !== m.item; holdSet(on ? m.item : ''); closePanel(); toast(on ? tr(`ถือ${G.items[m.item]?.name || ''}แล้ว · กดปุ่มใหญ่เพื่อใช้`) : tr('เก็บเข้ากระเป๋าแล้ว'), G.items[m.item]?.icon || '✋'); };
 let DIGC = null;
-function digHud() {
-  let el = $('#digBtn'); DIGC = digCell();
-  if (!DIGC) { if (el) el.classList.add('hidden'); return; }
-  if (!el) { el = document.createElement('button'); el.id = 'digBtn'; el.className = 'hx hidden'; document.body.appendChild(el);
-    el.addEventListener('click', () => { FX.play('click'); if (me.hoe) return send({ t: 'yfarm', op: 'dig' });
-      popup(tr(`⛏️ ซื้อจอบ ${money(G.hoePrice || 500)}? ใช้ขุดหญ้าในสวนเป็นแปลงดินได้เรื่อยๆ (ช่องละ ⚡2)`), [[tr('ซื้อจอบ'), 'good', () => send({ t: 'yfarm', op: 'hoe' })], [tr('ไว้ก่อน'), '', () => { }]]); }); }
-  const lb = me.hoe ? tr('ขุดดิน') : tr('ซื้อจอบ'); if (el.dataset.lb !== lb) { el.dataset.lb = lb; el.innerHTML = `<span>⛏️</span><small>${esc(lb)}</small>`; }
-  const cm = camera(); el.style.left = Math.round((DIGC.x + 1.6) * TS - cm.x) + 'px'; el.style.top = Math.round((DIGC.y + .1) * TS - cm.y) + 'px';
-  el.classList.remove('hidden');
+function heldAct() {
+  if (heldTool && !(me?.inv?.[heldTool] > 0)) holdSet('');
+  if (heldTool === 'hoe') { DIGC = digCell(); return DIGC && { ico: '⛏️', lbl: 'ขุดดิน', run: () => send({ t: 'yfarm', op: 'dig' }) }; }
+  DIGC = null;
+  if (heldTool === 'wcan' && near?.type === 'yfield' && near.tile && near.house === me?.house) {
+    const pl = wd?.houses?.[me.house]?.[10]?.[near.k];
+    if (pl && pl[2] === 0 && pl[1] > Date.now() + clockOff) return { ico: '🚿', lbl: 'รดน้ำ', run: () => send({ t: 'yfarm', k: near.k, op: 'water' }) };
+  }
+  return null;
 }
-setInterval(() => { try { if (G && me) digHud(); } catch (e) { } }, 200);
+setInterval(() => { try { if (G && me) heldAct(); } catch (e) { } }, 200);
+// ✨ four-point stars that fade in and out one after another (ripe crops)
+function cropSparkle(cx, cy, t, seed) {
+  ctx.save();
+  for (let j = 0; j < 3; j++) {
+    const ph = ((t / 900 + j / 3 + seed * .137) % 1), a = Math.sin(ph * Math.PI); if (a < .05) continue;
+    const r = ((seed * 31 + j * 97) % 100) / 100, x = cx + (r - .5) * TS * .8, y = cy - TS * (.15 + ((seed * 17 + j * 53) % 100) / 100 * .45) - ph * TS * .12, z = TS * (.05 + .07 * a);
+    ctx.globalAlpha = a; ctx.fillStyle = '#fff6c2';
+    ctx.beginPath(); ctx.moveTo(x, y - z); ctx.lineTo(x + z * .28, y - z * .28); ctx.lineTo(x + z, y); ctx.lineTo(x + z * .28, y + z * .28); ctx.lineTo(x, y + z); ctx.lineTo(x - z * .28, y + z * .28); ctx.lineTo(x - z, y); ctx.lineTo(x - z * .28, y - z * .28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
+  }
+  ctx.restore();
+}
+// 🧺 "+2 🥕 แครอท" rising from each harvested cell (server sends t:'hvst'), a few at a time so a big bed stays readable
+const HVST = [];
+function hvstAdd(m) { const now = performance.now(); (m.c || []).slice(0, 24).forEach(([x, y, id, n], i) => HVST.push({ x, y, at: now + i * 70, txt: `+${n} ${G.items[id]?.icon || ''}${tr(G.items[id]?.name || '')}` })); }
+function drawHarvestFx(X, Y) {
+  if (!HVST.length) return; const now = performance.now(); ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  for (let i = HVST.length - 1; i >= 0; i--) {
+    const f = HVST[i], u = (now - f.at) / 1400; if (u < 0) continue; if (u >= 1) { HVST.splice(i, 1); continue; }
+    const ease = 1 - (1 - u) ** 3, pop = u < .12 ? .6 + u / .12 * .5 : u < .2 ? 1.1 - (u - .12) / .08 * .1 : 1;
+    const x = f.x * TS + X, y = f.y * TS + Y - TS * (.3 + ease * .9);
+    ctx.globalAlpha = u > .7 ? 1 - (u - .7) / .3 : 1; ctx.font = `800 ${Math.round(TS * .3 * pop)}px system-ui, sans-serif`;
+    ctx.strokeStyle = 'rgba(40,24,10,.85)'; ctx.lineWidth = 4; ctx.strokeText(f.txt, x, y); ctx.fillStyle = '#fff3b0'; ctx.fillText(f.txt, x, y);
+  }
+  ctx.restore();
+}
 function drawDigCell(X, Y, t) {   // the cell the hoe will hit: a soft pulsing dashed square
   if (!DIGC) return; const x = DIGC.x * TS + X, y = DIGC.y * TS + Y;
   ctx.save(); ctx.strokeStyle = `rgba(255,214,110,${.55 + Math.sin(t / 220) * .25})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 60;

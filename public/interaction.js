@@ -81,7 +81,7 @@ const gymBeat = { n: 0 };
 })();
 const nmNear = () => { const m = P.get(myId); if (!(NMV?.open && m)) return false; const d = Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y); return d < 3 && !(near && Math.hypot(m.x - near.x, m.y - near.y) < d); };   // a closer person/place (พี่โฟกัส, ลุงจุก by the hall) wins over the stall   // 🏮 tap the big button at the stall
 // 🛵 a friend on a bike/car right next to you: the big button hops on
-const HN = { o: null };
+const HN = { o: null }, HA = { v: null };
 const hopNear = () => { const m = P.get(myId); if (!m || me?.ride || me?.pass || me?.pose) return null; let b = null, bd = 2.5;
   for (const o of P.values()) { const v = o.veh && G.shop?.vehicles?.[o.veh]; if (o.id === myId || o.npc || !v || v.kind === 'heli' || v.mount || o.veh === 'escoot') continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; b = o; } }
   return b; };
@@ -100,6 +100,7 @@ function onAction() {
   if (!near || near.type !== 'gate') { const n = toxNear(); if (n) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 330; const m = P.get(myId); if (m) { m.swT = t0; m.swF = n.x < m.x; } return send({ t: 'mine.hit', i: n.i }); } }   // ☠️ swing the pickaxe
   if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
+  { const h = heldAct(); if (h) return h.run(); }   // ⛏️🚿 a farm tool in hand: dig / water
   if (nmNear()) { send({ t: 'nm', op: 'view' }); return openPanel({ kind: 'nightmkt' }); }   // 🏮 at the night-market stall
   if (!near && ltsNear()) return FN.openLotto();   // 🎫 by the lottery seller: the big button (the pop-up button was in the way)
   if (!near) { const o = hopNear(); if (o) return send({ t: 'req', kind: 'hop', to: o.id }); }

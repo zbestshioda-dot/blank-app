@@ -234,6 +234,7 @@ function draw(t) {
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) { drawYardLocks(A, X, Y, t); drawDigCell(X, Y, t); }
+  drawHarvestFx(X, Y);
   if (!dlgQ) for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) drawBuildingSign(b, X, Y);   // 💬 talking: place signs step aside
   if (A?.id === 'town' && G.ranch && vis(G.ranch.gate[0] + 1.5, G.ranch.y1, 6)) { const R = G.ranch; sign(`🐄 ฟาร์มปศุสัตว์ · ${ranchOpen() ? 'ประตูเปิด' : 'ประตูปิด'}`, (R.gate[0] + 1.5) * TS + X, (R.y1 - .9) * TS + Y, { size: TS * .3, bg: 'rgba(110,70,35,.92)', border: '#e8c58a88' }); for (const b of R.barns) sign(`${b.icon} ${b.label}`, b.x * TS + X, (R.y0 + .2) * TS + Y, { size: TS * .26, bg: 'rgba(150,50,40,.9)', border: '#ffd9a088' }); }
   for (const s of G.stations) {
@@ -526,6 +527,7 @@ function drawSoilCrop(e, X, Y, t) {
     if (st === 4) { ctx.font = `${Math.round(TS * .5)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText(it.icon, px + sway, by - TS * .32 + Math.sin(t / 260 + e[1] * 4) * 1.5); }
   }
   }
+  if (st === 4 && !FX_LOW) cropSparkle(px, py - TS * .2, t, e[1] * 7 + e[2] * 3);   // ✨ ripe: little stars twinkle round the plant
   {                                             // countdown under the crop: time left (or ready) with a thin progress bar
     const bw = TS * .8, bx = px - bw / 2, ty = py + TS * .5;
     const lbl = left <= 0 ? 'เก็บได้!' : left >= 3600e3 ? `${Math.floor(left / 3600e3)}ชม.${Math.floor(left % 3600e3 / 60000)}น.` : `${Math.floor(left / 60000)}:${String(Math.floor(left % 60000 / 1000)).padStart(2, '0')}`;
@@ -543,7 +545,11 @@ function drawSoilCrop(e, X, Y, t) {
 // 🧰 the garden tool in the hand for a moment after planting / watering / harvesting (0 hoe chops, 1 can tips and drips, 2 seed bag shakes)
 const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/ftools.webp?v=1';
 function drawFTool(p, px, py, H, dir) {
-  const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2; if (u > 1 || !FTOOL_IMG.naturalWidth) return;
+  const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2; if (!FTOOL_IMG.naturalWidth) return;
+  if (u > 1) { const hk = p.id === myId && heldTool ? { hoe: 0, wcan: 1 }[heldTool] : undefined; if (hk === undefined) return;   // ✋ resting in the hand
+    const s = dir === 'left' ? -1 : 1, sz = TS * .55, bob = Math.sin(performance.now() / 380) * .04;
+    ctx.save(); ctx.translate(px + s * TS * .26, py - H * .3); ctx.scale(s, 1); ctx.rotate((hk === 0 ? .35 : .1) + bob);
+    ctx.drawImage(FTOOL_IMG, hk * 64, 0, 64, 64, -sz * .15, -sz * .85, sz, sz); ctx.restore(); return; }
   const k = f[0], s = dir === 'left' ? -1 : 1, sz = TS * .62, io = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, fade = Math.min(1, u * 8, (1 - u) * 6);
   let a, lift = 0;
   if (k === 0) {   // ⛏️ hoe: slow wind-up over the head, a quick chop, a small bounce, twice
