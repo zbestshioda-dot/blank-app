@@ -655,18 +655,7 @@ function renderPanel(p) {
       return own || rent ? `<h2>🛏️ เตียงนอน</h2><div class="sub">นอนแล้วได้พลังงาน หายง่วง หายอ่อนเพลีย (ทุก 2 นาที)</div>${B(`😴 นอนพัก (+${50 + (own ? me.comfort * 2 : 0)}⚡)`, { t: 'act', st, a: 'sleep' }, 'primary big')}` : '<h2>🛏️ เตียงนอน</h2><div class="sub">นอนได้เฉพาะเจ้าของบ้านหรือผู้เช่า</div>';
     }
     case 'shadow': return shadowPanel();
-    case 'detcase': {   // 🗂️ the case board: suspects (what they said), clues found, cross people out, name the culprit
-      const k = me.case; if (!k) return `<h2>🗂️ กระดานสืบสวน</h2><div class="sub">ยังไม่มีคดี · รับคดีได้ที่ผู้กองเดชในหอสมุดเมือง</div>`;
-      const nav = (x, y, label) => `<button class="mini" data-detnav="${x},${y}" data-label="${esc(label)}">📍 นำทาง</button>`;
-      const cl = k.clues.map((q, i) => itemRowRaw(q.found ? q.icon : '❓', q.found ? esc(q.text) : `เบาะแสจุดที่ ${i + 1} (ยังไม่เจอ)`, q.found ? 'เก็บแล้ว' : 'ไปตรวจที่จุดเรืองแสง', q.found ? '' : nav(q.x, q.y, 'เบาะแส'))).join('');
-      const su = k.sus.map((q, i) => { const x = DETX.has(i);
-        return itemRowRaw(x ? '❌' : '🧑', `<span style="${x ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(q.name)}</span>`, `${esc(q.desc)}<br>${q.said ? `💬 "${esc(q.said)}"` : '<i>ยังไม่ได้สอบปากคำ</i>'}${q.sign ? `<br>🔍 ${esc(q.sign)}` : ''}`,
-          `<div class="col2">${q.said ? '' : nav(q.x, q.y, q.name)}<button class="mini" data-detx="${i}">${x ? '↩️ คืน' : '✖️ ตัดออก'}</button><button class="mini bad" data-detacc="${i}">👉 ชี้ตัว</button></div>`); }).join('');
-      return `<h2>🗂️ ${k.icon} ${esc(k.title)}</h2><div class="sub">ที่เกิดเหตุ: ${esc(k.scene)} · เหลือเวลา <b class="miscd"></b> · ชี้ตัวผิด = คนร้ายหนี</div>
-        <div class="jobbox">💡 วิธีสืบ: เก็บเบาะแสทุกจุด → สอบปากคำทุกคน (คนร้ายจะโกหกว่าอยู่ที่ไหน) → ตัดคนที่ไม่ตรงกับเบาะแสออก → ชี้ตัวคนร้าย<br>🎩 คุยแล้วกด 🔍 สังเกต: ร่องรอยบนตัวบอกว่าไปไหนมาจริง ถ้าไม่ตรงกับคำให้การ = โกหก · ชี้ถูกโดยไม่ใช้กล้อง 📹 ได้ค่าจ้าง +20%</div>
-        <h3>🔎 เบาะแส</h3><div class="list">${cl}</div><h3>🧑‍🤝‍🧑 ผู้ต้องสงสัย</h3><div class="list">${su}</div>
-        ${B('🏳️ ส่งคดีคืน', { t: 'det', op: 'quit' }, 'warn')}`;
-    }
+    case 'detcase': return detPanel();
     case 'library': {
       return `<h2>📚 หอสมุดเมือง</h2>${tomeBoard()}<div class="sub">${hoursTxt('library')} · เงียบๆ หน่อยนะ มีคนอ่านหนังสืออยู่</div>
         <div class="jobbox">📖 <b>ยืมหนังสืออ่าน</b> นั่งอ่านเงียบๆ ช่วยให้ใจสงบ (สุข +6 · อ่านได้ทุก 10 นาที)<br>${B('📖 อ่านหนังสือ', { t: 'act', st, a: 'read' }, 'primary big')}</div>

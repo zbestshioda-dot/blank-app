@@ -390,8 +390,10 @@ function bindPanel(root) {
     const show = () => { d.classList.toggle('open', !!panel?.subOpen); more.textContent = panel?.subOpen ? 'ย่อ ▴' : 'อ่านต่อ ▾'; };
     d.onclick = more.onclick = () => { if (panel) { panel.subOpen = !panel.subOpen; show(); } }; show(); } }
   root.querySelectorAll('[data-detx]').forEach(b => b.onclick = () => { const i = +b.dataset.detx; DETX.has(i) ? DETX.delete(i) : DETX.add(i); FX.play('click'); refreshPanel(); });
+  root.querySelectorAll('[data-dtab]').forEach(b => b.onclick = () => { DETN.tab = +b.dataset.dtab; FX.play('click'); refreshPanel(); });
+  root.querySelectorAll('[data-dsus]').forEach(b => b.onclick = () => { DETN.s = +b.dataset.dsus; FX.play('click'); refreshPanel(); });
+  root.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { DETN.e = +b.dataset.dev; FX.play('click'); refreshPanel(); });
   root.querySelectorAll('[data-detnav]').forEach(b => b.onclick = () => { const [x, y] = b.dataset.detnav.split(',').map(Number); closePanel(); guide = { x, y, area: 'town', label: b.dataset.label, mis: 1 }; autoNav = false; paintNav(); toast(`นำทางไป ${b.dataset.label} — เดินตามลูกศร`, '📍', false); });
-  root.querySelectorAll('[data-detacc]').forEach(b => b.onclick = () => { const q = me.case?.sus[+b.dataset.detacc]; if (q) popup(`👉 ชี้ตัว <b>${esc(q.name)}</b> เป็นคนร้าย?<br><small>ถ้าผิด คนร้ายตัวจริงจะหนีไป</small>`, [['👉 ชี้ตัวเลย', 'warn', () => { DETX.clear(); closePanel(); send({ t: 'det', op: 'accuse', i: +b.dataset.detacc }); }], ['ยังก่อน', 'good', () => { }]], 15000); });
   root.querySelectorAll('img.phZoom').forEach(i => { i.style.cursor = 'zoom-in'; i.onclick = () => zoomPic(i.src); });
   { const ti = root.querySelector('#tipIn'); if (ti) ti.oninput = () => { if (panel) panel.tip = Math.max(0, Math.min(500, Math.floor(+ti.value) || 0)); }; }   // keep the tip through panel redraws
   if (root.closest?.('#panel.sp') || $('#panel')?.classList.contains('sp')) root.querySelectorAll('.setRow button, .srow button').forEach(b => { const t = b.textContent.trim(); if (!/^(เปิด|ปิด)(อยู่)?$/.test(t)) return; b.classList.add('tgl'); b.classList.toggle('on', t.startsWith('เปิด')); b.textContent = t.startsWith('เปิด') ? 'เปิด' : 'ปิด'; });   // ⚙️ on/off buttons become switches

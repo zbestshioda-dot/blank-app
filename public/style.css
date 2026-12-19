@@ -6201,3 +6201,10 @@ html body #hud #actBtn#actBtn small{display:block!important;position:absolute!im
 #bbTrack { position: fixed; left: 8px; top: calc(170px * var(--uiz, 1)); z-index: 20; background: rgba(42,26,10,.82); color: #fff3d6; border: 2px solid #c9a15a;
   border-radius: 10px; padding: 5px 9px; font-size: 13px; line-height: 1.35; max-width: 46vw; }
 #bbTrack div.ok { color: #9ff08f; } #bbTrack.hidden { display: none; }
+/* 🕵️ detective notebook tabs + pick buttons */
+.detTabs { display: flex; gap: 6px; margin: 6px 0 10px; flex-wrap: wrap; }
+.detTabs .mini { flex: 1; min-height: 38px; }
+.detTabs .mini.on, .detPick .mini.on { background: linear-gradient(180deg, #f6d27a, #d9a441); color: #3b2508; border-color: #8a5a1c; font-weight: 800; }
+.detPick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.detPick .mini { min-height: 38px; text-align: left; }
+.detPick .mini.dim { opacity: .5; }

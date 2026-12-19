@@ -6401,58 +6401,15 @@ function misTick(a, t, dt) {
 // ---- 🕵️ detective: "who did it?" — a generated case in town. Suspects (townsfolk standing around town) differ in gender,
 // shirt, hair and trouser colours you can see on them; clue spots each reveal one trait of the culprit; the culprit lies
 // about where they were, and the CCTV clue shows that place was empty. Name the culprit on the case board.
-const DET = {
-  shirt: [['แดง', '#e0645a'], ['น้ำเงิน', '#3f6fd0'], ['เขียว', '#6cbf5a'], ['เหลือง', '#f0cf4a'], ['ม่วง', '#9a6ad0'], ['ขาว', '#f2f2f2']],
-  hair: [['ดำ', '#2a2420'], ['น้ำตาล', '#6e4528'], ['ทอง', '#e3c06a'], ['แดง', '#b2452c']],
-  pants: [['เทา', '#9a9a9a'], ['ดำ', '#2e2e33'], ['น้ำเงิน', '#3a4f8a'], ['น้ำตาล', '#7a5534']],
-  names: { m: ['นายเก่ง', 'นายต้น', 'ลุงชาญ', 'นายบอย', 'นายโอ๊ต', 'พี่หนุ่ม', 'นายเบียร์', 'นายเอก', 'พี่ปอนด์', 'นายภูมิ'], f: ['นางสาวเมย์', 'ป้าแดง', 'คุณจิ๋ว', 'นางสาวฝน', 'คุณแพรว', 'ป้าศรี', 'นางสาวมิ้นท์', 'คุณนก', 'พี่แอน', 'นางสาวปลา'] },
-  places: ['ร้านอาหาร', 'ธนาคาร', 'ตลาดกลาง', 'โรงเรียน', 'ร้านสะดวกซื้อ', 'สมาคมประมง', 'วัด', 'สวนสนุก', 'ร้านตัดผม', 'โรงพยาบาล'],
-  crimes: [['สร้อยเพชรหายจากธนาคาร', '💎', 'door_bank'], ['กระเป๋าเงินแม่ค้าถูกขโมยที่ตลาด', '👛', 'market'], ['ขโมยเค้กวันเกิดจากร้านอาหาร', '🎂', 'door_restaurant'],
-    ['รถจักรยานหายหน้าโรงเรียน', '🚲', 'door_school'], ['ตู้ปลาร้านสัตว์เลี้ยงถูกงัด', '🐠', 'door_pet1'], ['ขโมยดอกไม้ประกวดจากร้านต้นไม้', '🌷', 'door_flower'],
-    ['เงินบริจาคหายจากจัตุรัส', '🪙', 'square'], ['ใครแอบกินไอติมทั้งตู้ที่ร้านสะดวกซื้อ', '🍦', 'door_cstore']],
-  limit: 7 * 60e3, cd: 20e3,
-};
-const detTrait = (k, v, g) => k === 'g' ? (v === 'f' ? '👣 รอยรองเท้าส้นสูงขนาดเล็ก (คนร้ายเป็นผู้หญิง)' : '👣 รอยรองเท้าผ้าใบขนาดใหญ่ (คนร้ายเป็นผู้ชาย)')
-  : k === 'shirt' ? `🧵 เศษผ้าเสื้อสี${DET.shirt[v][0]}เกี่ยวติดรั้ว` : k === 'hair' ? `💇 เส้นผมสี${DET.hair[v][0]}ตกอยู่ที่พื้น` : `👖 ขุยผ้ากางเกงสี${DET.pants[v][0]}ติดอยู่ที่ม้านั่ง`;
+const DETR = require('./detective'), DET = DETR.DET;   // 🕵️ case rules
 function detView(a) {
   const c = a.case; if (!c) return null;
   return { title: c.title, icon: c.icon, t0: c.t0, until: c.until, scene: c.scene,
     sus: c.sus.map(q => ({ name: q.name, g: q.g, lk: q.lk, x: q.x, y: q.y, desc: q.desc, said: q.said || '', sign: q.sign || '' })),
-    clues: c.clues.map(q => ({ x: q.x, y: q.y, icon: q.icon, found: !!q.found, text: q.found ? q.text : '' })) };
+    clues: c.clues.map(q => ({ x: q.x, y: q.y, icon: q.icon, found: !!q.found, text: q.found ? q.text : '' })), hr: c.hr || 0, lv: c.lv || 1 };
 }
 function detBuild(a) {
-  const L = lvl(a), N = L >= 5 ? 6 : L >= 3 ? 5 : 4, r = n => Math.floor(Math.random() * n);
-  const [title, icon, at] = pick(DET.crimes), st = ST[at] || ST.square, A = D.AREAS.find(q => q.id === 'town');
-  const culprit = { g: pick(['m', 'f']), shirt: r(DET.shirt.length), hair: r(DET.hair.length), pants: r(DET.pants.length) }, sus = [culprit];
-  const same = (p, q) => p.g === q.g && p.shirt === q.shirt && p.hair === q.hair && p.pants === q.pants;
-  while (sus.length < N) {   // look-alikes: each trait copies the culprit's half the time, but nobody matches them on everything
-    const q = { g: Math.random() < .5 ? culprit.g : pick(['m', 'f']), shirt: Math.random() < .5 ? culprit.shirt : r(DET.shirt.length), hair: Math.random() < .5 ? culprit.hair : r(DET.hair.length), pants: Math.random() < .5 ? culprit.pants : r(DET.pants.length) };
-    if (!sus.some(p => same(p, q))) sus.push(q);
-  }
-  sus.sort(() => Math.random() - .5);
-  const ci = sus.indexOf(culprit), places = [...DET.places].sort(() => Math.random() - .5), used = new Set();
-  // clues: traits of the culprit that rule others out, until two or fewer remain (the alibi settles it)
-  let left = sus.map((_, i) => i); const traits = [];
-  for (const k of ['g', 'shirt', 'hair', 'pants'].sort(() => Math.random() - .5)) {
-    if (left.length <= (Math.random() < .5 ? 1 : 2)) break;
-    const keep = left.filter(i => sus[i][k] === culprit[k]); if (keep.length < left.length) { traits.push(k); left = keep; }
-  }
-  // where the suspects stand: spread over town, away from each other
-  const open = (x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => !D.blocked(x + dx + .5, y + dy + .5, .45));   // open ground only (not inside a fenced bed or a hedge gap)
-  const pool = reachFrom(st.x, st.y, 8, 70, 6).filter(([x, y]) => open(x, y)).sort(() => Math.random() - .5), spots = [];
-  for (const p of pool) { if (spots.length >= N + traits.length + 1) break; if (spots.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 7)) spots.push(p); }
-  while (spots.length < N + traits.length + 1) spots.push(pool[spots.length] || [Math.floor(st.x), Math.floor(st.y) + 2]);
-  const names = { m: [...DET.names.m].sort(() => Math.random() - .5), f: [...DET.names.f].sort(() => Math.random() - .5) };
-  const S = sus.map((q, i) => {
-    const name = names[q.g].pop(), place = places[i];
-    return { ...q, name, place, liar: i === ci, x: spots[i][0] + .5, y: spots[i][1] + .5,
-      lk: { shirt: DET.shirt[q.shirt][1], hair: DET.hair[q.hair][1], pants: DET.pants[q.pants][1] },
-      desc: `${q.g === 'f' ? 'ผู้หญิง' : 'ผู้ชาย'} · เสื้อ${DET.shirt[q.shirt][0]} · ผม${DET.hair[q.hair][0]} · กางเกง${DET.pants[q.pants][0]}` };
-  });
-  const clues = traits.map((k, j) => ({ k, icon: { g: '👣', shirt: '🧵', hair: '💇', pants: '👖' }[k], text: detTrait(k, culprit[k]), x: spots[N + j][0] + .5, y: spots[N + j][1] + .5 }));
-  const cam = spots[N + traits.length];
-  clues.push({ k: 'cctv', icon: '📹', text: `📹 กล้องวงจรปิดแถว${S[ci].place}: ช่วงเกิดเหตุไม่มีใครอยู่ที่นั่นเลย`, x: cam[0] + .5, y: cam[1] + .5 });
-  return { title, icon, scene: st.label, t0: now(), until: now() + DET.limit, ci, sus: S, clues };
+  return DETR.build({ L: lvl(a), stOf: at => ST[at] || ST.square, reachFrom, blocked: (x, y, r) => D.blocked(x, y, r), now });
 }
 // ---- 🔐 Shadow Letters (rules: server/shadow.js): a per-player case: decode the place, see raw evidence there, conclude who / why / how
 function shadowAct(a, m) {
@@ -6506,7 +6463,7 @@ function detAct(a, m) {
   if (m.op === 'quit') { a.case = null; a.detNext = t + DET.cd; markMe(a); return toast(a, 'ส่งคดีคืนผู้กองแล้ว', 'ℹ️', false); }
   if (m.op === 'ask') {
     const q = c.sus[+m.i]; if (!q || areaId(a) !== 'town' || Math.hypot(a.x - q.x, a.y - q.y) > 2.4) return;
-    q.said = q.said || `ตอนเกิดเหตุ${q.g === 'f' ? 'ฉัน' : 'ผม'}อยู่ที่${q.place}${pick([' มีคนเห็นด้วยนะ', ' ไปทำธุระอยู่', ' ถามคนที่นั่นได้เลย', ' ทั้งช่วงเลย', ' ไม่ได้ไปไหนเลย'])}`;   // the culprit lies in the same tone
+    q.said = q.said || DETR.statement(q);
     markMe(a); return send(a, { t: 'detsay', i: +m.i, name: q.name, g: q.g, lk: q.lk, say: q.said });
   }
   if (m.op === 'look') {   // 🔍 Sherlock look (rules: server/sherlock.js, SHL)
@@ -6519,12 +6476,17 @@ function detAct(a, m) {
     q.found = true; FX0(a, 'pick'); markMe(a); return toast(a, `🔎 เจอเบาะแส! ${q.text}`, '🔎');
   }
   if (m.op === 'accuse') {
-    const i = +m.i; if (!c.sus[i]) return;
+    const i = +m.i, e = +m.e; if (!c.sus[i]) return;
+    if (!DETR.ready(c)) return toast(a, 'ต้องเจอเบาะแสอย่างน้อย 1 ชิ้น และสอบปากคำอย่างน้อย 1 คนก่อน', '🗂️', false);
+    const J = DETR.judge(c, i, e); if (J.bad) return toast(a, 'เลือกเบาะแสที่เจอแล้ว 1 ชิ้นเป็นหลักฐาน', '🗂️', false);
     a.case = null; a.detNext = t + DET.cd;
-    if (i !== c.ci) { joy(a, -3); markMe(a); return toast(a, `❌ จับผิดตัว! ${c.sus[i].name} มีพยานยืนยัน ส่วนคนร้ายตัวจริงคือ ${c.sus[c.ci].name} (${c.sus[c.ci].desc}) หนีไปแล้ว`, '🕵️', false); }
-    const left = Math.max(0, (c.until - t) / DET.limit), N = c.sus.length, eye = SHL.eyeBonus(c.clues);
-    const pay = Math.round((120 + 30 * N) * (1 + .4 * left) * jobPay(a) * (1 + boost(a, 'detective')) * (eye ? 1 + SHL.BONUS : 1));
-    a.cases = [...(a.cases || []), { t: c.title, i: c.icon, d: t, c: [...c.clues.filter(q => q.found).map(q => q.text.replace(/\s*\(.*\)$/, '')), `คนร้าย: ${c.sus[c.ci].name}`].slice(0, 5) }].slice(-40);
+    const N = c.sus.length, eye = SHL.eyeBonus(c.clues), mul = jobPay(a) * (1 + boost(a, 'detective'));
+    if (!J.ok) {   // wrong: mood −10, 20% for the legwork, and the answer
+      const cp = Math.round(DETR.pay(c, t, mul) * DETR.CONSOLE); if (cp) earn(a, cp); joy(a, -10); markMe(a);
+      return toast(a, `❌ ปิดคดีไม่สำเร็จ! ${J.why} · คนร้ายตัวจริงคือ ${c.sus[c.ci].name} (${c.sus[c.ci].desc}) · ได้ค่าเหนื่อย ${money(cp)}`, '🕵️', false);
+    }
+    const pay = Math.round(DETR.pay(c, t, mul) * (eye ? 1 + SHL.BONUS : 1));
+    a.cases = [...(a.cases || []), { t: c.title, i: c.icon, d: t, c: [...c.clues.filter(q => q.found && q.k !== 'herring').map(q => q.text.replace(/\s*\(.*\)$/, '')), `คนร้าย: ${c.sus[c.ci].name}`].slice(0, 5) }].slice(-40);
     quest(a, 'job_detective'); stat(a, 'missions'); earn(a, pay); addXp(a, 2); joy(a, 8); markMe(a);
     feed(`🕵️ นักสืบ${a.name} ปิดคดี "${c.title}" จับ${c.sus[c.ci].name}ได้สำเร็จ`);
     return toast(a, `✅ ปิดคดีสำเร็จ! คนร้ายคือ ${c.sus[c.ci].name} จริงๆ · ใช้เวลา ${Math.round((t - c.t0) / 1000)} วิ · ค่าจ้าง ${money(pay)}${eye ? ' (🎩 ตาเชอร์ล็อก +20%)' : ''}`, '🏅');
