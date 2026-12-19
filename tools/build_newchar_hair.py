@@ -36,7 +36,7 @@ for r, st in enumerate(STYLES):
     meta.setdefault('k', {}).setdefault(st, {})[view] = k   # source px → cell px
     if view == 'side': ex, ey = SIDE_EAR[st]; meta['side'][st] = {'ear': [round(HX0 - hx * k + ex * k, 2), round(HY0 - hy * k + ey * k, 2)], 'front': round(HX0 - hx * k + SIDE_FRONT[st] * k, 2)}
     if view == 'front':   # stray strand tips over the cheeks: the face below the brows stays clear
-      a = np.array(cell); a[round(HY0 + HW * .55):HY0 + HW + 6, round(HX0 + HW * .14):round(HX0 + HW * .86), 3] = 0; cell = Image.fromarray(a, 'RGBA')
+      a = np.array(cell); a[round(HY0 + HW * .55):HY0 + HW + 6, round(HX0 + HW * .24):round(HX0 + HW * .76), 3] = 0; cell = Image.fromarray(a, 'RGBA')
     sheet.paste(cell, (c * CELL, 0))
   sheet.save(f'{OUT}/hair_{st}.webp', lossless=True)
 json.dump(meta, open(f'{OUT}/hair.json', 'w'))
