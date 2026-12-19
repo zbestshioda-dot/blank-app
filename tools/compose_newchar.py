@@ -13,7 +13,7 @@ G['im'] = padtop(G['im'], 0) + 0; G['im'][:TOP] = BG; G['lab'] = padtop(G['lab']
 G['big'] = [(k, (slice(s[0].start + TOP, s[0].stop + TOP), s[1])) for k, s in G['big']]
 A, FIT, FC, H, big = G['A'], G['FIT'], G['FC'], G['H'], G['big']
 BODY = G['im']
-RED = {'skater', 'winter', 'martial', 'qipao', 'tangsuit'}
+RED = {'skater', 'winter', 'martial', 'qipao', 'tangsuit', 'santa'}
 def load(oid):
   im = np.array(Image.open(f'tools/art_src/newchar/{oid}.jpg').convert('RGB')).astype(int); im = padtop(im, 0); im[:TOP] = BG
   d = np.sqrt(((im - BG) ** 2).sum(-1)); fg = d > 70
