@@ -34,7 +34,11 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
     a = np.array(img); a[..., :3][keep] = body[keep].astype(np.uint8); a[..., 3][keep] = np.where(bfg[keep], 255, 0); img = Image.fromarray(a, 'RGBA')
     flag = ''
   hw, hh = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; kx, ky = hw / 48, hh / 48
-  hair = None
+  hair = None; cover = None
+  if flag in ('K', 'O'):   # K = mask over the mouth (face hidden under it); O = hood + mask (hair only shows on bare head skin)
+    body = BODY[s2].astype(int); diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
+    cover = (diff > (45 if flag == 'K' else 90)) & m; cover[y1 + (y1 - y0) // 4:] = False; cover = nd.binary_dilation(nd.binary_opening(cover, iterations=2), iterations=2)
+    bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; skin = bfg & ~cover; skin[y1:] = False
   if flag != 'M' and style:
     cell, (hx, hy, hwc) = H['cell'], H['head']; vi = H['views'].index(view); k2 = hw / hwc
     dx, dy, sc = FIT['hair'][style][view]; sz = round(cell * k2 * sc)
@@ -50,6 +54,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
         bot[:cols[0]] = bot[cols[0]]; bot[cols[-1] + 1:] = bot[cols[-1]]   # past the hat's sides: same depth as its side edge
         yy = np.arange(hat.shape[0])[:, None]; hide = (yy <= bot[None, :]) | hat
         a = np.array(layer); a[..., 3][hide] = 0; layer = Image.fromarray(a, 'RGBA')
+    if flag == 'O': a = np.array(layer); a[..., 3][~skin] = 0; layer = Image.fromarray(a, 'RGBA')
     img.alpha_composite(layer); hair = np.array(layer)[..., 3] > 40
     if arms is not None:
       a = np.array(img); top = Image.fromarray(np.dstack([a[..., :3], np.where(arms, a[..., 3], 0).astype(np.uint8)]), 'RGBA'); img.alpha_composite(top)
@@ -64,6 +69,8 @@ def compose(oim, ofg, i, view, style, fi, flag, P=60):
         if 0 <= Y < H2:
           xs = np.arange(w2) + px; ok = (xs >= 0) & (xs < W2); row = np.zeros(w2, bool); row[ok] = hair[Y, xs[ok]]; fa[yy, row, 3] = 0
       f = Image.fromarray(fa, 'RGBA')
+    if cover is not None:
+      fl = Image.new('RGBA', img.size); fl.alpha_composite(f, (px, py)); a = np.array(fl); a[..., 3][cover] = 0; f = Image.fromarray(a, 'RGBA'); px = py = 0
     img.alpha_composite(f, (px, py))
   return img.crop(img.getbbox())
 if __name__ == '__main__':
