@@ -179,7 +179,7 @@ function draw(t) {
   if (taxiFx) { const k = Math.min(1, Math.max(0, (performance.now() - taxiFx.t0) / taxiFx.dur)), e = taxiFx.ease ? k * k : 1 - (1 - k) * (1 - k); taxiFx.x = taxiFx.fx + (taxiFx.tx - taxiFx.fx) * e; if (performance.now() > taxiFx.t0 + taxiFx.dur + 4000) taxiFx = null; else ents.push([taxiFx.y + halfY(taxiFx), 5, taxiFx]); }
   if (A?.id === 'town' && !NO_TRAFFIC) { stepTraffic(); for (const c of traffic) if (vis(c.x, c.y, 4)) ents.push([c.y + halfY(c), 5, c]); }
   if (myRoom?.rk === 'hospital') (wd?.beds || []).forEach((b, i) => { if (b && b[5]) { const s = STN('bed' + i); ents.push([s.y + .3, 4, npcPatient(b, s)]); } });
-  if (A?.id === 'town' && vis(55.5, 28, 4)) {
+  if (A?.id === 'town' && vis(56, 28, 4)) {
     for (const base of PLAZA_BASES) if (wd?.statues?.top[base.rank]) ents.push([base.y, 'statue', base]);
   }
   ents.sort((a, b) => a[0] - b[0]);
