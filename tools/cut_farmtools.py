@@ -8,6 +8,9 @@ Sheet 1 (tools/art_src/farmtools.jpg), 6 rows x 4 columns:
   hoe_{down,up,left,right} · spade_{down,up,left,right} · vfx_dirt_{0..3} · vfx_grass_dirt_{0..3}
   tile_{grass,grass_cracked,tilled_dry,tilled_wet} · tile_{seed_hole,seeded,sprout_1,sprout_2}
 Sheet 2 (tools/art_src/farmvfx.jpg, optional), 3 rows x 4 columns: vfx_burst_{0..3} · vfx_dust_{0..3} · rock_{0..3}
+Sheet 3 (tools/art_src/hoe_sheet.jpg, optional), 2 x 4: hoe_{down,up,left,right} (replaces sheet 1's) · hoe_sw_{0..3}
+Sheet 4 (tools/art_src/wcan_sheet.jpg, optional), 2 x 4: can_{down,up,left,right} · can_pour_{0..3} (facing right: hold, tip, pour, back)
+  (sheets 3 + 4 are scaled to a set height: FIT below, so the hoe stays the size the game's grip numbers expect)
 
 Steps per cell: magenta key (colour distance <= --tol) -> de-spill (pink cast pulled off edge pixels) -> hard alpha
 (no half-transparent pixels) -> scaled with NEAREST so a tile is exactly --tile px (the same factor for every cell,
@@ -23,6 +26,9 @@ KEY = np.array([0xC5, 0x16, 0x58])
 NAMES1 = [['hoe_down', 'hoe_up', 'hoe_left', 'hoe_right'], ['spade_down', 'spade_up', 'spade_left', 'spade_right'],
           [f'vfx_dirt_{i}' for i in range(4)], [f'vfx_grass_dirt_{i}' for i in range(4)],
           ['tile_grass', 'tile_grass_cracked', 'tile_tilled_dry', 'tile_tilled_wet'], ['tile_seed_hole', 'tile_seeded', 'tile_sprout_1', 'tile_sprout_2']]
+NAMES3 = [['hoe_down', 'hoe_up', 'hoe_left', 'hoe_right'], [f'hoe_sw_{i}' for i in range(4)]]
+NAMES4 = [['can_down', 'can_up', 'can_left', 'can_right'], [f'can_pour_{i}' for i in range(4)]]
+FIT = {'hoe_sheet': ('hoe_down', 30), 'wcan_sheet': ('can_left', 19)}   # sheet -> (sprite, its height in px)
 NAMES2 = [[f'vfx_burst_{i}' for i in range(4)], [f'vfx_dust_{i}' for i in range(4)], [f'rock_{i}' for i in range(4)]]
 
 
@@ -67,10 +73,13 @@ def shrink(rgba, k):
   return np.array(Image.fromarray(rgba).resize((max(1, round(w * k)), max(1, round(h * k))), Image.NEAREST))
 
 
-def cut(path, names, tile, tol, out, meta, tile_src=None):
+def cut(path, names, tile, tol, out, meta, tile_src=None, fit=None):
   rgb = np.array(Image.open(path).convert('RGB')).astype(float)
   mask = np.sqrt(((rgb - KEY) ** 2).sum(2)) > tol
   R, C = grid(mask, len(names), 4)
+  if fit:                                                            # scale so sprite fit[0] is fit[1] px tall
+    ri, ci = next((i, row.index(fit[0])) for i, row in enumerate(names) if fit[0] in row)
+    ys, xs = np.nonzero(mask[R[ri][0]:R[ri][1] or None, C[ci][0]:C[ci][1] or None]); tile_src = tile * (ys.max() - ys.min() + 1) / fit[1]
   if tile_src is None:                                               # the tile row sets the scale: one tile -> `tile` px
     ri = next(i for i, row in enumerate(names) if row[0].startswith('tile_'))
     ys, xs = np.nonzero(mask[R[ri][0]:R[ri][1], C[0][0]:C[0][1]]); tile_src = max(xs.max() - xs.min(), ys.max() - ys.min()) + 1
@@ -133,6 +142,9 @@ def main():
   meta = {}
   ts = cut(a.src, NAMES1, a.tile, a.tol, a.out, meta)
   if a.src2 and os.path.exists(a.src2): cut(a.src2, NAMES2, a.tile, a.tol, a.out, meta, ts)   # same scale as sheet 1
+  for sh, names in (('hoe_sheet', NAMES3), ('wcan_sheet', NAMES4)):
+    f = os.path.join(os.path.dirname(a.src), sh + '.jpg')
+    if os.path.exists(f): cut(f, names, a.tile, a.tol, a.out, meta, fit=FIT[sh])
   json.dump({'tile': a.tile, 'sprites': meta}, open(os.path.join(a.out, 'farmtools.json'), 'w'), indent=1)
   preview(a.out, NAMES1, a.tile, os.path.join(a.out, 'preview.png'))
   pink = {n: pink_left(Image.open(os.path.join(a.out, n + '.png'))) for n in meta}

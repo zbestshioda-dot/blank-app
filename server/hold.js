@@ -7,4 +7,6 @@ function hold(a, m, ITEMS) {   // -> true when it changed (caller saves + sends 
   return true;
 }
 const rosterHold = a => { const hd = a.held && (a.inv?.[a.held] || 0) > 0 ? a.held : ''; return { hd, hh: hd && a.heldH ? 1 : 0 }; };
-module.exports = { hold, rosterHold };
+const onHead = a => !!rosterHold(a).hh;   // 🙌 both hands busy: no fishing / hand jobs
+const HEAD_MSG = '🙌 วางของบนหัวก่อน (กระเป๋า → 🙌 เก็บ)';
+module.exports = { hold, rosterHold, onHead, HEAD_MSG };

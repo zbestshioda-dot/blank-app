@@ -5488,6 +5488,7 @@ function act(a, m) {
       if (!rodOf(a)) return toast(a, `ต้องมีเบ็ดตกปลาก่อน — ซื้อได้ที่สมาคมประมง (เริ่ม ${money(D.RODS.bamboo.price)})`, '🎣', false);
       if (a.cast) return;
       if (riding(a)) return toast(a, 'ลงจากรถก่อนถึงจะตกปลาได้', '🎣', false);
+      if (HOLD.onHead(a)) return toast(a, HOLD.HEAD_MSG, '🎣', false);
       if (!spend(a, 8)) return;
       const f1 = NBM.easyFish(a) || COACH.on(a), bite = now() + (f1 ? rnd(2000, 3000) : rnd(2500, 7000) / Math.sqrt(rodOf(a).luck)), r = rodOf(a);   // 🌱 a newcomer's first fish bites fast and waits long
       if (f1) NBM.mark(a, 'cast', now());

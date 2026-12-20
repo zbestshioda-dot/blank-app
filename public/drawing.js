@@ -548,11 +548,14 @@ const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/ftools
 function drawFTool(p, px, py, H, dir) {
   const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2;
   if (f && f[0] === 0 && u <= 1) { if (dir !== 'up') digHoe(p, px, py, H, dir); return; }   // ⛏️ the hoe swing lives in digfx.js (facing up it is drawn behind the body)
-  if (!FTOOL_IMG.naturalWidth) return;
+  if (f && f[0] === 1 && u <= 1 && canDraw(px, py, dir, u)) return canDrops(px, py, H, dir, u);   // 🚿 the can art pours (the drops still fall)
   if (u > 1 || f[0] === 0) { const hk = p.id === myId && heldTool ? { hoe: 0, wcan: 1 }[heldTool] : undefined; if (hk === undefined) return;   // ✋ resting in the hand
+    if (hk === 1 ? canDraw(px, py, dir, null) : hoeRest(px, py, H, dir)) return;   // 🪓🚿 the tool art
+    if (!FTOOL_IMG.naturalWidth) return;
     const s = dir === 'left' ? -1 : 1, sz = TS * .55, bob = Math.sin(performance.now() / 380) * .04;
     ctx.save(); ctx.translate(px + s * TS * .26, py - H * .3); ctx.scale(s, 1); ctx.rotate((hk === 0 ? .35 : .1) + bob);
     ctx.drawImage(FTOOL_IMG, hk * 64, 0, 64, 64, -sz * .15, -sz * .85, sz, sz); ctx.restore(); return; }
+  if (!FTOOL_IMG.naturalWidth) return;
   const k = f[0], s = dir === 'left' ? -1 : 1, sz = TS * .62, io = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, fade = Math.min(1, u * 8, (1 - u) * 6);
   let a, lift = 0;
   if (k === 0) {   // ⛏️ hoe: slow wind-up over the head, a quick chop, a small bounce, twice
@@ -566,7 +569,11 @@ function drawFTool(p, px, py, H, dir) {
   if (k === 0) { const q = (u * 2) % 1; if (q > .68) { const v = (q - .68) / .32; ctx.save(); ctx.globalAlpha = 1 - v;   // dirt clods fly up at the hit
       for (let j = 0; j < 6; j++) { const ang = -Math.PI / 2 + (j - 2.5) * .45, d = TS * .3 * v; ctx.fillStyle = j % 2 ? '#7a4a28' : '#a06a3c'; ctx.fillRect(gx + Math.cos(ang) * d * s - 2, gy + Math.sin(ang) * d + TS * .4 * v * v - 2, 4, 4); }
       ctx.restore(); } }
-  if (k === 1 && u > .18 && u < .85) {   // a curved stream of drops from the spout, little rings where they land
+  if (k === 1) canDrops(px, py, H, dir, u);
+}
+function canDrops(px, py, H, dir, u) {   // a curved stream of drops from the spout, little rings where they land
+  const s = dir === 'left' ? -1 : 1, gx = px + s * TS * .62, gy = py + TS * .05;
+  if (u > .18 && u < .85) {
     const sx = px + s * TS * .62, sy = py - H * .42; ctx.save(); ctx.fillStyle = '#8fd3ff';
     for (let j = 0; j < 7; j++) { const v = ((u * 4 + j / 7) % 1), x = sx + s * TS * .2 * v, y = sy + (gy - sy) * v * v; ctx.globalAlpha = .9 - v * .3; ctx.fillRect(Math.round(x), Math.round(y), 2, 3); }
     ctx.strokeStyle = '#bfe6ff'; ctx.lineWidth = 1; for (let j = 0; j < 2; j++) { const v = (u * 3 + j / 2) % 1; ctx.globalAlpha = 1 - v; ctx.beginPath(); ctx.ellipse(sx + s * TS * .2, gy, 2 + v * TS * .22, 1 + v * TS * .08, 0, 0, Math.PI * 2); ctx.stroke(); }

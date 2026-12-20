@@ -59,6 +59,7 @@ function heldAct() {
   if (heldTool === 'hoe') { if (!FARMT.hoe_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('hoe_' + d));   // 🪓 load the hoe art once a hoe is in hand
     DIGC = digCell(); return DIGC && { ico: '⛏️', lbl: 'ขุดดิน', run: () => { if (!digBusy()) send({ t: 'yfarm', op: 'dig', dir: P.get(myId)?.view || 'down' }); } }; }
   DIGC = null;
+  if (heldTool === 'wcan' && !FARMT.can_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('can_' + d)), [0, 1, 2, 3].forEach(i => ftImg('can_pour_' + i));   // 🚿 load the can art once in hand
   if (heldTool === 'wcan' && near?.type === 'yfield' && near.tile && near.house === me?.house) {
     const pl = wd?.houses?.[me.house]?.[10]?.[near.k];
     if (pl && pl[2] === 0 && pl[1] > Date.now() + clockOff) return { ico: '🚿', lbl: 'รดน้ำ', run: () => send({ t: 'yfarm', k: near.k, op: 'water' }) };

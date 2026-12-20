@@ -16765,4 +16765,6 @@ Object.assign(window.LT_EN, {
   "💇 ทรงผม": "💇 Hairstyle",
   "😊 หน้าตา": "😊 Face",
   "🎨 สีผม": "🎨 Hair Colour",
+  "วางของบนหัวก่อน (กระเป๋า → 🙌 เก็บ)": "Put down what's on your head first (Bag → 🙌 Put away)",
+  "🙌 วางของบนหัวก่อน (กระเป๋า → 🙌 เก็บ)": "🙌 Put down what's on your head first (Bag → 🙌 Put away)",
 });

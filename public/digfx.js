@@ -15,11 +15,15 @@ const DIG_CFG = {
   // 🪓 the hoe art: assets/farmtool/hoe_<dir>.png (cut by tools/cut_farmtools.py, 32 px a tile). Swap the PNGs to change it.
   //    grip = where the hands hold it (sprite px) · hand = grip spot from the feet (tiles) · wind/hit = turn (radians) on the
   //    wind-up / impact · push = how far the blade reaches forward on the impact (tiles) · k = size against a 32 px tile
-  art: { dir: 'assets/farmtool/', v: 1, k: 1.15,
-    down: { grip: [7.5, 2], hand: [.12, -.5], wind: 2.7, hit: 0, push: [0, .25] },
-    up: { grip: [7.5, 27], hand: [.12, -.55], wind: 0, hit: 0, push: [0, -.3], lift: .3 },
-    left: { grip: [28, 3], hand: [-.15, -.5], wind: 1.4, hit: -.25, push: [-.15, .1] },
-    right: { grip: [2, 3], hand: [.15, -.5], wind: -1.4, hit: .25, push: [.15, .1] } },
+  art: { dir: 'assets/farmtool/', v: 2, k: 1.15,
+    down: { grip: [6.5, 3], hand: [.12, -.5], wind: 2.7, hit: 0, push: [0, .25] },
+    up: { grip: [6.5, 26], hand: [.12, -.55], wind: 0, hit: 0, push: [0, -.3], lift: .3 },
+    left: { grip: [27, 2.5], hand: [-.15, -.5], wind: 1.4, hit: -.25, push: [-.15, .1] },
+    right: { grip: [3, 2.5], hand: [.15, -.5], wind: -1.4, hit: .25, push: [.15, .1] } },
+  // 🚿 the watering can art: can_<dir>.png in the hand, can_pour_0..3 (drawn facing right, flipped for left) while watering
+  //    at = can bottom-centre from the feet (tiles; x is mirrored for left) · k = size against a 32 px tile
+  can: { k: 1, at: { down: [.3, -.12], up: [.3, -.16], left: [-.34, -.14], right: [.34, -.14] }, pourAt: [.42, -.3],
+    pour: [[.15, 0], [.3, 1], [.8, 2], [.92, 3], [1, 0]] },        // [until u, frame] over the 1.1 s watering
   vfx: { frame: 70, k: 1.6, crack: 220 },                         // splash: ms a frame (4 frames), size; cracked grass shown this long
 };
 // 🌱 ground states the farm art covers (tile_<state>.png): ready for seeding / growing to use (soil itself is drawn by the
@@ -98,6 +102,25 @@ function digFxDraw(X, Y) {
     ctx.drawImage(im, Math.round(bx - w / 2), Math.round(by - h - TS * .1), w, h);
   }
   ctx.imageSmoothingEnabled = sm;
+}
+// 🚿 the watering can (u = watering progress 0..1, or null = just carried): true when the art drew
+function canDraw(px, py, dir, u) {
+  const C = DIG_CFG.can, side = dir === 'left' || dir === 'right', s = dir === 'left' ? -1 : 1;
+  let im, at = C.at[dir] || C.at.down, flip = false, rot = 0;
+  if (u == null) im = ftOk('can_' + (C.at[dir] ? dir : 'down'));
+  else if (side) { im = ftOk('can_pour_' + C.pour.find(q => u <= q[0])[1]); at = [C.pourAt[0] * s, C.pourAt[1]]; flip = s < 0; }
+  else { im = ftOk('can_' + dir); rot = Math.sin(Math.min(1, u * 1.25) * Math.PI) * .5; }   // facing up / down: a tip forward
+  if (!im) return false;
+  const k = TS / 32 * C.k, w = Math.round(im.width * k), h = Math.round(im.height * k), sm = ctx.imageSmoothingEnabled;
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(px + at[0] * TS), Math.round(py + at[1] * TS)); if (flip) ctx.scale(-1, 1); if (rot) ctx.rotate(rot);
+  ctx.drawImage(im, Math.round(-w / 2), -h, w, h); ctx.imageSmoothingEnabled = sm; ctx.restore(); return true;
+}
+// 🪓 the hoe just carried: standing at the side, handle up
+function hoeRest(px, py, H, dir) {
+  const im = ftOk('hoe_down'); if (!im) return false;
+  const s = dir === 'left' ? -1 : 1, k = TS / 32 * DIG_CFG.art.k, sm = ctx.imageSmoothingEnabled;
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(px + s * TS * .3), Math.round(py - H * .32)); ctx.rotate(s * .18 + Math.sin(performance.now() / 380) * .03);
+  ctx.drawImage(im, Math.round(-6.5 * k), Math.round(-8 * k), Math.round(im.width * k), Math.round(im.height * k)); ctx.imageSmoothingEnabled = sm; ctx.restore(); return true;
 }
 // 🎁 loot hook (digging gives no items yet): call onDigLoot(itemId) to hold the find over the head for ~1.3 s (same show as a caught fish)
 const onDigLoot = id => { fishUp = { t0: performance.now(), id }; };
