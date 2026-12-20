@@ -34,9 +34,9 @@ def texture(n, size=96):
   im = Image.open(SRC).convert('RGB'); k = im.width / 1400
   global LAWN; LAWN = np.array(im.crop(tuple(round(v * k) for v in CROP['g_grass'])), float).reshape(-1, 3).mean(0)
   c = im.crop(tuple(round(v * k) for v in CROP[n])).resize((size, size), Image.LANCZOS)
-  if n in FLAT:                 # keep the fine detail (55%), squash the blotchy low-frequency part (25%) toward one shared green
+  if n in FLAT:                 # keep the fine detail (85%), squash the blotchy low-frequency part (45%) toward one shared green
     a = np.array(c).astype(float); bl = np.array(c.filter(ImageFilter.GaussianBlur(6))).astype(float)
-    c = Image.fromarray(np.clip(LAWN + (bl - LAWN) * .25 + (a - bl) * .55, 0, 255).astype(np.uint8))
+    c = Image.fromarray(np.clip(LAWN + (bl - LAWN) * .45 + (a - bl) * .85, 0, 255).astype(np.uint8))
   return c if n in RAW else Image.fromarray(seamless(np.array(c)))
 
 
