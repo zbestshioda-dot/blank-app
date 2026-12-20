@@ -464,7 +464,7 @@ function pierTile(tx, ty, px, py, tm) {
   const v = R.h >= R.w, land = v && tileAt(R.x0, R.y0 - 1) !== 'w' ? tileAt(tx, R.y0 - 1) : v && tileAt(R.x0, R.y0 + R.h) !== 'w' ? tileAt(tx, R.y0 + R.h) : '';
   const head = v && land && (ty === R.y0 && tileAt(R.x0, R.y0 - 1) !== 'w' || ty === R.y0 + R.h - 1 && tileAt(R.x0, R.y0 + R.h) !== 'w');
   let un = head ? land : v ? tileAt(R.x0 - 1, ty) : tileAt(tx, R.y0 - 1);   // under the pier: the land it starts from at the head, else what lies beside it (water or the shore)
-  drawTile(un === 'p' || !un ? 'w' : un, tx, ty, px, py, tm);
+  drawTile(!un || un === 'p' || groundCh(un, tx, ty) === 'p' ? 'w' : un, tx, ty, px, py, tm);   /* a plaza tile next to planks reads as planks: never loop back here */
   const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0 + 1) * PU, (ty - R.y0 + 1) * PU, PU, PU, px, py, S, S); return true;
 }
 function pierWater(tx, ty, px, py) {   // a water tile beside a pier: its shadow and piles
