@@ -31,10 +31,12 @@ anchors = {}
 for r, st in enumerate(STYLES):
   sl, hair, dark = parts(r, 0); ys, xs = np.where(dark); cx = (xs.min() + xs.max()) / 2
   mid = dark[:, int(cx) - 5:int(cx) + 6]; chin = np.where(mid.any(1))[0].max()
-  jaw = dark[chin - 45:chin + 1]; cols = np.where(jaw.any(0))[0]; cxf = (cols.max() + cols.min()) / 2; neck_f = ys.max()
+  jaw = np.where(dark[chin - 45:chin + 1].any(0))[0]; bot = np.where(dark[chin - 4:chin + 1])[1]
+  cxf = (jaw.min() + jaw.max()) / 2 if jaw.max() - jaw.min() > 140 else bot.mean(); neck_f = ys.max()   # middle of the jaw, or of the chin's lowest point when a strand hides one side (pony)
   anchors[st] = {'front': (cxf, chin - EAR_UP)}
   sl, hair, dark = parts(r, 1); ys, xs = np.where(dark)
-  anchors[st]['back'] = ((xs.min() + xs.max()) / 2, chin - EAR_UP + (ys.max() - neck_f))
+  hy_, hx_ = np.where(hair); up_ = hair[hy_.min():hy_.min() + (hy_.max() - hy_.min()) * 2 // 5]; uc = np.where(up_.any(0))[0]   # back: the hair's own middle (neck ticks can hide under long hair: wavy)
+  anchors[st]['back'] = ((uc.min() + uc.max()) / 2, chin - EAR_UP + (ys.max() - neck_f))
   sl, hair, dark = parts(r, 2); ys, xs = np.where(dark); upper = dark[:ys.max() - int(.15 * EAR_SRC)]; uys, uxs = np.where(upper)
   anchors[st]['side'] = (uxs.min() + SIDE_EAR_X / s_b, chin - EAR_UP + (ys.max() - neck_f))
 for r, st in enumerate(STYLES):
