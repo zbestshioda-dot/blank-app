@@ -400,7 +400,15 @@ function groundCh(ch, tx, ty) {
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
+  if (ch === 's' && pondRim(tx, ty)) ch = '.';   // 🌊 thin sand ring round a pond: lawn, the grassy bank (edges.webp) hangs over the water (user 20 Dec)
   return ch;
+}
+function pondRim(tx, ty) {   // sand one tile wide between a lawn and a pond (not a beach: no sand behind the water side)
+  let w = 0, gr = 0;
+  for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const c = tileAt(tx + a, ty + b); if (c === 'w') w = 1; else if (c !== 's' && MAT(c) === 'grass') gr = 1; }
+  if (!w || !gr) return false;
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (tileAt(tx + a, ty + b) === 'w' && tileAt(tx - a, ty - b) === 's') return false;
+  return true;
 }
 function drawTile(ch, tx, ty, px, py, tm) {
   ch = groundCh(ch, tx, ty);
