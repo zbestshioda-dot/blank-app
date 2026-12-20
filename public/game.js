@@ -115,7 +115,7 @@ try { creds = JSON.parse(localStorage.getItem('lt_creds') || 'null'); } catch { 
 
 // ------------------------------------------------------------------ login UI
 // new characters pick a gender and a starter shirt; everyone starts with the same hairstyle
-let avatar = clamp(creds?.avatar ?? 0, 0, 3), gender = creds?.gender || 'm';
+let avatar = clamp(creds?.avatar ?? 0, 0, 3), gender = creds?.gender || 'm', faceSel = 1;
 const SHIRT_IDS = ['white', 'blue', 'green', 'red'];
 const sw = $('#swatches');
 // character creator: a big live preview (walking in place, tap ◀ ▶ to turn), gender toggle, round shirt colours
@@ -123,7 +123,7 @@ let prevView = 'front';
 function paintSw() {
   sw.innerHTML = '';
   const row = document.createElement('div'); row.className = 'genders';
-  for (const [g, l] of [['m', 'ชาย'], ['f', 'หญิง']]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.className = g === gender ? 'on' : ''; b.onclick = () => { gender = g; paintSw(); }; row.appendChild(b); }
+  for (const [g, l] of [['m', 'ชาย'], ['f', 'หญิง']]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.className = g === gender ? 'on' : ''; b.onclick = () => { if (gender !== g) faceSel = g === 'f' ? 5 : 1; gender = g; paintSw(); }; row.appendChild(b); }
   sw.appendChild(row);
   const lab = document.createElement('div'); lab.className = 'lbl'; lab.textContent = 'สีเสื้อตัวแรก'; sw.appendChild(lab);
   const shirts = document.createElement('div'); shirts.className = 'shirts';
@@ -132,6 +132,14 @@ function paintSw() {
     b.onclick = () => { avatar = i; paintSw(); }; shirts.appendChild(b);
   });
   sw.appendChild(shirts);
+  const fl = document.createElement('div'); fl.className = 'lbl'; fl.textContent = 'หน้าตา'; sw.appendChild(fl);   // 😊 free faces f1-f8 (more at the barber)
+  const faces = document.createElement('div'); faces.className = 'shirts faces';
+  for (let i = 1; i <= 8; i++) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (i === faceSel ? ' on' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 48; b.appendChild(cv);
+    const paint = () => { const im = faceImg('front'); if (!im) return setTimeout(paint, 300); const g = cv.getContext('2d'); g.fillStyle = '#f8d0b0'; g.beginPath(); g.arc(24, 24, 24, 0, 7); g.fill(); g.drawImage(im, i * 48, 0, 48, 48, 0, -4, 48, 52); }; paint();
+    b.onclick = () => { faceSel = i; paintSw(); }; faces.appendChild(b);
+  }
+  sw.appendChild(faces);
 }
 (function previewLoop() {
   const cv = document.getElementById('cbPrev'); if (!cv) return; const g = cv.getContext('2d'); let spin = 0;
@@ -149,11 +157,11 @@ function paintSw() {
     g.fillStyle = '#e9c98a'; g.beginPath(); g.ellipse(W / 2, H - 26, 58, 12, 0, 0, 7); g.fill(); g.strokeStyle = '#a9742f'; g.lineWidth = 3; g.stroke();
     for (let i = 0; i < 6; i++) { const a = t / 1400 + i * 1.05, x = W / 2 + Math.cos(a) * (70 + i * 3), y = H * .5 + Math.sin(a * 1.3) * 70, o = (Math.sin(t / 300 + i * 2) + 1) / 2; g.globalAlpha = o * .9; g.fillStyle = '#fff3b0'; g.fillRect(x - 2, y - 6, 4, 12); g.fillRect(x - 6, y - 2, 12, 4); } g.globalAlpha = 1;
     const step = Math.floor(t / 150) % 4, bob = Math.abs(Math.sin(t / 150 * Math.PI / 2)) * 2;
-    drawCharTo(g, { g: gender, lk: { hair: 'brown', shirt: SHIRT_IDS[avatar], pants: 'gray' } }, W / 2, H - 28 - bob, 215 / CH_REF, prevView, step);
+    drawCharTo(g, { g: gender, lk: { hair: 'brown', shirt: SHIRT_IDS[avatar], pants: 'gray', face: 'f' + faceSel } }, W / 2, H - 28 - bob, 215 / CH_REF, prevView, step);
   }
   requestAnimationFrame(draw);
 })();
-const CH_V = 'b28', chSheets = {};
+const CH_V = 'b29', chSheets = {};
 //#part pchar.js
 // ---- glows drawn once into a bitmap and reused: a canvas blur (shadowBlur) every frame is one of the slowest things a phone can do
 const glowCache = new Map();

@@ -3162,6 +3162,14 @@ const LOOKS = {
   skin:  { warm: { name: 'ผิวสองสี (เริ่มต้น)', price: 0, color: '#ef965e' }, fair: { name: 'ผิวขาว', price: 0, color: '#f7cdb0' },
            light: { name: 'ผิวขาวเหลือง', price: 0, color: '#f2b98d' }, brown: { name: 'ผิวแทน', price: 0, color: '#b9703f' },
            dark: { name: 'ผิวเข้ม', price: 0, color: '#7f4a2b' } },
+  // 😊 face (new body, tools/build_faces.py): f0-f8 free (picked when the character is made), the rest sold at the barber
+  face:  { f0: { name: 'หน้าเดิม', price: 0 }, f1: { name: 'หน้าหนุ่มตากลม', price: 0 }, f2: { name: 'หน้าหนุ่มคิ้วเข้ม', price: 0 }, f3: { name: 'หน้าหนุ่มใจดี', price: 0 },
+           f4: { name: 'หน้าหนุ่มร่าเริง', price: 0 }, f5: { name: 'หน้าสาวตาโต', price: 0 }, f6: { name: 'หน้าสาวตาหวาน', price: 0 }, f7: { name: 'หน้าสาวสดใส', price: 0 },
+           f8: { name: 'หน้าสาวตาเรียว', price: 0 }, f9: { name: 'หน้าตาโตวิ้งค์', price: 2500 }, f10: { name: 'หน้าตาคมเท่', price: 2500 }, f11: { name: 'หน้าตาละมุน', price: 2500 },
+           f12: { name: 'หน้าตาแมวเขี้ยว', price: 2500 }, f13: { name: 'หน้าขนตางอน', price: 2500 }, f14: { name: 'หน้าคิ้วเข้มมั่นใจ', price: 2500 }, f15: { name: 'หน้ายิ้มตาปิด', price: 2500 },
+           f16: { name: 'หน้าตาง่วงกระ', price: 2500 }, f17: { name: 'หน้าตาจุดน่ารัก', price: 3000 }, f18: { name: 'หน้าตาเฉี่ยวยิ้มมุมปาก', price: 3000 }, f19: { name: 'หน้าตาใสปากโอ', price: 3000 },
+           f20: { name: 'หน้าตาปรือคูล', price: 3000 }, f21: { name: 'หน้าตาดาวระยิบ', price: 3000 }, f22: { name: 'หน้าขรึม', price: 3000 }, f23: { name: 'หน้าคิ้วเลิกขี้เล่น', price: 3000 },
+           f24: { name: 'หน้าไฝใต้ตา', price: 3000 } },
   pants: { gray: { name: 'กางเกงเทา (เริ่มต้น)', price: 0, color: '#bdbdbd' }, jeans: { name: 'กางเกงยีนส์', price: 400, color: '#5574b0' }, brown: { name: 'กางเกงน้ำตาล', price: 400, color: '#93613f' },
            black: { name: 'กางเกงดำ', price: 500, color: '#3d3d47' }, green: { name: 'กางเกงเขียวขี้ม้า', price: 500, color: '#6f8e4c' } },
 };

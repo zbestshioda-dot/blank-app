@@ -458,7 +458,8 @@ function bindPanel(root) {
   });
   chunked([...root.querySelectorAll('[data-look]')], c => {
     const [cat, id] = c.dataset.look.split(':'), lk = { ...(me.look || {}), [cat]: id }, g = c.getContext('2d');
-    drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0);
+    if (cat === 'face') { g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: me.gender, lk }, 36, 196, 200 / CH_REF, 'front', 0); }   // 😊 faces: the head up close
+    else drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0);
   });
   bindSpr(root);
   root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });

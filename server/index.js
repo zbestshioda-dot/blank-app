@@ -130,6 +130,7 @@ const lvl = (a, c = a.career) => lvXp(c, a.xp[c] || 0);
 const jobPay = a => D.JOB_PAY_MUL * (1 + 0.06 * ((a.career === 'office' ? jobXp(a.xp.office || 0).L : lvl(a)) - 1));   // every level pays 6% more (office: on the normal job-level curve; its title ladder runs 1 level per 3 shifts and made pay run away)
 const money = n => Math.round(n).toLocaleString('en-US') + ' LC';   // 🪙 LifeCoin
 const cleanText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
+const LOOKS = require('./looks.js');   // 💇 looks rules: barber vs fashion, free faces
 const SF = require('./safety');
 const RV = require('./review');   // 📝 admin reviews: players vote 1–4
 const VT = require('./vote');   // 🗳️ mayor vote rules (1 vote per device, real players only)   // 🛡️ rude-word mask, block list, reports (rules + tests live there)
@@ -4915,11 +4916,11 @@ function act(a, m) {
     }
     case 'bank.bills': return payBills(a);
     case 'fashion.buy': case 'barber.buy': {
-      if ((s.type === 'barber') !== (m.cat === 'hair')) return toast(a, s.type === 'barber' ? 'ร้านทำผมทำได้แค่ผม' : 'ย้อมผมได้ที่ร้านทำผม 💈', '💈', false);
+      if (!LOOKS.soldAt(s.type, m.cat)) return toast(a, s.type === 'barber' ? 'ร้านทำผมทำได้แค่ผมกับหน้าตา' : 'ย้อมผม/เปลี่ยนหน้าได้ที่ร้านทำผม 💈', '💈', false);
       const cat = D.LOOKS[m.cat], it = cat && cat[m.id]; if (!it) return;
-      const W = a.wardrobe; if (W[m.cat].includes(m.id)) return wear(a, m);
+      const W = a.wardrobe; if ((W[m.cat] || []).includes(m.id) || LOOKS.freeLook(m.cat, m.id)) return wear(a, m);
       if (!pay(a, it.price)) return;
-      W[m.cat] = [...W[m.cat], m.id]; joy(a, 8); wear(a, m);
+      W[m.cat] = [...(W[m.cat] || []), m.id]; joy(a, 8); wear(a, m);
       return toast(a, `ซื้อ${it.name}แล้ว ใส่ให้เลย!`, '💇');
     }
     case 'fashion.outfit': {                // whole outfits: bought once, then worn / taken off from here or the settings
@@ -7014,7 +7015,7 @@ function donate(a, m) {
 function wear(a, m) {
   const cat = m.cat; if (!D.LOOKS[cat]) return;
   if (cat === 'skin') { if (!D.LOOKS.skin[m.id]) return; a.look = { ...a.look, skin: m.id }; markMe(a); sendRoster(); return toast(a, `เปลี่ยนเป็น${D.LOOKS.skin[m.id].name}แล้ว`, '🎨'); }   // skin tones are free
-  if (m.id && !(a.wardrobe[cat] || []).includes(m.id)) return toast(a, 'ยังไม่มีชิ้นนี้ ซื้อที่ร้านแฟชั่น (ผมที่ร้านทำผม) ก่อน', '💇', false);
+  if (m.id && !(a.wardrobe[cat] || []).includes(m.id) && !LOOKS.freeLook(cat, m.id)) return toast(a, 'ยังไม่มีชิ้นนี้ ซื้อที่ร้านแฟชั่น (ผมที่ร้านทำผม) ก่อน', '💇', false);
   if (!m.id) return;
   a.look = { ...a.look, [cat]: m.id || '' }; markMe(a); sendRoster();
 }
@@ -7690,7 +7691,7 @@ function login(ws, m, pre, gNew) {
     const salt = crypto.randomBytes(8).toString('hex');
     const sh = D.SHIRTS.includes(m.shirt) ? m.shirt : 'white';
     a = hydrate({ v: VERSION, created: now(), login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
-      look: { hair: 'brown', shirt: sh, pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
+      look: { hair: 'brown', shirt: sh, pants: 'gray', face: LOOKS.startFace(m.face) }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
     if (m.qk) a.quick = 1;   // 🎮 play-now character: reminded to bind it
     if (gNew) { a.gsub = gNew.sub; a.gmail = gNew.email; a.stok = crypto.randomBytes(16).toString('hex'); }
     if (ws.ip) { const _rk = dayKey(), _re = regPerIp.get(ws.ip); regPerIp.set(ws.ip, _re && _re.d === _rk ? { d: _rk, n: _re.n + 1 } : { d: _rk, n: 1 }); }

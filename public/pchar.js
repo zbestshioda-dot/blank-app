@@ -27,7 +27,7 @@ const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7c
 const lookColor = (cat, id) => typeof id === 'string' && id[0] === '#' ? id : G?.looks?.[cat]?.[id]?.color || STARTER_COLORS[cat][id] || STARTER_COLORS[cat][Object.keys(STARTER_COLORS[cat])[0]];
 // one tinted frame, cached per (frame, colours)
 function charFrame(frame, lk) {
-  const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}`; let c = chGet(key); if (c) return c;
+  const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}`; let c = chGet(key); if (c) return c;
   const { w, h } = CH_ATLAS, real = chSrc(frame), S = real || chSrc(frame.split(':').pop()); if (!S) return null;
   const sy = S.y, src = S.img, bx = 0;
   c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
@@ -40,9 +40,27 @@ function charFrame(frame, lk) {
     t.globalCompositeOperation = 'destination-in'; t.drawImage(src, bx + col * w, sy, w, h, 0, 0, w, h);
     g.drawImage(tmp, 0, 0);
   });
-  if (real) chPut(key, c);   // (a stand-in while the outfit sheet loads is not kept; chSrc makes a new object each call, so compare by 'was it found')
+  const fa = CH_ATLAS.at[frame] || CH_ATLAS.at[frame.split(':').pop()], fp = fa && CH_ATLAS.fp?.[fa[0]]?.[fa[1]];
+  const faceOk = !fp || drawFace(g, src, sy, fp, fa[1], lk.face);   // 😊 new body: the face the player picked (not painted into the sheets)
+  if (real && faceOk) chPut(key, c);   // (a stand-in while the outfit sheet loads is not kept; chSrc makes a new object each call, so compare by 'was it found')
   return c;
 }
+// 😊 face styles (tools/build_faces.py): one 48px cell per face, front + side; drawn at the frame's face box, minus the
+// sheet's 6th column (fringe, hat brim, glasses that sit over the face)
+const FACE_IMG = {}, FACE_N = 25, FACE_FIT = [[0.25, 3.5, 1.0, 1.15], [-3.662, 6.028, 0.928, 0.928]];   // (public/assets/newchar/fit.json face front/side)
+function faceImg(v) { let e = FACE_IMG[v]; if (!e) { e = FACE_IMG[v] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; }; e.im.src = `assets/newchar/faces_${v}.webp?v=${CH_V}`; } return e.ok ? e.im : null; }
+const faceIdx = id => { const n = parseInt(String(id || '').replace(/\D/g, ''), 10); return n >= 0 && n < FACE_N ? n : 0; };
+function drawFace(g, src, sy, fp, row, id) {
+  const im = faceImg(row >= 5 ? 'side' : 'front'); if (!im) return false;
+  const [x, y, w, h] = fp, W = CH_ATLAS.w, H = CH_ATLAS.h, t = document.createElement('canvas'); t.width = W; t.height = H; const c = t.getContext('2d');
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  const [dx, dy, kx, ky] = FACE_FIT[row >= 5 ? 1 : 0], hw = w / kx, hh = h / ky;   // round clip = the head (the face box is a bit bigger): nothing past the chin or forehead
+  c.beginPath(); c.ellipse(x + w / 2 - dx * hw / 48, y + h / 2 - dy * hh / 48, hw * .45, hh * .45, 0, 0, 7); c.clip();
+  c.drawImage(im, faceIdx(id) * 48, 0, 48, 48, x, y, w, h);
+  c.globalCompositeOperation = 'destination-out'; c.drawImage(src, 5 * W, sy, W, H, 0, 0, W, H);
+  g.drawImage(t, 0, 0); return true;
+}
+faceImg('front'); faceImg('side');
 // one recoloured layer (hair) of a frame on its own canvas
 function charLayer(frame, col, cat, lk) {
   const { w, h } = CH_ATLAS, S = chSrc(frame) || chSrc(frame.split(':').pop());

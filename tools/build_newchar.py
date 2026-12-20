@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 ARGS = sys.argv[1:]; sys.argv = ['x', 'x', 'x', 'x']
 exec(open('tools/compose_newchar.py').read().split("if __name__")[0])
+NOFACE = True   # faces are drawn by the game (players pick one): sheets get a 6th column = where the face is hidden
 OUT = os.environ.get('PCHAR_OUT', 'public/assets/pchar'); W, HH, DY = 126, 120, 24; S = .235; FEET = (63.0, 118.83)
 ROWS = [('down0', 1, 'front'), ('down1', 0, 'front'), ('down2', 2, 'front'), ('up0', 4, 'back'), ('up1', 3, 'back'), ('left0', 7, 'side'), ('left1', 6, 'side'), ('left2', 8, 'side')]
 STYLE = {'m': 'm_spiky', 'f': 'f_bob'}
@@ -46,7 +47,8 @@ def frame(oim, ofg, i, view, style, flag, plain=False):
     return np.array(Image.fromarray(arr).crop(box).resize((sw, sh), mode))
   img = rs(full, Image.LANCZOS); hm = rs((hair * 255).astype(np.uint8), Image.BILINEAR).astype(float) / 255; fcm = rs((face * 255).astype(np.uint8), Image.BILINEAR) > 60
   ox = round(FEET[0] - (L['cx'] - x0) * sc); oy = round(FEET[1] - sh + .4)
-  cell = np.zeros((HH, W * 5, 4), np.uint8)
+  global BOX, BSZ, OXY; BOX, BSZ, OXY = box, (sw, sh), (ox, oy)
+  cell = np.zeros((HH, W * 6, 4), np.uint8)
   def put(col, arr):
     ys, xs = max(0, -oy), max(0, -ox); ye, xe = min(sh, HH - oy), min(sw, W - ox)
     cell[oy + ys:oy + ye, col * W + ox + xs:col * W + ox + xe] = arr[ys:ye, xs:xe]
@@ -66,11 +68,23 @@ def frame(oim, ofg, i, view, style, flag, plain=False):
   dm = np.zeros(img.shape, np.uint8); dm[dye] = 255; put(4, dm)
   return cell
 
+def face_bits(cell):   # col 5 = face hidden (fringe, brim, glasses); returns [x, y, w, h] of the face in the cell, or 0
+  if FACE_AT is None: return 0
+  px, py, w2, h2, blk = FACE_AT; x0, y0 = BOX[0], BOX[1]; sc = S
+  b = np.array(Image.fromarray((blk * 255).astype(np.uint8)).crop(BOX).resize(BSZ, Image.BILINEAR)) > 100
+  ys, xs = max(0, -OXY[1]), max(0, -OXY[0]); ye, xe = min(BSZ[1], HH - OXY[1]), min(BSZ[0], W - OXY[0])
+  cell[OXY[1] + ys:OXY[1] + ye, 5 * W + OXY[0] + xs:5 * W + OXY[0] + xe][b[ys:ye, xs:xe]] = 255
+  return [round(OXY[0] + (px - x0) * sc, 1), round(OXY[1] + (py - y0) * sc, 1), round(w2 * sc, 1), round(h2 * sc, 1)]
+
 def build(sheet):
   art, g = SHEETS[sheet]; oim, ofg = load(art); fl = FLAG.get(art, '-'); st = STYLE[g]
-  out = np.concatenate([frame(oim, ofg, i, v, st, fl, art == 'plain') for _, i, v in ROWS])
+  cells = []; fp = []
+  for _, i, v in ROWS:
+    c = frame(oim, ofg, i, v, st, fl, art == 'plain'); fp.append(face_bits(c)); cells.append(c)
+  FP[sheet] = fp; out = np.concatenate(cells)
   Image.fromarray(out, 'RGBA').save(f'{OUT}/{sheet}.webp', 'WEBP', lossless=True, method=6)
 
+FP = {}
 def main():
   J = json.load(open(f'{OUT}/index.json'))
   if J['h'] == 96:   # old sheets: 24 empty rows above each frame, once
@@ -85,6 +99,7 @@ def main():
   J['at'] = {k: v for k, v in J['at'].items() if v[0] not in todo}
   for s in todo:
     for r, (n, _, _) in enumerate(ROWS): J['at'][KEY.get(s, s + ':') + n] = [s, r]
+  J['fp'] = {**J.get('fp', {}), **FP}   # per sheet: face [x, y, w, h] in each of the 8 frames (0 = none)
   J['nw'] = sorted(set(J.get('nw', [])) | set(todo))   # sheets of the new body (pale skin, own faces)
   json.dump(J, open(f'{OUT}/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 

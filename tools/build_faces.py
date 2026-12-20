@@ -1,68 +1,41 @@
-"""Cut the facial-expression sheet (tools/sheets/face_expr.jpg: 3 rows x 4 faces on magenta) into small feature
-sprites at the character sprite's own pixel size: public/assets/faces.webp + faces.json.
-Only the features are kept (eyes, brows, mouth, blush, tears): each face's own skin colour is dropped, so the game can
-paint them onto any character (it first paints its own skin over the old eyes and mouth, see faceFrame in game.js).
-The neutral face (first) fixes the scale: its eye spacing becomes D pixels, the spacing on the 126x96 character frames.
-
-    python3 tools/build_faces.py
-"""
-import json, os
-import numpy as np
-from PIL import Image
-from scipy import ndimage
-
-ROOT = os.path.join(os.path.dirname(__file__), '..')
-SRC = os.path.join(ROOT, 'tools', 'sheets', 'face_expr.jpg')
-OUT = os.path.join(ROOT, 'public', 'assets')
-NAMES = ['neutral', 'happy', 'laugh', 'love', 'sad', 'cry', 'angry', 'surprised', 'sleepy', 'sick', 'shy', 'wink']
-D = 20          # eye spacing on the character frames (pixels)
-LIFT = 3        # rows the mouth moves up
-
-def main():
-    a = np.asarray(Image.open(SRC).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    bg = np.sqrt((255 - r) ** 2 + g ** 2 + (255 - b) ** 2) < 90
-    lab, n = ndimage.label(ndimage.binary_opening(~bg, iterations=3))
-    boxes = [sl for i, sl in enumerate(ndimage.find_objects(lab)) if (lab[sl] == i + 1).sum() > 5000]
-    assert len(boxes) == 12, len(boxes)
-    boxes.sort(key=lambda sl: sl[0].start + sl[0].stop)                        # top to bottom, then each row of 4 left to right
-    boxes = [b for i in range(0, 12, 4) for b in sorted(boxes[i:i + 4], key=lambda sl: sl[1].start)]
-    # neutral face: find its two eyes (dark blobs) to fix the scale and the anchor (midpoint between the eyes)
-    def feats(sl):
-        p = a[sl]; m = ndimage.binary_erosion(~bg[sl], iterations=14)        # stay off the face patch's own rim
-        cols = p[m].reshape(-1, 3); skin = np.median(cols, axis=0)          # the face's own skin colour
-        d = np.sqrt(((p - skin) ** 2).sum(-1))
-        return p, m & (d > 55), skin
-    p, fm, skin = feats(boxes[0])
-    dark = fm & (p.sum(-1) < 250)
-    el, en = ndimage.label(dark); objs = sorted(ndimage.find_objects(el), key=lambda s: -((s[0].stop - s[0].start) * (s[1].stop - s[1].start)))[:2]
-    ec = sorted(((s[1].start + s[1].stop) / 2, (s[0].start + s[0].stop) / 2) for s in objs)
-    spacing = ec[1][0] - ec[0][0]; k = D / spacing
-    ax0, ay0 = (ec[0][0] + ec[1][0]) / 2, (ec[0][1] + ec[1][1]) / 2           # anchor inside the neutral box
-    H0, W0 = boxes[0][0].stop - boxes[0][0].start, boxes[0][1].stop - boxes[0][1].start
-    FM = np.zeros(bg.shape, bool)                                              # feature pixels of every face, in sheet coordinates
-    for sl in boxes: FM[sl] |= feats(sl)[1]
-    tiles = []
-    for name, sl in zip(NAMES, boxes):
-        # every face box is laid out like the neutral one: a fixed-size window centred the same way
-        cy, cx = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2
-        y0, x0 = int(round(cy - H0 / 2)), int(round(cx - W0 / 2))
-        win, wm = a[y0:y0 + H0, x0:x0 + W0], FM[y0:y0 + H0, x0:x0 + W0]
-        w, h = max(1, round(W0 * k)), max(1, round(H0 * k))
-        # pixel-art downscale: average colour of the feature pixels in each cell, keep the cell if enough of it is feature
-        cov = np.asarray(Image.fromarray((wm * 255).astype(np.uint8)).resize((w, h), Image.BOX)).astype(float) / 255
-        col = np.asarray(Image.fromarray((win * wm[..., None]).astype(np.uint8)).resize((w, h), Image.BOX)).astype(float)
-        rgb = col / np.maximum(cov[..., None], 1e-6)
-        out = np.dstack([np.clip(rgb, 0, 255), (cov > .38) * 255]).astype(np.uint8)
-        # the character's mouth sits closer under its eyes than on these round faces: lift everything below the eyes
-        cut = int(round(ay0 * k)) + 4
-        low = out[cut:].copy(); out[cut:] = 0; out[cut - LIFT:cut - LIFT + low.shape[0]][low[..., 3] > 0] = low[low[..., 3] > 0]
-        tiles.append((name, Image.fromarray(out, 'RGBA')))
-    W, Hh = tiles[0][1].size
-    sheet = Image.new('RGBA', (W * len(tiles), Hh))
-    for i, (nm, t) in enumerate(tiles): sheet.paste(t, (i * W, 0))
-    sheet.save(os.path.join(OUT, 'faces.webp'), 'WEBP', lossless=True)
-    json.dump({'names': NAMES, 'w': W, 'h': Hh, 'ax': round(ax0 * k, 2), 'ay': round(ay0 * k, 2), 'd': D}, open(os.path.join(OUT, 'faces.json'), 'w'))
-    print('faces', len(tiles), 'tile', W, Hh, 'anchor', round(ax0 * k, 1), round(ay0 * k, 1))
-
-if __name__ == '__main__':
-    main()
+#!/usr/bin/env python3
+"""Face styles players pick (user art 19 Dec: tools/art_src/newchar/faces0..2.jpg, 8 rows × [features | side head | front head]).
+Cuts the features off each bald head (same way as build_newchar_face.py) into one atlas row per view:
+public/assets/newchar/faces_<front|side>.webp, cell 48, index 0 = the original 'normal' face (face_<view>.webp cell 0),
+then faces0 rows 1-8 (free at character creation), faces1, faces2 (sold at the hair salon). Usage: python3 tools/build_faces.py"""
+from PIL import Image; import numpy as np, json
+from scipy import ndimage as nd
+import importlib.util
+sp = importlib.util.spec_from_file_location('bf', 'tools/build_newchar_face.py'); bf = importlib.util.module_from_spec(sp); sp.loader.exec_module(bf)
+OUT = 'public/assets/newchar'; CELL = 48; BG = np.array([197, 22, 88])
+def cut(c, m, view, k):   # c: crop around one head; m: its fg; k: scale vs face.jpg (erosion depth)
+  h, box = bf.head(c, m)
+  if view == 'side':
+    w = h.sum(1); top = box[1]; widest = w.max(); y = next((y for y in range(top + (box[3] - top) // 2, box[3]) if w[y] < widest * .55), box[3]); box = (box[0], box[1], box[2], y)
+  inner = nd.binary_erosion(h, iterations=max(4, round(13 * k))); T = bf.tones(c, inner, box)
+  d = np.min(np.sqrt(((c[:, :, None, :] - T[None, None]) ** 2).sum(-1)), 2); feat = inner & (d > 34)
+  x0, _, x1, _ = box
+  if view == 'side':
+    feat[:, int(x0 + (x1 - x0) * .52):] = False; feat[int(box[1] + (box[3] - box[1]) * .84):, int(x0 + (x1 - x0) * .3):] = False
+  else:
+    feat[:, :int(x0 + (x1 - x0) * .15)] = False; feat[:, int(x1 - (x1 - x0) * .15):] = False
+  feat = nd.binary_opening(feat, iterations=1) | (feat & (c.mean(2) < 110))
+  lb, n = nd.label(feat); sz = nd.sum(feat, lb, range(1, n + 1)); feat = np.isin(lb, 1 + np.where(sz >= 8)[0])
+  a = np.zeros(c.shape[:2], np.uint8); a[feat] = 255
+  return Image.fromarray(np.dstack([c.astype(np.uint8), a])[box[1]:box[3], box[0]:box[2]], 'RGBA').resize((CELL, CELL), Image.LANCZOS)
+cells = {'front': [Image.open(f'{OUT}/face_front.webp').crop((0, 0, CELL, CELL))], 'side': [Image.open(f'{OUT}/face_side.webp').crop((0, 0, CELL, CELL))]}
+for s in range(3):
+  im = np.array(Image.open(f'tools/art_src/newchar/faces{s}.jpg').convert('RGB')).astype(int); W = im.shape[1]
+  fg = np.sqrt(((im - BG) ** 2).sum(-1)) > 70; lab, n = nd.label(fg); sl = nd.find_objects(lab)
+  heads = [s_ for s_ in sl if s_[0].stop - s_[0].start > 100 and (s_[1].start + s_[1].stop) / 2 > W / 3]
+  heads.sort(key=lambda t: (round(t[0].start / 150), t[1].start)); assert len(heads) == 16, (s, len(heads))
+  for r in range(8):
+    for view, hs in (('side', heads[2 * r]), ('front', heads[2 * r + 1])):
+      y0, y1, x0, x1 = hs[0].start - 4, hs[0].stop + 4, hs[1].start - 4, hs[1].stop + 4
+      k = (hs[0].stop - hs[0].start) / 229
+      cells[view].append(cut(im[y0:y1, x0:x1], fg[y0:y1, x0:x1], view, k))
+for view, cs in cells.items():
+  sh = Image.new('RGBA', (CELL * len(cs), CELL))
+  for i, c in enumerate(cs): sh.paste(c, (i * CELL, 0))
+  sh.save(f'{OUT}/faces_{view}.webp', lossless=True)
+print('ok', len(cells['front']))

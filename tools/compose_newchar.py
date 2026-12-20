@@ -7,6 +7,7 @@ from PIL import Image; import numpy as np, sys
 from scipy import ndimage as nd
 src = open('tools/preview_newchar.py').read().split('fi = int(sys.argv[2])')[0]
 argv = sys.argv; sys.argv = ['x', 'x']; G = {'__name__': 'pv'}; exec(src, G); sys.argv = argv
+NOFACE = False; FACE_AT = None
 BG = np.array([197, 22, 88]); TOP = 200; HAT_UP = .22; HAT_SCALE = 1.15   # empty rows added above the sheet: the top row's hair reaches past the picture's edge
 def padtop(a, v): return np.concatenate([np.full((TOP,) + a.shape[1:], v, a.dtype), a])
 G['im'] = padtop(G['im'], 0) + 0; G['im'][:TOP] = BG; G['lab'] = padtop(G['lab'], 0)
@@ -77,7 +78,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     body = BODY[s2].astype(int); diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
     cover = (diff > (45 if flag == 'K' else 90)) & m; cover[y1 + (y1 - y0) // 4:] = False; cover = nd.binary_dilation(nd.binary_opening(cover, iterations=2), iterations=2)
     bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; skin = bfg & ~cover; skin[y1:] = False
-  global LAST; hl_ = face_ = None
+  global LAST, FACE_AT; hl_ = face_ = None; FACE_AT = None
   if flag not in ('M', 'O') and style:   # (O = hood: no hair at all)
     cell, (hx, hy, hwc) = H['cell'], H['head']; vi = H['views'].index(view); k2 = hw / hwc
     dx, dy, sc = FIT['hair'][style][view]; sz = round(cell * k2 * sc)
@@ -127,10 +128,17 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
         if 0 <= Y < H2:
           xs = np.arange(w2) + px; ok = (xs >= 0) & (xs < W2); row = np.zeros(w2, bool); row[ok] = hair[Y, xs[ok]]; fa[yy, row, 3] = 0
       f = Image.fromarray(fa, 'RGBA')
-    if cover is not None:
+    if NOFACE:   # face drawn by the game (players pick one): keep where it goes + what may hide it (fringe, hat brim, glasses)
+      blk = np.zeros(img.size[::-1], bool)
+      if hair is not None:
+        c2 = round(brow_cut(view, fi) * h2 / FC); r0, r1 = max(0, py), max(0, min(py + c2, blk.shape[0])); blk[r0:r1] = hair[r0:r1]
+      if cover is not None: blk |= cover
+      FACE_AT = (px, py, w2, h2, blk)
+    if cover is not None and not NOFACE:
       fl = Image.new('RGBA', img.size); fl.alpha_composite(f, (px, py)); a = np.array(fl); a[..., 3][cover] = 0; f = Image.fromarray(a, 'RGBA'); px = py = 0
-    fl_ = Image.new('RGBA', img.size); fl_.alpha_composite(f, (px, py)); face_ = np.array(fl_)[..., 3] > 60
-    img.alpha_composite(f, (px, py))
+    if not NOFACE:
+      fl_ = Image.new('RGBA', img.size); fl_.alpha_composite(f, (px, py)); face_ = np.array(fl_)[..., 3] > 60
+      img.alpha_composite(f, (px, py))
   if glass is not None: img.alpha_composite(glass)
   LAST = {'box': img.getbbox(), 'cx': cx, 'hair': hl_, 'face': face_, 'full': img}   # (tools/build_newchar.py: feet anchor + which pixels are visible hair)
   return img.crop(img.getbbox())
