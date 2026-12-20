@@ -16762,4 +16762,7 @@ Object.assign(window.LT_EN, {
   "💦 ยกไม่ทันจังหวะ ปลาดิ้นหลุดไปแล้ว": "💦 Missed the lift, the fish wriggled free",
   "🎣 เก็บเบ็ดแล้ว": "🎣 Rod put away",
   "ปลาหลุดไปแล้ว": "The fish got away",
+  "💇 ทรงผม": "💇 Hairstyle",
+  "😊 หน้าตา": "😊 Face",
+  "🎨 สีผม": "🎨 Hair Colour",
 });

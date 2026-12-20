@@ -456,10 +456,11 @@ function bindPanel(root) {
     const n = STAFF.find(x => x.id === c.dataset.staff) || STAFF.find(x => x.career === c.dataset.staff); if (!n) return;
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, n, 24, 98, 100 / CH_REF, 'front', 0);
   });
-  chunked([...root.querySelectorAll('[data-look]')], c => {
+  chunked([...root.querySelectorAll('[data-look]')], function lookDraw(c) {
     const [cat, id] = c.dataset.look.split(':'), lk = { ...(me.look || {}), [cat]: id }, g = c.getContext('2d');
+    if (!chSrc((me.gender === 'f' && CH_ATLAS?.at['f:down0'] ? 'f:' : '') + 'down0')) { const re = () => { if (!c.isConnected) return; if (!chSrc((me.gender === 'f' && CH_ATLAS?.at['f:down0'] ? 'f:' : '') + 'down0')) return setTimeout(re, 300); lookDraw(c); }; return setTimeout(re, 300); }   // 🐞 the plain body sheet was never loaded (a job uniform on): wait for it, else the circles stayed empty
     if (cat === 'hs' && !HAIRS) { const re = () => { if (!c.isConnected) return; if (!HAIRS) return setTimeout(re, 300); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0); }; return re(); }   // 💇 styles still loading
-    if (cat === 'face') { g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: me.gender, lk }, 36, 196, 200 / CH_REF, 'front', 0); }   // 😊 faces: the head up close
+    if (cat === 'face') { g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: me.gender, lk }, 36, 128, 118 / CH_REF, 'front', 0); }   // 😊 faces: the whole head, up close (sized for the new big-head body)
     else drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0);
   });
   bindSpr(root);
