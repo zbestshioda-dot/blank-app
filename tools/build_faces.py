@@ -7,8 +7,10 @@ from PIL import Image; import numpy as np, json
 from scipy import ndimage as nd
 import importlib.util
 sp = importlib.util.spec_from_file_location('bf', 'tools/build_newchar_face.py'); bf = importlib.util.module_from_spec(sp); sp.loader.exec_module(bf)
-OUT = 'public/assets/newchar'; CELL = 48; BG = np.array([197, 22, 88])
-def cut(c, m, view, k):   # c: crop around one head; m: its fg; k: scale vs face.jpg (erosion depth)
+OUT = 'public/assets/newchar'; CELL = 48; SIZE = {'front': (52, 48), 'side': (41, 39)};   # cells made at the frames' own face box size: drawn 1:1, crisp
+BG = np.array([197, 22, 88])
+def cut(c, m, view, k):
+  CW, CH = SIZE[view]   # c: crop around one head; m: its fg; k: scale vs face.jpg (erosion depth)
   h, box = bf.head(c, m)
   if view == 'side':
     w = h.sum(1); top = box[1]; widest = w.max(); y = next((y for y in range(top + (box[3] - top) // 2, box[3]) if w[y] < widest * .55), box[3]); box = (box[0], box[1], box[2], y)
@@ -27,11 +29,16 @@ def cut(c, m, view, k):   # c: crop around one head; m: its fg; k: scale vs face
   al = np.where(feat & (c.mean(2) < 110), 1., np.clip((d - 20) / 75, 0, 1)) * near
   col = np.clip((c - (1 - al[..., None]) * tn) / np.maximum(al, .05)[..., None], 0, 255)
   sl = (slice(box[1], box[3]), slice(box[0], box[2])); pm = col[sl] * al[sl][..., None]
-  R = lambda x: np.array(Image.fromarray(x.astype(np.float32), 'F').resize((CELL, CELL), Image.LANCZOS))
+  R = lambda x: np.array(Image.fromarray(x.astype(np.float32), 'F').resize((CW, CH), Image.LANCZOS))
   A2 = np.clip(R(al[sl]), 0, 1); rgb = np.dstack([R(pm[..., i]) for i in range(3)]) / np.maximum(A2, 1e-3)[..., None]
-  A2[A2 < .04] = 0
+  A2 = np.where(A2 >= .18, 1., 0.)   # hard pixel edges like the body
   return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), A2 * 255]).astype(np.uint8), 'RGBA')
-cells = {'front': [Image.open(f'{OUT}/face_front.webp').crop((0, 0, CELL, CELL))], 'side': [Image.open(f'{OUT}/face_side.webp').crop((0, 0, CELL, CELL))]}
+def first(view):   # face 0 = the original normal face (48 px cell), resized premultiplied, hard edges
+  a = np.array(Image.open(f'{OUT}/face_{view}.webp').convert('RGBA').crop((0, 0, CELL, CELL))).astype(np.float32); al = a[..., 3] / 255
+  R = lambda x: np.array(Image.fromarray(x, 'F').resize(SIZE[view], Image.LANCZOS)); A2 = np.clip(R(al), 0, 1)
+  rgb = np.dstack([R(a[..., i] * al) for i in range(3)]) / np.maximum(A2, 1e-3)[..., None]
+  return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.where(A2 >= .18, 255, 0)]).astype(np.uint8), 'RGBA')
+cells = {'front': [first('front')], 'side': [first('side')]}
 for s in range(3):
   im = np.array(Image.open(f'tools/art_src/newchar/faces{s}.jpg').convert('RGB')).astype(int); W = im.shape[1]
   fg = np.sqrt(((im - BG) ** 2).sum(-1)) > 70; lab, n = nd.label(fg); sl = nd.find_objects(lab)
@@ -43,7 +50,7 @@ for s in range(3):
       k = (hs[0].stop - hs[0].start) / 229
       cells[view].append(cut(im[y0:y1, x0:x1], fg[y0:y1, x0:x1], view, k))
 for view, cs in cells.items():
-  sh = Image.new('RGBA', (CELL * len(cs), CELL))
-  for i, c in enumerate(cs): sh.paste(c, (i * CELL, 0))
+  cw, ch = SIZE[view]; sh = Image.new('RGBA', (cw * len(cs), ch))
+  for i, c in enumerate(cs): sh.paste(c, (i * cw, 0))
   sh.save(f'{OUT}/faces_{view}.webp', lossless=True)
 print('ok', len(cells['front']))

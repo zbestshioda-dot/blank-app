@@ -47,16 +47,17 @@ function charFrame(frame, lk) {
 }
 // 😊 face styles (tools/build_faces.py): one 48px cell per face, front + side; drawn at the frame's face box, minus the
 // sheet's 6th column (fringe, hat brim, glasses that sit over the face)
-const FACE_IMG = {}, FACE_N = 25, FACE_FIT = [[0.25, 3.5, 1.0, 1.15], [-3.662, 6.028, 0.928, 0.928]];   // (public/assets/newchar/fit.json face front/side)
+const FACE_IMG = {}, FACE_N = 25, FACE_CELL = [[52, 48], [41, 39]], FACE_FIT = [[0.25, 3.5, 1.0, 1.15], [-3.662, 6.028, 0.928, 0.928]];   // (public/assets/newchar/fit.json face front/side)
 function faceImg(v) { let e = FACE_IMG[v]; if (!e) { e = FACE_IMG[v] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; }; e.im.src = `assets/newchar/faces_${v}.webp?v=${CH_V}`; } return e.ok ? e.im : null; }
 const faceIdx = id => { const n = parseInt(String(id || '').replace(/\D/g, ''), 10); return n >= 0 && n < FACE_N ? n : 0; };
 function drawFace(g, src, sy, fp, row, id) {
   const im = faceImg(row >= 5 ? 'side' : 'front'); if (!im) return false;
   const [x, y, w, h] = fp, W = CH_ATLAS.w, H = CH_ATLAS.h, t = document.createElement('canvas'); t.width = W; t.height = H; const c = t.getContext('2d');
-  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.imageSmoothingEnabled = false;
   const [dx, dy, kx, ky] = FACE_FIT[row >= 5 ? 1 : 0], hw = w / kx, hh = h / ky;   // round clip = the head (the face box is a bit bigger): nothing past the chin or forehead
-  c.beginPath(); c.ellipse(x + w / 2 - dx * hw / 48, y + h / 2 - dy * hh / 48, hw * .45, hh * .45, 0, 0, 7); c.clip();
-  c.drawImage(im, faceIdx(id) * 48, 0, 48, 48, x, y, w, h);
+  c.beginPath(); c.ellipse(x + w / 2 - dx * hw / 48, y + h / 2 - dy * hh / 48 + hh * .03, hw * .45, hh * .5, 0, 0, 7); c.clip();
+  const [cw, ch] = FACE_CELL[row >= 5 ? 1 : 0];   // 1:1 at whole pixels (cells are made at the face box's size): as crisp as the body
+  c.drawImage(im, faceIdx(id) * cw, 0, cw, ch, Math.round(x + (w - cw) / 2), Math.round(y + (h - ch) / 2), cw, ch);
   c.globalCompositeOperation = 'destination-out'; c.drawImage(src, 5 * W, sy, W, H, 0, 0, W, H);
   g.drawImage(t, 0, 0); return true;
 }

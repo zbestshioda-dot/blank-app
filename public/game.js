@@ -141,7 +141,7 @@ function paintSw() {
   const faces = document.createElement('div'); faces.className = 'shirts faces';
   for (let i = gender === 'f' ? 5 : 1, e = i + 3; i <= e; i++) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (i === faceSel ? ' on' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 48; b.appendChild(cv);
-    const paint = () => { const im = faceImg('front'); if (!im) return setTimeout(paint, 300); const g = cv.getContext('2d'); g.fillStyle = (SKIN_PICK.find(k => k[0] === skinSel) || SKIN_PICK[1])[1]; g.beginPath(); g.arc(24, 24, 24, 0, 7); g.fill(); g.drawImage(im, i * 48, 0, 48, 48, 0, -4, 48, 52); }; paint();
+    const paint = () => { const im = faceImg('front'); if (!im) return setTimeout(paint, 300); const g = cv.getContext('2d'); g.fillStyle = (SKIN_PICK.find(k => k[0] === skinSel) || SKIN_PICK[1])[1]; g.beginPath(); g.arc(24, 24, 24, 0, 7); g.fill(); g.imageSmoothingEnabled = false; g.drawImage(im, i * 52, 0, 52, 48, -2, -2, 52, 48); }; paint();
     b.onclick = () => { faceSel = i; paintSw(); }; faces.appendChild(b);
   }
   sw.appendChild(faces);
@@ -168,7 +168,7 @@ function paintSw() {
   }
   requestAnimationFrame(draw);
 })();
-const CH_V = 'b31', chSheets = {};
+const CH_V = 'b32', chSheets = {};
 //#part pchar.js
 // ---- glows drawn once into a bitmap and reused: a canvas blur (shadowBlur) every frame is one of the slowest things a phone can do
 const glowCache = new Map();
