@@ -583,8 +583,9 @@ function yardFarm(a, m) {
   if (m.op === 'plant') {
     const c = D.CROPS[m.crop]; if (!c) return;
     if (pl) return toast(a, 'แปลงนี้ปลูกอยู่แล้ว', '⚠️', false);
-    if (!pay(a, c.seed)) return;
-    if (!spend(a, 5)) { a.money += c.seed; return; }
+    const u = FARM.plantFrom(a, m.crop, FARM.FIELD_SEEDS); if (u.n < FARM.FIELD_SEEDS) return toast(a, `แปลงผักใหญ่ใช้${D.ITEMS[FARM.seedId(m.crop)].name} ${FARM.FIELD_SEEDS} เมล็ด · ซื้อได้ที่ร้านต้นไม้ 🌳`, '🌱', false);
+    if (!spend(a, 5)) return;
+    FARM.useFree(a, m.crop, u.free); addItem(a, FARM.seedId(m.crop), -u.bag);
     const g = FARM.growMul(ev('rain'), ev('drought'), tier(a, 'farmer'));
     a.ycrops[k] = [m.crop, now() + c.grow * 1000 * g]; markMe(a); wdAt = 0;
     ftool(a, 2); return;   // no pop-up after planting (user-set 17 Dec)

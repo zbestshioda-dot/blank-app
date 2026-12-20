@@ -22,4 +22,5 @@ const seedPrice = seed => Math.ceil(seed / 3);
 const shopPrice = (id, CROPS) => TOOL_PRICE[id] || (/^sd_/.test(id) && Object.hasOwn(CROPS, id.slice(3)) ? seedPrice(CROPS[id.slice(3)].seed) : 0);
 // plant up to n cells: free seeds first, then seed packets from the bag -> { free, bag, n (cells planted), energy }
 const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b, energy: Math.max(2, Math.ceil((f + b) * .8)) }; };
-module.exports = { TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
+const FIELD_SEEDS = 3;   // 🌱 the old big vegetable bed (gfield) takes 3 seeds a planting (same as its old seed price)
+module.exports = { FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };

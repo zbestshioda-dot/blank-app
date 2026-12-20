@@ -16791,4 +16791,7 @@ Object.assign(window.LT_EN, {
   "เมล็ดแตงโม": "Watermelon Seeds",
   "เมล็ดแครอท": "Carrot Seeds",
   "เมล็ดสตรอว์เบอร์รี่": "Strawberry Seeds",
+  "ปลูก (🌱3)": "Plant (🌱3)",
+  "เลือกพืชที่จะปลูก · ใช้ 3 เมล็ด (⚡5) · ซื้อเมล็ดที่ร้านต้นไม้{}": "Pick a crop · uses 3 seeds (⚡5) · buy seeds at the Plant Shop{0}",
+  "แปลงผักใหญ่ใช้{} {} เมล็ด · ซื้อได้ที่ร้านต้นไม้ 🌳": "The big bed needs {1} {0} · buy them at the Plant Shop 🌳",
 });

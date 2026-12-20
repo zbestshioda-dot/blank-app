@@ -15,5 +15,6 @@ assert.strictEqual(F.shopPrice('sd_toString', CR), 0); assert.strictEqual(F.shop
 const b = { inv: { sd_carrot: 2 }, fseed: { carrot: 1 } };
 assert.deepStrictEqual(F.plantFrom(b, 'carrot', 5), { free: 1, bag: 2, n: 3, energy: 3 });
 assert.strictEqual(F.plantFrom({ inv: {}, fseed: { rice: 0 } }, 'rice', 4).n, 0);
+assert.strictEqual(F.plantFrom({ inv: { sd_rice: 2 }, fseed: { rice: 1 } }, 'rice', F.FIELD_SEEDS).n, 3);   // old big bed: 3 seeds
 console.log('ok   farm: nursery prices, plant from free seeds then the bag');
 console.log('ok   farm: soil cost, dug soil keys, free seeds used before paying');
