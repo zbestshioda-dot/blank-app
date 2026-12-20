@@ -19,7 +19,7 @@ function shamanStep(dt) {
   s.f = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2);   // 0 down, 1 right, 2 up, 3 left
 }
 // 🎫 the lottery seller: walks the cobbles of the square, calls out now and then; stand by her to buy a ticket
-const LTS_IMG = new Image();   // (loaded the first time the seller is drawn)
+const LTS_NPC = { id: 'lotto', of: 'lotto', g: 'm', lk: { hs: 'bald', skin: 'light' } };
 const LTS = { x: 47, y: 31, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, next: 3, near: 0,
   path: [[47, 31], [53, 31], [53, 35.6], [47, 35.6]] };   // round the fountain in the town square
 const LTS_CALL = ['ลอตเตอรี่จ้า งวดนี้เลขสวย!', 'เลขเด็ดมาแล้วจ้า~', 'ซื้อสักใบไหมจ๊ะ ลุ้นรวยกัน', 'ใบละนิดเดียว ฝันใหญ่ได้เลย', 'หวยเมืองออกเร็ว ๆ นี้นะ!'];
@@ -35,12 +35,9 @@ function lottoStep(dt) {
   s.f = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2);
 }
 function drawLotto(X, Y, t) {
-  const s = LTS, u = TS, px = s.x * u + X, py = (s.y + .3) * u + Y, h = u * 1.7, w = h * 96 / 112;
-  if (!LTS_IMG.src) LTS_IMG.src = 'assets/lotto_seller.webp?v=1';
-  if (!LTS_IMG.complete || !LTS_IMG.naturalWidth) return;
-  const row = [0, 2, 1, 2][s.f], still = s.wait > 0 || s.near, col = still ? (row === 0 && s.near ? 1 : 0) : row === 0 ? [0, 2][Math.floor(s.walk / 2) % 2] : [0, 1, 2, 1][Math.floor(s.walk) % 4];
-  ctx.save(); ctx.translate(px, py); if (s.f === 3) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(LTS_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.restore();
+  const s = LTS, u = TS, px = s.x * u + X, py = (s.y + .3) * u + Y, h = u * 1.7;
+  const still = s.wait > 0 || s.near, view = s.f === 0 ? 'front' : s.f === 2 ? 'back' : 'side';   // 🎫 new-body seller: straw hat, ticket board (lotto sheet)
+  drawCharTo(ctx, LTS_NPC, px, py, u * 1.55 / CH_REF, view, still ? 0 : Math.floor(s.walk) % 4, s.f === 3);
   const nm = '🎫 คนขายลอตเตอรี่', fs = Math.max(10, Math.round(u * .26)); ctx.font = `bold ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const nw = textW(nm) + 14, ny = py - h - fs * .2; ctx.fillStyle = 'rgba(40,30,10,.78)'; ctx.beginPath(); ctx.roundRect(px - nw / 2, ny - fs * .75, nw, fs * 1.5, fs * .75); ctx.fill(); ctx.fillStyle = '#ffe27a'; ctx.fillText(nm, px, ny + 1);
   if (s.say && performance.now() / 1000 < s.st) chatOnly({ bubble: s.say, bt: performance.now() + 1 }, px, py - h - u * .55, t);
