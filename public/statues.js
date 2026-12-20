@@ -1,17 +1,17 @@
 'use strict';
 // Northeast lawn between the casino ropes and seatbNE. Coordinates are the feet of the plinths.
 const PLAZA_BASES = [
-  { rank: 0, x: 55.95, y: 27.94, height: 1.56, stone: .62, metal: ['#57300e','#a96214','#e59c20','#ffd44e','#fff294','#fffada'] },
-  { rank: 1, x: 54.85, y: 28, height: 1.27, stone: .5, metal: ['#283348','#52627a','#8498ad','#bdcfdf','#e1edf7','#ffffff'] },
-  { rank: 2, x: 57.05, y: 28, height: 1.14, stone: .5, metal: ['#3a1a10','#6a2f18','#9a4a24','#c06a32','#e39a5a','#ffd9a8'] }
+  { rank: 0, x: 55.95, y: 27.94, height: 2.1, stone: .62, metal: ['#57300e','#a96214','#e59c20','#ffd44e','#fff294','#fffada'] },
+  { rank: 1, x: 54.6, y: 28, height: 1.75, stone: .5, metal: ['#283348','#52627a','#8498ad','#bdcfdf','#e1edf7','#ffffff'] },
+  { rank: 2, x: 57.3, y: 28, height: 1.6, stone: .5, metal: ['#3a1a10','#6a2f18','#9a4a24','#c06a32','#e39a5a','#ffd9a8'] }
 ];
 const statueArt = new WeakMap();
 // 🏛️ pedestal art (tools/cut_podium.py): marble + gold/silver/bronze trim, crown/wreath, sparkle. Loaded on first sight.
 const PODI = new Image(); let PODM = null, podAsk = false;
 const POD = [   // per rank: sheet piece, width in tiles, where the top face and the plaque sit (fraction of height)
-  { ped: 'ped1', w: 1.26, top: .17, plq: .52, crown: 'crown1' },
-  { ped: 'ped2', w: 1.08, top: .17, plq: .58, crown: 'crown2' },
-  { ped: 'ped3', w: 1.02, top: .16, plq: .6, crown: 'wreath3' }];
+  { ped: 'ped1', w: 1.42, top: .17, plq: .52, crown: 'crown1' },
+  { ped: 'ped2', w: 1.22, top: .17, plq: .58, crown: 'crown2' },
+  { ped: 'ped3', w: 1.15, top: .16, plq: .6, crown: 'wreath3' }];
 function castMetal(person, metal, t) {
   if (!chImg) return null;
   const cached = statueArt.get(person);
