@@ -16752,4 +16752,7 @@ Object.assign(window.LT_EN, {
   "หน้าไฝใต้ตา": "Beauty mark",
   "ร้านทำผมทำได้แค่ผมกับหน้าตา": "The salon only does hair and faces",
   "ย้อมผม/เปลี่ยนหน้าได้ที่ร้านทำผม 💈": "Dye hair / change face at the hair salon 💈",
+  "🙌 เก็บ": "🙌 Put Away",
+  "🙌 ทูนหัว": "🙌 On Head",
+  "ทูน{}ไว้บนหัวแล้ว · ทุกคนเห็น": "Carrying {0} on your head · everyone sees it",
 });

@@ -20,7 +20,8 @@ function chSheet(g) {
 // where a frame lives: { img, y } once its sheet is loaded, else null (and the sheet starts loading)
 function chSrc(frame) { const a = CH_ATLAS?.at[frame]; if (!a) return null; const im = chSheet(a[0]); return im ? { img: im, y: a[1] * CH_ATLAS.h } : null; }
 function chBoot() { if (chImg || !chSheets._base?.ok || !chSheets.f?.ok) return; chImg = chSheets._base.im; chWait.splice(0).forEach(f => f()); }
-fetch(`assets/pchar/index.json?v=${CH_V}`).then(r => r.json()).then(j => { ['barista','sharkhood','cyber317','vampire','sakurasam','dragonemp','skater','denim','bball','kstreet','rockstar','harajuku','elf','viking','witch','starmage','windgod','darkknight','mchef','fireman','flightatt','captain','idol','astronaut','duckhood','froghood','capyhood','penghood','foxhood','unihood','hanbok','autumnkim','pirate','pharaoh','gala','royalking'].forEach(id => ['', 'f'].forEach(pf => ['down0','down1','down2','up0','up1','left0','left1','left2'].forEach((fn, ri) => { j.at[`${pf}${id}:${fn}`] = [pf + id, ri]; }))); CH_ATLAS = { ...j, rows: j.at, canvas: [j.w, j.h], nwS: new Set(j.nw || []) }; chSheet('_base'); chSheet('f'); });
+const CH_FR = ['down0','down1','down2','up0','up1','left0','left1','left2']; CH_FR.push(...CH_FR.map(f => 'r' + f));   // 🙌 r… = arms raised (carrying on the head)
+fetch(`assets/pchar/index.json?v=${CH_V}`).then(r => r.json()).then(j => { ['barista','sharkhood','cyber317','vampire','sakurasam','dragonemp','skater','denim','bball','kstreet','rockstar','harajuku','elf','viking','witch','starmage','windgod','darkknight','mchef','fireman','flightatt','captain','idol','astronaut','duckhood','froghood','capyhood','penghood','foxhood','unihood','hanbok','autumnkim','pirate','pharaoh','gala','royalking'].forEach(id => ['', 'f'].forEach(pf => CH_FR.forEach((fn, ri) => { j.at[`${pf}${id}:${fn}`] = [pf + id, ri]; }))); CH_ATLAS = { ...j, rows: j.at, canvas: [j.w, j.h], nwS: new Set(j.nw || []) }; chSheet('_base'); chSheet('f'); });
 const DEFAULT_LOOK = { hair: 'brown', shirt: 'white', pants: 'gray' };
 // starter colours are known before login (the creator screen); everything else comes from the server
 const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7cc06a', red: '#e0645a' }, hair: { brown: '#6e4528' }, pants: { gray: '#bdbdbd' } };
@@ -79,7 +80,7 @@ function hairLayer(src, sy, fa, hs) {   // a canvas with this frame's grey hair,
   if (hs === 'bald' && src.width >= w * 8) return c;   // 🛍️ shop previews: the outfit on a bald head
   if (!hs || !own || hs === own || src.width < w * 8) { g.drawImage(src, 3 * w, sy, w, h, 0, 0, w, h); return c; }   // (old sheets have no col 7: their own hair)
   if (!HAIRS) return null; const i = HAIRS.styles.indexOf(hs); if (i < 0) { g.drawImage(src, 3 * w, sy, w, h, 0, 0, w, h); return c; }
-  const r = fa[1], ref = r === 3 || r === 4 ? r - 3 : r, a = CH_ATLAS.fp?.[fa[0]]?.[ref], b = HAIRS.fp[hs]?.[ref];   // (back frames have no face box: the front's)
+  const r = fa[1], ref = r % 8 === 3 || r % 8 === 4 ? r - 3 : r, a = CH_ATLAS.fp?.[fa[0]]?.[ref], b = HAIRS.fp[hs]?.[ref];   // (back frames have no face box: the front's)
   const dx = a && b ? Math.round(a[0] - b[0]) : 0, dy = a && b ? Math.round(a[1] - b[1]) : 0;
   g.drawImage(hairsImg, i * w, r * h, w, h, dx, dy, w, h);
   g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 7 * w, sy, w, h, 0, 0, w, h);   // only where hair may show (not under a hat, hood, glasses)

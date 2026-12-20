@@ -369,7 +369,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
     outfit = sheet && CH_ATLAS.rows[`${sheet}:down0`] !== undefined ? sheet + ':' : p.g === 'f' && CH_ATLAS.rows['f:down0'] !== undefined ? 'f:' : '';   // women have their own base sprite
   const sitF = seated && outfit && CH_ATLAS.rows[`${outfit}sit${view}`] !== undefined ? `sit${view}` : '';   // outfits with real sitting frames (pose_<id>.jpg)
   const slF = asleep && outfit && CH_ATLAS.rows[`${outfit}sleep`] !== undefined ? 'sleep' : '';   // outfits with a real sleeping frame (4th cell of pose_<id>.jpg)
-  const WF = slF || sitF || WALK[view][step % 4], seat0 = seated; if (sitF) seated = false;
+  const WF0 = slF || sitF || WALK[view][step % 4], WF = !slF && !sitF && !seated && p.hh && p.hd && CH_ATLAS.rows[`${outfit}r${WF0}`] !== undefined ? 'r' + WF0 : WF0, seat0 = seated; if (sitF) seated = false;   // 🙌 carrying on the head: arms raised
   const lk = p.of === 'monk' ? (nwMonk() ? { ...DEFAULT_LOOK, ...(p.lk || {}), hs: 'bald' } : MONK_LOOK) : { ...DEFAULT_LOOK, ...(p.lk || {}) }, [ax, ay] = CH_ATLAS.feet;   // 🙏 monks: saffron robe, shaved head
   if (outfit && !chSrc(outfit + WF)) return drawCharTo(g, { ...p, of: '', dye: 0 }, fx, fy, k, view, step, faceLeft, seat0);   // outfit sheet still loading: plain clothes for a moment
   const fem = p.g === 'f' && sheet && outfit === sheet + ':' && sheet === sheet0 && FEM_HEAD[sheet] && CH_ATLAS.rows['f:down0'] !== undefined;

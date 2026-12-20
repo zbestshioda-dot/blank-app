@@ -15,6 +15,7 @@ exec(open('tools/compose_newchar.py').read().split("if __name__")[0])
 NOFACE = True   # faces are drawn by the game (players pick one): sheets get a 6th column = where the face is hidden
 OUT = os.environ.get('PCHAR_OUT', 'public/assets/pchar'); W, HH, DY = 126, 120, 24; S = .235; FEET = (63.0, 118.83)
 ROWS = [('down0', 1, 'front'), ('down1', 0, 'front'), ('down2', 2, 'front'), ('up0', 4, 'back'), ('up1', 3, 'back'), ('left0', 7, 'side'), ('left1', 6, 'side'), ('left2', 8, 'side')]
+ROWS += [('r' + n, i + 9, v) for n, i, v in ROWS]   # 🙌 arms raised (carrying on the head): rows 4-6 of the art
 STYLE = {'m': 'm_spiky', 'f': 'f_bob'}
 if os.environ.get('HAIR'): STYLE = {'m': os.environ['HAIR'], 'f': os.environ['HAIR']}   # (one style on the plain body: tools/build_hairs.py)
 # head flag per art sheet: - bald (hair + face added) · H hat (hair under it) · X hat taken off · G small headwear over hair/face
@@ -30,7 +31,7 @@ FEM_ART = {'wedding': 'bride', 'chinese': 'qipao', 'student': 'student_f', 'hanb
 SHEETS = {}
 for a in ART: SHEETS[a] = (a, 'm'); SHEETS['f' + a] = (FEM_ART.get(a, a), 'f')
 for a in ('fbunny', 'fchakri', 'fphasin'): SHEETS[a] = (a, 'f')   # women-only outfits
-for a in ('monk', 'lotto'): SHEETS[a] = (a, 'm')   # NPCs only: no women's version (lotto: hat taken off, X; after a rebuild delete the brim specks <40 px in cols 0-3 again)
+for a in ('monk', 'lotto'): SHEETS[a] = (a, 'm')   # NPCs only: no women's version (lotto: hat taken off, X; after a rebuild delete the brim specks <40 px in cols 0-3 of every row again)
 SHEETS['_base'] = ('plain', 'm'); SHEETS['f'] = ('plain', 'f')   # everyday clothes: shirt + shorts tinted per player
 KEY = {'_base': '', 'f': 'f:'}   # (their frames are named down0 / f:down0, not <sheet>:down0)
 

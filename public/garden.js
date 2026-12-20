@@ -48,11 +48,11 @@ function digCell() {
   return { x: A.x + cx, y: A.y + cy };
 }
 // ✋ the farm tool in your hand (from the bag): the big action button digs (hoe) or waters (can)
-let heldTool = ''; try { heldTool = localStorage.getItem('lt_held') || ''; } catch { }
-const holdSet = k => { heldTool = k; try { localStorage.setItem('lt_held', k); } catch { } };
-FN.holdTool = m => { const on = heldTool !== m.item, it = G.items[m.item]; holdSet(on ? m.item : ''); send({ t: 'hold', item: on ? m.item : '' }); closePanel(); toast(on ? (it?.hold ? tr(`ถือ${it?.name || ''}แล้ว · กดปุ่มใหญ่เพื่อใช้`) : tr(`ถือ${it?.name || ''}แล้ว · ทุกคนเห็นของในมือ`)) : tr('เก็บเข้ากระเป๋าแล้ว'), it?.icon || '✋'); };
+let heldTool = '', heldHead = 0; try { heldTool = localStorage.getItem('lt_held') || ''; heldHead = +localStorage.getItem('lt_heldH') || 0; } catch { }   // 🙌 heldHead: carried on the head
+const holdSet = (k, h = 0) => { heldTool = k; heldHead = k && h ? 1 : 0; try { localStorage.setItem('lt_held', k); localStorage.setItem('lt_heldH', heldHead); } catch { } };
+FN.holdTool = m => { const h = m.head ? 1 : 0, on = heldTool !== m.item || heldHead !== h, it = G.items[m.item]; holdSet(on ? m.item : '', h); send({ t: 'hold', item: on ? m.item : '', head: h }); closePanel(); toast(on ? (it?.hold ? tr(`ถือ${it?.name || ''}แล้ว · กดปุ่มใหญ่เพื่อใช้`) : h ? tr(`ทูน${it?.name || ''}ไว้บนหัวแล้ว · ทุกคนเห็น`) : tr(`ถือ${it?.name || ''}แล้ว · ทุกคนเห็นของในมือ`)) : tr('เก็บเข้ากระเป๋าแล้ว'), it?.icon || (h ? '🙌' : '✋')); };
 let heldSyncT = 0;   // ✋ the server forgets the hand on reconnect: tell it again (what's in the hand is kept on this device)
-setInterval(() => { const mp = typeof P !== 'undefined' && P.get(myId); if (!mp || !me) return; if (heldTool && !(me.inv?.[heldTool] > 0)) holdSet(''); if ((mp.hd || '') !== heldTool && performance.now() - heldSyncT > 4000) { heldSyncT = performance.now(); send({ t: 'hold', item: heldTool }); } }, 1500);
+setInterval(() => { const mp = typeof P !== 'undefined' && P.get(myId); if (!mp || !me) return; if (heldTool && !(me.inv?.[heldTool] > 0)) holdSet(''); if (((mp.hd || '') !== heldTool || (mp.hh || 0) !== (heldTool ? heldHead : 0)) && performance.now() - heldSyncT > 4000) { heldSyncT = performance.now(); send({ t: 'hold', item: heldTool, head: heldHead }); } }, 1500);
 let DIGC = null;
 function heldAct() {
   if (heldTool && !(me?.inv?.[heldTool] > 0)) holdSet('');

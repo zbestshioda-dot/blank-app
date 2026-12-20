@@ -687,5 +687,5 @@ function drawPlayer(p, X, Y, t) {
   const badge = pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
   if (auOf(p) && !fo) drawWalkAuraFront(p, px, py0, t);
-  nameAndBubble(p, px, umb ? top - TS * .42 : top, mine, t);
+  nameAndBubble(p, px, (umb ? top - TS * .42 : top) - (p.hh && p.hd && !lying && !sitting && !fo ? TS * .8 : 0), mine, t);   // (🙌 above what's carried on the head)
 }

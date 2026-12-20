@@ -581,9 +581,10 @@ function heldPic(id) {
 function drawHeld(p, px, py, H, dir, view) {
   const id = p.hd; if (!id || (p.id === myId && (id === 'hoe' || id === 'wcan'))) return;   // (the farm tools: drawFTool)
   if (FTOOL.has(p.id) && performance.now() - FTOOL.get(p.id)[1] < 1100) return;
-  const e = heldPic(id), s = dir === 'left' ? -1 : 1, sz = TS * .42, bob = Math.sin(performance.now() / 380 + (+p.id || 0)) * TS * .015;
-  const x = px + (view === 'side' ? s * TS * .36 : view === 'back' ? -TS * .28 : TS * .3), y = py - H * .19 + bob;
-  ctx.save(); if (view === 'back') ctx.globalAlpha = .85;
+  const e = heldPic(id), s = dir === 'left' ? -1 : 1, bob = Math.sin(performance.now() / 380 + (+p.id || 0)) * TS * .015;
+  const hh = p.hh && CH_ATLAS?.nwS, sz = hh ? TS * .9 : TS * .42;   // 🙌 on the head: bigger, sitting on top of the head (new body, arms raised)
+  const x = hh ? px : px + (view === 'side' ? s * TS * .36 : view === 'back' ? -TS * .28 : TS * .3), y = hh ? py - H * .94 + bob : py - H * .19 + bob;
+  ctx.save(); if (view === 'back' && !hh) ctx.globalAlpha = .85;
   if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
   else if (e.spr && atlasImg && atlas?.sprites?.[e.spr]) { const r = atlas.sprites[e.spr], k = sz / Math.max(r[2], r[3]); ctx.drawImage(atlasImg, r[0], r[1], r[2], r[3], x - r[2] * k / 2, y - r[3] * k, r[2] * k, r[3] * k); }
   else { ctx.font = `${Math.round(sz * .85)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(e.icon, x, y); ctx.textBaseline = 'alphabetic'; }
