@@ -42,7 +42,7 @@ function faPost(p, r, px, py, H) {
     if (!faPiece('bang', px, y, 3.5, 16, s)) { ctx.fillStyle = '#ff4a3a'; ctx.font = `bold ${Math.round(TS * .5 * k)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('!', Math.round(px), Math.round(y)); }
   }
   if (p.armsUp) {                                             // 🐟 held up high, then it fades away
-    const u = (now0 - fishUp.t0) / FA_UP_MS, y = top - TS * (.12 + Math.min(1, u * 5) * .18), a = u > .8 ? (1 - u) / .2 : 1;
+    const u = (now0 - fishUp.t0) / FA_UP_MS, y = top + TS * (.08 - Math.min(1, u * 5) * .1), a = u > .8 ? (1 - u) / .2 : 1;
     const it = fishUp.id && G?.items?.[fishUp.id], sp = it?.spr && atlas?.sprites?.[it.spr];
     if (sp && atlasImg) { const s = TS * .9 / Math.max(sp[2], sp[3]), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a; ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(px - sp[2] * s / 2), Math.round(y - sp[3] * s), Math.round(sp[2] * s), Math.round(sp[3] * s)); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm; }
     else if (!faPiece('fish', px, y, 7.5, 9, TS * FA_PX * 2.2, a)) { ctx.globalAlpha = a; ctx.fillStyle = '#c7d4dc'; ctx.beginPath(); ctx.ellipse(px, y - TS * .12, TS * .25, TS * .1, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
