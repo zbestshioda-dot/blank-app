@@ -23,7 +23,7 @@ const MAT = c => c === '=' ? 'road' : ',ckpm'.includes(c) ? 'pave' : c === 's' ?
 let edgeTS = 0; const EDGE = {};
 // 🌿 painted edge pieces (tools/cut_edges.py): lawn fringe on paths, grassy banks on ponds, rounded lawn corners
 const EDGE_PCS = { fringe: [0, 0, 150, 88], bank: [0, 90, 150, 84], corner: [0, 176, 120, 122] }, EDGE_IMG = new Image();
-EDGE_IMG.onload = () => { edgeTS = 0; clearGroundCache(); }; EDGE_IMG.src = 'assets/edges.webp?v=6';
+EDGE_IMG.onload = () => { edgeTS = 0; clearGroundCache(); }; EDGE_IMG.src = 'assets/edges.webp?v=5';
 // 🎨 soft blends (user 12 Dec: no cut-and-paste look): a texture drawn through a feathered mask, so grass fades into sand
 // and lawn patches melt into each other instead of meeting in tile squares. Masks are made once per zoom; baked with the ground.
 const BMASK = {}; let bmTS = 0, bmTmp = null;
@@ -297,13 +297,30 @@ function edgeDraw(kind, side, px, py) {
   if (side === 0) { ctx.drawImage(c, px, py); return; }
   ctx.save(); ctx.translate(px + S / 2, py + S / 2); ctx.rotate(side * Math.PI / 2); ctx.drawImage(c, -S / 2, -S / 2); ctx.restore();
 }
+// 🌊 pond banks (user 20 Dec): pieces cut from the ground sheet by tools/cut_bank.py, one water tile each:
+// T0 T1 cliff under a lawn · L/R lawn beside · B lawn below · CUL/CUR lawn only on the upper diagonal · KUR/KUL lawn above and beside
+const BANK_IMG = new Image(), BANK_K = ['T0', 'T1', 'T2', 'L', 'R', 'B', 'CUL', 'CUR', 'KUR', 'KUL'];
+BANK_IMG.onload = () => clearGroundCache(); BANK_IMG.src = 'assets/bank.webp?v=1';
+function bankDraw(tx, ty, px, py) {
+  if (!BANK_IMG.naturalWidth) return;
+  const gr = (a, b) => MAT(gAt(tx + a, ty + b)) === 'grass', u = gr(0, -1), l = gr(-1, 0), r = gr(1, 0), S = Math.ceil(TS) + 1, P = BANK_IMG.naturalHeight;
+  const put = k => ctx.drawImage(BANK_IMG, BANK_K.indexOf(k) * P, 0, P, P, px, py, S, S);
+  if (gr(0, 1)) put('B');
+  if (l && !u) put('L');
+  if (r && !u) put('R');
+  if (u && l) put('KUL');
+  if (u && r) put('KUR');
+  if (u && !l && !r) put((tx * 7 + ty * 3) % 2 ? 'T1' : 'T0');
+  if (!u && !l && gr(-1, -1)) put('CUL');
+  if (!u && !r && gr(1, -1)) put('CUR');
+}
 // sides: 0 top, 1 right, 2 bottom, 3 left (rotation of the top-edge canvas)
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const EDGE_SOFT = false;   // true = the old curved/soft edges back
 function drawEdges(tx, ty, px, py) {
   const me = MAT(gAt(tx, ty)); if (!me) return;
   if (!EDGE_SOFT) {   // 17 Dec (user): hard tile edges, no rounded corners or grass fringes; only the kerb stays
-    if (me === 'water' && !SNOW) { for (let d = 0; d < 4; d++) if (MAT(gAt(tx + SIDES[d][0], ty + SIDES[d][1])) === 'grass') edgeDraw('bank', d, px, py); return; }   // 🌊 grassy bank over a pond (user 20 Dec)
+    if (me === 'water' && !SNOW) { bankDraw(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec)
     if (me !== 'road' && me !== 'pave') return;
     for (let d = 0; d < 4; d++) { const nb = MAT(gAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (me === 'road' && nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); else if (me === 'pave' && nb === 'road') edgeDraw('curbLip', d, px, py); }
     return;
