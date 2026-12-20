@@ -458,6 +458,7 @@ function bindPanel(root) {
   });
   chunked([...root.querySelectorAll('[data-look]')], c => {
     const [cat, id] = c.dataset.look.split(':'), lk = { ...(me.look || {}), [cat]: id }, g = c.getContext('2d');
+    if (cat === 'hs' && !HAIRS) { const re = () => { if (!c.isConnected) return; if (!HAIRS) return setTimeout(re, 300); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0); }; return re(); }   // 💇 styles still loading
     if (cat === 'face') { g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: me.gender, lk }, 36, 196, 200 / CH_REF, 'front', 0); }   // 😊 faces: the head up close
     else drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0);
   });

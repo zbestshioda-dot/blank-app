@@ -16,6 +16,7 @@ NOFACE = True   # faces are drawn by the game (players pick one): sheets get a 6
 OUT = os.environ.get('PCHAR_OUT', 'public/assets/pchar'); W, HH, DY = 126, 120, 24; S = .235; FEET = (63.0, 118.83)
 ROWS = [('down0', 1, 'front'), ('down1', 0, 'front'), ('down2', 2, 'front'), ('up0', 4, 'back'), ('up1', 3, 'back'), ('left0', 7, 'side'), ('left1', 6, 'side'), ('left2', 8, 'side')]
 STYLE = {'m': 'm_spiky', 'f': 'f_bob'}
+if os.environ.get('HAIR'): STYLE = {'m': os.environ['HAIR'], 'f': os.environ['HAIR']}   # (one style on the plain body: tools/build_hairs.py)
 # head flag per art sheet: - bald (hair + face added) · H hat (hair under it) · X hat taken off · G small headwear over hair/face
 # K mask over the mouth · O hood (face, no hair) · M covers the whole head
 FLAG = dict(admin='M', bball='X', bear='M', capyhood='O', cathood='O', catsuit='O', chicken='O', dino='O', duckhood='O', fbunny='O', foxhood='O',
@@ -58,6 +59,7 @@ def frame(oim, ofg, i, view, style, flag, plain=False):
   def rs(arr, mode):
     return np.array(Image.fromarray(arr).crop(box).resize((sw, sh), mode))
   skv = rs((L['bskin'] * 255).astype(np.uint8), Image.BILINEAR) if L.get('bskin') is not None else None; bsk = skv > 90 if skv is not None else None
+  skb = rs((L['bskin_b'] * 255).astype(np.uint8), Image.BILINEAR); bald = rs(despill(np.array(L['bald'])), Image.LANCZOS)
   img = rs(full, Image.LANCZOS); hm = rs((hair * 255).astype(np.uint8), Image.BILINEAR).astype(float) / 255; fcm = rs((face * 255).astype(np.uint8), Image.BILINEAR) > 60
   ring = np.zeros(img.shape[:2], bool)
   if OUTLINE:   # thicker outline (user 20 Dec): one dark pixel round the whole figure, softly at the corners
@@ -65,13 +67,18 @@ def frame(oim, ofg, i, view, style, flag, plain=False):
     img = img.copy(); img[ring, :3] = (38, 28, 34); img[ring, 3] = np.where(cross[ring], 255, 150)
   ox = round(FEET[0] - (L['cx'] - x0) * sc); oy = round(FEET[1] - sh + .4)
   global BOX, BSZ, OXY; BOX, BSZ, OXY = box, (sw, sh), (ox, oy)
-  cell = np.zeros((HH, W * 7, 4), np.uint8)
+  cell = np.zeros((HH, W * 8, 4), np.uint8)
   def put(col, arr):
     ys, xs = max(0, -oy), max(0, -ox); ye, xe = min(sh, HH - oy), min(sw, W - ox)
     cell[oy + ys:oy + ye, col * W + ox + xs:col * W + ox + xe] = arr[ys:ye, xs:xe]
-  put(0, img)
-  if skv is not None:   # col 6 = skin: how much of each pixel is bare skin (soft at the edges); the game recolours skin tones from it
-    sm = np.zeros(img.shape, np.uint8); sm[..., :3] = 255; sm[..., 3] = np.where(img[..., 3] > 0, skv, 0) * (~ring); put(6, sm)
+  put(0, bald)   # col 0 = no hair: the game draws the hair (col 3, or the style the player picked) over the face
+  sm = np.zeros(img.shape, np.uint8); sm[..., :3] = 255; sm[..., 3] = np.where(bald[..., 3] > 0, skb, 0); put(6, sm)   # col 6 = skin (soft at the edges), under any hair too: skin tones
+  # col 7 = where a hair style may show (not under a hat, hood, halo, glasses or a swinging arm); the whole frame, not just this figure's box (long hair reaches past it)
+  al = Image.fromarray((L['allow'] * 255).astype(np.uint8)); al = np.array(al.resize((round(al.size[0] * sc), round(al.size[1] * sc)), Image.BILINEAR)) > 127
+  px_, py_ = round(ox - x0 * sc), round(oy - y0 * sc); am = np.zeros((HH, W, 4), np.uint8)
+  ys0, xs0 = max(0, py_), max(0, px_); ys1, xs1 = min(HH, py_ + al.shape[0]), min(W, px_ + al.shape[1])
+  if ys1 > ys0 and xs1 > xs0: am[ys0:ys1, xs0:xs1][al[ys0 - py_:ys1 - py_, xs0 - px_:xs1 - px_]] = 255
+  cell[:, 7 * W:8 * W] = am
   lum = img[..., 0] * .3 + img[..., 1] * .59 + img[..., 2] * .11; hv = hm > .05
   if hv.any():   # grey hair layer: brightness kept, scaled to the old layers' level (mean ~195) so the tints match
     k = 195 / max(1, lum[hv & (hm > .5)].mean() if (hv & (hm > .5)).any() else lum[hv].mean()); g = np.clip(lum * k, 0, 255).astype(np.uint8)
@@ -119,7 +126,8 @@ def main():
   for s in todo:
     for r, (n, _, _) in enumerate(ROWS): J['at'][KEY.get(s, s + ':') + n] = [s, r]
   J['fp'] = {**J.get('fp', {}), **FP}   # per sheet: face [x, y, w, h] in each of the 8 frames (0 = none)
-  J['nw'] = sorted(set(J.get('nw', [])) | set(todo))   # sheets of the new body (pale skin, own faces)
+  J['nw'] = sorted(set(J.get('nw', [])) | set(todo))
+  J['hs'] = {**J.get('hs', {}), **{s: STYLE[SHEETS[s][1]] for s in todo}}   # each sheet's own hair style (col 3)   # sheets of the new body (pale skin, own faces)
   json.dump(J, open(f'{OUT}/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 if __name__ == '__main__': main()

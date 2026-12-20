@@ -7,7 +7,7 @@ from PIL import Image; import numpy as np, json
 from scipy import ndimage as nd
 SRC = 'tools/art_src/newchar/hair.jpg'; OUT = 'public/assets/newchar'; BG = np.array([201, 22, 88])
 STYLES = ['m_spiky', 'f_bob', 'm_wild', 'f_bun']; VIEWS = ['front', 'back', 'side']
-CELL, HX0, HY0, HW = 96, 24, 36, 48
+CELL, HX0, HY0, HW = 128, 40, 44, 48   # (128: room for ponytails and long hair, 20 Dec)
 FIT = {   # per view: (head w / hair w, head top offset / hair h, x shift / hair w)
   'm_spiky': [(.78, .27, 0), (.78, .18, 0), (.8, .22, -.04)],
   'f_bob':   [(.8, .15, 0), (.8, .08, 0), (.82, .12, -.02)],
@@ -38,6 +38,7 @@ for r, st in enumerate(STYLES):
     if view == 'front':   # stray strand tips over the cheeks: the face below the brows stays clear
       a = np.array(cell); a[round(HY0 + HW * .55):HY0 + HW + 6, round(HX0 + HW * .24):round(HX0 + HW * .76), 3] = 0; cell = Image.fromarray(a, 'RGBA')
     sheet.paste(cell, (c * CELL, 0))
+  if st == 'm_spiky': print('NB: m_spiky front was hand-cleaned (jaw strands): restore it from git after a rebuild')
   sheet.save(f'{OUT}/hair_{st}.webp', lossless=True)
 json.dump(meta, open(f'{OUT}/hair.json', 'w'))
 print('ok')

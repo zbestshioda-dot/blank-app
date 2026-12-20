@@ -27,7 +27,7 @@ const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7c
 const lookColor = (cat, id) => typeof id === 'string' && id[0] === '#' ? id : G?.looks?.[cat]?.[id]?.color || STARTER_COLORS[cat][id] || STARTER_COLORS[cat][Object.keys(STARTER_COLORS[cat])[0]];
 // one tinted frame, cached per (frame, colours)
 function charFrame(frame, lk) {
-  const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}|${lk.skin || ''}`; let c = chGet(key); if (c) return c;
+  const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}|${lk.skin || ''}|${lk.hs || ''}`; let c = chGet(key); if (c) return c;
   const { w, h } = CH_ATLAS, real = chSrc(frame), S = real || chSrc(frame.split(':').pop()); if (!S) return null;
   const sy = S.y, src = S.img, bx = 0;
   c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
@@ -35,14 +35,15 @@ function charFrame(frame, lk) {
   const fa = CH_ATLAS.at[frame] || CH_ATLAS.at[frame.split(':').pop()], fp = fa && CH_ATLAS.fp?.[fa[0]]?.[fa[1]];
   const sk = fa && CH_ATLAS.nwS?.has(fa[0]) && src.width >= w * 7;   // new body with its skin mask (col 6): skin, blush and hair shadow are done here, in layer order
   if (sk) skinRamp(g, src, sy, lk.skin);
-  let faceOk = true;
-  if (fp) faceOk = drawFace(g, src, sy, fp, fa[1], lk.face, sk ? lk.skin || 'warm' : null);   // 😊 under the clothes and hair: a fringe falls over the eyes
+  const hl = hairLayer(src, sy, fa, lk.hs); let faceOk = !!hl;   // 💇 the sheet's own hair (col 3) or the style the player picked
+  if (fp) faceOk = drawFace(g, src, sy, fp, fa[1], lk.face, sk ? lk.skin || 'warm' : null, hl) && faceOk;   // 😊 under the clothes and hair: a fringe falls over the eyes
   const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const t = tmp.getContext('2d');
   [['shirt', 1], ['pants', 2], ['hair', 3]].forEach(([cat, col]) => {
+    const L = col === 3 && hl ? [hl, 0, 0] : [src, bx + col * w, sy];
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, w, h);
-    t.drawImage(src, bx + col * w, sy, w, h, 0, 0, w, h);
+    t.drawImage(L[0], L[1], L[2], w, h, 0, 0, w, h);
     t.globalCompositeOperation = 'multiply'; t.fillStyle = lookColor(cat, lk[cat]); t.fillRect(0, 0, w, h);
-    t.globalCompositeOperation = 'destination-in'; t.drawImage(src, bx + col * w, sy, w, h, 0, 0, w, h);
+    t.globalCompositeOperation = 'destination-in'; t.drawImage(L[0], L[1], L[2], w, h, 0, 0, w, h);
     g.drawImage(tmp, 0, 0);
   });
   if (real && faceOk) chPut(key, c);   // (a stand-in while the outfit sheet loads is not kept; chSrc makes a new object each call, so compare by 'was it found')
@@ -68,7 +69,21 @@ function skinRamp(g, src, sy, tone) {
   }
   g.putImageData(im, 0, 0);
 }
-function drawFace(g, src, sy, fp, row, id, tone) {
+// 💇 hair styles (tools/build_hairs.py → assets/pchar/hairs.webp: one column per style, 8 frames, drawn on the plain body)
+let HAIRS = null; const hairsImg = new Image();
+fetch(`assets/pchar/hairs.json?v=${CH_V}`).then(r => r.json()).then(j => { hairsImg.onload = () => { HAIRS = j; }; hairsImg.src = `assets/pchar/hairs.webp?v=${CH_V}`; }).catch(() => { });
+function hairLayer(src, sy, fa, hs) {   // a canvas with this frame's grey hair, or null while the styles are loading
+  const { w, h } = CH_ATLAS, own = fa && CH_ATLAS.hs?.[fa[0]];
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  if (!hs || !own || hs === own || src.width < w * 8) { g.drawImage(src, 3 * w, sy, w, h, 0, 0, w, h); return c; }   // (old sheets have no col 7: their own hair)
+  if (!HAIRS) return null; const i = HAIRS.styles.indexOf(hs); if (i < 0) { g.drawImage(src, 3 * w, sy, w, h, 0, 0, w, h); return c; }
+  const r = fa[1], ref = r === 3 || r === 4 ? r - 3 : r, a = CH_ATLAS.fp?.[fa[0]]?.[ref], b = HAIRS.fp[hs]?.[ref];   // (back frames have no face box: the front's)
+  const dx = a && b ? Math.round(a[0] - b[0]) : 0, dy = a && b ? Math.round(a[1] - b[1]) : 0;
+  g.drawImage(hairsImg, i * w, r * h, w, h, dx, dy, w, h);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 7 * w, sy, w, h, 0, 0, w, h);   // only where hair may show (not under a hat, hood, glasses)
+  return c;
+}
+function drawFace(g, src, sy, fp, row, id, tone, hl) {
   const im = faceImg(row >= 5 ? 'side' : 'front'); if (!im) return false;
   const [x, y, w, h] = fp, W = CH_ATLAS.w, H = CH_ATLAS.h, t = document.createElement('canvas'); t.width = W; t.height = H; const c = t.getContext('2d');
   c.imageSmoothingEnabled = false;
@@ -81,9 +96,9 @@ function drawFace(g, src, sy, fp, row, id, tone) {
     bc.drawImage(im, fi, ch, cw, ch, 0, 0, cw, ch); bc.globalCompositeOperation = 'source-in'; bc.fillStyle = BLUSH_COL[tone] || BLUSH_COL.warm; bc.fillRect(0, 0, cw, ch);
     c.globalAlpha = .35; c.drawImage(b, fx, fy); c.globalAlpha = 1;
     const s = document.createElement('canvas'); s.width = W; s.height = H; const sc = s.getContext('2d');   // hair shadow: the hair moved down a little, dark purple, only on skin, never on the hair itself
-    sc.drawImage(src, 3 * W, sy, W, H, 0, 2, W, H); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#3c2440'; sc.fillRect(0, 0, W, H);
+    sc.drawImage(hl || src, hl ? 0 : 3 * W, hl ? 0 : sy, W, H, 0, 2, W, H); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#3c2440'; sc.fillRect(0, 0, W, H);
     sc.globalCompositeOperation = 'destination-in'; sc.drawImage(src, 6 * W, sy, W, H, 0, 0, W, H);
-    sc.globalCompositeOperation = 'destination-out'; sc.drawImage(src, 3 * W, sy, W, H, 0, 0, W, H);
+    sc.globalCompositeOperation = 'destination-out'; sc.drawImage(hl || src, hl ? 0 : 3 * W, hl ? 0 : sy, W, H, 0, 0, W, H);
     c.globalAlpha = .2; c.drawImage(s, 0, 0); c.globalAlpha = 1;
   }
   c.drawImage(im, fi, 0, cw, ch, fx, fy, cw, ch);

@@ -423,7 +423,7 @@ $('#createBack').onclick = () => { $('#createBox').classList.add('hidden'); $('#
 $('#createOk').onclick = () => {
   const cname = $('#inCname').value.trim();
   if (cname.length < 2) { $('#createErr').textContent = 'ตั้งชื่อตัวละครก่อน (2-16 ตัว)'; return; }
-  $('#createErr').textContent = ''; creds = { ...creds, create: 1, cname, gender, shirt: SHIRT_IDS[avatar], face: 'f' + faceSel, skin: skinSel }; loginBusy(true); wantLogin = true; connect();
+  $('#createErr').textContent = ''; creds = { ...creds, create: 1, cname, gender, shirt: SHIRT_IDS[avatar], face: 'f' + faceSel, skin: skinSel, ...(hsSel ? { hs: hsSel } : {}) }; loginBusy(true); wantLogin = true; connect();
 };
 // 🎬 newcomers: the bus-crash cutscene, then waking up in hospital where พี่ฟ้า asks your name (the character creator)
 let introSeen = false;

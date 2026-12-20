@@ -3162,6 +3162,10 @@ const LOOKS = {
   skin:  { warm: { name: 'ผิวสองสี (เริ่มต้น)', price: 0, color: '#ef965e' }, fair: { name: 'ผิวขาว', price: 0, color: '#f7cdb0' },
            light: { name: 'ผิวขาวเหลือง', price: 0, color: '#f2b98d' }, brown: { name: 'ผิวแทน', price: 0, color: '#b9703f' },
            dark: { name: 'ผิวเข้ม', price: 0, color: '#7f4a2b' } },
+  // 💇 hair style (new body, tools/build_hairs.py): 4 free (picked when the character is made), the rest sold at the barber; colour = hair dye above
+  hs:    { m_spiky: { name: 'ทรงชี้ฟู', price: 0 }, f_bob: { name: 'ทรงบ๊อบหน้าม้า', price: 0 }, swept: { name: 'ทรงสั้นปัดข้าง', price: 0 }, pony: { name: 'ทรงหางม้า', price: 0 },
+           m_wild: { name: 'ทรงยุ่งเท่', price: 1500 }, f_bun: { name: 'ทรงดังโงะหน้าม้า', price: 1500 }, topknot: { name: 'ทรงมวยสูง', price: 1800 },
+           wavy: { name: 'ทรงยาวลอนคลื่น', price: 2500 }, odango: { name: 'ทรงมวยคู่', price: 2500 }, afro: { name: 'ทรงแอฟโฟร', price: 3000 } },
   // 😊 face (new body, tools/build_faces.py): f0-f8 free (picked when the character is made), the rest sold at the barber
   face:  { f0: { name: 'หน้าเดิม', price: 0 }, f1: { name: 'หน้าหนุ่มตากลม', price: 0 }, f2: { name: 'หน้าหนุ่มคิ้วเข้ม', price: 0 }, f3: { name: 'หน้าหนุ่มใจดี', price: 0 },
            f4: { name: 'หน้าหนุ่มร่าเริง', price: 0 }, f5: { name: 'หน้าสาวตาโต', price: 0 }, f6: { name: 'หน้าสาวตาหวาน', price: 0 }, f7: { name: 'หน้าสาวสดใส', price: 0 },

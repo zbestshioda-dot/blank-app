@@ -84,7 +84,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     body = BODY[s2].astype(int); diff = nd.minimum_filter(np.sqrt(((oim[s2] - body) ** 2).sum(-1)), size=5)
     cover = (diff > (45 if flag == 'K' else 90)) & m; cover[y1 + (y1 - y0) // 4:] = False; cover = nd.binary_dilation(nd.binary_opening(cover, iterations=2), iterations=2)
     bfg = np.sqrt(((body - BG) ** 2).sum(-1)) > 70; skin = bfg & ~cover; skin[y1:] = False
-  global LAST, FACE_AT; hl_ = face_ = None; FACE_AT = None
+  global LAST, FACE_AT; hl_ = face_ = None; FACE_AT = None; bald = allow = hide_ = None   # bald: the frame with no hair; allow: where any hair style may show (tools/build_newchar.py col 0 / col 7)
   if flag not in ('M', 'O') and style:   # (O = hood: no hair at all)
     cell, (hx, hy, hwc) = H['cell'], H['head']; vi = H['views'].index(view); k2 = hw / hwc
     dx, dy, sc = FIT['hair'][style][view]; sz = round(cell * k2 * sc)
@@ -107,21 +107,24 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
       if len(cols):
         bot = np.full(hat.shape[1], -1); bot[cols] = [np.where(hat[:, c])[0].max() for c in cols]
         ex = (y1 - y0) // 6; bot[:cols[0]] = bot[cols[0]] + ex; bot[cols[-1] + 1:] = bot[cols[-1]] + ex   # past the hat's sides: same depth as its side edge
-        yy = np.arange(hat.shape[0])[:, None]; hide = (yy <= bot[None, :]) | hat
+        yy = np.arange(hat.shape[0])[:, None]; hide = (yy <= bot[None, :]) | hat; hide_ = hide
         a = np.array(layer); a[..., 3][hide] = 0
         lb, n = nd.label(a[..., 3] > 0); sz_ = nd.sum(a[..., 3] > 0, lb, range(1, n + 1)); a[..., 3][np.isin(lb, 1 + np.where(sz_ < 60)[0])] = 0   # (stray strand bits beside the hat)
         layer = Image.fromarray(a, 'RGBA'); cover = nd.binary_dilation(hat, iterations=1)   # the face stays under the brim too
     if flag == 'O': a = np.array(layer); a[..., 3][~skin] = 0; layer = Image.fromarray(a, 'RGBA')
+    bald = img.copy(); allow = np.ones(m.shape, bool) if hide_ is None else ~hide_
     img.alpha_composite(layer); hair = np.array(layer)[..., 3] > 40; hl_ = layer
     if arms is not None:
-      a = np.array(img); top = Image.fromarray(np.dstack([a[..., :3], np.where(arms, a[..., 3], 0).astype(np.uint8)]), 'RGBA'); img.alpha_composite(top)
+      a = np.array(img); top = Image.fromarray(np.dstack([a[..., :3], np.where(arms, a[..., 3], 0).astype(np.uint8)]), 'RGBA'); img.alpha_composite(top); bald.alpha_composite(top); allow &= ~arms
   if halo is not None and halo[1].any():
     hm = halo[1]; cols = hm.any(0); ys = np.where(hm.any(1))[0]; ia = np.array(img)[..., 3] > 40; ia[ys.max() + 1:] = ia[ys.max() + 1:]
     top = np.where(ia[:, cols].any(1) & ~hm.any(1))[0]; top = top[top < y0 + (y1 - y0) // 2]
     up = max(0, ys.max() - (top.min() if len(top) else ys.max()) + 3 + (y1 - y0) // 12)
     lay = Image.new('RGBA', img.size); lay.alpha_composite(halo[0], (0, -up)); img.alpha_composite(lay)
+    if bald is not None: bald.alpha_composite(lay); allow &= np.array(lay)[..., 3] <= 40
   if hlayer is not None:
     img.alpha_composite(hlayer)
+    if bald is not None: bald.alpha_composite(hlayer); allow &= np.array(hlayer)[..., 3] <= 40
     if cover is None: cover = nd.binary_dilation(lifted, iterations=1)
   if flag != 'M' and view != 'back':
     dx, dy, sx, sy = FIT['face'][view]; w2, h2 = round(hw * sx), round(hh * sy)
@@ -137,7 +140,7 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     if NOFACE:   # face drawn by the game (players pick one): keep where it goes + what may hide it (fringe, hat brim, glasses)
       blk = np.zeros(img.size[::-1], bool)
       if hair is not None:
-        c2 = round(brow_cut(view, fi) * h2 / FC); r0, r1 = max(0, py), max(0, min(py + c2, blk.shape[0])); blk[r0:r1] = hair[r0:r1]
+        pass   # (the game draws the hair over the face now: the fringe needs no hole in it, and other hair styles have none)
       if cover is not None: blk |= cover
       FACE_AT = (px, py, w2, h2, blk)
     if cover is not None and not NOFACE:
@@ -145,11 +148,15 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     if not NOFACE:
       fl_ = Image.new('RGBA', img.size); fl_.alpha_composite(f, (px, py)); face_ = np.array(fl_)[..., 3] > 60
       img.alpha_composite(f, (px, py))
-  if glass is not None: img.alpha_composite(glass)
+  if glass is not None:
+    img.alpha_composite(glass)
+    if bald is not None: bald.alpha_composite(glass); allow &= np.array(glass)[..., 3] <= 40
+  if bald is None: bald = img.copy(); allow = np.zeros(m.shape, bool)   # (M / O: no hair can show)
   fa_ = np.array(img).astype(int); bd_ = BODY[s2].astype(int); r_, g_, b_ = bd_[..., 0], bd_[..., 1], bd_[..., 2]; mx_ = bd_.max(-1); mn_ = bd_.min(-1)
   sat_ = (mx_ - mn_) / np.maximum(mx_, 1); hu_ = 60 * (g_ - b_) / np.maximum(mx_ - mn_, 1)
   bskin = (fa_[..., 3] > 0) & (np.sqrt(((fa_[..., :3] - bd_) ** 2).sum(-1)) < 42) & (r_ == mx_) & (mx_ > 120) & (sat_ > .1) & (sat_ < .5) & (hu_ > 8) & (hu_ < 38)   # the bare body showing = skin (a tan apron is not)
-  LAST = {'box': img.getbbox(), 'cx': cx, 'hair': hl_, 'face': face_, 'full': img, 'bskin': bskin}   # (tools/build_newchar.py: feet anchor + which pixels are visible hair)
+  fb_ = np.array(bald).astype(int); bskin_b = (fb_[..., 3] > 0) & (np.sqrt(((fb_[..., :3] - bd_) ** 2).sum(-1)) < 42) & (r_ == mx_) & (mx_ > 120) & (sat_ > .1) & (sat_ < .5) & (hu_ > 8) & (hu_ < 38)   # (same, with no hair: the skin under any hair style)
+  LAST = {'box': img.getbbox(), 'cx': cx, 'hair': hl_, 'face': face_, 'full': img, 'bskin': bskin, 'bald': bald, 'allow': allow, 'bskin_b': bskin_b}   # (tools/build_newchar.py: feet anchor + which pixels are visible hair)
   return img.crop(img.getbbox())
 if __name__ == '__main__':
   oid, flag, out = sys.argv[1], sys.argv[2], sys.argv[3]; oim, ofg = load(oid)

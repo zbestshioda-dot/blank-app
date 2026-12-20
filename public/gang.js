@@ -986,13 +986,13 @@ function renderPanel(p) {
     case 'memlock': return memLockPanel();
     case 'barber':
     case 'fashion': {
-      const W = { hair: [], shirt: [], pants: [], face: [], ...(me.wardrobe || {}), skin: Object.keys(G.looks.skin || {}) }, lk = { skin: 'warm', face: 'f0', ...(me.look || {}) };
-      W.face = [...W.face, ...Object.keys(G.looks.face || {}).filter(k => !G.looks.face[k].price)];   // free faces (f0-f8)
+      const W = { hair: [], shirt: [], pants: [], face: [], hs: [], ...(me.wardrobe || {}), skin: Object.keys(G.looks.skin || {}) }, lk = { skin: 'warm', face: 'f0', hs: me.gender === 'f' ? 'f_bob' : 'm_spiky', ...(me.look || {}) };
+      W.face = [...W.face, ...Object.keys(G.looks.face || {}).filter(k => !G.looks.face[k].price)]; W.hs = [...(W.hs || []), ...Object.keys(G.looks.hs || {}).filter(k => !G.looks.hs[k].price)];   // free faces (f0-f8)
       const sec = (cat, title) => `<div class="sub" style="margin-top:10px"><b>${title}</b></div><div class="looks rshop cmp">${Object.entries(G.looks[cat]).map(([id, it]) => {
         const has = W[cat].includes(id), on = lk[cat] === id;
         return `<div class="look ${on ? 'on' : ''}"><canvas data-look="${cat}:${id}" width="72" height="96"></canvas><small>${esc(it.name)}</small>${on ? `<span class="tag">${cat === 'skin' ? 'ใช้อยู่' : 'ใส่อยู่'}</span>` : has ? B(cat === 'skin' ? 'เลือก' : 'ใส่', { t: 'wear', cat, id }, 'good') : B(money(it.price), { t: 'act', st, a: 'buy', cat, id }, '')}</div>`;
       }).join('')}</div>`;
-      if (p.kind === 'barber') return `<h2>💈 ร้านทำผม</h2><div class="sub">${hoursTxt('barber')} · ทุกคนเริ่มด้วยผมสีน้ำตาลเหมือนกัน มาย้อมสีผมได้ที่นี่ (ทำผมใหม่แล้วมีความสุขเพิ่ม) · สีที่เคยทำแล้วเปลี่ยนกลับได้ฟรี</div>${sec('hair', '💇 ย้อมสีผม')}${G.looks.face ? sec('face', '😊 หน้าตา (หน้าที่ซื้อแล้วเปลี่ยนกลับได้ฟรี)') : ''}${G.looks.skin ? sec('skin', '🎨 สีผิว (เปลี่ยนได้ฟรีตลอด)') : ''}`;
+      if (p.kind === 'barber') return `<h2>💈 ร้านทำผม</h2><div class="sub">${hoursTxt('barber')} · ทุกคนเริ่มด้วยผมสีน้ำตาลเหมือนกัน มาย้อมสีผมได้ที่นี่ (ทำผมใหม่แล้วมีความสุขเพิ่ม) · สีที่เคยทำแล้วเปลี่ยนกลับได้ฟรี</div>${G.looks.hs ? sec('hs', '💇 ทรงผม (ทรงที่ซื้อแล้วเปลี่ยนกลับได้ฟรี · ใส่หมวก/ฮู้ดแล้วผมซ่อนใต้หมวก)') : ''}${sec('hair', '🎨 ย้อมสีผม')}${G.looks.face ? sec('face', '😊 หน้าตา (หน้าที่ซื้อแล้วเปลี่ยนกลับได้ฟรี)') : ''}${G.looks.skin ? sec('skin', '🎨 สีผิว (เปลี่ยนได้ฟรีตลอด)') : ''}`;
       const ft = 'outfit';   // the shop sells whole outfits only (shirts and trousers are gone)
       return `<h2>👗 ร้านแฟชั่น</h2><div class="sub">${hoursTxt('fashion')} · ขายชุดพิเศษใส่ทั้งตัว แต่งตัวใหม่แล้วมีความสุขเพิ่ม · ชุดที่ซื้อแล้วถอด/ใส่ได้ฟรีตลอด · ย้อมผมที่ร้านทำผม 💈</div>
         ${ft !== 'outfit' ? sec(ft, ft === 'shirt' ? '👕 เสื้อ' : '👖 กางเกง') : `

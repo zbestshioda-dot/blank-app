@@ -21,7 +21,8 @@ A raw AI sheet on magenta: clean it first, into a NEW folder: `python3 tools/cle
 1. Add `<id>` to `ART` in `tools/build_newchar.py`; women's own drawing → `FEM_ART`. Head flag in `FLAG` (default `-` bald: hair + face added):
    `H` hat (hair under it; forehead skin strip under the brim is cut out automatically) · `X` hat taken off · `G` small headwear · `K` mask on mouth · `O` hood · `M` whole head covered · `A` halo.
 2. Build: `python3 tools/build_newchar.py <id> f<id>` (one outfit, ~10 s; no args = all 199 sheets, ~5 min). Sheet = 7 columns × 8 rows of 126×120:
-   base · shirt · pants · hair (grey, tinted in game) · cloth mask · face-hide mask · skin mask (skin tones, blush and hair shadow use it).
+   base with NO hair · shirt · pants · hair (grey, its own style, tinted in game) · cloth mask · face-hide mask · skin mask · where any hair style may show (col 7).
+   Hair styles players pick: `tools/build_newchar_hair.py` / `build_newchar_hair2.py` (art → hair_<id>.webp), then `python3 tools/build_hairs.py` (→ assets/pchar/hairs.webp); new style = add to `LOOKS.hs` in server/data.js.
    It removes the magenta spill (pink outlines) by itself.
 3. Faces are not in the sheets (players pick them): only rebuild `python3 tools/build_faces.py` when face art changes (row 1 = eyes/brows/mouth, row 2 = blush).
 4. Bump `CH_V` in `public/game.js`. Check a grid in the browser: 5 skin tones (warm fair light brown dark) × front/side, look for pink edges, skin on clothes, skin strip under hats, hair through the face.
