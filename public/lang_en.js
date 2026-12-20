@@ -16820,4 +16820,7 @@ Object.assign(window.LT_EN, {
   "กดค้างไปขวา": "Hold: right",
   "รับ 💎{} ได้ที่หน้าความสำเร็จ": "Claim 💎{0} on the achievements page",
   "ปลดล็อกความสำเร็จ \"{}\" — {} ({})": "Achievement unlocked \"{0}\" — {1} ({2})",
+  "เศรษฐีอันดับ": "Wealth rank",
+  "ทรัพย์สินสุทธิ": "Net worth",
+  "อัปเดตเที่ยงคืนเวลาไทย": "Updates at midnight (Thailand)",
 });
