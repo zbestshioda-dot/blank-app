@@ -54,7 +54,7 @@ function drawOtherCasts(X, Y, t) {
     if (fight) { ex += Math.sin(t / 160) * TS * .35; ey += Math.cos(t / 210) * TS * .2; if (Math.random() < .06) FX.ring((ex - X) / TS, (ey - Y) / TS, '#fff', 360, .5); }
     ctx.strokeStyle = fight ? '#ffd34d' : '#dfe4e8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx + .5, ty + .5);
     ctx.quadraticCurveTo((tx + ex) / 2, Math.max(ty, ey) + (fight ? 0 : TS * .4), ex, ey); ctx.stroke();
-    if (!fight && faPiece(s.fc === 2 ? 'fsplash' : 'float', ex, ey, s.fc === 2 ? 7 : 5.5, 7, TS * FA_PX * 1.3)) continue;
+    if (!fight && faPiece(s.fc === 2 ? 'fsplash' : 'float', ex, ey, s.fc === 2 ? 7 : 6.5, s.fc === 2 ? 7 : 8, TS * FA_PX * 1.3)) continue;
     if (!fight) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey - TS * .04, TS * .07, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#e8402f'; ctx.beginPath(); ctx.arc(ex, ey - TS * .04, TS * .07, 0, Math.PI); ctx.fill(); }
     else { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(ex, ey, TS * .22, TS * .08, 0, 0, 7); ctx.fill(); }
   }
@@ -107,7 +107,7 @@ function drawBobber(X, Y, t) {
   const fs = TS * FA_PX * 1.3;
   if (fl >= 1 && !sub) { const u = ((now0 - castT) % 1500) / 1500; faPiece('ripple', ex, ey + fs * 2, 9, 5, fs * (.8 + u * .7), (1 - u) * .8); }
   if (sub && now0 - fishBiteT < 450) faPiece('splash', ex, ey, 8, 10, fs * (1 + (now0 - fishBiteT) / 900));
-  if (faPiece(sub ? 'fsplash' : 'float', ex, ey, sub ? 7 : 5.5, sub ? 7 : 7, fs)) return;
+  if (faPiece(sub ? 'fsplash' : 'float', ex, ey, sub ? 7 : 6.5, sub ? 7 : 8, fs)) return;
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, TS * .1, 0, sub ? Math.PI : 7, sub); ctx.fill();
   ctx.fillStyle = '#e0453a'; ctx.beginPath(); ctx.arc(ex, ey, TS * .1, Math.PI, 0); if (!sub) ctx.fill();
 }

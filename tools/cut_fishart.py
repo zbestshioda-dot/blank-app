@@ -36,6 +36,9 @@ def cut(name, b):
     keep = big | (pale & ndimage.binary_dilation(big, np.ones((3, 3))) & ndimage.binary_erosion(ndimage.binary_dilation(big, iterations=2), iterations=1))
     out[~keep] = 0
   ys, xs = np.nonzero(out[..., 3]); out = out[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+  if name not in ('ripple', 'splash', 'fsplash'):                     # ✏️ 1 px dark-brown outline, same as the characters (pchar.js outline1)
+    out = np.pad(out, ((1, 1), (1, 1), (0, 0))); op = out[..., 3] > 100
+    ring = ndimage.binary_dilation(op, np.ones((3, 3))) & ~op; out[ring] = (42, 28, 30, 255)
   return out
 tiles = {n: cut(n, b) for n, b in BOX.items()}
 W = 256; x = y = rh = 0; R = {}; sheet = np.zeros((512, W, 4), np.uint8)

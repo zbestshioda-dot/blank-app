@@ -5,11 +5,11 @@
 // 🔁 New rod art: replace the jpg and re-run the cutter, or drop in any webp/png with the same layout and paste FA_R.
 //    FA_R rods: [x, y, w, h, handX, handY, tipX, tipY] (hand = where the grip sits in the hands, tip = where the line leaves).
 // While the picture is missing or loading, simple drawn placeholders are used: the game never breaks over it.
-const FA_R = {"down0":[0,0,11,46,7,0,7,45],"down1":[12,0,12,44,6,0,5,43],"down2":[25,0,16,43,2,0,5,42],"up0":[42,0,11,46,3,45,3,0],"up1":[54,0,11,44,1,43,7,0],"up2":[66,0,14,44,9,43,11,0],"left0":[81,0,46,12,45,2,0,2],"left1":[128,0,46,13,45,7,0,4],"left2":[175,0,45,19,44,16,0,11],"right0":[0,47,46,12,0,2,45,1],"right1":[47,47,45,14,0,6,44,4],"right2":[93,47,45,19,0,16,44,11],"float":[139,47,11,10],"fsplash":[151,47,14,12],"ripple":[166,47,18,10],"splash":[185,47,16,13],"bang":[202,47,5,15],"fish":[208,47,13,8],"hook":[222,47,9,15]};
+const FA_R = {"down0":[0,0,13,48,7,0,7,47],"down1":[14,0,14,46,6,0,5,45],"down2":[29,0,18,45,2,0,5,44],"up0":[48,0,13,48,3,47,3,0],"up1":[62,0,13,46,1,45,7,0],"up2":[76,0,16,46,9,45,11,0],"left0":[93,0,48,14,47,2,0,2],"left1":[142,0,48,15,47,7,0,4],"left2":[191,0,47,21,46,16,0,11],"right0":[0,49,48,14,0,2,47,1],"right1":[49,49,47,16,0,6,46,4],"right2":[97,49,47,21,0,16,46,11],"float":[145,49,13,12],"fsplash":[159,49,14,12],"ripple":[174,49,18,10],"splash":[193,49,16,13],"bang":[210,49,7,17],"fish":[218,49,15,10],"hook":[234,49,11,17]};
 const FA_HAND = { down: [.16, -.55], up: [.14, -.62], left: [-.2, -.58], right: [.2, -.58] };   // grip point from the feet, in tiles
 const FA_PX = 1 / 27;      // tiles per art pixel (a 46 px rod ≈ 1.7 tiles)
 const FA_UP_MS = 1300;     // the catch is held up over the head this long
-const FA_IMG = new Image(); FA_IMG.src = '/assets/fishing/fishing.webp?v=1';
+const FA_IMG = new Image(); FA_IMG.src = '/assets/fishing/fishing.webp?v=2';
 const faOk = () => FA_IMG.complete && FA_IMG.naturalWidth > 0;
 let fishUp = null;         // { t0, id } — the fish I just landed, shown over my head
 // draw one cut piece with its own point (ax, ay in art pixels) at screen x, y; pixel-snapped, no smoothing
@@ -39,13 +39,13 @@ function faPost(p, r, px, py, H) {
   const now0 = performance.now(), top = py - H * .97;
   if (r?.c.st === 'bite') {                                   // ❗ a bite: pops up and bounces
     const u = (now0 - (p.id === myId ? fishBiteT : 0)) / 160, k = p.id === myId ? Math.min(1, Math.max(.3, u)) : 1, s = TS * FA_PX * 1.4 * k, y = top - TS * (.42 + Math.abs(Math.sin(now0 / 140)) * .08);
-    if (!faPiece('bang', px, y, 2.5, 15, s)) { ctx.fillStyle = '#ff4a3a'; ctx.font = `bold ${Math.round(TS * .5 * k)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('!', Math.round(px), Math.round(y)); }
+    if (!faPiece('bang', px, y, 3.5, 16, s)) { ctx.fillStyle = '#ff4a3a'; ctx.font = `bold ${Math.round(TS * .5 * k)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('!', Math.round(px), Math.round(y)); }
   }
   if (p.armsUp) {                                             // 🐟 held up high, then it fades away
     const u = (now0 - fishUp.t0) / FA_UP_MS, y = top - TS * (.12 + Math.min(1, u * 5) * .18), a = u > .8 ? (1 - u) / .2 : 1;
     const it = fishUp.id && G?.items?.[fishUp.id], sp = it?.spr && atlas?.sprites?.[it.spr];
     if (sp && atlasImg) { const s = TS * .9 / Math.max(sp[2], sp[3]), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a; ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(px - sp[2] * s / 2), Math.round(y - sp[3] * s), Math.round(sp[2] * s), Math.round(sp[3] * s)); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm; }
-    else if (!faPiece('fish', px, y, 6.5, 8, TS * FA_PX * 2.2, a)) { ctx.globalAlpha = a; ctx.fillStyle = '#c7d4dc'; ctx.beginPath(); ctx.ellipse(px, y - TS * .12, TS * .25, TS * .1, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    else if (!faPiece('fish', px, y, 7.5, 9, TS * FA_PX * 2.2, a)) { ctx.globalAlpha = a; ctx.fillStyle = '#c7d4dc'; ctx.beginPath(); ctx.ellipse(px, y - TS * .12, TS * .25, TS * .1, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   }
 }
 // the rod: grip in the hands, tip out over the water; p._tip = where the line starts (used by drawBobber / drawOtherCasts)
