@@ -105,12 +105,12 @@ function outline1(g, w, h) {   // every see-through pixel touching the figure (8
   g.putImageData(im, 0, 0);
 }
 function drawFace(g, src, sy, fp, row, id, tone, hl) {
-  const im = faceImg(row >= 5 ? 'side' : 'front'); if (!im) return false;
+  const im = faceImg(row % 8 >= 5 ? 'side' : 'front'); if (!im) return false;
   const [x, y, w, h] = fp, W = CH_ATLAS.w, H = CH_ATLAS.h, t = document.createElement('canvas'); t.width = W; t.height = H; const c = t.getContext('2d');
   c.imageSmoothingEnabled = false;
-  const [dx, dy, kx, ky] = FACE_FIT[row >= 5 ? 1 : 0], hw = w / kx, hh = h / ky;   // round clip = the head (the face box is a bit bigger): nothing past the chin or forehead
+  const [dx, dy, kx, ky] = FACE_FIT[row % 8 >= 5 ? 1 : 0], hw = w / kx, hh = h / ky;   // round clip = the head (the face box is a bit bigger): nothing past the chin or forehead
   c.beginPath(); c.ellipse(x + w / 2 - dx * hw / 48, y + h / 2 - dy * hh / 48 + hh * .03, hw * .45, hh * .5, 0, 0, 7); c.clip();
-  const [cw, ch] = FACE_CELL[row >= 5 ? 1 : 0];   // 1:1 at whole pixels (cells are made at the face box's size): as crisp as the body
+  const [cw, ch] = FACE_CELL[row % 8 >= 5 ? 1 : 0];   // 1:1 at whole pixels (cells are made at the face box's size): as crisp as the body
   const fx = Math.round(x + (w - cw) / 2), fy = Math.round(y + (h - ch) / 2), fi = faceIdx(id) * cw;
   if (tone && im.height >= ch * 2) {   // layer order: blush (row 2, tinted, see-through) → hair shadow → eyes, brows, mouth
     const b = document.createElement('canvas'); b.width = cw; b.height = ch; const bc = b.getContext('2d');
