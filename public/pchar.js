@@ -46,6 +46,7 @@ function charFrame(frame, lk) {
     t.globalCompositeOperation = 'destination-in'; t.drawImage(L[0], L[1], L[2], w, h, 0, 0, w, h);
     g.drawImage(tmp, 0, 0);
   });
+  if (sk) outline1(g, w, h);   // ✏️ new body: a full 1-px dark outline round the finished figure (hair style, hat and all; user 20 Dec)
   if (real && faceOk) chPut(key, c);   // (a stand-in while the outfit sheet loads is not kept; chSrc makes a new object each call, so compare by 'was it found')
   return c;
 }
@@ -82,6 +83,16 @@ function hairLayer(src, sy, fa, hs) {   // a canvas with this frame's grey hair,
   g.drawImage(hairsImg, i * w, r * h, w, h, dx, dy, w, h);
   g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 7 * w, sy, w, h, 0, 0, w, h);   // only where hair may show (not under a hat, hood, glasses)
   return c;
+}
+function outline1(g, w, h) {   // every see-through pixel touching the figure (8 neighbours) turns dark brown
+  const im = g.getImageData(0, 0, w, h), d = im.data, op = new Uint8Array(w * h);
+  for (let j = 0; j < w * h; j++) op[j] = d[j * 4 + 3] > 100 ? 1 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const j = y * w + x; if (op[j]) continue; let n = 0;
+    for (let dy = -1; dy <= 1 && !n; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue; for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx >= 0 && xx < w && op[yy * w + xx]) { n = 1; break; } } }
+    if (n) { const i = j * 4; d[i] = 42; d[i + 1] = 28; d[i + 2] = 30; d[i + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0);
 }
 function drawFace(g, src, sy, fp, row, id, tone, hl) {
   const im = faceImg(row >= 5 ? 'side' : 'front'); if (!im) return false;
