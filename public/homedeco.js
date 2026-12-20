@@ -117,10 +117,10 @@ function startPlace(k) {
     placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: 9, bx: [.7, r.w - .7, 1.5, r.h - .8], x: here ? p0[1] : clamp(Math.round((m.x - r.x) * 2) / 2, .7, r.w - .7), y: here ? p0[2] : clamp(Math.round((m.y - r.y - .8) * 2) / 2, 1.5, r.h - .8) };
     return placeBar(k);
   }
-  const vw = G.shop.furniture[fbase(k)]?.vwall || 0, y0 = vw ? vw + 1 : 1.2;   // a vertical wall's top must stay inside the room
+  const vw = G.shop.furniture[fbase(k)]?.vwall || 0, y0 = vw ? vw + 1 : 1.2;   /* counted from the room's back wall */   // a vertical wall's top must stay inside the room
   const p0 = furnPos(wd.houses[r.house], k), here = p0 && p0[0] === (r.floor || 1);   // a piece already in this room starts where it stands
-  const R = r.fx ? hRect(hLv(r.house)) : { x0: 0, x1: 14, y0: 0 }, fx = r.x + (r.fx || 0), fy = r.y + (r.fy || 0), Y0 = Math.max(y0, R.y0 + 1.2);   // 🏡 the open part of the floor
-  placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [R.x0 + .7, R.x1 - .7, Y0, 9.5], x: here ? p0[1] : clamp(Math.round((m.x - fx) * 2) / 2, R.x0 + 1, R.x1 - 1), y: here ? p0[2] : clamp(Math.round((m.y - fy - .6) * 2) / 2, Math.max(1.5, Y0), 9.3) };
+  const R = r.fx ? hRect(hLv(r.house)) : { x0: 0, x1: 14, y0: 0 }, fx = r.x + (r.fx || 0), fy = r.y + (r.fy || 0), Y0 = R.y0 + y0;   /* a home grown upward starts above 0 (was max(1.2, …): its new top part could not be reached) */   // 🏡 the open part of the floor
+  placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [R.x0 + .7, R.x1 - .7, Y0, 9.5], x: here ? p0[1] : clamp(Math.round((m.x - fx) * 2) / 2, R.x0 + 1, R.x1 - 1), y: here ? p0[2] : clamp(Math.round((m.y - fy - .6) * 2) / 2, Y0 + .3, 9.3) };
   placeBar(k);
 }
 function placeBar(k) {

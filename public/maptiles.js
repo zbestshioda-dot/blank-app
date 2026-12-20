@@ -257,7 +257,7 @@ function waterCv(A) {
   if (WCV?.id === A.id) return WCV.c;
   const c = document.createElement('canvas'); c.width = A.w; c.height = A.h;
   const g = c.getContext('2d'), d = g.createImageData(A.w, A.h), P = [[96, 190, 232], [74, 166, 222], [60, 146, 212], [50, 128, 198], [42, 112, 184]];
-  for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const tx = x + A.x, ty = y + A.y, col = G.map.tiles[ty]?.[tx] === 'w' ? P[waterDepth(tx, ty)] : [128, 208, 238], i = (y * A.w + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; d.data[i + 3] = 255; }
+  for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const tx = x + A.x, ty = y + A.y, col = G.map.tiles[ty]?.[tx] === 'w' || G.map.tiles[ty]?.[tx] === 'p' && projWalk(tx, ty) ? P[waterDepth(tx, ty)] : [128, 208, 238], i = (y * A.w + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; d.data[i + 3] = 255; }
   g.putImageData(d, 0, 0); WCV = { id: A.id, c }; return c;
 }
 // paint the smooth water for tiles [tx0..tx1) x [ty0..ty1) at (px, py) (one tile of margin so the blend has no seams)
@@ -354,7 +354,7 @@ function groundChunk(A, cx, cy) {
       }
     let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
     if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
-    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
+    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' && !(ch === 'p' && projWalk(tx, ty)) || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) groundDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
     if (A.kind !== 'room') for (let ty = Math.max(ty0, A.y) - 1; ty <= ty1; ty++) for (let tx = Math.max(tx0, A.x) - 1; tx <= tx1; tx++) bigDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);   // 🪵 (ground.js) one square past the piece: an item cut by its edge carries on
@@ -400,6 +400,7 @@ function groundCh(ch, tx, ty) {
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
+  if (ch === 'p' && projWalk(tx, ty)) ch = 'w';   // 🌉 under the Soi 13 bridge: water (the bridge art is the deck)
   if (ch === 's' && pondRim(tx, ty)) ch = '.';
   if (ch === 'c' && lakeWalk(tx, ty)) ch = '.';   // 🌊 the stone walk round the lake / ponds: lawn now (user 20 Dec)   // 🌊 thin sand ring round a pond: lawn, the grassy bank (edges.webp) hangs over the water (user 20 Dec)
   return ch;
@@ -408,16 +409,19 @@ const wetBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1;
 // 🌉 piers (user 20 Dec): each run of plank tiles over water is drawn as one wooden pier from tools/cut_pier.py pieces
 const PIER_IMG = new Image(), PIER_C = new Map(); let PIER_M = null;
 fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_C.clear(); clearGroundCache(); }; PIER_IMG.src = 'assets/pier.webp?v=3'; }).catch(() => {});
+// a built town project's walkway (the Soi 13 bridge) is drawn by its own art: piers see water there
+function projWalk(x, y) { for (const d of PROJ?.done || []) for (const r of G.projPlace?.[d.id]?.walk || []) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return true; return false; }
+const pT = (x, y) => { const c = tileAt(x, y); return c === 'p' && projWalk(x, y) ? 'w' : c; };
 function pierRect(tx, ty) {
   let x0 = tx, x1 = tx, y0 = ty, y1 = ty;
-  while (tileAt(x0 - 1, ty) === 'p') x0--; while (tileAt(x1 + 1, ty) === 'p') x1++;
-  while (tileAt(tx, y0 - 1) === 'p') y0--; while (tileAt(tx, y1 + 1) === 'p') y1++;
+  while (pT(x0 - 1, ty) === 'p') x0--; while (pT(x1 + 1, ty) === 'p') x1++;
+  while (pT(tx, y0 - 1) === 'p') y0--; while (pT(tx, y1 + 1) === 'p') y1++;
   return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 const PU = 64;   // pier canvas: 64 px a tile, one tile of margin round it (shadow, piles in the water)
 function pierCanvas(R) {
   const k = G.map.w + ':' + R.x0 + ',' + R.y0; if (PIER_C.has(k)) return PIER_C.get(k);
-  let wet = false; for (let y = R.y0 - 1; y <= R.y0 + R.h && !wet; y++) for (let x = R.x0 - 1; x <= R.x0 + R.w; x++) if (tileAt(x, y) === 'w') { wet = true; break; }
+  let wet = false; for (let y = R.y0 - 1; y <= R.y0 + R.h && !wet; y++) for (let x = R.x0 - 1; x <= R.x0 + R.w; x++) if (pT(x, y) === 'w') { wet = true; break; }
   let c = null;
   if (wet) {
     const U = PU, W = R.w * U, H = R.h * U, c2 = document.createElement('canvas'); c2.width = W + 2 * U; c2.height = H + 2 * U;
@@ -429,9 +433,9 @@ function pierCanvas(R) {
     const shade = (x, y, w, h) => { g.save(); g.filter = 'blur(6px)'; g.fillStyle = 'rgba(8,28,48,.32)'; g.fillRect(x, y, w, h); g.restore(); };
     g.translate(U, U);
     if (R.h >= R.w) {   // runs up-down: head with posts on the land end, deck, the far end on legs over the water
-      const top = tileAt(R.x0, R.y0 - 1) !== 'w', sc = W / 128;
+      const top = pT(R.x0, R.y0 - 1) !== 'w', sc = W / 128;
       if (!top) { g.translate(0, H); g.scale(1, -1); }
-      let wy = R.h; for (let r = 0; r < R.h; r++) { const yy = top ? R.y0 + r : R.y0 + R.h - 1 - r; if (tileAt(R.x0 - 1, yy) === 'w' || tileAt(R.x0 + R.w, yy) === 'w') { wy = r; break; } }
+      let wy = R.h; for (let r = 0; r < R.h; r++) { const yy = top ? R.y0 + r : R.y0 + R.h - 1 - r; if (pT(R.x0 - 1, yy) === 'w' || pT(R.x0 + R.w, yy) === 'w') { wy = r; break; } }
       const y0 = wy * U, hEnd = M.end[3] * sc;
       shade(U * .18, Math.max(y0, U * 1.1), W + U * .12, H - Math.max(y0, U * 1.1) + U * .55);   // no shadow on the head (it rests on the land)
       for (let y = y0 + U * .35; y < H - U * .9; y += U * 1.5) { pile(U * .06, y, U * .85); pile(W - U * .06, y, U * .85); }   // piles along both sides
@@ -443,7 +447,7 @@ function pierCanvas(R) {
     } else {   // runs left-right: planks across, piles along the front edge
       const sc = H / M.hdeck[3], w = M.hdeck[2] * sc;
       shade(0, H * .4, W + U * .1, H * .6 + U * .5);
-      for (let x = U * .5; x < W; x += U * 1.5) if (tileAt(R.x0 + Math.floor(x / U), R.y0 + R.h) === 'w') pile(x, H - U * .45, U * .9);
+      for (let x = U * .5; x < W; x += U * 1.5) if (pT(R.x0 + Math.floor(x / U), R.y0 + R.h) === 'w') pile(x, H - U * .45, U * .9);
       for (let x = 0; x < W; x += w - 2) pc('hdeck', x, 0, w, H);
     }
     c = c2;
@@ -453,7 +457,7 @@ function pierCanvas(R) {
 let PIER_L = null, PIER_LM = null;
 function pierRects() {   // every pier on this map (a short list), found once
   if (PIER_LM === G.map) return PIER_L; PIER_LM = G.map; PIER_L = []; const seen = new Set();
-  for (let y = 0; y < G.map.h; y++) for (let x = 0; x < G.map.w; x++) if (tileAt(x, y) === 'p' && !seen.has(x + y * 4096)) {
+  for (let y = 0; y < G.map.h; y++) for (let x = 0; x < G.map.w; x++) if (pT(x, y) === 'p' && !seen.has(x + y * 4096)) {
     const R = pierRect(x, y); for (let b = 0; b < R.h; b++) for (let a = 0; a < R.w; a++) seen.add(R.x0 + a + (R.y0 + b) * 4096); PIER_L.push(R);
   }
   return PIER_L;
@@ -461,9 +465,9 @@ function pierRects() {   // every pier on this map (a short list), found once
 function pierTile(tx, ty, px, py, tm) {
   if (!PIER_M || !PIER_IMG.naturalWidth) return false;
   const R = pierRect(tx, ty), c = pierCanvas(R); if (!c) return false;
-  const v = R.h >= R.w, land = v && tileAt(R.x0, R.y0 - 1) !== 'w' ? tileAt(tx, R.y0 - 1) : v && tileAt(R.x0, R.y0 + R.h) !== 'w' ? tileAt(tx, R.y0 + R.h) : '';
-  const head = v && land && (ty === R.y0 && tileAt(R.x0, R.y0 - 1) !== 'w' || ty === R.y0 + R.h - 1 && tileAt(R.x0, R.y0 + R.h) !== 'w');
-  let un = head ? land : v ? tileAt(R.x0 - 1, ty) : tileAt(tx, R.y0 - 1);   // under the pier: the land it starts from at the head, else what lies beside it (water or the shore)
+  const v = R.h >= R.w, land = v && pT(R.x0, R.y0 - 1) !== 'w' ? pT(tx, R.y0 - 1) : v && pT(R.x0, R.y0 + R.h) !== 'w' ? pT(tx, R.y0 + R.h) : '';
+  const head = v && land && (ty === R.y0 && pT(R.x0, R.y0 - 1) !== 'w' || ty === R.y0 + R.h - 1 && pT(R.x0, R.y0 + R.h) !== 'w');
+  let un = head ? land : v ? pT(R.x0 - 1, ty) : pT(tx, R.y0 - 1);   // under the pier: the land it starts from at the head, else what lies beside it (water or the shore)
   drawTile(!un || un === 'p' || groundCh(un, tx, ty) === 'p' ? 'w' : un, tx, ty, px, py, tm);   /* a plaza tile next to planks reads as planks: never loop back here */
   const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0 + 1) * PU, (ty - R.y0 + 1) * PU, PU, PU, px, py, S, S); return true;
 }

@@ -32,7 +32,7 @@ console.log('ok   current and next activities for 9 residents over 24 hours, mid
 const noop = () => {};
 let got = 0;
 const ctx = { D, ST, areaId: a => D.areaAt(a.x, a.y)?.id, markMe: noop, toast: noop, quest: noop,
-  stat: noop, joy: noop, money: String, earn: (a, n) => { got += n; return n; }, tier: () => 0, wellbeing: () => 1 };
+  stat: noop, joy: noop, workPart: noop, money: String, earn: (a, n) => { got += n; return n; }, tier: () => 0, wellbeing: () => 1 };
 vm.runInNewContext(section('function deliveryReached(', 'function doctorTick(') + '\nthis.destinations = DOC_DESTS;', ctx);
 const t = Date.now(), day = D.dayAt(t);
 const courier = { ...D.SPAWN, docjob: { day, dest: 'market', pay: 100 } };
@@ -64,7 +64,7 @@ console.log('ok   market requires arrival, single payment, office routes × leve
 // Gross per active real hour. Equal visits, no buffs, tips, taxes, breaks or daily soft cap.
 Object.assign(ctx, { now: () => t, hourNow: () => 10, depressed: () => false, spend: () => true,
   earn: (_, n) => { got += Math.round(n); return Math.round(n); },
-  boost: () => 0, feed: noop, send: noop, addXp: noop, JX: { misXp: noop },
+  boost: () => 0, feed: noop, send: noop, addXp: noop, workPart: noop, JX: { misXp: noop },
   MISFUN: { stars: () => 2, tip: () => 0 }, standNear: (_, x, y) => [x, y] });
 vm.runInNewContext([
   section('const SPEED =', '\n'), section('function routeTo(', 'const HAIRS ='),

@@ -3114,10 +3114,11 @@ function need(a, career) {
 }
 // 🎊 promotions = office titles reached (Lv.2 … CEO); counted from the level, so a jump of several levels or work past CEO still counts
 const promoSync = a => { if (a.xp?.office) stat(a, 'promo', Math.min(lvl(a, 'office'), D.OFFICE_TITLES.length) - 1, true); };
+function workPart(a, c, n = 1) { if (a.inv) { const pk = GR.workDrop(a, c, n); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} · ใช้อัปเกรดอุปกรณ์ หรือขายที่ตลาดกลาง`, '🔩'); } }
 function addXp(a, n = 1, c = a.career, raw) {   // raw: office shift (a whole office-XP)   // c: the job whose work this was (admins can do any job's work, so it may not be their own career)
   if (!c || c === 'none' || !D.CAREERS[c]) return;
   const before = lvl(a, c), g = JX.gain(c, before, n, raw) * BF.xp(a, now());   // 📚 gang HQ buff
-  if (a.inv) { const pk = GR.workDrop(a, c, n); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} · ใช้อัปเกรดอุปกรณ์ หรือขายที่ตลาดกลาง`, '🔩'); }
+  if (!(c === 'office' && raw)) workPart(a, c, n);   // the office's end-of-day XP already dropped its parts per delivery
   a.xp[c] = +((a.xp[c] || 0) + g).toFixed(3); markMe(a);
   if (c === 'office') promoSync(a);
   if (c !== 'office' && lvl(a, c) > (a.stats?.['lv_' + c] || 0)) stat(a, 'lv_' + c, lvl(a, c), true);
@@ -3738,6 +3739,7 @@ function officeTick(a, t, h, dt) {
       const ot = h >= D.SHIFT.end;
       const got = earn(a, D.JOB_PAY_MUL * j.pay * (ot ? D.SHIFT.otMul : 1) * (o.late ? 0.7 : 1) * wellbeing(a) * (1 + [0, .1, .2, .3][tier(a, 'office')]));
       a.docjob = null; o.n = (o.n || 0) + 1; o.hours += 1; quest(a, 'work'); stat(a, 'docs'); joy(a, 1);
+      workPart(a, 'office');   // 🔩 a delivery can drop a part like any other job's work (parts only came with the day's XP at 21:00 before)
       if (o.n === 4 && o.sh !== day) { o.sh = day; stat(a, 'shifts'); toast(a, '✅ ส่งครบ 4 งาน นับเป็น 1 วันทำงานแล้ว', '🏢'); }   // count the day now: waiting for 21:00 missed players who logged off
       markMe(a);
       toast(a, `ส่งเอกสารที่ ${s.label} เรียบร้อย ได้ ${money(got)}${ot ? ' (โอที)' : ''} · กลับไปรับงานต่อที่บริษัท (วันนี้ ${o.n} งาน)`, '✅');
