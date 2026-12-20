@@ -736,7 +736,7 @@ function renderPanel(p) {
         let det = '<div class="sub">เลือกของในช่องเพื่อดูรายละเอียด</div>';
         if (sel && gear.includes(sel)) { const o = gInfo(sel), rod = sel.startsWith('rod:') && G.rods[sel.slice(4)];
           det = `<div class="bdHead"><b style="font-size:56px">${o.big || o.icon}</b><div><b>${esc(o.name)}</b><small>${rod ? 'เบ็ดตกปลา' + (o.n ? ' · ถืออยู่' : '') : 'อุปกรณ์อาชีพ ' + '★'.repeat(o.t) + '☆'.repeat(3 - o.t)}</small></div></div>
-            <div class="sub">${rod ? `${esc(rod.desc)} · ตวัดง่าย/สายเหนียว ${Math.round(rod.zone * 100)}% · โชคปลาหายาก x${rod.luck} · ขยะ ${Math.round(rod.junk * 100)}%` : esc(o.d.fx[o.t - 1] || '')}</div>
+            <div class="sub">${rod ? `${esc(rod.desc)} · กรอบเขียว ${Math.round((rod.bar || .25) * 100)}% · โชคปลาหายาก x${rod.luck} · ขยะ ${Math.round(rod.junk * 100)}%` : esc(o.d.fx[o.t - 1] || '')}</div>
             <div class="bdAct">${rod ? B(o.n ? 'ถืออยู่ ✓' : '🎣 ถือเบ็ดนี้', { t: 'rod', id: sel.slice(4) }, o.n ? 'primary big' : 'good big', !!o.n) : ''}</div>`; }
         else if (sel) { const it = G.items[sel], q = me.inv[sel];
           const act = it.egg ? B('🐣 เปิดไข่', { t: 'use', item: sel }, 'primary big') : it.eat ? B(`${it.kind === 'meal' || it.kind === 'crop' || it.kind === 'fish' ? 'กิน' : 'ใช้'}`, { t: 'use', item: sel }, 'primary big') : it.hold ? B(heldTool === sel ? '✋ เก็บเข้ากระเป๋า' : '✋ ถือ', { fn: 'holdTool', item: sel }, heldTool === sel ? 'big' : 'primary big') + (it.desc ? `<div class="sub">${esc(it.desc)}</div>` : '') : '';

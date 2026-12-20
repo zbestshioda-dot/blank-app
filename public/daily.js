@@ -843,7 +843,7 @@ function rodRows(st) {
   const have = me.rods || [];
   return G.rodOrder.filter(k => st || have.includes(k)).map(k => {
     const r = G.rods[k], own = have.includes(k), on = me.rodEq === k;
-    const stats = `ตวัดง่าย/สายเหนียว ${Math.round(r.zone * 100)}% · โชคปลาหายาก x${r.luck} · ขยะ ${Math.round(r.junk * 100)}%`;
+    const stats = `กรอบเขียว ${Math.round((r.bar || .25) * 100)}% · โชคปลาหายาก x${r.luck} · ขยะ ${Math.round(r.junk * 100)}%`;
     const btn = own ? B(on ? 'ถืออยู่ ✓' : 'ถือเบ็ดนี้', { t: 'rod', id: k }, on ? 'primary' : 'good', on) : B(money(r.price), { t: 'act', st, a: 'rod', rod: k }, 'good', me.money < r.price);
     return itemRowRaw(rodIco(k, 44), `${!own && !have.length && k === G.rodOrder[0] ? '<i class="rib">แนะนำ</i>' : ''}${esc(r.name)}${on ? ' <span class="tag">ในมือ</span>' : ''}`, `${esc(r.desc)} · ${stats}`, btn);
   }).join('') || '<div class="sub">ยังไม่มีเบ็ด · ซื้อได้กับน้าเล็กที่สมาคมประมง</div>';

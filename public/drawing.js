@@ -259,7 +259,7 @@ function draw(t) {
   }
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
   drawSirens(X, Y);
-  FX.draw(ctx, X, Y, TS); drawFw(X, Y);
+  FX.draw(ctx, X, Y, TS); drawFw(X, Y); drawFishBar(X, Y);
   drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags();
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
     const m = P.get(myId);

@@ -3,9 +3,10 @@
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part fishing.js` line, inside game.js's wrapper)
 // ------------------------------------------------------------------ fishing: cast, strike, play the fish, lift it out
 // Everything happens in the world on the big button. Wait: the float bobs, small nibbles dip it (striking then scares
-// the fish). Bite: the float is yanked under - strike now. Fight: hold = reel in, let go = give line. A running fish
-// pulls hard: keep reeling and the line snaps; give it line for too long and it runs off; leave the line slack and the
-// hook slips. A tired fish reeled all the way in is landed on the bank at once.
+// the fish). Bite: the float is yanked under - strike now. Fight = the green bar (20 Dec): hold = the green box rises,
+// let go = it sinks; keep the fish inside it and the catch meter fills (full = caught), let it slip out and the meter drains
+// (empty = it gets away). The rod sets the box size, the reel fills faster / drains slower, rarer fish swim wilder.
+const FB = { up: 1.8, down: 1.6, vmax: 1.0, bounce: .3 };   // green box: rise / fall acceleration, top speed, bounce off the bottom
 let fishBiteT = 0, FG = null, reelHold = false, nibble = { at: 0, t: 0 };
 function strike() {
   if (!me?.cast || !waterNear) return;
@@ -14,60 +15,59 @@ function strike() {
 }
 function fightStart(f) {
   const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(f.seed || 7);
-  FG = { ...f, rnd: r, t0: performance.now(), dist: 1, ten: .35, sta: 1, run: false, pt: performance.now() + 400, slack: 0, mode: 'fight', miss: 0, surf: 0, surfEnd: 0, lastTick: 0, str0: 0, sway: r() * 6 };
+  FG = { ...f, bar: f.bar || .3, fill: f.fill || .22, drain: f.drain || .16, prog: f.start || .3, rnd: r, t0: performance.now(), by: 0, bv: 0, fy: .4, ft: .4, fs: .3, fn: 0, inBox: false,
+    ten: .4, dist: .7, run: false, mode: 'fight', surf: 0, surfEnd: 0, land: 0, lastTick: 0, str0: f.pow || .1, sway: r() * 6 };
   FX.play('splash'); if (navigator.vibrate) navigator.vibrate(120); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 700, 1.3); FX.burst(bobber.x, bobber.y, '#dff4ff', 14); }
 }
 function fightEnd(ok, why) {
   if (!FG) return; FG = null; reelHold = false;
   if (ok) { doAct('water', 'land'); FX.play('landfish'); const s = P.get(myId); if (s) FX.burst(s.x, s.y - .2, '#dff4ff', 16); }
-  else { doAct('water', 'lose', { why }); FX.play(why === 'snap' ? 'snap' : 'fail'); if (navigator.vibrate) navigator.vibrate(why === 'snap' ? [40, 30, 40] : 30); }
+  else { doAct('water', 'lose', { why }); FX.play('fail'); if (navigator.vibrate) navigator.vibrate(30); }
 }
-// a press: in the land phase it is the lift; otherwise just the start of a hold
-function fightPress() {
-  if (!FG || FG.mode !== 'land') return;
-  const now0 = performance.now();
-  if (now0 >= FG.surf && now0 <= FG.surfEnd) return fightEnd(true);
-  FG.miss++; FG.ten = Math.min(.9, FG.ten + .15); FX.play('splash'); if (fishAt()) FX.ring(fishAt().x, fishAt().y, '#fff', 400, .7);
-  if (FG.miss >= 10) fightEnd(false, 'miss');
-}
+function fightPress() { }   // (a press is just the start of a hold: the green box rises while held)
 function stepFight(dt) {
   if (!FG) return;
   if (!me?.cast && performance.now() - FG.t0 > 1500) { FG = null; reelHold = false; return; }   // (the 'me' update can arrive a moment after 'hooked')
-  const now0 = performance.now(), r = FG.rnd, hold = reelHold, el = now0 - FG.t0;
-  if (FG.mode === 'fight') {
-    if (now0 > FG.pt) {                                    // the fish alternates between runs and rests
-      FG.run = !FG.run; if (FG.run) FX.play("zing");
-      FG.pt = now0 + (FG.run ? (700 + r() * 1100) * (.7 + FG.pow * .6) : (900 + r() * 1400) * (1.3 - FG.pow * .5));
-      FG.str0 = FG.pow * (.6 + r() * .6) * (.45 + FG.sta * .55);
-      if (FG.run) { if (navigator.vibrate) navigator.vibrate(Math.round(40 + FG.str0 * 80)); const f = fishAt(); if (f) FX.ring(f.x, f.y, '#fff', 500, .5 + FG.str0); }
-    }
-    if (FG.run) {
-      const st = FG.str0;
-      if (hold) { FG.ten += (1.1 * st / FG.str + .15) * dt; FG.dist -= .01 * dt; FG.sta -= .16 * st * dt; }   // reeling against a run: the line soon snaps, let go!
-      else { FG.ten += (st * .25 - .6) * dt; FG.dist += .11 * st * dt; FG.sta -= .06 * st * dt; }
-      if (Math.random() < dt * 6) { const f = fishAt(); if (f) FX.burst(f.x, f.y, '#e8f7ff', 2); }
-    } else {
-      if (hold) { FG.dist -= 1.05 * (.24 + .16 * (1 - FG.pow)) * (.55 + .45 * (1 - FG.sta)) * dt * (1 + (FG.str - 1) * .5); FG.ten += (.45 + .2 * FG.pow * FG.sta - FG.ten) * 2.2 * dt; }   // a fresh heavy fish keeps the line tight
-      else { FG.ten -= .55 * dt; FG.sta = Math.min(1, FG.sta + .025 * dt); }
-    }
-    FG.ten = Math.max(0, FG.ten); FG.sta = Math.max(0, FG.sta);
-    FG.slack = FG.ten < .08 ? FG.slack + dt : Math.max(0, FG.slack - dt * 2);
-    if (hold && now0 - FG.lastTick > (FG.run ? 140 : 85)) { FG.lastTick = now0; FX.play('reel', FG.ten); }
-    if (FG.ten > .78 && Math.random() < dt * 4) FX.play('creak', FG.ten);
-    if (FG.ten >= 1) return fightEnd(false, 'snap');
-    if (FG.dist >= 2.7) return fightEnd(false, 'run');
-    if (FG.slack > 8) return fightEnd(false, 'slack');
-    if (FG.dist <= .12) {
-      if (el < (FG.min || 0) + 400) FG.dist = .13;              // (the server wants a little fight first)
-      else return fightEnd(true);                            // reeled all the way in: the fish comes straight up onto the bank
-    }
-  } else {                                                   // at the bank: it thrashes and breaks the surface now and then
-    FG.ten = .55 + Math.sin(now0 / 90) * .12;
-    if (now0 > FG.surfEnd) { FG.surf = now0 + 450 + r() * 450; FG.surfEnd = FG.surf + FG.land; }
-    if (now0 >= FG.surf && !FG.splashed) { FG.splashed = true; FX.play('splash'); const f = fishAt(); if (f) { FX.ring(f.x, f.y, '#fff', 450, .9); FX.burst(f.x, f.y - .2, '#e8f7ff', 8); } }
-    if (now0 > FG.surfEnd) FG.splashed = false;
-    if (now0 - FG.landT > 11000) { FG.mode = 'fight'; FG.dist = .45; FG.run = true; FG.pt = now0 + 1200; FG.str0 = FG.pow; FG.miss = 0; }   // it dives again
+  dt = Math.min(dt, .05);
+  const now0 = performance.now(), r = FG.rnd, el = now0 - FG.t0, top = 1 - FG.bar;
+  FG.bv = Math.max(-FB.vmax, Math.min(FB.vmax, FG.bv + (reelHold ? FB.up : -FB.down) * dt)); FG.by += FG.bv * dt;   // 🟩 the green box
+  if (FG.by <= 0) { FG.by = 0; FG.bv = FG.bv < -.2 ? -FG.bv * FB.bounce : 0; }
+  if (FG.by >= top) { FG.by = top; FG.bv = Math.min(0, FG.bv); }
+  if (now0 > FG.fn) {                                        // 🐟 the fish picks a new depth now and then; wilder fish more often, faster, further
+    const p = FG.pow, dart = p > .6 && r() < .3;
+    FG.ft = dart ? (FG.fy > .5 ? r() * .25 : .75 + r() * .25) : Math.max(0, Math.min(1, FG.fy + (r() - .5) * (.3 + p * 1.3)));
+    FG.fs = (.12 + p * 1.1) * (.7 + r() * .6) * (dart ? 2 : 1);
+    FG.fn = now0 + (350 + r() * 1300) * (1.25 - p);
+    if (FG.fs > .7) { FX.play('zing'); if (navigator.vibrate) navigator.vibrate(30); }
   }
+  const d = FG.ft - FG.fy; FG.fy += Math.sign(d) * Math.min(Math.abs(d), FG.fs * dt); FG.fy = Math.max(0, Math.min(1, FG.fy + Math.sin(now0 / 260 + FG.sway) * .04 * FG.pow * dt * 10));
+  const was = FG.inBox; FG.inBox = FG.fy >= FG.by - .02 && FG.fy <= FG.by + FG.bar + .02;
+  FG.prog += (FG.inBox ? FG.fill : -FG.drain) * dt;
+  if (was !== FG.inBox && navigator.vibrate) navigator.vibrate(FG.inBox ? 15 : 40);
+  if (FG.inBox && now0 - FG.lastTick > 110) { FG.lastTick = now0; FX.play('reel', .4); }
+  FG.ten = FG.inBox ? .45 : .7 + (FG.prog < .2 ? .15 : 0); FG.dist = 1 - FG.prog; FG.run = FG.fs > .6; FG.str0 = FG.pow;   // (the line + fish drawing read these)
+  if (FG.prog >= 1) { if (el < (FG.min || 0) + 300) FG.prog = .99; else return fightEnd(true); }   // (the server wants a little fight first)
+  if (FG.prog <= 0) return fightEnd(false, 'run');
+}
+// 🟩 the green bar next to me (screen pixels, on top of the world)
+function drawFishBar(X, Y) {
+  if (!FG) return; const s = P.get(myId); if (!s) return;
+  const H = Math.round(TS * 2.3), W = Math.round(TS * .42), side = s.view === 'right' ? -1 : 1;
+  const x = Math.round(s.rx * TS + X + side * TS * .85 - (side < 0 ? W : 0)), y = Math.round(s.ry * TS + Y - TS * 2.5);
+  ctx.save();
+  ctx.fillStyle = '#5a3a1e'; ctx.fillRect(x - 4, y - 4, W + 8 + W * .45 + 4, H + 8);                       // wood frame
+  ctx.fillStyle = '#163a52'; ctx.fillRect(x, y, W, H);                                                  // water
+  const gy = y + (1 - FG.by - FG.bar) * H, gh = FG.bar * H;
+  ctx.fillStyle = FG.inBox ? 'rgba(110,230,110,.85)' : 'rgba(110,230,110,.5)'; ctx.fillRect(x + 2, gy, W - 4, gh);   // the green box
+  ctx.strokeStyle = '#e9ffe3'; ctx.lineWidth = 2; ctx.strokeRect(x + 2, gy, W - 4, gh);
+  const fy = y + (1 - FG.fy) * H, fw = W * .36, fc = ['#c9d3d9', '#c9d3d9', '#7fd1ff', '#c58cff', '#ffcc4d', '#ff7a5c'][Math.min(5, Math.round(FG.pow * 6.5))];
+  ctx.fillStyle = fc; ctx.beginPath(); ctx.ellipse(x + W / 2, fy, fw, fw * .55, 0, 0, 7); ctx.fill();   // 🐟 the fish
+  ctx.beginPath(); ctx.moveTo(x + W / 2 - fw * .8, fy); ctx.lineTo(x + W / 2 - fw * 1.4, fy - fw * .5); ctx.lineTo(x + W / 2 - fw * 1.4, fy + fw * .5); ctx.fill();
+  ctx.fillStyle = '#10232e'; ctx.beginPath(); ctx.arc(x + W / 2 + fw * .45, fy - fw * .1, Math.max(1, fw * .14), 0, 7); ctx.fill();
+  const mx = x + W + 4, mw = Math.round(W * .45), p = Math.max(0, Math.min(1, FG.prog));                   // the catch meter
+  ctx.fillStyle = '#2a1a0c'; ctx.fillRect(mx, y, mw, H);
+  ctx.fillStyle = p > .6 ? '#6fdc6f' : p > .3 ? '#ffd34d' : '#ff6a4a'; ctx.fillRect(mx + 1, y + (1 - p) * H, mw - 2, p * H);
+  ctx.restore();
 }
 // where the hooked fish is: out along the cast line, swinging side to side, closer as you reel it in
 function fishAt() {
@@ -101,8 +101,8 @@ function actRod() {
 function paintFishCue() {
   const el = $('#fishCue'); if (!el) return;
   const c = me?.cast; if (!c || !waterNear) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
-  const [ic, txt] = fishCue(), cls = c.state === 'bite' ? 'bite' : !FG ? 'wait' : FG.mode === 'land' ? 'land' : FG.ten > .78 ? 'warn' : FG.slack > 1.2 ? 'warn' : reelHold ? 'reel' : 'hold';
-  const sub = { wait: 'ทุ่นไหวเบาๆ = ปลาแค่แตะ อย่าเพิ่งกด', bite: 'ทุ่นจมแล้ว! กดปุ่มใหญ่ทันที', hold: 'กดค้างปุ่มใหญ่เพื่อกรอสาย', reel: 'ดีมาก! ดูสีสาย ถ้าแดงให้ปล่อย', warn: FG && FG.ten > .78 ? 'สายตึงจะขาด! ปล่อยนิ้วก่อน' : 'สายหย่อนนานเบ็ดจะหลุด กรอสาย!', land: 'ปลาหมดแรงแล้ว แตะตอนมันกระโดดโผล่' }[cls];
+  const [ic, txt] = fishCue(), cls = c.state === 'bite' ? 'bite' : !FG ? 'wait' : FG.inBox ? 'reel' : FG.prog < .2 ? 'warn' : 'hold';
+  const sub = { wait: 'ทุ่นไหวเบาๆ = ปลาแค่แตะ อย่าเพิ่งกด', bite: 'ทุ่นจมแล้ว! กดปุ่มใหญ่ทันที', hold: 'กดค้าง = กรอบเขียวขึ้น · ปล่อย = ลง', reel: 'ให้ปลาอยู่ในกรอบเขียว หลอดข้างๆ จะเต็ม', warn: 'รีบเอากรอบเขียวไปทับปลา!' }[cls];
   const html = `<b>${ic} ${txt}</b><small>${sub}</small>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   const name = 'fc-' + cls + (nbFishHelp() ? ' firstFish' : '');
@@ -114,9 +114,7 @@ function fishCue() {
   if (c.state === 'wait') return ['⏳', nbFishHelp() ? 'รอทุ่นจม' : 'รอปลากินเบ็ด...'];
   if (c.state === 'bite') return ['‼️', nbFishHelp() ? 'แตะเลย!' : 'ตวัด!'];
   if (!FG) return ['🎣', 'กำลังสู้กับปลา'];
-  if (FG.mode === 'land') return ['🐟', 'ยกตอนปลาโผล่!'];
-  if (FG.ten > .78) return ['⚠️', reelHold ? 'ปล่อยสาย!' : 'สายตึงมาก'];
-  if (FG.slack > 1.2) return ['〰️', 'สายหย่อน กรอ!'];
-  return reelHold ? ['🌀', 'กรอสาย...'] : ['✊', 'กดค้าง = กรอสาย'];
+  if (FG.inBox) return ['🟩', FG.prog > .8 ? 'ใกล้ได้แล้ว!' : 'ดีมาก! ประคองไว้'];
+  return FG.prog < .2 ? ['⚠️', 'ปลาจะหลุด!'] : ['🐟', 'ตามปลาไป!'];
 }
 

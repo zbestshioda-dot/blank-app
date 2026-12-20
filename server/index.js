@@ -3133,7 +3133,7 @@ const licExpired = (a, id) => (a.licenses || []).includes(id) && !!D.LICENSES[id
 const hasLic = (a, id) => (a.licenses || []).includes(id) && !licExpired(a, id);
 // fishing is open to everyone; its own level comes from catches (stored as xp.fisher)
 const rodOf0 = a => D.RODS[(a.rods || []).includes(a.rodEq) ? a.rodEq : (a.rods || [])[0]] || null;
-const rodOf = a => { const r = rodOf0(a), b = GR.bonus(GR.best(a, 'reel')); return r && b ? { ...r, luck: r.luck * (1 + b), zone: Math.min(.6, r.zone * (1 + b / 2)) } : r; };   // 🎣 the upgraded reel helps any rod   // the rod in hand
+const rodOf = rodOf0;   // the rod in hand (🎣 the upgraded reel helps the fight instead: FISHF.fight)
 const fishLv = a => Math.min(D.FISHING.maxLv, 1 + Math.floor((a.xp?.fisher || 0) / D.FISHING.xpPerLv));
 
 const NPC_BUY = 0.3;                         // NPC shops buy at a fraction of what players pay each other
@@ -5508,7 +5508,7 @@ function act(a, m) {
       if (c.state !== 'bite') return;
       const id = NBM.firstFish(a) ? NBM.pickFirst(D.FISH[c.pool] || D.FISH.lake, D.ITEMS) : legendRoll(a, c) || rollFish(a, c.pool) || (NBM.easyFish(a) ? (D.FISH[c.pool] || D.FISH.lake).filter(([i]) => i).sort((x, y) => y[1] - x[1])[0]?.[0] : null), it = id ? D.ITEMS[id] : null, rar = it ? it.rar || 1 : 0, r = rodOf(a) || D.RODS.bamboo;
       if (NBM.firstFish(a)) NBM.mark(a, 'hook', now());
-      c.state = 'fight'; c.fish = id; c.t0 = now(); c.fight = FISHF.fight(r, fishLv(a), rar, it?.base || 0, !!NBM.easyFish(a), rint(1, 1e9)); c.min = c.fight.min;
+      c.state = 'fight'; c.fish = id; c.t0 = now(); c.fight = FISHF.fight(r, fishLv(a), rar, it?.base || 0, !!NBM.easyFish(a), rint(1, 1e9), GR.bonus(GR.best(a, 'reel'))); c.min = c.fight.min;
       markMe(a); return send(a, { t: 'hooked', fight: c.fight });
     }
     case 'pier.land': {                     // the fish was played out and lifted at the right moment

@@ -2175,12 +2175,12 @@ const FISH = {
 // rods: bought from the fishing club, kept in the bag, one equipped. zone = width of the timing window, luck = how much
 // more often rare (and better) fish bite, junk = how often nothing/junk bites (x the base chance)
 const RODS = {
-  bamboo: { name: 'เบ็ดไม้ไผ่', icon: '🎋', price: 150, zone: 0.20, luck: 1.0, junk: 1.0, desc: 'เบ็ดเริ่มต้น' },
-  fiber:  { name: 'เบ็ดไฟเบอร์กลาส', icon: '🎣', price: 1500, zone: 0.24, luck: 1.25, junk: 0.75, desc: 'จังหวะกว้างขึ้นนิด ปลาหายากบ่อยขึ้น' },
-  carbon: { name: 'เบ็ดคาร์บอน', icon: '🎣', price: 6000, zone: 0.28, luck: 1.55, junk: 0.55, desc: 'เบา ไว ขยะน้อยลง' },
-  pro:    { name: 'เบ็ดโปรตกทะเล', icon: '🎣', price: 20000, zone: 0.33, luck: 1.9, junk: 0.4, desc: 'สำหรับปลาใหญ่ ปลาหายากบ่อยขึ้นมาก' },
-  gold:   { name: 'เบ็ดทองคำ', icon: '✨', price: 75000, zone: 0.38, luck: 2.4, junk: 0.25, desc: 'แทบไม่เจอขยะ' },
-  dragon: { name: 'เบ็ดมังกรทะเลลึก', icon: '🐉', price: 250000, zone: 0.44, luck: 3.2, junk: 0.12, desc: 'เบ็ดในตำนาน ปลามหากาพย์-ตำนานกินเบ็ดบ่อยที่สุด' },
+  bamboo: { name: 'เบ็ดไม้ไผ่', icon: '🎋', price: 150, zone: 0.20, bar: 0.25, luck: 1.0, junk: 1.0, desc: 'เบ็ดเริ่มต้น' },
+  fiber:  { name: 'เบ็ดไฟเบอร์กลาส', icon: '🎣', price: 1500, zone: 0.24, bar: 0.29, luck: 1.25, junk: 0.75, desc: 'จังหวะกว้างขึ้นนิด ปลาหายากบ่อยขึ้น' },
+  carbon: { name: 'เบ็ดคาร์บอน', icon: '🎣', price: 6000, zone: 0.28, bar: 0.33, luck: 1.55, junk: 0.55, desc: 'เบา ไว ขยะน้อยลง' },
+  pro:    { name: 'เบ็ดโปรตกทะเล', icon: '🎣', price: 20000, zone: 0.33, bar: 0.37, luck: 1.9, junk: 0.4, desc: 'สำหรับปลาใหญ่ ปลาหายากบ่อยขึ้นมาก' },
+  gold:   { name: 'เบ็ดทองคำ', icon: '✨', price: 75000, zone: 0.38, bar: 0.42, luck: 2.4, junk: 0.25, desc: 'แทบไม่เจอขยะ' },
+  dragon: { name: 'เบ็ดมังกรทะเลลึก', icon: '🐉', price: 250000, zone: 0.44, bar: 0.48, luck: 3.2, junk: 0.12, desc: 'เบ็ดในตำนาน ปลามหากาพย์-ตำนานกินเบ็ดบ่อยที่สุด' },
 };
 const ROD_ORDER = Object.keys(RODS);
 
