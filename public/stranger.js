@@ -2,17 +2,15 @@
 // 🕯️ the hooded stranger by the temple hall
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part stranger.js` line, inside game.js's wrapper)
 // 🕯️ the hooded stranger: waits by the temple hall from the newcomer's 2nd day (after the egg cliffhanger) until you talk once
-const HOOD_IMG = new Image(); HOOD_IMG.src = 'assets/hooded.webp?v=1';
+const HOOD_NPC = { id: 'hood', of: 'hooded', g: 'm', lk: { hs: 'bald', skin: 'light' } };
 const HOOD = { x: 191.8, y: 66.8 };   // by the temple gate, where you walk in
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
 const hoodDay = () => new Date().toDateString();
 const hoodOn = () => !!me && !lsGet('lt_hoodMet') && (!!me.nb?.g2 || !!lsGet('lt_hoodDue') && lsGet('lt_hoodDue') !== hoodDay());
 function drawHood(X, Y, t) {
-  if (!HOOD_IMG.complete || !HOOD_IMG.naturalWidth) return;
-  const u = TS, px = HOOD.x * u + X, py = (HOOD.y + .3) * u + Y, h = u * 1.85, w = h * 96 / 112;
-  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = .85 + Math.sin(t / 600) * .1;
-  ctx.drawImage(HOOD_IMG, 96, 0, 96, 112, px - w / 2, py - h, w, h); ctx.restore();
-  ctx.fillStyle = `rgba(255,200,90,${.18 + Math.sin(t / 260) * .06})`; ctx.beginPath(); ctx.arc(px - w * .22, py - h * .22, u * .45, 0, 7); ctx.fill();   // lantern glow
+  const u = TS, px = HOOD.x * u + X, py = (HOOD.y + .3) * u + Y, h = u * 1.85;
+  ctx.save(); ctx.globalAlpha = .85 + Math.sin(t / 600) * .1;
+  drawCharTo(ctx, HOOD_NPC, px, py, u * 1.55 / CH_REF, 'front', 0); ctx.restore();   // (new body: hood, patched cloak, lantern with its own glow)
   sign('❓ ไม่ระบุชื่อ', px, py - h - u * .15, { size: u * .28 });
 }
 function hoodTalk() {
@@ -30,11 +28,10 @@ function hoodTalk() {
 }
 function drawShaman(X, Y, t) {
   const s = SHM, u = TS, px = s.x * u + X, py = (s.y + .3) * u + Y, h = u * 1.85, w = h * 96 / 112;
-  if (SHM_IMG.complete && SHM_IMG.naturalWidth) {
-    const row = [0, 2, 1, 2][s.f], col = s.wait > 0 ? 1 : [0, 1, 2, 1][Math.floor(s.walk) % 4];
-    ctx.save(); ctx.translate(px, py); if (s.f === 3) ctx.scale(-1, 1);
-    ctx.imageSmoothingEnabled = false; if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = `rgba(200,20,30,${.55 + Math.sin(t / 350) * .2})`; ctx.shadowBlur = u * .35; }   // faint smoky red aura round his outline
-    ctx.drawImage(SHM_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.shadowBlur = u * .12; ctx.drawImage(SHM_IMG, col * 96, row * 112, 96, 112, -w / 2, -h, w, h); ctx.restore();
+  {
+    const view = s.f === 0 ? 'front' : s.f === 2 ? 'back' : 'side', step = s.wait > 0 ? 0 : Math.floor(s.walk) % 4;
+    ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = `rgba(200,20,30,${.55 + Math.sin(t / 350) * .2})`; ctx.shadowBlur = u * .35; }   // faint smoky red aura round his outline
+    drawCharTo(ctx, SHM_NPC, px, py, u * 1.55 / CH_REF, view, step, s.f === 3); ctx.restore();   // (new body: black wrap shirt, red sash, white hair)
     for (let k = 0; k < 4; k++) { const ph = (t / 2600 + k / 4) % 1; ctx.globalAlpha = (1 - ph) * .22; ctx.fillStyle = '#8a1420'; ctx.beginPath(); ctx.arc(px + Math.sin(t / 700 + k * 1.7) * w * .35, py - h * (.15 + ph * .8), u * (.12 + ph * .18), 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // drifting smoke
     const nm = 'หมอผีสายดำ', fs = Math.max(10, Math.round(u * .28)); ctx.font = `bold ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const nw = textW(nm) + 14, ny = py - h - fs * .2; ctx.fillStyle = 'rgba(30,6,10,.82)'; ctx.beginPath(); ctx.roundRect(px - nw / 2, ny - fs * .75, nw, fs * 1.5, fs * .75); ctx.fill();

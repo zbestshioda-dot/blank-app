@@ -2,7 +2,7 @@
 // 🧿 town wanderers: the shaman, the lottery seller, wandering ghosts
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part wanderers.js` line, inside game.js's wrapper)
 // 🧿 the black-magic shaman: grumbles his way round the town pavements, shoos anyone who comes close, and knows full well he is an NPC
-const SHM_IMG = new Image(); SHM_IMG.src = 'assets/shaman_black.webp?v=1';
+const SHM_NPC = { id: 'shamanb', of: 'shamanb', g: 'm', lk: { hs: 'm_spiky', hair: '#e8e4de', skin: 'brown' } };
 const SHM = { x: 20, y: 33.5, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, next: 4, near: 0,
   path: [[20, 33.5], [90, 33.5], [90, 30.5], [62, 30.5], [62, 33.5], [40, 33.5], [40, 30.5], [6, 30.5], [6, 33.5]] };
 const SHM_MUT = ['เดินวนทางเดิมมากี่รอบแล้วเนี่ย…', 'คนเขียนโค้ดให้ข้าเดินแค่ทางนี้', 'ข้าเป็น NPC รู้ตัวดี อย่ามาสงสาร', 'ของดำ ของขลัง… ไม่มีปุ่มซื้อ', 'มีบทพูดแค่นี้ อย่าหวังมาก',

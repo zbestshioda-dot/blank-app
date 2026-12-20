@@ -7455,7 +7455,7 @@ function outfitOf(a) {
   if (a.god?.cloak && isAdmin(a)) return 'admin';           // admin-only cloak + aura (god mode)
   if (CRIME.crookOf(a) && a.crook !== 2) return 'thief';   // 🦹 a crook wears the thief outfit until virtue is back to 0 (off once jail is served: crook = 2)
   if (a.outfit && (a.outfits || []).includes(a.outfit)) return a.outfit;
-  if (!a.hideJob && D.CAREERS[a.career]?.where) return a.career;
+  if (!a.hideJob && (D.CAREERS[a.career]?.where || D.CAREERS[a.career]?.uniform)) return a.career;   // (uniform: a job with no workplace that still has its own clothes, e.g. 🔱 brahmin)
   return '';
 }
 function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || []).includes(f.id) || f.locked && isAdmin(a)) ? f.id : -1; }
