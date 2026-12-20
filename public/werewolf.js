@@ -673,7 +673,7 @@ function drawPlayer(p, X, Y, t) {
   if (p.of === 'winter' && !lying && !fo) winterSnow(px, py, H, now0, +p.id || 0);   // ❄️ knit winter outfit: snow falls around the wearer
   if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, now0, 0, true);   // 🏛️ the front flames over the body
   if ((p.of === 'alien' || p.of === 'alien2') && !p.crowd && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
-  if (!lying && !sitting && !fo) drawFTool(p, px, py, H, dir);
+  if (!lying && !sitting && !fo) { drawFTool(p, px, py, H, dir); drawHeld(p, px, py, H, dir, view); }
   const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
   if (umb) drawUmbrella(px, py - H * .97 - bob + (sitting ? H * .19 : 0), H, p.id, now0, p.id === myId ? me?.umbc ?? -1 : p.um > 1 ? p.um - 2 : -1);   // ☂️ in the rain (the name tag moves up above it)
   const mine = p.id === myId, top = lying ? py0 - TS * .9 : py - H * .97 - bob + (sitting ? H * .19 : 0);

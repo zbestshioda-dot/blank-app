@@ -50,7 +50,9 @@ function digCell() {
 // ✋ the farm tool in your hand (from the bag): the big action button digs (hoe) or waters (can)
 let heldTool = ''; try { heldTool = localStorage.getItem('lt_held') || ''; } catch { }
 const holdSet = k => { heldTool = k; try { localStorage.setItem('lt_held', k); } catch { } };
-FN.holdTool = m => { const on = heldTool !== m.item; holdSet(on ? m.item : ''); closePanel(); toast(on ? tr(`ถือ${G.items[m.item]?.name || ''}แล้ว · กดปุ่มใหญ่เพื่อใช้`) : tr('เก็บเข้ากระเป๋าแล้ว'), G.items[m.item]?.icon || '✋'); };
+FN.holdTool = m => { const on = heldTool !== m.item, it = G.items[m.item]; holdSet(on ? m.item : ''); send({ t: 'hold', item: on ? m.item : '' }); closePanel(); toast(on ? (it?.hold ? tr(`ถือ${it?.name || ''}แล้ว · กดปุ่มใหญ่เพื่อใช้`) : tr(`ถือ${it?.name || ''}แล้ว · ทุกคนเห็นของในมือ`)) : tr('เก็บเข้ากระเป๋าแล้ว'), it?.icon || '✋'); };
+let heldSyncT = 0;   // ✋ the server forgets the hand on reconnect: tell it again (what's in the hand is kept on this device)
+setInterval(() => { const mp = typeof P !== 'undefined' && P.get(myId); if (!mp || !me) return; if (heldTool && !(me.inv?.[heldTool] > 0)) holdSet(''); if ((mp.hd || '') !== heldTool && performance.now() - heldSyncT > 4000) { heldSyncT = performance.now(); send({ t: 'hold', item: heldTool }); } }, 1500);
 let DIGC = null;
 function heldAct() {
   if (heldTool && !(me?.inv?.[heldTool] > 0)) holdSet('');

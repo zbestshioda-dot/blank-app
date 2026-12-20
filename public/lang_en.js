@@ -16467,6 +16467,7 @@ Object.assign(window.LT_EN, {
   "บัวรดน้ำ": "Watering can",
   "ต้องมีจอบในกระเป๋าก่อน": "You need a hoe in your bag",
   "ถือ{}แล้ว · กดปุ่มใหญ่เพื่อใช้": "Holding {0} · press the big button to use",
+  "ถือ{}แล้ว · ทุกคนเห็นของในมือ": "Holding {0} · everyone can see it",
   "จอบแจกฟรีแล้ว คืนเงิน {} ที่จ่ายไป": "The hoe is free now: refunded {0}",
   "ถือไว้ แล้วกดปุ่มใหญ่บนหญ้าในสวนบ้าน = ขุดเป็นแปลงดิน (⚡2)": "Hold it, then press the big button on grass in your yard to dig soil (⚡2)",
   "ถือไว้ แล้วกดปุ่มใหญ่ข้างแปลงที่ยังไม่ได้รดน้ำ = รดน้ำช่องนั้น": "Hold it, then press the big button by a dry soil cell to water it",
