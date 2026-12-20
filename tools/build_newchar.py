@@ -19,7 +19,7 @@ STYLE = {'m': 'm_spiky', 'f': 'f_bob'}
 if os.environ.get('HAIR'): STYLE = {'m': os.environ['HAIR'], 'f': os.environ['HAIR']}   # (one style on the plain body: tools/build_hairs.py)
 # head flag per art sheet: - bald (hair + face added) · H hat (hair under it) · X hat taken off · G small headwear over hair/face
 # K mask over the mouth · O hood (face, no hair) · M covers the whole head
-FLAG = dict(admin='M', bball='X', bear='M', capyhood='O', sharkhood='O', sharkhood_f='O', lotto='H', cathood='O', catsuit='O', chicken='O', dino='O', duckhood='O', fbunny='O', foxhood='O',
+FLAG = dict(admin='M', bball='X', bear='M', capyhood='O', sharkhood='O', sharkhood_f='O', lotto='X', cathood='O', catsuit='O', chicken='O', dino='O', duckhood='O', fbunny='O', foxhood='O',
   fphasin='G', froghood='O', hiphop='X', kitsune='G', martial='G', panda='O', penghood='O', photog='X', pigpj='O', raincoat='O', santa='H',
   scrubs='K', skater='X', surf='G', swim='G', thief='O', winter='X', police='H', captain='H',
   unihood='O', alien='M', alien2='M', angel='A', cowboy='H', cyber317='G', devil='G', dragonemp='G', fortune='O', knight='M', magician='H',
@@ -30,7 +30,7 @@ FEM_ART = {'wedding': 'bride', 'chinese': 'qipao', 'student': 'student_f', 'hanb
 SHEETS = {}
 for a in ART: SHEETS[a] = (a, 'm'); SHEETS['f' + a] = (FEM_ART.get(a, a), 'f')
 for a in ('fbunny', 'fchakri', 'fphasin'): SHEETS[a] = (a, 'f')   # women-only outfits
-for a in ('monk', 'lotto'): SHEETS[a] = (a, 'm')   # NPCs only: no women's version
+for a in ('monk', 'lotto'): SHEETS[a] = (a, 'm')   # NPCs only: no women's version (lotto: hat taken off, X; after a rebuild delete the brim specks <40 px in cols 0-3 again)
 SHEETS['_base'] = ('plain', 'm'); SHEETS['f'] = ('plain', 'f')   # everyday clothes: shirt + shorts tinted per player
 KEY = {'_base': '', 'f': 'f:'}   # (their frames are named down0 / f:down0, not <sheet>:down0)
 
