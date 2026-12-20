@@ -2070,9 +2070,7 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 #introOv .ioTalk{background:#fff8ec;border-radius:18px;max-width:380px;width:100%;padding:16px 18px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25);color:#4a3320}
 #introOv .ioTalk h2{margin:4px 0}#introOv .ioTalk p{line-height:1.6;margin:6px 0 12px}#introOv .ioTalk button{width:100%}
 
-.nbFishPop>div{animation:nbBounce .9s cubic-bezier(.3,1.6,.5,1) both}.nbFishPop>div>b:nth-of-type(1){display:inline-block;animation:nbJump 1s ease-in-out .9s infinite}
 @keyframes nbBounce{0%{transform:scale(.2) translateY(60px);opacity:0}60%{transform:scale(1.12)}80%{transform:scale(.95)}100%{transform:scale(1);opacity:1}}
-@keyframes nbJump{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-18px) rotate(-12deg)}60%{transform:translateY(0) rotate(8deg)}}
 .nbEgg input{width:100%;box-sizing:border-box;margin-top:10px;padding:10px;border-radius:10px;border:2px solid #f0c96a;font-size:16px;text-align:center}
 .nbEggPic.wob{animation:nbWob .6s ease}@keyframes nbWob{25%{transform:rotate(-14deg) scale(1.05)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
 .nbPwa>div{animation:nbBounce .7s cubic-bezier(.3,1.6,.5,1) both}
@@ -5427,19 +5425,11 @@ html body #panel#panel .list.shopg > .item button{width:100%;min-width:0!importa
 
 /* First catch stays open until the player chooses. Keep both actions usable on short screens. */
 .hatchPop.nbFishPop { padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) }
-.hatchPop.nbFishPop>div { zoom:1; width:min(100%,400px); max-height:100%!important; box-sizing:border-box; overflow:auto; overflow-wrap:anywhere; padding:16px; animation:none }
-.nbFishPop>div>b:first-of-type { font-size:54px; line-height:1.1 }
+.hatchPop.nbFishPop>div { zoom:1; width:min(100%,400px); max-height:100%!important; box-sizing:border-box; overflow:hidden; gap:10px; overflow-wrap:anywhere; padding:16px; animation:none }
 .nbFishPop .nbCatchActions { display:flex; width:100%; gap:8px; flex-wrap:wrap }
 .nbFishPop .nbCatchActions button { flex:1 1 135px; min-height:46px; white-space:normal; padding:6px; margin:0; font-size:15px }
 #panel .nbSaleOffer { display:grid; gap:6px; margin:8px 0; --touch-button-min:60px }
 #panel .nbSaleOffer button { min-height:var(--touch-button-min)!important; white-space:normal; overflow-wrap:anywhere }
-@media (max-height:420px) {
-  .hatchPop.nbFishPop>div { padding:8px 12px; gap:3px; line-height:1.25 }
-  .nbFishPop>div>b:first-of-type { font-size:28px; animation:none }
-}
-@media (prefers-reduced-motion:reduce) {
-  .nbFishPop>div>b:first-of-type { animation:none }
-}
 #panel .campaignClip { width:100%; min-height:58px; padding:8px; font-size:16px }
 /* 👆 tap size inside menus (UI audit H1, 14 Dec): buttons ≥36px, close ✕ ≥40px; the HUD is untouched */
 :root{--tapZ:1}
@@ -6230,3 +6220,40 @@ html body #hud #actBtn#actBtn small{display:block!important;position:absolute!im
 .utBar { height: 12px; background: #1a120b; border-radius: 6px; margin: 6px 0; overflow: hidden; } .utBar i { display: block; height: 100%; background: linear-gradient(90deg, #7fe0cf, #f6d27a); }
 #utHud button img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
 html[data-ui="pc"] #utHud, html[data-ui="pn"] #utHud { top: calc(465px * var(--uiz, 1)); }   /* phone portrait: under the gate + eye buttons */
+
+/* Position the cue from the same screen coordinates as the canvas track. */
+#fishCue.fighting {
+  left:var(--reel-x,50%);top:max(env(safe-area-inset-top),var(--reel-y,65%))!important;
+  width:var(--reel-width,270px);box-sizing:border-box;line-height:1.35;
+  padding:6px 10px!important;border:none!important;border-radius:8px!important;
+  color:#fff4d9;background:rgba(39,25,17,.94);box-shadow:0 2px 4px #28170940;
+  animation:none;transform:translateX(-50%);
+}
+#fishCue.fighting b {font-size:14px!important;letter-spacing:0}
+#fishCue.fighting small {font-size:12px!important;opacity:1}
+.reelGuide {display:flex;justify-content:space-between;gap:4px;margin-top:2px;font-size:13px;color:#ecd9b7}
+.reelGuide .active {color:#adfa95;font-weight:700}
+body.fcOn :is(#notices .routine,.kBan.gold,.catchPop,#obTrack,#obSkip,#keyHint),
+body:has(.nbFishPop) :is(#obTrack,#obSkip,#keyHint) {visibility:hidden}
+
+/* The fish and its stats lead. Keep actions reachable when rewards wrap. */
+.nbCatchBody {width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;text-align:center}
+.nbCatchFish {display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.2}
+.nbCatchFish b:first-child {font-size:44px}
+.nbCatchFish b:last-child {font-size:22px}
+.catchDetails {display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px}
+.catchDetails small,html body .catchPop.catchPop small {display:block;font-size:13px;line-height:1.45}
+.catchDetails small:first-of-type {font-size:16px;font-weight:700;margin-bottom:4px}
+.nbCatchNotes {border-top:1px solid #bd8b49;margin-top:10px;padding-top:8px;color:#674322}
+.nbCatchNotes small {display:block;text-wrap:balance;font-size:12px;line-height:1.45}
+.nbCatchActions,#firstCatchTitle {flex-shrink:0}
+.nbCatchActions button:focus-visible {outline-offset:1px}
+html body .catchPop.catchPop {width:min(270px,88vw);box-sizing:border-box;max-height:75dvh;overflow:auto;pointer-events:auto;overflow-wrap:anywhere}
+@media (max-height:500px) {
+  .hatchPop.nbFishPop>div {gap:6px;padding:10px 14px}
+  .nbCatchFish b:first-child {font-size:30px}
+  .catchDetails {margin-top:3px;gap:2px}
+  .nbCatchNotes {margin-top:6px;padding-top:5px}
+  html body .catchPop.catchPop {top:50%;max-height:94dvh}
+  html body .catchPop.catchPop canvas {width:60px;height:40px}
+}

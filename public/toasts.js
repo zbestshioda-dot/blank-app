@@ -6,10 +6,11 @@ function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + m
 function toastDrain() { toast.drainT = 0; const n = toast.q.shift(); if (n) toast(...n); if (toast.q.length && !toast.drainT) toast.drainT = setTimeout(toastDrain, Math.max(50, toast.busyUntil - performance.now() + 50)); }
 // Queue background rewards while browsing. Keep immediate feedback for actions and warnings.
 const browsingPanel = () => phoneOrigin || (typeof panel !== 'undefined' && !!panel);
+const fishingBusy = () => typeof me !== 'undefined' && (me?.cast || $('.nbFishPop') || $('.catchPop'));
 const phoneNotices = new Map();
 let phoneNoticeTimer;
 function drainPhoneNotices() {
-  if (browsingPanel() || phoneNoticeTimer || !phoneNotices.size) return;
+  if (!phoneNotices.size || phoneNoticeTimer || browsingPanel() || fishingBusy()) return;
   const [key, show] = phoneNotices.entries().next().value;
   phoneNotices.delete(key);
   show();
@@ -36,7 +37,7 @@ function toast(msg, icon = '✅', ok = true, urgent = false) {
   const DANGER = new RegExp(['หมาป่า', 'ซอมบี้', 'อันตราย', 'ระวัง', 'หนีให้รอด', 'ถูกปล้น', 'โดนจับ', 'werewolf', 'zombie', 'danger', 'careful', 'robbed', 'arrested'].join('|'), 'i');   // danger lines get the red trim
   const routine = ok && !urgent && !DANGER.test(msg);
   const reward = icon === '📬' || msg.includes('🎁') || msg.includes('ปลดล็อกความสำเร็จ') || /achievement unlocked/i.test(msg);
-  if (routine && (phoneOrigin || (reward && browsingPanel()))) {
+  if (routine && (fishingBusy() || phoneOrigin || (reward && browsingPanel()))) {
     recentToasts.delete(key);
     return deferPhoneNotice(key, () => toast(msg, icon));
   }

@@ -58,6 +58,15 @@ function faRod(p, r) {
   ctx.lineCap = 'round'; ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + tx) / 2, (hy + ty) / 2 - bend, tx, ty); ctx.stroke();
   ctx.strokeStyle = '#c9a26a'; ctx.lineWidth = 1; ctx.stroke(); p._tip = { x: tx, y: ty };
 }
-// 🧭 water straight ahead of where I face (and its two diagonals)? Facing dry land: no cast.
+// Prefer the current facing. Turn in place if the shore is behind us.
 const FA_DIRS = { down: [[0, 1], [.7, .7], [-.7, .7]], up: [[0, -1], [.7, -.7], [-.7, -.7]], left: [[-1, 0], [-.7, .7], [-.7, -.7]], right: [[1, 0], [.7, .7], [.7, -.7]] };
-const faAhead = () => { const s = P.get(myId); return s ? findWater(s.x, s.y, FA_DIRS[s.view] || null) : null; };
+function faceFishingWater() {
+  const s = P.get(myId);
+  if (!s) return false;
+  if (FA_DIRS[s.view] && findWater(s.x, s.y, FA_DIRS[s.view])) return true;
+  const target = findWater(s.x, s.y);
+  if (!target) return false;
+  const dx = target.x - s.x, dy = target.y - s.y;
+  s.f = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 4) : (dy < 0 ? 2 : 6);
+  return true;
+}

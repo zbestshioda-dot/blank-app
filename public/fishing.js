@@ -3,10 +3,10 @@
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part fishing.js` line, inside game.js's wrapper)
 // ------------------------------------------------------------------ fishing: cast, strike, play the fish, lift it out
 // Everything happens in the world on the big button. Wait: the float bobs, small nibbles dip it (striking then scares
-// the fish). Bite: the float is yanked under - strike now. Fight = the green bar (20 Dec): hold = the green box rises,
-// let go = it sinks; keep the fish inside it and the catch meter fills (full = caught), let it slip out and the meter drains
+// the fish). Bite: the float is yanked under - strike now. Fight = the green bar (20 Dec): hold = the green box moves right,
+// let go = it moves left; keep the fish inside it and the catch meter fills (full = caught), let it slip out and the meter drains
 // (empty = it gets away). The rod sets the box size, the reel fills faster / drains slower, rarer fish swim wilder.
-const FB = { up: 1.8, down: 1.6, vmax: 1.0, bounce: .3 };   // green box: rise / fall acceleration, top speed, bounce off the bottom
+const FB = { up: 1.8, down: 1.6, vmax: 1.0, bounce: .3 };   // green box: right / left acceleration, top speed, bounce at the left edge
 let fishBiteT = 0, FG = null, reelHold = false, nibble = { at: 0, t: 0 };
 function strike() {
   if (!me?.cast || !waterNear) return;
@@ -24,7 +24,7 @@ function fightEnd(ok, why) {
   if (ok) { doAct('water', 'land'); FX.play('landfish'); const s = P.get(myId); if (s) FX.burst(s.x, s.y - .2, '#dff4ff', 16); }
   else { doAct('water', 'lose', { why }); FX.play('fail'); if (navigator.vibrate) navigator.vibrate(30); }
 }
-function fightPress() { }   // (a press is just the start of a hold: the green box rises while held)
+function fightPress() { }   // (a press is just the start of a hold: the green box moves right while held)
 function stepFight(dt) {
   if (!FG) return;
   if (!me?.cast && performance.now() - FG.t0 > 1500) { FG = null; reelHold = false; return; }   // (the 'me' update can arrive a moment after 'hooked')
@@ -49,24 +49,91 @@ function stepFight(dt) {
   if (FG.prog >= 1) { if (el < (FG.min || 0) + 300) FG.prog = .99; else return fightEnd(true); }   // (the server wants a little fight first)
   if (FG.prog <= 0) return fightEnd(false, 'run');
 }
-// 🟩 the green bar next to me (screen pixels, on top of the world)
-function drawFishBar(X, Y) {
-  if (!FG) return; const s = P.get(myId); if (!s) return;
-  const H = Math.round(TS * 2.3), W = Math.round(TS * .42), side = s.view === 'right' ? -1 : 1;
-  const x = Math.round(s.rx * TS + X + side * TS * .85 - (side < 0 ? W : 0)), y = Math.round(s.ry * TS + Y - TS * 2.5);
+// Three-slice frame: only the two long rails stretch. Both ends use the same mirrored cut.
+function reelBox(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+function reelCap(x, direction, h) {
   ctx.save();
-  ctx.fillStyle = '#5a3a1e'; ctx.fillRect(x - 4, y - 4, W + 8 + W * .45 + 4, H + 8);                       // wood frame
-  ctx.fillStyle = '#163a52'; ctx.fillRect(x, y, W, H);                                                  // water
-  const gy = y + (1 - FG.by - FG.bar) * H, gh = FG.bar * H;
-  ctx.fillStyle = FG.inBox ? 'rgba(110,230,110,.85)' : 'rgba(110,230,110,.5)'; ctx.fillRect(x + 2, gy, W - 4, gh);   // the green box
-  ctx.strokeStyle = '#e9ffe3'; ctx.lineWidth = 2; ctx.strokeRect(x + 2, gy, W - 4, gh);
-  const fy = y + (1 - FG.fy) * H, fw = W * .36, fc = ['#c9d3d9', '#c9d3d9', '#7fd1ff', '#c58cff', '#ffcc4d', '#ff7a5c'][Math.min(5, Math.round(FG.pow * 6.5))];
-  ctx.fillStyle = fc; ctx.beginPath(); ctx.ellipse(x + W / 2, fy, fw, fw * .55, 0, 0, 7); ctx.fill();   // 🐟 the fish
-  ctx.beginPath(); ctx.moveTo(x + W / 2 - fw * .8, fy); ctx.lineTo(x + W / 2 - fw * 1.4, fy - fw * .5); ctx.lineTo(x + W / 2 - fw * 1.4, fy + fw * .5); ctx.fill();
-  ctx.fillStyle = '#10232e'; ctx.beginPath(); ctx.arc(x + W / 2 + fw * .45, fy - fw * .1, Math.max(1, fw * .14), 0, 7); ctx.fill();
-  const mx = x + W + 4, mw = Math.round(W * .45), p = Math.max(0, Math.min(1, FG.prog));                   // the catch meter
-  ctx.fillStyle = '#2a1a0c'; ctx.fillRect(mx, y, mw, H);
-  ctx.fillStyle = p > .6 ? '#6fdc6f' : p > .3 ? '#ffd34d' : '#ff6a4a'; ctx.fillRect(mx + 1, y + (1 - p) * H, mw - 2, p * H);
+  ctx.translate(x, 0);
+  ctx.scale(direction, 1);
+  reelBox(-6, 0, 6, h + 17, '#382117');
+  reelBox(-4, -3, 4, h + 22, '#382117');
+  reelBox(-5, 1, 4, h + 14, '#a26236');
+  reelBox(-3, -2, 3, h + 19, '#cc8948');
+  reelBox(-4, 1, 1, h + 12, '#f0b961');
+  reelBox(-1, 0, 1, h + 14, '#633b23');
+  reelBox(-4, h + 15, 4, 2, '#874626');
+  ctx.restore();
+}
+function reelFrame(w, h) {
+  reelBox(0, -4, w, h + 25, '#382117');
+  reelBox(0, -3, w, 3, '#b9763e');
+  reelBox(0, -3, w, 1, '#ffce80');
+  reelBox(0, h + 1, w, 1, '#96592f');
+  reelBox(0, h + 14, w, 4, '#824427');
+  reelBox(0, h + 14, w, 2, '#c48242');
+  reelCap(0, 1, h);
+  reelCap(w, -1, h);
+  reelBox(0, 0, w, h, '#15364b');
+  reelBox(0, 0, w, 2, '#102a3d');
+}
+function reelZone(x, width, h, inside) {
+  const edge = inside ? '#d6ffc1' : '#9be8a3';
+  reelBox(x, 0, width, h, inside ? '#58d56eb3' : '#41ab767a');
+  reelBox(x, 0, width, 2, edge);
+  reelBox(x, h - 2, width, 2, edge);
+  for (const end of [x, x + width - 2]) reelBox(end, 2, 2, h - 4, edge);
+}
+function reelMeter(width, h, progress) {
+  const fill = Math.round(width * Math.max(0, Math.min(1, progress)));
+  reelBox(0, h + 3, width, 10, '#281a16');
+  reelBox(0, h + 4, fill, 8, '#e99d32');
+  reelBox(0, h + 4, fill, 6, '#ffcf58');
+  reelBox(0, h + 4, fill, 2, '#ffea97');
+}
+function reelFish(x, y, facing) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(facing, 1);
+  const ink = '#152432', cream = '#fff2cc';
+  reelBox(-14, -6, 4, 12, ink);
+  reelBox(-10, -4, 4, 8, ink);
+  reelBox(-8, -5, 16, 10, ink);
+  reelBox(-5, -7, 11, 14, ink);
+  reelBox(8, -3, 2, 6, ink);
+  reelBox(-12, -3, 2, 6, '#f2b35d');
+  reelBox(-6, -3, 14, 6, cream);
+  reelBox(-4, -5, 10, 10, cream);
+  reelBox(-4, 3, 10, 2, '#edba74');
+  reelBox(-2, -5, 6, 2, '#ffffff');
+  reelBox(3, -2, 3, 3, ink);
+  ctx.restore();
+}
+// The simulation uses normalized positions. Draw both tracks left to right under the feet.
+function drawFishBar(X, Y) {
+  if (!FG) return;
+  const s = P.get(myId); if (!s) return;
+  const w = Math.round(Math.min(288, VW * .72)), h = VH < 420 ? 24 : 30;
+  const x = Math.round(Math.max(12, Math.min(VW - w - 12, s.rx * TS + X - w / 2)));
+  const y = Math.round(Math.max(12, Math.min(VH - h - 32, s.ry * TS + Y + 27)));
+  // Anchor the DOM instructions to the drawn frame, including when the camera stops at a map edge.
+  const cue = $('#fishCue');
+  const anchor = [x, y, w, h, VH].join(',');
+  if (cue && cue.dataset.anchor !== anchor) {
+    cue.dataset.anchor = anchor;
+    const below = y + h + 29;
+    cue.style.setProperty('--reel-x', (x + w / 2) + 'px');
+    cue.style.setProperty('--reel-width', (w + 12) + 'px');
+    cue.style.setProperty('--reel-y', (below + 76 <= VH ? below : Math.max(8, y - TS * 2 - 110)) + 'px');
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  reelFrame(w, h);
+  reelZone(Math.round(FG.by * w), Math.round(FG.bar * w), h, FG.inBox);
+  reelMeter(w, h, FG.prog);
+  reelFish(Math.round(FG.fy * w), h / 2, FG.ft < FG.fy ? -1 : 1);
   ctx.restore();
 }
 // where the hooked fish is: out along the cast line, swinging side to side, closer as you reel it in
@@ -100,12 +167,16 @@ function actRod() {
 // the big cue on screen while fishing (strike now / hold to reel / let it run / lift it out)
 function paintFishCue() {
   const el = $('#fishCue'); if (!el) return;
-  const c = me?.cast; if (!c || !waterNear) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
+  const c = me?.cast; if (!c || !waterNear || (c.state === 'fight' && !FG)) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
   const [ic, txt] = fishCue(), cls = c.state === 'bite' ? 'bite' : !FG ? 'wait' : FG.inBox ? 'reel' : FG.prog < .2 ? 'warn' : 'hold';
-  const sub = { wait: 'ทุ่นไหวเบาๆ = ปลาแค่แตะ อย่าเพิ่งกด', bite: 'ทุ่นจมแล้ว! กดปุ่มใหญ่ทันที', hold: 'กดค้าง = กรอบเขียวขึ้น · ปล่อย = ลง', reel: 'ให้ปลาอยู่ในกรอบเขียว หลอดข้างๆ จะเต็ม', warn: 'รีบเอากรอบเขียวไปทับปลา!' }[cls];
-  const html = `<b>${ic} ${txt}</b><small>${sub}</small>`;
+  const sub = { wait: 'ทุ่นไหวเบาๆ = ปลาแค่แตะ อย่าเพิ่งกด', bite: 'ทุ่นจมแล้ว! กดปุ่มใหญ่ทันที', hold: 'กดค้าง = กรอบเขียวไปขวา · ปล่อย = ไปซ้าย', reel: 'ให้ปลาอยู่ในกรอบเขียว หลอดด้านล่างจะเต็ม', warn: 'รีบเอากรอบเขียวไปทับปลา!' }[cls];
+  const guide = FG?.guide;
+  const en = window.LT_LANG === 'en';
+  const html = guide
+    ? `<b>${en ? 'Keep the fish in the green box' : 'ให้ปลาอยู่ในกรอบเขียว'}</b><span class="reelGuide"><span class="${reelHold ? '' : 'active'}">← ${en ? 'Release' : 'ปล่อยไปซ้าย'}</span><span class="${reelHold ? 'active' : ''}">${en ? 'Hold' : 'กดค้างไปขวา'} →</span></span>`
+    : `<b>${ic} ${txt}</b><small>${sub}</small>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
-  const name = 'fc-' + cls + (nbFishHelp() ? ' firstFish' : '');
+  const name = 'fc-' + cls + (guide || nbFishHelp() ? ' firstFish' : '') + (FG ? ' fighting' : '');
   if (el.className !== name) el.className = name;
 }
 // the big button's icon + label while fishing

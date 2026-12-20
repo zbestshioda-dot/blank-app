@@ -373,7 +373,7 @@ function wellbeing(a) {
 }
 
 // ------------------------------------------------------------------ achievements
-function stat(a, key, n = 1, absolute = false) {
+function stat(a, key, n = 1, absolute = false, catchInfo = null) {
   if (!absolute && n > 0) Passport.record(a, key, now(), online, areaId, markMe, toast);
   a.stats = a.stats || {};
   const _msSt = a.ms && !a.ms.end ? MS.CH[a.ms.ch]?.steps?.[a.ms.st] : null;
@@ -385,10 +385,15 @@ function stat(a, key, n = 1, absolute = false) {
   for (const ac of D.ACHIEVEMENTS) {
     if (ac.stat !== key || (a.ach || []).includes(ac.id) || a.stats[key] < ac.n) continue;
     a.ach = [...(a.ach || []), ac.id];
-    if (ac.nt) { toast(a, `ปลดล็อกความสำเร็จ "${ac.title}" — ${ac.desc} (รับ 💎${ac.g} ได้ที่หน้าความสำเร็จ)`, '🏅'); send(a, { t: 'ach', id: ac.id }); joy(a, 5); continue; }   // small ones: no title, no town-wide news
+    if (catchInfo) catchInfo.achievements.push(ac.id);
+    else {
+      const hint = ac.nt ? `รับ 💎${ac.g} ได้ที่หน้าความสำเร็จ` : 'ตั้งเป็นฉายาบนหัวได้ที่เมนู 🏅';
+      toast(a, `ปลดล็อกความสำเร็จ "${ac.title}" — ${ac.desc} (${hint})`, '🏅');
+      send(a, { t: 'ach', id: ac.id });
+    }
+    if (ac.nt) { joy(a, 5); continue; }
     if (!a.title) a.title = ac.id;
-    toast(a, `ปลดล็อกความสำเร็จ "${ac.title}" — ${ac.desc} (ตั้งเป็นฉายาบนหัวได้ที่เมนู 🏅)`, '🏅');
-    send(a, { t: 'ach', id: ac.id }); joy(a, 10);
+    joy(a, 10);
     feed(`🏅 ${a.name} ได้รับฉายา "${ac.title}"`);
     sendRoster();
   }
@@ -2968,13 +2973,14 @@ function obEv(a, key) {
   toast(a, r.fin ? `🎉 จบช่วงเริ่มต้นแล้ว! ได้ ${money(r.money)} + 💎${r.gems} · ปุ่มทั้งหมดเปิดแล้ว` : `✅ ${r.step.text} · ได้ ${money(r.money)}`, r.fin ? '🎉' : '✅');
   send(a, { t: 'ob', s: a.ob.s, fin: r.fin ? 1 : 0 }); markMe(a);
 }
-function quest(a, type, n = 1) {
+function quest(a, type, n = 1, catchInfo = null) {
   ledSweep(a);
   if ((type === 'work' || type === 'deliver' || type === 'treat' || type.startsWith('job_') || type === 'sell' && a.career === 'merchant') && now() - (a._jd || 0) > 1500) { a._jd = now(); stat(a, 'jobDone'); tgRun(a, 'job'); }   // 📕 any career task (one per action, even if it fires two quest types)
   nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); coopEv(a, type, n); tgRun(a, 'q.' + type);
   const evs = Q.progress(a, type, n); ledSweep(a, '📜 รางวัลเควสต์');
   for (const e of evs) {
-    send(a, { t: 'quest', ...e });
+    if (catchInfo) catchInfo.quests.push(e);
+    else send(a, { t: 'quest', ...e });
     if (e.kind === 'all') feed(`📜 ${a.name} ทำเควสต์ประจำวันครบทั้ง 3 ข้อ! (ติดต่อกัน ${e.streak} วัน)`);
     if (e.kind === 'wall') { feed(`🗓️ ${a.name} ทำเควสต์รายสัปดาห์ครบทั้งหมด!`); stat(a, 'weekAll'); }
   }
@@ -5509,7 +5515,7 @@ function act(a, m) {
       const id = NBM.firstFish(a) ? NBM.pickFirst(D.FISH[c.pool] || D.FISH.lake, D.ITEMS) : legendRoll(a, c) || rollFish(a, c.pool) || (NBM.easyFish(a) ? (D.FISH[c.pool] || D.FISH.lake).filter(([i]) => i).sort((x, y) => y[1] - x[1])[0]?.[0] : null), it = id ? D.ITEMS[id] : null, rar = it ? it.rar || 1 : 0, r = rodOf(a) || D.RODS.bamboo;
       if (NBM.firstFish(a)) NBM.mark(a, 'hook', now());
       c.state = 'fight'; c.fish = id; c.t0 = now(); c.fight = FISHF.fight(r, fishLv(a), rar, it?.base || 0, !!NBM.easyFish(a), rint(1, 1e9), GR.bonus(GR.best(a, 'reel'))); c.min = c.fight.min;
-      markMe(a); return send(a, { t: 'hooked', fight: c.fight });
+      markMe(a); return send(a, { t: 'hooked', fight: { ...c.fight, guide: !!NBM.firstFish(a) } });
     }
     case 'pier.land': {                     // the fish was played out and lifted at the right moment
       const c = a.cast; if (!c || c.state !== 'fight') return;
@@ -6890,13 +6896,17 @@ function giveCatch(a, id) {
   if (id && EER.fishVoice(hourNow(), Math.random())) { markMe(a); return toast(a, EER.TXT.fishVoice, '🎣', false); }   // 🌙
   if (id && a.nb && !a.nb.ev?.fish1) NBM.mark(a, 'fish1', now());
   if (NBM.firstFish(a) && id) { a.nb.f1 = 1; send(a, { t: 'nbfish', id }); }   // 🎉 the phone celebrates the first fish
+  // Keep rewards local to this catch. Nothing is stored on the account.
+  const info = { achievements: [], quests: [], bonuses: [] };
+  const bonus = (msg, icon) => id ? info.bonuses.push({ msg, icon }) : toast(a, msg, icon);
+  const fishStat = (key, n, absolute) => stat(a, key, n, absolute, info);
   const before = fishLv(a);
   a.xp.fisher = (a.xp.fisher || 0) + 1;
   if (fishLv(a) > before) {
-    toast(a, `เลเวลตกปลาเพิ่มเป็น Lv.${fishLv(a)}!${fishLv(a) >= D.FISHING.maxLv ? '' : ` (เลเวลสูงสุด ${D.FISHING.maxLv} ได้ชุดนักตกปลา)`}`, '🎣');
+    bonus(`เลเวลตกปลาเพิ่มเป็น Lv.${fishLv(a)}!${fishLv(a) >= D.FISHING.maxLv ? '' : ` (เลเวลสูงสุด ${D.FISHING.maxLv} ได้ชุดนักตกปลา)`}`, '🎣');
     if (fishLv(a) >= D.FISHING.maxLv && !(a.outfits || []).includes('fisher')) {
       a.outfits = [...(a.outfits || []), 'fisher']; joy(a, 15);
-      toast(a, 'ตกปลาถึงเลเวลสูงสุด! ได้รับรางวัล 🎽 ชุดนักตกปลา ใส่ได้ที่ ⚙️ ตั้งค่า → ชุด', '🏆');
+      bonus('ตกปลาถึงเลเวลสูงสุด! ได้รับรางวัล 🎽 ชุดนักตกปลา ใส่ได้ที่ ⚙️ ตั้งค่า → ชุด', '🏆');
       feed(`🎣 ${a.name} เป็นนักตกปลาระดับสูงสุด ได้รับชุดนักตกปลา!`);
     }
   }
@@ -6907,16 +6917,16 @@ function giveCatch(a, id) {
   Q.ensure(a);
   const dailyFish = a.quests.fishing;
   const showDaily = dailyFish && !dailyFish.done;
-  quest(a, 'fish'); stat(a, 'fish');
-  { const pk = GR.fishDrop(a); if (pk) toast(a, `ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} จากการตกปลา`, '🔩'); }
-  if (id === 'shark') stat(a, 'shark'); if (id === 'chest') stat(a, 'chest'); if (id === 'goldenfish') stat(a, 'goldenfish');
+  quest(a, 'fish', 1, info); fishStat('fish');
+  { const pk = GR.fishDrop(a); if (pk) bonus(`ได้ ${D.ITEMS[pk].icon}${D.ITEMS[pk].name} จากการตกปลา`, '🔩'); }
+  if (id === 'shark') fishStat('shark'); if (id === 'chest') fishStat('chest'); if (id === 'goldenfish') fishStat('goldenfish');
   const it = D.ITEMS[id], rar = it.rar || 1, rn = D.FISH_RARITY[rar] || '';
   if (rar === 1 && (it.base || 0) <= 40) { a._fishBad = (a._fishBad || 0) + 1; if (a._fishBad >= 5) { a._fishBad = 0; funEgg(a, 'fish_unlucky'); } } else a._fishBad = 0;
   { const h = hourNow(), atLake = a.cast?.pool === 'lake' || (areaId(a) === 'town' && ST.lk_float && dist(a, ST.lk_float) < 18); if (atLake && (h >= 19 || h < 4) && !EG.storeOf(a).lake_watch && Math.random() < 0.12) funEgg(a, 'lake_watch'); }
-  if (rar >= 4) stat(a, 'epicfish');
+  if (rar >= 4) fishStat('epicfish');
   a.fishdex = a.fishdex || {}; const first = !a.fishdex[id]; a.fishdex[id] = (a.fishdex[id] || 0) + 1;
-  stat(a, 'fishdex', Object.keys(a.fishdex).filter(k => D.ITEMS[k]?.rar).length, true);
-  if (it.legend) { eggOf(a).ld = dayKey(); stat(a, 'legendfish'); feed(`🎉 ${a.name} พบปลาในตำนาน! ${it.icon} ${it.name}`); send(a, { t: 'egg', k: 'legend' }); }
+  fishStat('fishdex', Object.keys(a.fishdex).filter(k => D.ITEMS[k]?.rar).length, true);
+  if (it.legend) { eggOf(a).ld = dayKey(); fishStat('legendfish'); feed(`🎉 ${a.name} พบปลาในตำนาน! ${it.icon} ${it.name}`); send(a, { t: 'egg', k: 'legend' }); }
   else if (rar >= 4 || it.base >= 1000) feed(`${it.icon} ${a.name} ตกได้ ${it.name} [${rn}]!!`);
   if (rar >= 4 || it.legend) for (const o of friendsOf(a)) lbNote(o, '🎣', `${a.name} เพื่อนของคุณตกได้ ${it.icon}${it.name} [${rn}]!`);
 
@@ -6927,8 +6937,7 @@ function giveCatch(a, id) {
   const fcNote = fcCatch(a, id, kg) + (bait ? ` · 🪱 เหลือเหยื่อ ${a.inv.fcbait || 0}` : '');
   const tr = townRec(a, id, kg);
   send(a, { t: 'catch', item: id, first, kg, pb: pb && rec > 0 ? 1 : 0,
-    daily: showDaily ? a.quests.fishing : undefined });
-  return toast(a, `ได้ ${it.icon}${it.name} ${kgTxt(kg)} [${rn}] (~${money(it.base)})${first ? ' · ชนิดใหม่! 📖' : pb && rec ? ' · 🏅 สถิติใหม่!' : ''}${tr}${fcNote}`, it.icon);
+    ...info, note: tr + fcNote, daily: showDaily ? a.quests.fishing : undefined });
 }
 function moodTick(a, t, indoors) {
   // happiness drifts down; good things push it up, hardship pushes it down
@@ -9817,7 +9826,7 @@ function tick() {
     }
     if (a.cast) {
       if (a.cast.state === 'wait' && t >= a.cast.bite) { a.cast.state = 'bite'; if (NBM.firstFish(a)) NBM.mark(a, 'bite', t); a.cast.expire = t + a.cast.win + 300; send(a, { t: 'bite', win: a.cast.win }); markMe(a); }
-      else if (a.cast.state === 'bite' && t > a.cast.expire && NBM.firstFish(a)) { a.cast.expire = t + a.cast.win; toast(a, 'ทุ่นจมอยู่! กดปุ่มใหญ่เลย', '🎣'); }   // 🌱 the first fish waits
+      else if (a.cast.state === 'bite' && t > a.cast.expire && NBM.firstFish(a)) { a.cast.expire = t + a.cast.win; }   // 🌱 the first fish waits
       else if (a.cast.state === 'bite' && t > a.cast.expire) { a.cast = null; markMe(a); toast(a, 'ตวัดไม่ทัน ปลาฉกเหยื่อแล้วหนีไป', '💨', false); }
       else if (a.cast.state === 'fight' && t > a.cast.t0 + 150000) { a.cast = null; markMe(a); }
     }
