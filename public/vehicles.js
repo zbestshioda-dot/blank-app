@@ -374,7 +374,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   const fr0 = fem && !slF ? femOutfitFrame(sheet, WF, lk) : charFrame(outfit + WF, lk);
   const nw = !!CH_ATLAS.nwS?.has(outfit ? outfit.slice(0, -1) : '_base');   // the new body: own grey hair layer, own skin and face
   const fr1 = !fem && !nw && outfit && outfit !== 'f:' ? hairFix(fr0, outfit, WF, p.g, lk) : fr0;   // outfit sheets with the hair painted in: dye it
-  const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' ? skinFix(fr1, lk.skin, nw, outfit + WF) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
+  const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' && !(nw && chSrc(outfit + WF)?.img?.width >= CH_ATLAS.w * 7) ? skinFix(fr1, lk.skin, nw, outfit + WF) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
   const frx = view === 'front' && EXPR && !sitF && !slF && !nw ? faceFrame(fr, exprOf(p)) : fr;   // 😊 the face's expression (front view only)
   const snap = g === ctx ? v => Math.round(v * DPR) / DPR : v => v;   // whole device pixels: no half-pixel blur or shimmer while walking
   g.save(); g.translate(snap(fx), snap(fy)); if (view === 'side' && !faceLeft) g.scale(-1, 1);

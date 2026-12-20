@@ -27,11 +27,16 @@ const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7c
 const lookColor = (cat, id) => typeof id === 'string' && id[0] === '#' ? id : G?.looks?.[cat]?.[id]?.color || STARTER_COLORS[cat][id] || STARTER_COLORS[cat][Object.keys(STARTER_COLORS[cat])[0]];
 // one tinted frame, cached per (frame, colours)
 function charFrame(frame, lk) {
-  const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}`; let c = chGet(key); if (c) return c;
+  const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}|${lk.skin || ''}`; let c = chGet(key); if (c) return c;
   const { w, h } = CH_ATLAS, real = chSrc(frame), S = real || chSrc(frame.split(':').pop()); if (!S) return null;
   const sy = S.y, src = S.img, bx = 0;
   c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   g.drawImage(src, bx, sy, w, h, 0, 0, w, h);
+  const fa = CH_ATLAS.at[frame] || CH_ATLAS.at[frame.split(':').pop()], fp = fa && CH_ATLAS.fp?.[fa[0]]?.[fa[1]];
+  const sk = fa && CH_ATLAS.nwS?.has(fa[0]) && src.width >= w * 7;   // new body with its skin mask (col 6): skin, blush and hair shadow are done here, in layer order
+  if (sk) skinRamp(g, src, sy, lk.skin);
+  let faceOk = true;
+  if (fp) faceOk = drawFace(g, src, sy, fp, fa[1], lk.face, sk ? lk.skin || 'warm' : null);   // 😊 under the clothes and hair: a fringe falls over the eyes
   const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const t = tmp.getContext('2d');
   [['shirt', 1], ['pants', 2], ['hair', 3]].forEach(([cat, col]) => {
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, w, h);
@@ -40,8 +45,6 @@ function charFrame(frame, lk) {
     t.globalCompositeOperation = 'destination-in'; t.drawImage(src, bx + col * w, sy, w, h, 0, 0, w, h);
     g.drawImage(tmp, 0, 0);
   });
-  const fa = CH_ATLAS.at[frame] || CH_ATLAS.at[frame.split(':').pop()], fp = fa && CH_ATLAS.fp?.[fa[0]]?.[fa[1]];
-  const faceOk = !fp || drawFace(g, src, sy, fp, fa[1], lk.face);   // 😊 new body: the face the player picked (not painted into the sheets)
   if (real && faceOk) chPut(key, c);   // (a stand-in while the outfit sheet loads is not kept; chSrc makes a new object each call, so compare by 'was it found')
   return c;
 }
@@ -50,14 +53,40 @@ function charFrame(frame, lk) {
 const FACE_IMG = {}, FACE_N = 25, FACE_CELL = [[52, 48], [41, 39]], FACE_FIT = [[0.25, 3.5, 1.0, 1.15], [-3.662, 6.028, 0.928, 0.928]];   // (public/assets/newchar/fit.json face front/side)
 function faceImg(v) { let e = FACE_IMG[v]; if (!e) { e = FACE_IMG[v] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; }; e.im.src = `assets/newchar/faces_${v}.webp?v=${CH_V}`; } return e.ok ? e.im : null; }
 const faceIdx = id => { const n = parseInt(String(id || '').replace(/\D/g, ''), 10); return n >= 0 && n < FACE_N ? n : 0; };
-function drawFace(g, src, sy, fp, row, id) {
+// 🎨 skin tones on the new body: the skin mask (col 6) says how much of each pixel is skin; its light → a 3-step warm ramp (shadow, mid, light)
+const SKIN_RAMP = { fair: [[205, 140, 120], [247, 205, 176], [255, 230, 210]], light: [[196, 124, 92], [242, 185, 141], [253, 212, 176]], brown: [[122, 62, 40], [185, 112, 63], [216, 150, 100]], dark: [[72, 36, 32], [127, 74, 43], [164, 108, 72]] };
+const BLUSH_COL = { warm: '#f39a8e', fair: '#f4a0a0', light: '#ec8f7c', brown: '#c8604a', dark: '#a8425a' };   // terracotta / berry on dark skin: pink would glow
+function skinRamp(g, src, sy, tone) {
+  const R = SKIN_RAMP[tone]; if (!R) return;
+  const { w, h } = CH_ATLAS, m = document.createElement('canvas'); m.width = w; m.height = h; const mc = m.getContext('2d', { willReadFrequently: true });
+  mc.drawImage(src, 6 * w, sy, w, h, 0, 0, w, h); const md = mc.getImageData(0, 0, w, h).data;
+  const im = g.getImageData(0, 0, w, h), d = im.data, L0 = SKIN_NEW[0] * .3 + SKIN_NEW[1] * .55 + SKIN_NEW[2] * .15;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = md[i + 3] / 255; if (!a || !d[i + 3]) continue;
+    const l = (d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15) / L0, A = l < 1 ? R[0] : R[2], B = R[1], t = l < 1 ? Math.max(0, Math.min(1, (l - .55) / .45)) : Math.max(0, 1 - (l - 1) / .1);
+    for (let c = 0; c < 3; c++) { const v = A[c] + (B[c] - A[c]) * t, n = l < .55 ? v * l / .55 : v; d[i + c] = d[i + c] + (n - d[i + c]) * a; }
+  }
+  g.putImageData(im, 0, 0);
+}
+function drawFace(g, src, sy, fp, row, id, tone) {
   const im = faceImg(row >= 5 ? 'side' : 'front'); if (!im) return false;
   const [x, y, w, h] = fp, W = CH_ATLAS.w, H = CH_ATLAS.h, t = document.createElement('canvas'); t.width = W; t.height = H; const c = t.getContext('2d');
   c.imageSmoothingEnabled = false;
   const [dx, dy, kx, ky] = FACE_FIT[row >= 5 ? 1 : 0], hw = w / kx, hh = h / ky;   // round clip = the head (the face box is a bit bigger): nothing past the chin or forehead
   c.beginPath(); c.ellipse(x + w / 2 - dx * hw / 48, y + h / 2 - dy * hh / 48 + hh * .03, hw * .45, hh * .5, 0, 0, 7); c.clip();
   const [cw, ch] = FACE_CELL[row >= 5 ? 1 : 0];   // 1:1 at whole pixels (cells are made at the face box's size): as crisp as the body
-  c.drawImage(im, faceIdx(id) * cw, 0, cw, ch, Math.round(x + (w - cw) / 2), Math.round(y + (h - ch) / 2), cw, ch);
+  const fx = Math.round(x + (w - cw) / 2), fy = Math.round(y + (h - ch) / 2), fi = faceIdx(id) * cw;
+  if (tone && im.height >= ch * 2) {   // layer order: blush (row 2, tinted, see-through) → hair shadow → eyes, brows, mouth
+    const b = document.createElement('canvas'); b.width = cw; b.height = ch; const bc = b.getContext('2d');
+    bc.drawImage(im, fi, ch, cw, ch, 0, 0, cw, ch); bc.globalCompositeOperation = 'source-in'; bc.fillStyle = BLUSH_COL[tone] || BLUSH_COL.warm; bc.fillRect(0, 0, cw, ch);
+    c.globalAlpha = .35; c.drawImage(b, fx, fy); c.globalAlpha = 1;
+    const s = document.createElement('canvas'); s.width = W; s.height = H; const sc = s.getContext('2d');   // hair shadow: the hair moved down a little, dark purple, only on skin, never on the hair itself
+    sc.drawImage(src, 3 * W, sy, W, H, 0, 2, W, H); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#3c2440'; sc.fillRect(0, 0, W, H);
+    sc.globalCompositeOperation = 'destination-in'; sc.drawImage(src, 6 * W, sy, W, H, 0, 0, W, H);
+    sc.globalCompositeOperation = 'destination-out'; sc.drawImage(src, 3 * W, sy, W, H, 0, 0, W, H);
+    c.globalAlpha = .2; c.drawImage(s, 0, 0); c.globalAlpha = 1;
+  }
+  c.drawImage(im, fi, 0, cw, ch, fx, fy, cw, ch);
   c.globalCompositeOperation = 'destination-out'; c.drawImage(src, 5 * W, sy, W, H, 0, 0, W, H);
   g.drawImage(t, 0, 0); return true;
 }

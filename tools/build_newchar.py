@@ -57,7 +57,7 @@ def frame(oim, ofg, i, view, style, flag, plain=False):
   sc = S; x0, y0, x1, y1 = box; sw, sh = round((x1 - x0) * sc), round((y1 - y0) * sc)
   def rs(arr, mode):
     return np.array(Image.fromarray(arr).crop(box).resize((sw, sh), mode))
-  bsk = rs((L['bskin'] * 255).astype(np.uint8), Image.BILINEAR) > 90 if L.get('bskin') is not None else None
+  skv = rs((L['bskin'] * 255).astype(np.uint8), Image.BILINEAR) if L.get('bskin') is not None else None; bsk = skv > 90 if skv is not None else None
   img = rs(full, Image.LANCZOS); hm = rs((hair * 255).astype(np.uint8), Image.BILINEAR).astype(float) / 255; fcm = rs((face * 255).astype(np.uint8), Image.BILINEAR) > 60
   ring = np.zeros(img.shape[:2], bool)
   if OUTLINE:   # thicker outline (user 20 Dec): one dark pixel round the whole figure, softly at the corners
@@ -65,11 +65,13 @@ def frame(oim, ofg, i, view, style, flag, plain=False):
     img = img.copy(); img[ring, :3] = (38, 28, 34); img[ring, 3] = np.where(cross[ring], 255, 150)
   ox = round(FEET[0] - (L['cx'] - x0) * sc); oy = round(FEET[1] - sh + .4)
   global BOX, BSZ, OXY; BOX, BSZ, OXY = box, (sw, sh), (ox, oy)
-  cell = np.zeros((HH, W * 6, 4), np.uint8)
+  cell = np.zeros((HH, W * 7, 4), np.uint8)
   def put(col, arr):
     ys, xs = max(0, -oy), max(0, -ox); ye, xe = min(sh, HH - oy), min(sw, W - ox)
     cell[oy + ys:oy + ye, col * W + ox + xs:col * W + ox + xe] = arr[ys:ye, xs:xe]
   put(0, img)
+  if skv is not None:   # col 6 = skin: how much of each pixel is bare skin (soft at the edges); the game recolours skin tones from it
+    sm = np.zeros(img.shape, np.uint8); sm[..., :3] = 255; sm[..., 3] = np.where(img[..., 3] > 0, skv, 0) * (~ring); put(6, sm)
   lum = img[..., 0] * .3 + img[..., 1] * .59 + img[..., 2] * .11; hv = hm > .05
   if hv.any():   # grey hair layer: brightness kept, scaled to the old layers' level (mean ~195) so the tints match
     k = 195 / max(1, lum[hv & (hm > .5)].mean() if (hv & (hm > .5)).any() else lum[hv].mean()); g = np.clip(lum * k, 0, 255).astype(np.uint8)

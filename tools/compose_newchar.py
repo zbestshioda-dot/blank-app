@@ -47,7 +47,13 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
     lb, n = nd.label(hat); hat = np.isin(lb, [v for v in np.unique(lb[:y0 + (y1 - y0) // 3]) if v]); hat = nd.binary_fill_holes(nd.binary_dilation(hat, iterations=3)) & m
     hat[y1:] = False; first = np.argmax(hat, 0); raw &= hat.any(0); last = np.maximum(hat.shape[0] - 1 - np.argmax(hat[::-1], 0), np.where(raw.any(0), raw.shape[0] - 1 - np.argmax(raw[::-1], 0), 0)); yy = np.arange(hat.shape[0])[:, None]
     hat = (yy >= first) & (yy <= last) & hat.any(0) & m   # solid down each column (pale bits of the hat look like skin)
-    a = np.array(img); hl = a.copy(); hl[..., 3][~hat] = 0; ys, xs = np.where(hat)
+    oo = oim[s2].astype(float); omx = oo.max(-1); omn = oo.min(-1); osat = (omx - omn) / np.maximum(omx, 1); ohu = 60 * (oo[..., 1] - oo[..., 2]) / np.maximum(omx - omn, 1)
+    sk_ = (oo[..., 0] == omx) & (omx > 175) & (osat > .12) & (osat < .5) & (ohu > -5) & (ohu < 34)   # the outfit's own forehead skin under the brim (it rose with the hat: a skin strip between brim and fringe)
+    strip = np.zeros_like(hat)
+    for c in np.where(hat.any(0))[0]:
+      ys_ = np.where(hat[:, c])[0]; y_ = ys_.max()
+      while y_ >= ys_.min() and sk_[y_, c]: strip[y_, c] = True; y_ -= 1
+    a = np.array(img); hl = a.copy(); hl[..., 3][~(hat & ~strip)] = 0; ys, xs = np.where(hat & ~strip)
     a[..., :3][hat] = body[hat].astype(np.uint8); a[..., 3][hat] = np.where(bfg[hat], 255, 0); img = Image.fromarray(a, 'RGBA')
     bx, by = (xs.min() + xs.max()) / 2, ys.max(); hx0, hx1 = xs.min(), xs.max(); L = round((y1 - y0) * HAT_UP)
     def place(sx=1.0, ax=None):   # hat scaled HAT_SCALE (x also by sx about ax) round its bottom, lifted L

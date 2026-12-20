@@ -50,7 +50,22 @@ for s in range(3):
       k = (hs[0].stop - hs[0].start) / 229
       cells[view].append(cut(im[y0:y1, x0:x1], fg[y0:y1, x0:x1], view, k))
 for view, cs in cells.items():
-  cw, ch = SIZE[view]; sh = Image.new('RGBA', (cw * len(cs), ch))
-  for i, c in enumerate(cs): sh.paste(c, (i * cw, 0))
+  cw, ch = SIZE[view]; sh = Image.new('RGBA', (cw * len(cs), ch * 2))   # row 2 = blush only (white + alpha): the game tints it per skin tone, see-through
+  for i, c in enumerate(cs):
+    a = np.array(c).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; mx = a[..., :3].max(-1); mn = a[..., :3].min(-1)
+    sat = (mx - mn) / np.maximum(mx, 1); hu = np.where(mx == mn, 0, 60 * (g - b) / np.maximum(mx - mn, 1))
+    yy, xx = np.mgrid[:ch, :cw]; side = (xx < cw * .4) | (xx > cw * .6) if view == 'front' else (xx < cw * .5)
+    pk = (a[..., 3] > 0) & (r == mx) & (a[..., :3].mean(-1) > 115) & (sat > .1) & (sat < .62) & (hu < 30) & (hu > -40)   # light pinks / skin-ish
+    bp = (a[..., 3] > 0) & (r == mx) & (a[..., :3].mean(-1) > 90) & (sat > .15) & (hu < 22) & (hu > -55)   # pinks incl. hot pink
+    bl = bp & side & (yy > ch * .56) & (yy < ch * .86)   # cheeks = blush
+    mo = (pk | bp) & ~side & (yy > ch * .62) if view == 'front' else (pk | bp) & (yy > ch * .7) & (xx < cw * .6) & ~bl   # the mouth stays
+    bl = nd.binary_dilation(bl, iterations=1) & ((a[..., 3] == 0) | pk | bp) & side & (yy > ch * .5) & (yy < ch * .9)
+    f = a.copy(); f[..., 3][(pk & ~mo) | bl] = 0   # (other light pinks = old skin stuck to the eyes/brows: gone)
+    sh.paste(Image.fromarray(f.astype(np.uint8), 'RGBA'), (i * cw, 0))
+    ov = np.zeros((ch, cw), bool)   # one neat oval per cheek, centred where the art had its blush
+    for half in ((xx < cw * .5), (xx >= cw * .5)):
+      ys_, xs_ = np.where(bl & half)
+      if len(ys_) >= 3: ov |= ((xx - xs_.mean()) / (cw * .085)) ** 2 + ((yy - ys_.mean()) / (ch * .055)) ** 2 <= 1
+    w_ = np.zeros_like(a); w_[..., :3] = 255; w_[..., 3] = np.where(ov, 255, 0); sh.paste(Image.fromarray(w_.astype(np.uint8), 'RGBA'), (i * cw, ch))
   sh.save(f'{OUT}/faces_{view}.webp', lossless=True)
 print('ok', len(cells['front']))
