@@ -433,7 +433,7 @@ function pierCanvas(R) {
       if (!top) { g.translate(0, H); g.scale(1, -1); }
       let wy = R.h; for (let r = 0; r < R.h; r++) { const yy = top ? R.y0 + r : R.y0 + R.h - 1 - r; if (tileAt(R.x0 - 1, yy) === 'w' || tileAt(R.x0 + R.w, yy) === 'w') { wy = r; break; } }
       const y0 = wy * U, hEnd = M.end[3] * sc;
-      shade(U * .18, y0, W + U * .12, H - y0 + U * .55);
+      shade(U * .18, Math.max(y0, U * 1.1), W + U * .12, H - Math.max(y0, U * 1.1) + U * .55);   // no shadow on the head (it rests on the land)
       for (let y = y0 + U * .35; y < H - U * .9; y += U * 1.5) { pile(U * .06, y, U * .85); pile(W - U * .06, y, U * .85); }   // piles along both sides
       const yEnd = H - hEnd * .8;   // the far end's deck stops at the last plank tile, its legs stand in the water below
       g.globalAlpha = .8; for (const fx of [.16, .87]) pc('ripple', W * fx - U * .45, yEnd + hEnd * .9, U * .9, U * .46); g.globalAlpha = 1;
@@ -461,7 +461,9 @@ function pierRects() {   // every pier on this map (a short list), found once
 function pierTile(tx, ty, px, py, tm) {
   if (!PIER_M || !PIER_IMG.naturalWidth) return false;
   const R = pierRect(tx, ty), c = pierCanvas(R); if (!c) return false;
-  const v = R.h >= R.w, un = v ? tileAt(R.x0 - 1, ty) : tileAt(tx, R.y0 - 1);   // under the pier: what lies beside it (water or the shore)
+  const v = R.h >= R.w, land = v && tileAt(R.x0, R.y0 - 1) !== 'w' ? tileAt(tx, R.y0 - 1) : v && tileAt(R.x0, R.y0 + R.h) !== 'w' ? tileAt(tx, R.y0 + R.h) : '';
+  const head = v && land && (ty === R.y0 && tileAt(R.x0, R.y0 - 1) !== 'w' || ty === R.y0 + R.h - 1 && tileAt(R.x0, R.y0 + R.h) !== 'w');
+  let un = head ? land : v ? tileAt(R.x0 - 1, ty) : tileAt(tx, R.y0 - 1);   // under the pier: the land it starts from at the head, else what lies beside it (water or the shore)
   drawTile(un === 'p' || !un ? 'w' : un, tx, ty, px, py, tm);
   const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0 + 1) * PU, (ty - R.y0 + 1) * PU, PU, PU, px, py, S, S); return true;
 }
