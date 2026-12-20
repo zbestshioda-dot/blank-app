@@ -92,6 +92,7 @@ const busNear = () => { const m = P.get(myId); return !!(BUS?.on && m && Date.no
 const projNear = () => { const m = P.get(myId); if (!m || !PROJ?.done?.length || areaOf(m.x, m.y)?.id !== 'town') return null;
   return PROJ.done.find(d => { const L = G.projPlace?.[d.id]; return L && d.id !== 'bridge13' && Math.abs(m.x - L.cx) < L.w / 2 + .8 && m.y > L.by - 3.2 && m.y < L.by + 1.6; }) || null; };
 function onAction() {
+  if ($('.nbFishPop')) return;
   if (!nbGlowDone && near && (near.id === 'water' || STAFF_AT[near.id])) { nbGlowDone = true; $('#actBtn').classList.remove('nbGlow'); }
   if (dlgQ && !$('#dlg')?.classList.contains('hidden')) { dlgTap(); return; }   // 🐞 bug report 18 Dec: E/Space in a talk restarted it (a townsperson nearby won before this check) → it 'bounced'
   if (driving() || swimming()) return send({ t: 'rideoff' });
@@ -162,7 +163,12 @@ function onAction() {
   if (near.type === 'kitchen' && me.cook) { if (t < actCd) return; actCd = t + 400; return doAct(near.id, 'serve'); }   // the server decides (the client copy can lag right after picking up the plate)
   if (heldHead && heldTool && /^(pier|gym|trash|rbarn|kpantry|kboard|kpan|kpot|kgrill|kplate|kitchen|wbell|siamsi)$/.test(near.type)) return toast('วางของบนหัวก่อน (กระเป๋า → 🙌 เก็บ)', '🙌', false);   // 🙌 both hands up: no hand jobs
   if (near.type === 'pier') {                                         // fishing is all on the big button: cast, strike, (hold to reel), lift
-    if (!me.cast) { if (t < actCd) return; actCd = t + 900; if (!faAhead()) { FX.play('fail'); return toast('หันหน้าไปทางน้ำก่อนถึงจะเหวี่ยงเบ็ดได้ (กดเดินเข้าหาน้ำ)', '🎣'); } return doAct(near.id, 'cast'); }   // 🧭 facing dry land: no cast
+    if (!me.cast) {
+      if (t < actCd) return;
+      if (!faceFishingWater()) return toast(window.LT_LANG === 'en' ? 'Move closer to the water' : 'เดินเข้าใกล้น้ำอีกนิด', '🎣');
+      actCd = t + 900;
+      return doAct(near.id, 'cast');
+    }
     if (me.cast.state === 'fight') return fightPress();
     return strike();
   }

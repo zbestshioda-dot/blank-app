@@ -21,7 +21,7 @@ try { JSON.parse(localStorage.getItem('lt_obspot') || '[]').forEach(k => OBX.see
 const obSeen = id => { OBX.seen.add(id); try { localStorage.setItem('lt_obspot', JSON.stringify([...OBX.seen])); } catch { } };
 function obNear(st, r) { const s = STN(st), m = P.get(myId); return !!s && !!m && Math.hypot(m.x - s.x, m.y - s.y) <= (s.r || 1.3) + r; }
 const obVis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== 'hidden'; };
-const obBusy = () => !!(panel || dlgQ || $('#reqs .req, #reqTop .req') || $('.hatchPop') || !$('#mapView')?.classList.contains('hidden') || !$('#tut')?.classList.contains('hidden'));
+const obBusy = () => !!(me?.cast || panel || dlgQ || $('#reqs .req, #reqTop .req') || $('.hatchPop') || !$('#mapView')?.classList.contains('hidden') || !$('#tut')?.classList.contains('hidden'));
 function obEl(id, tag = 'div') { let e = document.getElementById(id); if (!e) { e = document.createElement(tag); e.id = id; document.body.appendChild(e); } return e; }
 function obTick() {
   const on = !!(me && G && obOn()), L = on ? obLvl() : 3;
@@ -57,6 +57,9 @@ function obSpot(sp) {
 // only the lit button (and ข้าม) can be pressed while a spotlight is up; pressing it moves on
 addEventListener('pointerdown', e => {
   const sp = OBX.spot; if (!sp) return;
+  // The first quest hint must not block fishing at the starting lake.
+  if (e.target.closest?.('.nbFishPop')) return;
+  if (e.target.closest?.('#actBtn') && (me?.cast || (sp.id === 'track' && near?.id === 'water'))) return;
   const el = $(sp.sel);
   if (el && el.contains(e.target)) { obSeen(sp.id + ':' + me.ob.s); setTimeout(() => obSpot(null), 0); return; }
   if (e.target.closest?.('#obSkip,#reqs,#reqTop')) return;

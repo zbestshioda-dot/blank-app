@@ -165,6 +165,7 @@ function frame(t) {
   else if (!near && !me.cast && onBike()) { ab.classList.remove('idle', 'closed'); actIco('🔥'); ACT_LBL.v = 'สับโดด'; }   // on a bike with nothing around: pop a wheelie
   for (const k of ['idle', 'closed']) if (abEl.classList.contains(k) !== !!abC[k]) abEl.classList.toggle(k, !!abC[k]);
   paintFishCue();
+  if (phoneNotices.size && !me?.cast) drainPhoneNotices();
   if (panel?.st && !panel.ph && (!near || near.id !== panel.st)) closePanel();
   if (panel?.kind === 'player' && !P.get(panel.pid)) closePanel();
   draw(t);

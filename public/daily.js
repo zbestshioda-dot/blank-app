@@ -1854,18 +1854,38 @@ function fishCompPanel() {
     <div class="sub">🪱 มีเหยื่อแข่ง ${me.inv?.fcbait || 0} ชิ้น · ใช้อัตโนมัติตอนแข่ง ปลาที่ตกได้หนักขึ้น 20–50%</div>
     ${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}`;
 }
-function catchPop(id, first, kg, pb, daily) {
-  const it = G.items[id]; if (!it?.spr) return;
-  document.querySelector('.catchPop')?.remove();
-  const d = document.createElement('div'); d.className = `catchPop r${it.rar}`;
-  d.innerHTML = `<canvas class="fspr" data-spr="${it.spr}" width="110" height="72"></canvas><b>${esc(it.name)}</b>${kg ? `<i class="cKg">⚖️ ${kg.toFixed(2)} กก.${pb ? ' · 🏅 สถิติใหม่!' : ''}</i>` : ''}${rarTag(id)}${first ? '<small>📖 ชนิดใหม่! บันทึกลงสมุดภาพปลาแล้ว</small>' : `<small>~${money(it.base)}</small>`}`;
-  if (daily) {
-    const line = document.createElement('small');
-    const label = window.LT_LANG === 'en' ? 'Daily' : 'รายวัน';
-    line.textContent = `🎣 ${label} ${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`;
-    d.appendChild(line);
+function catchPop({ item: id, first, kg, pb, daily, achievements = [], quests = [], bonuses = [], note }) {
+  const it = G.items[id]; if (!it) return;
+  $('.catchPop')?.remove();
+  const modal = $('.nbFishPop .nbCatchNotes'), en = window.LT_LANG === 'en';
+  const d = document.createElement('div');
+  d.className = modal ? 'catchDetails' : `catchPop r${it.rar}`;
+  d.setAttribute('role', 'status');
+  if (!modal) d.innerHTML = `${itemIco(id, 96, 64)}<b>${esc(it.name)}</b>`;
+  const line = text => {
+    const el = document.createElement('small'); el.textContent = text; d.appendChild(el);
+  };
+  d.insertAdjacentHTML('beforeend', rarTag(id));
+  line(`${kg ? kg.toFixed(2) + (en ? ' kg' : ' กก.') + ' · ' : ''}~${money(it.base)}`);
+  if (first) line(en ? '📖 Added to fish collection' : '📖 บันทึกปลาชนิดใหม่แล้ว');
+  if (pb) line(en ? '🏅 Personal best!' : '🏅 สถิติใหม่!');
+  if (note) line(tr(note.replace(/^ · /, '')));
+  if (daily) line(`🎣 ${en ? 'Daily' : 'รายวัน'} ${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`);
+  for (const q of quests) {
+    if (daily?.done && q.kind === 'done' && q.type === 'fish') continue;
+    const label = q.text || (q.kind === 'wall' ? (en ? 'Weekly bonus' : 'โบนัสรายสัปดาห์') : (en ? 'Daily bonus' : 'โบนัสรายวัน'));
+    line(`✅ ${tr(label)} +${money(q.reward)}${q.gems ? ' +💎' + q.gems : ''}${q.streak ? ' 🔥 ' + q.streak : ''}`);
   }
-  document.body.appendChild(d); bindSpr(d); setTimeout(() => d.classList.add('out'), 2600); setTimeout(() => d.remove(), 3200);
+  for (const key of achievements) {
+    const ac = G.ach?.find(x => x.id === key);
+    if (ac) line(`🏅 ${tr(ac.title)} · ${ac.nt ? (en ? 'Claim in Achievements' : 'รับที่หน้าความสำเร็จ') + ' 💎' + ac.g : (en ? 'New title' : 'ฉายาใหม่')}`);
+  }
+  for (const b of bonuses) line(b.icon + ' ' + tr(b.msg));
+  if (modal) { modal.before(d); return; }
+  if (achievements.length || quests.length) FX.play('levelup');
+  document.body.appendChild(d); bindSpr(d);
+  const ms = Math.min(8500, Math.max(3200, d.childElementCount * 670));
+  setTimeout(() => d.classList.add('out'), ms); setTimeout(() => d.remove(), ms + 600);
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs

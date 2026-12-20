@@ -89,9 +89,13 @@ function nbFirstFish(id) {
   const d = document.createElement('div'); d.className = 'hatchPop nbFishPop';
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="firstCatchTitle">
     <small id="firstCatchTitle">🎉 ${en ? 'Your first catch!' : 'ตกได้ตัวแรกแล้ว!'}</small>
-    <b>${it.icon}</b><b>${esc(it.name)}</b>
-    ${sell ? `<strong>${en ? 'Sell one fish at the Fishing Club to get a pet egg.' : 'ขายปลา 1 ตัวที่สมาคมประมงเพื่อรับไข่สัตว์เลี้ยง'}</strong>` : ''}
-    <small>🍾 ${en ? 'A secret letter! Read Chapter 1 in phone chat.' : 'พบจดหมายลับในขวด อ่านบทที่ 1 ในแชทมือถือ'}</small>
+    <div class="nbCatchBody">
+      <div class="nbCatchFish"><b>${it.icon}</b><b>${esc(it.name)}</b></div>
+      <div class="nbCatchNotes">
+        ${sell ? `<strong>${en ? 'Sell one fish at the Fishing Club to get a pet egg.' : 'ขายปลา 1 ตัวที่สมาคมประมงเพื่อรับไข่สัตว์เลี้ยง'}</strong>` : ''}
+        <small>🍾 ${en ? 'A secret letter! Read Chapter 1 in phone chat.' : 'พบจดหมายลับในขวด อ่านบทที่ 1 ในแชทมือถือ'}</small>
+      </div>
+    </div>
     <div class="nbCatchActions">
       ${sell ? `<button class="primary" type="button">${en ? 'Walk to Fishing Club' : 'พาไปสมาคมประมง'}</button>` : ''}
       <button type="button">${en ? 'Keep fishing' : 'ตกปลาต่อ'}</button>
@@ -102,7 +106,9 @@ function nbFirstFish(id) {
     d.remove();
     if (button?.classList.contains('primary') && nbSalePending()) nbTap(2);
   };
-  document.body.appendChild(d); FX.play('levelup');
+  document.body.appendChild(d);
+  d.querySelector('.nbCatchActions button:last-child').focus({ preventScroll: true });
+  FX.play('levelup');
   const q = P.get(myId); if (q) { FX.burst(q.x, q.y - .6, '#ffe27a', 30); FX.sparkle(q.x, q.y - .8, '#fff3c4', 24); }
   try { localStorage.removeItem('lt_chatSeen'); } catch { }
   msHud();

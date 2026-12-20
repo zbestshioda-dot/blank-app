@@ -16,6 +16,22 @@ const TH_KEY = { 'ไ': 'w', 'ฟ': 'a', 'ห': 's', 'ก': 'd', 'ำ': 'e', '�
 const K = e => /^Key[A-Z]$/.test(e.code || '') ? e.code.slice(3).toLowerCase() : e.code === 'Space' ? ' ' : TH_KEY[e.key] || e.key || '';
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) { if (K(e) === 'Escape') e.target.blur(); return; }
+  const catchDialog = $('.nbFishPop');
+  if (catchDialog) {
+    if (K(e) === 'Escape') catchDialog.remove();
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.key)) {
+      const body = catchDialog.querySelector('.nbCatchBody');
+      const step = e.key.startsWith('Page') ? body.clientHeight * .85 : 36;
+      body.scrollTop += e.key.endsWith('Up') ? -step : step;
+    }
+    if (K(e) === 'Tab') {
+      const buttons = [...catchDialog.querySelectorAll('button')];
+      const index = buttons.indexOf(document.activeElement);
+      buttons[(index + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
+    }
+    if (K(e) !== 'Enter' || !catchDialog.contains(e.target)) e.preventDefault();
+    return;
+  }
   keys[K(e).toLowerCase()] = true;
   if (!G) return;
   if (K(e) === 'e' || K(e) === ' ') { e.preventDefault(); if (FG) { if (!e.repeat) fightPress(); reelHold = true; return; } if (!e.repeat) onAction(); }

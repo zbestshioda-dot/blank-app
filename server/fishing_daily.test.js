@@ -43,19 +43,44 @@ console.log('Daily fishing, rewards, streak, rollover and legacy saves passed');
 // Exercise the actual catch card with a minimal DOM and no timers.
 const source = require('node:fs').readFileSync(__dirname + '/../public/daily.js', 'utf8');
 const card = source.match(/function catchPop\([\s\S]*?\n}/)[0];
+const vm = require('node:vm');
+const cards = [];
+let first = true;
+const actions = { before: card => cards.push(card) };
+const ctx = {
+  G: { items: { bass: { name: 'Bass', base: 50, rar: 2 } }, ach: [{ id: 'fish', title: 'Angler', nt: true, g: 2 }] },
+  window: { LT_LANG: 'en' }, $: sel => sel === '.nbFishPop .nbCatchNotes' && first ? actions : null,
+  document: {
+    createElement: () => ({ lines: [], setAttribute() {}, insertAdjacentHTML() {}, appendChild(el) { this.lines.push(el.textContent); } }),
+    body: { appendChild(card) { cards.push(card); } }
+  },
+  tr: String, esc: String, money: n => n + ' LC', itemIco: () => '', rarTag: () => '',
+  bindSpr() {}, setTimeout() {}, FX: { play() {} }
+};
+vm.runInNewContext(card, ctx);
 function render(lang, daily) {
-  let line = '';
-  const document = {
-    querySelector: () => null, body: { appendChild() {} },
-    createElement: () => ({ appendChild(el) { line = el.textContent; } }),
-  };
-  require('node:vm').runInNewContext(card + '\ncatchPop("fish", false, 1, false, daily)', {
-    daily, document, window: { LT_LANG: lang }, G: { items: { fish: { spr: 'fish' } } },
-    esc() {}, rarTag() {}, money() {}, bindSpr() {}, setTimeout() {},
-  });
-  return line;
+  ctx.window.LT_LANG = lang;
+  ctx.catchPop({ item: 'bass', kg: 1, daily });
+  return cards.pop().lines.find(line => line.startsWith('🎣')) || '';
 }
 assert.equal(render('th', { p: 3, n: 5 }), '🎣 รายวัน 3/5');
 assert.equal(render('en', { p: 5, n: 5, done: true, reward: 130 }), '🎣 Daily 5/5 ✅ +130 LC');
 assert.equal(render('th'), '');
-console.log('Catch card progress, payout and absent daily passed');
+ctx.window.LT_LANG = 'en';
+ctx.catchPop({
+  item: 'bass', kg: 1.25, first: true, daily: { p: 4, n: 4, done: true, reward: 250 },
+  quests: [{ kind: 'done', type: 'fish', reward: 250 }, { kind: 'wall', reward: 500, gems: 20 }],
+  achievements: ['fish'], bonuses: [{ icon: '+', msg: 'Level 2' }]
+});
+assert.equal(cards.length, 1);
+assert.equal(cards[0].className, 'catchDetails');
+const summary = cards[0].lines.join(' ');
+assert.equal(summary.match(/250 LC/g).length, 1);
+assert.match(summary, /1.25 kg.*Daily 4\/4.*500 LC.*20.*Angler.*Claim.*Level 2/);
+first = false;
+ctx.catchPop({ item: 'bass', kg: 1.5, pb: true, note: ' · Town record' });
+assert.equal(cards.length, 2);
+assert.match(cards[1].className, /catchPop/);
+assert.match(cards[1].lines.join(' '), /Personal best.*Town record/);
+assert.doesNotMatch(cards[1].lines.join(' '), /Angler|250 LC/);
+console.log('ok   first catch shares one card, no duplicate daily payout, later records stay separate');

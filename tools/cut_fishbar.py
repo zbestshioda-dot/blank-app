@@ -19,7 +19,7 @@ FULL = {'water', 'gold', 'fM', 'gM', 'hM', 'mM'}   # stretches: keep every pixel
 def piece(k, b):
     x0, y0, x1, y1 = [round(v * K) for v in b]; a = A[y0:y1, x0:x1]
     mx, mn = a.max(2), a.min(2); sat = mx - mn
-    keep = (sat > (38 if k.startswith('fish') else 20)) | (mx < 45)
+    keep = (sat > (38 if k == 'fishG' else 20)) | (mx < 45)
     keep = np.asarray(Image.fromarray((keep * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 127
     ys, xs = np.where(keep.any(1))[0], np.where(keep.any(0))[0]
     if k in FULL:   # a stretch: crop to the rows it fills, full width of the box
