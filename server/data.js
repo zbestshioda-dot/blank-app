@@ -1508,7 +1508,7 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
     put('o_lampball', b.x - .6, y); put('o_lampball', b.x + b.w + .6, y); put('o_flowerbed', b.x + 1, y); put('o_flowerbed', b.x + b.w - 1, y); }
   { const b = BUILDINGS.find(q => q.id === 'bar'); if (b) for (const dx of [-1.6, b.w + 1]) put('o_lantern', b.x + dx, b.y + b.h - .1); }
   // round 7: the whole town dressed up (props only, nothing solid)
-  if (ATLAS.sprites.xb_lighthouse) PROPS.push({ s: 'xb_lighthouse', x: 105.3, y: 60.1, sc: 1.8 });   // the sea pier's end
+  if (ATLAS.sprites.xb_lighthouse) PROPS.push({ s: 'xb_lighthouse', x: 104.9, y: 61.75, sc: 1.8 });   // the sea pier's end
   const at = id => BUILDINGS.find(q => q.id === id);
   const put2 = (sp, x, y) => '.,'.includes(get(Math.floor(x), Math.floor(y - .5)) || '#') && get(Math.floor(x), Math.floor(y - 1.5)) !== '=' && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.1) && !STATIONS.some(q => Math.hypot(q.x - x, q.y - y) < 1.5) && PROPS.push({ s: sp, x, y });   // grass or pavement, still never on a path or a station
   for (const id of ['police', 'fire', 'school', 'bank', 'inn']) { const b = at(id); if (b) { put2('o_potpalm', b.x - .8, b.y + b.h + .9); put2('o_potpalm', b.x + b.w + .8, b.y + b.h + .9); } }   // the civic street

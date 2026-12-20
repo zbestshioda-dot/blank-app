@@ -50,8 +50,33 @@ function stepFight(dt) {
   if (FG.prog <= 0) return fightEnd(false, 'run');
 }
 // 🟩 the green bar next to me (screen pixels, on top of the world)
+// 🎨 the bar's art (tools/cut_fishbar.py): wood frame, water, green box (lit while the fish is in it), catch meter, fish
+const FBI = new Image(); let FBM = null;
+fetch('assets/fishbar.json?v=2').then(r => r.json()).then(m => { FBM = m; FBI.src = 'assets/fishbar.webp?v=2'; }).catch(() => {});
+function fbPc(n, x, y, w, h) { const m = FBM[n]; ctx.drawImage(FBI, m[0], m[1], m[2], m[3], x, y, w, h); }
+function fbSlice(k, x, y, w, h) {   // ends kept in shape, the middle stretched (or tiled for the frame)
+  const L = FBM[k + 'L'], R = FBM[k + 'R'], sc = h / L[3]; let lw = L[2] * sc, rw = R[2] * sc;
+  if (lw + rw > w) { const f = w / (lw + rw); lw *= f; rw *= f; }
+  fbPc(k + 'L', x, y, lw, h); fbPc(k + 'R', x + w - rw, y, rw, h);
+  const M = FBM[k + 'M'], mw = M[2] * (h / M[3]);
+  for (let xx = x + lw - 1; xx < x + w - rw + 1; xx += mw) { const ww = Math.min(mw, x + w - rw + 1 - xx); ctx.drawImage(FBI, M[0], M[1], M[2] * ww / mw, M[3], xx, y, ww, h); }
+}
 function drawFishBar(X, Y) {
   if (!FG) return; const s = P.get(myId); if (!s) return;
+  if (FBM && FBI.naturalWidth) {   // across, over the head (user 20 Dec)
+    const BW = Math.round(TS * 5), BH = Math.round(TS * 1.15), x = Math.round(s.rx * TS + X - BW / 2), y = Math.round(s.ry * TS + Y - TS * 3.1);
+    const ix = x + BH * .36, iw = BW - BH * .72, iy = y + BH * .26, ih = BH * .5;
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    fbSlice('f', x, y, BW, BH);
+    fbPc('water', ix, iy, iw, ih);
+    fbSlice(FG.inBox ? 'h' : 'g', ix + FG.by * iw, iy, Math.max(ih * .6, FG.bar * iw), ih);   // the green box
+    const fh = ih * .72, fw = fh * 1.7, gold = FG.pow > .6;
+    fbPc(gold ? 'fishG' : 'fish', ix + FG.fy * iw - fw / 2, iy + (ih - fh) / 2, fw, fh);   // 🐟
+    const mw = BW * .78, mh = BH * .3, mx = x + (BW - mw) / 2, my = y + BH * .86, p = Math.max(0, Math.min(1, FG.prog));   // the catch meter
+    ctx.fillStyle = '#3a2412'; ctx.fillRect(mx + mh * .3, my + mh * .2, mw - mh * .6, mh * .6); fbSlice('m', mx, my, mw, mh);
+    const gx = mx + mh * .45, gw = mw - mh * .9; fbPc('gold', gx, my + mh * .3, gw * p, mh * .4);
+    ctx.restore(); return;
+  }
   const H = Math.round(TS * 2.3), W = Math.round(TS * .42), side = s.view === 'right' ? -1 : 1;
   const x = Math.round(s.rx * TS + X + side * TS * .85 - (side < 0 ? W : 0)), y = Math.round(s.ry * TS + Y - TS * 2.5);
   ctx.save();
