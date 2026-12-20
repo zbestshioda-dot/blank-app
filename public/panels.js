@@ -197,7 +197,7 @@ function panelFind(body) {
   if (panel.kind === 'folks' && panel.tab === 'story') {
     filters.folks = ['.story-on', en ? 'Active' : 'เล่นต่อ', '.story-locked', en ? 'Locked' : 'ยังล็อก', '.story-wait', en ? 'Tomorrow' : 'พรุ่งนี้', '.story-done', en ? 'Completed' : 'จบแล้ว'];
   }
-  if (panel.kind === 'plantshop' && panel.ptab !== 'indoor') {
+  if (panel.kind === 'plantshop' && !['indoor', 'seed'].includes(panel.ptab)) {
     filters.plantshop = ['.tree', en ? 'Trees' : 'ต้นไม้', '.flower', en ? 'Flowers' : 'ดอกไม้', '.decor', en ? 'Décor' : 'ของตกแต่ง'];
   }
   if (panel.kind === 'kitchen' && !['buy','slice'].includes(panel.kt)) {

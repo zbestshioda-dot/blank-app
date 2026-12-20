@@ -9,4 +9,11 @@ let c = F.plantCost(a, 'carrot', 9, 3); assert.deepStrictEqual([c.free, c.cost],
 F.useFree(a, 'carrot', 3); c = F.plantCost(a, 'carrot', 9, 4); assert.deepStrictEqual([c.free, c.cost], [2, 6]);
 F.useFree(a, 'carrot', 2); assert.strictEqual(F.freeLeft(a).carrot, 0); assert.strictEqual(F.freeLeft(a).strawberry, 5);
 assert.strictEqual(F.plantCost(a, 'rice', 15, 2).free, 0);
+const CR = { carrot: { seed: 9 }, durian: { seed: 200 } };
+assert.strictEqual(F.shopPrice('hoe', CR), 500); assert.strictEqual(F.shopPrice('sd_carrot', CR), 3); assert.strictEqual(F.shopPrice('sd_durian', CR), 67);
+assert.strictEqual(F.shopPrice('sd_toString', CR), 0); assert.strictEqual(F.shopPrice('gold', CR), 0);
+const b = { inv: { sd_carrot: 2 }, fseed: { carrot: 1 } };
+assert.deepStrictEqual(F.plantFrom(b, 'carrot', 5), { free: 1, bag: 2, n: 3, energy: 3 });
+assert.strictEqual(F.plantFrom({ inv: {}, fseed: { rice: 0 } }, 'rice', 4).n, 0);
+console.log('ok   farm: nursery prices, plant from free seeds then the bag');
 console.log('ok   farm: soil cost, dug soil keys, free seeds used before paying');

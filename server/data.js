@@ -1644,8 +1644,8 @@ const ITEMS = {
   sunflower: { name: 'ทานตะวัน', icon: '🌻', kind: 'crop', base: 75 },
   pumpkin: { name: 'ฟักทอง', icon: '🎃', kind: 'crop', base: 140, eat: { hunger: 15 } },
   watermelon: { name: 'แตงโม', icon: '🍉', kind: 'crop', base: 190, eat: { hunger: 12, energy: 3 } },
-  hoe: { name: 'จอบ', icon: '⛏️', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ถือไว้ แล้วกดปุ่มใหญ่บนหญ้าในสวนบ้าน = ขุดเป็นแปลงดิน (⚡5)' },
-  wcan: { name: 'บัวรดน้ำ', icon: '🚿', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ถือไว้ แล้วกดปุ่มใหญ่ข้างแปลงที่ยังไม่ได้รดน้ำ = รดน้ำช่องนั้น (⚡5)' },
+  hoe: { name: 'จอบ', icon: '⛏️', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ซื้อที่ร้านต้นไม้ · ถือไว้ แล้วกดปุ่มใหญ่ = ขุดหญ้าช่องข้างหน้าเป็นดิน ทีละ 1 ช่อง (⚡5)' },
+  wcan: { name: 'บัวรดน้ำ', icon: '🚿', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ซื้อที่ร้านต้นไม้ · ถือไว้ แล้วกดปุ่มใหญ่ข้างช่องที่ยังไม่ได้รดน้ำ = รดน้ำทีละ 1 ช่อง (⚡5)' },
   carrot: { name: 'แครอท', icon: '🥕', kind: 'crop', base: 18, eat: { hunger: 5 } },
   // ⚱️ undertaker night finds (lantern on in the cemetery) + what they make
   n_jasmine: { name: 'ดอกมะลิราตรี', icon: '🌼', kind: 'goods', base: 45, desc: 'ดอกไม้หอมที่บานเฉพาะกลางคืนในลานสุสาน' },
@@ -2022,6 +2022,7 @@ const CROPS = {
   carrot: { seed: 9, grow: 150, min: 3, max: 5 },          // 🥕 quick and cheap
   strawberry: { seed: 120, grow: 1080, min: 3, max: 5 },   // 🍓 slow and dear
 };
+for (const id of Object.keys(CROPS)) ITEMS['sd_' + id] = { name: 'เมล็ด' + ITEMS[id].name, icon: '🌱', kind: 'goods', base: 0, nosell: 1, seed: id, desc: 'ซื้อที่ร้านต้นไม้ · 1 เมล็ด ปลูกแปลงดินที่บ้านได้ 1 ช่อง' };   // 🌱 seed packets (the nursery)
 // ops: what each ingredient goes through in the cooking battle before it goes on the plate (chop / fry need you standing
 // at the board or the pan; boil / grill cook by themselves and must be taken off in time or they are ruined)
 const RECIPES = [

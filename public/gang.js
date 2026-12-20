@@ -580,11 +580,10 @@ function renderPanel(p) {
       const pl = (h[10] || {})[k], slow = false;
       if (G.shop.furniture[fbase(k)]?.tile) {
         const bed = soilBedOf(h, k), cr = h[10] || {}, empty = bed.filter(o => !cr[o]).length, ripe = bed.filter(o => cr[o] && cr[o][1] <= Date.now() + clockOff).length, dry = bed.filter(o => cr[o] && cr[o][2] === 0 && cr[o][1] > Date.now() + clockOff).length;
-        const rows = Object.entries(G.crops).map(([id, c]) => { const sd = Math.ceil(c.seed / 3);
-          const fr = me.fseed?.[id] || 0;   // 🎁 free seeds go first
-          return itemRow(id, `<div>${B(fr ? `1 ช่อง 🎁ฟรี` : `1 ช่อง ${money(sd)}`, { t: 'yfarm', k, op: 'plant', crop: id }, '', !!pl)}${B(`ทั้งแปลง ${money(sd * Math.max(0, empty - fr))}${fr ? ` · 🎁ฟรี ${Math.min(fr, empty)}` : ''}`, { t: 'yfarm', k, op: 'plant', crop: id, all: 1 }, 'good', !empty)}</div>`, `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ช่องละ 1-2 หน่วย · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`); }).join('');
+        const rows = Object.entries(G.crops).map(([id, c]) => { const have = (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0);   // 🎁 free seeds + 🌱 packets in the bag
+          return itemRow(id, `<div>${B(`1 ช่อง`, { t: 'yfarm', k, op: 'plant', crop: id }, '', !!pl || !have)}${B(`ทั้งแปลง (${Math.min(have, empty)})`, { t: 'yfarm', k, op: 'plant', crop: id, all: 1 }, 'good', !empty || !have)}</div>`, `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ช่องละ 1-2 หน่วย · มีเมล็ด ${have} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`); }).join('');
         return `<h2>🟫 แปลงดิน ${bed.length} ช่อง</h2><div class="sub">ว่าง ${empty} · กำลังโต ${bed.length - empty - ripe} · สุกแล้ว ${ripe}${pl ? ` · ช่องนี้: ${G.items[pl[0]].icon} <span class="cd" data-t="${pl[1]}"></span>` : ''}</div>
-          ${dry ? B(`💧 รดน้ำทั้งแปลง (${dry} ช่อง · ⚡${Math.max(1, Math.ceil(dry / 4))})`, { t: 'yfarm', k, op: 'water', all: 1 }, 'primary big') : ''}
+          ${dry ? `<div class="sub">💧 ยังไม่ได้รดน้ำ ${dry} ช่อง · ถือ 🚿 บัวรดน้ำ แล้วกดปุ่มใหญ่ข้างช่อง (ทีละ 1 ช่อง)</div>` : ''}
           ${ripe ? B(`🧺 เก็บเกี่ยวทั้งแปลง (${ripe} ช่อง)`, { t: 'yfarm', k, op: 'harvest', all: 1 }, 'primary big') : ''}<div class="sub">💡 ผักที่ไม่ได้รดน้ำโตช้าลงครึ่งหนึ่ง · วาง💦 สปริงเกลอร์ (ร้านเฟอร์นิเจอร์ › สวน) ไว้กลางแปลงแล้วจะรดน้ำรอบตัวให้เองทุกครั้งที่ปลูก · ฝนตกก็รดให้</div><div class="list">${rows}</div>`;
       }
       if (!pl) {
@@ -943,15 +942,23 @@ function renderPanel(p) {
         <div class="looks rshop cmp">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
     }
     case 'plantshop': {
-      const own = !!me.hown, cats = [['garden', '🌳 ต้นไม้ & สวน'], ['indoor', '🪴 ต้นไม้ในบ้าน']];
-      const tab = cats.some(c => c[0] === p.ptab) ? p.ptab : 'garden';
+      const own = !!me.hown, cats = [['garden', '🌳 ต้นไม้ & สวน'], ['indoor', '🪴 ต้นไม้ในบ้าน'], ['seed', '🌱 เมล็ด & เครื่องมือ']];
+      const tab = cats.some(c => c[0] === p.ptab) ? p.ptab : 'garden', tabs = `<div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ptab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
+      if (tab === 'seed') {   // 🌱 seed packets + 🪓🚿 the tools, into the bag
+        const ids = Object.keys(G.items).filter(id => G.items[id].shop).sort((a, b) => (G.items[a].seed ? 1 : 0) - (G.items[b].seed ? 1 : 0) || G.items[a].shop - G.items[b].shop);
+        const rows = ids.map(id => { const it = G.items[id], u = it.shop, have = me.inv?.[id] || 0, c = it.seed && G.crops[it.seed];
+          const btn = c ? `<div>${B(money(u), { t: 'act', st, a: 'seed', item: id, qty: 1 }, 'good', me.money < u)}${B('x10', { t: 'act', st, a: 'seed', item: id, qty: 10 }, '', me.money < u * 10)}</div>`
+            : B(have ? 'มีแล้ว' : money(u), { t: 'act', st, a: 'seed', item: id }, 'good', !!have || me.money < u);
+          return itemRow(id, btn, c ? `โต ~${Math.round(c.grow / 6) / 10} นาที · มี ${have}${me.fseed?.[it.seed] ? ` · 🎁ฟรี ${me.fseed[it.seed]}` : ''}` : esc(it.desc || '')); }).join('');
+        return `<h2>🌳 ร้านต้นไม้</h2><div class="sub">${hoursTxt('flower')} · ซื้อแล้วเข้ากระเป๋า · 1 เมล็ด ปลูกได้ 1 ช่อง · ขุดดินต้องมี ⛏️ จอบ รดน้ำต้องมี 🚿 บัวรดน้ำ</div><div class="list">${rows}</div>${tabs}`;
+      }
       const list = Object.entries(G.shop.furniture).filter(([k, f]) => !f.gift && !f.craft && (tab === 'garden' ? f.cat === 'garden' : G.shop.plantIndoor.includes(k))).sort((a, b) => a[1].price - b[1].price);
       const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
         const group = /^(gtree|gsakura|gpine|gpalm|gbush|ghedge|gtopiary|ghring|ghcube)/.test(k) ? 'tree'
           : /^(gfbed|gplanter|glplanter|groses|gtulips|gfbox|gpot|gfcart)/.test(k) ? 'flower' : 'decor';
         return `<div class="look fcard ${group} ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" data-tryfurn="${k}" width="96" height="80"></canvas><small><i class="ci">${f.icon} </i>${esc(f.name)}</small><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
       return `<h2>🌳 ร้านต้นไม้</h2><div class="sub">${hoursTxt('flower')} · ต้นไม้ใหญ่ พุ่มไม้ ดอกไม้ และไม้ประดับ ซื้อแล้วส่งเข้าคลังที่บ้าน วางเองด้วยปุ่ม 🛋️ จัดบ้าน · กด ℹ️ เพื่อดูคุณสมบัติเต็ม</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อต้นไม้ได้</div>'}${furnDetailBox(p.fpick, st, own)}
-        <div class="looks rshop cmp">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ptab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
+        <div class="looks rshop cmp">${cards}</div>${tabs}`;
     }
     case 'fishcomp': return fishCompPanel();
     case 'cal': return calHtml();

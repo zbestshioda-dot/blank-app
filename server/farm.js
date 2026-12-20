@@ -15,4 +15,11 @@ const freeLeft = a => ({ ...FREE_SEEDS, ...(a.fseed || {}) });
 // plant n cells of crop: how many are free, what the rest costs; useFree writes the new count
 const plantCost = (a, crop, seed, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), c = soilCost(seed, n - f); return { free: f, cost: n - f ? c.cost : 0, energy: soilCost(seed, n).energy }; };
 const useFree = (a, crop, f) => { if (f > 0) a.fseed = { ...freeLeft(a), [crop]: Math.max(0, (freeLeft(a)[crop] || 0) - f) }; };
-module.exports = { growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
+// 🌳 the plant nursery sells the tools (once each) and seeds (1 seed = 1 soil cell, a third of the crop's seed price)
+const TOOL_PRICE = { hoe: 500, wcan: 300 };
+const seedId = crop => 'sd_' + crop;
+const seedPrice = seed => Math.ceil(seed / 3);
+const shopPrice = (id, CROPS) => TOOL_PRICE[id] || (/^sd_/.test(id) && Object.hasOwn(CROPS, id.slice(3)) ? seedPrice(CROPS[id.slice(3)].seed) : 0);
+// plant up to n cells: free seeds first, then seed packets from the bag -> { free, bag, n (cells planted), energy }
+const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b, energy: Math.max(2, Math.ceil((f + b) * .8)) }; };
+module.exports = { TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };

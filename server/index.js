@@ -27,6 +27,7 @@ const HOP = require('./hop');
 const MONEY = require('./money');   // 💸 pay: whole-number check
 const RIV = require('./rivals');
 const FARM = require('./farm');
+for (const id of Object.keys(D.ITEMS)) { const pr = FARM.shopPrice(id, D.CROPS); if (pr) D.ITEMS[id].shop = pr; }   // 🌳 nursery prices (the client shows them)
 const BB = require('./board');   // 📋 daily request board   // 👻 leaderboard rivals
 const ADMR = require('./adminroom');
 const RANK = require('./rank');
@@ -561,7 +562,7 @@ function yardFarm(a, m) {
   if (a.down) return;
   const i = a.house; if (i < 0 || houses[i] !== a) return toast(a, 'ต้องเป็นเจ้าของบ้านก่อน', '🏡', false);
   if (m.op === 'dig') {                       // ⛏️ turn the grass cell you stand on into soil
-    if (!(a.inv?.hoe > 0)) return toast(a, 'ต้องมีจอบในกระเป๋าก่อน', '⛏️', false);
+    if (!(a.inv?.hoe > 0)) return toast(a, 'ต้องมีจอบก่อน · ซื้อได้ที่ร้านต้นไม้ 🌳', '⛏️', false);
     const yard = D.YARDS[i]; if (areaId(a) !== yard.id) return;
     const { cx, cy } = DIG.frontCell(a.x - yard.x, a.y - yard.y, m.dir);   // the cell in front of you
     if (!DIG.inYard(cx, cy, D.YARD)) return toast(a, 'ขุดตรงนี้ไม่ได้', '⚠️', false);
@@ -611,21 +612,22 @@ function soilFarm(a, k, m) {
   if (m.op === 'plant') {
     const c = D.CROPS[m.crop]; if (!c) return;
     const empty = keys.filter(o => !a.ycrops[o]); if (!empty.length) return toast(a, 'แปลงนี้ปลูกเต็มแล้ว', '⚠️', false);
-    const { cost, energy, free } = FARM.plantCost(a, m.crop, c.seed, empty.length);   // 🎁 free seeds first
-    if (a.money < cost) return toast(a, `เงินไม่พอ (ค่าเมล็ด ${money(cost)})`, '💸', false);
+    const { energy, free, bag, n } = FARM.plantFrom(a, m.crop, empty.length);   // 🎁 free seeds first, then seed packets from the bag
+    if (!n) return toast(a, `ไม่มี${D.ITEMS[FARM.seedId(m.crop)].name} · ซื้อได้ที่ร้านต้นไม้ 🌳`, '🌱', false);
     if (!spend(a, energy)) return;
-    a.money -= cost; FARM.useFree(a, m.crop, free);
+    FARM.useFree(a, m.crop, free); addItem(a, FARM.seedId(m.crop), -bag);
     const g = FARM.growMul(ev('rain'), ev('drought'), tier(a, 'farmer')), wet = wetCells(a);
-    for (const o of empty) { const w = ev('rain') || wet.has(soilCell(a, o)) ? 1 : 0; a.ycrops[o] = [m.crop, now() + c.grow * 1000 * g * (w ? 1 : DRY), w]; }
+    for (const o of empty.slice(0, n)) { const w = ev('rain') || wet.has(soilCell(a, o)) ? 1 : 0; a.ycrops[o] = [m.crop, now() + c.grow * 1000 * g * (w ? 1 : DRY), w]; }
     markMe(a); wdAt = 0; ftool(a, 2);
     return;   // no pop-up after planting: the bed's sign shows 💧 for dry cells
   }
   if (m.op === 'water') {
-    const t = now(), dry = keys.filter(o => a.ycrops[o]?.[2] === 0); if (!dry.length) return toast(a, 'ไม่มีช่องที่ต้องรดน้ำ', '💧', false);
-    if (!spend(a, FARM.WATER_EN)) return;   // 🚿 one go waters every dry cell of the bed
+    if (!(a.inv?.wcan > 0)) return toast(a, 'ต้องมีบัวรดน้ำก่อน · ซื้อได้ที่ร้านต้นไม้ 🌳', '🚿', false);
+    const t = now(), dry = [k].filter(o => a.ycrops[o]?.[2] === 0); if (!dry.length) return toast(a, 'ช่องนี้ไม่ต้องรดน้ำ', '💧', false);
+    if (!spend(a, FARM.WATER_EN)) return;   // 🚿 one cell at a time
     for (const o of dry) waterCrop(a.ycrops[o], t);
     markMe(a); wdAt = 0; ftool(a, 1);
-    return toast(a, `รดน้ำแล้ว ${dry.length} ช่อง ผักโตเร็วขึ้นเท่าตัว 💧`, '💧');
+    return toast(a, 'รดน้ำแล้ว ผักช่องนี้โตเร็วขึ้นเท่าตัว 💧', '💧');
   }
   if (m.op === 'harvest') {
     const ripe = keys.filter(o => a.ycrops[o] && a.ycrops[o][1] <= now()); if (!ripe.length) return toast(a, 'ยังไม่มีอะไรสุก', '🌱', false);
@@ -5678,6 +5680,14 @@ function act(a, m) {
       a.furniture = [...a.furniture, m.item]; markMe(a); wdAt = 0;
       return toast(a, `ซื้อ ${f.icon}${f.name} ความสบาย +${f.comfort} (รวม ${comfort(a)})`, f.icon);
     }
+    case 'plantshop.seed': {                // 🌱 seed packets + 🪓🚿 the tools, into the bag
+      const id = String(m.item || ''), pr = FARM.shopPrice(id, D.CROPS); if (!pr || !D.ITEMS[id]) return;
+      const tool = Object.hasOwn(FARM.TOOL_PRICE, id); if (tool && a.inv?.[id] > 0) return toast(a, `มี${D.ITEMS[id].name}แล้ว`, 'ℹ️', false);
+      const q = tool ? 1 : clamp(Math.floor(+m.qty) || 1, 1, 50);
+      if (!pay(a, pr * q)) return;
+      addItem(a, id, q); markMe(a);
+      return toast(a, `ซื้อ ${D.ITEMS[id].icon}${D.ITEMS[id].name} x${q} แล้ว · อยู่ในกระเป๋า`, D.ITEMS[id].icon);
+    }
     case 'furnshop.buy': case 'plantshop.buy': {                  // the furniture shop (and the plant nursery: garden pieces and potted plants only): delivered to your own house
       if (!a.hown) return toast(a, 'ต้องมีบ้านของตัวเองก่อน ซื้อบ้านได้ที่คุณจิ๋ม สำนักงานอสังหาฯ 🏡', '🛋️', false);
       if ((m.hfloor || m.hwall) && s.type === 'furnshop') {             // a floor or a wallpaper for the house: bought once, then chosen per storey in the home menu
@@ -7727,7 +7737,7 @@ function login(ws, m, pre, gNew) {
   if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; if (!GUIDES_OFF) COACH.begin(a, D.STATIONS); }
   if (GUIDES_OFF && a.nb?.cs > 0) { a.nb.cs = -1; a.sd = true; }
   if (a.career === 'monk' && !a.monkAt) a.monkAt = now();   // 🙏 monks from before the ทิด update count from today
-  if (!a.ftk) { a.ftk = 1; addItem(a, 'hoe', 1); addItem(a, 'wcan', 1); a.sd = true; }   // ⛏️🚿 everyone gets the hoe + watering can (hold them from the bag)
+  if (!a.ftk) a.ftk = 1;   // (the free hoe + can gift ended 20 Dec: the nursery sells them; whoever got them keeps them)
   if (a.hoe === 1) { a.hoe = 0; credit(a, FARM.HOE_PRICE); toast(a, `จอบแจกฟรีแล้ว คืนเงิน ${money(FARM.HOE_PRICE)} ที่จ่ายไป`, '⛏️'); }   // save-ok: paid for the hoe in the 19 Dec build: refund
   if (isNew) { a.ob = OB.fresh(); addItem(a, OB.START_ITEM, 1); }   // 🎓 onboarding starts with a bread in the bag (goal 2: eat it)   // 🧭 coach removed (19 Dec): anyone mid-way just carries on playing   // 🧭 new players wake up in hospital (falls back to the lake)
   { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }

@@ -27,7 +27,7 @@ function farmHud() {
       <span>สภาพอากาศ</span><b>${wd?.ev?.id === 'rain' ? '🌧️ ฝนตก (รดน้ำให้เอง)' : wd?.ev?.id === 'drought' ? '☀️ แล้ง (โตช้า)' : '⛅ ปกติ'}</b>
       <span>ผลผลิต</span><b>${c ? `${c.min}–${c.max} ต่อช่อง` : '1–2 ต่อช่อง'}</b></div>`
     : `<div class="fcHead"><span>🟫</span><b>แปลงดินว่าง</b></div><div class="fcRows"><span>แปลงนี้</span><b>${bed.length} ช่อง</b><span>ว่าง</span><b>${empty} ช่อง</b></div>`;
-  const hx = [ripe && ['harvest', '🧺', `เก็บ ${ripe}`], dry && ['water', '💧', `รดน้ำ ${dry}`], empty && ['plant', '🌱', farmLast && G.crops[farmLast] ? `ปลูก${G.items[farmLast].name} ${empty}` : `ปลูก ${empty}`], ['pick', '📋', 'เลือกพืช'], ['tags', '🏷️', FARM_TAGS ? 'ซ่อนป้าย' : 'แสดงป้าย']].filter(Boolean);
+  const hx = [ripe && ['harvest', '🧺', `เก็บ ${ripe}`], pl && pl[2] === 0 && left > 0 && me.inv?.wcan > 0 && ['water', '💧', 'รดน้ำ'], empty && ['plant', '🌱', farmLast && G.crops[farmLast] ? `ปลูก${G.items[farmLast].name} ${empty}` : `ปลูก ${empty}`], ['pick', '📋', 'เลือกพืช'], ['tags', '🏷️', FARM_TAGS ? 'ซ่อนป้าย' : 'แสดงป้าย']].filter(Boolean);
   const sig = card + hx.map(x => x.join()).join('|');
   el.dataset.k = k;   // the tile you stand by now (a long bed looks the same tile to tile, so the sig may not change)
   if (el.dataset.sig !== sig) { el.dataset.sig = sig;
