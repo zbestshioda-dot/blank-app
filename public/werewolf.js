@@ -659,13 +659,13 @@ function drawPlayer(p, X, Y, t) {
   }
   const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying && !p.crowd, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
-  const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = false, p._tip = null);   // 🎣 rod behind the body when facing up
+  const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
   ctx.save();
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
   else if (fo?.swim) { ctx.beginPath(); ctx.rect(px - TS, py - H * 1.2, TS * 2, H * .78); ctx.clip(); drawCharTo(ctx, p, px, py + Math.sin(t / 380 + p.id) * TS * .05, k, 'front', 0); }   // swimming: only head and shoulders above the water
   else if (sitting) drawCharTo(ctx, p, px, py, k, view, 0, dir === 'left', true);   // seated: whole body, legs folded (facing the way the bench does)
-  else { if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } const ppe = drawPPE(p, px, py, H, view, frame, dir === 'left', t) || drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left') && 0;
+  else { const dg = !RV && digPose(p);   /* ⛏️ squash/stretch from the feet */ if (dg) { ctx.translate(px, py + dg[2]); ctx.scale(dg[0], dg[1]); ctx.translate(-px, -py); } else if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } const ppe = drawPPE(p, px, py, H, view, frame, dir === 'left', t) || drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left') && 0;
     if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
   }   // standing still: a soft breath
   ctx.restore();

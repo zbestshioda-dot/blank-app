@@ -206,7 +206,7 @@ function camera() {
     const fit = (pos, lo, size, view) => size * TS + TS * 2 <= view ? lo + size / 2 : clamp(pos, lo + view / TS / 2 - 1, lo + size - view / TS / 2 + 1);
     x = fit(x, a.x, a.w, VW); y = fit(y, a.y - (a.kind === 'room' ? .6 : 0), a.h + (a.kind === 'room' ? 1.2 : 0), VH - camLift * 2);
   }
-  return { x: x * TS - VW / 2, y: y * TS - VH / 2 + camLift };
+  const sk = digShake(); return { x: x * TS - VW / 2 + sk.x, y: y * TS - VH / 2 + camLift + sk.y };   // ⛏️ a tiny shake on my own dig
 }
 // tap the screen: a person under your finger opens their profile (walking somewhere is done from the 🗺️ map)
 function onTap(sx, sy) {

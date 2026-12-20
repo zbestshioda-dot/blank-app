@@ -45,7 +45,7 @@ function frame(t) {
       if ((dx || dy) && performance.now() > downHintAt) { downHintAt = performance.now() + 4000; toast(me.down.kind === 'jail' ? 'ติดคุกอยู่ เดินไม่ได้ รอพ้นโทษ' : me.down.kind === 'hosp' ? 'คุณหมดสติอยู่บนเตียง เดินไม่ได้ · รอเจ้าหน้าที่รักษาให้ฟื้น (ดูเวลาด้านล่าง)' : 'หิวจนหมดแรง เดินไม่ได้ · กินอะไรสักอย่างเพื่อฟื้น', '🛏️', false); }
       dx = 0; dy = 0;
     }
-    if (hgDown(myId)) { dx = 0; dy = 0; }   // 😱 frozen by a ghost in the haunted house
+    if (hgDown(myId) || digBusy()) { dx = 0; dy = 0; }   // ⛏️ also stand still for the hoe swing (≤ 0.53 s, ends by itself)   // 😱 frozen by a ghost in the haunted house
     if (driving()) {                          // bumper cars: touching another car bounces you both apart
       const now0 = performance.now(), s = STN('ride_bumper');
       if (now0 > bump.until) {

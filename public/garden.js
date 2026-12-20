@@ -40,7 +40,7 @@ setInterval(() => { try { if (G && me && (near?.type === 'yfield' || $('#farmHud
 function digCell() {
   const A = drawArea, m = P.get(myId); if (!A?.yard || A.house !== me?.house || !m || panel || placing || picking) return null;
   if (near?.type === 'yfield' && near.tile) return null;
-  const cx = Math.floor(m.x - A.x), cy = Math.floor(m.y - A.y);
+  const v = DIG_DIR[m.view] || DIG_DIR.down, cx = Math.floor(m.x - A.x) + v[0], cy = Math.floor(m.y - A.y) + v[1];   // ⛏️ the cell in front of you
   if (!(cx + .5 >= .7 && cx + .5 <= G.yard.w - .7 && cy + 1 >= 1.5 && cy + 1 <= G.yard.h - .8)) return null;
   const z = Math.max(0, Math.min(2, Math.floor((cx + .5 - 1) / G.yard.zw))) + 3 * Math.max(0, Math.min(2, Math.floor((cy + .5 - 1) / G.yard.zh)));
   if (!yzOpen(A.house, z) || tileAt(A.x + cx, A.y + cy) !== '.') return null;   // grass only
@@ -56,7 +56,8 @@ setInterval(() => { const mp = typeof P !== 'undefined' && P.get(myId); if (!mp 
 let DIGC = null;
 function heldAct() {
   if (heldTool && !(me?.inv?.[heldTool] > 0)) holdSet('');
-  if (heldTool === 'hoe') { DIGC = digCell(); return DIGC && { ico: '⛏️', lbl: 'ขุดดิน', run: () => send({ t: 'yfarm', op: 'dig' }) }; }
+  if (heldTool === 'hoe') { if (!FARMT.hoe_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('hoe_' + d));   // 🪓 load the hoe art once a hoe is in hand
+    DIGC = digCell(); return DIGC && { ico: '⛏️', lbl: 'ขุดดิน', run: () => { if (!digBusy()) send({ t: 'yfarm', op: 'dig', dir: P.get(myId)?.view || 'down' }); } }; }
   DIGC = null;
   if (heldTool === 'wcan' && near?.type === 'yfield' && near.tile && near.house === me?.house) {
     const pl = wd?.houses?.[me.house]?.[10]?.[near.k];

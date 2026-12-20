@@ -307,6 +307,7 @@ const AV = 'v108';   // atlas version: bump after any atlas rebuild (the texture
 //#part fishing.js
 //#part sfxglue.js
 //#part fishart.js
+//#part digfx.js
 //#part trade.js
 //#part jobgames.js
 //#part officegames.js
@@ -317,7 +318,7 @@ const AV = 'v108';   // atlas version: bump after any atlas rebuild (the texture
 //#part bboard.js
 //#part detnote.js
 //#part undertaker.js
-window.__ltCu = { send: o => send(o), fishUp: id => (fishUp = { t0: performance.now(), id }), cast: () => me?.cast?.state || "", cu: () => CU, me: () => me, pl: id => P.get(id), catchPop: (...a) => catchPop(...a), pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
+window.__ltCu = { send: o => send(o), ftool: k => FTOOL.set(myId, [k, performance.now()]), fishUp: id => (fishUp = { t0: performance.now(), id }), cast: () => me?.cast?.state || "", cu: () => CU, me: () => me, pl: id => P.get(id), catchPop: (...a) => catchPop(...a), pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
 window.__lt = { bindPanel: r => bindPanel(r), rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
     g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);

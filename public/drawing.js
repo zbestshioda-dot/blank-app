@@ -234,7 +234,7 @@ function draw(t) {
   } finally { ctx.globalAlpha = 1; const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
-  if (A?.yard) { drawYardLocks(A, X, Y, t); drawDigCell(X, Y, t); }
+  if (A?.yard) { drawYardLocks(A, X, Y, t); drawDigCell(X, Y, t); digFxDraw(X, Y); }
   drawBoardMark(X, Y, t); drawHarvestFx(X, Y); drawDetSniff(X, Y); drawAlmsGlow(X, Y); drawUtFx(X, Y);
   if (!dlgQ) for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) drawBuildingSign(b, X, Y);   // 💬 talking: place signs step aside
   if (A?.id === 'town' && G.ranch && vis(G.ranch.gate[0] + 1.5, G.ranch.y1, 6)) { const R = G.ranch; sign(`🐄 ฟาร์มปศุสัตว์ · ${ranchOpen() ? 'ประตูเปิด' : 'ประตูปิด'}`, (R.gate[0] + 1.5) * TS + X, (R.y1 - .9) * TS + Y, { size: TS * .3, bg: 'rgba(110,70,35,.92)', border: '#e8c58a88' }); for (const b of R.barns) sign(`${b.icon} ${b.label}`, b.x * TS + X, (R.y0 + .2) * TS + Y, { size: TS * .26, bg: 'rgba(150,50,40,.9)', border: '#ffd9a088' }); }
@@ -546,8 +546,10 @@ function drawSoilCrop(e, X, Y, t) {
 // 🧰 the garden tool in the hand for a moment after planting / watering / harvesting (0 hoe chops, 1 can tips and drips, 2 seed bag shakes)
 const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/ftools.webp?v=1';
 function drawFTool(p, px, py, H, dir) {
-  const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2; if (!FTOOL_IMG.naturalWidth) return;
-  if (u > 1) { const hk = p.id === myId && heldTool ? { hoe: 0, wcan: 1 }[heldTool] : undefined; if (hk === undefined) return;   // ✋ resting in the hand
+  const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2;
+  if (f && f[0] === 0 && u <= 1) { if (dir !== 'up') digHoe(p, px, py, H, dir); return; }   // ⛏️ the hoe swing lives in digfx.js (facing up it is drawn behind the body)
+  if (!FTOOL_IMG.naturalWidth) return;
+  if (u > 1 || f[0] === 0) { const hk = p.id === myId && heldTool ? { hoe: 0, wcan: 1 }[heldTool] : undefined; if (hk === undefined) return;   // ✋ resting in the hand
     const s = dir === 'left' ? -1 : 1, sz = TS * .55, bob = Math.sin(performance.now() / 380) * .04;
     ctx.save(); ctx.translate(px + s * TS * .26, py - H * .3); ctx.scale(s, 1); ctx.rotate((hk === 0 ? .35 : .1) + bob);
     ctx.drawImage(FTOOL_IMG, hk * 64, 0, 64, 64, -sz * .15, -sz * .85, sz, sz); ctx.restore(); return; }

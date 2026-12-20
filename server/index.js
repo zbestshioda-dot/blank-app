@@ -12,7 +12,8 @@ const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const HOLD = require('./hold');   // ✋ hand / 🙌 head
-const FISHF = require('./fishfight');   // 🎣 bite window + fight numbers
+const FISHF = require('./fishfight');
+const DIG = require('./dig');   // ⛏️ which yard cell the hoe hits   // 🎣 bite window + fight numbers
 const BUGAPI = require('./bugapi');
 const DOCFEE = require('./docfee'), WWRIDE = require('./wwride'), MPERK = require('./mayorperk'), TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
 const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each NPC sounds different (ELEVENLABS_VOICE_<group> / ELEVENLABS_VOICES override)
@@ -562,8 +563,8 @@ function yardFarm(a, m) {
   if (m.op === 'dig') {                       // ⛏️ turn the grass cell you stand on into soil
     if (!(a.inv?.hoe > 0)) return toast(a, 'ต้องมีจอบในกระเป๋าก่อน', '⛏️', false);
     const yard = D.YARDS[i]; if (areaId(a) !== yard.id) return;
-    const x = a.x - yard.x, y = a.y - yard.y, cx = Math.floor(x), cy = Math.floor(y);
-    if (!(cx + .5 >= .7 && cx + .5 <= D.YARD.w - .7 && cy + 1 >= 1.5 && cy + 1 <= D.YARD.h - .8)) return toast(a, 'ขุดตรงนี้ไม่ได้', '⚠️', false);
+    const { cx, cy } = DIG.frontCell(a.x - yard.x, a.y - yard.y, m.dir);   // the cell in front of you
+    if (!DIG.inYard(cx, cy, D.YARD)) return toast(a, 'ขุดตรงนี้ไม่ได้', '⚠️', false);
     if (!yardOpen(a, D.yardZone(cx + .5, cy + .5))) return toast(a, 'พื้นที่นี้ยังไม่ได้ปลดล็อก', '🔒', false);
     if (D.TILES[yard.y + cy]?.[yard.x + cx] !== '.') return toast(a, 'ขุดได้เฉพาะบนพื้นหญ้า', '⛏️', false);   // not the path, the house or the hedge
     a.fpos = { ...(a.fpos || {}) };
