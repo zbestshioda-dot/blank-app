@@ -46,7 +46,7 @@ function charFrame(frame, lk) {
     t.globalCompositeOperation = 'destination-in'; t.drawImage(L[0], L[1], L[2], w, h, 0, 0, w, h);
     g.drawImage(tmp, 0, 0);
   });
-  if (sk) outline1(g, w, h);   // ✏️ new body: a full 1-px dark outline round the finished figure (hair style, hat and all; user 20 Dec)
+  if (sk) { dropSpecks(g, w, h, 5); outline1(g, w, h); }   // (a hair strand cut off by a mask leaves a loose dot: gone before the outline)   // ✏️ new body: a full 1-px dark outline round the finished figure (hair style, hat and all; user 20 Dec)
   if (real && faceOk) chPut(key, c);   // (a stand-in while the outfit sheet loads is not kept; chSrc makes a new object each call, so compare by 'was it found')
   return c;
 }
@@ -84,6 +84,14 @@ function hairLayer(src, sy, fa, hs) {   // a canvas with this frame's grey hair,
   g.drawImage(hairsImg, i * w, r * h, w, h, dx, dy, w, h);
   g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 7 * w, sy, w, h, 0, 0, w, h);   // only where hair may show (not under a hat, hood, glasses)
   return c;
+}
+function dropSpecks(g, w, h, max) {   // clear loose solid bits under max pixels (8 neighbours; faint pixels don't join them)
+  const im = g.getImageData(0, 0, w, h), d = im.data, seen = new Uint8Array(w * h), st = [], part = [];
+  for (let i = 0; i < w * h; i++) { if (seen[i] || d[i * 4 + 3] < 100) continue; seen[i] = 1; st.push(i); part.length = 0;
+    while (st.length) { const j = st.pop(); part.push(j); const x = j % w, y = (j / w) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const q = yy * w + xx; if (!seen[q] && d[q * 4 + 3] >= 100) { seen[q] = 1; st.push(q); } } }
+    if (part.length < max) for (const j of part) d[j * 4 + 3] = 0; }
+  g.putImageData(im, 0, 0);
 }
 function outline1(g, w, h) {   // every see-through pixel touching the figure (8 neighbours) turns dark brown
   const im = g.getImageData(0, 0, w, h), d = im.data, op = new Uint8Array(w * h);
