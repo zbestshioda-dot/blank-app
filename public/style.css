@@ -6257,3 +6257,4 @@ html body .catchPop.catchPop {width:min(270px,88vw);box-sizing:border-box;max-he
   html body .catchPop.catchPop {top:50%;max-height:94dvh}
   html body .catchPop.catchPop canvas {width:60px;height:40px}
 }
+body:has(.statueInfo) #notices .routine {visibility:hidden}
