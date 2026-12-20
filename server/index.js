@@ -622,7 +622,7 @@ function soilFarm(a, k, m) {
   }
   if (m.op === 'water') {
     const t = now(), dry = keys.filter(o => a.ycrops[o]?.[2] === 0); if (!dry.length) return toast(a, 'ไม่มีช่องที่ต้องรดน้ำ', '💧', false);
-    if (!spend(a, Math.max(1, Math.ceil(dry.length / 4)))) return;
+    if (!spend(a, FARM.WATER_EN)) return;   // 🚿 one go waters every dry cell of the bed
     for (const o of dry) waterCrop(a.ycrops[o], t);
     markMe(a); wdAt = 0; ftool(a, 1);
     return toast(a, `รดน้ำแล้ว ${dry.length} ช่อง ผักโตเร็วขึ้นเท่าตัว 💧`, '💧');
