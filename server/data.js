@@ -159,6 +159,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   for (const [x0, y0, h] of [[42, 24, 5], [53, 24, 5], [42, 36, 4], [53, 36, 4]]) rect(x0, y0, 5, h, '.');   // the four lawns
   fenceRow('fence_white', 42, 47, 24.95);                                                     // picket fence along the outer edges (the north-east one made way for the casino's forecourt)
   rect(52, 24, 6, 2, 'k');                                                                     // 🎰 paved forecourt from the casino door into the square
+  rect(54, 27, 3, 1, 'g');  // daily wealth statues behind seatbNE, keep the casino approach clear
   prop('cz_rope', 54.3, 25.9, false); prop('cz_rope', 57.7, 25.9, false);
   fenceRow('fence_white', 42, 47, 39.95); fenceRow('fence_white', 53, 58, 39.95);
   fenceRow('hedge_flower', 42, 47, 28.95); fenceRow('hedge_flower', 53, 58, 28.95);          // flowering hedges facing the plaza

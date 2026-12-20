@@ -6,7 +6,7 @@ function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + m
 function toastDrain() { toast.drainT = 0; const n = toast.q.shift(); if (n) toast(...n); if (toast.q.length && !toast.drainT) toast.drainT = setTimeout(toastDrain, Math.max(50, toast.busyUntil - performance.now() + 50)); }
 // Queue background rewards while browsing. Keep immediate feedback for actions and warnings.
 const browsingPanel = () => phoneOrigin || (typeof panel !== 'undefined' && !!panel);
-const fishingBusy = () => typeof me !== 'undefined' && (me?.cast || $('.nbFishPop') || $('.catchPop'));
+const fishingBusy = () => typeof me !== 'undefined' && (me?.cast || $('.nbFishPop') || $('.catchPop') || $('.statueInfo'));
 const phoneNotices = new Map();
 let phoneNoticeTimer;
 function drainPhoneNotices() {

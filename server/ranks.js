@@ -10,4 +10,10 @@ function careers(rows, ok, n = 3) {
   for (const r of rows) if (r.c && r.c !== 'none' && ok(r.c)) (by[r.c] ||= []).push(r);
   return Object.fromEntries(Object.entries(by).map(([c, L]) => [c, L.sort((p, q) => q.lv - p.lv || q.x - p.x).slice(0, n).map(({ name, lv, on, av, g }) => ({ name, lv, on: on ? 1 : 0, av, g }))]));
 }
-module.exports = { rich, fish, careers };
+// Freeze only public leaderboard fields, including a copy of the equipped look.
+function statues(previous, day, board) {
+  if (previous?.day === day && previous.top?.length) return previous;
+  return { day, top: board.slice(0, 3).map(({ name, w, ch }) =>
+    ({ name, w, ch: { g: ch.g, of: ch.of, lk: { ...ch.lk } } })) };
+}
+module.exports = { statues, rich, fish, careers };

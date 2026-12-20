@@ -6,20 +6,29 @@ on:
   schedule:
     - cron: '13 2,8,14,20 * * *'   # every 6 h: 03:13, 09:13, 15:13, 21:13 Bangkok
   workflow_dispatch:
+permissions:
+  contents: read
 concurrency: backup
 jobs:
   backup:
     runs-on: ubuntu-latest
-    env:
-      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
     steps:
-      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1   # 1.6, pinned: this step sees FLY_API_TOKEN
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/check_backup.js
+          sparse-checkout-cone-mode: false
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1
       - name: Download players.json from the server
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           flyctl ssh sftp get /data/players.json players.json -a newlifetownth
-          n=$(jq '[.[] | select(.name)] | length' players.json); echo "players: $n"
-          [ "$n" -gt 100 ] || { echo "::error::only $n players in the file - not keeping it"; exit 1; }
+      - name: Validate the original save
+        run: node tools/check_backup.js players.json
       - name: Encrypt
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           gzip -9 players.json
           openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:FLY_API_TOKEN -in players.json.gz -out players.json.gz.enc
@@ -29,3 +38,9 @@ jobs:
           name: players-${{ github.run_id }}
           path: players.json.gz.enc
           retention-days: 30
+          if-no-files-found: error
+      - name: Report failure
+        if: failure()
+        run: |
+          echo "::error::backup failed. Check the failed step before relying on this backup."
+          echo "### ⚠️ backup failed" >> "$GITHUB_STEP_SUMMARY"

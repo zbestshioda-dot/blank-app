@@ -1801,7 +1801,7 @@ setInterval(() => { try { phTick(); } catch (e) { console.error('phTick', e); } 
 // 💰 the rich list pays out every week (Monday 00:00): the top 10 on the board get gems by mail, #1 also the title for 7 days.
 // The board is the one players see (AI rivals keep their places but get nothing). richWk = the week already paid (saved in __meta).
 const RICH = { gems: [100, 60, 40, 15, 15, 15, 15, 15, 15, 15] };
-let richWk = '';
+let richWk = '', plazaStatues = null;
 const richBoard = () => [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ a, w: worth(a) })).sort((x, y) => y.w - x.w).slice(0, RICH.gems.length);
 function richTick() {
   const wk = weekKey(); if (!richWk) { richWk = wk; gdirty(); return; } if (richWk === wk) return;
@@ -3198,6 +3198,7 @@ async function load() {
   const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.riftLastKey) riftLastKey = meta.riftLastKey; if (meta.wwDone) wwDone = meta.wwDone; /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
+  if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
   if (meta?.xmasPush) xmasPush = meta.xmasPush;
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
@@ -3308,7 +3309,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -7574,17 +7575,20 @@ function wdDelta(t) {
 }
 function worldView() {
   const t = now();
-  if (!(lbAt > t && lbCache)) {   // 🏆 ranks every 15 s (rules in server/ranks.js)
+  const today = dayKey();
+  if (plazaStatues?.day !== today || !(lbAt > t && lbCache)) {   // 🏆 ranks every 15 s (rules in server/ranks.js)
     lbAt = t + 15000;
     const held = {}; for (const r of Object.values(fishRecs)) if (r?.l) held[r.l] = (held[r.l] || 0) + 1;   // 🎣 town fish records each player holds
     const rows = [...accounts.values()].filter(a => !isAdmin(a)).map(a => { const g = gangOf(a);
       return { name: a.name, av: a.avatar, c: a.career, w: Math.round(worth(a)), lv: a.career && D.CAREERS[a.career] ? lvl(a) : 0, x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a), ti: titleOf(a), g: g ? { n: g.name, i: g.icon, col: g.color } : null, fr: held[lk(a)] || 0, fk: Math.max(0, ...Object.values(a.fishRec || {}).filter(v => v > 0)), a }; });
     const pick = r => rows.find(x => x.name === r.name)?.a, look = L => L.forEach((r, i) => { const a = i < 3 && pick(r); if (a) r.ch = { g: a.gender, lk: a.look, of: outfitOf(a) }; });   // 🧍 top 3 get their look for the podium
     lbCache = RANKS.rich(rows); lbfCache = RANKS.fish(rows); lbcCache = RANKS.careers(rows, c => !!D.CAREERS[c]); look(lbCache); look(lbfCache);
+    const daily = RANKS.statues(plazaStatues, today, lbCache);
+    if (daily !== plazaStatues) { plazaStatues = daily; gdirty(); }
   }
   const lb = lbCache;
   return {
-    t: 'wd', now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length, mk: marketView(),   // on: real people only (AI players and admins never count · user-set 12 Dec)
+    t: 'wd', statues: plazaStatues, now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length, mk: marketView(),   // on: real people only (AI players and admins never count · user-set 12 Dec)
     stock: Object.fromEntries(Object.entries(stock).map(([k, v]) => [k, Math.floor(v)])),
     lots: lots.map(o => o && o.garden ? [o.name, o.garden.n, o.garden.crops.map(c => c ? [c[0], c[1]] : 0), o.id || 0] : 0),
     beds: beds.map(p => p ? [p.name, p.id, p.dz.length ? bedSym(p) : [], Math.floor(p.health), p.dz.length, p.npc ? 1 : 0, p.down ? 1 : 0, p.docFee ? [p.docFee.by, p.docFee.fee] : 0] : 0),
