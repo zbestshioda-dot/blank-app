@@ -404,9 +404,46 @@ function groundCh(ch, tx, ty) {
   return ch;
 }
 const wetBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (tileAt(x + a, y + b) === 'w') return true; return false; };
-function pondRim(tx, ty) {   // sand one tile wide between a lawn and a pond (not a beach: no sand behind the water side)
+// 🌉 piers (user 20 Dec): each run of plank tiles over water is drawn as one wooden pier from tools/cut_pier.py pieces
+const PIER_IMG = new Image(), PIER_C = new Map(); let PIER_M = null;
+fetch('assets/pier.json?v=1').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_C.clear(); clearGroundCache(); }; PIER_IMG.src = 'assets/pier.webp?v=1'; }).catch(() => {});
+function pierRect(tx, ty) {
+  let x0 = tx, x1 = tx, y0 = ty, y1 = ty;
+  while (tileAt(x0 - 1, ty) === 'p') x0--; while (tileAt(x1 + 1, ty) === 'p') x1++;
+  while (tileAt(tx, y0 - 1) === 'p') y0--; while (tileAt(tx, y1 + 1) === 'p') y1++;
+  return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+function pierCanvas(R) {   // the whole pier at 64 px a tile
+  const k = G.map.w + ':' + R.x0 + ',' + R.y0; if (PIER_C.has(k)) return PIER_C.get(k);
+  let wet = false; for (let y = R.y0 - 1; y <= R.y0 + R.h && !wet; y++) for (let x = R.x0 - 1; x <= R.x0 + R.w; x++) if (tileAt(x, y) === 'w') { wet = true; break; }
+  let c = null;
+  if (wet) {
+    const U = 64, c2 = document.createElement('canvas'); c2.width = R.w * U; c2.height = R.h * U; const g = c2.getContext('2d'), M = PIER_M;
+    const pc = (n, x, y, w, h) => g.drawImage(PIER_IMG, M[n][0], M[n][1], M[n][2], M[n][3], x, y, w, h);
+    if (R.h >= R.w) {   // runs up-down: post-and-lamp head on the land end, deck, the far end on legs
+      const W = R.w * U, sc = W / 128, H = R.h * U, top = tileAt(R.x0, R.y0 - 1) !== 'w';
+      if (!top) { g.translate(0, H); g.scale(1, -1); }
+      const hEnd = M.end[3] * sc;
+      for (let y = M.head[3] * sc * .85, i = 0; y < H - hEnd * .6; i++) { const n = i % 3 === 1 ? 'post' : 'deck', h = M[n][3] * sc; pc(n, 0, y, W, h); y += h * .92; }
+      pc('end', 0, H - hEnd, W, hEnd); pc('head', 0, 0, W, M.head[3] * sc);
+    } else {   // runs left-right: planks across, repeated
+      const H = R.h * U, sc = H / M.hdeck[3], w = M.hdeck[2] * sc;
+      for (let x = 0; x < R.w * U; x += w - 2) pc('hdeck', x, 0, w, H);
+    }
+    c = c2;
+  }
+  PIER_C.set(k, c); return c;
+}
+function pierTile(tx, ty, px, py, tm) {
+  if (!PIER_M || !PIER_IMG.naturalWidth) return false;
+  const R = pierRect(tx, ty), c = pierCanvas(R); if (!c) return false;
+  const v = R.h >= R.w, un = v ? tileAt(R.x0 - 1, ty) : tileAt(tx, R.y0 - 1);   // under the pier: what lies beside it (water or the shore)
+  drawTile(un === 'p' || !un ? 'w' : un, tx, ty, px, py, tm);
+  const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0) * 64, (ty - R.y0) * 64, 64, 64, px, py, S, S); return true;
+}
+function pondRim(tx, ty) {   // sand one tile wide between a lawn (or the walk beside it) and a pond (not a beach: no sand behind the water side)
   let w = 0, gr = 0;
-  for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const c = tileAt(tx + a, ty + b); if (c === 'w') w = 1; else if (c !== 's' && MAT(c) === 'grass') gr = 1; }
+  for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const c = tileAt(tx + a, ty + b); if (c === 'w' && Math.abs(a) < 2 && Math.abs(b) < 2) w = 1; else if (c !== 's' && MAT(c) === 'grass') gr = 1; }   // a lawn within 2 tiles (the lake's stone walk lies between)
   if (!w || !gr) return false;
   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (tileAt(tx + a, ty + b) === 'w' && tileAt(tx - a, ty - b) === 's' && !wetBy(tx - a, ty - b)) return false;
   return true;
@@ -429,7 +466,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case 's': tex('g_sand', tx, ty, px, py); return;
     case 'k': tex('g_terracotta', tx, ty, px, py); return;
     case 'c': tex('g_cobble', tx, ty, px, py); return;
-    case 'p': tex('g_planks', tx, ty, px, py); return;
+    case 'p': if (!pierTile(tx, ty, px, py, tm)) tex('g_planks', tx, ty, px, py); return;
     case 'f': tex('g_grass', tx, ty, px, py); return;                 // garden beds are drawn by drawPlot on top
     case ',': {
       tex('g_sidewalk', tx, ty, px, py);
