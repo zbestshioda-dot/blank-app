@@ -210,6 +210,16 @@ function outfitDye(fr, frame, hue, wt, cut) {
   }
   g.putImageData(d, 0, 0); return (m[key] = c);
 }
+// 👤 your own character's thin outline (#211824), built once per frame picture
+const RIM = new WeakMap();
+function rimOf(fr) {
+  let c = RIM.get(fr); if (c) return c;
+  c = document.createElement('canvas'); c.width = fr.width + 4; c.height = fr.height + 4; const g = c.getContext('2d');
+  for (const [dx, dy] of [[0, 2], [4, 2], [2, 0], [2, 4], [1, 1], [3, 1], [1, 3], [3, 3]]) g.drawImage(fr, dx, dy);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = '#211824'; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-out'; g.drawImage(fr, 2, 2);
+  RIM.set(fr, c); return c;
+}
 const SKIN_REF = [239, 150, 94], SKIN_COL = { fair: [247, 205, 176], light: [242, 185, 141], brown: [185, 112, 63], dark: [127, 74, 43] };
 const skinMemo = new WeakMap();
 function isSkin(r, g, b) {
@@ -366,8 +376,10 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   const fr1 = !fem && !nw && outfit && outfit !== 'f:' ? hairFix(fr0, outfit, WF, p.g, lk) : fr0;   // outfit sheets with the hair painted in: dye it
   const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' ? skinFix(fr1, lk.skin, nw, outfit + WF) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
   const frx = view === 'front' && EXPR && !sitF && !slF && !nw ? faceFrame(fr, exprOf(p)) : fr;   // 😊 the face's expression (front view only)
-  g.save(); g.translate(fx, fy); if (view === 'side' && !faceLeft) g.scale(-1, 1);
+  const snap = g === ctx ? v => Math.round(v * DPR) / DPR : v => v;   // whole device pixels: no half-pixel blur or shimmer while walking
+  g.save(); g.translate(snap(fx), snap(fy)); if (view === 'side' && !faceLeft) g.scale(-1, 1);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  if (p.id === myId && g === ctx && ME_RIM > 0 && !seated && g.globalCompositeOperation === 'source-over') { const r = rimOf(frx), ga = g.globalAlpha; g.globalAlpha = ga * ME_RIM; g.drawImage(r, -(ax + 2) * k, -(ay + 2) * k, (CH_ATLAS.w + 4) * k, (CH_ATLAS.h + 4) * k); g.globalAlpha = ga; }   // 👤 thin dark outline: only you
   if (seated) {
     // sitting, seen from the front: the body as is, the legs (hips to feet) folded to under half their height (knees towards you)
     const hip = Math.round(ay - (ay - 4) * .34), legH = (CH_ATLAS.h - hip) * k * SEAT_LEGS, sh = CH_ATLAS.h - hip;

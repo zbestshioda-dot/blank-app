@@ -584,12 +584,13 @@ function drawWalkAuraFront(p, px, py, t) {
 const ME_SHADOW = .5;            // ground shadow: darkness in the middle (fades to 0 at the edge)
 const ME_SHADOW_RX = .46;        // ground shadow: half-width, in tiles
 const ME_SHADOW_RY = .17;        // ground shadow: half-height, in tiles
+const ME_RIM = .55;             // thin dark outline round your sprite (0 = off; public/vehicles.js rimOf)
 const ME_LIFT = .14;             // brightness: the sprite drawn again with 'lighter' at this alpha (~+14%, no ctx.filter)
 const ME_GLOW = .14;             // night glow: strength at full dark
 const ME_GLOW_R = 1.9;           // night glow: radius, in tiles
 const ME_GLOW_RGB = '255,235,190';   // night glow: warm white
 function meShadow(px, py) {   // a soft black oval under the feet (a cached radial-gradient picture, drawn in place)
-  const g = glowImg('0,0,0', 32), rx = TS * ME_SHADOW_RX, ry = TS * ME_SHADOW_RY, a = ctx.globalAlpha;
+  const g = glowImg('28,20,40', 32), rx = TS * ME_SHADOW_RX, ry = TS * ME_SHADOW_RY, a = ctx.globalAlpha;
   ctx.globalAlpha = ME_SHADOW; ctx.drawImage(g, px - rx, py - ry, rx * 2, ry * 2); ctx.globalAlpha = a;
 }
 function meGlow(X, Y, dark) {   // called after the night darkness: a faint warm light round you
