@@ -363,7 +363,7 @@ function drawGym(p, gk, px, py, k, H, t) {
 }
 function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   // outfits (job clothes, reward outfits) are whole sheets; only the hair colour is applied on top
-  const ofd = G?.outfitDefs?.[p.of], sheet0 = OUTFIT_SHEET[ofd?.base || p.of], sheet = sheet0 && p.g === 'f' && CH_ATLAS.rows[`f${sheet0}:down0`] !== undefined ? 'f' + sheet0 : sheet0,   // women's uniform when there is one
+  const ofd = G?.outfitDefs?.[p.of], sheet0 = OUTFIT_SHEET[ofd?.base || p.of], sheet = sheet0 && (p.og || p.g) === 'f' && CH_ATLAS.rows[`f${sheet0}:down0`] !== undefined ? 'f' + sheet0 : sheet0,   // women's uniform when there is one
     outfit = sheet && CH_ATLAS.rows[`${sheet}:down0`] !== undefined ? sheet + ':' : p.g === 'f' && CH_ATLAS.rows['f:down0'] !== undefined ? 'f:' : '';   // women have their own base sprite
   const sitF = seated && outfit && CH_ATLAS.rows[`${outfit}sit${view}`] !== undefined ? `sit${view}` : '';   // outfits with real sitting frames (pose_<id>.jpg)
   const slF = asleep && outfit && CH_ATLAS.rows[`${outfit}sleep`] !== undefined ? 'sleep' : '';   // outfits with a real sleeping frame (4th cell of pose_<id>.jpg)

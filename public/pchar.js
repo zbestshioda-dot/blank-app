@@ -76,6 +76,7 @@ fetch(`assets/pchar/hairs.json?v=${CH_V}`).then(r => r.json()).then(j => { hairs
 function hairLayer(src, sy, fa, hs) {   // a canvas with this frame's grey hair, or null while the styles are loading
   const { w, h } = CH_ATLAS, own = fa && CH_ATLAS.hs?.[fa[0]];
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  if (hs === 'bald' && src.width >= w * 8) return c;   // 🛍️ shop previews: the outfit on a bald head
   if (!hs || !own || hs === own || src.width < w * 8) { g.drawImage(src, 3 * w, sy, w, h, 0, 0, w, h); return c; }   // (old sheets have no col 7: their own hair)
   if (!HAIRS) return null; const i = HAIRS.styles.indexOf(hs); if (i < 0) { g.drawImage(src, 3 * w, sy, w, h, 0, 0, w, h); return c; }
   const r = fa[1], ref = r === 3 || r === 4 ? r - 3 : r, a = CH_ATLAS.fp?.[fa[0]]?.[ref], b = HAIRS.fp[hs]?.[ref];   // (back frames have no face box: the front's)

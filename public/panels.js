@@ -310,7 +310,7 @@ const DETX = new Set();   // 🕵️ suspects crossed out on the case board (thi
 const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas (data-of = outfit id, data-og = gender)
     const sh = OUTFIT_SHEET[c.dataset.of], fs = sh && (c.dataset.og || me.gender) === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
     if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }   // its outfit sheet is still loading: draw it once it is there
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_REF, 'front', 0);
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.bald ? { hs: 'bald' } : c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_REF, 'front', 0);
   });
 function stallPreview(root) {
   const item = root.querySelector('#stItem'), qty = root.querySelector('#stQty');
