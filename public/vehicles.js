@@ -141,6 +141,7 @@ function dyeFrame(fr, dye) {
   }
   g.putImageData(d, 0, 0); DYE.set(fr, c); return c;
 }
+const NW_K = 1.15;   // the new body is drawn 1.15× (about the feet): shoulders as wide as the old body's, head bigger
 const nwMonk = () => !!CH_ATLAS?.nwS?.has('monk');   // 🙏 new-body monk sheet (own face + skin, no hair); old monk.webp only before it
 const MONK_LOOK = { shirt: '#f0a03a', pants: '#e08a26', hair: '#d9a77c' };
 // most outfit / uniform sheets have the hair painted into the sprite (no hair mask layer), so a dyed colour never showed.
@@ -378,7 +379,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   const fm = p.of === 'monk' && !slF && !nwMonk() && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' && !(nw && chSrc(outfit + WF)?.img?.width >= CH_ATLAS.w * 7) ? skinFix(fr1, lk.skin, nw, outfit + WF) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
   const frx = view === 'front' && EXPR && !sitF && !slF && !nw ? faceFrame(fr, exprOf(p)) : fr;   // 😊 the face's expression (front view only)
   const snap = g === ctx ? v => Math.round(v * DPR) / DPR : v => v;   // whole device pixels: no half-pixel blur or shimmer while walking
-  g.save(); g.translate(snap(fx), snap(fy)); if (view === 'side' && !faceLeft) g.scale(-1, 1);
+  g.save(); g.translate(snap(fx), snap(fy)); if (nw) g.scale(NW_K, NW_K); if (view === 'side' && !faceLeft) g.scale(-1, 1);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (p.id === myId && g === ctx && ME_RIM > 0 && !seated && g.globalCompositeOperation === 'source-over') { const r = rimOf(frx), ga = g.globalAlpha; g.globalAlpha = ga * ME_RIM; g.drawImage(r, -(ax + 2) * k, -(ay + 2) * k, (CH_ATLAS.w + 4) * k, (CH_ATLAS.h + 4) * k); g.globalAlpha = ga; }   // 👤 thin dark outline: only you
   if (seated) {
