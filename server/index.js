@@ -7691,7 +7691,7 @@ function login(ws, m, pre, gNew) {
     const salt = crypto.randomBytes(8).toString('hex');
     const sh = D.SHIRTS.includes(m.shirt) ? m.shirt : 'white';
     a = hydrate({ v: VERSION, created: now(), login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
-      look: { hair: 'brown', shirt: sh, pants: 'gray', face: LOOKS.startFace(m.face) }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
+      look: { hair: 'brown', shirt: sh, pants: 'gray', face: LOOKS.startFace(m.face), skin: D.LOOKS.skin[m.skin] ? String(m.skin) : 'warm' }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
     if (m.qk) a.quick = 1;   // 🎮 play-now character: reminded to bind it
     if (gNew) { a.gsub = gNew.sub; a.gmail = gNew.email; a.stok = crypto.randomBytes(16).toString('hex'); }
     if (ws.ip) { const _rk = dayKey(), _re = regPerIp.get(ws.ip); regPerIp.set(ws.ip, _re && _re.d === _rk ? { d: _rk, n: _re.n + 1 } : { d: _rk, n: 1 }); }

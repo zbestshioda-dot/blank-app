@@ -37,7 +37,7 @@ def skin_mask(a):   # the new body's pale peach skin (248,208,176 and its shadin
   s = (mx - mn) / np.maximum(mx, 1); h = 60 * (g - b) / np.maximum(mx - mn, 1)
   return (r == mx) & (mx > 150) & (s > .19) & (s < .45) & (h > 10) & (h < 36)
 
-OUTLINE = True
+OUTLINE = False
 BGC = np.array([200., 20., 87.])   # the art's pink-red background
 def despill(a, band=7, ref=150.):   # JPEG pink: the bg bleeds into outlines (dark pink lines) and edge pixels (pink fringe): take it back out
   op = a[..., 3] > 0; near = op & nd.binary_dilation(~op, iterations=band); a = a.copy()

@@ -16710,6 +16710,7 @@ Object.assign(window.LT_EN, {
   "เจ้าส้ม": "Som the cat",
   "นอนตักอุ่นใจ: หิวช้าลง 10%": "Lap warmer: get hungry 10% slower",
   "หน้าตา": "Face",
+  "สีผิว": "Skin tone",
   "😊 หน้าตา (หน้าที่ซื้อแล้วเปลี่ยนกลับได้ฟรี)": "😊 Faces (switch back to owned faces for free)",
   "หน้าเดิม": "Original face",
   "หน้าหนุ่มตากลม": "Round-eyed boy",

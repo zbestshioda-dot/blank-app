@@ -115,7 +115,8 @@ try { creds = JSON.parse(localStorage.getItem('lt_creds') || 'null'); } catch { 
 
 // ------------------------------------------------------------------ login UI
 // new characters pick a gender and a starter shirt; everyone starts with the same hairstyle
-let avatar = clamp(creds?.avatar ?? 0, 0, 3), gender = creds?.gender || 'm', faceSel = 1;
+let avatar = clamp(creds?.avatar ?? 0, 0, 3), gender = creds?.gender || 'm', faceSel = 1, skinSel = 'warm';
+const SKIN_PICK = [['fair', '#f7cdb0'], ['warm', '#f8d0b0'], ['light', '#f2b98d'], ['brown', '#b9703f'], ['dark', '#7f4a2b']];   // (new body: 'warm' = the sheets' own pale peach)
 const SHIRT_IDS = ['white', 'blue', 'green', 'red'];
 const sw = $('#swatches');
 // character creator: a big live preview (walking in place, tap ◀ ▶ to turn), gender toggle, round shirt colours
@@ -132,11 +133,15 @@ function paintSw() {
     b.onclick = () => { avatar = i; paintSw(); }; shirts.appendChild(b);
   });
   sw.appendChild(shirts);
-  const fl = document.createElement('div'); fl.className = 'lbl'; fl.textContent = 'หน้าตา'; sw.appendChild(fl);   // 😊 free faces f1-f8 (more at the barber)
+  const sl = document.createElement('div'); sl.className = 'lbl'; sl.textContent = 'สีผิว'; sw.appendChild(sl);   // 🎨 skin tone (also free at the barber later)
+  const skins = document.createElement('div'); skins.className = 'shirts skins';
+  SKIN_PICK.forEach(([id, col]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (id === skinSel ? ' on' : ''); const chip = document.createElement('i'); chip.style.background = col; b.appendChild(chip); b.setAttribute('aria-label', id); b.onclick = () => { skinSel = id; paintSw(); }; skins.appendChild(b); });
+  sw.appendChild(skins);
+  const fl = document.createElement('div'); fl.className = 'lbl'; fl.textContent = 'หน้าตา'; sw.appendChild(fl);   // 😊 4 free faces per gender: boys f1-f4, girls f5-f8 (all 8 + more at the barber)
   const faces = document.createElement('div'); faces.className = 'shirts faces';
-  for (let i = 1; i <= 8; i++) {
+  for (let i = gender === 'f' ? 5 : 1, e = i + 3; i <= e; i++) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (i === faceSel ? ' on' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 48; b.appendChild(cv);
-    const paint = () => { const im = faceImg('front'); if (!im) return setTimeout(paint, 300); const g = cv.getContext('2d'); g.fillStyle = '#f8d0b0'; g.beginPath(); g.arc(24, 24, 24, 0, 7); g.fill(); g.drawImage(im, i * 48, 0, 48, 48, 0, -4, 48, 52); }; paint();
+    const paint = () => { const im = faceImg('front'); if (!im) return setTimeout(paint, 300); const g = cv.getContext('2d'); g.fillStyle = (SKIN_PICK.find(k => k[0] === skinSel) || SKIN_PICK[1])[1]; g.beginPath(); g.arc(24, 24, 24, 0, 7); g.fill(); g.drawImage(im, i * 48, 0, 48, 48, 0, -4, 48, 52); }; paint();
     b.onclick = () => { faceSel = i; paintSw(); }; faces.appendChild(b);
   }
   sw.appendChild(faces);
@@ -150,18 +155,20 @@ function paintSw() {
   function draw(t) {
     requestAnimationFrame(draw);
     const box = document.getElementById('createBox'); if (!box || box.classList.contains('hidden') || !chImg) return;
-    const W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+    const k = Math.min(3, Math.max(1, Math.round((window.devicePixelRatio || 1) * 2) / 2)), W = 200, H = 250;   // drawn at the screen's real pixels: sharp on phones
+    if (cv.width !== W * k) { cv.width = W * k; cv.height = H * k; } g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
     // stage: soft light, round pedestal, sparkles
     const gr = g.createRadialGradient(W / 2, H * .55, 10, W / 2, H * .55, W * .62); gr.addColorStop(0, 'rgba(255,236,170,.75)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(W / 2, H - 22, 62, 14, 0, 0, 7); g.fill();
     g.fillStyle = '#e9c98a'; g.beginPath(); g.ellipse(W / 2, H - 26, 58, 12, 0, 0, 7); g.fill(); g.strokeStyle = '#a9742f'; g.lineWidth = 3; g.stroke();
     for (let i = 0; i < 6; i++) { const a = t / 1400 + i * 1.05, x = W / 2 + Math.cos(a) * (70 + i * 3), y = H * .5 + Math.sin(a * 1.3) * 70, o = (Math.sin(t / 300 + i * 2) + 1) / 2; g.globalAlpha = o * .9; g.fillStyle = '#fff3b0'; g.fillRect(x - 2, y - 6, 4, 12); g.fillRect(x - 6, y - 2, 12, 4); } g.globalAlpha = 1;
     const step = Math.floor(t / 150) % 4, bob = Math.abs(Math.sin(t / 150 * Math.PI / 2)) * 2;
-    drawCharTo(g, { g: gender, lk: { hair: 'brown', shirt: SHIRT_IDS[avatar], pants: 'gray', face: 'f' + faceSel } }, W / 2, H - 28 - bob, 215 / CH_REF, prevView, step);
+    g.imageSmoothingEnabled = false;   // crisp pixels on the big preview
+    drawCharTo(g, { g: gender, lk: { hair: 'brown', shirt: SHIRT_IDS[avatar], pants: 'gray', face: 'f' + faceSel, skin: skinSel } }, W / 2, H - 28 - bob, Math.max(1, Math.round(215 / CH_REF * 2)) / 2, prevView, step);
   }
   requestAnimationFrame(draw);
 })();
-const CH_V = 'b30', chSheets = {};
+const CH_V = 'b31', chSheets = {};
 //#part pchar.js
 // ---- glows drawn once into a bitmap and reused: a canvas blur (shadowBlur) every frame is one of the slowest things a phone can do
 const glowCache = new Map();

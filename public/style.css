@@ -3520,6 +3520,7 @@ html body #createBox #swatches .dot>i{position:absolute;inset:13px;border-radius
 html body #createBox #swatches .dot.on{transform:translateY(-4px)}
 html body #createBox #swatches .dot.on::after{content:'';position:absolute;right:-8px;top:-8px;width:24px;height:24px;background:url(assets/login/i_ok.webp?v=2) center/100% no-repeat}
 html body #createBox #swatches .shirts.faces{flex-wrap:wrap;gap:6px 8px;max-width:300px;margin-left:auto;margin-right:auto}
+html body #createBox #swatches .shirts.skins{gap:6px}
 html body #createBox #swatches .faces .dot{flex:0 0 44px;width:44px!important;height:44px!important}
 html body #createBox #swatches .faces .dot>canvas{position:absolute;inset:4px;width:36px;height:36px;border-radius:50%;border:2px solid rgba(60,34,12,.75)}
 html body #createBox .lfHead .lfLogo,html body #createBox .lfHead img{display:none!important}
