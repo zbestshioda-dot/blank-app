@@ -43,11 +43,11 @@ function stepFight(dt) {
     }
     if (FG.run) {
       const st = FG.str0;
-      if (hold) { FG.ten += .7 * st / FG.str * dt * 1.15; FG.dist -= .02 * dt; FG.sta -= .16 * st * dt; }
-      else { FG.ten += (st * .25 - .6) * dt; FG.dist += .07 * st * dt; FG.sta -= .07 * st * dt; }
+      if (hold) { FG.ten += (1.1 * st / FG.str + .15) * dt; FG.dist -= .01 * dt; FG.sta -= .16 * st * dt; }   // reeling against a run: the line soon snaps, let go!
+      else { FG.ten += (st * .25 - .6) * dt; FG.dist += .11 * st * dt; FG.sta -= .06 * st * dt; }
       if (Math.random() < dt * 6) { const f = fishAt(); if (f) FX.burst(f.x, f.y, '#e8f7ff', 2); }
     } else {
-      if (hold) { FG.dist -= 1.35 * (.24 + .16 * (1 - FG.pow)) * (.55 + .45 * (1 - FG.sta)) * dt * (1 + (FG.str - 1) * .5); FG.ten += (.45 - FG.ten) * 2.2 * dt; }
+      if (hold) { FG.dist -= 1.05 * (.24 + .16 * (1 - FG.pow)) * (.55 + .45 * (1 - FG.sta)) * dt * (1 + (FG.str - 1) * .5); FG.ten += (.45 + .2 * FG.pow * FG.sta - FG.ten) * 2.2 * dt; }   // a fresh heavy fish keeps the line tight
       else { FG.ten -= .55 * dt; FG.sta = Math.min(1, FG.sta + .025 * dt); }
     }
     FG.ten = Math.max(0, FG.ten); FG.sta = Math.max(0, FG.sta);

@@ -12,6 +12,7 @@ const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
 const HOLD = require('./hold');   // ✋ hand / 🙌 head
+const FISHF = require('./fishfight');   // 🎣 bite window + fight numbers
 const BUGAPI = require('./bugapi');
 const DOCFEE = require('./docfee'), WWRIDE = require('./wwride'), MPERK = require('./mayorperk'), TTS = require('./tts'), ttsLim = { ip: new Map(), day: '', used: 0 };   // 🔊 NPC voice (ElevenLabs)
 const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each NPC sounds different (ELEVENLABS_VOICE_<group> / ELEVENLABS_VOICES override)
@@ -5489,7 +5490,7 @@ function act(a, m) {
       if (!spend(a, 8)) return;
       const f1 = NBM.easyFish(a) || COACH.on(a), bite = now() + (f1 ? rnd(2000, 3000) : rnd(2500, 7000) / Math.sqrt(rodOf(a).luck)), r = rodOf(a);   // 🌱 a newcomer's first fish bites fast and waits long
       if (f1) NBM.mark(a, 'cast', now());
-      a.cast = { state: 'wait', ch: hourNow(), bite, win: Math.round((2200 + r.zone * 3000 + 30 * fishLv(a)) * (f1 ? 3 : 1)), st: s.id, pool: s.pool, x: a.x, y: a.y }; markMe(a);
+      a.cast = { state: 'wait', ch: hourNow(), bite, win: FISHF.win(r, fishLv(a), f1), st: s.id, pool: s.pool, x: a.x, y: a.y }; markMe(a);
       return;
     }
     case 'pier.reel': case 'pier.hook': {   // strike: too early (only a nibble) scares the fish, inside the bite window hooks it and the fight starts
@@ -5501,10 +5502,8 @@ function act(a, m) {
       if (c.state === 'wait') { c.bite = Math.max(c.bite, now() + 1500); markMe(a); return toast(a, 'ยังไม่ใช่! ทุ่นแค่ไหว รอให้ทุ่นจมก่อนค่อยตวัด', '⏳', false); }
       if (c.state !== 'bite') return;
       const id = NBM.firstFish(a) ? NBM.pickFirst(D.FISH[c.pool] || D.FISH.lake, D.ITEMS) : legendRoll(a, c) || rollFish(a, c.pool) || (NBM.easyFish(a) ? (D.FISH[c.pool] || D.FISH.lake).filter(([i]) => i).sort((x, y) => y[1] - x[1])[0]?.[0] : null), it = id ? D.ITEMS[id] : null, rar = it ? it.rar || 1 : 0, r = rodOf(a) || D.RODS.bamboo;
-      const pow = NBM.easyFish(a) ? .1 : id ? clamp([.1, .15, .3, .45, .6, .72][Math.min(rar, 5)] + (it.base >= 1500 ? .04 : 0), .1, .76) : .1;   // the rarer the fish, the harder it fights
       if (NBM.firstFish(a)) NBM.mark(a, 'hook', now());
-      c.state = 'fight'; c.fish = id; c.t0 = now(); c.min = Math.round([.5, .6, 1.2, 2.2, 3.5, 5][Math.min(rar, 5)] * 1000);
-      c.fight = { pow: +pow.toFixed(2), str: +(1 + (r.zone - .2) * 2.6 + .02 * fishLv(a)).toFixed(2), land: Math.round(1100 + r.zone * 1300), seed: rint(1, 1e9), min: c.min };
+      c.state = 'fight'; c.fish = id; c.t0 = now(); c.fight = FISHF.fight(r, fishLv(a), rar, it?.base || 0, !!NBM.easyFish(a), rint(1, 1e9)); c.min = c.fight.min;
       markMe(a); return send(a, { t: 'hooked', fight: c.fight });
     }
     case 'pier.land': {                     // the fish was played out and lifted at the right moment
