@@ -400,46 +400,84 @@ function groundCh(ch, tx, ty) {
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
-  if (ch === 's' && pondRim(tx, ty)) ch = '.';   // 🌊 thin sand ring round a pond: lawn, the grassy bank (edges.webp) hangs over the water (user 20 Dec)
+  if (ch === 's' && pondRim(tx, ty)) ch = '.';
+  if (ch === 'c' && lakeWalk(tx, ty)) ch = '.';   // 🌊 the stone walk round the lake / ponds: lawn now (user 20 Dec)   // 🌊 thin sand ring round a pond: lawn, the grassy bank (edges.webp) hangs over the water (user 20 Dec)
   return ch;
 }
 const wetBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (tileAt(x + a, y + b) === 'w') return true; return false; };
 // 🌉 piers (user 20 Dec): each run of plank tiles over water is drawn as one wooden pier from tools/cut_pier.py pieces
 const PIER_IMG = new Image(), PIER_C = new Map(); let PIER_M = null;
-fetch('assets/pier.json?v=1').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_C.clear(); clearGroundCache(); }; PIER_IMG.src = 'assets/pier.webp?v=1'; }).catch(() => {});
+fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_C.clear(); clearGroundCache(); }; PIER_IMG.src = 'assets/pier.webp?v=3'; }).catch(() => {});
 function pierRect(tx, ty) {
   let x0 = tx, x1 = tx, y0 = ty, y1 = ty;
   while (tileAt(x0 - 1, ty) === 'p') x0--; while (tileAt(x1 + 1, ty) === 'p') x1++;
   while (tileAt(tx, y0 - 1) === 'p') y0--; while (tileAt(tx, y1 + 1) === 'p') y1++;
   return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
-function pierCanvas(R) {   // the whole pier at 64 px a tile
+const PU = 64;   // pier canvas: 64 px a tile, one tile of margin round it (shadow, piles in the water)
+function pierCanvas(R) {
   const k = G.map.w + ':' + R.x0 + ',' + R.y0; if (PIER_C.has(k)) return PIER_C.get(k);
   let wet = false; for (let y = R.y0 - 1; y <= R.y0 + R.h && !wet; y++) for (let x = R.x0 - 1; x <= R.x0 + R.w; x++) if (tileAt(x, y) === 'w') { wet = true; break; }
   let c = null;
   if (wet) {
-    const U = 64, c2 = document.createElement('canvas'); c2.width = R.w * U; c2.height = R.h * U; const g = c2.getContext('2d'), M = PIER_M;
-    const pc = (n, x, y, w, h) => g.drawImage(PIER_IMG, M[n][0], M[n][1], M[n][2], M[n][3], x, y, w, h);
-    if (R.h >= R.w) {   // runs up-down: post-and-lamp head on the land end, deck, the far end on legs
-      const W = R.w * U, sc = W / 128, H = R.h * U, top = tileAt(R.x0, R.y0 - 1) !== 'w';
+    const U = PU, W = R.w * U, H = R.h * U, c2 = document.createElement('canvas'); c2.width = W + 2 * U; c2.height = H + 2 * U;
+    const g = c2.getContext('2d'), M = PIER_M, pc = (n, x, y, w, h) => g.drawImage(PIER_IMG, M[n][0], M[n][1], M[n][2], M[n][3], x, y, w, h);
+    const pile = (x, y, h) => {   // a pile standing in the water: wood down to the water line, rings round its foot
+      const w = U * .42; pc('pile', x - w / 2, y, w, h);
+      g.globalAlpha = .75; pc('ripple', x - U * .42, y + h - U * .2, U * .84, U * .43); g.globalAlpha = 1;
+    };
+    const shade = (x, y, w, h) => { g.save(); g.filter = 'blur(6px)'; g.fillStyle = 'rgba(8,28,48,.32)'; g.fillRect(x, y, w, h); g.restore(); };
+    g.translate(U, U);
+    if (R.h >= R.w) {   // runs up-down: head with posts on the land end, deck, the far end on legs over the water
+      const top = tileAt(R.x0, R.y0 - 1) !== 'w', sc = W / 128;
       if (!top) { g.translate(0, H); g.scale(1, -1); }
-      const hEnd = M.end[3] * sc;
-      for (let y = M.head[3] * sc * .85, i = 0; y < H - hEnd * .6; i++) { const n = i % 3 === 1 ? 'post' : 'deck', h = M[n][3] * sc; pc(n, 0, y, W, h); y += h * .92; }
-      pc('end', 0, H - hEnd, W, hEnd); pc('head', 0, 0, W, M.head[3] * sc);
-    } else {   // runs left-right: planks across, repeated
-      const H = R.h * U, sc = H / M.hdeck[3], w = M.hdeck[2] * sc;
-      for (let x = 0; x < R.w * U; x += w - 2) pc('hdeck', x, 0, w, H);
+      let wy = R.h; for (let r = 0; r < R.h; r++) { const yy = top ? R.y0 + r : R.y0 + R.h - 1 - r; if (tileAt(R.x0 - 1, yy) === 'w' || tileAt(R.x0 + R.w, yy) === 'w') { wy = r; break; } }
+      const y0 = wy * U, hEnd = M.end[3] * sc;
+      shade(U * .18, y0, W + U * .12, H - y0 + U * .55);
+      for (let y = y0 + U * .35; y < H - U * .9; y += U * 1.5) { pile(U * .06, y, U * .85); pile(W - U * .06, y, U * .85); }   // piles along both sides
+      const yEnd = H - hEnd * .8;   // the far end's deck stops at the last plank tile, its legs stand in the water below
+      g.globalAlpha = .8; for (const fx of [.16, .87]) pc('ripple', W * fx - U * .45, yEnd + hEnd * .9, U * .9, U * .46); g.globalAlpha = 1;
+      g.save(); g.beginPath(); g.rect(-U, -U, W + 2 * U, yEnd + hEnd * .5 + U); g.clip();
+      for (let y = M.head[3] * sc * .85, i = 0; y < yEnd + hEnd * .5; i++) { const n = i % 3 === 1 ? 'post' : 'deck', h = M[n][3] * sc; pc(n, 0, y, W, h); y += h * .92; }
+      g.restore(); pc('end', 0, yEnd, W, hEnd); pc('head', 0, 0, W, M.head[3] * sc);
+    } else {   // runs left-right: planks across, piles along the front edge
+      const sc = H / M.hdeck[3], w = M.hdeck[2] * sc;
+      shade(0, H * .4, W + U * .1, H * .6 + U * .5);
+      for (let x = U * .5; x < W; x += U * 1.5) if (tileAt(R.x0 + Math.floor(x / U), R.y0 + R.h) === 'w') pile(x, H - U * .45, U * .9);
+      for (let x = 0; x < W; x += w - 2) pc('hdeck', x, 0, w, H);
     }
     c = c2;
   }
   PIER_C.set(k, c); return c;
+}
+let PIER_L = null, PIER_LM = null;
+function pierRects() {   // every pier on this map (a short list), found once
+  if (PIER_LM === G.map) return PIER_L; PIER_LM = G.map; PIER_L = []; const seen = new Set();
+  for (let y = 0; y < G.map.h; y++) for (let x = 0; x < G.map.w; x++) if (tileAt(x, y) === 'p' && !seen.has(x + y * 4096)) {
+    const R = pierRect(x, y); for (let b = 0; b < R.h; b++) for (let a = 0; a < R.w; a++) seen.add(R.x0 + a + (R.y0 + b) * 4096); PIER_L.push(R);
+  }
+  return PIER_L;
 }
 function pierTile(tx, ty, px, py, tm) {
   if (!PIER_M || !PIER_IMG.naturalWidth) return false;
   const R = pierRect(tx, ty), c = pierCanvas(R); if (!c) return false;
   const v = R.h >= R.w, un = v ? tileAt(R.x0 - 1, ty) : tileAt(tx, R.y0 - 1);   // under the pier: what lies beside it (water or the shore)
   drawTile(un === 'p' || !un ? 'w' : un, tx, ty, px, py, tm);
-  const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0) * 64, (ty - R.y0) * 64, 64, 64, px, py, S, S); return true;
+  const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0 + 1) * PU, (ty - R.y0 + 1) * PU, PU, PU, px, py, S, S); return true;
+}
+function pierWater(tx, ty, px, py) {   // a water tile beside a pier: its shadow and piles
+  if (!PIER_M || !PIER_IMG.naturalWidth) return;
+  for (const R of pierRects()) {
+    if (tx < R.x0 - 1 || ty < R.y0 - 1 || tx > R.x0 + R.w || ty > R.y0 + R.h) continue;
+    const c = pierCanvas(R); if (!c) continue;
+    const x0 = Math.round(px), y0 = Math.round(py);   // edge to edge, no overlap: the see-through shadow would double up on a seam
+    ctx.drawImage(c, (tx - R.x0 + 1) * PU, (ty - R.y0 + 1) * PU, PU, PU, x0, y0, Math.round(px + TS) - x0, Math.round(py + TS) - y0);
+  }
+}
+function lakeWalk(tx, ty) {   // cobbles within 2 tiles of a pond, with a lawn near (not a plaza in the sand)
+  let w = 0, gr = 0;
+  for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const c = tileAt(tx + a, ty + b); if (c === 'w') w = 1; else if (c !== 's' && MAT(c) === 'grass') gr = 1; }
+  return w && gr;
 }
 function pondRim(tx, ty) {   // sand one tile wide between a lawn (or the walk beside it) and a pond (not a beach: no sand behind the water side)
   let w = 0, gr = 0;

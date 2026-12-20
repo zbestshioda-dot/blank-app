@@ -13,7 +13,10 @@ BOX = {   # preview boxes (x0, y0, x1, y1)
     'post': (898, 422, 1145, 662),     # deck with posts both sides
     'end': (60, 745, 300, 968),        # far end on legs
     'hdeck': (1198, 448, 1438, 632),   # side-on deck (planks across): bridges that run left-right
+    'pile': (155, 1062, 205, 1228),    # a bare pile
+    'ripple': (1098, 1345, 1240, 1428),  # water rings round a pile
 }
+KEEP = {'pile': 40, 'ripple': 128}   # their own width (px) instead of the pier's
 def piece(b):
     x0, y0, x1, y1 = [round(v * K) for v in b]; a = A[y0:y1, x0:x1]
     mx, mn = a.max(2), a.min(2); sat = mx - mn
@@ -25,10 +28,10 @@ def piece(b):
 P = {k: piece(b) for k, b in BOX.items()}
 W = 128   # every piece scaled to 128 px across (the pier's width: 2 tiles)
 for k in P:
-    p = P[k]; P[k] = p.resize((W, round(p.height * W / p.width)), Image.LANCZOS)
+    p = P[k]; w = KEEP.get(k, W); P[k] = p.resize((w, round(p.height * w / p.width)), Image.LANCZOS)
     a = np.asarray(P[k]).copy(); a[..., 3] = np.where(a[..., 3] > 128, 255, 0); P[k] = Image.fromarray(a)
 x = 0; meta = {}; H = max(p.height for p in P.values())
 out = Image.new('RGBA', (W * len(P) + 2 * len(P), H))
-for k, p in P.items(): out.paste(p, (x, 0)); meta[k] = [x, 0, p.width, p.height]; x += W + 2
+for k, p in P.items(): out.paste(p, (x, 0)); meta[k] = [x, 0, p.width, p.height]; x += p.width + 2
 out.save(OUT + '.webp', quality=90, method=6); json.dump(meta, open(OUT + '.json', 'w'))
 print(meta)

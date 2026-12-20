@@ -320,7 +320,7 @@ const EDGE_SOFT = false;   // true = the old curved/soft edges back
 function drawEdges(tx, ty, px, py) {
   const me = MAT(gAt(tx, ty)); if (!me) return;
   if (!EDGE_SOFT) {   // 17 Dec (user): hard tile edges, no rounded corners or grass fringes; only the kerb stays
-    if (me === 'water' && !SNOW) { bankDraw(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec)
+    if (me === 'water') { if (!SNOW) bankDraw(tx, ty, px, py); pierWater(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec)
     if (me !== 'road' && me !== 'pave') return;
     for (let d = 0; d < 4; d++) { const nb = MAT(gAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (me === 'road' && nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); else if (me === 'pave' && nb === 'road') edgeDraw('curbLip', d, px, py); }
     return;
