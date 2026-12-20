@@ -21,7 +21,7 @@ function onMeDiff(a, b) {
   if (a.energy < (b.eCap || 100) - .5 && b.energy >= (b.eCap || 100)) toast('พลังงานเต็มแล้ว!', '⚡');
   if (b.energy - a.energy >= 8) FX.float(x + .5, y + .2, `+${Math.round(b.energy - a.energy)}⚡`, '#f2c94c', .34);
   if (b.health - a.health >= 8) { FX.float(x - .5, y + .2, `+${Math.round(b.health - a.health)}❤️`, '#ff8a8a', .34); FX.ring(x, y, '#8fe3a6', 700, 1); }
-  if (!a.cast && b.cast) { bobber = findWater(s.x, s.y); castT = performance.now(); FX.play('cast'); if (bobber) setTimeout(() => { FX.play('plop'); FX.ring(bobber.x, bobber.y, '#fff', 800, 1); }, 380); }
+  if (!a.cast && b.cast) { bobber = findWater(s.x, s.y, FA_DIRS[s.view]) || findWater(s.x, s.y); castT = performance.now(); FX.play('cast'); if (bobber) setTimeout(() => { FX.play('plop'); FX.ring(bobber.x, bobber.y, '#fff', 800, 1); }, 300); }
   if (!b.cast) { bobber = null; FG = null; reelHold = false; if (a.cast) holdAfterTp = false; }
   if (!a.down && b.down) { FX.play('fail'); closePanel(); }
   if (a.down && !b.down) FX.play('heal');
@@ -30,9 +30,9 @@ const ICON_SFX = { '🍳': 'sizzle', '🍛': 'munch', '🍜': 'munch', '🍲': '
 function toastSfx(m) { if (!m.ok) return FX.play('fail'); if (m.sfx === 'drink' || m.sfx === 'munch') return FX.play(m.sfx); if (ICON_SFX[m.icon]) FX.play(ICON_SFX[m.icon]); }
 // the float lands 2-3 tiles out, in the direction with the most open water
 let castT = 0;
-function findWater(x, y) {
+function findWater(x, y, dirs) {   // dirs: only these ways (the way I face), else all 8
   let best = null, bn = 0;
-  for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) {
+  for (const [dx, dy] of dirs || [[0, 1], [0, -1], [1, 0], [-1, 0], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) {
     let n = 0, far = null;
     for (let d = 1; d <= 4; d++) { const tx = Math.floor(x + dx * d), ty = Math.floor(y + dy * d); if (tileAt(tx, ty) === 'w') { n++; if (d <= 3.2) far = { x: x + dx * Math.min(d, 2.8), y: y + dy * Math.min(d, 2.8) }; } else if (n) break; }
     if (far && n > bn) { bn = n; best = far; }
@@ -46,19 +46,15 @@ function drawOtherCasts(X, Y, t) {
     if (s.id === myId || !s.fc || !s.fcB || areaOf(s.x, s.y)?.id !== here) continue;
     const b = s.fcB, px = s.rx * TS + X, py = s.ry * TS + Y + TS * .32;
     if (px < -TS * 4 || px > VW + TS * 4 || py < -TS * 4 || py > VH + TS * 4) continue;
-    const ddx = b.x - s.rx, ddy = b.y - s.ry, dl = Math.hypot(ddx, ddy) || 1, ux = ddx / dl, uy = ddy / dl, side = ux >= -.05 ? 1 : -1;
-    const hx = px + side * TS * .18, hy = py - TS * .78, fight = s.fc === 3, bend = TS * (fight ? .4 : s.fc === 2 ? .25 : .08);
-    const tx0 = hx + ux * TS * .75 + side * TS * .45, ty0 = hy + uy * TS * .45 - TS * .85, tx = tx0 + ux * bend * .5, ty = ty0 + bend;
-    const cx0 = (hx + tx0) / 2 - side * bend * .15, cy0 = (hy + ty0) / 2 - bend * .25;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(cx0, cy0, tx, ty); ctx.stroke();
-    ctx.strokeStyle = '#c9a26a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(cx0, cy0, tx, ty); ctx.stroke();
-    const fl = Math.min(1, (performance.now() - (s.fcT || 0)) / 380);
+    if (!s._tip) continue;                                   // (rod drawn with their body: fishart.js)
+    const ddx = b.x - s.rx, ddy = b.y - s.ry, fight = s.fc === 3, tx = s._tip.x, ty = s._tip.y;
+    const fl = Math.min(1, (performance.now() - (s.fcT || 0)) / 300);
     let ex = (s.rx + ddx * fl) * TS + X, ey = (s.ry + ddy * fl) * TS + Y - Math.sin(fl * Math.PI) * TS * 1.2 + Math.sin(t / 420 + s.id) * 1.5;
     if (s.fc === 2) { ex += Math.sin(t / 35) * 3; ey += TS * .1; }
     if (fight) { ex += Math.sin(t / 160) * TS * .35; ey += Math.cos(t / 210) * TS * .2; if (Math.random() < .06) FX.ring((ex - X) / TS, (ey - Y) / TS, '#fff', 360, .5); }
-    ctx.strokeStyle = fight ? '#ffd34d' : 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tx, ty);
+    ctx.strokeStyle = fight ? '#ffd34d' : '#dfe4e8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx + .5, ty + .5);
     ctx.quadraticCurveTo((tx + ex) / 2, Math.max(ty, ey) + (fight ? 0 : TS * .4), ex, ey); ctx.stroke();
+    if (!fight && faPiece(s.fc === 2 ? 'fsplash' : 'float', ex, ey, s.fc === 2 ? 7 : 5.5, 7, TS * FA_PX * 1.3)) continue;
     if (!fight) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey - TS * .04, TS * .07, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#e8402f'; ctx.beginPath(); ctx.arc(ex, ey - TS * .04, TS * .07, 0, Math.PI); ctx.fill(); }
     else { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(ex, ey, TS * .22, TS * .08, 0, 0, 7); ctx.fill(); }
   }
@@ -66,18 +62,10 @@ function drawOtherCasts(X, Y, t) {
 function drawBobber(X, Y, t) {
   if (!bobber || !me?.cast) return;
   const s = P.get(myId); if (!s) return;
-  const c = me.cast, now0 = performance.now(), fl = Math.min(1, (now0 - castT) / 380);
-  const px = s.rx * TS + X, py = s.ry * TS + Y + TS * .32, hx = px + (bobber.x > s.rx ? 1 : -1) * TS * .18, hy = py - TS * .78;
+  const c = me.cast, now0 = performance.now(), fl = Math.min(1, (now0 - castT) / 300);   // ~0.3 s flight
   const tens = FG ? FG.ten : c.state === 'bite' ? .5 : .1;
-  // the rod: from the hands up toward the water, bending more the harder the fish pulls
-  const ddx = bobber.x - s.rx, ddy = bobber.y - s.ry, dl = Math.hypot(ddx, ddy) || 1, ux = ddx / dl, uy = ddy / dl, side = ux >= -.05 ? 1 : -1;
-  const bend = TS * (.06 + tens * .5);
-  const tx0 = hx + ux * TS * .75 + side * TS * .45, ty0 = hy + uy * TS * .45 - TS * .85;   // held up and out over the water
-  const tx = tx0 + ux * bend * .5, ty = ty0 + bend;                                        // the tip dips toward the fish
-  const cx0 = (hx + tx0) / 2 - side * bend * .15, cy0 = (hy + ty0) / 2 - bend * .25;
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(cx0, cy0, tx, ty); ctx.stroke();
-  ctx.strokeStyle = '#c9a26a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(cx0, cy0, tx, ty); ctx.stroke();
+  if (!s._tip) return;                                      // the rod is drawn with the body (fishart.js), which leaves where its tip is
+  const tx = s._tip.x, ty = s._tip.y;
   // where the line ends: the float, or the fish once it is hooked
   let ex, ey, sub = false;
   if (FG) { const f = fishAt(); ex = f.x * TS + X; ey = f.y * TS + Y; }
@@ -92,10 +80,11 @@ function drawBobber(X, Y, t) {
     }
   }
   // the line: sags when slack, straight and red-hot when it is about to snap
-  const col = tens > .8 ? ((now0 / 90 | 0) % 2 ? '#ff4a3a' : '#ffd0c8') : tens > .55 ? '#ffd34d' : 'rgba(255,255,255,.85)';
+  const col = tens > .8 ? ((now0 / 90 | 0) % 2 ? '#ff4a3a' : '#ffd0c8') : tens > .55 ? '#ffd34d' : '#dfe4e8';
+  if (c.state === 'bite' && !FG) { ex += Math.sin(now0 / 25) * 1.5; }   // the line trembles on a bite
   const sag = FG ? TS * Math.max(0, .5 - tens) * 1.4 : fl < 1 ? 0 : TS * .45;
-  ctx.strokeStyle = col; ctx.lineWidth = tens > .55 ? 1.8 : 1.3;
-  ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + ex) / 2, (ty + ey) / 2 + sag, ex, ey); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = tens > .55 ? 1.5 : 1; ex = Math.round(ex); ey = Math.round(ey);
+  ctx.beginPath(); ctx.moveTo(tx + .5, ty + .5); ctx.quadraticCurveTo((tx + ex) / 2, (ty + ey) / 2 + sag, ex, ey); ctx.stroke();
   if (FG) {                                                  // the fish: a dark shape under the water, splashing on its runs; at the bank it leaps
     const f = fishAt(), big = TS * (.22 + FG.pow * .3), leap = FG.mode === 'land' && now0 >= FG.surf && now0 <= FG.surfEnd;
     ctx.save(); ctx.translate(ex, ey);
@@ -114,9 +103,12 @@ function drawBobber(X, Y, t) {
     if (FG.run && Math.random() < .25) FX.ring(f.x, f.y, '#fff', 300, .3 + FG.str0 * .4);
     return;
   }
-  // the float
+  // the float: bobbing, a ripple now and then; on a bite it goes under with a splash
+  const fs = TS * FA_PX * 1.3;
+  if (fl >= 1 && !sub) { const u = ((now0 - castT) % 1500) / 1500; faPiece('ripple', ex, ey + fs * 2, 9, 5, fs * (.8 + u * .7), (1 - u) * .8); }
+  if (sub && now0 - fishBiteT < 450) faPiece('splash', ex, ey, 8, 10, fs * (1 + (now0 - fishBiteT) / 900));
+  if (faPiece(sub ? 'fsplash' : 'float', ex, ey, sub ? 7 : 5.5, sub ? 7 : 7, fs)) return;
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, TS * .1, 0, sub ? Math.PI : 7, sub); ctx.fill();
   ctx.fillStyle = '#e0453a'; ctx.beginPath(); ctx.arc(ex, ey, TS * .1, Math.PI, 0); if (!sub) ctx.fill();
-  if (sub) { ctx.font = `800 ${Math.round(TS * .45)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd34d'; ctx.fillText('!', ex, ey - TS * .5); }
 }
 

@@ -5513,8 +5513,8 @@ function act(a, m) {
     }
     case 'pier.lose': {                     // the line snapped, the fish ran off with it or the hook slipped
       if (!a.cast) return;
-      if (a.cast.state === 'fight' && NBM.easyFish(a)) { const f = a.cast.fish; a.cast = null; return giveCatch(a, f); }   // 🌱 the first 3 fish never get away
-      const why = { snap: '💥 สายขาด! ดึงตอนปลากำลังสู้แรงเกินไป', run: '🐟 ปลาลากสายออกไปไกลจนหลุด', slack: '〰️ สายหย่อนนานไป เบ็ดหลุดจากปากปลา', miss: '💦 ยกไม่ทันจังหวะ ปลาดิ้นหลุดไปแล้ว' }[m.why] || 'ปลาหลุดไปแล้ว';
+      if (a.cast.state === 'fight' && NBM.easyFish(a) && m.why !== 'cancel') { const f = a.cast.fish; a.cast = null; return giveCatch(a, f); }   // 🌱 the first 3 fish never get away
+      const why = FISHF.loseMsg(m.why);
       a.cast = null; markMe(a); return toast(a, why, '🎣', false);
     }
     // ---------------- gardens

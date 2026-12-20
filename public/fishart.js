@@ -1,0 +1,63 @@
+'use strict';
+// 🎣 fishing art: the rod in the hands (4 facings × 3 bends), float, ripple, splash, "!" over the head, the catch held up.
+// (part of game.js: the server puts it back at its `//#part fishart.js` line, inside game.js's wrapper)
+// Picture: public/assets/fishing/fishing.webp, cut from tools/art_src/fishing_rods.jpg by tools/cut_fishart.py (it prints FA_R).
+// 🔁 New rod art: replace the jpg and re-run the cutter, or drop in any webp/png with the same layout and paste FA_R.
+//    FA_R rods: [x, y, w, h, handX, handY, tipX, tipY] (hand = where the grip sits in the hands, tip = where the line leaves).
+// While the picture is missing or loading, simple drawn placeholders are used: the game never breaks over it.
+const FA_R = {"down0":[0,0,11,46,7,0,7,45],"down1":[12,0,12,44,6,0,5,43],"down2":[25,0,16,43,2,0,5,42],"up0":[42,0,11,46,3,45,3,0],"up1":[54,0,11,44,1,43,7,0],"up2":[66,0,14,44,9,43,11,0],"left0":[81,0,46,12,45,2,0,2],"left1":[128,0,46,13,45,7,0,4],"left2":[175,0,45,19,44,16,0,11],"right0":[0,47,46,12,0,2,45,1],"right1":[47,47,45,14,0,6,44,4],"right2":[93,47,45,19,0,16,44,11],"float":[139,47,11,10],"fsplash":[151,47,14,12],"ripple":[166,47,18,10],"splash":[185,47,16,13],"bang":[202,47,5,15],"fish":[208,47,13,8],"hook":[222,47,9,15]};
+const FA_HAND = { down: [.16, -.55], up: [.14, -.62], left: [-.2, -.58], right: [.2, -.58] };   // grip point from the feet, in tiles
+const FA_PX = 1 / 27;      // tiles per art pixel (a 46 px rod ≈ 1.7 tiles)
+const FA_UP_MS = 1300;     // the catch is held up over the head this long
+const FA_IMG = new Image(); FA_IMG.src = '/assets/fishing/fishing.webp?v=1';
+const faOk = () => FA_IMG.complete && FA_IMG.naturalWidth > 0;
+let fishUp = null;         // { t0, id } — the fish I just landed, shown over my head
+// draw one cut piece with its own point (ax, ay in art pixels) at screen x, y; pixel-snapped, no smoothing
+function faPiece(n, x, y, ax, ay, s, alpha = 1) {
+  const r = FA_R[n]; if (!r || !faOk()) return false;
+  const dx = Math.round(x - ax * s), dy = Math.round(y - ay * s), w = Math.round(r[2] * s), h = Math.round(r[3] * s);
+  const sm = ctx.imageSmoothingEnabled, a0 = ctx.globalAlpha; ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a0 * alpha;
+  ctx.drawImage(FA_IMG, r[0], r[1], r[2], r[3], dx, dy, w, h); ctx.imageSmoothingEnabled = sm; ctx.globalAlpha = a0; return true;
+}
+// who is fishing and how: { dir, lvl, wait/bite/fight } from my own cast or the roster (s.fc 1 wait · 2 bite · 3 fight, s.fcB = float)
+function faCast(p) {
+  const mine = p.id === myId, b = mine ? (me?.cast && bobber) : p.fc && p.fcB; if (!b) return null;
+  const dx = b.x - p.rx, dy = b.y - p.ry, V = { left: -dx, right: dx, up: -dy, down: dy };
+  const dir = V[p.view] > .3 ? p.view : Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';   // the way the body faces, if the float is that way
+  const st = mine ? me.cast.state : ['', 'wait', 'bite', 'fight'][p.fc] || 'wait', ten = mine && FG ? FG.ten : st === 'fight' ? .6 : st === 'bite' ? .4 : 0;
+  return { dir, st, lvl: ten > .55 ? 2 : ten > .25 ? 1 : 0 };
+}
+// before the body: works out the rod (drawn now when it is behind, facing up) and raises the arms for a catch
+function faPre(p, px, py, H) {
+  p.armsUp = p.id === myId && !!fishUp && performance.now() - fishUp.t0 < FA_UP_MS;
+  const c = p.armsUp ? null : faCast(p); p._tip = null; if (!c) return null;
+  const r = { c, px, py, H }; if (c.dir === 'up') faRod(p, r); return r;
+}
+// after the body: the rod in front (down / left / right), the "!" on a bite, the catch held up
+function faPost(p, r, px, py, H) {
+  if (r && r.c.dir !== 'up') faRod(p, r);
+  const now0 = performance.now(), top = py - H * .97;
+  if (r?.c.st === 'bite') {                                   // ❗ a bite: pops up and bounces
+    const u = (now0 - (p.id === myId ? fishBiteT : 0)) / 160, k = p.id === myId ? Math.min(1, Math.max(.3, u)) : 1, s = TS * FA_PX * 1.4 * k, y = top - TS * (.42 + Math.abs(Math.sin(now0 / 140)) * .08);
+    if (!faPiece('bang', px, y, 2.5, 15, s)) { ctx.fillStyle = '#ff4a3a'; ctx.font = `bold ${Math.round(TS * .5 * k)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('!', Math.round(px), Math.round(y)); }
+  }
+  if (p.armsUp) {                                             // 🐟 held up high, then it fades away
+    const u = (now0 - fishUp.t0) / FA_UP_MS, y = top - TS * (.12 + Math.min(1, u * 5) * .18), a = u > .8 ? (1 - u) / .2 : 1;
+    const it = fishUp.id && G?.items?.[fishUp.id], sp = it?.spr && atlas?.sprites?.[it.spr];
+    if (sp && atlasImg) { const s = TS * .9 / Math.max(sp[2], sp[3]), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a; ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(px - sp[2] * s / 2), Math.round(y - sp[3] * s), Math.round(sp[2] * s), Math.round(sp[3] * s)); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm; }
+    else if (!faPiece('fish', px, y, 6.5, 8, TS * FA_PX * 2.2, a)) { ctx.globalAlpha = a; ctx.fillStyle = '#c7d4dc'; ctx.beginPath(); ctx.ellipse(px, y - TS * .12, TS * .25, TS * .1, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  }
+}
+// the rod: grip in the hands, tip out over the water; p._tip = where the line starts (used by drawBobber / drawOtherCasts)
+function faRod(p, r) {
+  const { c, px, py } = r, h = FA_HAND[c.dir], hx = px + h[0] * TS, hy = py + h[1] * TS, n = c.dir + c.lvl, q = FA_R[n], s = TS * FA_PX;
+  if (faPiece(n, hx, hy, q[4], q[5], s)) { p._tip = { x: Math.round(hx + (q[6] - q[4] + .5) * s), y: Math.round(hy + (q[7] - q[5] + .5) * s) }; return; }
+  // placeholder: a plain two-tone stick bending toward the water
+  const L = TS * 1.3, ux = c.dir === 'left' ? -1 : c.dir === 'right' ? 1 : 0, uy = c.dir === 'up' ? -1 : c.dir === 'down' ? 1 : 0, bend = TS * .15 * c.lvl;
+  const tx = Math.round(hx + ux * L), ty = Math.round(hy + uy * L - (ux ? TS * .3 : 0) + bend);
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + tx) / 2, (hy + ty) / 2 - bend, tx, ty); ctx.stroke();
+  ctx.strokeStyle = '#c9a26a'; ctx.lineWidth = 1; ctx.stroke(); p._tip = { x: tx, y: ty };
+}
+// 🧭 water straight ahead of where I face (and its two diagonals)? Facing dry land: no cast.
+const FA_DIRS = { down: [[0, 1], [.7, .7], [-.7, .7]], up: [[0, -1], [.7, -.7], [-.7, -.7]], left: [[-1, 0], [-.7, .7], [-.7, -.7]], right: [[1, 0], [.7, .7], [.7, -.7]] };
+const faAhead = () => { const s = P.get(myId); return s ? findWater(s.x, s.y, FA_DIRS[s.view] || null) : null; };

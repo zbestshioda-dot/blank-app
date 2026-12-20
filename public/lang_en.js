@@ -16755,4 +16755,11 @@ Object.assign(window.LT_EN, {
   "🙌 เก็บ": "🙌 Put Away",
   "🙌 ทูนหัว": "🙌 On Head",
   "ทูน{}ไว้บนหัวแล้ว · ทุกคนเห็น": "Carrying {0} on your head · everyone sees it",
+  "หันหน้าไปทางน้ำก่อนถึงจะเหวี่ยงเบ็ดได้ (กดเดินเข้าหาน้ำ)": "Face the water to cast (walk toward it)",
+  "💥 สายขาด! ดึงตอนปลากำลังสู้แรงเกินไป": "💥 Line snapped! You reeled too hard while the fish was fighting",
+  "🐟 ปลาลากสายออกไปไกลจนหลุด": "🐟 The fish ran too far and got away",
+  "〰️ สายหย่อนนานไป เบ็ดหลุดจากปากปลา": "〰️ The line was slack too long, the hook slipped out",
+  "💦 ยกไม่ทันจังหวะ ปลาดิ้นหลุดไปแล้ว": "💦 Missed the lift, the fish wriggled free",
+  "🎣 เก็บเบ็ดแล้ว": "🎣 Rod put away",
+  "ปลาหลุดไปแล้ว": "The fish got away",
 });
