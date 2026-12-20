@@ -6,8 +6,8 @@
 
 Each texture is a hand-picked box of the sheet (CROP, in the sheet's 1400 px preview coordinates), scaled to the atlas
 cell (96 px = 2 map tiles), softened (SOFT) and made seamless (its edges blended with a half-shifted copy) unless RAW.
-Writes the cell into public/assets/atlas.webp (desktop) and atlas_tex.webp (phones). Afterwards: bump AV in public/game.js
-and run node tools/bake_curves.js (the phones' pre-baked curved shore/path tiles use these textures).
+Writes the cell into public/assets/atlas_tex.webp (all screens). Afterwards: bump the tag after AV on atlas_tex.webp in
+public/maptiles.js and run node tools/bake_curves.js (the phones' pre-baked curved shore/path tiles use these textures).
 """
 import json, os, sys
 import numpy as np
@@ -17,8 +17,9 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = os.path.joi
 SRC = os.path.join(R, 'tools', 'art_src', 'ground_sheet.jpg')
 CROP = {'g_asphalt': (100, 405, 205, 510), 'g_sidewalk': (3, 700, 103, 800), 'g_grass': (0, 0, 345, 172), 'g_water': (1210, 1105, 1395, 1200),
         'g_dirt': (10, 210, 190, 390), 'g_cobble': (1110, 1005, 1200, 1095),
+        'g_terracotta': (803, 1002, 902, 1097),   # 🧱 basket-weave pavers (the town square + every 'k' paving)
         'g_grass3': (175, 0, 345, 172), 'g_grass_dots': (520, 0, 610, 172), 'g_grass_flowers': (350, 0, 520, 172)}   # lawn patches (blended over g_grass as soft blobs)
-RAW = {'g_sidewalk'}            # slabs already repeat cleanly: no edge blend (it would smear the grout lines)
+RAW = {'g_sidewalk', 'g_terracotta'}            # slabs already repeat cleanly: no edge blend (it would smear the grout lines)
 FLAT = {'g_grass', 'g_grass3', 'g_grass_dots', 'g_grass_flowers'}   # lawns: big dark blotches squashed to the sheet's grass tone (they read as spots when repeated)
 
 
@@ -48,7 +49,7 @@ def main():
     os.makedirs(prev, exist_ok=True)
     for n in names: texture(n).save(os.path.join(prev, n + '.png'))
     return print('preview ->', prev)
-  for at in ('atlas', 'atlas_tex'):
+  for at in ('atlas_tex',):   # (every screen draws the ground from atlas_tex since 20 Dec: the big atlas is left alone)
     j = json.load(open(os.path.join(A, at + '.json'))); f = os.path.join(A, at + '.webp'); im = Image.open(f).convert('RGBA')
     for n in names:
       x, y, w, h = j['sprites'][n][:4]; im.paste(texture(n, w).convert('RGBA'), (x, y))
