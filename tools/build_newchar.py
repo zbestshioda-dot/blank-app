@@ -8,6 +8,7 @@ Outfits not drawn yet keep their old sheets. Run AFTER tools/split_pchar.py (whi
 Usage: python3 tools/build_newchar.py [id ...]   (no ids: every outfit below)"""
 import sys, json, os
 import numpy as np
+from scipy import ndimage as nd
 from PIL import Image
 ARGS = sys.argv[1:]; sys.argv = ['x', 'x', 'x', 'x']
 exec(open('tools/compose_newchar.py').read().split("if __name__")[0])
@@ -34,10 +35,21 @@ KEY = {'_base': '', 'f': 'f:'}   # (their frames are named down0 / f:down0, not 
 def skin_mask(a):   # the new body's pale peach skin (248,208,176 and its shading)
   r, g, b = [a[..., i].astype(float) for i in range(3)]; mx = np.maximum(np.maximum(r, g), b); mn = np.minimum(np.minimum(r, g), b)
   s = (mx - mn) / np.maximum(mx, 1); h = 60 * (g - b) / np.maximum(mx - mn, 1)
-  return (r == mx) & (mx > 150) & (s > .12) & (s < .45) & (h > 10) & (h < 36)
+  return (r == mx) & (mx > 150) & (s > .19) & (s < .45) & (h > 10) & (h < 36)
 
+OUTLINE = True
+BGC = np.array([200., 20., 87.])   # the art's pink-red background
+def despill(a, band=7, ref=150.):   # JPEG pink: the bg bleeds into outlines (dark pink lines) and edge pixels (pink fringe): take it back out
+  op = a[..., 3] > 0; near = op & nd.binary_dilation(~op, iterations=band); a = a.copy()
+  c = a[..., :3].astype(float); lum = c @ [.3, .59, .11]; d = np.sqrt(((c - BGC) ** 2).sum(-1))
+  pink = (c[..., 0] > c[..., 1] + 25) & (c[..., 2] > c[..., 1] + 10)   # red + blue over green (bg tint); browns/skins have green over blue
+  dk = op & (lum < 95) & pink   # outlines everywhere (also inside: hair over face, brim over hair): near-neutral dark
+  c[dk] = lum[dk, None] + (c[dk] - lum[dk, None]) * .2
+  m = near & ~dk & (d > 60) & (d < ref); k = (d[m] / ref)[:, None]; c[m] = np.clip((c[m] - (1 - k) * BGC) / k, 0, 255)
+  c[~op] = (34, 26, 30)   # (resizing must not pull the bg colour into the edges)
+  a[..., :3] = c.astype(np.uint8); return a
 def frame(oim, ofg, i, view, style, flag, plain=False):
-  compose(oim, ofg, i, view, style, 0, flag); L = LAST; full = np.array(L['full']); box = L['box']
+  compose(oim, ofg, i, view, style, 0, flag); L = LAST; full = despill(np.array(L['full'])); box = L['box']
   hair = np.zeros(full.shape[:2], float)
   if L['hair'] is not None:   # hair pixels still showing in the finished frame (not under the hat, face or arms)
     hl = np.array(L['hair']).astype(int); hair = ((hl[..., 3] > 40) & (np.abs(full[..., :3].astype(int) - hl[..., :3]).sum(-1) < 24)).astype(float)
@@ -45,7 +57,12 @@ def frame(oim, ofg, i, view, style, flag, plain=False):
   sc = S; x0, y0, x1, y1 = box; sw, sh = round((x1 - x0) * sc), round((y1 - y0) * sc)
   def rs(arr, mode):
     return np.array(Image.fromarray(arr).crop(box).resize((sw, sh), mode))
+  bsk = rs((L['bskin'] * 255).astype(np.uint8), Image.BILINEAR) > 90 if L.get('bskin') is not None else None
   img = rs(full, Image.LANCZOS); hm = rs((hair * 255).astype(np.uint8), Image.BILINEAR).astype(float) / 255; fcm = rs((face * 255).astype(np.uint8), Image.BILINEAR) > 60
+  ring = np.zeros(img.shape[:2], bool)
+  if OUTLINE:   # thicker outline (user 20 Dec): one dark pixel round the whole figure, softly at the corners
+    op = img[..., 3] > 100; ring = nd.binary_dilation(op, structure=np.ones((3, 3), bool)) & ~op; cross = nd.binary_dilation(op) & ~op
+    img = img.copy(); img[ring, :3] = (38, 28, 34); img[ring, 3] = np.where(cross[ring], 255, 150)
   ox = round(FEET[0] - (L['cx'] - x0) * sc); oy = round(FEET[1] - sh + .4)
   global BOX, BSZ, OXY; BOX, BSZ, OXY = box, (sw, sh), (ox, oy)
   cell = np.zeros((HH, W * 6, 4), np.uint8)
@@ -57,7 +74,7 @@ def frame(oim, ofg, i, view, style, flag, plain=False):
   if hv.any():   # grey hair layer: brightness kept, scaled to the old layers' level (mean ~195) so the tints match
     k = 195 / max(1, lum[hv & (hm > .5)].mean() if (hv & (hm > .5)).any() else lum[hv].mean()); g = np.clip(lum * k, 0, 255).astype(np.uint8)
     hl = np.dstack([g, g, g, (hm * img[..., 3]).astype(np.uint8)]); hl[..., 3][~hv] = 0; put(3, hl)
-  dye = (img[..., 3] > 40) & (hm < .3) & ~fcm & ~skin_mask(img)
+  dye = (img[..., 3] > 40) & ~ring & (hm < .3) & ~fcm & ~(skin_mask(img) & (bsk if bsk is not None else True))   # skin = skin-coloured AND the bare body showing there
   if plain:   # shirt (white) and shorts (light grey) as grey layers, tinted by the player's colours; no dye mask
     r, g, b = [img[..., i].astype(float) for i in range(3)]; mx = np.maximum(np.maximum(r, g), b); mn = np.minimum(np.minimum(r, g), b)
     grey = (img[..., 3] > 40) & (hm < .3) & ~fcm & ~skin_mask(img) & ((mx - mn) < 28) & (lum > 120)

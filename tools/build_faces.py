@@ -21,8 +21,16 @@ def cut(c, m, view, k):   # c: crop around one head; m: its fg; k: scale vs face
     feat[:, :int(x0 + (x1 - x0) * .15)] = False; feat[:, int(x1 - (x1 - x0) * .15):] = False
   feat = nd.binary_opening(feat, iterations=1) | (feat & (c.mean(2) < 110))
   lb, n = nd.label(feat); sz = nd.sum(feat, lb, range(1, n + 1)); feat = np.isin(lb, 1 + np.where(sz >= 8)[0])
-  a = np.zeros(c.shape[:2], np.uint8); a[feat] = 255
-  return Image.fromarray(np.dstack([c.astype(np.uint8), a])[box[1]:box[3], box[0]:box[2]], 'RGBA').resize((CELL, CELL), Image.LANCZOS)
+  # soft edges: an edge pixel is part skin, so it gets part alpha and the skin taken out of its colour (no pale ring on dark
+  # skin tones; the game's own skin shows through); resized premultiplied so nothing outside bleeds in
+  near = nd.binary_dilation(feat, iterations=1) & inner; tn = T[np.argmin(np.sqrt(((c[:, :, None, :] - T[None, None]) ** 2).sum(-1)), 2)]
+  al = np.where(feat & (c.mean(2) < 110), 1., np.clip((d - 20) / 75, 0, 1)) * near
+  col = np.clip((c - (1 - al[..., None]) * tn) / np.maximum(al, .05)[..., None], 0, 255)
+  sl = (slice(box[1], box[3]), slice(box[0], box[2])); pm = col[sl] * al[sl][..., None]
+  R = lambda x: np.array(Image.fromarray(x.astype(np.float32), 'F').resize((CELL, CELL), Image.LANCZOS))
+  A2 = np.clip(R(al[sl]), 0, 1); rgb = np.dstack([R(pm[..., i]) for i in range(3)]) / np.maximum(A2, 1e-3)[..., None]
+  A2[A2 < .04] = 0
+  return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), A2 * 255]).astype(np.uint8), 'RGBA')
 cells = {'front': [Image.open(f'{OUT}/face_front.webp').crop((0, 0, CELL, CELL))], 'side': [Image.open(f'{OUT}/face_side.webp').crop((0, 0, CELL, CELL))]}
 for s in range(3):
   im = np.array(Image.open(f'tools/art_src/newchar/faces{s}.jpg').convert('RGB')).astype(int); W = im.shape[1]

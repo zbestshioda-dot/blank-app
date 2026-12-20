@@ -140,7 +140,10 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
       fl_ = Image.new('RGBA', img.size); fl_.alpha_composite(f, (px, py)); face_ = np.array(fl_)[..., 3] > 60
       img.alpha_composite(f, (px, py))
   if glass is not None: img.alpha_composite(glass)
-  LAST = {'box': img.getbbox(), 'cx': cx, 'hair': hl_, 'face': face_, 'full': img}   # (tools/build_newchar.py: feet anchor + which pixels are visible hair)
+  fa_ = np.array(img).astype(int); bd_ = BODY[s2].astype(int); r_, g_, b_ = bd_[..., 0], bd_[..., 1], bd_[..., 2]; mx_ = bd_.max(-1); mn_ = bd_.min(-1)
+  sat_ = (mx_ - mn_) / np.maximum(mx_, 1); hu_ = 60 * (g_ - b_) / np.maximum(mx_ - mn_, 1)
+  bskin = (fa_[..., 3] > 0) & (np.sqrt(((fa_[..., :3] - bd_) ** 2).sum(-1)) < 42) & (r_ == mx_) & (mx_ > 120) & (sat_ > .1) & (sat_ < .5) & (hu_ > 8) & (hu_ < 38)   # the bare body showing = skin (a tan apron is not)
+  LAST = {'box': img.getbbox(), 'cx': cx, 'hair': hl_, 'face': face_, 'full': img, 'bskin': bskin}   # (tools/build_newchar.py: feet anchor + which pixels are visible hair)
   return img.crop(img.getbbox())
 if __name__ == '__main__':
   oid, flag, out = sys.argv[1], sys.argv[2], sys.argv[3]; oim, ofg = load(oid)

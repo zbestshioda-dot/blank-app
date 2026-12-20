@@ -218,16 +218,26 @@ function isSkin(r, g, b) {
   const h = 60 * (g - b) / (mx - mn); return h >= 12 && h <= 32;     // the sprites' orange-tan skin (some job sheets, e.g. fisher, paint it up to 30°: ≤28 left their faces patchy); hair, shoes, khaki and straw fall outside
 }
 const SKIN_NEW = [248, 208, 176];
-function isSkinNew(r, g, b) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx < 150 || r !== mx) return false; const s = (mx - mn) / mx; if (s < .12 || s > .45) return false; const h = 60 * (g - b) / (mx - mn); return h > 10 && h < 36; }
-function skinFix(fr, tone, nw) {
+function isSkinNew(r, g, b) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx < 150 || r !== mx) return false; const s = (mx - mn) / mx; if (s < .19 || s > .45) return false; const h = 60 * (g - b) / (mx - mn); return h > 10 && h < 36; }   // (s ≥ .19: cream aprons, lace and chef whites are not skin)
+function skinFix(fr, tone, nw, frame) {
   const T = SKIN_COL[tone]; if (!T || !fr) return fr;
   let m = skinMemo.get(fr); if (!m) skinMemo.set(fr, m = {}); if (m[tone]) return m[tone];
   const REF = nw ? SKIN_NEW : SKIN_REF, ok = nw ? isSkinNew : isSkin;   // the new body (tools/build_newchar.py) has its own paler skin
   const c = document.createElement('canvas'); c.width = fr.width; c.height = fr.height;
   const t = c.getContext('2d', { willReadFrequently: true }); t.drawImage(fr, 0, 0);
   const im = t.getImageData(0, 0, c.width, c.height), d = im.data, L0 = REF[0] * .3 + REF[1] * .55 + REF[2] * .15;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] < 40 || !ok(d[i], d[i + 1], d[i + 2])) continue;
+  const W = c.width, n = d.length / 4, sk = new Uint8Array(n), cl = nw && frame && c.width === CH_ATLAS.w ? dyeMask(frame) : null;   // new body: the sheet's cloth mask (col 4) is never skin (cream coats, gold badges)
+  for (let j = 0; j < n; j++) { const i = j * 4; if (cl && cl[i + 3] >= 128) { sk[j] = 3; continue; } if (d[i + 3] >= 40 && ok(d[i], d[i + 1], d[i + 2])) sk[j] = 1; }
+  if (nw) for (let j = 0; j < n; j++) {   // new body: the soft edge pixels next to skin (eyes, brows, blush, fringe line) are part skin: recolour them too, or they stay pale on dark tones
+    if (sk[j] === 1) continue; const i = j * 4; if (d[i + 3] < 40) continue;   // (cloth-mask pixels too: hair and collar edges blended into the skin)
+    if (!(sk[j - 1] === 1 || sk[j + 1] === 1 || sk[j - W] === 1 || sk[j + W] === 1)) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx < 80 || r !== mx) continue;
+    const s = (mx - mn) / mx, h = mx === mn ? 0 : 60 * (g - b) / (mx - mn); if (s < .06 || s > .56 || h < -12 || h > 36) continue;
+    if (sk[j] === 3 && r * .3 + g * .55 + b * .15 > L0 * .92) continue;   // cloth next to a hand (cream coat) is not a skin edge: only darker blends
+    sk[j] = 2;
+  }
+  for (let j = 0; j < n; j++) {
+    if (sk[j] !== 1 && sk[j] !== 2) continue; const i = j * 4;
     const k = (d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15) / L0;
     d[i] = Math.min(255, T[0] * k); d[i + 1] = Math.min(255, T[1] * k); d[i + 2] = Math.min(255, T[2] * k);
   }
@@ -354,7 +364,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   const fr0 = fem && !slF ? femOutfitFrame(sheet, WF, lk) : charFrame(outfit + WF, lk);
   const nw = !!CH_ATLAS.nwS?.has(outfit ? outfit.slice(0, -1) : '_base');   // the new body: own grey hair layer, own skin and face
   const fr1 = !fem && !nw && outfit && outfit !== 'f:' ? hairFix(fr0, outfit, WF, p.g, lk) : fr0;   // outfit sheets with the hair painted in: dye it
-  const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' ? skinFix(fr1, lk.skin, nw) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
+  const fm = p.of === 'monk' && !slF && monkFrame(WF), frS = lk.skin && lk.skin !== 'warm' ? skinFix(fr1, lk.skin, nw, outfit + WF) : fr1, fr = fm || (p.dye ? dyeFrame(frS, p.dye) : ofd?.hue !== undefined ? outfitDye(frS, outfit + WF, ofd.hue, ofd.wt, fem && FEM_HEAD[sheet] === 'head' ? FEM_NECK : 0) : frS);
   const frx = view === 'front' && EXPR && !sitF && !slF && !nw ? faceFrame(fr, exprOf(p)) : fr;   // 😊 the face's expression (front view only)
   g.save(); g.translate(fx, fy); if (view === 'side' && !faceLeft) g.scale(-1, 1);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
