@@ -99,6 +99,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   wiggle(51, 16, [[1, 0, 4], [0, 1, 3], [1, 0, 6], [0, 1, 3]]);
   rect(20, 56, 2, 7, 'p'); rect(31, 56, 2, 7, 'p');                 // lake piers
   rect(96, 60, 10, 2, 'p');                                          // sea pier
+  rect(78, 50, 2, 4, 'p');                                           // east park pond pier, off the dirt path's end (user 20 Dec)
   shore(T);
   rect(94, 60, 2, 2, '=');
 
