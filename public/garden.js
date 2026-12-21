@@ -146,7 +146,8 @@ function layoutFurniture() {
     }
     if (r.kind !== 'room') continue;
     const cu = r.rk === 'condounit' && wd?.condo?.[r.unit];   // 🏢 a condo room: the renter's style of bed, sofa and rug
-    for (const f of r.furniture || []) roomFurniture.push(cu && /^cs_\w+_min$/.test(f[0]) ? [f[0].replace(/_min$/, '_' + cu[1]), f[1], f[2]] : f);
+    const wy0 = r.rk === 'house' && r.fx ? hRect(hLv(r.house)).y0 : 0;   // 🐞 bug report 21 Dec: a grown home's built-in windows stayed on the old back wall (mid-floor now): they move up with the wall
+    for (const f of r.furniture || []) roomFurniture.push(cu && /^cs_\w+_min$/.test(f[0]) ? [f[0].replace(/_min$/, '_' + cu[1]), f[1], f[2]] : wy0 && /^f_window/.test(f[0]) ? [f[0], f[1], f[2] + wy0, ...f.slice(3)] : f);
     if (r.rk === 'house') {
       const h = wd?.houses?.[r.house], fl = r.floor || 1; if (!h) continue;
       if (r.fx) r = { ...r, x: r.x + r.fx, y: r.y + r.fy };   // 🏡 big ground floors: furniture keeps the old 14x10 frame
