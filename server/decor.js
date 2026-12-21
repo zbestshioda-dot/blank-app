@@ -67,7 +67,7 @@ function build({ W, H, TILES, BUILDINGS, STATIONS, PROPS, TREES, areas, avoid = 
     put(k, tx, ty, .8); mark(x, y, 1);
   }
   // 🚶 walking paths: a long open lawn band gets a 2-tile stone path along its middle, with lamps and benches beside it
-  const open2 = (x, y) => ok(x, y) && at(x, y) === '.' && !look.has(x + ',' + y) && !STATIONS.some(q => q.x > 0 && Math.abs(q.x - x - .5) < 2 && Math.abs(q.y - y - .5) < 2);
+  const town = areas.find(r => r.id === 'town'), open2 = (x, y) => ok(x, y) && !(town && inRect(town, x, y)) && at(x, y) === '.' && !look.has(x + ',' + y) && !STATIONS.some(q => q.x > 0 && Math.abs(q.x - x - .5) < 2 && Math.abs(q.y - y - .5) < 2);
   const up = new Uint16Array(W * H), dn = new Uint16Array(W * H);
   for (let x = 0; x < W; x++) { for (let y = 0; y < H; y++) up[y * W + x] = open2(x, y) ? (y ? up[(y - 1) * W + x] : 0) + 1 : 0; for (let y = H - 1; y >= 0; y--) dn[y * W + x] = open2(x, y) ? (y < H - 1 ? dn[(y + 1) * W + x] : 0) + 1 : 0; }
   const mid = (x, y) => { const u = up[y * W + x], d = dn[y * W + x]; return u && u + d - 1 >= 7 && Math.abs(u - d) <= 2 && open2(x, y + 1) && ![1, 2, 3, 4].some(k => look.get(x + ',' + (y - k)) === 'c'); };
@@ -84,6 +84,16 @@ function build({ W, H, TILES, BUILDINGS, STATIONS, PROPS, TREES, areas, avoid = 
       x = e;
     }
   }
+  // 🌸 lake shores: a tidy ring of blossom trees and lamps round each pond's stone edge (evenly spaced, nothing random)
+  const wetNear = (x, y) => { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if ('sw'.includes(at(x + i, y + j))) return true; return false; };
+  const shore = [];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (free(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => at(x + i, y + j) === 'c') && wetNear(x, y)) shore.push([x, y]);
+  let si = 0;
+  for (const [x, y] of shore) {
+    if (shore.some(q => q.used && Math.hypot(q[0] - x, q[1] - y) < 4.5) || near(x + .5, y + .95)) continue;
+    const k = si++ % 3 === 2 ? 'o_lamp' : (si % 2 ? 'tree_pink' : 'tree_white');
+    put(k, x + .5, y + .95, k === 'o_lamp' ? 0 : .85); mark(x, y, 1); shore.find(q => q[0] === x && q[1] === y).used = 1;
+  }
   // 🌳 empty lawns: one small scene per open 5x5 patch (about every other patch, so the grass still breathes)
   const SCENES = [
     [['bn_wood_f', 0, 0], ['o_flowerbed', 1.6, -.2], ['o_lamp', -1.3, -.3]],
@@ -94,7 +104,7 @@ function build({ W, H, TILES, BUILDINGS, STATIONS, PROPS, TREES, areas, avoid = 
     [['o_flowerbed', 0, 0], ['o_flowerbed', 1.9, 0], ['o_birdstatue', .95, -.9]],
     [['tree_white', 0, 0], ['tree_cone', 1.6, .5], ['rock', .6, 1.4]],
   ];
-  for (const r of areas) for (let gy = r.y + 1; gy + 5 <= r.y + r.h - 1; gy += 6) for (let gx = r.x + 1; gx + 5 <= r.x + r.w - 1; gx += 6) {
+  for (const r of areas.filter(r => r.id !== 'town')) for (let gy = r.y + 1; gy + 5 <= r.y + r.h - 1; gy += 6) for (let gx = r.x + 1; gx + 5 <= r.x + r.w - 1; gx += 6) {
     if (h32(gx, gy, 7) < .35) continue;
     let open = true; for (let j = gy; j < gy + 5 && open; j++) for (let i = gx; i < gx + 5; i++) if (!free(i, j)) { open = false; break; }
     if (!open) continue;

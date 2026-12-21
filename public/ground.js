@@ -387,7 +387,8 @@ function bigDeco(tx, ty, px, py) {
   if (SNOW || tx < 0 || ty < 0 || tx >= G.map.w || ty >= G.map.h) return;
   const me = gAt(tx, ty), S = TS, q = i => hash(tx * 13 + i * 7 + 5, ty * 17 + i * 3 + 1);
   // the inner corners where a path meets the lawn: a tuft or a small bush sits on the joint
-  if (PAVE_TEX[me] || me === ',') for (let k = 0; k < 4; k++) {
+  const inTown = gArea(tx, ty)?.id === 'town';   // the town centre stays clean (21 Dec): fewer tufts and bushes
+  if ((PAVE_TEX[me] || me === ',') && !inTown) for (let k = 0; k < 4; k++) {
     const a = SIDES[k], b = SIDES[(k + 3) % 4];
     if (MAT(gAt(tx + a[0] + b[0], ty + a[1] + b[1])) !== 'grass' || MAT(gAt(tx + a[0], ty + a[1])) === 'grass' || MAT(gAt(tx + b[0], ty + b[1])) === 'grass') continue;
     if (sandBy(tx, ty) || tileAt(tx + a[0] + b[0], ty + a[1] + b[1]) !== '.') continue;
@@ -402,7 +403,7 @@ function bigDeco(tx, ty, px, py) {
     if (t < .35) decoSpr('tx_bush', x, y, .9); else if (t < .62) decoSpr('tx_mush', x, y, .7); else if (t < .85) decoSpr('tx_puddle', x, y + S * .1, .9); else decoSpr('tx_skull', x, y, .45);
     return;
   }
-  if (!lawnOpen(tx, ty) || v > .065) return;   // ~6.5% of open lawn squares
+  if (!lawnOpen(tx, ty) || v > (inTown ? .015 : .065)) return;   // ~6.5% of open lawn squares
   const L = DECO_SET[(gArea(tx, ty)?.id === 'temple') ? 1 : 0], k = L[Math.floor(t * L.length)];
   decoSpr(k[0], x, y, k[1] * (.85 + .3 * q(12)));
   if (q(13) < .35) { const k2 = L[Math.floor(q(14) * L.length)]; decoSpr(k2[0], x + S * (q(15) < .5 ? -.45 : .45), y + S * .12, k2[1] * .75); }   // now and then a little pair

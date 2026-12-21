@@ -3571,6 +3571,23 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
     }
   }
 }
+// 🧹 tidy town (21 Dec): the town centre loses its scattered clutter (picket fences, hedges, pots, bushes, odd trees) so it reads clean;
+// tidy street trees and lamps come back from server/decor.js. Ranch, rides, lake pieces and anything special (festival, signs) stay.
+{
+  const CLUTTER = new Set(['fence_white', 'hedge', 'hedge_flower', 'o_hedgecube', 'bush', 'bush2', 'rock', 'tuft', 'flowerbox', 'flowerbed', 'flowerbed2', 'o_flowerbed',
+    'o_topiary', 'o_potpalm', 'o_potflower', 'o_planter', 'o_lplanter', 'tree', 'tree2', 'tree3', 'tree4', 'tree_pink', 'tree_pink2', 'tree_oak', 'palm_small', 'palm',
+    'o_roses', 'o_tulips', 'crate', 'barrel', 'o_woodtable', 'o_parasol', 'o_parasol2', 'x_bonsai']);
+  const tidyIn = (x, y) => x >= 2 && x < 96 && y >= 1 && y < 89 && !(x >= RANCH.x0 - 1 && x <= RANCH.x1 + 1 && y >= RANCH.y0 - 1 && y <= RANCH.y1 + 2);
+  const special = p => p.until || p.open || p.neon || p.rg || p.txt || p.z;
+  const gone = PROPS.filter(p => CLUTTER.has(p.s) && !special(p) && tidyIn(p.x, p.y));
+  const keepT = new Set(PROPS.filter(p => !gone.includes(p)).map(p => Math.floor(p.x) + ',' + Math.floor(p.y - .5)));
+  for (const p of gone) {
+    const w = Math.max(1, Math.round(SPR(p.s).w || 1));
+    for (let i = Math.floor(p.x - w / 2 + .15); i <= Math.floor(p.x + w / 2 - .15); i++) { const j = Math.floor(p.y - .5); if ('og'.includes(get(i, j)) && !keepT.has(i + ',' + j)) set(i, j, '.'); }
+    PROPS.splice(PROPS.indexOf(p), 1);
+  }
+  for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (tidyIn(x, y) && get(x, y) === 'T') { set(x, y, '.'); TREES.splice(i, 1); } }
+}
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
 // 🌷 look-only town dressing (server/decor.js): sent to the client, never used by any rule here
 const DECOR = require('./decor').build({ W, H, TILES, BUILDINGS, STATIONS, PROPS, TREES,
