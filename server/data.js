@@ -126,7 +126,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   B('kitchen', 'b_kitchen', 13, 45, { label: 'ครัวใหญ่', icon: '🍳', st: 'kitchen' });
   B('rider', 'b_rider2', 20, 45, { label: 'ศูนย์ไรเดอร์', icon: '🛵', st: 'rider' });
   B('fishstall', 'b_fishstall', 24, 55, { label: 'ร้านขายปลา', icon: '🐟', deco: true });      // the club's fish counter         // the fishing club's hut by the lake
-  B('mayorhome', 'b_mayorhome', 33, 56, { label: 'บ้านพักนายกเมือง', icon: '🏛️', st: 'mayorhome', stype: 'mayordesk', layout: 'mayorhome', late: 13 });   // 🏛️ the elected mayor's residence on the lawn by the lake piers (user-picked spot)
+  B('mayorhome', 'b_mayorhome', 7, 56, { label: 'บ้านพักนายกเมือง', icon: '🏛️', st: 'mayorhome', stype: 'mayordesk', layout: 'mayorhome', late: 13 });   // 🏛️ the elected mayor's residence on the lawn by the lake piers (user-picked spot)
   B('fashion', 'b_boutique', 6, 30, { label: 'ร้านแฟชั่น', icon: '👕', st: 'fashion' });
   // 🎰 the casino: the landmark at the head of the town square (north side, east of the north road); its door opens onto the square
   B('casino', 'b_casino', 52, 24, { label: 'คาสิโน Lifetown', icon: '🎰', st: 'casino', layout: 'casino', late: 4 });
@@ -147,7 +147,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   CS('cstore', 'b_cs1', 72, 13, 'สาขาถนนเหนือ');
   // สาขาหัวมุม (cstore2) closed: น้องภูมิ moved to the bakery; its room slot stays reserved below so other rooms keep their place
   CS('cstore3', 'b_cs2', 42, 45, 'สาขาซอยใต้');
-  prop('o_potflower', 42.5, 45.7, false); prop('o_potflower', 48.5, 45.7, false); prop('x_aboard2', 47.6, 45.8, false);   // storefront dressing (walk-through)
+  prop('o_potflower', 42.5, 45.7, false); prop('o_potflower', 48.5, 45.7, false);   // storefront dressing (walk-through)
   B('garage', 'b_garage', 80, 13, { label: 'อู่ทำสีรถช่างเปี๊ยก', icon: '🎨', st: 'paintshop', stype: 'garage', layout: 'garage', late: 12 });   // 🎨 car paint (server/vpaint.js) on the north street: a walk-in workshop, its room after the jail so every older room keeps its slot
   B('gas', 'b_gas', 65, 13, { label: 'ปั๊มน้ำมัน', icon: '⛽', deco: true });   // scenery (no vehicles in the game)
 
@@ -1537,14 +1537,14 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
   const put2 = (sp, x, y) => '.,'.includes(get(Math.floor(x), Math.floor(y - .5)) || '#') && get(Math.floor(x), Math.floor(y - 1.5)) !== '=' && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.1) && !STATIONS.some(q => Math.hypot(q.x - x, q.y - y) < 1.5) && PROPS.push({ s: sp, x, y });   // grass or pavement, still never on a path or a station
   for (const id of ['police', 'fire', 'school', 'bank', 'inn']) { const b = at(id); if (b) { put2('o_potpalm', b.x - .8, b.y + b.h + .9); put2('o_potpalm', b.x + b.w + .8, b.y + b.h + .9); } }   // the civic street
   const side = (id, sp, l) => { const b = at(id); if (b) for (const x of l ? [b.x + .6, b.x - .9, b.x + b.w - .6] : [b.x + b.w - .6, b.x + b.w + .9, b.x + .6]) if (put2(sp, x, b.y + b.h + .9)) break; };   // the pavement by the shop's corner, clear of its door
-  side('flower', 'o_lplanter', 1); side('flower', 'o_hangbasket', 0); side('fashion', 'o_aboard', 0); side('barber', 'o_aboard', 1); side('restaurant', 'o_woodtable', 1);
-  side('furnshop', 'o_planter', 0); side('market', 'o_flowercart', 1); side('bakery', 'o_aboard', 1); side('toolshop', 'o_lplanter', 0);
+  side('flower', 'o_lplanter', 1); side('restaurant', 'o_woodtable', 1);
+  side('furnshop', 'o_planter', 0); side('market', 'o_flowercart', 1); side('toolshop', 'o_lplanter', 0);
   // signs that say where things are, murals on short brick walls, lotus on the lake (krathong and lanterns in the festival weeks)
   if (ATLAS.sprites.o_signpost4) {
     for (const [x, y] of [[44.6, 41.9], [55.4, 41.9], [41.4, 38.9]]) if (put2('o_signpost4', x, y)) { Object.assign(PROPS[PROPS.length - 1], { sc: .6, txt: 'สวนสนุก ↓|ทะเลสาบ ↙|ยิม ↗|วัด ↑', ty: 1.55 }); break; }
     if (put2('o_signboard', 54.6, 88.9)) Object.assign(PROPS[PROPS.length - 1], { sc: .65, txt: 'สวนสนุก|↓', ty: 1.45 });
     { const b = at('gym1'); if (b && put2('o_signarrow', b.x - 1.8, b.y + b.h + 2.9)) Object.assign(PROPS[PROPS.length - 1], { sc: .8, txt: 'ฟิตเนส', ty: 1.0 }); }
-    for (const [x, y, s] of [[69, 38, 'o_mural_sea'], [6, 56, 'o_mural_flower'], [88, 101, 'o_mural_cat']]) {
+    for (const [x, y, s] of [[69, 38, 'o_mural_sea'], [88, 101, 'o_mural_cat']]) {
       let ok = true; for (let i = 0; i < 5; i++) if (get(x + i, y) !== '.') ok = false;
       if (ok) { for (let i = 0; i < 5; i++) set(x + i, y, 'g'); PROPS.push({ s, x: x + 2.5, y: y + 1 }); }   // a solid short wall
     }
