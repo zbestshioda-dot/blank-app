@@ -113,7 +113,7 @@ function draw(t) {
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
   if (A?.id === 'town') {
-    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=3' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=3' }) };
+    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=4' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=4' }) };
     eerBus(ents, vis);   // 🌙 eerie.js: Friday the 13th, 03:17
     for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 6)) ents.push([s.y - .1, 41, { draw(X, Y) {
       const im = window._trImg[s.kind === 'win' ? 'win' : 'bus'];
