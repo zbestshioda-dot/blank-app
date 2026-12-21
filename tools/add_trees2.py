@@ -8,9 +8,18 @@ from collections import deque
 import numpy as np
 from PIL import Image
 from add_furniture import IMG, JS
-SRC = 'tools/art_src/trees2_sheet.png'
-A = np.asarray(Image.open(SRC).convert('RGB')).astype(int)
-# boxes in the 2304x1728 sheet
+# sheet 2 (tools/art_src/plants2_sheet.png) is labelled with the sprite names it replaces: pines, topiary, pots, flower beds
+load = lambda f: np.asarray(Image.open(f).convert('RGB')).astype(int)
+A, A2 = load('tools/art_src/trees2_sheet.png'), load('tools/art_src/plants2_sheet.png')
+# boxes (x0, y0, x1, y1) in the 2304x1728 sheets
+BOX2 = {'pine': (33, 112, 279, 461), 'pine2': (315, 73, 579, 460), 'o_topiary': (634, 165, 824, 462), 'o_hedgecube': (907, 249, 1107, 462),
+        'o_hedgering': (1187, 231, 1476, 462), 'o_cactus': (1536, 196, 1757, 460), 'tuft': (1838, 343, 1963, 459), 'o_grass': (2028, 274, 2195, 460),
+        'cz_palm': (39, 577, 283, 871), 'mh_palm': (324, 560, 567, 871), 'x_plant': (626, 600, 828, 871), 'i_plant': (909, 624, 1112, 871),
+        'bk_plant': (1212, 582, 1374, 873), 'cl_plant': (1477, 597, 1666, 858), 'f_cactus': (1777, 721, 1878, 871),
+        'o_potpalm': (54, 997, 260, 1290), 'o_pottree': (313, 945, 555, 1291), 'x_tree': (608, 1030, 776, 1291), 'xl_plant': (821, 976, 1057, 1290),
+        'xl_fern': (1084, 1011, 1369, 1292), 'o_bowlpot': (1411, 1118, 1595, 1291), 'o_planter': (1652, 1090, 1888, 1291), 'o_lplanter': (1941, 1102, 2255, 1290),
+        'o_flowerbed': (57, 1423, 430, 1659), 'o_roses': (499, 1427, 763, 1656), 'flowerbed': (832, 1427, 1205, 1660), 'flowerbed2': (1275, 1418, 1650, 1661),
+        'flowerbox': (1721, 1440, 1966, 1655), 'x_flowers': (2050, 1495, 2215, 1652)}
 BOX = {'mango': (18, 150, 445, 690), 'oak': (450, 105, 975, 690), 'banana': (970, 175, 1415, 685),
        'coconut': (1395, 130, 1821, 685), 'frangi': (1821, 130, 2290, 685),
        'young': (100, 830, 380, 1228), 'bougain': (465, 795, 905, 1228), 'fernpot': (985, 905, 1295, 1230),
@@ -24,7 +33,7 @@ USE = {'tree': 'oak', 'tree_oak': 'oak', 'tree2': 'mango', 'tree4': 'young', 'tr
        'stump': 'stump', 'x_fern': 'fernpot', 'x_ferns': 'fernpot', 'f_plant': 'snake', 'f_plant2': 'croton',
        'o_potflower': 'yellowpot'}
 
-def piece(b):
+def piece(b, A=A, hole=False):
     x0, y0, x1, y1 = b; a = A[y0:y1, x0:x1]; h, w = a.shape[:2]
     mx, mn = a.max(2), a.min(2); bgish = (mx >= 60) & (mx - mn < 26)   # the flat grey sheet and its soft halo (outlines are darker)
     out = np.zeros((h, w), bool); q = deque()
@@ -44,8 +53,10 @@ def piece(b):
     near = (np.abs(a - bgc).sum(2) < 30) & ~out
     lab0, n0 = ndimage.label(near)
     if n0: sz = ndimage.sum(near, lab0, range(1, n0 + 1)); out |= np.isin(lab0, [i + 1 for i, v in enumerate(sz) if v > 60])
+    if hole:   # a ring (o_hedgering): its shaded grey middle is background too
+        g = ((mx - mn) < 30) & ~out; lg, ng = ndimage.label(g)
+        if ng: sz = ndimage.sum(g, lg, range(1, ng + 1)); out |= np.isin(lg, [i + 1 for i, v in enumerate(sz) if v > 300])
     keep = ~out
-    from scipy import ndimage
     lab, n = ndimage.label(keep)
     if n > 1:   # keep the piece (and bits close to it), drop specks from a neighbour
         sizes = ndimage.sum(keep, lab, range(1, n + 1)); keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > sizes.max() * .02])
@@ -55,14 +66,19 @@ def piece(b):
 def squeeze(p):   # the hedge comes as 3 blocks with gaps: butt them together into one run
     q = np.asarray(p); cols = q[..., 3].any(0); return Image.fromarray(q[:, cols])
 
-def sized(p, W):
-    p = p.resize((W, max(1, round(p.height * W / p.width))), Image.LANCZOS)
-    q = np.asarray(p).copy(); q[..., 3] = np.where(q[..., 3] > 128, 255, 0); return Image.fromarray(q)
+def sized(p, W):   # to the old width, with a crisp dark outline round the outside (like the farm art: user 21 Dec)
+    t = 2 if W >= 60 else 1
+    p = p.resize((W - 2 * t, max(1, round(p.height * (W - 2 * t) / p.width))), Image.LANCZOS)
+    q = np.asarray(p).copy(); m = q[..., 3] > 128; q[..., 3] = np.where(m, 255, 0)
+    from scipy import ndimage
+    o = np.zeros((q.shape[0] + 2 * t, q.shape[1] + 2 * t, 4), np.uint8); o[t:-t, t:-t] = q
+    M = o[..., 3] > 0; ring = ndimage.binary_dilation(M, structure=np.ones((3, 3)), iterations=t) & ~M
+    o[ring] = (34, 26, 20, 255); return Image.fromarray(o)
 
 def main():
     data = json.load(open(JS)); atlas = Image.open(IMG).convert('RGBA'); S = data['sprites']
     P = {k: piece(b) for k, b in BOX.items()}; P['hedge'] = squeeze(P['hedge'])
-    pieces = [(n, sized(P[k], S[n][2])) for n, k in USE.items() if n in S]
+    pieces = [(n, sized(P[k], S[n][2])) for n, k in USE.items() if n in S] + [(n, sized(piece(b, A2, n == 'o_hedgering'), S[n][2])) for n, b in BOX2.items() if n in S]
     x, y, rowh, placed = 0, data['size'][1] + 2, 0, []
     clear = Image.new('RGBA', (1, 1))
     inplace = []
