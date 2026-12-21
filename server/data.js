@@ -1352,7 +1352,8 @@ const PARK_ARCH = { x: 46, y: 94.6 };
   //    standing on the new base go. Door, room and NPC spots stay where they were.
   const BSC = { b_toolshop: 1.8, b_school2: 1.6, b_hospital2: 1.6, b_flower2: 1.8, b_police2: 1.7, b_fire2: 1.65, b_furnshop: 1.65, b_salon: 1.8, b_library: 1.45,
     b_factory: 1.7, b_cafe2: 1.8, b_kitchen: 1.8, b_rider2: 1.7, b_fishstall: 1.8, b_mayorhome: 1.6, b_boutique: 1.4, b_gym1: 1.6, b_pet2: 1.7, b_bakery: 1.45,
-    b_showroom: 1.08, b_casino: 1.07 };
+    b_showroom: 1.08, b_casino: 1.07,
+    b_market2: 1.6, b_tower: 1.5, b_cs1: 1.6, b_cs2: 1.6, b_cs4: 1.6, b_garage: 1.6, b_gas: 1.5, b_condo: 1.5, b_arcade: 1.5, b_photobooth: 1.3, b_fortune: 1.5 };
   const grow = BUILDINGS.filter(b => b.sprite.endsWith('_f') && b.house === undefined && BSC[b.sprite.slice(0, -2)]).map(b => {
     const sp = SPR(b.sprite), k = BSC[b.sprite.slice(0, -2)], front = b.y + b.h, cx = b.x + b.w / 2, H = Math.max(b.h, Math.ceil(sp.h * k * .55));
     let W = b.w + 2 * Math.max(0, Math.ceil((sp.w * k - b.w) / 2 - .25));
