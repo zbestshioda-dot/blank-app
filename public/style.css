@@ -3394,8 +3394,8 @@ html body #login .authTabs button{white-space:nowrap}
 html body #login .linkBtn{color:var(--lg-soft)!important;text-decoration:underline;text-underline-offset:3px}
 html body #login .lfCopy,html body #login .lfCopy a,html body #login .lfFoot{color:var(--lg-soft)!important;opacity:1!important}
 html body #login #loginErr{color:#b3261e!important;font-weight:700}
-html body #login::before{display:block!important;content:''!important;position:fixed;inset:-24px;z-index:-1;background:url(assets/login/street_l.webp?v=1) center/cover no-repeat!important;filter:blur(4px) brightness(.92)!important;transform:none!important;animation:none!important}
-@media(max-aspect-ratio:1/1){html body #login::before{background-image:url(assets/login/street_p.webp?v=1)!important}}
+html body #login::before{display:block!important;content:''!important;position:fixed;inset:-24px;z-index:-1;background:url(assets/login/street_l.webp?v=2) center/cover no-repeat!important;filter:blur(4px) brightness(.92)!important;transform:none!important;animation:none!important}
+@media(max-aspect-ratio:1/1){html body #login::before{background-image:url(assets/login/street_p.webp?v=2)!important}}
 html body #lgTop{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:60;display:flex;gap:6px;align-items:center}
 html body #lgTop #langBtn{position:static!important;margin:0!important}
 html body #lgTop #lhBtn,html body #langBtn{background:#f6e6c6!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8e8!important;text-shadow:0 1px 0 #4a2c10;padding:8px 14px!important}
@@ -3470,8 +3470,8 @@ html body #login .fld input::placeholder{color:rgba(96,64,32,.82)!important}
 /* 🐈 Loading screen: garden, logo, wooden bar built from kit pieces (never stretched), cat walks on it, leaves drift */
 html body #loadScr{background:#3b5f39!important;isolation:isolate;display:flex;align-items:center;justify-content:center;font-family:Kodchasan,'Noto Sans Thai',sans-serif}
 html body #loadScr.hidden{display:none!important}
-html body #loadScr::before{content:'';position:fixed;inset:-24px;z-index:-2;background:url(assets/login/street_l.webp?v=1) center/cover no-repeat;filter:blur(3px) brightness(.85)}
-@media(max-aspect-ratio:1/1){html body #loadScr::before{background-image:url(assets/login/street_p.webp?v=1)}}
+html body #loadScr::before{content:'';position:fixed;inset:-24px;z-index:-2;background:url(assets/login/street_l.webp?v=2) center/cover no-repeat;filter:blur(3px) brightness(.85)}
+@media(max-aspect-ratio:1/1){html body #loadScr::before{background-image:url(assets/login/street_p.webp?v=2)}}
 html body #loadScr::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(20,12,4,.45))}
 #ldLeaves{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 html body #loadScr .ldw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(560px,calc(100vw - 32px))}
@@ -6263,3 +6263,7 @@ html body .catchPop.catchPop {width:min(270px,88vw);box-sizing:border-box;max-he
 body:has(.statueInfo) #notices .routine {visibility:hidden}
 /* new logo (21 Dec) has no wood sign: Thai name sits under it */
 html body #loginHero .lgLogo span,html body #loadScr .ldwLogo span{position:static!important;display:none!important;margin-top:2px;text-align:center;color:#fff3d6!important;text-shadow:0 2px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 4px 8px rgba(20,10,0,.5)!important}
+/* 🌸 login frame (21 Dec): one wood + bougainvillea frame, 9-slice (slices from frame2.webp 799x1065: inner paper 123..678 x 140..997) */
+html body #login .box{background:none!important;box-shadow:none!important;margin:52px 46px 30px!important;width:min(330px,calc(100vw - 96px))!important}
+html body #login .box::before{inset:-50px -44px -26px -45px!important;filter:var(--ui-sh);background:none!important;
+  border-style:solid;border-width:50px 44px 26px 45px;border-image:url(assets/login/frame2.webp?v=1) 140 121 68 123 fill / 50px 44px 26px 45px stretch}
