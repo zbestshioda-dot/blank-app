@@ -71,15 +71,19 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'JN': ['bk_plant', 'bk_menu', 'cz_sign', 'cz_cashier', 'cz_slot1', 'cz_slot3', 'cz_slot2', 'cz_bar', 'cz_carpet', 'cz_roulette', 'cz_bj', 'cz_hilo'],
         'JO': ['cz_poker', 'cz_palm', 'cz_armchair', 'cz_chips'],   # 🏢 interiors set 2: tools/sheets/interior_prompts_rustic2.md
         'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
+        'S1': ['fence_white', 'wall_stone', 'fence_iron', 'fence_post', 'trafficlight', 'o_fountain', 'o_fountain3', 'o_noticeboard', 'i_bin_yellow', 'i_bin_blue', 'o_bin_green', 'o_bin'],   # 🏙️ street set in the new buildings' style (21 Dec): tools/sheets/street_prompts_bld.md, bright magenta background
+        'S2': ['bn_wood_f', 'bn_wood_b', 'bn_wood_r', 'bn_wood_l', 'bn_stone_f', 'bn_stone_b', 'bn_stone_r', 'bn_stone_l'],   # 4x2, benches.webp
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
-ROWS = {'JO': 1, 'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
+ROWS = {'S2': 2, 'JO': 1, 'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
 COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
 GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'w_krathong', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}
 CROPX = {'gr_lift': (.3, .7), 'ad_race': (0, .55)}   # wide new art in a tall old box: keep only this part (post / cabinet)
 ONE = {'rf_open_l', 'rf_open_r'}   # a stray post drawn beside the open gate: keep only the gate
 def cut(a, bg, name):   # sheets on a plain magenta-red background (nothing in the art uses it): every enclosed patch of it is a gap too
-    dist = np.abs(a - bg).sum(2); near = (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green
+    if bg[1] < 90 and bg[0] > 200 and bg[2] > 200: near = (a[..., 1] < np.minimum(a[..., 0], a[..., 2]) - 90)   # bright magenta (#ff00ff) sheets
+    else: near = None
+    dist = np.abs(a - bg).sum(2); near = near if near is not None else (dist < 80) & ((a[..., 2] - a[..., 1] > 14) if bg[0] > bg[2] else (a[..., 2] - np.maximum(a[..., 0], a[..., 1]) > 40))   # pink-red background: blue above green (red paint is not) · blue background (set G): blue well above red and green
     lab, n = ndimage.label(near); sz = ndimage.sum(near, lab, range(1, n + 1)) if n else []
     gone = np.isin(lab, (np.nonzero(np.asarray(sz) > 40)[0] + 1).tolist())
     if name == 'tx_mush': gone |= (a[..., 2] - a[..., 0] > 40) & (a[..., 1] > a[..., 0] - 12)   # lavender glow over the blue (caps are violet: green < red)

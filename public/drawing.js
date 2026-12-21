@@ -113,11 +113,11 @@ function draw(t) {
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
   if (A?.id === 'town') {
-    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=2' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=2' }) };
+    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=3' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=3' }) };
     eerBus(ents, vis);   // 🌙 eerie.js: Friday the 13th, 03:17
     for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 6)) ents.push([s.y - .1, 41, { draw(X, Y) {
       const im = window._trImg[s.kind === 'win' ? 'win' : 'bus'];
-      if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 3.35 : 3.5), h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, s.x * TS + X - w / 2, s.y * TS + Y - h + TS * .22, w, h); }
+      if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 4.2 : 3.8), h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, s.x * TS + X - w / 2, s.y * TS + Y - h + TS * .22, w, h); }
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y - .15, 41, { draw(X, Y) {
       const cx = st.x * TS + X, cy = st.y * TS + Y, w = TS * 2.1, h = TS * 1.45;
