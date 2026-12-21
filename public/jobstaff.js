@@ -48,7 +48,16 @@ function buildStaff() {
     const n = { id: 'keep_' + d.st, staff: 1, keeper: 1, career: d.c || '', c: d.c || '', of: d.of || '', name: d.name, short: d.short, st: s.id, g: d.g || 'm', lk: { hair: 'brown', shirt: 'white', pants: 'gray', ...(d.lk || {}) },
       x, y, rx: x, ry: y, f: 6, dz: [], line: () => ` ${n.cur || d.hi[0]}`, greetT: 0, icon: d.icon, his: d.hi, bl: d.bl || '' };
     STAFF.push(n); STAFF_AT[s.id] = n;
-  }
+  }  for (const n of STAFF) npcVary(n.lk, n.id + n.name, n.g);   // 🧑 each their own hair style / face / skin
+}
+// same picks as server/npclook.js (the walking townsfolk): from the id + name, the same every time, keeping what is set
+function npcVary(lk, seed, g) {
+  if (!lk || lk.hs && lk.face && lk.skin) return lk;
+  let h = 2166136261; for (const c of String(seed)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } h >>>= 0;
+  const f = g === 'f', HS = f ? ['f_bob', 'pony', 'f_bun', 'wavy', 'odango', 'swept', 'pony', 'f_bob'] : ['m_spiky', 'swept', 'm_wild', 'topknot', 'afro', 'wavy', 'm_spiky', 'swept'],
+    FA = f ? ['f5', 'f6', 'f7', 'f8', 'f9', 'f11', 'f13', 'f17', 'f19', 'f12'] : ['f1', 'f2', 'f3', 'f4', 'f10', 'f14', 'f15', 'f16', 'f18', 'f20'], SK = ['warm', 'warm', 'warm', 'fair', 'light', 'light', 'brown', 'dark'];
+  if (!lk.hs) lk.hs = HS[h % HS.length]; if (!lk.face) lk.face = FA[(h >>> 4) % FA.length]; if (!lk.skin) lk.skin = SK[(h >>> 9) % SK.length];
+  return lk;
 }
 const KEEPERS = [   // shopkeepers, each matching their painted portrait (NPC_FACE)
   { st: 'gym', name: 'โค้ชบิ๊ก (เทรนเนอร์ฟิตเนส)', short: 'โค้ชบิ๊ก', icon: '💪', dx: 1.6, dy: .2, of: 'mechanic', lk: { hair: 'black' }, hi: ['มาเบิร์นกันหน่อย! วิ่งกับปั่นจักรยานช่วยเพิ่มเพดานพลังงานนะ', 'ยกเวทเพิ่มสุขภาพ โยคะช่วยผ่อนคลาย เลือกเลย!', 'หยุดออกกำลังนาน เพดานพลังงานจะค่อยๆ ลดนะ มาบ่อยๆ'] },
