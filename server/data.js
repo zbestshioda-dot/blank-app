@@ -238,7 +238,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   // 🏍️ Win Motorsai & 🚌 Bus 99 Fast Travel stops around town
   const TRANSIT_STOPS = [
     { id: 'win_square',  kind: 'win', fee: 10, label: 'วินมอไซค์ · จัตุรัสกลางเมือง', icon: '🏍️', x: 44.9, y: 23.4 },
-    { id: 'win_lake',    kind: 'win', fee: 10, label: 'วินมอไซค์ · สมาคมประมง/ทะเลสาบ', icon: '🏍️', x: 23.5, y: 52.4 },
+    { id: 'win_lake',    kind: 'win', fee: 10, label: 'วินมอไซค์ · สมาคมประมง/ทะเลสาบ', icon: '🏍️', x: 18.5, y: 52.4 },
     { id: 'bus_market',  kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · ตลาดกลาง', icon: '🚌', x: 60.0, y: 30.4 },
     { id: 'bus_temple',  kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · หน้าวัด', icon: '🚌', x: 54.4, y: 70.3 },
     { id: 'bus_housing', kind: 'bus', fee: 5,  label: 'ป้ายรถเมล์ 99 · ทางเข้าหมู่บ้าน', icon: '🚌', x: 47.0, y: 2.0 },
@@ -1346,6 +1346,27 @@ const PARK_ARCH = { x: 46, y: 94.6 };
   //    only the picture changes; the footprint, door and room were all laid out from the old one above
   for (const b of BUILDINGS) if (ATLAS.sprites[b.sprite + '_f']) b.sprite += '_f';
   for (const st of HOME_STYLES) if (ATLAS.sprites[st[0] + '_f']) st[0] += '_f';   // the home looks players pick from match the houses
+  // 📏 the new flat-roof pictures (21 Dec) were drawn at the old sprite's width: their doors came out a third of a player's
+  //    height (user 21 Dec: "size them to the characters"). Each grows by b.sc (as far as roads / other buildings allow,
+  //    tools/space check), drawn bigger from the centre of its door row; the solid base widens with it and trees / props
+  //    standing on the new base go. Door, room and NPC spots stay where they were.
+  const BSC = { b_toolshop: 1.8, b_school2: 1.6, b_hospital2: 1.6, b_flower2: 1.8, b_police2: 1.7, b_fire2: 1.65, b_furnshop: 1.65, b_salon: 1.8, b_library: 1.45,
+    b_factory: 1.7, b_cafe2: 1.8, b_kitchen: 1.8, b_rider2: 1.7, b_fishstall: 1.8, b_mayorhome: 1.6, b_boutique: 1.4, b_gym1: 1.6, b_pet2: 1.7, b_bakery: 1.45,
+    b_showroom: 1.08, b_casino: 1.07 };
+  const grow = BUILDINGS.filter(b => b.sprite.endsWith('_f') && b.house === undefined && BSC[b.sprite.slice(0, -2)]).map(b => {
+    const sp = SPR(b.sprite), k = BSC[b.sprite.slice(0, -2)], front = b.y + b.h, cx = b.x + b.w / 2, H = Math.max(b.h, Math.ceil(sp.h * k * .55));
+    let W = b.w + 2 * Math.max(0, Math.ceil((sp.w * k - b.w) / 2 - .25));
+    const free = W2 => { for (let y = front - H; y < front; y++) for (let x = cx - W2 / 2; x < cx + W2 / 2; x++) { if (x >= b.x && x < b.x + b.w && y >= b.y) continue; if ('=,wB#'.includes(get(x, y))) return false; } return true; };
+    while (W > b.w && !free(W)) W -= 2;
+    return { b, sp, k, front, cx, H, W };
+  });
+  const hit = (p, q) => p.cx - p.W / 2 < q.cx + q.W / 2 && q.cx - q.W / 2 < p.cx + p.W / 2 && p.front - p.H < q.front && q.front - q.H < p.front;
+  for (let again = true; again;) { again = false; for (const p of grow) for (const q of grow) if (p !== q && hit(p, q)) { const r = p.W - p.b.w >= q.W - q.b.w ? p : q; if (r.W > r.b.w) { r.W -= 2; again = true; } } }
+  for (const { b, sp, k, front, cx, H, W } of grow) {   // two new neighbours share the gap between them
+    b.sc = Math.max(1, Math.min(k, (W + .4) / sp.w)); b.x = cx - W / 2; b.w = W; b.y = front - H; b.h = H;
+    for (let y = b.y; y < front; y++) for (let x = b.x; x < b.x + W; x++) { keep(TREES, t => !(t[0] === x && t[1] === y)); set(x, y, 'B'); }
+    keep(PROPS, q => !(q.x > b.x && q.x < b.x + W && q.y > b.y && q.y <= front + .3));
+  }
   // 🥊 the boxing gym that never opened (east park, by the rose arch) is gone, with the flower box beside it: a little rest garden
   //    sits on its lot instead (removed here, last, so every older random layout stays as it was)
   {

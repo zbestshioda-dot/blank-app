@@ -596,11 +596,12 @@ function drawBuildingSprite(b, X, Y) {
   }
   const s = atlas && atlasImg && atlas.sprites[sp], cx = (b.x + b.w / 2) * TS + X, by = (b.y + b.h + .02) * TS + Y;
   if (s && !drawArea?.kind?.startsWith?.('room')) softShadow(cx, by - TS * .1, b.w * TS * .56, TS * .45, .3);   // the building's foot on the ground
-  if (s && !FX_LOW && spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y)) { const w = s[2] / atlas.tile * TS, h = s[3] / atlas.tile * TS; bldShade(s, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h)); return; }
-  if (!spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y)) { ctx.fillStyle = '#8a7a6a'; ctx.fillRect(b.x * TS + X, b.y * TS + Y, b.w * TS, b.h * TS); }
+  const k = b.sc && sp === b.sprite ? b.sc : 1;   // 📏 the new pictures grown to the characters' size (server/data.js BSC)
+  if (s && !FX_LOW && spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y, k)) { const w = s[2] / atlas.tile * TS * k, h = s[3] / atlas.tile * TS * k; bldShade(s, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h)); return; }
+  if (!spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y, k)) { ctx.fillStyle = '#8a7a6a'; ctx.fillRect(b.x * TS + X, b.y * TS + Y, b.w * TS, b.h * TS); }
 }
 function drawBuildingSign(b, X, Y) {
-  const s = atlas?.sprites[homeSprite(b) || b.sprite]; const hTiles = s ? s[3] / atlas.tile : b.h;
+  const sn = homeSprite(b) || b.sprite, s = atlas?.sprites[sn]; const hTiles = s ? s[3] / atlas.tile * (b.sc && sn === b.sprite ? b.sc : 1) : b.h;
   const cx = (b.x + b.w / 2) * TS + X, top = (b.y + b.h - hTiles) * TS + Y;
   if (b.house !== undefined) {
     const h = houseInfo(b);
