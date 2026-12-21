@@ -5,3 +5,7 @@
 - Next (owner picks): Phase 1 speed (drop the `:has(> #panelBody > .list > .qitem)` rules first, ~40% of rewards layout), Phase 2 economy (sinks, doctor bed 1,560 LC/min, office type 121), Phase 3 split index.js + save only changed players, Phase 4 bot coverage of 11 unopened menus, Android 9.3, two players 9.4.
 - Not tested: real phones, two players over the internet, real payments. test:pay stays manual before money/save changes.
 - Rules: short Thai replies; main only when owner says "ขึ้นเว็บ"; read-only rounds = no edits.
+
+## Onboarding on 0b8949ec9 (release approved)
+- Five goals via pier_l1, fish sale estimates/receipt, queued rewards and first job. See docs/CURRENT_STATUS.md.
+- No economy or save migration. Recheck on physical phones before release.

@@ -68,13 +68,15 @@ assert.equal(render('en', { p: 5, n: 5, done: true, reward: 130 }), '🎣 Daily 
 assert.equal(render('th'), '');
 ctx.window.LT_LANG = 'en';
 ctx.catchPop({
-  item: 'bass', kg: 1.25, first: true, daily: { p: 4, n: 4, done: true, reward: 250 },
+  item: 'bass', kg: 1.25, clubPrice: 23, first: true, daily: { p: 4, n: 4, done: true, reward: 250 },
   quests: [{ kind: 'done', type: 'fish', reward: 250 }, { kind: 'wall', reward: 500, gems: 20 }],
   achievements: ['fish'], bonuses: [{ icon: '+', msg: 'Level 2' }]
 });
 assert.equal(cards.length, 1);
 assert.equal(cards[0].className, 'catchDetails');
 const summary = cards[0].lines.join(' ');
+assert.match(summary, /Club ~23 LC/);
+assert.doesNotMatch(summary, /~50 LC/);
 assert.equal(summary.match(/250 LC/g).length, 1);
 assert.match(summary, /1.25 kg.*Daily 4\/4.*500 LC.*20.*Angler.*Claim.*Level 2/);
 first = false;

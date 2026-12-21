@@ -6151,7 +6151,8 @@ html body.obOn #hud :is(#topBar,#ticker,#updBar,#eventBar,#feed,#log,#chatBox,#c
 html body:is(.obL0) #hud :is(#card,#bagBtn),html body:is(.obL0,.obL1) #hud #topRight{visibility:hidden!important;pointer-events:none!important}
 html body.obOn :is(#fmBar,#fmPhone,#fmSet){visibility:hidden!important;pointer-events:none!important}
 #obTrack{position:fixed;left:50%;transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;border:2px solid #f3c35b;background:rgba(36,22,12,.92);color:#fff;font:600 14px/1.25 inherit;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;text-align:left}
-#obTrack span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#obTrack:not(:empty){width:max-content;max-width:min(calc(100vw - 144px),420px);box-sizing:border-box;min-height:40px}
+#obTrack span{white-space:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #obTrack small{flex:none;font-size:10px;opacity:.75}
 #obSkip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:10002;padding:4px 10px;min-height:28px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;font-size:12px}
 #obRing{position:fixed;z-index:10000;pointer-events:none;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.65);outline:3px solid #ffd76a;animation:obBlink 1s ease-in-out infinite}
