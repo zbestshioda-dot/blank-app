@@ -72,9 +72,10 @@ SETS = {'A': ['fence_white', 'rf_h', 'rf_post', 'fence_post', 'fence_iron', 'wal
         'JO': ['cz_poker', 'cz_palm', 'cz_armchair', 'cz_chips'],   # 🏢 interiors set 2: tools/sheets/interior_prompts_rustic2.md
         'X': ['well'] + [''] * 11,   # village extras sheet: only the well has a place in town so far
         'S1': ['fence_white', 'wall_stone', 'fence_iron', 'fence_post', 'trafficlight', 'o_fountain', 'o_fountain3', 'o_noticeboard', 'i_bin_yellow', 'i_bin_blue', 'o_bin_green', 'o_bin'],   # 🏙️ street set in the new buildings' style (21 Dec): tools/sheets/street_prompts_bld.md, bright magenta background
+        'S3': ['o_lampball', 'o_lamp', 'o_lantern', 'o_bollard'],   # 4x1 tall cells, street lights (21 Dec)
         'S2': ['bn_wood_f', 'bn_wood_b', 'bn_wood_r', 'bn_wood_l', 'bn_stone_f', 'bn_stone_b', 'bn_stone_r', 'bn_stone_l'],   # 4x2, benches.webp
         'F': ['rb_barn', 'rb_coop', 'rb_sty', 'rp_trough', 'rp_hay', 'wheelbarrow', 'rock', 'tuft', 'gnome', 'xb_lighthouse', 'o_signboard', 'i_shopsign']}
-ROWS = {'S2': 2, 'JO': 1, 'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
+ROWS = {'S3': 1, 'S2': 2, 'JO': 1, 'RD': 2, 'K': 2, 'O': 2, 'Q': 2, 'V12': 3}
 COLS = {k: 3 for k in ['V%d' % i for i in range(1, 13)]}   # vehicle sheets: one vehicle a row (side · front · back)
 TILE = {'fence_white', 'rf_h', 'fence_iron', 'wall_stone'}   # pieces laid in a row: copies fill the whole box so neighbours meet
 GLOW = {'o_lampball', 'o_lamp', 'o_lantern', 'hy_lantern', 'w_krathong', 'tx_gate', 'ad_neon', 'w_ufo_s', 'w_ufo_f', 'w_ufo_b'}

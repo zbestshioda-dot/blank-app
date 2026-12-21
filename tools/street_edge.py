@@ -48,3 +48,10 @@ for f in sorted(os.listdir(P)):
         at[n].paste((0, 0, 0, 0), (x0, y0, x1, y1)); at[n].paste(hp, (x0, y0))
 for n, im in at.items(): im.save(os.path.join(A, n + '.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)
 bim.save(os.path.join(A, 'benches.webp'), 'WEBP', quality=92, method=6); print('ok')
+# 📱 phones draw props from their own sharp file (assets/bld/<name>.webp, _s = snow): write those from the new slots too
+for f in sorted(os.listdir(P)):
+    name = f[:-4]
+    if name in BJ or name not in J: continue
+    x, y, w, h = J[name][:4]
+    for n, suf in (('atlas', ''), ('atlas_snow', '_s')): at[n].crop((x, y, x + w, y + h)).save(os.path.join(A, 'bld', name + suf + '.webp'), 'WEBP', quality=90, method=6)
+print('bld ok')
