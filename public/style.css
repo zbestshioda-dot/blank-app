@@ -6262,4 +6262,4 @@ html body .catchPop.catchPop {width:min(270px,88vw);box-sizing:border-box;max-he
 }
 body:has(.statueInfo) #notices .routine {visibility:hidden}
 /* new logo (21 Dec) has no wood sign: Thai name sits under it */
-html body #loginHero .lgLogo span,html body #loadScr .ldwLogo span{position:static!important;display:block!important;margin-top:2px;text-align:center;color:#fff3d6!important;text-shadow:0 2px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 4px 8px rgba(20,10,0,.5)!important}
+html body #loginHero .lgLogo span,html body #loadScr .ldwLogo span{position:static!important;display:none!important;margin-top:2px;text-align:center;color:#fff3d6!important;text-shadow:0 2px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 4px 8px rgba(20,10,0,.5)!important}
