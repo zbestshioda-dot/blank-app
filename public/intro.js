@@ -28,7 +28,7 @@ function endStory() { storyStep = -1; $('#tutSkip').textContent = 'ข้าม'
 const TUT_NB = () => [['👋', 'ยินดีต้อนรับสู่เมือง!', 'ตัวคุณคือคนที่มีป้ายชื่อ<b>สีเหลือง</b><br>มี<b>เบ็ดในมือ</b>แล้ว! เห็น<b>เงาปลาเรืองแสง</b>ในน้ำตรงหน้าไหม?<br>กดปุ่มใหญ่ <b>🎣 เหวี่ยงเบ็ด</b> ได้เลย']];
 const tutSteps = () => tutFull || !nbDay1() ? TUT() : TUT_NB();
 // the login bonus waits through the tutorial, and for newcomers until their first starter step is done (one thing at a time)
-const dailyWait = () => tutPending || obOn() || nbQuiet() || !!(nbActive() && !(me.nb.p || []).some(Boolean));   // v2 newcomers: after the starter path (or tomorrow)
+const dailyWait = () => OBX.egg || !!OBX.rewardAt || tutPending || obOn() || nbQuiet() || !!(nbActive() && !(me.nb.p || []).some(Boolean));   // v2 newcomers: after the starter path (or tomorrow)
 function showTut(i = 0, full) {
   if (i === 0) tutFull = !!full;
   tutStep = i; const steps = tutSteps(), [icon, title, b0] = steps[i], body = tr(b0);
@@ -59,6 +59,7 @@ function endTut() {
   else if (me && me.career === 'none' && !me.rod) { setGuide('staff_fishing', true); toast('ลูกศรสีเหลืองจะพาไปหาน้าเล็ก ซื้อเบ็ดแล้วตกปลาหาเงินก้อนแรก!', '🎣'); }
 }
 function showDaily(d) {
+  if (dailyWait() || obBusy() || (guide && autoNav)) { pendingDaily = d; return; }
   const box = $('#daily');
   const L = d.login, bigIt = d.big?.item && G.shop.furniture[d.big.item];
   box.innerHTML = `<div class="tutIcon">${d.big ? '🎉' : '🎁'}</div><h2>โบนัสเข้าเกมวันที่ ${d.streak}</h2><p>เข้าเล่นทุกวันติดต่อกัน รางวัลจะเพิ่มขึ้นเรื่อยๆ${d.streak > 7 ? ' (หลังวันที่ 7 เพิ่มวันละ 10 LC สูงสุด 500 LC)' : ''}</p>

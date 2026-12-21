@@ -84,7 +84,8 @@ function nbSalePending() {
 }
 function nbFirstFish(id) {
   const it = G.items[id]; if (!it) return;
-  const en = window.LT_LANG === 'en', sell = nbSalePending() && it.kind === 'fish' && !it.nosell;
+  const en = window.LT_LANG === 'en', starter = obOn() && [3, 4].includes(me.ob.s);
+  const sell = (starter || nbSalePending()) && it.kind === 'fish' && !it.nosell;
   $('.nbFishPop')?.remove();
   const d = document.createElement('div'); d.className = 'hatchPop nbFishPop';
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="firstCatchTitle">
@@ -97,17 +98,17 @@ function nbFirstFish(id) {
       </div>
     </div>
     <div class="nbCatchActions">
-      ${sell ? `<button class="primary" type="button">${en ? 'Walk to Fishing Club' : 'พาไปสมาคมประมง'}</button>` : ''}
+      ${sell ? `<button class="primary" type="button">${en ? 'Walk to sell fish' : 'พาไปขายปลา'}</button>` : ''}
       <button type="button">${en ? 'Keep fishing' : 'ตกปลาต่อ'}</button>
     </div></div>`;
   d.onclick = ev => {
     const button = ev.target.closest('button');
     if (!button && ev.target !== d) return;
     d.remove();
-    if (button?.classList.contains('primary') && nbSalePending()) nbTap(2);
+    if (button?.classList.contains('primary')) obWalk('fishclub');
   };
   document.body.appendChild(d);
-  d.querySelector('.nbCatchActions button:last-child').focus({ preventScroll: true });
+  d.querySelector('.nbCatchActions button').focus({ preventScroll: true });
   FX.play('levelup');
   const q = P.get(myId); if (q) { FX.burst(q.x, q.y - .6, '#ffe27a', 30); FX.sparkle(q.x, q.y - .8, '#fff3c4', 24); }
   try { localStorage.removeItem('lt_chatSeen'); } catch { }

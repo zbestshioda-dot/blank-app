@@ -56,6 +56,7 @@ function handle(m) {
       $('#createName').textContent = m.quick ? '🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
     case 'init':
+      if (!G) { OBX.job = OBX.egg = false; OBX.rewardAt = 0; }
       if (m.relog) {
         try { sessionStorage.removeItem('ltSignupTag'); } catch {}
         if (pendingInvite) send({ t: 'refcode' });
@@ -151,10 +152,13 @@ function handle(m) {
       if (panel?.kind === 'wpray') refreshPanel(true);
       break;
     case 'siamsi': FX.play('chime'); siamsiPop(m); break;
-    case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => { try { msHud(); } catch { } }, 2500); setTimeout(() => nbEggCard(), $('.nbStepCard') ? 1800 : 0); break;   // after the step card, not on top of it
+    case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => { try { msHud(); } catch { } }, 2500); OBX.egg = true; break;
     case 'nbdone': setTimeout(function pw() { if (coachOn() || panel) return setTimeout(pw, 4000); nbPwaCard(); }, 2600); break;   // 🧭 waits until the coach is over (the card covered its last step)
     case 'tgfin': FX.play('levelup'); setTimeout(() => { const T = me?.tg, ch = T && !T.done && G.tguide?.ch[T.c], k = ch && !(ch.lv && (me.lv || 1) < ch.lv) && tgGo(ch.steps.find(st => !T.s?.[st.id])); if (k && targetOf(k) && !panel) setGuide(k, true); }, 2500); break;   // 📘 next chapter: arrow to its first step
     case 'ob': obMsg(m); break;   // 🎓 onboarding goal done (public/onboard.js)
+    case 'fishReceipt':
+      if (panel?.kind === 'fishclub') { panel.receipt = m; refreshPanel(true); }
+      break;
     case 'nbfish': nbFirstFish(m.id); break;
     case 'nbstep': $('#stick')?.classList.remove('nbHint');
       // The first catch card owns the next move, including the choice to stay at the water.

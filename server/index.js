@@ -5057,6 +5057,7 @@ function act(a, m) {
         addItem(a, id, -q); qtyAll += q;
       }
       const got = earn(a, Math.round(total)); quest(a, 'sell', qtyAll); NBM.mark(a, 'fishSale', now()); stat(a, 'sold', qtyAll); a.sd = true; markMe(a); wdAt = 0;
+      send(a, { t: 'fishReceipt', qty: qtyAll, got });
       return toast(a, `💰 ขายปลาทั้งหมด ${qtyAll.toLocaleString()} ตัว ได้เงิน ${money(got)}`, '🎣');
     }
     case 'market.sell': case 'farmbuy.sell': case 'fishclub.sell': {
@@ -5081,6 +5082,7 @@ function act(a, m) {
       else if ({ merchant: 'goods', farmer: 'crop' }[a.career] === it.kind && !it.ranch || a.career === 'rancher' && it.ranch) total *= jobPay(a) * (a.career === 'rancher' ? 1 + boost(a, 'rancher') : 1);   // your own trade's goods sell better the higher your job level
       const got = earn(a, total); quest(a, 'sell', q);
       if (it.kind === 'fish') NBM.mark(a, 'fishSale', now());
+      if (s.type === 'fishclub') send(a, { t: 'fishReceipt', qty: q, got });
       return toast(a, `ขาย ${it.icon}${it.name} x${q} ให้ NPC ได้ ${money(got)}${bidTop ? ` · NPC ให้ครึ่งราคาเพราะมีผู้เล่นรับซื้อชิ้นละ ${money(bidTop)} อยู่!` : ' (วางขายให้ผู้เล่นที่ตลาดกลางได้ราคาดีกว่ามาก)'}`, bidTop ? '📢' : '💰', !bidTop);
     }
     // ---------------- merchant
@@ -6939,7 +6941,7 @@ function giveCatch(a, id) {
   if (pb) { a.fishRec = { ...(a.fishRec || {}), [id]: kg }; a.sd = true; }
   const fcNote = fcCatch(a, id, kg) + (bait ? ` · 🪱 เหลือเหยื่อ ${a.inv.fcbait || 0}` : '');
   const tr = townRec(a, id, kg);
-  send(a, { t: 'catch', item: id, first, kg, pb: pb && rec > 0 ? 1 : 0,
+  send(a, { t: 'catch', item: id, first, kg, clubPrice: D.ITEMS[id].nosell ? null : Math.round(npcBuyPrice(a, id, FISH_RATE)), pb: pb && rec > 0 ? 1 : 0,
     ...info, note: tr + fcNote, daily: showDaily ? a.quests.fishing : undefined });
 }
 function moodTick(a, t, indoors) {

@@ -1,13 +1,13 @@
 'use strict';
 // 🎓 new-player onboarding (19 Dec): 5 short goals, the HUD opens up as you go (public/onboard.js draws it).
 // Saved in a.ob = { s: step 0..5, done: time }. Only the server moves the step, and only on a real action
-// (talked to Uncle Juk at his desk, ate, reached the fishing club, caught a fish, sold one).
+// (talked to Uncle Juk at his desk, ate, reached the lake pier, caught a fish, sold one).
 // While it runs: no hunger drain and no energy cost, and other players are hidden on the phone.
 const STEPS = [
   { id: 'talk', ev: 'talk:staff_beggar', text: 'เดินไปคุยกับลุงจุก', go: 'staff_beggar', money: 100 },
   { id: 'eat', ev: 'eat', text: 'เปิดกระเป๋า กินขนมปัง', money: 100 },
-  { id: 'club', ev: 'at:staff_fishing', text: 'เปิดแผนที่ ไปสมาคมประมง', go: 'staff_fishing', money: 100 },
-  { id: 'fish', ev: 'fish', text: 'ตกปลา 1 ตัว (ยืนริมน้ำ กดปุ่มใหญ่)', go: 'nbwater', money: 150 },
+  { id: 'pier', ev: 'at:pier_l1', text: 'ไปท่าตกปลาใกล้สมาคมประมง', go: 'pier_l1', money: 100 },
+  { id: 'fish', ev: 'fish', text: 'ตกปลา 1 ตัว (ยืนริมน้ำ กดปุ่มใหญ่)', go: 'pier_l1', money: 150 },
   { id: 'sell', ev: 'sell', text: 'ขายปลาที่สมาคมประมง', go: 'fishclub', money: 200 },
 ];
 const LAST = STEPS.length;
@@ -33,7 +33,7 @@ function atKey(a, stn) {
   if (!on(a)) return null;
   const st = STEPS[a.ob.s]; if (!st || !st.ev.startsWith('at:')) return null;
   const s = stn(st.ev.slice(3)); if (!s) return null;
-  return Math.hypot(a.x - s.x, a.y - s.y) <= (s.r || 1.3) + 2.5 ? st.ev : null;
+  return Math.hypot(a.x - s.x, a.y - s.y) <= s.r + .4 ? st.ev : null;
 }
 function skip(a, t) { if (!on(a)) return false; a.ob.done = t; return true; }
 module.exports = { STEPS, LAST, END, HUD_AT, START_ITEM, fresh, on, hud, view, ev, atKey, skip };

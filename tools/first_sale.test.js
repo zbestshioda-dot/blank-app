@@ -31,7 +31,8 @@ assert.doesNotMatch(ctx.shop(), /nbSaleOffer/);
 // Run actual sale branches with a synthetic inventory and a fixed price.
 const first = server.indexOf("case 'fishclub.sellall':");
 const end = server.indexOf('\n    }',server.indexOf("case 'fishclub.sell':",first));
-const sale = { NBM, D:{ITEMS:items}, now:()=>3000, cd:()=>true, FISH_RATE:.45,
+const receipts = [];
+const sale = { send: (a, m) => receipts.push(m), NBM, D:{ITEMS:items}, now:()=>3000, cd:()=>true, FISH_RATE:.45,
   npcBuyPrice:()=>20, quest(){}, stat(){}, toast(){}, money:String, earn:(a,n)=>n,
   market:{bass:{mult:1},crop:{mult:1}}, wdAt:0, markMe(){}, addItem:(a,id,n)=>a.inv[id]+=n };
 vm.runInNewContext("function sell(a,m,k){const s={type:k.split('.')[0]};switch(k){"+server.slice(first,end+6)+'}}',sale);
@@ -45,4 +46,11 @@ a.nb=NBM.start(1500);
 sale.sell(a,{},'fishclub.sellall');
 assert.equal(a.inv.bass,0);
 assert.equal(a.nb.ev.fishSale,3000);
+assert.equal(receipts.length, 2);
+for (const receipt of receipts) {
+  assert.equal(receipt.t, 'fishReceipt');
+  assert.equal(receipt.qty, 1);
+  assert.equal(receipt.got, 20);
+  assert.match(ctx.shop({receipt}), /Received <b>20<\/b>/);
+}
 console.log('ok first sale, locks, selected fish, single and bulk sale tracking');
