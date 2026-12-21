@@ -441,14 +441,14 @@ function doorRing(px, py, rx, ry, a, t) {
   ctx.strokeStyle = `rgba(201,161,90,${Math.min(1, a) * .9})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();
   ctx.strokeStyle = `rgba(250,236,200,${.55 + Math.sin(t / 420) * .35})`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t / 90; ctx.beginPath(); ctx.ellipse(px, py, rx * .9, ry * .9, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
 }
-const TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=1' }), TL_LAMP = [[.494, .184], [.493, .26], [.508, .336]];
+const TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=2' }), TL_LAMP = [[.495, .144], [.498, .275], [.494, .408]];
 function drawTL(e, X, Y) {
   const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 3 * u, y - u, 6 * u, 1.5 * u);   // foot shadow
   if (!TL_IMG.complete || !TL_IMG.naturalWidth) return;
-  const h = TS * 2.4, w = h * TL_IMG.naturalWidth / TL_IMG.naturalHeight, x0 = x - w / 2, y0 = y - h;
+  const h = TS * 2.8, w = h * TL_IMG.naturalWidth / TL_IMG.naturalHeight, x0 = x - w / 2, y0 = y - h;
   ctx.drawImage(TL_IMG, x0, y0, w, h);
-  const ph = ((Date.now() + clockOff) / 1000 + Math.floor(e.x / 12) * 7) % 14, on = ph < 6 ? 0 : ph < 12 ? 2 : 1, r = h * .021;
+  const ph = ((Date.now() + clockOff) / 1000 + Math.floor(e.x / 12) * 7) % 14, on = ph < 6 ? 0 : ph < 12 ? 2 : 1, r = h * .03;
   ['#ff4a3d', '#ffc531', '#43e06a'].forEach((lit, i) => {
     const cx = x0 + TL_LAMP[i][0] * w, cy = y0 + TL_LAMP[i][1] * h;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
