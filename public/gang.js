@@ -506,7 +506,7 @@ function renderPanel(p) {
       if (!window.KB || performance.now() - (KB.at || 0) > 15000) { window.KB = { ...(window.KB || {}), at: performance.now() }; send({ t: 'act', st, a: 'board' }); }   // 📋 orders + ⭐ weekly board
       const ords = (KB.ord || []).filter(o => o.until > Date.now() + clockOff), ordIds = new Set(ords.map(o => o.rid));
       const rows = G.recipes.map(r => {
-        const out = G.items[r.id], mx = Math.min(5, ...Object.entries(r.in).map(([i, q]) => Math.floor((me.inv[i] || 0) / q))), n = Math.max(1, Math.min(cq, mx)), ok = mx >= 1;
+        const out = G.items[r.id], mx = Math.min(5, ...Object.entries(r.in).map(([i, q]) => Math.floor((me.inv[i] || 0) / q))), n = r.catch ? Math.max(1, Math.min(cq, mx)) : cq, ok = mx >= n;   /* x5 picked but stock for 1: buy the rest first (it quietly cooked 1, user 21 Dec) */
         const ing = Object.entries(r.in).map(([i, q]) => { const it = G.items[i], hv = me.inv[i] || 0, lack = hv < q * n; return `<span class="keepEmo" style="${lack ? 'color:#d94040' : 'color:#247a35'}">${it.icon}${esc(it.name)} ${hv}/${q * n}</span>`; }).join(' + ');
         const miss = Object.entries(r.in).map(([i, q]) => [i, Math.max(0, q * n - (me.inv[i] || 0))]).filter(x => x[1] > 0), mc = miss.reduce((t, [i, q]) => t + Math.ceil(G.items[i].base * 1.3) * q, 0);   // 🛒 one tap buys what's missing
         const btn = !ok && !r.catch && !me.cook ? B(`🛒 ซื้อที่ขาด ${money(mc)}`, { fn: 'kBuy', st, l: miss }, '', me.money < mc) : B(me.cook ? 'กำลังทำ...' : `🔥 ทำ x${n} ⚡${12 + 6 * (n - 1)}`, { t: 'act', st, a: 'cook', rid: r.id, qty: n }, ok && !me.cook ? 'good' : '', !ok || !!me.cook);

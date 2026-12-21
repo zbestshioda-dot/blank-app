@@ -4996,7 +4996,7 @@ html body.nlt:has(#topupBtn:not(.hidden):not(.nbHide)) #navQ [data-nq=shop]{disp
 /* 💬 chat box = navy see-through glass + thin gold rim, like the old status card (user ask 14 Dec); light text so names/icons show */
 html body.nlt:not(.x) #hud#hud #chatBox#chatBox{background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74))!important;border:3px solid var(--nl-woodDk)!important;border-radius:12px!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 3px 0 #3A230E,0 5px 8px rgba(60,35,15,.3)!important;color:#fff4dc!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 html body.nlt #hud#hud #chatBox :is(#cbMsgs,.cbMsgs) *{color:#fff4dc!important;text-shadow:0 1px 1px rgba(0,0,0,.6)!important}
-html body.nlt #hud#hud #chatBox :is(#cbMsgs,.cbMsgs) b:not(.vipN){color:#ffd27a!important}
+html body.nlt #hud#hud #chatBox :is(#cbMsgs,.cbMsgs) b:not(.vipN):not(.admN){color:#ffd27a!important}
 html body.nlt #hud#hud #chatBox #cbMsgs .g,html body.nlt #hud#hud #chatBox #cbMsgs .g *{color:#ffb347!important}
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct]{background:transparent!important;border:0!important;box-shadow:none!important;color:#9cc8ff!important}
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct].on{background:#e8b040!important;color:#2a1c08!important;border-radius:8px!important}
@@ -5011,8 +5011,8 @@ html body.nlt:not(.farm) #hud #topRight #mClock #cTime{font-size:16px!important;
 html body.nlt:not(.farm) #hud #topRight #mClock #cDate{font-size:11px!important;line-height:1.05!important;white-space:nowrap}
 /* 💬 each chat kind its own colour (user ask 14 Dec): near = cream, 🌐 world = sky blue, 🏴 gang = orange, system = mint, 📞 call = pink; tabs match. VIP names keep their tier colour, the VIP card glows only with vg (topped up this month) */
 html body.nlt #hud#hud #chatBox #cbMsgs .w,html body.nlt #hud#hud #chatBox #cbMsgs .w *{color:#9fd4ff!important}
-html body.nlt #hud#hud #chatBox #cbMsgs .w b:not(.vipN){color:#5fb4ff!important}
-html body.nlt #hud#hud #chatBox #cbMsgs .g b:not(.vipN){color:#ff9a1f!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .w b:not(.vipN):not(.admN){color:#5fb4ff!important}
+html body.nlt #hud#hud #chatBox #cbMsgs .g b:not(.vipN):not(.admN){color:#ff9a1f!important}
 html body.nlt #hud#hud #chatBox #cbMsgs .sys,html body.nlt #hud#hud #chatBox #cbMsgs .sys *{color:#a6e8a0!important}
 html body.nlt #hud#hud #chatBox #cbMsgs .call,html body.nlt #hud#hud #chatBox #cbMsgs .call *{color:#ffb0d8!important}
 html body.nlt #hud#hud #chatBox #cbMsgs .vipC{color:#fff!important}

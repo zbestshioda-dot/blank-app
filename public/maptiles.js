@@ -408,7 +408,7 @@ function groundCh(ch, tx, ty) {
 const wetBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (tileAt(x + a, y + b) === 'w') return true; return false; };
 // 🌉 piers (user 20 Dec): each run of plank tiles over water is drawn as one wooden pier from tools/cut_pier.py pieces
 const PIER_IMG = new Image(), PIER_C = new Map(); let PIER_M = null;
-fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_C.clear(); clearGroundCache(); }; PIER_IMG.src = 'assets/pier.webp?v=3'; }).catch(() => {});
+fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_IMG.ok = 1; PIER_C.clear(); clearGroundCache(); PCACHE.clear(); };   /* phones keep shore tiles in PCACHE too: a pier baked before its art arrived stayed blank (user 21 Dec) */ PIER_IMG.src = 'assets/pier.webp?v=3'; }).catch(() => {});
 // a built town project's walkway (the Soi 13 bridge) is drawn by its own art: piers see water there
 function projWalk(x, y) { for (const d of PROJ?.done || []) for (const r of G.projPlace?.[d.id]?.walk || []) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return true; return false; }
 const pT = (x, y) => { const c = tileAt(x, y); return c === 'p' && projWalk(x, y) ? 'w' : c; };
@@ -463,7 +463,7 @@ function pierRects() {   // every pier on this map (a short list), found once
   return PIER_L;
 }
 function pierTile(tx, ty, px, py, tm) {
-  if (!PIER_M || !PIER_IMG.naturalWidth) return false;
+  if (!PIER_M || !PIER_IMG.ok) return false;
   const R = pierRect(tx, ty), c = pierCanvas(R); if (!c) return false;
   const v = R.h >= R.w, land = v && pT(R.x0, R.y0 - 1) !== 'w' ? pT(tx, R.y0 - 1) : v && pT(R.x0, R.y0 + R.h) !== 'w' ? pT(tx, R.y0 + R.h) : '';
   const head = v && land && (ty === R.y0 && pT(R.x0, R.y0 - 1) !== 'w' || ty === R.y0 + R.h - 1 && pT(R.x0, R.y0 + R.h) !== 'w');
@@ -472,7 +472,7 @@ function pierTile(tx, ty, px, py, tm) {
   const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0 + 1) * PU, (ty - R.y0 + 1) * PU, PU, PU, px, py, S, S); return true;
 }
 function pierWater(tx, ty, px, py) {   // a water tile beside a pier: its shadow and piles
-  if (!PIER_M || !PIER_IMG.naturalWidth) return;
+  if (!PIER_M || !PIER_IMG.ok) return;
   for (const R of pierRects()) {
     if (tx < R.x0 - 1 || ty < R.y0 - 1 || tx > R.x0 + R.w || ty > R.y0 + R.h) continue;
     const c = pierCanvas(R); if (!c) continue;
