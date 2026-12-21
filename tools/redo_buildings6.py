@@ -1,6 +1,6 @@
 """Sixth set (21 Dec, user pictures, flat-roof modern look): fitness gym, library, fire station, bank, university.
 tools/sheets/bld6_<name>.png are already cut out; each becomes '<sprite>_f' at the old sprite's width with a 1 px dark outline.
-    python3 tools/redo_buildings6.py && node tools/build_snow_atlas.js && python3 tools/build_half_atlas.py
+    python3 tools/redo_buildings6.py && python3 tools/patch_bld6.py   (NOT a full snow/half rebuild: it brings back old ground)
 """
 import json, os
 from PIL import Image, ImageFilter

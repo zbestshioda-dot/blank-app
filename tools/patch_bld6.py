@@ -1,0 +1,35 @@
+"""Put only the 21 Dec sixth-set building slots (gym, library, fire, bank, university '_f') into the snow and half atlases.
+A full build_snow_atlas / build_half_atlas run would bring back older ground pictures (atlas_tex, snow ground), so this
+copies just those slots: the atlas grew at the bottom for them, so snow/half get the same extra height.
+    python3 tools/redo_buildings6.py && python3 tools/patch_bld6.py   (then bump AV in public/game.js)
+"""
+import json, os, shutil, subprocess, tempfile
+from PIL import Image
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = os.path.join(ROOT, 'public', 'assets')
+NAMES = ['b_gym1', 'b_library', 'b_fire2', 'b_bank2', 'b_school2']
+
+def grow(im, W, H):
+    if im.size == (W, H): return im
+    o = Image.new('RGBA', (W, H)); o.paste(im, (0, 0)); return o
+
+def main():
+    S = json.load(open(os.path.join(A, 'atlas.json')))['sprites']
+    atlas = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA'); W, H = atlas.size
+    keep = grow(Image.open(os.path.join(A, 'atlas_snow.webp')).convert('RGBA'), W, H)
+    tmp = os.path.join(tempfile.mkdtemp(), 'snow.webp'); shutil.copy(os.path.join(A, 'atlas_snow.webp'), tmp)
+    subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_snow_atlas.js')], check=True, stdout=subprocess.DEVNULL)
+    snow = Image.open(os.path.join(A, 'atlas_snow.webp')).convert('RGBA'); shutil.copy(tmp, os.path.join(A, 'atlas_snow.webp'))
+    for n in NAMES:
+        x, y, w, h = S[n + '_f']; keep.paste((0, 0, 0, 0), (x, y, x + w, y + h)); keep.paste(snow.crop((x, y, x + w, y + h)), (x, y))
+    keep.save(os.path.join(A, 'atlas_snow.webp'), 'WEBP', quality=92, method=6)
+    for full, half, suf in [(atlas, 'atlas_half', ''), (keep, 'atlas_snow_half', '_s')]:
+        Hm = grow(Image.open(os.path.join(A, half + '.webp')).convert('RGBA'), (W + 1) // 2, (H + 1) // 2)
+        for n in NAMES:
+            x, y, w, h = S[n + '_f']; full.crop((x, y, x + w, y + h)).save(os.path.join(A, 'bld', n + '_f' + suf + '.webp'), 'WEBP', quality=92, method=6)
+            x0, y0, x1, y1 = x // 2, y // 2, (x + w + 1) // 2, (y + h + 1) // 2
+            Hm.paste((0, 0, 0, 0), (x0, y0, x1, y1)); Hm.paste(full.crop((x0 * 2, y0 * 2, x1 * 2, y1 * 2)).resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
+        Hm.save(os.path.join(A, half + '.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)
+    print('ok', W, H)
+
+if __name__ == '__main__':
+    main()
