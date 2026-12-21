@@ -2071,9 +2071,11 @@ function znEnd(t) {
   const was = zn; zn = null;
   for (const o of online.values()) { send(o, { t: 'zn', ph: 'end', won: was.alive.has(o.id) ? 1 : 0, n: alive.length, names: alive.map(a => a.name).slice(0, 30), ids: alive.map(a => a.id) }); }
 }
+// 🚫 zombie night + werewolf night switched off (user 21 Dec); admin ⚙️ can still start one to test
+const NIGHTS_OFF = true;
 function znTick() {
   const t = now(), sl = GN.slot(t), hm = GN.hhmm(sl.at);   // 🧟 once in every 6 hours, at a random time (server/ghostnight.js)
-  if (!zn && znDone !== sl.key) {
+  if (!NIGHTS_OFF && !zn && znDone !== sl.key) {
     const w = sl.at - t, k = sl.key + (w <= 5 * 60e3 ? 'b' : 'a');
     if (w > 0 && w <= 30 * 60e3 && znAnnounced !== k) {
       if (!znAnnounced.startsWith(sl.key)) pushAll('🧟 ซอมบี้กำลังจะบุกเมือง!', `${hm} น. เข้าเกมมาเอาตัวรอด รอดจนจบรับ ${money(ZN.prize.money)} + 💎${ZN.prize.gems}`, 'zn');
@@ -2509,7 +2511,7 @@ function wwEnd() {
 }
 function wwTick() {
   const t = now(), wl = GN.wolf(t), hm = GN.hhmm(wl.at);   // 🐺 once in every 6 hours, 2-4 h after the zombie night (server/ghostnight.js)
-  if (!ww && !zn && wwDone !== wl.key && dayKey() !== D.LK.day) {   // (no werewolf night on Loy Krathong night)
+  if (!NIGHTS_OFF && !ww && !zn && wwDone !== wl.key && dayKey() !== D.LK.day) {   // (no werewolf night on Loy Krathong night)
     const w = wl.at - t;
     if (w > 0 && w <= 30 * 60e3 && wwAnnounced !== wl.key) { wwAnnounced = wl.key; pushAll('🐺 คืนหมาป่ากำลังมา!', `${hm} น. จะมีคนกลายเป็นหมาป่า เข้าเกมมาวิ่งหนีให้รอด`, 'ww'); feed(`🌕 คืนหมาป่า! ${hm} น. จะมีคนกลายเป็นหมาป่า เตรียมตัวให้พร้อม`); for (const o of online.values()) toast(o, `🐺 ${hm} น. คืนหมาป่า! อยู่นอกอาคารแล้ววิ่งหนีให้รอด`, '🐺'); }
     if (w <= 0 && w > -30 * 60e3 && !evBusy('ww')) wwStart(t);
