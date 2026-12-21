@@ -67,9 +67,10 @@ def squeeze(p):   # the hedge comes as 3 blocks with gaps: butt them together in
     q = np.asarray(p); cols = q[..., 3].any(0); return Image.fromarray(q[:, cols])
 
 def sized(p, W):   # to the old width, with a crisp dark outline round the outside (like the farm art: user 21 Dec)
-    t = 1   # 1 px (2 px was too thick: user 21 Dec)
+    t = 0   # no extra ring: the art's own line only (1-2 px were too thick: user 21 Dec)
     p = p.resize((W - 2 * t, max(1, round(p.height * (W - 2 * t) / p.width))), Image.LANCZOS)
     q = np.asarray(p).copy(); m = q[..., 3] > 128; q[..., 3] = np.where(m, 255, 0)
+    if not t: return Image.fromarray(q)
     from scipy import ndimage
     o = np.zeros((q.shape[0] + 2 * t, q.shape[1] + 2 * t, 4), np.uint8); o[t:-t, t:-t] = q
     M = o[..., 3] > 0; ring = ndimage.binary_dilation(M, structure=np.ones((3, 3)), iterations=t) & ~M
