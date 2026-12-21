@@ -1,12 +1,20 @@
-"""Put only the 21 Dec sixth-set building slots (gym, library, fire, bank, university '_f') into the snow and half atlases.
+"""Thin edge + put only the 21 Dec sixth-set building slots (gym, library, fire, bank, university '_f') into the snow and half atlases.
 A full build_snow_atlas / build_half_atlas run would bring back older ground pictures (atlas_tex, snow ground), so this
 copies just those slots: the atlas grew at the bottom for them, so snow/half get the same extra height.
     python3 tools/redo_buildings6.py && python3 tools/patch_bld6.py   (then bump AV in public/game.js)
 """
 import json, os, shutil, subprocess, tempfile
+import numpy as np
 from PIL import Image
+from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = os.path.join(ROOT, 'public', 'assets')
 NAMES = ['b_gym1', 'b_library', 'b_fire2', 'b_bank2', 'b_school2']
+
+def thin(src, w, h):   # same thin edge as tools/thin_bld5.py: no added line, the art's black edge trimmed 1 px
+    im = np.asarray(src.resize((w, h), Image.LANCZOS)).copy()
+    solid = im[..., 3] > 100; edge = solid & ~ndimage.binary_erosion(solid)
+    im[edge & (im[..., :3].astype(int).sum(-1) < 200), 3] = 0
+    return Image.fromarray(im)
 
 def grow(im, W, H):
     if im.size == (W, H): return im
@@ -15,6 +23,10 @@ def grow(im, W, H):
 def main():
     S = json.load(open(os.path.join(A, 'atlas.json')))['sprites']
     atlas = Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA'); W, H = atlas.size
+    for n in NAMES:   # thin outline (user 21 Dec: as thin as the set before)
+        x, y, w, h = S[n + '_f']; src = Image.open(os.path.join(ROOT, 'tools', 'sheets', 'bld6_' + n[2:] + '.png')).convert('RGBA')
+        atlas.paste((0, 0, 0, 0), (x, y, x + w, y + h)); atlas.paste(thin(src, w, h), (x, y))
+    atlas.save(os.path.join(A, 'atlas.webp'), 'WEBP', quality=92, method=6)
     keep = grow(Image.open(os.path.join(A, 'atlas_snow.webp')).convert('RGBA'), W, H)
     tmp = os.path.join(tempfile.mkdtemp(), 'snow.webp'); shutil.copy(os.path.join(A, 'atlas_snow.webp'), tmp)
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_snow_atlas.js')], check=True, stdout=subprocess.DEVNULL)
