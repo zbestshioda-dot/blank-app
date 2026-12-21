@@ -183,7 +183,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
     prop(s, x, y, false); STATIONS.push({ id, type: 'seat', label: 'ม้านั่ง', icon: '🪑', x, y: y - .25, r: 1.1, area: 'town' });
   }
   prop('o_lplanter', 47.4, 31.4, false); prop('o_lplanter', 52.6, 31.4, false);   // walk-through: players kept getting stuck on them
-  prop('o_drinkfount', 57.4, 30.95); prop('o_bin_green', 42.6, 34.95);
+ prop('o_bin_green', 42.6, 34.95);
   prop('o_noticeboard', 47.9, 25.6);
   prop('o_noticeboard', 42.6, 31);   // 📋 the daily request board (solid)
   STATIONS.push({ id: 'bboard', type: 'bboard', label: 'กระดานคำขอประจำวัน', icon: '📋', x: 42.6, y: 31.8, r: 1.4, area: 'town' });
@@ -196,7 +196,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   verge(35, 9, 40); verge(35, 65, 92); verge(18, 20, 46); verge(18, 56, 86); verge(50, 10, 46);
   for (let x = 62; x < 92; x += 9) prop('o_lamp', x === 89 ? 90.6 : x + .5, 34.95, 'grass');
   for (const x of [16, 25, 34, 61, 70, 79, 88]) prop('o_lampball', x, 17.95, 'grass');   // between the verge trees so their crowns don't hide them
-  prop('vending', 41.2, 29.9);
+ 
   for (const [x, y] of [[48.4, 13.95], [51.6, 13.95], [51.6, 16.95], [96.4, 30.95], [92.6, 33.95], [51.6, 75.0], [48.6, 78.95]]) prop('trafficlight', x, y); prop('postbox', 10, 33.95);
   prop('o_phonebooth', 42.7, 23.9); prop('i_bin_blue', 33.8, 29.95); prop('o_bin_green', 75, 33.95); prop('o_bin', 12.2, 33.95);   // phone booth moved from the casino's spot to the square's north-west corner
   // (no parked cars: real traffic drives the roads now)
@@ -990,7 +990,7 @@ const RIDES = {   // energy per second halved (8 Dec balance: 120+/min made beds
   shop('kiosk', 10.5, 2);
   STATIONS.push({ id: 'pshop', type: 'pshop', label: 'ร้านขนม & ของฝากสวนสนุก', icon: '🍿', x: X + 10.5, y: Y + 23.4, r: 1.8, area: 'park' });
   shop('foodtruck', 15, 3); shop('icecream', 20, 3, .8); shop('cartstall', 24.5, 2); shop('b_cafe2_f', 31, 4, .55);
-  for (const c of [35.4, 36.6]) prop('x_vending', X + c, Y + 24.6);
+
   STATIONS.push({ id: 'balloon', type: 'balloon', label: 'ร้านลูกโป่ง', icon: '🎈', x: X + 27.5, y: Y + 23.4, r: 1.5, area: 'park' });   // 🎈 the balloon seller on the shopping street
   prop('signpost', X + 4.2, Y + 9.9);
   for (const [x, y] of [[X + 12, Y + 9.4], [X + 24, Y + 9.4], [X + 24, Y + 13.4], [X + 37, Y + 13.4], [X + 6, Y + 21.4]]) { prop('o_bench', x, y, false); STATIONS.push({ id: 'seat_p' + x + '_' + y, type: 'seat', label: 'ม้านั่งในสวนสนุก', icon: '🪑', x, y: y + .2, r: .7, area: 'park' }); }
