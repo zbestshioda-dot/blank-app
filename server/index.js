@@ -98,7 +98,7 @@ const nameKey = n => String(n).normalize('NFKC').toLowerCase().replace(/[\s._\-\
 const impersonates = n => SF.badName(n) || (n => { const k = nameKey(n); return ADMINS.has(String(n).trim().toLowerCase()) || RESERVED.some(r => { const rk = nameKey(r); return rk.length <= 3 ? k === rk : k.includes(rk); }); })(n);   // 🤬 rude names are refused too
 const VERSION = 4;                          // save-format version (2 = new world, 3 = happiness/bills/ม.6, 4 = no thief/fisher jobs, no vehicles)
 // a hash of the client files: when it changes (a new deploy) open games are told to refresh
-const BUILD = crypto.createHash('sha1').update(['index.html', 'news.js', 'game.js', ...(() => { try { return require('./static').partNames(fs.readFileSync(path.join(__dirname, '..', 'public', 'game.js'), 'utf8')); } catch { return []; } })(), 'style.css', 'fx.js', 'uifit.js', 'lang.js', 'lang_en.js', 'assets/atlas.json'].map(f => { try { return fs.readFileSync(path.join(__dirname, '..', 'public', f)); } catch { return ''; } }).join('|')).digest('hex').slice(0, 10);
+const BUILD = crypto.createHash('sha1').update(['index.html', 'news.js', 'npclooks.js', 'game.js', ...(() => { try { return require('./static').partNames(fs.readFileSync(path.join(__dirname, '..', 'public', 'game.js'), 'utf8')); } catch { return []; } })(), 'style.css', 'fx.js', 'uifit.js', 'lang.js', 'lang_en.js', 'assets/atlas.json'].map(f => { try { return fs.readFileSync(path.join(__dirname, '..', 'public', f)); } catch { return ''; } }).join('|')).digest('hex').slice(0, 10);
 
 // ------------------------------------------------------------------ state
 const accounts = new Map();                 // lowercase name -> account
@@ -7473,7 +7473,7 @@ function npcTick(dt, ps) {
   }
 }
 const npcVisible = n => (!n.worker || n.on) && !n.away;
-const npcInfo = n => (n.look && !n.zb && !n.hg && !n.wwm && NLOOK.vary(n.look, n.id + (n.name || ''), n.g), npcInfo0(n));   // 🧑 every NPC its own hair / face / skin (server/npclook.js)
+const npcInfo = n => (n.look && !n.zb && !n.hg && !n.wwm && NLOOK.vary(n.look, n.id + (n.name || ''), n.g, n.name), npcInfo0(n));   // 🧑 every NPC its own hair / face / skin (server/npclook.js)
 const npcInfo0 = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
   of: n.c && D.CAREERS[n.c] ? n.c : '', wk: n.worker ? 1 : 0, desc: n.worker?.desc || '', ...(n.fid ? { fid: n.fid } : {}) });
 // what you are wearing: a reward outfit you picked, else your job's clothes (unless hidden)

@@ -48,7 +48,7 @@ function buildStaff() {
     const n = { id: 'keep_' + d.st, staff: 1, keeper: 1, career: d.c || '', c: d.c || '', of: d.of || '', name: d.name, short: d.short, st: s.id, g: d.g || 'm', lk: { hair: 'brown', shirt: 'white', pants: 'gray', ...(d.lk || {}) },
       x, y, rx: x, ry: y, f: 6, dz: [], line: () => ` ${n.cur || d.hi[0]}`, greetT: 0, icon: d.icon, his: d.hi, bl: d.bl || '' };
     STAFF.push(n); STAFF_AT[s.id] = n;
-  }  for (const n of STAFF) npcVary(n.lk, n.id + n.name, n.g);   // 🧑 each their own hair style / face / skin
+  }  for (const n of STAFF) { if (n.lk) Object.assign(n.lk, npcLookOf(n.name)); npcVary(n.lk, n.id + n.name, n.g); }   // 🎨 portrait looks first (public/npclooks.js)   // 🧑 each their own hair style / face / skin
 }
 // same picks as server/npclook.js (the walking townsfolk): from the id + name, the same every time, keeping what is set
 function npcVary(lk, seed, g) {
