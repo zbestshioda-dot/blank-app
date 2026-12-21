@@ -16823,4 +16823,11 @@ Object.assign(window.LT_EN, {
   "เศรษฐีอันดับ": "Wealth rank",
   "ทรัพย์สินสุทธิ": "Net worth",
   "อัปเดตเที่ยงคืนเวลาไทย": "Updates at midnight (Thailand)",
+  "พาไปขายปลา": "Take me to sell fish",
+  "สมาคมรับซื้อ ~": "Guild buys at ~",
+  "ขายปลาครั้งล่าสุด": "Last fish sale",
+  "ตัว · ได้รับจริง": "fish · actually got",
+  "ราคาประเมินเปลี่ยนตามตลาดและจำนวนที่ขาย": "Estimated price changes with the market and how many you sell",
+  "💰 ขายชนิดนี้ (~{})": "💰 Sell this kind (~{0})",
+  "มี {} ตัว · รับซื้อ ~{}/ตัว · รวม": "Have {0} · buys at ~{1} each · total",
 });
