@@ -3466,7 +3466,7 @@ html body #login .fld input::placeholder{color:rgba(96,64,32,.82)!important}
   html body #loginHero .lgLogo img{width:min(36vw,460px)!important;height:auto}
   html body #login .box{zoom:1.12}
 }
-@media(max-width:860px){html body #loginHero .lgLogo img{width:min(84vw,calc(24vh * 1.42))}}
+@media(max-width:860px){html body #loginHero .lgLogo img{width:min(84vw,calc(24vh * 1.3))}}
 /* 🐈 Loading screen: garden, logo, wooden bar built from kit pieces (never stretched), cat walks on it, leaves drift */
 html body #loadScr{background:#3b5f39!important;isolation:isolate;display:flex;align-items:center;justify-content:center;font-family:Kodchasan,'Noto Sans Thai',sans-serif}
 html body #loadScr.hidden{display:none!important}
@@ -3494,7 +3494,7 @@ html body #loadScr #ldMsg,html body #loadScr .ldTip{color:rgba(78,48,20,.92);tex
 html body #loadScr #ldMsg{font-size:15px;font-weight:700}
 html body #loadScr .ldTip{font-size:13px;line-height:1.55;margin-top:4px}
 html body #loadScr .ldTip:empty{display:none}
-@media(max-width:860px){html body #loadScr .ldw{gap:14px}html body #loadScr .ldwLogo{width:min(80vw,calc(26vh * 1.42))}}
+@media(max-width:860px){html body #loadScr .ldw{gap:14px}html body #loadScr .ldwLogo{width:min(80vw,calc(26vh * 1.3))}}
 /* ✍️ register: the agreement line is ink on the paper with a hand-made tick box, not a web card */
 html body #login .regAgree{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 2px!important;margin:0!important;align-items:center!important;gap:8px!important;
   font-size:12px!important;line-height:1.45!important;color:rgba(78,48,20,.92)!important;text-shadow:0 1px 0 rgba(255,250,235,.8)!important}
@@ -3643,7 +3643,7 @@ html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after
   html body #login{justify-content:center!important;gap:clamp(8px,4vw,48px)!important}
   html body #login #loginHero{display:flex!important;order:2;flex:0 1 auto;width:auto;margin:0 0 12vh!important;padding:0!important;align-items:center}
   html body #login #loginHero .heroKicker,html body #login #loginHero .heroCast{display:none!important}
-  html body #login #loginHero .lgLogo img{width:min(calc(100vw - 460px),62vh * 1.42,380px)!important}
+  html body #login #loginHero .lgLogo img{width:min(calc(100vw - 460px),62vh * 1.3,380px)!important}
 }
 /* 📐 loading screen: the plank text under the logo grows with the logo, so it never spills off the plank */
 html body #loadScr .ldwLogo{container-type:inline-size}html body #loadScr .ldwLogo span{font-size:6cqw!important}
@@ -6261,3 +6261,5 @@ html body .catchPop.catchPop {width:min(270px,88vw);box-sizing:border-box;max-he
   html body .catchPop.catchPop canvas {width:60px;height:40px}
 }
 body:has(.statueInfo) #notices .routine {visibility:hidden}
+/* new logo (21 Dec) has no wood sign: Thai name sits under it */
+html body #loginHero .lgLogo span,html body #loadScr .ldwLogo span{position:static!important;display:block!important;margin-top:2px;text-align:center;color:#fff3d6!important;text-shadow:0 2px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 4px 8px rgba(20,10,0,.5)!important}
