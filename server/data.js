@@ -3586,6 +3586,15 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
     for (let i = Math.floor(p.x - w / 2 + .15); i <= Math.floor(p.x + w / 2 - .15); i++) { const j = Math.floor(p.y - .5); if ('og'.includes(get(i, j)) && !keepT.has(i + ',' + j)) set(i, j, '.'); }
     PROPS.splice(PROPS.indexOf(p), 1);
   }
+  // 🏡 the villagers' scenery homes (vh*: nobody lives there, no job inside) go too (user 21 Dec), with their door path and mailbox
+  for (let i = BUILDINGS.length - 1; i >= 0; i--) {
+    const b = BUILDINGS[i]; if (!/^vh\d+$/.test(b.id) || !b.deco) continue;
+    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (get(x, y) === 'B') set(x, y, '.');
+    const cx = Math.floor(b.x + b.w / 2), fy = b.y + b.h;
+    if (get(cx, fy + 1) !== 'c') for (const x of [cx - 1, cx]) if (get(x, fy) === 'c') set(x, fy, '.');   // a one-step door path that led nowhere else
+    for (let k = PROPS.length - 1; k >= 0; k--) { const q = PROPS[k]; if (q.s === 'o_mailbox' && q.x > b.x - 1 && q.x < b.x + b.w + 1.5 && Math.abs(q.y - fy) < 1.5) { if (get(Math.floor(q.x), Math.floor(q.y - .5)) === 'o') set(Math.floor(q.x), Math.floor(q.y - .5), '.'); PROPS.splice(k, 1); } }
+    BUILDINGS.splice(i, 1);
+  }
   for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (tidyIn(x, y) && get(x, y) === 'T') { set(x, y, '.'); TREES.splice(i, 1); } }
 }
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
