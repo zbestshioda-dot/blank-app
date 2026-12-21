@@ -196,7 +196,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   verge(35, 9, 40); verge(35, 65, 92); verge(18, 20, 46); verge(18, 56, 86); verge(50, 10, 46);
   for (let x = 62; x < 92; x += 9) prop('o_lamp', x === 89 ? 90.6 : x + .5, 34.95, 'grass');
   for (const x of [16, 25, 34, 61, 70, 79, 88]) prop('o_lampball', x, 17.95, 'grass');   // between the verge trees so their crowns don't hide them
-  prop('o_shelter2', 38.5, 35.2); prop('o_bikerack', 35.6, 35.9, false); prop('vending', 41.2, 29.9);
+  prop('vending', 41.2, 29.9);
   for (const [x, y] of [[48.4, 13.95], [51.6, 13.95], [51.6, 16.95], [96.4, 30.95], [92.6, 33.95], [51.6, 75.0], [48.6, 78.95]]) prop('trafficlight', x, y); prop('postbox', 10, 33.95);
   prop('o_phonebooth', 42.7, 23.9); prop('i_bin_blue', 33.8, 29.95); prop('o_bin_green', 75, 33.95); prop('o_bin', 12.2, 33.95);   // phone booth moved from the casino's spot to the square's north-west corner
   // (no parked cars: real traffic drives the roads now)
@@ -1106,11 +1106,11 @@ const RIDES = {   // energy per second halved (8 Dec balance: 120+/min made beds
 {
   const free = (x, y) => get(Math.floor(x), Math.floor(y - .5)) === '.' && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.3) && !STATIONS.some(q => q.area === 'town' && Math.hypot(q.x - x, q.y - y) < 1.5);
   const put = (s, x, y, solid = true) => { if (free(x, y)) prop(s, x, y, solid); };
-  put('o_shelter2', 76.5, 35.2);
+
   for (let x = 57; x <= 92; x += 3.5) put('o_flowerbed', x, 36.0, false);
   for (const [x, y] of [[66.6, 41.9], [70.6, 41.9], [71.4, 45.9], [76.6, 45.9], [83.4, 42.9], [87.4, 38.9], [90.4, 41.9]]) put('o_lampball', x, y, 'grass');
   for (const [x, y] of [[68.6, 41.6], [74.6, 45.6], [86.5, 40.0]]) put('bench', x, y, false);
-  put('kiosk', 81.5, 38.95); put('o_bin_green', 83.4, 39.95); put('o_bikerack', 61.5, 39.9, false);
+  put('kiosk', 81.5, 38.95); put('o_bin_green', 83.4, 39.95);
 }
 // ================================================================= lakeside, round 3: a stone promenade all the way round the town lake,
 // lamps and benches along it, a ring of shade trees outside it (the stray trees on the lawns go), a path down to the homes,

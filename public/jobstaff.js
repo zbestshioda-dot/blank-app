@@ -401,9 +401,9 @@ function mapArt(id) {
     im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
     im.onerror = () => {
       if (im._alt === 0) { im._alt = 1; im.src = `assets/${key}.webp?v=81`; }
-      else if (im._alt === 1 && sn) { im._alt = 2; im.src = `assets/maps/${id}.webp?v=83`; }
+      else if (im._alt === 1 && sn) { im._alt = 2; im.src = `assets/maps/${id}.webp?v=84`; }
     };
-    im.src = `assets/maps/${key}.webp?v=83`;
+    im.src = `assets/maps/${key}.webp?v=84`;
     MAP_IMG[key] = im;
   }
   return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;
