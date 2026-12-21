@@ -7053,10 +7053,12 @@ function wear(a, m) {
 // shows up and does that job whenever no player in that job is online; the patrol chases reported thieves.
 const npcs = [];
 const walkCache = {};
+// 🚗 the bumper car arena (and any ride with a closed wall): townsfolk never aim inside, and one found in there is let out (user 21 Dec: an NPC got stuck in it)
+const inArena = (x, y) => D.STATIONS.some(s => s.type === 'ride' && s.k === 'bumper' && s.w && Math.abs(x - s.cx) < s.w / 2 && Math.abs(y - s.cy) < s.h / 2);
 function walkableIn(areaId) {
   if (walkCache[areaId]) return walkCache[areaId];
   const A = D.AREAS.find(r => r.id === areaId), out = [];
-  for (let y = A.y + 1; y < A.y + A.h - 1; y++) for (let x = A.x + 1; x < A.x + A.w - 1; x++) if (!D.blocked(x + .5, y + .5) && D.TILES[y][x] !== 'D' && !(areaId === 'town' && x >= D.RANCH.x0 && x <= D.RANCH.x1 && y >= D.RANCH.y0 && y <= D.RANCH.y1)) out.push([x, y]);   // townsfolk keep out of the fenced ranch
+  for (let y = A.y + 1; y < A.y + A.h - 1; y++) for (let x = A.x + 1; x < A.x + A.w - 1; x++) if (!D.blocked(x + .5, y + .5) && D.TILES[y][x] !== 'D' && !inArena(x + .5, y + .5) && !(areaId === 'town' && x >= D.RANCH.x0 && x <= D.RANCH.x1 && y >= D.RANCH.y0 && y <= D.RANCH.y1)) out.push([x, y]);   // townsfolk keep out of the fenced ranch
   return (walkCache[areaId] = out);
 }
 // shortest tile walk from n to goal [x, y] inside area A (null = unreachable)
@@ -7265,6 +7267,7 @@ function botPlan(n) {
 }
 function botNext(n) {
   const b = n.bot; if (n.away) { n.away = false; npcRosterDirty = true; }   // back out of the house
+  if (!n.pose && inArena(n.x, n.y)) { const s = ST.ride_bumper; if (s) { n.x = s.x; n.y = s.y; npcRosterDirty = true; } }   // 🚗 let out of the closed arena
   if (n.pose) { n.pose = null; n.fun = null; b.seat = null; if (b.back) { n.x = b.back[0]; n.y = b.back[1]; } npcRosterDirty = true; }   // get up off the bench / ride
   if (!b.plan.length) botPlan(n);
   const s = b.plan[0];

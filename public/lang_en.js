@@ -16830,4 +16830,6 @@ Object.assign(window.LT_EN, {
   "ราคาประเมินเปลี่ยนตามตลาดและจำนวนที่ขาย": "Estimated price changes with the market and how many you sell",
   "💰 ขายชนิดนี้ (~{})": "💰 Sell this kind (~{0})",
   "มี {} ตัว · รับซื้อ ~{}/ตัว · รวม": "Have {0} · buys at ~{1} each · total",
+  "💰 ขาย NPC ทันที (ชิ้นละ {}{})": "💰 Sell to NPC now ({0} each{1})",
+  "· {} ชิ้นได้ราว {}": "· {0} pcs ≈ {1}",
 });
