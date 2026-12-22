@@ -2,16 +2,16 @@
 // 🎱 the gacha machine (part of game.js: the server puts it back in place, see server/static.js). server/gacha.js decides and keeps everything; this only shows it.
 // Art: assets/gacha + phone tile, cut by tools/cut_gacha.py. FN.gacha() opens the window, gachaMsg(m) takes what the server says, gcShow(res) plays the capsules.
 const GC_V = 1, GC = { m: null, tb: null, tap: 0 };   // m = the last state from the server, tb = prizes + chances (sent once)
-const GC_CAP = [['แคปซูลเทา', '#aeb6bd'], ['แคปซูลน้ำเงิน', '#7fa8e6'], ['แคปซูลม่วง', '#cf9cea'], ['รางวัลใหญ่', '#ffd257']];
+const GC_CAP = [['แคปซูลเทา', '#aeb6bd'], ['แคปซูลน้ำเงิน', '#7fa8e6'], ['รางวัลรอง', '#cf9cea'], ['รางวัลใหญ่', '#ffd257']];
 const gcOn = () => !!(G?.gacha || me?.admin);   // admins only until one of them opens it for everyone
 const gcImg = (n, c = '') => `<img class="${c}" src="assets/gacha/${n}.webp?v=${GC_V}" alt="">`;
 const gcMach = c => `<div class="gcMach ${c}">${gcImg('machine')}${gcImg('crank', 'crank')}</div>`;
 const gcSplit = k => { const [t, id] = k.split(':'); return { t, id }; };
 const gcName = k => { const { t, id } = gcSplit(k); return t === 'w' ? 'ปีกนางฟ้า' : t === 'o' ? ofName(G.outfitDefs[id]) : t === 'p' ? G.pets[id]?.name : t === 'v' ? G.shop.vehicles[id]?.name : t === 'i' ? G.items[id]?.name : t === 's' ? 'ดาว' : ''; };
 const gcText = r => r.k === 'm' ? `${r.n.toLocaleString()} LC` : `${esc(tr(gcName(r.k) || ''))}${r.n > 1 || r.k === 's' ? ` ×${r.n}` : ''}`;
-function gcPic(k) {   // drawn by bindPanel (wings, outfits on your own character, pets, cars)
+function gcPic(k, big) {   // drawn by bindPanel (wings, outfits on your own character, pets, cars). big = pixels: the outfit sharp, with its light and effect, alive
   const { t, id } = gcSplit(k);
-  return t === 'w' ? '<canvas data-wing="pic" width="170" height="140"></canvas>' : t === 'o' ? `<canvas data-of="${id}" width="72" height="96"></canvas>` : t === 'p' ? `<canvas data-pet="${id}" width="168" height="168"></canvas>`
+  return t === 'w' ? '<canvas data-wing="pic" width="170" height="140"></canvas>' : t === 'o' ? big ? `<canvas data-wear="${id}" width="${big}" height="${big}"></canvas>` : `<canvas data-of="${id}" width="72" height="96"></canvas>` : t === 'p' ? `<canvas data-pet="${id}" width="168" height="168"></canvas>`
     : t === 'v' ? `<canvas class="fspr" data-spr="w_${id}_s" width="150" height="150"></canvas>` : t === 'i' ? itemIco(id, 40, 40) : t === 's' ? gcImg('star') : '<img src="assets/hud/coin.webp?v=d1" alt="">';
 }
 const gcPay = n => { const tk = me.inv?.gticket || 0; return tk >= n ? { tk } : { gem: n === 10 ? GC.tb.cost10 : GC.tb.cost }; };
@@ -21,11 +21,14 @@ function gachaPanel(p) {
   const g = M.g, own = new Set(M.own), pc = w => `${w / 10}%`, sum = c => pc(T.prizes.reduce((t, x) => t + (x.c === c ? x.w : 0), 0));
   const head = c => `<div class="gcH" style="--k:${GC_CAP[c][1]}"><i class="gcCap" style="--c:${c}"></i><b>${GC_CAP[c][0]}</b><em>${sum(c)}</em></div>`;
   const top = T.prizes[0], swap = x => B(gcImg('star') + `แลก ${x.st}`, { fn: 'gcSwap', k: x.k }, g.s >= x.st ? 'primary' : '', g.s < x.st), only = k => gcSplit(k).t === 'p' && G.pets[gcSplit(k).id]?.adm;
-  const gold = x => { const has = own.has(x.k); return `<div class="gcBig${has ? ' has' : ''}">${only(x.k) ? '<i class="only">เฉพาะตู้นี้</i>' : ''}<span class="gcPic">${gcPic(x.k)}</span><small>${esc(gcName(x.k))}</small>${has ? '<span class="tag">มีแล้ว ✓</span>' : swap(x)}</div>`; };
+  const card = (x, foot) => { const has = own.has(x.k); return `<div class="gcBig c${x.c}${has ? ' has' : ''}">${only(x.k) ? '<i class="only">เฉพาะตู้นี้</i>' : ''}<span class="gcPic">${gcPic(x.k, 300)}</span><small>${esc(gcName(x.k))}</small>${has ? '<span class="tag">มีแล้ว ✓</span>' : foot(x)}</div>`; };
+  const mask = T.prizes.find(x => x.k === 'o:' + MASK_OF), rest = T.prizes.filter(x => x.c === 3 && x !== top && x !== mask), row = (c, L) => `<div class="gcList" style="--k:${GC_CAP[c][1]}">${L.map(x => `<div><span class="gcPic">${gcPic(x.k)}</span><b>${gcText(x)}</b><em>${pc(x.w)}</em></div>`).join('')}</div>`;
   const list = p.gt === 'h'
     ? g.h.length ? `<div class="gcList one">${g.h.map(([t, k, n, d]) => { const x = T.prizes.find(q => q.k === k && q.n === n); return `<div style="--k:${GC_CAP[x?.c ?? 0][1]}"><span class="gcPic">${gcPic(k)}</span><b>${gcText({ k, n })}${d ? ` <small>มีแล้ว ได้ดาว ×${d}</small>` : ''}</b><em>${new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</em></div>`; }).join('')}</div>` : '<div class="sub">ยังไม่เคยหมุน</div>'
-    : `${head(3)}<div class="sub">ชิ้นละ 0.1% · ได้ซ้ำเปลี่ยนเป็นดาว ×${T.double} · ดาวครบ ${T.stars} แลกชิ้นที่อยากได้ (ปีก ${top.st})</div><div class="gcGold">${T.prizes.filter(x => x.c === 3 && x !== top).map(gold).join('')}</div>
-      ${[2, 1, 0].map(c => `${head(c)}<div class="gcList" style="--k:${GC_CAP[c][1]}">${T.prizes.filter(x => x.c === c).map(x => `<div><span class="gcPic">${gcPic(x.k)}</span><b>${gcText(x)}</b><em>${pc(x.w)}</em></div>`).join('')}</div>`).join('')}
+    : `${head(3)}<div class="sub">ชิ้นละ 0.1% · ได้ซ้ำเปลี่ยนเป็นดาว ×${top.dup} · ดาวครบ ${T.stars} แลกชิ้นที่อยากได้ (ปีก ${top.st})</div>
+      ${mask ? `<div class="gcTop mask"><canvas data-wear="${MASK_OF}" width="460" height="420"></canvas><div><i>มีเอฟเฟกต์</i><b>${esc(gcName(mask.k))}</b><small>${MASK_TX}</small><div class="gcTopB">${own.has(mask.k) ? '<span class="tag">มีแล้ว ✓</span>' : swap(mask)}</div></div></div>` : ''}<div class="gcGold">${rest.map(x => card(x, swap)).join('')}</div>
+      ${head(2)}<div class="sub">ชุดละ ${pc(T.prizes.find(x => x.c === 2).w)} · ได้ซ้ำเปลี่ยนเป็นดาว ×${T.prizes.find(x => x.c === 2).dup}</div><div class="gcGold two">${T.prizes.filter(x => x.c === 2 && x.dup).map(x => card(x, () => '')).join('')}</div>${row(2, T.prizes.filter(x => x.c === 2 && !x.dup))}
+      ${[1, 0].map(c => head(c) + row(c, T.prizes.filter(x => x.c === c))).join('')}
       <div class="sub gcRule">โอกาสเท่าเดิมทุกครั้ง · ไม่ได้รางวัลใหญ่ ${T.sure - 1} ครั้งติด ครั้งที่ ${T.sure} ได้แน่นอน (เฉลี่ยราว ${T.avg} ครั้งต่อชิ้น) · ของในตู้แลกเป็นเงินจริงไม่ได้</div>`;
   return `<h2>ตู้กาชา</h2><div class="gcHead"><div class="gcTop"><div><i>รางวัลใหญ่สุด</i><b>ปีกนางฟ้า</b><small>โอกาส ${pc(top.w)}</small><div class="gcTopB">${(me.wgs || []).includes('angel') ? wingBtn() : swap(top)}${me.wgo ? '' : B('👀 ลองใส่', { fn: 'tryWings' })}</div></div><canvas data-wing="me" width="560" height="400"></canvas></div>
     <div class="gcHero">${gcMach('')}<div class="gcSide">
@@ -58,19 +61,20 @@ function gachaMsg(m) {
 // the capsules: the handle turns, they fall out, open one after another (gold last to breathe), then what you got and what next. A tap anywhere skips to the end.
 function gcShow(m) {
   document.querySelector('.gcPop')?.remove();
-  const res = m.res, one = res.length === 1, jack = res.some(r => r.k === 'w:angel' && !r.d), d = document.createElement('div'), T = []; let done = 0, ms = 0;
+  const res = m.res, one = res.length === 1, isO = r => r.c === 2 && r.k[0] === 'o', jack = res.some(r => r.k === 'w:angel' && !r.d), d = document.createElement('div'), T = []; let done = 0, ms = 0;
   const at = (after, f) => { ms += after; T.push(setTimeout(() => { if (d.isConnected) f(); }, ms)); };
   d.className = 'hatchPop gcPop';
-  d.innerHTML = `<div class="gcStage">${gcMach('big go')}<div class="gcRow ${one ? 'n1' : 'n10'}">${res.map(r => `<div class="gcCell${r.c === 3 ? ' gold' : ''}" style="--c:${r.c};--k:${GC_CAP[r.c][1]}"><i class="ray"></i><i class="gcCap"></i><i class="gcCap up"></i><i class="gcCap lo"></i><span class="gcPic">${gcPic(r.k)}</span>${r.k === 'm' ? `<b>${r.n >= 1000 ? r.n / 1000 + 'k' : r.n}</b>` : r.n > 1 || r.k === 's' ? `<b>×${r.n}</b>` : ''}${r.d ? '<b class="dup">ซ้ำ</b>' : ''}</div>`).join('')}</div><div class="gcEnd"></div></div><small class="gcSkip">แตะเพื่อข้าม</small>`;
+  d.innerHTML = `<div class="gcStage">${gcMach('big go')}<div class="gcRow ${one ? 'n1' : 'n10'}">${res.map(r => `<div class="gcCell${r.c === 3 ? ' gold' : ''}" style="--c:${r.c};--k:${GC_CAP[r.c][1]}"><i class="ray"></i><i class="gcCap"></i><i class="gcCap up"></i><i class="gcCap lo"></i><span class="gcPic">${gcPic(r.k, one ? 460 : 180)}</span>${r.k === 'm' ? `<b>${r.n >= 1000 ? r.n / 1000 + 'k' : r.n}</b>` : r.n > 1 || r.k === 's' ? `<b>×${r.n}</b>` : ''}${r.d ? '<b class="dup">ซ้ำ</b>' : ''}</div>`).join('')}</div><div class="gcEnd"></div></div><small class="gcSkip">แตะเพื่อข้าม</small>`;
   document.body.appendChild(d); bindPanel(d);
   const cells = [...d.querySelectorAll('.gcCell')], open = i => { if (cells[i].classList.contains('open')) return; cells[i].classList.add('in', 'open'); return res[i].c; };
   const end = () => {
     if (done) return; done = 1; T.forEach(clearTimeout); d.classList.add('fell'); cells.forEach((_, i) => open(i)); d.classList.add('end'); setTimeout(() => d.classList.add('ok'), 450);   // the tap that skips must not press a button that just came up
     GC.m = m; if (panel?.kind === 'gacha') refreshPanel(true);
-    if (jack) { d.classList.add('top'); FX.play('levelup'); }
-    const win = res.filter(r => r.c === 3).sort((a, b) => (b.k[0] === 'w') - (a.k[0] === 'w')), L = new Map(); for (const r of res) if (r.c < 3) { const o = L.get(r.k); if (o) o.n += r.n; else L.set(r.k, { ...r }); }
-    const use = win.find(r => !r.d), u = use && gcSplit(use.k), box = d.querySelector('.gcEnd');
-    box.innerHTML = `${win.map(r => { const w = r.k[0] === 'w' && !r.d; return `<div class="gcWin${w ? ' jack' : ''}">${w ? '<canvas data-wing="me" width="760" height="560"></canvas>' : ''}<small>${r.d ? `มีแล้ว เปลี่ยนเป็นดาว ×${r.d}` : w ? 'รางวัลใหญ่สุด!' : 'รางวัลใหญ่!'}</small><b>${gcText(r)}</b></div>`; }).join('')}${one && L.size ? `<div class="gcWin one" style="--k:${GC_CAP[res[0].c][1]}"><small>${GC_CAP[res[0].c][0]}</small><b>${gcText(res[0])}</b></div>` : L.size ? `<p>${[...L.values()].sort((a, b) => b.c - a.c).map(r => `<span style="--k:${GC_CAP[r.c][1]}">${gcText(r)}</span>`).join('')}</p>` : ''}
+    // gold first, then the outfits of the second row; in a ten they take the place of the ten capsules, large
+    const win = res.filter(r => r.c === 3 || isO(r) && (one || !r.d)).sort((a, b) => b.c - a.c || (b.k[0] === 'w') - (a.k[0] === 'w')), pics = win.filter(r => !r.d), L = new Map(); for (const r of res) if (!win.includes(r)) { const o = L.get(r.k); if (o) { o.n += r.n; if (r.d) o.d += r.d; } else L.set(r.k, { ...r }); }
+    if (jack || !one && pics.length) d.classList.add('top'); if (jack) { d.classList.add('flash'); FX.play('levelup'); }
+    const use = pics[0], u = use && gcSplit(use.k), box = d.querySelector('.gcEnd');
+    box.innerHTML = `${win.length ? `<div class="gcWins n${Math.min(4, pics.length)}">${win.map(r => { const w = r.k[0] === 'w' && !r.d, big = !w && !one && !r.d; return `<div class="gcWin${w ? ' jack' : big ? ' big' : ''}" style="--k:${GC_CAP[r.c][1]}">${w ? '<canvas data-wing="me" width="760" height="560"></canvas>' : big ? `<span class="gcPic">${gcPic(r.k, 460)}</span>` : ''}<small>${r.d ? `มีแล้ว เปลี่ยนเป็นดาว ×${r.d}` : w ? 'รางวัลใหญ่สุด!' : r.c === 2 ? 'รางวัลรอง!' : 'รางวัลใหญ่!'}</small><b>${gcText(r)}</b></div>`; }).join('')}</div>` : ''}${one && L.size ? `<div class="gcWin one" style="--k:${GC_CAP[res[0].c][1]}"><small>${GC_CAP[res[0].c][0]}</small><b>${gcText(res[0])}</b></div>` : L.size ? `<p>${[...L.values()].sort((a, b) => b.c - a.c).map(r => `<span style="--k:${GC_CAP[r.c][1]}">${r.d ? `${esc(tr(gcName(r.k)))} ซ้ำ → ดาว ×${r.d}` : gcText(r)}</span>`).join('')}</p>` : ''}
       <div class="gcBtn">${u ? `<button class="use">${{ w: '🕊️ กางปีกเลย', o: '👕 ใส่เลย', p: '🐾 พาเดินเลย', v: '🛵 ขึ้นขี่เลย' }[u.t]}</button>` : ''}<button class="ok">ตกลง</button>${gcGo(one ? 1 : 10, 1)}</div>`;
     bindPanel(box); const shut = () => { d.remove(); FX.play('close'); };
     box.querySelector('.ok').onclick = shut; box.querySelector('.gcGo').onclick = () => gcSpin(one ? 1 : 10);

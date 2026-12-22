@@ -3199,6 +3199,7 @@ const NPC_LINES = ['วันนี้อากาศดีจังเลย', 
 
 // outfits you can wear instead of your job's clothes (rewards)
 const FOX_SALE = Date.parse('2026-12-05T23:59:59+07:00');   // 🦊 nine-tail outfit launch price ends
+const NEW_OF = Date.parse('2027-01-12T00:00:00+07:00');   // the outfits of 22 Dec: "new" until then
 const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ตกปลาจนถึงเลเวลสูงสุด' },
   // sold at the fashion shop (price = how fancy / rare the outfit is)
   pajama:    { name: 'ชุดนอนหมีน้อย', how: 'ซื้อที่ร้านแฟชั่น', price: 10000 },
@@ -3229,7 +3230,9 @@ const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ต
   pigpj:     { name: 'ชุดนอนน้องหมู', how: 'ซื้อที่ร้านแฟชั่น', price: 29999 },
   alien:     { name: 'ชุดเอเลี่ยนเขียว', how: 'ชุดพิเศษของแอดมิน (เร็วๆ นี้)', nosale: 1, adm: 1 }, alien2: { name: 'ชุดเอเลี่ยนม่วง', how: 'ชุดพิเศษของแอดมิน (เร็วๆ นี้)', nosale: 1, adm: 1 },
   reaper:    { name: 'ชุดยมทูต', how: 'ชุดพิเศษของแอดมิน (เร็วๆ นี้)', nosale: 1, adm: 1 },
-  smilemask: { name: 'ชุดผ้าคลุมหน้ากากยิ้ม', how: 'ชุดพิเศษของแอดมิน (เร็วๆ นี้)', nosale: 1, adm: 1 }, bearkid: { name: 'ชุดน้องหมีเอี๊ยมยีนส์', how: 'ชุดพิเศษของแอดมิน (เร็วๆ นี้)', nosale: 1, adm: 1 },
+  // 22 Dec: also in the gacha machine (server/gacha.js). The smiling mask is the dearest outfit in the shop (user-set) and has its own effect (public/maskfx.js). nw = shown first, marked new, until then
+  smilemask: { name: 'ชุดผ้าคลุมหน้ากากยิ้ม', how: 'ซื้อที่ร้านแฟชั่น (แสงม่วง · หน้ากากลอยรอบตัว)', gems: 1500, nw: NEW_OF }, bearkid: { name: 'ชุดน้องหมีเอี๊ยมยีนส์', how: 'ซื้อที่ร้านแฟชั่น', gems: 450, nw: NEW_OF },
+  redcoat:   { name: 'ชุดกัปตันโค้ทแดง', how: 'ซื้อที่ร้านแฟชั่น', gems: 390, nw: NEW_OF }, sailor: { name: 'ชุดกะลาสีน้อย', how: 'ซื้อที่ร้านแฟชั่น', gems: 250, nw: NEW_OF }, mintkid: { name: 'ชุดเอี๊ยมมิ้นต์', how: 'ซื้อที่ร้านแฟชั่น', gems: 250, nw: NEW_OF },
   photog:    { name: 'ชุดช่างภาพสายลุย', how: 'ซื้อที่ร้านแฟชั่น', price: 49999, g: 'm' },
   raincoat:  { name: 'ชุดกันฝนสีเหลือง', how: 'ซื้อที่ร้านแฟชั่น', price: 69999 },
   explorer:  { name: 'ชุดนักสำรวจป่า', how: 'ซื้อที่ร้านแฟชั่น', price: 99999 },
@@ -3315,9 +3318,9 @@ const DYE_SETS = { tracksuit: ['sky', 'green'], hoodie: ['purple', 'red'], songk
   surf: ['pink', 'purple'], hiphop: ['blue', 'green'], martial: ['blue', 'purple'], knight: ['blue', 'red'] };
 const DYE_WHITE = ['catsuit', 'chicken', 'knight'];   // white / silver cloth also takes a soft tint
 // shop tabs
-const OUTFIT_CAT = { casual: ['pajama', 'tracksuit', 'hoodie', 'student', 'scout', 'tigerpj', 'pigpj', 'scrubs', 'photog', 'raincoat', 'explorer', 'surf', 'hiphop', 'swim', 'coat', 'racer', 'tanktop'],
+const OUTFIT_CAT = { casual: ['pajama', 'tracksuit', 'hoodie', 'student', 'scout', 'tigerpj', 'pigpj', 'scrubs', 'photog', 'raincoat', 'explorer', 'surf', 'hiphop', 'swim', 'coat', 'racer', 'tanktop', 'sailor', 'mintkid'],
   thai: ['songkran', 'lanna', 'phasin', 'muaythai', 'lukthung', 'chinese', 'chakri', 'thai', 'thairoyal'],
-  costume: ['bunny', 'catsuit', 'chicken', 'devil', 'cowboy', 'pilot', 'tuxedo', 'magician', 'martial', 'knight', 'fortune', 'maid', 'dino', 'bear', 'panda', 'cathood', 'wedding', 'kitsune', 'alien', 'alien2', 'reaper', 'smilemask', 'bearkid'] };
+  costume: ['bunny', 'catsuit', 'chicken', 'devil', 'cowboy', 'pilot', 'tuxedo', 'magician', 'martial', 'knight', 'fortune', 'maid', 'dino', 'bear', 'panda', 'cathood', 'wedding', 'kitsune', 'alien', 'alien2', 'reaper', 'smilemask', 'bearkid', 'redcoat'] };
 for (const [c, ids] of Object.entries(OUTFIT_CAT)) for (const id of ids) OUTFITS[id].cat = c;
 for (const [base, ds] of Object.entries(DYE_SETS)) for (const d of ds) { const o = OUTFITS[base], [cn, hue] = DYES[d];
   OUTFITS[`${base}_${d}`] = { ...o, name: `${o.name} (สี${cn})`, ...(o.nf ? { nf: `${o.nf} (สี${cn})` } : {}), base, hue, cat: 'dye', nosale: 1, ...(DYE_WHITE.includes(base) ? { wt: 1 } : {}) }; }

@@ -1270,8 +1270,8 @@ function givePet(a, ok = EGG_POOL[1], back = 30, egg = 1) {
 // 🎱 the gacha machine (rules: server/gacha.js). Admins only until one of them opens it for everyone from its own window (gachaOn, saved with the town)
 let gachaOn = 0;
 const GC_F = { o: 'outfits', p: 'pets', v: 'vehicles', w: 'wgs' }, GC_D = { o: D.OUTFITS, p: D.PETS, v: D.VEHICLES, w: FLY.WINGS };
-const gcHas = a => isAdmin(a) ? k => a.gc.w.includes(k) : k => (a[GC_F[k[0]]] || []).includes(k.slice(2));   // admins are given every gold prize at login: for them only what the machine gave counts
-const gachaSend = (a, x) => send(a, { t: 'gacha', on: gachaOn, g: a.gc, own: GACHA.GOLD.map(p => p.k).filter(gcHas(a)), ...x });
+const gcHas = a => isAdmin(a) ? k => a.gc.w.includes(k) : k => (a[GC_F[k[0]]] || []).includes(k.slice(2));   // admins are given every outfit, pet… at login: for them only what the machine gave counts
+const gachaSend = (a, x) => send(a, { t: 'gacha', on: gachaOn, g: a.gc, own: GACHA.ONCE.filter(gcHas(a)), ...x });
 function gachaOp(a, m) {
   if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะหมุนตู้กาชาได้', '🎱', false);
   if (!gachaOn && !isAdmin(a)) return toast(a, 'ตู้กาชายังไม่เปิด', '🎱', false);
@@ -1292,7 +1292,7 @@ function gachaOp(a, m) {
   for (const r of res) {
     const [k, id] = r.k.split(':'), f = GC_F[k]; if (r.d || k === 's') continue;   // ⭐ are already counted
     if (k === 'm') { a.money += r.n; ledAdd(a, r.n, '🎱 ตู้กาชา'); } else if (k === 'i') addItem(a, id, r.n);
-    else { if (!(a[f] || []).includes(id)) a[f] = [...(a[f] || []), id]; if (gachaOn && !isAdmin(a)) feed(k === 'w' ? `🏆 ${a.name} ได้รางวัลใหญ่สุดของตู้กาชา: ${GC_D[k][id].name}!` : `🎱 ${a.name} ได้${GC_D[k][id].name}จากตู้กาชา!`); }
+    else { if (!(a[f] || []).includes(id)) a[f] = [...(a[f] || []), id]; if (r.c === 3 && gachaOn && !isAdmin(a)) feed(k === 'w' ? `🏆 ${a.name} ได้รางวัลใหญ่สุดของตู้กาชา: ${GC_D[k][id].name}!` : `🎱 ${a.name} ได้${GC_D[k][id].name}จากตู้กาชา!`); }
   }
   markMe(a); gachaSend(a, { res });
 }

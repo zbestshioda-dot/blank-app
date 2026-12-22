@@ -6430,12 +6430,12 @@ html body :is(#panel,.gcPop) button.gcGo:active{transform:translateY(3px);box-sh
 .gcH{display:flex;align-items:center;gap:8px;margin:12px 0 5px}.gcH .gcCap{font-size:34px}.gcH b{font-size:16px}.gcH em{padding:1px 10px;border-radius:10px;background:var(--k);color:#2B1840;font-style:normal;font-weight:700;font-size:13px}
 .gcGold{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .gcBig{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px 4px;border-radius:12px;background:#FFF1C9;border:2px solid #E0A93A;text-align:center}
-.gcBig .gcPic{width:78px;height:78px}.gcBig small{display:grid;place-items:center;flex:1;font-size:12.5px;line-height:1.3;color:#492D18;overflow-wrap:anywhere}
+.gcBig .gcPic{width:100%;max-width:150px;aspect-ratio:1}.gcBig.c2{background:#F3E4FF;border-color:#A873D1}.gcGold.two{grid-template-columns:repeat(2,1fr);margin-bottom:6px}.gcBig small{display:grid;place-items:center;flex:1;font-size:12.5px;line-height:1.3;color:#492D18;overflow-wrap:anywhere}
 .gcBig .only{position:absolute;left:-4px;top:-6px;padding:1px 7px;border-radius:9px;background:#6B3FA0;color:#fff;font-size:11px;font-style:normal;font-weight:600}
 html body #panel :is(.gcBig,.gcTop) button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:2px 10px!important;font-size:13px;white-space:nowrap}:is(.gcBig,.gcTop) button img{width:17px;height:17px}.gcBig .tag{font-size:11px}
 .gcList{display:grid;grid-template-columns:1fr 1fr;gap:5px}.gcList.one{grid-template-columns:1fr}
 .gcList>div{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 8px 4px 5px;border-radius:10px;background:#FFF6DF;border-left:5px solid var(--k);box-shadow:0 1px 0 #D9B98A;font-size:12.5px}
-.gcList .gcPic{flex:none;width:34px;height:34px}.gcList b{flex:1;min-width:0;font-weight:500;line-height:1.3}.gcList em{flex:none;font-style:normal;font-weight:600;color:#7A5230}.gcList.one em{font-weight:400;font-size:11.5px}
+.gcList .gcPic{flex:none;width:44px;height:44px}.gcList b{flex:1;min-width:0;font-weight:500;line-height:1.3}.gcList em{flex:none;font-style:normal;font-weight:600;color:#7A5230}.gcList.one em{font-weight:400;font-size:11.5px}
 .gcRule{margin:10px 0}
 @media (min-width:700px){.gcList:not(.one){grid-template-columns:repeat(3,1fr)}}
 /* the top prize: you, wearing the wings, in front of slowly turning light */
@@ -6444,6 +6444,11 @@ html body #panel :is(.gcBig,.gcTop) button{display:flex;align-items:center;justi
 .gcTop>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.gcTop canvas{display:block;width:100%;height:auto}
 .gcTop i:not(.fx){padding:2px 10px;border-radius:10px;background:#E9B949;color:#3A2410;font-size:12.5px;font-style:normal;font-weight:700}.gcTop b{font-size:22px;line-height:1.3;color:#fff}.gcTop small{color:#E6D8FA!important;font-size:12.5px;line-height:1.35}
 .gcTopB{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+/* the smiling mask, its violet light on the dark */
+.nwTag{position:absolute;z-index:1;left:6px;top:6px;padding:1px 9px;border-radius:10px;background:#B3261E;color:#fff;font-size:12px;font-style:normal;font-weight:700}
+.gcTop.mask{grid-template-columns:52% minmax(0,1fr);gap:6px;padding:4px 12px 4px 4px;border-color:#B98AF0;background:radial-gradient(circle at 27% 52%,#3D2676 0,#221346 50%,#120825 100%)}.gcTop.mask::before{left:27%;background:repeating-conic-gradient(rgba(178,120,255,.2) 0 7deg,transparent 7deg 22deg)}
+.gcTop.mask>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.gcTop.mask i:not(.fx){background:#CDA6FF}.gcTop.mask b{font-size:18px}
+.mkBan{background:radial-gradient(circle at 20% 45%,#4A2C92 0,#241348 55%,#140829 100%);border-color:#B98AF0;box-shadow:0 0 18px rgba(150,90,255,.45)}.foxBan.mkBan canvas{width:136px;height:122px;image-rendering:auto;filter:none}
 @media (min-width:700px){.gcHead{display:grid;grid-template-columns:1fr 1fr;gap:10px}html body #panel .gcHead .gcHero,.gcHead .gcTop{margin:4px 0 10px;max-width:none}}
 /* the capsules, over everything */
 html body .gcPop{background:radial-gradient(circle at 50% 42%,rgba(84,50,132,.98) 0,rgba(38,20,64,.985) 55%,rgba(20,10,34,.99) 100%);color:#fff}
@@ -6470,7 +6475,9 @@ html body .gcPop>.gcStage{position:relative;justify-content:center;gap:14px;zoom
 @keyframes gcPopIn{0%{opacity:0;transform:scale(.2)}}
 .gcEnd{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:110px;width:100%;opacity:0;transition:opacity .25s}.gcPop.end .gcEnd{opacity:1}.gcPop:not(.ok) .gcEnd{pointer-events:none}
 .gcWin{text-align:center}.gcWin.jack{position:relative;isolation:isolate}.gcWin.jack canvas{display:block;width:min(92vw,68vh,440px)!important;height:auto!important;margin:0 auto}.gcWin.jack::before{content:'';position:absolute;z-index:-1;pointer-events:none;left:50%;top:44%;width:150vmin;height:150vmin;margin:-75vmin;border-radius:50%;background:repeating-conic-gradient(rgba(255,222,130,.4) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 64%);mask:radial-gradient(circle,#000 6%,transparent 64%);animation:gSpin 30s linear infinite}.gcWin.jack small{font-size:17px}.gcWin.jack b{font-size:30px}
-html body .gcPop.top .gcRow{display:none}html body .gcPop.top .gcStage{animation:gcFlash .9s ease-out}@keyframes gcFlash{0%{filter:brightness(4);transform:scale(.7)}}
+html body .gcPop.top .gcRow{display:none}html body .gcPop.flash .gcStage{animation:gcFlash .9s ease-out}@keyframes gcFlash{0%{filter:brightness(4);transform:scale(.7)}}
+.gcWins{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:8px 12px;width:100%}.gcWin.big{position:relative;isolation:isolate;width:min(64vw,40vh,290px)}.gcWin.big .gcPic{width:100%;aspect-ratio:1}.gcWin.big::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:-18% -18% 0;border-radius:50%;opacity:.42;background:repeating-conic-gradient(var(--k) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 66%);mask:radial-gradient(circle,#000 8%,transparent 66%);animation:gSpin 30s linear infinite}
+.gcWins:is(.n2,.n3,.n4) .gcWin.big{width:min(42vw,27vh,200px)}.gcWins:is(.n2,.n3,.n4) .gcWin.jack canvas{width:min(74vw,40vh,340px)!important}.gcWins:is(.n2,.n3,.n4) .gcWin b{font-size:16px}.gcWins:is(.n3,.n4) .gcWin.big{width:min(28vw,18vh,160px)}.gcWins:is(.n3,.n4) .gcWin.jack canvas{width:min(60vw,27vh,280px)!important}.gcWins:is(.n3,.n4) .gcWin.big b{font-size:14px;line-height:1.3;display:block}
 .gcWin small{display:block;color:#FFDA75;font-size:14px}.gcWin b{font-size:21px;color:#fff}
 .gcWin.one b{padding:3px 18px;border-radius:14px;background:#3B2458;border:2px solid var(--k)}
 .gcEnd p{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:0}.gcEnd p span{padding:2px 10px;border-radius:11px;background:#3B2458;border:1.5px solid var(--k);font-size:13px}
@@ -6479,5 +6486,5 @@ html body .gcPop .gcBtn button:not(.gcGo){min-width:104px;min-height:54px;paddin
 html body .gcPop .gcBtn button.use{background:linear-gradient(#7CC45E,#4B8E3C)!important;color:#fff!important}
 html body .gcPop .gcBtn button:active{transform:translateY(3px);box-shadow:none}.gcBtn .gcGo{min-width:150px}
 .gcSkip{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;color:#CDBBE6;font-size:13px;pointer-events:none}.gcPop.end .gcSkip{display:none}
-@media (orientation:landscape) and (max-height:520px){.gcRow.n10{width:min(94vw,86vh)}.gcRow.n1{grid-template-columns:38vh}.gcEnd{min-height:90px}html body .gcPop>.gcStage{gap:6px;min-height:0;width:min(94vw,620px)}html body #panel .gcHero{grid-template-columns:30% 1fr;gap:8px;padding:8px 10px}.gcWin.jack b{font-size:24px}}
-@media (prefers-reduced-motion:reduce){.gcCell,.gcCell *,.gcMach,.gcMach *,.gcTop::before,.gcWin.jack::before,html body .gcPop.top .gcStage{animation:none!important}}
+@media (orientation:landscape) and (max-height:520px){.gcRow.n10{width:min(94vw,86vh)}.gcRow.n1{grid-template-columns:38vh}.gcEnd{min-height:90px}html body .gcPop>.gcStage{gap:6px;min-height:0;width:min(94vw,620px)}html body #panel .gcHero{grid-template-columns:30% 1fr;gap:8px;padding:8px 10px}.gcWin.jack b{font-size:24px}.gcWins:is(.n3,.n4) .gcWin.big{width:min(21vw,30vh)}.gcWins:is(.n3,.n4) .gcWin.jack canvas{width:min(24vw,46vh)!important}}
+@media (prefers-reduced-motion:reduce){.gcCell,.gcCell *,.gcMach,.gcMach *,.gcTop::before,.gcWin.jack::before,.gcWin.big::before,html body .gcPop.flash .gcStage{animation:none!important}}

@@ -14,7 +14,8 @@ G['im'] = padtop(G['im'], 0) + 0; G['im'][:TOP] = BG; G['lab'] = padtop(G['lab']
 G['big'] = [(k, (slice(s[0].start + TOP, s[0].stop + TOP), s[1])) for k, s in G['big']]
 A, FIT, FC, H, big = G['A'], G['FIT'], G['FC'], G['H'], G['big']
 BODY = G['im']
-RED = {'skater', 'winter', 'martial', 'qipao', 'tangsuit', 'santa', 'chicken'}
+RED = {'skater', 'winter', 'martial', 'qipao', 'tangsuit', 'santa', 'chicken', 'redcoat'}
+CREAM = {'mintkid', 'sailor', 'redcoat'}; PALE = False   # cream cloth sits close to the bare body's skin: there only what is peach itself (hue under 31) counts as skin
 OSK = None   # skin-coloured fur or a mask's red cheeks: "looks like the bare body" is not skin there. Skin = peach inside these boxes of each row's cell: x0, y0, x1, y1 (+ columns, + highest hue)
 UP2 = [(388, 188, 421, 227), (603, 188, 636, 227)]; NECK = (488, 155, 522, 238)
 SKIN_AT = {
@@ -34,7 +35,7 @@ def own_skin(oid, im):
         m[s] |= b
   lb, n = nd.label(m); return np.isin(lb, 1 + np.where(nd.sum(m, lb, range(1, n + 1)) >= 20)[0])
 def load(oid):
-  global OSK
+  global OSK, PALE; PALE = oid in CREAM
   im = np.array(Image.open(f'tools/art_src/newchar/{oid}.jpg').convert('RGB')).astype(int); im = padtop(im, 0); im[:TOP] = BG; OSK = own_skin(oid, im)
   d = np.sqrt(((im - BG) ** 2).sum(-1)); fg = d > 70
   if oid in RED:   # red clothes sit close to the magenta bg: keep them by their low blue
@@ -175,6 +176,10 @@ def compose(oim, ofg, i, view, style, fi, flag, P=140):
   sat_ = (mx_ - mn_) / np.maximum(mx_, 1); hu_ = 60 * (g_ - b_) / np.maximum(mx_ - mn_, 1)
   bskin = (fa_[..., 3] > 0) & (np.sqrt(((fa_[..., :3] - bd_) ** 2).sum(-1)) < 42) & (r_ == mx_) & (mx_ > 120) & (sat_ > .1) & (sat_ < .5) & (hu_ > 8) & (hu_ < 38)   # the bare body showing = skin (a tan apron is not)
   fb_ = np.array(bald).astype(int); bskin_b = (fb_[..., 3] > 0) & (np.sqrt(((fb_[..., :3] - bd_) ** 2).sum(-1)) < 42) & (r_ == mx_) & (mx_ > 120) & (sat_ > .1) & (sat_ < .5) & (hu_ > 8) & (hu_ < 38)   # (same, with no hair: the skin under any hair style)
+  if PALE:
+    q_ = nd.median_filter(fb_[..., :3], size=(5, 5, 1)); qx, qn = q_.max(-1), q_.min(-1); peach = (60 * (q_[..., 1] - q_[..., 2]) < 31 * np.maximum(qx - qn, 1)) & (qx - qn > .2 * qx); o_ = nd.binary_opening(peach, iterations=4); peach[y1:] = o_[y1:]   # (thin shading along a cream sleeve is no skin)
+    peach[:y0 + (y1 - y0) * 45 // 100] = True   # (the shine on the bald head is pale too)
+    bskin &= peach; bskin_b &= peach
   if OSK is not None: bskin = bskin_b = OSK[s2] & (fa_[..., 3] > 0)
   LAST = {'box': img.getbbox(), 'cx': cx, 'hair': hl_, 'face': face_, 'full': img, 'bskin': bskin, 'bald': bald, 'allow': allow, 'bskin_b': bskin_b}   # (tools/build_newchar.py: feet anchor + which pixels are visible hair)
   return img.crop(img.getbbox())

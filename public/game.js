@@ -177,7 +177,7 @@ function paintSw() {
   }
   requestAnimationFrame(draw);
 })();
-const CH_V = 'b45', chSheets = {};
+const CH_V = 'b46', chSheets = {};
 //#part pchar.js
 // ---- glows drawn once into a bitmap and reused: a canvas blur (shadowBlur) every frame is one of the slowest things a phone can do
 const glowCache = new Map();
@@ -275,6 +275,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part zombie.js
 //#part werewolf.js
 //#part wings.js
+//#part maskfx.js
 //#part amusement.js
 //#part temple.js
 //#part waterlife.js
@@ -337,7 +338,7 @@ window.__lt = { bindPanel: r => bindPanel(r), mini: m => miniOpen(m), rideGrid(k
       const x = cw * i + cw / 2, y = ch * r + ch - T * .5; g.strokeStyle = '#0003'; g.beginPath(); g.moveTo(cw * i + 6, y); g.lineTo(cw * i + cw - 6, y); g.stroke();
       drawRide({ ...me0, veh: k }, G.shop.vehicles[k], x, y, T * 1.55 / CH_REF, view, dir); g.fillStyle = '#000'; g.font = '12px sans-serif'; g.fillText(`${k} ${view}`, cw * i + 4, ch * r + 14); })); } finally { ctx = oc; TS = ot; }
     Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
-  }, charGrid(list, T = 64) {   // 🧪 tools/play.js: characters [{of, g, lk}] × front / back / side walk frames on one canvas (to check the outfit sheets)
+  }, worn: (g, q, x, y, h, t, step) => drawWorn(g, q, x, y, h, t, step), charGrid(list, T = 64) {   // 🧪 tools/play.js: characters [{of, g, lk}] × front / back / side walk frames on one canvas (to check the outfit sheets)
     const cw = T * 1.5, ch = T * 2.2, c = document.createElement('canvas'); c.width = cw * 6; c.height = ch * list.length; const g = c.getContext('2d');
     g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);
     list.forEach((p, r) => [['front', 0], ['front', 1], ['back', 0], ['back', 1], ['side', 0], ['side', 1]].forEach(([v, st], i) => drawCharTo(g, { lk: {}, ...p }, cw * i + cw / 2, ch * r + ch - 6, T * 1.55 / CH_REF, v, st, true)));

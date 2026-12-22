@@ -17239,4 +17239,13 @@ Object.assign(window.LT_EN, {
   "🎱 {} ได้{}จากตู้กาชา!": "🎱 {0} won {1} from the gacha machine!",
   "ขายไม่ได้": "Cannot be sold",
   "ของนี้ได้จากตู้กาชา คืนเพชรไม่ได้": "This came from the gacha machine: no gems back",
+  "ชุดกัปตันโค้ทแดง": "Crimson Captain Coat",
+  "ชุดกะลาสีน้อย": "Little Sailor",
+  "ชุดเอี๊ยมมิ้นต์": "Mint Dungarees",
+  "หน้ากากจิ๋วลอยรอบตัว แสงม่วงกับไฟวิญญาณ เดินแล้วมีเงาตาม": "Little masks float round you, violet light and ghost fire, your shadow follows",
+  "มีเอฟเฟกต์": "With an effect",
+  "รางวัลรอง": "Second prizes",
+  "รางวัลรอง!": "Second prize!",
+  "ชุดละ {} · ได้ซ้ำเปลี่ยนเป็นดาว ×{}": "{0} each · a double turns into ×{1} stars",
+  "{} ซ้ำ → ดาว ×{}": "{0} again → ×{1} stars",
 });

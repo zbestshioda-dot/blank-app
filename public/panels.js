@@ -60,13 +60,14 @@ function closePanel() {
   drainPhoneNotices();
 }
 // 👗 fashion shop: try an outfit on your own in-world character (client-only, no server state). Tap again / buy / close to revert.
+let tryTold = 0;   // how to stop trying is said once: the line lies over the picture
 function tryOnToggle(id, root) {
   if (!G?.outfitDefs?.[id]) return;
   TRYON = (TRYON && TRYON.of === id) ? null : { of: id, dye: 0 };
   FX.play('click');
   (root || document).querySelectorAll('.look.trying').forEach(e => e.classList.remove('trying'));
   if (TRYON) { try { (root || document).querySelector(`canvas[data-try="${CSS.escape(id)}"]`)?.closest('.look')?.classList.add('trying'); } catch { }
-    toast(`👗 กำลังลองชุด "${ofName(G.outfitDefs[id]) || id}" — ดูตัวอย่างด้านบน · แตะชุดเดิมเพื่อยกเลิก`, '👀');
+    if (!tryTold++) toast(`👗 กำลังลองชุด "${ofName(G.outfitDefs[id]) || id}" — ดูตัวอย่างด้านบน · แตะชุดเดิมเพื่อยกเลิก`, '👀');
   } else toast('↩️ เลิกลองชุด กลับไปชุดเดิม', '👚');
   tryPrev();
 }
@@ -74,7 +75,7 @@ function tryOnToggle(id, root) {
 function tryXToggle(x, c, root) {
   const same = TRYX && JSON.stringify(TRYX) === JSON.stringify(x); TRYON = null; TRYX = same ? null : x; FX.play('click');
   (root || document).querySelectorAll('.look.trying').forEach(e => e.classList.remove('trying'));
-  if (TRYX) { c?.closest('.look')?.classList.add('trying'); toast('ดูตัวอย่างด้านบน · แตะรูปเดิมอีกครั้งเพื่อปิด', '👀'); }
+  if (TRYX) { c?.closest('.look')?.classList.add('trying'); if (!tryTold++) toast('ดูตัวอย่างด้านบน · แตะรูปเดิมอีกครั้งเพื่อปิด', '👀'); }
   tryPrev();
 }
 function drawTryX(g, W, H, step) {
@@ -97,21 +98,21 @@ function tryPrev() {
   let el = document.getElementById('tryPrev');
   if (!(TRYON || TRYX) || !me) { if (el) el.remove(); if (tryPrevRAF) { cancelAnimationFrame(tryPrevRAF); tryPrevRAF = 0; } return; }
   if (!el) { el = document.createElement('canvas'); el.id = 'tryPrev'; document.body.appendChild(el); }
-  const ew = TRYX ? 260 : 160, eh = TRYX ? 180 : 200; if (el.width !== ew || el.height !== eh) { el.width = ew; el.height = eh; }
+  const mk = TRYON?.of === MASK_OF, ew = TRYX || mk ? 260 : 160, eh = TRYX ? 180 : 200; if (el.width !== ew || el.height !== eh) { el.width = ew; el.height = eh; }   // mk: its little masks need room at the sides, and it brings its own light
   if (tryPrevRAF) { cancelAnimationFrame(tryPrevRAF); tryPrevRAF = 0; }
   const g = el.getContext('2d');
   (function draw(t) {
     if (!(TRYON || TRYX) || !me || !document.getElementById('tryPrev')) { tryPrevRAF = 0; return; }
     tryPrevRAF = requestAnimationFrame(draw);
     const W = el.width, H = el.height; g.clearRect(0, 0, W, H);
-    const gr = g.createRadialGradient(W / 2, H * .55, 8, W / 2, H * .55, W * .6); gr.addColorStop(0, 'rgba(255,236,170,.6)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (!mk) { const gr = g.createRadialGradient(W / 2, H * .55, 8, W / 2, H * .55, W * .6); gr.addColorStop(0, 'rgba(255,236,170,.6)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     const rw = TRYX ? W * .42 : 42;
     g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(W / 2, H - 18, rw, 10, 0, 0, 7); g.fill();
-    g.fillStyle = '#e9c98a'; g.beginPath(); g.ellipse(W / 2, H - 21, rw - 3, 8, 0, 0, 7); g.fill(); g.strokeStyle = '#a9742f'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#e9c98a'; g.beginPath(); g.ellipse(W / 2, H - 21, rw - 3, 8, 0, 0, 7); g.fill(); g.strokeStyle = '#a9742f'; g.lineWidth = 2; g.stroke(); }
     if (!chImg || !CH_ATLAS) return;
     const step = Math.floor(t / 150) % 4, bob = Math.abs(Math.sin(t / 150 * Math.PI / 2)) * 1.5;
     if (TRYX) { if (atlasImg) drawTryX(g, W, H, step); return; }
-    drawCharTo(g, { g: me.gender, lk: me.look || {}, of: TRYON.of }, W / 2, H - 22 - bob, 165 / CH_REF, 'front', step);
+    drawWorn(g, { id: 3, g: me.gender, lk: me.look || {}, of: TRYON.of }, W / 2, H - (mk ? 30 : 22) - bob, mk ? 140 : 165, t, step);
   })(performance.now());
 }
 // phones: when the keyboard closes the browser can leave the whole page pushed up; put it back
@@ -400,7 +401,7 @@ function bindPanel(root) {
   root.querySelectorAll('.look.dcard[data-sel]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = e => { if (e.target.closest('[data-m]') || Date.now() - hamDragged < 400) return; FX.play('click'); decoFromPanel = true; startPlace(c.dataset.sel); }; });   // 🛋️ จัดบ้าน: tap a card = hold that piece (see-through) over the room
   root.querySelectorAll('.look:not(.dcard)').forEach(c => {         // shop cards: a tap anywhere on the card presses its only button (the buttons are small on phones)
     const bs = [...c.querySelectorAll('[data-m]')]; if (bs.length !== 1 || bs[0].disabled) return;
-    c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m]')) bs[0].click(); };
+    c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m],canvas[data-try],[data-trycar],canvas[data-tryfurn]')) bs[0].click(); };   // (not the picture: that one only tries it on. It used to ask to buy as well, and a second tap to stop trying bought it)
   });
   // 💸 pricey buttons (10,000 LC+ or 💎50+; 💎 is a pixel-icon span, read its aria-label) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
   const bigCost = b => { if (/"t":"vpaint"/.test(b.dataset.m || '')) return 1;   /* 🎨 car paint: 1,500 LC a tap, players tapped through colours and lost all their cash (bug report 14 Dec) → tap twice */ const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
@@ -469,6 +470,7 @@ function bindPanel(root) {
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
   root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
   root.querySelectorAll('[data-of]').forEach(drawOfCv);
+  root.querySelectorAll('[data-wear]').forEach(wearShow);
   root.querySelectorAll('[data-rkch]').forEach(c => whenChars(function draw() {   // 🏆 podium: a top player's own look
     let p; try { p = JSON.parse(c.dataset.rkch); } catch { return; }
     const sh = OUTFIT_SHEET[p.of], fs = sh && p.g === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
