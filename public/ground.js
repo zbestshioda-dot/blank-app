@@ -388,8 +388,11 @@ function lawnOpen(tx, ty) {   // a plain lawn square with lawn all round (no pat
   for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (!OPEN(tileAt(tx + a, ty + b))) return false;
   return !inTXA(tx, ty) && !roomGrid[ty * G.map.w + tx];
 }
+// 📱 a piece baked before a picture's sharp file was in shows it blurred: it is baked once more when they have all come (groundChunk)
+const SOFTN = new Set(), SOFT = new Map();   // names missing in the piece being baked · piece -> the names it waits for
 function decoSpr(name, x, y, sz) {   // an atlas picture, `sz` tiles wide, its foot at x,y (pixels in this piece)
   const s = atlas && atlasImg && atlas.sprites[name]; if (!s) return;
+  if (HALF_ATLAS && SHARP_OK(name, s) && !bldImg(name)) SOFTN.add(name);
   const w = TS * sz, h = w * s[3] / s[2]; aDraw(name, s, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h));
 }
 function decoShadow(x, y, rx, ry) { ctx.fillStyle = 'rgba(30,40,20,.22)'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(30,40,20,.14)'; ctx.beginPath(); ctx.ellipse(x, y, rx * 1.25, ry * 1.35, 0, 0, 7); ctx.fill(); }
@@ -421,31 +424,39 @@ function drawMound(x, y, r, q) {   // a low heap of dug-up earth with a few pebb
 function bigDeco(tx, ty, px, py) {
   if (SNOW || tx < 0 || ty < 0 || tx >= G.map.w || ty >= G.map.h) return;
   const me = gAt(tx, ty), S = TS, q = i => hash(tx * 13 + i * 7 + 5, ty * 17 + i * 3 + 1);
-  // the inner corners where a path meets the lawn: a tuft or a small bush sits on the joint
-  const inTown = gArea(tx, ty)?.id === 'town';   // the town centre stays clean (21 Dec): fewer tufts and bushes
-  if ((PAVE_TEX[me] || me === ',') && !inTown) for (let k = 0; k < 4; k++) {
-    const a = SIDES[k], b = SIDES[(k + 3) % 4];
-    if (MAT(gAt(tx + a[0] + b[0], ty + a[1] + b[1])) !== 'grass' || MAT(gAt(tx + a[0], ty + a[1])) === 'grass' || MAT(gAt(tx + b[0], ty + b[1])) === 'grass') continue;
-    if (sandBy(tx, ty) || tileAt(tx + a[0] + b[0], ty + a[1] + b[1]) !== '.') continue;
-    if (inTXA(tx, ty)) { if (q(k) < .5) decoSpr('tx_bush', px + S * (.5 + (a[0] + b[0]) * .5), py + S * (.5 + (a[1] + b[1]) * .5) + S * .3, .8); continue; }   // (dead bushes in the poisoned forest, not green grass)
-    const cx = px + S * (.5 + (a[0] + b[0]) * .5), cy = py + S * (.5 + (a[1] + b[1]) * .5), r = q(k);
-    if (r < .35) decoSpr('o_grass', cx, cy + S * .2, 1.4); else decoSpr(r < .75 ? 'bush2' : 'bush', cx, cy + S * .38, .8);
-  }
+  const inTown = gArea(tx, ty)?.id === 'town';
   // 🌷 lawn + toxic forest dressing from the new HUD-style art (user ask 13 Dec): baked into the ground pieces, so it costs nothing per frame
   const v = hash(tx * 31 + 7, ty * 29 + 3), x = px + S * (.35 + .3 * q(10)), y = py + S * (.55 + .25 * q(11)), t = q(9);
-  if (inTXA(tx, ty)) {   // ☠️ toxic forest: dead bushes, violet toadstools, slime, now and then a skull
-    if (v > .06 || tileAt(tx, ty) !== '.' || roomGrid[ty * G.map.w + tx]) return;
+  if (inTXA(tx, ty)) {   // ☠️ toxic forest: dead bushes and violet toadstools
+    if (v > .03 || tileAt(tx, ty) !== '.' || roomGrid[ty * G.map.w + tx]) return;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (tileAt(tx + a, ty + b) !== '.') return;
-    if (t < .35) decoSpr('tx_bush', x, y, .9); else if (t < .62) decoSpr('tx_mush', x, y, .7); else if (t < .85) decoSpr('tx_puddle', x, y + S * .1, .9); else decoSpr('tx_skull', x, y, .45);
+    decoSpr(t < .55 ? 'tx_bush' : 'tx_mush', x, y, t < .55 ? 1.1 : .9);
     return;
   }
-  if (!lawnOpen(tx, ty) || v > (inTown ? .015 : .065)) return;   // ~6.5% of open lawn squares
+  if (!lawnOpen(tx, ty) || v > (inTown ? .025 : gArea(tx, ty)?.yard ? .016 : .03)) return;
   const L = DECO_SET[inTown ? 2 : (gArea(tx, ty)?.id === 'temple') ? 1 : 0], k = L[Math.floor(t * L.length)];
   decoSpr(k[0], x, y, k[1] * (.85 + .3 * q(12)));
-  if (q(13) < .35) { const k2 = L[Math.floor(q(14) * L.length)]; decoSpr(k2[0], x + S * (q(15) < .5 ? -.45 : .45), y + S * .12, k2[1] * .75); }   // now and then a little pair
 }
-const DECO_SET = [   // [picture, tiles wide] · housing lawns / the temple grounds / the town centre (only pieces that match the new buildings)
-  [['bush2', .7], ['o_grass', .9], ['bush', .8], ['bush2', .85], ['o_grass', 1.1], ['tuft', .7], ['rock', .55], ['o_grass', 1], ['bush2', .75], ['rock', .45]],
-  [['bush', .8], ['bush2', .8], ['o_grass', 1], ['rock', .6], ['x_fern', .8], ['tuft', .7], ['o_potflower', .55], ['x_bonsai', .6]],
-  [['bush', .6], ['tuft', .6], ['tuft', .75], ['rock', .4]]];
+const DECO_SET = [   // [picture, tiles wide] · the village and home gardens / the temple grounds / the town: flowers, clover, a tuft (22 Dec, the user's flat lawn pieces)
+  [['l_daisy', 1.9], ['l_clover', 1.9], ['l_daisy', 1.6], ['l_clover', 1.6], ['tuft', .7]],
+  [['l_clover', 1.9], ['l_leaves', 2], ['l_clover', 1.6], ['l_daisy', 1.6], ['tuft', .7]],
+  [['l_daisy', 1.8], ['l_clover', 1.8], ['l_clover', 1.5], ['tuft', .75]]];
+// 🌸 what the trees let fall lies round their feet: petals under the blossom trees, leaves under some of the others
+const FALL = { tree_pink: 'l_petals', tree_pink2: 'l_petals', tree_oak: 'l_leaves', tree_twin: 'l_leaves', tree: 'l_leaves' }; let fallOf = null, fallL = [];
+function fallen(A, tx0, ty0) {
+  if (SNOW) return;
+  if (fallOf !== G.props) { fallOf = G.props; fallL = [...G.props, ...G.trees.map(t => ({ s: t[2], x: t[0] + .5, y: t[1] + 1 }))].filter(p => FALL[p.s] === 'l_petals' || FALL[p.s] && hash(p.x * 7 | 0, p.y * 5 | 0) < .35); }
+  for (const p of fallL) if (p.x >= A.x && p.x < A.x + A.w && p.y >= A.y && p.y <= A.y + A.h && p.x > tx0 - 2 && p.x < tx0 + GCH + 2 && p.y > ty0 - 2 && p.y < ty0 + GCH + 2) decoSpr(FALL[p.s], (p.x - tx0 + (hash(p.x | 0, p.y | 0) - .5) * .8) * TS, (p.y - ty0 + .6) * TS, 2.4);
+}
+// 🌲 past the edge of the village, the temple and the forest: woods (22 Dec, it was a rock cliff). Some lawn is kept clear in the south, and the road out through it
+const WOOD = { housing: { s: ['tree', 'tree', 'tree_twin', 'pine', 'tree_oak'], road: 184 }, temple: { s: ['tree', 'tree', 'tree_twin', 'pine', 'tree_oak'], road: 206 }, toxic: { s: ['pine2', 'tx_tree', 'pine'] } };
+function woods(A, tx0, ty0) {
+  const W = WOOD[A.id], X1 = A.x + A.w, Y1 = A.y + A.h, L = []; if (!W || tx0 > A.x + 3 && ty0 > A.y + 1 && tx0 + GCH < X1 - 3 && ty0 + GCH + 5 < Y1) return;
+  for (let j = (ty0 >> 1) - 1; j < (ty0 + GCH >> 1) + 4; j++) for (let i = (tx0 >> 1) - 2; i < (tx0 + GCH >> 1) + 2; i++) {   // one tree in every 2x2 tiles, a little off its place
+    const h = hash(i * 3 + 1, j * 7 + 5), x = 2 * i + 1 + (j & 1) + (hash(i, j) - .5) * 1.3, y = 2 * j + 1 + (h - .5) * 1.1;
+    if (x > A.x - 1.1 && x < X1 + 1.1 && y > A.y + .4 && y < Y1 + 4 || W.road && y >= Y1 && Math.abs(x - W.road) < 4) continue;
+    L.push([W.s[Math.floor(hash(j * 5, i * 9 + 2) * W.s.length)], x, y]);
+  }
+  for (const [n, x, y] of L.sort((a, b) => a[2] - b[2])) { const s = atlas?.sprites[n]; if (s) decoSpr(n, (x - tx0) * TS, (y - ty0) * TS, s[2] / atlas.tile); }
+}
 let gAreaC = null; const gArea = (tx, ty) => (gAreaC && tx >= gAreaC.x && ty >= gAreaC.y && tx < gAreaC.x + gAreaC.w && ty < gAreaC.y + gAreaC.h) ? gAreaC : (gAreaC = areaOf(tx + .5, ty + .5));

@@ -7,7 +7,7 @@ const r = n => Math.floor(Math.random() * n), pick = a => a[r(a.length)];
 const COOP = 1.5, COOP_R = 4, PEACE_MAX = 100;
 const isSpiritHour = h => h >= 18 || h < 5;
 // cemetery tile offsets (from TEMPLE.x + 44, TEMPLE.y): open lawn spots for chores, forage, spirits
-const SPOTS = [[1, 4], [4, 4], [10, 4], [12, 4], [1, 8], [4, 8], [10, 8], [12, 9], [1, 13], [4, 13], [10, 13], [12, 13], [1, 18], [4, 18], [10, 18], [12, 18], [4, 23], [10, 23], [12, 24], [3, 29], [10, 29]];
+const SPOTS = [[1, 4], [4, 4], [10, 4], [12, 4], [1, 8], [4, 8], [10, 8], [12, 9], [1, 13], [4, 13], [10, 13], [12, 13], [1, 18], [4, 18], [10, 18], [12, 18], [4, 23], [10, 23], [12, 24], [3, 28], [10, 28]];
 const CHORES = [
   { k: 'weed', icon: '🌿', name: 'ถอนหญ้ารอบเจดีย์', done: 'ถอนหญ้าเรียบร้อย ลานดูสะอาดตาขึ้น' },
   { k: 'fence', icon: '🪵', name: 'ซ่อมรั้วไม้ที่ผุ', done: 'ซ่อมรั้วแข็งแรงแล้ว' },

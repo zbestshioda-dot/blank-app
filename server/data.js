@@ -10,7 +10,7 @@ const SPR = name => { const s = ATLAS.sprites[name]; return { w: s[2] / ATLAS.ti
 const TOWN = { id: 'town', kind: 'map', name: 'ตัวเมือง', x: 0, y: 0, w: 110, h: 90 };
 const DIRT = [];   // 🟫 the winding park paths (x, y pairs): still cobble 'c' on the server, the client paints them as dirt (12 Dec)
 const FARM = { id: 'farm', kind: 'map', name: 'ไร่ชานเมือง', x: 112, y: 0, w: 70, h: 50 };
-const HOUSING = { id: 'housing', kind: 'map', name: 'หมู่บ้านจัดสรร', x: 184, y: 0, w: 70, h: 50 };
+const HOUSING = { id: 'housing', kind: 'map', name: 'หมู่บ้านจัดสรร', x: 184, y: 0, w: 70, h: 50, gateS: 1 };   // gateS: you come in from the south, the road goes on past its edge (groundChunk in public/maptiles.js)
 const PARK = { id: 'park', kind: 'zone', in: 'town', name: 'สวนสนุก', x: 4, y: 95, w: 40, h: 28 };   // a zone of the town now (its south district), walked into from the street   // compact: every ride a short walk from the gate   // added later, in the free space under the farm (nothing older moves)
 const FIELD = { id: 'field', kind: 'zone', in: 'town', name: 'สนามฟุตบอล', x: 52, y: 96, w: 30, h: 23 };   // ⚽ the public football ground, where the old farm used to be
 // 🐄 the ranch (ฟาร์มปศุสัตว์) on the old temple lawn under the town pond: a white fence all round (x0..x1, y0..y1 are the fence
@@ -21,7 +21,7 @@ const RANCH = { x0: 68, y0: 59, x1: 92, y1: 71, gate: [78, 80],
   // rancher work at each barn: feed (energy), wait `sec`, then collect `n` of `item` (+1 every 4 job levels)
   work: { chicken: { item: 'r_egg', n: 4, sec: 60, feed: 'โปรยข้าวโพดให้ไก่', got: 'เก็บไข่' }, pig: { item: 'r_pork', n: 1, sec: 150, feed: 'เทอาหารลงรางให้หมู', got: 'ได้เนื้อหมู' },
     cow: { item: 'r_milk', n: 3, sec: 90, feed: 'ให้หญ้าแห้งวัว', got: 'รีดนมวัว', extra: ['r_beef', 1] } } };   // extra: a second product from the same barn
-const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, y: 52, w: 60, h: 32 };   // w 44 = the temple, +16 = the cemetery (ลานสุสาน) east of its wall   // the temple grounds, under the housing estate
+const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, y: 52, w: 60, h: 32, gateS: 1 };   // w 44 = the temple, +16 = the cemetery (ลานสุสาน) east of its wall   // the temple grounds, under the housing estate
 // 🎄 limited Christmas items (reindeer, sleigh) and their showcase in the square: until the end of 31 Dec 2569 (Bangkok)
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
@@ -1451,18 +1451,9 @@ if (FAIR.on) {
 // Only the ground is fixed here; the rocks, ore and dead trees are rolled for each player every time they walk in (server/index.js).
 const TOXIC = { id: 'toxic', kind: 'map', name: 'ป่าพิษ', x: 114, y: 54, w: 48, h: 38, toxic: 1 };
 {
-  const X = TOXIC.x, Y = TOXIC.y, tr = (x, y) => { set(x, y, 'T'); TREES.push([x, y, ['pine', 'pine2', 'tree_cone', 'bush2'][(x * 5 + y * 3) % 4]]); };
-  rect(X, Y, TOXIC.w, TOXIC.h, '.');
-  for (let x = X; x < X + TOXIC.w; x++) { tr(x, Y); tr(x, Y + TOXIC.h - 1); }
-  for (let y = Y; y < Y + TOXIC.h; y++) { tr(X, y); tr(X + TOXIC.w - 1, y); }
-  for (const [cx, cy, rx, ry] of [[12, 9, 5, 3], [34, 26, 6, 4], [30, 8, 4, 3], [10, 28, 5, 3]]) ellipse(X + cx, Y + cy, rx, ry, 'm');
-  for (const [cx, cy] of [[22, 16], [40, 14], [16, 32]]) ellipse(X + cx, Y + cy, 1.8, 1.2, 'w');   // toxic puddles
-  rect(X + 1, Y + 18, 6, 2, 'c');                                                                  // the trail in from the gate
+  const X = TOXIC.x, Y = TOXIC.y;   // (its ground, trees and scenery: server/toxicplan.js)
   STATIONS.push({ id: 'gate_town_x', type: 'gate', to: 'town_from_toxic', label: 'กลับเข้าเมือง', icon: '🏙️', x: X + 2, y: Y + 19, r: 1.6, area: 'toxic' });
   GATES.toxic_in = { x: X + 4.5, y: Y + 19 }; GATES.town_from_toxic = { x: 3.5, y: 32 };
-  for (const [k, pts] of Object.entries({ tx_mush: [[8, 12], [26, 30], [42, 22], [20, 6]], tx_skull: [[14, 23], [36, 10], [30, 34]], tx_bush: [[6, 6], [44, 30], [24, 24], [38, 20], [10, 35]], tx_cart: [[18, 21]], tx_sign: [[8, 17]] }))
-    for (const [x, y] of pts) prop(k, X + x, Y + y, false);                                        // ☠️ scenery (walk-through)
-  for (const [cx, cy] of [[22, 16], [40, 14], [16, 32]]) prop('tx_puddle', X + cx, Y + cy + 1, false);
   prop('tx_gate', 1.9, 32.9, false);                                                               // the forest gate on the town side
   STATIONS.push({ id: 'gate_toxic', type: 'gate', to: 'toxic_in', label: 'ไปป่าพิษ ☠️ (ต้องใส่ชุด PPE)', icon: '☠️', x: 1.6, y: 31.6, r: 1.6, area: 'town' });
 }
@@ -3494,7 +3485,10 @@ const RARITY = [null, { name: 'ธรรมดา', col: '#e8e8e8' }, { name: '�
   for (const g of gone) if (!used.has(g)) bench(/stone/.test(g.s) ? 'stone' : 'wood', 'f', g.x, +(g.y + .2).toFixed(2), g.ids, g.ar);   // anywhere else: same spot, facing front
 }
 // 🗺️ the town plan (server/townplan.js): everything above builds the town the old way (rooms keep their order), this puts it where it stands now
-const UND = require('./townplan').apply({ get, set, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH });
+const PLAN = { get, set, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH }, UND = require('./townplan').apply(PLAN);
+require('./villageplan').apply({ ...PLAN, UND });   // 🏘️ and the village its own
+require('./templeplan').apply({ ...PLAN, UND, HAUNT, LK });   // 🛕 the temple too
+require('./toxicplan').apply({ ...PLAN, UND });   // ☠️ and the poisoned forest
 // trash bins beggars can dig through (one station in front of each bin in town)
 PROPS.filter(p => /bin/.test(p.s) && areaAt(p.x, p.y)?.id === 'town').forEach((p, i) => STATIONS.push({ id: 'trash' + i, type: 'trash', label: 'ถังขยะ', icon: '🗑️', x: p.x, y: p.y + .7, r: 1.1, area: 'town' }));
 // 📕 the 10 secret tomes (server/tomes.js) wait beside these doors; invisible until you stand on one
@@ -3572,10 +3566,7 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
   }
 }
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-// 🌷 look-only town dressing (server/decor.js): sent to the client, never used by any rule here
-const DECOR = require('./decor').build({ W, H, TILES, BUILDINGS, STATIONS, PROPS, TREES,
-  areas: AREAS.filter(a => ['housing', 'temple'].includes(a.id)), avoid: [...ZONES] });   // town is dressed by server/townplan.js
-module.exports = { ADMINROOM, DECOR, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
+module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, RADIUS, SOLID,

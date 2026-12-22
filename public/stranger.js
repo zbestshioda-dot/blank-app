@@ -3,7 +3,7 @@
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part stranger.js` line, inside game.js's wrapper)
 // 🕯️ the hooded stranger: waits by the temple hall from the newcomer's 2nd day (after the egg cliffhanger) until you talk once
 const HOOD_NPC = { id: 'hood', of: 'hooded', g: 'm', lk: { hs: 'bald', skin: 'light' } };
-const HOOD = { x: 191.8, y: 66.8 };   // by the temple gate, where you walk in
+const HOOD = { x: 201.2, y: 79.6 };   // by the temple gate, where you walk in
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
 const hoodDay = () => new Date().toDateString();
 const hoodOn = () => !!me && !lsGet('lt_hoodMet') && (!!me.nb?.g2 || !!lsGet('lt_hoodDue') && lsGet('lt_hoodDue') !== hoodDay());
@@ -123,7 +123,7 @@ function drawCrowdFx(e, X, Y, t) {
     ctx.fillStyle = '#e8a33a'; ctx.fillRect(px + u * .14, py - u * .17 - z + peck, u * .04, u * .02); ctx.restore();
   } else if (e.fx === 'butterflies') {
     const A = AREA.temple;
-    for (let k = 0; k < 5; k++) { const cx = A.x + [17.5, 26.5, 3, 11, 38][k], cy = A.y + [12, 12, 14.5, 14.5, 19.5][k], x = cx + Math.sin(T * .7 + k * 3) * 1.2, y = cy - 1 + Math.sin(T * 1.1 + k) * .5, fl = Math.abs(Math.sin(T * 14 + k)) * u * .1;
+    for (let k = 0; k < 5; k++) { const cx = A.x + [11.4, 32.6, 3.2, 41.4, 38.4][k], cy = A.y + [17, 17, 17, 17, 28][k], x = cx + Math.sin(T * .7 + k * 3) * 1.2, y = cy - 1 + Math.sin(T * 1.1 + k) * .5, fl = Math.abs(Math.sin(T * 14 + k)) * u * .1;
       const px = x * u + X, py = y * u + Y; ctx.fillStyle = ['#ffd23a', '#ff8ec3', '#ffffff', '#8fd3ff', '#ffb347'][k];
       ctx.beginPath(); ctx.ellipse(px - fl * .6, py, fl, u * .07, -.4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(px + fl * .6, py, fl, u * .07, .4, 0, 7); ctx.fill(); }
   }

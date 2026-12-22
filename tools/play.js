@@ -67,6 +67,7 @@ const BENCH = secs => new Promise(done => {
     p.on('pageerror', e => errs.push(process.env.PW_STACK ? e.stack : e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     if (arg('eco') != null) await p.addInitScript(v => { try { localStorage.setItem('lt_eco', v); } catch { } }, String(arg('eco')));
     if (arg('lang') != null) await p.addInitScript(v => { try { localStorage.setItem('lt_lang', v); } catch { } }, String(arg('lang')));
+    if (arg('init')) await p.addInitScript(String(arg('init')));   // --init "code": runs before the page's own scripts (e.g. patch JSON.parse to dress up a server message)
     if (arg('cpu')) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +arg('cpu') }); }
     await p.goto(`http://localhost:${PORT}/${arg('phase') ? '?phase=' + arg('phase') : ''}`); await p.waitForTimeout(2000);
     if (await p.locator('#otherAcct').isVisible().catch(() => false)) await p.click('#otherAcct');

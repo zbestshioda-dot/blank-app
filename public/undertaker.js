@@ -12,7 +12,6 @@ const utNightNow = () => { const h = hourNow(); return h >= 18 || h < 5; };
 function utEnts(A, ents, vis) {
   if (A.id !== 'temple') return;
   for (const st of G.stations) if (st.type === 'cemst' && vis(st.cx, st.cy, 3)) ents.push([st.cy + .45, 14, { fx: 'ut', k: 'chedi', x: st.cx, y: st.cy }]);
-  const C = utCorner(); if (C) for (const y of [C[1] + 4.3, C[1] + 25.6]) for (const [a, b] of [[1.2, 7], [9, 14.8]]) if (vis(C[0] + 8, y, 9)) ents.push([y, 14, { fx: 'ut', k: 'fence', x0: C[0] + a, x1: C[0] + b, y }]);
   const u = utMe(); if (!u) return;
   u.ch.forEach(h => { if (h.done) return; const [x, y] = utAt(h); if (vis(x, y, 2)) ents.push([y + .2, 14, { fx: 'ut', k: 'chore', x, y, c: h.k }]); });
   u.f.forEach(f => { if (f.got) return; const [x, y] = utAt(f); if (vis(x, y, 2)) ents.push([y + .1, 14, { fx: 'ut', k: 'forage', x, y, id: f.id }]); });
@@ -21,23 +20,8 @@ function utEnts(A, ents, vis) {
 function drawUtEnt(e, X, Y, t) {
   const px = x => x * TS + X, py = y => y * TS + Y, T = TS;
   ctx.save();
-  if (e.k === 'chedi' && cemDraw('chedi', px(e.x), py(e.y + .5), T * 1.15)) { }
-  else if (e.k === 'chedi') {   // (until the picture loads) a little white ash chedi drawn by code
-    const x = px(e.x), y = py(e.y + .45);
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, T * .42, T * .12, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#e9e4da'; ctx.strokeStyle = '#6b6258'; ctx.lineWidth = 1.5;
-    ctx.fillRect(x - T * .38, y - T * .3, T * .76, T * .3); ctx.strokeRect(x - T * .38, y - T * .3, T * .76, T * .3);
-    ctx.fillStyle = '#f4f0e8'; ctx.beginPath(); ctx.moveTo(x - T * .28, y - T * .3); ctx.quadraticCurveTo(x - T * .3, y - T * .85, x, y - T * .95); ctx.quadraticCurveTo(x + T * .3, y - T * .85, x + T * .28, y - T * .3); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#d9a63a'; ctx.strokeStyle = '#7a5418'; ctx.beginPath(); ctx.moveTo(x - T * .07, y - T * .93); ctx.lineTo(x, y - T * 1.45); ctx.lineTo(x + T * .07, y - T * .93); ctx.closePath(); ctx.fill(); ctx.stroke();
-    for (const dx of [-.22, 0, .22]) { ctx.fillStyle = '#f08a1c'; ctx.beginPath(); ctx.arc(x + dx * T, y + T * .05, T * .075, 0, 7); ctx.fill(); ctx.fillStyle = '#ffc04a'; ctx.beginPath(); ctx.arc(x + dx * T, y + T * .04, T * .035, 0, 7); ctx.fill(); }
-  } else if (e.k === 'fence' && CEM('fence')) {   // the picket fence picture, repeated along the run
-    const im = CEM('fence'), w = T * 2, h = w * im.naturalHeight / im.naturalWidth, n = Math.max(1, Math.round((e.x1 - e.x0) / 2));
-    for (let i = 0; i < n; i++) { const x0 = px(e.x0) + (px(e.x1) - px(e.x0)) * i / n; ctx.drawImage(im, x0, py(e.y) - h, (px(e.x1) - px(e.x0)) / n, h); }
-  } else if (e.k === 'fence') {   // a low wooden picket fence
-    const y = py(e.y); ctx.fillStyle = '#9a6a3c'; ctx.strokeStyle = '#4e3218'; ctx.lineWidth = 1;
-    ctx.fillRect(px(e.x0), y - T * .32, px(e.x1) - px(e.x0), T * .07); ctx.fillRect(px(e.x0), y - T * .15, px(e.x1) - px(e.x0), T * .07);
-    for (let x = e.x0; x <= e.x1 + .01; x += .5) { ctx.fillRect(px(x) - T * .05, y - T * .45, T * .1, T * .45); ctx.strokeRect(px(x) - T * .05, y - T * .45, T * .1, T * .45); }
-  } else if (e.k === 'chore') {   // something to tidy: a bobbing icon over a soft ring
+  if (e.k === 'chedi') spr('wt_ash', e.x, e.y + .5, X, Y);
+  else if (e.k === 'chore') {   // something to tidy: a bobbing icon over a soft ring
     const x = px(e.x), y = py(e.y), b = Math.sin(t / 250) * T * .06;
     ctx.strokeStyle = 'rgba(255,214,120,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y + T * .2, T * .38, T * .13, 0, 0, 7); ctx.stroke();
     if (!cemDraw(CEM_CH[e.c], x, y + T * .3, T * (e.c === 'fence' ? 1.5 : .95))) { ctx.font = `${Math.round(T * .5)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(UT_CH[e.c]?.[0] || '❓', x, y - T * .15 + b); }

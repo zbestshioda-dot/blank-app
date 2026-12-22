@@ -331,7 +331,7 @@ const gFree = o => { if (o.close) o.close(); else o.width = o.height = 0; };
 function clearGroundCache() {
   for (const image of gCache.values()) gFree(image);
   gCache.clear();
-  gLast.clear();
+  gLast.clear(); SOFT.clear();
 }
 function trimGroundCache() {
   if (gCache.size <= Math.max(IOS ? 24 : 28, gNeed)) return;
@@ -342,19 +342,20 @@ function trimGroundCache() {
 }
 function groundChunk(A, cx, cy) {
   const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
-  if (c) { gCache.delete(key); gCache.set(key, c); return c; }
+  if (c && !(gBuilt < 1 && SOFT.get(key)?.every(n => bldImg(n)))) { gCache.delete(key); gCache.set(key, c); return c; }
   const old = gLast.get(cell), oc = old && gCache.get(old);
   if (oc && (gBuilt >= 1 || performance.now() - gRebakeT < 150)) return oc;   // the sun moved: keep the last piece a moment, one is redrawn per frame (phones hitched redrawing two)
   gBuilt++; if (oc) gRebakeT = performance.now();
   const GD = DPR_LOW ? Math.min(DPR, 1) : DPR;   // 🐢 slow phone: the ground is baked at 1x (characters keep the full-sharp screen)
   c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * GD);
-  const g = c.getContext('2d'); g.setTransform(GD, 0, 0, GD, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  const g = c.getContext('2d'); g.setTransform(GD, 0, 0, GD, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; SOFTN.clear();
   const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
   ctx = g;
   try {
     if (A.kind !== 'room' && (tx0 < A.x || ty0 < A.y || tx0 + GCH > A.x + A.w || ty0 + GCH > A.y + A.h))   // past the map's edge: the edge's land carries on (its sea stays live, drawn under the piece)
       for (let ty = ty0; ty < ty0 + GCH; ty++) for (let tx = tx0; tx < tx0 + GCH; tx++) {
-        if (tx >= A.x && tx < A.x + A.w && ty >= A.y && ty < A.y + A.h) continue;
+        if (tx >= A.x && tx < A.x + A.w && ty >= A.y && (ty < A.y + A.h || A.gateS)) continue;
+        if (WOOD[A.id]) { tex(A.toxic ? 'tx_g1' : 'g_grass', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS); continue; }   // (woods stand on it)
         let ch = G.map.tiles[clamp(ty, A.y, A.y + A.h - 1)][clamp(tx, A.x, A.x + A.w - 1)] === 'w' ? 'w' : G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
         if (ch === 's' && A.id !== 'town') ch = '.';   // (only the town has a beach at its edge)
         if (ch !== 'w' && !(ch !== 's' && A.kind === 'map' && !A.yard && !A.gyard && tex('g_cliff', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS))) drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);   // 🪨 past the map's edge: rock cliffs (12 Dec)
@@ -362,13 +363,16 @@ function groundChunk(A, cx, cy) {
     let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
     if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' && !(ch === 'p' && projWalk(tx, ty)) || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
+    if (A.gateS) for (const f of [drawTile, drawEdges]) for (let ty = Math.max(ty0, A.y + A.h); ty < ty0 + GCH; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const sy = A.y + A.h - 2 + (ty - A.y) % 2, px = (tx - tx0) * TS, py = (ty - ty0) * TS; f === drawTile ? f(G.map.tiles[sy][tx], tx, sy, px, py, 0) : f(tx, sy, px, py); }   // a map you enter from the south: its road and lawn carry on past the gate
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) groundDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
     for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
+    if (A.kind !== 'room') fallen(A, tx0, ty0);
     if (A.kind !== 'room') for (let ty = Math.max(ty0, A.y) - 1; ty <= ty1; ty++) for (let tx = Math.max(tx0, A.x) - 1; tx <= tx1; tx++) bigDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);   // 🪵 (ground.js) one square past the piece: an item cut by its edge carries on
+    woods(A, tx0, ty0);
   } finally { ctx = mainCtx; }   // no curved blending round ponds, beaches and paths (user-set 17 Dec): sandPass/coastPass in ground.js stay unused
   if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
   if (oc) { gCache.delete(old); gFree(oc); }
-  gLast.set(cell, key);
+  gLast.set(cell, key); if (SOFTN.size) SOFT.set(key, [...SOFTN]); else SOFT.delete(key);
   gCache.set(key, c); trimGroundCache();
   // ⚡ hand the finished piece to the GPU once (ImageBitmap): a phone kept many canvases in slow memory and re-sent them every frame (ground 19 ms, 13 Dec)
   if (window.createImageBitmap) createImageBitmap(c).then(b => { if (gCache.get(key) === c) { gCache.set(key, b); c.width = c.height = 0; } else b.close(); }).catch(() => { });
@@ -394,7 +398,7 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
     b.setTransform(z, 0, -k * z, -d * z, ((cx - tx0) * TS * DPR + M) / F, ((by - ty0) * TS * DPR + M) / F);
     const sa = silOf(s); if (sa) b.drawImage(sa, -w / 2, -hh, w, hh); n++;
   };
-  for (const e of G.map.buildings) one(e.sprite, e.x + e.w / 2, e.y + e.h + .02, e.sc);
+  for (const e of G.map.buildings) one(homeSprite(e), e.x + e.w / 2, e.y + e.h + .02, e.sc);
   for (const p of G.props) if (!p.z && !p.until && !p.open && !p.rg && !GROUND_PROP.test(p.s)) one(p.s, p.x, p.y, p.sc);   // props that come and go keep no shadow
   for (const tr of G.trees) one(tr[2], tr[0] + .5, tr[1] + 1.05);
   if (!n) return;
@@ -405,13 +409,11 @@ let TXA;   // the toxic forest's rect (found once)
 // (in town the server knows it: G.map.und, the ground of server/townplan.js under everything; elsewhere it is guessed from the neighbours)
 function groundCh(ch, tx, ty) {
   const u = 'ogBT.'.includes(ch) && G.map.und?.[ty]?.[tx]; if (u && u !== ' ') return u;
-  if (ch === 'o') { const A = gArea(tx, ty); if (A?.id === 'temple' && tx > A.x && ty > A.y) { const l = tileAt(tx - 1, ty); let y = ty; while (y > A.y + 1 && tileAt(tx, y) === 'o') y--; ch = l !== 'o' && l === tileAt(tx + 1, ty) ? l : tileAt(tx, y) === 'o' ? '.' : tileAt(tx, y); } }   // 🛕 under the temple's buildings: the ground behind them (a strip of lawn showed over the hall's roof)
   if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n[0] === c && n[1] === c || n[2] === c && n[3] === c) || (n.some(c => ',kcp'.includes(c)) && (() => { const g = n.filter(c => 'ms.f'.includes(c)), k = c => g.filter(x => x === c).length; return g.sort((x, y) => k(y) - k(x))[0]; })()) || [...',kcp'].find(c => n.includes(c)) || (n.filter(c => c === '.').length >= 2 ? '.' : under(tx, ty)); }   // (a lamp on the grass by a road: grass, not a road square) a post inside a pavement keeps it (not the road beside it); a post at its edge stands on the ground (no stone square under temple lamps)
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
   if (ch === 'p' && projWalk(tx, ty)) ch = 'w';   // 🌉 under the Soi 13 bridge: water (the bridge art is the deck)
-  if (ch === 's' || ch === 'c') { const A = gArea(tx, ty); if (A?.id === 'housing' && ch === 's') return '.'; if (A?.id === 'temple') return ch === 'c' || wetBy(tx, ty) ? 'k' : tx < A.x + 13 && ty > A.y + 18 ? 'm' : ','; }   // 🛕 the temple: slab courtyard, brick walks, a paved rim round the pond, bare earth by the old wooden house (22 Dec: the new beach sand made it a beach) · 🏘️ the village has no beach either
   if (ch === 's' && pondRim(tx, ty)) ch = '.';
   if (ch === 'c' && lakeWalk(tx, ty)) ch = '.';   // 🌊 the stone walk round the lake / ponds: lawn now (user 20 Dec)   // 🌊 thin sand ring round a pond: lawn, the grassy bank (edges.webp) hangs over the water (user 20 Dec)
   return ch;
@@ -591,29 +593,29 @@ function houseInfo(b) {
   if (!owner) return { label: '🌱 ที่ว่าง' };
   return { label: `🏠 บ้าน${owner}`, stars: cf, mine };
 }
-// village homes take the look their owner picked; an empty plot is just a lawn with a little sign
+// village homes take the look of their level; an empty plot is roped-off ground with a little sign
 function homeSprite(b) {
   const i = b.house ?? b.yhouse; if (i === undefined) return b.sprite;
-  const h = wd?.houses?.[i]; if (!h || !h[0]) return b.house !== undefined ? '' : b.sprite;
+  const h = wd?.houses?.[i]; if (!h || !h[0]) return b.house !== undefined ? 'v_plot' : b.sprite;
   return G.homeLv?.[(h[11] || 1) - 1]?.spr || b.sprite;
 }
 function drawBuildingSprite(b, X, Y) {
-  const sp = homeSprite(b);
-  if (!sp) {
-    const x0 = b.x * TS + X, y0 = b.y * TS + Y;
-    ctx.fillStyle = '#6fae5e'; ctx.fillRect(x0, y0, b.w * TS, b.h * TS); ctx.strokeStyle = '#c9a26a'; ctx.lineWidth = Math.max(2, TS * .08); ctx.setLineDash([TS * .25, TS * .18]); ctx.strokeRect(x0 + 2, y0 + 2, b.w * TS - 4, b.h * TS - 4); ctx.setLineDash([]);
-    ctx.font = `${Math.round(TS * .7)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🌱', x0 + b.w * TS / 2, y0 + b.h * TS / 2);
-    return;
-  }
+  drawHome(b, X, Y);
+  if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) spr('o_mailbox', b.x + b.w / 2 + 2.9, b.y + b.h + .3, X, Y);   // 📮 a letterbox where somebody lives
+}
+function drawHome(b, X, Y) {
+  const sp = homeSprite(b), plot = sp === 'v_plot';
   const s = atlas && atlasImg && atlas.sprites[sp], cx = (b.x + b.w / 2) * TS + X, by = (b.y + b.h + .02) * TS + Y;
-  if (s && !drawArea?.kind?.startsWith?.('room')) softShadow(cx, by - TS * .1, b.w * TS * .56, TS * .45, .3);   // the building's foot on the ground
+  if (s && !plot && !drawArea?.kind?.startsWith?.('room')) softShadow(cx, by - TS * .1, b.w * TS * .56, TS * .45, .3);   // the building's foot on the ground
   const k = b.sc && sp === b.sprite ? b.sc : 1;   // 📏 the new pictures grown to the characters' size (server/data.js BSC)
+  if (plot && spr(sp, b.x + b.w / 2, b.y + b.h, X, Y)) return ctx.save(), ctx.font = `bold ${Math.round(TS * .32)}px sans-serif`, ctx.textAlign = 'center', ctx.textBaseline = 'middle', ctx.fillStyle = '#4a2a12', ctx.fillText('ที่ว่าง', cx, by - TS * 3), ctx.restore();   // written on its board
   if (s && !FX_LOW && spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y, k)) { const w = s[2] / atlas.tile * TS * k, h = s[3] / atlas.tile * TS * k; bldShade(s, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h)); return; }
   if (!spr(sp, b.x + b.w / 2, b.y + b.h + .02, X, Y, k)) { ctx.fillStyle = '#8a7a6a'; ctx.fillRect(b.x * TS + X, b.y * TS + Y, b.w * TS, b.h * TS); }
 }
 function drawBuildingSign(b, X, Y) {
-  const sn = homeSprite(b) || b.sprite, s = atlas?.sprites[sn]; const hTiles = s ? s[3] / atlas.tile * (b.sc && sn === b.sprite ? b.sc : 1) : b.h;
+  const sn = homeSprite(b), s = atlas?.sprites[sn]; const hTiles = s ? s[3] / atlas.tile * (b.sc && sn === b.sprite ? b.sc : 1) : b.h;
   const cx = (b.x + b.w / 2) * TS + X, top = (b.y + b.h - hTiles) * TS + Y;
+  if (sn === 'v_plot') return;
   if (b.house !== undefined) {
     const h = houseInfo(b);
     sign(h.label + (h.stars ? ` ⭐${h.stars}` : ''), cx, top - TS * .1, { size: TS * .26, bg: h.mine ? 'rgba(255,201,77,.95)' : h.forSale ? 'rgba(40,120,70,.95)' : undefined, color: h.mine ? '#2F2119' : undefined, hang: !h.mine && !h.forSale });

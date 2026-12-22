@@ -86,9 +86,9 @@ def write(n, suf, o, at, old, box):
     for x0, y0, x1, y1 in [box] + [(x // 2 * 2, y // 2 * 2, even(x + w), even(y + h)) for x, y, w, h in old]: half.paste(im.crop((x0, y0, x1, y1)).resize(((x1 - x0) // 2, (y1 - y0) // 2), Image.LANCZOS), (x0 // 2, y0 // 2))
     im.save(os.path.join(A, n + '.webp'), 'WEBP', quality=90, alpha_quality=90, method=6); half.save(os.path.join(A, n + '_half.webp'), 'WEBP', **W)   # 90: every save costs the whole sheet a little
 
-def world(look=None):
+def world(look=None, sets=(ranch, town, beach, park, play, temple_farm, ball_house), X0=X0, Y0=Y0):   # (tools/cut_town5.py packs its own sets with this)
     o = {}
-    for f in (ranch, town, beach, park, play, temple_farm, ball_house): o.update(f())
+    for f in sets: o.update(f())
     at, x, y, rh = {}, 0, 0, 0   # shelf pack on even pixels: the half atlas for phones lines up
     for n, p in sorted(o.items(), key=lambda q: (-q[1].height, q[0])):
         if x + p.width > MAXW: x, y, rh = 0, y + even(rh) + 2, 0

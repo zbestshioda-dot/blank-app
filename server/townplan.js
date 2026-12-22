@@ -6,6 +6,7 @@
 // Size rule: a person is ~1.55 tiles tall, so a shop door is ~1.35 (public places a little taller); the picture's size follows from that.
 // Players' gang HQs (server/ghq.js) stand on free ground: the two known ones have their own lots here (GHQ_LOTS).
 
+const { kit, each, inR, SOLID_CH } = require('./plankit');
 // id: [centre x, first walkable row in front of it, scale of the picture]
 const LOTS = {
   // north: school and the town's offices, one row from the housing gate
@@ -30,16 +31,11 @@ const GHQ_LOTS = [[66, 43], [92, 110]];   // top-left tile of the 6 x 3 base
 const WAT = { cx: 59.7, front: 71, w: 14.8 };   // 🛕 the temple front (public/assets/watgate.webp): centre, first walkable row, width in tiles
 const CARS = { fire: 1, garage: 1, gas: 1, dealer: 1, warehouse: 1 };   // a driveway across the pavement, down to the road
 
-const TW = 110, TH = 125, SOLID_CH = 'ogBT';
-// returns the ground of the whole town, row by row, as it lies under everything that stands on it (posts, trees, buildings, gang HQs).
-// The client draws that under solid squares (groundCh in public/maptiles.js): it used to guess from the neighbours, which bit notches out of every edge.
-function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH }) {
-  const UND = Array.from({ length: TH }, (_, y) => Array.from({ length: TW }, (_, x) => { const c = get(x, y); return SOLID_CH.includes(c) ? (x > 96 ? 's' : '.') : c; }));
-  const set = (x, y, c) => { if (!SOLID_CH.includes(c) && UND[y]?.[x] !== undefined) UND[y][x] = c; put(x, y, c); };
-  const st = id => STATIONS.find(s => s.id === id), go = (id, x, y, more) => { const s = st(id); if (s) Object.assign(s, { x, y }, more); };
-  const each = (x0, y0, x1, y1, f) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) f(x, y); };
-  const lay = (x0, y0, x1, y1, c) => each(x0, y0, x1, y1, (x, y) => set(x, y, c));
-  const inR = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+const TW = 110, TH = 125;
+// returns the ground of the whole town, row by row, as it lies under everything that stands on it (server/plankit.js)
+function apply(ctx) {
+  const { get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH } = ctx, K = kit(ctx, [0, 0, TW - 1, TH - 1], x => x > 96 ? 's' : '.');
+  const { und: UND, set, st, go, lay, pool, P, row, col, fence } = K;
   const ZONES = [[1, 1, 96, 92], [83, 92, 96, 123]];   // what is re-laid: the town north of the park, and the strip by the sea
   const KEEP = [[RANCH.x0, RANCH.y0, RANCH.x1, RANCH.y1 + 1]];
   each(RANCH.x0, RANCH.y0, RANCH.x1, RANCH.y1, (x, y) => { if (get(x, y) === 'o' && !(y === RANCH.y1 && inR([RANCH.gate[0], y, RANCH.gate[1], y], x, y))) set(x, y, 'g'); });   // solid grass under its fence (the gate stays 'o': index.js opens and shuts it)
@@ -70,8 +66,6 @@ function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, G
   // the boulevard from the housing gate down to the square; the square: bricks, a pale stone edge, a ring round the fountain
   lay(48, 1, 51, 23, 'k'); lay(48, 14, 51, 15, '='); lay(42, 24, 57, 37, ','); lay(43, 25, 56, 36, 'k'); lay(48, 24, 51, 24, 'k');
   lay(53, 27, 56, 27, 'o');   // the statues of the 3 richest stand here, behind the north-east bench (public/statues.js)
-  // a pond: its upper corners stepped back a square (the bank rounds them), the lower ones square (bankDraw in public/ground.js rounds them)
-  const pool = (x0, y0, x1, y1, r) => each(x0, y0, x1, y1, (x, y) => { const dx = Math.max(x0 + r - x - .5, x + .5 - (x1 + 1 - r), 0), dy = Math.max(y0 + r - y - .5, 0); if (dx * dx + dy * dy <= r * r) set(x, y, 'w'); });
   // the lake: a promenade all round it, a lawn bank down to the water, two fishing piers · the south walk runs on to the flower shop
   lay(15, 64, 16, 75, ','); lay(46, 64, 46, 75, ','); lay(4, 76, 47, 77, ','); pool(18, 65, 44, 74, 3);
   lay(25, 64, 26, 67, 'p'); lay(36, 64, 37, 67, 'p');
@@ -127,15 +121,6 @@ function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, G
   for (const p of PROPS) if (/^(i_gift|w_sleigh)/.test(p.s) && p.until) { p.x = +(p.x - 5.6).toFixed(2); p.y = +(p.y - 12.3).toFixed(2); }
 
   // ---------------------------------------------------------------- 5 decorations: evenly spaced, one kind of tree a street, nothing in a walkway
-  // w = how many tiles it blocks (0: walk through). Solid grass is 'g', solid paving 'o' (the ground around it is drawn under both).
-  const P = (s, x, y, o = {}) => {
-    const { w = /^(tree|palm|bush|o_lamp|o_lantern|o_bin|trafficlight|o_noticeboard|o_phonebooth|postbox)/.test(s) ? 1 : Math.round(SPR(s).w * (o.sc || 1)), ...m } = o;
-    PROPS.push({ s, x, y, ...m });
-    for (let i = 0, x0 = Math.round(x - w / 2), yy = Math.floor(y - .5); i < w; i++) { const xx = w === 1 ? Math.floor(x) : x0 + i, c = get(xx, yy); if (c === '.') set(xx, yy, 'g'); else if (',kcsp'.includes(c)) set(xx, yy, 'o'); }
-  };
-  const row = (s, xs, y, sc) => { for (const x of xs) P(s, x, y, sc ? { sc } : {}); }, col = (s, x, ys, sc) => { for (const y of ys) P(s, x, y, sc ? { sc } : {}); };
-  const fence = (s, x0, x1, y) => { const w = SPR(s).w, n = Math.ceil((x1 - x0) / w - .01); for (let i = 0; i < n; i++) P(s, +(x0 + w / 2 + (n > 1 ? i * (x1 - x0 - w) / (n - 1) : 0)).toFixed(2), y); };
-
   // the wall and the gate to the housing estate
   fence('wall_stone', 1, 48, 2.95); fence('wall_stone', 52, 93, 2.95); P('gate_wood_l', 48.13, 2.95, { w: 0 }); P('gate_wood_r', 51.87, 2.95, { w: 0 });
   // north street: blossom trees and iron lamps along the south verge · main street: round shade trees
@@ -204,13 +189,15 @@ function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, G
   for (const [s, x, y] of [['d_swan', 28.6, 67.5], ['d_rowboat', 34.4, 67.2], ['d_rowboat', 83.4, 52.8], ['d_longtail', 105.1, 64.5], ['d_shells', 100.7, 15.3], ['d_shells', 99.9, 69.2], ['d_shells', 100.6, 92.6]]) P(s, x, y, { w: 0 });
   row('d_ringpost', [24.3, 38.7], 64.7); P('d_ringpost', 100.9, 63.3, { w: 1 });
   // by the sea: the lighthouse at the pier's end, the lifeguard's tower, a sand castle, driftwood · the condo: a tree in a stone ring either side of its path, a clipped hedge round the benches
+  // far out on the sea: an islet, a sailing boat, a squid boat, a raft house, rocks and buoys
+  for (const [s, x, y] of [['s_rocks', 105.8, 10.6], ['s_island', 108.6, 28], ['s_buoy', 104.9, 43], ['s_sail', 108.2, 51], ['s_boat', 107.6, 78.4], ['s_rocks', 105.6, 90.4], ['s_raft', 107.8, 102], ['s_buoy', 105, 113]]) P(s, x, y, { w: 0 });
   P('d_lighthouse', 107.6, 61.9, { w: 3 }); lay(106, 60, 108, 60, 'o'); P('d_guard', 99.8, 49.6); P('d_sandcastle', 100, 33.3); P('d_driftwood', 100, 79.7); P('d_driftwood', 100.1, 111.4);
   row('d_planter', [86.2, 92.8], 106.7); col('d_hedge_v', 88.4, [109, 110.95, 112.9, 114.85]); row('d_hedge_h', [84.2, 86.4], 115.9);
   // the playground: sand between the ball house and the pitch, a row of pines behind it
   { const b = BUILDINGS.find(q => q.id === 'playland'); lay(44, 117, 50, 121, '.'); lay(45, 118, 49, 121, 'B'); Object.assign(b, { x: 45, y: 118, w: 5, h: 4 }); }   // (its new picture is 5 tiles wide, not 7)
   for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][1] === 121 && TREES[i][0] > 51 && TREES[i][0] < 82) TREES.splice(i, 1);
   lay(56, 117, 76, 120, 's'); for (const [s, x, y] of [['d_sandbox', 53.7, 119.6], ['d_slide', 58, 119.8], ['d_swing', 62.5, 119.7], ['d_dome', 67, 119.8], ['d_seesaw', 71.1, 119.6], ['d_springer', 73.9, 119.3], ['d_springer', 75.4, 119.3]]) P(s, x, y);
-  return UND.map(r => r.join(''));
+  return K.rows();
 }
 
 module.exports = { apply, LOTS, GHQ_LOTS, WAT };

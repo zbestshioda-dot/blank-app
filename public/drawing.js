@@ -103,16 +103,18 @@ function draw(t) {
   const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
-  for (const p of G.props) if (vis(p.x, p.y, TALL[p.s] || 4) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p)) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
+  for (const p of G.props) if (vis(p.x, p.y, tallOf(p.s)) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p)) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
   if (PROJ?.done?.length && PART.m && (A?.id === 'town')) for (const d of PROJ.done) { const L = G.projPlace?.[d.id]; if (!L || !vis(L.cx, L.by - 3, 10) || !projArt(d.id)) continue;   // 🏗️ what the town built
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
-  if (A?.id === 'town') {
+  if (A?.id === 'town' || A?.id === 'housing') {
     window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=4' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=4' }) };
     eerBus(ents, vis);   // 🌙 eerie.js: Friday the 13th, 03:17
     for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 6)) ents.push([s.y - .1, 41, { draw(X, Y) {
       const im = window._trImg[s.kind === 'win' ? 'win' : 'bus'];
-      if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 4.2 : 3.8), h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, s.x * TS + X - w / 2, s.y * TS + Y - h + TS * .22, w, h); }
+      if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 4.2 : 3.8), h = w * im.naturalHeight / im.naturalWidth; const x = s.x * TS + X - w / 2, y = s.y * TS + Y - h + TS * .22, [t, a, b, f] = s.kind === 'win' ? ['วินมอไซค์', .41, .258, .27] : ['ป้ายรถเมล์', .443, .115, .27];
+        ctx.drawImage(im, x, y, w, h); const ft = k => ctx.font = `700 ${(TS * f * k).toFixed(1)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ft(1); ft(Math.min(1, w * (s.kind === 'win' ? .25 : .3) / ctx.measureText(t).width));   // (shrunk to fit its board)
+         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#7a2f22'; ctx.fillText(t, x + w * a, y + h * b); }
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y + .3, 41, { draw(X, Y) { drawStall(st, X, Y); } }]);
   }
@@ -131,9 +133,9 @@ function draw(t) {
   if (A?.id === 'temple' && G.fair?.on) fairEnts(ents, vis);
   if (A?.id === 'temple') utEnts(A, ents, vis);
   if (A?.id === 'town') { const c = STN('ride_carousel'); if (c && vis(c.cx, rideBottom(c), 12) && RIDE_IMG()) ents.push([rideBottom(c) + .5, 9, c]); }   // the carousel roof goes over its riders
-  if (A?.id === 'temple') { for (const st of G.stations) if (st.type === 'wat' && vis(st.cx, st.cy + st.h / 2, 12)) ents.push([st.k === 'sala' ? st.cy - st.h / 2 + .3 : st.cy + st.h / 2, 11, st]); ents.push([A.y + 1, 12, 'top'], [A.y + A.h, 12, 'bot']);
+  if (A?.id === 'temple') { for (const st of G.stations) if (st.type === 'wat' && vis(st.cx, st.cy + st.h / 2, 12)) ents.push([st.k === 'sala' ? st.cy - st.h / 2 + .3 : st.cy + st.h / 2, 11, st]);
     { const t0 = performance.now(); watMonks(A, Math.min(.1, (t0 - (window.__watT || t0)) / 1000)); window.__watT = t0; for (const n of WATM) if (vis(n.rx, n.ry, 3)) ents.push([n.ry + .3, 4, n]); }
-    ents.push([-1e8, 14, { fx: 'koi' }], [-1e8, 14, { fx: 'lotus' }], [A.y + 12.75, 14, { fx: 'incense', x: A.x + 22, y: A.y + 12.7 }], [A.y + 14, 14, { fx: 'leaves' }]); }
+    ents.push([-1e8, 14, { fx: 'koi' }], [-1e8, 14, { fx: 'lotus' }], [A.y + 12.85, 14, { fx: 'incense', x: A.x + 22, y: A.y + 12.8 }], [A.y + 14, 14, { fx: 'leaves' }]); }
   { const F = A?.id === 'town' && STN('gate_temple')?.facade; if (F && vis(F.cx, F.by - 6, 16)) ents.push([F.by, 13, F]); }   // 🛕 the temple front
   { const g = G.parkArch; if (A?.id === 'town' && g && vis(g.x, g.y, 8)) ents.push([g.y + .8, 10, { x: g.x, y: g.y, id: 'gate_park' }]); }
   if (A?.id === 'town' && G.ranch && vis((G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2, 20)) for (const q of ranchAnimals(Date.now() + clockOff)) ents.push([q.y, 40, q]);   // the amusement park's arch over the walk from the avenue
@@ -185,7 +187,7 @@ function draw(t) {
     else if (k === 1 && e.s === 'trafficlight') drawTL(e, X, Y);
     else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
     else if (k === 1 && BOATS[e.s]) drawBoat(e, X, Y, t);
-    else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0), X, Y, e.sc || 1);if (e.txt) { const ls = e.txt.split('|'), f = ls.length > 2 ? .21 : .26; ctx.save(); ctx.font = `bold ${Math.round(TS * f)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
+    else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0) + (BOB.has(e.s) ? Math.sin(t / 900 + e.x * 3) * .045 : 0), X, Y, e.sc || 1);if (e.txt) { const ls = e.txt.split('|'), f = ls.length > 2 ? .21 : .26; ctx.save(); ctx.font = `bold ${Math.round(TS * f)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       ls.forEach((l, i) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * f * 1.24) * TS + Y)); ctx.restore(); } if (e.s === 'd_clock') clockHands(e, X, Y); }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
     else if (k === 2 && stillTrees) spr(e[2], e[0] + .5, e[1] + 1.05, X, Y);
     else if (k === 2) { const tr = e, gu = wind, sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
@@ -202,7 +204,6 @@ function draw(t) {
     else if (k === 9) { const b2 = rideBottom(e), H0 = rH('car_base', RG.car.w); rdraw('car_roof', e.cx * TS + X, (b2 - H0 + .8) * TS + Y, RG.car.roofW, .5, .93, false, Math.sin(t / 900) * .012); }
     else if (k === 10) drawParkGate(e.x, e.y, X, Y);
     else if (k === 11) drawWat(e, X, Y, t);
-    else if (k === 12) drawWatWall(e, X, Y);
     else if (k === 31) drawProj(e, X, Y, t);
     else if (k === 77) drawTox(e, X, Y, t);
     else if (k === 13) drawWatTownGate(e, X, Y);

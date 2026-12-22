@@ -93,17 +93,3 @@ function drawWat(s, X, Y, t) {
   }
   ctx.restore();
 }
-// the white temple wall with a red cap and gold-tipped posts; a little Thai arch where the gate is
-function drawWatWall(side, X, Y) {
-  const T = AREA.temple; if (!T) return; const u = TS;
-  const seg = (x0, y0, x1, y1) => { const a = [x0 * u + X, y0 * u + Y], b = [x1 * u + X, y1 * u + Y];
-    if (y0 === y1) { ctx.fillStyle = WAT.white; ctx.fillRect(a[0], a[1] - u * .9, b[0] - a[0], u * 1.1); ctx.fillStyle = WAT.red; ctx.fillRect(a[0], a[1] - u * 1.05, b[0] - a[0], u * .22); ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(a[0], a[1] + u * .05, b[0] - a[0], u * .15);
-      for (let x = x0; x <= x1; x += 4) { const px = x * u + X; ctx.fillStyle = WAT.white; ctx.fillRect(px - u * .2, a[1] - u * 1.3, u * .4, u * 1.5); ctx.fillStyle = WAT.gold; ctx.beginPath(); ctx.arc(px, a[1] - u * 1.35, u * .14, 0, 7); ctx.fill(); } }
-    else { ctx.fillStyle = WAT.white; ctx.fillRect(a[0] - u * .2, a[1] - u * .9, u * .55, b[1] - a[1] + u * .9); ctx.fillStyle = WAT.red; ctx.fillRect(a[0] - u * .25, a[1] - u * .9, u * .65, b[1] - a[1]); ctx.fillStyle = WAT.white; ctx.fillRect(a[0] - u * .15, a[1] - u * .7, u * .45, b[1] - a[1]); } };
-  const L = T.x + .3, R = T.x + T.w - .7, top = T.y + .9, bot = T.y + T.h - .1;
-  if (side === 'top') { seg(T.x, top, T.x + T.w, top); seg(L, top, L, T.y + 16); seg(L, T.y + 18, L, bot); seg(R, top, R, bot);
-    const gx = (T.x + .5) * u + X, gy = (T.y + 18) * u + Y;                 // the arch over the gate
-    for (const dy of [-2.1, .1]) { ctx.fillStyle = WAT.white; ctx.fillRect(gx - u * .3, gy + dy * u - u * 1.8, u * .6, u * 1.9); }
-    poly([[gx - u * .7, gy - u * 3.8], [gx, gy - u * 5.4], [gx + u * .7, gy - u * 3.8]], WAT.red, WAT.gold, 2);
-  } else seg(T.x, bot, T.x + T.w, bot);
-}

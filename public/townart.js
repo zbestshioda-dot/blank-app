@@ -1,7 +1,8 @@
 'use strict';
 // 🏘️ small living things of the town (part of game.js, see server/static.js): the market stalls players open, the boats at the piers, the street clock
-const TALL = { d_lighthouse: 7, d_flagpole: 6, d_windpump: 6, d_bamboo: 5 };   // tall things: drawn while their foot is still this many tiles below the screen
+const TALL = {}, tallOf = s => TALL[s] || (atlas ? TALL[s] = Math.max(4, Math.ceil((atlas.sprites[s]?.[3] || 0) / atlas.tile) + 1) : 4);   // a thing is drawn while its foot is still this many tiles below the screen: as many as it is tall
 // 🏮 a stall: assets/stalls.webp (tools/cut_town4.py), one frame a theme, 3 tiles wide. The seller stands behind the counter, its name is on the board
+const BOB = new Set(['s_sail', 's_boat', 's_buoy', 'd_swan', 'd_rowboat', 'd_longtail']);   // afloat: they rise and fall a little
 let STALL_IMG = null; const STALL_TH = ['classic', 'gold', 'sakura', 'neon'];
 function drawStall(st, X, Y) {
   if (!STALL_IMG) { STALL_IMG = new Image(); STALL_IMG.src = 'assets/stalls.webp?v=1'; }

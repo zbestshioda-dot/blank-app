@@ -16,15 +16,15 @@ function monkFrame(name) {   // the monk's own walk frames (same cell and feet p
   c = document.createElement('canvas'); c.width = 126; c.height = CH_ATLAS.h; c.getContext('2d').drawImage(MONK_IMG, i * 126, 0, 126, 96, 0, CH_ATLAS.h - 96, 126, 96);   // (old 96-high frame, feet at the bottom of the taller cell)
   return monkFr[name] = c;
 }
-const WAT_SPR = { bot: [7.6, .15], chedi: [5.2, .3], sala: [11.6, 1.1], shop: [5.6, .3], bell: [3.3, .3] };   // 🛕 chedi / shop / bell: the new front-view art (chedi2 …)   // drawn width (tiles), bottom below the footprint
+const WAT_SPR = { bot: [10.4, .15], chedi: [5.6, .3], sala: [11.6, 1.1], shop: [5.6, .3], bell: [3.3, .3] };   // 🛕 chedi / shop / bell: the new front-view art (chedi2 …)   // drawn width (tiles), bottom below the footprint
 // life in the temple: monks walking their rounds, lotus on the pond, incense smoke before the hall, bodhi leaves drifting down
 const WATM = [];
 function watMonks(A, dt) {
   if (!WATM.length) {
     const X = A.x, Y = A.y, mk = (i, name, path) => ({ id: 'watm' + i, staff: 1, career: 'monk', c: 'monk', of: 'monk', g: 'm', lk: {}, name, short: name, x: path[0][0], y: path[0][1], rx: path[0][0], ry: path[0][1], f: 6, dz: [], path, i: 1, wait: 0 });
-    WATM.push(mk(1, 'พระมหาสมชาย', [[X + 15.5, Y + 18.5], [X + 27.5, Y + 18.5], [X + 27.5, Y + 28.5], [X + 15.5, Y + 28.5]]),
-      mk(2, 'พระใบฎีกาเอก', [[X + 6, Y + 16.9], [X + 21, Y + 16.9], [X + 21, Y + 14.2], [X + 30.6, Y + 14.2], [X + 30.6, Y + 10.6], [X + 30.6, Y + 16.9], [X + 9, Y + 16.9], [X + 9, Y + 19.4], [X + 9, Y + 16.9]]),
-      mk(3, 'สามเณรน้อย', [[X + 5, Y + 13], [X + 10, Y + 13], [X + 10, Y + 15], [X + 4, Y + 15]]));
+    WATM.push(mk(1, 'พระมหาสมชาย', [[X + 16, Y + 16.4], [X + 28, Y + 16.4], [X + 28, Y + 26], [X + 16, Y + 26]]),
+      mk(2, 'พระใบฎีกาเอก', [[X + 5, Y + 13.3], [X + 12, Y + 13], [X + 15.5, Y + 14.8], [X + 28.5, Y + 14.8], [X + 32, Y + 13], [X + 39, Y + 13.6], [X + 32, Y + 13], [X + 28.5, Y + 14.8], [X + 15.5, Y + 14.8], [X + 12, Y + 13]]),
+      mk(3, 'สามเณรน้อย', [[X + 3.6, Y + 9.4], [X + 3.6, Y + 13.4], [X + 10.4, Y + 13.4], [X + 10.4, Y + 9.4], [X + 10.4, Y + 13.4], [X + 3.6, Y + 13.4]]));
   }
   for (const m of WATM) {
     if (m.wait > 0) m.wait -= dt;
@@ -39,7 +39,7 @@ function drawWatFx(e, X, Y, t) {
   // Allow a full tile for rotated sprites and flowers. Smoke rises up to four tiles.
   const outside = (x, y, rise = u) => x < -u || x > VW + u || y < -u || y > VH + rise;
   if (e.fx === 'koi') {            // koi gliding round under the surface
-    for (let i = 0; i < 5; i++) { const a = T * (.25 + i * .04) + i * 1.3, x = A.x + 21.5 + Math.cos(a) * (2.6 + i * .3), y = A.y + 23.5 + Math.sin(a) * (1.8 + (i % 2) * .6), dir = a + Math.PI / 2;
+    for (let i = 0; i < 5; i++) { const a = T * (.25 + i * .04) + i * 1.3, x = A.x + 22 + Math.cos(a) * (3 + i * .3), y = A.y + 21.6 + Math.sin(a) * (1.8 + (i % 2) * .6), dir = a + Math.PI / 2;
       if (outside(x * u + X, y * u + Y)) continue;
       ctx.save(); ctx.translate(x * u + X, y * u + Y); ctx.rotate(dir); ctx.globalAlpha = .75; ctx.fillStyle = i % 2 ? '#ff8a3a' : '#fff4ea';
       ctx.beginPath(); ctx.ellipse(0, 0, u * .26, u * .09, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-u * .22, 0); ctx.lineTo(-u * .38, -u * .08 * Math.sin(T * 6 + i)); ctx.lineTo(-u * .38, u * .08); ctx.fill();
@@ -48,7 +48,7 @@ function drawWatFx(e, X, Y, t) {
   }
   if (e.fx === 'lotus') {          // pads and flowers on the pond, bobbing a little
     for (let i = 0; i < 22; i++) {
-      const x = A.x + 17.4 + ((i * 37) % 83) / 83 * 8.2, y = A.y + 20.4 + ((i * 53) % 61) / 61 * 6.2, bob = Math.sin(T * 1.3 + i) * u * .03;
+      const x = A.x + 17.6 + ((i * 37) % 83) / 83 * 8.9, y = A.y + 18.7 + ((i * 53) % 61) / 61 * 5.9, bob = Math.sin(T * 1.3 + i) * u * .03;
       const px = x * u + X, py = y * u + Y + bob, r = u * (.28 + (i % 3) * .06);
       if (outside(px, py)) continue;
       ctx.fillStyle = i % 4 ? '#3f8f4a' : '#4ea65a'; ctx.beginPath(); ctx.ellipse(px, py, r, r * .55, 0, .35, Math.PI * 2 - .05); ctx.lineTo(px, py); ctx.fill();
@@ -66,7 +66,7 @@ function drawWatFx(e, X, Y, t) {
     for (let k = 0; k < 7; k++) { const ph = ((T * .35 + k / 7) % 1), sx = px + Math.sin(T * 1.7 + k * 1.9) * u * .25 * ph, sy = py - u * 1.1 - ph * u * 2.4;
       ctx.fillStyle = `rgba(235,235,240,${.38 * (1 - ph)})`; ctx.beginPath(); ctx.arc(sx, sy, u * (.08 + ph * .28), 0, 7); ctx.fill(); }
   } else if (e.fx === 'leaves') {  // bodhi leaves drifting down
-    for (let k = 0; k < 6; k++) { const ph = (T * .12 + k / 6) % 1, x = A.x + 7.5 + Math.sin(k * 2.3) * 2.2 + Math.sin(T * .9 + k) * .6 + ph * 1.2, y = A.y + 6 + ph * 5.5;
+    for (let k = 0; k < 6; k++) { const ph = (T * .12 + k / 6) % 1, x = A.x + 7 + Math.sin(k * 2.3) * 2.2 + Math.sin(T * .9 + k) * .6 + ph * 1.2, y = A.y + 6 + ph * 5.5;
       if (outside(x * u + X, y * u + Y)) continue;
       ctx.save(); ctx.translate(x * u + X, y * u + Y); ctx.rotate(Math.sin(T * 2 + k) * 1.2); ctx.globalAlpha = Math.min(1, (1 - ph) * 3);
       ctx.fillStyle = k % 2 ? '#7fb24a' : '#c9a33e'; ctx.beginPath(); ctx.moveTo(0, -u * .12); ctx.quadraticCurveTo(u * .1, 0, 0, u * .12); ctx.quadraticCurveTo(-u * .1, 0, 0, -u * .12); ctx.fill(); ctx.restore(); }
