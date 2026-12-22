@@ -36,7 +36,7 @@
   const IRE = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'u'), ISPLIT = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'gu');
   const NOIMG = /^(OPTION|SELECT|TEXTAREA|TITLE)$/;
   const fixText = n => {
-    const v = n.nodeValue; if (!v || !QUICK.test(v)) return;
+    const v = window.tr ? window.tr(n.nodeValue) : n.nodeValue; if (!v || !QUICK.test(v)) return;   // English: the whole line first, a picture in it would cut it in two
     const p = n.parentNode;
     if (p && p.nodeType === 1 && p.closest('.keepEmo')) return;   // an item with no drawing yet keeps its emoji (a blank tile is worse)
     if (p && p.nodeType === 1 && !NOIMG.test(p.tagName) && !p.isContentEditable && IRE.test(v)) {

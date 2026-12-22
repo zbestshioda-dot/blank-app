@@ -65,7 +65,7 @@ const PXI = { map: null, re: null, cols: 16, rows: 15 };
 function pxIconize(root) {
   if (!PXI.re || !root) return;
   const doNode = t => {
-    const v = t.nodeValue; if (!v || !PXI.re.test(v)) return; PXI.re.lastIndex = 0;
+    const v = window.tr ? window.tr(t.nodeValue) : t.nodeValue; if (!v || !PXI.re.test(v)) return; PXI.re.lastIndex = 0;   // English: the whole line first, an icon in it would cut it in two
     const p = t.parentElement; if (!p || p.closest('input,textarea,select,option,script,style,canvas,.noicon,[contenteditable],#actBtn,#fishCue')) return;
     const frag = document.createDocumentFragment(); let last = 0;
     v.replace(PXI.re, (m, off) => {
@@ -85,7 +85,7 @@ function pxIconize(root) {
   for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
   list.forEach(doNode);
 }
-fetch('assets/icons.json?v=5').then(r => r.json()).then(j => {
+fetch('assets/icons.json?v=6').then(r => r.json()).then(j => {
   PXI.map = {}; for (const [k, v] of Object.entries(j.map)) PXI.map[k.replace(/️/g, '')] = v;
   PXI.cols = j.cols; PXI.rows = j.rows;
   document.documentElement.style.setProperty('--pxrows', j.rows); document.documentElement.style.setProperty('--pxcols', j.cols);

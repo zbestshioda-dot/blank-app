@@ -978,7 +978,7 @@ function shareOffer(o) {
 }
 function shareText(o) {
   const it = o.item && G.items[o.item];
-  return o.k === 'fish' ? { title: `ตกได้ ${it.name}!`, sub: `ปลาระดับ${G.fishRarity[it.rar] || ''}${it.temple ? ' · หาได้เฉพาะในวัด' : ''} · ราคา ~${money(it.base)}`, bg: ['#0b4f7a', '#16a3c9'], em: '🎣' }
+  return o.k === 'fish' ? { title: `ตกได้ ${it.name}!`, sub: `ปลาระดับ${G.fishRarity[it.rar] || ''}${it.temple ? ' · หาได้เฉพาะในวัด' : ''}${o.kg ? ` · ${o.kg.toFixed(2)} กก.` : ''} · ราคา ~${money(it.base)}`, bg: ['#0b4f7a', '#16a3c9'], pill: ['', '#6e6e6e', '#2e8a3a', '#1d6fc0', '#8a3cc4', '#c86a00'][it.rar], em: '🎣' }
     : o.k === 'zn' ? { title: 'รอดชีวิตคืนปล่อยผี!', sub: 'หนีซอมบี้ทั้งเมืองจนฟ้าสาง', bg: ['#2a0f2e', '#6b1d3a'], em: '🧟' }
     : o.k === 'ww' ? { title: 'รอดคืนจันทร์เต็มดวง!', sub: 'ไม่โดนหมาป่ากัดจนถึงเช้า', bg: ['#0e1636', '#3a3f8f'], em: '🐺' }
     : o.k === 'profile' ? { title: me?.name || 'ชาวเมือง Lifetown', sub: `${G.careers?.[me?.career]?.name || 'ชาวเมืองอิสระ'} · ทรัพย์สิน ${money(me?.worth || 0)}`, bg: ['#3b2412', '#c97b2e'], em: me?.pet && G.pets?.[me.pet]?.icon || '🏙️' }
@@ -990,14 +990,20 @@ async function shareCard(o) {
   const c = document.createElement('canvas'); c.width = c.height = 1080; const g = c.getContext('2d'), T = shareText(o);
   const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, T.bg[0]); gr.addColorStop(1, T.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1080);
   const rg = g.createRadialGradient(540, 520, 40, 540, 520, 460); rg.addColorStop(0, 'rgba(255,240,180,.55)'); rg.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = rg; g.fillRect(0, 0, 1080, 1080);
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Kodchasan, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้เลือกได้', 540, 92); g.globalAlpha = 1;
-  g.font = "700 78px Kodchasan, 'Noto Sans Thai', sans-serif"; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(T.title, 540, 200, 1000); g.fillText(T.title, 540, 200, 1000);
-  g.font = "400 38px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#ffeec2'; g.fillText(T.sub, 540, 262, 1000);
-  const sp = o.k === 'fish' && atlas?.sprites[G.items[o.item].spr];
-  if (sp && atlasImg) { const k = Math.min(760 / sp[2], 440 / sp[3]); g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], 540 - sp[2] * k / 2, 540 - sp[3] * k / 2, sp[2] * k, sp[3] * k); }
+  if (o.k === 'fish') {   // under water: slanted light from above, square bubbles
+    g.fillStyle = 'rgba(255,255,255,.07)'; for (const [x, w] of [[150, 130], [430, 70], [640, 190], [940, 90]]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w * 1.5 - 260, 920); g.lineTo(x - 260, 920); g.fill(); }
+    [[118, 420, 5], [170, 330, 3], [140, 760, 4], [905, 360, 4], [960, 450, 6], [930, 740, 5], [860, 820, 3], [240, 830, 3], [980, 610, 3]].forEach(([x, y, r]) => { const q = 6; g.fillStyle = 'rgba(214,244,255,.5)'; for (const [a, b, w, h] of [[-r + 1, -r, 2 * r - 2, 1], [-r + 1, r - 1, 2 * r - 2, 1], [-r, -r + 1, 1, 2 * r - 2], [r - 1, -r + 1, 1, 2 * r - 2]]) g.fillRect(x + a * q, y + b * q, w * q, h * q); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x - (r - 2) * q, y - (r - 2) * q, q, q); });
+  }
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Kodchasan, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้เลือกได้', 540, 106); g.globalAlpha = 1;
+  g.font = "700 78px Kodchasan, 'Noto Sans Thai', sans-serif"; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(T.title, 540, 210, 920); g.fillText(T.title, 540, 210, 920);
+  g.font = "400 38px Kodchasan, 'Noto Sans Thai', sans-serif"; const sw = g.measureText(T.sub).width, sf = Math.min(1, 860 / sw); g.font = g.font.replace('38px', Math.floor(38 * sf) + 'px');   // a long line gets smaller letters, it stays inside the frame
+  if (T.pill) { const w = sw * sf + 56; g.fillStyle = T.pill; g.beginPath(); g.roundRect(540 - w / 2, 236, w, 58, 29); g.fill(); } g.fillStyle = T.pill ? '#fff' : '#ffeec2'; g.fillText(T.sub, 540, 276 - (1 - sf) * 12, 900);
+  const sp = o.k === 'fish' && atlas?.sprites[G.items[o.item].spr], big = o.k === 'fish' && await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = fishBig(o.item); });
+  if (big) { const k = Math.min(860 / big.width, 490 / big.height), w = big.width * k, h = big.height * k; g.imageSmoothingQuality = 'high'; g.shadowColor = 'rgba(0,20,50,.45)'; g.shadowBlur = 24; g.shadowOffsetY = 18; g.drawImage(big, 540 - w / 2, 562 - h / 2, w, h); g.shadowColor = 'transparent'; }
+  else if (sp && atlasImg) { const k = Math.min(760 / sp[2], 440 / sp[3]); g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], 540 - sp[2] * k / 2, 540 - sp[3] * k / 2, sp[2] * k, sp[3] * k); }
   else {
-    g.font = '300px serif'; g.globalAlpha = .9; g.fillText(T.em, 700, 640); g.globalAlpha = 1;
-    const p = P.get(myId); if (p && CH_ATLAS?.h) try { g.imageSmoothingEnabled = false; drawCharTo(g, p, 420, 800, 430 / CH_REF, 'front', 0); } catch { }
+    const pi = pxAt(T.em); if (pi !== undefined) { g.imageSmoothingEnabled = false; pxDraw(g, pi, 735, 600, 320); } else { g.font = '260px serif'; g.fillText(T.em, 735, 690); }   // the game's own pixel picture, not the phone's emoji
+    const p = P.get(myId); if (p && CH_ATLAS?.h) try { g.imageSmoothingEnabled = false; drawCharTo(g, p, 385, 800, 430 / CH_REF, 'front', 0); } catch { }
   }
   if (o.k === 'profile' && me?.aura) {
     const au = (me.auraDefs || []).find(x => x.id === me.aura);
@@ -1007,10 +1013,11 @@ async function shareCard(o) {
       g.font = "600 30px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillStyle = au.col || '#ffe875'; g.fillText(`${au.icon} ออร่าเดิน: ${au.name}`, 540, 836, 450);
     }
   }
-  g.font = "600 44px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#fff'; g.fillText(`— ${me?.name || ''} —`, 540, 892, 1000);
-  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 920, 1080, 160);
-  g.fillStyle = '#ffd34d'; g.font = "700 42px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillText(window.__ref?.code ? `ใส่โค้ด ${window.__ref.code} รับไข่สัตว์เลี้ยงฟรี!` : 'มาเล่นด้วยกันสิ!', 540, 988, 1000);
-  g.fillStyle = '#fff'; g.font = "400 34px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillText(`เล่นฟรีบนเว็บ ไม่ต้องโหลด · ${location.host}`, 540, 1044, 1000);
+  g.font = "600 44px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillStyle = '#fff'; g.fillText(`— ${me?.name || ''} —`, 540, 866, 900);
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 892, 1080, 188);
+  g.fillStyle = '#ffd34d'; g.font = "700 42px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillText(window.__ref?.code ? `ใส่โค้ด ${window.__ref.code} รับไข่สัตว์เลี้ยงฟรี!` : 'มาเล่นด้วยกันสิ!', 540, 952, 920);
+  g.fillStyle = '#fff'; g.font = "400 34px Kodchasan, 'Noto Sans Thai', sans-serif"; g.fillText(`เล่นฟรีบนเว็บ ไม่ต้องโหลด · ${location.host}`, 540, 1008, 920);
+  [[12, 24, '#2a1d14'], [30, 20, '#8a5a34'], [22, 4, '#c98d55'], [43, 6, '#2a1d14']].forEach(([at, w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.strokeRect(at, at, 1080 - at * 2, 1080 - at * 2); });   // the game's wooden frame
   return c;
 }
 async function shareOpen() {
@@ -1020,11 +1027,12 @@ async function shareOpen() {
   const canFile = !!(file && navigator.canShare?.({ files: [file] }));
   document.querySelector('.shareBox')?.remove();
   const d = document.createElement('div'); d.className = 'shareBox';
-  d.innerHTML = `<div class="in"><img src="${url}" alt=""><div class="row">${canFile ? '<button class="primary" data-s="native">📤 แชร์รูป</button>' : ''}<a class="btn" download="lifetown.png" href="${url}">💾 บันทึกรูป</a><button data-s="fb">📘 Facebook</button><button data-s="copy">📋 คัดลอกลิงก์</button><button data-s="x">✖</button></div><small>ลิงก์มีโค้ดชวนเพื่อนของคุณ เพื่อนเล่นครบ 30 นาที คุณได้ 💎</small></div>`;
+  d.innerHTML = `<div class="in"><img src="${url}" alt=""><button class="reqX" data-s="x" aria-label="ปิด">✕</button><div class="row">${canFile ? '<button class="primary" data-s="native">📤 แชร์รูป</button>' : ''}<button data-s="save">💾 บันทึกรูป</button><button data-s="fb">📘 Facebook</button><button data-s="copy">📋 คัดลอกลิงก์</button></div><small>ลิงก์มีโค้ดชวนเพื่อนของคุณ เพื่อนเล่นครบ 30 นาที คุณได้ 💎</small></div>`;
   d.onclick = async e => {
     const b = e.target.closest('[data-s]'); if (e.target === d) return d.remove(); if (!b) return;
     const k = b.dataset.s;
     if (k === 'x') d.remove();
+    else if (k === 'save') Object.assign(document.createElement('a'), { download: 'lifetown.png', href: url }).click();
     else if (k === 'native') navigator.share({ files: [file], text, url: link }).catch(() => { });
     else if (k === 'fb') window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link), '_blank', 'noopener');
     else if (k === 'copy') { try { await navigator.clipboard.writeText(`${text} ${link}`); toast('คัดลอกลิงก์แล้ว วางในแชท/โพสต์ได้เลย', '📋'); } catch { prompt('คัดลอกลิงก์นี้', link); } }
@@ -1843,7 +1851,7 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
   d.className = modal ? 'catchDetails' : `catchPop r${it.rar}`;
   d.setAttribute('role', 'status');
   const low = !modal && innerHeight <= 600, bits = [];   // low / tiny screens: three short lines, so it finds a place beside the buttons
-  if (!modal) d.innerHTML = `${itemIco(id, 96, 64)}<b>${esc(it.name)}${low ? ' ' + rarTag(id) : ''}</b>`;
+  if (!modal) d.innerHTML = `${fishBig(id) ? `<img class="cBig" src="${fishBig(id)}" alt="">` : itemIco(id, 96, 64)}<b>${esc(it.name)}${low ? ' ' + rarTag(id) : ''}</b>`;
   const line = text => {
     const el = document.createElement('small'); el.textContent = text; d.appendChild(el);
   };

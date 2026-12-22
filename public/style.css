@@ -718,7 +718,7 @@ body.hasEvent #topBar{top:146px!important}
 .fbook.got small{color:inherit;font-weight:600}.fbook em{position:absolute;top:2px;right:4px;font-size:9px;font-style:normal;color:var(--mut)}
 .fbook.got.r2{border-color:#2e9e3a}.fbook.got.r3{border-color:#1d7fd6}.fbook.got.r4{border-color:#9a45d6;box-shadow:0 0 8px #9a45d688}.fbook.got.r5{border-color:#e07b00;box-shadow:0 0 10px #ffb43caa}
 .catchPop{position:fixed;left:50%;transform:translate(-50%,-50%) scale(.6);z-index:60;background:var(--paper3);border:4px solid var(--wood);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:cpIn .35s ease-out forwards;pointer-events:none}
-.catchPop canvas{display:block;margin:0 auto;image-rendering:pixelated}.catchPop small{display:block;color:var(--mut)}
+.catchPop canvas{display:block;margin:0 auto;image-rendering:pixelated}.catchPop .cBig{display:block;margin:2px auto 0;width:132px;height:72px;object-fit:contain}.catchPop small{display:block;color:var(--mut)}
 .catchPop.r3{border-color:#1d7fd6}.catchPop.r4{border-color:#9a45d6;box-shadow:0 0 30px #b26bffaa}.catchPop.r5{border-color:#ffb43c;box-shadow:0 0 40px #ffcf5acc}
 .catchPop.out{opacity:0;transition:opacity .5s}
 @keyframes cpIn{to{transform:translate(-50%,-50%) scale(1)}}
@@ -978,7 +978,7 @@ body.hasEvent #topBar{top:146px!important}
 
 /* pixel icons that replace emoji in the UI */
 :root{--pxs:1.2em}
-.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=4) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,15) * var(--pxs));font-style:normal;flex:none}
+.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=5) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,15) * var(--pxs));font-style:normal;flex:none}
 
 /* profile frames over the profile photo; the special ones glow (each its own colours and motion) */
 .pfx{position:absolute;left:50%;top:50%;width:var(--fs);height:var(--fs);background:url(assets/frames.webp?v=3) no-repeat;background-size:calc(6 * var(--fs)) calc(7 * var(--fs));pointer-events:none;z-index:3}
@@ -1531,12 +1531,12 @@ img.fbAv{object-fit:cover;background:#ddd}
 .shareChip{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 170px);z-index:30;background:linear-gradient(#ffd34d,#f0a020);color:#3a2208;border:2px solid #fff;border-radius:14px;padding:8px 12px;font:700 15px var(--ui);box-shadow:0 4px 14px rgba(0,0,0,.35);animation:znPulse 1.2s infinite;max-width:60vw;text-align:left;cursor:pointer}
 .shareChip small{display:block;font-weight:400;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shareBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
-.shareBox .in{background:#fff8ea;border-radius:16px;padding:12px;max-width:420px;width:100%;text-align:center;color:#3a2208}
-.shareBox img{width:100%;border-radius:10px;display:block}
-.shareBox .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 6px}
-.shareBox .row button,.shareBox .row .btn{font:600 14px var(--ui);padding:8px 12px;border-radius:10px;border:2px solid #c9a26a;background:#fff;color:#3a2208;text-decoration:none;cursor:pointer}
-.shareBox .row .primary{background:#1d6fe0;color:#fff;border-color:#1d6fe0}
-.shareBox small{font-size:11px;opacity:.75}
+.shareBox .in{position:relative;background:var(--paper3);border:4px solid var(--woodDk);box-shadow:inset 0 0 0 2px var(--gold),0 12px 34px rgba(0,0,0,.5);border-radius:16px;padding:12px;max-width:420px;width:100%;box-sizing:border-box;text-align:center;color:var(--ink)}
+.shareBox img{width:100%;border-radius:8px;display:block}
+.shareBox .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:10px 0 6px}
+.shareBox .row button{min-height:44px;margin:0;padding:6px 4px;font:600 15px var(--ui)}
+@media (max-height:560px) and (min-width:560px){.shareBox .in{display:grid;grid-template-columns:auto minmax(150px,1fr);column-gap:14px;align-items:center;max-width:600px;width:auto}.shareBox img{width:auto;height:calc(100dvh - 72px);max-height:420px;grid-row:1/3}.shareBox .row{grid-template-columns:1fr;align-self:end}.shareBox small{align-self:start}}
+.shareBox small{display:block;font-size:12.5px;line-height:1.45;color:var(--mut);text-wrap:balance}
 
 .czReels{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}.czReels>div{background:#fff;border:3px solid #c9a24a;border-radius:10px;padding:4px;box-shadow:inset 0 0 8px rgba(0,0,0,.25)}
 .czWin{text-align:center;font-weight:700;color:var(--ok);font-size:16px;margin:4px 0}.czLose{text-align:center;opacity:.75;margin:4px 0;min-height:20px}
@@ -6232,6 +6232,7 @@ body:has(.nbFishPop) :is(#obTrack,#obSkip,#keyHint) {visibility:hidden}
 .nbCatchBody {width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;text-align:center}
 .nbCatchFish {display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.2}
 .nbCatchFish b:first-child {font-size:44px}
+.nbCatchFish img {display:block;width:104px;height:64px;object-fit:contain}
 .nbCatchFish b:last-child {font-size:22px}
 .catchDetails {display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px}
 .catchDetails small,html body .catchPop.catchPop small {display:block;font-size:13px;line-height:1.45}

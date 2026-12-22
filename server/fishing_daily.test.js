@@ -54,7 +54,7 @@ const ctx = {
     createElement: () => ({ lines: [], setAttribute() {}, insertAdjacentHTML() {}, appendChild(el) { this.lines.push(el.textContent); this.lastChild = el; }, append(el) { chips.push(el.textContent); } }),
     body: { appendChild(card) { cards.push(card); } }
   },
-  tr: String, esc: String, money: n => n + ' LC', itemIco: () => '', rarTag: () => '',
+  tr: String, esc: String, money: n => n + ' LC', itemIco: () => '', fishBig: () => '', rarTag: () => '',
   bindSpr() {}, setTimeout() {}, FX: { play() {} }, stage: card => cards.push(card), innerHeight: 800
 };
 vm.runInNewContext(card, ctx);

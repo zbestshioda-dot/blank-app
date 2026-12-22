@@ -93,7 +93,7 @@ function nbFirstFish(id) {
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="firstCatchTitle">
     <small id="firstCatchTitle">🎉 ${en ? 'Your first catch!' : 'ตกได้ตัวแรกแล้ว!'}</small>
     <div class="nbCatchBody">
-      <div class="nbCatchFish"><b>${it.icon}</b><b>${esc(it.name)}</b></div>
+      <div class="nbCatchFish"><b>${fishBig(id) ? `<img src="${fishBig(id)}" alt="">` : it.icon}</b><b>${esc(it.name)}</b></div>
       <div class="nbCatchNotes">
         ${sell ? `<strong>${en ? 'Sell one fish at the Fishing Club to get a pet egg.' : 'ขายปลา 1 ตัวที่สมาคมประมงเพื่อรับไข่สัตว์เลี้ยง'}</strong>` : ''}
         <small>🍾 ${en ? 'A secret letter! Read Chapter 1 in phone chat.' : 'พบจดหมายลับในขวด อ่านบทที่ 1 ในแชทมือถือ'}</small>
