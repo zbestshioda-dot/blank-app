@@ -51,7 +51,7 @@ const phIc = l => { const p = PH_ICO[l]; return p ? (p.includes('/') ? `assets/$
   const add = (l, m, ok) => { if (PH_OUT.has(l) || names.has(l) || !phIc(l)) return; names.add(l);
     HOT['ph:' + l] = [() => m.fn === 'qtab' ? openPanel({ kind: 'phone', ...m.set }) : FN[m.fn]?.(m), l, '', phIc(l), ok]; };
   for (const a of PH_APPS) add(a[0], a[1]);
-  for (const a of PH_MORE) if (!a[3]) add(a[0], a[2], () => (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay));
+  for (const a of PH_MORE) if (!a[3]) add(a[0], a[2], () => phOk(a));
 }
 const hotUrl = k => HOT[k][3] || `assets/hud/${HOT[k][2]}.webp?v=d1`;
 const HOT0 = ['emo', 'rest', 'run', 'set', 'phone'];

@@ -235,7 +235,7 @@ function onTap(sx, sy) {
   if (here === 'town' && tapPlazaStatue(wx, wy)) return;
   for (const q of [...PETST.values(), ...(myRoom?.rk === 'petshop' ? shopPets(myRoom) : [])]) {   // petting a pet (yours, someone's or the shop's) makes it hop happily
     if (PETST.get(q.owner) === q && roomOf(q.x, q.y)) continue;   // (pets are hidden indoors)
-    if (areaOf(q.x, q.y)?.id !== here || Math.hypot(q.x - wx, (q.y - .35) - wy) > .6) continue;
+    if (areaOf(q.x, q.y)?.id !== here || Math.hypot(q.x - wx, (q.y - .35 - (q.up || 0)) - wy) > .6) continue;
     return petPlay(q, true);
   }
   let hit = null, hd = .8;

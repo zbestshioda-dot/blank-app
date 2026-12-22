@@ -427,27 +427,6 @@ $('#createOk').onclick = () => {
   if (cname.length < 2) { $('#createErr').textContent = 'ตั้งชื่อตัวละครก่อน (2-16 ตัว)'; return; }
   $('#createErr').textContent = ''; creds = { ...creds, create: 1, cname, gender, shirt: SHIRT_IDS[avatar], face: 'f' + faceSel, skin: skinSel, ...(hsSel ? { hs: hsSel } : {}) }; loginBusy(true); wantLogin = true; connect();
 };
-// 🎬 newcomers: the bus-crash cutscene, then waking up in hospital where พี่ฟ้า asks your name (the character creator)
-let introSeen = false;
-function introDone() { $('#introOv')?.remove(); $('#createBox').classList.remove('hidden'); paintSw(); setTimeout(() => $('#inCname').focus(), 50); }
-function introPlay() {
-  if (introSeen) return introDone(); introSeen = true;
-  const ov = document.createElement('div'); ov.id = 'introOv';
-  document.body.appendChild(ov); introWake(ov);   // 🎬 the bus-crash video was removed (16 Dec): straight to waking up in hospital
-}
-function introWake(ov) {
-  const L = [['🏥', '...ติ๊ด ...ติ๊ด', 'เสียงเครื่องวัดชีพจรดังแผ่วๆ เพดานสีขาว กลิ่นยาฉุนจมูก<br>ลืมตาขึ้นมา... ที่นี่คือ<b>โรงพยาบาล</b>'],
-    ['office_f', 'พี่ฟ้า', '"อ๊ะ! ฟื้นแล้ว! ดีใจจังเลย~<br>พี่ชื่อ<b>ฟ้า</b> คอยดูแลคนมาใหม่ของเมืองนี้จ้า"'],
-    ['office_f', 'พี่ฟ้า', '"รถเมล์ที่น้องนั่งมาเสียหลักข้างทางหน้าเมือง<br>โชคดีมากที่ปลอดภัย หมอบอกแค่ฟกช้ำนิดหน่อย"'],
-    ['office_f', 'พี่ฟ้า', '"ว่าแต่...น้องชื่ออะไรเหรอจ๊ะ?<br>ส่องกระจกดูหน้าตาตัวเองหน่อยไหม?"']];
-  let i = 0; ov.classList.add('wake');
-  const show = () => {
-    if (i >= L.length) return introDone();
-    const [f, t, b] = L[i], fs = /^[a-z]/.test(f) && FACES ? faceStyle(f, 88) : '';
-    ov.innerHTML = `<div class="ioTalk"><div class="storyPic">${picOf(t) ? dlgFace('pic:' + picOf(t), null, 88) : fs ? `<i class="qface" style="${fs}"></i>` : `<span>${/^[a-z]/.test(f) ? '👩' : f}</span>`}</div><h2>${t}</h2><p>${b}</p><button type="button" class="primary">${i === L.length - 1 ? '✏️ บอกชื่อพี่ฟ้า' : 'ต่อ →'}</button></div>`;
-    ov.querySelector('button').onclick = () => { FX.play('click'); i++; show(); };
-  }; show();
-}
 const HUDV = {};
 function hudDelta(k, v, el, min) {
   const p = HUDV[k]; HUDV[k] = v; if (p == null || v == null || !el) return;

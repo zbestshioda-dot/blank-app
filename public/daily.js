@@ -872,7 +872,9 @@ function drawShow(c) {
   if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
   const meta = d.pet && PET_AT.pets[d.pet];
   if (meta) { const C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row), k = Math.min(H * .34 / bh, W * .2 / bw); g.imageSmoothingEnabled = true; petDraw(g, bx, meta.row * C + by, bw, bh, W * .74 - bw * k / 2, H - 6 - bh * k, bw * k, bh * k); }
-  drawCharTo(g, { g: d.g, lk: d.lk || {}, of: d.of || '' }, sp || meta ? W * .42 : W / 2, H - 6, H * .78 / CH_REF, 'front', 0);
+  const x0 = sp || meta ? W * .42 : W / 2;
+  if (d.wg) { if (!wingsReady()) return setTimeout(() => drawShow(c), 300); const oc = ctx, ot = TS; ctx = g; TS = H * .5; try { const w = wingAt({ id: 0 }, x0, H - 6, H * .78, 'front', 'down', true, 210); g.imageSmoothingEnabled = false; wingGlow({ id: 0 }, w, 900); drawWings({ id: 0 }, w, 1500); } finally { ctx = oc; TS = ot; } }   // 🕊️
+  drawCharTo(g, { g: d.g, lk: d.lk || {}, of: d.of || '' }, x0, H - 6, H * .78 / CH_REF, 'front', 0);
 }
 // 🖼️ showcase backdrops (free): sky over a floor, picked in ✏️ แก้ไขหน้าโชว์
 const SHOW_BG = [['ท้องฟ้า', '#cfe8f7', '#eaf5dc', '#c9b48a'], ['สวนดอกไม้', '#ffe0ef', '#fff4f9', '#7fc27a'], ['ทะเล', '#7fd3ff', '#d8f4ff', '#f2dc9b'], ['หิมะ', '#b9d3ef', '#eef5ff', '#ffffff'],
@@ -906,9 +908,9 @@ function spicCrop(im) {
 const showCv = (sh, w = 260, h = 150) => `<div class="showBox" style="${/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|\/u\/[\w.-]+)$/.test(sh.spic || '') ? `background:url(${sh.spic}) center/cover` : showBg(sh.bg)}"><canvas data-show="${esc(JSON.stringify(sh))}" width="${w}" height="${h}"></canvas></div>`;
 // 🐣 the egg wobbles, cracks, splits and falls apart (4 pictures), then the pet is shown
 function eggCrack(tier, done) {
-  const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 กำลังฟัก...</small><canvas class="fspr" data-spr="i_egg${tier}" width="120" height="120"></canvas></div>`;
-  document.body.appendChild(d); const c = d.querySelector('canvas'); bindSpr(d); FX.play('pop');
-  [1, 2, 3, 4].forEach((n, i) => setTimeout(() => { c.dataset.spr = 'egg_h' + n; bindSpr(d); FX.play(n === 4 ? 'chime' : 'pop'); }, 450 + i * 450));
+  const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 กำลังฟัก...</small><img src="assets/it/petegg${tier > 1 ? tier : ''}.webp" width="120" height="120" alt="" style="image-rendering:pixelated"><canvas class="fspr" data-spr="egg_h1" width="120" height="120" style="display:none"></canvas></div>`;   // the egg from the bag (the old drawing of the epic one had a hole in it)
+  document.body.appendChild(d); const c = d.querySelector('canvas'); FX.play('pop');
+  [1, 2, 3, 4].forEach((n, i) => setTimeout(() => { d.querySelector('img')?.remove(); c.style.display = ''; c.dataset.spr = 'egg_h' + n; bindSpr(d); FX.play(n === 4 ? 'chime' : 'pop'); }, 450 + i * 450));
   setTimeout(() => { d.remove(); done(); }, 2500);
 }
 // 📐 while arranging: a faint grid round the piece in hand (fades out 3 tiles away), like the build grid in cozy decorating games

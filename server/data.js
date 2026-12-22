@@ -1474,7 +1474,8 @@ function blocked(x, y, r = RADIUS) {
          isSolidTile(Math.floor(x - r), Math.floor(y + r)) || isSolidTile(Math.floor(x + r), Math.floor(y + r));
 }
 const SPAWN = { x: 50, y: 36.6 };
-const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's edge (water just east)
+const NB_SPAWN = { x: 53.2, y: 30.6 };   // 🐣 newcomers start on the town square, between the fountain and พี่ฟ้า (user-set 22 Dec; before: the lake's edge)
+const LAKE_EDGE = { x: 72.2, y: 52.6 };   // 🎣 the lake's edge (water just east): the way out of the haunted house, and `nbwater` in public/navmaps.js
 // a seat whose spot is walled in on every side would trap whoever sits there (the joystick just rubber-bands): move it to the nearest spot with a free way out
 {
   const clear = (x0, y0, x1, y1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.2)); for (let i = 1; i <= n; i++) if (blocked(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, i === n ? RADIUS - 0.04 : RADIUS - 0.12)) return false; return true; };
@@ -1999,8 +2000,9 @@ const ITEMS = {
   choco:  { name: 'กล่องช็อกโกแลตวาเลนไทน์', icon: '🍫', kind: 'goods', base: 80, eat: { hunger: 10, happy: 12 } },   // 💘 from the Valentine's mail
   bento:  { name: 'ข้าวกล่องเวฟ', icon: '🍱', kind: 'goods', base: 55, eat: { hunger: 32, energy: 4 } },
   petegg: { name: 'ไข่สัตว์เลี้ยงปริศนา', icon: '🥚', spr: 'i_egg1', kind: 'goods', base: 0, egg: 1 },
-  petegg2: { name: 'ไข่หายาก', icon: '💚', spr: 'i_egg2', kind: 'goods', base: 0, egg: 2 }, petegg3: { name: 'ไข่เอพิก', icon: '💜', spr: 'i_egg3', kind: 'goods', base: 0, egg: 3 },
-  petegg4: { name: 'ไข่อวกาศ', icon: '🌌', spr: 'i_egg4', kind: 'goods', base: 0, egg: 4 },   // 🔒 tiers 2-4 are not sold anywhere yet (admins get one each to try)   // from inviting friends: open it in the bag to hatch a random pet
+  petegg2: { name: 'ไข่หายาก', icon: '💚', spr: 'i_egg2', kind: 'goods', base: 0, egg: 2, nosell: 1 }, petegg3: { name: 'ไข่เอพิก', icon: '💜', spr: 'i_egg3', kind: 'goods', base: 0, egg: 3, nosell: 1 },
+  petegg4: { name: 'ไข่อวกาศ', icon: '🌌', spr: 'i_egg4', kind: 'goods', base: 0, egg: 4, nosell: 1 },   // 🔒 tiers 2-3 only from the gacha machine (server/gacha.js: never to be sold or traded), 4 nowhere yet (admins get one each to try)
+  gticket: { name: 'ตั๋วหมุนกาชา', icon: '🎫', img: 'gacha/ticket', kind: 'goods', base: 0, nosell: 1, desc: 'ใช้หมุนตู้กาชาแทนเพชรได้ 1 ครั้ง' },
   popcorn: { name: 'ป๊อปคอร์นคาราเมล', icon: '🍿', kind: 'goods', base: 45, eat: { hunger: 8, happy: 5 } },
   meatball: { name: 'ลูกชิ้นปิ้ง', icon: '🍢', kind: 'goods', base: 25, eat: { hunger: 10, happy: 3 } },
   sausage: { name: 'ไส้กรอกอีสาน', icon: '🌭', kind: 'goods', base: 30, eat: { hunger: 12, happy: 3 } },
@@ -3216,6 +3218,7 @@ const NPC_LINES = ['วันนี้อากาศดีจังเลย', 
 
 // outfits you can wear instead of your job's clothes (rewards)
 const FOX_SALE = Date.parse('2026-12-05T23:59:59+07:00');   // 🦊 nine-tail outfit launch price ends
+const NEW_OF = Date.parse('2027-01-12T00:00:00+07:00');   // the outfits of 22 Dec: "new" until then
 const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ตกปลาจนถึงเลเวลสูงสุด' },
   // sold at the fashion shop (price = how fancy / rare the outfit is)
   pajama:    { name: 'ชุดนอนหมีน้อย', how: 'ซื้อที่ร้านแฟชั่น', price: 10000 },
@@ -3246,6 +3249,9 @@ const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ต
   pigpj:     { name: 'ชุดนอนน้องหมู', how: 'ซื้อที่ร้านแฟชั่น', price: 29999 },
   alien:     { name: 'ชุดเอเลี่ยนเขียว', how: 'ชุดพิเศษของแอดมิน (เร็วๆ นี้)', nosale: 1, adm: 1 }, alien2: { name: 'ชุดเอเลี่ยนม่วง', how: 'ชุดพิเศษของแอดมิน (เร็วๆ นี้)', nosale: 1, adm: 1 },
   reaper:    { name: 'ชุดยมทูต', how: 'ชุดพิเศษของแอดมิน (เร็วๆ นี้)', nosale: 1, adm: 1 },
+  // 22 Dec: also in the gacha machine (server/gacha.js). The smiling mask is the dearest outfit in the shop (user-set), has its own effect (public/maskfx.js) and its own rank above ตำนาน (rar 9, user-set). nw = shown first, marked new, until then
+  smilemask: { name: 'ชุดผ้าคลุมหน้ากากยิ้ม', how: 'ซื้อที่ร้านแฟชั่น (แสงม่วง · หน้ากากลอยรอบตัว)', gems: 1500, rar: 9, nw: NEW_OF }, bearkid: { name: 'ชุดน้องหมีเอี๊ยมยีนส์', how: 'ซื้อที่ร้านแฟชั่น', gems: 450, nw: NEW_OF },
+  redcoat:   { name: 'ชุดกัปตันโค้ทแดง', how: 'ซื้อที่ร้านแฟชั่น', gems: 390, nw: NEW_OF }, sailor: { name: 'ชุดกะลาสีน้อย', how: 'ซื้อที่ร้านแฟชั่น', gems: 250, nw: NEW_OF }, mintkid: { name: 'ชุดเอี๊ยมมิ้นต์', how: 'ซื้อที่ร้านแฟชั่น', gems: 250, nw: NEW_OF },
   photog:    { name: 'ชุดช่างภาพสายลุย', how: 'ซื้อที่ร้านแฟชั่น', price: 49999, g: 'm' },
   raincoat:  { name: 'ชุดกันฝนสีเหลือง', how: 'ซื้อที่ร้านแฟชั่น', price: 69999 },
   explorer:  { name: 'ชุดนักสำรวจป่า', how: 'ซื้อที่ร้านแฟชั่น', price: 99999 },
@@ -3331,9 +3337,9 @@ const DYE_SETS = { tracksuit: ['sky', 'green'], hoodie: ['purple', 'red'], songk
   surf: ['pink', 'purple'], hiphop: ['blue', 'green'], martial: ['blue', 'purple'], knight: ['blue', 'red'] };
 const DYE_WHITE = ['catsuit', 'chicken', 'knight'];   // white / silver cloth also takes a soft tint
 // shop tabs
-const OUTFIT_CAT = { casual: ['pajama', 'tracksuit', 'hoodie', 'student', 'scout', 'tigerpj', 'pigpj', 'scrubs', 'photog', 'raincoat', 'explorer', 'surf', 'hiphop', 'swim', 'coat', 'racer', 'tanktop'],
+const OUTFIT_CAT = { casual: ['pajama', 'tracksuit', 'hoodie', 'student', 'scout', 'tigerpj', 'pigpj', 'scrubs', 'photog', 'raincoat', 'explorer', 'surf', 'hiphop', 'swim', 'coat', 'racer', 'tanktop', 'sailor', 'mintkid'],
   thai: ['songkran', 'lanna', 'phasin', 'muaythai', 'lukthung', 'chinese', 'chakri', 'thai', 'thairoyal'],
-  costume: ['bunny', 'catsuit', 'chicken', 'devil', 'cowboy', 'pilot', 'tuxedo', 'magician', 'martial', 'knight', 'fortune', 'maid', 'dino', 'bear', 'panda', 'cathood', 'wedding', 'kitsune', 'alien', 'alien2', 'reaper'] };
+  costume: ['bunny', 'catsuit', 'chicken', 'devil', 'cowboy', 'pilot', 'tuxedo', 'magician', 'martial', 'knight', 'fortune', 'maid', 'dino', 'bear', 'panda', 'cathood', 'wedding', 'kitsune', 'alien', 'alien2', 'reaper', 'smilemask', 'bearkid', 'redcoat'] };
 for (const [c, ids] of Object.entries(OUTFIT_CAT)) for (const id of ids) OUTFITS[id].cat = c;
 for (const [base, ds] of Object.entries(DYE_SETS)) for (const d of ds) { const o = OUTFITS[base], [cn, hue] = DYES[d];
   OUTFITS[`${base}_${d}`] = { ...o, name: `${o.name} (สี${cn})`, ...(o.nf ? { nf: `${o.nf} (สี${cn})` } : {}), base, hue, cat: 'dye', nosale: 1, ...(DYE_WHITE.includes(base) ? { wt: 1 } : {}) }; }
@@ -3587,7 +3593,7 @@ TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed 
 module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
-  W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, RADIUS, SOLID,
+  W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
   areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, minsTo, dayAt, HOURS, isOpen, SHIFT,
   RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,

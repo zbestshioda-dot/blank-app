@@ -4,4 +4,7 @@ assert.equal(F.flying(a, adm), false); assert.equal(F.toggle(a), true); assert.e
 assert.equal(F.flying(b, adm), false);   // not an admin: never flies
 assert.equal(F.winged(a, adm), true);   // in the air the wings are out
 assert.equal(F.toggle(a), false); assert.equal(F.winged(a, adm), false); assert.equal(F.wear(a), true); assert.equal(F.winged(a, adm), true);   // on the ground: only when worn
-assert.equal(F.winged({ god: { wings: true } }, adm), false); assert.equal(F.wear(a), false); console.log('ok fly');
+assert.equal(F.winged({ god: { wings: true } }, adm), false); assert.equal(F.wear(a), false);
+// wings of your own: worn only when owned, the same again takes them off, nobody flies with them
+const c = {}; assert.equal(F.putOn(c, 'angel'), ''); assert.equal(F.winged(c, adm), false); c.wgs = ['angel']; assert.equal(F.winged(c, adm), false); assert.equal(F.putOn(c, 'angel'), 'angel');
+assert.equal(F.winged(c, adm), true); assert.equal(F.flying(c, adm), false); assert.equal(F.putOn(c, 'angel'), ''); assert.equal(F.winged(c, adm), false); assert.equal(F.winged({ wgo: 'angel' }, adm), false); console.log('ok fly');

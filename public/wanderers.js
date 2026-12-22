@@ -24,6 +24,7 @@ const LTS = { x: 46.4, y: 28.9, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, ne
   path: [[46.4, 28.9], [53.6, 28.9], [53.6, 34.8], [46.4, 34.8]] };   // round the fountain in the town square (its jet would hide her closer in)
 const LTS_CALL = ['ลอตเตอรี่จ้า งวดนี้เลขสวย!', 'เลขเด็ดมาแล้วจ้า~', 'ซื้อสักใบไหมจ๊ะ ลุ้นรวยกัน', 'ใบละนิดเดียว ฝันใหญ่ได้เลย', 'หวยเมืองออกเร็ว ๆ นี้นะ!'];
 function lottoStep(dt) {
+  if (obOn()) { LTS.near = 0; LTS.f = 0; return; }   // newcomers on their first goals start right on her way: she waits on the far side of the fountain and does not call
   const s = LTS, me0 = P.get(myId), near = me0 && Math.hypot(me0.rx - s.x, me0.ry - s.y) < 2.2, now = performance.now() / 1000;
   if (near && !s.near) { s.say = 'สวัสดีจ้า ดูเลขก่อนได้นะ'; s.st = now + 3; }
   s.near = near; if ((s.next -= dt) <= 0) { s.say = LTS_CALL[Math.floor(Math.random() * LTS_CALL.length)]; s.st = now + 3.5; s.next = 10 + Math.random() * 10; }

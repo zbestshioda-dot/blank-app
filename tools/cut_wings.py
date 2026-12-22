@@ -22,3 +22,19 @@ for r, row in enumerate(ROOT):
     for c, (x, y) in enumerate(row):
         x0, y0 = round(x * 2) - AX, round(y * 2) - AY; q = np.asarray(src.crop((x0, y0, x0 + CW, y0 + CH))).copy(); q[:, :AX - 66] = 0; sh.paste(Image.fromarray(q), (c * CW, r * CH))
 sh.save(os.path.join(R, 'public/assets/wings.webp'), 'WEBP', lossless=True, method=6); print(sh.size, os.path.getsize(os.path.join(R, 'public/assets/wings.webp')), 'bytes')
+
+# ✨ public/assets/wingsfx.webp: the light behind the wings (each cell with PAD round it, a third of the size; rows 0-2 gold → rose → violet, rows 3-5 mint → sky → indigo) and, under them, two loose feathers (24 x 12 each, full size)
+from scipy import ndimage
+PAD = 35; GW, GH = (CW + 2 * PAD) // 3, (CH + 2 * PAD) // 3; sheet = np.asarray(sh)[..., 3] / 255.
+yy, xx = np.mgrid[0:CH + 2 * PAD, 0:CW + 2 * PAD]; far = np.clip(np.hypot(xx - AX - PAD, yy - AY - PAD) / 72, 0, 1); out = np.zeros((GH * 6 + 12, GW * 3, 4), np.uint8)
+for s, stops in enumerate((((255, 214, 110), (255, 150, 205), (188, 132, 255)), ((190, 255, 232), (96, 204, 255), (132, 130, 255)))):
+    rgb = np.dstack([np.interp(far, (0, .55, 1), [c[i] for c in stops]) for i in range(3)])
+    for r in range(3):
+        for c in range(3):
+            m = np.pad(sheet[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW], PAD); al = np.clip(np.maximum(ndimage.gaussian_filter(m, 5) * 1.3, ndimage.gaussian_filter(m, 15) * 2.1), 0, 1) ** 1.15 * 245
+            cell = Image.fromarray(np.dstack([rgb, al]).astype(np.uint8)).resize((GW, GH), Image.LANCZOS); out[(s * 3 + r) * GH:(s * 3 + r + 1) * GH, c * GW:(c + 1) * GW] = np.asarray(cell)
+from PIL import ImageDraw
+for i, (light, mid, dark) in enumerate((((253, 242, 218), (240, 212, 170), (209, 164, 121)), ((255, 250, 240), (255, 222, 150), (232, 176, 92)))):   # a curled feather: vane, shaft, down at the foot
+    f = Image.new('RGBA', (24, 12)); d = ImageDraw.Draw(f); d.polygon([(3, 9), (8, 3), (16, 1), (22, 2), (20, 6), (13, 9), (6, 10)], light + (255,), (150, 112, 84, 255)); d.line([(7, 8), (13, 7), (18, 5)], mid + (255,)); d.line([(6, 9), (11, 8)], dark + (255,)); d.line([(1, 10), (3, 9)], (150, 112, 84, 255)); d.line([(12, 4), (17, 3)], mid + (255,))
+    out[GH * 6:, i * 24:i * 24 + 24] = np.asarray(f)
+q = os.path.join(R, 'public/assets/wingsfx.webp'); Image.fromarray(out).save(q, 'WEBP', quality=88, alpha_quality=90, method=6); print('fx', out.shape[1], 'x', out.shape[0], os.path.getsize(q), 'bytes')

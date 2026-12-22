@@ -174,10 +174,10 @@ function sunShadow(px, py, H, w) {
   ctx.save(); ctx.translate(px, py); ctx.rotate(a); softShadow(L * .45, 0, L * .55, Math.max(w, TS * .2) * .9, .26 * v.day); ctx.restore();
 }
 // 🏛️ the elected mayor: a gold ring on the floor (sparks running round it) and gold flames licking up around them (or their car: car = its half-width in tiles)
-function drawMayorFx(px, py, H, t, car, front) {
+function drawMayorFx(px, py, H, t, car, front, w = 3) {   // w: the places it has (fxplace.js): 1 the ring, 2 the flames
   const rx = TS * (car || .5), ry = rx * (car ? .28 : .34), lo = FX_LOW || ECO, pul = .8 + Math.sin(t / 420) * .2;
   ctx.save();
-  if (!front) {
+  if (!front && w & 1) {
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 * pul; ctx.drawImage(glowImg('255,170,40', 24), px - rx * 1.4, py - ry * 1.7, rx * 2.8, ry * 3.4);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.lineWidth = Math.max(3, TS * .085); ctx.strokeStyle = 'rgba(120,70,8,.85)'; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();   // a dark rim so it reads on snow too
@@ -186,6 +186,7 @@ function drawMayorFx(px, py, H, t, car, front) {
   const sp = glowImg('255,236,160', 8); ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < (lo ? 3 : 6); i++) { const a = t / 600 + i * Math.PI * 2 / (lo ? 3 : 6), s = TS * .1; ctx.drawImage(sp, px + Math.cos(a) * rx - s, py + Math.sin(a) * ry - s, s * 2, s * 2); }
   }
+  if (!(w & 2)) return ctx.restore();
   // flames: gold-orange tongues rising from the ring, shrinking and fading as they climb (drawn solid so they show on light ground)
   ctx.globalCompositeOperation = 'source-over';
   const fl = glowImg('255,150,20', 16, 16, [[0, 1, '255,240,150'], [.35, .9, '255,196,50'], [.7, .45], [1, 0]]), n = lo ? 10 : 22, Hh = car ? TS * 1.1 : H * .85;

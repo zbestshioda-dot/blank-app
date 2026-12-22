@@ -22,3 +22,8 @@ T('gem car: taken back, off the road, gems returned', () => {
   assert.equal(refund(x, 'car:phantom', O, P, V).gems, 400); assert.deepEqual(x.vehicles, []); assert.equal(x.ride, ''); assert.equal(x.gems, 400);
   assert.deepEqual(buys({ vehicles: ['phantom'] }, O, P, V).map(b => b[0]), ['car:phantom']);
 });
+T('won from the gacha machine: not on the list, no gems back', () => {
+  const x = { outfits: ['angel'], pets: ['runeturtle', 'shiba'], gems: 5, gc: { w: ['p:runeturtle', 'o:angel'] } };
+  assert.equal(typeof refund(x, 'pet:runeturtle', O, P), 'string'); assert.equal(typeof refund(x, 'angel', O, P), 'string'); assert.equal(x.gems, 5); assert.equal(x.pets.length, 2);
+  assert.deepEqual(buys(x, O, P).map(b => b[0]), ['pet:shiba']);
+});

@@ -49,75 +49,6 @@ function frameHtml(id, sz, fit = true) {
 let godFindRes = null, ledgerRes = null, payRes = null, payAdm = null, payBackRef = '';
 const paySel = { pack: 'p100', m: 'slip', to: '' };
 let payOpenRef = '';
-// 💎 PromptPay QR (draw) and slip QR (read): small libraries, loaded only when the top-up shop opens
-const libLoad = {};
-const loadLib = (k, src) => libLoad[k] || (libLoad[k] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { delete libLoad[k]; no(new Error('load ' + k)); }; document.head.appendChild(sc); }));
-const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', JSQR_LIB = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
-async function readSlipQR(file) {
-  const bmp = await createImageBitmap(file);
-  const tries = [1400, 900, 2000, 600];
-  if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(bmp); if (r[0]?.rawValue) return r[0].rawValue; } catch { } }
-  await loadLib('jsqr', JSQR_LIB);
-  for (const mx of tries) {
-    const k = Math.min(1, mx / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
-    const r = window.jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
-    if (r?.data) return r.data;
-  }
-  return '';
-}
-function bindPay(root) {
-  const to = root.querySelector('#payTo'); if (to) to.onchange = () => { paySel.to = to.value; refreshPanel(true); };
-  const cv = root.querySelector('#payQr');
-  if (cv && cv.dataset.qr) loadLib('qr', QR_LIB).then(() => {
-    const q = window.qrcode(0, 'M'); q.addData(cv.dataset.qr); q.make();
-    const n = q.getModuleCount(), cell = Math.max(4, Math.floor(260 / (n + 8))), sz = cell * (n + 8), g = cv.getContext('2d');
-    cv.width = cv.height = sz; g.fillStyle = '#fff'; g.fillRect(0, 0, sz, sz); g.fillStyle = '#000';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + 4) * cell, (r + 4) * cell, cell, cell);
-    const sv = root.querySelector('#payQrSave'); if (sv) sv.onclick = () => cv.toBlob(async b => {   // 📱 phones: the share sheet has "Save Image" (a download link lands in Files on iPhone, not Photos)
-      const name = `promptpay-${cv.dataset.ref}.png`, file = b && new File([b], name, { type: 'image/png' });
-      if (file && navigator.canShare?.({ files: [file] })) { try { return await navigator.share({ files: [file] }); } catch (e) { if (e?.name === 'AbortError') return; } }
-      const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = name; a.click();
-    }, 'image/png');
-  }).catch(() => { cv.replaceWith(Object.assign(document.createElement('div'), { className: 'sub', textContent: 'โหลด QR ไม่สำเร็จ ลองปิดแล้วเปิดใหม่ หรือโอนเข้าพร้อมเพย์ตามเลขด้านล่าง' })); });
-  const f = root.querySelector('#paySlip'), pk = root.querySelector('#paySlipPick');
-  if (pk && f) pk.onclick = () => f.click();
-  if (f) f.onchange = async () => {
-    const file = f.files?.[0]; f.value = ''; if (!file) return;
-    toast('กำลังอ่านสลิป…', '📷');
-    let qr = ''; try { qr = await readSlipQR(file); } catch { }
-    if (!qr) return toast('หา QR บนสลิปไม่เจอ ใช้รูปสลิปเต็มใบที่บันทึกจากแอปธนาคาร (อย่าครอปจนตัด QR)', '📷', false);
-    send({ t: 'pay', op: 'slip', ref: f.dataset.ref, qr });
-  };
-}
-try { const q = new URLSearchParams(location.search); if (q.get('paid')) payBackRef = q.get('paid').replace(/\D/g, '').slice(0, 20); if (q.get('paid') || q.get('paycancel')) history.replaceState(null, '', location.pathname); } catch { }
-const PAY_ST = { new: ['⏳ รอชำระ', 'var(--muted,#999)'], paid: ['✅ สำเร็จ', 'var(--good)'], review: ['🔎 รอตรวจสอบ', '#e0913a'], exp: ['หมดอายุ', '#999'], void: ['↩️ ยกเลิกแล้ว', '#c9302c'] };
-// ✨ live previews of the paid items: the sparkly supporter title over your own character, and you in the angel / fairy outfit
-let ppRaf = 0;
-function paintPayPrev(c, t) {
-  let W = c.clientWidth, Hh = c.clientHeight; const d = Math.min(2, window.devicePixelRatio || 1); if (!W || !Hh || !me) return;
-  if (c.width !== Math.round(W * d)) { c.width = Math.round(W * d); c.height = Math.round(Hh * d); }
-  const g = c.getContext('2d'), z = 1.35; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(d * z, 0, 0, d * z, 0, 0);
-  const mp = P.get(myId) || {}, kind = c.dataset.pp, angel = kind !== 'title'; W /= z; Hh /= z;
-  const p = { id: -77, name: me.name, c: mp.c, g: me.gender, lk: me.look || {}, of: angel ? 'angel' : mp.of, title: kind !== 'angel' ? (G.payTitle?.title || 'ผู้สนับสนุนเมือง') : '', tr: 8 };
-  const H = Hh * .56, k = H / CH_REF, px = W / 2, py = Hh * .95, gold = p.g === 'f' ? 'fairy' : 'angel', nm = NAME_MODE;
-  ctx = g; NAME_MODE = 'all';
-  try {
-    if (angel) drawAura(px, py, H, t, false, gold);
-    drawCharTo(g, p, px, py, k, 'front', 0);
-    if (angel) drawAura(px, py, H, t, true, gold);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    nameAndBubble(p, px, py - H * .97, true, t);
-  } finally { ctx = mainCtx; NAME_MODE = nm; }
-}
-function ppLoop() {
-  const cs = document.querySelectorAll('canvas[data-pp]'); if (!cs.length) { ppRaf = 0; return; }
-  const t = performance.now(); cs.forEach(c => { if (c.offsetParent) paintPayPrev(c, t); }); ppRaf = requestAnimationFrame(ppLoop);
-}
-const ppStart = () => whenChars(() => { if (!ppRaf) ppRaf = requestAnimationFrame(ppLoop); });
-const hasAngel = () => (me?.outfits || []).includes('angel'), vipOnC = () => (me?.vipT || 0) > Date.now() + clockOff;
-// banner shown after entering the game (once a day at most if the player ticks "not today"); the ✕ closes it
 // 🏮 the festival poster after entering the game, once a day while the event runs ("coming soon" until the night itself)
 // 🦊 nine-tail outfit launch sale: 💎800 until o.sale, then o.full (the server's price follows the same clock)
 const ofSale = o => !!(o?.sale && Date.now() + clockOff < o.sale);
@@ -161,82 +92,6 @@ function lkBanner() {
   el.querySelector('.lkGo').onclick = () => { close(); openPanel({ kind: 'lkev' }); send({ t: 'lkv' }); };
   document.body.appendChild(el); FX.play('chime');
 }
-function payBanner() {
-  if (nbQuiet()) return;
-  if (!G?.pay?.on || !me || $('#payBan')) return;
-  let skip = ''; try { skip = localStorage.getItem('lt_payban') || ''; } catch { }
-  if (skip === new Date().toDateString()) return;
-  const dw = $('#dailyWrap'); if ((dw && dw.offsetParent) || $('#lkBan') || !$('#tut')?.classList.contains('hidden') && $('#tut')?.offsetParent) return void setTimeout(payBanner, 1500);   // wait for the daily reward / tutorial to close first
-  const showT = !vipOnC(), showA = !hasAngel(); if (!showT && !showA) return;
-  const ofn = G.outfitDefs?.angel ? (me.gender === 'f' && G.outfitDefs.angel.nf ? G.outfitDefs.angel.nf : G.outfitDefs.angel.name) : 'ชุดเทวดา';
-  const el = document.createElement('div'); el.id = 'payBan';
-  el.innerHTML = `<div class="pbBox"><button class="pbX" title="ปิด">✕</button><div class="pbH">✨ ของพิเศษ เฉพาะผู้สนับสนุนเมือง ✨</div>
-    <div class="pbRow">${showT ? `<div class="pbIt"><canvas data-pp="title"></canvas><b>💖 ฉายาวิ้งวับ</b><small>30 วัน · ${G.pay.vip} LC</small></div>` : ''}${showA ? `<div class="pbIt"><canvas data-pp="angel"></canvas><b>😇 ${esc(ofn)}</b><small>ใส่ได้ถาวร · ${G.pay.angel} LC</small></div>` : ''}</div>
-    <button class="primary big pbGo">💎 ดูแพ็กเติมเงิน</button><label class="pbNo"><input type="checkbox"> วันนี้ไม่ต้องแสดงอีก</label></div>`;
-  const close = () => { try { if (el.querySelector('.pbNo input').checked) localStorage.setItem('lt_payban', new Date().toDateString()); } catch { } el.remove(); };
-  el.querySelector('.pbX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
-  el.querySelector('.pbGo').onclick = () => { close(); FN.openTopup(); };
-  document.body.appendChild(el); ppStart();
-}
-function gemSwapBox() {   // 💎 → LC (1💎 = 500 LC, up to 💎100 a day; the server checks)
-  const g = me?.gems || 0;
-  return `<div class="item swapBox"><b>💱 แลกเพชรเป็นเงิน</b> <small>1💎 = 500 LC · วันละไม่เกิน 💎100</small>
-    <div class="swapG">${[10, 50, 100].map(n => B(`💎${n}<small>${money(n * 500)}</small>`, { t: 'gemswap', n }, n >= 100 ? 'primary' : '', !me?.gemInf && g < n)).join('')}</div></div>`;
-}
-function vipBox(R) {   // 👑 VIP tiers from total paid (server/vip.js)
-  if (!R.vip) return ''; const paid = R.paid || 0, lv = R.vip.filter(t => paid >= t.thb).length, nx = R.vip[lv];
-  const renew = [[me.card?.until, '💳 บัตรรายเดือน'], [R.vipT, '💖 ฉายา']].filter(([u]) => u > Date.now() + clockOff && u - Date.now() - clockOff <= R.rnD * 864e5).map(x => x[1]);
-  return `<div class="jobbox"><b><img class="cardIc" src="assets/ui/c_vip.webp" alt=""> VIP ${lv || '-'}</b> · เติมสะสม ฿${paid.toLocaleString()}${nx ? `<br><small>อีก ฿${(nx.thb - paid).toLocaleString()} ขึ้น VIP ${nx.lv} รับ 💎${nx.gems} + ป้าย 👑${nx.lv} ข้างชื่อ</small><div style="height:6px;background:#0002;border-radius:3px;margin-top:4px"><div style="height:100%;width:${Math.min(100, Math.round(paid / nx.thb * 100))}%;background:#f5b400;border-radius:3px"></div></div>` : '<br><small>VIP สูงสุดแล้ว 🏆</small>'}
-    <small style="display:block;margin-top:4px;opacity:.8">${R.vip.map(t => `${paid >= t.thb ? '✅' : '👑'}${t.lv} ฿${t.thb}→💎${t.gems}`).join(' · ')}</small>${lv && R.vm ? (R.vm.thb >= R.vm.need[lv] ? `<div style="margin-top:4px">✨ <b>บัตรเรืองแสงเดือนนี้แล้ว</b> (เติมเดือนนี้ ฿${R.vm.thb.toLocaleString()})${R.vm.got ? ` · ได้ 💎${R.vm.gems[lv]} แล้ว` : ''}</div>` : `<div style="margin-top:4px">✨ เติมเดือนนี้อีก ฿${(R.vm.need[lv] - R.vm.thb).toLocaleString()} บัตร VIP ${lv} จะเรืองแสงถึงสิ้นเดือน + 💎${R.vm.gems[lv]}</div>`) : ''}${renew.length ? `<div style="margin-top:4px;color:var(--good)">🔁 ${renew.join(' + ')} ใกล้หมด · ต่ออายุตอนนี้รับโบนัส 💎${R.rnG}</div>` : ''}</div>`;
-}
-function topupHtml() {
-  const R = payRes; if (!R) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
-  if (!R.on && !R.pv) return `<h2>💎 ร้านเติมเงิน</h2><div class="sub">ระบบเติมเงินยังไม่เปิดให้บริการ${me?.admin ? '<br>แอดมิน: ตั้งค่า SLIP2GO_SECRET + PROMPTPAY_ID หรือ BEAM_MERCHANT_ID + BEAM_API_KEY ใน Fly.io ก่อน' : ''}</div>`;
-  const avail = p => !(p.kind === 'outfit' && R.hasAngel && !paySel.to) && !(p.kind === 'starter' && (R.stBuy || paySel.to)) && !(p.kind === 'pass' && (R.prem && !paySel.to || !R.tpOn));
-  if (!R.packs.find(p => p.id === paySel.pack && avail(p))) paySel.pack = (R.packs.find(p => p.id === 'p100') || R.packs[0]).id;
-  const pk = R.packs.find(p => p.id === paySel.pack);
-  if (!R.methods[paySel.m]) paySel.m = Object.keys(R.methods)[0];
-  const ofn = G.outfitDefs?.angel ? (me.gender === 'f' && G.outfitDefs.angel.nf ? G.outfitDefs.angel.nf : G.outfitDefs.angel.name) : 'ชุดเทวดา';
-  const vipLeft = R.vipT > Date.now() + clockOff ? Math.ceil((R.vipT - Date.now() - clockOff) / 86400e3) : 0;
-  const card = p => { const on = p.id === paySel.pack, ok = avail(p), bon = !p.kind && R.first ? Math.round(p.gems * R.bonus) : 0, k = p.kind || 'gem';
-    const [ic, nm, mid, sm, rib] = k === 'card' ? ['<img class="cardIc big" src="assets/ui/c_month.webp" alt="">', 'บัตรรายเดือน', `💎${p.total}`, me.card ? `✅ เหลือ ${Math.ceil((me.card.until - Date.now() - clockOff) / 864e5)} วัน · ซื้อต่ออายุ` : `💎${p.gems} ทันที + 💎${p.daily}/วัน × ${p.days}`, 'คุ้ม ×4']
-      : k === 'rename' ? ['<img class="cardIc big" src="assets/ui/c_rename.webp" alt="">', 'บัตรเปลี่ยนชื่อ', '', me.rnCard ? `✅ มีอยู่ ${me.rnCard} ใบ · ใช้ที่ ✏️ แก้ไขชื่อ` : 'เปลี่ยนชื่อฟรี 1 ครั้ง (ปกติ 💎100)', '']
-      : k === 'pass' ? ['<img class="cardIc big" src="assets/ui/c_vip.webp" alt="">', 'บัตร VIP', 'พาสเมืองพรีเมียม', !R.tpOn ? '⏳ เริ่ม 1 ธ.ค.' : R.prem && !paySel.to ? '✅ มีแล้วเดือนนี้' : R.pLate ? '🎁 ได้พาสเดือนหน้าด้วย!' : '💎350+ · 🥚×4 · รับย้อนหลังได้', 'ฮิต']
-      : k === 'starter' ? ['🎁', 'แพ็กมือใหม่', `💎${p.gems} + 🥚×${p.eggs}`, R.stBuy ? '✅ ซื้อไปแล้ว' : 'ซื้อได้ครั้งเดียว', 'มือใหม่']
-      : k === 'title' ? ['<canvas class="ppCv" data-pp="title"></canvas>', 'ฉายาพิเศษ', titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8), `30 วัน · สีวิ้งวับ${vipLeft ? ` · เหลือ ${vipLeft} วัน` : ''}`, '']
-      : k === 'outfit' ? ['<canvas class="ppCv" data-pp="angel"></canvas>', esc(ofn), '', ok ? 'ชุดพิเศษ + ออร่า · ไม่มีขายในร้าน' : '✅ คุณมีชุดนี้แล้ว', '']
-      : ['💎', '', `💎${p.gems}`, bon ? `<b style="color:var(--good)">+${bon} โบนัส</b>` : '', p.tag || ''];
-    return `<button class="item shopT k-${k}${on ? ' on' : ''}" ${ok ? '' : 'disabled'} data-m='${JSON.stringify({ fn: 'payPack', id: p.id })}'>${rib ? `<i class="rib">${rib}</i>` : ''}${on ? '<i class="ck">✓</i>' : ''}<span class="ic">${ic}</span>${nm ? `<b class="nm2">${nm}</b>` : ''}${mid ? `<b class="mid">${mid}</b>` : ''}${sm ? `<small>${sm}</small>` : ''}<span class="pz">฿${p.thb}</span></button>`; };
-  const special = R.packs.filter(p => p.kind), gems = R.packs.filter(p => !p.kind);
-  const what = o => (o.pack === 'tpass' ? '👑 บัตร VIP (พาสเมือง)' : o.pack === 'rncard' ? '✏️ บัตรเปลี่ยนชื่อ' : o.pack === 'starter' ? '🎁 แพ็กมือใหม่' : o.pack === 'month' ? '💳 บัตรรายเดือน' : o.pack === 'vip' ? '💖 ฉายาพิเศษ 30 วัน' : o.pack === 'angel' ? '😇 ' + ofn : `💎${o.gems}${o.bonus ? ` +${o.bonus}` : ''}`) + (o.tn ? ` 🎁 ให้ ${esc(o.tn)}` : '');
-  if (!R.methods[paySel.m] && Object.keys(R.methods).length) paySel.m = Object.keys(R.methods)[0];   // only one way open
-  const cs = me.contacts || []; if (paySel.to && !cs.some(c => c.p === paySel.to)) paySel.to = '';
-  const tn = paySel.to && cs.find(c => c.p === paySel.to).n;
-  const gift = `<div class="secT">🎁 ส่งเป็นของขวัญ</div><select id="payTo" style="width:100%"><option value="">ซื้อให้ตัวเอง</option>${cs.map(c => `<option value="${esc(c.p)}" ${c.p === paySel.to ? 'selected' : ''}>🎁 ให้ ${esc(c.n)}</option>`).join('')}</select>${cs.length ? '' : '<small style="opacity:.75">ยังไม่มีเพื่อนในรายชื่อโทรศัพท์</small>'}`;
-  const my = (R.my || []).map(o => { const st = PAY_ST[o.st] || [o.st, '#999'];
-    return `<div class="item"><div class="nm">${what(o)} · ฿${o.thb}<small>${new Date(o.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · #${o.ref}${o.why ? '<br>⚠️ ' + esc(o.why) : ''}</small></div><b style="color:${st[1]};white-space:nowrap">${st[0]}</b>${o.st === 'new' && o.qr && o.ref !== payOpenRef ? B('📷 ส่งสลิป', { fn: 'payShow', ref: o.ref }) : ''}${o.st === 'new' && o.url ? B('💳 จ่ายต่อ', { fn: 'payGo', url: o.url }) + B('🔄 เช็ก', { fn: 'payCheck', ref: o.ref }) : ''}</div>`; }).join('');
-  const op = (R.my || []).find(o => o.ref === payOpenRef && o.st === 'new' && o.qr);
-  const box = op ? `<div class="jobbox" style="text-align:center"><b>สแกนจ่าย ฿${op.thb} รับ ${what(op)}</b><br><small>#${op.ref}</small><br>
-      <canvas id="payQr" data-qr="${esc(op.qr)}" data-ref="${op.ref}" style="width:220px;height:220px;max-width:100%;background:#fff;margin:6px auto;display:block"></canvas>
-      <small>พร้อมเพย์ ${esc(R.pp || '')}${R.to ? ` · ชื่อบัญชี <b>${esc(R.to)}</b>` : ''}<br>ยอดต้องเป็น <b>฿${op.thb}</b> พอดี · ตรวจชื่อบัญชีก่อนกดโอน</small>
-      <div class="grid2" style="margin-top:6px"><button type="button" id="payQrSave">💾 บันทึกรูป QR</button>${B('✖ ปิด', { fn: 'payHide' })}</div>
-      <div class="sub" style="margin-top:8px">โอนเสร็จแล้ว ส่งรูปสลิปจากแอปธนาคาร ของจะเข้าทันทีเมื่อตรวจผ่าน</div>
-      <button type="button" class="primary big" id="paySlipPick">📷 อัปโหลดสลิป</button><input type="file" id="paySlip" data-ref="${op.ref}" accept="image/*" hidden></div>` : '';
-  const got = (paySel.to ? `🎁 ${esc(tn)} ได้ ` : '') + (pk.kind === 'rename' ? 'บัตรเปลี่ยนชื่อ 1 ใบ' : pk.kind === 'pass' ? 'บัตร VIP (พาสเมืองพรีเมียม)' : pk.kind === 'starter' ? `💎${pk.gems} + ไข่ ${pk.eggs} ใบ` : pk.kind === 'card' ? 'บัตรรายเดือน 💎700' : pk.kind === 'title' ? 'ฉายาพิเศษ 30 วัน' : pk.kind === 'outfit' ? ofn : '💎' + (pk.gems + (R.first && !paySel.to ? Math.round(pk.gems * R.bonus) : 0)));
-  return `<h2>💎 ร้านเติมเงิน</h2>${R.sb ? '<div class="jobbox">🧪 โหมดทดสอบ (Sandbox) ไม่ตัดเงินจริง</div>' : ''}
-    <div class="shopBal"><span>คุณมี <b>💎${me?.gemInf ? '∞' : (me?.gems || 0).toLocaleString()}</b></span>${R.first ? `<span class="fb">🎉 เติมครั้งแรก +${Math.round(R.bonus * 100)}%</span>` : ''}</div>
-    ${R.vip ? `<details class="prefGroup"><summary>👑 VIP · ฿${(R.paid || 0).toLocaleString()}</summary>${vipBox(R)}</details>` : ''}
-    <div class="secT">💎 เติมเพชร</div><div class="grid2 shopG">${gems.map(card).join('')}</div>
-    <details class="prefGroup" ${pk.kind ? 'open' : ''}><summary>✨ ของพิเศษ</summary><div class="grid2 shopG">${special.map(card).join('')}</div></details>
-    ${gift}${Object.keys(R.methods).length > 1 ? `<div class="secT">💳 ช่องทางชำระ</div><div class="grid2">${B('📱 พร้อมเพย์ + สลิป', { fn: 'payMethod', id: 'slip' }, paySel.m === 'slip' ? 'primary' : '')}${B('💳 บัตร / PayPal / Apple·Google Pay', { fn: 'payMethod', id: 'paddle' }, paySel.m === 'paddle' ? 'primary' : '')}</div>` : ''}${box}
-    <label class="sub" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="payOk" style="width:auto"> <span>ฉันอายุ 18 ปีขึ้นไป หรือได้รับอนุญาตจากผู้ปกครองแล้ว และเข้าใจว่าของที่ซื้อเป็นไอเทมในเกม ไม่สามารถแลกคืนเป็นเงินได้</span></label>
-    ${R.pv ? `<div class="sub">📱 ชำระผ่านพร้อมเพย์ + ส่งสลิป</div>${B(`⏳ เปิดชำระเร็วๆ นี้ · ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big', true)}` : B(`${paySel.m === 'paddle' ? '💳' : '📱'} ชำระ ฿${pk.thb} รับ ${got}`, { fn: 'payBuy' }, 'primary big')}
-    ${paySel.m === 'paddle' ? '<small style="opacity:.75">💳 ไปหน้าชำระเงินของ Paddle: บัตรเครดิต/เดบิต (รวมบัตรต่างประเทศ) PayPal Apple Pay Google Pay · จ่ายเสร็จกลับเข้าเกม ของเข้าอัตโนมัติ ไม่ต้องส่งสลิป · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>' : ''}<small style="opacity:.75;${paySel.m === 'paddle' ? 'display:none' : ''}">📱 สแกน QR พร้อมเพย์จากแอปธนาคารไหนก็ได้ แล้วอัปโหลดสลิป · ตรวจอัตโนมัติ · 1 สลิปใช้ได้ครั้งเดียว · ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ · มีปัญหาแจ้งแอดมินพร้อมเลขรายการ</small>
-    <div class="sub" style="margin-top:6px;font-size:11.5px">การเติมเงินถือว่ายอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/refund.html" target="_blank">การคืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a></div>
-    ${my ? `<div class="secT">รายการของฉัน</div><div class="list">${my}</div>` : ''}
-    <details class="prefGroup"><summary>💱 ใช้เพชร</summary>${gemSwapBox()}
-    ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}</details>`;
-}
 // 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
 let passRes = null, passShop = false;
 const passIco = (r, of) => r.outfit ? (of ? ['🎽', 'ชุดพิเศษ'] : ['💎', r.gems || 0]) : r.eggs ? ['🥚', '×' + r.eggs] : r.gems ? ['💎', r.gems] : ['💰', r.money >= 1000 ? r.money / 1000 + 'k' : r.money];
@@ -267,17 +122,6 @@ function passHtml() {
       <div class="vpCol vpMile"><b class="vpN">${mt}</b>${cell('g', mt)}${cell('f', mt)}</div></div>
     <div class="vpBot">${can ? B(`🎁 รับทั้งหมด (${can})`, { t: 'tpass', op: 'claim', n: 'all', tr: 'f' }, 'primary') + (R.prem && back ? ' ' + B('💎 รับพรีเมียมทั้งหมด', { t: 'tpass', op: 'claim', n: 'all', tr: 'g' }, 'primary') : '') : '<span></span>'}
       ${B(R.prem ? '👑 พรีเมียมแล้ว' : '👑 เปิดพาสพรีเมียม', { fn: 'passTab', v: 1 }, 'vpOpen')}</div></div>`;
-}
-function offerPop(m) {
-  if ($('#payBan') || panel?.kind === 'topup') return;
-  const pk = m.pk, el = document.createElement('div'); el.id = 'payBan';
-  el.innerHTML = `<div class="pbBox"><button class="pbX" title="ปิด">✕</button><div class="pbH">${m.why === 'lv' ? '🎉 เลเวลอัปแล้ว! ' : ''}🎁 ${esc(pk.name)}</div>
-    <div style="font-size:30px;margin:6px 0">💎${pk.gems} + 🥚×${pk.eggs}</div><small>ซื้อได้ครั้งเดียวต่อบัญชี · คุ้มกว่าแพ็กปกติเกือบ 2 เท่า</small>
-    <button class="primary big pbGo">แค่ ฿${pk.thb} · ดูเลย</button></div>`;
-  const close = () => el.remove();
-  el.querySelector('.pbX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
-  el.querySelector('.pbGo').onclick = () => { close(); paySel.pack = pk.id; paySel.to = ''; FN.openTopup(); };
-  document.body.appendChild(el); FX.play('chime');
 }
 setInterval(() => { const b = $('#passBtn'); if (!b || !me) return; const n = Math.max(0, me.tp || 0); b.classList.toggle('tpHas', n > 0); $('#meGems')?.classList.toggle('tpHas', n > 0); const s = b.querySelector('s'); if (s) s.textContent = n > 9 ? '9+' : n || ''; }, 1500);
 function payAdminHtml() {
@@ -338,7 +182,7 @@ function frameRows() {
   const sec = (t, list) => `<div class="secT">${t}</div><div class="frmGrid">${list.map(card).join('')}</div>`;
   return sec('💍 กรอบโลหะและอัญมณี', G.frameDefs.slice(0, 12)) + sec('🌸 กรอบน่ารัก', G.frameDefs.slice(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · กาแล็กซีได้จากที่ลับครบ 5 จุด)', G.frameDefs.slice(24));
 }
-const RAR = ['', 'ธรรมดา', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'พิเศษ', 'ในตำนาน', 'ผู้สนับสนุน'];
+const RAR = ['', 'ธรรมดา', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'พิเศษ', 'ในตำนาน', 'ผู้สนับสนุน', 'เหนือตำนาน'];   // 9: outfits with a rank of their own (OUTFITS.rar)
 const RAR_COL = ['#ffd34d', '#e8e8e8', '#7be07b', '#62b8ff', '#d08cff', '#ffb43c', '#ffd34d', '#ff6bd6', '#ff9be6'];
 const titleHtml = (t, r) => t ? `<span class="ttl rar${r || 1}">«${esc(t)}»</span>` : '';
 // shrink a photo from the album to a small square JPEG before it is sent (kept under ~20 KB)

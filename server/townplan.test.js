@@ -27,3 +27,6 @@ ok(D.STATIONS.find(s => s.id === 'fishclub2')?.type === 'fishclub' && near(D.STA
 { const L = []; for (const s of D.STATIONS.filter(s => s.area === 'town' && s.label === 'ม้านั่ง')) if (!L.find(b => Math.abs(b.y - s.y) < .3 && Math.abs(b.x - s.x) < 1.4)) L.push(s);
   ok(L.length >= 12, `sponsor benches: ${L.length} pairs, the first 12 are sold`); for (const s of L.slice(0, 12)) assert.ok(near(s.x, s.y, 1.5), 'bench ' + s.id); }
 ok(!D.PROPS.some(p => /^(foodtruck|icecream|cartstall|b_cafe2_f)$/.test(p.s) && p.x < 60 && p.y > 90), 'no food trucks or carts in the fun park (user 21 Dec)');
+{ const n = D.NB_SPAWN, g = D.STATIONS.find(s => s.id === 'guide'), j = D.STATIONS.find(s => s.id === 'staff_beggar'), d = Math.hypot(n.x - g.x, n.y - g.y);   // 🐣 user 22 Dec: newcomers start on the square
+  ok(!D.blocked(n.x, n.y) && near(n.x, n.y, .8) && D.TILES[n.y | 0][n.x | 0] === 'k' && d > g.r && d < 4 && near(j.x, j.y, 1.2), 'newcomers start on the paving of the square, พี่ฟ้า beside them, and can walk to ลุงจุก');
+  ok(!D.blocked(D.LAKE_EDGE.x, D.LAKE_EDGE.y) && near(D.LAKE_EDGE.x, D.LAKE_EDGE.y, .8), "the lake's edge (out of the haunted house) is free"); }

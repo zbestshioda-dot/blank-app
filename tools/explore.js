@@ -54,7 +54,7 @@ async function bot(b, who, until) {
   if (await p.locator('#otherAcct').isVisible().catch(() => false)) await p.click('#otherAcct');
   await p.fill('#inName', name); await p.fill('#inPin', PIN); await p.click('#loginGo'); await sleep(4000);
   for (let i = 0; i < 8; i++) {   // trusted clicks: anti-bot button, tutorial/story skips, daily bonus
-    for (const s of ['#hcBox button', 'button:text-is("ข้าม")', 'button:text-is("ข้ามเรื่อง")', '#tutSkip']) { const l = p.locator(s).first(); if (await l.isVisible().catch(() => false)) await l.click().catch(() => { }); }
+    for (const s of ['#hcBox button', 'button:text-is("ข้าม")', 'button:text-is("ข้ามเรื่อง")', '#tutSkip', '#tut.how #tutNext']) { const l = p.locator(s).first(); if (await l.isVisible().catch(() => false)) await l.click().catch(() => { }); }
     await sleep(500);
   }
   if (!await pos(p)) { await issue('login_fail', 'no character after login', who, act, p); return ctx.close(); }

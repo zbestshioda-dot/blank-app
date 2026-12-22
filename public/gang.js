@@ -752,12 +752,12 @@ function renderPanel(p) {
             <div class="sub">${rod ? `${esc(rod.desc)} · กรอบเขียว ${Math.round((rod.bar || .25) * 100)}% · โชคปลาหายาก x${rod.luck} · ขยะ ${Math.round(rod.junk * 100)}%` : esc(o.d.fx[o.t - 1] || '')}</div>
             <div class="bdAct">${rod ? B(o.n ? 'ถืออยู่ ✓' : '🎣 ถือเบ็ดนี้', { t: 'rod', id: sel.slice(4) }, o.n ? 'primary big' : 'good big', !!o.n) : ''}</div>`; }
         else if (sel) { const it = G.items[sel], q = me.inv[sel];
-          const act = it.egg ? B('🐣 เปิดไข่', { t: 'use', item: sel }, 'primary big') : it.eat ? B(`${it.kind === 'meal' || it.kind === 'crop' || it.kind === 'fish' ? 'กิน' : 'ใช้'}`, { t: 'use', item: sel }, 'primary big') : it.hold ? B(heldTool === sel ? '✋ เก็บเข้ากระเป๋า' : '✋ ถือ', { fn: 'holdTool', item: sel }, heldTool === sel ? 'big' : 'primary big') + (it.desc ? `<div class="sub">${esc(it.desc)}</div>` : '') : '';
+          const act = it.egg ? B('🐣 เปิดไข่', { t: 'use', item: sel }, 'primary big') : sel === 'gticket' && gcOn() ? B('🎱 ไปหมุนตู้กาชา', { fn: 'gacha' }, 'primary big') : it.eat ? B(`${it.kind === 'meal' || it.kind === 'crop' || it.kind === 'fish' ? 'กิน' : 'ใช้'}`, { t: 'use', item: sel }, 'primary big') : it.hold ? B(heldTool === sel ? '✋ เก็บเข้ากระเป๋า' : '✋ ถือ', { fn: 'holdTool', item: sel }, heldTool === sel ? 'big' : 'primary big') + (it.desc ? `<div class="sub">${esc(it.desc)}</div>` : '') : '';
           const hnow = heldTool === sel && !heldHead, onH = heldTool === sel && heldHead, holdB = it.hold || it.egg ? '' : B(hnow ? '✋ เก็บ' : '✋ ถือ', { fn: 'holdTool', item: sel }, hnow ? '' : 'good') + B(onH ? '🙌 เก็บ' : '🙌 ทูนหัว', { fn: 'holdTool', item: sel, head: 1 }, onH ? '' : 'good');   // 🙌 or carried on the head (arms raised)   // ✋ any item can be held in the hand (everyone sees it)
           const sellAt = it.kind === 'crop' ? ['market', 'ตลาดกลาง', wd?.mk?.[sel]?.npc || 0] : it.kind === 'fish' && !it.nosell ? ['fishclub', 'สมาคมประมง', wd?.mk?.[sel]?.farm || 0] : null;   // 💰 home-grown food and fish: where they sell
           det = `<div class="bdHead">${itemIco(sel, 84, 64)}<div><b>${esc(it.name)}</b>${rarTag(sel)}<small>${CATNM[catOf(sel)]} · มี ${q.toLocaleString()} ชิ้น</small></div></div>
-            <div class="bdRows"><span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}${it.buff ? `<span>บัพ 20 นาที</span><b>${buffTxt(sel)}</b>` : ''}${sellAt ? `<span>ขายได้ที่</span><b>${sellAt[1]} ~${money(sellAt[2])} / ชิ้น</b>` : ''}</div>
-            ${it.desc ? `<div class="sub">${esc(it.desc)}</div>` : ''}${it.egg ? '<div class="sub">ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)</div>' : ''}
+            <div class="bdRows">${it.base ? `<span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>` : `<b style="grid-column:1/-1;text-align:left;font-weight:500">${esc(it.desc || (it.egg ? 'ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)' : 'ขายไม่ได้'))}</b>`}${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}${it.buff ? `<span>บัพ 20 นาที</span><b>${buffTxt(sel)}</b>` : ''}${sellAt ? `<span>ขายได้ที่</span><b>${sellAt[1]} ~${money(sellAt[2])} / ชิ้น</b>` : ''}</div>
+            ${it.desc && it.base ? `<div class="sub">${esc(it.desc)}</div>` : ''}
             <div class="bdAct">${act}${holdB}${(me.furniture || []).includes('cr_box') && atMyHome() ? B('📦 ใส่กล่อง', { fn: 'boxPut', item: sel }) : ''}${B(STARS.has(sel) ? '★' : '☆', { fn: 'star', item: sel }, STARS.has(sel) ? 'favB on' : 'favB')}${B(LOCKS.has(sel) ? '🔓 ปลดล็อก' : '🔒 ล็อก', { fn: 'lock', item: sel }, LOCKS.has(sel) ? 'bdLocked' : '')}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel }, 'bdDiscard', LOCKS.has(sel))}${sellAt ? B('📍 ไปขาย', { fn: 'guide', key: sellAt[0] }) : ''}</div>`; }
         const sorts = [['cat', 'หมวด'], ['value', 'มูลค่า'], ['qty', 'จำนวน'], ['name', 'ชื่อ']].map(([k, l]) => `<option value="${k}"${sort === k ? ' selected' : ''}>${l}</option>`).join('');
         const fu = (me.furniture || []).filter(k => k !== 'sbed' && G.shop.furniture[fbase(k)] && !G.shop.furniture[fbase(k)].field), fg = fu.filter(k => G.shop.furniture[fbase(k)].cat === 'garden').length;
@@ -769,7 +769,7 @@ function renderPanel(p) {
         return `<h2>🎒 กระเป๋า</h2><div class="bagCash"><b class="money" title="${money(me.money)}">${me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US')}</b><span class="bcG" data-m="${esc(JSON.stringify({ fn: 'open', kind: 'gems' }))}">${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')}</span></div>${eggNote}
           <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" ><div class="bagSlots">${slots || (panel.bq ? `<div class="bagEmpty">ไม่เจอของที่ค้นหา</div>` : `<div class="bagEmpty">🎒 กระเป๋ายังว่าง<br><small>ตกปลา ปลูกผัก หรือซื้อของในร้าน ของจะมาอยู่ตรงนี้</small></div>`)}</div><div class="bagBar"><select id="bagSort" aria-label="เรียง" title="เรียง">${sorts}</select></div></div><div class="bagDet${picked ? ' picked' : ''}">${picked ? B('✕', { fn: 'qtab', set: { gsel: '' } }, 'bdX') : ''}${det}</div></div>`;
       }
-      return `<h2>👗 ตู้เสื้อผ้า</h2>
+      return `<h2>👗 ตู้เสื้อผ้า</h2>${fxBox()}${wingRow()}
         <div class="secT">👕 ชุด</div>
         <div class="setRow"><span><b>ซ่อนชุดอาชีพ</b><small>${job ? `ใส่เสื้อผ้าของตัวเองแทนชุด${G.careers[me.career].name}` : 'ตอนนี้ยังไม่มีชุดอาชีพ'}</small></span>${B(me.hideJob ? 'ซ่อนอยู่' : 'แสดงอยู่', { fn: 'look', set: { hideJob: !me.hideJob } }, me.hideJob ? 'good' : '')}</div>${me.married ? `<div class="setRow"><span><b>ซ่อนฉายาคู่แต่งงาน</b><small>ไม่โชว์ "คู่ของ…" บนหัว (ยังแต่งงานอยู่เหมือนเดิม)</small></span>${B(me.hideSp ? 'ซ่อนอยู่' : 'แสดงอยู่', { fn: 'look', set: { hideSp: !me.hideSp } }, me.hideSp ? 'good' : '')}</div>` : ''}
         ${outfits || '<div class="sub">ชุดพิเศษ (รางวัล) จะมาอยู่ตรงนี้ เช่น 🎽 ชุดนักตกปลา (ตกปลาถึงเลเวลสูงสุด) · ชุดแฟชั่นจะมาเพิ่มในอนาคต</div>'}`;
@@ -1015,17 +1015,17 @@ function renderPanel(p) {
       const ft = 'outfit';   // the shop sells whole outfits only (shirts and trousers are gone)
       return `<h2>👗 ร้านแฟชั่น</h2><div class="sub">${hoursTxt('fashion')} · ขายชุดพิเศษใส่ทั้งตัว แต่งตัวใหม่แล้วมีความสุขเพิ่ม · ชุดที่ซื้อแล้วถอด/ใส่ได้ฟรีตลอด · ย้อมผมที่ร้านทำผม 💈</div>
         ${ft !== 'outfit' ? sec(ft, ft === 'shirt' ? '👕 เสื้อ' : '👖 กางเกง') : `
-        ${foxBox()}<div class="sub" style="margin-top:10px"><b>👗 ชุดพิเศษ</b> · ใส่ทับทั้งตัว (แทนชุดอาชีพด้วย) · ซื้อครั้งเดียว ถอด/ใส่ได้ตลอด</div>${(() => { const CT = [['casual', '👕 ลำลอง'], ['thai', '🇹🇭 ไทย & เทศกาล'], ['costume', '🎭 คอสตูม']], oc = CT.some(c => c[0] === p.oc) ? p.oc : 'casual';
+        ${foxBox()}${maskBox()}<div class="sub" style="margin-top:10px"><b>👗 ชุดพิเศษ</b> · ใส่ทับทั้งตัว (แทนชุดอาชีพด้วย) · ซื้อครั้งเดียว ถอด/ใส่ได้ตลอด</div>${(() => { const CT = [['casual', '👕 ลำลอง'], ['thai', '🇹🇭 ไทย & เทศกาล'], ['costume', '🎭 คอสตูม']], oc = CT.some(c => c[0] === p.oc) ? p.oc : 'casual';
           const ok = ([id, o]) => (o.price || o.gems) && !o.nosale && (!o.adm || me.admin);   // ♂ and ♀ both on sale (user 20 Dec): anyone wears either
           const tabs = `<div class="tabs ftabs">${CT.map(([k, l]) => { const n = Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === k && !(me.outfits || []).includes(e[0])).length; return B(`${l} <i class="tcnt">${n}</i>`, { fn: 'qtab', set: { oc: k } }, oc === k ? 'primary' : ''); }).join('')}</div>`;
-          const cost = o => o.gems ? 1e12 + ofGems(o) : o.price;
-          return `<div class="looks rshop cmp">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([i, x], [j, y]) => (me.outfits || []).includes(i) - (me.outfits || []).includes(j) || (oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y))).map(([id, o]) => {
+          const cost = o => o.gems ? 1e12 + ofGems(o) : o.price, isNw = o => o.nw > Date.now() + clockOff ? 1 : 0;   // new ones first
+          return `<div class="looks rshop cmp">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([i, x], [j, y]) => (me.outfits || []).includes(i) - (me.outfits || []).includes(j) || isNw(y) - isNw(x) || (oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y))).map(([id, o]) => {
           const has = (me.outfits || []).includes(id), g = ofGrade(o), sh = OUTFIT_SHEET[o.base || id];
           const vs = o.g ? [o.g] : ['m', 'f'].filter(v => CH_ATLAS.rows[`${v === 'f' ? 'f' : ''}${sh}:down0`] !== undefined);   // ♂/♀ versions that have a sheet
           const vv = vs.length ? vs : [me.gender], v = vv.includes(me.ofg || me.gender) ? (me.ofg || me.gender) : vv.includes(me.gender) ? me.gender : vv[0];   // one card per outfit (user 21 Dec): ♂♀ marks when both fit
           const on = me.outfit === id, nm = v === 'f' && o.nf ? o.nf : ofName(o), mk = vv.map(x => `<b style="font-size:1.25em;color:${x === 'f' ? '#e0559a' : '#3d7fd6'}">${x === 'f' ? '♀' : '♂'}</b>`).join('');
           return [0].map(() => {
-            return `<div class="look graded gr${g} ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}${TRYON && TRYON.of === id ? ' trying' : ''}"><canvas data-of="${id}" data-og="${v}" data-bald="1" data-try="${id}" width="72" height="96"></canvas><small>${mk} ${esc(nm)}</small><span class="rtag r${g}">${RAR[g]}</span>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id, v }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id, v }, ofSale(o) ? 'primary' : '')}</div>`; }).join('');
+            return `<div class="look graded gr${g} ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}${TRYON && TRYON.of === id ? ' trying' : ''}"><canvas data-of="${id}" data-og="${v}" data-bald="1" data-try="${id}" width="72" height="96"></canvas>${!has && isNw(o) ? '<i class="nwTag">ใหม่</i>' : ''}<small>${mk} ${esc(nm)}</small><span class="rtag r${g}">${RAR[g]}</span>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id, v }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id, v }, ofSale(o) ? 'primary' : '')}</div>`; }).join('');
         }).join('') || '<div class="sub">มีครบทุกชุดในหมวดนี้แล้ว 🎉</div>'}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
@@ -1081,12 +1081,8 @@ function renderPanel(p) {
     case 'ach':
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();
-    case 'gems': {   // 💎 diamond shop (user layout 14 Dec): balance card · big top-up card · pass + support side by side
-      const ic = (k, e) => `<span class="gsIc"><img src="assets/gemshop/${k}.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${e}'}))"></span>`;
-      const T = (m, c, k, e, nm, sm, bd) => `<button class="gsCard ${c}" data-m="${esc(JSON.stringify(m))}">${bd ? `<i class="bd">${bd}</i>` : ''}${ic(k, e)}<span class="nm"><b>${nm}</b><small>${sm}</small></span>${c === 'gs-top' ? '<span class="go">›</span>' : ''}</button>`;
-      return `<h2>ร้านเพชร</h2><div class="gsHero">${ic('gem', '💎')}<span><small>เพชรของคุณ</small><b>${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')}</b></span></div>
-        ${T({ fn: 'openTopup' }, 'gs-top', 'topup', '💎', 'เติมเพชร', 'แพ็กเพชร · บัตรรายเดือน · ของพิเศษ', '')}
-        <div class="gsRow">${T({ fn: 'openPass' }, 'gs-pass', 'pass', '🎟️', 'พาสเมือง', 'สะสมแต้ม รับรางวัล', me.tp > 0 ? me.tp : '')}${T({ fn: 'open', kind: 'phone', set: { tab: 'support' } }, 'gs-sup', 'support', '💖', 'สนับสนุน', 'ช่วยให้เมืองอยู่ต่อ', '')}</div>`; }
+    case 'gacha': return gachaPanel(p);   // 🎱
+    case 'gems': return shopHtml();   // 💎 topup.js
     case 'topup': return topupHtml();
     case 'payadmin': return me.admin ? payAdminHtml() : '';
     case 'profile': {
@@ -1095,7 +1091,7 @@ function renderPanel(p) {
       if (p.titles) return `<h2>${B('‹ กลับ', { fn: 'titles' })} 🏅 เปลี่ยนฉายา</h2><div class="sub">สีบอกความหายาก: ${[1, 2, 3, 4, 5].map(r => `<span class="rtag r${r}">${RAR[r]}</span>`).join('')}</div>
         <div class="sub">ตั้งฉายาที่ปลดล็อกแล้วให้ลอยบนหัว ทุกคนในเมืองเห็น · แตะป้ายเพื่อดูวิธีได้</div>${achGrid()}${me.kings?.length ? `<div class="secT">🏆 ฉายาจากการแข่งขัน (เลือกอันที่จะโชว์)</div><div class="list">${[...me.kings, ['none', '🏅 ใช้ฉายาปกติของฉันแทน']].map(([k, t], i) => { const on = me.kpick === k || !me.kpick && i === 0 || me.kpick && me.kpick !== 'none' && k !== 'none' && !me.kings.some(([x]) => x === me.kpick) && i === 0;   // 'none' = my own title: only that row is on
           return `<div class="item ${on ? 'done' : ''}"><div class="nm">${esc(t)}</div>${on ? '<span class="tag">✅ ใช้อยู่</span>' : B('ใช้', { t: 'ktitle', k }, 'primary')}</div>`; }).join('')}</div>` : ''}${me.mod && !me.admin ? (() => { const on = me.title === 'mod'; return `<div class="secT">🛡️ ฉายาผู้ช่วยดูแล</div><div class="list"><div class="item done"><div class="em">🛡️</div><div class="nm">${titleHtml('🛡️ ผู้ดูแลหมู่บ้าน', 6)}<span class="rtag r6">${RAR[6]}</span><small>ใช้ได้ตลอดที่เป็นผู้ช่วยดูแล</small></div>${B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : 'mod' }, on ? 'primary' : 'good')}</div></div>`; })() : ''}${(() => { const on = me.title === 'tid'; return `<div class="secT">🙏 ฉายาทิด</div><div class="list"><div class="item ${me.tid ? 'done' : ''}"><div class="em">🙏</div><div class="nm">${titleHtml('🙏 ทิด', 4)}<span class="rtag r4">${RAR[4]}</span><small>${me.tid ? 'ถาวร · 🧘 จิตใจสงบ: หิวช้าลง 10%' : 'บวชพระครบ 3 วันในเกม แล้วลาสิกขา'}</small></div>${me.tid ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : 'tid' }, on ? 'primary' : 'good') : ''}</div></div>`; })()}${(() => { const T = G.payTitle; if (!T) return ''; const has = me.vipT > Date.now() + clockOff, on = me.title === T.id; const left = has ? Math.ceil((me.vipT - Date.now() - clockOff) / 86400e3) : 0;
-          return `<div class="secT">💖 ฉายาผู้สนับสนุน</div><div class="list"><div class="item ${has ? 'done' : ''}"><div class="em">💖</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r8">${RAR[8]}</span><small>${has ? `เหลืออีก ${left} วัน` : 'ได้จากแพ็กเติมเงิน ฿49 (30 วัน)'}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : G.pay ? B('ดูแพ็ก', { fn: 'openTopup' }) : ''}</div></div>`; })()}<div class="secT">👑 ฉายาเศรษฐี (ซื้อด้วยเงิน)</div><div class="list">${(G.lux || []).map(T => { const has = (me.luxT || []).includes(T.id), on = me.title === T.id;
+          return `<div class="secT">💖 ฉายาผู้สนับสนุน</div><div class="list"><div class="item ${has ? 'done' : ''}"><div class="em">💖</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r8">${RAR[8]}</span><small>${has ? `เหลืออีก ${left} วัน` : 'ได้จากแพ็กเติมเงิน ฿49 (30 วัน)'}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : G.pay ? B('ดูแพ็ก', { fn: 'payPack', id: 'vip' }) : ''}</div></div>`; })()}<div class="secT">👑 ฉายาเศรษฐี (ซื้อด้วยเงิน)</div><div class="list">${(G.lux || []).map(T => { const has = (me.luxT || []).includes(T.id), on = me.title === T.id;
           return `<div class="item ${has ? 'done' : ''}"><div class="em">👑</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r${T.r}">${RAR[T.r] || ''}</span><small>${has ? 'เป็นเจ้าของแล้ว' : money(T.price)}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : B(`ซื้อ ${money(T.price)}`, { t: 'luxbuy', id: T.id }, '', me.money < T.price)}</div>`; }).join('')}</div>
         ${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'titles' })}`;
       if (p.avPick) {   // 🙂 pick a townsfolk picture + background colour (saved on the server, everyone sees it)
@@ -1106,7 +1102,7 @@ function renderPanel(p) {
           ${B('🙂 ใช้หน้าตัวละครของฉัน', { t: 'avpick', reset: 1 }, 'good')}`;
       }
       if (p.frames) return `<h2>${B('‹ กลับ', { fn: 'frames' })} 🖼️ กรอบรูป</h2>${frameRows()}${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'frames' })}`;
-      const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {} };
+      const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {}, wg: me.wgo ? 1 : 0 };
       const myAch = G.ach.filter(a => !a.nt && (me.ach || []).includes(a.id)).sort((x, y) => (y.r || 1) - (x.r || 1));
       if (p.showEd) {
         // tabs (one category at a time), small tiles you tap directly, the preview stays on top while you pick
@@ -1145,7 +1141,7 @@ function renderPanel(p) {
     }
     case 'mail': {
       if (!p.read) { p.read = 1; if ((me.mailN || 0) > 0) send({ t: 'mailread' }); }
-      const rows = mailList.map(x => `<div class="mailItem ${x.read ? '' : 'new'}"><small>${x.read ? '' : '🆕 '}จาก <b>${esc(x.from)}</b> · ${new Date(x.t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</small><p style="white-space:pre-wrap">${esc(x.text)}</p>${x.gift ? (x.got ? '<div class="sub">✅ รับของขวัญแล้ว</div>' : B(`🎁 รับของขวัญ${x.gift.eggs ? ` 🥚x${x.gift.eggs}` : ''}${x.gift.gems ? ` 💎${x.gift.gems}` : ''}${x.gift.outfit ? ` 🎽 ${ofName(G.outfitDefs[x.gift.outfit])}` : ''}`, { t: 'mailclaim', id: x.id }, 'primary')) : ''}
+      const gf = x => x.gift && !x.got ? x.go ? 2 : 1 : 0, rows = [...mailList].sort((a, b) => gf(b) - gf(a)).map(x => `<div class="mailItem ${x.read ? '' : 'new'}"><small>${x.read ? '' : '🆕 '}จาก <b>${esc(x.from)}</b> · ${new Date(x.t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</small><p style="white-space:pre-wrap">${esc(x.text)}</p>${x.go === 'gacha' && gcOn() ? B(x.got ? '🎱 ไปที่ตู้กาชา' : '🎟️ รับตั๋วแล้วไปหมุนเลย', { fn: 'mailGo', id: x.id }, 'primary big') : x.gift ? (x.got ? '<div class="sub">✅ รับของขวัญแล้ว</div>' : B(`🎁 รับของขวัญ${x.gift.eggs ? ` 🥚x${x.gift.eggs}` : ''}${x.gift.gems ? ` 💎${x.gift.gems}` : ''}${x.gift.outfit ? ` 🎽 ${ofName(G.outfitDefs[x.gift.outfit])}` : ''}`, { t: 'mailclaim', id: x.id }, 'primary')) : ''}
         <div class="rowf" style="margin-top:4px">${B('↩️ ตอบกลับ', { fn: 'mailReply', to: x.from })}${B('🗑️', { t: 'maildel', id: x.id }, 'warn')}</div></div>`).join('');
       const names = [...new Set([...(me.friends || []).map(f => f.n), ...[...P.values()].filter(x => !x.npc && x.id !== myId).map(x => x.name)])];
       return `<h2>📬 กล่องจดหมาย</h2><div class="sub">ส่งถึงผู้เล่นคนไหนก็ได้ด้วยชื่อตัวละคร แม้เขาจะออฟไลน์ เก็บได้ 50 ฉบับล่าสุด</div>
@@ -1203,7 +1199,7 @@ function renderPanel(p) {
         🍱 <b>ตุนอาหาร</b>: ซื้อใส่กระเป๋าที่ร้านอาหาร แล้วกด "ใช้" ในกระเป๋าตอนหิว<br>
         👥 <b>เพื่อน</b>: คุยกับคนอื่นแล้ว "📱 ขอเบอร์" (ปฏิเสธ 2 ครั้ง ต้องรอ 10 นาที) · ดูเพื่อนที่ออนไลน์ที่เมนู 👥<br>
         💤 ไม่ได้แตะจอ 2 นาที จะขึ้นว่า "ไม่อยู่"</div>
-        <div class="grid2" style="margin-top:8px">${B('📖 ดูบทช่วยสอน', { fn: 'tut' })}${B('🗺️ เปิดแผนที่', { fn: 'map' })}</div>`;
+        <div class="grid2" style="margin-top:8px">${B('🎬 สอนเล่น', { fn: 'tut' })}${B('🗺️ เปิดแผนที่', { fn: 'map' })}</div>`;
     case 'fbprof': {   // 📘 a post writer's profile from the lifebook feed (works when they're offline too)
       const inf = fbInfo.get(p.iid), back = B('← กลับฟีด', { fn: 'social', k: 'ideas' });
       if (!inf) return `${back}<div class="sub">กำลังโหลด...</div>`;
@@ -1388,7 +1384,7 @@ function renderPanel(p) {
         const tryB = on ? '' : B('👀 ลอง', { fn: 'tryAura', id: a.id });
         return itemRowRaw(a.icon, `<b>${esc(a.name)}</b>`, has ? (on ? 'กำลังสวมใส่อยู่' : 'มีในคลังแล้ว') : (a.cur === 'gem' ? `ราคา ${a.cost} เพชร` : `ราคา ${money(a.cost)}`), `<div class="col2">${tryB}${btn}</div>`);
       }).join('');
-      return `<h2>✨ ออร่าเดิน (Walking Auras)</h2><div class="sub">เอฟเฟกต์พิเศษลอยตามตัวเวลาเดินรอบเมือง อวดเพื่อนได้ทั่วเมือง!</div><div class="list">${rows}</div>`;
+      return `<h2>✨ ออร่าเดิน (Walking Auras)</h2><div class="sub">เอฟเฟกต์พิเศษลอยตามตัวเวลาเดินรอบเมือง อวดเพื่อนได้ทั่วเมือง!</div>${fxBox()}${wingRow(1)}<div class="list">${rows}</div>`;
     }
     case 'more': {                                   // everything that is not an everyday button
       const tile = (kind, icon, label, sub, badge) => `<button class="moreTile" data-m='${JSON.stringify({ fn: 'open', kind })}'><b>${icon}</b><span>${label}${badge ? ' <i class="dot"></i>' : ''}</span><small>${sub}</small></button>`;
@@ -1407,7 +1403,7 @@ function renderPanel(p) {
     case 'settings': {   // ⚙️ two cards: switches (pill toggles) on the left, account & links on the right
       const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
       const tg = (label, on, m, sub = '') => `<div class="srow"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${B(on ? 'เปิด' : 'ปิด', m, 'tgl' + (on ? ' on' : ''))}</div>`;
-      return `<h2>⚙️ ตั้งค่าเกม</h2><div style="text-align:center;margin:-2px 0 8px">${B('❓ ปุ่มต่างๆ ทำอะไร', { fn: 'obHelp' })}</div><div class="sgrid"><div class="scard">
+      return `<h2>⚙️ ตั้งค่าเกม</h2><div style="text-align:center;margin:-2px 0 8px">${B('🎬 สอนเล่น', { fn: 'tut' })} ${B('❓ ปุ่มต่างๆ ทำอะไร', { fn: 'obHelp' })}</div><div class="sgrid"><div class="scard">
         <details class="prefGroup"><summary>${window.LT_LANG === 'en' ? 'Audio & alerts' : 'เสียงและการแจ้งเตือน'}</summary>
         ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔋 ประหยัดเสียง', FX.opts.liteAudio, { fn: 'toggle', k: 'liteAudio' }, 'ลดจำนวนเสียงซ้อนและหน่วยความจำที่ใช้')}${tg('🌿 เสียงธรรมชาติ', FX.opts.ambience, { fn: 'toggle', k: 'ambience' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}${TTS_ON ? tg('🗣️ เสียงพูดอัตโนมัติ', FX.opts.voice, { fn: 'toggle', k: 'voice' }, 'คุยกับ NPC แล้วพูดเอง') : ''}
         <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>

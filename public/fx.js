@@ -114,6 +114,7 @@ window.FX = (() => {
       tone(1240, .075, { type: 'triangle', vol: .28, slide: 790 });
     },
     ding() { kal(K(9), 0, .8); kal(K(12), 0.1, .8, .6); },
+    beep() { tone(988, 0.13, { type: 'sine', vol: 0.055, attack: 0.004 }); },   // 🏥 a heart monitor, far away (public/newscene.js)
     bite() { for (let i = 0; i < 3; i++) tone(N.A5, 0.07, { type: 'square', vol: 0.12, at: i * 0.1 }); noise(0.3, { filter: 'lowpass', freq: 1500, sweep: 300, vol: 0.25, at: 0.05 }); },
     alarm() { for (let i = 0; i < 4; i++) { tone(620, 0.32, { type: 'sawtooth', vol: 0.07, at: i * 0.6, slide: 880 }); tone(880, 0.26, { type: 'sawtooth', vol: 0.07, at: i * 0.6 + 0.32, slide: 620 }); } },
     groan() { tone(140 + Math.random() * 40, 0.9, { type: 'sawtooth', vol: 0.05, slide: 85, attack: 0.15 }); noise(0.7, { filter: 'lowpass', freq: 500, sweep: 200, vol: 0.06, at: 0.1 }); },

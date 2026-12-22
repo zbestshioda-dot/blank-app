@@ -210,6 +210,7 @@ function dlgTap(key) {   // key: E / Space on a computer → at a desk it presse
 // talking to a shop or job NPC: greeting, then choose: use the place / chat more / bye. Quick repeat visits skip the chat.
 const talkedAt = {};
 // 💁 พี่ฟ้า, the town guide: what to do next, how things work, and a walk-you-there arrow
+const GUIDE_NEW = 'สงสัยอะไร ถามพี่ได้นะ';   // while the first goals are still open
 const GUIDE_HI = ['สวัสดีจ้า! มาใหม่ใช่ไหม ถามพี่ฟ้าได้ทุกเรื่อง ...ยกเว้นเรื่องแฟน อันนั้นพี่ก็ยังไม่มี', 'งงตรงไหน ถามพี่ฟ้าได้นะ ☀️', 'อยากรู้วิธีหาเงิน หางาน หรือที่เที่ยว ถามพี่ได้เลย พี่ตอบช้าแต่ตอบแน่!'];
 const GUIDE_TOPICS = [
   ['💰 หาเงินยังไงดี', ['เริ่มง่ายสุดคือตกปลาจ้า ซื้อเบ็ด 150 LC ที่สมาคมประมงกับน้าเล็ก แล้วไปตกที่ท่าน้ำ', 'ได้ปลาแล้วเอาไปขายที่สมาคมประมง ปลาหายากราคาดีมาก', 'มีเงิน 300 LC ก็ซื้ออุปกรณ์อาชีพที่ร้านช่างเปี๊ยก แล้วสมัครงานได้เลย ทำภารกิจได้เงินไวกว่าตกปลาอีก']],
@@ -233,7 +234,7 @@ function guideTalk(n) {
   const back = { label: '↩️ กลับ', fn: () => menu(['มีอะไรอยากถามอีกไหมจ๊ะ']) };
   const menu = lines => dialog({ ...base, lines, instant: true, main: 1, choices: [
     { label: '🧭 พาไปที่...', cls: 'big primary', fn: () => dialog({ ...base, instant: true, lines: ['อยากไปไหนจ๊ะ เดี๋ยวพี่ชี้ทางให้ เดินตามลูกศรสีเหลืองไปได้เลย'], choices: [...GUIDE_GO.map(([l, k]) => ({ label: l, fn: () => { dialogClose(); setGuide(k); } })), back] }) },
-    ...goalsOf(sf).map(g => ({ ...g, cls: 'goal' })), ...GUIDE_TOPICS.map(([l, ls]) => ({ label: l, fn: () => menu(ls) })),
+    ...goalsOf(sf).map(g => ({ ...g, cls: 'goal' })), { label: '🎬 สอนเล่นหน่อย', fn: () => { dialogClose(); nsHow(true); } }, ...GUIDE_TOPICS.map(([l, ls]) => ({ label: l, fn: () => menu(ls) })),
     ...(chatOf(sf).length ? [{ label: '💞 คุยเล่นกับพี่ฟ้า', fn: () => dialog({ ...base, instant: true, lines: [GUIDE_HI[Math.floor(Math.random() * GUIDE_HI.length)]], choices: [...chatOf(sf), back] }) }] : []),
     { label: '👋 ขอบคุณนะ', fn: dialogClose }] });
   const tip = !me.vehicles?.length && (me.money || 0) < 2000 ? 'ยังไม่มีเงินใช่ไหม ลองไปตกปลาก่อนเลย พี่พาไปหาน้าเล็กได้นะ' : me.career === 'none' ? 'ยังไม่มีงานทำเหรอ ลองดูว่ามีอาชีพอะไรบ้างสิ' : 'วันนี้อยากรู้อะไรจ๊ะ';

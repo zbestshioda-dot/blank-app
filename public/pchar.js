@@ -159,12 +159,12 @@ function femOutfitFrame(sheet, step, lk) {
 const OUTFIT_SHEET = { rancher: 'farmer', bartender: 'tuxedo', templeboy: 'scout', teacher: 'scout', undertaker: 'tuxedo', mechanic: 'tracksuit', thug: 'hoodie', photographer: 'student', detective: 'detective', courier: 'rider', cashier: 'merchant', doctor: 'doctor', police: 'police', farmer: 'farmer', chef: 'chef', merchant: 'merchant', office: 'office', fisher: 'fisher', fishing: 'fisher', rider: 'rider', beggar: 'beggar', monk: 'monk', lotto: 'lotto', bus99: 'bus99', brahmin: 'brahmin', hooded: 'hooded', shamanb: 'shamanb', thief: 'thief',
   pajama: 'pajama', tracksuit: 'tracksuit', hoodie: 'hoodie', cowboy: 'cowboy', devil: 'devil', pilot: 'pilot', magician: 'magician', thai: 'thai', tuxedo: 'tuxedo', admin: 'admin',
   student: 'student', scout: 'scout', songkran: 'songkran', lanna: 'lanna', phasin: 'phasin', muaythai: 'muaythai', bunny: 'bunny', chinese: 'chinese', lukthung: 'lukthung', chakri: 'chakri', angel: 'angel', santa: 'santa',
-  tigerpj: 'tigerpj', pigpj: 'pigpj', alien: 'alien', alien2: 'alien2', reaper: 'reaper', photog: 'photog', scrubs: 'scrubs', raincoat: 'raincoat', explorer: 'explorer', catsuit: 'catsuit', chicken: 'chicken', surf: 'surf', hiphop: 'hiphop', thairoyal: 'thairoyal', martial: 'martial', knight: 'knight', fortune: 'fortune', dino: 'dino', tanktop: 'tanktop', bear: 'bear', panda: 'panda', cathood: 'cathood', kitsune: 'kitsune', barista: 'barista', sharkhood: 'sharkhood', cyber317: 'cyber317', vampire: 'vampire', sakurasam: 'sakurasam', dragonemp: 'dragonemp', skater: 'skater', denim: 'denim', bball: 'bball', kstreet: 'kstreet', rockstar: 'rockstar', harajuku: 'harajuku', elf: 'elf', viking: 'viking', witch: 'witch', starmage: 'starmage', windgod: 'windgod', darkknight: 'darkknight', mchef: 'mchef', fireman: 'fireman', flightatt: 'flightatt', captain: 'captain', idol: 'idol', astronaut: 'astronaut', duckhood: 'duckhood', froghood: 'froghood', capyhood: 'capyhood', penghood: 'penghood', foxhood: 'foxhood', unihood: 'unihood', hanbok: 'hanbok', autumnkim: 'autumnkim', pirate: 'pirate', pharaoh: 'pharaoh', gala: 'gala', royalking: 'royalking', swim: 'swim', maid: 'maid', coat: 'coat', racer: 'racer', winter: 'winter', loykrathong: 'loykrathong', wedding: 'wedding', passdec: 'passdec' };   // women's versions are the 'f' + name sheets
+  tigerpj: 'tigerpj', pigpj: 'pigpj', alien: 'alien', alien2: 'alien2', reaper: 'reaper', smilemask: 'smilemask', bearkid: 'bearkid', redcoat: 'redcoat', sailor: 'sailor', mintkid: 'mintkid', photog: 'photog', scrubs: 'scrubs', raincoat: 'raincoat', explorer: 'explorer', catsuit: 'catsuit', chicken: 'chicken', surf: 'surf', hiphop: 'hiphop', thairoyal: 'thairoyal', martial: 'martial', knight: 'knight', fortune: 'fortune', dino: 'dino', tanktop: 'tanktop', bear: 'bear', panda: 'panda', cathood: 'cathood', kitsune: 'kitsune', barista: 'barista', sharkhood: 'sharkhood', cyber317: 'cyber317', vampire: 'vampire', sakurasam: 'sakurasam', dragonemp: 'dragonemp', skater: 'skater', denim: 'denim', bball: 'bball', kstreet: 'kstreet', rockstar: 'rockstar', harajuku: 'harajuku', elf: 'elf', viking: 'viking', witch: 'witch', starmage: 'starmage', windgod: 'windgod', darkknight: 'darkknight', mchef: 'mchef', fireman: 'fireman', flightatt: 'flightatt', captain: 'captain', idol: 'idol', astronaut: 'astronaut', duckhood: 'duckhood', froghood: 'froghood', capyhood: 'capyhood', penghood: 'penghood', foxhood: 'foxhood', unihood: 'unihood', hanbok: 'hanbok', autumnkim: 'autumnkim', pirate: 'pirate', pharaoh: 'pharaoh', gala: 'gala', royalking: 'royalking', swim: 'swim', maid: 'maid', coat: 'coat', racer: 'racer', winter: 'winter', loykrathong: 'loykrathong', wedding: 'wedding', passdec: 'passdec' };   // women's versions are the 'f' + name sheets
 const ofName = o => o ? (me?.gender === 'f' && o.nf ? o.nf : o.name) : '';
 // 🎨 furniture grade by comfort ⭐ (same 5 colours as pet/fish rarity)
 const FGRADE = ['', 'ธรรมดา', 'ดี', 'ดีมาก', 'หรู', 'หรูหรา'];
 // 👗 outfit rarity by price (💎 outfits are epic/legendary)
-const ofGrade = o => !o.price && !o.gems ? 3 : o.gems ? (o.gems >= 250 ? 5 : 4) : o.price >= 250000 ? 5 : o.price >= 150000 ? 4 : o.price >= 100000 ? 3 : o.price >= 50000 ? 2 : 1;
+const ofGrade = o => o.rar ? o.rar : !o.price && !o.gems ? 3 : o.gems ? (o.gems >= 250 ? 5 : 4) : o.price >= 250000 ? 5 : o.price >= 150000 ? 4 : o.price >= 100000 ? 3 : o.price >= 50000 ? 2 : 1;
 const furnGrade = f => { const c = f.comfort || 0; return c >= 6 ? 5 : c >= 4 ? 4 : c >= 2 ? 3 : c >= 1 ? 2 : 1; };
 const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1', 'up0', 'up1'], side: ['left0', 'left1', 'left0', 'left2'] };
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)
@@ -191,7 +191,10 @@ function winterSnow(px, py, H, t, seed) {
     ctx.globalAlpha = a * .9; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
   ctx.restore();
 }
-function drawAura(px, py, H, t, front, gold) {
+// the light an outfit gives off = drawAura's colour (undefined: none). admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
+const OF_AURA = { admin: false, cyber317: false, darkknight: false, astronaut: false, thai: true, dragonemp: true, pharaoh: true, royalking: true, angel: 'angel', windgod: 'angel', kitsune: 'fox', sakurasam: 'fox', idol: 'fox', unihood: 'fox', reaper: 'reaper', alien: 'alien', alien2: 'alien2' };
+const auraOf = p => { const a = OF_AURA[p.of]; return a === 'angel' && p.g === 'f' ? 'fairy' : a; };
+function drawAura(px, py, H, t, front, gold, w = 3) {   // w: the places it has (fxplace.js): 1 the ring at the feet, 2 round the body
   const fox = gold === 'fox', reap = gold === 'reaper', al = gold === 'alien' ? 112 : gold === 'alien2' ? 282 : null; if (fox || reap || al != null) gold = false;   // 👽 aliens glow in their own colour (al = hue)   // 💀 reaper: a blood-red glow, red embers and dark red smoke   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
   const cy = py - H * .45, angel = gold === 'angel', fairy = gold === 'fairy', soft = angel || fairy;   // 😇 angel: white-gold light, halo and falling feathers · 🧚 fairy: pink-lilac glitter
   ctx.save();
@@ -204,10 +207,11 @@ function drawAura(px, py, H, t, front, gold) {
     else if (reap) { g.addColorStop(0, 'rgba(255,90,70,.75)'); g.addColorStop(.55, 'rgba(220,20,30,.45)'); g.addColorStop(1, 'rgba(120,0,0,0)'); }
     else if (fox) { g.addColorStop(0, 'rgba(255,190,232,.6)'); g.addColorStop(.55, 'rgba(255,120,200,.32)'); g.addColorStop(1, 'rgba(255,90,180,0)'); }
     else { g.addColorStop(0, 'rgba(200,130,255,.75)'); g.addColorStop(.55, 'rgba(130,50,235,.42)'); g.addColorStop(1, 'rgba(60,0,120,0)'); }
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, r * .78, r, 0, 0, 7); ctx.fill();
+    if (w & 2) { ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, r * .78, r, 0, 0, 7); ctx.fill(); }
     ctx.strokeStyle = angel ? `rgba(255,248,200,${.45 + Math.sin(t / 300) * .2})` : fairy ? `rgba(255,190,240,${.45 + Math.sin(t / 300) * .2})` : gold ? `rgba(255,220,120,${.4 + Math.sin(t / 300) * .2})` : reap ? `rgba(255,60,50,${.5 + Math.sin(t / 300) * .2})` : al != null ? `hsla(${al},100%,65%,${.5 + Math.sin(t / 300) * .2})` : fox ? `rgba(255,170,225,${.4 + Math.sin(t / 300) * .2})` : `rgba(214,170,255,${.35 + Math.sin(t / 300) * .2})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(px, py - 2, H * .36 * pul, H * .11 * pul, 0, 0, 7); ctx.stroke();
+    if (w & 1) { ctx.beginPath(); ctx.ellipse(px, py - 2, H * .36 * pul, H * .11 * pul, 0, 0, 7); ctx.stroke(); }
   }
+  if (!(w & 2)) return ctx.restore();
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 9; i++) {
     const a = t / 900 + i * Math.PI * 2 / 9, z = Math.sin(a);
