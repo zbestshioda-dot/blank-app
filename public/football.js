@@ -79,10 +79,10 @@ function drawFb(e, X, Y, t) {
     for (let i = 1; i < 10; i++) { const yy = y0 + (y1 - y0) * i / 10; ctx.moveTo(gx, yy - z); ctx.lineTo(bx, yy - zb); ctx.lineTo(bx, yy); }
     for (let i = 1; i < 4; i++) { const xx = gx + (bx - gx) * i / 4, zz = z + (zb - z) * i / 4; ctx.moveTo(xx, y0 - zz); ctx.lineTo(xx, y1 - zz); }
     ctx.stroke();
-    ctx.strokeStyle = '#f4f6fa'; ctx.lineWidth = Math.max(2, TS * .09); ctx.lineCap = 'round'; ctx.beginPath();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
     ctx.moveTo(gx, y0); ctx.lineTo(gx, y0 - z); ctx.lineTo(gx, y1 - z); ctx.lineTo(gx, y1);
     ctx.moveTo(gx, y0 - z); ctx.lineTo(bx, y0 - zb); ctx.lineTo(bx, y0); ctx.moveTo(gx, y1 - z); ctx.lineTo(bx, y1 - zb); ctx.lineTo(bx, y1); ctx.moveTo(bx, y0 - zb); ctx.lineTo(bx, y1 - zb);
-    ctx.stroke(); ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#2a1d14'; ctx.lineWidth = Math.max(2, TS * .11) + Math.max(2, TS / 12); ctx.stroke(); ctx.strokeStyle = '#f4f6fa'; ctx.lineWidth = Math.max(2, TS * .11); ctx.stroke(); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';   // the town's dark line outside the white posts
     return;
   }
   if (e.k === 'ball') {

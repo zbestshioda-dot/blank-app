@@ -34,6 +34,7 @@ function watMonks(A, dt) {
     m.rx += (m.x - m.rx) * .3; m.ry += (m.y - m.ry) * .3;
   }
 }
+const LOTUS = [['w_lotus', 18.1, 19.4], ['w_lotus2', 19.5, 19], ['w_lotus', 25.9, 19.5], ['w_lotus2', 24.7, 19], ['w_lotus2', 18, 23.4], ['w_lotus', 19.3, 23.9], ['w_lotus', 25.8, 23.7], ['w_lotus2', 24.4, 23.9], ['w_lotus2', 22.2, 21.6]];   // along the rim, the middle stays open for the koi
 function drawWatFx(e, X, Y, t) {
   const u = TS, A = AREA.temple, T = t / 1000;
   // Allow a full tile for rotated sprites and flowers. Smoke rises up to four tiles.
@@ -47,22 +48,11 @@ function drawWatFx(e, X, Y, t) {
     ctx.globalAlpha = 1; return;
   }
   if (e.fx === 'lotus') {          // pads and flowers on the pond, bobbing a little
-    for (let i = 0; i < 22; i++) {
-      const x = A.x + 17.6 + ((i * 37) % 83) / 83 * 8.9, y = A.y + 18.7 + ((i * 53) % 61) / 61 * 5.9, bob = Math.sin(T * 1.3 + i) * u * .03;
-      const px = x * u + X, py = y * u + Y + bob, r = u * (.28 + (i % 3) * .06);
-      if (outside(px, py)) continue;
-      ctx.fillStyle = i % 4 ? '#3f8f4a' : '#4ea65a'; ctx.beginPath(); ctx.ellipse(px, py, r, r * .55, 0, .35, Math.PI * 2 - .05); ctx.lineTo(px, py); ctx.fill();
-      ctx.strokeStyle = 'rgba(20,60,25,.35)'; ctx.lineWidth = 1; ctx.stroke();
-      if (i % 3 === 0) { const fy = py - u * .12; for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * .45; ctx.fillStyle = k % 2 ? '#f6b6cf' : '#ee8fb4'; ctx.beginPath(); ctx.ellipse(px + Math.cos(a) * u * .1, fy + Math.sin(a) * u * .1, u * .07, u * .15, a + Math.PI / 2, 0, 7); ctx.fill(); } ctx.fillStyle = '#ffe07a'; ctx.beginPath(); ctx.arc(px, fy, u * .045, 0, 7); ctx.fill(); }
-    }
+    for (const [i, [n, dx, dy]] of LOTUS.entries()) { const x = A.x + dx, y = A.y + dy + Math.sin(T * 1.3 + i) * .03; if (!outside(x * u + X, y * u + Y, 2 * u)) spr(n, x, y, X, Y); }
   } else if (e.fx === 'incense') { // a golden urn with incense sticks, smoke curling up
     const px = e.x * u + X, py = e.y * u + Y;
     if (outside(px, py, 4 * u)) return;
-    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(px, py, u * .45, u * .14, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = WAT.gold2; ctx.fillRect(px - u * .1, py - u * .3, u * .2, u * .3);
-    ctx.fillStyle = WAT.gold; ctx.beginPath(); ctx.moveTo(px - u * .42, py - u * .62); ctx.quadraticCurveTo(px - u * .4, py - u * .25, px, py - u * .22); ctx.quadraticCurveTo(px + u * .4, py - u * .25, px + u * .42, py - u * .62); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#c8962a'; ctx.beginPath(); ctx.ellipse(px, py - u * .62, u * .42, u * .1, 0, 0, 7); ctx.fill();
-    for (let k = -2; k <= 2; k++) { ctx.fillStyle = '#b8322a'; ctx.fillRect(px + k * u * .08 - 1, py - u * 1.05, 2, u * .45); ctx.fillStyle = '#ffb347'; ctx.fillRect(px + k * u * .08 - 1.5, py - u * 1.08, 3, 3); }
+    spr('d_urn', e.x, e.y, X, Y);
     for (let k = 0; k < 7; k++) { const ph = ((T * .35 + k / 7) % 1), sx = px + Math.sin(T * 1.7 + k * 1.9) * u * .25 * ph, sy = py - u * 1.1 - ph * u * 2.4;
       ctx.fillStyle = `rgba(235,235,240,${.38 * (1 - ph)})`; ctx.beginPath(); ctx.arc(sx, sy, u * (.08 + ph * .28), 0, 7); ctx.fill(); }
   } else if (e.fx === 'leaves') {  // bodhi leaves drifting down

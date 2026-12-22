@@ -90,7 +90,7 @@ function drawCrowdFx(e, X, Y, t) {
     for (const [col, ox, hgt] of list) {
       const bx = hx + ox * u + Math.sin(T * 1.6 + ox * 5 + m.rx) * u * .08, by = hy - hgt * u;
       ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + bx) / 2 + u * .06, (hy + by) / 2, bx, by + u * .22); ctx.stroke();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(bx, by, u * .2, u * .25, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(bx, by, u * .2, u * .25, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#2a1d14'; ctx.lineWidth = Math.max(1, u / 28); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(bx - u * .07, by - u * .09, u * .05, u * .08, -.5, 0, 7); ctx.fill();
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(bx - u * .04, by + u * .27); ctx.lineTo(bx + u * .04, by + u * .27); ctx.lineTo(bx, by + u * .22); ctx.fill();
     }
@@ -98,10 +98,10 @@ function drawCrowdFx(e, X, Y, t) {
     const FLAGS = ['#b5533c', '#f3e6cf', '#8da15a', '#d9a441', '#5c9a9a'], A = AREA.park, y = e.y, h0 = 2.3, dark = Math.max(0, Math.min(1, (Math.abs(hourNow() - 12.5) - 5.2) / 1.2));
     for (let x0 = A.x + 2; x0 < A.x + A.w - 3; x0 += 6) {
       const x1 = x0 + 6, P = k => [(x0 + (x1 - x0) * k) * u + X, (y - h0 + Math.sin(k * Math.PI) * .55) * u + Y];
-      ctx.fillStyle = '#2a1d14'; ctx.fillRect(x0 * u + X - u * .07, (y - h0) * u + Y - 1, u * .14, h0 * u + 1); ctx.fillStyle = '#4a4d55'; ctx.fillRect(x0 * u + X - u * .035, (y - h0) * u + Y, u * .07, h0 * u - 1);
-      ctx.strokeStyle = 'rgba(60,40,30,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = 0; k <= 1.001; k += .1) { const [px, py] = P(k); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+      const qx = x0 * u + X, qy = (y - h0) * u + Y, qb = y * u + Y; ctx.fillStyle = '#2a1d14'; ctx.fillRect(qx - u * .09, qy, u * .18, h0 * u); ctx.fillRect(qx - u * .18, qb - u * .18, u * .36, u * .2); ctx.fillStyle = '#a87a4c'; ctx.fillRect(qx - u * .05, qy, u * .1, h0 * u); ctx.fillRect(qx - u * .14, qb - u * .14, u * .28, u * .12); ctx.fillStyle = '#efc65c'; ctx.strokeStyle = '#2a1d14'; ctx.lineWidth = Math.max(1, u / 26); ctx.beginPath(); ctx.arc(qx, qy - u * .02, u * .11, 0, 7); ctx.fill(); ctx.stroke();   // a wooden pole on a foot, a gold knob on top
+      ctx.strokeStyle = '#2a1d14'; ctx.lineWidth = Math.max(1.2, u / 28); ctx.beginPath(); for (let k = 0; k <= 1.001; k += .1) { const [px, py] = P(k); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
       for (let k = .06, i = 0; k < 1; k += .11, i++) { const [px, py] = P(k), fl = Math.sin(T * 3 + k * 9 + x0) * u * .04;
-        ctx.fillStyle = FLAGS[(i + x0) % FLAGS.length]; ctx.beginPath(); ctx.moveTo(px - u * .13, py); ctx.lineTo(px + u * .13, py); ctx.lineTo(px + fl, py + u * .32); ctx.fill();
+        ctx.fillStyle = FLAGS[(i + x0) % FLAGS.length]; ctx.beginPath(); ctx.moveTo(px - u * .13, py); ctx.lineTo(px + u * .13, py); ctx.lineTo(px + fl, py + u * .32); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#2a1d14'; ctx.lineWidth = Math.max(1, u / 40); ctx.stroke();
         if (dark > 0) { ctx.fillStyle = `rgba(255,236,150,${.9 * dark})`; ctx.beginPath(); ctx.arc(px + u * .2, py + u * .02, u * .05, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,220,120,${.18 * dark})`; ctx.beginPath(); ctx.arc(px + u * .2, py, u * .22, 0, 7); ctx.fill(); } }
     }
   } else if (e.fx === 'bubbles') {   // a bubble machine by the carousel

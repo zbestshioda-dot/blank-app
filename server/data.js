@@ -529,14 +529,14 @@ const LAYOUT = {
   // 🏢 condo lobby (16x12): mailboxes, the reception counter and a notice board along the back wall, two lifts and the parcel
   // shelf on the right behind the key-card gates, a lounge (sofa, rug, lamp, plant) on the left, a water dispenser, plants by the door
   condo: [['cl_mail', 1.9, 2.5], ['cl_counter', 4.7, 2.75], ['cl_board', 7.6, 1.5, false], ['cl_elev', 10.4, 2.35], ['cl_elev', 12.3, 2.35], ['cl_parcel', 14.05, 2.65],
-    ['cl_gate', 11.35, 5.3, false], ['cs_rug_loft', 3.6, 9.5, false], ['cl_sofa', 3.6, 7.7], ['cl_table', 3.6, 9.1, false], ['cl_lamp', 1.5, 7.6], ['cl_plant', 6.0, 7.7],
-    ['cl_water', 14.3, 7.9], ['cl_plant', 5.9, 11.0], ['cl_plant', 10.1, 11.0]],
+    ['cl_gate', 11.35, 5.3, false], ['cs_rug_loft', 3.6, 9.5, false], ['cl_sofa', 3.6, 7.7], ['cl_table', 3.6, 9.1, false], ['cl_lamp', 1.5, 7.6], ['x_plant', 6.0, 7.7],
+    ['cl_water', 14.3, 7.9], ['x_plant', 5.9, 11.0], ['x_plant', 10.1, 11.0]],
   // 🏢 a condo room (16x11), studio style: bathroom door, kitchenette, fridge, air-con, the city window, the balcony door and the
   // wardrobe along the back wall; TV corner and dining table on the left, sofa on a rug in the middle, the bed and a desk on the
   // right, shoe rack by the door. cs_*_min are swapped for the renter's style (bed, sofa, rug) by the client
   condounit: [['cu_bathdoor', 1.9, 2.45, false], ['cu_kitchen', 4.1, 2.75], ['cu_fridge', 5.95, 2.6], ['cu_ac', 7.3, 1.3, false], ['cu_window', 9.1, 2.2, false],
     ['cu_balcony', 11.35, 2.55, false], ['cu_wardrobe', 13.95, 2.75], ['cs_rug_min', 8.6, 8.4, false], ['cs_sofa_min', 8.6, 6.6], ['cs_bed_min', 13.45, 6.9],
-    ['cl_lamp', 11.55, 6.0], ['cu_desk', 13.55, 9.95], ['cu_tv', 3.9, 6.7], ['cu_dining', 3.3, 9.7], ['cu_shoes', 5.6, 10.05], ['cl_plant', 11.0, 10.0]],
+    ['cl_lamp', 11.55, 6.0], ['cu_desk', 13.55, 9.95], ['cu_tv', 3.9, 6.7], ['cu_dining', 3.3, 9.7], ['cu_shoes', 5.6, 10.05], ['x_plant', 11.0, 10.0]],
   office: [['f_window', 4, 1.1], ['f_window', 12, 1.1], ['f_reception', 8, 2.4], ['f_filing_grey', 1.6, 2.6], ['x_vending', 14.2, 2.7], ['x_drinkfridge', 12.6, 2.6], ['x_plant', 1.6, 10.7], ['f_water', 14.4, 10.7], ['x_wclock', 10.2, 1.0, false], ['f_corkboard', 5.5, 1.15, false], ['x_aircon', 8, 1.0, false], ['f_extinguisher', 3.2, 2.4], ['x_coatrack', 12.6, 10.8], ['x_magrack', 3.6, 10.8], ['x_fern', 9.6, 10.8]],
   warehouse: [['x_storage', 2.4, 2.7], ['x_mshelf2', 4.6, 2.7], ['f_cabinet', 7, 2.3], ['x_storage', 9.6, 2.7], ['x_water', 11.9, 2.6], ['x_crate', 2.0, 5.6], ['crate', 3.4, 5.6], ['x_fruit', 11.4, 5.6], ['x_eggs', 2.2, 8.7], ['x_cart2', 4.4, 8.7], ['barrel', 9.6, 8.6], ['x_drum', 10.6, 8.7], ['i_rice_sack', 11.6, 8.6, false], ['x_tires2', 12.5, 8.7]],
   fashion: [['x_shoes', 2.4, 2.7], ['x_bags', 4.6, 2.7], ['x_cashdesk', 7, 2.5], ['x_mirror', 9.4, 2.6], ['x_curtain', 11.6, 2.7], ['x_clothes', 3, 5.8], ['x_clothes', 11, 5.8], ['f_rug_round', 7, 6.6], ['x_mannequin2', 5.0, 6.6], ['x_mannequin3', 9.0, 6.6], ['x_hats', 1.6, 8.8], ['x_jewelcase', 3.6, 8.7], ['x_hats2', 12.4, 8.8], ['x_fabric', 10.6, 8.8], ['i_poster', 5, 1.05, false], ['x_wclock', 9.4, 0.95, false], ['x_pos', 7.6, 1.75, false]],
@@ -545,41 +545,41 @@ const LAYOUT = {
   toolshop: [['x_toolbox', 2.2, 2.6], ['x_mshelf', 4.3, 2.7], ['x_cashdesk', 7, 2.5], ['x_workbench', 9.6, 2.6], ['f_shelf_c', 11.9, 2.8], ['x_storage', 2.4, 6.4], ['x_seeds', 4.8, 6.0, false], ['x_barrow', 10.8, 6.4], ['x_bucket2', 1.8, 8.7], ['x_jack', 4.0, 8.6], ['x_ghose', 10.4, 8.7], ['x_ladder2', 12.5, 8.7], ['i_lantern', 5, 1.15, false], ['i_clock', 9.4, 1.0, false]],
   restaurant: [['x_plant', 1.6, 2.8], ['x_coffeebar', 3.9, 2.5], ['x_counter', 7, 2.4], ['x_cakecase', 9.9, 2.5], ['x_drinkfridge', 12.1, 2.7], ['x_wclock', 5.4, 0.95, false], ['i_hanging', 12.6, 1.25, false], ['x_cafeset', 3.4, 5.7], ['x_cafeset', 10.6, 5.7], ['x_cafeset', 3.4, 8.6], ['x_cafeset', 10.6, 8.6], ['x_menu', 5.4, 9.15, false], ['x_bell', 7.9, 1.75, false]],
   kitchen: [['f_stove', 6.0, 6.3], ['x_hood', 4.6, 1.45, false], ['x_oven', 2.4, 2.6], ['x_souppot', 4.6, 2.6], ['x_prep', 7.2, 2.5], ['x_sink', 10.3, 2.5], ['x_breadrack', 2.0, 6.4], ['f_bench', 10.5, 6.6], ['x_tray', 10.5, 5.75, false], ['x_freezer', 2.6, 8.7], ['i_rice_sack', 4.4, 8.6], ['x_ice', 10.0, 8.8], ['f_fridge', 12.3, 8.7], ['x_ext', 12.6, 5.0], ['i_clock', 7.4, 1.0, false], ['x_dishrack', 12.0, 1.95, false]],
-  hospital: [['f_reception2', 3.5, 2.5], ['x_medcab', 1.6, 2.7], ['f_window', 6.4, 1.1], ['f_firstaid', 9.2, 1.1, false], ['x_medfridge', 5.6, 2.8], ['x_waitseats', 2.6, 6.2], ['x_waitseats', 2.6, 8.4], ['x_plant', 5.2, 10.7], ['x_wheelchair2', 14.0, 10.6], ['x_iv', 15.0, 6.6], ['x_monitor', 9.75, 3.0], ['x_monitor', 12.25, 3.0], ['x_stretcher', 5.4, 6.8, false], ['x_xray', 15.0, 3.2], ['x_clock', 4.0, 1.0, false], ['i_bin_blue', 1.6, 10.6, false], ['x_magrack', 1.6, 4.6]],
+  hospital: [['f_reception2', 3.5, 2.5], ['x_medcab', 1.6, 2.7], ['f_window', 6.4, 1.1], ['f_firstaid', 9.2, 1.1, false], ['x_medfridge', 5.6, 2.8], ['x_waitseats', 2.6, 6.2], ['x_waitseats', 2.6, 8.4], ['x_plant', 5.2, 9.8], ['x_wheelchair2', 14.3, 9.85], ['x_iv', 14.5, 6.3], ['x_monitor', 9.75, 3.0], ['x_monitor', 12.25, 3.0], ['x_stretcher', 5.4, 6.8, false], ['x_xray', 14.4, 2.7], ['x_clock', 4.0, 1.0, false], ['i_bin_blue', 1.6, 9.85, false], ['x_magrack', 1.6, 4.6]],
   school: [['x_board', 7, 1.75, false], ['x_tdesk', 7, 2.6], ['f_books', 1.8, 2.6], ['f_bookshelf_wide', 3.8, 2.6], ['x_globe', 10.0, 2.6], ['x_cubby', 12.0, 2.7], ['x_locker', 1.6, 5.4], ['x_locker', 1.6, 7.6], ['x_clock', 11.0, 1.0, false], ['i_calendar', 4.8, 1.05, false], ['x_plant', 12.6, 8.8]],
   police: [['x_pdesk', 7, 2.4], ['x_lockers', 2.2, 2.6], ['f_filing_grey', 4.2, 2.6], ['x_radio', 9.4, 2.7], ['f_corkboard', 10.4, 1.15, false], ['x_cuffs', 5.4, 1.15, false], ['x_alarm', 12.4, 1.2, false], ['x_pcdesk2', 3.0, 5.6], ['f_bunk', 11.5, 7.4], ['f_bunk2', 9.5, 7.4], ['x_metaldoor', 12.2, 4.6], ['x_cones', 2.2, 8.8], ['x_barricade', 4.4, 8.8], ['f_plant', 12.6, 8.7], ['x_wclock', 7, 0.95, false]],
   bank: [['x_safe', 1.8, 2.7], ['x_bankcounter', 4.5, 2.4], ['x_bankcounter', 7, 2.4], ['x_bankcounter', 9.5, 2.4], ['x_vault', 12.0, 2.6], ['x_clock', 7, 0.95, false], ['f_rug_blue', 7, 6.6], ['x_waitseats', 2.6, 6.2], ['x_waitseats', 11.4, 6.2], ['x_atm', 1.6, 8.8], ['x_atm', 2.8, 8.8], ['x_plant', 12.4, 8.8], ['x_magrack', 10.6, 8.8], ['f_pictures', 4, 1.05], ['f_pictures', 10, 1.05]],
   // the four convenience-store branches (the counter is always top centre, where the till station stands)
-  cstore: [['c_cashier', 7, 2.5], ['c_hotdog', 3.6, 2.6], ['c_coffee', 9.6, 2.3], ['c_fridge', 12.3, 2.9], ['c_icebox', 1.9, 2.6], ['c_chips', 2.6, 5.7], ['c_noodles', 11.4, 5.7],
+  cstore: [['c_cashier', 7, 2.5], ['c_hotdog', 3.6, 2.6], ['c_coffee', 9.6, 2.3], ['c_fridge', 12.05, 2.9], ['c_icebox', 1.9, 2.6], ['c_chips', 2.6, 5.7], ['c_noodles', 11.4, 5.7],
     ['c_bread', 2.9, 8.4], ['c_cans', 11.1, 8.4], ['c_atm', 4.8, 8.8], ['c_umbrella', 9.3, 9.0], ['c_rug1', 7, 9.45, false], ['c_clock', 7, 1.0, false], ['c_cctv', 1.3, 1.2, false]],
   cstore2: [['c_cashier', 7, 2.5], ['c_fridge', 1.6, 2.9], ['c_fridge', 3.6, 2.9], ['c_deli', 10.6, 2.7], ['c_toiletry', 2.8, 5.8], ['c_freezer', 11.2, 5.8],
     ['c_cans', 2.9, 8.4], ['c_fruit', 5.0, 8.6], ['c_cart', 10.2, 8.9], ['c_water', 12.6, 8.7], ['c_rug2', 7, 9.45, false], ['c_clock', 7, 1.0, false], ['c_cctv', 12.8, 1.2, false]],
   cstore3: [['c_cashier', 7, 2.5], ['c_lottery', 3.5, 2.7], ['c_safe', 1.5, 2.6], ['c_giftcards', 9.1, 2.4], ['c_shelfred', 11.4, 2.7], ['c_chips', 2.6, 5.8], ['c_bread', 11.4, 5.8],
-    ['c_noodles', 2.6, 8.4], ['c_hotdog2', 11.0, 8.6], ['c_icecream', 12.8, 8.7], ['c_stool', 4.8, 8.9], ['c_rug1', 7, 9.45, false], ['c_clock', 4.6, 1.0, false], ['c_fan', 12.6, 1.3, false]],
-  cstore4: [['c_cashier', 7, 2.5], ['c_cups', 9.4, 2.4], ['c_coffee', 10.5, 2.3], ['c_fridge', 12.4, 2.9], ['c_atm', 1.4, 2.8], ['c_bags', 2.8, 2.8], ['c_chips', 2.6, 5.8], ['c_boxes', 11.6, 6.0],
+    ['c_noodles', 2.6, 8.4], ['c_hotdog2', 11.0, 8.6], ['c_icecream', 12.5, 8.7], ['c_stool', 4.8, 8.9], ['c_rug1', 7, 9.45, false], ['c_clock', 4.6, 1.0, false], ['c_fan', 12.6, 1.3, false]],
+  cstore4: [['c_cashier', 7, 2.5], ['c_cups', 9.4, 2.4], ['c_coffee', 10.5, 2.3], ['c_fridge', 12.05, 2.9], ['c_atm', 1.4, 2.8], ['c_bags', 2.8, 2.8], ['c_chips', 2.6, 5.8], ['c_boxes', 11.6, 6.0],
     ['c_toiletry', 2.8, 8.4], ['c_freezer', 11.2, 8.4], ['c_mop', 5.0, 8.9], ['c_bin', 8.9, 9.0], ['c_rug2', 7, 9.45, false], ['c_clock', 7, 1.0, false], ['c_notice', 4.6, 1.6, false]],
   // pet shop: aquarium and shelves along the back, baskets and a rug on the floor (the live pets are drawn by the client); sales desk top centre
-  petshop: [['x_cashdesk', 7, 2.5], ['f_window', 3.6, 1.1], ['f_window', 10.4, 1.1], ['x_wclock', 7, 0.95, false], ['f_aquarium', 1.7, 2.7], ['x_aquarium', 12.3, 2.7],
+  petshop: [['x_cashdesk', 7, 2.5], ['f_window', 3.6, 1.1], ['f_window', 10.4, 1.1], ['x_wclock', 7, 0.95, false], ['f_aquarium', 2.05, 2.7], ['x_aquarium', 12.0, 2.7],
     ['f_rug_round', 7, 7.2, false], ['x_shelf_s', 1.6, 8.8], ['x_shelf_s', 12.4, 8.8], ['f_plant', 4.6, 9.0], ['f_plant2', 9.4, 9.0],
     ['i_pricestand', 5.2, 5.2, false], ['i_pricestand', 8.8, 5.2, false]],
   // pet shop branch 2: its own look (blue rug, aquariums swapped, cat statue and ferns)
-  petshop2: [['x_cashdesk', 7, 2.5], ['f_window', 3.6, 1.1], ['f_window', 10.4, 1.1], ['x_wclock', 7, 0.95, false], ['x_aquarium', 1.7, 2.7], ['f_aquarium', 12.3, 2.7],
-    ['x_fern', 4.2, 2.7], ['x_plant', 9.8, 2.7], ['f_rug_blue', 7, 7.2, false], ['x_mshelf', 1.6, 8.8], ['x_shelf_s', 12.4, 8.8], ['o_catstatue', 4.6, 9.0], ['x_fern', 9.4, 9.0],
+  petshop2: [['x_cashdesk', 7, 2.5], ['f_window', 3.6, 1.1], ['f_window', 10.4, 1.1], ['x_wclock', 7, 0.95, false], ['x_aquarium', 2.0, 2.7], ['f_aquarium', 11.95, 2.7],
+    ['x_fern', 4.2, 2.7], ['x_plant', 9.8, 2.7], ['f_rug_blue', 7, 7.2, false], ['x_mshelf', 1.9, 8.8], ['x_shelf_s', 12.4, 8.8], ['o_catstatue', 4.6, 9.0], ['x_fern', 9.4, 9.0],
     ['i_pricestand', 5.2, 5.2, false], ['i_pricestand', 8.8, 5.2, false]],
   // plant nursery: cooler and flower stand behind the desk, shelves of pots down both walls, two display beds in the middle, trees and palms in the corners
   plantshop: [['x_cashdesk', 7, 2.5], ['f_window', 3.6, 1.1], ['f_window', 10.4, 1.1], ['x_wclock', 7, 0.95, false],
     ['x_flowerfridge', 1.9, 2.8], ['x_flowers', 12.2, 2.8], ['x_fern', 4.6, 2.8], ['x_plant', 9.4, 2.8],
-    ['f_shelf_pots', 1.5, 5.3], ['x_vases', 1.7, 7.3], ['f_shelf_pots', 12.5, 5.3], ['x_ferns', 12.3, 7.3],
+    ['f_shelf_pots', 1.9, 5.3], ['x_vases', 1.7, 7.3], ['f_shelf_pots', 12.1, 5.3], ['x_ferns', 12.0, 7.3],
     ['flowerbed', 4.9, 6.8, false], ['flowerbed2', 9.1, 6.8, false],
     ['x_tree', 2.0, 9.1], ['o_potpalm', 12.2, 9.2], ['x_hosereel', 4.4, 9.1], ['x_bucket2', 9.6, 9.2], ['i_pricestand', 5.9, 9.0, false], ['i_pricestand', 8.1, 9.0, false], ['f_welcome', 7, 9.55, false]],
   // furniture showroom: sofa corner, bedroom set, dining set and lamps on display; the sales desk is top centre
-  furnshop: [['x_cashdesk', 7, 2.5], ['f_window', 3.4, 1.1], ['f_window', 10.6, 1.1], ['x_wclock', 7, 0.95, false], ['f_bookshelf_wide', 1.9, 2.7], ['x_sideboard', 12.2, 2.6],
-    ['f_rug_red', 3.4, 6.3], ['f_sofa_red', 3.4, 5.6], ['f_armchair', 5.4, 6.2], ['f_floorlamp', 1.4, 6.0], ['f_bed_pink', 11.4, 5.9], ['f_drawer', 12.9, 5.6], ['x_flamp', 9.6, 5.8],
-    ['f_table_chairs', 3.4, 8.9], ['x_lsofa', 10.8, 8.9], ['f_plant', 1.3, 8.8], ['f_plant2', 12.9, 8.8], ['i_pricestand', 5.6, 8.9, false], ['i_pricestand', 8.8, 8.9, false]],
+  furnshop: [['x_cashdesk', 7, 2.5], ['f_window', 3.4, 1.1], ['f_window', 10.6, 1.1], ['x_wclock', 7, 0.95, false], ['f_bookshelf_wide', 2.2, 2.7], ['x_sideboard', 12.2, 2.6],
+    ['f_rug_red', 3.4, 6.3], ['f_sofa_red', 3.4, 5.6], ['f_armchair', 5.4, 6.2], ['f_floorlamp', 1.4, 6.0], ['f_bed_pink', 11.4, 5.9], ['f_drawer', 12.4, 5.6], ['x_flamp', 9.6, 5.8],
+    ['f_table_chairs', 3.4, 8.9], ['x_lsofa', 10.8, 8.9], ['f_plant', 1.6, 8.8], ['f_plant2', 12.5, 8.8], ['i_pricestand', 5.6, 8.9, false], ['i_pricestand', 8.8, 8.9, false]],
   // hair salon: three styling chairs with mirrors along the left, wash basin and dryer on the right, waiting sofa by the door
-  barber: [['x_cashdesk', 7, 2.5], ['x_wclock', 7, 0.95, false], ['f_mirror', 1.4, 2.6], ['f_mirror', 3.0, 2.6], ['f_mirror', 4.6, 2.6], ['x_shelf_s', 10.2, 2.7], ['f_shelf_jars', 12.2, 2.4],
-    ['x_barstool', 1.4, 4.4], ['x_barstool', 3.0, 4.4], ['x_barstool', 4.6, 4.4], ['x_sink', 11.4, 5.6], ['x_dryer', 12.6, 7.6], ['x_fan', 9.6, 7.8], ['x_bonsai', 1.4, 8.8],
-    ['x_sofa2', 4.6, 8.9], ['f_plant', 12.8, 8.8], ['i_poster', 5, 1.05, false], ['i_poster', 9.6, 1.05, false], ['x_magrack', 9.4, 8.9]],
+  barber: [['x_cashdesk', 7, 2.5], ['x_wclock', 7, 0.95, false], ['f_mirror', 1.4, 2.6], ['f_mirror', 3.0, 2.6], ['f_mirror', 4.6, 2.6], ['x_shelf_s', 10.2, 2.7], ['f_shelf_jars', 11.95, 2.4],
+    ['x_barstool', 1.4, 4.4], ['x_barstool', 3.0, 4.4], ['x_barstool', 4.6, 4.4], ['x_sink', 11.1, 5.6], ['x_dryer', 12.6, 7.6], ['x_fan', 9.6, 7.8], ['x_bonsai', 1.4, 8.8],
+    ['x_sofa2', 4.6, 8.9], ['f_plant', 12.4, 8.8], ['i_poster', 5, 1.05, false], ['i_poster', 9.6, 1.05, false], ['x_magrack', 9.4, 8.9]],
   // a small home: bedroom (top left), living room (middle), bathroom (top right), kitchen (bottom left); bought furniture fills its own spots (client FURN_POS)
   // a new home comes empty: only the bed (plus windows and the doormat) — everything else is bought and placed by the owner
   house: [['f_window', 6.9, 1.1], ['f_window_flower', 11.2, 1.15, false], ['f_welcome', 7, 9.25]],
@@ -588,16 +588,16 @@ const LAYOUT = {
   // 🕹️ game centre: claw machines top left, prize counter top centre, racing seats top right; hoops, dance pad, pinball,
   // whack-a-mole and air hockey across the middle; a ball pit, slide and play mat for kids at the bottom; the aisle from the door is kept clear
   arcade: [['ad_claw', 1.5, 3.2], ['ad_claw', 3.0, 3.2], ['ad_claw', 4.5, 3.2], ['ad_counter', 8, 3.0], ['ad_token', 10.4, 2.8], ['ad_race', 12.4, 3.6], ['ad_race', 14.2, 3.6],
-    ['ad_neon', 8, 6.2, false], ['ad_hoop', 1.3, 7.2], ['ad_hoop', 2.7, 7.2], ['ad_dance', 4.9, 7.0], ['ad_pinball', 10.0, 7.2], ['ad_mole', 11.3, 7.0], ['ad_hockey', 13.4, 7.0],
-    ['ad_ballpit', 2.5, 10.9], ['ad_slide', 5.4, 10.8], ['ad_mat', 12.2, 11.0, false], ['ad_blocks', 11.6, 10.5, false], ['ad_cannon', 10.0, 10.8, false], ['ad_bench', 13.9, 11.0]],
+    ['ad_neon', 8, 6.2, false], ['ad_hoop', 1.6, 7.2], ['ad_hoop', 2.7, 7.2], ['ad_dance', 4.9, 7.0], ['ad_pinball', 10.0, 7.2], ['ad_mole', 11.3, 7.0], ['ad_hockey', 13.4, 7.0],
+    ['ad_ballpit', 2.9, 10.9], ['ad_slide', 5.4, 10.8], ['ad_mat', 12.2, 11.0, false], ['ad_blocks', 11.6, 10.5, false], ['ad_cannon', 10.0, 10.8, false], ['ad_bench', 13.9, 11.0]],
   // 📚 town library: the librarian's desk top centre between tall bookcases, bookcase rows down the left, two reading tables on a red rug,
   // a reading corner with armchairs and a sofa at the bottom; the private detective's office in the right half (desk, files, notice board, coat rack)
   library: [['f_window', 3.4, 1.1], ['f_window', 12.6, 1.1], ['x_wclock', 8, 0.95, false], ['x_cashdesk', 8, 2.5],
-    ['f_bookshelf_wide', 1.9, 2.7], ['l_ladder', 4.6, 2.75], ['l_catalog', 10.2, 2.7], ['l_board', 12.6, 2.75], ['l_safe', 14.35, 2.75],
-    ['f_bookshelf', 1.3, 5.6], ['x_bookshelf', 1.3, 8.4], ['l_rug', 5.0, 9.4, false], ['f_table_chairs', 5.0, 8.9],
+    ['f_bookshelf_wide', 2.2, 2.7], ['l_ladder', 4.6, 2.75], ['l_catalog', 10.2, 2.7], ['l_board', 12.6, 2.75], ['l_safe', 14.35, 2.75],
+    ['f_bookshelf', 1.75, 5.6], ['x_bookshelf', 1.7, 8.4], ['l_rug', 5.0, 9.4, false], ['f_table_chairs', 5.0, 8.9],
     ['l_typedesk', 13.0, 5.0], ['x_coatrack', 14.7, 5.1], ['f_rug_blue', 13.0, 7.2, false], ['l_case', 13.2, 9.0], ['l_news', 9.9, 8.6],
     ['x_alamp', 1.4, 11.2], ['f_armchair', 2.6, 11.2, false], ['l_books', 4.3, 11.25, false], ['f_plant', 6.0, 11.2], ['l_gramo', 10.2, 11.1],
-    ['x_lsofa', 12.8, 11.2, false], ['x_plant', 14.9, 11.2], ['f_welcome', 8, 11.55, false]],
+    ['x_lsofa', 12.8, 11.2, false], ['x_plant', 14.35, 11.0], ['f_welcome', 8, 11.55, false]],
   // 🍸 night bar: the counter top left with stools in front (bottles and a drinks fridge behind), the karaoke stage top right,
   // round tables and a pool table at the bottom, a sofa corner; the aisle from the door is kept clear.
   // br_* pictures come from tools/add_bar.py; until then older furniture stands in (BRS below)
@@ -616,10 +616,10 @@ const LAYOUT = {
 // 🪴 extra decor so rooms feel lived-in (all walk-through: never blocks a path or a job spot)
 const DECO = {
   school: [['f_window', 9.0, 1.1, false], ['f_rug_red', 7, 6.4, false], ['f_plant2', 1.6, 9.0, false]],
-  hospital: [['f_window', 12.6, 1.1, false], ['f_vase', 3.8, 10.8, false], ['f_plant2', 15.0, 9.0, false]],
+  hospital: [['f_window', 12.6, 1.1, false], ['f_vase', 3.8, 9.85, false], ['f_plant2', 14.4, 8.5, false]],
   police: [['f_window', 3.4, 1.1, false], ['f_rug_red', 7, 6.2, false], ['f_plant2', 6.0, 9.0, false]],
   toolshop: [['f_rug_round', 7, 6.2, false], ['f_plant2', 6.4, 9.0, false]],
-  dealer: [['f_rug_red', 7, 6.9, false], ['f_window', 2.8, 1.1, false], ['f_plant2', 12.8, 6.0, false]],
+  dealer: [['f_rug_red', 7, 6.9, false], ['f_window', 2.8, 1.1, false], ['f_plant2', 12.5, 6.0, false]],
   restaurant: [['f_rug_red', 7, 7.2, false], ['f_window', 2.4, 1.1, false], ['f_plant2', 12.6, 9.0, false], ['f_vase', 1.5, 9.0, false]],
   warehouse: [['f_window', 7, 0.9, false]],
   bank: [['f_plant2', 6.0, 9.0, false], ['f_vase', 8.0, 9.0, false]],
@@ -794,7 +794,7 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
     spawn: { x: rx + mx, y: ry + RH - 2.3 }, exit: { x: -99, y: -99 }, outside: pol ? pol.outside : { x: 50, y: 20 }, doorPt: null, hours: null };
   ROOMS.push(room);
   const items = [['x_cot', 2.6, 3], ['f_toilet', 11.8, 2.2], ['x_laundry', 7, 2.4], ['x_basket', 8.8, 2.8, false], ['x_iron', 5.2, 2.8, false],
-    ...[2, 4, 6, 8, 10, 12].map(x => ['fence_iron', x, 9.1, false])];
+    ...[3.06, 7, 10.94].map(x => ['fence_iron', x, 9.1, false])];
   room.furniture = items.map(([s, x, y]) => [s, rx + x, ry + y]);
   for (const [s, x, y, solid] of items) {
     if (solid === false || SOFT.test(s) || y < 1.3 || !ATLAS.sprites[s]) continue;

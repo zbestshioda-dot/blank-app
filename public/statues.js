@@ -74,7 +74,7 @@ function gleam(art, x, y, w, h, t, phase) {   // a bright band sweeping over the
 }
 function drawPlazaStatue(base, X, Y, t) {
   const { x,y,height,stone,rank,metal } = base, person = wd.statues.top[rank];
-  if (!podAsk) { podAsk = true; fetch('assets/podium.json?v=1').then(r => r.json()).then(m => { PODM = m; PODI.src = 'assets/podium.webp?v=1'; }).catch(() => {}); }
+  if (!podAsk) { podAsk = true; fetch('assets/podium.json?v=1').then(r => r.json()).then(m => { PODM = m; PODI.src = 'assets/podium.webp?v=2'; }).catch(() => {}); }
   const art = castMetal(person, metal, t);
   ctx.save();
   ctx.translate(Math.round(x * TS + X), Math.round(y * TS + Y));

@@ -1,7 +1,7 @@
 // ---- ⚱️ undertaker: cemetery deco (everyone), chores by day, spirit lantern at night (forage + chibi spirits),
 // the lantern rite mini-game, the cemetery notebook (3 tabs), monk co-op button, pet radar. Rules: server/undertaker.js
 const SPIRIT_IMG = (() => { let im; return () => { if (!im) { im = new Image(); im.src = 'assets/spirit.webp?v=1'; } return im.complete && im.naturalWidth ? im : null; }; })();
-const CEM_V = 1, CEM_I = {}, CEM = n => { let im = CEM_I[n]; if (!im) { im = CEM_I[n] = new Image(); im.src = `assets/cem/${n}.webp?v=${CEM_V}`; } return im.complete && im.naturalWidth ? im : null; };
+const CEM_V = 2, CEM_I = {}, CEM = n => { let im = CEM_I[n]; if (!im) { im = CEM_I[n] = new Image(); im.src = `assets/cem/${n}.webp?v=${CEM_V}`; } return im.complete && im.naturalWidth ? im : null; };
 const CEM_CH = { weed: 'weeds', fence: 'fence_broken', flower: 'marigold', leaf: 'leaves' };
 const cemDraw = (n, cx, bottom, w) => { const im = CEM(n); if (!im) return false; const h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, cx - w / 2, bottom - h, w, h); return true; };
 const UTN = { tab: 0 }, UTBYE = [], UTRITE = { el: null, t0: 0, si: -1 }, UT_CH = { weed: ['🌿', 'ถอนหญ้า'], fence: ['🪵', 'ซ่อมรั้ว'], flower: ['🌼', 'เปลี่ยนดอกไม้'], leaf: ['🍂', 'กวาดใบไม้'] };

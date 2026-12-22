@@ -7,7 +7,7 @@ let LKV = null, LKJ = null, LKIMG = null, lkAsked = false;
 const LKF = [], LKS = [];
 const lkOnC = () => !!G?.lk && (Date.now() + clockOff) >= G.lk.start && (Date.now() + clockOff) <= G.lk.end;
 const lkImgReady = () => !!(LKJ && LKIMG);
-function lkLoad() { if (lkAsked) return; lkAsked = true; fetch('assets/loykrathong.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { LKJ = j; LKIMG = im; }; im.src = 'assets/loykrathong.webp?v=1'; }).catch(() => { lkAsked = false; }); }
+function lkLoad() { if (lkAsked) return; lkAsked = true; fetch('assets/loykrathong.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { LKJ = j; LKIMG = im; }; im.src = 'assets/loykrathong.webp?v=2'; }).catch(() => { lkAsked = false; }); }
 function lkUi() {
   const b = $('#lkBtn'); if (!b) return; const on = lkOnC();
   b.classList.toggle('hidden', !on);

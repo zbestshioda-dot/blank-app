@@ -116,6 +116,7 @@ function apply(ctx) {
   for (const m of [[52.4, 61.9, 54.6, 54.9], [60.8, 61.9, 61.4, 54.9], [62.6, 44.4, 64.2, 46.7], [73.8, 49.5, 76.5, 48.9], [80.5, 41.4, 85, 48.9], [86, 59.6, 77, 56.9],
     [8.2, 69.2, 15.6, 71.5], [43.8, 69.6, 46.4, 71.5], [21.5, 80.4, 26, 78.8], [30.5, 80.4, 36, 78.8], [84.5, 105.6, 86, 110.2], [84.5, 101.6, 86, 114.4], [88.5, 81.15, 84, 56.9], [16, 104.6, 39.2, 104.7], [90.5, 21.15, 60.3, 21.8], [10, 116.6, 12, 117.7]]) bench(...m);
   for (const s of STATIONS) delete s.mv;
+  for (const p of PROPS) if (/^bn_stone_/.test(p.s) && ours(Math.floor(p.x), Math.floor(p.y))) p.s = p.s.replace('stone', 'wood');   // one kind of bench in town (the stone ones are the temple's)
 
   // the Christmas corner (until 31 Dec) moves with its show: the lawn right of the boulevard
   for (const p of PROPS) if (/^(i_gift|w_sleigh)/.test(p.s) && p.until) { p.x = +(p.x - 5.6).toFixed(2); p.y = +(p.y - 12.3).toFixed(2); }
@@ -143,7 +144,7 @@ function apply(ctx) {
   // the lake: globe lamps along the promenade, blossom trees on the south bank, lotus in its corners · the flower shop's beds and garden fence
   row('o_lampball', [20, 31.5, 43], 64.7); row('o_lampball', [20.5, 31, 41.5], 78.6); col('o_lampball', 17.5, [67.6, 73]); row('tree_pink', [18, 22.9, 39.1, 44], 79.4, 1.1); P('tree_oak', 44, 56.6, { sc: 1.15 });
   for (const [s, x, y] of [['w_lotus', 19.4, 68], ['w_lotus2', 21, 66.4], ['w_lotus', 42, 66.8], ['w_lotus2', 43.6, 69.2], ['w_lotus2', 19.6, 74], ['w_lotus', 42.6, 74.4], ['w_lotus', 75.4, 54.8], ['w_lotus2', 85.4, 53.2]]) P(s, x, y, { w: 0 });
-  row('o_flowerbed', [6.6, 9.6, 12.6], 78.9); row('o_tulips', [5.6, 13.4], 76.8); fence('fence_iron', 4.8, 8.1, 64.95); fence('fence_iron', 10.7, 14.8, 64.95);
+  row('o_flowerbed', [6.6, 9.6, 12.6], 78.9); row('o_tulips', [5.6, 13.4], 76.8);
   // the park: fountain court, pond, the cave's rocks · frangipani and lamps before the temple and the ranch
   P('o_fountain', 58, 54.4, { sc: 1.25 }); row('o_lampball', [54.5, 61.5], 50.9); row('o_lampball', [67, 73.4, 89.6], 48.8); row('o_lampball', [72.4, 80.5, 87.9], 56.9);
   row('tree_white', [63.4, 70.7], 50.8, 1.1); row('tree_pink', [63.2, 71.7], 54.3, 1.1); lay(89, 55, 91, 55, 'g'); P('o_cave', 90.2, 56.9);
@@ -177,7 +178,7 @@ function apply(ctx) {
   for (const q of PROPS) if (/^(o_lampball|o_tulips)$/.test(q.s) && q.y === 104.9 && q.x < 48) { const c = Math.floor(q.x); put(c, 104, 'k'); q.y = 103.9; q.x = { 10: 7.6, 18.5: 14.2, 24.5: 31.2, 42: 43.4 }[q.x] || q.x; put(Math.floor(q.x), 103, 'o'); }   // lamps and tulip pots along the plaza's top edge
   // shops along the plaza, their fronts to it: snacks under the bumper cars, the minimart by the claw machine
   P('x_cafeset', 20.9, 116.8); P('o_parasol', 20.9, 116.35, { w: 0 }); P('kiosk', 25, 116.9); P('i_bin_yellow', 27, 116.9, { w: 0 }); P('i_bin_blue', 27.8, 116.9, { w: 0 }); go('pshop', 25, 117.6);
-  P('b_cs1_f', 35.5, 116.95, { sc: 1.2, w: 7 }); each(32, 109, 37, 116, (x, y) => { UND[y][x] = '.'; }); lay(32, 111, 37, 115, 'g'); go('pmart', 35.5, 117.6); go('balloon', 30.9, 117.6); P('i_bin_yellow', 50.5, 115.9, { w: 0 }); P('i_bin_blue', 51.3, 115.9, { w: 0 });
+  P('b_cs1_f', 35.2, 116.95, { sc: 1.36, w: 7 }); each(32, 109, 37, 116, (x, y) => { UND[y][x] = '.'; }); lay(32, 111, 37, 115, 'g'); go('pmart', 35.2, 117.6); go('balloon', 29.9, 117.6); P('i_bin_yellow', 50.5, 115.9, { w: 0 }); P('i_bin_blue', 51.3, 115.9, { w: 0 });
 
   // ---------------------------------------------------------------- the small scenes (user 22 Dec, pictures: tools/cut_town4.py): each where it belongs, in pairs, nothing in a walkway
   // the square: a street clock on its west edge across from the statues, its hands on the town's own time (public/drawing.js) · a flag on the lawn at the housing gate and by the hospital
@@ -192,7 +193,7 @@ function apply(ctx) {
   // far out on the sea: an islet, a sailing boat, a squid boat, a raft house, rocks and buoys
   for (const [s, x, y] of [['s_rocks', 105.8, 10.6], ['s_island', 108.6, 28], ['s_buoy', 104.9, 43], ['s_sail', 108.2, 51], ['s_boat', 107.6, 78.4], ['s_rocks', 105.6, 90.4], ['s_raft', 107.8, 102], ['s_buoy', 105, 113]]) P(s, x, y, { w: 0 });
   P('d_lighthouse', 107.6, 61.9, { w: 3 }); lay(106, 60, 108, 60, 'o'); P('d_guard', 99.8, 49.6); P('d_sandcastle', 100, 33.3); P('d_driftwood', 100, 79.7); P('d_driftwood', 100.1, 111.4);
-  row('d_planter', [86.2, 92.8], 106.7); col('d_hedge_v', 88.4, [109, 110.95, 112.9, 114.85]); row('d_hedge_h', [84.2, 86.4], 115.9);
+  row('d_planter', [86.2, 92.8], 106.7); col('d_hedge_v', 88.4, [109, 110.95, 112.9, 114.85]); col('d_hedge_v', 91.6, [109, 110.95, 112.9]); row('d_hedge_h', [84.2, 86.4], 115.9);
   // the playground: sand between the ball house and the pitch, a row of pines behind it
   { const b = BUILDINGS.find(q => q.id === 'playland'); lay(44, 117, 50, 121, '.'); lay(45, 118, 49, 121, 'B'); Object.assign(b, { x: 45, y: 118, w: 5, h: 4 }); }   // (its new picture is 5 tiles wide, not 7)
   for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][1] === 121 && TREES[i][0] > 51 && TREES[i][0] < 82) TREES.splice(i, 1);

@@ -26,6 +26,7 @@ for name, suf in [('atlas', ''), ('atlas_snow', '_s')]:
     im = Image.open(os.path.join(A, name + '.webp')).convert('RGBA'); tot = 0
     for k, (X, Y, w, h) in J['sprites'].items():
         if not sharpOk(k, w, h): continue
+        if suf and k + suf in J['sprites']: continue   # <name>_s is a sprite of its own (furniture seen from the side): the snow copy took its place and phones drew the front
         f = os.path.join(A, 'bld', k + suf + '.webp'); im.crop((X, Y, X + w, Y + h)).save(f, 'WEBP', quality=92, method=6); tot += os.path.getsize(f)
     print(name, '-> bld/*' + suf + '.webp', tot, 'bytes')
 if ONLY_BLD: sys.exit()

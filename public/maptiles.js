@@ -235,7 +235,7 @@ function wallPat(w, px, py, S, tx) {          // brick / wood plank / damask tex
 }
 const FLOOR = { mayorhome: 'fl_mhmarble', condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', police: 'fl_walnut', office: 'fl_herring', market: 'fl_beige', warehouse: 'fl_concrete', rider: 'fl_stone', dealer: 'fl_oak', toolshop: 'fl_concrete',
   restaurant: 'fl_checker', kitchen: 'fl_terracotta', hospital: 'fl_beige', school: 'fl_tatami', bank: 'fl_marble', house: 'fl_wood', cstore: 'fl_beige', petshop: 'fl_yellow',
-  bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', adminroom: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate' };
+  bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', adminroom: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate', garage: 'fl_concrete' };
 const WALL = { mayorhome: '#f3ead6', condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
   restaurant: '#e9cfa4', kitchen: '#f3f3f3', hospital: '#e6f1f6', school: '#cfe0c4', bank: '#efe2bb', house: '#ecd2b2', cstore: '#e4efe9', petshop: '#f6e6c8',
   furnshop: '#d9c2a0', barber: '#d7ebef', plantshop: '#cfe3bf', casino: '#6a2233', arcade: '#2f2a5c', adminroom: '#2f2a5c', inn: '#e8d4b0', bar: '#7a4630', bakery: '#fbe1dc', gym: '#a3acb4', jail: '#8c9096' };
@@ -423,7 +423,7 @@ function groundCh(ch, tx, ty) {
 const wetBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (tileAt(x + a, y + b) === 'w') return true; return false; };
 // 🌉 piers (user 20 Dec): each run of plank tiles over water is drawn as one wooden pier from tools/cut_pier.py pieces
 const PIER_IMG = new Image(), PIER_C = new Map(); let PIER_M = null;
-fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_IMG.ok = 1; PIER_C.clear(); clearGroundCache(); PCACHE.clear(); };   /* phones keep shore tiles in PCACHE too: a pier baked before its art arrived stayed blank (user 21 Dec) */ PIER_IMG.src = 'assets/pier.webp?v=3'; }).catch(() => {});
+fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_IMG.ok = 1; PIER_C.clear(); clearGroundCache(); PCACHE.clear(); };   /* phones keep shore tiles in PCACHE too: a pier baked before its art arrived stayed blank (user 21 Dec) */ PIER_IMG.src = 'assets/pier.webp?v=4'; }).catch(() => {});
 // a built town project's walkway (the Soi 13 bridge) is drawn by its own art: piers see water there
 function projWalk(x, y) { for (const d of PROJ?.done || []) for (const r of G.projPlace?.[d.id]?.walk || []) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return true; return false; }
 const pT = (x, y) => { const c = tileAt(x, y); return c === 'p' && projWalk(x, y) ? 'w' : c === 'o' && G.map.und?.[y]?.[x] === 'p' ? 'p' : c; };   // (planks under something solid, such as the lighthouse, are still the pier)
@@ -601,8 +601,12 @@ function homeSprite(b) {
   const h = wd?.houses?.[i]; if (!h || !h[0]) return b.house !== undefined ? 'v_plot' : b.sprite;
   return G.homeLv?.[(h[11] || 1) - 1]?.spr || b.sprite;
 }
+// the words on a building's blank sign board: [name, small line, board's height above the foot in the picture's own tiles]
+const BWORD = { b_police2_f: ['สถานีตำรวจ', 'POLICE', 2.24] };
 function drawBuildingSprite(b, X, Y) {
   drawHome(b, X, Y);
+  const w = BWORD[b.sprite]; if (w) { const cx = (b.x + b.w / 2) * TS + X, cy = (b.y + b.h - w[2] * (b.sc || 1)) * TS + Y, k = TS * (b.sc || 1); ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#6b2233';
+    ctx.font = `700 ${Math.round(k * .32)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.fillText(w[0], cx, cy - k * .06); ctx.fillStyle = '#4a3a2c'; ctx.font = `700 ${Math.round(k * .15)}px 'Kodchasan',sans-serif`; ctx.fillText(w[1], cx, cy + k * .22); ctx.restore(); }
   if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) spr('o_mailbox', b.x + b.w / 2 + 2.9, b.y + b.h + .3, X, Y);   // 📮 a letterbox where somebody lives
 }
 function drawHome(b, X, Y) {
