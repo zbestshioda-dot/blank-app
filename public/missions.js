@@ -61,7 +61,7 @@ function starPop(m) {
   el.innerHTML = `${m.icu ? `<b class="spIcu">✅ ช่วยชีวิตสำเร็จ!</b><small>${typeof m.icu === 'string' ? esc(m.icu) + ' ปลอดภัยแล้ว · ' : ''}+${(m.pay || 0).toLocaleString()} LC</small>` : ''}<div>${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.tip ? `<small>💸 ทิป +${m.tip.toLocaleString()} LC</small>` : ''}${m.fans ? `<small>😍 ลูกค้าประจำ ${m.fans} คน</small>` : ''}`;
   stage(el, 2600, { show: () => FX.play(m.n === 3 ? 'levelup' : 'ding') });
 }
-const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '🧑‍🤝‍🧑', talk: '💬' };
+const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '👫', talk: '💬' };
 function misBox() {
   const m = me.mis, cd = Math.max(0, Math.ceil(((me.misNext || 0) - (Date.now() + clockOff)) / 1000));
   if (me.career === 'none' && !me.admin) return '';
@@ -79,7 +79,7 @@ function misBox0(m, cd) {
 }
 function paintMisChip() {
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
-  const c = $('#misChip'), m = me?.mis; c.classList.remove('keepEmo');   // only the cooking chip keeps its emoji (cookChip adds it back)
+  const c = $('#misChip'), m = me?.mis; c.classList.remove('keepEmo', 'ck');   // only the cooking chip keeps its emoji (cookChip adds it back)
   if (!m && !me?.case && me?.sh) {   // 🔐 a Shadow letter: tapping opens it
     const k = me.sh, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
     c.classList.remove('hidden'); c.classList.toggle('late', l < 60);

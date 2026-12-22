@@ -16852,4 +16852,6 @@ Object.assign(window.LT_EN, {
   "🐟 ขายปลา": "🐟 Sell fish",
   "📋 ออเดอร์ปลา": "📋 Fish orders",
   "🎣 สมาคมประมง": "🎣 Fishing Guild",
+  "🛎️ เสิร์ฟที่เคาน์เตอร์!": "🛎️ Serve at the counter!",
+  "🍽️ ยกจานไปเสิร์ฟ": "🍽️ Carry the plate to serve",
 });
