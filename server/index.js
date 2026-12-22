@@ -4236,14 +4236,8 @@ function folkGift(a, m) {
   send(a, { t: 'folksay', id: n.id, text: (bd ? '🎂 จำวันเกิดได้ด้วย! ' : '') + say, mood: love ? 'love' : like ? 'like' : 'ok' });
   folkAdd(a, def, pts, `ให้${it.icon}${it.name}กับ${def.name}${bd ? ' (วันเกิด x2)' : ''}`);
 }
-// 📋 a small favour each townsperson asks of you today (the same all day, different for each player): bring them something
-function folkReq(a, def) {
-  const d = dayKey(); let h = 0; for (const c of d + def.id + lk(a)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const pool = (def.asks || def.likes).filter(id => D.ITEMS[id]), item = pool[h % pool.length], it = D.ITEMS[item];
-  const n = (it.base || 50) >= 200 ? 1 : (it.base || 50) >= 80 ? 2 : 3 - (h >>> 4) % 2;
-  const tale = def.tales?.[(h >>> 7) % def.tales.length] || ['คำขอวันนี้', `${def.name}อยากได้{item}`];   // 📜 a little story for the journal
-  return { item, n, pay: Math.round((it.base || 50) * n * 1.8 + 120), done: (a.folk?.[def.id]?.req === d) ? 1 : 0, title: tale[0], story: tale[1].replace('{item}', it.name) };
-}
+const FOLKREQ = require('./folkreq');   // 📋 today's favour of each townsperson (rules: server/folkreq.js)
+const folkReq = (a, def) => ({ ...FOLKREQ.make(def, dayKey() + def.id + lk(a), D.ITEMS), done: a.folk?.[def.id]?.req === dayKey() ? 1 : 0 });
 function folkDo(a, m) {
   const n0 = m.fid ? null : npcs.find(x => x.id === m.id), def = FOLK_DEF[m.fid || n0?.fid], n = def && folkNear(a, def, n0?.id);
   if (!def || !n) return toast(a, 'ต้องยืนใกล้ๆ ถึงจะส่งของได้', '📋', false);
@@ -4486,7 +4480,7 @@ function msAct(a, m) {
 function folksView(a) {
   return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).filter(def => !folkHidden(a, def)).map(def => {
     const n = npcs.find(x => x.fid === def.id), f = (a.folk || {})[def.id] || { p: 0, lv: 0 }, lv = folkLv(f.p), d = dayKey();
-    const _st = !n && def.desk ? ST[def.st] : null;
+    const _st = n ? null : FOLKREQ.spot(def, ST);
     return { id: def.id, npc: n?.id, x: n ? n.x : _st?.x, y: n ? n.y : _st?.y, area: n ? n.area : _st?.area, name: def.name, face: def.face, p: f.p, lv, next: D.FOLK_LV[lv + 1] ?? null, about: def.about,
       bday: def.bday, today: folkBday(def) ? 1 : 0, desk: def.desk ? 1 : 0, plan: n ? folkPlan(n) : null, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: f.talk === d ? 1 : 0, gave: f.gift === d ? 1 : 0, mg: f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,
       rel: (REL[def.id] || []).filter(r => FOLK_DEF[r.w]).map(r => r.sec && lv < 3 ? { ic: '🔒' } : { ic: r.ic, w: r.w, n: FOLK_DEF[r.w].name.replace(/\s*\(.*$/, ''), d: r.d }),

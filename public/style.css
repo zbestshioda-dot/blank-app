@@ -1624,19 +1624,23 @@ body.placing #placeBar.pick{padding:3px 9px;animation:pbFade .6s ease 3s forward
 .folkRow .em{width:66px!important;min-width:66px;height:66px;flex:none;position:relative;overflow:hidden;border-radius:12px}
 .folkRow .em .dlgPic{position:static!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;border-radius:12px}
 .folkRow .nm small{display:block;margin-top:2px}
-.folkReq{background:#fff4d6;border:1px solid #e8c36a;border-radius:8px;padding:3px 6px;color:#6b4a10!important;font-weight:600}
-.folkReq.done{background:#e4ffd6;border-color:#8fd27a;color:#2a6a1c!important}
-/* 📜 journal (favours as little stories, tap to open) */
-.jList{display:flex;flex-direction:column;gap:8px}
-.jEntry{background:#ffe2a8;border:3px solid #7a4a1c;box-shadow:inset 0 0 0 2px #f6c36a;border-radius:6px;padding:10px 12px;cursor:pointer}
-.jEntry.on{background:#f8c97c}
-.jEntry.done{opacity:.6}
-.jHead{display:flex;align-items:center;gap:10px}.jHead i{font-style:normal;font-size:20px;color:#e0a000}.jHead b{flex:1;text-align:center;font-size:16px;color:#4a2a0c}
-.jBody{margin-top:8px;text-align:center}
-.jStory{display:flex;gap:10px;align-items:center;text-align:left}.jStory p{margin:0;color:#4a2a0c;font-size:13px;line-height:1.45}
-.jStory .dlgPic{flex:none;position:static!important;transform:none!important;margin:0!important}
-.jGoal{margin-top:8px;font-weight:700;color:#1d3fa8;font-size:14px}.jGoal span{color:#6b4a10;font-weight:600}
-.jMeta{font-size:12px;color:#6b4a10;margin-top:3px}
+/* 📋 today's favours: one short row each, tap to read the story */
+.jList{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.jEntry{background:#ffe9bd;border:2px solid #7a4a1c;border-radius:8px;padding:5px 6px}
+.jEntry.full{background:#dff3c4;border-color:#4d7a24}.jEntry.on{background:#f8d594}.jEntry.done{opacity:.6}
+.jHead{display:flex;align-items:center;gap:6px}
+.jTap{flex:1;min-width:0;display:flex;align-items:center;gap:8px;cursor:pointer;color:#4a2a0c}
+.jTap>div:last-child{min-width:0}.jTap b,.jTap span{font-size:14px}.jTap b{margin-right:6px}.jTap span{font-weight:600;color:#1d3fa8}.jTap small{display:block;font-size:12px;color:#6b4a10}
+.jEntry .dlgPic{flex:none;position:static!important;transform:none!important;margin:0!important;border-radius:8px}
+#panelBody .jHead>button{flex:none;min-width:84px;white-space:nowrap}
+.jBody{margin-top:6px;padding-top:6px;border-top:1px dashed #b98a4a;color:#4a2a0c;font-size:14px;line-height:1.45}.jBody p{margin:2px 0 4px}
+.jMeta{font-size:12px;color:#6b4a10;margin-top:2px}.jBody button{margin-top:6px}
+.jBuy{display:flex;align-items:center;gap:8px;background:#fff4d6;border:1px solid #e8c36a;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;line-height:1.5;color:#4a2a0c}
+.jBuy span{flex:1;min-width:0}.jBuy em{font-style:normal;font-weight:600;white-space:nowrap;margin-left:4px}.jBuy button{flex:none}
+.jTap small{white-space:nowrap}
+#panelBody[data-menu=journal] .jTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible}
+#panelBody[data-menu=journal] .jTabs button{min-width:0;white-space:normal!important;overflow:hidden;line-height:1.25;padding:4px 2px!important}
+@media (orientation:landscape) and (max-height:520px){html body #panel#panel#panel#panel #panelBody[data-menu=journal] .jTabs button{min-height:34px!important;font-size:13px!important}.jList{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.jEntry .dlgPic{display:none!important}#panelBody .jHead>button{min-width:72px}}
 /* 🎨 painted manhwa portraits in the talk window */
 .dlgImg{background-size:cover;background-position:center top;background-repeat:no-repeat;background-color:#e9e9ee;display:block}
 /* 📱 compact login bar on phones: smaller play button, one slim row of app buttons */

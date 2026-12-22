@@ -125,6 +125,7 @@ const FN = {
   homeVisit: m => { send({ t: 'homevisit', id: m.id }); closePanel(); },
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
   tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .45)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
+  jTab(m) { if (panel) { panel.tab = m.tab; panel.open = ''; panel._page = 0; panel._q = ''; refreshPanel(); } },
   jOpen(m) { if (panel) { panel.open = m.id; refreshPanel(true); } },
   hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
   hgInvFriend(m, root) { const ph = root.querySelector('#hgInvSel')?.value; if (!ph) return toast('เลือกเพื่อนออนไลน์ก่อน', '🏚️', false); send({ t: 'haunt', op: 'pinvite', phone: ph }); },
