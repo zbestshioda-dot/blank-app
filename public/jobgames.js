@@ -354,7 +354,7 @@ const phPic = (x, sz = 56) => `<span class="phPic" style="width:${sz}px;height:$
 $('#camBtn') && ($('#camBtn').onclick = () => { FX.play('click'); window.PHL = null; send({ t: 'photo', op: 'look' }); openPanel({ kind: 'camera' }); });
 FN.phHire = m => { const f = Math.floor(+($('#phFee')?.value || 0)); send({ t: 'photo', op: 'hire', id: m.id, fee: f }); };
 function phReq(m) {   // 📸 someone wants a photo: accept / decline
-  popup(`📸 <b>${esc(m.name)}</b> จ้างคุณถ่ายรูป<br>ค่าจ้าง <b>${money(m.fee)}</b> (ได้เงินเมื่อถ่ายเสร็จ)`, [['📸 รับงาน', 'good', () => send({ t: 'photo', op: 'accept' })], ['ไม่สะดวก', '', () => send({ t: 'photo', op: 'decline' })]], 60000);
+  popup(`📸 <b>${esc(m.name)}</b> จ้างคุณถ่ายรูป<br>ค่าจ้าง <b>${money(m.fee)}</b> (ได้เงินเมื่อถ่ายเสร็จ)`, [['📸 รับงาน', 'good', () => send({ t: 'photo', op: 'accept' })], ['ไม่สะดวก', '', () => send({ t: 'photo', op: 'decline' })]], 60000, true);
 }
 function albumHtml() {
   const A = G.photo, got = me.alb || {}, n = A.album.filter(x => got[x.id]).length;

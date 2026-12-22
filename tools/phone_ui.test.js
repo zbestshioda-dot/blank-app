@@ -80,8 +80,9 @@ find('');
 assert.equal(pages.scrollLeft, 240);
 
 const toastSrc = require('node:fs').readFileSync(require.resolve('../public/toasts.js'), 'utf8');
-const notices = [], timers = [];
+const notices = [], timers = [], gains = [];
 const context = {
+  gainSay() {}, isGain: m => /ได้ \d+ LC/.test(m), gainText: m => gains.push(m), stgBlocked: () => !!(context.panel || context.phoneOrigin),   // 🎁 public/gainfeed.js
   phoneOrigin: true, tr: s => s, esc: s => s, nbQuiet: () => false,
   performance: { now: () => 10000 }, placeNotices() {}, document: { createElement: () => ({
     style: {}, classList: { add() {} }, remove() {}
@@ -143,3 +144,13 @@ context.drainPhoneNotices();
 assert.equal(notices.length, 8);
 assert.match(notices[7].innerHTML, /Background reward/);
 console.log('ok   fishing defers routine notices until the catch closes and keeps warnings visible');
+
+context.$ = sel => sel === '#notices' ? noticeBox : null; context.me = null; context.panel = null;
+const n0 = notices.length;
+context.toast('ส่งงานเรียบร้อย ได้ 350 LC', '💰');
+context.toast('ได้ ⚪ชิ้นส่วนอุปกรณ์หมอ (เทา)', '🔩');
+assert.equal(notices.length, n0); assert.equal(gains.length, 1);
+context.panel = { kind: 'bag' };
+context.toast('ขายแล้ว ได้ 90 LC', '💰');
+assert.equal(notices.length, n0 + 1); assert.equal(gains.length, 1);
+console.log('ok   what you got goes to the lines on the left; in a window it stays next to what you tapped');

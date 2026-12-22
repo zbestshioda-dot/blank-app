@@ -59,7 +59,7 @@ const ICU_PT_DY = -.6;   // the ICU bed's pillow end, from the ICU station
 function starPop(m) {
   const el = document.createElement('div'); el.className = 'starPop';
   el.innerHTML = `${m.icu ? `<b class="spIcu">✅ ช่วยชีวิตสำเร็จ!</b><small>${typeof m.icu === 'string' ? esc(m.icu) + ' ปลอดภัยแล้ว · ' : ''}+${(m.pay || 0).toLocaleString()} LC</small>` : ''}<div>${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.tip ? `<small>💸 ทิป +${m.tip.toLocaleString()} LC</small>` : ''}${m.fans ? `<small>😍 ลูกค้าประจำ ${m.fans} คน</small>` : ''}`;
-  document.body.appendChild(el); FX.play(m.n === 3 ? 'levelup' : 'ding'); setTimeout(() => el.remove(), 2600);
+  stage(el, 2600, { show: () => FX.play(m.n === 3 ? 'levelup' : 'ding') });
 }
 const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '🧑‍🤝‍🧑', talk: '💬' };
 function misBox() {

@@ -51,7 +51,7 @@ function wwMsg(m) {
     document.body.appendChild(d); setTimeout(() => d.remove(), 8200); return;
   }
   WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) }; wwBtns();
-  if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000); }
+  if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000, true); }
   if (m.ph === 'on' && was === 'warn' && m.me === 'alive') wwCard(`<div style="font-size:56px">🐺</div><b>${esc(m.wname)} คือหมาป่า!</b><p>วิ่งหนีอย่าให้โดนตัว รอดถึงเช้า = ได้รางวัลเต็ม</p>`, 'warn', 3000);
 }
 // 🕵️ ใครคือคนร้าย (server/culprit.js): rules paper, role card, bar, vote list, 💎/🧩 on the map
@@ -246,7 +246,7 @@ function znMsg(m) {
       return;
     }
     ZN = { ...m, endT: performance.now() + Math.max(0, m.end - (Date.now() + clockOff)) };
-    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('alarm'); if (!me?.guest && !me?.mis && !znNewbie()) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000); }
+    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('alarm'); if (!me?.guest && !me?.mis && !znNewbie()) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000, true); }
     if (m.ph === 'on' && was === 'warn' && m.me === 'alive') znCard(`${zIcon(1, 40)}<b>พวกมันมาแล้ว!</b><p>วิ่งหนี อย่าให้ซอมบี้เข้าใกล้ · ห้ามเข้าอาคาร</p>`, '', 2600);
     znHud();
   } else if (m.t === 'zspawn') {

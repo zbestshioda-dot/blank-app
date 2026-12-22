@@ -966,15 +966,15 @@ setInterval(() => {
   if (el) return;
   const d = document.createElement('button'); d.id = 'cardChip'; d.className = 'shareChip cardChip'; d.innerHTML = '💳 รับ 💎20 วันนี้<small>บัตรรายเดือน</small>';
   d.onclick = () => { FX.play('coin'); send({ t: 'cardclaim' }); d.remove(); };
-  document.body.appendChild(d);
+  document.body.appendChild(d); chipSync();
 }, 1500);
 // 📤 share card: after a big moment a chip floats for 30 s; tapping it draws a square picture with your invite link to post anywhere
 let shareCur = null, shareChipEl = null;
 function shareOffer(o) {
   shareCur = o; if (!window.__ref) send({ t: 'refcode' });
-  shareChipEl?.remove(); const d = shareChipEl = document.createElement('button'); d.className = 'shareChip';
+  shareChipEl?.remove(); const d = shareChipEl = document.createElement('button'); d.id = 'shareChip'; d.className = 'shareChip';
   d.innerHTML = `📤 แชร์ความเท่!<small>${esc(shareText(o).title)}</small>`; d.onclick = () => { FX.play('click'); d.remove(); shareOpen(); };
-  document.body.appendChild(d); setTimeout(() => { if (shareChipEl === d) d.remove(); }, 30000);
+  document.body.appendChild(d); chipSync(); setTimeout(() => { if (shareChipEl === d) d.remove(); }, 30000);
 }
 function shareText(o) {
   const it = o.item && G.items[o.item];
@@ -1415,7 +1415,7 @@ function msHud() {
       let seenI = ''; try { seenI = localStorage.getItem('lt_ms_intro') || ''; } catch { }
       if (!seenI && popOnce()) {
         try { localStorage.setItem('lt_ms_intro', '1'); } catch { }
-        popup('📕 <b>เมืองนี้มีเนื้อเรื่องหลักด้วยนะ!</b><br>«สาย 99 ไม่เคยถึงปลายทาง» มี 8 บท 6 ฉากจบ พร้อมรางวัลเงินและเพชร', [['📕 เริ่มบทที่ 1 เลย', 'primary', () => FN.openMain()], ['ไว้ทีหลัง', '', () => { }]], 15000);
+        popup('📕 <b>เมืองนี้มีเนื้อเรื่องหลักด้วยนะ!</b><br>«สาย 99 ไม่เคยถึงปลายทาง» มี 8 บท 6 ฉากจบ พร้อมรางวัลเงินและเพชร', [['📕 เริ่มบทที่ 1 เลย', 'primary', () => FN.openMain()], ['ไว้ทีหลัง', '', () => { }]], 15000, 'soft');
       }
     }
   }
@@ -1858,7 +1858,7 @@ function fishCompPanel() {
 }
 function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = [], quests = [], bonuses = [], note }) {
   const it = G.items[id]; if (!it) return;
-  $('.catchPop')?.remove();
+  const old = $('.catchPop'); if (old) stgEnd();
   const modal = $('.nbFishPop .nbCatchNotes'), en = window.LT_LANG === 'en';
   const d = document.createElement('div');
   d.className = modal ? 'catchDetails' : `catchPop r${it.rar}`;
@@ -1887,9 +1887,7 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
   for (const b of bonuses) line(b.icon + ' ' + tr(b.msg));
   if (modal) { modal.before(d); return; }
   if (achievements.length || quests.length) FX.play('levelup');
-  document.body.appendChild(d); bindSpr(d);
-  const ms = Math.min(8500, Math.max(3200, d.childElementCount * 670));
-  setTimeout(() => d.classList.add('out'), ms); setTimeout(() => d.remove(), ms + 600);
+  stage(d, Math.min(6500, Math.max(3000, d.childElementCount * 620)), { now: true });
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs

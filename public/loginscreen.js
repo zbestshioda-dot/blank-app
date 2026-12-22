@@ -17,9 +17,8 @@ fetch('assets/portraits.json?v=6').then(r => r.json()).then(j => { FACES = j; bu
 fetch('assets/anime.json?v=2').then(r => r.json()).then(j => { ANI = j; buildCast(); }).catch(() => { });
 const faceHtml = (type, px = 46, alt) => { const g = QUEST_GIVER[type], pk = picOf(g?.name); if (pk) return dlgFace('pic:' + pk, null, px); const st = faceStyle(alt || g?.f, px) || faceStyle(g?.f, px); return st ? `<i class="qface" style="${st}"></i>` : ''; };
 function questPop(type, title, line, reward) {
-  const g = QUEST_GIVER[type]; if (!g || !FACES) return;
-  document.querySelector('.questPop')?.remove();
+  const g = QUEST_GIVER[type]; if (!g || !FACES) return false;
   const d = document.createElement('div'); d.className = 'questPop';
-  d.innerHTML = `${faceHtml(type, 64, g.thxF)}<div><b>${esc(g.name)}</b><span>“${esc(line)}”</span><small>${esc(title)} · <b style="color:var(--acc)">+${money(reward)}</b></small></div>`;
-  document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 3800); setTimeout(() => d.remove(), 4400);
+  d.innerHTML = `${faceHtml(type, 52, g.thxF)}<div><b>✅ ${esc(title)}</b><small>รางวัล <b>+${money(reward)}</b></small><span>${esc(g.name)}: “${esc(line)}”</span></div>`;
+  stage(d, 3600); return true;   // one card says it all (was: this card + a big sign + a notice for the same quest)
 }

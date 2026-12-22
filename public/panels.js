@@ -172,7 +172,7 @@ function refreshPanel(force) {
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
   if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch') || body.querySelector('#mSearch')) return;   // the bag has its own search box
-  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 2 : 4, career: me.mis ? 3 : 6, tguide: 4, toolshop_old: 2, petshop: 6, plantshop: 4, toolshop: 8, furnshop: 3,
+  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 2 : 4, career: me.mis ? 3 : 6, tguide: 4, toolshop_old: 2, petshop: 6, plantshop: 6, toolshop: 8, furnshop: 6,
     arcade: 4, auras: 4, cstore: 6, dealer: 6, eggbook: 10, pshop: 6, spon: 6, kitchen: 4, mail: 2,
     folkgift: 8, fashion: 12, barber: 12, journal: 6, craft: 4 };
   const size = pageSizes[panel.kind];

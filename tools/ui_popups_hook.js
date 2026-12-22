@@ -1,0 +1,50 @@
+'use strict';
+// 💬 play.js hook for tools/ui_popups.js: raises many notices + pop-ups at once in every situation and lists what lies on top of what
+const fs = require('fs'), path = require('path');
+const OUT = process.env.UP_OUT, SIZES = process.env.UP_SIZES.split(',');
+const OPEN = {   // where the player is when the notices arrive
+  town: () => { }, window: () => window.__lt.openPanel({ kind: 'quests' }), sheet: () => window.__lt.openPanel({ kind: 'gems' }), map: () => window.__lt.openMap(), talk: () => window.__lt.dialog({ name: 'ลุงจุก', lines: ['สวัสดี วันนี้เป็นยังไงบ้าง'], choices: [{ label: 'สบายดี', fn() { } }, { label: 'ไปก่อนนะ', fn() { } }] }),
+};
+const FIRE = {   // what arrives together
+  notices: () => { const L = window.__lt; L.toast('ได้รับเงินเดือน 1,250 LC จากงานตำรวจวันนี้', '💰'); L.toast('พลังงานไม่พอ พักก่อนนะ', '⚡', false); },
+  done: () => { const L = window.__lt; L.kBanner('เลเวลอัป!', 'ตำรวจ Lv.5', 'gold'); L.starPop({ n: 3, pay: 500 }); L.pop.questPop('fish', 'ตกปลา 3 ตัว', 'ขอบใจมากนะลูก ปลาสดน่ากินเลย', 250); L.toast('ได้ EXP อาชีพ +25', '⭐'); L.toast('เควสต์รายวันครบแล้ว', '📜'); },
+  fish: () => { const L = window.__lt; L.pop.handle({ t: 'catch', item: 'salmon', first: 1, kg: 4.2, clubPrice: 320, pb: 1, daily: { p: 1, n: 3 } }); L.toast('ได้ปลาแซลมอน 1 ตัว', '🐟'); L.kBanner('ทะเลสาบ', '', 'place'); L.pop.shareOffer({ k: 'fish', item: 'salmon' }); },
+  gains: () => { const L = window.__lt; L.gain('xp', '⭐', 'EXP', 350); L.gain('i_pt', '🔩', 'ได้รับ ชิ้นส่วนอุปกรณ์หมอ (เทา)', 1, 'x', 1); L.gain('i_b', '🐟', 'ได้รับ ปลาแซลมอน', 2, 'x', 3); L.toast('ส่งเอกสารที่ โรงพยาบาล เรียบร้อย ได้ 350 LC · กลับไปรับงานต่อที่บริษัท', '📄'); L.toast('พลังงานไม่พอ พักก่อนนะ', '⚡', false); },
+  asks: () => { const L = window.__lt; L.pop.showReq({ id: 1, kind: 'trade', from: { name: 'สมชายใจดี', c: 'police' } }); L.pop.showReq({ id: 2, kind: 'hop', from: { name: 'น้องฟ้า', c: 'doctor' } }); L.pop.showRing({ id: 3, name: 'ป้าสมศรี', phone: '081-234', known: 1 }); L.toast('สมชายใจดี เข้าเมืองแล้ว', '🟢'); L.pop.setCall({ with: 'ป้าสมศรี', unread: 2 }); },
+};
+const MEASURE = () => {
+  document.getElementById('hcBox')?.remove();
+  const nm = e => e.id ? '#' + e.id : '.' + String(e.className).trim().split(/\s+/)[0], W = innerWidth, H = innerHeight;
+  const cover = !document.querySelector('#panel').classList.contains('hidden') || !document.querySelector('#mapView').classList.contains('hidden');   // the HUD (and its chips) lies behind an open window / map
+  const vis = e => { if (cover && e.closest('#hud')) return null; const q = e.getBoundingClientRect(), s = getComputedStyle(e); if (q.width < 4 || q.height < 4 || s.visibility === 'hidden' || s.display === 'none') return null; for (let a = e; a && a !== document.body; a = a.parentElement) if (+getComputedStyle(a).opacity < .05) return null; return q; };
+  const hit = (a, b, m = 6) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > m && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > m;
+  const pops = [...document.querySelectorAll('#gainFeed>.gf,#notices>.notice,#reqs>.req,#reqTop>.req,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gTurf,.shareChip,#callChip,#dogChip,#misChip,#fishCue,#znBar,#jailBar,#updBar,#obTrack,.hatchPop>div')].map(e => [e, vis(e)]).filter(a => a[1]);
+  const pn = !document.querySelector('#panel').classList.contains('hidden'), mp = !document.querySelector('#mapView').classList.contains('hidden'), dl = document.querySelector('#dlg:not(.hidden)');
+  const ctl = (pn ? ['#panelX'] : mp ? ['#mapX', '#mapQ', '#mapIn'] : dl && vis(dl) ? ['#dlg .dlgX', '#dlg .dlgOpts button', '#dlg button'] : ['#actBtn', '#bagBtn', '#restBtn', '#runBtn', '#stick', '#cbOpen', '#mailFab', '#miniWrap', '#phoneBtn', '#meMoney', '#rideBtn']).flatMap(s => [...document.querySelectorAll(s)]).map(e => [e, vis(e)]).filter(a => a[1]);
+  const over = [], block = [], off = [];
+  for (let i = 0; i < pops.length; i++) { const [a, r] = pops[i];
+    if (r.left < -2 || r.right > W + 2 || r.top < -2 || r.bottom > H + 2) off.push(nm(a));
+    for (let j = i + 1; j < pops.length; j++) { const [b, q] = pops[j]; if (!a.contains(b) && !b.contains(a) && hit(r, q)) over.push(nm(a) + '×' + nm(b)); }
+    for (const [c, q] of ctl) if (!a.contains(c) && !c.contains(a) && hit(r, q, 8)) block.push(nm(a) + '→' + nm(c)); }
+  const me = window.__lt.meXY?.(); let face = [];   // on the player's own head/body in town
+  if (me && !pn && !mp && !(dl && vis(dl))) { const f = { left: me[0] - 18, right: me[0] + 18, top: me[1] - 50, bottom: me[1] + 14 }; face = pops.filter(([, r]) => hit(f, r, 4)).map(([e]) => nm(e)); }
+  return { n: pops.length, over: [...new Set(over)], block: [...new Set(block)], off, face };
+};
+module.exports = async p => {
+  await p.evaluate(() => { const f = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = c => setTimeout(() => f(c), 120); });
+  const rows = [];
+  for (const s of SIZES) {
+    const [w, h] = s.split('x').map(Number); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(700);
+    for (const [st, open] of Object.entries(OPEN)) for (const [ev, fire] of Object.entries(FIRE)) {
+      await p.evaluate(() => { const L = window.__lt; L.closePanel(); document.querySelector('#mapView').classList.add('hidden'); try { L.dialogClose(); } catch { } document.querySelectorAll('.req,.kBan,.starPop,.questPop,.catchPop,.shareChip,.notice').forEach(e => e.remove()); L.pop.setCall(null); L.popReset?.(); });
+      await p.waitForTimeout(120); await p.evaluate(open).catch(e => rows.push({ s, st, ev, err: e.message.slice(0, 90) })); await p.waitForTimeout(220);
+      await p.evaluate(fire).catch(e => rows.push({ s, st, ev, err: e.message.slice(0, 90) }));
+      const all = { n: 0, over: new Set(), block: new Set(), off: new Set(), face: new Set() };
+      for (const t of [350, 500]) { await p.waitForTimeout(t); const v = await p.evaluate(MEASURE); all.n = Math.max(all.n, v.n); for (const k of ['over', 'block', 'off', 'face']) v[k].forEach(x => all[k].add(x)); }
+      if (process.env.UP_SHOT === '1') await p.screenshot({ path: path.join(OUT, `${s}_${st}_${ev}.jpg`), type: 'jpeg', quality: 70, scale: 'css' });
+      const r = { s, st, ev, n: all.n, over: [...all.over], block: [...all.block], off: [...all.off], face: [...all.face] };
+      r.score = Math.max(0, 100 - r.over.length * 15 - r.block.length * 12 - r.off.length * 15 - r.face.length * 8); rows.push(r);
+    }
+  }
+  fs.writeFileSync(path.join(OUT, `pop_${process.env.UP_N}.json`), JSON.stringify(rows));
+};

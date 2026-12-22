@@ -55,7 +55,7 @@ const ctx = {
     body: { appendChild(card) { cards.push(card); } }
   },
   tr: String, esc: String, money: n => n + ' LC', itemIco: () => '', rarTag: () => '',
-  bindSpr() {}, setTimeout() {}, FX: { play() {} }
+  bindSpr() {}, setTimeout() {}, FX: { play() {} }, stage: card => cards.push(card)
 };
 vm.runInNewContext(card, ctx);
 function render(lang, daily) {

@@ -74,7 +74,9 @@ function nbStepCard(i) {
   if (!st) return;
   const d = document.createElement('div'); d.className = 'nbStepCard';
   d.innerHTML = `<b>✅ ${esc(st.text.split(' (')[0])}</b><small>${st.money ? '+' + money(st.money) : st.gems ? '+💎' + st.gems : ''}</small><i><u style="width:${Math.round(done / S.length * 100)}%"></u></i><em>${done}/${S.length}</em>`;
-  document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 1300); setTimeout(() => d.remove(), 1700);
+  stage(d, 1700, { show: nbCoins });
+}
+function nbCoins() {
   let r = $('#meMoney').getBoundingClientRect(); if (!r.width) r = ($('#bagBtn') || $('#meMoney')).getBoundingClientRect();   // money sign sits in the bag on the farm HUD: coins fly to the bag
   for (let k = 0; k < 6; k++) { const c = document.createElement('span'); c.className = 'nbCoin'; c.innerHTML = nbImg('coin', 22); c.style.left = (innerWidth / 2 - 10 + (k - 3) * 14) + 'px'; c.style.top = (innerHeight * .42) + 'px'; document.body.appendChild(c);
     setTimeout(() => { c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.opacity = '.2'; }, 60 + k * 70); setTimeout(() => c.remove(), 1000 + k * 70); }
@@ -299,7 +301,7 @@ function paintHud() {
     $('#jxL').textContent = `${document.body.classList.contains('farm') ? '' : document.body.classList.contains('warm') ? 'EXP อาชีพ · ' : 'EXP '}${c.name} Lv.${jx.L}${jx.pay ? ` · เงิน +${jx.pay}%` : ''}`;
     $('#jxV').textContent = jx.max ? 'MAX' : me.career === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ · ${pct.toFixed(1)}%` : `${(Math.floor(jx.cur * 10) / 10).toFixed(1)}/${jx.need}${jx.gain < 100 ? ` · ได้ ${jx.gain}%` : ''}`;
     $('#jxU').style.width = pct + '%';
-    { const pj = window.__jxP, k = me.career; if (pj && pj.k === k && !jx.max) { const d = jx.L === pj.L ? jx.cur - pj.cur : 0; const p0 = d > 0.004 && P.get(myId); if (p0) FX.float(p0.x, p0.y - 1.3, `+${d < 1 ? d.toFixed(2) : d.toFixed(1)} EXP`, '#9be7ff', .5); } window.__jxP = { k, L: jx.L, cur: jx.cur }; }   // ⭐ show the EXP each action gave
+    { const pj = window.__jxP, k = me.career; if (pj && pj.k === k && !jx.max) { const d = jx.L === pj.L ? jx.cur - pj.cur : 0; if (d > 0.004 && P.get(myId)) gain('xp', '⭐', 'EXP', d); } window.__jxP = { k, L: jx.L, cur: jx.cur }; }   // ⭐ show the EXP each action gave
   }
   $('#lvRing').style.background = `conic-gradient(#ffc94d ${pct}%, rgba(255,255,255,.12) 0)`; $('#lvPct').textContent = `★ ${pct.toFixed(1)}%`;
   paintQuestBox();

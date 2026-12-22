@@ -392,7 +392,7 @@ const REV_L = ['😞 ไม่ชอบ', '😐 เฉยๆ', '🙂 ดี', '�
 const revBars = p => `<div class="revBars">${REV_L.map((l, i) => { const n = p.c[i], w = p.total ? Math.round(n * 100 / p.total) : 0;
   return `<div class="rv${p.mine === i + 1 ? ' mine' : ''}"><span class="rl">${i + 1} ${l}</span><span class="rt"><span class="rf" style="width:${w}%"></span></span><span class="rn">${n}</span></div>`; }).join('')}<small>โหวตแล้ว ${p.total} คน · เฉลี่ย ${p.avg || '-'} / 4</small></div>`;
 function revAsk(p) {
-  const d = popup(`📝 <b>แอดมินขอรีวิว</b><br>${esc(p.q)}<br><small>แตะเลือก 1–4</small>`, [...REV_L.map((l, i) => [`${i + 1} ${l}`, i > 1 ? 'good' : '', () => send({ t: 'review', op: 'vote', id: p.id, n: i + 1 })]), ['ไว้ทีหลัง', 'warn', () => { }]], 120000);
+  const d = popup(`📝 <b>แอดมินขอรีวิว</b><br>${esc(p.q)}<br><small>แตะเลือก 1–4</small>`, [...REV_L.map((l, i) => [`${i + 1} ${l}`, i > 1 ? 'good' : '', () => send({ t: 'review', op: 'vote', id: p.id, n: i + 1 })]), ['ไว้ทีหลัง', 'warn', () => { }]], 120000, 'soft');
   d.classList.add('revAsk'); FX.play('ding');
 }
 function revShow(p) { popup(`📝 ขอบคุณที่รีวิว!<br><b>${esc(p.q)}</b>${revBars(p)}`, [['ปิด', '', () => { }]], 12000).classList.add('revAsk'); }

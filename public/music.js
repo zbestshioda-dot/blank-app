@@ -124,9 +124,9 @@ const PORTRAIT_MQ = matchMedia('(max-width:600px) and (orientation:portrait)');
 // left column (status card, quest box, nav/chat/mail): they used to sit at 34% height, on top of the quest list
 function placeNotices() {
   const box = $('#notices'); if (!box) return;
-  let low = 0; for (const id of ['card', 'navX', 'cbOpen', 'mailFab', 'docBack']) { const e = $('#' + id); if (e && e.getClientRects().length && !e.classList.contains('hidden')) low = Math.max(low, e.getBoundingClientRect().bottom); }
-  const top = Math.round(Math.min(innerHeight * .62, Math.max(low, innerHeight / 2 + 70) + 8)); box.style.top = top + 'px';
-  const sr = stickBox(), mf = $('#feed.side #mailFab'), edge = sr ? Math.max(sr.right, mf ? mf.getBoundingClientRect().right : 0) : 0; box.style.maxWidth = sr && top + 70 > sr.top ? Math.max(180, innerWidth - 2 * (edge + 8)) + 'px' : '';   // 📐 low screens: stay between the walk stick and the action buttons
+  if (!box.children.length || !P.get(myId)) return;
+  if (['pnOn', 'mapOn', 'dlgOn2', 'mgOn', 'fcOn'].some(c => document.body.classList.contains(c))) { for (const k of ['left', 'top', 'right', 'bottom']) box.style.removeProperty(k); const q = mapOpen() && $('#mapQ')?.getBoundingClientRect(); if (q?.height) box.style.setProperty('top', Math.round(q.bottom + 10) + 'px', 'important'); return; }
+  const s = popSelf(), h = box.offsetHeight; box.style.maxWidth = ''; popPlace(box, innerWidth / 2, (s ? s.bottom : innerHeight / 2 + 60) + 12 + h / 2, { top: true });   // just under your feet, or the nearest empty place (windows / talks / mini-games: CSS puts it on their edge)
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
 // 📐 left column (status card + quest + story, then ✉️ / chat under it): measured on screen (works with the --uiz zoom), and kept
