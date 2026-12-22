@@ -747,6 +747,8 @@ Object.assign(window.LT_EN, {
 "ชุดเอเลี่ยนเขียว":"Green Alien Outfit",
 "ชุดเอเลี่ยนม่วง":"Purple Alien Outfit",
 "ชุดยมทูต":"Grim Reaper Outfit",
+"ชุดผ้าคลุมหน้ากากยิ้ม":"Smiling Mask Cloak",
+"ชุดน้องหมีเอี๊ยมยีนส์":"Little Bear Dungarees",
 "ชุดช่างภาพสายลุย":"Adventure Photographer Outfit",
 "ชุดกันฝนสีเหลือง":"Yellow Raincoat",
 "ชุดนักสำรวจป่า":"Forest Explorer Outfit",
