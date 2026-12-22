@@ -172,7 +172,7 @@ function frameRows() {
 }
 const RAR = ['', 'ธรรมดา', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'พิเศษ', 'ในตำนาน', 'ผู้สนับสนุน', 'เหนือตำนาน'];   // 9: outfits with a rank of their own (OUTFITS.rar)
 const RAR_COL = ['#ffd34d', '#e8e8e8', '#7be07b', '#62b8ff', '#d08cff', '#ffb43c', '#ffd34d', '#ff6bd6', '#ff9be6'];
-const titleHtml = (t, r) => t ? `<span class="ttl rar${r || 1}">«${esc(t)}»</span>` : '';
+const titleHtml = (t, r) => { const [a, b] = (t || '').split('\n'); return a ? `<span class="ttl rar${r || 1}">«${esc(a)}»</span>${b ? `<small class="ttlCp">${esc(b)}</small>` : ''}` : ''; };   // b = 💞 the couple's line
 // shrink a photo from the album to a small square JPEG before it is sent (kept under ~20 KB)
 function pickPhoto() {
   // the input must be in the page for iOS Safari to open the photo picker

@@ -17370,4 +17370,5 @@ Object.assign(window.LT_EN, {
 "1/5 ไปหาลุงจุก":"1/5 Go see Uncle Juk",
 "🎬 สอนเล่น":"🎬 How to play",
 "🎬 สอนเล่นหน่อย":"🎬 Show me how to play",
+"{} {}ของ {}":"{0} {1} with {2}",
 });

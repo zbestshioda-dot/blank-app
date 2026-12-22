@@ -363,7 +363,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper3);border:2px solid
 .prof{display:flex;gap:12px;align-items:center;margin:4px 0 8px}
 .prof .ph{width:76px;height:76px;object-fit:cover;flex:none}
 .prof .pi{flex:1;min-width:0}.prof .pi b{font-size:18px}
-.ttl{font-weight:800;text-shadow:0 1px 0 #0006}
+.ttl{font-weight:800;text-shadow:0 1px 0 #0006}.ttlCp{display:block;color:#B4376F;font-weight:700}
 .rar1{color:#8a8a8a}.rar2{color:#2e9e3a}.rar3{color:#1d7fd6}.rar4{color:#9a45d6}.rar5{color:#e07b00}
 .rar6{background:linear-gradient(90deg,#ffb52e,#ffe08a,#ffb52e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rtag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;color:#fff;margin-left:4px;vertical-align:middle}

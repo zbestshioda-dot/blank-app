@@ -446,7 +446,7 @@ const KINGS = [['fc', fcKing, '🎣 ราชาตกปลา'], ['home', home
 const kingsOf = a => KINGS.filter(([, on]) => on(a)).map(([k, , t]) => [k, t]);
 const kingTitle = a => { const ks = kingsOf(a); if (!ks.length || a.kpick === 'none') return ''; return (ks.find(([k]) => k === a.kpick) || ks[0])[1]; };
 const titleBase = a => adminTitle(a) ? ADMIN_TITLE : isMayor(a) ? '🏛️ นายกเมือง' : kingTitle(a) || myTitle(a)?.title || '';
-const titleOf = a => { const t = titleBase(a), s = !a.hideSp && a.spouse; return s ? `${t ? t + ' · ' : ''}${D.RINGS[s.ring]?.icon || '💞'} ${MR.tier(s.lp || 0).name}ของ ${s.name}` : t; }   // 💞 married: the ring and the partner's name join the title;
+const titleOf = a => { const t = titleBase(a), s = !a.hideSp && a.spouse; return s ? (t ? t + '\n' : '') + `${D.RINGS[s.ring]?.icon || '💞'} ${MR.tier(s.lp || 0).name}ของ ${s.name}` : t; }   // 💞 married: the ring and the partner's name on a line of their own (\n: the page draws two short lines, not one long one)
 const titleRar = a => adminTitle(a) ? 6 : isMayor(a) ? 5 : kingTitle(a) ? 5 : Math.max(myTitle(a)?.r || 0, a.spouse && !a.hideSp ? Math.max(a.spouse.ring === 'diamond' ? 5 : a.spouse.ring === 'gold' ? 4 : 3, [0, 4, 5][MR.tier(a.spouse.lp || 0).i]) : 0);
 
 // ------------------------------------------------------------------ diseases
