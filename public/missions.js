@@ -294,6 +294,11 @@ function petPlay(q, love) {
   if (love || (q.shop || q.owner === myId) && Math.random() < .3) FX.play('pet', [PET_VOICE[q.id] || 'squeak', love ? 1 : .55]);
   if (love) { FX.play('pop'); FX.float(q.x, q.y - .9, '❤', '#ff6b9a', .55); FX.burst(q.x, q.y - .5, '#ff9ec0', 8); if (navigator.vibrate) navigator.vibrate(12); }
 }
+// 🚗 how far behind its owner a pet keeps (tiles): 1 on foot, clear of the whole ride when they drive (it stood on the car's door), clear of spread wings
+const petRide = p => p.veh && !p.pose && !roomOf(p.x, p.y) ? G.shop?.vehicles?.[p.veh] : null;
+const petGap = (p, v) => { const s = v && vehSpr(p.veh, 'side'); return s ? Math.max(1, s[2] / atlas.tile * (VEH_SCALE[p.veh] || 1) / 2 + .55) : p.fl ? 1.5 : 1; };
+// 🕊️ how high it flies along (tiles): an admin in the air, a helicopter
+const petUp = (p, v) => (p.fl ? .8 : 0) + (v?.fly ? 1.2 : 0);
 function stepPets(dt) {
   const now0 = performance.now();
   for (const p of P.values()) {
@@ -306,26 +311,32 @@ function stepPets(dt) {
     }
     if (eerPet(q, now0)) { q.moving = false; continue; }   // 🌙 eerie.js: staring at nothing
     if (petOnBike(p)) { q.x = p.rx - .6; q.y = p.ry + .1; q.trail = [head]; q.area = area; q.moving = false; continue; }   // riding on the bike: it hops off beside you
+    const v = petRide(p), up = petUp(p, v); q.up = up || (q.up || 0) > .02 ? (q.up || 0) + (up - (q.up || 0)) * Math.min(1, dt * 5) : 0;
     const last = q.trail[q.trail.length - 1];
-    const wet = nearPoolW(p.rx, p.ry);                               // owner in the park pool: the pet waits on the deck, never jumps in
+    const wet = !up && nearPoolW(p.rx, p.ry);                               // owner in the park pool: the pet waits on the deck, never jumps in
     if (area !== q.area || !wet && petDist(head, last) > 3) { q.area = area; q.trail = [head]; q.x = p.rx - .6; q.y = p.ry + .1; if (wet) { q.x = G.pool.x0 - 1; q.y = G.pool.y1 + 1; q.trail = [[q.x, q.y]]; } }   // door / teleport: it comes along
     else if (!wet && petDist(head, last) > .1) q.trail.push(head);
     let tot = 0;                                                     // keep ~3 tiles of trail
     for (let i = q.trail.length - 1; i > 0; i--) { tot += petDist(q.trail[i], q.trail[i - 1]); if (tot > 3) { q.trail.splice(0, i - 1); break; } }
-    const D = 1.0; let tgt = null, acc = 0;
+    const D = petGap(p, v); let tgt = null, acc = 0;
+    if (petDist(head, q.hd || head) > .004) q.goT = now0; q.hd = head;
     for (let i = q.trail.length - 1; i > 0 && !tgt; i--) {
       const a = q.trail[i], b = q.trail[i - 1], l = petDist(a, b);
       if (acc + l >= D) { const f = (D - acc) / (l || 1); tgt = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
       acc += l;
     }
-    if (!tgt) {                                                      // standing still next to you: stay, but never right on top of you
+    const on = (x, y) => v && Math.abs(x - head[0]) < D - .15 && Math.abs(y - head[1]) < 1.5;   // on top of the car / right under its wheels
+    if (!tgt || now0 - (q.goT || 0) > 350 && on(tgt[0], tgt[1])) {   // standing still next to you: stay, but never right on top of you
       const d = petDist([q.x, q.y], head);
-      tgt = d < .6 ? [head[0] + (q.x - head[0]) / (d || 1) * .85 + (d ? 0 : .8), head[1] + (q.y - head[1]) / (d || 1) * .85] : [q.x, q.y];
+      if (v) {   // a parked car: beside its nose or tail, the nearer side that is free
+        const s = q.x < head[0] ? -1 : 1, k = [s, -s].find(k => up || !blockedAt(head[0] + k * D, head[1] + .1));
+        tgt = k && (tgt || on(q.x, q.y)) ? [head[0] + k * D, head[1] + .1] : [q.x, q.y];
+      } else tgt = d < .6 ? [head[0] + (q.x - head[0]) / (d || 1) * .85 + (d ? 0 : .8), head[1] + (q.y - head[1]) / (d || 1) * .85] : [q.x, q.y];
     }
-    if (nearPoolW(tgt[0], tgt[1])) tgt = [q.x, q.y];
+    if (!up && nearPoolW(tgt[0], tgt[1])) tgt = [q.x, q.y];
     const dx = tgt[0] - q.x, dy = tgt[1] - q.y, d = Math.hypot(dx, dy);
     // speed eases up and down (no rubber-band jerks); walking starts / stops with a little slack so it does not flicker
-    const want = d > .05 ? Math.min(d * 4 + .5, 7.5) : 0; q.v = (q.v || 0) + (want - (q.v || 0)) * Math.min(1, dt * 7);
+    const want = d > .05 ? Math.min(d * (D > 1 ? 7 : 4) + .5, D > 1 ? 10 : 7.5) : 0; q.v = (q.v || 0) + (want - (q.v || 0)) * Math.min(1, dt * 7);
     let step = 0;
     if (d > .02) { step = Math.min(d, q.v * dt); q.x += dx / d * step; q.y += dy / d * step; }
     const spd = step / Math.max(dt, .001); q.moving = q.moving ? spd > .3 : spd > .9;
@@ -360,25 +371,26 @@ function drawPet(q, X, Y, t) {
     h = Math.sin(u * Math.PI) * TS * .55 * q.big;
     sy = u > .8 ? 1 - .14 * Math.sin((u - .8) / .2 * Math.PI) : 1 + .08 * Math.sin(u * Math.PI); sx = 2 - sy;
   }
-  else if (PET_FLOAT.has(q.id)) h = TS * (.18 + Math.sin(now0 / 380 + q.x) * .05);                // 🪼 floaters drift above the ground
+  else if (PET_FLOAT.has(q.id) || q.up > .3) h = TS * (.18 + Math.sin(now0 / 380 + q.x) * .05);                // 🪼 floaters drift above the ground
   else if (q.moving && PET_HOP.has(q.id)) { const b = Math.abs(Math.sin(q.phase * Math.PI)); h = b * TS * .16; sy = 1 - .08 * Math.max(0, .25 - b) * 4; sx = 2 - sy; }   // 🐰 hoppers hop
   else if (q.moving) { const b = Math.abs(Math.sin(q.phase * Math.PI)); h = b * TS * .035; }        // walkers: a small bob, legs do the rest
   else { const br = Math.sin(now0 / 420 + q.x * 3); sy = 1 + br * .02; sx = 2 - sy; }                // breathing
-  const px = Math.round(q.x * TS + X), py = Math.round(q.y * TS + Y + TS * .32);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; const shr = 1 - Math.min(.45, h / (TS * .9));
-  ctx.beginPath(); ctx.ellipse(px, py, TS * .3 * meta.sz * shr + TS * .06, TS * .1 * shr, 0, 0, 7); ctx.fill();
+  const up = q.up ? TS * (q.up + Math.sin(now0 / 260 + 1.3) * .06 * Math.min(1, q.up)) : 0;   // 🕊️ in the air with its owner: only the shadow stays on the ground
+  const px = Math.round(q.x * TS + X), gy = Math.round(q.y * TS + Y + TS * .32), py = Math.round(gy - up);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; const shr = 1 - Math.min(.45, (h + up) / (TS * .9));
+  ctx.beginPath(); ctx.ellipse(px, gy, TS * .3 * meta.sz * shr + TS * .06, TS * .1 * shr, 0, 0, 7); ctx.fill();
   const group = q.view === 'up' ? 1 : q.view === 'side' ? 2 : 0, nf = meta.n[group];
   const fr = q.moving ? Math.floor(q.phase * 1.5) % Math.max(1, nf) : 0;   // idle = frame 0
   const sw = size * sx, sh = size * sy;
   const legend = G.pets?.[q.id]?.rar >= 5;
   const aura = G.pets?.[q.id]?.aura;
-  if (aura) petAura(px, py, h, sh, size, now0, aura);
+  if (aura) petAura(px, py, h, sh, size, now0, aura, Math.max(0, 1 - (q.up || 0) * 2));
   const pfx = G.pets?.[q.id]?.fx;
-  if (pfx && now0 > (q.fxAt || 0)) { q.fxAt = now0 + (q.moving ? 420 : 1300) + Math.random() * 300; FX.float(q.x + (Math.random() - .5) * .7, q.y - .5 - h / TS, pfx, '#fff', .26 + Math.random() * .08); }   // 💎 its own particles drift up (more while it walks)
+  if (pfx && now0 > (q.fxAt || 0)) { q.fxAt = now0 + (q.moving ? 420 : 1300) + Math.random() * 300; FX.float(q.x + (Math.random() - .5) * .7, q.y - .5 - (h + up) / TS, pfx, '#fff', .26 + Math.random() * .08); }   // 💎 its own particles drift up (more while it walks)
   else if (legend || plv >= 10) petGlow(px, py - h - sh * .45, size, now0);
   const ow = P.get(q.owner);
   if (ow?.pl && !ow.veh && !ow.pose) {                       // 🦮 the lead: from the owner's hand to the pet's collar, sagging a little
-    const hx = Math.round(ow.rx * TS + X) + (q.x < ow.rx ? -TS * .18 : TS * .18), hy = Math.round(ow.ry * TS + Y) - TS * .1, nx = px, ny = py - h - sh * .5;
+    const hx = Math.round(ow.rx * TS + X) + (q.x < ow.rx ? -TS * .18 : TS * .18), hy = Math.round(ow.ry * TS + Y) - TS * .1 - up, nx = px, ny = py - h - sh * .5;
     ctx.save(); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = Math.max(1.5, TS * .035); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + nx) / 2, Math.max(hy, ny) + TS * .22, nx, ny); ctx.stroke();
     ctx.fillStyle = '#e74c3c'; ctx.beginPath(); ctx.arc(nx, ny, Math.max(2, TS * .05), 0, 7); ctx.fill(); ctx.restore();
@@ -404,15 +416,15 @@ function petGlow(cx, cy, size, t) {
   ctx.restore();
 }
 // 💎 aura pets: a coloured glow ring on the ground, a soft halo around the body and sparks rising in the pet's own colour ('rainbow' cycles)
-function petAura(px, py, h, sh, size, t, col) {
+function petAura(px, py, h, sh, size, t, col, ring = 1) {   // ring: 0 = none (in the air)
   const rb = col === 'rainbow', hue = (t / 8) % 360, c = (a, l = 0) => rb ? `hsla(${(hue + l * 40) % 360},100%,70%,${a})` : col + Math.round(a * 255).toString(16).padStart(2, '0');
   const pulse = .85 + .15 * Math.sin(t / 300), cy = py - h - sh * .45;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   let g = ctx.createRadialGradient(px, cy, 0, px, cy, size * .8 * pulse);
   g.addColorStop(0, c(.5)); g.addColorStop(.6, c(.25)); g.addColorStop(1, c(0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, cy, size * .8 * pulse, 0, 7); ctx.fill();
-  ctx.strokeStyle = c(.9 * pulse); ctx.lineWidth = Math.max(2, size * .06);
-  ctx.beginPath(); ctx.ellipse(px, py, size * .42 * pulse, size * .14 * pulse, 0, 0, 7); ctx.stroke();
+  if (ring > .02) { ctx.strokeStyle = c(.9 * pulse * ring); ctx.lineWidth = Math.max(2, size * .06);
+    ctx.beginPath(); ctx.ellipse(px, py, size * .42 * pulse, size * .14 * pulse, 0, 0, 7); ctx.stroke(); }
   for (let i = 0; i < 9; i++) {
     const ph = (t / 1400 + i / 7) % 1, a = i * 2.1, x = px + Math.cos(a + t / 900) * size * .38, y = py - ph * size * 1.1, s = size * .07 * Math.sin(ph * Math.PI);
     ctx.fillStyle = c(Math.min(1, Math.sin(ph * Math.PI) * 1.2), i); ctx.beginPath(); ctx.arc(x, y, Math.max(.8, s), 0, 7); ctx.fill();

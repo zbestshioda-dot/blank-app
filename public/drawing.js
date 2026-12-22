@@ -146,7 +146,7 @@ function draw(t) {
     const rs = p.pose === 'fun' && p.fn ? STN('ride_' + String(p.fn).split(':')[0]) : null;   // riders are drawn with their ride (in front of it; behind the shooting counter)
     ents.push([rs ? (rs.k === 'shooting' ? rs.cy - rs.h / 2 + .4 : rs.k === 'bumper' || rs.k === 'pool' ? p.ry + .3 : rideBottom(rs) + .2) : p.ry + .3 + (p.fl || p.veh && G.shop?.vehicles?.[p.veh]?.fly && !roomOf(p.x, p.y) ? 1e5 : 0), 4, (TRYON && p.id === myId) ? { ...p, of: TRYON.of, dye: 0 } : p]);
   }   // helicopters and wings go over the roofs
-  for (const p of P.values()) { const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && inMyDim(p) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
+  for (const p of P.values()) { const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && inMyDim(p) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3 + (q.up > .3 ? 1e5 : 0), 6, q]); }   // pets wait outside: none indoors
   { const q = lostDog(); if (q && vis(q.x, q.y, 3)) ents.push([q.y + .3, 6, q]); }
   { const q = thiefNpc(); if (q && vis(q.rx, q.ry, 3)) ents.push([q.ry + .3, 4, q]); }
   misEnts(ents, vis); detEnts(ents, vis);

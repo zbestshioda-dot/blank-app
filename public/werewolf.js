@@ -613,8 +613,7 @@ function drawPlayer(p, X, Y, t) {
   const snap = v => Math.round(v * DPR) / DPR;
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
   const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32) - (p.fl && !fo ? TS * (.8 + Math.sin(t / 260) * .08) : 0);
-  if (p.fl && !fo) softShadow(px0, py0 + TS * .84, TS * .36, TS * .13, .4);   // 🕊️ admin flying: the shadow stays on the ground
-  if (auOf(p) && !fo) drawWalkAuraBack(p, px0, py0, X, Y, t);
+  if (auOf(p) && !fo && !p.fl) drawWalkAuraBack(p, px0, py0, X, Y, t);   // (a walking aura: none in the air, user-set 22 Dec)
   if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const pose = p.pose, lying = pose === 'bed' || pose === 'hosp' || pose === 'veg', sitting = pose === 'seat' || pose === 'chair' || pose === 'rest' || pose === 'beg' || pose === 'jail' || pose === 'study' || !!fo?.sit;
   const ang = (p.f / 8) * Math.PI * 2 - Math.PI, cx = Math.cos(ang), cy = Math.sin(ang);
@@ -635,7 +634,9 @@ function drawPlayer(p, X, Y, t) {
   let px = px0, py = py0;
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
-  if (!fo?.high && !fo?.swim && !p.fl) { const rx = TS * (lying ? .55 : RV ? (RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4) : .32); sunShadow(px, py, TS * 1.5, rx); if (p.id === myId && !RV && !lying) meShadow(px, py); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
+  const rvW = RV ? RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4 : 0;   // the ride's shadow, half its width
+  if (p.fl && !fo) softShadow(px0, py0 + TS * .84, TS * (rvW || .36), TS * (RV ? .2 : .13), .4);   // 🕊️ admin flying: the shadow stays on the ground
+  if (!fo?.high && !fo?.swim && !p.fl) { const rx = TS * (lying ? .55 : rvW || .32); sunShadow(px, py, TS * 1.5, rx); if (p.id === myId && !RV && !lying) meShadow(px, py); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
   // A short heel mark behind each stride. Running leaves a longer trail.
   if (moving && p.id === myId && !p.fl && !fo && !RV && !pose && !ECO && !FX_LOW && !townMotion.matches && drawArea?.id === 'town') {
     const phase = p.walk / 2.8, side = Math.floor(phase) % 2 ? 1 : -1;
@@ -658,7 +659,7 @@ function drawPlayer(p, X, Y, t) {
     return;
   }
   const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying && !p.crowd, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
-  if (aura) drawAura(px, py, H, now0, false, gold);
+  if (aura) drawAura(px, py, H, now0, false, gold, p.fl);
   const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
   const wings = p.wg && !lying && !fo && pose !== 'gym'; if (wings && view !== 'back') drawWings(p, px, py, H, view, dir, moving, t);   // behind the body, over it when it faces away
   ctx.save(); rideTilt(fo, px, py);
@@ -689,6 +690,6 @@ function drawPlayer(p, X, Y, t) {
   if (emote) { ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(emote, px + TS * .42, top + TS * .05 + Math.sin(t / 300) * 3); }
   const badge = pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
-  if (auOf(p) && !fo) drawWalkAuraFront(p, px, py0, t);
+  if (auOf(p) && !fo && !p.fl) drawWalkAuraFront(p, px, py0, t);
   nameAndBubble(p, px, (umb ? top - TS * .42 : top) - ((p.hh && p.hd || p.armsUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
 }
