@@ -1,4 +1,5 @@
-"""Cut the two rustic rides sheets (5x3 grid on magenta) and pack the chosen pieces into public/assets/rides.webp/json."""
+"""(the old look: assets/rides.webp comes from `python3 tools/cut_town3.py rides` since 22 Dec, the pieces still in use are in tools/sheets/rides_old)
+Cut the two rustic rides sheets (5x3 grid on magenta) and pack the chosen pieces into public/assets/rides.webp/json."""
 import json, sys
 import numpy as np
 from PIL import Image

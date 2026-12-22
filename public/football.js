@@ -6,7 +6,7 @@
 let FBJ = null, FBIMG = null, PITCHIMG = null, fbAsked = false, FBALL = null, fbAim = null, lastZone = null;
 function fbLoad() {
   if (fbAsked) return; fbAsked = true;
-  fetch('assets/football.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FBJ = j; FBIMG = im; }; im.src = 'assets/football.webp?v=1'; }).catch(() => { fbAsked = false; });
+  fetch('assets/football.json?v=2').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FBJ = j; FBIMG = im; }; im.src = 'assets/football.webp?v=2'; }).catch(() => { fbAsked = false; });
   const p = new Image(); p.onload = () => { PITCHIMG = p; }; p.src = 'assets/pitch.webp?v=3';
 }
 function fbMsg(m) {
@@ -63,11 +63,11 @@ function drawFb(e, X, Y, t) {
   if (e.k === 'keeper') { const k = TS * 1.55 / CH_REF, px = e.x * TS + X, py = (e.y + .3) * TS + Y; drawCharTo(ctx, FB_KEEPER[e.sd], px, py, k, 'side', Math.floor(t / 160) % 4, !!e.sd); ctx.font = `${Math.round(TS * .34)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🧤', px, py - TS * 1.6); return; }
   if (e.k === 'deco') {
     const r = fbSpr(e.s, e.x, e.y, X, Y); if (!r || e.s !== 'score') return;
-    const sc = FBALL?.sc || [0, 0], cx = r.px + r.w / 2, cy = r.py + r.h * .32;
+    const sc = FBALL?.sc || [0, 0], cx = r.px + r.w / 2, cy = r.py + r.h * .355;   // the middle of the board's dark panel
     ctx.font = `bold ${Math.round(TS * .62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#7cc4ff'; ctx.fillText(sc[0], cx - r.w * .24, cy); ctx.fillStyle = '#ff8fc4'; ctx.fillText(sc[1], cx + r.w * .24, cy);
+    ctx.fillStyle = '#7cc4ff'; ctx.fillText(sc[0], cx - r.w * .22, cy); ctx.fillStyle = '#ff8fc4'; ctx.fillText(sc[1], cx + r.w * .22, cy);
     ctx.fillStyle = '#ffe27a'; ctx.font = `bold ${Math.round(TS * .4)}px sans-serif`; ctx.fillText('-', cx, cy);
-    ctx.font = `bold ${Math.round(TS * .22)}px sans-serif`; ctx.fillStyle = '#cfd8e3'; ctx.fillText('ฟ้า      ชมพู', cx, cy + TS * .5);
+    ctx.font = `bold ${Math.round(TS * .22)}px sans-serif`; ctx.fillStyle = '#cfd8e3'; ctx.fillText('ฟ้า      ชมพู', cx, cy + TS * .46);
     return;
   }
   if (e.k === 'goal') {   // seen from the side: two posts, a crossbar and a net that slopes back

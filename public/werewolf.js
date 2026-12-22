@@ -660,7 +660,7 @@ function drawPlayer(p, X, Y, t) {
   const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying && !p.crowd, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
   const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
-  ctx.save();
+  ctx.save(); rideTilt(fo, px, py);
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
   else if (fo?.swim) { ctx.beginPath(); ctx.rect(px - TS, py - H * 1.2, TS * 2, H * .78); ctx.clip(); drawCharTo(ctx, p, px, py + Math.sin(t / 380 + p.id) * TS * .05, k, 'front', 0); }   // swimming: only head and shoulders above the water

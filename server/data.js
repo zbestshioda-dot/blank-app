@@ -1246,21 +1246,21 @@ const FOOTBALL = { pitch: { x: FIELD.x + 6, y: FIELD.y + 8, w: 18, h: 10 }, goal
   for (const cx of [8, 22]) {
     const x0 = X + cx - SW / 2, by = Y + 6.9;
     deco('stands', X + cx, by);
-    [[.19, .38], [.41, .38], [.62, .38], [.84, .38], [.19, .81]].forEach(([fx, fy], k) =>
+    [[.34, .32], [.66, .32], [.5, .57], [.34, .82], [.66, .82]].forEach(([fx, fy], k) =>   // on its three green benches
       STATIONS.push({ id: `seat_fb${cx}_${k}`, type: 'seat', label: 'นั่งดูบอลบนอัฒจันทร์', icon: '🏟️', x: +(x0 + SW * fx).toFixed(2), y: +(by - SH + SH * fy + .15).toFixed(2), r: .6, area: 'field' }));
   }
-  FOOTBALL.standTop = +(Y + 6.9 - SH + SH * .38).toFixed(2);   // the client draws the stands under anyone sitting on them
+  FOOTBALL.standTop = +(Y + 6.9 - SH + SH * .32).toFixed(2);   // the client draws the stands under anyone sitting on them
   deco('score', X + 15, Y + 6.9, 3, 1);
   for (const [cx, cy] of [[3.6, 7.9], [26.4, 7.9], [3.6, 19.6], [26.4, 19.6]]) deco('light', X + cx, Y + cy, 1, 1);
   for (const cx of [10, 20]) deco('dugout', X + cx, Y + 20.8, 4, 2);
-  deco('kiosk', X + 26, Y + 21.3, 2, 2); deco('cooler', X + 15, Y + 20.2, 1, 1); deco('trophy', X + 2.4, Y + 10.5, 1, 1);
+  deco('kiosk', X + 26, Y + 21.3, 3, 2); deco('cooler', X + 15, Y + 20.2, 1, 1); deco('trophy', X + 2.4, Y + 10.5, 1, 1);
   deco('cones', X + 3, Y + 15.8);
   for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) deco('flag', P.x + fx * P.w + (fx ? .25 : -.25), P.y + fy * P.h + (fy ? .35 : -.05));
 }
 // ================================================================= 🏙️ THE SOUTH DISTRICT: the town carries on past its old southern tree line. A new avenue
 // with pavements, street lamps and a bus stop; off it a cobbled walk leads under the amusement park's arch (the park opens on its
 // east side, along its promenade) and on to the football ground's west gate. No more teleport gates: you just walk in.
-const PARK_ARCH = { x: 46, y: 94.6 };
+const PARK_ARCH = { x: 46.5, y: 94.2 };   // over the middle of the walk; its pillars stand on y + .8
 {
   const T = TOWN, y0 = 89, xe = 96; const TH = 125; T.h = TH;   // the town's south edge (the map itself is taller now)
   const keep = (arr, f) => { const k = arr.filter(f); arr.length = 0; arr.push(...k); };

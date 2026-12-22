@@ -1,4 +1,4 @@
-"""(generic prop-sheet cutter, see build_loykrathong.py)
+"""(the old look of the props: assets/football.webp comes from `python3 tools/cut_town3.py football` since 22 Dec; only `pitch` is still used here)
 Cut the football park props from tools/sheets/football.jpg into public/assets/football.webp (+ .json), and shrink the
 pitch picture (tools/sheets/football_pitch.jpg) to public/assets/pitch.webp.
 
@@ -50,4 +50,3 @@ def pitch():   # python3 tools/build_football.py pitch · the stripes in the tow
 
 if __name__ == '__main__':
     pitch()
-    if 'pitch' not in sys.argv: main()

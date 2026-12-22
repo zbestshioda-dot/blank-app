@@ -15,7 +15,7 @@ const rideBottom = s => s.cy + s.h / 2;
 // ---- painted ride pieces (public/assets/rides.*): the moving parts are separate images, turned and moved in code
 let RIMG = null, RJ = null;
 let ridesAsked = false;   // the rides picture loads the first time something needs it (the park, or its gate in town), not at start
-function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=3').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=4'; }).catch(() => { ridesAsked = false; }); }
+function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=4').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=5'; }).catch(() => { ridesAsked = false; }); }
 const RIDE_IMG = () => { if (!RIMG) loadRides(); return !!RIMG; };
 // draw piece n with its anchor (ax, ay: 0..1 of the piece) at screen x, y, wT tiles wide; part: [y0, y1] slice (0..1) of the piece only
 function rdraw(n, x, y, wT, ax = .5, ay = 1, flip = false, rot = 0, part = null, src = null) {
@@ -39,21 +39,20 @@ function tinted(n, col) {
 }
 // sizes (tiles) and where things sit in the painted pieces
 const RG = {
-  car: { w: 7, surf: .57, rx: 2.25, ry: .97, horse: 1.75, saddle: 1.12, roofW: 7.6 },
-  fer: { w: 7, hubX: .024 * 7, hubY: .07, R: 3.9, at: 3.72, gw: 1.05, seat: 1.08 },
-  coa: { w: 10, car: 1.25 },
+  car: { w: 6.6, surf: .65, rx: 2.25, ry: .84, horse: 1.75, saddle: 1.12, roofW: 7.2, back: .46 },   // back: above this line of the picture there is only its pole
+  fer: { w: 7.7, hubX: 0, hubY: .146, R: 3.5, at: 3.35, gw: .95, seat: .98 },
+  coa: { w: 11, car: 1.2, gap: .075 },   // gap: from car to car along the rails (0..1 of them)
   bump: { w: 1.25 },
-  shoot: { w: 8, duckY: .5, duck: .72 },
 };
-// the coaster track traced over the painted (rustic) coaster (0..1 of the picture): one big hill, cars shuttle up and back like a real shuttle coaster
-const COASTER_PATH = [[.01, .79], [.09, .78], [.16, .75], [.24, .70], [.31, .60], [.39, .44], [.46, .30], [.54, .19], [.61, .12], [.69, .09], [.76, .07], [.84, .08], [.91, .18], [.99, .26]];
-function coasterImgPt(s, u) {
-  const P = COASTER_PATH, n = P.length, pp = ((u % 1) + 1) % 1 * 2, e = .5 - .5 * Math.cos(Math.PI * (pp > 1 ? 2 - pp : pp));   // there and back, slow at both ends
-  const f = e * (n - 1), i = Math.min(n - 2, Math.floor(f)), t = f - i, at = k => P[Math.max(0, Math.min(n - 1, k))];
-  const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
-  const cr = (a, b, c, d) => .5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
-  const W = RG.coa.w, H = rH('coaster', W), b = rideBottom(s);
-  return { x: s.cx - W / 2 + cr(p0[0], p1[0], p2[0], p3[0]) * W, y: b - H + cr(p0[1], p1[1], p2[1], p3[1]) * H };
+// the coaster's rails traced over its picture (0..1), evenly along their length: one big hill, the cars shuttle over it and back, nose up and nose down
+const COASTER_PATH = [[.056, .723], [.138, .716], [.216, .672], [.280, .591], [.327, .486], [.365, .371], [.404, .258], [.449, .149], [.510, .065], [.589, .032], [.666, .072], [.719, .169], [.752, .287], [.779, .409], [.814, .525], [.868, .622], [.943, .675]];
+function coasterImgPt(s, u, slot) {
+  const P = COASTER_PATH, n = P.length, pp = ((u % 1) + 1) % 1 * 2, g = RG.coa.gap, e = g * 5 + (1 - g * 5) * (.5 - .5 * Math.cos(Math.PI * (pp > 1 ? 2 - pp : pp))) - slot * g;   // one train of 6 cars, there and back, slow at both ends
+  const f = Math.max(0, e) * (n - 1), i = Math.min(n - 2, Math.floor(f)), t = f - i, at = k => P[Math.max(0, Math.min(n - 1, k))];
+  const q = [at(i - 1), at(i), at(i + 1), at(i + 2)], W = RG.coa.w, H = rH('coaster', W), b = rideBottom(s);
+  const cr = j => { const [a, b1, c, d] = q.map(v => v[j]), k1 = -a + c, k2 = 2 * a - 5 * b1 + 4 * c - d, k3 = -a + 3 * b1 - 3 * c + d; return [.5 * (2 * b1 + k1 * t + k2 * t * t + k3 * t * t * t), .5 * (k1 + 2 * k2 * t + 3 * k3 * t * t)]; };   // where, and which way it runs
+  const [x, dx] = cr(0), [y, dy] = cr(1);
+  return { x: s.cx - W / 2 + x * W, y: b - H + y * H, rot: clamp(Math.atan2(dy * H, Math.max(1e-4, dx * W)), -1.05, 1.05) };
 }
 function coasterPt(s, u) {
   const b = rideBottom(s), a = u * Math.PI * 2;
@@ -67,8 +66,7 @@ function seatPos(s, slot, T) {
       return { x: s.cx + Math.cos(a) * G2.rx, y: cy + Math.sin(a) * G2.ry, lift: G2.saddle + bob, bob, sit: 1, a, flip: Math.sin(a) > 0 }; }
     case 'ferris': { const F = RG.fer, a = T * .18 + slot * Math.PI * 2 / 8, hx = s.cx + F.hubX, hy = b - rH('fer_stand', F.w) * (1 - F.hubY);
       return { x: hx + Math.cos(a) * F.at, y: hy + Math.sin(a) * F.at + F.seat, lift: 0, sit: 1, high: 1, ax: hx + Math.cos(a) * F.at, ay: hy + Math.sin(a) * F.at }; }
-    case 'coaster': { const u = (T * .045 + slot * .012) % 1, p = coasterImgPt(s, u), q = coasterImgPt(s, u + .004); return { x: p.x, y: p.y + .1, lift: 0, sit: 1, high: 1, flip: q.x < p.x }; }
-    case 'shooting': return { x: s.cx - 2.4 + slot * 2.4, y: b + .35, lift: 0, back: 1 };
+    case 'coaster': { const p = coasterImgPt(s, T * .045, slot); return { x: p.x, y: p.y - .2, lift: 0, sit: 1, high: 1, rot: p.rot }; }
   }
   switch (s.k) {
     case 'carousel': { const a = T * .6 + slot * Math.PI * 2 / 6; return { x: s.cx + Math.cos(a) * (s.w / 2 - 1.4), y: b - 1.15 + Math.sin(a) * .85, lift: .3 + Math.sin(T * 2.4 + slot) * .14, sit: 1, a }; }
@@ -98,13 +96,14 @@ function drawRideNpc(s, i, X, Y, t) {
   const q = seatPos(s, i, t / 1000), n = rideNpc(s.k, i), k = TS * 1.55 / CH_REF, H = CH_REF * k;
   const px = q.x * TS + X, py = (q.y - q.lift) * TS + Y;
   if (s.k !== 'pool') drawSeatProp(s.k, px, py + (s.k === 'carousel' ? 0 : TS * .1), s.k === 'coaster' ? '#ffd45e' : RIDE_COL[i % RIDE_COL.length], q);
-  ctx.save();
+  ctx.save(); rideTilt(q, px, py);
   if (q.swim) { ctx.beginPath(); ctx.rect(px - TS, py - H * 1.2, TS * 2, H * .78); ctx.clip(); drawCharTo(ctx, n, px, py + Math.sin(t / 380 + i) * TS * .05, k, 'front', 0); }
   else drawCharTo(ctx, n, px, py, k, 'front', 0, false, true);
   ctx.restore();
   if (q.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300 + i) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(n.id, q.x, q.y - .42 * H / TS, t); }
   else drawSeatFront(s.k, px, py + (s.k === 'carousel' ? 0 : TS * .1), s.k === 'coaster' ? '#ffd45e' : RIDE_COL[i % RIDE_COL.length], q);
 }
+const rideTilt = (q, x, y) => { if (q?.rot) { ctx.translate(x, y + TS * .2); ctx.rotate(q.rot); ctx.translate(-x, -y - TS * .2); } };   // a rider leans with the coaster car (between ctx.save and restore)
 // swimmers leave ripples and the odd splash
 const SWIM_T = {};
 function swimFx(id, x, y, t) {
@@ -119,7 +118,7 @@ function drawSeatProp(k, x, y, col, q) {
     const y0 = k === 'carousel' ? y : y - u * .1;
     if (k === 'carousel') rdraw('car_horse', x, y0 + RG.car.saddle * u, RG.car.horse / rH('car_horse', 1), .5, 1, !!q?.flip);
     else if (k === 'ferris') rdraw('fer_gondola', x, y0 - RG.fer.seat * u, RG.fer.gw, .5, 0);
-    else if (k === 'coaster') rdraw('coaster_car', x, y0 + u * .2, RG.coa.car, .5, 1, !!q?.flip);
+    else if (k === 'coaster') rdraw('coaster_car', x, y0 + u * .2, RG.coa.car, .5, 1, !!q?.flip, q?.rot);
     else if (k === 'bumper') rdraw('bump_car', x, y0 + u * .25, RG.bump.w, .5, 1, false, 0, null, tinted('bump_car', col));
     return;
   }
@@ -147,7 +146,7 @@ function drawSeatFront(k, x, y, col, q) {
   if (RIDE_IMG()) {                          // the lower front of the painted seat, over the rider's legs
     const y0 = y - u * .1;
     if (k === 'ferris') rdraw('fer_gondola', x, y0 - RG.fer.seat * u, RG.fer.gw, .5, 0, false, 0, [.66, 1]);
-    else if (k === 'coaster') rdraw('coaster_car', x, y0 + u * .2, RG.coa.car, .5, 1, !!q?.flip, 0, [.5, 1]);
+    else if (k === 'coaster') rdraw('coaster_car', x, y0 + u * .2, RG.coa.car, .5, 1, !!q?.flip, q?.rot, [.5, 1]);
     else rdraw('bump_car', x, y0 + u * .25, RG.bump.w, .5, 1, false, 0, [.55, 1], tinted('bump_car', col));
     return;
   }
@@ -157,12 +156,17 @@ function drawSeatFront(k, x, y, col, q) {
   ctx.restore();
 }
 // the painted version of a ride (true when drawn); moving seats of empty slots are drawn here, riders' seats with the riders
-function drawRideImg(s, X, Y, t, used) {
+function drawRideImg(s, X, Y, t, used, npcs) {
   const T = t / 1000, P2 = (x, y) => [x * TS + X, y * TS + Y], b = rideBottom(s);
   const seats = n => { const out = []; for (let i = 0; i < n; i++) if (!used.has(i)) out.push([i, seatPos(s, i, T)]); return out; };
   if (s.k === 'carousel') {
-    const [x, y] = P2(s.cx, b); rdraw('car_base', x, y, RG.car.w);
-    for (const [i, q] of seats(6).sort((a, c) => a[1].y - c[1].y)) { const [hx, hy] = P2(q.x, q.y - q.lift); drawSeatProp('carousel', hx, hy, RIDE_COL[i], q); }
+    const [x, y] = P2(s.cx, b), K = RG.car, mid = b - rH('car_base', K.w) * (1 - K.surf); let pole = 0; rdraw('car_base', x, y, K.w);
+    const all = [...seats(6), ...npcs.map(i => [i, seatPos(s, i, T), 1])].sort((a, c) => a[1].y - c[1].y); all.push(0);   // horses and townsfolk behind the pole, the pole, those in front of it
+    for (const o of all) {
+      if (!pole && (!o || o[1].y > mid)) { pole = 1; rdraw('car_base', x, y, K.w, .5, 1, false, 0, [0, K.back]); }
+      if (!o) break; if (o[2]) { if (chImg) drawRideNpc(s, o[0], X, Y, t); continue; }
+      const q = o[1], [hx, hy] = P2(q.x, q.y - q.lift); drawSeatProp('carousel', hx, hy, RIDE_COL[o[0]], q);
+    }
     return true;
   }
   if (s.k === 'ferris') {
@@ -174,13 +178,6 @@ function drawRideImg(s, X, Y, t, used) {
   if (s.k === 'coaster') {
     const [x, y] = P2(s.cx, b); rdraw('coaster', x, y, RG.coa.w);
     for (const [i, q] of seats(6)) { const [cx, cy] = P2(q.x, q.y); drawSeatProp('coaster', cx, cy + TS * .1, '#ffd45e', q); }
-    return true;
-  }
-  if (s.k === 'shooting') {
-    const W = RG.shoot.w, H = rH('shoot_booth', W), [x, y] = P2(s.cx, b); rdraw('shoot_booth', x, y, W);
-    ctx.save(); ctx.beginPath(); const [lx] = P2(s.cx - W * .36, 0), [rx] = P2(s.cx + W * .36, 0); ctx.rect(lx, y - H * TS, rx - lx, H * TS); ctx.clip();
-    for (let i = 0; i < 6; i++) { const dx = ((i * 1.1 + T * .9) % 6.6) - 3.3, [dX, dY] = P2(s.cx + dx, b - H * (1 - .69) + Math.abs(Math.sin(T * 3 + i)) * -.06); rdraw('shoot_duck', dX, dY, RG.shoot.duck, .5, 1); }
-    ctx.restore();
     return true;
   }
   if (s.k === 'pool') {

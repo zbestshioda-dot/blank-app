@@ -83,7 +83,7 @@ function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, G
   go('gate_temple', WAT.cx, WAT.front + .6, { facade: { cx: WAT.cx, x0: WAT.cx - WAT.w / 2, by: WAT.front - .05, w: WAT.w } });
   Object.assign(GATES.town_from_temple, { x: WAT.cx, y: WAT.front + 1.5 });
   // by the sea: a path down from the avenue to the condo's forecourt and on to the lots below
-  lay(95, 92, 96, 106, ','); lay(83, 104, 96, 106, 'k'); lay(89, 107, 90, 115, ','); lay(91, 114, 97, 115, ',');
+  lay(95, 92, 96, 106, ','); lay(83, 104, 96, 106, 'k'); lay(89, 107, 90, 115, ','); lay(91, 114, 97, 115, ','); lay(GHQ_LOTS[1][0] + 2, 113, GHQ_LOTS[1][0] + 3, 113, ',');   // (up to the gang house's steps)
   // the gang lot beside the pet shop: its front row is pavement to the eye (a base stands in line with the shops), lawn to the rules (a base needs lawn)
   { const [x, y] = GHQ_LOTS[0]; each(x, y + 2, x + 5, y + 2, (a, b) => { put(a, b, '.'); }); }
 
@@ -113,7 +113,7 @@ function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, G
     for (const s of STATIONS) if (s.type === 'seat' && Math.abs(s.x - ox) < .8 && s.y < oy && s.y > oy - 2.5 && !s.mv) { s.x = +(s.x + x - ox).toFixed(2); s.y = +(s.y + y - oy).toFixed(2); s.mv = 1; }
     if (p.sy) p.sy += y - oy; p.x = x; p.y = y;
   };
-  for (const m of [[52.4, 61.9, 54.6, 54.9], [60.8, 61.9, 61.4, 54.9], [62.6, 44.4, 64.7, 46.7], [73.8, 49.5, 76.5, 48.9], [80.5, 41.4, 85, 48.9], [86, 59.6, 77, 56.9],
+  for (const m of [[52.4, 61.9, 54.6, 54.9], [60.8, 61.9, 61.4, 54.9], [62.6, 44.4, 64.2, 46.7], [73.8, 49.5, 76.5, 48.9], [80.5, 41.4, 85, 48.9], [86, 59.6, 77, 56.9],
     [8.2, 69.2, 15.6, 71.5], [43.8, 69.6, 46.4, 71.5], [21.5, 80.4, 26, 78.8], [30.5, 80.4, 36, 78.8], [84.5, 105.6, 86, 110.2], [84.5, 101.6, 86, 114.4], [88.5, 81.15, 84, 56.9], [16, 104.6, 39.2, 104.7], [90.5, 21.15, 60.3, 21.8], [10, 116.6, 12, 117.7]]) bench(...m);
   for (const s of STATIONS) delete s.mv;
 
@@ -137,7 +137,7 @@ function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, G
   row('tree_pink', [...W6, 63, 69, 75, 81, 87], 18.6, 1.1); row('o_lamp', [5.5, 17, 29, 41, 60, 72, 84, 91], 17.8);
   row('tree_oak', [...W6, 62, 68, 74, 80, 86], 35.6, 1.15); row('o_lamp', [5.5, 17, 29, 40.5, 59, 71, 83], 34.8);
   // between every two buildings: a tree a little back, a round shrub at the pavement
-  for (const [front, xs, bare = []] of [[12, [13.9, 25.1, 35.8, 68.4, 82.1]], [29, [16.3, 28.6], [71.1]], [46, [16.2, 28.7, 83], [72.4]], [61, [16.6, 29.4, 41.3]], [89, [15.9, 27, 37, 62.7, 73.4, 83.4]]]) {
+  for (const [front, xs, bare = []] of [[12, [13.9, 25.1, 35.8, 68.4, 82.1]], [29, [16.3, 28.6], [71.1]], [46, [16.2, 28.7, 83]], [61, [16.6, 29.4, 41.3]], [89, [15.9, 27, 37, 62.7, 73.4, 83.4]]]) {
     row('tree_twin', [...xs, ...bare], front - 2.2, 1.1); row('bush', xs, front - 1.1);
   }
   // the boulevard and the square: flower beds either side of the fountain, a lamp at each corner of its ring
@@ -178,11 +178,12 @@ function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, G
   for (const r of [[45, 93, 47, 107], [48, 101, 55, 103], [53, 103, 80, 103], [53, 114, 80, 114]]) each(...r, (x, y) => { if ('ck'.includes(UND[y][x])) UND[y][x] = '.'; if ('ck'.includes(get(x, y))) put(x, y, '.'); });
   each(5, 93, 43, 118, (x, y) => { if ('kc'.includes(UND[y][x])) UND[y][x] = '.'; if ('kc'.includes(get(x, y))) put(x, y, '.'); });
   { const b = BUILDINGS.find(q => q.id === 'photobooth'); lay(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, '.'); Object.assign(b, { x: 15, y: 102, w: 3, h: 3, sc: 1.15 }); lay(15, 102, 17, 104, 'B'); }   // the photo booth stood in the gate walk
+  for (const x of [43, 44, 48, 49]) set(x, 94, 'g');   // the gate's pillars and ticket booths
   const pave = (x0, y0, x1, y1) => each(x0, y0, x1, y1, (x, y) => { const c = get(x, y); if (UND[y][x] !== 'w') UND[y][x] = 'k'; if (c === 'g') put(x, y, 'o'); else if (!SOLID_CH.includes(c) && c !== 'w') put(x, y, 'k'); });
-  for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (x === 43 && y > 102 && y < 110 || x === 52 && y === 104) { TREES.splice(i, 1); set(x, y, '.'); } }   // the two trees in the plaza's and the football walk's way
+  for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (x === 43 && y > 102 && y < 110 || x === 52 && y === 104) { TREES.splice(i, 1); set(x, y, '.'); } else if (x === 43 && y === 95) TREES.splice(i, 1); }   // the two trees in the plaza's and the football walk's way, the one over the ticket booth
   pave(26, 93, 29, 102); pave(45, 93, 47, 102); pave(5, 103, 47, 107); pave(5, 108, 38, 108); pave(5, 109, 31, 116); pave(5, 117, 43, 118); pave(38, 108, 42, 116);
   pave(48, 101, 79, 102); pave(43, 115, 79, 116);
-  for (const q of PROPS) if (/^(o_lampball|o_tulips)$/.test(q.s) && q.y === 104.9 && q.x < 48) { const c = Math.floor(q.x); put(c, 104, 'k'); q.y = 103.9; q.x = { 10: 7.6, 18.5: 18.6, 24.5: 25.4, 42: 43.4 }[q.x] || q.x; put(Math.floor(q.x), 103, 'o'); }   // lamps and tulip pots along the plaza's top edge
+  for (const q of PROPS) if (/^(o_lampball|o_tulips)$/.test(q.s) && q.y === 104.9 && q.x < 48) { const c = Math.floor(q.x); put(c, 104, 'k'); q.y = 103.9; q.x = { 10: 7.6, 18.5: 14.2, 24.5: 31.2, 42: 43.4 }[q.x] || q.x; put(Math.floor(q.x), 103, 'o'); }   // lamps and tulip pots along the plaza's top edge
   // shops along the plaza, their fronts to it: snacks under the bumper cars, the minimart by the claw machine
   P('x_cafeset', 20.9, 116.8); P('o_parasol', 22.7, 116.6, { w: 1 }); P('kiosk', 25, 116.9); P('i_bin_yellow', 27, 116.9, { w: 0 }); P('i_bin_blue', 27.8, 116.9, { w: 0 }); go('pshop', 25, 117.6);
   P('b_cs1_f', 35.5, 116.95, { sc: 1.2, w: 7 }); each(32, 109, 37, 116, (x, y) => { UND[y][x] = '.'; }); lay(32, 111, 37, 115, 'g'); go('pmart', 35.5, 117.6); go('balloon', 30.9, 117.6); P('i_bin_yellow', 50.5, 115.9, { w: 0 }); P('i_bin_blue', 51.3, 115.9, { w: 0 });

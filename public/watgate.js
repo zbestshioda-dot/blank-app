@@ -8,24 +8,15 @@ function drawWatTownGate(F, X, Y) {
   const w = F.w * TS, h = w * im.naturalHeight / im.naturalWidth; ctx.imageSmoothingEnabled = true;
   ctx.drawImage(im, Math.round(F.x0 * TS + X), Math.round(F.by * TS + Y - h), Math.round(w), Math.round(h));
 }
-// the arch over the way in (town side and park side), with the park's name on its board
-function drawParkGate(x, y, X, Y, town) {
-  const sp = town && atlas?.sprites?.b_parkgate;
-  if (sp && atlasImg) {                              // the big painted entrance by the south avenue (seen from town)
-    const W = 7.2, w = W * TS, h = w * sp[3] / sp[2], px = x * TS + X, py = (y + .8) * TS + Y;
-    aDraw('b_parkgate', sp, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
-    ctx.font = `700 ${Math.round(TS * .5)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b4467a';
-    ctx.fillText('🎡 สวนสนุก', px, py - h * (1 - .256)); return;
-  }
+// the fun park's gate over the way in, its name on a board above it
+function drawParkGate(x, y, X, Y) {
   if (!RIDE_IMG()) return;
-  const W = 4.4, H = rH('park_gate', W), px = x * TS + X, py = y * TS + Y;
-  rdraw('park_gate', px, py, W);
-  const fs = Math.round(TS * .42); ctx.font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#b4467a'; ctx.fillText('🎡 สวนสนุก', px, py - H * TS * (1 - .205));
+  const W = 7.2, px = x * TS + X, py = (y + .8) * TS + Y; rdraw('park_gate', px, py, W);
+  sign('🎡 สวนสนุก', px, py - (rH('park_gate', W) + .15) * TS, { size: TS * .34, hang: 1 });
 }
 function drawRideThing(s, X, Y, t) {
   const T = t / 1000, u = TS, P2 = (x, y) => [x * TS + X, y * TS + Y], b = rideBottom(s), used0 = ridersOf(s.k), npcs = (RIDE_NPC_ON[s.k] || []).filter(i => !used0.has(i)), used = new Set([...used0, ...npcs]);
-  if (RIDE_IMG() && drawRideImg(s, X, Y, t, used)) { /* painted */ }
+  if (RIDE_IMG() && drawRideImg(s, X, Y, t, used, npcs)) { /* painted */ }
   else if (s.k === 'carousel') {
     const [cx, by] = P2(s.cx, b - 1.15), rx = (s.w / 2 - .3) * u;
     ctx.fillStyle = '#b9894a'; ctx.beginPath(); ctx.ellipse(cx, by + u * .25, rx, u * 1.05, 0, 0, 7); ctx.fill();
@@ -88,9 +79,9 @@ function drawRideThing(s, X, Y, t) {
     if (!RIDE_IMG()) { ctx.strokeStyle = '#d8dde8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 + u * 1.2, y0 - u * .3); ctx.lineTo(x0 + u * 1.2, y0 + u * .8); ctx.moveTo(x0 + u * 1.7, y0 - u * .3); ctx.lineTo(x0 + u * 1.7, y0 + u * .8); ctx.stroke();
     ctx.strokeStyle = '#ff5a5a'; ctx.lineWidth = u * .16; ctx.beginPath(); ctx.arc(x0 + s.w * u - u * 1.5, y0 + s.h * u + u * .45, u * .3, 0, 7); ctx.stroke(); }   // (the ladder and the ring have pictures: drawRide)
   }
-  if (chImg) for (const i of npcs) drawRideNpc(s, i, X, Y, t);
-  const ty = RIDE_IMG() && { carousel: 1, ferris: 1, coaster: 1, shooting: 1 }[s.k] ? b - { carousel: 12.4, ferris: 12.9, coaster: 10.6, shooting: 7.9 }[s.k] : s.top ? s.cy - s.h / 2 - (s.k === 'shooting' ? 2.6 : .9) : b - (s.k === 'ferris' ? 8.2 : s.k === 'carousel' ? 7.9 : s.k === 'coaster' ? 4.6 : .5);
-  const [lx, ly] = P2(s.cx, ty); sign(`${s.icon} ${s.label}`, lx, ly, { size: TS * .3, bg: 'rgba(160,50,110,.92)' });
+  if (chImg && !(s.k === 'carousel' && RIDE_IMG())) for (const i of npcs) drawRideNpc(s, i, X, Y, t);   // (the painted carousel puts its own riders before and behind its pole)
+  const ty = RIDE_IMG() && { carousel: 11, ferris: 10.7, coaster: 8.7 }[s.k] ? b - { carousel: 11, ferris: 10.7, coaster: 8.7 }[s.k] : s.top ? s.cy - s.h / 2 - (s.k === 'shooting' ? 2.6 : .9) : b - (s.k === 'ferris' ? 8.2 : s.k === 'carousel' ? 7.9 : s.k === 'coaster' ? 4.6 : .5);
+  const [lx, ly] = P2(s.cx, ty); sign(`${s.icon} ${s.label}`, lx, ly, { size: TS * .3, hang: 1 });
 }
 const npcPatients = {};
 function npcPatient(b, s) {

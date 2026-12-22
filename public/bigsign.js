@@ -14,25 +14,25 @@ function turfText(t) {   // 🏴 red words painted on the ground, slowly fading
   const d = document.createElement('div'); d.className = 'gTurf'; d.innerHTML = `<b>${esc(t)}</b>`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
 }
-// 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet, the magenta on the sign bracket painted in the gang's colour
+// 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet (tools/cut_town3.py hq), flags and awning painted in the gang's colour
 let HQS = [], HQP = null;   // HQP: placing mode { s: style }
 const HQ_IMG = new Image();   // (loaded the first time a gang HQ is drawn)
-const HQ_FW = 248, HQ_FH = 249, HQ_TINT = new Map();
-function hqFrame(s, col) {   // one building, magenta → gang colour (cached)
+const HQ_FW = 348, HQ_FH = 338, HQ_TW = HQ_FW / 48, HQ_TINT = new Map();   // one frame, its width in tiles: a little wider than the 6 x 3 base, steps and crates stand out in front
+function hqFrame(s, col) {   // one building, magenta (v, 0, v) → the gang's colour, v / 225 = how light its fold is (cached)
   const k = s + col; if (HQ_TINT.has(k)) return HQ_TINT.get(k);
-  if (!HQ_IMG.src) HQ_IMG.src = 'assets/gang_hq.webp?v=2';
+  if (!HQ_IMG.src) HQ_IMG.src = 'assets/gang_hq.webp?v=3';
   if (!HQ_IMG.complete || !HQ_IMG.naturalWidth) return null;
   const c = document.createElement('canvas'); c.width = HQ_FW; c.height = HQ_FH; const g = c.getContext('2d'); g.drawImage(HQ_IMG, s * HQ_FW, 0, HQ_FW, HQ_FH, 0, 0, HQ_FW, HQ_FH);
   const d = g.getImageData(0, 0, HQ_FW, HQ_FH), p = d.data, r = parseInt(col.slice(1, 3), 16), gg = parseInt(col.slice(3, 5), 16), b = parseInt(col.slice(5, 7), 16);
-  for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200 && p[i] > 190 && p[i + 2] > 190 && p[i + 1] < 80) { p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
+  for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200 && p[i] > 140 && p[i + 2] > 140 && p[i + 1] < 40) { const v = p[i] / 225; p[i] = r * v; p[i + 1] = gg * v; p[i + 2] = b * v; }
   g.putImageData(d, 0, 0); HQ_TINT.set(k, c); return c;
 }
+const hqPut = (f, tx, ty, X, Y) => { const w = HQ_TW * TS, h = w * HQ_FH / HQ_FW, x = (tx + 3) * TS + X - w / 2, y = (ty + 3.05) * TS + Y - h; ctx.imageSmoothingEnabled = false; ctx.drawImage(f, x, y, w, h); return y; };
 const hqHides = (x, y) => HQS.some(h => x >= h.tx && x < h.tx + 6 && y >= h.ty && y < h.ty + 3.4);
 function drawHQ(h, X, Y) {
   const f = hqFrame(h.s, /^#[0-9a-f]{6}$/i.test(h.color) ? h.color : '#e0584a'); if (!f) return;
-  const w = 6 * TS, hh = w * HQ_FH / HQ_FW, px = h.tx * TS + X, by = (h.ty + 3) * TS + Y;
-  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(f, px, by - hh, w, hh); ctx.restore();
-  sign(`${h.icon} ${h.name}${h.lv ? ` · Lv.${h.lv} ${h.ln || ''}` : ''}`, px + w / 2, by - hh - TS * .25, { size: Math.max(10, Math.round(TS * .3)), bg: 'rgba(30,20,60,.85)' });
+  ctx.save(); softShadow((h.tx + 3) * TS + X, (h.ty + 2.6) * TS + Y, TS * 3.6, TS * .45, .3); const top = hqPut(f, h.tx, h.ty, X, Y); ctx.restore();
+  sign(`${h.icon} ${h.name}${h.lv ? ` · Lv.${h.lv} ${h.ln || ''}` : ''}`, (h.tx + 3) * TS + X, top - TS * .1, { size: Math.max(10, Math.round(TS * .3)), bg: 'rgba(30,20,60,.85)' });
 }
 // placing: the ground near you goes green (a base may stand here) or red (roads, water, buildings, doors, not our district)
 const hqMyDist = (x, y) => { const m = P.get(myId), A = m && areaOf(x, y), d = A && distAt(A.id, x, y); return !!d && !!me?.gang && d.g?.name === me.gang.name; };
@@ -50,14 +50,15 @@ function drawHQZone(X, Y, t) {
   ctx.save(); ctx.globalAlpha = .4;
   for (let y = Math.floor(m.y) - 9; y <= Math.floor(m.y) + 6; y++) for (let x = Math.floor(m.x) - 10; x <= Math.floor(m.x) + 10; x++) { ctx.fillStyle = hqTileOk(x, y) ? '#22c55e' : '#ef4444'; ctx.fillRect(x * TS + X + 1, y * TS + Y + 1, TS - 2, TS - 2); }
   const ok = hqSpotOk(sp), f = hqFrame(HQP.s, me?.gang?.color || '#e0584a'); ctx.globalAlpha = .55 + Math.sin(t / 300) * .15;
-  if (f) { const w = 6 * TS, hh = w * HQ_FH / HQ_FW; ctx.imageSmoothingEnabled = false; ctx.drawImage(f, sp.tx * TS + X, (sp.ty + 3) * TS + Y - hh, w, hh); }
+  if (f) hqPut(f, sp.tx, sp.ty, X, Y);
   ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = ok ? '#22c55e' : '#ef4444'; ctx.strokeRect(sp.tx * TS + X, sp.ty * TS + Y, 6 * TS, 3 * TS); ctx.restore();
   hqHud(ok);
 }
 function gHqBox(g) {   // 🏠 the HQ part of the 🗺️ tab
   const C = g.hqc, held = DIST.some(d => d.g?.name === g.name), boss = g.role === 'boss';
   if (g.hq) return `<div class="jobbox" style="margin:8px 0"><b>🏠 ฐานแก๊ง: ${esc(C.styles[g.hq.s])}</b><div class="sub">ค่าส่วนกลาง ${money(C.upkeep)} ต่อวัน (หักจากคลังตอน 22:00) · เงินคลังไม่พอหรือเสียย่าน = ฐานถูกรื้อ</div>${boss ? B('🏚️ รื้อฐาน (ไม่คืนเงิน)', { fn: 'gang', op: 'hqdrop' }) : ''}</div>`;
-  const pick = C.styles.map((n, s) => `<button type="button" data-m='${esc(JSON.stringify({ fn: 'gang', op: 'hqpick', s }))}' ${!boss || !held || g.bank < C.cost ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px"><span style="display:block;width:74px;height:74px;background:url(assets/gang_hq.webp?v=2) ${-s * 74}px 0/${74 * 6}px 74px no-repeat;image-rendering:pixelated"></span><small>${esc(n)}</small></button>`).join('');
+  const pic = s => { const f = hqFrame(s, /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : '#e0584a'); return f ? f.url || (f.url = f.toDataURL()) : ''; };
+  const pick = C.styles.map((n, s) => `<button type="button" data-m='${esc(JSON.stringify({ fn: 'gang', op: 'hqpick', s }))}' ${!boss || !held || g.bank < C.cost ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px"><span style="display:block;width:84px;height:82px;background:url(${pic(s) || `assets/gang_hq.webp?v=3`}) ${pic(s) ? '0 0/84px 82px' : `${-s * 84}px 0/${84 * 6}px 82px`} no-repeat"></span><small>${esc(n)}</small></button>`).join('');
   return `<div class="jobbox" style="margin:8px 0"><b>🏠 ตั้งฐานแก๊งในย่านที่ยึด</b><div class="sub">ราคา ${money(C.cost)} จากคลัง · ค่าส่วนกลาง ${money(C.upkeep)}/วัน · ${!held ? '❗ ต้องยึดย่านได้ก่อน' : !boss ? 'เฉพาะหัวหน้าแก๊งตั้งฐานได้' : 'เลือกแบบอาคาร แล้วเดินไปยืนบนพื้นสีเขียว'}</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${pick}</div></div>`;
 }
 function hqHud(ok) {

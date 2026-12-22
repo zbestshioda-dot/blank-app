@@ -373,7 +373,7 @@ function drawZonesOnMap(g, A, k, icons) {
     g.fillStyle = RC[st.k] || '#f29ac1'; g.beginPath(); g.roundRect ? g.roundRect(x, y, st.w * k, st.h * k, Math.min(6, k)) : g.rect(x, y, st.w * k, st.h * k); g.fill();
     if (icons) { g.font = `${Math.max(10, k * 1.6)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(st.icon, x + st.w * k / 2, y + st.h * k / 2); }
   }
-  if (G.parkArch) { const [x, y] = L(G.parkArch.x - 2, G.parkArch.y - .8); g.fillStyle = '#e88ab4'; g.fillRect(x, y, 4 * k, .8 * k); }
+  if (G.parkArch) { const [x, y] = L(G.parkArch.x - 2, G.parkArch.y - .8); g.fillStyle = '#b5533c'; g.fillRect(x, y, 4 * k, .8 * k); }
   const R = G.ranch;
   if (R) {   // 🐄 the ranch: pasture, white fence with its gate, the three barns and the pigs' mud
     const [x0, y0] = L(R.x0, R.y0), w = (R.x1 - R.x0 + 1) * k, h = (R.y1 - R.y0 + 1) * k;
@@ -402,9 +402,9 @@ function mapArt(id) {
     im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
     im.onerror = () => {
       if (im._alt === 0) { im._alt = 1; im.src = `assets/${key}.webp?v=81`; }
-      else if (im._alt === 1 && sn) { im._alt = 2; im.src = `assets/maps/${id}.webp?v=87`; }
+      else if (im._alt === 1 && sn) { im._alt = 2; im.src = `assets/maps/${id}.webp?v=88`; }
     };
-    im.src = `assets/maps/${key}.webp?v=87`;
+    im.src = `assets/maps/${key}.webp?v=88`;
     MAP_IMG[key] = im;
   }
   return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;

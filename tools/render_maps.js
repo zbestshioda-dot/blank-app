@@ -7,5 +7,5 @@ const out = { W: D.W, H: D.H, tiles: T2, und: D.UND, dirt: D.DIRT, areas: D.AREA
 out.rides = D.STATIONS.filter(s => s.type === 'ride').map(s => ({ k: s.k, cx: s.cx, cy: s.cy, w: s.w, h: s.h }));
 out.wat = D.STATIONS.filter(s => s.type === 'wat').map(s => ({ k: s.k, cx: s.cx, cy: s.cy, h: s.h }));
 out.facade = (D.STATIONS.find(s => s.id === 'gate_temple') || {}).facade || null;
-out.arch = D.PARK_ARCH; out.pitch = D.FOOTBALL.pitch;
+out.arch = D.PARK_ARCH; out.pitch = D.FOOTBALL.pitch; out.fb = D.FOOTBALL.deco;
 process.stdout.write(JSON.stringify(out));
