@@ -3,43 +3,36 @@
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part garden.js` line, inside game.js's wrapper)
 // soil autotile: grass shows on each side that has no soil next to it (see tools/add_soil.py for the piece order)
 // the connected bed of soil tiles a tile belongs to (same rule as the server)
-// 🌱 standing by your vegetable bed: a card with the crop's details on the left and hexagon buttons round your character
-// (harvest / water / plant the whole bed / choose a crop), like the field menus in big farming games
+// 🌱 standing by your vegetable bed: a small wood card under your character: what grows here, and one tap to harvest / water / plant the whole bed
 const TAGQ = []; let FARM_TAGS = true; try { FARM_TAGS = localStorage.getItem('lt_ftags') !== '0'; } catch { }
 let farmLast = ''; try { farmLast = localStorage.getItem('lt_fcrop') || ''; } catch { }
-function farmHud() {
+const seedOf = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0);
+FN.farmTags = () => { FARM_TAGS = !FARM_TAGS; try { localStorage.setItem('lt_ftags', FARM_TAGS ? '1' : '0'); } catch { } refreshPanel(true); };
+function bedCard() {   // (not farmHud: farmhud.js has that name, and one wrapper holds both)
   let el = $('#farmHud'); const n = near, h = n?.type === 'yfield' && n.tile && n.house === me?.house ? wd?.houses?.[me.house] : null;
-  if (!h || panel || placing || picking) { if (el) el.classList.add('hidden'); return; }
+  if (!h || panel || placing || picking || DIGC || popRects(POP_CARDS.replace(POP_CHIPS, '')).length) { if (el) el.classList.add('hidden'); return; }   // (hoe in hand and grass ahead: digging, so the yard stays clear; a question card on the screen goes first)
   if (!el) { el = document.createElement('div'); el.id = 'farmHud'; el.className = 'hidden'; document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; FX.play('click'); const k = el.dataset.k, op = b.dataset.f;
-      if (op === 'pick') return openPanel({ kind: 'yfield', st: near.id });
-      if (op === 'plant') { if (!farmLast || !G.crops[farmLast]) return openPanel({ kind: 'yfield', st: near.id }); return send({ t: 'yfarm', k, op: 'plant', crop: farmLast, all: 1 }); }
-      if (op === 'tags') { FARM_TAGS = !FARM_TAGS; try { localStorage.setItem('lt_ftags', FARM_TAGS ? '1' : '0'); } catch { } return farmHud(); }
-      send({ t: 'yfarm', k, op, all: 1 }); }); }
+      if (op === 'pick' || op === 'plant' && !b.dataset.c) return openPanel({ kind: 'yfield', st: near?.id || 'yf:' + k });
+      send({ t: 'yfarm', k, op, all: 1, ...(op === 'plant' ? { crop: b.dataset.c } : {}) }); }); }
   const k = n.k, cr = h[10] || {}, bed = soilBedOf(h, k), now = Date.now() + clockOff, pl = cr[k];
   const empty = bed.filter(o => !cr[o]).length, ripe = bed.filter(o => cr[o] && cr[o][1] <= now).length, dry = bed.filter(o => cr[o] && cr[o][2] === 0 && cr[o][1] > now).length;
-  const it = pl && G.items[pl[0]], left = pl ? pl[1] - now : 0, c = pl && G.crops[pl[0]];
-  const mm = ms => ms <= 0 ? 'พร้อมเก็บเกี่ยว' : ms < 60e3 ? `${Math.ceil(ms / 1000)} วินาที` : `${Math.floor(ms / 60e3)} นาที ${Math.round(ms % 60e3 / 1000)} วิ`;
-  const card = pl ? `<div class="fcHead"><span>${it.icon}</span><b>${esc(it.name)}</b></div><div class="fcRows">
-      <span>สถานะ</span><b class="${left <= 0 ? 'ok' : ''}">${left <= 0 ? '✅ สุกแล้ว' : '🌱 กำลังโต'}</b>
-      <span>เก็บเกี่ยวได้ใน</span><b>${mm(left)}</b>
-      <span>น้ำ</span><b class="${pl[2] === 0 && left > 0 ? 'bad' : ''}">${left <= 0 ? '—' : pl[2] === 0 ? '💧 ต้องรดน้ำ (โตช้าลงครึ่งหนึ่ง)' : 'เพียงพอ'}</b>
-      <span>สภาพอากาศ</span><b>${wd?.ev?.id === 'rain' ? '🌧️ ฝนตก (รดน้ำให้เอง)' : wd?.ev?.id === 'drought' ? '☀️ แล้ง (โตช้า)' : '⛅ ปกติ'}</b>
-      <span>ผลผลิต</span><b>${c ? `${c.min}–${c.max} ต่อช่อง` : '1–2 ต่อช่อง'}</b></div>`
-    : `<div class="fcHead"><span>🟫</span><b>แปลงดินว่าง</b></div><div class="fcRows"><span>แปลงนี้</span><b>${bed.length} ช่อง</b><span>ว่าง</span><b>${empty} ช่อง</b></div>`;
-  const hx = [ripe && ['harvest', '🧺', `เก็บ ${ripe}`], pl && pl[2] === 0 && left > 0 && me.inv?.wcan > 0 && ['water', '💧', 'รดน้ำ'], empty && ['plant', '🌱', farmLast && G.crops[farmLast] ? `ปลูก${G.items[farmLast].name} ${empty}` : `ปลูก ${empty}`], ['pick', '📋', 'เลือกพืช'], ['tags', '🏷️', FARM_TAGS ? 'ซ่อนป้าย' : 'แสดงป้าย']].filter(Boolean);
-  const sig = card + hx.map(x => x.join()).join('|');
+  const it = pl && G.items[pl[0]], left = pl ? pl[1] - now : 0;
+  const crop = farmLast && G.crops[farmLast] && seedOf(farmLast) ? farmLast : Object.keys(G.crops).filter(seedOf).sort((a, b) => G.items[b].base - G.items[a].base)[0] || '';   // what "plant" sows: the last crop if you still have its seed, else the dearest seed you own
+  const st = !pl ? `ว่าง ${empty} จาก ${bed.length} ช่อง` : left <= 0 ? '✅ สุกแล้ว' : pl[2] === 0 ? '💧 แห้ง โตช้า' : '🌱 กำลังโต';
+  const bt = [ripe && ['harvest', '🧺', `เก็บ ${ripe}`], dry && me.inv?.wcan > 0 && ['water', '🚿', `รดน้ำ ${dry}`], empty && ['plant', '🌱', crop ? `ปลูก ${Math.min(empty, seedOf(crop))}` : 'หาเมล็ด', crop], ['pick', '📋', 'แปลงนี้']].filter(Boolean);
+  const sig = (pl ? pl[0] : '') + st + bt.map(x => x.join()).join('|');
   el.dataset.k = k;   // the tile you stand by now (a long bed looks the same tile to tile, so the sig may not change)
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig;
-    el.innerHTML = `<div class="fCard">${card}</div><div class="fHex">${hx.map(([op, ic, lb], i) => `<button data-f="${op}" class="hx h${i}"><span>${ic}</span><small>${esc(lb)}</small></button>`).join('')}</div>`; }
-  const m = P.get(myId); if (m) { const cm = camera(); el.style.setProperty('--px', Math.round(m.rx * TS - cm.x) + 'px'); el.style.setProperty('--py', Math.round(m.ry * TS - cm.y - TS * .7) + 'px'); }
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig;   // (the time left is written on its own below: rebuilding the buttons every second would eat a tap)
+    el.innerHTML = `<div class="fBed"><div class="fbTop"><i>${it ? it.icon : '🟫'}</i><b>${it ? esc(it.name) : 'แปลงดิน'}</b><small>${st}</small><em></em></div><div class="fbBtns">${bt.map(([op, ic, lb, c]) => `<button data-f="${op}"${c ? ` data-c="${c}"` : ''}><i>${c ? G.items[c].icon : ic}</i><small>${esc(lb)}</small></button>`).join('')}</div></div>`; }
+  const em = el.querySelector('em'), tx = left > 0 ? (left < 60e3 ? `อีก ${Math.ceil(left / 1000)} วิ` : `อีก ${Math.floor(left / 60e3)}:${String(Math.floor(left % 60e3 / 1000)).padStart(2, '0')}`) : ''; if (em && em.textContent !== tx) em.textContent = tx;
+  const m = P.get(myId); if (m) { const cm = camera(); el.style.setProperty('--px', Math.round(m.rx * TS - cm.x) + 'px'); el.style.setProperty('--py', Math.round(m.ry * TS - cm.y) + 'px'); }
   el.classList.remove('hidden');
 }
-setInterval(() => { try { if (G && me && (near?.type === 'yfield' || $('#farmHud'))) farmHud(); } catch (e) { } }, 250);
+setInterval(() => { try { if (G && me && (near?.type === 'yfield' || $('#farmHud'))) bedCard(); } catch (e) { } }, 250);
 // ⛏️ dig: standing on grass in your own unlocked yard, a button by your feet turns that cell into soil (needs the hoe, bought once)
 function digCell() {
   const A = drawArea, m = P.get(myId); if (!A?.yard || A.house !== me?.house || !m || panel || placing || picking) return null;
-  if (near?.type === 'yfield' && near.tile) return null;
   const v = DIG_DIR[m.view] || DIG_DIR.down, cx = Math.floor(m.x - A.x) + v[0], cy = Math.floor(m.y - A.y) + v[1];   // ⛏️ the cell in front of you
   if (!(cx + .5 >= .7 && cx + .5 <= G.yard.w - .7 && cy + 1 >= 1.5 && cy + 1 <= G.yard.h - .8)) return null;
   const z = Math.max(0, Math.min(2, Math.floor((cx + .5 - 1) / G.yard.zw))) + 3 * Math.max(0, Math.min(2, Math.floor((cy + .5 - 1) / G.yard.zh)));
@@ -169,7 +162,7 @@ const RT = { id: null, t0: 0, last: 0 };   // 🏪 the place's name shows big in
 const shortLbl = s => { s = String(s || '').split(' · ')[0]; return s.length > 16 ? s.slice(0, 15) + '…' : s; };   // room names: first part only, never long enough to cover buttons
 function drawRoomLabels(r, X, Y, t) {
   if (r.rk === 'haunt') return;   // in the dark house the status pill says it all
-  if (r.fx && hLv(r.house) < HLV_SIZE.length) { const R = hRect(hLv(r.house)); if (R.y0 + r.fy >= 2) sign(r.house === me?.house ? '🔒 อัปเกรดบ้านที่คุณจิ๋ม ห้องจะขยายใหญ่ขึ้น' : '🔒 ส่วนที่ยังไม่ได้ขยาย', (r.x + r.fx + 7) * TS + X, (r.y + r.fy + R.y0 - 1.6) * TS + Y, { size: TS * .26, bg: 'rgba(0,0,0,.55)' }); }
+  if (r.fx && hLv(r.house) < HLV_SIZE.length) { const R = hRect(hLv(r.house)); if (R.y0 + r.fy >= 2) sign(r.house === me?.house ? '🔒 อัปเกรดบ้าน ห้องจะกว้างขึ้น · กด 🛋️ จัดบ้าน › ขยายบ้าน' : '🔒 ส่วนที่ยังไม่ได้ขยาย', (r.x + r.fx + 7) * TS + X, (r.y + r.fy + R.y0 - 1.6) * TS + Y, { size: TS * .26, bg: 'rgba(0,0,0,.55)' }); }
   if (RT.id !== r.id || t - RT.last > 1500) { RT.id = r.id; RT.t0 = t; } RT.last = t;
   if (RT.t0 === t && r.rk !== 'house') kBanner(shortLbl(r.label), '', 'place');   // same big title as walking into a town area
   const px = r.x * TS + X, py = r.y * TS + Y;

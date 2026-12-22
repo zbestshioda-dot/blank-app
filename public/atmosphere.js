@@ -118,6 +118,7 @@ function drawRain(t, force) {
   ctx.stroke(); ctx.fillStyle = 'rgba(40,60,90,.12)'; ctx.fillRect(0, 0, VW, VH);
 }
 function dzInfo(id) {
+  if (id === '_job') { FX.play('click'); return jobPick(); }
   if (id === '_fold') { lsSet('lt_stFold', lsGet('lt_stFold') === '1' ? '0' : '1'); return paintHud(); }
   if (id === '_spouse') return toast('อยู่ใกล้คู่สมรสในพื้นที่เดียวกันไม่เกิน 6 ช่อง เพิ่มรายได้จากงานที่เข้าเงื่อนไข 10%', '💞');
   if (id === '_gpty') return toast(`🍖 ปาร์ตี้หมูกระทะแก๊ง: เงินจากงาน +${Math.round(me.gpty[0] * 100)}% · เหลืออีก ${Math.ceil((me.gpty[1] - Date.now() - clockOff) / 60e3)} นาที`, '🍖');
@@ -133,7 +134,6 @@ function dzInfo(id) {
   if (id === '_bf') return toast((me.bf || []).map(([k]) => G.buffs?.[k] ? `${G.buffs[k].icon} ${G.buffs[k].name}: ${G.buffs[k].desc}` : '').join(' · ') + ' · ได้จากอาหารของเชฟ', '🍳');
   if (id === '_study') return toast('กำลังนั่งเรียน นั่งครบ 1 ชั่วโมงในเกมได้ 1 คาบ (เดินเพื่อลุก)', '📖');
   if (id === '_duty') return toast(`เข้าเวรอยู่ในโรงพยาบาล ได้เงินเดือนทุกชั่วโมงจนถึง ${hhmm(G.doctor.end)} (ออกจากโรงพยาบาล = หยุดนับ)`, '🩺');
-  if (id === '_lic') return toast('ใบขับขี่หมดอายุ ต่ออายุได้ที่โชว์รูมรถ', '🪪', false);
   if (id === '_hungry') return toast('หิวมาก หิวนานๆ เลือดจะลด ถ้าหมดหลอดจะล้มนอนเป็นผัก รีบหาอะไรกิน', '🍗', false);
   const d = G.diseases[id];
   toast(`${d.name}: ${d.sym.join(', ')} · สาเหตุ: ${d.cause} · ${d.self}`, d.icon, false);

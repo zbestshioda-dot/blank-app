@@ -29,8 +29,8 @@ const jgScore = g => {
 function jgFinish(g) {
   if (JG.cur !== g) return;
   jgStop(true); FX.play(g.score > 0 ? 'levelup' : 'fail');
-  const J = G.jobGames[g.k], est = Math.round(Math.min(g.score, J.max) * J.per);
-  $('#mgBody').innerHTML = `<h2>${J.icon} ${esc(J.name)}</h2><div class="mgEnd"><div class="sub">${esc(g.endWhy || 'หมดเวลา!')}</div><div class="sub">คะแนน</div><div class="big">${g.score}</div><div class="sub">ค่าแรงประมาณ ${money(est)}+ (โบนัสตามเลเวล) เข้ากระเป๋าแล้ว</div></div>
+  const J = G.jobGames[g.k];
+  $('#mgBody').innerHTML = `<h2>${J.icon} ${esc(J.name)}</h2><div class="mgEnd"><div class="sub">${esc(g.endWhy || 'หมดเวลา!')}</div><div class="sub">คะแนน</div><div class="big">${Math.min(g.score, J.max)}<small>/${J.max}</small></div><div id="jgPay" data-k="${g.k}" class="jgPay"><small>กำลังคิดค่าแรง…</small></div></div>
     <div class="grid2"><span id="jgAgain" style="display:contents"></span>${B('ปิด', { fn: 'jgClose' })}</div>`;
   bindPanel($('#mgBody'));
   // the replay button counts down the rest before it can be pressed (it used to look ready, then nothing happened)
@@ -52,7 +52,11 @@ function jgOpen(k, seed) {
   mgStop(); jgStop(false); $('#mg').classList.remove('hidden'); FX.play('notice');
   $('#mgBody').scrollTop = 0;
   const g = JG.cur = { k, score: 0, r: jgRng(seed), t0: performance.now() };
-  ({ spot: jgSpot, shoot: jgShoot, cash: jgCash, slice: jgSlice, type: jgType, stock: jgStock, vend: jgVend, mix: jgMix })[k]?.(g);
+  ({ spot: jgSpot, shoot: jgShoot, cash: jgCash, slice: jgSlice, type: jgType, stock: jgStock, vend: jgVend, mix: jgMix, ...WG })[k]?.(g);   // WG: workgames.js
+}
+function jgPaid(m) {   // the server worked out the pay: the real number on the end card (it said "about X+" before)
+  const el = $('#jgPay'), J = G.jobGames?.[m.k]; if (!el || el.dataset.k !== m.k) return toast(m.pay > 0 ? `${J?.name}: ค่าแรง ${money(m.pay)}` : `${J?.name}: รอบนี้ยังไม่ได้คะแนน ลองใหม่นะ`, J?.icon, m.pay > 0);
+  el.innerHTML = m.pay > 0 ? `<b>+${money(m.pay)}</b>${m.row ? `<small>${esc(m.row)}</small>` : m.more ? '<small>🔥 เล่นต่อทันที ค่าแรงรอบหน้า +5% (สูงสุด +25%)</small>' : ''}` : `<small>${m.score > 0 ? 'วันนี้ได้เงินจากเกมนี้ครบแล้ว' : 'รอบนี้ยังไม่ได้คะแนน ลองใหม่นะ'}</small>`;
 }
 const jgPick = (g, a) => a[Math.floor(g.r() * a.length)];
 function jgCombo(g) {   // quick hands chain: each hit within 1.6 s of the last adds to the combo; every 5 in a row = +1 point and +2 s
@@ -62,7 +66,7 @@ function jgCombo(g) {   // quick hands chain: each hit within 1.6 s of the last 
 
 // 🔍 spot the difference: the same crowd twice; in the right picture one person is someone else - that's the thief
 function jgSpot(g) {
-  const CROWD = ['🧑', '👩', '👨', '🧔', '👵', '👴', '👱', '🧒', '👧', '👦', '👲', '🧕', '👮', '🤵', '👷', '💂'];
+  const CROWD = ['🧑', '👩', '🧔', '👵', '👴', '👱', '👧', '👦', '👲', '🧕', '👮', '🤵', '👷', '💂', '👸', '🤠'];   // no two may look the same (👨 and 🧑 are one picture in the game's icons): tools/jgicons.test.js
   g.round = 0;
   const next = () => {
     if (JG.cur !== g) return;
@@ -124,7 +128,7 @@ function jgMix(g) {
   const next = () => {
     if (JG.cur !== g) return;
     if (g.score >= 12) { g.endWhy = 'เสิร์ฟครบ 12 ออเดอร์ ลูกค้าติดใจ!'; return jgFinish(g); }
-    const [name, icon, need] = jgPick(g, R), shelf = SH.slice().sort(() => g.r() - .5), face = jgPick(g, ['🧑', '👩', '👨', '🧔', '👱', '👵', '🧕']);
+    const [name, icon, need] = jgPick(g, R), shelf = SH.slice().sort(() => g.r() - .5), face = jgPick(g, ['🧑', '👩', '🧔', '👱', '👵', '🧕']);
     let got = 0; const t0 = performance.now();
     const paint = () => {
       $('#mgBody').innerHTML = jgHead(g, ` · ออเดอร์ ${g.score + 1}/12`) + `<div class="sub">${face} ขอ <b>${icon} ${esc(name)}</b> หนึ่งแก้ว!</div>
@@ -144,7 +148,7 @@ function jgMix(g) {
 // 🧾 cashier: add up the basket, see what the customer paid with, pick the right change
 function jgCash(g) {
   const GOODS = [['💧', 'น้ำดื่ม', 10], ['🍞', 'ขนมปัง', 25], ['🥛', 'นมกล่อง', 15], ['🍜', 'บะหมี่กึ่งฯ', 7], ['🥚', 'ไข่ 10 ฟอง', 45], ['🍱', 'ข้าวกล่อง', 39], ['☕', 'กาแฟเย็น', 30], ['🧼', 'สบู่', 22], ['🍫', 'ช็อกโกแลต', 20], ['🍌', 'กล้วย', 18], ['🧃', 'น้ำผลไม้', 12], ['🍦', 'ไอศกรีม', 16]];
-  const FACES = ['🧑', '👩', '👨', '👵', '👴', '🧔', '👧', '👦', '🧕'];
+  const FACES = ['🧑', '👩', '👵', '👴', '🧔', '👧', '👦', '🧕'];
   const next = () => {
     if (JG.cur !== g) return;
     if (g.score >= 10) { g.endWhy = 'คิดเงินครบ 10 คน ไม่มีผิดเลย!'; return jgFinish(g); }
@@ -288,7 +292,7 @@ function jgType(g) {
 const JG_TILES = matchMedia('(pointer: coarse)').matches;   // touch screens get the word tiles in the office typing game
 // 📦 convenience store: take items out of the box one by one and put each on the empty spot of the shelf that shows it
 function jgStock(g) {
-  const ROWS = [['🥤 เครื่องดื่ม', ['🥤', '🧃', '🥛', '💧']], ['🍪 ขนม', ['🍪', '🍫', '🍬', '🥨']], ['🧴 ของใช้', ['🧴', '🧻', '🧼', '🪥']]];
+  const ROWS = [['🥤 เครื่องดื่ม', ['🥤', '🍵', '🥛', '💧']], ['🍪 ขนม', ['🍪', '🍫', '🍬', '🥨']], ['🧴 ของใช้', ['🧴', '🧻', '🧼', '🪥']]];
   let slots = [], cur = null;
   const fresh = () => { slots = ROWS.map(([, ic]) => Array.from({ length: 6 }, () => ({ ic: jgPick(g, ic), full: g.r() < .4 }))); };
   const draw = () => {
@@ -341,7 +345,7 @@ function jgVend(g) {
 function jgBox(k, note) {
   const J = G.jobGames?.[k]; if (!J) return '';
   const cd = Math.max(0, Math.ceil(((me.jgNext?.[k] || 0) - (Date.now() + clockOff)) / 1000));
-  return `<div class="jobbox">${J.icon} <b>${esc(J.name)}</b> · ${note}<br><small>ค่าแรง ~${money(J.per)} ต่อคะแนน (สูงสุด ${J.max} คะแนน) + โบนัสเลเวล</small>
+  return `<div class="jobbox">${J.icon} <b>${esc(J.name)}</b> · ${note}<br><small>ค่าแรง ~${money(J.per)} ต่อคะแนน (สูงสุด ${J.max} คะแนน) + โบนัสเลเวล · 🔥 เล่นต่อเนื่องได้เพิ่มสูงสุด +25%</small>
     <div style="margin-top:6px">${B(cd > 0 ? `⏳ พักอีก ${cd} วิ` : `▶️ เริ่มเล่น ⚡${Math.ceil(J.energy * (G.energyMul || 1))}`, { fn: 'jgGo', k }, 'primary big', cd > 0)}</div></div>`;
 }
 // 📸 photographer: the camera button at photo spots, the album, hire a photographer (server: photoAct + server/photo.js)

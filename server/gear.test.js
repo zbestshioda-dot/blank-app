@@ -43,9 +43,20 @@ T('jobless anglers get career parts, workers reel parts', () => {
 });
 T('cancel an upgrade gives back the piece, money and materials', () => {
   const inv = { gr_pick_3: 1, in_cu: 2, pt_mine_g: 2 }, a = P({ money: 100000, inv: { ...inv } });
-  assert.ok(G.send(a, 'gr_pick_3', 0).ok); assert.equal(a.money, 20000); assert.deepEqual(a.inv, {});
+  assert.ok(G.send(a, 'gr_pick_3', 0).ok); assert.equal(a.money, 100000 - G.money(4)); assert.deepEqual(a.inv, {});
   assert.ok(G.cancel(a, 0, 1).ok); assert.equal(a.money, 100000); assert.deepEqual(a.inv, inv); assert.deepEqual(a.gup, []);
   assert.equal(G.cancel(a, 0, 1).ok, false);
+  const old = P({ money: 0, gup: [{ t: 'police', to: 4, done: 9e15 }] }); G.cancel(old, 0, 1); assert.equal(old.money, 80000);   // sent at the old price
+});
+T('you keep working at the old level while a piece is away', () => {
+  const a = P({ money: 1e6, inv: { gr_police_3: 1, in_cu: 2, pt_police_g: 2 } });
+  assert.ok(G.send(a, 'gr_police_3', 0).ok); assert.equal(G.best(a, 'police'), 0); assert.equal(G.level(a, 'police'), 3);
+  G.claim(a, 7 * 3600e3); assert.equal(G.level(a, 'police'), 4); assert.equal(G.level(P(), 'police'), 0);
+});
+T('+4 to +12: more pay and faster work each tier, never less than before', () => {
+  for (let lv = 4; lv <= G.MAX; lv++) { assert.ok(G.extra(lv) > G.extra(lv - 1)); assert.ok(G.extra(lv) >= +(G.bonus(lv) - G.bonus(3)).toFixed(3), lv); assert.ok(G.speed(lv) >= G.speed(lv - 1)); }
+  assert.equal(G.extra(3), 0); assert.equal(G.speed(3), 1); assert.equal(G.speed(4), 1.2);
+  assert.ok(G.money(4) / (300 * .1) <= 1500, 'a +4 pays back in 1,500 missions of 300 LC');
 });
 T('a tool away being upgraded still counts as having it', () => { const a = { inv: {}, gup: [{ t: 'monk', to: 2, done: 9e15 }] }; assert.equal(G.hasTool(a, 'monk'), true); assert.equal(G.hasTool({ inv: {} }, 'monk'), false); });
 { // 🎁 every career's starter tool, once, skipping ones already owned

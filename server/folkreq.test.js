@@ -10,3 +10,8 @@ T('a real item, 1–3 of it, paid above its price, with a story', () => {
 });
 T('every desk person has a place to be guided to', () => { for (const f of desk) { const s = spot(f, ST); assert(s && s.x != null && s.area, f.id); } });
 T('people who walk have no counter', () => { for (const f of D.FOLK.town) assert.equal(spot(f, ST), null); });
+T('home-grown vegetables: every crop is asked for by somebody, and pays better than the market', () => {
+  const asked = new Set(folk.flatMap(f => f.asks || f.likes)); for (const c of Object.keys(D.CROPS)) assert(asked.has(c), c);
+  let veg = 0; for (const f of folk) for (let i = 0; i < 60; i++) { const r = make(f, 'v' + i + f.id, D.ITEMS); if (!D.CROPS[r.item]) continue; veg++; assert(r.pay > D.ITEMS[r.item].base * r.n * 1.5); }
+  assert(veg / 60 >= 6, 'a player sees about ' + (veg / 60).toFixed(1) + ' vegetable favours a day');
+});

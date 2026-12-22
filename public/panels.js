@@ -171,8 +171,8 @@ function refreshPanel(force) {
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
-  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch') || body.querySelector('#mSearch')) return;   // the bag has its own search box
-  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 4 : 6, career: me.mis ? 3 : 6, tguide: 4, toolshop_old: 2, petshop: 6, plantshop: 6, toolshop: 8, furnshop: 6, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
+  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch,#mSearch,.noFind')) return;   // the bag has its own search box
+  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 4 : 6, career: me.mis ? 3 : 6, tguide: 4, petshop: 6, plantshop: 6, furnshop: 6, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
     arcade: 4, auras: 4, cstore: 6, dealer: 6, eggbook: 10, pshop: 6, spon: 6, kitchen: 4, mail: 2,
     folkgift: 8, fashion: 12, barber: 12, journal: innerHeight < 500 ? 10 : 8, craft: 4 };
   const size = pageSizes[panel.kind];

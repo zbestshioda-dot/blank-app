@@ -3,7 +3,7 @@
 // ---- job missions: the current step drawn in the world (people, things to find/pick up, the animal to catch,
 // the spot to work at), a guide arrow toward it, a chip with the time left, and the questions people ask
 let misLive = null, MISNPC = null, EXAM = null;   // EXAM: the bed a doctor is examining and when the exam is done (server time)
-const MIS_CAREERS = ['office', 'monk', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher', 'bartender', 'rancher'];
+const MIS_CAREERS = ['office', 'monk', 'merchant', 'doctor', 'police', 'beggar', 'rider', 'chef', 'templeboy', 'undertaker', 'mechanic', 'thug', 'photographer', 'detective', 'courier', 'teacher', 'bartender', 'rancher', 'cashier'];
 let BIGJ = null;   // 👥 the town's big co-op job (server/misfun.js)
 // ⚡ the action mini-game of a work step: tap (stop the needle in the green), pick (right answers), mash (tap fast)
 // 📸 photo art (tools/cut_photo.py): <id>.webp = one square scene each (8 places, dawn, dusk, night, rain), subj.webp = 8 subjects
@@ -39,10 +39,14 @@ function miniOpen(g) {
     }; return show(0);
   }
   if (g.g === 'mash') {
-    let n = 0, t0 = 0; el.innerHTML = `${head}<div class="mgBar"><i></i></div><button class="mgBig">${g.icon} แตะ!</button><div class="mgQ mgT"></div>`;
+    let n = 0, t0 = 0; el.innerHTML = `${head}<div class="mgBar"><i></i></div><button class="mgBig">${g.icon} แตะรัว / กดค้าง</button><div class="mgQ mgT"></div>`;
     const bar = el.querySelector('.mgBar i'), tl = el.querySelector('.mgT');
-    el.querySelector('.mgBig').addEventListener('pointerdown', e => { e.preventDefault(); if (!t0) { t0 = performance.now(); setTimeout(() => done({ taps: n }), g.ms); } n++; bar.style.width = Math.min(100, n / g.need * 100) + '%'; FX.play('chop'); if (navigator.vibrate) navigator.vibrate(8); });
-    const tick = () => { if (!el.isConnected) return; tl.textContent = t0 ? `⏱️ ${Math.max(0, (g.ms - (performance.now() - t0)) / 1000).toFixed(1)} วิ` : 'แตะเพื่อเริ่ม'; requestAnimationFrame(tick); }; return tick();
+    let hold = 0, over = 0; const end = () => { if (over++) return; clearInterval(hold); done({ taps: n }); };
+    const hit = () => { if (over || !el.isConnected) return clearInterval(hold); if (!t0) { t0 = performance.now(); setTimeout(end, g.ms); } n++; bar.style.width = Math.min(100, n / g.need * 100) + '%'; FX.play('chop'); if (navigator.vibrate) navigator.vibrate(8); if (n >= g.need && performance.now() - t0 > g.need / 14 * 1000) setTimeout(end, 150); };
+    const big = el.querySelector('.mgBig'), up = () => clearInterval(hold);   // 👇 holding the button taps for you (7 a second): fast fingers are quicker, sore ones still finish
+    big.addEventListener('pointerdown', e => { e.preventDefault(); big.setPointerCapture?.(e.pointerId); hit(); clearInterval(hold); hold = setInterval(hit, 140); });
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) big.addEventListener(k, up);
+    const tick = () => { if (!el.isConnected) return; tl.textContent = t0 ? `⏱️ ${Math.max(0, (g.ms - (performance.now() - t0)) / 1000).toFixed(1)} วิ` : 'กดเพื่อเริ่ม'; requestAnimationFrame(tick); }; return tick();
   }
   let k = 0, hits = 0, z = 0, sp = 1; const zone = () => { z = .15 + Math.random() * .55; };   // tap: the needle bounces, the green zone moves each round
   el.innerHTML = `${head}<div class="mgTrack"><b></b><i></i></div><div class="mgQ mgT"></div><button class="mgBig">${g.icon} กด!</button>`;
@@ -57,9 +61,12 @@ function miniOpen(g) {
 // ⭐ the stars at the end of a job
 const ICU_PT_DY = -.6;   // the ICU bed's pillow end, from the ICU station
 function starPop(m) {
-  const el = document.createElement('div'); el.className = 'starPop';
-  el.innerHTML = `${m.icu ? `<b class="spIcu">✅ ช่วยชีวิตสำเร็จ!</b><small>${typeof m.icu === 'string' ? esc(m.icu) + ' ปลอดภัยแล้ว · ' : ''}+${(m.pay || 0).toLocaleString()} LC</small>` : ''}<div>${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.tip ? `<small>💸 ทิป +${m.tip.toLocaleString()} LC</small>` : ''}${m.fans ? `<small>😍 ลูกค้าประจำ ${m.fans} คน</small>` : ''}`;
-  stage(el, 2600, { show: () => FX.play(m.n === 3 ? 'levelup' : 'ding') });
+  const el = document.createElement('div'), n = x => (x || 0).toLocaleString(); el.className = 'starPop';
+  const extra = [m.tip ? `💸 ทิป ${n(m.tip)}` : '', m.early ? '⚡ ทำเร็ว +25%' : '', m.fans ? `😍 ลูกค้าประจำ ${m.fans} คน` : ''].filter(Boolean);
+  el.innerHTML = `<b class="spT">${m.icu ? '✅ ช่วยชีวิตสำเร็จ!' : `${m.icon || '✅'} ${esc(m.title || 'งานเสร็จแล้ว')}`}</b>${typeof m.icu === 'string' ? `<small>${esc(m.icu)} ปลอดภัยแล้ว</small>` : ''}
+    <div class="spS">${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.pay ? `<b class="spLC">+${n(m.pay)} LC</b>` : ''}
+    ${extra.map(x => `<small>${x}</small>`).join('')}${m.ded ? `<small>หัก${esc(m.ded)} · เข้ากระเป๋า ${n(m.net)} LC</small>` : ''}${m.cap ? `<small>วันนี้ทำงานเกิน ${m.cap[0]} ชม. ได้ค่าจ้าง ${m.cap[1]}%</small>` : ''}${m.why ? `<small class="spW">เสียดาวเพราะ${esc(m.why)}</small>` : ''}`;
+  stage(el, 3400, { show: () => FX.play(m.n === 3 ? 'levelup' : 'ding') });
 }
 const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '👫', talk: '💬' };
 function misBox() {
@@ -95,7 +102,7 @@ function paintMisChip() {
     return;
   }
   if (!m) {
-    if (cookChip()) return;
+    if (cookChip() || almsChip(c)) return;
     const pk = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
     if (pk.length) {
       const j = pk[0];
@@ -121,6 +128,7 @@ $('#misChip').onclick = () => {
   if (me?.sh && !me.mis) return openPanel({ kind: 'shadow' });
   if (me?.cook && !me.mis) return toast('ทำทีละขั้น: 🧺 หยิบวัตถุดิบ → 🔪 สับ / 🍳 ผัด (ยืนทำ) → 🍲 ต้ม / 🔥 ย่าง (ทิ้งไว้ได้ ระวังไหม้) → 🍽️ โต๊ะจัดจาน → เสิร์ฟที่เคาน์เตอร์', '🍳');
   if (me?.mis) return openPanel({ kind: 'career' });
+  if (me?.alms) return roundWalk();
   const pk = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
   if (pk.length) {
     const j = pk[0];
@@ -172,7 +180,7 @@ function misEnts(ents, vis) {
   if (c.k === 'find' && near(c.x, c.y, 9)) ents.push([c.y + .2, 7, { k: 'item', x: c.x, y: c.y, icon: c.icon, glow: 1 }]);
   if (c.k === 'collect') for (const it of c.items) if (!it[2] && near(it[0], it[1], 14)) ents.push([1e7 + it[1], 7, { k: 'item', x: it[0], y: it[1], icon: c.icon }]);
   if (c.k === 'work') ents.push([-1e8, 7, { k: 'spot', x: c.x, y: c.y, icon: c.icon }]);
-  if (m.kind === 'icu') { const s = STN('icu'); if (s) ents.push([s.y - .3, 4, npcPatient([m.who || 'คนไข้', 'icu_pt'], { x: s.x, y: s.y + ICU_PT_DY })]); }   // 🛏️ the patient lies on the ICU bed
+  if (m.kind === 'icu') { const s = STN('icu'); if (s) ents.push([s.y - .3, 4, npcPatient([m.who || 'คนไข้', 'icu_' + m.who], { x: s.x, y: s.y + ICU_PT_DY })]); }   // 🛏️ the patient lies on the ICU bed
   if (c.k === 'go') ents.push([c.y + .2, 7, { k: 'beacon', x: c.x, y: c.y }]);
   if (c.k === 'chase') {
     const L = misLive?.k === 'chase' ? misLive : c, key = m.t0 + ':' + m.i;
@@ -232,7 +240,7 @@ function misTarget() {
   if (!me?.mis) {   // no job mission: the rival, the police case, or the rider's order in hand
     if (me?.rival) return { x: me.rival.x, y: me.rival.y };
     const q = me?.dogq; if (q) return q.hc ? { x: q.hc[0], y: q.hc[1], vague: 1 } : { x: q.x, y: q.y };
-    const mine = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine) : [], j = mine.find(j => j.state === 'picked') || mine.find(j => j.state === 'taken'); if (!j) return null;
+    const mine = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine) : [], j = mine.find(j => j.state === 'picked') || mine.find(j => j.state === 'taken'); if (!j) return roundGoal();   // 🙏👻 rounds.js
     if (j.state === 'taken') return STN(j.src === 'market' ? 'market' : 'restaurant');
     if (j.npc) return { ...j.dest, area: j.area };
     const p = P.get(j.custId); return p && { x: p.x, y: p.y, area: areaOf(p.x, p.y)?.id, pid: p.id };

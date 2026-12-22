@@ -12,4 +12,9 @@ const s = I.make('surg', 3, 'x'); assert.strictEqual(s.zones.length, 4);
 for (const z of s.zones) assert.ok(z[0] < z[1] && z[0] >= 0 && z[1] <= 1);
 assert.strictEqual(I.judge(s, { pos: s.zones.map(z => (z[0] + z[1]) / 2) }), 1);
 assert.strictEqual(I.judge(s, { pos: [NaN, 'a', null, 2] }), 0);
-console.log('ok   icugame: cpr/surgery judge');
+for (const c of I.CASES) {   // every case has patients it can happen to: a story about a child has a child in the bed
+  assert.ok(c.length === 5 && c[4].length >= 2, c[0]);
+  assert.strictEqual(/^เด็ก/.test(c[2]), c[4].every(w => w.startsWith('น้อง')), c[0]);
+  assert.ok(c[4].includes(I.patient(c, l => l[l.length - 1])));
+}
+console.log('ok   icugame: cpr/surgery judge, patients fit their case');

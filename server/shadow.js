@@ -49,8 +49,17 @@ function judge(c, ans) {
   const ok = { who: ans.who === c.ci, why: ans.why === c.mi, how: ans.how === c.wi }, n = ok.who + ok.why + ok.how;
   return { ok, n, all: n === 3, pay: n === 3 ? PAY.all : n === 2 ? PAY.part : 0, goat: ok.who ? '' : c.sus[ans.who]?.name || '' };
 }
+// the answer card once the case is filed: what you said, what was true, and the evidence that showed it
+function solution(c, ans) {
+  const cul = c.sus[c.ci], mat = JOBS.find(j => j[0] === cul.job)[1];
+  return [
+    { q: '👤 ใคร', you: c.sus[ans.who]?.name || '-', ans: cul.name, ok: ans.who === c.ci, why: `ใบมีดสึกด้าน${cul.hand} = ถนัด${cul.hand} · ที่ด้าม${mat} = ${cul.job}` },
+    { q: '💭 ทำไม', you: MOTIVES[ans.why]?.[0] || '-', ans: MOTIVES[c.mi][0], ok: ans.why === c.mi, why: MOTIVES[c.mi][1] },
+    { q: '🚪 อย่างไร', you: METHODS[ans.how]?.[0] || '-', ans: METHODS[c.wi][0], ok: ans.how === c.wi, why: METHODS[c.wi][1] },
+  ];
+}
 const payMul = (wrongs, detective) => (1 + .25 * Math.min(4, wrongs)) * (detective ? 1.3 : 1);
 // the Shadow's letter: taunts the last scapegoat, then the coded place
 const HELLO = 'สวัสดีนักสืบ อยากรู้ไหมว่าข้าจะไปเยือนที่ไหนคืนนี้?';
 const letter = c => [c.goat ? `ขอบใจนะนักสืบ ที่ส่ง${c.goat}เข้าคุกแทนข้า 🎭` : HELLO, `คืนนี้ข้าจะไปเยือน ⟨ ${c.code.join(' ')} ⟩`, c.wrongs ? 'คราวนี้ข้าบอกใบ้น้อยลงหน่อย ถือว่าเป็นรางวัลจากความผิดพลาดของเจ้า' : 'ถอดรหัสให้ทัน แล้วตามข้ามาสิ', '— เงา'];
-module.exports = { PLACES, JOBS, MOTIVES, METHODS, LIMIT, CD, LOCK, EN, PAY, WIN, makeCase, view, guess, filed, judge, payMul, letter, reveal };
+module.exports = { PLACES, JOBS, MOTIVES, METHODS, LIMIT, CD, LOCK, EN, PAY, WIN, makeCase, view, guess, filed, judge, solution, payMul, letter, reveal };

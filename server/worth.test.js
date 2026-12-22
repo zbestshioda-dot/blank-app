@@ -1,0 +1,10 @@
+const A = require('assert'), D = require('./data'), { worth } = require('./worth');
+const fresh = { money: 3000, inv: {}, hown: { style: 0, tier: 0, lv: 1, paid: 0 }, house: 3, furniture: ['gfield', 'gfield#2'], yfree: 1, yz: [] };
+A.strictEqual(worth(fresh, D), 3000, 'the free home and its free plots are not wealth');
+A.strictEqual(worth({ ...fresh, house: -1 }, D), 3000, 'the same with the house put away (it used to jump when you logged in)');
+A.strictEqual(worth({ ...fresh, hown: { ...fresh.hown, paid: 10000 } }, D), 10000, 'paid upgrades count 70%');
+A.strictEqual(worth({ ...fresh, yz: [0] }, D), 3000 + D.YARD.price[0] * .5, 'bought ground counts what selling gives back');
+A.strictEqual(worth({ ...fresh, furniture: [...fresh.furniture, 'gfield#3'] }, D), 3000 + D.FURNITURE.gfield.price * .5, 'a plot you bought counts');
+A.strictEqual(worth({ money: 100, bank: 50, loan: 30, inv: {} }, D, { stocks: 5, held: 7 }), 132);
+A.ok(Number.isFinite(worth({ money: 1, inv: { nope: 3 }, tools: { chef: 9 }, furniture: ['nope#2'], listings: [{ item: 'nope', qty: 2 }] }, D)), 'unknown things and high tool levels never give NaN');
+console.log('worth ok');

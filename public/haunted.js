@@ -287,15 +287,3 @@ setInterval(function townBtn() {   // 🏙️ in the village / the temple ground
   const r = !b.style.getPropertyPriority('left') && $('#phoneBtn')?.getBoundingClientRect(); if (r) { b.style.top = r.bottom + 8 + 'px'; b.style.left = r.left + r.width / 2 + 'px'; }
   b.onclick = () => { FX.play('click'); doAct(g.id, 'go'); }; if (b.classList.contains('hidden')) { b.classList.remove('hidden'); b._fit?.(); }
 }, 500);
-function spiritBtn() {   // a talk button when you stand by a ghost (seers) or by the black shaman (virtue -1000)
-  const m = P.get(myId); let b = $('#spiritBtn'), act = null;
-  if (m && me) {
-    const g = GHOSTS.find(g => areaOf(m.x, m.y)?.id !== undefined && Math.hypot(m.rx - g.x, m.ry - g.y) < 2.4);
-    if (g) act = ['👻 คุยกับผี', () => openPanel({ kind: 'ghostw', gid: g.id })];
-    else if (hoodOn() && Math.hypot(m.rx - HOOD.x, m.ry - HOOD.y) < 2.4) act = ['🕯️ คุยกับคนคลุมฮู้ด', hoodTalk];
-    else if ((me.virtue || 0) <= -1000 && me.career !== 'shaman' && Math.hypot(m.rx - SHM.x, m.ry - SHM.y) < 2.6 && areaOf(m.x, m.y)?.id === 'town') act = ['🧿 คุยกับหมอผี', () => openPanel({ kind: 'shamanjoin' })];
-  }
-  if (!act) { if (b) b.classList.add('hidden'); return; }
-  if (!b) { b = document.createElement('button'); b.id = 'spiritBtn'; b.type = 'button'; document.body.appendChild(b); }
-  if (b.textContent !== act[0]) b.textContent = act[0]; b.onclick = act[1]; b.classList.remove('hidden');
-}

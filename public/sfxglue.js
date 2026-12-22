@@ -16,7 +16,11 @@ function onMeDiff(a, b) {
   else if (dm < 0) { FX.play('spend'); FX.float(x + .4, y, '−' + money(-dm), '#ff8a7a', .34); }
   const dg = b.gemInf ? 0 : (b.gems || 0) - (a.gems || 0), buy = dm < 0 || dg < 0; if (dg > 0) gain('gem', '💎', tr('ได้เพชร'), dg);   // 🎁 what you got goes to the lines on the left (gainfeed.js)
   let got = 0;
-  if (a.inv !== b.inv) for (const [k, q] of Object.entries(b.inv)) { const d = q - (a.inv[k] || 0); if (d > 0 && G.items[k]) { got++; if (!buy) gain('i_' + k, itemIco(k, 22, 22), tr('ได้รับ') + ' ' + tr(G.items[k].name), d, 'x', itemGrade(k)); } }   // bought: the shop's own notice says it
+  if (a.inv !== b.inv) {
+    const L = Object.entries(b.inv).map(([k, q]) => [k, q - (a.inv[k] || 0)]).filter(([k, d]) => d > 0 && G.items[k]); got = L.length;
+    if (!buy && got > 5) gain('i_many', '🎁', tr('ได้ของใหม่ในกระเป๋า'), got, 'x');   // a whole kit at once (a newcomer's starter tools: ~20 lines) = one line
+    else if (!buy) for (const [k, d] of L) gain('i_' + k, itemIco(k, 22, 22), tr('ได้รับ') + ' ' + tr(G.items[k].name), d, 'x', itemGrade(k));
+  }   // bought: the shop's own notice says it
   if (got) { FX.play('pop'); FX.burst(x, y, '#ffffff', 6); FX.sparkle(x, y - .4, '#ffffff', 5); }
   if (b.career === a.career && b.lv > a.lv) { FX.play('levelup'); FX.ring(x, y, '#ffd34d', 900, 1.6); FX.float(x, y - .6, `LEVEL UP! Lv.${b.lv}`, '#ffd34d', .55); kBanner('LEVEL UP!', `Lv.${b.lv}`, 'gold'); FX.burst(x, y, '#ffd34d', 20); FX.column(x, y); FX.sparkle(x, y - .6, '#ffffff', 18, 1.4); flashScreen('255,235,170', .3); }
   if (a.energy < (b.eCap || 100) - .5 && b.energy >= (b.eCap || 100)) toast('พลังงานเต็มแล้ว!', '⚡');

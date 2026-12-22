@@ -31,8 +31,8 @@ function faCast(p) {
 }
 // before the body: works out the rod (drawn now when it is behind, facing up) and raises the arms for a catch
 function faPre(p, px, py, H) {
-  p.armsUp = p.id === myId && !!fishUp && performance.now() - fishUp.t0 < FA_UP_MS;
-  const c = p.armsUp ? null : faCast(p); p._tip = null; if (!c) return null;
+  p.armsUp = p.fUp = p.id === myId && !!fishUp && performance.now() - fishUp.t0 < FA_UP_MS;   // (fUp = holding a catch up; a hoe on its way up only sets armsUp)
+  const c = p.fUp ? null : faCast(p); p._tip = null; if (!c) return null;
   const r = { c, px, py, H }; if (c.dir === 'up') faRod(p, r); return r;
 }
 // after the body: the rod in front (down / left / right), the "!" on a bite, the catch held up
@@ -43,7 +43,7 @@ function faPost(p, r, px, py, H) {
     const u = (now0 - (p.id === myId ? fishBiteT : 0)) / 160, k = p.id === myId ? Math.min(1, Math.max(.3, u)) : 1, s = TS * FA_PX * 1.4 * k, y = top - TS * (.42 + Math.abs(Math.sin(now0 / 140)) * .08);
     if (!faPiece('bang', px, y, 3.5, 16, s)) { ctx.fillStyle = '#ff4a3a'; ctx.font = `bold ${Math.round(TS * .5 * k)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('!', Math.round(px), Math.round(y)); }
   }
-  if (p.armsUp) {                                             // 🐟 held up high, then it fades away
+  if (p.fUp) {                                                // 🐟 held up high, then it fades away
     const u = (now0 - fishUp.t0) / FA_UP_MS, y = top + TS * (.08 - Math.min(1, u * 5) * .1), a = u > .8 ? (1 - u) / .2 : 1;
     const it = fishUp.id && G?.items?.[fishUp.id], sp = it?.spr && atlas?.sprites?.[it.spr];
     if (sp && atlasImg) { const s = TS * .9 / Math.max(sp[2], sp[3]), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a; ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(px - sp[2] * s / 2), Math.round(y - sp[3] * s), Math.round(sp[2] * s), Math.round(sp[3] * s)); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm; }

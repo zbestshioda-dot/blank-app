@@ -6,6 +6,9 @@ const LOTS = [['ลังสินค้าจากโกดังปิดก�
 const COND = [['ดีมาก', 1.15], ['ดี', 1], ['พอใช้', .85], ['มีตำหนิ', .65]];
 const ERR = [.3, .22, .15, .09];   // the appraiser's range by merchant tier (better tier = tighter guess)
 const r10 = v => Math.round(v / 10) * 10;
+const OFF = .6;   // how far off the middle of the appraiser's range may be (share of ERR)
+// 🛡️ the highest bid that can never lose money, worked out from the range the player sees (selling back at the lowest possible true value)
+const safe = (lo, hi) => { const mid = (lo + hi) / 2, err = (hi - lo) / Math.max(1, hi + lo); return Math.max(10, Math.floor((mid - 5) / (1 + OFF * err) / 10) * 10); };
 // a new lot. ITEMS = D.ITEMS, mult(id) = market price multiplier, tier = merchant tier 0..3, t = now
 // secret: 🎯 the day's secret lot (user-set 17 Dec): a bigger lot and an appraiser within ±5%
 function lot(ITEMS, mult, tier, t, r = Math.random, secret = false) {
@@ -15,7 +18,7 @@ function lot(ITEMS, mult, tier, t, r = Math.random, secret = false) {
   for (let i = 0; i < n; i++) { const [id, it] = pick(pool); items[id] = (items[id] || 0) + Math.max(1, Math.round(rnd(1, 12) * Math.min(1, 300 / it.base))); }
   const [cond, cm] = pick(COND);
   const real = Math.max(50, r10(Object.entries(items).reduce((s, [id, q]) => s + ITEMS[id].base * q * mult(id), 0) * cm));
-  const err = secret ? .05 : ERR[tier], c0 = real * rnd(1 - err * .6, 1 + err * .6);
+  const err = secret ? .05 : ERR[tier], c0 = real * rnd(1 - err * OFF, 1 + err * OFF);
   const bots = [...BOTS].sort(() => r() - .5).slice(0, 3).map(([bn, style, lo, hi]) => ({ name: bn, style, bid: r10(real * rnd(lo, hi)), at: t + rint(3000, 17000) }));
   return { stage: 'bid', name: secret ? '🎯 ล็อตลับ: ' + name : name, icon, secret: secret ? 1 : 0, items, cond, real, lo: r10(c0 * (1 - err)), hi: r10(c0 * (1 + err)), t0: t, until: t + 20000, bots, my: 0 };
 }
@@ -38,4 +41,4 @@ function payout(a, c, bid, day) {
   a.aucD = { d: day, p: p0 + Math.max(0, got) };
   return { pay: bid + got, net: got, capped: net > room };
 }
-module.exports = { BOTS, LOTS, COND, ERR, DAY_CAP, lot, close, todayProfit, payout };
+module.exports = { safe, BOTS, LOTS, COND, ERR, DAY_CAP, lot, close, todayProfit, payout };

@@ -13,7 +13,19 @@ const avBgI = (name, avp) => avPk(avp)?.[1] ?? (avHash(name) >>> 8) % AV_BG.leng
 const avPic = (name, g, avp) => `assets/avatar/a${avIdx(name, g, avp)}.webp?v=1`;
 const avBg = (name, avp) => AV_BG[avBgI(name, avp)] || AV_BG[0];
 const avSt = (pic, name, avp) => pic ? '' : ` style="background:${avBg(name, avp)}!important"`;   // the pastel circle behind a default picture
-const facePng = () => avPic(me?.name, me?.gender, myAvp);
+// 🙂 no photo and no picked picture: the character's own face (a random townsperson looked like somebody else: a chef for a player with no job)
+const CFACE = new Map();
+function charFace(p) {
+  if (!chImg || !p?.lk) return '';
+  const k = JSON.stringify([p.of || '', p.g, p.lk, p.dye || 0]), t = performance.now(); let e = CFACE.get(k);
+  if (!e || e.n < 8 && t > e.t) {   // drawn again a few times: an outfit's own sheet may still be on its way
+    const c = document.createElement('canvas'); c.width = c.height = 120; drawCharTo(c.getContext('2d'), { of: p.of, g: p.g, lk: p.lk, dye: p.dye }, 60, 190, 172 / CH_REF, 'front', 0);
+    e = { url: c.toDataURL(), n: (e?.n || 0) + 1, t: t + 600 * (e?.n || 1) }; if (CFACE.size > 60) CFACE.clear(); CFACE.set(k, e);
+  }
+  return e.url;
+}
+const facePic = (pic, name, g, avp, p) => pic || !avPk(avp) && charFace(p) || avPic(name, g, avp);
+const facePng = () => facePic('', me?.name, me?.gender, myAvp, P.get(myId));
 function paintPortrait() {
   const im = $('#mePortrait'); const src = myPic || facePng(); if (im.getAttribute('src') !== src) im.src = src;
   if (myPic) im.style.removeProperty('background'); else im.style.setProperty('background', avBg(me?.name, myAvp), 'important');

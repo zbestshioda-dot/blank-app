@@ -89,13 +89,15 @@ function pickTap(wx, wy) {
   if (!hit) return toast('แตะที่ตัวเฟอร์นิเจอร์ที่ต้องการย้าย', '✋', false);
   FX.play('click'); picking = false; startPlace(hit.k);
 }
+// where a piece from storage first shows: one step in front of you, or behind you when a wall is there (it used to sit faint behind your own back)
+const inFront = (y, lo, hi) => { const f = Math.round((y + 1.3) * 2) / 2; return f <= hi ? Math.max(lo, f) : clamp(Math.round((y - 1.4) * 2) / 2, lo, hi); };
 function startPlace(k) {
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
   { const gq = ghqHere(); if (gq) {   // 🏴 a gang HQ piece: same drag-to-move, saved on the gang
     const out = /^g[gw]/.test(k); if (out !== !!gq.gyard) return toast(out ? 'ของชิ้นนี้วางได้ในสวนแก๊งเท่านั้น' : 'ของชิ้นนี้วางได้ในห้องฐานเท่านั้น', '🏴', false);
     closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');
     const p0 = me.gang.gp?.[k], kind = window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[3], [x0, y0, fw, fh] = me.gang.fit?.[gq.gyard ? 1 : 0] || [0, 0, gq.w, gq.h], bx = [x0 + 1.5, x0 + fw - 1.5, y0 + (gq.gyard ? 1.6 : kind === 'wall' ? 1.4 : 2.2), y0 + fh - (gq.gyard ? 1.6 : 1.4)];   // same edges as server/gdecor.js spot()
-    placing = { g: 1, k, fl: gq.gyard ? 9 : 1, flip: +p0?.[3] || 0, bx, x: p0 ? p0[1] : clamp(Math.round((m.x - gq.x) * 2) / 2, bx[0], bx[1]), y: p0 ? p0[2] : clamp(Math.round((m.y - gq.y - .6) * 2) / 2, bx[2], bx[3]) };
+    placing = { g: 1, k, fl: gq.gyard ? 9 : 1, flip: +p0?.[3] || 0, bx, x: p0 ? p0[1] : clamp(Math.round((m.x - gq.x) * 2) / 2, bx[0], bx[1]), y: p0 ? p0[2] : inFront(m.y - gq.y, bx[2], bx[3]) };
     return placeBar(k); } }
   if (!r || !(r.rk === 'house' || r.yard) || r.house !== me.house) return toast('เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง', '🏠', false);
   closePanel(); picking = false; decoBack = true; $('#decoTray')?.classList.add('hidden');   // after this piece: back to tap-to-move
@@ -114,13 +116,13 @@ function startPlace(k) {
   }
   if (r.yard) {                                  // out in the yard
     const p0 = furnPos(wd.houses[r.house], k), here = p0 && p0[0] === 9;
-    placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: 9, bx: [.7, r.w - .7, 1.5, r.h - .8], x: here ? p0[1] : clamp(Math.round((m.x - r.x) * 2) / 2, .7, r.w - .7), y: here ? p0[2] : clamp(Math.round((m.y - r.y - .8) * 2) / 2, 1.5, r.h - .8) };
+    placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: 9, bx: [.7, r.w - .7, 1.5, r.h - .8], x: here ? p0[1] : clamp(Math.round((m.x - r.x) * 2) / 2, .7, r.w - .7), y: here ? p0[2] : inFront(m.y - r.y, 1.5, r.h - .8) };
     return placeBar(k);
   }
   const vw = G.shop.furniture[fbase(k)]?.vwall || 0, y0 = vw ? vw + 1 : 1.2;   /* counted from the room's back wall */   // a vertical wall's top must stay inside the room
   const p0 = furnPos(wd.houses[r.house], k), here = p0 && p0[0] === (r.floor || 1);   // a piece already in this room starts where it stands
   const R = r.fx ? hRect(hLv(r.house)) : { x0: 0, x1: 14, y0: 0 }, fx = r.x + (r.fx || 0), fy = r.y + (r.fy || 0), Y0 = R.y0 + y0;   /* a home grown upward starts above 0 (was max(1.2, …): its new top part could not be reached) */   // 🏡 the open part of the floor
-  placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [R.x0 + .7, R.x1 - .7, Y0, 9.5], x: here ? p0[1] : clamp(Math.round((m.x - fx) * 2) / 2, R.x0 + 1, R.x1 - 1), y: here ? p0[2] : clamp(Math.round((m.y - fy - .6) * 2) / 2, Y0 + .3, 9.3) };
+  placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: r.floor || 1, bx: [R.x0 + .7, R.x1 - .7, Y0, 9.5], x: here ? p0[1] : clamp(Math.round((m.x - fx) * 2) / 2, R.x0 + 1, R.x1 - 1), y: here ? p0[2] : inFront(m.y - fy, Y0 + .3, 9.3) };
   placeBar(k);
 }
 function placeBar(k) {
@@ -149,7 +151,7 @@ function endPlace() { placing = null; $('#decoTray')?.classList.add('hidden'); $
 const inMyHome = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y); return !!(r && (r.rk === 'house' || r.yard) && r.house === me?.house && me.house >= 0); };
 function decoGuard() {
   if (inMyHome()) return;
-  if (panel?.kind === 'homedeco') closePanel();
+  if (panel?.kind === 'homedeco' || panel?.kind === 'myhome') closePanel();
   if (placing && !placing.g) { decoFromPanel = false; decoBack = false; endPlace(); }
   if (picking && !ghqHere()) endPick();
 }
@@ -157,11 +159,11 @@ function decoGuard() {
 function decoBtns() {
   let el = $('#decoBtns');
   if (!placing || placing.brush) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'decoBtns'; el.innerHTML = '<button data-a="no" aria-label="ยกเลิก">✕</button><button data-a="rot" aria-label="หมุน">🔄</button><button data-a="ok" aria-label="วาง">✓</button>'; document.body.appendChild(el);
+  if (!el) { el = document.createElement('div'); el.id = 'decoBtns'; el.innerHTML = `<b class="dbSay">👆 แตะพื้นเพื่อวาง</b><button data-a="no" aria-label="ยกเลิก">✕</button><button data-a="rot" aria-label="หมุน"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.5a7.5 7.5 0 1 1-2.3-5.9L20 9"/><path d="M20 3.6V9h-5.4"/></svg></button><button data-a="ok" aria-label="วาง">✓</button>`; document.body.appendChild(el);
     el.querySelectorAll('button').forEach(b => b.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); FX.play('click'); const a = b.dataset.a; if (a === 'rot') rotHeld(); else $(a === 'ok' ? '#plOk' : '#plX')?.click(); }); }
-  el.classList.toggle('hidden', !placing.set);
+  el.classList.toggle('ask', !placing.set); el.dataset.at = '';   // not on the floor yet: "tap the floor" sits on the piece itself; then ✕ turn ✓
 }
-function decoBtnsAt(px, py, bad) { const el = $('#decoBtns'); if (!el || !placing?.set) return; const k = Math.round(px) + ',' + Math.round(py) + (bad ? 'b' : ''); if (el.dataset.at === k) return; el.dataset.at = k; el.style.transform = `translate(${Math.round(px)}px,${Math.round(py)}px) translate(-50%,-100%)`; el.classList.toggle('bad', !!bad); }
+function decoBtnsAt(px, py, bad) { const el = $('#decoBtns'); if (!el || !placing) return; const w = el.offsetWidth / 2 + 6; px = clamp(px, w, Math.max(w, innerWidth - w)); py = Math.max(py, el.offsetHeight + 8); const k = Math.round(px) + ',' + Math.round(py) + (bad ? 'b' : ''); if (el.dataset.at === k) return; el.dataset.at = k; el.style.transform = `translate(${Math.round(px)}px,${Math.round(py)}px) translate(-50%,-100%)`; el.classList.toggle('bad', !!bad); }
 // while arranging: the big buttons bottom-right turn into the tools (✓ instead of run, ✕ instead of rest, 🔄 on the action button, 📦 instead of the bag)
 const PLACE_BTN = { runBtn: ['✓', 'วาง', () => $('#plOk')?.click()], restBtn: ['✕', 'ยกเลิก', () => $('#plX')?.click()], bagBtn: ['📦', 'เก็บ', () => $('#plStore')?.click()] };
 function placeMode(on) {

@@ -295,7 +295,7 @@ pre{background:#3a2a1c;color:#fbecd2;border:2px solid var(--woodDk);border-radiu
 
 /* scrolling CBT notice and the update banner */
 #ticker{position:absolute;overflow:hidden;color:#fff3d6;font-weight:600;z-index:7;pointer-events:none!important;border-bottom:2px solid #3e2414}
-#ticker span{position:absolute;white-space:nowrap}
+#ticker>span{position:absolute;white-space:nowrap}
 @keyframes tick{to{transform:translateX(calc(-100vw - 100%))}}
 #updBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(30px + env(safe-area-inset-top));z-index:8;background:var(--paper3);border:3px solid var(--wood);border-radius:14px;padding:6px 8px 6px 12px;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .cbt{background:#7a1f1f;color:#fff3d6;border-radius:10px;text-align:center;font-weight:600}
@@ -448,7 +448,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper3);border:2px solid
 .toast{font-size:12.5px;line-height:1.35;padding:5px 10px 5px 9px;border-radius:10px;border:0;border-left:4px solid var(--ok);background:rgba(255,248,232,.96);box-shadow:0 2px 8px rgba(0,0,0,.28);max-width:100%;width:fit-content}
 .toast.bad{border-left-color:var(--bad);background:rgba(255,236,228,.97)}
 #ticker{left:calc(var(--cardW,220px) + 8px)!important;right:118px!important;top:calc(8px + env(safe-area-inset-top))!important;height:22px;border-radius:11px;border:0!important;background:rgba(110,24,24,.85);font-size:12px}
-#ticker span{top:3px}
+#ticker>span{top:3px}
 #reqs{top:auto!important;bottom:calc(200px + env(safe-area-inset-bottom));left:50%;width:min(360px,92vw)}
 /* the "more" grid */
 .moreGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
@@ -492,7 +492,7 @@ body.hasEvent #topBar{top:146px!important}
 .money{white-space:nowrap}
 /* the CBT notice scrolls across its own pill (container units: travels exactly its width) */
 #ticker{container-type:inline-size}
-#ticker span{left:0!important;animation:tick2 14s linear forwards!important}
+#ticker>span{left:0!important;animation:tick2 14s linear forwards!important}
 @keyframes tick2{from{transform:translateX(100cqw)}to{transform:translateX(-100%)}}
 #topBar,body.hasEvent #topBar{top:calc(136px + env(safe-area-inset-top))!important}
 
@@ -1596,20 +1596,15 @@ body.placing #placeBar.pick{padding:3px 9px;animation:pbFade .6s ease 3s forward
 /* the bag opens big, nearly full screen, like an RPG inventory */
 #panel.bagMode .sheet{width:min(1000px,96vw);max-height:88vh;max-height:88dvh;zoom:1}
 #panel.bagMode .bagSlots{max-height:min(60vh,520px)}
-/* 🌱 by your vegetable bed: a crop card on the left, hexagon buttons round your character */
+/* 🌱 by your vegetable bed: a small wood card under your character (public/garden.js bedCard) */
 #farmHud{position:fixed;inset:0;pointer-events:none;z-index:4}
-#farmHud .fCard{position:absolute;left:clamp(8px,calc(var(--px) + 122px),calc(100vw - 242px));top:clamp(60px,calc(var(--py) - 110px),calc(100vh - 330px));width:230px;background:rgba(22,16,10,.86);color:#f4e6cc;border:1px solid #6a4a26;border-radius:10px;padding:9px 11px;font-size:12.5px;pointer-events:auto}
-#farmHud .fcHead{display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(255,230,180,.25);padding-bottom:5px;margin-bottom:5px}
-#farmHud .fcHead span{font-size:20px}#farmHud .fcHead b{font-size:15px;color:#ffd770}
-#farmHud .fcRows{display:grid;grid-template-columns:auto 1fr;gap:3px 10px}#farmHud .fcRows span{opacity:.75}#farmHud .fcRows b{text-align:right;font-weight:600}
-#farmHud .fcRows b.ok{color:#8be36b}#farmHud .fcRows b.bad{color:#7cc4ff}
-#farmHud .fHex{position:absolute;left:var(--px);top:var(--py);width:0;height:0}
-#farmHud .hx{position:absolute;width:64px;height:58px;margin:-29px 0 0 -32px;padding:0;pointer-events:auto;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(#3a2c1c,#1d150d);border:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:none}
-#farmHud .hx span{font-size:20px}#farmHud .hx small{font-size:9px;max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#farmHud .hx:active{filter:brightness(1.4)}
-#farmHud .h0{transform:translate(-78px,-40px)}#farmHud .h1{transform:translate(78px,-40px)}#farmHud .h2{transform:translate(-78px,40px)}#farmHud .h3{transform:translate(78px,40px)}#farmHud .h4{transform:translate(0,-92px) scale(.8)}
-#farmHud .hx[data-f=harvest]{background:linear-gradient(#5d8a2a,#2f5212)}#farmHud .hx[data-f=water]{background:linear-gradient(#2d72b8,#133d6c)}
-@media (max-width:620px){#farmHud .fCard{left:auto;right:8px;top:auto;bottom:calc(230px + env(safe-area-inset-bottom));width:190px;font-size:11px}}
+#farmHud .fBed{position:absolute;left:clamp(8px,calc(var(--px) - 128px),calc(100vw - 264px));top:clamp(64px,calc(var(--py) + 16px),calc(100vh - 112px));width:256px;box-sizing:border-box;padding:7px 8px 8px;background:rgba(38,24,13,.93);color:#f7e8cb;border:2px solid #8a5a33;border-radius:10px;box-shadow:0 2px 0 #1c1008;pointer-events:auto}
+#farmHud .fbTop{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.3;margin-bottom:6px}#farmHud .fbTop i,#farmHud .fbBtns i{font-style:normal}#farmHud .fbTop b{font-size:14px;color:#ffd770;white-space:nowrap}#farmHud .fbTop small{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#farmHud .fbTop em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+#farmHud .fbBtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+#farmHud .fbBtns button{min-width:0;min-height:46px;padding:3px 2px;border:2px solid #5a3620;border-radius:8px;background:linear-gradient(#c28a54,#8f5b31);color:#fff6e2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+#farmHud .fbBtns small{font-size:12px;font-weight:600;white-space:nowrap}#farmHud .fbBtns i{font-size:17px}
+#farmHud .fbBtns [data-f=harvest]{background:linear-gradient(#7fae3c,#4c7a1e)}#farmHud .fbBtns [data-f=water]{background:linear-gradient(#5b9cc9,#2f6690)}
+#farmHud .fbBtns button:active{filter:brightness(1.2)}
 /* phones: the online count sits just under the minimap */
 #topRight>#cbOn{display:block;align-self:center;margin:3px auto 0;padding:1px 8px 1px 6px;border-radius:9px;background:rgba(20,16,12,.7);font-size:10.5px;line-height:1.6;text-align:center;width:max-content}
 #topRight>#cbOn i{display:inline}
@@ -2305,9 +2300,6 @@ body.noHud>*:not(#cv):not(#eyeBtn):not(script):not(#hud),body.noHud #hud>*:not(#
 body.noHud #thumbs>*:not(#actBtn),body.photo #stick,body.photo #thumbs{visibility:hidden!important}   /* 👁️ only the walk stick + the big action button stay (photo mode: nothing) */
 body.noHud #eyeBtn{opacity:.75}
 #jailBar.wd{display:block;border-color:#e8b923;background:rgba(120,20,20,.9);text-align:center}
-#spiritBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 230px);z-index:40;padding:7px 16px;border-radius:20px;font-weight:700;background:linear-gradient(#5a6b9a,#2c3658);color:#fff;border:2px solid #cfe2ff;box-shadow:0 0 12px rgba(190,220,255,.7)}
-#spiritBtn.hidden{display:none}
-body.noHud #spiritBtn{visibility:hidden}
 /* 🎟️ Town Pass */
 #passBtn{position:relative;background:linear-gradient(#fff1c2,#f0b43a);border-color:#8a5a10}#passBtn b.q{color:#fff;text-shadow:0 1px 2px #8a5a10}
 #passBtn s{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e33;color:#fff;font:800 11px/18px sans-serif;text-decoration:none;display:none}
@@ -2464,7 +2456,7 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 #decoTray .dtA.ok{background:#5bbf5b;color:#fff}
 #decoTray:not(.store) .dtDone{position:sticky;left:0;z-index:1;box-shadow:4px 0 6px rgba(0,0,0,.35)}
 #decoTray.store{justify-content:space-around;border-style:solid}
-body.placing :is(#qBox,#mailFab,#stick,#chatBox,#cbOpen,#reqs,#misChip,#eventBar,#ticker,#notices,#keyHint,#card,#statusBox,#dzChips,#topRight,#topBar,#storyBox,#updBar,#feed,#eyeBtn,#rideBtn,#moreBtn,#likeBtn){display:none!important}   /* 🏠 decorating: the whole top HUD steps aside so the top of the room is free */
+body.placing :is(#qBox,#fcChip,#mailFab,#stick,#chatBox,#cbOpen,#reqs,#misChip,#eventBar,#ticker,#notices,#keyHint,#card,#statusBox,#dzChips,#topRight,#topBar,#storyBox,#updBar,#feed,#eyeBtn,#rideBtn,#moreBtn,#likeBtn){display:none!important}   /* 🏠 decorating: the whole top HUD steps aside so the top of the room is free */
 body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
 @media (max-width:600px){#decoTray .dtA{min-width:46px;font-size:19px;padding:3px 4px}#decoTray .dtA small{font-size:10px}#decoTray.store{gap:4px;padding:5px}}
 /* 👻 bus 99 ride: the animated interior sits behind the text */
@@ -2781,7 +2773,7 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .miniG .mgTrack{position:relative;height:34px;background:#333;border-radius:8px;margin:6px 0}.miniG .mgTrack b{position:absolute;top:0;bottom:0;background:#4caf50;border-radius:6px}
 .miniG .mgTrack i{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff}
 .starPop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9001;text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 6px #000;font-weight:800}
-.starPop span{font-size:54px;display:inline-block;opacity:.25;animation:stIn .4s both}.starPop span.on{opacity:1}
+.starPop .spS>span{display:inline-block;opacity:.25;animation:stIn .4s both}.starPop .spS>span.on{opacity:1}
 .starPop small{display:block;font-size:18px;margin-top:4px}
 @keyframes stIn{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1)}}
 /* 💬 resize grip stays on top of the chat tabs (tabs stop before it) */
@@ -3287,7 +3279,7 @@ html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.
 .req{position:relative}.reqX{position:absolute;top:-8px;right:-8px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;font-size:12px;line-height:1;background:#fff;color:#5a3510;border:2px solid #5a3510;box-shadow:none}
 /* 📢 news ticker: one line on the very top, full width, taps go through to the buttons behind */
 html body:not(.x) #hud #ticker#ticker{position:fixed!important;left:0!important;right:0!important;top:calc(2px + env(safe-area-inset-top))!important;bottom:auto!important;width:auto!important;max-width:none!important;height:22px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:none!important;z-index:9;opacity:1}
-html body:not(.x) #hud #ticker#ticker span{padding:2px 14px;border-radius:999px;background:rgba(20,14,8,.72);text-shadow:0 1px 2px #000;top:0}
+html body:not(.x) #hud #ticker#ticker>span{padding:2px 14px;border-radius:999px;background:rgba(20,14,8,.72);text-shadow:0 1px 2px #000;top:0}
 html body #card #qline.hidden,html body #card #qBox.qDone{display:none!important}
 /* 10 Dec HUD: 🗺️ map ✕ on the far right · 🛵 ride beside the bag (left of it) · 🟢 online count inside the chat button · landscape: emoji/rest move up into the space it left */
 #mapX{margin-left:auto}
@@ -3995,7 +3987,7 @@ html body.cozy #hud #chatBox{border-radius:16px!important;box-shadow:0 0 0 1.5px
 html body.cozy #hud #card.v2 .sInfo .bar s{height:10px!important}
 html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--cz-line);text-shadow:none!important}
 html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *) *{color:var(--cz-ink)!important}
-html body.cozy:not(.x) #hud #ticker#ticker span,html body.cozy #eventBar#eventBar>span{background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;text-shadow:none!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--cz-line)}
+html body.cozy:not(.x) #hud #ticker#ticker>span,html body.cozy #eventBar#eventBar>span{background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;text-shadow:none!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--cz-line)}
 /* 🍫 HUD in the talk-box colours (user pick 12 Dec, from the เจ๊ศรี dialog): cream paper, cocoa outline + lip, walnut name plates, teal accent */
 .cozy{--cz-leaf:rgba(253,245,234,.94);--cz-leafS:#fdf5ea;--cz-ink:#3f2c2e;--cz-dim:#86573d;--cz-plate:#74543b;--cz-teal:#266e7c;--cz-line:#3f2c2e;
   --cz-stk:0 3px 0 #3f2c2e,0 6px 10px rgba(63,44,46,.22)}
@@ -4014,7 +4006,7 @@ html body.cozy #hud #actBtn#actBtn small{color:#fdf5ea!important;text-shadow:0 1
 html body.cozy #hud #stick{background:rgba(253,245,234,.35)!important;border:2.5px solid var(--cz-line)!important}
 html body.cozy #hud #stick i{border:2.5px solid var(--cz-line)!important;box-shadow:0 3px 0 var(--cz-line)!important}
 html body.cozy #hud #chatBox{background:rgba(63,44,46,.84)!important;border:2.5px solid #86573d!important}
-html body.cozy:not(.x) #hud #ticker#ticker span,html body.cozy #eventBar#eventBar>span,html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){border:0;box-shadow:0 0 0 2px var(--cz-line),0 3px 0 var(--cz-line)}
+html body.cozy:not(.x) #hud #ticker#ticker>span,html body.cozy #eventBar#eventBar>span,html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){border:0;box-shadow:0 0 0 2px var(--cz-line),0 3px 0 var(--cz-line)}
 /* big button + stick: walnut like the name plates (user ask 12 Dec: same tone as the HUD, no teal) */
 html body.cozy #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#a06d4e,#74543b 75%)!important}
 html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#a06d4e,#74543b)!important}
@@ -4161,7 +4153,7 @@ html body.farm #topRight #qBox.fold > :not(.qHead) { display: none !important }
 html body.farm #topRight #qBox.fold .qHead { position: absolute !important; inset: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: url(assets/hud/book.webp?v=d1) center / 30px 30px no-repeat }
 html body.farm #topRight #qBox.fold .qHead > span, html body.farm #topRight #qBox.fold #fmQFold { display: none !important }
 html body.farm #topRight #qBox.fold #qCount { position: absolute; right: 1px; bottom: 1px; padding: 2px 4px; border-radius: 8px; background: #fff3d6; box-shadow: 0 0 0 1.5px #8a5328; font-size: 10px !important }
-html body.farm #topRight #qBox#qBox.fold :is(#qList, #coopLine, #jobLine) { display: none !important }
+html body.farm #topRight #qBox#qBox.fold :is(#qList, #coopLine, #jobLine.emp) { display: none !important }   /* 💼 no job yet: the line stays, folded or not */
 /* 🌾 the story line folds into a book icon too (user ask 12 Dec): ‹ folds, tap the icon to open */
 html body.farm #topRight #msLine:not(.hidden) { position: relative !important }
 html body.farm #topRight #msLine .msFold { all: unset; display: block !important; position: absolute; right: 2px; top: 50%; width: 20px; height: 18px; margin-top: -9px; border-radius: 4px; background: #8a5328; box-shadow: inset 0 0 0 1.5px #4a2a12, inset 0 2px 0 #c98d52; color: #fff3d6 !important; font: 900 13px/17px var(--font-ui, system-ui); text-align: center; cursor: pointer }
@@ -5719,7 +5711,6 @@ html body #introOv .ioTalk .storyPic{height:100px;align-items:center}
 html body #introOv .ioTalk h2,html body #tut .tutCard h2,html body #tut .tutCard h3{color:#3a2614!important;box-shadow:inset 0 -2px 0 #9a7440;display:inline-block;align-self:center;padding:0 6px 2px}
 html body #introOv .ioTalk button,html body #tut #tutNext{background:#6f8f3a!important;color:#fff8e8!important;border:0!important;box-shadow:inset 0 -4px 0 #3e5420,0 2px 0 #2c1e12!important;border-radius:8px!important}
 html body #tut #tutSkip{background:#f1e2bf!important;color:#3a2614!important;border:0!important;box-shadow:inset 0 0 0 2px #6b4a2a!important;border-radius:8px!important}
-.starPop .spIcu{display:block;font-size:26px;color:#c6f59a}.starPop .spIcu+small{display:block;font-size:16px;margin-bottom:4px}
 /* 🧟 the zombie countdown no longer covers the money/energy bars: small, above the bottom buttons (17 Dec); the live round stays on top */
 html body #znBar.warn#znBar{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 150px)!important;padding:3px 9px 3px 5px;transform:translateX(-50%) scale(.86)}
 /* 🎣 catch cards (17 Dec playtest): the first-catch card stands alone; the fish card is parchment in dark wood, clear of the quest box */
@@ -5997,7 +5988,7 @@ html body.nlt:not(.farm):not(.x) #hud#hud#hud #topupBtn,html body.nlt:not(.farm)
 html body.nlt:not(.farm):not(.x) #hud#hud#hud #phoneBtn{--ic:url(assets/nlt/ic_phone_d.webp?v=1)}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud #emoBtn{--ic:url(assets/nlt/ic_emoji_d.webp?v=1)}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud #talkBtn{--ic:url(assets/nlt/ic_chat_d.webp?v=1)}
-#ticker span::before{content:'';display:inline-block;width:1.35em;height:1.35em;margin-right:.35em;vertical-align:-.3em;background:url(assets/nlt/ic_mega_d.webp?v=1) center/contain no-repeat}
+#ticker>span::before{content:'';display:inline-block;width:1.35em;height:1.35em;margin-right:.35em;vertical-align:-.3em;background:url(assets/nlt/ic_mega_d.webp?v=1) center/contain no-repeat}
 #camBtn>span{font-size:0!important;display:block!important;width:62%;height:62%;margin:auto;background:url(assets/nlt/ic_camera_d.webp?v=1) center/contain no-repeat}
 img.hudI[src*="hud/chat.webp"]{content:url(assets/nlt/ic_chat_d.webp?v=1)}
 #cv.grade{filter:contrast(1.05) saturate(.92) sepia(.06)}   /* 🎨 town colour unifier (canvas only, off on weak phones) */
@@ -6035,7 +6026,7 @@ html body #miniG button:active{box-shadow:none;transform:translateY(2px)}
 #mgBody .vdMac .jgVend{left:2%;right:2%;height:48%;padding:0}
 #mgBody .vdMac .jgVend button{min-height:0}
 #panelBody[data-menu=career] :is(.jobbox,.misSteps li){overflow-wrap:anywhere;min-width:0}
-#mgBody .jgGrid span{display:grid;place-items:center;font-size:22px;min-width:0}
+#mgBody .jgGrid span:not(.pxi){display:grid;place-items:center;font-size:22px;min-width:0}
 #mgBody .jgPair{grid-template-columns:minmax(0,1fr) minmax(57%,220px);gap:4px}
 #mgBody .jgPair .jgGrid{padding:0;gap:1px}
 #mgBody .vdCu{right:1%}
@@ -6044,7 +6035,7 @@ html body #miniG button:active{box-shadow:none;transform:translateY(2px)}
 #mgBody .jgCan{box-sizing:border-box;margin-inline:auto;max-width: min(100%,51dvh)}
 @media(max-width:370px){
   #mgBody .jgPair{grid-template-columns:minmax(0,1fr) 61%}
-  #mgBody .jgGrid span{font-size:19px}
+  #mgBody .jgGrid span:not(.pxi){font-size:19px}
   html body #mg#mg .sheet:has(#jgS){max-height:118dvh!important;padding:6px 2px!important}
 }
 @media(orientation:landscape) and (max-height:520px){
@@ -6075,7 +6066,19 @@ html body.nlt #panel .sheet.shQ #panelX.x{background:url(assets/ui/k_close.webp?
   #panelBody[data-menu=quests] .qitem .qsay{display:block;margin:0;font-size:12px}
   #panelBody[data-menu=quests] .qitem .nm{line-height:1.3}
 }
-html body #panel#panel #panelBody[data-menu=toolshop_old] .list.rlist > .item.pfHide{display:none!important}
+/* 🛠️ tool shop: the tool you use now is one big row (what you get, what it needs, the button), everything else is folded away */
+#panelBody .gearRow{flex-wrap:wrap}
+#panelBody .gearRow .nm{flex:1 1 180px;min-width:0}
+#panelBody .gearRow .gBon,#panelBody .gearRow .gNeeds{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;margin-top:3px;font-size:14px}
+#panelBody .gearRow .gBon .up{color:#2f7a2c;font-size:16px}
+#panelBody .gearRow .gPerk{display:block;margin-top:2px;color:#7a4a12;font-weight:700}
+#panelBody .gearRow .gNeed{padding:2px 8px;border-radius:9px;background:#0000000f;font-size:12.5px;line-height:1.5}
+#panelBody .gearRow .gNeed.ok{background:#dcecc4;color:#2f5a1c}
+#panelBody .gearRow .gNeed.no{background:#f7d9cf;color:#a3301c;font-weight:700}
+#panelBody .gearRow.big{border:2px solid #c98a2e;background:#fff4d6}
+#panelBody .gearRow.big .em{flex:0 0 62px;width:62px;height:62px;display:grid;place-items:center}
+#panelBody .gearRow.big .em :is(img,canvas){width:58px;height:58px}
+#panelBody .gearRow.big>button{flex:1 1 100%;min-height:46px;font-size:17px}
 /* Role skills replace the theme's static bag and running shoes while playing. */
 html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk{--ic:none!important;overflow:visible!important}
 html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk::before,
@@ -6266,7 +6269,6 @@ html body .questPop.questPop{width:max-content;max-width:min(330px,76vw);box-siz
 html body .questPop.questPop>div>b{font-size:15px;line-height:1.3}
 html body .questPop.questPop small{font-size:14px;line-height:1.35}
 html body .questPop.questPop span{font-size:12.5px;line-height:1.35;margin:2px 0 0}
-.starPop span{font-size:44px}
 html body .catchPop.catchPop{width:max-content;max-width:min(270px,74vw);max-height:60dvh;padding:6px 14px 8px;border-width:4px;pointer-events:none}
 html body .catchPop.catchPop canvas{width:72px;height:48px}
 @media (max-height:600px){   /* low / tiny screens: the fish sits beside its text, so the card stays short */
@@ -6406,3 +6408,80 @@ html body #panel#panel .obHelpList.list{display:grid;grid-template-columns:repea
   html body.warm #hud#hud#hud #restBtn#restBtn{translate:none}   /* level with 😀 in the row */
 }
 @media (orientation:landscape) and (max-height:800px){html body.warm #flyBtn{right:calc(var(--miniW,150px) + 18px + env(safe-area-inset-right))!important;bottom:auto!important;top:calc(104px + env(safe-area-inset-top))!important}}   /* 🕊️ under the eye, not on the mini-map */
+/* 💬 22 Dec: the words stay above the answers · one big main button at a desk · an icon tile when nobody is speaking */
+html body #dlg#dlg.hasCh{max-height:min(400px,70dvh)!important}
+#dlg#dlg.hasCh .dlgBody{display:flex;flex-direction:column;margin-right:0!important}
+html body #dlg#dlg.hasCh .dlgText{display:block!important;flex:none;min-height:0;max-height:4.75em;padding-bottom:2px;font-size:14.5px}
+html body #dlg#dlg.hasCh:has(.dlgTts) .dlgText{padding-right:44px;min-height:34px}
+#dlg#dlg.hasCh .dlgNext{position:static;order:2;align-self:flex-end;margin:-2px 4px 2px 0}
+#dlg#dlg.hasCh .dlgCh{order:3;margin-top:6px;max-height:none;min-height:0;flex:0 1 auto}
+#dlg#dlg.hasCh .dlgBody{max-height:calc(min(400px,70dvh) - 62px)}
+html body.nlt:not(.x) #dlg#dlg .dlgCh button.big{grid-column:1/-1;min-height:52px!important;font-size:17px!important}
+html body.nlt:not(.x) #dlg#dlg .dlgCh button:is(.primary,.good):not(.goal){background:linear-gradient(#77965d,#56753f)!important;color:#fff!important;border-color:#3f5730!important;box-shadow:inset 0 -4px 0 #3f5730,inset 0 2px 0 #9db884!important;text-shadow:0 1px 0 #2c3f20!important}
+html body.nlt:not(.x) #dlg#dlg .dlgCh button.goal{background:linear-gradient(#fbe3a2,#eec569)!important;color:#3a2410!important;border-color:#a8762b!important;box-shadow:inset 0 -4px 0 #c8943e,inset 0 2px 0 #fff2c9!important;text-shadow:none!important}
+html body #dlg#dlg.hasCh .dlgTc{--tcV:min(58dvh,calc(100dvh - var(--dlgH,300px) - 30px),560px)}
+@media(max-height:520px) and (min-width:600px){   /* phone held sideways: the portrait stands beside the box, not squeezed above it */
+  html body #dlg#dlg{width:min(540px,calc(100vw - 290px))!important;margin-left:-125px!important}
+  html body #dlg#dlg.hasCh{max-height:calc(100dvh - 48px)!important}#dlg#dlg.hasCh .dlgBody{max-height:calc(100dvh - 110px)}
+  html body #dlg#dlg .dlgTc,html body #dlg#dlg.hasCh .dlgTc{--tcV:min(calc(100dvh - 34px),420px);z-index:-1;left:calc(100% + 150px)!important;bottom:calc(-16px - var(--tcV) * (var(--tcK,1) - 1))!important}
+}
+html body.dlgOn2 #notices#notices{top:calc(env(safe-area-inset-top) + 8px)!important;z-index:56!important}   /* a talk is open: over the tall portrait, at the very top */
+#dlg .dlgIco{display:grid!important;place-items:center;width:92px;height:92px;font-size:52px;font-style:normal;background:#f6e7c8;border:4px solid #8a5a2b;border-radius:18px!important;box-shadow:inset 0 0 0 3px #fff3d6}
+/* ⭐ end of a job: stars, what you earned (big), and what cost a star, on a paper card that reads over any ground */
+.starPop{box-sizing:border-box;width:max-content;max-width:min(300px,78vw);padding:0 6px 2px;border:0 solid transparent;border-width:16px 18px;border-image:url(assets/ui/k_dlgbox.webp?v=1) 58 62 fill / 16px 18px stretch;color:#2f2119;text-shadow:none;font-weight:600;filter:drop-shadow(0 6px 14px rgba(28,19,13,.45))}
+.starPop .spT{display:block;font-size:16px;line-height:1.3}.starPop .spS{line-height:1}.starPop .spS>span{font-size:38px;margin:2px 1px}.starPop .spS>span:not(.on){filter:grayscale(1)}
+.starPop .spLC{display:block;font-size:27px;line-height:1.15;color:#2f6b2a}.starPop small{display:block;font-size:13.5px;line-height:1.35;margin-top:2px}.starPop .spW{color:#8a4a1f}
+/* 🔎 answer card when a case closes */
+.caseEnd{display:grid;gap:6px;margin:6px 0}.ceR{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:start;padding:7px 9px;border-radius:10px;border:2px solid #b89a68;background:#fbf1da;color:#2f2119;text-align:left}
+.ceR.ok{border-color:#6f8f3a}.ceR.no{border-color:#b0503a}.ceR>b{font-size:14px}.ceR strong{display:block;font-size:15px;line-height:1.35}.ceR small{display:block;font-size:13px;line-height:1.4;color:#5d4630}
+.cePay{text-align:center;font-size:26px;font-weight:700;color:#2f6b2a;line-height:1.2;margin:4px 0}
+/* 🛋️ a piece in hand: the words sit on the piece; the big rest button (a moon) means nothing here */
+#decoBtns{align-items:center;justify-content:center;pointer-events:none}#decoBtns button{pointer-events:auto;flex:none}#decoBtns .dbSay{display:none}#decoBtns.ask .dbSay{display:block;padding:8px 14px;border-radius:12px;border:2px solid #c9a45a;background:#fff6df;color:#4a2c14;font-size:16px;line-height:1.3;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35);animation:dbHop 1s ease-in-out infinite}
+#decoBtns.ask :is([data-a=ok],[data-a=rot]){display:none}
+@keyframes dbHop{50%{transform:translateY(-5px)}}@media (prefers-reduced-motion:reduce){#decoBtns.ask .dbSay{animation:none}}
+html body.placing.placing #hud#hud#hud #restBtn#restBtn#restBtn{display:none!important}
+/* 🏡 one page where a home grows */
+.mhCard{display:grid;gap:5px;padding:8px 10px;margin:6px 0;border:2px solid #b89a68;border-radius:12px;background:#fbf1da;color:#2f2119;text-align:center}.mhCard>b{font-size:16px}.mhCard small{font-size:13px;line-height:1.4;color:#5d4630}.mhCard small strong{color:#2f6b2a}.mhCard .mhLow{color:#a03622}
+.mhBA{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}.mhBA:has(figure:only-child){grid-template-columns:1fr}.mhBA figure{margin:0;display:grid;justify-items:center;gap:2px}.mhBA figure canvas{width:min(100%,150px);height:auto;image-rendering:auto}.mhBA figcaption{font-size:13px;line-height:1.3;color:#5d4630}.mhBA>i{font-style:normal;font-size:24px;color:#8a5a26}
+.mhYard{display:grid;grid-template-columns:repeat(3,56px);gap:4px;justify-content:center;margin:2px auto}#panel#panel .mhYard button{width:56px!important;height:46px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:8px!important;border:2px solid #8a7a52!important;border-image:none!important;background:#d9cda9!important;font-size:18px;display:grid!important;place-items:center;cursor:pointer;filter:none!important}#panel#panel .mhYard .open{background:#9cc46a!important;border-color:#5f8a38!important;opacity:1!important}#panel#panel .mhYard .lock.on,#panel#panel .mhYard .new{background:#ffe08a!important;border-color:#c8861a!important;box-shadow:0 0 0 2px #c8861a!important}.mhYard .new{animation:mhPop .7s ease-out both}
+.mhParty{position:relative;text-align:center;overflow:hidden}.mhParty .mhName{font-size:20px;font-weight:700;color:#2f6b2a;margin:2px 0 8px}.mhParty .now canvas{animation:mhPop .8s .25s cubic-bezier(.2,1.6,.4,1) both}.mhParty .was{opacity:.65}.mhBA.big .now canvas{width:min(100%,190px)}
+.mhFloors{display:grid;gap:4px;width:150px;margin:4px auto}.mhFloors span{padding:10px;border-radius:8px;border:2px solid #8a7a52;background:#e6d6ae;color:#2f2119}.mhFloors .new{background:#ffe08a;border-color:#c8861a;animation:mhPop .8s .2s cubic-bezier(.2,1.6,.4,1) both}
+.mhBits{position:absolute;inset:0;pointer-events:none;overflow:hidden}.mhBits i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:mhFall 2.6s linear 2 both}
+@keyframes mhPop{0%{transform:scale(.3)}100%{transform:scale(1)}}@keyframes mhFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(520px) rotate(540deg);opacity:.1}}
+@media (prefers-reduced-motion:reduce){.mhBits{display:none}.mhParty canvas,.mhFloors .new,.mhYard .new{animation:none!important}}
+/* 🧹 own-work games (workgames.js): the picture, its buttons under it (beside the text when the phone lies down), the real pay at the end */
+#mgBody .wgC{max-width:min(100%,56dvh)}
+#mgBody .wgFoot{box-sizing:border-box;width:100%;max-width:min(100%,56dvh);margin:8px auto 0}
+#mgBody .wgFoot button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#mgBody .wgFoot .mgAns button{min-height:62px}
+#mgBody#mgBody .wgFoot :is(.mgAns .ok,.wgBig){background:#6f8f3a!important;border-color:#3e5420!important;color:#fff!important;text-shadow:0 1px 0 #1f4a12}
+#mgBody#mgBody .wgFoot .mgAns .bad{background:#b8452f!important;border-color:#5e1d12!important;color:#fff!important;text-shadow:0 1px 0 #5e1d12}
+#mgBody .wgTall{min-height:140px;display:grid;align-items:stretch}
+#mgBody .wgParts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#mgBody .wgParts button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:66px;padding:4px 2px}
+#mgBody .wgParts canvas{width:40px;height:40px}#mgBody .wgParts small{font-size:12.5px;line-height:1.25;opacity:1}
+#mgBody .wgParts button:disabled{opacity:.35}
+#mgBody .wgBig{width:100%;min-height:66px;font-size:20px;font-weight:700}
+#mgBody .wgHold{touch-action:none}#mgBody .wgHold.on{transform:translateY(2px);filter:brightness(.88)}
+#mgBody .wgWait{display:grid;place-items:center;color:#6b4a2a;font-weight:600}
+.mgEnd .big small{font-size:20px;opacity:.65}
+.jgPay{min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px}.jgPay b{font-size:26px;color:#1d6b2a}.jgPay small{font-size:13.5px;color:#5a3a1a}
+@media(orientation:landscape) and (max-height:520px){
+  #mgBody .wgC{max-width:96dvh}
+  #mgBody:has(#jgS)>.wgFoot{max-width:none;margin:4px 0 0}
+  #mgBody .mgEnd:has(#jgPay){display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0;margin:0 0 6px}#mgBody .mgEnd:has(#jgPay)>.sub:first-child{grid-column:1/-1;margin:0}
+  #mgBody .mgEnd:has(#jgPay)>.sub:nth-child(2){margin:0}#mgBody .mgEnd #jgPay{grid-area:2/2/4/3;min-height:0}#mgBody .mgEnd:has(#jgPay) .big{font-size:32px;line-height:1.1}
+}
+/* 💼 no job yet: one gold chip under the status card, on every screen */
+html body #hud#hud #dzChips .chip.jobC.jobC{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px!important;font-size:13px!important;font-weight:700;background:#ffd76a!important;color:#3b2410!important;border:2px solid #8a5a1c!important;border-radius:999px!important;box-shadow:0 2px 0 #5a3a10!important;cursor:pointer}
+
+/* 🕵️ the culprit event's bar: one line where the news line runs (on phones it covered money and energy); taps reach a little below it */
+@media (max-width:900px),(max-height:520px){
+  html body #cuBar#cuBar{top:env(safe-area-inset-top)!important;padding:1px 10px;gap:5px;border-width:1.5px;white-space:nowrap}
+  #cuBar#cuBar>span{font-size:13px!important}#cuBar#cuBar>div{display:flex;align-items:baseline;gap:6px;min-width:0}#cuBar#cuBar b{font-size:12px}#cuBar#cuBar small{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+  #cuBar#cuBar::after{content:'';position:absolute;inset:0 -6px -10px}
+}
+/* 🛵 rider orders: a slim button leaves room for what, how much, where */
+html body .rjL button{min-width:0!important;padding-left:12px!important;padding-right:12px!important;white-space:normal;max-width:104px}
+/* 💼 phones on their side: the job chip takes the place of the empty job EXP bar and the small quest line (three more rows pushed ✉️ off the screen) */
+@media (orientation:landscape) and (max-height:520px){html body #hud#hud #card.v2:has(.jobC) :is(#jx#jx,#qline#qline){display:none!important}}

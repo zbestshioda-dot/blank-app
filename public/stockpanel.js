@@ -112,8 +112,6 @@ function paintTradeChat() {
 }
 const hoursTxt = k => { const o = G.hours[k]; return o ? (o[1] - o[0] >= 24 ? 'เปิด 24 ชม.' : `เปิด ${hhmm(o[0])}–${hhmm(o[1])}`) : ''; };
 const lic = id => me.licenses.includes(id);
-const licExp = id => lic(id) && !!G.licenses[id]?.renew && (me.licExp?.[id] || 0) < Date.now() + clockOff;
-const licOk = id => lic(id) && !licExp(id);
 // buildings point you to their staff NPC (a separate spot) for applying
 function staffHint(career) {
   const c = G.careers[career], n = STAFF.find(x => x.career === career && !x.keeper);
@@ -128,7 +126,7 @@ function jobLvHtml(p) {
   const goBtn = (id, c) => `<button class="jobGo" data-m='${JSON.stringify({ fn: 'guide', key: stOf(id) })}'>${c.icon} ${esc(c.name)} 📍</button>`;
   if (p.jinfo && G.careers[p.jinfo]) {   // ℹ️ one job: what you do, where to apply, what you need
     const id = p.jinfo, c = G.careers[id], j = h.get(id), stf = STAFF.find(x => x.career === id && !x.keeper), where = STN(c.where);
-    const need = (c.need || []).map(l => `${licOk(l) ? '✅' : '❌'} ${esc(G.licenses[l]?.name || l)}`).join(' · ');
+    const need = (c.need || []).map(l => `${lic(l) ? '✅' : '❌'} ${esc(G.licenses[l]?.name || l)}`).join(' · ');
     return `${B('‹ กลับ', { fn: 'mtab', set: { jinfo: '' } })}<div class="jobbox ok" style="margin-top:6px"><b style="font-size:16px">${goBtn(id, c)}</b>${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}<br><small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div>
       <div class="secT">🛠️ ทำอะไรได้บ้าง</div><div class="sub" style="font-size:13px;line-height:1.55">${c.desc || '-'}</div>
       <div class="secT">📍 สมัครที่ไหน</div><div class="sub">คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${esc(where?.label || '-')}</div>
@@ -148,18 +146,22 @@ function caseBook() {
   return `<div class="jobbox"><b>📓 สมุดคดี</b> · ปิดคดีแล้ว ${cs.length} คดี${cs.length >= 40 ? ' (แสดง 40 คดีล่าสุด)' : ''}
     ${rows ? `<div class="list" style="max-height:260px;overflow:auto">${rows}</div>` : '<div class="sub">ยังไม่มีคดี · ไปรับคดีแรกกับผู้กองเดชในหอสมุดเมือง</div>'}</div>`;
 }
+// 🪪 no driving licence yet: what it is for and the way to the test
+const driveBox = why => lic('driving') ? '' : `<div class="jobbox needLic">🪪 <b>${why}</b><div class="sub">สอบที่โชว์รูมรถ ${money(G.licenses.driving.price)} · ตอบ 3 ข้อ · ครั้งเดียวใช้ได้ตลอดชีพ</div>${B('🧭 พาไปสอบใบขับขี่', { fn: 'guide', key: 'dealer' }, 'primary')}</div>`;
+const needLic = why => popup(`🪪 <b>ต้องมีใบขับขี่ก่อนถึงจะ${esc(why)}ได้</b><br><small>สอบที่โชว์รูมรถ ${money(G.licenses.driving.price)} · ตอบ 3 ข้อ · ครั้งเดียวใช้ได้ตลอดชีพ</small>`, [['🧭 พาไปสอบ', 'good', () => FN.guide({ key: 'dealer' })], ['ไว้ทีหลัง', '', () => { }]]);
 // "apply for this job here" block, shown in every building that hires
 function applyBox(career, st) {
   const c = G.careers[career];
   const tip = me.jobTip || c.desc || '';
-  if (me.career === career) return `<div class="jobbox ok">${c.icon} คุณทำงานเป็น<b>${c.name}</b>ที่นี่ · Lv.${me.lv}${tip ? `<div class="sub" style="margin-top:4px">💡 <b>ทำยังไงต่อ:</b> ${esc(tip)}</div>` : ''}${MIS_CAREERS.includes(career) ? `<div style="margin-top:6px">${B('📋 รับภารกิจอาชีพทันที (⚡5)', { t: 'mission', op: 'start', car: career, st }, 'primary')}</div>` : ''}</div>`;
-  const miss = (c.need || []).filter(l => !licOk(l)).map(l => G.licenses[l].name + (licExp(l) ? ' (หมดอายุ ต่อที่โชว์รูมรถ)' : ''));
+  if (me.career === career) return `<div class="jobbox ok">${c.icon} คุณทำงานเป็น<b>${c.name}</b>ที่นี่ · Lv.${me.lv}${tip ? `<div class="sub" style="margin-top:4px">💡 <b>ทำยังไงต่อ:</b> ${esc(tip)}</div>` : ''}${MIS_CAREERS.includes(career) ? `<div style="margin-top:6px">${B('📋 รับภารกิจอาชีพทันที (⚡5)', { t: 'mission', op: 'start', car: career, st }, 'primary')}</div>` : ''}</div>${ownBox(career)}`;
+  const miss = (c.need || []).filter(l => !lic(l)).map(l => G.licenses[l].name);
   const gT = G.gear?.types?.[career];
   const hasT = !gT || Object.keys(me.inv || {}).some(k => (me.inv[k] || 0) > 0 && G.items[k]?.kind === 'gear' && G.items[k].gt === career) || (me.gup || []).some(u => u && u.t === career);
   const wait = me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ เพิ่งเปลี่ยนงาน ต้องรออีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : '';
   return `<div class="jobbox"><b>📝 รับสมัคร ${c.icon} ${c.name}</b><div class="sub">${c.desc}</div>
     ${!hasT ? `<div class="sub" style="color:var(--bad)">🛠️ <b>ต้องซื้ออุปกรณ์ก่อน:</b> ${gT.icon} ${esc(gT.name)} (${money(gT.price)}) ที่ร้านช่างเปี๊ยก</div><div style="margin:4px 0">${B('📍 พาไปซื้อที่ร้านช่างเปี๊ยก', { fn: 'guide', key: 'toolshop' }, 'good')}</div>` : ''}
     ${miss.length ? `<div class="sub" style="color:var(--bad)">ต้องมี: ${miss.join(', ')}</div>` : ''}${wait}
+    ${career === 'rider' ? driveBox('สมัครได้เลย แต่จะรับออเดอร์ได้ต้องมีใบขับขี่ก่อน') : ''}
     ${me.career !== 'none' ? `<div class="sub">ตอนนี้คุณเป็น${G.careers[me.career].name} สมัครงานนี้ = ลาออกจากงานเดิม</div>` : ''}
     ${B(`✍️ สมัครงาน${c.name}`, { t: 'act', st, a: 'apply', career }, 'primary big', !hasT || miss.length > 0 || me.jobWait > 0)}</div>`;
 }

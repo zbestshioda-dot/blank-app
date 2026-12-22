@@ -88,7 +88,10 @@ function cuMsg(m) {
   if (m.t === 'curole') { FX.play('alarm'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); return wwCard(m.crook ? `<div style="font-size:60px">🤫</div><b>คุณคือคนร้าย!</b><p>ไปยืนนิ่งที่ 💎 3 วินาทีเพื่อขโมย อย่าให้ใครจับได้${m.n > 1 ? ` (มีคนร้าย ${m.n} คน เพื่อนมี 🤫 ในรายชื่อโหวต)` : ''}</p>` : `<div style="font-size:60px">🔍</div><b>คุณคือชาวเมือง</b><p>เก็บเบาะแส 🧩 แล้วโหวตจับคนร้ายให้ได้ (มีคนร้าย ${m.n} คน)</p>`, '', 5000); }
   if (m.t === 'cureveal') { FX.play(m.crook ? 'levelup' : 'fail'); return wwCard(`<div style="font-size:52px">${m.crook ? '🚔' : '😱'}</div><b>${esc(m.txt)}</b>`, '', 3500); }
   const was = CU.ph; CU = { ...m, endT: performance.now() + (m.left || 0) };
-  if (m.ph === 'warn' && was !== 'warn' && !me?.guest) { cuSkip = 0; FX.play('alarm'); cuRules(1); }
+  if (m.ph === 'warn' && was !== 'warn' && !me?.guest) {   // 🕵️ a small card, like the werewolf night: the rules paper used to cover the whole screen, even mid-job or in a newcomer's first minute
+    cuSkip = 0; FX.play('alarm');
+    if (me?.career !== 'none') popup('🕵️ <b>"ใครคือคนร้าย" กำลังจะเริ่ม!</b><br><small>เกมจับคนร้าย 3 รอบ มีรางวัลเงิน · อยากเล่นรอบนี้ไหม?</small>', [['ดูกติกา · เล่น', 'primary', () => cuRules(1)], ['ไม่เข้าร่วม', '', () => { cuSkip = 1; send({ t: 'cujoin', ok: 0 }); cuHud(); }]], m.left || 60000, true);
+  }
   if (m.ph === 'vote' && was !== 'vote' && m.me && m.me !== 'out') { FX.play('alarm'); cuVote(); }
   if (m.ph === 'off' && was !== 'off') { $('#cuSheet')?.remove(); if (m.fin) { const won = (m.fin.w === 'crook') === (m.fin.mine === 'crook'); FX.play(won ? 'levelup' : 'chime'); cuSheet(`<div class="t">${won ? '🎉 ฝั่งคุณชนะ!' : '😢 ฝั่งคุณแพ้'}</div><p>${esc(m.fin.txt)}</p><p><small>รางวัลส่งไปที่จดหมาย ✉️</small></p>`, [['ปิด', 'primary']]); } }
   cuHud();
@@ -659,7 +662,7 @@ function drawPlayer(p, X, Y, t) {
   }
   const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying && !p.crowd, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
-  const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
+  const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = p.fUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
   const wings = p.wg && !lying && !fo && pose !== 'gym'; if (wings && view !== 'back') drawWings(p, px, py, H, view, dir, moving, t);   // behind the body, over it when it faces away
   ctx.save(); rideTilt(fo, px, py);
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
@@ -690,5 +693,5 @@ function drawPlayer(p, X, Y, t) {
   const badge = pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
   if (auOf(p) && !fo) drawWalkAuraFront(p, px, py0, t);
-  nameAndBubble(p, px, (umb ? top - TS * .42 : top) - ((p.hh && p.hd || p.armsUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
+  nameAndBubble(p, px, (umb ? top - TS * .42 : top) - ((p.hh && p.hd || p.fUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
 }

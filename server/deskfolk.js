@@ -46,8 +46,12 @@ const ROWS = [
   ['somchai', 'ลุงสมชาย (คนไข้พักฟื้น)', ['staff_doctor'], 'khaotom', ['water', 'thaitea', 'kanomthai'], 'หลับไปสามสิบปี เพิ่งตื่น ยังงงกับโลกใหม่ ในกระเป๋ามีกระดาษพับใบนึง', { after: 'd_doctor' }],   // shows up once หมอแพร's story is done (he wakes up there)
   ['d_bank', 'คุณนิด (พนักงานธนาคาร)', ['bank'], 'thaitea', ['kanomthai', 'luukchup', 'coffee'], 'พนักงานธนาคารละเอียดยิบ นับเงินเร็วที่สุดในเมือง'],
 ];
+// 🥕 fresh produce some of them also ask for (a home garden's best buyers): added to what they like for the favour of the day
+const VEG = { d_monk: ['rice', 'pumpkin'], d_templeboy: ['watermelon'], d_undertaker: ['rice'], d_doctor: ['carrot', 'watermelon'], d_chef: ['carrot', 'chili'], d_restaurant: ['carrot', 'chili', 'rice'],
+  d_plant: ['sunflower', 'strawberry'], d_cstore2: ['strawberry', 'carrot'], d_cstore4: ['rice', 'carrot'], d_market: ['watermelon', 'pumpkin', 'strawberry'], d_school: ['watermelon'], d_fortune: ['sunflower'],
+  d_bank: ['strawberry'], d_fashion: ['strawberry', 'sunflower'], d_pet1: ['carrot', 'watermelon'], d_mechanic: ['watermelon'], d_barber: ['sunflower'], d_estate: ['sunflower', 'watermelon'] };
 let h = 7;
 module.exports = ROWS.map(([id, name, sts, love, likes, about, x]) => {
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;   // a fixed birthday per person
-  return { id, name, sts, love, likes, about, desk: 1, bday: [1 + h % 12, 1 + (h >>> 5) % 28], ...(x || {}) };
+  return { id, name, sts, love, likes, ...(VEG[id] ? { asks: [...likes, ...VEG[id]] } : {}), about, desk: 1, bday: [1 + h % 12, 1 + (h >>> 5) % 28], ...(x || {}) };
 });

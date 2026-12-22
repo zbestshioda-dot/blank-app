@@ -147,7 +147,7 @@ const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eve
   let top = cr.bottom + 6; if (db && !db.classList.contains('hidden')) { const r = db.getBoundingClientRect(); if (r.top >= top - 8) top = Math.max(top, r.bottom + 6); }   // the chat goes under 💼 back-to-work
   if (ev) ev.style.removeProperty('top');   // phones: the event line sits on the very top (style.css), the HUD moves down under it
   if (!feed.dataset.mv) { const side = sr && top + MAIL > sr.top - 6; feed.classList.toggle('side', !!side);
-    if (side) { feed.style.left = Math.round(sr.lefty ? sr.right + 6 : sr.left + sr.width * 1.26 + 6) + 'px'; feed.style.top = Math.round(sr.bottom - MAIL) + 'px'; } /* beside the walk stick, just outside its touch circle (1.8 × reach) */ else { feed.style.removeProperty('left'); feed.style.top = Math.round(top) + 'px'; } }
+    if (side) { feed.style.left = Math.round(sr.lefty ? sr.right + 6 : sr.left + sr.width * 1.26 + 6) + 'px'; feed.style.top = Math.round(Math.min(sr.bottom, innerHeight - 4) - Math.max(MAIL, $('#mailFab')?.getBoundingClientRect().height || 0)) + 'px'; } /* beside the walk stick, just outside its touch circle (1.8 × reach) */ else { feed.style.removeProperty('left'); feed.style.top = Math.round(top) + 'px'; } }
   document.body.style.setProperty('--cardW', Math.round(cr.right) + 'px'); const tr = $('#topRight'); if (tr) { const r = tr.getBoundingClientRect(); document.body.style.setProperty('--miniW', Math.round(r.width) + 'px'); document.body.style.setProperty('--trBot', Math.round(r.bottom + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
 let plQ = 0; function placeLogSoon() { if (!plQ) plQ = requestAnimationFrame(() => { plQ = 0; try { placeLog(); placeNotices(); } catch { } }); }
@@ -168,7 +168,7 @@ document.querySelectorAll('[data-bar]').forEach(b => b.onclick = e => { e.stopPr
 // cancel the yellow guide arrow (button under the status card)
 function paintNav() {
   const b = $('#navX');
-  if (!guide) { b.classList.add('hidden'); return; }
+  if (!guide || guide.alms) { b.classList.add('hidden'); return; }   // 🙏 the alms round has its own chip
   b.classList.remove('hidden'); b.textContent = `✖ ยกเลิกนำทาง${guide.label ? ': ' + guide.label : ''}`;
 }
 // office runners: after an envelope is delivered, one tap walks you back to the office front desk for the next one

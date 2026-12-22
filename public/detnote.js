@@ -23,7 +23,7 @@ function detPanel() {
     const su = k.sus.map((q, i) => `<button class="mini${DETN.s === i ? ' on' : ''}${DETX.has(i) ? ' dim' : ''}" data-dsus="${i}">🧑 ${esc(q.name)}</button>`).join('');
     const ev = k.clues.map((q, i) => q.found ? `<button class="mini${DETN.e === i ? ' on' : ''}" data-dev="${i}">${q.icon} ${esc(q.text.replace(/^\S+\s*/, '').slice(0, 34))}</button>` : '').join('');
     body = ok ? `<h3>1. ใครคือคนร้าย?</h3><div class="detPick">${su}</div><h3>2. หลักฐานที่มัดตัว</h3><div class="detPick">${ev}</div>
-      ${B('⚖️ ยืนยันปิดคดี!', { fn: '_detacc' }, 'primary big', DETN.s < 0 || DETN.e < 0)}<div class="sub">ผิด = ความสุข −10 · ได้ค่าเหนื่อย 20% · ผู้กองเฉลยให้</div>`
+      ${B('⚖️ ยืนยันปิดคดี!', { fn: '_detacc' }, 'primary big', DETN.s < 0 || DETN.e < 0)}<div class="sub">ชี้ผิดก็ได้ค่าเหนื่อย 20% · ผู้กองเฉลยให้ทุกคดี</div>`
       : `<div class="jobbox">🔒 ต้องเจอเบาะแสอย่างน้อย 1 ชิ้น (${found}) และสอบปากคำอย่างน้อย 1 คน (${asked}) ก่อน</div>`;
   }
   return `<h2>🗂️ ${k.icon} ${esc(k.title)}</h2><div class="detTabs">${tabs}</div>${body}${B('🏳️ ส่งคดีคืน', { t: 'det', op: 'quit' }, 'warn')}`;

@@ -34,3 +34,8 @@ assert.strictEqual(W.close(tie, 'me', [{ name: 'P2', bid: 700, at: 40 }]).name, 
 const sl = W.lot(require('./data').ITEMS, () => 1, 0, 0, Math.random, true);
 assert.ok(sl.secret && sl.name.startsWith('🎯')); assert.ok(sl.hi <= Math.ceil(sl.real * 1.09 / 10) * 10 + 10 && sl.lo >= Math.floor(sl.real * .91 / 10) * 10 - 10, 'within about ±5%');
 console.log('wauc ok');
+{ // 🛡️ the "no loss" price shown to the player really never loses, and still wins now and then
+  const W2 = require('./wauc'), D2 = require('./data'), assert2 = require('assert'); let won = 0, n = 0;
+  for (const tier of [0, 1, 2, 3]) for (let i = 0; i < 3000; i++) { const c = W2.lot(D2.ITEMS, () => 1, tier, 0), b = W2.safe(c.lo, c.hi); assert2.ok(b <= c.real, `${b} > ${c.real} (${c.lo}-${c.hi})`); n++; if (b >= Math.max(...c.bots.map(x => x.bid))) won++; }
+  assert2.ok(won / n > .15, 'wins ' + won / n); console.log('ok   safe bid never loses, wins', Math.round(won / n * 100) + '%');
+}
