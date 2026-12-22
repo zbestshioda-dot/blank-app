@@ -1863,18 +1863,21 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
   const d = document.createElement('div');
   d.className = modal ? 'catchDetails' : `catchPop r${it.rar}`;
   d.setAttribute('role', 'status');
-  if (!modal) d.innerHTML = `${itemIco(id, 96, 64)}<b>${esc(it.name)}</b>`;
+  const low = !modal && innerHeight <= 600, bits = [];   // low / tiny screens: three short lines, so it finds a place beside the buttons
+  if (!modal) d.innerHTML = `${itemIco(id, 96, 64)}<b>${esc(it.name)}${low ? ' ' + rarTag(id) : ''}</b>`;
   const line = text => {
     const el = document.createElement('small'); el.textContent = text; d.appendChild(el);
   };
-  d.insertAdjacentHTML('beforeend', rarTag(id));
+  if (!low) d.insertAdjacentHTML('beforeend', rarTag(id));
+  const badge = (text, short = text) => low ? bits.push(short) : line(text);
   const weight = kg ? kg.toFixed(2) + (en ? ' kg' : ' กก.') : '';
   const price = Number.isFinite(clubPrice) ? (en ? 'Club ~' : 'สมาคมรับซื้อ ~') + money(clubPrice) : '';
-  if (weight || price) line([weight, price].filter(Boolean).join(' · '));
-  if (first) line(en ? '📖 Added to fish collection' : '📖 บันทึกปลาชนิดใหม่แล้ว');
-  if (pb) line(en ? '🏅 Personal best!' : '🏅 สถิติใหม่!');
+  if (weight || price) line([weight, low && price ? '~' + money(clubPrice) : price].filter(Boolean).join(' · '));
+  if (first) badge(en ? '📖 Added to fish collection' : '📖 บันทึกปลาชนิดใหม่แล้ว', en ? '📖 New!' : '📖 ชนิดใหม่');
+  if (pb) badge(en ? '🏅 Personal best!' : '🏅 สถิติใหม่!');
   if (note) line(tr(note.replace(/^ · /, '')));
-  if (daily) line(`🎣 ${en ? 'Daily' : 'รายวัน'} ${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`);
+  if (daily) badge(`🎣 ${en ? 'Daily' : 'รายวัน'} ${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`);
+  if (bits.length) { line(''); for (const b of bits) { const s = document.createElement('span'); s.textContent = b; d.lastChild.append(s, ' '); } }
   for (const q of quests) {
     if (daily?.done && q.kind === 'done' && q.type === 'fish') continue;
     const label = q.text || (q.kind === 'wall' ? (en ? 'Weekly bonus' : 'โบนัสรายสัปดาห์') : (en ? 'Daily bonus' : 'โบนัสรายวัน'));

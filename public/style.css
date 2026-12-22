@@ -4773,7 +4773,7 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.shBag{
   & .bdAct button{min-height:44px;min-width:44px}
   & .bdAct button.primary,& .bdAct button.good{background:linear-gradient(#77965d,#456333)!important;color:white!important;border:2px solid #405626!important}
   & button:focus-visible{outline:3px solid var(--nl-woodDk);outline-offset:-3px}
-  @media (min-width:700px){
+  @media (min-width:700px),(orientation:landscape) and (max-height:520px){
     & #panelBody{position:relative}
     & .bslot canvas{width:min(78%,74px)!important;height:auto!important;image-rendering:pixelated}
     & .bagCash{position:absolute;z-index:3;right:58px;top:2px;margin:0;max-width:55%}
@@ -4783,7 +4783,7 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.shBag{
     & .bagDet{grid-column:auto!important;max-height:calc(100dvh - 120px);overflow:auto}
     & .bagSlots{max-height:clamp(120px,100dvh - 202px,460px)!important}
   }
-  @media (max-width:699px){
+  @media (max-width:699px) and (min-height:521px),(max-width:699px) and (orientation:portrait){
     & .bagG{grid-template-columns:minmax(0,1fr)!important}
     & .bagCats{flex-direction:row;overflow:auto}
     & .bagDet{grid-column:1!important;max-height:none}
@@ -5887,7 +5887,7 @@ html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap #mini{position:absolute!import
 html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap::after{content:''!important;position:absolute!important;inset:0!important;background:url(assets/ui/hk_map.webp?v=1) center/100% 100% no-repeat!important;pointer-events:none;z-index:2;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(20,10,4,.45))}
 html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap #miniName{z-index:3}
 html body.nlt:not(.x) #hud#hud #card.v2 .pfp:not(.hasFrame) #mePortrait#mePortrait{position:absolute!important;inset:auto!important;left:-6px!important;top:-3px!important;width:84px!important;height:84px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;object-fit:cover!important;clip-path:circle(33px at 50% 47.5%)!important;max-width:none!important}
-html body #keyHint#keyHint{min-height:40px!important;min-width:40px!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}   /* ⌨️ 40px finger target (uifit_check) */
+html body #keyHint#keyHint{min-height:40px!important;min-width:40px!important;align-items:center;justify-content:center;box-sizing:border-box}   /* ⌨️ 40px finger target (uifit_check) */
 /* 🪵 panel titles on the same painted signboard as the building names (user 17 Dec): ends kept, middle stretches with the title */
 html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2#h2,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet > h2,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet #panelBody > h2{
   width:fit-content!important;max-width:calc(100% - 70px)!important;margin:2px auto 10px!important;padding:9px 34px 10px!important;min-height:0!important;
@@ -6339,3 +6339,28 @@ html body #panel#panel #panelBody#panelBody .petcard .tag:not(.rtag){display:blo
 @media (prefers-reduced-motion:reduce){#gainFeed .gf{animation:none;transition:opacity .2s}#gainFeed .gf.out{transform:none}}
 /* narrow phones: 3 shop cards a row, so the bigger price buttons don't push into each other */
 @media (max-width:600px) and (orientation:portrait){html body #panel .looks.rshop{grid-template-columns:repeat(3,minmax(0,1fr))!important}html body #panel#panel #panelBody .looks.rshop>.look>button{max-width:100%;box-sizing:border-box}}
+/* 🎒 bag: search and sort share one line (a whole row more of items); low sideways phones also get smaller slots */
+.bagBar #bagSort{min-height:34px;font:600 14px var(--f-ui,var(--ui));padding:0 6px;border-radius:10px}
+html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagMain.bagMain{grid-template-columns:minmax(0,1fr) auto!important}
+html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagMain .bagBar{grid-row:1;grid-column:2;display:block}
+html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagMain .bagSlots{grid-column:1/3!important}
+html body.nlt:not(.farm,.hw,.royal) #panel.bagMode .bagBar #bagSort{height:100%;min-height:44px;border:2px solid var(--bag-line)!important;border-radius:12px;background:#fff9ec!important;color:var(--nl-ink)!important}
+@media (orientation:landscape) and (max-height:520px){
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .sheet .bagG{grid-template-columns:clamp(98px,12vw,112px) minmax(0,1fr) clamp(176px,24vw,230px)!important}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .sheet .bagCats .bcat{white-space:nowrap;font-size:13px!important;padding:4px 3px!important}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .sheet .bagMain .bagSlots{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))!important;max-height:calc(100dvh - 128px)!important}
+  html body.nlt:not(.farm,.hw,.royal) #panel.bagMode .bagDet .bdHead{order:-2}   /* use / hold buttons come before the long text, so they show without scrolling */
+  html body.nlt:not(.farm,.hw,.royal) #panel.bagMode .bagDet .bdAct{order:-1}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagDet .bdAct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagDet .bdAct button{grid-column:auto;font-size:14px!important;padding:4px 2px!important}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagDet .bdAct button:first-child{grid-column:1/-1}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:699px){html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{margin-left:4px!important;min-width:0!important}}
+html body .catchPop.catchPop canvas{max-width:100%}
+@media (max-height:600px){html body .catchPop.catchPop>canvas:first-child,html body .catchPop.catchPop>img:first-child{width:60px!important;height:40px!important;object-fit:contain}html body .catchPop.catchPop .rtag{vertical-align:middle}html body .catchPop.catchPop small>span{display:inline-block!important;white-space:nowrap;margin:0 6px 0 0;font-size:inherit}}
+@media (orientation:landscape) and (max-height:520px){   /* someone asks: one low line under your feet, clear of the buttons */
+  html body #reqs:has(>.req.ask:first-child){width:min(350px,55vw)!important}
+  html body #reqs>.req.ask:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px}
+  html body #reqs>.req.ask .btns{margin:0;display:flex;gap:6px}html body #reqs>.req.ask .btns button{padding:4px 10px!important;min-width:56px}
+  html body #hud #callChip{font-size:12px;padding:6px 8px;left:48.5%}
+}

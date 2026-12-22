@@ -192,6 +192,7 @@ document.addEventListener('input', e => {
   const v = e.target.value, at = e.target.selectionStart; panel.bq = v; refreshPanel(true);
   const n = document.getElementById('bagSrch'); if (n && n !== e.target) { n.focus(); try { n.setSelectionRange(at, at); } catch { } }
 });
+document.addEventListener('change', e => { if (e.target.id !== 'bagSort' || panel?.kind !== 'bag') return; panel.gsort = e.target.value; e.target.blur(); FX.play('click'); refreshPanel(true); });
 const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'แผงลอย': 'stall', 'บิล': 'bill', 'การ์ดบริษัท': 'stock', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote',
   'ชาวเมือง': 'town', 'คู่รัก': 'couple', 'แก๊ง': 'gang', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards', 'ตั๋วสาย 99': 'bus99', 'ดูโฆษณา': 'ads', 'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'God': 'god',
   'แชท': 'hud/chat', 'สมุดชีวิต': 'hud/book', 'ตลาดกลาง': 'hud/coin', 'เฟอร์นิเจอร์': 'hud/wardrobe', 'แจ้งบั๊ก': 'hud/bug', 'ชวนเพื่อน': 'hud/invite', 'อัปเดต': 'hud/update', 'การเงิน': 'hud/money', 'เรื่องเล่า': 'hud/tales' };   // not on the sheet: the HUD icon set

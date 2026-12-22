@@ -26,9 +26,10 @@ const popBox = e => e._box && e.isConnected && !e.classList.contains('hidden') ?
 const popVis = e => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
 const popRects = (sel, skip) => [...document.querySelectorAll(sel)].filter(e => e !== skip && !skip?.contains(e) && !e.contains(skip)).map(popBox).filter(Boolean);
 // put el (fixed) with its centre at the free place nearest to (px,py); top: el's own CSS anchors its top edge, not its centre
-function popPlace(el, px, py, { top = false, left = true, over = '' } = {}) {   // over: an open window: keep off these buttons of it (the HUD is behind)
+const POP_CHIPS = ',.shareChip,.gf,#callChip,#dogChip,#misChip';   // small ones: they make way for a question (chipSync moves them)
+function popPlace(el, px, py, { top = false, left = true, over = '', first = false } = {}) {   // over: an open window: keep off these buttons of it (the HUD is behind)
   const z = el.currentCSSZoom || 1, w = el.offsetWidth * z, h = el.offsetHeight * z; if (!w) return;
-  const self = popSelf(), me1 = self ? [self] : [], cards = over ? popRects(over + ',#notices>.notice', el) : popRects(POP_CARDS, el), W = innerWidth, H = innerHeight;
+  const self = popSelf(), me1 = self ? [self] : [], cards = over ? popRects(over + ',#notices>.notice', el) : popRects(first ? POP_CARDS.replace(POP_CHIPS, '') : POP_CARDS, el), W = innerWidth, H = innerHeight;
   const at = over ? freeSpot(w, h, px, py, cards, W, H) || [W / 2, H - h / 2 - 8] : freeSpot(w, h, px, py, [...me1, ...cards, ...popRects(POP_HUD, el)], W, H)
     || freeSpot(w, h, px, py, [...me1, ...cards, ...popRects('#actBtn,#stick', el)], W, H) || freeSpot(w, h, px, py, cards, W, H) || [W / 2, clamp(py, h / 2 + 4, Math.max(h / 2 + 4, H - h / 2 - 4))];
   el._box = { left: at[0] - w / 2, right: at[0] + w / 2, top: at[1] - h / 2, bottom: at[1] + h / 2 };
@@ -63,7 +64,7 @@ function reqSync() {
   const a = $('#reqs'), b = $('#reqTop'), over = !!panel || mapOpen(), to = over ? b : a, from = over ? a : b;
   const mv = [...from.children].filter(e => !e.classList.contains('soft')); if (mv.length) { to.append(...mv); return; }   // (the observer calls again)
   const n = to.children.length; for (const e of to.children) { if (e === to.firstChild && n > 1) e.dataset.more = n - 1; else delete e.dataset.more; }
-  if (n && !over) { const W = innerWidth, H = innerHeight, h = a.offsetHeight; popPlace(a, W / 2, W > H ? H - 14 - h / 2 : H - 210 - h / 2, { top: true }); }
+  if (n && !over) { const W = innerWidth, H = innerHeight, h = a.offsetHeight; popPlace(a, W / 2, W > H ? H - 14 - h / 2 : H - 210 - h / 2, { top: true, first: true }); chipSync(); }
   placeNotices(); if (n && over) popPlace(b, innerWidth / 2, innerHeight * (mapOpen() ? .95 : .56), { over: '#panelX,#mapX,.mapQ,#mapIn,#mapOut,#mapCats' });
 }
 for (const id of ['reqs', 'reqTop']) new MutationObserver(reqSync).observe(document.getElementById(id), { childList: true });

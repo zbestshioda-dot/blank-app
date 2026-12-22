@@ -16848,4 +16848,5 @@ Object.assign(window.LT_EN, {
   "ได้เงิน": "Money",
   "ได้เพชร": "Gems",
   "ได้รับ": "Got",
+  "📖 ชนิดใหม่": "📖 New kind",
 });

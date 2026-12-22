@@ -91,7 +91,7 @@ function siamsiPop(m) {   // fortune sticks: a shaking cylinder, then the stick 
 // ⚙️ menus drawn like the settings page: rows inside soft cards, round pill buttons
 const SP_KINDS = new Set(['settings', 'god', 'ledger', 'achv', 'rewards', 'news', 'friends', 'journal', 'cal', 'rank', 'tpass', 'gems', 'keys', 'storylog', 'bills', 'homes', 'folks', 'proj', 'paper', 'fishrecs', 'ms']);
 function popup(html, buttons, ms = 20000, wait = false) {   // wait: someone else asks (joins the line); 'soft' = only news from the game: stays under an open window and its time waits too; without it: the question you just opened, shown first
-  const d = document.createElement('div'); d.className = 'req';
+  const d = document.createElement('div'); d.className = 'req' + (wait === true && buttons.length < 3 ? ' ask' : '');
   d.innerHTML = `<div>${html}</div><div class="btns"></div>`;
   for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => { fn(); d.remove(); }; d.querySelector('.btns').appendChild(b); }
   const x = document.createElement('button'); x.className = 'reqX'; x.textContent = '✕'; x.onclick = () => d.remove(); d.appendChild(x);   // ✕ close without answering
