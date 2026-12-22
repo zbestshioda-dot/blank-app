@@ -141,7 +141,7 @@ function refreshPanel(force) {
   if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
   if (!force && html === panelSig) return;
   const ae = document.activeElement;
-  if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
+  if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.id === 'bagSort') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
   panelSig = html;
   const body = $('#panelBody'); const keep = ae && body.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   const scroll = body.parentElement.scrollTop;
@@ -172,7 +172,7 @@ function refreshPanel(force) {
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
   if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch') || body.querySelector('#mSearch')) return;   // the bag has its own search box
-  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 2 : 4, career: me.mis ? 3 : 6, tguide: 4, toolshop_old: 2, petshop: 6, plantshop: 4, toolshop: 8, furnshop: 3,
+  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 2 : 4, career: me.mis ? 3 : 6, tguide: 4, toolshop_old: 2, petshop: 6, plantshop: 6, toolshop: 8, furnshop: 6, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
     arcade: 4, auras: 4, cstore: 6, dealer: 6, eggbook: 10, pshop: 6, spon: 6, kitchen: 4, mail: 2,
     folkgift: 8, fashion: 12, barber: 12, journal: 6, craft: 4 };
   const size = pageSizes[panel.kind];
@@ -381,7 +381,7 @@ function bindPanel(root) {
   { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
     const q = s => !!root.querySelector(s);
     sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shBag', q('#bagSrch')); sh.classList.toggle('shPick', q('.list.shop.picker'));
-    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); } }
+    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList')); } }
   bindStocks(root); bindWall(root); bindPay(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)

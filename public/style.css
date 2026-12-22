@@ -1116,8 +1116,6 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;border
 .phApp:active i{transform:scale(.9)}
 .phApp small{font-size:9.5px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(40,20,10,.9),0 0 3px rgba(40,20,10,.6);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .phApp em{position:absolute;top:0;right:12%;width:10px;height:10px;border-radius:50%;background:#ff3b30;border:2px solid #fff}
-.phBar{position:absolute!important;left:50%;bottom:6px;transform:translateX(-50%);width:34%;height:5px;padding:0!important;border:0!important;border-radius:3px;background:rgba(40,30,20,.55)!important;box-shadow:none!important;min-height:0;z-index:1}
-.phScr.home .phBar{background:rgba(255,255,255,.75)!important}
 .phHead{display:flex;align-items:center;gap:6px;padding:0 8px 4px;flex:none;border-bottom:1px solid rgba(92,58,30,.18)}
 .phHead button{padding:0 9px!important;font-size:16px!important;line-height:1.3;min-height:0}
 .phHead b{font-size:13px}
@@ -4775,7 +4773,7 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.shBag{
   & .bdAct button{min-height:44px;min-width:44px}
   & .bdAct button.primary,& .bdAct button.good{background:linear-gradient(#77965d,#456333)!important;color:white!important;border:2px solid #405626!important}
   & button:focus-visible{outline:3px solid var(--nl-woodDk);outline-offset:-3px}
-  @media (min-width:700px){
+  @media (min-width:700px),(orientation:landscape) and (max-height:520px){
     & #panelBody{position:relative}
     & .bslot canvas{width:min(78%,74px)!important;height:auto!important;image-rendering:pixelated}
     & .bagCash{position:absolute;z-index:3;right:58px;top:2px;margin:0;max-width:55%}
@@ -4785,7 +4783,7 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.shBag{
     & .bagDet{grid-column:auto!important;max-height:calc(100dvh - 120px);overflow:auto}
     & .bagSlots{max-height:clamp(120px,100dvh - 202px,460px)!important}
   }
-  @media (max-width:699px){
+  @media (max-width:699px) and (min-height:521px),(max-width:699px) and (orientation:portrait){
     & .bagG{grid-template-columns:minmax(0,1fr)!important}
     & .bagCats{flex-direction:row;overflow:auto}
     & .bagDet{grid-column:1!important;max-height:none}
@@ -5231,63 +5229,46 @@ html body #panel#panel#panel .pf2 button.pfPen.pfPen{width:26px!important;height
 html body #panel#panel#panel .pf2 button.pfPen.pfPen::before,html body #panel#panel#panel .pf2 button.pfPen.pfPen::after{display:none!important}
 html body #panel#panel#panel .pf2 .phCol > button.pfPen.pfPen{position:absolute!important;right:4px!important;bottom:4px!important}
 
-/* 🗺️ map v2 (user mock): title plaque, search, category tabs, zoom on the map, place cards */
-html body #mapView .mapBox.mb2{width:min(560px,100%);box-sizing:border-box;max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 14px!important;background:#f3e7cf!important;border:4px solid #6b4423!important;border-image:none!important;border-radius:18px!important;box-shadow:inset 0 0 0 2px #c9a46a,0 6px 16px #0007!important;color:#492D18;font-family:var(--f-ui)}
-html body #mapView .mb2 .mapHead{display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0 10px}
-html body #mapView .mb2 #mapTitle{display:block;min-width:58%;text-align:center;padding:8px 22px;background:linear-gradient(#8a5a32,#6b4423)!important;color:#fff6df!important;font-size:22px!important;font-weight:600;border:3px solid #d9b25a;border-radius:12px;box-shadow:0 3px 0 #3b220f;text-shadow:0 2px 0 #3b220f}
-html body #mapView .mb2 .mapHead #mapX{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-html body #mapView .mb2 .mapQ{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 12px;background:#fffaf0;border:2px solid #c9a46a;border-radius:12px;height:46px}
-html body #mapView .mb2 .mapQ span{font-size:18px;opacity:.6}
-html body #mapView .mb2 #mapQ{flex:1;min-width:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;outline:0;font:500 16px var(--f-ui);color:#492D18;padding:0!important;height:100%}
-html body #mapView .mb2 #mapCats{display:grid!important;margin:0 0 10px}
-html body #mapView .mb2 .mapBody{display:flex;flex-direction:column;gap:12px;min-height:0}
-html body #mapView .mb2 .mapWrap{position:relative;align-self:center;max-width:100%}
-html body #mapView .mb2 #mapScroll{max-width:100%!important;max-height:min(58dvh,520px)!important;border:4px solid #8a5a32!important;border-image:none!important;border-radius:14px!important;box-shadow:0 2px 0 #5a3a1c55!important}
-html body #mapView .mb2 .mapZm{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
-html body #mapView .mb2 .mapZm button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;background:#fffaf0;border:2px solid #8a5a32;border-radius:9px;box-shadow:0 2px 0 #5a3a1c66;font:600 22px/1 var(--f-ui);color:#492D18}
-html body #mapView .mb2 .mapZm button::before{content:none!important}
-html body #mapView .mb2 #mapLegend{width:auto!important;max-height:none!important;overflow:visible!important;display:grid!important;gap:10px}
-html body #mapView .mb2 #mapLegend .lgHead{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px!important;color:#492D18!important}
-html body #mapView .mb2 #mapLegend .lgHead b{font-size:22px;font-weight:600}
-html body #mapView .mb2 #mapLegend .lgHead span{font-size:13px;color:#7a5a3a}
-html body #mapView .mb2 #mapLegend .lgSub,html body #mapView .mb2 #mapLegend .sub{grid-column:1/-1;font-size:12px;color:#7a5a3a;margin-top:-6px}
-html body #mapView .mb2 #mapLegend button.mCard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;min-height:68px;background:#fbefd6;border:2px solid #d2b27a;border-radius:12px;box-shadow:0 4px 0 #c4a074;color:#492D18}
-html body #mapView .mb2 #mapLegend button.mCard[hidden]{display:none}
-html body #mapView .mb2 #mapLegend button.mCard.hl{background:#ffe8a8;border-color:#e0a83a}
-html body #mapView .mb2 #mapLegend button.mCard:active{transform:translateY(2px);box-shadow:0 2px 0 #c4a074}
-html body #mapView .mb2 #mapLegend .mCard i{flex:none;min-width:0;background:none!important;box-shadow:none!important;font-style:normal;display:grid;place-items:center}
-html body #mapView .mb2 #mapLegend .mCard span{flex:1;min-width:0;line-height:1.3}
-html body #mapView .mb2 #mapLegend .mCard b{display:block;font-weight:600}
-html body #mapView .mb2 #mapLegend .mCard small{display:block;color:#7a5a3a}
-html body #mapView .mb2 #mapLegend .mCard small.on{color:#3d8a3a}html body #mapView .mb2 #mapLegend .mCard small.on::before{content:'● '}
-html body #mapView .mb2 #mapLegend .mCard small.off{color:#b0443a}html body #mapView .mb2 #mapLegend .mCard small.off::before{content:'● '}
-html body #mapView .mb2 #mapLegend .mCard em{flex:none;font-style:normal;opacity:.55;filter:sepia(1) saturate(2) hue-rotate(-10deg)}
-@media (orientation:landscape) and (max-height:600px){
-  html body #mapView .mapBox.mb2{width:min(980px,100%)}
-  html body #mapView .mb2 .mapBody{flex-direction:row;align-items:flex-start}
-  html body #mapView .mb2 #mapScroll{max-height:calc(100dvh - 170px)!important;max-width:58vw!important}
-  html body #mapView .mb2 #mapLegend{flex:1}
+/* 🗺️ map v3 (22 Dec): one header line (name · search · ✕), the map fills its box, places are small tiles that fit without a long scroll.
+   Wide screen = map left, list right; portrait phone = map on top, list under it. Only the list scrolls. */
+#mapView{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+html body #mapView#mapView#mapView .mapBox.mb2{width:min(1120px,100%);height:min(100%,820px);max-height:none;box-sizing:border-box;overflow:hidden;padding:6px 8px 8px!important;display:flex;flex-direction:column;gap:6px}
+html body #mapView#mapView#mapView .mapHead{display:flex;align-items:center;gap:8px;margin:0;flex:none}
+html body #mapView#mapView#mapView #mapTitle#mapTitle{flex:none;min-width:0;max-width:46%;padding:0 4px!important;font-size:17px!important;font-weight:700;line-height:1.25;color:#3a2614!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #mapView#mapView#mapView #mapTitle#mapTitle:is(::before,::after){display:none!important}
+#mapView .mapQ{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:44px;box-sizing:border-box;padding:0 10px;background:#fffaf0;border:2px solid #b98f52;border-radius:10px}
+#mapView .mapQ:focus-within{border-color:#6b4423}
+html body #mapView#mapView#mapView #mapQ{flex:1;min-width:0;width:100%;height:100%;padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;outline:0;font:500 16px var(--f-ui);color:#492D18}
+html body #mapView#mapView#mapView#mapView #mapX#mapX{position:static;transform:none;flex:none;width:44px;height:44px}
+html body #mapView#mapView#mapView#mapView #mapX#mapX:active{transform:scale(.88)}
+html body #mapView#mapView#mapView .mapBody{flex:1;min-height:0;display:grid;gap:8px;grid-template:minmax(0,47%) minmax(0,1fr)/minmax(0,1fr)}
+html body #mapView#mapView#mapView .mapWrap{position:relative;min-width:0;min-height:0;align-self:stretch;max-width:none}
+html body #mapView#mapView#mapView #mapScroll{position:absolute;inset:0;box-sizing:border-box;max-width:none!important;max-height:none!important;overflow:auto;display:flex;border:3px solid #8a5a32!important;border-image:none!important;border-radius:10px!important;background:#33401f;scrollbar-width:none}
+html body #mapView#mapView #bigMap{margin:auto;flex:none}
+#mapView .mapZm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:8px;z-index:2}
+html body #mapView#mapView#mapView .mapZm button{all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:42px;display:grid;place-items:center;background:#fffaf0!important;border:2px solid #8a5a32!important;border-image:none!important;border-radius:10px!important;font:700 22px/1 var(--f-ui);color:#492D18}
+html body #mapView#mapView .mapZm button::before{content:none!important}
+.mapSide{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+html body #mapView#mapView#mapView #mapCats{flex:none;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;margin:0!important;padding:0}
+html body #mapView#mapView#mapView #mapCats>button{min-width:0!important;width:100%;min-height:40px!important;margin:0!important;padding:0 2px!important;font-size:14px!important;white-space:nowrap}
+html body #mapView#mapView#mapView #mapLegend#mapLegend{flex:1;min-height:0;width:auto!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))!important;grid-auto-rows:min-content;align-content:start;gap:6px;padding:1px}
+html body #mapView#mapView #mapLegend :is(.lgSub,.sub){grid-column:1/-1;font-size:12.5px;line-height:1.35;color:#5f4128;margin:0;padding:0 2px}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:70px;padding:6px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:#fbefd6;border:1.5px solid #cfae76;border-radius:10px;color:#40270f;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard.hl{background:#ffe5a0;border-color:#c98a1e}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard:hover{background:#fff6e2}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard:active{transform:scale(.95)}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard:focus-visible{outline:3px solid #6b4423;outline-offset:-1px}
+html body #mapView#mapView#mapView #mapLegend .mCard i{flex:none;width:28px;height:26px;min-width:0;font-size:21px;font-style:normal;display:grid;place-items:center;background:none!important;box-shadow:none!important}
+#mapLegend .mCard.shut i{opacity:.5}
+html body #mapView#mapView#mapView #mapLegend .mCard b{font-size:12.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+html body #mapView#mapView#mapView #mapLegend .mCard small{font-size:11.5px;line-height:1.2;color:#7a4c10;font-weight:600}
+html body #mapView#mapView#mapView #mapLegend .mCard.shut small{color:#a03426}
+@media (min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:600px){
+  html body #mapView#mapView#mapView .mapBody{grid-template:minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr)}
 }
-html body #mapView .mb2 #mapLegend button.mCard{gap:6px;padding:8px}
-html body #mapView .mb2 #mapLegend .mCard i{width:28px;height:28px;font-size:21px}
-html body #mapView .mb2 #mapLegend .mCard b{font-size:14px;overflow-wrap:normal;word-break:normal}
-html body #mapView .mb2 #mapLegend .mCard small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body #mapView .mb2 #mapLegend .mCard em{font-size:13px}
-html body #mapView .mb2 #mapLegend{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html body #mapView .mb2 #mapLegend button.mCard{min-width:0;width:100%}
-@media (orientation:landscape) and (max-height:600px){
-  html body #mapView .mb2 .mapHead{margin:0 0 6px}html body #mapView .mb2 #mapTitle{font-size:18px!important;padding:4px 18px}
-  html body #mapView .mb2 .mapQ{height:38px;margin-bottom:6px}html body #mapView .mb2 #mapCats{margin-bottom:6px}
-  html body #mapView .mb2 #mapLegend{grid-template-columns:minmax(0,1fr)!important;max-height:calc(100dvh - 190px)!important;overflow-y:auto!important;align-content:start}
-  html body #mapView .mb2 .mapWrap{flex:none}
-  html body #mapView .mb2 #mapScroll{max-height:calc(100dvh - 190px)!important}
-}
-html body #mapView .mb2 #mapCats{grid-template-columns:repeat(6,1fr)!important;gap:4px 6px!important}
-html body #mapView .mb2 #mapCats > button{grid-column:span 2;min-width:0!important;margin:0!important}
-html body #mapView .mb2 #mapCats > button:nth-child(n+4){grid-column:span 3}
-/* 🗺️ map title wears the same ribbon + flower as panel titles */
-html body.nlt:not(.x) #mapView .mb2 #mapTitle{border-style:solid!important;border-width:0;border-image:url(assets/nlt/title9.webp?v=1) 56 112 40 fill/18px 36px 13px/4px 10px 2px stretch!important;background:none!important;box-shadow:none!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff8!important;position:relative;padding:15px 44px 11px!important;margin-top:14px;min-height:52px;box-sizing:border-box;border-radius:0!important;font-size:20px!important}
-html body.nlt:not(.x) #mapView .mb2 #mapTitle::after{content:'';position:absolute;left:50%;top:-15px;width:64px;height:20px;transform:translateX(-50%);background:url(assets/nlt/flower.webp?v=1) center/contain no-repeat;pointer-events:none}
+@media (min-width:1000px) and (min-height:601px){html body #mapView#mapView#mapView #mapLegend#mapLegend{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}}
+@media (orientation:portrait){html body #mapView#mapView#mapView.mq .mapBody{grid-template-rows:minmax(0,1fr)}#mapView.mq .mapWrap{display:none}}   /* searching: the answers take the map's place, above the keyboard */
+
 /* 🙂 profile character picker */
 #panel .avGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 12px}
 #panel .avGrid .avT{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1;border-radius:50%;border:3px solid #8a5a32;overflow:hidden;box-shadow:0 3px 0 #5a3a1c55;display:block}
@@ -5758,7 +5739,6 @@ html body #panel.phMode .phone .home{
   & .phPage{overflow-y:auto}
   & .phHint{margin:0 auto}
   & .phDots{background:#382412bd;border-radius:16px;align-self:center;flex:none}
-  & button.phBar{position:relative!important;inset:auto;transform:none;align-self:center;flex:none;width:40%;height:44px;min-height:44px!important;border-radius:18px;background:#472912!important;color:white!important;font-size:14px!important;margin:2px auto 5px}
 }
 @media (orientation:landscape) and (max-height:540px){
   #panel.phMode:has(.home){justify-content:center}
@@ -5768,8 +5748,7 @@ html body #panel.phMode .phone .home{
   html body #panel.phMode .phone .home{
     inset:0;border:5px solid #472912;border-radius:22px;
     & :is(.phStat,.phClock,.phHint){display:none}
-    & .phSearch{margin:5px 100px 4px 10px}
-    & button.phBar{position:absolute!important;top:5px;right:8px;width:92px;margin:0}
+    & .phTools{margin-top:5px}
     & :is(.phApps,.phPages.srch){grid-template-columns:repeat(6,minmax(0,1fr))}
     & .phPage{scroll-snap-type:y proximity}
     & .phApp{scroll-snap-align:start}
@@ -5908,7 +5887,7 @@ html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap #mini{position:absolute!import
 html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap::after{content:''!important;position:absolute!important;inset:0!important;background:url(assets/ui/hk_map.webp?v=1) center/100% 100% no-repeat!important;pointer-events:none;z-index:2;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(20,10,4,.45))}
 html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap #miniName{z-index:3}
 html body.nlt:not(.x) #hud#hud #card.v2 .pfp:not(.hasFrame) #mePortrait#mePortrait{position:absolute!important;inset:auto!important;left:-6px!important;top:-3px!important;width:84px!important;height:84px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;object-fit:cover!important;clip-path:circle(33px at 50% 47.5%)!important;max-width:none!important}
-html body #keyHint#keyHint{min-height:40px!important;min-width:40px!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}   /* ⌨️ 40px finger target (uifit_check) */
+html body #keyHint#keyHint{min-height:40px!important;min-width:40px!important;align-items:center;justify-content:center;box-sizing:border-box}   /* ⌨️ 40px finger target (uifit_check) */
 /* 🪵 panel titles on the same painted signboard as the building names (user 17 Dec): ends kept, middle stretches with the title */
 html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2#h2,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet > h2,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet #panelBody > h2{
   width:fit-content!important;max-width:calc(100% - 70px)!important;margin:2px auto 10px!important;padding:9px 34px 10px!important;min-height:0!important;
@@ -5994,7 +5973,7 @@ html body #panel #panelBody .phTools .phSearch{flex:1;width:0;max-width:none;mar
 #panelBody[data-menu] > h2:first-child ~ .pFind.paged{top:46px}
 #panel .sheet #panelX{z-index:8}
 @media(max-height:520px){
-  #panelBody .phTools{margin:5px 100px 4px 10px}
+  #panelBody .phTools{margin:5px 10px 4px}
   #panelBody[data-menu=topup] .shopG{grid-template-columns:repeat(4,minmax(0,1fr))}
   #panelBody[data-menu=kitchen] .list.hasItem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #panelBody[data-menu=kitchen] .list.hasItem .item{flex-wrap:wrap}
@@ -6267,3 +6246,139 @@ html body #loginHero .lgLogo span,html body #loadScr .ldwLogo span{position:stat
 html body #login .box{background:none!important;box-shadow:none!important;margin:52px 46px 30px!important;width:min(330px,calc(100vw - 96px))!important}
 html body #login .box::before{inset:-50px -44px -26px -45px!important;filter:var(--ui-sh);background:none!important;
   border-style:solid;border-width:50px 44px 26px 45px;border-image:url(assets/login/frame2.webp?v=1) 140 121 68 123 fill / 50px 44px 26px 45px stretch}
+/* 🎬 pop-ups (22 Dec, public/popstage.js): one at a time, placed by script where nothing is touched. left/top come from the script */
+.kBan{max-width:min(440px,72vw)}
+.kBan b{font-size:clamp(24px,7vw,42px);text-wrap:balance}.kBan small{margin-top:4px;text-wrap:balance}
+body.pnOn .kBan,body.mapOn .kBan,body:is(.pnOn,.mapOn,.dlgOn2,.mgOn) :is(.starPop,.questPop,.nbStepCard,.catchPop,.gTurf,.shareChip,#fcChip){display:none!important}
+html body .questPop.questPop{width:max-content;max-width:min(330px,76vw);box-sizing:border-box;gap:10px;padding:8px 12px;border-width:3px;border-radius:12px;text-align:left}
+.questPop>:first-child{flex:none}.questPop>div:last-child{min-width:0}
+html body .questPop.questPop>div>b{font-size:15px;line-height:1.3}
+html body .questPop.questPop small{font-size:14px;line-height:1.35}
+html body .questPop.questPop span{font-size:12.5px;line-height:1.35;margin:2px 0 0}
+.starPop span{font-size:44px}
+html body .catchPop.catchPop{width:max-content;max-width:min(270px,74vw);max-height:60dvh;padding:6px 14px 8px;border-width:4px;pointer-events:none}
+html body .catchPop.catchPop canvas{width:72px;height:48px}
+@media (max-height:600px){   /* low / tiny screens: the fish sits beside its text, so the card stays short */
+  html body .catchPop.catchPop{display:grid;width:min(250px,74vw);grid-template-columns:64px minmax(0,1fr);column-gap:10px;align-items:center;justify-items:start;text-align:left;max-height:none;padding:5px 10px}
+  html body .catchPop.catchPop>:first-child{grid-row:1/span 9}
+  html body .catchPop.catchPop small{line-height:1.3;margin:0;font-size:12.5px}html body .catchPop.catchPop canvas{width:60px;height:40px}html body .catchPop.catchPop small{grid-column:2}
+}
+html body .shareChip{padding:7px 12px;font-size:14px;max-width:min(190px,46vw);min-height:44px;animation:chipIn .25s ease-out;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+html body .shareChip small{font-size:12px}
+@keyframes chipIn{from{opacity:0;transform:scale(.85)}}
+html body #notices{width:max-content;max-width:min(340px,86vw)}
+#reqs>.req:not(:first-child),#reqTop>.req:not(:first-child){display:none!important}   /* one question at a time */
+html body #reqs{width:min(300px,76vw)!important}
+.req[data-more]::before{content:'+' attr(data-more);position:absolute;left:10px;top:-17px;min-width:26px;height:26px;padding:0 5px;box-sizing:border-box;border-radius:13px;display:grid;place-items:center;background:#b0392a;color:#fff;font:700 13px/1 var(--ui);z-index:1}
+html body .req .btns button{min-height:42px!important;font-size:14px!important}
+html body .req>div:first-child{font-size:14px;line-height:1.4}
+.reqX{width:28px;height:28px;font-size:13px}.reqX::after{content:'';position:absolute;inset:-8px}
+#reqTop{z-index:9}
+html body #reqTop{width:min(330px,84vw)}
+html body .req{padding:10px 14px!important}
+html body.mapOn #notices#notices{z-index:9;top:calc(env(safe-area-inset-top) + 72px)!important;left:50%!important}   /* over the map picture, off its search box and list */
+html body.pnOn #notices#notices,html body.dlgOn2 #notices#notices,html body.mgOn #notices#notices{left:50%!important}
+/* 👁️ sideways screens: the eye sat on the "online" count / clock; now under the 📱 button, still top right */
+@media (orientation:landscape){html body:not(.farm) #eyeBtn:not([data-mv]){top:calc(env(safe-area-inset-top) + 62px)!important;right:calc(var(--miniW,150px) + 18px + env(safe-area-inset-right))!important}}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #qline{background:var(--gk-tag,rgba(32,22,13,.86))!important;border:2px solid #1b120a!important;color:var(--gk-ink,#ecd9b0)!important}
+/* 📱 phone (22 Dec): every app opens at the same size as the home screen; the header has back + close, so the blank bar at the bottom is gone */
+#panel.phMode .phone{--w:min(320px,88vw,calc(94dvh * 562 / 1046))}
+#panel .phHead{padding:0 8px 4px}
+html body #panel#panel#panel .phHead button{width:40px;height:40px;min-width:40px!important;min-height:40px!important;padding:0!important;flex:none;display:grid;place-items:center;font-size:18px!important}
+#panel .phHead b{flex:1;font-size:15px;text-align:center}
+html body .phScr:not(.home) .phBody{padding-bottom:12px;font-size:13px}
+html body .phScr:not(.home) .phBody :is(.sub,.jobbox){font-size:12.5px;line-height:1.45}
+#panel .phPage .phSec{margin:3px 6px 5px;padding:2px 0;font-size:12px}
+@media (max-height:640px){#panel .phClock.sm{display:none}}
+html body #panel#panel#panel .phTools .phX{width:44px;height:44px;min-width:44px!important;min-height:44px!important;flex:none;padding:0!important;display:grid;place-items:center;font-size:18px!important}
+html body #panel#panel .phTools{display:flex;align-items:center;gap:5px}#panel .phTools .phSearch{margin:0;flex:1;min-width:0}
+@media (orientation:landscape) and (max-height:540px){   /* low sideways screens: apps use the width, like the home screen does */
+  #panel.phMode{justify-content:center;background:rgba(20,12,6,.35)}
+  #panel.phMode .sheet{margin:0!important}
+  #panel.phMode .phone{--w:200px;width:min(94vw,600px);height:94dvh;aspect-ratio:auto}
+  #panel.phMode .phFrame,#panel.phMode .phScr .phStat{display:none}
+  #panel.phMode .phScr:not(.home){inset:0;border:5px solid #472912;border-radius:18px}
+  #panel .phHead{padding:4px 8px}
+}
+.txG{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:6px}
+html body #panel#panel#panel .txG .txT{all:unset;box-sizing:border-box;cursor:pointer;min-height:78px!important;padding:6px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:#fbefd6;border:1.5px solid #cfae76;border-radius:10px;color:#40270f;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body #panel#panel#panel .txG .txT[hidden]{display:none}
+html body #panel#panel#panel .txG .txT:disabled{opacity:.5;cursor:default}
+html body #panel#panel#panel .txG .txT:active:not(:disabled){transform:scale(.95)}
+html body #panel#panel#panel .txG .txT:focus-visible{outline:3px solid #6b4423;outline-offset:-1px}
+.txG .txT i{font-size:21px;height:26px;display:grid;place-items:center;font-style:normal}
+.txG .txT b{font-size:12.5px;font-weight:600;line-height:1.25;flex:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.txG .txT small{font-size:12px;font-weight:700;color:#7a4c10}
+html body #panel#panel .phBody .txQ{width:100%;box-sizing:border-box;height:44px;margin-bottom:6px;font-size:16px}
+/* 🔤 windows are drawn smaller than 1:1 (zoom .76–.86), so 11–12 px text ended up 8–9 px on a phone: the small text and button labels now end up ≥ 11 px on screen (--tapZ = that zoom, set in panels.js) */
+html body #panel:not(.phMode,.bookMode,.soc) #panelBody#panelBody :is(.sub,.jobbox,.subMore,.nm,.tag,.finfo,small:not(.wal),summary,.ev7Cell,.tcnt){font-size:calc(11.5px / var(--tapZ))!important;line-height:1.4}
+html body #panel:not(.phMode,.bookMode,.soc) #panelBody#panelBody :is(small.wal,.rtag,em,.albC i){font-size:calc(11px / var(--tapZ))!important}
+html body #panel:not(.phMode,.bookMode,.soc) #panelBody#panelBody :is(button,summary):not(.x,.bslot,.bcat,.czR,.czK,.czG,.avT,.avC,.pfPen,.tile,.look){font-size:calc(12px / var(--tapZ))!important}
+/* windows whose tabs come before the title (craft, …): the ✕ sat on the last tab */
+#panel:not(.phMode,.bookMode,.soc,.bagMode) #panelBody>.tabs:first-child{margin-right:calc(50px / var(--tapZ))}
+html body #panel#panel #panelBody .looks.rshop>.look>button:not(.finfo-btn){white-space:nowrap;padding-inline:3px!important}
+@media (orientation:landscape) and (max-height:520px){   /* low sideways phones: the goods come first. No small talk line, "read more" sits on the text line, two rows side by side */
+  #panel .npcSay{display:none!important}
+  #panel .sub.fold{padding-right:84px}
+  #panel .sub.fold+.subMore{margin-top:-1.45em;margin-left:auto;width:78px;text-align:right;position:relative}
+  #panel:not(.phMode) .sheet .list:not(.shop){grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+}
+html body #panel#panel #panelBody#panelBody .petcard .tag:not(.rtag){display:block;width:100%;box-sizing:border-box;border-radius:8px!important;padding:3px 2px!important;font-size:calc(10.5px / var(--tapZ))!important;line-height:1.35;text-align:center;overflow-wrap:normal}
+@media (orientation:landscape) and (max-height:520px){html body #panel#panel #panelBody .list:not(.shop)>.item>button{white-space:nowrap;padding-inline:6px!important}}
+@media (pointer:fine) and (min-width:901px){html body #panel#panel .mkBuffs button.mkChip{box-sizing:border-box;min-height:calc(34px / var(--tapZ));padding:6px 12px}}
+/* 🎁 what you just got: short lines on the left (gainfeed.js). Taps go through; never on top of a window */
+#gainFeed{position:fixed;left:8px;top:40%;z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#gainFeed.hold{visibility:hidden}
+#gainFeed .gf{display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:100%;min-height:28px;padding:3px 10px 3px 5px;border-radius:8px;background:rgba(43,27,14,.86);color:#fff3e0;font:600 13px/1.3 var(--f-ui,var(--ui));transition:opacity .4s ease-out,transform .4s ease-out;animation:gfIn .24s cubic-bezier(.2,.8,.3,1)}
+#gainFeed .gf.out{opacity:0;transform:translateY(-6px)}
+#gainFeed .gf>i{font-style:normal;font-size:15px;flex:none;width:22px;height:22px;display:grid;place-items:center}
+#gainFeed .gf>i canvas,#gainFeed .gf>i img{max-width:22px;max-height:22px}
+#gainFeed .gf b{color:#ffd877;font-weight:700;white-space:nowrap}
+#gainFeed .gf.r2 span{color:#b9f0a8}#gainFeed .gf.r3 span{color:#a9d8ff}#gainFeed .gf.r4 span{color:#e3bfff}#gainFeed .gf.r5 span{color:#ffc58a}
+@keyframes gfIn{from{opacity:0;transform:translateX(-14px)}}
+@media (prefers-reduced-motion:reduce){#gainFeed .gf{animation:none;transition:opacity .2s}#gainFeed .gf.out{transform:none}}
+/* narrow phones: 3 shop cards a row, so the bigger price buttons don't push into each other */
+@media (max-width:600px) and (orientation:portrait){html body #panel .looks.rshop{grid-template-columns:repeat(3,minmax(0,1fr))!important}html body #panel#panel #panelBody .looks.rshop>.look>button{max-width:100%;box-sizing:border-box}}
+/* 🎒 bag: search and sort share one line (a whole row more of items); low sideways phones also get smaller slots */
+.bagBar #bagSort{min-height:34px;font:600 14px var(--f-ui,var(--ui));padding:0 6px;border-radius:10px}
+html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagMain.bagMain{grid-template-columns:minmax(0,1fr) auto!important}
+html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagMain .bagBar{grid-row:1;grid-column:2;display:block}
+html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagMain .bagSlots{grid-column:1/3!important}
+html body.nlt:not(.farm,.hw,.royal) #panel.bagMode .bagBar #bagSort{height:100%;min-height:44px;border:2px solid var(--bag-line)!important;border-radius:12px;background:#fff9ec!important;color:var(--nl-ink)!important}
+@media (orientation:landscape) and (max-height:520px){
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .sheet .bagG{grid-template-columns:clamp(98px,12vw,112px) minmax(0,1fr) clamp(176px,24vw,230px)!important}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .sheet .bagCats .bcat{white-space:nowrap;font-size:13px!important;padding:4px 3px!important}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .sheet .bagMain .bagSlots{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))!important;max-height:calc(100dvh - 128px)!important}
+  html body.nlt:not(.farm,.hw,.royal) #panel.bagMode .bagDet .bdHead{order:-2}   /* use / hold buttons come before the long text, so they show without scrolling */
+  html body.nlt:not(.farm,.hw,.royal) #panel.bagMode .bagDet .bdAct{order:-1}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagDet .bdAct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagDet .bdAct button{grid-column:auto;font-size:14px!important;padding:4px 2px!important}
+  html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagDet .bdAct button:first-child{grid-column:1/-1}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:699px){html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{margin-left:4px!important;min-width:0!important}}
+html body .catchPop.catchPop canvas{max-width:100%}
+@media (max-height:600px){html body .catchPop.catchPop>canvas:first-child,html body .catchPop.catchPop>img:first-child{width:60px!important;height:40px!important;object-fit:contain}html body .catchPop.catchPop .rtag{vertical-align:middle}html body .catchPop.catchPop small>span{display:inline-block!important;white-space:nowrap;margin:0 6px 0 0;font-size:inherit}}
+@media (orientation:landscape) and (max-height:520px){   /* someone asks: one low line under your feet, clear of the buttons */
+  html body #reqs:has(>.req.ask:first-child){width:min(350px,55vw)!important}
+  html body #reqs>.req.ask:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px}
+  html body #reqs>.req.ask .btns{margin:0;display:flex;gap:6px}html body #reqs>.req.ask .btns button{padding:4px 10px!important;min-width:56px}
+  html body #hud #callChip{font-size:12px;padding:6px 8px;left:48.5%}
+}
+/* 🎣 fish club: sell page. Upright: sell-all, fish, the picked fish. Sideways / wide: fish left, buttons right (no scrolling to reach them) */
+.fcSell{display:grid;gap:8px;margin:8px 0;grid-template-columns:minmax(0,1fr)}
+.fcSell>*{margin:0!important}.fcAll button{width:100%}
+.fcSell .bslot i{font-size:13px!important}
+.fcDet .bdHead{display:flex;align-items:center;gap:8px}.fcDet .bdHead>:first-child{flex:none;width:48px;height:auto}.fcDet .bdHead>div{min-width:0}.fcDet .bdHead small{display:block;margin-top:2px;line-height:1.35}
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  .fcSell{grid-template-columns:minmax(0,1fr) minmax(170px,38%);grid-template-rows:auto 1fr;align-items:start}
+  .fcSell .bagSlots{grid-column:1;grid-row:1/3}.fcSell .fcAll{grid-column:2;grid-row:1}.fcSell .fcDet{grid-column:2;grid-row:2}
+  .fcSell .fcDet .grid2{grid-template-columns:minmax(0,1fr)}.fcSell .fcDet .grid2>:last-child{order:-1}
+}
+@media (orientation:landscape) and (max-height:520px){   /* these two windows use the width of a sideways phone */
+  html body #panel#panel .sheet.shWide{width:min(760px,94vw)!important;max-width:none!important}
+  html body #panel#panel .fcSell .bagSlots{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-height:none!important}
+  .obHelpList .row{padding:5px 4px}
+}
+html body #panel#panel .obHelpList.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:0 10px}
+.obHelpList .row b{font-size:14px}
+@media (max-width:360px){html body .shareChip small{display:none}}   /* tiny phone: one short line, so it fits beside you */

@@ -192,6 +192,7 @@ document.addEventListener('input', e => {
   const v = e.target.value, at = e.target.selectionStart; panel.bq = v; refreshPanel(true);
   const n = document.getElementById('bagSrch'); if (n && n !== e.target) { n.focus(); try { n.setSelectionRange(at, at); } catch { } }
 });
+document.addEventListener('change', e => { if (e.target.id !== 'bagSort' || panel?.kind !== 'bag') return; panel.gsort = e.target.value; e.target.blur(); FX.play('click'); refreshPanel(true); });
 const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'แผงลอย': 'stall', 'บิล': 'bill', 'การ์ดบริษัท': 'stock', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote',
   'ชาวเมือง': 'town', 'คู่รัก': 'couple', 'แก๊ง': 'gang', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards', 'ตั๋วสาย 99': 'bus99', 'ดูโฆษณา': 'ads', 'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'God': 'god',
   'แชท': 'hud/chat', 'สมุดชีวิต': 'hud/book', 'ตลาดกลาง': 'hud/coin', 'เฟอร์นิเจอร์': 'hud/wardrobe', 'แจ้งบั๊ก': 'hud/bug', 'ชวนเพื่อน': 'hud/invite', 'อัปเดต': 'hud/update', 'การเงิน': 'hud/money', 'เรื่องเล่า': 'hud/tales' };   // not on the sheet: the HUD icon set
@@ -212,9 +213,16 @@ const phNew = (l, m) => { try {
   if (m?.fn === 'tbTile') return !!document.getElementById(m.id)?.classList.contains('has');   // 🎁 event tiles (7 days, krathong…) already know when there is something to collect
 } catch { } return false; };
 let phAnchor;
-function phoneGrid() {
-  const short = innerHeight <= 500;
-  return { cols: short || innerWidth < 350 ? 3 : 4, rows: innerHeight < 365 ? 2 : 3 };
+function phoneGrid() {   // columns, rows and the height (px) one page of apps has
+  if (innerWidth > innerHeight && innerHeight <= 540) return { cols: 6, rows: 3, rowH: 72, avail: innerHeight * .94 - 86 };
+  const w = Math.min(320, innerWidth * .88, innerHeight * .94 * 562 / 1046);
+  return { cols: 4, rows: 4, rowH: w * .17 + 32, avail: w * 1046 / 562 * .952 - (innerHeight <= 640 ? 108 : 134) };
+}
+// 📂 small folders share a page while they fit, so the phone is 2–3 swipes instead of 5. secs: [name, n icons] in order → pages of section indexes
+function phonePack(secs, { cols, rowH, avail }, head = 26) {
+  const pages = []; let left = 0;
+  secs.forEach(([, n], i) => { const h = head + Math.ceil(n / cols) * rowH; if (!pages.length || h > left) { pages.push([]); left = avail; } pages.at(-1).push(i); left -= h; });
+  return pages;
 }
 window.addEventListener('resize', () => {
   const pages = document.querySelector('#panel:not(.hidden) .phPages');
@@ -273,7 +281,7 @@ function phonePanel(p) {
     // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
     const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order
     const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['การ์ดบริษัท', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;
-    const { cols, rows } = phoneGrid();
+    const grid = phoneGrid(), { cols, rows } = grid;
     const per = cols * rows, pgs = [], available = new Set(Object.keys(all).filter(n => !nbHide?.has(n)));
     const en = window.LT_LANG === 'en';
     // A custom order can cross category boundaries. Keep it intact on numbered pages.
@@ -285,24 +293,20 @@ function phonePanel(p) {
       const items = names.filter(n => available.delete(n));
       for (let i = 0; i < items.length; i += per) {
         const page = items.slice(i, i + per);
-        if (page.includes(phAnchor)) phPg = pgs.length;
-        pgs.push([en ? english : th, page.map(n => all[n]).join(''), page.length]);
+        pgs.push([en ? english : th, page.length, page.map(n => all[n]).join(''), page.includes(phAnchor)]);
       }
     }
-    phAnchor = null;
-    if (nbHide) {
-      if (!pgs.length || pgs.at(-1)[2] > per - cols) pgs.push([en ? 'More' : 'เพิ่มเติม', '']);
-      pgs.at(-1)[1] += `<div class="phUnlock">${B('🔓 แสดงแอปขั้นสูงทั้งหมด', { fn: 'nbShowAll' })}</div>`;
-    }
-    phPg = Math.min(phPg, pgs.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
-    const pages = pgs.map(([t, h], i) => `<div class="phPage"><div class="phSec">${t} · ${i + 1}/${pgs.length}</div><div class="phApps">${h}</div></div>`).join('');
-    const folderOptions = pgs.map(([name], i) => `<option value="page:${i}">${i+1} · ${esc(name)}</option>`).join('');
+    if (nbHide) pgs.push([en ? 'More' : 'เพิ่มเติม', cols, `<div class="phUnlock">${B('🔓 แสดงแอปขั้นสูงทั้งหมด', { fn: 'nbShowAll' })}</div>`]);
+    const packed = phonePack(pgs, grid), at = phAnchor ? packed.findIndex(ix => ix.some(i => pgs[i][3])) : -1; if (at >= 0) phPg = at; phAnchor = null;
+    phPg = Math.min(phPg, packed.length - 1); setTimeout(() => { document.querySelectorAll('.phApps').forEach(a => hamDragInit(a, 'lt_ph1')); const el = document.querySelector('.phPages'); if (el && phPg) el.scrollLeft = phPg * el.clientWidth; }, 0);
+    const pages = packed.map(ix => `<div class="phPage">${ix.map(i => `<div class="phSec">${pgs[i][0]}</div><div class="phApps">${pgs[i][2]}</div>`).join('')}</div>`).join('');
+    const folderOptions = packed.flatMap((ix, i) => ix.map(k => `<option value="page:${i}">${i + 1} · ${esc(pgs[k][0])}</option>`)).join('');
     const pinOptions = Object.keys(all).filter(n => !nbHide?.has(n)).map(n =>
       `<option value="pin:${esc(n)}">${favorites.includes(n) ? '★' : '☆'} ${esc(tr(phoneLabel(n)))}</option>`).join('');
     const title = en ? 'Folders & favorites' : 'หมวดและแอปโปรด';
     const choose = `<select class="phChoose" aria-label="${title}"><option value="">★</option><optgroup label="${title}">${folderOptions}</optgroup><optgroup label="${en ? 'Pin or unpin' : 'ปักหมุดหรือเอาออก'}">${pinOptions}</optgroup></select>`;
-    const dots = pgs.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
-    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small></div><div class="phTools"><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}">${choose}</div><div class="phPages" data-per="${per}" style="--ph-cols:${cols}">${pages}</div><div class="phDots">${dots}</div>${hint0}<button class="phBar" data-m='{"fn":"phClose"}' title="ปิด">× ${tr('ปิดมือถือ')}</button></div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
+    const dots = packed.map((g, i) => `<i class="${i === phPg ? 'on' : ''}"></i>`).join('');
+    return `<div class="phone"><div class="phScr home">${wallLayer()}${status}<div class="phClock sm"><b>${clock}</b><small>${dt ? dtTxt(dt) : ''}</small></div><div class="phTools"><input class="phSearch" type="search" placeholder="🔍 ค้นหาแอป" autocomplete="off" value="${esc(phQ)}">${choose}<button class="phX" data-m='{"fn":"phClose"}' title="ปิดมือถือ">✕</button></div><div class="phPages" data-per="${per}" style="--ph-cols:${cols}">${pages}</div><div class="phDots">${dots}</div>${hint0}</div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
   }
   let body = '';
   if (tab === 'contacts') {
@@ -333,8 +337,8 @@ function phonePanel(p) {
       const OUT = { housing: { x: 50, y: 4 }, park: { x: 54, y: 57.4 }, temple: { x: 59.7, y: 72.3 } }, here = OUT[area] || { x: me.x, y: me.y };
       const fee = d => { const t = OUT[d.id] || d; return Math.round(T.base + Math.hypot(here.x - t.x, here.y - t.y) * T.perTile + (area !== 'town' ? T.far : 0) + (OUT[d.id] ? T.far : 0)); };
       const rows = T.dest.filter(d => Math.hypot(me.x - d.x, me.y - d.y) >= 3).map(d => [d, fee(d)]).sort((x, y) => x[1] - y[1])
-        .map(([d, f]) => itemRowRaw(d.icon, esc(d.label), `ค่าโดยสาร <b style="color:var(--acc)">${money(f)}</b>`, B('🚕 ไป', { fn: 'taxiGo', dest: d.id }, 'good', inRoom || me.money < f))).join('');
-      body = `<div class="jobbox">🚕 <b>แท็กซี่ Lifetown</b> · โทร <b style="letter-spacing:1px">${T.phone.replace(/(\d{3})(\d{3})/, '$1-$2')}</b><div class="sub">${inRoom ? '🚪 ออกไปรอริมถนนข้างนอกก่อน แล้วค่อยเรียกรถ' : 'เลือกปลายทาง แท็กซี่จะมารับถึงที่แล้วพาไปส่งหน้าประตู · ยิ่งไกลยิ่งแพง'}</div></div><div class="list">${rows}</div>`;
+        .map(([d, f]) => `<button class="txT" data-m='${JSON.stringify({ fn: 'taxiGo', dest: d.id })}' data-q="${esc((d.label + ' ' + tr(d.label)).toLowerCase())}" ${inRoom || me.money < f ? 'disabled' : ''}><i>${d.icon}</i><b>${esc(window.LT_LANG === 'en' ? tr(d.label) : d.label.replace(' 24 ชม.', '').replace(' · สาขา', ' '))}</b><small>${money(f)}</small></button>`).join('');
+      body = `<input class="txQ" type="search" maxlength="20" placeholder="🔍 ค้นหาปลายทาง" autocomplete="off"><div class="sub">${inRoom ? '🚪 ออกไปรอริมถนนข้างนอกก่อน แล้วค่อยเรียกรถ' : `แตะที่ที่จะไป แท็กซี่มารับถึงที่ · โทร ${T.phone.replace(/(\d{3})(\d{3})/, '$1-$2')}`}</div><div class="txG">${rows}</div>`;
     }
   } else if (tab === 'call') {
     if (!call) body = '<div class="sub">ยังไม่มีสาย — โทรหาเพื่อนจากแท็บรายชื่อ (เพื่อนต้องออนไลน์)</div>';
@@ -379,6 +383,9 @@ function phonePanel(p) {
   else if (tab === 'music') body = `<div class="phWx"><div class="big">🎵</div><b>${(h => h >= 6 && h < 19 ? 'เพลงกลางวัน' : 'เพลงกลางคืน')(hourNow())}</b><small>เพลงเปลี่ยนเองตามเวลาในเกม</small></div><div class="grid2">${B(FX.opts.music ? '🎵 เพลง: เปิด' : '🔇 เพลง: ปิด', { fn: 'toggle', k: 'music' }, FX.opts.music ? 'primary' : '')}${B(FX.opts.sfx ? '🔊 เสียงเอฟเฟกต์: เปิด' : '🔇 เสียงเอฟเฟกต์: ปิด', { fn: 'toggle', k: 'sfx' }, FX.opts.sfx ? 'primary' : '')}</div>`;
   const sub = tab === 'contacts' || tab === 'call' ? `<div class="tabs ctcSeg">${B('📇 รายชื่อ', { fn: 'qtab', set: { tab: 'contacts' } }, tab === 'contacts' ? 'primary' : '')}${B(call ? '📞 กำลังคุย' : '📞 สาย', { fn: 'qtab', set: { tab: 'call' } }, tab === 'call' ? 'primary' : '')}</div>`
     : tab === 'food' || tab === 'rider' || tab === 'mkt' ? `<div class="tabs">${B('🍔 อาหาร', { fn: 'qtab', set: { tab: 'food' } }, tab === 'food' ? 'primary' : '')}${B('🏪 ของจากตลาด', { fn: 'qtab', set: { tab: 'mkt' } }, tab === 'mkt' ? 'primary' : '')}${job('rider') ? B('🛵 งานไรเดอร์', { fn: 'qtab', set: { tab: 'rider' } }, tab === 'rider' ? 'primary' : '') : ''}</div>` : '';
-  return `<div class="phone"><div class="phScr">${status}<div class="phHead"><button data-m='{"fn":"qtab","set":{"tab":"home"}}'>‹</button><b>${PH_TITLE[tab] || ''}</b></div><div class="phBody">${sub}${body}</div><button class="phBar" data-m='{"fn":"qtab","set":{"tab":"home"}}' title="หน้าหลัก"></button></div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
+  return `<div class="phone"><div class="phScr">${status}<div class="phHead"><button data-m='{"fn":"qtab","set":{"tab":"home"}}'>‹</button><b>${PH_TITLE[tab] || ''}</b><button class="phX" data-m='{"fn":"phClose"}' title="ปิดมือถือ">✕</button></div><div class="phBody">${sub}${body}</div></div><img class="phFrame" src="assets/phone/frame2.webp?v=1" alt=""></div>`;
 }
-
+document.addEventListener('input', e => {   // 🚕 taxi search
+  if (!e.target.classList?.contains('txQ')) return;
+  const t = e.target.value.trim().toLowerCase(); for (const b of e.target.parentNode.querySelectorAll('.txT')) b.hidden = !!t && !b.dataset.q.includes(t);
+});

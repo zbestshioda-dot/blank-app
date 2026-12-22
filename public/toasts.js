@@ -21,6 +21,7 @@ function deferPhoneNotice(key, show) {
   phoneNotices.set(key, show);
 }
 function toast(msg, icon = '✅', ok = true, urgent = false) {
+  const raw = String(msg); if (ok && icon === '🔩' && /^ได้/.test(raw)) return;   // a tool part dropped: its line on the left says it (gainfeed.js)
   msg = String(tr(msg)).replace(/\s*[·,]?\s*(?:มี)?(?:ความสุข|สุข|Joy|Happiness)\s*\+\s*\d+/g, '').replace(/\s*[·,]?\s*ความสุขเพิ่ม(?:ขึ้น)?/g, '');   // 😊 happiness is off: drop their bits from older messages
   toast.q = toast.q || []; toast.busyUntil = toast.busyUntil || 0;
   // never stack the same message: identical text within 8 s is dropped
@@ -36,19 +37,19 @@ function toast(msg, icon = '✅', ok = true, urgent = false) {
   }
   const DANGER = new RegExp(['หมาป่า', 'ซอมบี้', 'อันตราย', 'ระวัง', 'หนีให้รอด', 'ถูกปล้น', 'โดนจับ', 'werewolf', 'zombie', 'danger', 'careful', 'robbed', 'arrested'].join('|'), 'i');   // danger lines get the red trim
   const routine = ok && !urgent && !DANGER.test(msg);
+  gainSay(msg); if (routine && isGain(raw) && !stgBlocked()) return gainText(msg, icon);   // 🎁 something you got: the lines on the left. In a window: here, next to what you tapped
   const reward = icon === '📬' || msg.includes('🎁') || msg.includes('ปลดล็อกความสำเร็จ') || /achievement unlocked/i.test(msg);
   if (routine && (fishingBusy() || phoneOrigin || (reward && browsingPanel()))) {
     recentToasts.delete(key);
     return deferPhoneNotice(key, () => toast(msg, icon));
   }
   const box = $('#notices'), d = document.createElement('div'), life = Math.min(7000, 3200 + msg.length * 45);
-  placeNotices();
   toast.busyUntil = performance.now() + Math.min(life, 2400);
   d.className = 'notice' + (ok ? (DANGER.test(msg) ? ' warn' : '') : ' bad'); d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
   d.style.animationDuration = `.25s, ${life}ms`;
   if (routine) d.classList.add('routine');
   if (routine && reward) d.classList.add('queuedReward');
-  box.prepend(d); while (box.children.length > 2) box.lastChild.remove();
+  box.prepend(d); while (box.children.length > 2) box.lastChild.remove(); placeNotices();
   setTimeout(() => d.remove(), life);
 }
 const heads = [];
@@ -89,30 +90,31 @@ function siamsiPop(m) {   // fortune sticks: a shaking cylinder, then the stick 
 }
 // ⚙️ menus drawn like the settings page: rows inside soft cards, round pill buttons
 const SP_KINDS = new Set(['settings', 'god', 'ledger', 'achv', 'rewards', 'news', 'friends', 'journal', 'cal', 'rank', 'tpass', 'gems', 'keys', 'storylog', 'bills', 'homes', 'folks', 'proj', 'paper', 'fishrecs', 'ms']);
-function popup(html, buttons, ms = 20000) {
-  const d = document.createElement('div'); d.className = 'req';
+function popup(html, buttons, ms = 20000, wait = false) {   // wait: someone else asks (joins the line); 'soft' = only news from the game: stays under an open window and its time waits too; without it: the question you just opened, shown first
+  const d = document.createElement('div'); d.className = 'req' + (wait === true && buttons.length < 3 ? ' ask' : '');
   d.innerHTML = `<div>${html}</div><div class="btns"></div>`;
   for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => { fn(); d.remove(); }; d.querySelector('.btns').appendChild(b); }
   const x = document.createElement('button'); x.className = 'reqX'; x.textContent = '✕'; x.onclick = () => d.remove(); d.appendChild(x);   // ✕ close without answering
-  (panel ? $('#reqTop') : $('#reqs')).appendChild(d); setTimeout(() => d.remove(), ms);   // over an open panel it goes on top (it was hidden behind it)
+  const box = wait !== 'soft' && (panel || mapOpen()) ? $('#reqTop') : $('#reqs'); if (wait) box.appendChild(d); else box.prepend(d);
+  if (wait === 'soft') { d.classList.add('soft'); const t = setInterval(() => { if (!stgBlocked()) ms -= 500; if (ms <= 0 || !d.isConnected) { clearInterval(t); d.remove(); } }, 500); } else setTimeout(() => d.remove(), ms);   // over an open panel / map it goes on top (it was hidden behind it); one card shows at a time (popstage.js)
   return d;
 }
 function showReq(r) {
   const what = r.kind === 'hop' ? 'ขอซ้อนท้าย / ขึ้นรถของคุณ 🛵🚗' : r.kind === 'trade' ? 'ขอแลกเปลี่ยนของกับคุณ 🤝' : r.kind === 'phone' ? 'ขอเบอร์โทรของคุณ 📱 (ตกลง = แลกเบอร์กัน)' : r.kind === 'docfee' ? `ขอรักษาคุณที่เตียงโรงพยาบาล 🩺 ค่ารักษา <b>${money(r.fee)}</b> ต่อการรักษา 1 ครั้ง (จ่ายตอนรักษาสำเร็จ)` : `เสนอปฐมพยาบาลให้คุณ 💉 ค่ารักษา <b>${money(r.fee)}</b>`;
-  popup(`<b>${esc(r.from.name)}</b> ${CAREER_ICON(r.from.c)} ${what}`, [['ตกลง', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ปฏิเสธ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]]);
+  popup(`<b>${esc(r.from.name)}</b> ${CAREER_ICON(r.from.c)} ${what}`, [['ตกลง', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ปฏิเสธ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]], 20000, true);
   FX.play('ding');
 }
 function showRing(r) {
-  popup(`📞 สายเรียกเข้าจาก <b>${esc(r.name)}</b> <small>(${r.phone}${r.known ? '' : ' · ไม่อยู่ในรายชื่อ'})</small>`, [['📞 รับสาย', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ไม่รับ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]], 25000);
+  popup(`📞 สายเรียกเข้าจาก <b>${esc(r.name)}</b> <small>(${r.phone}${r.known ? '' : ' · ไม่อยู่ในรายชื่อ'})</small>`, [['📞 รับสาย', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ไม่รับ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]], 25000, true);
   FX.play('ding'); setTimeout(() => FX.play('ding'), 600); if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
 }
-function paintCallChip() { const c = $('#callChip'); if (call) { c.classList.remove('hidden'); c.classList.toggle('unread', !!call.unread); c.textContent = call.unread ? `📞 ${call.with} · 💬 ${call.unread} ใหม่` : `📞 คุยกับ ${call.with}`; } else c.classList.add('hidden'); }
+function paintCallChip() { const c = $('#callChip'); if (call) { if (c.classList.contains('hidden')) c._put = 0; c.classList.remove('hidden'); c.classList.toggle('unread', !!call.unread); c.textContent = call.unread ? `📞 ${call.with} · 💬 ${call.unread} ใหม่` : `📞 คุยกับ ${call.with}`; } else c.classList.add('hidden');  if (call && !c._put) chipSync(); }
 function paintDogChip() {
   const c = $('#dogChip'), q = me?.dogq;
   if (!q) return c.classList.add('hidden');
   const left = Math.max(0, Math.ceil((q.until - Date.now() - clockOff) / 1000));
   const tm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  c.classList.remove('hidden'); c.classList.toggle('late', left < 30); c.innerHTML = `${esc(q.kind === 'thief' ? `🚨 จับโจร ${q.name} · ${tm}` : `🐕 ตามหา น้อง${q.name} · ${tm}`)}<span class="chipX" data-x="dog">✕</span>`;
+  if (c.classList.contains('hidden')) c._put = 0; c.classList.remove('hidden'); c.classList.toggle('late', left < 30); c.innerHTML = `${esc(q.kind === 'thief' ? `🚨 จับโจร ${q.name} · ${tm}` : `🐕 ตามหา น้อง${q.name} · ${tm}`)}<span class="chipX" data-x="dog">✕</span>`;
   document.querySelectorAll('.dogcd').forEach(el => { el.textContent = tm; });
 }
 setInterval(paintDogChip, 500);

@@ -11,16 +11,17 @@ function onMeDiff(a, b) {
   const x = s.x, y = s.y;
   const dm = b.monInf && b.money > a.money ? 0 : b.money - a.money;
   if (a.energy >= 10 && b.energy < 10 && !b.down) toast('พลังงานใกล้หมดแล้ว! ไปเล่นเครื่องเล่นที่ 🎡 สวนสนุก หรือกลับไปนอนที่ 🛏️ เตียงในบ้าน (นั่งพักฟื้นได้ช้าๆ ถึงครึ่งหลอด)', '😴', false);   // the admin's unlimited wallet refilling is not income
-  if (dm) { const sp = document.createElement('span'); sp.className = 'mfloat'; sp.style.color = dm > 0 ? '#ffd34d' : '#ff8a7a'; sp.textContent = (dm > 0 ? '+' : '−') + money(Math.abs(dm)); $('#card').appendChild(sp); setTimeout(() => sp.remove(), 1600); }
-  if (dm > 0) { FX.play('coin', dm >= 1000); FX.float(x, y, '+' + money(dm), '#ffd34d', dm >= 1000 ? .55 : .42); if (dm >= 300) FX.burst(x, y, '#ffd34d', Math.min(24, 6 + Math.floor(dm / 200))); FX.sparkle(x, y - .5, '#fff1a8', dm >= 1000 ? 14 : dm >= 200 ? 8 : 4); if (dm >= 3000) flashScreen('255,226,140', .22); }
+  if (dm < 0) { const sp = document.createElement('span'); sp.className = 'mfloat'; sp.style.color = '#ff8a7a'; sp.textContent = '−' + money(-dm); $('#card').appendChild(sp); setTimeout(() => sp.remove(), 1600); }
+  if (dm > 0) { FX.play('coin', dm >= 1000); gain('lc', '🪙', tr('ได้เงิน'), dm, ' LC'); if (dm >= 300) FX.burst(x, y, '#ffd34d', Math.min(24, 6 + Math.floor(dm / 200))); FX.sparkle(x, y - .5, '#fff1a8', dm >= 1000 ? 14 : dm >= 200 ? 8 : 4); if (dm >= 3000) flashScreen('255,226,140', .22); }
   else if (dm < 0) { FX.play('spend'); FX.float(x + .4, y, '−' + money(-dm), '#ff8a7a', .34); }
-  const gained = [];
-  for (const [k, q] of Object.entries(b.inv)) { const d = q - (a.inv[k] || 0); if (d > 0) gained.push(`+${d}${G.items[k].icon}`); }
-  if (gained.length) { FX.play('pop'); FX.float(x - .3, y - .4, gained.join(' '), '#ffffff', .5); FX.burst(x, y, '#ffffff', 6); FX.sparkle(x, y - .4, '#ffffff', 5); }
+  const dg = b.gemInf ? 0 : (b.gems || 0) - (a.gems || 0), buy = dm < 0 || dg < 0; if (dg > 0) gain('gem', '💎', tr('ได้เพชร'), dg);   // 🎁 what you got goes to the lines on the left (gainfeed.js)
+  let got = 0;
+  if (a.inv !== b.inv) for (const [k, q] of Object.entries(b.inv)) { const d = q - (a.inv[k] || 0); if (d > 0 && G.items[k]) { got++; if (!buy) gain('i_' + k, itemIco(k, 22, 22), tr('ได้รับ') + ' ' + tr(G.items[k].name), d, 'x', itemGrade(k)); } }   // bought: the shop's own notice says it
+  if (got) { FX.play('pop'); FX.burst(x, y, '#ffffff', 6); FX.sparkle(x, y - .4, '#ffffff', 5); }
   if (b.career === a.career && b.lv > a.lv) { FX.play('levelup'); FX.ring(x, y, '#ffd34d', 900, 1.6); FX.float(x, y - .6, `LEVEL UP! Lv.${b.lv}`, '#ffd34d', .55); kBanner('LEVEL UP!', `Lv.${b.lv}`, 'gold'); FX.burst(x, y, '#ffd34d', 20); FX.column(x, y); FX.sparkle(x, y - .6, '#ffffff', 18, 1.4); flashScreen('255,235,170', .3); }
   if (a.energy < (b.eCap || 100) - .5 && b.energy >= (b.eCap || 100)) toast('พลังงานเต็มแล้ว!', '⚡');
-  if (b.energy - a.energy >= 8) FX.float(x + .5, y + .2, `+${Math.round(b.energy - a.energy)}⚡`, '#f2c94c', .34);
-  if (b.health - a.health >= 8) { FX.float(x - .5, y + .2, `+${Math.round(b.health - a.health)}❤️`, '#ff8a8a', .34); FX.ring(x, y, '#8fe3a6', 700, 1); }
+  if (b.energy - a.energy >= 8) gain('en', '⚡', tr('พลังงาน'), Math.round(b.energy - a.energy));
+  if (b.health - a.health >= 8) { gain('hp', '❤️', tr('สุขภาพ'), Math.round(b.health - a.health)); FX.ring(x, y, '#8fe3a6', 700, 1); }
   if (!a.cast && b.cast) { bobber = findWater(s.x, s.y, FA_DIRS[s.view]) || findWater(s.x, s.y); castT = performance.now(); FX.play('cast'); if (bobber) setTimeout(() => { FX.play('plop'); FX.ring(bobber.x, bobber.y, '#fff', 800, 1); }, 300); }
   if (!b.cast) { bobber = null; FG = null; reelHold = false; if (a.cast) holdAfterTp = false; }
   if (!a.down && b.down) { FX.play('fail'); closePanel(); }

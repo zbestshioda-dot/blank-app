@@ -141,7 +141,7 @@ function handle(m) {
       if (parts.length) {
         const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
         const btns = [['รับทราบ', 'primary', () => { }]];
-        popup(`🌅 <b>${esc(eerWelcome(m.offMin))}</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000);
+        popup(`🌅 <b>${esc(eerWelcome(m.offMin))}</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000, 'soft');
       }
       break;
     }
@@ -223,7 +223,7 @@ function handle(m) {
     case 'sleepfx': sleepFade(); break;
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
-    case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000); FX.play('giggle'); break;
+    case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'cu': case 'curole': case 'cureveal': cuMsg(m); break;
@@ -344,11 +344,10 @@ function handle(m) {
     case 'daily': if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
     case 'quest': {
       const s = P.get(myId);
-      if ((m.kind === 'done' || m.kind === 'wdone') && QUEST_GIVER[m.type]) questPop(m.type, m.text, QUEST_GIVER[m.type].thx, m.reward);
-      if (m.kind === 'done' || m.kind === 'wdone') kBanner('เควสต์สำเร็จ!', m.text, 'gold');
-      if (m.kind === 'wdone') { toast(`เควสต์รายสัปดาห์สำเร็จ: ${m.text} · รางวัล ${money(m.reward)}`, '🗓️'); FX.play('levelup'); break; }
+      if ((m.kind === 'done' || m.kind === 'wdone') && !(QUEST_GIVER[m.type] && questPop(m.type, m.text, QUEST_GIVER[m.type].thx, m.reward))) kBanner('เควสต์สำเร็จ!', `${m.text} · +${money(m.reward)}`, 'gold');
+      if (m.kind === 'wdone') { FX.play('levelup'); break; }
       if (m.kind === 'wall') { toast(`ทำเควสต์รายสัปดาห์ครบทั้งหมด! โบนัส ${money(m.reward)} 🎉`, '🗓️'); FX.play('chime'); if (s) FX.burst(s.x, s.y, '#7fd3ff', 30); break; }
-      if (m.kind === 'done') { toast(`เควสต์สำเร็จ: ${m.text} · รางวัล ${money(m.reward)}`, '📜'); FX.play('levelup'); if (s) { FX.ring(s.x, s.y, '#ffd34d', 900, 1.4); FX.float(s.x, s.y - .7, 'เควสต์สำเร็จ!', '#ffd34d', .5); } }
+      if (m.kind === 'done') { FX.play('levelup'); if (s) { FX.ring(s.x, s.y, '#ffd34d', 900, 1.4); FX.float(s.x, s.y - .7, 'เควสต์สำเร็จ!', '#ffd34d', .5); } }
       else { toast(`ทำเควสต์ครบทั้ง 3 ข้อ! โบนัส ${money(m.reward)} · ติดต่อกัน ${m.streak} วัน 🔥`, '🏆'); setTimeout(() => FX.play('chime'), 500); if (s) { FX.burst(s.x, s.y, '#ffd34d', 30); FX.ring(s.x, s.y, '#ffffff', 1100, 2.2); } }
       break;
     }

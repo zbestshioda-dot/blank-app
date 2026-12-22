@@ -4,7 +4,29 @@
 // full-screen map of one outdoor area: a clean, simplified drawing with numbered markers
 // and a legend underneath. Tap a marker or a legend row to get the yellow guide arrow.
 const MAP_COL = { '=': '#5d636d', ',': '#c9c5b5', c: '#c4b494', w: '#5fb4e6', p: '#b48a5c', s: '#ecdcab', f: '#8a6040', B: '#9a8a7a', T: '#6fae5c', '.': '#8cc56f', o: '#8cc56f', m: '#a7d07a', k: '#e0b083', ' ': '#07090c' };
-let mapZoom = 1, mapCur = null, mapMode = 'places', mapCat = 'all';
+let mapZoom = 1, mapCur = null, mapMode = 'places', mapCat = 'fav';
+// ⭐ the first tab is short (no scrolling): your home + workplace, today's quest places, where you went last, then the everyday places
+const MAP_DAILY = ['cstore', 'market', 'bank', 'hospital', 'restaurant', 'fishclub', 'toolshop', 'craft'];
+const mapRecent = () => { try { const v = JSON.parse(localStorage.getItem('lt_mrec') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const mapWent = k => { try { localStorage.setItem('lt_mrec', JSON.stringify([k, ...mapRecent().filter(x => x !== k)].slice(0, 4))); } catch { } };
+// branches of one shop, bus stops, bike stands = one card that goes to the nearest one (the pins on the picture stay)
+function mapGroup(places, x, y) {
+  const by = new Map();
+  for (const pl of places) {
+    const name = pl.kind === 'home' || pl.kind === 'gate' || pl.hl ? pl.key : pl.label.split(/ · | สาขา/)[0], g = by.get(name), d = Math.hypot(pl.x - x, pl.y - y);
+    if (!g) by.set(name, { ...pl, n2: 1, d, keys: [pl.key], all: pl.label, name: pl.kind === 'home' || pl.kind === 'gate' ? pl.label : pl.label.split(' · ')[0].split(' สาขา')[0] });
+    else { g.n2++; g.keys.push(pl.key); g.all += ' ' + pl.label; if (d < g.d) Object.assign(g, { key: pl.key, sub: pl.sub, x: pl.x, y: pl.y, d }); }
+  }
+  return [...by.values()];
+}
+function mapFav(cards, mine, quests, recent, max = 12) {   // cards in order of use, no repeats
+  const out = [], add = (k, tag) => { const c = cards.find(c => c.keys.includes(k) || c.keys.includes('door_' + k)); if (c && !out.some(o => o.key === c.key)) out.push({ ...c, tag }); };
+  for (const c of cards) if (c.hl) add(c.key, 'ของฉัน');
+  for (const k of mine) add(k, 'งานของฉัน'); for (const k of quests) add(k, 'เควสต์'); for (const k of recent) add(k, 'เพิ่งไป');
+  for (const k of MAP_DAILY) add(k, '');
+  for (const c of [...cards].filter(c => c.kind !== 'home').sort((a, b) => a.d - b.d)) { if (out.length >= max) break; add(c.key, ''); }
+  return out.slice(0, max);
+}
 // 🗂️ place groups for the category tabs (building ids); homes, gates and spots count as services
 const MAP_JOB = /^(office|police|hospital|kitchen|rider|school)$/, MAP_SVC = /^(bank|inn|mayorhome|gym1|casino|fortune|condo|arcade|warehouse|clawbooth)$/;
 function zoomMap(z, cx, cy) {
@@ -30,19 +52,18 @@ $('#mapScroll').addEventListener('wheel', e => { e.preventDefault(); const r = $
   box.addEventListener('click', e => { if (drag?.moved) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 function openMap(mapId, keepScroll) {
-  const m = P.get(myId);
+  const m = P.get(myId); if (!m) return;
   mapId = mapId || mapOf(areaOf(m.x, m.y)?.id); if (AREA[mapId]?.yard) mapId = 'housing';   // home yards are private: the big map shows the estate instead
   if (mapId !== mapCur && !keepScroll) mapZoom = Math.min(mapZoom, 5);
   mapCur = mapId;
   const A = AREA[mapId];
   $('#mapView').classList.remove('hidden');
   $('#mapTabs').innerHTML = G.areas.filter(a => a.id === mapId).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
-  $('#mapTitle').textContent = `แผนที่${A.name || ''}`;
+  $('#mapTitle').textContent = A.name || 'แผนที่';
   $('#mapTabs').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { mapZoom = 1; openMap(b.dataset.map); });
-  // the legend sits beside the map on wide screens and in landscape, under it on portrait phones
-  const c = $('#bigMap'), W = A.w, H = A.h, land = innerWidth > innerHeight, wide = innerWidth > 820 || land;
-  const legendW = innerWidth > 1100 ? 300 : land && innerWidth <= 1100 ? 230 : 300;
-  const k = Math.max(2, Math.min((Math.min(innerWidth, 1180) - (wide ? legendW : 30)) / W, (innerHeight - (wide ? (land && innerHeight < 600 ? 100 : 140) : 330)) / H)) * mapZoom;
+  // the map fills its own box (CSS decides: beside the list when the screen is wide, above it on a portrait phone); it covers the box, drag to look around
+  const c = $('#bigMap'), W = A.w, H = A.h, box = $('#mapScroll'), bw = Math.max(120, box.clientWidth), bh = Math.max(120, box.clientHeight);
+  const fitK = Math.min(bw / W, bh / H), k = Math.max(2, Math.min(Math.max(bw / W, bh / H), fitK * 1.6)) * mapZoom;
   $('#mapZoomLbl').textContent = `${Math.round(mapZoom * 100)}%`;
   const dpr = Math.min(2, devicePixelRatio || 1);
   c.width = W * k * dpr; c.height = H * k * dpr; c.style.width = W * k + 'px'; c.style.height = H * k + 'px';
@@ -85,7 +106,7 @@ function openMap(mapId, keepScroll) {
     if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft|transit)$/.test(s.type)) continue;
     if (s.type === 'lot' && !(me.garden?.lot === s.lot) && !(!wd?.lots?.[s.lot] && job('farmer'))) continue;
     const [x, y] = L(s.x, s.y);
-    places.push({ key: s.id, icon: s.icon, label: s.type === 'lot' ? (me.garden?.lot === s.lot ? 'สวนของฉัน' : `สวนว่าง #${s.lot + 1}`) : s.label, sub: s.renov ? '🚧 ปิดปรับปรุงชั่วคราว' : s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, hl: me.garden?.lot === s.lot, kind: s.type === 'gate' ? 'gate' : 'spot' });
+    places.push({ key: s.id, icon: s.icon, label: s.type === 'lot' ? (me.garden?.lot === s.lot ? 'สวนของฉัน' : `สวนว่าง #${s.lot + 1}`) : s.label, sub: s.renov ? '🚧 ปิดปรับปรุงชั่วคราว' : s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, hl: s.type === 'lot' && me.garden?.lot === s.lot, kind: s.type === 'gate' ? 'gate' : 'spot' });
   }
   if (mapId === 'temple') { const s = STN('haunt'); if (s) { const [x, y] = L(s.x, s.y); places.push({ key: 'haunt', icon: '🏚️', label: 'บ้านผีสิง', sub: 'เล่นกับเพื่อน 2–3 คน · หาของทำพิธีแล้วหนีออกมา', x, y, kind: 'spot' }); } }
   if (mapId === 'town') { const [x, y] = L(50, 32); places.push({ key: 'seatbSW', icon: '⛲', label: 'จัตุรัสกลางเมือง', sub: 'นั่งเล่น พูดคุย', x, y, kind: 'spot' }); }
@@ -100,7 +121,9 @@ function openMap(mapId, keepScroll) {
   const staffPl = [];
   mapMode = mapCat === 'npc' ? 'npc' : 'places';
   for (const pl of places) pl.cat = pl.cat || 'svc';
-  if (mapCat !== 'all' && mapCat !== 'npc') { const keep = places.filter(pl => pl.cat === mapCat); places.length = 0; places.push(...keep); }
+  const [mx, my] = (q => L(q.x, q.y))(outPos(m.x, m.y)), cards = mapGroup(places, mx, my);
+  const qk = (me.quests?.list || []).filter(q => !q.done).map(q => questTgt(q.type)).filter(Boolean), favs = mapFav(cards, [workTarget(me.career)].filter(Boolean), qk, mapRecent());
+  if (mapCat !== 'fav' && mapCat !== 'npc') { const keep = places.filter(pl => pl.cat === mapCat); places.length = 0; places.push(...keep); }
   if (mapMode === 'npc' || mapMode === 'all') {
     for (const p of P.values()) {
       if (!p.npc || !p.name) continue;
@@ -110,9 +133,10 @@ function openMap(mapId, keepScroll) {
     }
   }
   // place markers: the place's own symbol on a light badge (no numbered black dots); job staff are person pins with their career's symbol
-  const r = clamp(k * .95, TOUCH_UI ? 10.5 : 8, 14);   // phones: bigger pins, easier to tap
-  (mapMode === 'npc' ? [] : places).forEach(pl => {
-    pl.n = pl.icon;
+  const r = clamp(k * .95, TOUCH_UI ? 10.5 : 8, 14), r0 = r;   // phones: bigger pins, easier to tap
+  const favK = new Set(favs.flatMap(f => f.keys)), dim = mapCat === 'fav';
+  (mapMode === 'npc' ? [] : dim ? [...places].sort((a, b) => favK.has(a.key) - favK.has(b.key)) : places).forEach(pl => {   // ⭐ tab: the listed places stand out, the rest are smaller
+    pl.n = pl.icon; const r = dim && !favK.has(pl.key) ? r0 * .72 : r0;
     dot(pl.x, pl.y, r + 2, pl.hl ? '#ffc94d' : pl.kind === 'gate' ? '#2f7fd1' : pl.kind === 'home' ? '#c0623e' : pl.kind === 'spot' ? '#2e8a57' : 'rgba(255,255,255,.55)');
     dot(pl.x, pl.y, r, 'rgba(255,255,255,.92)');
     g.font = `${Math.round(r * 1.25)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -142,18 +166,20 @@ function openMap(mapId, keepScroll) {
   if (guide) { const hop = guide.player ? null : guide; if (hop && mapOf(hop.area) === mapId) { const q = AREA[hop.area]?.kind === 'room' ? AREA[hop.area].outside : hop, [x, y] = L(q.x, q.y); g.strokeStyle = '#ffc94d'; g.lineWidth = 3; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r * 1.9, 0, 7); g.stroke(); g.setLineDash([]); } }
   // legend
   const here = roomOf(m.x, m.y);
-  const row = pl => `<button data-key="${esc(pl.key)}" data-q="${esc((pl.label + ' ' + (pl.sub || '')).toLowerCase())}" class="mCard ${pl.hl ? 'hl' : ''}"><i class="k-${pl.kind}">${pl.n}</i><span><b>${esc(pl.label)}</b>${pl.sub ? `<small class="${/^🟢/.test(pl.sub) ? 'on' : /^🔴/.test(pl.sub) ? 'off' : ''}">${esc(pl.sub.replace(/^[🟢🔴]\s*/u, ''))}</small>` : ''}</span><em>👣</em></button>`;
-  $('#mapCats').innerHTML = [['all', 'ทั้งหมด'], ['shop', 'ร้านค้า'], ['job', 'อาชีพ'], ['svc', 'บริการ'], ['npc', 'NPC']].map(([k, lb]) => `<button type="button" data-mc="${k}" class="${mapCat === k ? 'primary' : ''}">${lb}</button>`).join('');
-  $('#mapCats').querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { mapCat = b.dataset.mc; openMap(mapId, true); });
-  const visPl = mapMode === 'npc' ? staffPl : places;
-  $('#mapLegend').innerHTML = `<div class="lgHead"><b>เลือกสถานที่</b><span>แตะเพื่อวิ่งไปอัตโนมัติ</span></div><div class="lgSub">⭕ คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'} · 🟢 ออนไลน์ที่นี่ ${onHere} คน</div>`
-    + `${visPl.map(row).join('') || '<div class="sub">ไม่มีจุดในหมวดนี้</div>'}<div class="sub mNone" hidden>ไม่เจอสถานที่นี้</div>`;
-  const q = $('#mapQ'), doQ = () => { const t = q.value.trim().toLowerCase(); let n = 0; $('#mapLegend').querySelectorAll('.mCard').forEach(b => { const on = !t || b.dataset.q.includes(t); b.hidden = !on; n += on; }); $('#mapLegend .mNone').hidden = n > 0 || !visPl.length; };
+  const row = pl => `<button data-key="${esc(pl.key)}" class="mCard ${pl.hl ? 'hl' : ''}${/^🔴/.test(pl.sub) ? ' shut' : ''}" title="${esc(pl.label)}"><i class="k-${pl.kind}">${pl.icon || pl.n}</i><b>${esc(pl.name || pl.label)}</b>${pl.tag || pl.n2 > 1 || /^🔴/.test(pl.sub) ? `<small>${/^🔴/.test(pl.sub) ? 'ปิดอยู่' : esc(pl.tag || `ใกล้สุดจาก ${pl.n2}`)}</small>` : ''}</button>`;
+  $('#mapCats').innerHTML = [['fav', 'แนะนำ'], ['shop', 'ร้านค้า'], ['job', 'งาน'], ['svc', 'บริการ'], ['npc', 'ผู้คน']].map(([k, lb]) => `<button type="button" data-mc="${k}" class="${mapCat === k ? 'primary' : ''}">${lb}</button>`).join('');
+  $('#mapCats').querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { mapCat = b.dataset.mc; $('#mapQ').value = ''; openMap(mapId, true); $('#mapLegend').scrollTop = 0; });
+  const visPl = mapMode === 'npc' ? staffPl : places, shown = mapMode === 'npc' ? staffPl : mapCat === 'fav' ? favs : cards.filter(c => c.cat === mapCat);
+  const goMapKey = k => { closeMap(); if (k.startsWith('_npc_')) setGuide({ player: +k.slice(5) }, false, true); else { mapWent(k); setGuide(k, false, true); } };
+  // typing searches every place on this map (all tabs), so nobody has to guess the tab; the map steps aside to show the answers
+  const q = $('#mapQ'), doQ = () => { const t = q.value.trim().toLowerCase(), L2 = t ? [...cards, ...(mapMode === 'npc' ? staffPl : [])].filter(p => `${p.all || p.label} ${tr(p.name || p.label)} ${p.sub || ''}`.toLowerCase().includes(t)) : shown;
+    $('#mapView').classList.toggle('mq', !!t);
+    $('#mapLegend').innerHTML = `<div class="lgSub">${t ? `เจอ ${L2.length} ที่` : `แตะเพื่อเดินไป · คุณอยู่${here ? `ใน${esc(here.label)}` : 'ที่วงสีส้ม'}`} · ออนไลน์ที่นี่ ${onHere} คน</div>${L2.map(row).join('') || `<div class="sub">${t ? 'ไม่เจอสถานที่นี้' : 'ไม่มีจุดในหมวดนี้'}</div>`}`;
+    $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => goMapKey(b.dataset.key)); };
   q.oninput = doQ; if (!keepScroll) q.value = ''; doQ();
   places.length = 0; places.push(...visPl);
-  const goMapKey = k => { closeMap(); if (k.startsWith('_npc_')) setGuide({ player: +k.slice(5) }, false, true); else setGuide(k, false, true); };
-  $('#mapLegend').querySelectorAll('[data-key]').forEach(b => b.onclick = () => goMapKey(b.dataset.key));
-  if (!keepScroll && mapZoom > 1) { const q = outPos(m.x, m.y), [x, y] = L(q.x, q.y), box = $('#mapScroll'); box.scrollLeft = x - box.clientWidth / 2; box.scrollTop = y - box.clientHeight / 2; }
+  if (!keepScroll) {   // open on yourself
+    const q = outPos(m.x, m.y), [x, y] = L(q.x, q.y), box = $('#mapScroll'); $('#mapLegend').scrollTop = 0; box.scrollLeft = x - box.clientWidth / 2; box.scrollTop = y - box.clientHeight / 2; }
   c.onclick = e => {
     const rc = c.getBoundingClientRect(), x = (e.clientX - rc.left) * W * k / (rc.width || 1), y = (e.clientY - rc.top) * H * k / (rc.height || 1);   // CSS may shrink the canvas
     if (me.admin && me.god?.warp) { closeMap(); send({ t: 'god', op: 'warpto', x: +(A.x + x / k).toFixed(2), y: +(A.y + y / k).toFixed(2) }); return; }   // god mode: warp
@@ -166,4 +192,5 @@ function openMap(mapId, keepScroll) {
   };
 }
 function closeMap() { $('#mapView').classList.add('hidden'); }
+addEventListener('uifit', () => { if (me && mapCur && !$('#mapView').classList.contains('hidden') && document.activeElement?.id !== 'mapQ') openMap(mapCur); });   // turned the phone: lay the map out again (not while typing: the keyboard also resizes)
 
