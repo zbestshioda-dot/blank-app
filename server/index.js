@@ -46,6 +46,7 @@ const AVPICK = require('./avpick');   // 🙂 profile character picker (server/a
 const VIP = require('./vip');   // 👑 VIP tiers from total paid, renewal reminder + bonus   // ↩️ admin refunds: outfit / pet / vehicle bought by mistake
 const GACHA = require('./gacha');   // 🎱 gacha machine: prizes, chances, the sure one, ⭐
 const FEST = require('./fest');   // 🎉 festivals: the calendar, New Year's midnight
+const FXP = require('./fxplace');   // ✨ one effect in one place: the player's pick
 const FLY = require('./fly');   // 🔥 admin flying
 const POOL = require('./pool');   // 🏊 the park pool: who may be where
 const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
@@ -2794,7 +2795,7 @@ function mayorRoll() {
   if (elect.cy) {                                   // the last election just ended
     const old = mayor, win = MY.pickWinner(elect.c, voteCount(), old);
     if (win) {
-      const o = accounts.get(win.l);
+      const o = accounts.get(win.l); if (o) { FXP.fresh(o); o.sd = true; }
       mayor = { l: win.l, n: o?.name || win.n, pol: '', terms: old && old.l === win.l ? (old.terms || 1) + 1 : 1, at: now(), ann: '', annD: '', salD: '', mod: 1, ml: [] };
       for (const l of [old?.l, win.l]) { const x = l && accounts.get(l); if (x) MPERK.syncLimo(x, mayorPerk(x), D.VEHICLES); if (x?.ws) markMe(x); }   // helper rights and the 🏛️ limousine move with the seat
       feed(`🏛️ ผลเลือกตั้ง: ${mayor.n} ได้เป็นนายกเมืองคนใหม่ ด้วย ${win.vt} คะแนนเสียง!`);
@@ -3210,7 +3211,7 @@ function worth(a) {
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -4966,7 +4967,7 @@ function act(a, m) {
       const nm = (v || a.gender) === 'f' && it.nf ? it.nf : it.name;
       if (it.gems) { if (!godInf(a) && (a.gems || 0) < it.gems) return toast(a, `เพชรไม่พอ ต้องใช้ 💎${it.gems}`, '💎', false); if (!godInf(a)) a.gems -= it.gems; }
       else if (!pay(a, it.price)) return;
-      a.outfits = [...(a.outfits || []), m.id]; a.outfit = m.id; a.ofg = v || a.gender; joy(a, 15); markMe(a); sendRoster();
+      a.outfits = [...(a.outfits || []), m.id]; a.outfit = m.id; a.ofg = v || a.gender; FXP.fresh(a); joy(a, 15); markMe(a); sendRoster();
       if (it.price >= 250000 || it.gems) feed(`👗 ${a.name} ถอย${nm}มาใส่ ${it.gems ? `💎${it.gems}` : `ราคา ${money(it.price)}`}!`);
       return toast(a, `ซื้อ${nm}แล้ว ใส่ให้เลย! (ถอด/ใส่ได้ที่ ⚙️ ตั้งค่า หรือที่ร้านนี้)`, '👗');
     }
@@ -7511,7 +7512,7 @@ function outfitOf(a) {
 function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || []).includes(f.id) || f.locked && isAdmin(a)) ? f.id : -1; }
 function pubInfo(a) {
   return { id: a.id, name: a.name, av: a.avatar, c: a.career, lv: lvl(a), dz: (a.dz || []).map(() => '🤒'),   // which disease it is: only the patient knows (a doctor reads the symptoms)
-    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: mayorPerk(a) ? 1 : 0, pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
+    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: mayorPerk(a) ? 1 : 0, fx: FXP.pub(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
     of: outfitOf(a), og: a.outfit && outfitOf(a) === a.outfit && a.ofg && a.ofg !== a.gender ? a.ofg : '', utR: (q => q && q.stage === 'ready' && a.ut.night?.s[q.si] ? [utC().x + a.ut.night.s[q.si].x, utC().y + a.ut.night.s[q.si].y] : 0)(a.ut?.q), pp: Math.min(3, GR.best(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', fl: FLY.flying(a, isAdmin) ? 1 : 0, wg: FLY.winged(a, isAdmin) ? 1 : 0, veh: a.ride || '', vc: VP.hueOf(a), ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, vl: VIP.lvOf(a.paidThb), vg: VIP.glowOn(a, now()) ? 1 : 0, fc: castPub(a), ...HOLD.rosterHold(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
 }
 // others see you fishing: 1 waiting, 2 a bite, 3 fighting a fish
@@ -7584,7 +7585,7 @@ function meView(a) {
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), sh: a.sh?.cur ? { ...SHD.view(a.sh.cur, a.sh.until), letter: SHD.letter(a.sh.cur) } : null, shNext: a.sh?.next || 0, shN: a.sh?.n || 0, detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
-    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), passport: Passport.view(a, now()), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], lifeGoal: a.lifeGoal || '', achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, wgs: a.wgs || [], wgo: a.wgo || '', stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
+    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), passport: Passport.view(a, now()), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], lifeGoal: a.lifeGoal || '', achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, wgs: a.wgs || [], wgo: a.wgo || '', fxp: FXP.pub(a), ofx: outfitOf(a), stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
   };
 }
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
@@ -8573,13 +8574,14 @@ function onMessage0(ws, raw) {
     case 'stall': return stallOp(a, m);
     case 'gacha': return gachaOp(a, m);
     case 'wings': if (!(a.wgs || []).includes(m.id) || !cd(a, 'aura', 400, true)) return; toast(a, FLY.putOn(a, m.id) ? 'กางปีกแล้ว สวยมาก!' : 'เก็บปีกแล้ว', '🕊️'); markMe(a); return sendRoster();
+    case 'fxp': if (cd(a, 'fxp', 150, true) && FXP.pick(a, m.p, m.k)) { markMe(a); sendRoster(); } return;   // ✨ which effect has this place
     case 'aura': {
       if (!cd(a, 'aura', 400, true)) return;
       const id = String(m.id || '');
       if (!id || id === 'off') { a.aura = ''; a.sd = true; markMe(a); sendRoster(); return toast(a, 'ปิดออร่าเดินแล้ว', '✨'); }
-      const r = AURA.wear(a, id, { godGems: godInf(a), pay: c => pay(a, c) }); if (!r) return;
+      const n0 = (a.auras || []).length, r = AURA.wear(a, id, { godGems: godInf(a), pay: c => pay(a, c) }); if (!r) return;
       if ('err' in r) return r.err ? toast(a, r.err, '💎', false) : undefined;   // '' = pay() already said LC is short
-      const def = r.def;
+      const def = r.def; if (a.auras.length > n0) FXP.fresh(a);
       a.aura = id; a.sd = true; markMe(a); sendRoster();
       return toast(a, `${def.icon} สวมออร่าเดิน "${def.name}" แล้ว!`, '✨');
     }

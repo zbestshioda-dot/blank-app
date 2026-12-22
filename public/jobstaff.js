@@ -132,7 +132,7 @@ function npcPlate(label) {
 function nameAndBubble(...a) { if (NAMEQ) NAMEQ.push([a, ctx.globalAlpha]); else nameAndBubble0(...a); }
 let MYTAG = 0;   // screen y of the top of your own name/title stack
 function nameAndBubble0(p, px, top, mine, t = performance.now()) {
-  if (p._disg) return;   // 🎭 a disguised human shows no name and no chat
+  if (p._disg || p._pv) return;   // 🎭 a disguised human shows no name and no chat (_pv: the small picture of your own effects, fxplace.js)
   if (dlgQ) return;   // 💬 talk box open: name tags step aside so the portrait stands clear
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
   if (NAME_MODE === 'none' && !p.red) return chatOnly(p, px, top - TS * .22, t);   // player setting: characters only (chat still shows)

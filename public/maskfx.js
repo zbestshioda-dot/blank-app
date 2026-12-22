@@ -16,24 +16,25 @@ function maskSil(view, step, H) {   // the wearer as one flat violet shadow (loo
   const q = g.createLinearGradient(0, 0, 0, c.height); q.addColorStop(0, '#a56bff'); q.addColorStop(1, '#5a1fd0'); g.globalCompositeOperation = 'source-in'; g.fillStyle = q; g.fillRect(0, 0, c.width, c.height);
   MK_SIL.set(key, c); return c;
 }
-function maskFx(p, px, py, H, t, front, view = 'front', left = false, step = 0, moving = false, X = 0, Y = 0) {
+function maskFx(p, px, py, H, t, front, view = 'front', left = false, step = 0, moving = false, X = 0, Y = 0, w = 7) {   // w: the places it has (fxplace.js)
   const id = (+p.id || 0) % 97, low = FX_LOW, pic = maskPic(), a0 = ctx.globalAlpha, dir = moving && view === 'side' ? (left ? 1 : -1) : 0;   // dir: smoke and flames are left behind
   const spr = (im, x, y, w, h, a) => { ctx.globalAlpha = a0 * a; ctx.drawImage(im, x - w, y - h, w * 2, h * 2); };
   const c = (t + id * 977) % 4600, grin = c < 1200 ? Math.sin(c / 1200 * Math.PI) : 0;   // now and then it laughs: everything swells and lights up
   ctx.save(); ctx.imageSmoothingEnabled = true;
   if (!front) {
-    if (!low) {   // the shadows that follow: where the wearer was a moment ago
+    if (!low && w & 4) {   // the shadows that follow: where the wearer was a moment ago
       const L = p._mk ||= []; if (moving && t - (p._mkT || 0) > 95) { p._mkT = t; L.push({ x: (px - X) / TS, y: (py - Y) / TS, view, step, left, t }); }
       for (let i = L.length - 1; i >= 0; i--) { const q = L[i], a = (t - q.t) / 560; if (a >= 1 || a < 0) { L.splice(i, 1); continue; } const s = maskSil(q.view, q.step, H); if (!s) continue;
         ctx.globalAlpha = a0 * .55 * (1 - a); ctx.save(); ctx.translate(q.x * TS + X, q.y * TS + Y); if (q.view === 'side' && !q.left) ctx.scale(-1, 1); ctx.drawImage(s, -s.width / 2, -s.height + 2 - a * H * .06); ctx.restore(); }
     }
-    if (!p.fl) {   // on the ground: a pool of violet light and a ring that turns
+    if (w & 1) {   // on the ground: a pool of violet light and a ring that turns
       spr(glowImg('112,40,230', H * .5, H * .17, [[0, .95, '190,120,255'], [.5, .6], [1, 0]]), px, py - H * .03, H * (.58 + grin * .1), H * .2, .9);
 const rx = H * (.45 + grin * .08), ry = rx * .33, gy = py - H * .03; ctx.globalAlpha = a0 * (.8 + grin * .2); ctx.strokeStyle = '#cfa0ff'; ctx.lineWidth = Math.max(1.5, H * .018); ctx.beginPath(); ctx.ellipse(px, gy, rx, ry, 0, 0, 7); ctx.stroke(); ctx.lineWidth = Math.max(1, H * .009); ctx.beginPath(); ctx.ellipse(px, gy, rx * .82, ry * .82, 0, 0, 7); ctx.stroke();
       for (let i = 0; i < 8; i++) { const b = t / 1500 + i * .7854, s = H * (i % 2 ? .018 : .03); ctx.save(); ctx.translate(px + Math.cos(b) * rx * .91, gy + Math.sin(b) * ry * .91); ctx.scale(1, .62); ctx.rotate(.7854); ctx.fillStyle = i % 2 ? '#d9b3ff' : '#fff'; ctx.fillRect(-s, -s, s * 2, s * 2); ctx.restore(); }   // little stones on it, going round
     }
-    spr(glowImg('138,58,255', H * .6, H * .75, [[0, .95, '214,160,255'], [.42, .62], [.72, .24], [1, 0]]), px, py - H * .47, H * (.6 + grin * .08), H * (.76 + Math.sin(t / 430) * .03 + grin * .08), .85);
+    if (w & 2) spr(glowImg('138,58,255', H * .6, H * .75, [[0, .95, '214,160,255'], [.42, .62], [.72, .24], [1, 0]]), px, py - H * .47, H * (.6 + grin * .08), H * (.76 + Math.sin(t / 430) * .03 + grin * .08), .85);
   }
+  if (!(w & 2)) return ctx.restore();
   const fire = glowImg('132,50,255', 18, 18, [[0, 1, '246,226,255'], [.3, .95, '196,132,255'], [.66, .5], [1, 0]]), n = low ? 8 : 16;
   for (let i = 0; i < n; i++) {   // violet ghost fire: tongues off the hem, going up, thinner and thinner
     const a = i * 2.39996 + id, z = Math.sin(a); if ((z > 0) !== front || front && Math.abs(Math.cos(a)) < .5) continue;   // (in front only at the sides: the legs stay clear)

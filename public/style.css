@@ -6491,3 +6491,10 @@ html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud #topBar #topupBtn{position:rel
 #topupBtn.shine::before{animation:dsShine 1.2s ease-in-out}@keyframes dsShine{0%{opacity:1;background-position:130% 0}100%{opacity:1;background-position:-40% 0}}
 #meGems.plus::after{content:'+';display:inline-grid;place-items:center;width:1.15em;height:1.15em;margin-left:3px;border-radius:4px;background:#4B8E3C;color:#fff;font:700 1em/1 var(--f-ui);vertical-align:-.12em;padding-bottom:.14em;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){#topupBtn.shine::before,.dsOk.miss,.dsTop .dsPic::before{animation:none!important}}
+/* ✨ which effect shows where (public/fxplace.js): you, walking on a dark street, and a row of choices for each place that two effects want */
+.fxBox{display:grid;grid-template-columns:min(140px,31%) minmax(0,1fr);gap:12px;align-items:center;max-width:560px;margin:6px auto 12px;padding:8px 10px 8px 8px;border:2px solid #C8954A;border-radius:16px;background:#FFF8E8;color:#492D18;text-align:left}
+.fxBox canvas{display:block;width:100%;height:auto;border-radius:11px;background:radial-gradient(ellipse 66% 13% at 50% 76%,#4A3D66 0,rgba(74,61,102,0) 100%),linear-gradient(#1B1230,#33264F)}
+.fxBox>div>b{display:block;font-size:16px;line-height:1.3}.fxBox>div>small{display:block;margin:1px 0 6px;font-size:12.5px;line-height:1.4;color:#76522F}
+.fxRow{display:grid;grid-template-columns:58px repeat(auto-fit,minmax(0,1fr));gap:5px;align-items:center;margin-top:5px;font-size:13px}
+html body #panel .fxRow button{min-width:0;min-height:40px;margin:0;padding:2px 4px!important;border:2px solid #C8954A!important;border-radius:11px!important;background:#FFFDF5!important;box-shadow:none!important;color:#492D18!important;text-shadow:none!important;font-size:13.5px;font-weight:500;white-space:nowrap;touch-action:manipulation}
+html body #panel .fxRow button.on{border-color:#301C4C!important;background:#4A2F6B!important;color:#fff!important;font-weight:700}

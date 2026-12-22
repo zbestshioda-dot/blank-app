@@ -38,14 +38,14 @@ function drawWings(p, w, t) {
   ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, sx, sy, 152, 86, Math.round(-76 * k), Math.round(-50 * k), Math.round(152 * k), Math.round(86 * k)); ctx.restore();
 }
 // over the body: glitter on the tips, the feathers that came loose. X, Y = where the town's corner is on the screen
-function wingDust(p, w, moving, X, Y, t) {
+function wingDust(p, w, moving, X, Y, t, trail = 4) {   // trail 0: another effect has the trail (fxplace.js), no new feathers
   const [f, row, x, y, k, flip] = w, tips = WING_TIP[row * 3 + f], F = p._wf ||= [], id = (+p.id || 0) % 97, low = FX_LOW;
   for (let i = 0; i < (low ? 3 : 6); i++) {
     const ph = t / 900 + i * 1.618 + id, n = Math.floor(ph), u = ph - n, q = tips[(n * 7 + i * 5) % tips.length]; if (u > .7) continue; const s = Math.sin(u / .7 * Math.PI);
     _auStar4(x + q[0] * k * (flip ? -1 : 1), y + q[1] * k, TS * (.1 + i % 3 * .035) * s, 0, WING_COL[(n + i) % 4]);
   }
   if (!WING_FX.naturalWidth) return;
-  if (t > (p._wfT || 0)) { if (p._wfT && F.length < (low ? 5 : 12)) { const s = Math.random() < .5 ? -1 : 1; F.push({ x: (x - X) / TS + s * (.5 + Math.random() * .5), y: (y - Y) / TS, g: (y - Y) / TS + .5 + Math.random() * .35, s: Math.random() * 6.3, t, k: Math.random() < .35 ? 1 : 0 }); } p._wfT = t + (moving || p.fl ? 300 : 1300) * (low ? 2 : 1) * (.7 + Math.random() * .6); }
+  if (trail && t > (p._wfT || 0)) { if (p._wfT && F.length < (low ? 5 : 12)) { const s = Math.random() < .5 ? -1 : 1; F.push({ x: (x - X) / TS + s * (.5 + Math.random() * .5), y: (y - Y) / TS, g: (y - Y) / TS + .5 + Math.random() * .35, s: Math.random() * 6.3, t, k: Math.random() < .35 ? 1 : 0 }); } p._wfT = t + (moving || p.fl ? 300 : 1300) * (low ? 2 : 1) * (.7 + Math.random() * .6); }
   for (let i = F.length - 1; i >= 0; i--) {
     const q = F[i], a = t - q.t, fall = (q.v || 0) ? 1700 : 2100, u = Math.min(1, a / fall); if (a > fall + 900) { F.splice(i, 1); continue; }
     const sw = Math.sin(a / 380 + q.s) * (1 - u * u), out = q.v ? q.v * (1 - (1 - u) ** 3) : 0, up = q.v ? Math.sin(Math.min(1, u * 1.6) * Math.PI) * .45 : 0;   // (a burst throws them out and up first)

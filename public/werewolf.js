@@ -429,10 +429,10 @@ function luxFlame(x, y, h, al, k) {   // 🔥 one flame tongue (bottom at x,y), 
   });
   const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * al; ctx.drawImage(im, x - W * h, y - H * h, W * 2 * h, H * h); ctx.globalAlpha = a0;
 }
-function luxBack(au, tr, px, py, X, Y, t) {
+function luxBack(au, tr, px, py, X, Y, t, w) {
   const L = LUX[au]; if (!L) return;
   const pulse = 1 + Math.sin(t / 380) * .05, sg = luxSigil(au), R = TS * .95;
-  ctx.save(); ctx.translate(px, py); ctx.scale(pulse, .38 * pulse); ctx.rotate(t / (au === 'lux_fire' ? 900 : 2200)); ctx.globalAlpha = .9; ctx.drawImage(sg, -R, -R, R * 2, R * 2); ctx.restore();
+  if (w & 1) { ctx.save(); ctx.translate(px, py); ctx.scale(pulse, .38 * pulse); ctx.rotate(t / (au === 'lux_fire' ? 900 : 2200)); ctx.globalAlpha = .9; ctx.drawImage(sg, -R, -R, R * 2, R * 2); ctx.restore(); }
   for (const q of tr) {   // what drops behind you while walking
     const age = (t - q.t) / 750, life = 1 - age; if (life <= 0) continue;
     const qx = q.x * TS + X, qy = q.y * TS + Y + TS * .2;
@@ -441,11 +441,11 @@ function luxBack(au, tr, px, py, X, Y, t) {
     else if (au === 'lux_fire') luxFlame(qx + Math.sin(q.s) * TS * .1, qy + TS * .05, .55 * life + .2, life * .9, (q.s * 3 | 0) % 3);
     else { ctx.fillStyle = `rgba(255,215,60,${(life * .9).toFixed(2)})`; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(qx + Math.cos(q.s + k * 2) * TS * .15, qy - age * TS * .5 - k * TS * .05, TS * .035 * life + 1, 0, 7); ctx.fill(); } }
   }
-  if (au === 'lux_fire') {   // a ring of flames on the ground, back half (the front half is drawn over the body)
+  if (au === 'lux_fire' && w & 1) {   // a ring of flames on the ground, back half (the front half is drawn over the body)
     for (let k = 0; k < 10; k++) { const a = k * .628 + t / 900, sy = Math.sin(a); if (sy > 0) continue; const fl = .75 + .25 * Math.sin(t / 90 + k * 1.7);
       luxFlame(px + Math.cos(a) * TS * .62, py + sy * TS * .22, fl, .85, k % 3); }
   }
-  if (au === 'lux_crown') {   // three golden light pillars rising from the circle
+  if (au === 'lux_crown' && w & 2) {   // three golden light pillars rising from the circle
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 3; k++) { const a = k * 2.09 + t / 2200, ph = (t / 1400 + k / 3) % 1, x = px + Math.cos(a) * TS * .6, y = py + Math.sin(a) * TS * .22, h = TS * (1.1 + ph * .6);
       const gr = ctx.createLinearGradient(0, y, 0, y - h); gr.addColorStop(0, `rgba(255,215,80,${(.55 * (1 - ph)).toFixed(2)})`); gr.addColorStop(1, 'rgba(255,215,80,0)');
@@ -453,8 +453,12 @@ function luxBack(au, tr, px, py, X, Y, t) {
     ctx.restore();
   }
 }
-function luxFront(au, px, py, t) {
+function luxFront(au, px, py, t, w) {
   const L = LUX[au]; if (!L) return; const T = t / 1000;
+  if (au === 'lux_fire' && w & 1) for (let k = 0; k < 10; k++) {   // front half of the flame ring
+    const a = k * .628 + t / 900, sy = Math.sin(a); if (sy <= 0) continue; const fl = .75 + .25 * Math.sin(t / 90 + k * 1.7);
+    luxFlame(px + Math.cos(a) * TS * .62, py + sy * TS * .22, fl, .9, k % 3); }
+  if (!(w & 2)) return;
   if (au === 'lux_rose') {   // petals spiral up round the body, little hearts pop
     for (let k = 0; k < 7; k++) { const ph = (T * .45 + k / 7) % 1, a = ph * 9 + k, s = Math.sin(a); if (s < -.2) continue;
       luxPetal(px + Math.cos(a) * TS * .5, py - TS * (.15 + ph * 1.3) + s * TS * .08, TS * .18, a * 2, Math.sin(ph * Math.PI)); }
@@ -462,9 +466,7 @@ function luxFront(au, px, py, t) {
     ctx.beginPath(); ctx.moveTo(hx, hy + r); ctx.bezierCurveTo(hx - r * 2, hy - r * .5, hx - r * .6, hy - r * 2, hx, hy - r * .6); ctx.bezierCurveTo(hx + r * .6, hy - r * 2, hx + r * 2, hy - r * .5, hx, hy + r); ctx.fill();
   } else if (au === 'lux_gem') {   // glints flash round the body (no orbiting gems: user-set 17 Dec)
     for (let k = 0; k < 4; k++) { const tw = Math.pow(Math.max(0, Math.sin(T * 3.4 + k * 2.2)), 4); if (tw < .1) continue; _auStar4(px + Math.cos(k * 1.7) * TS * .45, py - TS * (.45 + k * .22), TS * .2 * tw, k, 'rgba(190,240,255,' + tw.toFixed(2) + ')'); }
-  } else if (au === 'lux_fire') {   // front half of the flame ring + embers rising
-    for (let k = 0; k < 10; k++) { const a = k * .628 + t / 900, sy = Math.sin(a); if (sy <= 0) continue; const fl = .75 + .25 * Math.sin(t / 90 + k * 1.7);
-      luxFlame(px + Math.cos(a) * TS * .62, py + sy * TS * .22, fl, .9, k % 3); }
+  } else if (au === 'lux_fire') {   // embers rising
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 6; k++) { const ph = (T * .6 + k / 6) % 1; ctx.fillStyle = `rgba(255,${150 + k * 15 | 0},40,${(1 - ph).toFixed(2)})`; ctx.beginPath(); ctx.arc(px + Math.sin(k * 2.3 + T * 2) * TS * .45, py - ph * TS * 1.6, TS * .035 * (1 - ph) + 1, 0, 7); ctx.fill(); }
     ctx.restore();
@@ -474,11 +476,12 @@ function luxFront(au, px, py, t) {
 }
 // 👀 try an aura on for 10 s (only you see it, nothing is bought)
 let TRYAU = null; const auOf = p => TRYAU && p.id === myId && performance.now() < TRYAU.t ? TRYAU.id : p.au;
-function drawWalkAuraBack(p, px, py, X, Y, t) {
-  const au = auOf(p); if (!au || p.npc || p._disg) return;
+function drawWalkAuraBack(p, px, py, X, Y, t, w) {   // w: the places it has (fxplace.js): 1 the ring at the feet, 2 round the body, 4 the trail
+  const au = auOf(p);
   const tr = (p._auTr ||= []), wx = p.rx ?? p.x, wy = p.ry ?? p.y;
   const last = tr[tr.length - 1];
-  if (!last || Math.hypot(wx - last.x, wy - last.y) > .24) {
+  if (!(w & 4)) tr.length = 0;
+  else if (!last || Math.hypot(wx - last.x, wy - last.y) > .24) {
     tr.push({ x: wx, y: wy, t, s: Math.random() * 6.28 });
     if (tr.length > 8) tr.shift();
   }
@@ -516,7 +519,7 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
       g.fillStyle = gr; g.beginPath(); g.arc(0, 0, TS * 1.1, 0, 7); g.fill();
       for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = `rgba(255,215,90,${i % 2 ? .18 : .32})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(TS * (i % 2 ? .8 : 1.15), -TS * .09); g.lineTo(TS * (i % 2 ? .8 : 1.15), TS * .09); g.fill(); }
     });
-    ctx.save(); ctx.translate(px, py); ctx.scale(pulse, .36 * pulse); ctx.rotate(t / 1600); ctx.drawImage(sun, -F, -F, F * 2, F * 2); ctx.restore();
+    if (w & 1) { ctx.save(); ctx.translate(px, py); ctx.scale(pulse, .36 * pulse); ctx.rotate(t / 1600); ctx.drawImage(sun, -F, -F, F * 2, F * 2); ctx.restore(); }
     // ✨ a god's halo: a glowing golden wheel turning behind the body
     const hy = py - TS * 1.15, R = TS * 1.0, H = R * 1.25, halo = _auImg('halo', H * 2, H * 2, g => {
       g.translate(H, H); const hg = g.createRadialGradient(0, 0, 0, 0, 0, H);
@@ -525,9 +528,10 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
       for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = `rgba(255,235,150,${i % 2 ? .14 : .26})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(R * 1.15, -TS * .05); g.lineTo(R * 1.15, TS * .05); g.fill(); }
       g.strokeStyle = 'rgba(255,214,80,.6)'; g.lineWidth = Math.max(1.5, TS * .05); g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
     });
-    ctx.save(); ctx.translate(px, hy); ctx.rotate(-t / 3000); ctx.drawImage(halo, -H, -H, H * 2, H * 2); ctx.restore();
+    if (w & 2) { ctx.save(); ctx.translate(px, hy); ctx.rotate(-t / 3000); ctx.drawImage(halo, -H, -H, H * 2, H * 2); ctx.restore(); }
   }
-  if (luxAura(au)) { luxBack(au, tr, px, py, X, Y, t); ctx.restore(); return; }
+  if (luxAura(au)) { luxBack(au, tr, px, py, X, Y, t, w); ctx.restore(); return; }
+  if (!(w & 1)) return ctx.restore();
   const col = au === 'sakura' ? '255,130,185' : au === 'firefly' ? '205,255,105' : au === 'sparkle' ? '95,230,255' : au === 'coin' ? '255,200,50' : null;
   const h0 = (t * .14) % 360;
   ctx.fillStyle = col ? `rgba(${col},.22)` : `hsla(${h0},95%,65%,.24)`;
@@ -536,9 +540,10 @@ function drawWalkAuraBack(p, px, py, X, Y, t) {
   ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(px, py, rx * .85, ry * .85, 0, 0, 7); ctx.stroke();
   ctx.restore();
 }
-function drawWalkAuraFront(p, px, py, t) {
-  const au = auOf(p); if (!au || p.npc || p._disg) return;
-  if (luxAura(au)) { luxFront(au, px, py, t); return; }
+function drawWalkAuraFront(p, px, py, t, w) {
+  const au = auOf(p);
+  if (luxAura(au)) return luxFront(au, px, py, t, w);
+  if (!(w & 2)) return;
   ctx.save();
   const baseT = t / 1000;
   if (au === 'sakura') {
@@ -613,9 +618,13 @@ function drawPlayer(p, X, Y, t) {
   const snap = v => Math.round(v * DPR) / DPR;
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
   const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32) - (p.fl && !fo ? TS * (.8 + Math.sin(t / 260) * .08) : 0);
-  if (auOf(p) && !fo && !p.fl) drawWalkAuraBack(p, px0, py0, X, Y, t);   // (a walking aura: none in the air, user-set 22 Dec)
-  if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const pose = p.pose, lying = pose === 'bed' || pose === 'hosp' || pose === 'veg', sitting = pose === 'seat' || pose === 'chair' || pose === 'rest' || pose === 'beg' || pose === 'jail' || pose === 'study' || !!fo?.sit;
+  const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
+  const winged = wgOf(p) && wingsReady() && !lying && !fo && pose !== 'gym';
+  // ✨ one effect in one place (fxplace.js): what is on right now → the places each one gets. In the air no ring, no walking aura, no mayor's (user-set 22 Dec); in a car or lying down no outfit light
+  const { m: fxM, o: fxO, a: fxA, w: fxW } = fxShare(fxTry(p) || p.fx, p.mayo && !p.fl && !fo && !lying && !p._disg ? 3 : 0, RV || lying || p.crowd || fo && p.of === MASK_OF ? 0 : fxOutfit(p) & (p.fl ? 6 : 7), auOf(p) && !p.fl && !fo && !p.npc && !p._disg ? 7 : 0, winged && !RV ? 4 : 0);
+  if (fxA) drawWalkAuraBack(p, px0, py0, X, Y, t, fxA);
+  if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const ang = (p.f / 8) * Math.PI * 2 - Math.PI, cx = Math.cos(ang), cy = Math.sin(ang);
   // facing from the 8-way index with hysteresis: on a diagonal keep the current facing if it is one of
   // the two neighbours, so a wobbling joystick does not flip the view (head turning) every frame
@@ -628,14 +637,13 @@ function drawPlayer(p, X, Y, t) {
   if (fo?.back) dir = 'up';
   const moving = !sitting && !lying && (p.id === myId ? meMoving : Math.hypot(p.x - p.rx, p.y - p.ry) > .02);
   p.walk = (p.walk || 0) + (moving ? (p.id === myId && running ? .34 : .2) * FDT * 60 : 0);
-  const winged = wgOf(p) && wingsReady() && !lying && !fo && pose !== 'gym', glide = winged && !p.fl && !p.veh && !pose; p._wl = glide ? (p._wl || 0) + ((moving ? 1 : 0) - (p._wl || 0)) * Math.min(1, FDT * 7) : 0;   // 🕊️ wings: the walk turns into a glide just over the ground (public/wings.js)
+  const glide = winged && !p.fl && !p.veh && !pose; p._wl = glide ? (p._wl || 0) + ((moving ? 1 : 0) - (p._wl || 0)) * Math.min(1, FDT * 7) : 0;   // 🕊️ wings: the walk turns into a glide just over the ground (public/wings.js)
   if (p._w0 === 0 && winged) wingOpen(p, t); p._w0 = winged ? 1 : 0;
   const frame = moving && p._wl < .5 ? Math.floor(p.walk / 1.4) % 4 : 0, bob = 0;   // the step frames already move; an extra bounce made the sprite shake
   const view = dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side';
   const k = TS * 1.55 / CH_REF * (p.small || 1), H = CH_REF * k;
   let px = px0, py = py0;
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
-  const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
   const rvW = RV ? RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4 : 0;   // the ride's shadow, half its width
   if (p.fl && !fo) softShadow(px0, py0 + TS * .84, TS * (rvW || .36), TS * (RV ? .2 : .13), .4);   // 🕊️ admin flying: the shadow stays on the ground
   if (!fo?.high && !fo?.swim && !p.fl) { const rx = TS * (lying ? .55 : rvW || .32); sunShadow(px, py, TS * 1.5, rx); if (p.id === myId && !RV && !lying) meShadow(px, py); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
@@ -651,7 +659,7 @@ function drawPlayer(p, X, Y, t) {
     ctx.fill();
     ctx.restore();
   }
-  if (p.mayo && !p.fl && !fo && !lying && !p._disg) drawMayorFx(px, py, H, performance.now(), RV ? (view === 'side' ? 1.25 : .8) : 0);   // 🏛️ the elected mayor: gold ring + gold flames
+  if (fxM) drawMayorFx(px, py, H, performance.now(), RV ? (view === 'side' ? 1.25 : .8) : 0, false, fxM);   // 🏛️ the elected mayor: gold ring + gold flames
   const fk = fo && fo.s.k, fcol = fo && (fo.car || RIDE_COL[(+String(p.fn).split(':')[1] || 0) % RIDE_COL.length]);
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (RV) {
@@ -661,8 +669,8 @@ function drawPlayer(p, X, Y, t) {
     return;
   }
   if (glide) py -= TS * p._wl * (.2 + Math.sin(t / 300) * .04);
-  const gold = auraOf(p), worn = !lying && !p.crowd, aura = gold !== undefined && worn, now0 = performance.now(), mask = p.of === MASK_OF && worn && !fo;
-  if (aura) drawAura(px, py, H, now0, false, gold, p.fl); if (mask) maskFx(p, px, py - bob, H, now0, false, view, dir === 'left', frame, moving, X, Y);
+  const gold = auraOf(p), aura = fxO && gold !== undefined, now0 = performance.now(), mask = fxO && p.of === MASK_OF;
+  if (aura) drawAura(px, py, H, now0, false, gold, fxO); if (mask) maskFx(p, px, py - bob, H, now0, false, view, dir === 'left', frame, moving, X, Y, fxO);
   const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
   const wings = winged && wingAt(p, px, py, H, view, dir, moving, t); if (wings) { wingGlow(p, wings, t); if (view !== 'back') drawWings(p, wings, t); }   // behind the body, over it when it faces away
   ctx.save(); rideTilt(fo, px, py);
@@ -674,13 +682,13 @@ function drawPlayer(p, X, Y, t) {
     if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
   }   // standing still: a soft breath
   ctx.restore();
-  if (wings) { if (view === 'back') drawWings(p, wings, t); wingDust(p, wings, moving, X, Y, t); }
+  if (wings) { if (view === 'back') drawWings(p, wings, t); wingDust(p, wings, moving, X, Y, t, fxW); }
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
-  if (aura) drawAura(px, py, H, now0, true, gold); if (mask) maskFx(p, px, py - bob, H, now0, true, view, dir === 'left', frame, moving, X, Y);
-  if (p.of === 'winter' && !lying && !fo) winterSnow(px, py, H, now0, +p.id || 0);   // ❄️ knit winter outfit: snow falls around the wearer
-  if (p.mayo && !p.fl && !fo && !lying && !p._disg) drawMayorFx(px, py, H, now0, 0, true);   // 🏛️ the front flames over the body
-  if ((p.of === 'alien' || p.of === 'alien2') && !p.crowd && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
+  if (aura) drawAura(px, py, H, now0, true, gold, fxO); if (mask) maskFx(p, px, py - bob, H, now0, true, view, dir === 'left', frame, moving, X, Y, fxO);
+  if (p.of === 'winter' && fxO & 2 && !fo) winterSnow(px, py, H, now0, +p.id || 0);   // ❄️ knit winter outfit: snow falls around the wearer
+  if (fxM & 2) drawMayorFx(px, py, H, now0, 0, true, fxM);   // 🏛️ the front flames over the body
+  if ((p.of === 'alien' || p.of === 'alien2') && fxO & 2 && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
   if (!lying && !sitting && !fo) { drawFTool(p, px, py, H, dir); drawHeld(p, px, py, H, dir, view); faPost(p, faR, px, py, H); }
   const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
   if (umb) drawUmbrella(px, py - H * .97 - bob + (sitting ? H * .19 : 0), H, p.id, now0, p.id === myId ? me?.umbc ?? -1 : p.um > 1 ? p.um - 2 : -1);   // ☂️ in the rain (the name tag moves up above it)
@@ -693,6 +701,6 @@ function drawPlayer(p, X, Y, t) {
   if (emote) { ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(emote, px + TS * .42, top + TS * .05 + Math.sin(t / 300) * 3); }
   const badge = pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
-  if (auOf(p) && !fo && !p.fl) drawWalkAuraFront(p, px, py0, t);
+  if (fxA) drawWalkAuraFront(p, px, py0, t, fxA);
   nameAndBubble(p, px, (umb ? top - TS * .42 : top) - ((p.hh && p.hd || p.armsUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
 }

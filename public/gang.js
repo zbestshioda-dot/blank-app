@@ -756,7 +756,7 @@ function renderPanel(p) {
         return `<h2>🎒 กระเป๋า</h2><div class="bagCash"><b class="money" title="${money(me.money)}">${me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US')}</b><span class="bcG" data-m="${esc(JSON.stringify({ fn: 'open', kind: 'gems' }))}">${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')}</span></div>${eggNote}
           <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" ><div class="bagSlots">${slots || (panel.bq ? `<div class="bagEmpty">ไม่เจอของที่ค้นหา</div>` : `<div class="bagEmpty">🎒 กระเป๋ายังว่าง<br><small>ตกปลา ปลูกผัก หรือซื้อของในร้าน ของจะมาอยู่ตรงนี้</small></div>`)}</div><div class="bagBar"><select id="bagSort" aria-label="เรียง" title="เรียง">${sorts}</select></div></div><div class="bagDet${picked ? ' picked' : ''}">${picked ? B('✕', { fn: 'qtab', set: { gsel: '' } }, 'bdX') : ''}${det}</div></div>`;
       }
-      return `<h2>👗 ตู้เสื้อผ้า</h2>${wingRow()}
+      return `<h2>👗 ตู้เสื้อผ้า</h2>${fxBox()}${wingRow()}
         <div class="secT">👕 ชุด</div>
         <div class="setRow"><span><b>ซ่อนชุดอาชีพ</b><small>${job ? `ใส่เสื้อผ้าของตัวเองแทนชุด${G.careers[me.career].name}` : 'ตอนนี้ยังไม่มีชุดอาชีพ'}</small></span>${B(me.hideJob ? 'ซ่อนอยู่' : 'แสดงอยู่', { fn: 'look', set: { hideJob: !me.hideJob } }, me.hideJob ? 'good' : '')}</div>${me.married ? `<div class="setRow"><span><b>ซ่อนฉายาคู่แต่งงาน</b><small>ไม่โชว์ "คู่ของ…" บนหัว (ยังแต่งงานอยู่เหมือนเดิม)</small></span>${B(me.hideSp ? 'ซ่อนอยู่' : 'แสดงอยู่', { fn: 'look', set: { hideSp: !me.hideSp } }, me.hideSp ? 'good' : '')}</div>` : ''}
         ${outfits || '<div class="sub">ชุดพิเศษ (รางวัล) จะมาอยู่ตรงนี้ เช่น 🎽 ชุดนักตกปลา (ตกปลาถึงเลเวลสูงสุด) · ชุดแฟชั่นจะมาเพิ่มในอนาคต</div>'}`;
@@ -1381,7 +1381,7 @@ function renderPanel(p) {
         const tryB = on ? '' : B('👀 ลอง', { fn: 'tryAura', id: a.id });
         return itemRowRaw(a.icon, `<b>${esc(a.name)}</b>`, has ? (on ? 'กำลังสวมใส่อยู่' : 'มีในคลังแล้ว') : (a.cur === 'gem' ? `ราคา ${a.cost} เพชร` : `ราคา ${money(a.cost)}`), `<div class="col2">${tryB}${btn}</div>`);
       }).join('');
-      return `<h2>✨ ออร่าเดิน (Walking Auras)</h2><div class="sub">เอฟเฟกต์พิเศษลอยตามตัวเวลาเดินรอบเมือง อวดเพื่อนได้ทั่วเมือง!</div>${wingRow(1)}<div class="list">${rows}</div>`;
+      return `<h2>✨ ออร่าเดิน (Walking Auras)</h2><div class="sub">เอฟเฟกต์พิเศษลอยตามตัวเวลาเดินรอบเมือง อวดเพื่อนได้ทั่วเมือง!</div>${fxBox()}${wingRow(1)}<div class="list">${rows}</div>`;
     }
     case 'more': {                                   // everything that is not an everyday button
       const tile = (kind, icon, label, sub, badge) => `<button class="moreTile" data-m='${JSON.stringify({ fn: 'open', kind })}'><b>${icon}</b><span>${label}${badge ? ' <i class="dot"></i>' : ''}</span><small>${sub}</small></button>`;

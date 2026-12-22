@@ -17316,4 +17316,12 @@ Object.assign(window.LT_EN, {
   "{}มีปัญหาแจ้งแอดมินพร้อมเลขรายการ ·": "{0}Any trouble? Tell an admin the order number ·",
   "คุ้มสุด +{}%": "Best +{0}%",
   "เหลือ {} วัน ต่อตอนนี้แถม 💎{}": "{0} days left. Renew now: +💎{1}",
+"วงที่เท้า":"Feet",
+"รอบตัว":"Body",
+"รอยเดิน":"Trail",
+"นายก":"Mayor",
+"ออร่า":"Aura",
+"ปีก":"Wings",
+"เอฟเฟกต์ที่โชว์":"Effects shown",
+"จุดละ 1 อย่าง จะได้ไม่ซ้อนกัน แตะเพื่อเปลี่ยน":"One per spot, so they never overlap. Tap to change",
 });

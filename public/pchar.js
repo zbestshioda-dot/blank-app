@@ -194,7 +194,7 @@ function winterSnow(px, py, H, t, seed) {
 // the light an outfit gives off = drawAura's colour (undefined: none). admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
 const OF_AURA = { admin: false, cyber317: false, darkknight: false, astronaut: false, thai: true, dragonemp: true, pharaoh: true, royalking: true, angel: 'angel', windgod: 'angel', kitsune: 'fox', sakurasam: 'fox', idol: 'fox', unihood: 'fox', reaper: 'reaper', alien: 'alien', alien2: 'alien2' };
 const auraOf = p => { const a = OF_AURA[p.of]; return a === 'angel' && p.g === 'f' ? 'fairy' : a; };
-function drawAura(px, py, H, t, front, gold, air) {
+function drawAura(px, py, H, t, front, gold, w = 3) {   // w: the places it has (fxplace.js): 1 the ring at the feet, 2 round the body
   const fox = gold === 'fox', reap = gold === 'reaper', al = gold === 'alien' ? 112 : gold === 'alien2' ? 282 : null; if (fox || reap || al != null) gold = false;   // 👽 aliens glow in their own colour (al = hue)   // 💀 reaper: a blood-red glow, red embers and dark red smoke   // 🦊 nine-tail fox: a pink glow, pink sparks and pink smoke puffs
   const cy = py - H * .45, angel = gold === 'angel', fairy = gold === 'fairy', soft = angel || fairy;   // 😇 angel: white-gold light, halo and falling feathers · 🧚 fairy: pink-lilac glitter
   ctx.save();
@@ -207,10 +207,11 @@ function drawAura(px, py, H, t, front, gold, air) {
     else if (reap) { g.addColorStop(0, 'rgba(255,90,70,.75)'); g.addColorStop(.55, 'rgba(220,20,30,.45)'); g.addColorStop(1, 'rgba(120,0,0,0)'); }
     else if (fox) { g.addColorStop(0, 'rgba(255,190,232,.6)'); g.addColorStop(.55, 'rgba(255,120,200,.32)'); g.addColorStop(1, 'rgba(255,90,180,0)'); }
     else { g.addColorStop(0, 'rgba(200,130,255,.75)'); g.addColorStop(.55, 'rgba(130,50,235,.42)'); g.addColorStop(1, 'rgba(60,0,120,0)'); }
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, r * .78, r, 0, 0, 7); ctx.fill();
+    if (w & 2) { ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, r * .78, r, 0, 0, 7); ctx.fill(); }
     ctx.strokeStyle = angel ? `rgba(255,248,200,${.45 + Math.sin(t / 300) * .2})` : fairy ? `rgba(255,190,240,${.45 + Math.sin(t / 300) * .2})` : gold ? `rgba(255,220,120,${.4 + Math.sin(t / 300) * .2})` : reap ? `rgba(255,60,50,${.5 + Math.sin(t / 300) * .2})` : al != null ? `hsla(${al},100%,65%,${.5 + Math.sin(t / 300) * .2})` : fox ? `rgba(255,170,225,${.4 + Math.sin(t / 300) * .2})` : `rgba(214,170,255,${.35 + Math.sin(t / 300) * .2})`; ctx.lineWidth = 2;
-    if (!air) { ctx.beginPath(); ctx.ellipse(px, py - 2, H * .36 * pul, H * .11 * pul, 0, 0, 7); ctx.stroke(); }   // the ring under the feet: not in the air
+    if (w & 1) { ctx.beginPath(); ctx.ellipse(px, py - 2, H * .36 * pul, H * .11 * pul, 0, 0, 7); ctx.stroke(); }
   }
+  if (!(w & 2)) return ctx.restore();
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 9; i++) {
     const a = t / 900 + i * Math.PI * 2 / 9, z = Math.sin(a);
