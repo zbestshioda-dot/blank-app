@@ -47,6 +47,7 @@ const PXA = { '📖': '📚', '💺': '🪑', '🏟': '🪑', '🏃': '👟', '�
 const pxAt = ic => { if (!PXI.map || !PXC.naturalWidth) return; const e = ic.replace(/\uFE0F/g, ''); return PXI.map[e] ?? PXI.map[PXA[e]]; };
 const pxDraw = (g, i, x, y, s) => g.drawImage(PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
 function sign(text, x, y, o = {}) {
+  text = tr(text);   // 🌐 the whole sign at once: icon and words are drawn apart below
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 2.25 : 1.55), capW = o.hang ? h * .55 : 0;
   const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${o.hang ? 'H' + (SIGNB.naturalWidth ? 'i' : '') : ''}|${PXI.map && PXC.naturalWidth ? 'p' : ''}|${DPR}`;
   let c = signCache.get(key);

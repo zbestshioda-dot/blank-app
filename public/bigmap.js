@@ -64,7 +64,7 @@ function openMap(mapId, keepScroll) {
   // the map fills its own box (CSS decides: beside the list when the screen is wide, above it on a portrait phone); it covers the box, drag to look around
   const c = $('#bigMap'), W = A.w, H = A.h, box = $('#mapScroll'), bw = Math.max(120, box.clientWidth), bh = Math.max(120, box.clientHeight);
   const fitK = Math.min(bw / W, bh / H), k = Math.max(2, Math.min(Math.max(bw / W, bh / H), fitK * 1.6)) * mapZoom;
-  $('#mapZoomLbl').textContent = `${Math.round(mapZoom * 100)}%`;
+  $('#mapZoomLbl').textContent = `${Math.round(mapZoom * 100)}%`; $('#mapOut').disabled = mapZoom <= 1; $('#mapIn').disabled = mapZoom >= 5;
   const dpr = Math.min(2, devicePixelRatio || 1);
   c.width = W * k * dpr; c.height = H * k * dpr; c.style.width = W * k + 'px'; c.style.height = H * k + 'px';
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);

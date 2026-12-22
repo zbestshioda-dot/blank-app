@@ -29,7 +29,8 @@ const STAR = { y: '⭐', p: '🌟', r: '🔥' };
 const id = (t, lv) => `gr_${t}_${lv}`;
 const parse = k => { const m = /^gr_([a-z]+)_(\d+)$/.exec(k || ''); return m && TYPES[m[1]] ? { t: m[1], lv: +m[2] } : null; };
 const hours = to => to <= 3 ? 2 : to <= 6 ? 6 : to <= 9 ? 12 : 24;
-const COST = [0, 0, 15000, 50000, 80000, 120000, 170000, 250000, 350000, 500000, 700000, 1000000, 1500000];   // +2/+3 = the old tool shop prices
+const COST = [0, 0, 15000, 50000, 45000, 60000, 80000, 130000, 190000, 280000, 450000, 750000, 1500000];   // +2/+3 = the old tool shop prices · +4 and up cheaper since 22 Dec (80,000 for +6% pay was a wall: 4,444 missions to earn back)
+const WORTH = [0, 0, 15000, 50000, 80000, 120000, 170000, 250000, 350000, 500000, 700000, 1000000, 1500000];   // what a piece counts for in the market / your wealth: the old prices, so nobody's gear lost value
 const money = to => COST[to] || 0;
 // what going up to level `to` costs on top of the money (the family's parts + smelted ore)
 function mats(t, to) {
@@ -40,13 +41,16 @@ function mats(t, to) {
   return { in_ag: 2, in_au: to - 8, in_di: to - 9 || 1, [P('p')]: to - 8, [P('r')]: 1 };
 }
 // work pay / mining power / fishing luck bonus per level
-const bonus = lv => lv <= 0 ? 0 : [0, 0, .04, .08, .14, .2, .26, .34, .42, .5, .62, .74, .9][Math.min(MAX, lv)];
+const bonus = lv => lv <= 0 ? 0 : [0, 0, .04, .08, .14, .2, .26, .34, .42, .5, .62, .74, .9][Math.min(MAX, lv)];   // PPE, pickaxe, reel
+// a career tool from +4 on: extra pay on top of its +3 bonus, and the work on the spot goes faster (⭐ 20%, 🌟 40%, 🔥 60%)
+const extra = lv => [0, 0, 0, 0, .1, .2, .3, .38, .46, .54, .63, .72, .82][Math.max(0, Math.min(MAX, lv | 0))];
+const speed = lv => lv >= 10 ? 1.6 : lv >= 7 ? 1.4 : lv >= 4 ? 1.2 : 1;
 
 // add the generated items to the game's ITEMS table
 function addItems(ITEMS, SHOP = {}, CAREERS = {}) {   // SHOP: the tool shop's own names/icons (and art in public/assets/tools/)
   for (const [c, d] of Object.entries(SHOP)) if (TYPES[c]) Object.assign(TYPES[c], { name: d.name, icon: d.icon, img: 1 });
   for (const [t, T] of Object.entries(TYPES)) for (let lv = 1; lv <= MAX; lv++) {
-    let worth = T.price; for (let k = 2; k <= lv; k++) worth += money(k);
+    let worth = T.price; for (let k = 2; k <= lv; k++) worth += WORTH[k];
     const s = star(lv);
     ITEMS[id(t, lv)] = { name: `${T.name} +${lv}${s ? ' ' + STAR[s] : ''}`, icon: T.icon, kind: 'gear', gt: t, glv: lv, base: Math.round(worth * .6), ...(T.career && lv === 1 ? { nosell: 1 } : {}), ...(T.img ? { img: `tools/${t}${Math.min(3, lv)}` } : {}) };
   }
@@ -64,6 +68,8 @@ const inv = (a, k) => a.inv?.[k] || 0;
 const add = (a, k, n) => { a.inv[k] = (a.inv[k] || 0) + n; if (a.inv[k] <= 0) delete a.inv[k]; };
 // the best level of a type in the bag (0 = none)
 function best(a, t) { let b = 0; for (const k in a.inv || {}) { const p = parse(k); if (p && p.t === t && p.lv > b) b = p.lv; } return b; }
+// 🔧 the level you WORK with: while a piece is away being upgraded the shop lends you one of the level it had (you used to work with 0% for 2–24 hours)
+const level = (a, t) => Math.max(best(a, t), ...(a.gup || []).filter(u => u.t === t).map(u => u.to - 1));
 const hasTool = (a, c) => !TYPES[c] || best(a, c) > 0 || (a.gup || []).some(u => u.t === c);   // a piece away being upgraded still counts (you can still apply/work)
 
 function buy(a, t) {
@@ -81,15 +87,16 @@ function send(a, k, t0 = Date.now()) {
   const miss = Object.entries(need).filter(([m, q]) => inv(a, m) < q);
   if ((a.money || 0) < cost || miss.length) return { ok: false, msg: 'ของไม่พอ', cost, need };
   a.money -= cost; add(a, k, -1); for (const [m, q] of Object.entries(need)) add(a, m, -q);
-  a.gup = [...(a.gup || []), { t: p.t, to, done: t0 + hours(to) * 36e5 }];
+  a.gup = [...(a.gup || []), { t: p.t, to, done: t0 + hours(to) * 36e5, paid: cost }];
   return { ok: true, msg: `ส่ง ${TYPES[p.t].name} ไปอัปเกรดเป็น +${to} แล้ว รอ ${hours(to)} ชม.`, cost };
 }
 // changed your mind (wrong tap): the piece, money and materials all come back
 function cancel(a, i, t0 = Date.now()) {
   const u = (a.gup || [])[i]; if (!u || u.done <= t0) return { ok: false, msg: 'ไม่มีงานอัปเกรดนี้' };
   a.gup = a.gup.filter((_, j) => j !== i);
-  a.money = (a.money || 0) + money(u.to); add(a, id(u.t, u.to - 1), 1); for (const [m, q] of Object.entries(mats(u.t, u.to))) add(a, m, q);
-  return { ok: true, msg: `ยกเลิกอัปเกรด ${TYPES[u.t].name} แล้ว คืนของและเงินครบ`, cost: money(u.to) };
+  const back = u.paid ?? WORTH[u.to];   // sent before the 22 Dec price cut: the old price comes back
+  a.money = (a.money || 0) + back; add(a, id(u.t, u.to - 1), 1); for (const [m, q] of Object.entries(mats(u.t, u.to))) add(a, m, q);
+  return { ok: true, msg: `ยกเลิกอัปเกรด ${TYPES[u.t].name} แล้ว คืนของและเงินครบ`, cost: back };
 }
 function claim(a, t0 = Date.now()) {
   const done = (a.gup || []).filter(u => u.done <= t0); if (!done.length) return [];
@@ -126,4 +133,4 @@ function fishDrop(a, rnd = Math.random) {
 const view = a => ({ gup: a.gup || [] });
 // 🎁 the starter tool of every career (+1) the player does not have yet; returns how many were given
 function giveAll(a) { let n = 0; for (const [t, T] of Object.entries(TYPES)) if (T.career && !hasTool(a, t)) { add(a, id(t, 1), 1); n++; } return n; }
-module.exports = { MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, hours, money, mats, bonus, addItems, best, hasTool, giveAll, buy, send, cancel, claim, smelt, workDrop, fishDrop, color, view };
+module.exports = { extra, speed, level, MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, hours, money, mats, bonus, addItems, best, hasTool, giveAll, buy, send, cancel, claim, smelt, workDrop, fishDrop, color, view };

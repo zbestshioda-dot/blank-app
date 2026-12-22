@@ -5,8 +5,8 @@
 // gainText(msg, icon)                  a whole notice about something you got ("ส่งเอกสาร… ได้ 350 LC")
 const GF = { q: [], on: [], said: [], t: 0, last: 0, gone: 0, box: null, h: 0 };
 // a notice that tells an amount you received (not one you paid, bought, or could still get)
-const GAIN_YES = /(?:ได้(?:รับ)?|รับ|รางวัล|โบนัส|ปัจจัย|ค่าจ้าง|ทิป)\s*(?:💎\s*)?\d[\d,.]*(?:\s*(?:LC|💎|หน่วย|EXP)|(?=\s*(?:$|[·!+(])))|(?:ได้(?:รับ)?|รับ)\s*💎\s*\d|\+\s*(?:💎\s*\d|\d[\d,.]*\s*(?:LC|EXP|💎))|EXP[^·]{0,8}\+\s*\d|ได้[^·]{1,40}\sx\d/;
-const GAIN_NO = /จ่าย|ซื้อ|เลเวล|กดรับ|ภาษี|กู้|ไม่ได้|พรุ่งนี้|ยังไม่|ไปรับ(?!งาน)|สูงสุด|คะแนน|ถ้า|จะได้|ต้อง|ราคา|อัปเดต|วันนี้ได้เงิน|อัปเป็น|เลื่อน/;
+const GAIN_YES = /(?:ได้(?:รับ)?|รับ|รางวัล|โบนัส|ปัจจัย|ค่าจ้าง|ทิป)\s*(?:💎\s*)?\d[\d,.]*(?:\s*(?:LC|💎|หน่วย|EXP)|(?=\s*(?:$|[·!+(])))|(?:ได้(?:รับ)?|รับ)\s*💎\s*\d|\+\s*(?:💎\s*\d|\d[\d,.]*\s*(?:LC|EXP|💎))|EXP[^·]{0,8}\+\s*\d|💞\s*\+\d|ได้[^·]{1,40}\sx\d/;
+const GAIN_NO = /จ่าย|ซื้อ|เลเวล|กดรับ|ภาษี|กู้|ไม่ได้|พรุ่งนี้|ยังไม่|ไปรับ(?!งาน)|สูงสุด|คะแนน|ถ้า|จะได้|ต้อง|ราคา|อัปเดต|วันนี้ได้เงิน|อัปเป็น|เลื่อน|ปลดล็อก/;
 const isGain = msg => GAIN_YES.test(msg) && !GAIN_NO.test(msg);
 const gainSay = txt => { const t = performance.now(); GF.said = GF.said.filter(s => t - s[0] < 4000); GF.said.push([t, String(txt)]); };   // already told elsewhere (a card, a notice): no second line for it
 const gainNum = n => n < 1 ? n.toFixed(2) : n < 100 && n % 1 ? n.toFixed(1) : Math.round(n).toLocaleString('en-US');

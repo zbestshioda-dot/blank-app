@@ -3,7 +3,7 @@
 // ---- beggars: the trash run. A street seen from behind the runner (Pepsiman style): three lanes, rubbish and coins to pick
 // up, cones / boxes / dogs to jump over, cars and bins to dodge. Faster and faster until you crash.
 let RUN = null;
-const RUN_ITEMS = { cup: ['🥤', 2], can: ['🥫', 3], bottle: ['🍾', 3], coin: ['🪙', 8] };
+const RUN_ITEMS = { cup: ['🥤', 5], can: ['🥫', 8], bottle: ['🍾', 8], coin: ['🪙', 20] };
 const RUN_OBS = { cone: ['🚧', 0], box: ['📦', 0], dog: ['🐕', 0], car: ['🚗', 1], bin: ['🗑️', 1], cart: ['🛒', 0] };
 function runStart(seed) {
   closePanel();
@@ -60,10 +60,10 @@ function runCrash(quit) {
   const R = RUN; if (!R || R.crashed) return;
   R.crashed = performance.now(); R.shake = 1; FX.play(quit ? 'click' : 'fail'); if (!quit && navigator.vibrate) navigator.vibrate([80, 40, 120]);
   const g = R.got, d = Math.floor(R.dist), best = me.stats?.runBest || 0, rec = d > best && d >= 50, bonus = rec ? Math.min(100, 20 + Math.floor(d / 10)) : 0;   // same numbers as server/trashrun.js
-  const val = g.cups * 2 + g.cans * 3 + g.bottles * 3 + g.coins * 8 + Math.floor(d / 100) * 4 + bonus;
+  const mul = 1 + (me.jx?.pay || 0) / 100, cap = Math.round(500 * mul), val = Math.round((g.cups * 5 + g.cans * 8 + g.bottles * 8 + g.coins * 20 + Math.floor(d / 100) * 10 + bonus) * mul);
   setTimeout(() => {
     const e = $('#runEnd'); e.classList.remove('hidden');
-    e.innerHTML = `<h2>${quit ? '🛑 เลิกวิ่ง' : '💥 ชนแล้ว!'}</h2><div class="runSum"><div>🏃 ระยะทาง <b>${d} ม.</b> · 🏆 สถิติ ${Math.max(best, d)} ม.</div>${rec ? `<div class="runRec">🏆 สถิติใหม่! โบนัส ${money(bonus)}</div>` : best ? `<div><small>อีก ${best - d + 1} ม. จะทำลายสถิติ</small></div>` : ''}<div>🥤 แก้ว ${g.cups} · 🥫 กระป๋อง ${g.cans} · 🍾 ขวด ${g.bottles} · 🪙 เหรียญ ${g.coins}</div><div class="runVal">ขายของเก่าได้ประมาณ <b>${money(Math.min(450, val))}</b>${val > 450 ? '<br><small>(ได้สูงสุด 450 LC ต่อรอบ)</small>' : ''}</div></div><button class="primary big" id="runOk">♻️ เอาไปขาย</button>`;
+    e.innerHTML = `<h2>${quit ? '🛑 เลิกวิ่ง' : '💥 ชนแล้ว!'}</h2><div class="runSum"><div>🏃 ระยะทาง <b>${d} ม.</b> · 🏆 สถิติ ${Math.max(best, d)} ม.</div>${rec ? `<div class="runRec">🏆 สถิติใหม่! โบนัส ${money(bonus)}</div>` : best ? `<div><small>อีก ${best - d + 1} ม. จะทำลายสถิติ</small></div>` : ''}<div>🥤 แก้ว ${g.cups} · 🥫 กระป๋อง ${g.cans} · 🍾 ขวด ${g.bottles} · 🪙 เหรียญ ${g.coins}</div><div class="runVal">ขายของเก่าได้ประมาณ <b>${money(Math.min(cap, val))}</b>${val > cap ? `<br><small>(ได้สูงสุด ${money(cap)} ต่อรอบ)</small>` : ''}</div></div><button class="primary big" id="runOk">♻️ เอาไปขาย</button>`;
     $('#runOk').onclick = () => { send({ t: 'trashrun.end', ...g, dist: Math.floor(R.dist) }); $('#runWin').classList.add('hidden'); RUN = null; };
   }, quit ? 100 : 1100);
 }

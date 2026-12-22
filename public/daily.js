@@ -276,14 +276,14 @@ function townXtraDraw(X, Y, t) {
 }
 function staffFolkChoices(n, fd) {   // 💞 story / request / gift buttons for a staff member you can befriend
   const o = { id: n.id, fid: fd.id, name: n.name, face: NPC_FACE[n.id] }, rq = fd.req, have = rq ? (me.inv?.[rq.item] || 0) : 0;
-  const req = rq && !rq.done ? [{ label: have >= rq.n ? `📦 ส่ง ${G.items[rq.item]?.icon || ''} x${rq.n} (${money(rq.pay)})` : `📋 ขอ ${G.items[rq.item]?.icon || ''}${G.items[rq.item]?.name || ''} ${have}/${rq.n}`, cls: have >= rq.n ? 'good' : '', fn: () => { if (have >= rq.n) { send({ t: 'folkdo', fid: fd.id }); dialogClose(); } else toast(`หา${G.items[rq.item]?.name || ''}ได้ที่${whereGet(rq.item)}`, '📋', false); } }] : [];
+  const req = rq && !rq.done ? [{ label: have >= rq.n ? `📦 ส่ง ${G.items[rq.item]?.icon || ''} x${rq.n} (${money(rq.pay)})` : `📋 ขอ ${G.items[rq.item]?.icon || ''}${G.items[rq.item]?.name || ''} ${have}/${rq.n}`, cls: have >= rq.n ? 'good' : '', hot: have >= rq.n, ready: have >= rq.n, fn: () => { if (have >= rq.n) { send({ t: 'folkdo', fid: fd.id }); dialogClose(); } else toast(`หา${G.items[rq.item]?.name || ''}ได้ที่${whereGet(rq.item)}`, '📋', false); } }] : [];
   const gift = { label: fd.gave ? '🎁 ให้ของแล้ววันนี้' : `🎁 ให้ของขวัญ · ${FOLK_LVN[fd.lv]}`, cls: fd.gave ? '' : 'good', fn: () => { dialogClose(); if (!fd.gave) openPanel({ kind: 'folkgift', npc: n.id, fid: fd.id }); } };
   return [...storyChoices(o), ...req, gift, ...loveChoices(o, fd)];
 }
 const staffFolk = n => { const b = s => String(s || '').replace(/\s*\(.*$/, '').trim(), k = b(n.name); return FOLKS?.find(f => f.desk && f.name === n.name) || FOLKS?.find(f => f.desk && b(f.name) === k) || null; };
 // tapping a townsperson NPC: a short chat (with their portrait), the profile one tap away
 const FOLK_TALK = {
-  folk_m1: [['เพิ่งเลิกงานมาครับ วันนี้ส่งเอกสารไปสิบรอบ', 'ขาลากเลย ฮ่าๆ'], ['ถ้าอยากทำงานบริษัท ต้องเรียนจบปริญญาตรีก่อนนะครับ', 'แล้วไปสมัครกับคุณนภาฝ่ายบุคคล ...อย่าไปตอนเธองอนก็พอ'], ['กาแฟวันนี้แก้วที่ห้าแล้ว', 'แปลกนะ แก้วสุดท้ายรสชาติเหมือนนมอุ่นทุกที', 'สงสัยลิ้นพี่เพี้ยน'], ['ความฝันของพี่คือได้นอนกลางวันวันธรรมดา', 'แค่วันเดียวก็พอ', 'ไม่ต้องเที่ยว ไม่ต้องรวย ขอแค่หลับยาวๆ 😴']],
+  folk_m1: [['เพิ่งเลิกงานมาครับ วันนี้ส่งเอกสารไปสิบรอบ', 'ขาลากเลย ฮ่าๆ'], ['ถ้าอยากทำงานบริษัท มีแล็ปท็อปเครื่องเดียวก็สมัครได้เลยครับ', 'ไปหาคุณนภาฝ่ายบุคคล ...อย่าไปตอนเธองอนก็พอ'], ['กาแฟวันนี้แก้วที่ห้าแล้ว', 'แปลกนะ แก้วสุดท้ายรสชาติเหมือนนมอุ่นทุกที', 'สงสัยลิ้นพี่เพี้ยน'], ['ความฝันของพี่คือได้นอนกลางวันวันธรรมดา', 'แค่วันเดียวก็พอ', 'ไม่ต้องเที่ยว ไม่ต้องรวย ขอแค่หลับยาวๆ 😴']],
   folk_f1: [['กำลังจะไปธนาคารค่ะ', 'ได้ยินว่าการ์ดบริษัทตัวหนึ่งขึ้นแรงมาก', '...แต่เมย์จะเอาเงินไปซื้อตุ๊กตากระต่ายแทน 🐰'], ['น้องมุกที่ร้านแฟชั่นให้คะแนนชุดเมย์ 9 เต็ม 10!', 'คะแนนที่หายไปคือ... \'รองเท้าไม่เข้ากับอารมณ์\'', 'อารมณ์มีรองเท้าด้วยเหรอคะ'], ['เมย์สะสมตุ๊กตามายี่สิบสามตัวแล้ว', 'ตั้งชื่อครบทุกตัว', 'ตัวที่ยี่สิบสี่... เมย์จะตั้งชื่อตามคนที่ให้มานะ 👀'], ['ชาไทยหวานน้อยไม่มีอยู่จริงค่ะ', 'สั่งหวานน้อยทีไรก็หวานปกติ', 'ซึ่งเมย์ชอบ เลยไม่เคยบ่น']],
   folk_f2: [['ป้าตื่นตีห้าทุกวัน ร้อยมาลัยไปถวายพระ', 'ทำบุญแล้วใจมันฟูนะหลาน'], ['หลวงพ่อเย็นบอกป้าว่า \'เย็นไว้โยม\'', 'ป้าก็เย็นมาตลอด', 'ยกเว้นตอนแม่ค้าแย่งที่ขายดอกไม้ อันนั้นร้อนนิดนึง'], ['เดี๋ยวนี้เมืองเราคนเยอะขึ้นเยอะเลย', 'ป้าดีใจจริงๆ มาลัยขายดีด้วย ฮิๆ'], ['ขนมไทยของโปรดป้าคือขนมชั้น', 'กินทีละชั้น ช้าๆ', 'ชีวิตก็เหมือนกัน ไม่ต้องรีบลูก']],
   folk_m2: [['วันนี้แดดแรงจัง', 'เลยใส่หมวกออกมา... แต่ยังดำเท่าเดิม'], ['ไปตกปลาริมหาดมา ได้ปลาทูสองตัว', 'อันที่จริงตัวเท่าแขน', '...โอเค เท่านิ้ว อย่าบอกน้าเล็กนะ'], ['พี่ซ่อมรถเสร็จก็ไปตกปลาต่อ', 'เครื่องยนต์กับเบ็ดตกปลาเหมือนกันนะ', 'ต้องใจเย็น ฟังเสียง แล้วรอจังหวะ'], ['แข่งตกปลาสองทุ่มคืนนี้พี่ต้องได้ที่หนึ่ง!', 'พลาดมาสามคืนแล้ว', 'คืนนี้พี่มีเหยื่อลับ... ใส้กรอกจากร้านสะดวกซื้อ']],
@@ -291,7 +291,7 @@ const FOLK_TALK = {
   mprang_happy: [['หนูได้แลกสติกเกอร์กับพี่ข้างบ้านด้วย', 'ได้รูปปลาโลมาวิบวับ! เขินจัง'], ['ลุงโป่งให้ลูกโป่งสีชมพูหนูทุกเย็น', 'หนูตั้งชื่อว่า \'ปุ้ง\' ทุกลูกเลย', 'ปุ้งหนึ่ง ปุ้งสอง... ตอนนี้ถึงปุ้งเจ็ดสิบแล้วค่ะ 🎈'], ['รู้ไหมคะ ที่ทะเลมีคนตกโลมาได้ด้วย!', 'หนูจะไปช่วยน้าเล็กตกบ้าง', 'แต่หนูจะปล่อยคืนนะ ให้มันกลับบ้านหาแม่'], ['หนูไปร้านพี่มะลิทุกวัน', 'ลูบแมวได้ห้านาที ลูบหมาร้านพี่ภูผาได้ห้านาที', 'ยุติธรรมค่ะ หนูไม่อยากให้ใครน้อยใจ']],
   folk_f3: [['ป้าปลูกผักหน้าบ้านมาสิบปีแล้ว', 'เพื่อนบ้านน่ารักทุกคน ...ยกเว้นนกที่มาจิกพริกป้า'], ['ปลูกผักในลานบ้านสนุกนะ', 'ลองดูสิ รดน้ำทุกวัน แล้วมันจะตอบแทนเราเอง 🌶️'], ['ทุเรียนของโปรดป้าเลย', 'กลิ่นแรงก็ช่างมัน', 'ตาเฉยข้างบ้านบ่น แต่ก็มาขอชิมทุกที ฮ่าๆ'], ['ลูกหลานป้าอยู่ในเมืองหมด', 'มาเยี่ยมปีละสองสามที', 'ป้าเลยรักคนในหมู่บ้านเหมือนลูกหลานไปแล้ว']],
   folk_m4: [['สมัยตาหนุ่มๆ ที่นี่ยังเป็นทุ่งนาอยู่เลย', 'เดี๋ยวนี้มีร้านสะดวกซื้อแล้ว สะดวกจริงๆ'], ['ตาชื่อเฉย เพราะตอนเกิดตาไม่ร้องเลย', 'หมอตีก้นสามที ตาก็เฉย', 'นิสัยติดตัวมาจนทุกวันนี้... ฮ่าๆ'], ['ทุกบ่ายตาไปนั่งหน้าร้านยายบุญ', 'เล่าเรื่องเดิมทุกวัน', 'ยายบุญก็ฟังทุกวัน... นั่นแหละที่ตาชอบเขา'], ['ออกมาเดินเล่นทุกเย็น', 'หมอแพรบอกว่าดีต่อหัวใจ', 'หัวใจตาแข็งแรงดี... แค่เต้นแรงตอนเห็นขนมครก']],
-  folk_m5: [['เพิ่งเลิกเรียนครับ', 'การบ้านเยอะมากเลย 😩'], ['โตขึ้นผมอยากเป็นตำรวจ', 'ต้องเรียนจบ ม.6 ก่อน', 'ผู้กองเอกบอกว่าตำรวจต้องกินไอติมเก่งด้วย ผมพร้อมมาก!'], ['ยายบุญแถมลูกอมผมทุกวัน', 'แม่บอกว่าฟันผุแล้ว', 'แต่ยายแถมให้แม่ด้วย แม่เลยไม่บ่นแล้ว 🍬'], ['ผมชนะพี่ต้นกล้าในเกมตาหนึ่งด้วย!', 'เขาบอกว่าแกล้งให้ชนะ', 'แต่หน้าเขาไม่ได้แกล้งนะครับ ฮ่าๆ']],
+  folk_m5: [['เพิ่งเลิกเรียนครับ', 'การบ้านเยอะมากเลย 😩'], ['โตขึ้นผมอยากเป็นตำรวจ', 'ตอนนี้ฝึกวิ่งไล่หมาอยู่ทุกเย็น', 'ผู้กองเอกบอกว่าตำรวจต้องกินไอติมเก่งด้วย ผมพร้อมมาก!'], ['ยายบุญแถมลูกอมผมทุกวัน', 'แม่บอกว่าฟันผุแล้ว', 'แต่ยายแถมให้แม่ด้วย แม่เลยไม่บ่นแล้ว 🍬'], ['ผมชนะพี่ต้นกล้าในเกมตาหนึ่งด้วย!', 'เขาบอกว่าแกล้งให้ชนะ', 'แต่หน้าเขาไม่ได้แกล้งนะครับ ฮ่าๆ']],
 };
 // how each townsperson greets you, warmer as your friendship grows ({n} = your name)
 const FOLK_HI = {
@@ -400,7 +400,7 @@ function talkToTown(o, resume = false) {
     const extra = [fd?.today ? '🎂 วันนี้วันเกิดฉันเองนะ!' : null, mem, fd?.doing && lv >= 1 ? `ตอนนี้${fd.doing}` : null].filter(Boolean);
     const rq = fd?.req, have = rq ? (me.inv?.[rq.item] || 0) : 0;
     if (rq && !rq.done) extra.push(`[n]ขอให้ช่วยหน่อยได้ไหม... อยากได้ ${G.items[rq.item]?.icon || ''}${G.items[rq.item]?.name || ''} ${rq.n} ชิ้น (${whereGet(rq.item)}) เดี๋ยวให้ค่าเหนื่อย ${money(rq.pay)}`);
-    const req = rq && !rq.done ? [{ label: have >= rq.n ? `📦 ส่ง ${G.items[rq.item]?.icon || ''} x${rq.n}` : `📋 ยังมี ${have}/${rq.n}`, cls: have >= rq.n ? 'good' : '', fn: () => { if (have >= rq.n) { send({ t: 'folkdo', id: o.id, fid: o.fid }); dialogClose(); } } }] : [];
+    const req = rq && !rq.done ? [{ label: have >= rq.n ? `📦 ส่ง ${G.items[rq.item]?.icon || ''} x${rq.n} (${money(rq.pay)})` : `📋 ขอ ${G.items[rq.item]?.icon || ''}${G.items[rq.item]?.name || ''} ${have}/${rq.n}`, cls: have >= rq.n ? 'good' : '', fn: () => { if (have >= rq.n) { send({ t: 'folkdo', id: o.id, fid: o.fid }); dialogClose(); } else toast(`หา${G.items[rq.item]?.name || ''}ได้ที่${whereGet(rq.item)}`, '📋', false); } }] : [];
     const gift = { label: fd?.gave ? '🎁 ให้ของแล้ววันนี้' : '🎁 ให้ของขวัญ', cls: fd?.gave ? '' : 'primary', fn: () => { dialogClose(); if (!fd?.gave) openPanel({ kind: 'folkgift', npc: o.id, fid: o.fid }); } };
     if (LOVEV.id === o.fid) extra.unshift(LOVEV.dated ? 'วันนี้สนุกมากเลย คิดถึงนะ 💕' : 'มาหาแล้ว! วันนี้ว่างไหม ไปเที่ยวกันเถอะ 💕');
     return dialog({ name: o.name, face: o.face || null, npc: o.id, instant: true, lines: [hi, ...extra, ...t], choices: [...storyChoices(o), ...req, gift, ...loveChoices(o, fd), { label: tr('เรื่องเล่าลานเมือง'), fn: () => townNote(o, fd) }, { label: '💞 ชาวเมือง', fn: () => { dialogClose(); FN.openFolks(); } }, { label: '💬 คุยต่อ', fn: () => talkToTown(o) }, bye] });
@@ -805,7 +805,7 @@ function barHtml(k, st) {
   const fight = br ? `<div class="jobbox">🚨 <b>${esc(br.n)}</b> เมาอาละวาดอยู่ในบาร์!${job('police') ? `<div style="margin-top:6px">${B('🚓 ระงับเหตุ', { t: 'act', st, a: 'calm' }, 'primary big')}</div>` : '<br><small>แจ้งตำรวจแล้ว รอเจ้าหน้าที่มาระงับเหตุ</small>'}</div>` : '';
   const mix = job('bartender') ? jgBox('mix', 'ดูออเดอร์ แล้วหยิบส่วนผสมตามสูตรให้ถูกลำดับ') : '';
   const rows = Object.entries(B0.drinks).map(([id, d]) => itemRowRaw(d.icon, esc(d.name), `${money(d.price)}${d.health ? ` · ❤️${d.health}` : ''}${d.drunk > 0 ? ` · 🥴+${d.drunk}` : ' · ช่วยสร่างเมา'}`, B('สั่ง', { t: 'act', st, a: 'drink', id }, 'good', me.money < d.price))).join('');
-  return `${fight}${mix}<h2>🍸 บาร์ชิลล์ราตรี</h2><div class="sub">เปิด 18:00–03:00 · ดื่มแล้วความสุขเพิ่ม แต่แอลกอฮอล์ลดสุขภาพนิดหน่อย · เมามากจะเดินเซ และอาจหาเรื่องคนอื่นจนตำรวจมา! · น้ำเปล่า/กาแฟดำช่วยสร่างเมา</div>${meter}<div class="list">${rows}</div>`;
+  return `${fight}${mix}<h2>🍸 บาร์ชิลล์ราตรี</h2><div class="sub">${hoursTxt('bar')} · แอลกอฮอล์ลดสุขภาพนิดหน่อย · เมามากจะเดินเซ และอาจหาเรื่องคนอื่นจนตำรวจมา! · น้ำเปล่า/กาแฟดำช่วยสร่างเมา</div>${meter}<div class="list">${rows}</div>`;
 }
 // 📕 the developer's story (public/story.html), a flip book shown over the game; it posts {story:'close'} to close
 function storyOpen() {
@@ -1129,7 +1129,7 @@ function storyHint(s) {
   if (s.state === 'wait') return '🌙 บทต่อไปเปิดพรุ่งนี้';
   if (!st) return '';
   const who = folkById(st.npc)?.name || '', it = st.item && G.items[st.item];
-  const hr = st.h ? ` (ช่วง ${String(st.h[0]).padStart(2, '0')}:00–${String(st.h[1] % 24).padStart(2, '0')}:00)` : '';
+  const hr = st.h ? ` (ช่วง ${String(st.h[0]).padStart(2, '0')}:00–${String(st.h[1] % 24).padStart(2, '0')}:00 · ${waitTxt(st.h)})` : '';
   const need = st.items || (st.item ? [[st.item, st.n]] : []), list = need.map(([id, n]) => `${G.items[id]?.icon || ''}${G.items[id]?.name || id} ${Math.min(me.inv?.[id] || 0, n)}/${n}`).join(', ');
   const wh = st.k === 'give' && need.length ? ` · 🛒 หาที่: ${[...new Set(need.map(([id]) => itemWhere(id)))].join(', ')}` : '';
   return st.k === 'talk' ? `💬 ไปคุยกับ${who}` : st.k === 'give' ? `🎁 เอา ${list} ไปให้${who}${wh}` : st.k === 'pay' ? `💰 จ่าย ${money(st.cost)} ให้${who}`
@@ -1137,12 +1137,12 @@ function storyHint(s) {
     : st.k === 'go' ? `📍 ไปที่${st.label}${hr}` : `❓ ไปตอบคำถามของ${who}${st.hard ? ' (⚠️ ตอบผิดเริ่มบทใหม่)' : ''}`;
 }
 function storyChoices(o) {   // buttons for the story steps that happen with this townsperson
-  const ms = MSV?.step, main = ms && !MSV.end && ms.npc === o.fid && ms.k !== 'scene' ? [{ label: `📕 เรื่องหลัก: ${{ choice: '❓ ตัดสินใจ', give: '🎁 ให้ของ', do: '✅ รายงานผล' }[ms.k] || '💬 คุย'}`, cls: 'primary', fn: () => { dialogClose(); ms.k === 'choice' ? FN.msAsk() : FN.msAdv(); } }] : [];
+  const ms = MSV?.step, main = ms && !MSV.end && ms.npc === o.fid && ms.k !== 'scene' ? [{ label: `📕 เรื่องหลัก: ${{ choice: '❓ ตัดสินใจ', give: '🎁 ให้ของ', do: '✅ รายงานผล' }[ms.k] || '💬 คุย'}`, cls: 'good', hot: 1, fn: () => { dialogClose(); ms.k === 'choice' ? FN.msAsk() : FN.msAdv(); } }] : [];
   return [...main, ...STORIES.filter(s => s.state === 'on' && s.step?.npc === o.fid).map(s => {
     const st = s.step, need = st.items || (st.item ? [[st.item, st.n]] : []), miss = need.find(([id, n]) => (me.inv?.[id] || 0) < n);
     const label = st.k === 'give' ? `📖 ${s.name}: ให้ ${need.map(([id, n]) => `${G.items[id]?.icon || ''}x${n}`).join(' ')}${miss ? ' (ยังไม่ครบ)' : ''}` : st.k === 'choice' ? `📖 ${s.name}: ❓ ตอบคำถาม${st.hard ? ' ⚠️' : ''}`
       : st.k === 'pay' ? `📖 ${s.name}: 💰 จ่าย ${money(st.cost)}` : st.k === 'do' ? `📖 ${s.name}: 🎯 ${st.prog || 0}/${st.n}` : `📖 ${s.name} · บท ${s.n + 1}`;
-    return { label, cls: 'primary', fn: () => {
+    return { label, cls: 'good', hot: 1, ready: need.length > 0 && !miss, fn: () => {
       if (st.k === 'give' && miss) return toast(`ยังมี ${G.items[miss[0]]?.name || ''} ไม่ครบ (${me.inv?.[miss[0]] || 0}/${miss[1]}) · ${whereGet(miss[0])}`, '📖', false);
       if (st.k === 'choice') return dialog({ name: o.name, face: o.face || null, npc: o.id, lines: [stTxt(st.q)], choices: st.opts.map((t, c) => ({ label: t, fn: () => { dialogClose(); send({ t: 'story', o: s.o, c }); } })) });
       dialogClose(); send({ t: 'story', o: s.o });
@@ -1169,7 +1169,7 @@ function sleepFade() {
 function msHint(st) {
   if (!st) return '';
   const it = st.item && G.items[st.item], f0 = st.npc && folkById(st.npc), who = f0 ? f0.name : (st.npc ? msNm(st.npc) || 'คนในเรื่อง' : '');
-  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(me?.inv?.[st.item] ?? st.have ?? 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
+  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `${st.h ? `⏳ ${waitTxt(st.h)} · ` : ''}📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(me?.inv?.[st.item] ?? st.have ?? 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
     do: `✅ ${st.label} (${Math.min(st.prog || 0, st.n)}/${st.n})`, choice: `❓ ${st.q}` })[st.k] || '';
 }
 // 🔮 14-Type Viral Personality Wrapped Card (9:16 PNG for IG Story / TikTok)

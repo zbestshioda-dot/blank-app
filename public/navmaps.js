@@ -21,8 +21,8 @@ function workTarget(c) {
 }
 // 🙋 tap your own character (user-set 12 Dec, replaces the 💼 back-to-work button): walk to work, or to the nearest 🏍️ win / 🚌 bus stop to ride home
 function selfMenu() {
-  const wk = workTarget(me?.career);
-  const work = () => wk ? setGuide(wk, false, true) : openPanel({ kind: 'career' });
+  const none = me?.career === 'none', wk = workTarget(me?.career);
+  const work = () => none ? jobPick() : wk ? setGuide(wk, false, true) : openPanel({ kind: 'career' });
   const home = () => {
     const m = P.get(myId); if (!m) return; const A = areaOf(m.x, m.y), here = A ? mapOf(A.id) : 'town', from = A?.kind === 'room' && A.doorPt ? A.doorPt : m;
     const all = (G.stations || []).filter(s => s.type === 'transit'), same = all.filter(s => mapOf(s.area) === here), L = same.length ? same : all.filter(s => s.area === 'town');
@@ -31,9 +31,9 @@ function selfMenu() {
   };
   // 🪵 a small wood board over the town with two big picture buttons (user ask 12 Dec): where each one takes you is written under it
   $('#selfMenu')?.remove();
-  const wl = targetOf(wk)?.label || '';
+  const wl = none ? 'พี่ฟ้าพาไปสมัคร' : targetOf(wk)?.label || '';
   const d = document.createElement('div'); d.id = 'selfMenu';
-  d.innerHTML = `<b><img src="assets/hud/where.webp?v=d1" alt="">จะไปไหนดี?</b><div><button type="button" data-a="w"><span style="--ic:url(assets/hud/work.webp?v=d1)"></span><strong>กลับไปทำงาน</strong>${wl ? `<small>${esc(wl)}</small>` : ''}</button><button type="button" data-a="h"><span style="--ic:url(assets/hud/home.webp?v=d1)"></span><strong>กลับบ้าน</strong><small>วิน / ป้ายรถเมล์ใกล้สุด</small></button></div><button type="button" class="smX" aria-label="ปิด"></button>`;
+  d.innerHTML = `<b><img src="assets/hud/where.webp?v=d1" alt="">จะไปไหนดี?</b><div><button type="button" data-a="w"><span style="--ic:url(assets/hud/work.webp?v=d1)"></span><strong>${none ? 'หางานแรก' : 'กลับไปทำงาน'}</strong>${wl ? `<small>${esc(wl)}</small>` : ''}</button><button type="button" data-a="h"><span style="--ic:url(assets/hud/home.webp?v=d1)"></span><strong>กลับบ้าน</strong><small>วิน / ป้ายรถเมล์ใกล้สุด</small></button></div><button type="button" class="smX" aria-label="ปิด"></button>`;
   const close = () => { d.remove(); removeEventListener('pointerdown', out, true); }, out = e => { if (!d.contains(e.target)) close(); };
   d.onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.play('click'); if (b.dataset.a === 'w') work(); else if (b.dataset.a === 'h') home(); close(); };
   document.body.append(d); setTimeout(() => addEventListener('pointerdown', out, true), 0); setTimeout(close, 12000);
@@ -71,7 +71,7 @@ function drawGuide(X, Y, t) {
   const m = P.get(myId); if (!m) return;
   const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
   const d = Math.hypot(tg.x - m.x, tg.y - m.y);
-  if (tg.final && d < 2) { const here = guide.here || guide.onboarding; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่เพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
+  if (tg.final && d < 2) { const here = guide.here || guide.onboarding; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่ได้เลย', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
   wayArrow(m, tg, X, Y, t);
 }
 // the big yellow arrow round the player + a pulsing ring on the spot (also used by drawMisGuide indoors)

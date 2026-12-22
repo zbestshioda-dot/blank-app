@@ -28,6 +28,7 @@ function toast(msg, icon = '✅', ok = true, urgent = false) {
   const key = icon + msg, t0 = performance.now();
   if (recentToasts.get(key) > t0 - 8000) return;
   recentToasts.set(key, t0); if (recentToasts.size > 50) recentToasts.delete(recentToasts.keys().next().value);
+  { const e = /^\s*(\p{RI}\p{RI}|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)\s*/u.exec(msg); if (e && msg.length > e[0].length) { icon = e[1]; msg = msg.slice(e[0].length); } }   // one icon per notice: the message's own (they stood side by side: 💬 💬)
   // notices float above your own character's head (the CBT ticker stays at the top of the screen)
   // notices pop up in the middle of the screen, as the same card as the fishing cue
   if (nbQuiet() && ok && toast.busyUntil > performance.now()) {   // newcomer: one notice at a time, the rest wait their turn (warnings never wait)
@@ -38,7 +39,7 @@ function toast(msg, icon = '✅', ok = true, urgent = false) {
   const DANGER = new RegExp(['หมาป่า', 'ซอมบี้', 'อันตราย', 'ระวัง', 'หนีให้รอด', 'ถูกปล้น', 'โดนจับ', 'werewolf', 'zombie', 'danger', 'careful', 'robbed', 'arrested'].join('|'), 'i');   // danger lines get the red trim
   const routine = ok && !urgent && !DANGER.test(msg);
   gainSay(msg); if (routine && isGain(raw) && !stgBlocked()) return gainText(msg, icon);   // 🎁 something you got: the lines on the left. In a window: here, next to what you tapped
-  const reward = icon === '📬' || msg.includes('🎁') || msg.includes('ปลดล็อกความสำเร็จ') || /achievement unlocked/i.test(msg);
+  const reward = icon === '📬' || icon === '🎁' || raw.includes('🎁') || msg.includes('ปลดล็อกความสำเร็จ') || /achievement unlocked/i.test(msg);
   if (routine && (fishingBusy() || phoneOrigin || (reward && browsingPanel()))) {
     recentToasts.delete(key);
     return deferPhoneNotice(key, () => toast(msg, icon));

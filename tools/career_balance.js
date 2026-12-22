@@ -7,6 +7,8 @@ const D = require('../server/data');
 const MIS = require('../server/missions');
 const JX = require('../server/jobxp');
 const MISFUN = require('../server/misfun');
+const ICUG = require('../server/icugame');
+const WPAY = require('../server/workpay');
 const src = fs.readFileSync(require.resolve('../server/index'), 'utf8');
 function section(start, end) {
   const i = src.indexOf(start), j = src.indexOf(end, i + 1);
@@ -18,7 +20,7 @@ function simulate() {
   let seed = 7, clock = 0, cash = 0, xp = 0;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const ST = Object.fromEntries(D.STATIONS.map(s => [s.id, s]));
-  const env = { D, MIS, JX, MISFUN, ST, jobXp: JX.jobXp, lvXp: JX.lvXp,
+  const env = { D, MIS, JX, MISFUN, ICUG, WPAY, workRow: () => null, ST, jobXp: JX.jobXp, lvXp: JX.lvXp,
     Math: Object.assign(Object.create(Math), { random }), now: () => clock,
     pick: pool => pool[Math.floor(random() * pool.length)], rnd: (a, b) => a + random() * (b - a),
     clamp: (x, lo, hi) => Math.min(hi, Math.max(lo, x)), standNear: (_, x, y) => [x, y],
@@ -36,7 +38,7 @@ function simulate() {
     'function treat(a) { const s = { idx: 0 }, m = { a: "treat", tx: "test" }, wb = 1; let wdAt; switch("bed.treat") {',
     section("case 'bed.revive':", "\n    }"), '} } }',
     section('function jobGame(', 'function infoOf('),
-    'this.lvl = lvl; this.cases = ICU_CASES; function startCase(a) {',
+    'this.lvl = lvl; this.cases = ICUG.CASES; function startCase(a) {',
     section("const l = lvl(a, 'doctor'), base = D.ICU.pay", 'return toast('), '}'
   ].join('\n'), env);
   // Build each route once from the job desk. No twists, exams or story missions.

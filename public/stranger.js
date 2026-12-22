@@ -69,7 +69,6 @@ function crowdEnts(A, ents, vis) {
     lottoStep(dt); if (vis(LTS.x, LTS.y, 3)) ents.push([LTS.y + .3, 14, { fx: 'lotto' }]);
   }
   for (const g of GHOSTS) if (g.area === A.id && vis(g.x, g.y, 2)) ents.push([g.y + .3, 14, { fx: 'ghostw', g }]);
-  spiritBtn();
   if (NO_PIGEONS) { } else if (A.id === 'temple' || A.id === 'town') { const me0 = P.get(myId), PIG = A.id === 'temple' ? WATB : TWNB;
     for (const b of PIG) {   // pigeons peck about the courtyard and take off when someone walks up
       const near = me0 && Math.hypot(me0.rx - b.x, me0.ry - b.y) < 1.8 || L.some(m => Math.hypot(m.rx - b.x, m.ry - b.y) < .9);

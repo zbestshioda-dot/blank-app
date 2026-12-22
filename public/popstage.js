@@ -3,7 +3,7 @@
 // stage(el, ms)      big "well done" cards: one at a time, never over an open window / map / talk (they wait until it closes)
 // popup() asks       one at a time too: your own question first, then the ones that wait (small "+2" on the card)
 // freeSpot()         where a pop-up of that size fits without touching the HUD, your character or another pop-up
-const POP_HUD = '#card,#topRight,#topupBtn,#passBtn,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#znBar,#jailBar,#updBar,#fcChip,#townBtn,#godBtn,#flyBtn,#keyHint';
+const POP_HUD = '#card,#topRight,#topupBtn,#passBtn,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#znBar,#jailBar,#updBar,#fcChip,#townBtn,#godBtn,#flyBtn,#keyHint,#farmHud .fBed';
 const POP_CARDS = '#reqs>.req:first-child,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gcNews,.shareChip,.gf,#callChip,#dogChip,#misChip,#fishCue,#ngPost';
 const STG = { q: [], cur: null, until: 0, tick: 0 };
 // centre of the w×h box nearest to (px,py) that touches none of the boxes; sideways costs a bit more than up / down so cards stay centred (side: how much). null = no room

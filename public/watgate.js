@@ -86,6 +86,6 @@ function drawRideThing(s, X, Y, t) {
 const npcPatients = {};
 function npcPatient(b, s) {
   const key = b[1]; let n = npcPatients[key];
-  if (!n) { const h = [...String(b[0])].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); n = npcPatients[key] = { id: key, npc: 1, name: b[0], g: h % 2 ? 'f' : 'm', lk: { hair: ['brown', 'black', 'blonde', 'ginger'][h % 4], shirt: SHIRT_IDS[(h >> 3) % 4], pants: ['gray', 'jeans', 'brown'][(h >> 5) % 3] }, pose: 'hosp', dz: ['🤒'] }; }
+  if (!n) { const h = [...String(b[0])].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); n = npcPatients[key] = { id: key, npc: 1, name: b[0], g: /^(คุณ)?(ป้า|ยาย)|^น้องปิ่น/.test(b[0]) ? 'f' : /^(คุณ)?(ลุง|ตา|สม)|^(พี่|หนุ่ม|ช่าง|พ่อ)/.test(b[0]) ? 'm' : h % 2 ? 'f' : 'm', lk: { hair: /^(คุณ)?(ยาย|ตา|ลุง|ป้า)/.test(b[0]) ? 'silver' : ['brown', 'black', 'blonde', 'ginger'][h % 4], shirt: SHIRT_IDS[(h >> 3) % 4], pants: ['gray', 'jeans', 'brown'][(h >> 5) % 3] }, pose: 'hosp', dz: ['🤒'] }; }
   n.rx = n.x = s.x; n.ry = n.y = s.y; return n;
 }

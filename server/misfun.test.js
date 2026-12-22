@@ -17,7 +17,7 @@ T('pick: right answers kept off the wire, graded on the server', () => {
 T('math questions are right', () => { const s = F.miniSpec('merchant'); for (let i = 0; i < 3; i++) { const p = +s.pub.rounds[i].q.match(/ของ (\d+)/)[1]; assert.equal(+s.pub.rounds[i].opts[s.right[i]], 100 - p); } });
 T('mash: capped by time, too early = null', () => {
   const s = F.miniSpec('police'); assert.equal(F.miniScore(s, { taps: 999 }, 1000), null);
-  assert.equal(F.miniScore(s, { taps: 16 }, 5000), .5); assert.equal(F.miniScore(s, { taps: 999 }, 5000), 1);
+  assert.equal(F.miniScore(s, { taps: 14 }, 5000), .5); assert.equal(F.miniScore(s, { taps: 28 }, 2400), 1); assert.equal(F.miniScore(s, { taps: 20 }, 2400), null); assert.equal(F.miniScore(s, { taps: 999 }, 5000), 1);
 });
 T('tap: hits / rounds', () => { const s = F.miniSpec('chef'); assert.equal(F.miniScore(s, { hits: 2 }, 3000), 2 / 3); assert.equal(F.miniScore(s, { hits: 9 }, 3000), 1); assert.equal(F.miniScore(s, { hits: 3 }, 500), null); });
 T('stars', () => {
@@ -25,6 +25,7 @@ T('stars', () => {
   assert.equal(F.stars({ frac: .6, acc: [1], wrong: 0 }), 2);
   assert.equal(F.stars({ frac: .9, acc: [.2], wrong: 1 }), 1);
   assert.equal(F.stars({ frac: .3, acc: [1], wrong: 0, pen: 1 }), 2);
+  assert.equal(F.starWhy({ frac: .3, acc: [1] }), ''); assert.match(F.starWhy({ frac: .3, acc: [1], wrong: 1 }), /ตอบ/); assert.match(F.starWhy({ frac: .6, acc: [1] }), /เวลา/); assert.match(F.starWhy({ frac: .3, acc: [.4] }), /มินิเกม/); assert.match(F.starWhy({ frac: .3, acc: [1], pen: 1 }), /ไม่คาดคิด/);
 });
 T('tips grow with regulars', () => { assert.equal(F.tip(100, 1), 0); assert.equal(F.tip(100, 2), 8); assert.equal(F.tip(100, 3), 25); assert.equal(F.tip(100, 3, 50), 45); });
 T('twists: one in six, all well formed', () => {

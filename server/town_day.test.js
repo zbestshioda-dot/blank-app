@@ -32,7 +32,7 @@ console.log('ok   current and next activities for 9 residents over 24 hours, mid
 const noop = () => {};
 let got = 0;
 const ctx = { D, ST, areaId: a => D.areaAt(a.x, a.y)?.id, markMe: noop, toast: noop, quest: noop,
-  stat: noop, joy: noop, workPart: noop, money: String, earn: (a, n) => { got += n; return n; }, tier: () => 0, wellbeing: () => 1 };
+  WPAY: require('./workpay'), workRow: () => null, stat: noop, joy: noop, workPart: noop, money: String, earn: (a, n) => { got += n; return n; }, tier: () => 0, wellbeing: () => 1 };
 vm.runInNewContext(section('function deliveryReached(', 'function doctorTick(') + '\nthis.destinations = DOC_DESTS;', ctx);
 const t = Date.now(), day = D.dayAt(t);
 const courier = { ...D.SPAWN, docjob: { day, dest: 'market', pay: 100 } };
@@ -55,6 +55,7 @@ for (const dest of ctx.destinations) {
     const base = worker.docjob.pay;
     assert(Number.isSafeInteger(base) && base > 0);
     got = 0;
+    worker.docjob.t -= 6e5;   // walked there: the ceiling for fast cars does not cut it
     ctx.officeTick({ ...worker, x: dest.x, y: dest.y }, t, D.SHIFT.end);
     assert.equal(got, D.JOB_PAY_MUL * base * D.SHIFT.otMul);
   }
@@ -62,15 +63,15 @@ for (const dest of ctx.destinations) {
 console.log('ok   market requires arrival, single payment, office routes × levels', ctx.destinations.length * D.OFFICE_WAGE.length);
 
 // Gross per active real hour. Equal visits, no buffs, tips, taxes, breaks or daily soft cap.
-Object.assign(ctx, { now: () => t, hourNow: () => 10, depressed: () => false, spend: () => true,
+Object.assign(ctx, { now: () => t, hourNow: () => 10, depressed: () => false, spend: () => true, ICUG: require('./icugame'),
   earn: (_, n) => { got += Math.round(n); return Math.round(n); },
   boost: () => 0, feed: noop, send: noop, addXp: noop, workPart: noop, JX: { misXp: noop },
-  MISFUN: { stars: () => 2, tip: () => 0 }, standNear: (_, x, y) => [x, y] });
+  MISFUN: { stars: () => 2, tip: () => 0, starWhy: () => '' }, standNear: (_, x, y) => [x, y] });
 vm.runInNewContext([
   section('const SPEED =', '\n'), section('function routeTo(', 'const HAIRS ='),
-  section('const jobPay =', '\n'), section('const ICU_CASES =', 'function misView('),
+  section('const jobPay =', '\n'), section('function icuCase(', 'function misView('),
   section('function misNext(', 'const G_CAR_NAME'),
-  'this.speed = SPEED; this.cases = ICU_CASES; function startCase(a) {',
+  'this.speed = SPEED; this.cases = ICUG.CASES; function startCase(a) {',
   section("const l = lvl(a, 'doctor'), base = D.ICU.pay", 'return toast('), '}'
 ].join('\n'), ctx);
 const exit = D.ROOMS.find(r => r.bld === 'office').exit;
@@ -91,7 +92,7 @@ for (let level = 1; level <= D.ICU.pay.length; level++) {
   for (const dest of ctx.destinations) {
     ctx.pick = pool => pool.find(s => s.id === dest.id);
     const a = {};
-    ctx.docPickup(a);
+    ctx.docPickup(a); a.docjob.t -= 6e5;
     ctx.officeTick(Object.assign(a, { x: dest.x, y: dest.y }), t, 10);
     assert.equal(a.docjob, null);
   }

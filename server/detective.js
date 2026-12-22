@@ -59,6 +59,14 @@ function build({ L, stOf, reachFrom, blocked, now }) {
 // what a suspect says when questioned (the culprit lies about the place; the CCTV clue shows it was empty)
 const statement = q => `ตอนเกิดเหตุ${q.g === 'f' ? 'ฉัน' : 'ผม'}อยู่ที่${q.place}${pick([' มีคนเห็นด้วยนะ', ' ไปทำธุระอยู่', ' ถามคนที่นั่นได้เลย'])}`
   + (q.oops ? ` · ${q.oops[2].replace('{me}', q.g === 'f' ? 'ฉัน' : 'ผม')}` : '');
+// the answer card once somebody was named: the culprit, the lie that gave them away, and the clue that pins them
+function solution(c, i, e) {
+  const cul = c.sus[c.ci], q = c.clues[e], real = c.clues.filter(x => x.k !== 'herring' && x.k !== 'cctv');
+  return [
+    { q: '👤 คนร้าย', you: c.sus[i]?.name || '-', ans: `${cul.name} (${cul.desc})`, ok: i === c.ci, why: `บอกว่าอยู่ที่${cul.place} แต่กล้องแถวนั้นไม่เห็นใครเลย` },
+    { q: '🔎 หลักฐาน', you: q?.text || '-', ans: (q && q.k !== 'herring' ? q : real[0] || c.clues.find(x => x.k === 'cctv')).text, ok: !!q && q.k !== 'herring', why: q?.k === 'herring' ? 'ของชิ้นนั้นหายไปก่อนเกิดเหตุ เป็นเบาะแสหลอก' : `ตรงกับ${cul.name}คนเดียวเมื่อดูครบทุกชิ้น` },
+  ];
+}
 // may the case be closed yet? at least one clue found and one suspect questioned
 const ready = c => c.clues.some(q => q.found) && c.sus.some(q => q.said);
 // accuse suspect i with clue e as evidence: right person + a found clue that really points at them
@@ -71,4 +79,4 @@ function judge(c, i, e) {
 }
 const PAY_HR = 1.25, CONSOLE = .2;   // Lv.2+ (red herring) pays +25% · a wrong accusation still gets 20% for the work
 const pay = (c, t, jobMul) => Math.round((120 + 30 * c.sus.length) * (1 + .4 * Math.max(0, (c.until - t) / DET.limit)) * jobMul * (c.hr ? PAY_HR : 1));
-module.exports = { DET, trait, build, statement, ready, judge, pay, PAY_HR, CONSOLE };
+module.exports = { DET, trait, build, statement, ready, judge, pay, PAY_HR, CONSOLE, solution };

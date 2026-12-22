@@ -88,7 +88,7 @@ const auto = (a, townQuiet) => { const x = a.nx; return !!x && !x.off && !x.q &&
 const shown = (a, townQuiet) => { if (!auto(a, townQuiet) || a.nx.up) return false; a.nx.pop++; a.nx.up = 1; return true; };
 function closed(a, how) { const x = a.nx; if (!x?.up || how !== 'x' && how !== 'idle') return false; delete x.up; x[how]++; return true; }
 const gift = a => { if (!a.nx || a.nx.gf) return ''; a.nx.gf = 1; return GIFTS.find(k => !(a.furniture || []).includes(k)) || ''; };   // once per player
-const setOff = (a, on) => { if (!a.nx) return false; if (on) a.nx.off = 1; else delete a.nx.off; delete a.nx.up; return true; };
+const setOff = (a, on) => { const x = a.nx; if (!x) return false; if (on) x.off = 1; else delete x.off; delete x.up; return true; };
 
 // what the phone gets (texts included: it draws them as they are). place: a station id → what the phone can walk to
 function view(a, day, place = k => k) {

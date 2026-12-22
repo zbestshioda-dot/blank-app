@@ -23,6 +23,9 @@ let j = S.judge(c, { who: c.ci, why: c.mi, how: c.wi, pins }); assert.ok(j.all &
 j = S.judge(c, { who: (c.ci + 1) % 3, why: c.mi, how: c.wi, pins }); assert.ok(!j.all && j.pay === S.PAY.part && j.goat === c.sus[(c.ci + 1) % 3].name);
 j = S.judge(c, { who: (c.ci + 1) % 3, why: (c.mi + 1) % 4, how: c.wi, pins }); assert.strictEqual(j.pay, 0);
 console.log('ok   judge: all 3 / 2 of 3 / wrong, scapegoat named');
+{ const bad = { who: (c.ci + 1) % 3, why: c.mi, how: (c.wi + 1) % 4, pins }, R = S.solution(c, bad); assert.deepStrictEqual(R.map(r => r.ok), [false, true, false]); assert.strictEqual(R[0].ans, c.sus[c.ci].name); assert.strictEqual(R[0].you, c.sus[bad.who].name);
+  assert.ok(R.every(r => r.ans && r.you && r.why) && R[0].why.includes(c.sus[c.ci].job)); assert.ok(S.solution(c, { who: c.ci, why: c.mi, how: c.wi }).every(r => r.ok)); }
+console.log('ok   answer card: truth, your answer, and why');
 assert.ok(S.reveal(0) > S.reveal(1) && S.reveal(1) > S.reveal(2) && S.reveal(9) === S.reveal(2));
 assert.ok(S.payMul(2, false) > S.payMul(0, false) && S.payMul(0, true) > 1);
 assert.ok(S.letter({ ...c, goat: 'ป้าแดง' })[0].includes('ป้าแดง'));

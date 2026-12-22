@@ -34,7 +34,7 @@ for (const f of fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.
 const TPLK = require('./lang_tpl.js').keys;
 for (const f of [...require('./client_src.js').files(), ...fs.readdirSync(R('server')).filter(f => f.endsWith('.js') && !f.endsWith('.test.js') && !/^Index\.js$/.test(f)).map(f => 'server/' + f)])
   TPLK(fs.readFileSync(R(f), 'utf8')).forEach(k => out.add(k));
-const miss = [...out].filter(t => !have.has(t));
+const miss = [...out].filter(t => !have.has(t) && !/\.test\(|^\] :|^const \w+ = \//.test(t));   // (pieces of program code caught by the simple patterns above)
 if (process.argv.includes('--skip')) { fs.writeFileSync(SKIP, JSON.stringify(miss.sort(), null, 0).replace(/","/g, '",\n"') + '\n'); console.log(`marked ${miss.length} as known`); process.exit(0); }
 const fresh = miss.filter(t => !skip.has(t));
 const j = process.argv.indexOf('--json'); if (j > 0) fs.writeFileSync(process.argv[j + 1], JSON.stringify(fresh));

@@ -6,6 +6,11 @@ const growMul = (rain, drought, tier) => (rain ? 0.5 : drought ? 1.6 : 1) * (1 -
 const soilCost = (seed, n) => ({ seed: Math.ceil(seed / 3), cost: Math.ceil(seed / 3) * n, energy: Math.max(2, Math.ceil(n * .8)) });
 // ⛏️ digging your own soil with a hoe (bought once): 2 energy a cell, the dug cell is a free soil tile (worth nothing when thrown away)
 const HOE_PRICE = 500, DIG_EN = 5, WATER_EN = 5, DIG_MAX = 60;
+// 🚿 the can in the hand waters one cell (5 energy); the bed card waters every dry cell of the bed for the same energy as planting them
+const waterCost = n => n > 1 ? Math.max(WATER_EN, Math.ceil(n * .8)) : WATER_EN;
+// 🧺 the town market pays half the market price for home-grown produce (the farm buyer's old rate: that map is gone), other goods 30%
+const CROP_RATE = .5;
+const npcRate = (it, other) => it?.kind === 'crop' ? CROP_RATE : other;
 const isDug = k => /#d\d+$/.test(String(k));
 const digKey = owned => { const s = new Set(owned); let n = 1; while (s.has('gsoil#d' + n)) n++; return 'gsoil#d' + n; };
 const dugCount = owned => owned.filter(isDug).length;
@@ -23,4 +28,4 @@ const shopPrice = (id, CROPS) => TOOL_PRICE[id] || (/^sd_/.test(id) && Object.ha
 // plant up to n cells: free seeds first, then seed packets from the bag -> { free, bag, n (cells planted), energy }
 const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b, energy: Math.max(2, Math.ceil((f + b) * .8)) }; };
 const FIELD_SEEDS = 3;   // 🌱 the old big vegetable bed (gfield) takes 3 seeds a planting (same as its old seed price)
-module.exports = { FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
+module.exports = { waterCost, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };

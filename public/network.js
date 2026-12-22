@@ -76,7 +76,8 @@ function handle(m) {
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); payOpenRef = r; openPanel({ kind: 'topup' }); }, 1200); }
       break;
     case 'me': {
-      const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if ('bbLeft' in m) me._bbAt = Date.now(); if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
+      const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if ('bbLeft' in m) me._bbAt = Date.now(); if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && (me.sh && (!prev.sh || !prev.sh.ev.length && me.sh.ev.length))) openPanel({ kind: 'shadow' }); if (prev && me.case && !prev.case) openPanel({ kind: 'detcase' });   /* 🔐 a new letter / the evidence / a new case opens by itself */
+      if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
@@ -114,6 +115,8 @@ function handle(m) {
       break;
     case 'whl': { const o = P.get(m.id); if (o) { o.whlT = performance.now() + 1400; if (Math.hypot(o.x - (P.get(myId)?.x || 0), o.y - (P.get(myId)?.y || 0)) < 12) FX.play('rev'); } break; }
     case 'jg': jgOpen(m.k, m.seed); break;
+    case 'jgr': jgPaid(m); break;
+    case 'needlic': FX.play('fail'); needLic(m.why); break;
     case 'caught': FX.play('levelup'); { const s0 = P.get(myId); if (s0) { FX.burst(s0.x, s0.y - .6, '#ff4a4a', 18); FX.float(s0.x, s0.y - 1, '🚓 จับได้!', '#ffe14d', .6); } } break;
     case 'taxi': {
       const t0 = performance.now();
@@ -150,6 +153,7 @@ function handle(m) {
       if (m.kind === 'bell') { bellT = performance.now(); FX.play('bell'); FX.ring(m.x, m.y, '#ffd34d', 1400, 1.6); if (navigator.vibrate) navigator.vibrate(30); }
       else if (m.kind === 'pray') { FX.play('pray'); const p0 = P.get(myId); if (p0) { FX.float(p0.x, p0.y - 1.6, '✨', '#ffe9a0', .6); FX.burst(p0.x, p0.y - 1, '#ffd34d', 14); } }
       else if (m.kind === 'alms') { FX.play('chime'); FX.burst(m.x, m.y - .8, '#ffd34d', 18); FX.float(m.x, m.y - 1.4, '🙏', '#ffe9a0', .6); }
+      else if (m.kind === 'coin') { FX.float(m.x, m.y - 1.5, '🪙 สู้ๆ นะ', '#ffe28a', .42); const p0 = P.get(myId); if (p0) for (let i = 1; i < 6; i++) setTimeout(() => FX.sparkle(m.x + (p0.x - m.x) * i / 5, m.y + (p0.y - m.y) * i / 5 - .6 - Math.sin(i / 5 * 3.14) * .8, '#ffd34d', 3, .15), i * 70); }   // 🥣 a passer-by tosses a coin
       if (panel?.kind === 'wpray') refreshPanel(true);
       break;
     case 'siamsi': FX.play('chime'); siamsiPop(m); break;
@@ -198,7 +202,7 @@ function handle(m) {
     case 'dist': DIST = m.list || []; PB.id = null; break;   // the next place check is silent
     case 'nm': NMV = m; $('#nmBtn')?.classList.toggle('hidden', !m.open); if (panel?.kind === 'nightmkt') refreshPanel(true); break;
     case 'spon': SPONV = m; if (panel?.kind === 'spon') refreshPanel(true); break;
-    case 'ghosts': GHOSTS = m.list || []; break;
+    case 'ghosts': GHOSTS = m.list || []; if (panel?.kind === 'ghostw' && !GHOSTS.some(g => g.id === panel.gid)) closePanel(); break;   // 👻 it has gone to rest: no empty window left behind
     case 'ghost': BUS = m; $('#busBtn')?.classList.toggle('hidden', !m.on); break;
     case 'ghostride': busRide(m); break;
     case 'moment': msShow({ title: m.title, side: 1, lines: m.lines }); FX.play('chime'); break;   // ☔🌌 server/moments.js
@@ -295,6 +299,8 @@ function handle(m) {
     case 'mini': miniOpen(m); break;
     case 'mtw': twistDlg(m.icon, m.text, m.ch); FX.play('notice'); break;
     case 'mstar': starPop(m); break;
+    case 'homeup': homeGrew(m); break;   // 🏡 a better house / one more floor / more yard
+    case 'caseend': FX.play(m.ok ? 'levelup' : 'ding'); openPanel({ kind: 'caseend', d: m }); break;   // 🔎 the answer card
     case 'bigj': BIGJ = m.bj; break;
     case 'ck': ckLive = { prog: m.prog, t: performance.now() }; break;
     case 'kfx': cookFx(m.kind); break;

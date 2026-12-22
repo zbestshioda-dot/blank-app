@@ -202,31 +202,36 @@ function gangPanel(p) {
 const GSTAR = lv => lv >= 10 ? '#ff4a3a' : lv >= 7 ? '#a46bff' : lv >= 4 ? '#ffc83a' : '';
 function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelting) / 'tool' (tool shop: career tools, reel)
   const g = G.gear; if (!g) return '';
-  const inv = me.inv || {}, T = g.types, nm = k => `${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)}`;
-  const bon = (t, lv) => Math.round(100 * (T[t]?.career ? ((G.shop?.tools?.[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + Math.max(0, (g.bonus?.[lv] || 0) - (g.bonus?.[3] || 0)) : (g.bonus?.[lv] || 0)));   // same as the server's boost()
+  const inv = me.inv || {}, T = g.types, nm = k => `${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)}`, my = scope === 'mine' ? ['pick', 'ppe'] : [T[me.career] ? me.career : '', 'reel'].filter(Boolean);
+  const bon = (t, lv) => Math.round(100 * (T[t]?.career ? ((G.shop?.tools?.[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + (g.extra?.[lv] || 0) : (g.bonus?.[lv] || 0)));   // same as the server's boost()
+  const what = t => T[t]?.career ? 'ค่าจ้าง' : t === 'reel' ? 'ดึงปลาง่ายขึ้น' : t === 'pick' ? 'ตีแร่ได้มากขึ้น' : 'กันพิษและซอมบี้';
+  const perk = (t, to) => T[t]?.career && [4, 7, 10].includes(to) ? `<small class="gPerk">✨ ถึง +${to} แล้วทำงานหน้างานเร็วขึ้น ${{ 4: 20, 7: 40, 10: 60 }[to]}%</small>` : '';
   const inScope = t => (t === 'pick' || t === 'ppe') === (scope === 'mine');
   const mine = Object.keys(inv).filter(k => inv[k] > 0 && G.items[k]?.kind === 'gear' && T[G.items[k].gt] && inScope(G.items[k].gt)).sort((x, y) => G.items[y].glv - G.items[x].glv);
-  const up = mine.map(k => {
-    const it = G.items[k], to = it.glv + 1, c = GSTAR(it.glv);
-    if (to > 12) return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b><small>สูงสุดแล้ว · โบนัส +${bon(it.gt, it.glv)}%</small></div></div>`;
+  const top = my.map(t => mine.find(k => G.items[k].gt === t)).filter(Boolean);   // the piece you use now: first, with everything it needs
+  const up = k => {
+    const it = G.items[k], to = it.glv + 1, c = GSTAR(it.glv), big = top.includes(k);
+    if (to > 12) return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b><small>${what(it.gt)} +${bon(it.gt, it.glv)}% · สูงสุดแล้ว 🔥</small></div></div>`;
     const need = Object.entries(g.mats?.[it.gt]?.[to] || {}), cost = g.cost?.[to] || 0, ok = me.money >= cost && need.every(([m, q]) => (inv[m] || 0) >= q);
-    const ns = [`💰${cost.toLocaleString()}`, ...need.map(([m, q]) => `<span style="${(inv[m] || 0) >= q ? '' : 'color:#e05555'}">${nm(m)} ${inv[m] || 0}/${q}</span>`)].join(' · ');
-    return `<div class="item"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}<small>โบนัส +${bon(it.gt, it.glv)}% → +${bon(it.gt, to)}% · ${ns} · รอ ${g.hours?.[to] || 0} ชม.</small></div>${B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok)}</div>`;
-  }).join('');
-  const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม.</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
-  const hasGear = k => Object.keys(inv).some(ik => inv[ik] > 0 && G.items[ik]?.kind === 'gear' && G.items[ik].gt === k) || (me.gup || []).some(u => u && u.t === k);
-  const shop = k => T[k] ? `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${hasGear(k) ? '<button type="button" disabled style="opacity:.75">✅ มีแล้ว</button>' : B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>` : '';   // 🐾 same round cards as the pet shop
-  const careers = Object.keys(T).filter(k => T[k]?.career && k !== me.career && !(G.careers[k]?.secret));
+    const chip = (txt, good) => `<span class="gNeed ${good ? 'ok' : 'no'}">${txt}</span>`;
+    const ns = chip(`💰 ${cost.toLocaleString()} LC`, me.money >= cost) + need.map(([m, q]) => chip(`${nm(m)} ${inv[m] || 0}/${q}`, (inv[m] || 0) >= q)).join('');
+    const btn = B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok);
+    return `<div class="item gearRow ${big ? 'big' : ''}"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}
+      <span class="gBon">${what(it.gt)} <b>+${bon(it.gt, it.glv)}%</b> → <b class="up">+${bon(it.gt, to)}%</b></span>${perk(it.gt, to)}<span class="gNeeds">${ns}<span class="gNeed">⏳ รอ ${g.hours?.[to] || 0} ชม.</span></span></div>${btn}</div>`;
+  };
+  const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม. · ระหว่างนี้ร้านให้ยืมขั้น +${u.to - 1} ใช้ โบนัสไม่หาย</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
+  const hasGear = k => mine.some(ik => G.items[ik].gt === k) || (me.gup || []).some(u => u && u.t === k);
+  const shop = k => `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`;   // 🐾 same round cards as the pet shop
+  const buy = my.filter(k => !hasGear(k)).map(k => `<div class="item gearRow"><div class="em">${toolIco(k, 1, 32)}</div><div class="nm"><b>${esc(T[k].name)}</b><span class="gBon">${T[k].career ? 'ต้องมีก่อนทำงานอาชีพนี้' : what(k)}</span></div>${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`).join(''), rest = mine.filter(k => !top.includes(k));
+  const more = scope === 'mine' ? '' : Object.keys(T).filter(k => T[k].career && !my.includes(k) && !G.careers[k]?.secret && !hasGear(k)).map(shop).join('');
   const ores = Object.entries(g.ores || {}).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
-  const rule = 'อัปเกรด +2–+3 ใช้แค่เงิน · ⭐เหลือง +4–6 · 🌟ม่วง +7–9 · 🔥แดง +10–12 ต้องใช้แร่ถลุงแล้ว + ชิ้นส่วน + เงิน · ส่งแล้วรอ 2/6/12/24 ชม. · ซื้อขายอุปกรณ์และชิ้นส่วนได้ที่ตลาดกลาง';
-  const top = scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก) · ${rule} · ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่</div>
-    <div class="looks rshop cmp" style="margin-top:8px">${shop('pick')}${shop('ppe')}</div>`
-    : `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · ทุกอาชีพต้องมีอุปกรณ์ก่อนสมัครงาน · ${rule} · ชิ้นส่วนได้จากการทำงาน (ของอาชีพตัวเองหายากสุด) · ว่างงานได้ชิ้นส่วนจากการตกปลา</div>
-    <div class="looks rshop cmp" style="margin-top:8px">${T[me.career] ? shop(me.career) : ''}${shop('reel')}</div>
-    <details style="margin-top:6px"${T[me.career] ? '' : ' open'}><summary>${T[me.career] ? 'อุปกรณ์อาชีพอื่น' : '👇 เลือกอาชีพ = ซื้ออุปกรณ์ของอาชีพนั้น แล้วไปสมัครงานได้เลย'}</summary><div class="looks rshop cmp">${careers.map(shop).join('')}</div></details>`;
-  return `${top}
-    ${wait ? `<h3>⏳ กำลังอัปเกรด</h3><div class="list">${wait}</div>` : ''}<h3>🎒 อุปกรณ์ของฉัน</h3><div class="list">${up || '<div class="sub">ยังไม่มีอุปกรณ์</div>'}</div>
-    ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><canvas class="fspr" data-spr="x_smelter" width="110" height="90" style="display:block;margin:0 auto"></canvas><div class="list">${ores}</div>` : ''}`;
+  const free = !T[me.career] && scope !== 'mine';   // no job yet: every career's tool is what they came for
+  return `<div class="noFind">${scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก)</div>`
+    : `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · อุปกรณ์ขั้นสูงขึ้น = ค่าจ้างต่องานมากขึ้น</div>`}
+    <div class="list" style="margin-top:8px">${top.map(up).join('')}${wait}${buy}</div>
+    ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><canvas class="fspr" data-spr="x_smelter" width="110" height="90" style="display:block;margin:0 auto"></canvas><div class="list">${ores}</div>` : ''}
+    ${rest.length || more ? `<details style="margin-top:8px"${free ? ' open' : ''}><summary>${free ? '👇 มีอุปกรณ์ของอาชีพไหน ไปสมัครอาชีพนั้นได้เลย' : `🎒 อุปกรณ์ชิ้นอื่น (${rest.length})`}</summary><div class="list">${rest.map(up).join('')}</div>${more ? `<div class="looks rshop cmp" style="margin-top:8px">${more}</div>` : ''}</details>` : ''}
+    <details style="margin-top:8px"><summary>❔ อัปเกรดยังไง</summary><div class="sub">+2 กับ +3 ใช้แค่เงิน · ⭐ +4–6, 🌟 +7–9 และ 🔥 +10–12 ใช้แร่ถลุงแล้วกับชิ้นส่วนด้วย · ${scope === 'mine' ? 'ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่' : 'ชิ้นส่วนได้จากการทำงาน ว่างงานได้จากการตกปลา'} · แร่ตีได้ที่ป่าพิษแล้วถลุงที่โรงช่างคราฟ · ขาดชิ้นไหนซื้อจากผู้เล่นอื่นได้ที่ตลาดกลาง</div></details></div>`;
 }
 function craftHtml(st) {
   const inv = me.inv || {}, own = [...(me.furniture || []), ...(me.keep || [])];
@@ -320,7 +325,7 @@ function renderPanel(p) {
           ${jgBox('type', 'นั่งโต๊ะคอม พิมพ์เอกสารตามต้นแบบให้ตรงทุกตัวอักษร 12 บรรทัด')}
           ${B('📦 ลาออก', { fn: 'resignAsk' }, 'warn')}`;
       }
-      return `<h2>🏢 บริษัท ไทยเทค · ฝ่ายบุคคล</h2><div class="sub">${hoursTxt('office')} · เวลางาน ${hhmm(G.shift.start)}–${hhmm(G.shift.end)} + โอทีถึง ${hhmm(G.shift.ot)} (x${G.shift.otMul}) · ได้เงินตามจำนวนเอกสารที่ส่ง (ต้องจบปริญญาตรี)</div>${status}${job('office') ? '' : staffHint('office')}`;
+      return `<h2>🏢 บริษัท ไทยเทค · ฝ่ายบุคคล</h2><div class="sub">${hoursTxt('office')} · เวลางาน ${hhmm(G.shift.start)}–${hhmm(G.shift.end)} + โอทีถึง ${hhmm(G.shift.ot)} (x${G.shift.otMul}) · ได้เงินตามจำนวนเอกสารที่ส่ง</div>${status}${job('office') ? '' : staffHint('office')}`;
     }
     case 'ranch': {   // 🐄 the ranch office board: what the job is and what the barns give
       const R = G.ranch, rows = R.barns.map(b => { const W = R.work[b.k], it = G.items[W.item]; return `<div class="item"><div><b>${b.icon} ${b.label}</b><small>${W.feed} → รอ ${W.sec} วิ → ${W.got} ${it.icon}${it.name} x${W.n}+${W.extra ? ` + ${G.items[W.extra[0]].icon}${G.items[W.extra[0]].name} x${W.extra[1]}` : ''}</small></div></div>`; }).join('');
@@ -335,8 +340,8 @@ function renderPanel(p) {
     }
     case 'sdesk': {
       const L = me.enrolled && G.licenses[me.enrolled];
-      if (me.career === 'teacher') return `<h2>📖 โต๊ะเรียน</h2><div class="sub">👩‍🏫 ถ้ามีคนนั่งเรียนอยู่ กดสอนเพื่อช่วยให้จบคาบเร็วขึ้น ได้ค่าสอน (สอนคนเดิมซ้ำได้ทุก 1 นาที)</div>${B('👩‍🏫 สอนคนที่โต๊ะนี้', { t: 'act', st, a: 'teach' }, 'primary big')}`;
-      return `<h2>📖 โต๊ะเรียน</h2>${L ? `<div class="sub">กำลังเรียน${L.name} ${me.classes}/${L.classes} คาบ · นั่งครบ 1 ชั่วโมงในเกม = 1 คาบ</div>${B('📖 นั่งเรียน', { t: 'act', st, a: 'sit' }, 'primary big')}` : '<div class="sub">ต้องลงทะเบียนเรียนที่เคาน์เตอร์มหาวิทยาลัยก่อน (ม.6 / ปริญญาตรี)</div>'}`;
+      if (me.career === 'teacher') return `<h2>📖 โต๊ะเรียน</h2><div class="sub">👩‍🏫 ถ้ามีผู้เล่นนั่งเรียนอยู่ กดสอนเพื่อช่วยให้จบคาบเร็วขึ้น ได้ค่าสอน (สอนคนเดิมซ้ำได้ทุก 1 นาที)</div>${B('👩‍🏫 สอนคนที่โต๊ะนี้', { t: 'act', st, a: 'teach' }, 'primary big')}${ownBox('teacher')}`;
+      return `<h2>📖 โต๊ะเรียน</h2>${L ? `<div class="sub">กำลังเรียน${L.name} ${me.classes}/${L.classes} คาบ · นั่งครบ 1 ชั่วโมงในเกม = 1 คาบ</div>${B('📖 นั่งเรียน', { t: 'act', st, a: 'sit' }, 'primary big')}` : '<div class="sub">ลงทะเบียนเรียนที่เคาน์เตอร์มหาวิทยาลัยก่อน แล้วมานั่งโต๊ะไหนก็ได้ · ทุกคาบได้ <b>EXP อาชีพ</b></div>'}`;
     }
     case 'chair':
       return `<h2>💺 โต๊ะทำงาน</h2><div class="sub">สำหรับพนักงานบริษัท ตอนนี้งานบริษัทคือส่งเอกสาร 📄 รับงานที่ฝ่ายบุคคล (เคาน์เตอร์หน้าออฟฟิศ)</div>${needCareer('office')}`;
@@ -447,7 +452,7 @@ function renderPanel(p) {
       const g = GHOSTS.find(x => x.id === p.gid); if (!g) return '<h2>👻</h2><div class="sub">ผีตนนี้ไปสู่สุคติแล้ว</div>';
       const it = G.items[g.item] || {}, has = (me.inv[g.item] || 0) > 0, pay = Math.round(G.ghost.pay * (me.career === 'shaman' ? G.ghost.shamanMul : 1));
       return `<h2>👻 ${esc(g.name)}</h2><div class="sub">"${esc(g.ask)}"</div><div class="jobbox">ต้องการ: ${it.icon || '🎁'} <b>${esc(it.name || g.item)}</b> (มี ${me.inv[g.item] || 0}) · ได้ ${money(pay)}${me.career === 'brahmin' ? ' · ความดี +5' : ''}</div>
-        ${B(`🕯️ มอบให้ผี`, { t: 'ghostgive', id: g.id }, 'primary big', !has)}${has ? '' : '<div class="sub">ยังไม่มีของชิ้นนี้ ไปหามาก่อนนะ</div>'}`;
+        ${B(`🕯️ มอบให้ผี`, { t: 'ghostgive', id: g.id }, 'primary big', !has)}${has ? '' : `<div class="sub">ยังไม่มีของชิ้นนี้ · 🛒 หาที่: ${itemWhere(g.item)}</div>`}`;
     }
     case 'shamanjoin': return `<h2>🧿 หมอผีสายดำ</h2><div class="sub">"ฮึ... ความดีเจ้าติดลบถึงก้นบึ้งแล้ว ข้าเห็นแววเจ้า มาเป็นศิษย์ข้าไหม?"</div><div class="jobbox"><b>อาชีพลับ: หมอผี</b><div class="sub">${G.careers.shaman.desc}</div>${B('🧿 ยอมเป็นศิษย์', { t: 'shamanjoin' }, 'primary big', me.jobWait > 0)}</div>${me.career !== 'none' ? `<div class="sub">สมัคร = ลาออกจากงาน${G.careers[me.career]?.name || ''}</div>` : ''}`;
     case 'wpray': {
@@ -455,9 +460,9 @@ function renderPanel(p) {
       const h = hourNow(), A = me.alms;
       let monk = '';
       if (job('monk')) {
-        if (A) { const n = A.got.filter(Boolean).length; monk = `<div class="jobbox">🙏 <b>กำลังบิณฑบาต</b> รับบาตรแล้ว ${n}/${A.pts.length} จุด${n === A.pts.length ? ' · <b>ครบแล้ว! ยืนหน้าพระประธานแล้วจะได้ปัจจัยจากวัด</b>' : ' · ไปตามจุดสีทองบนแผนที่ในเมือง'}</div>`; }
+        if (A) { const n = A.got.filter(Boolean).length; monk = `<div class="jobbox">🙏 <b>กำลังบิณฑบาต</b> รับบาตรแล้ว ${n}/${A.pts.length} จุด${n === A.pts.length ? ' · <b>ครบแล้ว! ยืนหน้าพระประธานแล้วจะได้ปัจจัยจากวัด</b>' : ' · เดินตามลูกศรไปจุดใกล้สุด'}</div>${B(n === A.pts.length ? '📍 พาเดินกลับโบสถ์' : '📍 พาเดินไปจุดต่อไป', { fn: 'roundGo' }, 'good')}`; }
         else if (me.almsDay === dayNow()) monk = '<div class="jobbox ok">🙏 วันนี้บิณฑบาตแล้ว · พรุ่งนี้เช้าตื่นมาออกใหม่นะ</div>';
-        else monk = `<div class="jobbox">🌅 ออกบิณฑบาตได้ทุกเช้า 05:00–10:00 · ตอนนี้ ${h >= 5 && h < 10 ? '<b>ได้เวลาแล้ว!</b>' : 'ยังไม่ใช่เวลา'}</div>${B('🙏 ออกบิณฑบาต (⚡6)', { t: 'act', st, a: 'alms' }, 'primary big', !(h >= 5 && h < 10))}`;
+        else monk = `<div class="jobbox">🌅 ออกบิณฑบาตได้ทุกเช้า 05:00–10:00 (เวลาในเกม) · <b>${waitTxt([5, 10])}</b></div>${B('🙏 ออกบิณฑบาต (⚡6)', { t: 'act', st, a: 'alms' }, 'primary big', !(h >= 5 && h < 10))}`;
         monk += `<div class="sub">🍚 ฉันอาหารได้ 05:00–12:00 · หลังเพลฉันได้เฉพาะน้ำปานะ${me.monkFull ? ' · ✅ วันนี้ฉันอิ่มก่อนเพลแล้ว (บ่าย–ค่ำหิวช้าลง 60%)' : ' · ฉันจนอิ่มก่อนเที่ยง = บ่าย–ค่ำหิวช้าลง 60%'}</div>
           <div class="sub">🗓️ บวชมาแล้ว ${me.monkD || 0} วันในเกม · ${me.tid ? 'มีฉายา "ทิด" แล้ว' : (me.monkD || 0) >= 3 ? '<b>ครบ 3 วันแล้ว!</b> ลาสิกขา (ลาออก) ได้ฉายาถาวร "ทิด" + 🧘 จิตใจสงบ' : 'ครบ 3 วันแล้วลาสิกขา ได้ฉายาถาวร "ทิด" + 🧘 จิตใจสงบ'}</div>`;
       }
@@ -481,17 +486,18 @@ function renderPanel(p) {
       if (!c || c.stage === 'done' && !c.result) return `${head}<div class="jobbox">ยังไม่มีล็อตบนเวที · ถ้ามีพ่อค้าคนอื่นเปิดล็อตอยู่ กดเปิดล็อตจะได้แข่งล็อตเดียวกัน 👥</div>${B('🔨 เปิดล็อตถัดไป (⚡4)', { t: 'act', st, a: 'auction' }, 'primary big')}${secretB}${vend}`;
       if (c.stage === 'bid') {
         const bots = c.bots.map(b => `<div class="aucBot">${b.sent ? '✉️' : '🤔'} <b>${esc(b.name)}</b> <small>${esc(b.style)} · ${b.sent ? 'ยื่นซองแล้ว' : 'กำลังคิด...'}</small></div>`).join('');
-        const qv = [['ประหยัด', c.lo], ['กลางๆ', Math.round((c.lo + c.hi) / 2 * .9 / 10) * 10], ['สู้เต็มที่', Math.round((c.lo + c.hi) / 20) * 10]];
+        const top = Math.round((c.lo + c.hi) / 20) * 10, qv = [['🛡️ ไม่ขาดทุน', c.safe, 'good'], ['⚖️ ลุ้น', Math.round((c.safe + top) / 20) * 10, ''], ['🔥 เสี่ยงมาก', top, 'warn']];
         return `${head}${lot}<div class="aucTimer">⏱ เหลือเวลา <b class="auccd" data-t="${c.until}"></b></div><div class="aucBots">${bots}<div class="aucBot me">${c.my ? '✉️' : '✍️'} <b>คุณ</b> <small>${c.my ? `ยื่นแล้ว ${money(c.my)} (แก้ได้)` : 'ยังไม่ได้ยื่น'}</small></div></div>
           <div class="rowf" style="margin-top:8px"><input id="aucAmt" type="number" min="10" step="10" inputmode="numeric" placeholder="ราคาที่จะเสนอ (LC)" value="${c.my || ''}">${B(c.my ? '✉️ แก้ซอง' : '✉️ ยื่นซอง', { fn: 'aucBid', st }, 'primary')}</div>
-          <div class="grid3" style="margin-top:6px">${qv.map(([l, v]) => B(`${l}<br><small>${money(v)}</small>`, { t: 'act', st, a: 'bid', amt: v }, c.my === v ? 'primary' : '', v > me.money)).join('')}</div>
-          <div class="sub">เงินสดที่มี ${money(me.money)} · แตะปุ่มด้านบนเพื่อยื่นทันที · ไม่ยื่นก็ได้ ถ้าคิดว่าแพงเกินไป · กำไรวันนี้ ${money(me.aucP || 0)} / ${money(me.aucCap || 30000)}</div>${vend}`;
+          <div class="grid3" style="margin-top:6px">${qv.map(([l, v, k]) => B(`${c.my === v ? '✓ ' : ''}${l}<br><small>${money(v)}</small>`, { t: 'act', st, a: 'bid', amt: v }, k, v > me.money)).join('')}</div>
+          <div class="sub"><b>เสนอไม่เกิน ${money(c.safe)} = ไม่มีทางขาดทุน</b> เกินกว่านี้ยิ่งชนะง่าย แต่เริ่มเสี่ยงจ่ายแพงกว่าของจริง</div>
+          <div class="sub">เงินสดที่มี ${money(me.money)} · กำไรวันนี้ ${money(me.aucP || 0)} / ${money(me.aucCap || 30000)}</div>${vend}`;
       }
       const rows = c.result.map(([n, b, mine], i) => `<div class="aucRes ${i === 0 ? 'win' : ''} ${mine ? 'me' : ''}">${i === 0 ? '🏆' : `${i + 1}.`} <b>${esc(mine ? 'คุณ' : n)}</b><span>${money(b)}</span>${b <= c.real ? '<i class="up">ต่ำกว่าจริง</i>' : '<i class="dn">เกินราคาจริง</i>'}</div>`).join('');
       const iWon = c.result[0]?.[2], verdict = c.pend ? (c.paid > c.real ? `<div class="aucVerdict bad">😬 ชนะ แต่จ่ายเกินราคาจริง <b>${money(c.paid)}</b> · ขายคืนจะขาดทุน ${money(c.paid - c.real)} · ลองรับของไปตั้งราคาขายเองที่แผงลอย</div>` : `<div class="aucVerdict good">🎉 คุณชนะ! จ่ายไป <b>${money(c.paid)}</b> · ขายคืนได้กำไร ${money(c.real - c.paid)}</div>`) + `<div class="grid2">${B(`💰 ขายคืนโรงประมูล<br><small>${money(c.real)} · ได้เงินทันที</small>`, { t: 'act', st, a: 'claim', how: 'cash' }, 'good')}${B('📦 รับของไปขายเอง<br><small>วางขายให้ผู้เล่นที่แผงลอย/ตลาด</small>', { t: 'act', st, a: 'claim', how: 'items' }, 'primary')}</div>` : c.took ? '<div class="aucVerdict good">📦 รับของเข้ากระเป๋าแล้ว · ไปวางขายที่แผงลอยหน้าน้ำพุได้เลย</div>' : iWon ? (c.net >= 0 ? `<div class="aucVerdict good">🎉 คุณชนะ! กำไร <b>${money(c.net)}</b></div>` : `<div class="aucVerdict bad">😵 ชนะแต่จ่ายแพงไป ขาดทุน <b>${money(-c.net)}</b></div>`) : `<div class="aucVerdict">${esc(c.win)} ได้ไป${c.my ? ' · คุณไม่ได้เสียเงิน' : ''}</div>`;
       return `${head}${lot}<div class="aucReal">💎 มูลค่าจริง <b>${money(c.real)}</b></div><div class="aucResList">${rows}</div>${verdict}${B(c.pend ? '🔨 ล็อตถัดไป (ขายคืนให้อัตโนมัติ · ⚡4)' : '🔨 ล็อตถัดไป (⚡4)', { t: 'act', st, a: 'auction' }, 'primary big')}${secretB}<div class="sub">💰 กำไรวันนี้ ${money(me.aucP || 0)} / ${money(me.aucCap || 30000)}</div>${vend}`;
     }
-    case 'rider': return `<h2>🛵 ศูนย์ไรเดอร์ส่งอาหาร</h2><div class="sub">${hoursTxt('rider')} · ต้องมีใบขับขี่และมอเตอร์ไซค์ · รับออเดอร์ผ่านแอพในมือถือ 📱</div>${staffHint('rider')}${job('rider') ? `<div class="jobbox">🧡 <b>แย่งลูกค้า!</b> ไรเดอร์ส้มคู่แข่งจะโผล่มาแย่งลูกค้าเป็นพักๆ (จุดสีส้มบนมินิแมพ) วิ่งไปชนแล้วสู้กันแบบผลัดกันเลือกท่า ชนะได้ค่าส่ง+ทิป · ${me.rival ? `ตอนนี้ ${esc(me.rival.name)} อยู่ในเมือง!` : B('🔎 ออกตามหาไรเดอร์ส้ม', { t: 'rbseek' }, 'primary')}</div>` + riderJobs() : ''}`;
+    case 'rider': return `<h2>🛵 ศูนย์ไรเดอร์ส่งอาหาร</h2><div class="sub">${hoursTxt('rider')} · เข้าทำงานแล้วได้มอเตอร์ไซค์ขับฟรี · รับออเดอร์ผ่านแอพในมือถือ 📱</div>${staffHint('rider')}${job('rider') ? `<div class="jobbox">🧡 <b>แย่งลูกค้า!</b> ไรเดอร์ส้มคู่แข่งจะโผล่มาแย่งลูกค้าเป็นพักๆ (จุดสีส้มบนมินิแมพ) วิ่งไปชนแล้วสู้กันแบบผลัดกันเลือกท่า ชนะได้ค่าส่ง+ทิป · ${me.rival ? `ตอนนี้ ${esc(me.rival.name)} อยู่ในเมือง!` : B('🔎 ออกตามหาไรเดอร์ส้ม', { t: 'rbseek' }, 'primary')}</div>` + riderJobs() : ''}`;
     case 'bakery': {   // 🧁 ร้านเบเกอรี่หวานใจ: bread and cakes, eat here or take away (can't be resold)
       const rows = Object.entries(G.items).filter(([, it]) => it.bake).map(([id, it]) => itemRow(id, `<div class="col2">${B(`กินเลย ${money(it.base)}`, { t: 'act', st, a: 'eat', item: id }, 'good', me.money < it.base)}${B('🥡 ใส่กล่อง', { t: 'act', st, a: 'buy', item: id, qty: 1 }, '', me.money < it.base)}</div>`, `${eatText(it.eat)} · มีในกระเป๋า ${me.inv[id] || 0}`)).join('');
       return `<h2>🧁 ร้านเบเกอรี่หวานใจ</h2><div class="sub">${hoursTxt('bakery')} · ขนมอบใหม่ทุกเช้า กินแล้ว<b>ความสุขเพิ่ม</b> · ใส่กล่องไว้กินทีหลังหรือฝากให้เพื่อนได้ (ขายคืนร้านไม่ได้)</div><div class="list rlist shopg">${rows}</div>`;
@@ -567,13 +573,13 @@ function renderPanel(p) {
       if (s.down) return `<h2>🪜 ${esc(s.label)}</h2>${B(`⬇️ ลงไปชั้น ${to}`, { t: 'act', st, a: 'go' }, 'primary big')}${mine ? B('🛋️ จัดบ้าน', { fn: 'open', kind: 'homedeco' }) : ''}`;
       const built = to <= 1 + lv;
       return `<h2>🪜 ${esc(s.label)}</h2><div class="sub">บ้านหลังนี้มี ${1 + lv} ชั้น (สูงสุด ${G.shop.floors} ชั้น) · ชั้นใหม่เป็นห้องว่างขนาดเท่าชั้นล่าง จัดวางเฟอร์นิเจอร์ได้ตามใจ</div>
-        ${built ? B(`⬆️ ขึ้นไปชั้น ${to}`, { t: 'act', st, a: 'go' }, 'primary big') : mine ? `<div class="jobbox">🏗️ ต่อเติมชั้น ${to}<br><small>สร้างเสร็จทันที · ชั้นบนเป็นของบ้านหลังนี้ (ถ้าขายบ้าน ชั้นที่ต่อเติมจะหายไปด้วย)</small>${B(`🏗️ สร้างชั้น ${to} ${money(G.shop.floorPrice[to])}`, { t: 'act', st, a: 'build' }, 'good big', me.money < G.shop.floorPrice[to])}</div>` : `<div class="sub">🔒 ยังไม่มีชั้น ${to}</div>`}
+        ${built ? B(`⬆️ ขึ้นไปชั้น ${to}`, { t: 'act', st, a: 'go' }, 'primary big') : mine ? mhGrow(p) : `<div class="sub">🔒 ยังไม่มีชั้น ${to}</div>`}
         ${mine ? B('🛋️ จัดบ้าน', { fn: 'open', kind: 'homedeco' }) : ''}`;
     }
     case 'yzone': {
-      const s = STN(st), mine = me.house === s.idx, n = (me.yz || []).length, price = G.yard.price[n];
+      const s = STN(st), mine = me.house === s.idx;
       if (!mine) return '<h2>🔒 พื้นที่สวน</h2><div class="sub">เฉพาะเจ้าของบ้านเท่านั้นที่ขยายสวนได้</div>';
-      return `<h2>🌳 ขยายสวนรอบบ้าน</h2><div class="sub">เปิดพื้นที่ใหม่ ${G.yard.zw}×${G.yard.zh} ช่อง ไว้ปลูกผักและจัดสวน · ตอนนี้มี ${3 + n}/9 ส่วน</div>${B(`🔓 ปลดล็อก ${money(price)}`, { t: 'act', st, a: 'unlock' }, 'primary big', me.money < price)}`;
+      return myHomeHtml({ z: s.z, ...p });   // 🏡 the same page as everywhere, with this part of the yard picked
     }
     case 'yfield': {
       const k = st.slice(3), h = wd?.houses?.[me.house];
@@ -581,16 +587,22 @@ function renderPanel(p) {
       const pl = (h[10] || {})[k], slow = false;
       if (G.shop.furniture[fbase(k)]?.tile) {
         const bed = soilBedOf(h, k), cr = h[10] || {}, empty = bed.filter(o => !cr[o]).length, ripe = bed.filter(o => cr[o] && cr[o][1] <= Date.now() + clockOff).length, dry = bed.filter(o => cr[o] && cr[o][2] === 0 && cr[o][1] > Date.now() + clockOff).length;
-        const rows = Object.entries(G.crops).map(([id, c]) => { const have = (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0);   // 🎁 free seeds + 🌱 packets in the bag
-          return itemRow(id, `<div>${B(`1 ช่อง`, { t: 'yfarm', k, op: 'plant', crop: id }, '', !!pl || !have)}${B(`ทั้งแปลง (${Math.min(have, empty)})`, { t: 'yfarm', k, op: 'plant', crop: id, all: 1 }, 'good', !empty || !have)}</div>`, `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ช่องละ 1-2 หน่วย · มีเมล็ด ${have} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`); }).join('');
+        const haveOf = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0), npc = id => wd?.mk?.[id]?.npc || Math.round(G.items[id].base * .5);   // 🎁 free seeds + 🌱 packets in the bag
+        const info = (id, c, have) => `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ช่องละ 1-2 หน่วย · ขายได้ ~${money(npc(id))}/หน่วย${have ? ` · มีเมล็ด ${have}` : ''}`;
+        const seeds = Object.entries(G.crops).map(([id, c]) => [id, c, haveOf(id)]), mine = seeds.filter(q => q[2]).sort((x, y) => npc(y[0]) - npc(x[0])), none = seeds.filter(q => !q[2]);
+        const rows = mine.map(([id, c, have]) => itemRow(id, `<div>${B(`1 ช่อง`, { t: 'yfarm', k, op: 'plant', crop: id }, '', !!pl)}${B(`ทั้งแปลง (${Math.min(have, empty)})`, { t: 'yfarm', k, op: 'plant', crop: id, all: 1 }, 'good', !empty)}</div>`, info(id, c, have))).join('');   // the seeds you have come first
+        const crops = Object.entries(me.inv || {}).filter(([id, q]) => q > 0 && G.crops[id]), nCrop = crops.reduce((t, x) => t + x[1], 0);
         return `<h2>🟫 แปลงดิน ${bed.length} ช่อง</h2><div class="sub">ว่าง ${empty} · กำลังโต ${bed.length - empty - ripe} · สุกแล้ว ${ripe}${pl ? ` · ช่องนี้: ${G.items[pl[0]].icon} <span class="cd" data-t="${pl[1]}"></span>` : ''}</div>
-          ${dry ? `<div class="sub">💧 ยังไม่ได้รดน้ำ ${dry} ช่อง · ถือ 🚿 บัวรดน้ำ แล้วกดปุ่มใหญ่ข้างช่อง (ทีละ 1 ช่อง)</div>` : ''}
-          ${ripe ? B(`🧺 เก็บเกี่ยวทั้งแปลง (${ripe} ช่อง)`, { t: 'yfarm', k, op: 'harvest', all: 1 }, 'primary big') : ''}<div class="sub">💡 ผักที่ไม่ได้รดน้ำโตช้าลงครึ่งหนึ่ง · วาง💦 สปริงเกลอร์ (ร้านเฟอร์นิเจอร์ › สวน) ไว้กลางแปลงแล้วจะรดน้ำรอบตัวให้เองทุกครั้งที่ปลูก · ฝนตกก็รดให้</div><div class="list">${rows}</div>`;
+          ${ripe ? B(`🧺 เก็บเกี่ยวทั้งแปลง (${ripe} ช่อง)`, { t: 'yfarm', k, op: 'harvest', all: 1 }, 'primary big') : ''}${dry ? B(me.inv?.wcan > 0 ? `🚿 รดน้ำทั้งแปลง (${dry} ช่อง) โตเร็วขึ้นเท่าตัว` : `🚿 แห้ง ${dry} ช่อง · ต้องมีบัวรดน้ำก่อน`, { t: 'yfarm', k, op: 'water', all: 1 }, 'good big', !(me.inv?.wcan > 0)) : ''}
+          ${rows ? `<div class="secT">🌱 เมล็ดที่มี</div><div class="list">${rows}</div>` : `<div class="jobbox">🌱 ยังไม่มีเมล็ดในกระเป๋า</div>${B('📍 ไปซื้อที่ร้านต้นไม้', { fn: 'guide', key: 'plantshop' }, 'primary big')}`}
+          ${nCrop ? `<div class="secT">💰 ผักในกระเป๋า ${nCrop} ชิ้น</div>${B(`📍 ไปขายที่ตลาดกลาง (ได้ราว ${money(crops.reduce((t, [id, q]) => t + npc(id) * q, 0))})`, { fn: 'guide', key: 'market' }, 'big')}` : ''}
+          <div class="sub">💡 ผักที่ไม่ได้รดน้ำโตช้าลงครึ่งหนึ่ง · วาง💦 สปริงเกลอร์ (ร้านเฟอร์นิเจอร์ › สวน) ไว้กลางแปลงแล้วจะรดน้ำรอบตัวให้เองทุกครั้งที่ปลูก · ฝนตกก็รดให้ · ชาวเมืองขอผักบ่อย ให้ราคาดีกว่าตลาด</div>
+          ${B(FARM_TAGS ? '🏷️ ซ่อนป้ายเวลาเหนือผัก' : '🏷️ แสดงป้ายเวลาเหนือผัก', { fn: 'farmTags' })}${none.length ? `<div class="secT">🌳 เมล็ดอื่น ซื้อได้ที่ร้านต้นไม้</div><div class="list">${none.map(([id, c]) => itemRow(id, '', info(id, c, 0))).join('')}</div>` : ''}`;
       }
       if (!pl) {
-        const few = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) < 3;   // what you have seeds for comes first
-        const rows = Object.entries(G.crops).sort((p, q) => few(p[0]) - few(q[0])).map(([id, c]) => itemRow(id, B('ปลูก (🌱3)', { t: 'yfarm', k, op: 'plant', crop: id }, '', few(id)), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
-        return `<h2>🌱 แปลงผักในสวน</h2><div class="sub">เลือกพืชที่จะปลูก · ใช้ 3 เมล็ด (⚡5) · ซื้อเมล็ดที่ร้านต้นไม้${slow ? ' · ชาวสวนปลูกโตเร็วกว่า 25%' : ''}</div><div class="list">${rows}</div>`;
+        const haveOf3 = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) >= 3 ? 1 : 0;
+        const rows = Object.entries(G.crops).sort((x, y) => haveOf3(y[0]) - haveOf3(x[0])).map(([id, c]) => itemRow(id, B('ปลูก (🌱3)', { t: 'yfarm', k, op: 'plant', crop: id }, '', (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) < 3), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
+        return `<h2>🌱 แปลงผักในสวน</h2><div class="sub">เลือกพืชที่จะปลูก · ใช้ 3 เมล็ด (⚡5) · ซื้อเมล็ดที่ร้านต้นไม้ · เก็บแล้วขายที่ตลาดกลาง</div><div class="list">${rows}</div>`;
       }
       const it = G.items[pl[0]];
       return `<h2>${it.icon} ${esc(it.name)}</h2><div class="sub"><span class="cd" data-t="${pl[1]}"></span></div>${B('🧺 เก็บเกี่ยว (⚡6)', { t: 'yfarm', k, op: 'harvest' }, 'primary big')}`;
@@ -600,6 +612,8 @@ function renderPanel(p) {
       const rows = bx.sort((a, b) => itemGrade(b[0]) - itemGrade(a[0]) || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]).map(([id, q]) => itemRow(id, `<div class="col2">${B('หยิบ 1', { t: 'box', a: 'take', item: id, n: 1 })}${B(`หยิบหมด ${q}`, { t: 'box', a: 'take', item: id, n: q }, 'good')}</div>`, `ในกล่อง ${q}`).replace('class="item"', `class="item ig${itemGrade(id)}"`)).join('');
       return `<h2>📦 กล่องเก็บของ <small>${used}/500</small></h2><div class="sub">เก็บของจากกระเป๋า: เปิด 🎒 กระเป๋า เลือกของ แล้วกด 📦 ใส่กล่อง (ต้องอยู่ในบ้านตัวเอง)</div><div class="list">${rows || '<div class="sub">กล่องยังว่าง</div>'}</div>${B('🎒 กลับไปกระเป๋า', { fn: 'open', kind: 'bag' })}`;
     }
+    case 'myhome': return myHomeHtml(p);
+    case 'mhparty': return mhPartyHtml(p.d);
     case 'homedeco': {
       if (me.house < 0) return '<h2>🛋️ จัดบ้าน</h2><div class="sub">ต้องมีบ้านของตัวเองก่อน</div>';
       const h = wd?.houses?.[me.house]; if (!h) return '';
@@ -610,7 +624,7 @@ function renderPanel(p) {
       const tab = cats.some(c => c[0] === p.dtab) ? p.dtab : (cats.find(c => own.some(k => catOf(k) === c[0]))?.[0] || 'basic');
       const tabs = `<div class="tabs ftabs">${cats.map(([k, l]) => { const n = k === 'style' ? 0 : own.filter(o => catOf(o) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { dtab: k } }, tab === k ? 'primary' : ''); }).join('')}</div>`;
       const head = `<h2>🛋️ จัดบ้าน</h2><div class="sub">${inHome ? 'แตะการ์ด → แตะพื้น → กด ✓' : '⚠️ เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง'} · พลังงานไม่ลดตอนจัด</div>
-        ${B('✋ แตะของในห้องเพื่อย้าย', { fn: 'decoPick' }, 'primary big', !inHome)}${tabs}`;
+        <div class="tabs">${B('🛋️ จัดบ้าน', { fn: 'open', kind: 'homedeco' }, 'primary')}${B('🏗️ ขยายบ้าน', { fn: 'open', kind: 'myhome' })}</div>${B('✋ แตะของในห้องเพื่อย้าย', { fn: 'decoPick' }, 'primary big', !inHome)}${tabs}`;
       if (tab === 'style') {
         const fl = rr?.rk === 'house' ? rr.floor || 1 : 1, cur = houseStyle({ house: me.house, floor: fl });
         const sec = (isF, ids, defs) => ids.map(id => { const d = defs[id], on = cur[isF ? 0 : 1] === id;
@@ -657,6 +671,7 @@ function renderPanel(p) {
       return own || rent ? `<h2>🛏️ เตียงนอน</h2><div class="sub">นอนแล้วได้พลังงาน หายง่วง หายอ่อนเพลีย (ทุก 2 นาที)</div>${B(`😴 นอนพัก (+${50 + (own ? me.comfort * 2 : 0)}⚡)`, { t: 'act', st, a: 'sleep' }, 'primary big')}` : '<h2>🛏️ เตียงนอน</h2><div class="sub">นอนได้เฉพาะเจ้าของบ้านหรือผู้เช่า</div>';
     }
     case 'shadow': return shadowPanel();
+    case 'caseend': return caseEndHtml(p.d);
     case 'detcase': return detPanel();
     case 'utbook': case 'cem': return utPanel();
     case 'library': {
@@ -665,23 +680,19 @@ function renderPanel(p) {
         <div class="jobbox">🕵️ <b>สำนักงานนักสืบ</b> อยู่มุมขวาของหอสมุด · คุยกับ<b>ผู้กองเดช</b>เพื่อสมัครเป็นนักสืบเอกชนหรือรับคดี</div>
         <div class="sub">🪑 มุมอ่านหนังสือด้านล่าง: นั่งพักที่โซฟาหรืออาร์มแชร์ได้</div>`;
     }
-    case 'school': {
-      const L = G.licenses;
-      const course = (id, what) => {
-        const l = L[id], blocked = l.need && !lic(l.need);
-        if (lic(id)) return itemRowRaw(l.icon, l.name, 'เรียนจบแล้ว ✓', '<span class="tag">จบแล้ว</span>');
-        if (me.enrolled === id) return itemRowRaw('📖', `${l.name} (เรียนแล้ว ${me.classes}/${l.classes} คาบ)`, `<div class="qbar"><i style="width:${(me.classes + (me.study || 0)) / l.classes * 100}%"></i></div>เดินไปนั่งที่ <b>📖 โต๊ะเรียน</b> นั่งครบ 1 ชั่วโมงในเกม = 1 คาบ (เหมือนพนักงานนั่งทำงาน) · ลุกเดินแล้วความคืบหน้าของคาบนั้นยังอยู่`, me.desk >= 0 ? '<span class="tag">กำลังเรียน</span>' : '');
-        return itemRowRaw(l.icon, l.name, `ค่าเทอม ${money(l.price)} · เรียน ${l.classes} คาบ · ${what}${blocked ? ` · <span style="color:var(--bad)">ต้องจบ${L[l.need].name}ก่อน</span>` : ''}`, B(`ลงทะเบียน ${money(l.price)}`, { t: 'act', st, a: 'enroll', lic: id }, 'good', blocked || !!me.enrolled));
+    case 'school': {   // 🎓 every class = job EXP; no job needs a diploma any more
+      const L = G.licenses, job0 = me.career === 'none', xp = l => `${l.xp?.[0] ? `คาบละ <b>+${l.xp[0]} EXP</b> · ` : ''}จบแล้วได้ <b>+${l.xp?.[1] || 0} EXP</b>`;
+      const lock = l => l.need && !lic(l.need) ? ` · <span style="color:var(--bad)">ต้องจบ${L[l.need].name}ก่อน</span>` : '', done = l => itemRowRaw(l.icon, l.name, 'เรียนจบแล้ว ✓', '<span class="tag">จบแล้ว</span>');
+      const course = id => {
+        const l = L[id]; if (lic(id)) return done(l);
+        if (me.enrolled === id) return itemRowRaw('📖', `${l.name} (เรียนแล้ว ${me.classes}/${l.classes} คาบ)`, `<div class="qbar"><i style="width:${(me.classes + (me.study || 0)) / l.classes * 100}%"></i></div>นั่งที่ <b>📖 โต๊ะเรียน</b> ครบ 1 ชั่วโมงในเกม = 1 คาบ · ${xp(l)}`, me.desk >= 0 ? '<span class="tag">กำลังเรียน</span>' : '');
+        return itemRowRaw(l.icon, l.name, `เรียน ${l.classes} คาบ · ${xp(l)}${lock(l)}`, B(`ลงทะเบียน ${money(l.price)}`, { t: 'act', st, a: 'enroll', lic: id }, 'good', !!lock(l) || !!me.enrolled));
       };
-      const pol = lic('policeExam') ? itemRowRaw('👮', L.policeExam.name, 'สอบผ่านแล้ว ✓', '<span class="tag">ผ่าน</span>')
-        : itemRowRaw('👮', 'สอบนายสิบตำรวจ', `ค่าสมัครสอบ ${money(L.policeExam.price)} · ตอบ 3 ข้อ ต้องถูกทุกข้อ · ต้องจบ${L.polAcad.name}`, B('📝 สอบ', { t: 'act', st, a: 'ptest' }, 'good', !lic('hs')));
-      const degRow = course('hs', 'ปลดล็อกการเรียนปริญญาตรีและสอบตำรวจ') + course('degree', 'ปลดล็อกงานบริษัท และเรียนต่อแพทย์') + course('polAcad', 'ปลดล็อกการสอบนายสิบตำรวจ') + pol;
-      const rows = ['medicine'].map(id => {
-        const l = L[id], has = lic(id), blocked = l.need && !lic(l.need);
-        const c = Object.values(G.careers).find(c => (c.need || []).includes(id));
-        return itemRowRaw(l.icon, l.name, `${c ? 'ปลดล็อกอาชีพ ' + c.name : 'ใบรับรอง'}${l.need ? ` · ต้องจบ${L[l.need].name}ก่อน` : ''}`, has ? '<span class="tag">มีแล้ว ✓</span>' : B(money(l.price), { t: 'act', st, a: 'learn', lic: id }, 'good', blocked));
-      }).join('');
-      return `<h2>🎓 มหาวิทยาลัย</h2><div class="sub">${hoursTxt('school')} · ลงทะเบียนที่นี่ แล้ว<b>นั่งเรียนที่โต๊ะเรียน</b>ตามเวลา · สอบใบขับขี่ย้ายไปที่โชว์รูมรถแล้ว</div><div class="list">${degRow}${rows}</div>`;
+      const once = (id, note, b) => lic(id) ? done(L[id]) : itemRowRaw(L[id].icon, L[id].name, `${note} · ${xp(L[id])}${lock(L[id])}`, b(L[id]));
+      return `<h2>🎓 มหาวิทยาลัย</h2><div class="sub">${hoursTxt('school')} · ลงทะเบียนที่นี่ แล้ว<b>นั่งเรียนที่โต๊ะเรียน</b> · 🪪 ใบขับขี่สอบที่โชว์รูมรถ</div>
+        <div class="jobbox">⭐ <b>เรียนแล้วเลเวลอาชีพขึ้นไวกว่าทำงานอย่างเดียว</b><div class="sub">${job0 ? `ยังไม่มีงานก็เรียนได้ EXP จะเก็บไว้ให้จนวันที่ได้งาน${me.uniX ? ` (เก็บไว้แล้ว <b>${me.uniX}</b>)` : ''}` : `EXP เข้าอาชีพที่ทำอยู่: ${G.careers[me.career].icon} <b>${G.careers[me.career].name}</b>`}</div>${me.uniOwed ? B(`🎁 รับ EXP จากวุฒิที่เรียนไว้แล้ว +${me.uniOwed}`, { t: 'act', st, a: 'claim' }, 'primary big', job0) : ''}</div>
+        ${me.career === 'teacher' ? teachBox(st) : ''}
+        <div class="list">${course('hs')}${course('degree')}${course('polAcad')}${once('policeExam', 'ตอบ 3 ข้อ ต้องถูกทุกข้อ', l => B(`📝 สอบ ${money(l.price)}`, { t: 'act', st, a: 'ptest' }, 'good', !!lock(l)))}${once('medicine', 'ได้ทันที ไม่ต้องนั่งเรียน', l => B(money(l.price), { t: 'act', st, a: 'learn', lic: 'medicine' }, 'good', !!lock(l) || me.money < l.price))}</div>`;
     }
     case 'pets': case 'petshop': {
       const shopMode = p.kind === 'petshop', have = me.pets || [], ids = Object.keys(G.pets).filter(id => (!G.pets[id].until || !shopMode && (me.pets || []).includes(id)) && (!G.pets[id].adm || (me.pets || []).includes(id))).sort((a, b) => shopMode * (have.includes(a) - have.includes(b)) || !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
@@ -743,10 +754,11 @@ function renderPanel(p) {
         else if (sel) { const it = G.items[sel], q = me.inv[sel];
           const act = it.egg ? B('🐣 เปิดไข่', { t: 'use', item: sel }, 'primary big') : sel === 'gticket' && gcOn() ? B('🎱 ไปหมุนตู้กาชา', { fn: 'gacha' }, 'primary big') : it.eat ? B(`${it.kind === 'meal' || it.kind === 'crop' || it.kind === 'fish' ? 'กิน' : 'ใช้'}`, { t: 'use', item: sel }, 'primary big') : it.hold ? B(heldTool === sel ? '✋ เก็บเข้ากระเป๋า' : '✋ ถือ', { fn: 'holdTool', item: sel }, heldTool === sel ? 'big' : 'primary big') + (it.desc ? `<div class="sub">${esc(it.desc)}</div>` : '') : '';
           const hnow = heldTool === sel && !heldHead, onH = heldTool === sel && heldHead, holdB = it.hold || it.egg ? '' : B(hnow ? '✋ เก็บ' : '✋ ถือ', { fn: 'holdTool', item: sel }, hnow ? '' : 'good') + B(onH ? '🙌 เก็บ' : '🙌 ทูนหัว', { fn: 'holdTool', item: sel, head: 1 }, onH ? '' : 'good');   // 🙌 or carried on the head (arms raised)   // ✋ any item can be held in the hand (everyone sees it)
+          const sellAt = it.kind === 'crop' ? ['market', 'ตลาดกลาง', wd?.mk?.[sel]?.npc || 0] : it.kind === 'fish' && !it.nosell ? ['fishclub', 'สมาคมประมง', wd?.mk?.[sel]?.farm || 0] : null;   // 💰 home-grown food and fish: where they sell
           det = `<div class="bdHead">${itemIco(sel, 84, 64)}<div><b>${esc(it.name)}</b>${rarTag(sel)}<small>${CATNM[catOf(sel)]} · มี ${q.toLocaleString()} ชิ้น</small></div></div>
-            <div class="bdRows">${it.base ? `<span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>` : `<b style="grid-column:1/-1;text-align:left;font-weight:500">${esc(it.desc || (it.egg ? 'ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)' : 'ขายไม่ได้'))}</b>`}${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}${it.buff ? `<span>บัพ 20 นาที</span><b>${buffTxt(sel)}</b>` : ''}</div>
+            <div class="bdRows">${it.base ? `<span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>` : `<b style="grid-column:1/-1;text-align:left;font-weight:500">${esc(it.desc || (it.egg ? 'ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)' : 'ขายไม่ได้'))}</b>`}${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}${it.buff ? `<span>บัพ 20 นาที</span><b>${buffTxt(sel)}</b>` : ''}${sellAt ? `<span>ขายได้ที่</span><b>${sellAt[1]} ~${money(sellAt[2])} / ชิ้น</b>` : ''}</div>
             ${it.desc && it.base ? `<div class="sub">${esc(it.desc)}</div>` : ''}
-            <div class="bdAct">${act}${holdB}${(me.furniture || []).includes('cr_box') && atMyHome() ? B('📦 ใส่กล่อง', { fn: 'boxPut', item: sel }) : ''}${B(STARS.has(sel) ? '★' : '☆', { fn: 'star', item: sel }, STARS.has(sel) ? 'favB on' : 'favB')}${B(LOCKS.has(sel) ? '🔓 ปลดล็อก' : '🔒 ล็อก', { fn: 'lock', item: sel }, LOCKS.has(sel) ? 'bdLocked' : '')}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel }, 'bdDiscard', LOCKS.has(sel))}</div>`; }
+            <div class="bdAct">${act}${holdB}${(me.furniture || []).includes('cr_box') && atMyHome() ? B('📦 ใส่กล่อง', { fn: 'boxPut', item: sel }) : ''}${B(STARS.has(sel) ? '★' : '☆', { fn: 'star', item: sel }, STARS.has(sel) ? 'favB on' : 'favB')}${B(LOCKS.has(sel) ? '🔓 ปลดล็อก' : '🔒 ล็อก', { fn: 'lock', item: sel }, LOCKS.has(sel) ? 'bdLocked' : '')}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel }, 'bdDiscard', LOCKS.has(sel))}${sellAt ? B('📍 ไปขาย', { fn: 'guide', key: sellAt[0] }) : ''}</div>`; }
         const sorts = [['cat', 'หมวด'], ['value', 'มูลค่า'], ['qty', 'จำนวน'], ['name', 'ชื่อ']].map(([k, l]) => `<option value="${k}"${sort === k ? ' selected' : ''}>${l}</option>`).join('');
         const fu = (me.furniture || []).filter(k => k !== 'sbed' && G.shop.furniture[fbase(k)] && !G.shop.furniture[fbase(k)].field), fg = fu.filter(k => G.shop.furniture[fbase(k)].cat === 'garden').length;
         // home storage sits at the bottom of the category column, like a category of its own
@@ -766,7 +778,7 @@ function renderPanel(p) {
       const cur = G.careers[me.career];
       const rows = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || me.career === id)).map(([id, c]) => {
         const where = STN(c.where), stf = STAFF.find(x => x.career === id && !x.keeper);
-        const miss = (c.need || []).filter(l => !licOk(l)).map(l => G.licenses[l].name + (licExp(l) ? ' (หมดอายุ)' : ''));
+        const miss = (c.need || []).filter(l => !lic(l)).map(l => G.licenses[l].name);
         if (p.licensedOnly && miss.length) return '';
         return itemRowRaw(c.icon, `${c.name}${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}`, `สมัคร: คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${where?.label || '-'}${miss.length ? ` · <span style="color:var(--bad)">ต้องมี ${miss.join(', ')}</span>` : ''}<details class="jd"><summary>ดูรายละเอียด</summary>${c.desc}</details>`, B('🚶 เดินไปสมัคร', { fn: 'guide', key: stf ? stf.st : c.where }, 'good'));
       }).join('');
@@ -775,21 +787,11 @@ function renderPanel(p) {
         <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%${me.jx.tool ? ` · 🛠️ อุปกรณ์ +${me.jx.tool}%` : ''}${me.jx.pet ? ` · 🐾 สัตว์เลี้ยง +${me.jx.pet}%` : ''}</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
         ${me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ สมัครงานใหม่ได้ในอีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : ''}
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
-        ${me.mis ? misBox() : ''}${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div>${B(tr(p.licensedOnly ? 'ดูทุกอาชีพ' : 'เฉพาะงานที่มีใบอนุญาตครบ'), { fn: 'open', kind: 'career', set: { soc: p.soc, licensedOnly: !p.licensedOnly } })}<div class="list">${rows}</div>`;
+        ${me.mis ? misBox() : ''}${ownRow()}${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div>${B(tr(p.licensedOnly ? 'ดูทุกอาชีพ' : 'เฉพาะงานที่มีใบอนุญาตครบ'), { fn: 'open', kind: 'career', set: { soc: p.soc, licensedOnly: !p.licensedOnly } })}<div class="list">${rows}</div>`;
     }
     case 'toolshop': return gearHtml(st, 'tool');
-    case 'toolshop_old': {
-      const order = [me.career, ...Object.keys(G.shop.tools).filter(c => c !== me.career)].filter(c => G.shop.tools[c]);
-      const rows = order.map(c => {
-        const d = G.shop.tools[c], t = (me.tools || {})[c] || 0, cc = G.careers[c] || { fisher: { icon: '🎣', name: 'ตกปลา (ทุกคน)' }, farmer: { icon: '🌱', name: 'ปลูกผักในสวนบ้าน (ทุกคน)' } }[c] || { icon: '', name: c };
-        const sub = t >= 3 ? `สูงสุดแล้ว · ${d.fx[2]}` : `ถัดไป: ${d.fx[t]}${t ? ` · ตอนนี้: ${d.fx[t - 1]}` : ''}`;
-        return itemRowRaw(toolIco(c, t + 1, 64), `${d.name} <span class="tag">${cc.icon} ${cc.name}</span> <span style="color:var(--acc)">${'★'.repeat(t)}${'☆'.repeat(3 - t)}</span>`, sub,
-          t >= 3 ? '<span class="tag">MAX</span>' : B(money(G.shop.toolPrices[t]), { t: 'act', st, a: 'buy', career: c }, c === me.career ? 'good' : ''));
-      }).join('');
-      return `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · อัปเกรดอุปกรณ์ให้หาเงินได้มากขึ้น · อัปได้ 3 ระดับ</div><div class="list rlist">${rows}</div>`;
-    }
     case 'dealer': {
-      const dl = G.licenses.driving, hasDL = (me.licenses || []).includes('driving'), exp = me.licExp?.driving || 0, leftD = Math.round((exp - Date.now() - clockOff) / G.dayMs * 10) / 10; const yearD = 12 * (G.monthDays || 30);   // the server lets you renew while under 1 in-game year is left
+      const dl = G.licenses.driving, hasDL = (me.licenses || []).includes('driving');
       const drive = !hasDL ? itemRowRaw('🪪', 'สอบใบขับขี่', `ค่าสอบ ${money(dl.price)} · ตอบคำถามจราจร 3 ข้อ ต้องถูกทุกข้อ · ใช้ได้ตลอดชีพ`, B('📝 สอบ', { t: 'act', st, a: 'dtest' }, 'good'))
         : itemRowRaw('🪪', 'ใบขับขี่', 'ใช้ได้ตลอดชีพ ✓', '');
       const tab = ['car', 'gem', 'mount'].includes(p.vtab) ? p.vtab : 'moto', lic = (me.licenses || []).includes('driving'), mine = me.vehicles || [];
@@ -811,7 +813,7 @@ function renderPanel(p) {
       const bk = G.shop.bank, btab = p.btab || 'acct';
       const tabs = `<div class="tabs">${B('💰 บัญชี', { fn: 'qtab', set: { btab: 'acct' } }, btab === 'acct' ? 'primary' : '')}${B('📈 ตลาดการ์ด', { fn: 'qtab', set: { btab: 'stock' } }, btab === 'stock' ? 'primary' : '')}</div>`;
       if (btab === 'stock') return `<h2>🏦 ธนาคาร · ตลาดการ์ด</h2>${tabs}${stockPanel(p, st)}`;
-      return `<h2>🏦 ธนาคาร</h2>${tabs}<div class="sub">${hoursTxt('bank')} · ดอกเบี้ยเงินฝาก <b>${+(bk.rate * 100).toFixed(2)}% ต่อวันเกม</b> (24 นาที · บนยอดไม่เกิน ${money(bk.cap)})</div>
+      return `<h2>🏦 ธนาคาร</h2>${tabs}<div class="sub">${hoursTxt('bank')} · ดอกเบี้ยเงินฝาก <b>${+(bk.rate * 100).toFixed(2)}% ต่อวันเกม</b> (${Math.round(G.dayMs / 60000)} นาทีจริง · บนยอดไม่เกิน ${money(bk.cap)})</div>
         <div class="grid2"><div class="item"><div class="nm">💵 เงินสด<small><b style="color:var(--acc);font-size:16px">${money(me.money)}</b></small></div></div><div class="item"><div class="nm">🏦 เงินฝาก<small><b style="color:var(--ok);font-size:16px">${money(me.bank)}</b></small></div></div></div>
         <div class="rowf" style="margin-top:10px"><input id="bankAmt" type="number" min="1" value="1000" inputmode="numeric"></div>
         <div class="grid2" style="margin-top:8px">${B('⬇️ ฝาก', { fn: 'bank', st, op: 'deposit' }, 'good')}${B('⬆️ ถอน', { fn: 'bank', st, op: 'withdraw' })}${B('ฝากทั้งหมด', { fn: 'bank', st, op: 'deposit', all: Math.floor(me.money) })}${B('ถอนทั้งหมด', { fn: 'bank', st, op: 'withdraw', all: me.bank })}</div>
@@ -831,7 +833,7 @@ function renderPanel(p) {
       if (!c) btn = B('🎣 เหวี่ยงเบ็ด (⚡8)', { t: 'act', st, a: 'cast' }, 'primary big');
       else if (c.state === 'wait') btn = `<div class="fishHelp" style="font-size:16px;margin:14px 0">⏳ รอปลากินเบ็ด... อย่าเพิ่งดึง!</div>${B('ดึงเบ็ด (เร็วไปปลาหนี)', { t: 'act', st, a: 'reel', pos: -1 }, 'big')}`;
       else btn = `<div class="fishHelp"><b>‼️ ปลากินเบ็ด!</b> กดตอนขีดขาวอยู่ใน<b style="color:var(--ok)">แถบเขียว</b></div><div class="fbar" id="fBar"><div class="zone" id="fZone"></div><div class="mark" id="fMark"></div></div>${B('🎣 ดึง!', { fn: 'reel' }, 'primary big pulse')}`;
-      return `${head}${meritBox(s, st)}${btn}<div class="sub" style="margin-top:8px">ปุ่มใหญ่สีแดง (มุมขวาล่าง) ใช้ดึงเบ็ดได้เหมือนกัน · ตกปลาจน Lv.${G.fishing.maxLv} ได้รางวัล 🎽 ชุดนักตกปลา</div>`;
+      return `${head}${meritBox(s, st)}${btn}<div class="sub" style="margin-top:8px">ปุ่มใหญ่ใช้ดึงเบ็ดได้เหมือนกัน · ตกปลาจน Lv.${G.fishing.maxLv} ได้รางวัล 🎽 ชุดนักตกปลา</div>`;
     }
     case 'merit': return `<h2>🙏 ปล่อยปลาทำบุญ · สระบัววัด</h2><div class="sub">ปล่อยปลาจากกระเป๋าคืนสระ ได้ "บุญหนุนนำ" โชคปลาหายาก x1.3 ขยะน้อยลง ทุกที่ที่ตกปลา · ปลายิ่งแพงยิ่งได้บุญนาน (2–60 นาที/ตัว สะสมสูงสุด 3 ชม.) · ไม่ต้องมีเบ็ด</div>${meritBox(STN(st), st, true)}`;
     case 'fishclub': {
@@ -926,7 +928,7 @@ function renderPanel(p) {
         return `<h2>🏡 สำนักงานอสังหาฯ</h2><div class="sub">${hoursTxt('estate')} · คุณจิ๋มดูแลบ้านทุกหลังในหมู่บ้าน</div>
           <div class="jobbox ok">🏠 <b>บ้านของคุณ: ${esc(cur?.name || 'บ้าน')}</b> · ขั้น ${lv}/${LV.length}<br><small>${mineSlot ? '📍 ตอนนี้ตั้งอยู่ในหมู่บ้านแล้ว' : '📍 กด "พาไปบ้านฉัน" เพื่อเรียกตั้งบ้านในหมู่บ้าน'}</small>
           <div class="grid2" style="margin-top:6px">${B('🏠 พาไปบ้านฉัน', { t: 'act', st, a: 'home' }, 'primary')}${B('💰 ขายบ้านคืน', { fn: 'confirmSell', st }, 'warn')}</div></div>
-          ${nx ? `<div class="sub" style="margin-top:8px"><b>⬆️ อัปเกรดขั้นต่อไป</b></div>${card(nx, lv, '')}${B(`⬆️ อัปเกรดเป็น ${nx.name} ${money(nx.price)}`, { t: 'act', st, a: 'upgrade' }, 'good big', me.money < nx.price)}` : '<div class="jobbox ok">👑 บ้านของคุณอัปเกรดสูงสุดแล้ว!</div>'}
+          ${mhGrow(p)}
           <details class="prefGroup"><summary>🏗️ ขั้นบ้านทั้งหมด</summary>${ladder}</details>${visit}`;
       }
       return `<h2>🏡 สำนักงานอสังหาฯ</h2><div class="sub">${hoursTxt('estate')} · <b>ทุกคนรับบ้านกระท่อมได้ฟรี</b> แล้วค่อยอัปเกรดทีละขั้น · บ้านของคุณจะไปตั้งในหมู่บ้านตอนที่คุณออนไลน์</div>
@@ -1027,7 +1029,7 @@ function renderPanel(p) {
         }).join('') || '<div class="sub">มีครบทุกชุดในหมวดนี้แล้ว 🎉</div>'}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
     }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
-    case 'police': return `<h2>👮 สถานีตำรวจ</h2>${me.crook ? `<div class="jobbox" style="border-color:#e0332a">🦹 <b>เควสพิเศษ: ทำความดีชดเชย</b><br>ความดีของคุณ <b style="color:#e0332a">${me.virtue}</b> · เก็บขยะที่ถังขยะทั่วเมือง ถังละ +20 ความดี (ไม่ได้เงิน) จนกลับมาเป็น 0 แล้วชุดโจรกับชื่อแดงจะหายไป${me.redeem ? '<br>✅ รับเควสแล้ว · เดินไปที่ถังขยะแล้วกด 🧹 เก็บขยะ' : B('👮 รับเควส', { t: 'act', st, a: 'redeem' }, 'primary big')}</div>` : ''}<div class="sub">เปิด 24 ชม. · ตำรวจรับเคสตามจับโจร 🚨 เคสหมาหาย 🐕 เล่นจับผิดภาพหาโจร 🔍 และซ้อมยิงเป้า 🎯 · ได้รถสายตรวจขับฟรี · ต้องจบ ม.6 และสอบนายสิบตำรวจที่มหาวิทยาลัย</div>${staffHint('police')}${job('police') ? dogBox(st) : ''}${jailList()}`;
+    case 'police': return `<h2>👮 สถานีตำรวจ</h2>${me.crook ? `<div class="jobbox" style="border-color:#e0332a">🦹 <b>เควสพิเศษ: ทำความดีชดเชย</b><br>ความดีของคุณ <b style="color:#e0332a">${me.virtue}</b> · เก็บขยะที่ถังขยะทั่วเมือง ถังละ +20 ความดี (ไม่ได้เงิน) จนกลับมาเป็น 0 แล้วชุดโจรกับชื่อแดงจะหายไป${me.redeem ? '<br>✅ รับเควสแล้ว · เดินไปที่ถังขยะแล้วกด 🧹 เก็บขยะ' : B('👮 รับเควส', { t: 'act', st, a: 'redeem' }, 'primary big')}</div>` : ''}<div class="sub">เปิด 24 ชม. · ตำรวจรับเคสตามจับโจร 🚨 เคสหมาหาย 🐕 เล่นจับผิดภาพหาโจร 🔍 และซ้อมยิงเป้า 🎯 · ได้รถสายตรวจขับฟรี</div>${staffHint('police')}${job('police') ? dogBox(st) : ''}${jailList()}`;
     case 'square': return `<h2>📋 ศาลาประชาคม</h2><div class="secT">📌 บอร์ดประกาศ</div><div class="grid2">${B('📰 หนังสือพิมพ์เมือง', { fn: 'paper' }, 'primary big')}${B('🏆 อันดับ', { fn: 'open', kind: 'rank' }, 'big')}${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🎣 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="sub">${hoursTxt('square')} · สมัครเป็นขอทานได้ที่นี่ (ใครก็ได้ ไม่จำกัดเงิน) · หาเงินโดย<b>วิ่งเก็บขยะ</b>ที่ถังขยะ หรือนั่งขอทาน (ปุ่ม 🥣) · มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</div>${staffHint('beggar')}`;
     case 'ride': {
       const S = STN(st), R = G.rides?.[S?.k]; if (!R) return '';
@@ -1093,11 +1095,11 @@ function renderPanel(p) {
           return `<div class="item ${has ? 'done' : ''}"><div class="em">👑</div><div class="nm">${titleHtml(T.title, T.r)}<span class="rtag r${T.r}">${RAR[T.r] || ''}</span><small>${has ? 'เป็นเจ้าของแล้ว' : money(T.price)}</small></div>${has ? B(on ? 'ใช้อยู่ ✓' : 'ใช้', { t: 'title', id: on ? '' : T.id }, on ? 'primary' : 'good') : B(`ซื้อ ${money(T.price)}`, { t: 'luxbuy', id: T.id }, '', me.money < T.price)}</div>`; }).join('')}</div>
         ${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'titles' })}`;
       if (p.avPick) {   // 🙂 pick a townsfolk picture + background colour (saved on the server, everyone sees it)
-        const n = myPic ? -1 : avIdx(me.name, me.gender, myAvp), b = avBgI(me.name, myAvp);
+        const n = myPic || !avPk(myAvp) ? -1 : avIdx(me.name, me.gender, myAvp), b = avBgI(me.name, myAvp);
         return `<h2>${B('‹ กลับ', { fn: 'mtab', set: { avPick: '' } })} เลือกรูปตัวละคร</h2><div class="sub">แตะรูปเพื่อใส่ทันที · ทุกคนในเมืองเห็นรูปนี้${myPic ? ' · ⚠️ รูปจากอัลบั้มจะถูกแทนที่' : ''}</div>
           <div class="avGrid">${Array.from({ length: 16 }, (_, i) => `<button class="avT${i === n ? ' on' : ''}" data-m='${JSON.stringify({ t: 'avpick', n: i, b })}' style="background:${AV_BG[b]}!important"><img src="assets/avatar/a${i}.webp?v=1" alt=""></button>`).join('')}</div>
           <div class="secT">🎨 สีพื้นหลัง</div><div class="avBgs">${AV_BG.map((c, i) => `<button class="avC${i === b ? ' on' : ''}" data-m='${JSON.stringify({ t: 'avpick', n: Math.max(0, n === -1 ? avIdx(me.name, me.gender, myAvp) : n), b: i })}' style="background:${c}!important"></button>`).join('')}</div>
-          ${B('🎲 สุ่มตามชื่อ (แบบเดิม)', { t: 'avpick', reset: 1 })}`;
+          ${B('🙂 ใช้หน้าตัวละครของฉัน', { t: 'avpick', reset: 1 }, 'good')}`;
       }
       if (p.frames) return `<h2>${B('‹ กลับ', { fn: 'frames' })} 🖼️ กรอบรูป</h2>${frameRows()}${B('‹ กลับไปหน้าข้อมูลผู้เล่น', { fn: 'frames' })}`;
       const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {}, wg: me.wgo ? 1 : 0 };
@@ -1187,11 +1189,11 @@ function renderPanel(p) {
     case 'help':
       return `<h2>❔ วิธีเล่น</h2><div class="sub" style="font-size:14px;line-height:1.7">
         👣 <b>เดิน</b>: มือถือแตะค้างแล้วลาก · เปิด 🗺️ แผนที่แล้ว<b>แตะสถานที่</b> ตัวละครจะเดินไปเอง (มีเส้นนำทาง) · แตะตัวคนอื่นเพื่อดูข้อมูล · คอม WASD/ลูกศร<br>
-        🟡 <b>ปุ่มใหญ่ขวาล่าง</b>: แตะ = เข้าอาคาร/ใช้งาน/ดึงเบ็ด (คอม: E) · <b>กดค้าง = วิ่ง</b> (คอม: Shift) · ออกจากอาคารแค่เดินลงไปที่พรมหน้าประตู · 💬 <b>คุย</b> กับคนใกล้ๆ (F) · 😌 <b>พัก</b> (R) · 😀 อิโมจิบนหัว<br>
+        🟡 <b>ปุ่มใหญ่</b>: แตะ = เข้าอาคาร/ใช้งาน/ดึงเบ็ด (คอม: E) · <b>กดค้าง = วิ่ง</b> (คอม: Shift) · ออกจากอาคารแค่เดินลงไปที่พรมหน้าประตู · 💬 <b>คุย</b> กับคนใกล้ๆ (F) · 😌 <b>พัก</b> (R) · 😀 อิโมจิบนหัว<br>
         💰 <b>เริ่มต้นไม่มีเงิน?</b> ซื้อเบ็ดที่สมาคมประมงแล้ว<b>ตกปลาขาย</b> · ทุ่นจมแล้วกดตวัด เย่อปลาเข้าฝั่ง แล้วยกตอนมันโผล่<br>
         💼 <b>หางาน</b>: คุยกับ NPC เจ้าหน้าที่ (💬) ที่ยืนข้างเคาน์เตอร์ของแต่ละที่ · เปลี่ยนงานแล้วรอ 5 นาที<br>
-        🎓 <b>เรียน</b>: ลงทะเบียนที่มหาวิทยาลัย แล้วนั่งที่โต๊ะเรียน 1 ชั่วโมงในเกม = 1 คาบ · ใบขับขี่ต้องต่ออายุทุกปี<br>
-        🕐 <b>เวลา</b>: 1 วันในเกม = 24 นาที (กลางคืน 19:00–07:00 ผ่านไปใน 3 นาที) · ร้านต่างๆ มีเวลาเปิด-ปิด<br>
+        🎓 <b>เรียน</b>: ลงทะเบียนที่มหาวิทยาลัย แล้วนั่งที่โต๊ะเรียน 1 ชั่วโมงในเกม = 1 คาบ ได้ EXP อาชีพทุกคาบ · 🪪 ใบขับขี่สอบที่โชว์รูมรถ ใช้ได้ตลอดชีพ<br>
+        🕐 <b>เวลา</b>: 1 วันในเกม = ${Math.round(G.dayMs / 60000)} นาทีจริง (1 ชั่วโมงในเกม ≈ 1 นาที 45 วิ) · ร้านต่างๆ มีเวลาเปิด-ปิด<br>
         😌 <b>พัก</b>: นั่งพักหลับตาแก้ง่วง · พลังงาน/เลือดคืนได้ที่ 🎡 สวนสนุก หรือ 🛏️ เตียงในบ้าน<br>
         ❤️ <b>สุขภาพ</b>: หิวนานเลือดลด · ป่วยต้องหาหมอ · แตะแถบสถานะเพื่อดูวิธีเพิ่ม<br>
         🍱 <b>ตุนอาหาร</b>: ซื้อใส่กระเป๋าที่ร้านอาหาร แล้วกด "ใช้" ในกระเป๋าตอนหิว<br>
@@ -1202,7 +1204,7 @@ function renderPanel(p) {
       const inf = fbInfo.get(p.iid), back = B('← กลับฟีด', { fn: 'social', k: 'ideas' });
       if (!inf) return `${back}<div class="sub">กำลังโหลด...</div>`;
       return `${back}<h2>${inf.adm ? '👑 ' : ''}${esc(inf.name)} <span class="tag">${inf.on ? '🟢 ออนไลน์' : '⚪ ออฟไลน์'}</span></h2>
-        <div class="prof"><span class="phWrap"><img class="ph phZoom" src="${inf.pic || avPic(inf.name, inf.sh?.g, inf.avp)}"${avSt(inf.pic, inf.name, inf.avp)} alt="">${frameHtml(inf.fr ?? -1, 124)}</span><div class="pi">
+        <div class="prof"><span class="phWrap"><img class="ph phZoom" src="${facePic(inf.pic, inf.name, inf.sh?.g, inf.avp, inf.sh)}"${avSt(inf.pic, inf.name, inf.avp)} alt="">${frameHtml(inf.fr ?? -1, 124)}</span><div class="pi">
         <div>${CAREER_ICON(inf.c)} ${G.careers[inf.c]?.name || 'ว่างงาน'} · Lv.${inf.lv || 1}</div><div>${titleHtml(inf.title, inf.tr)}</div>
         <small>💰 ${money(inf.worth)} · 🎣 Lv.${inf.fishLv} · อยู่ในเมือง ${inf.days} วัน${inf.home ? ' · 🏠 มีบ้าน' : ''}${inf.degree ? ' · 🎓' : ''}${inf.phone ? ` · 📱 ${inf.phone}` : ''}</small></div></div>
         ${inf.sh ? showCv(inf.sh) : ''}${inf.ach?.length ? `<div class="tchips">${inf.ach.map(([t, r]) => `<span class="rar${r}">🏅 ${esc(t)}</span>`).join('')}</div>` : ''}
@@ -1220,7 +1222,7 @@ function renderPanel(p) {
       const fee = `<input id="feeIn" type="number" value="200" min="0" max="1000" style="width:90px">`;
       const known = (me.contacts || []).some(c => c.n === o.name);
       const inf = infoCache.get(o.id);
-      const prof = `<div class="prof"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${inf?.pic || avPic(o.name, o.g, inf?.avp)}"${avSt(inf?.pic, o.name, inf?.avp)} alt="">${frameHtml(inf?.fr ?? -1, 124)}</span><div class="pi">
+      const prof = `<div class="prof"><span class="phWrap"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${facePic(inf?.pic, o.name, o.g, inf?.avp, o)}"${avSt(inf?.pic, o.name, inf?.avp)} alt="">${frameHtml(inf?.fr ?? -1, 124)}</span><div class="pi">
         <div class="pfJob">${CAREER_ICON(o.c)} ${G.careers[o.c]?.name || 'ว่างงาน'} · Lv.${o.lv || 1}${inf && inf.plk != null ? B(`${inf.plkT ? '💗' : '❤️'} ${inf.plk}`, { t: 'plike', id: o.id }, 'plkBadge' + (inf.plkT ? ' on' : '')) : ''}</div><div>${eerTitle(titleHtml(o.title, o.tr), o)}</div>
         ${inf ? `<small>💰 ${money(inf.worth)} · 🎣 Lv.${inf.fishLv} · อยู่ในเมือง ${inf.days} วัน${inf.home ? ` · 🏠 บ้าน #${inf.home}` : ''}${inf.degree ? ' · 🎓' : ''}${inf.phone ? ` · 📱 ${inf.phone}` : ''}</small>` : '<small>กำลังโหลด...</small>'}</div></div>
         ${inf?.gear?.length ? `<div class="tchips">${inf.gear.map(([t, lv]) => `<span style="color:${GSTAR(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('')}</div>` : ''}
@@ -1468,7 +1470,7 @@ function dogBox(st) {
   const c0 = me.dogq, tcd = Math.max(0, Math.ceil(((me.thiefNext || 0) - (Date.now() + clockOff)) / 1000));
   if (c0?.kind === 'thief') return `<div class="jobbox">🚨 <b>ตามจับโจร: <span style="color:#e0332a">${esc(c0.name)}</span></b> · ฉก${esc(c0.stole)}<br>📍 เห็นล่าสุดแถว <b>${esc(c0.hint)}</b> · เหลือเวลา <b class="dogcd"></b><br><small>ดู <b style="color:#e0332a">จุดแดง</b> บนมินิแมพ ขับรถสายตรวจไปให้ถึงตัว (ชื่อสีแดง) จับเร็วได้โบนัส</small>${B('ยกเลิกเคส', { t: 'act', st, a: 'dogquit' })}</div>`;
   const thief = `<div class="jobbox">🚨 <b>ตามจับโจร</b> · ขับรถตามจุดแดงบนแผนที่ไปจับโจรชื่อสีแดง · ค่าตอบแทนสูง${tcd > 0 ? `<br><small>แจ้งเหตุใหม่ในอีก ${tcd} วินาที</small>` : ''}${B(`🚓 รับแจ้งเหตุ (⚡${Math.ceil(6 * (G.energyMul || 1))})`, { t: 'act', st, a: 'thief' }, 'primary', tcd > 0 || !!c0)}</div>`;
-  return (c0 ? '' : thief) + dogBox0(st) + jgBox('spot', 'หาคนร้ายที่ปลอมตัวในฝูงชน 5 ภาพ') + jgBox('shoot', 'ซ้อมยิงเป้า 30 วินาที อย่ายิงโดนพลเมือง');
+  return (c0 ? '' : thief) + dogBox0(st) + jgBox('spot', 'หาคนร้ายที่ปลอมตัวในฝูงชน 8 ภาพ') + jgBox('shoot', 'ซ้อมยิงเป้า 30 วินาที อย่ายิงโดนพลเมือง');
 }
 function dogBox0(st) {
   const c = me.dogq, cd = Math.max(0, Math.ceil(((me.dogNext || 0) - (Date.now() + clockOff)) / 1000));
@@ -1477,17 +1479,17 @@ function dogBox0(st) {
 }
 function riderJobs() {
   const jobs = me.jobs || [];
-  const eo = eerRiderCard();   // 🌙 a late-night order out on the lake
+  const eo = driveBox('ต้องมีใบขับขี่ก่อนรับออเดอร์') + eerRiderCard();   // 🌙 a late-night order out on the lake
   if (!jobs.length) return eo + '<div class="sub" style="margin-top:10px">ยังไม่มีออเดอร์ รอสักครู่... (ออเดอร์ใหม่จะแจ้งเตือน 🔔)</div>';
-  return eo + `<div class="list">${jobs.map(j => {
+  return eo + `<div class="list rjL">${jobs.map(j => {
     const it = G.items[j.item], st = j.state;
     const where = j.npc ? `${AREA[j.area]?.name || ''}` : 'ลูกค้าผู้เล่น (ตำแหน่งสด)';
     let btn = '';
-    if (st === 'open') btn = B(`รับออเดอร์ ⚡${Math.ceil(5 * (G.energyMul || 1))}`, { t: 'order_take', id: j.id }, 'good');
+    if (st === 'open') btn = !lic('driving') ? B('🪪 ไปสอบก่อน', { fn: 'guide', key: 'dealer' }) : B(`รับออเดอร์ ⚡${Math.ceil(5 * (G.energyMul || 1))}`, { t: 'order_take', id: j.id }, 'good');
     else if (st === 'taken') btn = `<div class="col2">${j.src === 'market' ? B('📍 ไปตลาด', { fn: 'guide', key: 'market' }, 'good') : B('📍 ไปร้าน', { fn: 'guide', key: 'restaurant' }, 'good')}${B('คืน', { t: 'order_drop', id: j.id })}</div>`;
     else btn = j.npc ? B('📍 ไปส่ง', { fn: 'guidePt', x: j.dest.x, y: j.dest.y, area: j.area, label: `ส่งให้ ${j.cust}` }, 'primary') : B('📍 ไปส่ง', { fn: 'guide', key: 'p' + j.custId }, 'primary');
     const state = st === 'open' ? '🆕 รอไรเดอร์' : st === 'taken' ? (j.src === 'market' ? '🏃 ไปรับที่ตลาดกลาง' : '🏃 ไปรับที่ร้าน') : j.src === 'market' ? '📦 ไปส่งลูกค้า' : '🥡 ไปส่งลูกค้า';
-    return itemRowRaw(it.icon, `${j.src === 'market' ? '🏪 ' : ''}${esc(it.name)}${j.qty > 1 ? ' x' + j.qty : ''} → ${esc(j.cust)}`, `${state} · ค่าส่ง <b style="color:var(--acc)">${money(j.fee)}</b>${j.tip ? ` + ทิป ${money(j.tip)}` : ''} · ${where}`, btn);
+    return itemRowRaw(it.icon, `${j.src === 'market' ? '🏪 ' : ''}${esc(it.name)}${j.qty > 1 ? ' x' + j.qty : ''} → ${esc(j.cust)}`, `<b style="color:var(--acc)">ได้ ~${money(j.pay || j.fee)}</b>${j.tip ? ' (รวมทิป)' : ''}<br>${state}<br>📍 ${where}`, btn);
   }).join('')}</div>`;
 }
 // 📱 the phone: a pixel handset with a home screen of apps; each app opens on the screen, or the matching menu

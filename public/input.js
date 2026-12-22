@@ -249,7 +249,7 @@ function onTap(sx, sy) {
     if (somOff(n) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
     const s = STN(n.st); FX.play('click');
     if (s && Math.hypot(m.x - s.x, m.y - s.y) > (s.r || 1.3) + .8) { autoNav = false; walkTo(s.x, s.y + 1); return toast(`เดินเข้าไปใกล้ ${n.short || n.name} ก่อน`, '💬', false); }   // stop in front of them, not on top (the player hid the NPC · bug 12 Dec)
-    return n.guide ? guideTalk(n) : n.som ? somTalk(n) : talkTo(n, n.st);
+    return n.guide ? guideTalk(n) : n.som ? somTalk(n) : talkTo(n, n.st, 1);
   }
   if (lastPtrMouse && !me.down) { autoNav = false; walkTo(wx, wy); }   // computers: click the ground to walk there
 }

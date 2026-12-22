@@ -43,7 +43,7 @@ const id = s => s;
 const state = { tr, esc: id, B: id, money: id, itemRowRaw: (...parts) => parts.join(' '),
   me: { career: 'none', friends: [{ n: 'awake', on: true }, { n: 'away', on: true, afk: true }] },
   P: new Map([[2, { id: 2, name: 'away' }]]), myId: 1, call: null, STAFF: [],
-  STN: () => null, licOk: () => false, licExp: () => false, caseBook: () => '',
+  STN: () => null, lic: () => false, licOk: () => false, licExp: () => false, caseBook: () => '', ownRow: () => '',
   G: { fishing: { rod: 10 }, licenses: { a: { name: 'permit' } }, careers: {
     a: { name: 'lockedJob', need: ['a'] }, b: { name: 'openJob' }, c: { name: 'secretJob', secret: true } } },
   COOPV: { name: 'plant', unit: 'trees', got: 3, n: 20, min: 2, me: 3 } };

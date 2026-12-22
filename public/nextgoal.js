@@ -50,11 +50,11 @@ function ngDo(c) {
   if (c.id === 'egg') return nbEggCard();
   if (c.id === 'favour') return FN.openJournal();
   if (c.id === 'story') return msGo();
-  if (c.id === 'furn' && home && !A.yard) {   // in the house: the first piece from storage stands in front of you with ✓ on it
+  if (c.id === 'furn' && home && !A.yard) {   // in the house: the first piece from storage stands two steps further in (you came in by the door mat) with ✓ on it
     const h = wd?.houses?.[me.house], k = h && (me.furniture || []).find(k => { const f = G.shop.furniture[fbase(k)]; return f && !f.tile && f.cat !== 'garden' && !furnPos(h, k); });
     if (!k) return openPanel({ kind: 'homedeco' });
     startPlace(k); if (!placing) return;
-    const [x0, x1, y0, y1] = placing.bx, x = placing.x; placing.y = clamp(placing.y - 1.4, y0, y1); placing.set = true; decoBack = false;   // (✓ = done, not on to arranging everything)
+    const [x0, x1, y0, y1] = placing.bx, x = placing.x; placing.y = clamp(Math.round((P.get(myId).y - A.y - (A.fy || 0)) * 2) / 2 - 2, y0, y1); placing.set = true; decoBack = false;   // (✓ = done, not on to arranging everything)
     for (const d of [0, 1.5, -1.5, 3, -3]) { placing.x = clamp(x + d, x0, x1); if (!placeBad()) break; }
     decoBtns(); return layoutFurniture();
   }

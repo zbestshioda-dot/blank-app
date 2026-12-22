@@ -1565,6 +1565,12 @@ const hourOfPhase = (c, m) => {                               // m = real minute
   return m < c.dayMin ? c.dawn + m * dayH / c.dayMin : (c.dusk + (m - c.dayMin) * (24 - dayH) / nightMin) % 24;
 };
 const hourAt = t => { const [c, x] = clkAt(t); return hourOfPhase(c, ((x % c.ms) + c.ms) % c.ms / 60000); };
+// real minutes until the game clock shows hour h
+const minsTo = (h, t = Date.now()) => {
+  const [c, x] = clkAt(t), all = c.ms / 60000, dayH = c.dusk - c.dawn, H = (h % 24 + 24) % 24;
+  const at = H >= c.dawn && H < c.dusk ? (H - c.dawn) * c.dayMin / dayH : c.dayMin + (H - c.dusk + 24) % 24 * (all - c.dayMin) / (24 - dayH);
+  return ((at - ((x % c.ms) + c.ms) % c.ms / 60000) % all + all) % all;
+};
 const dayAt = t => { const [c, x] = clkAt(t); return Math.floor((x + c.ms - midOf(c)) / c.ms); };
 // game hours that pass per real second at hour h
 const gameRate = h => { const c = clkAt(Date.now())[0]; return (h >= c.dawn && h < c.dusk) ? (c.dusk - c.dawn) / (c.dayMin * 60) : (24 - (c.dusk - c.dawn)) / ((c.ms / 60000 - c.dayMin) * 60); };
@@ -1585,7 +1591,7 @@ const STOCK = { candleMs: 30000, epoch: Date.UTC(2026, 10, 1), fee: 0.01, feeMin
 // the 24-hour store: what it stocks and its shelf mark-up over the base price
 const PSHOP = { items: ['popcorn', 'cottoncandy', 'icecream', 'soda', 'hotdog', 'balloon', 'parkplush', 'thaitea', 'kanomkrok', 'sausage', 'meatball', 'quaileggs', 'coconutice', 'luukchup', 'kanomthai'], markup: 1 };   // the amusement park's snack bar & souvenirs (+ the fair's snacks, which story quests ask for)
 const TSHOP = { items: ['offering', 'malai', 'amulet', 'khaotom', 'kanomthai', 'namlamyai', 'water'], markup: 1 };
-const TEMPLEQ = { pray: 20, blessMin: 20, blessMul: 1.05, almsStops: 5, almsFrom: 5, almsTo: 10, almsPay: 170, almsTip: [10, 30], almsFood: ['khaotom', 'kanomthai', 'bread', 'water', 'namlamyai'] };
+const TEMPLEQ = { pray: 20, blessMin: 20, blessMul: 1.05, almsStops: 5, almsFrom: 5, almsTo: 10, almsPay: 340, almsTip: [20, 50], almsFood: ['khaotom', 'kanomthai', 'bread', 'water', 'namlamyai'] };
 const CSTORE = { items: ['water', 'bread', 'coffee', 'bento', 'icecream', 'snack', 'drink', 'noodle', 'choco', 'painkiller', 'medkit', 'umbrella'], markup: 1.35 };
 const HOURS = { bakery: [0, 24], fashion: [0, 24], furnshop: [0, 24], barber: [0, 24], police: [0, 24], square: [0, 24], office: [0, 24], market: [0, 24], warehouse: [0, 24], restaurant: [0, 24], kitchen: [0, 24], hospital: [0, 24], school: [0, 24],
   bank: [0, 24], dealer: [0, 24], toolshop: [0, 24], rider: [0, 24], coop: [0, 24], farmbuy: [0, 24], estate: [0, 24], flower: [0, 24], plantshop: [0, 24], tshop: [0, 24], fishclub: [0, 24], petshop: [0, 24], pet1: [0, 24], pet2: [0, 24], inn: [0, 24], library: [0, 24], bar: [0, 24], bstage: [0, 24] };
@@ -1595,8 +1601,7 @@ const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25
 const DOCTOR = { start: 8, end: 20, wage: [88, 98, 110, 125, 140, 158, 178] };   // (old shift pay, kept for reference)
 // ICU cases: pay per case by level, x (0.6 + 0.6 * score); a new case is ready this long after the last one
 const ICU = { pay: [55, 60, 65, 70, 76, 83, 90], next: 45000, energy: 12,   // 17 Dec: 6 -> 12 (regen while walking covered it: doctors chained cases for free)
-  cpr: { n: 20, bpm: [100, 110, 120] }, surgery: { steps: 5 },
-  patients: ['คุณสมชาย (หัวใจหยุดเต้น)', 'ป้าบุญมี (หมดสติกลางตลาด)', 'น้องปิ่น (อุบัติเหตุจักรยาน)', 'ลุงเหม (ไส้ติ่งแตก)', 'พี่ก้อง (ถูกรถชน)', 'คุณยายทองคำ (หัวใจวาย)', 'หนุ่มนักวิ่ง (ล้มหมดสติ)', 'ช่างไฟ (ไฟดูด)'] };   // above office: needs a degree + licence
+  cpr: { n: 20, bpm: [100, 110, 120] }, surgery: { steps: 5 }, };   // above office: needs a degree + licence
 // lost-dog cases for police: find the dog before the time runs out; pay = base + perMin x the minutes the search took (x a speed bonus when found early)
 // job mini-games, played on the client and paid by the server: score is capped by max and by how long the game ran (rate per second)
 // 🎈 balloons: buy once, hold one in your hand (shown to everyone); shape 'h' = heart, 's' = star
@@ -1607,17 +1612,20 @@ const BALLOONS = {
   heart: { name: 'ลูกโป่งหัวใจ', c: '#ff3a6a', price: 400, sh: 'h' }, star: { name: 'ลูกโป่งดาว', c: '#ffc21a', price: 400, sh: 's' },
   gold: { name: 'ลูกโป่งทองคำ', c: '#e8b830', price: 0, gems: 5, sh: 's' },
 };
-const JOBGAMES = {   // 3 Dec balance: career games ~18–20 LC per ⚡ at Lv1 (were 13–19), the anyone-can-play side gig just under them
-  spot:  { career: 'police', name: 'จับผิดภาพหาโจร', icon: '🔍', energy: 5, cd: 25, min: 10, max: 8, per: 11.5,   // (was 5: police paid half of the other careers)
-          rate: .7, dayCap: 4000 },
-  shoot: { career: 'police', name: 'ซ้อมยิงเป้า', icon: '🎯', energy: 4, cd: 25, min: 20, max: 30, per: 2.7,   // (was 1.4, then 2.2)
-          rate: 1.6, dayCap: 4000 },
-  cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 15, min: 20, max: 10, per: 7.5, rate: .4, dayCap: 4000 },
-  type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 20, min: 10, max: 12, per: 6.6, rate: .5, dayCap: 4000 },   // capped: with no cap office paid ~33k/day vs ~1.4k for police (29 Nov stats)
-  stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 15, min: 20, max: 24, per: 3.2, rate: 1.2, dayCap: 4000 },
-  vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 20, min: 20, max: 30, per: 5.4,   // (17 Dec: was 2.7 - next to the auction it paid nothing, so nobody played it)
-          rate: 1.3, dayCap: 4000 },
-  mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 15, min: 15, max: 12, per: 6.8, rate: .5, dayCap: 4000 },
+const JOBGAMES = {   // a job's own games: ~200–250 LC a minute at Lv1, the short rest included (22 Dec: they paid a third of a mission). Checked by server/workpay.test.js
+  spot:  { career: 'police', name: 'จับผิดภาพหาโจร', icon: '🔍', energy: 5, cd: 10, min: 10, max: 8, per: 20, rate: .7 },
+  shoot: { career: 'police', name: 'ซ้อมยิงเป้า', icon: '🎯', energy: 4, cd: 10, min: 20, max: 30, per: 4.6, rate: 1.6 },
+  cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 8, min: 20, max: 10, per: 15.5, rate: .4 },
+  type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 10, min: 10, max: 12, per: 20, rate: .5 },
+  stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 8, min: 20, max: 24, per: 5.6, rate: 1.2 },
+  vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 12, min: 20, max: 30, per: 5.4, rate: 1.3 },
+  mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 8, min: 15, max: 12, per: 14, rate: .5 },
+  // 🆕 22 Dec: jobs that only had missions (public/workgames.js)
+  teach: { career: 'teacher', name: 'ตรวจการบ้าน', icon: '📝', energy: 4, cd: 8, min: 10, max: 24, per: 8.2, rate: .8 },
+  sweep: { career: 'templeboy', name: 'กวาดลานวัด', icon: '🧹', energy: 4, cd: 8, min: 10, max: 36, per: 5, rate: 2.4 },
+  fix:   { career: 'mechanic', name: 'ซ่อมรถด่วน', icon: '🛠️', energy: 4, cd: 8, min: 10, max: 24, per: 8.4, rate: .8 },
+  arm:   { career: 'thug', name: 'งัดข้อกับขาใหญ่', icon: '💪', energy: 4, cd: 8, min: 10, max: 24, per: 9, rate: .8 },
+  stack: { career: 'courier', name: 'เรียงกล่องขึ้นรถเข็น', icon: '📦', energy: 4, cd: 8, min: 10, max: 36, per: 5, rate: 1.4 },
   slice: { career: '', name: 'หั่นผักผลไม้', icon: '🔪', energy: 5, cd: 18, min: 10, max: 70, per: 1.3, rate: 2.5, dayCap: 3000 },   // (3 Dec: was 1.5, paid more per ⚡ than every career game) anyone, at the big kitchen; capped per day
 };
 // the police "find the thief" case: like the lost dog, but drive out to where the red-named thief was seen and catch him
@@ -1933,6 +1941,11 @@ const ITEMS = {
   grilled_fish: { name: 'ปลาเผา', icon: '🍤', kind: 'meal', base: 260, eat: { hunger: 45, energy: 10 } },
   tomyum:       { name: 'ต้มยำ', icon: '🍲', kind: 'meal', base: 500, eat: { hunger: 50, energy: 15 } },
   durian_sweet: { name: 'ทุเรียนเชื่อม', icon: '🍨', kind: 'meal', base: 650, eat: { hunger: 30, energy: 25, health: 5 } },
+  // 🥕 dishes for the garden crops that had none (pictures: recoloured from corn_soup, thaitea, milk_pudding, somtam)
+  pumpkin_soup:   { name: 'ซุปฟักทอง', icon: '🥣', kind: 'meal', base: 420, eat: { hunger: 35, energy: 8 } },
+  melon_smoothie: { name: 'แตงโมปั่น', icon: '🥤', kind: 'meal', base: 380, eat: { hunger: 15, energy: 12 } },
+  berry_pudding:  { name: 'พุดดิ้งสตรอว์เบอร์รี่', icon: '🍮', kind: 'meal', base: 480, eat: { hunger: 25, happy: 4 } },
+  carrot_salad:   { name: 'ส้มตำแครอท', icon: '🥗', kind: 'meal', base: 430, eat: { hunger: 30, health: 4 } },
   omelet:       { name: 'ไข่เจียวฟู', icon: '🍳', kind: 'meal', base: 180, eat: { hunger: 35, energy: 6 } },
   kaprao_moo:   { name: 'กะเพราหมูไข่ดาว', icon: '🍛', kind: 'meal', base: 420, eat: { hunger: 55, energy: 12 } },
   milk_pudding: { name: 'พุดดิ้งนมสด', icon: '🍮', kind: 'meal', base: 300, eat: { hunger: 25, energy: 10, happy: 4 } },
@@ -2053,6 +2066,11 @@ const RECIPES = [
   { id: 'steak',        in: { r_beef: 1, corn: 1, tomato: 1 }, ops: { r_beef: ['grill'], corn: ['boil'], tomato: ['chop'] } },
   { id: 'beef_salad',   in: { r_beef: 1, chili: 1, rice: 1 }, ops: { r_beef: ['chop', 'grill'], chili: ['chop'], rice: ['boil'] } },
   { id: 'pork_rice',    in: { r_pork: 1, r_egg: 1, rice: 2 }, ops: { r_pork: ['chop', 'fry'], r_egg: ['fry'], rice: ['fry'] } },
+  // 🥕 garden crops
+  { id: 'pumpkin_soup',   in: { pumpkin: 1, r_milk: 1 }, ops: { pumpkin: ['chop', 'boil'], r_milk: ['boil'] } },
+  { id: 'melon_smoothie', in: { watermelon: 1 }, ops: { watermelon: ['chop'] } },
+  { id: 'berry_pudding',  in: { strawberry: 1, r_milk: 1, r_egg: 1 }, ops: { strawberry: ['chop'], r_milk: ['boil'], r_egg: ['boil'] } },
+  { id: 'carrot_salad',   in: { carrot: 3, chili: 1, tomato: 1 }, ops: { carrot: ['chop'], chili: ['chop'], tomato: ['chop'] } },
   // 🎣 catch: 1 = the fish must be caught (the kitchen pantry doesn't sell it)
   { id: 'mackerel_fry', catch: 1, in: { mackerel: 2, chili: 1 }, ops: { mackerel: ['fry'], chili: ['chop'] } },
   { id: 'goong_tomyum', catch: 1, in: { shrimp: 3, chili: 1 }, ops: { shrimp: ['boil'], chili: ['chop'] } },
@@ -2417,19 +2435,19 @@ const CAREERS = {
   police:   { name: 'ตำรวจ', icon: '👮', where: 'police', need: ['hs', 'policeExam'], desc: 'ตามหาหมาที่หายไปได้ค่าตอบแทนตามเวลา ไปลาดตระเวนและช่วยเหลือชาวเมือง' },
   beggar:   { name: 'ขอทาน', icon: '🥣', where: 'square', need: [], desc: 'สมัครได้ทุกคน ไม่จำกัดเงิน · วิ่งเก็บขยะที่ถังขยะ (หลบสิ่งกีดขวางไปเรื่อยๆ จนกว่าจะชน) หรือนั่งขอทาน (🥣)' },
   monk:     { name: 'พระ', icon: '🙏', where: 'wat_pray', need: [], desc: 'บวชเป็นพระที่วัด · เช้า 05:00–10:00 ออกบิณฑบาตรอบเมือง ได้อาหารและปัจจัย · ฉันอาหารได้ถึงเที่ยงวันเท่านั้น · หิวช้ากว่าคนทั่วไป' },
-  cashier:  { name: 'พนักงานซูเปอร์มาร์เก็ต', icon: '🧾', where: 'cstore', need: [], desc: 'ยืนแคชเชียร์ที่ร้านสะดวกซื้อ/ซูเปอร์มาร์เก็ตสาขาไหนก็ได้ คิดเงินและทอนเงินลูกค้าให้ถูก ยิ่งถูกยิ่งได้มาก' },
-  templeboy: { name: 'เด็กวัด', icon: '🧒', where: 'gate_temple', need: [], desc: 'ช่วยงานวัด: ตามหลวงพ่อบิณฑบาต กวาดลานวัด ซื้อของไหว้พระ บอกบุญ · รับภารกิจที่พี่ตุ๋ยหน้าประตูวัด' },
+  cashier:  { name: 'พนักงานซูเปอร์มาร์เก็ต', icon: '🧾', where: 'cstore', need: [], desc: 'ยืนแคชเชียร์ที่ร้านสะดวกซื้อ/ซูเปอร์มาร์เก็ตสาขาไหนก็ได้ คิดเงินและทอนเงินลูกค้าให้ถูก ยิ่งถูกยิ่งได้มาก · รับภารกิจกับพี่แนนในสาขาถนนเหนือ' },
+  templeboy: { name: 'เด็กวัด', icon: '🧒', where: 'gate_temple', need: [], desc: 'ช่วยงานวัด: ตามหลวงพ่อบิณฑบาต กวาดลานวัด ซื้อของไหว้พระ บอกบุญ · รับภารกิจและเล่นเกม 🧹 กวาดลานวัด ที่พี่ตุ๋ยหน้าประตูวัด' },
   undertaker: { name: 'สัปเหร่อ', icon: '⚱️', where: 'gate_temple', need: [], desc: 'ดูแลงานศพ: เตรียมพิธี ปลอบญาติ ลอยอังคาร ซ่อมโลง (ไม่ต้องกลัวผีนะ) · รับภารกิจที่ลุงสัปหน้าประตูวัด' },
-  mechanic: { name: 'ช่างซ่อมรถ', icon: '🔧', where: 'door_dealer', need: [], desc: 'ตระเวนซ่อมรถเสียทั่วเมือง ปะยาง เปลี่ยนแบต ตรวจรถโชว์รูม · รับภารกิจที่ช่างเปี๊ยกหน้าโชว์รูมรถ' },
-  thug: { name: 'นักเลง', icon: '😎', where: 'market', need: [], desc: 'นักเลงใจดีประจำตลาด: ไกล่เกลี่ยวัยรุ่น ตามหนี้ คุ้มกันเสี่ย (ใช้ปากมากกว่ามือ) · รับภารกิจที่เสี่ยเสือในตลาด' },
+  mechanic: { name: 'ช่างซ่อมรถ', icon: '🔧', where: 'door_dealer', need: [], desc: 'ตระเวนซ่อมรถเสียทั่วเมือง ปะยาง เปลี่ยนแบต ตรวจรถโชว์รูม · รับภารกิจและเล่นเกม 🛠️ ซ่อมรถด่วน ที่ช่างเปี๊ยกหน้าโชว์รูมรถ' },
+  thug: { name: 'นักเลง', icon: '😎', where: 'market', need: [], desc: 'นักเลงใจดีประจำตลาด: ไกล่เกลี่ยวัยรุ่น ตามหนี้ คุ้มกันเสี่ย (ใช้ปากมากกว่ามือ) · รับภารกิจและเล่นเกม 💪 งัดข้อ ที่เสี่ยเสือในตลาด' },
   photographer: { name: 'ช่างภาพ', icon: '📷', where: 'square', need: [], desc: 'รับจ้างถ่ายภาพสถานที่ งานแต่ง สัตว์หายาก ทั่วเมือง · รับภารกิจที่พี่โฟกัสที่จัตุรัส' },
   detective: { name: 'นักสืบเอกชน', icon: '🕵️', where: 'staff_detective', need: [], desc: 'รับคดีค้นหาของหาย ตามหาคนและสัตว์เลี้ยง และไขปริศนา: เก็บเบาะแส สอบปากคำพยาน แล้วชี้ตัวคนร้าย (ตอบผิดเสียเวลา) · คดีที่ปิดได้จะถูกบันทึกในสมุดคดี · รับคดีที่ผู้กองเดชในหอสมุดเมือง (มุมขวา)' },
-  courier: { name: 'พนักงานส่งของ', icon: '📦', where: 'door_warehouse', need: [], desc: 'เดินส่งพัสดุตามบ้าน (ไม่ต้องมีใบขับขี่) ส่งครบเร็วได้โบนัส · รับภารกิจที่พี่ด่วนหน้าคลังสินค้า' },
+  courier: { name: 'พนักงานส่งของ', icon: '📦', where: 'door_warehouse', need: [], desc: 'เดินส่งพัสดุตามบ้าน (ไม่ต้องมีใบขับขี่) ส่งครบเร็วได้โบนัส · รับภารกิจและเล่นเกม 📦 เรียงกล่อง ที่พี่ด่วนหน้าคลังสินค้า' },
   chef:     { name: 'เชฟ', icon: '🍳', where: 'kitchen', need: [], desc: 'ทำอาหารที่ครัวใหญ่: ซื้อวัตถุดิบ หั่น ผัด ต้ม ย่าง แล้วจัดจาน · อาหารที่เชฟทำขายให้ร้านอาหารได้ราคาดีกว่าคนทั่วไป (ยิ่งเลเวลสูงยิ่งได้มาก) · รับภารกิจเชฟที่เชฟหมีในครัว' },
-  bartender: { name: 'บาร์เทนเดอร์', icon: '🍸', where: 'bar', need: [], desc: 'ผสมเครื่องดื่มที่บาร์ชิลล์ราตรี (เปิด 18:00–03:00): ดูออเดอร์ หยิบส่วนผสมให้ถูกสูตรตามลำดับ ยิ่งไวยิ่งได้มาก · ลูกค้าในบาร์ให้ทิปได้' },
-  teacher:  { name: 'อาจารย์', icon: '👩‍🏫', where: 'school', need: ['degree'], desc: 'สอนที่มหาวิทยาลัย: ยืนข้างโต๊ะนักเรียนที่กำลังนั่งเรียนแล้วกด "สอน" ช่วยให้เรียนจบคาบเร็วขึ้น ได้ค่าสอน · รับภารกิจ ตรวจการบ้าน ทำเอกสาร ตามเด็กโดดเรียน · ใส่ชุดกากี' },
+  bartender: { name: 'บาร์เทนเดอร์', icon: '🍸', where: 'bar', need: [], desc: 'ผสมเครื่องดื่มที่บาร์ชิลล์ราตรี (เปิดตลอดวัน): ดูออเดอร์ หยิบส่วนผสมให้ถูกสูตรตามลำดับ ยิ่งไวยิ่งได้มาก · ลูกค้าในบาร์ให้ทิปได้' },
+  teacher:  { name: 'อาจารย์', icon: '👩‍🏫', where: 'school', need: ['degree'], desc: 'สอนที่มหาวิทยาลัย: ยืนข้างโต๊ะนักเรียนที่กำลังนั่งเรียนแล้วกด "สอน" ช่วยให้เรียนจบคาบเร็วขึ้น ได้ค่าสอน · เล่นเกม 📝 ตรวจการบ้าน หรือรับภารกิจ ทำเอกสาร ตามเด็กโดดเรียน · ใส่ชุดกากี' },
   rancher:  { name: 'คนเลี้ยงสัตว์', icon: '🐄', where: 'ranch', need: [], desc: 'ทำงานที่ฟาร์มปศุสัตว์ (ข้างวัด ฝั่งขวาของเมือง): ให้อาหารไก่ หมู วัว ที่โรงเรือน รอสักพักแล้วกลับมาเก็บไข่ นม เนื้อหมู · เอาไปขายที่ตลาดกลาง ให้เชฟซื้อไปทำอาหาร' },
-  rider:    { name: 'ไรเดอร์ส่งอาหาร', icon: '🛵', where: 'rider', need: ['driving'], desc: 'รับออเดอร์จากแอพ ไปรับอาหารที่ร้านอาหาร แล้วไปส่งให้ลูกค้า ได้ค่าส่ง + ทิป (ใบขับขี่ต้องต่ออายุทุกปี)' },
+  rider:    { name: 'ไรเดอร์ส่งอาหาร', icon: '🛵', where: 'rider', need: ['driving'], desc: 'รับออเดอร์จากแอพ ไปรับอาหารที่ร้านอาหาร แล้วไปส่งให้ลูกค้า ได้ค่าส่ง + ทิป · ใช้ใบขับขี่ (สอบครั้งเดียวที่โชว์รูมรถ)' },
 };
 for (const c of Object.values(CAREERS)) c.need = [];   // 🛠️ 2 Dec: no career needs school, a licence or an exam any more (a starter tool instead)
 // the degree comes from classes at the university; other licences are bought
@@ -2466,13 +2484,13 @@ const QUIZ = [
   { q: "โรคใดเกิดจากการขาดวิตามินซี", o: ["เลือดออกตามไรฟัน (โรคลักปิดลักเปิด)", "โรคเหน็บชา", "โรคกระดูกอ่อน", "โรคตาบอดกลางคืน"], lv: 'uni' },
   { q: "เมืองหลวงของประเทศออสเตรเลียคือ", o: ["แคนเบอร์รา", "ซิดนีย์", "เมลเบิร์น", "เพิร์ธ"], lv: 'uni' },
 ];
-const LICENSES = {
-  hs:       { name: 'วุฒิ ม.6', icon: '📘', price: 1500, classes: 4, where: 'school' },
-  degree:   { name: 'ปริญญาตรี', icon: '🎓', price: 4500, classes: 6, need: 'hs', where: 'school' },
-  polAcad:  { name: 'หลักสูตรเตรียมนายสิบ', icon: '📕', price: 1500, classes: 3, need: 'hs', where: 'school' },
-  policeExam: { name: 'ผลสอบนายสิบตำรวจ', icon: '👮', price: 1000, need: 'polAcad', where: 'school', test: true },
+const LICENSES = {   // xp: job EXP [each class, on finishing] (server/uni.js)
+  hs:       { name: 'วุฒิ ม.6', icon: '📘', price: 1500, classes: 4, where: 'school', xp: [10, 20] },
+  degree:   { name: 'ปริญญาตรี', icon: '🎓', price: 4500, classes: 6, need: 'hs', where: 'school', xp: [15, 40] },
+  polAcad:  { name: 'หลักสูตรเตรียมนายสิบ', icon: '📕', price: 1500, classes: 3, need: 'hs', where: 'school', xp: [12, 20] },
+  policeExam: { name: 'ผลสอบนายสิบตำรวจ', icon: '👮', price: 1000, need: 'polAcad', where: 'school', test: true, xp: [0, 20] },
   cooking:  { name: 'ใบรับรองเชฟ', icon: '📜', price: 1800, where: 'school' },
-  medicine: { name: 'ใบประกอบวิชาชีพเวชกรรม', icon: '⚕️', price: 15000, need: 'degree', where: 'school' },
+  medicine: { name: 'ใบประกอบวิชาชีพเวชกรรม', icon: '⚕️', price: 15000, need: 'degree', where: 'school', xp: [0, 200] },
   driving:  { name: 'ใบขับขี่', icon: '🪪', price: 1200, where: 'dealer', test: true },   // 🪪 one test, good for life (no renewal)
 };
 const DRIVING_TEST = [
@@ -2493,7 +2511,7 @@ const OFFICE_TITLES = ['พนักงานฝึกหัด', 'พนัก�
 // pay ladder (Lv.1, per real minute of work): beggar ~12 < fishing ~20 < rider ~27 < merchant ~35 < office ~45 < police ~55 < doctor ~70
 // (a game hour of daytime lasts 1.75 real minutes, so 80 LC per game hour ≈ 45 LC a minute)
 const OFFICE_WAGE = [80, 92, 106, 122, 140, 160, 185];          // per game hour seated
-const RIDER = { baseFee: 18, perTile: 0.45, npcEvery: 55, tipMax: 30 };
+const RIDER = { baseFee: 18, perTile: 0.45, npcEvery: 55, tipMax: 30, mul: 2.9 };   // the customer pays the fee, the rider gets it x mul (the city adds the rest)
 // running: faster, costs energy per tile; you stop running when energy gets low
 const RUN = { mul: 1.2, energyPerTile: 0.15, minEnergy: 5 };
 const POLICE = { patrolWage: 48, bounty: 300, jailSec: 75, fineBase: 300, wantedMin: 6, outfitMin: 3, npcSpeed: 4.3, begMax: 5000 };   // outfitMin: thief outfit stays on after a pickpocket; npcSpeed: the NPC patrol (players walk at 3)
@@ -2581,7 +2599,7 @@ const TOOLS = {
 };
 require('./gear').addItems(ITEMS, TOOLS, CAREERS);   // 🛠️ equipment, parts, ore (server/gear.js): career tools take the shop's names + art
 // 🖼️ pixel pictures for shop items (public/assets/it/<id>.webp, tools/add_item_icons.py); the bag/shops show them through itemIco
-for (const id of 'water bread coffee bento snack drink noodle icecream choco painkiller medkit umbrella med_fever med_flu med_ors med_sleep med_vit fried_rice corn_soup grilled_fish tomyum durian_sweet omelet kaprao_moo milk_pudding steak beef_salad pork_rice kaprao somtam shabu fcbait bk_bread bk_croissant bk_donut bk_cupcake bk_choco bk_coconut bk_cheese bk_bday popcorn cottoncandy soda hotdog balloon parkplush thaitea kanomkrok sausage meatball quaileggs coconutice luukchup kanomthai offering malai amulet khaotom namlamyai wedcake petegg petegg2 petegg3 petegg4 py_duck py_cub py_bunny py_cat py_bear py_panda py_dino py_star'.split(' ')) if (ITEMS[id]) ITEMS[id].img = 'it/' + id;
+for (const id of 'pumpkin_soup melon_smoothie berry_pudding carrot_salad water bread coffee bento snack drink noodle icecream choco painkiller medkit umbrella med_fever med_flu med_ors med_sleep med_vit fried_rice corn_soup grilled_fish tomyum durian_sweet omelet kaprao_moo milk_pudding steak beef_salad pork_rice kaprao somtam shabu fcbait bk_bread bk_croissant bk_donut bk_cupcake bk_choco bk_coconut bk_cheese bk_bday popcorn cottoncandy soda hotdog balloon parkplush thaitea kanomkrok sausage meatball quaileggs coconutice luukchup kanomthai offering malai amulet khaotom namlamyai wedcake petegg petegg2 petegg3 petegg4 py_duck py_cub py_bunny py_cat py_bear py_panda py_dino py_star'.split(' ')) if (ITEMS[id]) ITEMS[id].img = 'it/' + id;
 for (const t of Object.values(TOOLS)) if (!t.up && t.fx) t.fx = t.fx.map((f, i) => `${f} · ภารกิจ/มินิเกมอาชีพ +${[15, 30, 50][i]}%`);   // these tools also give the default mission/job-game pay boost (BOOST in index.js): say so
 const FURNITURE = {
   // gift: only from the 30-day login rewards (never sold in the shop); you keep them even without a house
@@ -3138,7 +3156,7 @@ const FOLK = {
       homeDoor: 'door_bakery', sched: [[0, 'home'], [8, 'work', 'door_school'], [13, 'hang', ['square']], [16, 'work', 'door_pet1'], [18, 'hang', ['square']], [20, 'home']] },
   ],
   housing: [
-    { id: 'nuan', tales: [['แกงหม้อใหญ่', 'ลูกหลานป้านวลจะมาเยี่ยม ป้าจะทำกับข้าวหม้อใหญ่ แต่ผักในสวนไม่พอ ขอ{item}หน่อย'], ['ตลาดนัดชุมชน', 'ป้านวลจะไปขายของที่ตลาดนัด ขอ{item}ไปวางขายเพิ่ม']],  asks: ['tomato', 'corn', 'chili', 'pumpkin'],  name: 'ป้านวล', g: 'f', face: 'folk_f3', look: { hair: 'brown', shirt: 'yellow', pants: 'gray' },
+    { id: 'nuan', tales: [['แกงหม้อใหญ่', 'ลูกหลานป้านวลจะมาเยี่ยม ป้าจะทำกับข้าวหม้อใหญ่ แต่ผักในสวนไม่พอ ขอ{item}หน่อย'], ['ตลาดนัดชุมชน', 'ป้านวลจะไปขายของที่ตลาดนัด ขอ{item}ไปวางขายเพิ่ม']],  asks: ['tomato', 'corn', 'chili', 'pumpkin', 'carrot', 'rice'],  name: 'ป้านวล', g: 'f', face: 'folk_f3', look: { hair: 'brown', shirt: 'yellow', pants: 'gray' },
       likes: ['rice', 'tomato', 'chili', 'somtam'], love: 'durian', bday: [5, 3], about: 'ปลูกผักหน้าบ้าน ชอบของสดจากไร่',
       sched: [[0, 'home'], [6, 'stroll'], [11, 'bench'], [14, 'stroll'], [21, 'home']] },
     { id: 'choei', tales: [['คิดถึงวันวาน', 'ตาเฉยคิดถึงขนมที่ยายเคยทำให้กินตอนหนุ่มๆ อยากได้{item}'], ['น้ำชายามบ่าย', 'เพื่อนเก่าของตาเฉยจะมาเยี่ยม ขอ{item}ไว้รับแขก']],  asks: ['namlamyai', 'kanomkrok', 'durian', 'luukchup'],  name: 'ตาเฉย', g: 'm', face: 'folk_m4', look: { hair: 'silver', shirt: 'white', pants: 'gray' },
@@ -3576,7 +3594,7 @@ module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, 
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
-  areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, dayAt, HOURS, isOpen, SHIFT,
+  areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, minsTo, dayAt, HOURS, isOpen, SHIFT,
   RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };

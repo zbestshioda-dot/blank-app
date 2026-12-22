@@ -19,6 +19,7 @@ function findNear() {
   const m = P.get(myId); if (!m || !G || me?.down) return null;
   const here = areaOf(m.x, m.y)?.id;
   if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `x2 🔥${gymBeat.n}` : gymBeat.n >= 1 ? `x1.5 ⚡${gymBeat.n}` : 'กดตามจังหวะ', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
+  { const s = me?.sh?.decoded && !me.sh.ev.length && STN(me.sh.st); if (s && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= 3.8) return { id: 'shlook', type: 'shlook', icon: '🔎', label: 'ตรวจที่เกิดเหตุ', x: s.x, y: s.y }; }   // 🔐 at the place the Shadow named: the big button searches it (it used to open the shop there)
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
   { const c = me?.mis?.cur; if (c?.k === 'twist' && c.tw) return { id: 'mistw', type: 'mistw', icon: '🔀', label: 'เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก', x: m.x, y: m.y }; }
   if (BIGJ && here === 'town' && Math.hypot(BIGJ.x - m.x, BIGJ.y - m.y) < 4.5 && !G.stations.some(s => (s.type === 'door' || s.type === 'gate') && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= s.r)) return { id: 'bigj', type: 'bigj', icon: BIGJ.icon, label: `👥 ${BIGJ.title} · แตะรัวๆ ช่วยกัน! (${Math.floor(BIGJ.prog / BIGJ.max * 100)}%)${(BIGJ.n || 0) < 2 ? ' · ต้องมีคนช่วย 2 คนขึ้นไป' : ''}`, x: BIGJ.x, y: BIGJ.y };
@@ -33,8 +34,8 @@ function findNear() {
     if (s.until && Date.now() + clockOff >= s.until) continue;
     if (s.area === 'town' && projHides(s)) continue;
     if (s.area !== here || s.type === 'yzone' && yzOpen(s.idx, s.z) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC()) continue;
-    const d = Math.hypot(s.x - m.x, s.y - m.y);
-    if (d <= s.r && d < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = d; best = s; }
+    const d = Math.hypot(s.x - m.x, s.y - m.y), w = d + (s.type === 'rgate' && ranchOpen() ? 2 : 0);   // 🐄 an open gate never takes the button from the person beside it
+    if (d <= s.r && w < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = w; best = s; }
   }
   if (me?.gang?.id) for (const h of HQS) if (h.id === me.gang.id && h.area === here && Math.hypot(h.tx + 3 - m.x, h.ty + 3.4 - m.y) < 1.8) return { id: 'ghqd', type: 'ghqdoor', icon: '🏴', label: `เข้าฐานแก๊ง ${h.name}`, x: h.tx + 3, y: h.ty + 3.4 };   // 🏴 our HQ's front door on the map
   { const r = areaOf(m.x, m.y), g = me?.gang;   // 🪑 my gang's HQ: sit / drink / eat / play with a placed piece
@@ -43,6 +44,7 @@ function findNear() {
   if (best?.type === 'hdoor') { const d = hgDoor(best); best = { ...best, label: d[1], icon: d[2] >= 0 && !d[3] ? '🔒' : '🚪' }; }
   if (here === 'town' && wd?.stalls?.length) for (const st of wd.stalls) { const d = Math.hypot(st.x - m.x, st.y - m.y); if (d <= 2.4 && d < bd) { bd = d; best = { id: 'stall_' + st.l, type: 'stall_spot', icon: '🏮', label: st.sign, x: st.x, y: st.y, r: 2.4, area: 'town' }; } }
   if (MSV?.step && !MSV.end && MSV.step.k === 'go' && MSV.step.at) { const h = MSV.step.h, nowH = hourNow(), okH = !h || (h[0] <= h[1] ? (nowH >= h[0] && nowH < h[1]) : (nowH >= h[0] || nowH < h[1])); const ms0 = okH && STN(MSV.step.at); if (ms0 && ms0.area === here && Math.hypot(ms0.x - m.x, ms0.y - m.y) <= (ms0.r || 1) + 2.5) return { id: 'ms_go', type: 'ms_go', icon: '🔍', label: 'สำรวจตรงนี้', x: ms0.x, y: ms0.y, r: (ms0.r || 1) + 2.5, area: here }; }
+  if (!best || best.type === 'pier' || best.type === 'seat') { const s = spiritNear(m, here); if (s) return s; }   // 👻
   { const u = utNearest(m, here); if (u && u.d < bd) { bd = u.d; best = u.b; } }   // ⚱️ cemetery chores / night finds / spirits / monk joins
   if (me?.case && here === 'town') {   // 🕵️ question a suspect / pick up a clue
     me.case.sus.forEach((q, i) => { const d = Math.hypot(q.x - m.x, q.y - m.y); if (d <= 2 && d < bd) { bd = d; best = { id: 'dets' + i, type: 'dets', i, icon: '🗣️', label: `สอบปากคำ ${q.name}`, x: q.x, y: q.y, r: 2, area: here }; } });
@@ -94,12 +96,13 @@ const projNear = () => { const m = P.get(myId); if (!m || !PROJ?.done?.length ||
 function onAction() {
   if ($('.nbFishPop')) return;
   if (!nbGlowDone && near && (near.id === 'water' || STAFF_AT[near.id])) { nbGlowDone = true; $('#actBtn').classList.remove('nbGlow'); }
-  if (dlgQ && !$('#dlg')?.classList.contains('hidden')) { dlgTap(); return; }   // 🐞 bug report 18 Dec: E/Space in a talk restarted it (a townsperson nearby won before this check) → it 'bounced'
+  if (dlgQ && !$('#dlg')?.classList.contains('hidden')) { dlgTap(1); return; }   // 🐞 bug report 18 Dec: E/Space in a talk restarted it (a townsperson nearby won before this check) → it 'bounced'
   if (driving() || swimming()) return send({ t: 'rideoff' });
   if (me.pass) return send({ t: 'hopoff' });
   if (busNear()) return send({ t: 'ghost' });   // 🚌 standing at bus 99: the big button gets you on
   if (me?.cast && waterNear) return me.cast.state === 'fight' ? fightPress() : strike();   // 🎣 a cast is out: the button stays the rod even if a person/NPC walks up
   if (!near || near.type !== 'gate') { const n = toxNear(); if (n) { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 330; const m = P.get(myId); if (m) { m.swT = t0; m.swF = n.x < m.x; } return send({ t: 'mine.hit', i: n.i }); } }   // ☠️ swing the pickaxe
+  if (near?.type === 'spirit') return near.run();   // 👻 before a passer-by takes the button
   if (!near) { const d = projNear(); if (d) return openPanel({ kind: 'projsign', id: d.id }); }   // 📜 a finished town building: read its plaque
   { const tp = talkTarget(); if (tp) return talkToTown(tp); }
   { const h = heldAct(); if (h) return h.run(); }   // ⛏️🚿 a farm tool in hand: dig / water
@@ -154,9 +157,12 @@ function onAction() {
   if (near.type === 'trash' && job('beggar')) { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'run'); }
   if (near.type === 'trash') return toast('ถังขยะ · ขอทานวิ่งเก็บขยะเริ่มจากตรงนี้', '🗑️', false);
   if (near.type === 'chair' && me.career === 'office') return doAct(near.id, 'sit');
-  if (near.type === 'sdesk' && me.career === 'teacher') { if (t < actCd) return; actCd = t + 800; return doAct(near.id, 'teach'); }
+  if (near.type === 'sdesk' && me.career === 'teacher') { if (t < actCd) return; actCd = t + 800; return pupilAt(near) ? FN.jgGo({ k: 'teach' }) : doAct(near.id, 'teach'); }   // 📝 a pupil's homework / a player's class
   if (near.type === 'sdesk' && me.enrolled) return doAct(near.id, 'sit');
-  if (near.type === 'gym') { if (t < actCd) return; actCd = t + 600; return doAct(near.id, 'use'); }
+  if (near.type === 'gym') {   // 🏋️ the first machine of the day costs money: ask before taking it
+    if (t < actCd) return; actCd = t + 600; const go = () => doAct(near.id, 'use'), C = G.gymPass;
+    return me.gymPass > Date.now() + clockOff ? go() : popup(`🎫 <b>บัตรฟิตเนสรายวัน ${money(C.price)}</b><br>เล่นได้ทุกเครื่อง ${C.hours} ชั่วโมง (เวลาจริง)`, [[`ซื้อบัตร ${money(C.price)}`, 'primary', go], ['ยังก่อน', '', () => { }]]);
+  }
   if (near.type === 'rgate') { if (t < actCd) return; actCd = t + 800; return doAct(near.id, 'use'); }
   if (near.type === 'rbarn') { if (me.career !== 'rancher' && !me.admin) return toast('ต้องเป็นคนเลี้ยงสัตว์ก่อน · คุยกับลุงทุ่งที่สำนักงานฟาร์มเพื่อสมัครงาน', '🐄', false); if (t < actCd) return; actCd = t + 1200; return doAct(near.id, 'use'); }
   if (/^k(pantry|board|pan|pot|grill|plate)$/.test(near.type)) { if (t < actCd) return; actCd = t + 250; return doAct(near.id, 'use'); }   // cooking battle stations
@@ -176,6 +182,7 @@ function onAction() {
   if (near.type === 'som') return somTalk(near.npc);
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'ut') { if (t < actCd) return; actCd = t + 600; return utTap(near); }
+  if (near.type === 'shlook') { if (t < actCd) return; actCd = t + 800; return send({ t: 'shadow', op: 'look' }); }
   if (near.type === 'detc') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'clue', i: near.i }); }
   if (near.type === 'note') return dialog({ name: near.label, face: null, lines: [near.text], choices: [{ label: '👌 โอเค', fn: dialogClose }] });   // a plain readable sign
   if (near.type === 'tome') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'take'); }   // 📕 a secret tome
