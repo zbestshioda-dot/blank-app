@@ -6364,3 +6364,21 @@ html body .catchPop.catchPop canvas{max-width:100%}
   html body #reqs>.req.ask .btns{margin:0;display:flex;gap:6px}html body #reqs>.req.ask .btns button{padding:4px 10px!important;min-width:56px}
   html body #hud #callChip{font-size:12px;padding:6px 8px;left:48.5%}
 }
+/* 🎣 fish club: sell page. Upright: sell-all, fish, the picked fish. Sideways / wide: fish left, buttons right (no scrolling to reach them) */
+.fcSell{display:grid;gap:8px;margin:8px 0;grid-template-columns:minmax(0,1fr)}
+.fcSell>*{margin:0!important}.fcAll button{width:100%}
+.fcSell .bslot i{font-size:13px!important}
+.fcDet .bdHead{display:flex;align-items:center;gap:8px}.fcDet .bdHead>:first-child{flex:none;width:48px;height:auto}.fcDet .bdHead>div{min-width:0}.fcDet .bdHead small{display:block;margin-top:2px;line-height:1.35}
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  .fcSell{grid-template-columns:minmax(0,1fr) minmax(170px,38%);grid-template-rows:auto 1fr;align-items:start}
+  .fcSell .bagSlots{grid-column:1;grid-row:1/3}.fcSell .fcAll{grid-column:2;grid-row:1}.fcSell .fcDet{grid-column:2;grid-row:2}
+  .fcSell .fcDet .grid2{grid-template-columns:minmax(0,1fr)}.fcSell .fcDet .grid2>:last-child{order:-1}
+}
+@media (orientation:landscape) and (max-height:520px){   /* these two windows use the width of a sideways phone */
+  html body #panel#panel .sheet.shWide{width:min(760px,94vw)!important;max-width:none!important}
+  html body #panel#panel .fcSell .bagSlots{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-height:none!important}
+  .obHelpList .row{padding:5px 4px}
+}
+html body #panel#panel .obHelpList.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:0 10px}
+.obHelpList .row b{font-size:14px}
+@media (max-width:360px){html body .shareChip small{display:none}}   /* tiny phone: one short line, so it fits beside you */

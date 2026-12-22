@@ -16849,4 +16849,7 @@ Object.assign(window.LT_EN, {
   "ได้เพชร": "Gems",
   "ได้รับ": "Got",
   "📖 ชนิดใหม่": "📖 New kind",
+  "🐟 ขายปลา": "🐟 Sell fish",
+  "📋 ออเดอร์ปลา": "📋 Fish orders",
+  "🎣 สมาคมประมง": "🎣 Fishing Guild",
 });

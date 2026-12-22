@@ -74,7 +74,7 @@ function chipSync() {
     const e = $(sel); if (!e || e.classList.contains('hidden')) continue;
     try { if (key && localStorage.getItem(key)) continue; } catch { }   // you dragged it there yourself
     const r = popVis(e); if (!r) continue;
-    const hit = popRects(POP_CARDS + ',' + POP_HUD, e).some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);
+    const me1 = sel === '#shareChip' && popSelf(), hit = [...(me1 ? [me1] : []), ...popRects(POP_CARDS + ',' + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);
     if (hit || !e._put) { e._put = 1; const side = e.classList.contains('shareChip'); popPlace(e, side ? innerWidth - r.width / 2 - 10 : innerWidth / 2, side ? innerHeight * .56 : r.height / 2 + 30, { top: true, left: !side }); }
   }
 }
