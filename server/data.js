@@ -1254,7 +1254,7 @@ const FOOTBALL = { pitch: { x: FIELD.x + 6, y: FIELD.y + 8, w: 18, h: 10 }, goal
   for (const [cx, cy] of [[3.6, 7.9], [26.4, 7.9], [3.6, 19.6], [26.4, 19.6]]) deco('light', X + cx, Y + cy, 1, 1);
   for (const cx of [10, 20]) deco('dugout', X + cx, Y + 20.8, 4, 2);
   deco('kiosk', X + 26, Y + 21.3, 3, 2); deco('cooler', X + 15, Y + 20.2, 1, 1); deco('trophy', X + 2.4, Y + 10.5, 1, 1);
-  deco('cones', X + 3, Y + 15.8);
+  deco('cones', X + 2.6, Y + 13.4);   // (clear of the floodlight in front)
   for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) deco('flag', P.x + fx * P.w + (fx ? .25 : -.25), P.y + fy * P.h + (fy ? .35 : -.05));
 }
 // ================================================================= 🏙️ THE SOUTH DISTRICT: the town carries on past its old southern tree line. A new avenue
