@@ -316,6 +316,7 @@ const AV = 'v131';   // atlas version: bump after any atlas rebuild (the texture
 //#part fishing.js
 //#part sfxglue.js
 //#part fishart.js
+//#part gacha.js
 //#part digfx.js
 //#part trade.js
 //#part jobgames.js

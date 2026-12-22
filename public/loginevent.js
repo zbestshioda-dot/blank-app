@@ -70,6 +70,7 @@ const FN = {
   lkGo: () => { closePanel(); setGuide('lk_float'); },
   place: m => startPlace(m.k),
   decoPick: () => startPick(),
+  tryWings: () => { TRYWG = performance.now() + 12000; closePanel(); toast('👀 ลองใส่ 12 วินาที (เห็นคนเดียว) · เดินดูได้เลย', '🕊️'); },
   tryAura: m => { TRYAU = { id: m.id, t: performance.now() + 10000 }; closePanel(); toast('👀 ลองใส่ 10 วินาที (เห็นคนเดียว) · เดินดูได้เลย', '✨'); },
   photoDel: () => send({ t: 'pic', data: '' }),
   chatTab: m => { chatTab = m.tab; panel.sig = 'x' + m.tab; refreshPanel(true); if (!TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 30); },

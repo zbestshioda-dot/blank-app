@@ -465,6 +465,7 @@ function bindPanel(root) {
   bindSpr(root);
   root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
   if (root.querySelector('canvas[data-pp]')) ppStart();
+  root.querySelectorAll('[data-wing]').forEach(wingShow);
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
   root.querySelectorAll('[data-lk]').forEach(c => { const draw = () => { if (!lkImgReady()) { lkLoad(); if (c.isConnected) setTimeout(draw, 300); return; } const s = LKJ.sprites[c.dataset.lk], g = c.getContext('2d'), k = Math.min(c.width / s[2], c.height / s[3]); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(LKIMG, s[0], s[1], s[2], s[3], (c.width - s[2] * k) / 2, (c.height - s[3] * k) / 2, s[2] * k, s[3] * k); }; draw(); });
   root.querySelectorAll('[data-of]').forEach(drawOfCv);

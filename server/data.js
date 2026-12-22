@@ -1986,8 +1986,9 @@ const ITEMS = {
   choco:  { name: 'กล่องช็อกโกแลตวาเลนไทน์', icon: '🍫', kind: 'goods', base: 80, eat: { hunger: 10, happy: 12 } },   // 💘 from the Valentine's mail
   bento:  { name: 'ข้าวกล่องเวฟ', icon: '🍱', kind: 'goods', base: 55, eat: { hunger: 32, energy: 4 } },
   petegg: { name: 'ไข่สัตว์เลี้ยงปริศนา', icon: '🥚', spr: 'i_egg1', kind: 'goods', base: 0, egg: 1 },
-  petegg2: { name: 'ไข่หายาก', icon: '💚', spr: 'i_egg2', kind: 'goods', base: 0, egg: 2 }, petegg3: { name: 'ไข่เอพิก', icon: '💜', spr: 'i_egg3', kind: 'goods', base: 0, egg: 3 },
-  petegg4: { name: 'ไข่อวกาศ', icon: '🌌', spr: 'i_egg4', kind: 'goods', base: 0, egg: 4 },   // 🔒 tiers 2-4 are not sold anywhere yet (admins get one each to try)   // from inviting friends: open it in the bag to hatch a random pet
+  petegg2: { name: 'ไข่หายาก', icon: '💚', spr: 'i_egg2', kind: 'goods', base: 0, egg: 2, nosell: 1 }, petegg3: { name: 'ไข่เอพิก', icon: '💜', spr: 'i_egg3', kind: 'goods', base: 0, egg: 3, nosell: 1 },
+  petegg4: { name: 'ไข่อวกาศ', icon: '🌌', spr: 'i_egg4', kind: 'goods', base: 0, egg: 4, nosell: 1 },   // 🔒 tiers 2-3 only from the gacha machine (server/gacha.js: never to be sold or traded), 4 nowhere yet (admins get one each to try)
+  gticket: { name: 'ตั๋วหมุนกาชา', icon: '🎫', img: 'gacha/ticket', kind: 'goods', base: 0, nosell: 1, desc: 'ใช้หมุนตู้กาชาแทนเพชรได้ 1 ครั้ง' },
   popcorn: { name: 'ป๊อปคอร์นคาราเมล', icon: '🍿', kind: 'goods', base: 45, eat: { hunger: 8, happy: 5 } },
   meatball: { name: 'ลูกชิ้นปิ้ง', icon: '🍢', kind: 'goods', base: 25, eat: { hunger: 10, happy: 3 } },
   sausage: { name: 'ไส้กรอกอีสาน', icon: '🌭', kind: 'goods', base: 30, eat: { hunger: 12, happy: 3 } },

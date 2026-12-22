@@ -48,10 +48,12 @@ const PH_MORE = [['งาน', '💼', { fn: 'open', kind: 'career' }, 0, 'linea
   ['ตู้ปลา', '🐠', { fn: 'qtab', set: { tab: 'aq' } }, 0, 'linear-gradient(#cdefff,#2f8fd8)'],   // 🐠 home tank (it lived in the old fish book app)
   ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'],
   ['แนวนอน', '🔄', { fn: 'fs', mode: 'landscape' }, 0, 'linear-gradient(#d8e6ff,#5a7bd8)'],   // 🔄 full screen + landscape (same as ⚙️)
+  ['กาชา', '🎱', { fn: 'gacha' }, 0, 'linear-gradient(#d9c2ff,#7a4fc0)'],   // 🎱 gacha.js: shown when gcOn()
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
+const phOk = a => (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay) && (a[2].fn !== 'gacha' || gcOn());   // is this app there for me now?
 // the home screen, grouped so the everyday apps come first
 const PH_GROUPS = [
-  ['ประจำวัน', 'Daily', ['เควสต์','กิจกรรม','อีเวนต์','รางวัล','จดหมาย','สมุดชีวิต']],
+  ['ประจำวัน', 'Daily', ['เควสต์','กิจกรรม','อีเวนต์','รางวัล','จดหมาย','สมุดชีวิต','กาชา']],
   ['สังคม', 'Social', ['โทรศัพท์','แชท','เพื่อน','lifebook','คู่รัก','แก๊ง']],
   ['งานและเงิน', 'Economy', ['ตลาดกลาง','แผงลอย','ไรเดอร์','การเงิน','การ์ดบริษัท','ตั๋วสาย 99','บิล']],
   ['บ้านและเมือง', 'Town', ['ตู้เสื้อผ้า','เฟอร์นิเจอร์','ตู้ปลา','สัตว์เลี้ยง','ชาวเมือง','เลือกตั้ง']],
@@ -201,7 +203,7 @@ const PH_DRAWN = false;   // 📱 app icons back to their own colours (user ask 
 // 📱 new app tiles (one sheet, tools/sheets/phone_apps.png, user 14 Dec): each picture is the whole tile
 const PH_T = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote', 'ชาวเมือง': 'town', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards',
   'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'สมุดชีวิต': 'book', 'แชท': 'chat', 'ตลาดกลาง': 'market', 'เฟอร์นิเจอร์': 'furniture', 'อีเวนต์': 'evtiles', 'อัปเดต': 'update', 'เรื่องเล่า': 'tales', 'ชวนเพื่อน': 'invite', 'แจ้งบั๊ก': 'bug', 'การ์ดบริษัท': 'stock',
-  'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang' };
+  'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang', 'กาชา': 'gacha' };
 const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/${PH_T[l]}.webp?v=1) center/100% 100% no-repeat"></i>` : PH_DRAWN && PH_ICO[l] ? `<i class="pi" style="--pi:url(assets/${PH_ICO[l].includes('/') ? PH_ICO[l] + '.webp?v=d1' : 'phapp/' + PH_ICO[l] + '.webp?v=1'})"></i>` : '';
 // 🔴 red dot on an app with something new (user 14 Dec)
 const phNew = (l, m) => { try {
@@ -277,7 +279,7 @@ function phonePanel(p) {
       if (t.id === 'evBtn' || t.id === 'passBtn' || t.classList.contains('hidden') || t.classList.contains('nbHide')) continue;
       const l = t.querySelector('i')?.textContent || ''; if (l && !PH_ICO[l]) { const ic = { ev7Btn: 'hud/gift', paperBtn: 'hud/news', busBtn: 'hud/bus', lkBtn: 'hud/krathong' }[t.id]; if (ic) PH_ICO[l] = ic; } if (l) all[l] = emApp([l, { ev7Btn: '🎁', paperBtn: '📰', busBtn: '🚌', lkBtn: '🏮' }[t.id] || '⭐', { fn: 'tbTile', id: t.id }, 0, 'linear-gradient(#fff3c4,#e0a83a)']);
     }
-    for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay))) all[a[0]] = emApp(a);
+    for (const a of PH_MORE.filter(a => !PH_OUT.has(a[0]) && phOk(a))) all[a[0]] = emApp(a);
     // one swipeable page per group (no scrolling down); anything not in a group goes on the last page
     const phSv = (() => { try { const v = JSON.parse(localStorage.getItem('lt_ph1') || 'null'); return Array.isArray(v) ? v : []; } catch { return []; } })();   // ✋ the player's own icon order
     const nbHide = nbActive() && !localStorage.getItem('lt_allapps') ? new Set(['การ์ดบริษัท', 'แก๊ง', 'ตั๋วสาย 99', 'แผงลอย', 'คู่รัก', 'การเงิน', 'บิล']) : null;

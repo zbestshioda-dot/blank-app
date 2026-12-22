@@ -628,7 +628,9 @@ function drawPlayer(p, X, Y, t) {
   if (fo?.back) dir = 'up';
   const moving = !sitting && !lying && (p.id === myId ? meMoving : Math.hypot(p.x - p.rx, p.y - p.ry) > .02);
   p.walk = (p.walk || 0) + (moving ? (p.id === myId && running ? .34 : .2) * FDT * 60 : 0);
-  const frame = moving ? Math.floor(p.walk / 1.4) % 4 : 0, bob = 0;   // the step frames already move; an extra bounce made the sprite shake
+  const winged = wgOf(p) && wingsReady() && !lying && !fo && pose !== 'gym', glide = winged && !p.fl && !p.veh && !pose; p._wl = glide ? (p._wl || 0) + ((moving ? 1 : 0) - (p._wl || 0)) * Math.min(1, FDT * 7) : 0;   // 🕊️ wings: the walk turns into a glide just over the ground (public/wings.js)
+  if (p._w0 === 0 && winged) wingOpen(p, t); p._w0 = winged ? 1 : 0;
+  const frame = moving && p._wl < .5 ? Math.floor(p.walk / 1.4) % 4 : 0, bob = 0;   // the step frames already move; an extra bounce made the sprite shake
   const view = dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side';
   const k = TS * 1.55 / CH_REF * (p.small || 1), H = CH_REF * k;
   let px = px0, py = py0;
@@ -638,7 +640,7 @@ function drawPlayer(p, X, Y, t) {
   if (p.fl && !fo) softShadow(px0, py0 + TS * .84, TS * (rvW || .36), TS * (RV ? .2 : .13), .4);   // 🕊️ admin flying: the shadow stays on the ground
   if (!fo?.high && !fo?.swim && !p.fl) { const rx = TS * (lying ? .55 : rvW || .32); sunShadow(px, py, TS * 1.5, rx); if (p.id === myId && !RV && !lying) meShadow(px, py); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
   // A short heel mark behind each stride. Running leaves a longer trail.
-  if (moving && p.id === myId && !p.fl && !fo && !RV && !pose && !ECO && !FX_LOW && !townMotion.matches && drawArea?.id === 'town') {
+  if (moving && p.id === myId && !p.fl && !glide && !fo && !RV && !pose && !ECO && !FX_LOW && !townMotion.matches && drawArea?.id === 'town') {
     const phase = p.walk / 2.8, side = Math.floor(phase) % 2 ? 1 : -1;
     const reach = (running ? .56 : .34) * TS, offset = side * TS * .12;
     ctx.save();
@@ -658,10 +660,11 @@ function drawPlayer(p, X, Y, t) {
     (PAX.get(p.id) || []).forEach((o, i) => nameAndBubble(o, px + (i - .5) * TS * .2, top0 - TS * (.62 + i * .5), o.id === myId, t));   // the passengers' names (and chat) over the driver's
     return;
   }
+  if (glide) py -= TS * p._wl * (.2 + Math.sin(t / 300) * .04);
   const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying && !p.crowd, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold, p.fl);
   const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
-  const wings = p.wg && !lying && !fo && pose !== 'gym'; if (wings && view !== 'back') drawWings(p, px, py, H, view, dir, moving, t);   // behind the body, over it when it faces away
+  const wings = winged && wingAt(p, px, py, H, view, dir, moving, t); if (wings) { wingGlow(p, wings, t); if (view !== 'back') drawWings(p, wings, t); }   // behind the body, over it when it faces away
   ctx.save(); rideTilt(fo, px, py);
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
@@ -671,7 +674,7 @@ function drawPlayer(p, X, Y, t) {
     if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
   }   // standing still: a soft breath
   ctx.restore();
-  if (wings && view === 'back') drawWings(p, px, py, H, view, dir, moving, t);
+  if (wings) { if (view === 'back') drawWings(p, wings, t); wingDust(p, wings, moving, X, Y, t); }
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (aura) drawAura(px, py, H, now0, true, gold);
