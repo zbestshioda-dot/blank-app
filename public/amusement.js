@@ -54,6 +54,23 @@ function coasterImgPt(s, u, slot) {
   const [x, dx] = cr(0), [y, dy] = cr(1);
   return { x: s.cx - W / 2 + x * W, y: b - H + y * H, rot: clamp(Math.atan2(dy * H, Math.max(1e-4, dx * W)), -1.05, 1.05) };
 }
+// 🎡 by night: bulbs on the big wheel's rim, round the carousel's canopy and along the coaster's rails, floodlights over the football pitch (called by the street lights, traffic.js)
+const PARK_BULB = ['255,236,170', '255,170,120', '150,215,225'];
+function parkLights(dark, tn, still, X, Y) {
+  const near = (x, y) => Math.abs(x * TS + X - VW / 2) < VW / 2 + TS * 8 && Math.abs(y * TS + Y - VH / 2) < VH / 2 + TS * 8;
+  const bulbs = PARK_BULB.map(c => glowImg(c, TS * .26)), bulb = (x, y, i) => { const px = x * TS + X, py = y * TS + Y; if (px < -20 || py < -20 || px > VW + 20 || py > VH + 20) return;
+    glowAt(bulbs[i % 3], px, py, dark * (still ? .85 : .75 + Math.sin(tn / 320 + i * 1.7) * .2)); ctx.fillStyle = `rgba(${PARK_BULB[i % 3]},${Math.min(1, dark * 1.2)})`; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); };
+  const wide = (rgb, rx, ry, x, y, a) => glowAt(glowImg(rgb, TS * rx, TS * ry), x * TS + X, y * TS + Y, dark * a);
+  const F = STN('ride_ferris'), C = STN('ride_carousel'), K = STN('ride_coaster'), P0 = G.football?.pitch;
+  if (F && RIDE_IMG() && near(F.cx, F.cy)) { const q = RG.fer, hx = F.cx + q.hubX, hy = rideBottom(F) - rH('fer_stand', q.w) * (1 - q.hubY); wide('255,214,150', 3.8, 3.8, hx, hy, .3);
+    for (let i = 0; i < 24; i++) { const a = tn / 1000 * .18 + i * Math.PI / 12; bulb(hx + Math.cos(a) * q.at, hy + Math.sin(a) * q.at, i); } }
+  if (C && RIDE_IMG() && near(C.cx, C.cy)) { const b = rideBottom(C), y = b - rH('car_base', RG.car.w); wide('255,205,140', 3.4, 2.6, C.cx, b - 1.8, .5);
+    for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; bulb(C.cx + Math.cos(a) * RG.car.roofW * .47, y + .1 + Math.sin(a) * .55, i); } }
+  if (K && RIDE_IMG() && near(K.cx, K.cy)) { const W = RG.coa.w, H = rH('coaster', W), b = rideBottom(K);
+    COASTER_PATH.forEach(([x, y], i) => { const n = COASTER_PATH[i + 1], at = (u, v, j) => bulb(K.cx - W / 2 + u * W, b - H + v * H + .1, j); at(x, y, i * 2); if (n) at((x + n[0]) / 2, (y + n[1]) / 2, i * 2 + 1); }); }
+  if (P0 && near(P0.x + P0.w / 2, P0.y + P0.h / 2)) { for (const d of G.football.deco) if (d[0] === 'light') wide('255,250,225', 1.7, 1.2, d[1], d[2] - 4.2, 1);
+    for (const u of [.24, .76]) for (const v of [.26, .74]) wide('236,244,214', 5.4, 3.4, P0.x + P0.w * u, P0.y + P0.h * v, .42); }
+}
 function coasterPt(s, u) {
   const b = rideBottom(s), a = u * Math.PI * 2;
   return { x: s.cx + Math.cos(a) * (s.w / 2 - 1.1), y: b - 1.9 + Math.sin(a) * 1.05 - 1.5 * Math.max(0, Math.sin(a * 2)), a };
