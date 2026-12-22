@@ -31,6 +31,9 @@ assert.strictEqual(GC.GOLD[0].k, 'w:angel', 'the wings are the top prize');
 { const g = GC.state({ s: 149 }); assert.ok(GC.swap(g, 'w:angel', none, 1).err); g.s = 150; assert.strictEqual(GC.swap(g, 'w:angel', none, 1).k, 'w:angel'); assert.strictEqual(g.s, 0); }
 { const g = GC.state({ s: 99 }), k = GC.GOLD[3].k; assert.ok(GC.swap(g, k, none, 1).err); g.s = 130; assert.ok(GC.swap(g, 'm', none, 1).err); assert.ok(GC.swap(g, k, () => true, 1).err); assert.strictEqual(g.s, 130);
   assert.strictEqual(GC.swap(g, k, none, 1).k, k); assert.strictEqual(g.s, 30); assert.deepStrictEqual(g.w, [k]); }
+// the opening letter: once per account, not for guests, from the second day of a new one; its flags live through a spin and a swap
+{ const D1 = 864e5, t = 100 * D1, old = { created: 0 }, g = GC.state({ l: 1, o: 1, s: 100 }); assert.ok(GC.letterDue(old, t) && GC.letterDue({ ...old, gc: GC.state({ n: 4 }) }, t) && GC.letterDue({}, t)); assert.ok(!GC.letterDue({ ...old, guest: 1 }, t)); assert.ok(!GC.letterDue({ ...old, gc: { l: 1 } }, t));
+  assert.ok(!GC.letterDue({ created: t - D1 + 1 }, t) && GC.letterDue({ created: t - D1 }, t)); GC.pull(g, 10, none, seed(3), 1); g.s = 100; GC.swap(g, GC.GOLD[2].k, none, 1); assert.ok(g.l === 1 && g.o === 1); assert.ok(/ตั๋ว/.test(GC.LETTER) && /โอกาส/.test(GC.LETTER), 'the letter says what is in it and where the chances are'); }
 // an old save keeps what it has
 { const o = { p: 12, s: 7, n: 99, w: ['v:ufo'], h: [[1, 'm', 3000, 0]] }; assert.deepStrictEqual(GC.state(o), o); }
 // 300,000 spins: what comes out is what the list says

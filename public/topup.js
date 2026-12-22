@@ -2,7 +2,7 @@
 // 💎 the diamond shop (part of game.js, split out of profile.js 22 Dec: the server puts it back in place, see server/static.js). Two pages:
 //   shopHtml  (panel "gems")  = the shop window: every price on one page, on top the best deal this player can still buy. A tap on a product → the paying page
 //   topupHtml (panel "topup") = one product: what you get, for whom, how to pay, then the QR + slip of that order
-// Prices and rules live in server/pay.js. Only true numbers here: "better value" is always diamonds per baht against the smallest pack. Pictures of the packs: tools/build_gempacks.py
+// Prices and rules live in server/pay.js. Only true numbers here: "better value" is always diamonds per baht against the smallest pack. Pictures of the packs: tools/cut_gempacks.py
 // 💎 PromptPay QR (draw) and slip QR (read): small libraries, loaded only when the top-up shop opens
 const libLoad = {};
 const loadLib = (k, src) => libLoad[k] || (libLoad[k] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { delete libLoad[k]; no(new Error('load ' + k)); }; document.head.appendChild(sc); }));
@@ -106,7 +106,7 @@ const dsNum = n => n.toLocaleString('en-US'), dsDays = u => Math.max(0, Math.cei
 const dsCan = (p, to) => !(p.kind === 'outfit' && payRes.hasAngel && !to) && !(p.kind === 'starter' && (payRes.stBuy || to)) && !(p.kind === 'pass' && (payRes.prem && !to || !payRes.tpOn));
 const dsBonus = (p, to) => !p.kind && payRes.first && !to ? Math.round(p.gems * payRes.bonus) : 0;
 const dsBase = () => payRes.packs.filter(p => !p.kind).reduce((a, p) => p.thb < a.thb ? p : a), dsMore = p => p.gems / p.thb / (dsBase().gems / dsBase().thb);   // diamonds per baht against the smallest pack: the only "better value" this shop ever claims
-const dsPic = (p, big) => p.kind === 'outfit' ? '<canvas data-wear="angel" width="220" height="220"></canvas>' : p.kind === 'title' ? big ? '<canvas class="dsMe" data-pp="title"></canvas>' : `<span class="dsTtl">${titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8)}</span>` : `<img src="assets/${{ card: 'ui/c_month', pass: 'ui/c_vip', rename: 'ui/c_rename' }[p.kind] || 'gemshop/' + p.id}.webp?v=1" alt="">`;
+const dsPic = (p, big) => p.kind === 'outfit' ? '<canvas data-wear="angel" width="220" height="220"></canvas>' : p.kind === 'title' ? big ? '<canvas class="dsMe" data-pp="title"></canvas>' : `<span class="dsTtl">${titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8)}</span>` : `<img src="assets/${{ card: 'ui/c_month', pass: 'ui/c_vip', rename: 'ui/c_rename' }[p.kind] || 'gemshop/' + p.id}.webp?v=2" alt="">`;
 function dsText(p) {   // [name, what you get, one more true line]
   const k = p.kind;
   return k === 'starter' ? ['แพ็กมือใหม่', `💎${p.gems} + ไข่สัตว์เลี้ยง ${p.eggs} ใบ`, `ได้เพชร ${dsMore(p).toFixed(1)} เท่าของแพ็กปกติ<br>ซื้อได้ครั้งเดียว`]
@@ -130,7 +130,7 @@ function shopHtml() {
   if (open) {
     const top = [dsPack('starter'), (!dsCard() || dsDays(me.card.until) <= R.rnD) && dsPack('month'), dsPack('tpass'), dsPack('angel'), dsPack('month')].find(p => p && dsCan(p)), gems = R.packs.filter(p => !p.kind), best = gems.reduce((a, p) => dsMore(p) > dsMore(a) ? p : a), [n, g, w] = dsText(top);   // on top: the best deal this player can still buy
     goods = `<button class="dsTop" data-m="${dsGo(top)}"><span class="dsPic">${dsPic(top, 1)}</span><span class="dsTx"><b>${n}</b><strong>${g}</strong><small>${dsOwn(top) || w}</small></span><span class="dsPz">฿${top.thb}</span></button>
-      <div class="dsH"><b>เติมเพชร</b>${R.first ? `<i>ครั้งแรกแถมเพิ่ม ${Math.round(R.bonus * 100)}%</i>` : ''}${bal}</div>
+      <div class="dsH"><b>เติมเพชร</b>${bal}</div>${R.first ? `<div class="dsFirst"><img src="assets/gemshop/first.webp?v=2" alt=""><span><b>เติมครั้งแรก แถมเพิ่ม ${Math.round(R.bonus * 100)}%</b><small>จำนวนด้านล่างรวมของแถมแล้ว ใช้ได้ครั้งเดียว</small></span></div>` : ''}
       <div class="dsPacks">${gems.map(p => { const [a, b] = dsText(p), m = Math.round(dsMore(p) * 100 - 100); return `<button class="dsPack${p === best ? ' best' : ''}" data-m="${dsGo(p)}"><span class="dsPic">${dsPic(p)}</span>${m > 0 ? `<i>${p === best ? 'คุ้มสุด ' : ''}+${m}%</i>` : ''}<b>${a}</b><small>${b}</small><span class="dsPz">฿${p.thb}</span></button>`; }).join('')}</div>
       ${gems.length > 1 ? `<div class="dsNote">+% = ได้เพชรต่อบาทมากกว่าแพ็ก ฿${dsBase().thb}</div>` : ''}
       <div class="dsH"><b>ของพิเศษ</b></div>
@@ -138,13 +138,12 @@ function shopHtml() {
         return `<button class="dsRow" ${can || gift ? '' : 'disabled'} data-m="${dsGo(p)}"><span class="dsPic">${dsPic(p)}</span><span class="dsTx"><b>${a}</b><small>${b}</small><small${own ? ' class="own"' : ''}>${own || c}</small></span><span class="dsPz">${can ? '' : gift ? 'ให้เพื่อน ' : ''}${can || gift ? `฿${p.thb}` : 'มีแล้ว'}</span></button>`; }).join('')}</div>`;
   }
   const want = Object.entries(G.outfitDefs || {}).filter(([id, o]) => o.gems && !o.adm && !o.nosale && (!o.g || o.g === me.gender) && !(me.outfits || []).includes(id)).sort((a, b) => ofGems(b[1]) - ofGems(a[1]))[0];   // the finest outfit you don't have yet
-  const use = [gcOn() && ['gacha', { fn: 'gacha' }, '<img src="assets/gacha/machine.webp?v=1" alt="">', 'ตู้กาชา', 'ลุ้นปีกนางฟ้า และสัตว์เลี้ยงที่ไม่มีขาย'],
-    want && ['wear', { fn: 'dsFashion' }, `<canvas data-wear="${want[0]}" width="240" height="220"></canvas>`, esc(ofName(want[1])), `💎${dsNum(ofGems(want[1]))} ที่ร้านแฟชั่น`],
+  const use = [want && ['wear', { fn: 'dsFashion' }, `<canvas data-wear="${want[0]}" width="240" height="220"></canvas>`, esc(ofName(want[1])), `💎${dsNum(ofGems(want[1]))} ที่ร้านแฟชั่น`],
     ['pass', { fn: 'openPass' }, '<img src="assets/gemshop/pass.webp?v=1" alt="">', 'พาสเมือง', 'เล่นสะสมแต้ม รับรางวัลฟรี', me.tp > 0 ? me.tp : 0],
     ['sup', { fn: 'open', kind: 'phone', set: { tab: 'support' } }, '<img src="assets/gemshop/support.webp?v=1" alt="">', 'สนับสนุน', 'ช่วยให้เมืองอยู่ต่อ']].filter(Boolean);
   const lv = R?.vip ? R.vip.filter(t => (R.paid || 0) >= t.thb).length : 0, nx = R?.vip?.[lv];
   return `<h2>ร้านเพชร</h2><div class="dsShop">
-    ${wait ? `<button class="dsWait" data-m="${esc(JSON.stringify({ fn: 'payShow', ref: wait.ref }))}"><span>รอชำระ: ${dsWhat(wait)} ฿${wait.thb}</span><b>จ่ายต่อ</b></button>` : ''}${goods}
+    ${wait ? `<button class="dsWait" data-m="${esc(JSON.stringify({ fn: 'payShow', ref: wait.ref }))}"><span>รอชำระ: ${dsWhat(wait)} ฿${wait.thb}</span><b>จ่ายต่อ</b></button>` : ''}${gcCard()}${goods}
     <div class="dsH"><b>ใช้เพชรกับอะไรดี</b></div><div class="dsUse n${use.length}">${use.map(([k, m, pic, a, b, n]) => `<button class="${k}" data-m="${esc(JSON.stringify(m))}">${n ? `<i>${n}</i>` : ''}<span class="dsPic">${pic}</span><b>${a}</b><small>${b}</small></button>`).join('')}</div>
     <details class="prefGroup"><summary>แลกเพชรเป็นเงิน และของแจกทั้งเมือง</summary>${gemSwapBox()}
     ${G.treats ? `<div class="list">${Object.values(G.treats).map(tr => `<div class="item"><div class="em">${tr.icon}</div><div class="nm"><b>${esc(tr.name)}</b><small>${esc(tr.desc)}</small></div>${B(`💎${tr.gems}`, { t: 'treat', k: tr.id }, 'primary', !me.gemInf && (me.gems || 0) < tr.gems)}</div>`).join('')}</div>` : ''}</details>
@@ -193,10 +192,9 @@ Object.assign(FN, {
 });
 function offerPop(m) {
   if ($('#payBan') || panel?.kind === 'topup') return;
-  const pk = m.pk, el = document.createElement('div'); el.id = 'payBan';
-  el.innerHTML = `<div class="pbBox"><button class="pbX" title="ปิด">✕</button><div class="pbH">${m.why === 'lv' ? '🎉 เลเวลอัปแล้ว! ' : ''}🎁 ${esc(pk.name)}</div>
-    <div style="font-size:30px;margin:6px 0">💎${pk.gems} + 🥚×${pk.eggs}</div><small>ซื้อได้ครั้งเดียวต่อบัญชี · คุ้มกว่าแพ็กปกติเกือบ 2 เท่า</small>
-    <button class="primary big pbGo">แค่ ฿${pk.thb} · ดูเลย</button></div>`;
+  const pk = m.pk, el = document.createElement('div'); el.id = 'payBan'; el.className = 'dsOff';
+  el.innerHTML = `<div class="pbBox"><button class="pbX" title="ปิด">✕</button>${m.why === 'lv' ? '<small>เลเวลอัปแล้ว!</small>' : ''}<b>${esc(pk.name)}</b><img src="assets/gemshop/starter.webp?v=2" alt="">
+    <strong>💎${pk.gems} + ไข่สัตว์เลี้ยง ${pk.eggs} ใบ</strong><small>ซื้อได้ครั้งเดียวต่อบัญชี</small><button class="pbGo">แค่ ฿${pk.thb} ดูเลย</button></div>`;
   const close = () => el.remove();
   el.querySelector('.pbX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
   el.querySelector('.pbGo').onclick = () => { close(); FN.payPack({ id: pk.id }); };
@@ -206,7 +204,7 @@ function offerPop(m) {
 let dsShine = 0;
 setInterval(() => {
   const b = $('#topupBtn'); if (!b || !me) return;
-  const tag = me.fb ? `+${me.fb}%` : ''; if (b.dataset.tag !== tag) b.dataset.tag = tag;
+  const gc = gcOn() && me.gcn, tag = gc ? tr('กาชา') : me.fb ? `+${me.fb}%` : ''; if (b.dataset.tag !== tag) { b.dataset.tag = tag; b.classList.toggle('gc', !!gc); }   // 🎱 until they have looked at the machine once
   $('#meGems')?.classList.toggle('plus', !!G?.pay?.on);
   if (!panel && !ECO && !document.hidden && performance.now() - dsShine > 25000) { dsShine = performance.now(); b.classList.add('shine'); setTimeout(() => b.classList.remove('shine'), 1300); }
 }, 1500);

@@ -278,6 +278,7 @@ function handle(m) {
     case 'pay': payRes = m; if (panel?.kind === 'topup' || panel?.kind === 'gems') refreshPanel(true); break;
     case 'tpass': passRes = m; if (panel?.kind === 'tpass') refreshPanel(true); break;
     case 'offer': offerPop(m); break;
+    case 'gwin': gcNews(m); break;
     case 'payadmin': payAdm = m; if (panel?.kind === 'payadmin') refreshPanel(true); break;
     case 'payqr': payOpenRef = m.ref; if (panel?.kind === 'topup') { refreshPanel(true); $('#panelBody').parentElement.scrollTop = 0; } else openPanel({ kind: 'topup' }); break;
     case 'payredir': toast('กำลังไปหน้าชำระเงิน…', '💳'); setTimeout(() => { location.href = m.url; }, 300); break;

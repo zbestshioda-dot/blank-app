@@ -6,6 +6,7 @@ const c = vm.createContext({ console, setInterval() { }, history: {}, location: 
   G: { outfitDefs: { angel: { name: 'ชุดเทวดา' }, a: { name: 'ชุด ก', gems: 250 }, b: { name: 'ชุด ข', gems: 900 }, z: { name: 'ชุดแอดมิน', gems: 9999, adm: 1 } }, payTitle: { title: 'ผู้สนับสนุนเมือง' } },
   esc: s => String(s).replace(/[&<>"]/g, x => `&#${x.charCodeAt(0)};`), money: n => n + ' LC', titleHtml: t => t, ofName: o => o?.name, ofGems: o => o.gems, gcOn: () => false, B: (l, m, k, dis) => `<button ${dis ? 'disabled' : ''} data-m='${JSON.stringify(m)}'>${l}</button>` });
 vm.runInContext(src, c);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/gacha.js'), 'utf8').match(/^const gcCard = .*$/m)[0], Object.assign(c, { gcImg: k => `<img data-k="${k}">` }));   // 🎱 the machine's own card
 const see = (me, res, sel, ref) => { c.me = { gems: 10, contacts: [], outfits: [], ...me }; c.payRes = { on: 1, pv: 0, packs: PAY.PACKS, first: 1, bonus: PAY.FIRST_BONUS, methods: { slip: 1 }, my: [], stBuy: 0, tpOn: 1, prem: 0, hasAngel: 0, paid: 0, vip: VIP.TIERS, rnD: VIP.RENEW_DAYS, rnG: VIP.RENEW_GEMS, ...res }; c.paySel = { pack: 'p100', m: 'slip', to: '', ...sel }; c.payOpenRef = ref || '';
   const out = [vm.runInContext('shopHtml()', c), vm.runInContext('topupHtml()', c)]; for (const h of out) assert(!/undefined|NaN|\[object/.test(h), h.match(/.{0,60}(undefined|NaN|\[object).{0,40}/)?.[0]); return out; };
 const top = h => h.match(/class="dsTop"[^>]*data-m="([^"]*)"/)[1].match(/id&#34;:&#34;(\w+)/)[1];
@@ -32,6 +33,9 @@ const o = { ref: '7', pack: 'p300', gems: 300, bonus: 0, thb: 79, m: 'slip', t: 
 for (const [st, w] of [['paid', 'สำเร็จ'], ['review', 'แอดมินกำลังตรวจ'], ['void', 'รายการนี้ปิดแล้ว']]) assert(see({}, { my: [{ ...o, st, qr: '' }] }, {}, '7')[1].includes(w), st);
 [, pay] = see({}, { on: 0, pv: 1 }); assert(pay.includes('เปิดชำระเร็วๆ นี้') && !pay.includes('"payBuy"'));
 [shop, pay] = see({}, { on: 0 }); assert(shop.includes('ยังไม่เปิดให้บริการ') && !shop.includes('dsPack"') && pay.includes('ยังไม่เปิดให้บริการ'));
+// 🎱 the gacha card: only while the machine can be used, first of all in the shop, and it says so when a free ticket waits
+assert(!shop.includes('dsTop gc')); c.gcOn = () => true; [shop] = see({}, {}); assert(shop.indexOf('dsTop gc') > 0 && shop.indexOf('dsTop gc') < shop.indexOf('class="dsTop"') && shop.includes('ไปหมุน') && !shop.includes('ตั๋วฟรี')); assert.equal(top(shop), 'starter');
+[shop] = see({ inv: { gticket: 2 } }, {}); assert(shop.includes('มีตั๋วฟรี 2 ใบ') && shop.includes('หมุนฟรี')); c.gcOn = () => false;
 // the shop window never offers an admin outfit; the dearest one you don't have yet comes first
 [shop] = see({}, {}); assert(shop.includes('ชุด ข') && !shop.includes('ชุดแอดมิน'));
 // every me.<field> these pages read is really sent by the server (the rename card once was not: owners were told to pay 💎100)

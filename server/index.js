@@ -1214,8 +1214,8 @@ function festTick() {
 setInterval(() => { try { festTick(); riftTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
 let mailSeq = 0;
 const mailTrim = L => { for (let i = L.length - 1; L.length > 50 && i >= 0; i--) if (!(L[i].gift && !L[i].got)) L.splice(i, 1); return L; };   // the newest 50, but an unclaimed gift is never pushed out
-function sysMail(o, text, gift, from = '🏙️ เมือง Lifetown') {
-  mailTrim(o.mail = [{ id: now() + '' + (mailSeq = (mailSeq + 1) % 1000), from, text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}) }, ...(o.mail || [])]);
+function sysMail(o, text, gift, from = '🏙️ เมือง Lifetown', go) {   // go: the letter's button also opens that window (public/gang.js 'mail')
+  mailTrim(o.mail = [{ id: now() + '' + (mailSeq = (mailSeq + 1) % 1000), from, text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}), ...(go ? { go } : {}) }, ...(o.mail || [])]);
   o.sd = true; dirty = true;
   if (o.ws) { markMe(o); send(o, { t: 'mail', list: o.mail }); toast(o, 'มีจดหมายใหม่ เปิดอ่านที่ ✉️', '📬'); }
 }
@@ -1273,14 +1273,19 @@ let gachaOn = 0;
 const GC_F = { o: 'outfits', p: 'pets', v: 'vehicles', w: 'wgs' }, GC_D = { o: D.OUTFITS, p: D.PETS, v: D.VEHICLES, w: FLY.WINGS };
 const gcHas = a => isAdmin(a) ? k => a.gc.w.includes(k) : k => (a[GC_F[k[0]]] || []).includes(k.slice(2));   // admins are given every outfit, pet… at login: for them only what the machine gave counts
 const gachaSend = (a, x) => send(a, { t: 'gacha', on: gachaOn, g: a.gc, own: GACHA.ONCE.filter(gcHas(a)), ...x });
+// the opening: everybody's letter with a free ticket. Who is on gets it at once, the others when they come in (4 s after login, then looked at every minute)
+function gcLetter(a) {
+  if (!gachaOn || !a.login || !GACHA.letterDue(a, now())) return;
+  a.gc = { ...GACHA.state(a.gc), l: 1 }; sysMail(a, GACHA.LETTER, { items: { gticket: 1 } }, undefined, 'gacha');
+}
 function gachaOp(a, m) {
   if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะหมุนตู้กาชาได้', '🎱', false);
   if (!gachaOn && !isAdmin(a)) return toast(a, 'ตู้กาชายังไม่เปิด', '🎱', false);
   const g = a.gc = GACHA.state(a.gc), has = gcHas(a); let res;
-  if (m.op === 'look') return gachaSend(a, { tb: GACHA.TABLE });
+  if (m.op === 'look') { if (!g.o) { g.o = 1; markMe(a); } return gachaSend(a, { tb: GACHA.TABLE }); }
   if (m.op === 'on') {
-    if (!isAdmin(a)) return; gachaOn = m.v ? 1 : 0; gdirty(); for (const o of online.values()) send(o, { t: 'gacha', on: gachaOn });
-    return toast(a, gachaOn ? 'เปิดตู้กาชาให้ผู้เล่นทุกคนแล้ว' : 'ปิดตู้กาชาแล้ว เห็นเฉพาะแอดมิน', '🎱');
+    if (!isAdmin(a)) return; gachaOn = m.v ? 1 : 0; gdirty(); for (const o of online.values()) { send(o, { t: 'gacha', on: gachaOn }); markMe(o); gcLetter(o); }
+    return toast(a, gachaOn ? 'เปิดตู้กาชาให้ผู้เล่นทุกคนแล้ว · ส่งจดหมายพร้อมตั๋วฟรีให้ทุกคน' : 'ปิดตู้กาชาแล้ว เห็นเฉพาะแอดมิน', '🎱');
   }
   if (!cd(a, 'gacha', 700, true)) return;
   if (m.op === 'pull') {
@@ -1293,7 +1298,7 @@ function gachaOp(a, m) {
   for (const r of res) {
     const [k, id] = r.k.split(':'), f = GC_F[k]; if (r.d || k === 's') continue;   // ⭐ are already counted
     if (k === 'm') { a.money += r.n; ledAdd(a, r.n, '🎱 ตู้กาชา'); } else if (k === 'i') addItem(a, id, r.n);
-    else { if (!(a[f] || []).includes(id)) a[f] = [...(a[f] || []), id]; if (r.c === 3 && gachaOn && !isAdmin(a)) feed(k === 'w' ? `🏆 ${a.name} ได้รางวัลใหญ่สุดของตู้กาชา: ${GC_D[k][id].name}!` : `🎱 ${a.name} ได้${GC_D[k][id].name}จากตู้กาชา!`); }
+    else { if (!(a[f] || []).includes(id)) a[f] = [...(a[f] || []), id]; if (r.c === 3 && gachaOn && !isAdmin(a)) setTimeout(() => { broadcast({ t: 'gwin', id: a.id, n: a.name, k: r.k }); feed(k === 'w' ? `🏆 ${a.name} ได้รางวัลใหญ่สุดของตู้กาชา: ${GC_D[k][id].name}!` : `🎱 ${a.name} ได้${GC_D[k][id].name}จากตู้กาชา!`); }, res.length > 1 ? 8000 : 4000); }   // (the town hears it once the capsules are open: not before the winner)
   }
   markMe(a); gachaSend(a, { res });
 }
@@ -1463,7 +1468,7 @@ function adminStats() {
 function refTick() {
   const t = now();
   for (const a of online.values()) {
-    markSeen(a); nbDaily(a);
+    markSeen(a); nbDaily(a); gcLetter(a);
     if (t - (a.lastMoveT || 0) < 120e3) { a.playMin = (a.playMin || 0) + 1; a.sd = true; passPt(a); if (a.playMin === 40) offerStarter(a, 'play'); if (a.career && a.career !== 'none' && !isAdmin(a)) { const E = ecoDay(); (E.cmin ||= {})[a.career] = (E.cmin[a.career] || 0) + 1; } }   // ⏱️ active minutes per career (admin: LC per minute)   // 📊 minutes of real play (for the admin stats) · 🎟️ pass points
     if (!a.refPend || t - (a.lastMoveT || 0) > 120e3) continue;
     a.actMin = (a.actMin || 0) + 1; a.sd = true;
@@ -7585,7 +7590,7 @@ function meView(a) {
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? JOB_TIPS[a.career] || '' : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), sh: a.sh?.cur ? { ...SHD.view(a.sh.cur, a.sh.until), letter: SHD.letter(a.sh.cur) } : null, shNext: a.sh?.next || 0, shN: a.sh?.n || 0, detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
-    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), passport: Passport.view(a, now()), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], lifeGoal: a.lifeGoal || '', achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, wgs: a.wgs || [], wgo: a.wgo || '', fxp: FXP.pub(a), ofx: outfitOf(a), stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
+    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), passport: Passport.view(a, now()), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], lifeGoal: a.lifeGoal || '', achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, wgs: a.wgs || [], wgo: a.wgo || '', fxp: FXP.pub(a), ofx: outfitOf(a), gcn: (gachaOn || isAdmin(a)) && !a.guest && !a.gc?.o ? 1 : 0, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
   };
 }
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
@@ -7812,7 +7817,7 @@ function login(ws, m, pre, gNew) {
   send(a, { t: 'mypic', pic: a.pic || '', avp: a.avp || '' }); if (a.spic) send(a, { t: 'myspic', pic: a.spic }); send(a, projView(a)); send(a, { t: 'mail', list: a.mail || [] }); send(a, ev7View(a)); send(a, lkView(a)); send(a, fcView(a)); send(a, folksView(a)); { const t = now(); send(a, { t: 'lkfl', list: lkFloats.filter(f => t - f.k < 300e3).map(f => ({ ...f, age: t - f.k })) }); }
   if (daily) send(a, { t: 'daily', ...daily });
   if (!isNew && (_offEarn > 0 || _ripe > 0 || (_offMin >= 30 && _unread > 0))) setTimeout(() => a.ws === ws && send(a, { t: 'recap', offMin: _offMin, earned: _offEarn, ripe: _ripe, unread: _unread }), 2600);
-  setTimeout(() => a.ws === ws && nbDaily(a), 4000);
+  setTimeout(() => { if (a.ws === ws) { nbDaily(a); gcLetter(a); } }, 4000);
   setTimeout(() => a.ws === ws && promoSync(a), 4500);   // older saves: promotions missed by the old count   // 🥚 the egg hatches / the day-2 gift arrives once the phone is connected (so the hatch card shows)
   if (!a.rod && a.career === 'none' && !NBM.isV2(a)) setTimeout(() => a.ws === ws && toast(a, `💡 ยังไม่มีเงิน? ซื้อเบ็ด ${money(D.FISHING.rod)} กับน้าเล็กที่สมาคมประมง แล้วตกปลาขาย — วิธีหาเงินที่ง่ายที่สุดสำหรับมือใหม่!`, '🎣'), 6000);
   presenceChanged(a);

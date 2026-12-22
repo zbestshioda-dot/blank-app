@@ -37,7 +37,17 @@ function gachaPanel(p) {
       <div class="gcSure st"><span>${gcImg('star')}<b>${g.s}</b>/${T.stars} แลกรางวัลใหญ่</span><s><u style="width:${Math.min(100, g.s / T.stars * 100)}%"></u></s></div>
       ${gcGo(1)}${gcGo(10)}</div></div></div>
     <div class="tabs">${B('🎁 ของในตู้', { fn: 'qtab', set: { gt: '' } }, p.gt === 'h' ? '' : 'primary')}${B('📜 ที่ได้ล่าสุด', { fn: 'qtab', set: { gt: 'h' } }, p.gt === 'h' ? 'primary' : '')}</div>${list}
-    ${me.admin ? `<div class="setRow"><span><b>${M.on ? '🟢 เปิดให้ผู้เล่นทุกคนแล้ว' : '🔒 ตอนนี้เห็นเฉพาะแอดมิน'}</b><small>${M.on ? 'ปิดได้ทุกเมื่อ ดาวและตัวนับของผู้เล่นไม่หาย' : 'ลองให้พอใจก่อน แล้วค่อยเปิดให้ทุกคน'}</small></span>${B(M.on ? 'ปิดตู้' : 'เปิดให้ทุกคน', { fn: 'gcOpen' }, M.on ? 'warn' : 'good')}</div>` : ''}`;
+    ${me.admin ? `<div class="setRow"><span><b>${M.on ? '🟢 เปิดให้ผู้เล่นทุกคนแล้ว' : '🔒 ตอนนี้เห็นเฉพาะแอดมิน'}</b><small>${M.on ? 'ปิดได้ทุกเมื่อ ดาวและตัวนับของผู้เล่นไม่หาย' : 'กดเปิดแล้วทุกคนได้จดหมายพร้อมตั๋วฟรี 1 ใบ'}</small></span>${B(M.on ? 'ปิดตู้' : 'เปิดให้ทุกคน', { fn: 'gcOpen' }, M.on ? 'warn' : 'good')}</div>` : ''}`;
+}
+// 💎 the big card on top of the diamond shop
+const gcCard = () => { const n = me.inv?.gticket || 0; return gcOn() ? `<button class="dsTop gc" data-m='{"fn":"gacha"}'><span class="dsPic"><canvas data-wing="me" width="560" height="400"></canvas>${gcImg('machine')}</span><span class="dsTx"><b>ตู้กาชา</b><strong>ลุ้นปีกนางฟ้า</strong><small>${n ? `มีตั๋วฟรี ${n} ใบ` : 'ชุดหน้ากากยิ้ม สัตว์เลี้ยงอวกาศ'}</small></span><span class="dsPz">${n ? 'หมุนฟรี' : 'ไปหมุน'}</span></button>` : ''; };
+// 🏆 somebody in town got a big one (the server says it when their capsules are open): the prize, who, and a way to the machine. One at a time, after an open window closes, never older than a minute
+function gcNews(m) {
+  if (m.id === myId || !gcOn() || nbQuiet() || (me.blk || []).includes(m.n) || STG.q.some(q => q.el.classList.contains('gcNews'))) return;
+  const d = document.createElement('div'), t = Date.now(), top = m.k === 'w:angel'; d.className = 'gcNews' + (top ? ' top' : '');
+  d.innerHTML = `<span class="gcPic">${gcPic(m.k, 160)}</span><span class="tx"><b>${esc(m.n)}</b><small>${top ? `ได้${esc(gcName(m.k))} รางวัลใหญ่สุดของตู้กาชา!` : `ได้${esc(gcName(m.k))}จากตู้กาชา!`}</small></span><button type="button">ไปที่ตู้</button>`;
+  d.querySelector('button').onclick = () => { stgEnd(); FX.play('click'); FN.gacha(); };
+  stage(d, 9000, { show: el => { if (Date.now() - t > 6e4) return stgEnd(); bindPanel(el); FX.play('chime'); } });
 }
 // 🕊️ the wings, once they are yours: on / off, and their row in the wardrobe and the aura window (there also before: where to win them)
 const wingBtn = () => B(me.wgo ? 'เก็บปีก' : '🕊️ กางปีก', { t: 'wings', id: 'angel' }, me.wgo ? '' : 'primary');
@@ -50,8 +60,9 @@ function gcSpin(n) {
 }
 FN.gcSpin = m => gcSpin(m.n);
 FN.gacha = () => { send({ t: 'gacha', op: 'look' }); openPanel({ kind: 'gacha' }); };
+FN.mailGo = m => { if (!mailList.find(x => x.id === m.id)?.got) send({ t: 'mailclaim', id: m.id }); FN.gacha(); };   // the opening letter: takes its ticket and goes to the machine
 FN.gcSwap = m => popup(`ใช้ดาว ${GC.tb.prizes.find(x => x.k === m.k).st} ดวง แลก <b>${esc(tr(gcName(m.k)))}</b> ไหม?`, [['แลกเลย', 'primary', () => send({ t: 'gacha', op: 'swap', k: m.k })], ['ไว้ก่อน', '', () => { }]]);
-FN.gcOpen = () => { if (confirm(GC.m.on ? 'ปิดตู้กาชา ให้เห็นเฉพาะแอดมินไหม?' : 'เปิดตู้กาชาให้ผู้เล่นทุกคนเลยไหม? (ใช้เพชรหมุนได้ทันที)')) send({ t: 'gacha', op: 'on', v: GC.m.on ? 0 : 1 }); };
+FN.gcOpen = () => { if (confirm(GC.m.on ? 'ปิดตู้กาชา ให้เห็นเฉพาะแอดมินไหม?' : 'เปิดตู้กาชาให้ผู้เล่นทุกคนเลยไหม? ทุกคนจะได้จดหมายพร้อมตั๋วหมุนฟรี 1 ใบ (แจกครั้งเดียวต่อคน)')) send({ t: 'gacha', op: 'on', v: GC.m.on ? 0 : 1 }); };
 function gachaMsg(m) {
   G.gacha = m.on; if (m.tb) GC.tb = m.tb;
   if (!m.g) { if (GC.m) GC.m.on = m.on; if (panel?.kind === 'gacha' && !gcOn()) return closePanel(); return refreshPanel(true); }   // only the switch was turned

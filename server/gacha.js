@@ -17,7 +17,7 @@ const PRIZES = [
 ];
 const GOLD = PRIZES.filter(p => p.c === 3), ONCE = PRIZES.filter(p => p.dup).map(p => p.k), G1 = GOLD.reduce((t, p) => t + p.w, 0) / 1000;
 const TABLE = { cost: COST, cost10: COST10, sure: SURE, stars: STARS, avg: Math.round((1 - (1 - G1) ** SURE) / G1), prizes: PRIZES };   // avg = spins per gold prize, the sure one counted in
-// saved on the player (a.gc): p spins since the last gold · n spins ever · s ⭐ · w one-time prizes (gold, outfits) that came from here · h the last 30 [time, prize, how many, ⭐ instead]
+// saved on the player (a.gc): p spins since the last gold · n spins ever · s ⭐ · w one-time prizes (gold, outfits) that came from here · h the last 30 [time, prize, how many, ⭐ instead] · l the letter with the free ticket went out · o has opened the window once
 const state = g => ({ p: 0, n: 0, s: 0, w: [], h: [], ...g });
 const draw = r => PRIZES.find(p => (r -= p.w) < 0);
 const note = (g, t, r) => { g.h.unshift([t, r.k, r.n, r.d || 0]); g.h.length = Math.min(g.h.length, 30); };
@@ -41,4 +41,7 @@ function swap(g, k, own, t) {
   if (g.s < p.st) return { err: `ดาวไม่พอ ต้องใช้ ⭐${p.st} (มี ⭐${g.s})` };
   g.s -= p.st; g.w.push(k); const r = { k, n: 1, c: 3 }; note(g, t, r); return r;
 }
-module.exports = { COST, COST10, SURE, STARS, TOP, DOUBLE, DOUBLE2, PRIZES, GOLD, ONCE, TABLE, state, pull, swap };
+// 🎟️ the opening: one free ticket for every account, by letter, once (a.gc.l). Guests cannot spin; an account made later gets it from its second day on: the first one is full enough
+const LETTER = '🎱 ตู้กาชาเปิดแล้ว!\n\nแถมตั๋วหมุนฟรีให้คุณ 1 ใบ กดปุ่มด้านล่าง รับตั๋วแล้วไปหมุนได้เลย\n\nรางวัลใหญ่สุดคือปีกนางฟ้า และยังมีชุดหน้ากากยิ้มกับสัตว์เลี้ยงอวกาศด้วย โอกาสได้ของแต่ละชิ้นดูได้ที่หน้าตู้';
+const letterDue = (a, t) => !a.guest && !a.gc?.l && t - (a.created || 0) >= 864e5;
+module.exports = { LETTER, letterDue, COST, COST10, SURE, STARS, TOP, DOUBLE, DOUBLE2, PRIZES, GOLD, ONCE, TABLE, state, pull, swap };
