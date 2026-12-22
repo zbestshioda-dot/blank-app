@@ -9,7 +9,7 @@ const ctx = {
   FOLK_DEF: { local: { id: 'local', desk: true } },
   folkNear: a => a.near, dist: a => a.distance,
   folkOf: () => ({ talk: 'today' }), earn: (a, n) => a.money += n,
-  tgRun() {}, toast() {}, send() {}, markMe() {}, feed() {}
+  nxEv: (a, k) => (a.signs = a.signs || []).push(k), tgRun() {}, toast() {}, send() {}, markMe() {}, feed() {}
 };
 vm.runInNewContext(block('const NB = [', 'function tgRun') +
   block('function nbCheckDone', 'let nbArrivals') +
@@ -19,10 +19,12 @@ for (const desk of [false, true]) {
   const talk = () => (desk ? ctx.folkTalkDesk : ctx.folkTalk)(a, { fid: 'local', area: 'town' });
   talk();
   assert.equal(a.money, 0);
+  assert.equal(a.signs, undefined);   // 🪧 too far away: not a greeting
   a.near = true;
   a.distance = 1;
   talk();
   assert.equal(a.nb.p[3], 1);
+  assert.deepEqual([...a.signs], ['folktalk']);   // 🪧 counts for the "say hello" sign, also after today's friendship bonus
   assert.equal(a.nb.ev.s3, 1234);
   talk();
   ctx.nbEv(a, 'chat');

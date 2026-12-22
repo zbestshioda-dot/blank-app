@@ -14,7 +14,7 @@ const OB_SPOTS = [
   { id: 'shop', sel: '#actBtn', t: 'กดปุ่มใหญ่ เข้าร้านขายปลา', when: () => me.ob.s === 4 && near?.type === 'fishclub' },
   { id: 'sellall', sel: '#panel [data-m*="fishSellAll"]', t: 'กดขายปลา รับเงิน', inP: 1, when: () => me.ob.s === 4 && panel?.kind === 'fishclub' },
 ];
-const OBX = { spot: null, job: false, egg: false, rewardAt: 0, seen: new Set() };
+const OBX = { spot: null, egg: false, rewardAt: 0, seen: new Set() };
 try { JSON.parse(localStorage.getItem('lt_obspot') || '[]').forEach(k => OBX.seen.add(k)); } catch { }
 const obSeen = id => { OBX.seen.add(id); try { localStorage.setItem('lt_obspot', JSON.stringify([...OBX.seen])); } catch { } };
 function obNear(st, r) { const s = STN(st), m = P.get(myId); return !!s && !!m && Math.hypot(m.x - s.x, m.y - s.y) <= (s.r || 1.3) + r; }
@@ -29,24 +29,14 @@ function obTick() {
   document.body.classList.toggle('obOn', on);
   try { localStorage.setItem('lt_obdone', on ? '' : '1'); } catch { }
   const tr0 = $('#obTrack'), sk = $('#obSkip');
-  if (on || !me || me.career !== 'none') OBX.job = false;
-  if (!on && me && G && (OBX.job || OBX.egg || OBX.rewardAt)) {
+  if (!on && me && G && (OBX.egg || OBX.rewardAt)) {   // the goals are over: egg card / login gift, then the signs (public/nextgoal.js)
     const blocked = obBusy() || obWalking();
-    // The shop can stay open indefinitely. Start the grace period only when the shortcut is visible.
-    if (!blocked && OBX.rewardAt === -1) OBX.rewardAt = performance.now() + 12000;
-    if (!blocked && performance.now() >= OBX.rewardAt) {
+    // The shop can stay open indefinitely. Start the grace period only when the town is back.
+    if (!blocked && OBX.rewardAt === -1) OBX.rewardAt = OBX.egg || pendingDaily ? performance.now() + 3500 : 0;
+    if (!blocked && OBX.rewardAt !== -1 && performance.now() >= OBX.rewardAt) {
       OBX.rewardAt = 0;
       if (OBX.egg) { OBX.egg = false; nbEggCard(); }
       else if (pendingDaily) { const d = pendingDaily; pendingDaily = null; showDaily(d); }
-    }
-    if (OBX.job) {
-      obSpot(null); $('#obArrow')?.remove(); sk?.remove();
-      const t = obEl('obTrack', 'button');
-      t.style.visibility = obBusy() || obWalking() ? 'hidden' : '';
-      t.style.top = Math.max(8, ($('#card')?.getBoundingClientRect().bottom || 0) + 6) + 'px';
-      t.textContent = '💼 ' + tr('สมัครงานแรก');
-      t.onclick = () => { OBX.job = false; t.remove(); jobPick(); };
-      return;
     }
   }
   if (!on) { tr0?.remove(); sk?.remove(); obSpot(null); $('#obArrow')?.remove(); return; }
@@ -113,10 +103,10 @@ setInterval(obTick, 200);
 // 🎉 the server moved the goal on (real action done)
 function obMsg(m) {
   if (me?.ob) { me.ob.s = m.s; if (m.fin || m.skip) me.ob.done = 1; }
-  OBX.job = !!m.fin && me?.career === 'none'; obSpot(null);
+  obSpot(null);
   if (m.fin) { FX.play('levelup'); try { kBanner('🎉 พร้อมใช้ชีวิตในเมืองแล้ว!', 'ปุ่มทั้งหมดเปิดแล้ว · แตะค้างที่ปุ่มไหนก็ได้ ดูว่าทำอะไร'); } catch { } }
   else if (!m.skip) FX.play('chime');
-  if (m.fin || m.skip) OBX.rewardAt = OBX.job ? -1 : performance.now() + 3500;
+  if (m.fin || m.skip) OBX.rewardAt = -1;
 }
 // 💡 long-press (0.4 s) any HUD button or status bar = what it does (the press is not used)
 const OB_HELP = {

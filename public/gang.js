@@ -588,7 +588,8 @@ function renderPanel(p) {
           ${ripe ? B(`🧺 เก็บเกี่ยวทั้งแปลง (${ripe} ช่อง)`, { t: 'yfarm', k, op: 'harvest', all: 1 }, 'primary big') : ''}<div class="sub">💡 ผักที่ไม่ได้รดน้ำโตช้าลงครึ่งหนึ่ง · วาง💦 สปริงเกลอร์ (ร้านเฟอร์นิเจอร์ › สวน) ไว้กลางแปลงแล้วจะรดน้ำรอบตัวให้เองทุกครั้งที่ปลูก · ฝนตกก็รดให้</div><div class="list">${rows}</div>`;
       }
       if (!pl) {
-        const rows = Object.entries(G.crops).map(([id, c]) => itemRow(id, B('ปลูก (🌱3)', { t: 'yfarm', k, op: 'plant', crop: id }, '', (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) < 3), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
+        const few = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) < 3;   // what you have seeds for comes first
+        const rows = Object.entries(G.crops).sort((p, q) => few(p[0]) - few(q[0])).map(([id, c]) => itemRow(id, B('ปลูก (🌱3)', { t: 'yfarm', k, op: 'plant', crop: id }, '', few(id)), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
         return `<h2>🌱 แปลงผักในสวน</h2><div class="sub">เลือกพืชที่จะปลูก · ใช้ 3 เมล็ด (⚡5) · ซื้อเมล็ดที่ร้านต้นไม้${slow ? ' · ชาวสวนปลูกโตเร็วกว่า 25%' : ''}</div><div class="list">${rows}</div>`;
       }
       const it = G.items[pl[0]];
@@ -1418,6 +1419,7 @@ function renderPanel(p) {
         <div class="srow"><span><b>🎞️ ล็อกเฟรมเรท</b><small>30 = ลื่นสม่ำเสมอ เครื่องไม่ร้อน</small></span>${B(FPS_CAP ? FPS_CAP + ' FPS' : 'อัตโนมัติ', { fn: 'fps' }, 'tgl on')}</div>
         <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>
         </details><details class="prefGroup"><summary>${window.LT_LANG === 'en' ? 'HUD & orientation' : 'แถบสถานะและแนวจอ'}</summary>
+        ${me.nx ? tg('🪧 ป้ายเลือกทาง', !me.nx.off, { fn: 'ngOff' }, 'ทำเป้าหมายเสร็จ มี 3 ทางให้เลือกต่อ') : ''}
         ${document.body.classList.contains('nlt') ? (() => { const v = hvGet(); return `<div class="secT">🧩 การตั้งค่า HUD</div><div class="sub">ซ่อนส่วนที่ไม่ใช้ได้ · ปุ่มเดิน ปุ่มใช้งาน ☰ มือถือ และ 👁️ ไม่ถูกซ่อน · กระเป๋า/ภารกิจยังเปิดจากเมนู ☰ ได้</div>`
           + [['status', '👤 กรอบสถานะผู้เล่น'], ['quests', '📜 กล่องภารกิจ'], ['map', '🗺️ แผนที่เล็ก + นาฬิกา'], ['chat', '💬 หน้าต่างแชท'], ['ticker', '📢 ข่าววิ่ง'], ['buttons', '🎒 ปุ่มลัด (กระเป๋า พัก ขี่รถ อิโมจิ)']].map(([k, l]) => tg(l, !!v[k], { fn: 'hudvis', k })).join('')
           + `<div class="srow"><span><b>↩️ คืนค่าเริ่มต้น</b><small>แสดง HUD ครบทุกส่วน</small></span>${B('คืนค่า', { fn: 'hudvisReset' }, 'tgl on')}</div>`; })() : ''}

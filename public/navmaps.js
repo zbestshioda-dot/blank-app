@@ -71,7 +71,7 @@ function drawGuide(X, Y, t) {
   const m = P.get(myId); if (!m) return;
   const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
   const d = Math.hypot(tg.x - m.x, tg.y - m.y);
-  if (tg.final && d < 2) { const here = guide.here || guide.onboarding; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีแดงเพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
+  if (tg.final && d < 2) { const here = guide.here || guide.onboarding; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่เพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
   wayArrow(m, tg, X, Y, t);
 }
 // the big yellow arrow round the player + a pulsing ring on the spot (also used by drawMisGuide indoors)

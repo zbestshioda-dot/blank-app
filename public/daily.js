@@ -676,9 +676,15 @@ function asExtra(S) {
     `<div class="sub">เคยแตะก่อนปลากินเบ็ด ${ten.early} คน (นับซ้ำกับขั้นด้านบนได้)</div>` : ''}` : '';
   return `${fishing}<div class="secT">🌱 ผู้เล่นใหม่ติดอยู่ตรงไหน (คนที่ได้ภารกิจมือใหม่: ${S.nbN} คน)</div><div class="sub">แต่ละข้อทำข้ามลำดับได้ · สมัครใน 30 วันทั้งหมด ${S.allN ?? S.nbN} คน พบการเล่นวันเดียว <b>${S.once}</b> คน (${(S.allN ?? S.nbN) ? Math.round(S.once / (S.allN ?? S.nbN) * 100) : 0}%)</div>${nb}
     ${S.ftue?.n ? `<div class="secT">🧭 มือใหม่รุ่นใหม่ (v2) ทีละขั้น: ${S.ftue.n} คน</div><div class="sub">กลับมาวันที่ 2 ขึ้นไป <b>${S.ftue.back}</b> คน (${Math.round(S.ftue.back / S.ftue.n * 100)}%)</div>${S.ftue.rows.map(([l, n]) => bar(l, n, S.ftue.n, '#9b86e0')).join('')}` : ''}
+    ${S.next?.n ? asNext(S.next, bar) : ''}
     <div class="secT">🧭 ระบบไหนมีคนใช้ (คนที่เล่นใน 7 วัน: ${S.wN} คน)</div>${ft}
     <div class="secT">⏱️ เวลาเล่น</div><div class="sub">เข้าเล่นเฉลี่ย (ค่ากลาง) <b>${S.daysMed}</b> วันต่อคน · เวลาเล่นสะสม (ค่ากลาง) <b>${S.playMed}</b> นาที${S.playN ? ` จาก ${S.playN} คน` : ''} (เริ่มนับตั้งแต่อัปเดตนี้)</div>`;
 }
+// 🪧 the three signs for newcomers (server/nextgoal.js stats)
+const asNext = (N, bar) => `<div class="secT">🪧 ป้าย 3 ทางของผู้เล่นใหม่: ${N.n} คน</div>${bar('เลือกป้ายเองอย่างน้อย 1 ครั้ง', N.pick, N.n, '#8fb3ff')}${bar('ทำเสร็จอย่างน้อย 1 อย่าง', N.one, N.n, '#7fd38a')}${bar('ทำเสร็จครบ 4 อย่าง', N.four, N.n, '#ffd34d')}${bar('ปิดป้ายในตั้งค่า', N.off, N.n, '#e58f8f')}
+    <div class="sub">ป้ายขึ้นเอง <b>${N.pop}</b> ครั้ง · กด ✕ <b>${N.x}</b> · ปล่อยให้พับเอง <b>${N.idle}</b> (กด ✕ เกินครึ่ง = เลิกขึ้นเองทั้งเมือง)</div>
+    <div class="sub">เลือกทาง: ใกล้สุด <b>${N.lanes[0]}</b> · เงินเยอะสุด <b>${N.lanes[1]}</b> · ของใหม่ <b>${N.lanes[2]}</b></div>
+    ${N.top.length ? `<div class="sub">ทำเสร็จบ่อยสุด: ${N.top.map(([t, n]) => `${esc(t)} <b>${n}</b>`).join(' · ')}</div>` : ''}`;
 // 🎰 casino panels: the cashier (rules + today's tally) and four games. Results come from the server; the client only animates.
 let czBetV = 100, czLast = {}, czAnim = 0;
 const CZ_ICON = { cherry: 'ci_cherry', lemon: 'ci_lemon', bell: 'ci_bell', bar: 'ci_bar', seven: 'ci_seven', diamond: 'ci_diamond', star: 'ci_star' };
@@ -757,7 +763,7 @@ function xmasHtml() {
 }
 setTimeout(function xmasDaily() {
   setTimeout(xmasDaily, 30000);
-  if (!me || !G || tutPending || nbActive() || OBX.job || obPopupBlocked() || hgIn() || !xmasLeft()) return;
+  if (!me || !G || tutPending || nbActive() || ngOn() && me.nx.k < 4 || obPopupBlocked() || hgIn() || !xmasLeft()) return;
   if ((me.pets || []).includes('reindeer') && (me.vehicles || []).includes('sleigh')) return;
   const d = new Date(Date.now() + clockOff + 7 * 3600e3).toISOString().slice(0, 10);
   try { if (localStorage.getItem('ltXmasDay') === d || autoPop) return; localStorage.setItem('ltXmasDay', d); } catch { return; }   // something else already popped up: try again next visit
@@ -1421,7 +1427,7 @@ function msHud() {
   if (chatNew()) { $('#phoneBtn')?.classList.add('has'); if (msHud.k !== chatKey()) { msHud.k = chatKey(); toast('💬 มีข้อความใหม่ในมือถือ', '💬', false); try { FX.play('chime'); navigator.vibrate?.(60); } catch { } } }
   if (v?.step && !v.end) {
     el.innerHTML = `<i>📖</i><span><b>บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</b><em>${esc(msHint(v.step))}</em></span><u class="msFold">‹</u>`;
-    if (v.ch === 0 && v.si === 0 && !nbActive() && !OBX.job && !obPopupBlocked()) {
+    if (v.ch === 0 && v.si === 0 && !nbActive() && !ngOn() && !obPopupBlocked()) {
       let seenI = ''; try { seenI = localStorage.getItem('lt_ms_intro') || ''; } catch { }
       if (!seenI && popOnce()) {
         try { localStorage.setItem('lt_ms_intro', '1'); } catch { }
@@ -1433,6 +1439,10 @@ function msHud() {
 $('#msLine')?.addEventListener('click', e => {
   e.stopPropagation(); FX.play('click'); const el = $('#msLine');
   if ((!document.body.classList.contains('hw') || document.body.classList.contains('farm')) && (e.target.closest('.msFold') || el.classList.contains('fold'))) { const f = el.classList.toggle('fold'); try { localStorage.setItem('lt_ms_fold', f ? '1' : ''); } catch { } return; }   // ‹ หุบ / แตะ 📖 เพื่อขยาย
+  msGo();
+});
+// the next step of the main story (also a sign: public/nextgoal.js)
+function msGo() {
   const st = MSV?.step, f = st?.npc && folkById(st.npc);   // 📍 a step with a place/person: walk there by itself (the panel only when there's nowhere to go)
   if (st && !MSV.end && st.k !== 'scene' && st.k !== 'choice') {
     const g0 = guide; if (st.nav) setGuide(st.nav, false, true); else if (f && f.npc != null) FN.folkGo({ id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name });
@@ -1440,7 +1450,7 @@ $('#msLine')?.addEventListener('click', e => {
   }
   if (st && !MSV.end && st.k === 'choice') return FN.msAsk();   // ❓ a decision: straight to the choice screen
   FN.openMain();
-});
+}
 try { if (localStorage.getItem('lt_ms_fold')) $('#msLine')?.classList.add('fold'); } catch { }
 // 📜 today's quests box: as wide as the chat box
 // 🤝 today's town co-op goal: everyone's progress together, and your share
@@ -1453,7 +1463,6 @@ $('#coopLine')?.addEventListener('click', e => { e.stopPropagation(); FX.play('c
 // 💼 first job: unemployed players who finished the starter path get a line under the quests + a once-a-day nudge from พี่ฟ้า
 const FIRST_JOBS = ['police', 'courier', 'chef', 'mechanic', 'photographer'];
 function jobPick() {
-  OBX.job = false;
   try { localStorage.setItem('jobNudge_' + new Date().toDateString(), 1); } catch { }
   const picks = FIRST_JOBS.filter(id => G.careers[id] && !(G.careers[id].need || []).length).slice(0, 4);
   dialog({ name: 'พี่ฟ้า', face: 'office_f', lines: ['[h]มีงานทำแล้วได้เงินทุกวัน เลเวลอาชีพขึ้นยิ่งได้เยอะ!', 'งานพวกนี้สมัครได้เลย ไม่ต้องมีใบอะไร เลือกมาสักงานสิจ๊ะ พี่พาเดินไปหาคนรับสมัคร'],
@@ -1468,7 +1477,7 @@ setInterval(() => {
   el.classList.toggle('hidden', !(on || (c && me.career !== 'none' && !nbActive()))); el.classList.toggle('emp', !on);   // (farm HUD: the job shortcut lives on the 📈 EXP bar)
   const h = on ? '<i>💼</i><span><b>ยังว่างงาน</b><em>แตะเลือกงานแรก พี่ฟ้าพาไปสมัคร</em></span>' : c ? `<i>${c.icon}</i><span><b>${esc(c.name)} Lv.${me.lv || 1}</b><em>แตะดูงานของฉัน · เปลี่ยนงาน · ลาออก</em></span>` : '';
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
-  if (!on || OBX.job || obPopupBlocked()) return;
+  if (!on || ngOn() || obPopupBlocked()) return;
   const k = 'jobNudge_' + new Date().toDateString(); let seen = 1; try { seen = localStorage.getItem(k); } catch { }
   if (!seen && performance.now() - lastInput > 3000 && (window.__jobT = (window.__jobT || 0) + 1) > 20) { try { localStorage.setItem(k, 1); } catch { } jobPick(); }   // ~40 s into the session, while idle
 }, 2000);
