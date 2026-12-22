@@ -16854,4 +16854,11 @@ Object.assign(window.LT_EN, {
   "🎣 สมาคมประมง": "🎣 Fishing Guild",
   "🛎️ เสิร์ฟที่เคาน์เตอร์!": "🛎️ Serve at the counter!",
   "🍽️ ยกจานไปเสิร์ฟ": "🍽️ Carry the plate to serve",
+  "ทำงานที่บริษัท {n} ชั่วโมง (ภารกิจ 1 งาน = 2 ชม.)": "Work at the company for {n} hours (1 mission = 2 hours)",
+  "ซื้อสินค้าจากคลัง {n} ชิ้น (ภารกิจ 1 งาน = 5 ชิ้น)": "Buy {n} items from the warehouse (1 mission = 5 items)",
+  "รักษาคนไข้หาย {n} คน (ภารกิจหมอก็นับ)": "Cure {n} patients (doctor missions count too)",
+  "ส่งอาหารสำเร็จ {n} ออเดอร์ (ภารกิจไรเดอร์ก็นับ)": "Deliver {n} food orders (rider missions count too)",
+  "ทำภารกิจเชฟสำเร็จ {n} ครั้ง": "Complete chef missions {n} times",
+  "ทำภารกิจบาร์เทนเดอร์สำเร็จ {n} ครั้ง": "Complete bartender missions {n} times",
+  "ทำภารกิจนักสืบหรือปิดคดีสำเร็จ {n} ครั้ง": "Complete detective missions or cases {n} times",
 });

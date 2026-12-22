@@ -6406,7 +6406,7 @@ function misTick(a, t, dt) {
     }
     case 'work':
       if (m.kind === 'icu' && !c.gdone && d < 1.9 && ICUG.kindFor(c) && Math.hypot(a.x - ST.icu.x, a.y - ST.icu.y) < 2.1) { if (!m.game) { m.game = ICUG.make(ICUG.kindFor(c), lvl(a, 'doctor'), m.who || 'คนไข้'); markMe(a); } break; }   // 🏥 hands-on: the clock runs, the bar waits for the game
-      if (d < 1.9 && !a.down) { c.prog = Math.min(c.sec, c.prog + dt); live = true; if (c.prog >= c.sec) { m.acc?.push(.5); return misNext(a); } }
+      if (d < 1.9 && !a.down && !MISBOOST.held(m.mini, m.i, t)) { c.prog = Math.min(c.sec, c.prog + dt); live = true; if (c.prog >= c.sec) { m.acc?.push(.5); return misNext(a); } }
       break;
     case 'chase': {
       const pd = Math.hypot(a.x - c.cx, a.y - c.cy);

@@ -13,7 +13,7 @@ const phBgSt = id => `background:url(/assets/photo/${PH_BG.includes(id) ? id : '
 const phSjSt = s => `background-image:url(/assets/photo/subj.webp);background-size:800% 100%;background-position:${Math.max(0, PH_SJ.indexOf(s)) * 100 / 7}% 0`;
 function miniOpen(g) {
   $('#miniG')?.remove();
-  const el = document.createElement('div'); el.id = 'miniG'; el.className = 'miniG'; document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'miniG'; el.className = 'miniG'; if (!g.own && me?.mis) el._mi = me.mis.t0 + ':' + me.mis.i; document.body.appendChild(el);
   const stop = e => e.stopPropagation(); for (const k of ['pointerdown', 'pointerup', 'click', 'touchstart']) el.addEventListener(k, stop);
   const done = res => { el.remove(); send({ t: 'mission', op: 'mini', ...res }); };
   const head = `<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}</div>`;
@@ -78,6 +78,7 @@ function misBox0(m, cd) {
   return `<div class="jobbox">${m.exam ? '<b class="tag">🎖️ สอบ: ต้องได้ 2 ดาว</b> ' : ''}${m.icon} <b>${esc(m.title)}</b> · เหลือเวลา <b class="miscd"></b><br><small>${esc(m.story)}</small><ul class="misSteps">${steps}</ul>${B('ยกเลิกภารกิจ', { t: 'mission', op: 'quit' })}</div>`;
 }
 function paintMisChip() {
+  { const g = $('#miniG'); if (g?._mi && g._mi !== (me?.mis ? me.mis.t0 + ':' + me.mis.i : '')) g.remove(); }   // that work step is over: its mini-game goes too
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
   const c = $('#misChip'), m = me?.mis; c.classList.remove('keepEmo', 'ck');   // only the cooking chip keeps its emoji (cookChip adds it back)
   if (!m && !me?.case && me?.sh) {   // 🔐 a Shadow letter: tapping opens it
